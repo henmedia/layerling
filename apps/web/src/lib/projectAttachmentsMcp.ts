@@ -63,24 +63,37 @@ export type AttachmentMcpContext = {
 // Bytes and base64
 // ---------------------------------------------------------------------------------------------
 
-/**
- * The most base64 characters the largest file that may be attached can take (`attachmentMaxBytes`, a
- * PDF): four characters for every three bytes, rounded up. The file's own type limit is checked after. Anything longer is refused before it is decoded, so a huge string never
- * turns into a huge buffer only to be thrown away.
- */
-const MAX_BASE64_LENGTH = Math.ceil(attachmentMaxBytes() / 3) * 4;
-
 /** Plain base64 (A-Z, a-z, 0-9, + and /), padded with "=" to a multiple of four. */
 const BASE64_PATTERN = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
 
 /**
  * The bytes a base64 text stands for. Line breaks and spaces are dropped first, since some tools wrap
- * base64 at 76 characters. Throws an `Error` that says what is wrong, never a bare `atob` exception.
+ * base64 at 76 characters. The file's own type limit (`attachmentMaxBytes(fileName)`) is enforced before
+ * allocating or decoding, so oversized text or picture payloads never turn into huge buffers only to be
+ * thrown away. Throws an `Error` that says what is wrong, never a bare `atob` exception.
  */
 function bytesFromBase64(base64: string, fileName: string) {
+  const maxBytes = attachmentMaxBytes(fileName);
+  const maxBase64Length = Math.ceil(maxBytes / 3) * 4;
+  if (base64.length > maxBase64Length) {
+    // Reject oversized input (wrapped or unwrapped) before allocating a stripped copy or decoding.
+    let nonWhitespace = 0;
+    for (let index = 0; index < base64.length; index += 1) {
+      const ch = base64.charCodeAt(index);
+      const isAsciiWs = ch === 0x20 || ch === 0x0a || ch === 0x0d || ch === 0x09 || ch === 0x0c || ch === 0x0b;
+      if (!isAsciiWs && (ch < 0x80 || !/\s/.test(base64[index]))) {
+        nonWhitespace += 1;
+        if (nonWhitespace > maxBase64Length) throw new AttachmentError("tooBig", fileName);
+      }
+    }
+  }
   const compact = base64.replace(/\s+/g, "");
-  if (compact.length > MAX_BASE64_LENGTH) throw new AttachmentError("tooBig", fileName);
+  if (compact.length > maxBase64Length) throw new AttachmentError("tooBig", fileName);
   if (!BASE64_PATTERN.test(compact)) throw new Error("base64 is not valid base64 (A-Z, a-z, 0-9, + and /, padded with =)");
+  // Exact decoded byte count catches payloads 1-2 bytes over `maxBytes` that share `maxBase64Length` (less "=" padding).
+  const padding = compact.endsWith("==") ? 2 : compact.endsWith("=") ? 1 : 0;
+  const decodedBytes = (compact.length / 4) * 3 - padding;
+  if (decodedBytes > maxBytes) throw new AttachmentError("tooBig", fileName);
   const binary = atob(compact);
   const bytes = new Uint8Array(binary.length);
   for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
@@ -162,14 +175,15 @@ export async function attachmentMcpCommand(action: string, params: Record<string
     const name = requiredString(params, "name", "the file name with its extension, e.g. parts-list.md");
     if (typeof params.base64 !== "string") throw new Error("base64 is required: the file's bytes as base64");
     // The name is checked before the content, so a wrong type is refused without decoding anything.
-    const problem = attachmentNameProblem(cleanAttachmentName(name));
+    const cleanName = cleanAttachmentName(name);
+    const problem = attachmentNameProblem(cleanName);
     if (problem) throw new AttachmentError(problem, name);
-    const bytes = bytesFromBase64(params.base64, name);
-    const existing = findAttachmentByName(attachments, cleanAttachmentName(name));
+    const existing = findAttachmentByName(attachments, cleanName);
 
     if (existing && params.replace !== true) {
       throw new Error(`${attachmentProblemText("nameTaken", existing.name)}; pass replace: true to overwrite it, or choose another name`);
     }
+    const bytes = bytesFromBase64(params.base64, cleanName);
     if (existing) {
       // As the panel's Replace: the file keeps its place, its id and the name it has, and takes the new content.
       const replacement = await projectAttachmentFromBytes(existing.name, bytes, existing.id);
