@@ -445,14 +445,15 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
     /** The limit the two would go past together, asked before anything is changed. */
     limitWith: (mine: DesignParts, theirs: DesignParts) => mergeParts(base, mine, theirs).limit,
     /** The two put together, as `take` does it, for a design no editor has open. Changes nothing here. */
-    merged: (mine: DesignParts, theirs: DesignParts, bodies: BothBodies) => ({ ...mergeParts(base, mine, theirs), bodies: whoseBodies(base, bodies) }),
+    merged: (mine: DesignParts, theirs: DesignParts, bodies: BothBodies) => ({ ...mergeParts(base, mine, theirs), bodies: whoseBodies(base, { ...bodies, sameFile: bodies.sameFile && !arrived }) }),
     /**
      * A state from the server file goes to the editor. From now on no save goes that was packed without it. What is kept
      * in the browser is about the copy just stored there, which has it already.
      */
     came(state: ServerDesignState, file?: OpenedServerFile) {
+      // One that waits already: the editor does not stand on that file yet, whatever the page does.
+      arrivedFile = file ? { ...file, sameFile: file.sameFile && !arrived } : null;
       arrived = state;
-      arrivedFile = file ?? null;
       latest = newOpening();
       if (!file) return;
       const theirs = contentsOf(designPartsOf(state), file.bodies, file.sides);
@@ -472,6 +473,8 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
      * storage as soon as they are changed, so unlike the scene no copy of them can be behind.
      */
     knownSides(file: string | undefined) {
+      // The page put them together with those of the state that waits already.
+      if (arrived) return arrivedFile?.sides && arrivedFile.revision === file ? { sides: sidesContents(arrivedFile.sides), bodies: arrivedFile.bodies, otherTab: false } : null;
       if (base) return base.sides && (revision === null || revision === file) ? { sides: base.sides, bodies: base.bodies, otherTab: false } : null;
       const kept = readKept(storage, key);
       return kept?.sides && file !== undefined && kept.revision === file ? { sides: new Map(kept.sides), bodies: kept.bodies, otherTab: kept.tab !== THIS_TAB } : null;
@@ -525,6 +528,7 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
     /** The file was renamed or moved, or its description written: another revision with the same design in it. */
     followed(from: string, to: string) {
       if (revision === from) revision = to;
+      if (arrivedFile?.revision === from) arrivedFile = { ...arrivedFile, revision: to };
       const kept = readKept(storage, key);
       if (kept?.revision === from) write({ ...kept, revision: to });
     },
