@@ -432,6 +432,11 @@ html[data-theme="dark"] .markdown-image {
   pointer-events: auto;
 }
 
+/* The list first and the footer below it: the shortcut list, whose card this is, has its search box first. */
+.whats-new-window .shortcuts-modal-card .workspace-modal-content {
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
 .whats-new-window-body {
   gap: 14px;
 }
