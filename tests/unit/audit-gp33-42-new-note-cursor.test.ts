@@ -49,6 +49,30 @@ describe("Audit gp33-42: a new note has the cursor at once", () => {
     expect(focus.mock.calls).toEqual([[{ preventScroll: true }]]);
   });
 
+  it("does not fold the new note shut with the click of the finger that placed it, only with a press on its pin", () => {
+    const onToggle = vi.fn();
+    overlay(["a"], "a", { onToggle });
+    const pin = host.querySelector(".note-pin")!;
+    const click = (detail: number) => act(() => void pin.dispatchEvent(new MouseEvent("click", { bubbles: true, detail })));
+    // The browser sends the tap's click to the pin that stands under the finger by then.
+    click(1);
+    expect(onToggle).not.toHaveBeenCalled();
+    act(() => void pin.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true })));
+    click(1);
+    expect(onToggle).toHaveBeenCalledTimes(1);
+    // Enter or Space on the pin.
+    click(0);
+    expect(onToggle).toHaveBeenCalledTimes(2);
+  });
+
+  it("puts a view back that typing at its lower edge has scrolled, once the field is left", () => {
+    const [field] = overlay(["a"], "a");
+    host.style.overflow = "hidden";
+    host.scrollTop = 50;
+    act(() => field.blur());
+    expect(host.scrollTop).toBe(0);
+  });
+
   it("is what both views ask for: the 3D view takes the id of the note it placed", () => {
     const viewport = source("apps/web/src/components/WorkplaneViewport.tsx");
     const start = viewport.indexOf("if (noteModeRef.current) {\n        event.preventDefault();");

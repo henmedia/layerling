@@ -32,6 +32,12 @@ function valueOf(selectors: string[], prop: string, width: number, height: numbe
   return found;
 }
 
+const LARGE = `html[data-toolbar-size="large"] ${DOCKED}`;
+/** Where the panel begins on the screen: at Large it keeps the size of Medium, so its left counts in plain pixels. */
+const panelStart = (height: number, scale: number) => (scale === 1.25
+  ? pixels(valueOf([DOCKED, LARGE], "left", 390, height))
+  : zoomed(valueOf([DOCKED], "left", 390, height), scale));
+
 const pixels = (value: string) => {
   expect(value).toMatch(/^\d+px$/);
   return Number.parseFloat(value);
@@ -63,10 +69,27 @@ describe("Audit gp33-42: on a phone the view bar no longer covers the labels of 
 
   it.each(SCALES)("begins the panel beside the bar at toolbar size %s, at every height, and no further off than needed", (scale) => {
     for (const height of HEIGHTS) {
-      const gap = zoomed(valueOf([DOCKED], "left", 390, height), scale) - barEnd(390, height, scale);
+      const gap = panelStart(height, scale) - barEnd(390, height, scale);
       expect(gap, `${height} px`).toBeGreaterThanOrEqual(4);
       expect(gap, `${height} px`).toBeLessThanOrEqual(16);
     }
+  });
+
+  it("does not draw the narrow panel larger at Large, where its labels ran out of it", () => {
+    for (const height of HEIGHTS) {
+      expect(valueOf([LARGE], "--toolbar-scale", 390, height)).toBe("1");
+      expect(valueOf([LARGE], "--toolbar-scale", 641, height)).toBe("");
+      // At 360 px, the narrowest phone, room for the two choices beside each other: 200 px as measured in German.
+      expect(360 - 4 - panelStart(height, 1.25)).toBeGreaterThanOrEqual(height > 620 ? 219 : 199);
+    }
+  });
+
+  it("puts the title's buttons and the snap step on a second line where one is too narrow, on a phone only", () => {
+    for (const selector of [".shape-inspector-header.movable", ".inspector-snap-dock .snap-row"]) {
+      expect(valueOf([selector], "flex-wrap", 390, 844)).toBe("wrap");
+      expect(valueOf([selector], "flex-wrap", 641, 844)).toBe("");
+    }
+    expect(valueOf([".shape-inspector-header.movable .inspector-name"], "flex-basis", 390, 844)).toBe("110px");
   });
 
   it("leaves everything wider than a phone as it was, and the bar in one column too", () => {

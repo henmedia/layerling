@@ -18796,17 +18796,49 @@ html[data-theme="dark"] .theme-check {
     right: 4px;
     left: calc(26px / var(--toolbar-scale) + 88px);
   }
+
+  /* What is left beside the bar at Large is too narrow for the labels at that size: the panel stays at Medium's there. */
+  html[data-toolbar-size="large"] .workplane-stage:has(> .camera-controls[data-two-columns="true"]:not(.collapsed):not(.measure-bar):not([style*="left"])) > .shape-inspector:not(.floating) {
+    --toolbar-scale: 1;
+    left: 136px;
+  }
+
+  /* Too narrow for one line: the title keeps its words and its buttons go below, the snap step below its label. */
+  .shape-inspector-header.movable {
+    flex-wrap: wrap;
+  }
+
+  .shape-inspector-header.movable .inspector-name {
+    flex-basis: 110px;
+  }
+
+  .shape-inspector-header.movable .inspector-header-actions {
+    margin-left: auto;
+  }
+
+  .inspector-snap-dock .snap-row {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
 }
 
 @media (max-width: 640px) and (max-height: 760px) {
   .workplane-stage:has(> .camera-controls[data-two-columns="true"]:not(.collapsed):not(.measure-bar):not([style*="left"])) > .shape-inspector:not(.floating) {
     left: calc(24px / var(--toolbar-scale) + 74px);
   }
+
+  html[data-toolbar-size="large"] .workplane-stage:has(> .camera-controls[data-two-columns="true"]:not(.collapsed):not(.measure-bar):not([style*="left"])) > .shape-inspector:not(.floating) {
+    left: 117px;
+  }
 }
 
 @media (max-width: 640px) and (max-height: 620px) {
   .workplane-stage:has(> .camera-controls[data-two-columns="true"]:not(.collapsed):not(.measure-bar):not([style*="left"])) > .shape-inspector:not(.floating) {
     left: calc(24px / var(--toolbar-scale) + 106px);
+  }
+
+  html[data-toolbar-size="large"] .workplane-stage:has(> .camera-controls[data-two-columns="true"]:not(.collapsed):not(.measure-bar):not([style*="left"])) > .shape-inspector:not(.floating) {
+    left: 157px;
   }
 }
 

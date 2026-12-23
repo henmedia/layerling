@@ -1250,6 +1250,19 @@ function fitNoteHeight(area: HTMLTextAreaElement | null) {
 }
 
 /**
+ * Typing at the lower edge scrolls the view, which only clips, so that the cursor is seen. Nobody could scroll it back:
+ * it goes back when the field is left.
+ */
+function scrollClippedViewBack(field: HTMLElement) {
+  for (let around = field.parentElement; around && around !== document.body; around = around.parentElement) {
+    if ((around.scrollTop || around.scrollLeft) && getComputedStyle(around).overflowY === "hidden") {
+      around.scrollTop = 0;
+      around.scrollLeft = 0;
+    }
+  }
+}
+
+/**
  * Das Schreibfeld einer Notiz. Es misst sich nach jedem Wechsel des Textes neu -
  * auch wenn der von aussen kommt, etwa aus einem Rueckgaengig.
  *
@@ -1295,8 +1308,9 @@ function NoteText({
         originalRef.current = value;
         onFocus();
       }}
-      onBlur={() => {
+      onBlur={(event) => {
         setDraft(null);
+        scrollClippedViewBack(event.currentTarget);
         onBlur();
       }}
       onChange={(event) => {
@@ -1453,6 +1467,7 @@ export function NoteOverlay({
   const pointCardDrag = useRef<{ pointerId: number; startX: number; startY: number; origin: PointCardOffset } | null>(null);
   // The card or pin touched last stands in front of the others, whatever its place in the list (#329).
   const [frontId, setFrontId] = useState<string | null>(null);
+  const pressedPinRef = useRef<string | null>(null);
   const pointCount = overlay.notes.filter((note) => note.point).length;
   const lineCount = overlay.notes.filter((note) => note.line).length;
   return (
@@ -1473,6 +1488,7 @@ export function NoteOverlay({
               title={note.line ? t("guideLine.pinHint") : note.point ? t("point.move") : t("note.move")}
               aria-label={note.line ? t("guideLine.cardTitle") : note.point ? t("point.title") : `${t("editor.tool.note")} ${note.index}`}
               onPointerDown={(event) => {
+                pressedPinRef.current = note.id;
                 if (note.line) {
                   event.stopPropagation();
                   return;
@@ -1484,7 +1500,13 @@ export function NoteOverlay({
               // A drag the system calls off (a gesture, a palm, a pen out of range) ends as one let go: the move becomes one step.
               onPointerCancel={(event) => { if (!note.line) onPinPointerUp(event, note.id); }}
               onLostPointerCapture={(event) => { if (!note.line) onPinPointerUp(event, note.id); }}
-              onClick={() => onToggle(note.id)}
+              onClick={(event) => {
+                // A finger's click goes to what lies under it by then: the tap that placed the note would fold its new
+                // card shut. A click of the keyboard has no press (detail 0).
+                const pressed = pressedPinRef.current === note.id;
+                pressedPinRef.current = null;
+                if (pressed || event.detail === 0) onToggle(note.id);
+              }}
             >
               {note.line ? (
                 <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
