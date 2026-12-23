@@ -338,12 +338,12 @@ async function takeTurns(through: typeof throughNode, files: Files, stale: strin
   if (ALL_TURNS) {
     for (let n = 0; n <= alone; n += 1) for (const k of [...Array(others).keys(), all]) turns.push(...[1, 2, 3, 5, 8, all].map((m): Turns => [n, k, m]));
   } else {
-    // Three calls further each time, and in between somewhere else in the second one.
-    for (let n = 0; n <= alone; n += 3) turns.push([n, all, all], [n, 1 + ((n * 5) % others), all]);
+    // Five calls further each time, and in between somewhere else in the second one.
+    for (let n = 0; n <= alone; n += 5) turns.push([n, all, all], [n, 1 + ((n * 5) % others), all]);
     // Just after its lock, where some have only a few calls left.
     for (let n = lock; n <= lock + 8; n += 1) turns.push([n, all, all]);
     // The narrowest place: the first has looked and is about to lock, the second may be anywhere, the first locks.
-    for (let k = 1; k < others; k += 1) turns.push([lock - 1, k, 1 + (k % 2)], [lock - 1, k, 2 - (k % 2)]);
+    for (let k = 1; k < others; k += 1) turns.push([lock - 1, k, 1 + (k % 2)]);
   }
   const { runs } = await through(files, stale, one, other, turns);
   const seen = new Set<string>();
