@@ -580,18 +580,20 @@ function turnedInsideOut(runtime: ManifoldToplevel, solid: ManifoldSolid): Manif
 export function rightWayRound(runtime: ManifoldToplevel, solid: ManifoldSolid, created: ManifoldSolid[]): ManifoldSolid {
   if (!(solid.volume() < 0)) return solid;
   const components = solid.decompose();
+  let inward: Array<{ skin: ManifoldSolid; outer: ReturnType<typeof boxOf>; mesh: SolidMesh | null }> = [];
   try {
     const pieces = components.filter(hasThickness);
-    const inward = pieces.filter((piece) => piece.volume() < 0).map((skin) => ({ skin, outer: boxOf(skin) }));
+    inward = pieces.filter((piece) => piece.volume() < 0).map((skin) => ({ skin, outer: boxOf(skin), mesh: null }));
     const inSkin = pieces.every((piece) => {
       if (piece.volume() < 0) return true;
       const box = boxOf(piece);
       const around = inward.filter(({ outer }) => [0, 1, 2].every((k) => outer.min[k] <= box.min[k] + 1e-9 && outer.max[k] >= box.max[k] - 1e-9));
       const corner = around.length ? firstCorner(piece) : null;
-      return corner !== null && around.some(({ skin }) => pointInsideSolid(skin, corner));
+      return corner !== null && around.some((entry) => pointInsideMesh((entry.mesh ??= entry.skin.getMesh()), corner));
     });
     if (!inSkin) return solid;
   } finally {
+    for (const { mesh } of inward) if (mesh) disposeManifold(mesh);
     components.forEach(disposeManifold);
   }
   const turned = turnedInsideOut(runtime, solid);
