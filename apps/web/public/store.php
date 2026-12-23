@@ -1097,6 +1097,18 @@ function remove_folder_tree(string $path): bool
 // ------------------------------------------------------------------ handlers
 
 /**
+ * What keyboards and people type differently for the same word, folded as foldTyped() in commandSearch.ts does it:
+ * one apostrophe for its three forms, none in a Cyrillic word, and г for the Ukrainian ґ.
+ */
+function fold_typed(string $text): string
+{
+    $plain = str_replace(["\u{2018}", "\u{2019}", "\u{02BC}"], "'", $text);
+    // Null for a name that is not UTF-8: it stays as it is.
+    $joined = preg_replace("/(\\p{Cyrillic})'(?=\\p{Cyrillic}|\\s|$)/uD", '$1', $plain) ?? $plain;
+    return str_replace(["\u{0491}", "\u{0490}"], ["\u{0433}", "\u{0413}"], $joined);
+}
+
+/**
  * Die Suche durch den ganzen Speicher, von oben.
  *
  * Eine Auflistung zeigt immer nur einen Ordner; wer etwas sucht, weiss aber
@@ -1110,7 +1122,7 @@ function remove_folder_tree(string $path): bool
  */
 function search_store(string $root, string $term): void
 {
-    $needle = function_exists('mb_strtolower') ? mb_strtolower($term) : strtolower($term);
+    $needle = fold_typed(function_exists('mb_strtolower') ? mb_strtolower($term) : strtolower($term));
     $projects = [];
     $folders = [];
     $truncated = false;
@@ -1118,7 +1130,7 @@ function search_store(string $root, string $term): void
     $thumbnailListings = [];
 
     $contains = static function (string $haystack) use ($needle): bool {
-        $lower = function_exists('mb_strtolower') ? mb_strtolower($haystack) : strtolower($haystack);
+        $lower = fold_typed(function_exists('mb_strtolower') ? mb_strtolower($haystack) : strtolower($haystack));
         return $needle === '' || strpos($lower, $needle) !== false;
     };
 

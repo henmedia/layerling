@@ -254,6 +254,7 @@ import { comboLabel } from "@/lib/keyNames";
 import { localizedError, localizedErrorDetail } from "@/lib/userErrors";
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { displayShapeName, makeShapeFromAsset, renamedShapeName, shapeAssetDefaultDimensions, shapeKindLabel, washerAsset } from "@/lib/shapeCatalog";
+import { foldTyped } from "@/lib/commandSearch";
 import { cylinderToEllipsePatch } from "@/lib/cylinderToEllipse";
 import { copiedSurfaceTexture, onSurfaceTextureDefaultChanged, onSurfaceTextureRemembered, pastedSurfaceTexture, portableSurfaceTexture, rememberSurfaceTexture, resetSurfaceTextureDefault, saveSurfaceTextureDefault, savedSurfaceTextureDefault, surfaceTextureStart } from "@/lib/surfaceTextureMemory";
 import { normalizeSurfaceTexture, SURFACE_TEXTURE_AXES, SURFACE_TEXTURE_CAP_EDGES, SURFACE_TEXTURE_CAP_STYLES, SURFACE_TEXTURE_CARBON_WEAVES, SURFACE_TEXTURE_BARK_TYPES, SURFACE_TEXTURE_BRICK_BONDS, SURFACE_TEXTURE_BUMP_GRIDS, SURFACE_TEXTURE_CRACK_STARTS, SURFACE_TEXTURE_TOPO_DEPTH, SURFACE_TEXTURE_TOPO_STYLES, SURFACE_TEXTURE_CRACK_STYLES, SURFACE_TEXTURE_DEFAULTS, SURFACE_TEXTURE_DETAILS, SURFACE_TEXTURE_DIRECTIONS, SURFACE_TEXTURE_EVEN_PATTERNS, SURFACE_TEXTURE_IMAGES, SURFACE_TEXTURE_LIMITS, SURFACE_TEXTURE_MASK_MODES, SURFACE_TEXTURE_PROFILES, SURFACE_TEXTURE_PROJECTIONS, SURFACE_TEXTURE_STARTERS, SURFACE_TEXTURE_TILINGS, SURFACE_TEXTURE_SIDING_BOARDS, SURFACE_TEXTURE_ROOF_TYPES, SURFACE_TEXTURE_TIMBER_BRACINGS, SURFACE_TEXTURE_WOOD_CUTS, SURFACE_TEXTURE_WOOD_TYPES, surfaceTextureImageTile, type SurfaceTextureFace, type SurfaceTextureMaskMode, type SurfaceTexturePattern, type SurfaceTextureRegion, type SurfaceTextureSettings } from "@/lib/surfaceTexture";
@@ -1925,10 +1926,10 @@ function ArchPartCard({ shape, disabled, onUpdate, onAddCutout }: {
   }
   const model = archPartModelOf(shape.archPartModel);
   const text = archPartModelText(model, language);
-  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const words = foldTyped(query.trim().toLowerCase()).split(/\s+/).filter(Boolean);
   const shown = ARCH_PART_MODELS.filter((entry) => {
     if (style && entry.cat !== style) return false;
-    const haystack = `${entry.name} ${entry.enName} ${entry.id} ${entry.hint} ${entry.enHint}`.toLowerCase();
+    const haystack = foldTyped(`${entry.name} ${entry.enName} ${entry.id} ${entry.hint} ${entry.enHint}`.toLowerCase());
     return words.every((word) => haystack.includes(word));
   });
   const categoryLabel = (id: string) => t(`archPart.cat.${id}` as MessageKey);

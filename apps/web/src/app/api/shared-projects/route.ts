@@ -8,6 +8,7 @@ import { originMatchesRequest } from "@/lib/sameOrigin";
 import { CUSTOM_SHAPES_FOLDER } from "@/lib/customShapesServer";
 import { storeFolderNameProblem } from "@/lib/storeFolderName";
 import { normalizeDesignDescription } from "@/lib/designDescription";
+import { designMatchesQuery, designQuery, nameMatchesQuery } from "@/lib/designSearch";
 import { acquireStoreLock, releaseStoreLocks, type HeldStoreLock } from "@/lib/storeLock";
 import { EMBED_HOST_ORIGINS_ENV, parseHostOrigins } from "@/lib/embedHost";
 
@@ -687,7 +688,7 @@ export async function GET(request: Request) {
  * Kreis.
  */
 async function searchStore(root: string, term: string) {
-  const needle = term.trim().toLowerCase();
+  const needle = designQuery(term);
   const projects: SharedProjectFile[] = [];
   const folders: Array<{ name: string; path: string; projects: number; folders: number }> = [];
   let truncated = false;
@@ -710,7 +711,7 @@ async function searchStore(root: string, term: string) {
       }
       const full = path.join(folder, entry.name);
       if (entry.isDirectory()) {
-        if (entry.name.toLowerCase().includes(needle)) {
+        if (nameMatchesQuery(entry.name, needle)) {
           folders.push({ name: entry.name, path: folderPath, ...(await folderContentsCount(full)) });
         }
         await walk(full, depth + 1);
@@ -722,7 +723,7 @@ async function searchStore(root: string, term: string) {
       if (!stat) continue;
       // The description counts like the name, so words written into it work as tags (Discussion #2278).
       const description = await readSharedDescription(folder, entry.name, stat, thumbnailNames);
-      if (!name.toLowerCase().includes(needle) && !description.toLowerCase().includes(needle)) continue;
+      if (!designMatchesQuery({ name, description }, needle)) continue;
       const thumbnail = await findSharedThumbnail(folder, entry.name, stat, thumbnailNames);
       projects.push(withDescription(projectRecord(entry.name, stat, Boolean(thumbnail), folderPath), description));
     }
