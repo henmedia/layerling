@@ -58,6 +58,7 @@ const started: SketchProfile = { points: [{ id: "p0", x: 0, z: 0, mode: "corner"
 function sketchWith(more: Record<string, unknown> = {}) {
   const onPlanePoint = vi.fn();
   const onAddArc = vi.fn();
+  const onAddPrimitive = vi.fn();
   let props = {
     profile: started,
     referenceShapes: [],
@@ -68,7 +69,7 @@ function sketchWith(more: Record<string, unknown> = {}) {
     pendingMeasurementStart: null,
     onPlanePoint,
     onAddArc,
-    onAddPrimitive: vi.fn(),
+    onAddPrimitive,
     onPointPress: vi.fn(),
     onSelectSegment: vi.fn(),
     onSelectMany: vi.fn(),
@@ -100,6 +101,7 @@ function sketchWith(more: Record<string, unknown> = {}) {
   return {
     onPlanePoint,
     onAddArc,
+    onAddPrimitive,
     change: (next: Record<string, unknown>) => { props = { ...props, ...next }; render(); },
     move: (x: number, y: number, init: PointerEventInit = {}) => at("pointermove", x, y, init),
     press: (x: number, y: number) => { at("pointerdown", x, y, { button: 0, buttons: 1 }); at("pointerup", x, y, { button: 0, buttons: 0 }); },
@@ -250,6 +252,24 @@ describe("a sketch line begun, seen from outside the wheel (audit gp33-05)", () 
     expect(steps({ key: "¥", code: "KeyZ", altKey: true })).toBe(false);
     // Another letter on that key is that letter.
     expect(steps({ key: "y", code: "KeyY", altKey: true })).toBe(false);
+  });
+
+  it("shows a shape about to be placed where a click puts it when the edge of the sheet stops the zoom", () => {
+    const sketch = sketchWith({ tool: "select", activePointId: null, cruisePrimitive: "circle" });
+    const middle = () => {
+      const numbers = host!.querySelector(".sketch-cruise-preview path, path.sketch-cruise-preview")!.getAttribute("d")!.match(/-?[\d.]+(?:e-?\d+)?/g)!.map(Number);
+      const xs = numbers.filter((_, index) => index % 2 === 0);
+      return (Math.min(...xs) + Math.max(...xs)) / 2;
+    };
+    sketch.move(790, 300);
+    sketch.wheel(790, 300, -100, 12);
+    sketch.move(60, 300);
+    const before = middle();
+    sketch.wheel(60, 300, 100, 12);
+    const shown = middle();
+    expect(Math.abs(shown - before)).toBeGreaterThan(1);
+    sketch.press(60, 300);
+    expect(sketch.onAddPrimitive.mock.calls[0][1].x).toBeCloseTo(shown, 0);
   });
 
   it("does not jump off a point just placed", () => {

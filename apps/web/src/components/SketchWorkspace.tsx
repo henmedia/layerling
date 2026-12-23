@@ -2328,10 +2328,15 @@ export function SketchWorkspace({
     return true;
   };
 
-  /** The end of the line being drawn, or the spot of the next click, worked out again from where the pointer rests. */
+  /** The end of the line being drawn, or the spot of the next click or shape, worked out again from where the pointer rests. */
   const hoverAtPointer = (lock = axisLock) => {
     const pointer = lastPointerRef.current;
-    if (!pointer || pointerAction || keyboardCursorRef.current || !["line", "arc", "bezier", "smooth", "measure"].includes(tool)) return;
+    if (!pointer || pointerAction) return;
+    if (cruisePrimitive) {
+      setCruiseSpot(dropPointFromEvent({ ...pointer, altKey: Boolean(pointer.altKey) }));
+      return;
+    }
+    if (keyboardCursorRef.current || !["line", "arc", "bezier", "smooth", "measure"].includes(tool)) return;
     const point = pointFromEvent(pointer);
     if (!point) return;
     if (!drawingFrom) {
