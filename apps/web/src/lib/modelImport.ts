@@ -56,7 +56,15 @@ async function prepareImportFiles(files: readonly File[]) {
     }
   }
   const mtlFiles = expanded.filter((file) => /\.mtl$/i.test(file.name));
-  const mtlSources = await Promise.all(mtlFiles.map((file) => file.text()));
+  const mtlSources: string[] = [];
+  for (const file of mtlFiles) {
+    try {
+      mtlSources.push(await file.text());
+    } catch {
+      // Taken away meanwhile, or a folder named like one: the model comes in without its colours, and the message names the file.
+      failures.push({ fileName: file.name, reason: t("status.importUnreadable") });
+    }
+  }
   return { files: expanded.filter((file) => !/\.mtl$/i.test(file.name)), mtlSources, failures };
 }
 
