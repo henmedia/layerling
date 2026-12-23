@@ -490,7 +490,7 @@ Fits the studs of toy bricks you already have.
 - {{ui:brick.commonSize}} picks a usual size at once. {{ui:brick.length}} and {{ui:brick.width}} count studs, {{ui:brick.plates}} counts plates: 1 is a plate, 3 a brick. The line under it gives the size in mm and, for a slope, its angle.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} makes a tile, {{ui:brick.studs.center}} a jumper plate. {{ui:brick.hollow}} gives the tubes that grip the studs below; switched off, the underside is solid as on a baseplate.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} doubles everything, {{ui:brick.scale.mini}} halves it.
-- {{ui:brick.play}} adjusts the fit to your printer: print a 2 × 2 brick first and try it on bricks you have. Too tight, raise it by 0.05; too loose, lower it.
+- {{ui:brick.play}} adjusts the fit to your printer: print a 2 × 2 brick first and try it on bricks you have. Too tight, raise it by 0.05; too loose, lower it. {{ui:brick.playForAll}} puts the value you found on every brick in the design and starts new bricks with it, in new designs too. Locked bricks and bricks in groups keep theirs.
 
 The box follows the settings. Dragging the box or typing a size takes the nearest whole studs and plates, so the part is never stretched and still fits other bricks. Print bricks with the studs up, without supports.
 

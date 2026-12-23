@@ -490,7 +490,7 @@ Passt auf die Noppen von Klemmbausteinen, die du schon hast.
 - {{ui:brick.commonSize}} wählt sofort eine gängige Größe. {{ui:brick.length}} und {{ui:brick.width}} zählen Noppen, {{ui:brick.plates}} zählt Platten: 1 ist eine Platte, 3 ein Stein. Die Zeile darunter nennt die Größe in mm und bei einem Dachstein die Neigung.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} ergibt eine Fliese, {{ui:brick.studs.center}} eine Versatzplatte. {{ui:brick.hollow}} gibt die Röhren, die die Noppen darunter halten; ausgeschaltet ist die Unterseite voll wie bei einer Grundplatte.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} verdoppelt alles, {{ui:brick.scale.mini}} halbiert es.
-- {{ui:brick.play}} stellt die Passung auf deinen Drucker ein: Drucke zuerst einen 2 × 2-Stein und probiere ihn an Steinen, die du hast. Zu fest: um 0,05 erhöhen; zu locker: senken.
+- {{ui:brick.play}} stellt die Passung auf deinen Drucker ein: Drucke zuerst einen 2 × 2-Stein und probiere ihn an Steinen, die du hast. Zu fest: um 0,05 erhöhen; zu locker: senken. {{ui:brick.playForAll}} setzt den gefundenen Wert bei allen Bausteinen im Entwurf ein, und neue Steine fangen damit an, auch in neuen Entwürfen. Gesperrte Steine und Steine in Gruppen behalten ihre Passung.
 
 Der Rahmen folgt den Einstellungen. Ziehen am Rahmen oder eine getippte Größe nimmt die nächsten ganzen Noppen und Platten: Das Teil wird nie verzerrt und passt weiter auf andere Steine. Steine mit den Noppen nach oben drucken, ohne Stützen.
 

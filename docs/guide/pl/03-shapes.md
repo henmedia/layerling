@@ -491,7 +491,7 @@ Pasuje na wypustki klocków, które już masz.
 - {{ui:brick.commonSize}} od razu wybiera zwykły rozmiar. {{ui:brick.length}} i {{ui:brick.width}} liczą wypustki, {{ui:brick.plates}} liczy płytki: 1 to płytka, 3 to klocek. Wiersz pod spodem podaje rozmiar w mm, a przy skosie także jego kąt.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} daje gładką płytkę, {{ui:brick.studs.center}} przesuniętą płytkę. {{ui:brick.hollow}} daje rurki, które chwytają wypustki poniżej; po wyłączeniu spód jest pełny jak w płycie konstrukcyjnej.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} podwaja wszystko, {{ui:brick.scale.mini}} zmniejsza o połowę.
-- {{ui:brick.play}} dopasowuje pasowanie do twojej drukarki: najpierw wydrukuj klocek 2 × 2 i wypróbuj go na klockach, które masz. Za ciasno: zwiększ o 0,05; za luźno: zmniejsz.
+- {{ui:brick.play}} dopasowuje pasowanie do twojej drukarki: najpierw wydrukuj klocek 2 × 2 i wypróbuj go na klockach, które masz. Za ciasno: zwiększ o 0,05; za luźno: zmniejsz. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 
 Ramka podąża za ustawieniami. Przeciąganie ramki lub wpisanie rozmiaru wybiera najbliższą pełną liczbę wypustek i płytek, dzięki czemu część nigdy się nie rozciąga i nadal pasuje do innych klocków. Drukuj klocki wypustkami do góry, bez podpór.
 

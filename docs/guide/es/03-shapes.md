@@ -491,7 +491,7 @@ Encaja en los tetones de las piezas de construcción que ya tienes.
 - {{ui:brick.commonSize}} elige de inmediato un tamaño habitual. {{ui:brick.length}} y {{ui:brick.width}} cuentan espigas, {{ui:brick.plates}} cuenta placas: 1 es una placa, 3 un bloque. La línea de debajo da el tamaño en mm y, en un inclinado, su ángulo.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} da una placa lisa, {{ui:brick.studs.center}} una placa desplazada. {{ui:brick.hollow}} pone los tubos que agarran las espigas de abajo; desactivado, la parte inferior es maciza como en una placa base.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} duplica todo, {{ui:brick.scale.mini}} lo reduce a la mitad.
-- {{ui:brick.play}} ajusta el encaje a tu impresora: imprime primero un bloque de 2 × 2 y pruébalo en bloques que tengas. Si queda muy apretado, súbelo 0,05; si queda muy flojo, bájalo.
+- {{ui:brick.play}} ajusta el encaje a tu impresora: imprime primero un bloque de 2 × 2 y pruébalo en bloques que tengas. Si queda muy apretado, súbelo 0,05; si queda muy flojo, bájalo. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 
 El recuadro sigue los ajustes. Arrastrar el recuadro o escribir un tamaño toma las espigas y placas enteras más cercanas, así la pieza nunca se estira y sigue encajando en otros bloques. Imprime los bloques con las espigas hacia arriba y sin soportes.
 

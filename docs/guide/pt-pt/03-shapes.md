@@ -491,7 +491,7 @@ Encaixa nos pinos das peças de encaixe que já tens.
 - {{ui:brick.commonSize}} escolhe logo um tamanho habitual. {{ui:brick.length}} e {{ui:brick.width}} contam pinos, {{ui:brick.plates}} conta placas: 1 é uma placa, 3 um bloco. A linha por baixo indica o tamanho em mm e, no caso de um inclinado, o ângulo.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} faz uma placa lisa, {{ui:brick.studs.center}} uma placa desfasada. {{ui:brick.hollow}} dá os tubos que seguram os pinos de baixo; desligado, a parte de baixo fica maciça como numa placa de base.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} duplica tudo, {{ui:brick.scale.mini}} reduz para metade.
-- {{ui:brick.play}} ajusta o encaixe à sua impressora: imprima primeiro um bloco 2 × 2 e experimente-o em blocos que já tenha. Demasiado apertado: aumente 0,05; demasiado folgado: diminua.
+- {{ui:brick.play}} ajusta o encaixe à sua impressora: imprima primeiro um bloco 2 × 2 e experimente-o em blocos que já tenha. Demasiado apertado: aumente 0,05; demasiado folgado: diminua. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 
 A caixa segue as definições. Arrastar a caixa ou escrever um tamanho escolhe os pinos e placas inteiros mais próximos, pelo que a peça nunca estica e continua a encaixar noutros blocos. Imprima os blocos com os pinos para cima e sem suportes.
 
