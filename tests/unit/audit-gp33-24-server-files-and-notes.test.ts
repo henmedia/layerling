@@ -204,6 +204,8 @@ describe("when a save may go, and what the opening of a card waits for", () => {
     expect(holder.mayGo({ ...asks, held: true, gone: true })).toBe("now");
     holder.came(stateOf(parts()));
     for (const more of [{}, { gone: true }, { held: true }, { running: true }]) expect(holder.mayGo({ ...asks, ...more })).toBe("no");
+    // Nor from an editor opened meanwhile, which stands on that opening but has not taken the state.
+    expect(holder.mayGo({ ...asks, opening: holder.start() })).toBe("no");
     expect(holder.waiting()).not.toBeNull();
     const taken = holder.take(parts())!;
     // An editor taken down before that opening goes on asking with the one it had.
