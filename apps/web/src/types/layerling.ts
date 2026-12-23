@@ -891,8 +891,9 @@ export type ShapeCustomization = {
   /**
    * A loose insert made by Hollow (dividers "as a loose insert"): the body it goes into (its id). When that body is
    * hollowed again or resized the insert is made again in its place, and taken away when the dividers are fixed again.
+   * `rule` says how it was worked out (shellInsert.ts SHELL_INSERT_RULE), so made again it stays as it was; none up to 1.212.0.
    */
-  insertFor?: { body: string };
+  insertFor?: { body: string; rule?: number };
   /** Transition (loft, #188): the outline at the bottom and at the top. */
   loftBottomOutline?: "round" | "rectangle" | "polygon";
   loftTopOutline?: "round" | "rectangle" | "polygon";
@@ -2530,8 +2531,9 @@ export type WorkplaneShape = {
   /**
    * A loose insert made by Hollow (dividers "as a loose insert"): the body it goes into (its id). When that body is
    * hollowed again or resized the insert is made again in its place, and taken away when the dividers are fixed again.
+   * `rule` says how it was worked out (shellInsert.ts SHELL_INSERT_RULE), so made again it stays as it was; none up to 1.212.0.
    */
-  insertFor?: { body: string };
+  insertFor?: { body: string; rule?: number };
   /** Transition (loft, #188): the outline at the bottom and at the top. */
   loftBottomOutline?: "round" | "rectangle" | "polygon";
   loftTopOutline?: "round" | "rectangle" | "polygon";

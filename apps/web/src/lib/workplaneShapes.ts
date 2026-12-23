@@ -1430,7 +1430,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.skadisBoardPattern === b.skadisBoardPattern &&
     a.skadisPatternRib === b.skadisPatternRib &&
     JSON.stringify(a.lidFor ?? null) === JSON.stringify(b.lidFor ?? null) &&
-    (a.insertFor?.body ?? null) === (b.insertFor?.body ?? null) &&
+    (a.insertFor?.body ?? null) === (b.insertFor?.body ?? null) && a.insertFor?.rule === b.insertFor?.rule &&
     a.loftBottomOutline === b.loftBottomOutline &&
     a.loftTopOutline === b.loftTopOutline &&
     a.loftBottomWidth === b.loftBottomWidth &&

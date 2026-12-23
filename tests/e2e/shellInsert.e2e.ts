@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import Module from "manifold-3d";
 import { LID_DEFAULTS, lidForSolid } from "@/lib/lidTool";
-import { SHELL_INSERT_LID_ROOM, SHELL_INSERT_PLATE, SHELL_INSERT_PLAY, SHELL_INSERT_WALL, shellInsertForSolids } from "@/lib/shellInsert";
+import { SHELL_INSERT_LID_ROOM, SHELL_INSERT_PLATE, SHELL_INSERT_PLAY, SHELL_INSERT_RULE, SHELL_INSERT_WALL, shellInsertForSolids } from "@/lib/shellInsert";
 
 async function runtime() {
   const manifold = await Module();
@@ -288,5 +288,41 @@ describe("the dividers of a hollowed box as a loose insert (real Manifold kernel
     expect(past.insert.intersect(two).volume()).toBeLessThan(0.001);
     // Lifted straight up and out, it touches nothing.
     for (const lift of [3, 9, 20]) expect(past.insert.translate([0, lift, 0]).intersect(two).volume()).toBeLessThan(0.001);
+  }, 60000);
+
+  it("has its whole plate, 0.8 mm thick, whatever the height of the box; one made by the rule of before stays as it was", async () => {
+    const kernel = await runtime();
+    /** Up to where the plate is whole over the insert's foot. */
+    const thick = (insert: Body) => {
+      const up = insert.transform([1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1]);
+      const foot = up.boundingBox().min[2];
+      const whole = up.slice(foot + 0.2).area() * 0.9;
+      return [0.3, 0.5, 0.79, 0.81].filter((height) => up.slice(foot + height).area() > whole).pop();
+    };
+    let halfBefore = 0;
+    const wrong: string[] = [];
+    for (let index = 0; index < 30; index += 1) {
+      const high = 24 + index * 1.37;
+      const floor = 1 + (index % 7) * 0.31;
+      const outer = kernel.Manifold.cube([60, high, 50], true).translate([0, high / 2, 0]);
+      const sideOpen = index % 3 === 2;
+      const box = outer.subtract(kernel.Manifold.cube([56, high, 46 + (sideOpen ? 20 : 0)], true).translate([0, high / 2 + floor, sideOpen ? 10 : 0]));
+      const divided = box.add(kernel.Manifold.cube([1.2, high - floor, 48], true).translate([5, floor + (high - floor) / 2, 0]));
+      const kinds = sideOpen ? [{ plain: true, knob: "knob" as const }] : [{}, { plain: true }, { plain: true, height: 9.3 }, { plain: true, seat: 3.1 }];
+      for (const kind of kinds) {
+        const from = "plain" in kind ? box : divided;
+        const now = shellInsertForSolids(kernel, from, box, { ...kind, rule: SHELL_INSERT_RULE });
+        const before = shellInsertForSolids(kernel, from, box, kind);
+        if ("error" in now || "error" in before) throw new Error(JSON.stringify([kind, now, before]));
+        const what = `${high} ${floor} ${JSON.stringify(kind)}`;
+        if (thick(now.insert as Body) !== 0.79) wrong.push(`${what}: ${thick(now.insert as Body)}`);
+        if (thick(before.insert as Body) === 0.3) halfBefore += 1;
+        // Where the plate was whole already nothing is different, down to the order of the triangles.
+        else if (Array.from(now.insert.getMesh().triVerts).join() !== Array.from(before.insert.getMesh().triVerts).join() || Array.from(now.insert.getMesh().vertProperties).join() !== Array.from(before.insert.getMesh().vertProperties).join()) wrong.push(`${what}: another mesh`);
+      }
+    }
+    expect(wrong).toEqual([]);
+    // An insert of a saved design made again keeps the plate it had, thin or not.
+    expect(halfBefore).toBeGreaterThan(20);
   }, 60000);
 });

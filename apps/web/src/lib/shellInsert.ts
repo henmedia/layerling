@@ -63,6 +63,12 @@ export const SHELL_INSERT_LID_ROOM = 4.5;
  * top that is printed as a bridge and may sag a little.
  */
 export const SHELL_INSERT_ROOF_ROOM = 1;
+/**
+ * How an insert is worked out, kept with it (`insertFor.rule`): made again for its box, it is made as it was the first
+ * time, so a saved design keeps its inserts as they are. From 2 on its plate is whole at every height of the box, up to
+ * 1.212.0 (no rule kept) about every other one was 0.4 mm thick instead of 0.8.
+ */
+export const SHELL_INSERT_RULE = 2;
 /** The insert's own wall stands at least this high over its plate, in mm; lower, it is left out. */
 const MIN_INSERT_WALL_HEIGHT = 2;
 /** A tray without dividers is at least this high in all, in mm: its plate and the least of a wall. */
@@ -149,6 +155,8 @@ const HARDWARE_STEP = 1;
 const HARDWARE_TOUCH = 0.05;
 /** A piece of hardware this far or less off one side of the way out stands beside it, in mm. */
 const HARDWARE_ASIDE = 1;
+/** The heights an insert is cut at are rounded to a thousandth: one this close to the plate's top is the plate's top, in mm. */
+const HEIGHT_ROUNDED = 1e-3;
 /** How finely the floor and the dividers' top are found, in mm. */
 const FOUND = 0.02;
 
@@ -342,9 +350,11 @@ function drawerFront(runtime: ManifoldToplevel, keep: Keep, kind: ShellInsertFro
  * `rails` says which rails of `railSize` the box has for the tray, `front` which front stands before the box's face.
  * `hardware` is what a lid put onto the box (latches, a hinge, posts), without the box; unset it is what `also` has and
  * the box has not. A drawer on rails or with a front goes in below it. `lidPosts`: posts for magnets or screws are among
- * it; `edgeHinges`: the sides, as the box stands, with a lid's hinge in the edge itself.
+ * it; `edgeHinges`: the sides, as the box stands, with a lid's hinge in the edge itself. `rule` is `SHELL_INSERT_RULE` for
+ * a new insert, and what an insert made before keeps (none up to 1.212.0).
  */
-export function shellInsertForSolids(runtime: ManifoldToplevel, divided: ManifoldSolid, smooth: ManifoldSolid, options: { play?: number; plate?: number; also?: ManifoldSolid | null; hardware?: ManifoldSolid | null; lidPosts?: boolean; edgeHinges?: readonly ShellSide[]; wall?: number; lidRoom?: number; plain?: boolean; height?: number; seat?: number; knob?: ShellInsertKnobKind; knobSize?: number; rails?: ShellRailKind; railSize?: number; front?: ShellInsertFrontKind } = {}): ShellInsertResult {
+export function shellInsertForSolids(runtime: ManifoldToplevel, divided: ManifoldSolid, smooth: ManifoldSolid, options: { play?: number; plate?: number; also?: ManifoldSolid | null; hardware?: ManifoldSolid | null; lidPosts?: boolean; edgeHinges?: readonly ShellSide[]; wall?: number; lidRoom?: number; plain?: boolean; height?: number; seat?: number; knob?: ShellInsertKnobKind; knobSize?: number; rails?: ShellRailKind; railSize?: number; front?: ShellInsertFrontKind; rule?: number } = {}): ShellInsertResult {
+  const wholePlate = (options.rule ?? 0) >= 2;
   const play = Math.min(MAX_SHELL_INSERT_PLAY, Math.max(MIN_SHELL_INSERT_PLAY, options.play ?? SHELL_INSERT_PLAY));
   const plate = Math.max(0.4, options.plate ?? SHELL_INSERT_PLATE);
   const wall = Math.max(0, options.wall ?? SHELL_INSERT_WALL);
@@ -729,7 +739,7 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
       // Above the plate: the dividers, and round them the insert's own wall, a ring along its outline, as far up as it goes.
       const ring = rimmed && upper <= rimTop + 1e-6 ? keep(outline.subtract(keep(outline.offset(-wall, "Miter", 2, 48)))) : null;
       const standing = section ? keep(outline.intersect(section)) : null;
-      const area = upper <= floor + plate + 1e-6 ? outline : ring && standing ? keep(standing.add(ring)) : ring ?? standing;
+      const area = upper <= floor + plate + (wholePlate ? HEIGHT_ROUNDED : 1e-6) ? outline : ring && standing ? keep(standing.add(ring)) : ring ?? standing;
       if (!area || area.area() < 0.01) return;
       slabs.push(prism(area, low, upper));
       outlines.push({ low, outline });
