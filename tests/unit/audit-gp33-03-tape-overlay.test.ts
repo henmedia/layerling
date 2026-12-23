@@ -53,10 +53,14 @@ describe("Audit gp33-03: TapeOverlay point coordinate tip", () => {
     const circle = container.querySelector("circle.tape-point")!;
     expect(circle).not.toBeNull();
 
-    // Pointer enters the point: coordinate tip shows, hover readout stays quiet.
+    // Pointer enters the point: coordinate tip shows above at normal Y, hover readout stays quiet.
     act(() => {
       circle.dispatchEvent(new MouseEvent("pointerover", { bubbles: true }));
     });
+    const normalTip = container.querySelector<HTMLSpanElement>(".tape-tip");
+    expect(normalTip).not.toBeNull();
+    expect(normalTip!.classList.contains("above")).toBe(true);
+    expect(Number.parseFloat(normalTip!.style.top)).toBeLessThan(200);
     expect(container.textContent).toContain("X 10   Y -30   Z 20");
     expect(container.textContent).not.toContain("X 15.00 mm");
 
