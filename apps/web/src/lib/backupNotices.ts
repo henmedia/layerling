@@ -1,4 +1,13 @@
-import { t, tPlural } from "@/lib/i18n";
+import { getLanguage, t, tPlural } from "@/lib/i18n";
+
+/** What ends a sentence where it is not a full stop; Thai has nothing, its sentences stand apart by the space. */
+const SENTENCE_END: Partial<Record<ReturnType<typeof getLanguage>, string>> = { ja: "\u3002", "zh-cn": "\u3002", "zh-tw": "\u3002", th: "" };
+
+/** Notices one after the other in one message: each but the last ends as a sentence, as most of them have no full stop of their own. */
+export function joinNotices(notices: readonly string[]) {
+  const end = SENTENCE_END[getLanguage()] ?? ".";
+  return notices.map((notice, index) => (index === notices.length - 1 || /[.!?\u2026\u3002\uFF01\uFF1F][)\]"'\u201D\u00BB]*$/.test(notice) ? notice : `${notice}${end}`)).join(" ");
+}
 
 /** What stands for the custom shapes in `notice.backupSkipped` when their library cannot be read as a whole. */
 export function unreadableLibraryName() {
@@ -11,7 +20,7 @@ export function emptyBackupNotice(unreadable: readonly string[], truncated = fal
     ...(unreadable.length ? [t("notice.backupSkipped", { count: unreadable.length, names: unreadable.join("; ") })] : []),
     ...(truncated ? [t("notice.backupTruncated")] : []),
   ];
-  return parts.length ? parts.join(" ") : t("notice.backupEmpty");
+  return parts.length ? joinNotices(parts) : t("notice.backupEmpty");
 }
 
 /** What became of the custom shapes of a backup brought back, "" when it held none. One sentence: both count the added ones. */

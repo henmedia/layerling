@@ -143,7 +143,7 @@ import { backupUrgency, BACKUP_STORE_LIMIT_BYTES, daysBetween, DEFAULT_FILE_BACK
 import { backupDoneKey, backupShareFile, downloadBackup, pngDataUrl, shareBackupFile, type BackupShareResult, projectThumbnailBlob, projectThumbnailPngBytes, serverCustomShapesBackupEntries, writeServerBackup } from "@/lib/backupDownload";
 import { csvSeparator, designListCsv } from "@/lib/designList";
 import { shareFileBackupChanges } from "@/lib/fileBackupsAcrossTabs";
-import { emptyBackupNotice, restoredShapesNotice, unreadableLibraryName } from "@/lib/backupNotices";
+import { emptyBackupNotice, joinNotices, restoredShapesNotice, unreadableLibraryName } from "@/lib/backupNotices";
 import { shapesForHourlyBackup, useShapesLeftOut } from "@/lib/useShapesLeftOut";
 import { customShapesBackupEntries, restoreCustomShapesFromBackup } from "@/lib/myShapes";
 import { SHARED_PROJECTS_ENDPOINT } from "@/lib/sharedProjectsEndpoint";
@@ -4111,7 +4111,7 @@ export default function Home() {
           ...(missing.length ? [t("notice.backupSkipped", { count: missing.length, names: missing.join("; ") })] : []),
           ...(empty.length ? [t("notice.backupEmptyDesigns", { count: empty.length, names: empty.join("; ") })] : []),
         ];
-        setDashboardNotice(notes.join(" "));
+        setDashboardNotice(joinNotices(notes));
       };
       if (await writeBackupTarget(target, zip, (name, packed) => handOverBackup(name, packed, finished))) finished();
     } catch (error) {
@@ -4307,7 +4307,7 @@ export default function Home() {
         const parts = [done];
         if (left.length) parts.push(t("notice.backupSkipped", { count: left.length, names: left.join("; ") }));
         if (truncated) parts.push(t("notice.backupTruncated"));
-        setDashboardNotice(parts.join(" "));
+        setDashboardNotice(joinNotices(parts));
       };
       if (await writeBackupTarget(target, writer.finish(), (name, zip) => handOverBackup(name, zip, finished))) finished();
     } catch (error) {

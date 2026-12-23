@@ -56,7 +56,7 @@ describe("Audit gp33-22: what a backup says of the custom shapes", () => {
   it("names the shapes left out when nothing else is there to back up, in the browser's backup and the server's", () => {
     expect(emptyBackupNotice([])).toBe("No designs to back up yet");
     expect(emptyBackupNotice(["A", "B"])).toBe("2 could not be read and are missing from the backup: A; B");
-    expect(emptyBackupNotice(["A"], true)).toMatch(/missing from the backup: A .*truncated/);
+    expect(emptyBackupNotice(["A"], true)).toMatch(/missing from the backup: A\. .*truncated/);
     expect(emptyBackupNotice([], true)).toMatch(/^The backup is incomplete/);
     const page = readFileSync(resolve(process.cwd(), "apps/web/src/app/page.tsx"), "utf8");
     expect(page).toContain("setDashboardNotice(emptyBackupNotice(shapes.skipped, truncated))");
