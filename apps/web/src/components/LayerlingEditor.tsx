@@ -29010,8 +29010,12 @@ export function LayerlingEditor({
       if (target === "shared" && saveSharedProject) {
         // Only the selected objects are a new design of their own as well: never over this design's server file, and
         // this design stays tied to its own (Antigravity round 31).
-        serverTyingSceneRef.current = savingHistoryView || partShapes || serverSaveProjectRef.current === projectId ? null : projectSceneFingerprint(shapesNow, notesNow) + attachmentsFingerprint(attachmentsNow);
-        setNotice(withTrimmedNote(await saveSharedProject({ exportName: exportName.trim() || projectName, bytes, thumbnailDataUrl, detached: savingHistoryView || Boolean(partShapes), packed: packedParts })), Boolean(trimmedNote));
+        const packedScene = savingHistoryView || partShapes ? null : projectSceneFingerprint(shapesNow, notesNow) + attachmentsFingerprint(attachmentsNow);
+        const tying = serverSaveProjectRef.current !== projectId;
+        serverTyingSceneRef.current = tying ? packedScene : null;
+        const savedText = await saveSharedProject({ exportName: exportName.trim() || projectName, bytes, thumbnailDataUrl, detached: savingHistoryView || Boolean(partShapes), packed: packedParts });
+        if (packedScene !== null && !tying) serverSavedByHandRef.current(packedScene);
+        setNotice(withTrimmedNote(savedText), Boolean(trimmedNote));
       } else if (fileHandle) {
         // The file as it is on the disk stays as a backup before it is written over; a backup that fails does not
         // stop the save.
@@ -29398,6 +29402,8 @@ export function LayerlingEditor({
   const serverOpeningRef = useRef<ServerOpening | null>(null);
   /** What the save by hand on its way to the server packed, the design as this automatic save compares it, until it is read below. */
   const serverTyingSceneRef = useRef<string | null>(null);
+  /** Called by that save once it went through, for a design already tied to a file before it. */
+  const serverSavedByHandRef = useRef<(packedScene: string) => void>(() => {});
   /** How many saves to the server failed in a row: each waits twice as long as the one before (serverSaveRetryDelay). */
   const serverSaveFailuresRef = useRef(0);
   const serverSaveProjectRef = useRef<string | null>(null);
@@ -29541,6 +29547,16 @@ export function LayerlingEditor({
 
   const saveToServerRef = useRef(saveToServerNow);
   saveToServerRef.current = saveToServerNow;
+  // A save by hand that went through ends a stop of the automatic one: the design is tied to the file just written, and
+  // nothing said that later changes would not reach it. What was changed since it was packed is still to send.
+  serverSavedByHandRef.current = (packedScene) => {
+    if (serverSaveProjectRef.current !== projectInfoRef.current.projectId) return;
+    serverSaveStoppedRef.current = false;
+    serverSaveFailuresRef.current = 0;
+    serverSavedFingerprintRef.current = { projectId: projectInfoRef.current.projectId, fingerprint: packedScene };
+    serverSavePendingRef.current = projectSceneFingerprint(shapesRef.current, notesRef.current) + attachmentsFingerprint(projectAttachmentsRef.current) !== packedScene;
+    if (serverSavePendingRef.current) scheduleServerSaveRetry(SERVER_SAVE_IDLE_MS);
+  };
 
   useEffect(() => {
     if (!serverFileName) {
