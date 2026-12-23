@@ -544,7 +544,7 @@ export function closestPointsBetweenGeometries(
  * negative volume: the body came back solid, and a ball printed in a cage overlapped the whole cage (round 31). Each
  * cavity is turned outward and taken off the body instead.
  */
-function bodyWithCavities(runtime: ManifoldToplevel, body: ManifoldSolid, cavities: readonly ManifoldSolid[], created: ManifoldSolid[]): ManifoldSolid {
+export function bodyWithCavities(runtime: ManifoldToplevel, body: ManifoldSolid, cavities: readonly ManifoldSolid[], created: ManifoldSolid[]): ManifoldSolid {
   let whole = body;
   for (const cavity of cavities) {
     const turned = turnedInsideOut(runtime, cavity);
@@ -660,6 +660,16 @@ export function separateParts(runtime: ManifoldToplevel, solid: ManifoldSolid, c
     return [bodyWithCavities(runtime, bodies[0], cavities, created)];
   }
   if (!cavities.length) return bodies;
+  const holes = cavitiesOf(bodies, cavities);
+  return bodies.map((body) => {
+    const inside = holes.get(body);
+    if (!inside) return body;
+    return bodyWithCavities(runtime, body, inside, created);
+  });
+}
+
+/** Which of the `cavities` (skins turned inside out) lie inside which of the outer skins `bodies`. */
+export function cavitiesOf(bodies: readonly ManifoldSolid[], cavities: readonly ManifoldSolid[]) {
   const holes = new Map<ManifoldSolid, ManifoldSolid[]>();
   // Read from the kernel once for each body, not again for every cavity: 200 hollow parts asked 40,000 times for a box.
   const skins = bodies.map((body) => ({ body, box: body.boundingBox(), volume: body.volume(), mesh: null as SolidMesh | null }));
@@ -687,11 +697,7 @@ export function separateParts(runtime: ManifoldToplevel, solid: ManifoldSolid, c
   } finally {
     for (const skin of skins) if (skin.mesh) disposeManifold(skin.mesh);
   }
-  return bodies.map((body) => {
-    const inside = holes.get(body);
-    if (!inside) return body;
-    return bodyWithCavities(runtime, body, inside, created);
-  });
+  return holes;
 }
 
 /**
