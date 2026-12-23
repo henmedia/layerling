@@ -575,18 +575,20 @@ function turnedInsideOut(runtime: ManifoldToplevel, solid: ManifoldSolid): Manif
  * A mesh that is inside out as a whole, turned the right way round: its overlap with a neighbour was not found, and one
  * with two or more cavities came apart into those, with gaps to the cavities. It is one when it holds less than nothing
  * and whatever faces outward lies in a skin that faces inward; a loose shell turned inside out beside sound bodies
- * leaves the mesh as it is.
+ * leaves the mesh as it is, also when they stand in a recess of it. The print check asks for the same.
  */
-function rightWayRound(runtime: ManifoldToplevel, solid: ManifoldSolid, created: ManifoldSolid[]): ManifoldSolid {
+export function rightWayRound(runtime: ManifoldToplevel, solid: ManifoldSolid, created: ManifoldSolid[]): ManifoldSolid {
   if (!(solid.volume() < 0)) return solid;
   const components = solid.decompose();
   try {
     const pieces = components.filter(hasThickness);
-    const inward = pieces.filter((piece) => piece.volume() < 0).map(boxOf);
+    const inward = pieces.filter((piece) => piece.volume() < 0).map((skin) => ({ skin, outer: boxOf(skin) }));
     const inSkin = pieces.every((piece) => {
       if (piece.volume() < 0) return true;
       const box = boxOf(piece);
-      return inward.some((outer) => [0, 1, 2].every((k) => outer.min[k] <= box.min[k] + 1e-9 && outer.max[k] >= box.max[k] - 1e-9));
+      const around = inward.filter(({ outer }) => [0, 1, 2].every((k) => outer.min[k] <= box.min[k] + 1e-9 && outer.max[k] >= box.max[k] - 1e-9));
+      const corner = around.length ? firstCorner(piece) : null;
+      return corner !== null && around.some(({ skin }) => pointInsideSolid(skin, corner));
     });
     if (!inSkin) return solid;
   } finally {
