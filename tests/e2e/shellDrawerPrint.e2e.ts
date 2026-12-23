@@ -129,9 +129,10 @@ describe("a drawer on rails as a printed part (PR #2985)", () => {
   it("goes in below every kind of latch and below a hinge at the front, or is refused", () => {
     const boxes = [
       { original: bench.rounded(bench.block(100, 40, 70), 6, (edge) => Math.abs(edge.ymin - 40) < 0.01), openings: ["top", "front"], type: "plug" },
+      { original: bench.rounded(bench.block(100, 40, 70), 8, (edge) => Math.abs(edge.ymin - 40) < 0.01), openings: ["top", "front"], type: "plug" },
       { original: bench.block(100, 40, 70), openings: ["front"], type: "flat" },
     ] as const;
-    const latches = [...LID_LATCH_STYLES.map((latchStyle) => ({ latchStyle, latches: latchStyle === "slider" ? 1 : 2 })), { hingeSide: "front" as const }];
+    const latches = [...LID_LATCH_STYLES.map((latchStyle) => ({ latchStyle, latches: latchStyle === "slider" ? 1 : 2 })), { hingeSide: "front" as const }, { hingeSide: "front" as const, hingeStyle: "flush" as const }];
     let fitted = 0;
     for (const { original, openings, type } of boxes) for (const more of latches) for (const front of [undefined, "flat"] as const) {
       const given: DrawerCase = { original, openings: [...openings], rails: { kind: "under", size: 4 }, drawer: front ? { front } : {} };
@@ -150,8 +151,13 @@ describe("a drawer on rails as a printed part (PR #2985)", () => {
       const floorOf = (drawer: typeof made.drawer) => { const up = drawer.transform([1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1]); return up.slice(up.boundingBox().min[2] + 0.4).area(); };
       expect(floorOf(made.drawer) / floorOf(bare.drawer), `${what}: a cleft`).toBeGreaterThan(0.97);
       expect(made.sound, what).toBe(true);
+      // The front stands before none of it: what is at the front lies above the drawer's highest point.
+      if (front) {
+        const atFront = hardware.trimByPlane([0, 0, 1], 0);
+        if (!atFront.isEmpty()) expect(made.drawer.boundingBox().max[1], `${what}: the front before it`).toBeLessThan(atFront.boundingBox().min[1]);
+      }
     }
-    expect(fitted).toBe(32);
+    expect(fitted).toBe(54);
     // Nothing useful is left below it: refused with a reason.
     const low = bench.block(100, 20, 70);
     const wall = bench.kernel.Manifold.cube([40, 16, 6]).translate([-20, 3, 35]);

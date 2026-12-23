@@ -578,7 +578,7 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
     }
     // What a lid put onto the box - latches, a hinge at the front, posts - would leave a cleft in a drawer that comes out
     // past it: a drawer on rails or with a front stays whole and goes in below the lowest point of it that is in its way,
-    // and its front ends below the lowest that stands before the box's face.
+    // and its front ends below the lowest that stands before the box's face or right behind the front.
     let frontTop = top;
     const lidParts = way && fitted && more ? apart ?? keep(more.subtract(box)) : null;
     if (way && lidParts) {
@@ -610,6 +610,14 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
         for (const piece of before.decompose().map((part) => keep(part))) {
           const bounds = piece.boundingBox();
           if (piece.volume() >= 1e-3 && bounds.max[0] > outside.min[0] && bounds.min[0] < outside.max[0]) frontTop = Math.min(frontTop, bounds.min[2] - SHELL_INSERT_ROOF_ROOM);
+        }
+        // Over a rounded or leaning face, and with a hinge flush in it, the hardware stands behind that face, right behind the front.
+        const middle = (outside.min[1] + outside.max[1]) / 2;
+        const behind = keep(square(keep(lidParts.intersect(keep(keep(corridor.extrude(lidParts.boundingBox().max[2] + 1 - floor)).translate([0, 0, floor])))), [0, 0, -angle]).trimByPlane([0, -1, 0], -middle));
+        for (const piece of behind.decompose().map((part) => keep(part))) {
+          const bounds = piece.boundingBox();
+          const beside = (bounds.min[0] - reach.min[0] <= HARDWARE_ASIDE) !== (reach.max[0] - bounds.max[0] <= HARDWARE_ASIDE);
+          if (piece.volume() >= 1e-3 && !beside) frontTop = Math.min(frontTop, bounds.min[2] - SHELL_INSERT_ROOF_ROOM);
         }
         if (frontTop - floor < plate + MIN_INSERT_WALL_HEIGHT) return { error: "tooSmall" };
       }
