@@ -3,7 +3,7 @@ import { toCreasedNormals } from "@/lib/creasedNormals";
 import { shaftBoreRing, type ShaftBore } from "@/lib/shaftBore";
 import type { ThreadDrive, ThreadHand, ThreadHead, ThreadProfile, ThreadRole } from "@/types/layerling";
 import { isThreadProfile } from "@/lib/threadProfiles";
-import { KNOB_LOBES, KNOB_SCALLOP_CENTER, KNOB_SCALLOP_RADIUS, MAX_KNOB_LOBES, MIN_KNOB_LOBES, MIN_KNOB_SCALLOP_RADIUS, maxKnobScallopShare, knobOutline, outlineAngles, outlineRadius, tiersFootprint, type ThreadOutline, type ThreadOutlineTier } from "@/lib/threadOutline";
+import { KNOB_LOBES, KNOB_SCALLOP_CENTER, KNOB_SCALLOP_RADIUS, MAX_KNOB_LOBES, MIN_KNOB_LOBES, MIN_KNOB_SCALLOP_RADIUS, maxKnobScallopShare, knobOutline, outlineAngles, outlineDepth, outlineRadius, tiersFootprint, type ThreadOutline, type ThreadOutlineTier } from "@/lib/threadOutline";
 import type { MessageKey } from "@/lib/messages.en";
 
 export const DEFAULT_THREAD_ROLE: ThreadRole = "rod";
@@ -1290,17 +1290,23 @@ export function threadDriveRadius(drive: ThreadDrive, size: number) {
   return 0;
 }
 
+type DrivenHead = DriveShape & { headDiameter: number; driveDepth: number };
+
+/** Radius of the head's free face, or across its flats on a hex head; a countersunk head's where the drive ends. */
+function driveFaceRadius(settings: DrivenHead) {
+  const face = settings.headDiameter / 2;
+  return settings.head === "countersunk"
+    ? face + (settings.diameter / 2 - face) * (settings.headHeight > 0 ? settings.driveDepth / settings.headHeight : 1)
+    : face;
+}
+
 /**
  * Der Antrieb muss im Kopf Platz haben, auch an seinem Boden: der Senkkopf
  * wird nach oben schmaler. Ein Rand von einem Zehntel bleibt stehen.
  */
-export function threadDriveSizeLimits(settings: DriveShape & { headDiameter: number; driveDepth: number }) {
+export function threadDriveSizeLimits(settings: DrivenHead) {
   if (settings.role !== "screw" || settings.drive === "none") return { min: 0, max: 0 };
-  // Radius of the head face, or across its flats on a hex head.
-  const face = settings.headDiameter / 2;
-  const room = settings.head === "countersunk"
-    ? face + (settings.diameter / 2 - face) * (settings.headHeight > 0 ? settings.driveDepth / settings.headHeight : 1)
-    : face;
+  const room = driveFaceRadius(settings);
   const reach = threadDriveRadius(settings.drive, 1);
   // A star knob's scallops and a wing head's bar reach less far than half the head's width nearly all the way round.
   const outline = settings.head === "knob" || settings.head === "wing" || settings.head === "hammer" ? threadOutlineTiers(settings, settings.headHeight, settings.headHeight)?.[0].outline : undefined;
@@ -1324,7 +1330,19 @@ function driveRoomInOutline(drive: ThreadDriveOutline, outline: ThreadOutline) {
   return room;
 }
 
-export function normalizeThreadDriveSize(value: number | undefined, settings: DriveShape & { headDiameter: number; driveDepth: number }) {
+/**
+ * The wall a drive of this size leaves in the head, in mm, across the layers' plane where it is thinnest. A countersunk
+ * head is measured where the drive ends: it narrows towards the shank, which no drive reaches (threadDriveDepthLimits).
+ */
+export function threadDriveWall(settings: DrivenHead, size: number) {
+  const drive = settings.role === "screw" ? threadDriveOutline(settings.drive, size) : null;
+  if (!drive) return Number.POSITIVE_INFINITY;
+  const outline: ThreadOutline = threadOutlineTiers(settings, settings.headHeight, settings.headHeight)?.[0].outline
+    ?? (settings.head === "hex" ? { kind: "hex", acrossFlats: settings.headDiameter } : { kind: "round", radius: driveFaceRadius(settings) });
+  return threadDriveOutlinePoints(drive).reduce((least, [x, z]) => Math.min(least, outlineDepth(outline, x, z)), Number.POSITIVE_INFINITY);
+}
+
+export function normalizeThreadDriveSize(value: number | undefined, settings: DrivenHead) {
   if (settings.role !== "screw" || settings.drive === "none") return 0;
   const limits = threadDriveSizeLimits(settings);
   return clamp(finite(value, defaultThreadDriveSize(settings)), limits.min, limits.max);
@@ -1378,15 +1396,53 @@ export function threadDriveSizeForBit(bit: ThreadDriveBit) {
   return Math.round((bit.size + THREAD_DRIVE_BIT_ROOM + (bit.extra ?? 0)) * 1000) / 1000;
 }
 
-/** The bits and keys whose recess this head has room for; a larger one would be cut back to a size no bit has. */
-export function threadDriveBitsFor(settings: Parameters<typeof threadDriveSizeLimits>[0]) {
+/**
+ * The least wall a Torx bit from the list leaves between the points of its star and the outside of the head, in mm. A
+ * 0.4 mm nozzle leaves a thinner one out, and the head splits when the screw is turned.
+ */
+export const TORX_BIT_WALL = 0.35;
+
+function bitLeavesWall(settings: DrivenHead, size: number) {
+  return settings.drive !== "torx" || threadDriveWall(settings, size) >= TORX_BIT_WALL - 1e-9;
+}
+
+/**
+ * The bits and keys whose recess this head has room for; a larger one would be cut back to a size no bit has. A Torx bit
+ * also leaves TORX_BIT_WALL.
+ */
+export function threadDriveBitsFor(settings: DrivenHead) {
   const { max } = threadDriveSizeLimits(settings);
-  return THREAD_DRIVE_BITS[settings.drive].filter((bit) => threadDriveSizeForBit(bit) <= max);
+  return THREAD_DRIVE_BITS[settings.drive].filter((bit) => threadDriveSizeForBit(bit) <= max && bitLeavesWall(settings, threadDriveSizeForBit(bit)));
 }
 
 /** The bit or key a drive was made for, or null for a size of its own. */
 export function threadDriveBitOf(drive: ThreadDrive, driveSize: number) {
   return THREAD_DRIVE_BITS[drive].find((bit) => Math.abs(threadDriveSizeForBit(bit) - driveSize) < SIZE_MATCH_TOLERANCE) ?? null;
+}
+
+/**
+ * The drive size a changed screw takes: a Torx bit this head has no wall for gives way to the next smaller one it has,
+ * where it used to be cut back to a size no bit has. A size that is no bit's stays as asked for. So does a bit `before`
+ * the change already had, saved with less wall than the list now asks for, unless the change leaves it still less: a
+ * new pitch or colour is no reason to turn a screw from T10 into T8. Without a smaller bit the size is cut back as ever.
+ */
+export function threadDriveSizeAfter(
+  before: ThreadSettings | null,
+  shape: Pick<ThreadShapeFields, "threadHeadDiameter" | "threadDrive" | "threadDriveSize" | "threadDriveDepth"> & GripFields,
+  head: HeadSizeShape,
+) {
+  const size = shape.threadDriveSize;
+  if (size === undefined) return undefined;
+  const { headDiameter, drive, driveDepth } = threadDriveSettings(shape, head);
+  if (drive !== "torx" || !threadDriveBitOf(drive, size)) return size;
+  const { wingWidth, knobLobes, knobNotch } = threadGripSettings(shape, { ...head, headDiameter });
+  const next: DrivenHead = { ...head, headDiameter, drive, driveDepth, wingWidth, knobLobes, knobNotch };
+  const bits = threadDriveBitsFor(next);
+  if (bits.some((bit) => Math.abs(threadDriveSizeForBit(bit) - size) < SIZE_MATCH_TOLERANCE)) return size;
+  const had = before?.drive === drive && Math.abs(before.driveSize - size) < 1e-6;
+  if (had && threadDriveWall(next, size) >= threadDriveWall(before, size) - 1e-9) return size;
+  const smaller = bits.filter((bit) => threadDriveSizeForBit(bit) < size).pop();
+  return smaller ? threadDriveSizeForBit(smaller) : size;
 }
 
 type DrivePoint = [number, number];
