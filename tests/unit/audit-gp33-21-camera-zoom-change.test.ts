@@ -3,6 +3,8 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import type { CameraRig } from "@/components/workplane/cameraRig";
 import { saveViewInSlot, showViewInSlot } from "@/components/workplane/cameraViews";
+import { goBackFromHeldView, holdView } from "@/components/workplane/viewLock";
+import { stepCameraTurn } from "@/components/workplane/cameraRig";
 
 /*
  * A saved view of the flat view that differs in its zoom alone: OrbitControls reports no change, so the section that
@@ -75,5 +77,33 @@ describe("A saved view brought back", () => {
       showViewInSlot("p", rig, 1);
       expect(count()).toBe(1);
     }
+  });
+});
+
+/* The twin (cross-read of round 1, no. 6): a held view let go after a zoom, looking at that side already. */
+describe("A held view let go", () => {
+  it.each([[false], [true]])("tells of a flat view that differs in its zoom alone, once (less motion: %s)", (reduced) => {
+    (window as unknown as { matchMedia: unknown }).matchMedia = () => ({ matches: reduced });
+    const { rig, camera, count } = rigOf(flat());
+    camera.position.set(0, 0, 190);
+    camera.lookAt(0, 0, 0);
+    rig.controls.update();
+    // Once there and back, so the frustum is the one the view brings and only the zoom differs after that.
+    const settle = () => { if (rig.cameraTurn) stepCameraTurn(rig, Number.POSITIVE_INFINITY); rig.controls.update(); };
+    goBackFromHeldView(rig, holdView(rig, null, "front"));
+    settle();
+    const held = holdView(rig, null, "front");
+    settle();
+    camera.zoom = 2.5;
+    camera.updateProjectionMatrix();
+    count();
+    goBackFromHeldView(rig, held);
+    settle();
+    expect(rig.camera.zoom).toBe(1);
+    expect(count()).toBe(1);
+    // Nothing differs: nothing is told.
+    goBackFromHeldView(rig, held);
+    settle();
+    expect(count()).toBe(0);
   });
 });
