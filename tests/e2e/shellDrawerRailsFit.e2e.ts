@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { orientedFaceNormal, shellOpeningFacesBySide } from "@/lib/cadShell";
-import { RAILS_NO_ROOM_MESSAGE, SHELL_RAIL_KINDS, SHELL_RAIL_LIFT, shellDrawerMouth } from "@/lib/shellRailLimits";
+import { RAILS_NO_ROOM_MESSAGE, SHELL_RAIL_KINDS, SHELL_RAIL_LIFT, shellDrawerMouth, shellRailSeat } from "@/lib/shellRailLimits";
 import { SHELL_INSERT_FRONT, SHELL_INSERT_FRONT_GAP } from "@/lib/shellInsert";
 import type { ShellSide } from "@/types/layerling";
 import { drawerBench, type DrawerBench, type DrawerCase, type EdgeBounds } from "./drawerBench";
@@ -88,6 +88,24 @@ describe("a drawer fits the rails of its box (PR #2985)", () => {
       }
     }
   }, 240000);
+
+  it("on the floor itself where the inside is rounded nearly all the way across", () => {
+    for (const wall of [0.8, 1.2]) for (const kind of SHELL_RAIL_KINDS) {
+      const original = bench.rounded(bench.block(28, 40, 50), 10, (edge) => near(edge.ymax, 0) && near(edge.zmax - edge.zmin, 50));
+      const { drawer } = fits({ original, openings: ["front"], wall, rails: { kind, size: 2 } }, `wall ${wall}, ${kind}`);
+      expect(Math.abs(drawer.boundingBox().min[1] - wall - shellRailSeat(kind)), `wall ${wall}, ${kind}`).toBeLessThan(0.06);
+    }
+  });
+
+  it("past the posts of a lid in the corners of the box", () => {
+    for (const kind of SHELL_RAIL_KINDS) {
+      const given: DrawerCase = { original: bench.block(100, 40, 70), openings: ["top", "front"], rails: { kind, size: 4 } };
+      let also = bench.boxFor(given).body;
+      for (const x of [-45.5, 45.5]) for (const z of [-30.5, 30.5]) also = also.add(bench.kernel.Manifold.cube([5, 38, 5], true).translate([x, 20, z]));
+      const { drawer } = bench.fitted({ ...given, drawer: { also } });
+      expect(bench.inTheWay(drawer, also, [0, 1]), kind).toBeLessThan(0.05);
+    }
+  });
 
   it("in a box whose edges were rounded after it was hollowed", () => {
     for (const openings of OPENINGS) {

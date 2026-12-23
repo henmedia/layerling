@@ -14624,7 +14624,7 @@ export function LayerlingEditor({
       void rehollowedShape(stale)
         .then(async (rebuilt) => {
           if (!rebuilt) {
-            if (mustFit && takeBackResize(stale.id, fingerprint, t("shell.errorRailsFailed"))) return;
+            if (mustFit && takeBackResize(stale.id, fingerprint, t(entry.feature.shellDividers?.insertRails ? "shell.errorRailsFailed" : "status.shellRebuildFailed"))) return;
             shellRebuildFailedRef.current.add(fingerprint);
             setNotice(t("status.shellRebuildFailed"), true);
             return;

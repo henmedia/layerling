@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { shellDrawerMustFit } from "@/lib/shellGridLimits";
 import { RAILS_FAILED_MESSAGE, RAILS_NEED_SIDE_MESSAGE, RAILS_NO_ROOM_MESSAGE, shellDrawerMouth } from "@/lib/shellRailLimits";
 import { localizedError } from "@/lib/userErrors";
-import { ensureLanguageLoaded, setLanguage, t } from "@/lib/i18n";
+import { LANGUAGES, ensureLanguageLoaded, setLanguage, t } from "@/lib/i18n";
 
 /* A drawer that cannot be made leaves the design as it was (Discussion #2953, found reviewing PR #2985). */
 
@@ -58,6 +58,20 @@ describe("a drawer that must fit its box", () => {
       expect(localizedError(RAILS_FAILED_MESSAGE)).toBe(t("shell.errorRailsFailed"));
     }
   });
+
+  it("words the refusal once in every language, also when the panel words it again", async () => {
+    const reasons = ["shell.insertError.notOpen", "shell.insertError.trayTooSmall", "shell.insertError.lipped", "shell.insertError.knobClosed", "shell.insertError.knobNoRoom", "shell.errorRailsNoRoom", "shell.insertError.frontClosed", "shell.insertError.kernel"] as const;
+    const twice: string[] = [];
+    for (const language of LANGUAGES) {
+      await ensureLanguageLoaded(language);
+      setLanguage(language);
+      for (const key of reasons) {
+        const refusal = t("status.insertFailed", { reason: t(key).replace(/[.。।]\s*$/, "") });
+        if (localizedError(refusal) !== refusal) twice.push(`${language} ${key}: ${localizedError(refusal)}`);
+      }
+    }
+    expect(twice).toEqual([]);
+  }, 60000);
 
   it("measures the mouth of a turned box at the side that opens", () => {
     expect(shellDrawerMouth(["front"], 96, 18)).toBe(96);

@@ -225,6 +225,34 @@ describe("the divider height in a stackable box (Discussion #2738)", () => {
     expect(plain.panel.textContent).not.toContain("where its foot ends");
   });
 
+  it("keeps the rail width where the rails are too large and only the least would fit (PR #2985)", () => {
+    // Rails down to the smallest can still be asked for where larger ones do not fit.
+    const least = mount({ x: 0, z: 0, insert: true, insertRails: "sides" }, { trayFullHeight: 7, openings: ["front"] });
+    expect(least.panel.textContent).toContain("Rail width");
+    act(() => root?.unmount());
+  });
+
+  it("goes by the side that opens in a box turned by a quarter (PR #2985)", () => {
+    const buttons = (panel: HTMLElement, id: string) => [...find(panel, id)!.querySelectorAll("button")];
+    // A box turned by a quarter opens at its narrow end: the rails go by that (PR #2985).
+    for (const [turned, size] of [[0, undefined], [90, 2.8]] as const) {
+      const box = mount({ x: 0, z: 0, insert: true }, { trayFullHeight: 28.5, openings: ["front"], insideWidth: 96, insideDepth: 18, turned });
+      act(() => buttons(box.panel, "shell-tray-rails")[1].click());
+      expect((box.changes.at(-1) as { insertRailSize?: number }).insertRailSize).toBe(size);
+      act(() => root?.unmount());
+    }
+  });
+
+  it("gives the handle the front's height (PR #2985)", () => {
+    // On a front the handle has the front's height, however low the drawer is.
+    for (const front of [undefined, "flat" as const]) {
+      const shallow = mount({ x: 0, z: 0, insert: true, height: 6, insertKnob: "bow", ...(front ? { insertFront: front } : {}) }, { trayFullHeight: 28.5, openings: ["top", "front"] });
+      expect(shallow.panel.textContent!.includes("too low for a knob")).toBe(!front);
+      expect(shallow.panel.textContent!.includes("Knob size")).toBe(Boolean(front));
+      act(() => root?.unmount());
+    }
+  });
+
   it("offers a drawer rails, a front and more handles, as large as the box has room for (Discussion #2953)", () => {
     const buttons = (panel: HTMLElement, id: string) => [...find(panel, id)!.querySelectorAll("button")];
     const drawer = mount({ x: 0, z: 0, insert: true }, { trayFullHeight: 28.5, openings: ["top", "front"] });
@@ -246,25 +274,6 @@ describe("the divider height in a stackable box (Discussion #2738)", () => {
     const tight = mount({ x: 0, z: 0, insert: true, insertRails: "sides" }, { trayFullHeight: 9, openings: ["front"] });
     expect(tight.panel.textContent).toContain("The rails do not fit into this box");
     act(() => root?.unmount());
-
-    // Rails down to the smallest can still be asked for where larger ones do not fit.
-    const least = mount({ x: 0, z: 0, insert: true, insertRails: "sides" }, { trayFullHeight: 7.4, openings: ["front"] });
-    expect(least.panel.textContent).toContain("Rail width");
-    act(() => root?.unmount());
-    // A box turned by a quarter opens at its narrow end: the rails go by that (PR #2985).
-    for (const [turned, size] of [[0, undefined], [90, 2.8]] as const) {
-      const box = mount({ x: 0, z: 0, insert: true }, { trayFullHeight: 28.5, openings: ["front"], insideWidth: 96, insideDepth: 18, turned });
-      act(() => buttons(box.panel, "shell-tray-rails")[1].click());
-      expect((box.changes.at(-1) as { insertRailSize?: number }).insertRailSize).toBe(size);
-      act(() => root?.unmount());
-    }
-    // On a front the handle has the front's height, however low the drawer is.
-    for (const front of [undefined, "flat" as const]) {
-      const shallow = mount({ x: 0, z: 0, insert: true, height: 6, insertKnob: "bow", ...(front ? { insertFront: front } : {}) }, { trayFullHeight: 28.5, openings: ["top", "front"] });
-      expect(shallow.panel.textContent!.includes("too low for a knob")).toBe(!front);
-      expect(shallow.panel.textContent!.includes("Knob size")).toBe(Boolean(front));
-      act(() => root?.unmount());
-    }
 
     // With a shelf ledge the drawer rests on that, and a box open at the top alone has no drawer.
     expect(find(mount({ x: 0, z: 0, insert: true }, { trayFullHeight: 28.5, openings: ["front"], shelf: 2 }).panel, "shell-tray-rails")).toBeNull();

@@ -409,6 +409,7 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
       const clear = Math.min(open + (rails === "under" ? 1 : 3), ceiling);
       const most = openingAt(clear).area() / 2;
       if (openingAt(open + FOUND).area() < most) {
+        const lowest = open;
         closed = open;
         open = clear;
         while (open - closed > FOUND) {
@@ -416,6 +417,9 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
           if (openingAt(middle).area() >= most) open = middle;
           else closed = middle;
         }
+        // There the floor opens at once. Over rounded edges the inside widens little by little: that is the floor already.
+        const below = openingAt(Math.max(open - 2 * FOUND, lowest + FOUND)).area();
+        if (open - lowest <= 2 * FOUND || below > openingAt(open).area() * 0.8) open = lowest;
       }
     }
     // Where the insert lies: on the box's floor, or a plain tray on the shelf ledge that high above it.
