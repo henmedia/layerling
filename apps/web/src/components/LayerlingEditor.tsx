@@ -4643,10 +4643,11 @@ export function LayerlingEditor({
   useEffect(() => {
     if (viewMode.mode !== "presentation") setTurntable(false);
   }, [viewMode.mode]);
+  const turntableIds = () => (buildPlates.count > 1 ? shapesOnPlate(workspaceSettingsRef.current, shapesRef.current, buildPlates.active).map((shape) => shape.id) : undefined);
   useEffect(() => {
     if (!turntable) return;
     // With several build plates the turn goes round the current one's parts, not all of them (#2974).
-    window.layerlingTurntable?.(true, buildPlates.count > 1 ? shapesOnPlate(workspaceSettingsRef.current, shapesRef.current, buildPlates.active).map((shape) => shape.id) : undefined);
+    window.layerlingTurntable?.(true, turntableIds());
     return () => {
       window.layerlingTurntable?.(false);
     };
@@ -7091,6 +7092,18 @@ export function LayerlingEditor({
     setNotice,
   });
   const { ontoActivePlate, showPlates } = buildPlates;
+  // Another build plate while the presentation turns (a double click on it, the AI): on round that one's parts. A moment
+  // later, as choosing a plate also turns the view to it (useBuildPlates).
+  const turntablePlateRef = useRef(buildPlates.active);
+  useEffect(() => {
+    if (turntablePlateRef.current === buildPlates.active) return;
+    turntablePlateRef.current = buildPlates.active;
+    if (!turntable) return;
+    const timer = window.setTimeout(() => {
+      if (turntableRef.current) window.layerlingTurntable?.(true, turntableIds());
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [buildPlates.active, turntable]);
   // How many plates a split of the selected baseplate can still give pieces of their own (Discussion #2242). The plate's
   // own keys and clips do not count: the split replaces them. None while a group is open: its parts stay together.
   const gridfinityFreePlates = useMemo(() => {
