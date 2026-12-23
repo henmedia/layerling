@@ -126,8 +126,8 @@ describe("the Hollow panel with a loose tray without dividers (Discussion #2193)
     act(() => root?.unmount());
     const open = mount({ x: 0, z: 0, insert: true }, { trayFullHeight: 28.5, openings: ["top", "front"] });
     const kinds = () => Array.from(find(open.panel, "shell-tray-knob")!.querySelectorAll("button"));
-    expect(kinds().map((button) => button.textContent)).toEqual(["None", "Round knob", "Grip bar"]);
-    expect(kinds().map((button) => button.getAttribute("aria-pressed"))).toEqual(["true", "false", "false"]);
+    expect(kinds().map((button) => button.textContent)).toEqual(["None", "Round knob", "Grip bar", "Bow", "Cup", "Notch"]);
+    expect(kinds().map((button) => button.getAttribute("aria-pressed"))).toEqual(["true", "false", "false", "false", "false", "false"]);
     expect(open.panel.textContent).not.toContain("Knob size");
     expect(open.panel.textContent).not.toContain("For a drawer, leave the box open");
     expect(open.panel.textContent).toContain("to pull it out by like a drawer");
@@ -223,5 +223,61 @@ describe("the divider height in a stackable box (Discussion #2738)", () => {
     const plainRanges = Array.from(plain.panel.querySelectorAll<HTMLInputElement>('input[type="range"]'));
     expect(plainRanges.some((input) => Number(input.max) === 33)).toBe(true);
     expect(plain.panel.textContent).not.toContain("where its foot ends");
+  });
+
+  it("keeps the rail width where the rails are too large and only the least would fit (PR #2985)", () => {
+    // Rails down to the smallest can still be asked for where larger ones do not fit.
+    const least = mount({ x: 0, z: 0, insert: true, insertRails: "sides" }, { trayFullHeight: 7, openings: ["front"] });
+    expect(least.panel.textContent).toContain("Rail width");
+    act(() => root?.unmount());
+  });
+
+  it("goes by the side that opens in a box turned by a quarter (PR #2985)", () => {
+    const buttons = (panel: HTMLElement, id: string) => [...find(panel, id)!.querySelectorAll("button")];
+    // A box turned by a quarter opens at its narrow end: the rails go by that (PR #2985).
+    for (const [turned, size] of [[0, undefined], [90, 2.8]] as const) {
+      const box = mount({ x: 0, z: 0, insert: true }, { trayFullHeight: 28.5, openings: ["front"], insideWidth: 96, insideDepth: 18, turned });
+      act(() => buttons(box.panel, "shell-tray-rails")[1].click());
+      expect((box.changes.at(-1) as { insertRailSize?: number }).insertRailSize).toBe(size);
+      act(() => root?.unmount());
+    }
+  });
+
+  it("gives the handle the front's height (PR #2985)", () => {
+    // On a front the handle has the front's height, however low the drawer is.
+    for (const front of [undefined, "flat" as const]) {
+      const shallow = mount({ x: 0, z: 0, insert: true, height: 6, insertKnob: "bow", ...(front ? { insertFront: front } : {}) }, { trayFullHeight: 28.5, openings: ["top", "front"] });
+      expect(shallow.panel.textContent!.includes("too low for a knob")).toBe(!front);
+      expect(shallow.panel.textContent!.includes("Knob size")).toBe(Boolean(front));
+      act(() => root?.unmount());
+    }
+  });
+
+  it("offers a drawer rails, a front and more handles, as large as the box has room for (Discussion #2953)", () => {
+    const buttons = (panel: HTMLElement, id: string) => [...find(panel, id)!.querySelectorAll("button")];
+    const drawer = mount({ x: 0, z: 0, insert: true }, { trayFullHeight: 28.5, openings: ["top", "front"] });
+    expect(buttons(drawer.panel, "shell-tray-rails").map((button) => button.textContent)).toEqual(["None", "Under the drawer", "At the sides"]);
+    act(() => buttons(drawer.panel, "shell-tray-rails")[2].click());
+    expect(drawer.changes.at(-1)).toEqual({ x: 0, z: 0, insert: true, insertRails: "sides" });
+    act(() => buttons(drawer.panel, "shell-tray-front")[3].click());
+    expect(drawer.changes.at(-1)).toEqual({ x: 0, z: 0, insert: true, insertFront: "frame" });
+    expect(buttons(drawer.panel, "shell-tray-knob")).toHaveLength(6);
+    act(() => buttons(drawer.panel, "shell-tray-knob")[5].click());
+    expect(drawer.changes.at(-1)).toEqual({ x: 0, z: 0, insert: true, insertKnob: "notch" });
+    act(() => root?.unmount());
+
+    // In a low box the rails start smaller; where they no longer fit, the window says so.
+    const low = mount({ x: 0, z: 0, insert: true }, { trayFullHeight: 9, openings: ["front"] });
+    act(() => buttons(low.panel, "shell-tray-rails")[2].click());
+    expect(low.changes.at(-1)).toEqual({ x: 0, z: 0, insert: true, insertRails: "sides", insertRailSize: 2.8 });
+    act(() => root?.unmount());
+    const tight = mount({ x: 0, z: 0, insert: true, insertRails: "sides" }, { trayFullHeight: 9, openings: ["front"] });
+    expect(tight.panel.textContent).toContain("The rails do not fit into this box");
+    act(() => root?.unmount());
+
+    // With a shelf ledge the drawer rests on that, and a box open at the top alone has no drawer.
+    expect(find(mount({ x: 0, z: 0, insert: true }, { trayFullHeight: 28.5, openings: ["front"], shelf: 2 }).panel, "shell-tray-rails")).toBeNull();
+    act(() => root?.unmount());
+    expect(find(mount({ x: 0, z: 0, insert: true }, { trayFullHeight: 28.5 }).panel, "shell-tray-front")).toBeNull();
   });
 });

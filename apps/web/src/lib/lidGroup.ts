@@ -10,7 +10,7 @@ import { canChangeSurfaceTexture, shapeUnderSurfaceTexture } from "@/lib/surface
 import { carryShapePivot } from "@/lib/rotationPivot";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import { resizedShapeSize, shapeDepth, shapeWidth, shellRebuildEntry } from "@/lib/workplaneShapes";
-import type { WorkplaneShape } from "@/types/layerling";
+import type { ShellSide, WorkplaneShape } from "@/types/layerling";
 
 /**
  * A box that Make lid grouped with the lid's parts - a hinge's knuckles, latches' cheeks, magnets' pockets and posts -
@@ -49,6 +49,38 @@ export function lidGroupBody(group: WorkplaneShape, isBox: (child: WorkplaneShap
     ...(group.formulas ? { formulas: group.formulas } : {}),
     ...(group.shapeLocked ? { shapeLocked: group.shapeLocked } : {}),
   })) : null;
+}
+
+/**
+ * What a lid put onto the box `standing`, as it stands in the design: what the box was grouped with (a hinge's knuckles,
+ * latches, posts), and the lid's loose parts that are printed on the box (`lidLatchOnBox`: bolts, levers, bars, hooks).
+ * Those that lie beside the lid, or were moved away from the box, are none of it.
+ */
+export function lidPartsOnBox(standing: WorkplaneShape, shapes: readonly WorkplaneShape[]): WorkplaneShape[] {
+  const at = standing.hole ? -1 : standing.groupedShapes?.findIndex(isHollowedBox) ?? -1;
+  const grouped = at < 0 ? [] : restoreGroupedChildren(standing).filter((child, index) => index !== at && !child.hole);
+  const loose = new Set(shapes.filter((shape) => shape.lidFor?.body === standing.id && lidLatchOnBox(shape.lidFor.options.latchStyle as string | undefined)).flatMap((lid) => lid.lidFor!.parts ?? []));
+  const box = boundsForShapes([standing]);
+  const onBox = shapes.filter((shape) => {
+    if (!loose.has(shape.id) || shape.hole) return false;
+    const part = boundsForShapes([shape]);
+    return part.minX < box.maxX && part.maxX > box.minX && part.minZ < box.maxZ && part.maxZ > box.minZ && part.minY < box.maxY && part.maxY > box.minY;
+  });
+  return [...grouped, ...onBox];
+}
+
+const OPPOSITE_SIDE: Partial<Record<string, ShellSide>> = { front: "back", back: "front", left: "right", right: "left" };
+
+/** What a drawer asks of the box's lids: posts in its corners, and the sides, as the box stands, with a hinge in the edge itself. */
+export function drawerLidFacts(lids: readonly { magnets?: unknown; cornerScrews?: unknown; hinge?: unknown; hingeSide?: unknown; hingeStyle?: unknown; split?: unknown }[]) {
+  return {
+    lidPosts: lids.some((lid) => lid.magnets === true || lid.cornerScrews === true),
+    edgeHinges: lids.filter((lid) => lid.hinge === true && lid.hingeStyle === "flush").flatMap((lid) => {
+      const side = String(lid.hingeSide ?? "back") as ShellSide;
+      // Two doors have a hinge on either side.
+      return lid.split === "doors" ? [side, OPPOSITE_SIDE[side] ?? side] : [side];
+    }),
+  };
 }
 
 /**

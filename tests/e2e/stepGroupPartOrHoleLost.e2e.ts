@@ -134,6 +134,34 @@ const EIGHT = [
     [-156.79949951171875, -178.8997344970703, 8.525006294250488, 6.0000000250677274, 8.000000113291602, 8.00000029196313, 1],
 ];
 
+/** Cylinders on one tilted axis: name, volume in mm³, and each part as x, z, elevation, diameter, height, 1 for a hole, tilt. */
+const TILTED: Array<[string, number, number[][]]> = [
+  ["a speck beside the joined body", 816.814, [
+    [-238.46470642089844, -78.11775970458984, 10.7470121383667, 6, 2.000000009832306, 0, 45],
+    [-238.46470642089844, -76.70354461669922, 9.161225318908691, 6, 8.000000251569702, 0, 45],
+    [-238.46470642089844, -76.34999084472656, 12.014779090881348, 12, 2.999999931987574, 0, 45],
+    [-238.46470642089844, -72.814453125, 14.550312995910645, 12, 4.999999915160349, 0, 45],
+    [-238.46470642089844, -72.46089935302734, 16.403865814208984, 8, 2.0000002999812576, 0, 45],
+    [-238.46470642089844, -77.05709838867188, 9.307672500610352, 6, 6.999999984999595, 1, 45],
+    [-238.46470642089844, -75.64288330078125, 11.721885681152344, 2, 4.999999888180141, 1, 45],
+  ]],
+  ["five parts joined to a sliver", 1253.495, [
+    [-431.1936340332031, 788.4298095703125, 4.996603012084961, 6, 3.9999998691495904, 0, 15],
+    [-431.1936340332031, 788.1710205078125, 5.030677318572998, 12, 1.9999997971636556, 0, 15],
+    [-431.1936340332031, 790.8886108398438, 12.672898292541504, 12, 7.000000129559014, 0, 15],
+    [-431.1936340332031, 789.9827270507812, 8.792158126831055, 8, 8.000000098345273, 0, 15],
+    [-431.1936340332031, 789.335693359375, 6.877343654632568, 6, 6.999999889012489, 0, 15],
+    [-431.1936340332031, 789.0768432617188, 5.911417484283447, 2, 7.000000032908835, 1, 15],
+  ]],
+  ["a hollow between two parts closed up", 1074.425, [
+    [-49.77604675292969, -36.17803192138672, 6.950150966644287, 12, 5.999999817359211, 0, 37],
+    [-49.77604675292969, -33.46986389160156, 11.044010162353516, 12, 4.999999956266733, 0, 37],
+    [-49.77604675292969, -35.87712097167969, 7.84946870803833, 12, 4.999999974981628, 0, 37],
+    [-49.77604675292969, -36.77984619140625, 8.151515007019043, 6, 2.0000001162205794, 1, 37],
+    [-49.77604675292969, -28.354434967041016, 17.332412719726562, 2, 5.999999719279491, 1, 37],
+  ]],
+];
+
 describe("STEP export of a group whose hole or part the kernel misses without a word", () => {
   it.each(GROUPS)("%s: %d mm3", async (_what, holds, boxes) => {
     const parts = boxes.map(([x, z, elevation, width, depth, height, hole], index) => shape({ id: `p${index}`, name: `P${index}`, x, z, elevation, width, depth, height, hole: hole === 1 }));
@@ -203,5 +231,20 @@ describe("STEP export of a group whose hole or part the kernel misses without a 
     } finally {
       kernel.cutAll = cutAll;
     }
+  }, 60_000);
+
+  it.each(TILTED)("tilted cylinders, %s: %d mm3", async (_name, volume, list) => {
+    const parts = list.map(([x, z, elevation, size, height, hole, rotationX], index) => shape({ id: `p${index}`, name: `P${index}`, kind: "cylinder", x, z, elevation, size, width: size, depth: size, height, hole: hole === 1, rotationX }));
+    const result = await exportedVolume([{ ...groupedShape(parts)!, multicolor: false } as WorkplaneShape]);
+    expect(result.skipped).toEqual([]);
+    expect(Math.abs(result.volume - volume)).toBeLessThan(0.1);
+  }, 60_000);
+
+  it("keeps a chain of boxes when a last small piece will not join", async () => {
+    const [, , group] = GROUPS.find(([name]) => name === "a join that goes wrong the checked way as well")!;
+    const chain = Array.from({ length: 7 }, (_, index) => [1.6418006420135498, 7.178067207336426, 10.696142196655273 + index * 1.5, 2, 2, 2, 0]);
+    const parts = [...group.slice(0, 2), ...chain, ...group.slice(2)].map(([x, z, elevation, width, depth, height, hole], index) => shape({ id: `p${index}`, name: `P${index}`, x, z, elevation, width, depth, height, hole: hole === 1 }));
+    const { volume } = await exportedVolume([{ ...groupedShape(parts)!, multicolor: false } as WorkplaneShape]);
+    expect(volume).toBeCloseTo(103, 1);
   }, 60_000);
 });

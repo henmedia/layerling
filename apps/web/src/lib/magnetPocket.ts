@@ -15,8 +15,29 @@ import type { MeasurementAccuracy, WorkplaneWorkspaceSettings } from "@/types/la
  * worker: the sizes offered, the limits and the pocket's measures.
  */
 
-/** The magnet, in mm: its `diameter` and `height`, the `gap` round it per side, and whether the pocket has a glue `well`. */
+/**
+ * The pocket seen from above: round as the magnet, or six-sided (Discussion #2963), where the magnet touches the middle
+ * of the six flat sides and the corners stay free for the glue, which then holds the magnet from the side as well.
+ */
+export type MagnetPocketShape = "round" | "hex";
+export const MAGNET_POCKET_SHAPES: readonly MagnetPocketShape[] = ["round", "hex"];
+
+/** The shape a stored or given value names; anything else is round, as every pocket was before there was a choice. */
+export function normalizeMagnetPocketShape(value: unknown): MagnetPocketShape {
+  return typeof value === "string" && value.trim().toLowerCase() === "hex" ? "hex" : "round";
+}
+
+/** The width of a pocket at its widest: a round one's diameter, a six-sided one's width across the corners. */
+export function magnetPocketWidest(shape: MagnetPocketShape, width: number) {
+  return shape === "hex" ? width / Math.cos(Math.PI / 6) : width;
+}
+
+/**
+ * The magnet, in mm: its `diameter` and `height`, the `gap` round it per side, whether the pocket has a glue `well`, and
+ * the pocket's `shape`.
+ */
 export type MagnetPocketSpec = {
+  shape: MagnetPocketShape;
   diameter: number;
   height: number;
   gap: number;
@@ -45,7 +66,7 @@ export const MAGNET_POCKET_SIZES: ReadonlyArray<{ diameter: number; height: numb
 export const CUSTOM_MAGNET_SIZE = "custom";
 
 /** 6 × 2 mm as the lid's magnets start (lidTool.ts), 0.1 mm round it, and a glue well. */
-export const MAGNET_POCKET_DEFAULTS: MagnetPocketSpec = { diameter: 6, height: 2, gap: 0.1, well: true };
+export const MAGNET_POCKET_DEFAULTS: MagnetPocketSpec = { shape: "round", diameter: 6, height: 2, gap: 0.1, well: true };
 
 export const MIN_MAGNET_POCKET_DIAMETER = 1;
 export const MAX_MAGNET_POCKET_DIAMETER = 30;
@@ -68,8 +89,14 @@ const MAGNET_WELL_LEDGE = 0.5;
 export const MAGNET_POCKET_WALL = 1;
 
 export type MagnetPocketMeasures = {
-  /** The pocket: the magnet's diameter with the gap on each side, and its height and MAGNET_POCKET_EXTRA_DEPTH deep. */
+  shape: MagnetPocketShape;
+  /**
+   * The pocket: the magnet's diameter with the gap on each side (a six-sided one across its flat sides), and its height
+   * and MAGNET_POCKET_EXTRA_DEPTH deep.
+   */
   pocketDiameter: number;
+  /** The circle round the pocket: a six-sided one's width across the corners, a round one's diameter. */
+  pocketWidest: number;
   pocketDepth: number;
   /** The glue well below it, 0 deep without one. */
   wellDiameter: number;
@@ -93,6 +120,7 @@ export function normalizeMagnetPocketSpec(value?: Partial<Record<keyof MagnetPoc
     return Number.isFinite(parsed) ? parsed : fallback;
   };
   return {
+    shape: normalizeMagnetPocketShape(value?.shape),
     diameter: clamp(number(value?.diameter, MAGNET_POCKET_DEFAULTS.diameter), MIN_MAGNET_POCKET_DIAMETER, MAX_MAGNET_POCKET_DIAMETER),
     height: clamp(number(value?.height, MAGNET_POCKET_DEFAULTS.height), MIN_MAGNET_POCKET_HEIGHT, MAX_MAGNET_POCKET_HEIGHT),
     gap: clamp(number(value?.gap, MAGNET_POCKET_DEFAULTS.gap), 0, MAX_MAGNET_POCKET_GAP),
@@ -108,7 +136,7 @@ export function magnetPocketMeasures(spec: MagnetPocketSpec): MagnetPocketMeasur
   const widest = pocketDiameter - 2 * MAGNET_WELL_LEDGE;
   const wellDiameter = spec.well && widest >= MAGNET_WELL_MIN * 0.75 ? Math.min(widest, Math.max(MAGNET_WELL_MIN, tenth(spec.diameter * MAGNET_WELL_SHARE))) : 0;
   const wellDepth = wellDiameter > 0 ? MAGNET_WELL_DEPTH : 0;
-  return { pocketDiameter, pocketDepth, wellDiameter, wellDepth, totalDepth: pocketDepth + wellDepth, wall: MAGNET_POCKET_WALL };
+  return { shape: spec.shape, pocketDiameter, pocketWidest: magnetPocketWidest(spec.shape, pocketDiameter), pocketDepth, wellDiameter, wellDepth, totalDepth: pocketDepth + wellDepth, wall: MAGNET_POCKET_WALL };
 }
 
 /** How a magnet's size is named: "6 × 2". */
@@ -173,6 +201,12 @@ export function magnetPocketSummary(
     inchFormat: workspace?.inchFormat,
   };
   const len = (value: number) => formatLengthWithUnit(value, ws);
+  if (measures.shape === "hex") {
+    const hex = { width: len(measures.pocketDiameter), corners: len(measures.pocketWidest), depth: len(measures.pocketDepth) };
+    return measures.wellDepth > 0
+      ? t("magnetPocket.summaryHexWell", { ...hex, well: len(measures.wellDiameter), wellDepth: len(measures.wellDepth) })
+      : t("magnetPocket.summaryHex", hex);
+  }
   return measures.wellDepth > 0
     ? t("magnetPocket.summaryWell", { diameter: len(measures.pocketDiameter), depth: len(measures.pocketDepth), well: len(measures.wellDiameter), wellDepth: len(measures.wellDepth) })
     : t("magnetPocket.summary", { diameter: len(measures.pocketDiameter), depth: len(measures.pocketDepth) });

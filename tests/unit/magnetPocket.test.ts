@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CUSTOM_MAGNET_SIZE, MAGNET_POCKET_DEFAULTS, MAGNET_POCKET_SIZES, magnetPocketMeasures, magnetSizeFromId, magnetSizeId, magnetSizeName, normalizeMagnetPocketSpec } from "@/lib/magnetPocket";
+import { CUSTOM_MAGNET_SIZE, MAGNET_POCKET_DEFAULTS, MAGNET_POCKET_SIZES, magnetPocketMeasures, magnetPocketSummary, magnetSizeFromId, magnetSizeId, magnetSizeName, normalizeMagnetPocketSpec } from "@/lib/magnetPocket";
 import { connectorFootprint, normalizeSplitConnectorOptions, SPLIT_CONNECTOR_KINDS } from "@/lib/splitConnectors";
 
 describe("magnet pockets", () => {
@@ -25,8 +25,21 @@ describe("magnet pockets", () => {
 
   it("hold every value within its limits and read typed numbers", () => {
     expect(normalizeMagnetPocketSpec({})).toEqual(MAGNET_POCKET_DEFAULTS);
-    expect(normalizeMagnetPocketSpec({ diameter: "4,5", height: 50, gap: -1, well: false })).toEqual({ diameter: 4.5, height: 10, gap: 0, well: false });
+    expect(normalizeMagnetPocketSpec({ diameter: "4,5", height: 50, gap: -1, well: false })).toEqual({ shape: "round", diameter: 4.5, height: 10, gap: 0, well: false });
     expect(normalizeMagnetPocketSpec({ diameter: "x" }).diameter).toBe(MAGNET_POCKET_DEFAULTS.diameter);
+  });
+
+  it("are round unless a six-sided one is asked for, which is as wide across its flat sides", () => {
+    expect(normalizeMagnetPocketSpec({ shape: "hex" }).shape).toBe("hex");
+    expect(normalizeMagnetPocketSpec({ shape: " HEX " }).shape).toBe("hex");
+    for (const shape of ["square", 6, null, undefined]) expect(normalizeMagnetPocketSpec({ shape }).shape).toBe("round");
+    const round = magnetPocketMeasures(normalizeMagnetPocketSpec({ gap: 0.1 }));
+    const hex = magnetPocketMeasures(normalizeMagnetPocketSpec({ gap: 0.1, shape: "hex" }));
+    expect(round.pocketWidest).toBeCloseTo(6.2, 6);
+    expect(hex.pocketDiameter).toBeCloseTo(6.2, 6);
+    expect(hex.pocketWidest).toBeCloseTo(7.159, 3);
+    expect({ ...hex, shape: "round", pocketWidest: round.pocketWidest }).toEqual(round);
+    expect(magnetPocketSummary(hex)).toBe("Six-sided pocket, 6.2 mm across the flat sides, 7.16 mm across the corners, 2.2 mm deep, glue well Ø 3 mm, 1 mm deep");
   });
 
   it("name the sizes and find a listed one again", () => {

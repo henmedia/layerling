@@ -108,7 +108,11 @@ Přepážky se řídí vnitřkem samotné krabičky, i když krabička stojí na
 
 **{{ui:shell.tray}}:** {{ui:shell.trayHint}} {{ui:shell.trayOnShelfHint}}
 
-**{{ui:shell.trayKnob}}:** {{ui:shell.trayDrawerHint}} {{ui:shell.trayRoofHint}} {{ui:shell.trayKnobHint}}
+**{{ui:shell.trayKnob}}:** {{ui:shell.trayDrawerHint}} {{ui:shell.trayRoofHint}} {{ui:shell.trayKnobHint}} {{ui:shell.trayKnobMoreHint}}
+
+**{{ui:shell.trayRails}}:** {{ui:shell.trayRailsHint}}
+
+**{{ui:shell.trayFront}}:** {{ui:shell.trayFrontHint}}
 
 Je-li horní strana jedinou otevřenou stranou, {{ui:shell.shelf}} vytvoří po celém obvodu vnitřní strany stěny římsu, na které může ležet deska, například police nebo mezidno v krabici ({{ui:shell.shelfWidth}}, na začátku 1,5 mm, 0,5 až 5 mm). {{ui:shell.shelfHeight}} se měří od vnitřní strany dna k horní ploše římsy (na začátku 20 mm). Římsa je silná 2 mm a sleduje tvar vnitřku, včetně zaoblených rohů a kulatých krabic. Vyžaduje svislé stěny a těleso zřetelně vyšší než výška římsy; při zapnutém {{ui:shell.stack}} se límec staví kolem ní. Když to nejde, okno nástroje řekne proč.
 
@@ -170,7 +174,7 @@ Dokud je okno otevřené, šedý náhled ukazuje víko, které tato nastavení v
 
 Pokud otvor prochází celým tělesem, víko ho nechá volný: kulatá krabička s trubkou uprostřed, otevřenou na obou koncích, dostane víko se stejným otvorem v desce a lem jde kolem trubky, ne do ní. Zrušte zaškrtnutí {{ui:lid.leaveOpenings}}, pokud má víko zavřít i takový otvor. Těleso, jehož jediný otvor je průchozí, třeba trubka, dostane víko jako dosud.
 
-Když zapneš {{ui:lid.magnets}}, drží víko čtyři kulaté magnety místo těsného uložení. Vyber {{ui:lid.magnetSize}} (6 × 2, 8 × 3 nebo 10 × 3 mm) nebo nastav {{ui:lid.magnetDiameter}} a {{ui:lid.magnetHeight}} sám, k tomu {{ui:lid.magnetGap}}: 0,1 mm k zalisování magnetů, 0,2 až 0,3 mm k vlepení. Layerling vyřízne do každého rohu okraje tělesa kapsu a naproti ní další do desky víka, o něco hlubší než magnet, aby nikdy nevyčníval. Kde je stěna na kapsu příliš tenká, vyplní roh od dna po okraj sloupek a lem víka ho obejde. Těleso se seskupí se svými kapsami a sloupky: když skupinu zrušíš, máš ho zpátky, jak bylo. Deska musí být silná alespoň jako výška magnetu plus 0,8 mm; zapnutím magnetů se na tuto sílu nastaví.
+Když zapneš {{ui:lid.magnets}}, drží víko čtyři kulaté magnety místo těsného uložení. Vyber {{ui:lid.magnetSize}} (6 × 2, 8 × 3 nebo 10 × 3 mm) nebo nastav {{ui:lid.magnetDiameter}} a {{ui:lid.magnetHeight}} sám, k tomu {{ui:lid.magnetGap}}: 0,1 mm k zalisování magnetů, 0,2 až 0,3 mm k vlepení. Layerling vyřízne do každého rohu okraje tělesa kapsu a naproti ní další do desky víka, o něco hlubší než magnet, aby nikdy nevyčníval. Kde je stěna na kapsu příliš tenká, vyplní roh od dna po okraj sloupek a lem víka ho obejde. Těleso se seskupí se svými kapsami a sloupky: když skupinu zrušíš, máš ho zpátky, jak bylo. Deska musí být silná alespoň jako výška magnetu plus 0,8 mm; zapnutím magnetů se na tuto sílu nastaví. {{ui:magnetPocket.shape}} – {{ui:holePattern.form.hexagon}}: magnet se dotýká šesti rovných stran a rohy zůstávají volné pro lepidlo.
 
 Zaškrtni {{ui:lid.cornerScrews}} a víko místo toho drží čtyři šrouby, jako u krabičky na elektroniku. V {{ui:lid.cornerScrewFastener}} vyber {{ui:lid.cornerScrewFastener.insert}}, zatavené páječkou, pro víko, které se často otvírá, nebo {{ui:lid.cornerScrewFastener.selfTapping}} pro šrouby, které si závit vyříznou samy; potom {{ui:lid.cornerScrewSize}}, M2 až M5. Layerling udělá díru v každém rohu tělesa, ve sloupku tam, kde je stěna příliš tenká, stejně jako u magnetů, a nad ní díru skrz víko. V {{ui:lid.cornerScrewHead}} nechá {{ui:lid.cornerScrewHead.countersunk}} hlavu v rovině s víkem a {{ui:lid.cornerScrewHead.flat}} je pro hlavu, která leží navrchu. Pro zatavovací matici M3 je díra v tělese široká 4 mm a hluboká 6,7 mm. Zápustná hlava potřebuje dost tlustou desku (1,9 mm pro M3, 2,9 mm pro M4 a M5); zapnutím šroubů se taková udělá. Šrouby nahrazují magnety a nejdou dohromady s pantem. Tištěné díry vyjdou o něco menší než nakreslené, zkus tedy nejdřív jeden roh jako zkušební kousek.
 

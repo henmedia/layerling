@@ -105,6 +105,42 @@ export function outlineRadius(outline: ThreadOutline, angle: number): number {
   }
 }
 
+/**
+ * How far a point inside the outline lies from it, below zero outside: the wall left round a recess that reaches there.
+ * On a wing's hub, near where the bar leaves it, a little less than that, never more.
+ */
+export function outlineDepth(outline: ThreadOutline, x: number, z: number): number {
+  switch (outline.kind) {
+    case "round":
+      return outline.radius - Math.hypot(x, z);
+    case "hex": {
+      // Its corners lie at 0, 60, ... degrees, the middles of its flats between them.
+      let depth = Infinity;
+      for (let flat = 0; flat < 6; flat += 1) {
+        const angle = ((flat + 0.5) * Math.PI) / 3;
+        depth = Math.min(depth, outline.acrossFlats / 2 - (x * Math.cos(angle) + z * Math.sin(angle)));
+      }
+      return depth;
+    }
+    case "square":
+      return outline.acrossFlats / 2 - Math.max(Math.abs(x), Math.abs(z));
+    case "bar":
+      return Math.min(outline.halfSpan - Math.abs(x), outline.halfWidth - Math.abs(z));
+    case "wing": {
+      const beyond = Math.max(0, Math.abs(x) - Math.max(0, outline.halfSpan - outline.halfWidth));
+      return Math.max(outline.hubRadius - Math.hypot(x, z), outline.halfWidth - Math.hypot(beyond, z));
+    }
+    case "knob": {
+      let depth = outline.radius - Math.hypot(x, z);
+      for (let index = 0; index < outline.lobes; index += 1) {
+        const angle = scallopAngle(outline, index);
+        depth = Math.min(depth, Math.hypot(x - outline.scallopCenter * Math.cos(angle), z - outline.scallopCenter * Math.sin(angle)) - outline.scallopRadius);
+      }
+      return depth;
+    }
+  }
+}
+
 /** The angles in [0, 2 pi) where the outline turns a corner, which a sampled ring must hit. */
 function outlineCorners(outline: ThreadOutline): number[] {
   switch (outline.kind) {

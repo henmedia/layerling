@@ -2151,11 +2151,38 @@ function fuseBodies(brep: Brep, bodies: BrepSolid[]): BrepSolid | null {
 }
 
 /**
+ * A join without the specks the kernel now and then leaves beside the body it made (0.0000 mm³ next to 502): counted as
+ * bodies of their own, they made joined parts look as if they had not met, and the parts went out one inside another.
+ */
+function withoutSpecks(brep: Brep, joined: BrepSolid): BrepSolid {
+  const solids = brep.getSolids(joined);
+  if (solids.length < 2) return joined;
+  const kept = solids.filter((solid) => {
+    if (volumeTakesLong(solid)) return true;
+    const volume = volumeAlone(solid);
+    return volume === null || volume >= STEP_BODY_MIN_VOLUME;
+  });
+  if (kept.length === 0 || kept.length === solids.length) return joined;
+  // Cloned, as the solids belong to the join and go with it: brepjs hands the same ones to whoever asks next.
+  const own = kept.length === 1 ? brep.clone(kept[0]) : null;
+  if (own && !own.ok) return joined;
+  const result = (own ? own.value : brep.compound(kept)) as BrepSolid;
+  deleteSolid(joined);
+  return result;
+}
+
+/** joinedWhole without the specks of the join. */
+function joinBodies(brep: Brep, bodies: BrepSolid[]): BrepSolid | null {
+  const joined = joinedWhole(brep, bodies);
+  return joined && withoutSpecks(brep, joined);
+}
+
+/**
  * fuseBodies, checked (after Issue #2847): with faces a millionth of a millimetre out of flush the kernel now and then leaves
  * a body out, or a piece of one, valid and without a word. A join that does not hold them all is made anew as the edge tool
  * joins (checkedFuse); null where that does not either: the parts then stay bodies of their own, and nothing is lost.
  */
-function joinBodies(brep: Brep, bodies: BrepSolid[]): BrepSolid | null {
+function joinedWhole(brep: Brep, bodies: BrepSolid[]): BrepSolid | null {
   const kernel = occtKernel();
   const ids = bodies.map((solid) => kernelBodyOf(solid)?.id);
   if (!kernel || !ids.every((id): id is ShapeHandle => id !== undefined) || bodies.some(volumeTakesLong)) return fuseBodies(brep, bodies);

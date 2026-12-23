@@ -132,9 +132,11 @@ import {
   threadChamferLimits,
   threadHeadChamferLimits,
   threadHeadDiameterLimits,
+  THREAD_DRIVE_BITS,
   threadDriveBitOf,
   threadDriveBitsFor,
   threadDriveSizeForBit,
+  threadDriveSizeAfter,
   threadDriveSizeLimits,
   threadDriveDepthLimits,
   threadDriveFields,
@@ -379,6 +381,7 @@ import {
   skadisHookMarksFor,
   skadisHookMarksWith,
   skadisHasSnapLock,
+  skadisSnapLockBox,
   skadisHookMinimum,
   skadisHookRows,
   skadisLayout,
@@ -2177,8 +2180,8 @@ function skadisPartChoice(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate,
         skadisHookEveryRow: holds ? shape.skadisHookEveryRow : undefined,
         // Hand-placed hooks belong to the part's size and rows, which the new part starts afresh.
         skadisHookMarks: undefined,
-        // The snap lock is the hook's (Discussion #2921).
-        skadisSnapLock: undefined,
+        // The snap lock is the bin's and the cup's as it is the hook's (Discussion #2921).
+        skadisSnapLock: holds && shape.skadisSnapLock === true ? true : undefined,
         // The dividers are the bin's (Discussion #2751).
         skadisDividersX: next === "bin" ? shape.skadisDividersX : undefined,
         skadisDividersZ: next === "bin" ? shape.skadisDividersZ : undefined,
@@ -2693,8 +2696,9 @@ function skadisPartProperties(
 
   const wall = normalizeSkadisWall(shape.skadisWall);
   const holder = skadisHolderDepth(depth, clearance);
-  const minimum = skadisMinimumSize(part, wall);
-  const layout = skadisLayout(width, shape.height, clearance);
+  const snapLock = skadisHasSnapLock(shape);
+  const minimum = skadisMinimumSize(part, wall, snapLock);
+  const layout = skadisLayout(width, shape.height, clearance, snapLock);
   const everyRow = shape.skadisHookEveryRow === true;
   const hookRows = skadisHookRows(layout, everyRow);
   const marks = skadisHookMarksFor(shape);
@@ -2703,7 +2707,9 @@ function skadisPartProperties(
     : everyRow
       ? t("skadis.layoutHintEveryRow", { hooks: layout.columns.length * hookRows.hooks.length })
       : t("skadis.layoutHint", { hooks: layout.columns.length, pegs: layout.columns.length * hookRows.pegs.length });
-  const setHolder = (value: number) => onUpdate({ depth: skadisDepthForHolder(Math.max(minimum.width, value), clearance) }, { resizeAxis: "depth" });
+  // The lock's least width is the tongue's; its depth may be less, and a label holder asks for a little more (skadisSnapLockBox).
+  const minHolder = snapLock ? skadisHolderDepth(skadisSnapLockBox({ ...shape, width, depth: 0 }).depth, clearance) : minimum.width;
+  const setHolder = (value: number) => onUpdate({ depth: skadisDepthForHolder(Math.max(minHolder, value), clearance) }, { resizeAxis: "depth" });
   const rows: ShapePropertyConfig[] = [skadisPartChoice(shape, onUpdate, workspace)];
   if (part === "cup") {
     rows.push(
@@ -2720,12 +2726,12 @@ function skadisPartProperties(
           onUpdate({ width: diameter, depth: nextDepth, size: resizedShapeSize(diameter, nextDepth) }, { resizeAxis: "width" });
         },
       },
-      { id: "skadisHolder", label: t("prop.skadisCupDepth"), value: holder, min: minimum.width, max: 400, hint: t("skadis.cupDepthHint"), onChange: setHolder },
+      { id: "skadisHolder", label: t("prop.skadisCupDepth"), value: holder, min: minHolder, max: 400, hint: t("skadis.cupDepthHint"), onChange: setHolder },
     );
   } else {
     rows.push(
       { id: "width", label: t("prop.width"), value: width, min: minimum.width, max: 1000, hint: hooksHint, onChange: setWidth },
-      { id: "skadisHolder", label: t("prop.skadisBinDepth"), value: holder, min: minimum.width, max: 400, hint: t("skadis.binDepthHint"), onChange: setHolder },
+      { id: "skadisHolder", label: t("prop.skadisBinDepth"), value: holder, min: minHolder, max: 400, hint: t("skadis.binDepthHint"), onChange: setHolder },
     );
   }
   rows.push(
@@ -2780,6 +2786,18 @@ function skadisPartProperties(
   // the places picked by hand it only fills the places the marks do not reach yet, so it is not offered then.
   if (!marks) rows.push({ type: "toggle", id: "skadisHookEveryRow", label: t("prop.skadisHookEveryRow"), value: everyRow, hint: t("skadis.hookEveryRowHint"), onChange: (value) => onUpdate({ skadisHookEveryRow: value ? true : undefined }) });
   rows.push(skadisHookMarksRow(shape, layout, everyRow, onUpdate));
+  rows.push({
+    type: "toggle",
+    id: "skadisSnapLock",
+    label: t("prop.skadisSnapLock"),
+    value: snapLock,
+    hint: t("skadis.snapLockHolderHint"),
+    onChange: (value) => {
+      // A box or cup too small for the tongue grows with it (skadisSnapLockBox); switched off, it keeps its size.
+      const least = skadisSnapLockBox({ ...shape, width, depth, skadisSnapLock: true });
+      onUpdate({ skadisSnapLock: value ? true : undefined, ...(value ? { width: least.width, height: least.height, depth: least.depth, size: resizedShapeSize(least.width, least.depth) } : {}) });
+    },
+  });
   rows.push(clearanceRow, ...skadisRoundingRows(shape, onUpdate, workspace));
   return rows;
 }
@@ -7399,13 +7417,16 @@ function getShapePropertiesWithAppLimits(
         threadKnobLobes: patch.knobLobes ?? shape.threadKnobLobes,
         threadKnobNotch: patch.knobNotch ?? shape.threadKnobNotch,
       };
-      const driveFields = threadDriveFields({
+      const driveInput = {
         ...gripInput,
         threadHeadDiameter: patch.headDiameter ?? (headChanged ? undefined : shape.threadHeadDiameter),
         threadDrive: patch.drive ?? (headChanged ? undefined : shape.threadDrive),
         threadDriveSize: patch.driveSize ?? (headChanged || driveChanged ? undefined : shape.threadDriveSize),
         threadDriveDepth: patch.driveDepth ?? (headChanged ? undefined : shape.threadDriveDepth),
-      }, headSize);
+      };
+      // A Torx bit the head has no wall for any more gives way to the next smaller one (#1052); a size just typed stays.
+      if (patch.driveSize === undefined) driveInput.threadDriveSize = threadDriveSizeAfter(settings, driveInput, headSize);
+      const driveFields = threadDriveFields(driveInput, headSize);
       Object.assign(next, threadDriveSettings({ ...gripInput, ...driveFields }, headSize));
       const gripHead = { ...headSize, headDiameter: next.headDiameter, clearance: next.clearance, chamfer: next.chamfer, chamferLow: next.chamferLow };
       const gripFields = threadGripFields(gripInput, gripHead);
@@ -7637,14 +7658,16 @@ function getShapePropertiesWithAppLimits(
       pushCollar(t("prop.collarHeightHint"));
       if (settings.drive !== "none") {
         // The bit or key it is turned with sets the size, with room for it (#1052); slot and Phillips have no such list.
-        const bits = threadDriveBitsFor(settings);
+        const bit = threadDriveBitOf(settings.drive, settings.driveSize);
+        // A bit a saved screw already has is named too, though the list would no longer offer it on this head.
+        const offered = threadDriveBitsFor(settings);
+        const bits = THREAD_DRIVE_BITS[settings.drive].filter((entry) => entry === bit || offered.includes(entry));
         if (bits.length) {
-          const bit = threadDriveBitOf(settings.drive, settings.driveSize);
           properties.push({
             type: "select",
             id: "driveBit",
             label: t("prop.driveBit"),
-            value: bit && bits.includes(bit) ? bit.id : "custom",
+            value: bit ? bit.id : "custom",
             options: [
               { value: "custom", label: t("thread.customSize") },
               ...bits.map((entry) => ({ value: entry.id, label: entry.millimetres ? `${entry.size.toLocaleString(numberLocale())} mm` : entry.id })),
