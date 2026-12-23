@@ -712,6 +712,12 @@ type JoinedArchPart = { positions: Float32Array; points: Float32Array; corners: 
 export type ArchPartBody = Pick<JoinedArchPart, "points" | "corners">;
 
 /**
+ * How older versions joined a part's pieces: up to 1.210.0 `plain`, simply put together; in 1.211.0 `overlapped`, those
+ * that only touch grown into each other by a hair (#2899).
+ */
+export type FormerArchPartJoin = "plain" | "overlapped";
+
+/**
  * The closed shells joined into one body by Manifold, cut off below y = 0 with `trim`; null when it refuses them. Where
  * pieces only touch (a dormer's roof resting on its walls), they are joined again with each shell grown by
  * ARCH_PART_TOUCH_OVERLAP only on sides strictly inside the plain body's outer box, so that the body is one piece
@@ -744,10 +750,10 @@ function bodyOf(solid: ReturnType<ManifoldToplevel["Manifold"]["union"]>): ArchP
 
 /**
  * One way of joining for unionArchPartShells; `placement` turns and moves the joined body, `lost` is the volume (mm³) it
- * loses when it is read in again. With `only` nothing is chosen: the bodies of archPartSteadyBodies, or the pieces simply
- * joined, are put into `bodies`.
+ * loses when it is read in again. With `only` nothing is chosen: the bodies of archPartSteadyBodies, or the one an
+ * older version joined, are put into `bodies`.
  */
-function joinShells(runtime: ManifoldToplevel, positions: ArrayLike<number>, pieces: ArrayLike<number>, trim: boolean, placement?: THREE.Matrix4, only?: "steady" | "plain", bodies?: ArchPartBody[]): (JoinedArchPart & { lost: number }) | null {
+function joinShells(runtime: ManifoldToplevel, positions: ArrayLike<number>, pieces: ArrayLike<number>, trim: boolean, placement?: THREE.Matrix4, only?: "steady" | FormerArchPartJoin, bodies?: ArchPartBody[]): (JoinedArchPart & { lost: number }) | null {
   const { closed, open } = shellsOf(positions, pieces);
   const made: { delete(): void }[] = [];
   const collapse = (raw: ReturnType<ManifoldToplevel["Manifold"]["union"]>) => {
@@ -861,12 +867,16 @@ function joinShells(runtime: ManifoldToplevel, positions: ArrayLike<number>, pie
       made.push(fitted);
       return { joined: fitted, count: grown.count };
     };
-    if (only) {
-      const moved = only === "steady" ? movedBody() : null;
-      for (const body of only === "plain" ? [plain.joined] : moved ? [tidied(moved.joined), moved.joined] : []) if (body) bodies?.push(bodyOf(body));
+    if (only === "steady") {
+      const moved = movedBody();
+      for (const body of moved ? [tidied(moved.joined), moved.joined] : []) if (body) bodies?.push(bodyOf(body));
       return null;
     }
-    const first = (!placement && plain.count > 1 && stretchedBody()) || plain.joined;
+    const first = (only !== "plain" && !placement && plain.count > 1 && stretchedBody()) || plain.joined;
+    if (only) {
+      bodies?.push(bodyOf(first));
+      return null;
+    }
     let joined = first;
     let lost = Infinity;
     /** Takes the first body that reads in again unchanged, or else the one that loses least. */
@@ -1025,17 +1035,16 @@ export function archPartSteadyBodies(shape: ArchPartFields & Sized): readonly Ar
 }
 
 /**
- * The part's triangles as version 1.207.0 and older joined them (its pieces simply put together), where the part is
- * joined another way today (#2899); null where it still has that mesh, or before the kernel has loaded. An edge
- * treatment stored then numbered that mesh's edges.
+ * The part's triangles as an older version joined them, where the part is joined another way today (#2899); null where
+ * it still has that mesh, or before the kernel has loaded. An edge treatment stored then numbered that mesh's edges.
  */
-export function archPartFormerTriangles(shape: ArchPartFields & Sized): Float32Array | null {
+export function archPartFormerTriangles(shape: ArchPartFields & Sized, join: FormerArchPartJoin): Float32Array | null {
   const source = joinSource(shape);
   const joined = joinedBody(source);
   const runtime = loadedManifoldRuntime();
   if (!joined || !runtime) return null;
   const bodies: ArchPartBody[] = [];
-  joinShells(runtime, source.positions, source.pieces, source.trim, undefined, "plain", bodies);
+  joinShells(runtime, source.positions, source.pieces, source.trim, undefined, join, bodies);
   if (!bodies.length) return null;
   const { points, corners } = bodies[0];
   const former = new Float32Array(corners.length * 3);

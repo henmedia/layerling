@@ -6,7 +6,7 @@ import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { archPartIndexedBody, archPartNaturalSize } from "@/lib/archPartShape";
 import { MODELS } from "@/lib/archParts/engine";
 import { buildGroupDisplayMesh, buildGroupedShapeFromSelection, manifoldMeshToPositions, shapeToManifoldSolid, unionOverlappingExportMeshes } from "@/lib/editorBooleans";
-import { meshForShape, setManifoldAssetBase } from "@/lib/editorMeshCore";
+import { getManifoldRuntime, meshForShape, setManifoldAssetBase } from "@/lib/editorMeshCore";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import type { ManifoldSolid } from "@/lib/editorMeshCore";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -203,6 +203,135 @@ describe("a building part joined with other parts (#2899)", () => {
     expect(farthestFromSurface(drawnSurface([once]), surface)).toBeLessThan(0.01);
     const twice = (await buildGroupedShapeFromSelection([once, again, holeAgain], 250000)).group!;
     expect(farthestFromSurface(drawnSurface([twice]), surface)).toBeLessThan(0.01);
+  });
+
+  // The kernel's own sphere has other faces than the drawn one: taken for the drawn one's, they hid the dent.
+  it("groups a pointed dormer with a sphere it touches without losing a piece", async () => {
+    const [part] = turned("spitzgaube", 45, 44);
+    const ball = { ...part, id: "ball", name: "Sphere", kind: "sphere", archPartModel: undefined, rotationX: 0, elevation: -120, size: 120, width: 120, depth: 120, height: 120 } as WorkplaneShape;
+    const group = (await buildGroupedShapeFromSelection([part, ball], 250000)).group!;
+    const drawn = drawnSurface([group.importedMesh ? group : ({ ...group, kind: "mesh", importedMesh: buildGroupDisplayMesh(group)!, groupedShapes: undefined } as WorkplaneShape)]);
+    const dormerOnly: number[] = [];
+    for (let i = 0; i < drawn.length; i += 9) {
+      const corners = drawn.slice(i, i + 9);
+      if (![0, 3, 6].every((k) => Math.abs(Math.hypot(corners[k], corners[k + 1] + 60, corners[k + 2]) - 60) < 0.6)) dormerOnly.push(...corners);
+    }
+    expect(dormerOnly.length).toBeGreaterThan(900);
+    expect(farthestFromSurface(dormerOnly, drawnSurface([part]))).toBeLessThan(0.01);
+  });
+
+  /** Runs `make` and gives the triangle counts of the meshes that were read in again as a group's, `refused` of them (counted from 1) thrown out as the kernel throws out a mesh that is no closed surface. */
+  const readAgain = async (make: () => Promise<unknown>, refused = 0) => {
+    const { Manifold } = await getManifoldRuntime();
+    const ofMesh = Manifold.ofMesh;
+    const counts: number[] = [];
+    Manifold.ofMesh = (mesh) => {
+      // A group's triangles come loose: each has three points of its own.
+      if (mesh.numProp === 3 && Math.abs(mesh.tolerance - 1e-4) < 1e-6 && mesh.triVerts.every((corner, index) => corner === index)) {
+        counts.push(mesh.triVerts.length / 3);
+        if (counts.length === refused) throw new Error("Not manifold");
+      }
+      return ofMesh.call(Manifold, mesh);
+    };
+    try {
+      await make();
+    } finally {
+      Manifold.ofMesh = ofMesh;
+    }
+    return counts;
+  };
+
+  it.each([1, 2])("still joins the dormer another way when the kernel refuses the mesh read in as number %i", async (refused) => {
+    const [part, plate, hole] = turned("spitzgaube", 45, 44);
+    let group: WorkplaneShape | undefined;
+    const counts = await readAgain(async () => { group = (await buildGroupedShapeFromSelection([part, plate, hole], 250000)).group!; }, refused);
+    expect(counts.length).toBeGreaterThan(refused);
+    expect(farthestFromSurface(drawnSurface([group!]), drawnSurface([part, plate, hole]))).toBeLessThan(0.01);
+  });
+
+  it("keeps the body joined as always when it cannot be looked over for dents", async () => {
+    const [part, plate, hole] = turned("satteldachgaube", 45, 42);
+    const runtime = await getManifoldRuntime();
+    const usual = (await buildGroupedShapeFromSelection([part, plate, hole], 250000)).group!;
+    const Mesh = runtime.Mesh;
+    let failed = 0;
+    // Only the mesh of the group's loose triangles, which is the one with that tolerance.
+    runtime.Mesh = new Proxy(Mesh, { construct: (target, given) => {
+      if (Math.abs((given[0].tolerance ?? 0) - 1e-4) < 1e-9 && given[0].triVerts.length > 3 * 100) {
+        failed += 1;
+        throw new Error("out of memory");
+      }
+      return new target(given[0]);
+    } });
+    try {
+      const group = (await buildGroupedShapeFromSelection([part, plate, hole], 250000)).group;
+      expect(failed).toBeGreaterThan(0);
+      expect(group?.importedMesh?.positions).toEqual(usual.importedMesh!.positions);
+    } finally {
+      runtime.Mesh = Mesh;
+    }
+  });
+
+  it("does not look over a locked dormer beside what is cut", async () => {
+    const [part, plate, hole] = turned("spitzgaube", 45, 44);
+    expect(await readAgain(() => buildGroupedShapeFromSelection([{ ...part, locked: true }, plate, hole], 250000))).toEqual([]);
+  });
+
+  /** A finely meshed wavy slab, as an imported terrain: `steps` * `steps` fields, 80 mm square, its top round `top`. */
+  const terrain = (steps: number, x: number, top: number) => {
+    const positions: number[] = [];
+    const at = (i: number) => -40 + (80 * i) / steps;
+    const height = (i: number, j: number) => top - 1.5 + Math.sin(i * 0.21) * Math.cos(j * 0.17);
+    const field = (...[a, b, c, d]: Vec[]) => positions.push(...a, ...b, ...c, ...a, ...c, ...d);
+    for (let i = 0; i < steps; i += 1) {
+      const [p, q] = [at(i), at(i + 1)];
+      for (let j = 0; j < steps; j += 1) {
+        const [r, s] = [at(j), at(j + 1)];
+        field([p, height(i, j), r], [p, height(i, j + 1), s], [q, height(i + 1, j + 1), s], [q, height(i + 1, j), r]);
+        field([p, 0, r], [q, 0, r], [q, 0, s], [p, 0, s]);
+      }
+      field([p, 0, -40], [p, height(i, 0), -40], [q, height(i + 1, 0), -40], [q, 0, -40]);
+      field([q, 0, 40], [q, height(i + 1, steps), 40], [p, height(i, steps), 40], [p, 0, 40]);
+      field([-40, 0, q], [-40, height(0, i + 1), q], [-40, height(0, i), p], [-40, 0, p]);
+      field([40, 0, p], [40, height(steps, i), p], [40, height(steps, i + 1), q], [40, 0, q]);
+    }
+    const baseHeight = positions.reduce((most, value, index) => (index % 3 === 1 ? Math.max(most, value) : most), 0);
+    return { id: "terrain", name: "Terrain", kind: "mesh", color: "#3f9b8a", hole: false, x, z: 0, elevation: 0, size: 80, width: 80, depth: 80, height: baseHeight, rotation: 0, importedMesh: { positions, sourceFormat: "stl", baseWidth: 80, baseDepth: 80, baseHeight, triangleCount: positions.length / 9 } } as WorkplaneShape;
+  };
+
+  it("finds the dent of a dormer standing on a finely meshed import", async () => {
+    const [part] = turned("spitzgaube", 45, 44);
+    const ground = terrain(200, 0, 4);
+    const group = (await buildGroupedShapeFromSelection([part, ground], 250000)).group!;
+    // The dormer above the ground, whose own triangles are too many to measure them all.
+    const above = (positions: number[]) => positions.filter((_, index) => { const at = index - (index % 9); return Math.max(positions[at + 1], positions[at + 4], positions[at + 7]) > 4; });
+    const seen = above(drawnSurface([group]));
+    expect(seen.length).toBeGreaterThan(450);
+    expect(farthestFromSurface(seen, drawnSurface([part]))).toBeLessThan(0.01);
+  });
+
+  it("reads only the dormer in again beside a finely meshed import it does not touch", async () => {
+    const ground = terrain(100, 120, 20);
+    const sound = await readAgain(() => buildGroupedShapeFromSelection([turned("satteldachgaube", 45, 42)[0], ground], 250000));
+    // Once the import's own mesh, on its way into the kernel, and never again as a part of the group's.
+    const own = ground.importedMesh!.triangleCount;
+    expect(sound.filter((count) => count > 1000)).toEqual([own]);
+    expect(sound).toHaveLength(2);
+    const [part] = turned("spitzgaube", 45, 44);
+    let group: WorkplaneShape | undefined;
+    const dented = await readAgain(async () => { group = (await buildGroupedShapeFromSelection([part, ground], 250000)).group!; });
+    expect(dented.filter((count) => count > 1000)).toEqual([own]);
+    expect(dented.length).toBeGreaterThan(2);
+    const left = drawnSurface([group!]);
+    expect(farthestFromSurface(left.filter((_, index) => left[index - (index % 9)] < 40), drawnSurface([part]))).toBeLessThan(0.01);
+  });
+
+  it("does not look over a dormer in a closed group, which goes as that group's mesh", async () => {
+    const [part, , hole, apart] = turned("spitzgaube", 45, 44);
+    const inner = (await buildGroupedShapeFromSelection([part, { ...apart, x: 40, rotation: 20 }], 250000)).group!;
+    const stretched = { ...inner, width: inner.width! * 1.3 } as WorkplaneShape;
+    // Only the closed group's own mesh goes into the kernel, once.
+    expect(await readAgain(() => buildGroupedShapeFromSelection([stretched, { ...apart, id: "third" }, { ...hole, x: 150, elevation: 2 }], 250000))).toHaveLength(1);
   });
 
   it("writes a pointed dormer standing in its roof whole to a file, ungrouped", async () => {

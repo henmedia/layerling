@@ -1424,69 +1424,180 @@ function transformedPrimitiveManifold(primitive: ManifoldSolid, matrix: THREE.Ma
 /** How far (mm) a face of a building part may stand off after it was joined and read in again, and still count as whole. */
 const ARCH_PART_DENT = 0.01;
 
-/** So many comparisons of a triangle with a plane are made in the search for dents: a second at most. */
+/** So many comparisons with every plane are made for triangles that lie on none of the faces beside them: a second at most. */
 const DENT_SEARCH_LIMIT = 2e7;
 
-/** Hands out each triangle of a body with its normal, where its height is at least `thinnest` (mm); a hair-thin one has no direction worth reading. */
-function eachTriangle(points: ArrayLike<number>, corners: ArrayLike<number>, stride: number, thinnest: number, take: (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, normal: THREE.Vector3) => void) {
+type TriangleCorners = [a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3];
+
+/**
+ * Hands out each of `count` triangles that reaches into one of the `areas`, with its normal, where its height is at least
+ * `thinnest` (mm); a hair-thin one has no direction worth reading. `place` puts a triangle's corners into the three points.
+ */
+function eachTriangleNear(count: number, place: (triangle: number, corners: TriangleCorners) => void, areas: readonly Cuboid[], thinnest: number, take: (corners: TriangleCorners, normal: THREE.Vector3) => void) {
   const [a, b, c, normal, side] = Array.from({ length: 5 }, () => new THREE.Vector3());
-  for (let i = 0; i + 2 < corners.length; i += 3) {
-    for (const [k, corner] of [a, b, c].entries()) corner.fromArray(points as number[], corners[i + k] * stride);
+  const corners: TriangleCorners = [a, b, c];
+  for (let triangle = 0; triangle < count; triangle += 1) {
+    place(triangle, corners);
+    if (!areas.some((area) => triangleTouches(a, b, c, area))) continue;
     normal.subVectors(b, a).cross(side.subVectors(c, a));
     const doubled = normal.length();
-    if (doubled / Math.max(a.distanceTo(b), b.distanceTo(c), c.distanceTo(a)) >= thinnest) take(a, b, c, normal.divideScalar(doubled));
+    if (doubled / Math.max(a.distanceTo(b), b.distanceTo(c), c.distanceTo(a)) >= thinnest) take(corners, normal.divideScalar(doubled));
   }
+}
+
+/** Puts the corners of a kernel mesh's triangles, standing `moved` away, into the points of eachTriangleNear. */
+function cornersOfKernelMesh({ vertProperties, triVerts, numProp }: { vertProperties: Float32Array; triVerts: Uint32Array; numProp: number }, moved: Vec3 = [0, 0, 0]) {
+  return (triangle: number, corners: TriangleCorners) => corners.forEach((corner, k) => {
+    const at = triVerts[triangle * 3 + k] * numProp;
+    corner.set(vertProperties[at] + moved[0], vertProperties[at + 1] + moved[1], vertProperties[at + 2] + moved[2]);
+  });
 }
 
 type FacePlane = [x: number, y: number, z: number, distance: number];
 
-/** The planes of a body's faces, each once; hair-thin triangles say nothing about one and are left out. */
-function facePlanes() {
+/** Into so many cells along each axis the space the building parts stand in is divided to find the faces at a place. */
+const FACE_CELLS = 16;
+
+/**
+ * The planes of the faces near the building parts, each once, and in which cells of the space round the `areas` its faces
+ * lie: a triangle of the joined body lies on a face at its own place, so that is where its plane is looked for first.
+ */
+function facePlanes(areas: readonly Cuboid[]) {
   const planes = new Map<string, FacePlane>();
+  const cells = new Map<number, Set<FacePlane>>();
+  const { minX, minY, minZ, maxX, maxY, maxZ } = boundsForCuboids([...areas]);
+  const [from, to] = [[minX, minY, minZ], [maxX, maxY, maxZ]];
+  const cell = (value: number, k: number) => Math.min(FACE_CELLS - 1, Math.max(0, Math.floor(((value - from[k]) / Math.max(1e-6, to[k] - from[k])) * FACE_CELLS)));
   return {
     planes,
-    take: (a: THREE.Vector3, _b: THREE.Vector3, _c: THREE.Vector3, n: THREE.Vector3) => {
+    take: ([a, b, c]: TriangleCorners, n: THREE.Vector3) => {
       const distance = n.dot(a);
-      planes.set(`${Math.round(n.x * 1e4)},${Math.round(n.y * 1e4)},${Math.round(n.z * 1e4)},${Math.round(distance * 1e3)}`, [n.x, n.y, n.z, distance]);
+      const key = `${Math.round(n.x * 1e4)},${Math.round(n.y * 1e4)},${Math.round(n.z * 1e4)},${Math.round(distance * 1e3)}`;
+      const plane = planes.get(key) ?? [n.x, n.y, n.z, distance];
+      planes.set(key, plane);
+      const [low, high] = [Math.min, Math.max].map((most, end) => (["x", "y", "z"] as const).map((axis, k) => cell(most(a[axis], b[axis], c[axis]) + (end ? ARCH_PART_DENT : -ARCH_PART_DENT), k)));
+      for (let x = low[0]; x <= high[0]; x += 1) for (let y = low[1]; y <= high[1]; y += 1) for (let z = low[2]; z <= high[2]; z += 1) {
+        const at = (x * FACE_CELLS + y) * FACE_CELLS + z;
+        const there = cells.get(at);
+        if (there) there.add(plane);
+        else cells.set(at, new Set([plane]));
+      }
     },
+    /** The planes of the faces round the middle of a triangle. */
+    beside: ([a, b, c]: TriangleCorners): Iterable<FacePlane> => cells.get((cell((a.x + b.x + c.x) / 3, 0) * FACE_CELLS + cell((a.y + b.y + c.y) / 3, 1)) * FACE_CELLS + cell((a.z + b.z + c.z) / 3, 2)) ?? [],
   };
 }
 
-/** A solid as a group keeps it and joins it again: loose triangles in 32 bits moved to `middle`, joined where their points lie (meshPositionsToGroupShape, meshDataToManifoldMesh). */
-function readAsGroupMesh(runtime: ManifoldToplevel, solid: ManifoldSolid, middle: Vec3, created: ManifoldSolid[]) {
+/**
+ * The pieces of a solid that stand near the `areas`, as a group keeps them and joins them again: loose triangles in 32 bits
+ * moved to `middle`, joined where their points lie (meshPositionsToGroupShape, meshDataToManifoldMesh); with the volume they
+ * had before. A piece away from them, such as a big import beside a dormer, is not what the parts could lose from. Null
+ * where the kernel refuses the mesh.
+ */
+function readAsGroupMesh(runtime: ManifoldToplevel, solid: ManifoldSolid, areas: readonly Cuboid[], middle: Vec3, created: ManifoldSolid[]) {
   const own = solid.getMesh();
-  const loose = Float32Array.from({ length: own.triVerts.length * 3 }, (_, i) => own.vertProperties[own.triVerts[Math.floor(i / 3)] * own.numProp + (i % 3)] - middle[i % 3]);
-  disposeManifold(own);
+  let near: number[] | null;
+  let loose: Float32Array;
+  let volume = 0;
+  try {
+    near = trianglesOfPiecesNear(own, areas);
+    const { vertProperties, triVerts, numProp } = own;
+    const count = near ? near.length : triVerts.length / 3;
+    loose = new Float32Array(count * 9);
+    for (let i = 0; i < count; i += 1) {
+      const triangle = near ? near[i] : i;
+      for (let k = 0; k < 9; k += 1) loose[i * 9 + k] = vertProperties[triVerts[triangle * 3 + Math.floor(k / 3)] * numProp + (k % 3)] - middle[k % 3];
+      if (!near) continue;
+      const [ax, ay, az, bx, by, bz, cx, cy, cz] = loose.subarray(i * 9, i * 9 + 9);
+      volume += (ax * (by * cz - bz * cy) + ay * (bz * cx - bx * cz) + az * (bx * cy - by * cx)) / 6;
+    }
+  } finally {
+    disposeManifold(own);
+  }
   const kept = new runtime.Mesh({ numProp: 3, vertProperties: loose, triVerts: Uint32Array.from({ length: loose.length / 3 }, (_, i) => i), tolerance: 0.0001 });
   try {
     kept.merge();
-    return trackManifold(created, runtime.Manifold.ofMesh(kept));
+    const again = trackManifold(created, runtime.Manifold.ofMesh(kept));
+    return again.status() === "NoError" ? { again, volume: near ? volume : solid.volume() } : null;
+  } catch {
+    // The kernel does not only answer with a status: a mesh that is no closed surface it throws out.
+    return null;
   } finally {
     disposeManifold(kept);
   }
 }
 
+/** The triangles of the pieces of a kernel mesh whose box reaches into one of the `areas`; null where that is all of them. */
+function trianglesOfPiecesNear({ vertProperties, triVerts, numProp, mergeFromVert, mergeToVert }: { vertProperties: Float32Array; triVerts: Uint32Array; numProp: number; mergeFromVert?: Uint32Array; mergeToVert?: Uint32Array }, areas: readonly Cuboid[]): number[] | null {
+  const root = Uint32Array.from({ length: vertProperties.length / numProp }, (_, i) => i);
+  const find = (vertex: number) => {
+    let at = vertex;
+    while (root[at] !== at) {
+      root[at] = root[root[at]];
+      at = root[at];
+    }
+    return at;
+  };
+  const join = (left: number, right: number) => {
+    root[find(left)] = find(right);
+  };
+  for (let i = 0; i < triVerts.length; i += 3) {
+    join(triVerts[i], triVerts[i + 1]);
+    join(triVerts[i], triVerts[i + 2]);
+  }
+  if (mergeFromVert && mergeToVert) for (let i = 0; i < mergeFromVert.length; i += 1) join(mergeFromVert[i], mergeToVert[i]);
+  const boxes = new Map<number, Cuboid>();
+  for (let vertex = 0; vertex < root.length; vertex += 1) {
+    const [x, y, z] = [vertProperties[vertex * numProp], vertProperties[vertex * numProp + 1], vertProperties[vertex * numProp + 2]];
+    const piece = find(vertex);
+    const box = boxes.get(piece);
+    if (!box) {
+      boxes.set(piece, { minX: x, minY: y, minZ: z, maxX: x, maxY: y, maxZ: z });
+      continue;
+    }
+    if (x < box.minX) box.minX = x;
+    if (y < box.minY) box.minY = y;
+    if (z < box.minZ) box.minZ = z;
+    if (x > box.maxX) box.maxX = x;
+    if (y > box.maxY) box.maxY = y;
+    if (z > box.maxZ) box.maxZ = z;
+  }
+  const near = new Set([...boxes].filter(([, box]) => areas.some((area) => cuboidsTouch(box, area))).map(([piece]) => piece));
+  if (near.size === boxes.size) return null;
+  const triangles: number[] = [];
+  for (let i = 0; i < triVerts.length; i += 3) if (near.has(find(triVerts[i]))) triangles.push(i / 3);
+  return triangles;
+}
+
 /**
- * The dents in a solid that stands `moved` from where the `planes` are: `depth` (mm) is how far a triangle within the
+ * The dents in a solid that stands `moved` from where the `faces` are: `depth` (mm) is how far a triangle within the
  * `areas` is at most from lying on one of the planes (0 below ARCH_PART_DENT), `where` the boxes round such triangles.
  */
-function dentsIn(solid: ManifoldSolid, planes: Iterable<FacePlane>, areas: readonly Cuboid[], moved: Vec3) {
-  const known = [...planes];
+function dentsIn(solid: ManifoldSolid, faces: ReturnType<typeof facePlanes>, areas: readonly Cuboid[], moved: Vec3) {
   const dents: { depth: number; where: Cuboid[] } = { depth: 0, where: [] };
-  const off = ([x, y, z, distance]: FacePlane, p: THREE.Vector3) => Math.abs(x * (p.x + moved[0]) + y * (p.y + moved[1]) + z * (p.z + moved[2]) - distance);
+  const off = ([x, y, z, distance]: FacePlane, [a, b, c]: TriangleCorners) => Math.max(
+    Math.abs(x * a.x + y * a.y + z * a.z - distance),
+    Math.abs(x * b.x + y * b.y + z * b.z - distance),
+    Math.abs(x * c.x + y * c.y + z * c.z - distance),
+  );
+  const nearestOf = (planes: Iterable<FacePlane>, corners: TriangleCorners) => {
+    let nearest = Infinity;
+    for (const plane of planes) {
+      nearest = Math.min(nearest, off(plane, corners));
+      if (nearest < ARCH_PART_DENT) break;
+    }
+    return nearest;
+  };
   let left = DENT_SEARCH_LIMIT;
   const mesh = solid.getMesh();
   try {
-    eachTriangle(mesh.vertProperties, mesh.triVerts, mesh.numProp, ARCH_PART_DENT, (a, b, c) => {
-      if (left <= 0 || !areas.some((area) => triangleTouches(a, b, c, area, moved))) return;
-      left -= known.length;
-      let nearest = Infinity;
-      for (const plane of known) {
-        nearest = Math.min(nearest, Math.max(off(plane, a), off(plane, b), off(plane, c)));
-        if (nearest < ARCH_PART_DENT) return;
-      }
+    eachTriangleNear(mesh.triVerts.length / 3, cornersOfKernelMesh(mesh, moved), areas, ARCH_PART_DENT, (corners) => {
+      if (nearestOf(faces.beside(corners), corners) < ARCH_PART_DENT || left <= 0) return;
+      left -= faces.planes.size;
+      const nearest = nearestOf(faces.planes.values(), corners);
+      if (nearest < ARCH_PART_DENT) return;
       dents.depth = Math.max(dents.depth, nearest);
-      const { min, max } = new THREE.Box3().setFromPoints([a, b, c]).translate(new THREE.Vector3(...moved));
+      const { min, max } = new THREE.Box3().setFromPoints(corners);
       dents.where.push({ minX: min.x, minY: min.y, minZ: min.z, maxX: max.x, maxY: max.y, maxZ: max.z });
     });
   } finally {
@@ -1495,17 +1606,17 @@ function dentsIn(solid: ManifoldSolid, planes: Iterable<FacePlane>, areas: reado
   return dents;
 }
 
-/** Whether the box round a triangle standing `moved` away reaches into `area`. */
-function triangleTouches(a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, area: Cuboid, moved: Vec3 = [0, 0, 0]) {
-  return Math.max(a.x, b.x, c.x) + moved[0] >= area.minX && Math.min(a.x, b.x, c.x) + moved[0] <= area.maxX
-    && Math.max(a.y, b.y, c.y) + moved[1] >= area.minY && Math.min(a.y, b.y, c.y) + moved[1] <= area.maxY
-    && Math.max(a.z, b.z, c.z) + moved[2] >= area.minZ && Math.min(a.z, b.z, c.z) + moved[2] <= area.maxZ;
+/** Whether the box round a triangle reaches into `area`. */
+function triangleTouches(a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, area: Cuboid) {
+  return Math.max(a.x, b.x, c.x) >= area.minX && Math.min(a.x, b.x, c.x) <= area.maxX
+    && Math.max(a.y, b.y, c.y) >= area.minY && Math.min(a.y, b.y, c.y) <= area.maxY
+    && Math.max(a.z, b.z, c.z) >= area.minZ && Math.min(a.z, b.z, c.z) <= area.maxZ;
 }
 
-/** The volume (mm³) a solid may gain or lose by its points being rounded to 32 bits and moved: well above what was measured, as a dent is found by its planes. */
-function roundingVolume(solid: ManifoldSolid) {
+/** The volume (mm³) the pieces `again` of a `solid` may gain or lose by their points being rounded to 32 bits and moved: well above what was measured, as a dent is found by its planes. */
+function roundingVolume(again: ManifoldSolid, solid: ManifoldSolid) {
   const { min, max } = solid.boundingBox();
-  return solid.surfaceArea() * (1e-5 + Math.max(...min.map(Math.abs), ...max.map(Math.abs)) * 5e-7);
+  return again.surfaceArea() * (1e-5 + Math.max(...min.map(Math.abs), ...max.map(Math.abs)) * 5e-7);
 }
 
 /** Where a group with this solid has its middle, on its underside. */
@@ -1545,13 +1656,32 @@ let archPartJoin: { way: number; dents: readonly Cuboid[] } | null = null;
 function suffersFrom(shape: WorkplaneShape, dents: readonly Cuboid[]) {
   if (!dents.length) return true;
   const box = meshAabb(shape);
-  return dents.some((dent) => dent.maxX >= box.minX && dent.minX <= box.maxX && dent.maxY >= box.minY && dent.minY <= box.maxY && dent.maxZ >= box.minZ && dent.minZ <= box.maxZ);
+  return dents.some((dent) => cuboidsTouch(dent, box));
 }
 
-/** Whether a building part is joined from its own body somewhere in this shape. */
-function hasArchPartToJoin(shape: WorkplaneShape): boolean {
-  if (shape.importedMesh) return false;
-  return shape.kind === "archPart" ? archPartBodyAndPlacement(shape) !== null : Boolean(shape.groupedShapes?.some(hasArchPartToJoin));
+/** The solids of the shapes that are no building part, kept while withWholeArchParts joins the same body another way. */
+let solidsKept: Map<WorkplaneShape, ManifoldSolid> | null = null;
+
+/** The faces of the shapes near the `areas`, as the kernel takes them: a sphere of its own has others than the drawn one. */
+function facesNear(runtime: ManifoldToplevel, shapes: readonly WorkplaneShape[], areas: readonly Cuboid[], created: ManifoldSolid[]) {
+  const faces = facePlanes(areas);
+  for (const shape of shapes) {
+    const box = meshAabb(shape);
+    if (!areas.some((area) => cuboidsTouch(box, area))) continue;
+    const primitive = shape.kind === "archPart" ? null : primitiveManifoldForShape(runtime, shape, created);
+    if (primitive) {
+      const mesh = primitive.getMesh();
+      try {
+        eachTriangleNear(mesh.triVerts.length / 3, cornersOfKernelMesh(mesh), areas, 1e-3, faces.take);
+      } finally {
+        disposeManifold(mesh);
+      }
+      continue;
+    }
+    const { vertices, faces: triangles } = meshForShape(shape);
+    eachTriangleNear(triangles.length, (triangle, corners) => corners.forEach((corner, k) => corner.fromArray(vertices[triangles[triangle][k]])), areas, 1e-3, faces.take);
+  }
+  return faces;
 }
 
 /**
@@ -1560,55 +1690,54 @@ function hasArchPartToJoin(shape: WorkplaneShape): boolean {
  * So a body with building parts in it is read in again as a group's mesh is, and looked over for dents where the parts
  * stand; when it suffers, it is joined again with the steadier bodies (archPartSteadyBodies) of the parts a dent lies in,
  * and that one is taken if it is clearly better. One that comes out whole is what it always was, triangle for triangle.
- * `shapes` are the solids and holes it is made from, `sources` their meshes, whose faces its own have to lie on. A body
- * that is not `joinedAgain`, as one written to a file, is only looked over as it is.
+ * `shapes` are the solids and holes that are joined; its faces have to lie on theirs. A building part inside a closed group
+ * goes as that group's mesh and has no other join. A body that is not `joinedAgain`, as one written to a file, is only
+ * looked over as it is.
  */
-function withWholeArchParts(runtime: ManifoldToplevel, shapes: WorkplaneShape[], created: ManifoldSolid[], sources: () => MeshData[], join: () => ManifoldSolid | null, joinedAgain = true): ManifoldSolid | null {
-  const parts = shapes.filter(hasArchPartToJoin);
+function withWholeArchParts(runtime: ManifoldToplevel, shapes: WorkplaneShape[], created: ManifoldSolid[], join: () => ManifoldSolid | null, joinedAgain = true): ManifoldSolid | null {
+  const parts = shapes.filter((shape) => shape.kind === "archPart" && archPartBodyAndPlacement(shape) !== null);
   if (!parts.length) return join();
-  const joinedAs = (way: number, dents: readonly Cuboid[]) => {
-    const outer = archPartJoin;
-    archPartJoin = { way, dents };
-    try {
-      return join();
-    } finally {
-      archPartJoin = outer;
-    }
-  };
-  const usual = join();
-  if (!usual || usual.status() !== "NoError") return usual;
+  const outer = { archPartJoin, solidsKept };
+  solidsKept = new Map();
+  let best: ManifoldSolid | null = null;
   try {
+    const usual = join();
+    if (!usual || usual.status() !== "NoError") return usual;
+    best = usual;
     const areas = parts.map((part) => meshAabb(part));
-    const { planes, take } = facePlanes();
-    for (const { vertices, faces } of sources()) {
-      eachTriangle(vertices.flat(), faces.flat(), 3, 1e-3, (a, b, c, n) => {
-        if (areas.some((area) => triangleTouches(a, b, c, area))) take(a, b, c, n);
-      });
-    }
-    const damageOf = (solid: ManifoldSolid) => {
-      if (!joinedAgain) return dentsIn(solid, planes.values(), areas, [0, 0, 0]);
+    const faces = facesNear(runtime, shapes, areas, created);
+    const damageOf = (solid: ManifoldSolid): ReturnType<typeof dentsIn> => {
+      if (!joinedAgain) return dentsIn(solid, faces, areas, [0, 0, 0]);
       const middle = groupMiddle(solid);
-      const again = readAsGroupMesh(runtime, solid, middle, created);
-      if (again.status() !== "NoError") return { depth: Infinity, where: [] };
-      const lost = Math.abs(again.volume() - solid.volume());
-      const { depth, where } = dentsIn(again, planes.values(), areas, middle);
-      return { depth: Math.max(depth, lost > roundingVolume(solid) ? lost : 0), where };
+      const read = readAsGroupMesh(runtime, solid, areas, middle, created);
+      if (!read) return { depth: Infinity, where: [] };
+      const lost = Math.abs(read.again.volume() - read.volume);
+      const { depth, where } = dentsIn(read.again, faces, areas, middle);
+      return { depth: Math.max(depth, lost > roundingVolume(read.again, solid) ? lost : 0), where };
     };
-    let best = usual;
     const { depth, where } = damageOf(usual);
     let damage = depth;
     for (let way = 0; way < 2 && damage > 0; way += 1) {
-      const other = joinedAs(way, where);
-      if (!other || other.status() !== "NoError" || other.numTri() < 1) continue;
-      const suffers = damageOf(other).depth;
-      if (suffers < damage / 2) {
-        best = other;
-        damage = suffers;
+      archPartJoin = { way, dents: where };
+      try {
+        const other = join();
+        if (!other || other.status() !== "NoError" || other.numTri() < 1) continue;
+        const suffers = damageOf(other).depth;
+        if (suffers < damage / 2) {
+          best = other;
+          damage = suffers;
+        }
+      } catch {
+        // This way does not join; the next one may.
       }
     }
     return best;
-  } catch {
-    return usual;
+  } catch (error) {
+    // Without the look for dents (the kernel out of memory, say) the body stays the one joined as always.
+    if (!best) throw error;
+    return best;
+  } finally {
+    ({ archPartJoin, solidsKept } = outer);
   }
 }
 
@@ -1833,7 +1962,7 @@ function normalizedMeshManifold(runtime: ManifoldToplevel, data: MeshData, creat
 function shapesToManifoldUnion(runtime: ManifoldToplevel, shapes: WorkplaneShape[], created: ManifoldSolid[], useBoxPrimitive = false) {
   const parts: ManifoldSolid[] = [];
   for (const shape of shapes) {
-    const part = shapeToManifoldSolid(runtime, shape, created, useBoxPrimitive);
+    const part = solidsKept?.get(shape) ?? shapeToManifoldSolid(runtime, shape, created, useBoxPrimitive);
     if (!part || part.status() !== "NoError" || part.numTri() < 1) {
       // One listed in `created` is freed there; freeing it here as well would free it twice, which manifold refuses.
       if (part && !created.includes(part)) disposeManifold(part);
@@ -1841,6 +1970,7 @@ function shapesToManifoldUnion(runtime: ManifoldToplevel, shapes: WorkplaneShape
     }
     parts.push(part);
     created.push(part);
+    if (shape.kind !== "archPart") solidsKept?.set(shape, part);
   }
 
   if (parts.length === 0) {
@@ -3202,7 +3332,7 @@ async function unionOverlappingExportMeshesRaw(shapes: WorkplaneShape[], meshes:
         if (parts.every(Boolean)) union = parts.length === 1 ? parts[0] : runtime.Manifold.union(parts as ManifoldSolid[]);
       } else if (runtime) {
         const members = gruppe.map((index) => shapes[index]);
-        union = withWholeArchParts(runtime, members, created, () => gruppe.map((index) => meshes[index]), () => shapesToManifoldUnion(runtime, members, created, true), false);
+        union = withWholeArchParts(runtime, members, created, () => shapesToManifoldUnion(runtime, members, created, true), false);
       }
       if (union) created.push(union);
       if (union && union.status() === "NoError" && union.numTri() > 0) {
@@ -4332,7 +4462,7 @@ async function manifoldBooleanMeshShape(selection: WorkplaneShape[], triangleLim
   try {
     const runtime = await getManifoldRuntime();
     result = runWithHoleFillTally(holeTally, () => {
-      return withWholeArchParts(runtime, selection, created, () => [sourceMesh, ...holes.map(meshForShape)], () => {
+      return withWholeArchParts(runtime, [...solids, ...holes], created, () => {
         const solid = shapesToManifoldUnion(runtime, solids, created, true);
         const cutterSolid = shapesToManifoldUnion(runtime, cutterShapes, created, true);
         if (!solid || !cutterSolid) return null;
@@ -4447,7 +4577,7 @@ function manifoldUnionMeshShapeWithRuntime(
     // when it rounds to the same 1/10,000 mm). Every such sliver breaks the pairing of its neighbours there, and the
     // edge lines drew the unpaired edges as stray strokes across a see-through group. The kernel folds them away,
     // keeping the merged boundary cleaner.
-    result = withWholeArchParts(runtime, solids, created, () => [mergedSourceMesh], () => {
+    result = withWholeArchParts(runtime, solids, created, () => {
       const union = shapesToManifoldUnion(runtime, solids, created, true);
       if (!union || union.status() !== "NoError" || union.numTri() < 1) return null;
       return options.requireImported === false ? foldedThinWalls(union, union, MERGE_SLIVER_TOLERANCE, created) : union;
@@ -4862,7 +4992,7 @@ async function manifoldBundleCutShape(selected: WorkplaneShape[], triangleLimit:
     };
     return runWithHoleFillTally(holeTally, () => {
       const holes = [...outerHoles, ...bundleSets.flatMap((set) => set.holes)];
-      const result = withWholeArchParts(runtime, [...solids, ...holes], created, () => [sourceMesh, ...holes.map(meshForShape)], cutBody);
+      const result = withWholeArchParts(runtime, [...solids, ...holes], created, cutBody);
       if (!result) return null;
       const positions = manifoldMeshToPositions(result.getMesh());
       const group = meshPositionsToGroupShape(selected, solids, positions, "grouped-bundle-cut", groupChildren);

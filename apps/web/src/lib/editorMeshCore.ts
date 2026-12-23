@@ -21,7 +21,7 @@ import { createHeartGeometry } from "@/lib/heartGeometry";
 import { createCrescentGeometry } from "@/lib/crescentGeometry";
 import { createSectorGeometry } from "@/lib/sectorGeometry";
 import { createCoveGeometry } from "@/lib/coveGeometry";
-import { archPartFormerTriangles, archPartIndexedBody, createArchPartGeometry, type ArchPartBody } from "@/lib/archPartShape";
+import { archPartFormerTriangles, archPartIndexedBody, createArchPartGeometry, type ArchPartBody, type FormerArchPartJoin } from "@/lib/archPartShape";
 import { createPictureFrameGeometry } from "@/lib/pictureFrameShape";
 import { createWindowFrameGeometry } from "@/lib/windowFrameGeometry";
 import { createVesaPlateGeometry } from "@/lib/vesaPlate";
@@ -1224,12 +1224,23 @@ export function meshForShape(shape: WorkplaneShape): MeshData {
 }
 
 /**
- * A building part's mesh as meshForShape gave it in version 1.207.0 and older, where it has another one today; null
- * where nothing changed and for any other shape (archPartFormerTriangles).
+ * The mesh meshForShape gave for a building part, or a group with one in it, while its pieces were joined in the older way
+ * `join`; null where it is the same today, for any other shape, and for a body that keeps a mesh of its own
+ * (archPartFormerTriangles).
  */
-export function archPartFormerMesh(shape: WorkplaneShape): MeshData | null {
-  if (shape.kind !== "archPart" || shape.importedMesh || shapeFlare(shape)) return null;
-  const triangles = archPartFormerTriangles(shape);
+export function archPartFormerMesh(shape: WorkplaneShape, join: FormerArchPartJoin): MeshData | null {
+  if (shape.importedMesh) return null;
+  if (shape.groupedShapes?.length) {
+    let changed = false;
+    const content = groupedContentMesh(shape, false, (child) => {
+      const former = archPartFormerMesh(child, join);
+      if (former) changed = true;
+      return former ?? meshForShape(child);
+    });
+    return changed ? placedGroupMesh(shape, content) : null;
+  }
+  if (shape.kind !== "archPart" || shapeFlare(shape)) return null;
+  const triangles = archPartFormerTriangles(shape, join);
   if (!triangles) return null;
   return transformMesh(padCutterLocalMesh(bufferGeometryToMeshData(sanitizeName(shape.name), createArchPartGeometry(shape, false, triangles)), shape), shape);
 }

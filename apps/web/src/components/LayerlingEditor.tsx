@@ -398,8 +398,8 @@ import { entryStairsUpdatePatch } from "@/lib/entryStairsEdit";
 import { GRATING_PLATFORM_KEYS } from "@/lib/gratingPlatform";
 import { gratingPlatformUpdatePatch } from "@/lib/gratingPlatformEdit";
 import { normalizePictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
-import { numberedOnFormerArchPart } from "@/lib/archPartEdgeNumbers";
-import { archPartPieceCount, archPartPieces } from "@/lib/archPartShape";
+import { formerArchPartJoins } from "@/lib/archPartEdgeNumbers";
+import { archPartPieceCount, archPartPieces, type FormerArchPartJoin } from "@/lib/archPartShape";
 import { archPartCutoutShape, mcpArchPartPatch, mcpNamesArchPartFields, withArchPartRegions } from "@/lib/archPartWall";
 import { copiedSurfaceTexture, rememberSurfaceTexture, surfaceTextureClipboardKey, surfaceTexturePasteLayers } from "@/lib/surfaceTextureMemory";
 import { canChangeSurfaceTexture, canTextureSurface, isSurfacePatternBundle, offersSurfaceTexture, offersSurfaceTextureMask, rememberPatternColor, sceneWithSurfaceBody, shapeUnderSurfaceTexture, surfaceTextureEntry, surfaceTextureGoldShape, surfacePatternLabel, surfacePatternPartOf, surfacePatternPartWay, surfaceTextureResultShape, surfaceTextureInput, surfaceTextureInputAsync, surfaceTextureInputReady, surfaceTextureMaskOf, surfaceTextureMasksFor, surfaceTextureLayersToMake, surfaceTextureLayerPlaced, mergedSurfaceTextureOutcome, releaseIdleSurfaceTextureWorker, textureSurfaceOffThread } from "@/lib/surfaceTextureShape";
@@ -7432,7 +7432,7 @@ export function LayerlingEditor({
       } catch {
         // Keep stored edgeIds as fallback if rematching fails; numbers of a mesh body name other edges of the exact one,
         // and those of a building part's former mesh other edges of today's, so nothing is picked then and the edges are picked anew.
-        if (meshNumberedEdgeEntry(entry) || numberedOnFormerArchPart(entry)) resolvedEdgeIds = [];
+        if (meshNumberedEdgeEntry(entry) || formerArchPartJoins(entry).length) resolvedEdgeIds = [];
       }
       const afterMatch = shapesRef.current.find((shape) => shape.id === selectedShape.id);
       if (projectInfoRef.current.projectId !== sourceProjectId || !afterMatch || projectShapesFingerprint([afterMatch]) !== sourceFingerprint) {
@@ -11733,7 +11733,7 @@ export function LayerlingEditor({
   // faces: for Delete face (#451) - the worker also sends the body's faces (faceMesh: with their
   // tessellation, for picking), and only an exact body will do: no part goes as a mesh, and no
   // exact part has a mesh to fall back on.
-  const prepareCadModifierForMcp = useCallback(async (shape: WorkplaneShape, sharpAngle: number, options: { faces?: boolean; faceMesh?: boolean; exact?: boolean; meshNumbered?: boolean; formerArchParts?: boolean } = {}) => {
+  const prepareCadModifierForMcp = useCallback(async (shape: WorkplaneShape, sharpAngle: number, options: { faces?: boolean; faceMesh?: boolean; exact?: boolean; meshNumbered?: boolean; formerArchParts?: FormerArchPartJoin } = {}) => {
     if (bodyLocked(shape)) {
       throw new Error("Select one unlocked object for edge treatment");
     }
@@ -11753,8 +11753,8 @@ export function LayerlingEditor({
         Math.abs(shapeDepth(partShape) - (frame?.depth ?? shapeDepth(partShape))) > 1e-6 ||
         Math.abs(partShape.height - (frame?.height ?? partShape.height)) > 1e-6
       );
-      // `formerArchParts`: a building part's mesh as it was when an older treatment was stored (numberedOnFormerArchPart).
-      const ownMesh = () => (options.formerArchParts ? archPartFormerMesh(partShape) : null) ?? meshForShape(partShape);
+      // `formerArchParts`: a building part's mesh as it was when an older treatment was stored (formerArchPartJoins).
+      const ownMesh = () => (options.formerArchParts ? archPartFormerMesh(partShape, options.formerArchParts) : null) ?? meshForShape(partShape);
       if (shapeHasShapeDeform(partShape)) {
         // A tapered or leaning prism is a ruled loft between its ends; anything else deformed keeps its mesh.
         const lofted = cadModifierProfileForShape(partShape);
@@ -12064,9 +12064,9 @@ export function LayerlingEditor({
     // The former mesh is only known with the kernel; without it nothing is compared.
     await getManifoldRuntime().catch(() => null);
     // A building part joined another way since: a number that names another edge now is not followed, the edges are picked anew.
-    if (numberedOnFormerArchPart(entry)) {
-      const former = await prepareCadModifierForMcp(entry.before, sharpAngle, { meshNumbered, formerArchParts: true });
-      before = await prepareCadModifierForMcp(entry.before, sharpAngle, { meshNumbered });
+    for (const join of formerArchPartJoins(entry)) {
+      const former = await prepareCadModifierForMcp(entry.before, sharpAngle, { meshNumbered, formerArchParts: join });
+      before ??= await prepareCadModifierForMcp(entry.before, sharpAngle, { meshNumbered });
       if (!numbersNameSameEdges(former.response.edges, before.response.edges, storedIds)) throw new Error("The edges of the stored treatment were not found again on the exact body");
     }
     if (!resized && !meshNumbered) return storedIds;
