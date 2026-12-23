@@ -135,7 +135,7 @@ export function keepCameraSound(state: Pick<CameraRig, "camera" | "controls">): 
   return false;
 }
 
-function orthoHalfHeight(camera: THREE.Camera): number | null {
+export function orthoHalfHeight(camera: THREE.Camera): number | null {
   return camera instanceof THREE.OrthographicCamera ? (camera.top - camera.bottom) / 2 : null;
 }
 
@@ -145,7 +145,7 @@ function orthoHalfHeight(camera: THREE.Camera): number | null {
  * leave position, quaternion and target untouched, so listeners (such as Section View's
  * "Move with the camera" and saved-view sync) never hear "change" unless we dispatch it.
  */
-function updateControlsAndNotifyOrtho(
+export function updateControlsAndNotifyOrtho(
   controls: CameraRig["controls"],
   camera: THREE.Camera,
   prevZoom: number,
