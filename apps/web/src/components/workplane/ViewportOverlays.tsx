@@ -1856,7 +1856,7 @@ export function TapeOverlay({
       {hoveredPoint ? (() => {
         const place = tapeReadoutPlacement(hoveredPoint.screenY, 1);
         return (
-          <span className={`tape-tip ${place.above ? "above" : ""}`} style={{ left: hoveredPoint.screenX, top: place.top }}>
+          <span className={`tape-tip ${place.above ? "above" : ""}`} style={{ left: hoveredPoint.screenX, top: place.above ? hoveredPoint.screenY - 10 : place.top }}>
             {hoveredPoint.coordinates}
           </span>
         );

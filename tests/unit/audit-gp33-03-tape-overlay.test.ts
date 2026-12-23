@@ -60,7 +60,7 @@ describe("Audit gp33-03: TapeOverlay point coordinate tip", () => {
     const normalTip = container.querySelector<HTMLSpanElement>(".tape-tip");
     expect(normalTip).not.toBeNull();
     expect(normalTip!.classList.contains("above")).toBe(true);
-    expect(Number.parseFloat(normalTip!.style.top)).toBeLessThan(200);
+    expect(normalTip!.style.top).toBe("190px");
     expect(container.textContent).toContain("X 10   Y -30   Z 20");
     expect(container.textContent).not.toContain("X 15.00 mm");
 
