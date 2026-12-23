@@ -3873,9 +3873,9 @@ export function LayerlingEditor({
   onProjectSnapshot?: (snapshot: { image: string; projectId: string; shapes: number }, signal?: AbortSignal) => Promise<void> | void;
   /** Whether the design's card has no picture; the editor then takes one once the design is open. */
   isProjectThumbnailMissing?: (projectId: string) => Promise<boolean>;
-  /** The last failed autosave, so the editor can say so; `at` makes a repeat failure show again. */
   /** What the import that opened this design left out or has to say, from the start page. */
   openedMessage?: { projectId: string; text: string; wrong: boolean } | null;
+  /** The last failed autosave, so the editor can say so; `at` makes a repeat failure show again. */
   projectSaveFailure?: { message: string; at: number; historyTrimmed?: boolean } | null;
   /** Why the newest state of this design could not be stored, while it could not (#1652): a note stays up until a save gets through. */
   projectUnsaved?: UnsavedDesign | null;
