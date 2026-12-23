@@ -2239,6 +2239,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "holePattern.countNoteRound": "0: 들어가는 만큼. 개수를 정하면 벽면 둘레에 고르게 배치됩니다.",
   "holePattern.countNotePart": "0: 들어가는 만큼. 줄은 벽면 둘레를 따라 놓입니다.",
   "holePattern.countShort": "요청한 구멍이 모두 들어가지는 않습니다: 면에 {count}개. 크기, 간격 또는 여백을 줄이면 자리가 늘어납니다.",
+  "holePattern.countShortRound": "요청한 구멍이 모두 들어가지는 않습니다: 벽면에 {count}개. 크기를 줄이면 자리가 늘어나고, 줄을 늘리려면 줄 간격이나 여백을 줄여도 됩니다.",
   "holePattern.arrangement": "배치",
   "holePattern.arrangement.grid": "격자",
   "holePattern.arrangement.staggered": "엇갈림",

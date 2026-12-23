@@ -2239,6 +2239,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "holePattern.countNoteRound": "0: sebanyak yang muat. Bilangan yang diberi diagihkan sama rata mengelilingi dinding.",
   "holePattern.countNotePart": "0: sebanyak yang muat. Baris mengelilingi dinding.",
   "holePattern.countShort": "Tidak semua lubang yang diminta muat: {count} pada muka. Saiz, jarak atau jidar yang lebih kecil memberi lebih ruang.",
+  "holePattern.countShortRound": "Tidak semua lubang yang diminta muat: {count} pada dinding. Saiz yang lebih kecil memberi lebih ruang; untuk lebih banyak baris, jarak baris atau jidar yang lebih kecil juga membantu.",
   "holePattern.arrangement": "Susunan",
   "holePattern.arrangement.grid": "Grid",
   "holePattern.arrangement.staggered": "Berselang-seli",

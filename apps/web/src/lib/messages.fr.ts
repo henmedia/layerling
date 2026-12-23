@@ -2241,6 +2241,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "holePattern.countNoteRound": "0 : autant qu'il en tient. Un nombre est réparti régulièrement autour de la paroi.",
   "holePattern.countNotePart": "0 : autant qu'il en tient. Les rangées suivent le tour de la paroi.",
   "holePattern.countShort": "Tous les trous demandés ne tiennent pas : {count} sur la face. Une taille, un espacement ou une marge plus petits font de la place.",
+  "holePattern.countShortRound": "Tous les trous demandés ne tiennent pas : {count} sur la paroi. Une taille plus petite fait de la place ; pour plus de rangées, un espacement des rangées ou une marge plus petits aussi.",
   "holePattern.arrangement": "Disposition",
   "holePattern.arrangement.grid": "Grille",
   "holePattern.arrangement.staggered": "Décalé",

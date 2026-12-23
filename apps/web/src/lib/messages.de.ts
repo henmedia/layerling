@@ -2251,6 +2251,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "holePattern.countNoteRound": "0: so viele, wie passen. Eine Zahl wird gleichmäßig um die Wand verteilt.",
   "holePattern.countNotePart": "0: so viele, wie passen. Die Reihen laufen um die Wand herum.",
   "holePattern.countShort": "Nicht alle gewünschten Löcher passen: {count} auf der Fläche. Eine kleinere Größe, ein kleinerer Abstand oder Rand schafft mehr Platz.",
+  "holePattern.countShortRound": "Nicht alle gewünschten Löcher passen: {count} auf der Wand. Eine kleinere Größe schafft mehr Platz, für mehr Reihen auch ein kleinerer Reihenabstand oder Rand.",
   "holePattern.arrangement": "Anordnung",
   "holePattern.arrangement.grid": "Raster",
   "holePattern.arrangement.staggered": "Versetzt",

@@ -3118,6 +3118,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "holePattern.countNoteRound": "0: så mange, der er plads til. Et antal fordeles jævnt rundt om væggen.",
   "holePattern.countNotePart": "0: så mange, der er plads til. Rækkerne løber rundt om væggen.",
   "holePattern.countShort": "Ikke alle ønskede huller får plads: {count} på fladen. Mindre størrelse, afstand eller margen giver mere plads.",
+  "holePattern.countShortRound": "Ikke alle ønskede huller får plads: {count} på væggen. En mindre størrelse giver mere plads, til flere rækker også en mindre rækkeafstand eller margen.",
   "holePattern.arrangement": "Arrangement",
   "holePattern.arrangement.grid": "Gitter",
   "holePattern.arrangement.staggered": "Forskudt",

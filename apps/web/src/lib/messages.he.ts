@@ -2290,6 +2290,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "holePattern.countNoteRound": "0: כמה שנכנסים. מספר מתחלק באופן שווה סביב הדופן.",
   "holePattern.countNotePart": "0: כמה שנכנסים. השורות הולכות סביב הדופן.",
   "holePattern.countShort": "לא כל החורים שביקשת נכנסים: {count} על הפאה. גודל, מרווח או שוליים קטנים יותר יפנו מקום.",
+  "holePattern.countShortRound": "לא כל החורים שביקשת נכנסים: {count} על הדופן. גודל קטן יותר יפנה מקום, ולשורות נוספות גם מרווח שורות או שוליים קטנים יותר.",
   "holePattern.arrangement": "סידור",
   "holePattern.arrangement.grid": "רשת",
   "holePattern.arrangement.staggered": "מדורג",

@@ -23712,6 +23712,7 @@ export function LayerlingEditor({
               outside: isRoundWallFace(read.face) ? read.face.round.outside : true,
               thickness: Number(read.face.thickness.toFixed(2)),
               ...(plan.wall.columns !== undefined ? { columns: plan.wall.columns, spacing: Number((plan.wall.spacing ?? 0).toFixed(2)) } : {}),
+              ...(plan.wall.rowSpacing !== undefined ? { rowSpacing: Number(plan.wall.rowSpacing.toFixed(2)) } : {}),
             },
           } : {}),
           normal: [normal.x, normal.y, normal.z].map((value) => Number(value.toFixed(4))),

@@ -2353,6 +2353,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "holePattern.countNoteRound": "0: сколько поместится. Заданное число распределяется равномерно вокруг стенки.",
   "holePattern.countNotePart": "0: сколько поместится. Ряды идут вокруг стенки.",
   "holePattern.countShort": "Не все заданные отверстия помещаются: на грани {count}. Уменьшите размер, шаг или отступ, чтобы освободить место.",
+  "holePattern.countShortRound": "Не все заданные отверстия помещаются: на стенке {count}. Место освободит меньший размер, а для большего числа рядов также меньшее расстояние между рядами или отступ.",
   "holePattern.arrangement": "Расположение",
   "holePattern.arrangement.grid": "Сетка",
   "holePattern.arrangement.staggered": "Шахматный порядок",

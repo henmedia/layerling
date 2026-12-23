@@ -2239,6 +2239,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "holePattern.countNoteRound": "0: sığdığı kadar. Girilen sayı duvarın çevresine eşit olarak dağıtılır.",
   "holePattern.countNotePart": "0: sığdığı kadar. Sıralar duvarın çevresini dolaşır.",
   "holePattern.countShort": "İstenen deliklerin hepsi sığmıyor: yüzeyde {count} tane var. Daha küçük boyut, aralık veya kenar payı daha çok yer açar.",
+  "holePattern.countShortRound": "İstenen deliklerin hepsi sığmıyor: duvarda {count} tane var. Daha küçük boyut daha çok yer açar; daha çok sıra için daha küçük sıra aralığı veya kenar payı da işe yarar.",
   "holePattern.arrangement": "Yerleşim",
   "holePattern.arrangement.grid": "Izgara",
   "holePattern.arrangement.staggered": "Şaşırtmalı",

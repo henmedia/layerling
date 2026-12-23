@@ -2239,6 +2239,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "holePattern.countNoteRound": "0: niin monta kuin mahtuu. Annettu määrä jaetaan tasaisesti seinämän ympäri.",
   "holePattern.countNotePart": "0: niin monta kuin mahtuu. Rivit kulkevat seinämää pitkin.",
   "holePattern.countShort": "Kaikki pyydetyt reiät eivät mahdu: pinnalla on {count}. Pienempi koko, väli tai reunus antaa lisää tilaa.",
+  "holePattern.countShortRound": "Kaikki pyydetyt reiät eivät mahdu: seinämällä on {count}. Pienempi koko antaa lisää tilaa, useammalle riville myös pienempi riviväli tai reunus.",
   "holePattern.arrangement": "Asettelu",
   "holePattern.arrangement.grid": "Ruudukko",
   "holePattern.arrangement.staggered": "Limittäin",

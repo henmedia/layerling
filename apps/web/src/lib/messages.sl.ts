@@ -7791,6 +7791,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "holePattern.countNoteRound": "0: kolikor jih gre. Vneseno število se enakomerno razporedi okrog stene.",
   "holePattern.countNotePart": "0: kolikor jih gre. Vrste tečejo okrog stene.",
   "holePattern.countShort": "Ne gredo vse zahtevane luknje: na ploskvi jih je {count}. Manjša velikost, razmik ali rob naredi več prostora.",
+  "holePattern.countShortRound": "Ne gredo vse zahtevane luknje: na steni jih je {count}. Manjša velikost naredi več prostora, za več vrst pa tudi manjši razmik med vrstami ali rob.",
   "holePattern.arrangement": "Razporeditev",
   "holePattern.arrangement.grid": "Mreža",
   "holePattern.arrangement.staggered": "Zamaknjeno",

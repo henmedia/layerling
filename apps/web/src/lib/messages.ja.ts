@@ -2247,6 +2247,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "holePattern.countNoteRound": "0：入るだけ。数を指定すると側面のまわりに均等に並びます。",
   "holePattern.countNotePart": "0：入るだけ。列は側面のまわりに沿います。",
   "holePattern.countShort": "指定した穴がすべては入りません：面には {count} 個です。サイズ、間隔、余白を小さくすると余裕ができます。",
+  "holePattern.countShortRound": "指定した穴がすべては入りません：側面には {count} 個です。サイズを小さくすると余裕ができます。列を増やすには、列の間隔や余白を小さくする方法もあります。",
   "holePattern.arrangement": "配置",
   "holePattern.arrangement.grid": "格子",
   "holePattern.arrangement.staggered": "千鳥",

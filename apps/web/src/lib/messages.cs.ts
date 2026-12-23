@@ -2520,6 +2520,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "holePattern.countNoteRound": "0: kolik se vejde. Zadaný počet se rozdělí rovnoměrně kolem stěny.",
   "holePattern.countNotePart": "0: kolik se vejde. Řady obíhají stěnu.",
   "holePattern.countShort": "Ne všechny požadované otvory se vejdou: na ploše je jich {count}. Menší velikost, rozteč nebo okraj udělá víc místa.",
+  "holePattern.countShortRound": "Ne všechny požadované otvory se vejdou: na stěně je jich {count}. Menší velikost udělá víc místa, pro více řad i menší rozestup řad nebo okraj.",
   "holePattern.arrangement": "Uspořádání",
   "holePattern.arrangement.grid": "Pravoúhlé",
   "holePattern.arrangement.staggered": "Střídavé",

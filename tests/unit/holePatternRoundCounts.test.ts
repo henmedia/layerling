@@ -156,6 +156,10 @@ describe("a number of holes round a wall (Discussion #2982)", () => {
         const asked = settings({ ...extra, arrangement });
         const result = roundWallCenters(tube, asked);
         expect(result.rows).toBeGreaterThan(1);
+        // What the window shows as the row spacing is what is made.
+        const rows = rowsOf(result.centers);
+        expect(rows[1].v - rows[0].v).toBeCloseTo(result.rowSpacing!, 2);
+        expect(result.rowSpacing!).toBeGreaterThanOrEqual(holePatternRowSpacing(asked) - 1e-9);
         expect(leastWall(tube, asked, result.centers)).toBeGreaterThan(HOLE_PATTERN_MIN_WALL - 1e-3);
       }
     }
@@ -182,6 +186,7 @@ describe("a number of holes round a wall (Discussion #2982)", () => {
     const plain = roundWallCenters(tube, settings({}));
     expect(plain.columns).toBe(Math.floor(tube.circumference / 9));
     expect(plain).not.toHaveProperty("countShort");
+    expect(plain).not.toHaveProperty("rowSpacing");
   });
 
   it("sets the rows apart by the row spacing for every form", () => {
@@ -190,5 +195,21 @@ describe("a number of holes round a wall (Discussion #2982)", () => {
       const wider = normalizeHolePattern({ ...base, ...holePatternRowSpacingPatch(base, 14) });
       expect(holePatternRowSpacing(wider)).toBeCloseTo(14);
     }
+  });
+
+  it("lets the rows of a few slots round a wall interlock, whatever spacing was set before (Antigravity, round 1)", () => {
+    const slots = settings({ form: "slot", size: 12, height: 5, spacing: 15, arrangement: "staggered", perRow: 6 });
+    const made = roundWallCenters(tube, slots);
+    expect(normalizeHolePattern({ ...slots, ...holePatternRowSpacingPatch(slots, 3) }).rowSpacing).toBeGreaterThan(5);
+    const closer = normalizeHolePattern({ ...slots, ...holePatternRowSpacingPatch(slots, 3, made.spacing) });
+    expect(closer.rowSpacing).toBeCloseTo(3);
+    const result = roundWallCenters(tube, closer);
+    expect(result.rowSpacing).toBeCloseTo(3);
+    expect(leastWall(tube, closer, result.centers)).toBeGreaterThan(HOLE_PATTERN_MIN_WALL - 1e-3);
+  });
+
+  it("says so too where a hole is too wide for the wall", () => {
+    expect(roundWallCenters(wall(3, 40), settings({ arrangement: "grid", size: 6, perRow: 4 }))).toMatchObject({ centers: [], countShort: true });
+    expect(roundWallCenters(wall(3, 40), settings({ arrangement: "grid", size: 6 }))).not.toHaveProperty("countShort");
   });
 });

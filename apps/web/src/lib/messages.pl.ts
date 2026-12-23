@@ -2294,6 +2294,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "holePattern.countNoteRound": "0: tyle, ile się zmieści. Podana liczba rozkłada się równo dookoła ścianki.",
   "holePattern.countNotePart": "0: tyle, ile się zmieści. Rzędy biegną dookoła ścianki.",
   "holePattern.countShort": "Nie wszystkie żądane otwory się mieszczą: {count} na ściance. Mniejszy rozmiar, rozstaw lub margines da więcej miejsca.",
+  "holePattern.countShortRound": "Nie wszystkie żądane otwory się mieszczą: {count} na ściance. Mniejszy rozmiar da więcej miejsca, a dla większej liczby rzędów także mniejszy rozstaw rzędów lub margines.",
   "holePattern.arrangement": "Układ",
   "holePattern.arrangement.grid": "Siatka",
   "holePattern.arrangement.staggered": "Przestawiony",

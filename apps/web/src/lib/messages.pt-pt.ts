@@ -2239,6 +2239,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "holePattern.countNoteRound": "0: tantos quantos couberem. Um número é distribuído uniformemente à volta da parede.",
   "holePattern.countNotePart": "0: tantos quantos couberem. As filas dão a volta à parede.",
   "holePattern.countShort": "Nem todos os furos pedidos cabem: {count} na face. Um tamanho, espaçamento ou margem menor dá mais espaço.",
+  "holePattern.countShortRound": "Nem todos os furos pedidos cabem: {count} na parede. Um tamanho menor dá mais espaço; para mais filas, uma distância entre filas ou uma margem menor também.",
   "holePattern.arrangement": "Disposição",
   "holePattern.arrangement.grid": "Grelha",
   "holePattern.arrangement.staggered": "Desfasada",

@@ -2332,6 +2332,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "holePattern.countNoteRound": "0: tantos como quepan. Un número se reparte por igual alrededor de la pared.",
   "holePattern.countNotePart": "0: tantos como quepan. Las filas rodean la pared.",
   "holePattern.countShort": "No caben todos los agujeros pedidos: {count} en la cara. Un tamaño, separación o margen menores dejan más sitio.",
+  "holePattern.countShortRound": "No caben todos los agujeros pedidos: {count} en la pared. Un tamaño menor deja más sitio; para más filas, también una separación entre filas o un margen menores.",
   "holePattern.arrangement": "Disposición",
   "holePattern.arrangement.grid": "Cuadrícula",
   "holePattern.arrangement.staggered": "Al tresbolillo",

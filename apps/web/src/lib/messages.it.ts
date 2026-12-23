@@ -2321,6 +2321,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "holePattern.countNoteRound": "0: quanti ce ne stanno. Un numero viene distribuito in modo uniforme intorno alla parete.",
   "holePattern.countNotePart": "0: quanti ce ne stanno. Le file girano intorno alla parete.",
   "holePattern.countShort": "Non tutti i fori richiesti ci stanno: {count} sulla faccia. Dimensione, spaziatura o margine minori lasciano più spazio.",
+  "holePattern.countShortRound": "Non tutti i fori richiesti ci stanno: {count} sulla parete. Una dimensione minore lascia più spazio; per più file, anche una distanza tra le file o un margine minori.",
   "holePattern.arrangement": "Disposizione",
   "holePattern.arrangement.grid": "Griglia",
   "holePattern.arrangement.staggered": "Sfalsata",

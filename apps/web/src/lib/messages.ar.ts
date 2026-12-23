@@ -2450,6 +2450,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "holePattern.countNoteRound": "0: بقدر ما يتسع. يوزَّع العدد بالتساوي حول الجدار.",
   "holePattern.countNotePart": "0: بقدر ما يتسع. تدور الصفوف حول الجدار.",
   "holePattern.countShort": "لم تتسع كل الثقوب المطلوبة: {count} على الوجه. تصغير الحجم أو التباعد أو الهامش يوفر مساحة أكبر.",
+  "holePattern.countShortRound": "لم تتسع كل الثقوب المطلوبة: {count} على الجدار. تصغير الحجم يوفر مساحة أكبر، ولصفوف أكثر يفيد أيضًا تصغير تباعد الصفوف أو الهامش.",
   "holePattern.arrangement": "الترتيب",
   "holePattern.arrangement.grid": "شبكة",
   "holePattern.arrangement.staggered": "متداخل",

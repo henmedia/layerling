@@ -2251,6 +2251,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "holePattern.countNoteRound": "0: zoveel als er passen. Een aantal wordt gelijkmatig rond de wand verdeeld.",
   "holePattern.countNotePart": "0: zoveel als er passen. De rijen lopen rond de wand.",
   "holePattern.countShort": "Niet alle gevraagde gaten passen: {count} op het vlak. Een kleinere maat, afstand of marge geeft meer ruimte.",
+  "holePattern.countShortRound": "Niet alle gevraagde gaten passen: {count} op de wand. Een kleinere maat geeft meer ruimte, voor meer rijen ook een kleinere rijafstand of marge.",
   "holePattern.arrangement": "Opstelling",
   "holePattern.arrangement.grid": "Raster",
   "holePattern.arrangement.staggered": "Verspringend",

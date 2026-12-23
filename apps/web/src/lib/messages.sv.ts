@@ -2324,6 +2324,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "holePattern.countNoteRound": "0: så många som får plats. Ett antal fördelas jämnt runt väggen.",
   "holePattern.countNotePart": "0: så många som får plats. Raderna löper runt väggen.",
   "holePattern.countShort": "Alla önskade hål får inte plats: {count} på ytan. Mindre storlek, avstånd eller marginal ger mer plats.",
+  "holePattern.countShortRound": "Alla önskade hål får inte plats: {count} på väggen. Mindre storlek ger mer plats, för fler rader även mindre radavstånd eller marginal.",
   "holePattern.arrangement": "Placering",
   "holePattern.arrangement.grid": "Rutnät",
   "holePattern.arrangement.staggered": "Förskjutet",

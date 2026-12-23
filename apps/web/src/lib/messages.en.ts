@@ -2252,6 +2252,7 @@ export const MESSAGES_EN = {
   "holePattern.countNoteRound": "0: as many as fit. A number is spread evenly round the wall.",
   "holePattern.countNotePart": "0: as many as fit. The rows run round the wall.",
   "holePattern.countShort": "Not all holes asked for fit: {count} on the face. A smaller size, spacing or margin makes more room.",
+  "holePattern.countShortRound": "Not all holes asked for fit: {count} on the wall. A smaller size makes more room; for more rows a smaller row spacing or margin does too.",
   "holePattern.arrangement": "Arrangement",
   "holePattern.arrangement.grid": "Grid",
   "holePattern.arrangement.staggered": "Staggered",

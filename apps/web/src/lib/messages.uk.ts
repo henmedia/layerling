@@ -2342,6 +2342,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "holePattern.countNoteRound": "0: стільки, скільки вміщується. Задана кількість розподіляється рівномірно навколо стінки.",
   "holePattern.countNotePart": "0: стільки, скільки вміщується. Ряди йдуть навколо стінки.",
   "holePattern.countShort": "Не всі задані отвори вміщуються: на грані {count}. Менший розмір, інтервал або відступ дає більше місця.",
+  "holePattern.countShortRound": "Не всі задані отвори вміщуються: на стінці {count}. Менший розмір дає більше місця, а для більшої кількості рядів також менший інтервал між рядами або відступ.",
   "holePattern.arrangement": "Розкладка",
   "holePattern.arrangement.grid": "Сітка",
   "holePattern.arrangement.staggered": "Врозбіг",

@@ -2281,6 +2281,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "holePattern.countNoteRound": "0: câte încap. Un număr se împarte uniform în jurul peretelui.",
   "holePattern.countNotePart": "0: câte încap. Rândurile merg în jurul peretelui.",
   "holePattern.countShort": "Nu încap toate găurile cerute: {count} pe față. O dimensiune, distanță sau margine mai mică face mai mult loc.",
+  "holePattern.countShortRound": "Nu încap toate găurile cerute: {count} pe perete. O dimensiune mai mică face mai mult loc; pentru mai multe rânduri, și o distanță între rânduri sau o margine mai mică.",
   "holePattern.arrangement": "Aranjament",
   "holePattern.arrangement.grid": "Grilă",
   "holePattern.arrangement.staggered": "În zigzag",

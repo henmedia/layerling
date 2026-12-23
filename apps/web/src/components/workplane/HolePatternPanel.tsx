@@ -118,7 +118,7 @@ export function HolePatternPanel({
   /** A hole in the middle was asked for (Discussion #1904): its place among the holes, or null where it does not fit. */
   centerHole?: { index: number | null };
   /** A round wall picked (#1393): its diameter, and round a closed one how many holes a row holds at what step. */
-  wall?: { diameter: number; closed: boolean; columns?: number; spacing?: number; noTeardrop?: boolean };
+  wall?: { diameter: number; closed: boolean; columns?: number; spacing?: number; rowSpacing?: number; noTeardrop?: boolean };
   /** Own shape (#1235): the other objects of the scene that can be repeated, and whether the chosen one is a hole. */
   customChoices: { id: string; name: string }[];
   customIsHole: boolean;
@@ -169,7 +169,7 @@ export function HolePatternPanel({
       : holeCount === 0
         ? t("holePattern.none")
         : countShort
-        ? t("holePattern.countShort", { count: holeCount })
+        ? t(wall?.closed && settings.perRow ? "holePattern.countShortRound" : "holePattern.countShort", { count: holeCount })
         : random && holeCount < randomCount
         ? t("holePattern.randomFewer", { count: holeCount, asked: randomCount })
         : pieces
@@ -470,13 +470,14 @@ export function HolePatternPanel({
       {(holePatternHasRowSpacing(settings.form) || roundCount) && !perimeter && !random && pattern ? (
         <EdgeModifierSlider
           label={t("holePattern.rowSpacing")}
-          value={holePatternRowSpacing(settings)}
+          // Round a wall the rows can stand further apart than set, so that they keep clear of each other: what is made is shown.
+          value={roundCount ? wall?.rowSpacing ?? holePatternRowSpacing(settings) : holePatternRowSpacing(settings)}
           min={HOLE_PATTERN_MIN_SIZE}
           max={HOLE_PATTERN_MAX_SPACING / 2}
           step={0.5}
           workspace={workspace}
           length
-          onChange={(value) => onChange(holePatternRowSpacingPatch(settings, value))}
+          onChange={(value) => onChange(holePatternRowSpacingPatch(settings, value, roundCount ? wall?.spacing : undefined))}
         />
       ) : null}
       {/* The same as the spacing, said as the wall left between two holes (#239): set one and the other follows. */}

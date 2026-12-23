@@ -2207,6 +2207,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "holePattern.countNoteRound": "0：能放多少放多少。指定数量时，孔绕侧壁均匀分布。",
   "holePattern.countNotePart": "0：能放多少放多少。各行绕侧壁排列。",
   "holePattern.countShort": "要求的孔放不下全部：面上有 {count} 个。减小尺寸、间距或边距可腾出更多空间。",
+  "holePattern.countShortRound": "要求的孔放不下全部：侧壁上有 {count} 个。减小尺寸可腾出更多空间；想要更多行，也可以减小行距或边距。",
   "holePattern.arrangement": "排列方式",
   "holePattern.arrangement.grid": "网格",
   "holePattern.arrangement.staggered": "交错",

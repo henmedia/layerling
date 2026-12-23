@@ -294,9 +294,13 @@ export function holePatternHasRowSpacing(form: HoleForm) {
   return form === "rectangle" || form === "slot";
 }
 
-/** The settings that put the rows `rowSpacing` apart, centre to centre: the other way round to `holePatternRowSpacing`. */
-export function holePatternRowSpacingPatch(settings: Pick<HolePatternSettings, "form" | "arrangement">, rowSpacing: number): Partial<HolePatternSettings> {
-  if (holePatternHasRowSpacing(settings.form)) return { rowSpacing };
+/**
+ * The settings that put the rows `rowSpacing` apart, centre to centre: the other way round to `holePatternRowSpacing`.
+ * `inRow` is the step that a number of holes round a wall came to (Discussion #2982): the rows of a rectangle or slot are
+ * kept clear for the spacing along them, so it goes along, or a spacing out of sight would hold the rows apart.
+ */
+export function holePatternRowSpacingPatch(settings: Pick<HolePatternSettings, "form" | "arrangement">, rowSpacing: number, inRow?: number): Partial<HolePatternSettings> {
+  if (holePatternHasRowSpacing(settings.form)) return { rowSpacing, ...(inRow !== undefined ? { spacing: inRow } : {}) };
   return { spacing: settings.arrangement === "staggered" ? rowSpacing / STAGGER_ROW_RATIO : rowSpacing };
 }
 
@@ -1468,6 +1472,8 @@ export type RoundWallResult = HolePatternResult & {
   /** Round a closed wall: how many holes go round in a row, and the step between them that closes the ring. */
   columns?: number;
   spacing?: number;
+  /** With a number of holes round a closed wall: how far apart the rows stand, which can be more than was set. */
+  rowSpacing?: number;
 };
 
 /** How many slices of the way round a wall's facets are filed into, to find the facets under a point quickly. */
@@ -1493,9 +1499,13 @@ export function roundWallCenters(wall: RoundWallOutline, sloped: HolePatternSett
   const staggered = settings.arrangement === "staggered";
   const spacing = Math.max(HOLE_PATTERN_MIN_SIZE, settings.spacing);
   const pitchV = holePatternRowSpacing({ ...settings, arrangement: staggered ? "staggered" : "grid" });
+  // By number (Discussions #2803, #2982): holes per row and rows; along the edge is laid out as a grid here, not counted.
+  const byNumber = staggered || settings.arrangement === "grid";
+  const perRow = byNumber ? normalizeHoleCount(settings.perRow) : 0;
+  const rowCount = byNumber ? normalizeHoleCount(settings.rowCount) : 0;
   // A straight hole meets the wall further round than its half width: at the angle whose sine is that width over the radius.
   const flat = holeFootprintPolygon(settings);
-  if (flat.some((corner) => Math.abs(corner.u) >= radius * 0.98)) return empty;
+  if (flat.some((corner) => Math.abs(corner.u) >= radius * 0.98)) return perRow || rowCount ? { ...empty, countShort: true } : empty;
   const footprint = flat.map((corner) => ({ u: radius * Math.asin(corner.u / radius), v: corner.v }));
 
   const circumference = wall.circumference;
@@ -1563,11 +1573,6 @@ export function roundWallCenters(wall: RoundWallOutline, sloped: HolePatternSett
     return { centers: round ? centers.map((c) => ({ u: wrap(c.u), v: c.v })) : centers, tooMany: false, rows: 0 };
   }
 
-  // By number (Discussions #2803, #2982): holes per row and rows; along the edge is laid out as a grid here, not counted.
-  const byNumber = staggered || settings.arrangement === "grid";
-  const perRow = byNumber ? normalizeHoleCount(settings.perRow) : 0;
-  const rowCount = byNumber ? normalizeHoleCount(settings.rowCount) : 0;
-
   if (!wall.closed) {
     const bounds = { minU, maxU, minV, maxV };
     // The rows go round the wall, however high it is.
@@ -1622,7 +1627,7 @@ export function roundWallCenters(wall: RoundWallOutline, sloped: HolePatternSett
   }
   if (best.length > limit) return { ...empty, tooMany: true, columns, spacing: pitchU };
   const short = (perRow > 0 && (columns < perRow || bestPartial || best.length === 0)) || (rowCount > 0 && bestRows < rowCount);
-  return { centers: best, tooMany: false, rows: bestRows, columns, spacing: pitchU, ...(short ? { countShort: true } : {}) };
+  return { centers: best, tooMany: false, rows: bestRows, columns, spacing: pitchU, ...(perRow ? { rowSpacing: rowPitch } : {}), ...(short ? { countShort: true } : {}) };
 }
 
 function loopArea(loop: readonly Point2[]) {

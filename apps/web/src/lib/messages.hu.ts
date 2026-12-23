@@ -2245,6 +2245,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "holePattern.countNoteRound": "0: amennyi elfér. A megadott szám egyenletesen oszlik el a fal körül.",
   "holePattern.countNotePart": "0: amennyi elfér. A sorok a fal körül futnak.",
   "holePattern.countShort": "Nem fér el minden kért lyuk: {count} van a lapon. Kisebb méret, távolság vagy margó több helyet ad.",
+  "holePattern.countShortRound": "Nem fér el minden kért lyuk: {count} van a falon. Kisebb méret több helyet ad, több sorhoz kisebb sortávolság vagy margó is.",
   "holePattern.arrangement": "Elrendezés",
   "holePattern.arrangement.grid": "Rács",
   "holePattern.arrangement.staggered": "Eltolt",

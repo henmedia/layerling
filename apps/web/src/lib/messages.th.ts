@@ -2239,6 +2239,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "holePattern.countNoteRound": "0: เท่าที่ใส่ได้ จำนวนที่กำหนดจะกระจายเท่า ๆ กันรอบผนัง",
   "holePattern.countNotePart": "0: เท่าที่ใส่ได้ แถวเรียงไปรอบผนัง",
   "holePattern.countShort": "รูที่ต้องการใส่ไม่ได้ทั้งหมด: มี {count} รูบนพื้นผิว ลดขนาด ระยะห่าง หรือขอบเพื่อให้มีที่มากขึ้น",
+  "holePattern.countShortRound": "รูที่ต้องการใส่ไม่ได้ทั้งหมด: มี {count} รูบนผนัง ลดขนาดเพื่อให้มีที่มากขึ้น หากต้องการหลายแถวขึ้น ลดระยะห่างแถวหรือขอบก็ช่วยได้",
   "holePattern.arrangement": "การจัดเรียง",
   "holePattern.arrangement.grid": "กริด",
   "holePattern.arrangement.staggered": "สลับแถว",
