@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type RefObject } from "react";
+import { modalDialogsInFront } from "@/lib/editorKeyTargets";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 
 /**
@@ -90,7 +91,7 @@ export function useModalDialog(
     // there never reached the dialog (Antigravity, round 20). Only the dialog on top answers: one opened over this one
     // keeps its own keys.
     const onTop = () => {
-      const open = document.querySelectorAll("[aria-modal=\"true\"]");
+      const open = modalDialogsInFront();
       return open[open.length - 1] === dialog;
     };
     // Tab in the capture phase: the dialogs that handle their own keys stop them from going on to the document.

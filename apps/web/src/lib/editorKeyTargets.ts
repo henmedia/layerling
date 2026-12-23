@@ -31,7 +31,16 @@ export function blocksToolEnter(target: EventTarget | null) {
  * text, when Delete took the selection away behind the question.
  */
 export function modalHoldsKeys() {
-  return typeof document !== "undefined" && document.querySelector('[aria-modal="true"]') !== null;
+  return modalDialogsInFront().length > 0;
+}
+
+/**
+ * The open dialogs that hold the keys, in the page's order. One left open in the editor (its settings) is none of them
+ * while the start page is in front: the editor stays mounted behind it, and nobody sees the dialog there.
+ */
+export function modalDialogsInFront(): Element[] {
+  if (typeof document === "undefined") return [];
+  return Array.from(document.querySelectorAll('[aria-modal="true"]')).filter((dialog) => !dialog.closest(".editor-stage:not(.active)"));
 }
 
 /** All open dialogs that hold the keys (every element marked aria-modal). */
