@@ -159,9 +159,11 @@
   overflow-wrap: break-word;
 }
 
+/* Several combos may be wider than a column (J and the arrows, in every language): they then stand on lines of their own. */
 .shortcuts-row dd {
   display: flex;
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  min-width: 0;
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
