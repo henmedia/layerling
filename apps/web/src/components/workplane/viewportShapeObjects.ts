@@ -5142,6 +5142,23 @@ function holdsColoredCutGroup(group: WorkplaneShape): boolean {
   return (group.groupedShapes ?? []).some((child) => Boolean(child.groupedShapes?.length) && ((Boolean(child.importedMesh) && groupShowsPartColors(child)) || holdsColoredCutGroup(child)));
 }
 
+/** The volume a mesh's triangles enclose, negative when they are wound inside out; measured about its middle. */
+function signedVolume(geometry: THREE.BufferGeometry) {
+  const position = geometry.getAttribute("position");
+  const index = geometry.index;
+  const middle = new THREE.Box3().setFromBufferAttribute(position as THREE.BufferAttribute).getCenter(new THREE.Vector3());
+  const [a, b, c] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  let volume = 0;
+  const count = index ? index.count : position.count;
+  for (let offset = 0; offset + 2 < count; offset += 3) {
+    a.fromBufferAttribute(position, index ? index.getX(offset) : offset).sub(middle);
+    b.fromBufferAttribute(position, index ? index.getX(offset + 1) : offset + 1).sub(middle);
+    c.fromBufferAttribute(position, index ? index.getX(offset + 2) : offset + 2).sub(middle);
+    volume += a.dot(b.cross(c)) / 6;
+  }
+  return volume;
+}
+
 export function buildPartColoredMeshGeometry(
   mesh: NonNullable<WorkplaneShape["importedMesh"]>,
   parts: WorkplaneShape[],
@@ -5208,6 +5225,8 @@ export function buildPartColoredMeshGeometry(
         }
         const ranges = (part.kind === "gridfinity" || painted) && Array.isArray(node.material) && source.groups.length > 0 ? source.groups : [null];
         const flat = ranges[0] && source.index ? source.toNonIndexed() : source;
+        // An import may come wound inside out: its faces then look inwards, as a mirrored part's do.
+        const insideOut = Boolean(part.importedMesh && !part.groupedShapes?.length) && signedVolume(source) < 0;
         ranges.forEach((range) => {
           const material = Array.isArray(node.material) ? node.material[range?.materialIndex ?? 0] : node.material;
           const geometry = range
@@ -5221,7 +5240,7 @@ export function buildPartColoredMeshGeometry(
           const color = material instanceof THREE.MeshStandardMaterial ? material.color.clone() : new THREE.Color(part.color);
           // A paint colour's faces meet the part's own colour along an edge that changes the colour: a key of their own.
           const partKey = painted && range ? `${part.id}#${range.materialIndex}` : part.groupedShapes?.length ? `${part.id}:${node.id}` : part.id;
-          solids.push({ probe, box: geometry.boundingBox ?? new THREE.Box3(), color, partKey, order: partIndex, mirrored: node.matrixWorld.determinant() < 0 });
+          solids.push({ probe, box: geometry.boundingBox ?? new THREE.Box3(), color, partKey, order: partIndex, mirrored: (node.matrixWorld.determinant() < 0) !== insideOut });
         });
         if (flat !== source) flat.dispose();
       });
@@ -5278,11 +5297,14 @@ export function buildPartColoredMeshGeometry(
     let bestError = Number.POSITIVE_INFINITY;
     for (const solid of solids) {
       if (!solid.box.containsPoint(point) && solid.box.distanceToPoint(point) > probeOffset * 2) continue;
+      // Only faces turned the same way give a surface here: a part standing on a floor has its underside in the floor's
+      // plane, and it coloured the whole long floor triangle running past it (Tournesol01 on PR #2758). Culled in the
+      // search itself, so a part's back face just in front does not hide its own right face behind it.
+      const material = solid.probe.material as THREE.MeshBasicMaterial;
+      material.side = solid.mirrored ? THREE.BackSide : THREE.FrontSide;
       const hit = surfaceRay.intersectObject(solid.probe, false)[0];
+      material.side = THREE.DoubleSide;
       if (!hit) continue;
-      // A face turned the other way gave no surface here: a part standing on a floor has its underside in the floor's
-      // plane, and it coloured the whole long floor triangle running past it (Tournesol01 on PR #2758).
-      if (hit.face && hit.face.normal.dot(faceNormal) * (solid.mirrored ? -1 : 1) < 0) continue;
       const error = Math.abs(hit.distance - probeOffset);
       if (error < bestError - 1e-7 || (Math.abs(error - bestError) <= 1e-7 && best && stablePartOrder(solid, best) < 0)) {
         best = solid;

@@ -169,6 +169,25 @@ describe("part colours under a part standing on a floor", () => {
     const color = geometry.getAttribute("color");
     expect(new THREE.Color(color.getX(0), color.getY(0), color.getZ(0)).getHexString()).toBe("ff0000");
   });
+
+  it("does so for an imported support wound inside out", () => {
+    const body = part("body", "box", 0, 0, RED, 80, 9);
+    const box = new THREE.BoxGeometry(20, 10, 20).toNonIndexed().translate(0, 5, 0);
+    const corners = Array.from(box.getAttribute("position").array);
+    const inverted: number[] = [];
+    for (let offset = 0; offset < corners.length; offset += 9) {
+      inverted.push(...corners.slice(offset, offset + 3), ...corners.slice(offset + 6, offset + 9), ...corners.slice(offset + 3, offset + 6));
+    }
+    const support = {
+      ...part("support", "mesh", 0, 0, BLUE, 20, 10), elevation: 3,
+      importedMesh: { positions: inverted, baseWidth: 20, baseDepth: 20, baseHeight: 10, triangleCount: 12, sourceFormat: "stl" },
+    } as unknown as WorkplaneShape;
+    const positions = [-30, 3, 0, 0, 3, 8, 30, 3, 0, -30, 0, 0, 30, 0, 0, 0, 0, 8];
+    const mesh = { positions, baseWidth: 80, baseDepth: 80, baseHeight: 9, triangleCount: 2, sourceFormat: "json" };
+    const geometry = buildPartColoredMeshGeometry(mesh as unknown as NonNullable<WorkplaneShape["importedMesh"]>, [body, support])!;
+    const color = geometry.getAttribute("color");
+    expect(new THREE.Color(color.getX(0), color.getY(0), color.getZ(0)).getHexString()).toBe("ff0000");
+  });
 });
 
 // Issue #2212: two round discs of the same height lying across each other. The kernel lays long triangles over the
