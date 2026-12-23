@@ -4,7 +4,7 @@ import { useCallback, useRef } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import type { WorkplaneShape } from "@/types/layerling";
 import { hasActiveClipping, pointCutAway, projectShapesExtent, type ThreeState } from "@/components/workplane/ViewportOverlays";
-import { shapeBulk } from "@/lib/flushOrder";
+import { flushDepthRanks, shapeBulk } from "@/lib/flushOrder";
 import { outwardFaceNormal } from "@/lib/layFlat";
 import type { PaintLassoView } from "@/lib/paintMesh";
 import { facetOfCurvedSurface } from "@/lib/protractor";
@@ -59,21 +59,37 @@ export function pointerRayFor(state: PickRayState, clientX: number, clientY: num
  * cut away by the section view does not, and neither do image plates or
  * previews. A press that just misses still finds the body next to it.
  */
+/** Number of unselected depth-bias steps (matches UNSELECTED_DEPTH_BIAS_LEVELS in viewportShapeObjects.ts). */
+const FLUSH_DEPTH_BIAS_LEVELS = 4;
+
+function drawnDepthBias(entry: THREE.Intersection): { biased: boolean; units: number } {
+  if (!(entry.object instanceof THREE.Mesh)) return { biased: false, units: 0 };
+  const raw = entry.object.material;
+  const material = Array.isArray(raw) ? (raw[entry.face?.materialIndex ?? 0] ?? raw[0]) : raw;
+  if (!material || !material.polygonOffset) return { biased: false, units: 0 };
+  return { biased: true, units: material.polygonOffsetUnits };
+}
+
 /**
- * The hits as a press means them: among surfaces met at one spot a hole first (#774), then a preferred body (#484),
- * then the smaller one, which is also the one drawn there (flushDepthRanks, Discussion #2406). The ray's own order
- * between them is mere rounding and changed from pixel to pixel.
+ * The hits as a press means them: among surfaces met at one spot a hole first (#774), then a preferred body (#484)
+ * that is actually drawn at the selected step (not one yielded behind another selected body), then the smaller one,
+ * which is also the one drawn there (flushDepthRanks, Discussion #2406), then the drawn depth step so rebuilt records
+ * stay aligned with the shape list, and finally list order. The ray's own order between them is mere rounding and
+ * changed from pixel to pixel.
  */
 function inPressOrder(
   hits: readonly THREE.Intersection[],
-  shapeOf: (id: string) => WorkplaneShape | undefined,
-  order: (id: string) => number,
+  shapes: readonly WorkplaneShape[],
   preferIds: readonly string[] = [],
 ) {
-  const rank = (entry: THREE.Intersection) => {
-    const id = entry.object.userData.shapeId as string;
-    const shape = shapeOf(id);
-    return [shape?.hole ? 0 : 1, preferIds.includes(id) ? 0 : 1, shape ? shapeBulk(shape) : Infinity, order(id)];
+  let shapeById: Map<string, { shape: WorkplaneShape; index: number }> | null = null;
+  let flushRanks: Map<string, number> | undefined;
+  const lookup = (id: string) => {
+    if (!shapeById) {
+      shapeById = new Map();
+      shapes.forEach((shape, index) => shapeById!.set(shape.id, { shape, index }));
+    }
+    return shapeById.get(id);
   };
   const result: THREE.Intersection[] = [];
   for (let start = 0; start < hits.length;) {
@@ -81,7 +97,29 @@ function inPressOrder(
     while (end < hits.length && hits[end].distance - hits[start].distance <= PICK_TIE_DISTANCE) end += 1;
     const tied = hits.slice(start, end);
     if (tied.length > 1) {
-      const ranks = new Map(tied.map((entry) => [entry, rank(entry)]));
+      const biases = tied.map(drawnDepthBias);
+      const anyBiased = biases.some((bias) => bias.biased);
+      const multiPreferred = preferIds.length > 1;
+      if (multiPreferred && !anyBiased && flushRanks === undefined) {
+        flushRanks = flushDepthRanks(shapes, new Set(preferIds), FLUSH_DEPTH_BIAS_LEVELS);
+      }
+      const ranks = new Map(tied.map((entry, idx) => {
+        const id = entry.object.userData.shapeId as string;
+        const found = lookup(id);
+        const shape = found?.shape;
+        const preferred = preferIds.includes(id)
+          && (!multiPreferred || (anyBiased ? biases[idx].units < 0 : (flushRanks?.get(id) ?? 0) < FLUSH_DEPTH_BIAS_LEVELS));
+        return [
+          entry,
+          [
+            shape?.hole ? 0 : 1,
+            preferred ? 0 : 1,
+            shape ? shapeBulk(shape) : Infinity,
+            biases[idx].units,
+            found ? found.index : -1,
+          ],
+        ];
+      }));
       tied.sort((a, b) => ranks.get(a)!.reduce((found, value, index) => found || Math.sign(value - ranks.get(b)![index]) || 0, 0));
     }
     result.push(...tied);
@@ -99,12 +137,7 @@ function recordPressOrder(state: ThreeState, hits: readonly THREE.Intersection[]
   // While an edge treatment draws the view there are no records, only the list it draws from.
   const shapes = records.length > 0 ? records.map((record) => record.shape) : state.officialShapes ?? [];
   const preferred = preferIds.length > 0 ? preferIds : records.filter((record) => record.selected).map((record) => record.shape.id);
-  return inPressOrder(
-    hits,
-    (id) => shapes.find((shape) => shape.id === id),
-    (id) => shapes.findIndex((shape) => shape.id === id),
-    preferred,
-  );
+  return inPressOrder(hits, shapes, preferred);
 }
 
 /** Whether a ray hit picks a body: its surface, in front of the section plane, and not a locked reference image or a preview. */
@@ -142,7 +175,7 @@ export function shapesUnderPointer(state: ThreeState, shapes: readonly Workplane
   aimPickRay(state, clientX, clientY, RENDER_LAYER_SHAPES);
   const ids: string[] = [];
   const hits = intersectShapeLayer(state).filter(pickableShapeHit(state, shapes));
-  for (const entry of inPressOrder(hits, (id) => shapes.find((shape) => shape.id === id), (id) => shapes.findIndex((shape) => shape.id === id))) {
+  for (const entry of inPressOrder(hits, shapes)) {
     const id = entry.object.userData.shapeId as string;
     if (!ids.includes(id)) ids.push(id);
   }
@@ -165,12 +198,7 @@ export function pickShapeAt(
   const pickableHits = intersectShapeLayer(state).filter(pickable);
   if (pickableHits.length > 0) {
     // A copy lies exactly on its original, a hole the height of its plate is flush with it (#484, #774, #2406).
-    const front = inPressOrder(
-      pickableHits,
-      (id) => shapes.find((candidate) => candidate.id === id),
-      (id) => shapes.findIndex((candidate) => candidate.id === id),
-      preferIds,
-    )[0];
+    const front = inPressOrder(pickableHits, shapes, preferIds)[0];
     return front.object.userData.shapeId as string;
   }
 
