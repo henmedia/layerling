@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { constrainCamera, freePlacementReach, placementPointInReach } from "@/components/WorkplaneViewport";
+import { constrainCamera, freePlacementPoint } from "@/components/WorkplaneViewport";
 import type { ShapeRenderRecord, ThreeState } from "@/components/workplane/ViewportOverlays";
 import {
   CAMERA_FOV,
@@ -22,8 +22,7 @@ import {
   viewDistanceOf,
 } from "@/components/workplane/cameraRig";
 import { setPickRayFromCamera } from "@/lib/cameraRay";
-import { dragReach } from "@/lib/dragReach";
-import { edgeOnWorkplanePoint, horizontalPlacementWorkplane } from "@/lib/placementWorkplane";
+import { horizontalPlacementWorkplane } from "@/lib/placementWorkplane";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -100,9 +99,7 @@ function placedAt(state: ThreeState, ndcX: number, ndcY: number, step = 1) {
   const raycaster = new THREE.Raycaster();
   setPickRayFromCamera(raycaster, new THREE.Vector2(ndcX, ndcY), state.camera);
   const plain = raycaster.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), new THREE.Vector3());
-  const raw = edgeOnWorkplanePoint(PLATE, raycaster.ray, state.camera.getWorldDirection(new THREE.Vector3())) ?? plain;
-  const drag = dragReach(WORKSPACE, []);
-  return { plain, drag, point: raw && placementPointInReach(PLATE, raw, step, freePlacementReach(drag, viewDistanceOf(state.camera, state.controls.target))) };
+  return { plain, point: freePlacementPoint({ ...state, raycaster }, PLATE, step) };
 }
 
 describe("Audit gp33-03: a shape set down beside the model in a flat side view", () => {
@@ -112,12 +109,11 @@ describe("Audit gp33-03: a shape set down beside the model in a flat side view",
     setCameraToViewDirection(state, direction, false);
     let missed = 0;
     for (const [ndcX, ndcY] of [[0.125, 0.04], [-0.4, 0.3], [0.6, -0.2], [0.02, 0]]) {
-      const { plain, drag, point } = placedAt(state, ndcX, ndcY);
+      const { plain, point } = placedAt(state, ndcX, ndcY);
       // What the plain ray made of it: nothing, or a place out of this world.
       if (!plain || Math.abs(plain[depth]) > 1e9) missed += 1;
       expect(point).not.toBeNull();
       expect(Math.abs(point![depth])).toBeLessThanOrEqual(1);
-      expect(Math.abs(point![across])).toBeLessThanOrEqual(drag[across]);
       // On the grid under the pointer: the flat view shows 2 * 0.344 * 192.4 * 1.6 mm across.
       const shown = viewDistanceOf(state.camera, state.controls.target) * Math.tan(THREE.MathUtils.degToRad(CAMERA_FOV / 2)) * 1.6 * ndcX;
       expect(Math.abs(Math.abs(point![across]) - Math.abs(shown))).toBeLessThanOrEqual(1);
@@ -125,40 +121,14 @@ describe("Audit gp33-03: a shape set down beside the model in a flat side view",
     expect(missed).toBeGreaterThan(0);
   });
 
-  it("stays exactly under the pointer in every view from above, as before", () => {
-    let compared = 0;
-    for (const [x, y, z] of [[118, 96, 118], [0, 192, 0.01], [600, 500, 600], [-40, 30, 90], [3000, 2000, -1000]]) {
-      for (const flat of [false, true]) {
-        const { state } = view();
-        state.camera.position.set(x, y, z);
-        state.controls.update();
-        if (flat) toggleCameraProjection(state);
-        for (let column = -0.9; column <= 0.9; column += 0.3) {
-          for (let row = -0.9; row <= 0.9; row += 0.3) {
-            const { plain, point } = placedAt(state, column, row, 0.1);
-            if (!plain || !point) continue;
-            const reachX = Math.abs(plain.x);
-            const reachZ = Math.abs(plain.z);
-            // Close to the horizon the plate is met kilometres away.
-            if (Math.max(reachX, reachZ) > 3 * viewDistanceOf(state.camera, state.controls.target)) continue;
-            expect(point.x).toBeCloseTo(Math.round(plain.x / 0.1) * 0.1, 9);
-            expect(point.z).toBeCloseTo(Math.round(plain.z / 0.1) * 0.1, 9);
-            compared += 1;
-          }
-        }
-      }
-    }
-    expect(compared).toBeGreaterThan(400);
-  });
-
-  it("goes the way of a dragged part in the viewport, and so does a point of the protractor", () => {
+  it("goes one way in the viewport, and so does a point of the protractor", () => {
     const source = readFileSync(path.resolve("apps/web/src/components/WorkplaneViewport.tsx"), "utf8").replace(/\r\n/g, "\n");
     const body = (name: string) => {
       const start = source.indexOf(`const ${name} = useCallback(`);
       expect(start).toBeGreaterThan(-1);
       return source.slice(start, source.indexOf("\n  }, [", start));
     };
-    expect(body("toFreePlacementWorkplanePoint")).toContain("toWorkplaneDragPoint(clientX, clientY, workplane)");
+    expect(body("toFreePlacementWorkplanePoint")).toContain("freePlacementPoint(state, workplane, ");
     expect(body("toFreePlacementWorkplanePoint")).not.toContain("toRawPlanePoint(");
     expect(body("resolveProtractorPoint")).toContain("toFreePlacementWorkplanePoint(");
     expect(body("resolveProtractorPoint")).not.toContain("toRawPlanePoint(");

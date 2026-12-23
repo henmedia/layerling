@@ -84,7 +84,7 @@ import { distanceBetweenElements, type TapeElement } from "@/lib/tapeElements";
 import { tapeAddAfterClick, tapeMenuOpensMeasuring } from "@/lib/tapeMenu";
 import { rememberCameraView, useDesignViews } from "@/components/workplane/cameraViews";
 import { timedCameraDamping } from "@/lib/cameraInertia";
-import { applyCameraReach, boxInSceneReach, CAMERA_FOV, cameraMaxDistanceOf, cameraSceneSpanOf, fitCameraDepthRange, frameBounds, frameBoundsToView, frameObjects, keepCameraSound, panCameraTo, pictureBounds, resetCamera, restorePresentationCamera, sceneReachSpan, selectionBounds, startViewOf, setCameraOntoPlane, setCameraToViewDirection, setCameraToViewFace, setViewCubeKeepsTurn, stepCameraTurn, stopCameraTurn, syncViewCube, toggleCameraProjection, viewDistanceOf, withinSceneReach, zoomCameraBy } from "@/components/workplane/cameraRig";
+import { applyCameraReach, boxInSceneReach, CAMERA_FOV, cameraMaxDistanceOf, cameraSceneSpanOf, fitCameraDepthRange, frameBounds, frameBoundsToView, frameObjects, keepCameraSound, panCameraTo, pictureBounds, resetCamera, restorePresentationCamera, SCENE_REACH_LIMIT, sceneReachSpan, selectionBounds, startViewOf, setCameraOntoPlane, setCameraToViewDirection, setCameraToViewFace, setViewCubeKeepsTurn, stepCameraTurn, stopCameraTurn, syncViewCube, toggleCameraProjection, viewDistanceOf, withinSceneReach, zoomCameraBy } from "@/components/workplane/cameraRig";
 import { goBackFromHeldView, holdView, letGoOfView, type HeldView } from "@/components/workplane/viewLock";
 import { applyViewCentre, glideInset, lensMayGlide, MAX_COVERED_SHARE, watchViewCover, withLensCentred, cameraRightInset } from "@/components/workplane/viewCentre";
 import { disposeCutPreviewResources, renderFrame } from "@/components/workplane/renderFrame";
@@ -5990,7 +5990,11 @@ export function WorkplaneViewport({
     return toRawPlanePoint(clientX, clientY, new THREE.Plane(normal, -normal.dot(origin)));
   }, [toRawPlanePoint]);
 
-  const dragReachNow = useCallback(() => {
+  const toPlacementWorkplanePoint = useCallback((clientX: number, clientY: number, workplane = placementWorkplaneRef.current) => {
+    const raw = toWorkplaneDragPoint(clientX, clientY, workplane);
+    if (!raw) return null;
+    const local = placementWorkplaneCoordinates(workplane, raw);
+    const step = snapStep(snapRef.current);
     const bounds = workspaceRef.current;
     // Wie bei andere Programme darf ein Teil neben der Platte geparkt werden (Discussion #80);
     // die Grenze faengt nur den flachen Blick ab, bei dem der Strahl die Ebene weit draussen trifft.
@@ -6003,25 +6007,20 @@ export function WorkplaneViewport({
       cached = { shapes: shapesRef.current, width: bounds.width, depth: bounds.depth, plates: bounds.plates, platesPerRow: bounds.platesPerRow, x: reach.x, z: reach.z };
       dragReachCacheRef.current = cached;
     }
-    return cached;
-  }, []);
+    return placementWorkplanePoint(
+      workplane,
+      clamp(snapValue(local.x, step), -cached.x, cached.x),
+      clamp(snapValue(local.z, step), -cached.z, cached.z),
+    );
+  }, [toWorkplaneDragPoint]);
 
-  const toPlacementWorkplanePoint = useCallback((clientX: number, clientY: number, workplane = placementWorkplaneRef.current) => {
-    const raw = toWorkplaneDragPoint(clientX, clientY, workplane);
-    return raw ? placementPointInReach(workplane, raw, snapStep(snapRef.current), dragReachNow()) : null;
-  }, [dragReachNow, toWorkplaneDragPoint]);
-
-  /**
-   * The same for what is set down where the pointer shows (a new shape, the parts carried with C, a point of the
-   * protractor): edge-on it keeps the depth too, and it may lie as far out as the view shows. Without that a tube set
-   * down in the flat front view stood 10^17 mm behind the plate.
-   */
+  /** The same for what is set down where the pointer shows: a new shape, the parts carried with C, a point of the protractor. */
   const toFreePlacementWorkplanePoint = useCallback((clientX: number, clientY: number, workplane = placementWorkplaneRef.current) => {
     const state = threeRef.current;
-    const raw = state ? toWorkplaneDragPoint(clientX, clientY, workplane) : null;
-    if (!state || !raw) return null;
-    return placementPointInReach(workplane, raw, snapStep(snapRef.current), freePlacementReach(dragReachNow(), viewDistanceOf(state.camera, state.controls.target)));
-  }, [dragReachNow, toWorkplaneDragPoint]);
+    if (!state) return null;
+    aimPickRay(state, clientX, clientY);
+    return freePlacementPoint(state, workplane, snapStep(snapRef.current));
+  }, []);
 
   /**
    * Where a shape on the pointer lands, as in the usual Cruise (#195): over a body on the face
@@ -14130,23 +14129,32 @@ export function stepViewCentreCover(
   return { coverShown: next, changed: true };
 }
 
-/** A point on a workplane, on the snap grid and no farther out than `reach` along either of its axes. */
-export function placementPointInReach(workplane: PlacementWorkplane, raw: THREE.Vector3, step: number, reach: { x: number; z: number }) {
-  const local = placementWorkplaneCoordinates(workplane, raw);
-  return placementWorkplanePoint(
-    workplane,
-    clamp(snapValue(local.x, step), -reach.x, reach.x),
-    clamp(snapValue(local.z, step), -reach.z, reach.z),
-  );
-}
-
 /**
- * How far out a new shape may be set down: as far as a dragged one, and on by three times the distance the view is seen
- * from. That is past everything a view from above shows of the plate, so a shape stays under the pointer there; only a
- * ray close to the horizon, which meets the plate anywhere, is held back.
+ * Where the pointer's ray (`state.raycaster`) sets something down on a workplane, on the snap grid: exactly under the
+ * pointer, wherever on whichever workplane that is. Two views have no such place. Seen edge-on the ray misses the
+ * workplane or meets it 10^17 mm behind (a tube set down in the flat front view stood there): there it goes where the
+ * pointer is sideways, at the depth of what is being looked at. And a ray along the horizon meets it anywhere: it is held
+ * back at a distance from what is being looked at that only a ray less than a degree from the workplane goes past.
  */
-export function freePlacementReach(drag: { x: number; z: number }, viewDistance: number) {
-  return { x: drag.x + 3 * viewDistance, z: drag.z + 3 * viewDistance };
+export function freePlacementPoint(state: Pick<ThreeState, "camera" | "controls" | "raycaster">, workplane: PlacementWorkplane, step: number) {
+  const { ray } = state.raycaster;
+  const { target } = state.controls;
+  const normal = new THREE.Vector3(workplane.normal.x, workplane.normal.y, workplane.normal.z);
+  const origin = new THREE.Vector3(workplane.origin.x, workplane.origin.y, workplane.origin.z);
+  const raw = edgeOnWorkplanePoint(workplane, ray, state.camera.getWorldDirection(new THREE.Vector3()), target)
+    ?? ray.intersectPlane(new THREE.Plane(normal, -normal.dot(origin)), new THREE.Vector3());
+  if (!raw) return null;
+  const local = placementWorkplaneCoordinates(workplane, raw);
+  const looked = placementWorkplaneCoordinates(workplane, target);
+  const away = Math.hypot(local.x - looked.x, local.z - looked.z);
+  if (!Number.isFinite(away)) return null;
+  // What is set down stays among the bodies the camera counts, however far off it stands itself.
+  const reach = Math.min(cameraMaxDistanceOf(state) + 30 * (viewDistanceOf(state.camera, target) + Math.abs(looked.y)), SCENE_REACH_LIMIT / 2);
+  if (away > reach) {
+    local.x = looked.x + (local.x - looked.x) * (reach / away);
+    local.z = looked.z + (local.z - looked.z) * (reach / away);
+  }
+  return placementWorkplanePoint(workplane, snapValue(local.x, step), snapValue(local.z, step));
 }
 
 export function constrainCamera(state: ThreeState, workspace: WorkspaceSettings) {

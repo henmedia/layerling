@@ -128,15 +128,17 @@ export const EDGE_ON_WORKPLANE_SINE = Math.sin(THREE.MathUtils.degToRad(8));
  * that point is brought straight down onto the workplane. So a part follows the pointer along the
  * axis that shows and keeps its depth, where the ray itself would miss the workplane or meet it far
  * behind. Null when the view is not edge-on; then the ray meets the workplane itself.
+ * What is newly set down has no depth to keep: with `through`, what is being looked at, the upright plane goes
+ * through that instead, or it stood behind the camera or on the first plate while another one was in view.
  */
-export function edgeOnWorkplanePoint(workplane: PlacementWorkplane, ray: THREE.Ray, viewDirection: THREE.Vector3): THREE.Vector3 | null {
+export function edgeOnWorkplanePoint(workplane: PlacementWorkplane, ray: THREE.Ray, viewDirection: THREE.Vector3, through?: THREE.Vector3): THREE.Vector3 | null {
   const normal = vector(workplane.normal).normalize();
   const view = viewDirection.clone().normalize();
   if (Math.abs(view.dot(normal)) >= EDGE_ON_WORKPLANE_SINE) return null;
   const facing = view.projectOnPlane(normal);
   if (facing.lengthSq() < 1e-9) return null;
   const origin = vector(workplane.origin);
-  const hit = ray.intersectPlane(new THREE.Plane().setFromNormalAndCoplanarPoint(facing.normalize(), origin), new THREE.Vector3());
+  const hit = ray.intersectPlane(new THREE.Plane().setFromNormalAndCoplanarPoint(facing.normalize(), through ?? origin), new THREE.Vector3());
   if (!hit) return null;
   return hit.addScaledVector(normal, -normal.dot(hit.clone().sub(origin)));
 }
