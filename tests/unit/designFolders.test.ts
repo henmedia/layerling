@@ -232,6 +232,12 @@ describe("folders in a backup", () => {
     expect(leaves.map((folder) => folderPathNames(restored, folder.id))).toEqual(paths);
   });
 
+  it("leaves no space at either end of a folder's name, also after its dots are gone and it is cut (PR #2979)", () => {
+    const long = `${"a".repeat(118)}   b`;
+    const folders = [[".  Box"], [`.${" ".repeat(130)}x`], ["...   "], [long], [". .hidden"]];
+    expect(backupFolderPaths(folders)).toEqual(["Box", "x", "folder", "a".repeat(118), "hidden"].map((name) => `Folders/${name}/`));
+  });
+
   it("makes a path safe however a folder is called", () => {
     expect(backupEntryPaths([{ name: "A", folder: ["x:y", ".hidden", ""] }])).toEqual(["Folders/x-y/hidden/folder/A.lyl"]);
   });

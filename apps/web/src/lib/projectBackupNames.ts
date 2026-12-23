@@ -82,9 +82,10 @@ export function safeSegment(name: string, fallback: string, kind: "design" | "fo
   const safe = name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, "-");
   // Sibling folders can differ only in spacing. Collapsing it merges them on restore.
   return (kind === "folder" ? safe : safe.replace(/\s+/g, " "))
-    .trim()
-    .replace(/^\.+/, "")
-    .slice(0, 120) || fallback;
+    // Dots and spaces in front go together, and a space the cut leaves at the end too: Windows cannot unpack such a folder.
+    .replace(/^[\s.]+/, "")
+    .slice(0, 120)
+    .trimEnd() || fallback;
 }
 
 function backupFolderPath(folder: readonly string[], fallback: string) {
