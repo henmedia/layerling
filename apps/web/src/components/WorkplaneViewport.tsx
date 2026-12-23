@@ -121,6 +121,7 @@ import { createNavlibCameraModel } from "@/lib/navlibCamera";
 import { isNavlibViewCommand, navlibCommandFace } from "@/lib/navlibCommands";
 import { onSpaceMouseDriverCommand, registerSpaceMouseDriverView, spaceMouseDriverMotion, startSpaceMouseDriver } from "@/lib/spaceMouseConnection";
 import { canBeginShapeDrag, handleDimensionLimit, heightHandleLimit, typedDimensionLimit, DEFAULT_SNAP_GRID, effectiveViewSettings, normalizeSnapGrid, normalizeWorkspaceSettings, readWorkspaceDefault, saveShapeDefaultsForNewDesigns, saveWorkspaceDefault, customSnapGridLabel, snapGridForShortcut, snapGridForUnits, snapGridOptions, snapGridStep as snapStep, WORKSPACE_DEFAULT_STORAGE_KEY, workplaneSettingsFingerprint, workspaceForUnits, workspaceHydrationSyncDecision, zoomDistanceScale, ZOOM_STEP_IN, ZOOM_STEP_OUT } from "@/lib/workplaneSettings";
+import { brickFitChanges, saveBrickFitForNewDesigns, withBrickFit } from "@/lib/brickFit";
 import { withShapeDefaults } from "@/lib/shapeDefaults";
 import { WORKPLANE_LINE_ELEVATION } from "@/lib/workplaneGrid";
 import { hasFixedSize, cleanNearZero, cleanRotationDegrees, isNonSolidShape, keepsRoundFootprint, resizedShapeSize, shapeDepth, shapeHasTaper, shapeWidth, shapeWithParametricSource } from "@/lib/workplaneShapes";
@@ -13876,6 +13877,18 @@ export function WorkplaneViewport({
             // A new design starts with them too, not only this one (#483).
             saveShapeDefaultsForNewDesigns(kind, entry);
           }}
+          onBrickFitForAll={onSelectionUpdateShapes ? (fit) => {
+            // One undo step for the bricks there are; new ones start with the fit, in new designs too (Discussion #2995).
+            const message = t("brick.playForAllStatus", { value: String(fit) });
+            const changes = brickFitChanges(shapes, fit);
+            if (changes.length > 0) {
+              clearMoveDimensions();
+              onSelectionUpdateShapes(changes, message);
+            }
+            changeWorkspace((current) => ({ ...current, shapeCustomizations: withBrickFit(current.shapeCustomizations, fit) }));
+            saveBrickFitForNewDesigns(fit);
+            onNotice?.(message);
+          } : undefined}
           onSnapChange={chooseSnapGrid}
           onSnapOpenChange={setSnapOpen}
           onObjectSnapChange={changeObjectSnap}

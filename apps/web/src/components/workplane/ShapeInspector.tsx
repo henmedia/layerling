@@ -11,7 +11,7 @@ import { SnapGridMenuItems } from "@/components/workplane/SnapGridMenu";
 import { hasBrickShape, UnitsSwitch } from "@/components/workplane/UnitsSwitch";
 import { guideChapterForShape, guideSectionForShape } from "@/lib/guideLinks";
 import { useInspectorCard } from "@/lib/inspectorCards";
-import { Info, Scissors, AlignCenter, Amphora, Boxes, ClipboardPaste, Cone, ChevronDown, ChevronUp, Copy, Cylinder, Download, Eraser, Eye, EyeOff, FolderOpen, Grid3x3, ImageUp, Lamp, Lasso, Layers, Link2, Lock, Minus, Move3d, MousePointerClick, Pencil, Plus, RefreshCw, RotateCcw, Rotate3d, Ruler, Shield, ShieldCheck, Shrink, SlidersHorizontal, Spline, Split, Sprout, Tags, Trash2, TrendingDown, Unlock, Waves, X } from "lucide-react";
+import { Info, Scissors, AlignCenter, Amphora, Boxes, ClipboardPaste, Cone, ChevronDown, ChevronUp, Copy, CopyCheck, Cylinder, Download, Eraser, Eye, EyeOff, FolderOpen, Grid3x3, ImageUp, Lamp, Lasso, Layers, Link2, Lock, Minus, Move3d, MousePointerClick, Pencil, Plus, RefreshCw, RotateCcw, Rotate3d, Ruler, Shield, ShieldCheck, Shrink, SlidersHorizontal, Spline, Split, Sprout, Tags, Trash2, TrendingDown, Unlock, Waves, X } from "lucide-react";
 import { firstInnerShapeLocked, groupHeld, holdsShapeLock } from "@/lib/shapeLock";
 import { allowsTypedAboveSliderMax, selectionSizeFields, selectionTakesSizes } from "@/lib/selectionSizes";
 import { createPortal } from "react-dom";
@@ -9539,6 +9539,7 @@ export function ShapeInspector({
   onGrowFromCenterChange,
   onBentTubeSegmentChange,
   onShapeDefaultsChange,
+  onBrickFitForAll,
 }: {
   shape: WorkplaneShape;
   snap: GridSize;
@@ -9676,6 +9677,8 @@ export function ShapeInspector({
   onBentTubeSegmentChange?: (shapeId: string, segment: number | null) => void;
   /** Saves the shape's values as the defaults of its kind, or removes them (null): the same "Shape defaults" the settings hold. */
   onShapeDefaultsChange?: (kind: WorkplaneShape["kind"], entry: ShapeCustomization | null) => void;
+  /** Gives every building brick of the design this fit and keeps it for new ones (Discussion #2995). */
+  onBrickFitForAll?: (fit: number) => void;
 }) {
   useLanguage();
   const solidColor = shape.color;
@@ -11006,6 +11009,15 @@ export function ShapeInspector({
                   <Download size={17} strokeWidth={2.5} />
                   <span>{t("inspector.pattiesSvg")}</span>
                 </button>
+              </>
+            ) : null}
+            {shape.kind === "brick" && onBrickFitForAll ? (
+              <>
+                <button className="inspector-action-button" type="button" disabled={frozen} data-testid="brick-fit-for-all" onClick={() => onBrickFitForAll(brickSettings(shape).brickPlay)}>
+                  <CopyCheck size={17} strokeWidth={2.5} />
+                  <span>{t("brick.playForAll")}</span>
+                </button>
+                <p className="cylinder-wrap-hint">{t("brick.playForAllHint")}</p>
               </>
             ) : null}
             {boltSplit && onBoltSplit ? (

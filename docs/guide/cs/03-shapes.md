@@ -488,7 +488,7 @@ Pasuje na čepy stavebnicových kostek, které už máš.
 - {{ui:brick.commonSize}} hned vybere běžnou velikost. {{ui:brick.length}} a {{ui:brick.width}} počítají výstupky, {{ui:brick.plates}} počítá destičky: 1 je destička, 3 kostka. Řádek pod tím uvádí velikost v mm a u střechy její sklon.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} dá hladkou destičku, {{ui:brick.studs.center}} posunovací destičku. {{ui:brick.hollow}} přidá trubičky, které drží výstupky pod kostkou; když je vypneš, spodek je plný jako u základní desky.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} všechno zdvojnásobí, {{ui:brick.scale.mini}} zmenší na polovinu.
-- {{ui:brick.play}} přizpůsobí vůli tvé tiskárně: nejdřív vytiskni kostku 2 × 2 a vyzkoušej ji na kostkách, které máš. Příliš pevně: zvyš o 0,05; příliš volně: sniž.
+- {{ui:brick.play}} přizpůsobí vůli tvé tiskárně: nejdřív vytiskni kostku 2 × 2 a vyzkoušej ji na kostkách, které máš. Příliš pevně: zvyš o 0,05; příliš volně: sniž. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 
 Rámeček se řídí nastavením. Tažení za rámeček nebo zadaný rozměr vezme nejbližší celé výstupky a destičky, takže se díl nikdy neroztáhne a dál pasuje na jiné kostky. Kostky tiskni výstupky nahoru, bez podpěr.
 

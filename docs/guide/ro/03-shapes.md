@@ -489,7 +489,7 @@ Se potrivește pe butonii pieselor de construcție pe care le ai deja.
 - {{ui:brick.commonSize}} alege pe loc o mărime obișnuită. {{ui:brick.length}} și {{ui:brick.width}} numără nopii, {{ui:brick.plates}} numără plăcile: 1 este o placă, 3 o cărămidă. Rândul de dedesubt dă mărimea în mm și, la o pantă, unghiul ei.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} face o placă netedă, {{ui:brick.studs.center}} o placă decalată. {{ui:brick.hollow}} dă tuburile care prind nopii de dedesubt; oprit, partea de jos este plină ca la o placă de bază.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} dublează totul, {{ui:brick.scale.mini}} îl înjumătățește.
-- {{ui:brick.play}} potrivește ajustajul la imprimanta ta: printează mai întâi o cărămidă 2 × 2 și încearc-o pe cărămizi pe care le ai. Prea strâns: mărește cu 0,05; prea larg: micșorează.
+- {{ui:brick.play}} potrivește ajustajul la imprimanta ta: printează mai întâi o cărămidă 2 × 2 și încearc-o pe cărămizi pe care le ai. Prea strâns: mărește cu 0,05; prea larg: micșorează. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 
 Cadrul urmează setările. Tragerea cadrului sau introducerea unei mărimi ia cel mai apropiat număr întreg de nopi și plăci, astfel piesa nu se întinde niciodată și se potrivește în continuare pe alte cărămizi. Printează cărămizile cu nopii în sus, fără suporturi.
 

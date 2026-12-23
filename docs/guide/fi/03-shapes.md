@@ -489,7 +489,7 @@ Sopii jo omistamiesi rakennuspalikoiden nappeihin.
 - {{ui:brick.commonSize}} valitsee heti yleisen koon. {{ui:brick.length}} ja {{ui:brick.width}} laskevat nuppeja, {{ui:brick.plates}} laskee levyjä: 1 on levy, 3 palikka. Alla oleva rivi kertoo koon millimetreinä ja kattopalikalla sen kulman.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} tekee sileän levyn, {{ui:brick.studs.center}} siirretyn levyn. {{ui:brick.hollow}} antaa putket, jotka tarttuvat alla oleviin nuppeihin; pois päältä alapinta on umpinainen kuten pohjalevyssä.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} kaksinkertaistaa kaiken, {{ui:brick.scale.mini}} puolittaa sen.
-- {{ui:brick.play}} sovittaa sovitteen tulostimellesi: tulosta ensin 2 × 2 -palikka ja kokeile sitä omiin palikoihisi. Liian kireä: nosta arvoa 0,05; liian löysä: laske sitä.
+- {{ui:brick.play}} sovittaa sovitteen tulostimellesi: tulosta ensin 2 × 2 -palikka ja kokeile sitä omiin palikoihisi. Liian kireä: nosta arvoa 0,05; liian löysä: laske sitä. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 
 Kehys seuraa asetuksia. Kehyksen vetäminen tai koon kirjoittaminen ottaa lähimmät kokonaiset nupit ja levyt, joten osa ei koskaan veny ja sopii yhä muihin palikoihin. Tulosta palikat nupit ylöspäin ilman tukia.
 

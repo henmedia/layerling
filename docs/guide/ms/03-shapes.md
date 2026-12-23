@@ -489,7 +489,7 @@ Muat pada bonjolan blok binaan yang anda sudah ada.
 - {{ui:brick.commonSize}} terus memilih saiz lazim. {{ui:brick.length}} dan {{ui:brick.width}} mengira tonjolan, {{ui:brick.plates}} mengira plat: 1 ialah plat, 3 ialah blok. Baris di bawahnya memberi saiz dalam mm dan, untuk cerun, sudutnya.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} menghasilkan jubin, {{ui:brick.studs.center}} plat berimbang. {{ui:brick.hollow}} memberi tiub yang memegang tonjolan di bawah; apabila dimatikan, bahagian bawah padat seperti pada plat asas.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} menggandakan segalanya, {{ui:brick.scale.mini}} memotongnya separuh.
-- {{ui:brick.play}} melaraskan kesesuaian kepada pencetak anda: cetak blok 2 × 2 dahulu dan cuba pada blok yang anda ada. Terlalu ketat, naikkan 0.05; terlalu longgar, turunkan.
+- {{ui:brick.play}} melaraskan kesesuaian kepada pencetak anda: cetak blok 2 × 2 dahulu dan cuba pada blok yang anda ada. Terlalu ketat, naikkan 0.05; terlalu longgar, turunkan. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 
 Kotak mengikut tetapan. Menyeret kotak atau menaip saiz mengambil bilangan bulat tonjolan dan plat yang terdekat, jadi bahagian itu tidak pernah diregangkan dan tetap muat pada blok lain. Cetak blok dengan tonjolan ke atas, tanpa sokongan.
 

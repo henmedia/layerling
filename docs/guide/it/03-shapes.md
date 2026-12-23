@@ -489,7 +489,7 @@ Si incastra sui bottoncini dei mattoncini da costruzione che hai già.
 - {{ui:brick.commonSize}} sceglie subito una misura usuale. {{ui:brick.length}} e {{ui:brick.width}} contano i bottoncini, {{ui:brick.plates}} conta le piastre: 1 è una piastra, 3 un mattoncino. La riga sotto indica la misura in mm e, per uno spiovente, la sua inclinazione.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} dà una piastrella, {{ui:brick.studs.center}} una piastra sfalsata. {{ui:brick.hollow}} dà i tubi che stringono i bottoncini sottostanti; se è disattivato, il lato inferiore è pieno come in una piastra di base.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} raddoppia tutto, {{ui:brick.scale.mini}} lo dimezza.
-- {{ui:brick.play}} regola l'incastro sulla tua stampante: stampa prima un mattoncino 2 × 2 e provalo su mattoncini che hai già. Troppo stretto: aumentalo di 0,05; troppo largo: diminuiscilo.
+- {{ui:brick.play}} regola l'incastro sulla tua stampante: stampa prima un mattoncino 2 × 2 e provalo su mattoncini che hai già. Troppo stretto: aumentalo di 0,05; troppo largo: diminuiscilo. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 
 Il riquadro segue le impostazioni. Trascinando il riquadro o digitando una misura il pezzo prende i bottoncini e le piastre interi più vicini, così non si stira mai e continua a incastrarsi sugli altri mattoncini. Stampa i mattoncini con i bottoncini verso l'alto, senza supporti.
 

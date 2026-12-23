@@ -489,7 +489,7 @@ Passer på knottene til byggeklossene du allerede har.
 - {{ui:brick.commonSize}} velger straks en vanlig størrelse. {{ui:brick.length}} og {{ui:brick.width}} teller knotter, {{ui:brick.plates}} teller plater: 1 er en plate, 3 en kloss. Linjen under oppgir størrelsen i mm og, for takstein, vinkelen.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} gir en flis, {{ui:brick.studs.center}} en forskjøvet plate. {{ui:brick.hollow}} gir rørene som griper knottene under; slått av er undersiden massiv som på en grunnplate.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} dobler alt, {{ui:brick.scale.mini}} halverer det.
-- {{ui:brick.play}} tilpasser pasningen til skriveren din: Skriv først ut en 2 × 2-kloss og prøv den på klosser du har. For stram: øk med 0,05; for løs: senk.
+- {{ui:brick.play}} tilpasser pasningen til skriveren din: Skriv først ut en 2 × 2-kloss og prøv den på klosser du har. For stram: øk med 0,05; for løs: senk. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 
 Rammen følger innstillingene. Drar du i rammen eller skriver inn en størrelse, tar delen nærmeste hele knotter og plater, så den aldri strekkes og fortsatt passer på andre klosser. Skriv ut klosser med knottene opp og uten støtter.
 

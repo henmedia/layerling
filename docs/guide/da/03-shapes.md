@@ -491,7 +491,7 @@ Passer på knopperne på de byggeklodser, du allerede har.
 - {{ui:brick.commonSize}} vælger straks en gængs størrelse. {{ui:brick.length}} og {{ui:brick.width}} tæller knopper, {{ui:brick.plates}} tæller plader: 1 er en plade, 3 en klods. Linjen under angiver størrelsen i mm og for en taghældning dens vinkel.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} giver en flise, {{ui:brick.studs.center}} en forskudt plade. {{ui:brick.hollow}} giver rørene, der griber om knopperne nedenunder; slået fra er undersiden massiv som på en grundplade.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} fordobler alt, {{ui:brick.scale.mini}} halverer det.
-- {{ui:brick.play}} tilpasser pasningen til din printer: Print først en 2 × 2-klods og prøv den på klodser, du har. For stram: hæv den med 0,05; for løs: sænk den.
+- {{ui:brick.play}} tilpasser pasningen til din printer: Print først en 2 × 2-klods og prøv den på klodser, du har. For stram: hæv den med 0,05; for løs: sænk den. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 
 Rammen følger indstillingerne. Trækker du i rammen eller indtaster en størrelse, tager delen de nærmeste hele knopper og plader, så den aldrig strækkes og stadig passer på andre klodser. Print klodser med knopperne opad og uden støtter.
 
