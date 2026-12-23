@@ -11,7 +11,7 @@ import {
 
 const CLOSED_KEY = "layerling.announcementsClosed";
 
-/** The built-in list did not load: asked for again after this long, and when the connection is back. */
+/** The built-in list did not load: asked for again after this long, or, without a connection, only when that is back. */
 const BUILT_IN_RETRY_MS = 30_000;
 
 /** NEXT_PUBLIC_ANNOUNCEMENTS=off: whoever runs an installation can keep the announcements away. */
@@ -55,10 +55,12 @@ export function useAnnouncements() {
     // A list is there: the built-in one no longer replaces it, as the live one may be the first to arrive.
     let answered = false;
     let retry: ReturnType<typeof setTimeout> | undefined;
-    const loadBuiltIn = () => {
+    const askNoMore = () => {
       clearTimeout(retry);
       window.removeEventListener("online", loadBuiltIn);
-      if (answered) return;
+    };
+    const loadBuiltIn = () => {
+      askNoMore();
       bundledAnnouncementList().then(
         (builtIn) => {
           if (cancelled || answered) return;
@@ -67,7 +69,7 @@ export function useAnnouncements() {
         },
         () => {
           if (cancelled || answered) return;
-          retry = setTimeout(loadBuiltIn, BUILT_IN_RETRY_MS);
+          if (navigator.onLine !== false) retry = setTimeout(loadBuiltIn, BUILT_IN_RETRY_MS);
           window.addEventListener("online", loadBuiltIn);
         },
       );
@@ -77,13 +79,13 @@ export function useAnnouncements() {
       void fetchAnnouncements().then((live) => {
         if (cancelled || !live) return;
         answered = true;
+        askNoMore();
         setList(live);
       });
     }
     return () => {
       cancelled = true;
-      clearTimeout(retry);
-      window.removeEventListener("online", loadBuiltIn);
+      askNoMore();
     };
   }, []);
 

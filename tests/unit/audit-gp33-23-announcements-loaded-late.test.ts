@@ -84,12 +84,28 @@ describe("the built-in announcements load on their own (audit gp33-23)", () => {
     expect(load).toHaveBeenCalledTimes(3);
   });
 
+  it("does not ask while there is no connection, and asks when it is back", async () => {
+    const online = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    const load = vi.spyOn(announcements, "bundledAnnouncementList").mockRejectedValue(new Error("Loading chunk failed"));
+    vi.spyOn(announcements, "fetchAnnouncements").mockResolvedValue(null);
+    await open();
+    await act(async () => { await vi.advanceTimersByTimeAsync(600_000); });
+    expect(load).toHaveBeenCalledTimes(1);
+    online.mockReturnValue(true);
+    load.mockResolvedValue([notice("built in")]);
+    await act(async () => { window.dispatchEvent(new Event("online")); });
+    expect(load).toHaveBeenCalledTimes(2);
+    expect(last()).toBe("built in");
+  });
+
   it.each([["a live list has come", "live"], ["the page is left", null]])("asks no more once %s", async (_, live) => {
     const load = vi.spyOn(announcements, "bundledAnnouncementList").mockRejectedValue(new Error("Loading chunk failed"));
     vi.spyOn(announcements, "fetchAnnouncements").mockResolvedValue(live ? [notice(live)] : null);
     await open();
     expect(last()).toBe(live);
     if (!live) await act(async () => { root.render(null); });
+    // At once, not only when the time is up.
+    expect(vi.getTimerCount()).toBe(0);
     await act(async () => { window.dispatchEvent(new Event("online")); await vi.advanceTimersByTimeAsync(120_000); });
     expect(load).toHaveBeenCalledTimes(1);
   });
