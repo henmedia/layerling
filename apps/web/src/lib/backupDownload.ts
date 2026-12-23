@@ -252,10 +252,13 @@ export async function writeServerBackup(writer: BackupWriter, fallbackName: stri
  * The custom shapes of the server, in the same folder and list as the browser's in a backup, so
  * "Restore backup" puts them among the custom shapes of a browser. The server keeps no body count
  * or fingerprint beside a shape, so each one is read to work them out, as for a loose shape file.
+ * Throws when they cannot be read as a whole.
  */
 export async function serverCustomShapesBackupEntries() {
   const listed = await listServerCustomShapes();
-  if (!listed || listed.shapes.length === 0) return { entries: [] as BackupEntry[], count: 0, skipped: [] as string[] };
+  // Only asked for once the server has given its designs: no answer means they cannot be read, not that there are none.
+  if (!listed) throw new Error("Could not list the custom shapes on the server");
+  if (listed.shapes.length === 0) return { entries: [] as BackupEntry[], count: 0, skipped: [] as string[] };
   // The fingerprint needs the mesh code, which the start page does not load otherwise.
   const { customShapeFingerprint } = await import("@/lib/customShapePackage");
   const shapes: CustomShapeBackupItem[] = [];
