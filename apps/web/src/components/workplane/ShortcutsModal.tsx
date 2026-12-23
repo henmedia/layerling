@@ -11,7 +11,7 @@ import { t, type MessageKey } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { appleKeyboard, comboLabel, keyLabel } from "@/lib/keyNames";
-import { searchCommands } from "@/lib/commandSearch";
+import { plainApostrophes, searchCommands } from "@/lib/commandSearch";
 import {
   comboFromKeyPress,
   customShortcutCommands,
@@ -319,7 +319,7 @@ function comboKeys(combo: string) {
 
 /** Lower case and without accents, so "ecran" finds "écran" and "ctrl" finds "Ctrl". */
 function searchText(text: string) {
-  return text.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase();
+  return plainApostrophes(text.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase());
 }
 
 /** Chinese and Japanese write words without spaces, so there a single character is a whole word. */
@@ -471,8 +471,8 @@ function CustomKeysSection({ query }: { query: string }) {
 
   const pendingFocusAfterRemoveRef = useRef<number | "add" | null>(null);
   const found = useMemo(() => searchCommands(commands, find).slice(0, 8), [commands, find]);
-  const terms = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
-  const rows = customRows(shortcuts, commands).filter((row) => terms.every((term) => `${row.label} ${row.combo} ${comboLabel(row.combo, apple)}`.toLocaleLowerCase().includes(term)));
+  const terms = plainApostrophes(query.trim().toLocaleLowerCase()).split(/\s+/).filter(Boolean);
+  const rows = customRows(shortcuts, commands).filter((row) => terms.every((term) => plainApostrophes(`${row.label} ${row.combo} ${comboLabel(row.combo, apple)}`.toLocaleLowerCase()).includes(term)));
   useEffect(() => {
     const target = pendingFocusAfterRemoveRef.current;
     if (target === null) return;
@@ -709,9 +709,9 @@ function CustomKeysSection({ query }: { query: string }) {
 function CustomKeysPrint({ query }: { query: string }) {
   const apple = appleKeyboard();
   const shortcuts = useCustomShortcuts();
-  const terms = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  const terms = plainApostrophes(query.trim().toLocaleLowerCase()).split(/\s+/).filter(Boolean);
   const rows = customRows(shortcuts, customShortcutCommands<PaletteCommand>()).filter((row) =>
-    terms.every((term) => `${row.label} ${row.combo} ${comboLabel(row.combo, apple)}`.toLocaleLowerCase().includes(term)),
+    terms.every((term) => plainApostrophes(`${row.label} ${row.combo} ${comboLabel(row.combo, apple)}`.toLocaleLowerCase()).includes(term)),
   );
   if (rows.length === 0) return null;
   return (

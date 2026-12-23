@@ -45,6 +45,8 @@ const PLAIN_LETTERS: Readonly<Record<string, string>> = {
   ı: "i",
   æ: "ae",
   œ: "oe",
+  // Ukrainian: many people type г for it.
+  ґ: "г",
   // Arabic: the two spellings of a final ya and of a final ha, which are typed one for the other.
   "\u0649": "\u064a",
   "\u0629": "\u0647",
@@ -59,8 +61,20 @@ const PLAIN_LETTER_PATTERN = new RegExp(`[${Object.keys(PLAIN_LETTERS).join("")}
  */
 const ACCENT_MARKS = /[\u0300-\u036f\u0591-\u05bd\u05bf\u05c1\u05c2\u05c4\u05c5\u05c7\u0640\u064b-\u065f\u0670]/g;
 
+/** The straight apostrophe for the ones that mean the same: ‘, ’ (which the texts are written with) and ʼ (a letter to Unicode). */
+export function plainApostrophes(text: string): string {
+  return text.replace(/[\u2018\u2019\u02bc]/g, "'");
+}
+
+/**
+ * An apostrophe between two Cyrillic letters belongs to the word, as in Ukrainian "об'єкт" and "прив'язка", and is often
+ * left out when typing. Elsewhere ("l'arête") it goes on separating two words.
+ */
+const CYRILLIC_APOSTROPHE = /(\p{Script=Cyrillic})'(?=\p{Script=Cyrillic})/gu;
+
 function fold(text: string) {
-  return text
+  return plainApostrophes(text)
+    .replace(CYRILLIC_APOSTROPHE, "$1")
     .normalize("NFKD")
     .toLowerCase()
     .replace(PLAIN_LETTER_PATTERN, (letter) => PLAIN_LETTERS[letter])
