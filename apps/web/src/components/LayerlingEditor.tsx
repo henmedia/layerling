@@ -445,7 +445,7 @@ import { parseMcpSketchProfile } from "@/lib/mcpSketchProfile";
 import { DRAWING_PRINT_PAPERS, drawingInfoFor, drawingPrintPaper, normalizeDrawingDimensions, type DrawingInfo, type DrawingPrintPaper } from "@/lib/drawingInfo";
 import { drawingLabelsInLanguage } from "@/lib/drawingLabels";
 import { DEFAULT_TEXT_BLOCK_GAP, offersTextBlock, TEXT_BLOCK_ALIGNS, textBlockFor, textBlockLines, type TextBlockAlign, type TextBlockOptions } from "@/lib/textBlock";
-import { offersTextLayers, textLayerStack, layeredTextShape, nameTagSource, nameTagsFor, offersIconLayers, iconLayerStack, iconTagArea, layeredIconShape, iconTagCopies, svgIconArea, iconTagFromSvg, recoloredTagLayers, keyringTabShape, keyringTabTag, keyringTabAt, keyringTabPlace, textFreeKeyring, textFreeKeyringPlace, iconFreeKeyring, iconFreeKeyringPlace } from "@/lib/editorTextTags";
+import { offersTextLayers, textLayerStack, layeredTextShape, nameTagSource, nameTagsFor, tagSourceForBack, offersIconLayers, iconLayerStack, iconTagArea, layeredIconShape, iconTagCopies, svgIconArea, iconTagFromSvg, recoloredTagLayers, keyringTabShape, keyringTabTag, keyringTabAt, keyringTabPlace, textFreeKeyring, textFreeKeyringPlace, iconFreeKeyring, iconFreeKeyringPlace } from "@/lib/editorTextTags";
 import { groupLinksOf, groupMarksOf } from "@/lib/groupMarks";
 import { blocksToolEnter, editorEditKeysHeld, editorKeysHeld, isNonTextControl, isTypingTarget, keepAltFromBrowser } from "@/lib/editorKeyTargets";
 import { isFocusModeKey, useFocusMode } from "@/lib/focusMode";
@@ -24395,7 +24395,7 @@ export function LayerlingEditor({
         const font = typeof params.font === "string" ? mcpTextFont(params.font) ?? params.font : undefined;
         // New words, another font or vertical letters (#981) keep the letter size, so the tag grows with its words as it
         // does in the name tag card (Antigravity round 37); curved text is never turned upright.
-        const source = nameTagSource(stack.source, {
+        let source = nameTagSource(stack.source, {
           ...(typeof params.text === "string" ? { text: limitedText(params.text) } : {}),
           ...(font ? { font } : {}),
           ...(typeof params.vertical === "boolean" && !stack.source.textCurved ? { vertical: params.vertical } : {}),
@@ -24428,6 +24428,8 @@ export function LayerlingEditor({
         const back = backArgument ? backArgument.back : stack.back;
         if (backArgument?.back && source.textCurved) throw new Error("Curved text has no back text");
         if (params.cable && (source.textCurved || source.textVertical)) throw new Error("A cable channel is for a straight line of letters, not curved or upright text");
+        // As in the panel: on upright letters a channel kept for later is not cut, and the first back text lets it go.
+        if (backArgument?.back) source = tagSourceForBack(source);
         if (source.textCable && back) throw new Error("A cable channel and text on the back do not go together: the channel runs where the back text is; remove one");
         // The 2D kernel says whether the back text fits.
         // Text on the back and a logo (Discussion #2604) are built by the 2D kernel, as in the card.
@@ -26609,6 +26611,7 @@ export function LayerlingEditor({
             const z = Number(point.z);
             const y = Number(point.elevation ?? 0);
             if (![x, y, z].every(Number.isFinite)) throw new Error("Each point needs a number for x and z, and optionally for elevation");
+            mcpCheckRange([["x", x], ["z", z], ["elevation", y]], MCP_MAX_POSITION, true);
             return { x, y, z };
           });
         } else {
@@ -26660,6 +26663,7 @@ export function LayerlingEditor({
             const z2 = Number(line.z2);
             const y = Number(line.elevation ?? 0);
             if (![x, y, z, x2, z2].every(Number.isFinite)) throw new Error("Each guide line needs numbers for x, z, x2 and z2, and optionally for elevation");
+            mcpCheckRange([["x", x], ["z", z], ["x2", x2], ["z2", z2], ["elevation", y]], MCP_MAX_POSITION, true);
             if (Math.hypot(x2 - x, z2 - z) < 1e-6) throw new Error("A guide line needs two different ends");
             return { x, y, z, x2, y2: y, z2 };
           });
@@ -26671,6 +26675,7 @@ export function LayerlingEditor({
           }
           const offset = params.offset === undefined ? 0 : Number(params.offset);
           if (!Number.isFinite(offset)) throw new Error("offset must be a finite number in mm");
+          mcpCheckRange([["offset", offset]], MCP_MAX_POSITION, true);
           const requestedIds = mcpObjectIds(params.ids ?? params.id);
           const pickIds = requestedIds.length ? requestedIds : selectedIdsRef.current;
           const targets = currentShapes().filter((shape) => pickIds.includes(shape.id) && !shape.hole);
@@ -26725,6 +26730,7 @@ export function LayerlingEditor({
         if (at && typeof at === "object") {
           spot = { x: Number(at.x), y: Number(at.elevation ?? 0), z: Number(at.z) };
           if (![spot.x, spot.y, spot.z].every(Number.isFinite)) throw new Error("at needs a number for x and z, and optionally for elevation");
+          mcpCheckRange([["x", spot.x], ["z", spot.z], ["elevation", spot.y]], MCP_MAX_POSITION, true);
         } else if (target) {
           const box = meshAabb(target);
           spot = { x: (box.minX + box.maxX) / 2, y: box.maxY, z: (box.minZ + box.maxZ) / 2 };
