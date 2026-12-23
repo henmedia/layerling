@@ -1905,7 +1905,11 @@ function unzipBounded(bytes: Uint8Array): ArchiveFiles {
     const expanded = view.getUint32(offset + 24, true);
     const nameLength = view.getUint16(offset + 28, true);
     const local = view.getUint32(offset + 42, true);
-    const name = strFromU8(bytes.subarray(offset + 46, offset + 46 + nameLength));
+    const nameBytes = bytes.subarray(offset + 46, offset + 46 + nameLength);
+    const name = strFromU8(nameBytes);
+    // A name without the UTF-8 flag is found under its Latin-1 reading as well, the one unzipArchive gives it: a package
+    // another program packed again opened in the browser and was refused here for a missing file.
+    const alsoAs = view.getUint16(offset + 8, true) & 2048 ? name : strFromU8(nameBytes, true);
     offset += 46 + nameLength + view.getUint16(offset + 30, true) + view.getUint16(offset + 32, true);
     if (local + 30 > bytes.byteLength || view.getUint32(local, true) !== 0x04034b50) throw new Error(`'${name}' is damaged`);
     const start = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true);
@@ -1916,9 +1920,10 @@ function unzipBounded(bytes: Uint8Array): ArchiveFiles {
       // (Antigravity, round 21, review round 1).
       if (packed !== expanded) throw new Error(`'${name}' holds more than its directory says`);
       files[name] = data.slice();
-      continue;
+    } else {
+      files[name] = inflateBounded(data, expanded, name);
     }
-    files[name] = inflateBounded(data, expanded, name);
+    files[alsoAs] ??= files[name];
   }
   return files;
 }
