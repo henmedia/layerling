@@ -15,6 +15,57 @@ const STORE = "fonts";
 const CHANGE_CHANNEL = "layerling-fonts";
 
 type StoredFont = { id: string; name: string; addedAt: number; data: FontData };
+type StoredFontMeta = { id: string; name: string; addedAt: number };
+type StoreBroadcast = { type: "changed"; sender: string; id?: string };
+
+const TAB_ID = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+
+type StoreCache = {
+  knownMeta: Map<string, StoredFontMeta>;
+  unusableIds: Set<string>;
+  ignoredIds: Set<string>;
+};
+
+/** Metadata and failure memory per IndexedDB instance so listings avoid deserializing multi-MB FontData blobs. */
+const cacheByDb = new WeakMap<IDBFactory, StoreCache>();
+const localStoreListeners = new Set<() => void>();
+
+function currentStoreCache(): StoreCache | null {
+  if (typeof indexedDB === "undefined" || !indexedDB) return null;
+  let cache = cacheByDb.get(indexedDB);
+  if (!cache) {
+    cache = { knownMeta: new Map(), unusableIds: new Set(), ignoredIds: new Set() };
+    cacheByDb.set(indexedDB, cache);
+  }
+  return cache;
+}
+
+function isOwnBroadcast(data: unknown) {
+  return typeof data === "object" && data !== null && (data as Partial<StoreBroadcast>).sender === TAB_ID;
+}
+
+function invalidateCacheFromBroadcast(data: unknown) {
+  const cache = currentStoreCache();
+  if (!cache) return;
+  const changedId = typeof data === "object" && data !== null && typeof (data as Partial<StoreBroadcast>).id === "string"
+    ? (data as StoreBroadcast).id
+    : undefined;
+  if (changedId) {
+    cache.knownMeta.delete(changedId);
+    cache.unusableIds.delete(changedId);
+    cache.ignoredIds.delete(changedId);
+  } else {
+    cache.knownMeta.clear();
+    cache.unusableIds.clear();
+    cache.ignoredIds.clear();
+  }
+}
+
+function pruneCache(cache: StoreCache, present: ReadonlySet<string>) {
+  for (const id of [...cache.knownMeta.keys()]) if (!present.has(id)) cache.knownMeta.delete(id);
+  for (const id of [...cache.unusableIds]) if (!present.has(id)) cache.unusableIds.delete(id);
+  for (const id of [...cache.ignoredIds]) if (!present.has(id)) cache.ignoredIds.delete(id);
+}
 
 function openDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -65,11 +116,13 @@ async function withStore<T>(mode: IDBTransactionMode, work: (store: IDBObjectSto
   }
 }
 
-function announceChange() {
+function announceChange(id?: string) {
+  localStoreListeners.forEach((listener) => listener());
   if (typeof BroadcastChannel === "undefined") return;
   try {
     const channel = new BroadcastChannel(CHANGE_CHANNEL);
-    channel.postMessage("changed");
+    const message: StoreBroadcast = id ? { type: "changed", sender: TAB_ID, id } : { type: "changed", sender: TAB_ID };
+    channel.postMessage(message);
     channel.close();
   } catch {
     // Other tabs see the font the next time the editor starts.
@@ -78,9 +131,65 @@ function announceChange() {
 
 /** The fonts kept in this browser, lightest first: id, name and when they came. */
 export async function storedCustomFonts(): Promise<Array<{ id: string; name: string; addedAt: number }>> {
-  const all = (await withStore<StoredFont[]>("readonly", (store) => store.getAll() as IDBRequest<StoredFont[]>)) ?? [];
-  const valid = all.filter((font) => isCustomFontId(font?.id) && typeof font.name === "string");
-  if (valid.some((font) => !customFontEntry(font.id)?.complete)) void registerStoredFonts(true);
+  const cache = currentStoreCache();
+  let keys: string[] | null = null;
+  let fetched: StoredFont[] = [];
+  const fetchedKeys: string[] = [];
+  await withStore("readonly", (store) => {
+    if (cache && typeof store.getAllKeys === "function" && typeof store.get === "function") {
+      const keysReq = store.getAllKeys();
+      keysReq.onsuccess = () => {
+        const validKeys = ((keysReq.result ?? []) as unknown[]).filter(isCustomFontId);
+        keys = validKeys;
+        pruneCache(cache, new Set<string>(validKeys));
+        for (const id of validKeys) {
+          if (cache.ignoredIds.has(id)) continue;
+          const needsMeta = !cache.knownMeta.has(id);
+          const needsRegister = !customFontEntry(id)?.complete && !cache.unusableIds.has(id);
+          if (!needsMeta && !needsRegister) continue;
+          fetchedKeys.push(id);
+          const req = store.get(id) as IDBRequest<StoredFont | undefined>;
+          req.onsuccess = () => {
+            if (req.result) fetched.push(req.result);
+          };
+        }
+      };
+      return;
+    }
+    const allReq = store.getAll() as IDBRequest<StoredFont[]>;
+    allReq.onsuccess = () => {
+      fetched = allReq.result ?? [];
+    };
+  });
+
+  if (keys !== null && cache) {
+    const validById = new Map<string, StoredFont>();
+    for (const font of fetched) {
+      if (isCustomFontId(font?.id) && typeof font.name === "string") {
+        validById.set(font.id, font);
+        cache.knownMeta.set(font.id, { id: font.id, name: font.name, addedAt: font.addedAt });
+      }
+    }
+    for (const id of fetchedKeys) {
+      if (!validById.has(id)) cache.ignoredIds.add(id);
+    }
+    if (validById.size > 0) registerFontRecords([...validById.values()], true, cache);
+    const listed: StoredFontMeta[] = [];
+    for (const id of keys) {
+      const meta = cache.knownMeta.get(id);
+      if (meta) listed.push({ id: meta.id, name: meta.name, addedAt: meta.addedAt });
+    }
+    return listed.sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  const valid = fetched.filter((font) => isCustomFontId(font?.id) && typeof font.name === "string");
+  if (cache) {
+    pruneCache(cache, new Set(valid.map((font) => font.id)));
+    for (const font of valid) cache.knownMeta.set(font.id, { id: font.id, name: font.name, addedAt: font.addedAt });
+  }
+  if (valid.some((font) => !customFontEntry(font.id)?.complete && !cache?.unusableIds.has(font.id))) {
+    registerFontRecords(valid, true, cache);
+  }
   return valid
     .map(({ id, name, addedAt }) => ({ id, name, addedAt }))
     .sort((a, b) => a.name.localeCompare(b.name));
@@ -95,49 +204,82 @@ export async function loadStoredCustomFonts() {
   await registerStoredFonts(false);
 }
 
-/** Whether this tab listens for fonts another tab keeps. */
-let followingOtherTabs = false;
+/** The BroadcastChannel constructor this tab already subscribed to for cross-tab font updates. */
+let followedBroadcastChannel: typeof BroadcastChannel | null = null;
 
 /**
  * A font another tab adds is registered here as well, so it is in the font lists and its texts draw without reopening
  * the editor. Only fonts this tab does not have complete yet: registering again would draw every text in it anew.
  */
 function followOtherTabs() {
-  if (followingOtherTabs || typeof BroadcastChannel === "undefined") return;
-  followingOtherTabs = true;
+  if (typeof BroadcastChannel === "undefined" || followedBroadcastChannel === BroadcastChannel) return;
+  followedBroadcastChannel = BroadcastChannel;
   try {
     const channel = new BroadcastChannel(CHANGE_CHANNEL);
-    channel.onmessage = () => void registerStoredFonts(true);
+    channel.onmessage = (event) => {
+      if (isOwnBroadcast(event?.data)) return;
+      invalidateCacheFromBroadcast(event?.data);
+      void registerStoredFonts(true);
+    };
   } catch {
     // Other tabs' fonts come the next time the editor starts.
   }
 }
 
+function registerFontRecords(records: readonly StoredFont[], onlyMissing: boolean, cache: StoreCache | null) {
+  for (const font of records) {
+    if (!isCustomFontId(font?.id) || typeof font.name !== "string") continue;
+    cache?.knownMeta.set(font.id, { id: font.id, name: font.name, addedAt: font.addedAt });
+    if (onlyMissing && (customFontEntry(font.id)?.complete || cache?.unusableIds.has(font.id))) continue;
+    try {
+      let checked: FontData;
+      try {
+        checked = checkedTypefaceData(font.data, font.name);
+      } catch {
+        // A single oversized ornament or NaN metric in one unused character previously discarded the whole
+        // stored font, leaving only a project's embedded A–Z subset so punctuation fell back to Sans.
+        checked = checkedTypefaceData(sanitizeStoredTypefaceData(font.data), font.name);
+      }
+      // A font read by an earlier version may have filled counters and lost marks; put right once and kept so.
+      const data = repairedTypefaceData(checked);
+      cache?.unusableIds.delete(font.id);
+      registerCustomFont({ id: font.id, name: font.name, data }, true);
+      if (data !== font.data) {
+        void withStore("readwrite", (store) => store.put({ id: font.id, name: font.name, addedAt: font.addedAt, data } satisfies StoredFont)).catch(() => undefined);
+      }
+    } catch {
+      // One damaged font must not keep the others away, and must not cause repeated full reloads.
+      cache?.unusableIds.add(font.id);
+    }
+  }
+}
+
 async function registerStoredFonts(onlyMissing: boolean) {
   try {
-    const all = (await withStore<StoredFont[]>("readonly", (store) => store.getAll() as IDBRequest<StoredFont[]>)) ?? [];
-    for (const font of all) {
-      try {
-        if (!isCustomFontId(font?.id) || typeof font.name !== "string") continue;
-        if (onlyMissing && customFontEntry(font.id)?.complete) continue;
-        let checked: FontData;
-        try {
-          checked = checkedTypefaceData(font.data, font.name);
-        } catch {
-          // A single oversized ornament or NaN metric in one unused character previously discarded the whole
-          // stored font, leaving only a project's embedded A–Z subset so punctuation fell back to Sans.
-          checked = checkedTypefaceData(sanitizeStoredTypefaceData(font.data), font.name);
-        }
-        // A font read by an earlier version may have filled counters and lost marks; put right once and kept so.
-        const data = repairedTypefaceData(checked);
-        registerCustomFont({ id: font.id, name: font.name, data }, true);
-        if (data !== font.data) {
-          void withStore("readwrite", (store) => store.put({ id: font.id, name: font.name, addedAt: font.addedAt, data } satisfies StoredFont)).catch(() => undefined);
-        }
-      } catch {
-        // One damaged font must not keep the others away.
+    const cache = currentStoreCache();
+    let fetched: StoredFont[] = [];
+    await withStore("readonly", (store) => {
+      if (onlyMissing && cache && typeof store.getAllKeys === "function" && typeof store.get === "function") {
+        const keysReq = store.getAllKeys();
+        keysReq.onsuccess = () => {
+          const validKeys = ((keysReq.result ?? []) as unknown[]).filter(isCustomFontId);
+          pruneCache(cache, new Set<string>(validKeys));
+          for (const id of validKeys) {
+            if (cache.ignoredIds.has(id) || cache.unusableIds.has(id) || customFontEntry(id)?.complete) continue;
+            const req = store.get(id) as IDBRequest<StoredFont | undefined>;
+            req.onsuccess = () => {
+              if (req.result) fetched.push(req.result);
+            };
+          }
+        };
+        return;
       }
-    }
+      const allReq = store.getAll() as IDBRequest<StoredFont[]>;
+      allReq.onsuccess = () => {
+        fetched = allReq.result ?? [];
+      };
+    });
+    registerFontRecords(fetched, onlyMissing, cache);
   } catch {
     // No database here: the built-in fonts still work.
   }
@@ -145,9 +287,14 @@ async function registerStoredFonts(onlyMissing: boolean) {
 
 /** Keeps a font in this browser and makes it usable at once. */
 export async function storeCustomFont(typeface: CustomTypeface) {
-  await withStore("readwrite", (store) => store.put({ id: typeface.id, name: typeface.name, addedAt: Date.now(), data: typeface.data } satisfies StoredFont));
+  const addedAt = Date.now();
+  await withStore("readwrite", (store) => store.put({ id: typeface.id, name: typeface.name, addedAt, data: typeface.data } satisfies StoredFont));
+  const cache = currentStoreCache();
+  cache?.knownMeta.set(typeface.id, { id: typeface.id, name: typeface.name, addedAt });
+  cache?.unusableIds.delete(typeface.id);
+  cache?.ignoredIds.delete(typeface.id);
   registerCustomFont(typeface, true);
-  announceChange();
+  announceChange(typeface.id);
 }
 
 /**
@@ -156,17 +303,31 @@ export async function storeCustomFont(typeface: CustomTypeface) {
  */
 export async function deleteStoredCustomFont(id: string) {
   await withStore("readwrite", (store) => store.delete(id));
-  announceChange();
+  const cache = currentStoreCache();
+  cache?.knownMeta.delete(id);
+  cache?.unusableIds.delete(id);
+  cache?.ignoredIds.delete(id);
+  announceChange(id);
 }
 
-/** Calls back when another tab added or removed a font. */
+/** Calls back when another tab (or this one) added or removed a font. */
 export function onStoredCustomFontsChanged(listener: () => void) {
-  if (typeof BroadcastChannel === "undefined") return () => undefined;
-  try {
-    const channel = new BroadcastChannel(CHANGE_CHANNEL);
-    channel.onmessage = () => listener();
-    return () => channel.close();
-  } catch {
-    return () => undefined;
+  localStoreListeners.add(listener);
+  let channel: BroadcastChannel | null = null;
+  if (typeof BroadcastChannel !== "undefined") {
+    try {
+      channel = new BroadcastChannel(CHANGE_CHANNEL);
+      channel.onmessage = (event) => {
+        if (isOwnBroadcast(event?.data)) return;
+        invalidateCacheFromBroadcast(event?.data);
+        listener();
+      };
+    } catch {
+      channel = null;
+    }
   }
+  return () => {
+    localStoreListeners.delete(listener);
+    channel?.close();
+  };
 }
