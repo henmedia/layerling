@@ -328,23 +328,23 @@ type CutReference = {
   volumeSlack: number;
 };
 
-function readCutReference(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle): CutReference {
+function readCutReference(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle, merges: CutMerges = {}): CutReference {
   const before = cad.getBoundingBox(body);
   const slack = CUT_BOX_SLACK + 1e-3 * Math.max(before.xmax - before.xmin, before.ymax - before.ymin, before.zmax - before.zmin);
-  const bodyVolume = Math.abs(cad.getVolume(body));
-  const holeVolume = Math.abs(cad.getVolume(hole));
+  const bodyVolume = knownVolume(cad, body, merges);
+  const holeVolume = knownVolume(cad, hole, merges);
   const volumeSlack = CUT_VOLUME_SLACK * Math.max(1, bodyVolume);
   return { before, slack, bodyVolume, holeVolume, volumeSlack };
 }
 
-export function cutLooksRight(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle, cut: ShapeHandle, isValid: Validity, cachedRef?: CutReference) {
+export function cutLooksRight(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle, cut: ShapeHandle, isValid: Validity, cachedRef?: CutReference, merges: CutMerges = {}) {
   try {
     if (!isValid(cad, cut)) return false;
-    const { before, slack, bodyVolume, holeVolume, volumeSlack } = cachedRef ?? readCutReference(cad, body, hole);
+    const { before, slack, bodyVolume, holeVolume, volumeSlack } = cachedRef ?? readCutReference(cad, body, hole, merges);
     const after = cad.getBoundingBox(cut);
     if (after.xmin < before.xmin - slack || after.ymin < before.ymin - slack || after.zmin < before.zmin - slack) return false;
     if (after.xmax > before.xmax + slack || after.ymax > before.ymax + slack || after.zmax > before.zmax + slack) return false;
-    const cutVolume = Math.abs(cad.getVolume(cut));
+    const cutVolume = knownVolume(cad, cut, merges);
     return cutVolume <= bodyVolume + volumeSlack && bodyVolume - cutVolume <= holeVolume + volumeSlack;
   } catch (error) {
     if (isMemoryFault(error)) throw error;
@@ -383,8 +383,37 @@ export function withoutOpenedMesh(cad: OcctKernel, merged: ShapeHandle, unmerged
   }
 }
 
-/** What the hole cuts of one group have learnt so far: whether merging the body's faces opens its mesh. */
-export type CutMerges = { opens?: boolean };
+/**
+ * What the hole cuts of one group have learnt so far: whether merging the body's faces opens its mesh, and what the kernel
+ * said of the bodies on the way. Each cut asks after the body before it, which the cut before had measured already. An
+ * answer stays that body's: the kernel gives a handle's number again only once everything in it was let go of. The repair
+ * alone changes bodies already measured, and every answer goes with it (checkedHoleCut).
+ */
+export type CutMerges = { opens?: boolean; volumes?: Map<ShapeHandle, number>; valid?: Map<ShapeHandle, boolean> };
+
+/** What a body holds, in mm³, asked of the kernel once for all the cuts of a group. */
+export function knownVolume(cad: OcctKernel, shape: ShapeHandle, merges: CutMerges) {
+  const volumes = merges.volumes ??= new Map<ShapeHandle, number>();
+  let volume = volumes.get(shape);
+  if (volume === undefined) {
+    volume = Math.abs(cad.getVolume(shape));
+    volumes.set(shape, volume);
+  }
+  return volume;
+}
+
+/** The validity check asked once per body for all the cuts of a group. */
+function knownValidity(isValid: Validity, merges: CutMerges): Validity {
+  const known = merges.valid ??= new Map<ShapeHandle, boolean>();
+  return (cad, shape) => {
+    let valid = known.get(shape);
+    if (valid === undefined) {
+      valid = isValid(cad, shape);
+      known.set(shape, valid);
+    }
+    return valid;
+  };
+}
 
 /**
  * tidiedIfValid, taken back when the merge opens the mesh. For the places that merge on their own: the body's merge later
@@ -649,22 +678,23 @@ export function checkedHoleCut(
   cad: OcctKernel,
   body: ShapeHandle,
   hole: ShapeHandle,
-  isValid: Validity,
+  validity: Validity,
   merges: CutMerges = {},
   fuzzyOnCopy = false,
   partBoxes?: readonly CadBoundingBox[],
 ): ShapeHandle {
+  const isValid = knownValidity(validity, merges);
   let cachedRef: CutReference | undefined;
   const looksRight = (candidate: ShapeHandle) => {
     if (!cachedRef) {
       try {
-        cachedRef = readCutReference(cad, body, hole);
+        cachedRef = readCutReference(cad, body, hole, merges);
       } catch (error) {
         if (isMemoryFault(error)) throw error;
         return false;
       }
     }
-    return cutLooksRight(cad, body, hole, candidate, isValid, cachedRef);
+    return cutLooksRight(cad, body, hole, candidate, isValid, cachedRef, merges);
   };
   const attempts: ((given: ShapeHandle) => ShapeHandle)[] = [
     (given) => fuzzyCut(cad, given, hole),
@@ -675,6 +705,10 @@ export function checkedHoleCut(
       try {
         return cad.fixShape(cut);
       } finally {
+        // The repair rewrites faces the cut shares with the body and with the cuts before: a torus of 395 mm³ in a group
+        // held nothing after it. What was measured before is asked again.
+        merges.volumes?.clear();
+        merges.valid?.clear();
         letGo(cad, cut);
       }
     },
@@ -698,7 +732,7 @@ export function checkedHoleCut(
   const tookNothing = (candidate: ShapeHandle) => {
     if (!cachedRef) return false;
     // The volume first: a cut that took something away is done with, without a second look at the boxes.
-    if (!holeTookNothing(cachedRef.bodyVolume, Math.abs(cad.getVolume(candidate)), cachedRef.holeVolume)) return false;
+    if (!holeTookNothing(cachedRef.bodyVolume, knownVolume(cad, candidate, merges), cachedRef.holeVolume)) return false;
     reaches ??= boxesReachIntoAny(cad, body, hole, partBoxes, cachedRef.before);
     return reaches;
   };
@@ -737,7 +771,7 @@ export function checkedHoleCut(
     const { bodyVolume, holeVolume } = cachedRef;
     let other: ShapeHandle | null = null;
     try {
-      const took = bodyVolume - Math.abs(cad.getVolume(cut));
+      const took = bodyVolume - knownVolume(cad, cut, merges);
       const shared = sharedBy(cad, fresh, hole);
       // Two per cent: with cones and cylinders the volume of the body differs by a tenth of a cubic millimetre between cuts.
       const slack = PART_CUT_SLACK * Math.max(took, shared) + HOLE_CUT_FUZZY * Math.abs(cad.getSurfaceArea(hole));

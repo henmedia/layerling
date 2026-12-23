@@ -39,7 +39,7 @@ import { importedStepBody } from "@/lib/cadImportedStep";
 import { threadPartSolid } from "@/lib/threadSolid";
 import { springPartSolid } from "@/lib/springSolid";
 import { gridfinityPartSolid } from "@/lib/gridfinitySolid";
-import { boxesReachIntoAny, checkedFuse, checkedHoleCut, fuzzyFuse, holeLiesBeside, holeMissedBelow, holeTookNothing, tidiedKeepingCutMeshClosed, withoutOpenedMesh, type CadBoundingBox, type CutMerges, type JoinedSoFar, type MendedJoins } from "@/lib/cadFuzzyCut";
+import { boxesReachIntoAny, checkedFuse, checkedHoleCut, fuzzyFuse, holeLiesBeside, holeMissedBelow, holeTookNothing, knownVolume, tidiedKeepingCutMeshClosed, withoutOpenedMesh, type CadBoundingBox, type CutMerges, type JoinedSoFar, type MendedJoins } from "@/lib/cadFuzzyCut";
 import { helicalGearPartSolid } from "@/lib/gearSolid";
 import { hirthPartSolid } from "@/lib/hirthSolid";
 import { energyChainPartSolid } from "@/lib/energyChainSolid";
@@ -995,7 +995,7 @@ function combinedScope(cad: OcctKernel, parts: CadModifierMeshPart[], depth: num
       const place = holesCut;
       holesCut += 1;
       const reaches = again ? again.missed.has(place) : boxesReachIntoAny(cad, body, hole, activeBoxes);
-      const before = reaches ? Math.abs(cad.getVolume(body)) : 0;
+      const before = reaches ? knownVolume(cad, body, merges) : 0;
       let after: ShapeHandle;
       try {
         after = own(checkedHoleCut(cad, body, hole, cadShapeIsValid, merges, again !== null, activeBoxes));
@@ -1004,8 +1004,8 @@ function combinedScope(cad: OcctKernel, parts: CadModifierMeshPart[], depth: num
         throw error;
       }
       if (reaches) {
-        const holeVolume = Math.abs(cad.getVolume(hole));
-        if (!again && holeTookNothing(before, Math.abs(cad.getVolume(after)), holeVolume)) {
+        const holeVolume = knownVolume(cad, hole, merges);
+        if (!again && holeTookNothing(before, knownVolume(cad, after, merges), holeVolume)) {
           const threshold = holeMissedBelow(before, holeVolume);
           missed = missed === null ? threshold : Math.min(missed, threshold);
           missedHoles.set(place, hole);
