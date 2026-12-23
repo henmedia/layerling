@@ -4693,46 +4693,43 @@ export default function Home() {
     },
     [askHeightColours, openFolderId, openLylProjectFromFile, placeNewDesign, projects.length, refreshSharedProjects, restoreBackup],
   );
-  const importsRunningRef = useRef(0);
+  // One import at a time, however it was asked for, and none into a restore: each would add to the designs and open the
+  // editor on its own. How far the running one is stands in the notice.
+  const importRunningRef = useRef(false);
+  const importHeld = useCallback(() => {
+    if (restoreBusyRef.current) setDashboardNotice(t("notice.restoreBackupRunning"));
+    return restoreBusyRef.current || importRunningRef.current;
+  }, []);
   const importOnStartPage = useCallback(async (files: File[], fileHandle?: LylFileHandle) => {
-    importsRunningRef.current += 1;
+    if (importHeld()) return;
+    importRunningRef.current = true;
     try {
       await importFilesFromDashboard(files, fileHandle);
     } catch {
       // A file that cannot be read before its own turn (taken away meanwhile, a folder named like one): a word instead of nothing at all.
       setDashboardNotice(t("notice.importProjectFailed"));
     } finally {
-      importsRunningRef.current -= 1;
+      importRunningRef.current = false;
     }
-  }, [importFilesFromDashboard]);
+  }, [importFilesFromDashboard, importHeld]);
   openLaunchedFileRef.current = (file, handle) => importOnStartPage([file], handle);
-  // None while files chosen or dropped before are read, and none into a restore: each would add to the designs and open the editor on its own.
-  const fileOverStartPage = useStartPageFileDrop(mounted && view === "dashboard", (files, handle) => {
-    if (restoreBusyRef.current) {
-      setDashboardNotice(t("notice.restoreBackupRunning"));
-      return;
-    }
-    if (importsRunningRef.current) return;
-    void importOnStartPage(files, handle);
-  });
+  const fileOverStartPage = useStartPageFileDrop(mounted && view === "dashboard", (files, handle) => void importOnStartPage(files, handle));
 
   // "Restore backup" opens in the backup folder where the browser can (Discussion #2462); without a folder, or in
   // Firefox and Safari, the usual file choice opens, as before.
   const restoreBackupFromFolder = useCallback(async () => {
-    if (restoreBusyRef.current) {
-      setDashboardNotice(t("notice.restoreBackupRunning"));
-      return;
-    }
+    if (importHeld()) return;
     const picked = await pickBackupFromFolder().catch(() => "unavailable" as const);
     if (picked === "unavailable") {
       backupRestoreInputRef.current?.click();
       return;
     }
     if (picked) await importOnStartPage([picked]);
-  }, [importOnStartPage]);
+  }, [importHeld, importOnStartPage]);
 
   /** Chrome and Edge: a file dialog that hands over the file's place, so Save can write back into it (#251). */
   const pickDashboardImport = async () => {
+    if (importHeld()) return;
     if (lylFileAccessSupported()) {
       try {
         const picked = await pickFilesToImport([".lyl", ".skf", ".zip", ".stl", ".obj", ".mtl", ".3mf", ".step", ".stp", ".svg", ".dxf", ".png", ".jpg", ".jpeg"]);
@@ -6035,6 +6032,8 @@ function Dashboard({
         if (!dragLeftForInside(event)) setDropFolderPath((current) => (current === targetPath ? null : current));
       },
       onDrop: (event: DragEvent<HTMLElement>) => {
+        // Files dropped here are for the page (#2971).
+        if (!accepts()) return;
         event.preventDefault();
         const dragged = draggedSharedKey
           ? sharedProjects.find((project) => sharedProjectKey(project) === draggedSharedKey)
@@ -6169,6 +6168,8 @@ function Dashboard({
         if (!dragLeftForInside(event)) setLocalDropTarget((current) => (current === key ? null : current));
       },
       onDrop: (event: DragEvent<HTMLElement>) => {
+        // Files dropped here are for the page (#2971).
+        if (!accepts()) return;
         event.preventDefault();
         const projectId = draggedProjectId;
         const folderId = draggedFolderId;
@@ -6553,11 +6554,12 @@ function Dashboard({
         if (!dragLeftForInside(event)) setDropFolderPath((current) => (current === ":browser" ? null : current));
       },
       onDrop: (event) => {
+        if (!draggedSharedKey || !canTakeIntoBrowser) return;
         event.preventDefault();
         const dragged = sharedProjects.find((project) => sharedProjectKey(project) === draggedSharedKey);
         setDraggedSharedKey(null);
         setDropFolderPath(null);
-        if (dragged && canTakeIntoBrowser) setSharedProjectPendingTake(dragged);
+        if (dragged) setSharedProjectPendingTake(dragged);
       },
     },
   };
@@ -6578,6 +6580,7 @@ function Dashboard({
         if (!dragLeftForInside(event)) setDropFolderPath((current) => (current === "server" ? null : current));
       },
       onDrop: (event) => {
+        if (!draggedProjectId && !draggedFolderId) return;
         event.preventDefault();
         const projectId = draggedProjectId;
         const folderId = draggedFolderId;

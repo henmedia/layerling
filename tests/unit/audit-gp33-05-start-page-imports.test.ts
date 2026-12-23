@@ -27,6 +27,7 @@ const saved = { matchMedia: window.matchMedia, fetch: globalThis.fetch };
 beforeEach(async () => {
   window.matchMedia = vi.fn().mockImplementation((query: string) => ({ matches: false, media: query, addEventListener: vi.fn(), removeEventListener: vi.fn() })) as unknown as typeof window.matchMedia;
   globalThis.fetch = vi.fn().mockRejectedValue(new Error("offline")) as unknown as typeof fetch;
+  window.localStorage.setItem("layerling.designFolders", JSON.stringify([{ id: "f1", name: "Brackets", parentId: null, createdAt: 1700000000000 }]));
   host = document.createElement("div");
   document.body.appendChild(host);
   root = createRoot(host);
@@ -57,10 +58,12 @@ async function choose(file: File) {
   await taken(file);
 }
 
-async function drop(file: File) {
-  const event = new Event("drop", { bubbles: true, cancelable: true });
-  Object.defineProperty(event, "dataTransfer", { value: { types: ["Files"], files: [file], items: [], dropEffect: "none" } });
-  act(() => void window.dispatchEvent(event));
+async function drop(file: File, target: EventTarget = window) {
+  for (const type of ["dragenter", "dragover", "drop"]) {
+    const event = new Event(type, { bubbles: true, cancelable: true });
+    Object.defineProperty(event, "dataTransfer", { value: { types: ["Files"], files: [file], items: [], dropEffect: "none" } });
+    act(() => void target.dispatchEvent(event));
+  }
   await settled();
   await settled();
 }
@@ -82,6 +85,39 @@ describe("imports on the start page (audit gp33-05)", () => {
     expect(running.map((entry) => entry.files[0].name)).toEqual(["chosen.stl", "after.stl", "last.stl"]);
     await act(async () => running[2].end(null));
   }, 20_000);
+
+  it("starts no import chosen with the button while one is read", async () => {
+    const dropped = stl("dropped.stl");
+    await drop(dropped);
+    await taken(dropped);
+    const inputs = [...host!.querySelectorAll<HTMLInputElement>("input.hidden-file-input")];
+    expect(inputs.length).toBeGreaterThan(1);
+    for (const input of inputs) {
+      Object.defineProperty(input, "files", { value: [stl("button.stl")], configurable: true });
+      act(() => void input.dispatchEvent(new Event("change", { bubbles: true })));
+      await settled();
+      await settled();
+    }
+    expect(running.map((entry) => entry.files[0].name)).toEqual(["dropped.stl"]);
+    // Nor does the button ask for files then.
+    const clicked = vi.spyOn(HTMLInputElement.prototype, "click").mockImplementation(() => undefined);
+    const button = [...host!.querySelectorAll("button")].find((each) => /import geometry/i.test(each.textContent ?? ""))!;
+    await act(async () => button.click());
+    expect(clicked).not.toHaveBeenCalled();
+    await act(async () => running[0].end(null));
+    await act(async () => button.click());
+    expect(clicked).toHaveBeenCalledTimes(1);
+    clicked.mockRestore();
+  });
+
+  it("opens a file dropped on a folder card", async () => {
+    const card = [...host!.querySelectorAll<HTMLElement>("*")].filter((each) => each.textContent?.includes("Brackets")).pop()!;
+    const file = stl("on-folder.stl");
+    await drop(file, card);
+    await taken(file);
+    expect(running).toHaveLength(1);
+    await act(async () => running[0].end(null));
+  });
 
   it("says so when the files cannot be read at all, such as a folder named colours.mtl", async () => {
     const unhandled = vi.fn((event: { preventDefault?: () => void }) => event.preventDefault?.());

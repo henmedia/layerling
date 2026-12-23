@@ -15,7 +15,7 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-/** The start page with a folder card, whose handlers are those of page.tsx: a file is not its drag, yet its drop prevents every drop. */
+/** The start page with a zone of its own further in, which prevents the drags it takes, as the folder cards and the font window do. */
 function mount(takesOwn: () => boolean = () => false) {
   const onFiles = vi.fn();
   const moved = vi.fn();
@@ -28,10 +28,11 @@ function mount(takesOwn: () => boolean = () => false) {
         if (takesOwn()) event.preventDefault();
       },
       onDrop: (event: { preventDefault: () => void }) => {
+        if (!takesOwn()) return;
         event.preventDefault();
-        if (takesOwn()) moved();
+        moved();
       },
-    });
+    }, createElement("span", { id: "name" }));
   }
   const host = document.createElement("div");
   document.body.append(host);
@@ -62,16 +63,22 @@ describe("files dropped on the start page (audit gp33-05)", () => {
     expect(page.over()).toBe(false);
   });
 
-  it("are left to a zone that took the drag, also right after one that did not", async () => {
+  it("are left to a zone that takes the drag, also when the pointer enters a part of it before the drop, and opened beside it right after", async () => {
     let takes = false;
     const page = mount(() => takes);
     fire(page.folder, "dragover");
     takes = true;
     fire(page.folder, "dragover");
-    fire(page.folder, "drop", [stl()]);
+    fire(document.getElementById("name")!, "dragenter");
+    fire(document.getElementById("name")!, "drop", [stl()]);
     await act(async () => {});
     expect(page.moved).toHaveBeenCalledTimes(1);
     expect(page.onFiles).not.toHaveBeenCalled();
+    expect(page.over()).toBe(false);
+    fire(page.folder, "dragover");
+    fire(window, "drop", [stl()]);
+    await act(async () => {});
+    expect(page.onFiles).toHaveBeenCalledTimes(1);
   });
 
   it("are opened with a window left open in the editor hidden behind, not with a dialog of the start page or the editor in front", async () => {

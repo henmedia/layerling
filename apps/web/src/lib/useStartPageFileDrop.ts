@@ -43,9 +43,6 @@ export function useStartPageFileDrop(enabled: boolean, onFiles: (files: File[], 
   useEffect(() => {
     if (!enabled) return;
     let ownDrag = false;
-    // Whether a drop zone further in took the last dragover. The drop itself does not tell: the folder cards and the
-    // tabs prevent every drop on them, also one of files, which they never asked for.
-    let zoneTakes = false;
     let active = true;
     let leaving: ReturnType<typeof setTimeout> | undefined;
     const show = (over: boolean) => {
@@ -69,8 +66,7 @@ export function useStartPageFileDrop(enabled: boolean, onFiles: (files: File[], 
     const onDragOver = (event: DragEvent) => {
       if (ownDrag || !carriesFiles(event)) return;
       // A drop zone of its own further in (the font window's) has taken the drag already.
-      zoneTakes = event.defaultPrevented;
-      if (zoneTakes) {
+      if (event.defaultPrevented) {
         show(false);
         return;
       }
@@ -93,7 +89,7 @@ export function useStartPageFileDrop(enabled: boolean, onFiles: (files: File[], 
         ownDrag = false;
         return;
       }
-      if (zoneTakes) return;
+      if (event.defaultPrevented) return;
       event.preventDefault();
       if (dialogOpen()) return;
       const files = Array.from(event.dataTransfer?.files ?? []);
