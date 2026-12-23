@@ -95,15 +95,12 @@ describe("a long hatching of flush faces is put off (audit gp33-23)", () => {
 
   it("goes on when it is asked for the same once more, instead of beginning again", () => {
     const { state, ids } = plateOfBoxes();
-    syncFlushHatchOverlay(state, true, ids);
-    vi.advanceTimersByTime(150);
-    syncFlushHatchOverlay(state, true, ids);
-    expect(vi.getTimerCount()).toBe(1);
-    vi.advanceTimersByTime(60);
-    // The first slice came 200 ms after the change, not after the second question; the next one is due.
-    syncFlushHatchOverlay(state, true, ids);
-    expect(vi.getTimerCount()).toBe(1);
-    vi.runAllTimers();
+    // Asked again and again, sooner than the hands would count as resting: begun anew each time it would never come.
+    for (let ask = 0; ask < 60; ask += 1) {
+      syncFlushHatchOverlay(state, true, ids);
+      expect(vi.getTimerCount()).toBeLessThanOrEqual(1);
+      vi.advanceTimersByTime(100);
+    }
     expect(drawn(state)).toEqual(inOneGo(state, ids));
   });
 
