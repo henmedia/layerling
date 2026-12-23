@@ -436,6 +436,8 @@ function simulate(seed: number, options: { answersLost?: boolean; reloads?: bool
       /** Another design is opened: this editor is taken down and carries on with what it owes. */
       leave() {
         if (!open) return;
+        // On the way out the page gets everything, also in the middle of a drag (saveProjectShapesNow).
+        own.hand();
         open.gone = true;
         gone.push(open);
         open = null;
