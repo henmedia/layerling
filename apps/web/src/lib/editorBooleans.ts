@@ -1424,7 +1424,7 @@ function transformedPrimitiveManifold(primitive: ManifoldSolid, matrix: THREE.Ma
 /** How far (mm) a face of a building part may stand off after it was joined and read in again, and still count as whole. */
 const ARCH_PART_DENT = 0.01;
 
-/** Above this many triangles times planes a joined body is not searched for dents: a second at most. */
+/** So many comparisons of a triangle with a plane are made in the search for dents: a second at most. */
 const DENT_SEARCH_LIMIT = 2e7;
 
 /** Hands out each triangle of a body with its normal, where its height is at least `thinnest` (mm); a hair-thin one has no direction worth reading. */
@@ -1466,27 +1466,33 @@ function readAsGroupMesh(runtime: ManifoldToplevel, solid: ManifoldSolid, middle
   }
 }
 
-/** The depth (mm) of the deepest dent in a solid that stands `moved` from where the `planes` are: how far a triangle within the `areas` is from lying on one of them; 0 below ARCH_PART_DENT. */
-function deepestDent(solid: ManifoldSolid, planes: Iterable<FacePlane>, areas: readonly Cuboid[], moved: Vec3) {
+/**
+ * The dents in a solid that stands `moved` from where the `planes` are: `depth` (mm) is how far a triangle within the
+ * `areas` is at most from lying on one of the planes (0 below ARCH_PART_DENT), `where` the boxes round such triangles.
+ */
+function dentsIn(solid: ManifoldSolid, planes: Iterable<FacePlane>, areas: readonly Cuboid[], moved: Vec3) {
   const known = [...planes];
-  if (solid.numTri() * known.length > DENT_SEARCH_LIMIT) return 0;
+  const dents: { depth: number; where: Cuboid[] } = { depth: 0, where: [] };
   const off = ([x, y, z, distance]: FacePlane, p: THREE.Vector3) => Math.abs(x * (p.x + moved[0]) + y * (p.y + moved[1]) + z * (p.z + moved[2]) - distance);
-  let dent = 0;
+  let left = DENT_SEARCH_LIMIT;
   const mesh = solid.getMesh();
   try {
     eachTriangle(mesh.vertProperties, mesh.triVerts, mesh.numProp, ARCH_PART_DENT, (a, b, c) => {
-      if (!areas.some((area) => triangleTouches(a, b, c, area, moved))) return;
+      if (left <= 0 || !areas.some((area) => triangleTouches(a, b, c, area, moved))) return;
+      left -= known.length;
       let nearest = Infinity;
       for (const plane of known) {
         nearest = Math.min(nearest, Math.max(off(plane, a), off(plane, b), off(plane, c)));
         if (nearest < ARCH_PART_DENT) return;
       }
-      dent = Math.max(dent, nearest);
+      dents.depth = Math.max(dents.depth, nearest);
+      const { min, max } = new THREE.Box3().setFromPoints([a, b, c]).translate(new THREE.Vector3(...moved));
+      dents.where.push({ minX: min.x, minY: min.y, minZ: min.z, maxX: max.x, maxY: max.y, maxZ: max.z });
     });
   } finally {
     disposeManifold(mesh);
   }
-  return dent;
+  return dents;
 }
 
 /** Whether the box round a triangle standing `moved` away reaches into `area`. */
@@ -1513,7 +1519,7 @@ function groupMiddle(solid: ManifoldSolid): Vec3 {
  * (archPartJoin); null where there is none, and the mesh is taken.
  */
 function archPartManifold(runtime: ManifoldToplevel, shape: WorkplaneShape, created: ManifoldSolid[]) {
-  const body = archPartBodyAndPlacement(shape, archPartJoin < 0 ? undefined : archPartSteadyBodies(shape)[archPartJoin]);
+  const body = archPartBodyAndPlacement(shape, archPartJoin && suffersFrom(shape, archPartJoin.dents) ? archPartSteadyBodies(shape)[archPartJoin.way] : undefined);
   if (!body) return null;
   // No merge: the points are the kernel's own, and each is shared by exactly the triangles that share it there.
   const mesh = new runtime.Mesh({ numProp: 3, vertProperties: body.points, triVerts: body.corners });
@@ -1529,10 +1535,18 @@ function archPartManifold(runtime: ManifoldToplevel, shape: WorkplaneShape, crea
 }
 
 /**
- * Which of archPartSteadyBodies every building part is taken as, solid and hole alike (a part cut with its own copy must
- * not leave the hair between two joins standing); -1 for the usual one. Set by withWholeArchParts while it joins.
+ * Which of archPartSteadyBodies the building parts are taken as where one of the `dents` lies, solid and hole alike (a
+ * part cut with its own copy must not leave the hair between two joins standing); null for the usual body everywhere.
+ * Set by withWholeArchParts while it joins.
  */
-let archPartJoin = -1;
+let archPartJoin: { way: number; dents: readonly Cuboid[] } | null = null;
+
+/** Whether one of the dents lies in the part's box; with none known, only the volume told, and it may be any part. */
+function suffersFrom(shape: WorkplaneShape, dents: readonly Cuboid[]) {
+  if (!dents.length) return true;
+  const box = meshAabb(shape);
+  return dents.some((dent) => dent.maxX >= box.minX && dent.minX <= box.maxX && dent.maxY >= box.minY && dent.minY <= box.maxY && dent.maxZ >= box.minZ && dent.minZ <= box.maxZ);
+}
 
 /** Whether a building part is joined from its own body somewhere in this shape. */
 function hasArchPartToJoin(shape: WorkplaneShape): boolean {
@@ -1544,17 +1558,17 @@ function hasArchPartToJoin(shape: WorkplaneShape): boolean {
  * The body `join` makes of these solids. A building part can lose a piece in it: turned onto a roof, or where it meets
  * the others, one of its hair-thin triangles folds over, at once or when the group's mesh is joined once more (#2899).
  * So a body with building parts in it is read in again as a group's mesh is, and looked over for dents where the parts
- * stand; when it suffers, it is joined again with the parts' steadier bodies (archPartSteadyBodies), and that one is
- * taken if it is clearly better. One that comes out whole is what it always was, triangle for triangle.
+ * stand; when it suffers, it is joined again with the steadier bodies (archPartSteadyBodies) of the parts a dent lies in,
+ * and that one is taken if it is clearly better. One that comes out whole is what it always was, triangle for triangle.
  * `shapes` are the solids and holes it is made from, `sources` their meshes, whose faces its own have to lie on. A body
  * that is not `joinedAgain`, as one written to a file, is only looked over as it is.
  */
 function withWholeArchParts(runtime: ManifoldToplevel, shapes: WorkplaneShape[], created: ManifoldSolid[], sources: () => MeshData[], join: () => ManifoldSolid | null, joinedAgain = true): ManifoldSolid | null {
   const parts = shapes.filter(hasArchPartToJoin);
   if (!parts.length) return join();
-  const joinedAs = (way: number) => {
+  const joinedAs = (way: number, dents: readonly Cuboid[]) => {
     const outer = archPartJoin;
-    archPartJoin = way;
+    archPartJoin = { way, dents };
     try {
       return join();
     } finally {
@@ -1572,19 +1586,21 @@ function withWholeArchParts(runtime: ManifoldToplevel, shapes: WorkplaneShape[],
       });
     }
     const damageOf = (solid: ManifoldSolid) => {
-      if (!joinedAgain) return deepestDent(solid, planes.values(), areas, [0, 0, 0]);
+      if (!joinedAgain) return dentsIn(solid, planes.values(), areas, [0, 0, 0]);
       const middle = groupMiddle(solid);
       const again = readAsGroupMesh(runtime, solid, middle, created);
-      if (again.status() !== "NoError") return Infinity;
+      if (again.status() !== "NoError") return { depth: Infinity, where: [] };
       const lost = Math.abs(again.volume() - solid.volume());
-      return Math.max(deepestDent(again, planes.values(), areas, middle), lost > roundingVolume(solid) ? lost : 0);
+      const { depth, where } = dentsIn(again, planes.values(), areas, middle);
+      return { depth: Math.max(depth, lost > roundingVolume(solid) ? lost : 0), where };
     };
     let best = usual;
-    let damage = damageOf(usual);
+    const { depth, where } = damageOf(usual);
+    let damage = depth;
     for (let way = 0; way < 2 && damage > 0; way += 1) {
-      const other = joinedAs(way);
+      const other = joinedAs(way, where);
       if (!other || other.status() !== "NoError" || other.numTri() < 1) continue;
-      const suffers = damageOf(other);
+      const suffers = damageOf(other).depth;
       if (suffers < damage / 2) {
         best = other;
         damage = suffers;

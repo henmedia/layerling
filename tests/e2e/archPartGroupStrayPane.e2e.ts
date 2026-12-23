@@ -212,6 +212,22 @@ describe("a building part joined with other parts (#2899)", () => {
     expect(farthestFromSurface(file, drawnSurface([part, plate]))).toBeLessThan(0.01);
   });
 
+  it("joins only the dormer that would lose a piece another way, not a sound one beside it", async () => {
+    const [sound, , hole] = turned("spitzgaube", 45, 31);
+    const other = { ...turned("spitzgaube", 45, 44)[0], id: "other", x: 80 };
+    const farHole = { ...hole, x: 0, z: 60, id: "far hole" };
+    const box = { ...turned("spitzgaube", 45, 44)[3], x: 80 };
+    const left = async (shapes: WorkplaneShape[]) => {
+      const drawn = drawnSurface([(await buildGroupedShapeFromSelection(shapes, 250000)).group!]);
+      return Array.from({ length: drawn.length / 9 }, (_, i) => drawn.slice(i * 9, i * 9 + 9)).filter((corners) => corners[0] < 40);
+    };
+    const [beside, alone] = [await left([sound, other, farHole]), await left([sound, box, farHole])];
+    // The same triangles, in whatever order and from whichever corner the kernel lists them.
+    const same = (a: number[], b: number[]) => [0, 3, 6].some((turn) => a.every((value, index) => Math.abs(value - b[(index + turn) % 9]) < 1e-3));
+    expect(beside).toHaveLength(alone.length);
+    expect(beside.filter((triangle) => !alone.some((were) => same(triangle, were)))).toEqual([]);
+  });
+
   // One that came out whole before is what it was, triangle for triangle. The figures are those of version 1.212.0.
   it.each([["spitzgaube", 45, 31, 220, 1066357004], ["satteldachgaube", 45, 42, 254, 445875532], ["rundgaube", 87, 45, 522, -1294379626]])("leaves the group of a sound %s at 1:%i and %i degrees as it was", async (model, scale, angle, triangles, order) => {
     const [part, plate, hole] = turned(model, scale, angle);
