@@ -371,7 +371,7 @@ function withDescription(record: SharedProjectFile, description: string): Shared
 type SharedThumbnail = { name: string; sizeHex: string; timeMicros: number };
 
 /** The pictures ("png") and descriptions ("txt") of one folder by the file they belong to, as sharedThumbnailsOf reads them. */
-type SharedThumbnailIndex = Record<"png" | "txt", { files: Map<string, SharedThumbnail[]>; owners: Set<string> }>;
+type SharedThumbnailIndex = Record<"png" | "txt", { files: Map<string, SharedThumbnail[]>; owners: Set<string> }> & { unread?: boolean };
 
 /** The folders' picture names, read and sorted by file once per request: a listing asks for many files of one folder. */
 type SharedThumbnailNames = Map<string, Promise<SharedThumbnailIndex>>;
@@ -409,8 +409,11 @@ function indexSharedThumbnails(listing: readonly string[], onlyFor?: string): Sh
 function sharedThumbnailIndex(folder: string, names?: SharedThumbnailNames, onlyFor?: string) {
   const known = names?.get(folder);
   if (known) return known;
-  const index = fs.readdir(path.join(folder, SHARED_THUMBNAILS_DIR)).catch(() => [] as string[])
-    .then((listing) => indexSharedThumbnails(listing, names ? undefined : onlyFor));
+  const index = fs.readdir(path.join(folder, SHARED_THUMBNAILS_DIR)).then(
+    (listing) => indexSharedThumbnails(listing, names ? undefined : onlyFor),
+    // Not there: no pictures. There and not to be listed (rights, a share that hangs): a picture may still be read by its name.
+    (error: NodeJS.ErrnoException) => ({ ...indexSharedThumbnails([]), unread: error.code !== "ENOENT" && error.code !== "ENOTDIR" }),
+  );
   names?.set(folder, index);
   return index;
 }
@@ -422,7 +425,8 @@ async function sharedThumbnailsOf(folder: string, fileName: string, names?: Shar
 
 /** False when a listing's folder certainly holds no picture ("png") or no description ("txt") of this file. */
 async function mayHaveThumbnail(folder: string, fileName: string, names: SharedThumbnailNames, extension: "png" | "txt") {
-  return (await sharedThumbnailIndex(folder, names))[extension].owners.has(foldedName(fileName));
+  const index = await sharedThumbnailIndex(folder, names);
+  return index.unread === true || index[extension].owners.has(foldedName(fileName));
 }
 
 /**
@@ -1227,7 +1231,8 @@ async function copyProject(root: string, folder: string, requestedName: string, 
         if ((error as NodeJS.ErrnoException).code === "EEXIST") {
           throw new RequestFailure("A project of that name is already in that folder", 409);
         }
-        // A file system without hard links: the lock keeps the name.
+        // A file system without hard links: the lock keeps the name, and a file made from outside meanwhile stays.
+        if (await pathExists(copyPath)) throw new RequestFailure("A project of that name is already in that folder", 409);
         await fs.rename(copyTemporary, copyPath);
       });
     } catch (error) {

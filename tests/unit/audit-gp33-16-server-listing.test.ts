@@ -58,6 +58,23 @@ afterEach(async () => {
 });
 
 describe("gp33-16: listing and searching a large store", () => {
+  it("still finds picture and description of a folder whose pictures cannot be listed, only read", async () => {
+    await design("", "box.lyl");
+    const { size, mtimeMs } = await fs.stat(path.join(root, "box.lyl"));
+    const revision = `${size.toString(16)}-${Math.round(mtimeMs * 1000).toString(16)}`;
+    await fs.writeFile(path.join(root, ".thumbnails", `box.lyl.${revision}.png`), "picture");
+    await fs.writeFile(path.join(root, ".thumbnails", `box.lyl.${revision}.txt`), "for the workshop");
+    const readdir = fs.readdir.bind(fs) as (...args: unknown[]) => Promise<unknown>;
+    vi.spyOn(fs, "readdir").mockImplementation((async (...args: unknown[]) => {
+      if (path.basename(String(args[0])) === ".thumbnails") throw Object.assign(new Error("not allowed"), { code: "EACCES" });
+      return readdir(...args);
+    }) as unknown as typeof fs.readdir);
+    const expected = [["box.lyl", "for the workshop", true]];
+    for (const query of ["", "?search=workshop"]) {
+      expect((await get(query)).projects.map((project) => [project.fileName, project.description, Boolean(project.thumbnailUrl)])).toEqual(expected);
+    }
+  });
+
   it("asks for no picture and no description the folder does not hold", async () => {
     await design("", "plain.lyl");
     await design("", "pictured.lyl", { picture: true });
