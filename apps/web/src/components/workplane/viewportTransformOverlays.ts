@@ -859,8 +859,8 @@ export function syncTransformOverlay(
     z: makePlaneView(zFaceCenter, turnX, turnY, turnZ),
   };
 
-  // The side handles carry the colour of the direction they pull in (Discussion #3013).
-  const quarterTurned = frameQuarterTurned(frame, activeWorkplane);
+  // The side handles carry the colour of the direction they pull in, as the arrows beside them have it (Discussion #3013).
+  const quarterTurned = frameQuarterTurned(frame, moveWorkplane ?? activeWorkplane);
   const widthColour = sizeDimensionAxis("width", quarterTurned);
   const depthColour = sizeDimensionAxis("depth", quarterTurned);
   const handles = [
@@ -1209,7 +1209,7 @@ export function computePinnedSizeOverlay(
     for (const axis of axes) {
       if (axis === "inner") {
         const bore = frame.singleShape ? boreDimensionMark(`${key}-inner`, frame.singleShape, frame, accuracy, state.camera.position, { x: 1, z: nearSide ? -1 : 1 }, project) : null;
-        if (bore) marks.push({ ...bore, ...owner, pinAxis: "inner" });
+        if (bore) marks.push({ ...bore, ...owner, pinAxis: "inner", quarterTurned });
       } else if (axis === "width") {
         const z = nearSide ? frame.max.z : frame.min.z;
         add("width", frame.width, framePoint(frame, frame.min.x, footprintY, z), framePoint(frame, frame.max.x, footprintY, z), zAxis.clone().multiplyScalar(nearSide ? 1 : -1));
