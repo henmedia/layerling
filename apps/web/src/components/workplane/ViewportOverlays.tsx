@@ -1,6 +1,6 @@
 
 import { Axis3d, Crosshair, Eye, EyeOff, Maximize2, MousePointer2, Plus, Rows3, X } from "lucide-react";
-import { useLayoutEffect, useRef, useState, type CSSProperties, type Dispatch, type MutableRefObject, type PointerEvent as ReactPointerEvent, type ReactNode, type SetStateAction } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties, type Dispatch, type MutableRefObject, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject, type SetStateAction } from "react";
 import type { CameraTurn } from "@/lib/viewCubeTransition";
 import * as THREE from "three";
 import { distanceBetweenElements, type TapeElement } from "@/lib/tapeElements";
@@ -1250,6 +1250,27 @@ function fitNoteHeight(area: HTMLTextAreaElement | null) {
 }
 
 /**
+ * Typing at the lower edge scrolls the view, which only clips, so that the cursor is seen. Nobody could scroll it back:
+ * it goes back when the field is left.
+ */
+function scrollClippedViewBack(field: HTMLElement) {
+  for (let around = field.parentElement; around && around !== document.body; around = around.parentElement) {
+    if (around.scrollTop && getComputedStyle(around).overflowY === "hidden") around.scrollTop = 0;
+    if (around.scrollLeft && getComputedStyle(around).overflowX === "hidden") around.scrollLeft = 0;
+  }
+}
+
+/** The same for a field that goes while one types in it (its note is removed or turns out of sight): no blur comes then. */
+function useScrollBackWhenGone(fieldRef: RefObject<HTMLElement | null>) {
+  useLayoutEffect(() => {
+    const field = fieldRef.current;
+    return () => {
+      if (field && document.activeElement === field) scrollClippedViewBack(field);
+    };
+  }, [fieldRef]);
+}
+
+/**
  * Das Schreibfeld einer Notiz. Es misst sich nach jedem Wechsel des Textes neu -
  * auch wenn der von aussen kommt, etwa aus einem Rueckgaengig.
  *
@@ -1278,6 +1299,7 @@ function NoteText({
   useLayoutEffect(() => {
     fitNoteHeight(areaRef.current);
   }, [shown]);
+  useScrollBackWhenGone(areaRef);
   // A new note opens with the cursor in it. Not with autoFocus, which scrolls: at the lower edge the whole view would move.
   const focusedAtFirstRef = useRef(focused);
   useLayoutEffect(() => {
@@ -1295,8 +1317,9 @@ function NoteText({
         originalRef.current = value;
         onFocus();
       }}
-      onBlur={() => {
+      onBlur={(event) => {
         setDraft(null);
+        scrollClippedViewBack(event.currentTarget);
         onBlur();
       }}
       onChange={(event) => {
@@ -1338,6 +1361,8 @@ export function PointCoordinateField({ label, value, workspace, onCommit }: {
   // it on (it set the value Escape was meant to cancel; Antigravity, round 21).
   const cancelledRef = useRef(false);
   const editedRef = useRef(false);
+  const fieldRef = useRef<HTMLInputElement | null>(null);
+  useScrollBackWhenGone(fieldRef);
   const commit = () => {
     if (cancelledRef.current) {
       cancelledRef.current = false;
@@ -1358,6 +1383,7 @@ export function PointCoordinateField({ label, value, workspace, onCommit }: {
     <label className="point-field">
       <span>{label}</span>
       <input
+        ref={fieldRef}
         type="text"
         // A coordinate may be below zero: the decimal keypad of a phone has no minus sign.
         inputMode="text"
@@ -1374,7 +1400,10 @@ export function PointCoordinateField({ label, value, workspace, onCommit }: {
           editedRef.current = true;
           setDraft(event.currentTarget.value);
         }}
-        onBlur={commit}
+        onBlur={(event) => {
+          scrollClippedViewBack(event.currentTarget);
+          commit();
+        }}
         onKeyDown={(event) => {
           if (event.nativeEvent.isComposing) return;
           if (event.key === "Enter") {
@@ -1453,6 +1482,7 @@ export function NoteOverlay({
   const pointCardDrag = useRef<{ pointerId: number; startX: number; startY: number; origin: PointCardOffset } | null>(null);
   // The card or pin touched last stands in front of the others, whatever its place in the list (#329).
   const [frontId, setFrontId] = useState<string | null>(null);
+  const pressedPinRef = useRef<string | null>(null);
   const pointCount = overlay.notes.filter((note) => note.point).length;
   const lineCount = overlay.notes.filter((note) => note.line).length;
   return (
@@ -1473,6 +1503,7 @@ export function NoteOverlay({
               title={note.line ? t("guideLine.pinHint") : note.point ? t("point.move") : t("note.move")}
               aria-label={note.line ? t("guideLine.cardTitle") : note.point ? t("point.title") : `${t("editor.tool.note")} ${note.index}`}
               onPointerDown={(event) => {
+                pressedPinRef.current = note.id;
                 if (note.line) {
                   event.stopPropagation();
                   return;
@@ -1484,7 +1515,13 @@ export function NoteOverlay({
               // A drag the system calls off (a gesture, a palm, a pen out of range) ends as one let go: the move becomes one step.
               onPointerCancel={(event) => { if (!note.line) onPinPointerUp(event, note.id); }}
               onLostPointerCapture={(event) => { if (!note.line) onPinPointerUp(event, note.id); }}
-              onClick={() => onToggle(note.id)}
+              onClick={(event) => {
+                // A finger's click goes to what lies under it by then: the tap that placed the note would fold its new
+                // card shut. A click of the keyboard has no press (detail 0).
+                const pressed = pressedPinRef.current === note.id;
+                pressedPinRef.current = null;
+                if (pressed || event.detail === 0) onToggle(note.id);
+              }}
             >
               {note.line ? (
                 <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
