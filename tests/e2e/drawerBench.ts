@@ -5,7 +5,7 @@ import { OcctKernel, type ShapeHandle } from "occt-wasm";
 import type { ShellEdges, ShellSide } from "@/types/layerling";
 import { shellSolid } from "@/lib/cadShell";
 import { shellRailsSolid, type ShellRailRequest } from "@/lib/cadShellRails";
-import { shellInsertForSolids } from "@/lib/shellInsert";
+import { SHELL_INSERT_RULE, shellInsertForSolids } from "@/lib/shellInsert";
 
 /* Boxes and drawers with both real kernels, for the tests of a drawer on rails (Discussion #2953). */
 
@@ -104,7 +104,7 @@ export async function drawerBench(parts: { rails?: typeof shellRailsSolid; inser
   const fitted = (given: DrawerCase) => {
     const { solid, body } = boxFor(given);
     const size = given.rails ? { rails: given.rails.kind, railSize: given.rails.size, ...(given.rails.height !== undefined ? { height: given.rails.height } : {}) } : {};
-    const made = inserted(kernel, body, body, { plain: true, ...size, ...given.drawer });
+    const made = inserted(kernel, body, body, { plain: true, rule: SHELL_INSERT_RULE, ...size, ...given.drawer });
     if ("error" in made) throw new Error(`drawer: ${made.error}`);
     const drawer = made.insert as BenchBody;
     const side = given.openings.find((one) => one !== "top" && one !== "bottom");

@@ -6,7 +6,7 @@ import type { ShellSide, WorkplaneShape } from "@/types/layerling";
 import { SHELL_RAIL_KINDS } from "@/lib/shellRailLimits";
 import { drawerLidFacts, lidLatchOnBox } from "@/lib/lidGroup";
 import { LID_DEFAULTS, LID_LATCH_STYLES, lidForSolid, type LidOptions, type MagnetPostPart } from "@/lib/lidTool";
-import { shellInsertForSolids } from "@/lib/shellInsert";
+import { SHELL_INSERT_RULE, shellInsertForSolids } from "@/lib/shellInsert";
 import { meshExportFile } from "@/lib/meshExportFile";
 import { importedShapesFrom3mf } from "@/lib/threemfImport";
 import { printCheckOpenMeshes } from "@/lib/printCheck";
@@ -162,22 +162,37 @@ describe("a drawer on rails as a printed part (PR #2985)", () => {
   });
 
   describe("ends its front below what the lid latches and swings over, and only there", () => {
-    const top = (edge: EdgeBounds) => Math.abs(edge.ymin - 40) < 0.01;
+    const top = (high: number) => (edge: EdgeBounds) => Math.abs(edge.ymin - high) < 0.01;
     const shapes = {
-      sharp: (width: number) => bench.block(width, 40, 70),
-      round6: (width: number) => bench.rounded(bench.block(width, 40, 70), 6, top),
-      round8: (width: number) => bench.rounded(bench.block(width, 40, 70), 8, top),
-      frontRound: (width: number) => bench.rounded(bench.block(width, 40, 70), 6, (edge) => top(edge) && Math.abs(edge.zmin - 35) < 0.01),
-      frontLeans: (width: number) => bench.lofted(bench.rectangle(width, 70), [[-width / 2, 27], [width / 2, 27], [width / 2, -35], [-width / 2, -35]], 40),
-      allLean: (width: number) => bench.lofted(bench.rectangle(width, 70), bench.rectangle(width - 10, 60), 40),
+      sharp: (width: number, high: number) => bench.block(width, high, 70),
+      round4: (width: number, high: number) => bench.rounded(bench.block(width, high, 70), 4, top(high)),
+      round6: (width: number, high: number) => bench.rounded(bench.block(width, high, 70), 6, top(high)),
+      round8: (width: number, high: number) => bench.rounded(bench.block(width, high, 70), 8, top(high)),
+      frontRound: (width: number, high: number) => bench.rounded(bench.block(width, high, 70), 6, (edge) => top(high)(edge) && Math.abs(edge.zmin - 35) < 0.01),
+      frontLeans: (width: number, high: number) => bench.lofted(bench.rectangle(width, 70), [[-width / 2, 27], [width / 2, 27], [width / 2, -35], [-width / 2, -35]], high),
+      allLean: (width: number, high: number) => bench.lofted(bench.rectangle(width, 70), bench.rectangle(width - 10, 60), high),
     };
-    type Row = [keyof typeof shapes, number, Partial<LidOptions>, number?];
-    const run = ([name, width, more, quarter = 0]: Row) => {
+    /** `degrees` and `at`: turned and set down so on the plate after it was hollowed. */
+    type Place = { degrees?: number; at?: [number, number]; high?: number; rails?: "none" };
+    type Row = [keyof typeof shapes, number, Partial<LidOptions>, Place?];
+    const run = ([name, width, more, { degrees = 0, at = [0, 0], high = 40, rails } = {}]: Row, rule = SHELL_INSERT_RULE) => {
       const closed = name === "sharp";
-      const given: DrawerCase = { original: shapes[name](width), openings: closed ? ["front"] : ["top", "front"], rails: { kind: "under", size: 4 } };
+      const given: DrawerCase = { original: shapes[name](width, high), openings: closed ? ["front"] : ["top", "front"], ...(rails ? {} : { rails: { kind: "under", size: 4 } }) };
       // Turned on the plate after it was hollowed: the lid goes by the sides as the box stands then.
-      const back = (solid: BenchBody) => solid.rotate([0, -90 * quarter, 0]);
-      const body = bench.boxFor(given).body.rotate([0, 90 * quarter, 0]);
+      const back = (solid: BenchBody) => solid.translate([-at[0], 0, -at[1]]).rotate([0, -degrees, 0]);
+      let body: BenchBody;
+      try {
+        body = bench.boxFor(given).body;
+      } catch (error) {
+        return (error as Error).message;
+      }
+      if (degrees) {
+        // As the design keeps it, in single precision: the last digit of its turn is not the exact one.
+        const { vertProperties, triVerts } = body.rotate([0, degrees, 0]).translate([at[0], 0, at[1]]).getMesh();
+        const mesh = new bench.kernel.Mesh({ numProp: 3, vertProperties, triVerts });
+        mesh.merge();
+        body = new bench.kernel.Manifold(mesh);
+      }
       const options = { ...LID_DEFAULTS, type: closed ? "flat" : "plug", ...more } as LidOptions;
       const lid = lidForSolid(bench.kernel, body, options);
       if ("error" in lid) return `lid: ${lid.error.code}`;
@@ -185,15 +200,17 @@ describe("a drawer on rails as a printed part (PR #2985)", () => {
       const grouped = [...posts, ...(lid.hinge ? [lid.hinge.knuckles] : []), ...(lid.latch ? [lid.latch.body] : [])];
       const loose = lid.latch?.clips && lidLatchOnBox(options.latchStyle) ? [lid.latch.clips] : [];
       const hardware = bench.kernel.Manifold.union([...grouped, ...loose]);
-      const drawer = { front: "flat" as const, also: bench.kernel.Manifold.union([body, ...grouped]), hardware, ...drawerLidFacts([options]) };
+      const drawer = { front: "flat" as const, also: bench.kernel.Manifold.union([body, ...grouped]), hardware, ...drawerLidFacts([options]), rule };
       try {
-        const made = shellInsertForSolids(bench.kernel, body, body, { plain: true, rails: "under", railSize: 4, ...drawer });
+        const made = shellInsertForSolids(bench.kernel, body, body, { plain: true, ...(rails ? {} : { rails: "under" as const, railSize: 4 }), ...drawer });
         if ("error" in made) return `drawer: ${made.error}`;
         const inserted = made.insert as BenchBody;
         const front = back(inserted).trimByPlane([0, 0, 1], back(body).boundingBox().max[2] + 0.05).boundingBox().max[1];
         const over = back(hardware).trimByPlane([0, 0, 1], 0);
         const sound = inserted.status() === "NoError" && inserted.decompose().length === 1 && bench.inTheWay(back(inserted), back(body), [0, 1]) < 0.05;
-        return { front, over: over.isEmpty() ? Infinity : over.boundingBox().min[1], sound };
+        // Whether the hinge is in the edge over the drawer, however the lid took the box's sides.
+        const hinge = lid.hinge ? back(lid.hinge.knuckles as BenchBody).boundingBox() : null;
+        return { front, over: over.isEmpty() ? Infinity : over.boundingBox().min[1], sound, hingeOver: Boolean(hinge && hinge.min[2] > 15) };
       } catch (error) {
         return (error as Error).message;
       }
@@ -210,9 +227,15 @@ describe("a drawer on rails as a printed part (PR #2985)", () => {
     // Many narrow knuckles, thick pins, a box turned by quarters, and posts at the back beside a hinge at the front.
     inFront.push(
       ...(["sharp", "round6", "round8"] as const).flatMap((name) => ([[40, 7, 1.75], [60, 11, 1.75], [30, 0, 4], [100, 15, 3]] as const).map(([width, hingeKnuckles, hingePin]): Row => [name, width, { hinge: true, hingeSide: "front", hingeStyle: "flush", hingeKnuckles, hingePin }])),
-      ...(["sharp", "round6"] as const).flatMap((name) => (["right", "back", "left"] as const).map((hingeSide, index): Row => [name, 100, { hinge: true, hingeSide, hingeStyle: "flush" }, index + 1])),
+      ...(["sharp", "round6"] as const).flatMap((name) => (["right", "back", "left"] as const).map((hingeSide, index): Row => [name, 100, { hinge: true, hingeSide, hingeStyle: "flush" }, { degrees: 90 * (index + 1) }])),
       ["frontRound", 100, { thickness: 4, magnets: true, magnetDiameter: 6, magnetHeight: 2, twoCorners: true, hinge: true, hingeSide: "front", hingeKnuckles: 3 }],
     );
+    // Very shallow boxes, where the knuckles reach down past the middle.
+    const shallow: Row[] = (["sharp", "round4", "round6", "frontRound", "frontLeans"] as const).flatMap((name) => ([[14, 1.75, 0], [15, 1.75, 3], [18, 3, 0], [22, 4, 3], [22, 4, 7]] as const).map(([high, hingePin, hingeKnuckles]): Row => [name, 60, { hinge: true, hingeSide: "front", hingeStyle: "flush", hingePin, hingeKnuckles }, { high }]));
+    shallow.push(...(["round4", "round6", "frontRound"] as const).map((name): Row => [name, 100, { hinge: true, hingeSide: "front", hingeStyle: "flush" }, { high: 12, rails: "none" }]));
+    const shallowElsewhere: Row[] = (["sharp", "round4", "frontRound", "allLean"] as const).flatMap((name) => ([[15, { hingeSide: "left", hingeStyle: "flush" }], [22, { hingeSide: "right", hingeStyle: "flush", hingePin: 4, hingeKnuckles: 9 }], [15, { hingeSide: "back", hingeStyle: "flush" }], [22, { hingeSide: "left", hingeStyle: "flush", latchStyle: "snap", latches: 2 }], [22, { hingeSide: "back", hingeStyle: "pivot" }]] as const).map(([high, more]): Row => [name, 100, { hinge: true, ...more }, { high }]));
+    // An exact diagonal: which of two sides the lid takes the drawer's for is in the last digit.
+    const diagonal: Row[] = (["sharp", "round6"] as const).flatMap((name) => [45, 135, 225, 315].flatMap((degrees) => (["front", "right", "back", "left"] as const).map((hingeSide): Row => [name, 60, { hinge: true, hingeSide, hingeStyle: "flush", hingeKnuckles: name === "sharp" ? 15 : 0 }, { degrees, at: name === "sharp" ? [37.3, -81.7] : [0, 0] }])));
     const elsewhere: Row[] = [
       ...(["sharp", "round6", "round8", "frontRound", "frontLeans", "allLean"] as const).flatMap((name): Row[] => [
         [name, 100, { hinge: true, hingeSide: "left", hingeStyle: "flush" }], [name, 100, { hinge: true, hingeSide: "right", hingeStyle: "outside" }],
@@ -223,14 +246,14 @@ describe("a drawer on rails as a printed part (PR #2985)", () => {
       ]),
     ];
     /** How many of `rows` a drawer was made for, and those whose front is not where `right` wants it. */
-    const measured = (rows: Row[], right: (got: { front: number; over: number }) => boolean) => {
+    const measured = (rows: Row[], right: (got: { front: number; over: number; hingeOver: boolean }, row: Row) => boolean) => {
       const wrong: string[] = [];
       let seen = 0;
       for (const row of rows) {
         const got = run(row);
         if (typeof got === "string") continue;
         seen += 1;
-        if (!got.sound || !right(got)) wrong.push(`${JSON.stringify(row)}: ${JSON.stringify(got)}`);
+        if (!got.sound || !right(got, row)) wrong.push(`${JSON.stringify(row)}: ${JSON.stringify(got)}`);
       }
       return { wrong, seen };
     };
@@ -243,6 +266,30 @@ describe("a drawer on rails as a printed part (PR #2985)", () => {
       const { wrong, seen } = measured(elsewhere.filter(([one]) => one === name), ({ front }) => Math.abs(front - 40) < 0.01);
       expect(wrong).toEqual([]);
       expect(seen).toBeGreaterThanOrEqual(least);
+    });
+    it("ends below it in very shallow boxes too, and stays as high as the box for one elsewhere", () => {
+      const { wrong, seen } = measured(shallow, ({ front, over }) => front < over);
+      expect(wrong).toEqual([]);
+      expect(seen).toBeGreaterThanOrEqual(24);
+      const other = measured(shallowElsewhere, ({ front }, [, , , place]) => Math.abs(front - place!.high!) < 0.01);
+      expect(other.wrong).toEqual([]);
+      expect(other.seen).toBeGreaterThanOrEqual(14);
+    });
+    it.each([45, 135, 225, 315])("ends below a hinge over it, and only below that one, in a box turned by %s degrees", (degrees) => {
+      let over = 0;
+      const { wrong, seen } = measured(diagonal.filter(([, , , place]) => place!.degrees === degrees), (got) => {
+        if (got.hingeOver) over += 1;
+        return got.hingeOver ? got.front < got.over : Math.abs(got.front - 40) < 0.01;
+      });
+      expect(wrong).toEqual([]);
+      expect(seen).toBe(8);
+      expect(over).toBe(2);
+    });
+    it("stays where it was for a drawer of a saved design, made up to 1.212.0", () => {
+      const front = { hinge: true, hingeSide: "front", hingeStyle: "flush" } as const;
+      const low = run(["round4", 60, front, { high: 15 }], 1);
+      const turned = run(["sharp", 60, { ...front, hingeSide: "right" }, { degrees: 135 }], 1);
+      expect([low, turned]).toEqual([expect.objectContaining({ front: expect.closeTo(15, 2) }), expect.objectContaining({ front: expect.closeTo(40, 2), hingeOver: true })]);
     });
   });
 

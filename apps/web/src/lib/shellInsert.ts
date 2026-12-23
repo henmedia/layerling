@@ -65,8 +65,9 @@ export const SHELL_INSERT_LID_ROOM = 4.5;
 export const SHELL_INSERT_ROOF_ROOM = 1;
 /**
  * How an insert is worked out, kept with it (`insertFor.rule`): made again for its box, it is made as it was the first
- * time, so a saved design keeps its inserts as they are. From 2 on its plate is whole at every height of the box, up to
- * 1.212.0 (no rule kept) about every other one was 0.4 mm thick instead of 0.8.
+ * time, so a saved design keeps its inserts as they are. From 2 on its plate is whole at every height of the box (up to
+ * 1.212.0, with no rule kept, about every other one was 0.4 mm thick instead of 0.8), and a drawer's front ends below a
+ * hinge in the edge over it in very shallow boxes and in boxes turned to an exact diagonal as well.
  */
 export const SHELL_INSERT_RULE = 2;
 /** The insert's own wall stands at least this high over its plate, in mm; lower, it is left out. */
@@ -157,6 +158,8 @@ const HARDWARE_TOUCH = 0.05;
 const HARDWARE_ASIDE = 1;
 /** The heights an insert is cut at are rounded to a thousandth: one this close to the plate's top is the plate's top, in mm. */
 const HEIGHT_ROUNDED = 1e-3;
+/** How near to equal the two parts of a direction are where a box stands turned by 45 degrees, or that and quarters. */
+const DIAGONAL = 1e-4;
 /** How finely the floor and the dividers' top are found, in mm. */
 const FOUND = 0.02;
 
@@ -354,7 +357,7 @@ function drawerFront(runtime: ManifoldToplevel, keep: Keep, kind: ShellInsertFro
  * a new insert, and what an insert made before keeps (none up to 1.212.0).
  */
 export function shellInsertForSolids(runtime: ManifoldToplevel, divided: ManifoldSolid, smooth: ManifoldSolid, options: { play?: number; plate?: number; also?: ManifoldSolid | null; hardware?: ManifoldSolid | null; lidPosts?: boolean; edgeHinges?: readonly ShellSide[]; wall?: number; lidRoom?: number; plain?: boolean; height?: number; seat?: number; knob?: ShellInsertKnobKind; knobSize?: number; rails?: ShellRailKind; railSize?: number; front?: ShellInsertFrontKind; rule?: number } = {}): ShellInsertResult {
-  const wholePlate = (options.rule ?? 0) >= 2;
+  const today = (options.rule ?? 0) >= 2;
   const play = Math.min(MAX_SHELL_INSERT_PLAY, Math.max(MIN_SHELL_INSERT_PLAY, options.play ?? SHELL_INSERT_PLAY));
   const plate = Math.max(0.4, options.plate ?? SHELL_INSERT_PLATE);
   const wall = Math.max(0, options.wall ?? SHELL_INSERT_WALL);
@@ -622,6 +625,11 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
         const outside = square(keep(box.trimByPlane([0, 0, 1], floor)), [0, 0, -angle]).boundingBox();
         const edge = square(cutAt(rim), -angle).bounds().min[1];
         const side: ShellSide = Math.abs(outX) > Math.abs(outY) ? (outX > 0 ? "right" : "left") : outY > 0 ? "back" : "front";
+        // On an exact diagonal the last digit decides which of two sides the lid took this one for (`slideBoxTurn`): either
+        // name may be the hinge's, and where the hinge is says whether it is over the drawer.
+        const diagonal = today && Math.abs(Math.abs(outX) - Math.abs(outY)) < DIAGONAL;
+        const names: ShellSide[] = diagonal ? [outX > 0 ? "right" : "left", outY > 0 ? "back" : "front"] : [side];
+        const hinged = names.some((name) => options.edgeHinges?.includes(name));
         const inEdge: { min: readonly number[]; max: readonly number[] }[] = [];
         for (const piece of square(keep(lidParts.trimByPlane([0, 0, 1], floor)), [0, 0, -angle]).decompose().map((part) => keep(part))) {
           const { min, max } = piece.boundingBox();
@@ -629,11 +637,13 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
           // A post in a corner, for a magnet or a screw, stands behind the front without being in its way.
           const post = options.lidPosts && min[2] < (floor + top) / 2 && min[1] >= outside.min[1] - HARDWARE_TOUCH && (min[0] - reach.min[0] <= HARDWARE_ASIDE) !== (reach.max[0] - max[0] <= HARDWARE_ASIDE);
           if (!post && min[1] < edge - HARDWARE_TOUCH) frontTop = Math.min(frontTop, min[2] - SHELL_INSERT_ROOF_ROOM);
-          else if (options.edgeHinges?.includes(side) && min[1] < edge + HARDWARE_ASIDE && min[2] > (floor + top) / 2) inEdge.push({ min, max });
+          // In a very shallow box the knuckles reach down past the middle: they are known by their upper end.
+          else if (hinged && min[1] < edge + HARDWARE_ASIDE && (today ? !post && max[2] > (floor + top) / 2 : min[2] > (floor + top) / 2)) inEdge.push({ min, max });
         }
-        // A hinge in the front's own edge: its knuckles together run along that edge.
+        // A hinge in the front's own edge: its knuckles together run along that edge. Of one in the edge beside it only the
+        // knuckle in the corner is near.
         const reaching = (axis: 0 | 1) => Math.max(...inEdge.map(({ max }) => max[axis])) - Math.min(...inEdge.map(({ min }) => min[axis]));
-        if (inEdge.length && reaching(0) >= reaching(1)) frontTop = Math.min(frontTop, ...inEdge.map(({ min }) => min[2] - SHELL_INSERT_ROOF_ROOM));
+        if (inEdge.length > (diagonal ? 1 : 0) && reaching(0) >= reaching(1)) frontTop = Math.min(frontTop, ...inEdge.map(({ min }) => min[2] - SHELL_INSERT_ROOF_ROOM));
         if (frontTop - floor < plate + MIN_INSERT_WALL_HEIGHT) return { error: "tooSmall" };
       }
     }
@@ -739,7 +749,7 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
       // Above the plate: the dividers, and round them the insert's own wall, a ring along its outline, as far up as it goes.
       const ring = rimmed && upper <= rimTop + 1e-6 ? keep(outline.subtract(keep(outline.offset(-wall, "Miter", 2, 48)))) : null;
       const standing = section ? keep(outline.intersect(section)) : null;
-      const area = upper <= floor + plate + (wholePlate ? HEIGHT_ROUNDED : 1e-6) ? outline : ring && standing ? keep(standing.add(ring)) : ring ?? standing;
+      const area = upper <= floor + plate + (today ? HEIGHT_ROUNDED : 1e-6) ? outline : ring && standing ? keep(standing.add(ring)) : ring ?? standing;
       if (!area || area.area() < 0.01) return;
       slabs.push(prism(area, low, upper));
       outlines.push({ low, outline });
