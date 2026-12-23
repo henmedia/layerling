@@ -68,7 +68,7 @@ At the left edge is a narrow bar. Every button, from the top, at a glance; the b
 | {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | A sketch from the outline of a face you click |  |
 | {{icon:scan}} | {{ui:camera.sketchFromOutline}} | A sketch from the outline of the selection |  |
 | {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | Turns the view square onto the workplane | [[P]] |
-| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Hides the workplane on a face (only while it lies on one) |  |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Hides the workplane on a face (only while it is not in its normal place on the base plate) |  |
 | {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Puts the workplane back on the base plate (only while it is not in its normal place there) | [[Alt]]+[[W]] |
 | {{icon:slice}} | {{ui:camera.sectionView}} | Cuts the view open to look inside |  |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Measures between points and edges |  |

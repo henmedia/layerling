@@ -68,7 +68,7 @@ summary: 在場景中移動、正對著觀察，以及把新形狀放到任何�
 | {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | 從點擊的面的輪廓產生草圖 |  |
 | {{icon:scan}} | {{ui:camera.sketchFromOutline}} | 從選取物件的輪廓產生草圖 |  |
 | {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | 把視圖正對工作平面 | [[P]] |
-| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | 隱藏面上的工作平面（僅當它位於面上時） |  |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | 隱藏面上的工作平面（僅當它不在底板上的正常位置時） |  |
 | {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | 把工作平面放回底板（僅當它不在底板上的正常位置時） | [[Alt]]+[[W]] |
 | {{icon:slice}} | {{ui:camera.sectionView}} | 剖開視圖查看內部 |  |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | 測量點和邊之間的距離 |  |

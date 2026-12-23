@@ -68,7 +68,7 @@ La marginea din stânga se află o bară îngustă. Fiecare buton, de sus în jo
 | {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | O schiță din conturul unei fețe pe care faci clic |  |
 | {{icon:scan}} | {{ui:camera.sketchFromOutline}} | O schiță din conturul selecției |  |
 | {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | Întoarce vizualizarea perpendicular pe planul de lucru | [[P]] |
-| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Ascunde planul de lucru de pe o față (doar cât timp se află pe una) |  |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Ascunde planul de lucru de pe o față (doar cât timp nu se află la locul lui obișnuit pe placa de bază) |  |
 | {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Pune planul de lucru la loc pe placa de bază (doar cât timp nu se află acolo la locul lui obișnuit) | [[Alt]]+[[W]] |
 | {{icon:slice}} | {{ui:camera.sectionView}} | Taie vizualizarea pentru a privi înăuntru |  |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Măsoară între puncte și muchii |  |

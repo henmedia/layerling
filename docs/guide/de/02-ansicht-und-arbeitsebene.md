@@ -68,7 +68,7 @@ Am linken Rand liegt eine schmale Leiste. Alle ihre Knöpfe von oben nach unten 
 | {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | Eine Skizze aus dem Umriss einer angeklickten Fläche |  |
 | {{icon:scan}} | {{ui:camera.sketchFromOutline}} | Eine Skizze aus dem Umriss der Auswahl |  |
 | {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | Dreht die Ansicht gerade auf die Arbeitsebene | [[P]] |
-| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Blendet die Arbeitsebene auf einer Fläche aus (nur solange sie auf einer liegt) |  |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Blendet die Arbeitsebene auf einer Fläche aus (nur solange sie nicht an ihrem normalen Platz auf der Grundplatte liegt) |  |
 | {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Legt die Arbeitsebene zurück auf die Grundplatte (nur solange sie dort nicht an ihrem normalen Platz liegt) | [[Alt]]+[[W]] |
 | {{icon:slice}} | {{ui:camera.sectionView}} | Schneidet die Ansicht auf, um hineinzuschauen |  |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Misst zwischen Punkten und Kanten |  |

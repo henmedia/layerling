@@ -68,7 +68,7 @@ Ob levem robu je ozka vrstica. Vsi njeni gumbi od zgoraj navzdol na en pogled; g
 | {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | Skica iz obrisa ploskve, ki jo kliknete |  |
 | {{icon:scan}} | {{ui:camera.sketchFromOutline}} | Skica iz obrisa izbire |  |
 | {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | Obrne pogled naravnost na delovno ravnino | [[P]] |
-| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Skrije delovno ravnino na ploskvi (samo dokler leži na njej) |  |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Skrije delovno ravnino na ploskvi (samo kadar ni na svojem običajnem mestu na osnovni plošči) |  |
 | {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Vrne delovno ravnino na osnovno ploščo (samo kadar tam ni na svojem običajnem mestu) | [[Alt]]+[[W]] |
 | {{icon:slice}} | {{ui:camera.sectionView}} | Prereže pogled, da pogledate noter |  |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Meri med točkami in robovi |  |

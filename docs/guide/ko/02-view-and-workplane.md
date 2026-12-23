@@ -68,7 +68,7 @@ summary: 화면을 이동하고, 정면에서 바라보며, 원하는 면 위에
 | {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | 클릭한 면의 윤곽선으로 새 스케치를 시작합니다 |  |
 | {{icon:scan}} | {{ui:camera.sketchFromOutline}} | 선택한 개체의 윤곽선으로 새 스케치를 시작합니다 |  |
 | {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | 작업 평면을 정면으로 바라보도록 화면을 돌립니다 | [[P]] |
-| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | 면 위에 놓인 작업 평면을 숨깁니다 (면 위에 놓여 있을 때만 표시) |  |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | 면 위에 놓인 작업 평면을 숨깁니다 (기본 플레이트의 원래 위치에 있지 않을 때만 표시) |  |
 | {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | 작업 평면을 기본 플레이트로 되돌립니다 (기본 플레이트의 원래 위치에 있지 않을 때만 표시) | [[Alt]]+[[W]] |
 | {{icon:slice}} | {{ui:camera.sectionView}} | 내부를 들여다볼 수 있도록 단면을 잘라 봅니다 |  |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | 점과 모서리 사이의 거리를 측정합니다 |  |

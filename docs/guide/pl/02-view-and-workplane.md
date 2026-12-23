@@ -68,7 +68,7 @@ Przy lewej krawędzi jest wąski pasek. Wszystkie jego przyciski od góry na jed
 | {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | Szkic z obrysu klikniętej ściany |  |
 | {{icon:scan}} | {{ui:camera.sketchFromOutline}} | Szkic z obrysu zaznaczenia |  |
 | {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | Obraca widok prosto na płaszczyznę roboczą | [[P]] |
-| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Ukrywa płaszczyznę roboczą na ścianie (tylko gdy na niej leży) |  |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Ukrywa płaszczyznę roboczą na ścianie (tylko gdy nie jest na swoim zwykłym miejscu na płycie bazowej) |  |
 | {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Odkłada płaszczyznę roboczą z powrotem na płytę (tylko gdy nie jest tam na swoim zwykłym miejscu) | [[Alt]]+[[W]] |
 | {{icon:slice}} | {{ui:camera.sectionView}} | Rozcina widok, by zajrzeć do środka |  |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Mierzy między punktami i krawędziami |  |

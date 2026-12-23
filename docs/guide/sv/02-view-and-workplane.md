@@ -68,7 +68,7 @@ Vid vänsterkanten finns ett smalt fält. Alla dess knappar uppifrån och ned i 
 | {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | En skiss från konturen av en yta du klickar på |  |
 | {{icon:scan}} | {{ui:camera.sketchFromOutline}} | En skiss från markeringens kontur |  |
 | {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | Vrider vyn rakt mot arbetsytan | [[P]] |
-| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Döljer arbetsytan på en yta (bara medan den ligger på en) |  |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Döljer arbetsytan på en yta (bara medan den inte ligger på sin vanliga plats på grundplattan) |  |
 | {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Lägger tillbaka arbetsytan på grundplattan (bara medan den inte ligger på sin vanliga plats där) | [[Alt]]+[[W]] |
 | {{icon:slice}} | {{ui:camera.sectionView}} | Skär upp vyn för att titta in |  |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Mäter mellan punkter och kanter |  |

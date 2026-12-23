@@ -68,7 +68,7 @@ summary: תנועה בסצנה, מבט ישר על הגוף, והנחת צורו
 | {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | סקיצה מקו המתאר של פאה שלוחצים עליה |  |
 | {{icon:scan}} | {{ui:camera.sketchFromOutline}} | סקיצה מקו המתאר של הבחירה |  |
 | {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | מסובב את התצוגה ישר אל מישור העבודה | [[P]] |
-| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | מסתיר את מישור העבודה שעל פאה (רק כשהוא מונח על פאה) |  |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | מסתיר את מישור העבודה שעל פאה (רק כשהוא אינו במקומו הרגיל על משטח ההדפסה) |  |
 | {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | מחזיר את מישור העבודה אל משטח ההדפסה (רק כשהוא אינו במקומו הרגיל שם) | [[Alt]]+[[W]] |
 | {{icon:slice}} | {{ui:camera.sectionView}} | פותח את התצוגה בחתך כדי להסתכל פנימה |  |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | מודד בין נקודות וקצוות |  |

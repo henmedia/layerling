@@ -68,7 +68,7 @@ U levého okraje je úzká lišta. Všechna její tlačítka shora dolů na jede
 | {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | Skica z obrysu plochy, na kterou klepnete |  |
 | {{icon:scan}} | {{ui:camera.sketchFromOutline}} | Skica z obrysu výběru |  |
 | {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | Natočí pohled kolmo na pracovní rovinu | [[P]] |
-| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Skryje pracovní rovinu na ploše (jen když na nějaké leží) |  |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Skryje pracovní rovinu na ploše (jen když není na svém obvyklém místě na základní desce) |  |
 | {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Vrátí pracovní rovinu na základní desku (jen když tam není na svém obvyklém místě) | [[Alt]]+[[W]] |
 | {{icon:slice}} | {{ui:camera.sectionView}} | Rozřízne pohled, aby šlo nahlédnout dovnitř |  |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Měří mezi body a hranami |  |

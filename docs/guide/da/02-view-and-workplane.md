@@ -68,7 +68,7 @@ Ved venstre kant sidder en smal bjælke. Alle dens knapper oppefra og ned på é
 | {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | En skitse fra omridset af en flade, du klikker på |  |
 | {{icon:scan}} | {{ui:camera.sketchFromOutline}} | En skitse fra omridset af markeringen |  |
 | {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | Drejer visningen lige ind på arbejdsplanet | [[P]] |
-| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Skjuler arbejdsplanet på en flade (kun mens det ligger på en) |  |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Skjuler arbejdsplanet på en flade (kun mens det ikke ligger på sin normale plads på grundpladen) |  |
 | {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Lægger arbejdsplanet tilbage på grundpladen (kun mens det ikke ligger på sin normale plads dér) | [[Alt]]+[[W]] |
 | {{icon:slice}} | {{ui:camera.sectionView}} | Skærer visningen op for at se ind |  |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Måler mellem punkter og kanter |  |

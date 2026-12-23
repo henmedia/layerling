@@ -68,7 +68,7 @@ summary: การเลื่อนดูรอบฉาก การมอง�
 | {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | สร้างสเกตช์จากเส้นขอบของพื้นผิวที่คลิก |  |
 | {{icon:scan}} | {{ui:camera.sketchFromOutline}} | สร้างสเกตช์จากเส้นขอบของสิ่งที่เลือก |  |
 | {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | หมุนมุมมองให้ตั้งฉากตรงกับระนาบทำงาน | [[P]] |
-| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | ซ่อนระนาบทำงานที่วางอยู่บนพื้นผิว (แสดงเฉพาะเมื่อวางอยู่บนพื้นผิว) |  |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | ซ่อนระนาบทำงานที่วางอยู่บนพื้นผิว (แสดงเฉพาะเมื่อไม่ได้อยู่ในตำแหน่งปกติบนแผ่นฐาน) |  |
 | {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | ย้ายระนาบทำงานกลับไปยังฐานพิมพ์หลัก (แสดงเฉพาะเมื่อไม่ได้อยู่ในตำแหน่งปกติบนฐานนั้น) | [[Alt]]+[[W]] |
 | {{icon:slice}} | {{ui:camera.sectionView}} | ตัดผ่ามุมมองเพื่อดูด้านใน |  |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | วัดระยะระหว่างจุดและขอบ |  |

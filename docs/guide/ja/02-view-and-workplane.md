@@ -68,7 +68,7 @@ summary: シーンの中を動きまわったり、まっすぐ正面から見�
 | {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | クリックした面の輪郭からスケッチを作ります |  |
 | {{icon:scan}} | {{ui:camera.sketchFromOutline}} | 選択したものの輪郭からスケッチを作ります |  |
 | {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | 作業平面をまっすぐ正面から見る向きに回します | [[P]] |
-| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | 面の上にある作業平面をかくします（面の上にあるときだけ） |  |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | 面の上にある作業平面をかくします（ベースプレートのいつもの位置にないときだけ） |  |
 | {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | 作業平面をベースプレートにもどします（ベースプレートのいつもの位置にないときだけ） | [[Alt]]+[[W]] |
 | {{icon:slice}} | {{ui:camera.sectionView}} | ビューを切り開いて中を見ます |  |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | 点やエッジのあいだの距離を測ります |  |

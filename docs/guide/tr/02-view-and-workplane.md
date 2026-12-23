@@ -68,7 +68,7 @@ Sol kenarda dar bir çubuk vardır. En üstten itibaren her düğmeye bir bakı�
 | {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | Tıkladığınız bir yüzeyin dış hatlarından çizim oluşturur |  |
 | {{icon:scan}} | {{ui:camera.sketchFromOutline}} | Seçimin dış hatlarından çizim oluşturur |  |
 | {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | Görünümü çalışma düzlemine dik çevirir | [[P]] |
-| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Bir yüzeydeki çalışma düzlemini gizler (yalnızca bir yüzey üzerinde dururken) |  |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Bir yüzeydeki çalışma düzlemini gizler (yalnızca taban plakasındaki olağan yerinde değilken) |  |
 | {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Çalışma düzlemini taban plakasına geri koyar (yalnızca oradaki olağan yerinde değilken) | [[Alt]]+[[W]] |
 | {{icon:slice}} | {{ui:camera.sectionView}} | İçini görmek için görünümü kesit olarak açar |  |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Noktalar ve kenarlar arasını ölçer |  |

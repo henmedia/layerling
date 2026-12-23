@@ -68,7 +68,7 @@ Di pinggir kiri terdapat bar yang sempit. Setiap butang, dari atas, sepintas lal
 | {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | Lakaran daripada garis luar muka yang anda klik |  |
 | {{icon:scan}} | {{ui:camera.sketchFromOutline}} | Lakaran daripada garis luar pilihan |  |
 | {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | Memutar paparan tepat menghadap satah kerja | [[P]] |
-| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Menyembunyikan satah kerja pada suatu muka (hanya semasa ia berada di atas satu muka) |  |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Menyembunyikan satah kerja pada suatu muka (hanya semasa ia tidak berada di tempat biasanya pada plat asas) |  |
 | {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Mengembalikan satah kerja ke plat asas (hanya semasa ia tidak berada di tempat biasanya di situ) | [[Alt]]+[[W]] |
 | {{icon:slice}} | {{ui:camera.sectionView}} | Memotong paparan supaya terbuka untuk melihat ke dalam |  |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Mengukur antara titik dan tepi |  |

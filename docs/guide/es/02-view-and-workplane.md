@@ -68,7 +68,7 @@ En el borde izquierdo hay una barra estrecha. Todos sus botones, de arriba abajo
 | {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | Un boceto del contorno de una cara en la que haces clic |  |
 | {{icon:scan}} | {{ui:camera.sketchFromOutline}} | Un boceto del contorno de la selección |  |
 | {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | Gira la vista de frente al plano de trabajo | [[P]] |
-| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Oculta el plano de trabajo sobre una cara (solo mientras está en una) |  |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Oculta el plano de trabajo sobre una cara (solo mientras no está en su sitio normal sobre la placa base) |  |
 | {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Devuelve el plano de trabajo a la placa base (solo mientras no está en su sitio normal sobre ella) | [[Alt]]+[[W]] |
 | {{icon:slice}} | {{ui:camera.sectionView}} | Abre la vista en corte para mirar dentro |  |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Mide entre puntos y aristas |  |

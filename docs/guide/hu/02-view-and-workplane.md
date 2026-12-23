@@ -68,7 +68,7 @@ A bal szélen egy keskeny sáv van. Minden gombja fentről lefelé egy pillantá
 | {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | Vázlat egy rákattintott lap körvonalából |  |
 | {{icon:scan}} | {{ui:camera.sketchFromOutline}} | Vázlat a kijelölés körvonalából |  |
 | {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | A nézetet egyenesen a munkasíkra fordítja | [[P]] |
-| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Elrejti a lapon lévő munkasíkot (csak amíg lapon van) |  |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Elrejti a lapon lévő munkasíkot (csak amíg nincs a szokásos helyén az alaplapon) |  |
 | {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | A munkasíkot visszateszi az alaplapra (csak amíg nincs ott a szokásos helyén) | [[Alt]]+[[W]] |
 | {{icon:slice}} | {{ui:camera.sectionView}} | Felvágja a nézetet, hogy belenézhess |  |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Pontok és élek között mér |  |

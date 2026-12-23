@@ -68,7 +68,7 @@ summary: التنقل حول المشهد، النظر مباشرة، ووضع �
 | {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | رسم تخطيطي من محيط وجه تنقر عليه |  |
 | {{icon:scan}} | {{ui:camera.sketchFromOutline}} | رسم تخطيطي من الحد الخارجي للتحديد |  |
 | {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | يدير العرض مباشرة نحو سطح العمل | [[P]] |
-| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | يخفي سطح العمل على وجه (فقط ما دام على وجه) |  |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | يخفي سطح العمل على وجه (فقط ما دام في غير موضعه المعتاد على اللوح الأساسي) |  |
 | {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | يعيد سطح العمل إلى اللوح الأساسي (فقط ما دام في غير موضعه المعتاد هناك) | [[Alt]]+[[W]] |
 | {{icon:slice}} | {{ui:camera.sectionView}} | يقطع العرض لرؤية الداخل |  |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | يقيس بين النقاط والحواف |  |

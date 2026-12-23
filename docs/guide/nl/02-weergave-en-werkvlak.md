@@ -68,7 +68,7 @@ Aan de linkerrand staat een smalle balk. Alle knoppen, van boven naar beneden, i
 | {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | Een schets uit de omtrek van een aangeklikt vlak |  |
 | {{icon:scan}} | {{ui:camera.sketchFromOutline}} | Een schets uit de omtrek van de selectie |  |
 | {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | Draait het beeld recht op het werkvlak | [[P]] |
-| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Verbergt het werkvlak op een vlak (alleen zolang het op een vlak ligt) |  |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Verbergt het werkvlak op een vlak (alleen zolang het niet op zijn normale plek op de grondplaat ligt) |  |
 | {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Legt het werkvlak terug op de grondplaat (alleen zolang het daar niet op zijn normale plek ligt) | [[Alt]]+[[W]] |
 | {{icon:slice}} | {{ui:camera.sectionView}} | Snijdt het beeld open om naar binnen te kijken |  |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Meet tussen punten en randen |  |

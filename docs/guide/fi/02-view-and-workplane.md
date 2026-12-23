@@ -68,7 +68,7 @@ Vasemmassa reunassa on kapea palkki. Kaikki painikkeet ylhäältä alkaen yhdell
 | {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | Luonnos napsauttamasi pinnan ääriviivasta |  |
 | {{icon:scan}} | {{ui:camera.sketchFromOutline}} | Luonnos valinnan ääriviivasta |  |
 | {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | Kääntää näkymän suoraan työtasoa kohti | [[P]] |
-| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Piilottaa pinnalla olevan työtason (vain silloin, kun se on pinnalla) |  |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Piilottaa pinnalla olevan työtason (vain silloin, kun se ei ole tavallisella paikallaan perusalustalla) |  |
 | {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Palauttaa työtason perusalustalle (vain silloin, kun se ei ole siellä tavallisella paikallaan) | [[Alt]]+[[W]] |
 | {{icon:slice}} | {{ui:camera.sectionView}} | Leikkaa näkymän auki sisälle katsomista varten |  |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Mittaa pisteiden ja särmien välejä |  |

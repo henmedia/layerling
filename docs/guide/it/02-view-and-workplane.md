@@ -68,7 +68,7 @@ Sul bordo sinistro c’è una barra stretta. Tutti i suoi pulsanti, dall’alto 
 | {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | Uno schizzo dal contorno di una faccia cliccata |  |
 | {{icon:scan}} | {{ui:camera.sketchFromOutline}} | Uno schizzo dal contorno della selezione |  |
 | {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | Gira la vista dritta sul piano di lavoro | [[P]] |
-| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Nasconde il piano di lavoro su una faccia (solo mentre è su una faccia) |  |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Nasconde il piano di lavoro su una faccia (solo mentre non è nella sua posizione normale sulla piastra di base) |  |
 | {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Riporta il piano di lavoro sulla piastra di base (solo mentre non è già lì nella sua posizione normale) | [[Alt]]+[[W]] |
 | {{icon:slice}} | {{ui:camera.sectionView}} | Apre la vista in sezione per guardare dentro |  |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Misura tra punti e spigoli |  |

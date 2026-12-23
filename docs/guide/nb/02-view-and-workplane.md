@@ -68,7 +68,7 @@ Langs venstre kant sitter en smal linje. Her er alle knappene ovenfra og ned på
 | {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | En skisse fra omrisset til en flate du klikker på |  |
 | {{icon:scan}} | {{ui:camera.sketchFromOutline}} | En skisse fra omrisset til utvalget |  |
 | {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | Dreier visningen rett mot arbeidsplanet | [[P]] |
-| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Skjuler arbeidsplanet på en flate (bare mens det ligger på én) |  |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Skjuler arbeidsplanet på en flate (bare mens det ikke ligger på sin vanlige plass på grunnplaten) |  |
 | {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Setter arbeidsplanet tilbake på grunnplaten (bare mens det ikke ligger på sin vanlige plass der) | [[Alt]]+[[W]] |
 | {{icon:slice}} | {{ui:camera.sectionView}} | Skjærer visningen åpen for å se innvendig |  |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Måler mellom punkter og kanter |  |
