@@ -154,7 +154,7 @@ import { deleteDesignThumbnail, loadDesignThumbnails, saveDesignThumbnail } from
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE, normalizeSnapGrid, normalizeWorkspaceSettings, readWorkspaceDefault, workplaneSettingsFingerprint } from "@/lib/workplaneSettings";
 import type { GridSize, ProjectAsset, ProjectAttachment, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { attachmentsFingerprint } from "@/lib/projectAttachments";
-import { designPartsOf, serverDesignParts, serverPartsLimitText, type PackedDesignParts, type ServerDesignParts } from "@/lib/serverDesignParts";
+import { designPartsOf, serverDesignParts, serverFilesChanged, serverPartsLimitText, type PackedDesignParts, type ServerDesignParts } from "@/lib/serverDesignParts";
 import { useHeightColoursQuestion } from "@/components/HeightColoursQuestion";
 
 type AppView = "dashboard" | "editor";
@@ -1769,13 +1769,13 @@ export default function Home() {
    * The card of a server design with the file name, folder and revision its working copy here has once a save or
    * rename still on its way is done (Antigravity round 35). Read before that, a card fetched the older file, or asked
    * for a revision or a name the file no longer has. `workingId` is the working copy, if there is one.
-   * `alsoOwed`: a change the open editor has not packed yet as well.
+   * `alsoOwed`: a change the open editor has not packed yet as well, if it can go now.
    */
   const settledSharedCard = async (sharedProject: SharedProject, alsoOwed = false) => {
     const where = sharedProject.path ?? "";
     const working = projectsRef.current.find((project) => project.sharedProject?.fileName === sharedProject.fileName && (project.sharedProject?.path ?? "") === where);
     if (!working) return { live: sharedProject, workingId: null as string | null };
-    if (alsoOwed) await serverPartsOf(working.id).savesDone();
+    if (alsoOwed) await serverPartsOf(working.id).settled();
     // A step can be queued behind the one waited for; a few rounds, so steady autosaves cannot hold the card for ever.
     for (let round = 0; round < 8 && sharedSavesRef.current[working.id]; round += 1) {
       await sharedSavesRef.current[working.id]?.catch(() => undefined);
@@ -2239,10 +2239,8 @@ export default function Home() {
       if (event.key !== PROJECTS_STORAGE_KEY) return;
       projectsJsonRef.current = event.newValue ?? "[]";
       const next = withStoredThumbnails(readProjects(), knownDesignThumbnails);
-      // Another tab has written the server file: what it holds beside the bodies is not known here any more.
-      for (const { id, sharedProject } of projectsRef.current) {
-        if (sharedProject && next.find((project) => project.id === id)?.sharedProject?.revision !== sharedProject.revision) serverPartsOf(id).forget();
-      }
+      // Another tab has written the server file, or tied the design to another one or to none: what it holds beside the bodies is not known here any more.
+      for (const id of serverFilesChanged(projectsRef.current, next)) serverPartsOf(id).forget();
       setProjects(next);
       if (next.some((project) => !project.thumbnailUrl)) {
         void loadDesignThumbnails().then((thumbnails) => {
@@ -2929,7 +2927,8 @@ export default function Home() {
         : undefined;
       const limit = sharedProject && serverPartsLimit(existing?.id, restored);
       if (existing && limit) {
-        // Nothing is taken over, the older revision included: the server refuses the next save, so none goes over its file.
+        // Nothing is taken over, the older revision included, and no automatic save goes until the design is opened again.
+        serverPartsOf(existing.id).full = true;
         const message = `${serverPartsLimitText(limit)} ${t("status.serverSaveStopped")}`;
         setDashboardNotice(message);
         setOpenedMessage({ projectId: existing.id, text: message, wrong: true });
@@ -2978,7 +2977,7 @@ export default function Home() {
       // A file opened as a new design goes where new designs go; a server design is there already.
       const { project: placed, problem } = sharedProject || existing ? { project } : await placeNewDesignRef.current(project);
       if (placed.sharedProject && !sharedProject) void refreshSharedProjects();
-      if (sharedProject) serverPartsOf(project.id).came(entry.history, designPartsOf(entry));
+      if (sharedProject) serverPartsOf(project.id).came(entry);
       setProjectShapesById((current) => ({ ...current, [project.id]: entry }));
       // Saving later writes into the file it came from (#251).
       if (fileHandle) rememberLylFile(project.id, fileHandle, lylFileStamp(file));
@@ -3441,7 +3440,7 @@ export default function Home() {
       }
       markEntryStored(entry, await saveProjectShapes(project.id, entry, projectShapeSaveContext(project)));
       clearUnsavedProject(project.id, writeRevision);
-      if (project.id === activeProjectIdRef.current) serverPartsOf(project.id).came(entry.history, designPartsOf(entry));
+      if (project.id === activeProjectIdRef.current) serverPartsOf(project.id).came(entry);
       setProjectShapesById((current) => ({ ...current, [project.id]: entry }));
       updateProjectsNow((current) => current.some((candidate) => candidate.id === project.id)
         ? current.map((candidate) => (candidate.id === project.id ? project : candidate))
@@ -3494,9 +3493,12 @@ export default function Home() {
       const own = activeProject.sharedProject;
       // An automatic save meant for a server file after "Take into browser" unbound it must not recreate the deleted
       // file with If-None-Match: "*" and re-bind the local design back to the server.
+      const outdated = Boolean(packed && serverPartsOf(projectId).outdated(packed));
       if (targetFileName && !detached && !own) {
         failure = new Error(t("status.sharedNoProject"));
-        failure.conflict = true;
+        // Packed before that: nobody else changed anything, and the design is not stopped by it.
+        failure.outdated = outdated;
+        failure.conflict = !outdated;
         return undefined;
       }
       const meantFile = !detached && own && targetFileName && renamedAwayRef.current[projectId]?.has(targetFileName) ? own.fileName : targetFileName;
@@ -3507,7 +3509,7 @@ export default function Home() {
         targetFileName: meantFile,
       });
       // Opened from the server again since this was packed: sent now, it would take from the file what came in then.
-      if (saveBackToSource && packed && serverPartsOf(projectId).outdated(packed)) {
+      if (saveBackToSource && outdated) {
         failure = new Error(t("status.serverSaveRetry"));
         failure.outdated = true;
         return undefined;

@@ -3,7 +3,7 @@ import { createLocalId } from "@/lib/localIds";
 import { ATTACHMENT_LIMITS, attachmentCountProblem, freeAttachmentName, type AttachmentProblem } from "@/lib/projectAttachments";
 import { NOTE_COUNT_LIMIT, notesForHistoryIndex, notesSignature } from "@/lib/workplaneNotes";
 import type { EditorHistoryEntry } from "@/lib/editorHistory";
-import type { ProjectAttachment, WorkplaneNote } from "@/types/layerling";
+import type { ProjectAsset, ProjectAttachment, WorkplaneNote, WorkplaneShape } from "@/types/layerling";
 
 /*
  * The attached files and the notes of a design on the server, where another computer may change them while the design is
@@ -122,57 +122,96 @@ export function designPartsOf(state: { attachments?: ProjectAttachment[]; histor
   return { attachments: state.attachments ?? [], notes: notesForHistoryIndex(state.history, state.historyIndex) };
 }
 
+/** The designs whose server file is another one, or another revision, in the second list than in the first; also none before or after. */
+export function serverFilesChanged(before: readonly TiedDesign[], after: readonly TiedDesign[]) {
+  const tied = (list: readonly TiedDesign[]) => new Map(list.map(({ id, sharedProject: file }) => [id, file ? JSON.stringify([file.path ?? "", file.fileName, file.revision]) : ""]));
+  const [first, second] = [tied(before), tied(after)];
+  return [...new Set([...first.keys(), ...second.keys()])].filter((id) => (first.get(id) ?? "") !== (second.get(id) ?? ""));
+}
+type TiedDesign = { id: string; sharedProject?: { fileName: string; revision: string; path?: string } };
+
+/** A design's state as the page hands it to the editor. */
+export type ServerDesignState = Parameters<typeof designPartsOf>[0] & { shapes: WorkplaneShape[]; assets?: ProjectAsset[] };
 export type ServerDesignParts = ReturnType<typeof serverDesignParts>;
 /** Goes along with what a save packs (`packing`). */
 export type PackedDesignParts = ReturnType<ServerDesignParts["packing"]>;
+/** The state from the server file an editor stands on. Compared by identity. */
+export type ServerOpening = { readonly opening: true };
 
 export function serverDesignParts() {
+  const newOpening = (): ServerOpening => ({ opening: true });
   // Null: not known. The editor opened the browser's copy after a reload, or another tab has written the file since.
   let base: Contents | null = null;
-  // A state from the server file that the editor has not taken yet, with the history it came with to know it by.
-  let arrived: { history: unknown; parts: DesignParts } | null = null;
-  let openings = 0;
+  // A state from the server file that the editor has not taken yet.
+  let arrived: ServerDesignState | null = null;
+  let latest = newOpening();
+  const onTheirWay = new Set<Promise<void>>();
   const own = {
-    /** Set by the open editor: whether it has a change that is still to go into the server file. */
-    saveDue: () => false,
-    /** Saves being packed or sent, also of an editor taken down meanwhile. */
-    saving: 0,
-    /** Once there is neither, or after `limitMs`: a view in the background may never give the picture a save waits for. */
-    async savesDone(limitMs = 30_000) {
-      const until = Date.now() + limitMs;
-      while ((own.saving > 0 || own.saveDue()) && Date.now() < until) await new Promise((resolve) => setTimeout(resolve, 40));
+    /** Stopped at a limit: both sides together hold too much, and the message says that nothing is saved. */
+    full: false,
+    /** Set by the open editor: sends what it owes the server file now if that can go now, and ends with that save. */
+    sendOwed: null as (() => Promise<void> | undefined) | null,
+    /** A save is packed and sent from now on, also of an editor taken down meanwhile; the answer ends it. */
+    begin() {
+      let end = () => undefined as void;
+      const save = new Promise<void>((resolve) => { end = resolve; });
+      onTheirWay.add(save);
+      return () => {
+        onTheirWay.delete(save);
+        end();
+      };
+    },
+    /** Once the saves on their way are through, and after them the one still owed. Waits for nothing that cannot go. */
+    async settled() {
+      await Promise.all(onTheirWay);
+      await own.sendOwed?.();
+    },
+    /**
+     * Whether the automatic save may go: "later" is asked again, "no" waits for something else, a change or a new
+     * state. While a state from the server file waits nothing goes: the editor takes it first, bodies and all.
+     */
+    mayGo({ owed, stopped, opening, running, held, gone }: { owed: boolean; stopped: boolean; opening: ServerOpening | null; running: boolean; held: boolean; gone: boolean }) {
+      if (!owed || stopped || own.full || arrived || opening !== latest) return "no";
+      // Nobody drags in an editor that is gone; a hold left over there must not keep this asking for ever.
+      return running || (held && !gone) ? "later" : "now";
     },
     /** The limit the two would go past together, asked before anything is changed. */
     limitWith: (mine: DesignParts, theirs: DesignParts) => mergeParts(base, mine, theirs).limit,
-    /** A state from the server file goes to the editor. */
-    came(history: unknown, parts: DesignParts) {
-      arrived = { history, parts };
-      openings += 1;
+    /** A state from the server file goes to the editor. From now on no save goes that was packed without it. */
+    came(state: ServerDesignState) {
+      arrived = state;
+      latest = newOpening();
     },
-    waiting: () => arrived !== null,
-    cameWith: (history: unknown) => arrived !== null && arrived.history === history,
+    waiting: () => arrived,
+    /** An editor opens the design as the page has it. */
+    start() {
+      own.full = false;
+      return latest;
+    },
     /**
-     * What the editor holds from now on, null when no state from the server file waits. Past a limit the state goes on
-     * waiting, and no save goes over the server file.
+     * What the editor holds from now on, null when no state from the server file waits. Past a limit nothing is taken:
+     * the editor stays on the opening it had, and no save goes over the server file until the design is opened again.
      * `known`: what differs from the server is unsent here for sure; without a base it may as well have been removed there.
      */
     take(mine: DesignParts) {
       if (!arrived) return null;
-      const merged = mergeParts(base, mine, arrived.parts);
+      const theirs = designPartsOf(arrived);
+      const merged = mergeParts(base, mine, theirs);
       const known = base !== null;
-      if (merged.limit) return { ...merged, known };
-      if (known || !(merged.filesDiffer || merged.notesDiffer)) base = contentsOf(arrived.parts);
       arrived = null;
-      return { ...merged, known };
+      own.full = merged.limit !== null;
+      if (!merged.limit && (known || !(merged.filesDiffer || merged.notesDiffer))) base = contentsOf(theirs);
+      return { ...merged, known, opening: latest };
     },
     /** What a save packs, to be handed along with it. */
-    packing: (parts: DesignPartsList) => ({ parts, opening: arrived ? -1 : openings }),
-    /** Packed before the last state from the server file was taken: it lacks what that one brought and must not go over the file. */
-    outdated: (packed: { opening: number }) => packed.opening !== openings,
-    /** An upload went through: the file holds exactly what was packed. */
-    sent(packed: { parts: DesignPartsList }) {
-      base = contentsOf(packed.parts);
-      arrived = null;
+    packing: (parts: DesignPartsList, opening: ServerOpening | null) => ({ parts, opening }),
+    /** Packed without the last state from the server file: it lacks what that one brought and must not go over the file. */
+    outdated: (packed: { opening: ServerOpening | null }) => arrived !== null || packed.opening !== latest,
+    /** An upload went through: the file holds exactly what was packed. A state that waits is of an older file, and is merged as one nothing is known of. */
+    sent(packed: { parts: DesignPartsList; opening?: ServerOpening | null }) {
+      base = arrived ? null : contentsOf(packed.parts);
+      if (!arrived && packed.opening) latest = packed.opening;
+      own.full = false;
     },
     /** What the file holds is no longer known here. */
     forget() {
