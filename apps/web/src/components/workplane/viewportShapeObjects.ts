@@ -3035,6 +3035,9 @@ export function rebuildModifierEdges(
     state.modifierLayer.add(line);
   });
   setModifierEdgeHover(state, edges, hoverId, selectedIds, previewActive, failedIds);
+  // That one asks for a frame only where the pointer is or was on an edge. The edges come from the worker, long after the
+  // tool's own redraw: without a frame of their own they were not seen before the view moved.
+  state.needsRender = true;
 }
 
 /**
