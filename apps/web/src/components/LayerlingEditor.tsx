@@ -2896,12 +2896,12 @@ function cylinderWrappedShape(shape: WorkplaneShape, requestedDiameter: number, 
  * them, so the colour layers of a lithophane stay stacked and the letters of a sign stay in line. Each stays a body of
  * its own, with its colour. One that cannot be wrapped and nothing is.
  */
-function cylinderWrappedShapes(shapes: readonly WorkplaneShape[], requestedDiameter: number, inward: boolean, fullCircle = false, standing = false): WorkplaneShape[] | CylinderWrapError {
+export function cylinderWrappedShapes(shapes: readonly WorkplaneShape[], requestedDiameter: number, inward: boolean, fullCircle = false, standing = false, built?: ReadonlyMap<WorkplaneShape, MeshData>): WorkplaneShape[] | CylinderWrapError {
+  const meshes = shapes.map((shape) => built?.get(shape) ?? meshForShape(shape));
   if (shapes.length === 1) {
-    const wrapped = cylinderWrappedShape(shapes[0], requestedDiameter, inward, fullCircle, standing);
+    const wrapped = cylinderWrappedShape(shapes[0], requestedDiameter, inward, fullCircle, standing, meshes[0]);
     return typeof wrapped === "string" ? wrapped : [wrapped];
   }
-  const meshes = shapes.map((shape) => meshForShape(shape));
   const boxes = meshes.map((mesh) => meshWrapBounds(mesh));
   if (boxes.some((box) => !box)) return "empty";
   const frame = joinWrapBounds(boxes as CylinderWrapBounds[]);
@@ -2917,6 +2917,18 @@ function cylinderWrappedShapes(shapes: readonly WorkplaneShape[], requestedDiame
 
 /** From this many triangles on, wrapping takes long enough to say so first. */
 const WRAP_NOTICE_TRIANGLES = 20_000;
+
+/** The triangles of the bodies to wrap, and the meshes built to count them: a group takes seconds, so it is wrapped from that one. */
+export function trianglesToWrap(shapes: readonly WorkplaneShape[]) {
+  const built = new Map<WorkplaneShape, MeshData>();
+  let triangles = 0;
+  for (const shape of shapes) {
+    const known = shape.importedMesh?.triangleCount;
+    if (known === undefined) built.set(shape, meshForShape(shape));
+    triangles += known ?? built.get(shape)?.faces.length ?? 0;
+  }
+  return { triangles, built };
+}
 
 function canWrapAroundCylinder(shape: WorkplaneShape | null | undefined) {
   // A shape that is wrapped already is a mesh of the wrapped thing: wrapping that again gave nonsense (#329).
@@ -19722,7 +19734,8 @@ export function LayerlingEditor({
     // A second click while the notice below is drawn: the first one is on its way.
     if (wrapPendingRef.current) return;
     // Fine meshes take seconds, with the page standing still: say so first, and let that be drawn (Discussion #2976).
-    if (selectedShapes.reduce((sum, shape) => sum + (shape.importedMesh?.triangleCount ?? meshForShape(shape).faces.length), 0) > WRAP_NOTICE_TRIANGLES) {
+    const { triangles, built } = trianglesToWrap(selectedShapes);
+    if (triangles > WRAP_NOTICE_TRIANGLES) {
       setNotice(t("status.wrapping"), true);
       wrapPendingRef.current = true;
       await new Promise((resolve) => window.setTimeout(resolve, 60));
@@ -19734,7 +19747,7 @@ export function LayerlingEditor({
         return;
       }
     }
-    const wrapped = cylinderWrappedShapes(selectedShapes, diameter, inward, fullCircle, standing);
+    const wrapped = cylinderWrappedShapes(selectedShapes, diameter, inward, fullCircle, standing, built);
     if (typeof wrapped === "string") {
       setNotice(cylinderWrapErrorText(wrapped, selectedShapes, diameter));
       return;
