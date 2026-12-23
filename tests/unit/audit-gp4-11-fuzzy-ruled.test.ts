@@ -14,13 +14,21 @@ describe("audit gp4-11: cadFuzzyCut caching and cadRuledStrips handle cleanup", 
       if ((h as unknown as number) < 15) return { xmin: -5, xmax: 15, ymin: 0, ymax: 10, zmin: 0, zmax: 10 };
       return { xmin: 0, xmax: 10, ymin: 0, ymax: 10, zmin: 0, zmax: 10 };
     });
-    const getVolume = vi.fn((h: ShapeHandle) => (h === body ? 1000 : h === hole ? 200 : 800));
+    // What the body and the hole share, as the cut that succeeds takes it.
+    const shared = 300 as unknown as ShapeHandle;
+    const getVolume = vi.fn((h: ShapeHandle) => (h === body ? 1000 : h === hole || h === shared ? 200 : 800));
+    const common = vi.fn(() => shared);
     const cad = {
       booleanOp: () => ({ result: (++nextHandle) as unknown as ShapeHandle }),
       cut: () => (++nextHandle) as unknown as ShapeHandle,
       simplify: (h: ShapeHandle) => h,
       unifySameDomain: (h: ShapeHandle) => h,
       fixShape: (h: ShapeHandle) => h,
+      copy: (h: ShapeHandle) => ((h as unknown as number) + 200) as unknown as ShapeHandle,
+      common,
+      subShapeCount: () => 6,
+      getSubShapes: () => [],
+      getSurfaceArea: () => 240,
       getBoundingBox,
       getVolume,
       release: () => undefined,
@@ -31,6 +39,7 @@ describe("audit gp4-11: cadFuzzyCut caching and cadRuledStrips handle cleanup", 
     const bodyBoxCalls = getBoundingBox.mock.calls.filter(([h]) => h === body);
     const bodyVolCalls = getVolume.mock.calls.filter(([h]) => h === body);
     const holeVolCalls = getVolume.mock.calls.filter(([h]) => h === hole);
+    expect(common).toHaveBeenCalledTimes(1);
     expect(bodyBoxCalls).toHaveLength(1);
     expect(bodyVolCalls).toHaveLength(1);
     expect(holeVolCalls).toHaveLength(1);

@@ -51,7 +51,7 @@ import { fromBrepSafe } from "@/lib/cadBrepSafety";
 import { cadFlatFaceMeshStraysFromOutline } from "@/lib/cadFaceOutline";
 import { buildMessage } from "@/lib/buildStamp";
 import { announceKernel, isWarmKernelMessage, kernelStatusMessage } from "@/lib/cadKernelGate";
-import { CAD_MODIFIER_KERNEL_RESTART_MESSAGE, CAD_MODIFIER_RUNTIME_BASE, MESH_FACES_TIME_UP_MESSAGE, VARIABLE_FILLET_ONE_EDGE_MESSAGE, cadModifierCappedDeflection, cadModifierSizeRefusal, cadModifierTessellationDeflection, cadModifierTopologyEdgeIsSelectable, applyCadTransform, cadTransformRequiresGeneralTransform, isCadModifierKernelExhausted, isCadModifierWasmMemoryFault } from "@/lib/cadModifierRuntime";
+import { CAD_MODIFIER_KERNEL_RESTART_MESSAGE, CAD_MODIFIER_RUNTIME_BASE, HOLE_CUT_FAILED_MESSAGE, MESH_FACES_TIME_UP_MESSAGE, VARIABLE_FILLET_ONE_EDGE_MESSAGE, cadModifierCappedDeflection, cadModifierSizeRefusal, cadModifierTessellationDeflection, cadModifierTopologyEdgeIsSelectable, applyCadTransform, cadTransformRequiresGeneralTransform, isCadModifierKernelExhausted, isCadModifierWasmMemoryFault } from "@/lib/cadModifierRuntime";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
 import { tightBendMessage, tightestOutsideBend } from "@/lib/cadTightBends";
 import { largestHoldingSteps, probeSurvivingKernelFaults } from "@/lib/cadLargestAmount";
@@ -1095,7 +1095,7 @@ function offsetGroupByParts(cad: OcctKernel, request: Extract<CadModifierWorkerR
       if (torus && radii) toruses.set(built, reconstructPrimitiveSolid(cad, { ...torus.primitive, ...radii }));
       return cad.isSolid(built) ? [built] : cad.getSubShapes(built, "solid");
     });
-    const soFar: JoinedSoFar = {};
+    const soFar: JoinedSoFar = { quick: true };
     return offsetPartsJoined(cad, baseShape, solids, request.amount, request.offsetSideways === true,
       (solid) => toruses.get(solid) ?? (request.offsetSideways ? offsetSolidSideways : offsetSolid)(cad, solid, request.amount, false, request.shellEdges),
       (a, b) => tidiedKeepingCutMeshClosed(cad, checkedFuse(cad, a, b, cadShapeIsValid, soFar), cadShapeIsValid));
@@ -1105,8 +1105,8 @@ function offsetGroupByParts(cad: OcctKernel, request: Extract<CadModifierWorkerR
   }
 }
 
-/** A group whose first build took longer than this, in ms, is not built a second time for its edge numbers alone. */
-const PLAIN_JOINS_BUDGET_MS = 10_000;
+/** A group whose first build took longer than this, in ms, is not built a second time, for its edge numbers or its holes. */
+const SECOND_BUILD_BUDGET_MS = 10_000;
 
 /**
  * The body of a group. Where a join had to be put right (checkedFuse), the group is built once more with the joins as they
@@ -1119,7 +1119,7 @@ function reconstructParts(cad: OcctKernel, parts: CadModifierMeshPart[]): ShapeH
   mendedJoins = null;
   const body = reconstructPartsOnce(cad, parts);
   const mended = mendedJoins as MendedJoins | null;
-  if (mended === null || performance.now() - started > PLAIN_JOINS_BUDGET_MS) return body;
+  if (mended === null || performance.now() - started > SECOND_BUILD_BUDGET_MS) return body;
   const volume = Math.abs(cad.getVolume(body));
   // Nothing that was brought back may be missing, however small it is beside the whole group.
   const slack = Math.min(mended.least / 10, 1e-6 * volume + mended.skin);
@@ -1165,6 +1165,14 @@ function reconstructPartsOnce(cad: OcctKernel, parts: CadModifierMeshPart[], gua
     } catch (error) {
       // "Bnd_Box is void": of two parts that touch along a line the repair can leave nothing. The body goes on as it is.
       if (isKernelMemoryFault(error)) throw error;
+    }
+    // The repair can fill a cut or drop a piece of a sound body: a block of four with two holes came back 32 of 797 mm³
+    // heavier. A sound body joined from shapes built here, its joins looked at (checkedFuse), keeps what it holds. One with a
+    // body from a file or a mesh in it does not: there the repair may turn a void the right way round.
+    const solids = parts.filter((part) => holesOnly || !part.hole);
+    if (repaired !== combined && !plainJoins && solids.length > 1 && solids.every((part) => part.primitive || part.profile) && cadShapeIsValid(cad, combined)) {
+      const volume = Math.abs(cad.getVolume(combined));
+      if (Math.abs(Math.abs(cad.getVolume(repaired)) - volume) > 1e-5 * volume + 0.01) repaired = combined;
     }
     let tidied = own(tidiedKeepingMeshClosed(cad, repaired));
     if (!cadShapeIsValid(cad, tidied) && cadShapeIsValid(cad, combined)) {
@@ -1249,15 +1257,23 @@ function reconstructPartsWithFallback(cad: OcctKernel, parts: CadModifierMeshPar
 
 function reconstructPartsWithExactFallback(cad: OcctKernel, parts: CadModifierMeshPart[]) {
   exactProfileBodiesUsed = 0;
+  const started = performance.now();
   try {
     return reconstructParts(cad, parts);
   } catch (error) {
     const exactParts = parts.filter((part) => part.profile || part.step || part.thread || part.spring || part.helicalGear || part.gridfinity || part.hirth || part.energyChain || part.enclosure);
-    if (
-      isFatalKernelFault(error) ||
-      exactProfileBodiesUsed === 0 ||
-      exactParts.some((part) => !part.positions || !part.indices)
-    ) throw error;
+    if (isFatalKernelFault(error)) throw error;
+    if (exactProfileBodiesUsed === 0 || exactParts.some((part) => !part.positions || !part.indices)) {
+      // A union whose faces do not merge without breaking it takes no hole at all: once more with such a union kept whole
+      // (#1425). Only here, where the group would be refused: one that comes through as facets keeps the edges it had.
+      if (!(error instanceof Error) || error.message !== HOLE_CUT_FAILED_MESSAGE || performance.now() - started > SECOND_BUILD_BUDGET_MS) throw error;
+      releaseSession(cad);
+      try {
+        return reconstructPartsOnce(cad, parts, true);
+      } catch (second) {
+        throw isFatalKernelFault(second) ? second : error;
+      }
+    }
     releaseSession(cad);
     return reconstructParts(cad, parts.map((part) => (part.profile || part.step || part.thread || part.spring || part.helicalGear || part.gridfinity || part.hirth || part.energyChain || part.enclosure ? { ...part, profile: undefined, step: undefined, thread: undefined, spring: undefined, helicalGear: undefined, gridfinity: undefined, hirth: undefined, energyChain: undefined, enclosure: undefined } : part)));
   }

@@ -2,7 +2,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { describe, expect, it, vi } from "vitest";
 import { BooleanOp, type OcctKernel, type ShapeHandle } from "occt-wasm";
-import { checkedFuse, checkedHoleCut } from "@/lib/cadFuzzyCut";
+import { checkedFuse, checkedHoleCut, holeLiesBeside } from "@/lib/cadFuzzyCut";
 import { cadModifierUserErrorMessage, HOLE_CUT_FAILED_MESSAGE, PART_LOST_MESSAGE } from "@/lib/cadModifierRuntime";
 import { localizedErrorDetail } from "@/lib/userErrors";
 import type { CadModifierMeshPart, CadModifierWorkerRequest, CadModifierWorkerResponse } from "@/lib/cadModifierTypes";
@@ -160,6 +160,40 @@ describe("a group's hole or part the kernel misses without a word", () => {
       [4.00000021163805, 4.000000208690988, 5.0000002007145055, -221.6600799560547, -740.7992553710938, 11.300082206726074, 1],
       [1.9999998694423107, 7.999999787946823, 2.9999999169148537, -221.6600799560547, -731.7992553710938, 8.300082206726074, 1],
     ]],
+    // The join was valid and larger than either body, and yet a piece of one was gone.
+    ["a piece of a part lost, 620 mm³ left", 650, [
+      [3.0000002097345537, 6.0000001090401, 5.0000000086457455, -75.56352233886719, -32.98188400268555, 9.766005516052246, 0],
+      [3.0000002369566516, 4.000000234094451, 10.999999730447676, -79.56352233886719, -32.98188400268555, 5.766005039215088, 0],
+      [2.00000022545145, 9.999999706751721, 4.00000016252197, -74.06352233886719, -25.981884002685547, 6.766005039215088, 0],
+      [3.9999997761808217, 12.000000050349835, 10.000000271068624, -77.06352233886719, -32.98188400268555, 6.766005039215088, 0],
+      [3.0000002296659534, 4.000000186751135, 6.000000195679583, -73.56352233886719, -27.981884002685547, 7.766005039215088, 1],
+    ]],
+    ["a piece of a part lost, 469 mm³ left", 471, [
+      [4.000000108349623, 6.000000224027332, 2.0000000321070996, -313.0361328125, 363.9056701660156, 7.482203960418701, 0],
+      [2.000000227365394, 8.00000008298716, 6.99999993017689, -312.0361328125, 355.9056701660156, 6.482203960418701, 0],
+      [3.9999997651909904, 5.999999743726995, 5.99999976497553, -320.0361328125, 355.9056701660156, 8.48220443725586, 0],
+      [7.0000002196136135, 8.000000163801719, 4.9999998460024875, -315.5361328125, 361.9056701660156, 8.48220443725586, 0],
+      [4.000000215478687, 7.999999881648321, 3.999999950299378, -312.0361328125, 361.9056701660156, 9.48220443725586, 1],
+    ]],
+    // The body was right until the repair at the end, which filled a cut again.
+    ["a cut filled in, 829 mm³", 797, [
+      [3.000000186134211, 2.9999998825455565, 1.9999999576892096, -24.494346618652344, -41.8936767578125, 7.091482639312744, 0],
+      [4.9999999431695334, 8.000000219382104, 6.000000050349223, -24.494346618652344, -43.8936767578125, 9.591483116149902, 0],
+      [4.000000155025963, 4.999999860043431, 6.99999972135777, -25.994346618652344, -45.8936767578125, 7.091482639312744, 0],
+      [7.999999749951999, 8.000000188759977, 9.999999843255118, -27.994346618652344, -46.8936767578125, 11.591483116149902, 0],
+      [4.000000288926273, 2.9999997666990206, 3.0000001838737846, -22.994346618652344, -45.8936767578125, 6.091482639312744, 1],
+      [1.9999999104375852, 4.000000187382563, 2.000000124494995, -24.994346618652344, -39.8936767578125, 9.591483116149902, 1],
+    ]],
+    // The last hole took 4 of the 34 mm³ it shares with the body.
+    ["a hole cut in part, 384 mm³", 354, [
+      [7.000000269960226, 11.999999862678917, 3.0000000215185745, -29.73362922668457, -38.103458404541016, 6.592595100402832, 0],
+      [2.0000002445660865, 11.00000002451135, 2.999999822218392, -29.23362922668457, -41.103458404541016, 7.092595100402832, 0],
+      [1.9999997622485644, 1.9999998158620567, 2.000000111621102, -33.23362731933594, -41.103458404541016, 8.592595100402832, 0],
+      [3.9999999935848356, 4.000000257388302, 5.000000180333039, -35.23362731933594, -39.103458404541016, 6.592595100402832, 0],
+      [1.9999999251903515, 5.999999898097128, 7.000000274236812, -30.23362922668457, -45.103458404541016, 5.592595100402832, 1],
+      [4.999999718438923, 2.99999974321992, 2.000000002983472, -32.73362731933594, -40.103458404541016, 11.092595100402832, 1],
+      [2.0000000971999428, 5.000000277793012, 6.999999839440578, -32.23362731933594, -42.103458404541016, 10.092595100402832, 1],
+    ]],
   ])("holds what the boxes add up to: %s before", async (_name, volume, list) => {
     await worker();
     expect(await preparedVolume(boxes(list))).toBeCloseTo(volume, 1);
@@ -228,6 +262,28 @@ describe("a group's hole or part the kernel misses without a word", () => {
     expect(Math.abs(await preparedVolume(group) - 720.77)).toBeLessThan(5);
   }, 120_000);
 
+  // Two of 1400 random groups. In the first the kernel took 251 mm³ out where the hole and the body share 131, and the body
+  // was valid; in the second the union of the two cylinders is valid, its faces merged are not, and no hole could be cut.
+  it.each<[string, number, unknown[]]>([
+    ["cuts a hole by what it shares with the body", 2015.57, [
+      { primitive: { kind: "box", width: 8, depth: 6, height: 9, transform: [1, 0, 0, 85.53947448730469, 0, 1, 0, 5.04298734664917, 0, 0, 1, 22.520750045776367] }, hole: false },
+      { primitive: { kind: "cylinder", radius: 4, width: 8, depth: 8, height: 3, transform: [0, 1, 0, 78.53947448730469, -1, 0, 0, 10.042986869812012, 0, 0, 1, 16.520750045776367] }, hole: false },
+      { primitive: { kind: "cylinder", radius: 6, width: 12, depth: 12, height: 11, transform: [1, 0, 0, 77.53947448730469, 0, 0, -1, 7.04298734664917, 0, 1, 0, 22.520750045776367] }, hole: false },
+      { primitive: { kind: "box", width: 7, depth: 11, height: 5, transform: [1, 0, 0, 83.53947448730469, 0, 1, 0, 6.04298734664917, 0, 0, 1, 12.520750045776367] }, hole: false },
+      { primitive: { kind: "cylinder", radius: 4, width: 8, depth: 8, height: 5, transform: [1, 0, 0, 81.53947448730469, 0, 0, -1, 8.042986869812012, 0, 1, 0, 16.520750045776367] }, hole: true },
+    ]],
+    ["cuts the holes of a union whose merged faces would break it", 832.14, [
+      { primitive: { kind: "cylinder", radius: 6, width: 12, depth: 12, height: 6, transform: [0, 1, 0, -2, -1, 0, 0, 22.808979034423828, 0, 0, 1, -2] }, hole: false },
+      { primitive: { kind: "cylinder", radius: 4, width: 8, depth: 8, height: 8, transform: [1, 0, 0, 0, 0, 0, -1, 20.808979034423828, 0, 1, 0, -2] }, hole: false },
+      { primitive: { kind: "cone", baseRadius: 3, topRadius: 1, width: 6, depth: 6, height: 50, transform: [1, 0, 0, -6, 0, 1, 0, -6.191021919250488, 0, 0, 1, 1] }, hole: true },
+      { primitive: { kind: "cylinder", radius: 2, width: 4, depth: 4, height: 8, transform: [1, 0, 0, 3, 0, 1, 0, 18.808979034423828, 0, 0, 1, 5] }, hole: true },
+    ]],
+  ])("%s", async (_name, volume, group) => {
+    await worker();
+    // The mesh of round faces holds a little less.
+    expect(Math.abs((await preparedVolume(group as CadModifierMeshPart[])) - volume)).toBeLessThan(0.01 * volume);
+  }, 120_000);
+
   it("finds a small stud under a huge cutter, and a small rib beside a large tray", async () => {
     const cad = await worker();
     // Only the bodies as they are are missed; the hole or part made a hair larger, or the fuzzy fuse on copies, comes through.
@@ -250,6 +306,17 @@ describe("a group's hole or part the kernel misses without a word", () => {
     expect(cad.getVolume(checkedHoleCut(missing(wide), plate, wide, valid, {}, true))).toBeCloseTo(100000, 0);
     const corner = cad.translate(cad.makeBox(60, 60, 60), 49, 49, 9);
     expect(cad.getVolume(checkedHoleCut(missing(corner), cad.makeBox(50, 50, 10), corner, valid, {}, true))).toBeCloseTo(24999, 1);
+    // The plain cut takes the stud off at once; it was thrown away as having taken nothing beside such a cutter (Antigravity).
+    const least = cad.fuse(cad.makeBox(100, 100, 100), cad.translate(cad.makeBox(1, 1, 0.8), 50, 50, 100));
+    const slab = cad.translate(cad.makeBox(100, 100, 100), 0, 0, 100);
+    const onlyPlain = new Proxy(cad, {
+      get(kernel, name) {
+        if (name === "booleanOp") return (_kind: BooleanOp, [body]: ShapeHandle[]) => ({ result: kernel.copy(body) });
+        const value = Reflect.get(kernel, name, kernel) as unknown;
+        return typeof value === "function" ? (value as (...args: unknown[]) => unknown).bind(kernel) : value;
+      },
+    });
+    expect(cad.getVolume(checkedHoleCut(onlyPlain, least, slab, valid))).toBeCloseTo(1_000_000, 2);
     // The rib stands inside the tray's box: a join that lost it reaches as far as the tray, and holds as much.
     const rib = cad.translate(cad.makeBox(2, 2, 2), 100, 100, 4);
     const tray = cad.cut(cad.makeBox(300, 300, 40), cad.translate(cad.makeBox(290, 290, 40), 5, 5, 5));
@@ -327,6 +394,27 @@ describe("a group's hole or part the kernel misses without a word", () => {
       expect(cad.getVolume(joined)).toBeCloseTo(both, 2);
       expect(cad.getSubShapes(joined, "solid").every((solid) => cad.getVolume(solid) > 0)).toBe(true);
     }
+  }, 120_000);
+
+  // Told by its core, which a thin frame made smaller as a whole does not have (Antigravity).
+  it("does not take a thin body inside a hole, or a thin hole inside a body, for one beside it", async () => {
+    const cad = await worker();
+    const frame = cad.cut(cad.makeBox(40, 40, 10), cad.translate(cad.makeBox(38, 38, 12), 1, 1, -1));
+    const apart = cad.fuse(cad.makeBox(1, 1, 1), cad.translate(cad.makeBox(1, 1, 1), 50, 0, 0));
+    for (const thin of [frame, apart]) {
+      const around = cad.translate(cad.makeBox(80, 80, 30), -10, -10, -10);
+      expect(holeLiesBeside(cad, thin, around)).toBe(false);
+      expect(() => checkedHoleCut(cad, thin, around, valid, {}, true)).toThrow(HOLE_CUT_FAILED_MESSAGE);
+      expect(holeLiesBeside(cad, around, thin)).toBe(false);
+    }
+    // A cone in a bore of its own shape, and a wide slab half a thousandth of a millimetre into a plate, take nothing.
+    const cone = cad.makeCone(10, 2, 15);
+    const bored = cad.cut(cad.translate(cad.makeBox(40, 40, 15), -20, -20, 0), cad.copy(cone));
+    expect(holeLiesBeside(cad, bored, cone)).toBe(true);
+    const plate = cad.makeBox(200, 200, 10);
+    const slab = (deep: number) => cad.translate(cad.makeBox(200, 200, 0.5), 0, 0, 10 - deep);
+    expect(holeLiesBeside(cad, plate, slab(0.0005))).toBe(true);
+    expect(holeLiesBeside(cad, plate, slab(0.02))).toBe(false);
   }, 120_000);
 
   it("refuses the group when a hole or a part stays missed, and says which", async () => {

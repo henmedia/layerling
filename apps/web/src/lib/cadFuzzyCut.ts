@@ -71,8 +71,11 @@ const LOST_PART_SLACK = 0.01;
 /** Joins put right: the least that came back with one of them, in mm³, and how much a change of size may have added to it. */
 export type MendedJoins = { least: number; skin: number };
 
-/** What the joins of a group told so far: the volume of the body that goes into the next one, and which had to be put right. */
-export type JoinedSoFar = { volume?: number; mended?: MendedJoins };
+/**
+ * What the joins of a group told so far: the volume of the body that goes into the next one, and which had to be put right.
+ * `quick` leaves out the look for a missing piece, for joins that have to be done within a time limit.
+ */
+export type JoinedSoFar = { volume?: number; mended?: MendedJoins; quick?: boolean };
 
 /**
  * How little a join may add to the larger of two bodies before it looks as if the smaller one were lost: a thousandth of the
@@ -114,6 +117,11 @@ function reachesAsFar(joined: CadBoundingBox, own: CadBoundingBox, slack = LOST_
 /** A join with more faces than this, FREEFORM_FACES of them freeform, is measured only when boxesShowBoth leaves it open. */
 const MEASURED_FACES = 100;
 const FREEFORM_FACES = 20;
+/**
+ * What two bodies share is measured after a join or a cut while they have no more faces than this together: a plate with a
+ * hundred holes took 23 s instead of 19 when every hole was, and a group has 30.
+ */
+const SHARE_MEASURED_FACES = 50;
 const PLAIN_SURFACES: ReadonlySet<string> = new Set(["plane", "cylinder", "cone", "sphere", "torus"]);
 /** Bodies whose rough boxes overlap by less than this, in mm, may only touch; such a join is always measured. */
 const TOUCHING_DEPTH = 0.5;
@@ -143,12 +151,64 @@ function boxesShowBoth(cad: OcctKernel, body: ShapeHandle, part: ShapeHandle, jo
 }
 
 /**
+ * The join made anew when a piece of it is missing or counts twice, null when it is right or no other is better. Of a
+ * thousand joins of boxes whose faces lie flush but for the rounding of their coordinates one came back like that, valid and
+ * larger than either body (four boxes lost 30 of 682 mm³). Two bodies hold what each holds less what they share, and that is
+ * measured. The kernel can get it wrong as well: before a join is called wrong it is measured once more with the part a hair
+ * larger, and the new join has to hold just that much. Two bodies whose boxes reach well into each other and that are said to
+ * share nothing are left as they are: the kernel may have missed it, and a join that counts it twice would fit (two rods
+ * one in the other, 8 mm³). A part whose own shells overlap never adds up, and stays as it is as well.
+ */
+function rejoined(cad: OcctKernel, body: ShapeHandle, part: ShapeHandle, one: number, two: number, got: number, skin: number, looksRight: (shape: ShapeHandle) => boolean): { shape: ShapeHandle; volume: number } | null {
+  if (cad.subShapeCount(body, "face") + cad.subShapeCount(part, "face") > SHARE_MEASURED_FACES) return null;
+  const slack = skin + 1e-6 * Math.max(one, two);
+  let larger: ShapeHandle | null = null;
+  try {
+    const [first, second] = [body, part].map((shape) => cad.getBoundingBox(shape, { precise: false }));
+    const apart = !boxesOverlap(first, second, 0);
+    const shared = apart ? 0 : sharedBy(cad, body, part);
+    const expected = one + two - shared;
+    if (Math.abs(expected - got) <= slack || (shared <= slack && boxesOverlap(first, second, TOUCHING_DEPTH))) return null;
+    larger = nudged(cad, part, nudgeSizes(cad, part)[0]);
+    if (!apart && Math.abs(one + two - sharedBy(cad, body, larger) - expected) > slack) return null;
+    const ways = [
+      (own: ShapeHandle, added: ShapeHandle) => cad.fuse(own, added),
+      (own: ShapeHandle, added: ShapeHandle) => cad.booleanOp(BooleanOp.Fuse, [own], [added], { fuzzyValue: HOLE_CUT_FUZZY }).result,
+    ];
+    for (const other of [part, larger]) for (const way of ways) {
+      const copies = [cad.copy(body), cad.copy(other)];
+      let shape: ShapeHandle | null = null;
+      try {
+        shape = way(copies[0], copies[1]);
+        const volume = Math.abs(cad.getVolume(shape));
+        if (Math.abs(expected - volume) <= slack && looksRight(shape)) {
+          const right = { shape, volume };
+          shape = null;
+          return right;
+        }
+      } catch (error) {
+        if (isMemoryFault(error)) throw error;
+      } finally {
+        letGo(cad, ...copies, shape);
+      }
+    }
+    return null;
+  } catch (error) {
+    if (isMemoryFault(error)) throw error;
+    return null;
+  } finally {
+    letGo(cad, larger);
+  }
+}
+
+/**
  * fuzzyFuse, checked: with faces a millionth of a millimetre apart the kernel now and then hands back only one of the two
  * bodies, valid and without a word (two boxes of a gate, 0.0000005 mm out of flush: the one was gone). A body that holds
  * no more than one of the two, or reaches less far than either, is therefore put right in other ways: the kernel's repair
  * (two bodies that only touch can come back with the one inside out, so that it counts as less than nothing), the fuzzy
  * fuse, and the part made a hair larger. One that holds more is taken. When none does, the one body lies inside
  * the other, or a part's own shells overlap, and the join stands; only when it reaches less far than a part, it is refused.
+ * Whatever is handed on is looked through for a missing piece (rejoined).
  * `soFar`, one object for all the joins of a group, spares measuring the grown body twice, and says whether one was put
  * right: its edges may then come in another order than those of the plain join.
  */
@@ -168,11 +228,21 @@ export function checkedFuse(cad: OcctKernel, body: ShapeHandle, part: ShapeHandl
     return [body, part].every((own) => reachesAsFar(box, cad.getBoundingBox(own, how)));
   });
   const reaches = reachesBoth(joined);
-  if (reaches && got > larger + joinAddsLittleBelow(one, two)) {
-    soFar.volume = got;
-    return joined;
-  }
   const skin = moreThanASkin(cad, body, part, HOLE_CUT_FUZZY);
+  /** Notes a join put right, with what came back by it and how much a change of size can have added. */
+  const mended = (back: number, added: number) => {
+    soFar.mended = { least: Math.min(soFar.mended?.least ?? back, back), skin: (soFar.mended?.skin ?? 0) + added };
+  };
+  const handedOn = (shape: ShapeHandle, volume: number) => {
+    const better = soFar.quick ? null : rejoined(cad, body, part, one, two, volume, skin, (made) => reachesBoth(made) && isValid(cad, made));
+    if (better) {
+      letGo(cad, shape);
+      mended(Math.abs(better.volume - volume), skin);
+    }
+    soFar.volume = better?.volume ?? volume;
+    return better?.shape ?? shape;
+  };
+  if (reaches && got > larger + joinAddsLittleBelow(one, two)) return handedOn(joined, got);
   const ways: Array<(own: (made: ShapeHandle) => ShapeHandle) => ShapeHandle> = [
     // On a copy: the repair rewrites what it is given, and the join may be what is handed on.
     (own) => cad.fixShape(own(cad.copy(joined))),
@@ -192,10 +262,8 @@ export function checkedFuse(cad: OcctKernel, body: ShapeHandle, part: ShapeHandl
       const more = now > Math.max(got, larger) + skin;
       if ((more || !reaches) && now <= (one + two) * (1 + CUT_VOLUME_SLACK) && now >= larger * (1 - CUT_VOLUME_SLACK) && reachesBoth(other) && isValid(cad, other) && !onlyPutTogether(cad, other, body, part, skin)) {
         if (other !== joined) letGo(cad, joined);
-        soFar.volume = now;
-        const back = Math.min(one, two, more ? now - got : 0);
-        soFar.mended = { least: Math.min(soFar.mended?.least ?? back, back), skin: (soFar.mended?.skin ?? 0) + (way === ways[0] ? 0 : skin) };
-        return other;
+        mended(Math.min(one, two, more ? now - got : 0), way === ways[0] ? 0 : skin);
+        return handedOn(other, now);
       }
     } catch (error) {
       if (isMemoryFault(error)) throw error;
@@ -204,7 +272,7 @@ export function checkedFuse(cad: OcctKernel, body: ShapeHandle, part: ShapeHandl
     }
     if (other !== joined) letGo(cad, other);
   }
-  if (reaches) return joined;
+  if (reaches) return handedOn(joined, got);
   letGo(cad, joined);
   throw new Error(PART_LOST_MESSAGE);
 }
@@ -240,6 +308,8 @@ type Validity = (cad: OcctKernel, shape: ShapeHandle) => boolean;
 /** How far a cut body may reach past the body it was cut from, and how much volume it may lose beyond the hole's, as a share. */
 const CUT_BOX_SLACK = 0.01;
 const CUT_VOLUME_SLACK = 1e-3;
+/** By how much of itself what a cut took may differ from what the hole and the body share, before it is looked at (checkedHoleCut). */
+const PART_CUT_SLACK = 0.02;
 
 /**
  * Whether a cut looks like one: valid, no larger than the body it came from, and lighter by no more than the hole (Discussion
@@ -364,44 +434,58 @@ const REFUSED_DEPTH = 0.01;
 
 /**
  * How far two reckonings of the volume of one body may lie apart: on plain faces next to nothing, on stretched spheres and
- * threads some 0.0005 mm³ for small bodies and up to three hundred-millionths of large ones (measured).
+ * threads some 0.0005 mm³ for small bodies and up to 2.2 ten-millionths of large ones (measured: half a ball stretched to
+ * 100 x 100 x 90 mm lost 0.1 mm³ more or less than a small hole in its flat side holds).
  */
 function volumeNoise(cad: OcctKernel, body: ShapeHandle, bodyVolume: number) {
   const faces = cad.getSubShapes(body, "face");
   try {
     if (faces.every((face) => PLAIN_SURFACES.has(cad.surfaceType(face)))) return 1e-9 * bodyVolume + 1e-4;
-    return 5e-8 * bodyVolume + Math.min(3e-7 * bodyVolume, 1e-3);
+    return 3e-7 * bodyVolume + Math.min(3e-7 * bodyVolume, 1e-3);
   } finally {
     letGo(cad, ...faces);
   }
 }
 
 /**
- * How a hole lies to a body. When it reaches into it, `held` is what the two share, in mm³, and `depth` how deep that is, in mm.
+ * How a hole lies to a body. When it reaches into it, `held` is what the two share, in mm³, and `depth` how thick that is, in
+ * mm: twice its volume by its surface, which is the thickness of a slab and half the depth of a dent.
  */
 type HoleReach = "beside" | "unclear" | { held: number; depth: number };
 
-/** What two bodies share, in mm³, on copies: a boolean can widen the tolerances of what it is given (#2847). */
-function sharedBy(cad: OcctKernel, one: ShapeHandle, two: ShapeHandle) {
+/** What two bodies share, in mm³ and with its surface in mm², on copies: a boolean can widen the tolerances of what it is given (#2847). */
+function sharedBody(cad: OcctKernel, one: ShapeHandle, two: ShapeHandle) {
   const made = [cad.copy(one), cad.copy(two)];
   try {
     made.push(cad.common(made[0], made[1]));
-    const shared = Math.abs(cad.getVolume(made[2]));
-    return shared > SHARED_AT_LEAST ? shared : 0;
+    const volume = Math.abs(cad.getVolume(made[2]));
+    return volume > SHARED_AT_LEAST ? { volume, surface: Math.abs(cad.getSurfaceArea(made[2])) } : { volume: 0, surface: 0 };
   } finally {
     letGo(cad, ...made);
   }
 }
 
-/** Whether the core of one body, well clear of its faces, lies in the other, as it does when the whole body is inside. */
+/** What two bodies share, in mm³. */
+const sharedBy = (cad: OcctKernel, one: ShapeHandle, two: ShapeHandle) => sharedBody(cad, one, two).volume;
+
+/**
+ * Whether the core of one body, clear of its faces, lies in the other, as it does when the whole body is inside. The core is
+ * what the body shares with itself made smaller; a thin frame or two pieces apart move off themselves by a tenth, and are
+ * made smaller by less. Without a core to look at the body counts as inside.
+ */
 function coreInside(cad: OcctKernel, one: ShapeHandle, other: ShapeHandle) {
-  const made = [cad.copy(one), cad.scale(one, extents(cad, one).still, 0.9)];
-  try {
-    made.push(cad.common(made[0], made[1]));
-    return sharedBy(cad, other, made[2]) > Math.abs(cad.getVolume(made[2])) / 2;
-  } finally {
-    letGo(cad, ...made);
+  const volume = Math.abs(cad.getVolume(one));
+  for (const scale of [0.9, 0.97, 0.99, 0.997]) {
+    const made = [cad.copy(one), cad.scale(one, extents(cad, one).still, scale)];
+    try {
+      made.push(cad.common(made[0], made[1]));
+      const core = Math.abs(cad.getVolume(made[2]));
+      if (core > 1e-2 * volume) return sharedBy(cad, other, made[2]) > core / 2;
+    } finally {
+      letGo(cad, ...made);
+    }
   }
+  return true;
 }
 
 /**
@@ -420,24 +504,25 @@ function holeReach(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle, bodyVo
   const surface = Math.abs(cad.getSurfaceArea(hole));
   /** More than the change of size between two holes can add to what they share with the body. */
   const skin = (by: number) => 3 * Math.abs(by) * surface;
-  const shares = new Map<number, number>();
+  const shares = new Map<number, ReturnType<typeof sharedBody>>();
   /** What the body and the hole changed by `by` share; nothing when the kernel fails. */
   const sharedAt = (by: number) => {
     const known = shares.get(by);
-    if (known !== undefined) return known;
+    if (known !== undefined) return known.volume;
     let tool: ShapeHandle | null = null;
-    let shared = 0;
+    let shared = { volume: 0, surface: 0 };
     try {
       tool = nudged(cad, hole, by);
-      shared = sharedBy(cad, body, tool);
+      shared = sharedBody(cad, body, tool);
     } catch (error) {
       if (isMemoryFault(error)) throw error;
     } finally {
       letGo(cad, tool);
     }
     shares.set(by, shared);
-    return shared;
+    return shared.volume;
   };
+  const thick = (held: number, by: number) => (2 * held) / (shares.get(by)?.surface || 1);
   const measured = (): HoleReach => {
     // A hole beside the body, or against a side of it, shares nothing when it is made smaller and a skin at most when larger.
     if (sharedAt(-large) === 0 && sharedAt(-small) === 0 && sharedAt(large) <= skin(large)) return "beside";
@@ -447,26 +532,30 @@ function holeReach(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle, bodyVo
         const [one, two] = [sharedAt(first), sharedAt(second)];
         if (Math.min(one, two) <= Math.max(skin(first), skin(second)) || Math.abs(two - one) > skin(second - first)) continue;
         const growth = (two - one) / (second - first);
-        return { held: one - first * growth, depth: one / Math.max(Math.abs(growth), 1e-9) };
+        const held = one - first * growth;
+        return { held, depth: thick(held, first) };
       }
     }
     const pairs = [[large, 2 * large], [small, large], [small, 2 * large]] as const;
     /** What is shared at no change of size, by two sizes on one side, and what a millimetre more adds to it. */
     const atNoChange = (sign: 1 | -1, [first, second]: readonly [number, number]) => {
       const [one, two] = [sharedAt(sign * first), sharedAt(sign * second)];
-      return one && two ? { held: (second * one - first * two) / (second - first), growth: Math.abs(two - one) / (second - first) } : null;
+      return one && two ? (second * one - first * two) / (second - first) : null;
     };
     for (const larger of pairs) {
       const out = atNoChange(1, larger);
-      for (const smaller of out ? pairs : []) {
+      for (const smaller of out !== null ? pairs : []) {
         const inward = atNoChange(-1, smaller);
-        if (!out || !inward) continue;
-        const held = Math.min(out.held, inward.held);
-        if (held <= SHARED_AT_LEAST || Math.max(out.held, inward.held) - held > 0.1 * held) continue;
-        return { held, depth: held / Math.max(Math.min(out.growth, inward.growth), 1e-9) };
+        if (out === null || inward === null) continue;
+        const held = Math.min(out, inward);
+        if (held <= SHARED_AT_LEAST || Math.max(out, inward) - held > 0.1 * held) continue;
+        return { held, depth: thick(held, -smaller[0]) };
       }
     }
-    return sharedAt(large) === 0 && sharedAt(small) === 0 && sharedAt(-large) <= skin(large) ? "beside" : "unclear";
+    // A turned cylinder or a cone in a bore of its own shape: made smaller it moves into the wall a little as well. What it
+    // shares then goes down to nothing with the change of size, on either side.
+    const fades = (sign: 1 | -1) => sharedAt(sign * large) <= skin(large) && sharedAt(sign * small) <= (2 * small / large) * sharedAt(sign * large) + SHARED_AT_LEAST;
+    return fades(1) && fades(-1) ? "beside" : "unclear";
   };
   let reach = measured();
   if (typeof reach === "object") {
@@ -624,45 +713,81 @@ export function checkedHoleCut(
     letGo(cad, tidied, cut);
     return null;
   };
-  for (const attempt of attempts) {
-    let cut: ShapeHandle;
+  // A cut can be valid and still take only a part of what the hole and the body share, or more (holes at some seven places in
+  // 1400 random groups: 63 mm³ instead of 119). What they share tells it, and the hole a hair larger or smaller is cut then;
+  // where that gives nothing two sizes agree on, the cut stays as it is. On a large stretched sphere this finds a missed hole
+  // as well: its volume, reckoned anew, comes out by more lighter than a small hole holds.
+  // Measured on the body as it was before the cuts, which widen its tolerances.
+  const checkable = cad.subShapeCount(body, "face") + cad.subShapeCount(hole, "face") <= SHARE_MEASURED_FACES;
+  const fresh = checkable ? cad.copy(body) : null;
+  const whole = (cut: ShapeHandle) => {
+    if (!cachedRef || fresh === null) return cut;
+    const { bodyVolume, holeVolume } = cachedRef;
     try {
-      cut = run(attempt);
+      const took = bodyVolume - Math.abs(cad.getVolume(cut));
+      const shared = sharedBy(cad, fresh, hole);
+      // Two per cent: with cones and cylinders the volume of the body differs by a tenth of a cubic millimetre between cuts.
+      const slack = PART_CUT_SLACK * Math.max(took, shared) + HOLE_CUT_FUZZY * Math.abs(cad.getSurfaceArea(hole));
+      // A large stretched body does not tell a small hole by its volume: then what is left in the hole's place does.
+      const unsure = 2 * volumeNoise(cad, body, bodyVolume);
+      const agrees = Math.abs(took - shared) <= slack + unsure;
+      if (agrees && (shared > 4 * unsure || shared <= slack || sharedBy(cad, cut, hole) <= shared / 10)) return cut;
+      const other = nudgedHoleCut(cad, fresh, hole, bodyVolume, holeVolume, isValid, settled).cut;
+      if (other === null) return cut;
+      // It may be what they share that came out wrong: a cut the changed hole bears out stays, and the edges it has.
+      const right = !agrees && Math.abs(bodyVolume - Math.abs(cad.getVolume(other)) - took) <= slack + unsure;
+      letGo(cad, right ? other : cut);
+      return right ? cut : other;
     } catch (error) {
       if (isMemoryFault(error)) throw error;
-      continue;
-    }
-    const right = settled(cut);
-    if (right !== null && taken(right)) {
-      if (untouched !== null) letGo(cad, untouched);
-      return right;
-    }
-  }
-  // No way took anything away: the hole may well lie beside the body. The caller sees that nothing was cut, and asks once
-  // more with fuzzyOnCopy; then a hole that does reach into the body is found, and cut or refused.
-  if (untouched !== null && !fuzzyOnCopy) return untouched;
-  if (fuzzyOnCopy && cachedRef) {
-    const { cut, reach } = nudgedHoleCut(cad, body, hole, cachedRef.bodyVolume, cachedRef.holeVolume, isValid, settled);
-    if (cut !== null) {
-      letGo(cad, untouched);
       return cut;
     }
-    const missed = typeof reach === "object" && reach.depth > REFUSED_DEPTH;
-    if (untouched !== null && !missed) return untouched;
-    // Every way of cutting it broke the body, as with a ball that fits its bore: a hole that takes nothing need not be cut.
-    if (untouched === null && reach === "beside") return cad.copy(body);
-    letGo(cad, untouched);
+  };
+  try {
+    for (const attempt of attempts) {
+      let cut: ShapeHandle;
+      try {
+        cut = run(attempt);
+      } catch (error) {
+        if (isMemoryFault(error)) throw error;
+        continue;
+      }
+      const right = settled(cut);
+      if (right !== null && taken(right)) {
+        if (untouched !== null) letGo(cad, untouched);
+        return whole(right);
+      }
+    }
+    // No way took anything away: the hole may well lie beside the body. The caller sees that nothing was cut, and asks once
+    // more with fuzzyOnCopy; then a hole that does reach into the body is found, and cut or refused.
+    if (untouched !== null && !fuzzyOnCopy) return untouched;
+    if (fuzzyOnCopy && cachedRef) {
+      const { cut, reach } = nudgedHoleCut(cad, body, hole, cachedRef.bodyVolume, cachedRef.holeVolume, isValid, settled);
+      if (cut !== null) {
+        letGo(cad, untouched);
+        return cut;
+      }
+      const missed = typeof reach === "object" && reach.depth > REFUSED_DEPTH;
+      if (untouched !== null && !missed) return untouched;
+      // Every way of cutting it broke the body, as with a ball that fits its bore: a hole that takes nothing, or too little to
+      // be seen, need not be cut.
+      if (untouched === null && !missed && reach !== "unclear") return cad.copy(body);
+      letGo(cad, untouched);
+    }
+    throw new Error(HOLE_CUT_FAILED_MESSAGE);
+  } finally {
+    letGo(cad, fresh);
   }
-  throw new Error(HOLE_CUT_FAILED_MESSAGE);
 }
 
 /**
  * How little a hole cut may take away and still count as having taken nothing (Issue #2847): a millionth of the smaller of
- * the body and the hole, so that a 1 mm hole in a plate half a metre wide counts as cut, and never less than the rounding of
- * the body's volume, a ten-billionth of it. A cut that missed takes nothing to within that rounding.
+ * the body and the hole and at most 0.1 mm³, so that a large hole that trims a small stud off a large body counts as cut,
+ * and never less than the rounding of the body's volume, a ten-billionth of it. A cut that missed takes nothing to within
+ * that rounding.
  */
 export function holeMissedBelow(bodyVolume: number, holeVolume: number) {
-  return Math.max(1e-6 * Math.min(bodyVolume, holeVolume), 1e-10 * Math.max(1, bodyVolume));
+  return Math.max(Math.min(1e-6 * Math.min(bodyVolume, holeVolume), 0.1), 1e-10 * Math.max(1, bodyVolume));
 }
 
 /** Whether a hole cut took nothing away from a body of `before` mm³, leaving `after` (Issue #2847). */
