@@ -66,6 +66,8 @@ export type MeshTopology = {
   chainPoints: Map<number, V3[]>;
   /** Chains along which their two surfaces touch (a fillet's edge): their points are the mesh's own. */
   tangentChains: Set<number>;
+  /** A ring's point was set onto the cut on the far side of its axis: `ownSide` sets it onto its own side's. */
+  farSide: boolean;
 };
 
 const SPAN_LIMIT = (200 * Math.PI) / 180;
@@ -98,7 +100,13 @@ function cutPlane(origin: V3, axis: V3, theta: number): PlaneSurface {
 /** Extra cuts round a region's axis, by angle (in the frame `perpendicularFrame(axis)` gives), to break up holes. */
 export type ForcedCuts = Map<number, number[]>;
 
-export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Map()): MeshTopology | null {
+export type TopologyOptions = {
+  /** A ring's corners each on the cut of their own side of the axis (see MeshTopology.farSide). */
+  ownSide?: boolean;
+};
+
+export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Map(), options: TopologyOptions = {}): MeshTopology | null {
+  const { ownSide = false } = options;
   const { mesh, neighbors } = seg;
   const P = mesh.points;
   const centroid = (t: number) => scale(add(add(P[mesh.triangles[t][0]], P[mesh.triangles[t][1]]), P[mesh.triangles[t][2]]), 1 / 3);
@@ -108,6 +116,9 @@ export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Ma
   const cuts: Cut[] = [];
   const sectorOf = new Map<number, { region: number; k: number }>();
   const sectorsOf = new Map<number, { origin: V3; axis: V3; start: number; bounds: number[] }>();
+  /** The rings and elbows cut along the plane the ring lies in as well: four pieces meet where the two cuts cross. */
+  const tubeCut = new Set<number>();
+  let farSide = false;
   /** The triangles in connected parts: a sector of a face, or a face, can come in several. */
   const components = (tris: number[]) => {
     const inSet = new Set(tris);
@@ -224,6 +235,7 @@ export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Ma
             const plane: PlaneSurface = { kind: "plane", normal: s.axis, offset: dot(s.axis, s.center) };
             const upper = components(above).map(add1), lower = components(below).map(add1);
             for (const a of upper) for (const b of lower) cuts.push({ a, b, plane });
+            tubeCut.add(region.id);
             return;
           }
         }
@@ -276,6 +288,11 @@ export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Ma
    */
   const cutOf = (a: number, b: number, near: V3) => {
     const candidates: PlaneSurface[] = cuts.filter((c) => (c.a === a && c.b === b) || (c.a === b && c.b === a)).map((c) => c.plane);
+    // A ring's two cuts lie nearly in one plane, each on its own side of the axis, and the mesh's edge jumps back and
+    // forth across them by more than the hair they differ. By the distance alone the corner where the cut crosses the
+    // ring's own plane can come onto the far side's cut, off the edge that ends there, and the ring does not close.
+    // (normal x axis: the way a cut's half runs from the axis.)
+    const far = new Set<PlaneSurface>();
     const sa = sectorOf.get(a), sb = sectorOf.get(b);
     if (sa && sb && sa.region === sb.region) {
       const info = sectorsOf.get(sa.region)!;
@@ -283,6 +300,8 @@ export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Ma
       // The cut at the start of a sector lies between it and the sector before.
       if ((sa.k + 1) % n === sb.k) candidates.push(cutPlane(info.origin, info.axis, info.start + info.bounds[sb.k]));
       if ((sb.k + 1) % n === sa.k) candidates.push(cutPlane(info.origin, info.axis, info.start + info.bounds[sa.k]));
+      if (tubeCut.has(sa.region)) for (const plane of candidates) if (dot(cross(plane.normal, info.axis), sub(near, info.origin)) < 0) far.add(plane);
+      if (ownSide && far.size < candidates.length) candidates.splice(0, candidates.length, ...candidates.filter((plane) => !far.has(plane)));
     }
     let best: PlaneSurface | undefined;
     let bestDistance = Infinity;
@@ -291,6 +310,7 @@ export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Ma
       const d = Math.abs(surfaceDistance(plane, near));
       if (d < bestDistance) { bestDistance = d; best = plane; }
     }
+    if (best && far.has(best)) farSide = true;
     return best;
   };
 
@@ -474,7 +494,7 @@ export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Ma
     if (tangent) tangentChains.add(chain.id);
     chainPoints.set(chain.id, pts);
   }
-  return { pieces, pieceOfTriangle, chains, loops, corners, chainPoints, tangentChains };
+  return { pieces, pieceOfTriangle, chains, loops, corners, chainPoints, tangentChains, farSide };
 }
 
 /** The chain's points in the order that is the same from either side: starting at the lower end, or for a closed one at its lowest point going towards the lower neighbour. */

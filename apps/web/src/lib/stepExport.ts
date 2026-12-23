@@ -595,7 +595,7 @@ function buildMeshMadeExact(brep: Brep, shape: WorkplaneShape, budget: ExactExpo
           remap[vi] = -1;
         }
       }
-      const exact = exactSolidFromMesh(kernel, piecePositions, corners, { budgetMs, refuseFreeform: true, maxTriangles: EXACT_EXPORT_TRIANGLE_LIMIT });
+      const exact = exactSolidFromMesh(kernel, piecePositions, corners, { budgetMs, refuseFreeform: true, freeNumbers: true, maxTriangles: EXACT_EXPORT_TRIANGLE_LIMIT });
       if (!exact) return { skip: `${MESH_NOT_EXACT_REASON}: its faces did not close into a solid` };
       handles.push(exact.solid);
     }

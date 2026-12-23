@@ -580,11 +580,13 @@ const PLANAR_FACE_TRIANGLE_LIMIT = 6000;
  * and sewn instead; whatever goes wrong there leaves the plain result.
  */
 function reconstructMeshSolid(cad: OcctKernel, part: CadModifierMeshPart) {
-  // Make exact may find what the edge tool, with its smaller limits, left as a mesh or had no time to finish: it does not take the kept one.
   // Holes cut as facets (the second try of a body whose exact cut meshed with gaps) are neither taken from nor kept in it.
-  const key = facetedHolesTry && part.hole ? null : meshSolidKey(part);
+  // Each keeps its own: the edge tool finds a saved fillet's edges by the numbers its own rebuild gives them, and Make
+  // exact finds rings and cones the edge tool leaves as they were (ExactMeshOptions.freeNumbers).
+  const meshKey = facetedHolesTry && part.hole ? null : meshSolidKey(part);
+  const key = meshKey === null ? null : `${exactRequested ? "exact" : "edges"}:${meshKey}`;
   const kept = key === null ? undefined : meshSolids.get(key);
-  if (key !== null && kept !== undefined && (!exactRequested || (kept.report && !kept.timeUp))) {
+  if (key !== null && kept !== undefined && (!exactRequested || !kept.timeUp)) {
     try {
       const restored = cad.fromBREP(kept.brep);
       if (cad.isSolid(restored) && cadShapeIsValid(cad, restored)) {
@@ -748,7 +750,7 @@ function exactMeshSolid(cad: OcctKernel, part: CadModifierMeshPart): { solid: Sh
   try {
     // Make exact says so when a mesh is mostly free-form, rather than build its triangles over again as faces.
     // Its own limit goes along: exactSolidFromMesh's default is lower, and gave up on a fine sphere this let through.
-    const exact = exactSolidFromMesh(cad, part.positions, part.indices, { budgetMs: exactRequested ? EXACT_REQUEST_BUDGET_MS : EXACT_MESH_BUDGET_MS, refuseFreeform: exactRequested, requireCurved: !exactRequested, maxTriangles: limit, onTimeUp: () => { exactMeshTimeUp = true; } });
+    const exact = exactSolidFromMesh(cad, part.positions, part.indices, { budgetMs: exactRequested ? EXACT_REQUEST_BUDGET_MS : EXACT_MESH_BUDGET_MS, refuseFreeform: exactRequested, requireCurved: !exactRequested, freeNumbers: exactRequested, maxTriangles: limit, onTimeUp: () => { exactMeshTimeUp = true; } });
     if (!exact) return null;
     const round = exact.report.cylinder + exact.report.cone + exact.report.sphere + exact.report.torus;
     // Without anything round, the edge tool keeps its own way below; Make exact takes the flat result too.

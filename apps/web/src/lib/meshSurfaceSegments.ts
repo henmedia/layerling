@@ -73,6 +73,12 @@ export type SegmentationOptions = {
    * are only joined where that takes no fitting.
    */
   budgetMs?: number;
+  /**
+   * No saved edge or face number refers to the result (Make exact, the STEP export): a ring is then found whole where
+   * its strips were a face each. Left out, every mesh comes out with the faces and the numbers it always had, which a
+   * fillet saved on a mesh is found again by.
+   */
+  freeNumbers?: boolean;
 };
 
 /** Corners at the same place (to a tenth of a micrometre) become one point. */
@@ -133,6 +139,9 @@ const COPLANAR_ANGLE = 0.1 * DEG;
 const SMOOTH_ANGLE = 50 * DEG;
 /** A triangle of a curved face faces this close to the surface's own normal at its middle. */
 const NORMAL_SLACK = 35 * DEG;
+
+/** Steps the first guess at a ring gets to come near enough: made from a narrow band, it has the tube right and the ring's own radius up to half too small. */
+const RING_APPROACH = 8;
 
 /** How far a corner may lie off its surface, unless told otherwise: float accuracy of an STL of this size, at least 2 µm. */
 export function defaultTolerance(diagonal: number) {
@@ -405,11 +414,11 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
     return sign * dot(n, normals[t]) >= Math.cos(NORMAL_SLACK);
   };
   const KINDS = ["cylinder", "cone", "sphere", "torus"] as const;
-  const fitKind = (kind: (typeof KINDS)[number], tris: number[], precomputed?: { points: V3[]; normals: V3[] }): AnalyticSurface | null => {
+  const fitKind = (kind: (typeof KINDS)[number], tris: number[], precomputed?: { points: V3[]; normals: V3[] }, approach?: number): AnalyticSurface | null => {
     const { points, normals: vn } = precomputed ?? cornersWithNormals(tris);
     if (points.length < 6) return null;
     // A closed-form fit far off is not refined: on a freeform patch most kinds are, and refining them all is slow.
-    const fit = { gate: Math.max(tolerance * 50, diagonal * 2e-3), iterations: 15 };
+    const fit = { gate: Math.max(tolerance * 50, diagonal * 2e-3), iterations: 15, approach };
     try {
       if (kind === "cylinder") return fitCylinder(points, vn, fit);
       if (kind === "cone") return fitCone(points, vn, fit);
@@ -660,7 +669,7 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
         from = until;
       }
       if (wide.length > grown.tris.length) {
-        let torus = fitKind("torus", wide);
+        let torus = fitKind("torus", wide, undefined, options.freeNumbers ? RING_APPROACH : undefined);
         if (torus && !wide.every((t) => worstOff(torus!, t) <= tolerance)) {
           // Close, but not yet to the tolerance: a torus has seven numbers to settle, and a start from a narrow band.
           try {

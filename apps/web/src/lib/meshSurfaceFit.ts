@@ -540,11 +540,25 @@ export function fitCircle3D(points: V3[]): { center: V3; normal: V3; radius: num
  * How close a closed-form fit must come before it is refined: refinement makes a good start exact, it does not
  * rescue a bad one. Infinity refines always.
  */
-export type FitOptions = { gate?: number; iterations?: number };
+export type FitOptions = {
+  gate?: number;
+  iterations?: number;
+  /** A start further off than the gate gets this many steps to come within it, instead of being given up at once. */
+  approach?: number;
+};
+
+const APPROACH_POINTS = 24;
 
 function gated<S extends AnalyticSurface>(start: S, points: V3[], options: FitOptions): S | null {
-  if (options.gate !== undefined && maxDistance(start, points) > options.gate) return null;
-  return refine(start, points, options.iterations ?? 25);
+  let near = start;
+  if (options.gate !== undefined && maxDistance(start, points) > options.gate) {
+    if (!options.approach) return null;
+    // On few of the points: most starts this far off are no such surface at all, and are given up after it.
+    const every = Math.ceil(points.length / APPROACH_POINTS);
+    near = refine(start, every > 1 ? points.filter((_, i) => i % every === 0) : points, options.approach);
+    if (!(maxDistance(near, points) <= options.gate)) return null;
+  }
+  return refine(near, points, options.iterations ?? 25);
 }
 
 export function fitSphere(points: V3[], options: FitOptions = {}): SphereSurface | null {
