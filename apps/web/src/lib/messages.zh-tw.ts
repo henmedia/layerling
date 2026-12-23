@@ -4154,6 +4154,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "pictureFrame.formatOwn": "自訂尺寸",
   "pictureFrame.swap": "切換直向和橫向",
   "pictureFrame.swapHint": "交換圖片的寬度和高度。掛孔始終在上方，因此橫向圖片的掛孔在長邊上。",
+  "pictureFrame.boxHint": "整個畫框的外部尺寸。修改它只會拉伸做好的畫框，連同邊條和掛孔一起變形。要換圖片尺寸，請用下方的「{width}」和「{height}」：它們會重新產生畫框。",
   "pictureFrame.artWidth": "圖片寬度",
   "pictureFrame.artHeight": "圖片高度",
   "pictureFrame.overlap": "壓邊",

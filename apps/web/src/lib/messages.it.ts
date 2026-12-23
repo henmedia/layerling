@@ -4268,6 +4268,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "pictureFrame.formatOwn": "Formato libero",
   "pictureFrame.swap": "Scambia verticale e orizzontale",
   "pictureFrame.swapHint": "Scambia larghezza e altezza dell'immagine. Le attaccaglie restano in alto, quindi in un'immagine orizzontale sono sul lato lungo.",
+  "pictureFrame.boxHint": "La misura esterna dell'intera cornice. Cambiarla stira soltanto la cornice finita, con il profilo e le asole per appenderla. Per un'altra misura dell'immagine usa «{width}» e «{height}» più in basso: ricostruiscono la cornice.",
   "pictureFrame.artWidth": "Larghezza dell'immagine",
   "pictureFrame.artHeight": "Altezza dell'immagine",
   "pictureFrame.overlap": "Sovrapposizione",

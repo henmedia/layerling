@@ -4203,6 +4203,7 @@ export const MESSAGES_EN = {
   "pictureFrame.formatOwn": "Own size",
   "pictureFrame.swap": "Swap portrait and landscape",
   "pictureFrame.swapHint": "Swaps the picture's width and height. The hangers stay at the top, so on a landscape picture they are on the long side.",
+  "pictureFrame.boxHint": "The outside size of the whole frame. Changing it only stretches the finished frame, with its moulding and keyholes. For another picture size, use “{width}” and “{height}” below: they build the frame anew.",
   "pictureFrame.artWidth": "Picture width",
   "pictureFrame.artHeight": "Picture height",
   "pictureFrame.overlap": "Overlap",

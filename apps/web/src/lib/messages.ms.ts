@@ -4186,6 +4186,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "pictureFrame.formatOwn": "Saiz sendiri",
   "pictureFrame.swap": "Tukar potret dan landskap",
   "pictureFrame.swapHint": "Menukar lebar dan tinggi gambar. Penyangkut kekal di atas, jadi pada gambar landskap ia berada di sisi panjang.",
+  "pictureFrame.boxHint": "Saiz luar seluruh bingkai. Mengubahnya hanya meregangkan bingkai yang sudah siap, bersama jalur bingkai dan lubang kuncinya. Untuk saiz gambar lain, gunakan “{width}” dan “{height}” di bawah: kedua-duanya membina semula bingkai.",
   "pictureFrame.artWidth": "Lebar gambar",
   "pictureFrame.artHeight": "Tinggi gambar",
   "pictureFrame.overlap": "Tindihan",

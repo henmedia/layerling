@@ -4345,6 +4345,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "pictureFrame.formatOwn": "Mărime proprie",
   "pictureFrame.swap": "Schimbă între portret și peisaj",
   "pictureFrame.swapHint": "Schimbă între ele lățimea și înălțimea imaginii. Agățătorile rămân sus, deci la o imagine de tip peisaj sunt pe latura lungă.",
+  "pictureFrame.boxHint": "Dimensiunea exterioară a întregii rame. Modificarea ei doar întinde rama finită, cu tot cu profil și găurile de agățare. Pentru altă mărime a imaginii, folosește mai jos „{width}” și „{height}”: ele reconstruiesc rama.",
   "pictureFrame.artWidth": "Lățimea imaginii",
   "pictureFrame.artHeight": "Înălțimea imaginii",
   "pictureFrame.overlap": "Suprapunere",

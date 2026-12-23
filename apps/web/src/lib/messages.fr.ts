@@ -4189,6 +4189,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "pictureFrame.formatOwn": "Taille libre",
   "pictureFrame.swap": "Permuter portrait et paysage",
   "pictureFrame.swapHint": "Permute la largeur et la hauteur de l'image. Les attaches restent en haut, donc sur le grand côté d'une image en paysage.",
+  "pictureFrame.boxHint": "Les dimensions extérieures du cadre entier. Les modifier ne fait qu'étirer le cadre fini, avec sa moulure et ses trous de serrure. Pour une autre taille d'image, utilisez « {width} » et « {height} » plus bas : le cadre est alors reconstruit.",
   "pictureFrame.artWidth": "Largeur de l'image",
   "pictureFrame.artHeight": "Hauteur de l'image",
   "pictureFrame.overlap": "Recouvrement",

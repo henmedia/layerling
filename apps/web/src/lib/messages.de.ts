@@ -4202,6 +4202,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "pictureFrame.formatOwn": "Eigene Größe",
   "pictureFrame.swap": "Hoch- und Querformat tauschen",
   "pictureFrame.swapHint": "Tauscht Breite und Höhe des Bildes. Die Aufhänger bleiben oben, beim Querformat also an der langen Seite.",
+  "pictureFrame.boxHint": "Die Außengröße des ganzen Rahmens. Wer sie ändert, streckt nur den fertigen Rahmen, mitsamt Leiste und Schlüssellöchern. Für eine andere Bildgröße gibt es weiter unten „{width}“ und „{height}“: Damit wird der Rahmen neu gebaut.",
   "pictureFrame.artWidth": "Bildbreite",
   "pictureFrame.artHeight": "Bildhöhe",
   "pictureFrame.overlap": "Überdeckung",

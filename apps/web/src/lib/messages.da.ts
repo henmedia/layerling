@@ -4737,6 +4737,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "pictureFrame.formatOwn": "Egen størrelse",
   "pictureFrame.swap": "Byt om på højformat og tværformat",
   "pictureFrame.swapHint": "Bytter om på billedets bredde og højde. Ophængene bliver øverst, så på et billede i tværformat sidder de på den lange side.",
+  "pictureFrame.boxHint": "Hele rammens udvendige mål. Ændrer du det, strækkes den færdige ramme kun, med liste og nøglehuller. Til en anden billedstørrelse skal du bruge „{width}“ og „{height}“ længere nede: De bygger rammen på ny.",
   "pictureFrame.artWidth": "Billedbredde",
   "pictureFrame.artHeight": "Billedhøjde",
   "pictureFrame.overlap": "Overlap",

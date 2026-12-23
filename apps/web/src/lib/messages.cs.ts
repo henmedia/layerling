@@ -4456,6 +4456,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "pictureFrame.formatOwn": "Vlastní velikost",
   "pictureFrame.swap": "Prohodit na výšku a na šířku",
   "pictureFrame.swapHint": "Prohodí šířku a výšku obrázku. Závěsy zůstávají nahoře, u obrázku na šířku jsou tedy na dlouhé straně.",
+  "pictureFrame.boxHint": "Vnější rozměr celého rámu. Jeho změna hotový rám jen roztáhne, i s lištou a otvory pro zavěšení. Pro jinou velikost obrázku použijte níže „{width}“ a „{height}“: ty postaví rám znovu.",
   "pictureFrame.artWidth": "Šířka obrázku",
   "pictureFrame.artHeight": "Výška obrázku",
   "pictureFrame.overlap": "Překrytí",

@@ -4338,6 +4338,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "pictureFrame.formatOwn": "גודל מותאם",
   "pictureFrame.swap": "החלפה בין לאורך לרוחב",
   "pictureFrame.swapHint": "מחליף בין רוחב התמונה לגובהה. התליות נשארות למעלה, ולכן בתמונה לרוחב הן בצלע הארוכה.",
+  "pictureFrame.boxHint": "המידה החיצונית של המסגרת כולה. שינוי שלה רק מותח את המסגרת המוכנה, יחד עם הפרופיל וחורי התלייה. לגודל תמונה אחר השתמשו למטה ב„{width}” וב„{height}”: הם בונים את המסגרת מחדש.",
   "pictureFrame.artWidth": "רוחב התמונה",
   "pictureFrame.artHeight": "גובה התמונה",
   "pictureFrame.overlap": "חפיפה",

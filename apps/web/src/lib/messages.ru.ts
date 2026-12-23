@@ -4604,6 +4604,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "pictureFrame.formatOwn": "Свой размер",
   "pictureFrame.swap": "Поменять книжную и альбомную ориентацию",
   "pictureFrame.swapHint": "Меняет местами ширину и высоту картинки. Подвесы остаются сверху, поэтому у альбомной картинки они на длинной стороне.",
+  "pictureFrame.boxHint": "Внешний размер всей рамки. Если его изменить, готовая рамка только растянется вместе с багетом и отверстиями для подвеса. Для другого размера картинки используйте поля «{width}» и «{height}» ниже: они строят рамку заново.",
   "pictureFrame.artWidth": "Ширина картинки",
   "pictureFrame.artHeight": "Высота картинки",
   "pictureFrame.overlap": "Нахлёст",

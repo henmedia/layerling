@@ -4592,6 +4592,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "pictureFrame.formatOwn": "Власний розмір",
   "pictureFrame.swap": "Поміняти книжкову й альбомну орієнтацію",
   "pictureFrame.swapHint": "Міняє місцями ширину й висоту картини. Підвіси лишаються вгорі, тож в альбомної картини вони на довгій стороні.",
+  "pictureFrame.boxHint": "Зовнішній розмір усієї рамки. Якщо його змінити, готова рамка лише розтягнеться разом із багетом та отворами для підвішування. Для іншого розміру картини скористайтеся полями «{width}» і «{height}» нижче: вони будують рамку заново.",
   "pictureFrame.artWidth": "Ширина картини",
   "pictureFrame.artHeight": "Висота картини",
   "pictureFrame.overlap": "Перекриття",
