@@ -7,15 +7,15 @@ import type { AnalyticSurface, V3 } from "@/lib/meshSurfaceFit";
  * The two surfaces were replaced by the curve they touch along, a cylinder round the axis and a plane square to it;
  * with no distance from the axis that pair looked as if it touched too, and was replaced by itself without end.
  *
- * An endless loop in one call cannot be stopped by the test's own time limit, so the count of distances is capped.
+ * An endless loop in one call cannot be stopped by the test's own time limit, so the count of its comparisons is capped.
  */
-const hypot = Math.hypot;
+const abs = Math.abs;
 function capped<T>(run: () => T, limit = 100_000): T {
   let calls = 0;
-  vi.spyOn(Math, "hypot").mockImplementation((...values: number[]) => {
+  vi.spyOn(Math, "abs").mockImplementation((value: number) => {
     calls += 1;
     if (calls > limit) throw new Error("solveOnto does not end");
-    return hypot(...values);
+    return abs(value);
   });
   return run();
 }
@@ -38,7 +38,7 @@ describe("audit gp33-11: a cone's tip on another surface", () => {
     it(`comes to an end for ${name} and keeps the tip where it is`, () => {
       const solved = capped(() => solveOnto([0, 0, 0], surfaces, 0.002));
       expect(solved).not.toBeNull();
-      expect(Math.max(...solved!.map(Math.abs))).toBeLessThan(1e-9);
+      expect(Math.max(...solved!.map(abs))).toBeLessThan(1e-9);
     });
   }
 

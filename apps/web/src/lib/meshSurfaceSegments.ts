@@ -10,6 +10,7 @@ import {
   fitPlane,
   fitSphere,
   fitTorus,
+  hypot3,
   maxDistance,
   maxOf,
   norm,
@@ -394,7 +395,7 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
     const vn: V3[] = new Array(ids.length);
     for (let i = 0; i < ids.length; i += 1) {
       const x = sumX[i], y = sumY[i], z = sumZ[i];
-      const l = Math.hypot(x, y, z);
+      const l = hypot3(x, y, z);
       vn[i] = l > 0 ? [x / l, y / l, z / l] : [0, 0, 1];
     }
     return { ids, points, normals: vn };
@@ -474,7 +475,12 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
     }
     return found;
   };
-  const growCurved = (seedTris: number[], start: { surface: AnalyticSurface; sign: number }, limit = Infinity) => {
+  /**
+   * A face growing from a patch: it stops at a limit of triangles and goes on from there when given more room. The
+   * trials below ask for more and more room, and began again from the patch each time, and once more for the face
+   * itself: most of the time went into growing the same triangles over again.
+   */
+  const growingFrom = (seedTris: number[], start: { surface: AnalyticSurface; sign: number }) => {
     let { surface } = start;
     const { sign } = start;
     const tris = seedTris.slice();
@@ -491,29 +497,42 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
       }
       fittedAt = tris.length;
     };
-    for (let round = 0; round < 200; round += 1) {
-      const rejected = new Set<number>();
-      for (let i = 0; i < tris.length; i += 1) {
-        // Out of time: the face ends here, and what it has not reached is left for facets.
-        if (i % 256 === 255 && overdue()) return { tris, surface };
-        const t = tris[i];
-        for (let k = 0; k < 3; k += 1) {
-          const o = neighbors[t * 3 + k];
-          if (inRegion.has(o) || !isFree(o) || crease(t, k) > SMOOTH_ANGLE) continue;
-          if (tris.length >= limit) return { tris, surface };
-          if (!fits(o)) { rejected.add(o); continue; }
-          inRegion.add(o);
-          tris.push(o);
-          if (tris.length > fittedAt * 1.5 + 4) refit();
+    // Where it is: the round, the triangle looked at and its side, and who was turned away in this round.
+    let round = 0;
+    let i = 0;
+    let k = 0;
+    let rejected = new Set<number>();
+    let done = false;
+    const upTo = (limit: number) => {
+      for (; !done && round < 200; round += 1) {
+        for (; i < tris.length; i += 1) {
+          // Out of time: the face ends here, and what it has not reached is left for facets.
+          if (k === 0 && i % 256 === 255 && overdue()) return { tris, surface };
+          const t = tris[i];
+          for (; k < 3; k += 1) {
+            const o = neighbors[t * 3 + k];
+            if (inRegion.has(o) || !isFree(o) || crease(t, k) > SMOOTH_ANGLE) continue;
+            if (tris.length >= limit) return { tris, surface };
+            if (!fits(o)) { rejected.add(o); continue; }
+            inRegion.add(o);
+            tris.push(o);
+            if (tris.length > fittedAt * 1.5 + 4) refit();
+          }
+          k = 0;
         }
+        // A surface fitted to a small patch can be a hair off further away: fit to all of it once more and try again.
+        if (rejected.size === 0 || fittedAt === tris.length) break;
+        refit();
+        if (![...rejected].some((t) => fits(t))) break;
+        i = 0;
+        rejected = new Set();
       }
-      // A surface fitted to a small patch can be a hair off further away: fit to all of it once more and try again.
-      if (rejected.size === 0 || fittedAt === tris.length) break;
-      refit();
-      if (![...rejected].some((t) => fits(t))) break;
-    }
-    return { tris, surface };
+      done = true;
+      return { tris, surface };
+    };
+    return { upTo };
   };
+  const growCurved = (seedTris: number[], start: { surface: AnalyticSurface; sign: number }) => growingFrom(seedTris, start).upTo(Infinity);
   const spanOf = (angles: number[]) => {
     const sorted = angles.slice().sort((x, y) => x - y);
     let gap = sorted[0] + 2 * Math.PI - sorted[sorted.length - 1];
@@ -602,11 +621,11 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
       continue;
     }
     // Those that reach the trial's limit try again with more room, until one of them stops before the others.
-    let contenders = candidates.map((candidate) => ({ candidate, area: 0, full: true }));
+    let contenders = candidates.map((candidate) => ({ candidate, growing: growingFrom(candidate.tris, candidate), area: 0, full: true }));
     for (let limit = 300; contenders.length > 1 && contenders.some((c) => c.full) && !overdue(); limit *= 4) {
       for (const c of contenders) {
         if (!c.full) continue;
-        const trial = growCurved(c.candidate.tris, c.candidate, limit);
+        const trial = c.growing.upTo(limit);
         c.area = trial.tris.reduce((sum, t) => sum + areas[t], 0);
         c.full = trial.tris.length >= limit;
       }
@@ -617,8 +636,7 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
       if (limit > T) break;
     }
     contenders.sort((a, b) => a.candidate.chord - b.candidate.chord);
-    const found = contenders[0].candidate;
-    let grown = growCurved(found.tris, found);
+    let grown = contenders[0].growing.upTo(Infinity);
     // A band round the tube of a ring lies on a sphere exactly (two of the tube's circles always do), and nearly on a
     // cylinder or a cone; a torus fitted to the few triangles round a seed is too uncertain to stand against them.
     // So where the face stopped in the middle of a smooth area, a torus is fitted to it and what lies round it, and

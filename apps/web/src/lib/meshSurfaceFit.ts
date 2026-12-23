@@ -25,7 +25,40 @@ export const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
 export const scale = (a: V3, s: number): V3 => [a[0] * s, a[1] * s, a[2] * s];
 export const dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 export const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-export const norm = (a: V3) => Math.hypot(a[0], a[1], a[2]);
+/**
+ * Math.hypot of three numbers and of two, to the last digit as Chrome's engine works it out: scaled by the largest,
+ * the squares added up with Kahan's correction. The built-in one makes a list of its arguments at every call and was
+ * more than half the time of Make exact, which measures the distance of some hundred points a thousand times over.
+ */
+export function hypot3(x: number, y: number, z: number): number {
+  const a = Math.abs(x), b = Math.abs(y), c = Math.abs(z);
+  let max = a > 0 ? a : 0;
+  if (b > max) max = b;
+  if (c > max) max = c;
+  if (max === 0) return a + b + c;
+  if (max === Infinity) return max;
+  let n = a / max;
+  const first = n * n;
+  n = b / max;
+  let term = n * n;
+  const second = first + term;
+  const correction = second - first - term;
+  n = c / max;
+  term = n * n - correction;
+  return Math.sqrt(second + term) * max;
+}
+
+export function hypot2(x: number, y: number): number {
+  const a = Math.abs(x), b = Math.abs(y);
+  let max = a > 0 ? a : 0;
+  if (b > max) max = b;
+  if (max === 0) return a + b;
+  if (max === Infinity) return max;
+  const m = a / max, n = b / max;
+  return Math.sqrt(m * m + n * n) * max;
+}
+
+export const norm = (a: V3) => hypot3(a[0], a[1], a[2]);
 export const unit = (a: V3): V3 => {
   const l = norm(a);
   return l > 0 ? [a[0] / l, a[1] / l, a[2] / l] : [0, 0, 1];
@@ -129,7 +162,7 @@ function smallestEigenvector3x3(
   const ex = i0 === 0 ? v00 : i0 === 1 ? v01 : v02;
   const ey = i0 === 0 ? v10 : i0 === 1 ? v11 : v12;
   const ez = i0 === 0 ? v20 : i0 === 1 ? v21 : v22;
-  const l = Math.hypot(ex, ey, ez);
+  const l = hypot3(ex, ey, ez);
   if (l > 0) {
     eigenMinVec[0] = ex / l; eigenMinVec[1] = ey / l; eigenMinVec[2] = ez / l;
   } else {
@@ -284,25 +317,25 @@ export function surfaceDistance(s: AnalyticSurface, p: V3): number {
       const o = s.origin, a = s.axis;
       const dx = px - o[0], dy = py - o[1], dz = pz - o[2];
       const h = dx * a[0] + dy * a[1] + dz * a[2];
-      return Math.hypot(dx - a[0] * h, dy - a[1] * h, dz - a[2] * h) - s.radius;
+      return hypot3(dx - a[0] * h, dy - a[1] * h, dz - a[2] * h) - s.radius;
     }
     case "sphere": {
       const c = s.center;
-      return Math.hypot(px - c[0], py - c[1], pz - c[2]) - s.radius;
+      return hypot3(px - c[0], py - c[1], pz - c[2]) - s.radius;
     }
     case "cone": {
       const o = s.apex, a = s.axis;
       const dx = px - o[0], dy = py - o[1], dz = pz - o[2];
       const h = dx * a[0] + dy * a[1] + dz * a[2];
-      const rho = Math.hypot(dx - a[0] * h, dy - a[1] * h, dz - a[2] * h);
+      const rho = hypot3(dx - a[0] * h, dy - a[1] * h, dz - a[2] * h);
       return rho * Math.cos(s.halfAngle) - h * Math.sin(s.halfAngle);
     }
     case "torus": {
       const c = s.center, a = s.axis;
       const dx = px - c[0], dy = py - c[1], dz = pz - c[2];
       const h = dx * a[0] + dy * a[1] + dz * a[2];
-      const rho = Math.hypot(dx - a[0] * h, dy - a[1] * h, dz - a[2] * h);
-      return Math.hypot(rho - s.major, h) - s.minor;
+      const rho = hypot3(dx - a[0] * h, dy - a[1] * h, dz - a[2] * h);
+      return hypot2(rho - s.major, h) - s.minor;
     }
   }
 }
@@ -427,14 +460,14 @@ function fitCircle3DErrorFlat(flat: Float64Array, count: number): number {
   smallestEigenvector3x3(r00, r01, r02, r10, r11, r12, r20, r21, r22);
   const nx = eigenMinVec[0], ny = eigenMinVec[1], nz = eigenMinVec[2];
   // Match perpendicularFrame(normal) to the last bit, including unit(axis).
-  const nl = Math.hypot(nx, ny, nz);
+  const nl = hypot3(nx, ny, nz);
   const ax = nl > 0 ? nx / nl : 0, ay = nl > 0 ? ny / nl : 0, az = nl > 0 ? nz / nl : 1;
   let hx = 0, hy = 0, hz = 0;
   if (Math.abs(ax) < 0.6) hx = 1;
   else if (Math.abs(ay) < 0.6) hy = 1;
   else hz = 1;
   const cxp = hy * az - hz * ay, cyp = hz * ax - hx * az, czp = hx * ay - hy * ax;
-  const ul = Math.hypot(cxp, cyp, czp);
+  const ul = hypot3(cxp, cyp, czp);
   const ux = ul > 0 ? cxp / ul : 0, uy = ul > 0 ? cyp / ul : 0, uz = ul > 0 ? czp / ul : 1;
   const vx = ay * uz - az * uy, vy = az * ux - ax * uz, vz = ax * uy - ay * ux;
   const [row0, row1, row2] = circleMat;
@@ -479,8 +512,8 @@ function fitCircle3DErrorFlat(flat: Float64Array, count: number): number {
   for (let at = 0; at < len3; at += 3) {
     const px = flat[at], py = flat[at + 1], pz = flat[at + 2];
     const off = (px - ox) * nx + (py - oy) * ny + (pz - oz) * nz;
-    const inPlane = Math.hypot(px - nx * off - c0, py - ny * off - c1, pz - nz * off - c2);
-    error = Math.max(error, Math.hypot(inPlane - radius, off));
+    const inPlane = hypot3(px - nx * off - c0, py - ny * off - c1, pz - nz * off - c2);
+    error = Math.max(error, hypot2(inPlane - radius, off));
   }
   return error;
 }
@@ -497,8 +530,8 @@ export function fitCircle3D(points: V3[]): { center: V3; normal: V3; radius: num
   const c = circle.center;
   for (const p of points) {
     const off = (p[0] - origin[0]) * normal[0] + (p[1] - origin[1]) * normal[1] + (p[2] - origin[2]) * normal[2];
-    const inPlane = Math.hypot(p[0] - normal[0] * off - c[0], p[1] - normal[1] * off - c[1], p[2] - normal[2] * off - c[2]);
-    error = Math.max(error, Math.hypot(inPlane - circle.radius, off));
+    const inPlane = hypot3(p[0] - normal[0] * off - c[0], p[1] - normal[1] * off - c[1], p[2] - normal[2] * off - c[2]);
+    error = Math.max(error, hypot2(inPlane - circle.radius, off));
   }
   return { center: circle.center, normal, radius: circle.radius, error };
 }
@@ -589,7 +622,7 @@ export function fitCone(points: V3[], normals: V3[], options: FitOptions = {}): 
     const p = points[k];
     const dx = p[0] - apx, dy = p[1] - apy, dz = p[2] - apz;
     const h = dx * ax + dy * ay + dz * az;
-    sumAngle += Math.atan2(Math.hypot(dx - ax * h, dy - ay * h, dz - az * h), h);
+    sumAngle += Math.atan2(hypot3(dx - ax * h, dy - ay * h, dz - az * h), h);
   }
   const halfAngle = sumAngle / points.length;
   if (!(halfAngle > 1e-3 && halfAngle < Math.PI / 2 - 1e-3)) return null;
@@ -608,7 +641,7 @@ export function fitTorus(points: V3[], normals: V3[], options: FitOptions = {}):
   const c0x = c0[0], c0y = c0[1], c0z = c0[2];
   for (let k = 0; k < len; k += 1) {
     const p = points[k];
-    extent = Math.max(extent, Math.hypot(p[0] - c0x, p[1] - c0y, p[2] - c0z));
+    extent = Math.max(extent, hypot3(p[0] - c0x, p[1] - c0y, p[2] - c0z));
   }
   if (!(extent > 0)) return null;
   if (torusMoved.length < len * 3) torusMoved = new Float64Array(Math.max(len * 3, 192));
@@ -653,7 +686,7 @@ export function fitTorus(points: V3[], normals: V3[], options: FitOptions = {}):
 
 /** The surface's free parameters as a vector, for Levenberg-Marquardt, and back. */
 function toParams(s: AnalyticSurface): number[] {
-  const angles = (a: V3) => [Math.atan2(Math.hypot(a[0], a[1]), a[2]), Math.atan2(a[1], a[0])];
+  const angles = (a: V3) => [Math.atan2(hypot2(a[0], a[1]), a[2]), Math.atan2(a[1], a[0])];
   switch (s.kind) {
     case "plane": return [];
     case "cylinder": return [...s.origin, ...angles(s.axis), s.radius];
@@ -726,12 +759,12 @@ function distancesInto(
     const radius = Math.abs(x[3]);
     if (saveRho) {
       for (let i = 0, at = 0; i < count; i += 1, at += 3) {
-        const d = Math.hypot(points[at] - ox, points[at + 1] - oy, points[at + 2] - oz);
+        const d = hypot3(points[at] - ox, points[at + 1] - oy, points[at + 2] - oz);
         saveRho[i] = d;
         out[i] = d - radius;
       }
     } else {
-      for (let i = 0, at = 0; i < count; i += 1, at += 3) out[i] = Math.hypot(points[at] - ox, points[at + 1] - oy, points[at + 2] - oz) - radius;
+      for (let i = 0, at = 0; i < count; i += 1, at += 3) out[i] = hypot3(points[at] - ox, points[at + 1] - oy, points[at + 2] - oz) - radius;
     }
     return;
   }
@@ -742,7 +775,7 @@ function distancesInto(
       for (let i = 0, at = 0; i < count; i += 1, at += 3) {
         const dx = points[at] - ox, dy = points[at + 1] - oy, dz = points[at + 2] - oz;
         const h = dx * ax + dy * ay + dz * az;
-        const rho = Math.hypot(dx - ax * h, dy - ay * h, dz - az * h);
+        const rho = hypot3(dx - ax * h, dy - ay * h, dz - az * h);
         saveRho[i] = rho;
         out[i] = rho - radius;
       }
@@ -750,7 +783,7 @@ function distancesInto(
       for (let i = 0, at = 0; i < count; i += 1, at += 3) {
         const dx = points[at] - ox, dy = points[at + 1] - oy, dz = points[at + 2] - oz;
         const h = dx * ax + dy * ay + dz * az;
-        out[i] = Math.hypot(dx - ax * h, dy - ay * h, dz - az * h) - radius;
+        out[i] = hypot3(dx - ax * h, dy - ay * h, dz - az * h) - radius;
       }
     }
     return;
@@ -761,7 +794,7 @@ function distancesInto(
       for (let i = 0, at = 0; i < count; i += 1, at += 3) {
         const dx = points[at] - ox, dy = points[at + 1] - oy, dz = points[at + 2] - oz;
         const h = dx * ax + dy * ay + dz * az;
-        const rho = Math.hypot(dx - ax * h, dy - ay * h, dz - az * h);
+        const rho = hypot3(dx - ax * h, dy - ay * h, dz - az * h);
         saveRho[i] = rho;
         saveH[i] = h;
         out[i] = rho * cos - h * sin;
@@ -770,7 +803,7 @@ function distancesInto(
       for (let i = 0, at = 0; i < count; i += 1, at += 3) {
         const dx = points[at] - ox, dy = points[at + 1] - oy, dz = points[at + 2] - oz;
         const h = dx * ax + dy * ay + dz * az;
-        out[i] = Math.hypot(dx - ax * h, dy - ay * h, dz - az * h) * cos - h * sin;
+        out[i] = hypot3(dx - ax * h, dy - ay * h, dz - az * h) * cos - h * sin;
       }
     }
     return;
@@ -781,8 +814,8 @@ function distancesInto(
     for (let i = 0, at = 0; i < count; i += 1, at += 3) {
       const dx = points[at] - ox, dy = points[at + 1] - oy, dz = points[at + 2] - oz;
       const h = dx * ax + dy * ay + dz * az;
-      const rho = Math.hypot(dx - ax * h, dy - ay * h, dz - az * h);
-      const tube = Math.hypot(rho - major, h);
+      const rho = hypot3(dx - ax * h, dy - ay * h, dz - az * h);
+      const tube = hypot2(rho - major, h);
       saveRho[i] = rho;
       saveH[i] = h;
       saveTube[i] = tube;
@@ -792,7 +825,7 @@ function distancesInto(
     for (let i = 0, at = 0; i < count; i += 1, at += 3) {
       const dx = points[at] - ox, dy = points[at + 1] - oy, dz = points[at + 2] - oz;
       const h = dx * ax + dy * ay + dz * az;
-      out[i] = Math.hypot(Math.hypot(dx - ax * h, dy - ay * h, dz - az * h) - major, h) - minor;
+      out[i] = hypot2(hypot3(dx - ax * h, dy - ay * h, dz - az * h) - major, h) - minor;
     }
   }
 }
@@ -862,8 +895,8 @@ export function refine<S extends AnalyticSurface>(start: S, allPoints: V3[], ite
         const mUp = Math.abs(xUp), mDn = Math.abs(xDn), minor = Math.abs(lmX[6]);
         const inv2h = 2 * h;
         for (let i = 0; i < count; i += 1) {
-          const u = Math.hypot(bRho[i] - mUp, bH[i]) - minor;
-          const d = Math.hypot(bRho[i] - mDn, bH[i]) - minor;
+          const u = hypot2(bRho[i] - mUp, bH[i]) - minor;
+          const d = hypot2(bRho[i] - mDn, bH[i]) - minor;
           J[i * n + k] = (u - d) / inv2h;
         }
       } else if (kind === "torus" && k === 6) {
