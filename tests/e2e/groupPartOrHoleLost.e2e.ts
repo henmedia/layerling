@@ -194,10 +194,52 @@ describe("a group's hole or part the kernel misses without a word", () => {
     const stud = cad.fuse(cad.makeBox(40, 40, 10), cad.translate(cad.makeBox(3, 3, 3), 18, 18, 10));
     const cutter = cad.translate(cad.makeBox(400, 400, 50), -180, -180, 10);
     expect(cad.getVolume(checkedHoleCut(missing(cutter), stud, cutter, valid, {}, true))).toBeCloseTo(16000, 1);
+    // Smaller still, and one corner of a block (Antigravity): what the change of size could shave off the plate is more.
+    const plate = cad.fuse(cad.makeBox(100, 100, 10), cad.translate(cad.makeBox(2, 2, 1.5), 49, 49, 10));
+    const wide = cad.translate(cad.makeBox(200, 200, 20), -50, -50, 10);
+    expect(cad.getVolume(checkedHoleCut(missing(wide), plate, wide, valid, {}, true))).toBeCloseTo(100000, 0);
+    const corner = cad.translate(cad.makeBox(60, 60, 60), 49, 49, 9);
+    expect(cad.getVolume(checkedHoleCut(missing(corner), cad.makeBox(50, 50, 10), corner, valid, {}, true))).toBeCloseTo(24999, 1);
     // The rib stands inside the tray's box: a join that lost it reaches as far as the tray, and holds as much.
     const rib = cad.translate(cad.makeBox(2, 2, 2), 100, 100, 4);
     const tray = cad.cut(cad.makeBox(300, 300, 40), cad.translate(cad.makeBox(290, 290, 40), 5, 5, 5));
     expect(cad.getVolume(checkedFuse(missing(tray), rib, tray, valid)) - cad.getVolume(tray)).toBeCloseTo(2 * 2 * 1, 1);
+  }, 120_000);
+
+  it("tells a hole that touches from one that reaches in, made larger and smaller", async () => {
+    const cad = await worker();
+    const block = cad.makeBox(20, 20, 10);
+    const cuts: number[] = [];
+    // A kernel that cuts nothing until asked for a hole of another size; `only` lets through the larger or the smaller one.
+    const missing = (tool: ShapeHandle, only: (grown: boolean) => boolean) => new Proxy(cad, {
+      get(kernel, name) {
+        if (name === "cut") return (body: ShapeHandle, other: ShapeHandle) => {
+          if (other === tool || !only(kernel.getVolume(other) > kernel.getVolume(tool))) return kernel.copy(body);
+          cuts.push(1);
+          return kernel.cut(body, other);
+        };
+        if (name === "booleanOp") return (_kind: BooleanOp, [body]: ShapeHandle[]) => ({ result: kernel.copy(body) });
+        const value = Reflect.get(kernel, name, kernel) as unknown;
+        return typeof value === "function" ? (value as (...args: unknown[]) => unknown).bind(kernel) : value;
+      },
+    });
+    const through = cad.translate(cad.makeBox(6, 6, 10), 7, 7, 0);
+    for (const only of [() => true, (grown: boolean) => grown, (grown: boolean) => !grown]) {
+      expect(cad.getVolume(checkedHoleCut(missing(through, only), block, through, valid, {}, true))).toBeCloseTo(4000 - 360, 1);
+    }
+    // Flat and wide: scaled as a whole, its flat side moves by the two hundredth part of its long one.
+    const flat = cad.translate(cad.makeBox(400, 400, 2), -190, -190, 8);
+    expect(cad.getVolume(checkedHoleCut(missing(flat, () => true), block, flat, valid, {}, true))).toBeCloseTo(3200, 1);
+    // Against a side, round a post it fits, and wholly beside: nothing to cut, whichever way the size is changed.
+    const beside = cad.translate(cad.makeBox(6, 6, 6), 20, 7, 2);
+    const post = cad.makeCylinder(5, 20);
+    const ring = cad.cut(cad.translate(cad.makeCylinder(9, 8), 0, 0, 4), cad.makeCylinder(5, 30));
+    const away = cad.translate(cad.makeBox(6, 6, 6), 20.5, 7, 2);
+    for (const [body, hole] of [[block, beside], [post, ring], [block, away]]) {
+      const before = cad.getVolume(body);
+      expect(cad.getVolume(checkedHoleCut(missing(hole, () => true), body, hole, valid, {}, true, [cad.getBoundingBox(hole)]))).toBeCloseTo(before, 6);
+    }
+    expect(cuts.length).toBeGreaterThan(0);
   }, 120_000);
 
   it("joins two bodies that only touch without turning one inside out", async () => {

@@ -81,8 +81,8 @@ function joinAddsLittleBelow(one: number, two: number) {
 }
 
 /**
- * More than a change of size by `by` mm, or a fuzzy value of it, can add to or take off two bodies that only touch: a skin
- * that thick, no wider than the smaller surface. (The larger one's would hide a small stud under a cutter the size of the plate.)
+ * More than a change of size by `by` mm, or a fuzzy value of it, can add to two bodies: a skin that thick, no wider than the
+ * smaller surface.
  */
 function moreThanASkin(cad: OcctKernel, one: ShapeHandle, two: ShapeHandle, by: number) {
   return 3 * by * Math.min(Math.abs(cad.getSurfaceArea(one)), Math.abs(cad.getSurfaceArea(two)));
@@ -108,19 +108,34 @@ function reachesAsFar(joined: CadBoundingBox, own: CadBoundingBox, slack = LOST_
     && joined.xmax >= own.xmax - slack && joined.ymax >= own.ymax - slack && joined.zmax >= own.zmax - slack;
 }
 
-/** A join with more faces than this is measured only when its rough boxes leave a lost part possible: see boxesShowBoth. */
+/** A join with more faces than this, FREEFORM_FACES of them freeform, is measured only when boxesShowBoth leaves it open. */
 const MEASURED_FACES = 100;
+const FREEFORM_FACES = 20;
+const PLAIN_SURFACES: ReadonlySet<string> = new Set(["plane", "cylinder", "cone", "sphere", "torus"]);
 /** Bodies whose rough boxes overlap by less than this, in mm, may only touch; such a join is always measured. */
 const TOUCHING_DEPTH = 0.5;
 
+/** Whether measuring a body takes about as long as making it, as with threads. Plain faces are measured in no time. */
+function slowToMeasure(cad: OcctKernel, shape: ShapeHandle) {
+  if (cad.subShapeCount(shape, "face") <= MEASURED_FACES) return false;
+  const faces = cad.getSubShapes(shape, "face");
+  try {
+    let freeform = 0;
+    return faces.some((face) => !PLAIN_SURFACES.has(cad.surfaceType(face)) && (freeform += 1) >= FREEFORM_FACES);
+  } finally {
+    letGo(cad, ...faces);
+  }
+}
+
 /**
  * Whether the rough boxes alone show that a join kept both bodies: each stands out past the other, and the join reaches as
- * far as both. The volume of a body with threads takes about as long as joining it, its rough box a few milliseconds.
- * Two bodies that only touch, a screw standing on a plate, can come back with the one inside out, which no box shows.
+ * far as both. Two bodies that only touch, a screw standing on a plate, can come back with the one inside out, which no box
+ * shows: they overlap by next to nothing, or the join has all the faces of both.
  */
 function boxesShowBoth(cad: OcctKernel, body: ShapeHandle, part: ShapeHandle, joined: ShapeHandle) {
   const [one, two, both] = [body, part, joined].map((shape) => cad.getBoundingBox(shape, { precise: false }));
-  return boxesOverlap(one, two, TOUCHING_DEPTH) && !reachesAsFar(one, two, 2 * LOST_PART_SLACK) && !reachesAsFar(two, one, 2 * LOST_PART_SLACK) && reachesAsFar(both, one) && reachesAsFar(both, two);
+  return boxesOverlap(one, two, TOUCHING_DEPTH) && !reachesAsFar(one, two, 2 * LOST_PART_SLACK) && !reachesAsFar(two, one, 2 * LOST_PART_SLACK) && reachesAsFar(both, one) && reachesAsFar(both, two)
+    && cad.subShapeCount(joined, "face") !== cad.subShapeCount(body, "face") + cad.subShapeCount(part, "face");
 }
 
 /**
@@ -136,7 +151,7 @@ export function checkedFuse(cad: OcctKernel, body: ShapeHandle, part: ShapeHandl
   const joined = fuzzyFuse(cad, body, part, isValid);
   const bodyVolume = soFar.volume;
   soFar.volume = undefined;
-  if (cad.subShapeCount(joined, "face") > MEASURED_FACES && boxesShowBoth(cad, body, part, joined)) return joined;
+  if (slowToMeasure(cad, joined) && boxesShowBoth(cad, body, part, joined)) return joined;
   const volumeOf = (shape: ShapeHandle) => Math.abs(cad.getVolume(shape));
   const one = bodyVolume ?? volumeOf(body);
   const two = volumeOf(part);
@@ -154,9 +169,10 @@ export function checkedFuse(cad: OcctKernel, body: ShapeHandle, part: ShapeHandl
   }
   const skin = moreThanASkin(cad, body, part, HOLE_CUT_FUZZY);
   const ways: Array<(own: (made: ShapeHandle) => ShapeHandle) => ShapeHandle> = [
-    () => cad.fixShape(joined),
+    // On a copy: the repair rewrites what it is given, and the join may be what is handed on.
+    (own) => cad.fixShape(own(cad.copy(joined))),
     (own) => cad.booleanOp(BooleanOp.Fuse, [own(cad.copy(body))], [own(cad.copy(part))], { fuzzyValue: HOLE_CUT_FUZZY }).result,
-    (own) => cad.fuse(own(cad.copy(body)), own(nudged(cad, part, MISSED_NUDGE))),
+    (own) => cad.fuse(own(cad.copy(body)), own(nudged(cad, part, nudgeSizes(cad, part)[0]))),
   ];
   for (const way of ways) {
     const made: ShapeHandle[] = [];
@@ -310,56 +326,97 @@ export function tidiedKeepingCutMeshClosed(cad: OcctKernel, body: ShapeHandle, i
  */
 const MISSED_NUDGE = 1e-4;
 
+function extents(cad: OcctKernel, shape: ShapeHandle) {
+  const box = cad.getBoundingBox(shape);
+  const sides = [box.xmax - box.xmin, box.ymax - box.ymin, box.zmax - box.zmin];
+  return { longest: Math.max(...sides, 1e-3), shortest: Math.max(Math.min(...sides), 1e-3), middle: { x: (box.xmin + box.xmax) / 2, y: (box.ymin + box.ymax) / 2, z: (box.zmin + box.zmax) / 2 } };
+}
+
+/**
+ * The two sizes a body is nudged by. Scaled as a whole, a wide flat body hardly moves at its flat faces: it is nudged by
+ * more, up to 0.005 mm at its far ends.
+ */
+function nudgeSizes(cad: OcctKernel, shape: ShapeHandle): [number, number] {
+  const { longest, shortest } = extents(cad, shape);
+  const flat = Math.max(1, longest / shortest / 4);
+  return [MISSED_NUDGE * Math.min(flat, 12), 10 * MISSED_NUDGE * Math.min(flat, 5)];
+}
+
 /** The body scaled about the middle of its box so that each end of its longest side moves out by `by` mm (in, when negative). */
 function nudged(cad: OcctKernel, shape: ShapeHandle, by: number): ShapeHandle {
-  const box = cad.getBoundingBox(shape);
-  const longest = Math.max(box.xmax - box.xmin, box.ymax - box.ymin, box.zmax - box.zmin);
-  const middle = { x: (box.xmin + box.xmax) / 2, y: (box.ymin + box.ymax) / 2, z: (box.zmin + box.zmax) / 2 };
-  return cad.scale(shape, middle, 1 + (2 * by) / Math.max(longest, 1e-3));
+  const { longest, middle } = extents(cad, shape);
+  return cad.scale(shape, middle, 1 + (2 * by) / longest);
 }
 
 /**
  * The cut of a hole the kernel missed: a hole that ends on a face of the body but for the rounding of its coordinates can
  * go through without cutting anything (reported on Facebook, after #2847). Made a hair larger, or smaller, it is cut.
- * `reached` says whether the hole reaches into the body at all: what the change of its size alone can take off, a skin on
- * a hole that only touches the body, does not count. Of the two sizes the one that leaves fewer faces is taken: the other
- * may leave a step as thin as the change.
+ * `reached` says whether the hole reaches into the body at all. A hole that only touches it takes a skin off when it is made
+ * larger, and a ring round a post when it is made smaller; that skin grows with the change of size, and what the hole really
+ * takes does not. So it is cut at two sizes, and what would be left at no change at all counts. Of the larger and the smaller
+ * hole the one that leaves fewer faces is taken: the other may leave a step as thin as the change.
  */
-function nudgedHoleCut(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle, bodyVolume: number, settle: (cut: ShapeHandle) => ShapeHandle | null): { cut: ShapeHandle | null; reached: boolean } {
-  const skin = moreThanASkin(cad, body, hole, 1);
-  let reached = false;
-  let best: { cut: ShapeHandle; faces: number } | null = null;
-  for (const size of [MISSED_NUDGE, 10 * MISSED_NUDGE]) {
-    for (const by of [size, -size]) {
-      let copy: ShapeHandle | null = null;
-      let tool: ShapeHandle | null = null;
-      try {
-        copy = cad.copy(body);
-        tool = nudged(cad, hole, by);
-        const cut = cad.cut(copy, tool);
-        if (bodyVolume - Math.abs(cad.getVolume(cut)) <= size * skin) {
-          letGo(cad, cut);
-          // The smaller one takes no more than the larger one did.
-          if (by > 0) break;
-          continue;
-        }
-        reached = true;
-        const settled = settle(cut);
+function nudgedHoleCut(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle, bodyVolume: number, holeVolume: number, settle: (cut: ShapeHandle) => ShapeHandle | null): { cut: ShapeHandle | null; reached: boolean } {
+  // Below this a difference is the reckoning of the volumes, not a cut.
+  const nothing = Math.max(3e-7 * bodyVolume, holeMissedBelow(bodyVolume, holeVolume));
+  const [small, large] = nudgeSizes(cad, hole);
+  const cuts = new Map<number, { cut: ShapeHandle; taken: number } | null>();
+  /** What the hole changed by `by` takes off; nothing when it takes next to nothing or the kernel fails. */
+  const takenBy = (by: number) => {
+    const known = cuts.get(by);
+    if (known !== undefined) return known?.taken ?? 0;
+    let copy: ShapeHandle | null = null;
+    let tool: ShapeHandle | null = null;
+    let cut: ShapeHandle | null = null;
+    cuts.set(by, null);
+    try {
+      copy = cad.copy(body);
+      tool = nudged(cad, hole, by);
+      cut = cad.cut(copy, tool);
+      const taken = bodyVolume - Math.abs(cad.getVolume(cut));
+      if (taken > nothing) {
+        cuts.set(by, { cut, taken });
+        cut = null;
+        return taken;
+      }
+    } catch (error) {
+      if (isMemoryFault(error)) throw error;
+    } finally {
+      letGo(cad, copy, tool, cut);
+    }
+    return 0;
+  };
+  const reachesIn = (sign: 1 | -1) => {
+    const sizes = [small, large].filter((size) => takenBy(sign * size) > 0);
+    if (sizes.length === 1 && takenBy(sign * 2 * large) > 0) sizes.push(2 * large);
+    if (sizes.length < 2) return false;
+    const [first, second] = sizes;
+    return (second * takenBy(sign * first) - first * takenBy(sign * second)) / (second - first) > nothing;
+  };
+  try {
+    // A hole beside the body takes nothing at either; the other sizes are spared.
+    if (takenBy(large) === 0 && takenBy(-small) === 0) return { cut: null, reached: false };
+    const signs = ([1, -1] as const).filter(reachesIn);
+    let best: { cut: ShapeHandle; faces: number } | null = null;
+    for (const size of [small, large, 2 * large]) {
+      for (const sign of signs) {
+        const made = cuts.get(sign * size);
+        if (!made) continue;
+        cuts.delete(sign * size);
+        const settled = settle(made.cut);
         if (settled === null) continue;
         const faces = cad.subShapeCount(settled, "face");
         if (best === null || faces < best.faces) {
           if (best) letGo(cad, best.cut);
           best = { cut: settled, faces };
         } else letGo(cad, settled);
-      } catch (error) {
-        if (isMemoryFault(error)) throw error;
-      } finally {
-        letGo(cad, copy, tool);
       }
+      if (best) break;
     }
-    if (best) break;
+    return { cut: best?.cut ?? null, reached: signs.length > 0 };
+  } finally {
+    letGo(cad, ...[...cuts.values()].map((made) => made?.cut ?? null));
   }
-  return { cut: best?.cut ?? null, reached };
 }
 
 /**
@@ -467,7 +524,7 @@ export function checkedHoleCut(
   // more with fuzzyOnCopy; then a hole that does reach into the body is found, and cut or refused.
   if (untouched !== null && (!fuzzyOnCopy || !cachedRef)) return untouched;
   if (untouched !== null && cachedRef) {
-    const again = nudgedHoleCut(cad, body, hole, cachedRef.bodyVolume, settled);
+    const again = nudgedHoleCut(cad, body, hole, cachedRef.bodyVolume, cachedRef.holeVolume, settled);
     if (!again.reached) return untouched;
     letGo(cad, untouched);
     if (again.cut !== null) return again.cut;
