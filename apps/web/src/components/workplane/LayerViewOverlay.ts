@@ -1,4 +1,7 @@
+import { useEffect, useRef, type RefObject } from "react";
 import * as THREE from "three";
+import { frameBounds, syncViewCube } from "@/components/workplane/cameraRig";
+import { clearanceFocusBox } from "@/components/workplane/ClearanceMarkOverlay";
 import { RENDER_LAYER_HELPERS, setObjectRenderLayer, type ThreeState } from "@/components/workplane/ViewportOverlays";
 import type { ClearanceBox } from "@/lib/clearanceCheck";
 import type { FindingLevel } from "@/lib/findings";
@@ -215,4 +218,19 @@ export function restoreLayerViewCamera(state: ThreeState) {
   state.camera.updateProjectionMatrix();
   state.controls.update();
   state.needsRender = true;
+}
+
+/** A finding clicked brings the camera to its place, as in the print check; moving through the layers leaves it alone. */
+export function useLayerViewFocus(stateRef: RefObject<ThreeState | null>, viewCubeRef: RefObject<HTMLDivElement | null>, view: LayerView | null) {
+  const focusRef = useRef<LayerView["focus"]>(null);
+  focusRef.current = view?.focus ?? null;
+  const request = view?.focus ? view.request : 0;
+  useEffect(() => {
+    const state = stateRef.current;
+    const focus = focusRef.current;
+    if (!state || !focus || !request) return;
+    frameBounds(state, clearanceFocusBox({ box: focus }));
+    syncViewCube(state, viewCubeRef.current);
+    state.needsRender = true;
+  }, [request, stateRef, viewCubeRef]);
 }
