@@ -36,7 +36,7 @@ import { shapeCornerReliefDiameter } from "@/lib/cornerRelief";
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { exactMeshFreeformShare, exactSolidFromMesh } from "@/lib/cadMeshExact";
 import { fromBrepSafe } from "@/lib/cadBrepSafety";
-import { checkedFuse, checkedHoleCut, cutHoldsWhatItShould, joinHoldsAll } from "@/lib/cadFuzzyCut";
+import { checkedFuse, checkedHoleCut, cutHoldsWhatItShould, joinHoldsAll, quickToShare } from "@/lib/cadFuzzyCut";
 import { meshFaceComponents, withCavitiesJoined } from "@/lib/meshPartCount";
 
 /**
@@ -1960,18 +1960,19 @@ function cloneForCut(brep: Brep, solid: BrepSolid): BrepSolid {
 
 /**
  * The plain cut where it is sound and took what it should (cutHoldsWhatItShould), the checked one where that is the one to
- * take, or null where the caller has to decide: no plain cut, an unsound one, or one that is off with no better at hand.
+ * take, or null where the caller has to decide: no plain cut, or an unsound one. Not `measured` (cutIsMeasured), a sound
+ * plain cut stands, and no spares are built for it.
  */
-function plainOrChecked(brep: Brep, plain: BrepSolid | null, spareBody: () => BrepSolid, spares: () => readonly BrepSolid[], onPlainUnsound?: () => void): BrepSolid | null {
+function plainOrChecked(brep: Brep, measured: boolean, plain: BrepSolid | null, spareBody: () => BrepSolid, spares: () => readonly BrepSolid[], onPlainUnsound?: () => void): BrepSolid | null {
   if (!plain || (brep.getSolids(plain).length > 0 && !isSound(plain))) return null;
-  if (cutFits(spareBody(), spares(), plain) || !isSound(spareBody())) return plain;
+  if (!measured) return plain;
+  // Within the play a mended cut has, the plain one is as good, and keeps its faces.
+  if (cutFits(spareBody(), spares(), plain, true) || !isSound(spareBody())) return plain;
   onPlainUnsound?.();
   const checked = checkedCut(brep, spareBody(), spares());
   if (!checked) return plain;
-  // The plain one stays where the checked one bears it out: it may be what they share that came out wrong.
-  const [one, two] = [plain, checked].map((solid) => volumeAlone(solid));
-  const same = one !== null && two !== null && Math.abs(one - two) <= 1e-4 * Math.max(one, two);
-  if (!same && cutFits(spareBody(), spares(), checked, true)) {
+  // Asked for the same measure, not whether the two agree: a small hole missed in a large plate is a hair of its volume.
+  if (cutFits(spareBody(), spares(), checked, true)) {
     deleteSolid(plain);
     return checked;
   }
@@ -1979,11 +1980,24 @@ function plainOrChecked(brep: Brep, plain: BrepSolid | null, spareBody: () => Br
   return plain;
 }
 
+/** Whether measuring a cut of these takes no longer than making it: asked before the cut, of the bodies it is given. */
+function cutIsMeasured(body: BrepSolid, cutters: readonly BrepSolid[]): boolean {
+  const kernel = occtKernel();
+  const ids = [body, ...cutters].map((solid) => kernelBodyOf(solid)?.id);
+  if (!kernel || !ids.every((id): id is ShapeHandle => id !== undefined)) return false;
+  try {
+    return quickToShare(kernel, ids) && ![body, ...cutters].some(volumeTakesLong);
+  } catch (error) {
+    throwIfKernelBroken(error);
+    return false;
+  }
+}
+
 /** Whether the cut took from the body what the cutters share with it; one that cannot be measured, or only slowly, counts as right. */
 function cutFits(body: BrepSolid, cutters: readonly BrepSolid[], cut: BrepSolid, mended = false): boolean {
   const kernel = occtKernel();
   const ids = [body, cut, ...cutters].map((solid) => kernelBodyOf(solid)?.id);
-  if (!kernel || !ids.every((id): id is ShapeHandle => id !== undefined) || [body, cut, ...cutters].some(volumeTakesLong)) return true;
+  if (!kernel || !ids.every((id): id is ShapeHandle => id !== undefined) || volumeTakesLong(cut)) return true;
   const [own, made, ...tools] = ids;
   try {
     return cutHoldsWhatItShould(kernel, own, tools, made, mended);
@@ -2011,8 +2025,9 @@ function cutExactHoles(
   const spareBodyOf = () => (getBodySpare ? getBodySpare() : (ownedSpare ??= cloneForCut(brep, body)));
   try {
     if (!getBodySpare) ownedSpare = cloneForCut(brep, body);
+    const measured = cutIsMeasured(body, cutters);
     const plain = cutBodies(brep, body, cutters);
-    const right = plainOrChecked(brep, plain, spareBodyOf, getCutterSpares, onPlainUnsound);
+    const right = plainOrChecked(brep, measured, plain, spareBodyOf, getCutterSpares, onPlainUnsound);
     if (right) return right;
     const spareBody = spareBodyOf();
     if (plain && !isSound(spareBody)) return plain;
@@ -2052,8 +2067,9 @@ function cutWithMeshHoles(
   const spareBodyOf = () => (getBodySpare ? getBodySpare() : (ownedSpare ??= cloneForCut(brep, body)));
   try {
     if (!getBodySpare) ownedSpare = cloneForCut(brep, body);
+    const measured = cutIsMeasured(body, cutterOriginals);
     const plain = cutBodies(brep, body, cutterOriginals);
-    const right = plainOrChecked(brep, plain, spareBodyOf, getCutterSpares, onPlainUnsound);
+    const right = plainOrChecked(brep, measured, plain, spareBodyOf, getCutterSpares, onPlainUnsound);
     if (right) return right;
     const spareBody = spareBodyOf();
     if (plain && !isSound(spareBody)) return plain;
@@ -2164,8 +2180,11 @@ function joinBodies(brep: Brep, bodies: BrepSolid[]): BrepSolid | null {
       deleteSolid(plain);
       return checked;
     }
+    // It may be the measuring that came out wrong. The plain one can still be right measured the other way; and with three
+    // bodies or more, joined at once and one by one, two joins that hold as much bear each other out.
+    const [one, two] = [plain, checked].map((solid) => (solid ? volumeAlone(solid) : null));
     if (checked) deleteSolid(checked);
-    // It may be what they share that came out wrong: measured the other way as well, the plain one can still be right.
+    if (bodies.length > 2 && one !== null && two !== null && one > 0 && Math.abs(one - two) <= 1e-6 * one + 1e-3) return plain;
     if (fits(plain, true)) return plain;
     deleteSolid(plain);
     return null;

@@ -11,7 +11,8 @@ import type { WorkplaneShape } from "@/types/layerling";
  */
 
 vi.mock("@/lib/brepKernel", async () => {
-  const brep = await import("brepjs");
+  // An object of its own, so that a test can put another cut in.
+  const brep = { ...(await import("brepjs")) };
   const { OcctKernel } = await import("occt-wasm");
   const wasm = join(dirname(fileURLToPath(import.meta.resolve("occt-wasm"))), "occt-wasm.wasm");
   let ready: Promise<typeof brep> | null = null;
@@ -111,11 +112,58 @@ const GROUPS: Array<[string, number, number[][]]> = [
   ]],
 ];
 
+/** Eight boxes and two holes: joined right before, and apart when what the kernel says the boxes share is believed at once. */
+const EIGHT = [
+    [-155.79949951171875, -174.8997344970703, 5.525006294250488, 7.999999872658798, 1.9999999764241243, 3.999999760258906, 0],
+    [-159.79949951171875, -174.3997344970703, 9.525006294250488, 4.000000271431412, 3.0000001477332496, 7.0000001527281075, 0],
+    [-152.29949951171875, -179.8997344970703, 10.525006294250488, 3.000000101305934, 1.9999998488303192, 5.000000291174326, 0],
+    [-152.79949951171875, -179.8997344970703, 7.525006294250488, 4.000000166904821, 2.000000169315567, 7.999999886732886, 0],
+    [-159.79949951171875, -177.8997344970703, 8.525006294250488, 6.000000119616238, 1.999999790106426, 3.9999997186992413, 0],
+    [-153.79949951171875, -185.3997344970703, 9.525006294250488, 6.000000178150853, 3.0000001813878066, 1.9999999848613101, 0],
+    [-154.79949951171875, -181.8997344970703, 8.525006294250488, 5.9999999640396116, 1.9999998137562995, 8.000000002126326, 0],
+    [-157.29949951171875, -174.8997344970703, 8.525006294250488, 6.999999737171936, 1.9999998487229727, 7.000000287002118, 0],
+    [-154.79949951171875, -178.3997344970703, 9.525006294250488, 6.000000244600675, 2.999999803537621, 2.999999856801259, 1],
+    [-156.29949951171875, -174.3997344970703, 13.525006294250488, 4.9999998587652446, 2.99999986746998, 1.9999997679553203, 1],
+    [-156.79949951171875, -178.8997344970703, 8.525006294250488, 6.0000000250677274, 8.000000113291602, 8.00000029196313, 1],
+];
+
 describe("STEP export of a group whose hole or part the kernel misses without a word", () => {
   it.each(GROUPS)("%s: %d mm3", async (_what, holds, boxes) => {
     const parts = boxes.map(([x, z, elevation, width, depth, height, hole], index) => shape({ id: `p${index}`, name: `P${index}`, x, z, elevation, width, depth, height, hole: hole === 1 }));
     const { volume, skipped } = await exportedVolume([{ ...groupedShape(parts)!, multicolor: false } as WorkplaneShape]);
     expect(skipped).toEqual([]);
     expect(Math.abs(volume - holds)).toBeLessThan(0.06);
+  }, 60_000);
+
+  it("keeps eight boxes joined that were joined right", async () => {
+    const parts = EIGHT.map(([x, z, elevation, width, depth, height, hole], index) => shape({ id: `p${index}`, name: `P${index}`, x, z, elevation, width, depth, height, hole: hole === 1 }));
+    const { blob } = await exportShapesToStep([{ ...groupedShape(parts)!, multicolor: false } as WorkplaneShape]);
+    const back = await brep.importSTEP(blob);
+    if (!back.ok) throw new Error("the STEP file does not read back");
+    expect(brep.getSolids(back.value)).toHaveLength(4);
+    const volume = brep.measureVolume(back.value);
+    expect(volume.ok && volume.value).toBeCloseTo(278, 1);
+  }, 60_000);
+
+  it("cuts a small hole the kernel missed in a large plate", async () => {
+    const { loadBrepWithOcct } = await import("@/lib/brepKernel");
+    const kernel = await loadBrepWithOcct() as unknown as { cutAll: typeof brep.cutAll };
+    const cutAll = kernel.cutAll;
+    let missed = 0;
+    // The kernel hands the plate back uncut, valid: 15.7 of 200,000 mm3 too much.
+    kernel.cutAll = ((body: Parameters<typeof cutAll>[0]) => {
+      missed += 1;
+      return brep.clone(body);
+    }) as unknown as typeof cutAll;
+    try {
+      const plate = shape({ id: "plate", name: "Plate", width: 200, depth: 200, height: 5 });
+      const bore = shape({ id: "bore", name: "Bore", kind: "cylinder", hole: true, x: 30, size: 2, width: 2, depth: 2, height: 9, elevation: -2 });
+      const { volume, skipped } = await exportedVolume([{ ...groupedShape([plate, bore])!, multicolor: false } as WorkplaneShape]);
+      expect(missed).toBeGreaterThan(0);
+      expect(skipped).toEqual([]);
+      expect(volume).toBeCloseTo(200_000 - Math.PI * 5, 1);
+    } finally {
+      kernel.cutAll = cutAll;
+    }
   }, 60_000);
 });
