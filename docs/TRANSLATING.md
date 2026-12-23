@@ -57,7 +57,7 @@ A language is three things:
 
 ## What stays English
 
-The changelog, the AI (MCP) tool descriptions, the legal pages of a site and the support page. Error messages that
+The changelog, the AI (MCP) tool descriptions and the legal pages of a site. Error messages that
 come from the CAD kernel arrive in English, and a few that a rule recognises are translated.
 
 ## Keeping up
