@@ -269,7 +269,7 @@ import { carryShapePivot, heightPatchKeepingBase, pivotAfterJoin, shapeIsTurned,
 import { createLocalId } from "@/lib/localIds";
 import { canEditGroupAtLevel, mcpOpenGroupSummary, openGroupLevelsStillOpen, openGroupPartOrder, trackOpenGroupLevels, type OpenGroupLevel } from "@/lib/openGroupParts";
 import type { TapeMeasurementsAnswer, TapeMeasurementsRequest } from "@/lib/tapeLengthEdit";
-import { exportNameAsksForNewFile, plateExportName, projectExportFileName, projectNameWithSuffix, shortenPickerFileName, sliceStartSafe } from "@/lib/exportNames";
+import { exportNameAsksForNewFile, exportNameWithAddition, plateExportName, projectExportFileName, projectNameWithSuffix, shortenPickerFileName, sliceStartSafe } from "@/lib/exportNames";
 import { useEditorNotice } from "@/components/workplane/useEditorNotice";
 import { rotateSketchPoints, selectedClosedSketchPoints } from "@/lib/sketchRotation";
 import { PROJECT_THUMBNAIL_IDLE_MS, projectThumbnailSceneChanged, type ProjectThumbnailSceneKey } from "@/lib/projectThumbnail";
@@ -21704,7 +21704,8 @@ export function LayerlingEditor({
     setNotice(t("status.buildingSectionSvg"), true);
     try {
       const { result, hiddenNote, unionFailed } = await buildSectionSvg(axis, offset, frame);
-      const name = `${projectInfoRef.current.projectName} ${t("camera.sectionFileSuffix")} ${sectionAxisLetter(axis)} ${formatSectionOffset(offset)} mm`;
+      // The axis and the measure stay in a long name too, or two sections would go into files of one name.
+      const name = exportNameWithAddition(projectInfoRef.current.projectName, ` ${t("camera.sectionFileSuffix")} ${sectionAxisLetter(axis)} ${formatSectionOffset(offset)} mm`);
       await downloadTextFile(projectExportFileName(name, "svg"), result.svg, "image/svg+xml;charset=utf-8");
       const parts = [t("status.sectionSvgExported", { count: result.loopCount, face: t(SECTION_SEEN_FROM_KEYS[SECTION_VIEW_FACE[axis]]) })];
       if (result.openCount > 0) parts.push(t("status.sectionSvgOpen", { count: result.openCount }));
@@ -27721,6 +27722,9 @@ export function LayerlingEditor({
         }
         if (!visible.some((shape) => !shape.hole && !isNonSolidShape(shape))) throw new Error(t(hiddenNote ? "status.exportOnlyHidden" : "status.addSolidBeforeExport"));
         const liveProjectName = projectInfoRef.current.projectName;
+        // A single plate goes under the name the export window gives its file, so two plates do not share one.
+        const plateAt = typeof params.plate === "number" && platesNow > 1 ? params.plate - 1 : null;
+        const fileBase = plateAt === null ? liveProjectName : plateExportName(liveProjectName, plateDisplayLabel(plateSettings, plateAt), plateName(plateSettings, plateAt));
         if (format === "step") {
           // The exact STEP of the export window (Antigravity round 25): made in the worker, the bodies it cannot write
           // as exact solids left out and named with the reason, as the window's message names them.
@@ -27737,7 +27741,7 @@ export function LayerlingEditor({
           for (let index = 0; index < stepBytes.length; index += 8192) stepBinary += String.fromCharCode(...stepBytes.subarray(index, index + 8192));
           return {
             format,
-            fileName: projectExportFileName(liveProjectName, "step"),
+            fileName: projectExportFileName(fileBase, "step"),
             bytes: stepBytes.length,
             bodies: step.exportedCount,
             skipped: step.skipped.map((entry) => ({ name: entry.name, kind: entry.kind, reason: entry.code })),
@@ -27753,7 +27757,7 @@ export function LayerlingEditor({
           let dxfBinary = "";
           for (let index = 0; index < dxfBytes.length; index += 8192) dxfBinary += String.fromCharCode(...dxfBytes.subarray(index, index + 8192));
           return {
-            format, view: svgView, fileName: projectExportFileName(liveProjectName, "dxf"), bytes: dxfBytes.length,
+            format, view: svgView, fileName: projectExportFileName(fileBase, "dxf"), bytes: dxfBytes.length,
             width: Number(result.width.toFixed(3)), depth: Number(result.height.toFixed(3)), ...result.counts,
             ...(result.openCount > 0 ? { openLeftOut: result.openCount } : {}), base64: btoa(dxfBinary),
           };
@@ -27781,7 +27785,7 @@ export function LayerlingEditor({
           const svgBytes = new TextEncoder().encode(svg);
           let svgBinary = "";
           for (let index = 0; index < svgBytes.length; index += 8192) svgBinary += String.fromCharCode(...svgBytes.subarray(index, index + 8192));
-          return { format, view: svgView, fileName: projectExportFileName(liveProjectName, "svg"), bytes: svgBytes.length, ...(outlines === undefined ? {} : { outlines }), ...(fellBack ? { fellBack } : {}), base64: btoa(svgBinary) };
+          return { format, view: svgView, fileName: projectExportFileName(fileBase, "svg"), bytes: svgBytes.length, ...(outlines === undefined ? {} : { outlines }), ...(fellBack ? { fellBack } : {}), base64: btoa(svgBinary) };
         }
         // Made in the worker, as the export window's file is (meshExportFile).
         // keepOverlaps: the export window's "Keep overlapping bodies as they are" (#2489). filaments: the filament
@@ -27795,7 +27799,7 @@ export function LayerlingEditor({
         for (let index = 0; index < bytes.length; index += 8192) binary += String.fromCharCode(...bytes.subarray(index, index + 8192));
         return {
           format,
-          fileName: projectExportFileName(liveProjectName, format),
+          fileName: projectExportFileName(fileBase, format),
           bytes: bytes.length,
           bodies,
           triangles,
@@ -28723,7 +28727,8 @@ export function LayerlingEditor({
         return;
       }
       const { drawingToSvg, drawingToPdf } = await import("@/lib/drawingExport");
-      const filename = projectExportFileName(`${title} drawing`, format);
+      const plateEndings = Array.from({ length: buildPlates.count }, (_, index) => ` - ${plateDisplayLabel(workspaceSettingsRef.current, index)}`);
+      const filename = projectExportFileName(exportNameWithAddition(title, " drawing", plateEndings), format);
       const savedOn = format === "svg"
         ? await deliverExportFile(filename, drawingToSvg(drawing), "image/svg+xml;charset=utf-8", destination)
         : await deliverExportFile(filename, new Blob([drawingToPdf(drawing, getLanguage()) as BlobPart], { type: "application/pdf" }), "application/pdf", destination);
@@ -28736,7 +28741,7 @@ export function LayerlingEditor({
     } finally {
       setDrawingExporting(false);
     }
-  }, [buildDrawing, deliverExportFile, drawingExporting, exportSource, projectName]);
+  }, [buildDrawing, buildPlates.count, deliverExportFile, drawingExporting, exportSource, projectName]);
 
   /**
    * The views the 2D export would draw now, without dimensions of one's own: the window that picks them draws on
@@ -29346,7 +29351,7 @@ export function LayerlingEditor({
         { name: BUG_REPORT_FILE, bytes: new TextEncoder().encode(text) },
       ]);
       const buffer = zip.buffer.slice(zip.byteOffset, zip.byteOffset + zip.byteLength) as ArrayBuffer;
-      await downloadBlobFile(projectExportFileName(`${projectName}-${t("bugReport.fileSuffix")}`, "zip"), new Blob([buffer], { type: "application/zip" }));
+      await downloadBlobFile(projectExportFileName(exportNameWithAddition(projectName, `-${t("bugReport.fileSuffix")}`), "zip"), new Blob([buffer], { type: "application/zip" }));
       setNotice(historyTrimmed ? `${t("status.bugReportSaved")} ${t("status.savedWithLessHistory", { kept: historyTrimmed.kept, total: historyTrimmed.total })}` : t("status.bugReportSaved"), true);
     } catch (error) {
       setNotice(error instanceof Error ? localizedError(error.message) : t("status.saveProjectFailed"));
