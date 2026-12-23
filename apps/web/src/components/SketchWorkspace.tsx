@@ -11,6 +11,7 @@ import { bezierClickPreviewPath, displayedHandle, handleAtOffset, handleOffset, 
 import { curveStretches } from "@/lib/sketchCurveThroughPoints";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { dragButtonBit, dragButtonReleased } from "@/lib/cameraMouseButtons";
+import { releaseNonTextControl } from "@/lib/blurActiveTextField";
 import { editorEditKeysHeld, editorKeysHeld, isTypingTarget, spaceMouseHeld } from "@/lib/editorKeyTargets";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type ReactNode, type SetStateAction, type FocusEvent as ReactFocusEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type WheelEvent as ReactWheelEvent } from "react";
 import { SnapGridControl } from "@/components/workplane/ShapeInspector";
@@ -908,6 +909,9 @@ export function footprintOfPositions(
 
 /** Two presses on a line no further apart than this (ms) are a double click. */
 const SKETCH_DOUBLE_CLICK_MS = 400;
+
+/** The place Z has on this keyboard, once it was pressed on its own: kept for the next sketch as well. */
+let zKeyPlace = "";
 
 export function SketchWorkspace({
   profile,
@@ -2138,6 +2142,8 @@ export function SketchWorkspace({
       event.stopPropagation();
       return;
     }
+    // The press's default is prevented, so a list, slider or tick used before kept Delete, F and the arrow keys.
+    releaseNonTextControl(event.currentTarget, event.target);
     emptyPressRef.current = null;
     viewSlide.stop();
     // The presentation changes nothing: whatever button and tool, a drag moves the sheet.
@@ -2262,11 +2268,15 @@ export function SketchWorkspace({
         return;
       }
       // Option held first, the Mac writes another sign for Z too ("Ω", which pressedKey takes for a Greek keyboard's): its
-      // key's place counts, once pressed on its own the place it has on this keyboard.
-      if (pressedKey(event) !== "z" && !(event.altKey && !/^[a-z]$/i.test(event.key) && event.code === (zCodeRef.current || "KeyZ"))) return;
+      // key's place counts, once pressed on its own the place it has on this keyboard. Before that "Ω" is Z in either
+      // place it may have, and "¥" is a German keyboard's Y.
+      const place = zKeyPlace || (event.key === "Ω" && event.code === "KeyY" ? "KeyY" : event.key === "¥" ? "" : "KeyZ");
+      const alone = pressedKey(event) === "z";
+      if (!alone && !(event.altKey && !/^[a-z]$/i.test(event.key) && event.code === place)) return;
       if (event.ctrlKey || event.metaKey || event.isComposing || event.keyCode === 229 || isTypingTarget(event.target)) return;
       zHeldRef.current = true;
       zCodeRef.current = event.code;
+      if (alone && event.code) zKeyPlace = event.code;
     };
     const release = () => {
       zHeldRef.current = false;
