@@ -3975,7 +3975,9 @@ export default function Home() {
     const shapeEntries = scope ? [] : await customShapesBackupEntries(unreadableShapes).catch(() => []);
     const shapeCount = Math.max(0, shapeEntries.length - 1);
     if (designs.length === 0 && shapeCount === 0) {
-      setDashboardNotice(t("notice.backupEmpty"));
+      setDashboardNotice(unreadableShapes.length > 0
+        ? t("notice.backupSkipped", { count: unreadableShapes.length, names: unreadableShapes.join("; ") })
+        : t("notice.backupEmpty"));
       return;
     }
     // Only custom shapes: asked once they are read, which is quick.
@@ -4262,12 +4264,14 @@ export default function Home() {
         if (error instanceof BackupTooLargeError) throw error;
         return null;
       });
-      if (restoredShapes) shapes = restoredShapes;
+      // One the backup's list does not name has no picture and no folder: "My shapes" in the editor takes it, here it is named.
+      if (restoredShapes) shapes = { ...restoredShapes, unreadable: [...restoredShapes.unreadable, ...restoredShapes.unlisted.map((entry) => entry.name)] };
     } catch (error) {
       setDashboardNotice(error instanceof BackupTooLargeError ? error.message : t("notice.backupNotReadable", { name: file.name }));
       return;
     }
-    const shapesNote = (shapes.added + shapes.skipped > 0 ? ` ${t("notice.backupShapesRestored", { count: shapes.added, skipped: shapes.skipped })}` : "")
+    // The second sentence counts the added ones itself.
+    const shapesNote = (shapes.skipped > 0 || (shapes.added > 0 && shapes.unreadable.length === 0) ? ` ${t("notice.backupShapesRestored", { count: shapes.added, skipped: shapes.skipped })}` : "")
       + (shapes.unreadable.length > 0 ? ` ${tPlural(shapes.added, "status.myShapesLoadFailed", "status.myShapesLoadFailed", { names: shapes.unreadable.join(", ") })}.` : "") + settingsNote;
     if (entries.length === 0 && shapesNote) {
       setDashboardNotice(shapesNote.trim());
@@ -4588,7 +4592,7 @@ export default function Home() {
       ? ` ${t("notice.backupEmptyInBackup", { count: emptyInBackup.length, names: emptyInBackup.join("; ") })}${shapesNote || serverProblem ? "." : ""}`
       : "";
     const restoredWithVersions = withVersions(restoredText);
-    setDashboardNotice(restoredWithVersions + (emptyNote && !/[.!?。]$/.test(restoredWithVersions) ? "." : "") + emptyNote + shapesNote + (serverProblem ? ` ${serverProblem}` : ""));
+    setDashboardNotice(restoredWithVersions + ((emptyNote || shapesNote || serverProblem) && !/[.!?。]$/.test(restoredWithVersions) ? "." : "") + emptyNote + shapesNote + (serverProblem ? ` ${serverProblem}` : ""));
     } finally {
       restoreBusyRef.current = false;
     }

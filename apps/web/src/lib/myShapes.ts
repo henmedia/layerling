@@ -50,16 +50,31 @@ const PNG_THUMBNAIL_PREFIX = "data:image/png;base64,";
 /** Covers up to the app's 5 MB raw PNG thumbnail cap (6,990,530 base64 data-URL chars). */
 const MAX_MY_SHAPE_THUMBNAIL_LENGTH = 7_000_000;
 
-function isValidTimestamp(value: unknown): value is number {
-  return typeof value === "number" && Number.isFinite(value) && Math.abs(value) <= MAX_VALID_TIMESTAMP;
+/*
+ * A shape is worth more than what is noted beside it: a date, a number of bodies or a picture that cannot be used is put
+ * right, and the shape stays in the list and comes back from a backup, as it always did.
+ */
+function usableTimestamp(value: number, otherwise: number) {
+  return Number.isFinite(value) && Math.abs(value) <= MAX_VALID_TIMESTAMP ? value : otherwise;
 }
 
-function isValidThumbnail(value: unknown): value is string {
-  if (typeof value !== "string") return false;
-  if (value === "") return true;
-  if (!value.startsWith(PNG_THUMBNAIL_PREFIX) || value.length > MAX_MY_SHAPE_THUMBNAIL_LENGTH) return false;
-  const payload = value.slice(PNG_THUMBNAIL_PREFIX.length);
-  return payload.length > 0 && /^[A-Za-z0-9+/]+={0,2}$/.test(payload);
+function usableCount(value: number) {
+  return Number.isFinite(value) ? Math.max(0, Math.round(value)) : 0;
+}
+
+/** The picture itself, or none: only a PNG in plain base64, and none larger than the server takes. */
+function usableThumbnail(value: string) {
+  if (!value.startsWith(PNG_THUMBNAIL_PREFIX) || value.length > MAX_MY_SHAPE_THUMBNAIL_LENGTH) return "";
+  return /^[A-Za-z0-9+/]+={0,2}$/.test(value.slice(PNG_THUMBNAIL_PREFIX.length)) ? value : "";
+}
+
+function usableMeta(meta: MyShapeMeta): MyShapeMeta {
+  const createdAt = usableTimestamp(meta.createdAt, 0);
+  const bodyCount = usableCount(meta.bodyCount);
+  const byteLength = usableCount(meta.byteLength);
+  const fingerprint = typeof meta.fingerprint === "string" ? meta.fingerprint : undefined;
+  if (createdAt === meta.createdAt && bodyCount === meta.bodyCount && byteLength === meta.byteLength && fingerprint === meta.fingerprint) return meta;
+  return { ...meta, createdAt, bodyCount, byteLength, fingerprint };
 }
 
 /** A name to keep: trimmed, single-spaced, not empty, not endless. */
@@ -214,17 +229,16 @@ function isMeta(value: unknown): value is MyShapeMeta {
   return Boolean(meta)
     && typeof meta?.id === "string"
     && typeof meta.name === "string"
-    && isValidTimestamp(meta.createdAt)
+    && typeof meta.createdAt === "number"
     && typeof meta.thumbnail === "string"
-    && typeof meta.bodyCount === "number" && Number.isFinite(meta.bodyCount) && meta.bodyCount >= 0
-    && typeof meta.byteLength === "number" && Number.isFinite(meta.byteLength) && meta.byteLength >= 0
-    && (meta.fingerprint === undefined || typeof meta.fingerprint === "string")
+    && typeof meta.bodyCount === "number"
+    && typeof meta.byteLength === "number"
     && (meta.folderId === undefined || typeof meta.folderId === "string");
 }
 
 function isFolder(value: unknown): value is MyShapeFolder {
   const folder = value as Partial<MyShapeFolder> | null;
-  return Boolean(folder) && typeof folder?.id === "string" && typeof folder.name === "string" && isValidTimestamp(folder.createdAt)
+  return Boolean(folder) && typeof folder?.id === "string" && typeof folder.name === "string" && typeof folder.createdAt === "number"
     && (folder.parentId === undefined || folder.parentId === null || typeof folder.parentId === "string");
 }
 
@@ -235,7 +249,7 @@ export function sortMyShapeFolders(folders: MyShapeFolder[]) {
 
 export async function listMyShapes(): Promise<MyShapeMeta[]> {
   const records = await withStores<unknown[]>("readonly", (meta) => meta.getAll());
-  return sortMyShapes((records ?? []).filter(isMeta));
+  return sortMyShapes((records ?? []).filter(isMeta).map(usableMeta));
 }
 
 export async function listMyShapeFolders(): Promise<MyShapeFolder[]> {
@@ -418,11 +432,21 @@ function manifestEntries(manifest: unknown): ManifestEntry[] {
   return shapes.filter((entry): entry is ManifestEntry => Boolean(entry)
     && typeof entry.file === "string"
     && typeof entry.name === "string"
-    && typeof entry.createdAt === "number" && Number.isFinite(entry.createdAt) && Math.abs(entry.createdAt) <= MAX_VALID_TIMESTAMP
-    && isValidThumbnail(entry.thumbnail)
-    && typeof entry.bodyCount === "number" && Number.isInteger(entry.bodyCount) && entry.bodyCount >= 0
-    && (entry.fingerprint === undefined || typeof entry.fingerprint === "string")
+    && typeof entry.createdAt === "number" && Number.isFinite(entry.createdAt)
+    && typeof entry.thumbnail === "string"
+    && (entry.thumbnail === "" || entry.thumbnail.startsWith(PNG_THUMBNAIL_PREFIX))
+    && typeof entry.bodyCount === "number"
     && (entry.folder === undefined || typeof entry.folder === "string"));
+}
+
+/** As `importLylProject` tells the two kinds of .lyl apart. */
+function startsAsJson(bytes: Uint8Array) {
+  return new TextDecoder().decode(bytes.subarray(0, 64)).trimStart().startsWith("{");
+}
+
+/** Whether a package was refused only because a newer layerling saved it (both sentences are those of lylProject.ts). */
+function needsNewerLayerling(error: unknown) {
+  return error instanceof Error && /requires a newer layerling|newer than this layerling/.test(error.message);
 }
 
 function manifestFolders(manifest: unknown) {
@@ -442,16 +466,19 @@ export async function restoreCustomShapesFromBackup(bytes: Uint8Array): Promise<
   const { entries, manifest } = unpackCustomShapes(bytes);
   if (entries.length === 0) return { added: 0, skipped: 0, unlisted: [], unreadable: [] };
   const listed = new Map(manifestEntries(manifest).map((entry) => [entry.file, entry]));
-  const { inspectLylProjectPackage } = listed.size > 0 ? await import("@/lib/lylProject") : { inspectLylProjectPackage: null };
+  // Without the program part that reads designs (offline, a newer release on the server) the shapes go in unread, as they always did.
+  const lyl = listed.size > 0 ? await import("@/lib/lylProject").catch(() => null) : null;
   const existing = await listMyShapes();
   const folders = await listMyShapeFolders();
   let createdFolders = 0;
-  const folderFor = async (path: string | undefined) => {
+  /** The folder at this path, made when there is none; with `make` off null for one that is not there yet. */
+  const folderFor = async (path: string | undefined, make = true): Promise<string | undefined | null> => {
     let parentId: string | null = null;
     const names = (path ?? "").split(FOLDER_PATH_SEPARATOR).map((name) => name.trim()).slice(0, CUSTOM_SHAPE_FOLDER_DEPTH);
     for (const name of names) {
       if (!name || storeFolderNameProblem(name, []) !== null) break;
       const found = folders.find((folder) => folder.parentId === parentId && folder.name.toLowerCase() === name.toLowerCase());
+      if (!found && !make) return null;
       const folder: MyShapeFolder = found ?? await putMyShapeFolder(name, parentId);
       if (!found) {
         folders.push(folder);
@@ -465,43 +492,55 @@ export async function restoreCustomShapesFromBackup(bytes: Uint8Array): Promise<
   let skipped = 0;
   const unlisted: BackupEntry[] = [];
   const unreadable: string[] = [];
-  for (const entry of entries) {
-    const record = listed.get(entry.name);
-    if (!record) {
-      unlisted.push(entry);
-      continue;
+  try {
+    for (const entry of entries) {
+      const record = listed.get(entry.name);
+      if (!record) {
+        unlisted.push(entry);
+        continue;
+      }
+      const name = cleanMyShapeName(record.name, myShapeNameFromFile(entry.name, "Shape"));
+      const fingerprint = typeof record.fingerprint === "string" ? record.fingerprint : undefined;
+      // The same shape in another folder is another entry (a washer kept under M3 and under M4), not one already here.
+      // Asked before the package is read, so the same backup once more takes no longer than it did.
+      const folderId = await folderFor(record.folder, false);
+      if (folderId !== null && existing.some((shape) => shape.name === name && (shape.folderId ?? undefined) === folderId && (fingerprint ? shape.fingerprint === fingerprint : shape.byteLength === entry.bytes.byteLength))) {
+        skipped += 1;
+        continue;
+      }
+      // Read before a folder is made for it or anything is stored: what is no design never gets into the library. One saved by
+      // a newer layerling does, as before: it says so when it is inserted, and opens after the update.
+      try {
+        // A design written as plain JSON (a .lyl made by hand or by a program) opens and inserts as well; the look at the package
+        // is the server's, which takes packages only.
+        if (startsAsJson(entry.bytes)) await lyl?.importLylProject(entry.bytes);
+        else await lyl?.inspectLylProjectPackage(entry.bytes, { bounded: true });
+      } catch (error) {
+        if (!needsNewerLayerling(error)) {
+          unreadable.push(record.name);
+          continue;
+        }
+      }
+      const meta: MyShapeMeta = {
+        id: createLocalId("my-shape"),
+        name,
+        createdAt: usableTimestamp(record.createdAt, Date.now()),
+        thumbnail: usableThumbnail(record.thumbnail),
+        bodyCount: usableCount(record.bodyCount),
+        byteLength: entry.bytes.byteLength,
+        fingerprint,
+        folderId: await folderFor(record.folder) ?? undefined,
+      };
+      await putMyShape(meta, entry.bytes);
+      existing.push(meta);
+      added += 1;
     }
-    // Validate the .lyl package before creating folders or writing it to IndexedDB so corrupt or hostile blobs are never kept.
-    try {
-      await inspectLylProjectPackage!(entry.bytes, { bounded: true });
-    } catch {
-      unreadable.push(record.name);
-      continue;
+    if (added > 0 || skipped > 0 || unlisted.length > 0) {
+      for (const name of manifestFolders(manifest)) await folderFor(name);
     }
-    const name = cleanMyShapeName(record.name, myShapeNameFromFile(entry.name, "Shape"));
-    // The same shape in another folder is another entry (a washer kept under M3 and under M4), not one already here.
-    const folderId = await folderFor(record.folder);
-    if (existing.some((shape) => shape.name === name && (shape.folderId ?? undefined) === folderId && (record.fingerprint ? shape.fingerprint === record.fingerprint : shape.byteLength === entry.bytes.byteLength))) {
-      skipped += 1;
-      continue;
-    }
-    const meta: MyShapeMeta = {
-      id: createLocalId("my-shape"),
-      name,
-      createdAt: record.createdAt,
-      thumbnail: record.thumbnail,
-      bodyCount: record.bodyCount,
-      byteLength: entry.bytes.byteLength,
-      fingerprint: record.fingerprint,
-      folderId,
-    };
-    await putMyShape(meta, entry.bytes);
-    existing.push(meta);
-    added += 1;
+  } finally {
+    // Also when the storage is full half-way: what is in by then shows in every tab.
+    if (added > 0 || createdFolders > 0) announceChange();
   }
-  if (added > 0 || skipped > 0 || unlisted.length > 0) {
-    for (const name of manifestFolders(manifest)) await folderFor(name);
-  }
-  if (added > 0 || createdFolders > 0) announceChange();
   return { added, skipped, unlisted, unreadable };
 }

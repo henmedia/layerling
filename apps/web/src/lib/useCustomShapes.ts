@@ -400,12 +400,15 @@ export function useCustomShapes(options: CustomShapesOptions) {
       return;
     }
     let count = 0;
+    // Shapes that cannot be read are named, as on the start page.
+    const unreadable: string[] = [];
+    const missing = () => t("notice.backupSkipped", { count: unreadable.length, names: unreadable.join("; ") });
     try {
-      const entries = await customShapesBackupEntries();
+      const entries = await customShapesBackupEntries(unreadable);
       count = entries.length - 1;
       if (count <= 0) {
         await dropBackupTarget(target);
-        setNotice(t("status.myShapesNoneToBackUp"));
+        setNotice(unreadable.length > 0 ? missing() : t("status.myShapesNoneToBackUp"));
         return;
       }
       // The ZIP code loads when a backup is made, not with the editor (Antigravity round 22, review round 1).
@@ -421,7 +424,8 @@ export function useCustomShapes(options: CustomShapesOptions) {
       await dropBackupTarget(target);
       throw error;
     }
-    setNotice(tPlural(count, "status.myShapesBackedUpOne", "status.myShapesBackedUp"));
+    const done = tPlural(count, "status.myShapesBackedUpOne", "status.myShapesBackedUp");
+    setNotice(unreadable.length > 0 ? `${done}${/[.!?。]$/.test(done) ? "" : "."} ${missing()}` : done);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   /**
