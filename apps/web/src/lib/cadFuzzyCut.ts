@@ -161,10 +161,10 @@ function boxesShowBoth(cad: OcctKernel, body: ShapeHandle, part: ShapeHandle, jo
  * one in the other, 8 mm³). A part whose own shells overlap never adds up, and stays as it is as well.
  */
 function rejoined(cad: OcctKernel, body: ShapeHandle, part: ShapeHandle, one: number, two: number, got: number, skin: number, looksRight: (shape: ShapeHandle) => boolean): { shape: ShapeHandle; volume: number } | null {
-  if (cad.subShapeCount(body, "face") + cad.subShapeCount(part, "face") > SHARE_MEASURED_FACES) return null;
   const slack = skin + 1e-6 * Math.max(one, two);
   let larger: ShapeHandle | null = null;
   try {
+    if (cad.subShapeCount(body, "face") + cad.subShapeCount(part, "face") > SHARE_MEASURED_FACES) return null;
     const [first, second] = [body, part].map((shape) => cad.getBoundingBox(shape, { precise: false }));
     const apart = !boxesOverlap(first, second, 0);
     const shared = apart ? 0 : sharedBy(cad, body, part);
@@ -264,9 +264,10 @@ export function checkedFuse(cad: OcctKernel, body: ShapeHandle, part: ShapeHandl
       // More than the change of size, or the fuzzy value, can add on its own, and no more than both together.
       const more = now > Math.max(got, larger) + skin;
       if ((more || !reaches) && now <= (one + two) * (1 + CUT_VOLUME_SLACK) && now >= larger * (1 - CUT_VOLUME_SLACK) && reachesBoth(other) && isValid(cad, other) && !onlyPutTogether(cad, other, body, part, skin)) {
+        const right = handedOn(other, now);
         if (other !== joined) letGo(cad, joined);
         mended(Math.min(one, two, more ? now - got : 0), way === ways[0] ? 0 : skin);
-        return handedOn(other, now);
+        return right;
       }
     } catch (error) {
       if (isMemoryFault(error)) throw error;

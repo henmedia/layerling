@@ -417,13 +417,14 @@ describe("a group's hole or part the kernel misses without a word", () => {
     expect(holeLiesBeside(cad, plate, slab(0.02))).toBe(false);
   }, 120_000);
 
-  it("leaves no kernel object behind when a step of the looking fails", async () => {
+  it("leaves no kernel object behind, and uses none it let go of, when a step of the looking fails", async () => {
     const cad = await worker();
     const makes = new Set(["cut", "fuse", "common", "copy", "fixShape", "scale", "simplify", "unifySameDomain"]);
     /** The kernel, failing at its `failAt`-th call, its first cut or join replaced by `first`, with the bodies made through it that still live. */
     const watched = (failAt: number, first: (one: ShapeHandle, two: ShapeHandle) => ShapeHandle) => {
       const live = new Set<ShapeHandle>();
-      const count = { calls: 0, booleans: 0 };
+      const gone = new Set<ShapeHandle>();
+      const count = { calls: 0, booleans: 0, misused: 0 };
       const kept = (made: ShapeHandle) => {
         live.add(made);
         return made;
@@ -433,8 +434,11 @@ describe("a group's hole or part the kernel misses without a word", () => {
           const value = Reflect.get(real, name, real) as unknown;
           if (typeof value !== "function") return value;
           return (...args: unknown[]) => {
+            // A body let go of twice, or used after that.
+            if (args.flat().some((given) => gone.has(given as ShapeHandle))) count.misused += 1;
             if (name === "release") {
-              expect(live.delete(args[0] as ShapeHandle)).toBe(true);
+              gone.add(args[0] as ShapeHandle);
+              live.delete(args[0] as ShapeHandle);
               return real.release(args[0] as ShapeHandle);
             }
             count.calls += 1;
@@ -459,24 +463,26 @@ describe("a group's hole or part the kernel misses without a word", () => {
     const pin = cad.translate(cad.makeBox(4, 4, 10), 8, 8, 5);
     const corner = cad.makeBox(3, 3, 3);
     const ways: Array<[number, (kernel: OcctKernel) => ShapeHandle, (one: ShapeHandle, two: ShapeHandle) => ShapeHandle]> = [
-      // A cut that takes half of what it should, and a join a piece of the first body is missing from.
+      // A cut that takes half of what it should; joins without a piece of the first body, without the second, and with less than the first.
       [4000 - 80, (kernel) => checkedHoleCut(kernel, block, pin, valid, {}, true), (one) => cad.cut(cad.copy(one), cad.translate(cad.makeBox(4, 2, 10), 8, 8, 5))],
       [4000 + 80, (kernel) => checkedFuse(kernel, block, pin, valid), (one, two) => cad.cut(cad.fuse(cad.copy(one), cad.copy(two)), cad.copy(corner))],
+      [4000 + 80, (kernel) => checkedFuse(kernel, block, pin, valid), (one) => cad.copy(one)],
+      [4000 + 80, (kernel) => checkedFuse(kernel, block, pin, valid), (one, two) => cad.cut(cad.fuse(cad.copy(one), cad.copy(two)), cad.makeBox(5, 5, 5))],
     ];
     for (const [volume, run, first] of ways) {
       const whole = watched(0, first);
       expect(cad.getVolume(run(whole.kernel))).toBeCloseTo(volume, 1);
-      expect(whole.live.size).toBe(1);
+      expect([whole.live.size, whole.count.misused]).toEqual([1, 0]);
       const left: string[] = [];
       for (let failAt = 1; failAt <= whole.count.calls; failAt += 1) {
-        const { kernel, live } = watched(failAt, first);
+        const { kernel, live, count } = watched(failAt, first);
+        let made: ShapeHandle | null = null;
         try {
-          run(kernel);
+          made = run(kernel);
         } catch {
           // Refused, or the failure handed on: whoever opened the group lets go of everything made since then.
-          continue;
         }
-        if (live.size !== 1) left.push(`${failAt}: ${live.size}`);
+        if (count.misused > 0 || (made !== null && (live.size !== 1 || !live.has(made)))) left.push(`${failAt}: ${live.size} left, ${count.misused} misused`);
       }
       expect(left).toEqual([]);
     }
