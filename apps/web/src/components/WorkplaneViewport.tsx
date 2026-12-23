@@ -81,6 +81,7 @@ import { onCustomFontsChanged } from "@/lib/textFonts";
 import { EDITOR_VIEW_PREFERENCE_EVENT, MOVE_DIMENSIONS_ENABLED_STORAGE_KEY, ORIGIN_DIMENSIONS_ENABLED_STORAGE_KEY, readMoveDimensionsEnabled, readOriginDimensionsEnabled, readStartInPerspective, START_IN_PERSPECTIVE_STORAGE_KEY, writeEditorViewPreference } from "@/lib/editorViewPreferences";
 import { readSavedViews, readStartView, SAVED_VIEW_KEYS, savedViewForKey, START_VIEW_CHANGED_EVENT, START_VIEW_STORAGE_KEY, writeStartView } from "@/lib/designView";
 import { readCornerRulers, writeCornerRulers } from "@/lib/cornerRulerStore";
+import { DESIGN_SIDES_EVENT } from "@/lib/serverDesignParts";
 import { highestTapeIdNumber, readTape, readTapeElements, readTapeWholeEdges, savedTape, writeTape, writeTapeElements, writeTapeWholeEdges } from "@/lib/tapeStore";
 import { distanceBetweenElements, type TapeElement } from "@/lib/tapeElements";
 import { tapeAddAfterClick, tapeMenuOpensMeasuring } from "@/lib/tapeMenu";
@@ -9052,6 +9053,22 @@ export function WorkplaneViewport({
       threeRef.current.needsRender = true;
     }
   }, [toolMemory]);
+
+  // The page put those of the server file to the measurements and framing squares of this design: shown as they are kept
+  // now, or the next one placed would write the older ones back. A measurement just begun ends.
+  useEffect(() => {
+    const changed = (event: Event) => {
+      if ((event as CustomEvent).detail !== projectId) return;
+      const tape = readTape(projectId);
+      storeTapeModel({ points: tape?.points ?? [], segments: tape?.segments ?? [], hidden: tape?.hidden, startPointId: null, hover: null });
+      if (tape) tapeIdRef.current = Math.max(tapeIdRef.current, highestTapeIdNumber(tape));
+      const rulers = readCornerRulers(projectId).map((ruler, index) => ({ ...ruler, id: `corner-ruler-${index + 1}` }));
+      cornerRulerIdRef.current = Math.max(cornerRulerIdRef.current, rulers.length);
+      storeCornerRulerModel(rulers);
+    };
+    window.addEventListener(DESIGN_SIDES_EVENT, changed);
+    return () => window.removeEventListener(DESIGN_SIDES_EVENT, changed);
+  }, [projectId, storeCornerRulerModel, storeTapeModel]);
 
   /**
    * Wohin die Ecke kommt: an eine Koerperecke in der Naehe, sonst ins Raster

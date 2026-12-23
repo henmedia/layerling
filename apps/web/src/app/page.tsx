@@ -155,7 +155,7 @@ import { deleteDesignThumbnail, loadDesignThumbnails, saveDesignThumbnail } from
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE, normalizeSnapGrid, normalizeWorkspaceSettings, readWorkspaceDefault, workplaneSettingsFingerprint } from "@/lib/workplaneSettings";
 import type { GridSize, ProjectAsset, ProjectAttachment, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { attachmentsFingerprint } from "@/lib/projectAttachments";
-import { designPartsOf, serverDesignParts, serverFilesChanged, serverPartsLimitText, type HeldDesignState, type PackedDesignParts, type ServerDesignParts } from "@/lib/serverDesignParts";
+import { DESIGN_SIDES_EVENT, designPartsOf, designSidesOf, joinedSides, serverDesignParts, serverFilesChanged, serverPartsLimitText, type DesignSides, type HeldDesignState, type PackedDesignParts, type ServerDesignParts } from "@/lib/serverDesignParts";
 import { answerForOpenDesigns, openInAnotherTab } from "@/lib/serverDesignTabs";
 import { useHeightColoursQuestion } from "@/components/HeightColoursQuestion";
 
@@ -827,6 +827,16 @@ function writeReplacedSidecars(projectId: string, restored: LylRestoredProject) 
   writeDesignDescription(projectId, restored.description ?? "");
   writeCornerRulers(projectId, restored.cornerRulers ?? null);
   writeTape(projectId, restored.tapeMeasurements ?? null);
+}
+
+/** What a design has beside its scene here (lib/serverDesignParts.ts). */
+function sidesHere(project: DashboardProject): DesignSides {
+  return designSidesOf({
+    ...project,
+    tapeMeasurements: readTape(project.id),
+    cornerRulers: readCornerRulers(project.id),
+    drawingInfo: readDesignDrawingInfo(project.id),
+  });
 }
 
 /** What the browser keeps beside a design, given to a copy of it. Before its first save, which packs them with it. */
@@ -1810,15 +1820,49 @@ export default function Home() {
     const mine = here ?? (existing && existing.id === activeProjectIdRef.current ? projectShapesByIdRef.current[existing.id] : undefined);
     const limit = parts && mine ? parts.limitWith(designPartsOf(mine), designPartsOf(theirs)) : null;
     const joined = parts && here && !limit ? (await import("@/lib/serverDesignMerge")).mergedDesign(parts, here, theirs, sameFile) : null;
+    const sidesThere = designSidesOf(restored);
+    let known = parts?.knownSides(existing?.sharedProject?.revision) ?? null;
+    // Of another tab that has it open: two tabs of one browser stay as they are.
+    if (known?.otherTab && existing && await openInAnotherTab(existing.id)) known = null;
     const ownVersion = existing && here && joined?.bodies === "both" ? await keepOwnVersion(existing, here) : null;
+    const mineBeside = existing && known ? sidesHere(projectsRef.current.find((project) => project.id === existing.id) ?? existing) : null;
+    const taken = joined?.bodies ?? (known?.bodies === theirs.bodies ? "mine" : "theirs");
+    const sides = known && mineBeside ? joinedSides(known, mineBeside, sidesThere, taken) : sidesThere;
+    const state = joined?.state ?? entry;
+    // The state's own step has the workplane of the side it comes from.
+    const stateWorkplane = (joined?.bodies === "mine" ? mineBeside : null)?.workplane ?? sidesThere.workplane;
+    const placed = placementWorkplaneFingerprint(sides.workplane) !== placementWorkplaneFingerprint(stateWorkplane);
     return {
       limit,
       ownVersion,
       theirs: entry,
-      state: joined?.state ?? entry,
-      merged: joined !== null,
-      file: { bodies: theirs.bodies, alike: joined?.alike ?? true, sameFile, keptBodies: ownVersion ? here?.bodies : undefined },
+      state: placed ? { ...state, ...(await import("@/lib/serverDesignMerge")).withWorkplanePlaced(state, sides.workplane) } : state,
+      merged: joined !== null || placed,
+      sides,
+      /** Whether `sides` has something of here, or the file's are to replace all of them (see writeJoinedSides). */
+      sidesJoined: Boolean(known),
+      file: {
+        bodies: theirs.bodies, sides: sidesThere, workplane: known ? sides.workplane : undefined,
+        alike: (joined?.alike ?? true) && !placed, sameFile, keptBodies: ownVersion ? here?.bodies : undefined,
+      },
     };
+  };
+  /**
+   * What a working copy has beside its scene once its server file is taken over. Where it is not known what the file held,
+   * a file changed since says what it holds now, all of it; otherwise so do the names in it nobody merges.
+   */
+  const writeJoinedSides = (projectId: string, restored: LylRestoredProject, changedThere: boolean, sides: DesignSides, joined: boolean) => {
+    const before = JSON.stringify([readTape(projectId), readCornerRulers(projectId), readDesignDrawingInfo(projectId)]);
+    // Other values there (the description can be written from the card): the copy's older ones would go back into the
+    // file with the next save.
+    if (changedThere) writeReplacedSidecars(projectId, restored);
+    if (joined) {
+      writeTape(projectId, sides.tape);
+      writeCornerRulers(projectId, sides.rulers);
+      writeDesignDrawingInfo(projectId, sides.drawing);
+    }
+    if (JSON.stringify([readTape(projectId), readCornerRulers(projectId), readDesignDrawingInfo(projectId)]) === before) return;
+    window.dispatchEvent(new CustomEvent(DESIGN_SIDES_EVENT, { detail: projectId }));
   };
   /** The designs made of a version of here, by the design it was one of: a change made until the file's state is taken goes there too. */
   const ownVersionsRef = useRef(new Map<string, DashboardProject>());
@@ -3060,7 +3104,7 @@ export default function Home() {
         ? projectsRef.current.find((project) => project.sharedProject?.fileName === sharedProject.fileName
           && (project.sharedProject?.path ?? "") === (sharedProject.path ?? ""))
         : undefined;
-      const { limit, ownVersion, theirs, state, merged, file: opened } = await joinedWithHere(existing, restored, Boolean(options?.sameFile));
+      const { limit, ownVersion, theirs, state, merged, sides, sidesJoined, file: opened } = await joinedWithHere(existing, restored, Boolean(options?.sameFile));
       if (existing && limit) {
         // Nothing is taken over, the older revision included, and no automatic save goes until the design is opened again.
         serverPartsOf(existing.id).full = true;
@@ -3081,10 +3125,10 @@ export default function Home() {
         updatedAt: writeRevision,
         revision: writeRevision,
         shapes: state.shapes.length,
-        workspace: restored.workspace,
-        snapGrid: restored.snapGrid,
-        placementElevation: restored.placementElevation,
-        placementWorkplane: restored.placementWorkplane,
+        workspace: sides.workspace,
+        snapGrid: sides.snapGrid,
+        placementElevation: sides.placementElevation,
+        placementWorkplane: sides.workplane,
         sketchPlacementWorkplane: restored.sketchPlacementWorkplane,
         sharedProject: sharedProject ? { fileName: sharedProject.fileName, revision: sharedProject.revision, path: sharedProject.path ?? "" } : undefined,
       };
@@ -3100,10 +3144,8 @@ export default function Home() {
         if (restored.description) writeDesignDescription(project.id, restored.description);
         if (restored.cornerRulers) writeCornerRulers(project.id, restored.cornerRulers);
         if (restored.tapeMeasurements) writeTape(project.id, restored.tapeMeasurements);
-      } else if (sharedProject && existing.sharedProject?.revision !== sharedProject.revision) {
-        // A file changed on the server since this copy was made says what it holds now (the description can be
-        // written from the card there): the copy's older values would go back into the file with the next save.
-        writeReplacedSidecars(project.id, restored);
+      } else if (sharedProject) {
+        writeJoinedSides(project.id, restored, existing.sharedProject?.revision !== sharedProject.revision, sides, sidesJoined);
       }
       markEntryStored(entry, await saveProjectShapes(project.id, entry, projectShapeSaveContext(project)));
       clearUnsavedProject(project.id, writeRevision);
@@ -3546,7 +3588,7 @@ export default function Home() {
       const picture = isInlineThumbnail(kept) ? kept : await projectThumbnailDataUrl(sharedProjectThumbnailUrl(SHARED_PROJECTS_ENDPOINT, { fileName, path: where, revision })).catch(() => null);
       const now = Date.now();
       // The file on the server goes afterwards: what does not fit beside the files and notes of here would be gone.
-      const { limit, ownVersion, theirs, state, merged, file: opened } = await joinedWithHere(existing, restored, named === live.revision);
+      const { limit, ownVersion, theirs, state, merged, sides, sidesJoined, file: opened } = await joinedWithHere(existing, restored, named === live.revision);
       if (limit) throw new Error(serverPartsLimitText(limit));
       const writeRevision = existing ? await claimStoredWriteRevision(existing.id, now) : now;
       const project: DashboardProject = {
@@ -3555,10 +3597,10 @@ export default function Home() {
         updatedAt: writeRevision,
         revision: writeRevision,
         shapes: state.shapes.length,
-        workspace: restored.workspace,
-        snapGrid: restored.snapGrid,
-        placementElevation: restored.placementElevation,
-        placementWorkplane: restored.placementWorkplane,
+        workspace: sides.workspace,
+        snapGrid: sides.snapGrid,
+        placementElevation: sides.placementElevation,
+        placementWorkplane: sides.workplane,
         sketchPlacementWorkplane: restored.sketchPlacementWorkplane,
         thumbnailUrl: picture,
         folderId: null,
@@ -3574,10 +3616,9 @@ export default function Home() {
         if (restored.description) writeDesignDescription(project.id, restored.description);
         if (restored.cornerRulers) writeCornerRulers(project.id, restored.cornerRulers);
         if (restored.tapeMeasurements) writeTape(project.id, restored.tapeMeasurements);
-      } else if (existing.sharedProject?.revision !== revision) {
-        // Changed on the server since the working copy was made: the file says what it holds now, and the copy's
-        // older values would go into the design kept here. The view stays the copy's own.
-        writeReplacedSidecars(project.id, restored);
+      } else {
+        // The view stays the copy's own.
+        writeJoinedSides(project.id, restored, existing.sharedProject?.revision !== revision, sides, sidesJoined);
       }
       markEntryStored(entry, await saveProjectShapes(project.id, entry, projectShapeSaveContext(project)));
       clearUnsavedProject(project.id, writeRevision);
@@ -3766,7 +3807,7 @@ export default function Home() {
     }
     const cached = projectShapesByIdRef.current[project.id];
     const bodies = cached && storedShapeEntriesRef.current.has(cached) && editorHistoryLoaded ? bodiesFingerprint(cached.shapes) : undefined;
-    if (holds) serverPartsOf(project.id).sent({ parts: holds, bodies, handedAt: cached && bodies ? cached.revision : project.revision }, answer.project.revision);
+    if (holds) serverPartsOf(project.id).sent({ parts: holds, sides: holds.sides, bodies, handedAt: cached && bodies ? cached.revision : project.revision }, answer.project.revision);
     else serverPartsOf(project.id).forget();
     embedHostLinkRef.current?.saved([answer.project.path ?? targetPath, answer.project.fileName].filter(Boolean).join("/"));
     return answer.project;

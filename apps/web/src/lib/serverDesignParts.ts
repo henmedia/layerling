@@ -3,8 +3,13 @@ import { createLocalId } from "@/lib/localIds";
 import { ATTACHMENT_LIMITS, attachmentCountProblem, freeAttachmentName, type AttachmentProblem } from "@/lib/projectAttachments";
 import { signatureFromSerialized } from "@/lib/resourceSignature";
 import { NOTE_COUNT_LIMIT, notesForHistoryIndex, notesSignature } from "@/lib/workplaneNotes";
+import { normalizeSavedCornerRulers, type SavedCornerRuler } from "@/lib/cornerRulerStore";
+import { normalizeDesignDrawingInfo, type DesignDrawingInfo } from "@/lib/drawingInfo";
+import { normalizePlacementWorkplane, placementWorkplaneFingerprint, type PlacementWorkplane } from "@/lib/placementWorkplaneFrame";
+import { highestTapeIdNumber, normalizeSavedTape, type SavedTape, type SavedTapePoint, type SavedTapeSegment } from "@/lib/tapeStore";
+import { normalizeSnapGrid, normalizeWorkspaceSettings } from "@/lib/workplaneSettings";
 import type { EditorHistoryEntry } from "@/lib/editorHistory";
-import type { ProjectAsset, ProjectAttachment, WorkplaneNote, WorkplaneShape } from "@/types/layerling";
+import type { GridSize, ProjectAsset, ProjectAttachment, WorkplaneNote, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 
 /*
  * The attached files and the notes of a design on the server, where another computer may change them while the design is
@@ -29,7 +34,7 @@ export type DesignPartsList = { attachments: Pick<ProjectAttachment, "id" | "nam
 export type ServerPartsLimit = AttachmentProblem | "notes";
 
 /** `bodies` is their fingerprint (`projectShapesFingerprint`), missing where nobody has it. */
-type Contents = { attachments: Map<string, string>; notes: Map<string, string>; bodies?: string };
+type Contents = { attachments: Map<string, string>; notes: Map<string, string>; bodies?: string; sides?: Map<string, string> };
 
 /** No content is this: they are fingerprints. Stands for an entry the server may or may not have held. */
 const UNKNOWN = "?";
@@ -40,10 +45,11 @@ const fileContent = (file: DesignPartsList["attachments"][number]) => contentHas
 const noteContent = (note: WorkplaneNote) => contentHash([note.text, note.reply ?? "", notesSignature([{ ...note, text: "", reply: "" }])]);
 
 const contentsById = <T extends { id: string }>(list: readonly T[], content: (entry: T) => string) => new Map(list.map((entry) => [entry.id, content(entry)]));
-const contentsOf = (parts: DesignPartsList, bodies?: string): Contents => ({
+const contentsOf = (parts: DesignPartsList, bodies?: string, sides?: DesignSides): Contents => ({
   attachments: contentsById(parts.attachments, fileContent),
   notes: contentsById(parts.notes, noteContent),
   bodies,
+  sides: sides && sidesContents(sides),
 });
 const holdsExactly = <T extends { id: string }>(known: Map<string, string>, list: readonly T[], content: (entry: T) => string) => (
   known.size === list.length && list.every((entry) => known.get(entry.id) === content(entry))
@@ -118,6 +124,143 @@ function mergeParts(base: Contents | null, mine: DesignParts, theirs: DesignPart
   };
 }
 
+/**
+ * What a design holds beside its scene, all of it in the .lyl and beside the design in the browser: the tape measure's
+ * measurements, the framing squares, the drawing's title block, the workplane settings and the placed workplane.
+ */
+export type DesignSides = {
+  tape: SavedTape | null;
+  rulers: SavedCornerRuler[] | null;
+  drawing: DesignDrawingInfo | null;
+  workspace: WorkplaneWorkspaceSettings;
+  snapGrid: GridSize;
+  placementElevation: number;
+  workplane: PlacementWorkplane;
+};
+/** Fired on the window, with the design's id, once the page wrote those of an existing design: an open view shows its own copy of them. */
+export const DESIGN_SIDES_EVENT = "layerling:design-sides";
+
+/** The same out of a file's parts or a browser's, each as it is written into a file. */
+export function designSidesOf(from: {
+  tapeMeasurements?: unknown; cornerRulers?: unknown; drawingInfo?: unknown; workspace?: unknown; snapGrid?: unknown; placementElevation?: number; placementWorkplane?: unknown;
+}): DesignSides {
+  const placementElevation = from.placementElevation ?? 0;
+  return {
+    tape: normalizeSavedTape(from.tapeMeasurements),
+    rulers: normalizeSavedCornerRulers(from.cornerRulers),
+    drawing: normalizeDesignDrawingInfo(from.drawingInfo),
+    workspace: normalizeWorkspaceSettings(from.workspace),
+    snapGrid: normalizeSnapGrid(from.snapGrid),
+    placementElevation,
+    workplane: normalizePlacementWorkplane(from.placementWorkplane, placementElevation),
+  };
+}
+
+/** Settings that only make sense together are taken together; every other one stands for itself. */
+const PLATE_SETTINGS = ["width", "depth", "sizePreset", "printer", "plates", "platesPerRow"] as const;
+const UNIT_SETTINGS = ["units", "inchFormat", "scale", "accuracy", "gridBlockSize", "gridBlockPreset", "gridBlockOtherUnits", "gridMajorInterval", "customSnapGrids"] as const;
+const JOINT_SETTINGS = new Set<string>([...PLATE_SETTINGS, ...UNIT_SETTINGS]);
+/** Of this browser, whatever a design carries (lib/viewHabits.ts). */
+const BROWSER_SETTINGS = new Set<string>(["flushFaces", "viewCubeSideLock", "viewCentredOnOpenArea"]);
+
+type Measurement = { id: string; edge?: SavedTapeSegment["edge"]; start: SavedTapePoint; end: SavedTapePoint };
+function measurementsOf(tape: SavedTape | null): Measurement[] {
+  const points = new Map((tape?.points ?? []).map((point) => [point.id, point]));
+  return (tape?.segments ?? []).map(({ id, startId, endId, edge }) => ({ id, edge, start: points.get(startId)!, end: points.get(endId)! }));
+}
+const pointContent = ({ x, y, z, attachment }: SavedTapePoint) => JSON.stringify([x, y, z, attachment ?? null]);
+const measurementContent = ({ start, end, edge }: Measurement) => contentHash([pointContent(start), pointContent(end), edge ?? null]);
+const TAPE = "tape:";
+
+/** Each thing that can be changed for itself, by name. */
+function sidesContents({ tape, rulers, drawing, workspace, snapGrid, workplane }: DesignSides) {
+  const settings = workspace as unknown as Record<string, unknown>;
+  const value = (content: unknown) => {
+    const text = JSON.stringify(content ?? null);
+    return text.length <= 24 ? text : contentHash(text);
+  };
+  return new Map<string, string>([
+    ...measurementsOf(tape).map((entry): [string, string] => [TAPE + entry.id, measurementContent(entry)]),
+    ["hidden", value(tape?.hidden)],
+    ["rulers", value(rulers)],
+    ["number", value(drawing?.number || null)],
+    ["revision", value(drawing?.revision || null)],
+    ["dimensions", value(drawing?.dimensions)],
+    ["plate", value(PLATE_SETTINGS.map((name) => settings[name] ?? null))],
+    ["units", value([snapGrid, ...UNIT_SETTINGS.map((name) => settings[name] ?? null)])],
+    // Set for a design only in its export window, so most have none.
+    ["set:filaments", value(settings.filaments)],
+    ...Object.keys(settings).filter((name) => name !== "filaments" && !JOINT_SETTINGS.has(name) && !BROWSER_SETTINGS.has(name)).map((name): [string, string] => [`set:${name}`, value(settings[name])]),
+    ["workplane", contentHash(placementWorkplaneFingerprint(workplane))],
+  ]);
+}
+
+/**
+ * The measurements of both, one by one. Each computer counts their ids for itself, so two new ones may share one: the
+ * one from there gets a new one then. So does an end point that is not the same on both sides.
+ */
+function mergeTapes(base: Map<string, string>, mine: SavedTape | null, theirs: SavedTape | null, hidden: boolean): SavedTape | null {
+  const [own, others] = [measurementsOf(mine), measurementsOf(theirs)];
+  let highest = Math.max(0, ...[mine, theirs].map((tape) => (tape ? highestTapeIdNumber(tape) : 0)));
+  const before = new Map([...base].filter(([name]) => name.startsWith(TAPE)).map(([name, content]) => [name.slice(TAPE.length), content]));
+  const merged = mergeEntries(before, own, others, measurementContent, (here, there) => (
+    before.has(here.id) ? [here] : [here, { ...there, id: `tape-segment-${++highest}` }]
+  ));
+  if (merged === own && hidden === Boolean(mine?.hidden)) return mine;
+  const points = new Map<string, SavedTapePoint>();
+  const renamed = new Map<string, string>();
+  const placed = (point: SavedTapePoint) => {
+    const other = points.get(point.id);
+    if (!other) points.set(point.id, point);
+    if (!other || pointContent(other) === pointContent(point)) return point.id;
+    const id = renamed.get(point.id) ?? `tape-point-${++highest}`;
+    renamed.set(point.id, id);
+    points.set(id, { ...point, id });
+    return id;
+  };
+  // Those of here first: they keep the ids of their points.
+  const segments = [...merged].sort((first, second) => Number(own.includes(second)) - Number(own.includes(first)))
+    .map(({ id, edge, start, end }) => ({ id, startId: placed(start), endId: placed(end), ...(edge ? { edge } : {}) }));
+  return segments.length ? { points: [...points.values()], segments, ...(hidden ? { hidden } : {}) } : null;
+}
+
+/** The two put together: what one side alone changed since `base` comes from that side, what both changed from here. */
+function mergeSides(base: Map<string, string>, mine: DesignSides, theirs: DesignSides, bodies: "mine" | "theirs" | "both"): DesignSides {
+  const [own, other] = [sidesContents(mine), sidesContents(theirs)];
+  /** The side `name` comes from. What `base` does not name came with a newer version of the program: the file counts, as it always did. */
+  const from = (name: string, clash: "mine" | "theirs" = "mine") => {
+    const [here, there, before] = [own.get(name), other.get(name), base.get(name)];
+    if (here === there || there === before) return mine;
+    return before === undefined || here === before || clash === "theirs" ? theirs : mine;
+  };
+  // The bodies stand on the plates and the workplane they were placed on. Those of here go with the version kept of here.
+  const plate = bodies === "both" ? theirs : from("plate", bodies);
+  const placed = bodies === "both" ? theirs : from("workplane");
+  const units = from("units");
+  const settings: Record<string, unknown> = { ...theirs.workspace };
+  const take = (names: Iterable<string>, side: DesignSides) => {
+    for (const name of names) {
+      const value = (side.workspace as unknown as Record<string, unknown>)[name];
+      if (value === undefined) delete settings[name];
+      else settings[name] = value;
+    }
+  };
+  for (const name of own.keys()) if (name.startsWith("set:")) take([name.slice(4)], from(name));
+  take(PLATE_SETTINGS, plate);
+  take(UNIT_SETTINGS, units);
+  take(BROWSER_SETTINGS, mine);
+  const dimensions = from("dimensions").drawing?.dimensions;
+  return {
+    tape: mergeTapes(base, mine.tape, theirs.tape, Boolean(from("hidden").tape?.hidden)),
+    rulers: from("rulers").rulers,
+    drawing: { number: from("number").drawing?.number ?? "", revision: from("revision").drawing?.revision ?? "", ...(dimensions?.length ? { dimensions } : {}) },
+    workspace: settings as unknown as WorkplaneWorkspaceSettings,
+    snapGrid: units.snapGrid,
+    placementElevation: placed.placementElevation,
+    workplane: placed.workplane,
+  };
+}
+
 /** The bodies on both sides, by their fingerprints. `sameFile`: the server file is still the one this design stands on. */
 export type BothBodies = { mine: string; theirs: string; sameFile?: boolean };
 
@@ -139,6 +282,11 @@ export function serverPartsLimitText(limit: ServerPartsLimit) {
     files: ATTACHMENT_LIMITS.files,
     total: ATTACHMENT_LIMITS.totalBytes / (1024 * 1024),
   });
+}
+
+/** What is here and there beside the scene, put together against what the file is known to have held (`knownSides`). `bodies`: whose were taken. */
+export function joinedSides(known: { sides: Map<string, string>; bodies?: string }, mine: DesignSides, theirs: DesignSides, bodies: "mine" | "theirs" | "both") {
+  return mergeSides(known.sides, mine, theirs, bodies);
 }
 
 /** The files and notes a design's state in the browser stands at. */
@@ -169,6 +317,10 @@ export type OpenedServerFile = {
   revision: string;
   /** The fingerprint of its bodies. */
   bodies: string;
+  /** What it holds beside its scene. */
+  sides?: DesignSides;
+  /** The placed workplane of here and there put together, where it is known what was changed (`joinedSides`). */
+  workplane?: PlacementWorkplane;
   /** The revision the browser's copy was stored at, and whether that copy holds the file's state and nothing else. */
   storedAt: number;
   alike: boolean;
@@ -185,6 +337,7 @@ type Kept = {
   bodies?: string;
   files: [string, string][];
   notes: [string, string][];
+  sides?: [string, string][];
   /** A copy stored at this revision or an earlier one holds nothing that never reached the file. */
   sentUpTo: number;
   /** The newest state given to the browser's copy after that, and whether its bodies are still the file's. */
@@ -207,7 +360,7 @@ function readKept(storage: KeptStorage | null, key: string): Kept | null {
   try {
     const kept = JSON.parse(storage?.getItem(key) ?? "null") as Kept | null;
     const entries = (list: unknown) => Array.isArray(list) && list.every((entry) => Array.isArray(entry) && entry.length === 2 && entry.every((part) => typeof part === "string"));
-    if (!kept || typeof kept.revision !== "string" || typeof kept.sentUpTo !== "number" || !entries(kept.files) || !entries(kept.notes)) return null;
+    if (!kept || typeof kept.revision !== "string" || typeof kept.sentUpTo !== "number" || !entries(kept.files) || !entries(kept.notes) || (kept.sides !== undefined && !entries(kept.sides))) return null;
     if (kept.bodies !== undefined && typeof kept.bodies !== "string") return null;
     return kept.last === undefined || (typeof kept.last?.at === "number" && typeof kept.last.sameBodies === "boolean") ? kept : null;
   } catch {
@@ -242,7 +395,7 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
     }
   };
   const keep = () => write(base && revision !== null ? {
-    revision, tab: THIS_TAB, bodies: base.bodies, files: [...base.attachments], notes: [...base.notes], sentUpTo, last,
+    revision, tab: THIS_TAB, bodies: base.bodies, files: [...base.attachments], notes: [...base.notes], sides: base.sides && [...base.sides], sentUpTo, last,
   } : null);
   const know = (contents: Contents | null, file: string | null, upTo: number) => {
     base = contents;
@@ -302,18 +455,27 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
       arrivedFile = file ?? null;
       latest = newOpening();
       if (!file) return;
-      const theirs = contentsOf(designPartsOf(state), file.bodies);
-      write({ revision: file.revision, tab: THIS_TAB, bodies: theirs.bodies, files: [...theirs.attachments], notes: [...theirs.notes], sentUpTo: file.alike ? file.storedAt : 0 });
+      const theirs = contentsOf(designPartsOf(state), file.bodies, file.sides);
+      write({ revision: file.revision, tab: THIS_TAB, bodies: theirs.bodies, files: [...theirs.attachments], notes: [...theirs.notes], sides: theirs.sides && [...theirs.sides], sentUpTo: file.alike ? file.storedAt : 0 });
     },
     /** The same for a design no editor has open: the copy just stored is the two put together, nothing waits. */
     opened(theirs: DesignParts, file: OpenedServerFile) {
       arrived = null;
       arrivedFile = null;
       latest = newOpening();
-      know(contentsOf(theirs, file.bodies), file.revision, file.alike ? file.storedAt : 0);
+      know(contentsOf(theirs, file.bodies, file.sides), file.revision, file.alike ? file.storedAt : 0);
       keep();
     },
     waiting: () => arrived,
+    /**
+     * What `file` is known to have held beside the scene; null where that is not known. These are in the browser's
+     * storage as soon as they are changed, so unlike the scene no copy of them can be behind.
+     */
+    knownSides(file: string | undefined) {
+      if (base) return base.sides && (revision === null || revision === file) ? { sides: base.sides, bodies: base.bodies, otherTab: false } : null;
+      const kept = readKept(storage, key);
+      return kept?.sides && file !== undefined && kept.revision === file ? { sides: new Map(kept.sides), bodies: kept.bodies, otherTab: kept.tab !== THIS_TAB } : null;
+    },
     /**
      * What is kept in the browser, for the copy stored there at `at`: whether that copy may have something the server
      * file at `file` lacks. Not known counts as no.
@@ -329,7 +491,7 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
     restore(file: string | undefined, at: number, mine: DesignParts, bodies: string) {
       const kept = readKept(storage, key);
       if (!kept || file === undefined || kept.revision !== file) return false;
-      know({ attachments: new Map(kept.files), notes: new Map(kept.notes), bodies: kept.bodies }, file, kept.sentUpTo);
+      know({ attachments: new Map(kept.files), notes: new Map(kept.notes), bodies: kept.bodies, sides: kept.sides && new Map(kept.sides) }, file, kept.sentUpTo);
       last = kept.last;
       // Packed and read again the same bodies may get another fingerprint: what was known of them holds, not the old one.
       if (base && (at === sentUpTo || (last?.at === at && last.sameBodies && base.bodies !== undefined))) base.bodies = bodies;
@@ -383,20 +545,20 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
       arrivedFile = null;
       own.heldStart = null;
       own.full = merged.limit !== null;
-      if (!merged.limit && (known || !(merged.filesDiffer || merged.notesDiffer))) know(contentsOf(theirs, both?.theirs ?? file?.bodies), file?.revision ?? null, file?.alike ? file.storedAt : 0);
-      return { ...merged, bodies, keptBodies: file?.keptBodies, known, opening: latest };
+      if (!merged.limit && (known || !(merged.filesDiffer || merged.notesDiffer))) know(contentsOf(theirs, both?.theirs ?? file?.bodies, file?.sides), file?.revision ?? null, file?.alike ? file.storedAt : 0);
+      return { ...merged, bodies, keptBodies: file?.keptBodies, workplane: file?.workplane, known, opening: latest };
     },
     /** What a save packs, to be handed along with it. `bodies`: their fingerprint. */
-    packing: (parts: DesignPartsList, opening: ServerOpening | null, bodies?: string) => ({ parts, opening, bodies, handedAt: handed.at }),
+    packing: (parts: DesignPartsList, opening: ServerOpening | null, bodies?: string, sides?: DesignSides) => ({ parts, opening, bodies, sides, handedAt: handed.at }),
     /** Packed without the last state from the server file, or that one did not fit beside it: it lacks what is there and must not go over the file. */
     outdated: (packed: { opening: ServerOpening | null }) => own.full || arrived !== null || packed.opening !== latest,
     /**
      * An upload went through: the file holds exactly what was packed, at `file`. A state that waits is of an older file,
      * and is merged as one nothing is known of.
      */
-    sent(packed: { parts: DesignPartsList; opening?: ServerOpening | null; bodies?: string; handedAt?: number }, file?: string) {
+    sent(packed: { parts: DesignPartsList; opening?: ServerOpening | null; bodies?: string; sides?: DesignSides; handedAt?: number }, file?: string) {
       if (arrived) know(null, null, 0);
-      else know(contentsOf(packed.parts, packed.bodies), file ?? null, packed.handedAt ?? 0);
+      else know(contentsOf(packed.parts, packed.bodies, packed.sides), file ?? null, packed.handedAt ?? 0);
       if (!arrived && handed.at > sentUpTo) last = { at: handed.at, sameBodies: packed.bodies !== undefined && handed.bodies === packed.bodies };
       // The editor stopped at a limit stands on the opening before that one, and goes on with the file it has now.
       if (!arrived && packed.opening && own.full) latest = packed.opening;

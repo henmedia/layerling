@@ -562,3 +562,174 @@ describe("Audit gp33-53: a server design taken into the browser", () => {
     expect(said()).toContain(t("notice.ownVersionKept", { name: "Part", copy: COPY }));
   });
 });
+
+/*
+ * Rulers, tape, title block and workplane settings are all in the .lyl; in the browser they are kept beside the design.
+ * The replaced 3D view writes the first two as the real one does.
+ */
+describe("Audit gp33-53: rulers, tape, title block and workplane settings of a server design", () => {
+  const point = (id: string, x: number) => ({ id, x, y: 0, z: 0 });
+  /** One measurement as the tape measure numbers it. */
+  const measured = (number: number, x: number) => ({
+    points: [point(`tape-point-${number * 2 - 1}`, x), point(`tape-point-${number * 2}`, x + 5)],
+    segments: [{ id: `tape-segment-${number}`, startId: `tape-point-${number * 2 - 1}`, endId: `tape-point-${number * 2}` }],
+  });
+  const tapes = (...list: ReturnType<typeof measured>[]) => ({ points: list.flatMap((entry) => entry.points), segments: list.flatMap((entry) => entry.segments) });
+  const plate = { origin: { x: 0, y: 0, z: 0 }, normal: { x: 0, y: 1, z: 0 }, xAxis: { x: 1, y: 0, z: 0 }, zAxis: { x: 0, y: 0, z: 1 } };
+  const ruler = (x: number) => ({ corner: { x, y: 0, z: 0 }, workplane: plate, frame: { xAxis: plate.xAxis, zAxis: plate.zAxis, normal: plate.normal }, armLengthX: 50, armLengthZ: 50 });
+  type Stores = { tape: typeof import("@/lib/tapeStore"); rulers: typeof import("@/lib/cornerRulerStore"); drawing: typeof import("@/lib/drawingInfo") };
+  let stores: Stores;
+  beforeAll(async () => { stores = { tape: await import("@/lib/tapeStore"), rulers: await import("@/lib/cornerRulerStore"), drawing: await import("@/lib/drawingInfo") }; });
+
+  type Sides = { tapeMeasurements?: { points: { id: string; x: number }[]; segments: { id: string; startId: string }[] } | null; cornerRulers?: { corner: { x: number } }[] | null; drawingInfo?: { number: string; revision: string } | null; workspace?: { gridColor: string; width: number; units: string }; snapGrid?: unknown };
+  const sides = ({ tapeMeasurements: tape, cornerRulers, drawingInfo, workspace, snapGrid }: Sides) => [
+    `tape ${tape?.segments.map((segment) => tape.points.find((entry) => entry.id === segment.startId)!.x).sort((a, b) => a - b).join() ?? ""}`,
+    `rulers ${cornerRulers?.map((entry) => entry.corner.x).join() ?? ""}`,
+    `drawing ${drawingInfo?.number ?? ""}/${drawingInfo?.revision ?? ""}`,
+    `plate ${workspace?.gridColor} ${workspace?.width} ${workspace?.units} ${snapGrid}`,
+  ].join("; ");
+  const card = () => designs().find((design) => design.sharedProject) as unknown as { id: string; workspace: Sides["workspace"]; snapGrid: string };
+  const hereToo = () => sides({ tapeMeasurements: stores.tape.readTape(card().id), cornerRulers: stores.rulers.readCornerRulers(card().id), drawingInfo: stores.drawing.readDesignDrawingInfo(card().id), workspace: card().workspace, snapGrid: card().snapGrid });
+  const thereToo = async () => sides(await unpack(server.bytes) as Sides);
+  const settings = async (patch: object, snap?: string) => {
+    const { DEFAULT_WORKPLANE_WORKSPACE } = await import("@/lib/workplaneSettings");
+    const project = card() as unknown as { workspace: object; snapGrid: string };
+    await act(async () => (seen.view as { onWorkspaceSettingsChange: (settings: object) => void }).onWorkspaceSettingsChange({ workspace: { ...DEFAULT_WORKPLANE_WORKSPACE, ...project.workspace, ...patch }, snap: snap ?? project.snapGrid }));
+    await pass(300);
+  };
+  const workspaceThere = async (patch: object) => ({ workspace: { ...(await unpack(server.bytes)).workspace, ...patch } });
+  const start = async () => {
+    server.bytes = new Uint8Array();
+    await elsewhere(() => undefined, { tapeMeasurements: measured(1, 10), cornerRulers: [ruler(1)], drawingInfo: { number: "N1", revision: "A" } });
+    await openStartPage();
+    await openCard();
+  };
+  const STARTED = "tape 10; rulers 1; drawing N1/A; plate";
+
+  it("all four come from the file, and opening it again changes nothing and sends nothing", async () => {
+    await start();
+    const first = hereToo();
+    expect(first.startsWith(STARTED)).toBe(true);
+    await home();
+    await openCard();
+    await finish();
+    expect([hereToo(), await thereToo(), server.uploads]).toEqual([first, first, []]);
+  });
+
+  it("changed here only and not sent, the file the same: opening the card keeps them, and the next change takes them there", async () => {
+    await start();
+    stores.tape.writeTape(card().id, tapes(measured(1, 10), measured(2, 30)));
+    stores.rulers.writeCornerRulers(card().id, [ruler(7)]);
+    stores.drawing.writeDesignDrawingInfo(card().id, { number: "N2", revision: "A" });
+    await settings({ gridColor: "#112233", width: 300 });
+    const changed = hereToo();
+    expect(changed).toMatch(/^tape 10,30; rulers 7; drawing N2\/A; plate #112233 300 Metric/);
+    await home();
+    await openCard();
+    expect(hereToo()).toBe(changed);
+    await width(30);
+    await finish();
+    expect([await thereToo(), hereToo(), server.uploads.length]).toEqual([changed, changed, 1]);
+  });
+
+  it.each([false, true])("changed here and there, each something else: both, entry by entry (page loaded again: %s)", async (loadedAgain) => {
+    await start();
+    stores.tape.writeTape(card().id, tapes(measured(1, 10), measured(2, 30)));
+    stores.drawing.writeDesignDrawingInfo(card().id, { number: "N2", revision: "A" });
+    await settings({ gridColor: "#112233" });
+    if (loadedAgain) await reload();
+    else await home();
+    await elsewhere(() => undefined, {
+      tapeMeasurements: tapes(measured(1, 10), measured(2, 50)), cornerRulers: [ruler(1), ruler(3)], drawingInfo: { number: "N1", revision: "B" }, ...await workspaceThere({ width: 250, edgeColor: "#445566" }),
+    });
+    await openCard();
+    expect(hereToo()).toMatch(/^tape 10,30,50; rulers 1,3; drawing N2\/B; plate #112233 250 Metric/);
+    expect((card().workspace as unknown as { edgeColor: string }).edgeColor).toBe("#445566");
+    const kept = stores.tape.readTape(card().id)!;
+    expect(new Set(kept.segments.map((segment) => segment.id)).size).toBe(3);
+    const both = hereToo();
+    await width(30);
+    await finish();
+    expect(await thereToo()).toBe(both);
+  });
+
+  it("the same changed on both sides: the one of here", async () => {
+    await start();
+    stores.tape.writeTape(card().id, measured(1, 11));
+    stores.rulers.writeCornerRulers(card().id, [ruler(7)]);
+    stores.drawing.writeDesignDrawingInfo(card().id, { number: "N2", revision: "A" });
+    await settings({ gridColor: "#112233" });
+    await home();
+    await elsewhere(() => undefined, { tapeMeasurements: measured(1, 12), cornerRulers: [ruler(8)], drawingInfo: { number: "N3", revision: "A" }, ...await workspaceThere({ gridColor: "#334455" }) });
+    await openCard();
+    expect(hereToo()).toMatch(/^tape 11; rulers 7; drawing N2\/A; plate #112233 /);
+  });
+
+  it("removed there: gone here; removed here: stays gone although the other computer saved the file", async () => {
+    await start();
+    stores.rulers.writeCornerRulers(card().id, null);
+    await home();
+    await elsewhere(() => undefined, { tapeMeasurements: null, drawingInfo: null });
+    await openCard();
+    expect(hereToo()).toMatch(/^tape ; rulers ; drawing \/; plate /);
+  });
+
+  it("bodies changed on both sides: the plates the taken bodies stand on, and the version kept has those of here", async () => {
+    await start();
+    server.refuse = offline;
+    await width(30);
+    await settings({ width: 300 });
+    stores.rulers.writeCornerRulers(card().id, [ruler(7)]);
+    await finish();
+    await home();
+    await elsewhere((held) => { held.shapes[0] = { ...held.shapes[0], width: 50 }; }, await workspaceThere({ width: 250 }));
+    await openCard();
+    const kept = designs().find((design) => !design.sharedProject) as unknown as { id: string; workspace: { width: number } };
+    expect([card().workspace!.width, kept.workspace.width, stores.rulers.readCornerRulers(kept.id)[0].corner.x, here()]).toEqual([250, 300, 7, "a50 [] []"]);
+  });
+
+  it("the open view is told when they change under it", async () => {
+    await start();
+    await home();
+    await elsewhere(() => undefined, { cornerRulers: [ruler(3)] });
+    const told: unknown[] = [];
+    const listener = (event: Event) => told.push([(event as CustomEvent).detail, stores.rulers.readCornerRulers(card().id)[0].corner.x]);
+    window.addEventListener("layerling:design-sides", listener);
+    await openCard();
+    window.removeEventListener("layerling:design-sides", listener);
+    expect(told).toEqual([[card().id, 3]]);
+  });
+
+  it.each([false, true])("a workplane placed here only stays, one placed there comes, each a step to undo (page loaded again: %s)", async (loadedAgain) => {
+    const raised = { ...plate, origin: { x: 0, y: 12, z: 0 } };
+    const placedHere = () => (view() as unknown as { placementWorkplane: typeof plate }).placementWorkplane.origin.y;
+    await start();
+    await act(async () => (view() as unknown as { onSetPlacementWorkplane: (plane: typeof plate, source: string) => void }).onSetPlacementWorkplane(raised, "shape"));
+    await finish();
+    if (loadedAgain) await reload();
+    else await home();
+    await elsewhere((held) => { held.notes.push(note("theirs")); });
+    await openCard();
+    expect([placedHere(), here()]).toEqual([12, "a20 [theirs] []"]);
+    await width(30);
+    await finish();
+    expect([(await unpack(server.bytes)).placementWorkplane!.origin.y, await onServer()]).toEqual([12, "a30 [theirs] []"]);
+    // Placed again by the other computer, nothing changed here since.
+    if (loadedAgain) await reload();
+    else await home();
+    await elsewhere(() => undefined, { placementElevation: 5, placementWorkplane: { ...plate, origin: { x: 0, y: 5, z: 0 } }, sketchPlacementWorkplane: { ...plate, origin: { x: 0, y: 5, z: 0 } } });
+    await openCard();
+    await finish();
+    expect([placedHere(), here(), server.uploads.length]).toEqual([5, "a30 [theirs] []", 1]);
+  });
+
+  it("nothing is known of the file: a changed one replaces them, as before", async () => {
+    await start();
+    stores.rulers.writeCornerRulers(card().id, [ruler(7)]);
+    await reload();
+    for (const key of Object.keys(localStorage)) if (key.startsWith("layerling.serverBase.")) localStorage.removeItem(key);
+    await elsewhere(() => undefined, { cornerRulers: [ruler(3)] });
+    await openCard();
+    expect(hereToo()).toMatch(/^tape 10; rulers 3; /);
+  });
+});

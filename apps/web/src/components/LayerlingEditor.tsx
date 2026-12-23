@@ -257,7 +257,7 @@ import { historyStepText } from "@/lib/historyStepText";
 import { historyKeyTarget } from "@/lib/historyStepping";
 import { historyViewMcpCommand } from "./workplane/historyViewMcp";
 import { attachmentsFingerprint } from "@/lib/projectAttachments";
-import { designPartsOf, sameFiles, sameNotes, serverPartsLimitText, type HeldDesignState, type PackedDesignParts, type ServerDesignParts, type ServerOpening } from "@/lib/serverDesignParts";
+import { DESIGN_SIDES_EVENT, designPartsOf, designSidesOf, sameFiles, sameNotes, serverPartsLimitText, type HeldDesignState, type PackedDesignParts, type ServerDesignParts, type ServerOpening } from "@/lib/serverDesignParts";
 import { ATTACHMENT_MCP_READ_ACTIONS, attachmentMcpCommand, attachmentMcpList } from "@/lib/projectAttachmentsMcp";
 import { appendEditorHistorySnapshot, boundedEditorHistoryState, canonicalShapeList, continuesKeyRun, type KeyRun, editorHistoryBranch, editorHistoryEntry, editorHistoryForExport, historyPlateChange, historyPlateLayoutChange, historyStateAt, historyWithPlateChangesFolded, historyWithPlateLayoutWritten, historyWithPlatesWritten, historyWithUnfinishedState, hydrateEditorHistoryState, jumpEditorHistoryState, notesForHistoryIndex, projectSceneFingerprint, projectShapesFingerprint, withHistoryPlateChange, workplaneForHistoryIndex, workspaceAcrossHistory, workspaceAcrossHistoryFollow, type EditorHistoryEntry, type EditorHistoryState, type HistoryPlateChange } from "@/lib/editorHistory";
 import { readBrowserStorageUse, sameBrowserStorageUse, type BrowserStorageUse } from "@/lib/historyMemoryMeter";
@@ -447,7 +447,9 @@ import { debugShapeSummary, mcpFacePoint, mcpPivotRequest, mcpPushFaceTargets, c
 import { sweepAnchorFromParams, sweepEndSizeFromParams, sweepPathFromParams, sweepSectionFromParams, sweepSketchProfile } from "@/lib/sweepSketch";
 import { emptySketchProfile, cadShapeFromSketchProfile, cadShapeFromSketchSweep, releaseIdleSketchCadWorker, revolveBuildProfile, shapeFromRevolvedSketchProfile, shapeFromCadMesh, sketchBodyAsOperation, sketchBodyOperation, sketchProfileLeftOfAxis, sketchReferencePictureOnWorkplane, sketchReferenceShapeOnWorkplane, defaultMcpSketchProfile, type SketchMirrorAbout, type SketchReferencePicture } from "@/lib/editorSketchCad";
 import { parseMcpSketchProfile } from "@/lib/mcpSketchProfile";
-import { DRAWING_PRINT_PAPERS, drawingInfoFor, drawingPrintPaper, normalizeDrawingDimensions, type DrawingInfo, type DrawingPrintPaper } from "@/lib/drawingInfo";
+import { readCornerRulers } from "@/lib/cornerRulerStore";
+import { readTape } from "@/lib/tapeStore";
+import { DRAWING_PRINT_PAPERS, drawingInfoFor, drawingPrintPaper, normalizeDrawingDimensions, readDesignDrawingInfo, type DrawingInfo, type DrawingPrintPaper } from "@/lib/drawingInfo";
 import { drawingLabelsInLanguage } from "@/lib/drawingLabels";
 import { DEFAULT_TEXT_BLOCK_GAP, offersTextBlock, TEXT_BLOCK_ALIGNS, textBlockFor, textBlockLines, type TextBlockAlign, type TextBlockOptions } from "@/lib/textBlock";
 import { offersTextLayers, textLayerStack, layeredTextShape, nameTagSource, nameTagsFor, tagSourceForBack, offersIconLayers, iconLayerStack, iconTagArea, layeredIconShape, iconTagCopies, svgIconArea, iconTagFromSvg, recoloredTagLayers, keyringTabShape, keyringTabTag, keyringTabAt, keyringTabPlace, textFreeKeyring, textFreeKeyringPlace, iconFreeKeyring, iconFreeKeyringPlace } from "@/lib/editorTextTags";
@@ -4460,6 +4462,12 @@ export function LayerlingEditor({
   const viewportToolMemoryRef = useRef<ViewportToolMemory>({});
   useEffect(() => {
     viewportToolMemoryRef.current = {};
+    // Those of the server file were put to them while the view was away: it reads what the design keeps now.
+    const changed = (event: Event) => {
+      if ((event as CustomEvent).detail === projectId) viewportToolMemoryRef.current = {};
+    };
+    window.addEventListener(DESIGN_SIDES_EVENT, changed);
+    return () => window.removeEventListener(DESIGN_SIDES_EVENT, changed);
   }, [projectId]);
   const booleanAutomationRunRef = useRef<string | null>(null);
   const splitRunRef = useRef(0);
@@ -9173,9 +9181,18 @@ export function LayerlingEditor({
         projectAttachmentsRef.current = nextAttachments;
         setProjectAttachments(nextAttachments);
       }
-      if (!sameNotes(merged.notes, notesRef.current)) {
+      // A workplane placed on one side only is one step to undo with them.
+      const { workplane } = merged;
+      const placed = workplane !== undefined && placementWorkplaneFingerprint(workplane) !== placementWorkplaneFingerprint(placementWorkplaneRef.current);
+      if (placed || !sameNotes(merged.notes, notesRef.current)) {
         historyViewStateRef.current = null;
         setHistoryViewIndex(null);
+        if (placed) {
+          placementWorkplaneRef.current = workplane;
+          setPlacementWorkplane(workplane);
+          placementElevationRef.current = workplane.origin.y;
+          setPlacementElevation(workplane.origin.y);
+        }
         commitNotes(merged.notes);
       }
     }
@@ -9194,6 +9211,19 @@ export function LayerlingEditor({
     if (!serverSavePendingRef.current) return;
     serverSaveProjectRef.current = projectId ?? null;
     scheduleServerSaveRetry(SERVER_SAVE_IDLE_MS);
+  };
+  /** What this design has beside its scene right now, as a save packs it. */
+  const designSidesNow = () => {
+    const id = projectInfoRef.current.projectId;
+    return designSidesOf({
+      tapeMeasurements: readTape(id),
+      cornerRulers: readCornerRulers(id),
+      drawingInfo: readDesignDrawingInfo(id),
+      workspace: workspaceSettingsRef.current,
+      snapGrid: snapGridRef.current,
+      placementElevation: placementElevationRef.current,
+      placementWorkplane: placementWorkplaneRef.current,
+    });
   };
   const heldDesignState = (): HeldDesignState => {
     const canonical = canonicalShapeList(shapesRef.current);
@@ -28969,7 +28999,8 @@ export function LayerlingEditor({
       const elevationNow = placementElevationRef.current;
       const workplaneNow = placementWorkplaneRef.current;
       const infoNow = projectInfoRef.current;
-      const packedParts = serverParts?.packing({ attachments: attachmentsNow, notes: view ? view.notes : notesNow }, serverOpeningRef.current, projectShapesFingerprint(canonicalShapeList(view ? view.shapes : shapesNow)));
+      const besideNow = designSidesNow();
+      const packedParts = serverParts?.packing({ attachments: attachmentsNow, notes: view ? view.notes : notesNow }, serverOpeningRef.current, projectShapesFingerprint(canonicalShapeList(view ? view.shapes : shapesNow)), besideNow);
       const exportedHistory = view
         ? editorHistoryBranch(historyRef.current, view.index, historyLimit)
         : (({ entries, index }) => editorHistoryForExport(entries, index, historyLimit))(historyToStore(shapesNow));
@@ -29023,6 +29054,9 @@ export function LayerlingEditor({
         placementElevation: view ? view.placementElevation : elevationNow,
         placementWorkplane: view ? view.placementWorkplane : workplaneNow,
         sketchPlacementWorkplane: view ? view.placementWorkplane : workplaneNow,
+        tapeMeasurements: besideNow.tape,
+        cornerRulers: besideNow.rulers,
+        drawingInfo: besideNow.drawing,
       });
       // Too big with the whole history, or out of memory packing it: the newest steps that fit go into the file, as
       // the copy in the browser and the backups keep them (Facebook, RD Evans) - the design itself is always whole.
@@ -29517,7 +29551,8 @@ export function LayerlingEditor({
       const elevationNow = placementElevationRef.current;
       const workplaneNow = placementWorkplaneRef.current;
       const infoNow = projectInfoRef.current;
-      const packed = serverParts?.packing({ attachments: attachmentsNow, notes: notesNow }, serverOpeningRef.current, projectShapesFingerprint(canonicalShapeList(shapesNow)));
+      const besideNow = designSidesNow();
+      const packed = serverParts?.packing({ attachments: attachmentsNow, notes: notesNow }, serverOpeningRef.current, projectShapesFingerprint(canonicalShapeList(shapesNow)), besideNow);
       const exportedHistory = historyToStore(shapesNow);
       // Too big with the whole history, or out of memory packing it: the newest steps that fit go to the server,
       // as into the browser's copy and a saved file. Without this such a design was packed whole every five
@@ -29539,6 +29574,10 @@ export function LayerlingEditor({
         placementElevation: elevationNow,
         placementWorkplane: workplaneNow,
         sketchPlacementWorkplane: workplaneNow,
+        // As they were noted with the packed state, whatever is measured while it is packed.
+        tapeMeasurements: besideNow.tape,
+        cornerRulers: besideNow.rulers,
+        drawingInfo: besideNow.drawing,
       }), async (bytes) => {
         if (projectInfoRef.current.projectId !== sourceProjectId) return;
         await saveSharedProject({ exportName: infoNow.projectName, bytes, thumbnailDataUrl, targetFileName: serverFileName, packed });

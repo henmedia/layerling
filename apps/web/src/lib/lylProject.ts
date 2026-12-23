@@ -25,7 +25,7 @@ import { normalizeTagBack } from "@/lib/tagBack";
 import { normalizeTextLogo } from "@/lib/textLogo";
 import { isTextKeyring } from "@/lib/textGeometry";
 import { normalizeNotes } from "@/lib/workplaneNotes";
-import type { DesignPartsList } from "@/lib/serverDesignParts";
+import { designSidesOf, type DesignPartsList, type DesignSides } from "@/lib/serverDesignParts";
 import {
   attachmentListProblem,
   attachmentProblemText,
@@ -1642,7 +1642,7 @@ export async function readLylCardText(input: ArrayBuffer | Uint8Array): Promise<
  * The files (without their bytes) and the notes a package made here holds, for the page to know what a design it put on
  * the server has there (lib/serverDesignParts.ts). Only project.json is read. Null when it cannot be.
  */
-export async function packagedDesignParts(input: ArrayBuffer | Uint8Array): Promise<DesignPartsList | null> {
+export async function packagedDesignParts(input: ArrayBuffer | Uint8Array): Promise<DesignPartsList & { sides: DesignSides } | null> {
   const projectJson = await unzipProjectJson(projectInputBytes(input));
   if (!projectJson) return null;
   try {
@@ -1654,6 +1654,7 @@ export async function packagedDesignParts(input: ArrayBuffer | Uint8Array): Prom
         return { id, name: fileName, mediaType, sha256 };
       }),
       notes: normalizeNotes(document.states.find((state) => state.id === document.sceneStateId)?.notes),
+      sides: designSidesOf(document.editor),
     };
   } catch {
     return null;

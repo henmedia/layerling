@@ -10,6 +10,7 @@ import { TINKERCAD_IMPORTER_URL } from "@/components/WelcomeGuide";
 import { OPEN_FILE_BACKUPS_EVENT } from "@/lib/fileBackups";
 import { similarColorPairs } from "@/lib/exportColors";
 import { exportFilamentRows, MAX_FILAMENT_NUMBER, type FilamentNumbers } from "@/lib/filamentNumbers";
+import { DESIGN_SIDES_EVENT } from "@/lib/serverDesignParts";
 import { DRAWING_INFO_MAX_LENGTH, drawingPrintPaper, readDesignDrawingInfo, readDrawingPrintPaper, readDrawnBy, writeDesignDrawingInfo, writeDrawingPrintPaper, writeDrawnBy, type DesignDrawingInfo, type DrawingInfo, type DrawingPrintPaper } from "@/lib/drawingInfo";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { t, tPlural, type MessageKey } from "@/lib/i18n";
@@ -215,7 +216,16 @@ export function TopActionPanel({
   // The title block's number and revision belong to the design, the name to this browser; each is kept as it is typed.
   const [drawingInfo, setDrawingInfo] = useState<DesignDrawingInfo>(() => readDesignDrawingInfo(drawingProjectId));
   const [drawnBy, setDrawnBy] = useState(readDrawnBy);
-  useEffect(() => setDrawingInfo(readDesignDrawingInfo(drawingProjectId)), [drawingProjectId]);
+  useEffect(() => {
+    const read = () => setDrawingInfo(readDesignDrawingInfo(drawingProjectId));
+    read();
+    // Those of the server file were put to them: typed over the older ones, they would be gone again.
+    const changed = (event: Event) => {
+      if ((event as CustomEvent).detail === drawingProjectId) read();
+    };
+    window.addEventListener(DESIGN_SIDES_EVENT, changed);
+    return () => window.removeEventListener(DESIGN_SIDES_EVENT, changed);
+  }, [drawingProjectId]);
   const changeDrawingInfo = (patch: Partial<DesignDrawingInfo>) => {
     const next = { ...drawingInfo, ...patch };
     setDrawingInfo(next);
