@@ -779,7 +779,7 @@ const EDGE_EXPORT_TOLERANCE = 0.02;
 /**
  * A text with a rounded or chamfered letter edge as the STEP file gets it (stepExport): one closed mesh for each piece
  * of its outline, built like the drawn one but with fewer, longer facets, as every facet becomes a face of the file.
- * A piece whose outlines the loft cannot follow is built in steps alone, not the whole word. Null when a piece fails.
+ * A piece whose outlines the loft cannot follow is built in steps alone, not the whole word. Null when nothing is left.
  */
 export function textEdgeExportPieces(runtime: ManifoldToplevel, shape: WorkplaneShape): { positions: number[]; indices: number[] }[] | null {
   const edge = normalizeTextEdge(shape.textEdge);
@@ -825,8 +825,8 @@ export function textEdgeExportPieces(runtime: ManifoldToplevel, shape: Workplane
         indexed.dispose();
       }
       mesh ??= textEdgeSlabMesh(runtime, keep, edge, size, shape.height, sectionAt);
-      if (!mesh) return null;
-      pieces.push(mesh);
+      // A crumb thinner than the first step of its edge: the drawn text has none there either.
+      if (mesh) pieces.push(mesh);
     }
     return pieces.length ? pieces : null;
   } finally {

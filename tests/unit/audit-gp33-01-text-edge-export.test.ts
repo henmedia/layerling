@@ -2,6 +2,7 @@ import manifoldModule, { type ManifoldToplevel } from "manifold-3d";
 import { beforeAll, describe, expect, it } from "vitest";
 import { loadTextFonts } from "@/lib/textFonts";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
+import { shapeToManifoldSolid } from "@/lib/editorBooleans";
 import { textEdgeExportPieces } from "@/lib/textFill";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -42,5 +43,20 @@ describe("Audit gp33-01: textEdgeExportPieces keeps smooth loft on straight wall
       // 3 steps bottom + straight wall + 3 steps top = 8 Y-levels (slabs made 12+).
       expect(ys.size).toBe(8);
     }
+  });
+
+  it("leaves out only the crumb that is too thin for its edge, as the drawn text does, not the whole text", () => {
+    const shape = text({
+      text: "@", font: "Serif", width: 4, depth: 4, size: 4, height: 0.6,
+      textEdge: { kind: "chamfer", size: 0.3, side: "both" }, textStroke: { width: 1.92, mode: "grow", align: "outside" },
+    });
+    const drawn = shapeToManifoldSolid(runtime, shape, [])!.volume();
+    const pieces = textEdgeExportPieces(runtime, shape);
+    expect(pieces).not.toBeNull();
+    const volume = pieces!.reduce((sum, { positions, indices }) => {
+      const mesh = new runtime.Mesh({ numProp: 3, vertProperties: new Float32Array(positions), triVerts: new Uint32Array(indices) });
+      return sum + new runtime.Manifold(mesh).volume();
+    }, 0);
+    expect(Math.abs(volume / drawn - 1)).toBeLessThan(0.05);
   });
 });
