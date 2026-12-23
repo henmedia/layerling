@@ -416,7 +416,7 @@ function manifestEntries(manifest: unknown): ManifestEntry[] {
   return shapes.filter((entry): entry is ManifestEntry => Boolean(entry)
     && typeof entry.file === "string"
     && typeof entry.name === "string"
-    && isValidTimestamp(entry.createdAt)
+    && typeof entry.createdAt === "number" && Number.isFinite(entry.createdAt) && Math.abs(entry.createdAt) <= MAX_VALID_TIMESTAMP
     && isValidThumbnail(entry.thumbnail)
     && typeof entry.bodyCount === "number" && Number.isInteger(entry.bodyCount) && entry.bodyCount >= 0
     && (entry.fingerprint === undefined || typeof entry.fingerprint === "string")
