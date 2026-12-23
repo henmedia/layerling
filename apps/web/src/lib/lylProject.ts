@@ -1899,6 +1899,7 @@ function unzipBounded(bytes: Uint8Array): ArchiveFiles {
   const entryCount = view.getUint16(eocd + 10, true);
   let offset = view.getUint32(eocd + 16, true);
   const files: ArchiveFiles = Object.create(null);
+  const certain = new Set<string>();
   for (let index = 0; index < entryCount; index += 1) {
     const method = view.getUint16(offset + 10, true);
     const packed = view.getUint32(offset + 20, true);
@@ -1907,23 +1908,28 @@ function unzipBounded(bytes: Uint8Array): ArchiveFiles {
     const local = view.getUint32(offset + 42, true);
     const nameBytes = bytes.subarray(offset + 46, offset + 46 + nameLength);
     const name = strFromU8(nameBytes);
-    // A name without the UTF-8 flag is found under its Latin-1 reading as well, the one unzipArchive gives it: a package
-    // another program packed again opened in the browser and was refused here for a missing file.
-    const alsoAs = view.getUint16(offset + 8, true) & 2048 ? name : strFromU8(nameBytes, true);
+    // A name without the UTF-8 flag is read as Latin-1, as unzipArchive reads it: a package another program packed again
+    // opened in the browser and was refused here for a missing file. It is found under its UTF-8 reading as well, as it
+    // was before, unless another file has that name for certain.
+    const marked = Boolean(view.getUint16(offset + 8, true) & 2048);
+    const readAs = marked ? name : strFromU8(nameBytes, true);
     offset += 46 + nameLength + view.getUint16(offset + 30, true) + view.getUint16(offset + 32, true);
     if (local + 30 > bytes.byteLength || view.getUint32(local, true) !== 0x04034b50) throw new Error(`'${name}' is damaged`);
     const start = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true);
     if (start + packed > bytes.byteLength) throw new Error(`'${name}' is damaged`);
     const data = bytes.subarray(start, start + packed);
+    let content: Uint8Array;
     if (method === 0) {
       // Stored as it is: it must be as long as the directory says, or its limits would be checked on a size it is not
       // (Antigravity, round 21, review round 1).
       if (packed !== expanded) throw new Error(`'${name}' holds more than its directory says`);
-      files[name] = data.slice();
+      content = data.slice();
     } else {
-      files[name] = inflateBounded(data, expanded, name);
+      content = inflateBounded(data, expanded, name);
     }
-    files[alsoAs] ??= files[name];
+    if (marked || !certain.has(readAs)) files[readAs] = content;
+    certain.add(readAs);
+    files[name] ??= content;
   }
   return files;
 }
