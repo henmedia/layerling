@@ -14613,7 +14613,11 @@ export function LayerlingEditor({
   const [shellRebuildRound, setShellRebuildRound] = useState(0);
   const rebuildResized = useCallback((stale: WorkplaneShape) => {
     shellRebuildBusyRef.current = true;
-    void rebuildResizedBox(drawerRebuildEditorRef.current, stale).finally(() => {
+    void rebuildResizedBox(drawerRebuildEditorRef.current, stale).catch(() => {
+      // Never tried again and again.
+      rebuildLeftRef.current.set(projectShapesFingerprint([stale]), null);
+      setNotice(t("status.shellRebuildFailed"), true);
+    }).finally(() => {
       shellRebuildBusyRef.current = false;
       setShellRebuildRound((round) => round + 1);
     });

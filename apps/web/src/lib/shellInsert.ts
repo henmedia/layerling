@@ -627,11 +627,13 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
       // print and to the STEP file: heights with one outline make one slab, the plate and the wall above it. The trays
       // there were before keep theirs as they are.
       const kept: typeof levels = [];
-      for (const { z, free: own } of levels) {
+      for (const { z: looked, free: own } of levels) {
+        // The plate's top itself: the heights are rounded, and a hair above it the plate became part of the wall.
+        const z = Math.abs(looked - floor - plate) < 2e-3 ? floor + plate : looked;
         const above = kept[kept.length - 1];
         const same = above !== undefined && keep(above.free.subtract(own)).area() < SAME_OUTLINE;
-        const inPlate = z < floor + plate - 1e-6;
-        if (same && (above.z < floor + plate - 1e-6) === inPlate) above.z = z;
+        const inPlate = z < floor + plate;
+        if (same && (above.z < floor + plate) === inPlate) above.z = z;
         else kept.push({ z, free: same ? above.free : keep(own.simplify(RAIL_OUTLINE_HAIR)) });
       }
       levels.splice(0, levels.length, ...kept);

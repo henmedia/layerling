@@ -61,6 +61,19 @@ describe("a drawer on rails as a printed part (PR #2985)", () => {
     }
   });
 
+  it("has its whole plate, 0.8 mm thick, on every floor it stands on", () => {
+    const up = [1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1] as const;
+    for (const wall of [1.2, 1.6, 2, 2.35, 3]) for (const height of [40, 33.3, 27.1]) for (const more of [{ rails: { kind: "under", size: 4 } }, { rails: { kind: "sides", size: 4 } }, { drawer: { front: "flat" } }, { drawer: { knob: "bow" } }] as const) {
+      const made = bench.fitted({ original: bench.block(100, height, 70), openings: ["top", "front"], wall, edges: "sharp", ...more } as DrawerCase);
+      const standing = made.drawer.transform(up);
+      const foot = standing.boundingBox().min[2];
+      const area = (z: number) => standing.slice(foot + z).area();
+      expect(area(0.76), `${wall} ${height} ${JSON.stringify(more)}`).toBeGreaterThan(area(0.1) * 0.99);
+      expect(area(0.76)).toBeGreaterThan(4000);
+      expect(area(1)).toBeLessThan(1500);
+    }
+  });
+
   it("goes into the STEP file and into the 3MF", async () => {
     const { exportShapesToStep } = await import("@/lib/stepExport");
     for (const kind of SHELL_RAIL_KINDS) for (const degrees of [0, 15, 45]) {
