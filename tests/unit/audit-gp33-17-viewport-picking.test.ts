@@ -157,4 +157,27 @@ describe("Audit gp33-17: viewportPicking agrees with flush-face depth order", ()
     expect(pickShapeIdAt(secondOnly, 200, 200)).toBe("second");
     expect(pickLayFlatFace(secondOnly, 200, 200)?.shapeId).toBe("second");
   });
+
+  it("uses press order (holes and preferred/smaller bodies first) on the near-miss tolerance ring too", () => {
+    // A plate and a flush hole sharing the exact same bounds: a direct click picks the hole (#774);
+    // a near-miss click 3 px outside their shared edge must also pick the hole, not the plate.
+    const plate = box("plate", 20, 20, 20);
+    const hole = box("hole", 20, 20, 20, { hole: true });
+    const shapes = [plate, hole];
+    const state = buildRenderedScene(shapes, ["plate"], shapes, 0);
+    // Find the exact right edge in screen pixels where the direct ray just misses both boxes.
+    let missX = 200;
+    while (missX < 380) {
+      const directRayHit = (() => {
+        state.pointer.set((missX / 400) * 2 - 1, 0);
+        state.raycaster.setFromCamera(state.pointer, state.camera);
+        state.raycaster.layers.set(RENDER_LAYER_SHAPES);
+        return state.raycaster.intersectObjects(state.shapeLayer.children, true).length > 0;
+      })();
+      if (!directRayHit) break;
+      missX += 1;
+    }
+    // Just 2 px outside the shared edge: direct ray misses, ring ray (6 px) hits both plate and hole at equal distance.
+    expect(pickShapeAt(state, shapes, missX + 1, 200, "mouse", ["plate"])).toBe("hole");
+  });
 });

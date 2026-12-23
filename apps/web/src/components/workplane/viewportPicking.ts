@@ -213,7 +213,8 @@ export function pickShapeAt(
     state.pointer.x = ((clientX + Math.cos(angle) * tolerance - rect.left) / rect.width) * 2 - 1;
     state.pointer.y = -((clientY + Math.sin(angle) * tolerance - rect.top) / rect.height) * 2 + 1;
     setPickRayFromCamera(state.raycaster, state.pointer, state.camera);
-    const near = intersectShapeLayer(state).find(pickable);
+    const nearHits = intersectShapeLayer(state).filter(pickable);
+    const near = nearHits.length > 0 ? inPressOrder(nearHits, shapes, preferIds)[0] : undefined;
     if (near && near.distance < nearestDistance) {
       nearestId = near.object.userData.shapeId as string;
       nearestDistance = near.distance;
