@@ -117,10 +117,14 @@ export function arrowAnchorInView(base: THREE.Vector3, box: ArrowBox, view: Arro
   for (const margin of [ARROW_CLUSTER_MARGIN, ARROW_CLUSTER_SMALL_MARGIN]) {
     let roomy = roomyFor(margin);
     // None has the wide room: a strip with the small one (a phone's, beside the panels) keeps the wide margin along its
-    // long side, or the lift arrow went over its top. The gaps of a few pixels between two panels count only where
-    // there is nothing else.
+    // long side, or the lift arrow went over its top. Then one the lift arrow at least fits into, and where there is
+    // not even that, the widest there is: never a gap of a few pixels between two panels beside it.
     if (roomy.length === 0) roomy = roomyFor(ARROW_CLUSTER_SMALL_MARGIN);
-    if (roomy.length === 0) roomy = areas;
+    if (roomy.length === 0) {
+      const across = (area: VisibleWorkArea) => Math.min(area.right - area.left, area.bottom - area.top);
+      const least = Math.min(LIFT_ARROW_EDGE_MARGIN, Math.max(...areas.map(across)));
+      roomy = areas.filter((area) => across(area) >= least);
+    }
     const along = (size: number) => (size > margin * 2 ? margin : ARROW_CLUSTER_SMALL_MARGIN);
     const rooms = roomy.map((area) => halfSpaces(insetArea(area, along(area.right - area.left), along(area.bottom - area.top)), width, height, flat));
     if (rooms.some((planes) => planes.every((distance) => distance(baseClip) >= 0))) return base.clone();

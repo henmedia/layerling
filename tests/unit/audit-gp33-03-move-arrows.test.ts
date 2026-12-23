@@ -113,9 +113,9 @@ describe("Audit gp33-03: move arrows stay inside narrow 390px views and match ex
     }
   });
 
-  it("does not move into a gap of a few pixels between two panels while a strip with room is there", () => {
-    // 390 x 700 with the panels of a phone: a strip 100 px wide, and the 8 px left free above the view cube and the panel.
-    const strip = { left: 56, right: 156, top: 0, bottom: 700 };
+  it.each([100, 53, 50, 40, 24, 16])("does not move into a gap of a few pixels between two panels while a strip %i px wide is there", (wide) => {
+    // 390 x 700 with the panels of a phone: a strip, and the 8 px left free above the view cube and the panel.
+    const strip = { left: 106 - wide / 2, right: 106 + wide / 2, top: 0, bottom: 700 };
     const gap = { left: 0, right: 390, top: 0, bottom: 8 };
     const cube = { center: new THREE.Vector3(0, 50, 0), xAxis: new THREE.Vector3(1, 0, 0), yAxis: new THREE.Vector3(0, 1, 0), zAxis: new THREE.Vector3(0, 0, 1), width: 100, height: 100, depth: 100 };
     let covered = 0;
@@ -134,8 +134,10 @@ describe("Audit gp33-03: move arrows stay inside narrow 390px views and match ex
       const x = ((seen.x + 1) / 2) * 390;
       const y = ((1 - seen.y) / 2) * 700;
       expect(y, `height ${height}`).toBeGreaterThan(25);
-      expect(x, `height ${height}`).toBeGreaterThan(strip.left + 25);
-      expect(x, `height ${height}`).toBeLessThan(strip.right - 25);
+      const aside = Math.min(25, wide / 2 - 2);
+      expect(x, `height ${height}`).toBeGreaterThan(strip.left + aside);
+      expect(x, `height ${height}`).toBeLessThan(strip.right - aside);
+      if (wide <= 52) expect(got!.distanceTo(inStrip), `height ${height}`).toBeLessThan(1e-9);
     }
     expect(covered).toBeGreaterThan(10);
   });
