@@ -424,6 +424,25 @@ describe("Audit gp33-17: unionSplitManifoldComponents with cavities", () => {
     }
   });
 
+  it("a cavity in the way moves on to another skin, in whatever order the shells come", () => {
+    const created: ManifoldSolid[] = [];
+    try {
+      const along = (from: number, to: number, width: number) => box([to - from, width, width], [(from + to) / 2, 0, 0]);
+      const skins = [along(0, 20, 20), along(1, 22, 20), along(-10, 12, 20)];
+      const fills = [along(5, 16, 10), along(4, 18, 10), along(3, 10, 10)];
+      const cavities = fills.map((fill) => invertSolid(M, fill));
+      created.push(...skins, ...fills, ...cavities);
+      for (const order of [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]]) {
+        const pile = pileOf(M, [...order.map((index) => skins[index]), ...[...order].reverse().map((index) => cavities[index])]);
+        const result = unionSplitManifoldComponents(M, pile);
+        created.push(pile, ...result.created);
+        expect(result.solid!.volume(), `order ${order.join()}`).toBeCloseTo(11900, 3);
+      }
+    } finally {
+      disposeAll(created);
+    }
+  });
+
   it("nothing in a cavity: the same triangles in the same order as before, and one body stays the mesh it was", { timeout: 30_000 }, () => {
     const created: ManifoldSolid[] = [];
     try {

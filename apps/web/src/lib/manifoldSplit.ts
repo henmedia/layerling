@@ -173,12 +173,36 @@ function keepBodiesInCavities(
     const near = cavities.filter((cavity) => skin.volume > cavity.volume * (1 + 1e-9) && boxHolds(skin.box, cavity.box));
     for (const cavity of cavitiesInSkin(runtime, skin.solid, near)) cavity.skins.push(skin);
   }
-  const lapOver = (a: PileCavity, b: PileCavity) =>
-    boxesLap(a.box, b.box) && commonVolume(a.fill, b.fill) > Math.min(a.volume, b.volume) * CAVITY_SHARE;
-  for (const cavity of cavities) if (cavity.skins.length === 1) cavity.skins[0].own.push(cavity);
-  for (const cavity of cavities) {
-    if (cavity.skins.length < 2) continue;
-    (cavity.skins.find((skin) => !skin.own.some((other) => lapOver(cavity, other))) ?? cavity.skins[0]).own.push(cavity);
+  const known = new Map<PileCavity, Map<PileCavity, boolean>>();
+  const lapOver = (a: PileCavity, b: PileCavity) => {
+    if (!boxesLap(a.box, b.box)) return false;
+    let laps = known.get(a)?.get(b) ?? known.get(b)?.get(a);
+    if (laps === undefined) {
+      laps = commonVolume(a.fill, b.fill) > Math.min(a.volume, b.volume) * CAVITY_SHARE;
+      known.set(a, (known.get(a) ?? new Map<PileCavity, boolean>()).set(b, laps));
+    }
+    return laps;
+  };
+  /** Gives a cavity a skin of its own; one that is in the way there moves on to another of its skins. */
+  const place = (cavity: PileCavity, tried: Set<PileSkin>): boolean => {
+    const free = cavity.skins.find((skin) => !skin.own.some((other) => lapOver(cavity, other)));
+    if (free) {
+      free.own = [...free.own, cavity];
+      return true;
+    }
+    for (const skin of cavity.skins) {
+      if (tried.has(skin)) continue;
+      tried.add(skin);
+      const before = skins.map((entry) => entry.own);
+      const inTheWay = skin.own.filter((other) => lapOver(cavity, other));
+      skin.own = [...skin.own.filter((other) => !inTheWay.includes(other)), cavity];
+      if (inTheWay.every((other) => place(other, tried))) return true;
+      skins.forEach((entry, index) => { entry.own = before[index]; });
+    }
+    return false;
+  };
+  for (const cavity of [...cavities].sort((a, b) => a.skins.length - b.skins.length)) {
+    if (cavity.skins.length && !place(cavity, new Set())) cavity.skins[0].own = [...cavity.skins[0].own, cavity];
   }
 
   const without = (solid: ManifoldSolid, holes: readonly PileCavity[]) => {
