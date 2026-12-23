@@ -5,7 +5,7 @@ import manifoldModule from "manifold-3d";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { archPartIndexedBody, archPartNaturalSize } from "@/lib/archPartShape";
 import { MODELS } from "@/lib/archParts/engine";
-import { buildGroupDisplayMesh, buildGroupedShapeFromSelection, manifoldMeshToPositions, shapeToManifoldSolid } from "@/lib/editorBooleans";
+import { buildGroupDisplayMesh, buildGroupedShapeFromSelection, manifoldMeshToPositions, shapeToManifoldSolid, unionOverlappingExportMeshes } from "@/lib/editorBooleans";
 import { meshForShape, setManifoldAssetBase } from "@/lib/editorMeshCore";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import type { ManifoldSolid } from "@/lib/editorMeshCore";
@@ -203,6 +203,13 @@ describe("a building part joined with other parts (#2899)", () => {
     expect(farthestFromSurface(drawnSurface([once]), surface)).toBeLessThan(0.01);
     const twice = (await buildGroupedShapeFromSelection([once, again, holeAgain], 250000)).group!;
     expect(farthestFromSurface(drawnSurface([twice]), surface)).toBeLessThan(0.01);
+  });
+
+  it("writes a pointed dormer standing in its roof whole to a file, ungrouped", async () => {
+    const [part, plate] = turned("spitzgaube", 45, 44);
+    const { meshes } = await unionOverlappingExportMeshes([part, plate], [meshForShape(part), meshForShape(plate)]);
+    const file = meshes.flatMap((mesh) => mesh.faces.flatMap((face) => face.flatMap((corner) => mesh.vertices[corner])));
+    expect(farthestFromSurface(file, drawnSurface([part, plate]))).toBeLessThan(0.01);
   });
 
   // One that came out whole before is what it was, triangle for triangle. The figures are those of version 1.212.0.

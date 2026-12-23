@@ -1,6 +1,6 @@
 
 import { eggHasHalves } from "@/lib/eggPlan";
-import { archPartSteadyBodies, type ArchPartBody } from "@/lib/archPartShape";
+import { archPartSteadyBodies } from "@/lib/archPartShape";
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { bentTubeParameterPatch, bentTubeProfileRadii, bentTubeSettings } from "@/lib/bentTubeGeometry";
 import { tubeProfileFootprint, tubeProfileInnerSize, tubeProfileScale, tubeProfilesOf, tubeUsesProfiledGeometry } from "@/lib/tubeProfile";
@@ -1424,25 +1424,18 @@ function transformedPrimitiveManifold(primitive: ManifoldSolid, matrix: THREE.Ma
 /** How far (mm) a face of a building part may stand off after it was joined and read in again, and still count as whole. */
 const ARCH_PART_DENT = 0.01;
 
-/**
- * Goes through a body's triangles and returns the volume they enclose. `take` gets the corners and the normal of each
- * whose height is at least `thinnest` (mm); a hair-thin one has no direction worth reading.
- */
-function eachTriangle(points: ArrayLike<number>, corners: ArrayLike<number>, stride: number, thinnest: number, take: (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, normal: THREE.Vector3) => void, placement?: THREE.Matrix4) {
+/** Above this many triangles times planes a joined body is not searched for dents: a second at most. */
+const DENT_SEARCH_LIMIT = 2e7;
+
+/** Hands out each triangle of a body with its normal, where its height is at least `thinnest` (mm); a hair-thin one has no direction worth reading. */
+function eachTriangle(points: ArrayLike<number>, corners: ArrayLike<number>, stride: number, thinnest: number, take: (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, normal: THREE.Vector3) => void) {
   const [a, b, c, normal, side] = Array.from({ length: 5 }, () => new THREE.Vector3());
-  let volume = 0;
   for (let i = 0; i + 2 < corners.length; i += 3) {
-    for (const [k, corner] of [a, b, c].entries()) {
-      const at = corners[i + k] * stride;
-      corner.set(points[at], points[at + 1], points[at + 2]);
-      if (placement) corner.applyMatrix4(placement);
-    }
+    for (const [k, corner] of [a, b, c].entries()) corner.fromArray(points as number[], corners[i + k] * stride);
     normal.subVectors(b, a).cross(side.subVectors(c, a));
-    volume += normal.dot(a) / 6;
     const doubled = normal.length();
     if (doubled / Math.max(a.distanceTo(b), b.distanceTo(c), c.distanceTo(a)) >= thinnest) take(a, b, c, normal.divideScalar(doubled));
   }
-  return volume;
 }
 
 type FacePlane = [x: number, y: number, z: number, distance: number];
@@ -1476,6 +1469,7 @@ function readAsGroupMesh(runtime: ManifoldToplevel, solid: ManifoldSolid, middle
 /** The depth (mm) of the deepest dent in a solid that stands `moved` from where the `planes` are: how far a triangle within the `areas` is from lying on one of them; 0 below ARCH_PART_DENT. */
 function deepestDent(solid: ManifoldSolid, planes: Iterable<FacePlane>, areas: readonly Cuboid[], moved: Vec3) {
   const known = [...planes];
+  if (solid.numTri() * known.length > DENT_SEARCH_LIMIT) return 0;
   const off = ([x, y, z, distance]: FacePlane, p: THREE.Vector3) => Math.abs(x * (p.x + moved[0]) + y * (p.y + moved[1]) + z * (p.z + moved[2]) - distance);
   let dent = 0;
   const mesh = solid.getMesh();
@@ -1515,92 +1509,30 @@ function groupMiddle(solid: ManifoldSolid): Vec3 {
 }
 
 /**
- * How much a building part's solid suffers in its place when it is joined with something and the result is kept as a
- * group's mesh and joined once more: 0 for one that comes through whole, else the larger of the volume lost (mm³) and
- * the depth of the deepest dent (mm). It is joined with a small box apart from it: what is lost does not depend on the
- * size and place of the other body (measured with bodies of 5 to 300 mm, near and far), only on how the part is turned.
- *
- * A dent is looked for by its planes: joined with something it does not touch, every face of the part has to lie on a
- * face it had before. The volume alone does not show it: a dent a tenth of a millimetre deep in the corner of a gable
- * takes less of it than the rounding to 32 bits may.
- */
-function archPartDamage(runtime: ManifoldToplevel, solid: ManifoldSolid, body: { points: Float32Array; corners: Uint32Array; placement: THREE.Matrix4 }, created: ManifoldSolid[]) {
-  const { planes, take } = facePlanes();
-  const volume = Math.abs(eachTriangle(body.points, body.corners, 3, 1e-3, take, body.placement));
-  const { min, max } = solid.boundingBox();
-  const cube = trackManifold(created, runtime.Manifold.cube(1, true));
-  const withBoxApart = (part: ManifoldSolid, at: Vec3) => trackManifold(created, runtime.Manifold.union([part, trackManifold(created, cube.translate(at))]));
-  const once = withBoxApart(solid, [max[0] + 10, max[1] + 10, max[2] + 10]);
-  if (once.status() !== "NoError") return Infinity;
-  const middle = groupMiddle(solid);
-  const twice = withBoxApart(readAsGroupMesh(runtime, once, middle, created), [max[0] - middle[0] + 20, max[1] - middle[1] + 10, max[2] - middle[2] + 10]);
-  if (twice.status() !== "NoError") return Infinity;
-  const lost = Math.max(Math.abs(once.volume() - 1 - volume), Math.abs(twice.volume() - 2 - volume));
-  const area = { minX: min[0], minY: min[1], minZ: min[2], maxX: max[0], maxY: max[1], maxZ: max[2] };
-  return Math.max(deepestDent(twice, planes.values(), [area], middle), lost > roundingVolume(solid) ? lost : 0);
-}
-
-/** Which body a building part is taken as in a place: null its own, else one of archPartSteadyBodies. Per body and place. */
-const archPartBodyInPlace = new WeakMap<Float32Array, Map<string, ArchPartBody | null>>();
-const ARCH_PART_PLACES_KEPT = 32;
-
-/**
- * A building part's solid from its joined body (archPartBodyAndPlacement); null where there is none, and the mesh is
- * taken. A part that would lose a piece the way it is turned is taken as another join of the same pieces that does not
- * (archPartSteadyBodies); one that comes through whole stays as it is, triangle for triangle.
+ * A building part's solid from its joined body (archPartBodyAndPlacement), or from the steadier one asked for
+ * (archPartJoin); null where there is none, and the mesh is taken.
  */
 function archPartManifold(runtime: ManifoldToplevel, shape: WorkplaneShape, created: ManifoldSolid[]) {
-  const placed = (body: ReturnType<typeof archPartBodyAndPlacement>) => {
-    if (!body) return null;
-    // No merge: the points are the kernel's own, and each is shared by exactly the triangles that share it there.
-    const mesh = new runtime.Mesh({ numProp: 3, vertProperties: body.points, triVerts: body.corners });
-    try {
-      const own = trackManifold(created, runtime.Manifold.ofMesh(mesh));
-      if (own.status() !== "NoError" || own.numTri() < 1) return null;
-      return trackManifold(created, own.transform(manifoldTransformFromMatrix(body.placement)));
-    } catch {
-      return null;
-    } finally {
-      disposeManifold(mesh);
-    }
-  };
-  if (archPartJoin !== null) return placed(archPartBodyAndPlacement(shape, archPartJoin < 0 ? undefined : archPartSteadyBodies(shape)[archPartJoin]));
-  const body = archPartBodyAndPlacement(shape);
-  const usual = placed(body);
-  if (!body || !usual) return null;
-  const places = archPartBodyInPlace.get(body.points) ?? new Map<string, ArchPartBody | null>();
-  archPartBodyInPlace.set(body.points, places);
-  const place = body.placement.elements.join();
-  const known = places.get(place);
-  if (known !== undefined) return known ? placed(archPartBodyAndPlacement(shape, known)) ?? usual : usual;
-  let best = usual;
-  let taken: ArchPartBody | null = null;
+  const body = archPartBodyAndPlacement(shape, archPartJoin < 0 ? undefined : archPartSteadyBodies(shape)[archPartJoin]);
+  if (!body) return null;
+  // No merge: the points are the kernel's own, and each is shared by exactly the triangles that share it there.
+  const mesh = new runtime.Mesh({ numProp: 3, vertProperties: body.points, triVerts: body.corners });
   try {
-    let damage = archPartDamage(runtime, usual, body, created);
-    for (const joinedAs of damage > 0 ? archPartSteadyBodies(shape) : []) {
-      const other = archPartBodyAndPlacement(shape, joinedAs);
-      const solid = placed(other);
-      const suffers = other && solid ? archPartDamage(runtime, solid, other, created) : Infinity;
-      if (solid && suffers < damage) {
-        best = solid;
-        taken = joinedAs;
-        damage = suffers;
-      }
-      if (damage === 0) break;
-    }
+    const own = trackManifold(created, runtime.Manifold.ofMesh(mesh));
+    if (own.status() !== "NoError" || own.numTri() < 1) return null;
+    return trackManifold(created, own.transform(manifoldTransformFromMatrix(body.placement)));
   } catch {
-    return usual;
+    return null;
+  } finally {
+    disposeManifold(mesh);
   }
-  if (places.size >= ARCH_PART_PLACES_KEPT) places.delete(places.keys().next().value!);
-  places.set(place, taken);
-  return best;
 }
 
 /**
- * Set while withWholeArchParts joins a body: which of archPartSteadyBodies every building part in it is taken as, solid
- * and hole alike (a part cut with its own copy must not leave the hair between two joins standing); -1 for the usual one.
+ * Which of archPartSteadyBodies every building part is taken as, solid and hole alike (a part cut with its own copy must
+ * not leave the hair between two joins standing); -1 for the usual one. Set by withWholeArchParts while it joins.
  */
-let archPartJoin: number | null = null;
+let archPartJoin = -1;
 
 /** Whether a building part is joined from its own body somewhere in this shape. */
 function hasArchPartToJoin(shape: WorkplaneShape): boolean {
@@ -1608,18 +1540,16 @@ function hasArchPartToJoin(shape: WorkplaneShape): boolean {
   return shape.kind === "archPart" ? archPartBodyAndPlacement(shape) !== null : Boolean(shape.groupedShapes?.some(hasArchPartToJoin));
 }
 
-/** Above this many triangles times planes a joined body is only weighed, not searched for dents. */
-const DENT_SEARCH_LIMIT = 2e7;
-
 /**
  * The body `join` makes of these solids. A building part can lose a piece in it: turned onto a roof, or where it meets
  * the others, one of its hair-thin triangles folds over, at once or when the group's mesh is joined once more (#2899).
  * So a body with building parts in it is read in again as a group's mesh is, and looked over for dents where the parts
  * stand; when it suffers, it is joined again with the parts' steadier bodies (archPartSteadyBodies), and that one is
  * taken if it is clearly better. One that comes out whole is what it always was, triangle for triangle.
- * `shapes` are the solids and holes it is made from, `sources` their meshes, whose faces its own have to lie on.
+ * `shapes` are the solids and holes it is made from, `sources` their meshes, whose faces its own have to lie on. A body
+ * that is not `joinedAgain`, as one written to a file, is only looked over as it is.
  */
-function withWholeArchParts(runtime: ManifoldToplevel, shapes: WorkplaneShape[], created: ManifoldSolid[], sources: () => MeshData[], join: () => ManifoldSolid | null): ManifoldSolid | null {
+function withWholeArchParts(runtime: ManifoldToplevel, shapes: WorkplaneShape[], created: ManifoldSolid[], sources: () => MeshData[], join: () => ManifoldSolid | null, joinedAgain = true): ManifoldSolid | null {
   const parts = shapes.filter(hasArchPartToJoin);
   if (!parts.length) return join();
   const joinedAs = (way: number) => {
@@ -1631,7 +1561,7 @@ function withWholeArchParts(runtime: ManifoldToplevel, shapes: WorkplaneShape[],
       archPartJoin = outer;
     }
   };
-  const usual = joinedAs(-1);
+  const usual = join();
   if (!usual || usual.status() !== "NoError") return usual;
   try {
     const areas = parts.map((part) => meshAabb(part));
@@ -1642,12 +1572,12 @@ function withWholeArchParts(runtime: ManifoldToplevel, shapes: WorkplaneShape[],
       });
     }
     const damageOf = (solid: ManifoldSolid) => {
+      if (!joinedAgain) return deepestDent(solid, planes.values(), areas, [0, 0, 0]);
       const middle = groupMiddle(solid);
       const again = readAsGroupMesh(runtime, solid, middle, created);
       if (again.status() !== "NoError") return Infinity;
       const lost = Math.abs(again.volume() - solid.volume());
-      const dent = again.numTri() * planes.size > DENT_SEARCH_LIMIT ? 0 : deepestDent(again, planes.values(), areas, middle);
-      return Math.max(dent, lost > roundingVolume(solid) ? lost : 0);
+      return Math.max(deepestDent(again, planes.values(), areas, middle), lost > roundingVolume(solid) ? lost : 0);
     };
     let best = usual;
     let damage = damageOf(usual);
@@ -3255,7 +3185,8 @@ async function unionOverlappingExportMeshesRaw(shapes: WorkplaneShape[], meshes:
         const parts = gruppe.map((index) => normalizedMeshManifold(runtime, meshes[index], created));
         if (parts.every(Boolean)) union = parts.length === 1 ? parts[0] : runtime.Manifold.union(parts as ManifoldSolid[]);
       } else if (runtime) {
-        union = shapesToManifoldUnion(runtime, gruppe.map((index) => shapes[index]), created, true);
+        const members = gruppe.map((index) => shapes[index]);
+        union = withWholeArchParts(runtime, members, created, () => gruppe.map((index) => meshes[index]), () => shapesToManifoldUnion(runtime, members, created, true), false);
       }
       if (union) created.push(union);
       if (union && union.status() === "NoError" && union.numTri() > 0) {
@@ -4879,7 +4810,7 @@ async function manifoldBundleCutShape(selected: WorkplaneShape[], triangleLimit:
   const created: ManifoldSolid[] = [];
   try {
     const runtime = await getManifoldRuntime();
-    return runWithHoleFillTally(holeTally, () => {
+    const cutBody = () => {
       let result = shapesToManifoldUnion(runtime, solids, created, true);
       if (!result) return null;
       if (outerHoles.length) {
@@ -4911,7 +4842,12 @@ async function manifoldBundleCutShape(selected: WorkplaneShape[], triangleLimit:
         }
       }
       if (result.status() !== "NoError" || result.numTri() < 1) return null;
-      result = foldCutterPaddingSteps(result, created);
+      return foldCutterPaddingSteps(result, created);
+    };
+    return runWithHoleFillTally(holeTally, () => {
+      const holes = [...outerHoles, ...bundleSets.flatMap((set) => set.holes)];
+      const result = withWholeArchParts(runtime, [...solids, ...holes], created, () => [sourceMesh, ...holes.map(meshForShape)], cutBody);
+      if (!result) return null;
       const positions = manifoldMeshToPositions(result.getMesh());
       const group = meshPositionsToGroupShape(selected, solids, positions, "grouped-bundle-cut", groupChildren);
       return isUsableBooleanGroup(group, sourceMesh.faces.length, false) ? group : null;
