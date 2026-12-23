@@ -4693,19 +4693,27 @@ export default function Home() {
     },
     [askHeightColours, openFolderId, openLylProjectFromFile, placeNewDesign, projects.length, refreshSharedProjects, restoreBackup],
   );
-  openLaunchedFileRef.current = (file, handle) => importFilesFromDashboard([file], handle);
-  // One drop at a time, and none into a restore: each would add to the designs and open the editor on its own.
-  const dropBusyRef = useRef(false);
+  const importsRunningRef = useRef(0);
+  const importOnStartPage = useCallback(async (files: File[], fileHandle?: LylFileHandle) => {
+    importsRunningRef.current += 1;
+    try {
+      await importFilesFromDashboard(files, fileHandle);
+    } catch {
+      // A file that cannot be read before its own turn (taken away meanwhile, a folder named like one): a word instead of nothing at all.
+      setDashboardNotice(t("notice.importProjectFailed"));
+    } finally {
+      importsRunningRef.current -= 1;
+    }
+  }, [importFilesFromDashboard]);
+  openLaunchedFileRef.current = (file, handle) => importOnStartPage([file], handle);
+  // None while files chosen or dropped before are read, and none into a restore: each would add to the designs and open the editor on its own.
   const fileOverStartPage = useStartPageFileDrop(mounted && view === "dashboard", (files, handle) => {
     if (restoreBusyRef.current) {
       setDashboardNotice(t("notice.restoreBackupRunning"));
       return;
     }
-    if (dropBusyRef.current) return;
-    dropBusyRef.current = true;
-    void importFilesFromDashboard(files, handle).finally(() => {
-      dropBusyRef.current = false;
-    });
+    if (importsRunningRef.current) return;
+    void importOnStartPage(files, handle);
   });
 
   // "Restore backup" opens in the backup folder where the browser can (Discussion #2462); without a folder, or in
@@ -4720,15 +4728,15 @@ export default function Home() {
       backupRestoreInputRef.current?.click();
       return;
     }
-    if (picked) await importFilesFromDashboard([picked]);
-  }, [importFilesFromDashboard]);
+    if (picked) await importOnStartPage([picked]);
+  }, [importOnStartPage]);
 
   /** Chrome and Edge: a file dialog that hands over the file's place, so Save can write back into it (#251). */
   const pickDashboardImport = async () => {
     if (lylFileAccessSupported()) {
       try {
         const picked = await pickFilesToImport([".lyl", ".skf", ".zip", ".stl", ".obj", ".mtl", ".3mf", ".step", ".stp", ".svg", ".dxf", ".png", ".jpg", ".jpeg"]);
-        if (picked?.length) await importFilesFromDashboard(picked.map((entry) => entry.file), picked.length === 1 ? picked[0].handle : undefined);
+        if (picked?.length) await importOnStartPage(picked.map((entry) => entry.file), picked.length === 1 ? picked[0].handle : undefined);
         return;
       } catch {
         // Fall through to the file field.
@@ -5070,7 +5078,7 @@ export default function Home() {
         onChange={(event) => {
           const files = event.currentTarget.files ? Array.from(event.currentTarget.files) : [];
           if (files.length) {
-            void importFilesFromDashboard(files);
+            void importOnStartPage(files);
           }
           event.currentTarget.value = "";
         }}
@@ -5085,7 +5093,7 @@ export default function Home() {
         onChange={(event) => {
           const files = event.currentTarget.files ? Array.from(event.currentTarget.files) : [];
           if (files.length) {
-            void importFilesFromDashboard(files);
+            void importOnStartPage(files);
           }
           event.currentTarget.value = "";
         }}
