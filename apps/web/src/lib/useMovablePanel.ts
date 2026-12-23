@@ -238,8 +238,15 @@ export function useMovablePanel<T extends HTMLElement = HTMLDivElement>(storageK
     window.addEventListener("resize", placeAgain);
     const panel = panelRef.current;
     const bar = panel ? belowRef.current?.(panel) : null;
-    const watched = [bar, ...(watchSize && panel ? [panel, areaRef.current?.(panel) ?? (panel.offsetParent instanceof HTMLElement ? panel.offsetParent : null)] : [])]
-      .filter((element): element is HTMLElement => Boolean(element));
+    const watched = bar ? [bar] : [];
+    if (watchSize && panel) {
+      const areaElement = areaRef.current?.(panel) ?? (panel.offsetParent instanceof HTMLElement ? panel.offsetParent : null);
+      watched.push(panel);
+      if (areaElement) watched.push(areaElement);
+      // And what it hangs in: the view bar takes a second column a frame after the view got lower, and its button, which
+      // the panel's left and top count from, stands elsewhere then. The panel is out of their flow: it changes no size there.
+      for (let element = panel.parentElement; element && element !== areaElement && areaElement?.contains(element); element = element.parentElement) watched.push(element);
+    }
     // A drag down shortens the panel; that is no change to put it back for, at the spot from before the drag.
     const onSize = () => {
       if (!watchSize || !dragRef.current) placeAgain();
@@ -339,11 +346,13 @@ export function useMovablePanel<T extends HTMLElement = HTMLDivElement>(storageK
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
     // A click moved nothing: where the panel stands (perhaps put there by the page, not the user) is not kept as chosen.
     if (!drag.moved) return;
-    // From where the pointer took it, not from what is drawn: let go of in the same frame, the last move is not drawn yet.
-    const dropped = drag.to && place(drag.to)?.position;
-    if (!dropped) return;
     const measured = measure();
-    const dock = measured && dockedAt
+    // The drag also ends when the panel or the whole editor is hidden: nothing can be measured then.
+    const shown = measured !== null && measured.area.clientWidth > 0 && measured.area.clientHeight > 0 && measured.panel.offsetWidth > 0;
+    // From where the pointer took it, not from what is drawn: let go of in the same frame, the last move is not drawn yet.
+    const dropped = (shown && drag.to ? place(drag.to) : placementRef.current)?.position;
+    if (!dropped) return;
+    const dock = shown && dockedAt
       ? dockedAt({ width: measured.area.clientWidth, height: measured.area.clientHeight }, { width: measured.panel.offsetWidth * measured.scale })
       : dockRef.current;
     if (dock && isNearDock(dropped, dock)) {

@@ -22,13 +22,17 @@ import { PANEL_MOVED_EVENT } from "@/lib/useMovablePanel";
 const RIBBON = 110;
 let viewHeight = 640;
 let buttonBottom = 600;
+let buttonLeft = 10;
 let content = 500;
+/** Not shown (`display: none`): the whole editor behind the overview, or only the panel. */
+let hidden: "editor" | "panel" | null = null;
+const isHidden = (el: HTMLElement) => hidden === "editor" || (hidden === "panel" && isPanel(el));
 const observers: Array<{ callback: ResizeObserverCallback; targets: Element[] }> = [];
 
 const isStage = (el: HTMLElement) => el.classList.contains("workplane-stage");
 const isPanel = (el: HTMLElement) => el.matches(".section-tool-popover, .history-view-bar");
 const isFixed = (el: HTMLElement) => el.classList.contains("history-view-bar");
-const heightOf = (el: HTMLElement) => (isStage(el) ? viewHeight : isPanel(el) ? Math.min(content, el.style.maxHeight ? Number.parseFloat(el.style.maxHeight) : Infinity) : 40);
+const heightOf = (el: HTMLElement) => (isHidden(el) ? 0 : isStage(el) ? viewHeight : isPanel(el) ? Math.min(content, el.style.maxHeight ? Number.parseFloat(el.style.maxHeight) : Infinity) : 40);
 /** The top on the screen. */
 function topOf(el: HTMLElement): number {
   if (isStage(el)) return RIBBON;
@@ -36,22 +40,24 @@ function topOf(el: HTMLElement): number {
   if (el.style.top) return (isFixed(el) ? 0 : topOf(el.parentElement!)) + Number.parseFloat(el.style.top);
   return RIBBON + buttonBottom - heightOf(el);
 }
-const leftOf = (el: HTMLElement): number => (isStage(el) ? 0 : !isPanel(el) ? 10 : el.style.left ? (isFixed(el) ? 0 : 10) + Number.parseFloat(el.style.left) : 64);
-const parentOf = (el: HTMLElement) => (isStage(el) || isFixed(el) ? null : el.parentElement);
+const leftOf = (el: HTMLElement): number => (isStage(el) ? 0 : !isPanel(el) ? buttonLeft : el.style.left ? (isFixed(el) ? 0 : buttonLeft) + Number.parseFloat(el.style.left) : buttonLeft + 54);
+const parentOf = (el: HTMLElement) => (isHidden(el) || isStage(el) || isFixed(el) ? null : el.parentElement);
 
 let root: Root;
 let stage: HTMLElement;
 beforeEach(() => {
   viewHeight = 640;
   buttonBottom = 600;
+  buttonLeft = 10;
   content = 500;
+  hidden = null;
   observers.length = 0;
   const give = (name: string, value: (el: HTMLElement) => unknown) => vi.spyOn(HTMLElement.prototype, name as "offsetWidth", "get").mockImplementation(function (this: HTMLElement) { return value(this) as number; });
   give("offsetParent", parentOf);
   give("offsetTop", (el) => topOf(el) - (parentOf(el) ? topOf(parentOf(el)!) : 0));
   give("offsetLeft", (el) => leftOf(el) - (parentOf(el) ? leftOf(parentOf(el)!) : 0));
-  give("offsetWidth", (el) => (isStage(el) ? 1280 : isPanel(el) ? 285 : 44));
-  give("clientWidth", (el) => (isStage(el) ? 1280 : 285));
+  give("offsetWidth", (el) => (isHidden(el) ? 0 : isStage(el) ? 1280 : isPanel(el) ? 285 : 44));
+  give("clientWidth", (el) => (isHidden(el) ? 0 : isStage(el) ? 1280 : 285));
   give("clientHeight", heightOf);
   vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
     const [left, top, width, height] = [leftOf(this), topOf(this), this.offsetWidth, heightOf(this)];
@@ -214,6 +220,51 @@ function historyBar() {
     onCreateProject: nothing, onDeleteHistory: nothing, entries, onDeleteSteps: nothing, onClose: nothing,
   });
 }
+
+describe("Audit gp33-57: the view bar takes a second column after the view got lower (Antigravity, round 2)", () => {
+  const drag = () => {
+    send("pointerdown", 100, 200);
+    send("pointermove", 400, 350);
+    send("pointerup", 400, 350);
+  };
+  it.each<[string, () => void]>([["lowered by itself", () => show(615)], ["put somewhere by hand", drag]])("leaves the section view, %s, where it is", (_name, move) => {
+    const inBar = () => createElement("div", { className: "camera-controls" }, section());
+    act(() => root.render(inBar()));
+    if (move === drag) drag();
+    else {
+      content = 615;
+      act(() => root.render(inBar()));
+      resized(panel());
+    }
+    const before = { ...place(), left: leftOf(panel()) };
+    // A frame after the view's own change only the bar changes its size, and takes the button along.
+    buttonBottom = 320;
+    buttonLeft = 54;
+    resized(stage.querySelector(".camera-controls")!);
+    expect({ ...place(), left: leftOf(panel()) }).toEqual(before);
+    buttonBottom = 600;
+    buttonLeft = 10;
+    resized(stage.querySelector(".camera-controls")!);
+    expect({ ...place(), left: leftOf(panel()) }).toEqual(before);
+  });
+});
+
+describe("Audit gp33-57: a drag that ends because the window is no longer shown (Antigravity, round 2)", () => {
+  it.each(["editor", "panel"] as const)("remembers where the window stood last, not a spot in nothing (%s)", (what) => {
+    show(500);
+    // Near the right edge: without its width the window would be let out there.
+    send("pointerdown", 100, 200);
+    send("pointermove", 1300, 350);
+    const stood = { left: leftOf(panel()), top: place().top };
+    expect(stood).toEqual({ left: 1280 - 285, top: 250 });
+    hidden = what;
+    send("lostpointercapture", 0, 0);
+    expect(JSON.parse(stored()!)).toEqual(stood);
+    hidden = null;
+    resized(stage);
+    expect({ left: leftOf(panel()), top: place().top }).toEqual(stood);
+  });
+});
 
 describe("Audit gp33-57: a window dragged low, and the view gets lower while the browser window does not", () => {
   const windows: Array<[string, () => void]> = [
