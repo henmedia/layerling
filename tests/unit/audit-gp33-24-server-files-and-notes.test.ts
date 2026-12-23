@@ -436,7 +436,7 @@ function simulate(seed: number, options: { answersLost?: boolean; reloads?: bool
       /** Another design is opened: this editor is taken down and carries on with what it owes. */
       leave() {
         if (!open) return;
-        // On the way out the page gets everything, also in the middle of a drag (saveProjectShapesNow).
+        // On the way out the page gets everything. Kinder than the editor: a file or note changed during a drag that leaves the bodies alone is not handed on there.
         own.hand();
         open.gone = true;
         gone.push(open);
