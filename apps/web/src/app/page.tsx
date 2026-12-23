@@ -3499,9 +3499,9 @@ export default function Home() {
       const outdated = Boolean(packed && serverPartsOf(projectId).outdated(packed));
       if (targetFileName && !detached && !own) {
         failure = new Error(t("status.sharedNoProject"));
+        failure.conflict = true;
         // Packed before that: nobody else changed anything, and the design is not stopped by it.
-        failure.outdated = outdated;
-        failure.conflict = !outdated;
+        if (outdated) Object.assign(failure, { conflict: false, outdated: true });
         return undefined;
       }
       const meantFile = !detached && own && targetFileName && renamedAwayRef.current[projectId]?.has(targetFileName) ? own.fileName : targetFileName;
