@@ -856,12 +856,17 @@ function joinShells(runtime: ManifoldToplevel, positions: ArrayLike<number>, pie
     };
     if (!placement) consider(first);
     if (lost > 0) {
-      const moved = movedBody();
-      const bodies = moved && moved.count < plain.count ? [moved.joined] : moved ? [plain.joined, moved.joined] : [plain.joined];
-      for (const body of bodies) {
+      const attempt = (body: typeof first) => {
         if (placement || body !== first) consider(body);
         if (lost > 0) consider(tidied(body));
-      }
+      };
+      // Where the part is one piece already, the moved faces are only built if tidying is not enough.
+      if (plain.count <= 1) attempt(first);
+      const moved = lost > 0 ? movedBody() : null;
+      const inOnePiece = moved !== null && moved.count < plain.count;
+      if (plain.count > 1 && !inOnePiece) attempt(first);
+      // Never back to more pieces than the first body has.
+      if (moved && lost > 0 && (inOnePiece || first === plain.joined)) attempt(moved.joined);
     }
     const mesh = joined.getMesh();
     const out = new Float32Array(mesh.triVerts.length * 3);
