@@ -504,9 +504,24 @@ export function svgSketchMatchesMesh(sketch: WorkplaneShape, mesh: WorkplaneShap
   if (!sketchPositions?.length || !meshPositions?.length) return false;
   const close = (a: number, b: number) => Math.abs(a - b) <= Math.max(0.05, Math.max(a, b) * 0.01);
   if (!close(sketch.width, mesh.width) || !close(sketch.depth, mesh.depth)) return false;
-  const sketchArea = Math.abs(analyzeTriangleSoup(sketchPositions).volume) / Math.max(1e-9, sketch.height);
-  const meshArea = area ?? Math.abs(analyzeTriangleSoup(meshPositions).volume) / Math.max(1e-9, mesh.height);
+  const sketchArea = extrudedArea(sketchPositions, sketch.height);
+  const meshArea = area ?? extrudedArea(meshPositions, mesh.height);
   return Math.abs(sketchArea - meshArea) <= Math.max(meshArea * 0.03, 0.01);
+}
+
+function extrudedArea(positions: readonly number[], height: number) {
+  return Math.abs(analyzeTriangleSoup(positions).volume) / Math.max(1e-9, height);
+}
+
+/**
+ * Whether the sketch body has the outlines the mesh left out because they cross themselves in the middle: an untangled
+ * sketch fills them, or cuts them out of the outline round them, and its area differs by what they enclose.
+ */
+export function svgSketchHasCrossingOutlines(sketch: WorkplaneShape, mesh: WorkplaneShape, crossingArea: number) {
+  const sketchPositions = sketch.importedMesh?.positions;
+  const meshPositions = mesh.importedMesh?.positions;
+  if (!sketchPositions?.length || !meshPositions?.length) return false;
+  return Math.abs(extrudedArea(sketchPositions, sketch.height) - extrudedArea(meshPositions, mesh.height)) > crossingArea / 2;
 }
 
 /** Whether the sketch body's mesh is closed. A body with gaps is refused by every cut and by the SVG export as "Not manifold" (#2045). */

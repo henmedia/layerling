@@ -5,9 +5,9 @@ import { importExtensionSupported } from "@/lib/importExtensions";
 import { attachProjectAsset, projectAssetFromBytes, sourceFormatForFileName } from "@/lib/projectAssets";
 import { readImportColor, readKeepMeshPosition, readKeepSvgPage } from "@/lib/importPreferences";
 import { physicalSvgFactor, scaleSvgText } from "@/lib/svgScale";
-import { decodeSvgBytes, importedColourShapesFromSvg, importedShapeFromSvgWithReport, prepareSvgImport } from "@/lib/svgImport";
+import { decodeSvgBytes, importedColourShapesFromSvg, importedShapeFromSvgWithReport, prepareSvgImport, type CrossingOutlines } from "@/lib/svgImport";
 import { importedShapesFrom3mf, type HeightColourPlan } from "@/lib/threemfImport";
-import { sketchProfileFromSvg, sketchProfileFromSvgPaths } from "@/lib/svgSketch";
+import { sketchProfileFromSvg, sketchProfileFromSvgPaths, svgSketchHasCrossingOutlines } from "@/lib/svgSketch";
 import { DXF_SKETCH_HEIGHT, DxfImportError, sketchProfileFromDxf } from "@/lib/dxfImport";
 import { importedPictureSvg, isPictureFile, svgEmbeddedPicture } from "@/lib/pictureIcon";
 import { createLocalId } from "@/lib/localIds";
@@ -340,24 +340,35 @@ export async function importModelFiles(
         }
         shape = { ...svg.shape, mirrorZ: true, color: importColor };
         if (svg.pageKept === false) result.notes.push(t("status.importSvgNoPage", { name: file.name }));
-        // A shape that does not build into a solid is left out; say so instead of leaving a gap unexplained (#258).
-        if (svg.skippedShapes > 0) result.notes.push(tPlural(svg.skippedShapes, "status.importSvgSkippedOne", "status.importSvgSkipped", { name: file.name }));
         // A drawing of several colours comes in as one body per colour, each in its colour and in its place (#818). A body
         // carries its outline as a sketch, or else its mesh: the file holds every colour and would build them all again.
         const colours = traced ? null : importedColourShapesFromSvg(file.name, text, svg);
+        // A shape that does not build into a solid is left out; say so instead of leaving a gap unexplained (#258). So is
+        // an outline that crosses itself in the middle beside others: the mesh has none, the sketch body may have it.
+        let leftOut = svg.skippedShapes;
+        const countCrossing = (mesh: WorkplaneShape, crossing: CrossingOutlines, sketched: WorkplaneShape | null) => {
+          if (crossing.count > 0 && !(sketched && svgSketchHasCrossingOutlines(sketched, mesh, crossing.area))) leftOut += crossing.count;
+        };
+        const sayLeftOut = () => {
+          if (leftOut > 0) result.notes.push(tPlural(leftOut, "status.importSvgSkippedOne", "status.importSvgSkipped", { name: file.name }));
+        };
         if (colours) {
           for (const part of colours.parts) {
             const mesh = { ...part.shape, mirrorZ: true };
             const profile = options.svgAsSketch ? sketchProfileFromSvgPaths(part.paths) : null;
             const sketched = profile ? await options.svgAsSketch!(mesh, profile).catch(() => null) : null;
+            countCrossing(mesh, part.crossingOutlines, sketched);
             result.shapes.push(sketched ?? { ...mesh, importedMesh: { ...mesh.importedMesh!, sourceFormat: "json" } });
           }
+          sayLeftOut();
           result.importedFileNames.push(file.name);
           continue;
         }
         // A sketch body carries its outline itself and needs neither the file nor its mesh.
         const profile = options.svgAsSketch ? sketchProfileFromSvg(text) : null;
         const sketched = profile ? await options.svgAsSketch!(shape, profile).catch(() => null) : null;
+        countCrossing(shape, svg.crossingOutlines, sketched);
+        sayLeftOut();
         if (sketched) {
           result.shapes.push(sketched);
           result.importedFileNames.push(file.name);

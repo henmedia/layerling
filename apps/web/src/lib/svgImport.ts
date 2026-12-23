@@ -1307,7 +1307,13 @@ function selfCrossingArea(points: readonly THREE.Vector2[]): number {
  */
 function cancelledOutlines(paths: readonly THREE.ShapePath[]) {
   return paths.flatMap((path) => path.subPaths).flatMap((subPath) => {
-    const points = subPath.getPoints();
+    let points: THREE.Vector2[];
+    try {
+      points = subPath.getPoints();
+    } catch {
+      // A damaged outline is left out here as ShapePath.toShapes leaves it out.
+      return [];
+    }
     if (points.length < 4 || THREE.ShapeUtils.area(points) !== 0) return [];
     const shape = new THREE.Shape();
     shape.curves = subPath.curves;
@@ -1316,8 +1322,14 @@ function cancelledOutlines(paths: readonly THREE.ShapePath[]) {
   });
 }
 
-/** The outlines as shapes with their holes; none when no outline encloses anything. `crossing`: also those whose halves cancel out. */
-function composeNestedRings(shapes: THREE.Shape[], crossing = false) {
+/** The outlines left out because they cross themselves in the middle and their halves cancel out, and what they enclose. */
+export type CrossingOutlines = { count: number; area: number };
+
+/**
+ * The outlines as shapes with their holes; none when no outline encloses anything. `crossing`: also those whose halves
+ * cancel out; without it they are counted in `leftOut`.
+ */
+function composeNestedRings(shapes: THREE.Shape[], crossing = false, leftOut: CrossingOutlines = { count: 0, area: 0 }) {
   const rings: SvgRing[] = [];
   // The size of the drawing, from a rough reading of its outlines.
   let extentOfDrawing = 0;
@@ -1334,8 +1346,13 @@ function composeNestedRings(shapes: THREE.Shape[], crossing = false) {
       const areaTolerance = (extent * 1e-9) ** 2;
       let area = Math.abs(THREE.ShapeUtils.area(points));
       if (!Number.isFinite(area) || area <= areaTolerance) {
-        area = crossing ? selfCrossingArea(points) : 0;
+        area = selfCrossingArea(points);
         if (!(area > areaTolerance)) continue;
+        if (!crossing) {
+          leftOut.count += 1;
+          leftOut.area += area;
+          continue;
+        }
       }
       rings.push({ points, area, parent: null, depth: 0 });
     }
@@ -2032,10 +2049,18 @@ export function buildSvgExtrusionFromPaths(paths: readonly THREE.ShapePath[]) {
       return [];
     }
   });
-  let shapes = composeNestedRings(sourceShapes);
+  let crossingOutlines: CrossingOutlines = { count: 0, area: 0 };
+  let shapes = composeNestedRings(sourceShapes, false, crossingOutlines);
   // Only a drawing that would be refused is read once more with the outlines whose halves cancel out (a bow tie). In
   // one that is taken they stay out as before: a saved design reads its SVG again when it opens, and must not change.
-  if (!shapes.length) shapes = composeNestedRings([...sourceShapes, ...cancelledOutlines(profilePaths)], true);
+  // They are counted, so that the import can say so.
+  const cancelled = cancelledOutlines(profilePaths);
+  if (shapes.length) {
+    if (cancelled.length) composeNestedRings(cancelled, false, crossingOutlines);
+  } else {
+    shapes = composeNestedRings([...sourceShapes, ...cancelled], true);
+    crossingOutlines = { count: 0, area: 0 };
+  }
   if (!shapes.length) throw new Error("SVG has no readable filled paths");
   const rawPositions: number[] = [];
   const acceptedAnalyses: TriangleSoupAnalysis[] = [];
@@ -2129,7 +2154,7 @@ export function buildSvgExtrusionFromPaths(paths: readonly THREE.ShapePath[]) {
   const rawNormals: number[] = [];
   for (let index = 0; index < normal.count; index += 1) rawNormals.push(normal.getX(index), normal.getY(index), normal.getZ(index));
   geometry.dispose();
-  return { rawPositions, rawNormals, analysis, skippedShapes: skippedShapes + unreadablePaths };
+  return { rawPositions, rawNormals, analysis, skippedShapes: skippedShapes + unreadablePaths, crossingOutlines };
 }
 
 export function importedShapeFromSvg(fileName: string, source: string, options: SvgReadOptions = {}): WorkplaneShape {
@@ -2168,17 +2193,18 @@ export function svgPageOfDrawing(source: string): SvgPage | null {
 }
 
 /**
- * The imported shape, how many of the drawing's shapes could not be built and were left out, and
- * what became of a wish to keep the drawing's place on its page: true when it was kept, false when
+ * The imported shape, how many of the drawing's shapes could not be built and were left out, how many outlines were left
+ * out because they cross themselves in the middle and their halves cancel out (`crossingOutlines`), and what became of a wish to keep the drawing's place on its page: true when it was kept, false when
  * the drawing states no page and was centred as usual, null when it was not asked for.
  */
 export function importedShapeFromSvgWithReport(
   fileName: string,
   source: string,
   options: ({ keepPagePosition?: boolean } & SvgReadOptions) = {},
-): { shape: WorkplaneShape; skippedShapes: number; pageKept: boolean | null; middle: { x: number; y: number }; usedModernReading: boolean } {
+): { shape: WorkplaneShape; skippedShapes: number; crossingOutlines: CrossingOutlines; pageKept: boolean | null; middle: { x: number; y: number }; usedModernReading: boolean } {
   const { parsed, usedModernReading } = parseSvgForImportInternal(source, options);
-  const { shape, skippedShapes, middle } = svgMeshShape(fileName, buildSvgExtrusionFromPaths(parsed.paths));
+  const built = buildSvgExtrusionFromPaths(parsed.paths);
+  const { shape, skippedShapes, middle } = svgMeshShape(fileName, built);
   let pageKept: boolean | null = null;
   if (options.keepPagePosition) {
     const page = svgPageOfDrawing(source);
@@ -2200,7 +2226,7 @@ export function importedShapeFromSvgWithReport(
       pageKept = false;
     }
   }
-  return { shape, skippedShapes, pageKept, middle, usedModernReading };
+  return { shape, skippedShapes, crossingOutlines: built.crossingOutlines, pageKept, middle, usedModernReading };
 }
 
 /** More colours than this and a drawing is not split by colour (#818): a traced or shaded picture has a colour for every shade. */
@@ -2261,11 +2287,11 @@ export function importedColourShapesFromSvg(
   fileName: string,
   source: string,
   whole: { shape: WorkplaneShape; middle: { x: number; y: number } },
-): { parts: Array<{ shape: WorkplaneShape; paths: THREE.ShapePath[] }>; skippedShapes: number } | null {
+): { parts: Array<{ shape: WorkplaneShape; paths: THREE.ShapePath[]; crossingOutlines: CrossingOutlines }>; skippedShapes: number } | null {
   const groups = svgColourGroups(parseSvgForImport(source).paths);
   if (groups.length < 2 || groups.length > MAX_SVG_COLOUR_PARTS) return null;
   const baseName = whole.shape.name;
-  const parts: Array<{ shape: WorkplaneShape; paths: THREE.ShapePath[] }> = [];
+  const parts: Array<{ shape: WorkplaneShape; paths: THREE.ShapePath[]; crossingOutlines: CrossingOutlines }> = [];
   let skippedShapes = 0;
   for (const group of groups) {
     let built: ReturnType<typeof buildSvgExtrusionFromPaths>;
@@ -2286,6 +2312,7 @@ export function importedColourShapesFromSvg(
         z: whole.shape.z + middle.y - whole.middle.y,
       },
       paths: group.paths,
+      crossingOutlines: built.crossingOutlines,
     });
   }
   return parts.length ? { parts, skippedShapes } : null;
