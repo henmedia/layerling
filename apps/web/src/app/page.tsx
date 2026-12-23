@@ -140,6 +140,7 @@ import { addFileBackup, allowBackupFolder, backupFolderState, backupFolderSuppor
 import { backupUrgency, BACKUP_STORE_LIMIT_BYTES, daysBetween, DEFAULT_FILE_BACKUP_SETTINGS, FILE_BACKUP_SETTINGS_STORAGE_KEY, FULL_BACKUP_INTERVAL_MS, folderBackupStale, fullBackupDue } from "@/lib/fileBackupRules";
 import { backupDoneKey, backupShareFile, downloadBackup, pngDataUrl, shareBackupFile, type BackupShareResult, projectThumbnailBlob, projectThumbnailPngBytes, serverCustomShapesBackupEntries, writeServerBackup } from "@/lib/backupDownload";
 import { csvSeparator, designListCsv } from "@/lib/designList";
+import { shareFileBackupChanges } from "@/lib/fileBackupsAcrossTabs";
 import { emptyBackupNotice, restoredShapesNotice } from "@/lib/backupNotices";
 import { customShapesBackupEntries, restoreCustomShapesFromBackup } from "@/lib/myShapes";
 import { SHARED_PROJECTS_ENDPOINT } from "@/lib/sharedProjectsEndpoint";
@@ -1533,6 +1534,8 @@ export default function Home() {
       window.removeEventListener("storage", onStorage);
     };
   }, []);
+  // An open list of earlier versions in another tab follows as well.
+  useEffect(() => shareFileBackupChanges(), []);
   // The backup folder (Chrome and Edge): with one the page may write to, all designs are backed up by themselves.
   const [backupFolder, setBackupFolder] = useState<BackupFolderState>(null);
   useEffect(() => {
