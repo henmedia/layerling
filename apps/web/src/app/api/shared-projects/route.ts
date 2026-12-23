@@ -368,28 +368,61 @@ function withDescription(record: SharedProjectFile, description: string): Shared
   return description ? { ...record, description } : record;
 }
 
-/** The folder's picture names, read once per request: a listing asks for many files of one folder. */
-type SharedThumbnailNames = Map<string, Promise<string[]>>;
+type SharedThumbnail = { name: string; sizeHex: string; timeMicros: number };
+
+/** The pictures ("png") and descriptions ("txt") of one folder by the file they belong to, as sharedThumbnailsOf reads them. */
+type SharedThumbnailIndex = Record<"png" | "txt", { files: Map<string, SharedThumbnail[]>; owners: Set<string> }>;
+
+/** The folders' picture names, read and sorted by file once per request: a listing asks for many files of one folder. */
+type SharedThumbnailNames = Map<string, Promise<SharedThumbnailIndex>>;
+
+/** A file name as a disk that does not mind case compares it, taken wide: two that such a disk takes for one are one here. */
+function foldedName(name: string) {
+  return name.normalize("NFC").toUpperCase().toLowerCase();
+}
 
 /**
- * The names in a folder's picture directory that are pictures of this one file, each with the revision it was
- * written under. Only names of exactly the shape `<fileName>.<size hex>-<time hex>.png` count, so a project
- * whose own name merely starts the same way ("a.lyl" and "a.lyl.1-2.png.lyl") never lends its picture.
+ * Sorts the names of a picture directory by the file they belong to. Only names of exactly the shape
+ * `<fileName>.<size hex>-<time hex>.png` count (`.txt` for a description), so a project whose own name merely starts
+ * the same way ("a.lyl" and "a.lyl.1-2.png.lyl") never lends its picture. Looking through all the names once for every
+ * file of a folder took seconds for some thousand designs: most have no description, and none was found only at the end.
  */
+function indexSharedThumbnails(listing: readonly string[], onlyFor?: string): SharedThumbnailIndex {
+  const index: SharedThumbnailIndex = { png: { files: new Map(), owners: new Set() }, txt: { files: new Map(), owners: new Set() } };
+  for (const name of listing) {
+    if (onlyFor !== undefined && !name.startsWith(`${onlyFor}.`)) continue;
+    const match = /^([^]*)\.([0-9a-f]{1,13})-([0-9a-f]{1,13})\.(png|txt)$/.exec(name);
+    if (!match) continue;
+    const { files, owners } = index[match[4] as "png" | "txt"];
+    const picture = { name, sizeHex: match[2], timeMicros: parseInt(match[3], 16) };
+    const known = files.get(match[1]);
+    if (known) {
+      known.push(picture);
+      continue;
+    }
+    files.set(match[1], [picture]);
+    owners.add(foldedName(match[1]));
+  }
+  return index;
+}
+
+function sharedThumbnailIndex(folder: string, names?: SharedThumbnailNames, onlyFor?: string) {
+  const known = names?.get(folder);
+  if (known) return known;
+  const index = fs.readdir(path.join(folder, SHARED_THUMBNAILS_DIR)).catch(() => [] as string[])
+    .then((listing) => indexSharedThumbnails(listing, names ? undefined : onlyFor));
+  names?.set(folder, index);
+  return index;
+}
+
+/** The names in a folder's picture directory that are pictures of this one file, each with the revision it was written under. */
 async function sharedThumbnailsOf(folder: string, fileName: string, names?: SharedThumbnailNames, extension: "png" | "txt" = "png") {
-  let listing = names?.get(folder);
-  if (!listing) {
-    listing = fs.readdir(path.join(folder, SHARED_THUMBNAILS_DIR)).catch(() => [] as string[]);
-    names?.set(folder, listing);
-  }
-  const prefix = `${fileName}.`;
-  const pictures: Array<{ name: string; sizeHex: string; timeMicros: number }> = [];
-  for (const name of await listing) {
-    if (!name.startsWith(prefix)) continue;
-    const match = /^([0-9a-f]{1,13})-([0-9a-f]{1,13})\.(png|txt)$/.exec(name.slice(prefix.length));
-    if (match && match[3] === extension) pictures.push({ name, sizeHex: match[1], timeMicros: parseInt(match[2], 16) });
-  }
-  return pictures;
+  return (await sharedThumbnailIndex(folder, names, fileName))[extension].files.get(fileName) ?? [];
+}
+
+/** False when a listing's folder certainly holds no picture ("png") or no description ("txt") of this file. */
+async function mayHaveThumbnail(folder: string, fileName: string, names: SharedThumbnailNames, extension: "png" | "txt") {
+  return (await sharedThumbnailIndex(folder, names))[extension].owners.has(foldedName(fileName));
 }
 
 /**
@@ -416,6 +449,7 @@ async function sharedThumbnailsOf(folder: string, fileName: string, names?: Shar
  * from the request reaches a path here beyond the file name the caller has already validated.
  */
 async function findSharedThumbnail(folder: string, fileName: string, stat: { size: number; mtimeMs: number }, names?: SharedThumbnailNames, extension: "png" | "txt" = "png") {
+  if (names && !(await mayHaveThumbnail(folder, fileName, names, extension))) return null;
   const revision = revisionForStat(stat);
   const exactPath = (extension === "png" ? sharedThumbnailPath : sharedDescriptionPath)(folder, fileName, revision);
   const exactStat = await regularFileStat(exactPath);
@@ -675,6 +709,58 @@ export async function GET(request: Request) {
   }
 }
 
+/** So many folders are read at once at most: a listing must not keep every other request waiting for the disk. */
+const FOLDERS_READ_AHEAD = 8;
+
+/**
+ * Reads the folders of a walk through the store ahead of it, some at a time, so the walk does not wait for each of two
+ * thousand folders in turn. The walk keeps its own order and its own limits; no more folders are read ahead than it visits.
+ */
+function folderReader() {
+  const readNow = (folder: string) => fs.readdir(folder, { withFileTypes: true }).catch(() => []);
+  type Entries = Awaited<ReturnType<typeof readNow>>;
+  const waiting: string[] = [];
+  const started = new Map<string, Promise<Entries>>();
+  const taken = new Set<string>();
+  let running = 0;
+  let left = SEARCH_FOLDER_LIMIT;
+  const start = (folder: string) => {
+    running += 1;
+    const entries = readNow(folder);
+    started.set(folder, entries);
+    void entries.then(() => {
+      running -= 1;
+      pump();
+    });
+  };
+  const pump = () => {
+    while (running < FOLDERS_READ_AHEAD && waiting.length > 0) {
+      const next = waiting.pop()!;
+      if (!taken.has(next)) start(next);
+    }
+  };
+  return {
+    /** The folders the walk goes into next, in its order. */
+    ahead(folders: string[]) {
+      const next = folders.slice(0, left);
+      left -= next.length;
+      // The first of them comes next: it is taken from the end.
+      waiting.push(...next.reverse());
+      pump();
+    },
+    read(folder: string): Promise<Entries> {
+      taken.add(folder);
+      const entries = started.get(folder);
+      started.delete(folder);
+      return entries ?? readNow(folder);
+    },
+    /** The walk is over, or cut off at its limit: nothing more is read. */
+    stop() {
+      waiting.length = 0;
+    },
+  };
+}
+
 /**
  * Die Suche durch den ganzen Speicher, von oben.
  *
@@ -694,6 +780,7 @@ async function searchStore(root: string, term: string) {
   let truncated = false;
   let visited = 0;
   const thumbnailNames: SharedThumbnailNames = new Map();
+  const reader = folderReader();
 
   const walk = async (folder: string, depth: number): Promise<void> => {
     if (depth > SEARCH_DEPTH_LIMIT || visited >= SEARCH_FOLDER_LIMIT) {
@@ -701,7 +788,8 @@ async function searchStore(root: string, term: string) {
       return;
     }
     visited += 1;
-    const entries = await fs.readdir(folder, { withFileTypes: true }).catch(() => []);
+    const entries = await reader.read(folder);
+    if (depth < SEARCH_DEPTH_LIMIT) reader.ahead(entries.filter((entry) => entry.isDirectory() && !entry.name.startsWith(".")).map((entry) => path.join(folder, entry.name)));
     const folderPath = folderKey(root, folder);
     for (const entry of entries) {
       if (entry.name.startsWith(".")) continue;
@@ -719,6 +807,8 @@ async function searchStore(root: string, term: string) {
       }
       if (!entry.isFile() || !/\.(lyl|skf)$/i.test(entry.name)) continue;
       const name = entry.name.replace(/\.(lyl|skf)$/i, "");
+      // Another name, and no description it could be found by: nothing to look up on the disk.
+      if (!name.toLowerCase().includes(needle) && !(await mayHaveThumbnail(folder, entry.name, thumbnailNames, "txt"))) continue;
       const stat = await regularFileStat(full);
       if (!stat) continue;
       // The description counts like the name, so words written into it work as tags (Discussion #2278).
@@ -729,7 +819,7 @@ async function searchStore(root: string, term: string) {
     }
   };
 
-  await walk(root, 0);
+  await walk(root, 0).finally(() => reader.stop());
   return NextResponse.json(
     {
       enabled: true,
@@ -753,13 +843,14 @@ async function storeDesigns(root: string) {
   const allFolders: string[] = [];
   let truncated = false;
   let visited = 0;
+  const reader = folderReader();
   const walk = async (folder: string, depth: number): Promise<void> => {
     if (depth > SEARCH_DEPTH_LIMIT || visited >= SEARCH_FOLDER_LIMIT) {
       truncated = true;
       return;
     }
     visited += 1;
-    const entries = (await fs.readdir(folder, { withFileTypes: true }).catch(() => [])).filter((entry) => !entry.name.startsWith("."));
+    const entries = (await reader.read(folder)).filter((entry) => !entry.name.startsWith("."));
     if (depth > 0) {
       const key = folderKey(root, folder);
       allFolders.push(key);
@@ -771,11 +862,12 @@ async function storeDesigns(root: string) {
     for (const entry of entries) {
       if (entry.isFile() && /\.(lyl|skf)$/i.test(entry.name)) designs.push({ folder, fileName: entry.name });
     }
+    if (depth < SEARCH_DEPTH_LIMIT) reader.ahead(subfolders.map((entry) => path.join(folder, entry.name)));
     for (const entry of subfolders) {
       await walk(path.join(folder, entry.name), depth + 1);
     }
   };
-  await walk(root, 0);
+  await walk(root, 0).finally(() => reader.stop());
   return { designs, emptyFolders, allFolders, truncated };
 }
 

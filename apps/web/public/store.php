@@ -668,35 +668,41 @@ function with_description(array $record, string $description): array
 }
 
 /**
- * The names in a folder's picture directory that are pictures of this one
- * file, each with the size and the time of the revision it was written under.
- * Only names of exactly the shape `<fileName>.<size hex>-<time hex>.png` count,
- * so a project whose own name merely starts the same way never lends its
- * picture. A listing asks for many files of one folder; it passes $listings so
- * the directory is read once per request.
+ * The names in a folder's picture directory by the file they belong to: $index['png' or 'txt'][file name], each with
+ * the size and the time of the revision it was written under. Only names of exactly the shape
+ * `<fileName>.<size hex>-<time hex>.png` count (.txt for a description), so a project whose own name merely starts
+ * the same way never lends its picture. With $onlyFor only that file's names are looked at.
+ */
+function thumbnail_index(string $folder, ?string $onlyFor = null): array
+{
+    $index = ['png' => [], 'txt' => []];
+    $prefix = $onlyFor === null ? '' : $onlyFor . '.';
+    foreach (@scandir($folder . DIRECTORY_SEPARATOR . THUMBNAILS_DIRECTORY) ?: [] as $name) {
+        if ($prefix !== '' && strncmp($name, $prefix, strlen($prefix)) !== 0) {
+            continue;
+        }
+        if (preg_match('/^(.*)[.]([0-9a-f]{1,13})-([0-9a-f]{1,13})[.](png|txt)$/s', $name, $match) === 1) {
+            $index[$match[4]][$match[1]][] = ['name' => $name, 'sizeHex' => $match[2], 'timeMicros' => (int) hexdec($match[3])];
+        }
+    }
+    return $index;
+}
+
+/**
+ * The names in a folder's picture directory that are pictures of this one file. A listing asks for many files of one
+ * folder; it passes $listings, so the directory is read and sorted by file once per request. Going through all its
+ * names for every file took the time of a whole request in a folder with some thousand designs: most have no
+ * description, and that was known only at the end of the names.
  */
 function thumbnails_of(string $folder, string $fileName, ?array &$listings = null, string $extension = 'png'): array
 {
-    if ($listings !== null && isset($listings[$folder])) {
-        $listing = $listings[$folder];
-    } else {
-        $listing = @scandir($folder . DIRECTORY_SEPARATOR . THUMBNAILS_DIRECTORY) ?: [];
-        if ($listings !== null) {
-            $listings[$folder] = $listing;
-        }
+    if ($listings === null) {
+        return thumbnail_index($folder, $fileName)[$extension][$fileName] ?? [];
     }
-    $prefix = $fileName . '.';
-    $pictures = [];
-    foreach ($listing as $name) {
-        $name = (string) $name;
-        if (strncmp($name, $prefix, strlen($prefix)) !== 0) {
-            continue;
-        }
-        if (preg_match('/^([0-9a-f]{1,13})-([0-9a-f]{1,13})[.](png|txt)$/', substr($name, strlen($prefix)), $match) === 1 && $match[3] === $extension) {
-            $pictures[] = ['name' => $name, 'sizeHex' => $match[1], 'timeMicros' => (int) hexdec($match[2])];
-        }
+    if (!isset($listings[$folder])) {
+        $listings[$folder] = thumbnail_index($folder);
     }
-    return $pictures;
+    return $listings[$folder][$extension][$fileName] ?? [];
 }
 
 /**
