@@ -185,6 +185,25 @@ describe("the name suggested for one build plate (Discussion #1860)", () => {
     expect(plateExportName("  ", "Plate 2", "")).toBe("Plate 2");
   });
 
+  it.each(["stl", "3mf"] as const)("keeps unnamed plates distinct from each other and the linked %s design", (format) => {
+    const project = "x".repeat(120);
+    const requested = projectExportFileName(project, format);
+    const linked = shortenPickerFileName(requested);
+    for (const label of ["Plate 1", "Plate 2"]) {
+      const name = suggestedExportName(project, null, { label, name: "" });
+      const file = projectExportFileName(name, format);
+      expect(file).toBe(`${"x".repeat(110)} - ${label}.${format}`);
+      expect(shortenPickerFileName(file)).toContain(` - ${label}.${format}`);
+      expect(exportNameAsksForNewFile(name, project, linked, format, requested)).toBe(true);
+    }
+  });
+
+  it("allows for the Windows prefix when the plate label just fits", () => {
+    const project = "CON." + "a".repeat(106);
+    const name = plateExportName(project, "Plate 2", "");
+    expect(projectExportFileName(name, "3mf")).toBe(`_CON.${"a".repeat(105)} - Plate 2.3mf`);
+  });
+
   it("goes before the design's name and before the one body's own name in the export window", () => {
     expect(suggestedExportName("Gearbox", null, null)).toBe("Gearbox");
     expect(suggestedExportName("Gearbox", "Lid", null)).toBe("Lid");

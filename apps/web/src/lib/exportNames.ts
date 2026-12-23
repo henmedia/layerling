@@ -115,7 +115,12 @@ export function plateExportName(projectName: string, plateLabel: string, plateNa
   const own = plateName.trim();
   if (own) return own;
   const design = projectName.trim();
-  return design ? `${design} - ${plateLabel}` : plateLabel;
+  if (!design) return plateLabel;
+  const suffix = ` - ${plateLabel}`;
+  const name = design + suffix;
+  // Leave room for the plate number even when Windows needs a leading underscore.
+  const length = name.length + (WINDOWS_RESERVED_NAME.test(name) ? 1 : 0);
+  return length > MAX_EXPORT_BASE_LENGTH ? projectNameWithSuffix(design, suffix) : name;
 }
 
 /**
