@@ -2,6 +2,17 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { t } from "@/lib/i18n";
+import { customShapesBackupEntries } from "@/lib/myShapes";
+
+/** The custom shapes for the hourly backup and what is missing among them: single shapes, or the library as a whole. */
+export async function shapesForHourlyBackup() {
+  const leftOut: Array<{ id: string; name: string }> = [];
+  try {
+    return { entries: await customShapesBackupEntries([], leftOut), leftOut };
+  } catch {
+    return { entries: [], leftOut: [{ id: "whole-library", name: `${t("myShapes.title")} (${t("error.libraryOpen")})` }] };
+  }
+}
 
 /**
  * The custom shapes the hourly backup could not read, told by name: each once per visit, not every hour. The backup

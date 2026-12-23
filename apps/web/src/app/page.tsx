@@ -142,7 +142,7 @@ import { backupDoneKey, backupShareFile, downloadBackup, pngDataUrl, shareBackup
 import { csvSeparator, designListCsv } from "@/lib/designList";
 import { shareFileBackupChanges } from "@/lib/fileBackupsAcrossTabs";
 import { emptyBackupNotice, restoredShapesNotice } from "@/lib/backupNotices";
-import { useShapesLeftOut } from "@/lib/useShapesLeftOut";
+import { shapesForHourlyBackup, useShapesLeftOut } from "@/lib/useShapesLeftOut";
 import { customShapesBackupEntries, restoreCustomShapesFromBackup } from "@/lib/myShapes";
 import { SHARED_PROJECTS_ENDPOINT } from "@/lib/sharedProjectsEndpoint";
 import { createEmbedHostLink, fetchEmbedHostOrigins, type EmbedHost, type EmbedHostLink, type EmbedHostOpenRequest } from "@/lib/embedHost";
@@ -4062,9 +4062,9 @@ export default function Home() {
   }, [designFolders, localDesigns]);
 
   // All designs together go into the backup folder by themselves, once an hour and only when one changed since the
-  // last time; the last three stay. It asks nothing and says only which custom shapes it had to leave out: a folder the
-  // browser wants to be asked about again waits for the button on the start page, because only a click may ask. A manual
-  // backup is never interrupted.
+  // last time; the last three stay, and the last complete one when those lack custom shapes. It asks nothing and says
+  // only which custom shapes it had to leave out: a folder the browser wants to be asked about again waits for
+  // the button on the start page, because only a click may ask. A manual backup is never interrupted.
   const autoBackupDesignsRef = useRef(localDesigns);
   autoBackupDesignsRef.current = localDesigns;
   const autoBackupTriedRef = useRef(0);
@@ -4108,8 +4108,7 @@ export default function Home() {
       autoBackupTriedRef.current = startedAt;
       // A design whose first save is still waiting for an idle moment would count as one without content.
       await Promise.all(current.map((project) => settledProjectSaves(projectShapeSaveQueuesRef.current, project.id)));
-      const leftOut: Array<{ id: string; name: string }> = [];
-      const shapeEntries = await customShapesBackupEntries([], leftOut).catch(() => []);
+      const { entries: shapeEntries, leftOut } = await shapesForHourlyBackup();
       const { zip, skipped, lost } = await packBackup(current, null, shapeEntries);
       // Only whole backups go into the folder: the folder keeps the last three, and a backup that left a design out
       // would push a whole one out each hour, until none had that design any more. A design whose content this browser
@@ -4122,7 +4121,7 @@ export default function Home() {
       folderBackupHeldIdsRef.current = lost.length > 0 ? current.map((project) => project.id) : [];
       setFolderBackupHeld(lost.length > 0 ? t("notice.folderBackupHeldLost", { count: lost.length, names: lost.join("; ") }) : "");
       if (lost.length > 0) return;
-      const outcome = await writeFullBackupIntoFolder(zip, new Date(startedAt));
+      const outcome = await writeFullBackupIntoFolder(zip, new Date(startedAt), leftOut.length === 0);
       setFolderBackupFailed(outcome !== "written");
       if (outcome === "written") {
         rememberFolderBackup(startedAt);

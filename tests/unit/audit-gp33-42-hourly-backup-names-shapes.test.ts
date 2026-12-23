@@ -8,7 +8,7 @@ import { useShapesLeftOut } from "@/lib/useShapesLeftOut";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-const store = vi.hoisted(() => ({ broken: new Set<string>() }));
+const store = vi.hoisted(() => ({ broken: new Set<string>(), deleted: new Set<string>(), closed: false, closeAfterBroken: false, onList: () => undefined as void }));
 
 /** The custom shapes' database with three shapes, of which those in `store.broken` have lost their package. */
 function installMyShapesDb() {
@@ -26,8 +26,16 @@ function installMyShapesDb() {
             return request;
           };
           return {
-            getAll: () => run(() => (name === "meta" ? meta : [])),
-            get: (id: string) => run(() => (name === "packages" && !store.broken.has(id) ? { id, bytes: new Uint8Array([1, 2, 3]) } : undefined)),
+            getAll: () => run(() => {
+              if (name !== "meta") return [];
+              const listed = meta.filter((shape) => !store.deleted.has(shape.id));
+              store.onList();
+              return listed;
+            }),
+            get: (id: string) => run(() => {
+              if (store.closeAfterBroken && store.broken.has(id)) store.closed = true;
+              return (name === "packages" && !store.broken.has(id) && !store.deleted.has(id) ? { id, bytes: new Uint8Array([1, 2, 3]) } : undefined);
+            }),
           };
         },
       };
@@ -35,8 +43,12 @@ function installMyShapesDb() {
     },
   };
   vi.stubGlobal("indexedDB", { open: () => {
-    const request: { result?: unknown; error: null; onsuccess?: () => void } = { error: null };
-    queueMicrotask(() => { request.result = db; request.onsuccess?.(); });
+    const request: { result?: unknown; error: null; onsuccess?: () => void; onerror?: () => void } = { error: null };
+    queueMicrotask(() => {
+      if (store.closed) return request.onerror?.();
+      request.result = db;
+      request.onsuccess?.();
+    });
     return request;
   } });
 }
@@ -47,6 +59,8 @@ describe("Audit gp33-42: the hourly backup names the custom shapes it left out",
     act(() => root?.unmount());
     root = null;
     store.broken.clear();
+    store.deleted.clear();
+    Object.assign(store, { closed: false, closeAfterBroken: false, onList: () => undefined });
     vi.unstubAllGlobals();
   });
 
@@ -58,6 +72,38 @@ describe("Audit gp33-42: the hourly backup names the custom shapes it left out",
     const entries = await customShapesBackupEntries([], leftOut);
     expect(leftOut).toEqual([{ id: "s1", name: "Clip" }]);
     expect(entries).toHaveLength(3);
+  });
+
+  it("does not call a shape missing that was deleted while the backup was made", async () => {
+    installMyShapesDb();
+    const { customShapesBackupEntries } = await import("@/lib/myShapes");
+    store.broken.add("s1");
+    store.onList = () => void store.deleted.add("s0");
+    const leftOut: Array<{ id: string; name: string }> = [];
+    const unreadable: string[] = [];
+    expect(await customShapesBackupEntries(unreadable, leftOut)).toHaveLength(2);
+    expect(leftOut).toEqual([{ id: "s1", name: "Clip" }]);
+    expect(unreadable).toEqual(["Clip"]);
+  });
+
+  it("calls it missing when nobody can say any more whether it was deleted", async () => {
+    installMyShapesDb();
+    const { shapesForHourlyBackup } = await import("@/lib/useShapesLeftOut");
+    store.broken.add("s2");
+    store.closeAfterBroken = true;
+    const { entries, leftOut } = await shapesForHourlyBackup();
+    expect(leftOut).toEqual([{ id: "s2", name: "Clip" }]);
+    expect(entries).toHaveLength(3);
+  });
+
+  it("names the whole library when it cannot be opened, and nothing when it is empty or whole", async () => {
+    installMyShapesDb();
+    const { shapesForHourlyBackup } = await import("@/lib/useShapesLeftOut");
+    expect((await shapesForHourlyBackup()).leftOut).toEqual([]);
+    ["s0", "s1", "s2"].forEach((id) => store.deleted.add(id));
+    expect(await shapesForHourlyBackup()).toEqual({ entries: [], leftOut: [] });
+    store.closed = true;
+    expect(await shapesForHourlyBackup()).toEqual({ entries: [], leftOut: [{ id: "whole-library", name: "Custom shapes (The shape library could not be opened.)" }] });
   });
 
   it("says it once per shape, waits for the start page and leaves a notice with a button alone", () => {
@@ -94,10 +140,11 @@ describe("Audit gp33-42: the hourly backup names the custom shapes it left out",
     expect(page.includes('useShapesLeftOut(view === "dashboard" && !dashboardNoticeAction, setDashboardNotice)')).toBe(true);
     const start = page.indexOf("const backupAllIntoFolder = useCallback(");
     const hourly = page.slice(start, page.indexOf("}, [packBackup, tellShapesLeftOut]);", start));
-    const read = hourly.indexOf("customShapesBackupEntries([], leftOut)");
+    const read = hourly.indexOf("await shapesForHourlyBackup()");
     const written = hourly.indexOf('if (outcome === "written") {');
     const told = hourly.indexOf("tellShapesLeftOut(leftOut);");
     expect(read).toBeGreaterThan(0);
+    expect(hourly).toContain("writeFullBackupIntoFolder(zip, new Date(startedAt), leftOut.length === 0)");
     expect(written).toBeGreaterThan(read);
     expect(told).toBeGreaterThan(written);
     expect(told).toBeLessThan(hourly.indexOf("} catch {", written));
