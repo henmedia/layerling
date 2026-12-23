@@ -30,6 +30,9 @@ export function createLatestRunner<T>(
 ): LatestRunner<T> {
   let wanted: T | null = null;
   let busy = false;
+  /** What the round under way is for, and whether it is for nobody any more: something else was wanted meanwhile, or nothing. */
+  let running: T | null = null;
+  let overtaken = false;
   let cancelStart: (() => void) | null = null;
   /** What the last round was for, while nothing else has been wanted since: what else is wanted may undo what it left. */
   let settled: T | null = null;
@@ -52,6 +55,8 @@ export function createLatestRunner<T>(
   const start = async () => {
     if (busy || wanted === null) return;
     const mine = wanted;
+    running = mine;
+    overtaken = false;
     busy = true;
     try {
       await run(mine);
@@ -59,15 +64,21 @@ export function createLatestRunner<T>(
       // A failed round is not retried by itself; the next request starts a new one.
     } finally {
       busy = false;
-      if (wanted !== null && same(wanted, mine)) settled = mine;
-      letGo((value) => same(value, mine));
-      if (wanted !== null && !same(wanted, mine)) planStart();
+      running = null;
+      if (overtaken) {
+        // Also where the same value is wanted again by now: this round may have given up before.
+        planStart();
+      } else {
+        settled = mine;
+        letGo(() => true);
+      }
     }
   };
 
   const request = (value: T) => {
     wanted = value;
-    if (settled !== null && !same(settled, value)) settled = null;
+    settled = null;
+    if (running !== null && !same(running, value)) overtaken = true;
     letGo((other) => !same(other, value));
     planStart();
   };
@@ -77,6 +88,7 @@ export function createLatestRunner<T>(
     clear() {
       wanted = null;
       settled = null;
+      overtaken = true;
       letGo(() => true);
       if (cancelStart !== null) {
         cancelStart();

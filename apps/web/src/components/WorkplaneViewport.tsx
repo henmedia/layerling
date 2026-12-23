@@ -12149,7 +12149,12 @@ export function WorkplaneViewport({
   // the background: the picture waits for it, also when the cut was turned or moved a moment before, or the face of
   // the old cut stood in the air. No longer than the cut is wanted: switched off, or turned on again, it goes on.
   syncViewSectionNowRef.current = () => {
-    if (layerViewOpenRef.current || !sectionSettingsRef.current.enabled) return null;
+    if (layerViewOpenRef.current) return null;
+    if (!sectionSettingsRef.current.enabled) {
+      // Switched off in the same breath: the picture shows the whole model, not the cut that was.
+      syncSectionClippingState(sectionSettingsRef.current);
+      return null;
+    }
     const next = sectionTurnedWithViewRef.current();
     if (next) {
       sectionSettingsRef.current = next;
