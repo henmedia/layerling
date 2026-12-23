@@ -42,6 +42,21 @@ describe("audit gp33-11: a cone's tip on another surface", () => {
     });
   }
 
+  it.each([
+    ["a plane", plane],
+    ["a second tip", cone([0, 0, -1], 20)],
+    ["a ball", { kind: "sphere", center: [0, 0, -10], radius: 10 }],
+  ] as [string, AnalyticSurface][])("sets a point on the axis a hair above or below a tip on %s onto the tip", (_, other) => {
+    for (const height of [0.0015, -0.0015, 0.0019]) expect(capped(() => solveOnto([0, 0, height], [cone(Z, 30), other], 0.002))).toEqual([0, 0, 0]);
+    // Not from further off than a point may move.
+    expect(capped(() => solveOnto([0, 0, 0.0015], [cone(Z, 30), other], 0.002, 0.001))).not.toEqual([0, 0, 0]);
+  });
+
+  it("does not take a point on the axis to a tip the other surface does not pass through", () => {
+    const solved = capped(() => solveOnto([0, 0, 0.5], [cone(Z, 30), { kind: "plane", normal: Z, offset: 0.5 }], 0.002));
+    expect(solved === null || abs(solved[2] - 0.5) < 1e-6).toBe(true);
+  });
+
   it("still moves a point onto the circle where a rounded edge runs into the flat beside it", () => {
     // A torus of 10/3 lies on the plane at its top along the circle of radius 10: the point keeps its distance from the
     // axis, and its height is the plane's.

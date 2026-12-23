@@ -535,6 +535,8 @@ function touchingCurve(a: AnalyticSurface, b: AnalyticSurface, p: V3): AnalyticS
     const d = sub(p, ax.origin);
     const h = dot(d, ax.axis);
     const rho = norm(sub(d, scale(ax.axis, h)));
+    // On the axis itself there is no circle to touch along (tipUnder below).
+    if (rho <= ON_AXIS) continue;
     return [
       { kind: "cylinder", origin: ax.origin, axis: ax.axis, radius: rho },
       { kind: "plane", normal: ax.axis, offset: dot(ax.axis, add(ax.origin, scale(ax.axis, h))) },
@@ -561,7 +563,27 @@ function touchingSlide(a: AnalyticSurface, b: AnalyticSurface) {
   return cyl.radius * Math.sin((8 * Math.PI) / 180);
 }
 
+/** So near the axis a cone has no side to stand on, and no normal of its own. */
+const ON_AXIS = 1e-12;
+
+/**
+ * For a point on a cone's own axis: the cone's tip, when every surface passes through it. A step along the normal leads
+ * nowhere from there, and a point 0.0015 mm above a tip that stands on a plane was left at that height.
+ */
+function tipUnder(p: V3, surfaces: AnalyticSurface[], tolerance: number, maxMove: number): V3 | null {
+  if (onAll(p, surfaces, tolerance * 0.02)) return null;
+  for (const s of surfaces) {
+    if (s.kind !== "cone") continue;
+    const d = sub(p, s.apex);
+    if (norm(d) > maxMove || norm(sub(d, scale(s.axis, dot(d, s.axis)))) > ON_AXIS) continue;
+    if (onAll(s.apex, surfaces, tolerance)) return [s.apex[0], s.apex[1], s.apex[2]];
+  }
+  return null;
+}
+
 export function solveOnto(p: V3, given: AnalyticSurface[], tolerance: number, maxMove = tolerance * 20 + 1e-6): V3 | null {
+  const tip = tipUnder(p, given, tolerance, maxMove);
+  if (tip) return tip;
   // Touching pairs are replaced by the curve they touch along, where it is known.
   let allSurfaces = given;
   for (let i = 0; i < allSurfaces.length; i += 1) for (let j = i + 1; j < allSurfaces.length; j += 1) {
