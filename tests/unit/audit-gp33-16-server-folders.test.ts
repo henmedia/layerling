@@ -11,7 +11,7 @@ import type { WorkplaneShape } from "@/types/layerling";
 /*
  * A folder of the store is removed, renamed or moved while somebody saves, renames or moves in it. Two real requests
  * run on one store: the first is held before one of its calls to the disk, the second then goes so many calls far, the
- * first ends, the second ends. Every place to hold them is tried, through the Node route and, where a PHP is
+ * first goes on for so many calls more or to its end, then the second ends, then the first. Every place to hold them is tried, through the Node route and, where a PHP is
  * installed, through store.php.
  *
  * Whatever the turns: the store ends as if the two had come one after the other, and each answer says what happened.
@@ -39,7 +39,11 @@ type Deed = {
   model: (files: Files) => Files | null;
 };
 type Told = { status: number; error?: string };
-type Run = { n: number; k: number; first: Told; second: Told; after: Files };
+/** Calls of the first, of the second, and of the first again before the second ends. */
+type Turns = [number, number, number];
+/** What turns gave, how many calls each of the two made in the last of them, and before which call the first took its lock. */
+type Played = { runs: Run[]; calls: [number, number]; lock: number };
+type Run = { turns: Turns; first: Told; second: Told; after: Files };
 
 let root = "";
 let previous: string | undefined;
@@ -153,6 +157,7 @@ const DISK = ["readdir", "lstat", "stat", "realpath", "rename", "unlink", "rmdir
 
 class Player {
   count = 0;
+  lock = 0;
   limit = Infinity;
   running = 0;
   waiting: Array<() => void> = [];
@@ -190,7 +195,7 @@ class Player {
 
 const player = new AsyncLocalStorage<Player>();
 
-async function throughNode(files: Files, stale: string[], one: Deed, other: Deed, turns: Array<[number, number]>): Promise<{ runs: Run[]; calls: [number, number] }> {
+async function throughNode(files: Files, stale: string[], one: Deed, other: Deed, turns: Turns[]): Promise<Played> {
   let late = 0;
   const now = Date.now.bind(Date);
   const wait = globalThis.setTimeout;
@@ -205,6 +210,7 @@ async function throughNode(files: Files, stale: string[], one: Deed, other: Deed
     const original = (fs[name] as (...args: unknown[]) => Promise<unknown>).bind(fs);
     vi.spyOn(fs, name).mockImplementation(((...args: unknown[]) => {
       const who = player.getStore();
+      if (who && !who.lock && name === "open" && args[1] === "wx") who.lock = who.count + 1;
       return who ? who.turn(() => original(...args)) : original(...args);
     }) as never);
   }
@@ -223,20 +229,23 @@ async function throughNode(files: Files, stale: string[], one: Deed, other: Deed
   };
   const runs: Run[] = [];
   let calls: [number, number] = [0, 0];
-  for (const [n, k] of turns) {
+  let lock = 0;
+  for (const [n, k, m] of turns) {
     lay(files, stale);
     late = 0;
     const [first, second] = [start(one), start(other)];
     await first.go(n);
     await second.go(k);
-    await first.go(Infinity);
+    await first.go(n + m);
     await second.go(Infinity);
+    await first.go(Infinity);
     calls = [first.count, second.count];
-    runs.push({ n, k, first: first.told!, second: second.told!, after: snapshot() });
+    lock = first.lock;
+    runs.push({ turns: [n, k, m], first: first.told!, second: second.told!, after: snapshot() });
   }
   vi.restoreAllMocks();
   vi.spyOn(console, "error").mockImplementation(() => undefined);
-  return { runs, calls };
+  return { runs, calls, lock };
 }
 
 // ---------------------------------------------------------------- and in store.php
@@ -258,16 +267,17 @@ function storePhp(calls: string[]) {
 }
 
 /** The same in one PHP: each request is a fiber, its calls to the disk go through `step`, and its answer ends it. */
-async function throughPhp(files: Files, stale: string[], one: Deed, other: Deed, turns: Array<[number, number]>): Promise<{ runs: Run[]; calls: [number, number] }> {
+async function throughPhp(files: Files, stale: string[], one: Deed, other: Deed, turns: Turns[]): Promise<Played> {
   const calls = ["scandir", "lstat", "stat", "realpath", "rename", "unlink", "rmdir", "mkdir", "copy", "link", "is_dir", "is_file", "is_link", "file_exists", "filemtime", "filesize", "file_get_contents", "file_put_contents", "fopen"];
   const source = storePhp([...calls, "usleep", "microtime"]).replace("function send_json(", "function original_send_json(");
   const given = JSON.stringify({ files, stale, turns, deeds: [one, other].map(({ query, php, design: name }) => ({ query, php, design: name })) });
   const code = `
-    ${calls.map((name) => `function step_${name}(...$given) { step(); return @${name}(...$given); }`).join("\n")}
+    ${calls.map((name) => `function step_${name}(...$given) { ${name === "fopen" ? "lock_seen($given[1]); " : ""}step(); return @${name}(...$given); }`).join("\n")}
+    function lock_seen(string $mode): void { global $playing; if ($playing !== null && !$playing->lock && $mode === 'x') $playing->lock = $playing->count + 1; }
     function step_usleep($time) { $GLOBALS['late'] += $time / 1e5; } function step_microtime($float) { return microtime(true) + $GLOBALS['late']; }
     class Answered extends Exception { public $answer; }
     function send_json(array $payload, int $status = 200, array $headers = []): void { $done = new Answered('', $status); $done->answer = $payload; throw $done; }
-    class Player { public $count = 0; public $limit = 0; public $told; public $own; public $fiber;
+    class Player { public $count = 0; public $lock = 0; public $limit = 0; public $told; public $own; public $fiber;
       function __construct(array $deed, string $root) {
         parse_str($deed['query'], $get); $revision = isset($deed['design']) ? revision_for(regular_file_stat("$root/" . $deed['design'])) : '';
         $this->own = [[], [], $get, '"' . $revision . '"'];
@@ -288,22 +298,22 @@ async function throughPhp(files: Files, stale: string[], one: Deed, other: Deed,
     function snap(string $folder, string $prefix = ''): array { $found = []; foreach (array_diff(scandir($folder), ['.', '..']) as $name) { $full = "$folder/$name";
       if (is_dir($full)) $found = $found + [$prefix . $name => null] + snap($full, "$prefix$name/"); else $found[$prefix . $name] = file_get_contents($full); } return $found; }
     $given = json_decode(stream_get_contents(STDIN), true);
-    $root = realpath(${JSON.stringify(root.replace(/\\/g, "/"))}); $runs = []; $calls = [0, 0];
-    foreach ($given['turns'] as [$n, $k]) {
+    $root = realpath(${JSON.stringify(root.replace(/\\/g, "/"))}); $runs = []; $calls = [0, 0]; $lock = 0;
+    foreach ($given['turns'] as [$n, $k, $m]) {
       clearstatcache(true); clear($root); $late = 0;
       foreach ($given['files'] as $name => $content) { $made = $content === null ? "$root/$name" : dirname("$root/$name"); if (!is_dir($made)) mkdir($made, 0777, true); if ($content !== null) file_put_contents("$root/$name", $content); }
       foreach ($given['stale'] as $name) touch("$root/$name", time() - 120);
       clearstatcache(true);
       $first = new Player($given['deeds'][0], $root); $second = new Player($given['deeds'][1], $root);
-      $first->go($n); $second->go($k); $first->go(1000000); $second->go(1000000);
-      $calls = [$first->count, $second->count]; clearstatcache(true);
-      $runs[] = ['n' => $n, 'k' => $k, 'first' => $first->told, 'second' => $second->told, 'after' => (object) snap($root)];
+      $first->go($n); $second->go($k); $first->go($n + $m); $second->go(1000000); $first->go(1000000);
+      $calls = [$first->count, $second->count]; $lock = $first->lock; clearstatcache(true);
+      $runs[] = ['turns' => [$n, $k, $m], 'first' => $first->told, 'second' => $second->told, 'after' => (object) snap($root)];
     }
-    echo json_encode(['runs' => $runs, 'calls' => $calls]);`;
+    echo json_encode(['runs' => $runs, 'calls' => $calls, 'lock' => $lock]);`;
   const script = path.join(root, "..", `${path.basename(root)}.php`);
   writeFileSync(script, `${source}\n${code}`);
   try {
-    return JSON.parse(execFileSync("php", ["-d", "display_errors=1", script], { input: given, encoding: "utf8", timeout: 150_000, maxBuffer: 256 * 1024 * 1024 })) as { runs: Run[]; calls: [number, number] };
+    return JSON.parse(execFileSync("php", ["-d", "display_errors=1", script], { input: given, encoding: "utf8", timeout: 150_000, maxBuffer: 256 * 1024 * 1024 })) as Played;
   } finally {
     rmSync(script, { force: true });
   }
@@ -321,18 +331,24 @@ function ends(files: Files, stale: string[], one: Deed, other: Deed, first: bool
 async function takeTurns(through: typeof throughNode, files: Files, stale: string[], one: Deed, other: Deed) {
   const all = 1_000_000;
   // How many calls each of them makes alone, before the other one starts.
-  const alone = (await through(files, stale, one, other, [[all, 0]])).calls[0];
-  const others = (await through(files, stale, other, one, [[all, 0]])).calls[0];
-  const turns: Array<[number, number]> = [];
-  for (let n = 0; n <= alone; n += ALL_TURNS ? 1 : 3) {
-    // Of the second every number of calls, or another one each time; and always all of it.
-    for (let k = ALL_TURNS ? 1 : 1 + ((n * 5) % others); k < others; k += ALL_TURNS ? 1 : others) turns.push([n, k]);
-    turns.push([n, all]);
+  const { calls: [alone], lock } = await through(files, stale, one, other, [[all, 0, 0]]);
+  expect(lock).toBeGreaterThan(1);
+  const others = (await through(files, stale, other, one, [[all, 0, 0]])).calls[0];
+  const turns: Turns[] = [];
+  if (ALL_TURNS) {
+    for (let n = 0; n <= alone; n += 1) for (const k of [...Array(others).keys(), all]) turns.push(...[1, 2, 3, 5, 8, all].map((m): Turns => [n, k, m]));
+  } else {
+    // Three calls further each time, and in between somewhere else in the second one.
+    for (let n = 0; n <= alone; n += 3) turns.push([n, all, all], [n, 1 + ((n * 5) % others), all]);
+    // Just after its lock, where some have only a few calls left.
+    for (let n = lock; n <= lock + 8; n += 1) turns.push([n, all, all]);
+    // The narrowest place: the first has looked and is about to lock, the second may be anywhere, the first locks.
+    for (let k = 1; k < others; k += 1) turns.push([lock - 1, k, 1 + (k % 2)], [lock - 1, k, 2 - (k % 2)]);
   }
   const { runs } = await through(files, stale, one, other, turns);
   const seen = new Set<string>();
-  for (const { n, k, first, second, after } of runs) {
-    const at = `${one.name} held before call ${n + 1}, ${other.name} before call ${k + 1}: ${first.status} ${first.error ?? ""}, ${second.status} ${second.error ?? ""}`;
+  for (const { turns: [n, k, m], first, second, after } of runs) {
+    const at = `${one.name} held before call ${n + 1} and after ${m} more, ${other.name} before call ${k + 1}: ${first.status} ${first.error ?? ""}, ${second.status} ${second.error ?? ""}`;
     for (const told of [first, second]) if (told.status >= 300) expect([at, [404, 409].includes(told.status)]).toEqual([at, true]);
     // The lock of a dead request may be there at the end or not.
     const [allowed, found] = [ends(files, stale, one, other, first.status < 300, second.status < 300), plain(after, stale)];
@@ -403,10 +419,10 @@ describe.each([["the Node route", throughNode, true], ["store.php", throughPhp, 
   run("answers plainly when nobody else is there", async () => {
     const nobody = makeFolder("Weg/Neu");
     for (const deed of [removeAll("Voll"), renameFolder("Voll", "Neu"), moveFolder("Voll", "Ziel"), removeEmpty("Leer"), makeFolder("Leer/Neu"), renameDesign("Voll/a/Box.lyl", "Kiste"), moveDesign("Voll/a/Box.lyl", "Ziel")]) {
-      const { runs: [only] } = await through(STORE, [], deed, nobody, [[1_000_000, 0]]);
+      const { runs: [only] } = await through(STORE, [], deed, nobody, [[1_000_000, 0, 0]]);
       expect([deed.name, only.first.status, only.second.status, plain(only.after)]).toEqual([deed.name, deed.name.startsWith("make") ? 201 : 200, 404, plain(deed.model(plain(STORE))!)]);
     }
-    const { runs: [gone] } = await through(STORE, [], removeEmpty("Weg"), removeEmpty("Voll"), [[1_000_000, 0]]);
+    const { runs: [gone] } = await through(STORE, [], removeEmpty("Weg"), removeEmpty("Voll"), [[1_000_000, 0, 0]]);
     expect([gone.first, gone.second]).toEqual([{ status: 404, error: GONE }, { status: 409, error: "That folder is not empty" }]);
     expect(plain(gone.after)).toEqual(plain(STORE));
   });
@@ -414,7 +430,7 @@ describe.each([["the Node route", throughNode, true], ["store.php", throughPhp, 
   run("does not count a lock as a file of the folder, and minds no lock but its own", async () => {
     const busy = { ...STORE, "Leer/Box.lyl.lock": "somebody" };
     const minded = async (files: Files, stale: string[], deed: Deed) => {
-      const { runs: [{ first, after }] } = await through(files, stale, deed, makeFolder("Weg/Neu"), [[1_000_000, 0]]);
+      const { runs: [{ first, after }] } = await through(files, stale, deed, makeFolder("Weg/Neu"), [[1_000_000, 0, 0]]);
       return [first.status, first.error ?? null, Object.keys(after).some((name) => name.startsWith("Leer"))];
     };
     expect(await minded(busy, [], removeEmpty("Leer"))).toEqual([409, BUSY, true]);
