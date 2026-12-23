@@ -136,13 +136,23 @@ export function AttachmentsPanel({
    */
   const addFiles = async (files: FileList | null) => {
     if (!files || files.length === 0 || lockedRef.current) return;
-    const built: Array<{ attachment: ProjectAttachment; bytes: Uint8Array }> = [];
-    for (const file of Array.from(files)) {
+    const chosen = Array.from(files);
+    const built: ProjectAttachment[] = [];
+    for (const file of chosen) {
       try {
+        // Refuse disallowed types, bad names, empty and oversized files before reading the whole file into RAM.
+        const cleanName = cleanAttachmentName(file.name);
+        const nameProblem = attachmentNameProblem(cleanName);
+        if (nameProblem) throw new AttachmentError(nameProblem, cleanName || file.name);
+        if (typeof file.size === "number") {
+          if (file.size === 0) throw new AttachmentError("empty", cleanName || file.name);
+          if (file.size > attachmentMaxBytes(cleanName)) throw new AttachmentError("tooBig", cleanName || file.name);
+        }
         const bytes = new Uint8Array(await file.arrayBuffer());
-        const attachment = await projectAttachmentFromBytes(file.name, bytes);
         if (!mountedRef.current || lockedRef.current) return;
-        built.push({ attachment, bytes });
+        const attachment = await projectAttachmentFromBytes(file.name, bytes, undefined, { copyBytes: false });
+        if (!mountedRef.current || lockedRef.current) return;
+        built.push(attachment);
       } catch (error) {
         if (!mountedRef.current || lockedRef.current) return;
         onNotice(error instanceof AttachmentError ? problemText(error.problem, error.fileName ?? file.name) : t("attachments.readFailed", { name: file.name }));
@@ -154,12 +164,12 @@ export function AttachmentsPanel({
     const clashes: WaitingFile[] = [];
     let added = 0;
     let lastName = "";
-    for (const { attachment, bytes } of built) {
+    for (const attachment of built) {
       const attached = findAttachmentByName(list, attachment.name);
       if (attached) {
         // The same file again is nothing to decide.
         if (attached.sha256 === attachment.sha256) onNotice(t("attachments.unchanged", { name: attached.name }));
-        else clashes.push({ name: attachment.name, bytes });
+        else clashes.push({ name: attachment.name, bytes: attachment.bytes });
         continue;
       }
       try {

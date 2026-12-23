@@ -184,7 +184,7 @@ export async function attachmentMcpCommand(action: string, params: Record<string
       throw new Error(`${attachmentProblemText("nameTaken", existing.name)}; pass replace: true to overwrite it, or choose another name`);
     }
     const bytes = bytesFromBase64(params.base64, cleanName);
-    const built = await projectAttachmentFromBytes(existing?.name ?? cleanName, bytes);
+    const built = await projectAttachmentFromBytes(existing?.name ?? cleanName, bytes, undefined, { copyBytes: false });
     // Re-read after await so concurrent panel edits, adds, renames or removals are not overwritten.
     const latest = context.attachments();
     const latestExisting = findAttachmentByName(latest, cleanName);
