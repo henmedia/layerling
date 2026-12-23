@@ -9,7 +9,7 @@ import { keepShownSelection, localDesignKey, selectionHasStale, serverDesignKey,
 import { Archive, ArchiveRestore, Check, History, CheckSquare, Clock3, Copy, CopyPlus, EllipsisVertical, FileSpreadsheet, FileText, Folder, FolderInput, FolderKanban, FolderPlus, FolderUp, GraduationCap, Grid3X3, List, LoaderCircle, MonitorDown, Pencil, Plus, RefreshCw, Search, Server, Shapes, Settings, SlidersHorizontal, Sparkles, Star, Trash2, X } from "lucide-react";
 import { cardMenuShouldOpenUp } from "@/lib/cardMenuPlacement";
 import { useStartPageFileDrop } from "@/lib/useStartPageFileDrop";
-import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type DragEvent, type FormEvent, type ReactNode, type RefObject } from "react";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps, type DragEvent, type FormEvent, type ReactNode, type RefObject } from "react";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { modalHoldsKeys } from "@/lib/editorKeyTargets";
 import { useModalDialog } from "@/lib/useModalDialog";
@@ -96,6 +96,7 @@ import { UpdatePreview } from "@/components/UpdatePreview";
 import { useWhatsNew } from "@/lib/useWhatsNew";
 import { useAnnouncements } from "@/lib/useAnnouncements";
 import { TabPresenceNotice } from "@/components/TabPresenceNotice";
+import { reloadableComponent } from "@/lib/lazyPanel";
 import { SafeModeErrorBoundary } from "@/components/SafeModeErrorBoundary";
 import { duplicateName, type DuplicateNamePatterns } from "@/lib/duplicateName";
 import { findNewerRevision, openProjectShapesDatabase, PROJECT_SHAPE_RESOURCES_STORE_NAME, PROJECT_SHAPES_STORE_NAME } from "@/lib/projectShapesDb";
@@ -468,10 +469,10 @@ function loadEditorModule() {
   return editorModulePromise;
 }
 
-const LayerlingEditor = dynamic(() => loadEditorModule().then((editorModule) => editorModule.LayerlingEditor), {
-  ssr: false,
-  loading: () => <EditorLoadingSkeleton />,
-});
+const LayerlingEditor = reloadableComponent<NonNullable<ComponentProps<(typeof import("@/components/LayerlingEditor"))["LayerlingEditor"]>>>(
+  () => loadEditorModule().then((editorModule) => editorModule.LayerlingEditor),
+  (load) => dynamic(load, { ssr: false, loading: () => <EditorLoadingSkeleton /> }),
+);
 const knownProjectResourceKeys = new Map<string, Set<string>>();
 
 /**
