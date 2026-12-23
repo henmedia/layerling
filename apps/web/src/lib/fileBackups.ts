@@ -647,7 +647,7 @@ export async function writeBackupFile(folder: DirectoryHandle, fileName: string,
       const left = await file.getFile().then((found) => found, () => null);
       // Empty, or cut short by the drive: a copy that is no copy must not take one of the places kept. Another tab can
       // have made its copy under the same name in the same second: that one is whole, and stays.
-      if (left && (left.size === 0 || (badSize !== null && left.size === badSize && !(await holdsOtherBytes(left, data))))) {
+      if (left && (left.size === 0 || (badSize !== null && left.size === badSize && await isStartOf(left, data) && await isStill(file, left)))) {
         await folder.removeEntry(fileName).catch(() => undefined);
       }
     }
@@ -655,21 +655,30 @@ export async function writeBackupFile(folder: DirectoryHandle, fileName: string,
   }
 }
 
-/** Whether a file is certainly something else than the start of `data`, as a write of it cut short would be. */
-async function holdsOtherBytes(found: File, data: Blob | Uint8Array) {
+/**
+ * Whether a file is certainly the start of `data`, as a write of it cut short would be. One that cannot be read is not:
+ * the browser refuses to read a file that was replaced after it was opened, and then it is another tab's whole copy.
+ */
+async function isStartOf(found: File, data: Blob | Uint8Array) {
   const ours = data instanceof Blob ? data : new Blob([data as unknown as ArrayBuffer]);
-  if (found.size > ours.size) return true;
+  if (found.size > ours.size) return false;
   try {
     const step = 4 * 1024 * 1024;
     for (let at = 0; at < found.size; at += step) {
       const end = Math.min(found.size, at + step);
       const [there, here] = (await Promise.all([found.slice(at, end).arrayBuffer(), ours.slice(at, end).arrayBuffer()])).map((part) => new Uint8Array(part));
-      if (there.some((byte, index) => byte !== here[index])) return true;
+      if (there.byteLength !== here.byteLength || there.some((byte, index) => byte !== here[index])) return false;
     }
   } catch {
-    // It cannot be read: no copy to keep.
+    return false;
   }
-  return false;
+  return true;
+}
+
+/** Whether a file is the one looked at before: comparing a large one takes a while, and another tab can write meanwhile. */
+async function isStill(file: LylFileHandle, seen: File) {
+  const now = await file.getFile().catch(() => null);
+  return now !== null && now.size === seen.size && now.lastModified === seen.lastModified;
 }
 
 /** The names in the backup folder, and which of those `ours` picks out are empty files (a write that never ended). */

@@ -264,6 +264,35 @@ describe("gp33-16: two tabs write a copy of the same name in the same second", (
     }
   });
 
+  it("leaves a copy that cannot be read, or that changes while it is looked at", async () => {
+    const data = new Blob(["y".repeat(100)]);
+    // Replaced by the other tab after it was opened for the look: the browser refuses to read the old one.
+    const unreadable = { size: 40, lastModified: 1, slice: () => ({ arrayBuffer: () => Promise.reject(new DOMException("changed", "NotReadableError")) }) } as unknown as Blob;
+    // It answers with fewer bytes than it says it has.
+    const short = { size: 40, lastModified: 1, slice: () => new Blob(["y"]) } as unknown as Blob;
+    for (const left of [unreadable, short]) {
+      const { folder, files } = byteFolder({ cutTo: 40 });
+      const own = folder.getFileHandle.bind(folder);
+      folder.getFileHandle = async (name, wanted) => {
+        const handle = await own(name, wanted);
+        let looks = 0;
+        const getFile = handle.getFile.bind(handle);
+        return { ...handle, getFile: async () => ((looks += 1) === 2 ? left as File : getFile()) } as typeof handle;
+      };
+      await expect(writeBackupFile(folder, "Box.lyl", data)).rejects.toThrow();
+      expect([left === short, files.has("Box.lyl")]).toEqual([left === short, true]);
+    }
+    // Its own start when it was looked at, and the other tab's whole copy by the time it would go.
+    const { folder, files, afterClose } = byteFolder({ cutTo: 40 });
+    afterClose.push(() => {
+      const cut = files.get("Box.lyl")!;
+      const slice = cut.slice.bind(cut);
+      cut.slice = (...args) => { files.set("Box.lyl", new Blob(["the other tab's whole copy"])); return slice(...args); };
+    });
+    await expect(writeBackupFile(folder, "Box.lyl", data)).rejects.toThrow();
+    expect(await files.get("Box.lyl")?.text()).toBe("the other tab's whole copy");
+  });
+
   it("still takes out its own copy the drive cut short", async () => {
     for (const data of [new Blob(["y".repeat(100)]), new TextEncoder().encode("y".repeat(100))]) {
       const { folder, files } = byteFolder({ cutTo: 40 });
