@@ -13475,7 +13475,8 @@ export function LayerlingEditor({
       setNotice(t("lid.error.changed"));
       return { ok: false as const, message: t("lid.error.changed") };
     }
-    commitShapes(shapes, old.id, partsRemadeNote(next.last.message, { remade: 0, failed: null, insert: next.insert === "remade" ? next.insert : null, insertFailed: next.insertFailed }), undefined, amendNewest);
+    const said = partsRemadeNote(next.last.message, { remade: 0, failed: null, insert: next.insert === "remade" ? next.insert : null, insertFailed: next.insertFailed });
+    commitShapes(shapes, old.id, said, undefined, amendNewest);
     const made = next.last.result;
     if (!made.ok) return made;
     const notMade = next.insertFailed ? { insertNotMade: next.insertFailed } : {};

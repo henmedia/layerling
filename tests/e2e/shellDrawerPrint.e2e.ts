@@ -1,9 +1,12 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import { JSDOM } from "jsdom";
 import type { ShellSide, WorkplaneShape } from "@/types/layerling";
 import { SHELL_RAIL_KINDS } from "@/lib/shellRailLimits";
 import { LID_DEFAULTS, lidForSolid } from "@/lib/lidTool";
+import { meshExportFile } from "@/lib/meshExportFile";
+import { importedShapesFrom3mf } from "@/lib/threemfImport";
 import { printCheckOpenMeshes } from "@/lib/printCheck";
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
 import { drawerBench, type DrawerBench, type DrawerCase, type BenchBody } from "./drawerBench";
@@ -30,6 +33,8 @@ vi.mock("@/lib/brepKernel", async () => {
       })()),
   };
 });
+
+if (typeof globalThis.DOMParser === "undefined") (globalThis as unknown as { DOMParser: unknown }).DOMParser = new JSDOM("").window.DOMParser;
 
 const BOX = { id: "box", name: "Box", kind: "box", color: "#0098c7", x: 0, z: 0, size: 100, width: 100, depth: 70, height: 40, rotation: 0 } as WorkplaneShape;
 
@@ -80,6 +85,11 @@ describe("a drawer on rails as a printed part (PR #2985)", () => {
       const shape = asShape(bench.fitted(turnedBox(degrees, kind)).drawer);
       const step = await exportShapesToStep([shape]).catch((error: Error) => ({ exportedCount: 0, skipped: error.message }));
       expect({ exported: step.exportedCount, skipped: step.skipped }, `${kind} at ${degrees}`).toEqual({ exported: 1, skipped: [] });
+      const file = await meshExportFile([shape], "3mf", "Drawer");
+      expect(file.failed).toBe(0);
+      const read = importedShapesFrom3mf("Drawer.3mf", file.bytes.buffer.slice(file.bytes.byteOffset, file.bytes.byteOffset + file.bytes.byteLength) as ArrayBuffer).shapes;
+      expect(read).toHaveLength(1);
+      expect(printCheckOpenMeshes(read), `${kind} at ${degrees}, 3MF`).toEqual([]);
     }
   });
 

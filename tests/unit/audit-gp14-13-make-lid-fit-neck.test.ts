@@ -44,7 +44,7 @@ describe("audit gp14-13: make_lid with fitNeck merges undo step and rolls back f
     const changeLidBody = callback("changeLid");
     expect(changeLidBody).toMatch(/stillWanted:\s*\(\)\s*=>\s*boolean\s*=\s*\(\)\s*=>\s*true,\s*amendNewest\s*=\s*false/);
     expect(changeLidBody).toContain("return makeLid(given, targets, undefined, stillWanted, amendNewest);");
-    expect(changeLidBody).toContain("commitShapes(shapes, old.id, next.insert === \"remade\" ? `${next.last.message} ${t(\"status.insertRemade\")}` : next.last.message, undefined, amendNewest);");
+    expect(changeLidBody).toContain("commitShapes(shapes, old.id, said, undefined, amendNewest);");
   });
 
   it("make_lid threads amendNewest into changeLid only when fitBodyToNeck added a step, and rolls back fit on failure", () => {
