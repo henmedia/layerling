@@ -253,7 +253,17 @@ export function withUChannelLidsFollowing(before: readonly WorkplaneShape[], ask
   }, next);
 }
 
+/** The shapes taken away by `withoutShapesAndTheirLids`, in their order: those picked and the lids that go with their channels. */
+export function withTheirLids(shapes: readonly WorkplaneShape[], picked: ReadonlySet<string>): WorkplaneShape[] {
+  return shapes.filter((shape) => picked.has(shape.id) || goesWithChannel(shape, picked));
+}
+
+/** A lid belongs to its channel, unless it is locked. */
+function goesWithChannel(shape: WorkplaneShape, removed: ReadonlySet<string>) {
+  return Boolean(shape.bentTubeLid?.of && removed.has(shape.bentTubeLid.of) && !bodyLocked(shape));
+}
+
 /** The shapes without those removed, and without the lids of the channels removed: a lid belongs to its channel, unless it is locked. */
 export function withoutShapesAndTheirLids(shapes: WorkplaneShape[], removed: ReadonlySet<string>): WorkplaneShape[] {
-  return shapes.filter((shape) => !removed.has(shape.id) && !(shape.bentTubeLid?.of && removed.has(shape.bentTubeLid.of) && !bodyLocked(shape)));
+  return shapes.filter((shape) => !removed.has(shape.id) && !goesWithChannel(shape, removed));
 }
