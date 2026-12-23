@@ -547,24 +547,54 @@ export function closestPointsBetweenGeometries(
 function bodyWithCavities(runtime: ManifoldToplevel, body: ManifoldSolid, cavities: readonly ManifoldSolid[], created: ManifoldSolid[]): ManifoldSolid {
   let whole = body;
   for (const cavity of cavities) {
-    const mesh = cavity.getMesh();
-    let turned: ManifoldSolid;
-    try {
-      const triVerts = Uint32Array.from(mesh.triVerts);
-      for (let index = 0; index < triVerts.length; index += 3) {
-        const second = triVerts[index + 1];
-        triVerts[index + 1] = triVerts[index + 2];
-        triVerts[index + 2] = second;
-      }
-      turned = new runtime.Manifold(new runtime.Mesh({ numProp: mesh.numProp, vertProperties: mesh.vertProperties, triVerts }));
-    } finally {
-      disposeManifold(mesh);
-    }
+    const turned = turnedInsideOut(runtime, cavity);
     created.push(turned);
     whole = whole.subtract(turned);
     created.push(whole);
   }
   return whole;
+}
+
+/** The same surface facing the other way. */
+function turnedInsideOut(runtime: ManifoldToplevel, solid: ManifoldSolid): ManifoldSolid {
+  const mesh = solid.getMesh();
+  try {
+    const triVerts = Uint32Array.from(mesh.triVerts);
+    for (let index = 0; index < triVerts.length; index += 3) {
+      const second = triVerts[index + 1];
+      triVerts[index + 1] = triVerts[index + 2];
+      triVerts[index + 2] = second;
+    }
+    return new runtime.Manifold(new runtime.Mesh({ numProp: mesh.numProp, vertProperties: mesh.vertProperties, triVerts }));
+  } finally {
+    disposeManifold(mesh);
+  }
+}
+
+/**
+ * A mesh that is inside out as a whole, turned the right way round: its overlap with a neighbour was not found, and one
+ * with two or more cavities came apart into those, with gaps to the cavities. It is one when it holds less than nothing
+ * and whatever faces outward lies in a skin that faces inward; a loose shell turned inside out beside sound bodies
+ * leaves the mesh as it is.
+ */
+function rightWayRound(runtime: ManifoldToplevel, solid: ManifoldSolid, created: ManifoldSolid[]): ManifoldSolid {
+  if (!(solid.volume() < 0)) return solid;
+  const components = solid.decompose();
+  try {
+    const pieces = components.filter(hasThickness);
+    const inward = pieces.filter((piece) => piece.volume() < 0).map(boxOf);
+    const inSkin = pieces.every((piece) => {
+      if (piece.volume() < 0) return true;
+      const box = boxOf(piece);
+      return inward.some((outer) => [0, 1, 2].every((k) => outer.min[k] <= box.min[k] + 1e-9 && outer.max[k] >= box.max[k] - 1e-9));
+    });
+    if (!inSkin) return solid;
+  } finally {
+    components.forEach(disposeManifold);
+  }
+  const turned = turnedInsideOut(runtime, solid);
+  created.push(turned);
+  return turned.status() === "NoError" ? turned : solid;
 }
 
 /** A corner of a solid's mesh, or null when it has none. */
@@ -686,6 +716,7 @@ export async function checkClearance(source: readonly WorkplaneShape[], given: P
       if (!solid) continue;
       created.push(solid);
       if (solid.status() !== "NoError" || solid.numTri() === 0) continue;
+      solid = rightWayRound(runtime, solid, created);
       const centers = options.plateCenters;
       let plate = 0;
       if (centers && centers.length > 1) {
