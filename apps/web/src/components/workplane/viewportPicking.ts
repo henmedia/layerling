@@ -54,11 +54,6 @@ export function pointerRayFor(state: PickRayState, clientX: number, clientY: num
   return state.raycaster.ray;
 }
 
-/**
- * The body under the pointer, as a click means it: only surfaces count, a body
- * cut away by the section view does not, and neither do image plates or
- * previews. A press that just misses still finds the body next to it.
- */
 /** Number of unselected depth-bias steps (matches UNSELECTED_DEPTH_BIAS_LEVELS in viewportShapeObjects.ts). */
 const FLUSH_DEPTH_BIAS_LEVELS = 4;
 
@@ -70,6 +65,11 @@ function drawnDepthBias(entry: THREE.Intersection): { biased: boolean; units: nu
   return { biased: true, units: material.polygonOffsetUnits };
 }
 
+/**
+ * The body under the pointer, as a click means it: only surfaces count, a body
+ * cut away by the section view does not, and neither do image plates or
+ * previews. A press that just misses still finds the body next to it.
+ */
 /**
  * The hits as a press means them: among surfaces met at one spot a hole first (#774), then a preferred body (#484)
  * that is actually drawn at the selected step (not one yielded behind another selected body), then the smaller one,
@@ -98,17 +98,19 @@ function inPressOrder(
     const tied = hits.slice(start, end);
     if (tied.length > 1) {
       const biases = tied.map(drawnDepthBias);
-      const anyBiased = biases.some((bias) => bias.biased);
-      const multiPreferred = preferIds.length > 1;
-      if (multiPreferred && !anyBiased && flushRanks === undefined) {
-        flushRanks = flushDepthRanks(shapes, new Set(preferIds), FLUSH_DEPTH_BIAS_LEVELS);
-      }
+      // A selected body behind a smaller selected one is drawn with its own step (0 or more), not the selected one (-1).
+      // One drawn without any step (the flicker setting, a preview) is asked for in the ranks themselves.
+      const yields = (id: string, { biased, units }: { biased: boolean; units: number }) => {
+        if (preferIds.length < 2) return false;
+        if (biased) return units >= 0;
+        flushRanks ??= flushDepthRanks(shapes, new Set(preferIds), FLUSH_DEPTH_BIAS_LEVELS);
+        return (flushRanks.get(id) ?? 0) >= FLUSH_DEPTH_BIAS_LEVELS;
+      };
       const ranks = new Map(tied.map((entry, idx) => {
         const id = entry.object.userData.shapeId as string;
         const found = lookup(id);
         const shape = found?.shape;
-        const preferred = preferIds.includes(id)
-          && (!multiPreferred || (anyBiased ? biases[idx].units < 0 : (flushRanks?.get(id) ?? 0) < FLUSH_DEPTH_BIAS_LEVELS));
+        const preferred = preferIds.includes(id) && !yields(id, biases[idx]);
         return [
           entry,
           [

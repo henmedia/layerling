@@ -180,4 +180,19 @@ describe("Audit gp33-17: viewportPicking agrees with flush-face depth order", ()
     // Just 2 px outside the shared edge: direct ray misses, ring ray (6 px) hits both plate and hole at equal distance.
     expect(pickShapeAt(state, shapes, missX + 1, 200, "mouse", ["plate"])).toBe("hole");
   });
+
+  it("a selected body drawn without a step of its own keeps the press, whatever step the body beside it has", () => {
+    // "big" and "far" are selected and touch nothing smaller that is selected; "inlay" lies flush in "big" and is drawn
+    // with a step. A preview draws "big" without one: that says nothing about its place, the ranks do.
+    const big = box("big", 100, 20, 100);
+    const inlay = box("inlay", 10, 20, 10);
+    const far = box("far", 10, 20, 10, { x: 200 });
+    const shapes = [big, inlay, far];
+    const state = buildMockScene(shapes, ["big", "far"]);
+    const drawnInlay = state.shapeLayer.children[1] as THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
+    drawnInlay.material.polygonOffset = true;
+    drawnInlay.material.polygonOffsetUnits = 1;
+    expect(pickShapeAt(state, shapes, 200, 200, "mouse", ["big", "far"])).toBe("big");
+    expect(pickShapeIdAt(state, 200, 200)).toBe("big");
+  });
 });
