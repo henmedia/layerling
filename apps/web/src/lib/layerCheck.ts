@@ -508,8 +508,11 @@ export function checkLayersOfSolid(
   let findingNumber = 0;
   const findings: Finding[] = [...extra];
   const ownerOf = (point: ClearanceVec3, among: readonly LayerCheckOwner[] = owners) => {
-    const inside = among.filter(({ box }) => point.every((value, axis) => value >= box.min[axis] - 0.5 && value <= box.max[axis] + 0.5));
-    const pool = inside.length ? inside : among;
+    const holding = (some: readonly LayerCheckOwner[]) => some.filter(({ box }) => point.every((value, axis) => value >= box.min[axis] - 0.5 && value <= box.max[axis] + 0.5));
+    const inside = holding(among);
+    // None of those a line may name is there: then any object that is, before one further off.
+    const others = inside.length || among === owners ? inside : holding(owners);
+    const pool = others.length ? others : among;
     if (!pool.length) return null;
     const size = ({ box }: LayerCheckOwner) => (box.max[0] - box.min[0]) * (box.max[1] - box.min[1]) * (box.max[2] - box.min[2]);
     const distance = ({ box }: LayerCheckOwner) => Math.hypot(...point.map((value, axis) => Math.max(box.min[axis] - value, 0, value - box.max[axis])));

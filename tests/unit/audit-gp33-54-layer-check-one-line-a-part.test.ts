@@ -93,6 +93,9 @@ describe("Audit gp33-54: the print analysis has a line for each part, however cl
     // A group with a cube on either side of the frame: its box holds the pin, and is larger than the frame's.
     const around = Manifold.compose([cube.translate([-30, 0, 0]), cube.translate([50, 0, 25])]);
     for (const other of [far, around]) expect(lines(kernel, { group, other }, ["smallIsland"]).map(({ partName }) => partName)).toEqual(["group"]);
+    // The loose piece carries another object and is one part with it, higher than the frame: still the group's pin.
+    const table = Manifold.cube([8, 8, 8]).translate([10.5, 8, 10.5]);
+    expect(lines(kernel, { group, table }, ["smallIsland"]).map(({ partName }) => partName)).toEqual(["group"]);
     // A pin that is an object of its own is named by itself.
     expect(lines(kernel, { frame, pin, far }, ["smallIsland"]).map(({ partName }) => partName)).toEqual(["pin"]);
   });
