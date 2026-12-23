@@ -18837,6 +18837,12 @@ html[data-theme="dark"] .theme-check {
     --toolbar-scale: min(1, var(--bar-scale));
   }
 
+  /* Taller than the view even in columns, the bar's last buttons were out of reach: its buttons get as small as the
+     height asks for (measured in useViewBarTwoColumns). */
+  .workplane-stage > .camera-controls:not(.measure-bar) {
+    --toolbar-scale: min(var(--bar-scale), var(--view-bar-fit, 2));
+  }
+
   .workplane-stage:has(> .camera-controls[data-two-columns="true"]:not(.collapsed):not(.measure-bar):not([style*="left"])) > .shape-inspector:not(.floating) {
     right: 4px;
     left: calc((26px + 88px * var(--bar-scale)) / var(--toolbar-scale));
