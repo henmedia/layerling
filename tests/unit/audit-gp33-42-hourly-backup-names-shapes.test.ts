@@ -5,6 +5,8 @@ import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useShapesLeftOut } from "@/lib/useShapesLeftOut";
+import { emptyBackupNotice, unreadableLibraryName } from "@/lib/backupNotices";
+import { setLanguage } from "@/lib/i18n";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -103,7 +105,7 @@ describe("Audit gp33-42: the hourly backup names the custom shapes it left out",
     ["s0", "s1", "s2"].forEach((id) => store.deleted.add(id));
     expect(await shapesForHourlyBackup()).toEqual({ entries: [], leftOut: [] });
     store.closed = true;
-    expect(await shapesForHourlyBackup()).toEqual({ entries: [], leftOut: [{ id: "whole-library", name: "Custom shapes (The shape library could not be opened.)" }] });
+    expect(await shapesForHourlyBackup()).toEqual({ entries: [], leftOut: [{ id: "whole-library", name: "" }] });
   });
 
   it("says it once per shape, waits for the start page and leaves a notice with a button alone", () => {
@@ -133,6 +135,33 @@ describe("Audit gp33-42: the hourly backup names the custom shapes it left out",
     show(false);
     show(true);
     expect(told).toHaveLength(2);
+  });
+
+  it("names the whole library in the language shown when it is told", async () => {
+    const told: string[] = [];
+    let note: ReturnType<typeof useShapesLeftOut> = () => undefined;
+    const Page = ({ tellNow }: { tellNow: boolean }) => {
+      note = useShapesLeftOut(tellNow, (notice) => told.push(notice));
+      return null;
+    };
+    root = createRoot(document.createElement("div"));
+    act(() => root!.render(createElement(Page, { tellNow: false })));
+    act(() => note([{ id: "whole-library", name: "" }, { id: "s0", name: "Box" }]));
+    await act(async () => { await setLanguage("de", false); });
+    try {
+      act(() => root!.render(createElement(Page, { tellNow: true })));
+      expect(told).toHaveLength(1);
+      expect(told[0]).toMatch(/^2 ließen sich nicht lesen und fehlen in der Sicherung: Eigene Formen \(.+\); Box$/);
+      expect(told[0]).not.toContain("shape library");
+    } finally {
+      await act(async () => { await setLanguage("en", false); });
+    }
+  });
+
+  it("is said by Back up all as well, also when there is nothing else to back up", () => {
+    expect(emptyBackupNotice([unreadableLibraryName()])).toBe("1 could not be read and are missing from the backup: Custom shapes (The shape library could not be opened.)");
+    const page = readFileSync(resolve(process.cwd(), "apps/web/src/app/page.tsx"), "utf8");
+    expect(page).toMatch(/customShapesBackupEntries\(unreadableShapes\)\.catch\(\(\) => \{\s+unreadableShapes\.push\(unreadableLibraryName\(\)\);\s+return \[\];/);
   });
 
   it("is told by the hourly backup once its ZIP is written, not when it is held back or fails", () => {

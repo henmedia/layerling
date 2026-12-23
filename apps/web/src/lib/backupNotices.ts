@@ -1,5 +1,10 @@
 import { t, tPlural } from "@/lib/i18n";
 
+/** What stands for the custom shapes in `notice.backupSkipped` when their library cannot be read as a whole. */
+export function unreadableLibraryName() {
+  return `${t("myShapes.title")} (${t("error.libraryOpen")})`;
+}
+
 /** A backup that holds nothing: the shapes that could not be read are named, and a list the server cut short is said. */
 export function emptyBackupNotice(unreadable: readonly string[], truncated = false) {
   const parts = [

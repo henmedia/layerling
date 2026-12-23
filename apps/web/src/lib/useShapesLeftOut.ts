@@ -1,8 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { unreadableLibraryName } from "@/lib/backupNotices";
 import { t } from "@/lib/i18n";
 import { customShapesBackupEntries } from "@/lib/myShapes";
+
+/** Stands for the whole library; its words come when it is told, in the language shown then. */
+const WHOLE_LIBRARY = "whole-library";
 
 /** The custom shapes for the hourly backup and what is missing among them: single shapes, or the library as a whole. */
 export async function shapesForHourlyBackup() {
@@ -10,7 +14,7 @@ export async function shapesForHourlyBackup() {
   try {
     return { entries: await customShapesBackupEntries([], leftOut), leftOut };
   } catch {
-    return { entries: [], leftOut: [{ id: "whole-library", name: `${t("myShapes.title")} (${t("error.libraryOpen")})` }] };
+    return { entries: [], leftOut: [{ id: WHOLE_LIBRARY, name: "" }] };
   }
 }
 
@@ -21,12 +25,13 @@ export async function shapesForHourlyBackup() {
  */
 export function useShapesLeftOut(tellNow: boolean, tell: (notice: string) => void) {
   const toldRef = useRef(new Set<string>());
-  const [waiting, setWaiting] = useState<string[]>([]);
+  const [waiting, setWaiting] = useState<Array<{ id: string; name: string }>>([]);
   const tellRef = useRef(tell);
   tellRef.current = tell;
   useEffect(() => {
     if (!tellNow || waiting.length === 0) return;
-    tellRef.current(t("notice.backupSkipped", { count: waiting.length, names: waiting.join("; ") }));
+    const names = waiting.map((shape) => (shape.id === WHOLE_LIBRARY ? unreadableLibraryName() : shape.name));
+    tellRef.current(t("notice.backupSkipped", { count: names.length, names: names.join("; ") }));
     setWaiting([]);
   }, [tellNow, waiting]);
   /** What a backup that is written had to leave out. */
@@ -34,6 +39,6 @@ export function useShapesLeftOut(tellNow: boolean, tell: (notice: string) => voi
     const fresh = leftOut.filter((shape) => !toldRef.current.has(shape.id));
     if (fresh.length === 0) return;
     fresh.forEach((shape) => toldRef.current.add(shape.id));
-    setWaiting((names) => [...names, ...fresh.map((shape) => shape.name)]);
+    setWaiting((shapes) => [...shapes, ...fresh]);
   }, []);
 }

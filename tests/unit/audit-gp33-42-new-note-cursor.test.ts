@@ -1,12 +1,14 @@
 // @vitest-environment jsdom
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { act, createElement, type ComponentProps } from "react";
+import * as THREE from "three";
+import { act, createElement, useEffect, useRef, useState, type ComponentProps } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { NoteOverlay } from "@/components/workplane/ViewportOverlays";
+import { NoteOverlay, syncNoteOverlay, type NoteOverlayState, type ThreeState } from "@/components/workplane/ViewportOverlays";
 import { keepFocusFromPress } from "@/lib/blurActiveTextField";
 import { useEditorNotes } from "@/lib/useEditorNotes";
+import { useNewNoteInView } from "@/lib/useNewNoteInView";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import type { WorkplaneNote } from "@/types/layerling";
 
@@ -53,7 +55,8 @@ describe("Audit gp33-42: a new note has the cursor at once", () => {
     expect(start).toBeGreaterThan(0);
     const press = viewport.slice(start, viewport.indexOf("onNoteModeChange?.(false);", start));
     expect(press).toMatch(/const placed = anchor \? onNoteAdd\?\.\(anchor\) : null;\s+if \(placed\) \{[^}]*setEditingNoteId\(placed\);\s+keepFocusFromPress\(\);/);
-    expect(source("apps/web/src/components/SketchWorkspace.tsx")).toMatch(/setEditingNoteId\(onAddNote!\(notePoint\)\);\s+keepFocusFromPress\(\);/);
+    expect(source("apps/web/src/components/SketchWorkspace.tsx")).toMatch(/const placed = onAddNote!\(notePoint\);\s+setEditingNoteId\(placed\);\s+if \(placed\) keepFocusFromPress\(\);/);
+    expect(viewport).toContain("useNewNoteInView(threeRef, notes, notesVisible, editingNoteId, noteOverlayRef, setNoteOverlay);");
   });
 
   it("keeps the mousedown of that press from taking the cursor away, and of that press only", () => {
@@ -65,8 +68,54 @@ describe("Audit gp33-42: a new note has the cursor at once", () => {
     expect(press()).toBe(false);
     keepFocusFromPress();
     expect(press()).toBe(true);
+    // A second one without a press before it, as a script or a pen sends it, is not held.
+    expect(press()).toBe(false);
+    // On a touch screen the press may have no mousedown at all: the next press ends it.
+    keepFocusFromPress();
     host.dispatchEvent(new Event("pointerdown", { bubbles: true }));
     expect(press()).toBe(false);
+  });
+
+  it("has the field of the 3D view up and the cursor in it before the browser goes on after the press", async () => {
+    const camera = new THREE.PerspectiveCamera(45, 4 / 3, 0.1, 6000);
+    camera.position.set(0, 0, 50);
+    const state = {
+      camera, scene: new THREE.Scene(), shapeLayer: new THREE.Group(), shapeRecords: new Map(),
+      renderer: { domElement: { getBoundingClientRect: () => ({ left: 0, top: 0, width: 800, height: 600 }) }, getSize: (size: THREE.Vector2) => size.set(800, 600) },
+    } as unknown as ThreeState;
+    const nothing = () => undefined;
+    const View = () => {
+      const [notes, setNotes] = useState<WorkplaneNote[]>([{ id: "a", text: "First", x: 0, y: 0, z: 0 }]);
+      const [editingId, setEditingId] = useState<string | null>(null);
+      const [shown, setShown] = useState<NoteOverlayState | null>(null);
+      const stateRef = useRef<ThreeState | null>(state);
+      const shownRef = useRef<NoteOverlayState | null>(null);
+      useNewNoteInView(stateRef, notes, true, editingId, shownRef, setShown);
+      // As the view does it for every change of the notes.
+      useEffect(() => syncNoteOverlay(state, notes, true, shownRef, setShown), [notes]);
+      return createElement("div", { id: "view", onPointerDown: () => {
+        setNotes((before) => [...before, { id: "b", text: "", x: 1, y: 0, z: 0 }]);
+        setEditingId("b");
+      } }, shown && createElement(NoteOverlay, {
+        overlay: shown, editingId, workspace: DEFAULT_WORKPLANE_WORKSPACE,
+        onPinPointerDown: nothing, onPinPointerMove: nothing, onPinPointerUp: nothing, onToggle: nothing, onTextChange: nothing, onTextCommit: nothing,
+        onRemove: nothing, onEditingIdChange: nothing, onPointChange: nothing, pointCardOffset: { x: 0, y: 0 }, pointCardOffsets: {}, onPointCardOffsetChange: nothing,
+      }));
+    };
+    act(() => root.render(createElement(View)));
+    expect(host.querySelectorAll(".note-text")).toHaveLength(1);
+    const flags = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean };
+    flags.IS_REACT_ACT_ENVIRONMENT = false;
+    try {
+      host.querySelector("#view")!.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+      // Only what is still part of the press runs here: no timer, no task.
+      for (let index = 0; index < 5; index += 1) await Promise.resolve();
+      const fields = host.querySelectorAll(".note-text");
+      expect(fields).toHaveLength(2);
+      expect(document.activeElement).toBe(fields[1]);
+    } finally {
+      flags.IS_REACT_ACT_ENVIRONMENT = true;
+    }
   });
 
   it("left without a word typed, adds no step, and the first text is still one step with the note", () => {

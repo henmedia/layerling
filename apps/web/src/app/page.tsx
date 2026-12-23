@@ -141,7 +141,7 @@ import { backupUrgency, BACKUP_STORE_LIMIT_BYTES, daysBetween, DEFAULT_FILE_BACK
 import { backupDoneKey, backupShareFile, downloadBackup, pngDataUrl, shareBackupFile, type BackupShareResult, projectThumbnailBlob, projectThumbnailPngBytes, serverCustomShapesBackupEntries, writeServerBackup } from "@/lib/backupDownload";
 import { csvSeparator, designListCsv } from "@/lib/designList";
 import { shareFileBackupChanges } from "@/lib/fileBackupsAcrossTabs";
-import { emptyBackupNotice, restoredShapesNotice } from "@/lib/backupNotices";
+import { emptyBackupNotice, restoredShapesNotice, unreadableLibraryName } from "@/lib/backupNotices";
 import { shapesForHourlyBackup, useShapesLeftOut } from "@/lib/useShapesLeftOut";
 import { customShapesBackupEntries, restoreCustomShapesFromBackup } from "@/lib/myShapes";
 import { SHARED_PROJECTS_ENDPOINT } from "@/lib/sharedProjectsEndpoint";
@@ -3979,7 +3979,10 @@ export default function Home() {
       return;
     }
     const unreadableShapes: string[] = [];
-    const shapeEntries = scope ? [] : await customShapesBackupEntries(unreadableShapes).catch(() => []);
+    const shapeEntries = scope ? [] : await customShapesBackupEntries(unreadableShapes).catch(() => {
+      unreadableShapes.push(unreadableLibraryName());
+      return [];
+    });
     const shapeCount = Math.max(0, shapeEntries.length - 1);
     if (designs.length === 0 && shapeCount === 0) {
       setDashboardNotice(emptyBackupNotice(unreadableShapes));

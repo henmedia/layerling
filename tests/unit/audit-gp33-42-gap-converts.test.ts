@@ -55,6 +55,21 @@ describe("Audit gp33-42: ticking the gap box converts the numbers, the pieces st
     }
   });
 
+  it("keeps a row's 0 along X in the grid, and gives the old numbers back from there", () => {
+    for (const row of [{ spacingX: 0, spacingY: 25, spacingZ: 0 }, { spacingX: 0, spacingY: 0, spacingZ: 12 }]) for (const mode of ["row", "circle"] as const) {
+      const before: ArraySettings = { ...BASE, ...row, mode };
+      const gaps = arrayPatched(before, { gap: true }, size);
+      expect(gaps.spacingX).toBe(0);
+      const grid = arrayPatched(gaps, { mode: "grid" }, size);
+      expect(places(grid)).toEqual(places({ ...before, mode: "grid" }));
+      expect(numbers(arrayPatched(grid, { gap: false }, size))).toEqual(numbers(before));
+      expect(numbers(arrayPatched(gaps, { gap: false }, size))).toEqual(numbers(before));
+      // A gap typed there counts as one, and a row whose last number goes to 0 has its pieces touching along X, as ever.
+      expect(arrayWithGap(arrayPatched(grid, { spacingX: 2 }, size), SIZE).spacingX).toBe(46.6);
+      expect(arrayWithGap(arrayPatched(gaps, { mode: "row", spacingY: 0, spacingZ: 0 }, size), SIZE)).toMatchObject({ spacingX: 44.6, spacingY: 0, spacingZ: 0 });
+    }
+  });
+
   it("shows an overlap with the opposite sign, and takes a number typed for it as any other", () => {
     expect(arrayPatched({ ...BASE, spacingX: 50, spacingZ: -3 }, { gap: true }, size).spacingZ).toBe(7);
     const stairs = arrayPatched({ ...BASE, spacingX: 50, spacingZ: 3 }, { gap: true }, size);

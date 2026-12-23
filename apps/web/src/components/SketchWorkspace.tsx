@@ -2156,8 +2156,9 @@ export function SketchWorkspace({
     if (notePoint) {
       event.preventDefault();
       event.stopPropagation();
-      setEditingNoteId(onAddNote!(notePoint));
-      keepFocusFromPress();
+      const placed = onAddNote!(notePoint);
+      setEditingNoteId(placed);
+      if (placed) keepFocusFromPress();
       return;
     }
     // With Cruise on, a left-click anywhere places the carried shape there (Discussion #2526).

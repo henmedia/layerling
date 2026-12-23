@@ -37,8 +37,9 @@ export type ArraySettings = {
   /**
    * With `gap`: the way a spacing runs whose number does not say it. A gap has the sign of its way, so pieces that touched
    * or overlapped when the box was ticked have none of their own (`arrayPatched`); a number typed anew says its way again.
+   * 0: a row did not move along it, and a grid keeps it so.
    */
-  gapRuns?: Partial<Record<ArraySpacing, 1 | -1>>;
+  gapRuns?: Partial<Record<ArraySpacing, 1 | 0 | -1>>;
   /** Row: centre to centre along X, Y and Z (up) at once; negative runs the other way. */
   spacingX: number;
   spacingY: number;
@@ -281,7 +282,7 @@ export function arrayWithGap<T extends Pick<ArraySettings, "mode" | "spacingX" |
   const step = (key: ArraySpacing) => {
     const gap = settings[key] ?? 0;
     const run = settings.gapRuns?.[key];
-    return run ? gap + run * size[SPACING_AXIS[key]] : gapStep(gap, size[SPACING_AXIS[key]]);
+    return run !== undefined ? gap + run * size[SPACING_AXIS[key]] : gapStep(gap, size[SPACING_AXIS[key]]);
   };
   const layerSpacing = step("layerSpacing");
   // A circle places its pieces itself; only its layers stand a distance apart.
@@ -295,7 +296,7 @@ export function arrayWithGap<T extends Pick<ArraySettings, "mode" | "spacingX" |
   return {
     ...settings,
     gap: false,
-    spacingX: moves("spacingX") || none ? step("spacingX") : 0,
+    spacingX: none ? gapStep(0, size.x) : moves("spacingX") ? step("spacingX") : 0,
     spacingY: moves("spacingY") ? step("spacingY") : 0,
     spacingZ: moves("spacingZ") ? step("spacingZ") : 0,
   };
@@ -327,11 +328,15 @@ function arrayGapSwitched(settings: ArraySettings, size: ArrayPieceSize): ArrayS
     if (gap * run <= 0) gapRuns[key] = run;
     return gap;
   };
+  const staysAtZero = (key: ArraySpacing) => {
+    gapRuns[key] = 0;
+    return 0;
+  };
   // A row's axis the row does not move along stays at 0. X does move at 0 in a grid, where the columns lie on each other.
   const still = settings.mode !== "grid" && Boolean(settings.spacingY || settings.spacingZ);
   return {
     ...settings, gap: true, gapRuns,
-    spacingX: settings.spacingX || !still ? gapOf("spacingX") : 0,
+    spacingX: settings.spacingX || !still ? gapOf("spacingX") : staysAtZero("spacingX"),
     spacingY: settings.spacingY ? gapOf("spacingY") : 0,
     spacingZ: settings.spacingZ ? gapOf("spacingZ") : 0,
     rowSpacing: gapOf("rowSpacing"), layerSpacing: gapOf("layerSpacing"),
