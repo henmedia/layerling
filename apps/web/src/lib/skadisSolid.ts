@@ -401,7 +401,12 @@ function buildSkadisHolderSolid(cad: OcctKernel, own: OwnShape, fields: SkadisCa
     const across = fields.width / 2 + HOLDER_CUT_REACH;
     // On a shallow cup the middle lies in the snap lock's back, whose skin the cut would open.
     const from = fields.lock ? Math.max(fields.middle, fields.plateBack + fields.back) : fields.middle;
-    for (const notch of fields.notches) cutters.push(notchCutter(cad, own, notch, height, notch.side === "front" ? [from, fields.front + HOLDER_CUT_REACH] : [0, across]));
+    for (const notch of fields.notches) {
+      // The skin that would stay beside the plate goes as well (skadisCupNotchBeside).
+      const start = notch.side === "front" && fields.beside ? fields.beside.from : from;
+      const cutter = notchCutter(cad, own, notch, height, notch.side === "front" ? [start, fields.front + HOLDER_CUT_REACH] : [0, across]);
+      cutters.push(start < from ? own(cad.cut(cutter, box(-fields.half, fields.half, -HOLDER_CUT_REACH, height + 1000, fields.plateBack - HOLDER_CUT_REACH, fields.plateBack + fields.back))) : cutter);
+    }
   } else if (fields.room) {
     const { room, dividers } = fields;
     /** A room up to the rim, less the dividers that stand in it. */

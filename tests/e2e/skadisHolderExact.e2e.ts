@@ -85,6 +85,8 @@ const cups: Options[] = [
   { width: 60, holder: 5, skadisWall: 8 },
   { skadisSnapLock: true, skadisNotchFront: true },
   { skadisSnapLock: true, width: 30, holder: 6, skadisNotchFront: true },
+  // Its front notch takes the skin beside the plate too (skadisCupNotchBeside).
+  { skadisSnapLock: true, width: 30, height: 40, holder: 5.8, skadisWall: 1.6, skadisNotchFront: true, skadisNotchWidth: 20 },
   { skadisSnapLock: true, width: 100, holder: 5, skadisWall: 1 },
   { skadisSnapLock: true, width: 100, height: 70, holder: 40, skadisHookMarks: "PH-/HPP", skadisRound: 0.6 },
 ];

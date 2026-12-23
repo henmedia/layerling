@@ -9,6 +9,7 @@ import {
   SKADIS_PITCH,
   SKADIS_SLOT_HEIGHT,
   SKADIS_SLOT_WIDTH,
+  skadisCupNotchBeside,
   skadisCupPlateWidth,
   skadisDepthForHolder,
   skadisDividerPlan,
@@ -203,6 +204,29 @@ describe("the snap lock on the Nordic Box and Cup (Discussion #2921)", () => {
       expect(skadisHolderDepth(shape.depth!, 0.2)).toBeCloseTo(holder, 9);
     }
   }, 30_000);
+
+  it("leaves no skin of the wall standing in the front notch of a very shallow cup", () => {
+    // The lock's back reaches past the middle of such a cup: 0.1 to 0.7 mm of its wall stayed beside the plate.
+    let mended = 0;
+    for (const width of [26, 30, 34, 44]) for (const holder of [5, 5.5, 5.8, 6.2, 7]) for (const skadisWall of [0.8, 1.6]) {
+      const options = part("cup", { width, height: 40, holder, skadisWall, skadisNotchFront: true, skadisNotchWidth: 20, skadisNotchDepth: 20 });
+      const label = JSON.stringify([width, holder, skadisWall]);
+      const beside = skadisCupNotchBeside(options);
+      const body = solid(createSkadisGeometry(options));
+      expect(body.decompose(), label).toHaveLength(1);
+      if (!beside) continue;
+      mended += 1;
+      const half = skadisCupPlateWidth(width, 0.2, true) / 2;
+      const across = skadisNotches(options)[0].width / 2;
+      const front = options.depth! / 2;
+      const from = front - holder / 2 + HAIR;
+      for (const side of [-1, 1]) {
+        const opening = runtime.Manifold.cube([across - half - 2 * HAIR, 5, front - from]).translate([side > 0 ? half + HAIR : -across + HAIR, 34, from]);
+        expect(body.intersect(opening).volume(), label).toBeLessThan(1e-3);
+      }
+    }
+    expect(mended).toBeGreaterThan(3);
+  });
 
   it("ends a cup with walls thicker than it is deep at its front, with the lock and without", () => {
     for (const skadisSnapLock of [true, false])

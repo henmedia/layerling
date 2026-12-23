@@ -2573,8 +2573,35 @@ function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptio
     body = keep(body.subtract(hollow));
     const cuts = notchCuts(front, middle);
     if (cuts.length > 0) body = keep(body.subtract(keep(Manifold.union(cuts))));
+    const beside = skadisCupNotchBeside(options);
+    if (beside) {
+      const { width: across, depth: down, radius } = beside.notch;
+      const ring = roundedRectangle(-across / 2, height - down, across / 2, height + across + 1, [radius, radius, 0, 0]);
+      const cut = keep(keep(Manifold.extrude([ring], beside.to + 0.01 - beside.from)).translate([0, 0, beside.from]));
+      body = keep(body.subtract(keep(cut.subtract(plate))));
+    }
   }
   return locked(keep(Manifold.union([body, ...hooks()])));
+}
+
+/**
+ * What a very shallow cup with the snap lock (some 5 to 6 mm deep) has its front notch cut besides: the lock's back
+ * reaches past the cup's middle there, so the notch starts in front of that back, and beside the plate a skin of the
+ * cup's back wall, down to 0.1 mm thin, stayed standing in the opening. Only where that skin is thinner than any wall
+ * may be: from the cup's middle to where the notch starts, beside the plate. Null for every other cup.
+ */
+export function skadisCupNotchBeside(options: SkadisBodyOptions): { notch: SkadisNotch; from: number; to: number } | null {
+  const plan = skadisPartPlan(options);
+  if (plan.part !== "cup" || !plan.snapLock) return null;
+  const from = plan.plateBack + plan.holder / 2;
+  const to = plan.plateBack + plan.back;
+  const notch = skadisNotches(options).find((entry) => entry.side === "front");
+  const half = plan.backWidth / 2;
+  const across = plan.width / 2 - plan.wall;
+  if (!notch || from >= to || notch.width / 2 <= half || across <= half) return null;
+  // The cup's inside beside the plate: the skin is thinnest there.
+  const inside = from + (plan.holder / 2 - plan.wall) * Math.sqrt(1 - (half / across) ** 2);
+  return inside < to && to - inside < MIN_SKADIS_WALL ? { notch, from, to } : null;
 }
 
 /** A ring counter-clockwise, as Manifold wants its outlines. */
@@ -3392,7 +3419,7 @@ export function skadisCadHolder(shape: SkadisGeometryOptions & { skadisRound?: n
   const common = { width, height, plateBack, back, front, wall, floor, hooks, fillets, round: rounded, lock, notches };
   if (plan.part === "cup") {
     const inner = width / 2 - wall >= 0.25 && holder / 2 - wall >= 0.25 ? { rx: width / 2 - wall, rz: holder / 2 - wall } : null;
-    return { part: "cup" as const, ...common, middle: plateBack + holder / 2, rx: width / 2, rz: holder / 2, half: plan.backWidth / 2, inner };
+    return { part: "cup" as const, ...common, middle: plateBack + holder / 2, rx: width / 2, rz: holder / 2, half: plan.backWidth / 2, inner, beside: skadisCupNotchBeside(shape) };
   }
   const sized = skadisRaised(shape, plan);
   const label = skadisHasLabel(sized) ? skadisLabelPlan(sized) : null;
