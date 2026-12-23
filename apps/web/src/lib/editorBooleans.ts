@@ -1662,15 +1662,18 @@ function suffersFrom(shape: WorkplaneShape, dents: readonly Cuboid[]) {
 /** The solids of the shapes that are no building part, kept while withWholeArchParts joins the same body another way. */
 let solidsKept: Map<WorkplaneShape, ManifoldSolid> | null = null;
 
-/** The faces of the shapes near the `areas`, as the kernel takes them: a sphere of its own has others than the drawn one. */
+/**
+ * The faces of the shapes near the `areas`, as the kernel takes them: its own sphere has others than the drawn one, and an
+ * open mesh was closed on the way in. So the solid the join was made with is asked (solidsKept), where there is one.
+ */
 function facesNear(runtime: ManifoldToplevel, shapes: readonly WorkplaneShape[], areas: readonly Cuboid[], created: ManifoldSolid[]) {
   const faces = facePlanes(areas);
   for (const shape of shapes) {
     const box = meshAabb(shape);
     if (!areas.some((area) => cuboidsTouch(box, area))) continue;
-    const primitive = shape.kind === "archPart" ? null : primitiveManifoldForShape(runtime, shape, created);
-    if (primitive) {
-      const mesh = primitive.getMesh();
+    const solid = shape.kind === "archPart" ? null : solidsKept?.get(shape) ?? primitiveManifoldForShape(runtime, shape, created);
+    if (solid) {
+      const mesh = solid.getMesh();
       try {
         eachTriangleNear(mesh.triVerts.length / 3, cornersOfKernelMesh(mesh), areas, 1e-3, faces.take);
       } finally {
@@ -1690,11 +1693,11 @@ function facesNear(runtime: ManifoldToplevel, shapes: readonly WorkplaneShape[],
  * So a body with building parts in it is read in again as a group's mesh is, and looked over for dents where the parts
  * stand; when it suffers, it is joined again with the steadier bodies (archPartSteadyBodies) of the parts a dent lies in,
  * and that one is taken if it is clearly better. One that comes out whole is what it always was, triangle for triangle.
- * `shapes` are the solids and holes that are joined; its faces have to lie on theirs. A building part inside a closed group
+ * `shapes` are the solids and the holes that are joined, the holes padded as they cut; its faces have to lie on theirs. A building part inside a closed group
  * goes as that group's mesh and has no other join. A body that is not `joinedAgain`, as one written to a file, is only
  * looked over as it is.
  */
-function withWholeArchParts(runtime: ManifoldToplevel, shapes: WorkplaneShape[], created: ManifoldSolid[], join: () => ManifoldSolid | null, joinedAgain = true): ManifoldSolid | null {
+export function withWholeArchParts(runtime: ManifoldToplevel, shapes: WorkplaneShape[], created: ManifoldSolid[], join: () => ManifoldSolid | null, joinedAgain = true): ManifoldSolid | null {
   const parts = shapes.filter((shape) => shape.kind === "archPart" && archPartBodyAndPlacement(shape) !== null);
   if (!parts.length) return join();
   const outer = { archPartJoin, solidsKept };
@@ -1705,7 +1708,7 @@ function withWholeArchParts(runtime: ManifoldToplevel, shapes: WorkplaneShape[],
     if (!usual || usual.status() !== "NoError") return usual;
     best = usual;
     const areas = parts.map((part) => meshAabb(part));
-    const faces = facesNear(runtime, shapes, areas, created);
+    const faces = facesNear(runtime, [...new Set([...shapes, ...solidsKept.keys()])], areas, created);
     const damageOf = (solid: ManifoldSolid): ReturnType<typeof dentsIn> => {
       if (!joinedAgain) return dentsIn(solid, faces, areas, [0, 0, 0]);
       const middle = groupMiddle(solid);
@@ -1733,7 +1736,7 @@ function withWholeArchParts(runtime: ManifoldToplevel, shapes: WorkplaneShape[],
     }
     return best;
   } catch (error) {
-    // Without the look for dents (the kernel out of memory, say) the body stays the one joined as always.
+    // Without the look for dents (the kernel out of memory, say) the body stays the one joined as always. An error of that join itself is the caller's.
     if (!best) throw error;
     return best;
   } finally {
@@ -4462,7 +4465,7 @@ async function manifoldBooleanMeshShape(selection: WorkplaneShape[], triangleLim
   try {
     const runtime = await getManifoldRuntime();
     result = runWithHoleFillTally(holeTally, () => {
-      return withWholeArchParts(runtime, [...solids, ...holes], created, () => {
+      return withWholeArchParts(runtime, [...solids, ...cutterShapes], created, () => {
         const solid = shapesToManifoldUnion(runtime, solids, created, true);
         const cutterSolid = shapesToManifoldUnion(runtime, cutterShapes, created, true);
         if (!solid || !cutterSolid) return null;
@@ -4956,11 +4959,18 @@ async function manifoldBundleCutShape(selected: WorkplaneShape[], triangleLimit:
   const created: ManifoldSolid[] = [];
   try {
     const runtime = await getManifoldRuntime();
+    // Each padded once, so that a second join finds its solid again (withWholeArchParts).
+    const cutters = new Map<WorkplaneShape, WorkplaneShape>();
+    const padded = (shape: WorkplaneShape) => {
+      const cutter = cutters.get(shape) ?? paddedCutterShape(shape);
+      cutters.set(shape, cutter);
+      return cutter;
+    };
     const cutBody = () => {
       let result = shapesToManifoldUnion(runtime, solids, created, true);
       if (!result) return null;
       if (outerHoles.length) {
-        const cutter = shapesToManifoldUnion(runtime, outerHoles.map(paddedCutterShape), created, true);
+        const cutter = shapesToManifoldUnion(runtime, outerHoles.map(padded), created, true);
         if (!cutter) return null;
         result = result.subtract(cutter);
         created.push(result);
@@ -4969,16 +4979,16 @@ async function manifoldBundleCutShape(selected: WorkplaneShape[], triangleLimit:
         // The bore of a tube in the bundle (#892) passes the bundle's other solids by, as its holes do, but not its own
         // tube: left out with the rest, the tube came out a full cylinder.
         const bores = set.holes.filter((hole) => set.solids.includes(boreSolids.get(hole)!));
-        const cutters = [
+        const steps = [
           { holes: set.holes.filter((hole) => !bores.includes(hole)), own: set.solids },
           ...bores.map((bore) => ({ holes: [bore], own: set.solids.filter((solid) => solid !== boreSolids.get(bore)) })),
         ];
-        for (const { holes, own } of cutters) {
+        for (const { holes, own } of steps) {
           if (holes.length === 0) continue;
-          let cutter = shapesToManifoldUnion(runtime, holes.map(paddedCutterShape), created, true);
+          let cutter = shapesToManifoldUnion(runtime, holes.map(padded), created, true);
           if (!cutter) return null;
           if (own.length) {
-            const kept = shapesToManifoldUnion(runtime, own.map(paddedCutterShape), created, true);
+            const kept = shapesToManifoldUnion(runtime, own.map(padded), created, true);
             if (!kept) return null;
             cutter = cutter.subtract(kept);
             created.push(cutter);
@@ -4992,7 +5002,7 @@ async function manifoldBundleCutShape(selected: WorkplaneShape[], triangleLimit:
     };
     return runWithHoleFillTally(holeTally, () => {
       const holes = [...outerHoles, ...bundleSets.flatMap((set) => set.holes)];
-      const result = withWholeArchParts(runtime, [...solids, ...holes], created, cutBody);
+      const result = withWholeArchParts(runtime, [...solids, ...holes.map(padded)], created, cutBody);
       if (!result) return null;
       const positions = manifoldMeshToPositions(result.getMesh());
       const group = meshPositionsToGroupShape(selected, solids, positions, "grouped-bundle-cut", groupChildren);

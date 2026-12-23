@@ -5,8 +5,9 @@ import manifoldModule from "manifold-3d";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { archPartIndexedBody, archPartNaturalSize } from "@/lib/archPartShape";
 import { MODELS } from "@/lib/archParts/engine";
-import { buildGroupDisplayMesh, buildGroupedShapeFromSelection, manifoldMeshToPositions, shapeToManifoldSolid, unionOverlappingExportMeshes } from "@/lib/editorBooleans";
-import { getManifoldRuntime, meshForShape, setManifoldAssetBase } from "@/lib/editorMeshCore";
+import { buildGroupDisplayMesh, buildGroupedShapeFromSelection, manifoldMeshToPositions, shapeToManifoldSolid, unionOverlappingExportMeshes, withWholeArchParts } from "@/lib/editorBooleans";
+import { boundsForShapes, getManifoldRuntime, meshForShape, setManifoldAssetBase } from "@/lib/editorMeshCore";
+import { automaticSideCount } from "@/lib/roundSideCount";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import type { ManifoldSolid } from "@/lib/editorMeshCore";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -36,6 +37,12 @@ beforeAll(async () => {
 });
 
 type Vec = [number, number, number];
+
+/** Where a group of these shapes stands and how large it is. */
+const sizeOf = (shapes: WorkplaneShape[]) => {
+  const { minX, maxX, minY, maxY, minZ, maxZ } = boundsForShapes(shapes);
+  return { x: (minX + maxX) / 2, z: (minZ + maxZ) / 2, elevation: minY, size: maxX - minX, width: maxX - minX, depth: maxZ - minZ, height: maxY - minY };
+};
 
 /** The distance from p to the triangle abc (closest point as in Ericson, Real-Time Collision Detection 5.1.5). */
 function distanceToTriangle(p: Vec, a: Vec, b: Vec, c: Vec) {
@@ -249,32 +256,98 @@ describe("a building part joined with other parts (#2899)", () => {
     expect(farthestFromSurface(drawnSurface([group!]), drawnSurface([part, plate, hole]))).toBeLessThan(0.01);
   });
 
-  it("keeps the body joined as always when it cannot be looked over for dents", async () => {
-    const [part, plate, hole] = turned("satteldachgaube", 45, 42);
+  /** Runs `make` while the look over for dents finds no memory for the mesh it reads in as number `at`, and says whether it came to that. */
+  const withoutMemory = async (at: number, make: () => Promise<unknown>) => {
     const runtime = await getManifoldRuntime();
-    const usual = (await buildGroupedShapeFromSelection([part, plate, hole], 250000)).group!;
     const Mesh = runtime.Mesh;
-    let failed = 0;
-    // Only the mesh of the group's loose triangles, which is the one with that tolerance.
-    runtime.Mesh = new Proxy(Mesh, { construct: (target, given) => {
-      if (Math.abs((given[0].tolerance ?? 0) - 1e-4) < 1e-9 && given[0].triVerts.length > 3 * 100) {
-        failed += 1;
-        throw new Error("out of memory");
-      }
-      return new target(given[0]);
+    let asked = 0;
+    // The mesh of the group's loose triangles is the one with that tolerance.
+    runtime.Mesh = new Proxy(Mesh, { construct: (target, [given]) => {
+      if (Math.abs((given.tolerance ?? 0) - 1e-4) < 1e-9 && (asked += 1) === at) throw new Error("out of memory");
+      return new target(given);
     } });
     try {
-      const group = (await buildGroupedShapeFromSelection([part, plate, hole], 250000)).group;
-      expect(failed).toBeGreaterThan(0);
-      expect(group?.importedMesh?.positions).toEqual(usual.importedMesh!.positions);
+      await make();
     } finally {
       runtime.Mesh = Mesh;
     }
+    return asked >= at;
+  };
+
+  it("keeps the body joined as always when it cannot be looked over for dents", async () => {
+    for (const shapes of [turned("satteldachgaube", 45, 42).slice(0, 3), turned("spitzgaube", 45, 44).slice(0, 3)]) {
+      let group: WorkplaneShape | undefined;
+      expect(await withoutMemory(1, async () => { group = (await buildGroupedShapeFromSelection(shapes, 250000)).group; })).toBe(true);
+      // Joined by the kernel, not by the other way that is taken where the kernel gives nothing.
+      expect(group?.id).toContain("grouped-manifold-cut");
+    }
+  });
+
+  it("leaves an error of the join itself to the caller", async () => {
+    const runtime = await getManifoldRuntime();
+    const [dormer] = turned("spitzgaube", 45, 44);
+    expect(() => withWholeArchParts(runtime, [dormer], [], () => { throw new Error("no memory to join"); })).toThrow("no memory to join");
+  });
+
+  it("joins the dormer the second way when the first cannot be looked over", async () => {
+    const shapes = turned("spitzgaube", 45, 44).slice(0, 3);
+    let group: WorkplaneShape | undefined;
+    expect(await withoutMemory(2, async () => { group = (await buildGroupedShapeFromSelection(shapes, 250000)).group; })).toBe(true);
+    expect(farthestFromSurface(drawnSurface([group!]), drawnSurface(shapes))).toBeLessThan(0.01);
   });
 
   it("does not look over a locked dormer beside what is cut", async () => {
     const [part, plate, hole] = turned("spitzgaube", 45, 44);
     expect(await readAgain(() => buildGroupedShapeFromSelection([{ ...part, locked: true }, plate, hole], 250000))).toEqual([]);
+  });
+
+  /** A block with one corner cut off and left open, as a mesh: the kernel closes it on the way in, the drawn mesh has no face there. */
+  const openBlock = (x: number, elevation: number, z: number, size: number, cut: number) => {
+    const h = size / 2;
+    // The corner at -x, the top and -z is cut off from A over B to C.
+    const [A, B, C]: Vec[] = [[-h + cut, size, -h], [-h, size - cut, -h], [-h, size, -h + cut]];
+    const at = (px: number, py: number, pz: number): Vec => [px * h, py * size, pz * h];
+    const fan = (...ring: Vec[]) => ring.slice(1, -1).flatMap((point, i) => [...ring[0], ...point, ...ring[i + 2]]);
+    const positions = [
+      ...fan(at(-1, 0, -1), at(1, 0, -1), at(1, 0, 1), at(-1, 0, 1)),
+      ...fan(at(1, 1, 1), at(1, 1, -1), A, C, at(-1, 1, 1)),
+      ...fan(at(1, 0, -1), at(-1, 0, -1), B, A, at(1, 1, -1)),
+      ...fan(at(-1, 0, 1), at(-1, 1, 1), C, B, at(-1, 0, -1)),
+      ...fan(at(1, 0, 1), at(1, 0, -1), at(1, 1, -1), at(1, 1, 1)),
+      ...fan(at(-1, 0, 1), at(1, 0, 1), at(1, 1, 1), at(-1, 1, 1)),
+    ];
+    return { id: "block", name: "Block", kind: "mesh", color: "#3f9b8a", hole: false, x, z, elevation, size, width: size, depth: size, height: size, rotation: 0, importedMesh: { positions, sourceFormat: "stl", baseWidth: size, baseDepth: size, baseHeight: size, triangleCount: positions.length / 9 } } as WorkplaneShape;
+  };
+  /** How often the group's own mesh was read in again: a sound one once, each further time after another join. */
+  const lookedOver = async (shapes: WorkplaneShape[]) => (await readAgain(() => buildGroupedShapeFromSelection(shapes, 250000))).filter((count) => count > 100).length;
+
+  // The faces have to be those the join was made with, or a sound dormer is joined twice more for nothing and a dent stays.
+  it("takes the face the kernel closed an open mesh with for no dent", async () => {
+    const [sound, , hole] = turned("satteldachgaube", 45, 42);
+    const block = openBlock(8, -9, 5, 20, 6);
+    expect(await lookedOver([sound, block, { ...hole, x: 60 }])).toBe(1);
+  });
+
+  it("mends a dormer beside a face the kernel closed an open mesh with", async () => {
+    const [dormer] = turned("spitzgaube", 45, 44);
+    const block = openBlock(2, -14, 5, 20, 6);
+    const group = (await buildGroupedShapeFromSelection([dormer, block], 250000)).group!;
+    // The corner that was closed: the drawn block has no face there.
+    const closed = [-2, 6, -5, -8, 0, -5, -8, 6, 1];
+    expect(farthestFromSurface(drawnSurface([group]), [...drawnSurface([dormer, block]), ...closed])).toBeLessThan(0.01);
+  });
+
+  // A hole is padded by a hair before it cuts; at this size that gives it four sides more than the drawn one has.
+  it.each(["cut", "bundle"])("takes the sides of a round hole at a step of its number of sides for no dent (%s)", async (how) => {
+    const [sound, plate, hole] = turned("satteldachgaube", 45, 42);
+    let size = 8;
+    while (automaticSideCount(size, size) === automaticSideCount(size + 0.002, size + 0.002)) size += 0.0005;
+    const round = { ...hole, kind: "cylinder", x: 0, z: 3, elevation: -8, size, width: size, depth: size, height: 40 } as WorkplaneShape;
+    const peg = { ...plate, id: "peg", x: 60, elevation: 0, size: 8, width: 8, depth: 8, height: 8 } as WorkplaneShape;
+    const pin = { ...hole, id: "pin", x: 62, elevation: 1, size: 3, width: 3, depth: 3, height: 9 } as WorkplaneShape;
+    // Beside a bundle with a hole of its own the cut goes another way.
+    const bundle = { ...peg, id: "bundle", kind: "mesh", groupOperation: "bundle", groupedShapes: [peg, pin], ...sizeOf([peg, pin]) } as WorkplaneShape;
+    expect(await lookedOver(how === "cut" ? [sound, plate, round] : [sound, plate, round, bundle])).toBe(1);
   });
 
   /** A finely meshed wavy slab, as an imported terrain: `steps` * `steps` fields, 80 mm square, its top round `top`. */

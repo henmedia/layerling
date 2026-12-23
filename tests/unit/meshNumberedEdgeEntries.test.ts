@@ -22,16 +22,22 @@ describe("edge treatments stored on the mesh of shapes that are exact now", () =
   it("sends these shapes as their mesh when asked to", () => {
     expect(editor).toContain("options.meshNumbered && EXACT_SINCE_MESH_NUMBERED.has(partShape.kind) ? null : cadModifierEnclosureForShape(partShape)");
   });
-  it("compares a building part's numbers with its former mesh before following them, and picks none where they do not fit", () => {
+  it("follows no number of a building part's former mesh, and prepares nothing to find that out", () => {
     const body = part("const resolveEditedEdgeIds = useCallback(", "resolveEditedEdgeIdsRef.current = ");
-    const check = body.indexOf("for (const join of formerArchPartJoins(entry)) {");
+    const check = body.indexOf("if (numberedOnFormerArchPart(entry)) throw new Error(");
     // With the kernel, and before the numbers are given back or matched.
     expect(body.indexOf("await getManifoldRuntime()")).toBeGreaterThan(-1);
     expect(check).toBeGreaterThan(body.indexOf("await getManifoldRuntime()"));
     expect(check).toBeLessThan(body.indexOf("if (!resized && !meshNumbered) return storedIds;"));
-    expect(body).toContain("prepareCadModifierForMcp(entry.before, sharpAngle, { meshNumbered, formerArchParts: join })");
-    expect(body).toContain("if (!numbersNameSameEdges(former.response.edges, before.response.edges, storedIds)) throw");
-    expect(editor).toContain("if (meshNumberedEdgeEntry(entry) || formerArchPartJoins(entry).length) resolvedEdgeIds = [];");
+    // Sewing the former mesh of a chimney took half a minute: the body before and the one of today are all that is ever prepared.
+    expect(check).toBeLessThan(body.indexOf("prepareCadModifierForMcp("));
+    expect(body.match(/await prepareCadModifierForMcp\(/g)).toHaveLength(2);
+    expect(editor).toContain("if (meshNumberedEdgeEntry(entry) || numberedOnFormerArchPart(entry)) resolvedEdgeIds = [];");
+    // Changing a treatment says so while the edges are looked for, and a second click meanwhile starts nothing.
+    const edit = part("const editEdgeTreatment = useCallback(", "const sketchKeyRunRef = useRef");
+    const steps = ["if (edgeIdsSoughtRef.current) return;", "edgeIdsSoughtRef.current = true;", 'setNotice(t("status.preparingEdges"', "await resolveEditedEdgeIdsRef.current(", "} finally {", "edgeIdsSoughtRef.current = false;", "if (!commitShapes("].map((step) => edit.indexOf(step));
+    expect(steps.every((at) => at > -1)).toBe(true);
+    expect([...steps].sort((a, b) => a - b)).toEqual(steps);
     // Laying a treatment again and resizing never ask for it.
     expect(part("const relaidEdgeTreatment = useCallback(", "}, [edgeTreatedShape, prepareCadModifierForMcp]);")).not.toContain("ormerArchPart");
   });

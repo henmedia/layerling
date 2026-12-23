@@ -1,9 +1,8 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { archPartNaturalSize } from "@/lib/archPartShape";
-import { formerArchPartJoins } from "@/lib/archPartEdgeNumbers";
+import { numberedOnFormerArchPart } from "@/lib/archPartEdgeNumbers";
 import { selectableCadModifierEdge } from "@/lib/cadModifierRuntime";
 import type { CadModifierEdge, CadModifierMeshPart, CadModifierWorkerRequest, CadModifierWorkerResponse } from "@/lib/cadModifierTypes";
-import { numbersNameSameEdges } from "@/lib/edgeMatching";
 import { groupOpensAsDrawn, restoreGroupedChildrenForEdges } from "@/lib/editorBooleans";
 import { archPartFormerMesh, boundsForShapes, meshForShape, type MeshData } from "@/lib/editorMeshCore";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
@@ -14,7 +13,7 @@ import type { WorkplaneShape } from "@/types/layerling";
 /*
  * A chimney, an arched door and most dormers are joined another way since version 1.211.0 (#2899), so their mesh has
  * other edges, and the number a fillet of version 1.207.0 or older was stored with can name another edge of it. Editing
- * such a fillet preselected that wrong edge. Where a number no longer names the edge it did, the edges are chosen anew.
+ * such a fillet preselected that wrong edge. Next to none of the numbers holds, so the edges are chosen anew.
  */
 
 vi.mock("@/lib/cadModifierRuntime", async (importOriginal) => {
@@ -71,35 +70,31 @@ describe("an edge number of a building part's former mesh", () => {
     await import("@/workers/cadModifier.worker");
   });
 
-  /** No number that names another edge today is followed, and some do. */
-  const expectOnlySameEdges = (former: CadModifierEdge[], today: CadModifierEdge[]) => {
+  /** Next to no number names the edge it did: following them would pick wrong edges. */
+  const expectOtherEdges = (former: CadModifierEdge[], today: CadModifierEdge[]) => {
     const pickable = former.filter((edge) => selectableCadModifierEdge(edge, 25));
-    const taken = pickable.filter((edge) => numbersNameSameEdges(former, today, [edge.id]));
-    const off = pickable.filter((edge) => { const now = today.find((other) => other.id === edge.id); return !now || apart(edge, now) > 0.05; });
-    expect(off.length).toBeGreaterThan(0);
-    expect(taken.filter((edge) => off.includes(edge))).toEqual([]);
-    expect(numbersNameSameEdges(former, today, [...taken.slice(0, 1), off[0]].map((edge) => edge.id))).toBe(false);
-    // On the same mesh every number holds.
-    expect(numbersNameSameEdges(former, former, pickable.map((edge) => edge.id))).toBe(true);
+    const kept = pickable.filter((edge) => { const now = today.find((other) => other.id === edge.id); return now && apart(edge, now) <= 0.05; });
+    expect(pickable.length).toBeGreaterThan(0);
+    expect(kept.length / pickable.length).toBeLessThan(0.1);
   };
   const entry = (before: WorkplaneShape, more: { exactNumbered?: true; createdAt?: number } = {}) => ({ feature: more.exactNumbered ? { exactNumbered: true as const } : {}, before, createdAt: more.createdAt });
   const [PLAIN_DAY, OVERLAPPED_DAY, TODAY] = [Date.UTC(2026, 11, 21), Date.UTC(2026, 11, 23), Date.UTC(2026, 11, 24)];
 
-  it.each([["schornstein", undefined], ["rundbogentuer", undefined], ["satteldachgaube", 45], ["spitzgaube", 38]] as const)("is only followed on a %s (roof pitch %s) where it still names the same edge", async (model, angle) => {
+  it.each([["schornstein", undefined], ["rundbogentuer", undefined], ["satteldachgaube", 45], ["spitzgaube", 38]] as const)("is not followed on a %s (roof pitch %s), where it names another edge now", async (model, angle) => {
     const shape = part(model, angle);
-    expect(formerArchPartJoins(entry(shape))).toEqual(["plain"]);
-    expectOnlySameEdges(await edgesOf(archPartFormerMesh(shape, "plain")!), await edgesOf(meshForShape(shape)));
+    expect(numberedOnFormerArchPart(entry(shape))).toBe(true);
+    expectOtherEdges(await edgesOf(archPartFormerMesh(shape, "plain")!), await edgesOf(meshForShape(shape)));
   }, 120_000);
 
   // Version 1.211.0 joined the parts in a way of its own; a tapered one went to the edge tool as that mesh.
-  it.each([["rundbogentuer", undefined], ["satteldachgaube", 45], ["spitzgaube", 38]] as const)("of version 1.211.0 is only followed on a tapered %s (roof pitch %s) where it still names the same edge", async (model, angle) => {
+  it.each([["rundbogentuer", undefined], ["satteldachgaube", 45], ["spitzgaube", 38]] as const)("of version 1.211.0 is not followed on a tapered %s (roof pitch %s), where it names another edge now", async (model, angle) => {
     const shape = part(model, angle, { taperTopScale: 0.8 });
-    expect(formerArchPartJoins(entry(shape, { createdAt: OVERLAPPED_DAY }))).toContain("overlapped");
-    expectOnlySameEdges(await edgesOf(archPartFormerMesh(shape, "overlapped")!), await edgesOf(meshForShape(shape)));
+    expect(numberedOnFormerArchPart(entry(shape, { createdAt: OVERLAPPED_DAY }))).toBe(true);
+    expectOtherEdges(await edgesOf(archPartFormerMesh(shape, "overlapped")!), await edgesOf(meshForShape(shape)));
   }, 120_000);
 
   // Such a group goes to the edge tool as one mesh, not as its parts, so the part inside has to be looked for there.
-  it.each(["stretched", "tapered", "bundled"] as const)("is only followed in a %s group where it still names the same edge", async (how) => {
+  it.each(["stretched", "tapered", "bundled"] as const)("is not followed in a %s group, where it names another edge now", async (how) => {
     const dormer = part("spitzgaube", 38, { id: "dormer" });
     const box = { ...makeShapeFromAsset(toolbarShapeAssets.find((asset) => asset.kind === "box")!), id: "box", x: 40, rotation: how === "stretched" ? 20 : 0, hole: false } as WorkplaneShape;
     const { minX, maxX, minY, maxY, minZ, maxZ } = boundsForShapes([dormer, box]);
@@ -108,31 +103,33 @@ describe("an edge number of a building part's former mesh", () => {
       : how === "tapered" ? group([dormer, box], { taperTopScale: 0.8 })
         : group([group([dormer, box], { id: "bundle", groupOperation: "bundle" })], {});
     // A group is marked as numbered on the exact body for the part in it, also where it went as one mesh.
-    expect(formerArchPartJoins(entry(before, { createdAt: PLAIN_DAY, exactNumbered: true }))).toEqual(["plain"]);
+    expect(numberedOnFormerArchPart(entry(before, { createdAt: PLAIN_DAY, exactNumbered: true }))).toBe(true);
     const sent = shapeHasShapeDeform(before) || !groupOpensAsDrawn(before) ? before : restoreGroupedChildrenForEdges(before).map(({ shape }) => shape).find((shape) => shape.groupedShapes)!;
     expect(sent.id.startsWith(how === "bundled" ? "bundle" : "group")).toBe(true);
-    expectOnlySameEdges(await edgesOf(archPartFormerMesh(sent, "plain")!), await edgesOf(meshForShape(sent)));
+    expectOtherEdges(await edgesOf(archPartFormerMesh(sent, "plain")!), await edgesOf(meshForShape(sent)));
   }, 120_000);
 
   it("is looked for only where the part's mesh changed and the number is that old", () => {
     const chimney = part("schornstein");
-    expect(formerArchPartJoins(entry(chimney, { exactNumbered: true, createdAt: PLAIN_DAY }))).toEqual([]);
+    expect(numberedOnFormerArchPart(entry(chimney, { exactNumbered: true, createdAt: PLAIN_DAY }))).toBe(false);
     // A part joined as it always was, and any other shape.
     const same = ["ziegelwand", "sprossenfenster", ...toolbarShapeAssets.filter((asset) => asset.kind === "archPart").map((asset) => makeShapeFromAsset(asset).archPartModel!)]
       .map((model) => part(model)).find((shape) => meshForShape(shape).faces.length && !archPartFormerMesh(shape, "plain"))!;
-    expect(formerArchPartJoins(entry(same))).toEqual([]);
-    expect(formerArchPartJoins(entry(makeShapeFromAsset(toolbarShapeAssets.find((asset) => asset.kind === "box")!)))).toEqual([]);
-    // In a group, unless hidden or in a hull.
+    expect(numberedOnFormerArchPart(entry(same))).toBe(false);
+    expect(numberedOnFormerArchPart(entry(makeShapeFromAsset(toolbarShapeAssets.find((asset) => asset.kind === "box")!)))).toBe(false);
+    // In a group, unless hidden or in a hull, which keeps the mesh it was made with.
     const group = (more: Partial<WorkplaneShape> = {}, child: Partial<WorkplaneShape> = {}) => ({ ...chimney, kind: "group", groupedShapes: [{ ...chimney, ...child }], ...more }) as WorkplaneShape;
-    expect(formerArchPartJoins(entry(group()))).toEqual(["plain"]);
-    expect(formerArchPartJoins(entry(group({}, { hidden: true })))).toEqual([]);
-    expect(formerArchPartJoins(entry(group({ groupOperation: "hull" })))).toEqual([]);
-    expect(formerArchPartJoins(entry(group(), { exactNumbered: true, createdAt: TODAY }))).toEqual([]);
+    expect(numberedOnFormerArchPart(entry(group()))).toBe(true);
+    expect(numberedOnFormerArchPart(entry(group({}, { hidden: true })))).toBe(false);
+    expect(numberedOnFormerArchPart(entry(group({ groupOperation: "hull", kind: "mesh", importedMesh: { positions: [], sourceFormat: "stl", baseWidth: 1, baseDepth: 1, baseHeight: 1, triangleCount: 0 } })))).toBe(false);
+    expect(numberedOnFormerArchPart(entry(group(), { exactNumbered: true, createdAt: TODAY }))).toBe(false);
+    // One set on the part's exact body in a group that opens into its parts keeps its number, whenever it was set.
+    expect(numberedOnFormerArchPart(entry(group(), { exactNumbered: true, createdAt: PLAIN_DAY }))).toBe(false);
     // A tapered one has no exact body and no mark: the time it was set tells (versions 1.211.0 and 1.212.0 joined the parts anew).
     const tapered = part("schornstein", undefined, { taperTopScale: 0.8 });
-    expect(formerArchPartJoins(entry(tapered, { createdAt: PLAIN_DAY }))).toEqual(["plain"]);
-    expect(formerArchPartJoins(entry(tapered, { createdAt: OVERLAPPED_DAY }))).toEqual(["plain", "overlapped"]);
-    expect(formerArchPartJoins(entry(tapered, { createdAt: TODAY }))).toEqual([]);
-    expect(formerArchPartJoins(entry(tapered))).toEqual(["plain", "overlapped"]);
+    expect(numberedOnFormerArchPart(entry(tapered, { createdAt: PLAIN_DAY }))).toBe(true);
+    expect(numberedOnFormerArchPart(entry(tapered, { createdAt: OVERLAPPED_DAY }))).toBe(true);
+    expect(numberedOnFormerArchPart(entry(tapered, { createdAt: TODAY }))).toBe(false);
+    expect(numberedOnFormerArchPart(entry(tapered))).toBe(true);
   });
 });
