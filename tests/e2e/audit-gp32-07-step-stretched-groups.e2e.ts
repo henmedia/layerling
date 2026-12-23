@@ -199,8 +199,9 @@ describe("a resized group in the STEP file is the group as drawn", () => {
   it("mends a wrong cut also where another part is left out", async () => {
     const parts = [body("box", { width: 90, depth: 70, height: 24, size: 90 }), asset("tube", { hole: true }), body("box", { id: "slot", hole: true, width: 40, depth: 6, height: 40, size: 40 })];
     const alone = await inFile(stretched(await group(parts), 1.5, 0.7, 1.4));
-    const bin = asset("skadisBin", { x: 150 });
-    const both = stretched(await group([...parts, bin]), 1.5, 0.7, 1.4);
-    expect(Math.abs((await inFile(both, [bin.name])).volume / alone.volume - 1)).toBeLessThan(0.002);
+    // A Nordic Hook with rounded outer edges has no exact body.
+    const hook = asset("skadis", { x: 150, skadisRound: 0.5 });
+    const both = stretched(await group([...parts, hook]), 1.5, 0.7, 1.4);
+    expect(Math.abs((await inFile(both, [hook.name])).volume / alone.volume - 1)).toBeLessThan(0.002);
   }, 60000);
 });
