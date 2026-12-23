@@ -835,6 +835,8 @@ export function boxesReachIntoAny(cad: OcctKernel, body: ShapeHandle, hole: Shap
 
 /** More bodies than this are not measured against each other: every pair whose boxes meet is. */
 const MEASURED_BODIES = 40;
+/** A join of more bodies than this is not asked whether it holds more than they do. */
+const JOIN_EXCESS_BODIES = 16;
 /** A join of several bodies with more faces than this is not measured: each of them is held against all of it. */
 const JOIN_MEASURED_FACES = 200;
 
@@ -917,15 +919,17 @@ export function cutHoldsWhatItShould(cad: OcctKernel, body: ShapeHandle, holes: 
  * way as well, and one that fits either is right.
  */
 export function joinHoldsAll(cad: OcctKernel, bodies: readonly ShapeHandle[], joined: ShapeHandle, mended = false): boolean {
-  if (!quickToShare(cad, bodies)) return true;
   const made: ShapeHandle[] = [];
   try {
     const each = bodies.map((body) => ({ volume: Math.abs(cad.getVolume(body)), surface: Math.abs(cad.getSurfaceArea(body)) }));
     const held = Math.abs(cad.getVolume(joined));
+    // Never less than the largest holds, nor more than all of them together. Too many faces, and that is all that is asked.
+    const all = each.reduce((sum, { volume }) => sum + volume, 0);
+    if (held < Math.max(...each.map(({ volume }) => volume)) - 1e-3 * all || held > (1 + 1e-3) * all) return false;
+    if (!quickToShare(cad, bodies)) return true;
     if (bodies.length === 2) {
       return (mended ? [false, true] : [false]).some((larger) => within(held, heldTogether(each, () => sharedPiece(cad, bodies[0], bodies[1], made, larger).volume, mended)));
     }
-    if (!within(held, heldTogether(each, () => 0, mended)) && held > each.reduce((sum, { volume }) => sum + volume, 0)) return false;
     if (cad.subShapeCount(joined, "face") > JOIN_MEASURED_FACES) return true;
     const play = (mended ? 10 : 1) * MISSED_NUDGE;
     const missing = (body: ShapeHandle, { volume, surface }: { volume: number; surface: number }) => {
@@ -940,6 +944,19 @@ export function joinHoldsAll(cad: OcctKernel, bodies: readonly ShapeHandle[], jo
     const solids = cad.getSubShapes(joined, "solid");
     made.push(...solids);
     const least = play * Math.min(...each.map(({ surface }) => surface)) + 1e-4;
+    // Nor may it hold more than they do, as with a hollow between them that closed up: without them nothing is left of it.
+    // Cut off at once and one by one, as either can go wrong. Not with so many that joining them in pairs is no way out.
+    const most = play * each.reduce((sum, { surface }) => sum + surface, 0) + 1e-6 * all + 1e-4;
+    const leaves = (rest: ShapeHandle) => {
+      made.push(rest);
+      return Math.abs(cad.getVolume(rest)) > most;
+    };
+    const oneByOne = () => bodies.reduce((rest, body) => {
+      const cut = cad.cut(rest, body);
+      made.push(cut);
+      return cut;
+    }, joined);
+    if (bodies.length <= JOIN_EXCESS_BODIES && leaves(cad.cutAll(joined, [...bodies])) && leaves(oneByOne())) return false;
     return !solids.some((one, index) => solids.slice(0, index).some((two) => sharedPiece(cad, one, two, made).volume > least));
   } finally {
     letGo(cad, ...made);
