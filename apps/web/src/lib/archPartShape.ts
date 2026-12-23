@@ -404,6 +404,11 @@ export type ArchPartBuild = {
   scene: ArchPartScene;
   /** Nine numbers per triangle. */
   positions: Float32Array;
+  /**
+   * The same triangles in the generator's frame, and the matrix that turns and moves them into this one; null in a pose
+   * the generator turned itself (print).
+   */
+  upright: { positions: Float32Array; placement: THREE.Matrix4 } | null;
   /** The closed piece each triangle belongs to (-1: loose triangles). */
   pieces: Int32Array;
   /** Per triangle, its colour in the catalogue (r, g, b from 0 to 1). */
@@ -443,6 +448,19 @@ function boundsAbove(positions: Float32Array, floor: number) {
     }
   }
   return minX <= maxX ? { minX, minY, minZ, maxX, maxY, maxZ } : { minX: 0, minY: 0, minZ: 0, maxX: 1, maxY: 1, maxZ: 1 };
+}
+
+/** The generator's triangles as they are, nine numbers each. */
+function uprightPositions(tris: readonly number[][]) {
+  const out = new Float32Array(tris.length * 9);
+  tris.forEach((t, index) => out.set(t.slice(0, 9), index * 9));
+  return out;
+}
+
+/** The generator's frame into the editor's as a matrix: `map` turns it about its origin, then it is centred on x and z. */
+function placementOf(map: (x: number, y: number, z: number) => Vec3, cx: number, cz: number) {
+  const axis = (v: Vec3) => new THREE.Vector3(...v);
+  return new THREE.Matrix4().makeBasis(axis(map(1, 0, 0)), axis(map(0, 1, 0)), axis(map(0, 0, 1))).setPosition(-cx, 0, -cz);
 }
 
 /** The part for these settings (kept for the last few, the view and the export ask for the same one). */
@@ -493,6 +511,7 @@ export function archPartBuild(fields: ArchPartFields): ArchPartBuild {
     pose,
     scene,
     positions,
+    upright: map ? { positions: uprightPositions(tris), placement: placementOf(map, cx, cz) } : null,
     pieces: Int32Array.from(source.stlPieces),
     colors,
     natural: { width: Math.max(0.01, maxX - minX), height: Math.max(0.01, maxY - baseY), depth: Math.max(0.01, maxZ - minZ) },
@@ -630,8 +649,57 @@ function shellsOf(positions: ArrayLike<number>, pieces: ArrayLike<number>): Shel
   return { closed, open };
 }
 
-/** How far (mm) each closed piece of a part grows on its inner sides where pieces only touch (see unionArchPartShells). */
-const ARCH_PART_TOUCH_OVERLAP = 1e-3;
+/**
+ * How far (mm) the faces of a part's pieces move out where the pieces only touch (see unionArchPartShells): well above
+ * the rounding to 32 bits, and too little to show. At a thousandth the two halves of a dormer's roof, crossing at the
+ * ridge, left its slope so far out of flat that the view drew a line across it.
+ */
+const ARCH_PART_TOUCH_OVERLAP = 1e-4;
+/** How thin (mm) a needle in the joined body is folded away before the body is kept (see unionArchPartShells). */
+const ARCH_PART_NEEDLE = 1e-5;
+
+/**
+ * The points of a closed shell with every face moved outwards by `by`, each corner to where its moved faces meet. The
+ * faces keep their directions: stretched from its middle instead, a slanted face tilts a little against the one it
+ * rests on, the two cross at a hair's angle, and the join leaves triangles too thin to be read in again (#2899).
+ */
+function shellGrownOutwards({ points, corners }: { points: ArrayLike<number>; corners: ArrayLike<number> }, by: number): number[] {
+  const normals: Vec3[][] = Array.from({ length: points.length / 3 }, () => []);
+  for (let i = 0; i < corners.length; i += 3) {
+    const [a, b, c] = [corners[i] * 3, corners[i + 1] * 3, corners[i + 2] * 3];
+    const [ux, uy, uz] = [points[b] - points[a], points[b + 1] - points[a + 1], points[b + 2] - points[a + 2]];
+    const [vx, vy, vz] = [points[c] - points[a], points[c + 1] - points[a + 1], points[c + 2] - points[a + 2]];
+    const n: Vec3 = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx];
+    const length = Math.hypot(...n);
+    if (length < 1e-9) continue;
+    const unit: Vec3 = [n[0] / length, n[1] / length, n[2] / length];
+    for (const at of [a, b, c]) {
+      const known = normals[at / 3];
+      // The triangles of one flat face count once.
+      if (!known.some((m) => m[0] * unit[0] + m[1] * unit[1] + m[2] * unit[2] > 1 - 1e-6)) known.push(unit);
+    }
+  }
+  const out = Array.from(points);
+  normals.forEach((faces, at) => {
+    if (!faces.length) return;
+    // The move d with n·d = by for every face n here, by least squares; the small term on the diagonal keeps d short
+    // where one or two faces leave a direction free.
+    const m = new THREE.Matrix3();
+    const sums = [1e-6, 0, 0, 0, 1e-6, 0, 0, 0, 1e-6];
+    const right = new THREE.Vector3();
+    for (const n of faces) {
+      for (let r = 0; r < 3; r += 1) for (let c = 0; c < 3; c += 1) sums[r * 3 + c] += n[r] * n[c];
+      right.add(new THREE.Vector3(n[0], n[1], n[2]).multiplyScalar(by));
+    }
+    const move = right.applyMatrix3(m.fromArray(sums).invert());
+    // At a needle's tip the faces meet far out.
+    move.clampLength(0, by * 8);
+    out[at * 3] += move.x;
+    out[at * 3 + 1] += move.y;
+    out[at * 3 + 2] += move.z;
+  });
+  return out;
+}
 
 /**
  * The joined body: `positions` its triangles, nine numbers each, as the view draws them; `points` and `corners` the same
@@ -640,12 +708,22 @@ const ARCH_PART_TOUCH_OVERLAP = 1e-3;
 type JoinedArchPart = { positions: Float32Array; points: Float32Array; corners: Uint32Array; open: number[] };
 
 /**
- * The closed shells joined into one body by Manifold, cut off below y = 0 with `trim`; null when it refuses them. Where
- * pieces only touch (a dormer's roof resting on its walls), they are joined again with each shell grown by
- * ARCH_PART_TOUCH_OVERLAP only on sides strictly inside the plain body's outer box, so that the body is one piece
- * (#2899) without shifting its outer dimensions.
+ * The closed shells joined into one body by Manifold, cut off below y = 0 with `trim`; null when it refuses them.
+ *
+ * `upright` is the same part as the generator drew it. Turned to a roof's pitch, the faces its pieces share lie a
+ * millionth of a millimetre apart in 32 bits, and the join can leave needles there which fold over when the body is
+ * read in again: a dormer grouped with its roof got a dent in its gable (#2899). A part that would lose something that
+ * way is joined upright and turned afterwards. One that does not keeps the mesh it always had, for saved designs.
  */
-export function unionArchPartShells(runtime: ManifoldToplevel, positions: ArrayLike<number>, pieces: ArrayLike<number>, trim = false): JoinedArchPart | null {
+export function unionArchPartShells(runtime: ManifoldToplevel, positions: ArrayLike<number>, pieces: ArrayLike<number>, trim = false, upright: ArchPartBuild["upright"] = null): JoinedArchPart | null {
+  const turned = joinShells(runtime, positions, pieces, trim);
+  if (!upright || (turned && turned.lost === 0)) return turned;
+  const straight = joinShells(runtime, upright.positions, pieces, trim, upright.placement);
+  return straight && (!turned || straight.lost < turned.lost) ? straight : turned;
+}
+
+/** One way of joining for unionArchPartShells; `placement` turns and moves the joined body, `lost` is the volume (mm³) it loses when it is read in again. */
+function joinShells(runtime: ManifoldToplevel, positions: ArrayLike<number>, pieces: ArrayLike<number>, trim: boolean, placement?: THREE.Matrix4): (JoinedArchPart & { lost: number }) | null {
   const { closed, open } = shellsOf(positions, pieces);
   const made: { delete(): void }[] = [];
   const collapse = (raw: ReturnType<ManifoldToplevel["Manifold"]["union"]>) => {
@@ -661,68 +739,97 @@ export function unionArchPartShells(runtime: ManifoldToplevel, positions: ArrayL
     return { joined, count: solid.length };
   };
   try {
-    const solids: ReturnType<ManifoldToplevel["Manifold"]["ofMesh"]>[] = [];
-    for (const shell of closed) {
+    /** The kernel's solid of a shell; null for one it refuses, which is drawn as it is. */
+    const solidOf = (shell: { points: ArrayLike<number>; corners: ArrayLike<number> }) => {
       const mesh = new runtime.Mesh({ numProp: 3, vertProperties: Float32Array.from(shell.points), triVerts: Uint32Array.from(shell.corners), tolerance: 1e-5 });
       mesh.merge();
       try {
         const solid = runtime.Manifold.ofMesh(mesh);
         made.push(solid);
-        if (solid.status() === "NoError" && !solid.isEmpty()) solids.push(solid);
+        return solid.status() === "NoError" && !solid.isEmpty() ? solid : null;
       } catch {
-        // A shell the kernel refuses is drawn as it is (below).
+        return null;
       } finally {
         (mesh as unknown as { delete?: () => void }).delete?.();
       }
-    }
+    };
+    const solids = closed.map(solidOf).filter((solid) => solid !== null);
     if (!solids.length) return null;
-    let plainJoined = runtime.Manifold.union(solids);
-    made.push(plainJoined);
-    if (trim) {
-      plainJoined = plainJoined.trimByPlane([0, 1, 0], 0);
-      made.push(plainJoined);
-    }
-    const plain = collapse(plainJoined);
-    // Pieces that only touch stay apart in the kernel; joined with other parts later they meet along faces of no
-    // thickness, where the kernel lays its triangles awry. Grown by a thousandth of a millimetre only on sides strictly
-    // inside the plain body's outer box, they overlap and become one piece without moving the part's outer dimensions.
-    let joined = plain.joined;
-    if (plain.count > 1) {
-      const outer = plain.joined.boundingBox();
-      const grownSolids: typeof solids = [];
-      for (const solid of solids) {
-        let piece = solid;
-        if (trim) {
-          piece = solid.trimByPlane([0, 1, 0], 0);
-          made.push(piece);
-          if (piece.isEmpty()) continue;
-        }
-        const b = piece.boundingBox();
-        const lo0 = b.min[0] > outer.min[0] + 1e-6 ? b.min[0] - ARCH_PART_TOUCH_OVERLAP : b.min[0];
-        const lo1 = b.min[1] > outer.min[1] + 1e-6 ? b.min[1] - ARCH_PART_TOUCH_OVERLAP : b.min[1];
-        const lo2 = b.min[2] > outer.min[2] + 1e-6 ? b.min[2] - ARCH_PART_TOUCH_OVERLAP : b.min[2];
-        const hi0 = b.max[0] < outer.max[0] - 1e-6 ? b.max[0] + ARCH_PART_TOUCH_OVERLAP : b.max[0];
-        const hi1 = b.max[1] < outer.max[1] - 1e-6 ? b.max[1] + ARCH_PART_TOUCH_OVERLAP : b.max[1];
-        const hi2 = b.max[2] < outer.max[2] - 1e-6 ? b.max[2] + ARCH_PART_TOUCH_OVERLAP : b.max[2];
-        if (lo0 === b.min[0] && lo1 === b.min[1] && lo2 === b.min[2] && hi0 === b.max[0] && hi1 === b.max[1] && hi2 === b.max[2]) {
-          grownSolids.push(piece);
-          continue;
-        }
-        const sx = b.max[0] - b.min[0] > 1e-9 ? (hi0 - lo0) / (b.max[0] - b.min[0]) : 1;
-        const sy = b.max[1] - b.min[1] > 1e-9 ? (hi1 - lo1) / (b.max[1] - b.min[1]) : 1;
-        const sz = b.max[2] - b.min[2] > 1e-9 ? (hi2 - lo2) / (b.max[2] - b.min[2]) : 1;
-        const tx = lo0 - b.min[0] * sx;
-        const ty = lo1 - b.min[1] * sy;
-        const tz = lo2 - b.min[2] * sz;
-        const moved = piece.transform([sx, 0, 0, 0, 0, sy, 0, 0, 0, 0, sz, 0, tx, ty, tz, 1] as Parameters<typeof piece.transform>[0]);
-        made.push(moved);
-        grownSolids.push(moved);
+    const placed = (solid: (typeof solids)[number]) => {
+      if (!placement) return solid;
+      const moved = solid.transform(placement.elements as unknown as Parameters<typeof solid.transform>[0]);
+      made.push(moved);
+      return moved;
+    };
+    const union = runtime.Manifold.union(solids);
+    made.push(union);
+    const trimmed = (solid: (typeof solids)[number]) => {
+      if (!trim) return solid;
+      const cut = solid.trimByPlane([0, 1, 0], 0);
+      made.push(cut);
+      return cut;
+    };
+    const plain = collapse(trimmed(placed(union)));
+    // What is lost when the body is read into the kernel again, as grouping, export and saved designs do: a triangle
+    // too thin for 32 bits is folded over there, and the fold can leave a dent in a face.
+    const lostOnReading = (solid: typeof plain.joined) => {
+      const own = solid.getMesh();
+      // Only points and corners, as archPartIndexedBody hands them out: what else the kernel noted is not kept there.
+      const bare = new runtime.Mesh({ numProp: own.numProp, vertProperties: own.vertProperties, triVerts: own.triVerts });
+      try {
+        const again = runtime.Manifold.ofMesh(bare);
+        made.push(again);
+        if (again.status() !== "NoError") return Infinity;
+        return Math.max(0, Math.abs(again.volume() - solid.volume()) - solid.surfaceArea() * 2e-6);
+      } finally {
+        for (const mesh of [own, bare]) (mesh as unknown as { delete?: () => void }).delete?.();
       }
-      if (grownSolids.length) {
-        const grownRaw = runtime.Manifold.union(grownSolids);
-        made.push(grownRaw);
-        const grown = collapse(grownRaw);
-        if (grown.count < plain.count) joined = grown.joined;
+    };
+    /** The same body without the faces of no thickness and the needles its pieces' joints left. */
+    const tidied = (solid: typeof plain.joined) => {
+      const whole = solid.asOriginal();
+      const tidy = whole.simplify(ARCH_PART_NEEDLE);
+      made.push(whole, tidy);
+      return tidy.status() === "NoError" && Math.abs(tidy.volume() - solid.volume()) < 1e-3 ? tidy : solid;
+    };
+    // Pieces that only touch stay apart in the kernel; joined with other parts later they meet along faces of no
+    // thickness, where the kernel lays its triangles awry. With each face moved out by a hair they
+    // overlap and become one piece.
+    const grownBody = () => {
+      const grownSolids = closed.map((shell) => solidOf({ points: shellGrownOutwards(shell, ARCH_PART_TOUCH_OVERLAP), corners: shell.corners })).filter((solid) => solid !== null);
+      if (grownSolids.length !== solids.length) return null;
+      const grownUnion = runtime.Manifold.union(grownSolids);
+      made.push(grownUnion);
+      const grown = collapse(trimmed(placed(grownUnion)));
+      if (grown.count > plain.count || !grown.count) return null;
+      // Back to the outer box of the plain body, all of it alike: no face is tilted against another.
+      const from = grown.joined.boundingBox(), to = plain.joined.boundingBox();
+      const scale = [0, 1, 2].map((k) => (from.max[k] - from.min[k] > 1e-9 ? (to.max[k] - to.min[k]) / (from.max[k] - from.min[k]) : 1));
+      const move = [0, 1, 2].map((k) => to.min[k] - from.min[k] * scale[k]);
+      const fitted = grown.joined.transform([scale[0], 0, 0, 0, 0, scale[1], 0, 0, 0, 0, scale[2], 0, move[0], move[1], move[2], 1]);
+      made.push(fitted);
+      return { joined: fitted, count: grown.count };
+    };
+    const grown = plain.count > 1 ? grownBody() : null;
+    let joined = grown && grown.count < plain.count ? grown.joined : plain.joined;
+    let lost = lostOnReading(joined);
+    if (lost > 0) {
+      // The first body that reads in again unchanged is taken, or else the one that loses least.
+      const first = joined;
+      let other = grown;
+      const candidates = [
+        () => tidied(first),
+        () => (other ??= grownBody())?.joined,
+        () => other && tidied(other.joined),
+      ];
+      for (const candidate of candidates) {
+        const body = candidate();
+        const loses = body ? lostOnReading(body) : Infinity;
+        if (body && loses < lost) {
+          joined = body;
+          lost = loses;
+        }
+        if (lost === 0) break;
       }
     }
     const mesh = joined.getMesh();
@@ -739,7 +846,7 @@ export function unionArchPartShells(runtime: ManifoldToplevel, positions: ArrayL
     }
     const corners = Uint32Array.from(mesh.triVerts);
     (mesh as unknown as { delete?: () => void }).delete?.();
-    return { positions: out, points, corners, open };
+    return { positions: out, points, corners, open, lost };
   } catch {
     return null;
   } finally {
@@ -769,8 +876,11 @@ function picked(positions: ArrayLike<number>, triangles: readonly number[]) {
 
 const joinedCache = new WeakMap<ManifoldToplevel, Map<string, JoinedArchPart | null>>();
 
-/** The pieces joined by the kernel (kept for the last few under `cacheKey`); null before it has loaded or when it refuses them. */
-function joinedBody(positions: Float32Array, pieces: Int32Array, trim: boolean, cacheKey?: string): JoinedArchPart | null {
+/** What a body is joined from: its triangles in the editor's frame, and in the generator's where there is one (see unionArchPartShells). */
+type JoinSource = { positions: Float32Array; upright: ArchPartBuild["upright"]; pieces: Int32Array; trim: boolean; key?: string };
+
+/** The pieces joined by the kernel (kept for the last few under the source's key); null before it has loaded or when it refuses them. */
+function joinedBody({ positions, upright, pieces, trim, key }: JoinSource): JoinedArchPart | null {
   const runtime = loadedManifoldRuntime();
   if (!runtime) {
     try {
@@ -780,29 +890,30 @@ function joinedBody(positions: Float32Array, pieces: Int32Array, trim: boolean, 
     }
     return null;
   }
-  if (cacheKey === undefined) return unionArchPartShells(runtime, positions, pieces, trim);
+  const join = () => unionArchPartShells(runtime, positions, pieces, trim, upright);
+  if (key === undefined) return join();
   let byKey = joinedCache.get(runtime);
   if (!byKey) {
     byKey = new Map();
     joinedCache.set(runtime, byKey);
   }
-  const cached = byKey.get(cacheKey);
+  const cached = byKey.get(key);
   if (cached !== undefined) {
-    byKey.delete(cacheKey);
-    byKey.set(cacheKey, cached);
+    byKey.delete(key);
+    byKey.set(key, cached);
     return cached;
   }
-  const joined = unionArchPartShells(runtime, positions, pieces, trim);
-  byKey.set(cacheKey, joined);
+  const joined = join();
+  byKey.set(key, joined);
   while (byKey.size > BUILD_CACHE_SIZE) byKey.delete(byKey.keys().next().value!);
   return joined;
 }
 
-function joinedPositions(positions: Float32Array, pieces: Int32Array, joinOpen: boolean, trim: boolean, cacheKey?: string) {
-  const joined = joinedBody(positions, pieces, trim, cacheKey);
-  if (!joined) return positions;
+function joinedPositions(source: JoinSource, joinOpen: boolean) {
+  const joined = joinedBody(source);
+  if (!joined) return source.positions;
   if (!joinOpen || !joined.open.length) return joined.positions;
-  const open = picked(positions, joined.open);
+  const open = picked(source.positions, joined.open);
   const out = new Float32Array(joined.positions.length + open.length);
   out.set(joined.positions);
   out.set(open, joined.positions.length);
@@ -810,16 +921,16 @@ function joinedPositions(positions: Float32Array, pieces: Int32Array, joinOpen: 
 }
 
 /** What the part (or its cutout) is joined from, the key it is kept under, and how its box stretches it. */
-function joinSource(shape: ArchPartFields & Sized) {
+function joinSource(shape: ArchPartFields & Sized): JoinSource & { stretch: Vec3 } {
   if (shape.archPartCutout) {
     const cutout = archPartCutoutBuild(shape);
     const key = `cutout|${buildKey({ ...shape, archPartCutout: undefined, archPartPose: "mount" })}`;
-    return { positions: cutout.positions, pieces: cutout.pieces, trim: false, key, stretch: stretchOf(cutout.natural, shape) };
+    return { positions: cutout.positions, upright: null, pieces: cutout.pieces, trim: false, key, stretch: stretchOf(cutout.natural, shape) };
   }
   const build = archPartBuild(shape);
   // In the mount pose the plane glued on is y = 0: what runs on below it goes.
   const trim = build.toLocal !== null;
-  return { positions: build.positions, pieces: build.pieces, trim, key: `part|${buildKey(shape)}|${trim ? 1 : 0}`, stretch: stretchOf(build.natural, shape) };
+  return { positions: build.positions, upright: build.upright, pieces: build.pieces, trim, key: `part|${buildKey(shape)}|${trim ? 1 : 0}`, stretch: stretchOf(build.natural, shape) };
 }
 
 /**
@@ -835,7 +946,7 @@ function joinSource(shape: ArchPartFields & Sized) {
  */
 export function archPartIndexedBody(shape: ArchPartFields & Sized): { points: Float32Array; corners: Uint32Array; stretch: Vec3 } | null {
   const source = joinSource(shape);
-  const joined = joinedBody(source.positions, source.pieces, source.trim, source.key);
+  const joined = joinedBody(source);
   if (!joined || !joined.corners.length) return null;
   return { points: joined.points, corners: joined.corners, stretch: source.stretch };
 }
@@ -847,7 +958,7 @@ export function archPartIndexedBody(shape: ArchPartFields & Sized): { points: Fl
  */
 export function archPartTriangles(shape: ArchPartFields & Sized, withOpen = true): Float32Array {
   const source = joinSource(shape);
-  return stretched(joinedPositions(source.positions, source.pieces, withOpen, source.trim, source.key), source.stretch);
+  return stretched(joinedPositions(source, withOpen), source.stretch);
 }
 
 /** A piece of a part as "Separate parts" takes it out: all of the part in one colour of the catalogue. */
@@ -907,9 +1018,10 @@ export function archPartPieces(shape: ArchPartFields & Sized): ArchPartPiece[] {
   const pieces: ArchPartPiece[] = [];
   for (const [color, triangles] of groups) {
     const positions = picked(build.positions, triangles);
+    const upright = build.upright && { positions: picked(build.upright.positions, triangles), placement: build.upright.placement };
     const pieceOf = Int32Array.from(triangles, (t) => build.pieces[t]);
     // In the mount pose what runs on below the plane glued on goes, as for the joined part.
-    const joined = joinedPositions(positions, pieceOf, false, build.toLocal !== null);
+    const joined = joinedPositions({ positions, upright, pieces: pieceOf, trim: build.toLocal !== null }, false);
     if (joined.length >= 9) pieces.push({ color, positions: stretched(joined, stretch) });
   }
   return pieces.length > 1 ? pieces : [];
