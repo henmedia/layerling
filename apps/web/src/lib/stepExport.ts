@@ -36,7 +36,7 @@ import { shapeCornerReliefDiameter } from "@/lib/cornerRelief";
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { exactMeshFreeformShare, exactSolidFromMesh } from "@/lib/cadMeshExact";
 import { fromBrepSafe } from "@/lib/cadBrepSafety";
-import { checkedHoleCut } from "@/lib/cadFuzzyCut";
+import { checkedFuse, checkedHoleCut, cutHoldsWhatItShould, joinHoldsAll, quickToShare } from "@/lib/cadFuzzyCut";
 import { meshFaceComponents, withCavitiesJoined } from "@/lib/meshPartCount";
 
 /**
@@ -1959,9 +1959,58 @@ function cloneForCut(brep: Brep, solid: BrepSolid): BrepSolid {
 }
 
 /**
+ * The plain cut where it is sound and took what it should (cutHoldsWhatItShould), the checked one where that is the one to
+ * take, or null where the caller has to decide: no plain cut, or an unsound one. Not `measured` (cutIsMeasured), a sound
+ * plain cut stands, and no spares are built for it.
+ */
+function plainOrChecked(brep: Brep, measured: boolean, plain: BrepSolid | null, spareBody: () => BrepSolid, spares: () => readonly BrepSolid[], onPlainUnsound?: () => void): BrepSolid | null {
+  if (!plain || (brep.getSolids(plain).length > 0 && !isSound(plain))) return null;
+  if (!measured) return plain;
+  // Within the play a mended cut has, the plain one is as good, and keeps its faces.
+  if (cutFits(spareBody(), spares(), plain, true) || !isSound(spareBody())) return plain;
+  onPlainUnsound?.();
+  const checked = checkedCut(brep, spareBody(), spares());
+  if (!checked) return plain;
+  // Asked for the same measure, not whether the two agree: a small hole missed in a large plate is a hair of its volume.
+  if (cutFits(spareBody(), spares(), checked, true)) {
+    deleteSolid(plain);
+    return checked;
+  }
+  deleteSolid(checked);
+  return plain;
+}
+
+/** Whether measuring a cut of these takes no longer than making it: asked before the cut, of the bodies it is given. */
+function cutIsMeasured(body: BrepSolid, cutters: readonly BrepSolid[]): boolean {
+  const kernel = occtKernel();
+  const ids = [body, ...cutters].map((solid) => kernelBodyOf(solid)?.id);
+  if (!kernel || !ids.every((id): id is ShapeHandle => id !== undefined)) return false;
+  try {
+    return quickToShare(kernel, ids) && ![body, ...cutters].some(volumeTakesLong);
+  } catch (error) {
+    throwIfKernelBroken(error);
+    return false;
+  }
+}
+
+/** Whether the cut took from the body what the cutters share with it; one that cannot be measured, or only slowly, counts as right. */
+function cutFits(body: BrepSolid, cutters: readonly BrepSolid[], cut: BrepSolid, mended = false): boolean {
+  const kernel = occtKernel();
+  const ids = [body, cut, ...cutters].map((solid) => kernelBodyOf(solid)?.id);
+  if (!kernel || !ids.every((id): id is ShapeHandle => id !== undefined) || volumeTakesLong(cut)) return true;
+  const [own, made, ...tools] = ids;
+  try {
+    return cutHoldsWhatItShould(kernel, own, tools, made, mended);
+  } catch (error) {
+    throwIfKernelBroken(error);
+    return true;
+  }
+}
+
+/**
  * The body less pure exact cutters: runs the plain cut on the originals (keeping 0-solid, sound, or unsound-body
- * results byte-identical to plain cutBodies) and retries on untouched spares with checkedCut when plain fails or
- * comes out unsound, keeping plain if checkedCut gives null.
+ * results byte-identical to plain cutBodies) and retries on untouched spares with checkedCut when plain fails, comes
+ * out unsound or did not take what it should, keeping plain if checkedCut gives nothing better.
  */
 function cutExactHoles(
   brep: Brep,
@@ -1976,8 +2025,10 @@ function cutExactHoles(
   const spareBodyOf = () => (getBodySpare ? getBodySpare() : (ownedSpare ??= cloneForCut(brep, body)));
   try {
     if (!getBodySpare) ownedSpare = cloneForCut(brep, body);
+    const measured = cutIsMeasured(body, cutters);
     const plain = cutBodies(brep, body, cutters);
-    if (plain && (brep.getSolids(plain).length === 0 || isSound(plain))) return plain;
+    const right = plainOrChecked(brep, measured, plain, spareBodyOf, getCutterSpares, onPlainUnsound);
+    if (right) return right;
     const spareBody = spareBodyOf();
     if (plain && !isSound(spareBody)) return plain;
     onPlainUnsound?.();
@@ -2016,8 +2067,10 @@ function cutWithMeshHoles(
   const spareBodyOf = () => (getBodySpare ? getBodySpare() : (ownedSpare ??= cloneForCut(brep, body)));
   try {
     if (!getBodySpare) ownedSpare = cloneForCut(brep, body);
+    const measured = cutIsMeasured(body, cutterOriginals);
     const plain = cutBodies(brep, body, cutterOriginals);
-    if (plain && (brep.getSolids(plain).length === 0 || isSound(plain))) return plain;
+    const right = plainOrChecked(brep, measured, plain, spareBodyOf, getCutterSpares, onPlainUnsound);
+    if (right) return right;
     const spareBody = spareBodyOf();
     if (plain && !isSound(spareBody)) return plain;
     onPlainUnsound?.();
@@ -2098,6 +2151,71 @@ function fuseBodies(brep: Brep, bodies: BrepSolid[]): BrepSolid | null {
   }
 }
 
+/**
+ * fuseBodies, checked (after Issue #2847): with faces a millionth of a millimetre out of flush the kernel now and then leaves
+ * a body out, or a piece of one, valid and without a word. A join that does not hold them all is made anew as the edge tool
+ * joins (checkedFuse); null where that does not either: the parts then stay bodies of their own, and nothing is lost.
+ */
+function joinBodies(brep: Brep, bodies: BrepSolid[]): BrepSolid | null {
+  const kernel = occtKernel();
+  const ids = bodies.map((solid) => kernelBodyOf(solid)?.id);
+  if (!kernel || !ids.every((id): id is ShapeHandle => id !== undefined) || bodies.some(volumeTakesLong)) return fuseBodies(brep, bodies);
+  const spares: ShapeHandle[] = [];
+  const fits = (joined: BrepSolid, mended = false) => {
+    const made = kernelBodyOf(joined);
+    try {
+      return !made || joinHoldsAll(kernel, spares, made.id, mended);
+    } catch (error) {
+      throwIfKernelBroken(error);
+      return true;
+    }
+  };
+  try {
+    // Copied first: a join can widen the tolerances of what it is given.
+    for (const id of ids) spares.push(kernel.copy(id));
+    const plain = fuseBodies(brep, bodies);
+    if (!plain || fits(plain)) return plain;
+    const checked = checkedJoin(brep, spares);
+    if (checked && fits(checked, true)) {
+      deleteSolid(plain);
+      return checked;
+    }
+    // It may be the measuring that came out wrong. The plain one can still be right measured the other way; and with three
+    // bodies or more, joined at once and one by one, two joins that hold as much bear each other out.
+    const [one, two] = [plain, checked].map((solid) => (solid ? volumeAlone(solid) : null));
+    if (checked) deleteSolid(checked);
+    if (bodies.length > 2 && one !== null && two !== null && one > 0 && Math.abs(one - two) <= 1e-6 * one + 1e-3) return plain;
+    if (fits(plain, true)) return plain;
+    deleteSolid(plain);
+    return null;
+  } finally {
+    if (occtKernel() === kernel) releaseKernelHandles(kernel, spares);
+  }
+}
+
+/** The bodies joined one after another, each join checked (checkedFuse), or null where one does not come out right. */
+function checkedJoin(brep: Brep, bodies: readonly ShapeHandle[]): BrepSolid | null {
+  const kernel = occtKernel();
+  if (!kernel) return null;
+  const mark = kernel.checkpoint();
+  let text: string;
+  try {
+    const isValid = (cad: OcctKernel, shape: ShapeHandle) => Boolean(cad.isValid(shape));
+    const soFar = {};
+    let current = kernel.copy(bodies[0]);
+    for (const body of bodies.slice(1)) current = checkedFuse(kernel, current, kernel.copy(body), isValid, soFar);
+    if (!isValid(kernel, current)) return null;
+    text = kernel.toBREP(current);
+  } catch (error) {
+    throwIfKernelBroken(error);
+    return null;
+  } finally {
+    if (occtKernel() === kernel) releaseKernelSince(kernel, mark);
+  }
+  const restored = brep.fromBREP(text);
+  return restored.ok ? restored.value as unknown as BrepSolid : null;
+}
+
 /** More bodies than this are not joined one by one: each join takes as long as the whole did. */
 const JOIN_ONE_BY_ONE_LIMIT = 16;
 
@@ -2128,7 +2246,7 @@ function joinOneByOne(brep: Brep, cluster: ScopePart[], name: string): ScopePart
     for (let index = joined.length - 1; index >= 0; index -= 1) {
       const other = joined[index];
       if (!aabbsOverlap(current.box, other.box)) continue;
-      const fused = fuseBodies(brep, [other.solid, current.solid]);
+      const fused = joinBodies(brep, [other.solid, current.solid]);
       if (!fused || brep.getSolids(fused).length !== 1) continue;
       joined.splice(index, 1);
       // The fused body is no longer the primitive `other` was built from: a lazy rebuild would bring back only that part.
@@ -2164,7 +2282,7 @@ function joinTouchingParts(brep: Brep, parts: ScopePart[], name: string): ScopeP
   }
   const joined = clusters.map((cluster) => {
     if (cluster.length === 1) return cluster[0];
-    const fused = fuseBodies(brep, cluster.map((part) => part.solid));
+    const fused = joinBodies(brep, cluster.map((part) => part.solid));
     if (!fused) return joinOneByOne(brep, cluster, name);
     const box: Aabb = {
       min: [0, 1, 2].map((axis) => Math.min(...cluster.map((part) => part.box.min[axis]))) as Aabb["min"],
