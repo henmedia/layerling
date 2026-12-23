@@ -17,6 +17,7 @@ const panelArea = (panel: HTMLElement) => panel.closest<HTMLElement>(".workplane
 const PANEL: MovablePanelOptions = {
   floatingStyle: { bottom: "auto", animation: "none" },
   area: panelArea,
+  watchSize: true,
 };
 
 const ITEM_LABELS: Record<DetailItem, MessageKey> = {

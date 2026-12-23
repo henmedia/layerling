@@ -16,6 +16,7 @@ const sectionPanelArea = (panel: HTMLElement) => panel.closest<HTMLElement>(".wo
 const SECTION_PANEL: MovablePanelOptions = {
   floatingStyle: { bottom: "auto", animation: "none" },
   area: sectionPanelArea,
+  watchSize: true,
 };
 
 export function MovableSectionPanel({ children }: { children: (handleProps: ReturnType<typeof useMovablePanel>["handleProps"]) => ReactNode }) {

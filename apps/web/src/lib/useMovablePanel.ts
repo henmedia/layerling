@@ -89,7 +89,7 @@ export function useMovablePanel<T extends HTMLElement = HTMLDivElement>(storageK
   const [placement, setPlacement] = useState<Placement | null>(null);
   const placementRef = useRef(placement);
   placementRef.current = placement;
-  const dragRef = useRef<{ pointerId: number; startX: number; startY: number; left: number; top: number; moved?: boolean } | null>(null);
+  const dragRef = useRef<{ pointerId: number; startX: number; startY: number; left: number; top: number; moved?: boolean; placed?: Placement | null } | null>(null);
   /** The spot the panel was dragged away from, when it was docked. */
   const dockRef = useRef<PanelPosition | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -326,7 +326,8 @@ export function useMovablePanel<T extends HTMLElement = HTMLDivElement>(storageK
       setDragMoved(true);
     }
     announceRef.current = true;
-    setPlacement(place({ left: drag.left + event.clientX - drag.startX, top: drag.top + event.clientY - drag.startY }));
+    drag.placed = place({ left: drag.left + event.clientX - drag.startX, top: drag.top + event.clientY - drag.startY });
+    setPlacement(drag.placed);
   }, [place, dragSlop]);
 
   const endDrag = useCallback((event: PointerEvent<HTMLElement>) => {
@@ -338,7 +339,8 @@ export function useMovablePanel<T extends HTMLElement = HTMLDivElement>(storageK
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
     // A click moved nothing: where the panel stands (perhaps put there by the page, not the user) is not kept as chosen.
     if (!drag.moved) return;
-    const dropped = placementRef.current?.position;
+    // From the drag itself: the last move may not be drawn yet when the button is let go of in the same frame.
+    const dropped = drag.placed?.position;
     if (!dropped) return;
     const measured = measure();
     const dock = measured && dockedAt

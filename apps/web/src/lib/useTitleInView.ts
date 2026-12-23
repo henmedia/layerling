@@ -6,43 +6,33 @@ import { PANEL_MOVED_EVENT, type MovablePanelOptions, type useMovablePanel } fro
 /** How far below the area's upper edge a lowered panel stands. */
 const LOWERED_TOP = 8;
 
-type Movable = Pick<ReturnType<typeof useMovablePanel<HTMLElement>>, "currentPosition" | "moveTo" | "moved" | "dragging" | "dragMoved"> & { panelRef: { readonly current: HTMLElement | null } };
+type Movable = Pick<ReturnType<typeof useMovablePanel<HTMLElement>>, "currentPosition" | "moveTo" | "moved" | "dragging"> & { panelRef: { readonly current: HTMLElement | null } };
 
 /**
  * For a movable panel the stylesheet hangs by its lower edge (the view bar's section view and detail level, the history
  * bar): it grows upwards, and its title bar with the close button slipped behind the ribbon as soon as it showed more, or
  * its button moved up. Whenever its top would leave the area it is lowered, for this time only: the spot is not
- * remembered (#1101). From then on it hangs by its upper edge, ends inside the area and scrolls what does not fit; it
- * stays there until it is closed, moved or docked by hand, so it does not jump to and fro with what it shows.
+ * remembered (#1101). From then on it counts as moved: it hangs by its upper edge, ends inside the area and scrolls what
+ * does not fit, and stays there until it is closed, moved or docked by hand, so it does not jump to and fro with what
+ * it shows.
  *
- * `area` is the panel's `area` option.
+ * `area` is the panel's `area` option. The panel also has `watchSize`, which fits it, lowered or put somewhere by hand,
+ * to a view that gets lower without the browser window changing (the focus mode ends).
  */
-export function useTitleInView({ panelRef, currentPosition, moveTo, moved, dragging, dragMoved }: Movable, area: NonNullable<MovablePanelOptions["area"]>) {
-  /** The area's height the panel was lowered for; null while it hangs in its usual spot or stands where it was dragged. */
-  const loweredForRef = useRef<number | null>(null);
+export function useTitleInView({ panelRef, currentPosition, moveTo, moved, dragging }: Movable, area: NonNullable<MovablePanelOptions["area"]>) {
   /** False while the panel opens: a spot it remembers is read in the same go, and it does not stand there yet. */
   const [opened, setOpened] = useState(false);
 
   const check = () => {
-    const panel = panelRef.current;
-    if (!panel || !opened || dragging) return;
-    const height = area(panel)?.clientHeight ?? 0;
-    const lowered = loweredForRef.current;
-    // Lowered already, it is only fitted to an area that changed its height; put somewhere by hand, it stays there.
-    if (moved && (lowered === null || height === 0 || height === lowered)) return;
+    if (!opened || moved || dragging) return;
     const at = currentPosition();
-    if (!at || (!moved && at.top >= 0)) return;
-    loweredForRef.current = height;
-    moveTo({ left: at.left, top: LOWERED_TOP });
+    if (at && at.top < 0) moveTo({ left: at.left, top: LOWERED_TOP });
   };
   const checkRef = useRef(check);
   checkRef.current = check;
 
   // After every render, before it is painted: what the panel shows may have grown.
-  useLayoutEffect(() => {
-    if (!moved || dragMoved) loweredForRef.current = null;
-    checkRef.current();
-  });
+  useLayoutEffect(() => checkRef.current());
   // Drawn once more before the page is painted, now at the remembered spot if there is one.
   useLayoutEffect(() => setOpened(true), []);
 

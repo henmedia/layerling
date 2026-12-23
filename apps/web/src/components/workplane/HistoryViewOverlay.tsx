@@ -25,6 +25,7 @@ const historyBarArea = (panel: HTMLElement) => panel.ownerDocument.querySelector
 const HISTORY_BAR: MovablePanelOptions = {
   floatingStyle: { right: "auto", bottom: "auto", margin: 0 },
   area: historyBarArea,
+  watchSize: true,
 };
 
 export { requestHistoryStepList, formatHistoryStateTime, historyStateNameSuffix } from "@/components/workplane/historyViewNames";
