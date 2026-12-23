@@ -6,6 +6,26 @@
       "da": "Former"
     },
     "title": {
+      "en": "Drawers that run on rails",
+      "de": "Schubladen, die auf Schienen laufen",
+      "da": "Skuffer, der kører på skinner"
+    },
+    "body": {
+      "en": "Hollow a box with one side open and give it a loose tray: the tray becomes a drawer. New are rails under the drawer or at the sides, a front that hides the gaps (flat, bevelled or framed), and a bow, a cup or a notch to pull it by, besides the knob and the grip bar. The rails are part of the box and print without supports.",
+      "de": "Höhle eine Kiste aus, die an einer Seite offen ist, und gib ihr eine lose Schale: Sie wird zur Schublade. Neu sind Schienen unter der Schublade oder an den Seiten, eine Front, die die Spalten verdeckt (glatt, abgeschrägt oder gerahmt), und zum Ziehen neben Knopf und Griffleiste auch Bügel, Griffschale und Griffmulde. Die Schienen gehören zur Kiste und lassen sich ohne Stützen drucken.",
+      "da": "Udhul en kasse, der er åben i den ene side, og giv den en løs bakke: Den bliver til en skuffe. Nyt er skinner under skuffen eller i siderne, en front, der skjuler spalterne (glat, affaset eller med ramme), og en bøjle, et skålgreb eller en udskæring at trække i, ud over knoppen og gribelisten. Skinnerne er en del af kassen og printes uden støtte."
+    },
+    "guide": {
+      "section": "hollowing"
+    }
+  },
+  {
+    "topic": {
+      "en": "Shapes",
+      "de": "Formen",
+      "da": "Former"
+    },
+    "title": {
       "en": "New tool: Adapter between two bodies",
       "de": "Neues Werkzeug: Adapter zwischen zwei Körpern",
       "da": "Nyt værktøj: Adapter mellem to legemer"
