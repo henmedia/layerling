@@ -62,6 +62,7 @@ const EXPECTED_HINT_TERM: Record<string, RegExp> = {
   sv: /Bottenradie/,
   th: /รัศมีด้านล่าง/,
   tr: /Alt yarıçap/,
+  uk: /Нижній радіус/,
   "zh-cn": /底部半径/,
   "zh-tw": /底部半徑/,
 };

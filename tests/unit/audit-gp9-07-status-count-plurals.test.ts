@@ -40,7 +40,7 @@ describe("audit gp9-07: status counts and singular/plural forms", () => {
     expect(tPlural(1, "status.platesArrangedOnPlateOne", "status.platesArrangedOnPlate", { plate: "Plate 1" })).toBe("Arranged on Plate 1: 1 body.");
     expect(tPlural(21, "status.platesArrangedOnPlateOne", "status.platesArrangedOnPlate", { plate: "Plate 1" })).toBe("Arranged on Plate 1: 21 bodies.");
 
-    const multiPlural: Language[] = ["pl", "cs", "ru", "sl", "ar", "he", "ro"];
+    const multiPlural: Language[] = ["pl", "cs", "ru", "sl", "ar", "he", "ro", "uk"];
     for (const lang of multiPlural) {
       await ensureLanguageLoaded(lang);
       await setLanguage(lang, false);
@@ -57,6 +57,11 @@ describe("audit gp9-07: status counts and singular/plural forms", () => {
         expect(tPlural(21, "plates.selectedBodyOne", "plates.selectedBodies", { label: "Стол 1" })).toContain("21 тело");
         expect(tPlural(2, "plates.selectedBodyOne", "plates.selectedBodies", { label: "Стол 1" })).toContain("2 тела");
         expect(tPlural(5, "plates.selectedBodyOne", "plates.selectedBodies", { label: "Стол 1" })).toContain("5 тел");
+      }
+      if (lang === "uk") {
+        expect(tPlural(21, "plates.selectedBodyOne", "plates.selectedBodies", { label: "Пластина 1" })).toContain("21 тіло");
+        expect(tPlural(2, "plates.selectedBodyOne", "plates.selectedBodies", { label: "Пластина 1" })).toContain("2 тіла");
+        expect(tPlural(5, "plates.selectedBodyOne", "plates.selectedBodies", { label: "Пластина 1" })).toContain("5 тіл");
       }
     }
   });

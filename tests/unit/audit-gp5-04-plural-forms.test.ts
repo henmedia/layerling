@@ -4,6 +4,7 @@ import { MESSAGES_CS } from "@/lib/messages.cs";
 import { MESSAGES_PL } from "@/lib/messages.pl";
 import { MESSAGES_RO } from "@/lib/messages.ro";
 import { MESSAGES_RU } from "@/lib/messages.ru";
+import { MESSAGES_UK } from "@/lib/messages.uk";
 import { MESSAGES_SL } from "@/lib/messages.sl";
 
 describe("audit gp5-04: count-invariant wording in non-tPlural messages", () => {
@@ -14,6 +15,7 @@ describe("audit gp5-04: count-invariant wording in non-tPlural messages", () => 
       ["pl", MESSAGES_PL],
       ["ro", MESSAGES_RO],
       ["ru", MESSAGES_RU],
+      ["uk", MESSAGES_UK],
       ["sl", MESSAGES_SL],
     ] as const;
 
@@ -31,6 +33,7 @@ describe("audit gp5-04: count-invariant wording in non-tPlural messages", () => 
       ["pl", MESSAGES_PL],
       ["ro", MESSAGES_RO],
       ["ru", MESSAGES_RU],
+      ["uk", MESSAGES_UK],
       ["sl", MESSAGES_SL],
     ] as const) {
       expect(catalogue["lid.splitLids"], `${lang}:lid.splitLids`).toMatch(/:\s*\{columns\}\.$/);

@@ -18,7 +18,7 @@ const REPO_ROOT = path.resolve(__dirname, "../..");
 const LIB_DIR = path.join(REPO_ROOT, "apps/web/src/lib");
 const ALL_LANGS = [
   "ar", "cs", "da", "de", "en", "es", "fi", "fr", "he", "hu", "it", "ja", "ko",
-  "ms", "nb", "nl", "pl", "pt-br", "pt-pt", "ro", "ru", "sl", "sv", "th", "tr", "zh-cn", "zh-tw",
+  "ms", "nb", "nl", "pl", "pt-br", "pt-pt", "ro", "ru", "sl", "sv", "th", "tr", "uk", "zh-cn", "zh-tw",
 ] as const;
 
 function readLocaleMessage(lang: string, key: string): string {

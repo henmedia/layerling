@@ -57,7 +57,7 @@ describe("the view bar table", () => {
     const keys = rows(english.body);
     expect(keys.length).toBeGreaterThan(20);
     for (const key of keys) expect(bar.includes(`"${key}"`) || bar.includes(`\`${key.replace(/\.all$/, ".")}`) || key === "detail.title" || key === "editor.tool.note" || key === "visibility.notes").toBe(true);
-    for (const language of ["de", "fr", "es", "it", "nl", "pl", "cs", "da", "sv", "ru", "sl", "ar", "zh-cn", "zh-tw", "hu", "pt-pt"]) {
+    for (const language of ["de", "fr", "es", "it", "nl", "pl", "cs", "da", "sv", "ru", "sl", "ar", "zh-cn", "zh-tw", "hu", "pt-pt", "uk"]) {
       const chapter = (await readChapters(language)).find((entry) => entry.number === "02")!;
       expect(rows(chapter.body), language).toEqual(keys);
     }
