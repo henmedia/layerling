@@ -6474,7 +6474,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "sbcBoard.clearance": "Gioco dei connettori",
   "sbcBoard.clearanceHint": "Gioco aggiuntivo attorno ai connettori sul bordo, così la parete del contenitore ritagliata dalla scheda li lascia liberi. Per un contenitore stampato: 0,2–0,5 mm.",
   "sbcBoard.reach": "Sporgenza oltre la parete",
-  "sbcBoard.reachHint": "Quanto i connettori sul bordo sporgono oltre la scheda, per attraversare la parete del contenitore: di solito sporgono solo da 1 a 3 mm. Imposta un valore appena superiore allo spessore della parete.",
+  "sbcBoard.reachHint": "Quanto i connettori sul bordo sporgono oltre la scheda, per attraversare la parete del contenitore: quelli veri di solito sporgono dalla scheda solo da 1 a 3 mm. Imposta un valore appena superiore allo spessore della parete.",
   "sbcBoard.ribbonUp": "Cavi piatti in su attraverso il coperchio",
   "sbcBoard.ribbonSide": "Cavi piatti di lato attraverso la parete",
   "sbcBoard.gpioUp": "Connettore GPIO in su attraverso il coperchio",

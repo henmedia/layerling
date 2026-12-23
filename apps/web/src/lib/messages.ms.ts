@@ -6392,7 +6392,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "sbcBoard.clearance": "Kelegaan penyambung",
   "sbcBoard.clearanceHint": "Ruang tambahan di setiap sisi penyambung pada tepi, supaya apabila papan digunakan untuk memotong dinding kotak, terdapat jurang di sekeliling penyambung. Untuk kotak bercetak, gunakan 0.2 hingga 0.5 mm.",
   "sbcBoard.reach": "Menjulur melalui dinding",
-  "sbcBoard.reachHint": "Sejauh mana penyambung di tepi menjulur keluar untuk menembusi dinding kotak: penyambung sebenar biasanya menonjol 1 hingga 3 mm dari papan. Tambahkan sedikit lebih daripada ketebalan dinding.",
+  "sbcBoard.reachHint": "Sejauh mana penyambung di tepi menjulur keluar untuk menembusi dinding kotak: penyambung sebenar biasanya hanya menonjol 1 hingga 3 mm dari papan. Tambahkan sedikit lebih daripada ketebalan dinding.",
   "sbcBoard.ribbonUp": "Kabel reben keluar melalui penutup",
   "sbcBoard.ribbonSide": "Kabel reben keluar melalui dinding",
   "sbcBoard.gpioUp": "Pengepala GPIO keluar melalui penutup",
