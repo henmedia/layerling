@@ -203,6 +203,21 @@ function insidePart(part: CoveringPart, point: Point) {
 }
 
 /**
+ * Whether the part is there right outside a face, at `without`, but ends before the step the face is read at: a film
+ * under a box, or a beam whose underside lies a few thousandths of a millimetre lower. The end is looked for first: a
+ * point right on the part's side wall may read as inside too, and nothing ends below it.
+ */
+function endsWithinStep(part: CoveringPart, without: Point, outward: Point) {
+  for (let axis = 0; axis < 3; axis += 1) {
+    if (without[axis] < part.min[axis] - COVER_STEP_MM || without[axis] > part.max[axis] + COVER_STEP_MM) return false;
+  }
+  coverRay.origin.set(without[0], without[1], without[2]);
+  coverRay.direction.set(outward[0], outward[1], outward[2]);
+  if (!coveringTree(part).raycastFirst(coverRay, THREE.DoubleSide, 0, COVER_STEP_MM - SAME_PLACE_MM)) return false;
+  return insidePart(part, without);
+}
+
+/**
  * How much of a face is open to the air (0 to 1): the share of its pieces that do not lie in another part of the
  * cover, or rest on one, or lie in the same place as the face of a part before it that counts there. `own` names the
  * face's part, which never covers itself. With `sharedWith`, only the parts named there take a place they share.
@@ -241,10 +256,9 @@ export function openShare(cover: OverhangCover, own: string, corners: readonly [
   // The face cut into steps² equal small triangles, each read at its middle.
   const read = (u: number, v: number) => {
     const outside = at(u, v, COVER_STEP_MM);
-    // Read right at the face too: the other part may end before the step does, as a film under a box or a beam whose
-    // underside lies a few thousandths of a millimetre lower.
+    if (near.some((part) => insidePart(part, outside))) return;
     const without = at(u, v, SAME_PLACE_MM);
-    if (near.some((part) => insidePart(part, outside) || insidePart(part, without))) return;
+    if (near.some((part) => endsWithinStep(part, without, outward))) return;
     // Another part lies just inside the face, but not just outside it: that part's face lies in the same place (two
     // overlapping beams at one height). It prints once, so it counts for the first of the two only - unless that one
     // is the foot of a breakaway base there, which does not count at all.
@@ -254,7 +268,7 @@ export function openShare(cover: OverhangCover, own: string, corners: readonly [
       for (let index = 0; index < before; index += 1) {
         const { key, footY } = near[index];
         if ((sharedWith && !sharedWith.has(key)) || (footY !== undefined && height <= footY)) continue;
-        if (insidePart(near[index], within)) return;
+        if (insidePart(near[index], within) && !insidePart(near[index], without)) return;
       }
     }
     open += 1;

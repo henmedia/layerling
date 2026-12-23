@@ -104,6 +104,13 @@ describe("two bodies whose faces lie in nearly one place (gp33-13, second round)
     expect(overhangFigures([film, box("on it", { elevation: 3.005 })], 45).areaMm2).toBeCloseTo(100, 6);
   });
 
+  it("does not take a point on the side wall of the part below for covered twice over", () => {
+    // The pieces of the arm's underside are read at points that lie exactly on the walls of the leg, 1 mm from its middle.
+    const leg = box("leg", { width: 2, depth: 6, height: 5 });
+    const arm = box("arm", { width: 12, depth: 6, height: 1.5, elevation: 5 });
+    expect(overhangFigures([leg, arm], 45).areaMm2).toBeGreaterThanOrEqual(60 - 36 / 64);
+  });
+
   it("keeps the figures of parts printed in place, a tenth of a millimetre apart", () => {
     const pair = [box("low", { elevation: 3 }), box("high", { elevation: 13.1 })];
     expect(overhangFigures(pair, 45).areaMm2).toBeCloseTo(200, 6);
