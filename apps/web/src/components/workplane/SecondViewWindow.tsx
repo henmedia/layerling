@@ -11,6 +11,7 @@ import {
   cameraSceneSpanOf,
   fitCameraDepthRange,
   frameBounds,
+  keepCameraSound,
   orthographicZoomRange,
   resetCamera,
   selectionBounds,
@@ -419,6 +420,7 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
       controls.dampingFactor = timedCameraDamping(now - lastFrameAt);
       lastFrameAt = now;
       const moved = controls.update();
+      if (!keepCameraSound(rig)) rig.needsRender = true;
       const mainFrame = state.renderer.info.render.frame;
       if (!turning && !moved && !rig.needsRender && mainFrame === lastMainFrame) return;
       lastMainFrame = mainFrame;
