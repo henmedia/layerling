@@ -204,6 +204,19 @@ describe("the snap lock on the Nordic Box and Cup (Discussion #2921)", () => {
     }
   }, 30_000);
 
+  it("ends a cup with walls thicker than it is deep at its front, with the lock and without", () => {
+    for (const skadisSnapLock of [true, false])
+      for (const [holder, skadisWall] of [[5, 7], [5, 10], [6, 6.5], [9.5, 10]] as const) {
+        const options = part("cup", { holder, skadisWall, width: 40, skadisSnapLock });
+        const body = solid(createSkadisGeometry(options));
+        const box = body.boundingBox();
+        expect(box.max[2], `${skadisSnapLock} ${holder} ${skadisWall}`).toBeCloseTo(options.depth! / 2, 3);
+        expect(body.decompose()).toHaveLength(1);
+        const lock = skadisSnapLockPlan(options);
+        if (lock) expect(options.depth! / 2 - lock.roomFront).toBeGreaterThan(1.09);
+      }
+  });
+
   it("leaves a shallow cup without the lock its notch from the middle", () => {
     // Its 3 mm back reaches past the middle: cut from there on, a saved cup would come out changed.
     const cup = part("cup", { width: 30, height: 40, holder: 5, skadisWall: 0.8, skadisNotchFront: true, skadisSnapLock: undefined });

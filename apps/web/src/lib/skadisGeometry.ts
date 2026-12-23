@@ -2035,7 +2035,9 @@ function skadisPartPlan(options: SkadisGeometryOptions) {
   const fillet = hooked ? normalizeSkadisFillet(options.skadisFillet, gap) : 0;
   const round = hooked ? normalizeSkadisRound(options.skadisRound, gap) : 0;
   // The back that carries the hooks: the bin's back wall or the cup's plate, thick enough for the snap lock's tongues.
-  const back = Math.max(wall, part === "cup" ? 3 : 0, snapLock ? MIN_SKADIS_SNAP_PLATE : 0);
+  const thickest = Math.max(wall, part === "cup" ? 3 : 0, snapLock ? MIN_SKADIS_SNAP_PLATE : 0);
+  // A cup with walls thicker than it is deep ends at its front: its back stood out there past the shape's own box.
+  const back = part === "cup" ? Math.min(thickest, holder) : thickest;
   const backWidth = part === "cup" ? skadisCupPlateWidth(width, gap, snapLock) : width;
   return { part, wall, width, height, gap, floor, corner, holder, depth, front, plateBack: front - holder, back, backWidth, snapLock, fillet, round };
 }
@@ -2073,10 +2075,10 @@ function skadisPlainBoxes(options: SkadisGeometryOptions): SkadisBox[] {
   }
   const floor = Math.max(plan.floor, 0);
   // Without the snap lock the plain cup keeps the back it always had, as thick as its walls.
-  const plainBack = plan.snapLock ? back : wall;
+  const plainBack = plan.part === "cup" ? Math.min(plan.snapLock ? back : wall, plan.holder) : plan.snapLock ? back : wall;
   const boxes: SkadisBox[] = [
     { x0: -width / 2, x1: width / 2, y0: 0, y1: height, z0: plateBack, z1: plateBack + plainBack },
-    { x0: -width / 2, x1: width / 2, y0: 0, y1: height, z0: front - wall, z1: front },
+    { x0: -width / 2, x1: width / 2, y0: 0, y1: height, z0: plan.part === "cup" ? Math.max(front - wall, plateBack) : front - wall, z1: front },
     { x0: -width / 2, x1: -width / 2 + wall, y0: 0, y1: height, z0: plateBack, z1: front },
     { x0: width / 2 - wall, x1: width / 2, y0: 0, y1: height, z0: plateBack, z1: front },
   ];
