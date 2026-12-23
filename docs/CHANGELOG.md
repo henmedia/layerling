@@ -6,6 +6,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### View and interface
+
+- **Size lines stay straight close up (comment on PR #2758, Tournesol01):** Zoomed in close, the dimension line of a selected part and the two short lines at its ends stood slightly askew, as if the part were turned by a small angle, and came right again when zooming out. Close up the lines were laid out in pixels, all in one direction (since #989). They are now drawn in space at a shorter distance, so they run along the part's edges close up as well.
+
 ## 1.212.0
 
 ### Shapes and parts

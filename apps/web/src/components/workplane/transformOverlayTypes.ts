@@ -232,6 +232,24 @@ export function dimensionMarkNeedsScreenLayout(
 }
 
 /**
+ * How far to go along a line in space for a given distance on the screen, from two probes on that line: their
+ * distances in space (`nearOffset` < `farOffset`) and on the screen. A camera draws an offset d at
+ * a * d / (1 + b * d) pixels, so 1 / pixels is linear in 1 / d and two probes settle it, with or without perspective.
+ * Null when that screen distance is never reached in front of the camera.
+ */
+export function worldOffsetForScreenDistance(
+  nearOffset: number,
+  nearPixels: number,
+  farOffset: number,
+  farPixels: number,
+  pixels: number,
+): number | null {
+  const slope = (1 / nearPixels - 1 / farPixels) / (1 / nearOffset - 1 / farOffset);
+  const inverse = (1 / pixels - (1 / farPixels - slope / farOffset)) / slope;
+  return Number.isFinite(inverse) && slope > 0 && inverse > 0 ? 1 / inverse : null;
+}
+
+/**
  * Lays a dimension mark out along a screen direction, with the label exactly
  * `maxOffset` from the edge and rail and extension lines at the same ratios as
  * their world offsets, so it looks like the world-placed mark, only closer.
