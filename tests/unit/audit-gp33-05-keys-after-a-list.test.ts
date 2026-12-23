@@ -42,15 +42,15 @@ describe("A press on a handle of the 3D view", () => {
     expect(document.activeElement).not.toBe(element);
   });
 
-  it("leaves a text field, and a list of the view's own", () => {
+  // A text field and a list in the view itself were left alone here at first; see audit-gp33-21-draft-before-drag.
+  it("takes them back from a list of the view's own too, but not when the list itself is pressed", () => {
     const plane = view();
-    const text = field('<input type="text" value="20">');
-    press(plane.querySelector("button")!);
-    expect(document.activeElement).toBe(text);
     const inside = plane.querySelector<HTMLElement>(".inside")!;
     inside.focus();
-    press(plane.querySelector("button")!);
+    press(inside);
     expect(document.activeElement).toBe(inside);
+    press(plane.querySelector("button")!);
+    expect(document.activeElement).not.toBe(inside);
   });
 
   it("is wired to the container that holds the canvas and every handle", () => {

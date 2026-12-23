@@ -1,0 +1,127 @@
+// @vitest-environment jsdom
+import { act, createElement, useEffect, useRef, useState } from "react";
+import { createRoot } from "react-dom/client";
+import { afterEach, describe, expect, it } from "vitest";
+import { RangeProperty } from "@/components/workplane/ShapeInspector";
+import { releaseControlForView } from "@/lib/blurActiveTextField";
+import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
+
+/*
+ * A number typed in the properties and not confirmed, then a handle dragged: the field kept the keyboard and its draft,
+ * and the drag began at the old size (gp33-05, seen on the way). An untouched field kept its old number just the same.
+ */
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+const cleanups: Array<() => void> = [];
+afterEach(() => { while (cleanups.length) cleanups.pop()!(); });
+
+/** The editor in small: the width as state, a field that takes its draft over on blur, the view that keeps it in a ref. */
+function Editor({ started }: { started: (width: number) => void }) {
+  const [width, setWidth] = useState(20);
+  const [draft, setDraft] = useState<string | null>(null);
+  const [viewDraft, setViewDraft] = useState("");
+  return createElement("div", null,
+    createElement("input", {
+      className: "field",
+      value: draft ?? String(width),
+      onChange: (event: React.ChangeEvent<HTMLInputElement>) => setDraft(event.target.value),
+      onBlur: () => { if (draft !== null) { setWidth(Number(draft)); setDraft(null); } },
+    }),
+    createElement(View, { width, started, viewDraft, setViewDraft }));
+}
+
+function View({ width, started, viewDraft, setViewDraft }: { width: number; started: (width: number) => void; viewDraft: string; setViewDraft: (text: string) => void }) {
+  const widthRef = useRef(width);
+  useEffect(() => { widthRef.current = width; }, [width]);
+  return createElement("div", { className: "plane", onPointerDownCapture: (event: React.PointerEvent) => void releaseControlForView(event.currentTarget, event.target) },
+    // As beginTransform: it reads the shapes from a ref, prevents the press and keeps it to itself.
+    createElement("button", { onPointerDown: (event: React.PointerEvent) => { event.preventDefault(); event.stopPropagation(); started(widthRef.current); } }, "handle"),
+    createElement("input", { className: "in-view", value: viewDraft, onChange: (event: React.ChangeEvent<HTMLInputElement>) => setViewDraft(event.target.value) }));
+}
+
+function mount() {
+  const starts: number[] = [];
+  const host = document.createElement("div");
+  document.body.appendChild(host);
+  const root = createRoot(host);
+  act(() => root.render(createElement(Editor, { started: (width: number) => starts.push(width) })));
+  cleanups.push(() => { act(() => root.unmount()); host.remove(); });
+  return { host, starts, handle: host.querySelector("button")! };
+}
+
+function type(input: HTMLInputElement, text: string) {
+  act(() => {
+    input.focus();
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, text);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+}
+const press = (element: Element) => act(() => void element.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, cancelable: true })));
+
+describe("A handle dragged after a number was typed and not confirmed", () => {
+  it("takes the number over first, starts from it and gives the keys back", () => {
+    const { host, starts, handle } = mount();
+    const field = host.querySelector<HTMLInputElement>(".field")!;
+    type(field, "35");
+    press(handle);
+    expect(starts).toEqual([35]);
+    expect(document.activeElement).not.toBe(field);
+    expect(field.value).toBe("35");
+  });
+
+  it("changes nothing when nothing was typed", () => {
+    const { host, starts, handle } = mount();
+    act(() => host.querySelector<HTMLInputElement>(".field")!.focus());
+    press(handle);
+    expect(starts).toEqual([20]);
+  });
+
+  it("lets a number field of the properties go that was not touched, so it shows and steps from the size after the drag", () => {
+    // The real field, as a click on a handle leaves it: focused, its number selected, nothing typed (cross-read of gp33-05, no. 5).
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    let value = 20;
+    const changes: number[] = [];
+    const draw = () => act(() => root.render(createElement("div", null,
+      createElement(RangeProperty, { id: "width", label: "Width", value, min: 1, max: 200, step: 0.1, workspace: DEFAULT_WORKPLANE_WORKSPACE, onChange: (next: number) => { changes.push(next); value = next; } } as never),
+      createElement("div", { className: "plane", onPointerDownCapture: (event: React.PointerEvent) => void releaseControlForView(event.currentTarget, event.target) }, createElement("button", { className: "handle" }, "handle")))));
+    draw();
+    cleanups.push(() => { act(() => root.unmount()); host.remove(); });
+    const field = host.querySelector<HTMLInputElement>(".range-value-control input")!;
+    act(() => field.focus());
+    press(host.querySelector(".handle")!);
+    expect(document.activeElement).not.toBe(field);
+    expect(changes).toEqual([]);
+    value = 45;
+    draw();
+    expect(Number(field.value)).toBe(45);
+    // Focused again (the click on the handle does it), Up goes on from there.
+    act(() => field.focus());
+    act(() => void field.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true, cancelable: true })));
+    expect(changes.at(-1)).toBeGreaterThan(45);
+    expect(changes.at(-1)).toBeLessThan(60);
+  });
+
+  it("takes the keys back from a tick in the view, not when its label is pressed", () => {
+    const plane = document.createElement("div");
+    plane.innerHTML = '<label><input type="checkbox"><span>For the AI</span></label><button>handle</button>';
+    document.body.appendChild(plane);
+    cleanups.push(() => plane.remove());
+    const tick = plane.querySelector("input")!;
+    tick.focus();
+    expect(releaseControlForView(plane, plane.querySelector("span"))).toBe(false);
+    expect(document.activeElement).toBe(tick);
+    expect(releaseControlForView(plane, plane.querySelector("button"))).toBe(true);
+    expect(document.activeElement).not.toBe(tick);
+  });
+
+  it("leaves a field that stands in the view itself", () => {
+    const { host, handle } = mount();
+    const inside = host.querySelector<HTMLInputElement>(".in-view")!;
+    type(inside, "7");
+    press(handle);
+    expect(document.activeElement).toBe(inside);
+  });
+});

@@ -1,4 +1,5 @@
-import { isNonTextControl } from "@/lib/editorKeyTargets";
+import { flushSync } from "react-dom";
+import { isNonTextControl, isTypingTarget } from "@/lib/editorKeyTargets";
 
 /**
  * Blurs a focused field, slider or list before a pointer action changes the selection or prevents default focus movement
@@ -24,13 +25,30 @@ export function blurActiveTextField(outside?: Element | null): boolean {
 }
 
 /**
- * A press anywhere in the 3D view takes the keys back from a list, slider or tick used just before. The handles prevent
- * the press's default, and with it the browser's own change of focus: Delete did nothing after a handle was dragged and
- * the arrow keys went on through the list. A text field is left to `blurActiveTextField`: its draft is taken over there.
+ * A press in a view takes the keys back from a list, slider or tick used just before. The handles prevent the press's
+ * default, and with it the browser's own change of focus: Delete did nothing after a handle was dragged and the arrow
+ * keys went on through the list. The same for a control in the view itself (the plate bar, a note's tick), unless the
+ * press is on it or its label.
+ */
+export function releaseNonTextControl(view: Element, pressed: EventTarget | null): boolean {
+  const active = view.ownerDocument.activeElement;
+  if (!isNonTextControl(active) || !(pressed instanceof Node) || !view.contains(pressed)) return false;
+  const control = active as HTMLInputElement | HTMLSelectElement;
+  if (control.contains(pressed) || Array.from(control.labels ?? []).some((label) => label.contains(pressed))) return false;
+  control.blur();
+  return true;
+}
+
+/**
+ * The same for the 3D view, where a text field outside it gives the keys back too: what was typed is taken over, and
+ * drawn, before the handle under the pointer reads the shapes, or the drag would begin at the old size and the field
+ * would keep its old number. A field in the view (a note, a size) keeps the keys; the view's own handlers see to it.
  */
 export function releaseControlForView(view: Element, pressed: EventTarget | null): boolean {
+  if (releaseNonTextControl(view, pressed)) return true;
   const active = view.ownerDocument.activeElement;
-  if (!isNonTextControl(active) || view.contains(active) || !(pressed instanceof Node) || !view.contains(pressed)) return false;
-  (active as HTMLElement).blur();
+  if (!(active instanceof HTMLElement) || isNonTextControl(active) || !isTypingTarget(active)) return false;
+  if (view.contains(active) || !(pressed instanceof Node) || !view.contains(pressed)) return false;
+  flushSync(() => active.blur());
   return true;
 }
