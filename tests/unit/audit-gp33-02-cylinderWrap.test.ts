@@ -176,4 +176,63 @@ describe("Audit gp33-02: cylinderWrap & cylinderWrapSolid", () => {
     expect(out.decompose().length).toBe(1);
     out.delete();
   });
+
+  it("wraps a finely gridded mesh fullCircle via the fast 2-half path within seconds and closes into a single genus-1 ring", () => {
+    const columns = 120, rows = 60, cell = 0.5, thickness = 1;
+    const vertices: CylinderWrapInput["vertices"] = [];
+    const faces: CylinderWrapInput["faces"] = [];
+    const at = (level: number, i: number, j: number) => level * (columns + 1) * (rows + 1) + j * (columns + 1) + i;
+    for (const y of [0, 1]) for (let j = 0; j <= rows; j += 1) for (let i = 0; i <= columns; i += 1) {
+      vertices.push([i * cell, y ? thickness + 0.2 * Math.sin(i * 0.3) * Math.cos(j * 0.2) : 0, j * cell]);
+    }
+    const quad = (a: number, b: number, c: number, d: number) => faces.push([a, b, c], [a, c, d]);
+    for (let j = 0; j < rows; j += 1) for (let i = 0; i < columns; i += 1) {
+      quad(at(0, i, j), at(0, i + 1, j), at(0, i + 1, j + 1), at(0, i, j + 1));
+      quad(at(1, i, j), at(1, i, j + 1), at(1, i + 1, j + 1), at(1, i + 1, j));
+    }
+    for (let i = 0; i < columns; i += 1) {
+      quad(at(0, i, 0), at(1, i, 0), at(1, i + 1, 0), at(0, i + 1, 0));
+      quad(at(0, i + 1, rows), at(1, i + 1, rows), at(1, i, rows), at(0, i, rows));
+    }
+    for (let j = 0; j < rows; j += 1) {
+      quad(at(0, 0, j + 1), at(1, 0, j + 1), at(1, 0, j), at(0, 0, j));
+      quad(at(0, columns, j), at(1, columns, j), at(1, columns, j + 1), at(0, columns, j + 1));
+    }
+    let splitCalls = 0;
+    const origOfMesh = runtime.Manifold.ofMesh.bind(runtime.Manifold);
+    const trackedManifold = new Proxy(runtime.Manifold, {
+      get(target, prop) {
+        if (prop === "ofMesh") {
+          return (...args: Parameters<typeof origOfMesh>) => {
+            const solid = origOfMesh(...args);
+            const origSplit = solid.splitByPlane.bind(solid);
+            solid.splitByPlane = ((...sArgs: Parameters<typeof origSplit>) => {
+              splitCalls += 1;
+              return origSplit(...sArgs);
+            }) as typeof solid.splitByPlane;
+            return solid;
+          };
+        }
+        return Reflect.get(target, prop, target);
+      },
+    });
+    const trackedRuntime = { ...runtime, Manifold: trackedManifold } as unknown as ManifoldToplevel;
+    const ring = wrapMeshAroundCylinder({ vertices, faces }, { diameter: 0, fullCircle: true }, solidWrapBender(trackedRuntime));
+    if ("error" in ring) throw new Error(ring.error);
+    // Uses the 2-half fast path (1 split at x = 0) instead of 180 strip splits.
+    expect(splitCalls).toBe(1);
+    const mesh = new runtime.Mesh({
+      numProp: 3,
+      vertProperties: Float32Array.from(ring.positions),
+      triVerts: Uint32Array.from({ length: ring.positions.length / 3 }, (_, index) => index),
+    });
+    mesh.merge();
+    const out = runtime.Manifold.ofMesh(mesh);
+    expect(out.status()).toBe("NoError");
+    expect(out.genus()).toBe(1);
+    const parts = out.decompose();
+    expect(parts.length).toBe(1);
+    parts.forEach((p) => p.delete());
+    out.delete();
+  }, 30_000);
 });

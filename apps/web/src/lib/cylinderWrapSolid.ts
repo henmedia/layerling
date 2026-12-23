@@ -31,10 +31,10 @@ export function positionsWithoutFlatShells(
   const triCount = Math.floor(triVerts.length / 3);
   if (triCount === 0) return [];
   const vertCount = Math.floor(vertProperties.length / numProp);
-  // With numProp > 3, mergeFromVert/mergeToVert stitches property seams along shared edges; with numProp === 3 it only
-  // links separate shells touching at a pinch vertex, which must stay separate shells.
+  // Resolve mergeFromVert/mergeToVert so triangles across a merged edge stay in the same shell, while edge-based
+  // grouping below still keeps flat shells that only touch a real shell at a pinch vertex separate.
   let canon: Int32Array | null = null;
-  if (numProp > 3 && mesh.mergeFromVert && mesh.mergeToVert && mesh.mergeFromVert.length) {
+  if (mesh.mergeFromVert && mesh.mergeToVert && mesh.mergeFromVert.length) {
     canon = new Int32Array(vertCount);
     for (let index = 0; index < vertCount; index += 1) canon[index] = index;
     const canonRoot = (index: number) => {
@@ -135,7 +135,7 @@ export function positionsWithoutFlatShells(
  * hardly makes more of them, and the kernel's strips would take ten times as long for the same (Discussion #2976).
  */
 const FINE_MESH_TRIANGLES = 20_000;
-const FINE_MESH_GROWTH = 3;
+const FINE_MESH_GROWTH = 5;
 
 /** Whether the cut triangle by triangle, at most FINE_MESH_GROWTH times the triangles, does as well as the kernel. */
 function fineForTriangleCut(vertices: readonly (readonly number[])[], faces: readonly (readonly number[])[], step: number) {
@@ -143,10 +143,25 @@ function fineForTriangleCut(vertices: readonly (readonly number[])[], faces: rea
   let pieces = 0;
   for (const [a, b, c] of faces) {
     const x1 = vertices[a][0], x2 = vertices[b][0], x3 = vertices[c][0];
-    // Every cut across a triangle makes at most two more of it.
-    pieces += 1 + 2 * Math.max(0, Math.floor(Math.max(x1, x2, x3) / step) - Math.ceil(Math.min(x1, x2, x3) / step) + 1);
+    const lo = Math.min(x1, x2, x3) / step;
+    const hi = Math.max(x1, x2, x3) / step;
+    // Strictly interior cut planes crossing this triangle; each adds at most two triangles.
+    const cuts = Math.max(0, Math.ceil(hi - 1e-9) - Math.floor(lo + 1e-9) - 1);
+    pieces += 1 + 2 * cuts;
   }
   return pieces <= faces.length * FINE_MESH_GROWTH;
+}
+
+/** Signed volume of an indexed closed mesh, to verify Manifold.ofMesh did not collapse geometry. */
+function indexedVolume(vertices: readonly CylinderWrapVec3[], faces: readonly [number, number, number][]) {
+  let sum = 0;
+  for (const [a, b, c] of faces) {
+    const [ax, ay, az] = vertices[a];
+    const [bx, by, bz] = vertices[b];
+    const [cx, cy, cz] = vertices[c];
+    sum += (ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx)) / 6;
+  }
+  return sum;
 }
 
 /** The corners of the kernel's mesh, each once, and its triangles. */
@@ -207,19 +222,70 @@ export function solidWrapBender(runtime: ManifoldToplevel): CylinderWrapBender {
       };
       const tolerance = Math.min(MAX_TOLERANCE_MM, Math.max(0.1, innerRadius) * TOLERANCE_PER_RADIUS);
 
-      // Once around, the ends have to be joined, and an overlap in the body has to be cut away: only the strips do that.
-      if (!fullCircle && flat === raw && fineForTriangleCut(vertices, faces, step)) {
-        // The kernel's mesh, not the given one: it has joined corners that lie a hair apart, which the cut would leave open.
-        const fine = weldedMesh(raw);
+      /** Bends one fine Manifold solid via cutAcrossArc without 0.0001 mm merge. */
+      const bendFinePiece = (piece: Solid, from: number, to: number): { solid: Solid; volume: number } | null => {
+        const fine = weldedMesh(piece);
         for (const vertex of fine.vertices) vertex[0] = onCut(vertex[0]);
-        const pieces = cutAcrossArc(fine.vertices, fine.faces, step, first, last);
-        const cutMesh = keep(meshDataToManifoldMesh(runtime, { name: "wrapped", vertices: fine.vertices.map(bend), faces: pieces }));
-        cutMesh.tolerance = 0;
+        const pieces = cutAcrossArc(fine.vertices, fine.faces, step, from, to);
+        const bentVertices = fine.vertices.map(bend);
+        const expected = indexedVolume(bentVertices, pieces);
+        if (!(expected > 0)) return null;
+        const vertProperties = new Float32Array(bentVertices.length * 3);
+        for (let i = 0; i < bentVertices.length; i += 1) {
+          vertProperties[i * 3] = bentVertices[i][0];
+          vertProperties[i * 3 + 1] = bentVertices[i][1];
+          vertProperties[i * 3 + 2] = bentVertices[i][2];
+        }
+        const triVerts = new Uint32Array(pieces.length * 3);
+        for (let i = 0; i < pieces.length; i += 1) {
+          triVerts[i * 3] = pieces[i][0];
+          triVerts[i * 3 + 1] = pieces[i][1];
+          triVerts[i * 3 + 2] = pieces[i][2];
+        }
+        const cutMesh = keep(new runtime.Mesh({ numProp: 3, vertProperties, triVerts, tolerance: 0 }));
         const cut = keep(runtime.Manifold.ofMesh(cutMesh));
-        if (cut.status() === "NoError" && !cut.isEmpty()) {
-          const light = keep(cut.simplify(tolerance));
-          const volume = cut.volume();
-          if (volume > 0 && light.status() === "NoError" && Math.abs(light.volume() - volume) <= volume * MAX_VOLUME_CHANGE) return positionsWithoutFlatShells(light.getMesh());
+        if (cut.status() !== "NoError" || cut.isEmpty()) return null;
+        const cutVolume = cut.volume();
+        if (!(cutVolume > 0) || Math.abs(cutVolume - expected) > expected * MAX_VOLUME_CHANGE) return null;
+        return { solid: cut, volume: expected };
+      };
+
+      // Finely gridded meshes without overlaps: cut triangle by triangle on the kernel's welded mesh. Once around,
+      // split once at x = 0 into two non-self-intersecting halves and join the two bent halves instead of 180 strips.
+      if (flat === raw && fineForTriangleCut(vertices, faces, step)) {
+        if (!fullCircle) {
+          const bentFine = bendFinePiece(raw, first, last);
+          if (bentFine) {
+            const light = keep(bentFine.solid.simplify(tolerance));
+            if (light.status() === "NoError" && !light.isEmpty() && Math.abs(light.volume() - bentFine.volume) <= bentFine.volume * MAX_VOLUME_CHANGE) {
+              return positionsWithoutFlatShells(light.getMesh());
+            }
+          }
+        } else {
+          const [rightHalf, leftHalf] = raw.splitByPlane([1, 0, 0], 0);
+          keep(rightHalf);
+          keep(leftHalf);
+          if (leftHalf.isEmpty() || rightHalf.isEmpty()) {
+            const sole = leftHalf.isEmpty() ? rightHalf : leftHalf;
+            const bentSole = bendFinePiece(sole, first, last);
+            if (bentSole) {
+              const light = keep(bentSole.solid.simplify(tolerance));
+              if (light.status() === "NoError" && !light.isEmpty() && Math.abs(light.volume() - bentSole.volume) <= bentSole.volume * MAX_VOLUME_CHANGE) {
+                return positionsWithoutFlatShells(light.getMesh());
+              }
+            }
+          } else {
+            const bentLeft = bendFinePiece(leftHalf, first, 0);
+            const bentRight = bendFinePiece(rightHalf, 0, last);
+            if (bentLeft && bentRight) {
+              const expected = bentLeft.solid.volume() + bentRight.solid.volume() - keep(bentLeft.solid.intersect(bentRight.solid)).volume();
+              const joined = keep(runtime.Manifold.union([bentLeft.solid, bentRight.solid]));
+              const light = keep(joined.simplify(tolerance));
+              if (expected > 0 && light.status() === "NoError" && !light.isEmpty() && Math.abs(light.volume() - expected) <= expected * MAX_VOLUME_CHANGE) {
+                return positionsWithoutFlatShells(light.getMesh());
+              }
+            }
+          }
         }
       }
 
