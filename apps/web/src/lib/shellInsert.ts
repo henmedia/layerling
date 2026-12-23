@@ -138,6 +138,12 @@ const MIN_AREA = 1;
 const BLOCKED_SHARE = 0.1;
 /** Slabs reach this far into the one below, so they are joined and do not merely touch. */
 const BITE = 0.02;
+/** How far a corner of a drawer's outline may lie off the line between its neighbours and still be a hair, in mm. */
+const RAIL_OUTLINE_HAIR = 1e-3;
+/** Two outlines that differ by less than this, in mm², are one. */
+const SAME_OUTLINE = 0.02;
+/** How far apart the heights are at which what a lid put onto the box's face is looked for, in mm. */
+const HARDWARE_STEP = 1;
 /** How finely the floor and the dividers' top are found, in mm. */
 const FOUND = 0.02;
 
@@ -261,7 +267,8 @@ function drawerFront(runtime: ManifoldToplevel, keep: Keep, kind: ShellInsertFro
   const joint = keep(keep(runtime.Manifold.cube([along, trayTop - floor, gap + root + BITE])).translate([shift - along / 2, 0, -root]));
   const out = kind === "frame" ? outside - FRONT_FIELD : outside;
   return {
-    body: keep(body.add(joint)),
+    body,
+    joint,
     at: spot,
     handleAt: [spot[0] + outDir[0] * out, spot[1] + outDir[1] * out] as [number, number],
     along: kind === "frame" ? width - 2 * (frame + FRONT_FIELD) : kind === "bevel" ? width - 2 * FRONT_BEVEL : width,
@@ -443,10 +450,10 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
     let way: [number, number] | null = null;
     const span = 2 * Math.hypot(bounds.max[0] - bounds.min[0], bounds.max[1] - bounds.min[1]);
     /** What of `opening` at a height can move out towards `towards` with no wall in its way. */
-    const wayOut = (opening: CrossSection, z: number, towards: [number, number] | null = way) => {
+    const wayOut = (opening: CrossSection, z: number, towards: [number, number] | null = way, hardware = true) => {
       if (!towards) return opening;
       const [dx, dy] = [towards[0] * span, towards[1] * span];
-      const walls = more ? keep(cutAt(z).add(keep(more.slice(z)))) : cutAt(z);
+      const walls = more && hardware ? keep(cutAt(z).add(keep(more.slice(z)))) : cutAt(z);
       // The walls drawn back against the way out, behind which nothing gets past: each run of edges that faces that way
       // sweeps one strip.
       const strips: [number, number][][] = [];
@@ -517,6 +524,32 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
         overhead = under;
       }
     }
+    // What a lid put onto the box's face, such as a latch, would split a drawer into the parts beside it, of which only one
+    // is kept: a drawer on rails or with a front stays whole and goes in below it, its front as well.
+    let frontTop = top;
+    if (way && more && (rails || options.front)) {
+      const parts = (area: CrossSection) => area.decompose().map((part) => keep(part)).filter((part) => part.area() >= MIN_AREA).length;
+      const splitAt = (z: number) => {
+        const opening = openingAt(z);
+        return parts(wayOut(opening, z)) > parts(wayOut(opening, z, way, false));
+      };
+      const foot = floor + 0.1;
+      const high = (overhead ?? (roofed ? ceiling : rim)) - FOUND;
+      if (splitAt(foot)) return { error: "lipped" };
+      for (let z = foot; z < high; z += HARDWARE_STEP) {
+        let above = Math.min(z + HARDWARE_STEP, high);
+        if (!splitAt(above)) continue;
+        let under = z;
+        while (above - under > FOUND) {
+          const middle = (above + under) / 2;
+          if (splitAt(middle)) above = middle;
+          else under = middle;
+        }
+        overhead = under;
+        frontTop = under - SHELL_INSERT_ROOF_ROOM;
+        break;
+      }
+    }
     // Under a closed top or such a lip the tray slides in level, so only the heights it stands at count.
     let slid = roofed || overhead !== null;
     /** How high the tray's wall may stand: below a lid's lip, a closed top's underside and what lies across the mouth. */
@@ -583,9 +616,26 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
       levels.push({ z, free });
       passed = Math.min(passed, z);
     }
-    if (rails) levels.forEach((level) => {
-      level.free = free;
-    });
+    if (rails) {
+      const narrowest = free;
+      levels.forEach((level) => {
+        level.free = narrowest;
+      });
+    }
+    if (plain && (rails || options.front || (options.knob && options.knob !== "knob" && options.knob !== "bar"))) {
+      // The same outline laid slab on slab came out of a turned box with hairs between the slabs, an open mesh to Check
+      // print and to the STEP file: heights with one outline make one slab, the plate and the wall above it. The trays
+      // there were before keep theirs as they are.
+      const kept: typeof levels = [];
+      for (const { z, free: own } of levels) {
+        const above = kept[kept.length - 1];
+        const same = above !== undefined && keep(above.free.subtract(own)).area() < SAME_OUTLINE;
+        const inPlate = z < floor + plate - 1e-6;
+        if (same && (above.z < floor + plate - 1e-6) === inPlate) above.z = z;
+        else kept.push({ z, free: same ? above.free : keep(own.simplify(RAIL_OUTLINE_HAIR)) });
+      }
+      levels.splice(0, levels.length, ...kept);
+    }
     // Slabs from each height up to the one above it, each with the outline that is free at its own foot.
     const slabs: ManifoldSolid[] = [];
     const outlines: { low: number; outline: CrossSection }[] = [];
@@ -726,15 +776,31 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
         let edge = along;
         if (options.front) {
           // The box may lean, or carry something in its face: the front stays clear of it from its foot to its top.
-          const turnedTo = (solid: ManifoldSolid) => keep(keep(solid.trimByPlane([0, 0, 1], floor)).rotate([0, 0, -angleDeg])).boundingBox();
+          const turnedTo = (solid: ManifoldSolid) => {
+            const standing = keep(solid.trimByPlane([0, 0, 1], floor));
+            return keep((frontTop < top ? keep(standing.trimByPlane([0, 0, -1], -frontTop)) : standing).rotate([0, 0, -angleDeg])).boundingBox();
+          };
           const whole = turnedTo(box);
           const reach = { out: Math.max(-whole.min[1], more ? -turnedTo(more).min[1] : -Infinity), left: whole.min[0], right: whole.max[0] };
-          const made = drawerFront(runtime, keep, options.front, { outDir, at, along, wall, floor, top, trayTop: wallTop, box: keep(cutAt(middle).hull()), reach });
+          const made = drawerFront(runtime, keep, options.front, { outDir, at, along, wall, floor, top: frontTop, trayTop: wallTop, box: keep(cutAt(middle).hull()), reach });
           slabs.push(placed(made.body, made.at, floor));
+          let joint = placed(made.joint, made.at, floor);
+          if (more) {
+            // The block between the two stays clear of what stands beside the drawer's way out, as the drawer itself does.
+            const foot = keep(joint.project());
+            const taken: CrossSection[] = [];
+            for (let z = floor + 0.1; z < wallTop; z += HARDWARE_STEP) {
+              const without = wayOut(foot, z, way, false);
+              const lost = keep(without.subtract(wayOut(foot, z)));
+              if (lost.area() > 0.01) taken.push(lost);
+            }
+            if (taken.length) joint = keep(joint.subtract(prism(keep(keep(runtime.CrossSection.union(taken)).offset(play, "Miter", 2, 48)), floor - 1, wallTop + 1)));
+          }
+          slabs.push(joint);
           at = made.handleAt;
           along = made.along;
           edge = made.width;
-          handleHigh = top;
+          handleHigh = frontTop;
           depthIn = made.depth + wall;
         }
         if (options.knob) {

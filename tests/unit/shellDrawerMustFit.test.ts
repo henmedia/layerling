@@ -30,13 +30,32 @@ describe("a drawer that must fit its box", () => {
     }
   });
 
-  it("takes the resize back when box or drawer cannot follow it, before the resized box is laid in", () => {
-    const from = editor.indexOf("void rehollowedShape(stale)");
-    const laid = editor.indexOf("replaceRebuiltShape(stale.id, fingerprint, body", from);
-    const refused = editor.indexOf("if (refusal && takeBackResize(stale.id, fingerprint, refusal)) return;", from);
-    expect(refused).toBeGreaterThan(from);
-    expect(refused).toBeLessThan(laid);
-    expect(editor.indexOf("if (mustFit && takeBackResize(stale.id, fingerprint, message)) return;", laid)).toBeGreaterThan(laid);
+  // The rule itself is run in drawerRebuild.test.ts; here only that the editor lays nothing in past it.
+  it("goes by the one rule for a refused drawer wherever a resized box is hollowed again", () => {
+    const rebuilds = editor.slice(editor.indexOf("const rebuildResized = useCallback"), editor.indexOf("const fitBodyToNeck = useCallback"));
+    expect(rebuilds).toContain("rebuildResizedBox(drawerRebuildEditorRef.current, stale)");
+    expect(rebuilds.match(/replaceRebuiltShape\(/g)).toHaveLength(1);
+    expect(rebuilds.indexOf("settleRefusedDrawer(drawerRebuildEditorRef.current, stale.id, fingerprint, refusal);")).toBeLessThan(rebuilds.indexOf("replaceRebuiltShape("));
+    expect(editor.slice(editor.indexOf("box grouped with its lid's parts (a hinge's knuckles"), editor.indexOf("The lid panel's line on the body's top")).match(/rebuildResized\(stale\)/g)).toHaveLength(1);
+  });
+
+  it("is made sure of before a tool call resizes anything", () => {
+    for (const [action, commit] of [["update_object", "commitShapes(\n          committedNextShapes"], ["scale_objects", "result.commit.lay("]]) {
+      const from = editor.indexOf(`if (command.action === "${action}")`);
+      const asked = editor.indexOf("await resizedLikeAsked(", from);
+      expect(from).toBeGreaterThan(0);
+      expect(asked, action).toBeGreaterThan(from);
+      expect(editor.indexOf(commit, from), action).toBeGreaterThan(action === "update_object" ? asked : from);
+      expect(asked - editor.indexOf(commit, from), action).toBeLessThan(40);
+    }
+  });
+
+  it("says so when a lid leaves it no room", () => {
+    const lids = editor.slice(editor.indexOf("const makeLid = useCallback"), editor.indexOf("const applyShellTool = useCallback"));
+    expect(lids.match(/insertFailed: (again|next)\.insertFailed/g)).toHaveLength(3);
+    expect(lids).not.toContain('t("status.insertRemade")');
+    // "Making the lid…" does not stay behind where the box is refused after its lid was worked out.
+    expect(lids).toContain('if (lids.length && noticeRef.current === t("lid.working")) dismissNotice();');
   });
 
   it("is checked before a tool call hollows anything", () => {
