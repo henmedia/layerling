@@ -18788,6 +18788,28 @@ html[data-theme="dark"] .theme-check {
   }
 }
 
+/* On a phone the docked properties begin beside the view bar, whose place there is meant for one column: in two or more
+   it lay over the beginning of every label. The panel gives up the width only while the unfolded bar stands there: not
+   folded, moved or put away. Its left counts in its own zoom, so what the toolbar size does not scale is divided by it. */
+@media (max-width: 640px) {
+  .workplane-stage:has(> .camera-controls[data-two-columns="true"]:not(.collapsed):not(.measure-bar):not([style*="left"])) > .shape-inspector:not(.floating) {
+    right: 4px;
+    left: calc(26px / var(--toolbar-scale) + 88px);
+  }
+}
+
+@media (max-width: 640px) and (max-height: 760px) {
+  .workplane-stage:has(> .camera-controls[data-two-columns="true"]:not(.collapsed):not(.measure-bar):not([style*="left"])) > .shape-inspector:not(.floating) {
+    left: calc(24px / var(--toolbar-scale) + 74px);
+  }
+}
+
+@media (max-width: 640px) and (max-height: 620px) {
+  .workplane-stage:has(> .camera-controls[data-two-columns="true"]:not(.collapsed):not(.measure-bar):not([style*="left"])) > .shape-inspector:not(.floating) {
+    left: calc(24px / var(--toolbar-scale) + 106px);
+  }
+}
+
 /* ==========================================================================
    Object List (Outliner) Panel
    ========================================================================== */

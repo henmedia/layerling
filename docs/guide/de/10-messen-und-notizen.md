@@ -103,7 +103,7 @@ Gemessen wird am Dreiecksnetz, das auch der Slicer bekommt. Eine runde Achse und
 
 ## Notizen
 
-Eine Notiz hält fest, was die Geometrie nicht sagt: „Hier ist eine Schraube 0,3 mm zu eng“, „Deckel noch drucken“, „Maß von Peter“. Setze sie mit {{ui:editor.tool.note}} oder der Taste [[N]].
+Eine Notiz hält fest, was die Geometrie nicht sagt: „Hier ist eine Schraube 0,3 mm zu eng“, „Deckel noch drucken“, „Maß von Peter“. Setze sie mit {{ui:editor.tool.note}} oder der Taste [[N]] und einem Klick; die Schreibmarke steht gleich in der neuen Notiz, du kannst also sofort schreiben.
 
 ![Eine Notiz an einem Körper erscheint als nummerierte Nadel.](shot:notes)
 

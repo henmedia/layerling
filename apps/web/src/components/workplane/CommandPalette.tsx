@@ -4,6 +4,7 @@ import { Search, X } from "lucide-react";
 import { Fragment, useEffect, useId, useMemo, useRef, useState, type ComponentType } from "react";
 import { createPortal } from "react-dom";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
+import { editorWindowHome } from "@/lib/editorKeyTargets";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { keyLabel } from "@/lib/keyNames";
 import { pressedKey } from "@/lib/keyPressed";
@@ -248,6 +249,6 @@ export function CommandPalette({ commands, onClose }: { commands: PaletteCommand
         </div>
       </div>
     </div>,
-    document.body,
+    editorWindowHome(),
   );
 }

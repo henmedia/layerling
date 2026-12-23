@@ -731,15 +731,15 @@ export async function backupFolderWritable(): Promise<boolean> {
   return Boolean(state && state.permission === "granted");
 }
 
-/** Puts a full backup into the backup folder and removes the oldest beyond the ones kept. */
-export async function writeFullBackupIntoFolder(zip: Blob, at: Date = new Date()): Promise<FolderOutcome> {
+/** Puts a full backup into the backup folder and removes the oldest beyond the ones kept; `complete`: no custom shape is missing in it. */
+export async function writeFullBackupIntoFolder(zip: Blob, at: Date = new Date(), complete = true): Promise<FolderOutcome> {
   const guard = { gaveUp: false };
   const write = async (): Promise<FolderOutcome> => {
     const folder = await storedFolder();
     if (!folder) return "none";
     try {
       if (folder.queryPermission && (await folder.queryPermission({ mode: "readwrite" })) !== "granted") return "noPermission";
-      await writeBackupFile(folder, fullBackupFolderName(at), zip, guard);
+      await writeBackupFile(folder, fullBackupFolderName(at, complete), zip, guard);
       if (guard.gaveUp) return "failed";
       // Only names this pattern made are counted and removed; anything else in the folder stays, and an empty file
       // keeps no place.

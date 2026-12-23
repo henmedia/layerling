@@ -9,6 +9,8 @@
  */
 export type ArrayMode = "row" | "grid" | "circle";
 export type ArrayDirection = "x" | "y" | "z";
+/** The spacings that `gap` turns into the room between the pieces. */
+export type ArraySpacing = "spacingX" | "spacingY" | "spacingZ" | "rowSpacing" | "layerSpacing";
 
 export type ArraySettings = {
   mode: ArrayMode;
@@ -32,6 +34,12 @@ export type ArraySettings = {
    * `arrayWithGap` adds the pieces' size. The spacings of a row and a grid, and a grid's or circle's layers.
    */
   gap?: boolean;
+  /**
+   * With `gap`: the way a spacing runs whose number does not say it. A gap has the sign of its way, so pieces that touched
+   * or overlapped when the box was ticked have none of their own (`arrayPatched`); a number typed anew says its way again.
+   * 0: a row did not move along it, and a grid keeps it so.
+   */
+  gapRuns?: Partial<Record<ArraySpacing, 1 | 0 | -1>>;
   /** Row: centre to centre along X, Y and Z (up) at once; negative runs the other way. */
   spacingX: number;
   spacingY: number;
@@ -265,25 +273,85 @@ export function gapStep(gap: number, size: number) {
   return (gap < 0 ? -1 : 1) * (Math.abs(gap) + size);
 }
 
+/** The axis each spacing runs along. */
+const SPACING_AXIS: Record<ArraySpacing, ArrayDirection> = { spacingX: "x", spacingY: "y", spacingZ: "z", rowSpacing: "y", layerSpacing: "z" };
+
 /** The settings with gaps between the pieces (#2974) turned into steps; without `gap`, as they are. */
-export function arrayWithGap<T extends Pick<ArraySettings, "mode" | "spacingX" | "spacingY" | "spacingZ" | "gap" | "rowSpacing" | "layerSpacing">>(settings: T, size: ArrayPieceSize): T {
+export function arrayWithGap<T extends Pick<ArraySettings, "mode" | "spacingX" | "spacingY" | "spacingZ" | "gap" | "gapRuns" | "rowSpacing" | "layerSpacing">>(settings: T, size: ArrayPieceSize): T {
   if (!settings.gap) return settings;
-  const layerSpacing = gapStep(settings.layerSpacing ?? 0, size.z);
+  const step = (key: ArraySpacing) => {
+    const gap = settings[key] ?? 0;
+    const run = settings.gapRuns?.[key];
+    return run !== undefined ? gap + run * size[SPACING_AXIS[key]] : gapStep(gap, size[SPACING_AXIS[key]]);
+  };
+  const layerSpacing = step("layerSpacing");
   // A circle places its pieces itself; only its layers stand a distance apart.
   if (settings.mode === "circle") return { ...settings, gap: false, layerSpacing };
   if (settings.mode === "grid") {
-    return { ...settings, gap: false, spacingX: gapStep(settings.spacingX, size.x), rowSpacing: gapStep(settings.rowSpacing ?? 0, size.y), layerSpacing };
+    return { ...settings, gap: false, spacingX: step("spacingX"), rowSpacing: step("rowSpacing"), layerSpacing };
   }
-  const { spacingX, spacingY, spacingZ } = settings;
-  // A row's axis at 0 stays at 0; every axis at 0 is a row along X with the pieces touching.
-  const none = !spacingX && !spacingY && !spacingZ;
+  // A row's axis at 0 stays at 0, unless the pieces touched there; every axis at 0 is a row along X with the pieces touching.
+  const moves = (key: ArraySpacing) => Boolean(settings[key] || settings.gapRuns?.[key]);
+  const none = !moves("spacingX") && !moves("spacingY") && !moves("spacingZ");
   return {
     ...settings,
     gap: false,
-    spacingX: spacingX || none ? gapStep(spacingX, size.x) : 0,
-    spacingY: spacingY ? gapStep(spacingY, size.y) : 0,
-    spacingZ: spacingZ ? gapStep(spacingZ, size.z) : 0,
+    spacingX: none ? gapStep(0, size.x) : moves("spacingX") ? step("spacingX") : 0,
+    spacingY: moves("spacingY") ? step("spacingY") : 0,
+    spacingZ: moves("spacingZ") ? step("spacingZ") : 0,
   };
+}
+
+/** Free of the last digits a sum of millimetres leaves behind (49.5 - 44.6), so ticking to and fro adds nothing up. */
+const cleanSpacing = (value: number) => Math.round(value * 1e9) / 1e9 || 0;
+
+/**
+ * Every spacing, those of the modes not shown too (they share the one box), turned from steps into gaps or back: the
+ * pieces stay where they are, whatever the mode.
+ */
+function arrayGapSwitched(settings: ArraySettings, size: ArrayPieceSize): ArraySettings {
+  if (settings.gap) {
+    const row = arrayWithGap({ ...settings, mode: settings.mode === "grid" ? "grid" : "row" }, size);
+    const { spacingY, spacingZ } = arrayWithGap({ ...settings, mode: "row" }, size);
+    const { rowSpacing, layerSpacing } = arrayWithGap({ ...settings, mode: "grid" }, size);
+    return {
+      ...settings, gap: false, gapRuns: undefined,
+      spacingX: cleanSpacing(row.spacingX), spacingY: cleanSpacing(spacingY), spacingZ: cleanSpacing(spacingZ),
+      rowSpacing: cleanSpacing(rowSpacing ?? 0), layerSpacing: cleanSpacing(layerSpacing ?? 0),
+    };
+  }
+  const gapRuns: ArraySettings["gapRuns"] = {};
+  const gapOf = (key: ArraySpacing) => {
+    const step = settings[key] ?? 0;
+    const run = step < 0 ? -1 : 1;
+    const gap = cleanSpacing(step - run * size[SPACING_AXIS[key]]);
+    if (gap * run <= 0) gapRuns[key] = run;
+    return gap;
+  };
+  const staysAtZero = (key: ArraySpacing) => {
+    gapRuns[key] = 0;
+    return 0;
+  };
+  // A row's axis the row does not move along stays at 0. X does move at 0 in a grid, where the columns lie on each other.
+  const still = settings.mode !== "grid" && Boolean(settings.spacingY || settings.spacingZ);
+  return {
+    ...settings, gap: true, gapRuns,
+    spacingX: settings.spacingX || !still ? gapOf("spacingX") : staysAtZero("spacingX"),
+    spacingY: settings.spacingY ? gapOf("spacingY") : 0,
+    spacingZ: settings.spacingZ ? gapOf("spacingZ") : 0,
+    rowSpacing: gapOf("rowSpacing"), layerSpacing: gapOf("layerSpacing"),
+  };
+}
+
+/** The settings with what the window changed: ticking or unticking `gap` turns the numbers the change does not set itself. */
+export function arrayPatched(current: ArraySettings, patch: Partial<ArraySettings>, pieceSize: () => ArrayPieceSize): ArraySettings {
+  const from = "gap" in patch && Boolean(patch.gap) !== Boolean(current.gap) ? arrayGapSwitched(current, pieceSize()) : current;
+  const next = { ...from, ...patch };
+  if (from.gapRuns) {
+    const kept = Object.entries(from.gapRuns).filter(([key]) => next[key as ArraySpacing] === from[key as ArraySpacing]);
+    next.gapRuns = kept.length > 0 ? Object.fromEntries(kept) : undefined;
+  }
+  return next;
 }
 
 /**

@@ -1966,8 +1966,7 @@ function cloneForCut(brep: Brep, solid: BrepSolid): BrepSolid {
 function plainOrChecked(brep: Brep, measured: boolean, plain: BrepSolid | null, spareBody: () => BrepSolid, spares: () => readonly BrepSolid[], onPlainUnsound?: () => void): BrepSolid | null {
   if (!plain || (brep.getSolids(plain).length > 0 && !isSound(plain))) return null;
   if (!measured) return plain;
-  // Within the play a mended cut has, the plain one is as good, and keeps its faces.
-  if (cutFits(spareBody(), spares(), plain, true) || !isSound(spareBody())) return plain;
+  if (cutFits(spareBody(), spares(), plain) || !isSound(spareBody())) return plain;
   onPlainUnsound?.();
   const checked = checkedCut(brep, spareBody(), spares());
   if (!checked) return plain;
@@ -2180,11 +2179,13 @@ function joinBodies(brep: Brep, bodies: BrepSolid[]): BrepSolid | null {
       deleteSolid(plain);
       return checked;
     }
-    // It may be the measuring that came out wrong. The plain one can still be right measured the other way; and with three
-    // bodies or more, joined at once and one by one, two joins that hold as much bear each other out.
+    // It may be the measuring that came out wrong: the plain one can still be right measured the other way. With more bodies
+    // than joinOneByOne takes, null would leave them all apart: there two joins that hold as much bear each other out. With
+    // fewer it joins them in pairs, as both joins can lose the same piece.
     const [one, two] = [plain, checked].map((solid) => (solid ? volumeAlone(solid) : null));
     if (checked) deleteSolid(checked);
-    if (bodies.length > 2 && one !== null && two !== null && one > 0 && Math.abs(one - two) <= 1e-6 * one + 1e-3) return plain;
+    const count = spares.reduce((sum, id) => sum + kernel.subShapeCount(id, "solid"), 0);
+    if (count > JOIN_ONE_BY_ONE_LIMIT && one !== null && two !== null && one > 0 && Math.abs(one - two) <= 1e-6 * one + 1e-3) return plain;
     if (fits(plain, true)) return plain;
     deleteSolid(plain);
     return null;

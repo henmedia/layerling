@@ -1718,7 +1718,7 @@ export function WorkspaceSettingsModal({
                     </select>
                     <small>{t(MOUSE_SCHEME_HINTS[workspace.mouseScheme] ?? MOUSE_SCHEME_HINTS.layerling)}</small>
                   </label>
-                  <SpaceMouseSetting />
+                  <SpaceMouseSetting startPage={forNewDesigns} />
                   <WorkspaceToggle
                     label={t("workspace.cameraInertia")}
                     description={workspace.fastMode ? t("workspace.offInFastMode") : t("workspace.cameraInertiaHint")}

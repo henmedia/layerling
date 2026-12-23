@@ -110,6 +110,13 @@ const GROUPS: Array<[string, number, number[][]]> = [
     [3.64180064201355, 5.178067207336426, 4.696142196655273, 7.999999715889608, 5.999999756645278, 4.000000137182769, 1],
     [2.64180064201355, 5.178067207336426, 0.6961421370506287, 7.999999830805018, 3.9999997399508267, 8.999999753542607, 1],
   ]],
+  ["a join of three that goes wrong both ways by as much", 81, [
+    [4.141800880432129, 4.678067207336426, 2.6961421966552734, 5.0000000096875485, 5.000000218631683, 7.000000142706679, 0],
+    [1.6418006420135498, 7.178067207336426, 6.696142196655273, 4.000000271160448, 3.9999997936409804, 4.99999972395525, 0],
+    [1.6418006420135498, 7.178067207336426, 10.696142196655273, 3, 3, 3, 0],
+    [3.64180064201355, 5.178067207336426, 4.696142196655273, 7.999999715889608, 5.999999756645278, 4.000000137182769, 1],
+    [2.64180064201355, 5.178067207336426, 0.6961421370506287, 7.999999830805018, 3.9999997399508267, 8.999999753542607, 1],
+  ]],
 ];
 
 /** Eight boxes and two holes: joined right before, and apart when what the kernel says the boxes share is believed at once. */
@@ -143,6 +150,37 @@ describe("STEP export of a group whose hole or part the kernel misses without a 
     expect(brep.getSolids(back.value)).toHaveLength(4);
     const volume = brep.measureVolume(back.value);
     expect(volume.ok && volume.value).toBeCloseTo(278, 1);
+  }, 60_000);
+
+  /** The export with the kernel's first way, `name`, given another result. */
+  async function exportedWith(name: "cutAll" | "fuseAll", instead: (own: (...args: never[]) => unknown, args: unknown[]) => unknown, parts: WorkplaneShape[]) {
+    const { loadBrepWithOcct } = await import("@/lib/brepKernel");
+    const kernel = await loadBrepWithOcct() as unknown as Record<string, (...args: never[]) => unknown>;
+    const own = kernel[name];
+    kernel[name] = (...args: unknown[]) => instead(own, args);
+    try {
+      return await exportedVolume([{ ...groupedShape(parts)!, multicolor: false } as WorkplaneShape]);
+    } finally {
+      kernel[name] = own;
+    }
+  }
+
+  it("cuts a small hole the kernel missed beside two large ones", async () => {
+    const hole = (id: string, x: number, size: number, height: number, elevation: number) => shape({ id, name: id, hole: true, x, width: size, depth: size, height, elevation });
+    const { volume } = await exportedWith("cutAll", (own, [body, cutters]) => (own as unknown as typeof brep.cutAll)(body as never, (cutters as never[]).slice(0, 2)), [
+      shape({ id: "plate", name: "Plate", width: 200, depth: 200, height: 5 }), hole("a", -50, 50, 9, -2), hole("b", 50, 50, 9, -2), hole("c", 0, 1.5, 4, 3),
+    ]);
+    expect(volume).toBeCloseTo(175_000 - 1.5 * 1.5 * 2, 1);
+  }, 60_000);
+
+  it("finds the piece a join of three lost of a thin plate", async () => {
+    const stud = (id: string, x: number) => shape({ id, name: id, x, width: 10, depth: 10, height: 5 });
+    const { volume } = await exportedWith("fuseAll", (own, [bodies]) => {
+      const joined = (own as unknown as typeof brep.fuseAll)(bodies as never);
+      if (!joined.ok) return joined;
+      return brep.cutAll(joined.value as never, [brep.box(10, 3, 10, { at: [80, 0.5, 80], centered: true })] as never);
+    }, [shape({ id: "plate", name: "Plate", width: 200, depth: 200, height: 1 }), stud("a", -30), stud("b", 30)]);
+    expect(volume).toBeCloseTo(40_000 + 2 * 400, 1);
   }, 60_000);
 
   it("cuts a small hole the kernel missed in a large plate", async () => {

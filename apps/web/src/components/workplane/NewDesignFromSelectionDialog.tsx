@@ -4,6 +4,7 @@ import { X } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
+import { editorWindowHome } from "@/lib/editorKeyTargets";
 import { t, tPlural } from "@/lib/i18n";
 import { NEW_DESIGN_NAME_LIMIT } from "@/lib/newDesignFromSelection";
 import { useLanguage } from "@/lib/useLanguage";
@@ -123,6 +124,6 @@ export function NewDesignFromSelectionDialog({
         </div>
       </form>
     </section>,
-    document.body,
+    editorWindowHome(),
   );
 }
