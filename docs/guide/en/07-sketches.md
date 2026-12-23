@@ -30,13 +30,13 @@ A tap on [[X]] or [[Y]] instead keeps the line exactly level or upright until yo
 The mouse wheel zooms while you draw. Hold [[Z]] while you turn it to make the line a little longer or shorter instead: 0.01 mm a notch, 0.1 mm with [[Shift]] as well.
 => The length and angle of the new line show at the pointer.
 To type how long it should be, see [Lines by numbers](#lines-by-numbers).
-> Every point you click lands on the snap grid set under {{ui:inspector.snapGrid}}. With [[Shift]] held the 15° step comes first: the length still goes in grid steps, but the end can lie between the grid lines.
+> A point you click lands on the snap grid set under {{ui:inspector.snapGrid}}, unless it snaps to a corner or a middle nearby. With [[Shift]] held the 15° step comes first: the length still goes in grid steps, but the end can lie between the grid lines.
 :::
 
 ::: icon=arc {{ui:sketch.arc}} | [[2]]
 Click the two ends of the arc.
 Click a third point the arc runs through.
-=> Until that third click a preview follows the pointer, and the message names the radius.
+=> Until that third click a preview follows the pointer; after it the message names the radius.
 => An end clicked on an existing point joins it, so an arc can close an outline.
 [[Esc]] drops the points clicked so far; a second [[Esc]] goes back to {{ui:sketch.select}}.
 > Once drawn, the arc is ordinary geometry made of points and curves: move, cut or erase it like any other line.
@@ -134,7 +134,7 @@ Turn the mouse wheel while you hold a handle to make the selection a step larger
 ::: The bar above the sketch
 {{ui:sketch.keepProportions}} keeps the proportions without [[Shift]]: the corners and sides then stretch both ways alike, and a typed width or height changes the other one too.
 => layerling remembers the switch.
-The X and Y fields show where the middle of the selection lies, in mm from the sketch's origin. Type a value to move it there, for a hole exactly 12 mm from the middle, say. Y counts upwards, as in the 3D editor.
+The X and Y fields show where the middle of the selection lies, in the unit of the workspace, from the sketch's origin. Type a value to move it there, for a hole exactly 12 mm from the middle, say. Y counts upwards, as in the 3D editor.
 With two or more outlines selected, the bar lines them up: left, centred or right, and top, centred or bottom, on the frame round all of them.
 => Each outline moves as a whole and keeps its shape; centred both ways, two circles become a ring.
 :::
@@ -200,7 +200,7 @@ Drag the pin to move it; a click on the pin folds the card away.
 Pan with the middle mouse button, or with [[Shift]] or [[Ctrl]] plus the right mouse button, as in the 3D editor. Dragging with the left button while holding [[Ctrl]] pans too.
 Without a middle mouse button, on a laptop's touchpad say, {{ui:camera.showScrollbars}} in the {{ui:camera.controls}} gives the sketch the same two scrollbars as the 3D editor: one along the bottom, one down the right edge.
 With nothing selected, [[Ctrl]] and the arrow keys slide it too: a tenth of the view a press, half with [[Shift]] as well; the sketch moves the way they point.
-[[Home]] fits the whole sketch in the view, [[F]] zooms to the selection (with nothing selected, to the whole sketch), and [[+]] and [[−]] zoom in and out, as in the 3D editor.
+[[Home]] shows the whole workplane again, [[F]] zooms to the selection (with nothing selected it does the same as [[Home]]), and [[+]] and [[−]] zoom in and out, as in the 3D editor.
 With nothing selected, double-click an empty spot to slide it to the middle of the view.
 > {{ui:workspace.doubleClickCentersView}} in the settings switches the double-click off.
 :::
@@ -208,14 +208,14 @@ With nothing selected, double-click an empty spot to slide it to the middle of t
 ::: Dimensions
 Click a line or a point.
 => The sketch shows the length of the line, or for a point the lengths of the lines that meet there.
-{{ui:sketch.showMeasurements}} in the view bar on the left hides and shows these dimensions when they get in the way, for example while shaping curves. With the pointer resting on a point, a small label beside it shows the point's X and Y, in mm from the sketch's origin, and follows the point while it is dragged; the button hides this label too.
+{{ui:sketch.showMeasurements}} in the view bar on the left hides and shows these dimensions when they get in the way, for example while shaping curves. With the pointer resting on a point, a small label beside it shows the point's X and Y, in the unit of the workspace, from the sketch's origin, and follows the point while it is dragged; the button hides this label too.
 The {{ui:camera.tapeTools}} in the view bar on the left measures the distance between two points; it keeps working with the dimensions hidden.
 :::
 
 ![An L-shaped outline. At the selected corner point, top left, the lengths of the two lines are shown in millimetres, and the angle between them in degrees.](shot:sketch-outline)
 
 ::: Typing a length
-Click the dimension pill of a straight line and type the length in millimetres.
+Click the dimension pill of a straight line and type the length.
 [[Enter]] applies it, [[Esc]] cancels.
 => The line keeps its direction, its start point stays where it is, and the lines at the other end follow. With an end point selected, that one moves.
 [[Alt]]+[[Enter]] grows the line to both sides around its middle instead.
@@ -224,9 +224,9 @@ Click the dimension pill of a straight line and type the length in millimetres.
 
 ## Lines by numbers
 
-Once you have set the first point with {{ui:sketch.line}} or {{ui:sketch.smooth}}, just type a number: two fields open next to the line, {{ui:sketch.typedLength}} in millimetres and {{ui:sketch.typedAngle}} in degrees. [[<]] or [[Tab]] moves to the angle, so "50<30" gives a line 50 mm long at 30°, as in AutoCAD. [[Enter]] sets the point, and you can type the next line straight away; [[Esc]] closes the fields without ending the line chain.
+Once you have set the first point with {{ui:sketch.line}} or {{ui:sketch.smooth}}, just type a number: two fields open next to the line, {{ui:sketch.typedLength}} in the unit of the workspace and {{ui:sketch.typedAngle}} in degrees. [[<]] or [[Tab]] moves to the angle, so "50<30" gives a line 50 mm long at 30°, as in AutoCAD. [[Enter]] sets the point, and you can type the next line straight away; [[Esc]] closes the fields without ending the line chain.
 
-The angle counts counterclockwise from the right: 0° to the right, 90° up, 180° to the left, 270° down. Leave it empty and the line follows the pointer, so you give only the length and show the direction with the mouse. Sums like "40+12.5" work in both fields. If the point would land off the plate, the field says so and waits for another value.
+The angle counts counterclockwise from the right: 0° to the right, 90° up, 180° to the left, 270° down. Leave it empty and the line follows the pointer, so you give only the length and show the direction with the mouse. Sums like "40+12.5" work in both fields. If the point would land too far off the plate, the field says so and waits for another value.
 
 ## Curving a straight side
 
@@ -238,9 +238,9 @@ With {{ui:sketch.select}}, [[Alt]] and a click on a point turns a corner into a 
 
 With {{ui:sketch.select}}, hold [[Alt]] and drag anywhere along a line to bend a straight side directly into a curve or reshape an existing curve with a live preview; the end points stay put and the handles adjust automatically (smooth points keep their opposite handles in line). Releasing commits in one undo step, [[Esc]] cancels the drag, and a plain drag still moves the line.
 
-Values can be typed too. A selected point shows {{ui:sketch.selectionX}} and {{ui:sketch.selectionY}} in the bar: where it lies, in mm from the sketch's origin, with Y counting up. Click a handle and the bar shows {{ui:sketch.handleX}} and {{ui:sketch.handleY}} instead: where the handle lies from its own point. On a smooth point the opposite handle turns along. Give the matching handle on the other side the same Y and the X with the opposite sign, and the curve comes out exactly mirrored; {{ui:sketch.mirror}} mirrors a whole half at once.
+Values can be typed too. A selected point shows {{ui:sketch.selectionX}} and {{ui:sketch.selectionY}} in the bar: where it lies, in the unit of the workspace, from the sketch's origin, with Y counting up. Click a handle and the bar shows {{ui:sketch.handleX}} and {{ui:sketch.handleY}} instead: where the handle lies from its own point. On a smooth point the opposite handle turns along. Give the matching handle on the other side the same Y and the X with the opposite sign, and the curve comes out exactly mirrored; {{ui:sketch.mirror}} mirrors a whole half at once.
 
-To line up two straight lines, select the one that should turn and click {{ui:sketch.makeParallel}} or {{ui:sketch.makePerpendicular}} in the bar, then click the other line. The selected line turns about one of its ends until it runs parallel or at a right angle to the other one, whatever the angle, and keeps its length; the other line stays where it is. On a straight side of a closed outline, the whole shape turns about that end so its form stays intact. Where the two lines meet at a corner, it turns about that corner. It is a one-time step: nothing stays linked, so either line can be moved afterwards.
+To line up two straight lines, select the one that should turn and click {{ui:sketch.makeParallel}} or {{ui:sketch.makePerpendicular}} in the bar, then click the other line. The selected line turns about one of its ends until it runs parallel or at a right angle to the other one, whatever the angle, and keeps its length; the other line stays where it is. On a straight side of a closed outline, the whole shape turns about that end so its form stays intact, unless the other line is a side of the same shape: then only the selected side turns. Where the two lines meet at a corner, it turns about that corner. It is a one-time step: nothing stays linked, so either line can be moved afterwards.
 
 ![The bottom side of the L-shaped outline bent into a curve, with its two handles at the ends.](shot:sketch-curve)
 
@@ -273,7 +273,7 @@ A construction line helps you place points without becoming part of the body. It
 - Switch on {{ui:sketch.construction}} ([[6]]) in the {{ui:sketch.group.draw}} group. New lines, those typed by measure too, are then construction lines. The button switches back to normal lines.
 - A line you have drawn already becomes a construction line when you click it and choose {{ui:sketch.makeConstruction}}. {{ui:sketch.makeSolid}} makes it a normal line again. This works for several selected lines or a whole selected shape too (drag a frame or press [[Ctrl]]+[[A]]): one click converts all selected lines in a single undo step.
 - New points snap to where a construction line crosses another line, a blue ring shows it, and to the ends of the construction line. That is how you put a corner on a middle, at a fixed distance from an edge or on a crossing, without calculating.
-- New points also snap to the middle of every straight line of the sketch, to the centre of every circle and rounded corner, and to the middles of the sides of a body shown underneath. A point that is being dragged ignores the middle of its own lines.
+- New points also snap to the middle of every straight line of the sketch, to the centre of every circle and rounded corner, and to the middles of the sides of a box shown underneath. A point that is being dragged ignores the middle of its own lines.
 - A selection you drag snaps with its middle and its own points: they land on the ends, corners and middles of the other lines, on the centres of circles and other closed outlines, where construction lines cross and on the corners of a body underneath; a blue ring shows where. A shape carried or dragged in from {{ui:sketch.addShape}} lands with its middle on these points too. Hold [[Alt]] to keep to the grid only.
 - {{ui:sketch.fromMiddle}} ([[7]]) in the {{ui:sketch.group.draw}} group draws a line from its middle: click the middle first, then the end, and the line runs the same length to the other side. The middle becomes a point of its own. Click the button again to draw normal lines.
 - A construction line does not cut the outline apart where it crosses it. When revolving it may lie to the right of the axis too.
@@ -290,7 +290,7 @@ The button with the layers in the view bar has three states: the parts with all 
 
 ![The outline has become a body. The corner is rounded.](shot:sketch-result)
 
-With {{ui:inspector.editSketch}} you can return to the sketch at any time to change it. A double click on the body does the same, as in Tinkercad (a locked body stays closed); {{ui:workspace.doubleClickOpensSketch}} in the settings switches that off. The body is built anew, with new edges. Its fillets and chamfers are laid again on the edges that lie where theirs lay, as long as the new body has as many edges as the old one: a point moved, a side made longer. With a corner more or less they are left out, and the message says how many; a hollowing, an offset or deleted faces always go. Undo brings everything back. A body you turned or moved in the 3D editor opens where it stands on the plate, turned as you see it there and on the plate's grid; only a tilted or mirrored body opens in its own frame.
+With {{ui:inspector.editSketch}} you can return to the sketch at any time to change it. A double click on the body does the same, as in Tinkercad (a locked body stays closed); {{ui:workspace.doubleClickOpensSketch}} in the settings switches that off. The body is built anew, with new edges. Its fillets and chamfers are laid again on the edges that lie where theirs lay, as long as the new body has as many edges as the old one: a point moved, a side made longer. With a corner more or less they are left out, and the message says how many; a hollowing, an offset or deleted faces always go, and the fillets and chamfers of such a body go with them. Undo brings everything back. A body you turned or moved in the 3D editor opens where it stands on the plate, turned as you see it there and on the plate's grid; only a tilted or mirrored body opens in its own frame.
 
 A sketch with several outlines makes one body, and outlines that overlap merge in it. To have every outline on its own, select the body and click {{ui:inspector.separateParts}}: each outer outline becomes a body of its own, with the holes that lie in it, and keeps the body's height, colour and place. Each part has its own sketch to edit, with the construction lines, so you can raise or lower the parts one by one and join or cut them afterwards. Edge treatments block this: it is then taken apart as a mesh.
 
@@ -300,7 +300,7 @@ A sketch with several outlines makes one body, and outlines that overlap merge i
 
 When revolving, you draw half the cross-section **to the left of the axis** shown in the sketch. Next to it you see a 3D preview of the revolve. It shows at once what the body will look like. You can turn, shift and zoom it with the mouse; the small button in its top right corner, or a double click on it, brings back the first view. The outline must be closed, or you build an open line as a stroke, see below. At the end click {{ui:sketch.finishRevolve}}. The other bodies of the design are shown from the front, in the same view as the profile, with the axis standing at the middle: draw the profile next to them or above them. The body stands where you drew it, and the horizontal line through the middle of the sketch is the ground: a profile drawn above it gives a body that stands higher, and its lowest point is the foot of the body. For a bigger radius, move the profile further from the axis, past the edge of the plate if need be: the plate grows with the sketch, its grid follows when you let go, and the minus button zooms out until all of it fits.
 
-A revolved body is an exact body, like an extruded one: it takes chamfers and fillets, and you can hollow it, for a cup or a vase. A body revolved with an older layerling is a mesh; open {{ui:inspector.editSketch}} and finish it again to make it exact. A profile that reaches across the axis cannot be built exactly and becomes a mesh, as before. If you scale a revolved body in the 3D editor, round or in height, its sketch takes the new size: the profile is scaled across the axis and in height from its foot, so the body stays as large as you made it when you edit the sketch again. A scaling the profile cannot follow, an oval one for example, leaves the body as it stands, and a notice says so.
+A revolved body is an exact body, like an extruded one: it takes chamfers and fillets, and you can hollow it, for a cup or a vase. A body revolved with an older layerling is a mesh; open {{ui:inspector.editSketch}} and finish it again to make it exact. A profile that reaches across the axis cannot be built exactly and becomes a mesh, as before. If you scale a revolved body in the 3D editor, round or in height, its sketch takes the new size: the profile is scaled across the axis and in height from its foot, so the body stays as large as you made it when you edit the sketch again. A scaling the profile cannot follow, an oval one for example, is lost when you finish the sketch; a notice says so when you open it.
 
 **Smoother round faces: {{ui:prop.revolveSmoothness}}.** An exact revolved body is cut into small flat facets for the view, the export and the print, and on a large pot they can show on the print. Select the body and set {{ui:prop.revolveSmoothness}} in the properties panel to {{ui:prop.revolveSmoothnessFine}} or {{ui:prop.revolveSmoothnessExtraFine}}: the round faces are cut finer, at the cost of more triangles and a slower design. A helix or a mesh revolve has {{ui:prop.sides}} for this instead.
 

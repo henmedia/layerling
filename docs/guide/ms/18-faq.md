@@ -282,7 +282,7 @@ Lagi: [Memeriksa cetakan](chapter:printing#checking-the-print)
 
 ### Bagaimanakah cara mengimport SVG dengan betul?
 
-SVG masuk sebagai badan lakaran setinggi 4 mm, dan titik-titiknya boleh diubah dalam mod lakaran. Taipkan lebar dalam milimeter ke dalam tetingkap import sebelum mengimport; tanpa nombor, ia mengekalkan saiznya sendiri. Garis luar yang bersilang dengan dirinya sendiri tidak boleh menjadi pepejal lalu dikecualikan dan dikira: cantumkan bahagian yang bertindih dan tutup garis luar dalam program lukisan, kemudian import semula. Garis luar yang tidak dapat dibina menjadi badan tepat akan memasukkan SVG sebagai mesh, dan editor akan memaklumkannya: mesh tidak mempunyai tetapan isi dan tiada {{ui:nameTag.makeLayers}}. Tukar teks kepada laluan dalam program lukisan dahulu: huruf yang kekal sebagai teks tidak dibaca.
+SVG masuk sebagai badan lakaran setinggi 4 mm, dan titik-titiknya boleh diubah dalam mod lakaran. Taipkan lebar dalam milimeter ke dalam tetingkap import sebelum mengimport; tanpa nombor, ia mengekalkan saiznya sendiri. Garis luar yang bersilang dengan dirinya sendiri masuk dengan ruang kosong di tempat ia bertindih dengan dirinya sendiri, seperti bahagian tengah bintang berbucu lima yang dilukis dengan satu garisan; bentuk yang tidak dapat dibina menjadi pepejal dikecualikan dan dikira. Dalam kes itu, cantumkan bahagian-bahagiannya dan tutup garis luar dalam program lukisan, kemudian import semula. Garis luar yang tidak dapat dibina menjadi badan tepat akan memasukkan SVG sebagai mesh, dan editor akan memaklumkannya: mesh tidak mempunyai tetapan isi dan tiada {{ui:nameTag.makeLayers}}. Tukar teks kepada laluan dalam program lukisan dahulu: huruf yang kekal sebagai teks tidak dibaca.
 
 Lagi: [Mengimport](chapter:files-and-saving#importing)
 
@@ -294,7 +294,7 @@ Lagi: [Isi dan siluet](chapter:sketches#fill-and-silhouette)
 
 ### Bagaimanakah cara menjadikan model import yang berongga sebagai pepejal?
 
-Model yang dieksport dengan dinding dan bahagian dalam yang kosong terdiri daripada dua permukaan: cangkerang luar dan cangkerang dalam. Pilih model itu dan klik {{ui:inspector.separateParts}} (juga terdapat dalam menu klik kanan): cangkerang dalam menjadi badan tersendiri. Pilih dan padamkannya, dan cangkerang luar kekal sebagai badan pepejal. Tiada pemotongan diperlukan.
+Model yang dieksport dengan dinding dan bahagian dalam yang kosong terdiri daripada dua permukaan: cangkerang luar dan cangkerang dalam. Kedua-dua permukaan itu membentuk satu badan yang sama, jadi {{ui:inspector.separateParts}} tidak memisahkannya. Letakkan satu bentuk ringkas, seperti kotak atau sfera, di dalam model supaya ia meliputi seluruh ruang dalam yang kosong tanpa terkeluar dari dinding, pilih kedua-duanya dan klik {{ui:editor.tool.group}}: model itu kemudian menjadi pepejal.
 
 Lagi: [Mengasingkan bahagian](chapter:solids-and-holes#separating-parts)
 
@@ -422,13 +422,13 @@ Lagi: [Jurang sekata](chapter:select-and-arrange#equal-gaps)
 
 ### Bagaimanakah cara menjadikan lantai badan yang dironggakkan lebih tebal daripada dindingnya?
 
-{{ui:editor.tool.hollow}} memberikan ketebalan yang sama kepada dinding dan lantai. Ronggakkan badan itu dahulu, kemudian pilihnya dan buka {{ui:faceTool.title}} dalam kumpulan {{ui:editor.section.mirrorPattern}}, klik bahagian dalam lantai, pilih {{ui:faceTool.direction.out}}, biarkan {{ui:faceTool.inset}} pada 0 dan tetapkan {{ui:faceTool.depth}} kepada ketebalan tambahan, contohnya 2 mm untuk lantai 4 mm di bawah dinding 2 mm. Kemudian klik {{ui:faceTool.apply}}. Saiz luar kekal seperti sedia ada.
+Dalam tetingkap {{ui:editor.tool.hollow}}, hidupkan {{ui:shell.floorOwn}} dan tetapkan {{ui:shell.floorThickness}}, contohnya 4 mm di bawah dinding 2 mm. Jika badan itu sudah berongga, pilihnya dan buka {{ui:faceTool.title}} dalam kumpulan {{ui:editor.section.mirrorPattern}}, klik bahagian dalam lantai, pilih {{ui:faceTool.direction.out}}, biarkan {{ui:faceTool.inset}} pada 0 dan tetapkan {{ui:faceTool.depth}} kepada ketebalan tambahan, contohnya 2 mm untuk lantai 4 mm di bawah dinding 2 mm. Kemudian klik {{ui:faceTool.apply}}. Saiz luar kekal seperti sedia ada.
 
 Lagi: [Menolak muka keluar atau ke dalam](chapter:select-and-arrange#pushing-a-face-out-or-in)
 
 ### Mengapa salinan corak bulatan begitu berjauhan antara satu sama lain?
 
-Corak bulatan memutarkan salinan mengelilingi satu pusat, dan jarak dari bahagian ke pusat itu ialah jejarinya. Melainkan anda menetapkan pangsi putaran, pusat tersebut ialah bahagian tengah Platform. Oleh itu, bahagian yang berada jauh dari tengah akan menghasilkan bulatan yang besar. Untuk gelang yang rapat, tetapkan {{ui:array.centerX}} dan {{ui:array.centerY}} dalam corak kepada kedudukan bahagian itu sendiri, atau klik satu muka bahagian tersebut dengan {{ui:editor.tool.rotationPivot}} sebelum membuka corak.
+Corak bulatan memutarkan salinan mengelilingi satu pusat, dan jarak dari bahagian ke pusat itu ialah jejarinya. Melainkan anda menetapkan pangsi putaran, pusat tersebut ialah bahagian tengah Platform. Oleh itu, bahagian yang berada jauh dari tengah akan menghasilkan bulatan yang besar. Untuk gelang yang rapat, tetapkan {{ui:array.centerX}} dan {{ui:array.centerY}} dalam corak kepada satu titik di sebelah bahagian itu, pada jarak yang sama dengan jejari gelang yang dikehendaki, atau klik satu muka berhampiran titik itu dengan {{ui:editor.tool.rotationPivot}} sebelum membuka corak.
 
 Lagi: [Corak: baris dan bulatan](chapter:select-and-arrange#patterns-row-and-circle)
 
@@ -458,7 +458,7 @@ Lagi: [Senarai objek](chapter:select-and-arrange#the-object-list)
 
 ### Bagaimanakah cara menaip unit atau peratusan dalam medan saiz?
 
-Mana-mana medan panjang menerima unit selepas nombor (`mm`, `cm`, `m`, `in` atau `"`, `ft` atau `'`, `stud`) dan menukarnya kepada unit medan — termasuk pecahan inci (`1 5/8 in`), beberapa unit (`1 ft 2 in`) dan hasil tambah (`1 in + 3 mm`). Peratusan dikenakan pada nilai semasa: `50%` membahagi dua, `110%` menambah sepersepuluh, dan `(40+10)%` juga berfungsi. Hasil tambah dengan tanda peratus seperti `10+10%` diabaikan kerana ia boleh bermaksud 10.1 atau 11 — taip `110%` atau `10*1.1` sebaliknya.
+Mana-mana medan panjang menerima unit selepas nombor (`mm`, `cm`, `m`, `in` atau `"`, `ft` atau `'`, `stud`) dan menukarnya kepada unit medan — termasuk pecahan inci (`1 5/8 in`), beberapa unit (`1 ft 2 in`) dan hasil tambah (`1 in + 3 mm`). Dalam lebar, panjang, tinggi dan diameter, peratusan dikenakan pada nilai semasa: `50%` membahagi dua, `110%` menambah sepersepuluh, dan `(40+10)%` juga berfungsi. Hasil tambah dengan tanda peratus seperti `10+10%` diabaikan kerana ia boleh bermaksud 10.1 atau 11 — taip `110%` atau `10*1.1` sebaliknya.
 
 Lagi: [Bentuk](chapter:shapes#tetapan-bentuk)
 

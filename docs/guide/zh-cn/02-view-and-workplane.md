@@ -19,7 +19,7 @@ summary: 在场景中移动、正对着观察，以及把新形状放到任意�
 
 以上是 layerling 自己的鼠标按键；在设置的 {{ui:workspace.mouseScheme}} 中可以切换为 Fusion、SolidWorks 或你的切片软件的方式（见下文）。
 
-滚轮缩放的速度在设置的 {{ui:workspace.controls}} 下用 {{ui:workspace.zoomSpeed}} 设定：滑块范围 1 到 14，初始为 5。它只作用于滚轮和触控板：按钮以及 [[+]] 和 [[−]] 键始终按同样的小步距缩放。鼠标滚轮的一格在任何浏览器里缩放幅度都相同，触控板则按你滑过的距离缩放。其下方的 {{ui:workspace.panSpeed}} 设定平移时视图跟随鼠标的速度：滑块范围 1 到 9，初始为 5，此时你抓住的点会一直停在光标下。
+滚轮缩放的速度在设置的 {{ui:workspace.controls}} 下用 {{ui:workspace.zoomSpeed}} 设定：滑块范围 1 到 14，初始为 5。它作用于滚轮、触控板、触摸屏上的双指缩放以及拖动缩放；按钮以及 [[+]] 和 [[−]] 键始终按同样的小步距缩放。鼠标滚轮的一格在任何浏览器里缩放幅度都相同，触控板则按你滑过的距离缩放。其下方的 {{ui:workspace.panSpeed}} 设定平移时视图跟随鼠标的速度：滑块范围 1 到 9，初始为 5，此时你抓住的点会一直停在光标下。
 
 **与切片软件一致的鼠标按键。** 如果你习惯了 Bambu Studio 或 OrcaSlicer，在设置的 {{ui:workspace.controls}} 下把 {{ui:workspace.mouseScheme}} 设为 {{ui:workspace.mouseSchemeSlicer}}。这样在空白处左键拖动会旋转视图，右键像中键一样平移视图，Shift 加左键拖动会画出选择框。拖动实体仍会移动它，短按右键仍会打开菜单。在草图中右键同样平移视图。
 
@@ -69,7 +69,7 @@ summary: 在场景中移动、正对着观察，以及把新形状放到任意�
 | {{icon:scan}} | {{ui:camera.sketchFromOutline}} | 从选中对象的轮廓生成草图 |  |
 | {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | 把视图正对工作平面 | [[P]] |
 | {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | 隐藏面上的工作平面（仅当它位于面上时） |  |
-| {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | 把工作平面放回底板（仅当它位于面上时） | [[Alt]]+[[W]] |
+| {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | 把工作平面放回底板（仅当它不在底板上的正常位置时） | [[Alt]]+[[W]] |
 | {{icon:slice}} | {{ui:camera.sectionView}} | 剖开视图查看内部 |  |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | 测量点和边之间的距离 |  |
 | {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | 在角上放置带刻度的直角尺 |  |
@@ -77,7 +77,7 @@ summary: 在场景中移动、正对着观察，以及把新形状放到任意�
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | 在设计上放置注释 | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | 显示或隐藏注释和参考点 | [[Shift]]+[[N]] |
 
-有些按钮只在能用的地方出现：触摸屏上那两个手指按钮、电脑上的第二视图，以及工作平面位于面上时它的眼睛和箭头。打开 {{ui:workspace.measureBar}} 后，卷尺、直角尺和量角器会放在单独的一栏中（剖面视图只有在视图栏隐藏时才会移到那里）。
+有些按钮只在能用的地方出现：触摸屏上那两个手指按钮、电脑上的第二视图，以及工作平面不在底板上的正常位置时它的眼睛和箭头。打开 {{ui:workspace.measureBar}} 后，卷尺、直角尺和量角器会放在单独的一栏中（剖面视图只有在视图栏隐藏时才会移到那里）。
 
 详细说明：
 
@@ -146,7 +146,7 @@ X 和 [[Esc]] 会关闭窗口；如果正在测量，[[Esc]] 会先结束测量�
 
 在面上时，工作平面的原点否则会吸附到网格。点击靠近面角的位置，它就正好落在那个角上。靠近边时它落在边上，网格也与边对齐；这就是有意选择网格角度的方法。没有角或边时，平放的面上的网格与实体平行，所以在一个转过的长方体上，网格也会跟着转。
 
-放置时，点击平台旁边或按 [[Esc]] 会把工作平面送回底板。更快的是 {{ui:camera.resetWorkplane}}：工作平面位于面上时，带向下箭头的按钮会出现在视图栏里眼睛的下方。[[Shift]]+[[W]] 直接把它放到所选物体的顶面上。[[Alt]]+[[W]] 随时把它放回底板，无论是否选中了东西。如果点击时按住 [[Shift]]，平面会朝向另一边。
+放置时，点击平台旁边或按 [[Esc]] 会把工作平面送回底板。更快的是 {{ui:camera.resetWorkplane}}：工作平面不在正常位置时，带向下箭头的按钮会出现在视图栏里眼睛的下方。[[Shift]]+[[W]] 直接把它放到所选物体的顶面上。[[Alt]]+[[W]] 随时把它放回底板，无论是否选中了东西。如果点击时按住 [[Shift]]，平面会朝向另一边。
 
 工作平面位于面上时，{{ui:camera.placeWorkplane}} 旁边会出现一只眼睛。它会隐藏工作平面而不取消它，方便清楚地查看设计：新形状仍然落在那个面上，旋转也仍然绕它进行。点击眼睛会重新显示，设定新的工作平面也会。当工作平面立在长方体的某个侧面上时，长方体的尺寸手柄也会随之跟随：角手柄和边手柄位于该面上，各自改变沿该面方向的长方体宽、长或高；面中央的手柄则改变垂直于该面方向的尺寸。
 
@@ -162,7 +162,7 @@ X 和 [[Esc]] 会关闭窗口；如果正在测量，[[Esc]] 会先结束测量�
 - 在栏中点击一个打印板会显示它，之后新形状、导入的文件和粘贴的部件会放在它上面。{{ui:plates.showAll}} 显示全部。双击打印板或使用 {{ui:plates.rename}} 可以给它起一个名字，例如“盖子”，名字会写在打印板上。在 3D 视图中双击另一块打印板，或选择 {{ui:contextMenu.centreView}}，也会将其设为当前打印板。
 - {{ui:plates.selectBodies}}，即 {{ui:plates.remove}} 后面的按钮，会选择当前打印板上所有可见的实体。整块打印板就这样进入另一个设计：选择它，按 [[Ctrl]]+[[C]] 复制或按 [[Ctrl]]+[[X]] 取出，打开另一个设计，点击它要去的打印板，然后按 [[Ctrl]]+[[V]]。零件会按原来的排列落在该打印板上。按 [[Delete]] 则清空该打印板。
 - 在打印板上新建的草图也从当前打印板开始：草图区域显示该打印板及其上的实体，完成的实体也放在那里。
-- {{ui:plates.moveLeft}} 和 {{ui:plates.moveRight}} 改变顺序，物体随其打印板一起移动。{{ui:plates.remove}} 删除当前打印板；其上的物体会移到第一个打印板的相同位置。下一块打印板会变为当前打印板，视图也会转向它。
+- {{ui:plates.moveLeft}} 和 {{ui:plates.moveRight}} 改变顺序，物体随其打印板一起移动。{{ui:plates.remove}} 删除当前打印板；其上的物体会移到第一个打印板的相同位置。随后下一块打印板（如果删除的是最后一块，则是前一块）会变为当前打印板，视图也会转向它。
 - {{ui:plates.arrange}} 将所选物体（或全部物体）逐行排列到打印板上，先放最大的，间距 5 毫米，并在需要时添加打印板。比打印板大的物体会留在原处。
   所选物体从其所在的打印板开始排列（分布在多个打印板上时从当前打印板开始），并继续排到后面的打印板，从不回到前面的打印板；找不到空间的物体留在原处。
 - 旁边的列表{{ui:plates.perRow}}设定一行放多少个打印板：八个打印板可以排成两行，每行四个。下一行在其前方，物体随所在的打印板移动；撤销会同时恢复行的设置和物体的移动。
@@ -181,7 +181,7 @@ X 和 [[Esc]] 会关闭窗口；如果正在测量，[[Esc]] 会先结束测量�
 
 ### 设置窗口
 
-标题行中的齿轮（{{ui:editor.workspaceSettings}}）打开设置。左侧有九个区域：{{ui:workspace.appearance}}、{{ui:workspace.controls}}、{{ui:workspace.output}}、{{ui:workspace.ribbon}}、{{ui:workspace.measurement}}、{{ui:workspace.workplane}}、{{ui:workspace.shapeDefaults}}、{{ui:workspace.history}} 和 {{ui:backups.settingsTitle}}。改动立即生效。底部的 {{ui:workspace.makeDefault}} 把当前设置保存为默认值，让新设计从这些设置开始。打开的文件会带着它自己的设置；旁边的 {{ui:workspace.useMyDefault}} 会把你保存的颜色、网格、精度、吸附网格等应用到打开的设计上，同时保留它的单位和比例（单位相同时一并应用精度和吸附网格）。如果你的默认设置里有打印机，这台打印机连同它的平台尺寸也会一起带过来；没有的话，设计保留原有的平台和打印机。右上角的 {{ui:workspace.close}} 关闭窗口。本节逐项介绍这些设置。在开始页面，顶部的{{ui:dashboard.settings}}会在没有设计的情况下打开同一个窗口：在那里的每项更改都会直接成为新设计的默认设置，也没有在设计和默认设置之间搬运设置的按钮。属于此浏览器的部分，例如{{ui:backups.settingsTitle}}，两处相同。
+标题行中的齿轮（{{ui:editor.workspaceSettings}}）打开设置。左侧有九个区域：{{ui:workspace.appearance}}、{{ui:workspace.controls}}、{{ui:workspace.output}}、{{ui:workspace.ribbon}}、{{ui:workspace.measurement}}、{{ui:workspace.workplane}}、{{ui:workspace.shapeDefaults}}、{{ui:workspace.history}} 和 {{ui:backups.settingsTitle}}。改动立即生效。底部的 {{ui:workspace.makeDefault}} 把当前设置保存为默认值，让新设计从这些设置开始。打开的文件会带着它自己的设置；旁边的 {{ui:workspace.useMyDefault}} 会把你保存的颜色、网格、精度、吸附网格等应用到打开的设计上，同时保留它的单位和比例（单位相同时一并应用精度和吸附网格）。如果你的默认设置里有打印机，这台打印机连同它的平台尺寸也会一起带过来；没有的话，设计保留原有的平台和打印机。右上角的 {{ui:workspace.close}} 关闭窗口。本节逐项介绍这些设置。在开始页面，顶部的{{ui:dashboard.settings}}会在没有设计的情况下打开同一个窗口：在那里的每项更改都会直接成为新设计的默认设置，也没有在设计和默认设置之间搬运设置的按钮。属于此浏览器的部分，例如{{ui:backups.settingsTitle}}，在那里也有；只有早期版本的列表，以及功能区按钮和收藏的列表，需要先打开一个设计。
 
 上方的{{ui:profiles.title}}保存多套设置，例如每台打印机一套。{{ui:profiles.save}}以一个名称保存窗口的设置，此浏览器中最多十二个；{{ui:profiles.apply}}像{{ui:workspace.useMyDefault}}一样把它们用于打开的设计，包括打印机及其打印板和捕捉步距。设置文件会带上它们。
 
@@ -203,7 +203,7 @@ X 和 [[Esc]] 会关闭窗口；如果正在测量，[[Esc]] 会先结束测量�
 
 ### 功能区：大小与按钮
 
-{{ui:workspace.toolbarSize}} 让顶部功能区的按钮、其形状菜单、左侧视图栏和右侧属性面板变小或变大：{{ui:workspace.toolbarSizeSmall}}、{{ui:workspace.toolbarSizeMedium}}（一直以来的样子）或 {{ui:workspace.toolbarSizeLarge}}。小尺寸在笔记本电脑上给工作平面留出更多空间；大尺寸在大屏幕上或用手点击时更容易命中。使用大按钮时，如果窗口太窄，功能区的各组会排到第二行。尺寸在设置的“{{ui:workspace.ribbon}}”标签页中，保存在这个浏览器中，对所有设计生效。
+{{ui:workspace.toolbarSize}} 让顶部功能区的按钮、其形状菜单、左侧视图栏和右侧属性面板变小或变大：{{ui:workspace.toolbarSizeSmall}}、{{ui:workspace.toolbarSizeMedium}}（一直以来的样子）或 {{ui:workspace.toolbarSizeLarge}}。小尺寸在笔记本电脑上给工作平面留出更多空间；大尺寸在大屏幕上或用手点击时更容易命中。使用大按钮时，如果窗口太窄，功能区会有更多的组各自折叠成一个按钮；只有这样仍放不下，或开启了 {{ui:editor.ribbonPin}} 时，各组才会排到第二行。尺寸在设置的“{{ui:workspace.ribbon}}”标签页中，保存在这个浏览器中，对所有设计生效。
 
 {{ui:workspace.ribbonButtons}} 把你从不使用的组和按钮从功能区中移除。点击一个组打开它的列表：{{ui:workspace.ribbonGroupShown}} 移除整个组，按钮旁的勾选框只移除这一个按钮。{{ui:workspace.ribbonShowAll}} 把一切恢复。没有按钮的组会消失，其他组随之前移，一行就能放下更多功能区。
 
@@ -245,7 +245,7 @@ X 和 [[Esc]] 会关闭窗口；如果正在测量，[[Esc]] 会先结束测量�
 
 {{ui:workspace.surfaceOpacityBelow}}只在从下方观察时让工作平面变淡：从100%（与从上方看相同）到只剩网格的0%。双击滑块可恢复为100。
 
-{{ui:workspace.flushFaces}} 控制同一平面上表面的绘制方式。{{ui:workspace.flushFacesHatch}}（默认）在保持画面稳定的同时，用斜向剖面线标记所选物体与所有其他可见物体重叠的平面；曲面以及超过 20,000 个三角形的非常精细的网格会被跳过。{{ui:workspace.flushFacesCalm}} 使用同样细微的深度偏移，使孔洞、选中物体和未选中物体的共面表面在没有任何标记的情况下保持稳定不闪烁。{{ui:workspace.flushFacesFlicker}} 关闭深度偏移，使共面表面闪烁（具体效果因显卡和浏览器而异）。适用于此浏览器中的所有设计。当两个实体的面齐平时，点击该位置会选中较小的实体，那里显示的也是它（{{ui:workspace.flushFacesFlicker}}除外）。
+{{ui:workspace.flushFaces}} 控制同一平面上表面的绘制方式。{{ui:workspace.flushFacesHatch}}（默认）在保持画面稳定的同时，用斜向剖面线标记所选物体与所有其他可见物体重叠的平面；曲面以及超过 20,000 个三角形的非常精细的网格会被跳过。{{ui:workspace.flushFacesCalm}} 使用同样细微的深度偏移，使孔洞、选中物体和未选中物体的共面表面在没有任何标记的情况下保持稳定不闪烁。{{ui:workspace.flushFacesFlicker}} 关闭深度偏移，使共面表面闪烁（具体效果因显卡和浏览器而异）。适用于此浏览器中的所有设计。当两个实体的面齐平时，点击该位置会选中较小的实体；只有孔会优先于它，没有孔时则是已选中的实体优先。那里显示的也是同一个实体（{{ui:workspace.flushFacesFlicker}}除外）。
 
 ### 外观：光照与阴影
 
@@ -298,7 +298,7 @@ X 和 [[Esc]] 会关闭窗口；如果正在测量，[[Esc]] 会先结束测量�
 
 在 {{ui:workspace.measurement}} 下，你可以设置 {{ui:workspace.units}}，即测量显示所用的单位（{{ui:workspace.scale}}：公制为毫米、厘米或米，英制为英寸或英尺）、数字显示的小数位数（{{ui:workspace.accuracy}}）、移动和调整尺寸时吸附的 {{ui:workspace.snapGrid}}，以及 {{ui:workspace.customSnapGrids}} 下自己的吸附步距。
 
-在设置的 {{ui:workspace.measurement}} 下设置 {{ui:workspace.units}}。使用 {{ui:units.imperial}} 时，layerling 会把所有测量显示为英寸——形状上、属性面板中、卷尺和标尺上都是如此。吸附网格随后提供从 1/64 到 1 英寸的步距，平台的网格也按英寸绘制（1/8 到 1 英寸，默认 1/4 英寸），每个整英寸处有一条更粗的线。在 {{ui:workspace.inchFormat}} 下，你可以选择英寸显示为像 Tinkercad 那样的分数（1 5/8，四舍五入到 1/64 英寸），还是显示为小数（1.625），小数位数由 {{ui:workspace.accuracy}} 设定。两种写法都能输入，包括“1 5/8”。在毫米和英寸之间快速切换的方法是属性窗口底部 {{ui:inspector.snapGrid}} 旁的小开关 **mm | in**（当设计中包含积木或使用 **stud** 单位时，还会出现第三个按钮 {{icon:BrickUnitIcon}}）：它会像设置一样改变单位、平台的网格和吸附步距，且只作用于当前设计。
+在设置的 {{ui:workspace.measurement}} 下设置 {{ui:workspace.units}}。使用 {{ui:units.imperial}} 时，layerling 会把所有测量显示为英寸——形状上、属性面板中、卷尺和标尺上都是如此。吸附网格随后提供从 1/64 到 1 英寸的步距，平台的网格也按英寸绘制（1/8 到 1 英寸，默认 1/4 英寸），每个整英寸处有一条更粗的线（网格为 1 英寸时，则在每个整英尺处）。在 {{ui:workspace.inchFormat}} 下，你可以选择英寸显示为像 Tinkercad 那样的分数（1 5/8，四舍五入到 1/64 英寸），还是显示为小数（1.625），小数位数由 {{ui:workspace.accuracy}} 设定。两种写法都能输入，包括“1 5/8”。在毫米和英寸之间快速切换的方法是属性窗口底部 {{ui:inspector.snapGrid}} 旁的小开关 **mm | in**（当设计中包含积木或使用 **stud** 单位时，还会出现第三个按钮 {{icon:BrickUnitIcon}}）：它会像设置一样改变单位、平台的网格和吸附步距，且只作用于当前设计。
 
 在同一处的 {{ui:workspace.customSnapGrids}} 下，可以添加自己的吸附步距：一个名称和一个以毫米为单位的大小，例如用“Pin pitch 2.54 mm”表示 DIP 芯片、排针和洞洞板孔的间距，或用 19.05 mm 的“MX Key Unit”表示键盘按键的间距。吸附步距菜单随后会提供该尺寸的整份、一半和四分之一（1 ×、½ × 和 ¼ ×），因此形状可以按一个间距、半个间距或四分之一个间距移动。如果你只想要该尺寸本身，取消勾选旁边的 {{ui:workspace.customSnapGridParts}}；菜单就只剩这一个步距。自定义步距随设计保存，也会随 {{ui:workspace.makeDefault}} 一起保存。菜单在标准步距之后按列表顺序列出它们：拖动前面的手柄来移动某个步距，用手柄旁的箭头上下移动，或用 {{ui:workspace.customSnapGridSort}} 一次性按从小到大排列。
 
@@ -314,7 +314,7 @@ X 和 [[Esc]] 会关闭窗口；如果正在测量，[[Esc]] 会先结束测量�
 
 ### 工作平面：网格
 
-{{ui:workspace.showGrid}} 显示或隐藏平台上的网格。{{ui:workspace.gridBlockSize}} 设定网格线的间距，{{ui:workspace.gridMajorEvery}} 设定较深的线每隔 5 个还是 10 个网格步距出现；{{ui:workspace.gridMajorColor}} 给这条线单独的颜色，中心十字和平台边框也会采用；{{ui:workspace.gridColor}} 是普通网格线的颜色。
+{{ui:workspace.showGrid}} 显示或隐藏平台上的网格。{{ui:workspace.gridBlockSize}} 设定网格线的间距，{{ui:workspace.gridMajorEvery}} 设定较深的线每隔 5 个还是 10 个网格步距出现；{{ui:workspace.gridMajorColor}} 给这条线单独的颜色，平台边框也会采用，{{ui:workspace.showAxes}} 关闭时中心十字也会采用；{{ui:workspace.gridColor}} 是普通网格线的颜色。
 
 放大时网格的每条线都会变宽，与 Tinkercad 相同，缩小时也保持可见。如果觉得太粗，关闭 {{ui:workspace.gridLinesGrow}}，线条在任何缩放下都保持一个像素宽，与草图中一样。
 

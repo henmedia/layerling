@@ -282,7 +282,7 @@ Per saperne di più: [Controllare la stampa](chapter:printing#controllare-la-sta
 
 ### Come importo correttamente un SVG?
 
-Un SVG arriva come corpo da schizzo, alto 4 mm, e i suoi punti si possono modificare in modalità Schizzo. Scrivi la larghezza in millimetri nella finestra di importazione prima di importare; senza un numero mantiene le proprie dimensioni. I contorni che si incrociano da soli non possono diventare un solido: vengono lasciati fuori e contati. Unisci le parti sovrapposte e chiudi i contorni nel programma di disegno, poi importa di nuovo. Se i contorni non formano un corpo esatto, l'SVG viene importato come mesh e l'editor lo segnala: una mesh non ha impostazioni di riempimento né {{ui:nameTag.makeLayers}}. Converti prima il testo in tracciati nel programma di disegno: le lettere rimaste testo non vengono lette.
+Un SVG arriva come corpo da schizzo, alto 4 mm, e i suoi punti si possono modificare in modalità Schizzo. Scrivi la larghezza in millimetri nella finestra di importazione prima di importare; senza un numero mantiene le proprie dimensioni. Un contorno che si incrocia da solo arriva con un vuoto dove si sovrappone a sé stesso, come il centro di una stella a cinque punte disegnata con un'unica linea; una forma che non può diventare un solido viene lasciata fuori e contata. In quel caso unisci le parti e chiudi i contorni nel programma di disegno, poi importa di nuovo. Se i contorni non formano un corpo esatto, l'SVG viene importato come mesh e l'editor lo segnala: una mesh non ha impostazioni di riempimento né {{ui:nameTag.makeLayers}}. Converti prima il testo in tracciati nel programma di disegno: le lettere rimaste testo non vengono lette.
 
 Per saperne di più: [Importare](chapter:files-and-saving#importare)
 
@@ -294,7 +294,7 @@ Per saperne di più: [Importare](chapter:files-and-saving#importare)
 
 ### Come rendo pieno un modello importato cavo?
 
-Un modello esportato con una parete e un interno vuoto è formato da due superfici: il guscio esterno e quello interno. Selezionalo e fai clic su {{ui:inspector.separateParts}} (c'è anche nel menu del clic destro): il guscio interno diventa un corpo a sé. Selezionalo ed eliminalo, e il guscio esterno resta come corpo pieno. Non serve alcun taglio.
+Un modello esportato con una parete e un interno vuoto è formato da due superfici: il guscio esterno e quello interno. Formano un tutt'uno, quindi {{ui:inspector.separateParts}} non li divide. Metti nel modello una forma semplice, come una scatola o una sfera, in modo che copra tutto il vuoto interno senza sporgere dalla parete, seleziona entrambi e fai clic su {{ui:editor.tool.group}}: il modello è allora pieno.
 
 Per saperne di più: [Separare le parti](chapter:solids-and-holes#separare-le-parti)
 
@@ -422,13 +422,13 @@ Per saperne di più: [Spaziatura uguale](chapter:select-and-arrange#spaziatura-u
 
 ### Come faccio il fondo di un corpo svuotato più spesso delle sue pareti?
 
-{{ui:editor.tool.hollow}} dà alle pareti e al fondo lo stesso spessore. Svuota prima il corpo, poi selezionalo e apri {{ui:faceTool.title}} nel gruppo {{ui:editor.section.mirrorPattern}}, fai clic sull’interno del fondo, scegli {{ui:faceTool.direction.out}}, lascia {{ui:faceTool.inset}} a 0 e imposta {{ui:faceTool.depth}} sullo spessore aggiuntivo, per esempio 2 mm per un fondo di 4 mm sotto pareti di 2 mm. Poi fai clic su {{ui:faceTool.apply}}. Le dimensioni esterne restano quelle che sono.
+Nella finestra {{ui:editor.tool.hollow}} attiva {{ui:shell.floorOwn}} e imposta {{ui:shell.floorThickness}}, per esempio 4 mm sotto pareti di 2 mm. Se il corpo è già cavo, selezionalo e apri {{ui:faceTool.title}} nel gruppo {{ui:editor.section.mirrorPattern}}, fai clic sull’interno del fondo, scegli {{ui:faceTool.direction.out}}, lascia {{ui:faceTool.inset}} a 0 e imposta {{ui:faceTool.depth}} sullo spessore aggiuntivo, per esempio 2 mm per un fondo di 4 mm sotto pareti di 2 mm. Poi fai clic su {{ui:faceTool.apply}}. Le dimensioni esterne restano quelle che sono.
 
 Per saperne di più: [Estrudere una faccia verso l’esterno o l’interno](chapter:select-and-arrange#estrudere-una-faccia-verso-l-esterno-o-l-interno)
 
 ### Perché le copie di uno schema circolare sono così distanti?
 
-Uno schema circolare ruota le copie attorno a un centro, e la distanza del pezzo da quel centro è il raggio. Se non imposti un punto di rotazione, il centro è il centro del piano. Un pezzo lontano dal centro ottiene quindi un cerchio ampio. Per un anello stretto imposta {{ui:array.centerX}} e {{ui:array.centerY}} dello schema sulla posizione del pezzo stesso, oppure fai clic su una faccia del pezzo con {{ui:editor.tool.rotationPivot}} prima di aprire lo schema.
+Uno schema circolare ruota le copie attorno a un centro, e la distanza del pezzo da quel centro è il raggio. Se non imposti un punto di rotazione, il centro è il centro del piano. Un pezzo lontano dal centro ottiene quindi un cerchio ampio. Per un anello stretto imposta {{ui:array.centerX}} e {{ui:array.centerY}} dello schema su un punto accanto al pezzo, distante da esso quanto deve essere il raggio dell'anello, oppure fai clic su una faccia vicina a quel punto con {{ui:editor.tool.rotationPivot}} prima di aprire lo schema.
 
 Altro: [Schemi: righe e cerchi](chapter:select-and-arrange#schemi-righe-e-cerchi)
 
@@ -458,7 +458,7 @@ Per saperne di più: [L’elenco degli oggetti](chapter:select-and-arrange#the-o
 
 ### Come si inserisce un'unità o una percentuale in un campo di misura?
 
-Ogni campo di lunghezza accetta un'unità dopo il numero (`mm`, `cm`, `m`, `in` o `"`, `ft` o `'`, `stud`) e la converte nell'unità del campo, comprese le frazioni di pollice (`1 5/8 in`), più unità (`1 ft 2 in`) e le somme (`1 in + 3 mm`). Una percentuale si applica al valore attuale: `50%` lo dimezza, `110%` aggiunge un decimo e anche `(40+10)%` funziona. Una somma con il segno percentuale come `10+10%` viene ignorata perché potrebbe significare 10,1 oppure 11: scrivi `110%` o `10*1.1`.
+Ogni campo di lunghezza accetta un'unità dopo il numero (`mm`, `cm`, `m`, `in` o `"`, `ft` o `'`, `stud`) e la converte nell'unità del campo, comprese le frazioni di pollice (`1 5/8 in`), più unità (`1 ft 2 in`) e le somme (`1 in + 3 mm`). In larghezza, lunghezza, altezza e diametro una percentuale si applica al valore attuale: `50%` lo dimezza, `110%` aggiunge un decimo e anche `(40+10)%` funziona. Una somma con il segno percentuale come `10+10%` viene ignorata perché potrebbe significare 10,1 oppure 11: scrivi `110%` o `10*1.1`.
 
 Per saperne di più: [Forme](chapter:shapes#le-impostazioni-della-forma)
 

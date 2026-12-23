@@ -282,7 +282,7 @@ More: [Checking the print](chapter:printing#checking-the-print)
 
 ### How do I import an SVG the right way?
 
-An SVG comes in as a sketch body, 4 mm high, and its points can be changed in sketch mode. Type the width in millimetres into the import window before importing; without a number it keeps its own size. Outlines that cross themselves cannot become a solid and are left out and counted: join overlapping pieces and close the outlines in the drawing program, then import again. Outlines that do not build into an exact body bring the SVG in as a mesh, and the editor says so: a mesh has no fill settings and no {{ui:nameTag.makeLayers}}. Convert text to paths in the drawing program first: letters kept as text are not read.
+An SVG comes in as a sketch body, 4 mm high, and its points can be changed in sketch mode. Type the width in millimetres into the import window before importing; without a number it keeps its own size. An outline that crosses itself comes in with a gap where it covers itself, like the middle of a five-pointed star drawn in one line; a shape that does not build into a solid is left out and counted. Then join the pieces and close the outlines in the drawing program and import again. Outlines that do not build into an exact body bring the SVG in as a mesh, and the editor says so: a mesh has no fill settings and no {{ui:nameTag.makeLayers}}. Convert text to paths in the drawing program first: letters kept as text are not read.
 
 More: [Importing](chapter:files-and-saving#importing)
 
@@ -294,7 +294,7 @@ More: [Fill and silhouette](chapter:sketches#fill-and-silhouette)
 
 ### How do I make a hollow imported model solid?
 
-A model exported with a wall and an empty inside consists of two surfaces: the outer shell and the inner one. Select it and click {{ui:inspector.separateParts}} (also in the right-click menu): the inner shell becomes a body of its own. Select it and delete it, and the outer shell stays as a solid body. No cut is needed.
+A model exported with a wall and an empty inside consists of two surfaces: the outer shell and the inner one. They belong together, so {{ui:inspector.separateParts}} does not take them apart. Put a plain shape, such as a box or a sphere, into the model so that it covers the whole empty inside without sticking out of the wall, select both and click {{ui:editor.tool.group}}: the model is then solid.
 
 More: [Separating parts](chapter:solids-and-holes#separating-parts)
 
@@ -422,13 +422,13 @@ More: [Equal gaps](chapter:select-and-arrange#equal-gaps)
 
 ### How do I make the floor of a hollowed body thicker than its walls?
 
-{{ui:editor.tool.hollow}} gives the walls and the floor the same thickness. Hollow the body first, then select it and open {{ui:faceTool.title}} in the {{ui:editor.section.mirrorPattern}} group, click the inside of the floor, choose {{ui:faceTool.direction.out}}, leave {{ui:faceTool.inset}} at 0 and set {{ui:faceTool.depth}} to the extra thickness, for example 2 mm for a 4 mm floor under 2 mm walls. Then click {{ui:faceTool.apply}}. The outside size stays as it is.
+In the {{ui:editor.tool.hollow}} window switch on {{ui:shell.floorOwn}} and set {{ui:shell.floorThickness}}, for example 4 mm under 2 mm walls. If the body is hollow already, select it and open {{ui:faceTool.title}} in the {{ui:editor.section.mirrorPattern}} group, click the inside of the floor, choose {{ui:faceTool.direction.out}}, leave {{ui:faceTool.inset}} at 0 and set {{ui:faceTool.depth}} to the extra thickness, for example 2 mm for a 4 mm floor under 2 mm walls. Then click {{ui:faceTool.apply}}. The outside size stays as it is.
 
 More: [Pushing a face out or in](chapter:select-and-arrange#pushing-a-face-out-or-in)
 
 ### Why are the copies of a circle pattern so far apart?
 
-A circle pattern turns the copies around a centre, and the distance from the part to that centre is the radius. Unless you set a rotation pivot, the centre is the middle of the plate. A part that stands away from the middle therefore gets a wide circle. For a tight ring set {{ui:array.centerX}} and {{ui:array.centerY}} in the pattern to the part's own position, or click a face of the part with {{ui:editor.tool.rotationPivot}} before opening the pattern.
+A circle pattern turns the copies around a centre, and the distance from the part to that centre is the radius. Unless you set a rotation pivot, the centre is the middle of the plate. A part that stands away from the middle therefore gets a wide circle. For a tight ring set {{ui:array.centerX}} and {{ui:array.centerY}} in the pattern to a point beside the part, as far from it as the ring's radius should be, or click a face near that point with {{ui:editor.tool.rotationPivot}} before opening the pattern.
 
 More: [Patterns: row and circle](chapter:select-and-arrange#patterns-row-and-circle)
 
@@ -458,7 +458,7 @@ More: [The object list](chapter:select-and-arrange#the-object-list)
 
 ### How do I type a unit or a percentage in a size field?
 
-Any length field accepts a unit after the number (`mm`, `cm`, `m`, `in` or `"`, `ft` or `'`, `stud`) and converts it to the field's unit — including inch fractions (`1 5/8 in`), several units (`1 ft 2 in`) and sums (`1 in + 3 mm`). A percentage applies to the current value: `50%` halves it, `110%` adds a tenth, `(40+10)%` works too. A sum with a percent sign like `10+10%` is left unread because it could mean 10.1 or 11 — type `110%` or `10*1.1` instead.
+Any length field accepts a unit after the number (`mm`, `cm`, `m`, `in` or `"`, `ft` or `'`, `stud`) and converts it to the field's unit — including inch fractions (`1 5/8 in`), several units (`1 ft 2 in`) and sums (`1 in + 3 mm`). In width, length, height and diameter a percentage applies to the current value: `50%` halves it, `110%` adds a tenth, `(40+10)%` works too. A sum with a percent sign like `10+10%` is left unread because it could mean 10.1 or 11 — type `110%` or `10*1.1` instead.
 
 More: [Shapes](chapter:shapes#the-shape-s-settings)
 

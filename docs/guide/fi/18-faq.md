@@ -282,7 +282,7 @@ Lisätietoja: [Tulostuksen tarkistaminen](chapter:printing#checking-the-print)
 
 ### Miten tuon SVG-tiedoston oikein?
 
-SVG tuodaan 4 mm korkeana luonnoskappaleena, jonka pisteitä voi muokata luonnostilassa. Kirjoita leveys millimetreinä tuonti-ikkunaan ennen tuontia; ilman lukua se säilyttää oman kokonsa. Itseään leikkaavista ääriviivoista ei voi tehdä kiinteää kappaletta, joten ne jätetään pois ja lasketaan: yhdistä päällekkäiset osat ja sulje ääriviivat piirto-ohjelmassa ja tuo sitten uudelleen. Jos ääriviivoista ei pystytä rakentamaan tarkkaa kappaletta, SVG tuodaan verkkona, ja editori ilmoittaa siitä: verkossa ei ole täyttöasetuksia eikä toimintoa {{ui:nameTag.makeLayers}}. Muunna teksti ensin poluiksi piirto-ohjelmassa: tekstinä säilyneitä kirjaimia ei lueta.
+SVG tuodaan 4 mm korkeana luonnoskappaleena, jonka pisteitä voi muokata luonnostilassa. Kirjoita leveys millimetreinä tuonti-ikkunaan ennen tuontia; ilman lukua se säilyttää oman kokonsa. Itsensä leikkaava ääriviiva tuodaan niin, että siihen jää aukko kohtaan, jossa se peittää itsensä, kuten yhdellä vedolla piirretyn viisisakaraisen tähden keskelle; muoto, josta ei voi rakentaa kiinteää kappaletta, jätetään pois ja lasketaan. Yhdistä silloin osat ja sulje ääriviivat piirto-ohjelmassa ja tuo tiedosto uudelleen. Jos ääriviivoista ei pystytä rakentamaan tarkkaa kappaletta, SVG tuodaan verkkona, ja editori ilmoittaa siitä: verkossa ei ole täyttöasetuksia eikä toimintoa {{ui:nameTag.makeLayers}}. Muunna teksti ensin poluiksi piirto-ohjelmassa: tekstinä säilyneitä kirjaimia ei lueta.
 
 Lisätietoja: [Tuonti](chapter:files-and-saving#importing)
 
@@ -294,7 +294,7 @@ Lisätietoja: [Täyttö ja siluetti](chapter:sketches#fill-and-silhouette)
 
 ### Miten teen ontosta tuodusta mallista umpinaisen?
 
-Malli, joka on viety seinämän ja tyhjän sisätilan kanssa, koostuu kahdesta pinnasta: ulommasta ja sisemmästä kuoresta. Valitse malli ja napsauta {{ui:inspector.separateParts}} (löytyy myös hiiren kakkospainikkeen valikosta): sisempi kuori muuttuu omaksi kappaleekseen. Valitse se ja poista se, jolloin ulompi kuori jää umpinaiseksi kappaleeksi. Leikkausta ei tarvita.
+Malli, joka on viety seinämän ja tyhjän sisätilan kanssa, koostuu kahdesta pinnasta: ulommasta ja sisemmästä kuoresta. Ne kuuluvat yhteen, joten {{ui:inspector.separateParts}} ei erota niitä toisistaan. Aseta mallin sisään yksinkertainen muoto, kuten laatikko tai pallo, niin että se peittää koko tyhjän sisätilan työntymättä ulos seinämästä, valitse molemmat ja napsauta {{ui:editor.tool.group}}: malli on silloin umpinainen.
 
 Lisätietoja: [Osien erottaminen](chapter:solids-and-holes#osien-erottaminen)
 
@@ -422,13 +422,13 @@ Lisätietoja: [Tasaiset välit](chapter:select-and-arrange#equal-gaps)
 
 ### Miten teen ontoksi koverretun kappaleen pohjasta seinämiä paksumman?
 
-Työkalu {{ui:editor.tool.hollow}} tekee seinämistä ja pohjasta samanpaksuiset. Koverra kappale ensin ontoksi, valitse se sitten ja avaa ryhmästä {{ui:editor.section.mirrorPattern}} työkalu {{ui:faceTool.title}}, napsauta pohjan sisäpintaa, valitse {{ui:faceTool.direction.out}}, jätä kenttä {{ui:faceTool.inset}} arvoon 0 ja aseta kenttään {{ui:faceTool.depth}} tarvittava lisäpaksuus, esimerkiksi 2 mm, jos haluat 4 mm paksun pohjan 2 mm seinämien alle. Napsauta lopuksi {{ui:faceTool.apply}}. Ulkomitat pysyvät ennallaan.
+Kytke ikkunassa {{ui:editor.tool.hollow}} päälle {{ui:shell.floorOwn}} ja aseta kenttään {{ui:shell.floorThickness}} esimerkiksi 4 mm, kun seinämät ovat 2 mm. Jos kappale on jo ontto, valitse se ja avaa ryhmästä {{ui:editor.section.mirrorPattern}} työkalu {{ui:faceTool.title}}, napsauta pohjan sisäpintaa, valitse {{ui:faceTool.direction.out}}, jätä kenttä {{ui:faceTool.inset}} arvoon 0 ja aseta kenttään {{ui:faceTool.depth}} tarvittava lisäpaksuus, esimerkiksi 2 mm, jos haluat 4 mm paksun pohjan 2 mm seinämien alle. Napsauta lopuksi {{ui:faceTool.apply}}. Ulkomitat pysyvät ennallaan.
 
 Lisätietoja: [Pinnan työntäminen ulos tai sisään](chapter:select-and-arrange#pushing-a-face-out-or-in)
 
 ### Miksi ympyräkuvion kopiot ovat niin kaukana toisistaan?
 
-Ympyräkuvio kääntää kopioita keskipisteen ympäri, ja kappaleen etäisyys keskipisteeseen on säde. Jos et aseta kiertopistettä, keskipiste on alustan keskellä. Keskeltä sivussa oleva kappale saa siksi suuren ympyrän. Tiiviin renkaan saat asettamalla kuvion kentät {{ui:array.centerX}} ja {{ui:array.centerY}} kappaleen omaan paikkaan tai napsauttamalla kappaleen pintaa työkalulla {{ui:editor.tool.rotationPivot}} ennen kuvion avaamista.
+Ympyräkuvio kääntää kopioita keskipisteen ympäri, ja kappaleen etäisyys keskipisteeseen on säde. Jos et aseta kiertopistettä, keskipiste on alustan keskellä. Keskeltä sivussa oleva kappale saa siksi suuren ympyrän. Tiiviin renkaan saat asettamalla kuvion kentät {{ui:array.centerX}} ja {{ui:array.centerY}} kappaleen vieressä olevaan pisteeseen, joka on renkaan halutun säteen päässä kappaleesta, tai napsauttamalla lähellä tätä pistettä olevaa pintaa työkalulla {{ui:editor.tool.rotationPivot}} ennen kuvion avaamista.
 
 Lisää: [Kuviot: rivi ja ympyrä](chapter:select-and-arrange#kuviot-rivi-ja-ympyrae)
 
@@ -458,7 +458,7 @@ Lisätietoja: [Kohdeluettelo](chapter:select-and-arrange#the-object-list)
 
 ### Miten kirjoitan yksikön tai prosentin mittakenttään?
 
-Jokainen pituuskenttä hyväksyy yksikön luvun perässä (`mm`, `cm`, `m`, `in` tai `"`, `ft` tai `'`, `stud`) ja muuntaa sen kentän yksikköön – myös tuumamurtoluvut (`1 5/8 in`), useat yksiköt (`1 ft 2 in`) ja laskutoimitukset (`1 in + 3 mm`). Prosenttiluku lasketaan nykyisestä arvosta: `50%` puolittaa sen, `110%` lisää kymmenyksen ja `(40+10)%` toimii myös. Summa, jossa on prosenttimerkki (kuten `10+10%`), jätetään lukematta, koska se voi tarkoittaa 10,1 tai 11 – kirjoita sen sijaan `110%` tai `10*1.1`.
+Jokainen pituuskenttä hyväksyy yksikön luvun perässä (`mm`, `cm`, `m`, `in` tai `"`, `ft` tai `'`, `stud`) ja muuntaa sen kentän yksikköön – myös tuumamurtoluvut (`1 5/8 in`), useat yksiköt (`1 ft 2 in`) ja laskutoimitukset (`1 in + 3 mm`). Leveydessä, pituudessa, korkeudessa ja halkaisijassa prosenttiluku lasketaan nykyisestä arvosta: `50%` puolittaa sen, `110%` lisää kymmenyksen ja `(40+10)%` toimii myös. Summa, jossa on prosenttimerkki (kuten `10+10%`), jätetään lukematta, koska se voi tarkoittaa 10,1 tai 11 – kirjoita sen sijaan `110%` tai `10*1.1`.
 
 Lisätietoja: [Muodot](chapter:shapes#muodon-asetukset)
 

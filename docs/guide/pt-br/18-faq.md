@@ -282,7 +282,7 @@ Saiba mais: [Verificar a impressão](chapter:printing#verificar-a-impressao)
 
 ### Como importo um SVG do jeito certo?
 
-Um SVG entra como um sólido de esboço, com 4 mm de altura, e os pontos dele podem ser alterados no modo de esboço. Digite a largura em milímetros na janela de importação antes de importar; sem um número, ele mantém o próprio tamanho. Contornos que cruzam a si mesmos não podem virar um sólido; eles ficam de fora e são contados: una os pedaços sobrepostos e feche os contornos no programa de desenho, depois importe de novo. Se os contornos não formam um corpo exato, o SVG entra como malha, e o editor avisa: uma malha não tem ajustes de preenchimento nem {{ui:nameTag.makeLayers}}. Converta antes o texto em caminhos no programa de desenho: letras que continuam como texto não são lidas.
+Um SVG entra como um sólido de esboço, com 4 mm de altura, e os pontos dele podem ser alterados no modo de esboço. Digite a largura em milímetros na janela de importação antes de importar; sem um número, ele mantém o próprio tamanho. Um contorno que cruza a si mesmo entra com um vazio onde se sobrepõe, como o meio de uma estrela de cinco pontas desenhada em um traço só; uma forma que não pode virar um sólido fica de fora e é contada. Nesse caso, una os pedaços e feche os contornos no programa de desenho, depois importe de novo. Se os contornos não formam um corpo exato, o SVG entra como malha, e o editor avisa: uma malha não tem ajustes de preenchimento nem {{ui:nameTag.makeLayers}}. Converta antes o texto em caminhos no programa de desenho: letras que continuam como texto não são lidas.
 
 Saiba mais: [Importando](chapter:files-and-saving#importing)
 
@@ -294,7 +294,7 @@ Saiba mais: [Importando](chapter:files-and-saving#importing)
 
 ### Como deixo maciço um modelo importado oco?
 
-Um modelo exportado com parede e interior vazio tem duas superfícies: a casca externa e a interna. Selecione-o e clique em {{ui:inspector.separateParts}} (também no menu do botão direito): a casca interna vira um corpo próprio. Selecione-a e apague, e a casca externa fica como corpo maciço. Não é preciso cortar.
+Um modelo exportado com parede e interior vazio tem duas superfícies: a casca externa e a interna. Elas formam um corpo só, então {{ui:inspector.separateParts}} não as separa. Coloque dentro do modelo uma forma simples, como uma caixa ou uma esfera, que cubra todo o interior vazio sem sair da parede, selecione os dois e clique em {{ui:editor.tool.group}}: o modelo fica então maciço.
 
 Saiba mais: [Separando peças](chapter:solids-and-holes#separando-pecas)
 
@@ -422,13 +422,13 @@ Saiba mais: [Equal gaps](chapter:select-and-arrange#equal-gaps)
 
 ### Como faço o fundo de um corpo esvaziado ficar mais grosso que suas paredes?
 
-{{ui:editor.tool.hollow}} dá às paredes e ao fundo a mesma espessura. Esvazie o corpo primeiro, depois selecione-o e abra {{ui:faceTool.title}} no grupo {{ui:editor.section.mirrorPattern}}, clique no lado de dentro do fundo, escolha {{ui:faceTool.direction.out}}, deixe {{ui:faceTool.inset}} em 0 e defina {{ui:faceTool.depth}} como a espessura extra, por exemplo 2 mm para um fundo de 4 mm sob paredes de 2 mm. Depois clique em {{ui:faceTool.apply}}. O tamanho externo continua como está.
+Na janela {{ui:editor.tool.hollow}}, ative {{ui:shell.floorOwn}} e defina {{ui:shell.floorThickness}}, por exemplo 4 mm sob paredes de 2 mm. Se o corpo já estiver vazado, selecione-o e abra {{ui:faceTool.title}} no grupo {{ui:editor.section.mirrorPattern}}, clique no lado de dentro do fundo, escolha {{ui:faceTool.direction.out}}, deixe {{ui:faceTool.inset}} em 0 e defina {{ui:faceTool.depth}} como a espessura extra, por exemplo 2 mm para um fundo de 4 mm sob paredes de 2 mm. Depois clique em {{ui:faceTool.apply}}. O tamanho externo continua como está.
 
 Saiba mais: [Pushing a face out or in](chapter:select-and-arrange#pushing-a-face-out-or-in)
 
 ### Por que as cópias de um padrão circular ficam tão afastadas?
 
-Um padrão circular gira as cópias em torno de um centro, e a distância da peça até esse centro é o raio. Se você não definir um ponto de rotação, o centro é o meio da placa. Uma peça afastada do meio ganha por isso um círculo grande. Para um anel justo, coloque {{ui:array.centerX}} e {{ui:array.centerY}} do padrão na posição da própria peça, ou clique numa face da peça com {{ui:editor.tool.rotationPivot}} antes de abrir o padrão.
+Um padrão circular gira as cópias em torno de um centro, e a distância da peça até esse centro é o raio. Se você não definir um ponto de rotação, o centro é o meio da placa. Uma peça afastada do meio ganha por isso um círculo grande. Para um anel justo, coloque {{ui:array.centerX}} e {{ui:array.centerY}} do padrão na posição de um ponto ao lado da peça, tão longe dela quanto o raio que o anel deve ter, ou clique numa face perto desse ponto com {{ui:editor.tool.rotationPivot}} antes de abrir o padrão.
 
 Mais: [Padrões: fileira e círculo](chapter:select-and-arrange#padroes-fileira-e-circulo)
 
@@ -458,7 +458,7 @@ Saiba mais: [A lista de objetos](chapter:select-and-arrange#the-object-list)
 
 ### Como digitar uma unidade ou porcentagem em um campo de medida?
 
-Qualquer campo de comprimento aceita uma unidade após o número (`mm`, `cm`, `m`, `in` ou `"`, `ft` ou `'`, `stud`) e a converte para a unidade do campo — incluindo frações de polegada (`1 5/8 in`), várias unidades (`1 ft 2 in`) e somas (`1 in + 3 mm`). Uma porcentagem se aplica ao valor atual: `50%` reduz à metade, `110%` adiciona um décimo e `(40+10)%` também funciona. Uma soma com sinal de porcentagem como `10+10%` não é aplicada porque poderia significar 10,1 ou 11 — digite `110%` ou `10*1.1`.
+Qualquer campo de comprimento aceita uma unidade após o número (`mm`, `cm`, `m`, `in` ou `"`, `ft` ou `'`, `stud`) e a converte para a unidade do campo — incluindo frações de polegada (`1 5/8 in`), várias unidades (`1 ft 2 in`) e somas (`1 in + 3 mm`). Em largura, comprimento, altura e diâmetro, uma porcentagem se aplica ao valor atual: `50%` reduz à metade, `110%` adiciona um décimo e `(40+10)%` também funciona. Uma soma com sinal de porcentagem como `10+10%` não é aplicada porque poderia significar 10,1 ou 11 — digite `110%` ou `10*1.1`.
 
 Saiba mais: [Formas](chapter:shapes#configuracoes-da-forma)
 

@@ -282,7 +282,7 @@ Mer: [Kontrollera utskriften](chapter:printing#kontrollera-utskriften)
 
 ### Hur importerar jag en SVG på rätt sätt?
 
-En SVG kommer in som en skisskropp, 4 mm hög, och dess punkter kan ändras i skissläget. Skriv in bredden i millimeter i importfönstret före importen; utan ett tal behåller den sin egen storlek. Konturer som korsar sig själva kan inte bli en solid; de utelämnas och räknas: slå ihop överlappande delar och slut konturerna i ritprogrammet, och importera sedan igen. Går konturerna inte att bygga till en exakt kropp kommer SVG-filen in som ett nät, och redigeraren säger det: ett nät har inga fyllningsinställningar och inget {{ui:nameTag.makeLayers}}. Gör om text till banor i ritprogrammet först: bokstäver som fortfarande är text läses inte in.
+En SVG kommer in som en skisskropp, 4 mm hög, och dess punkter kan ändras i skissläget. Skriv in bredden i millimeter i importfönstret före importen; utan ett tal behåller den sin egen storlek. En kontur som korsar sig själv kommer in med en lucka där den täcker sig själv, som mitten av en femuddig stjärna ritad i ett enda drag; en form som inte går att bygga till en solid utelämnas och räknas. Slå då ihop delarna och slut konturerna i ritprogrammet, och importera igen. Går konturerna inte att bygga till en exakt kropp kommer SVG-filen in som ett nät, och redigeraren säger det: ett nät har inga fyllningsinställningar och inget {{ui:nameTag.makeLayers}}. Gör om text till banor i ritprogrammet först: bokstäver som fortfarande är text läses inte in.
 
 Mer: [Importera](chapter:files-and-saving#importera)
 
@@ -294,7 +294,7 @@ Mer: [Importera](chapter:files-and-saving#importera)
 
 ### Hur gör jag en ihålig importerad modell massiv?
 
-En modell som exporterats med vägg och tomt inre består av två ytor: det yttre och det inre skalet. Markera den och klicka på {{ui:inspector.separateParts}} (finns också i menyn med högerklick): det inre skalet blir en egen kropp. Markera det och radera det, så finns det yttre skalet kvar som en massiv kropp. Du behöver inte skära.
+En modell som exporterats med vägg och tomt inre består av två ytor: det yttre och det inre skalet. De hör ihop, så {{ui:inspector.separateParts}} tar inte isär dem. Sätt en enkel form, till exempel en box eller en sfär, i modellen så att den täcker hela det tomma inre utan att sticka ut ur väggen, markera båda och klicka på {{ui:editor.tool.group}}: då är modellen massiv.
 
 Mer: [Dela upp delar](chapter:solids-and-holes#dela-upp-delar)
 
@@ -422,13 +422,13 @@ Mer: [Lika mellanrum](chapter:select-and-arrange#lika-mellanrum)
 
 ### Hur gör jag botten på en urholkad kropp tjockare än väggarna?
 
-{{ui:editor.tool.hollow}} ger väggarna och botten samma tjocklek. Urholka först kroppen, markera den sedan och öppna {{ui:faceTool.title}} i gruppen {{ui:editor.section.mirrorPattern}}, klicka på insidan av botten, välj {{ui:faceTool.direction.out}}, låt {{ui:faceTool.inset}} stå på 0 och ställ in {{ui:faceTool.depth}} på den extra tjockleken, till exempel 2 mm för en 4 mm tjock botten under 2 mm tjocka väggar. Klicka sedan på {{ui:faceTool.apply}}. Yttermåtten förblir som de är.
+Slå på {{ui:shell.floorOwn}} i fönstret {{ui:editor.tool.hollow}} och ställ in {{ui:shell.floorThickness}}, till exempel 4 mm under 2 mm tjocka väggar. Är kroppen redan urholkad markerar du den och öppnar {{ui:faceTool.title}} i gruppen {{ui:editor.section.mirrorPattern}}, klickar på insidan av botten, väljer {{ui:faceTool.direction.out}}, låter {{ui:faceTool.inset}} stå på 0 och ställer in {{ui:faceTool.depth}} på den extra tjockleken, till exempel 2 mm för en 4 mm tjock botten under 2 mm tjocka väggar. Klicka sedan på {{ui:faceTool.apply}}. Yttermåtten förblir som de är.
 
 Mer: [Dra ut eller trycka in en yta](chapter:select-and-arrange#dra-ut-eller-trycka-in-en-yta)
 
 ### Varför ligger kopiorna i ett cirkelmönster så långt från varandra?
 
-Ett cirkelmönster vrider kopiorna runt en mittpunkt, och delens avstånd till mittpunkten är radien. Har du inte angett någon rotationspunkt är mittpunkten mitt på plattan. En del som står vid sidan om mitten får därför en stor cirkel. För en tät ring sätter du {{ui:array.centerX}} och {{ui:array.centerY}} i mönstret till delens egen position, eller klickar på en yta på delen med {{ui:editor.tool.rotationPivot}} innan du öppnar mönstret.
+Ett cirkelmönster vrider kopiorna runt en mittpunkt, och delens avstånd till mittpunkten är radien. Har du inte angett någon rotationspunkt är mittpunkten mitt på plattan. En del som står vid sidan om mitten får därför en stor cirkel. För en tät ring sätter du {{ui:array.centerX}} och {{ui:array.centerY}} i mönstret till en punkt bredvid delen, lika långt från den som ringens radie ska vara, eller klickar på en yta nära den punkten med {{ui:editor.tool.rotationPivot}} innan du öppnar mönstret.
 
 Mer: [Mönster: rad och cirkel](chapter:select-and-arrange#moenster-rad-och-cirkel)
 
@@ -458,7 +458,7 @@ Mer: [Objektlistan](chapter:select-and-arrange#the-object-list)
 
 ### Hur skriver jag in en enhet eller procent i ett måttfält?
 
-Varje längdfält tar emot en enhet efter talet (`mm`, `cm`, `m`, `in` eller `"`, `ft` eller `'`, `stud`) och räknar om den till fältets enhet – inklusive tumbråk (`1 5/8 in`), flera enheter (`1 ft 2 in`) och summor (`1 in + 3 mm`). En procentsats räknas av det aktuella värdet: `50%` halverar det, `110%` lägger till en tiondel och `(40+10)%` fungerar också. En summa med procenttecken som `10+10%` lämnas oläst eftersom den kan betyda 10,1 eller 11 – skriv `110%` eller `10*1.1` i stället.
+Varje längdfält tar emot en enhet efter talet (`mm`, `cm`, `m`, `in` eller `"`, `ft` eller `'`, `stud`) och räknar om den till fältets enhet – inklusive tumbråk (`1 5/8 in`), flera enheter (`1 ft 2 in`) och summor (`1 in + 3 mm`). I bredd, längd, höjd och diameter räknas en procentsats av det aktuella värdet: `50%` halverar det, `110%` lägger till en tiondel och `(40+10)%` fungerar också. En summa med procenttecken som `10+10%` lämnas oläst eftersom den kan betyda 10,1 eller 11 – skriv `110%` eller `10*1.1` i stället.
 
 Mer: [Former](chapter:shapes#formens-instaellningar)
 

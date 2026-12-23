@@ -30,13 +30,13 @@ Una pulsación de [[X]] o [[Y]] mantiene en cambio la línea exactamente horizon
 La rueda del ratón hace zoom mientras dibujas. Mantén pulsada [[Z]] mientras la giras para hacer la línea un poco más larga o más corta: 0,01 mm por paso, 0,1 mm si además pulsas [[Mayús]].
 => Junto al puntero aparecen la longitud y el ángulo de la nueva línea.
 Para escribir cuánto debe medir, consulta [Líneas a medida](#lineas-a-medida).
-> Cada punto en el que haces clic cae en la rejilla fijada en {{ui:inspector.snapGrid}}. Con [[Mayús]] pulsada manda el paso de 15°: la longitud sigue yendo en pasos de la rejilla, pero el final puede quedar entre sus líneas.
+> Un punto en el que haces clic cae en la rejilla fijada en {{ui:inspector.snapGrid}}, salvo que se ajuste a una esquina o a un punto medio cercano. Con [[Mayús]] pulsada manda el paso de 15°: la longitud sigue yendo en pasos de la rejilla, pero el final puede quedar entre sus líneas.
 :::
 
 ::: icon=arc {{ui:sketch.arc}} | [[2]]
 Haz clic en los dos extremos del arco.
 Haz clic en un tercer punto por el que pase el arco.
-=> Hasta ese tercer clic, una vista previa sigue al puntero y el mensaje indica el radio.
+=> Hasta ese tercer clic, una vista previa sigue al puntero; después, el mensaje indica el radio.
 => Si colocas un extremo sobre un punto que ya existe, se une a él, así que un arco puede cerrar un contorno.
 [[Esc]] descarta los puntos marcados hasta ese momento; un segundo [[Esc]] vuelve a {{ui:sketch.select}}.
 > Una vez dibujado, el arco es geometría normal hecha de puntos y curvas: muévelo, córtalo o bórralo como cualquier otra línea.
@@ -134,7 +134,7 @@ Gira la rueda del ratón mientras sujetas un tirador para hacer la selección un
 ::: La barra sobre el boceto
 {{ui:sketch.keepProportions}} conserva las proporciones sin [[Mayús]]: las esquinas y los lados estiran entonces por igual en las dos direcciones, y si escribes una anchura o una altura, la otra cambia también.
 => layerling recuerda esta opción.
-Los campos X e Y muestran dónde está el centro de la selección, en mm desde el origen del boceto. Escribe un valor para moverlo justo allí, por ejemplo un orificio a 12 mm del centro. Y cuenta hacia arriba, como en el Editor 3D.
+Los campos X e Y muestran dónde está el centro de la selección, en la unidad del espacio de trabajo, desde el origen del boceto. Escribe un valor para moverlo justo allí, por ejemplo un orificio a 12 mm del centro. Y cuenta hacia arriba, como en el Editor 3D.
 Con dos o más contornos seleccionados, la barra los alinea: a la izquierda, al centro o a la derecha, y arriba, al centro o abajo, respecto al marco que los rodea a todos.
 => Cada contorno se mueve entero y conserva su forma; centrados en los dos sentidos, dos círculos forman un anillo.
 :::
@@ -200,7 +200,7 @@ Arrastra la chincheta para moverla; un clic en la chincheta pliega la tarjeta.
 Desplázala con el botón central del ratón, o con [[Mayús]] o [[Ctrl]] más el botón derecho, como en el Editor 3D. También puedes arrastrar con el botón izquierdo manteniendo pulsado [[Ctrl]].
 Sin botón central, por ejemplo en el panel táctil de un portátil, {{ui:camera.showScrollbars}} en {{ui:camera.controls}} da al boceto las mismas dos barras de desplazamiento que en el Editor 3D: una abajo y otra en el borde derecho.
 Sin nada seleccionado, [[Ctrl]] y las flechas también la desplazan: una décima parte de la imagen por pulsación, o la mitad si además pulsas [[Mayús]]; el boceto se mueve hacia donde apuntan.
-[[Inicio]] encuadra el boceto entero, [[F]] hace zoom sobre la selección (sin selección, sobre todo el boceto), y [[+]] y [[−]] acercan y alejan, como en el Editor 3D.
+[[Inicio]] vuelve a mostrar todo el plano de trabajo, [[F]] hace zoom sobre la selección (sin selección, hace lo mismo que [[Inicio]]), y [[+]] y [[−]] acercan y alejan, como en el Editor 3D.
 Sin nada seleccionado, un doble clic en un sitio vacío lo desliza al centro de la vista.
 > {{ui:workspace.doubleClickCentersView}} en los ajustes desactiva el doble clic.
 :::
@@ -208,14 +208,14 @@ Sin nada seleccionado, un doble clic en un sitio vacío lo desliza al centro de 
 ::: Medidas
 Haz clic en una línea o un punto.
 => El boceto muestra la longitud de la línea o, en un punto, las longitudes de las líneas que se juntan en él.
-{{ui:sketch.showMeasurements}} en la barra de vista de la izquierda oculta y muestra estas medidas cuando estorban, por ejemplo mientras das forma a curvas. Con el puntero sobre un punto, una pequeña etiqueta a su lado muestra la X y la Y del punto, en mm desde el origen del boceto, y lo acompaña mientras lo arrastras; el botón también oculta esta etiqueta.
+{{ui:sketch.showMeasurements}} en la barra de vista de la izquierda oculta y muestra estas medidas cuando estorban, por ejemplo mientras das forma a curvas. Con el puntero sobre un punto, una pequeña etiqueta a su lado muestra la X y la Y del punto, en la unidad del espacio de trabajo, desde el origen del boceto, y lo acompaña mientras lo arrastras; el botón también oculta esta etiqueta.
 La {{ui:camera.tapeTools}} de la barra de vista de la izquierda mide la distancia entre dos puntos; sigue funcionando con las medidas ocultas.
 :::
 
 ![Un contorno en forma de L. En el punto de esquina seleccionado, arriba a la izquierda, aparecen las longitudes de las dos líneas en milímetros y el ángulo entre ellas en grados.](shot:sketch-outline)
 
 ::: Escribir una longitud
-Haz clic en la etiqueta de la medida de una línea recta y escribe la longitud en milímetros.
+Haz clic en la etiqueta de la medida de una línea recta y escribe la longitud.
 [[Intro]] la aplica, [[Esc]] cancela.
 => La línea mantiene su dirección, su punto inicial se queda donde está y las líneas del otro extremo la siguen. Si tienes seleccionado un extremo, se mueve ese.
 [[Alt]]+[[Intro]] alarga la línea por los dos lados a partir de su centro.
@@ -224,9 +224,9 @@ Haz clic en la etiqueta de la medida de una línea recta y escribe la longitud e
 
 ## Líneas a medida
 
-Una vez colocado el primer punto con {{ui:sketch.line}} o {{ui:sketch.smooth}}, basta con escribir un número: junto a la línea se abren dos campos, {{ui:sketch.typedLength}} en milímetros y {{ui:sketch.typedAngle}} en grados. [[<]] o [[Tab]] pasa al ángulo, así que «50<30» da una línea de 50 mm a 30°, como en AutoCAD. [[Intro]] fija el punto y puedes escribir la siguiente línea enseguida; [[Esc]] cierra los campos sin terminar la cadena de líneas.
+Una vez colocado el primer punto con {{ui:sketch.line}} o {{ui:sketch.smooth}}, basta con escribir un número: junto a la línea se abren dos campos, {{ui:sketch.typedLength}} en la unidad del espacio de trabajo y {{ui:sketch.typedAngle}} en grados. [[<]] o [[Tab]] pasa al ángulo, así que «50<30» da una línea de 50 mm a 30°, como en AutoCAD. [[Intro]] fija el punto y puedes escribir la siguiente línea enseguida; [[Esc]] cierra los campos sin terminar la cadena de líneas.
 
-El ángulo se cuenta desde la derecha en sentido antihorario: 0° hacia la derecha, 90° hacia arriba, 180° hacia la izquierda y 270° hacia abajo. Si lo dejas vacío, la línea sigue al puntero: das solo la longitud y marcas la dirección con el ratón. En los dos campos funcionan sumas como «40+12,5». Si el punto fuera a quedar fuera de la hoja, el campo te lo dice y espera otro valor.
+El ángulo se cuenta desde la derecha en sentido antihorario: 0° hacia la derecha, 90° hacia arriba, 180° hacia la izquierda y 270° hacia abajo. Si lo dejas vacío, la línea sigue al puntero: das solo la longitud y marcas la dirección con el ratón. En los dos campos funcionan sumas como «40+12,5». Si el punto fuera a quedar demasiado lejos de la placa, el campo te lo dice y espera otro valor.
 
 ## Curvar un lado recto
 
@@ -238,9 +238,9 @@ Con {{ui:sketch.select}}, [[Alt]] y un clic en un punto convierten una esquina e
 
 Con {{ui:sketch.select}}, mantén [[Alt]] y arrastra en cualquier punto de una línea para curvar directamente un lado recto o remodelar una curva con vista previa en vivo; los extremos no se mueven y los tiradores se ajustan automáticamente (los puntos suaves mantienen sus tiradores opuestos alineados). Al soltar se guarda en un solo paso de deshacer, [[Esc]] cancela y arrastrar sin Alt sigue moviendo la línea.
 
-Los valores también se pueden escribir. Un punto seleccionado muestra {{ui:sketch.selectionX}} y {{ui:sketch.selectionY}} en la barra: dónde está, en mm desde el origen del boceto, con Y contando hacia arriba. Haz clic en un tirador y la barra muestra en su lugar {{ui:sketch.handleX}} y {{ui:sketch.handleY}}: dónde está el tirador respecto a su propio punto. En un punto suave, el tirador opuesto gira con él. Da al tirador correspondiente del otro lado la misma Y y la X con el signo contrario, y la curva sale exactamente simétrica; {{ui:sketch.mirror}} refleja toda una mitad de una vez.
+Los valores también se pueden escribir. Un punto seleccionado muestra {{ui:sketch.selectionX}} y {{ui:sketch.selectionY}} en la barra: dónde está, en la unidad del espacio de trabajo, desde el origen del boceto, con Y contando hacia arriba. Haz clic en un tirador y la barra muestra en su lugar {{ui:sketch.handleX}} y {{ui:sketch.handleY}}: dónde está el tirador respecto a su propio punto. En un punto suave, el tirador opuesto gira con él. Da al tirador correspondiente del otro lado la misma Y y la X con el signo contrario, y la curva sale exactamente simétrica; {{ui:sketch.mirror}} refleja toda una mitad de una vez.
 
-Para alinear dos líneas rectas, selecciona la que debe girar y haz clic en {{ui:sketch.makeParallel}} o {{ui:sketch.makePerpendicular}} en la barra, y luego en la otra línea. La línea seleccionada gira sobre uno de sus extremos hasta quedar paralela o perpendicular a la otra, con cualquier ángulo, y conserva su longitud; la otra línea se queda donde está. En un lado recto de un contorno cerrado, gira toda la forma sobre ese extremo para mantener intacta su figura. Si las dos líneas se unen en una esquina, gira sobre esa esquina. Es un paso único: no queda nada vinculado, así que después se puede mover cualquiera de las dos.
+Para alinear dos líneas rectas, selecciona la que debe girar y haz clic en {{ui:sketch.makeParallel}} o {{ui:sketch.makePerpendicular}} en la barra, y luego en la otra línea. La línea seleccionada gira sobre uno de sus extremos hasta quedar paralela o perpendicular a la otra, con cualquier ángulo, y conserva su longitud; la otra línea se queda donde está. En un lado recto de un contorno cerrado, gira toda la forma sobre ese extremo para mantener intacta su figura, salvo que la otra línea sea un lado de la misma forma: entonces gira solo el lado seleccionado. Si las dos líneas se unen en una esquina, gira sobre esa esquina. Es un paso único: no queda nada vinculado, así que después se puede mover cualquiera de las dos.
 
 ![El lado inferior del contorno en forma de L, curvado, con sus dos tiradores en los extremos.](shot:sketch-curve)
 
@@ -273,7 +273,7 @@ Una línea de construcción te ayuda a colocar puntos sin formar parte del cuerp
 - Activa {{ui:sketch.construction}} ([[6]]) en el grupo {{ui:sketch.group.draw}}. Las líneas nuevas, también las que escribes a medida, son entonces líneas de construcción. El mismo botón te devuelve a las líneas normales.
 - Una línea ya dibujada se convierte en auxiliar si haces clic en ella y eliges {{ui:sketch.makeConstruction}}. {{ui:sketch.makeSolid}} la vuelve a convertir en una línea normal. También funciona con varias líneas seleccionadas o con una forma entera (arrastra un recuadro o pulsa [[Ctrl]]+[[A]]): un clic convierte todas las líneas seleccionadas en un solo paso.
 - Los puntos nuevos se ajustan a los cruces de una línea de construcción con otra línea (lo indica un anillo azul) y a los extremos de la línea de construcción. Así pones una esquina en un punto medio, a una distancia fija de un lado o en un cruce, sin hacer cálculos.
-- Los puntos nuevos también se ajustan al punto medio de cada línea recta del boceto, al centro de cada círculo y de cada esquina redondeada, y a los puntos medios de los lados de un cuerpo que se vea debajo. Un punto que estás arrastrando no tiene en cuenta el punto medio de sus propias líneas.
+- Los puntos nuevos también se ajustan al punto medio de cada línea recta del boceto, al centro de cada círculo y de cada esquina redondeada, y a los puntos medios de los lados de una caja que se vea debajo. Un punto que estás arrastrando no tiene en cuenta el punto medio de sus propias líneas.
 - Una selección que arrastras se ajusta por su centro y por sus propios puntos: caen en los extremos, esquinas y puntos medios de las demás líneas, en los centros de círculos y otros contornos cerrados, donde se cruzan las líneas auxiliares y en las esquinas de un cuerpo debajo; un anillo azul muestra dónde. Una forma que colocas o arrastras desde {{ui:sketch.addShape}} también cae con su centro en esos puntos. Mantén [[Alt]] para quedarte solo en la cuadrícula.
 - {{ui:sketch.fromMiddle}} ([[7]]), en el grupo {{ui:sketch.group.draw}}, dibuja una línea a partir de su centro: haz clic primero en el centro y luego en el extremo, y la línea se prolonga lo mismo hacia el otro lado. El centro pasa a ser un punto más. Vuelve a hacer clic en el botón para dibujar líneas normales.
 - Una línea de construcción no corta el contorno donde lo cruza. En una revolución también puede quedar a la derecha del eje.
@@ -290,7 +290,7 @@ El botón de las capas en la barra de vista tiene tres estados: las piezas con t
 
 ![El contorno se ha convertido en un cuerpo. La esquina está redondeada.](shot:sketch-result)
 
-Con {{ui:inspector.editSketch}} puedes volver al boceto en cualquier momento para cambiarlo. Un doble clic en el cuerpo hace lo mismo, como en Tinkercad (un cuerpo bloqueado no se abre); la opción {{ui:workspace.doubleClickOpensSketch}}, en los ajustes, lo desactiva. El cuerpo se construye de nuevo, con aristas nuevas. Sus chaflanes y redondeos se vuelven a aplicar en las aristas que están donde estaban las suyas, siempre que el cuerpo nuevo tenga tantas aristas como el anterior: un punto movido, un lado más largo. Con una esquina de más o de menos se omiten, y el mensaje dice cuántos; un vaciado, un desfase o caras eliminadas se pierden siempre. Deshacer lo recupera todo. Un cuerpo que hayas girado o movido en el editor 3D se abre donde está sobre la placa, girado como lo ves allí y sobre la cuadrícula de la placa; solo un cuerpo inclinado o reflejado se abre en su propia orientación.
+Con {{ui:inspector.editSketch}} puedes volver al boceto en cualquier momento para cambiarlo. Un doble clic en el cuerpo hace lo mismo, como en Tinkercad (un cuerpo bloqueado no se abre); la opción {{ui:workspace.doubleClickOpensSketch}}, en los ajustes, lo desactiva. El cuerpo se construye de nuevo, con aristas nuevas. Sus chaflanes y redondeos se vuelven a aplicar en las aristas que están donde estaban las suyas, siempre que el cuerpo nuevo tenga tantas aristas como el anterior: un punto movido, un lado más largo. Con una esquina de más o de menos se omiten, y el mensaje dice cuántos; un vaciado, un desfase o caras eliminadas se pierden siempre, y con ellos los redondeos y chaflanes de ese cuerpo. Deshacer lo recupera todo. Un cuerpo que hayas girado o movido en el editor 3D se abre donde está sobre la placa, girado como lo ves allí y sobre la cuadrícula de la placa; solo un cuerpo inclinado o reflejado se abre en su propia orientación.
 
 Un boceto con varios contornos da un solo cuerpo, y los contornos que se superponen se fusionan en él. Para que cada contorno vaya por su cuenta, selecciona el cuerpo y haz clic en {{ui:inspector.separateParts}}: cada contorno exterior pasa a ser un cuerpo independiente, con los orificios que tiene dentro, y conserva la altura, el color y la posición del cuerpo. Cada pieza tiene su propio boceto para editar, con las líneas de construcción, así que puedes subir o bajar las piezas una a una y después unirlas o restarlas. Los chaflanes y redondeos lo impiden: en ese caso se separa como malla.
 
@@ -300,7 +300,7 @@ Un boceto con varios contornos da un solo cuerpo, y los contornos que se superpo
 
 En una revolución, dibujas media sección **a la izquierda del eje** que aparece en el boceto. Al lado ves una vista previa en 3D de la revolución, que muestra al instante cómo será el cuerpo. Puedes girarla, desplazarla y acercarla con el ratón; el botoncito de su esquina superior derecha, o un doble clic sobre ella, recupera la vista inicial. El contorno tiene que estar cerrado; si no, construye la línea abierta como trazo (lo verás más abajo). Al final, haz clic en {{ui:sketch.finishRevolve}}. Los demás cuerpos del diseño se ven de frente, en la misma vista que el perfil, con el eje en el centro: dibuja el perfil al lado o encima de ellos. El cuerpo queda donde lo dibujaste, y la línea horizontal que pasa por el centro del boceto es el suelo: un perfil dibujado por encima de ella da un cuerpo que queda más alto, y su punto más bajo es la base del cuerpo. Para un radio mayor, aleja el perfil del eje, más allá del borde de la placa si hace falta: la placa crece con el boceto, su cuadrícula la sigue al soltar y el botón menos aleja la vista hasta que cabe todo.
 
-Un cuerpo de revolución es un cuerpo exacto, igual que uno extruido: admite chaflanes y redondeos, y puedes vaciarlo para hacer un vaso o un jarrón. Un cuerpo de revolución hecho con una versión antigua de layerling es una malla; abre {{ui:inspector.editSketch}} y vuelve a terminarlo para que sea exacto. Un perfil que cruza el eje no se puede construir de forma exacta y se convierte en una malla, como antes. Si escalas un cuerpo de revolución en el editor 3D, en redondo o en altura, su boceto toma el nuevo tamaño: el perfil se escala a lo ancho del eje y en altura desde su pie, así el cuerpo conserva el tamaño que le diste cuando vuelves a editar el boceto. Un escalado que el perfil no puede seguir, uno ovalado por ejemplo, deja el cuerpo como está, y un aviso lo indica.
+Un cuerpo de revolución es un cuerpo exacto, igual que uno extruido: admite chaflanes y redondeos, y puedes vaciarlo para hacer un vaso o un jarrón. Un cuerpo de revolución hecho con una versión antigua de layerling es una malla; abre {{ui:inspector.editSketch}} y vuelve a terminarlo para que sea exacto. Un perfil que cruza el eje no se puede construir de forma exacta y se convierte en una malla, como antes. Si escalas un cuerpo de revolución en el editor 3D, en redondo o en altura, su boceto toma el nuevo tamaño: el perfil se escala a lo ancho del eje y en altura desde su pie, así el cuerpo conserva el tamaño que le diste cuando vuelves a editar el boceto. Un escalado que el perfil no puede seguir, uno ovalado por ejemplo, se pierde al terminar el boceto; un aviso lo indica al abrirlo.
 
 **Caras redondas más suaves: {{ui:prop.revolveSmoothness}}.** Un cuerpo de revolución exacto se divide en pequeñas facetas planas para la vista, la exportación y la impresión, y en una maceta grande pueden verse en la impresión. Selecciona el cuerpo y pon {{ui:prop.revolveSmoothness}} en el panel de propiedades en {{ui:prop.revolveSmoothnessFine}} o {{ui:prop.revolveSmoothnessExtraFine}}: las caras redondas se dividen más finamente, a cambio de más triángulos y un diseño más lento. Una hélice o una revolución de malla tiene {{ui:prop.sides}} para esto.
 

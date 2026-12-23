@@ -282,7 +282,7 @@ Mere: [Tjek printet](chapter:printing#tjek-printet)
 
 ### Hvordan importerer jeg en SVG på den rigtige måde?
 
-En SVG kommer ind som en skitseform, 4 mm høj, og dens punkter kan ændres i skitsetilstand. Tast bredden i millimeter i importvinduet, før du importerer; uden et tal beholder den sin egen størrelse. Omrids, der krydser sig selv, kan ikke blive til en solid; de udelades og tælles: saml overlappende stykker, og luk omridsene i tegneprogrammet, og importér så igen. Kan omridsene ikke bygges til et nøjagtigt legeme, kommer SVG-filen ind som et net, og editoren siger det: et net har ingen fyldindstillinger og ingen {{ui:nameTag.makeLayers}}. Konvertér tekst til kurver i tegneprogrammet først: bogstaver, der stadig er tekst, bliver ikke læst.
+En SVG kommer ind som en skitseform, 4 mm høj, og dens punkter kan ændres i skitsetilstand. Tast bredden i millimeter i importvinduet, før du importerer; uden et tal beholder den sin egen størrelse. Et omrids, der krydser sig selv, kommer ind med et hul dér, hvor det dækker sig selv, som midten af en femtakket stjerne tegnet i én streg; en form, der ikke kan bygges til en solid, udelades og tælles. Saml så stykkerne, og luk omridsene i tegneprogrammet, og importér igen. Kan omridsene ikke bygges til et nøjagtigt legeme, kommer SVG-filen ind som et net, og editoren siger det: et net har ingen fyldindstillinger og ingen {{ui:nameTag.makeLayers}}. Konvertér tekst til kurver i tegneprogrammet først: bogstaver, der stadig er tekst, bliver ikke læst.
 
 Mere: [Import](chapter:files-and-saving#import)
 
@@ -294,7 +294,7 @@ Mere: [Import](chapter:files-and-saving#import)
 
 ### Hvordan gør jeg en hul importeret model massiv?
 
-En model, der er eksporteret med væg og tomt indre, består af to overflader: den ydre og den indre skal. Markér den, og klik på {{ui:inspector.separateParts}} (findes også i menuen med højreklik): Den indre skal bliver til et selvstændigt legeme. Markér den og slet den, så er den ydre skal tilbage som et massivt legeme. Der skal ikke skæres.
+En model, der er eksporteret med væg og tomt indre, består af to overflader: den ydre og den indre skal. De hører sammen, så {{ui:inspector.separateParts}} skiller dem ikke ad. Sæt en enkel form, f.eks. en kasse eller en kugle, ind i modellen, så den dækker hele det tomme indre uden at stikke ud af væggen, markér begge, og klik på {{ui:editor.tool.group}}: så er modellen massiv.
 
 Mere: [Adskil dele](chapter:solids-and-holes#adskil-dele)
 
@@ -422,13 +422,13 @@ Mere: [Lige store mellemrum](chapter:select-and-arrange#lige-store-mellemrum)
 
 ### Hvordan gør jeg bunden af et udhulet legeme tykkere end væggene?
 
-{{ui:editor.tool.hollow}} giver væggene og bunden samme tykkelse. Hul først legemet ud, vælg det derefter og åbn {{ui:faceTool.title}} i gruppen {{ui:editor.section.mirrorPattern}}, klik på indersiden af bunden, vælg {{ui:faceTool.direction.out}}, lad {{ui:faceTool.inset}} stå på 0 og sæt {{ui:faceTool.depth}} til den ekstra tykkelse, for eksempel 2 mm til en 4 mm tyk bund under 2 mm tykke vægge. Klik derefter på {{ui:faceTool.apply}}. Ydermålene forbliver, som de er.
+I vinduet {{ui:editor.tool.hollow}} slår du {{ui:shell.floorOwn}} til og indstiller {{ui:shell.floorThickness}}, for eksempel 4 mm under 2 mm tykke vægge. Er legemet allerede hult, vælger du det og åbner {{ui:faceTool.title}} i gruppen {{ui:editor.section.mirrorPattern}}, klikker på indersiden af bunden, vælger {{ui:faceTool.direction.out}}, lader {{ui:faceTool.inset}} stå på 0 og sætter {{ui:faceTool.depth}} til den ekstra tykkelse, for eksempel 2 mm til en 4 mm tyk bund under 2 mm tykke vægge. Klik derefter på {{ui:faceTool.apply}}. Ydermålene forbliver, som de er.
 
 Mere: [Skub en flade ud eller ind](chapter:select-and-arrange#skub-en-flade-ud-eller-ind)
 
 ### Hvorfor ligger kopierne i et cirkelmønster så langt fra hinanden?
 
-Et cirkelmønster drejer kopierne rundt om et centrum, og delens afstand til centrum er radius. Har du ikke sat et rotationspunkt, er centrum midten af pladen. En del uden for midten får derfor en stor cirkel. For en tæt ring sætter du {{ui:array.centerX}} og {{ui:array.centerY}} i mønsteret til delens egen position, eller du klikker på en flade af delen med {{ui:editor.tool.rotationPivot}}, før du åbner mønsteret.
+Et cirkelmønster drejer kopierne rundt om et centrum, og delens afstand til centrum er radius. Har du ikke sat et rotationspunkt, er centrum midten af pladen. En del uden for midten får derfor en stor cirkel. For en tæt ring sætter du {{ui:array.centerX}} og {{ui:array.centerY}} i mønsteret til et punkt ved siden af delen, så langt fra den, som ringens radius skal være, eller du klikker på en flade nær det punkt med {{ui:editor.tool.rotationPivot}}, før du åbner mønsteret.
 
 Mere: [Mønstre: række og cirkel](chapter:select-and-arrange#m-nstre-r-kke-og-cirkel)
 
@@ -458,7 +458,7 @@ Mere: [Objektlisten](chapter:select-and-arrange#the-object-list)
 
 ### Hvordan indtaster jeg en enhed eller procent i et målfelt?
 
-Ethvert længdefelt forstår en enhed efter tallet (`mm`, `cm`, `m`, `in` eller `"`, `ft` eller `'`, `stud`) og omregner den til feltets enhed – også med tommebrøker (`1 5/8 in`), flere enheder (`1 ft 2 in`) og summer (`1 in + 3 mm`). En procentsats regnes af den nuværende værdi: `50%` halverer den, `110%` lægger en tiendedel til, og `(40+10)%` virker også. En sum med procenttegn som `10+10%` ignoreres, fordi den kan betyde 10,1 eller 11 – skriv `110%` eller `10*1.1` i stedet.
+Ethvert længdefelt forstår en enhed efter tallet (`mm`, `cm`, `m`, `in` eller `"`, `ft` eller `'`, `stud`) og omregner den til feltets enhed – også med tommebrøker (`1 5/8 in`), flere enheder (`1 ft 2 in`) og summer (`1 in + 3 mm`). I bredde, længde, højde og diameter regnes en procentsats af den nuværende værdi: `50%` halverer den, `110%` lægger en tiendedel til, og `(40+10)%` virker også. En sum med procenttegn som `10+10%` ignoreres, fordi den kan betyde 10,1 eller 11 – skriv `110%` eller `10*1.1` i stedet.
 
 Mere: [Former](chapter:shapes#formens-indstillinger)
 
