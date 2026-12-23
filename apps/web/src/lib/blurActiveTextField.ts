@@ -59,6 +59,18 @@ export function releaseControlForView(view: Element, pressed: EventTarget | null
 }
 
 /**
+ * On mousedown, for what lies around a field in the view (the tape's lengths, a note's card): a press on a label or the
+ * bare card goes on with the typing. The browser moves the focus to the page with it otherwise, which applies the number
+ * and gives the next letters to the editor's shortcuts. What takes a press itself, and text to be marked, keep it.
+ */
+export function keepTypingOnPress(event: { currentTarget: Element; target: EventTarget; preventDefault: () => void }) {
+  const active = event.currentTarget.ownerDocument.activeElement;
+  if (!isTypingTarget(active) || isNonTextControl(active) || !event.currentTarget.contains(active)) return;
+  if (event.target instanceof Element && event.target.closest("a, button, input, select, textarea, .note-reply")) return;
+  event.preventDefault();
+}
+
+/**
  * For a number typed at a mark in the view: a press anywhere but on `field` applies it, ahead of everything else that
  * hears of the press, and draws it at once. Returns what ends the listening.
  */
