@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { ShapeInspector } from "@/components/workplane/ShapeInspector";
 import { gridfinityFloorMaxHeight, gridfinityLabelWedgeReach } from "@/lib/gridfinityGeometry";
 import { setLanguage, t } from "@/lib/i18n";
+import { LANGUAGES } from "@/lib/languages";
 import { magnetHoleSizeName, magnetSizeLabel, magnetSizeName } from "@/lib/magnetPocket";
 import { makeMagnetPocketHole } from "@/lib/magnetPocketGeometry";
 import { formatLengthWithUnit } from "@/lib/measurementUnits";
@@ -19,10 +20,6 @@ const CM_WS: WorkplaneWorkspaceSettings = { ...DEFAULT_WORKPLANE_WORKSPACE, unit
 
 const REPO_ROOT = path.resolve(__dirname, "../..");
 const LIB_DIR = path.join(REPO_ROOT, "apps/web/src/lib");
-const ALL_LANGS = [
-  "ar", "cs", "da", "de", "en", "es", "fi", "fr", "he", "hu", "it", "ja", "ko",
-  "ms", "nb", "nl", "pl", "pt-br", "pt-pt", "ro", "ru", "sl", "sv", "th", "tr", "uk", "zh-cn", "zh-tw",
-] as const;
 
 function readLocaleMessage(lang: string, key: string): string {
   const text = readFileSync(path.join(LIB_DIR, `messages.${lang}.ts`), "utf8");
@@ -127,7 +124,7 @@ describe("Audit gp21-03: remaining mm-fixed runtime texts in workspace units", (
     const placeholderWithUnit = /\{(size|height|reach|large)\}\s*(mm|мм|مم|מ״מ)/i;
     for (const key of keys) {
       const enPlaceholders = placeholderSet(MESSAGES_EN[key]);
-      for (const lang of ALL_LANGS) {
+      for (const lang of LANGUAGES) {
         const val = readLocaleMessage(lang, key);
         expect(placeholderSet(val), `${lang}:${key} placeholders`).toEqual(enPlaceholders);
         expect(val, `${lang}:${key} still has unit after placeholder`).not.toMatch(placeholderWithUnit);
@@ -140,7 +137,7 @@ describe("Audit gp21-03: remaining mm-fixed runtime texts in workspace units", (
     const placeholderWithUnit = /\{(distance|radius|value)\}\s*(mm|мм|مم|מ״מ)/i;
     for (const key of keys) {
       const enPlaceholders = placeholderSet(MESSAGES_EN[key]);
-      for (const lang of ALL_LANGS) {
+      for (const lang of LANGUAGES) {
         const val = readLocaleMessage(lang, key);
         expect(placeholderSet(val), `${lang}:${key} placeholders`).toEqual(enPlaceholders);
         expect(val, `${lang}:${key} still has unit after placeholder`).not.toMatch(placeholderWithUnit);
@@ -163,7 +160,7 @@ describe("Audit gp21-03: remaining mm-fixed runtime texts in workspace units", (
     const placeholderWithUnit = /\{size\}\s*(mm|мм|مم|מ״מ|毫米|公釐)/i;
     for (const key of keys) {
       const enPlaceholders = placeholderSet(MESSAGES_EN[key]);
-      for (const lang of ALL_LANGS) {
+      for (const lang of LANGUAGES) {
         const val = readLocaleMessage(lang, key);
         expect(placeholderSet(val), `${lang}:${key} placeholders`).toEqual(enPlaceholders);
         expect(val, `${lang}:${key} still has unit after placeholder`).not.toMatch(placeholderWithUnit);

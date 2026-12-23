@@ -22253,8 +22253,8 @@
           "pl": "W szkicu z Obrotem mały podgląd 3D nie jest już nieruchomym obrazem: przeciągnij lewym lub prawym przyciskiem, aby go obrócić, kółkiem przybliżaj, a przyciskiem kółka przesuwaj, dzięki czemu widać też spód. Ustawiony widok zostaje, gdy rysujesz dalej.",
           "pt-br": "No esboço com Revolução, a pequena pré-visualização 3D não é mais uma imagem parada: arraste com o botão esquerdo ou direito para girá-la, use a roda para dar zoom e o botão da roda para movê-la, assim você vê também a parte de baixo. A vista que você ajustou continua enquanto você segue desenhando.",
           "ru": "В эскизе с вращением маленький 3D-предпросмотр больше не статичная картинка: перетаскивайте левой или правой кнопкой, чтобы повернуть, колесом — масштабировать, кнопкой колеса — сдвигать, чтобы видеть и нижнюю сторону. Выбранный вид сохраняется, пока вы продолжаете рисовать.",
-          "sl": "V skici z vrtenjem majhen 3D-predogled ni več mirujoča slika: z vlečenjem z levim ali desnim gumbom ga zasukate, s kolescem povečate, z gumbom kolesca premaknete, tako da vidite tudi spodnjo stran. Nastavljen pogled ostane, medtem ko rišete naprej.",
-          "tr": "Döndürme ile çizimde küçük 3B önizleme artık durağan bir resim değil: sol veya sağ düğmeyle sürükleyerek döndür, tekerlekle yakınlaştır, tekerlek düğmesiyle kaydır; böylece alt tarafı da görürsün. Ayarladığın görünüm çizmeye devam ederken korunur.",
+          "sl": "V skici z vrtenjem majhen 3D-predogled ni več mirujoča slika: z vlečenjem z levim ali desnim gumbom ga zasukaš, s kolescem povečaš, z gumbom kolesca premakneš, tako da vidiš tudi spodnjo stran. Nastavljen pogled ostane, medtem ko rišeš naprej.",
+          "tr": "Döndürme ile çizimde küçük 3B önizleme artık durağan bir resim değil: sol veya sağ düğmeyle sürükleyerek döndürün, tekerlekle yakınlaştırın, tekerlek düğmesiyle kaydırın; böylece alt tarafı da görürsünüz. Ayarladığınız görünüm çizmeye devam ederken korunur.",
           "es": "En el boceto con Revolución, la pequeña vista previa 3D ya no es una imagen fija: arrastra con el botón izquierdo o derecho para girarla, usa la rueda para hacer zoom y el botón de la rueda para moverla, así ves también la parte inferior. La vista que ajustes se mantiene mientras sigues dibujando."
         }
       },
@@ -22432,8 +22432,8 @@
           "pl": "W oknie importu jest teraz Obraz referencyjny: obraz na płycie lub na ścianie płaszczyzny roboczej, na przykład zdjęcie płytki pod jej obudową. Możesz go uczynić półprzezroczystym, skalibrować dwoma punktami i ich rzeczywistą odległością oraz zablokować. Nigdy nie jest drukowany ani eksportowany.",
           "pt-br": "A janela de importação agora tem Imagem de referência: uma imagem na placa ou na face do plano de trabalho, por exemplo a foto de uma placa sob a sua caixa. Deixe-a transparente, calibre-a por dois pontos e a distância real deles, e trave-a. Ela nunca é impressa nem exportada.",
           "ru": "В окне импорта появилось Опорное изображение: картинка на плите или на грани рабочей плоскости, например фото платы под её корпусом. Сделайте его полупрозрачным, откалибруйте по двум точкам и их реальному расстоянию и заблокируйте. Оно никогда не печатается и не экспортируется.",
-          "sl": "V oknu za uvoz je zdaj Referenčna slika: slika na plošči ali na ploskvi delovne ravnine, na primer fotografija vezja pod njegovim ohišjem. Naredite jo prosojno, umerite jo z dvema točkama in njuno pravo razdaljo ter jo zaklenite. Nikoli se ne natisne ali izvozi.",
-          "tr": "İçe aktarma penceresinde artık Referans görseli var: plakanın veya çalışma düzleminin yüzeyinin üzerinde bir görsel, örneğin bir kartın kasasının altındaki fotoğrafı. Saydamlaştırabilir, iki nokta ve gerçek mesafeleriyle kalibre edebilir ve kilitleyebilirsin. Hiçbir zaman yazdırılmaz ya da dışa aktarılmaz.",
+          "sl": "V oknu za uvoz je zdaj Referenčna slika: slika na plošči ali na ploskvi delovne ravnine, na primer fotografija vezja pod njegovim ohišjem. Naredi jo prosojno, umeri jo z dvema točkama in njuno pravo razdaljo ter jo zakleni. Nikoli se ne natisne ali izvozi.",
+          "tr": "İçe aktarma penceresinde artık Referans görseli var: plakanın veya çalışma düzleminin yüzeyinin üzerinde bir görsel, örneğin bir kartın kasasının altındaki fotoğrafı. Saydamlaştırabilir, iki nokta ve gerçek mesafeleriyle kalibre edebilir ve kilitleyebilirsiniz. Hiçbir zaman yazdırılmaz ya da dışa aktarılmaz.",
           "es": "La ventana de importación tiene ahora Imagen de referencia: una imagen sobre la placa o sobre la cara del plano de trabajo, por ejemplo la foto de una placa bajo su carcasa. Hazla transparente, calíbrala con dos puntos y su distancia real, y bloquéala. Nunca se imprime ni se exporta."
         }
       },
@@ -22505,8 +22505,8 @@
           "pl": "Zabierz swoje projekty z Tinkercada",
           "pt-br": "Leve seus designs do Tinkercad com você",
           "ru": "Перенесите свои проекты из Tinkercad",
-          "sl": "Prenesite svoje načrte iz Tinkercada",
-          "tr": "Tinkercad tasarımlarını yanına al",
+          "sl": "Prenesi svoje načrte iz Tinkercada",
+          "tr": "Tinkercad tasarımlarınızı yanınıza alın",
           "es": "Trae tus diseños de Tinkercad"
         },
         "body": {
@@ -22523,8 +22523,8 @@
           "pl": "Ktoś ze społeczności zrobił darmową zakładkę Export to layerling, która w przeglądarce zamienia projekt z Tinkercada wraz z prawdziwymi kształtami na plik layerlinga. To osobny projekt, nie jest częścią layerlinga i sami jeszcze go nie testowaliśmy – jesteśmy ciekawi, jak u Ciebie działa. Znajdziesz go w przewodniku w części Pliki i zapisywanie oraz na stronie startowej.",
           "pt-br": "Alguém da comunidade criou um favorito gratuito, Export to layerling, que converte um design do Tinkercad no seu navegador em um arquivo do layerling com suas formas reais. É um projeto à parte, não faz parte do layerling, e ainda não o testamos: estamos curiosos para saber como funciona para você. Você o encontra no guia, em Arquivos e salvamento, e na página inicial.",
           "ru": "Участник сообщества сделал бесплатную закладку Export to layerling, которая в браузере превращает проект Tinkercad вместе с настоящими формами в файл layerling. Это отдельный проект, он не входит в layerling, и мы сами его ещё не проверяли — нам интересно, как он работает у вас. Он описан в руководстве в разделе «Файлы и сохранение» и на стартовой странице.",
-          "sl": "Nekdo iz skupnosti je naredil brezplačen zaznamek Export to layerling, ki v brskalniku pretvori načrt iz Tinkercada z vsemi pravimi oblikami v datoteko layerlinga. Je samostojen projekt, ni del layerlinga in ga sami še nismo preizkusili – zanima nas, kako deluje pri vas. Najdete ga v priročniku v poglavju Datoteke in shranjevanje ter na začetni strani.",
-          "tr": "Topluluktan biri, tarayıcında bir Tinkercad tasarımını gerçek şekilleriyle bir layerling dosyasına dönüştüren ücretsiz bir yer imi yaptı: Export to layerling. Ayrı bir proje, layerling'in parçası değil ve biz henüz kendimiz denemedik – senin için nasıl çalıştığını merak ediyoruz. Kılavuzda Dosyalar ve kaydetme bölümünde ve başlangıç sayfasında bulabilirsin.",
+          "sl": "Nekdo iz skupnosti je naredil brezplačen zaznamek Export to layerling, ki v brskalniku pretvori načrt iz Tinkercada z vsemi pravimi oblikami v datoteko layerlinga. Je samostojen projekt, ni del layerlinga in ga sami še nismo preizkusili – zanima nas, kako deluje pri tebi. Najdeš ga v priročniku v poglavju Datoteke in shranjevanje ter na začetni strani.",
+          "tr": "Topluluktan biri, tarayıcınızda bir Tinkercad tasarımını gerçek şekilleriyle bir layerling dosyasına dönüştüren ücretsiz bir yer imi yaptı: Export to layerling. Ayrı bir proje, layerling'in parçası değil ve biz henüz kendimiz denemedik – sizin için nasıl çalıştığını merak ediyoruz. Kılavuzda Dosyalar ve kaydetme bölümünde ve başlangıç sayfasında bulabilirsiniz.",
           "es": "Alguien de la comunidad ha creado un marcador gratuito, Export to layerling, que convierte un diseño de Tinkercad en tu navegador en un archivo de layerling con sus formas reales. Es un proyecto aparte, no forma parte de layerling, y aún no lo hemos probado nosotros: tenemos curiosidad por saber cómo te funciona. Lo encuentras en la guía, en Archivos y guardado, y en la página de inicio."
         }
       },
@@ -22561,7 +22561,7 @@
           "pl": "Nowy przycisk na pasku kamery otwiera drugie okno, które pokazuje ten sam projekt przez własną kamerę. Śledzi każdą zmianę, ma własną kostkę widoku i pasek kamery i otwiera się tam, gdzie je zostawiłeś.",
           "pt-br": "O novo botão na barra da câmera abre uma segunda janela que mostra o mesmo projeto por uma câmera própria. Ela acompanha cada alteração, tem seu próprio cubo de vista e sua própria barra da câmera, e abre onde você a deixou.",
           "ru": "Новая кнопка на панели камеры открывает второе окно, которое показывает тот же проект через собственную камеру. Оно следит за каждым изменением, у него свой куб вида и своя панель камеры, и оно открывается там, где вы его оставили.",
-          "sl": "Novi gumb v vrstici kamere odpre drugo okno, ki kaže isti načrt skozi lastno kamero. Sledi vsaki spremembi, ima svojo kocko pogleda in vrstico kamere ter se odpre tam, kjer ste ga pustili.",
+          "sl": "Novi gumb v vrstici kamere odpre drugo okno, ki kaže isti načrt skozi lastno kamero. Sledi vsaki spremembi, ima svojo kocko pogleda in vrstico kamere ter se odpre tam, kjer si ga pustil.",
           "tr": "Kamera çubuğundaki yeni düğme, aynı tasarımı kendi kamerasından gösteren ikinci bir pencere açar. Her değişikliği izler, kendi görünüm küpü ve kamera çubuğu vardır ve onu bıraktığınız yerde açılır.",
           "es": "El nuevo botón de la barra de cámara abre una segunda ventana que muestra el mismo diseño a través de una cámara propia. Sigue cada cambio, tiene su propio cubo de vista y su propia barra de cámara, y se abre donde la dejaste."
         }
@@ -22599,7 +22599,7 @@
           "pl": "Eksport SVG ma obok sylwetki nowy widok „Widoczne krawędzie z góry”: krawędzie widoczne z góry jako linie w kolorze swojej bryły, z kieszeniami, wygrawerowanym i wypukłym tekstem oraz częściami stojącymi na innych. Każdy obszar ma zamknięty kontur, także tam, gdzie stykają się dwie bryły, i można go grawerować w programie do lasera bez zabierania miejsc innych brył. Projekt z zbyt wieloma krawędziami dostaje sylwetkę, a komunikat o tym informuje. Sylwetka pozostaje domyślna.",
           "pt-br": "A exportação SVG tem uma nova vista ao lado da silhueta, \"Arestas visíveis de cima\": as arestas que se veem de cima como linhas na cor do seu corpo, com bolsos, texto gravado e em relevo e peças apoiadas em outras. Cada área tem um contorno fechado, também onde dois corpos se encontram, e pode ser gravada em um programa de laser sem levar os lugares de outros corpos. Um design com arestas demais recebe a silhueta, e a mensagem avisa. A silhueta continua sendo o padrão.",
           "ru": "У экспорта SVG рядом с силуэтом появился новый вид «Видимые кромки сверху»: кромки, которые видны сверху, в виде линий цвета своего тела, вместе с карманами, вырезанным и выпуклым текстом и деталями, стоящими на других. У каждой области замкнутый контур, в том числе там, где соприкасаются два тела, и её можно гравировать в лазерной программе, не захватывая места других тел. Проект со слишком большим числом кромок получает силуэт, и сообщение об этом говорит. Силуэт остаётся видом по умолчанию.",
-          "sl": "Izvoz SVG ima poleg silhuete nov pogled »Vidni robovi od zgoraj«: robovi, ki jih vidite od zgoraj, kot črte v barvi svojega telesa, skupaj z žepi, vgraviranim in dvignjenim besedilom ter deli, ki stojijo na drugih. Vsaka površina ima zaprt obris, tudi tam, kjer se dve telesi stikata, in jo je mogoče gravirati v laserskem programu, ne da bi zajeli mesta drugih teles. Načrt s preveč robovi dobi silhueto, sporočilo pa to pove. Silhueta ostaja privzeta.",
+          "sl": "Izvoz SVG ima poleg silhuete nov pogled »Vidni robovi od zgoraj«: robovi, ki jih vidiš od zgoraj, kot črte v barvi svojega telesa, skupaj z žepi, vgraviranim in dvignjenim besedilom ter deli, ki stojijo na drugih. Vsaka površina ima zaprt obris, tudi tam, kjer se dve telesi stikata, in jo je mogoče gravirati v laserskem programu, ne da bi zajel mesta drugih teles. Načrt s preveč robovi dobi silhueto, sporočilo pa to pove. Silhueta ostaja privzeta.",
           "tr": "SVG dışa aktarımında siluetin yanında yeni bir görünüm var: \"Yukarıdan görünen kenarlar\". Yukarıdan görünen kenarlar, gövdelerinin renginde çizgiler olarak yazılır; cepler, oyulmuş ve kabartmalı yazı ve başka parçaların üzerinde duran parçalar da dahildir. Her alanın kapalı bir dış hattı vardır, iki gövdenin buluştuğu yerde de, ve lazer programında diğer gövdelerin yerlerini almadan gravür edilebilir. Çok fazla kenarı olan tasarım siluet alır ve mesaj bunu söyler. Siluet varsayılan olarak kalır.",
           "es": "La exportación SVG tiene una vista nueva junto a la silueta, «Aristas visibles desde arriba»: las aristas que se ven desde arriba como líneas del color de su cuerpo, con bolsillos, texto grabado y en relieve y piezas colocadas sobre otras. Cada área tiene un contorno cerrado, también donde se tocan dos cuerpos, y se puede grabar en un programa láser sin incluir los lugares de otros cuerpos. Un diseño con demasiadas aristas recibe la silueta, y el mensaje lo indica. La silueta sigue siendo la opción por defecto."
         }
@@ -23015,7 +23015,7 @@
           "pl": "Zapisz cztery własne widoki",
           "ru": "Сохраните четыре своих вида",
           "sl": "Shrani štiri lastne poglede",
-          "tr": "Kendi dört görünümünü kaydet"
+          "tr": "Kendi dört görünümünüzü kaydedin"
         },
         "body": {
           "de": "Umschalt+7, 8, 9 oder 0 speichert die Ansicht genau so, wie sie ist - Blickwinkel, Ausschnitt und Zoom -, und die Taste allein holt sie zurück. Jeder Entwurf hat seine eigenen vier Ansichten, und eine gespeicherte .lyl-Datei nimmt sie mit.",
@@ -23067,7 +23067,7 @@
           "pl": "Tak jak w edytorze 3D, Esc kończy to, co właśnie rysujesz, i wraca do Zaznacz. Drugie Esc czyści zaznaczenie.",
           "ru": "Как и в 3D-редакторе, Esc завершает то, что вы рисуете, и возвращает к «Выбрать». Второе нажатие Esc снимает выделение.",
           "sl": "Kot v 3D-urejevalniku Esc konča, kar ravno rišeš, in preklopi nazaj na Izberi. Drugi Esc počisti izbor.",
-          "tr": "3D düzenleyicide olduğu gibi Esc, çizmekte olduğun şeyi bitirir ve Seç'e geri döner. İkinci bir Esc seçimi temizler."
+          "tr": "3D düzenleyicide olduğu gibi Esc, çizmekte olduğunuz şeyi bitirir ve Seç'e geri döner. İkinci bir Esc seçimi temizler."
         }
       },
       {
@@ -23103,7 +23103,7 @@
           "pl": "Rozdziel części dzieli teraz bryłę ze szkicu na jedną bryłę na kontur, także gdy kontury się nakładają. Każda część zachowuje wysokość, kolor i miejsce i ma własny szkic z liniami pomocniczymi, więc możesz podnosić lub obniżać części pojedynczo, a potem je połączyć lub odjąć.",
           "ru": "«Разделить на части» теперь делит тело эскиза на тела по одному на каждый контур, даже если контуры перекрываются. Каждая часть сохраняет высоту, цвет и место и получает свой эскиз со вспомогательными линиями, так что части можно поднимать или опускать по одной, а затем объединять или вычитать.",
           "sl": "Loči dele zdaj razstavi telo iz skice na eno telo za vsak obris, tudi kjer se obrisi prekrivajo. Vsak del obdrži višino, barvo in mesto ter ima svojo skico s pomožnimi črtami, tako da lahko dele dvigaš ali spuščaš enega za drugim in jih nato združiš ali odšteješ.",
-          "tr": "Parçaları ayır artık bir taslak gövdesini, üst üste binenler dahil her dış hat için bir gövdeye böler. Her parça yüksekliğini, rengini ve yerini korur ve yardımcı çizgileriyle kendi taslağına sahiptir; böylece parçaları tek tek yükseltip alçaltabilir, sonra birleştirebilir veya çıkarabilirsin."
+          "tr": "Parçaları ayır artık bir taslak gövdesini, üst üste binenler dahil her dış hat için bir gövdeye böler. Her parça yüksekliğini, rengini ve yerini korur ve yardımcı çizgileriyle kendi taslağına sahiptir; böylece parçaları tek tek yükseltip alçaltabilir, sonra birleştirebilir veya çıkarabilirsiniz."
         }
       },
       {
@@ -23139,7 +23139,7 @@
           "pl": "Cały interfejs jest teraz także po portugalsku w wersji brazylijskiej; wybierz go w menu języków. Przeglądarka, która prosi o „pt-BR”, dostaje go sama. Rozdziały przewodnika pojawią się później, a do tego czasu są po angielsku.",
           "ru": "Весь интерфейс теперь доступен на бразильском португальском; выберите его в меню языков. Браузер, который запрашивает «pt-BR», получает его сам. Главы руководства появятся позже, а до тех пор показываются на английском.",
           "sl": "Ves vmesnik je zdaj tudi v brazilski portugalščini; izberi jo v meniju jezikov. Brskalnik, ki zahteva »pt-BR«, jo dobi sam. Poglavja priročnika bodo sledila, do takrat pa so v angleščini.",
-          "tr": "Arayüzün tamamı artık Brezilya Portekizcesiyle de kullanılabiliyor; dil menüsünden seç. \"pt-BR\" isteyen bir tarayıcı bunu kendiliğinden alır. Kılavuz bölümleri daha sonra gelecek, o zamana kadar İngilizce görünür."
+          "tr": "Arayüzün tamamı artık Brezilya Portekizcesiyle de kullanılabiliyor; dil menüsünden seçin. \"pt-BR\" isteyen bir tarayıcı bunu kendiliğinden alır. Kılavuz bölümleri daha sonra gelecek, o zamana kadar İngilizce görünür."
         }
       },
       {
@@ -23157,7 +23157,7 @@
           "nl": "Het sleutelringlipje langs de kant schuiven",
           "pl": "Przesuń uszko na brelok wzdłuż boku",
           "ru": "Сдвиньте ушко для кольца вдоль стороны",
-          "sl": "Premaknite jeziček za obesek ob strani",
+          "sl": "Premakni jeziček za obesek ob strani",
           "tr": "Anahtarlık tırnağını kenar boyunca kaydır"
         },
         "body": {
@@ -23165,17 +23165,17 @@
           "en": "Name tags and icon tags have a Position along side slider under the key ring hole. It moves the tab up or down, or left or right along the top. When the middle of the side meets a gap, as beside a J, put the tab where the letter reaches out.",
           "pt-br": "Etiquetas de nome e de ícone têm o controle Posição ao longo do lado abaixo do furo do chaveiro. Ele move a aba para cima ou para baixo, ou para a esquerda ou direita no topo. Quando o meio do lado cai num vão, como ao lado de um J, coloque a aba onde a letra avança.",
           "ar": "لبطاقات الأسماء وبطاقات الأيقونات منزلق «الموضع على طول الجانب» تحت ثقب حلقة المفاتيح. يحرّك اللسان إلى الأعلى أو الأسفل، أو إلى اليسار أو اليمين في الأعلى. عندما يقع منتصف الجانب على فراغ، كما بجانب الحرف J، ضع اللسان حيث يمتد الحرف.",
-          "cs": "Jmenovky a štítky s ikonou mají pod otvorem na klíče posuvník Poloha podél strany. Posouvá poutko nahoru nebo dolů, nahoře doleva nebo doprava. Když střed strany narazí na mezeru, třeba vedle J, dej poutko tam, kde písmeno sahá ven.",
+          "cs": "Jmenovky a štítky s ikonou mají pod otvorem na klíče posuvník Poloha podél strany. Posouvá poutko nahoru nebo dolů, nahoře doleva nebo doprava. Když střed strany narazí na mezeru, třeba vedle J, dejte poutko tam, kde písmeno sahá ven.",
           "da": "Navneskilte og ikonskilte har skyderen Placering langs siden under hullet til nøgleringen. Den flytter fligen op eller ned, foroven til venstre eller højre. Rammer midten af siden et hul, som ved siden af et J, så sæt fligen der, hvor bogstavet rækker ud.",
-          "fr": "Les étiquettes de nom et d'icône ont le curseur Position le long du côté sous le trou du porte-clés. Il déplace la languette vers le haut ou le bas, ou vers la gauche ou la droite en haut. Quand le milieu du côté tombe sur un vide, comme à côté d'un J, place la languette là où la lettre dépasse.",
+          "fr": "Les étiquettes de nom et d'icône ont le curseur Position le long du côté sous le trou du porte-clés. Il déplace la languette vers le haut ou le bas, ou vers la gauche ou la droite en haut. Quand le milieu du côté tombe sur un vide, comme à côté d'un J, placez la languette là où la lettre dépasse.",
           "hu": "A névtáblák és ikonos táblák kulcskarika-lyuka alatt ott a Helyzet az oldal mentén csúszka. Feljebb vagy lejjebb tolja a fület, felül balra vagy jobbra. Ha az oldal közepe résre esik, például egy J mellett, tedd a fület oda, ahol a betű kinyúlik.",
           "it": "Le targhette con nome e con icona hanno il cursore Posizione lungo il lato sotto il foro del portachiavi. Sposta la linguetta in alto o in basso, o a sinistra o a destra in alto. Quando il centro del lato cade su un vuoto, come accanto a una J, metti la linguetta dove la lettera sporge.",
           "ja": "名札とアイコンタグのキーリング穴の下に「辺に沿った位置」スライダーが加わりました。タブを上下に、上辺では左右に動かします。辺の中央が J の横のような隙間に当たるときは、文字が張り出している所へタブを移してください。",
           "nl": "Naamplaatjes en icoonplaatjes hebben onder het gat voor de sleutelring de schuifregelaar Positie langs de kant. Die schuift het lipje omhoog of omlaag, bovenaan naar links of rechts. Valt het midden van de kant op een gat, zoals naast een J, zet het lipje dan waar de letter uitsteekt.",
           "pl": "Plakietki z imieniem i z ikoną mają pod otworem na brelok suwak Położenie wzdłuż boku. Przesuwa on uszko w górę lub w dół, u góry w lewo lub w prawo. Gdy środek boku trafia na lukę, na przykład obok J, ustaw uszko tam, gdzie litera wystaje.",
-          "ru": "У именных табличек и табличек с иконкой под отверстием для кольца появился ползунок «Положение вдоль стороны». Он сдвигает ушко вверх или вниз, а сверху — влево или вправо. Если середина стороны приходится на пустоту, например рядом с J, поставь ушко туда, где буква выступает.",
+          "ru": "У именных табличек и табличек с иконкой под отверстием для кольца появился ползунок «Положение вдоль стороны». Он сдвигает ушко вверх или вниз, а сверху — влево или вправо. Если середина стороны приходится на пустоту, например рядом с J, поставьте ушко туда, где буква выступает.",
           "sl": "Imenske ploščice in ploščice z ikono imajo pod luknjo za obesek drsnik Položaj ob strani. Premakne jeziček navzgor ali navzdol, zgoraj levo ali desno. Ko sredina strani naleti na vrzel, na primer ob J, postavi jeziček tja, kjer črka sega ven.",
-          "tr": "İsim ve simge etiketlerinde anahtarlık deliğinin altında Kenar boyunca konum kaydırıcısı var. Tırnağı yukarı veya aşağı, üstte ise sola veya sağa kaydırır. Kenarın ortası J harfinin yanı gibi bir boşluğa denk gelirse, tırnağı harfin dışarı taştığı yere koy."
+          "tr": "İsim ve simge etiketlerinde anahtarlık deliğinin altında Kenar boyunca konum kaydırıcısı var. Tırnağı yukarı veya aşağı, üstte ise sola veya sağa kaydırır. Kenarın ortası J harfinin yanı gibi bir boşluğa denk gelirse, tırnağı harfin dışarı taştığı yere koyun."
         }
       },
       {
@@ -24198,7 +24198,7 @@
           "nl": "Als er niets geselecteerd is, houd je Ctrl (Cmd op een Mac) ingedrukt en druk je op de pijltjestoetsen om de weergave over het scherm te schuiven: een tiende van het beeld per druk, de helft met Shift erbij. De pijltjes alleen draaien de weergave nog steeds.",
           "pl": "Gdy nic nie jest zaznaczone, przytrzymaj Ctrl (Cmd na Macu) i naciskaj strzałki, aby przesuwać widok po ekranie: o jedną dziesiątą obrazu na naciśnięcie, o połowę z dodatkowym Shift. Same strzałki nadal obracają widok.",
           "sl": "Ko ni nič izbrano, pridrži Ctrl (na Macu Cmd) in pritiskaj puščice, da premikaš pogled po zaslonu: za desetino slike na pritisk, s Shift povrhu za polovico. Same puščice pogled še vedno vrtijo.",
-          "tr": "Hiçbir şey seçili değilken Ctrl'yi (Mac'te Cmd) basılı tutup ok tuşlarına basarak görünümü ekranda kaydırabilirsin: her basışta resmin onda biri, Shift ile birlikte yarısı kadar. Ok tuşları tek başına görünümü döndürmeye devam eder.",
+          "tr": "Hiçbir şey seçili değilken Ctrl'yi (Mac'te Cmd) basılı tutup ok tuşlarına basarak görünümü ekranda kaydırabilirsiniz: her basışta resmin onda biri, Shift ile birlikte yarısı kadar. Ok tuşları tek başına görünümü döndürmeye devam eder.",
           "ru": "Если ничего не выделено, удерживайте Ctrl (Cmd на Mac) и нажимайте стрелки, чтобы сдвигать вид по экрану: на десятую часть изображения за нажатие, на половину — если зажат ещё и Shift. Стрелки без Ctrl по-прежнему поворачивают вид.",
           "ja": "何も選択していないとき、Ctrl（Mac では Cmd）を押しながら矢印キーを押すと、ビューが画面の上をスライドします。1回で画面の10分の1、Shift もいっしょに押すと半分動きます。矢印キーだけのときは、今までどおりビューが回ります。"
         }

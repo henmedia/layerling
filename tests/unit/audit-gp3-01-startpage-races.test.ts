@@ -17,7 +17,7 @@ describe("audit gp3-01: start-page async project list upsert and backup refresh 
     const body = sectionBetween("const openLylProjectFromFile = useCallback(", "const openLaunchedFileRef =");
     expect(body).toContain("projectsRef.current.find(");
     expect(body).not.toContain("? projects.find(");
-    expect(body).toContain("setProjects((current) => current.some((entryProject) => entryProject.id === project.id)");
+    expect(body).toContain("updateProjectsNow((current) => current.some((entryProject) => entryProject.id === project.id)");
   });
 
   it("fetches the picture at the revision just read (audit gp4-01) and upserts in takeSharedProjectIntoBrowser before deleting the server copy", () => {

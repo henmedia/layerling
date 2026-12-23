@@ -13,7 +13,7 @@ Bunun üzerine üç şey gerçekleşir:
 
 - Çalışma düzlemi baskı tablasının boyutunu alır.
 - Çalışma düzleminin köşesinde yazıcının adı ve baskı hacmi görünür. Yazı engel oluyorsa {{ui:workspace.workplane}} altındaki {{ui:workspace.showPlateLabels}} seçeneğiyle kapatabilirsiniz; aynı şey sol öndeki tasarım adı için de geçerlidir.
-- Bir şey sığmadığında layerling **uyarı verir**. Parçaları mesaj çıkmadan plakanın yanında tutmak için {{ui:workspace.workplane}} altında {{ui:workspace.warnBedOverhang}} seçeneğini kapat; dışa aktarma yine de uyarır.
+- Bir şey sığmadığında layerling **uyarı verir**. Parçaları mesaj çıkmadan plakanın yanında tutmak için {{ui:workspace.workplane}} altında {{ui:workspace.warnBedOverhang}} seçeneğini kapatın; dışa aktarma yine de uyarır.
 
 Yazıcı profillerinin çoğu OrcaSlicer'dan gelir. Yazıcı seçmeden çalışmayı tercih ederseniz {{ui:workspace.printerNone}} seçeneğini belirleyin. Çalışma düzleminin boyutunu elle de ayarlayabilirsiniz.
 

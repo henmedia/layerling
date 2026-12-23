@@ -361,6 +361,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "lazyPanel.retry": "حاول مرة أخرى",
   "lazyPanel.close": "إغلاق",
   "announcement.footerLink": "إعلان",
+  "announcement.hide": "إخفاء",
   "dashboard.welcomeLink": "دليل سريع",
   "dashboard.facebookGroup": "مجموعة فيسبوك",
   "whatsNew.excerpt": "هذا مجرد مقتطف. قد يتضمن الإصدار تغييرات أصغر وإصلاحات أخطاء إضافية.",

@@ -126,7 +126,7 @@ Více: [Pohyb ve scéně](chapter:view-and-workplane#moving-around)
 
 ### Klik na Shora na kostce pohledu otočí celý můj návrh. Proč?
 
-Shora vždy otočí pohled tak, aby přední strana desky byla dole. Pokud ses předtím díval zezadu nebo z boku, návrh se kvůli tomu otočí. Chceš-li, aby pohled zůstal otočený, jak je, otevři nastavení a v části {{ui:workspace.appearance}} zapni {{ui:workspace.viewCubeKeepsTurn}}: Shora a Zdola i klávesy [[5]] a [[6]] se pak podívají přímo dolů nebo nahoru a ponechají otočení, zaokrouhlené na nejbližší čtvrtotáčku.
+Shora vždy otočí pohled tak, aby přední strana desky byla dole. Pokud jste se předtím dívali zezadu nebo z boku, návrh se kvůli tomu otočí. Chcete-li, aby pohled zůstal otočený, jak je, otevřete nastavení a v části {{ui:workspace.appearance}} zapněte {{ui:workspace.viewCubeKeepsTurn}}: Shora a Zdola i klávesy [[5]] a [[6]] se pak podívají přímo dolů nebo nahoru a ponechají otočení, zaokrouhlené na nejbližší čtvrtotáčku.
 
 Více: [Vzhled: pohled](chapter:view-and-workplane#appearance-the-view)
 
@@ -138,13 +138,13 @@ Více: [Vzhled: pohled](chapter:view-and-workplane#appearance-the-view)
 
 ### Proč dvě zarovnané plochy blikají, nebo jak poznám, že leží ve stejné rovině?
 
-Otevři nastavení a pod {{ui:workspace.appearance}} najdi {{ui:workspace.flushFaces}}. Ve výchozím stavu je zvoleno {{ui:workspace.flushFacesHatch}}, které brání blikání zarovnaných ploch a klidně diagonálně vyšrafuje překrývající se rovinné plochy vybraných těles vůči ostatním viditelným tělesům (velmi jemné sítě nad 20 000 trojúhelníků se přeskakují). Pokud dáváš přednost klidnému zobrazení bez jakýchkoli značek, zvol {{ui:workspace.flushFacesCalm}}, nebo {{ui:workspace.flushFacesFlicker}} pro návrat k dřívějšímu blikání (které se liší podle grafické karty a prohlížeče).
+Otevřete nastavení a pod {{ui:workspace.appearance}} najděte {{ui:workspace.flushFaces}}. Ve výchozím stavu je zvoleno {{ui:workspace.flushFacesHatch}}, které brání blikání zarovnaných ploch a klidně diagonálně vyšrafuje překrývající se rovinné plochy vybraných těles vůči ostatním viditelným tělesům (velmi jemné sítě nad 20 000 trojúhelníků se přeskakují). Pokud dáváte přednost klidnému zobrazení bez jakýchkoli značek, zvolte {{ui:workspace.flushFacesCalm}}, nebo {{ui:workspace.flushFacesFlicker}} pro návrat k dřívějšímu blikání (které se liší podle grafické karty a prohlížeče).
 
 Více: [Vzhled: šipky os a hrany](chapter:view-and-workplane#appearance-axis-arrows-and-edge-lines)
 
 ### Rozměry nebo úchyty zakrývají můj malý díl. Jak je skryju?
 
-[[Q]] skryje rozměry a [[Shift+Q]] úchyty kolem výběru; stejná klávesa je vrátí. Šipky a tažení fungují dál a podržením [[V]] se na chvíli ukáže všechno. Když má zmizet víc, třeba mřížka nebo vodicí čáry, použij {{ui:detail.title}} v liště zobrazení.
+[[Q]] skryje rozměry a [[Shift+Q]] úchyty kolem výběru; stejná klávesa je vrátí. Šipky a tažení fungují dál a podržením [[V]] se na chvíli ukáže všechno. Když má zmizet víc, třeba mřížka nebo vodicí čáry, použijte {{ui:detail.title}} v liště zobrazení.
 
 Více: [Úroveň detailů](chapter:view-and-workplane#uroven-detailu)
 
@@ -282,7 +282,7 @@ Více: [Kontrola tisku](chapter:printing#kontrola-tisku)
 
 ### Jak správně importuji SVG?
 
-SVG se vloží jako těleso z náčrtu o výšce 4 mm a jeho body lze upravovat v režimu náčrtu. Před importem zadejte v importním okně šířku v milimetrech; bez čísla si ponechá vlastní velikost. Obrys, který kříží sám sebe, se vloží s mezerou tam, kde se sám překrývá, jako střed pěticípé hvězdy nakreslené jedním tahem; tvar, ze kterého nelze sestavit těleso, se vynechá a započítá. V kreslicím programu pak spojte části, uzavřete obrysy a importujte znovu. Když se obrysy nedají sestavit do přesného tělesa, načte se SVG jako síť a editor to oznámí: síť nemá nastavení výplně ani {{ui:nameTag.makeLayers}}. Text nejdřív v kreslicím programu převeď na křivky: písmena, která zůstala textem, se nenačtou.
+SVG se vloží jako těleso z náčrtu o výšce 4 mm a jeho body lze upravovat v režimu náčrtu. Před importem zadejte v importním okně šířku v milimetrech; bez čísla si ponechá vlastní velikost. Obrys, který kříží sám sebe, se vloží s mezerou tam, kde se sám překrývá, jako střed pěticípé hvězdy nakreslené jedním tahem; tvar, ze kterého nelze sestavit těleso, se vynechá a započítá. V kreslicím programu pak spojte části, uzavřete obrysy a importujte znovu. Když se obrysy nedají sestavit do přesného tělesa, načte se SVG jako síť a editor to oznámí: síť nemá nastavení výplně ani {{ui:nameTag.makeLayers}}. Text nejdřív v kreslicím programu převeďte na křivky: písmena, která zůstala textem, se nenačtou.
 
 Více: [Import](chapter:files-and-saving#import)
 
@@ -294,7 +294,7 @@ Více: [Výplň a silueta](chapter:sketches#vypln-a-silueta)
 
 ### Jak udělám dutý importovaný model plný?
 
-Model exportovaný se stěnou a prázdným vnitřkem se skládá ze dvou povrchů: vnější a vnitřní skořepiny. Patří k sobě, takže {{ui:inspector.separateParts}} je od sebe neoddělí. Vlož do modelu jednoduchý tvar, třeba kvádr nebo kouli, tak, aby zakryl celý prázdný vnitřek a nevyčníval ze stěny, vyber obojí a klikni na {{ui:editor.tool.group}}: model je pak plný.
+Model exportovaný se stěnou a prázdným vnitřkem se skládá ze dvou povrchů: vnější a vnitřní skořepiny. Patří k sobě, takže {{ui:inspector.separateParts}} je od sebe neoddělí. Vložte do modelu jednoduchý tvar, třeba kvádr nebo kouli, tak, aby zakryl celý prázdný vnitřek a nevyčníval ze stěny, vyberte obojí a klikněte na {{ui:editor.tool.group}}: model je pak plný.
 
 Více: [Sloučení](chapter:solids-and-holes#slouceni)
 
@@ -302,7 +302,7 @@ Více: [Sloučení](chapter:solids-and-holes#slouceni)
 
 ### Jak zaoblím rohy kvádru nebo desky?
 
-Pro nový díl vezmi {{ui:shape.roundedBox}} z {{ui:library.section.basic}} místo {{ui:shape.box}}. {{ui:prop.cornerFillet}} ve vlastnostech, nebo bod na modelu, nastaví poloměr čtyř svislých rohů, a ty zůstanou kulaté, i když změníš velikost. {{ui:prop.topBottomFillet}} zaoblí i horní a dolní hrany; pro plochou desku ho nech na 0. U tělesa, které už existuje, ho vyber, klikni na {{ui:editor.tool.fillet}}, pak na {{ui:edge.verticalEdges}}, nastav velikost a klikni na {{ui:edge.apply}}.
+Pro nový díl vezměte {{ui:shape.roundedBox}} z {{ui:library.section.basic}} místo {{ui:shape.box}}. {{ui:prop.cornerFillet}} ve vlastnostech, nebo bod na modelu, nastaví poloměr čtyř svislých rohů, a ty zůstanou kulaté, i když změníte velikost. {{ui:prop.topBottomFillet}} zaoblí i horní a dolní hrany; pro plochou desku ho nechte na 0. U tělesa, které už existuje, ho vyberte, klikněte na {{ui:editor.tool.fillet}}, pak na {{ui:edge.verticalEdges}}, nastavte velikost a klikněte na {{ui:edge.apply}}.
 
 Více: [Zkosení a zaoblení hran](chapter:edges-and-hollowing#zkoseni-a-zaobleni-hran)
 
@@ -360,9 +360,9 @@ Více: [Sloučení](chapter:solids-and-holes#slouceni)
 
 ### Proč nemohu rozložit sloučení?
 
-Sloučení nebo svazek je zamčený, nebo je zamčený jeho tvar (zámek nebo štít nahoře v nastavení svítí a u úchytů je zámek). Odemkni ho pomocí [[Ctrl]]+[[L]] (nebo [[Ctrl]]+[[Shift]]+[[L]] pro zámek tvaru), případně klikni na zámek nebo štít v nastavení či v seznamu objektů; pak {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) i {{ui:inspector.separateParts}} znovu fungují.
+Sloučení nebo svazek je zamčený, nebo je zamčený jeho tvar (zámek nebo štít nahoře v nastavení svítí a u úchytů je zámek). Odemkněte ho pomocí [[Ctrl]]+[[L]] (nebo [[Ctrl]]+[[Shift]]+[[L]] pro zámek tvaru), případně klikněte na zámek nebo štít v nastavení či v seznamu objektů; pak {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) i {{ui:inspector.separateParts}} znovu fungují.
 
-Pokud je rozdělení, změna měřítka nebo úprava skupiny odmítnuta zprávou se jménem dílu uvnitř, má tento díl zamčený tvar (jeho štít je vidět po rozbalení skupiny v seznamu objektů). Vyber skupinu a stiskni [[Ctrl]]+[[Shift]]+[[L]] nebo klikni na její štít — odemkne se skupina i všechny tvarově zamčené díly v ní najednou.
+Pokud je rozdělení, změna měřítka nebo úprava skupiny odmítnuta zprávou se jménem dílu uvnitř, má tento díl zamčený tvar (jeho štít je vidět po rozbalení skupiny v seznamu objektů). Vyberte skupinu a stiskněte [[Ctrl]]+[[Shift]]+[[L]] nebo klikněte na její štít — odemkne se skupina i všechny tvarově zamčené díly v ní najednou.
 
 Více: [Sloučení](chapter:solids-and-holes#slouceni)
 
@@ -374,7 +374,7 @@ Více: [Úprava sloučení](chapter:solids-and-holes#uprava-slouceni)
 
 ### Mohu propojit kopie, aby změna jedné změnila všechny?
 
-Ne, a je to záměr. layerling funguje jako Tinkercad: co vidíš, to máš, a změna jednoho dílu nikdy potají nezmění jiný. layerling není parametrický CAD program a nechce se jím stát. Propojení mezi díly by vyvolalo otázky téměř v každém nástroji (díry ve skupinách, zrcadlení, zaoblení jen jedné kopie, export), layerling by se hůř používal, hlavně pro začátečníky, a jeho vytvoření a udržování by bylo velmi pracné. Chceš-li změnit mnoho kopií najednou, vyber je všechny: rozměr zadaný v jejich nastavení platí pro každou z nich a každá zůstane na svém místě.
+Ne, a je to záměr. layerling funguje jako Tinkercad: co vidíte, to máte, a změna jednoho dílu nikdy potají nezmění jiný. layerling není parametrický CAD program a nechce se jím stát. Propojení mezi díly by vyvolalo otázky téměř v každém nástroji (díry ve skupinách, zrcadlení, zaoblení jen jedné kopie, export), layerling by se hůř používal, hlavně pro začátečníky, a jeho vytvoření a udržování by bylo velmi pracné. Chcete-li změnit mnoho kopií najednou, vyberte je všechny: rozměr zadaný v jejich nastavení platí pro každou z nich a každá zůstane na svém místě.
 
 Více: [Současná změna více dílů](chapter:select-and-arrange#soucasna-zmena-vice-dilu)
 
@@ -440,7 +440,7 @@ Více: [Rozdělení](chapter:solids-and-holes#rozdeleni)
 
 ### Jak vyrobím trychtýř nebo dutý kužel?
 
-Vezmi {{ui:shape.loft}} z knihovny tvarů (v {{ui:library.section.vessels}}). Nastav oba obrysy na {{ui:loft.round}}, dej spodku i horní straně vlastní šířku a délku (tvé dva průměry), nastav výšku a {{ui:prop.loftWall}}, například 3 mm: těleso se stane trubicí otevřenou na obou koncích. {{ui:prop.loftTopWall}} dá horní straně vlastní stěnu, posun a náklon horní strany ji vychýlí na stranu, například pro nalévací hubici, a {{ui:prop.loftSegments}} určuje, jak kulatý tvar bude.
+Vezměte {{ui:shape.loft}} z knihovny tvarů (v {{ui:library.section.vessels}}). Nastavte oba obrysy na {{ui:loft.round}}, dejte spodku i horní straně vlastní šířku a délku (vaše dva průměry), nastavte výšku a {{ui:prop.loftWall}}, například 3 mm: těleso se stane trubicí otevřenou na obou koncích. {{ui:prop.loftTopWall}} dá horní straně vlastní stěnu, posun a náklon horní strany ji vychýlí na stranu, například pro nalévací hubici, a {{ui:prop.loftSegments}} určuje, jak kulatý tvar bude.
 
 Více: [Propojení profilů](chapter:threads-and-mechanics#propojeni-profilu)
 
@@ -452,7 +452,7 @@ Více: [Obtočení kolem válce](chapter:shapes#obtoceni-kolem-valce)
 
 ### Nemohu najít jeden díl. Kde je?
 
-Nejspíš leží daleko vedle desky. Otevři seznam objektů ({{ui:editor.tool.showOutliner}} nebo [[Ctrl]]+[[Shift]]+[[O]]), klikni na díl a stiskni [[F]]: pohled se k němu přesune, ať je jakkoli daleko. Na desku ho vrátíš tak, že v jeho nastavení v části {{ui:inspector.position}} zadáš u {{ui:prop.positionX}} a {{ui:prop.positionY}} hodnotu 0. Je-li oko vedle názvu přeškrtnuté, je díl jen skrytý; kliknutím na oko se zase ukáže.
+Nejspíš leží daleko vedle desky. Otevřete seznam objektů ({{ui:editor.tool.showOutliner}} nebo [[Ctrl]]+[[Shift]]+[[O]]), klikněte na díl a stiskněte [[F]]: pohled se k němu přesune, ať je jakkoli daleko. Na desku ho vrátíte tak, že v jeho nastavení v části {{ui:inspector.position}} zadáte u {{ui:prop.positionX}} a {{ui:prop.positionY}} hodnotu 0. Je-li oko vedle názvu přeškrtnuté, je díl jen skrytý; kliknutím na oko se zase ukáže.
 
 Více: [Seznam objektů](chapter:select-and-arrange#the-object-list)
 
@@ -464,7 +464,7 @@ Více: [Tvary](chapter:shapes#nastaveni-tvaru)
 
 ### Jak zapustím text do jiného dílu do roviny?
 
-Umísti text tak, aby zasahoval do dílu tak hluboko, jak má být zapuštěný, a jeho horní strana byla v rovině s povrchem. Vyber text a díl, klikni na {{ui:editor.tool.cutOut}}, nech {{ui:cutOut.clearance}} na 0 a klikni na {{ui:cutOut.apply}}: díl dostane kapsu ve tvaru písmen a text v ní zůstane v rovině s povrchem jako samostatné těleso, které můžeš obarvit jinak nebo vytisknout z jiného filamentu. Logo nebo jakékoli jiné plné těleso funguje stejně.
+Umístěte text tak, aby zasahoval do dílu tak hluboko, jak má být zapuštěný, a jeho horní strana byla v rovině s povrchem. Vyberte text a díl, klikněte na {{ui:editor.tool.cutOut}}, nechte {{ui:cutOut.clearance}} na 0 a klikněte na {{ui:cutOut.apply}}: díl dostane kapsu ve tvaru písmen a text v ní zůstane v rovině s povrchem jako samostatné těleso, které můžete obarvit jinak nebo vytisknout z jiného filamentu. Logo nebo jakékoli jiné plné těleso funguje stejně.
 
 Více: [Vyříznutí jednoho tělesa z druhého](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
@@ -484,15 +484,15 @@ Více: [Export](chapter:files-and-saving#export)
 
 ### Moje 3MF se v slicru otevře na jedné desce. Jak dostanu každý kus na vlastní desku?
 
-3MF z layerlingu nenese vlastní desky: Bambu Studio a OrcaSlicer čtou desky z 3MF jen spolu s nastavením projektu a to by nahradilo tvé vlastní profily tiskárny, filamentu a procesu, proto je export vynechává. Po otevření souboru stiskni ve slicru **Arrange** (A): kusy, které zabírají většinu podložky, půjdou po jednom na desku. Nebo zvol při exportu v {{ui:export.plates}} možnost {{ui:export.platesEach}}: dostaneš ZIP s jedním 3MF na desku.
+3MF z layerlingu nenese vlastní desky: Bambu Studio a OrcaSlicer čtou desky z 3MF jen spolu s nastavením projektu a to by nahradilo vaše vlastní profily tiskárny, filamentu a procesu, proto je export vynechává. Po otevření souboru stiskněte ve slicru **Arrange** (A): kusy, které zabírají většinu podložky, půjdou po jednom na desku. Nebo zvolte při exportu v {{ui:export.plates}} možnost {{ui:export.platesEach}}: dostanete ZIP s jedním 3MF na desku.
 
 Více: [Export](chapter:files-and-saving#export)
 
 ### Jak dostanu své barvy do sliceru?
 
 Exportujte 3MF. Každé těleso si ponechá barvu a těleso pomalované více barvami nese malbu na svých plochách. Bambu Studio a OrcaSlicer se při otevření zeptají, jak barvy přiřadit k vašim filamentům. Každé těleso přijde s filamentem své barvy, který ve sliceru můžete změnit; těleso s více barvami má navíc plochy pomalované jejich filamenty, takže tyto barvy převezmou i OrcaSlicer a slicery na něm postavené. Okno exportu ukazuje barvy pod {{ui:export.colors.title}}, očíslované v pořadí, v jakém z nich slicer udělá filamenty 1, 2, 3 …: pokud výtisk vyjde s prohozenými barvami, zkontrolujte, jaký filament dostalo které číslo. Dvě skoro stejné barvy jsou přesto dva filamenty; {{ui:export.colors.merge}} z nich udělá jednu.
-Jakékoli jiné dvě barvy spojíš pod {{ui:export.colors.combine}}: vyber barvu, která zmizí, a tu, kterou se stane. Tak zmizí i barva, kterou jsi skoro všude přemaloval a jejíž poslední drobky přesto tvořily vlastní filament.
-Importuješ 3MF do projektu v Bambu Studiu, který už je otevřený? Pak Bambu Studio ponechá filamenty projektu a namalované plochy maluje čísly ze souboru: růžová, která je v souboru filament 2, přijde na filament 2 projektu. V okně exportu proto u každé barvy vyber číslo filamentu, na kterém je ve tvé tiskárně. Návrh si tato čísla pamatuje; číslo, které nemá žádná barva, je v souboru nepoužitý filament, a {{ui:export.colors.renumber}} vrátí barvy do jejich pořadí.
+Jakékoli jiné dvě barvy spojíte pod {{ui:export.colors.combine}}: vyberte barvu, která zmizí, a tu, kterou se stane. Tak zmizí i barva, kterou jste skoro všude přemalovali a jejíž poslední drobky přesto tvořily vlastní filament.
+Importujete 3MF do projektu v Bambu Studiu, který už je otevřený? Pak Bambu Studio ponechá filamenty projektu a namalované plochy maluje čísly ze souboru: růžová, která je v souboru filament 2, přijde na filament 2 projektu. V okně exportu proto u každé barvy vyberte číslo filamentu, na kterém je ve vaší tiskárně. Návrh si tato čísla pamatuje; číslo, které nemá žádná barva, je v souboru nepoužitý filament, a {{ui:export.colors.renumber}} vrátí barvy do jejich pořadí.
 
 Pokud váš slicer, například Creality Print, nepřevezme barvy samostatných těles, vyberte všechny díly, klikněte na {{ui:editor.tool.group}}, zapněte {{ui:inspector.multicolor}} ([[Shift+M]]) a znovu exportujte 3MF. Pokud jsou ploché barevné vrstvy na sobě, ponechte je raději jako samostatná tělesa nebo svazek: u skupiny může barva ve sliceru prosáknout do vrstev pod nimi.
 
@@ -512,7 +512,7 @@ Více: [Když se díl nevejde](chapter:printing#kdyz-se-dil-nevejde)
 
 ### Proč se otvory v boku výtisku nahoře prověšují?
 
-Vodorovný otvor se nahoře musí přemostit a filament se tam prověsí. Otvor se špičkou nahoře tomu předejde, protože každá vrstva leží na té pod ní. Pro jeden otvor přidej tvar {{ui:shape.teardrop}}, udělej z něj otvor a seskup ho s dílem. Pro mnoho otvorů otevři {{ui:holePattern.title}} a v poli {{ui:holePattern.form}} zvol {{ui:holePattern.form.teardrop}}.
+Vodorovný otvor se nahoře musí přemostit a filament se tam prověsí. Otvor se špičkou nahoře tomu předejde, protože každá vrstva leží na té pod ní. Pro jeden otvor přidejte tvar {{ui:shape.teardrop}}, udělejte z něj otvor a seskupte ho s dílem. Pro mnoho otvorů otevřete {{ui:holePattern.title}} a v poli {{ui:holePattern.form}} zvolte {{ui:holePattern.form.teardrop}}.
 
 Více: [Kapkovitý otvor](chapter:threads-and-mechanics#kapkovity-otvor)
 
@@ -549,6 +549,6 @@ Více: [Hlášení chyby](chapter:files-and-saving#hlaseni-chyby) a [Pomoc a zp�
 
 ### Kde si můžu stáhnout logo layerling?
 
-Obrazovou značku, nápis pro světlé i tmavé pozadí a ikonu aplikace najdeš na [stránce s logy](/logos.html?lang=cs) jako SVG, průhledné PNG i v jednom archivu ZIP. Klidně je použij ve videích, návodech, článcích nebo příspěvcích na fórech o layerling.
+Obrazovou značku, nápis pro světlé i tmavé pozadí a ikonu aplikace najdete na [stránce s logy](/logos.html?lang=cs) jako SVG, průhledné PNG i v jednom archivu ZIP. Klidně je použijte ve videích, návodech, článcích nebo příspěvcích na fórech o layerling.
 
 Více: [Pomoc a zpětná vazba](chapter:offline-and-install#pomoc-a-zpetna-vazba)

@@ -20,7 +20,7 @@ describe("Audit gp32-05: announcements and workplane from below", () => {
     const root = createRoot(host);
     try {
       act(() => {
-        root.render(createElement(AnnouncementCard, { announcement: first, onClose: () => {} }));
+        root.render(createElement(AnnouncementCard, { announcement: first, dismissible: true, onClose: () => {} }));
       });
       expect(host.querySelector(".announcement-body")?.classList.contains("has-side-image")).toBe(true);
       const img = host.querySelector("img")!;
@@ -34,7 +34,7 @@ describe("Audit gp32-05: announcements and workplane from below", () => {
 
       // Switching to another announcement with a different image restores the side-image layout.
       act(() => {
-        root.render(createElement(AnnouncementCard, { announcement: second, onClose: () => {} }));
+        root.render(createElement(AnnouncementCard, { announcement: second, dismissible: true, onClose: () => {} }));
       });
       expect(host.querySelector("img")?.getAttribute("src")).toBe(second.image!.src);
       expect(host.querySelector(".announcement-body")?.classList.contains("has-side-image")).toBe(true);

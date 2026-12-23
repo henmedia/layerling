@@ -11,7 +11,7 @@ layerling je program za konstruiranje za 3D-tisk, ki teče kar v brskalniku. Del
 
 Odpri [layerling.com](https://layerling.com/). Na začetni strani klikni {{ui:dashboard.createDesign}}. Odpre se urejevalnik s prazno delovno ravnino, mrežo, na kateri nastane vse.
 
-Če že imaš datoteko, ki jo želiš urejati naprej, izberi {{ui:dashboard.importGeometry}}. To deluje z načrti programa layerling (`.lyl`) prav tako kot z datotekami STL, OBJ, 3MF, STEP ali SVG. Datoteko lahko tudi povlečete iz upravitelja datotek na začetno stran.
+Če že imaš datoteko, ki jo želiš urejati naprej, izberi {{ui:dashboard.importGeometry}}. To deluje z načrti programa layerling (`.lyl`) prav tako kot z datotekami STL, OBJ, 3MF, STEP ali SVG. Datoteko lahko tudi povlečeš iz upravitelja datotek na začetno stran.
 
 Vsi tvoji načrti se pozneje pojavijo na začetni strani s sličico predogleda. Shranjeni so v pomnilniku brskalnika in se ob vsaki spremembi samodejno shranijo. Zato gumba za shranjevanje ni. **layerling ne prevzema odgovornosti za načrte, shranjene v brskalniku.** Brskalnik lahko odpove ali pa posodobitev brskalnika povzroči težave, zato načrte od časa do časa varnostno kopiraj z {{ui:dashboard.backupAll}} na začetni strani ali jih shrani kot datoteke. Varnostno kopijo vrneš z {{ui:dashboard.restoreBackup}}. Kako načrte spraviš v datoteko in jih deliš z drugimi, piše v poglavju [Datoteke in shranjevanje](chapter:datoteke-in-shranjevanje). Če želiš opomnik, v nastavitvah (zobnik v naslovni vrstici) vklopi {{ui:workspace.confirmTabClose}}: brskalnik potem vpraša, preden se zavihek z odprtim načrtom zapre ali osveži. Nastavitev velja za vsak načrt v tem brskalniku.
 
@@ -19,7 +19,7 @@ Vsi tvoji načrti se pozneje pojavijo na začetni strani s sličico predogleda. 
 
 ![Urejevalnik z označenimi deli: zgoraj orodna vrstica, levo orientacijska kocka in pod njo vrstica pogleda, ob njiju sporočilo stanja in seznam objektov, desno lastnosti izbrane oblike.](shot:editor-areas)
 
-- **Zgoraj** je **orodna vrstica**. Razvrščena je po opravilih: {{ui:editor.group.clipboard}}, {{ui:editor.group.history}}, {{ui:editor.group.shapes}}, {{ui:editor.group.visibility}}, {{ui:editor.group.combine}}, {{ui:editor.section.mirrorPattern}}, {{ui:editor.section.splitShape}}, {{ui:editor.section.edgesWalls}}, {{ui:editor.section.surface}}, {{ui:editor.group.arrange}}, {{ui:editor.group.print}} in {{ui:editor.group.file}}; {{ui:editor.group.help}} je nad njo v naslovni vrstici, hišica ob zavihkih pa vodi nazaj na začetno stran. Ko je okno za vse skupine preozko, se najmanj uporabljane zložijo v en gumb pod svojim imenom, pod katerim visi majhna puščica v barvi skupine: pokaži nanjo ali jo tapni in njena orodja se odprejo pod njo. Zložena skupina {{ui:editor.group.history}} je izjema: njen gumb je kar {{ui:editor.tool.undo}}, šele puščica pod njim odpre {{ui:editor.tool.redo}} in ostalo. Gumb {{ui:editor.group.shapes}} ima enako puščico: pustite miško na njej in knjižnica oblik se odpre; zapre se kmalu zatem, ko miška odide, razen če kliknete gumb, delate v knjižnici ali jo pripnete. Žebljiček zgoraj desno, levo od povečevalnega stekla, namesto tega drži vse skupine odprte. Ko z miško zapelješ čez ikono, se pokaže njeno ime, tudi pri sivi; {{ui:interactiveHelp.title}} (vprašaj pod {{ui:editor.group.help}} ali Shift+F1) s klikom razloži katero koli od njih in te pelje v njen del teh navodil. Kjer vidiš majhen vprašaj, na primer pri nastavitvah oblike, v knjižnici oblik ali v oknih orodij, te pelje naravnost v ustrezno poglavje teh navodil. Siva ikona pove tudi, na kaj čaka, na primer {{ui:editor.needs.oneBody}} ali {{ui:editor.needs.locked}}. Ne najdeš orodja? Pritisni [[Ctrl]]+[[K]] in vpiši njegovo ime; prazen načrt te na to opomni na dnu pogleda.
+- **Zgoraj** je **orodna vrstica**. Razvrščena je po opravilih: {{ui:editor.group.clipboard}}, {{ui:editor.group.history}}, {{ui:editor.group.shapes}}, {{ui:editor.group.visibility}}, {{ui:editor.group.combine}}, {{ui:editor.section.mirrorPattern}}, {{ui:editor.section.splitShape}}, {{ui:editor.section.edgesWalls}}, {{ui:editor.section.surface}}, {{ui:editor.group.arrange}}, {{ui:editor.group.print}} in {{ui:editor.group.file}}; {{ui:editor.group.help}} je nad njo v naslovni vrstici, hišica ob zavihkih pa vodi nazaj na začetno stran. Ko je okno za vse skupine preozko, se najmanj uporabljane zložijo v en gumb pod svojim imenom, pod katerim visi majhna puščica v barvi skupine: pokaži nanjo ali jo tapni in njena orodja se odprejo pod njo. Zložena skupina {{ui:editor.group.history}} je izjema: njen gumb je kar {{ui:editor.tool.undo}}, šele puščica pod njim odpre {{ui:editor.tool.redo}} in ostalo. Gumb {{ui:editor.group.shapes}} ima enako puščico: pusti miško na njej in knjižnica oblik se odpre; zapre se kmalu zatem, ko miška odide, razen če klikneš gumb, delaš v knjižnici ali jo pripneš. Žebljiček zgoraj desno, levo od povečevalnega stekla, namesto tega drži vse skupine odprte. Ko z miško zapelješ čez ikono, se pokaže njeno ime, tudi pri sivi; {{ui:interactiveHelp.title}} (vprašaj pod {{ui:editor.group.help}} ali Shift+F1) s klikom razloži katero koli od njih in te pelje v njen del teh navodil. Kjer vidiš majhen vprašaj, na primer pri nastavitvah oblike, v knjižnici oblik ali v oknih orodij, te pelje naravnost v ustrezno poglavje teh navodil. Siva ikona pove tudi, na kaj čaka, na primer {{ui:editor.needs.oneBody}} ali {{ui:editor.needs.locked}}. Ne najdeš orodja? Pritisni [[Ctrl]]+[[K]] in vpiši njegovo ime; prazen načrt te na to opomni na dnu pogleda.
 - **V sredini** je delovna ravnina. Tu postavljaš oblike, jih naravnaš in vidiš rezultat.
 - **Desno** se pokažejo **lastnosti** izbrane oblike: barva, mere, lega in vse drugo, kar oblika še ima. Vpisovanje številk je natančnejše od vlečenja.
 - **Levo** je vrstica pogleda z orientacijsko kocko nad njo. S tem se premikaš po prizoru, več o tem v poglavju [Pogled in delovna ravnina](chapter:pogled-in-delovna-ravnina).
@@ -30,7 +30,7 @@ Vsi tvoji načrti se pozneje pojavijo na začetni strani s sličico predogleda. 
 
 ## Gumbi okoli delovne površine
 
-Z miško se ustavite nad gumbom in videli boste njegovo ime. Če niste prepričani, kaj gumb naredi, kliknite v območju {{ui:editor.group.help}} na {{ui:interactiveHelp.title}} ([[Shift]]+[[F1]]) in nato na gumb. Tu so tisti, o katerih se najpogosteje sprašuje.
+Z miško se ustavi nad gumbom in videl boš njegovo ime. Če nisi prepričan, kaj gumb naredi, klikni v območju {{ui:editor.group.help}} na {{ui:interactiveHelp.title}} ([[Shift]]+[[F1]]) in nato na gumb. Tu so tisti, o katerih se najpogosteje sprašuje.
 
 ### Prilepi
 
@@ -54,15 +54,15 @@ Z miško se ustavite nad gumbom in videli boste njegovo ime. Če niste prepriča
 
 ### Preimenuj projekt
 
-{{ui:editor.renameProject}}: svinčnik ob imenu čisto na vrhu. Vpišite novo ime in pritisnite [[Enter]].
+{{ui:editor.renameProject}}: svinčnik ob imenu čisto na vrhu. Vpiši novo ime in pritisni [[Enter]].
 
 ### Ime projekta
 
-Ime projekta ({{ui:confirm.projectName}}) je čisto na vrhu. Kliknite nanj, vpišite in [[Enter]] ime obdrži.
+Ime projekta ({{ui:confirm.projectName}}) je čisto na vrhu. Klikni nanj, vpiši in [[Enter]] ime obdrži.
 
 ### Možnosti vidnosti
 
-{{ui:editor.visibilityOptions}}, puščica ob ikoni očesa, vsebuje, kar lahko prikažete ali skrijete: seznam objektov, vse skrito, opombe in previse tiska. Več v poglavju [Izbiranje in razporejanje](chapter:izbiranje-in-razporejanje).
+{{ui:editor.visibilityOptions}}, puščica ob ikoni očesa, vsebuje, kar lahko prikažeš ali skriješ: seznam objektov, vse skrito, opombe in previse tiska. Več v poglavju [Izbiranje in razporejanje](chapter:izbiranje-in-razporejanje).
 
 ### Skrij izbrano
 
@@ -70,7 +70,7 @@ Ime projekta ({{ui:confirm.projectName}}) je čisto na vrhu. Kliknite nanj, vpi�
 
 ### Išči ukaze
 
-{{ui:palette.open}}: vpišite, kar iščete, orodje, obliko ali nastavitev, in kliknite rezultat.
+{{ui:palette.open}}: vpiši, kar iščeš, orodje, obliko ali nastavitev, in klikni rezultat.
 
 ### Skrij vrstico pogleda
 
@@ -86,12 +86,12 @@ Stikalo **mm | in** ob {{ui:inspector.snapGrid}} spremeni enoto, mrežo plošče
 
 ### Noga okna
 
-Na dnu okna: {{ui:dashboard.sponsor}} vodi na stran, kjer lahko podprete projekt; {{ui:dashboard.userGuide}} odpre ta priročnik; {{ui:dashboard.forum}} vodi na mesto za vprašanja, zamisli in poročila o napakah (razprave na GitHubu, v nemščini forum drucktipps3d); {{ui:editor.bugReport}} naredi ZIP za poročilo o napaki; {{ui:dashboard.projectOnGitHub}} vodi do projekta na GitHubu, številka različice pa odpre opombe ob izdaji. Povezavi na podatke o ponudniku in na varstvo zasebnosti pripadata tistemu, ki upravlja kopijo layerlinga, ki jo uporabljate. Na začetni strani {{ui:dashboard.shortcutsLink}} odpre seznam bližnjic na tipkovnici, kolofon in pravilnik o zasebnosti pa sta v majhni vrstici spodaj, ob opombi o blagovni znamki.
+Na dnu okna: {{ui:dashboard.sponsor}} vodi na stran, kjer lahko podpreš projekt; {{ui:dashboard.userGuide}} odpre ta priročnik; {{ui:dashboard.forum}} vodi na mesto za vprašanja, zamisli in poročila o napakah (razprave na GitHubu, v nemščini forum drucktipps3d); {{ui:editor.bugReport}} naredi ZIP za poročilo o napaki; {{ui:dashboard.projectOnGitHub}} vodi do projekta na GitHubu, številka različice pa odpre opombe ob izdaji. Povezavi na podatke o ponudniku in na varstvo zasebnosti pripadata tistemu, ki upravlja kopijo layerlinga, ki jo uporabljaš. Na začetni strani {{ui:dashboard.shortcutsLink}} odpre seznam bližnjic na tipkovnici, kolofon in pravilnik o zasebnosti pa sta v majhni vrstici spodaj, ob opombi o blagovni znamki.
 
 ### Način osredotočenja
 
-Na majhnem zaslonu {{ui:focusMode.enter}} prepusti naslovno vrstico in nogo delu: vklopi ga gumb z dvema puščicama navzven zgoraj desno, [[Ctrl]]+[[Shift]]+[[F]] ali iskanje ukazov. Trak se pomakne navzgor, pogled pa sega do roba okna. Majhna vrstica pod trakom obdrži hišico za začetno stran, zavihka {{ui:editor.modeGeometry}} in {{ui:editor.modeSketch}}, lupo, nastavitve in gumb z dvema puščicama navznoter, ki način konča; vrstico za ročaj povlecite drugam, dvoklik na ročaj jo vrne. layerling si izbiro zapomni v tem brskalniku, in dokler brskalnik zapolnjuje cel zaslon (F11), sam preklopi v način osredotočenja.
-Vrstica prikazuje tudi ime projekta; s klikom nanj ga preimenujete, ne da bi zapustili način osredotočenja.
+Na majhnem zaslonu {{ui:focusMode.enter}} prepusti naslovno vrstico in nogo delu: vklopi ga gumb z dvema puščicama navzven zgoraj desno, [[Ctrl]]+[[Shift]]+[[F]] ali iskanje ukazov. Trak se pomakne navzgor, pogled pa sega do roba okna. Majhna vrstica pod trakom obdrži hišico za začetno stran, zavihka {{ui:editor.modeGeometry}} in {{ui:editor.modeSketch}}, lupo, nastavitve in gumb z dvema puščicama navznoter, ki način konča; vrstico za ročaj povleci drugam, dvoklik na ročaj jo vrne. layerling si izbiro zapomni v tem brskalniku, in dokler brskalnik zapolnjuje cel zaslon (F11), sam preklopi v način osredotočenja.
+Vrstica prikazuje tudi ime projekta; s klikom nanj ga preimenuješ, ne da bi zapustil način osredotočenja.
 
 ### Predogled in predstavitev
 
@@ -119,7 +119,7 @@ Natanko tako nastanejo izvrtine, utori in žepi. Poglavje [Telesa in luknje](cha
 
 Ko po posodobitvi spet odpreš layerling, ti kartica na začetni strani pokaže, kaj je prišlo zraven od tvojega zadnjega obiska: vsako različico od takrat, najnovejšo na vrhu. Če te dolgo ni bilo, se v kartici pomakni navzdol. Pod njo {{ui:whatsNew.earlier}} doda tudi različice izpred tvojega zadnjega obiska. Z {{ui:whatsNew.dismiss}} jo zapreš in ostane skrita do naslednje posodobitve. {{ui:whatsNew.footerLink}} v nogi začetne strani vedno znova pokaže zadnje novosti. V urejevalniku isti seznam odpre gumb {{ui:whatsNew.footerLink}} poleg {{ui:editor.guide}} zgoraj desno ali iskanje ukazov; ostane odprt ob tvojem modelu, medtem ko preizkušaš novosti. Brskalnik si zapomni nazadnje videno različico in nič o tebi ne zapusti brskalnika.
 
-Občasno je nad njo druga kartica: sporočilo avtorja layerlinga, na primer o premoru, ko odgovori trajajo dlje. Prikaže se le v dneh, za katere je namenjena, in {{ui:whatsNew.dismiss}} jo skrije.
+Občasno je nad njo druga kartica: sporočilo avtorja layerlinga, na primer o premoru, ko odgovori trajajo dlje. Prikaže se le v dneh, za katere je namenjena, in {{ui:announcement.hide}} jo skrije. Nekatera sporočila, na primer praznično voščilo, prve dni ostanejo na mestu in jih je mogoče skriti šele potem.
 
 Pri kopiji programa layerling na tvojem računalniku ali strežniku ima obvestilo »Na voljo je posodobitev« gumb {{ui:update.previewShow}}, ki našteje, kaj posodobitev prinaša, preden jo namestiš. Seznam se z GitHuba prenese šele, ko pritisneš gumb.
 
@@ -127,4 +127,4 @@ Pri kopiji programa layerling na tvojem računalniku ali strežniku ima obvestil
 
 Ko je tvoj del končan, klikni {{ui:editor.export}}, izberi STL ali 3MF in prenesi datoteko. Odpreš jo v svojem rezalniku, na primer v Bambu Studiu, PrusaSliceru, OrcaSliceru ali Curi. Kdor v nastavitvah izbere svoj tiskalnik, že med gradnjo vidi, ali del gre na tiskalno ploščo. Več o tem v poglavju [Tiskanje](chapter:tiskanje).
 
-> **Namig:** Če prihajaš iz Tinkercada, se boš hitro znašel: plošča, oblike, telesa in luknje, združevanje v skupine, poravnava in zrcaljenje delujejo skoraj enako. Novo so predvsem posnetje in zaokrožitev, izdolbljenje, navoji in skice. Prenesete lahko tudi svoje načrte iz Tinkercada, glejte [Datoteke, shranjevanje in deljenje](chapter:datoteke-in-shranjevanje).
+> **Namig:** Če prihajaš iz Tinkercada, se boš hitro znašel: plošča, oblike, telesa in luknje, združevanje v skupine, poravnava in zrcaljenje delujejo skoraj enako. Novo so predvsem posnetje in zaokrožitev, izdolbljenje, navoji in skice. Preneseš lahko tudi svoje načrte iz Tinkercada, glej [Datoteke, shranjevanje in deljenje](chapter:datoteke-in-shranjevanje).

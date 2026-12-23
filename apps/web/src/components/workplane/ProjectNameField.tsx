@@ -1,5 +1,6 @@
 "use client";
 
+import { sliceStartSafe } from "@/lib/exportNames";
 import { Pencil } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { markEscapeHandled } from "@/lib/escapeHandled";
@@ -37,7 +38,7 @@ export function ProjectNameField({
     return () => document.removeEventListener("pointerdown", finishEdit, true);
   }, []);
   const commit = (value: string) => {
-    const nextName = value.trim().slice(0, 80);
+    const nextName = sliceStartSafe(value.trim(), 80);
     if (!nextName) {
       setDraft(projectName);
       return;

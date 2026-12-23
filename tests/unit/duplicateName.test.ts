@@ -54,6 +54,16 @@ describe("the name of a copy", () => {
     expect(second).not.toBe(first);
   });
 
+  it("does not cut an emoji in half, so the next copy still sees the name as the server stored it", () => {
+    // 115 characters, the server's limit; the cut for " (copy)" falls inside the emoji.
+    const long = `${"H".repeat(107)}\u{1F600}${"H".repeat(6)}`;
+    const first = duplicateName(long, [], EN, 115);
+    expect(first).toBe(`${"H".repeat(107)} (copy)`);
+    // The way to the server: a lone surrogate would arrive as "\uFFFD".
+    const stored = new URLSearchParams(new URLSearchParams({ copyTo: first }).toString()).get("copyTo")!;
+    expect(duplicateName(long, [stored], EN, 115)).toBe(`${"H".repeat(106)} (copy 2)`);
+  });
+
   it("always returns a free name, however crowded the folder is", () => {
     const taken = ["Halter (copy)", ...Array.from({ length: 40 }, (_unused, index) => `Halter (copy ${index + 2})`)];
     const name = duplicateName("Halter", taken, EN);

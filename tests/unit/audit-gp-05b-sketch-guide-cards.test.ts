@@ -1,9 +1,9 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { TRANSLATED_LANGUAGES } from "./everyLanguage.fixtures";
 
 const guideRoot = join(__dirname, "..", "..", "docs", "guide");
-const LANGUAGES = ["cs", "da", "es", "fr", "hu", "it", "nl", "ru", "sl", "uk", "zh-cn", "zh-tw"] as const;
 
 function readChapter07(language: string): string {
   const dir = join(guideRoot, language);
@@ -43,11 +43,11 @@ describe("audit gp-05b: chapter 07 sketches guide parity", () => {
   const expectedUiKeys = uiKeys(english);
   const expectedShots = shots(english);
 
-  it("matches English headings count, card count, icons, UI keys and shots in all 11 languages", () => {
+  it("matches English headings count, card count, icons, UI keys and shots in every language", () => {
     expect(expectedHeadings.length).toBe(22);
     expect(expectedCards).toBe(44);
 
-    for (const language of LANGUAGES) {
+    for (const language of TRANSLATED_LANGUAGES) {
       const content = readChapter07(language);
       expect(headingLevels(content), `${language} headings`).toEqual(expectedHeadings);
       expect(cardMarkers(content), `${language} ::: card markers`).toBe(expectedCards);

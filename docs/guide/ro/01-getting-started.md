@@ -119,7 +119,7 @@ Așa se fac alezajele, canalele și buzunarele. Capitolul [Corpuri și găuri](c
 
 Când deschizi din nou layerling după o actualizare, un card de pe pagina de start enumeră ce s-a adăugat de la ultima ta vizită: fiecare versiune de atunci, cea mai nouă prima. După o lungă absență derulezi în jos în interiorul cardului. Sub ele, {{ui:whatsNew.earlier}} adaugă și versiunile dinainte de ultima ta vizită. Închide-l cu {{ui:whatsNew.dismiss}} și rămâne închis până la următoarea actualizare. {{ui:whatsNew.footerLink}} din subsolul paginii de start arată din nou ultimele adăugiri oricând. În editor, butonul {{ui:whatsNew.footerLink}} de lângă {{ui:editor.guide}} din dreapta sus, sau căutarea de comenzi, deschide aceeași listă; rămâne deschisă lângă proiectul tău cât timp încerci noutățile. Browserul ține minte ultima versiune pe care ai văzut-o, iar nimic despre tine nu pleacă din el.
 
-Din când în când, deasupra lui apare un al doilea card: o înștiințare de la autorul layerling, de exemplu despre o pauză în care răspunsurile vin mai încet. Se arată doar în zilele pentru care este menită, iar {{ui:whatsNew.dismiss}} o dă la o parte.
+Din când în când, deasupra lui apare un al doilea card: o înștiințare de la autorul layerling, de exemplu despre o pauză în care răspunsurile vin mai încet. Se arată doar în zilele pentru care este menită, iar {{ui:announcement.hide}} o dă la o parte. Unele, cum ar fi o urare de sărbători, rămân afișate în primele zile și pot fi ascunse abia după aceea.
 
 Pe o copie de layerling de pe propriul calculator sau server, înștiințarea „Update available” are un buton, {{ui:update.previewShow}}, care enumeră ce aduce actualizarea înainte să o instalezi. Lista este preluată de pe GitHub doar când apeși butonul.
 

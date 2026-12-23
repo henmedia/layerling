@@ -1,3 +1,4 @@
+import { sliceStartSafe } from "@/lib/exportNames";
 import { CUSTOM_SHAPE_FOLDER_DEPTH, joinFolderPath } from "@/lib/customShapeFolders";
 import { SHARED_PROJECTS_ENDPOINT } from "@/lib/sharedProjectsEndpoint";
 
@@ -55,7 +56,7 @@ async function failure(response: Response, fallback: string) {
 export function customShapeFileName(name: string) {
   // Dots and spaces in front both go, and a space the cut leaves at the end, as the server takes the name
   // (Antigravity round 35): otherwise ". Halter" was " Halter.lyl" here and "Halter.lyl" there.
-  const base = name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, "-").replace(/\s+/g, " ").trim().replace(/^[.\s]+/, "").slice(0, 100).trim() || "Shape";
+  const base = sliceStartSafe(name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, "-").replace(/\s+/g, " ").trim().replace(/^[.\s]+/, ""), 100).trim() || "Shape";
   return `${base}.lyl`;
 }
 

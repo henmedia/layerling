@@ -1,3 +1,5 @@
+import { sliceStartSafe } from "@/lib/exportNames";
+
 /*
  * The rules of the automatic backups, without the browser storage they act on, so they can be tested on their own:
  * the settings, which backups go when there are too many, the names of the copies in a backup folder, and when the
@@ -130,7 +132,7 @@ export function backupStamp(date: Date) {
 /** A design's name as the start of a file name: without characters Windows or macOS refuse, never empty. */
 export function backupNameStem(name: string) {
   const stem = name.replace(/\.(lyl|skf)$/i, "").replace(/[\\/:*?"<>|\u0000-\u001f]+/g, "_").replace(/\s+/g, " ").trim().replace(/[. ]+$/, "");
-  return stem.slice(0, 120) || "layerling";
+  return sliceStartSafe(stem, 120) || "layerling";
 }
 
 /** The copy in the backup folder: "Name 2026-11-11 20-31-05.lyl", a snapshot with " auto" before the ending. */

@@ -6,6 +6,7 @@ import {
   announcementsFileUrl,
   bundledAnnouncementList,
   fetchAnnouncements,
+  isDismissibleAt,
   parseAnnouncements,
 } from "@/lib/announcements";
 import bundledFile from "@/lib/announcements.json";
@@ -49,6 +50,31 @@ describe("parseAnnouncements", () => {
     });
     expect(list[0].dismissible).toBe(false);
     expect(list[1]).not.toHaveProperty("dismissible");
+  });
+
+  it("keeps the day from which a fixed one can be hidden, and drops one that is no date or not needed", () => {
+    const fixed = { ...entry("fixed", "2026-12-22T00:00:00+01:00", "2027-01-01T00:00:00+01:00"), dismissible: false };
+    const list = parseAnnouncements({
+      announcements: [
+        { ...fixed, dismissibleFrom: "2026-12-26T00:00:00+01:00" },
+        { ...fixed, dismissibleFrom: "soon" },
+        { ...fixed, dismissible: true, dismissibleFrom: "2026-12-26T00:00:00+01:00" },
+      ],
+    });
+    expect(list.map((item) => item.dismissibleFrom)).toEqual(["2026-12-26T00:00:00+01:00", undefined, undefined]);
+    const before = Date.parse("2026-12-25T23:59:59+01:00");
+    const from = Date.parse("2026-12-26T00:00:00+01:00");
+    expect(list.map((item) => isDismissibleAt(item, before))).toEqual([false, false, true]);
+    expect(list.map((item) => isDismissibleAt(item, from))).toEqual([true, false, true]);
+  });
+
+  it("a day from which a built-in one can be hidden lies within its window, and stays fixed for older copies", () => {
+    for (const item of bundledFile.announcements as { from: string; until: string; dismissible?: boolean; dismissibleFrom?: string }[]) {
+      if (!item.dismissibleFrom) continue;
+      expect(item.dismissible).toBe(false);
+      expect(Date.parse(item.dismissibleFrom)).toBeGreaterThan(Date.parse(item.from));
+      expect(Date.parse(item.dismissibleFrom)).toBeLessThan(Date.parse(item.until));
+    }
   });
 });
 

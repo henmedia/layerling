@@ -47,7 +47,8 @@ describe("4: server cards wait for the working copy's save or rename", () => {
     ["const takeSharedProjectIntoBrowser = useCallback(", "const saveActiveProjectToShared"],
   ])("%s", (from, to) => {
     const action = slice(page, from, to);
-    expect(action).toContain("await settledSharedCard(sharedProject)");
+    // The two that take the file over read it in the working copy's queue, which waits the same way first.
+    expect(action).toMatch(/await (settledSharedCard\(sharedProject\)|readSharedInTurn\(sharedProject, read\))/);
     expect(action).not.toMatch(/storeQuery\([^)]*sharedProject\.fileName\)/);
     expect(action).not.toContain("\"If-Match\": `\"${sharedProject.revision}\"`");
   });

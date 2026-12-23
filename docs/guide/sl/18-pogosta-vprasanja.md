@@ -16,7 +16,7 @@ Več: [Kje ležijo tvoji načrti](chapter:datoteke-in-shranjevanje#kje-lezijo-tv
 
 ### Mojih načrtov ni več. Kaj se je zgodilo?
 
-Načrti so shranjeni v enem brskalniku na enem računalniku. Izginejo, če se podatki brskalnika za to stran izbrišejo, in v drugem brskalniku ali na drugem računalniku jih ne vidiš. Chrome to naredi ob vsakem zaprtju vseh oken, tudi v nameščeni aplikaciji, če je nastavljen, da ob zaprtju izbriše podatke spletnih mest; to izklopiš v `chrome://settings/content/siteData`. Takrat se tudi tema in ostale nastavitve vrnejo na privzete. Safari na Macu, iPhonu in iPadu izbriše podatke strani po sedmih dneh brez obiska, razen če je layerling nameščen kot aplikacija. Če imaš varnostno kopijo, jih {{ui:dashboard.restoreBackup}} na začetni strani vrne skupaj z mapami in slikami. Če je kartica načrta še tam, njegova vsebina pa je izginila, ga layerling ne odpre praznega, da se čezenj nič ne shrani; vrnite ga z {{ui:dashboard.restoreBackup}} ali {{ui:backups.title}}. Če so načrti izgubili vsebino, jih {{ui:dashboard.backupAll}} našteje pred varnostnim kopiranjem, mapa varnostnih kopij pa ostane, kakršna je, da starejša kopija, ki jih še vsebuje, ni prepisana.
+Načrti so shranjeni v enem brskalniku na enem računalniku. Izginejo, če se podatki brskalnika za to stran izbrišejo, in v drugem brskalniku ali na drugem računalniku jih ne vidiš. Chrome to naredi ob vsakem zaprtju vseh oken, tudi v nameščeni aplikaciji, če je nastavljen, da ob zaprtju izbriše podatke spletnih mest; to izklopiš v `chrome://settings/content/siteData`. Takrat se tudi tema in ostale nastavitve vrnejo na privzete. Safari na Macu, iPhonu in iPadu izbriše podatke strani po sedmih dneh brez obiska, razen če je layerling nameščen kot aplikacija. Če imaš varnostno kopijo, jih {{ui:dashboard.restoreBackup}} na začetni strani vrne skupaj z mapami in slikami. Če je kartica načrta še tam, njegova vsebina pa je izginila, ga layerling ne odpre praznega, da se čezenj nič ne shrani; vrni ga z {{ui:dashboard.restoreBackup}} ali {{ui:backups.title}}. Če so načrti izgubili vsebino, jih {{ui:dashboard.backupAll}} našteje pred varnostnim kopiranjem, mapa varnostnih kopij pa ostane, kakršna je, da starejša kopija, ki jih še vsebuje, ni prepisana.
 
 Več: [Vaši projekti, vaša varnostna kopija](chapter:datoteke-in-shranjevanje#vasi-projekti-vasa-varnostna-kopija)
 
@@ -28,7 +28,7 @@ Več: [Prejšnje različice](chapter:datoteke-in-shranjevanje#prejsnje-razlicice
 
 ### Kako na iPhonu ali iPadu shranim varnostno kopijo v mapo?
 
-Na iPhonu in iPadu {{ui:dashboard.backupAll}} preda datoteko ZIP meniju za deljenje. Tam izberite »Shrani v Datoteke« in mapo, na primer na iPadu ali v iCloud Drive. Če pakiranje traja dlje, meni odpre šele dotik gumba {{ui:status.backupShareNow}} v sporočilu, ker Safari za to zahteva svež dotik. Če meni zaprete brez shranjevanja, sporočilo ponudi {{ui:status.saveAsDownload}}. Pri prenosu Safari vpraša, ali naj datoteko prenese »na layerling.com«; mišljeno je: z layerling.com.
+Na iPhonu in iPadu {{ui:dashboard.backupAll}} preda datoteko ZIP meniju za deljenje. Tam izberi »Shrani v Datoteke« in mapo, na primer na iPadu ali v iCloud Drive. Če pakiranje traja dlje, meni odpre šele dotik gumba {{ui:status.backupShareNow}} v sporočilu, ker Safari za to zahteva svež dotik. Če meni zapreš brez shranjevanja, sporočilo ponudi {{ui:status.saveAsDownload}}. Pri prenosu Safari vpraša, ali naj datoteko prenese »na layerling.com«; mišljeno je: z layerling.com.
 
 Več: [Varnostno kopiranje in deljenje](chapter:datoteke-in-shranjevanje#varnostno-kopiranje-in-deljenje)
 
@@ -40,13 +40,13 @@ Več: [Varnostno kopiranje in deljenje](chapter:datoteke-in-shranjevanje#varnost
 
 ### Katere varnostne datoteke ZIP moram obdržati?
 
-Vsak ZIP iz {{ui:dashboard.backupAll}} vsebuje vse načrte tega brskalnika v tistem trenutku, z njihovimi mapami in vašimi lastnimi oblikami, zato najnovejši sam povrne vse. Starejše datoteke ZIP potrebujete le za načrt, ki ste ga medtem izbrisali, ali za starejše stanje načrta. Obdržati zadnjih nekaj in eno na mesec je povsem dovolj.
+Vsak ZIP iz {{ui:dashboard.backupAll}} vsebuje vse načrte tega brskalnika v tistem trenutku, z njihovimi mapami in tvojimi lastnimi oblikami, zato najnovejši sam povrne vse. Starejše datoteke ZIP potrebuješ le za načrt, ki si ga medtem izbrisal, ali za starejše stanje načrta. Obdržati zadnjih nekaj in eno na mesec je povsem dovolj.
 
 Več: [Varnostno kopiranje in deljenje](chapter:datoteke-in-shranjevanje#varnostno-kopiranje-in-deljenje)
 
 ### Kako prenesem načrt na drug računalnik ali v drug brskalnik?
 
-V oknu za izvoz ga shrani kot datoteko .lyl in to datoteko na drugem računalniku odpri z začetne strani. Za vse načrte naenkrat uporabi tukaj {{ui:dashboard.backupAll}} in tam {{ui:dashboard.restoreBackup}}; načrti, ki so že tam, se ne dodajo še enkrat. Če ima kopija novejšo različico zasnove, ki je že tu, boste vprašani: {{ui:backupDiffers.replace}} ali {{ui:backupDiffers.copy}}. Tako ostaneta dva računalnika usklajena: na enem {{ui:dashboard.backupAll}}, na drugem {{ui:dashboard.restoreBackup}}.
+V oknu za izvoz ga shrani kot datoteko .lyl in to datoteko na drugem računalniku odpri z začetne strani. Za vse načrte naenkrat uporabi tukaj {{ui:dashboard.backupAll}} in tam {{ui:dashboard.restoreBackup}}; načrti, ki so že tam, se ne dodajo še enkrat. Če ima kopija novejšo različico zasnove, ki je že tu, boš vprašan: {{ui:backupDiffers.replace}} ali {{ui:backupDiffers.copy}}. Tako ostaneta dva računalnika usklajena: na enem {{ui:dashboard.backupAll}}, na drugem {{ui:dashboard.restoreBackup}}.
 
 Več: [Varnostno kopiranje in deljenje](chapter:datoteke-in-shranjevanje#varnostno-kopiranje-in-deljenje)
 
@@ -58,13 +58,13 @@ Več: [Vaši projekti, vaša varnostna kopija](chapter:datoteke-in-shranjevanje#
 
 ### Moje nastavitve ne ostanejo za nove načrte. Kaj naj naredim?
 
-Spremembe v oknu nastavitev veljajo za odprt načrt. Da se z njimi začne vsak nov načrt in vsaka odprta datoteka STL ali 3MF, pritisnite {{ui:workspace.makeDefault}} na dnu okna nastavitev; gumb nato pokaže {{ui:workspace.defaultSaved}}. {{ui:inspector.saveDefaults}} v lastnostih oblike si zapomni le velikost, nastavitve in barvo te vrste oblike. Datoteka .lyl prinese svoje nastavitve; {{ui:workspace.useMyDefault}} takemu načrtu da vaše. Na layerling.com je privzeto shranjeno v shrambi brskalnika, zato ga brisanje podatkov brskalnika, tudi ob zapiranju, odstrani.
+Spremembe v oknu nastavitev veljajo za odprt načrt. Da se z njimi začne vsak nov načrt in vsaka odprta datoteka STL ali 3MF, pritisni {{ui:workspace.makeDefault}} na dnu okna nastavitev; gumb nato pokaže {{ui:workspace.defaultSaved}}. {{ui:inspector.saveDefaults}} v lastnostih oblike si zapomni le velikost, nastavitve in barvo te vrste oblike. Datoteka .lyl prinese svoje nastavitve; {{ui:workspace.useMyDefault}} takemu načrtu da tvoje. Na layerling.com je privzeto shranjeno v shrambi brskalnika, zato ga brisanje podatkov brskalnika, tudi ob zapiranju, odstrani.
 
 Več: [Okno nastavitev](chapter:pogled-in-delovna-ravnina#okno-nastavitev)
 
 ### Kako dele znova uporabim v drugih načrtih?
 
-Del, ki ga želite v veliko načrtov, shranite med {{ui:myShapes.title}}: izberite ga, odprite knjižnico oblik in kliknite {{ui:myShapes.saveSelection}}. Nato ga v kateri koli načrt vstavite s klikom ali z vlečenjem. Če naj izbrani deli raje postanejo samostojen načrt, iz katerega začnete nekaj novega, uporabite {{ui:newFromSelection.command}}; odprti načrt ostane, kakršen je.
+Del, ki ga želiš v veliko načrtov, shrani med {{ui:myShapes.title}}: izberi ga, odpri knjižnico oblik in klikni {{ui:myShapes.saveSelection}}. Nato ga v kateri koli načrt vstaviš s klikom ali z vlečenjem. Če naj izbrani deli raje postanejo samostojen načrt, iz katerega začneš nekaj novega, uporabi {{ui:newFromSelection.command}}; odprti načrt ostane, kakršen je.
 
 Več: [Oblike po meri](chapter:oblike#oblike-po-meri), [Nov načrt iz izbora](chapter:oblike#nov-nacrt-iz-izbora)
 
@@ -220,7 +220,7 @@ Več: [Vaši projekti, vaša varnostna kopija](chapter:datoteke-in-shranjevanje#
 
 ### Načrt se ne shrani, čeprav je shramba skoraj prazna. Kaj zdaj?
 
-Potem je shramba brskalnika za layerling.com verjetno poškodovana: zavrne vsako pisanje, čeprav je prostor, in ne pomaga ne brisanje načrtov ne posodobitev. Najprej si shrani načrte: tega z izvozom v .lyl, ostale z {{ui:dashboard.backupAll}} na začetni strani. Nato v nastavitvah brskalnika izbriši podatke spletnega mesta layerling.com (v Chromu pod `chrome://settings/content/all`; to velja tudi za nameščeno aplikacijo), znova odpri layerling in vse vrni z {{ui:dashboard.restoreBackup}}. Če se sporočilo vrne, preveri, koliko prostora je še prostega na disku. Rdeče obvestilo lahko s puščico zgoraj desno skrčite v majhen trak in ga premaknete za naslovno vrstico.
+Potem je shramba brskalnika za layerling.com verjetno poškodovana: zavrne vsako pisanje, čeprav je prostor, in ne pomaga ne brisanje načrtov ne posodobitev. Najprej si shrani načrte: tega z izvozom v .lyl, ostale z {{ui:dashboard.backupAll}} na začetni strani. Nato v nastavitvah brskalnika izbriši podatke spletnega mesta layerling.com (v Chromu pod `chrome://settings/content/all`; to velja tudi za nameščeno aplikacijo), znova odpri layerling in vse vrni z {{ui:dashboard.restoreBackup}}. Če se sporočilo vrne, preveri, koliko prostora je še prostega na disku. Rdeče obvestilo lahko s puščico zgoraj desno skrčiš v majhen trak in ga premakneš za naslovno vrstico.
 
 Več: [Vaši projekti, vaša varnostna kopija](chapter:datoteke-in-shranjevanje#vasi-projekti-vasa-varnostna-kopija)
 
@@ -288,7 +288,7 @@ Več: [Uvoz](chapter:datoteke-in-shranjevanje#uvoz)
 
 ### Kako dobim obris ali silhueto večbarvnega SVG?
 
-Večbarvni SVG pride kot eno telo za vsako barvo, zato njegovega polnila ni mogoče nastaviti vsem hkrati. Izberite vse njegove dele in kliknite {{ui:camera.sketchFromOutline}} v vrstici pogleda: njihov skupni obris, gledan od zgoraj, postane nova skica, {{ui:sketch.finishSketch}} pa iz nje naredi telo. V njegovih lastnostih {{ui:prop.sketchSilhouette}} izpusti luknje, {{ui:prop.sketchFill}} {{ui:prop.sketchFill.outside}} pa iz njega naredi zunanjo črto. Barvni deli ostanejo, kot so.
+Večbarvni SVG pride kot eno telo za vsako barvo, zato njegovega polnila ni mogoče nastaviti vsem hkrati. Izberi vse njegove dele in klikni {{ui:camera.sketchFromOutline}} v vrstici pogleda: njihov skupni obris, gledan od zgoraj, postane nova skica, {{ui:sketch.finishSketch}} pa iz nje naredi telo. V njegovih lastnostih {{ui:prop.sketchSilhouette}} izpusti luknje, {{ui:prop.sketchFill}} {{ui:prop.sketchFill.outside}} pa iz njega naredi zunanjo črto. Barvni deli ostanejo, kot so.
 
 Več: [Polnilo in silhueta](chapter:skice#fill-and-silhouette)
 
@@ -310,7 +310,7 @@ Več: [Posnetje in zaokrožitev robov](chapter:robovi-in-izdolbljenje#posnetje-i
 
 Večinoma je za to mesto prevelika: segla bi v sosednje ploskve ali pa se rob krivi tesneje, kot je polmer. Pogosto zadošča milimeter ali dva manj, pri ostrih kotih pa zaokrožitev potrebuje več prostora, kot bi sklepal po polmeru. Če robov ni mogoče zaokrožiti skupaj, jih vzemi manj naenkrat; rob, ki je v napoto, je narisan rdeče. {{ui:edge.findLargest}} poišče velikost namesto tebe.
 
-Za zunanje robove obstaja tudi obvoz: izdelajte preprosto obliko z enakim obrisom in merami, na primer škatlo ali kapsulo, ji posnemite ali zaoblite robove, jo položite natančno čez svoj del, izberite oba in kliknite {{ui:editor.tool.intersect}}. Ostane le tisto, kar imata skupnega, zato vaš del dobi enake robove. Na ta način je mogoče material le odvzemati.
+Za zunanje robove obstaja tudi obvoz: izdelaj preprosto obliko z enakim obrisom in merami, na primer škatlo ali kapsulo, ji posnemi ali zaobli robove, jo položi natančno čez svoj del, izberi oba in klikni {{ui:editor.tool.intersect}}. Ostane le tisto, kar imata skupnega, zato tvoj del dobi enake robove. Na ta način je mogoče material le odvzemati.
 
 Več: [Posnetje in zaokrožitev robov](chapter:robovi-in-izdolbljenje#posnetje-in-zaokrozitev-robov)
 
@@ -392,13 +392,13 @@ Več: [Pogled nazaj: pogled zgodovine](chapter:izbiranje-in-razporejanje#pogled-
 
 ### Kako postavim luknjo na sredino trikotnika?
 
-{{ui:editor.tool.align}} že centrira tristrani {{ui:shape.polygon}} na njegovo naravno geometrijsko središče — točko, ki je enako oddaljena od vseh treh oglišč in kamor sodi gred ali vijak. Luknjo centrirajte z {{ui:editor.tool.align}} od leve proti desni in od spredaj nazaj, pa bo sedela natanko na sredini brez dodatnega premika. Vse tri stranice oblike {{ui:shape.polygon}} so enake, ko je {{ui:prop.length}} enaka {{ui:prop.width}}, pomnoženi z 0,866: pri širini 30 mm je dolžina 25,98 mm.
+{{ui:editor.tool.align}} že centrira tristrani {{ui:shape.polygon}} na njegovo naravno geometrijsko središče — točko, ki je enako oddaljena od vseh treh oglišč in kamor sodi gred ali vijak. Luknjo centriraj z {{ui:editor.tool.align}} od leve proti desni in od spredaj nazaj, pa bo sedela natanko na sredini brez dodatnega premika. Vse tri stranice oblike {{ui:shape.polygon}} so enake, ko je {{ui:prop.length}} enaka {{ui:prop.width}}, pomnoženi z 0,866: pri širini 30 mm je dolžina 25,98 mm.
 
 Več: [Postavljanje in nastavljanje oblik](chapter:oblike#dodaj-obliko)
 
 ### Zakaj so črte moje skice tanke in črtkane in zakaj iz njih ne nastane telo?
 
-V skupini {{ui:sketch.group.draw}} je vklopljeno {{ui:sketch.construction}}: nove črte so takrat pomožne, narisane tanko in črtkano, in nikoli niso del telesa. Izklopite to z gumbom ali s tipko [[6]] (dokler ne rišete črte). Že narisana črta spet postane navadna, ko jo kliknete in izberete {{ui:sketch.makeSolid}}; za več črt jih najprej obkrožite z okvirjem z orodjem {{ui:sketch.select}}. Nato zaprite obris in kliknite {{ui:sketch.finishSketch}}.
+V skupini {{ui:sketch.group.draw}} je vklopljeno {{ui:sketch.construction}}: nove črte so takrat pomožne, narisane tanko in črtkano, in nikoli niso del telesa. Izklopi to z gumbom ali s tipko [[6]] (dokler ne rišeš črte). Že narisana črta spet postane navadna, ko jo klikneš in izbereš {{ui:sketch.makeSolid}}; za več črt jih najprej obkroži z okvirjem z orodjem {{ui:sketch.select}}. Nato zapri obris in klikni {{ui:sketch.finishSketch}}.
 
 Več: [Pomožne črte](chapter:skice#pomozne-crte)
 
@@ -410,7 +410,7 @@ Več: [Iz tega narediti telo](chapter:skice#iz-tega-narediti-telo)
 
 ### Kako naredim rob okoli imena, kot zamik v LightBurnu?
 
-Izberite besedilo in na vrhu njegovih nastavitev kliknite {{ui:nameTag.makeLayers}}: črke ostanejo zgoraj, pod njimi pa so širše plasti v svojih barvah. Nastavite, koliko vsaka plast sega čez črke, plasti odstranite z **–**, za podlago brez odprtin označite {{ui:nameTag.noHoles}} in po potrebi dodajte {{ui:nameTag.keyring}}. Pri drugih telesih {{ui:editor.tool.offset}} z označeno možnostjo {{ui:offset.sideways}} poveča samo obris, višina pa ostane.
+Izberi besedilo in na vrhu njegovih nastavitev klikni {{ui:nameTag.makeLayers}}: črke ostanejo zgoraj, pod njimi pa so širše plasti v svojih barvah. Nastavi, koliko vsaka plast sega čez črke, plasti odstrani z **–**, za podlago brez odprtin označi {{ui:nameTag.noHoles}} in po potrebi dodaj {{ui:nameTag.keyring}}. Pri drugih telesih {{ui:editor.tool.offset}} z označeno možnostjo {{ui:offset.sideways}} poveča samo obris, višina pa ostane.
 
 Več: [Plasti in napisi z imenom](chapter:besedilo#plasti-in-napisi-z-imenom)
 
@@ -446,7 +446,7 @@ Več: [Prehod](chapter:navoji-in-mehanika#prehod)
 
 ### Kako spremenim besedilo, potem ko sem ga ovil okoli valja?
 
-Pri ovijanju se besedilo spremeni v mrežo: njegove nastavitve besedila izginejo in ga ni več mogoče urejati. Ovijanje razveljavite z {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), spremenite ploščato besedilo in ga znova ovijte z istim premerom; pogled zgodovine omogoča pogled še dlje nazaj. Za vsak primer pred ovijanjem podvojite ploščato besedilo in skrijte kopijo: tako se vedno lahko vrnete k njemu.
+Pri ovijanju se besedilo spremeni v mrežo: njegove nastavitve besedila izginejo in ga ni več mogoče urejati. Ovijanje razveljavi z {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), spremeni ploščato besedilo in ga znova ovij z istim premerom; pogled zgodovine omogoča pogled še dlje nazaj. Za vsak primer pred ovijanjem podvoji ploščato besedilo in skrij kopijo: tako se vedno lahko vrneš k njemu.
 
 Več: [Ovijanje okoli valja](chapter:oblike#ovijanje-okoli-valja)
 
@@ -458,7 +458,7 @@ Več: [Seznam objektov](chapter:izbiranje-in-razporejanje#the-object-list)
 
 ### Kako v polje za mero vnesem enoto ali odstotek?
 
-Vsako polje za dolžino sprejme enoto za številom (`mm`, `cm`, `m`, `in` ali `"`, `ft` ali `'`, `stud`) in jo pretvori v enoto polja – vključno s palčnimi ulomki (`1 5/8 in`), več enotami (`1 ft 2 in`) in vsotami (`1 in + 3 mm`). Pri širini, dolžini, višini in premeru odstotek velja od trenutne vrednosti: `50%` jo prepolovi, `110%` doda desetino, deluje tudi `(40+10)%`. Vsota z znakom za odstotek, kot je `10+10%`, ostane neupoštevana, ker lahko pomeni 10,1 ali 11 – namesto tega vnesite `110%` ali `10*1.1`.
+Vsako polje za dolžino sprejme enoto za številom (`mm`, `cm`, `m`, `in` ali `"`, `ft` ali `'`, `stud`) in jo pretvori v enoto polja – vključno s palčnimi ulomki (`1 5/8 in`), več enotami (`1 ft 2 in`) in vsotami (`1 in + 3 mm`). Pri širini, dolžini, višini in premeru odstotek velja od trenutne vrednosti: `50%` jo prepolovi, `110%` doda desetino, deluje tudi `(40+10)%`. Vsota z znakom za odstotek, kot je `10+10%`, ostane neupoštevana, ker lahko pomeni 10,1 ali 11 – namesto tega vnesi `110%` ali `10*1.1`.
 
 Več: [Oblike](chapter:oblike#nastavitve-oblike)
 
@@ -478,7 +478,7 @@ Več: [Izvoz](chapter:datoteke-in-shranjevanje#izvoz)
 
 ### Zakaj je moj STL desetkrat prevelik ali premajhen?
 
-Datoteka STL nima enote, samo številke. layerling jih zapiše v milimetrih. Program, ki jih bere kot centimetre, pokaže model desetkrat prevelik. Ob uvozu vanj izberite milimetre ali izvozite 3MF, ki navede enoto. Če je prevelik tudi 3MF, preverite enoto v layerlingu: pri {{ui:scale.centimeters}} v {{ui:workspace.title}} pomeni 10 torej 100 mm. Če program prebere števila kot palce, je model 25,4-krat prevelik: del, visok 3,5 palca (88,9 mm), pride kot približno 90 palcev. Tudi tam izberite milimetre.
+Datoteka STL nima enote, samo številke. layerling jih zapiše v milimetrih. Program, ki jih bere kot centimetre, pokaže model desetkrat prevelik. Ob uvozu vanj izberi milimetre ali izvozi 3MF, ki navede enoto. Če je prevelik tudi 3MF, preveri enoto v layerlingu: pri {{ui:scale.centimeters}} v {{ui:workspace.title}} pomeni 10 torej 100 mm. Če program prebere števila kot palce, je model 25,4-krat prevelik: del, visok 3,5 palca (88,9 mm), pride kot približno 90 palcev. Tudi tam izberi milimetre.
 
 Več: [Izvoz](chapter:datoteke-in-shranjevanje#izvoz)
 
@@ -494,7 +494,7 @@ Izvozi 3MF. Vsako telo ohrani svojo barvo, telo, pobarvano z več barvami, pa im
 Kateri koli drugi dve barvi združiš pod {{ui:export.colors.combine}}: izberi barvo, ki izgine, in tisto, v katero se spremeni. Tako izgine tudi barva, ki si jo skoraj povsod prebarval, a so njeni zadnji ostanki še vedno postali svoj filament.
 Uvažaš 3MF v projekt Bambu Studia, ki je že odprt? Potem Bambu Studio obdrži filamente projekta in pobarvane ploskve barva s številkami iz datoteke: roza, ki je v datoteki filament 2, pride na filament 2 projekta. Zato v oknu za izvoz za vsako barvo izberi številko filamenta, na katerem je v tvojem tiskalniku. Model si te številke zapomni; številka, ki je nima nobena barva, postane v datoteki neuporabljen filament, {{ui:export.colors.renumber}} pa barve vrne v njihov vrstni red.
 
-Če vaš rezalnik, na primer Creality Print, ne prevzame barv ločenih teles, izberite vse dele, kliknite {{ui:editor.tool.group}}, vklopite {{ui:inspector.multicolor}} ([[Shift+M]]) in znova izvozite v 3MF. Če so ploske barvne plasti ena na drugi, jih raje pustite kot ločena telesa ali sveženj: pri skupini lahko barva v rezalniku prodre v plasti pod njimi.
+Če tvoj rezalnik, na primer Creality Print, ne prevzame barv ločenih teles, izberi vse dele, klikni {{ui:editor.tool.group}}, vklopi {{ui:inspector.multicolor}} ([[Shift+M]]) in znova izvozi v 3MF. Če so ploske barvne plasti ena na drugi, jih raje pusti kot ločena telesa ali sveženj: pri skupini lahko barva v rezalniku prodre v plasti pod njimi.
 
 Več: [Barvanje v več barvah](chapter:oblike#barvanje-v-vec-barvah)
 
@@ -536,7 +536,7 @@ Več: [Lastno upravljanje](chapter:offline-in-namestitev#lastno-upravljanje)
 
 ### Ali lahko layerling uporabljam pri pouku v šolskem razredu?
 
-Da. Na layerling.com ali v nameščeni aplikaciji za delo brez povezave razred začne brez računov in brez prijave; {{ui:workspace.simpleMode}} (`?mode=simple`) zoži orodno vrstico za mlajše učence, {{ui:workspace.classicLook}} se ujema z mrežo in osvetlitvijo iz Tinkercada, začetne datoteke `.lyl` pa lahko vsebujejo postopne [opombe](chapter:merjenje-in-opombe#opombe) in [{{ui:editor.attachments}}](chapter:datoteke-in-shranjevanje#priloge). Če layerling gostite sami v šolskem omrežju ali na strežniku v oblaku, `LAYERLING_SHARED_PROJECTS_DIR` skupaj z `LAYERLING_NEW_DESIGNS_ON_SERVER=always` ohrani vse načrte na strežniku, učenci lahko predloge odpirajo prek {{ui:dashboard.openCopy}}, `LAYERLING_USER_HEADER` za Basic Auth ali šolskim SSO pa vsakega učenca loči v lastno mapo `.users/<user>/` na strežniku.
+Da. Na layerling.com ali v nameščeni aplikaciji za delo brez povezave razred začne brez računov in brez prijave; {{ui:workspace.simpleMode}} (`?mode=simple`) zoži orodno vrstico za mlajše učence, {{ui:workspace.classicLook}} se ujema z mrežo in osvetlitvijo iz Tinkercada, začetne datoteke `.lyl` pa lahko vsebujejo postopne [opombe](chapter:merjenje-in-opombe#opombe) in [{{ui:editor.attachments}}](chapter:datoteke-in-shranjevanje#priloge). Če layerling gostiš sam v šolskem omrežju ali na strežniku v oblaku, `LAYERLING_SHARED_PROJECTS_DIR` skupaj z `LAYERLING_NEW_DESIGNS_ON_SERVER=always` ohrani vse načrte na strežniku, učenci lahko predloge odpirajo prek {{ui:dashboard.openCopy}}, `LAYERLING_USER_HEADER` za Basic Auth ali šolskim SSO pa vsakega učenca loči v lastno mapo `.users/<user>/` na strežniku.
 Z `LAYERLING_TEACHERS` tam navedeni učitelji vidijo še mapo {{ui:shared.studentsFolder}} in odprejo model vsakega učenca kot kopijo, ne da bi spremenili učenčevo datoteko.
 
 Več: [Uporaba programa layerling v šolah in pri pouku](chapter:offline-in-namestitev#using-layerling-in-schools-and-classes)

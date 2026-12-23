@@ -343,6 +343,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "lazyPanel.retry": "もう一度試す",
   "lazyPanel.close": "閉じる",
   "announcement.footerLink": "お知らせ",
+  "announcement.hide": "非表示",
   "dashboard.welcomeLink": "クイックガイド",
   "dashboard.facebookGroup": "Facebook グループ",
   "whatsNew.excerpt": "ここにあるのは一部だけです。リリースには、ほかにも小さな変更やバグ修正があることがあります。",

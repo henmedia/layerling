@@ -355,6 +355,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "lazyPanel.retry": "לנסות שוב",
   "lazyPanel.close": "סגירה",
   "announcement.footerLink": "הודעה",
+  "announcement.hide": "הסתרה",
   "dashboard.welcomeLink": "מדריך מהיר",
   "dashboard.facebookGroup": "קבוצת פייסבוק",
   "whatsNew.excerpt": "זה רק קטע. גרסה יכולה לכלול עוד שינויים קטנים ותיקוני באגים.",
