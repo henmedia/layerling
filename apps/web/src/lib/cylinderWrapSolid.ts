@@ -135,7 +135,7 @@ export function positionsWithoutFlatShells(
  * hardly makes more of them, and the kernel's strips would take ten times as long for the same (Discussion #2976).
  */
 const FINE_MESH_TRIANGLES = 20_000;
-const FINE_MESH_GROWTH = 5;
+const FINE_MESH_GROWTH = 3;
 
 /** Whether the cut triangle by triangle, at most FINE_MESH_GROWTH times the triangles, does as well as the kernel. */
 function fineForTriangleCut(vertices: readonly (readonly number[])[], faces: readonly (readonly number[])[], step: number) {
@@ -143,13 +143,62 @@ function fineForTriangleCut(vertices: readonly (readonly number[])[], faces: rea
   let pieces = 0;
   for (const [a, b, c] of faces) {
     const x1 = vertices[a][0], x2 = vertices[b][0], x3 = vertices[c][0];
-    const lo = Math.min(x1, x2, x3) / step;
-    const hi = Math.max(x1, x2, x3) / step;
-    // Strictly interior cut planes crossing this triangle; each adds at most two triangles.
-    const cuts = Math.max(0, Math.ceil(hi - 1e-9) - Math.floor(lo + 1e-9) - 1);
-    pieces += 1 + 2 * cuts;
+    // Every cut across a triangle makes at most two more of it.
+    pieces += 1 + 2 * Math.max(0, Math.floor(Math.max(x1, x2, x3) / step) - Math.ceil(Math.min(x1, x2, x3) / step) + 1);
   }
   return pieces <= faces.length * FINE_MESH_GROWTH;
+}
+
+/**
+ * A bumpy body is left to the triangle cut up to this growth, and once around too: its strips meet in sections of very many
+ * corners, and joining them took half a minute. A flat one with long triangles (a plate with many holes, a text) has plain
+ * sections: its strips join in a few seconds and stay light, while its triangle cut came out a third heavier and took up to 68
+ * seconds instead of 4.
+ */
+const BUMPY_MESH_GROWTH = 8;
+/** A body is bumpy when at least this share of its cuts goes through edges between faces that do not lie in one plane. */
+const BUMPY_CUT_SHARE = 0.3;
+const SAME_PLANE_COSINE = 1 - 1e-6;
+
+/** Whether a mesh, each corner once, is fine and bumpy enough for the cut triangle by triangle. */
+function bumpyForTriangleCut({ vertices, faces }: { vertices: readonly CylinderWrapVec3[]; faces: readonly [number, number, number][] }, step: number) {
+  if (faces.length < FINE_MESH_TRIANGLES) return false;
+  // Only the cuts right through: one along a corner or an edge makes no more triangles.
+  const cutsBetween = (from: number, to: number) => Math.max(0, Math.ceil(Math.max(from, to) / step - 1e-9) - Math.floor(Math.min(from, to) / step + 1e-9) - 1);
+  let cuts = 0;
+  for (const [a, b, c] of faces) {
+    const x1 = vertices[a][0], x2 = vertices[b][0], x3 = vertices[c][0];
+    cuts += cutsBetween(Math.min(x1, x2, x3), Math.max(x1, x2, x3));
+  }
+  if (!cuts || faces.length + 2 * cuts > faces.length * BUMPY_MESH_GROWTH) return false;
+
+  const normals = new Float64Array(faces.length * 3);
+  const firstFace = new Map<number, number>();
+  let bumpyCuts = 0;
+  for (let index = 0; index < faces.length; index += 1) {
+    const face = faces[index];
+    const a = vertices[face[0]], b = vertices[face[1]], c = vertices[face[2]];
+    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+    const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    const length = Math.hypot(nx, ny, nz);
+    if (!(length > 0)) continue;
+    normals[index * 3] = nx / length;
+    normals[index * 3 + 1] = ny / length;
+    normals[index * 3 + 2] = nz / length;
+    for (let side = 0; side < 3; side += 1) {
+      const from = face[side], to = face[(side + 1) % 3];
+      const key = Math.min(from, to) * vertices.length + Math.max(from, to);
+      const other = firstFace.get(key);
+      if (other === undefined) {
+        firstFace.set(key, index);
+        continue;
+      }
+      const cosine = (normals[other * 3] * nx + normals[other * 3 + 1] * ny + normals[other * 3 + 2] * nz) / length;
+      if (cosine < SAME_PLANE_COSINE) bumpyCuts += cutsBetween(vertices[from][0], vertices[to][0]);
+    }
+  }
+  return bumpyCuts >= cuts * BUMPY_CUT_SHARE;
 }
 
 /** Signed volume of an indexed closed mesh, to verify Manifold.ofMesh did not collapse geometry. */
@@ -206,6 +255,7 @@ export function solidWrapBender(runtime: ManifoldToplevel): CylinderWrapBender {
       const merged = normalized.solid;
       const rawVolume = raw.volume();
       let flat = raw;
+      let overlapped = false;
       if (merged && merged !== raw && merged.status() === "NoError" && !merged.isEmpty()) {
         const mergedVolume = merged.volume();
         const shrankVolume = rawVolume - mergedVolume > Math.abs(rawVolume) * 1e-9;
@@ -213,6 +263,7 @@ export function solidWrapBender(runtime: ManifoldToplevel): CylinderWrapBender {
           && mergedVolume <= rawVolume + Math.abs(rawVolume) * 1e-9
           && raw.surfaceArea() - merged.surfaceArea() > raw.surfaceArea() * 1e-9;
         if (shrankVolume || removedDoubleSkin) flat = merged;
+        overlapped = shrankVolume;
       }
       // A point of a cut lies on it exactly, so neighbouring strips meet in the same places.
       const snap = Math.min(1e-5, step * 1e-3);
@@ -252,9 +303,10 @@ export function solidWrapBender(runtime: ManifoldToplevel): CylinderWrapBender {
 
       // Finely gridded meshes without overlaps: cut triangle by triangle on the kernel's welded mesh. Once around,
       // split once at x = 0 into two non-self-intersecting halves and join the two bent halves instead of 180 strips.
-      if (flat === raw && fineForTriangleCut(vertices, faces, step)) {
+      const own = flat === raw ? { vertices, faces } : weldedMesh(flat);
+      if (!overlapped && ((!fullCircle && fineForTriangleCut(own.vertices, own.faces, step)) || bumpyForTriangleCut(weldedMesh(flat), step))) {
         if (!fullCircle) {
-          const bentFine = bendFinePiece(raw, first, last);
+          const bentFine = bendFinePiece(flat, first, last);
           if (bentFine) {
             const light = keep(bentFine.solid.simplify(tolerance));
             if (light.status() === "NoError" && !light.isEmpty() && Math.abs(light.volume() - bentFine.volume) <= bentFine.volume * MAX_VOLUME_CHANGE) {
@@ -262,7 +314,7 @@ export function solidWrapBender(runtime: ManifoldToplevel): CylinderWrapBender {
             }
           }
         } else {
-          const [rightHalf, leftHalf] = raw.splitByPlane([1, 0, 0], 0);
+          const [rightHalf, leftHalf] = flat.splitByPlane([1, 0, 0], 0);
           keep(rightHalf);
           keep(leftHalf);
           if (leftHalf.isEmpty() || rightHalf.isEmpty()) {
