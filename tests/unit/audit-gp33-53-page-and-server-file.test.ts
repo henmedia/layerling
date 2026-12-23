@@ -515,6 +515,22 @@ describe("Audit gp33-53: a design no editor has open any more", () => {
     expect([here(), server.uploads]).toEqual(["a20 [] []", []]);
   });
 
+  it("nothing is unsent: no other tab is asked, and nothing waits for its answer", async () => {
+    await openStartPage();
+    await openCard();
+    await reload();
+    // A real reload gives the tab another name.
+    const key = `layerling.serverBase.${designs()[0].id}`;
+    localStorage.setItem(key, JSON.stringify({ ...JSON.parse(localStorage.getItem(key)!), tab: "other" }));
+    const asked: string[] = [];
+    const channel = new BroadcastChannel("layerling-server-designs");
+    channel.onmessage = ({ data }) => asked.push(data.kind);
+    await openCard();
+    await finish();
+    channel.close();
+    expect([asked, server.uploads, await keptVersions()]).toEqual([[], [], []]);
+  });
+
   it("another tab wrote it and is closed: what is here goes", async () => {
     await unsentAndReloaded();
     const key = `layerling.serverBase.${designs()[0].id}`;

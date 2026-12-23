@@ -289,6 +289,12 @@ export function joinedSides(known: { sides: Map<string, string>; bodies?: string
   return mergeSides(known.sides, mine, theirs, bodies);
 }
 
+/** Whether anything here beside the scene differs from what the file is known to have held. */
+export function sidesUnsent(known: { sides: Map<string, string> }, mine: DesignSides) {
+  const own = sidesContents(mine);
+  return [...known.sides].some(([name, content]) => own.get(name) !== content) || [...own.keys()].some((name) => name.startsWith(TAPE) && !known.sides.has(name));
+}
+
 /** The files and notes a design's state in the browser stands at. */
 export function designPartsOf(state: { attachments?: ProjectAttachment[]; history?: EditorHistoryEntry[]; historyIndex?: number }): DesignParts {
   return { attachments: state.attachments ?? [], notes: notesForHistoryIndex(state.history, state.historyIndex) };

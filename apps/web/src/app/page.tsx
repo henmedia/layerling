@@ -155,7 +155,7 @@ import { deleteDesignThumbnail, loadDesignThumbnails, saveDesignThumbnail } from
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE, normalizeSnapGrid, normalizeWorkspaceSettings, readWorkspaceDefault, workplaneSettingsFingerprint } from "@/lib/workplaneSettings";
 import type { GridSize, ProjectAsset, ProjectAttachment, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { attachmentsFingerprint } from "@/lib/projectAttachments";
-import { DESIGN_SIDES_EVENT, designPartsOf, designSidesOf, joinedSides, serverDesignParts, serverFilesChanged, serverPartsLimitText, type DesignSides, type HeldDesignState, type PackedDesignParts, type ServerDesignParts } from "@/lib/serverDesignParts";
+import { DESIGN_SIDES_EVENT, designPartsOf, designSidesOf, joinedSides, serverDesignParts, serverFilesChanged, serverPartsLimitText, sidesUnsent, type DesignSides, type HeldDesignState, type PackedDesignParts, type ServerDesignParts } from "@/lib/serverDesignParts";
 import { answerForOpenDesigns, openInAnotherTab } from "@/lib/serverDesignTabs";
 import { useHeightColoursQuestion } from "@/components/HeightColoursQuestion";
 
@@ -1822,8 +1822,8 @@ export default function Home() {
     const joined = parts && here && !limit ? (await import("@/lib/serverDesignMerge")).mergedDesign(parts, here, theirs, sameFile) : null;
     const sidesThere = designSidesOf(restored);
     let known = parts?.knownSides(existing?.sharedProject?.revision) ?? null;
-    // Of another tab that has it open: two tabs of one browser stay as they are.
-    if (known?.otherTab && existing && await openInAnotherTab(existing.id)) known = null;
+    // Of another tab that has it open: two tabs of one browser stay as they are. With nothing unsent the file counts anyway.
+    if (known?.otherTab && existing && sidesUnsent(known, sidesHere(existing)) && await openInAnotherTab(existing.id)) known = null;
     const ownVersion = existing && here && joined?.bodies === "both" ? await keepOwnVersion(existing, here) : null;
     const mineBeside = existing && known ? sidesHere(projectsRef.current.find((project) => project.id === existing.id) ?? existing) : null;
     const taken = joined?.bodies ?? (known?.bodies === theirs.bodies ? "mine" : "theirs");
