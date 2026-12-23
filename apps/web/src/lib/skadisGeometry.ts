@@ -3416,7 +3416,9 @@ export function skadisCadHolder(shape: SkadisGeometryOptions & { skadisRound?: n
   const lock = locked ? { ...locked, carrier: SNAP_CARRIER, cut: SNAP_CUT, slope: SNAP_SLOPE, catchLength: SNAP_CATCH } : null;
   const notches = skadisNotches(shape).map((notch) => ({ ...notch, radius: heldCorner(notch.radius, notch.width, Infinity) }));
   const floor = Math.max(plan.floor, 0);
-  const common = { width, height, plateBack, back, front, wall, floor, hooks, fillets, round: rounded, lock, notches };
+  // `lock` is null without a hook in the top row, set by hand: the back is as thick as with a tongue all the same, and
+  // whatever goes by that thickness asks `snapLock`.
+  const common = { width, height, plateBack, back, front, wall, floor, hooks, fillets, round: rounded, snapLock: plan.snapLock, lock, notches };
   if (plan.part === "cup") {
     const inner = width / 2 - wall >= 0.25 && holder / 2 - wall >= 0.25 ? { rx: width / 2 - wall, rz: holder / 2 - wall } : null;
     return { part: "cup" as const, ...common, middle: plateBack + holder / 2, rx: width / 2, rz: holder / 2, half: plan.backWidth / 2, inner, beside: skadisCupNotchBeside(shape) };

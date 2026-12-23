@@ -400,7 +400,7 @@ function buildSkadisHolderSolid(cad: OcctKernel, own: OwnShape, fields: SkadisCa
     for (const outline of cupRoomOutlines(cad, own, fields)) cutters.push(upright(outline, floor > 0 ? floor : -HOLDER_CUT_REACH, height + HOLDER_CUT_REACH));
     const across = fields.width / 2 + HOLDER_CUT_REACH;
     // On a shallow cup the middle lies in the snap lock's back, whose skin the cut would open.
-    const from = fields.lock ? Math.max(fields.middle, fields.plateBack + fields.back) : fields.middle;
+    const from = fields.snapLock ? Math.max(fields.middle, fields.plateBack + fields.back) : fields.middle;
     for (const notch of fields.notches) {
       // The skin that would stay beside the plate goes as well (skadisCupNotchBeside).
       const start = notch.side === "front" && fields.beside ? fields.beside.from : from;
@@ -429,7 +429,7 @@ function buildSkadisHolderSolid(cad: OcctKernel, own: OwnShape, fields: SkadisCa
       const tray = own(cad.cut(upright(roomOutline(cad, own, outer), bottom, dividers!.top), roomCutter(inner, dividers!.bottom)));
       // As in the mesh, a notch takes all of the insert's wall that it meets from the middle outwards.
       const middle = (fields.plateBack + fields.face) / 2;
-      const from = fields.lock ? Math.max(middle, fields.plateBack + fields.back) : middle;
+      const from = fields.snapLock ? Math.max(middle, fields.plateBack + fields.back) : middle;
       const bands = fields.notches.map((notch) => {
         const cutter = notchCutter(cad, own, notch, height, notch.side === "front" ? [from, outside.front] : [0, outside.side]);
         return own(cad.cut(cutter, upright(roomOutline(cad, own, inner), -HOLDER_CUT_REACH, height + 2)));
@@ -519,6 +519,12 @@ function cupFace(cad: OcctKernel, own: OwnShape, rx: number, rz: number, middle:
   };
 }
 
+/**
+ * How near the ellipse may come to the plate's side or front corner before the two count as touching. The kernel cannot
+ * join a strip or a step narrower than some hundredths of a micrometre, and the cup was then left out of the file.
+ */
+const CUP_TOUCH = 1e-4;
+
 /** The angle at which the ellipse's right half crosses this z. */
 const ellipseAngleAt = (z: number, rz: number, middle: number) => Math.asin(Math.max(-1, Math.min(1, (z - middle) / rz)));
 
@@ -535,16 +541,16 @@ function cupOutline(cad: OcctKernel, own: OwnShape, { rx, rz, middle, half, plat
     runs.push({ to: [x, z] });
     left.unshift({ to: [-x, z] });
   };
-  const side = half < rx - 1e-7 ? Math.acos(half / rx) : 0;
+  const side = half < rx - CUP_TOUCH ? Math.acos(half / rx) : 0;
   const low = middle - rz * Math.sin(side);
   const high = middle + rz * Math.sin(side);
   const overFront = (from: number) => runs.push({ from, until: Math.PI - from });
-  if (side > 0 && low < plateFront - 1e-7 && high > plateFront + 1e-7) {
+  if (side > 0 && low < plateFront - 1e-7 && high > plateFront - CUP_TOUCH) {
     // The ellipse comes out of the plate's side and stays outside to the front.
     line(half, low);
     overFront(-side);
   } else {
-    if (side > 0 && high <= plateFront + 1e-7) {
+    if (side > 0 && high <= plateFront - CUP_TOUCH) {
       // It bulges out of the plate's side and goes back in.
       runs.push({ to: [half, low] }, { from: -side, until: side });
       left.unshift({ to: [-half, plateFront] }, { to: [-half, high] }, { from: Math.PI - side, until: Math.PI + side });
@@ -552,7 +558,7 @@ function cupOutline(cad: OcctKernel, own: OwnShape, { rx, rz, middle, half, plat
     } else {
       line(half, plateFront);
     }
-    if (plateFront < middle + rz - 1e-7) {
+    if (plateFront < middle + rz - CUP_TOUCH) {
       const angle = ellipseAngleAt(plateFront, rz, middle);
       runs.push({ to: [rx * Math.cos(angle), plateFront] });
       overFront(angle);
@@ -565,13 +571,15 @@ function cupOutline(cad: OcctKernel, own: OwnShape, { rx, rz, middle, half, plat
 function cupRoomOutlines(cad: OcctKernel, own: OwnShape, { inner, middle, half, plateBack, back }: CupFields): Outline[] {
   if (!inner) return [];
   const { rx, rz } = inner;
-  const plateFront = plateBack + back;
+  let plateFront = plateBack + back;
   const face = (start: [number, number], runs: CupRun[]) => cupFace(cad, own, rx, rz, middle, start, runs);
   const on = (angle: number): [number, number] => [rx * Math.cos(angle), middle + rz * Math.sin(angle)];
   if (middle - rz >= plateFront - 1e-7) return [face(on(-Math.PI / 2), [{ from: -Math.PI / 2, until: Math.PI / 2 }, { from: Math.PI / 2, until: 1.5 * Math.PI }])];
-  const side = half < rx - 1e-7 ? Math.acos(half / rx) : 0;
+  const side = half < rx - CUP_TOUCH ? Math.acos(half / rx) : 0;
   const low = middle - rz * Math.sin(side);
   const high = middle + rz * Math.sin(side);
+  // Where the inner wall meets the plate's front corner, the rooms beside the plate and before it would touch in a line.
+  if (side > 0 && Math.abs(high - plateFront) < CUP_TOUCH) plateFront = high - CUP_TOUCH;
   if (side > 0 && low < plateFront - 1e-7 && high > plateFront + 1e-7) {
     // Round the plate on both sides, down to where the inner wall meets the plate's side.
     return [face([half, low], [{ from: -side, until: Math.PI + side }, { to: [-half, plateFront] }, { to: [half, plateFront] }, { to: [half, low] }])];
@@ -581,7 +589,7 @@ function cupRoomOutlines(cad: OcctKernel, own: OwnShape, { inner, middle, half, 
     rooms.push(face([half, low], [{ from: -side, until: side }, { to: [half, low] }]));
     rooms.push(face([-half, high], [{ from: Math.PI - side, until: Math.PI + side }, { to: [-half, high] }]));
   }
-  if (plateFront < middle + rz - 1e-7) {
+  if (plateFront < middle + rz - CUP_TOUCH) {
     const angle = ellipseAngleAt(plateFront, rz, middle);
     rooms.push(face(on(angle), [{ from: angle, until: Math.PI - angle }, { to: on(angle) }]));
   }
