@@ -4677,7 +4677,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "braille.grade1": "1급 (비약자)",
   "braille.grade2": "2급 (약자, UEB)",
   "braille.gradeAscii": "ASCII 점자(BRF)",
-  "braille.gradeHint": "1급은 모든 글자를 풀어 씁니다. 2급은 영어 UEB 약자를 사용합니다. 6점 유니코드 점자(U+2800–U+283F)는 두 등급 모두에서 그대로 배치됩니다.",
+  "braille.gradeHint": "1급은 모든 글자를 풀어 씁니다. 2급은 영어 UEB 약자를 사용합니다. 6점 유니코드 점자(U+2800–U+283F)는 모든 설정에서 그대로 배치됩니다. ASCII 점자(BRF)는 아무것도 번역하지 않습니다.",
   "braille.grade2LoadError": "2급 번역기를 불러올 수 없습니다. 이전 점자를 유지합니다.",
   "braille.skipped": "여기 점자 표에 없는 문자: {chars}",
   "braille.summary": "{width} × {depth} × {height}, 점 {dots}개",

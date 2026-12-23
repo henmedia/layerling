@@ -4694,7 +4694,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "braille.grade1": "Graad 1 (volledig)",
   "braille.grade2": "Graad 2 (verkort, UEB)",
   "braille.gradeAscii": "ASCII-braille (BRF)",
-  "braille.gradeHint": "Graad 1 schrijft elke letter voluit. Graad 2 gebruikt Engelse UEB-verkortingen. 6-punts Unicode-brailletekens (U+2800–U+283F) worden in beide graden direct geplaatst.",
+  "braille.gradeHint": "Graad 1 schrijft elke letter voluit. Graad 2 gebruikt Engelse UEB-verkortingen. 6-punts Unicode-brailletekens (U+2800–U+283F) worden bij elke keuze direct geplaatst. ASCII-braille (BRF) vertaalt niets.",
   "braille.grade2LoadError": "De graad 2-vertaler kon niet worden geladen. De vorige punten blijven behouden.",
   "braille.skipped": "Hier niet in braille: {chars}",
   "braille.summary": "{width} × {depth} × {height}, {dots} punten",

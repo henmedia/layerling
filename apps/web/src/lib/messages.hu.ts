@@ -4683,7 +4683,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "braille.grade1": "1. fokozat (rövidítés nélküli)",
   "braille.grade2": "2. fokozat (rövidített, UEB)",
   "braille.gradeAscii": "ASCII Braille (BRF)",
-  "braille.gradeHint": "Az 1. fokozat minden betűt kiír. A 2. fokozat angol UEB-rövidítéseket használ. A 6 pontos Unicode Braille-karakterek (U+2800–U+283F) mindkét fokozatban közvetlenül megjelennek.",
+  "braille.gradeHint": "Az 1. fokozat minden betűt kiír. A 2. fokozat angol UEB-rövidítéseket használ. A 6 pontos Unicode Braille-karakterek (U+2800–U+283F) minden beállításnál közvetlenül megjelennek. Az ASCII Braille (BRF) semmit sem fordít.",
   "braille.grade2LoadError": "A 2. fokozatú fordító nem tölthető be. A korábbi pontok megmaradtak.",
   "braille.skipped": "Itt nem szerepel a Braille-táblában: {chars}",
   "braille.summary": "{width} × {depth} × {height}, {dots} pont",

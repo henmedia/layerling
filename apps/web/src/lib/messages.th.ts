@@ -4677,7 +4677,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "braille.grade1": "ระดับ 1 (ไม่ย่อ)",
   "braille.grade2": "ระดับ 2 (ตัวย่อ UEB)",
   "braille.gradeAscii": "อักษรเบรลล์ ASCII (BRF)",
-  "braille.gradeHint": "ระดับ 1 สะกดทีละตัวอักษร ระดับ 2 ใช้ตัวย่อ UEB ภาษาอังกฤษ อักขระเบรลล์ Unicode 6 จุด (U+2800–U+283F) จะถูกวางโดยตรงในทั้งสองระดับ",
+  "braille.gradeHint": "ระดับ 1 สะกดทีละตัวอักษร ระดับ 2 ใช้ตัวย่อ UEB ภาษาอังกฤษ อักขระเบรลล์ Unicode 6 จุด (U+2800–U+283F) จะถูกวางโดยตรงในทุกตัวเลือก อักษรเบรลล์ ASCII (BRF) ไม่แปลสิ่งใด",
   "braille.grade2LoadError": "ไม่สามารถโหลดตัวแปลระดับ 2 ได้ ยังคงจุดเดิมไว้",
   "braille.skipped": "ไม่มีในอักษรเบรลล์ที่นี่: {chars}",
   "braille.summary": "{width} × {depth} × {height}, {dots} จุด",

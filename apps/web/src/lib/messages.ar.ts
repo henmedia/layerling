@@ -5208,7 +5208,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "braille.grade1": "المستوى 1 (كامل)",
   "braille.grade2": "المستوى 2 (مختصر، UEB)",
   "braille.gradeAscii": "برايل ASCII (BRF)",
-  "braille.gradeHint": "يكتب المستوى 1 كل حرف على حدة. يستخدم المستوى 2 اختصارات UEB الإنجليزية. تُوضع رموز برايل ذات 6 نقاط (U+2800–U+283F) مباشرة في كلا المستويين.",
+  "braille.gradeHint": "يكتب المستوى 1 كل حرف على حدة. يستخدم المستوى 2 اختصارات UEB الإنجليزية. تُوضع رموز برايل ذات 6 نقاط (U+2800–U+283F) مباشرة في كل الخيارات. في برايل ASCII ‏(BRF) لا يُترجم شيء.",
   "braille.grade2LoadError": "تعذّر تحميل مترجم المستوى 2. تم الإبقاء على النقاط السابقة.",
   "braille.skipped": "غير متوفر في برايل هنا: {chars}",
   "braille.summary": "{width} × {depth} × {height}، {dots} نقطة",

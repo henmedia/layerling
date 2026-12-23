@@ -689,13 +689,19 @@ function asciiBrailleCell(ch: string): BrailleCell | null {
 /** Reads multi-line ASCII braille (BRF) or Unicode 6-dot braille cell by cell; other characters are reported in `skipped`. */
 export function encodeAsciiBraille(text: string): BrailleEncoded {
   const skipped: string[] = [];
+  // BRF files break their pages with a form feed, which starts a new line here; a closing one, and the old
+  // end-of-file sign Ctrl+Z, stand for nothing.
   const lines = text
     .replace(/\r\n?/g, "\n")
+    .replace(/\x1a+$/, "")
+    .replace(/\n?\f$/, "")
+    .replace(/\n?\f\n?/g, "\n")
     .split("\n")
     .map((rawLine) => {
       const cells: BrailleCell[] = [];
       for (const ch of rawLine) {
-        const cell = isUnicodeBraille6(ch) ? unicodeBrailleToCell(ch) : asciiBrailleCell(ch);
+        // A tab has no cell of its own; it keeps the words apart as one blank cell.
+        const cell = isUnicodeBraille6(ch) ? unicodeBrailleToCell(ch) : asciiBrailleCell(ch === "\t" ? " " : ch);
         if (cell) cells.push(cell);
         else if (!skipped.includes(ch)) skipped.push(ch);
       }

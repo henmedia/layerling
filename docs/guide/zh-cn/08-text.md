@@ -226,7 +226,7 @@ SVG 需要闭合轮廓；只有开放线条的图形无法成为图标牌。填�
 
 ## 盲文
 
-{{ui:shape.braille}}可将文本转换为符合 ISO 17049 标准的凸起英语盲文点。在{{ui:braille.grade}}中可选择{{ui:braille.grade1}}（默认，逐字母）或{{ui:braille.grade2}}（英语 UEB 简写，按需加载）。在{{ui:braille.text}}中输入一行或多行，系统会自动添加大写号、数号、数字后的字母号及标点符号。两个等级均支持直接粘贴 6 点 Unicode 盲文字符（`U+2800`–`U+283F`，`U+2800` 为空白方），可单独使用或与普通文本混排。8 点盲文（`U+2840`–`U+28FF`）及其他不支持的字符会被跳过并在输入框下方列出。已经是 ASCII 形式盲文（BRF）的文字（盲文翻译软件或盲文字体写出的那种），请选择{{ui:braille.gradeAscii}}输入：每个字符变成一方，不做任何翻译。
+{{ui:shape.braille}}可将文本转换为符合 ISO 17049 标准的凸起英语盲文点。在{{ui:braille.grade}}中可选择{{ui:braille.grade1}}（默认，逐字母）或{{ui:braille.grade2}}（英语 UEB 简写，按需加载）。在{{ui:braille.text}}中输入一行或多行，系统会自动添加大写号、数号、数字后的字母号及标点符号。任何选项下均支持直接粘贴 6 点 Unicode 盲文字符（`U+2800`–`U+283F`，`U+2800` 为空白方），可单独使用或与普通文本混排。8 点盲文（`U+2840`–`U+28FF`）及其他不支持的字符会被跳过并在输入框下方列出。已经是 ASCII 形式盲文（BRF）的文字（盲文翻译软件或盲文字体写出的那种），请选择{{ui:braille.gradeAscii}}输入：每个字符变成一方，不做任何翻译。
 
 默认尺寸遵循 ISO 17049 标准：{{ui:braille.dotDiameter}} 1.5 毫米、{{ui:braille.dotHeight}} 0.5 毫米、{{ui:braille.dotSpacing}} 2.5 毫米、{{ui:braille.cellSpacing}} 6.0 毫米、{{ui:braille.lineSpacing}} 10.0 毫米。数值超出 ISO 17049 范围时会显示温和提示而不阻止输入，点击 {{ui:braille.resetIso}} 可一键恢复五项标准值。
 

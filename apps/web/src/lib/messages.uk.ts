@@ -5104,7 +5104,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "braille.grade1": "Рівень 1 (без скорочень)",
   "braille.grade2": "Рівень 2 (зі скороченнями, UEB)",
   "braille.gradeAscii": "ASCII-брайль (BRF)",
-  "braille.gradeHint": "Рівень 1 передає кожну літеру. Рівень 2 використовує англійські скорочення UEB. Шеститочкові символи Брайля Unicode (U+2800–U+283F) на обох рівнях вставляються безпосередньо.",
+  "braille.gradeHint": "Рівень 1 передає кожну літеру. Рівень 2 використовує англійські скорочення UEB. Шеститочкові символи Брайля Unicode (U+2800–U+283F) за будь-якого вибору вставляються безпосередньо. ASCII-брайль (BRF) нічого не перекладає.",
   "braille.grade2LoadError": "Не вдалося завантажити перекладач рівня 2. Попередні точки збережено.",
   "braille.skipped": "Тут немає у шрифті Брайля: {chars}",
   "braille.summary": "{width} × {depth} × {height}, точок: {dots}",

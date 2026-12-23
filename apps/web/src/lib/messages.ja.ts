@@ -4685,7 +4685,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "braille.grade1": "グレード1（非縮約）",
   "braille.grade2": "グレード2（縮約、UEB）",
   "braille.gradeAscii": "ASCII点字（BRF）",
-  "braille.gradeHint": "グレード1は1文字ずつ点訳します。グレード2は英語UEB縮約点字を使います。6点Unicode点字（U+2800–U+283F）はどちらのグレードでもそのまま配置されます。",
+  "braille.gradeHint": "グレード1は1文字ずつ点訳します。グレード2は英語UEB縮約点字を使います。6点Unicode点字（U+2800–U+283F）はどの設定でもそのまま配置されます。ASCII点字（BRF）は何も変換しません。",
   "braille.grade2LoadError": "グレード2翻訳モジュールを読み込めませんでした。以前の点を維持しています。",
   "braille.skipped": "この点字表にない文字：{chars}",
   "braille.summary": "{width} × {depth} × {height}、{dots}点",

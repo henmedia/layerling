@@ -4943,7 +4943,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "braille.grade1": "Stupeň 1 (plnopis)",
   "braille.grade2": "Stupeň 2 (zkratkopis, UEB)",
   "braille.gradeAscii": "Braillské ASCII (BRF)",
-  "braille.gradeHint": "Stupeň 1 zapisuje každé písmeno zvlášť. Stupeň 2 používá anglické zkratky UEB. Šestibodové znaky Unicode Braille (U+2800–U+283F) se v obou stupních přebírají přímo.",
+  "braille.gradeHint": "Stupeň 1 zapisuje každé písmeno zvlášť. Stupeň 2 používá anglické zkratky UEB. Šestibodové znaky Unicode Braille (U+2800–U+283F) se ve všech volbách přebírají přímo. Braillské ASCII (BRF) nic nepřekládá.",
   "braille.grade2LoadError": "Překladač stupně 2 se nepodařilo načíst. Předchozí body zůstaly zachovány.",
   "braille.skipped": "Tady chybí v Braillově písmu: {chars}",
   "braille.summary": "{width} × {depth} × {height}, {dots} bodů",

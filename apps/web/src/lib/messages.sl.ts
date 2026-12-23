@@ -8344,7 +8344,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "braille.grade1": "Stopnja 1 (polnopis)",
   "braille.grade2": "Stopnja 2 (kratkopis, UEB)",
   "braille.gradeAscii": "Braillov ASCII (BRF)",
-  "braille.gradeHint": "Stopnja 1 zapiše vsako črko posebej. Stopnja 2 uporablja angleške okrajšave UEB. 6-točkovni znaki Unicode Braille (U+2800–U+283F) se v obeh stopnjah postavijo neposredno.",
+  "braille.gradeHint": "Stopnja 1 zapiše vsako črko posebej. Stopnja 2 uporablja angleške okrajšave UEB. 6-točkovni znaki Unicode Braille (U+2800–U+283F) se pri vsaki izbiri postavijo neposredno. Braillov ASCII (BRF) ničesar ne prevaja.",
   "braille.grade2LoadError": "Prevajalnika za stopnjo 2 ni bilo mogoče naložiti. Prejšnje pike so ohranjene.",
   "braille.skipped": "Tu ni v Braillovi pisavi: {chars}",
   "braille.summary": "{width} × {depth} × {height}, {dots} pik",

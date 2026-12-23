@@ -4759,7 +4759,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "braille.grade1": "Grado 1 (non contratto)",
   "braille.grade2": "Grado 2 (contratto, UEB)",
   "braille.gradeAscii": "Braille ASCII (BRF)",
-  "braille.gradeHint": "Il grado 1 trascrive ogni lettera. Il grado 2 usa le contrazioni inglesi UEB. I caratteri braille Unicode a 6 punti (U+2800–U+283F) vengono inseriti direttamente in entrambi i gradi.",
+  "braille.gradeHint": "Il grado 1 trascrive ogni lettera. Il grado 2 usa le contrazioni inglesi UEB. I caratteri braille Unicode a 6 punti (U+2800–U+283F) vengono inseriti direttamente con ogni scelta. Il braille ASCII (BRF) non traduce nulla.",
   "braille.grade2LoadError": "Impossibile caricare il traduttore di grado 2. I punti precedenti sono stati mantenuti.",
   "braille.skipped": "Non presente nel braille qui: {chars}",
   "braille.summary": "{width} × {depth} × {height}, {dots} punti",

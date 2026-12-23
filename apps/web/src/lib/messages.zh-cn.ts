@@ -4645,7 +4645,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "braille.grade1": "一级盲文（全拼）",
   "braille.grade2": "二级盲文（简写，UEB）",
   "braille.gradeAscii": "ASCII 盲文（BRF）",
-  "braille.gradeHint": "一级盲文逐字母拼写。二级盲文使用英语 UEB 简写。6 点 Unicode 盲文字符（U+2800–U+283F）在两个等级中都会直接输出。",
+  "braille.gradeHint": "一级盲文逐字母拼写。二级盲文使用英语 UEB 简写。6 点 Unicode 盲文字符（U+2800–U+283F）在任何选项下都会直接输出。ASCII 盲文（BRF）不做任何翻译。",
   "braille.grade2LoadError": "无法加载二级盲文转换器，已保留原有凸点。",
   "braille.skipped": "此盲文表不包含：{chars}",
   "braille.summary": "{width} × {depth} × {height}，{dots} 个点",

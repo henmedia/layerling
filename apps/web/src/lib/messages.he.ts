@@ -4836,7 +4836,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "braille.grade1": "דרגה 1 (מלא)",
   "braille.grade2": "דרגה 2 (מקוצר, UEB)",
   "braille.gradeAscii": "ברייל ASCII ‏(BRF)",
-  "braille.gradeHint": "דרגה 1 כותבת כל אות בנפרד. דרגה 2 משתמשת בקיצורי UEB באנגלית. תווי ברייל Unicode של 6 נקודות (U+2800–U+283F) מוצבים ישירות בשתי הדרגות.",
+  "braille.gradeHint": "דרגה 1 כותבת כל אות בנפרד. דרגה 2 משתמשת בקיצורי UEB באנגלית. תווי ברייל Unicode של 6 נקודות (U+2800–U+283F) מוצבים ישירות בכל האפשרויות. ברייל ASCII ‏(BRF) אינו מתרגם דבר.",
   "braille.grade2LoadError": "לא ניתן היה לטעון את מתרגם דרגה 2. הנקודות הקודמות נשמרו.",
   "braille.skipped": "לא קיים בברייל כאן: {chars}",
   "braille.summary": "{width} × {depth} × {height}, {dots} נקודות",

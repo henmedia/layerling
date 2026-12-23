@@ -4847,7 +4847,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "braille.grade1": "Grad 1 (neprescurtat)",
   "braille.grade2": "Grad 2 (prescurtat, UEB)",
   "braille.gradeAscii": "Braille ASCII (BRF)",
-  "braille.gradeHint": "Gradul 1 scrie fiecare literă. Gradul 2 folosește prescurtări englezești UEB. Caracterele braille Unicode cu 6 puncte (U+2800–U+283F) sunt plasate direct în ambele grade.",
+  "braille.gradeHint": "Gradul 1 scrie fiecare literă. Gradul 2 folosește prescurtări englezești UEB. Caracterele braille Unicode cu 6 puncte (U+2800–U+283F) sunt plasate direct la orice alegere. Braille ASCII (BRF) nu traduce nimic.",
   "braille.grade2LoadError": "Traducătorul de grad 2 nu a putut fi încărcat. Punctele anterioare au fost păstrate.",
   "braille.skipped": "Nu există în braille aici: {chars}",
   "braille.summary": "{width} × {depth} × {height}, {dots} puncte",

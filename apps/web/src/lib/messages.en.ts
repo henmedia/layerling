@@ -4694,7 +4694,7 @@ export const MESSAGES_EN = {
   "braille.grade1": "Grade 1 (uncontracted)",
   "braille.grade2": "Grade 2 (contracted, UEB)",
   "braille.gradeAscii": "ASCII braille (BRF)",
-  "braille.gradeHint": "Grade 1 spells every letter. Grade 2 uses English UEB contractions. 6-dot Unicode braille characters (U+2800–U+283F) are placed directly in both grades.",
+  "braille.gradeHint": "Grade 1 spells every letter. Grade 2 uses English UEB contractions. 6-dot Unicode braille characters (U+2800–U+283F) are placed directly in every mode. ASCII braille (BRF) takes text that is already braille and translates nothing.",
   "braille.grade2LoadError": "Grade 2 translator could not be loaded. Previous dots kept.",
   "braille.skipped": "Not in braille here: {chars}",
   "braille.summary": "{width} × {depth} × {height}, {dots} dots",

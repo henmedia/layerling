@@ -4677,7 +4677,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "braille.grade1": "1. aste (lyhentämätön)",
   "braille.grade2": "2. aste (lyhennetty, UEB)",
   "braille.gradeAscii": "ASCII-pistekirjoitus (BRF)",
-  "braille.gradeHint": "1. aste kirjoittaa jokaisen kirjaimen erikseen. 2. aste käyttää englannin UEB-lyhenteitä. 6-pisteiset Unicode-pistekirjoitusmerkit (U+2800–U+283F) sijoitetaan suoraan molemmilla asteilla.",
+  "braille.gradeHint": "1. aste kirjoittaa jokaisen kirjaimen erikseen. 2. aste käyttää englannin UEB-lyhenteitä. 6-pisteiset Unicode-pistekirjoitusmerkit (U+2800–U+283F) sijoitetaan suoraan kaikilla valinnoilla. ASCII-pistekirjoitus (BRF) ei käännä mitään.",
   "braille.grade2LoadError": "2. asteen kääntäjää ei voitu ladata. Aiemmat pisteet säilytettiin.",
   "braille.skipped": "Ei mukana pistekirjoituksessa tässä: {chars}",
   "braille.summary": "{width} × {depth} × {height}, {dots} pistettä",

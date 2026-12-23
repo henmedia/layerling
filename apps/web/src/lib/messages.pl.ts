@@ -4944,7 +4944,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "braille.grade1": "Stopień 1 (bez skrótów)",
   "braille.grade2": "Stopień 2 (ze skrótami, UEB)",
   "braille.gradeAscii": "Braille ASCII (BRF)",
-  "braille.gradeHint": "Stopień 1 zapisuje każdą literę osobno. Stopień 2 używa angielskich skrótów UEB. 6-punktowe znaki Unicode Braille (U+2800–U+283F) są wstawiane bezpośrednio w obu stopniach.",
+  "braille.gradeHint": "Stopień 1 zapisuje każdą literę osobno. Stopień 2 używa angielskich skrótów UEB. 6-punktowe znaki Unicode Braille (U+2800–U+283F) są wstawiane bezpośrednio przy każdym wyborze. Braille ASCII (BRF) niczego nie tłumaczy.",
   "braille.grade2LoadError": "Nie udało się załadować tłumacza stopnia 2. Zachowano poprzednie punkty.",
   "braille.skipped": "Brak w tabeli Braille’a: {chars}",
   "braille.summary": "{width} × {depth} × {height}, {dots} pkt.",

@@ -4693,7 +4693,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "braille.grade1": "Grad 1 (Vollschrift)",
   "braille.grade2": "Grad 2 (Kurzschrift, UEB)",
   "braille.gradeAscii": "ASCII-Braille (BRF)",
-  "braille.gradeHint": "Grad 1 schreibt jeden Buchstaben einzeln. Grad 2 nutzt englische UEB-Kurzschrift. 6-Punkt-Unicode-Braillezeichen (U+2800–U+283F) werden in beiden Graden direkt übernommen.",
+  "braille.gradeHint": "Grad 1 schreibt jeden Buchstaben einzeln. Grad 2 nutzt englische UEB-Kurzschrift. 6-Punkt-Unicode-Braillezeichen (U+2800–U+283F) werden bei jeder Wahl direkt übernommen. ASCII-Braille (BRF) übersetzt nichts.",
   "braille.grade2LoadError": "Der Grad-2-Übersetzer konnte nicht geladen werden. Die bisherigen Punkte bleiben erhalten.",
   "braille.skipped": "Hier nicht in Braille enthalten: {chars}",
   "braille.summary": "{width} × {depth} × {height}, {dots} Punkte",

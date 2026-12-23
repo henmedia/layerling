@@ -566,7 +566,11 @@ describe("ASCII braille (BRF) input (Discussion #2947)", () => {
     expect(encodeAsciiBraille("a\nb").lines).toEqual([[[1]], [[1, 2]]]);
     expect(encodeAsciiBraille("\u2019\u201C").lines).toEqual(encodeAsciiBraille("'\"").lines);
     expect(encodeAsciiBraille("\u2801\u00E4").lines).toEqual([[[1]]]);
-    expect(encodeAsciiBraille("\u00E4\t").skipped).toEqual(["\u00E4", "\t"]);
+    expect(encodeAsciiBraille("\u00E4").skipped).toEqual(["\u00E4"]);
+    expect(encodeAsciiBraille("a\tb").lines).toEqual([[[1], [], [1, 2]]]);
+    for (const pages of ["a\fb", "a\r\n\fb", "a\f\r\nb", "a\nb\r\n\f\u001A"]) {
+      expect(encodeAsciiBraille(pages)).toEqual({ lines: [[[1]], [[1, 2]]], skipped: [] });
+    }
   });
 
   it("keeps the mode in settings and drops stored Grade 2 cells", () => {

@@ -4645,7 +4645,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "braille.grade1": "一級點字（全拼）",
   "braille.grade2": "二級點字（縮寫，UEB）",
   "braille.gradeAscii": "ASCII 點字（BRF）",
-  "braille.gradeHint": "一級點字逐字母拼寫。二級點字使用英語 UEB 縮寫。6 點 Unicode 點字字元（U+2800–U+283F）在兩個等級中都會直接放置。",
+  "braille.gradeHint": "一級點字逐字母拼寫。二級點字使用英語 UEB 縮寫。6 點 Unicode 點字字元（U+2800–U+283F）在任何選項下都會直接放置。ASCII 點字（BRF）不做任何翻譯。",
   "braille.grade2LoadError": "無法載入二級點字轉換器，已保留原有凸點。",
   "braille.skipped": "此點字表未收錄：{chars}",
   "braille.summary": "{width} × {depth} × {height}，{dots} 個點",

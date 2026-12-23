@@ -5123,7 +5123,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "braille.grade1": "Grad 1 (fuldskrift)",
   "braille.grade2": "Grad 2 (kortskrift, UEB)",
   "braille.gradeAscii": "ASCII-punktskrift (BRF)",
-  "braille.gradeHint": "Grad 1 skriver hvert bogstav for sig. Grad 2 bruger engelske UEB-forkortelser. 6-punkts Unicode-punktskriftstegn (U+2800–U+283F) sættes direkte ind i begge grader.",
+  "braille.gradeHint": "Grad 1 skriver hvert bogstav for sig. Grad 2 bruger engelske UEB-forkortelser. 6-punkts Unicode-punktskriftstegn (U+2800–U+283F) sættes direkte ind i alle valg. ASCII-punktskrift (BRF) oversætter intet.",
   "braille.grade2LoadError": "Grad 2-oversætteren kunne ikke indlæses. De tidligere punkter beholdes.",
   "braille.skipped": "Ikke i punktskrift her: {chars}",
   "braille.summary": "{width} × {depth} × {height}, {dots} punkter",

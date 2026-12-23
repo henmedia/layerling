@@ -4677,7 +4677,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "braille.grade1": "Derece 1 (kısaltmasız)",
   "braille.grade2": "Derece 2 (kısaltmalı, UEB)",
   "braille.gradeAscii": "ASCII Braille (BRF)",
-  "braille.gradeHint": "Derece 1 her harfi tek tek yazar. Derece 2 İngilizce UEB kısaltmalarını kullanır. 6 noktalı Unicode Braille karakterleri (U+2800–U+283F) her iki derecede doğrudan yerleştirilir.",
+  "braille.gradeHint": "Derece 1 her harfi tek tek yazar. Derece 2 İngilizce UEB kısaltmalarını kullanır. 6 noktalı Unicode Braille karakterleri (U+2800–U+283F) her seçenekte doğrudan yerleştirilir. ASCII Braille (BRF) hiçbir şeyi çevirmez.",
   "braille.grade2LoadError": "Derece 2 çevirici yüklenemedi. Önceki noktalar korundu.",
   "braille.skipped": "Burada Braille tablosunda yok: {chars}",
   "braille.summary": "{width} × {depth} × {height}, {dots} nokta",

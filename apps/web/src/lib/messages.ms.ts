@@ -4677,7 +4677,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "braille.grade1": "Gred 1 (tanpa singkatan)",
   "braille.grade2": "Gred 2 (bersingkatan, UEB)",
   "braille.gradeAscii": "Braille ASCII (BRF)",
-  "braille.gradeHint": "Gred 1 mengeja setiap huruf. Gred 2 menggunakan singkatan UEB Inggeris. Aksara braille Unicode 6-titik (U+2800–U+283F) diletakkan terus dalam kedua-dua gred.",
+  "braille.gradeHint": "Gred 1 mengeja setiap huruf. Gred 2 menggunakan singkatan UEB Inggeris. Aksara braille Unicode 6-titik (U+2800–U+283F) diletakkan terus dalam setiap pilihan. Braille ASCII (BRF) tidak menterjemah apa-apa.",
   "braille.grade2LoadError": "Penterjemah Gred 2 tidak dapat dimuatkan. Titik sebelumnya dikekalkan.",
   "braille.skipped": "Tiada dalam braille di sini: {chars}",
   "braille.summary": "{width} × {depth} × {height}, {dots} titik",

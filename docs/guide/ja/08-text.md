@@ -226,7 +226,7 @@ QR コードは、文字やウェブアドレスをスマートフォンのカ�
 
 ## 点字
 
-{{ui:shape.braille}}は、テキストをISO 17049準拠の英語点字の立体ドットに変換します。{{ui:braille.grade}}で{{ui:braille.grade1}}（既定・1文字ずつ）または{{ui:braille.grade2}}（英語UEB縮約点字・必要時に読み込み）を選べます。{{ui:braille.text}}に1行以上入力すると、大文字記号・数符・数字後の外字符・句読点が自動で付きます。どちらのグレードでも、6点Unicode点字（`U+2800`–`U+283F`、`U+2800`は空白マス）を単独または通常テキストと混在させて直接貼り付けられます。8点パターン（`U+2840`–`U+28FF`）や非対応文字は省かれ、入力欄の下に表示されます。すでにASCII形式の点字（BRF）になっている文章（点訳ソフトや点字フォントが書き出すもの）は、{{ui:braille.gradeAscii}}で入力します。1文字が1マスになり、変換はされません。
+{{ui:shape.braille}}は、テキストをISO 17049準拠の英語点字の立体ドットに変換します。{{ui:braille.grade}}で{{ui:braille.grade1}}（既定・1文字ずつ）または{{ui:braille.grade2}}（英語UEB縮約点字・必要時に読み込み）を選べます。{{ui:braille.text}}に1行以上入力すると、大文字記号・数符・数字後の外字符・句読点が自動で付きます。どの設定でも、6点Unicode点字（`U+2800`–`U+283F`、`U+2800`は空白マス）を単独または通常テキストと混在させて直接貼り付けられます。8点パターン（`U+2840`–`U+28FF`）や非対応文字は省かれ、入力欄の下に表示されます。すでにASCII形式の点字（BRF）になっている文章（点訳ソフトや点字フォントが書き出すもの）は、{{ui:braille.gradeAscii}}で入力します。1文字が1マスになり、変換はされません。
 
 既定値は ISO 17049 の標準値です。{{ui:braille.dotDiameter}} 1.5 mm、{{ui:braille.dotHeight}} 0.5 mm、{{ui:braille.dotSpacing}} 2.5 mm、{{ui:braille.cellSpacing}} 6.0 mm、{{ui:braille.lineSpacing}} 10.0 mm。範囲外にすると入力を妨げずに控えめな案内が表示され、{{ui:braille.resetIso}} で5項目すべてを標準値に戻せます。
 
