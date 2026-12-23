@@ -4070,6 +4070,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "brick.playForAll": "Deze passing voor alle stenen gebruiken",
   "brick.playForAllHint": "Geeft alle stenen in dit ontwerp deze passing; nieuwe stenen beginnen ermee, ook in nieuwe ontwerpen. Vergrendelde stenen en stenen in groepen houden hun eigen passing.",
   "brick.playForAllStatus": "Passing voor alle stenen: {value} mm",
+  "brick.boreRotationHint": "Draait het kruisgat in graden om de as zonder de tanden te verplaatsen.",
   "library.section.bricksBuild": "Bouwstenen: ramen, deuren, hekken",
   "library.section.bricksMotion": "Bouwstenen: tandwielen, wielen",
   "brick.entry.window": "Raamkozijn",

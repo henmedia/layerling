@@ -4053,6 +4053,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "brick.playForAll": "Käytä tätä sovitetta kaikissa palikoissa",
   "brick.playForAllHint": "Antaa tämän sovitteen kaikille tämän mallin palikoille; uudet palikat alkavat sillä, myös uusissa malleissa. Lukitut ja ryhmissä olevat palikat pitävät omansa.",
   "brick.playForAllStatus": "Kaikkien palikoiden sovite: {value} mm",
+  "brick.boreRotationHint": "Kiertää ristireikää akselin ympäri asteina liikuttamatta hampaita.",
   "library.section.bricksBuild": "Palikat: ikkunat, ovet, aidat",
   "library.section.bricksMotion": "Palikat: hammaspyörät, pyörät",
   "brick.entry.window": "Ikkunankehys",

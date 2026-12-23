@@ -4061,6 +4061,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "brick.playForAll": "このはめ合いをすべてのブロックに使う",
   "brick.playForAllHint": "このデザインのすべてのブロックをこのはめ合いにします。新しいブロックも、新しいデザインでも、この値で始まります。ロックされたブロックとグループ内のブロックは元の値のままです。",
   "brick.playForAllStatus": "すべてのブロックのはめ合い：{value} mm",
+  "brick.boreRotationHint": "歯の位置を変えずに、十字穴を軸まわりに度単位で回転します。",
   "library.section.bricksBuild": "ブロック:窓、ドア、フェンス",
   "library.section.bricksMotion": "ブロック:歯車、車輪",
   "brick.entry.window": "窓枠",

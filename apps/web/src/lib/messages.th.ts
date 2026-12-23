@@ -4053,6 +4053,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "brick.playForAll": "ใช้ความพอดีนี้กับตัวต่อทุกชิ้น",
   "brick.playForAllHint": "ให้ตัวต่อทุกชิ้นในแบบนี้ใช้ความพอดีนี้ ตัวต่อใหม่จะเริ่มด้วยค่านี้ รวมถึงในแบบใหม่ด้วย ตัวต่อที่ล็อกไว้และตัวต่อในกลุ่มยังคงค่าเดิม",
   "brick.playForAllStatus": "ความพอดีของตัวต่อทุกชิ้น: {value} มม.",
+  "brick.boreRotationHint": "หมุนรูกากบาทรอบแกนเป็นองศาโดยไม่ขยับฟัน",
   "library.section.bricksBuild": "ตัวต่อ: หน้าต่าง ประตู รั้ว",
   "library.section.bricksMotion": "ตัวต่อ: เฟือง ล้อ",
   "brick.entry.window": "กรอบหน้าต่าง",

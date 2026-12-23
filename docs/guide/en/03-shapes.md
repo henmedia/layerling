@@ -481,7 +481,7 @@ Under {{ui:library.section.bricks}} the library has clamping bricks that fit the
 
 ![A 2 × 4 building brick on a plate with studs, and the brick's settings: type, common size, length and width in studs, height in plates.](shot:building-bricks)
 
-{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} The gear and wheel turn on a cross axle of your own through their cross hole; a gear has 8 teeth per stud of its size, so two gears mesh when their axles are half the sum of their sizes apart: two of 3 studs at 3 studs. Print gears and wheels lying flat.
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} The gear and wheel turn on a cross axle of your own through their cross hole; a gear has 8 teeth per stud of its size, so two gears mesh when their axles are half the sum of their sizes apart: two of 3 studs at 3 studs. Print gears and wheels lying flat. On a gear, {{ui:prop.boreRotation}} turns the cross hole in degrees without moving the teeth, and the button next to it sets a half-tooth offset in one click.
 
 {{ui:brick.type.axleHole}}: an axle goes straight down through the plate where four studs meet. {{ui:brick.type.gutter}} has a channel along it instead of studs, {{ui:brick.type.steps}} rise a row at a time to the back.
 Fits the studs of toy bricks you already have.

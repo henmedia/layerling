@@ -4459,6 +4459,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "brick.playForAll": "Ця посадка для всіх цеглинок",
   "brick.playForAllHint": "Задає цю посадку всім цеглинкам у цьому проєкті; нові цеглинки починають з неї, також у нових проєктах. Заблоковані цеглинки та цеглинки в групах зберігають свою.",
   "brick.playForAllStatus": "Посадка всіх цеглинок: {value} мм",
+  "brick.boreRotationHint": "Повертає хрестовий отвір навколо осі в градусах, не зміщуючи зубців.",
   "library.section.bricksBuild": "Цеглинки: вікна, двері, паркани",
   "library.section.bricksMotion": "Цеглинки: шестерні, колеса",
   "brick.entry.window": "Віконна рама",

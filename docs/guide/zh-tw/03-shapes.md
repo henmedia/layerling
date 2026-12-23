@@ -482,7 +482,7 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 ![帶凸點底板上的 2 × 4 積木塊及其設定：類型、常用尺寸、以凸點數計的長與寬、以板數計的高度。](shot:building-bricks)
 
 
-{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} 齒輪和車輪套在你自己的十字軸上轉動,軸穿過它們的十字孔;齒輪每顆凸點大小有 8 個齒,所以兩個齒輪的軸距等於它們大小之和的一半時,就能互相嚙合:兩個 3 顆凸點的齒輪,軸距為 3 顆凸點。齒輪和車輪平放列印。
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} 齒輪和車輪套在你自己的十字軸上轉動,軸穿過它們的十字孔;齒輪每顆凸點大小有 8 個齒,所以兩個齒輪的軸距等於它們大小之和的一半時,就能互相嚙合:兩個 3 顆凸點的齒輪,軸距為 3 顆凸點。齒輪和車輪平放列印。在齒輪上,{{ui:prop.boreRotation}} 可以以度為單位旋轉十字孔而不移動齒的位置,旁邊的按鈕可一鍵設定半齒偏移。
 
 {{ui:brick.type.axleHole}}：在四個凸點交會處，軸可以垂直穿過薄板。{{ui:brick.type.gutter}}沒有凸點，而是有一道縱向的槽；{{ui:brick.type.steps}}向後逐排升高。
 適用於你已有的積木的凸點。

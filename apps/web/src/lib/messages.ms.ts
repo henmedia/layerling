@@ -4053,6 +4053,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "brick.playForAll": "Guna kesesuaian ini untuk semua blok",
   "brick.playForAllHint": "Memberikan kesesuaian ini kepada semua blok dalam reka bentuk ini; blok baharu bermula dengannya, juga dalam reka bentuk baharu. Blok yang dikunci dan blok dalam kumpulan mengekalkan nilainya.",
   "brick.playForAllStatus": "Kesesuaian semua blok: {value} mm",
+  "brick.boreRotationHint": "Memutar lubang silang di sekeliling paksi dalam darjah tanpa menggerakkan gigi.",
   "library.section.bricksBuild": "Blok: tingkap, pintu, pagar",
   "library.section.bricksMotion": "Blok: gear, roda",
   "brick.entry.window": "Bingkai tingkap",

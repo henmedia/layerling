@@ -4059,6 +4059,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "brick.playForAll": "Ez az illesztés minden kockára",
   "brick.playForAllHint": "A terv minden kockája ezt az illesztést kapja; az új kockák ezzel indulnak, új tervekben is. A zárolt és a csoportban lévő kockák megtartják a sajátjukat.",
   "brick.playForAllStatus": "Minden kocka illesztése: {value} mm",
+  "brick.boreRotationHint": "A kereszt alakú lyukat fokban elforgatja a tengely körül a fogak elmozdítása nélkül.",
   "library.section.bricksBuild": "Kockák: ablakok, ajtók, kerítések",
   "library.section.bricksMotion": "Kockák: fogaskerekek, kerekek",
   "brick.entry.window": "Ablakkeret",

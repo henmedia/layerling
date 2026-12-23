@@ -92,6 +92,8 @@ const VARIANTS: Array<{ name: string; shape: () => WorkplaneShape }> = [
     { name: `${brickType} 4 × 2, mini, play`, shape: () => brick({ brickType, brickLength: 4, brickWidth: 2, brickScale: "mini", brickPlay: 0.3 }) },
     { name: `${brickType} 3 × 2, center stud`, shape: () => brick({ brickType, brickLength: 3, brickWidth: 2, brickStuds: "center" }) },
   ]),
+  { name: "gear, 16 teeth, cross hole turned by half a tooth", shape: () => brick({ brickType: "gear", brickLength: 2, brickPlates: 1, boreRotation: 11.25 }) },
+  { name: "gear, 24 teeth, mini, play, cross hole turned", shape: () => brick({ brickType: "gear", brickLength: 3, brickPlates: 2, brickScale: "mini", brickPlay: 0.5, boreRotation: -30 }) },
   { name: "corner 4 × 3, arm 2", shape: () => brick({ brickType: "corner", brickLength: 4, brickWidth: 3, brickArm: 2 }) },
   { name: "pin-hole 1 long", shape: () => brick({ brickType: "pinHole", brickLength: 1, brickWidth: 1 }) },
   { name: "pin-hole 2 × 2", shape: () => brick({ brickType: "pinHole", brickLength: 2, brickWidth: 2 }) },
@@ -102,6 +104,26 @@ const VARIANTS: Array<{ name: string; shape: () => WorkplaneShape }> = [
 ];
 
 describe("exact bodies of building bricks", () => {
+  it("turns a gear's cross hole the way the mesh has it, from +x towards +z (Discussion #2891)", () => {
+    const shape = brick({ brickType: "gear", brickLength: 3, brickPlates: 1, boreRotation: 30 });
+    const mark = cad.checkpoint();
+    try {
+      const part = cadModifierEnclosureForShape(shape)!;
+      const solid = applyCadTransform(cad, enclosurePartSolid(cad, part), part.transform);
+      // Whether the solid (y up, as the part) has material 2.2 mm from the axis, in degrees from +x towards +z.
+      const material = (degrees: number) => {
+        const angle = (degrees * Math.PI) / 180;
+        const [x, z] = [2.2 * Math.cos(angle), 2.2 * Math.sin(angle)];
+        const probe = cad.makeBoxFromCorners({ x: x - 0.05, y: 1, z: z - 0.05 }, { x: x + 0.05, y: 1.1, z: z + 0.05 });
+        return cad.getVolume(cad.common(solid, probe)) > 1e-6;
+      };
+      for (const open of [30, 120, 210, 300]) expect(material(open), `${open}°`).toBe(false);
+      for (const closed of [0, 90, 180, 270]) expect(material(closed), `${closed}°`).toBe(true);
+    } finally {
+      cad.releaseSince(mark);
+    }
+  });
+
   it.each(VARIANTS)("builds $name as the mesh the editor draws: one solid, same volume and size", ({ name, shape: make }) => {
     const shape = make();
     const mark = cad.checkpoint();

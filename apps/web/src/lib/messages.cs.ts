@@ -4323,6 +4323,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "brick.playForAll": "Použít tuto vůli pro všechny kostky",
   "brick.playForAllHint": "Dá tuto vůli všem kostkám v tomto návrhu; nové kostky s ní začínají, i v nových návrzích. Zamčené kostky a kostky ve skupinách si nechají svou.",
   "brick.playForAllStatus": "Vůle pro všechny kostky: {value} mm",
+  "brick.boreRotationHint": "Otočí křížový otvor kolem osy ve stupních bez posunutí zubů.",
   "library.section.bricksBuild": "Kostky: okna, dveře, ploty",
   "library.section.bricksMotion": "Kostky: ozubená kola, kola",
   "brick.entry.window": "Okenní rám",

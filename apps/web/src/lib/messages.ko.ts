@@ -4053,6 +4053,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "brick.playForAll": "모든 블록에 이 맞춤 사용",
   "brick.playForAllHint": "이 디자인의 모든 블록에 이 맞춤을 적용합니다. 새 블록도 이 값으로 시작하며, 새 디자인에서도 그렇습니다. 잠긴 블록과 그룹 안의 블록은 원래 값을 유지합니다.",
   "brick.playForAllStatus": "모든 블록의 맞춤: {value} mm",
+  "brick.boreRotationHint": "이의 위치를 바꾸지 않고 십자 구멍을 축 주위로 각도만큼 회전합니다.",
   "library.section.bricksBuild": "블록: 창문, 문, 울타리",
   "library.section.bricksMotion": "블록: 기어, 바퀴",
   "brick.entry.window": "창틀",

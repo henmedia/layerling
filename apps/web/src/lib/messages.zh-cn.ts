@@ -4021,6 +4021,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "brick.playForAll": "将此配合用于所有积木",
   "brick.playForAllHint": "让此设计中的所有积木都使用此配合；新积木也以它开始，在新设计中也是如此。已锁定的积木和组中的积木保持各自的数值。",
   "brick.playForAllStatus": "所有积木的配合：{value} mm",
+  "brick.boreRotationHint": "以度为单位绕轴旋转十字孔，而不移动齿的位置。",
   "library.section.bricksBuild": "积木:窗、门、栅栏",
   "library.section.bricksMotion": "积木:齿轮、车轮",
   "brick.entry.window": "窗框",

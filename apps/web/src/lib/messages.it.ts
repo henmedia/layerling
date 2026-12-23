@@ -4135,6 +4135,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "brick.playForAll": "Usa questo gioco per tutti i mattoncini",
   "brick.playForAllHint": "Dà questo gioco a tutti i mattoncini di questo progetto; quelli nuovi partono con esso, anche nei nuovi progetti. I mattoncini bloccati e quelli nei gruppi mantengono il loro.",
   "brick.playForAllStatus": "Gioco di tutti i mattoncini: {value} mm",
+  "brick.boreRotationHint": "Ruota il foro a croce attorno all'asse in gradi senza spostare i denti.",
   "library.section.bricksBuild": "Mattoncini: finestre, porte, recinzioni",
   "library.section.bricksMotion": "Mattoncini: ingranaggi, ruote",
   "brick.entry.window": "Telaio di finestra",

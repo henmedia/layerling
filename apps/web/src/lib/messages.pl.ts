@@ -4306,6 +4306,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "brick.playForAll": "Użyj tego pasowania dla wszystkich klocków",
   "brick.playForAllHint": "Nadaje to pasowanie wszystkim klockom w tym projekcie; nowe klocki zaczynają z nim, także w nowych projektach. Zablokowane klocki i klocki w grupach zachowują swoje.",
   "brick.playForAllStatus": "Pasowanie wszystkich klocków: {value} mm",
+  "brick.boreRotationHint": "Obraca krzyżowy otwór wokół osi w stopniach bez przesuwania zębów.",
   "library.section.bricksBuild": "Klocki: okna, drzwi, płoty",
   "library.section.bricksMotion": "Klocki: koła zębate, koła",
   "brick.entry.window": "Rama okna",

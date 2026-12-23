@@ -3343,6 +3343,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "brick.playForAll": "Uporabi ta ujem za vse gradnike",
   "brick.playForAllHint": "Vsem gradnikom v tem načrtu da ta ujem; novi gradniki začnejo z njim, tudi v novih načrtih. Zaklenjeni gradniki in gradniki v skupinah obdržijo svojega.",
   "brick.playForAllStatus": "Ujem vseh gradnikov: {value} mm",
+  "brick.boreRotationHint": "Zasuka križno luknjo okoli osi v stopinjah, ne da bi premaknil zobe.",
   "library.section.bricksBuild": "Gradniki: okna, vrata, ograje",
   "library.section.bricksMotion": "Gradniki: zobniki, kolesa",
   "brick.entry.window": "Okenski okvir",

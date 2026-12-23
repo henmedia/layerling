@@ -4212,6 +4212,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "brick.playForAll": "Folosește acest ajustaj pentru toate cărămizile",
   "brick.playForAllHint": "Dă acest ajustaj tuturor cărămizilor din acest proiect; cele noi încep cu el, și în proiecte noi. Cărămizile blocate și cele din grupuri îl păstrează pe al lor.",
   "brick.playForAllStatus": "Ajustajul tuturor cărămizilor: {value} mm",
+  "brick.boreRotationHint": "Rotește gaura în cruce în jurul axului în grade fără a mișca dinții.",
   "library.section.bricksBuild": "Cărămizi: ferestre, uși, garduri",
   "library.section.bricksMotion": "Cărămizi: roți dințate, roți",
   "brick.entry.window": "Ramă de fereastră",

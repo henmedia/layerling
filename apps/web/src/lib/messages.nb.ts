@@ -4053,6 +4053,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "brick.playForAll": "Bruk denne pasningen for alle klosser",
   "brick.playForAllHint": "Gir alle klosser i dette designet denne pasningen; nye klosser starter med den, også i nye design. Låste klosser og klosser i grupper beholder sin.",
   "brick.playForAllStatus": "Pasning for alle klosser: {value} mm",
+  "brick.boreRotationHint": "Dreier krysshullet rundt aksen i grader uten å flytte tennene.",
   "library.section.bricksBuild": "Klosser: vinduer, dører, gjerder",
   "library.section.bricksMotion": "Klosser: tannhjul, hjul",
   "brick.entry.window": "Vindusramme",

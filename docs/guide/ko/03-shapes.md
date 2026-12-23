@@ -482,7 +482,7 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 ![스터드가 있는 플레이트 위의 2 × 4 블록과 그 설정: 종류, 일반 크기, 스터드 수로 센 길이와 너비, 플레이트 수로 센 높이.](shot:building-bricks)
 
 
-{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} 기어와 바퀴는 십자 구멍에 끼운 가지고 있는 십자 축에서 돕니다. 기어는 크기 1스터드당 이가 8개라서, 두 기어는 축 간격이 두 크기를 더한 값의 절반일 때 맞물립니다. 3스터드 기어 두 개라면 3스터드 간격입니다. 기어와 바퀴는 눕혀서 출력하세요.
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} 기어와 바퀴는 십자 구멍에 끼운 가지고 있는 십자 축에서 돕니다. 기어는 크기 1스터드당 이가 8개라서, 두 기어는 축 간격이 두 크기를 더한 값의 절반일 때 맞물립니다. 3스터드 기어 두 개라면 3스터드 간격입니다. 기어와 바퀴는 눕혀서 출력하세요. 기어에서는 {{ui:prop.boreRotation}}으로 이의 위치를 바꾸지 않고 십자 구멍을 각도만큼 회전할 수 있고, 옆 버튼으로 반 치 오프셋을 한 번에 설정할 수 있습니다.
 
 {{ui:brick.type.axleHole}}: 돌기 네 개가 만나는 곳에서 축이 플레이트를 수직으로 통과합니다. {{ui:brick.type.gutter}}은 돌기 대신 길게 홈이 있고, {{ui:brick.type.steps}}은 뒤로 갈수록 한 줄씩 높아집니다.
 이미 가지고 있는 블록의 스터드에 맞습니다.

@@ -72,7 +72,7 @@ export const settingKinds = {
   boreFlat: ["gear", "hirth", "pulley"],
   boreTeeth: ["gear", "hirth", "pulley"],
   boreClearance: ["gear", "hirth", "pulley"],
-  boreRotation: ["gear", "hirth", "pulley"],
+  boreRotation: ["gear", "hirth", "pulley", "brick"],
   pulleyBeltWidth: ["pulley"],
   pulleyFlange: ["pulley"],
   pulleyFlangeRise: ["pulley"],

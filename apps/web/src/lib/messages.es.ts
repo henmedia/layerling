@@ -4150,6 +4150,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "brick.playForAll": "Usar este ajuste en todos los bloques",
   "brick.playForAllHint": "Da este ajuste a todos los bloques de este diseño; los bloques nuevos empiezan con él, también en diseños nuevos. Los bloques bloqueados y los que están en grupos conservan el suyo.",
   "brick.playForAllStatus": "Ajuste de todos los bloques: {value} mm",
+  "brick.boreRotationHint": "Gira el agujero en cruz alrededor del eje en grados sin mover los dientes.",
   "library.section.bricksBuild": "Bloques: ventanas, puertas, vallas",
   "library.section.bricksMotion": "Bloques: engranajes, ruedas",
   "brick.entry.window": "Marco de ventana",

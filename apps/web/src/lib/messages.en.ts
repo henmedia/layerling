@@ -4070,6 +4070,7 @@ export const MESSAGES_EN = {
   "brick.playForAll": "Use this fit for all bricks",
   "brick.playForAllHint": "Gives every brick in this design this fit; new bricks start with it, in new designs too. Locked bricks and bricks in groups keep theirs.",
   "brick.playForAllStatus": "Fit for all bricks: {value} mm",
+  "brick.boreRotationHint": "Turns the cross-shaped axle hole about the axis in degrees without moving the teeth.",
   "library.section.bricksBuild": "Bricks: windows, doors, fences",
   "library.section.bricksMotion": "Bricks: gears, wheels",
   "brick.entry.window": "Window frame",

@@ -4053,6 +4053,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "brick.playForAll": "Bu geçmeyi tüm bloklarda kullan",
   "brick.playForAllHint": "Bu tasarımdaki tüm bloklara bu geçmeyi verir; yeni bloklar, yeni tasarımlarda da, bununla başlar. Kilitli bloklar ve gruplardaki bloklar kendi değerini korur.",
   "brick.playForAllStatus": "Tüm blokların geçmesi: {value} mm",
+  "brick.boreRotationHint": "Artı deliği dişleri hareket ettirmeden eksen etrafında derece cinsinden döndürür.",
   "library.section.bricksBuild": "Bloklar: pencereler, kapılar, çitler",
   "library.section.bricksMotion": "Bloklar: dişliler, tekerlekler",
   "brick.entry.window": "Pencere çerçevesi",

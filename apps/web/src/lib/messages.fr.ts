@@ -4056,6 +4056,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "brick.playForAll": "Utiliser cet ajustement pour toutes les briques",
   "brick.playForAllHint": "Donne cet ajustement à toutes les briques de ce modèle ; les nouvelles briques commencent avec lui, aussi dans les nouveaux modèles. Les briques verrouillées et celles dans des groupes gardent le leur.",
   "brick.playForAllStatus": "Ajustement de toutes les briques : {value} mm",
+  "brick.boreRotationHint": "Fait tourner le trou en croix autour de l'axe en degrés sans déplacer les dents.",
   "library.section.bricksBuild": "Briques : fenêtres, portes, clôtures",
   "library.section.bricksMotion": "Briques : engrenages, roues",
   "brick.entry.window": "Cadre de fenêtre",

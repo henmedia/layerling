@@ -482,7 +482,7 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 ![אבן בניין 2 × 4 על לוחית עם בליטות, והגדרות האבן: סוג, גודל נפוץ, אורך ורוחב בבליטות, גובה בלוחיות.](shot:building-bricks)
 
 
-{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} גלגל השיניים והגלגל מסתובבים על ציר צלב משלכם שעובר בחור הצלב שלהם; לגלגל שיניים יש 8 שיניים לכל בליטה בגודלו, כך ששני גלגלי שיניים משתלבים כשהמרחק בין הצירים שלהם הוא חצי מסכום הגדלים שלהם: שניים של 3 בליטות במרחק של 3 בליטות. הדפיסו גלגלי שיניים וגלגלים בשכיבה.
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} גלגל השיניים והגלגל מסתובבים על ציר צלב משלכם שעובר בחור הצלב שלהם; לגלגל שיניים יש 8 שיניים לכל בליטה בגודלו, כך ששני גלגלי שיניים משתלבים כשהמרחק בין הצירים שלהם הוא חצי מסכום הגדלים שלהם: שניים של 3 בליטות במרחק של 3 בליטות. הדפיסו גלגלי שיניים וגלגלים בשכיבה. בגלגל שיניים, {{ui:prop.boreRotation}} מסובב את חור הצלב במעלות בלי להזיז את השיניים, והכפתור שלידו קובע היסט של חצי שן בלחיצה אחת.
 
 {{ui:brick.type.axleHole}}: ציר עובר אנכית דרך הלוח במקום שבו נפגשות ארבע בליטות. ל{{ui:brick.type.gutter}} יש תעלה לאורכו במקום בליטות, ו{{ui:brick.type.steps}} עולות לאחור שורה אחר שורה.
 מתאים לפינים של קוביות בנייה שכבר יש לך.

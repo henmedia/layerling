@@ -18,6 +18,8 @@
  * This module only does the arithmetic; the body is built by brickGeometry.ts.
  */
 
+import { normalizeBoreRotation } from "@/lib/shaftBore";
+
 export type BrickType = "block" | "slope" | "invertedSlope" | "ridge" | "round" | "cone" | "corner" | "pinHole" | "arch" | "window" | "door" | "fence" | "axle" | "pin" | "gear" | "wheel" | "hinge" | "axleHole" | "beam" | "crank" | "gutter" | "steps";
 export type BrickStuds = "all" | "none" | "center";
 export type BrickScale = "normal" | "large" | "mini";
@@ -74,12 +76,20 @@ export const BRICK_DEFAULTS = {
   brickArm: 1,
 };
 
-export type BrickSettings = typeof BRICK_DEFAULTS & { brickV2?: true };
+/**
+ * `boreRotation` is the setting the other gears have as well (shaftBore.ts, Discussion #2891): how far a gear's cross hole
+ * is turned about its axis, in degrees from +x towards +z. It is there only on a gear that has it turned, so every other
+ * brick, and every one saved before, reads as it did.
+ */
+export type BrickSettings = typeof BRICK_DEFAULTS & { brickV2?: true; boreRotation?: number };
 export type BrickFields = Partial<BrickSettings>;
 export type BrickNumberKey = "brickLength" | "brickWidth" | "brickPlates" | "brickPlay" | "brickArm";
 
 /** The setting names, in the order the panel shows them. */
 export const BRICK_KEYS = Object.keys(BRICK_DEFAULTS) as (keyof BrickSettings)[];
+
+/** What a change to a brick may set: every brick's settings, and the turn of a gear's cross hole, which most do not have. */
+export const BRICK_CHANGE_KEYS: readonly (keyof BrickSettings)[] = [...BRICK_KEYS, "boreRotation"];
 
 /**
  * What each number may be. 48 studs is the largest baseplate there is (384 mm); the height goes to twelve bricks. The play
@@ -180,6 +190,7 @@ export function brickSettings(fields: BrickFields): BrickSettings {
       : type === "steps"
         ? Math.max(2, ownWidth)
         : ownWidth;
+  const boreRotation = type === "gear" ? normalizeBoreRotation(fields.boreRotation) : 0;
   const arm = Math.min(normalizeBrickNumber("brickArm", fields.brickArm), Math.max(1, Math.min(length, width) - 1));
   return {
     brickType: type,
@@ -192,6 +203,7 @@ export function brickSettings(fields: BrickFields): BrickSettings {
     brickPlay: normalizeBrickNumber("brickPlay", fields.brickPlay),
     brickArm: arm,
     ...(fields.brickV2 === true ? { brickV2: true as const } : {}),
+    ...(boreRotation !== 0 ? { boreRotation } : {}),
   };
 }
 
@@ -388,6 +400,19 @@ export function brickCrossOutline(span: number, arm: number): [number, number][]
   const s = span / 2;
   const a = arm / 2;
   return [[a, s], [-a, s], [-a, a], [-s, a], [-s, -a], [-a, -a], [-a, -s], [a, -s], [a, -a], [s, -a], [s, a], [a, a]];
+}
+
+/**
+ * The cross hole of a gear or wheel in the part's plan, turned as the setting says. The plan's second axis points to -z,
+ * so a turn from +x towards +z is a negative one here.
+ */
+export function brickCrossHoleOutline(settings: BrickSettings, m: BrickMeasures): [number, number][] {
+  const outline = brickCrossOutline(m.crossSpan, m.crossArm);
+  if (!settings.boreRotation) return outline;
+  const angle = (-settings.boreRotation * Math.PI) / 180;
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  return outline.map(([u, v]) => [u * cos - v * sin, u * sin + v * cos]);
 }
 
 /**
@@ -720,7 +745,7 @@ export const BRICK_LIBRARY_ENTRIES: readonly { id: string; preset: BrickFields; 
 /** The settings a part from this library entry starts with; what the caller asks for (MCP) goes over the entry's own. */
 export function brickEntrySettings(assetId: string, fields: BrickFields = {}): BrickSettings {
   const preset = BRICK_LIBRARY_ENTRIES.find((entry) => entry.id === assetId)?.preset ?? {};
-  const own = Object.fromEntries(Object.entries(fields).filter(([key, value]) => (BRICK_KEYS as string[]).includes(key) && value !== undefined));
+  const own = Object.fromEntries(Object.entries(fields).filter(([key, value]) => (BRICK_CHANGE_KEYS as readonly string[]).includes(key) && value !== undefined));
   return brickSettings({ ...preset, ...own });
 }
 

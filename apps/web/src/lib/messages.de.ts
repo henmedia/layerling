@@ -4069,6 +4069,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "brick.playForAll": "Diese Passung für alle Bausteine übernehmen",
   "brick.playForAllHint": "Gibt allen Bausteinen in diesem Entwurf diese Passung; neue Steine fangen damit an, auch in neuen Entwürfen. Gesperrte Steine und Steine in Gruppen behalten ihre.",
   "brick.playForAllStatus": "Passung für alle Bausteine: {value} mm",
+  "brick.boreRotationHint": "Dreht das kreuzförmige Achsloch in Grad um die Achse, ohne die Zähne zu bewegen.",
   "library.section.bricksBuild": "Bausteine: Fenster, Türen, Zäune",
   "library.section.bricksMotion": "Bausteine: Zahnräder, Räder",
   "brick.entry.window": "Fensterrahmen",

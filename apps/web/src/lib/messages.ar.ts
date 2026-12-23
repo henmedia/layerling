@@ -4563,6 +4563,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "brick.playForAll": "استخدام هذه الملاءمة لكل القطع",
   "brick.playForAllHint": "يعطي كل قطعة في هذا التصميم هذه الملاءمة؛ وتبدأ القطع الجديدة بها، في التصاميم الجديدة أيضًا. تحتفظ القطع المقفلة والقطع داخل المجموعات بملاءمتها.",
   "brick.playForAllStatus": "ملاءمة كل القطع: {value} مم",
+  "brick.boreRotationHint": "يدوّر ثقب المحور المتقاطع حول محوره بالدرجات دون تحريك الأسنان.",
   "library.section.bricksBuild": "قطع البناء: نوافذ وأبواب وأسوار",
   "library.section.bricksMotion": "قطع البناء: تروس وعجلات",
   "brick.entry.window": "إطار نافذة",

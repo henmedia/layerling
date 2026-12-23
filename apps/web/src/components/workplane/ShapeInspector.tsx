@@ -1333,6 +1333,38 @@ function formatInspectorLengthNumber(value: number, workspace: WorkplaneWorkspac
   return text.endsWith(suffix) ? text.slice(0, -suffix.length) : text;
 }
 
+/**
+ * The turn of the hole on the shaft, with a button for half a tooth on a gear: of the shaft bores below, and of a building
+ * brick gear's cross hole (Discussion #2891). `apply` gets undefined for a hole that is not turned.
+ */
+function boreRotationProperty(rotation: number | undefined, hint: string, apply: (rotation: number | undefined) => void, gearTeeth?: number): ShapePropertyConfig {
+  const halfTooth = gearTeeth && gearTeeth > 0 ? halfToothBoreRotation(gearTeeth) : 0;
+  return {
+    id: "boreRotation",
+    label: t("prop.boreRotation"),
+    value: normalizeBoreRotation(rotation),
+    min: -180,
+    max: 180,
+    step: 0.5,
+    hint,
+    ...(halfTooth > 0 ? {
+      after: (disabled: boolean) => (
+        <div className="gridfinity-padding-actions">
+          <button
+            type="button"
+            className="property-subheading-action"
+            disabled={disabled}
+            onClick={() => apply(halfTooth)}
+          >
+            {t("prop.boreRotationHalfTooth", { angle: plainNumber(halfTooth) })}
+          </button>
+        </div>
+      ),
+    } : {}),
+    onChange: (value) => apply(normalizeBoreRotation(value) || undefined),
+  };
+}
+
 function shaftBoreProperties(
   shape: WorkplaneShape,
   diameter: number,
@@ -1410,34 +1442,7 @@ function shaftBoreProperties(
     });
   }
   if (form !== "round") {
-    const halfTooth = gearTeeth && gearTeeth > 0 ? halfToothBoreRotation(gearTeeth) : 0;
-    rows.push({
-      id: "boreRotation",
-      label: t("prop.boreRotation"),
-      value: normalizeBoreRotation(shape.boreRotation),
-      min: -180,
-      max: 180,
-      step: 0.5,
-      hint: t("prop.boreRotationHint"),
-      ...(halfTooth > 0 ? {
-        after: (disabled: boolean) => (
-          <div className="gridfinity-padding-actions">
-            <button
-              type="button"
-              className="property-subheading-action"
-              disabled={disabled}
-              onClick={() => apply({ boreRotation: halfTooth })}
-            >
-              {t("prop.boreRotationHalfTooth", { angle: plainNumber(halfTooth) })}
-            </button>
-          </div>
-        ),
-      } : {}),
-      onChange: (value) => {
-        const rotation = normalizeBoreRotation(value);
-        apply({ boreRotation: rotation !== 0 ? rotation : undefined });
-      },
-    });
+    rows.push(boreRotationProperty(shape.boreRotation, t("prop.boreRotationHint"), (boreRotation) => apply({ boreRotation }), gearTeeth));
   }
   rows.push({
     id: "boreClearance",
@@ -3828,6 +3833,7 @@ function getShapePropertiesWithAppLimits(
       ...(round || oneWide ? [] : [range("brickWidth", "brick.width", 16)]),
       ...(settings.brickType === "corner" ? [range("brickArm", "brick.arm", Math.max(1, Math.min(settings.brickLength, settings.brickWidth) - 1))] : []),
       ...(fixedHeight ? [] : [range("brickPlates", "brick.plates", 12, 1, [summary, ...warnings].filter(Boolean).join(" "), warnings.length > 0)]),
+      ...(type === "gear" ? [boreRotationProperty(settings.boreRotation, t("brick.boreRotationHint"), (boreRotation) => set({ boreRotation }), brickGearPlan(settings, brickMeasures(settings)).teeth)] : []),
       ...(brickHasNoStuds(type) ? [] : [{
         type: "select",
         id: "brickStuds",

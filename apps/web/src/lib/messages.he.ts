@@ -4205,6 +4205,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "brick.playForAll": "להשתמש בהתאמה הזאת לכל הלבנים",
   "brick.playForAllHint": "נותן לכל הלבנים בעיצוב הזה את ההתאמה הזאת; לבנים חדשות מתחילות איתה, גם בעיצובים חדשים. לבנים נעולות ולבנים בקבוצות שומרות על שלהן.",
   "brick.playForAllStatus": "התאמה לכל הלבנים: {value} מ\"מ",
+  "brick.boreRotationHint": "מסובב את חור הצלב סביב הציר במעלות בלי להזיז את השיניים.",
   "library.section.bricksBuild": "לבנים: חלונות, דלתות, גדרות",
   "library.section.bricksMotion": "לבנים: גלגלי שיניים, גלגלים",
   "brick.entry.window": "מסגרת חלון",

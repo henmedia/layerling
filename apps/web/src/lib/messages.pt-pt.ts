@@ -4053,6 +4053,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "brick.playForAll": "Usar este encaixe em todos os blocos",
   "brick.playForAllHint": "Dá este encaixe a todos os blocos deste projeto; os blocos novos começam com ele, também em projetos novos. Os blocos bloqueados e os que estão em grupos mantêm o seu.",
   "brick.playForAllStatus": "Encaixe de todos os blocos: {value} mm",
+  "brick.boreRotationHint": "Roda o furo em cruz em torno do eixo em graus sem mover os dentes.",
   "library.section.bricksBuild": "Blocos: janelas, portas, vedações",
   "library.section.bricksMotion": "Blocos: engrenagens, rodas",
   "brick.entry.window": "Caixilho de janela",

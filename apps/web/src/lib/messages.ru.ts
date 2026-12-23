@@ -4471,6 +4471,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "brick.playForAll": "Эта посадка для всех кирпичиков",
   "brick.playForAllHint": "Задаёт эту посадку всем кирпичикам в этом проекте; новые кирпичики начинают с неё, в том числе в новых проектах. Заблокированные кирпичики и кирпичики в группах сохраняют свою.",
   "brick.playForAllStatus": "Посадка всех кирпичиков: {value} мм",
+  "brick.boreRotationHint": "Поворачивает крестовое отверстие вокруг оси в градусах, не смещая зубья.",
   "library.section.bricksBuild": "Детали: окна, двери, заборы",
   "library.section.bricksMotion": "Детали: шестерни, колёса",
   "brick.entry.window": "Оконная рама",

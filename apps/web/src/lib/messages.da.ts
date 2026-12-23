@@ -4604,6 +4604,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "brick.playForAll": "Brug denne pasning til alle klodser",
   "brick.playForAllHint": "Giver alle klodser i dette design denne pasning; nye klodser starter med den, også i nye designs. Låste klodser og klodser i grupper beholder deres.",
   "brick.playForAllStatus": "Pasning for alle klodser: {value} mm",
+  "brick.boreRotationHint": "Drejer krydshullet omkring aksen i grader uden at flytte tænderne.",
   "library.section.bricksBuild": "Klodser: vinduer, døre, hegn",
   "library.section.bricksMotion": "Klodser: tandhjul, hjul",
   "brick.entry.window": "Vinduesramme",

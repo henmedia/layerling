@@ -4142,6 +4142,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "brick.playForAll": "Använd den här passningen för alla klossar",
   "brick.playForAllHint": "Ger alla klossar i den här designen den här passningen; nya klossar börjar med den, även i nya designer. Låsta klossar och klossar i grupper behåller sin.",
   "brick.playForAllStatus": "Passning för alla klossar: {value} mm",
+  "brick.boreRotationHint": "Vrider krysshålet kring axeln i grader utan att flytta kuggarna.",
   "library.section.bricksBuild": "Klossar: fönster, dörrar, staket",
   "library.section.bricksMotion": "Klossar: kugghjul, hjul",
   "brick.entry.window": "Fönsterram",
