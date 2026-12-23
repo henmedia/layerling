@@ -1,3 +1,5 @@
+import { sliceStartSafe } from "@/lib/exportNames";
+
 /**
  * The rules for a folder name inside the server store.
  *
@@ -25,12 +27,16 @@ export function storeFolderNameProblem(name: string, existing: readonly string[]
   return null;
 }
 
-/** A free name, so the dialog opens on something that can simply be confirmed. */
+/**
+ * A free name, so the dialog opens on something that can simply be confirmed. A name near the length limit is
+ * shortened before its number: a number past the limit would be cut off again when the folders are read back.
+ */
 export function suggestStoreFolderName(base: string, existing: readonly string[]) {
   const taken = new Set(existing.map((folder) => folder.toLowerCase()));
   if (!taken.has(base.toLowerCase())) return base;
   for (let index = 2; index < 100; index += 1) {
-    const candidate = `${base} ${index}`;
+    const suffix = ` ${index}`;
+    const candidate = `${sliceStartSafe(base, STORE_FOLDER_NAME_LIMIT - suffix.length).trimEnd()}${suffix}`;
     if (!taken.has(candidate.toLowerCase())) return candidate;
   }
   return base;

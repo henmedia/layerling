@@ -132,6 +132,19 @@ describe("changing folders", () => {
     expect(moveDesignFolder(clash, "b", null).find((folder) => folder.id === "b")?.name).toBe("Shelf 2");
   });
 
+  it("keeps folders with the longest names apart after a reload when one moves or its parent is deleted", () => {
+    const long = "a".repeat(80);
+    const clash: DesignFolder[] = [
+      { id: "a", name: long, parentId: null, createdAt: 1 },
+      { id: "p", name: "Parent", parentId: null, createdAt: 2 },
+      { id: "b", name: long, parentId: "p", createdAt: 3 },
+    ];
+    const numbered = `${"a".repeat(78)} 2`;
+    const namesAfterReload = (list: unknown) => childFolders(normalizeDesignFolders(JSON.parse(JSON.stringify(list))), null).map((entry) => entry.name);
+    expect(namesAfterReload(moveDesignFolder(clash, "b", null)).sort()).toEqual([numbered, long, "Parent"].sort());
+    expect(namesAfterReload(deleteDesignFolder(clash, [], "p").folders).sort()).toEqual([numbered, long].sort());
+  });
+
   it("deletes a folder and nothing in it: designs and folders move one level up", () => {
     const { folders: left, designs: kept } = deleteDesignFolder(folders, designs, "a");
     expect(left.map((folder) => folder.id).sort()).toEqual(["b", "c"]);
