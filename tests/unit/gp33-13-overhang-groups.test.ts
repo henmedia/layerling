@@ -56,4 +56,15 @@ describe("two bodies whose undersides lie in one plane (gp33-13)", () => {
     expect(overhangFigures([group(beams)], 45).areaMm2).toBeCloseTo(150, 6);
     expect(overhangFigures([group(beams, { groupOperation: "bundle" })], 45).areaMm2).toBeCloseTo(150, 6);
   });
+
+  it("still gives a body asked for by itself its whole underside, whichever comes first", () => {
+    const beams = [box("one", { elevation: 3 }), box("two", { x: 5, elevation: 3 })];
+    for (const list of [beams, [...beams].reverse()]) {
+      const cover = overhangCover(list);
+      for (const beam of list) expect(bodyOverhang(beam, 45, Infinity, cover)).toMatchObject({ areaMm2: 100, lowestY: 3, steepestDegrees: 90 });
+    }
+    const pair = group(beams);
+    const beside = box("three", { x: -5, elevation: 3 });
+    expect(bodyOverhang(pair, 45, Infinity, overhangCover([beside, pair])).areaMm2).toBeCloseTo(150, 6);
+  });
 });

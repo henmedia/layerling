@@ -205,9 +205,9 @@ function insidePart(part: CoveringPart, point: Point) {
 /**
  * How much of a face is open to the air (0 to 1): the share of its pieces that do not lie in another part of the
  * cover, or rest on one, or lie in the same place as the face of a part before it. `own` names the face's part, which
- * never covers itself.
+ * never covers itself. With `sharedWith`, only the parts named there take a place they share.
  */
-export function openShare(cover: OverhangCover, own: string, corners: readonly [Point, Point, Point], outward: Point) {
+export function openShare(cover: OverhangCover, own: string, corners: readonly [Point, Point, Point], outward: Point, sharedWith?: ReadonlySet<string>) {
   const [a, b, c] = corners;
   const minX = Math.min(a[0], b[0], c[0]), maxX = Math.max(a[0], b[0], c[0]);
   const minY = Math.min(a[1], b[1], c[1]), maxY = Math.max(a[1], b[1], c[1]);
@@ -247,7 +247,10 @@ export function openShare(cover: OverhangCover, own: string, corners: readonly [
     if (before > 0) {
       const within = at(u, v, -SAME_PLACE_MM);
       const without = at(u, v, SAME_PLACE_MM);
-      for (let index = 0; index < before; index += 1) if (insidePart(near[index], within) && !insidePart(near[index], without)) return;
+      for (let index = 0; index < before; index += 1) {
+        if (sharedWith && !sharedWith.has(near[index].key)) continue;
+        if (insidePart(near[index], within) && !insidePart(near[index], without)) return;
+      }
     }
     open += 1;
   };
@@ -264,9 +267,10 @@ export function openShare(cover: OverhangCover, own: string, corners: readonly [
  * A body's overhangs, read from its triangles in the world: a bundle's parts together, without its holes. A part on a
  * breakaway base is read on its own, without the foot that hangs over the socket on purpose (#1633). With
  * `startsWithinMm` only the faces that begin no higher than this above the plate are read. With a `cover`, faces that
- * lie in another visible body or rest on one do not count (#2139).
+ * lie in another visible body or rest on one do not count (#2139). `forSum`: the figure is added to those of the other
+ * bodies in the cover, so a place it shares with one before it is left to that one; by itself a body keeps it.
  */
-export function bodyOverhang(shape: WorkplaneShape, angle: number, startsWithinMm = Infinity, cover?: OverhangCover): BodyOverhang {
+export function bodyOverhang(shape: WorkplaneShape, angle: number, startsWithinMm = Infinity, cover?: OverhangCover, forSum = false): BodyOverhang {
   const parts = cover?.partsOf?.get(shape) ?? partKeys(shape);
   const onBase = parts.filter(({ part }) => standsOnBreakawayBase(part));
   const rest = parts.filter(({ part }) => !standsOnBreakawayBase(part));
@@ -312,6 +316,7 @@ export function bodyOverhang(shape: WorkplaneShape, angle: number, startsWithinM
     });
     meshes.push({ vertices, faces, footMm: 0, owners });
   }
+  const ownKeys = forSum ? undefined : new Set(meshes.flatMap(({ owners }) => owners.map(({ key }) => key)));
   let areaMm2 = 0;
   let lowestY: number | null = null;
   let steepestDegrees: number | null = null;
@@ -361,7 +366,7 @@ export function bodyOverhang(shape: WorkplaneShape, angle: number, startsWithinM
       ? (corners: readonly [Point, Point, Point], outward: Point, face: number) => {
         const key = ownerOf(face);
         const near = coverOfPart(key);
-        return near ? openShare(near, key, corners, outward) : 1;
+        return near ? openShare(near, key, corners, outward, ownKeys) : 1;
       }
       : undefined;
     const found = mesh.flatPositions
@@ -483,7 +488,7 @@ export function overhangFigures(shapes: readonly WorkplaneShape[], angle: number
   let steepest: OverhangFigures["steepest"] = null;
   const cover = overhangCover(shapes);
   for (const shape of overhangBodies(shapes)) {
-    const body = bodyOverhang(shape, angle, Infinity, cover);
+    const body = bodyOverhang(shape, angle, Infinity, cover, true);
     areaMm2 += body.areaMm2;
     if (body.steepestDegrees !== null && (!steepest || body.steepestDegrees > steepest.degrees)) {
       steepest = { degrees: body.steepestDegrees, name: displayShapeName(shape) };
