@@ -1244,6 +1244,83 @@ function pathPointsByLength(path: THREE.Path, longestPiece: number) {
   return points;
 }
 
+/**
+ * Enclosed positive area of a self-crossing outline whose opposite-wound lobes cancel in the signed shoelace sum
+ * (e.g. a symmetric bow tie or figure-8). Returns 0 for collinear or non-crossing zero-area paths.
+ */
+function selfCrossingPositiveArea(points: THREE.Vector2[], areaTolerance = 0): number {
+  if (points.length < 4) return 0;
+  let extent = 1;
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for (const point of points) {
+    if (!Number.isFinite(point.x) || !Number.isFinite(point.y)) return 0;
+    if (point.x < minX) minX = point.x;
+    if (point.x > maxX) maxX = point.x;
+    if (point.y < minY) minY = point.y;
+    if (point.y > maxY) maxY = point.y;
+    extent = Math.max(extent, Math.abs(point.x), Math.abs(point.y));
+  }
+  const eps = extent * 1e-9;
+  const tol = Math.max(areaTolerance, eps * eps);
+  if (maxX - minX <= eps || maxY - minY <= eps) return 0;
+
+  const count = points.length > 1 && points[0].distanceToSquared(points[points.length - 1]) <= eps * eps
+    ? points.length - 1
+    : points.length;
+  if (count < 4) return 0;
+
+  const runtime = loadedManifoldRuntime();
+  if (runtime) {
+    const ring: Array<[number, number]> = [];
+    for (let i = 0; i < count; i += 1) ring.push([points[i].x, points[i].y]);
+    let section: InstanceType<typeof runtime.CrossSection> | null = null;
+    try {
+      section = new runtime.CrossSection([ring], "EvenOdd");
+      const area = section.isEmpty() ? 0 : section.area();
+      return Number.isFinite(area) && area > tol ? area : 0;
+    } catch {
+      return 0;
+    } finally {
+      section?.delete();
+    }
+  }
+
+  // Pure-JS fallback when Manifold is not loaded: split at proper non-adjacent edge crossings to sum lobe areas.
+  const ring = count === points.length ? points : points.slice(0, count);
+  const splitArea = (loop: THREE.Vector2[], depth: number): number => {
+    const n = loop.length;
+    if (n < 3) return 0;
+    const signed = Math.abs(THREE.ShapeUtils.area(loop));
+    if (depth >= 4 || n < 4) return signed > tol ? signed : 0;
+    for (let i = 0; i < n; i += 1) {
+      const a0 = loop[i];
+      const a1 = loop[(i + 1) % n];
+      const dx1 = a1.x - a0.x;
+      const dy1 = a1.y - a0.y;
+      for (let j = i + 2; j < n; j += 1) {
+        if (i === 0 && j === n - 1) continue;
+        const b0 = loop[j];
+        const b1 = loop[(j + 1) % n];
+        const dx2 = b1.x - b0.x;
+        const dy2 = b1.y - b0.y;
+        const denom = dx1 * dy2 - dy1 * dx2;
+        if (Math.abs(denom) <= tol) continue;
+        const rx = b0.x - a0.x;
+        const ry = b0.y - a0.y;
+        const t = (rx * dy2 - ry * dx2) / denom;
+        const u = (rx * dy1 - ry * dx1) / denom;
+        if (t <= 1e-9 || t >= 1 - 1e-9 || u <= 1e-9 || u >= 1 - 1e-9) continue;
+        const cross = new THREE.Vector2(a0.x + t * dx1, a0.y + t * dy1);
+        const loop1 = [cross, ...loop.slice(i + 1, j + 1)];
+        const loop2 = [...loop.slice(0, i + 1), cross, ...loop.slice(j + 1)];
+        return splitArea(loop1, depth + 1) + splitArea(loop2, depth + 1);
+      }
+    }
+    return signed > tol ? signed : 0;
+  };
+  return splitArea(ring, 0);
+}
+
 function composeNestedRings(shapes: THREE.Shape[]) {
   const rings: SvgRing[] = [];
   // The size of the drawing, from a rough reading of its outlines.
@@ -1257,10 +1334,12 @@ function composeNestedRings(shapes: THREE.Shape[]) {
     for (const rawPoints of [extracted.shape, ...extracted.holes]) {
       const points = cleanRingPoints(rawPoints);
       if (points.length < 3) continue;
-      const area = Math.abs(THREE.ShapeUtils.area(points));
       const extent = points.reduce((largest, point) => Math.max(largest, Math.abs(point.x), Math.abs(point.y)), 1);
-      if (!Number.isFinite(area) || area <= (extent * 1e-9) ** 2) {
-        continue;
+      const areaTolerance = (extent * 1e-9) ** 2;
+      let area = Math.abs(THREE.ShapeUtils.area(points));
+      if (!Number.isFinite(area) || area <= areaTolerance) {
+        area = selfCrossingPositiveArea(points, areaTolerance);
+        if (!(area > areaTolerance)) continue;
       }
       rings.push({ points, area, parent: null, depth: 0 });
     }
@@ -1951,6 +2030,18 @@ export function buildSvgExtrusionFromPaths(paths: readonly THREE.ShapePath[]) {
     try {
       const pathShapes = path.toShapes();
       if (!pathShapes.every((shape) => finite(shape) && shape.holes.every(finite))) throw new Error("The path has points out of range");
+      // THREE.ShapePath.toShapes skips any subPath whose signed shoelace area is exact 0, which drops symmetric
+      // self-crossing outlines (e.g. a bow tie) whose opposite-wound lobes cancel out.
+      for (const subPath of path.subPaths) {
+        if (!finite(subPath)) throw new Error("The path has points out of range");
+        const pts = subPath.getPoints();
+        if (pts.length >= 4 && THREE.ShapeUtils.area(pts) === 0 && selfCrossingPositiveArea(pts) > 0) {
+          const shape = new THREE.Shape();
+          shape.curves = subPath.curves;
+          shape.autoClose = subPath.autoClose;
+          pathShapes.push(shape);
+        }
+      }
       return pathShapes;
     } catch {
       unreadablePaths += 1;
