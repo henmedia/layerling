@@ -81,6 +81,26 @@
   },
   {
     "topic": {
+      "en": "Export",
+      "de": "Export",
+      "da": "Eksport"
+    },
+    "title": {
+      "en": "STEP files: resized groups and name tags come out right",
+      "de": "STEP-Dateien: skalierte Gruppen und Namensschilder stimmen jetzt",
+      "da": "STEP-filer: skalerede grupper og navneskilte bliver rigtige"
+    },
+    "body": {
+      "en": "A group you have resized now goes into the STEP file as you see it: in a group enlarged to 150 %, the hole of a tube used to be 28 % too small there. Name tags with a flat inlay, text on the back or a cable channel are now complete, and text with rounded or chamfered letters is in the file too; before, those parts were left out.",
+      "de": "Eine Gruppe, deren Größe du geändert hast, geht jetzt so in die STEP-Datei, wie du sie siehst: Bei einer auf 150 % vergrößerten Gruppe war das Loch eines Rohrs dort bisher um 28 % zu klein. Namensschilder mit bündiger Einlage, Text auf der Rückseite oder Kabelkanal sind jetzt vollständig, und Text mit gerundeten oder angefasten Buchstaben ist auch dabei; vorher fehlten diese Teile.",
+      "da": "En gruppe, du har ændret størrelsen på, kommer nu med i STEP-filen, som du ser den: I en gruppe forstørret til 150 % var hullet i et rør før 28 % for lille dér. Navneskilte med plant indlæg, tekst på bagsiden eller kabelkanal er nu komplette, og tekst med afrundede eller affasede bogstaver er også med; før manglede de dele."
+    },
+    "guide": {
+      "section": "exporting"
+    }
+  },
+  {
+    "topic": {
       "en": "View",
       "de": "Ansicht",
       "da": "Visning"
@@ -137,6 +157,26 @@
     },
     "guide": {
       "chapter": "shapes"
+    }
+  },
+  {
+    "topic": {
+      "en": "View",
+      "de": "Ansicht",
+      "da": "Visning"
+    },
+    "title": {
+      "en": "Flush faces: a click takes the smaller body",
+      "de": "Bündige Flächen: Ein Klick nimmt den kleineren Körper",
+      "da": "Flader i samme plan: et klik tager det mindste legeme"
+    },
+    "body": {
+      "en": "Where faces of two bodies lie in the same plane, a click there used to select now the one, now the other. It now takes the smaller body, which is also the one you see there, and two selected bodies no longer flicker.",
+      "de": "Wo Flächen zweier Körper in derselben Ebene liegen, wählte ein Klick bisher mal den einen, mal den anderen. Jetzt nimmt er den kleineren Körper, und den siehst du dort auch; zwei ausgewählte Körper flackern nicht mehr.",
+      "da": "Hvor flader på to legemer ligger i samme plan, valgte et klik før snart det ene, snart det andet. Nu tager det det mindste legeme, som også er det, du ser dér, og to valgte legemer flimrer ikke længere."
+    },
+    "guide": {
+      "chapter": "view"
     }
   },
   {
