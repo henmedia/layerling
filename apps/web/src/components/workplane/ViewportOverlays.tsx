@@ -1,6 +1,6 @@
 
 import { Axis3d, Crosshair, Eye, EyeOff, Maximize2, MousePointer2, Plus, Rows3, X } from "lucide-react";
-import { useLayoutEffect, useRef, useState, type CSSProperties, type Dispatch, type MutableRefObject, type PointerEvent as ReactPointerEvent, type SetStateAction } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties, type Dispatch, type MutableRefObject, type PointerEvent as ReactPointerEvent, type ReactNode, type SetStateAction } from "react";
 import type { CameraTurn } from "@/lib/viewCubeTransition";
 import * as THREE from "three";
 import { distanceBetweenElements, type TapeElement } from "@/lib/tapeElements";
@@ -28,7 +28,7 @@ import { measurementMiddle, sameReferencePoint, type ReferencePosition } from "@
 import type { MoveDimensionLift } from "@/lib/moveDimensionLines";
 import { placeTapeLabel, screenPolylineMiddle, tapeAxisSpans, tapeAxisTag, tapeDeltaAxes, tapeLabelSize } from "@/lib/tapeLabels";
 import { roundEdgeMeasure } from "@/lib/tapeCircle";
-import { tapeReadoutPlacement, tapeReadoutStack } from "@/lib/tapeReadout";
+import { tapeReadoutLeft, tapeReadoutPlacement, tapeReadoutStack } from "@/lib/tapeReadout";
 import { tapeLengthMover, type TapeLengthMover, type TapeLengthRefusal } from "@/lib/tapeLengthEdit";
 import { displayShapeName } from "@/lib/shapeCatalog";
 import { setPickRayFromCamera } from "@/lib/cameraRay";
@@ -1672,6 +1672,17 @@ const TAPE_CENTRE_HINTS: Record<TapeCentreKind, MessageKey> = {
   circle: "camera.tapeCentreCircle",
 };
 
+/** A readout over the view, moved in from its left and right edge as far as its own width asks for. */
+function TapeTip({ className, x, top, children }: { className: string; x: number; top: number; children: ReactNode }) {
+  const tipRef = useRef<HTMLSpanElement>(null);
+  // Measured once it is there, before it is painted: its width comes from its text.
+  useLayoutEffect(() => {
+    const tip = tipRef.current;
+    if (tip) tip.style.left = `${tapeReadoutLeft(x, tip.offsetWidth, tip.parentElement?.clientWidth ?? 0)}px`;
+  });
+  return <span ref={tipRef} className={className} style={{ left: x, top }}>{children}</span>;
+}
+
 /** The centre hint, the thickness and the length of the second point, stacked above the pointer. */
 function TapeHoverReadouts({ hover }: { hover: NonNullable<TapeOverlayState["hover"]> }) {
   const readout = hover.preview ?? (hover.thickness && !hover.centre
@@ -1682,14 +1693,14 @@ function TapeHoverReadouts({ hover }: { hover: NonNullable<TapeOverlayState["hov
   return (
     <>
       {hover.centre && centre ? (
-        <span className={`tape-tip tape-centre-hint ${centre.above ? "above" : ""}`} style={{ left: hover.screenX, top: centre.top }}>
+        <TapeTip className={`tape-tip tape-centre-hint ${centre.above ? "above" : ""}`} x={hover.screenX} top={centre.top}>
           {t(TAPE_CENTRE_HINTS[hover.centre])}
-        </span>
+        </TapeTip>
       ) : null}
       {readout && place ? (
-        <span className={`tape-tip ${hover.preview ? "" : "tape-thickness-tip"} ${place.above ? "above" : ""}`} style={{ left: hover.screenX, top: place.top }}>
+        <TapeTip className={`tape-tip ${hover.preview ? "" : "tape-thickness-tip"} ${place.above ? "above" : ""}`} x={hover.screenX} top={place.top}>
           {readout}
-        </span>
+        </TapeTip>
       ) : null}
     </>
   );
@@ -1844,21 +1855,22 @@ export function TapeOverlay({
       })}
       {hoveredSegment ? (
         // On the far side of the label from its line, so the tip covers neither.
-        <span
+        <TapeTip
           className={`tape-tip ${hoveredSegment.labelY <= hoveredSegment.midY ? "above" : "below"}`}
-          style={{ left: hoveredSegment.labelX, top: hoveredSegment.labelY + (hoveredSegment.labelY <= hoveredSegment.midY ? -16 : 16) }}
+          x={hoveredSegment.labelX}
+          top={hoveredSegment.labelY + (hoveredSegment.labelY <= hoveredSegment.midY ? -16 : 16)}
         >
           {hoveredSegment.deltas}
-        </span>
+        </TapeTip>
       ) : null}
       {/* The readouts that follow the pointer. A dragged point shows its own coordinates there, so they keep quiet. */}
       {active && !hoveredPoint && overlay.hover ? <TapeHoverReadouts hover={overlay.hover} /> : null}
       {hoveredPoint ? (() => {
         const place = tapeReadoutPlacement(hoveredPoint.screenY, 1);
         return (
-          <span className={`tape-tip ${place.above ? "above" : ""}`} style={{ left: hoveredPoint.screenX, top: place.above ? hoveredPoint.screenY - 10 : place.top }}>
+          <TapeTip className={`tape-tip ${place.above ? "above" : ""}`} x={hoveredPoint.screenX} top={place.above ? hoveredPoint.screenY - 10 : place.top}>
             {hoveredPoint.coordinates}
-          </span>
+          </TapeTip>
         );
       })() : null}
       {onMarkMiddle && !deleteMode && !quickDelete ? overlay.segments.map((segment) => (
