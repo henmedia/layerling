@@ -290,7 +290,7 @@ Mer: [Importera](chapter:files-and-saving#importera)
 
 En SVG i flera färger kommer in som en kropp per färg, så dess fyllning går inte att ställa in för alla på en gång. Markera alla dess delar och klicka på {{ui:camera.sketchFromOutline}} i vyfältet: deras gemensamma kontur sedd ovanifrån blir en ny skiss, och {{ui:sketch.finishSketch}} gör den till en kropp. I dess egenskaper utelämnar {{ui:prop.sketchSilhouette}} hålen, och {{ui:prop.sketchFill}} {{ui:prop.sketchFill.outside}} gör den till en yttre linje. De färgade delarna förblir som de är.
 
-Mer: [Importera](chapter:files-and-saving#importera)
+Mer: [Fyllning och silhuett](chapter:sketches#fill-and-silhouette)
 
 ### Hur gör jag en ihålig importerad modell massiv?
 

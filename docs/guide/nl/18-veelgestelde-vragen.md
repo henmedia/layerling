@@ -290,7 +290,7 @@ Meer: [Importeren](chapter:bestanden-en-opslaan#importeren)
 
 Een SVG met meerdere kleuren komt binnen als één lichaam per kleur, dus de vulling is niet voor allemaal tegelijk in te stellen. Selecteer alle delen en klik op {{ui:camera.sketchFromOutline}} in de weergavebalk: hun gezamenlijke omtrek van bovenaf wordt een nieuwe schets, en {{ui:sketch.finishSketch}} maakt er een lichaam van. In de eigenschappen laat {{ui:prop.sketchSilhouette}} de gaten weg en maakt {{ui:prop.sketchFill}} {{ui:prop.sketchFill.outside}} er een buitenlijn van. De gekleurde delen blijven zoals ze zijn.
 
-Meer: [Importeren](chapter:bestanden-en-opslaan#importeren)
+Meer: [Vulling en silhouet](chapter:schetsen#fill-and-silhouette)
 
 ### Hoe maak ik een hol geïmporteerd model massief?
 

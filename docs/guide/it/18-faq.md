@@ -290,7 +290,7 @@ Per saperne di più: [Importare](chapter:files-and-saving#importare)
 
 Un SVG a più colori entra come un corpo per colore, quindi il suo riempimento non si può impostare per tutti in una volta. Seleziona tutte le sue parti e fai clic su {{ui:camera.sketchFromOutline}} nella barra della vista: il loro contorno comune visto dall’alto diventa un nuovo schizzo e {{ui:sketch.finishSketch}} lo trasforma in un corpo. Nelle sue proprietà, {{ui:prop.sketchSilhouette}} lascia fuori i fori e {{ui:prop.sketchFill}} {{ui:prop.sketchFill.outside}} lo trasforma in una linea esterna. Le parti colorate restano come sono.
 
-Per saperne di più: [Importare](chapter:files-and-saving#importare)
+Per saperne di più: [Riempimento e sagoma](chapter:sketches#fill-and-silhouette)
 
 ### Come rendo pieno un modello importato cavo?
 

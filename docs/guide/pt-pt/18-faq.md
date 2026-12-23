@@ -290,7 +290,7 @@ Mais informações: [Importar](chapter:files-and-saving#importing)
 
 Um SVG com várias cores entra como um corpo por cor, por isso o preenchimento não pode ser definido para todos de uma vez. Selecione todas as partes e clique em {{ui:camera.sketchFromOutline}} na barra de visualização: o contorno conjunto visto de cima passa a ser um novo esboço, e {{ui:sketch.finishSketch}} transforma-o num corpo. Nas propriedades, {{ui:prop.sketchSilhouette}} deixa os furos de fora e {{ui:prop.sketchFill}} {{ui:prop.sketchFill.outside}} transforma-o numa linha exterior. As partes coloridas ficam como estão.
 
-Mais informações: [Importar](chapter:files-and-saving#importing)
+Mais informações: [Preenchimento e silhueta](chapter:sketches#fill-and-silhouette)
 
 ### Como torno maciço um modelo importado oco?
 

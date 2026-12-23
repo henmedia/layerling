@@ -290,7 +290,7 @@ Več: [Uvoz](chapter:datoteke-in-shranjevanje#uvoz)
 
 Večbarvni SVG pride kot eno telo za vsako barvo, zato njegovega polnila ni mogoče nastaviti vsem hkrati. Izberite vse njegove dele in kliknite {{ui:camera.sketchFromOutline}} v vrstici pogleda: njihov skupni obris, gledan od zgoraj, postane nova skica, {{ui:sketch.finishSketch}} pa iz nje naredi telo. V njegovih lastnostih {{ui:prop.sketchSilhouette}} izpusti luknje, {{ui:prop.sketchFill}} {{ui:prop.sketchFill.outside}} pa iz njega naredi zunanjo črto. Barvni deli ostanejo, kot so.
 
-Več: [Uvoz](chapter:datoteke-in-shranjevanje#uvoz)
+Več: [Polnilo in silhueta](chapter:skice#fill-and-silhouette)
 
 ### Kako votel uvožen model naredim poln?
 

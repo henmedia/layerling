@@ -290,7 +290,7 @@ Mere: [Import](chapter:files-and-saving#import)
 
 En SVG i flere farver kommer ind som ét legeme pr. farve, så dens fyld kan ikke indstilles for dem alle på én gang. Vælg alle dens dele og klik på {{ui:camera.sketchFromOutline}} i visningslinjen: deres samlede omrids set oppefra bliver en ny skitse, og {{ui:sketch.finishSketch}} gør den til et legeme. I dets egenskaber udelader {{ui:prop.sketchSilhouette}} hullerne, og {{ui:prop.sketchFill}} {{ui:prop.sketchFill.outside}} gør det til en ydre linje. De farvede dele forbliver som de er.
 
-Mere: [Import](chapter:files-and-saving#import)
+Mere: [Fyld og silhuet](chapter:sketches#fill-and-silhouette)
 
 ### Hvordan gør jeg en hul importeret model massiv?
 

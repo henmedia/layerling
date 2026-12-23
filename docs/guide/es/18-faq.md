@@ -290,7 +290,7 @@ Más información: [Importar](chapter:files-and-saving#importar)
 
 Un SVG de varios colores entra como un cuerpo por color, así que su relleno no se puede ajustar para todos a la vez. Selecciona todas sus partes y haz clic en {{ui:camera.sketchFromOutline}} en la barra de vista: su contorno conjunto visto desde arriba se convierte en un boceto nuevo, y {{ui:sketch.finishSketch}} lo convierte en un cuerpo. En sus propiedades, {{ui:prop.sketchSilhouette}} deja fuera los agujeros y {{ui:prop.sketchFill}} {{ui:prop.sketchFill.outside}} lo convierte en una línea exterior. Las partes de color se quedan como están.
 
-Más información: [Importar](chapter:files-and-saving#importar)
+Más información: [Relleno y silueta](chapter:sketches#fill-and-silhouette)
 
 ### ¿Cómo hago macizo un modelo importado hueco?
 
