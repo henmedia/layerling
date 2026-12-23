@@ -856,9 +856,10 @@ function joinShells(runtime: ManifoldToplevel, positions: ArrayLike<number>, pie
     };
     if (!placement) consider(first);
     if (lost > 0) {
+      // Tidied first: the body as it is may keep edges of no length, which the edge tool's kernel refuses in a mesh.
       const attempt = (body: typeof first) => {
+        consider(tidied(body));
         if (placement || body !== first) consider(body);
-        if (lost > 0) consider(tidied(body));
       };
       // Where the part is one piece already, the moved faces are only built if tidying is not enough.
       if (plain.count <= 1) attempt(first);
