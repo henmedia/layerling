@@ -41,6 +41,32 @@ const MATERIAL_OBJ = [
 ].join("\n");
 
 describe("OBJ import with colours (Discussion #79)", () => {
+  it("keeps a # inside a material name, so numbered materials stay apart", () => {
+    const mtl = [
+      "newmtl Material #1", "Kd 1 0 0 # red",
+      "newmtl Material #2 # the lid", "Kd 0 0 1",
+      "newmtl C#", "Kd 0 1 0",
+    ].join("\n");
+    expect([...parseMtlColors(mtl)]).toEqual([["Material #1", "#ff0000"], ["Material #2", "#0000ff"], ["C#", "#00ff00"]]);
+    const obj = [
+      "v 0 0 0", "v 10 0 0", "v 0 0 10", "v 0 5 0", "v 10 5 0", "v 0 5 10", "v 0 9 0", "v 10 9 0", "v 0 9 10",
+      "usemtl Material #1", "f 1 2 3",
+      "usemtl Material #2", "f 4 5 6",
+      "usemtl C# # a comment", "f 7 8 9",
+    ].join("\n");
+    const result = importedShapesFromObj("parts.obj", obj, [mtl]);
+    expect(result.shapes.map((shape) => shape.color)).toEqual(["#ff0000", "#0000ff", "#00ff00"]);
+    expect(result.shapes.map((shape) => shape.name)).toEqual(["parts Material #1", "parts Material #2", "parts C#"]);
+    expect(result.missingMaterialColors).toBe(false);
+  });
+
+  it("reads a body name with a # back whole from layerling's own OBJ", () => {
+    const names = ["Bolt #1", "Bolt #2", "Bolt # 3"];
+    const obj = exportMeshesToObj(names.map((name, index) => box(name, "#1a1a1a", [index * 20, 0, 0], [10, 3, 10])));
+    const result = importedShapesFromObj("bolts.obj", obj);
+    expect(result.shapes.map((shape) => shape.name)).toEqual(names.map((name) => `bolts ${name}`));
+  });
+
   it("brings layerling's own coloured OBJ back as one body per colour, in place", () => {
     const obj = exportMeshesToObj([
       box("Halter", "#1a1a1a", [0, 0, 0], [40, 3, 20]),

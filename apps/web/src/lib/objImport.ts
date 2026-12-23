@@ -228,6 +228,14 @@ function hexColor(r: number, g: number, b: number) {
   return `#${colorChannel(r, scale)}${colorChannel(g, scale)}${colorChannel(b, scale)}`;
 }
 
+/**
+ * The name after `newmtl` or `usemtl`. A # belongs to it ("Material #1"): cut off there, all numbered materials became
+ * one. Only a # standing alone between spaces starts a comment.
+ */
+function materialName(text: string) {
+  return text.replace(/\s#(?:\s[^]*)?$/, "").trim().split(/\s+/).join(" ");
+}
+
 /** Die Grundfarben (Kd) einer .mtl, je Materialname. */
 export function parseMtlColors(source: string): Map<string, string> {
   const colors = new Map<string, string>();
@@ -237,7 +245,7 @@ export function parseMtlColors(source: string): Map<string, string> {
     if (!line) return;
     const [keyword, ...rest] = line.split(/\s+/);
     if (keyword === "newmtl") {
-      current = rest.join(" ");
+      current = materialName(sourceLine.trimStart().slice(keyword.length));
       return;
     }
     if (keyword === "Kd" && current !== null) {
@@ -443,7 +451,8 @@ function parseObjParts(
   };
 
   // Line by line off the text itself, scanning token spans directly without slicing every line or splitting by regex.
-  const readLineRange = (from: number, lineEnd: number) => {
+  // `lineEnd` is where a comment starts, `nameEnd` the end of the whole line: a name may hold a #.
+  const readLineRange = (from: number, lineEnd: number, nameEnd: number) => {
     let at = from;
     while (at < lineEnd && isObjSpace(source, at)) at += 1;
     if (at >= lineEnd) return;
@@ -626,15 +635,15 @@ function parseObjParts(
     if (kwLen === 1 && c0 === 111) { // "o"
       if (splitByObject) {
         objectIndex += 1;
-        const rest = source.slice(at, lineEnd).trim();
+        // Only layerling's own files come here, and they have no comment behind a name.
+        const rest = source.slice(at, nameEnd).trim();
         objectName = rest ? rest.split(/\s+/).join(" ") : undefined;
       }
       return;
     }
 
     if (kwLen === 6 && c0 === 117 && source.startsWith("usemtl", kwStart)) {
-      const rest = source.slice(at, lineEnd).trim();
-      material = rest ? rest.split(/\s+/).join(" ") : undefined;
+      material = materialName(source.slice(at, nameEnd)) || undefined;
       return;
     }
   };
@@ -646,11 +655,11 @@ function parseObjParts(
     if (nextCr >= 0 && nextCr < from) nextCr = source.indexOf("\r", from);
     if (nextHash >= 0 && nextHash < from) nextHash = source.indexOf("#", from);
     if (nextCr >= 0 && (nextNl < 0 || nextCr < nextNl)) {
-      readLineRange(from, nextHash >= 0 && nextHash < nextCr ? nextHash : nextCr);
+      readLineRange(from, nextHash >= 0 && nextHash < nextCr ? nextHash : nextCr, nextCr);
       from = nextCr + 1 === nextNl ? nextNl + 1 : nextCr + 1;
     } else {
       const to = nextNl < 0 ? source.length : nextNl;
-      readLineRange(from, nextHash >= 0 && nextHash < to ? nextHash : to);
+      readLineRange(from, nextHash >= 0 && nextHash < to ? nextHash : to, to);
       from = to + 1;
     }
   }
