@@ -672,9 +672,10 @@ function make_picture_folder(string $folder): void
  * Takes the picture and the description of a design along to its new place or name, or ($copy) gives a copy of it its
  * own. What is left under the old name goes only then: one that cannot follow (the picture folder there belongs to
  * somebody else) stays where it is, and the design is moved all the same. Answers whether the picture came along, and
- * the description.
+ * the description. $sameFile: only the spelling of the name changes, and a disk may keep the old one for what has been
+ * carried (a Mac's, for an umlaut in one sign or in two).
  */
-function carry_pictures(string $folder, string $fileName, array $stat, string $toFolder, string $toName, string $toRevision, bool $copy = false): array
+function carry_pictures(string $folder, string $fileName, array $stat, string $toFolder, string $toName, string $toRevision, bool $copy = false, bool $sameFile = false): array
 {
     $carried = ['png' => false, 'txt' => false];
     foreach (['png', 'txt'] as $extension) {
@@ -687,7 +688,7 @@ function carry_pictures(string $folder, string $fileName, array $stat, string $t
             $carried[$extension] = $copy ? @copy($found, $target) : @rename($found, $target);
         }
         if (!$copy && ($carried[$extension] || !$wanted)) {
-            remove_thumbnails($folder, $fileName, [], [$extension]);
+            remove_thumbnails($folder, $fileName, $sameFile && $carried[$extension] ? [$toRevision] : [], [$extension]);
         }
     }
     $description = $carried['txt'] ? (string) @file_get_contents(description_path($toFolder, $toName, $toRevision)) : '';
@@ -1054,9 +1055,8 @@ function take_over_stale_lock(string $lockPath, string $token): bool
         @unlink($lockPath);
         return write_lock($lockPath, $token);
     } finally {
-        if (@file_get_contents($takeoverPath) === $token) {
-            @unlink($takeoverPath);
-        }
+        $GLOBALS['store_locks'][$takeoverPath] = $token;
+        release_lock($takeoverPath);
     }
 }
 
@@ -1127,12 +1127,12 @@ function is_store_lock_name(string $name): bool
     return preg_match('/\.(?:lyl|skf|stl|3mf|obj|step|stp|svg|dxf|png|pdf|dir)\.lock(?:\.takeover)?$/i', $name) === 1;
 }
 
-/** Whether a lock is there and not a leftover. */
+/** Whether a lock is there and not a leftover. One that cannot be looked at counts: somebody may be at it right now. */
 function is_fresh_lock(string $lockPath): bool
 {
     clearstatcache(true, $lockPath);
     $stat = @lstat($lockPath);
-    return $stat !== false && time() - $stat['mtime'] <= 60;
+    return $stat === false ? path_exists($lockPath) : time() - $stat['mtime'] <= 60;
 }
 
 /** Whether $folder, or one it lies in, is just being renamed, moved or removed. The store itself never is. */
@@ -1157,10 +1157,12 @@ function is_own_folder(string $path): bool
     return $stat !== false && ($stat['mode'] & 0170000) === 0040000;
 }
 
-/** The locks somebody holds in a folder and everything under it. The picture folders have none. */
+/**
+ * The locks somebody holds in a folder and everything under it. The picture folders have none. What is there and cannot
+ * be read or looked at just now is named itself: somebody may be at work in it.
+ */
 function fresh_locks_in(string $folder): array
 {
-    renew_locks();
     $found = [];
     $entries = false;
     // Not read at once: Windows can refuse for a moment, and a save at work in there must not be missed.
@@ -1168,14 +1170,22 @@ function fresh_locks_in(string $folder): array
         $entries = @scandir($folder, SCANDIR_SORT_NONE);
         return $entries !== false || !path_exists($folder);
     });
+    // Closed to this server for good (another program's folder on a NAS): then it holds nothing in there either.
+    if ($entries === false && path_exists($folder) && is_readable($folder)) {
+        return [$folder];
+    }
     foreach ($entries ?: [] as $entry) {
+        renew_locks();
         if ($entry === '.' || $entry === '..' || $entry === THUMBNAILS_DIRECTORY) {
             continue;
         }
         $full = $folder . DIRECTORY_SEPARATOR . $entry;
-        if (is_own_folder($full)) {
+        clearstatcache(true, $full);
+        $stat = @lstat($full);
+        $kind = $stat === false ? null : $stat['mode'] & 0170000;
+        if ($kind === 0040000) {
             array_push($found, ...fresh_locks_in($full));
-        } elseif (is_store_lock_name($entry) && regular_file_stat($full) !== null && is_fresh_lock($full)) {
+        } elseif ($kind === null ? path_exists($full) : $kind === 0100000 && is_store_lock_name($entry) && is_fresh_lock($full)) {
             $found[] = $full;
         }
     }
@@ -1277,6 +1287,10 @@ function relocate_folder(string $folder, string $target, string $failure): void
     // The locks of requests that came after the folder was looked through have gone along. They start again, and cannot
     // find these any more: what stays here would block its design for a minute.
     foreach (fresh_locks_in($target) as $lock) {
+        renew_locks();
+        if (!is_store_lock_name(basename($lock))) {
+            continue;
+        }
         insist(static fn(): bool => @unlink($lock) || !path_exists($lock));
     }
 }
@@ -1401,6 +1415,7 @@ function remove_folder_tree(string $path, bool $onlyHidden = false): bool
                 if (($entry[0] === '.') !== $hidden) {
                     continue;
                 }
+                renew_locks();
                 $full = $path . DIRECTORY_SEPARATOR . $entry;
                 // A junction goes with rmdir(), and only the link does.
                 $gone = is_own_folder($full)
@@ -1846,14 +1861,17 @@ function handle_download(string $root, string $folder, string $requested): void
         exit;
     }
 
-    $file = open_regular_file($filePath);
-    if ($file === null) {
+    // Not opened at once: it may have come, or have been replaced, in that very moment.
+    for ($try = 1; ($file = open_regular_file($filePath)) === null; $try++) {
         clearstatcache(true, $filePath);
-        if (regular_file_stat($filePath) !== null) {
+        if (regular_file_stat($filePath) === null) {
+            fail('Shared project was not found', 404);
+        }
+        if ($try >= 5) {
             // It is there and may not be read: said as the Node route says it.
             fail('Could not read shared projects', 500);
         }
-        fail('Shared project was not found', 404);
+        usleep(20000);
     }
     [$handle, $stat] = $file;
     $revision = revision_for($stat);
@@ -2525,7 +2543,7 @@ function handle_rename_file(string $root, string $folder, string $requestedName)
     if (!$sameFile) {
         remove_thumbnails($folder, $newFileName);
     }
-    [$hasThumbnail, $description] = carry_pictures($folder, $fileName, $currentStat, $folder, $newFileName, $renamedRevision);
+    [$hasThumbnail, $description] = carry_pictures($folder, $fileName, $currentStat, $folder, $newFileName, $renamedRevision, false, $sameFile);
 
     $record = with_description(project_record($newFileName, $renamedStat, $hasThumbnail, folder_key($root, $folder)), $description);
     send_json([
@@ -2607,6 +2625,10 @@ function handle_copy(string $root, string $folder, string $requestedName): void
     if (!$copied || (!$linked && !@rename($copyTemporary, $copyPath))) {
         @unlink($copyTemporary);
         fail('The project could not be duplicated', 500);
+    }
+    // Before the answer, so that no list or folder action finds it; what refuses now goes when the request ends.
+    if (@unlink($copyTemporary) || !path_exists($copyTemporary)) {
+        cleanup_now($copyTemporary);
     }
 
     $copyStat = regular_file_stat($copyPath);

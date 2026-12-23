@@ -57,8 +57,7 @@ export async function takeOverStaleLock(lockPath: string, token: string) {
     await fs.unlink(lockPath).catch(() => undefined);
     return await writeLock(lockPath, token);
   } finally {
-    const guardOwner = await fs.readFile(takeoverPath, "utf8").catch(() => null);
-    if (guardOwner === token) await fs.unlink(takeoverPath).catch(() => undefined);
+    await releaseStoreLocks({ lockPath: takeoverPath, token });
   }
 }
 
@@ -150,13 +149,20 @@ export async function insist<T>(step: () => Promise<T>) {
   }
 }
 
-/** The locks somebody holds in a folder and everything under it. The picture folders have none. */
+/**
+ * The locks somebody holds in a folder and everything under it. The picture folders have none. A folder that is there
+ * and cannot be read just now is named itself: somebody may be at work in it.
+ */
 export async function freshLocksIn(folder: string): Promise<string[]> {
-  const entries = await insist(() => fs.readdir(folder, { withFileTypes: true })).catch((error: NodeJS.ErrnoException) => {
-    // Gone meanwhile, or closed to this server for good, which then holds nothing in there either.
-    if (isGone(error) || error.code === "EACCES" || error.code === "EPERM") return [];
-    throw error;
+  const entries = await insist(() => fs.readdir(folder, { withFileTypes: true })).catch(async (error: NodeJS.ErrnoException) => {
+    if (isGone(error)) return null;
+    if (error.code !== "EACCES" && error.code !== "EPERM") throw error;
+    // Closed to this server for good (another program's folder on a NAS): then it holds nothing in there either.
+    const closed = await fs.access(folder, fs.constants.R_OK).then(() => false, () => true);
+    return closed ? null : folder;
   });
+  if (entries === null) return [];
+  if (typeof entries === "string") return [entries];
   const found = await Promise.all(entries.map(async (entry) => {
     const full = path.join(folder, entry.name);
     if (entry.isDirectory()) return entry.name === ".thumbnails" ? [] : freshLocksIn(full);

@@ -360,12 +360,13 @@ async function makePictureFolder(folder: string) {
 /**
  * Takes the picture and the description of a design along to its new place or name, or (`copy`) gives a copy of it its
  * own. What is left under the old name goes only then: one that cannot follow (the picture folder there belongs to
- * somebody else) stays where it is, and the design is moved all the same.
+ * somebody else) stays where it is, and the design is moved all the same. `sameFile`: only the spelling of the name
+ * changes, and a disk may keep the old one for what has been carried (a Mac's, for an umlaut in one sign or in two).
  */
 async function carryPictures(
   from: { folder: string; fileName: string; stat: { size: number; mtimeMs: number } },
   to: { folder: string; fileName: string; revision: string },
-  copy = false,
+  { copy = false, sameFile = false } = {},
 ) {
   const carried = { png: false, txt: false };
   for (const extension of ["png", "txt"] as const) {
@@ -376,7 +377,7 @@ async function carryPictures(
       const target = (extension === "png" ? sharedThumbnailPath : sharedDescriptionPath)(to.folder, to.fileName, to.revision);
       carried[extension] = await (copy ? fs.copyFile(found.imagePath, target) : fs.rename(found.imagePath, target)).then(() => true, () => false);
     }
-    if (!copy && (carried[extension] || !wanted)) await removeSharedThumbnails(from.folder, from.fileName, [], [extension]);
+    if (!copy && (carried[extension] || !wanted)) await removeSharedThumbnails(from.folder, from.fileName, sameFile && carried[extension] ? [to.revision] : [], [extension]);
   }
   const description = carried.txt ? await fs.readFile(sharedDescriptionPath(to.folder, to.fileName, to.revision), "utf8").catch(() => "") : "";
   return { hasThumbnail: carried.png, description: normalizeDesignDescription(description) };
@@ -745,7 +746,9 @@ async function relocateFolder(folder: string, target: string, failure: string) {
   });
   // The locks of requests that came after the folder was looked through have gone along. They start again, and cannot
   // find these any more: what stays here would block its design for a minute.
-  for (const lock of await freshLocksIn(target).catch(() => [])) await insist(() => fs.unlink(lock)).catch(() => undefined);
+  for (const lock of await freshLocksIn(target).catch(() => [])) {
+    if (isStoreLockName(path.basename(lock))) await insist(() => fs.unlink(lock)).catch(() => undefined);
+  }
 }
 
 /**
@@ -1293,7 +1296,7 @@ async function renameProjectFile(root: string, folder: string, requestedName: st
     // What a design of the new name left here, deleted outside the app, is not this one's: pictures are also found by
     // size, so an old one could show for it (as moving does, Antigravity round 34).
     if (!sameFile) await removeSharedThumbnails(folder, newFileName);
-    const { hasThumbnail, description } = await carryPictures({ folder, fileName, stat: currentStat }, { folder, fileName: newFileName, revision: renamedRevision });
+    const { hasThumbnail, description } = await carryPictures({ folder, fileName, stat: currentStat }, { folder, fileName: newFileName, revision: renamedRevision }, { sameFile });
     const record = withDescription(projectRecord(newFileName, renamedStat, hasThumbnail, folderKey(root, folder)), description);
     return NextResponse.json(
       { project: record, renamedFrom: fileName },
@@ -1373,7 +1376,7 @@ async function copyProject(root: string, folder: string, requestedName: string, 
     const copyRevision = revisionForStat(copyStat);
     // What a design of this name left here, deleted outside the app, is not the copy's (as moving does).
     await removeSharedThumbnails(folder, copyFileName);
-    const { hasThumbnail, description } = await carryPictures({ folder, fileName, stat: currentStat }, { folder, fileName: copyFileName, revision: copyRevision }, true);
+    const { hasThumbnail, description } = await carryPictures({ folder, fileName, stat: currentStat }, { folder, fileName: copyFileName, revision: copyRevision }, { copy: true });
     const record = withDescription(projectRecord(copyFileName, copyStat, hasThumbnail, folderKey(root, folder)), description);
     return NextResponse.json(
       { project: record, copiedFrom: fileName },

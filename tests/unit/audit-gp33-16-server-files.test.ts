@@ -507,3 +507,121 @@ describe("gp33-16: a folder so large that the work outlasts a lock", () => {
     expect(Number(await text("touched"))).toBeGreaterThan(0);
   });
 });
+
+describe("gp33-16: what the disk refuses for longer than a moment (Antigravity round 4)", () => {
+  /** Renames Voll while the folder Voll/sub, with a lock in it, cannot be listed; `closed`: and never could be. */
+  const renameUnlisted = async (server: string, closed: boolean) => {
+    if (server === "store.php") {
+      return php(`function hooked_scandir($folder, $order = 0) { return basename($folder) === 'sub' ? false : @scandir($folder, $order); }
+        function hooked_is_readable($path) { return ${closed ? "false" : "true"}; }
+        handle_rename_folder($root, resolve_folder($root, 'Voll'), 'Neu');`, ["scandir", "is_readable"]).answer;
+    }
+    const readdir = fs.readdir.bind(fs) as (...args: unknown[]) => Promise<unknown>;
+    const access = fs.access.bind(fs);
+    vi.spyOn(fs, "readdir").mockImplementation(((...args: unknown[]) => (path.basename(String(args[0])) === "sub" ? Promise.reject(failing(closed ? "EACCES" : "EPERM")) : readdir(...args))) as unknown as typeof fs.readdir);
+    vi.spyOn(fs, "access").mockImplementation((target, mode) => (closed && path.basename(String(target)) === "sub" ? Promise.reject(failing("EACCES")) : access(target, mode)));
+    const answer = await answerOf(await post("path=Voll&renameTo=Neu"));
+    vi.mocked(fs.readdir).mockRestore();
+    vi.mocked(fs.access).mockRestore();
+    return answer;
+  };
+
+  it("a folder below that cannot be listed may hold a save, so the folder stays; one closed for good does not stop it", async () => {
+    for (const server of servers) {
+      await lay({ "Voll/sub/Box.lyl.lock": "somebody" });
+      expect([server, await renameUnlisted(server, false), await there("Voll", "sub", "Box.lyl.lock")]).toEqual([server, [409, BUSY], true]);
+      await lay({ "Voll/sub/x.txt": "of another program" });
+      expect([server, await renameUnlisted(server, true), await fs.readdir(root)]).toEqual([server, [200, null], ["Neu"]]);
+    }
+  });
+
+  it.skipIf(!hasPhp)("a lock store.php cannot look at counts as one, as in the Node route", async () => {
+    const blind = (name: string) => `function hooked_lstat($path) { return basename($path) === '${name}' ? false : @lstat($path); }`;
+    await lay({ "Voll/Box.lyl": "a design", "Voll/Box.lyl.lock": "somebody" });
+    expect(php(`${blind("Box.lyl.lock")} handle_rename_folder($root, resolve_folder($root, 'Voll'), 'Neu');`, ["lstat"]).answer).toEqual([409, BUSY]);
+    await lay({ "Voll/Box.lyl": "a design", ".Voll.dir.lock": "somebody" });
+    expect(php(`${blind(".Voll.dir.lock")} handle_create_folder($root, resolve_folder($root, 'Voll'), 'Neu');`, ["lstat"]).answer).toEqual([409, BUSY]);
+    expect((await fs.readdir(at("Voll"))).sort()).toEqual(["Box.lyl"]);
+  });
+
+  it.skipIf(!hasPhp)("store.php sends a design that comes, or can be opened again, in the very moment it is asked for", async () => {
+    await lay({ "Box.lyl": '{"a":"design"}' });
+    for (const [name, code] of [["is_file", "function hooked_is_file($path) { return ++$GLOBALS['tries'] > 1 && is_file($path); }"], ["fopen", "function hooked_fopen($path, $mode) { return ++$GLOBALS['tries'] > 2 ? @fopen($path, $mode) : false; }"]]) {
+      const { read, answer } = php(`${code} handle_download($root, $root, 'Box.lyl');`, [name]);
+      expect([name, answer, read.a ?? null]).toEqual([name, [200, null], "design"]);
+    }
+  });
+
+  it.skipIf(!hasPhp)("store.php keeps the lock of a folder alive between the designs of one folder too", async () => {
+    await lay(Object.fromEntries(Array.from({ length: 20 }, (_, index) => [`Voll/Box ${index}.lyl`, "a design"])));
+    // Each design takes five seconds to go.
+    const { read } = php(`$late = 0; $oldest = 0;
+      function hooked_time() { return time() + $GLOBALS['late']; }
+      function hooked_touch($path) { return touch($path, time() + $GLOBALS['late']); }
+      function hooked_unlink($path) { global $late, $oldest, $root; if (str_ends_with($path, '.lyl')) { $late += 5; clearstatcache(true); $oldest = max($oldest, time() + $late - filemtime("$root/.Voll.dir.lock")); } return @unlink($path); }
+      register_shutdown_function(static function () use ($root) { file_put_contents("$root/oldest", (string) $GLOBALS['oldest']); });
+      handle_delete_folder($root, resolve_folder($root, 'Voll'), true);`, ["time", "touch", "unlink"]);
+    expect(read.deleted).toBe(true);
+    expect(Number(await text("oldest"))).toBeGreaterThan(0);
+    expect(Number(await text("oldest"))).toBeLessThan(30);
+  });
+
+  it("lets go of the file it takes a dead lock over with, also when Windows refuses for a moment", async () => {
+    for (const server of servers) {
+      await lay({ "Box.lyl.lock": "died" });
+      await age("Box.lyl.lock", 120);
+      if (server === "store.php") {
+        php(`function hooked_unlink($path) { return (!str_ends_with($path, '.takeover') || ++$GLOBALS['tries'] > 2) && @unlink($path); } release_lock(acquire_lock("$root/Box.lyl")); echo '{}';`, ["unlink"]);
+      } else {
+        const unlink = fs.unlink.bind(fs);
+        let tries = 0;
+        vi.spyOn(fs, "unlink").mockImplementation((target) => (String(target).endsWith(".takeover") && (tries += 1) <= 2 ? Promise.reject(failing("EBUSY")) : unlink(target)));
+        await releaseStoreLocks(await acquireStoreLock(at("Box.lyl")));
+        vi.mocked(fs.unlink).mockRestore();
+      }
+      expect([server, await fs.readdir(root)]).toEqual([server, []]);
+    }
+  });
+
+  it.skipIf(!hasPhp)("store.php has cleared the hidden file of a copy before it answers", async () => {
+    await lay({ "box.lyl": "mine" });
+    const { answer } = php(`function hooked_http_response_code($status) { $GLOBALS['seen'] = array_values(array_diff(scandir($GLOBALS['root']), ['.', '..'])); return http_response_code($status); }
+      register_shutdown_function(static function () use ($root) { file_put_contents("$root/seen", json_encode($GLOBALS['seen'])); });
+      $_GET['fileName'] = 'box.lyl'; $_SERVER['HTTP_IF_MATCH'] = revision_at("$root/box.lyl"); handle_copy($root, $root, 'Kopie');`, ["http_response_code"]);
+    expect(answer).toEqual([201, null]);
+    expect((JSON.parse(await text("seen")) as string[]).filter((name) => name.endsWith(".tmp"))).toEqual([]);
+  });
+});
+
+describe("gp33-16: an umlaut in one sign or in two on a disk that keeps the old spelling, as a Mac's does", () => {
+  const [one, two] = ["T\u00fcr", "Tu\u0308r"];
+  it("leaves the design its picture and its description when only that changes in its name", async () => {
+    for (const server of servers) {
+      await lay({ [`${two}.lyl`]: "the design!" });
+      // A whole second, which is as fine as store.php reads it.
+      await fs.utimes(at(`${two}.lyl`), 1_790_000_000, 1_790_000_000);
+      const revision = await revisionOf(`${two}.lyl`);
+      await fs.mkdir(at(".thumbnails"));
+      const kept = ["png", "txt"].map((extension) => `${two}.lyl.${revision}.${extension}`);
+      for (const name of kept) await fs.writeFile(at(".thumbnails", name), "for the workshop");
+      // Whatever name is given, the disk takes the spelling it has.
+      let description: unknown;
+      if (server === "store.php") {
+        const calls = ["file_get_contents", "fopen", "rename", "unlink", "lstat", "stat", "is_file", "is_link", "file_exists", "filemtime", "filesize"];
+        const { read } = php(`${calls.map((name) => `function hooked_${name}(...$given) { return @${name}(...array_map(fn($one) => is_string($one) ? str_replace("${one}", "${two}", $one) : $one, $given)); }`).join("\n")}
+          $_GET['fileName'] = "${two}.lyl"; $_SERVER['HTTP_IF_MATCH'] = '"${revision}"'; handle_rename_file($root, $root, "${one}");`, calls);
+        description = (read.project as { description?: string } | undefined)?.description;
+      } else {
+        for (const name of ["open", "readFile", "rename", "unlink", "lstat", "stat", "access"] as const) {
+          const original = (fs[name] as (...args: unknown[]) => Promise<unknown>).bind(fs);
+          vi.spyOn(fs, name).mockImplementation(((...args: unknown[]) => original(...args.map((given) => (typeof given === "string" ? given.replaceAll(one, two) : given)))) as never);
+        }
+        const response = await post(`fileName=${encodeURIComponent(two)}.lyl&renameFileTo=${encodeURIComponent(one)}`, { revision });
+        description = (await response.json() as { project?: { description?: string } }).project?.description;
+        vi.restoreAllMocks();
+        vi.spyOn(console, "error").mockImplementation(() => undefined);
+      }
+      expect([server, description, (await fs.readdir(at(".thumbnails"))).sort()]).toEqual([server, "for the workshop", kept]);
+    }
+  });
+});
