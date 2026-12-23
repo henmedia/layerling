@@ -22,6 +22,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Copying a design: an emoji in a long name stays whole (PR #3004, Hainlein4711):** The name of a copy is shortened to make room for " (copy)", and the cut could fall inside an emoji and leave a broken sign. On the server the next copy of the same design could then be refused, because its name was taken without being recognised. The name is now cut before the emoji. The same for every other name that is cut at its limit: designs, folders, My shapes, build plates, fonts and backup files.
 
+- **Folders: a long name keeps its number after moving (PR #3007, Hainlein4711):** A folder on the start page that lands beside one of the same name gets a number, as in "Shelf 2". With a name of 80 characters or nearly so, the number went past the limit and was cut off again on the next load, which left two folders with the same name. This happened when moving a folder, and when deleting one whose subfolders move a level up. The name is now shortened before the number.
+
 ### View and interface
 
 - **Flush faces: the hatching looks the same with everything selected (Discussion #2406, uggyuggy):** The width of the stripes followed the distance between all the hatched spots, so with **Ctrl+A** in a larger design only two or three coarse stripes were left on a small face. Now it follows the size of each spot.
