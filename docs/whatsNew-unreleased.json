@@ -91,9 +91,9 @@
       "da": "STEP-filer: skalerede grupper og navneskilte bliver rigtige"
     },
     "body": {
-      "en": "A group you have resized now goes into the STEP file as you see it: in a group enlarged to 150 %, the hole of a tube used to be 28 % too small there. Name tags with a flat inlay, text on the back or a cable channel are now complete, and text with rounded or chamfered letters is in the file too; before, those parts were left out.",
-      "de": "Eine Gruppe, deren Größe du geändert hast, geht jetzt so in die STEP-Datei, wie du sie siehst: Bei einer auf 150 % vergrößerten Gruppe war das Loch eines Rohrs dort bisher um 28 % zu klein. Namensschilder mit bündiger Einlage, Text auf der Rückseite oder Kabelkanal sind jetzt vollständig, und Text mit gerundeten oder angefasten Buchstaben ist auch dabei; vorher fehlten diese Teile.",
-      "da": "En gruppe, du har ændret størrelsen på, kommer nu med i STEP-filen, som du ser den: I en gruppe forstørret til 150 % var hullet i et rør før 28 % for lille dér. Navneskilte med plant indlæg, tekst på bagsiden eller kabelkanal er nu komplette, og tekst med afrundede eller affasede bogstaver er også med; før manglede de dele."
+      "en": "A group you have resized now goes into the STEP file as you see it: in a group enlarged to 150 %, the hole of a tube used to be 28 % too small there. Name tags with a flat inlay or text on the back are now complete, and text with rounded or chamfered letters is in the file too; before, those parts were left out.",
+      "de": "Eine Gruppe, deren Größe du geändert hast, geht jetzt so in die STEP-Datei, wie du sie siehst: Bei einer auf 150 % vergrößerten Gruppe war das Loch eines Rohrs dort bisher um 28 % zu klein. Namensschilder mit bündiger Einlage oder Text auf der Rückseite sind jetzt vollständig, und Text mit gerundeten oder angefasten Buchstaben ist auch dabei; vorher fehlten diese Teile.",
+      "da": "En gruppe, du har ændret størrelsen på, kommer nu med i STEP-filen, som du ser den: I en gruppe forstørret til 150 % var hullet i et rør før 28 % for lille dér. Navneskilte med plant indlæg eller tekst på bagsiden er nu komplette, og tekst med afrundede eller affasede bogstaver er også med; før manglede de dele."
     },
     "guide": {
       "section": "exporting"

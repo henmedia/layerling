@@ -296,7 +296,7 @@ Więcej: [Import](chapter:files-and-saving#import)
 
 Model wyeksportowany ze ścianką i pustym wnętrzem składa się z dwóch powierzchni: zewnętrznej i wewnętrznej powłoki. Należą do siebie, więc {{ui:inspector.separateParts}} ich nie rozdziela. Wstaw do modelu prosty kształt, na przykład prostopadłościan albo kulę, tak aby zakrył całe puste wnętrze i nie wystawał ze ścianki, zaznacz oba i kliknij {{ui:editor.tool.group}}: model jest wtedy pełny.
 
-Więcej: [Rozdzielanie części](chapter:solids-and-holes#rozdzielanie-czesci)
+Więcej: [Grupowanie](chapter:solids-and-holes#grupowanie)
 
 ## Zaokrąglenia i fazki
 

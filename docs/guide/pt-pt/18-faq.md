@@ -296,7 +296,7 @@ Mais informações: [Importar](chapter:files-and-saving#importing)
 
 Um modelo exportado com parede e interior vazio tem duas superfícies: a casca exterior e a interior. As duas pertencem uma à outra, por isso {{ui:inspector.separateParts}} não as separa. Coloca no modelo uma forma simples, como uma caixa ou uma esfera, de modo que cubra todo o vazio interior sem sair da parede, seleciona ambos e clica em {{ui:editor.tool.group}}: o modelo fica então maciço.
 
-Mais informações: [Separating parts](chapter:solids-and-holes#separating-parts)
+Mais informações: [Agrupamento](chapter:solids-and-holes#grouping)
 
 ## Arredondamentos e chanfros
 

@@ -175,7 +175,7 @@ AI 使用的是與你相同的功能，走的也是你在編輯器中操作時�
 | `layerling_update_note` | 修改一則備註或回覆它；回覆會關閉請求 |
 | `layerling_remove_notes` | 依 id 刪除備註 |
 | `layerling_inspect_errors` | 顯示最後一則訊息與最後一個錯誤，以及本次工作階段的訊息與錯誤 |
-| `layerling_wrap_around_cylinder` | 把平放的實體（例如 SVG 或文字）包覆到圓柱上，可向外，或向內作為雕刻 |
+| `layerling_wrap_around_cylinder` | 把平放的實體（例如 SVG 或文字）包覆到圓柱上，可向外，或向內作為雕刻；用 `ids` 可把多個實體一起繞同一根軸包覆 |
 | `layerling_take_rotation_as_zero` | 把旋轉後的網格的目前姿態設為零：實體保持原位，角度為 0；普通的群組會在原位重新組合，各部件保留尺寸；傳入平面的 `point` 與 `normal` 時，則在不移動實體的情況下將邊框對齊到該面（0° 時亦可） |
 | `layerling_texture_surface` | 為實體加上表面紋理：凹槽、滾花、蜂巢或凸點，用於止滑或美觀，之後仍可修改或移除 |
 | `layerling_simplify_mesh` | 減少匯入網格的三角面數量，可縮減到某個百分比，或指定三角面數 |

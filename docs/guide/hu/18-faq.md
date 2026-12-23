@@ -296,7 +296,7 @@ Bővebben: [Kitöltés és sziluett](chapter:sketches#kitoeltes-es-sziluett)
 
 A fallal és üres belsővel exportált modell két felületből áll: a külső és a belső héjból. Ezek összetartoznak, ezért a(z) {{ui:inspector.separateParts}} nem választja szét őket. Tegyél a modellbe egy egyszerű alakzatot, például egy dobozt vagy egy gömböt úgy, hogy az egész üres belsőt lefedje, de ne lógjon ki a falból, jelöld ki mindkettőt, és kattints a(z) {{ui:editor.tool.group}} gombra: a modell ekkor tömör.
 
-Bővebben: [Részek szétválasztása](chapter:solids-and-holes#reszek-szetvalasztasa)
+Bővebben: [Csoportosítás](chapter:solids-and-holes#csoportositas)
 
 ## Lekerekítések és letörések
 

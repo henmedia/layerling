@@ -296,7 +296,7 @@ SVG 匯入後是一個高 4 mm 的草圖實體，它的點可以在草圖模式�
 
 帶壁厚、內部為空匯出的模型由兩層表面組成：外殼和內殼。兩者同屬一體，所以 {{ui:inspector.separateParts}} 不會把它們拆開。把一個簡單的形狀（例如盒子或球體）放進模型，讓它蓋滿整個內部空腔，又不從壁上伸出來，然後選取兩者並按一下 {{ui:editor.tool.group}}：模型就會變成實心的。
 
-更多：[分離部件](chapter:solids-and-holes#separating-parts)
+更多：[群組](chapter:solids-and-holes#grouping)
 
 ## 圓角與倒角
 

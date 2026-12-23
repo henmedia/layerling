@@ -296,7 +296,7 @@ Per saperne di più: [Importare](chapter:files-and-saving#importare)
 
 Un modello esportato con una parete e un interno vuoto è formato da due superfici: il guscio esterno e quello interno. Formano un tutt'uno, quindi {{ui:inspector.separateParts}} non li divide. Metti nel modello una forma semplice, come una scatola o una sfera, in modo che copra tutto il vuoto interno senza sporgere dalla parete, seleziona entrambi e fai clic su {{ui:editor.tool.group}}: il modello è allora pieno.
 
-Per saperne di più: [Separare le parti](chapter:solids-and-holes#separare-le-parti)
+Per saperne di più: [Raggruppare](chapter:solids-and-holes#raggruppare)
 
 ## Raccordi e smussi
 

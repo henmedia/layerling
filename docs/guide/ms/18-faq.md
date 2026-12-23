@@ -296,7 +296,7 @@ Lagi: [Isi dan siluet](chapter:sketches#fill-and-silhouette)
 
 Model yang dieksport dengan dinding dan bahagian dalam yang kosong terdiri daripada dua permukaan: cangkerang luar dan cangkerang dalam. Kedua-dua permukaan itu membentuk satu badan yang sama, jadi {{ui:inspector.separateParts}} tidak memisahkannya. Letakkan satu bentuk ringkas, seperti kotak atau sfera, di dalam model supaya ia meliputi seluruh ruang dalam yang kosong tanpa terkeluar dari dinding, pilih kedua-duanya dan klik {{ui:editor.tool.group}}: model itu kemudian menjadi pepejal.
 
-Lagi: [Mengasingkan bahagian](chapter:solids-and-holes#separating-parts)
+Lagi: [Pengumpulan](chapter:solids-and-holes#grouping)
 
 ## Fillet dan chamfer
 

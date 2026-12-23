@@ -296,7 +296,7 @@ SVG는 높이 4 mm의 스케치 바디로 불러와지며 스케치 모드에서
 
 벽이 있고 안쪽이 빈 채로 내보낸 모델은 바깥 셸과 안쪽 셸, 두 개의 표면으로 이루어져 있습니다. 둘은 한 몸이므로 {{ui:inspector.separateParts}} 기능으로는 나뉘지 않습니다. 상자나 구 같은 단순한 도형을 모델 안에 넣어, 벽 밖으로 튀어나오지 않으면서 빈 안쪽을 모두 덮게 하세요. 둘을 함께 선택하고 {{ui:editor.tool.group}} 버튼을 클릭하면 모델이 꽉 찬 바디가 됩니다.
 
-자세히 보기: [부품 분리하기](chapter:solids-and-holes#separating-parts)
+자세히 보기: [그룹화](chapter:solids-and-holes#grouping)
 
 ## 모깎기와 모따기
 

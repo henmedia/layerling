@@ -296,7 +296,7 @@ Mer: [Importera](chapter:files-and-saving#importera)
 
 En modell som exporterats med vägg och tomt inre består av två ytor: det yttre och det inre skalet. De hör ihop, så {{ui:inspector.separateParts}} tar inte isär dem. Sätt en enkel form, till exempel en box eller en sfär, i modellen så att den täcker hela det tomma inre utan att sticka ut ur väggen, markera båda och klicka på {{ui:editor.tool.group}}: då är modellen massiv.
 
-Mer: [Dela upp delar](chapter:solids-and-holes#dela-upp-delar)
+Mer: [Gruppera](chapter:solids-and-holes#gruppera)
 
 ## Avrundningar och fasningar
 

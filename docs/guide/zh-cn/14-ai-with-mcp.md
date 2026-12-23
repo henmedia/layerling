@@ -175,7 +175,7 @@ AI 使用与你相同的功能，走的是与你在编辑器中的操作相同�
 | `layerling_update_note` | 修改一条备注或回复它；回复会关闭请求 |
 | `layerling_remove_notes` | 按 id 删除备注 |
 | `layerling_inspect_errors` | 显示最后一条消息和最后一个错误，以及本次会话的消息和错误 |
-| `layerling_wrap_around_cylinder` | 把平躺的实体（例如 SVG 或文字）包裹到圆柱上，可向外，也可向内作为雕刻 |
+| `layerling_wrap_around_cylinder` | 把平躺的实体（例如 SVG 或文字）包裹到圆柱上，可向外，也可向内作为雕刻；用 `ids` 可把多个实体一起绕同一根轴包裹 |
 | `layerling_take_rotation_as_zero` | 把旋转后的网格的当前姿态设为零：实体保持原位，角度为 0；普通的组会在原位重新组合，各部件保留尺寸；传入平面的 `point` 和 `normal` 时，则在不移动实体的情况下将边框对齐到该面（0° 时也可） |
 | `layerling_texture_surface` | 给实体加上表面纹理：凹槽、滚花、蜂窝或凸点，用于防滑或美观，之后还可以修改或去除 |
 | `layerling_simplify_mesh` | 减少导入网格的三角面数，可缩减到百分比比例或指定三角面数量 |

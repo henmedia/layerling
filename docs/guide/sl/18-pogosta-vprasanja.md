@@ -296,7 +296,7 @@ Več: [Uvoz](chapter:datoteke-in-shranjevanje#uvoz)
 
 Model, izvožen s steno in praznim notranjim delom, je sestavljen iz dveh površin: zunanje in notranje lupine. Lupini spadata skupaj, zato ju {{ui:inspector.separateParts}} ne loči. V model postavi preprosto obliko, na primer kvader ali kroglo, tako da pokrije ves prazni notranji del in ne štrli iz stene, izberi oboje in klikni {{ui:editor.tool.group}}: model je potem poln.
 
-Več: [Ločevanje delov](chapter:telesa-in-luknje#locevanje-delov)
+Več: [Združevanje v skupino](chapter:telesa-in-luknje#zdruzevanje-v-skupino)
 
 ## Zaokrožitve in posnetja
 

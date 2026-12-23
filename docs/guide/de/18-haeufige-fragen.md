@@ -296,7 +296,7 @@ Mehr dazu: [Füllung und Silhouette](chapter:skizzen#fuellung-und-silhouette)
 
 Ein Modell, das mit Wand und leerem Innenraum exportiert wurde, besteht aus zwei Oberflächen: der äußeren und der inneren Schale. Beide gehören zusammen, {{ui:inspector.separateParts}} nimmt sie deshalb nicht auseinander. Setze eine einfache Form, etwa einen Quader oder eine Kugel, so in das Modell, dass sie den ganzen leeren Innenraum überdeckt, ohne außen aus der Wand zu ragen, wähle beide aus und klicke auf {{ui:editor.tool.group}}: Dann ist das Modell massiv.
 
-Mehr dazu: [Teile trennen](chapter:koerper-und-aussparungen#teile-trennen)
+Mehr dazu: [Gruppieren](chapter:koerper-und-aussparungen#gruppieren)
 
 ## Verrunden und Fasen
 

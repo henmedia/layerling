@@ -296,7 +296,7 @@ Mai mult: [Umplere și siluetă](chapter:sketches#fill-and-silhouette)
 
 Un model exportat cu perete și interior gol are două suprafețe: învelișul exterior și cel interior. Ele formează un întreg, așa că {{ui:inspector.separateParts}} nu le desparte. Pune în model o formă simplă, de exemplu o cutie sau o sferă, astfel încât să acopere tot golul din interior fără să iasă din perete, selectează-le pe amândouă și fă clic pe {{ui:editor.tool.group}}: modelul este atunci plin.
 
-Mai mult: [Separarea pieselor](chapter:solids-and-holes#separarea-pieselor)
+Mai mult: [Gruparea](chapter:solids-and-holes#gruparea)
 
 ## Rotunjiri și teșituri
 

@@ -296,7 +296,7 @@ More: [Fill and silhouette](chapter:sketches#fill-and-silhouette)
 
 A model exported with a wall and an empty inside consists of two surfaces: the outer shell and the inner one. They belong together, so {{ui:inspector.separateParts}} does not take them apart. Put a plain shape, such as a box or a sphere, into the model so that it covers the whole empty inside without sticking out of the wall, select both and click {{ui:editor.tool.group}}: the model is then solid.
 
-More: [Separating parts](chapter:solids-and-holes#separating-parts)
+More: [Grouping](chapter:solids-and-holes#grouping)
 
 ## Fillets and chamfers
 

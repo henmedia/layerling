@@ -296,7 +296,7 @@ Daha fazla bilgi: [Dolgu ve silüet](chapter:sketches#fill-and-silhouette)
 
 Duvarlı ve içi boş olarak dışa aktarılan bir model iki yüzeyden oluşur: dış kabuk ve iç kabuk. Bunlar birbirine aittir, bu nedenle {{ui:inspector.separateParts}} onları ayırmaz. Modelin içine kutu veya küre gibi basit bir şekli, duvardan dışarı taşmadan boş iç kısmın tamamını kaplayacak şekilde yerleştirin, ikisini de seçin ve {{ui:editor.tool.group}} düğmesine tıklayın: model artık doludur.
 
-Daha fazla bilgi: [Parçaları ayırma](chapter:solids-and-holes#separating-parts)
+Daha fazla bilgi: [Gruplama](chapter:solids-and-holes#grouping)
 
 ## Yuvarlatmalar ve pahlar
 

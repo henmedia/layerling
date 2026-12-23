@@ -296,7 +296,7 @@ Pour en savoir plus : [Importation](chapter:files-and-saving#importation)
 
 Un modèle exporté avec une paroi et un intérieur vide se compose de deux surfaces : la coque extérieure et la coque intérieure. Elles vont ensemble, {{ui:inspector.separateParts}} ne les sépare donc pas. Place dans le modèle une forme simple, comme une boîte ou une sphère, de sorte qu'elle couvre tout le vide intérieur sans dépasser de la paroi, sélectionne les deux et clique sur {{ui:editor.tool.group}} : le modèle est alors plein.
 
-Pour en savoir plus : [Séparation des pièces](chapter:solids-and-holes#separation-des-pieces)
+Pour en savoir plus : [Regroupement](chapter:solids-and-holes#regroupement)
 
 ## Congés et chanfreins
 

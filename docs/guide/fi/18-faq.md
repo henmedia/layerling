@@ -296,7 +296,7 @@ Lisätietoja: [Täyttö ja siluetti](chapter:sketches#fill-and-silhouette)
 
 Malli, joka on viety seinämän ja tyhjän sisätilan kanssa, koostuu kahdesta pinnasta: ulommasta ja sisemmästä kuoresta. Ne kuuluvat yhteen, joten {{ui:inspector.separateParts}} ei erota niitä toisistaan. Aseta mallin sisään yksinkertainen muoto, kuten laatikko tai pallo, niin että se peittää koko tyhjän sisätilan työntymättä ulos seinämästä, valitse molemmat ja napsauta {{ui:editor.tool.group}}: malli on silloin umpinainen.
 
-Lisätietoja: [Osien erottaminen](chapter:solids-and-holes#osien-erottaminen)
+Lisätietoja: [Ryhmittely](chapter:solids-and-holes#ryhmittely)
 
 ## Pyöristykset ja viisteet
 

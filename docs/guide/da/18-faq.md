@@ -296,7 +296,7 @@ Mere: [Import](chapter:files-and-saving#import)
 
 En model, der er eksporteret med væg og tomt indre, består af to overflader: den ydre og den indre skal. De hører sammen, så {{ui:inspector.separateParts}} skiller dem ikke ad. Sæt en enkel form, f.eks. en kasse eller en kugle, ind i modellen, så den dækker hele det tomme indre uden at stikke ud af væggen, markér begge, og klik på {{ui:editor.tool.group}}: så er modellen massiv.
 
-Mere: [Adskil dele](chapter:solids-and-holes#adskil-dele)
+Mere: [Gruppering](chapter:solids-and-holes#gruppering)
 
 ## Rundinger og faser
 

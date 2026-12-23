@@ -296,7 +296,7 @@ Más información: [Importar](chapter:files-and-saving#importar)
 
 Un modelo exportado con pared e interior vacío consta de dos superficies: la cáscara exterior y la interior. Forman un solo cuerpo, así que {{ui:inspector.separateParts}} no las separa. Pon dentro del modelo una forma simple, como una caja o una esfera, que cubra todo el interior vacío sin sobresalir de la pared, selecciona ambos y haz clic en {{ui:editor.tool.group}}: el modelo queda entonces macizo.
 
-Más información: [Separar piezas](chapter:solids-and-holes#separar-piezas)
+Más información: [Agrupar](chapter:solids-and-holes#agrupar)
 
 ## Redondeos y chaflanes
 

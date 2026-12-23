@@ -296,7 +296,7 @@ Více: [Výplň a silueta](chapter:sketches#vypln-a-silueta)
 
 Model exportovaný se stěnou a prázdným vnitřkem se skládá ze dvou povrchů: vnější a vnitřní skořepiny. Patří k sobě, takže {{ui:inspector.separateParts}} je od sebe neoddělí. Vlož do modelu jednoduchý tvar, třeba kvádr nebo kouli, tak, aby zakryl celý prázdný vnitřek a nevyčníval ze stěny, vyber obojí a klikni na {{ui:editor.tool.group}}: model je pak plný.
 
-Více: [Oddělení částí](chapter:solids-and-holes#oddeleni-casti)
+Více: [Sloučení](chapter:solids-and-holes#slouceni)
 
 ## Zaoblení a zkosení
 

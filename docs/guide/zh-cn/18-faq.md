@@ -296,7 +296,7 @@ SVG 导入后是一个高 4 mm 的草图实体，它的点可以在草图模式�
 
 带壁厚、内部为空导出的模型由两层表面组成：外壳和内壳。两者同属一体，所以 {{ui:inspector.separateParts}} 不会把它们拆开。把一个简单的形状（例如盒子或球体）放进模型，让它盖满整个内部空腔，又不从壁上伸出来，然后选中两者并点击 {{ui:editor.tool.group}}：模型就成为实心的了。
 
-更多：[分离部件](chapter:solids-and-holes#separating-parts)
+更多：[分组](chapter:solids-and-holes#grouping)
 
 ## 圆角与倒角
 

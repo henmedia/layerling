@@ -296,7 +296,7 @@ Meer: [Importeren](chapter:bestanden-en-opslaan#importeren)
 
 Een model dat met een wand en een lege binnenkant is geëxporteerd, bestaat uit twee oppervlakken: de buitenste en de binnenste schil. Ze horen bij elkaar, dus {{ui:inspector.separateParts}} haalt ze niet uit elkaar. Zet een eenvoudige vorm, zoals een blok of een bol, zo in het model dat die de hele lege binnenkant bedekt zonder buiten de wand uit te steken, selecteer beide en klik op {{ui:editor.tool.group}}: dan is het model massief.
 
-Meer: [Onderdelen scheiden](chapter:lichamen-en-gaten#onderdelen-scheiden)
+Meer: [Groeperen](chapter:lichamen-en-gaten#groeperen)
 
 ## Afrondingen en afschuiningen
 

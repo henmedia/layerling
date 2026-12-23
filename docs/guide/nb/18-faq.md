@@ -296,7 +296,7 @@ Mer: [Fyll og silhuett](chapter:sketches#fill-and-silhouette)
 
 En modell som er eksportert med vegg og tomt indre, består av to overflater: det ytre og det indre skallet. De hører sammen, så {{ui:inspector.separateParts}} skiller dem ikke fra hverandre. Sett en enkel form, for eksempel en boks eller en kule, inn i modellen slik at den dekker hele det tomme indre uten å stikke ut av veggen, marker begge og klikk på {{ui:editor.tool.group}}: da er modellen massiv.
 
-Mer: [Skille deler](chapter:solids-and-holes#skille-deler)
+Mer: [Gruppering](chapter:solids-and-holes#gruppering)
 
 ## Avrundinger og faser
 
