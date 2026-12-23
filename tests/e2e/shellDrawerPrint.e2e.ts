@@ -4,13 +4,13 @@ import { dirname, join } from "node:path";
 import { JSDOM } from "jsdom";
 import type { ShellSide, WorkplaneShape } from "@/types/layerling";
 import { SHELL_RAIL_KINDS } from "@/lib/shellRailLimits";
-import { lidLatchOnBox } from "@/lib/lidGroup";
-import { LID_DEFAULTS, LID_LATCH_STYLES, lidForSolid } from "@/lib/lidTool";
+import { drawerLidFacts, lidLatchOnBox } from "@/lib/lidGroup";
+import { LID_DEFAULTS, LID_LATCH_STYLES, lidForSolid, type LidOptions, type MagnetPostPart } from "@/lib/lidTool";
 import { meshExportFile } from "@/lib/meshExportFile";
 import { importedShapesFrom3mf } from "@/lib/threemfImport";
 import { printCheckOpenMeshes } from "@/lib/printCheck";
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
-import { drawerBench, type DrawerBench, type DrawerCase, type BenchBody } from "./drawerBench";
+import { drawerBench, type DrawerBench, type DrawerCase, type BenchBody, type EdgeBounds } from "./drawerBench";
 
 /*
  * A drawer on rails goes into the files as well as into the box (counter-review of PR #2985): one sound mesh however the
@@ -132,7 +132,7 @@ describe("a drawer on rails as a printed part (PR #2985)", () => {
       { original: bench.rounded(bench.block(100, 40, 70), 8, (edge) => Math.abs(edge.ymin - 40) < 0.01), openings: ["top", "front"], type: "plug" },
       { original: bench.block(100, 40, 70), openings: ["front"], type: "flat" },
     ] as const;
-    const latches = [...LID_LATCH_STYLES.map((latchStyle) => ({ latchStyle, latches: latchStyle === "slider" ? 1 : 2 })), { hingeSide: "front" as const }, { hingeSide: "front" as const, hingeStyle: "flush" as const }];
+    const latches = [...LID_LATCH_STYLES.map((latchStyle) => ({ latchStyle, latches: latchStyle === "slider" ? 1 : 2 })), { hingeSide: "front" as const }];
     let fitted = 0;
     for (const { original, openings, type } of boxes) for (const more of latches) for (const front of [undefined, "flat"] as const) {
       const given: DrawerCase = { original, openings: [...openings], rails: { kind: "under", size: 4 }, drawer: front ? { front } : {} };
@@ -151,18 +151,89 @@ describe("a drawer on rails as a printed part (PR #2985)", () => {
       const floorOf = (drawer: typeof made.drawer) => { const up = drawer.transform([1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1]); return up.slice(up.boundingBox().min[2] + 0.4).area(); };
       expect(floorOf(made.drawer) / floorOf(bare.drawer), `${what}: a cleft`).toBeGreaterThan(0.97);
       expect(made.sound, what).toBe(true);
-      // The front stands before none of it: what is at the front lies above the drawer's highest point.
-      if (front) {
-        const atFront = hardware.trimByPlane([0, 0, 1], 0);
-        if (!atFront.isEmpty()) expect(made.drawer.boundingBox().max[1], `${what}: the front before it`).toBeLessThan(atFront.boundingBox().min[1]);
-      }
     }
-    expect(fitted).toBe(54);
+    expect(fitted).toBe(48);
     // Nothing useful is left below it: refused with a reason.
     const low = bench.block(100, 20, 70);
     const wall = bench.kernel.Manifold.cube([40, 16, 6]).translate([-20, 3, 35]);
     const given: DrawerCase = { original: low, openings: ["front"], rails: { kind: "under", size: 4 } };
     expect(() => bench.fitted({ ...given, drawer: { also: bench.boxFor(given).body, hardware: wall } })).toThrow(/lipped|tooSmall|railNoRoom/);
+  });
+
+  describe("ends its front below what the lid latches and swings over, and only there", () => {
+    const top = (edge: EdgeBounds) => Math.abs(edge.ymin - 40) < 0.01;
+    const shapes = {
+      sharp: (width: number) => bench.block(width, 40, 70),
+      round6: (width: number) => bench.rounded(bench.block(width, 40, 70), 6, top),
+      round8: (width: number) => bench.rounded(bench.block(width, 40, 70), 8, top),
+      frontRound: (width: number) => bench.rounded(bench.block(width, 40, 70), 6, (edge) => top(edge) && Math.abs(edge.zmin - 35) < 0.01),
+      frontLeans: (width: number) => bench.lofted(bench.rectangle(width, 70), [[-width / 2, 27], [width / 2, 27], [width / 2, -35], [-width / 2, -35]], 40),
+      allLean: (width: number) => bench.lofted(bench.rectangle(width, 70), bench.rectangle(width - 10, 60), 40),
+    };
+    type Row = [keyof typeof shapes, number, Partial<LidOptions>];
+    const run = ([name, width, more]: Row) => {
+      const closed = name === "sharp";
+      const given: DrawerCase = { original: shapes[name](width), openings: closed ? ["front"] : ["top", "front"], rails: { kind: "under", size: 4 } };
+      const { body } = bench.boxFor(given);
+      const options = { ...LID_DEFAULTS, type: closed ? "flat" : "plug", ...more } as LidOptions;
+      const lid = lidForSolid(bench.kernel, body, options);
+      if ("error" in lid) return `lid: ${lid.error.code}`;
+      const posts = [...(lid.magnets?.posts ? [lid.magnets.posts] : []), ...(lid.magnets?.postParts ?? []).map(postSolid)];
+      const grouped = [...posts, ...(lid.hinge ? [lid.hinge.knuckles] : []), ...(lid.latch ? [lid.latch.body] : [])];
+      const loose = lid.latch?.clips && lidLatchOnBox(options.latchStyle) ? [lid.latch.clips] : [];
+      const hardware = bench.kernel.Manifold.union([...grouped, ...loose]);
+      const drawer = { front: "flat" as const, also: bench.kernel.Manifold.union([body, ...grouped]), hardware, ...drawerLidFacts([options], ["front"]) };
+      try {
+        const made = bench.fitted({ ...given, drawer });
+        const front = made.drawer.trimByPlane([0, 0, 1], body.boundingBox().max[2] + 0.05).boundingBox().max[1];
+        const over = hardware.trimByPlane([0, 0, 1], 0);
+        return { front, over: over.isEmpty() ? Infinity : over.boundingBox().min[1], sound: made.sound && made.overlap < 0.05 };
+      } catch (error) {
+        return (error as Error).message;
+      }
+    };
+    const postSolid = (part: MagnetPostPart) => {
+      const upright = part.kind === "cylinder" ? bench.kernel.Manifold.cylinder(part.height, part.width / 2, part.width / 2, 48) : bench.kernel.Manifold.cube([part.width, part.depth, part.height]).translate([-part.width / 2, -part.depth / 2, 0]);
+      return upright.rotate([-90, 0, 0]).rotate([0, part.rotation, 0]).translate([part.x, part.elevation, part.z]);
+    };
+
+    const inFront: Row[] = [
+      ...(["sharp", "round6", "round8", "frontRound", "frontLeans"] as const).flatMap((name) => [35, 100].flatMap((width) => [0, 3].flatMap((hingeKnuckles) => (["flush", "outside"] as const).map((hingeStyle): Row => [name, width, { hinge: true, hingeSide: "front", hingeStyle, hingeKnuckles }])))),
+      ...(["frontRound", "frontLeans", "round8"] as const).flatMap((name) => ([[36, "snap", 2], [40, "clip", 2], [50, "slider", 1], [60, "turn", 2], [100, "snap", 2], [100, "clip", 2], [100, "draw", 2]] as const).map(([width, latchStyle, latches]): Row => [name, width, { hinge: true, latchStyle, latches }])),
+    ];
+    const elsewhere: Row[] = [
+      ...(["sharp", "round6", "round8", "frontRound", "frontLeans", "allLean"] as const).flatMap((name): Row[] => [
+        [name, 100, { hinge: true, hingeSide: "left", hingeStyle: "flush" }], [name, 100, { hinge: true, hingeSide: "right", hingeStyle: "outside" }],
+        [name, 100, { hinge: true, hingeSide: "left", latchStyle: "snap", latches: 2 }], [name, 100, { hinge: true, hingeSide: "left", latchStyle: "draw", latches: 2 }],
+        [name, 100, { hinge: true, hingeSide: "back", hingeStyle: "pivot" }], [name, 100, { hinge: true, hingeSide: "back", hingeStyle: "flush" }],
+        [name, 100, { thickness: 4, magnets: true, magnetDiameter: 6, magnetHeight: 2 }], [name, 100, { thickness: 4, magnets: true, magnetDiameter: 6, magnetHeight: 2, twoCorners: true, hinge: true }],
+        [name, 100, { thickness: 4, cornerScrews: true, cornerScrewSize: "M3", twoCorners: true, hinge: true }],
+      ]),
+    ];
+    it("ends below it", () => {
+      const wrong: string[] = [];
+      let seen = 0;
+      for (const row of inFront) {
+        const got = run(row);
+        if (typeof got === "string") continue;
+        seen += 1;
+        if (!got.sound || !(got.front < got.over)) wrong.push(`${JSON.stringify(row)}: ${JSON.stringify(got)}`);
+      }
+      expect(wrong).toEqual([]);
+      expect(seen).toBeGreaterThan(40);
+    });
+    it("stays as high as the box otherwise", () => {
+      const wrong: string[] = [];
+      let seen = 0;
+      for (const row of elsewhere) {
+        const got = run(row);
+        if (typeof got === "string") continue;
+        seen += 1;
+        if (!got.sound || Math.abs(got.front - 40) > 0.01) wrong.push(`${JSON.stringify(row)}: ${JSON.stringify(got)}`);
+      }
+      expect(wrong).toEqual([]);
+      expect(seen).toBeGreaterThan(30);
+    });
   });
 
   it("stays whole and goes in below the latches a lid put onto the box, its front as well", () => {

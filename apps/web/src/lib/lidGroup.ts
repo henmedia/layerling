@@ -10,7 +10,7 @@ import { canChangeSurfaceTexture, shapeUnderSurfaceTexture } from "@/lib/surface
 import { carryShapePivot } from "@/lib/rotationPivot";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import { resizedShapeSize, shapeDepth, shapeWidth, shellRebuildEntry } from "@/lib/workplaneShapes";
-import type { WorkplaneShape } from "@/types/layerling";
+import type { ShellSide, WorkplaneShape } from "@/types/layerling";
 
 /**
  * A box that Make lid grouped with the lid's parts - a hinge's knuckles, latches' cheeks, magnets' pockets and posts -
@@ -67,6 +67,20 @@ export function lidPartsOnBox(standing: WorkplaneShape, shapes: readonly Workpla
     return part.minX < box.maxX && part.maxX > box.minX && part.minZ < box.maxZ && part.maxZ > box.minZ && part.minY < box.maxY && part.maxY > box.minY;
   });
   return [...grouped, ...onBox];
+}
+
+const OPPOSITE_SIDE: Partial<Record<string, ShellSide>> = { front: "back", back: "front", left: "right", right: "left" };
+
+/** What a drawer that comes out at one of `sides` asks of the box's lids: posts in its corners, and a hinge in the edge over the drawer's side. */
+export function drawerLidFacts(lids: readonly { magnets?: unknown; cornerScrews?: unknown; hinge?: unknown; hingeSide?: unknown; hingeStyle?: unknown; split?: unknown }[], sides: readonly ShellSide[]) {
+  return {
+    lidPosts: lids.some((lid) => lid.magnets === true || lid.cornerScrews === true),
+    frontHinge: lids.some((lid) => {
+      const side = String(lid.hingeSide ?? "back");
+      // Two doors have a hinge on either side.
+      return lid.hinge === true && (lid.hingeStyle === "flush" || lid.hingeStyle === "pivot") && [side, ...(lid.split === "doors" ? [OPPOSITE_SIDE[side]] : [])].some((one) => sides.includes(one as ShellSide));
+    }),
+  };
 }
 
 /**
