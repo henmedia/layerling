@@ -391,7 +391,7 @@ export function packCustomShapesBackup(shapes: CustomShapeBackupItem[], folders:
 }
 
 /** The custom shapes of this browser as entries for a backup ZIP. */
-export async function customShapesBackupEntries(): Promise<BackupEntry[]> {
+export async function customShapesBackupEntries(unreadable: string[] = []): Promise<BackupEntry[]> {
   const list = await listMyShapes();
   if (list.length === 0) return [];
   const folders = await listMyShapeFolders();
@@ -402,7 +402,9 @@ export async function customShapesBackupEntries(): Promise<BackupEntry[]> {
     try {
       bytes = await readMyShapePackage(shape.id);
     } catch {
-      // One missing or unreadable package must not drop every other custom shape from a full or hourly backup.
+      // One missing or unreadable package must not drop every other custom shape from a full or hourly backup; its name
+      // goes to the caller, who says what is missing.
+      unreadable.push(shape.name);
       continue;
     }
     shapes.push({ bytes, name: shape.name, createdAt: shape.createdAt, thumbnail: shape.thumbnail, bodyCount: shape.bodyCount, fingerprint: shape.fingerprint, folder: folderPath(shape.folderId) });
@@ -435,10 +437,10 @@ function manifestFolders(manifest: unknown) {
  * made when there is none; below the third level the shapes stay in the third. Packages without a list entry come back to the
  * caller, which can draw a picture for them.
  */
-export async function restoreCustomShapesFromBackup(bytes: Uint8Array): Promise<{ added: number; skipped: number; unlisted: BackupEntry[] }> {
+export async function restoreCustomShapesFromBackup(bytes: Uint8Array): Promise<{ added: number; skipped: number; unlisted: BackupEntry[]; unreadable: string[] }> {
   const { unpackCustomShapes } = await import("@/lib/projectBackup");
   const { entries, manifest } = unpackCustomShapes(bytes);
-  if (entries.length === 0) return { added: 0, skipped: 0, unlisted: [] };
+  if (entries.length === 0) return { added: 0, skipped: 0, unlisted: [], unreadable: [] };
   const listed = new Map(manifestEntries(manifest).map((entry) => [entry.file, entry]));
   const { inspectLylProjectPackage } = listed.size > 0 ? await import("@/lib/lylProject") : { inspectLylProjectPackage: null };
   const existing = await listMyShapes();
@@ -462,6 +464,7 @@ export async function restoreCustomShapesFromBackup(bytes: Uint8Array): Promise<
   let added = 0;
   let skipped = 0;
   const unlisted: BackupEntry[] = [];
+  const unreadable: string[] = [];
   for (const entry of entries) {
     const record = listed.get(entry.name);
     if (!record) {
@@ -472,6 +475,7 @@ export async function restoreCustomShapesFromBackup(bytes: Uint8Array): Promise<
     try {
       await inspectLylProjectPackage!(entry.bytes, { bounded: true });
     } catch {
+      unreadable.push(record.name);
       continue;
     }
     const name = cleanMyShapeName(record.name, myShapeNameFromFile(entry.name, "Shape"));
@@ -499,5 +503,5 @@ export async function restoreCustomShapesFromBackup(bytes: Uint8Array): Promise<
     for (const name of manifestFolders(manifest)) await folderFor(name);
   }
   if (added > 0 || createdFolders > 0) announceChange();
-  return { added, skipped, unlisted };
+  return { added, skipped, unlisted, unreadable };
 }

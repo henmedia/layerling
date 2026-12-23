@@ -183,6 +183,8 @@ describe("Audit gp33-15: custom shapes backup manifest and .lyl restore validati
 
     const corruptResult = await restoreCustomShapesFromBackup(corruptZip);
     expect(corruptResult.added).toBe(0);
+    // Named, so the notice can say which shapes did not come back.
+    expect(corruptResult.unreadable).toEqual(["Garbage", "BadZip"]);
     expect(await listMyShapes()).toEqual([]);
     expect(await listMyShapeFolders()).toEqual([]);
 
@@ -203,6 +205,7 @@ describe("Audit gp33-15: custom shapes backup manifest and .lyl restore validati
     ]);
     const mixedResult = await restoreCustomShapesFromBackup(mixedZip);
     expect(mixedResult.added).toBe(1);
+    expect(mixedResult.unreadable).toEqual(["Garbage"]);
     expect((await listMyShapes()).map((s) => s.name)).toEqual(["Good"]);
     expect((await listMyShapeFolders()).map((f) => f.name).sort()).toEqual(["EmptyKeep", "KeepFolder"]);
   });
@@ -229,7 +232,7 @@ describe("Audit gp33-15: custom shapes backup manifest and .lyl restore validati
     );
     const zip = packBackup(entries);
     const first = await restoreCustomShapesFromBackup(zip);
-    expect(first).toEqual({ added: 2, skipped: 0, unlisted: [] });
+    expect(first).toEqual({ added: 2, skipped: 0, unlisted: [], unreadable: [] });
     expect((await listMyShapes()).map((s) => s.name)).toEqual(["OldBracket", "NewBracket"]);
     expect((await listMyShapeFolders()).map((f) => f.name).sort()).toEqual(["Brackets", "EmptyFolder", "M3", "M4"]);
     // One batched broadcast instead of 2 shapes + 4 folders = 6 broadcasts!
@@ -237,7 +240,7 @@ describe("Audit gp33-15: custom shapes backup manifest and .lyl restore validati
 
     // Re-restoring skips both cleanly.
     const second = await restoreCustomShapesFromBackup(zip);
-    expect(second).toEqual({ added: 0, skipped: 2, unlisted: [] });
+    expect(second).toEqual({ added: 0, skipped: 2, unlisted: [], unreadable: [] });
   });
 
   it("filters out corrupt non-finite meta records in listMyShapes", async () => {

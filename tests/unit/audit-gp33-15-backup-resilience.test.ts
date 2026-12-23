@@ -86,7 +86,10 @@ describe("Audit gp33-15: customShapesBackupEntries resilience", () => {
     stores.get("packages")!.delete("s2");
     stores.get("packages")!.set("s3", { id: "s3", bytes: "not-a-uint8array" });
 
-    const entries = await customShapesBackupEntries();
+    const unreadable: string[] = [];
+    const entries = await customShapesBackupEntries(unreadable);
+    // The ones left out are named, so the notice can say what the backup does not hold.
+    expect(unreadable.sort()).toEqual(["Corrupt Pkg", "Missing Pkg"]);
     const unpacked = unpackCustomShapes(packBackup(entries));
     expect(unpacked.entries.map((entry) => entry.name)).toEqual(["Healthy One.lyl", "Healthy Two.lyl"]);
     const manifest = unpacked.manifest as { shapes: Array<{ name: string }> };

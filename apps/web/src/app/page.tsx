@@ -3971,7 +3971,8 @@ export default function Home() {
       noticeNoBackupChosen(() => void oneBackupAtATime(() => backupProjects(scope, true)));
       return;
     }
-    const shapeEntries = scope ? [] : await customShapesBackupEntries().catch(() => []);
+    const unreadableShapes: string[] = [];
+    const shapeEntries = scope ? [] : await customShapesBackupEntries(unreadableShapes).catch(() => []);
     const shapeCount = Math.max(0, shapeEntries.length - 1);
     if (designs.length === 0 && shapeCount === 0) {
       setDashboardNotice(t("notice.backupEmpty"));
@@ -3998,9 +3999,10 @@ export default function Home() {
           rememberFullBackup(startedAt);
           setLastFullBackup(startedAt);
         }
+        const missing = [...skipped, ...unreadableShapes];
         const notes = [
           backupDoneNotice(saved, shapeCount, fileName),
-          ...(skipped.length ? [t("notice.backupSkipped", { count: skipped.length, names: skipped.join("; ") })] : []),
+          ...(missing.length ? [t("notice.backupSkipped", { count: missing.length, names: missing.join("; ") })] : []),
           ...(empty.length ? [t("notice.backupEmptyDesigns", { count: empty.length, names: empty.join("; ") })] : []),
         ];
         setDashboardNotice(notes.join(" "));
@@ -4218,7 +4220,7 @@ export default function Home() {
     setDashboardNotice(t("notice.validatingFile", { name: file.name }));
     let entries;
     let emptyFolderPaths: string[][] = [];
-    let shapes = { added: 0, skipped: 0 };
+    let shapes = { added: 0, skipped: 0, unreadable: [] as string[] };
     let bytes: Uint8Array;
     let backupZip: Awaited<ReturnType<typeof loadBackupZip>>;
     try {
@@ -4260,12 +4262,13 @@ export default function Home() {
         if (error instanceof BackupTooLargeError) throw error;
         return null;
       });
-      if (restoredShapes) shapes = { added: restoredShapes.added, skipped: restoredShapes.skipped };
+      if (restoredShapes) shapes = restoredShapes;
     } catch (error) {
       setDashboardNotice(error instanceof BackupTooLargeError ? error.message : t("notice.backupNotReadable", { name: file.name }));
       return;
     }
-    const shapesNote = (shapes.added + shapes.skipped > 0 ? ` ${t("notice.backupShapesRestored", { count: shapes.added, skipped: shapes.skipped })}` : "") + settingsNote;
+    const shapesNote = (shapes.added + shapes.skipped > 0 ? ` ${t("notice.backupShapesRestored", { count: shapes.added, skipped: shapes.skipped })}` : "")
+      + (shapes.unreadable.length > 0 ? ` ${tPlural(shapes.added, "status.myShapesLoadFailed", "status.myShapesLoadFailed", { names: shapes.unreadable.join(", ") })}.` : "") + settingsNote;
     if (entries.length === 0 && shapesNote) {
       setDashboardNotice(shapesNote.trim());
       return;

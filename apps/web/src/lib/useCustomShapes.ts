@@ -459,11 +459,13 @@ export function useCustomShapes(options: CustomShapesOptions) {
         const fromBackup = await restoreCustomShapesFromBackup(bytes);
         added += fromBackup.added;
         skipped += fromBackup.skipped;
+        failures.push(...fromBackup.unreadable);
         await refreshMyShapes();
-        const loose = fromBackup.added + fromBackup.skipped + fromBackup.unlisted.length > 0
+        const known = fromBackup.added + fromBackup.skipped + fromBackup.unreadable.length;
+        const loose = known + fromBackup.unlisted.length > 0
           ? fromBackup.unlisted
           : (await loadProgramPart(() => import("@/lib/projectBackup"))).unpackBackup(bytes);
-        if (loose.length === 0 && fromBackup.added + fromBackup.skipped === 0) failures.push(file.name);
+        if (loose.length === 0 && known === 0) failures.push(file.name);
         for (const entry of loose) {
           try {
             await packEntry(entry);
