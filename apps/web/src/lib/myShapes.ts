@@ -44,6 +44,23 @@ const PACKAGE_STORE = "packages";
 const FOLDER_STORE = "folders";
 const CHANGE_CHANNEL = "layerling-my-shapes";
 export const MY_SHAPE_NAME_MAX = 80;
+/** Maximum Date timestamp ECMAScript accepts without throwing RangeError in toISOString(). */
+const MAX_VALID_TIMESTAMP = 8.64e15;
+const PNG_THUMBNAIL_PREFIX = "data:image/png;base64,";
+/** Covers up to the app's 5 MB raw PNG thumbnail cap (6,990,530 base64 data-URL chars). */
+const MAX_MY_SHAPE_THUMBNAIL_LENGTH = 7_000_000;
+
+function isValidTimestamp(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value) && Math.abs(value) <= MAX_VALID_TIMESTAMP;
+}
+
+function isValidThumbnail(value: unknown): value is string {
+  if (typeof value !== "string") return false;
+  if (value === "") return true;
+  if (!value.startsWith(PNG_THUMBNAIL_PREFIX) || value.length > MAX_MY_SHAPE_THUMBNAIL_LENGTH) return false;
+  const payload = value.slice(PNG_THUMBNAIL_PREFIX.length);
+  return payload.length > 0 && /^[A-Za-z0-9+/]+={0,2}$/.test(payload);
+}
 
 /** A name to keep: trimmed, single-spaced, not empty, not endless. */
 export function cleanMyShapeName(name: string, fallback: string) {
@@ -180,16 +197,17 @@ function isMeta(value: unknown): value is MyShapeMeta {
   return Boolean(meta)
     && typeof meta?.id === "string"
     && typeof meta.name === "string"
-    && typeof meta.createdAt === "number"
+    && isValidTimestamp(meta.createdAt)
     && typeof meta.thumbnail === "string"
-    && typeof meta.bodyCount === "number"
-    && typeof meta.byteLength === "number"
+    && typeof meta.bodyCount === "number" && Number.isFinite(meta.bodyCount) && meta.bodyCount >= 0
+    && typeof meta.byteLength === "number" && Number.isFinite(meta.byteLength) && meta.byteLength >= 0
+    && (meta.fingerprint === undefined || typeof meta.fingerprint === "string")
     && (meta.folderId === undefined || typeof meta.folderId === "string");
 }
 
 function isFolder(value: unknown): value is MyShapeFolder {
   const folder = value as Partial<MyShapeFolder> | null;
-  return Boolean(folder) && typeof folder?.id === "string" && typeof folder.name === "string" && typeof folder.createdAt === "number"
+  return Boolean(folder) && typeof folder?.id === "string" && typeof folder.name === "string" && isValidTimestamp(folder.createdAt)
     && (folder.parentId === undefined || folder.parentId === null || typeof folder.parentId === "string");
 }
 
@@ -211,16 +229,21 @@ export async function listMyShapeFolders(): Promise<MyShapeFolder[]> {
   return sortMyShapeFolders(folders.map((folder) => ({ ...folder, parentId: folder.parentId && ids.has(folder.parentId) ? folder.parentId : null })));
 }
 
+async function putMyShapeFolder(name: string, parentId: string | null = null): Promise<MyShapeFolder> {
+  const folder: MyShapeFolder = { id: createLocalId("my-shape-folder"), name: name.trim(), createdAt: Date.now(), parentId };
+  await withStores("readwrite", (_meta, _packages, folders) => {
+    folders.put(folder);
+  });
+  return folder;
+}
+
 /**
  * A new folder, at the top or inside `parentId`; the caller has checked the
  * name (`storeFolderNameProblem`, the same rules as on the server) and that
  * the parent may hold another level.
  */
 export async function createMyShapeFolder(name: string, parentId: string | null = null): Promise<MyShapeFolder> {
-  const folder: MyShapeFolder = { id: createLocalId("my-shape-folder"), name: name.trim(), createdAt: Date.now(), parentId };
-  await withStores("readwrite", (_meta, _packages, folders) => {
-    folders.put(folder);
-  });
+  const folder = await putMyShapeFolder(name, parentId);
   announceChange();
   return folder;
 }
@@ -260,11 +283,15 @@ export async function moveMyShape(id: string, folderId: string | null) {
   announceChange();
 }
 
-export async function saveMyShape(meta: MyShapeMeta, bytes: Uint8Array) {
+async function putMyShape(meta: MyShapeMeta, bytes: Uint8Array) {
   await withStores("readwrite", (metaStore, packages) => {
     metaStore.put(meta);
     packages.put({ id: meta.id, bytes });
   });
+}
+
+export async function saveMyShape(meta: MyShapeMeta, bytes: Uint8Array) {
+  await putMyShape(meta, bytes);
   announceChange();
 }
 
@@ -336,10 +363,10 @@ function manifestEntries(manifest: unknown): ManifestEntry[] {
   return shapes.filter((entry): entry is ManifestEntry => Boolean(entry)
     && typeof entry.file === "string"
     && typeof entry.name === "string"
-    && typeof entry.createdAt === "number" && Number.isFinite(entry.createdAt)
-    && typeof entry.thumbnail === "string"
-    && (entry.thumbnail === "" || entry.thumbnail.startsWith("data:image/png;base64,"))
-    && typeof entry.bodyCount === "number"
+    && isValidTimestamp(entry.createdAt)
+    && isValidThumbnail(entry.thumbnail)
+    && typeof entry.bodyCount === "number" && Number.isInteger(entry.bodyCount) && entry.bodyCount >= 0
+    && (entry.fingerprint === undefined || typeof entry.fingerprint === "string")
     && (entry.folder === undefined || typeof entry.folder === "string"));
 }
 
@@ -360,21 +387,25 @@ export async function restoreCustomShapesFromBackup(bytes: Uint8Array): Promise<
   const { entries, manifest } = unpackCustomShapes(bytes);
   if (entries.length === 0) return { added: 0, skipped: 0, unlisted: [] };
   const listed = new Map(manifestEntries(manifest).map((entry) => [entry.file, entry]));
+  const { inspectLylProjectPackage } = listed.size > 0 ? await import("@/lib/lylProject") : { inspectLylProjectPackage: null };
   const existing = await listMyShapes();
   const folders = await listMyShapeFolders();
+  let createdFolders = 0;
   const folderFor = async (path: string | undefined) => {
     let parentId: string | null = null;
     const names = (path ?? "").split(FOLDER_PATH_SEPARATOR).map((name) => name.trim()).slice(0, CUSTOM_SHAPE_FOLDER_DEPTH);
     for (const name of names) {
       if (!name || storeFolderNameProblem(name, []) !== null) break;
       const found = folders.find((folder) => folder.parentId === parentId && folder.name.toLowerCase() === name.toLowerCase());
-      const folder: MyShapeFolder = found ?? await createMyShapeFolder(name, parentId);
-      if (!found) folders.push(folder);
+      const folder: MyShapeFolder = found ?? await putMyShapeFolder(name, parentId);
+      if (!found) {
+        folders.push(folder);
+        createdFolders += 1;
+      }
       parentId = folder.id;
     }
     return parentId ?? undefined;
   };
-  for (const name of manifestFolders(manifest)) await folderFor(name);
   let added = 0;
   let skipped = 0;
   const unlisted: BackupEntry[] = [];
@@ -382,6 +413,12 @@ export async function restoreCustomShapesFromBackup(bytes: Uint8Array): Promise<
     const record = listed.get(entry.name);
     if (!record) {
       unlisted.push(entry);
+      continue;
+    }
+    // Validate the .lyl package before creating folders or writing it to IndexedDB so corrupt or hostile blobs are never kept.
+    try {
+      await inspectLylProjectPackage!(entry.bytes, { bounded: true });
+    } catch {
       continue;
     }
     const name = cleanMyShapeName(record.name, myShapeNameFromFile(entry.name, "Shape"));
@@ -401,9 +438,13 @@ export async function restoreCustomShapesFromBackup(bytes: Uint8Array): Promise<
       fingerprint: record.fingerprint,
       folderId,
     };
-    await saveMyShape(meta, entry.bytes);
+    await putMyShape(meta, entry.bytes);
     existing.push(meta);
     added += 1;
   }
+  if (added > 0 || skipped > 0 || unlisted.length > 0) {
+    for (const name of manifestFolders(manifest)) await folderFor(name);
+  }
+  if (added > 0 || createdFolders > 0) announceChange();
   return { added, skipped, unlisted };
 }
