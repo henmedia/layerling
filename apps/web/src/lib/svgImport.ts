@@ -2033,7 +2033,6 @@ export function buildSvgExtrusionFromPaths(paths: readonly THREE.ShapePath[]) {
       // THREE.ShapePath.toShapes skips any subPath whose signed shoelace area is exact 0, which drops symmetric
       // self-crossing outlines (e.g. a bow tie) whose opposite-wound lobes cancel out.
       for (const subPath of path.subPaths) {
-        if (!finite(subPath)) throw new Error("The path has points out of range");
         const pts = subPath.getPoints();
         if (pts.length >= 4 && THREE.ShapeUtils.area(pts) === 0 && selfCrossingPositiveArea(pts) > 0) {
           const shape = new THREE.Shape();
