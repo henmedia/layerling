@@ -347,7 +347,7 @@ describe("Audit gp33-15: the shapes left out are named wherever a backup is made
   it("on the start page also when no shape could be read, and those the backup's list does not name", () => {
     const page = read("app/page.tsx");
     const at = page.indexOf("if (designs.length === 0 && shapeCount === 0) {");
-    expect(page.slice(at, at + 300)).toContain('t("notice.backupSkipped", { count: unreadableShapes.length');
+    expect(page.slice(at, at + 300)).toContain("setDashboardNotice(emptyBackupNotice(unreadableShapes))");
     expect(page).toContain("...restoredShapes.unlisted.map((entry) => entry.name)]");
   });
 

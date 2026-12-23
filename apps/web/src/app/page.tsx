@@ -140,6 +140,7 @@ import { addFileBackup, allowBackupFolder, backupFolderState, backupFolderSuppor
 import { backupUrgency, BACKUP_STORE_LIMIT_BYTES, daysBetween, DEFAULT_FILE_BACKUP_SETTINGS, FILE_BACKUP_SETTINGS_STORAGE_KEY, FULL_BACKUP_INTERVAL_MS, folderBackupStale, fullBackupDue } from "@/lib/fileBackupRules";
 import { backupDoneKey, backupShareFile, downloadBackup, pngDataUrl, shareBackupFile, type BackupShareResult, projectThumbnailBlob, projectThumbnailPngBytes, serverCustomShapesBackupEntries, writeServerBackup } from "@/lib/backupDownload";
 import { csvSeparator, designListCsv } from "@/lib/designList";
+import { emptyBackupNotice, restoredShapesNotice } from "@/lib/backupNotices";
 import { customShapesBackupEntries, restoreCustomShapesFromBackup } from "@/lib/myShapes";
 import { SHARED_PROJECTS_ENDPOINT } from "@/lib/sharedProjectsEndpoint";
 import { createEmbedHostLink, fetchEmbedHostOrigins, type EmbedHost, type EmbedHostLink, type EmbedHostOpenRequest } from "@/lib/embedHost";
@@ -3977,9 +3978,7 @@ export default function Home() {
     const shapeEntries = scope ? [] : await customShapesBackupEntries(unreadableShapes).catch(() => []);
     const shapeCount = Math.max(0, shapeEntries.length - 1);
     if (designs.length === 0 && shapeCount === 0) {
-      setDashboardNotice(unreadableShapes.length > 0
-        ? t("notice.backupSkipped", { count: unreadableShapes.length, names: unreadableShapes.join("; ") })
-        : t("notice.backupEmpty"));
+      setDashboardNotice(emptyBackupNotice(unreadableShapes));
       return;
     }
     // Only custom shapes: asked once they are read, which is quick.
@@ -4192,7 +4191,7 @@ export default function Home() {
       writeBackupProgress(null);
       if (count === 0 && skipped.length === 0 && shapes.count === 0) {
         await dropBackupTarget(target);
-        setDashboardNotice(truncated ? t("notice.backupTruncated") : t("notice.backupEmpty"));
+        setDashboardNotice(emptyBackupNotice(shapes.skipped, truncated));
         return;
       }
       const finished = () => {
@@ -4272,9 +4271,8 @@ export default function Home() {
       setDashboardNotice(error instanceof BackupTooLargeError ? error.message : t("notice.backupNotReadable", { name: file.name }));
       return;
     }
-    // The second sentence counts the added ones itself.
-    const shapesNote = (shapes.skipped > 0 || (shapes.added > 0 && shapes.unreadable.length === 0) ? ` ${t("notice.backupShapesRestored", { count: shapes.added, skipped: shapes.skipped })}` : "")
-      + (shapes.unreadable.length > 0 ? ` ${tPlural(shapes.added, "status.myShapesLoadFailed", "status.myShapesLoadFailed", { names: shapes.unreadable.join(", ") })}.` : "") + settingsNote;
+    const shapesText = restoredShapesNotice(shapes);
+    const shapesNote = (shapesText ? ` ${shapesText}` : "") + settingsNote;
     if (entries.length === 0 && shapesNote) {
       setDashboardNotice(shapesNote.trim());
       return;

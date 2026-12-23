@@ -424,7 +424,7 @@ export async function customShapesBackupEntries(unreadable: string[] = []): Prom
       unreadable.push(shape.name);
       continue;
     }
-    shapes.push({ bytes, name: shape.name, createdAt: shape.createdAt, thumbnail: shape.thumbnail, bodyCount: shape.bodyCount, fingerprint: shape.fingerprint, folder: folderPath(shape.folderId) });
+    shapes.push({ bytes, name: shape.name, createdAt: shape.createdAt, thumbnail: usableThumbnail(shape.thumbnail), bodyCount: shape.bodyCount, fingerprint: shape.fingerprint, folder: folderPath(shape.folderId) });
   }
   return packCustomShapesBackup(shapes, folders.map((folder) => folderPath(folder.id)).filter((path): path is string => Boolean(path)));
 }
@@ -525,7 +525,7 @@ export async function restoreCustomShapesFromBackup(bytes: Uint8Array): Promise<
         }
       } catch (error) {
         if (!needsNewerLayerling(error)) {
-          unreadable.push(record.name);
+          unreadable.push(name);
           continue;
         }
       }
