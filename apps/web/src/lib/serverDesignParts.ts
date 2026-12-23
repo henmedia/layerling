@@ -546,6 +546,11 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
       const kept = readKept(storage, key);
       if (kept?.revision === from) write({ ...kept, revision: to });
     },
+    /** Whose bodies count once the state that waits is taken (`take`). Changes nothing. */
+    whoseWaiting: (both: BothBodies) => (
+      // The same as before the drag they came into: nothing changed there, and the drag stays.
+      both.theirs === own.heldStart ? "mine" : whoseBodies(base, { sameFile: arrivedFile?.sameFile, ...both })
+    ),
     /**
      * What the editor holds from now on, null when no state from the server file waits. Past a limit nothing is taken:
      * the editor stays on the opening it had, and no save goes over the server file until the design is opened again.
@@ -557,8 +562,7 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
       const file = arrivedFile;
       const merged = mergeParts(base, mine, theirs);
       const known = base !== null;
-      // The same as before the drag they came into: nothing changed there, and the drag stays.
-      const bodies = !both ? "theirs" : both.theirs === own.heldStart ? "mine" : whoseBodies(base, { sameFile: file?.sameFile, ...both });
+      const bodies = both ? own.whoseWaiting(both) : "theirs";
       arrived = null;
       arrivedFile = null;
       own.heldStart = null;
