@@ -28,7 +28,7 @@ import { measurementMiddle, sameReferencePoint, type ReferencePosition } from "@
 import type { MoveDimensionLift } from "@/lib/moveDimensionLines";
 import { placeTapeLabel, screenPolylineMiddle, tapeAxisSpans, tapeAxisTag, tapeDeltaAxes, tapeLabelSize } from "@/lib/tapeLabels";
 import { roundEdgeMeasure } from "@/lib/tapeCircle";
-import { tapeReadoutStack } from "@/lib/tapeReadout";
+import { tapeReadoutPlacement, tapeReadoutStack } from "@/lib/tapeReadout";
 import { tapeLengthMover, type TapeLengthMover, type TapeLengthRefusal } from "@/lib/tapeLengthEdit";
 import { displayShapeName } from "@/lib/shapeCatalog";
 import { setPickRayFromCamera } from "@/lib/cameraRay";
@@ -1739,7 +1739,7 @@ export function TapeOverlay({
   // The field that stands in for a label shows the reach along each axis itself.
   const hoveredSegment = hovered?.onLabel ? overlay.segments.find((segment) => segment.id === hovered.segmentId && segment.id !== editingLengthId && segment.deltas) : undefined;
   const hoverClass = (segment: { id: string; occluded: boolean }) => `${segment.id === hoveredSegmentId ? "hovered" : ""} ${segment.occluded ? "occluded" : ""}`;
-  const hoveredPoint = overlay.points.find((point) => point.id === hoveredPointId);
+  const hoveredPoint = overlay.points.find((point) => point.id === hoveredPointId && !point.behind);
   return (
     <div className={`tape-overlay ${active ? "active" : ""} ${deleteMode ? "delete-mode" : ""} ${quickDelete ? "quick-delete" : ""} ${moveMode ? "move-mode" : ""}`} aria-label={t("aria.tapeMeasurements")}>
       <svg className="tape-guides" width="100%" height="100%" aria-hidden="true">
@@ -1853,11 +1853,14 @@ export function TapeOverlay({
       ) : null}
       {/* The readouts that follow the pointer. A dragged point shows its own coordinates there, so they keep quiet. */}
       {active && !hoveredPoint && overlay.hover ? <TapeHoverReadouts hover={overlay.hover} /> : null}
-      {hoveredPoint ? (
-        <span className="tape-tip above" style={{ left: hoveredPoint.screenX, top: hoveredPoint.screenY - 10 }}>
-          {hoveredPoint.coordinates}
-        </span>
-      ) : null}
+      {hoveredPoint ? (() => {
+        const place = tapeReadoutPlacement(hoveredPoint.screenY, 1);
+        return (
+          <span className={`tape-tip ${place.side}`} style={{ left: hoveredPoint.screenX, top: place.top }}>
+            {hoveredPoint.coordinates}
+          </span>
+        );
+      })() : null}
       {onMarkMiddle && !deleteMode && !quickDelete ? overlay.segments.map((segment) => (
         <button
           key={`${segment.id}-mark`}
