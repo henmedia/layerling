@@ -1724,6 +1724,12 @@ export default function Home() {
    */
   const renamedAwayRef = useRef<Record<string, Set<string>>>({});
   /**
+   * Designs whose description changed since a save of them was last seen to hold it. A save packed before the change and
+   * sent after it still has the old text inside, and the file is what counts (Antigravity round 2, Discussion #2998).
+   * Only these are looked into: reading the document of a large package on every automatic save would cost time.
+   */
+  const describedSinceSaveRef = useRef(new Set<string>());
+  /**
    * The card of a server design with the file name, folder and revision its working copy here has once a save or
    * rename still on its way is done (Antigravity round 35). Read before that, a card fetched the older file, or asked
    * for a revision or a name the file no longer has. `workingId` is the working copy, if there is one.
@@ -3165,6 +3171,7 @@ export default function Home() {
           && (project.sharedProject?.path ?? "") === where && project.sharedProject.revision === loaded.revision;
         projectsRef.current.filter(follows).forEach((project) => {
           writeDesignDescription(project.id, text);
+          describedSinceSaveRef.current.add(project.id);
           if (saved.fileName && saved.fileName !== live.fileName) {
             (renamedAwayRef.current[project.id] ??= new Set()).add(live.fileName);
             renamedAwayRef.current[project.id]?.delete(saved.fileName);
@@ -3444,10 +3451,18 @@ export default function Home() {
       const headers: Record<string, string> = {};
       if (saveBackToSource && activeProject.sharedProject) headers["If-Match"] = `"${activeProject.sharedProject.revision}"`;
       else headers["If-None-Match"] = "*";
-      const formData = new FormData();
-      formData.append("project", new Blob([body], { type: LYL_MEDIA_TYPE }), fileName);
-      formData.append("thumbnail", thumbnail, `${fileName}.png`);
       const description = readDesignDescription(activeProject.id);
+      let packed: BlobPart = body;
+      if (!detached && describedSinceSaveRef.current.has(projectId)) {
+        const { withLylProjectName } = await loadLylProject();
+        const stamped = await withLylProjectName(bytes, activeProject.name, description);
+        // Nothing to change: packed after the description was, and so is every save after this one.
+        if (stamped === bytes) describedSinceSaveRef.current.delete(projectId);
+        else packed = stamped.slice().buffer as ArrayBuffer;
+      }
+      const formData = new FormData();
+      formData.append("project", new Blob([packed], { type: LYL_MEDIA_TYPE }), fileName);
+      formData.append("thumbnail", thumbnail, `${fileName}.png`);
       if (description) formData.append("description", description);
       const response = await fetch(`${SHARED_PROJECTS_ENDPOINT}?${storeQuery(targetPath, fileName)}`, { method: "POST", headers, body: formData });
       const payload = await response.json().catch(() => ({})) as { error?: string; project?: SharedProject };
@@ -5119,6 +5134,7 @@ export default function Home() {
     const text = normalizeDesignDescription(description);
     if (text === readDesignDescription(projectId)) return;
     writeDesignDescription(projectId, text);
+    describedSinceSaveRef.current.add(projectId);
     setDescriptionsChanged((count) => count + 1);
     void sendDescriptionToServer(projectId);
   };

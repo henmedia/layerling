@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DELETE, GET, POST } from "@/app/api/shared-projects/route";
-import { exportLylProject, readLylCardText } from "@/lib/lylProject";
+import { exportLylProject, readLylCardText, withLylProjectName } from "@/lib/lylProject";
 import { loadServerDescription, saveServerDescription, sendServerDescription } from "@/lib/serverDescription";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -168,5 +168,18 @@ describe("the description of a design on the server", () => {
     expect((await save("Box.lyl", { description: "theirs", revision: saved!.revision })).ok).toBe(true);
     await expect(send(saved!.revision, "mine again")).rejects.toThrow(/changed after you opened it/);
     expect((await listing())[0].description).toBe("theirs");
+  });
+
+  it("puts a newer description into a save packed before it, and leaves one packed after it alone (Antigravity round 2)", async () => {
+    const before = await packageBytes("old");
+    const stamped = await withLylProjectName(before, "Box", "new");
+    expect(await readLylCardText(stamped)).toEqual({ projectName: "Box", description: "new" });
+    // The same bytes, not a copy: page.tsx reads from it that later saves need no look any more.
+    const after = await packageBytes("new");
+    expect(await withLylProjectName(after, "Box", "new")).toBe(after);
+    const page = (await fs.readFile("apps/web/src/app/page.tsx", "utf8")).replace(/\r\n/g, "\n");
+    const save = page.slice(page.indexOf("const saveActiveProjectToShared"), page.indexOf("const saveExportFileToShared"));
+    expect(save.indexOf("withLylProjectName(bytes, activeProject.name, description)")).toBeGreaterThan(save.indexOf("await queueSharedStep("));
+    expect(page.match(/describedSinceSaveRef\.current\.add\(/g)).toHaveLength(2);
   });
 });
