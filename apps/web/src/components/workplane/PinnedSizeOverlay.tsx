@@ -40,7 +40,7 @@ export function PinnedSizeOverlay({
         <span key={`${mark.key}-label`}>
           <button
             className="dimension-label pinned-size-value"
-            data-axis={sizeDimensionAxis(mark.axis)}
+            data-axis={sizeDimensionAxis(mark.axis, mark.quarterTurned)}
             type="button"
             style={place(mark.labelX, mark.labelY)}
             onPointerDown={(event) => event.stopPropagation()}
@@ -50,7 +50,7 @@ export function PinnedSizeOverlay({
           </button>
           <button
             className="dimension-pin pinned"
-            data-axis={sizeDimensionAxis(mark.axis)}
+            data-axis={sizeDimensionAxis(mark.axis, mark.quarterTurned)}
             type="button"
             aria-pressed="true"
             title={t("transform.unpinSize")}

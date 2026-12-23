@@ -2,6 +2,7 @@ import type { PointerEvent as ReactPointerEvent, WheelEvent as ReactWheelEvent }
 
 /** "slide": the red and green arrows that move the selection along X or Y only (Discussion #1434). */
 import type { TransformHandleMode } from "@/lib/touchHandleMode";
+import type { FrameSizeFields } from "@/lib/frameDirections";
 
 export type TransformHandleKind = "scale" | "height" | "lift" | "rotate" | "slide";
 export type RotationAxis = "x" | "y" | "z";
@@ -505,6 +506,10 @@ export type TransformOverlayState = {
    */
   arrowPlace?: { shift: { x: number; y: number; z: number }; liftOffset: number; near: boolean };
   dimensions: Record<string, DimensionMark[]>;
+  /** The field in the panel each measure of the handles' box belongs to (frameDirections.ts, Discussion #3013); without it the plain ones. */
+  sizeFields?: FrameSizeFields;
+  /** The box stands turned by 90° on the workplane: its width and depth carry each other's colour. */
+  quarterTurned?: boolean;
   /**
    * Handle keys whose dimension marks stay on screen as soon as a shape, or
    * several of them, is selected. Filled when the workspace setting

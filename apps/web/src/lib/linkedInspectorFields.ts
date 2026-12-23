@@ -7,6 +7,8 @@
  * anew while a handle is dragged.
  */
 
+import { PLAIN_SIZE_FIELDS, type FrameSizeFields } from "@/lib/frameDirections";
+
 /** The panel's fields: a size by the direction of the scene it runs in (length is along Y), the others by their ids in ShapeInspector. */
 export type LinkedFieldId = "length" | "width" | "height" | "positionX" | "positionY" | "positionZ" | "rotateX" | "rotateY" | "rotateZ";
 
@@ -19,15 +21,16 @@ function userAxisOf(className: string): "x" | "y" | "z" | null {
 /**
  * The fields a handle changes: a corner both sizes on the plate, an edge one of them, the top the height, the lift
  * arrow the height above the plate, a turn arrow its turn, an X or Y arrow its position. The slope, narrowing and
- * corner-radius grips have no field of these.
+ * corner-radius grips have no field of these. A size handle is known by its key, which names the side of the body's own
+ * box it stands on; its colour says the direction in the scene. `sizes` leads from the box to the fields.
  */
-export function linkedFieldsForHandle(kind: string, key: string, className: string): LinkedFieldId[] {
+export function linkedFieldsForHandle(kind: string, key: string, className: string, sizes: FrameSizeFields = PLAIN_SIZE_FIELDS): LinkedFieldId[] {
   const axis = userAxisOf(className);
   if (kind === "scale") {
-    if (className.split(/\s+/).includes("corner")) return ["length", "width"];
-    return axis === "x" ? ["width"] : axis === "y" ? ["length"] : [];
+    if (className.split(/\s+/).includes("corner")) return [sizes.depth, sizes.width];
+    return key === "left-mid" || key === "right-mid" ? [sizes.width] : key === "near-mid" || key === "far-mid" ? [sizes.depth] : [];
   }
-  if (kind === "height") return axis === "z" ? ["height"] : [];
+  if (kind === "height") return axis === "z" ? [sizes.height] : [];
   if (kind === "lift") return ["positionZ"];
   if (kind === "rotate") return linkedFieldsForRotateHandle(key, className);
   if (kind === "slide") return axis === "x" ? ["positionX"] : axis === "y" ? ["positionY"] : [];
@@ -41,11 +44,8 @@ export function linkedFieldsForRotateHandle(key: string, className = ""): Linked
 }
 
 /** The field of a measure beside the body: its size, or the height above the plate. */
-export function linkedFieldsForMeasure(axis: "width" | "depth" | "height" | "elevation"): LinkedFieldId[] {
-  if (axis === "width") return ["width"];
-  if (axis === "depth") return ["length"];
-  if (axis === "height") return ["height"];
-  return ["positionZ"];
+export function linkedFieldsForMeasure(axis: "width" | "depth" | "height" | "elevation", sizes: FrameSizeFields = PLAIN_SIZE_FIELDS): LinkedFieldId[] {
+  return axis === "elevation" ? ["positionZ"] : [sizes[axis]];
 }
 
 type Layer = "hover" | "drag" | "edit";

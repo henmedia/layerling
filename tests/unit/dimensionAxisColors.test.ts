@@ -8,6 +8,8 @@ describe("dimension boxes in axis colours (#1279)", () => {
     expect(sizeDimensionAxis("depth")).toBe("y");
     expect(sizeDimensionAxis("height")).toBe("z");
     expect(sizeDimensionAxis("elevation")).toBe("z");
+    // Turned by 90° the width runs along Y (Discussion #3013).
+    expect((["width", "depth", "height", "elevation"] as const).map((axis) => sizeDimensionAxis(axis, true))).toEqual(["y", "x", "z", "z"]);
   });
 
   it("gives the move and origin distances the axis the user reads beside them", () => {
