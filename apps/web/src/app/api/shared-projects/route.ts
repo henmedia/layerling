@@ -590,6 +590,34 @@ async function acquireLock(filePath: string) {
   return lock;
 }
 
+const pause = (milliseconds: number) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+
+/**
+ * Puts a finished design in its place. Windows does not replace a file somebody is reading, so a save failed whenever
+ * the same design was being downloaded: it is tried again for half a second. Each time it is looked at once more, since
+ * a large design takes a while to write, and one put there meanwhile by a sync program, or by a request that took this
+ * lock over after its minute, is not the one this save was made for.
+ */
+async function putInPlace(temporaryPath: string, filePath: string, currentRevision: string | null) {
+  const until = Date.now() + 500;
+  for (let attempt = 1; ; attempt += 1) {
+    const nowStat = await regularFileStat(filePath);
+    const nowRevision = nowStat ? revisionForStat(nowStat) : null;
+    if (nowRevision !== null && nowRevision !== currentRevision) {
+      throw new RequestFailure("The shared project changed after you opened it. Reload it or save under a different name.", 409, { currentRevision: nowRevision });
+    }
+    try {
+      await fs.rename(temporaryPath, filePath);
+      return;
+    } catch (error) {
+      const beingRead = nowStat !== null && ["EPERM", "EACCES", "EBUSY"].includes((error as NodeJS.ErrnoException).code ?? "");
+      // A few times in any case: on a machine under load one try can take longer than all of them should.
+      if (!beingRead || (attempt >= 5 && Date.now() > until)) diskFailure(new RequestFailure("The finished project could not be moved into place", 500))(error);
+    }
+    await pause(25);
+  }
+}
+
 type HeldLock = HeldStoreLock;
 const releaseLocks = releaseStoreLocks;
 
@@ -1559,7 +1587,7 @@ export async function POST(request: Request) {
         .then(() => writeNewFile(temporaryThumbnailPath, thumbnailBytes))
         .then(() => true, () => false);
     }
-    await fs.rename(temporaryPath, filePath).catch(diskFailure(new RequestFailure("The finished project could not be moved into place", 500)));
+    await putInPlace(temporaryPath, filePath, currentRevision);
     temporaryPath = "";
     if (otherSpelling) {
       // Replacing a file can leave it the spelling it had; the list and the pictures go by the name answered below.

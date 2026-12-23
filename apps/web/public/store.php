@@ -1046,6 +1046,32 @@ function acquire_lock(string $filePath): string
     return $lockPath;
 }
 
+/**
+ * Puts a finished design in its place. Windows does not replace a file somebody is reading, so a save failed whenever
+ * the same design was being downloaded: it is tried again for half a second. Each time it is looked at once more, since
+ * a large design takes a while to arrive in the store, and one put there meanwhile by a sync program, or by a request
+ * that took this lock over after its minute, is not the one this save was made for.
+ */
+function put_in_place(string $temporaryPath, string $filePath, ?string $currentRevision): void
+{
+    $until = microtime(true) + 0.5;
+    for ($attempt = 1; ; $attempt++) {
+        clearstatcache(true, $filePath);
+        $nowStat = regular_file_stat($filePath);
+        if ($nowStat !== null && revision_for($nowStat) !== $currentRevision) {
+            fail('The shared project changed after you opened it. Reload it or save under a different name.', 409, ['currentRevision' => revision_for($nowStat)]);
+        }
+        if (@rename($temporaryPath, $filePath)) {
+            return;
+        }
+        // A few times in any case: on a machine under load one try can take longer than all of them should.
+        if ($nowStat === null || ($attempt >= 5 && microtime(true) > $until)) {
+            fail('The finished project could not be moved into place', 500);
+        }
+        usleep(25000);
+    }
+}
+
 /** What is inside a folder, without looking any deeper. */
 function folder_contents_count(string $folder): array
 {
@@ -1728,9 +1754,7 @@ function handle_save(string $root, string $folder): void
         $thumbnailWritten = @file_put_contents($temporaryThumbnail, $thumbnailBytes) !== false;
     }
 
-    if (!@rename($temporaryPath, $filePath)) {
-        fail('The finished project could not be moved into place', 500);
-    }
+    put_in_place($temporaryPath, $filePath, $currentRevision);
     cleanup_now($temporaryPath);
     if ($otherSpelling) {
         // Replacing a file can leave it the spelling it had; the list and the pictures go by the name answered below.
