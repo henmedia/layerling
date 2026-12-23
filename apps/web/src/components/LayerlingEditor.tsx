@@ -18538,15 +18538,19 @@ export function LayerlingEditor({
     writeLayerCheckSettings(settings);
     void runLayerCheck(settings, layerCheckTool.scopeIds);
   }, [layerCheckTool, runLayerCheck]);
+  const layerFindingRequestRef = useRef(0);
   /** A finding clicked: the layer view opens on its first layer, the camera goes to the place, the place is painted. */
   const showLayerFinding = useCallback((finding: Finding) => {
+    // Counted on through every check, so that the view can tell a click from the layer view opened again.
+    layerFindingRequestRef.current += 1;
+    const request = layerFindingRequestRef.current;
     setLayerCheckTool((current) => {
       if (!current) return current;
       const hasLayers = finding.layerFrom !== undefined;
       return {
         ...current,
         activeId: finding.id,
-        request: current.request + 1,
+        request,
         view: hasLayers ? { ...current.view, open: true, playing: false, layer: finding.layerFrom ?? current.view.layer } : current.view,
       };
     });

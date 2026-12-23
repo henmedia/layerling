@@ -61,6 +61,18 @@ describe("GP33-40: a finding clicked in the print analysis brings the camera to 
     expect(state.controls.target.x).toBeCloseTo(0, 6);
   });
 
+  it("stays put when the layer view is opened again with the last finding still active", () => {
+    const state = closeState();
+    const show = mount(state);
+    show(view({}));
+    show(null);
+    state.controls.target.set(80, 5, 0);
+    show(view({}));
+    expect(state.controls.target.x).toBe(80);
+    show(view({ request: 2 }));
+    expect(state.controls.target.x).toBeCloseTo(0, 6);
+  });
+
   it("goes back to the camera from before the first click when the layer view closes", () => {
     const state = closeState();
     const show = mount(state);

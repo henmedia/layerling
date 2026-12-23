@@ -223,12 +223,15 @@ export function restoreLayerViewCamera(state: ThreeState) {
 /** A finding clicked brings the camera to its place, as in the print check; moving through the layers leaves it alone. */
 export function useLayerViewFocus(stateRef: RefObject<ThreeState | null>, viewCubeRef: RefObject<HTMLDivElement | null>, view: LayerView | null) {
   const focusRef = useRef<LayerView["focus"]>(null);
+  // Opened again by its button, the view shows the last finding still, but nobody clicked: the camera stays.
+  const handledRef = useRef(0);
   focusRef.current = view?.focus ?? null;
   const request = view?.focus ? view.request : 0;
   useEffect(() => {
     const state = stateRef.current;
     const focus = focusRef.current;
-    if (!state || !focus || !request) return;
+    if (!state || !focus || !request || request === handledRef.current) return;
+    handledRef.current = request;
     frameBounds(state, clearanceFocusBox({ box: focus }));
     syncViewCube(state, viewCubeRef.current);
     state.needsRender = true;
