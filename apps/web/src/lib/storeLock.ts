@@ -75,11 +75,79 @@ export async function acquireStoreLock(filePath: string): Promise<HeldStoreLock 
   return null;
 }
 
-/** Lets the locks go, the last taken first. A lock that was taken over as stale meanwhile is somebody else's and stays. */
+/**
+ * Lets the locks go, the last taken first. A lock that was taken over as stale meanwhile is somebody else's and stays:
+ * that is known only once another token has been read. Windows can refuse to read or to remove a file for a moment, and
+ * a lock left behind for that kept its design from being saved for a minute, so it is tried again.
+ */
 export async function releaseStoreLocks(...locks: Array<HeldStoreLock | null>) {
   for (const lock of locks.reverse()) {
     if (!lock) continue;
-    const owner = await fs.readFile(lock.lockPath, "utf8").catch(() => null);
-    if (owner === lock.token) await fs.unlink(lock.lockPath).catch(() => undefined);
+    for (let attempt = 1; ; attempt += 1) {
+      try {
+        if ((await fs.readFile(lock.lockPath, "utf8")) === lock.token) await fs.unlink(lock.lockPath);
+        break;
+      } catch (error) {
+        if (isGone(error)) break;
+        if (attempt >= 25) {
+          console.error("shared-projects: a lock stays behind,", error);
+          break;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 20));
+      }
+    }
   }
+}
+
+function isGone(error: unknown) {
+  return ["ENOENT", "ENOTDIR"].includes((error as NodeJS.ErrnoException).code ?? "");
+}
+
+/*
+ * Folders. One that is renamed, moved or removed is held by the lock of its place, a hidden file beside it. Whoever is
+ * to change something in it, or below it, takes the lock for that first and only then asks for the folder's
+ * (folderIsHeld); whoever is to change the folder takes the folder's first and only then looks through it for locks
+ * (freshLocksIn). So the second of two that come at the same moment always sees the other, and gives way.
+ */
+
+/** The place of a folder: `.Name.dir` beside it, for whose lock is asked when the folder is to be changed as a whole. */
+export function folderPlace(folder: string) {
+  return path.join(path.dirname(folder), `.${path.basename(folder)}.dir`);
+}
+
+/** The files a request makes to hold a design, a file for a slicer or a folder's place, or to take a dead lock over. */
+export function isStoreLockName(name: string) {
+  return /\.(?:lyl|skf|stl|3mf|obj|step|stp|svg|dxf|png|pdf|dir)\.lock(?:\.takeover)?$/i.test(name);
+}
+
+/** Whether a lock is there and not a leftover. One that cannot be looked at counts: somebody may be at it right now. */
+async function isFreshLock(lockPath: string) {
+  try {
+    return Date.now() - (await fs.lstat(lockPath)).mtimeMs <= STALE_LOCK_MS;
+  } catch (error) {
+    return !isGone(error);
+  }
+}
+
+/** Whether `folder`, or one it lies in, is just being renamed, moved or removed. The store itself never is. */
+export async function folderIsHeld(root: string, folder: string) {
+  for (let at = folder; at !== root && at !== path.dirname(at); at = path.dirname(at)) {
+    if (await isFreshLock(`${folderPlace(at)}.lock`)) return true;
+  }
+  return false;
+}
+
+/** The locks somebody holds in a folder and everything under it. The picture folders have none. */
+export async function freshLocksIn(folder: string): Promise<string[]> {
+  const entries = await fs.readdir(folder, { withFileTypes: true }).catch((error: NodeJS.ErrnoException) => {
+    // Gone meanwhile, or closed to this server, which then holds nothing in there either.
+    if (isGone(error) || error.code === "EACCES" || error.code === "EPERM") return [];
+    throw error;
+  });
+  const found = await Promise.all(entries.map(async (entry) => {
+    const full = path.join(folder, entry.name);
+    if (entry.isDirectory()) return entry.name === ".thumbnails" ? [] : freshLocksIn(full);
+    return entry.isFile() && isStoreLockName(entry.name) && await isFreshLock(full) ? [full] : [];
+  }));
+  return found.flat();
 }

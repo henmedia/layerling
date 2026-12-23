@@ -39,12 +39,12 @@ describe.skipIf(!hasPhp)("gp33-16: what store.php answers when it gets no lock",
     expect(lockAnswer(path.join(root, `${"x".repeat(300)}.lyl`))).toBe("The store folder is not writable by the web server");
   }, 90_000);
 
-  it("answers for the place of a folder as before", () => {
-    expect(lockAnswer(path.join(root, `.${"x".repeat(300)}.dir`))).toBe("This shared project is currently being changed by someone else");
+  it("does so for the place of a folder too: every change in a folder asks for that lock now", () => {
+    expect(lockAnswer(path.join(root, `.${"x".repeat(300)}.dir`))).toBe("The store folder is not writable by the web server");
   }, 90_000);
 
-  it("does not blame the rights when somebody has just removed the folder", () => {
-    expect(lockAnswer(path.join(root, "gone", "box.lyl"))).toBe("This shared project is currently being changed by someone else");
+  it("does not blame the rights when somebody has just removed the folder, nor somebody who is at the design", () => {
+    expect(lockAnswer(path.join(root, "gone", "box.lyl"))).toBe("That folder is not on the server");
   }, 90_000);
 
   it("still names somebody else while there is a lock, and takes a free one", () => {
