@@ -106,6 +106,42 @@ describe("A handle dragged after a number was typed and not confirmed", () => {
     expect(changes.at(-1)).toBeLessThan(60);
   });
 
+  it("takes over what was typed in a number field of the properties, once, before the handle reads the size", () => {
+    // The real field with the editor's own way round: a change goes up, comes down as shapes and into the view's ref (gp33-54).
+    const changes: number[] = [];
+    const starts: number[] = [];
+    function Body() {
+      const [width, setWidth] = useState(20);
+      const widthRef = useRef(width);
+      useEffect(() => { widthRef.current = width; }, [width]);
+      return createElement("div", null,
+        createElement(RangeProperty, { id: "width", label: "Width", value: width, min: 1, max: 200, step: 0.1, workspace: DEFAULT_WORKPLANE_WORKSPACE, onChange: (next: number) => { changes.push(next); setWidth(next); } } as never),
+        createElement("div", { className: "plane", onPointerDownCapture: (event: React.PointerEvent) => void releaseControlForView(event.currentTarget, event.target) },
+          createElement("button", { className: "handle", onPointerDown: (event: React.PointerEvent) => { event.preventDefault(); event.stopPropagation(); starts.push(widthRef.current); } }, "handle")));
+    }
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    act(() => root.render(createElement(Body)));
+    cleanups.push(() => { act(() => root.unmount()); host.remove(); });
+    const field = host.querySelector<HTMLInputElement>(".range-value-control input")!;
+    type(field, "35");
+    expect(changes).toEqual([]);
+    press(host.querySelector(".handle")!);
+    expect(changes).toEqual([35]);
+    expect(starts).toEqual([35]);
+    expect(document.activeElement).not.toBe(field);
+  });
+
+  it("is asked by the plane the handles stand in, before they hear of the press", () => {
+    const source = readFileSync(resolve("apps/web/src/components/WorkplaneViewport.tsx"), "utf8");
+    const plane = source.indexOf('<div className="workplane-plane" onPointerDownCapture={(event) => releaseControlForView(event.currentTarget, event.target)}>');
+    expect(plane).toBeGreaterThan(-1);
+    const handles = source.indexOf("<TransformOverlay", plane);
+    expect(handles).toBeGreaterThan(plane);
+    expect(source.slice(plane, handles)).not.toContain("</section>");
+  });
+
   it("takes the keys back from a tick in the view, not when its label is pressed", () => {
     const plane = document.createElement("div");
     plane.innerHTML = '<label><input type="checkbox"><span>For the AI</span></label><button>handle</button>';
