@@ -6,7 +6,7 @@ import { catalogueOf } from "./everyLanguage.fixtures";
 
 /*
  * These languages speak to the reader in one form throughout: French vous, Czech vy, Russian вы and
- * Turkish siz, Slovenian ti, German du. New texts slipped in with the other one, and a page then changed its
+ * Turkish siz, Ukrainian ви, Slovenian ti, German du. New texts slipped in with the other one, and a page then changed its
  * tone in the middle. OTHER_FORM holds words that can only be the other form. A word that also means
  * something else stays out of it (French "ton", Slovenian "vas" for a village, Turkish "dursun"), so
  * a list here never forbids a right sentence; where only the sentence tells, see MIXED_ONCE.
@@ -53,6 +53,14 @@ const OTHER_FORM = {
     word("(?:bil|gör|geç|çöz|değiştir|tut|\\p{L}+[ae]bil)m[ae]n[aeıi]?"),
     // "tarayıcısında" is its browser, "tarayıcının" of the browser, "tarayıcında" only yours
     word("(?:tarayıcı|yazıcı|dilimleyici)n(?:[ıiae]|d[ae]n?)?"),
+  ],
+  uk: [
+    word(
+      "ти|теб[еі]|тобою|тв(?:ій|оя|оє|ої|ого|оєї|оєму|оїй|оїм|оїх|оїми|ою|оєю)|можеш|зможеш|хочеш|знаєш|маєш|побачиш|отримаєш|знайдеш|натиснеш|вибереш|зробиш|відкриєш|використовуєш",
+    ),
+    word(
+      "вибери|візьми|натисни|натискай|поверни|виділи|спробуй|увімкни|вимкни|клацни|постав|задай|познач|перевір|відкрий|закрий|введи|застосуй|збережи|перетягни|наведи|збільш|зменш|поклади|намалюй|надрукуй|додай|видали",
+    ),
   ],
 } as const;
 
@@ -122,6 +130,8 @@ const MIXED_ONCE: Partial<Record<keyof typeof OTHER_FORM, string[]>> = {
     "iki çapın",
     "işlem profillerinin yerine",
     "nereden başlayacağına",
+    "Eskizi düzenlediğinde",
+    "ZIP dosyasına kaydet -",
   ],
 };
 
@@ -141,6 +151,7 @@ const KEPT: Record<Checked, RegExp[]> = {
     /Vaši projekti, vaša varnostna kopija/,
   ],
   tr: [],
+  uk: [],
 };
 
 /** What the reader is told to say to an AI assistant speaks to the assistant. */
@@ -169,7 +180,8 @@ function textsOf(language: Checked): Array<[string, string]> {
   const support = /var TEXTS = (\{[\s\S]*?\n\});/.exec(readFileSync(join(__dirname, "..", "..", "apps", "web", "public", "support.html"), "utf8"));
   for (const [key, text] of Object.entries(JSON.parse(support![1])[language] as Record<string, string>)) texts.push([`support.html ${key}`, text]);
   const cards = cardTexts(JSON.parse(readFileSync(join(libRoot, "whatsNew.json"), "utf8")), language);
-  expect(cards.length).toBeGreaterThan(30);
+  // Ukrainian came later, the older cards are not translated into it
+  if (language !== "uk") expect(cards.length).toBeGreaterThan(30);
   return [...texts, ...cards];
 }
 
@@ -197,6 +209,7 @@ describe("one form of address in a language", () => {
       ru: "Брешь и плешь, мышь, лишь; что видишь, то и есть; прочными их не назовёшь.",
       sl: "Henrik VI. in vaški trg: vas ob reki. Kilobajte in megabajte.",
       tr: "Otursun, dursun, versin, girsin, değiştirsin, döndürsün, oluştursun, birleştirsin, çıkarsın, göstersin, götürsün. Zaman, katman, tarayıcının penceresi.",
+      uk: "Ці зміни лежать у файлі: миш, лише, більш твердий, тиск і ваш вибір.",
     };
     for (const language of Object.keys(right) as Checked[]) expect(otherForm(language, right[language]), language).toEqual([]);
   });
