@@ -621,6 +621,103 @@ function buildMeshMadeExact(brep: Brep, shape: WorkplaneShape, budget: ExactExpo
  */
 const STEP_BODY_MIN_VOLUME = 0.001;
 
+/** The kernel and its handle of a body, for the questions brepjs has no way to ask or answers with more than was asked. */
+function kernelBodyOf(solid: unknown): { kernel: OcctKernel; id: ShapeHandle } | null {
+  const kernel = occtKernel();
+  const id = (solid as { wrapped?: { id?: unknown } }).wrapped?.id;
+  return kernel !== null && typeof id === "number" ? { kernel, id: id as ShapeHandle } : null;
+}
+
+/** The volume alone. brepjs's measureVolume works out the centre of mass as well, which takes as long again. Null where the kernel cannot tell. */
+function volumeAlone(solid: unknown): number | null {
+  const body = kernelBodyOf(solid);
+  if (!body) return null;
+  try {
+    const volume = body.kernel.getVolume(body.id);
+    return Number.isFinite(volume) ? Math.abs(volume) : null;
+  } catch (error) {
+    throwIfKernelBroken(error);
+    return null;
+  }
+}
+
+/** How coarsely a body is meshed to see that it is no speck, in mm. */
+const SPECK_MESH_DEFLECTION = 0.1;
+
+/**
+ * Whether a rough mesh already shows that a body is far from a speck: closed, and holding more than the mesh can be off by,
+ * its area times the deflection. The kernel can take seconds over the exact volume (volumeTakesLong), and
+ * milliseconds over such a mesh. False is no answer: the exact volume is asked then. On a copy, as a mesh stays on the body.
+ */
+function clearlyNoSpeck(solid: unknown): boolean {
+  const body = kernelBodyOf(solid);
+  if (!body) return false;
+  const { kernel, id } = body;
+  let copy: ShapeHandle | null = null;
+  try {
+    copy = kernel.copy(id);
+    const { positions, indices } = kernel.tessellate(copy, { linearDeflection: SPECK_MESH_DEFLECTION, angularDeflection: 0.5 });
+    const corners = new Map<string, number>();
+    const corner = new Uint32Array(positions.length / 3);
+    for (let i = 0; i < corner.length; i += 1) {
+      const key = `${Math.round(positions[i * 3] * 1e4)},${Math.round(positions[i * 3 + 1] * 1e4)},${Math.round(positions[i * 3 + 2] * 1e4)}`;
+      const known = corners.get(key);
+      corner[i] = known ?? corners.size;
+      if (known === undefined) corners.set(key, corners.size);
+    }
+    // Every edge walked once each way: closed, and turned one way throughout.
+    const edges = new Map<number, number>();
+    let volume = 0;
+    let area = 0;
+    const [ox, oy, oz] = positions;
+    for (let i = 0; i < indices.length; i += 3) {
+      const [a, b, c] = [indices[i], indices[i + 1], indices[i + 2]];
+      const at = [corner[a], corner[b], corner[c]];
+      if (at[0] === at[1] || at[1] === at[2] || at[2] === at[0]) continue;
+      for (let side = 0; side < 3; side += 1) {
+        const [from, to] = [at[side], at[(side + 1) % 3]];
+        const key = Math.min(from, to) * corners.size + Math.max(from, to);
+        edges.set(key, (edges.get(key) ?? 0) + (from < to ? 1 : -1));
+      }
+      const ax = positions[a * 3] - ox, ay = positions[a * 3 + 1] - oy, az = positions[a * 3 + 2] - oz;
+      const bx = positions[b * 3] - ox, by = positions[b * 3 + 1] - oy, bz = positions[b * 3 + 2] - oz;
+      const cx = positions[c * 3] - ox, cy = positions[c * 3 + 1] - oy, cz = positions[c * 3 + 2] - oz;
+      volume += (ax * (by * cz - bz * cy) + ay * (bz * cx - bx * cz) + az * (bx * cy - by * cx)) / 6;
+      area += Math.hypot((by - ay) * (cz - az) - (bz - az) * (cy - ay), (bz - az) * (cx - ax) - (bx - ax) * (cz - az), (bx - ax) * (cy - ay) - (by - ay) * (cx - ax)) / 2;
+    }
+    for (const sum of edges.values()) if (sum !== 0) return false;
+    return Math.abs(volume) > 2 * SPECK_MESH_DEFLECTION * area + STEP_BODY_MIN_VOLUME * 10;
+  } catch (error) {
+    throwIfKernelBroken(error);
+    return false;
+  } finally {
+    if (copy !== null && occtKernel() === kernel) releaseKernelHandles(kernel, [copy]);
+  }
+}
+
+const ELEMENTARY_SURFACES: ReadonlySet<string> = new Set(["plane", "cylinder", "cone", "sphere", "torus"]);
+
+/**
+ * Whether the kernel takes long over the volume of a body: planes beside free-form faces, as in a plate with holes that was
+ * stretched unevenly (4 s for four holes). A body of free-form faces alone is measured faster than it is meshed.
+ */
+function volumeTakesLong(solid: unknown): boolean {
+  const body = kernelBodyOf(solid);
+  if (!body) return false;
+  const { kernel, id } = body;
+  let faces: ShapeHandle[] = [];
+  try {
+    faces = kernel.getSubShapes(id, "face");
+    const kinds = new Set<string>(faces.map((face) => kernel.surfaceType(face)));
+    return kinds.has("plane") && [...kinds].some((kind) => !ELEMENTARY_SURFACES.has(kind));
+  } catch (error) {
+    throwIfKernelBroken(error);
+    return false;
+  } finally {
+    if (occtKernel() === kernel) releaseKernelHandles(kernel, faces);
+  }
+}
+
 /**
  * Takes the specks out of one part: those inside a part that holds several solids (it is repacked without them), or
  * the whole part where nothing but specks is in it, which it says by returning true. A shell or a surface is no speck,
@@ -664,8 +761,9 @@ function dropSpecksFromPart(brep: Brep, part: { shape: Parameters<Brep["measureV
       }
     }
     const isSpeck = (solid: (typeof solids)[number]) => {
-      const volume = brep.measureVolume(solid);
-      return volume.ok && Number.isFinite(volume.value) && Math.abs(volume.value) < STEP_BODY_MIN_VOLUME;
+      if (volumeTakesLong(solid) && clearlyNoSpeck(solid)) return false;
+      const volume = volumeAlone(solid);
+      return volume !== null && volume < STEP_BODY_MIN_VOLUME;
     };
     const kept = solids.filter((solid) => !isSpeck(solid));
     // A boolean cut or fuse returns a compound around its single solid; leaving that wrapper in makes OCCT's XCAF
@@ -1482,8 +1580,7 @@ async function buildOpenableGroupScope(
   if (best.stretched && budget.until - performance.now() > 2 * took + 2000) {
     const drawn = Math.abs(meshMeasures(meshForShape(shape), [1, 1, 1]).volume);
     const volumeOf = ({ parts }: { parts: ScopePart[] }) => parts.reduce((total, part) => {
-      const volume = brep.measureVolume(part.solid as Parameters<Brep["measureVolume"]>[0]);
-      return total + (volume.ok ? Math.abs(volume.value) : NaN);
+      return total + (volumeAlone(part.solid) ?? NaN);
     }, 0);
     const off = (volume: number) => Number.isFinite(volume) ? Math.abs(volume / drawn - 1) : Infinity;
     const first = volumeOf(best);
