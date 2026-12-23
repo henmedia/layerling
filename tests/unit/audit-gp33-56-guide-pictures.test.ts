@@ -31,8 +31,11 @@ describe("audit gp33-56: guide pictures", () => {
   });
 
   it("types the pattern's layers into their own field, not into the window's first one", async () => {
-    // The Pattern window as it is: a slider without a unit is one row, and its name fills no element of its own.
-    const rows = ["array.count", "array.layers", "array.layerSpacing"].map((name) => `<label>${name}<input type="text" id="${name}" value="1"></label>`);
+    // The Pattern window's sliders as EdgeModifierSlider builds them: without a unit the whole row has the name's text, with one only the name has.
+    const slider = (name: string, unit = "") => `<label class="range-property"><span class="range-property-header"><span class="range-property-name">${name}</span>` +
+      `<span class="range-value-control"><input type="text" id="${name}" value="1">${unit && `<span class="range-value-unit">${unit}</span>`}</span></span>` +
+      `<div class="range-control"><input type="range"></div></label>`;
+    const rows = [slider("array.count"), slider("array.layers"), slider("array.layerSpacing", "mm")];
     const { window } = new JSDOM(`<div class="array-panel">${rows.join("")}</div>`, { runScripts: "outside-only" });
     window.Element.prototype.getBoundingClientRect = () => ({ x: 0, y: 0, width: 10, height: 10 }) as DOMRect;
     const ctx = {

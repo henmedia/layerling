@@ -214,7 +214,7 @@ Pitäisikö muodon kiertää täsmälleen kerran ympäri, renkaana tai nauhana? 
 
 Useita muotoja voi kääriä yhdessä, esimerkiksi litofanian värikerrokset tai kyltin kirjaimet: valitse ne kaikki ja avaa {{ui:inspector.wrapCylinder}}. Ne kiertävät yhteistä akselia, ja jokainen säilyttää värinsä, paikkansa ja etäisyytensä seinämästä. Kumoaminen palauttaa ne kaikki litteiksi. Nippu on ensin purettava.
 
-![Sydän, tähti ja kuusikulmio käärittynä yhdessä: ne ovat vierekkäin saman sylinterin seinämällä, kukin omassa värissään.](shot:wrap-together)
+![Sydän, tähti ja kuusikulmio yhdessä käärittyinä: ne ovat vierekkäin saman sylinterin seinämällä, kukin omassa värissään.](shot:wrap-together)
 
 Kun kortti on auki, läpinäkyvä sininen sylinteri näyttää halkaisijan ja paikan, johon muoto tulee, muodon takana. Se seuraa liukusäädintä ja kytkimiä. Se on vain silmän apu eikä koskaan osa mallia.
 
