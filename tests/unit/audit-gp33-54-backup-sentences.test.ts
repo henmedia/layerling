@@ -37,6 +37,16 @@ describe("Audit gp33-54: the message of a backup keeps its sentences apart", () 
     expect(emptyBackupNotice(["A"], true)).toMatch(/: A\. The backup is incomplete/);
   });
 
+  it.each(["Missing:", "\u201EFertig.\u201C", "\u00AB Termin\u00E9. \u00BB", "\u00AB Termin\u00E9\u00A0! \u00BB", "Saved \u2018done.\u2019", "\uFF08\u958B\u3051\u307E\u305B\u3093\u3067\u3057\u305F\u3002\uFF09", "\u300C\u5B8C\u4E86\u3002\u300D", "Done. "])("adds no second full stop to %s", (notice) => {
+    expect(joinNotices([notice, "Next"])).toBe(`${notice.trimEnd()} Next`);
+  });
+
+  it("still ends a notice that closes with a name in quotes or brackets", () => {
+    for (const notice of ["Saved \u201EDeckel\u201C", "Saved (Lid)", "Saved \u00AB Lid \u00BB"]) expect(joinNotices([notice, "Next"])).toBe(`${notice}. Next`);
+    // The last one is left as it came.
+    expect(joinNotices(["Done. "])).toBe("Done. ");
+  });
+
   it("is how the start page puts both backups' messages together", () => {
     const page = readFileSync(resolve(process.cwd(), "apps/web/src/app/page.tsx"), "utf8");
     expect(page).toContain("setDashboardNotice(joinNotices(notes))");

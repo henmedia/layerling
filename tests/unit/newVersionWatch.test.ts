@@ -64,7 +64,16 @@ describe("an open page noticing an update (#update-notice)", () => {
     expect(looksLikeMissingProgramFile("ChunkLoadError: Loading chunk 402 failed.")).toBe(true);
     expect(looksLikeMissingProgramFile("OpenCascade sketch worker failed to start")).toBe(true);
     expect(looksLikeMissingProgramFile("Failed to fetch dynamically imported module: /_next/static/x.js")).toBe(true);
+    // Turbopack, Firefox and Safari each have words of their own for it (gp33-54, review).
+    expect(looksLikeMissingProgramFile("Error: Failed to load chunk /_next/static/chunks/0a1b.js from module 4711")).toBe(true);
+    expect(looksLikeMissingProgramFile("TypeError: error loading dynamically imported module: https://layerling.com/_next/static/x.js")).toBe(true);
+    expect(looksLikeMissingProgramFile("TypeError: Importing a module script failed.")).toBe(true);
+    expect(looksLikeMissingProgramFile("Failed to load module script: the server responded with a MIME type of text/html")).toBe(true);
     expect(looksLikeMissingProgramFile("Cannot read properties of undefined")).toBe(false);
+    // A request that failed is no missing file of the program.
+    for (const text of ["TypeError: Failed to fetch", "TypeError: Load failed", "NetworkError when attempting to fetch resource.", "Failed to load the font", "Could not load module data"]) {
+      expect(looksLikeMissingProgramFile(text), text).toBe(false);
+    }
   });
 
   it("keeps version.json out of the offline copy, so the page always asks the server", () => {

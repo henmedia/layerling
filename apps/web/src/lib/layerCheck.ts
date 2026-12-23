@@ -691,6 +691,8 @@ export function checkLayersOfSolid(
     }
     /** The objects that are a whole part each, box for box. */
     const partsOfOwner = new Map<LayerCheckOwner, Set<Rect>>();
+    /** Each part's box in the scene: min x, y, z, max x, y, z. */
+    const partScene = new Map<Rect, number[]>();
     if (parts.length > 1 && owners.length > 1) {
       const byPlace = new Map<number, LayerCheckOwner[]>();
       for (const owner of owners) {
@@ -700,6 +702,7 @@ export function checkLayersOfSolid(
       for (const { shells: own, box } of parts) {
         const heights = own.map((shell) => shell.boundingBox());
         const scene = [box.min[0], Math.min(...heights.map(({ min }) => min[2])), -box.max[1], box.max[0], Math.max(...heights.map(({ max }) => max[2])), -box.min[1]];
+        partScene.set(box, scene);
         for (const place of new Set([Math.round(scene[0] - LAYER_CHECK_TOUCH), Math.round(scene[0] + LAYER_CHECK_TOUCH)])) {
           for (const owner of byPlace.get(place) ?? []) {
             if ([...owner.box.min, ...owner.box.max].every((value, at) => Math.abs(value - scene[at]) <= LAYER_CHECK_TOUCH)) partsOfOwner.set(owner, (partsOfOwner.get(owner) ?? new Set()).add(box));
@@ -1076,11 +1079,15 @@ export function checkLayersOfSolid(
     }
 
     // Who a line of one of several parts may name: not an object that is another part, box for box (the ball lies inside
-    // its socket's box, and the smaller of two is named).
+    // its socket's box, and the smaller of two is named). A part that is no object of its own may be a loose piece of a
+    // group as large as another part, such as a pin in its frame: there the objects whose box holds the part count too.
     const namesOf = new Map<Rect, LayerCheckOwner[]>();
     for (const { part } of closed) {
       if (!part || namesOf.has(part) || owners.length < 2) continue;
-      const allowed = owners.filter((owner) => partsOfOwner.get(owner)?.has(part) ?? true);
+      const scene = partScene.get(part);
+      const own = owners.some((owner) => partsOfOwner.get(owner)?.has(part));
+      const holds = ({ box }: LayerCheckOwner) => !own && scene !== undefined && [0, 1, 2].every((axis) => scene[axis] >= box.min[axis] - LAYER_CHECK_TOUCH && scene[axis + 3] <= box.max[axis] + LAYER_CHECK_TOUCH);
+      const allowed = owners.filter((owner) => (partsOfOwner.get(owner)?.has(part) ?? true) || holds(owner));
       namesOf.set(part, allowed.length ? allowed : [...owners]);
     }
     for (const run of closed) {

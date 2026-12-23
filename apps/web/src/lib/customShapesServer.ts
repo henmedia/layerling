@@ -78,8 +78,10 @@ async function listFolder(folder: string | null) {
 export async function listServerCustomShapes(): Promise<ServerCustomShapes | null> {
   const rootResponse = await fetch(SHARED_PROJECTS_ENDPOINT, { cache: "no-store" }).catch(() => null);
   if (!rootResponse) return null;
-  const root = await rootResponse.json().catch(() => ({})) as { enabled?: boolean; folders?: Array<{ name: string }> };
+  const root = await rootResponse.json().catch(() => ({})) as { enabled?: boolean; folders?: Array<{ name: string }>; error?: string };
   if (!root.enabled) return null;
+  // A store that cannot read its folder answers with an error and `enabled: true`: that is not "no shapes".
+  if (!rootResponse.ok) throw new Error(root.error ?? "Could not list the custom shapes on the server");
   if (!root.folders?.some((folder) => folder.name === CUSTOM_SHAPES_FOLDER)) return { shapes: [], folders: [] };
   const folders: string[] = [];
   // One level at a time, each level's folders asked for together.

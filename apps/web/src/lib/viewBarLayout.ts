@@ -37,18 +37,20 @@ export function shouldViewBarUseTwoColumns({
 
 /** As in globals.css: up to this width the view bar's own size gives way to the height of the view. */
 const PHONE_WIDTH_PX = 640;
-/** No smaller than this, or a finger no longer hits the buttons. */
+/** No smaller than this as drawn, or a finger no longer hits the buttons. */
 export const VIEW_BAR_SMALLEST_SCALE = 0.6;
 
 /**
  * The size the bar's buttons take so that the bar ends above the lower edge, or null where it does already. Its height
  * is `height` at the size `scale` and `smallerHeight` at half of it: the buttons follow the size, the frames do not.
+ * `shrink` is what the stylesheet scales the whole bar by on a low screen: the buttons are drawn smaller by that again.
  */
-export function viewBarFitScale({ room, scale, height, smallerHeight }: { room: number; scale: number; height: number; smallerHeight: number }): number | null {
+export function viewBarFitScale({ room, scale, height, smallerHeight, shrink = 1 }: { room: number; scale: number; height: number; smallerHeight: number; shrink?: number }): number | null {
   const perScale = (height - smallerHeight) / (scale / 2);
   if (!(height > room) || !(scale > 0) || !(perScale > 0) || !Number.isFinite(room + perScale)) return null;
   const fit = Math.floor((scale - (height - room) / perScale) * 100) / 100;
-  return Math.min(scale, Math.max(VIEW_BAR_SMALLEST_SCALE, fit));
+  const smallest = Math.ceil((VIEW_BAR_SMALLEST_SCALE / shrink) * 100 - 1e-9) / 100;
+  return Math.min(scale, Math.max(smallest, fit));
 }
 
 const OBSERVED_HTML_ATTRIBUTES = [
@@ -132,12 +134,13 @@ export function useViewBarTwoColumns(
         else delete bar.dataset.twoColumns;
       }
       if (shouldUseTwoColumns && window.innerWidth <= PHONE_WIDTH_PX) {
-        const height = bar.getBoundingClientRect().height;
+        const { width, height } = bar.getBoundingClientRect();
+        const shrink = bar.offsetWidth > 0 && width > 0 ? width / bar.offsetWidth : 1;
         const room = stageHeight - readCssTop(bar) - VIEW_BAR_BOTTOM_MARGIN_PX;
         if (height > room) {
           const scale = Number.parseFloat(window.getComputedStyle(document.documentElement).getPropertyValue("--toolbar-scale")) || 1;
           bar.style.setProperty("--view-bar-fit", String(scale / 2));
-          const fit = viewBarFitScale({ room, scale, height, smallerHeight: bar.getBoundingClientRect().height });
+          const fit = viewBarFitScale({ room, scale, height, smallerHeight: bar.getBoundingClientRect().height, shrink });
           if (fit === null) bar.style.removeProperty("--view-bar-fit");
           else bar.style.setProperty("--view-bar-fit", String(fit));
         }

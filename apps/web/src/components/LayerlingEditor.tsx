@@ -269,7 +269,7 @@ import { carryShapePivot, heightPatchKeepingBase, pivotAfterJoin, shapeIsTurned,
 import { createLocalId } from "@/lib/localIds";
 import { canEditGroupAtLevel, mcpOpenGroupSummary, openGroupLevelsStillOpen, openGroupPartOrder, trackOpenGroupLevels, type OpenGroupLevel } from "@/lib/openGroupParts";
 import type { TapeMeasurementsAnswer, TapeMeasurementsRequest } from "@/lib/tapeLengthEdit";
-import { exportNameAsksForNewFile, exportNameWithAddition, plateExportName, projectExportFileName, projectNameWithSuffix, shortenPickerFileName, sliceStartSafe } from "@/lib/exportNames";
+import { exportNameAsksForNewFile, exportNameWithAddition, plateExportName, plateNameEndings, projectExportFileName, projectNameWithSuffix, shortenPickerFileName, sliceStartSafe } from "@/lib/exportNames";
 import { useEditorNotice } from "@/components/workplane/useEditorNotice";
 import { rotateSketchPoints, selectedClosedSketchPoints } from "@/lib/sketchRotation";
 import { PROJECT_THUMBNAIL_IDLE_MS, projectThumbnailSceneChanged, type ProjectThumbnailSceneKey } from "@/lib/projectThumbnail";
@@ -28727,7 +28727,8 @@ export function LayerlingEditor({
         return;
       }
       const { drawingToSvg, drawingToPdf } = await import("@/lib/drawingExport");
-      const plateEndings = Array.from({ length: buildPlates.count }, (_, index) => ` - ${plateDisplayLabel(workspaceSettingsRef.current, index)}`);
+      const plate = buildPlates.exportPlate;
+      const plateEndings = typeof plate === "number" && buildPlates.count > 1 ? plateNameEndings(plateDisplayLabel(workspaceSettingsRef.current, plate), plateName(workspaceSettingsRef.current, plate)) : [];
       const filename = projectExportFileName(exportNameWithAddition(title, " drawing", plateEndings), format);
       const savedOn = format === "svg"
         ? await deliverExportFile(filename, drawingToSvg(drawing), "image/svg+xml;charset=utf-8", destination)
@@ -28741,7 +28742,7 @@ export function LayerlingEditor({
     } finally {
       setDrawingExporting(false);
     }
-  }, [buildDrawing, buildPlates.count, deliverExportFile, drawingExporting, exportSource, projectName]);
+  }, [buildDrawing, buildPlates.count, buildPlates.exportPlate, deliverExportFile, drawingExporting, exportSource, projectName]);
 
   /**
    * The views the 2D export would draw now, without dimensions of one's own: the window that picks them draws on

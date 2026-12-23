@@ -38,6 +38,11 @@ describe("Audit gp33-54: a file of the program that did not arrive", () => {
     expect(document.querySelector(".safe-mode-actions")!.textContent).toContain(t("crash.goToDashboard"));
   });
 
+  it.each(["Failed to load chunk /_next/static/chunks/0a1b.js from module 4711", "error loading dynamically imported module: https://layerling.com/x.js", "Importing a module script failed."])("knows it by the words of Turbopack, Firefox and Safari: %s", async (message) => {
+    await show(createElement(SafeModeScreen, { error: new TypeError(message), onGoToDashboard: () => {} }));
+    expect(description()).toBe(t("crash.programFile"));
+  });
+
   it.each([["an error of the program", new TypeError("x is undefined")], ["no error at hand", null]])("leaves the page as it was for %s", async (_, error) => {
     await show(createElement(SafeModeScreen, { error, onGoToDashboard: () => {} }));
     expect(description()).toBe(t("crash.description"));
@@ -53,6 +58,11 @@ describe("Audit gp33-54: a file of the program that did not arrive", () => {
     }
     expect(texts.size).toBe(LANGUAGES.length);
   }, 30_000);
+
+  it("addresses European Portuguese readers as the rest of the program does", async () => {
+    await setLanguage("pt-pt");
+    expect(t("crash.programFile")).toMatch(/Verifica a ligação, volta .* e abre o projeto .*, recarrega a página\.$/);
+  });
 
   /** A window that only gives an answer, as the one asking before a backup with lost designs. */
   type Ask = { onAnswer: (backUp: boolean) => void };

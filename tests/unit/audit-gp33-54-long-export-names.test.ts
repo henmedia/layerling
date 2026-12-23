@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { exportNameWithAddition, plateExportName, projectExportFileName, shortenPickerFileName } from "@/lib/exportNames";
+import { exportNameWithAddition, plateExportName, plateNameEndings, projectExportFileName, shortenPickerFileName } from "@/lib/exportNames";
 import { LANGUAGES, setLanguage, t } from "@/lib/i18n";
 
 const long = (length: number) => "Garden bench with a very long name and everything it is made of, ".repeat(4).slice(0, length);
@@ -26,6 +26,16 @@ describe("Audit gp33-54: a long design name leaves the addition of its files who
       const named = ["Lid", "Box"].map((own, index) => projectExportFileName(exportNameWithAddition(plateExportName(long(length), `Plate ${index + 1}: ${own}`, own), " drawing", [` - Plate ${index + 1}: ${own}`]), "pdf"));
       expect(named).toEqual(["Lid drawing.pdf", "Box drawing.pdf"]);
     }
+  });
+
+  it("keeps only the ending the plate's file really got: a name of its own may end like another plate", () => {
+    const design = `${"A".repeat(105)} X`;
+    const plates: Array<[string, string]> = [["Plate 1: Lid", `${"A".repeat(105)} Y - Plate 2`], ["Plate 2", ""]];
+    const files = plates.map(([label, own]) => projectExportFileName(exportNameWithAddition(plateExportName(design, label, own), " drawing", plateNameEndings(label, own)), "pdf"));
+    expect(new Set(files).size).toBe(2);
+    expect(files[1]).toMatch(/ - Plate 2 drawing\.pdf$/);
+    expect(plateNameEndings("Plate 2", "  ")).toEqual([" - Plate 2"]);
+    expect(plateNameEndings("Plate 2: Lid", "Lid")).toEqual([]);
   });
 
   it("keeps the axis and the measure of a section and the word of a bug report in every language", async () => {
@@ -55,6 +65,7 @@ describe("Audit gp33-54: a long design name leaves the addition of its files who
   it("is what the drawing, the section and the bug report use, and a plate asked for over MCP is named in all six formats", () => {
     const editor = readFileSync(resolve(process.cwd(), "apps/web/src/components/LayerlingEditor.tsx"), "utf8");
     expect(editor).toContain('exportNameWithAddition(title, " drawing", plateEndings)');
+    expect(editor.includes('const plateEndings = typeof plate === "number" && buildPlates.count > 1 ? plateNameEndings(plateDisplayLabel(workspaceSettingsRef.current, plate), plateName(workspaceSettingsRef.current, plate)) : [];')).toBe(true);
     expect(editor).toContain('exportNameWithAddition(projectInfoRef.current.projectName, ` ${t("camera.sectionFileSuffix")}');
     expect(editor).toContain('exportNameWithAddition(projectName, `-${t("bugReport.fileSuffix")}`)');
     const from = editor.indexOf('if (command.action === "export_mesh") {');

@@ -68,7 +68,10 @@ export function highlightsAfter(current: string, latest: VersionInfo) {
 /** A panel whose code did not load says so with this (lib/lazyPanel.tsx): it handles the error itself, so no error event comes. */
 export const PROGRAM_FILE_MISSING_EVENT = "layerling:program-file-missing";
 
-/** Errors of an old page that asks for a file the deploy has removed. */
+/**
+ * Errors of an old page that asks for a file the deploy has removed, in the words of webpack, Turbopack, Chromium,
+ * Firefox and Safari. A bare "Failed to fetch" or "Load failed" is a request of any kind and none of these.
+ */
 export function looksLikeMissingProgramFile(message: string) {
-  return /ChunkLoadError|Loading chunk|Loading CSS chunk|worker failed to start|Failed to fetch dynamically imported module/i.test(message);
+  return /ChunkLoadError|Loading chunk|Loading CSS chunk|worker failed to start|Failed to fetch dynamically imported module|Failed to load chunk|error loading dynamically imported module|Importing a module script failed|Failed to load module script/i.test(message);
 }

@@ -25,8 +25,8 @@ afterEach(() => {
   Object.defineProperty(window, "innerWidth", { value: width, configurable: true, writable: true });
 });
 
-function mount(given: { phone: boolean; scale: number; stage: number; rows: number; top?: number }) {
-  const at = { top: 120, open: true, ...given };
+function mount(given: { phone: boolean; scale: number; stage: number; rows: number; top?: number; shrink?: number }) {
+  const at = { top: 120, open: true, shrink: 1, ...given };
   const measured: string[] = [];
   Object.defineProperty(window, "innerWidth", { value: at.phone ? 390 : 1400, configurable: true, writable: true });
   const Bar = ({ open }: { open: boolean; turn: number }) => {
@@ -44,11 +44,14 @@ function mount(given: { phone: boolean; scale: number; stage: number; rows: numb
   const scaleOf = (bar: HTMLElement) => Math.min(at.scale, Number(bar.style.getPropertyValue("--view-bar-fit") || 2));
   const heightOf = (bar: HTMLElement) => FRAMES + at.rows * (bar.dataset.twoColumns === "true" ? 1 : 2) * 40 * scaleOf(bar);
   const original = HTMLElement.prototype.getBoundingClientRect;
+  const ownWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetWidth")!;
   HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) {
     if (!this.classList.contains("camera-controls")) return original.call(this);
     measured.push(this.style.getPropertyValue("--view-bar-fit"));
-    return new DOMRect(0, 0, 102, heightOf(this));
+    return new DOMRect(0, 0, 102 * at.shrink, heightOf(this) * at.shrink);
   };
+  // The layout's own width, which a transform does not change.
+  Object.defineProperty(HTMLElement.prototype, "offsetWidth", { configurable: true, get(this: HTMLElement) { return this.classList.contains("camera-controls") ? 102 : 0; } });
   let turn = 0;
   const draw = (next: Partial<typeof at> = {}) => {
     Object.assign(at, next);
@@ -59,8 +62,8 @@ function mount(given: { phone: boolean; scale: number; stage: number; rows: numb
   };
   const bar = () => host.querySelector<HTMLElement>(".camera-controls")!;
   return {
-    draw, bar, scale: () => scaleOf(bar()), bottom: () => at.top + heightOf(bar()), fit: () => bar().style.getPropertyValue("--view-bar-fit"),
-    end: () => { HTMLElement.prototype.getBoundingClientRect = original; sheet.remove(); },
+    draw, bar, scale: () => scaleOf(bar()), bottom: () => at.top + heightOf(bar()) * at.shrink, fit: () => bar().style.getPropertyValue("--view-bar-fit"),
+    end: () => { HTMLElement.prototype.getBoundingClientRect = original; Object.defineProperty(HTMLElement.prototype, "offsetWidth", ownWidth); sheet.remove(); },
   };
 }
 
@@ -120,6 +123,29 @@ describe("Audit gp33-54: on a phone the unfolded view bar ends inside the view",
     // A height that does not follow the size says nothing.
     expect(viewBarFitScale({ room: 500, scale: 1.25, height: 684, smallerHeight: 684 })).toBeNull();
     expect(viewBarFitScale({ room: Number.NaN, scale: 1.25, height: 684, smallerHeight: 384 })).toBeNull();
+  });
+
+  it.each([[0.84, 330], [0.8, 330], [0.58, 280]])("counts what the stylesheet scales the whole bar by on a low screen (%s): no button smaller than on a high one", async (shrink, stage) => {
+    const h = mount({ phone: true, scale: 1.25, stage, rows: 12, shrink });
+    try {
+      await h.draw();
+      const drawn = h.scale() * shrink;
+      expect(drawn).toBeGreaterThanOrEqual(VIEW_BAR_SMALLEST_SCALE - 1e-9);
+      expect(drawn).toBeLessThan(VIEW_BAR_SMALLEST_SCALE + 0.02);
+      const first = h.fit();
+      await h.draw();
+      expect(h.fit()).toBe(first);
+    } finally { h.end(); }
+  });
+
+  it("does not shrink a low screen's bar further than its height asks for, and never makes the buttons larger than their size", async () => {
+    const h = mount({ phone: true, scale: 1.25, stage: 620, rows: 12, shrink: 0.84 });
+    try {
+      await h.draw();
+      expect(h.scale()).toBeGreaterThan(VIEW_BAR_SMALLEST_SCALE / 0.84);
+      expect(h.bottom()).toBeLessThanOrEqual(620 - VIEW_BAR_BOTTOM_MARGIN_PX);
+    } finally { h.end(); }
+    expect(viewBarFitScale({ room: 100, scale: 1, height: 684, smallerHeight: 384, shrink: 0.58 })).toBe(1);
   });
 
   it("is what the stylesheet draws the buttons by, on a phone alone, and not what the properties are placed by", () => {

@@ -3,10 +3,17 @@ import { getLanguage, t, tPlural } from "@/lib/i18n";
 /** What ends a sentence where it is not a full stop; Thai has nothing, its sentences stand apart by the space. */
 const SENTENCE_END: Partial<Record<ReturnType<typeof getLanguage>, string>> = { ja: "\u3002", "zh-cn": "\u3002", "zh-tw": "\u3002", th: "" };
 
+/** A notice that has ended: a sentence's end or a colon, also inside brackets and quotes of any language. */
+const ENDED = /[.!?\u2026\u3002\uFF01\uFF1F:\uFF1A](?:\s*[)\]"'\u2019\u201C\u201D\u00BB\u203A\u300D\u300F\uFF09\u3011])*$/;
+
 /** Notices one after the other in one message: each but the last ends as a sentence, as most of them have no full stop of their own. */
 export function joinNotices(notices: readonly string[]) {
   const end = SENTENCE_END[getLanguage()] ?? ".";
-  return notices.map((notice, index) => (index === notices.length - 1 || /[.!?\u2026\u3002\uFF01\uFF1F][)\]"'\u201D\u00BB]*$/.test(notice) ? notice : `${notice}${end}`)).join(" ");
+  return notices.map((notice, index) => {
+    if (index === notices.length - 1) return notice;
+    const text = notice.trimEnd();
+    return ENDED.test(text) ? text : `${text}${end}`;
+  }).join(" ");
 }
 
 /** What stands for the custom shapes in `notice.backupSkipped` when their library cannot be read as a whole. */

@@ -112,6 +112,11 @@ export function exportNameWithAddition(name: string, addition: string, endings: 
   return projectNameWithSuffix(name.slice(0, name.length - kept.length), `${kept}${addition}`);
 }
 
+/** What `plateExportName` puts behind the design's name, for `exportNameWithAddition`: nothing for a plate with a name of its own. */
+export function plateNameEndings(plateLabel: string, plateName: string) {
+  return plateName.trim() ? [] : [` - ${plateLabel}`];
+}
+
 /** Whether a design's name is still one the start page gave it: "Untitled design {number}" in the language shown. */
 export function isUntitledName(projectName: string, pattern: string) {
   const [before, after = ""] = pattern.split("{number}");

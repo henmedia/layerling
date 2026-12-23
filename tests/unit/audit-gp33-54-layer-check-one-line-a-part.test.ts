@@ -82,6 +82,34 @@ describe("Audit gp33-54: the print analysis has a line for each part, however cl
     expect(new Set(found.map(({ partName }) => partName))).toEqual(new Set(["ball", "cage"]));
   });
 
+  it("names a group for its loose piece, though the group is as large as its frame", async () => {
+    const kernel = await kernelPromise;
+    const { Manifold } = kernel;
+    const frame = Manifold.cube([30, 10, 30]).subtract(Manifold.cube([26, 12, 26]).translate([2, -1, 2]));
+    const pin = Manifold.cube([1.1, 8, 1.1]).translate([14, 0, 14]);
+    const cube = Manifold.cube([10, 10, 10]);
+    const group = Manifold.compose([frame, pin]);
+    const far = Manifold.compose([cube.translate([100, 0, 0]), cube.translate([130, 0, 0])]);
+    // A group with a cube on either side of the frame: its box holds the pin, and is larger than the frame's.
+    const around = Manifold.compose([cube.translate([-30, 0, 0]), cube.translate([50, 0, 25])]);
+    for (const other of [far, around]) expect(lines(kernel, { group, other }, ["smallIsland"]).map(({ partName }) => partName)).toEqual(["group"]);
+    // A pin that is an object of its own is named by itself.
+    expect(lines(kernel, { frame, pin, far }, ["smallIsland"]).map(({ partName }) => partName)).toEqual(["pin"]);
+  });
+
+  it("names a ball between two layers for its own, not its cage", async () => {
+    const kernel = await kernelPromise;
+    const { Manifold } = kernel;
+    for (const lift of [0.03, 0.07, 0.11, 0.17]) {
+      const ball = Manifold.sphere(5.02, 48).translate([10, 8 + lift, 10]);
+      const cage = Manifold.cube([20, 16.1, 20]).subtract(Manifold.sphere(5.4, 48).translate([10, 8 + lift, 10]));
+      const found = lines(kernel, { ball, cage }, ["overhang", "bridge"]);
+      for (const [name, body] of Object.entries({ ball, cage })) expect(found.filter(({ partName }) => partName === name), `${name} ${lift}`).toEqual(lines(kernel, { [name]: body }, ["overhang", "bridge"]));
+      // Alone it is the lowest there is and has nothing to float above.
+      expect(lines(kernel, { ball, cage }, ["unsupported"]).map(({ partName }) => partName)).toEqual(["ball"]);
+    }
+  });
+
   it("keeps the lines of one part as they are without a neighbour, and names an object on a part by itself", async () => {
     const kernel = await kernelPromise;
     const { Manifold } = kernel;
