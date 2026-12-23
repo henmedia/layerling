@@ -64,9 +64,10 @@ describe("gp33-06: the store's search folds what is typed", () => {
 
   it.runIf(phpHere())("in store.php, letter for letter the same folding", () => {
     for (const [term, wanted] of EXPECTED) expect(names(php(`search_store(${JSON.stringify(root).replace(/\$/g, "\\$")}, ${JSON.stringify(term)});`) as Found), term).toEqual([...wanted].sort());
-    const texts = ["Об’єкт", "об'єкт", "звʼязка", "зв'", "зв' x", "Ґанок ґ", "'Куб'", "l’arête", "rock'n'roll", "‘Größe’", "円柱", "أسطوانة", "", "'"];
+    const texts = ["Об’єкт", "об'єкт", "звʼязка", "зв'", "зв' x", "Ґанок ґ", "'Куб'", "l’arête", "rock'n'roll", "‘Größe’", "円柱", "أسطوانة", "", "'", "зв'\u00a0x", "зв’\ufeff"];
     expect(php(`echo json_encode(array_map('fold_typed', json_decode(${JSON.stringify(JSON.stringify(texts))}, true)), JSON_UNESCAPED_UNICODE);`)).toEqual(texts.map(foldTyped));
     // A name that is not valid UTF-8 stays as it is instead of becoming empty.
     expect(php(`echo json_encode(bin2hex(fold_typed("a\\xff'")));`)).toBe("61ff27");
-  });
+    // Eight starts of PHP: seconds on a busy machine.
+  }, 30_000);
 });

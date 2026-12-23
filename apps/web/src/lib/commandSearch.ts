@@ -73,6 +73,8 @@ const CYRILLIC_APOSTROPHE = /(\p{Script=Cyrillic})'(?=\p{Script=Cyrillic}|\s|$)/
  * (guideFold), which must keep the length of the text.
  */
 export function foldTyped(text: string): string {
+  // Most texts hold none of these, and the start page asks for every design at every key.
+  if (!/['\u2018\u2019\u02bcґҐ]/.test(text)) return text;
   return text
     .replace(/[\u2018\u2019\u02bc]/g, "'")
     .replace(CYRILLIC_APOSTROPHE, "$1")

@@ -1104,7 +1104,7 @@ function fold_typed(string $text): string
 {
     $plain = str_replace(["\u{2018}", "\u{2019}", "\u{02BC}"], "'", $text);
     // Null for a name that is not UTF-8: it stays as it is.
-    $joined = preg_replace("/(\\p{Cyrillic})'(?=\\p{Cyrillic}|\\s|$)/uD", '$1', $plain) ?? $plain;
+    $joined = preg_replace("/(\\p{Cyrillic})'(?=\\p{Cyrillic}|[" . JS_WHITESPACE . "]|$)/uD", '$1', $plain) ?? $plain;
     return str_replace(["\u{0491}", "\u{0490}"], ["\u{0433}", "\u{0413}"], $joined);
 }
 
