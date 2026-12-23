@@ -272,7 +272,7 @@ describe("shape catalog", () => {
       color: "#d41721",
       width: 12,
       depth: 18,
-      rotation: 359.9,
+      rotation: 359.98,
       mirrorX: false,
     });
 

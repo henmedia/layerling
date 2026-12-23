@@ -361,7 +361,7 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 ![按打印方式背面朝下、正面朝上平放的相框。](shot:picture-frame)
 
 - {{ui:pictureFrame.pictures}}：{{ui:pictureFrame.pictures.single}}、{{ui:pictureFrame.pictures.joined}}或{{ui:pictureFrame.pictures.hinge}}，用于两张同样尺寸的照片。并排时两张照片共用中间一根边条，整个相框作为一体挂在墙上。带铰链时是两个相框，像打开的书一样立在架子上：{{ui:inspector.separateParts}}把它们分开，这样每个都能单独背面朝下打印。然后在每个铰链里穿入一段 1.75 mm 耗材丝作为销轴，长度写在设置下方的提示里。铰链需要一条直边，因此椭圆形会改用共用边条。如果带有旋转卡扣，分开后把每个相框和它的卡扣一起选中，再使用{{ui:editor.tool.bundle}}([[Ctrl]]+[[B]])，它们就会一起移动。
-- {{ui:pictureFrame.format}}：常见尺寸，如 13 × 18 cm 或 A4，或者选 {{ui:pictureFrame.formatOwn}}，再填 {{ui:pictureFrame.artWidth}} 和 {{ui:pictureFrame.artHeight}}。{{ui:pictureFrame.overlap}} 是相框正面压住图片边缘的宽度。{{ui:pictureFrame.swap}} 可把竖向图片变成横向，或反过来；挂孔始终在上方，因此横向图片的挂孔在长边上。
+- {{ui:pictureFrame.format}}：常见尺寸，如 13 × 18 cm 或 A4，或者选 {{ui:pictureFrame.formatOwn}}，再填 {{ui:pictureFrame.artWidth}} 和 {{ui:pictureFrame.artHeight}}。{{ui:pictureFrame.overlap}} 是相框正面压住图片边缘的宽度。{{ui:pictureFrame.swap}} 可把竖向图片变成横向，或反过来；挂孔始终在上方，因此横向图片的挂孔在长边上。最上方的{{ui:prop.length}}、{{ui:prop.width}}和{{ui:prop.height}}是整个相框的外部尺寸。修改它们只会拉伸做好的相框，连同边条和挂孔一起变形；{{ui:pictureFrame.artWidth}}和{{ui:pictureFrame.artHeight}}会重新生成相框。
 - {{ui:pictureFrame.glass}}、{{ui:pictureFrame.artThickness}} 和 {{ui:pictureFrame.backerThickness}} 决定裁口有多深。打开 {{ui:pictureFrame.mat}} 后，照片前面会放一张卡纸；{{ui:pictureFrame.matBorder}} 是卡纸在照片四周露出的宽度，相框也随之变大同样的尺寸。
 - {{ui:pictureFrame.outline}}：{{ui:pictureFrame.outline.rect}}、{{ui:pictureFrame.outline.rounded}}（配合 {{ui:pictureFrame.cornerRadius}}）、{{ui:pictureFrame.outline.arch}} 或 {{ui:pictureFrame.outline.oval}}。
 - {{ui:pictureFrame.profile}}：{{ui:pictureFrame.profile.flat}}、{{ui:pictureFrame.profile.bevel}}、{{ui:pictureFrame.profile.rising}}、{{ui:pictureFrame.profile.cove}}、{{ui:pictureFrame.profile.bead}}、{{ui:pictureFrame.profile.ogee}}、{{ui:pictureFrame.profile.steps}}、{{ui:pictureFrame.profile.astragal}} 或 {{ui:pictureFrame.profile.channel}}。{{ui:pictureFrame.profileWidth}} 和 {{ui:pictureFrame.profileHeight}} 是框条的尺寸，{{ui:pictureFrame.relief}} 是其形状的深度，{{ui:pictureFrame.edgeBreak}} 让两条可见的棱边不再锋利。
@@ -482,7 +482,7 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 ![带凸点底板上的 2 × 4 积木块及其设置：类型、常用尺寸、以凸点数计的长和宽、以板数计的高度。](shot:building-bricks)
 
 
-{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} 齿轮和车轮套在你自己的十字轴上转动,轴穿过它们的十字孔;齿轮每颗凸点大小有 8 个齿,所以两个齿轮的轴距等于它们大小之和的一半时,就能互相啮合:两个 3 颗凸点的齿轮,轴距为 3 颗凸点。齿轮和车轮平放打印。
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} 齿轮和车轮套在你自己的十字轴上转动,轴穿过它们的十字孔;齿轮每颗凸点大小有 8 个齿,所以两个齿轮的轴距等于它们大小之和的一半时,就能互相啮合:两个 3 颗凸点的齿轮,轴距为 3 颗凸点。齿轮和车轮平放打印。在齿轮上,{{ui:prop.boreRotation}} 可以以度为单位旋转十字孔而不移动齿的位置,旁边的按钮可一键设置半齿偏移。
 
 {{ui:brick.type.axleHole}}：在四个凸点交汇处，轴可以垂直穿过薄板。{{ui:brick.type.gutter}}没有凸点，而是有一道纵向的槽；{{ui:brick.type.steps}}向后逐排升高。
 适配你已有的积木的凸点。

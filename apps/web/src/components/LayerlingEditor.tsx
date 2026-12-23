@@ -387,7 +387,7 @@ import { pictureFrameNaturalSize } from "@/lib/pictureFrameShape";
 import { CAGED_LADDER_KEYS } from "@/lib/cagedLadder";
 import { cagedLadderUpdatePatch } from "@/lib/cagedLadderEdit";
 import { hingeScaledPatch } from "@/lib/hingeGeometry";
-import { BRICK_KEYS } from "@/lib/brick";
+import { BRICK_CHANGE_KEYS } from "@/lib/brick";
 import { brickCreatePatch, brickUpdatePatch } from "@/lib/brickEdit";
 import { withKeptBrickFit } from "@/lib/brickFit";
 import { BRAILLE_KEYS, normalizeBrailleGrade } from "@/lib/braille";
@@ -23016,9 +23016,11 @@ export function LayerlingEditor({
           // Discussion #2637: the platform's box follows its settings, as in the panel, unless a size is asked for as well.
           Object.assign(patch, gratingPlatformUpdatePatch(target, patch));
         }
-        if (target.kind === "brick" && !target.importedMesh && !target.cadBrep && !target.groupedShapes?.length && (BRICK_KEYS.some((key) => params[key] !== undefined) || ["width", "depth", "height", "size"].some((key) => params[key] !== undefined))) {
+        if (target.kind === "brick" && !target.importedMesh && !target.cadBrep && !target.groupedShapes?.length && (BRICK_CHANGE_KEYS.some((key) => params[key] !== undefined) || ["width", "depth", "height", "size"].some((key) => params[key] !== undefined))) {
           // A building brick: its settings are brought within their limits and its box follows them, as in the panel; a size
           // asked for becomes the whole studs and plates nearest to it, so the part is never stretched.
+          // A gear's cross hole has no bore form to ask for: it can always be turned, and 0, left out above, turns it back (Discussion #2891).
+          if (typeof params.boreRotation === "number" && Number.isFinite(params.boreRotation)) patch.boreRotation = normalizeBoreRotation(params.boreRotation) || undefined;
           Object.assign(patch, brickUpdatePatch(target, patch));
         }
         if (target.kind === "braille" && !target.importedMesh && !target.cadBrep && !target.groupedShapes?.length && (BRAILLE_KEYS.some((key) => params[key] !== undefined) || ["width", "depth", "height", "size"].some((key) => params[key] !== undefined))) {

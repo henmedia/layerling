@@ -1,5 +1,6 @@
 import { MIN_SKADIS_JOINER, MIN_SKADIS_JOINER_PLATE, normalizeSkadisBoard, normalizeSkadisPart, skadisBoxSize, skadisFixedSize, skadisHasSnapLock, skadisSnapLockBox } from "@/lib/skadisGeometry";
 import { brailleNaturalSize } from "@/lib/braille";
+import { brickSettings } from "@/lib/brick";
 import { pipeClampPlan } from "@/lib/pipeClampPlan";
 import { createLocalId, localIdBase } from "@/lib/localIds";
 import { repairClampedMeshBase } from "@/lib/importedMeshBase";
@@ -859,6 +860,10 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
   }
   if (next.brickV2 !== undefined) {
     next.brickV2 = shape.kind === "brick" && next.brickV2 === true ? true : undefined;
+  }
+  // Of the building bricks only a gear has a cross hole to turn.
+  if (shape.kind === "brick" && next.boreRotation !== undefined) {
+    next.boreRotation = brickSettings(next).boreRotation;
   }
   if (next.platformV2 !== undefined) {
     next.platformV2 = shape.kind === "gratingPlatform" && next.platformV2 === true ? true : undefined;

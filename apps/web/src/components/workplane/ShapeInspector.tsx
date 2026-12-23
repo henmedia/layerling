@@ -297,6 +297,7 @@ import { pictureFrameTurnLayout } from "@/lib/pictureFrame/frameHolders";
 import { PICTURE_FRAME_EDGES, PICTURE_FRAME_FORMATS, PICTURE_FRAME_GLASSES, PICTURE_FRAME_HANGERS, PICTURE_FRAME_LIMITS, PICTURE_FRAME_OUTLINES, PICTURE_FRAME_PICTURES, PICTURE_FRAME_PROFILES, PICTURE_FRAME_TURN_BUTTONS, normalizePictureFrameSettings, pictureFrameDims, type PictureFrameNumberKey, type PictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
 import { pictureFramePair, PICTURE_FRAME_PAIR } from "@/lib/pictureFrame/framePair";
 import { pictureFrameSettingsPatch, pictureFrameSwapPatch } from "@/lib/pictureFrameEdit";
+import { pictureFrameNaturalSize } from "@/lib/pictureFrameShape";
 import { MAX_WEDGE_ANGLE, MIN_WEDGE_ANGLE, wedgeAngle, wedgeHeightForAngle } from "@/lib/wedgeAngle";
 import { MAX_PORT_CLEARANCE, maxPortCorner, normalizePortClearance, normalizePortCorner, PORT_PRESET_ORDER, PORT_PRESETS, portPresetFor, portPresetSize, type PortPreset } from "@/lib/portGeometry";
 import {
@@ -747,7 +748,7 @@ import { rememberGroupMulticolor } from "@/lib/groupColorsMemory";
 import { groupCanKeepParts, offersGroupResize } from "@/lib/groupScale";
 import { carryShapePivot, shapePivotFromWorld, shapePivotOrCentre, shapePivotWorld } from "@/lib/rotationPivot";
 import { signedDegrees } from "@/lib/geometryRotation";
-import { isPlainMeasure, measureRuns, orientedMeasures, withOrientedMeasures } from "@/lib/orientedMeasures";
+import { isPlainMeasure, measureRuns, orientedMeasures, withOrientedMeasures, type MeasureField } from "@/lib/orientedMeasures";
 import { shapeIsTurned } from "@/lib/rotationPivot";
 import { rememberTubeTyped, tubeAfterTyped, tubeInnerDiameter, tubeKeptMeasure, tubeTyped, type TubeMeasure } from "@/lib/tubeDiameters";
 import {
@@ -1164,6 +1165,8 @@ type RangePropertyConfig = {
   gap?: { from: number; to: number; typedUp?: boolean };
   /** The directions of the scene this size runs in ("width length"): the handles of those frame the row (Discussion #2245). */
   runs?: string;
+  /** The body's own measures this size sets, where the id does not say them: a head diameter across both, a slot along one (Discussion #3013). */
+  measures?: readonly MeasureField[];
   /** Something drawn under the row and its lines, such as a button that belongs to its note; told whether the panel is locked. */
   after?: (disabled: boolean) => ReactNode;
   onChange: (value: number) => void;
@@ -1333,6 +1336,38 @@ function formatInspectorLengthNumber(value: number, workspace: WorkplaneWorkspac
   return text.endsWith(suffix) ? text.slice(0, -suffix.length) : text;
 }
 
+/**
+ * The turn of the hole on the shaft, with a button for half a tooth on a gear: of the shaft bores below, and of a building
+ * brick gear's cross hole (Discussion #2891). `apply` gets undefined for a hole that is not turned.
+ */
+function boreRotationProperty(rotation: number | undefined, hint: string, apply: (rotation: number | undefined) => void, gearTeeth?: number): ShapePropertyConfig {
+  const halfTooth = gearTeeth && gearTeeth > 0 ? halfToothBoreRotation(gearTeeth) : 0;
+  return {
+    id: "boreRotation",
+    label: t("prop.boreRotation"),
+    value: normalizeBoreRotation(rotation),
+    min: -180,
+    max: 180,
+    step: 0.5,
+    hint,
+    ...(halfTooth > 0 ? {
+      after: (disabled: boolean) => (
+        <div className="gridfinity-padding-actions">
+          <button
+            type="button"
+            className="property-subheading-action"
+            disabled={disabled}
+            onClick={() => apply(halfTooth)}
+          >
+            {t("prop.boreRotationHalfTooth", { angle: plainNumber(halfTooth) })}
+          </button>
+        </div>
+      ),
+    } : {}),
+    onChange: (value) => apply(normalizeBoreRotation(value) || undefined),
+  };
+}
+
 function shaftBoreProperties(
   shape: WorkplaneShape,
   diameter: number,
@@ -1410,34 +1445,7 @@ function shaftBoreProperties(
     });
   }
   if (form !== "round") {
-    const halfTooth = gearTeeth && gearTeeth > 0 ? halfToothBoreRotation(gearTeeth) : 0;
-    rows.push({
-      id: "boreRotation",
-      label: t("prop.boreRotation"),
-      value: normalizeBoreRotation(shape.boreRotation),
-      min: -180,
-      max: 180,
-      step: 0.5,
-      hint: t("prop.boreRotationHint"),
-      ...(halfTooth > 0 ? {
-        after: (disabled: boolean) => (
-          <div className="gridfinity-padding-actions">
-            <button
-              type="button"
-              className="property-subheading-action"
-              disabled={disabled}
-              onClick={() => apply({ boreRotation: halfTooth })}
-            >
-              {t("prop.boreRotationHalfTooth", { angle: plainNumber(halfTooth) })}
-            </button>
-          </div>
-        ),
-      } : {}),
-      onChange: (value) => {
-        const rotation = normalizeBoreRotation(value);
-        apply({ boreRotation: rotation !== 0 ? rotation : undefined });
-      },
-    });
+    rows.push(boreRotationProperty(shape.boreRotation, t("prop.boreRotationHint"), (boreRotation) => apply({ boreRotation }), gearTeeth));
   }
   rows.push({
     id: "boreClearance",
@@ -1989,6 +1997,9 @@ function ArchPartCard({ shape, disabled, onUpdate, onAddCutout }: {
     </div>
   );
 }
+
+/** How far, in millimetres, a picture frame's box may be off the frame's own size before it counts as stretched: rounding is not a stretch. */
+const PICTURE_FRAME_STRETCH_TOLERANCE = 0.05;
 
 /**
  * A picture frame's settings (Discussion #2448, lib/pictureFrame/): the picture and what lies in the rabbet, the
@@ -3828,6 +3839,7 @@ function getShapePropertiesWithAppLimits(
       ...(round || oneWide ? [] : [range("brickWidth", "brick.width", 16)]),
       ...(settings.brickType === "corner" ? [range("brickArm", "brick.arm", Math.max(1, Math.min(settings.brickLength, settings.brickWidth) - 1))] : []),
       ...(fixedHeight ? [] : [range("brickPlates", "brick.plates", 12, 1, [summary, ...warnings].filter(Boolean).join(" "), warnings.length > 0)]),
+      ...(type === "gear" ? [boreRotationProperty(settings.boreRotation, t("brick.boreRotationHint"), (boreRotation) => set({ boreRotation }), brickGearPlan(settings, brickMeasures(settings)).teeth)] : []),
       ...(brickHasNoStuds(type) ? [] : [{
         type: "select",
         id: "brickStuds",
@@ -4419,8 +4431,8 @@ function getShapePropertiesWithAppLimits(
         onChange: applyScrewHoleSize,
       },
       slot
-        ? { id: "width", label: t("prop.screwHoleHead"), value: head, min: MIN_SHAPE_SIZE, max: 160, onChange: (value: number) => onUpdate(slotSize(value, slot.length), { resizeAxis: "width" }) }
-        : { id: "width", label: t("prop.screwHoleHead"), value: width, min: MIN_SHAPE_SIZE, max: 160, onChange: setCylinderDiameter },
+        ? { id: "width", measures: [slot.alongX ? "length" : "width"], label: t("prop.screwHoleHead"), value: head, min: MIN_SHAPE_SIZE, max: 160, onChange: (value: number) => onUpdate(slotSize(value, slot.length), { resizeAxis: "width" }) }
+        : { id: "width", measures: ["width", "length"], label: t("prop.screwHoleHead"), value: width, min: MIN_SHAPE_SIZE, max: 160, onChange: setCylinderDiameter },
       shaftProperty,
       shape.kind === "counterbore"
         ? {
@@ -4498,6 +4510,7 @@ function getShapePropertiesWithAppLimits(
       ...(slot
         ? [{
             id: "screwHoleSlotLength",
+            measures: [slot.alongX ? "width" as const : "length" as const],
             label: t("prop.screwHoleSlotLength"),
             value: slot.length,
             min: 0,
@@ -4535,7 +4548,7 @@ function getShapePropertiesWithAppLimits(
         hint: t("prop.finishingWasherSizeHint"),
         onChange: applySize,
       },
-      { id: "width", label: t("prop.diameter"), value: width, min: MIN_SHAPE_SIZE, max: 160, onChange: setCylinderDiameter },
+      { id: "width", measures: ["width", "length"], label: t("prop.diameter"), value: width, min: MIN_SHAPE_SIZE, max: 160, onChange: setCylinderDiameter },
       { id: "height", label: t("prop.height"), value: shape.height, min: MIN_SHAPE_SIZE, max: 160, onChange: setHeight },
       {
         id: "screwHoleShaft",
@@ -6783,11 +6796,22 @@ function getShapePropertiesWithAppLimits(
   }
 
   if (shape.kind === "pictureFrame") {
-    // The box stretches the frame; its own settings build it anew.
+    // The box stretches the frame; its own settings build it anew. The three sizes say so behind their i, and the first
+    // one that is stretched says it openly (Discussion #2980).
+    const own = pictureFrameNaturalSize(shape.pictureFrame);
+    const stretched = Math.abs(depth - own.depth) > PICTURE_FRAME_STRETCH_TOLERANCE
+      ? "length"
+      : Math.abs(width - own.width) > PICTURE_FRAME_STRETCH_TOLERANCE
+        ? "width"
+        : Math.abs(shape.height - own.height) > PICTURE_FRAME_STRETCH_TOLERANCE ? "height" : null;
+    const boxHint = (id: "length" | "width" | "height") => ({
+      hint: t("pictureFrame.boxHint", { width: t("pictureFrame.artWidth"), height: t("pictureFrame.artHeight") }),
+      showHint: stretched === id,
+    });
     return [
-      { id: "length", label: t("prop.length"), value: depth, min: MIN_SHAPE_SIZE, max: 2000, onChange: setDepth },
-      { id: "width", label: t("prop.width"), value: width, min: MIN_SHAPE_SIZE, max: 2000, onChange: setWidth },
-      { id: "height", label: t("prop.height"), value: shape.height, min: MIN_SHAPE_SIZE, max: 400, onChange: setHeight },
+      { id: "length", label: t("prop.length"), value: depth, min: MIN_SHAPE_SIZE, max: 2000, ...boxHint("length"), onChange: setDepth },
+      { id: "width", label: t("prop.width"), value: width, min: MIN_SHAPE_SIZE, max: 2000, ...boxHint("width"), onChange: setWidth },
+      { id: "height", label: t("prop.height"), value: shape.height, min: MIN_SHAPE_SIZE, max: 400, ...boxHint("height"), onChange: setHeight },
       ...pictureFrameProperties(shape, onUpdate, workspace),
     ];
   }
@@ -7242,6 +7266,7 @@ function getShapePropertiesWithAppLimits(
         },
         {
           id: "length",
+          measures: ["width"],
           label: t("prop.length"),
           value: width,
           min: MIN_SHAPE_SIZE,
@@ -7250,6 +7275,7 @@ function getShapePropertiesWithAppLimits(
         },
         {
           id: "width",
+          measures: ["length"],
           label: t("prop.width"),
           value: depth,
           min: MIN_SHAPE_SIZE,
@@ -9417,7 +9443,7 @@ function getShapeProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdat
   // Each size says which way it runs now, so the handle that changes it finds its row (Discussion #2245).
   const properties = withOrientedMeasures(own, oriented, MEASURE_LABELS()).map((property) => {
     if (property.type && property.type !== "range") return property;
-    const runs = measureRuns(property.id, oriented).join(" ");
+    const runs = measureRuns(property.id, oriented, property.measures).join(" ");
     return runs ? { ...property, runs } : property;
   });
   if (customLimit === undefined) return properties;

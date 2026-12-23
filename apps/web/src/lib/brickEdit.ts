@@ -1,5 +1,5 @@
 import { transformMesh } from "@/lib/editorMeshCore";
-import { BRICK_KEYS, brickNaturalSize, brickSettings, type BrickFields } from "@/lib/brick";
+import { BRICK_CHANGE_KEYS, brickNaturalSize, brickSettings, type BrickFields } from "@/lib/brick";
 import { brickFromSize } from "@/lib/brickResize";
 import { resizedShapeSize, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -27,6 +27,8 @@ function brickPatch(shape: WorkplaneShape, change: BrickFields, unstretch: boole
   const now = placedPoint(sized, [0, 0, 0]);
   return {
     ...settings,
+    // Named even when there is none, so that turning the cross hole back, or a type without one, clears it.
+    boreRotation: settings.boreRotation,
     width,
     depth,
     height,
@@ -57,7 +59,7 @@ export function brickSettingsPatch(shape: WorkplaneShape, change: BrickFields): 
  */
 export function brickUpdatePatch(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
   if (shape.kind !== "brick" || shape.importedMesh || shape.cadBrep || shape.groupedShapes?.length) return patch;
-  const change = Object.fromEntries(BRICK_KEYS.filter((key) => key in patch).map((key) => [key, patch[key]])) as BrickFields;
+  const change = Object.fromEntries(BRICK_CHANGE_KEYS.filter((key) => key in patch).map((key) => [key, patch[key]])) as BrickFields;
   const footprint = patch.size !== undefined && patch.width === undefined && patch.depth === undefined && Number.isFinite(patch.size) && (patch.size as number) > 0
     ? (patch.size as number) / Math.max(shapeWidth(shape), shapeDepth(shape))
     : null;
@@ -84,5 +86,5 @@ export function brickUpdatePatch(shape: WorkplaneShape, patch: Partial<Workplane
 export function brickCreatePatch(shape: WorkplaneShape, wanted: { width?: number; depth?: number; height?: number }): Partial<WorkplaneShape> {
   const settings = brickSettings({ ...shape, ...brickFromSize(shape, wanted) });
   const box = brickNaturalSize(settings);
-  return { ...settings, width: box.width, depth: box.depth, height: box.height, size: Math.max(box.width, box.depth) };
+  return { ...settings, boreRotation: settings.boreRotation, width: box.width, depth: box.depth, height: box.height, size: Math.max(box.width, box.depth) };
 }

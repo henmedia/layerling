@@ -7,10 +7,13 @@
  */
 export type DimensionUserAxis = "x" | "y" | "z";
 
-/** A size box of the selection: width runs along X, depth along Y, height and the lift above the plate along Z. */
-export function sizeDimensionAxis(axis: "width" | "depth" | "height" | "elevation"): DimensionUserAxis {
-  if (axis === "width") return "x";
-  if (axis === "depth") return "y";
+/**
+ * A size box of the selection: width runs along X, depth along Y, height and the lift above the plate along Z. On a body
+ * turned by 90° (`quarterTurned`) its width runs along Y and its depth along X (Discussion #3013).
+ */
+export function sizeDimensionAxis(axis: "width" | "depth" | "height" | "elevation", quarterTurned = false): DimensionUserAxis {
+  if (axis === "width") return quarterTurned ? "y" : "x";
+  if (axis === "depth") return quarterTurned ? "x" : "y";
   return "z";
 }
 

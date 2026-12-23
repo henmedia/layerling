@@ -176,4 +176,21 @@ describe("The picture frame in the settings panel", () => {
     expect(button(none)).toBeNull();
     expect(hint(none)).toBeUndefined();
   });
+
+  it("says at the three sizes on top that they only stretch the frame, openly once it is stretched (Discussion #2980)", () => {
+    const line = "The outside size of the whole frame.";
+    const lines = (panel: HTMLElement) => [...panel.querySelectorAll<HTMLElement>(".property-hint")].filter((hint) => hint.textContent?.startsWith(line));
+    const open = (panel: HTMLElement) => lines(panel).map((hint) => !hint.hidden);
+    const own = frame();
+    const panel = mount(own);
+    expect(lines(panel)[0].textContent).toContain("use “Picture width” and “Picture height” below");
+    expect(open(panel)).toEqual([false, false, false]);
+    // One line is enough: the first stretched size shows it, the others keep it behind their i.
+    expect(open(mount({ ...own, depth: own.depth! + 20 }))).toEqual([true, false, false]);
+    expect(open(mount({ ...own, width: own.width! + 20, height: own.height + 5 }))).toEqual([false, true, false]);
+    expect(open(mount({ ...own, height: own.height + 5 }))).toEqual([false, false, true]);
+    // Rounding is not a stretch, and neither is another picture size, which builds the frame anew.
+    expect(open(mount({ ...own, depth: own.depth! + 0.01 }))).toEqual([false, false, false]);
+    expect(open(mount(frame({ artWidth: 297, artHeight: 210, hangers: "two", edge: "waves" })))).toEqual([false, false, false]);
+  });
 });

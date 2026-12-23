@@ -242,9 +242,9 @@ export function TransformOverlay({
   const handleMeasureKey = (handle: TransformOverlayState["handles"][number]) => measureKeyForHandle(handle.kind, handle.key, box);
   // The field on the right that belongs to the number being typed beside the body (Discussion #2219).
   const editedFields = editingDimension
-    ? linkedFieldsForMeasure(editingDimension.axis)
+    ? linkedFieldsForMeasure(editingDimension.axis, box.sizeFields)
     : editingCorner
-      ? [...new Set(editingCorner.entries.flatMap((entry) => linkedFieldsForMeasure(entry.axis)))]
+      ? [...new Set(editingCorner.entries.flatMap((entry) => linkedFieldsForMeasure(entry.axis, box.sizeFields)))]
       : editingRotation
         ? linkedFieldsForRotateHandle(editingRotation.handleKey)
         : [];
@@ -479,12 +479,12 @@ export function TransformOverlay({
         <button
           key={`${mark.key}-label`}
           className={`${armed === mark.key ? "dimension-label armed" : "dimension-label"}${mark.handleKey === "inner-bore" ? " bore" : ""}`}
-          data-axis={sizeDimensionAxis(mark.axis)}
+          data-axis={sizeDimensionAxis(mark.axis, box.quarterTurned)}
           type="button"
           style={overlayPoint(keepVisible, mark.labelX, mark.labelY, mark.label, movedArrows)}
           disabled={(locked || sizeLocked) && mark.handleKey !== "inner-bore"}
           onPointerDown={(event) => event.stopPropagation()}
-          onPointerEnter={() => setLinkedFields("hover", mark.handleKey === "inner-bore" ? [] : linkedFieldsForMeasure(mark.axis))}
+          onPointerEnter={() => setLinkedFields("hover", mark.handleKey === "inner-bore" ? [] : linkedFieldsForMeasure(mark.axis, box.sizeFields))}
           onPointerLeave={() => setLinkedFields("hover", [])}
           onClick={() => { if (mark.handleKey !== "inner-bore" && accept(mark.key)) onBeginDimensionEdit(mark); }}
         >
@@ -498,14 +498,14 @@ export function TransformOverlay({
           <button
             key={`${mark.key}-pin`}
             className={pinned ? "dimension-pin pinned" : "dimension-pin"}
-            data-axis={sizeDimensionAxis(mark.axis)}
+            data-axis={sizeDimensionAxis(mark.axis, box.quarterTurned)}
             type="button"
             aria-pressed={pinned}
             title={pinned ? t("transform.unpinSize") : t("transform.pinSize")}
             aria-label={pinned ? t("transform.unpinSize") : t("transform.pinSize")}
             style={{ ...overlayPoint(keepVisible, mark.labelX, mark.labelY, mark.label, movedArrows), "--pin-shift": `${pinShiftPx(mark.label)}px` } as CSSProperties}
             onPointerDown={(event) => event.stopPropagation()}
-            onPointerEnter={() => setLinkedFields("hover", mark.handleKey === "inner-bore" ? [] : linkedFieldsForMeasure(mark.axis))}
+            onPointerEnter={() => setLinkedFields("hover", mark.handleKey === "inner-bore" ? [] : linkedFieldsForMeasure(mark.axis, box.sizeFields))}
             onPointerLeave={() => setLinkedFields("hover", [])}
             onClick={() => onTogglePin(pinAxis)}
           >
@@ -516,7 +516,7 @@ export function TransformOverlay({
       {editingDimension ? (
         <input
           className="dimension-input" autoComplete="off"
-          data-axis={sizeDimensionAxis(editingDimension.axis)}
+          data-axis={sizeDimensionAxis(editingDimension.axis, box.quarterTurned)}
           style={fieldPoint(editingDimension)}
           value={editingDimension.value}
           autoFocus
@@ -547,7 +547,7 @@ export function TransformOverlay({
           key={entry.key}
           className="dimension-input" autoComplete="off"
           data-corner-input="true"
-          data-axis={sizeDimensionAxis(entry.axis)}
+          data-axis={sizeDimensionAxis(entry.axis, box.quarterTurned)}
           style={fieldPoint(entry)}
           value={entry.value}
           autoFocus={index === 0}
@@ -620,7 +620,7 @@ export function TransformOverlay({
               return;
             }
             onHoverMeasure(handle.kind === "lift" ? null : handleMeasureKey(handle));
-            setLinkedFields("hover", linkedFieldsForHandle(handle.kind, handle.key, handle.className));
+            setLinkedFields("hover", linkedFieldsForHandle(handle.kind, handle.key, handle.className, box.sizeFields));
           }}
           onPointerLeave={() => {
             onHoverMeasure(null);
@@ -631,7 +631,7 @@ export function TransformOverlay({
               return;
             }
             onPinMeasure(handleMeasureKey(handle));
-            const fields = linkedFieldsForHandle(handle.kind, handle.key, handle.className);
+            const fields = linkedFieldsForHandle(handle.kind, handle.key, handle.className, box.sizeFields);
             setLinkedFields("drag", fields, true);
             // The lift arrow and a corner open their numbers beside the body on a click; the others hand it to the field.
             rememberHandlePress(event, handle.kind === "lift" || handle.className.split(/\s+/).includes("corner") ? [] : fields);

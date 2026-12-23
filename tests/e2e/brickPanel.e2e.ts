@@ -116,6 +116,28 @@ describe("the building brick in the settings panel", () => {
     expect(rowNamed(fence, "Width (studs)")).toBeTruthy();
   });
 
+  it("turns a gear's cross hole, by hand and by half a tooth, and offers it on no other brick (Discussion #2891)", () => {
+    const patches: Partial<WorkplaneShape>[] = [];
+    const { panel } = mount("brick-gearMedium", {}, (patch) => patches.push(patch));
+    expect(Number(field(panel, "Rotate axle hole").value)).toBe(0);
+    type(field(panel, "Rotate axle hole"), "10");
+    expect(patches.at(-1)).toMatchObject({ boreRotation: 10, brickType: "gear", brickLength: 3 });
+    const half = [...panel.querySelectorAll("button")].find((button) => button.textContent === "Half tooth (7.5°)")!;
+    act(() => half.click());
+    expect(patches.at(-1)).toMatchObject({ boreRotation: 7.5 });
+    act(() => root?.unmount());
+    // The half tooth follows the gear's size, and 0 turns the hole back.
+    const turned = mount("brick-gearLarge", { boreRotation: 7.5 }, (patch) => patches.push(patch)).panel;
+    expect([...turned.querySelectorAll("button")].some((button) => button.textContent === "Half tooth (4.5°)")).toBe(true);
+    type(field(turned, "Rotate axle hole"), "0");
+    expect(patches.at(-1)).toHaveProperty("boreRotation", undefined);
+    act(() => root?.unmount());
+    for (const id of ["brick", "brick-wheel", "brick-axleHole"]) {
+      expect(rowNamed(mount(id).panel, "Rotate axle hole"), id).toBeUndefined();
+      act(() => root?.unmount());
+    }
+  });
+
   it("offers no cross axle, pin, beam or crank, gives gutter and steps no studs, and warns a plate too narrow for axle holes", () => {
     const type = selectNamed(mount("brick").panel, "Type");
     const offered = [...(type?.options ?? [])].map((option) => option.value);

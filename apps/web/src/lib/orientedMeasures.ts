@@ -61,20 +61,22 @@ export function isPlainMeasure(field: { id: string; label: string }, labels: Rec
 
 /**
  * `fields` relabelled and put in the usual order by what each measure means now. `labels` holds the
- * wording of the three directions. Fields other than the three plain measures stay as they were.
+ * wording of the three directions. Fields other than the three plain measures stay as they were. A field may name the one
+ * measure of the body it sets in `measures`, where its id says another (a flat spring's length lies along its width).
  */
-export function withOrientedMeasures<T extends { id: string; label: string }>(
+export function withOrientedMeasures<T extends { id: string; label: string; measures?: readonly MeasureField[] }>(
   fields: readonly T[],
   oriented: OrientedMeasures,
   labels: Record<MeasureField, string>,
 ): T[] {
   if (oriented.kind !== "aligned") return [...fields];
   const isMeasure = (field: T) => isPlainMeasure(field, labels);
-  const relabelled = fields.map((field) => (isMeasure(field) ? { ...field, label: labels[oriented.meaning[field.id as MeasureField]] } : field));
+  const directionOf = (field: T) => oriented.meaning[field.measures?.[0] ?? (field.id as MeasureField)];
+  const relabelled = fields.map((field) => (isMeasure(field) ? { ...field, label: labels[directionOf(field)] } : field));
   // The measures take back the places they stood in, sorted among themselves.
   const sorted = relabelled
     .filter(isMeasure)
-    .sort((a, b) => FIELD_ORDER[oriented.meaning[a.id as MeasureField]] - FIELD_ORDER[oriented.meaning[b.id as MeasureField]]);
+    .sort((a, b) => FIELD_ORDER[directionOf(a)] - FIELD_ORDER[directionOf(b)]);
   let next = 0;
   return relabelled.map((field) => (isMeasure(field) ? sorted[next++] : field));
 }
@@ -83,9 +85,9 @@ export function withOrientedMeasures<T extends { id: string; label: string }>(
  * The directions of the scene a size field's measure runs in now (Discussion #2245): a handle in the view changes a
  * direction of the scene, and frames the field that holds it. A plain measure runs in one - on a body turned by right
  * angles the one it is named by there - and a Diameter across both of the round outline. A body turned some other way
- * keeps its own.
+ * keeps its own. `measures` names the body's own measures of a row whose id does not say them (Discussion #3013).
  */
-export function measureRuns(id: string, oriented: OrientedMeasures): MeasureField[] {
-  const own: MeasureField[] = id in OWN_AXES ? [id as MeasureField] : id === "diameter" || id === "outerDiameter" ? ["width", "length"] : [];
-  return oriented.kind === "aligned" ? own.map((field) => oriented.meaning[field]) : own;
+export function measureRuns(id: string, oriented: OrientedMeasures, measures?: readonly MeasureField[]): MeasureField[] {
+  const own: readonly MeasureField[] = measures ? measures : id in OWN_AXES ? [id as MeasureField] : id === "diameter" || id === "outerDiameter" ? ["width", "length"] : [];
+  return oriented.kind === "aligned" ? own.map((field) => oriented.meaning[field]) : [...own];
 }

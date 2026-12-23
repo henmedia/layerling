@@ -85,19 +85,22 @@ function stadium(x: number, y: number, width: number, length: number): [number, 
 }
 
 /**
- * Two frames for two pictures as they are drawn before the kernel has loaded: whole, side by side, in one list. Their box
- * is the finished frame's.
+ * Two frames for two pictures as they are drawn before the kernel has loaded: whole, side by side, in one list, the right
+ * one mirrored as in the finished frame. Their box is the finished frame's.
  */
 function besideEachOther(mesh: { positions: Float32Array; indices: Uint32Array }, shift: number) {
   const points = mesh.positions.length;
   const positions = new Float32Array(2 * points);
   for (let i = 0; i < points; i += 1) {
     positions[i] = mesh.positions[i] - (i % 3 ? 0 : shift);
-    positions[points + i] = mesh.positions[i] + (i % 3 ? 0 : shift);
+    positions[points + i] = i % 3 ? mesh.positions[i] : shift - mesh.positions[i];
   }
   const indices = new Uint32Array(2 * mesh.indices.length);
   indices.set(mesh.indices);
-  for (let i = 0; i < mesh.indices.length; i += 1) indices[mesh.indices.length + i] = mesh.indices[i] + points / 3;
+  // Mirrored triangles are wound the other way round, so they still face outwards.
+  for (let i = 0; i < mesh.indices.length; i += 3) {
+    indices.set([mesh.indices[i], mesh.indices[i + 2], mesh.indices[i + 1]].map((point) => point + points / 3), mesh.indices.length + i);
+  }
   return { positions, indices };
 }
 

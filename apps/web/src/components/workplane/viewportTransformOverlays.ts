@@ -15,6 +15,8 @@ import { arrowAnchorInView, insetArea, LIFT_ARROW_EDGE_MARGIN, LIFT_ARROW_NEAR_D
 import { freeWorkAreas } from "@/lib/visibleWorkArea";
 import { dimensionMarkNeedsScreenLayout, dimensionMarkScreenPush, isPointInsideTransformBounds, screenSpaceDimensionMark, rotateHandleArrow, rotationPlaneDirectionSign, transformBoundsIntersectClipVolume, transformOverlayScreenPoint, type DimensionMark, type RotationAxis, type RotationPlaneView, type TransformOverlayState } from "@/components/workplane/TransformOverlay";
 import { cuboidCorners, pointAlongAxes } from "@/lib/alignFrame";
+import { sizeDimensionAxis } from "@/lib/dimensionAxisColors";
+import { frameQuarterTurned, frameSizeFields } from "@/lib/frameDirections";
 import type { AlignAxis, AlignHandleStatus, AlignTarget, MeasurementAccuracy, WorkplaneShape } from "@/types/layerling";
 import { outwardFaceNormal } from "@/lib/layFlat";
 import { CORNER_SIGNS, DEFAULT_ROUNDED_BOX_CORNER_FILLET, DEFAULT_ROUNDED_BOX_TOP_BOTTOM_FILLET, normalizeCornerFillets, normalizeEndFillets } from "@/lib/roundedBoxGeometry";
@@ -857,15 +859,19 @@ export function syncTransformOverlay(
     z: makePlaneView(zFaceCenter, turnX, turnY, turnZ),
   };
 
+  // The side handles carry the colour of the direction they pull in, as the arrows beside them have it (Discussion #3013).
+  const quarterTurned = frameQuarterTurned(frame, moveWorkplane ?? activeWorkplane);
+  const widthColour = sizeDimensionAxis("width", quarterTurned);
+  const depthColour = sizeDimensionAxis("depth", quarterTurned);
   const handles = [
     { point: bottom.nearLeft, handle: { key: "near-left", className: "corner", kind: "scale" as const, x: bottom.nearLeft.x, y: bottom.nearLeft.y, title: t("transform.resize") } },
     { point: bottom.nearRight, handle: { key: "near-right", className: "corner", kind: "scale" as const, x: bottom.nearRight.x, y: bottom.nearRight.y, title: t("transform.resize") } },
     { point: bottom.farRight, handle: { key: "far-right", className: "corner", kind: "scale" as const, x: bottom.farRight.x, y: bottom.farRight.y, title: t("transform.resize") } },
     { point: bottom.farLeft, handle: { key: "far-left", className: "corner", kind: "scale" as const, x: bottom.farLeft.x, y: bottom.farLeft.y, title: t("transform.resize") } },
-    { point: mid.near, handle: { key: "near-mid", className: "edge dark axis-y", kind: "scale" as const, x: mid.near.x, y: mid.near.y, title: t("transform.resize") } },
-    { point: mid.right, handle: { key: "right-mid", className: "edge dark axis-x", kind: "scale" as const, x: mid.right.x, y: mid.right.y, title: t("transform.resize") } },
-    { point: mid.far, handle: { key: "far-mid", className: "edge dark axis-y", kind: "scale" as const, x: mid.far.x, y: mid.far.y, title: t("transform.resize") } },
-    { point: mid.left, handle: { key: "left-mid", className: "edge dark axis-x", kind: "scale" as const, x: mid.left.x, y: mid.left.y, title: t("transform.resize") } },
+    { point: mid.near, handle: { key: "near-mid", className: `edge dark axis-${depthColour}`, kind: "scale" as const, x: mid.near.x, y: mid.near.y, title: t("transform.resize") } },
+    { point: mid.right, handle: { key: "right-mid", className: `edge dark axis-${widthColour}`, kind: "scale" as const, x: mid.right.x, y: mid.right.y, title: t("transform.resize") } },
+    { point: mid.far, handle: { key: "far-mid", className: `edge dark axis-${depthColour}`, kind: "scale" as const, x: mid.far.x, y: mid.far.y, title: t("transform.resize") } },
+    { point: mid.left, handle: { key: "left-mid", className: `edge dark axis-${widthColour}`, kind: "scale" as const, x: mid.left.x, y: mid.left.y, title: t("transform.resize") } },
     { point: heightPoint, handle: { key: heightHandleKey, className: "height-top axis-z", kind: "height" as const, x: heightPoint.x, y: heightPoint.y, title: t("transform.height") } },
     { point: slopePoint, handle: { key: "slope-end", className: "height-top slope-end", kind: "height" as const, x: slopePoint.x, y: slopePoint.y, title: t("transform.slope") } },
     { point: narrowPoint, handle: { key: "narrow-end", className: "height-top slope-end", kind: "height" as const, x: narrowPoint.x, y: narrowPoint.y, title: t("transform.narrow") } },
@@ -1005,6 +1011,8 @@ export function syncTransformOverlay(
     slideHandles,
     arrowPlace: { shift: { x: arrowShift.x, y: arrowShift.y, z: arrowShift.z }, liftOffset: liftArrowOffset, near: heldArrows ? heldArrows.near : liftArrowOffset < liftOffset },
     dimensions: dimensionMarks,
+    sizeFields: frameSizeFields(frame),
+    quarterTurned,
     alwaysVisibleDimensionKeys,
     pinnedDimensionKeys,
     boreMark: boreMarkClearOfChrome(
@@ -1117,7 +1125,7 @@ function boreMarkClearOfChrome(
  * to. A part inside a closed group carries the ids from the group down to it (Discussion #2464), and the overall size of
  * several bodies their ids.
  */
-export type PinnedSizeMark = DimensionMark & { shapeId: string; pinAxis: PinnedSizeAxis; partPath?: string[]; selectionIds?: string[]; selectionKey?: string };
+export type PinnedSizeMark = DimensionMark & { shapeId: string; pinAxis: PinnedSizeAxis; quarterTurned?: boolean; partPath?: string[]; selectionIds?: string[]; selectionKey?: string };
 
 export type PinnedSizeOverlayState = { width: number; height: number; marks: PinnedSizeMark[] };
 
@@ -1193,14 +1201,15 @@ export function computePinnedSizeOverlay(
     // camera sees, top or bottom, where its outline shows, not on the plate deep down (Discussion #2464).
     const footprintY = owner.partPath ? (cameraView.dot(frame.yAxis.clone().normalize()) >= 0 ? frame.max.y : frame.min.y) : workplaneFootprintY(frame, workplane);
     const circular = !frame.lying && Boolean(frame.singleShape && keepsRoundFootprint(frame.singleShape));
+    const quarterTurned = frameQuarterTurned(frame, workplane);
     const add = (pinAxis: Exclude<PinnedSizeAxis, "inner">, label: number, from: THREE.Vector3, to: THREE.Vector3, outward: THREE.Vector3) => {
       const mark = makeDimensionMark(`${key}-${pinAxis}`, `pinned-${pinAxis}`, pinAxis, formatMeasure(label, accuracy), from, to, outward, project);
-      if ([mark.labelX, mark.labelY].every(Number.isFinite)) marks.push({ ...mark, ...owner, pinAxis });
+      if ([mark.labelX, mark.labelY].every(Number.isFinite)) marks.push({ ...mark, ...owner, pinAxis, quarterTurned });
     };
     for (const axis of axes) {
       if (axis === "inner") {
         const bore = frame.singleShape ? boreDimensionMark(`${key}-inner`, frame.singleShape, frame, accuracy, state.camera.position, { x: 1, z: nearSide ? -1 : 1 }, project) : null;
-        if (bore) marks.push({ ...bore, ...owner, pinAxis: "inner" });
+        if (bore) marks.push({ ...bore, ...owner, pinAxis: "inner", quarterTurned });
       } else if (axis === "width") {
         const z = nearSide ? frame.max.z : frame.min.z;
         add("width", frame.width, framePoint(frame, frame.min.x, footprintY, z), framePoint(frame, frame.max.x, footprintY, z), zAxis.clone().multiplyScalar(nearSide ? 1 : -1));

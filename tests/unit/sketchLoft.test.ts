@@ -42,6 +42,9 @@ describe("loft between two sketches", () => {
     expect(canSketchLoft([sketch("a", 0), sketch("b", 10, 2, { hole: true })])).toBe(false);
     const tipped = sketchLoftPair([sketch("a", 0), sketch("b", 10, 2, { rotationX: 90 })]);
     expect(tipped.ok).toBe(false);
+    // A small tilt counts either way round, what many turns leave over does not (#3012).
+    for (const rotationX of [0.3, 359.7]) expect(canSketchLoft([sketch("a", 0), sketch("b", 10, 2, { rotationX })])).toBe(false);
+    for (const rotationX of [0.06, 359.94]) expect(canSketchLoft([sketch("a", 0), sketch("b", 10, 2, { rotationX })])).toBe(true);
     // Turned about the vertical is fine.
     expect(canSketchLoft([sketch("a", 0), sketch("b", 10, 2, { rotation: 45 })])).toBe(true);
   });
