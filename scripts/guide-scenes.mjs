@@ -106,8 +106,9 @@ export const scenes = {
 
   async "editor-overview"(ctx) {
     await freshEditor(ctx);
-    const { box } = await sampleParts(ctx);
-    await select(ctx, [box]);
+    // The cylinder: the caption speaks of its diameter and height.
+    const { cylinder } = await sampleParts(ctx);
+    await select(ctx, [cylinder]);
     await quiet(ctx);
     await ctx.shot("editor-overview");
   },
@@ -184,9 +185,15 @@ export const scenes = {
     await freshEditor(ctx);
     const box = await create(ctx, { kind: "box", x: 0, z: 0, width: 44, depth: 44, height: 30, color: GREEN });
     await select(ctx, [box]);
-    await ctx.click(ctx.t("editor.tool.hollow"));
-    await ctx.wait(1200);
-    await ctx.shot("hollow-panel");
+    // A taller window: the wall, the open sides and the inner edges, which the caption names, in one picture.
+    await ctx.setViewportSize(ctx.WIDTH, 1180);
+    try {
+      await ctx.click(ctx.t("editor.tool.hollow"));
+      await ctx.wait(3000);
+      await ctx.shot("hollow-panel");
+    } finally {
+      await ctx.setViewportSize(ctx.WIDTH, ctx.HEIGHT);
+    }
   },
 
   async "hollow-result"(ctx) {
@@ -294,8 +301,10 @@ export const scenes = {
     const hole = await create(ctx, { kind: "cylinder", x: 0, z: 0, width: 14, depth: 14, height: 30, name: ctx.language === "de" ? "Bohrung" : "Bore", color: ORANGE });
     await ctx.mcp("update_object", { id: hole, hole: true });
     await create(ctx, { kind: "sphere", x: 45, z: 5, width: 20, depth: 20, height: 20, color: GREEN });
-    await ctx.mcp("group_objects", { ids: [box, hole] });
+    const grouped = await ctx.mcp("group_objects", { ids: [box, hole] });
     await ctx.wait(2500);
+    // The caption calls the group by the name a new group has, not by its first part's.
+    await ctx.mcp("update_object", { id: grouped.object?.id ?? grouped.id, name: ctx.t("shape.group") });
     await ctx.click(ctx.t("editor.tool.showOutliner"));
     await ctx.wait(1000);
     await ctx.shot("object-list");
@@ -433,9 +442,10 @@ scenes["sketch"] = async (ctx) => {
 // object with the threshold lowered for its light wall, the tree cut away with the magnetic lasso, the eight window
 // panes picked as holes; then the house as a body. Points are given in the picture's 1254-pixel original.
 const TRACE_HOUSE = readFileSync(new URL("./guide-assets/trace-house.webp", import.meta.url)).toString("base64");
+// Round the tree well outside its edge: drawn along it, a thin strip of the tree stayed standing.
 const TRACE_HOUSE_LASSO = [
-  [441, 414], [446, 340], [432, 262], [395, 190], [330, 140], [255, 130], [180, 152], [112, 222], [54, 330], [31, 450],
-  [38, 580], [78, 690], [128, 768], [188, 812], [200, 818], [196, 866], [193, 930], [194, 998], [226, 998], [229, 950],
+  [441, 414], [446, 340], [478, 223], [432, 138], [353, 79], [262, 67], [170, 93], [87, 176], [16, 303], [6, 445],
+  [6, 598], [46, 728], [107, 820], [188, 812], [200, 818], [196, 866], [193, 930], [194, 998], [226, 998], [229, 950],
   [236, 922], [270, 920], [274, 800], [274, 684], [222, 680], [172, 676], [166, 660], [250, 586], [340, 503], [441, 414],
 ];
 const TRACE_HOUSE_PANES = [[355, 733], [455, 733], [355, 830], [455, 830], [810, 733], [910, 733], [810, 830], [910, 830]];
@@ -714,7 +724,24 @@ scenes["settings-appearance"] = async (ctx) => {
   await ctx.click(ctx.t("workspace.appearance"), "button, [role=tab]");
   await ctx.wait(800);
   await switchEdgeLinesOn(ctx);
-  await ctx.shot("settings-appearance");
+  // Down to what the caption names: the colours of the light theme and the switch for the edge lines.
+  // The window is always 650 px high, too little for all three in languages with longer texts: for this picture it is taller.
+  await ctx.setViewportSize(ctx.WIDTH, 1180);
+  try {
+    await ctx.evaluate(`document.querySelector(".workspace-modal-card").style.height = "740px"; true`);
+    await ctx.wait(800);
+    const row = await ctx.evaluate(`(() => {
+      const wanted = ${JSON.stringify(ctx.t("workspace.backgroundColor"))};
+      const name = [...document.querySelectorAll(".workspace-modal-body *")].find((element) => element.children.length === 0 && element.textContent.trim() === wanted);
+      name?.scrollIntoView({ block: "start" });
+      return Boolean(name);
+    })()`);
+    if (!row) throw new Error("Background colour not found");
+    await ctx.wait(800);
+    await ctx.shot("settings-appearance");
+  } finally {
+    await ctx.setViewportSize(ctx.WIDTH, ctx.HEIGHT);
+  }
 };
 
 scenes["edge-lines"] = async (ctx) => {
