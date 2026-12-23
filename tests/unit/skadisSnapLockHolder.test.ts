@@ -12,7 +12,10 @@ import {
   skadisCupPlateWidth,
   skadisDepthForHolder,
   skadisDividerPlan,
+  skadisHasLabel,
   skadisHasSnapLock,
+  skadisHolderDepth,
+  skadisLabelPlan,
   skadisLayout,
   skadisNotches,
   skadisSnapLockPlan,
@@ -168,6 +171,94 @@ describe("the snap lock on the Nordic Box and Cup (Discussion #2921)", () => {
       }
     }
     expect(skadisCupPlateWidth(60, 0.2)).toBeCloseTo(49.6, 6);
+  });
+
+  /** What is missing of the skin before every tongue's room, over the whole width of its cuts and the back's height; and of the tongue. */
+  function missing(options: SkadisGeometryOptions) {
+    const lock = skadisSnapLockPlan(options)!;
+    const body = solid(createSkadisGeometry(options));
+    const half = (options.skadisPart === "cup" ? skadisCupPlateWidth(options.width, options.skadisClearance, true) : options.width) / 2;
+    const gone = (x0: number, x1: number, y0: number, y1: number, z0: number, z1: number) => {
+      const box = runtime.Manifold.cube([x1 - x0, y1 - y0, z1 - z0]).translate([x0, y0, lock.plateBack + z0]);
+      return box.volume() - body.intersect(box).volume();
+    };
+    return {
+      skin: Math.max(...lock.tongues.map(({ x, left, right }) => gone(Math.max(x - left.cut, -half), Math.min(x + right.cut, half), 0.01, options.height - 0.01, MIN_SKADIS_SNAP_PLATE - 1.095, MIN_SKADIS_SNAP_PLATE - 0.005))),
+      tongue: Math.max(...lock.tongues.map(({ x }) => gone(x - 4, x + 4, lock.split + 0.65, options.height - 1, 0.01, 1.19))),
+      parts: body.decompose().length,
+    };
+  }
+  /** The shape as the editor holds it, with this much room from the back to the front. */
+  const held = (kind: "bin" | "cup", { holder, ...options }: Options) => canonicalizeShape({ kind: "skadis", id: "p", x: 0, z: 0, elevation: 0, ...part(kind, { holder, ...options }) } as unknown as WorkplaneShape) as SkadisGeometryOptions & WorkplaneShape;
+
+  it("keeps the skin before the tongue whole behind a front notch on a shallow box or cup (PR #2984)", () => {
+    for (const kind of ["bin", "cup"] as const) for (const holder of [5, 5.4, 6, 6.5, 7, 7.9, 9]) for (const skadisWall of [0.8, 1.2, 2.2]) {
+      const shape = held(kind, { width: 30, height: 40, holder, skadisWall, skadisNotchFront: true });
+      const found = missing(shape);
+      const label = `${kind} ${holder} wall ${skadisWall}`;
+      expect(found.skin, label).toBeLessThan(0.01);
+      expect(found.tongue, label).toBeLessThan(0.01);
+      expect(found.parts, label).toBe(1);
+      // The outside stays: the notch gives way, not the size.
+      expect(skadisHolderDepth(shape.depth!, 0.2)).toBeCloseTo(holder, 9);
+    }
+  });
+
+  it("leaves a shallow cup without the lock its notch from the middle", () => {
+    // Its 3 mm back reaches past the middle: cut from there on, a saved cup would come out changed.
+    const cup = part("cup", { width: 30, height: 40, holder: 5, skadisWall: 0.8, skadisNotchFront: true, skadisSnapLock: undefined });
+    const back = solid(createSkadisGeometry(cup)).intersect(runtime.Manifold.cube([4, 4, 0.4]).translate([-2, 34, cup.depth! / 2 - 5 + 2.55]));
+    expect(back.volume()).toBeLessThan(1e-3);
+  });
+
+  it("makes a shallow box with a label holder as deep as the tongue needs, and only that one", () => {
+    for (const skadisLabelThickness of [undefined, 0.3, 1, 3]) for (const holder of [5, 6.5, 8, 8.5, 9, 12]) for (const skadisCornerRadius of [0, 4, 20]) {
+      const options = { width: 60, height: 40, holder, skadisLabel: true, skadisLabelThickness, skadisCornerRadius };
+      const shape = held("bin", options);
+      const label = JSON.stringify(options);
+      const wanted = skadisHasLabel(shape) ? Math.max(holder, MIN_SKADIS_SNAP_PLATE + skadisLabelPlan(shape).reach) : holder;
+      const depth = skadisHolderDepth(shape.depth!, 0.2);
+      expect(depth, label).toBeCloseTo(wanted, 9);
+      expect(canonicalizeShape(shape).depth, label).toBe(shape.depth);
+      const found = missing(shape);
+      expect(found.skin, label).toBeLessThan(0.01);
+      expect(found.tongue, label).toBeLessThan(0.01);
+      expect(found.parts, label).toBe(1);
+      const box = solid(createSkadisGeometry(shape)).boundingBox();
+      expect(box.max[2] - box.min[2], label).toBeCloseTo(shape.depth!, 3);
+      // Without the lock it stays as shallow as it is.
+      expect(skadisHolderDepth(held("bin", { ...options, skadisSnapLock: undefined }).depth!, 0.2), label).toBeCloseTo(holder, 9);
+    }
+    // Too low for the lock and for a label holder, it grows once: higher, and with that deep enough for the holder.
+    const low = held("bin", { width: 60, height: 14, holder: 5, skadisLabel: true });
+    expect([low.height, skadisHolderDepth(low.depth!, 0.2)]).toEqual([MIN_SKADIS_SNAP_HEIGHT, expect.closeTo(MIN_SKADIS_SNAP_PLATE + 2.6, 9)]);
+    expect(canonicalizeShape(low).depth).toBe(low.depth);
+    // A thick wall keeps enough before the tongue at any of these depths.
+    expect(skadisHolderDepth(held("bin", { holder: 9, skadisWall: 8, skadisLabel: true }).depth!, 0.2)).toBeCloseTo(9, 9);
+    // Over MCP and new from the library as well.
+    const shallow = held("bin", { holder: 5, skadisLabel: true, skadisSnapLock: undefined });
+    expect(skadisHolderDepth(mcpSkadisSnapLockPatch(shallow, { skadisSnapLock: true }).depth!, 0.2)).toBeCloseTo(6.6, 9);
+    const locked = held("bin", { holder: 5, skadisLabel: undefined });
+    expect(skadisHolderDepth(mcpSkadisSnapLockPatch(locked, { skadisLabel: true, skadisLabelThickness: 3 }).depth!, 0.2)).toBeCloseTo(8.6, 9);
+    const made = makeShapeFromAsset(libraryShapeAssets.find((entry) => entry.id === "skadisBin")!, { x: 0, z: 0 }, { skadisSnapLock: true, skadisLabel: true, skadisLabelThickness: 3, depth: skadisDepthForHolder(5, 0.2) });
+    expect(skadisHolderDepth(made.depth!, made.skadisClearance)).toBeCloseTo(8.6, 9);
+  });
+
+  it("keeps the wall as thick round the front corners as beside them", () => {
+    // The thicker back shortens the room, which held its corners to a smaller radius than the wall's: 0.14 mm were left.
+    for (const holder of [6, 8, 11, 18]) for (const skadisDividersZ of [undefined, 1]) for (const skadisDividerInsert of [undefined, true]) {
+      const shape = held("bin", { width: 60, holder, skadisWall: 1.2, skadisCornerRadius: 12, skadisDividersZ, skadisDividerInsert });
+      const label = `${holder} ${skadisDividersZ} ${skadisDividerInsert}`;
+      const body = solid(createSkadisGeometry(shape));
+      const bin = body.decompose().sort((a, b) => a.boundingBox().min[2] - b.boundingBox().min[2])[0];
+      // A plan of the box just over its floor, less what lies behind the skin (the front is at -y after the turn).
+      const plan = bin.rotate([90, 0, 0]).slice(2.2);
+      const front = runtime.CrossSection.square([200, 200]).translate([-100, -(skadisSnapLockPlan(shape)!.plateBack + MIN_SKADIS_SNAP_PLATE + 0.01) - 200]);
+      const outside = plan.intersect(front.translate([0, 4])).hull();
+      const room = outside.subtract(plan).intersect(front);
+      expect(room.subtract(outside.offset(-1.2 * 0.97, "Round", 2, 96)).area(), label).toBeLessThan(0.02);
+      expect(body.decompose().length, label).toBe(skadisDividerPlan(shape)?.insert ? 2 : 1);
+    }
   });
 
   it("draws the plain cup as before while the kernel loads", () => {

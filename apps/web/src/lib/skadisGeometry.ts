@@ -1814,7 +1814,7 @@ export function normalizeSkadisDividerThickness(value?: number) {
   return clamp(Number.isFinite(value) ? (value as number) : DEFAULT_SKADIS_DIVIDER_THICKNESS, MIN_SKADIS_DIVIDER_THICKNESS, MAX_SKADIS_DIVIDER_THICKNESS);
 }
 
-type SkadisDividerOptions = Pick<SkadisGeometryOptions, "width" | "height" | "depth" | "skadisPart" | "skadisWall" | "skadisFloor" | "skadisCornerRadius" | "skadisClearance" | "skadisLabel" | "skadisLabelWidth" | "skadisLabelHeight" | "skadisLabelThickness" | "skadisDividersX" | "skadisDividersZ" | "skadisDividerThickness" | "skadisDividerHeight" | "skadisDividerInsert">;
+type SkadisDividerOptions = Pick<SkadisGeometryOptions, "width" | "height" | "depth" | "skadisPart" | "skadisWall" | "skadisFloor" | "skadisCornerRadius" | "skadisClearance" | "skadisSnapLock" | "skadisLabel" | "skadisLabelWidth" | "skadisLabelHeight" | "skadisLabelThickness" | "skadisDividersX" | "skadisDividersZ" | "skadisDividerThickness" | "skadisDividerHeight" | "skadisDividerInsert">;
 
 export type SkadisDividerPlan = {
   /** The room the dividers stand in, in the floor plane: x across, z from the back to the front, and its rounded front corners. */
@@ -1930,6 +1930,17 @@ function roundedRectangle(x0: number, y0: number, x1: number, y1: number, radii:
   return ring;
 }
 
+/** The part of a convex ring at or above y = `from`. */
+function ringFrom(ring: Ring, from: number): Ring {
+  const kept: Ring = [];
+  ring.forEach(([x, y], index) => {
+    const [nx, ny] = ring[(index + 1) % ring.length];
+    if (y >= from) kept.push([x, y]);
+    if ((y > from && ny < from) || (y < from && ny > from)) kept.push([x + ((nx - x) * (from - y)) / (ny - y), from]);
+  });
+  return kept;
+}
+
 /** An ellipse round (cx, cy), counter-clockwise. */
 function ellipse(cx: number, cy: number, rx: number, ry: number, steps = 96): Ring {
   return Array.from({ length: steps }, (_, step) => {
@@ -1988,8 +1999,16 @@ function skadisPartPlan(options: SkadisGeometryOptions) {
   const height = fixed ? fixed.height : Math.max(minimum.height, rawHeight);
   const gap = normalizeSkadisClearance(options.skadisClearance);
   const floor = Math.min(normalizeSkadisFloor(options.skadisFloor, part), Math.max(0, height - 1));
-  const corner = normalizeSkadisCornerRadius(options.skadisCornerRadius);
-  const holder = skadisHolderDepth(rawDepth, gap);
+  let corner = normalizeSkadisCornerRadius(options.skadisCornerRadius);
+  let holder = skadisHolderDepth(rawDepth, gap);
+  if (snapLock && part === "bin") {
+    // A label holder moves the bin's front wall back; the tongue, its room and the skin before it still fit behind it.
+    const sized = { ...options, width, height };
+    const reach = skadisHasLabel(sized) ? skadisLabelPlan(sized).reach : 0;
+    holder = Math.max(holder, MIN_SKADIS_SNAP_PLATE + reach);
+    // The front corners of a shallow bin (held to half its depth) end before that back, or they would thin the skin.
+    corner = Math.min(corner, Math.max(holder - reach - MIN_SKADIS_SNAP_PLATE, (holder - reach) / 2 >= MIN_SKADIS_SNAP_PLATE ? corner : 0));
+  }
   // The board is as deep as it is built, the board and the bosses behind it: without screw holes (no bosses) or past
   // the bosses' greatest length its depth was the box's, and the board stood off its middle, turning and mirroring
   // round the wrong point (Antigravity round 34). With screw holes inside the bosses' reach it is the same as before.
@@ -2331,10 +2350,23 @@ function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptio
   // The snap lock's tongues, cut into the finished back.
   const lock = skadisSnapLockPlan(options);
   const locked = (body: Solid) => (lock ? snapLockSolid(runtime, body, lock, keep) : body);
+  // The ring inside the bin's walls. The snap lock's thicker back makes the room shorter than the outside, which would hold
+  // its front corners to a smaller radius than the wall round them and thin the wall there: drawn as deep as without the
+  // lock and ended at the back, they stay concentric. Where both radii are the same the ring is the plain one.
+  const deeper = plan.snapLock ? back - wall : 0;
+  const roomRing = (x0: number, z0: number, x1: number, z1: number, radius: number): Ring => {
+    const held = (from: number) => clamp(radius, 0, Math.max(0, Math.min(x1 - x0, z1 - from) / 2 - 1e-3));
+    if (held(z0 - deeper) <= held(z0) + 1e-9) return roundedRectangle(x0, z0, x1, z1, [0, 0, radius, radius]);
+    return ringFrom(roundedRectangle(x0, z0 - deeper, x1, z1, [0, 0, radius, radius]), z0);
+  };
   // The grip notches, cut from the rim down through their wall from inside the holder.
   const notchCuts = (front: number, middle: number) => skadisNotches(options).map((notch) => {
     const ring = (from: number) => roundedRectangle(from - notch.width / 2, height - notch.depth, from + notch.width / 2, height + notch.width + 1, [notch.radius, notch.radius, 0, 0]);
-    if (notch.side === "front") return keep(keep(Manifold.extrude([ring(notch.centre)], front + 1 - middle)).translate([0, 0, middle]));
+    if (notch.side === "front") {
+      // On a shallow part the middle lies in the snap lock's back, whose skin the cut would open.
+      const from = plan.snapLock ? Math.max(middle, plateBack + back) : middle;
+      return keep(keep(Manifold.extrude([ring(notch.centre)], front + 1 - from)).translate([0, 0, from]));
+    }
     // Drawn in (-z, y) and turned so that it runs along x: from the middle out through the left or right wall.
     const along = keep(keep(Manifold.extrude([ring(-notch.centre)], width / 2 + 1)).rotate([0, 90, 0]));
     return notch.side === "right" ? along : keep(along.translate([-(width / 2 + 1), 0, 0]));
@@ -2453,7 +2485,7 @@ function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptio
     let body = standing(outline, 0, height);
     if (width - 2 * wall >= 0.5 && face - plateBack - back - wall >= 0.5) {
       const innerCorner = Math.max(0, corner - wall);
-      const inner = roundedRectangle(-width / 2 + wall, plateBack + back, width / 2 - wall, face - wall, [0, 0, innerCorner, innerCorner]);
+      const inner = roomRing(-width / 2 + wall, plateBack + back, width / 2 - wall, face - wall, innerCorner);
       body = keep(body.subtract(standing(inner, plan.floor, height + 1)));
       const cuts = notchCuts(face, (plateBack + face) / 2);
       if (cuts.length > 0) body = keep(body.subtract(keep(Manifold.union(cuts))));
@@ -2471,13 +2503,13 @@ function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptio
       const walls = skadisDividerBoxes(dividers, dividers.thickness).map(cube);
       // Cut to the room they stand in, reaching half a wall into it, so that they join the wall and follow its corners.
       const grow = dividers.insert ? dividers.insert.wall / 2 : wall / 2;
-      const room = standing(roundedRectangle(dividers.x0 - grow, dividers.z0 - grow, dividers.x1 + grow, dividers.z1 + grow, [0, 0, dividers.corner + grow, dividers.corner + grow]), dividers.bottom - 0.02, dividers.top);
+      const room = standing(roomRing(dividers.x0 - grow, dividers.z0 - grow, dividers.x1 + grow, dividers.z1 + grow, dividers.corner + grow), dividers.bottom - 0.02, dividers.top);
       const standingWalls = walls.length > 0 ? keep(keep(Manifold.union(walls)).intersect(room)) : null;
       if (dividers.insert) {
         const own = dividers.insert;
         const floor = Math.max(plan.floor, 0) + SKADIS_INSERT_LIFT;
-        const outer = roundedRectangle(own.x0, own.z0, own.x1, own.z1, [0, 0, own.corner, own.corner]);
-        const innerRing = roundedRectangle(own.x0 + own.wall, own.z0 + own.wall, own.x1 - own.wall, own.z1 - own.wall, [0, 0, dividers.corner, dividers.corner]);
+        const outer = roomRing(own.x0, own.z0, own.x1, own.z1, own.corner);
+        const innerRing = roomRing(own.x0 + own.wall, own.z0 + own.wall, own.x1 - own.wall, own.z1 - own.wall, dividers.corner);
         // The plate and the insert's wall up to the dividers' top, hollowed above the plate.
         const tray = keep(standing(outer, floor, dividers.top).subtract(standing(innerRing, dividers.bottom, dividers.top + 1)));
         insert = standingWalls ? keep(Manifold.union([tray, standingWalls])) : tray;
@@ -2487,7 +2519,7 @@ function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptio
       } else if (standingWalls) {
         body = keep(Manifold.union([body, standingWalls]));
         // The dividers' ends in the wall are taken out of a notch again; inside the bin they stay whole.
-        const band = notchBand(roundedRectangle(-width / 2 + wall, plateBack + back, width / 2 - wall, face - wall, [0, 0, Math.max(0, corner - wall), Math.max(0, corner - wall)]));
+        const band = notchBand(roomRing(-width / 2 + wall, plateBack + back, width / 2 - wall, face - wall, Math.max(0, corner - wall)));
         if (band) body = keep(body.subtract(band));
       }
     }

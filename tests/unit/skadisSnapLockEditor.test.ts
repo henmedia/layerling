@@ -171,6 +171,21 @@ describe("the Nordic Hook's snap lock in the editor (Discussion #2921)", () => {
     expect(narrow.x - shapeWidth(narrow) / 2).toBeCloseTo(-30, 6);
   });
 
+  it("a shallow box with a label holder grows with the switch, and a handle stops at that depth", () => {
+    const box = (patch: Partial<WorkplaneShape>) => hook({ skadisPart: "bin", skadisWall: 1, skadisFloor: 2, width: 60, height: 40, depth: skadisDepthForHolder(5, 0.2), skadisLabel: true, ...patch });
+    const least = skadisDepthForHolder(6.6, 0.2);
+    const { host: container, onUpdate } = inspector(box({}));
+    act(() => field(container, MESSAGES_EN["prop.skadisSnapLock"]).click());
+    expect(onUpdate.mock.calls[0][0].depth).toBeCloseTo(least, 9);
+    const deep = box({ depth: skadisDepthForHolder(40, 0.2), skadisSnapLock: true });
+    for (const [side, by, sign] of [["near", -40, 1], ["far", 40, -1]] as const) {
+      const near = pull(deep, side, [0, 0, by]);
+      expect(shapeDepth(near), side).toBeCloseTo(least, 6);
+      // The side that is not pulled stays where it was.
+      expect(near.z - (sign * shapeDepth(near)) / 2, side).toBeCloseTo((-sign * shapeDepth(deep)) / 2, 6);
+    }
+  });
+
   it("over MCP the lock takes the size it needs along, and a lying hook keeps its lowest point", () => {
     const least = { width: MIN_SKADIS_SNAP_WIDTH, height: MIN_SKADIS_SNAP_HEIGHT, depth: skadisDepthForPlate(MIN_SKADIS_SNAP_PLATE, 0.2) };
     const small = hook({ width: 6, height: 14, depth: skadisDepthForPlate(1, 0.2), size: 14 });

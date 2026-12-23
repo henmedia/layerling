@@ -2315,6 +2315,11 @@ export function makeShapeFromAsset(
       skadisArm: customization.skadisArm,
       skadisPart,
       skadisWall: customization.skadisWall,
+      skadisCornerRadius: customization.skadisCornerRadius,
+      skadisLabel: customization.skadisLabel,
+      skadisLabelWidth: customization.skadisLabelWidth,
+      skadisLabelHeight: customization.skadisLabelHeight,
+      skadisLabelThickness: customization.skadisLabelThickness,
       skadisSnapLock: true,
     })
     : null;

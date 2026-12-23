@@ -47,7 +47,11 @@ function isParametricJoiner(shape: WorkplaneShape) {
  * a size that was put back and the joiner slid or rose off the plate (Antigravity round 33).
  */
 function leastOwnSizes(shape: WorkplaneShape): { width: number; height: number; depth: number } | null {
-  if (skadisHasSnapLock(shape) && isParametricClampedSkadis(shape)) return skadisSnapLockBox({ ...shape, width: 0, height: 0, depth: 0 });
+  if (skadisHasSnapLock(shape) && isParametricClampedSkadis(shape)) {
+    // The least depth is that of the box as it stands: a label holder needs more, and there is one only where it has room.
+    const { width, height } = skadisSnapLockBox({ ...shape, width: 0, height: 0, depth: 0 });
+    return { width, height, depth: skadisSnapLockBox({ ...shape, width: shapeWidth(shape), depth: 0 }).depth };
+  }
   if (!isParametricJoiner(shape)) return null;
   if (normalizeSkadisPart(shape.skadisPart) === "edgeJoiner") {
     return { width: MIN_SKADIS_EDGE_JOINER_WIDTH, height: MIN_SKADIS_EDGE_JOINER_HEIGHT, depth: skadisEdgeJoinerDepth(MIN_SKADIS_JOINER_PLATE, shape.skadisBoard, shape.skadisClearance) };
