@@ -67,12 +67,12 @@ describe("Escape on a menu leaves the editor alone (round 24, point 8)", () => {
     const toolbar = readFileSync("apps/web/src/components/workplane/SecondaryToolbar.tsx", "utf8");
     const shapesPanel = toolbar.slice(toolbar.indexOf("if (!shapesOpen) return;"), toolbar.indexOf("if (!visibilityOpen) return;"));
     expect(shapesPanel).toContain("markEscapeHandled(event)");
-    expect(shapesPanel).toContain("escapeWasHandled(event) || modalHoldsKeys()");
+    expect(shapesPanel).toContain("escapeWasHandled(event) || editorKeysHeld()");
     expect(shapesPanel).toContain('document.addEventListener("keydown", closeOnEscape)');
     const simplify = readFileSync("apps/web/src/components/workplane/MeshSimplifyPanel.tsx", "utf8");
     const listener = simplify.slice(simplify.indexOf("const onKeyDown = (event: KeyboardEvent)"), simplify.indexOf('document.removeEventListener("keydown", onKeyDown)'));
     expect(listener).toContain("markEscapeHandled(event)");
-    expect(listener).toContain("escapeWasHandled(event) || modalHoldsKeys()");
+    expect(listener).toContain("escapeWasHandled(event) || editorKeysHeld()");
     expect(listener).toContain('document.addEventListener("keydown", onKeyDown)');
     // The fields inside keep their Esc (review round 24, R1): they mark it, which the panels' listeners read.
     expect(simplify).toContain('if (event.key === "Escape") markEscapeHandled(event.nativeEvent);');

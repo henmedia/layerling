@@ -77,11 +77,11 @@ export function SketchSettings({ workspace, snap, themePreference, onThemePrefer
   }, []);
 
   // The sketch and the editor listen for keys on the window; while this is open, they must not draw or delete. On the
-  // document, so that it holds wherever the focus is, and after the window's own fields have had the key.
+  // document, so that it holds wherever the focus is, and after the window's own fields have had the key. Left open, it
+  // holds nothing on the start page in front of the editor.
   useEffect(() => {
     if (!open) return;
     const holdKeys = (event: KeyboardEvent) => {
-      // Left open in the sketch, they hold nothing on the start page in front of it.
       if (!editorStageActive()) return;
       event.stopPropagation();
       if (event.isComposing || event.keyCode === 229) return;
