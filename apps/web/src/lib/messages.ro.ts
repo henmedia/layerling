@@ -4202,6 +4202,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "brick.scale.mini": "Mini (rețea de 4 mm)",
   "brick.play": "Ajustaj (mm)",
   "brick.playHint": "Tipărește întâi o cărămidă mică de probă. Dacă cărămizile țin prea strâns, mărește puțin valoarea; dacă se desfac, micșoreaz-o.",
+  "brick.boreRotationHint": "Rotește gaura în cruce în jurul axului în grade fără a mișca dinții.",
   "library.section.bricksBuild": "Cărămizi: ferestre, uși, garduri",
   "library.section.bricksMotion": "Cărămizi: roți dințate, roți",
   "brick.entry.window": "Ramă de fereastră",

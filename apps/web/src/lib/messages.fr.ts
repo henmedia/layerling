@@ -4046,6 +4046,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "brick.scale.mini": "Mini (grille de 4 mm)",
   "brick.play": "Ajustement (mm)",
   "brick.playHint": "Imprimez d'abord une petite brique d'essai. Si les briques tiennent trop fort, augmentez un peu la valeur ; si elles se séparent, baissez-la.",
+  "brick.boreRotationHint": "Fait tourner le trou en croix autour de l'axe en degrés sans déplacer les dents.",
   "library.section.bricksBuild": "Briques : fenêtres, portes, clôtures",
   "library.section.bricksMotion": "Briques : engrenages, roues",
   "brick.entry.window": "Cadre de fenêtre",

@@ -4051,6 +4051,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "brick.scale.mini": "ミニ（4 mm 間隔）",
   "brick.play": "はめ合い（mm）",
   "brick.playHint": "まず小さな試しブロックを印刷してください。きつすぎる場合は値を少し上げ、外れやすい場合は下げます。",
+  "brick.boreRotationHint": "歯の位置を変えずに、十字穴を軸まわりに度単位で回転します。",
   "library.section.bricksBuild": "ブロック:窓、ドア、フェンス",
   "library.section.bricksMotion": "ブロック:歯車、車輪",
   "brick.entry.window": "窓枠",

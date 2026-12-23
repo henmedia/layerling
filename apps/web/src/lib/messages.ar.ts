@@ -4553,6 +4553,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "brick.scale.mini": "صغير جدًا (شبكة 4 مم)",
   "brick.play": "الملاءمة (مم)",
   "brick.playHint": "اطبع أولًا قطعة تجربة صغيرة. إن تماسكت القطع بشدة فزد القيمة قليلًا؛ وإن انفصلت فأنقصها.",
+  "brick.boreRotationHint": "يدوّر ثقب المحور المتقاطع حول محوره بالدرجات دون تحريك الأسنان.",
   "library.section.bricksBuild": "قطع البناء: نوافذ وأبواب وأسوار",
   "library.section.bricksMotion": "قطع البناء: تروس وعجلات",
   "brick.entry.window": "إطار نافذة",

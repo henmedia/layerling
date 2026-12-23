@@ -2,7 +2,7 @@ import * as THREE from "three";
 import type { CrossSection, Manifold, ManifoldToplevel } from "manifold-3d";
 import { toCreasedNormals } from "@/lib/creasedNormals";
 import { loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
-import { brickAxleHoleSpots, brickBarPlan, brickGutterGroove, brickStepHeights, brickHingePlan, brickHollowGroups, brickWheelGroove, brickArchOpening, brickCrossOutline, brickFencePlan, brickFrameOpening, brickGearOutline, brickIsMotionPart, brickBodyHeight, brickCells, brickGridX as gridX, brickGridZ as gridZ, brickMeasures, brickNaturalSize, brickPinHoles, brickPinSpots, brickRoundPlan, brickSettings, brickSlopeProfile, brickStudCentres, brickTubeSpots as tubeSpots, type BrickFields, type BrickMeasures, type BrickSettings } from "@/lib/brick";
+import { brickAxleHoleSpots, brickBarPlan, brickGutterGroove, brickStepHeights, brickHingePlan, brickHollowGroups, brickWheelGroove, brickArchOpening, brickCrossHoleOutline, brickCrossOutline, brickFencePlan, brickFrameOpening, brickGearOutline, brickIsMotionPart, brickBodyHeight, brickCells, brickGridX as gridX, brickGridZ as gridZ, brickMeasures, brickNaturalSize, brickPinHoles, brickPinSpots, brickRoundPlan, brickSettings, brickSlopeProfile, brickStudCentres, brickTubeSpots as tubeSpots, type BrickFields, type BrickMeasures, type BrickSettings } from "@/lib/brick";
 
 /**
  * The building brick's body (brick.ts). It is built by the kernel (Manifold) from plain solids: the outline of the cells
@@ -152,8 +152,8 @@ function fenceBody(rt: Runtime, settings: BrickSettings, m: BrickMeasures): Mani
 }
 
 /** The cross hole of a gear or wheel, through a part this high. */
-function crossHole(rt: Runtime, m: BrickMeasures, height: number): Manifold {
-  return rt.Manifold.extrude(new rt.CrossSection([brickCrossOutline(m.crossSpan, m.crossArm)], "NonZero"), height + 2).translate([0, 0, -1]);
+function crossHole(rt: Runtime, settings: BrickSettings, m: BrickMeasures, height: number): Manifold {
+  return rt.Manifold.extrude(new rt.CrossSection([brickCrossHoleOutline(settings, m)], "NonZero"), height + 2).translate([0, 0, -1]);
 }
 
 /** An axle, a pin, a gear, a wheel, a beam or a crank. */
@@ -172,7 +172,7 @@ function motionBody(rt: Runtime, settings: BrickSettings, m: BrickMeasures): Man
     return rt.Manifold.union([shaft, collar]);
   }
   if (settings.brickType === "gear") {
-    return rt.Manifold.extrude(new rt.CrossSection([brickGearOutline(settings, m)], "NonZero"), height).subtract(crossHole(rt, m, height));
+    return rt.Manifold.extrude(new rt.CrossSection([brickGearOutline(settings, m)], "NonZero"), height).subtract(crossHole(rt, settings, m, height));
   }
   const bar = brickBarPlan(settings, m);
   if (bar) {
@@ -197,11 +197,11 @@ function motionBody(rt: Runtime, settings: BrickSettings, m: BrickMeasures): Man
     const first = bar.centres[0];
     const last = bar.centres[bar.centres.length - 1];
     const handle = rt.Manifold.cylinder(m.handle + 0.01, m.pinShaft / 2, m.pinShaft / 2, ROUND_SEGMENTS).translate([last, 0, height - 0.01]);
-    return rt.Manifold.union([arm.subtract(crossHole(rt, m, height).translate([first, 0, 0])), handle]);
+    return rt.Manifold.union([arm.subtract(crossHole(rt, settings, m, height).translate([first, 0, 0])), handle]);
   }
   // A wheel: a disc on the cross, with a groove round it for a rubber ring where it is thick enough.
   const radius = (settings.brickLength * m.pitch) / 2 - m.gap;
-  let wheel = rt.Manifold.cylinder(height, radius, radius, WHEEL_SEGMENTS).subtract(crossHole(rt, m, height));
+  let wheel = rt.Manifold.cylinder(height, radius, radius, WHEEL_SEGMENTS).subtract(crossHole(rt, settings, m, height));
   const groove = brickWheelGroove(settings, m, height);
   if (groove) {
     const ring = rt.Manifold.cylinder(groove.width, radius + 1, radius + 1, WHEEL_SEGMENTS).subtract(rt.Manifold.cylinder(groove.width + 2, radius - m.groove, radius - m.groove, WHEEL_SEGMENTS).translate([0, 0, -1]));

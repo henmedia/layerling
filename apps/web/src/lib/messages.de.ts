@@ -4059,6 +4059,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "brick.scale.mini": "Mini (4-mm-Raster)",
   "brick.play": "Passung (mm)",
   "brick.playHint": "Erst einen kleinen Probestein drucken. Halten die Steine zu fest, den Wert etwas erhöhen; fallen sie auseinander, etwas senken.",
+  "brick.boreRotationHint": "Dreht das kreuzförmige Achsloch in Grad um die Achse, ohne die Zähne zu bewegen.",
   "library.section.bricksBuild": "Bausteine: Fenster, Türen, Zäune",
   "library.section.bricksMotion": "Bausteine: Zahnräder, Räder",
   "brick.entry.window": "Fensterrahmen",

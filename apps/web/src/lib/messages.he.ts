@@ -4195,6 +4195,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "brick.scale.mini": "מיני (רשת 4 מ\"מ)",
   "brick.play": "התאמה (מ\"מ)",
   "brick.playHint": "הדפיסו קודם לבנת ניסיון קטנה. אם הלבנים מחזיקות חזק מדי, העלו מעט את הערך; אם הן מתפרקות, הורידו אותו.",
+  "brick.boreRotationHint": "מסובב את חור הצלב סביב הציר במעלות בלי להזיז את השיניים.",
   "library.section.bricksBuild": "לבנים: חלונות, דלתות, גדרות",
   "library.section.bricksMotion": "לבנים: גלגלי שיניים, גלגלים",
   "brick.entry.window": "מסגרת חלון",

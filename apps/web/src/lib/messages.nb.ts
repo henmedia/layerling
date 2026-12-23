@@ -4043,6 +4043,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "brick.scale.mini": "Mini (4 mm-rutenett)",
   "brick.play": "Pasning (mm)",
   "brick.playHint": "Skriv først ut en liten prøvekloss. Sitter klossene for stramt, øk verdien litt; faller de fra hverandre, senk den.",
+  "brick.boreRotationHint": "Dreier krysshullet rundt aksen i grader uten å flytte tennene.",
   "library.section.bricksBuild": "Klosser: vinduer, dører, gjerder",
   "library.section.bricksMotion": "Klosser: tannhjul, hjul",
   "brick.entry.window": "Vindusramme",

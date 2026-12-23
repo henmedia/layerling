@@ -480,7 +480,7 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 ![قطعة بناء 2 × 4 فوق لوح بنتوءات، وإعدادات القطعة: النوع والحجم الشائع والطول والعرض بعدد النتوءات والارتفاع بعدد الألواح.](shot:building-bricks)
 
 
-{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} يدور الترس والعجلة على محور متقاطع من عندك يمر عبر ثقبهما المتقاطع؛ للترس 8 أسنان لكل نتوء من حجمه، فيتعشق ترسان عندما تكون المسافة بين محوريهما نصف مجموع حجميهما: ترسان بحجم 3 نتوءات على مسافة 3 نتوءات. اطبع التروس والعجلات مستلقية.
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} يدور الترس والعجلة على محور متقاطع من عندك يمر عبر ثقبهما المتقاطع؛ للترس 8 أسنان لكل نتوء من حجمه، فيتعشق ترسان عندما تكون المسافة بين محوريهما نصف مجموع حجميهما: ترسان بحجم 3 نتوءات على مسافة 3 نتوءات. اطبع التروس والعجلات مستلقية. في الترس يدوّر {{ui:prop.boreRotation}} الثقب المتقاطع بالدرجات دون تحريك الأسنان، ويضبط الزر المجاور إزاحة نصف سن بنقرة واحدة.
 
 {{ui:brick.type.axleHole}}: يمرّ المحور عموديًا عبر اللوح حيث تلتقي أربعة نتوءات. لـ{{ui:brick.type.gutter}} قناة بطوله بدل النتوءات، و{{ui:brick.type.steps}} ترتفع نحو الخلف صفًا بعد صف.
 يناسب نتوءات مكعبات البناء التي تملكها بالفعل.

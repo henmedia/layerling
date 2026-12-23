@@ -1,3 +1,4 @@
+import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import manifoldModule from "manifold-3d";
 import { beforeAll, describe, expect, it } from "vitest";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
@@ -8,8 +9,10 @@ import { brickCreatePatch, brickSettingsPatch, brickUpdatePatch } from "@/lib/br
 import { transformMesh } from "@/lib/editorMeshCore";
 import { editorHistoryEntry } from "@/lib/editorHistory";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
-import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
-import { workplaneShapesEqual } from "@/lib/workplaneShapes";
+import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE, normalizeShapeCustomizations } from "@/lib/workplaneSettings";
+import { canonicalizeShape, workplaneShapesEqual } from "@/lib/workplaneShapes";
+import { MCP_SHAPE_SETTING_KEYS } from "@/lib/mcpShapeSettings";
+import { libraryShapeAssets, makeShapeFromAsset, sceneShape } from "@/lib/shapeCatalog";
 import { guideHref, guideChapterForShape, guideSectionForShape } from "@/lib/guideLinks";
 import type { BrickFields } from "@/lib/brick";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -397,5 +400,81 @@ describe("exact body of a motion part (review of #2865)", () => {
       expect(brickPieceCount({ brickType, brickLength: 48, brickHollow: true }), brickType).toBeLessThanOrEqual(BRICK_EXACT_MAX_PIECES);
       expect(brickPieceCount({ brickType, brickLength: 48, brickHollow: true }), brickType).toBe(brickPieceCount({ brickType, brickLength: 48, brickHollow: false }));
     }
+  });
+});
+
+describe("a brick gear's turned cross hole (Discussion #2891)", () => {
+  const gear = (extra: BrickFields = {}) => shape({ brickType: "gear", brickLength: 3, brickWidth: 3, brickPlates: 1, ...extra });
+  /** Whether the part has material this far from the axis, in degrees from +x towards +z. */
+  const at = (fields: BrickFields, radius: number, degrees: number) => {
+    const angle = (degrees * Math.PI) / 180;
+    return materialAt(brickManifold(runtime, brickSettings(fields)), radius * Math.cos(angle), -radius * Math.sin(angle), 1.6);
+  };
+
+  it("turns the hole from +x towards +z and leaves the teeth and the size as they were", () => {
+    const plain = brickSettings(gear());
+    const turned = brickSettings(gear({ boreRotation: 30 }));
+    for (const open of [30, 120, 210, 300]) expect(at(turned, 2.2, open), `${open}°`).toBe(false);
+    for (const closed of [0, 90, 180, 270]) expect(at(turned, 2.2, closed), `${closed}°`).toBe(true);
+    expect(at(plain, 2.2, 0)).toBe(false);
+    expect(at(plain, 2.2, 30)).toBe(true);
+    // A tooth's tip lies on +x before and after.
+    expect(at(plain, 12.8, 0)).toBe(true);
+    expect(at(turned, 12.8, 0)).toBe(true);
+    expect(brickNaturalSize(turned)).toEqual(brickNaturalSize(plain));
+    expect(brickManifold(runtime, turned).volume()).toBeCloseTo(brickManifold(runtime, plain).volume(), 3);
+  });
+
+  it("stays one closed body at every size, scale and turn, also with the widest hole", () => {
+    for (const brickScale of ["normal", "large", "mini"] as const) {
+      for (const brickLength of [2, 6]) {
+        for (const boreRotation of [180 / (8 * brickLength), 45, -179.5, 180]) {
+          expectWhole({ brickType: "gear", brickLength, brickPlates: 1, brickScale, brickPlay: 0.5, boreRotation }, `${brickScale} ${brickLength} ${boreRotation}`);
+        }
+      }
+    }
+  });
+
+  it("is kept only on a gear that has it turned, within (-180, 180]", () => {
+    expect(brickSettings(gear({ boreRotation: 367.5 })).boreRotation).toBe(7.5);
+    for (const boreRotation of [0, 360, Number.NaN, undefined]) expect(brickSettings(gear({ boreRotation }))).not.toHaveProperty("boreRotation");
+    expect(brickSettings({ brickType: "wheel", boreRotation: 30 })).not.toHaveProperty("boreRotation");
+    expect(canonicalizeShape(gear({ boreRotation: 30 })).boreRotation).toBe(30);
+    expect(canonicalizeShape(shape({ brickType: "wheel", boreRotation: 30 })).boreRotation).toBeUndefined();
+    expect(workplaneShapesEqual(gear(), gear({ boreRotation: 30 }))).toBe(false);
+  });
+
+  it("is kept by other edits and cleared by 0 and by another type, in the panel and through MCP", () => {
+    const turned = gear({ boreRotation: 7.5 });
+    for (const patch of [brickSettingsPatch, brickUpdatePatch]) {
+      expect(patch(turned, { brickLength: 5 })).toMatchObject({ brickLength: 5, boreRotation: 7.5 });
+      expect(patch(turned, { boreRotation: undefined })).toHaveProperty("boreRotation", undefined);
+      expect(patch(turned, { brickType: "wheel" })).toHaveProperty("boreRotation", undefined);
+      expect(patch(shape(), { brickType: "gear", boreRotation: 20 })).toMatchObject({ brickType: "gear", boreRotation: 20 });
+    }
+    expect(brickCreatePatch(gear({ boreRotation: 7.5 }), { width: 42 })).toMatchObject({ brickLength: 5, boreRotation: 7.5 });
+    expect(brickCreatePatch({ ...shape({ brickType: "wheel" }), boreRotation: 7.5 }, {})).toHaveProperty("boreRotation", undefined);
+    // A new part from the library takes it over its entry's settings, as MCP's create_shape asks for it.
+    expect(brickEntrySettings("brick-gear", { boreRotation: 11.25 })).toMatchObject({ brickLength: 2, boreRotation: 11.25 });
+    const asset = libraryShapeAssets.find((entry) => entry.id === "brick")!;
+    expect(sceneShape(makeShapeFromAsset(asset, undefined, { brickType: "gear", brickLength: 3, boreRotation: 7.5 }))).toMatchObject({ brickType: "gear", brickLength: 3, boreRotation: 7.5 });
+    expect(MCP_SHAPE_SETTING_KEYS as readonly string[]).toContain("boreRotation");
+    // MCP gives the settings through the customizations first.
+    expect(normalizeShapeCustomizations({ brick: { brickType: "gear", boreRotation: 187.5 } }, {}).brick?.boreRotation).toBe(-172.5);
+    expect(normalizeShapeCustomizations({ brick: { brickType: "gear", boreRotation: 0 } }, {}).brick?.boreRotation).toBeUndefined();
+  });
+
+  it("is saved, opened and refused when it is no number", async () => {
+    const pack = (shapes: WorkplaneShape[]) => exportLylProject({
+      projectId: "p", projectName: "Gears", createdAt: 1, modifiedAt: 2, shapes,
+      history: [editorHistoryEntry(shapes, [])], historyIndex: 0, assets: [], workspace: DEFAULT_WORKPLANE_WORKSPACE, snapGrid: DEFAULT_SNAP_GRID, placementElevation: 0,
+    });
+    const restored = await importLylProject(await pack([gear({ boreRotation: 7.5 }), { ...gear(), id: "brick-2" }]));
+    expect(restored.shapes[0]).toMatchObject({ kind: "brick", brickType: "gear", boreRotation: 7.5 });
+    expect(restored.shapes[1].boreRotation).toBeUndefined();
+    // A file written by something else, with a word where the angle belongs.
+    const files = unzipSync(await pack([gear({ boreRotation: 7.5 })]));
+    const spoiled = Object.fromEntries(Object.entries(files).map(([name, data]) => [name, name.endsWith(".json") ? strToU8(strFromU8(data).replaceAll(/"boreRotation":\s*7\.5/g, '"boreRotation":"half"')) : data]));
+    await expect(importLylProject(zipSync(spoiled))).rejects.toThrow(/boreRotation/);
   });
 });

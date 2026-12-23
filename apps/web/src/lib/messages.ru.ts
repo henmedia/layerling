@@ -4461,6 +4461,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "brick.scale.mini": "Мини (сетка 4 мм)",
   "brick.play": "Посадка (мм)",
   "brick.playHint": "Сначала напечатайте маленький пробный кирпичик. Если детали держатся слишком туго, немного увеличьте значение; если разваливаются — уменьшите.",
+  "brick.boreRotationHint": "Поворачивает крестовое отверстие вокруг оси в градусах, не смещая зубья.",
   "library.section.bricksBuild": "Детали: окна, двери, заборы",
   "library.section.bricksMotion": "Детали: шестерни, колёса",
   "brick.entry.window": "Оконная рама",

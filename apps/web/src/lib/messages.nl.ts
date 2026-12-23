@@ -4060,6 +4060,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "brick.scale.mini": "Mini (raster van 4 mm)",
   "brick.play": "Passing (mm)",
   "brick.playHint": "Print eerst een kleine proefsteen. Klemmen de stenen te vast, verhoog de waarde iets; vallen ze uit elkaar, verlaag haar.",
+  "brick.boreRotationHint": "Draait het kruisgat in graden om de as zonder de tanden te verplaatsen.",
   "library.section.bricksBuild": "Bouwstenen: ramen, deuren, hekken",
   "library.section.bricksMotion": "Bouwstenen: tandwielen, wielen",
   "brick.entry.window": "Raamkozijn",

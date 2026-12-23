@@ -4594,6 +4594,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "brick.scale.mini": "Mini (4 mm-gitter)",
   "brick.play": "Pasning (mm)",
   "brick.playHint": "Print først en lille prøveklods. Sidder klodserne for stramt, så hæv værdien lidt; falder de fra hinanden, så sænk den.",
+  "brick.boreRotationHint": "Drejer krydshullet omkring aksen i grader uden at flytte tænderne.",
   "library.section.bricksBuild": "Klodser: vinduer, døre, hegn",
   "library.section.bricksMotion": "Klodser: tandhjul, hjul",
   "brick.entry.window": "Vinduesramme",

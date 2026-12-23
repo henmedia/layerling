@@ -480,7 +480,7 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 ![スタッド付きプレートの上の 2 × 4 ブロックと、その設定：タイプ、よく使うサイズ、スタッド数で数える長さと幅、プレート数で数える高さ。](shot:building-bricks)
 
 
-{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} 歯車と車輪は、十字穴に通した手持ちの十字軸で回ります。歯車は大きさ1ポッチあたり8歯なので、2つの歯車は、軸の間隔が両方の大きさの合計の半分のときにかみ合います。3ポッチの歯車どうしなら3ポッチです。歯車と車輪は寝かせて印刷します。
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} 歯車と車輪は、十字穴に通した手持ちの十字軸で回ります。歯車は大きさ1ポッチあたり8歯なので、2つの歯車は、軸の間隔が両方の大きさの合計の半分のときにかみ合います。3ポッチの歯車どうしなら3ポッチです。歯車と車輪は寝かせて印刷します。歯車では、{{ui:prop.boreRotation}} で歯の位置を変えずに十字穴を度単位で回転でき、横のボタンをクリックするだけで半歯分のオフセットを設定できます。
 
 {{ui:brick.type.axleHole}}: 4つのポッチが集まる所で、軸がプレートを垂直に貫きます。{{ui:brick.type.gutter}}はポッチの代わりに縦の溝があり、{{ui:brick.type.steps}}は後ろへ1列ずつ高くなります。
 お持ちのブロックのスタッドに合います。

@@ -744,6 +744,9 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
           entry[name] = optionalShapeNumber(source[name], fallbackEntry?.[name], BRICK_LIMITS[name].min, BRICK_LIMITS[name].max, BRICK_LIMITS[name].whole);
         }
       }
+      // The turn of a gear's cross hole (Discussion #2891); the other types leave it out when they are built (brickSettings).
+      const turned = typeof source.boreRotation === "number" && Number.isFinite(source.boreRotation) ? normalizeBoreRotation(source.boreRotation) : fallbackEntry?.boreRotation;
+      entry.boreRotation = turned || undefined;
     }
     if (kind === "braille") {
       for (const key of BRAILLE_KEYS) {

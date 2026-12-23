@@ -4043,6 +4043,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "brick.scale.mini": "Mini (grid 4 mm)",
   "brick.play": "Kesesuaian (mm)",
   "brick.playHint": "Cetak blok ujian kecil dahulu. Jika blok terlalu ketat, naikkan nilai sedikit; jika terlerai, turunkannya.",
+  "brick.boreRotationHint": "Memutar lubang silang di sekeliling paksi dalam darjah tanpa menggerakkan gigi.",
   "library.section.bricksBuild": "Blok: tingkap, pintu, pagar",
   "library.section.bricksMotion": "Blok: gear, roda",
   "brick.entry.window": "Bingkai tingkap",

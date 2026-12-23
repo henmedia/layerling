@@ -480,7 +480,7 @@ V razdelku {{ui:library.section.bricks}} ima knjižnica gradnike, ki se prilegaj
 ![Gradnik 2 × 4 na plošči z zatiči in nastavitve gradnika: vrsta, običajna velikost, dolžina in širina v zatičih, višina v ploščah.](shot:building-bricks)
 
 
-{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} Zobnik in kolo se vrtita na lastni križni osi skozi njuno križno luknjo; zobnik ima 8 zob na čepek svoje velikosti, zato se dva zobnika ujemata, kadar sta njuni osi narazen za polovico vsote njunih velikosti: dva po 3 čepke pri razmiku 3 čepkov. Zobnike in kolesa tiskajte leže.
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} Zobnik in kolo se vrtita na lastni križni osi skozi njuno križno luknjo; zobnik ima 8 zob na čepek svoje velikosti, zato se dva zobnika ujemata, kadar sta njuni osi narazen za polovico vsote njunih velikosti: dva po 3 čepke pri razmiku 3 čepkov. Zobnike in kolesa tiskajte leže. Pri zobniku {{ui:prop.boreRotation}} zasuka križno luknjo v stopinjah, ne da bi premaknil zobe, gumb zraven pa z enim klikom nastavi zamik za pol zoba.
 
 {{ui:brick.type.axleHole}}: os gre navpično skozi ploščico tam, kjer se srečajo štirje čepki. {{ui:brick.type.gutter}} ima namesto čepkov vzdolžni žleb, {{ui:brick.type.steps}} se proti zadnji strani dvigajo vrsto za vrsto.
 Ustreza zatičem kock, ki jih že imaš.

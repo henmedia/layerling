@@ -4011,6 +4011,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "brick.scale.mini": "迷你（4 mm 网格）",
   "brick.play": "配合（mm）",
   "brick.playHint": "先打印一块小测试积木。如果拼得太紧，就把数值调高一点；如果容易掉，就调低。",
+  "brick.boreRotationHint": "以度为单位绕轴旋转十字孔，而不移动齿的位置。",
   "library.section.bricksBuild": "积木:窗、门、栅栏",
   "library.section.bricksMotion": "积木:齿轮、车轮",
   "brick.entry.window": "窗框",

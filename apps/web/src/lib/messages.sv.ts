@@ -4132,6 +4132,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "brick.scale.mini": "Mini (4 mm-rutnät)",
   "brick.play": "Passning (mm)",
   "brick.playHint": "Skriv först ut en liten provkloss. Sitter klossarna för hårt, höj värdet lite; faller de isär, sänk det.",
+  "brick.boreRotationHint": "Vrider krysshålet kring axeln i grader utan att flytta kuggarna.",
   "library.section.bricksBuild": "Klossar: fönster, dörrar, staket",
   "library.section.bricksMotion": "Klossar: kugghjul, hjul",
   "brick.entry.window": "Fönsterram",

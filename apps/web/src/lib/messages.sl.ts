@@ -3333,6 +3333,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "brick.scale.mini": "Mini (mreža 4 mm)",
   "brick.play": "Ujem (mm)",
   "brick.playHint": "Najprej natisni majhen poskusni gradnik. Če gradniki držijo pretesno, vrednost malo povečaj; če razpadajo, jo zmanjšaj.",
+  "brick.boreRotationHint": "Zasuka križno luknjo okoli osi v stopinjah, ne da bi premaknil zobe.",
   "library.section.bricksBuild": "Gradniki: okna, vrata, ograje",
   "library.section.bricksMotion": "Gradniki: zobniki, kolesa",
   "brick.entry.window": "Okenski okvir",

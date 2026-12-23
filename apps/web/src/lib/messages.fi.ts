@@ -4043,6 +4043,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "brick.scale.mini": "Mini (4 mm:n ruudukko)",
   "brick.play": "Sovite (mm)",
   "brick.playHint": "Tulosta ensin pieni koepalikka. Jos palikat pitävät liian tiukasti, nosta arvoa vähän; jos ne irtoavat, laske sitä.",
+  "brick.boreRotationHint": "Kiertää ristireikää akselin ympäri asteina liikuttamatta hampaita.",
   "library.section.bricksBuild": "Palikat: ikkunat, ovet, aidat",
   "library.section.bricksMotion": "Palikat: hammaspyörät, pyörät",
   "brick.entry.window": "Ikkunankehys",

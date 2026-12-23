@@ -6,6 +6,7 @@ import {
   brickBarPlan,
   brickGutterGroove,
   brickStepHeights,
+  brickCrossHoleOutline,
   brickCrossOutline,
   brickFencePlan,
   brickFrameOpening,
@@ -338,8 +339,8 @@ function fenceBody(cad: OcctKernel, own: OwnShape, settings: BrickSettings, m: B
 }
 
 /** The cross hole of a gear or wheel, through a part this high. */
-function crossHole(cad: OcctKernel, own: OwnShape, m: BrickMeasures, height: number): ShapeHandle {
-  return prism(cad, own, brickCrossOutline(m.crossSpan, m.crossArm), -1, height + 1)!;
+function crossHole(cad: OcctKernel, own: OwnShape, settings: BrickSettings, m: BrickMeasures, height: number): ShapeHandle {
+  return prism(cad, own, brickCrossHoleOutline(settings, m), -1, height + 1)!;
 }
 
 /** An axle, a pin, a gear, a wheel, a beam or a crank, as its mesh. */
@@ -358,7 +359,7 @@ function motionBody(cad: OcctKernel, own: OwnShape, settings: BrickSettings, m: 
   if (settings.brickType === "gear") {
     const gear = prism(cad, own, brickGearOutline(settings, m), 0, height);
     if (!gear) throw new Error("The gear has no outline");
-    return own(cad.cut(gear, crossHole(cad, own, m, height)));
+    return own(cad.cut(gear, crossHole(cad, own, settings, m, height)));
   }
   const bar = brickBarPlan(settings, m);
   if (bar) {
@@ -390,7 +391,7 @@ function motionBody(cad: OcctKernel, own: OwnShape, settings: BrickSettings, m: 
     return own(cad.fuse(holed, upright(cad, own, last, 0, m.pinShaft / 2, height, height + m.handle)));
   }
   const radius = (settings.brickLength * m.pitch) / 2 - m.gap;
-  let wheel = own(cad.cut(own(cad.makeCylinder(radius, height)), crossHole(cad, own, m, height)));
+  let wheel = own(cad.cut(own(cad.makeCylinder(radius, height)), crossHole(cad, own, settings, m, height)));
   const groove = brickWheelGroove(settings, m, height);
   if (groove) wheel = own(cad.cut(wheel, ring(cad, own, 0, 0, radius + 1, radius - m.groove, groove.z0, groove.z0 + groove.width)));
   return wheel;

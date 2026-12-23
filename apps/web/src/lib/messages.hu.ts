@@ -4049,6 +4049,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "brick.scale.mini": "Mini (4 mm-es rács)",
   "brick.play": "Illesztés (mm)",
   "brick.playHint": "Először nyomtass egy kis próbakockát. Ha a kockák túl szorosan fognak, növeld kicsit az értéket; ha szétesnek, csökkentsd.",
+  "brick.boreRotationHint": "A kereszt alakú lyukat fokban elforgatja a tengely körül a fogak elmozdítása nélkül.",
   "library.section.bricksBuild": "Kockák: ablakok, ajtók, kerítések",
   "library.section.bricksMotion": "Kockák: fogaskerekek, kerekek",
   "brick.entry.window": "Ablakkeret",

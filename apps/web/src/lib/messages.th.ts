@@ -4043,6 +4043,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "brick.scale.mini": "จิ๋ว (ตาราง 4 มม.)",
   "brick.play": "ความพอดี (มม.)",
   "brick.playHint": "พิมพ์ตัวต่อทดลองชิ้นเล็กก่อน ถ้าแน่นเกินไปให้เพิ่มค่าเล็กน้อย ถ้าหลุดง่ายให้ลดค่าลง",
+  "brick.boreRotationHint": "หมุนรูกากบาทรอบแกนเป็นองศาโดยไม่ขยับฟัน",
   "library.section.bricksBuild": "ตัวต่อ: หน้าต่าง ประตู รั้ว",
   "library.section.bricksMotion": "ตัวต่อ: เฟือง ล้อ",
   "brick.entry.window": "กรอบหน้าต่าง",

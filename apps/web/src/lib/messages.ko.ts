@@ -4043,6 +4043,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "brick.scale.mini": "미니(4 mm 격자)",
   "brick.play": "맞춤(mm)",
   "brick.playHint": "먼저 작은 시험 블록을 출력하세요. 너무 빡빡하면 값을 조금 올리고, 쉽게 빠지면 내리세요.",
+  "brick.boreRotationHint": "이의 위치를 바꾸지 않고 십자 구멍을 축 주위로 각도만큼 회전합니다.",
   "library.section.bricksBuild": "블록: 창문, 문, 울타리",
   "library.section.bricksMotion": "블록: 기어, 바퀴",
   "brick.entry.window": "창틀",

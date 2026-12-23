@@ -480,7 +480,7 @@ summary: คลังรูปทรง การกำหนดขนาดด�
 ![ตัวต่อขนาด 2 × 4 บนแผ่นที่มีปุ่ม และการตั้งค่าของตัวต่อ: ชนิด ขนาดที่ใช้บ่อย ความยาวและความกว้างเป็นจำนวนปุ่ม ความสูงเป็นจำนวนแผ่น](shot:building-bricks)
 
 
-{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} เฟืองและล้อหมุนบนเพลากากบาทของคุณเองที่สอดผ่านรูกากบาท เฟืองมี 8 ฟันต่อปุ่มของขนาด เฟืองสองตัวจึงขบกันได้เมื่อเพลาห่างกันเท่ากับครึ่งหนึ่งของผลรวมขนาดของทั้งสองตัว เช่น เฟืองขนาด 3 ปุ่มสองตัวจะขบกันที่ระยะ 3 ปุ่ม พิมพ์เฟืองและล้อแบบนอน
+{{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} เฟืองและล้อหมุนบนเพลากากบาทของคุณเองที่สอดผ่านรูกากบาท เฟืองมี 8 ฟันต่อปุ่มของขนาด เฟืองสองตัวจึงขบกันได้เมื่อเพลาห่างกันเท่ากับครึ่งหนึ่งของผลรวมขนาดของทั้งสองตัว เช่น เฟืองขนาด 3 ปุ่มสองตัวจะขบกันที่ระยะ 3 ปุ่ม พิมพ์เฟืองและล้อแบบนอน สำหรับเฟือง {{ui:prop.boreRotation}} จะหมุนรูกากบาทเป็นองศาโดยไม่ขยับฟัน และปุ่มข้าง ๆ จะตั้งค่าเยื้องครึ่งฟันได้ในคลิกเดียว
 
 {{ui:brick.type.axleHole}}: เพลาลอดผ่านแผ่นในแนวตั้งตรงที่ปุ่มสี่ปุ่มมาบรรจบกัน {{ui:brick.type.gutter}}มีร่องตามยาวแทนปุ่ม ส่วน{{ui:brick.type.steps}}สูงขึ้นไปด้านหลังทีละแถว
 พอดีกับปุ่มของบล็อกตัวต่อที่คุณมีอยู่แล้ว

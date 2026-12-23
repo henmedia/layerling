@@ -4449,6 +4449,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "brick.scale.mini": "Міні (сітка 4 mm)",
   "brick.play": "Посадка (mm)",
   "brick.playHint": "Спершу надрукуйте малу пробну цеглинку. Якщо цеглинки тримаються надто туго, трохи збільште значення; якщо розпадаються, зменште його.",
+  "brick.boreRotationHint": "Повертає хрестовий отвір навколо осі в градусах, не зміщуючи зубців.",
   "library.section.bricksBuild": "Цеглинки: вікна, двері, паркани",
   "library.section.bricksMotion": "Цеглинки: шестерні, колеса",
   "brick.entry.window": "Віконна рама",

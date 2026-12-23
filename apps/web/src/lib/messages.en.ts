@@ -4060,6 +4060,7 @@ export const MESSAGES_EN = {
   "brick.scale.mini": "Mini (4 mm grid)",
   "brick.play": "Fit (mm)",
   "brick.playHint": "Print a small test brick first. If the bricks hold too tight, raise the value a little; if they fall apart, lower it.",
+  "brick.boreRotationHint": "Turns the cross-shaped axle hole about the axis in degrees without moving the teeth.",
   "library.section.bricksBuild": "Bricks: windows, doors, fences",
   "library.section.bricksMotion": "Bricks: gears, wheels",
   "brick.entry.window": "Window frame",

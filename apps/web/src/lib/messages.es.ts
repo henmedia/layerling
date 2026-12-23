@@ -4140,6 +4140,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "brick.scale.mini": "Mini (rejilla de 4 mm)",
   "brick.play": "Ajuste (mm)",
   "brick.playHint": "Imprime primero un bloque pequeño de prueba. Si los bloques encajan demasiado fuerte, sube un poco el valor; si se sueltan, bájalo.",
+  "brick.boreRotationHint": "Gira el agujero en cruz alrededor del eje en grados sin mover los dientes.",
   "library.section.bricksBuild": "Bloques: ventanas, puertas, vallas",
   "library.section.bricksMotion": "Bloques: engranajes, ruedas",
   "brick.entry.window": "Marco de ventana",

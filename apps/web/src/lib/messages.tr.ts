@@ -4043,6 +4043,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "brick.scale.mini": "Mini (4 mm ızgara)",
   "brick.play": "Geçme (mm)",
   "brick.playHint": "Önce küçük bir deneme bloğu yazdırın. Bloklar çok sıkı tutuyorsa değeri biraz artırın; dağılıyorsa azaltın.",
+  "brick.boreRotationHint": "Artı deliği dişleri hareket ettirmeden eksen etrafında derece cinsinden döndürür.",
   "library.section.bricksBuild": "Bloklar: pencereler, kapılar, çitler",
   "library.section.bricksMotion": "Bloklar: dişliler, tekerlekler",
   "brick.entry.window": "Pencere çerçevesi",

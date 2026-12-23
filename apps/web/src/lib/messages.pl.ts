@@ -4296,6 +4296,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "brick.scale.mini": "Mini (siatka 4 mm)",
   "brick.play": "Pasowanie (mm)",
   "brick.playHint": "Najpierw wydrukuj mały klocek próbny. Jeśli klocki trzymają za mocno, trochę zwiększ wartość; jeśli się rozpadają, zmniejsz ją.",
+  "brick.boreRotationHint": "Obraca krzyżowy otwór wokół osi w stopniach bez przesuwania zębów.",
   "library.section.bricksBuild": "Klocki: okna, drzwi, płoty",
   "library.section.bricksMotion": "Klocki: koła zębate, koła",
   "brick.entry.window": "Rama okna",

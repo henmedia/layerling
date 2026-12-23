@@ -4049,6 +4049,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "brick.scale.mini": "Mini (grade de 4 mm)",
   "brick.play": "Encaixe (mm)",
   "brick.playHint": "Imprima primeiro um pequeno bloco de teste. Se os blocos prenderem demais, aumente um pouco o valor; se soltarem, diminua.",
+  "brick.boreRotationHint": "Gira o furo em cruz em torno do eixo em graus sem mover os dentes.",
   "library.section.bricksBuild": "Blocos: janelas, portas, cercas",
   "library.section.bricksMotion": "Blocos: engrenagens, rodas",
   "brick.entry.window": "Moldura de janela",

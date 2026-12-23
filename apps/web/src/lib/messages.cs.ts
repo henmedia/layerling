@@ -4313,6 +4313,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "brick.scale.mini": "Mini (rastr 4 mm)",
   "brick.play": "Vůle (mm)",
   "brick.playHint": "Nejdřív vytiskněte malou zkušební kostku. Drží-li kostky příliš pevně, hodnotu trochu zvyšte; rozpadají-li se, snižte ji.",
+  "brick.boreRotationHint": "Otočí křížový otvor kolem osy ve stupních bez posunutí zubů.",
   "library.section.bricksBuild": "Kostky: okna, dveře, ploty",
   "library.section.bricksMotion": "Kostky: ozubená kola, kola",
   "brick.entry.window": "Okenní rám",

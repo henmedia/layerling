@@ -4125,6 +4125,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "brick.scale.mini": "Mini (griglia da 4 mm)",
   "brick.play": "Gioco (mm)",
   "brick.playHint": "Stampa prima un piccolo mattoncino di prova. Se i mattoncini tengono troppo, alza un po' il valore; se si staccano, abbassalo.",
+  "brick.boreRotationHint": "Ruota il foro a croce attorno all'asse in gradi senza spostare i denti.",
   "library.section.bricksBuild": "Mattoncini: finestre, porte, recinzioni",
   "library.section.bricksMotion": "Mattoncini: ingranaggi, ruote",
   "brick.entry.window": "Telaio di finestra",
