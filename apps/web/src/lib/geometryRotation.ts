@@ -64,9 +64,9 @@ export function typedTurnBase(shape: ShapeRotation, axis: "x" | "y" | "z", onBas
   return x === 0 && z === 0 ? y : 0;
 }
 
-/** The turn in degrees a typed value makes from that base: an unedited field (shown to one decimal) turns nothing. */
+/** The turn in degrees a typed value makes from that base: an unedited field (shown to two decimals, as an angle is kept) turns nothing. */
 export function typedTurnChange(value: number, base: number) {
-  return value === Number(base.toFixed(1)) ? 0 : value - base;
+  return value === Number(base.toFixed(2)) ? 0 : value - base;
 }
 
 export function quaternionForShape(shape: ShapeRotation) {

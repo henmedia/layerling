@@ -8537,7 +8537,7 @@ export function WorkplaneViewport({
       handleKey,
       x: clamp(x, 38, Math.max(38, (transformOverlayRef.current?.width ?? 900) - 38)),
       y: clamp(y, 38, Math.max(38, (transformOverlayRef.current?.height ?? 600) - 38)),
-      value: String(Number(currentValue.toFixed(1))),
+      value: String(Number(currentValue.toFixed(2))),
     });
   }, []);
 

@@ -33,7 +33,8 @@ describe("a typed angle at a rotation arrow turns about the arrow's axis (#2579)
   });
 
   it("turns nothing when the shown value is left as it is", () => {
-    expect(typedTurnChange(33.3, 33.33)).toBe(0);
+    expect(typedTurnChange(33.33, 33.333)).toBe(0);
+    expect(typedTurnChange(0.3, 0.31)).toBeCloseTo(-0.01, 5);
     expect(typedTurnChange(40, 33.33)).toBeCloseTo(6.67, 5);
     expect(typedTurnChange(45, 0)).toBe(45);
   });
