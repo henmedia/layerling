@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Backup: long names with emoji or other special signs stay apart (PR #2990, Hainlein4711):** Two designs whose long names differed only in such a sign at the cut-off came back from a backup ZIP as one. A name is now cut between whole characters, in the ZIP and in the name of the download.
+
 - **Picture frame: a button swaps portrait and landscape (Discussion #2980, LauraMe2000; PR #2988 by @marcus040473):** **Swap portrait and landscape** under **Picture size** trades the picture's width and height. The frame is built anew at its real size, so keyholes and moulding keep their shape, and the hangers stay at the top: on a landscape picture they are on the long side. The ready sizes then lie on their side too, and choosing another one keeps the picture landscape.
 
 - **Building parts: no dent in a dormer's gable when it is grouped with its roof (Issue #2899, johnseger-byte; PR #2989 by @marcus040473):** Gable and pointed dormers could lose a corner of their gable, up to 1.5 mm deep, when they were grouped with a roof. They stay whole now, and so do chimneys and arched doors that lost a little the same way. A group saved with the dent keeps it until it is ungrouped and grouped again.
