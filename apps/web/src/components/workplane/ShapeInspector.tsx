@@ -821,9 +821,10 @@ import { DEFAULT_HIRTH_STEEP_FLANK, MAX_HIRTH_STEEP_FLANK, MAX_HIRTH_TEETH, MIN_
  * Docked at the right edge, full height. Moved away, it floats: no longer
  * pinned to the right and bottom. Dropped back at the top right, it docks.
  */
-const INSPECTOR_PANEL: MovablePanelOptions = {
+export const INSPECTOR_PANEL: MovablePanelOptions = {
   floatingStyle: { right: "auto", bottom: "auto" },
   dockedAt: (area, panel) => ({ left: area.width - panel.width, top: focusBarOverPanels() ? FOCUS_BAR_ROOM : 0 }),
+  watchSize: true,
 };
 
 /**
