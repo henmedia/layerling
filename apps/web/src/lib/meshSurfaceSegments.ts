@@ -74,6 +74,12 @@ export type SegmentationOptions = {
    */
   budgetMs?: number;
   /**
+   * The end of everything, the flat faces and the joining too, counted from the start: what is not reached by then is
+   * a facet for each triangle. A caller that gives the search a share of its time only says here when all of it is
+   * up; default half a second after budgetMs.
+   */
+  finishMs?: number;
+  /**
    * No saved edge or face number refers to the result (Make exact, the STEP export): a ring is then found whole where
    * its strips were a face each. Left out, every mesh comes out with the faces and the numbers it always had, which a
    * fillet saved on a mesh is found again by.
@@ -166,6 +172,14 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
   let timedOut = false;
   const overdue = () => {
     if (options.budgetMs !== undefined && Date.now() - startedAt > options.budgetMs) {
+      timedOut = true;
+      return true;
+    }
+    return false;
+  };
+  const finishMs = options.finishMs ?? (options.budgetMs === undefined ? undefined : options.budgetMs + 500);
+  const late = () => {
+    if (finishMs !== undefined && Date.now() - startedAt > finishMs) {
       timedOut = true;
       return true;
     }
@@ -280,8 +294,10 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
   };
   const byArea = [...Array(T).keys()].sort((a, b) => areas[b] - areas[a]);
   const tentative = new Set<number>();
+  let asked = 0;
   for (const seed of byArea) {
     if (regionOfTriangle[seed] >= 0) continue;
+    if ((asked += 1) % 256 === 0 && late()) break;
     const { tris, plane } = growPlane(seed, (t) => regionOfTriangle[t] < 0, COPLANAR_ANGLE);
     const id = addRegion(plane, tris, false);
     // A strip of a divided curve: most of its outline runs along shallow creases (a cylinder's strip may still end at
@@ -588,7 +604,7 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
   const attempted = new Set<number>();
   // Each triangle's score once, not twice per comparison of the sort (Antigravity, 04.12.2026; the same order).
   const scores = new Float64Array(T);
-  const free = [...Array(T).keys()].filter(isFree);
+  const free = late() ? [] : [...Array(T).keys()].filter(isFree);
   for (const t of free) scores[t] = interiorScore(t);
   const remaining = free.sort((a, b) => scores[b] - scores[a]);
   function interiorScore(t: number) {
@@ -698,8 +714,14 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
   }
 
   // 3. What is left: flat pieces, a triangle or a few coplanar ones each.
+  let outOfTime = late();
   for (const seed of byArea) {
     if (!isFree(seed)) continue;
+    if (!outOfTime && (asked += 1) % 256 === 0) outOfTime = late();
+    if (outOfTime) {
+      addRegion({ kind: "plane", normal: normals[seed], offset: dot(normals[seed], P[mesh.triangles[seed][0]]) }, [seed], true);
+      continue;
+    }
     const { tris, plane } = growPlane(seed, isFree, COPLANAR_ANGLE);
     // A facet of a freeform area: one or two small triangles with only shallow creases round them. Only such a piece
     // is looked at: asking every triangle of a large flat face whether each neighbour is one of its own took a
@@ -719,6 +741,13 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
   // The tentative flat pieces that no curved face took are back above; drop the emptied ones.
   const live = regions.filter((r) => r.triangles.some((t) => regionOfTriangle[t] === r.id));
   for (const r of live) r.triangles = r.triangles.filter((t) => regionOfTriangle[t] === r.id);
+  const numbered = (faces: MeshRegion[]): MeshSegmentation => {
+    const renumber = new Map(faces.map((r, i) => [r.id, i]));
+    faces.forEach((r, i) => { r.id = i; });
+    for (let t = 0; t < T; t += 1) regionOfTriangle[t] = renumber.get(regionOfTriangle[t])!;
+    return { mesh, regions: faces, regionOfTriangle, neighbors, normals, areas, tolerance, ...(timedOut ? { timedOut: true } : {}) };
+  };
+  if (outOfTime) return numbered(live);
 
   // Steps 4 and 5, once on the faces as they were found and once more after the seams are drawn (5b): only then
   // are the surfaces exact enough for the two halves of one rounding to be seen as one.
@@ -733,17 +762,20 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
       return root;
     };
     const byId = new Map(live.map((r) => [r.id, r]));
-    const pointsOf = new Map(live.map((r) => [r.id, cornersOf(r.triangles)]));
+    // Only faces are joined; the corners of a quarter of a million facets took a second for nothing.
+    const pointsOf = new Map(live.filter((r) => !r.facet).map((r) => [r.id, cornersOf(r.triangles)]));
     // Two faces meet along many edges and are asked at each: one answer for the two as they are now (a face that has
     // taken another in is a new one). A ring found as seventy bands asked the same fit six thousand times over.
     const grownBy = new Map<number, number>();
     const apart = new Set<string>();
-    for (const r of live) {
+    joining: for (const r of live) {
       if (r.facet) continue;
+      if (late()) break;
       // Its own triangles as they were when its turn came: what it takes in below is added to the same list.
       const own = r.triangles;
       const ownCount = own.length;
       for (let at = 0; at < ownCount; at += 1) for (let k = 0; k < 3; k += 1) {
+        if (k === 0 && at % 256 === 255 && late()) break joining;
         const t = own[at];
         const other = regionOfTriangle[neighbors[t * 3 + k]];
         if (other === r.id) continue;
@@ -817,6 +849,7 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
     let bridged = false;
     for (const small of bySize) {
       if (small.triangles.length === 0) continue;
+      if ((asked += 1) % 256 === 0 && late()) break;
       const smallArea = regionArea(small);
       const touching = new Set<number>();
       const allTouching = new Set<number>();
@@ -947,6 +980,7 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
     }
     const changed = new Set<number>();
     while (queue.length > 0) {
+      if ((asked += 1) % 256 === 0 && late()) break;
       const t = queue.pop()!;
       queued[t] = 0;
       const own = merged[regionOfTriangle[t]];
@@ -1063,13 +1097,11 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
     signOfFace.delete(small.id);
   }
   const kept = merged.filter((r) => r.triangles.length > 0);
-  const renumber = new Map(kept.map((r, i) => [r.id, i]));
-  kept.forEach((r, i) => { r.id = i; });
-  for (let t = 0; t < T; t += 1) regionOfTriangle[t] = renumber.get(regionOfTriangle[t])!;
+  const found = numbered(kept);
 
   // 6. A flat side that runs into a cylinder at almost no angle (a hull's, a slot's) set onto it exactly (#1442).
   touchPlanesToCylinders(kept, regionOfTriangle, neighbors, crease, (t) => mesh.triangles[t].map((v) => P[v]), tolerance);
-  return { mesh, regions: kept, regionOfTriangle, neighbors, normals, areas, tolerance, ...(timedOut ? { timedOut: true } : {}) };
+  return found;
 }
 
 function distanceTo(s: AnalyticSurface, p: V3) {

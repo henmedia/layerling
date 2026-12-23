@@ -103,10 +103,15 @@ export type ForcedCuts = Map<number, number[]>;
 export type TopologyOptions = {
   /** A ring's corners each on the cut of their own side of the axis (see MeshTopology.farSide). */
   ownSide?: boolean;
+  /** Whether the caller's time is up: asked on the way, and then there is no topology. */
+  overdue?: () => boolean;
 };
 
 export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Map(), options: TopologyOptions = {}): MeshTopology | null {
-  const { ownSide = false } = options;
+  const { ownSide = false, overdue } = options;
+  /** Asked at every step of a loop over triangles, the clock is looked at every 256th time. */
+  let asked = 0;
+  const late = () => overdue !== undefined && (asked += 1) % 256 === 0 && overdue();
   const { mesh, neighbors } = seg;
   const P = mesh.points;
   const centroid = (t: number) => scale(add(add(P[mesh.triangles[t][0]], P[mesh.triangles[t][1]]), P[mesh.triangles[t][2]]), 1 / 3);
@@ -180,6 +185,7 @@ export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Ma
     return id;
   };
   for (const region of seg.regions) {
+    if (region.triangles.length > 256 ? overdue?.() : late()) return null;
     const s = region.surface;
     const rot = axisOf(s);
     if (rot) {
@@ -319,6 +325,7 @@ export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Ma
   const halvesOf = new Map<number, Half[]>(); // by piece
   const outgoing = new Map<string, Half[]>(); // piece:from
   for (let t = 0; t < mesh.triangles.length; t += 1) {
+    if (late()) return null;
     const p = pieceOfTriangle[t];
     for (let k = 0; k < 3; k += 1) {
       const o = neighbors[t * 3 + k];
@@ -354,6 +361,7 @@ export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Ma
   for (const [p, halves] of halvesOf) {
     for (const start of halves) {
       if (start.used) continue;
+      if (late()) return null;
       const loop: Half[] = [];
       let h: Half | null = start;
       while (h && !h.used) {
@@ -370,12 +378,13 @@ export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Ma
   // 3. Corners: points round which three or more pieces meet.
   const piecesAt = new Map<number, Set<number>>();
   const trianglesAt = new Map<number, number[]>();
-  mesh.triangles.forEach((tri, t) => {
-    for (const v of tri) {
+  for (let t = 0; t < mesh.triangles.length; t += 1) {
+    if (late()) return null;
+    for (const v of mesh.triangles[t]) {
       (piecesAt.get(v) ?? piecesAt.set(v, new Set()).get(v)!).add(pieceOfTriangle[t]);
       (trianglesAt.get(v) ?? trianglesAt.set(v, []).get(v)!).push(t);
     }
-  });
+  }
   /**
    * The apex of a cone that comes to a point (a drill tip), where only the two halves of its side meet: a corner all
    * the same, or the two cuts from the rim up to it ran into one chain from rim to rim, made a line straight across
@@ -396,6 +405,7 @@ export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Ma
   const chainByKey = new Map<string, number>();
   const loops: Loop[] = [];
   for (const raw of rawLoops) {
+    if (late()) return null;
     const { piece, halves } = raw;
     // Rotate so the loop starts at a corner or a change of neighbour.
     let startAt = halves.findIndex((h, i) => isCorner(h.from) || halves[(i - 1 + halves.length) % halves.length].other !== h.other);
@@ -456,6 +466,7 @@ export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Ma
   // The pieces' own surfaces, looked up once each instead of through every piece for each corner.
   const pieceSurfaces = new Set(pieces.map((piece) => piece.surface));
   for (const chain of chains) {
+    if (late()) return null;
     if (chain.closed) continue;
     for (const v of [chain.vertices[0], chain.vertices[chain.vertices.length - 1]]) {
       if (corners.has(v)) continue;
@@ -479,6 +490,7 @@ export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Ma
     return worst;
   }
   for (const chain of chains) {
+    if (chain.vertices.length > 256 ? overdue?.() : late()) return null;
     const a = pieces[chain.left], b = pieces[chain.right];
     const onto: AnalyticSurface[] = a.facet || b.facet ? [] : a.region === b.region ? (chain.cut ? [a.surface, chain.cut] : [a.surface]) : [a.surface, b.surface];
     const middle = P[chain.vertices[Math.floor(chain.vertices.length / 2)]];

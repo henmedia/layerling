@@ -172,7 +172,7 @@ function rebuild(cad: OcctKernel, positions: ArrayLike<number>, indices: ArrayLi
   for (let attempt = 0; attempt < (freeform ? 1 : 4); attempt += 1) {
     // A curved face with a hole in it (a bore crossing another) cannot be built in one: cut it through each hole.
     const forced: ForcedCuts = new Map();
-    let topology = buildTopology(seg, forced, { ownSide });
+    let topology = buildTopology(seg, forced, { ownSide, overdue });
     for (let round = 0; topology && round < 3; round += 1) {
       let added = false;
       const loopsOf = new Map<number, number>();
@@ -195,9 +195,9 @@ function rebuild(cad: OcctKernel, positions: ArrayLike<number>, indices: ArrayLi
       }
       if (!added) break;
       options.debug?.(`forced cuts ${[...forced].map(([r, a]) => `${r}: ${a.map((x) => x.toFixed(2)).join(",")}`).join("; ")}`);
-      topology = buildTopology(seg, forced, { ownSide });
+      topology = buildTopology(seg, forced, { ownSide, overdue });
     }
-    if (!topology) return null;
+    if (!topology) return overdue() ? outOfTime(options) : null;
     if (overdue()) {
       options.debug?.("out of time before the solid");
       return outOfTime(options);
@@ -341,10 +341,13 @@ function bestSegmentation(welded: ReturnType<typeof weldMesh>, options: ExactMes
   // What a try takes beyond its share (its faces are still joined and its seams drawn) comes off the next one's.
   const left = () => options.budgetMs === undefined ? Infinity : options.budgetMs * 0.75 - (Date.now() - startedAt);
   const tryAt = (tolerance: number, share = 1) => {
+    const rest = left();
     const seg = segmentMesh(welded, {
       tolerance,
       debug: options.debug,
-      budgetMs: search === undefined ? undefined : Math.max(0, Math.min(search * share, left())),
+      budgetMs: search === undefined ? undefined : Math.max(0, Math.min(search * share, rest)),
+      // The quarter kept for the solid is the end of the joining and the seams as well.
+      finishMs: options.budgetMs === undefined ? undefined : Math.max(0, rest + options.budgetMs * 0.25),
       freeNumbers: options.freeNumbers,
     });
     if (!seg) return null;
