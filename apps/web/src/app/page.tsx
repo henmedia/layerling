@@ -3475,7 +3475,7 @@ export default function Home() {
     }
   }, [claimStoredWriteRevision, clearUnsavedProject, refreshSharedProjects]);
 
-  const saveActiveProjectToShared = useCallback(async ({ exportName, bytes, thumbnailDataUrl, targetFileName, detached, packed }: { exportName: string; bytes: Uint8Array; thumbnailDataUrl: string; targetFileName?: string; detached?: boolean; packed?: PackedDesignParts }) => {
+  const saveActiveProjectToShared = useCallback(async ({ exportName, bytes, thumbnailDataUrl, targetFileName, detached, packed: packedParts }: { exportName: string; bytes: Uint8Array; thumbnailDataUrl: string; targetFileName?: string; detached?: boolean; packed?: PackedDesignParts }) => {
     const projectId = activeProjectId;
     if (!projectId || !projects.some((project) => project.id === projectId)) throw new Error(t("status.sharedNoProject"));
     const body = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
@@ -3496,7 +3496,7 @@ export default function Home() {
       const own = activeProject.sharedProject;
       // An automatic save meant for a server file after "Take into browser" unbound it must not recreate the deleted
       // file with If-None-Match: "*" and re-bind the local design back to the server.
-      const outdated = Boolean(packed && serverPartsOf(projectId).outdated(packed));
+      const outdated = Boolean(packedParts && serverPartsOf(projectId).outdated(packedParts));
       if (targetFileName && !detached && !own) {
         failure = new Error(t("status.sharedNoProject"));
         failure.conflict = true;
@@ -3551,7 +3551,7 @@ export default function Home() {
         renamedAwayRef.current[projectId]?.delete(saved.fileName);
       }
       if (!detached) setSharedBindingNow(projectId, { fileName: saved.fileName, revision: saved.revision, path: saved.path ?? targetPath });
-      if (!detached && packed) serverPartsOf(projectId).sent(packed);
+      if (!detached && packedParts) serverPartsOf(projectId).sent(packedParts);
       if (!detached && saveBackToSource && own) {
         updateDesignFavorites((current) => updateServerFavorite(
           current,

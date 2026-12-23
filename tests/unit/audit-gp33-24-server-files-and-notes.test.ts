@@ -626,7 +626,7 @@ describe("where the page and the editor use it", () => {
 
   it("sends no save packed before the last opening, and notes what one held once it went through", () => {
     const save = after(page, "const saveActiveProjectToShared = useCallback(", 6500);
-    inOrder(save, "await queueSharedStep(projectId, async () => {", "if (saveBackToSource && outdated) {", "{ method: \"POST\"", "if (!response.ok", "if (!detached) setSharedBindingNow(", "if (!detached && packed) serverPartsOf(projectId).sent(packed);");
+    inOrder(save, "await queueSharedStep(projectId, async () => {", "if (saveBackToSource && outdated) {", "{ method: \"POST\"", "if (!response.ok", "if (!detached) setSharedBindingNow(", "if (!detached && packedParts) serverPartsOf(projectId).sent(packedParts);");
     inOrder(after(page, "const putProjectOnServer = useCallback(", 4500), "await packagedDesignParts(packed.bytes)", "if (!response.ok", "serverPartsOf(project.id).sent({ parts: holds })");
     // Taken together with what is packed, nothing awaited in between.
     const packing = [...editor.matchAll(/const packed(?:Parts)? = serverParts\?\.packing\(/g)].map((found) => found.index);
