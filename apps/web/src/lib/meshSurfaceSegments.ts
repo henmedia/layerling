@@ -8,11 +8,13 @@ import {
   fitCone,
   fitCylinder,
   fitPlane,
+  fitSlightCone,
   fitSphere,
   fitTorus,
   hypot3,
   maxDistance,
   maxOf,
+  minOf,
   norm,
   refine,
   sameSurface,
@@ -62,6 +64,8 @@ export type MeshSegmentation = {
   tolerance: number;
   /** True when the search hit its time budget and stopped early, leaving remaining triangles as facets. */
   timedOut?: boolean;
+  /** Somewhere a cone fits that is almost a cylinder and was not taken (SegmentationOptions.slightCones); looked for with `freeNumbers` only. */
+  slightConeSeen?: boolean;
 };
 
 export type SegmentationOptions = {
@@ -85,6 +89,11 @@ export type SegmentationOptions = {
    * fillet saved on a mesh is found again by.
    */
   freeNumbers?: boolean;
+  /**
+   * Take cones of less than half a degree to the side too (a post that tapers by a hair), down to 0.06. Left out, they
+   * are not, as on a mesh a little off its surfaces a cylinder passes for one; `slightConeSeen` then tells.
+   */
+  slightCones?: boolean;
 };
 
 /** Corners at the same place (to a tenth of a micrometre) become one point. */
@@ -170,6 +179,9 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
   if (T < 4) return null;
   const startedAt = Date.now();
   let timedOut = false;
+  let slightConeSeen = false;
+  // Patches it is looked for on. A figure has none on ten thousand of them; a tapered face showed after 350 at the latest.
+  let slightConeLooks = options.freeNumbers && !options.slightCones ? 500 : 0;
   const overdue = () => {
     if (options.budgetMs !== undefined && Date.now() - startedAt > options.budgetMs) {
       timedOut = true;
@@ -430,7 +442,9 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
     return sign * dot(n, normals[t]) >= Math.cos(NORMAL_SLACK);
   };
   const KINDS = ["cylinder", "cone", "sphere", "torus"] as const;
-  const fitKind = (kind: (typeof KINDS)[number], tris: number[], precomputed?: { points: V3[]; normals: V3[] }, approach?: number): AnalyticSurface | null => {
+  type Kind = (typeof KINDS)[number] | "slightCone";
+  const kindsLookedFor: readonly Kind[] = options.slightCones ? [...KINDS, "slightCone"] : KINDS;
+  const fitKind = (kind: Kind, tris: number[], precomputed?: { points: V3[]; normals: V3[] }, approach?: number): AnalyticSurface | null => {
     const { points, normals: vn } = precomputed ?? cornersWithNormals(tris);
     if (points.length < 6) return null;
     // A closed-form fit far off is not refined: on a freeform patch most kinds are, and refining them all is slow.
@@ -438,6 +452,7 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
     try {
       if (kind === "cylinder") return fitCylinder(points, vn, fit);
       if (kind === "cone") return fitCone(points, vn, fit);
+      if (kind === "slightCone") return fitSlightCone(points, vn, fit);
       if (kind === "sphere") return fitSphere(points, fit);
       return fitTorus(points, vn, fit);
     } catch {
@@ -472,17 +487,17 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
    * that fit the corners, the one whose chords stand off least wins, the simpler one when they are about even.
    */
   type Candidate = { surface: AnalyticSurface; sign: number; tris: number[]; chord: number };
-  const fitCurved = (seed: number, patch: number[]): Candidate[] => {
+  const fitCurved = (seed: number, patch: number[], kinds: readonly Kind[]): Candidate[] => {
     const found: Candidate[] = [];
     const patchCorners = cornersWithNormals(patch);
     if (patchCorners.points.length < 6) return found;
     if (maxDistance(fitPlane(patchCorners.points), patchCorners.points) <= tolerance) return found;
-    for (const kind of KINDS) {
+    for (const kind of kinds) {
       let tris = patch;
       for (let round = 0; round < 4 && tris.length >= 3; round += 1) {
         const currentCorners = round === 0 ? patchCorners : cornersWithNormals(tris);
         const s = fitKind(kind, tris, currentCorners);
-        if (!s || !surfaceIsSane(s, diagonal)) break;
+        if (!s || !surfaceIsSane(s, diagonal, kind === "slightCone" || options.slightCones)) break;
         const off = tris.map((t) => worstOff(s, t));
         if (off.every((d) => d <= tolerance)) {
           const sign = Math.sign(tris.reduce((sum, t) => sum + dot(surfaceNormal(s, centroids[t]), normals[t]) * areas[t], 0)) || 1;
@@ -627,7 +642,12 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
         if (patch.length < 3) continue;
         if (triedPatches.some((prev) => prev.length === patch.length && prev.every((t, i) => t === patch[i]))) continue;
         triedPatches.push(patch);
-        candidates.push(...fitCurved(seed, patch));
+        candidates.push(...fitCurved(seed, patch, kindsLookedFor));
+        if (slightConeLooks > 0) {
+          slightConeLooks -= 1;
+          slightConeSeen = fitCurved(seed, patch, ["slightCone"]).length > 0;
+          if (slightConeSeen) slightConeLooks = 0;
+        }
       }
       // The smaller patches only where the larger ones found nothing (a narrow face between two others).
       if (candidates.length > 0) break;
@@ -708,8 +728,9 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
     // A curved face needs a few triangles and must really bend: round its axis (and round a torus's tube) at least a
     // little, a sphere over a small cap. A wrong surface that fits a small patch of a freeform one does not.
     if (grown.tris.length < 4) continue;
-    const accepted = bendsEnough(grown.surface, grown.tris);
+    let accepted = bendsEnough(grown.surface, grown.tris);
     if (!accepted) continue;
+    if (options.slightCones && isSlightCone(accepted)) accepted = cylinderInstead(accepted, cornersOf(grown.tris), tolerance) ?? accepted;
     addRegion(accepted, grown.tris, false);
   }
 
@@ -745,7 +766,7 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
     const renumber = new Map(faces.map((r, i) => [r.id, i]));
     faces.forEach((r, i) => { r.id = i; });
     for (let t = 0; t < T; t += 1) regionOfTriangle[t] = renumber.get(regionOfTriangle[t])!;
-    return { mesh, regions: faces, regionOfTriangle, neighbors, normals, areas, tolerance, ...(timedOut ? { timedOut: true } : {}) };
+    return { mesh, regions: faces, regionOfTriangle, neighbors, normals, areas, tolerance, ...(timedOut ? { timedOut: true } : {}), ...(slightConeSeen ? { slightConeSeen: true } : {}) };
   };
   if (outOfTime) return numbered(live);
 
@@ -862,7 +883,8 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
       let absorbed = false;
       for (const id of touching) {
         const big = merged[id];
-        if (big.surface.kind === "plane" || regionArea(big) < smallArea * 3) continue;
+        // A band of a slight cone lies on a sphere as well: those go to the cone at up to its own size.
+        if (big.surface.kind === "plane" || regionArea(big) < smallArea * (options.slightCones && isSlightCone(big.surface) ? 1 : 3)) continue;
         let sign = signs.get(id);
         if (sign === undefined) {
           sign = Math.sign(big.triangles.reduce((sum, t) => sum + dot(surfaceNormal(big.surface, centroids[t]), normals[t]) * areas[t], 0)) || 1;
@@ -1145,13 +1167,32 @@ function curvedRadiusAt(s: AnalyticSurface, p: V3): number {
   }
 }
 
+/** A cone of less than this to the side is a cylinder unless told otherwise (SegmentationOptions.slightCones), and of less than SLIGHT_CONE_ANGLE always. */
+const MIN_CONE_ANGLE = 0.5 * DEG;
+const SLIGHT_CONE_ANGLE = 0.06 * DEG;
+
+/** A cone that is only taken where slightly tapered faces are looked for (SegmentationOptions.slightCones). */
+export const isSlightCone = (s: AnalyticSurface): s is Extract<AnalyticSurface, { kind: "cone" }> => s.kind === "cone" && s.halfAngle <= MIN_CONE_ANGLE;
+
+/** The cylinder these corners lie on as well as on the cone, or null where only the cone will do. */
+export function cylinderInstead(cone: Extract<AnalyticSurface, { kind: "cone" }>, corners: V3[], tolerance: number): AnalyticSurface | null {
+  const along = corners.map((p) => dot(sub(p, cone.apex), cone.axis));
+  const middle = (minOf(along) + maxOf(along)) / 2;
+  try {
+    const cylinder = refine({ kind: "cylinder", origin: add(cone.apex, scale(cone.axis, middle)), axis: cone.axis, radius: middle * Math.tan(cone.halfAngle) }, corners, 20);
+    return maxDistance(cylinder, corners) <= tolerance ? cylinder : null;
+  } catch {
+    return null;
+  }
+}
+
 /** A fitted surface that is no use as a face: a radius many times the part, a cone almost flat or almost a cylinder. */
-function surfaceIsSane(s: AnalyticSurface, diagonal: number) {
+function surfaceIsSane(s: AnalyticSurface, diagonal: number, slightCones = false) {
   switch (s.kind) {
     case "plane": return true;
     case "cylinder": return s.radius > 1e-3 && s.radius < diagonal * 50;
     case "sphere": return s.radius > 1e-3 && s.radius < diagonal * 50;
-    case "cone": return s.halfAngle > 0.5 * DEG && s.halfAngle < 89.5 * DEG;
+    case "cone": return s.halfAngle > (slightCones ? SLIGHT_CONE_ANGLE : MIN_CONE_ANGLE) && s.halfAngle < 89.5 * DEG;
     case "torus": return s.minor > 1e-3 && s.major > 1e-4 && s.minor < diagonal * 50 && s.major < diagonal * 50;
   }
 }

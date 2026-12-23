@@ -644,6 +644,35 @@ export function fitCone(points: V3[], normals: V3[], options: FitOptions = {}): 
 }
 
 /**
+ * A cone of less than about a degree to the side. Its apex is a hundred radii away and more, and fitCone, which looks
+ * for it first, misses it by far on a small patch. This starts from the circle the points lie on, seen along the axis,
+ * and from how much its radius grows from one end to the other.
+ */
+export function fitSlightCone(points: V3[], normals: V3[], options: FitOptions = {}): ConeSurface | null {
+  const cov = covarianceInto(normals, centroid(normals));
+  smallestEigenvector3x3(cov[0][0], cov[0][1], cov[0][2], cov[1][0], cov[1][1], cov[1][2], cov[2][0], cov[2][1], cov[2][2]);
+  const axis: V3 = [eigenMinVec[0], eigenMinVec[1], eigenMinVec[2]];
+  const [u, v] = perpendicularFrame(axis);
+  const c = centroid(points);
+  // x^2 + y^2 = a x + b y + d + e h, for a radius that grows with the height h along the axis.
+  const rows = Array.from({ length: 4 }, () => new Float64Array(5));
+  for (const point of points) {
+    const from = sub(point, c);
+    const x = dot(from, u), y = dot(from, v);
+    const row = [x, y, 1, dot(from, axis), x * x + y * y];
+    for (let i = 0; i < 4; i += 1) for (let k = 0; k < 5; k += 1) rows[i][k] += row[i] * row[k];
+  }
+  const found = new Float64Array(4);
+  if (!solveAugmentedInPlace(rows, 4, found)) return null;
+  const [x, y] = [found[0] / 2, found[1] / 2];
+  const radius = Math.sqrt(found[2] + x * x + y * y);
+  const slope = found[3] / (2 * radius);
+  if (!(radius > 0) || !(Math.abs(slope) > 1e-4 && Math.abs(slope) < 0.02)) return null;
+  const apex = add(add(c, add(scale(u, x), scale(v, y))), scale(axis, -radius / slope));
+  return gated({ kind: "cone", apex, axis: slope > 0 ? axis : scale(axis, -1), halfAngle: Math.atan(Math.abs(slope)) }, points, options);
+}
+
+/**
  * The torus: each point less its tube radius along its normal lies on the spine circle. The tube radius is searched
  * for (both sides: a fillet on an outside or an inside edge), the spine fitted as a circle in 3D for each.
  */

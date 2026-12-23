@@ -15,7 +15,7 @@ import {
   unit,
   type V3,
 } from "@/lib/meshSurfaceFit";
-import { defaultTolerance, freeformShare, meshDiagonal, type MeshSegmentation, segmentMesh, summarizeSegmentation, type SegmentationSummary, weldMesh } from "@/lib/meshSurfaceSegments";
+import { cylinderInstead, defaultTolerance, freeformShare, isSlightCone, meshDiagonal, type MeshSegmentation, segmentMesh, summarizeSegmentation, type SegmentationSummary, weldMesh } from "@/lib/meshSurfaceSegments";
 import { angleRound, buildTopology, type ForcedCuts, type MeshTopology, type Piece, solveOnto } from "@/lib/meshSurfaceTopology";
 import { EXACT_MESH_FREEFORM_MESSAGE, EXACT_MESH_TIME_MESSAGE } from "@/lib/cadMeshExactMessages";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
@@ -74,6 +74,8 @@ export type ExactMeshOptions = {
    * the numbers the same rebuild gave them.
    */
   freeNumbers?: boolean;
+  /** Set by the rebuild itself where it looks for slightly tapered faces (withSlightCones). */
+  slightCones?: boolean;
   /** Called when the time ran out on the way, whether there is a result or not. */
   onTimeUp?: () => void;
 };
@@ -140,9 +142,10 @@ function rebuild(cad: OcctKernel, positions: ArrayLike<number>, indices: ArrayLi
   if (weldedTriangleCountAbove(positions, indices, maxTriangles)) return null;
   const welded = weldMesh(positions, indices);
   if (welded.triangles.length > maxTriangles) return null;
-  const found = bestSegmentation(welded, options, startedAt);
+  let slightCone = false;
+  const found = bestSegmentation(welded, options, startedAt, () => { slightCone = true; });
   if (!found) return null;
-  let seg = found.seg;
+  const seg = found.seg;
   const meshVolume = signedVolume(seg);
   const meshArea = seg.areas.reduce((s, a) => s + a, 0);
   // Mostly freeform (a figure, a sculpted shape): no surfaces to find, and thousands of facets are what the mesh is
@@ -153,6 +156,17 @@ function rebuild(cad: OcctKernel, positions: ArrayLike<number>, indices: ArrayLi
   // doubt. That says nothing about the mesh, only that the time was short.
   const searchCut = found.seg.timedOut === true || found.cut === true || (options.budgetMs !== undefined && Date.now() - startedAt >= options.budgetMs * 0.75);
   if (found.seg.timedOut || found.cut) options.onTimeUp?.();
+  const tapered = options.freeNumbers && slightCone && !freeform ? withSlightCones(welded, found, options, startedAt) : null;
+  if (tapered) {
+    try {
+      const result = solidFrom(cad, tapered.found, tapered.options, 1, tapered.overdue);
+      // Out of time, a solid comes back unchecked (meshesWhole): not good enough here, where there is another way.
+      if (result && !tapered.overdue() && standsInItsMesh(cad, result.solid, tapered.found.seg, meshVolume, meshArea)) return result;
+    } catch (error) {
+      if (isKernelMemoryFault(error)) throw error;
+    }
+    options.debug?.("not built with its slight cones: as without them");
+  }
   if (freeform && options.refuseFreeform) {
     if (searchCut) throw new Error(EXACT_MESH_TIME_MESSAGE);
     throw new Error(`${EXACT_MESH_FREEFORM_MESSAGE} (${Math.floor(100 * (1 - doubtful))} %)`);
@@ -160,7 +174,7 @@ function rebuild(cad: OcctKernel, positions: ArrayLike<number>, indices: ArrayLi
   if (options.requireCurved && (freeform || seg.regions.every((region) => region.facet || region.surface.kind === "plane"))) {
     return null;
   }
-  let gap = chordGap(seg);
+  const gap = chordGap(seg);
   const ball = wholeSphere(cad, seg, meshVolume, meshArea, gap, options.debug);
   if (ball && meshesWhole(cad, ball, overdue, options.debug)) return { solid: ball, report: { ...summarizeSegmentation(seg), faces: cad.subShapeCount(ball, "face"), triangles: welded.triangles.length } };
   if ((freeform || found.seg.timedOut) && welded.triangles.length > FACETED_MESH_TRIANGLES && seg.regions.length > welded.triangles.length / 2) {
@@ -168,8 +182,18 @@ function rebuild(cad: OcctKernel, positions: ArrayLike<number>, indices: ArrayLi
     if (options.refuseFreeform) throw new Error(EXACT_MESH_TIME_MESSAGE);
     return null;
   }
+  return solidFrom(cad, found, options, freeform ? 1 : 4, overdue);
+}
+
+/** The solid of a mesh cut into its faces; a face that cannot be built is given up for facets and the whole tried again, `attempts` times in all. */
+function solidFrom(cad: OcctKernel, found: { seg: MeshSegmentation }, options: ExactMeshOptions, attempts: number, overdue: () => boolean): ExactMeshResult | null {
+  let seg = found.seg;
+  const welded = seg.mesh;
+  const meshVolume = signedVolume(seg);
+  const meshArea = seg.areas.reduce((s, a) => s + a, 0);
+  let gap = chordGap(seg);
   let ownSide = false;
-  for (let attempt = 0; attempt < (freeform ? 1 : 4); attempt += 1) {
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
     // A curved face with a hole in it (a bore crossing another) cannot be built in one: cut it through each hole.
     const forced: ForcedCuts = new Map();
     let topology = buildTopology(seg, forced, { ownSide, overdue });
@@ -226,7 +250,7 @@ function rebuild(cad: OcctKernel, positions: ArrayLike<number>, indices: ArrayLi
       attempt -= 1;
       continue;
     }
-    if (freeform) return null;
+    if (attempts === 1) return null;
     const curved = seg.regions.filter((r) => !r.facet && r.surface.kind !== "plane");
     const cones = curved.filter((r) => r.surface.kind === "cone");
     if (built.solid) options.debug?.("a face of the solid does not mesh");
@@ -335,7 +359,7 @@ const LOOSER_TOLERANCES = [4, 16];
  * solid: the first half of that (it is the one that finds a CAD part's faces, and a large face takes its time to
  * grow), the looser ones what is left.
  */
-function bestSegmentation(welded: ReturnType<typeof weldMesh>, options: ExactMeshOptions, startedAt: number): { seg: MeshSegmentation; doubtful: number; cut?: boolean } | null {
+function bestSegmentation(welded: ReturnType<typeof weldMesh>, options: ExactMeshOptions, startedAt: number, onSlightCone?: () => void): { seg: MeshSegmentation; doubtful: number; cut?: boolean } | null {
   const base = options.tolerance ?? defaultTolerance(meshDiagonal(welded));
   const search = options.budgetMs === undefined ? undefined : options.budgetMs * 0.75;
   // What a try takes beyond its share (its faces are still joined and its seams drawn) comes off the next one's.
@@ -349,8 +373,10 @@ function bestSegmentation(welded: ReturnType<typeof weldMesh>, options: ExactMes
       // The quarter kept for the solid is the end of the joining and the seams as well.
       finishMs: options.budgetMs === undefined ? undefined : Math.max(0, rest + options.budgetMs * 0.25),
       freeNumbers: options.freeNumbers,
+      slightCones: options.slightCones,
     });
     if (!seg) return null;
+    if (seg.slightConeSeen) onSlightCone?.();
     const doubtful = freeformShare(seg);
     options.debug?.(`tolerance ${tolerance.toFixed(4)}: ${(doubtful * 100).toFixed(1)} % in doubt, ${seg.regions.length} regions`);
     return { seg, doubtful };
@@ -373,6 +399,75 @@ function bestSegmentation(welded: ReturnType<typeof weldMesh>, options: ExactMes
   return near.seg.timedOut || far.seg.timedOut ? { ...first, cut: true } : first;
 }
 
+/** Whether a solid has its mesh's volume and size: a mesh stands off its round faces by its chords, and no solid that is the same body by more. */
+function standsInItsMesh(cad: OcctKernel, solid: ShapeHandle, seg: MeshSegmentation, meshVolume: number, meshArea: number) {
+  if (Math.abs(cad.getVolume(solid) - Math.abs(meshVolume)) > 1.5 * chordGap(seg) + meshArea * seg.tolerance) return false;
+  const chord = maxOf(seg.regions.flatMap(({ facet, surface, triangles }) => (facet || surface.kind === "plane" ? [0] : triangles.map((t) => chordOffOf(seg, t, surface).high))));
+  const { xmin, ymin, zmin, xmax, ymax, zmax } = cad.getBoundingBox(solid);
+  return [[xmin, xmax], [ymin, ymax], [zmin, zmax]].every(([low, high], axis) => {
+    const along = seg.mesh.points.map((p) => p[axis]);
+    return Math.max(Math.abs(minOf(along) - low), Math.abs(maxOf(along) - high)) <= 1.5 * chord + 2 * seg.tolerance;
+  });
+}
+
+/** A mesh is looked at again for slight cones only where the first search took no more than this share of the time given. */
+const SLIGHT_CONE_SHARE = 0.1;
+
+/**
+ * The faces of a mesh with cones of less than half a degree to the side among them (a post or a hole with a draft), or
+ * null where they are no better than those `found` without. Such cones are left at first, as on a mesh a little off its
+ * surfaces a cylinder passes for one; a tapered post then came out as a row of spheres, too wide by half a millimetre,
+ * as strips of cylinders or as facets. So the mesh is only looked at again where one was seen, and the answer only
+ * taken where it has fewer faces (or as many that fit twice as well), where no cylinder would do for a cone in it, and
+ * where what had a round face before lies no further off the new one (betterWithSlightCones). Every other mesh is built
+ * as if nobody had looked.
+ */
+function withSlightCones(welded: ReturnType<typeof weldMesh>, found: { seg: MeshSegmentation; doubtful: number; cut?: boolean }, options: ExactMeshOptions, startedAt: number) {
+  // A tapered side has a face at either end: a ball or a ring is spared the second look.
+  if (found.seg.timedOut || found.cut || found.seg.regions.length < 3) return null;
+  const now = Date.now();
+  const spent = now - startedAt;
+  const budget = options.budgetMs;
+  if (budget !== undefined && spent > budget * SLIGHT_CONE_SHARE) return null;
+  // Whatever happens here, the mesh is still built as it would have been: nobody is told of a time that ran out.
+  const own: ExactMeshOptions = { ...options, slightCones: true, refuseFreeform: false, onTimeUp: undefined, budgetMs: budget === undefined ? undefined : Math.min((budget - spent) / 2, 2 * spent + 500) };
+  const again = bestSegmentation(welded, own, now);
+  if (!again || again.cut || again.seg.timedOut || again.doubtful > found.doubtful) return null;
+  // Clean, or at least far simpler: half a tapered body found among facets is no better than none of it.
+  if (again.doubtful > 0.01 && again.seg.regions.length * 2 > found.seg.regions.length) return null;
+  if (!betterWithSlightCones(found.seg, again.seg)) return null;
+  options.debug?.(`with slight cones: ${again.seg.regions.length} regions for ${found.seg.regions.length}`);
+  return { found: again, options: own, overdue: () => budget !== undefined && Date.now() - startedAt > spent + (budget - spent) / 2 };
+}
+
+/** Whether the faces found with slight cones are the better ones for the same mesh; the rules are withSlightCones'. */
+function betterWithSlightCones(before: MeshSegmentation, after: MeshSegmentation) {
+  const P = after.mesh.points;
+  const curved = (region: MeshSegmentation["regions"][number]) => !region.facet && region.surface.kind !== "plane";
+  let slight = false;
+  for (const { surface, triangles } of after.regions) {
+    if (!isSlightCone(surface)) continue;
+    const corners = [...new Set(triangles.flatMap((t) => after.mesh.triangles[t]))].map((v) => P[v]);
+    if (cylinderInstead(surface, corners, after.tolerance * 2)) return false;
+    slight = true;
+  }
+  if (!slight) return false;
+  // The room between the triangles and the faces, over the triangles that had a round face before.
+  let areaBefore = 0;
+  let gapBefore = 0;
+  let gapAfter = 0;
+  after.mesh.triangles.forEach((_, t) => {
+    const [old, now] = [before.regions[before.regionOfTriangle[t]], after.regions[after.regionOfTriangle[t]]];
+    if (!curved(old)) return;
+    areaBefore += after.areas[t];
+    gapBefore += after.areas[t] * chordOffOf(after, t, old.surface).mean;
+    gapAfter += after.areas[t] * chordOffOf(after, t, now.surface).mean;
+  });
+  const slack = areaBefore * after.tolerance;
+  if (after.regions.length < before.regions.length) return gapAfter <= gapBefore * 1.1 + slack;
+  return after.regions.length === before.regions.length && gapAfter + slack < gapBefore * 0.5;
+}
+
 /**
  * How far a solid's volume may be from its mesh's: a curved face's mesh is its chords, about the area times the chord
  * height off. `chordVolume` is that gap as measured on the mesh (see chordGap), so a coarse mesh of round faces, whose
@@ -389,18 +484,19 @@ function volumeSlack(meshVolume: number, meshArea: number, chordVolume = 0) {
  * between them). A sphere of 10 mm meshed to 0.3 mm has about 3 % of its volume there.
  */
 function chordGap(seg: MeshSegmentation) {
-  const P = seg.mesh.points;
   let gap = 0;
   for (const region of seg.regions) {
     if (region.facet || region.surface.kind === "plane") continue;
-    for (const t of region.triangles) {
-      const [a, b, c] = seg.mesh.triangles[t].map((v) => P[v]);
-      const mids = [scale(add(a, b), 0.5), scale(add(b, c), 0.5), scale(add(c, a), 0.5)];
-      const off = mids.reduce((sum, m) => sum + maxDistance(region.surface, [m]), 0) / 3;
-      gap += seg.areas[t] * off;
-    }
+    for (const t of region.triangles) gap += seg.areas[t] * chordOffOf(seg, t, region.surface).mean;
   }
   return gap;
+}
+
+/** How far the middles of a triangle's edges stand off a surface: on average, and the furthest. */
+function chordOffOf(seg: MeshSegmentation, t: number, surface: AnalyticSurface) {
+  const [a, b, c] = seg.mesh.triangles[t].map((v) => seg.mesh.points[v]);
+  const off = [scale(add(a, b), 0.5), scale(add(b, c), 0.5), scale(add(c, a), 0.5)].map((m) => maxDistance(surface, [m]));
+  return { mean: off.reduce((sum, d) => sum + d, 0) / 3, high: Math.max(...off) };
 }
 
 /**
