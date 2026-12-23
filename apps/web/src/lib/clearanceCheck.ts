@@ -578,35 +578,32 @@ function firstCorner(solid: ManifoldSolid): [number, number, number] | null {
   }
 }
 
-/** Whether `point` lies inside the closed solid, by the crossings of a ray along a slightly skewed direction. */
-function pointInsideSolid(solid: ManifoldSolid, point: readonly [number, number, number]) {
-  const mesh = solid.getMesh();
-  try {
-    const props = mesh.vertProperties;
-    const stride = mesh.numProp;
-    const tris = mesh.triVerts;
-    // Skewed off the axes so the ray does not run along an edge or through a corner of an axis-aligned mesh.
-    const dir = [0.8726, 0.3412, 0.3496];
-    let crossings = 0;
-    for (let t = 0; t < tris.length; t += 3) {
-      const a = tris[t] * stride, b = tris[t + 1] * stride, c = tris[t + 2] * stride;
-      const e1 = [props[b] - props[a], props[b + 1] - props[a + 1], props[b + 2] - props[a + 2]];
-      const e2 = [props[c] - props[a], props[c + 1] - props[a + 1], props[c + 2] - props[a + 2]];
-      const p = [dir[1] * e2[2] - dir[2] * e2[1], dir[2] * e2[0] - dir[0] * e2[2], dir[0] * e2[1] - dir[1] * e2[0]];
-      const det = e1[0] * p[0] + e1[1] * p[1] + e1[2] * p[2];
-      if (Math.abs(det) < 1e-12) continue;
-      const s = [point[0] - props[a], point[1] - props[a + 1], point[2] - props[a + 2]];
-      const u = (s[0] * p[0] + s[1] * p[1] + s[2] * p[2]) / det;
-      if (u < 0 || u > 1) continue;
-      const q = [s[1] * e1[2] - s[2] * e1[1], s[2] * e1[0] - s[0] * e1[2], s[0] * e1[1] - s[1] * e1[0]];
-      const v = (dir[0] * q[0] + dir[1] * q[1] + dir[2] * q[2]) / det;
-      if (v < 0 || u + v > 1) continue;
-      if ((e2[0] * q[0] + e2[1] * q[1] + e2[2] * q[2]) / det > 1e-9) crossings += 1;
-    }
-    return crossings % 2 === 1;
-  } finally {
-    disposeManifold(mesh);
+type SolidMesh = ReturnType<ManifoldSolid["getMesh"]>;
+
+/** Whether `point` lies inside the closed solid of this mesh, by the crossings of a ray along a slightly skewed direction. */
+function pointInsideMesh(mesh: SolidMesh, point: readonly [number, number, number]) {
+  const props = mesh.vertProperties;
+  const stride = mesh.numProp;
+  const tris = mesh.triVerts;
+  // Skewed off the axes so the ray does not run along an edge or through a corner of an axis-aligned mesh.
+  const dir = [0.8726, 0.3412, 0.3496];
+  let crossings = 0;
+  for (let t = 0; t < tris.length; t += 3) {
+    const a = tris[t] * stride, b = tris[t + 1] * stride, c = tris[t + 2] * stride;
+    const e1 = [props[b] - props[a], props[b + 1] - props[a + 1], props[b + 2] - props[a + 2]];
+    const e2 = [props[c] - props[a], props[c + 1] - props[a + 1], props[c + 2] - props[a + 2]];
+    const p = [dir[1] * e2[2] - dir[2] * e2[1], dir[2] * e2[0] - dir[0] * e2[2], dir[0] * e2[1] - dir[1] * e2[0]];
+    const det = e1[0] * p[0] + e1[1] * p[1] + e1[2] * p[2];
+    if (Math.abs(det) < 1e-12) continue;
+    const s = [point[0] - props[a], point[1] - props[a + 1], point[2] - props[a + 2]];
+    const u = (s[0] * p[0] + s[1] * p[1] + s[2] * p[2]) / det;
+    if (u < 0 || u > 1) continue;
+    const q = [s[1] * e1[2] - s[2] * e1[1], s[2] * e1[0] - s[0] * e1[2], s[0] * e1[1] - s[1] * e1[0]];
+    const v = (dir[0] * q[0] + dir[1] * q[1] + dir[2] * q[2]) / det;
+    if (v < 0 || u + v > 1) continue;
+    if ((e2[0] * q[0] + e2[1] * q[1] + e2[2] * q[2]) / det > 1e-9) crossings += 1;
   }
+  return crossings % 2 === 1;
 }
 
 /**
@@ -630,22 +627,31 @@ export function separateParts(runtime: ManifoldToplevel, solid: ManifoldSolid, c
   }
   if (!cavities.length) return bodies;
   const holes = new Map<ManifoldSolid, ManifoldSolid[]>();
-  for (const cavity of cavities) {
-    const box = cavity.boundingBox();
-    // The smallest skin round the cavity's box holds it; where the boxes of several skins hold it (an L-shaped body
-    // beside a hollow box), the smallest one a corner of the cavity lies in.
-    const candidates = bodies
-      .filter((body) => {
-        const outer = body.boundingBox();
-        return [0, 1, 2].every((k) => outer.min[k] <= box.min[k] + 1e-9 && outer.max[k] >= box.max[k] - 1e-9);
-      })
-      .sort((p, q) => p.volume() - q.volume());
-    let holder = candidates[0];
-    if (candidates.length > 1) {
-      const corner = firstCorner(cavity);
-      if (corner) holder = candidates.find((body) => pointInsideSolid(body, corner)) ?? holder;
+  // Read from the kernel once for each body, not again for every cavity: 200 hollow parts asked 40,000 times for a box.
+  const skins = bodies.map((body) => ({ body, box: body.boundingBox(), volume: body.volume(), mesh: null as SolidMesh | null }));
+  try {
+    for (const cavity of cavities) {
+      const box = cavity.boundingBox();
+      // The smallest skin round the cavity's box holds it; where the boxes of several skins hold it (an L-shaped body
+      // beside a hollow box), the smallest one a corner of the cavity lies in.
+      const candidates = skins
+        .filter(({ box: outer }) => {
+          for (let k = 0; k < 3; k += 1) if (!(outer.min[k] <= box.min[k] + 1e-9 && outer.max[k] >= box.max[k] - 1e-9)) return false;
+          return true;
+        })
+        .sort((p, q) => p.volume - q.volume);
+      let holder = candidates[0];
+      if (candidates.length > 1) {
+        const corner = firstCorner(cavity);
+        if (corner) holder = candidates.find((skin) => pointInsideMesh((skin.mesh ??= skin.body.getMesh()), corner)) ?? holder;
+      }
+      if (!holder) continue;
+      const inside = holes.get(holder.body);
+      if (inside) inside.push(cavity);
+      else holes.set(holder.body, [cavity]);
     }
-    if (holder) holes.set(holder, [...(holes.get(holder) ?? []), cavity]);
+  } finally {
+    for (const skin of skins) if (skin.mesh) disposeManifold(skin.mesh);
   }
   return bodies.map((body) => {
     const inside = holes.get(body);

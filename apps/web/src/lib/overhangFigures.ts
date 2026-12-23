@@ -58,17 +58,27 @@ type CoveringPart = {
  * sunk into a plate, or a plate printed upside down on its letters. Such a face becomes the inside of what prints and
  * needs no supports. Each part of a bundle counts on its own, so a group of a plate and its text reads the same.
  */
-export type OverhangCover = { parts: CoveringPart[]; byKey?: Map<string, CoveringPart> };
+export type OverhangCover = {
+  parts: CoveringPart[];
+  byKey?: Map<string, CoveringPart>;
+  /** Each body taken apart once: a bundle of a thousand parts was set up anew for the cover and again for its own figures. */
+  partsOf?: Map<WorkplaneShape, KeyedPart[]>;
+};
 
-function partKeys(shape: WorkplaneShape) {
+type KeyedPart = { part: WorkplaneShape; key: string };
+
+function partKeys(shape: WorkplaneShape): KeyedPart[] {
   return expandBundles([shape]).filter((part) => !part.hole && !part.hidden && !isNonSolidShape(part)).map((part, index) => ({ part, key: `${shape.id}/${index}` }));
 }
 
 /** The cover the given bodies give each other; `overhangBodies` picks the visible solids. */
 export function overhangCover(shapes: readonly WorkplaneShape[]): OverhangCover {
   const parts: CoveringPart[] = [];
+  const partsOf = new Map<WorkplaneShape, KeyedPart[]>();
   for (const shape of overhangBodies(shapes)) {
-    for (const { part, key } of partKeys(shape)) {
+    const keyed = partKeys(shape);
+    partsOf.set(shape, keyed);
+    for (const { part, key } of keyed) {
       const flat = part.importedMesh ? mirroredWinding(part, importedMeshWorldPositions(part)) : null;
       if (flat) {
         if (flat.length < 9) continue;
@@ -99,7 +109,7 @@ export function overhangCover(shapes: readonly WorkplaneShape[]): OverhangCover 
       parts.push({ key, min, max, vertices: mesh.vertices, faces: mesh.faces, bvh: null });
     }
   }
-  return { parts, byKey: new Map(parts.map((part) => [part.key, part])) };
+  return { parts, byKey: new Map(parts.map((part) => [part.key, part])), partsOf };
 }
 
 function coveringTree(part: CoveringPart) {
@@ -190,7 +200,7 @@ export function openShare(cover: OverhangCover, own: string, corners: readonly [
  * lie in another visible body or rest on one do not count (#2139).
  */
 export function bodyOverhang(shape: WorkplaneShape, angle: number, startsWithinMm = Infinity, cover?: OverhangCover): BodyOverhang {
-  const parts = partKeys(shape);
+  const parts = cover?.partsOf?.get(shape) ?? partKeys(shape);
   const onBase = parts.filter(({ part }) => standsOnBreakawayBase(part));
   const rest = parts.filter(({ part }) => !standsOnBreakawayBase(part));
   // Which part each triangle comes from, as runs: the first triangle of each part and its key.
@@ -248,10 +258,16 @@ export function bodyOverhang(shape: WorkplaneShape, angle: number, startsWithinM
           : lowestVertexY(mesh.vertices!);
       if (lowest > startsWithinMm) continue;
     }
+    // The run a face lies in: the last one that begins no later than it (a part without faces has an empty run).
     const ownerOf = (face: number) => {
-      let key = mesh.owners[0].key;
-      for (const run of mesh.owners) if (run.from <= face) key = run.key;
-      return key;
+      let low = 0;
+      let high = mesh.owners.length - 1;
+      while (low < high) {
+        const middle = (low + high + 1) >> 1;
+        if (mesh.owners[middle].from <= face) low = middle;
+        else high = middle - 1;
+      }
+      return mesh.owners[low].key;
     };
     // Only parts whose box comes near this mesh's box can cover one of its faces: the others are left out once here,
     // not at every face pointing down (200 bodies standing apart asked all 200 for each of their faces).
@@ -262,8 +278,23 @@ export function bodyOverhang(shape: WorkplaneShape, angle: number, startsWithinM
           ? coverNearFlat(cover, mesh.flatPositions, mesh.owners)
           : coverNear(cover, mesh.vertices!, mesh.owners))
       : null;
+    // A bundle's parts lie in one mesh, so all of them are near its box: each part is asked once more for the parts
+    // near its own box, or every face of a bundle of a thousand parts looked through all thousand.
+    const nearPart = new Map<string, OverhangCover | null>();
+    const coverOfPart = (key: string) => {
+      const known = nearPart.get(key);
+      if (known !== undefined) return known;
+      const own = mesh.owners.length > 1 ? nearCover!.byKey?.get(key) : undefined;
+      const near = own ? coverNearBox(nearCover!, own.min, own.max, [{ key }]) : nearCover!;
+      nearPart.set(key, near);
+      return near;
+    };
     const share = nearCover
-      ? (corners: readonly [Point, Point, Point], outward: Point, face: number) => openShare(nearCover, ownerOf(face), corners, outward)
+      ? (corners: readonly [Point, Point, Point], outward: Point, face: number) => {
+        const key = ownerOf(face);
+        const near = coverOfPart(key);
+        return near ? openShare(near, key, corners, outward) : 1;
+      }
       : undefined;
     const found = mesh.flatPositions
       ? overhangAreaFlat(mesh.flatPositions, angle, 0, mesh.footMm, startsWithinMm, share)
