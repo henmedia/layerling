@@ -50,7 +50,7 @@ describe("audit gp33-10: the MCP server and what it is sent", () => {
     expect(await ask("ping", { file: "A".repeat(100_000_000) })).toMatchObject({ result: {} });
     // It took over a minute when every piece had all of it searched again.
     expect(performance.now() - started).toBeLessThan(8000);
-  }, 60_000);
+  }, 10_000);
 
   it("reads lines however the pieces fall, and a last one with Windows line ends", async () => {
     const answers = [101, 102, 103].map((id) => new Promise<Answer>((done) => waiting.set(id, done)));
