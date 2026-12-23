@@ -551,9 +551,16 @@ export function syncTransformOverlay(
     const stepLength = Math.hypot(step.x - arrowBasePoint.x, step.y - arrowBasePoint.y);
     if (!step.visible || stepLength < 1e-6) return liftOffset;
     const direction = { x: (step.x - arrowBasePoint.x) / stepLength, y: (step.y - arrowBasePoint.y) / stepLength };
-    const reach = Math.max(LIFT_HANDLE_MIN_SCREEN_DISTANCE, ...freeAreas
+    const room = Math.max(LIFT_HANDLE_MIN_SCREEN_DISTANCE, ...freeAreas
       .filter((area) => arrowBasePoint.x >= area.left && arrowBasePoint.x <= area.right && arrowBasePoint.y >= area.top && arrowBasePoint.y <= area.bottom)
-      .map((area) => reachWithinArea(arrowBasePoint, direction, arrowsMoved ? LIFT_ARROW_NEAR_DISTANCE : Infinity, LIFT_HANDLE_MIN_SCREEN_DISTANCE, insetArea(area, LIFT_ARROW_EDGE_MARGIN))));
+      .map((area) => reachWithinArea(arrowBasePoint, direction, Infinity, LIFT_HANDLE_MIN_SCREEN_DISTANCE, insetArea(area, LIFT_ARROW_EDGE_MARGIN))));
+    // It comes near by as much as the arrows have left the middle of the top: all at once, it would jump by hundreds of px
+    // the moment that leaves the view.
+    const usualPoint = project(liftBaseWorld);
+    const gone = !arrowsMoved ? 0 : usualPoint.visible ? Math.hypot(usualPoint.x - arrowBasePoint.x, usualPoint.y - arrowBasePoint.y) : Infinity;
+    const usualLift = liftPointAt(liftOffset);
+    const usualReach = Math.min(room, usualLift.visible ? Math.hypot(usualLift.x - arrowBasePoint.x, usualLift.y - arrowBasePoint.y) : Infinity);
+    const reach = Math.max(Math.min(room, LIFT_ARROW_NEAR_DISTANCE), usualReach - gone);
     const fits = (offset: number) => {
       const point = liftPointAt(offset);
       return point.visible && Math.hypot(point.x - arrowBasePoint.x, point.y - arrowBasePoint.y) <= reach;

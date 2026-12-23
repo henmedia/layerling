@@ -20,6 +20,17 @@ function perspective(position: Vec, target: Vec) {
   return camera;
 }
 
+/** The flat view, looking down at 45 degrees with `at` in the middle, `span` mm across the height of the picture. */
+function flat(at: Vec, span: number) {
+  const half = span / 2;
+  const wide = half * (VIEW.width / VIEW.height);
+  const camera = new THREE.OrthographicCamera(-wide, wide, half, -half, -5000, 5000);
+  camera.position.set(at[0], at[1] + 100, at[2] + 100);
+  camera.lookAt(...at);
+  camera.updateMatrixWorld();
+  return camera;
+}
+
 function overlayFor(shape: WorkplaneShape, camera: THREE.Camera, previous: TransformOverlayState | null = null, dragging = false) {
   const state = {
     camera,
@@ -58,5 +69,38 @@ describe("Audit gp33-19: the lift arrow while another handle is dragged", () => 
     const before = overlayFor(box(), close);
     expect(before.arrowPlace!.liftOffset).toBeLessThan(liftHandleOffset(40));
     expect(overlayFor(box({ x: 1 }), close, before, true).arrowPlace).toEqual(before.arrowPlace);
+  });
+});
+
+describe("Audit gp33-19: the lift arrow as the middle of the top leaves the view", () => {
+  it("does not jump while the view is moved on", () => {
+    for (const span of [12, 25, 45]) {
+      let last: TransformOverlayState | null = null;
+      let left = 0;
+      let most = 0;
+      // Past the bottom, the left and the right edge, a hundredth of the picture's height at a time.
+      for (const [dx, dz] of [[0, -1], [1, 0], [-1, 0]]) {
+        last = null;
+        for (let step = 0; step <= 120; step += 1) {
+          const way = (step / 100) * span;
+          const overlay = overlayFor(box(), flat([dx * way, 40, dz * way], span));
+          // Up to where the last strip of the box goes out of view.
+          if (!overlay || !lift(overlay) || lift(overlay).y > VIEW.height || lift(overlay).x < 0 || lift(overlay).x > VIEW.width) break;
+          const shifted = Math.hypot(overlay.arrowPlace!.shift.x, overlay.arrowPlace!.shift.y, overlay.arrowPlace!.shift.z) > 1e-6;
+          if (last) {
+            most = Math.max(most, Math.hypot(lift(overlay).x - lift(last).x, lift(overlay).y - lift(last).y));
+            if (shifted) left += 1;
+          }
+          last = overlay;
+        }
+      }
+      expect(left).toBeGreaterThan(5);
+      expect(most, `${span} mm`).toBeLessThan(40);
+    }
+  });
+
+  it("stands near the X and Y arrows once that is well out of view", () => {
+    const overlay = overlayFor(box(), flat([0, 40, -32], 25));
+    for (const slide of overlay.slideHandles) expect(Math.hypot(lift(overlay).x - slide.x, lift(overlay).y - slide.y)).toBeLessThan(100);
   });
 });
