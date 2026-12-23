@@ -5078,6 +5078,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "prop.skadisSnapLock": "卡扣鎖定",
   "skadis.hookEveryRowHint": "背面每一排都用帶唇邊的掛鉤取代普通插銷，這樣又大又輕的盒子或杯子在每一排都能掛牢，底部不會翹起。掛上時所有唇邊會一起落到洞洞板後面。",
   "skadis.snapLockHint": "板上的彈性舌片會在頂排每個掛鉤上方卡入槽孔，因此從掛鉤上取下東西時，它仍留在洞洞板上。取下時，先朝自己方向拉，再用力向上抬。此時掛板至少寬 11 mm、高 26 mm、厚 4 mm，掛鉤在板上低 9 mm。請立著列印，只在掛鉤下方加支撐，不要加在細縫裡。",
+  "skadis.snapLockHolderHint": "背壁上的彈性舌片會在頂排每個掛鉤上方卡入槽孔，因此從盒子或杯子裡取東西時，它仍留在洞洞板上。取下時，先朝自己方向拉，再用力向上抬。此時背壁至少厚 4 mm，內部空間會略小一些；部件至少寬 11 mm、高 26 mm，掛鉤在其上低 9 mm。請立著列印，只在掛鉤下方加支撐，不要加在細縫裡。",
   "skadis.layoutHintEveryRow": "每一排的掛鉤：{hooks} 個 – 每個槽一個，間距 40 mm。",
   "prop.skadisHookMarks": "自己放置掛鉤",
   "skadis.hookMarksHint": "從正面看，為背面的每個槽選擇放什麼：點一下，掛鉤變成銷，銷變成空，空又變回掛鉤。掛鉤在板後有一道唇，承擔零件的重量；銷只是放在槽裡。",

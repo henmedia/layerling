@@ -13,7 +13,7 @@ import { mcpSkadisSnapLockPatch } from "@/lib/mcpShapeSettings";
 import { MESSAGES_EN } from "@/lib/messages.en";
 import { heightPatchKeepingBase } from "@/lib/rotationPivot";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
-import { MIN_SKADIS_SNAP_HEIGHT, MIN_SKADIS_SNAP_PLATE, MIN_SKADIS_SNAP_WIDTH, skadisDepthForPlate } from "@/lib/skadisGeometry";
+import { MIN_SKADIS_SNAP_HEIGHT, MIN_SKADIS_SNAP_PLATE, MIN_SKADIS_SNAP_WIDTH, skadisDepthForHolder, skadisDepthForPlate } from "@/lib/skadisGeometry";
 import { worldBoxOfShapes } from "@/lib/scaleByPercent";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import { canonicalizeShape, resizedShapeSize, shapeDepth, shapeWidth, workplaneShapesEqual } from "@/lib/workplaneShapes";
@@ -138,15 +138,37 @@ describe("the Nordic Hook's snap lock in the editor (Discussion #2921)", () => {
     expect(off.onUpdate.mock.calls[0][0]).toStrictEqual({ skadisSnapLock: undefined });
   });
 
-  it("another part of the Wall-System does not keep the lock", () => {
-    const { host: container, onUpdate } = inspector(hook({ skadisSnapLock: true }));
-    const select = field(container, MESSAGES_EN["prop.skadisPart"]);
-    act(() => {
-      Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")!.set!.call(select, "bin");
-      select.dispatchEvent(new Event("change", { bubbles: true }));
-    });
-    expect(onUpdate.mock.calls[0][0]).toMatchObject({ skadisPart: "bin" });
-    expect("skadisSnapLock" in onUpdate.mock.calls[0][0] && onUpdate.mock.calls[0][0].skadisSnapLock).toBeUndefined();
+  it("the box and the cup keep the lock, a part without hooks does not", () => {
+    for (const [part, kept] of [["bin", true], ["cup", true], ["board", undefined]] as const) {
+      const { host: container, onUpdate } = inspector(hook({ skadisSnapLock: true }));
+      const select = field(container, MESSAGES_EN["prop.skadisPart"]);
+      act(() => {
+        Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")!.set!.call(select, part);
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      expect(onUpdate.mock.calls[0][0]).toMatchObject({ skadisPart: part });
+      expect("skadisSnapLock" in onUpdate.mock.calls[0][0]).toBe(true);
+      expect(onUpdate.mock.calls[0][0].skadisSnapLock).toBe(kept);
+      act(() => root!.unmount());
+      host!.remove();
+    }
+  });
+
+  it("the box's switch grows only a box too small for the tongue, and a handle stops at that size", () => {
+    const depth = skadisDepthForHolder(50, 0.2);
+    const box = (patch: Partial<WorkplaneShape>) => hook({ skadisPart: "bin", skadisWall: 2, skadisFloor: 2, depth, ...patch });
+    const small = inspector(box({ width: 8, height: 15 }));
+    act(() => field(small.host, MESSAGES_EN["prop.skadisSnapLock"]).click());
+    expect(small.onUpdate.mock.calls[0][0]).toStrictEqual({ skadisSnapLock: true, width: MIN_SKADIS_SNAP_WIDTH, height: MIN_SKADIS_SNAP_HEIGHT, depth, size: resizedShapeSize(MIN_SKADIS_SNAP_WIDTH, depth) });
+    act(() => root!.unmount());
+    host!.remove();
+    const usual = inspector(box({ width: 60, height: 50 }));
+    act(() => field(usual.host, MESSAGES_EN["prop.skadisSnapLock"]).click());
+    expect(usual.onUpdate.mock.calls[0][0]).toMatchObject({ skadisSnapLock: true, width: 60, height: 50, depth });
+    const locked = box({ width: 60, height: 50, skadisSnapLock: true });
+    const narrow = pull(locked, "right", [-58, 0, 0]);
+    expect(shapeWidth(narrow)).toBeCloseTo(MIN_SKADIS_SNAP_WIDTH, 6);
+    expect(narrow.x - shapeWidth(narrow) / 2).toBeCloseTo(-30, 6);
   });
 
   it("over MCP the lock takes the size it needs along, and a lying hook keeps its lowest point", () => {

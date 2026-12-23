@@ -907,7 +907,7 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
     if (grows(box.width, next.width) || grows(box.depth, depth)) Object.assign(next, { width: box.width, depth: box.depth, size: resizedShapeSize(box.width, box.depth) });
     if (grows(box.height, next.height)) next.height = box.height;
   }
-  // A hook with the snap lock (Discussion #2921) is built no smaller than its tongue needs, so its box says so too.
+  // A hook, bin or cup with the snap lock (Discussion #2921) is built no smaller than its tongue needs, so its box says so too.
   if (shape.kind === "skadis" && skadisHasSnapLock(next) && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length) {
     const box = skadisSnapLockBox({ ...next, depth: next.depth ?? next.width });
     const width = box.width > next.width + 1e-9 ? box.width : next.width;
