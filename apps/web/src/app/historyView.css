@@ -35,6 +35,22 @@
   touch-action: none;
 }
 
+/* Moved, or lowered because it was higher than the view, the bar ends inside the view and scrolls; its title bar and the
+   close button stay at its upper edge, over the bar's own padding. */
+.history-view-bar.floating {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.history-view-bar.floating .history-view-head {
+  position: sticky;
+  top: -12px;
+  z-index: 1;
+  margin: -12px -16px 0;
+  padding: 12px 16px 0;
+  background: inherit;
+}
+
 .history-view-bar.moving,
 .history-view-bar.moving .history-view-head.movable {
   cursor: grabbing;

@@ -9007,11 +9007,15 @@ html[data-theme="dark"] .panel-grip:hover {
   gap: 8px;
 }
 
-/* The title bar moves the panel across the workplane, like the object list's. */
+/* The title bar moves the panel across the workplane, like the object list's. In a view lower than the panel the rest
+   scrolls under it: it reaches over the panel's own padding, so nothing shows above it. */
 .section-popover-header.movable {
-  margin: -4px -4px 0;
-  padding: 4px;
-  border-radius: 8px;
+  position: sticky;
+  top: -12px;
+  z-index: 1;
+  margin: -12px -12px 0;
+  padding: 12px 12px 4px;
+  background: inherit;
   cursor: grab;
   touch-action: none;
 }
