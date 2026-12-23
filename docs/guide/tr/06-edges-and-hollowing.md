@@ -108,7 +108,11 @@ Bölücüler, kutu çalışma düzlemi üzerinde döndürülmüş olarak dursa b
 
 **{{ui:shell.tray}}:** {{ui:shell.trayHint}} {{ui:shell.trayOnShelfHint}}
 
-**{{ui:shell.trayKnob}}:** {{ui:shell.trayDrawerHint}} {{ui:shell.trayRoofHint}} {{ui:shell.trayKnobHint}}
+**{{ui:shell.trayKnob}}:** {{ui:shell.trayDrawerHint}} {{ui:shell.trayRoofHint}} {{ui:shell.trayKnobHint}} {{ui:shell.trayKnobMoreHint}}
+
+**{{ui:shell.trayRails}}:** {{ui:shell.trayRailsHint}}
+
+**{{ui:shell.trayFront}}:** {{ui:shell.trayFrontHint}}
 
 Açık kalan tek yüzey üst olduğunda, {{ui:shell.shelf}} örneğin bir raf veya kutu içi ara taban gibi bir plakanın oturması için duvarın iç çevresi boyunca bir çıkıntı oluşturur ({{ui:shell.shelfWidth}}, başlangıçta 1,5 mm, 0,5 ile 5 mm arası). {{ui:shell.shelfHeight}}, tabanın iç yüzeyinden çıkıntının üst kenarına kadar ölçülür (başlangıçta 20 mm). Çıkıntı 2 mm kalınlığındadır ve yuvarlatılmış köşeler ile yuvarlak kutular dahil iç şekli takip eder. Dik yükselen duvarlar ve çıkıntı yüksekliğinden belirgin şekilde daha yüksek bir gövde gerektirir; {{ui:shell.stack}} etkinken yaka bunun etrafında oluşturulur. Çalışmadığında araç penceresi nedenini bildirir.
 

@@ -108,7 +108,11 @@ STEP으로 가져온 부품도 CAD 형상을 그대로 유지합니다. 화면�
 
 **{{ui:shell.tray}}:** {{ui:shell.trayHint}} {{ui:shell.trayOnShelfHint}}
 
-**{{ui:shell.trayKnob}}:** {{ui:shell.trayDrawerHint}} {{ui:shell.trayRoofHint}} {{ui:shell.trayKnobHint}}
+**{{ui:shell.trayKnob}}:** {{ui:shell.trayDrawerHint}} {{ui:shell.trayRoofHint}} {{ui:shell.trayKnobHint}} {{ui:shell.trayKnobMoreHint}}
+
+**{{ui:shell.trayRails}}:** {{ui:shell.trayRailsHint}}
+
+**{{ui:shell.trayFront}}:** {{ui:shell.trayFrontHint}}
 
 윗면만 열어 둔 상태에서는 {{ui:shell.shelf}} 옵션으로 안쪽 벽 둘레에 판(예: 선반이나 상자 내부 이중 바닥)을 얹을 수 있는 턱을 만듭니다({{ui:shell.shelfWidth}}, 기본값 1.5 mm, 범위 0.5~5 mm). {{ui:shell.shelfHeight}}는 안쪽 바닥면에서 턱의 윗면까지의 높이로 측정합니다(기본값 20 mm). 턱의 두께는 2 mm이며, 둥근 모서리나 원형 상자를 포함해 내부 윤곽을 그대로 따라갑니다. 벽이 수직으로 서 있어야 하고 바디 높이가 턱의 높이보다 충분히 커야 합니다. {{ui:shell.stack}} 옵션이 켜져 있으면 그 주위로 받침 테두리가 형성됩니다. 적용할 수 없는 경우 도구 창이 이유를 알려줍니다.
 

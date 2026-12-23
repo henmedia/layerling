@@ -1,5 +1,6 @@
 import type { CrossSection, ManifoldToplevel, Mat4 } from "manifold-3d";
 import type { ManifoldSolid } from "@/lib/editorMeshCore";
+import { SHELL_RAIL_LIFT, clampShellRailSize, shellRailSeat, shellSideRail, type ShellRailKind } from "@/lib/shellRailLimits";
 
 /**
  * The dividers of a hollowed box as a loose insert: a thin plate
@@ -32,6 +33,14 @@ import type { ManifoldSolid } from "@/lib/editorMeshCore";
  * A drawer must also pass the mouth of the open side, which rounded edges of the box make smaller than its inside: it
  * keeps only what has a free way out, stays below a rounded edge across the top of the mouth, and is refused where one
  * across the foot of the mouth would stop it.
+ *
+ * On rails (Discussion #2953, cadShellRails.ts) the drawer keeps one outline from its foot to its rim, which clears the
+ * rails and their guides, so its walls stand straight. Rails at its sides take a runner on each side of the drawer, with
+ * an underside at 45 degrees that lies on the rail's slope.
+ *
+ * A front of its own (Discussion #2953) stands before the box's face and covers it from side to side and up to its top,
+ * so the gaps round the drawer are not seen. It begins at the drawer's foot, so the drawer still prints as it stands. The
+ * handle then sits in the middle of that front.
  */
 
 export const SHELL_INSERT_PLATE = 0.8;
@@ -58,9 +67,24 @@ export const MIN_SHELL_TRAY_HEIGHT = 3;
 /** How far apart a plain tray's way down into the box is looked at, in mm, so that no ledge above it is missed. */
 const TRAY_WAY_STEP = 1;
 
-/** What a tray is pulled out by: a round knob, or a grip bar across its front. */
-export type ShellInsertKnobKind = "knob" | "bar";
-export const SHELL_INSERT_KNOB_KINDS: readonly ShellInsertKnobKind[] = ["knob", "bar"];
+/**
+ * What a tray is pulled out by: a round knob, a grip bar across its front, a bow to put the fingers through, a cup open
+ * at the top to hook them into, or a notch in the front's upper edge.
+ */
+export type ShellInsertKnobKind = "knob" | "bar" | "bow" | "cup" | "notch";
+export const SHELL_INSERT_KNOB_KINDS: readonly ShellInsertKnobKind[] = ["knob", "bar", "bow", "cup", "notch"];
+/** The front a drawer has before the box's face: a flat plate, one with its edge broken, or one with a raised frame. */
+export type ShellInsertFrontKind = "flat" | "bevel" | "frame";
+export const SHELL_INSERT_FRONT_KINDS: readonly ShellInsertFrontKind[] = ["flat", "bevel", "frame"];
+/** How thick a drawer's front is, in mm. */
+export const SHELL_INSERT_FRONT = 3;
+/** How far a drawer's front stands off the box's face when the drawer is in the middle of its play, in mm. */
+export const SHELL_INSERT_FRONT_GAP = 0.1;
+/** How far the edge of a front is broken, and how deep the field inside a raised frame lies, in mm. */
+const FRONT_BEVEL = 1.5;
+const FRONT_FIELD = 1.2;
+/** The frame round that field is this wide, in mm, and no wider than a fifth of the front. */
+const FRONT_FRAME = 8;
 /** How large a knob is across, and how high a grip bar is, in mm. */
 export const SHELL_INSERT_KNOB_SIZE = 16;
 export const MIN_SHELL_INSERT_KNOB_SIZE = 8;
@@ -92,7 +116,14 @@ export function shellInsertKnobReach(size: number): number {
   return Math.round((size / 2 - knobNeck(size) + KNOB_LAND) * 1000) / 1000;
 }
 
-export type ShellInsertError = "notOpen" | "noDividers" | "tooSmall" | "lipped" | "knobClosed" | "knobNoRoom";
+/** How far a bow stands out, how wide it is and how high its grip is, as shares of its size. */
+const BOW_REACH = 1.4;
+const BOW_HALF_WIDTH = 2;
+const BOW_GRIP = 0.6;
+/** How thick a cup's wall is, in mm. */
+const CUP_WALL = 2;
+
+export type ShellInsertError = "notOpen" | "noDividers" | "tooSmall" | "lipped" | "knobClosed" | "knobNoRoom" | "railNoRoom" | "frontClosed";
 /** The side of the box a tray is pulled out at, as the box stands in the scene: the front is towards +z. */
 export type ShellInsertSide = "front" | "back" | "left" | "right";
 export type ShellInsertResult = { insert: ManifoldSolid; plate: number; height: number; play: number; rim: number; side: ShellInsertSide | null; knob: number; roofed: boolean } | { error: ShellInsertError };
@@ -110,6 +141,104 @@ const FOUND = 0.02;
 
 type Kept = { delete?: () => void };
 
+/** A notch smaller than this, in mm, takes no finger. */
+const MIN_NOTCH = 5;
+
+type Keep = <T extends Kept>(value: T) => T;
+
+/**
+ * A handle of `size`, as it stands on a front: x runs along the front, y up from the handle's middle and z out from the
+ * front, a little of it reaching back into the wall. `foot` is where the drawer's foot lies on y. All of them print
+ * without supports on the drawer as it stands.
+ */
+function drawerHandle(runtime: ManifoldToplevel, keep: Keep, kind: Exclude<ShellInsertKnobKind, "notch">, { size, along, wall, foot }: { size: number; along: number; wall: number; foot: number }): ManifoldSolid {
+  // Reaching into the wall, so the two are one body; no further than the wall is thick.
+  const root = Math.max(BITE, Math.min(wall, 1) * 0.6);
+  if (kind === "bow") {
+    // Half a ring seen from above, whose underside rises at 45 degrees from the wall outwards: each layer reaches out
+    // no further than it is high over the one the wall holds. Low on a drawer it stands on the plate instead.
+    const half = Math.min(size * BOW_HALF_WIDTH, along / 2 - 0.5);
+    const reach = size * BOW_REACH;
+    const thick = Math.max(3, size * 0.3);
+    const ring = keep(keep(keep(runtime.CrossSection.circle(1, 96)).scale([half, reach])).subtract(keep(keep(runtime.CrossSection.circle(1, 96)).scale([Math.max(0.5, half - 1.4 * thick), reach - thick]))));
+    const upper = (size * BOW_GRIP) / 2;
+    const lower = Math.max(foot, -upper - reach - root);
+    const standing = keep(keep(keep(ring.extrude(upper - lower)).translate([0, 0, -upper])).rotate([90, 0, 0]));
+    const front = keep(standing.trimByPlane([0, 0, 1], -root));
+    return keep(front.trimByPlane([0, Math.SQRT1_2, -Math.SQRT1_2], (-upper - reach) * Math.SQRT1_2));
+  }
+  if (kind === "cup") {
+    // Half a cone that opens upwards at 45 degrees, hollow, for the fingertips.
+    const wide = Math.min(size, along / 2 - 0.5);
+    const narrow = Math.max(0.5, wide - size);
+    const cone = (radius: number) => keep(keep(runtime.Manifold.cylinder(size, Math.max(0.01, radius - (wide - narrow)), radius, 64)).rotate([-90, 0, 0]));
+    const outer = keep(cone(wide).translate([0, -size / 2, 0]));
+    // The same cone set higher, so the wall is as thick all round; it never cuts into the front itself.
+    const inner = keep(keep(cone(wide).translate([0, -size / 2 + CUP_WALL * Math.SQRT2, 0])).trimByPlane([0, 0, 1], 0));
+    return keep(keep(outer.trimByPlane([0, 0, 1], -root)).subtract(inner));
+  }
+  const half = size / 2;
+  const neck = knobNeck(size);
+  const reachOut = shellInsertKnobReach(size);
+  // Half the knob's section, from its middle outwards and from the wall forwards: the neck, widening at 45 degrees
+  // to the full size, then the straight front with its edge broken.
+  const profile: [number, number][] = [[0, -root], [neck, -root], [neck, 0], [half, half - neck], [half, reachOut - KNOB_CHAMFER], [half - KNOB_CHAMFER, reachOut], [0, reachOut]];
+  if (kind === "bar") {
+    // A bar: the whole section, both halves, drawn out along the wall. It leaves the corners of the tray free.
+    // Never wider than the tray itself, or its ends would reach into the box's side walls and the tray would not go in.
+    const width = Math.min(along, Math.max(size, Math.min(size * KNOB_BAR_WIDTH, along - 2 * (wall + 2))));
+    const whole = keep(new runtime.CrossSection([[...profile.map(([across, out]) => [out, across] as [number, number]), ...profile.slice(1, -1).reverse().map(([across, out]) => [out, -across] as [number, number])].reverse()], "Positive"));
+    // Drawn out along z, then turned so that it runs along x, stands up along y and points out along +z.
+    return keep(keep(keep(whole.extrude(width)).translate([0, 0, -width / 2])).rotate([0, -90, 0]));
+  }
+  // Turned round its middle, which is the z axis of the body made: the knob points out along +z.
+  return keep(keep(new runtime.CrossSection([profile], "Positive")).revolve(64));
+}
+
+/**
+ * A drawer's front: a plate before the box's face, as wide as the box and up to its top, with a block behind it that
+ * joins it to the tray's own wall through the mouth. In the frame of `drawerHandle`, y counted from the drawer's foot.
+ * `box` is the box seen from above, `at` the middle of the tray's wall and `along` how wide that wall is.
+ */
+function drawerFront(runtime: ManifoldToplevel, keep: Keep, kind: ShellInsertFrontKind, given: { outDir: [number, number]; at: [number, number]; along: number; wall: number; floor: number; top: number; trayTop: number; box: CrossSection }) {
+  const { outDir, at, along, wall, floor, top, trayTop } = given;
+  // Along the front, to the right as seen from outside: where x of the handle's frame ends up.
+  const tan: [number, number] = [-outDir[1], outDir[0]];
+  const points = given.box.toPolygons().flat();
+  const sideways = points.map(([x, y]) => x * tan[0] + y * tan[1]);
+  const face = Math.max(...points.map(([x, y]) => x * outDir[0] + y * outDir[1]));
+  const [left, right] = [Math.min(...sideways), Math.max(...sideways)];
+  const width = right - left;
+  const height = top - floor;
+  const middle = (left + right) / 2;
+  const shift = at[0] * tan[0] + at[1] * tan[1] - middle;
+  // Out from the tray's wall to the back of the plate.
+  const gap = face + SHELL_INSERT_FRONT_GAP - (at[0] * outDir[0] + at[1] * outDir[1]);
+  const spot: [number, number] = [at[0] - tan[0] * shift, at[1] - tan[1] * shift];
+  const plate = (inset: number, low: number, high: number) => keep(keep(runtime.Manifold.cube([width - 2 * inset, height - 2 * inset, high - low])).translate([-width / 2 + inset, inset, low]));
+  const slope = (outer: number, inner: number, low: number, high: number) => keep(runtime.Manifold.hull([plate(outer, low, low + 0.001), plate(inner, high - 0.001, high)]));
+  const outside = gap + SHELL_INSERT_FRONT;
+  const frame = Math.min(FRONT_FRAME, width / 5, height / 5);
+  const body = kind === "bevel"
+    // The edge towards the outside broken all round; the plate behind it stands flat on the printer's plate.
+    ? keep(plate(0, gap, outside - FRONT_BEVEL + BITE).add(slope(0, FRONT_BEVEL, outside - FRONT_BEVEL, outside)))
+    : kind === "frame"
+      // The field's edges lean at 45 degrees, so the frame above it prints without supports.
+      ? keep(plate(0, gap, outside).subtract(slope(frame + FRONT_FIELD, frame - 0.5, outside - FRONT_FIELD, outside + 0.5)))
+      : plate(0, gap, outside);
+  const root = Math.max(BITE, Math.min(wall, 1) * 0.6);
+  const joint = keep(keep(runtime.Manifold.cube([along, trayTop - floor, gap + root + BITE])).translate([shift - along / 2, 0, -root]));
+  const out = kind === "frame" ? outside - FRONT_FIELD : outside;
+  return {
+    body: keep(body.add(joint)),
+    at: spot,
+    handleAt: [spot[0] + outDir[0] * out, spot[1] + outDir[1] * out] as [number, number],
+    along: kind === "frame" ? width - 2 * (frame + FRONT_FIELD) : kind === "bevel" ? width - 2 * FRONT_BEVEL : width,
+    width,
+    depth: out,
+  };
+}
+
 /**
  * The insert for the box `smooth` (hollowed without dividers) whose dividers are those of `divided` (the same box
  * hollowed with them), both in the scene's frame (y up) and in the same place: sitting in the box, on its floor.
@@ -124,8 +253,9 @@ type Kept = { delete?: () => void };
  * closed there by the tray's own wall; `knob` puts a knob or a grip bar of `knobSize` on that wall, and is refused in a
  * box that is closed all round, where it would stand in the box's wall. A box closed at the top and open at one side
  * only takes a plain tray as well, which stands up to `SHELL_INSERT_ROOF_ROOM` below the top's underside (`roofed`).
+ * `rails` says which rails of `railSize` the box has for the tray, `front` which front stands before the box's face.
  */
-export function shellInsertForSolids(runtime: ManifoldToplevel, divided: ManifoldSolid, smooth: ManifoldSolid, options: { play?: number; plate?: number; also?: ManifoldSolid | null; wall?: number; lidRoom?: number; plain?: boolean; height?: number; seat?: number; knob?: ShellInsertKnobKind; knobSize?: number } = {}): ShellInsertResult {
+export function shellInsertForSolids(runtime: ManifoldToplevel, divided: ManifoldSolid, smooth: ManifoldSolid, options: { play?: number; plate?: number; also?: ManifoldSolid | null; wall?: number; lidRoom?: number; plain?: boolean; height?: number; seat?: number; knob?: ShellInsertKnobKind; knobSize?: number; rails?: ShellRailKind; railSize?: number; front?: ShellInsertFrontKind } = {}): ShellInsertResult {
   const play = Math.min(MAX_SHELL_INSERT_PLAY, Math.max(MIN_SHELL_INSERT_PLAY, options.play ?? SHELL_INSERT_PLAY));
   const plate = Math.max(0.4, options.plate ?? SHELL_INSERT_PLATE);
   const wall = Math.max(0, options.wall ?? SHELL_INSERT_WALL);
@@ -231,6 +361,8 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
     }
     if (atRim.area() < MIN_AREA) return { error: "notOpen" };
     if (options.knob && !sideOpen) return { error: "knobClosed" };
+    if (options.front && !sideOpen) return { error: "frontClosed" };
+    const rails = plain && sideOpen ? options.rails : undefined;
     // The floor: the lowest height at which the box is open, found between the bottom and the rim.
     let closed = bottom;
     let open = ceiling;
@@ -240,7 +372,8 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
       else closed = middle;
     }
     // Where the insert lies: on the box's floor, or a plain tray on the shelf ledge that high above it.
-    const floor = open + (plain ? Math.max(0, options.seat ?? 0) : 0);
+    // On rails it lies as high as they carry it.
+    const floor = open + (rails ? shellRailSeat(rails) : plain ? Math.max(0, options.seat ?? 0) : 0);
     // The way a drawer comes out: across a side of the walls' hull that has no wall behind it, whichever way the box is
     // turned. A hollow in a closed wall's outside is such a side too; the mouth is the one that lets the most out. Looked
     // for halfway up first, and where a strip or lip closes the walls round there, lower and higher.
@@ -380,6 +513,9 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
       levels.push({ z, free });
       passed = Math.min(passed, z);
     }
+    if (rails) levels.forEach((level) => {
+      level.free = free;
+    });
     // Slabs from each height up to the one above it, each with the outline that is free at its own foot.
     const slabs: ManifoldSolid[] = [];
     const outlines: { low: number; outline: CrossSection }[] = [];
@@ -400,6 +536,28 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
       outlines.push({ low, outline });
     });
     if (!slabs.length) return { error: "tooSmall" };
+    if (rails === "sides" && way) {
+      const size = clampShellRailSize(options.railSize);
+      const rail = shellSideRail(size, wallTop - open);
+      if (!rail) return { error: "railNoRoom" };
+      const tan: [number, number] = [-way[1], way[0]];
+      const reachOf = (area: CrossSection) => area.toPolygons().flat().map(([x, y]) => x * tan[0] + y * tan[1]);
+      const body = outlines[outlines.length - 1].outline;
+      const over = keep(keep(freeAt(open + rail.runnerTop - 0.1)).intersect(freeAt(open + rail.high + size + 0.1)));
+      // Past the drawer's own walls, and a little into them.
+      const strip = keep(keep(over.offset(-play, "Round", 2, 48)).subtract(keep(body.offset(-Math.min(wall, 1) * 0.6, "Miter", 2, 48))));
+      // Where the runner begins at the drawer's wall, its slope lies on the rail's, a hair above it.
+      const foot = open + rail.high - play + 0.03;
+      const reaches = reachOf(body);
+      const [low, high] = [Math.min(...reaches), Math.max(...reaches)];
+      const block = prism(strip, foot - 1, open + rail.runnerTop);
+      for (const [edge, outward] of [[low, -1], [high, 1]] as const) {
+        const half = keep(block.trimByPlane([outward * tan[0], outward * tan[1], 0], outward * edge - 0.6 * Math.min(wall, 1)));
+        // What lies above the plane that rises at 45 degrees from the wall's foot outwards.
+        slabs.push(keep(half.trimByPlane([-outward * tan[0] * Math.SQRT1_2, -outward * tan[1] * Math.SQRT1_2, Math.SQRT1_2], (foot - outward * edge) * Math.SQRT1_2)));
+      }
+    }
+    let cutter: ManifoldSolid | null = null;
     // The side the tray is pulled out at: where its outline reaches the box's own face, the play less.
     let side: ShellInsertSide | null = null;
     let knobSize = 0;
@@ -410,10 +568,8 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
       const reach = play + 0.1;
       // The frame here has the scene's front (+z) at -y.
       side = own.min[1] <= bounds.min[1] + reach ? "front" : own.max[0] >= bounds.max[0] - reach ? "right" : own.max[1] >= bounds.max[1] - reach ? "back" : own.min[0] <= bounds.min[0] + reach ? "left" : null;
-      if (options.knob) {
-        if (!side && !way) return { error: "knobClosed" };
-        knobSize = shellInsertKnobSize(options.knobSize, wallTop - floor);
-        if (knobSize <= 0) return { error: "knobNoRoom" };
+      if (options.knob || options.front) {
+        if (!side && !way) return { error: options.knob ? "knobClosed" : "frontClosed" };
         // A rotated box has no axis-aligned outer face matching the AABB, so use the detected outward direction `way`.
         let outDir: [number, number];
         let along: number;
@@ -450,33 +606,40 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
           along = Number.isFinite(faceMinTan) && Number.isFinite(faceMaxTan) && faceMaxTan - faceMinTan > 1 ? faceMaxTan - faceMinTan : maxTan - minTan;
           at = [outDir[0] * maxOut + tan[0] * midTan, outDir[1] * maxOut + tan[1] * midTan];
         }
-        const half = knobSize / 2;
-        const neck = knobNeck(knobSize);
-        const reachOut = shellInsertKnobReach(knobSize);
-        // Reaching into the tray's wall, so the two are one body; no further than the wall is thick.
-        const root = Math.max(BITE, Math.min(wall, 1) * 0.6);
-        // Half the knob's section, from its middle outwards and from the wall forwards: the neck, widening at 45 degrees
-        // to the full size, then the straight front with its edge broken.
-        const profile: [number, number][] = [[0, -root], [neck, -root], [neck, 0], [half, half - neck], [half, reachOut - KNOB_CHAMFER], [half - KNOB_CHAMFER, reachOut], [0, reachOut]];
-        let body: ManifoldSolid;
-        if (options.knob === "bar") {
-          // A bar: the whole section, both halves, drawn out along the wall. It leaves the corners of the tray free.
-          // Never wider than the tray itself, or its ends would reach into the box's side walls and the tray would not go in.
-          const width = Math.min(along, Math.max(knobSize, Math.min(knobSize * KNOB_BAR_WIDTH, along - 2 * (wall + 2))));
-          const whole = keep(new runtime.CrossSection([[...profile.map(([across, out]) => [out, across] as [number, number]), ...profile.slice(1, -1).reverse().map(([across, out]) => [out, -across] as [number, number])].reverse()], "Positive"));
-          // Drawn out along z, then turned so that it runs along x, stands up along y and points out along +z.
-          body = keep(keep(keep(whole.extrude(width)).translate([0, 0, -width / 2])).rotate([0, -90, 0]));
-        } else {
-          // Turned round its middle, which is the z axis of the body made: the knob points out along +z.
-          body = keep(keep(new runtime.CrossSection([profile], "Positive")).revolve(64));
-        }
-        // Out along +z becomes the front (-y), then the knob is turned to the side it stands at and set on the wall's middle.
+        // Out along +z becomes the front (-y), then what is made is turned to the side it stands at and set there.
         const angleDeg = side ? (side === "front" ? 0 : side === "right" ? 90 : side === "back" ? 180 : 270) : (Math.atan2(outDir[0], -outDir[1]) * 180) / Math.PI;
-        const turned = keep(keep(body.rotate([90, 0, 0])).rotate([0, 0, angleDeg]));
-        slabs.push(keep(turned.translate([at[0], at[1], middle])));
+        const placed = (body: ManifoldSolid, spot: [number, number], height: number) => keep(keep(keep(body.rotate([90, 0, 0])).rotate([0, 0, angleDeg])).translate([spot[0], spot[1], height]));
+        // Where the handle stands: on the tray's own wall, or on the front before it.
+        let [handleLow, handleHigh] = [floor, wallTop];
+        let depthIn = wall;
+        let edge = along;
+        if (options.front) {
+          const made = drawerFront(runtime, keep, options.front, { outDir, at, along, wall, floor, top, trayTop: wallTop, box: keep(cutAt(middle).hull()) });
+          slabs.push(placed(made.body, made.at, floor));
+          at = made.handleAt;
+          along = made.along;
+          edge = made.width;
+          handleHigh = top;
+          depthIn = made.depth + wall;
+        }
+        if (options.knob) {
+          knobSize = shellInsertKnobSize(options.knobSize, handleHigh - handleLow);
+          if (knobSize <= 0) return { error: "knobNoRoom" };
+          const spot = (handleLow + handleHigh) / 2;
+          if (options.knob === "notch") {
+            // Half a disc out of the upper edge, through the front and the tray's wall behind it, no deeper than half its height.
+            knobSize = Math.min(knobSize, Math.floor((handleHigh - handleLow) * 5) / 10, Math.floor((edge / 2 - 2) * 10) / 10);
+            if (knobSize < MIN_NOTCH) return { error: "knobNoRoom" };
+            const disc = keep(keep(runtime.Manifold.cylinder(depthIn + 3, knobSize, knobSize, 64)).translate([0, 0, -depthIn - 1]));
+            cutter = placed(disc, at, handleHigh);
+          } else {
+            slabs.push(placed(drawerHandle(runtime, keep, options.knob, { size: knobSize, along, wall, foot: handleLow - spot }), at, spot));
+          }
+        }
       }
     }
-    const joined = keep(runtime.Manifold.union(slabs));
+    const whole = keep(runtime.Manifold.union(slabs));
+    const joined = cutter ? keep(whole.subtract(cutter)) : whole;
     // In one piece with its plate: a wall the box's rounded floor would leave standing apart is no part of it.
     const pieces = joined.decompose().map((piece) => keep(piece)).sort((a, b) => b.volume() - a.volume());
     if (!pieces.length || pieces[0].volume() < 1) return { error: "tooSmall" };

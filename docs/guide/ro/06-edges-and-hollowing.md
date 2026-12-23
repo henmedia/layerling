@@ -108,7 +108,11 @@ Separatoarele urmează interiorul propriu al cutiei, și când cutia stă întoa
 
 **{{ui:shell.tray}}:** {{ui:shell.trayHint}} {{ui:shell.trayOnShelfHint}}
 
-**{{ui:shell.trayKnob}}:** {{ui:shell.trayDrawerHint}} {{ui:shell.trayRoofHint}} {{ui:shell.trayKnobHint}}
+**{{ui:shell.trayKnob}}:** {{ui:shell.trayDrawerHint}} {{ui:shell.trayRoofHint}} {{ui:shell.trayKnobHint}} {{ui:shell.trayKnobMoreHint}}
+
+**{{ui:shell.trayRails}}:** {{ui:shell.trayRailsHint}}
+
+**{{ui:shell.trayFront}}:** {{ui:shell.trayFrontHint}}
 
 Când partea de sus este singura latură deschisă, {{ui:shell.shelf}} pune un prag pe tot interiorul peretelui, pe care se sprijină o placă, de exemplu un raft sau un fund fals în cutie ({{ui:shell.shelfWidth}}, la început 1,5 mm, între 0,5 și 5 mm). {{ui:shell.shelfHeight}} se măsoară de la interiorul podelei până la partea de sus a pragului (la început 20 mm). Pragul este gros de 2 mm și urmează forma interiorului, inclusiv colțurile rotunjite și cutiile rotunde. Are nevoie de pereți care urcă drept și de un corp clar mai înalt decât înălțimea pragului; cu {{ui:shell.stack}} pornit, gulerul este construit în jurul lui. Dacă nu merge, fereastra instrumentului spune de ce.
 

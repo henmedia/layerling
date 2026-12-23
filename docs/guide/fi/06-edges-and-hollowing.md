@@ -108,7 +108,11 @@ Väliseinät seuraavat laatikon omaa sisäpuolta silloinkin, kun laatikko on kä
 
 **{{ui:shell.tray}}:** {{ui:shell.trayHint}} {{ui:shell.trayOnShelfHint}}
 
-**{{ui:shell.trayKnob}}:** {{ui:shell.trayDrawerHint}} {{ui:shell.trayRoofHint}} {{ui:shell.trayKnobHint}}
+**{{ui:shell.trayKnob}}:** {{ui:shell.trayDrawerHint}} {{ui:shell.trayRoofHint}} {{ui:shell.trayKnobHint}} {{ui:shell.trayKnobMoreHint}}
+
+**{{ui:shell.trayRails}}:** {{ui:shell.trayRailsHint}}
+
+**{{ui:shell.trayFront}}:** {{ui:shell.trayFrontHint}}
 
 Kun vain yläpuoli on auki, asetus {{ui:shell.shelf}} kiertää seinämän sisäpintaa olakkeena, jonka päälle levy – esimerkiksi hylly tai välipohja – voi levätä ({{ui:shell.shelfWidth}} aluksi 1,5 mm, välillä 0,5–5 mm). Asetus {{ui:shell.shelfHeight}} mitataan pohjan sisäpinnasta olakkeen yläpintaan (aluksi 20 mm). Olake on 2 mm paksu ja seuraa sisäpuolen muotoa, mukaan lukien pyöristetyt kulmat ja pyöreät laatikot. Se vaatii suoraan ylös nousevat seinämät ja kappaleen, joka on selvästi olakkeen korkeutta korkeampi; kun {{ui:shell.stack}} on päällä, kaulus rakennetaan sen ympärille. Jos se ei onnistu, työkaluikkuna kertoo syyn.
 

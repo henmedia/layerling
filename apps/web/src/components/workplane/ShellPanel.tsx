@@ -1,6 +1,6 @@
 "use client";
 
-import { MAX_SHELL_INSERT_KNOB_SIZE, MAX_SHELL_INSERT_PLAY, MIN_SHELL_INSERT_KNOB_SIZE, MIN_SHELL_INSERT_PLAY, MIN_SHELL_TRAY_HEIGHT, SHELL_INSERT_KNOB_KINDS, SHELL_INSERT_KNOB_SIZE, SHELL_INSERT_PLAY, shellInsertKnobSize } from "@/lib/shellInsert";
+import { MAX_SHELL_INSERT_KNOB_SIZE, MAX_SHELL_INSERT_PLAY, MIN_SHELL_INSERT_KNOB_SIZE, MIN_SHELL_INSERT_PLAY, MIN_SHELL_TRAY_HEIGHT, SHELL_INSERT_FRONT_KINDS, SHELL_INSERT_KNOB_KINDS, SHELL_INSERT_KNOB_SIZE, SHELL_INSERT_PLAY, shellInsertKnobSize } from "@/lib/shellInsert";
 import { NoticeHelpLink } from "@/components/NoticeHelpLink";
 import { useState } from "react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
@@ -17,6 +17,7 @@ import { ShellScoopsEditor, ShellWallsEditor, shellGridWalls } from "@/component
 import { MAX_SHELL_POCKETS, type ShellPocket, MAX_SHELL_SCOOP_RADIUS, MIN_SHELL_SCOOP_RADIUS, SHELL_SCOOP_RADIUS, MAX_SHELL_DIVIDERS, MAX_SHELL_DIVIDER_THICKNESS, MIN_SHELL_DIVIDER_HEIGHT, MIN_SHELL_DIVIDER_THICKNESS, SHELL_DIVIDER_THICKNESS, shellDrawerOffered, type ShellDividers } from "@/lib/shellGridLimits";
 import { DEFAULT_SHELL_SHELF_SPACING, DEFAULT_SHELL_SHELF_WIDTH, SHELL_SHELF_MAX_SPACING, SHELL_SHELF_MIN_SPACING, SHELL_SHELF_STEP, clampShellShelfCount, shellShelfEntry, shellShelfMaxCount, SHELL_SHELF_MAX_HEIGHT, SHELL_SHELF_MAX_WIDTH, SHELL_SHELF_MIN_HEIGHT, SHELL_SHELF_MIN_WIDTH, shellShelfDrop } from "@/lib/shellShelfLimits";
 import { DEFAULT_SHELL_OPEN_WALL, SHELL_OPEN_WALL_MAX_CELL, SHELL_OPEN_WALL_MAX_SEED, SHELL_OPEN_WALL_MAX_WEB, SHELL_OPEN_WALL_MIN_CELL, SHELL_OPEN_WALL_MIN_WEB, type ShellOpenWall } from "@/lib/shellOpenWall";
+import { MIN_SHELL_RAIL_SIZE, SHELL_RAIL_KINDS, SHELL_RAIL_SIZE, shellRailMaxSize, shellRailSeat, type ShellRailKind } from "@/lib/shellRailLimits";
 import { MIN_SHELL_WALL, SHELL_SIDES, shellOpeningsFor, shellOpenSides } from "@/lib/shellLimits";
 import type { ShellEdges, ShellOpenings, WorkplaneWorkspaceSettings } from "@/types/layerling";
 
@@ -269,15 +270,76 @@ export function ShellPanel({
           // The knob is no larger than the tray's wall is high; the slider ends there.
           const tall = Math.min(dividers.height ?? trayFullHeight, trayFullHeight);
           const largest = shellInsertKnobSize(MAX_SHELL_INSERT_KNOB_SIZE, tall);
+          const choice = { gridTemplateColumns: "repeat(3, minmax(0, 1fr))" };
+          // The rails, and what they leave room for (Discussion #2953). The drawer moves across the way it comes out.
+          const between = openSides.includes("left") || openSides.includes("right") ? insideDepth : insideWidth;
+          const seatNow = shellRailSeat(dividers.insertRails);
+          const railRoom = (kind: ShellRailKind) => {
+            const full = trayFullHeight + seatNow;
+            return shellRailMaxSize(kind, Math.min(full, dividers.height !== undefined ? shellRailSeat(kind) + dividers.height : full), between);
+          };
+          const largestRail = dividers.insertRails ? railRoom(dividers.insertRails) : 0;
+          const railSize = dividers.insertRailSize ?? SHELL_RAIL_SIZE;
           return (<>
+            {shelf > 0 ? null : (<>
+              <span>{t("shell.trayRails")}</span>
+              <div className="shell-opening-options shell-tray-rails" role="group" aria-label={t("shell.trayRails")} data-testid="shell-tray-rails" style={choice}>
+                {([null, ...SHELL_RAIL_KINDS] as const).map((kind) => {
+                  const pressed = (dividers.insertRails ?? null) === kind;
+                  return (
+                    <button
+                      key={kind ?? "none"}
+                      type="button"
+                      aria-pressed={pressed}
+                      className={pressed ? "active" : ""}
+                      disabled={busy}
+                      onClick={() => {
+                        // In a small box the rails start as large as there is room for.
+                        const room = kind ? railRoom(kind) : 0;
+                        const { insertRailSize: _size, ...rest } = dividers;
+                        onDividersChange({ ...rest, insertRails: kind ?? undefined, ...(kind && room > 0 && room < SHELL_RAIL_SIZE ? { insertRailSize: room } : {}) });
+                      }}
+                    >
+                      {t(`shell.trayRails.${kind ?? "none"}`)}
+                    </button>
+                  );
+                })}
+              </div>
+              {dividers.insertRails && largestRail > MIN_SHELL_RAIL_SIZE ? (
+                <EdgeModifierSlider
+                  label={t("shell.trayRailSize")}
+                  value={railSize}
+                  min={MIN_SHELL_RAIL_SIZE}
+                  max={Math.max(largestRail, railSize)}
+                  step={0.1}
+                  workspace={workspace}
+                  length
+                  disabled={busy}
+                  onChange={(value) => onDividersChange({ ...dividers, insertRailSize: value })}
+                />
+              ) : null}
+              <span className="shell-openings-summary">{t(dividers.insertRails && largestRail < railSize ? "shell.errorRailsNoRoom" : "shell.trayRailsHint")}</span>
+            </>)}
+            <span>{t("shell.trayFront")}</span>
+            <div className="shell-opening-options shell-tray-front" role="group" aria-label={t("shell.trayFront")} data-testid="shell-tray-front">
+              {([null, ...SHELL_INSERT_FRONT_KINDS] as const).map((kind) => {
+                const pressed = (dividers.insertFront ?? null) === kind;
+                return (
+                  <button key={kind ?? "none"} type="button" aria-pressed={pressed} className={pressed ? "active" : ""} disabled={busy} onClick={() => onDividersChange({ ...dividers, insertFront: kind ?? undefined })}>
+                    {t(`shell.trayFront.${kind ?? "none"}`)}
+                  </button>
+                );
+              })}
+            </div>
+            <span className="shell-openings-summary">{t("shell.trayFrontHint")}</span>
             <span>{t("shell.trayKnob")}</span>
-            {/* Three choices side by side, where the other rows of this window have two. */}
-            <div className="shell-opening-options shell-tray-knob" role="group" aria-label={t("shell.trayKnob")} data-testid="shell-tray-knob" style={{ gridTemplateColumns: "repeat(3, minmax(0, 1fr))" }}>
+            {/* Three choices to a row, where the other rows of this window have two. */}
+            <div className="shell-opening-options shell-tray-knob" role="group" aria-label={t("shell.trayKnob")} data-testid="shell-tray-knob" style={choice}>
               {([null, ...SHELL_INSERT_KNOB_KINDS] as const).map((kind) => {
                 const pressed = (dividers.insertKnob ?? null) === kind;
                 return (
                   <button key={kind ?? "none"} type="button" aria-pressed={pressed} className={pressed ? "active" : ""} disabled={busy} onClick={() => onDividersChange({ ...dividers, insertKnob: kind ?? undefined })}>
-                    {t(kind === "knob" ? "shell.trayKnob.knob" : kind === "bar" ? "shell.trayKnob.bar" : "shell.trayKnob.none")}
+                    {t(`shell.trayKnob.${kind ?? "none"}`)}
                   </button>
                 );
               })}
@@ -295,7 +357,7 @@ export function ShellPanel({
                 onChange={(value) => onDividersChange({ ...dividers, insertKnobSize: value })}
               />
             ) : null}
-            <span className="shell-openings-summary">{t(dividers.insertKnob && largest <= 0 ? "shell.trayKnobNoRoomHint" : "shell.trayKnobHint")}</span>
+            <span className="shell-openings-summary">{t(dividers.insertKnob && largest <= 0 ? "shell.trayKnobNoRoomHint" : "shell.trayKnobHint")} {t("shell.trayKnobMoreHint")}</span>
           </>);
         })() : <span className="shell-openings-summary">{t("shell.trayDrawerHint")}</span>}
       </>) : null}

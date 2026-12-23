@@ -108,7 +108,11 @@ As divisórias acompanham o interior da própria caixa, mesmo quando a caixa est
 
 **{{ui:shell.tray}}:** {{ui:shell.trayHint}} {{ui:shell.trayOnShelfHint}}
 
-**{{ui:shell.trayKnob}}:** {{ui:shell.trayDrawerHint}} {{ui:shell.trayRoofHint}} {{ui:shell.trayKnobHint}}
+**{{ui:shell.trayKnob}}:** {{ui:shell.trayDrawerHint}} {{ui:shell.trayRoofHint}} {{ui:shell.trayKnobHint}} {{ui:shell.trayKnobMoreHint}}
+
+**{{ui:shell.trayRails}}:** {{ui:shell.trayRailsHint}}
+
+**{{ui:shell.trayFront}}:** {{ui:shell.trayFrontHint}}
 
 Com o topo como único lado aberto, {{ui:shell.shelf}} cria um ressalto a toda a volta no interior da parede para apoiar uma placa, por exemplo uma prateleira ou um fundo falso na caixa ({{ui:shell.shelfWidth}}, 1,5 mm inicialmente, de 0,5 a 5 mm). {{ui:shell.shelfHeight}} é medida desde o interior do fundo até ao topo do ressalto (20 mm inicialmente). O ressalto tem 2 mm de espessura e acompanha a forma do interior, incluindo cantos arredondados e caixas redondas. Requer paredes verticais a direito e um corpo claramente mais alto do que a altura do ressalto; com {{ui:shell.stack}} ativado, o colar é construído à volta dele. Se não funcionar, a janela da ferramenta explica porquê.
 

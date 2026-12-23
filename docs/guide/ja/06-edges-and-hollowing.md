@@ -108,7 +108,11 @@ STEP としてインポートしたパーツも CAD 形状を保っています�
 
 **{{ui:shell.tray}}：** {{ui:shell.trayHint}} {{ui:shell.trayOnShelfHint}}
 
-**{{ui:shell.trayKnob}}：** {{ui:shell.trayDrawerHint}} {{ui:shell.trayRoofHint}} {{ui:shell.trayKnobHint}}
+**{{ui:shell.trayKnob}}：** {{ui:shell.trayDrawerHint}} {{ui:shell.trayRoofHint}} {{ui:shell.trayKnobHint}} {{ui:shell.trayKnobMoreHint}}
+
+**{{ui:shell.trayRails}}：** {{ui:shell.trayRailsHint}}
+
+**{{ui:shell.trayFront}}：** {{ui:shell.trayFrontHint}}
 
 上だけを開いた状態にすると、{{ui:shell.shelf}}で、板を載せるための段を壁の内側ぐるりに作れます（たとえば、箱の中の棚板や上げ底用です。{{ui:shell.shelfWidth}}は最初 1.5 mm で、0.5〜5 mm です）。{{ui:shell.shelfHeight}}は、底の内側から段の上面までを測ります（最初は 20 mm）。段の厚さは 2 mm で、内側の形にそうため、角が丸い箱や丸い箱でも作れます。まっすぐ上に伸びる壁と、段の高さより十分高いボディが必要です。{{ui:shell.stack}}をオンにしていると、積み重ねのふちはそのまわりに作られます。できないときは、ツールウィンドウに理由が出ます。
 

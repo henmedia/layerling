@@ -108,7 +108,11 @@ summary: การลบมุมเฉียงและลบมุมโค�
 
 **{{ui:shell.tray}}:** {{ui:shell.trayHint}} {{ui:shell.trayOnShelfHint}}
 
-**{{ui:shell.trayKnob}}:** {{ui:shell.trayDrawerHint}} {{ui:shell.trayRoofHint}} {{ui:shell.trayKnobHint}}
+**{{ui:shell.trayKnob}}:** {{ui:shell.trayDrawerHint}} {{ui:shell.trayRoofHint}} {{ui:shell.trayKnobHint}} {{ui:shell.trayKnobMoreHint}}
+
+**{{ui:shell.trayRails}}:** {{ui:shell.trayRailsHint}}
+
+**{{ui:shell.trayFront}}:** {{ui:shell.trayFrontHint}}
 
 เมื่อเปิดเฉพาะด้านบน {{ui:shell.shelf}} จะสร้างสันรองรับรอบผนังด้านในสำหรับวางแผ่นกั้น เช่น ชั้นวางหรือพื้นเสริมในกล่อง ({{ui:shell.shelfWidth}} ค่าเริ่มต้น 1.5 mm ปรับได้ 0.5 ถึง 5 mm) {{ui:shell.shelfHeight}} วัดจากผิวด้านในของพื้นขึ้นไปถึงขอบบนของสันรองรับ (ค่าเริ่มต้น 20 mm) สันรองรับหนา 2 mm และเดินตามรูปทรงด้านใน รวมถึงมุมโค้งมนและกล่องทรงกลมด้วย ต้องใช้กับผนังที่ตั้งตรงและชิ้นงานที่สูงกว่าความสูงของสันรองรับอย่างชัดเจน และหากเปิด {{ui:shell.stack}} ไว้ ระบบจะสร้างบ่าไว้รอบสันนี้ให้ หากทำไม่ได้ หน้าต่างเครื่องมือจะแจ้งเหตุผลให้ทราบ
 
