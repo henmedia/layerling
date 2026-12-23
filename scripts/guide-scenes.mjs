@@ -33,6 +33,15 @@ async function select(ctx, ids) {
   await ctx.wait(500);
 }
 
+/** Waits until an expression holds in the page, at most half a minute: on a busy machine a fixed wait takes the picture too early. */
+async function until(ctx, expression, what) {
+  for (let waited = 0; waited < 30000; waited += 500) {
+    if (await ctx.evaluate(expression)) return;
+    await ctx.wait(500);
+  }
+  throw new Error(`${what} did not come`);
+}
+
 /** Drags an element, such as the title bar of a tool window, by so many pixels. */
 async function dragBy(ctx, selector, dx, dy) {
   const at = await ctx.evaluate(`(() => { const box = document.querySelector(${JSON.stringify(selector)})?.getBoundingClientRect(); return box ? [box.x + box.width / 2, box.y + box.height / 2] : null; })()`);
@@ -67,7 +76,7 @@ async function labelAreas(ctx, areas) {
         + "left:" + (box.left + 1) + "px;top:" + (top + 1) + "px;width:" + (box.width - 2) + "px;height:" + (box.bottom - top - 2) + "px";
       const label = document.createElement("div");
       label.textContent = area.text;
-      label.style.cssText = "position:absolute;background:#d9480f;color:#fff;padding:2px 8px;border-radius:6px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.25)";
+      label.style.cssText = "position:absolute;z-index:1;background:#d9480f;color:#fff;padding:2px 8px;border-radius:6px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.25)";
       layer.append(frame, label);
       const size = label.getBoundingClientRect();
       const middle = (box.left + box.right) / 2;
@@ -82,10 +91,10 @@ async function labelAreas(ctx, areas) {
   if (missing.length) throw new Error(`Not on screen: ${missing.join(", ")}`);
 }
 
-/** A small, good-looking starting point: a plate with a few bodies. */
-async function sampleParts(ctx) {
-  const box = await create(ctx, { kind: "box", x: -20, z: 0, width: 30, depth: 30, height: 20, color: BLUE });
-  const cylinder = await create(ctx, { kind: "cylinder", x: 22, z: 4, width: 26, depth: 26, height: 30, color: ORANGE });
+/** A small, good-looking starting point: a plate with a few bodies, `right` mm along X and as far back, which is to the right in the view. */
+async function sampleParts(ctx, right = 0) {
+  const box = await create(ctx, { kind: "box", x: -20 + right, z: -right, width: 30, depth: 30, height: 20, color: BLUE });
+  const cylinder = await create(ctx, { kind: "cylinder", x: 22 + right, z: 4 - right, width: 26, depth: 26, height: 30, color: ORANGE });
   return { box, cylinder };
 }
 
@@ -105,7 +114,7 @@ export const scenes = {
 
   async "editor-areas"(ctx) {
     await freshEditor(ctx);
-    const { box } = await sampleParts(ctx);
+    const { box } = await sampleParts(ctx, 18);
     await ctx.wait(2500);
     await ctx.click(ctx.t("editor.tool.showOutliner"));
     await select(ctx, [box]);
@@ -114,7 +123,7 @@ export const scenes = {
     await ctx.evaluate(`[...document.querySelectorAll("style")].filter((style) => style.textContent.includes(".editor-status{display:none")).forEach((style) => style.remove()); true`);
     await ctx.key("c", 2);
     await labelAreas(ctx, [
-      { selector: ".secondary-toolbar", key: "area.ribbon", top: 46, place: "below" },
+      { selector: ".secondary-toolbar", key: "area.ribbon", top: 42, place: "below" },
       { selector: ".view-cube", key: "view.cube", place: "below" },
       { selector: ".camera-controls", key: "camera.controls", place: "below" },
       { selector: ".editor-status", key: "area.statusMessage", place: "right" },
@@ -132,7 +141,9 @@ export const scenes = {
     await ctx.mcp("save_custom_shape", { ids: [cylinder], name: ctx.language === "de" ? "Abstandshülse" : "Spacer", location: "browser" });
     await select(ctx, []);
     await ctx.clickSelector(".shape-menu-trigger");
-    await ctx.wait(800);
+    await ctx.wait(3000);
+    await until(ctx, `[...document.images].every((image) => image.complete)`, "The pictures of the shapes");
+    await ctx.wait(1000);
     await ctx.shot("shape-menu");
   },
 
@@ -155,7 +166,13 @@ export const scenes = {
     const box = await create(ctx, { kind: "box", x: 0, z: 0, width: 40, depth: 40, height: 25, color: BLUE });
     await select(ctx, [box]);
     await ctx.click(ctx.t("editor.tool.fillet"));
-    await ctx.wait(4500);
+    await ctx.wait(3000);
+    await until(ctx, `[...document.querySelectorAll("button")].some((button) => button.textContent.trim() === ${JSON.stringify(ctx.t("edge.allSharpEdges"))} && !button.disabled)`, "The list of edges");
+    // The lines along the edges come after the list, and at times only once the view is drawn again: the pointer crosses the empty plate.
+    await ctx.wait(2500);
+    await ctx.mouse(400, 640, "move");
+    await ctx.mouse(420, 660, "move");
+    await ctx.wait(1500);
     await ctx.shot("fillet-tool");
     await ctx.click(ctx.t("edge.allSharpEdges"));
     await ctx.setField(ctx.t("edge.radius"), 4);
@@ -663,6 +680,8 @@ scenes["pattern-spiral"] = async (ctx) => {
   await setSliderValue(ctx, ctx.t("array.count"), 14);
   await setSliderValue(ctx, ctx.t("array.rise"), 3);
   await setSliderValue(ctx, ctx.t("array.radiusChange"), 1);
+  // The caption names the rise and the radius change: both in view, in every language.
+  await ctx.evaluate(`[...document.querySelectorAll(".array-panel, .array-panel *")].forEach((element) => { element.scrollTop = element.scrollHeight; }); true`);
   await ctx.wait(1500);
   await ctx.shot("pattern-spiral");
 };
@@ -1191,7 +1210,8 @@ scenes["space-mouse-report"] = async (ctx) => {
 scenes["arrow-shape"] = async (ctx) => {
   await freshEditor(ctx);
   await create(ctx, { kind: "arrow", x: 0, z: -34, color: BLUE });
-  const curved = await create(ctx, { kind: "arrow", x: 0, z: 8, arrowStyle: "curved", color: ORANGE });
+  // Turned round, so that its tip points at the reader and not away behind the ring.
+  const curved = await create(ctx, { kind: "arrow", x: 0, z: 8, rotation: 180, arrowStyle: "curved", color: ORANGE });
   await select(ctx, [curved]);
   await quiet(ctx);
   await ctx.shot("arrow-shape");
