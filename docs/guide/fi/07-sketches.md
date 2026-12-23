@@ -30,13 +30,13 @@ Napautus [[X]] tai [[Y]] pitää sen sijaan viivan täsmälleen vaakasuorana tai
 Hiiren rulla zoomaa piirtäessäsi. Pidä [[Z]] painettuna pyörittäessäsi, niin viiva sen sijaan pitenee tai lyhenee hieman: 0,01 mm napsahdukselta, 0,1 mm kun myös [[Shift]] on painettuna.
 => Uuden viivan pituus ja kulma näkyvät osoittimen vieressä.
 Jos haluat syöttää pituuden numeroina, katso [Viivat numeroilla](#lines-by-numbers).
-> Jokainen napsauttamasi piste osuu ruudukkoon, joka on valittu asetuksessa {{ui:inspector.snapGrid}}. Kun [[Shift]] on painettuna, 15° askel menee edelle: pituus kulkee yhä ruudukon askelin, mutta päätepiste voi osua ruudukon viivojen väliin.
+> Napsauttamasi piste osuu ruudukkoon, joka on valittu asetuksessa {{ui:inspector.snapGrid}}, ellei se tartu lähellä olevaan kulmaan tai keskikohtaan. Kun [[Shift]] on painettuna, 15° askel menee edelle: pituus kulkee yhä ruudukon askelin, mutta päätepiste voi osua ruudukon viivojen väliin.
 :::
 
 ::: icon=arc {{ui:sketch.arc}} | [[2]]
 Napsauta kaaren kaksi päätepistettä.
 Napsauta kolmas piste, jonka kautta kaari kulkee.
-=> Kolmanteen napsautukseen asti esikatselu seuraa osoitinta, ja ilmoitus kertoo säteen.
+=> Kolmanteen napsautukseen asti esikatselu seuraa osoitinta; sen jälkeen ilmoitus kertoo säteen.
 => Olemassa olevaan pisteeseen napsautettu päätepiste liittyy siihen, joten kaarella voi myös sulkea ääriviivan.
 [[Esc]] hylkää tähän mennessä napsautetut pisteet; toinen [[Esc]] palaa työkaluun {{ui:sketch.select}}.
 > Piirtämisen jälkeen kaari on tavallista pisteistä ja käyristä koostuvaa geometriaa: siirrä, leikkaa tai pyyhi sitä kuten mitä tahansa muutakin viivaa.
@@ -134,7 +134,7 @@ Pyöritä hiiren rullaa pitäessäsi kahvasta kiinni, niin valinta kasvaa tai pi
 ::: Luonnoksen yläpuolella oleva palkki
 Asetus {{ui:sketch.keepProportions}} säilyttää mittasuhteet ilman [[Shift]]-näppäintä: kulma- ja sivukahvat venyttävät tällöin molempiin suuntiin samassa suhteessa, ja syötetty leveys tai korkeus muuttaa myös toista mittaa.
 => layerling muistaa valinnan.
-X- ja Y-kentät näyttävät, missä valinnan keskikohta sijaitsee millimetreinä luonnoksen origosta. Kirjoita arvo siirtääksesi valinnan siihen – esimerkiksi kun reikä halutaan täsmälleen 12 mm päähän keskikohdasta. Y kasvaa ylöspäin, kuten 3D-muokkaimessa.
+X- ja Y-kentät näyttävät, missä valinnan keskikohta sijaitsee työtilan yksikössä luonnoksen origosta mitattuna. Kirjoita arvo siirtääksesi valinnan siihen – esimerkiksi kun reikä halutaan täsmälleen 12 mm päähän keskikohdasta. Y kasvaa ylöspäin, kuten 3D-muokkaimessa.
 Kun kaksi tai useampi ääriviiva on valittuna, palkki tasaa ne kaikkien yhteisen kehyksen mukaan: vasemmalle, keskelle tai oikealle sekä ylös, keskelle tai alas.
 => Kukin ääriviiva liikkuu kokonaisuutena ja säilyttää muotonsa; molempiin suuntiin keskitettyinä kahdesta ympyrästä muodostuu rengas.
 :::
@@ -200,7 +200,7 @@ Toiminto {{ui:sketch.undo}} peruu muistiinpanon samoin kuin viivan, ja {{ui:sket
 Vieritä näkymää hiiren keskipainikkeella tai pitämällä [[Shift]] tai [[Ctrl]] painettuna ja vetämällä hiiren oikealla painikkeella, kuten 3D-muokkaimessa. Näkymä liikkuu myös, kun vedät vasemmalla painikkeella [[Ctrl]] painettuna.
 Jos keskipainiketta ei ole – esimerkiksi kannettavan kosketuslevyllä – asetus {{ui:camera.showScrollbars}} palkissa {{ui:camera.controls}} tuo luonnokseen samat kaksi vierityspalkkia kuin 3D-muokkaimessa: toisen alareunaan ja toisen oikeaan reunaan.
 Kun mitään ei ole valittuna, myös [[Ctrl]] yhdessä nuolinäppäinten kanssa liikuttaa näkymää: kymmenesosan näkymästä yhdellä painalluksella, ja puolet näkymästä myös [[Shift]] painettuna; luonnos liikkuu nuolten osoittamaan suuntaan.
-[[Home]] sovittaa koko luonnoksen näkymään, [[F]] tarkentaa valintaan (kun mitään ei ole valittuna, koko luonnokseen) ja [[+]] sekä [[−]] lähentävät ja loitontavat, kuten 3D-muokkaimessa.
+[[Home]] näyttää jälleen koko työtason, [[F]] tarkentaa valintaan (kun mitään ei ole valittuna, se tekee saman kuin [[Home]]) ja [[+]] sekä [[−]] lähentävät ja loitontavat, kuten 3D-muokkaimessa.
 Kun mitään ei ole valittuna, kaksoisnapsauta tyhjää kohtaa liu'uttaaksesi sen näkymän keskelle.
 > Asetuksista löytyvä {{ui:workspace.doubleClickCentersView}} poistaa kaksoisnapsautuksen käytöstä.
 :::
@@ -208,14 +208,14 @@ Kun mitään ei ole valittuna, kaksoisnapsauta tyhjää kohtaa liu'uttaaksesi se
 ::: Mitat
 Napsauta viivaa tai pistettä.
 => Luonnos näyttää viivan pituuden – tai pisteen kohdalla siinä kohtaavien viivojen pituudet.
-Vasemman reunan näkymäpalkin painike {{ui:sketch.showMeasurements}} piilottaa ja näyttää nämä mitat silloin, kun ne ovat tiellä, esimerkiksi kaaria muotoiltaessa. Kun osoitin lepää pisteen päällä, pieni lappu sen vieressä näyttää pisteen X- ja Y-koordinaatit millimetreinä luonnoksen origosta ja seuraa pistettä sitä vedettäessä; sama painike piilottaa myös tämän lapun.
+Vasemman reunan näkymäpalkin painike {{ui:sketch.showMeasurements}} piilottaa ja näyttää nämä mitat silloin, kun ne ovat tiellä, esimerkiksi kaaria muotoiltaessa. Kun osoitin lepää pisteen päällä, pieni lappu sen vieressä näyttää pisteen X- ja Y-koordinaatit työtilan yksikössä luonnoksen origosta mitattuna ja seuraa pistettä sitä vedettäessä; sama painike piilottaa myös tämän lapun.
 Vasemman reunan näkymäpalkin työkalu {{ui:camera.tapeTools}} mittaa kahden pisteen välisen etäisyyden; se toimii edelleen myös mittojen ollessa piilotettuina.
 :::
 
 ![L-muotoinen ääriviiva. Valitussa kulmapisteessä ylhäällä vasemmalla näkyvät kahden viivan pituudet millimetreinä ja niiden välinen kulma asteina.](shot:sketch-outline)
 
 ::: Pituuden kirjoittaminen
-Napsauta suoran viivan mittakenttää ja kirjoita pituus millimetreinä.
+Napsauta suoran viivan mittakenttää ja kirjoita pituus.
 [[Enter]] hyväksyy mitan, [[Esc]] peruuttaa.
 => Viiva säilyttää suuntansa, sen alkupiste pysyy paikallaan ja toisessa päässä olevat viivat seuraavat mukana. Jos jompikumpi päätepiste on valittuna, kyseinen pää liikkuu.
 [[Alt]]+[[Enter]] kasvattaa viivaa sen sijaan molempiin suuntiin keskikohdastaan.
@@ -224,9 +224,9 @@ Napsauta suoran viivan mittakenttää ja kirjoita pituus millimetreinä.
 
 ## Viivat numeroilla
 
-Kun olet asettanut ensimmäisen pisteen työkalulla {{ui:sketch.line}} tai {{ui:sketch.smooth}}, kirjoita suoraan numero: viivan viereen avautuu kaksi kenttää, {{ui:sketch.typedLength}} millimetreinä ja {{ui:sketch.typedAngle}} asteina. [[<]] tai [[Tab]] siirtyy kulmaan, joten ”50<30” tekee 50 mm pitkän viivan 30° kulmaan, kuten AutoCADissa. [[Enter]] asettaa pisteen, ja voit heti kirjoittaa seuraavan viivan; [[Esc]] sulkee kentät päättämättä viivaketjua.
+Kun olet asettanut ensimmäisen pisteen työkalulla {{ui:sketch.line}} tai {{ui:sketch.smooth}}, kirjoita suoraan numero: viivan viereen avautuu kaksi kenttää, {{ui:sketch.typedLength}} työtilan yksikössä ja {{ui:sketch.typedAngle}} asteina. [[<]] tai [[Tab]] siirtyy kulmaan, joten ”50<30” tekee 50 mm pitkän viivan 30° kulmaan, kuten AutoCADissa. [[Enter]] asettaa pisteen, ja voit heti kirjoittaa seuraavan viivan; [[Esc]] sulkee kentät päättämättä viivaketjua.
 
-Kulma lasketaan vastapäivään oikealta: 0° oikealle, 90° ylös, 180° vasemmalle ja 270° alas. Jos jätät sen tyhjäksi, viiva seuraa osoitinta, jolloin annat vain pituuden ja näytät suunnan hiirellä. Laskutoimitukset, kuten ”40+12,5”, toimivat molemmissa kentissä. Jos piste osuisi tulostusalustan ulkopuolelle, kenttä ilmoittaa siitä ja odottaa toista arvoa.
+Kulma lasketaan vastapäivään oikealta: 0° oikealle, 90° ylös, 180° vasemmalle ja 270° alas. Jos jätät sen tyhjäksi, viiva seuraa osoitinta, jolloin annat vain pituuden ja näytät suunnan hiirellä. Laskutoimitukset, kuten ”40+12,5”, toimivat molemmissa kentissä. Jos piste osuisi liian kauas tulostusalustan ulkopuolelle, kenttä ilmoittaa siitä ja odottaa toista arvoa.
 
 ## Suoran sivun taivuttaminen
 
@@ -238,9 +238,9 @@ Kun {{ui:sketch.select}} on valittuna, [[Alt]] ja napsautus pisteessä muuttaa k
 
 Kun {{ui:sketch.select}} on valittuna, pidä [[Alt]] painettuna ja vedä mistä tahansa viivan kohdalta taivuttaaksesi suoran sivun suoraan kaareksi tai muokataksesi kaarta reaaliaikaisella esikatselulla; päätepisteet pysyvät paikallaan ja kahvat säätyvät automaattisesti (tasaisissa pisteissä vastakkaiset kahvat pysyvät samalla linjalla). Vapautus tallentuu yhtenä kumousaskeleena, [[Esc]] peruuttaa vedon, ja tavallinen veto siirtää viivaa edelleen.
 
-Arvot voi myös kirjoittaa suoraan. Valitun pisteen kohdalla palkissa näkyvät kentät {{ui:sketch.selectionX}} ja {{ui:sketch.selectionY}}: pisteen sijainti millimetreinä luonnoksen origosta, ja Y kasvaa ylöspäin. Napsauta kahvaa, niin palkissa näkyvät niiden sijaan kentät {{ui:sketch.handleX}} ja {{ui:sketch.handleY}}: kahvan sijainti omasta pisteestään mitattuna. Pehmeässä pisteessä vastakkainen kahva kääntyy mukana. Anna toisen puolen vastaavalle kahvalle sama Y ja vastakkaismerkkinen X, niin kaaresta tulee täysin peilattu; toiminto {{ui:sketch.mirror}} peilaa koko puoliskon kerralla.
+Arvot voi myös kirjoittaa suoraan. Valitun pisteen kohdalla palkissa näkyvät kentät {{ui:sketch.selectionX}} ja {{ui:sketch.selectionY}}: pisteen sijainti työtilan yksikössä luonnoksen origosta mitattuna, ja Y kasvaa ylöspäin. Napsauta kahvaa, niin palkissa näkyvät niiden sijaan kentät {{ui:sketch.handleX}} ja {{ui:sketch.handleY}}: kahvan sijainti omasta pisteestään mitattuna. Pehmeässä pisteessä vastakkainen kahva kääntyy mukana. Anna toisen puolen vastaavalle kahvalle sama Y ja vastakkaismerkkinen X, niin kaaresta tulee täysin peilattu; toiminto {{ui:sketch.mirror}} peilaa koko puoliskon kerralla.
 
-Jos haluat kohdistaa kaksi suoraa viivaa toisiinsa, valitse käännettävä viiva ja napsauta palkissa {{ui:sketch.makeParallel}} tai {{ui:sketch.makePerpendicular}}, ja napsauta sitten toista viivaa. Valittu viiva kääntyy toisen päätepisteensä ympäri, kunnes se on yhdensuuntainen tai suorassa kulmassa toiseen viivaan nähden lähtökulmasta riippumatta, ja säilyttää pituutensa; toinen viiva pysyy paikallaan. Suljetun ääriviivan suoralla sivulla koko muoto kääntyy kyseisen pään ympäri, jotta sen muoto säilyy. Jos viivat kohtaavat kulmassa, se kääntyy kyseisen kulman ympäri. Tämä on kertaluonteinen vaihe: mitään ei jää linkitetyksi, joten kumpaakin viivaa voi siirtää jälkikäteen.
+Jos haluat kohdistaa kaksi suoraa viivaa toisiinsa, valitse käännettävä viiva ja napsauta palkissa {{ui:sketch.makeParallel}} tai {{ui:sketch.makePerpendicular}}, ja napsauta sitten toista viivaa. Valittu viiva kääntyy toisen päätepisteensä ympäri, kunnes se on yhdensuuntainen tai suorassa kulmassa toiseen viivaan nähden lähtökulmasta riippumatta, ja säilyttää pituutensa; toinen viiva pysyy paikallaan. Suljetun ääriviivan suoralla sivulla koko muoto kääntyy kyseisen pään ympäri, jotta sen muoto säilyy, ellei toinen viiva ole saman muodon sivu: silloin vain valittu sivu kääntyy. Jos viivat kohtaavat kulmassa, se kääntyy kyseisen kulman ympäri. Tämä on kertaluonteinen vaihe: mitään ei jää linkitetyksi, joten kumpaakin viivaa voi siirtää jälkikäteen.
 
 ![L-muotoisen ääriviivan alasivu taivutettuna kaareksi, ja sen molemmat kahvat päissä.](shot:sketch-curve)
 
@@ -273,7 +273,7 @@ Apuviiva auttaa asettamaan pisteitä muuttumatta osaksi kappaletta. Se piirretä
 - Ota ryhmässä {{ui:sketch.group.draw}} käyttöön {{ui:sketch.construction}} ([[6]]). Uudet viivat – myös mitoilla syötetyt – ovat silloin apuviivoja. Sama painike vaihtaa takaisin tavallisiin viivoihin.
 - Jo piirtämäsi viiva muuttuu apuviivaksi, kun napsautat sitä ja valitset {{ui:sketch.makeConstruction}}. Painike {{ui:sketch.makeSolid}} muuttaa sen taas tavalliseksi viivaksi. Tämä toimii myös usealle valitulle viivalle tai koko valitulle muodolle (vedä kehys tai paina [[Ctrl]]+[[A]]): yksi napsautus muuntaa kaikki valitut viivat yhdellä kumoamisaskeleella.
 - Uudet pisteet tarttuvat apuviivan ja toisen viivan leikkauskohtaan – sininen rengas näyttää sen – sekä apuviivan päihin. Näin asetat kulman keskikohtaan, tietylle etäisyydelle reunasta tai leikkauspisteeseen laskematta.
-- Uudet pisteet tarttuvat myös luonnoksen jokaisen suoran viivan keskikohtaan, jokaisen ympyrän ja pyöristetyn kulman keskipisteeseen sekä alla näkyvän kappaleen sivujen keskikohtiin. Vedettävä piste jättää huomiotta omien viivojensa keskikohdan.
+- Uudet pisteet tarttuvat myös luonnoksen jokaisen suoran viivan keskikohtaan, jokaisen ympyrän ja pyöristetyn kulman keskipisteeseen sekä alla näkyvän laatikon sivujen keskikohtiin. Vedettävä piste jättää huomiotta omien viivojensa keskikohdan.
 - Vetämäsi valinta tarttuu keskikohdastaan ja omista pisteistään: ne osuvat muiden viivojen päihin, kulmiin ja keskikohtiin, ympyröiden ja muiden suljettujen ääriviivojen keskipisteisiin, apuviivojen leikkauskohtiin sekä alla olevan kappaleen kulmiin; sininen rengas näyttää kohdan. Myös valikosta {{ui:sketch.addShape}} asetettu tai vedetty muoto asettuu keskikohdaltaan näihin pisteisiin. Pidä [[Alt]] painettuna noudattaaksesi vain ruudukkoa.
 - Ryhmässä {{ui:sketch.group.draw}} oleva {{ui:sketch.fromMiddle}} ([[7]]) piirtää viivan sen keskeltä: napsauta ensin keskikohtaa ja sitten päätä, niin viiva jatkuu saman verran toiselle puolelle. Keskikohdasta tulee oma pisteensä. Napsauta painiketta uudelleen piirtääksesi taas tavallisia viivoja.
 - Apuviiva ei katkaise ääriviivaa kohdassa, jossa se leikkaa sen. Pyöräytyksessä se saa sijaita myös akselin oikealla puolella.
@@ -290,7 +290,7 @@ Näkymäpalkin tasopainikkeella on kolme tilaa: osat kaikkine särmineen, vain n
 
 ![Ääriviivasta on tullut kappale. Kulma on pyöristetty.](shot:sketch-result)
 
-Toiminnolla {{ui:inspector.editSketch}} voit palata luonnokseen milloin tahansa muokkaamaan sitä. Kappaleen kaksoisnapsautus tekee saman kuin Tinkercadissa (lukittu kappale pysyy suljettuna); asetuksissa oleva {{ui:workspace.doubleClickOpensSketch}} kytkee tämän pois päältä. Kappale rakennetaan uudelleen uusilla särmillä. Sen pyöristykset ja viisteet asetetaan uudelleen niihin särmiin, jotka ovat entisillä paikoillaan, kunhan uudessa kappaleessa on yhtä monta särmää kuin vanhassa – esimerkiksi kun pistettä on siirretty tai sivua pidennetty. Jos kulmia on yksi enemmän tai vähemmän, ne jätetään pois ja ilmoitus kertoo kuinka monta; ontoksi teko, siirtymä tai poistetut pinnat katoavat aina. Kumoa palauttaa kaiken. 3D-muokkaimessa kääntämäsi tai siirtämäsi kappale avautuu siinä kohtaa tulostusalustaa missä se seisoo, niin käännettynä kuin sen siellä näet ja alustan ruudukolla; vain kallistettu tai peilattu kappale avautuu omassa kehyksessään.
+Toiminnolla {{ui:inspector.editSketch}} voit palata luonnokseen milloin tahansa muokkaamaan sitä. Kappaleen kaksoisnapsautus tekee saman kuin Tinkercadissa (lukittu kappale pysyy suljettuna); asetuksissa oleva {{ui:workspace.doubleClickOpensSketch}} kytkee tämän pois päältä. Kappale rakennetaan uudelleen uusilla särmillä. Sen pyöristykset ja viisteet asetetaan uudelleen niihin särmiin, jotka ovat entisillä paikoillaan, kunhan uudessa kappaleessa on yhtä monta särmää kuin vanhassa – esimerkiksi kun pistettä on siirretty tai sivua pidennetty. Jos kulmia on yksi enemmän tai vähemmän, ne jätetään pois ja ilmoitus kertoo kuinka monta; ontoksi teko, siirtymä tai poistetut pinnat katoavat aina, ja niiden mukana myös tällaisen kappaleen pyöristykset ja viisteet. Kumoa palauttaa kaiken. 3D-muokkaimessa kääntämäsi tai siirtämäsi kappale avautuu siinä kohtaa tulostusalustaa missä se seisoo, niin käännettynä kuin sen siellä näet ja alustan ruudukolla; vain kallistettu tai peilattu kappale avautuu omassa kehyksessään.
 
 Useita ääriviivoja sisältävä luonnos muodostaa yhden kappaleen, ja päällekkäiset ääriviivat sulautuvat siinä yhteen. Jos haluat kunkin ääriviivan erilleen, valitse kappale ja napsauta {{ui:inspector.separateParts}}: jokaisesta ulkoääriviivasta tulee oma kappaleensa sisällä olevine reikineen, ja se säilyttää kappaleen korkeuden, värin ja paikan. Jokaisella osalla on oma muokattava luonnoksensa apuviivoineen, joten voit nostaa tai laskea osia yksi kerrallaan ja yhdistää tai leikata niitä jälkikäteen. Särmäkäsittelyt estävät tämän: tällöin kappale irrotetaan verkkona.
 
@@ -300,7 +300,7 @@ Useita ääriviivoja sisältävä luonnos muodostaa yhden kappaleen, ja päälle
 
 Pyöräytyksessä piirrät puolet poikkileikkauksesta **luonnoksessa näkyvän akselin vasemmalle puolelle**. Sen vieressä näet pyöräytyksen 3D-esikatselun. Se näyttää heti, miltä kappale tulee näyttämään. Voit pyörittää, siirtää ja zoomata sitä hiirellä; oikeassa yläkulmassa oleva pieni painike tai esikatselun kaksoisnapsautus palauttaa alkunäkymän. Ääriviivan on oltava suljettu, tai voit rakentaa avoimen viivan viivapaksuutena, katso jäljempänä. Napsauta lopuksi {{ui:sketch.finishRevolve}}. Suunnitelman muut kappaleet näkyvät edestäpäin samassa näkymässä kuin profiili, ja akseli seisoo keskellä: piirrä profiili niiden viereen tai yläpuolelle. Kappale seisoo siinä mihin sen piirsit, ja luonnoksen keskellä kulkeva vaakaviiva on maanpinta: sen yläpuolelle piirretty profiili tuottaa korkeammalla seisovan kappaleen, ja sen alin piste on kappaleen pohja. Jos haluat suuremman säteen, siirrä profiilia kauemmas akselista, tarvittaessa tulostusalustan reunan yli: alusta kasvaa luonnoksen mukana, sen ruudukko seuraa kun päästät irti, ja miinuspainike loitontaa kunnes kaikki mahtuu näkyviin.
 
-Pyöräytetty kappale on tarkka kappale aivan kuten pursotettukin: siihen voi tehdä viisteitä ja pyöristyksiä, ja sen voi tehdä ontoksi esimerkiksi mukia tai maljakkoa varten. Vanhemmalla layerlingillä pyöräytetty kappale on verkko; avaa se toiminnolla {{ui:inspector.editSketch}} ja viimeistele uudelleen muuttaaksesi sen tarkaksi. Akselin yli ulottuvaa profiilia ei voi rakentaa tarkkana, vaan siitä tulee verkko kuten ennenkin. Kun skaalaat pyöräytettyä kappaletta 3D-editorissa ympäriinsä tai korkeussuunnassa, sen luonnos saa uuden koon: profiili skaalataan akselin poikki ja korkeussuunnassa jalastaan lähtien, joten kappale pysyy tekemäsi kokoisena, kun muokkaat luonnosta uudelleen. Skaalaus, jota profiili ei voi seurata, esimerkiksi soikea, jättää kappaleen ennalleen, ja ilmoitus kertoo siitä.
+Pyöräytetty kappale on tarkka kappale aivan kuten pursotettukin: siihen voi tehdä viisteitä ja pyöristyksiä, ja sen voi tehdä ontoksi esimerkiksi mukia tai maljakkoa varten. Vanhemmalla layerlingillä pyöräytetty kappale on verkko; avaa se toiminnolla {{ui:inspector.editSketch}} ja viimeistele uudelleen muuttaaksesi sen tarkaksi. Akselin yli ulottuvaa profiilia ei voi rakentaa tarkkana, vaan siitä tulee verkko kuten ennenkin. Kun skaalaat pyöräytettyä kappaletta 3D-editorissa ympäriinsä tai korkeussuunnassa, sen luonnos saa uuden koon: profiili skaalataan akselin poikki ja korkeussuunnassa jalastaan lähtien, joten kappale pysyy tekemäsi kokoisena, kun muokkaat luonnosta uudelleen. Skaalaus, jota profiili ei voi seurata, esimerkiksi soikea, häviää, kun viimeistelet luonnoksen; ilmoitus kertoo siitä, kun avaat luonnoksen.
 
 **Sileämmät pyöreät pinnat: {{ui:prop.revolveSmoothness}}.** Tarkka pyöräytetty kappale jaetaan näkymää, vientiä ja tulostusta varten pieniin tasaisiin tahkoihin, ja suuressa ruukussa ne voivat erottua tulosteessa. Valitse kappale ja aseta ominaisuuspaneelissa {{ui:prop.revolveSmoothness}} arvoon {{ui:prop.revolveSmoothnessFine}} tai {{ui:prop.revolveSmoothnessExtraFine}}: pyöreät pinnat jaetaan tiheämmin, mikä lisää kolmioiden määrää ja hidastaa suunnitelmaa. Kierukassa tai verkkopyöräytyksessä käytetään tähän sen sijaan asetusta {{ui:prop.sides}}.
 

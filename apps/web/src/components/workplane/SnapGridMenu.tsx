@@ -4,7 +4,7 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState, type Dispatch, 
 import { createPortal } from "react-dom";
 import { BrickUnitIcon } from "@/components/BrickUnitIcon";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
-import { modalHoldsKeys } from "@/lib/editorKeyTargets";
+import { editorKeysHeld } from "@/lib/editorKeyTargets";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { t } from "@/lib/i18n";
 import { UnitsSwitch } from "@/components/workplane/UnitsSwitch";
@@ -112,7 +112,7 @@ export function SnapGridPointerMenu({ x, y, onSnapChange, onClose, onUnitsChange
       if (outside(event)) onClose();
     };
     const closeOnKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.isComposing || escapeWasHandled(event) || modalHoldsKeys()) return;
+      if (event.key !== "Escape" || event.isComposing || escapeWasHandled(event) || editorKeysHeld()) return;
       event.preventDefault();
       // The editor, which listens later, would otherwise drop the tool or the selection with the same key (round 24).
       markEscapeHandled(event);

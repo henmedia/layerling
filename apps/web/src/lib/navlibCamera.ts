@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { NavlibModel } from "@/lib/navlib";
+import { NAVLIB_REACH, type NavlibModel } from "@/lib/navlib";
 import type { SpaceMouseInvert } from "@/lib/spaceMouse";
 import { noteSpaceMouseDriverFrame, spaceMouseReportRecording } from "@/lib/spaceMouseReport";
 
@@ -201,15 +201,24 @@ function angleOf(turn: THREE.Quaternion) {
   return (2 * Math.acos(Math.min(1, Math.abs(turn.w))) * 180) / Math.PI;
 }
 
+/** The step from a camera 3DxWare sent before (its matrix) to the one it sends now. */
+function stepBetween(before: number[], position: THREE.Vector3, rotation: THREE.Quaternion) {
+  const from = new THREE.Vector3();
+  const turn = new THREE.Quaternion();
+  new THREE.Matrix4().fromArray(before).decompose(from, turn, new THREE.Vector3());
+  return { deg: angleOf(rotation.clone().multiply(turn.invert())), mm: position.distanceTo(from) };
+}
+
 export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
   const hit = { from: new THREE.Vector3(), direction: new THREE.Vector3(0, 0, -1), selectionOnly: false };
   let pendingTarget: THREE.Vector3 | null = null;
   let pivot: THREE.Vector3 | null = null;
   let inMotion = false;
   let motionEnded = -Infinity;
-  // For the 3D mouse report (#2257): whether 3DxWare read the camera since its last step, and the camera it last sent.
+  // For the 3D mouse report (#2257): whether 3DxWare read the camera since its last step, and the camera it last sent,
+  // as it came (taken apart only while a report records).
   let readSinceStep = false;
-  let lastSent: { position: THREE.Vector3; rotation: THREE.Quaternion } | null = null;
+  let lastSent: number[] | null = null;
 
   const fallbackBox = () => new THREE.Box3(new THREE.Vector3(-50, 0, -50), new THREE.Vector3(50, 50, 50));
 
@@ -291,6 +300,12 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
   };
 
   const applyAffine = (matrix: number[]) => {
+    // Every step counts for the next one's measure in the report, also one the view does not take (a drag or a dialog
+    // holds it, a view button of 3DxWare's).
+    const readFirst = readSinceStep;
+    const sentBefore = lastSent;
+    readSinceStep = false;
+    lastSent = matrix;
     if (host.held?.()) return;
     const camera = host.camera();
     const target = host.target();
@@ -312,14 +327,12 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
     const sent = rotation.clone().multiply(before.clone().invert());
     const recorded = spaceMouseReportRecording()
       ? {
-          readFirst: readSinceStep,
+          readFirst,
           fromPage: { deg: angleOf(sent), mm: position.distanceTo(camera.position) },
-          fromItsLast: lastSent ? { deg: angleOf(rotation.clone().multiply(lastSent.rotation.clone().invert())), mm: position.distanceTo(lastSent.position) } : null,
+          fromItsLast: sentBefore ? stepBetween(sentBefore, position, rotation) : null,
           start: camera.position.clone(),
         }
       : null;
-    lastSent = { position: position.clone(), rotation: rotation.clone() };
-    readSinceStep = false;
     const about = (pivot ?? target).clone();
     const turnedOnly = camera.position.clone().sub(about).applyQuaternion(sent).add(about);
     const moved = position.clone().sub(turnedOnly);
@@ -332,10 +345,14 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
     moved.applyQuaternion(rotation.clone().invert());
     moved.set(moved.x * factors.shift, moved.y * factors.lift, moved.z * factors.zoom).applyQuaternion(orientation);
     position.copy(camera.position).sub(about).applyQuaternion(turn).add(about).add(moved);
+    // A matrix of numbers may still give no camera (a side squeezed to nothing, a place past every number): the view
+    // stays, or it would show nothing until the page is loaded again.
+    if (!(position.length() < NAVLIB_REACH) || ![orientation.x, orientation.y, orientation.z, orientation.w].every(Number.isFinite)) return;
     const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(orientation).normalize();
     const depthOf = (point: THREE.Vector3) => point.clone().sub(position).dot(forward);
     const closest = host.minDistance();
-    let depth = pendingTarget && depthOf(pendingTarget) > 1e-6 ? depthOf(pendingTarget) : depthOf(target);
+    const named = pendingTarget ? depthOf(pendingTarget) : 0;
+    let depth = named > 1e-6 && named < NAVLIB_REACH ? named : depthOf(target);
     if (!(depth > closest * 1.5)) {
       // Nearly at the target, or past it: aim at what lies further ahead. Right at a surface the camera stops
       // there; with nothing ahead at all the target goes along, as before.
@@ -374,9 +391,9 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
         return true;
       case "view.extents": {
         const camera = host.camera();
-        if (camera instanceof THREE.OrthographicCamera && Array.isArray(value) && value.length === 6 && !host.held?.()) {
-          const halfHeight = (Number(value[4]) - Number(value[1])) / 2;
-          if (halfHeight > 0) {
+        if (camera instanceof THREE.OrthographicCamera && Array.isArray(value) && value.length === 6 && typeof value[1] === "number" && typeof value[4] === "number" && !host.held?.()) {
+          const halfHeight = (value[4] - value[1]) / 2;
+          if (halfHeight > 0 && halfHeight < NAVLIB_REACH) {
             const range = host.zoomRange();
             // The zoom 3DxWare asks for, as a step from the zoom now, taken as far and as the way the settings say.
             const step = (camera.top - camera.bottom) / (2 * halfHeight) / camera.zoom;
@@ -416,7 +433,8 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
         if (typeof value === "number" && value > 0) pendingTarget = null;
         return true;
       case "motion":
-        if (value !== true) lastSent = null;
+        // Also at its start: a view button or a late frame may have come in between.
+        if (value !== true || !inMotion) lastSent = null;
         if (inMotion && value !== true) motionEnded = performance.now();
         inMotion = value === true;
         if (value !== true) pendingTarget = null;

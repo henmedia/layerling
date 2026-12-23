@@ -30,13 +30,13 @@ Ett tryck på [[X]] eller [[Y]] håller i stället linjen exakt vågrät eller l
 Mushjulet zoomar medan du ritar. Håll ned [[Z]] medan du vrider för att i stället göra linjen lite längre eller kortare: 0,01 mm per hack, 0,1 mm tillsammans med [[Shift]].
 => Längden och vinkeln för den nya linjen visas vid pekaren.
 För att skriva in hur lång den ska vara, se [Linjer med siffror](#linjer-med-siffror).
-> Varje punkt du klickar hamnar på det fästrutnät som är inställt under {{ui:inspector.snapGrid}}. Med [[Shift]] nedtryckt går steget om 15° före: längden följer fortfarande rutnätsstegen, men ändpunkten kan hamna mellan rutnätslinjerna.
+> En punkt du klickar hamnar på det fästrutnät som är inställt under {{ui:inspector.snapGrid}}, om den inte fäster mot ett hörn eller en mittpunkt i närheten. Med [[Shift]] nedtryckt går steget om 15° före: längden följer fortfarande rutnätsstegen, men ändpunkten kan hamna mellan rutnätslinjerna.
 :::
 
 ::: icon=arc {{ui:sketch.arc}} | [[2]]
 Klicka ut bågens två ändpunkter.
 Klicka ut en tredje punkt som bågen går igenom.
-=> Fram till det tredje klicket följer en förhandsgranskning med pekaren, och statusmeddelandet anger radien.
+=> Fram till det tredje klicket följer en förhandsgranskning med pekaren; därefter anger statusmeddelandet radien.
 => En ändpunkt som klickas på en befintlig punkt kopplas ihop med den, så en båge kan stänga en kontur.
 [[Esc]] släpper de punkter som klickats hittills; ett andra [[Esc]] går tillbaka till {{ui:sketch.select}}.
 > När bågen väl är ritad är den vanlig geometri av punkter och kurvor: flytta, dela eller radera den som vilken annan linje som helst.
@@ -134,7 +134,7 @@ Vrid mushjulet medan du håller ett handtag för att göra markeringen ett steg 
 ::: Listen ovanför skissen
 {{ui:sketch.keepProportions}} behåller proportionerna utan [[Shift]]: hörnen och sidorna sträcker då båda hållen lika mycket, och en inskriven bredd eller höjd ändrar även den andra.
 => layerling kommer ihåg omkopplaren.
-Fälten X och Y visar var markeringens mitt ligger, i mm från skissens origo. Skriv in ett värde för att flytta den dit, exempelvis ett hål exakt 12 mm från mitten. Y räknas uppåt, som i 3D-redigeraren.
+Fälten X och Y visar var markeringens mitt ligger, i den inställda enheten från skissens origo. Skriv in ett värde för att flytta den dit, exempelvis ett hål exakt 12 mm från mitten. Y räknas uppåt, som i 3D-redigeraren.
 När två eller flera konturer är markerade riktar listen upp dem: vänster, centrerad eller höger samt topp, centrerad eller botten, mot ramen runt alla tillsammans.
 => Varje kontur flyttas som en helhet och behåller sin form; centrerade åt båda hållen blir två cirklar till en ring.
 :::
@@ -200,7 +200,7 @@ Dra i nålen för att flytta den; ett klick på nålen fäller ihop kortet.
 Panorera med mittenknappen på musen, eller med [[Shift]] eller [[Ctrl]] plus höger musknapp, precis som i 3D-redigeraren. Du kan också dra med vänster musknapp medan du håller ned [[Ctrl]].
 Utan mittenknapp, till exempel på en bärbar dators styrplatta, ger {{ui:camera.showScrollbars}} i {{ui:camera.controls}} skissen samma två rullningslister som i 3D-redigeraren: en längst ned och en längs högra kanten.
 När inget är markerat flyttar även [[Ctrl]] tillsammans med piltangenterna vyn: en tiondel av vyn per tryck, hälften med [[Shift]] också; skissen flyttar sig åt det håll pilarna pekar.
-[[Home]] anpassar hela skissen till vyn, [[F]] zoomar till markeringen (när inget är markerat, till hela skissen), och [[+]] och [[−]] zoomar in och ut, som i 3D-redigeraren.
+[[Home]] visar hela arbetsytan igen, [[F]] zoomar till markeringen (när inget är markerat gör den samma sak som [[Home]]), och [[+]] och [[−]] zoomar in och ut, som i 3D-redigeraren.
 När inget är markerat dubbelklickar du på en tom plats för att skjuta den till mitten av vyn.
 > {{ui:workspace.doubleClickCentersView}} i inställningarna stänger av dubbelklicket.
 :::
@@ -208,14 +208,14 @@ När inget är markerat dubbelklickar du på en tom plats för att skjuta den ti
 ::: Mått
 Klicka på en linje eller en punkt.
 => Skissen visar linjens längd, eller för en punkt längderna på de linjer som möts där.
-{{ui:sketch.showMeasurements}} i vyfältet till vänster döljer och visar de här måtten när de är i vägen, till exempel medan du formar kurvor. När pekaren vilar på en punkt visar en liten etikett bredvid punktens X och Y, i mm från skissens origo, och den följer med medan punkten dras; knappen döljer även den etiketten.
+{{ui:sketch.showMeasurements}} i vyfältet till vänster döljer och visar de här måtten när de är i vägen, till exempel medan du formar kurvor. När pekaren vilar på en punkt visar en liten etikett bredvid punktens X och Y, i den inställda enheten från skissens origo, och den följer med medan punkten dras; knappen döljer även den etiketten.
 {{ui:camera.tapeTools}} i vyfältet till vänster mäter avståndet mellan två punkter; det fortsätter fungera även när måtten är dolda.
 :::
 
 ![En L-formad kontur. Vid det markerade hörnet uppe till vänster visas längderna på de två linjerna i millimeter och vinkeln mellan dem i grader.](shot:sketch-outline)
 
 ::: Skriva in en längd
-Klicka på måttfältet på en rak linje och skriv in längden i millimeter.
+Klicka på måttfältet på en rak linje och skriv in längden.
 [[Enter]] verkställer, [[Esc]] avbryter.
 => Linjen behåller sin riktning, dess startpunkt ligger kvar där den är och linjerna i den andra änden följer med. Om en ändpunkt är markerad flyttas den punkten.
 [[Alt]]+[[Enter]] förlänger i stället linjen åt båda hållen runt sin mitt.
@@ -224,9 +224,9 @@ Klicka på måttfältet på en rak linje och skriv in längden i millimeter.
 
 ## Linjer med siffror
 
-När du har satt ut den första punkten med {{ui:sketch.line}} eller {{ui:sketch.smooth}} skriver du bara en siffra: då öppnas två fält bredvid linjen, {{ui:sketch.typedLength}} i millimeter och {{ui:sketch.typedAngle}} i grader. [[<]] eller [[Tab]] hoppar till vinkeln, så ”50<30” ger en linje som är 50 mm lång i 30°, precis som i AutoCAD. [[Enter]] sätter punkten och du kan direkt skriva in nästa linje; [[Esc]] stänger fälten utan att avsluta linjekedjan.
+När du har satt ut den första punkten med {{ui:sketch.line}} eller {{ui:sketch.smooth}} skriver du bara en siffra: då öppnas två fält bredvid linjen, {{ui:sketch.typedLength}} i den inställda enheten och {{ui:sketch.typedAngle}} i grader. [[<]] eller [[Tab]] hoppar till vinkeln, så ”50<30” ger en linje som är 50 mm lång i 30°, precis som i AutoCAD. [[Enter]] sätter punkten och du kan direkt skriva in nästa linje; [[Esc]] stänger fälten utan att avsluta linjekedjan.
 
-Vinkeln räknas moturs från höger: 0° åt höger, 90° uppåt, 180° åt vänster, 270° nedåt. Lämnar du den tom följer linjen pekaren, så du anger bara längden och visar riktningen med musen. Summor som ”40+12,5” fungerar i båda fälten. Om punkten skulle hamna utanför plattan säger fältet till och väntar på ett nytt värde.
+Vinkeln räknas moturs från höger: 0° åt höger, 90° uppåt, 180° åt vänster, 270° nedåt. Lämnar du den tom följer linjen pekaren, så du anger bara längden och visar riktningen med musen. Summor som ”40+12,5” fungerar i båda fälten. Om punkten skulle hamna för långt utanför plattan säger fältet till och väntar på ett nytt värde.
 
 ## Böja en rak sida
 
@@ -238,9 +238,9 @@ Med {{ui:sketch.select}} gör [[Alt]] och ett klick på en punkt ett hörn till 
 
 Med {{ui:sketch.select}} kan du hålla [[Alt]] nedtryckt och dra var som helst längs en linje för att böja en rak sida direkt till en kurva eller forma om en kurva med direkt förhandsgranskning; ändpunkterna står kvar och handtagen anpassas automatiskt (mjuka punkter håller motsatta handtag i linje). När du släpper sparas det som ett ångrasteg, [[Esc]] avbryter och vanligt drag flyttar fortfarande linjen.
 
-Värden kan skrivas in också. En markerad punkt visar {{ui:sketch.selectionX}} och {{ui:sketch.selectionY}} i listen: var den ligger, i mm från skissens origo, med Y räknat uppåt. Klicka på ett handtag så visar listen i stället {{ui:sketch.handleX}} och {{ui:sketch.handleY}}: var handtaget ligger i förhållande till sin egen punkt. På en mjuk punkt vrider det motsatta handtaget med. Ge motsvarande handtag på andra sidan samma Y och X med omvänt tecken så blir kurvan exakt speglad; {{ui:sketch.mirror}} speglar en hel halva på en gång.
+Värden kan skrivas in också. En markerad punkt visar {{ui:sketch.selectionX}} och {{ui:sketch.selectionY}} i listen: var den ligger, i den inställda enheten från skissens origo, med Y räknat uppåt. Klicka på ett handtag så visar listen i stället {{ui:sketch.handleX}} och {{ui:sketch.handleY}}: var handtaget ligger i förhållande till sin egen punkt. På en mjuk punkt vrider det motsatta handtaget med. Ge motsvarande handtag på andra sidan samma Y och X med omvänt tecken så blir kurvan exakt speglad; {{ui:sketch.mirror}} speglar en hel halva på en gång.
 
-För att rikta in två raka linjer mot varandra markerar du den som ska vridas, klickar på {{ui:sketch.makeParallel}} eller {{ui:sketch.makePerpendicular}} i fältet och sedan på den andra linjen. Den markerade linjen vrids kring en av sina ändar tills den går parallellt med eller vinkelrätt mot den andra, i vilken vinkel som helst, och behåller sin längd; den andra linjen stannar där den är. På en rak sida av en sluten kontur vrids hela formen kring den änden så att formen bevaras. Möts linjerna i ett hörn vrids den kring det hörnet. Det är ett engångssteg: inget förblir länkat, så båda linjerna kan flyttas fritt efteråt.
+För att rikta in två raka linjer mot varandra markerar du den som ska vridas, klickar på {{ui:sketch.makeParallel}} eller {{ui:sketch.makePerpendicular}} i fältet och sedan på den andra linjen. Den markerade linjen vrids kring en av sina ändar tills den går parallellt med eller vinkelrätt mot den andra, i vilken vinkel som helst, och behåller sin längd; den andra linjen stannar där den är. På en rak sida av en sluten kontur vrids hela formen kring den änden så att formen bevaras, om inte den andra linjen är en sida av samma form: då vrids bara den markerade sidan. Möts linjerna i ett hörn vrids den kring det hörnet. Det är ett engångssteg: inget förblir länkat, så båda linjerna kan flyttas fritt efteråt.
 
 ![Undersidan av den L-formade konturen böjd till en kurva, med sina två handtag i ändarna.](shot:sketch-curve)
 
@@ -273,7 +273,7 @@ En konstruktionslinje hjälper dig att placera punkter utan att bli en del av kr
 - Slå på {{ui:sketch.construction}} ([[6]]) i gruppen {{ui:sketch.group.draw}}. Nya linjer, även de som skrivs in med mått, blir då konstruktionslinjer. Knappen växlar tillbaka till vanliga linjer.
 - En linje du redan ritat blir en konstruktionslinje när du klickar på den och väljer {{ui:sketch.makeConstruction}}. {{ui:sketch.makeSolid}} gör den till en vanlig linje igen. Det fungerar även för flera markerade linjer eller en hel markerad form (dra en ram eller tryck [[Ctrl]]+[[A]]): ett klick ändrar alla markerade linjer i ett enda ångrasteg.
 - Nya punkter fäster där en konstruktionslinje korsar en annan linje – en blå ring visar det – och mot konstruktionslinjens ändpunkter. Så sätter du ett hörn på en mittpunkt, på ett bestämt avstånd från en kant eller i en korsning, utan att räkna.
-- Nya punkter fäster även mot mitten av varje rak linje i skissen, mot centrum av varje cirkel och avrundat hörn samt mot sidornas mittpunkter på en kropp som skymtar under. En punkt som dras bortser från mitten av sina egna linjer.
+- Nya punkter fäster även mot mitten av varje rak linje i skissen, mot centrum av varje cirkel och avrundat hörn samt mot sidornas mittpunkter på en box som skymtar under. En punkt som dras bortser från mitten av sina egna linjer.
 - En markering som du drar fäster med både sin mitt och sina egna punkter: de hamnar på ändpunkter, hörn och mittpunkter hos övriga linjer, på centrum hos cirklar och andra slutna konturer, där konstruktionslinjer korsas och på hörnen hos en kropp undertill; en blå ring visar var. En form som placeras eller dras in från {{ui:sketch.addShape}} hamnar också med sin mitt på dessa punkter. Håll ned [[Alt]] för att bara följa rutnätet.
 - {{ui:sketch.fromMiddle}} ([[7]]) i gruppen {{ui:sketch.group.draw}} ritar en linje från dess mitt: klicka i mitten först och sedan i ändpunkten, så löper linjen lika långt åt andra hållet. Mitten blir en egen punkt. Klicka på knappen igen för att rita vanliga linjer.
 - En konstruktionslinje skär inte sönder konturen där den korsar den. Vid rotation får den även ligga till höger om axeln.
@@ -290,7 +290,7 @@ Knappen med lagren i vyfältet har tre lägen: delarna med alla sina kanter, bar
 
 ![Konturen har blivit en kropp. Hörnet är avrundat.](shot:sketch-result)
 
-Med {{ui:inspector.editSketch}} kan du när som helst gå tillbaka till skissen och ändra den. Ett dubbelklick på kroppen gör samma sak, precis som i Tinkercad (en låst kropp förblir stängd); {{ui:workspace.doubleClickOpensSketch}} i inställningarna stänger av detta. Kroppen byggs då på nytt, med nya kanter. Dess fasningar och avrundningar läggs på igen på de kanter som ligger där deras låg, så länge den nya kroppen har lika många kanter som den gamla: en punkt flyttad, en sida förlängd. Med ett hörn mer eller mindre utelämnas de, och meddelandet säger hur många; en urholkning, en förskjutning eller borttagna ytor försvinner alltid. Ångra hämtar tillbaka allt. En kropp som du vridit eller flyttat i 3D-redigeraren öppnas där den står på plattan, vriden som du ser den där och på plattans rutnät; bara en lutad eller speglad kropp öppnas i sin egen ram.
+Med {{ui:inspector.editSketch}} kan du när som helst gå tillbaka till skissen och ändra den. Ett dubbelklick på kroppen gör samma sak, precis som i Tinkercad (en låst kropp förblir stängd); {{ui:workspace.doubleClickOpensSketch}} i inställningarna stänger av detta. Kroppen byggs då på nytt, med nya kanter. Dess fasningar och avrundningar läggs på igen på de kanter som ligger där deras låg, så länge den nya kroppen har lika många kanter som den gamla: en punkt flyttad, en sida förlängd. Med ett hörn mer eller mindre utelämnas de, och meddelandet säger hur många; en urholkning, en förskjutning eller borttagna ytor försvinner alltid, och med dem även avrundningarna och fasningarna på en sådan kropp. Ångra hämtar tillbaka allt. En kropp som du vridit eller flyttat i 3D-redigeraren öppnas där den står på plattan, vriden som du ser den där och på plattans rutnät; bara en lutad eller speglad kropp öppnas i sin egen ram.
 
 En skiss med flera konturer blir en enda kropp, och konturer som överlappar smälter samman i den. Vill du ha varje kontur för sig markerar du kroppen och klickar på {{ui:inspector.separateParts}}: varje yttre kontur blir då en egen kropp med de hål som ligger i den, och behåller kroppens höjd, färg och plats. Varje del får sin egen skiss att redigera, inklusive konstruktionslinjerna, så att du kan höja eller sänka delarna en i taget och sedan sätta ihop eller skära dem. Kantbearbetningar hindrar detta: då delas kroppen i stället upp som ett nät.
 
@@ -300,7 +300,7 @@ En skiss med flera konturer blir en enda kropp, och konturer som överlappar sm�
 
 När du roterar ritar du halva tvärsnittet **till vänster om axeln** som visas i skissen. Bredvid ser du en 3D-förhandsgranskning av rotationen. Den visar direkt hur kroppen kommer att se ut. Du kan vrida, flytta och zooma den med musen; den lilla knappen i övre högra hörnet, eller ett dubbelklick på den, återställer startvyn. Konturen måste vara sluten, eller så bygger du en öppen linje som en linje (se Bygga som en linje nedan). Klicka till sist på {{ui:sketch.finishRevolve}}. Designens övriga kroppar visas framifrån, i samma vy som profilen, med axeln i mitten: rita profilen bredvid dem eller ovanför dem. Kroppen står där du ritade den, och den vågräta linjen genom skissens mitt är golvet: en profil ritad ovanför den ger en kropp som står högre, och dess lägsta punkt är kroppens fot. För större radie flyttar du profilen längre bort från axeln, även förbi kanten på plattan om det behövs: plattan växer med skissen, dess rutnät följer med när du släpper och minusknappen zoomar ut tills allt får plats.
 
-En roterad kropp är en exakt kropp, precis som en extruderad: den tar fasning och avrundning, och du kan gröpa ur den för en kopp eller en vas. En kropp som roterats i en äldre version av layerling är ett nät; öppna {{ui:inspector.editSketch}} och slutför den igen för att göra den exakt. En profil som når över axeln kan inte byggas exakt och blir ett nät, som tidigare. Skalar du en roterad kropp i 3D-redigeraren, runt om eller i höjd, tar dess skiss den nya storleken: profilen skalas tvärs över axeln och i höjd från sin fot, så kroppen blir så stor som du gjorde den när du redigerar skissen igen. En skalning som profilen inte kan följa, till exempel en oval, lämnar kroppen som den är, och ett meddelande säger det.
+En roterad kropp är en exakt kropp, precis som en extruderad: den tar fasning och avrundning, och du kan gröpa ur den för en kopp eller en vas. En kropp som roterats i en äldre version av layerling är ett nät; öppna {{ui:inspector.editSketch}} och slutför den igen för att göra den exakt. En profil som når över axeln kan inte byggas exakt och blir ett nät, som tidigare. Skalar du en roterad kropp i 3D-redigeraren, runt om eller i höjd, tar dess skiss den nya storleken: profilen skalas tvärs över axeln och i höjd från sin fot, så kroppen blir så stor som du gjorde den när du redigerar skissen igen. En skalning som profilen inte kan följa, till exempel en oval, går förlorad när du slutför skissen; ett meddelande säger det när du öppnar den.
 
 **Jämnare runda ytor: {{ui:prop.revolveSmoothness}}.** En exakt roterad kropp delas upp i små plana fasetter för visning, export och utskrift, och på en stor kruka kan de synas på utskriften. Markera kroppen och ställ in {{ui:prop.revolveSmoothness}} i egenskapspanelen på {{ui:prop.revolveSmoothnessFine}} eller {{ui:prop.revolveSmoothnessExtraFine}}: de runda ytorna delas finare, på bekostnad av fler trianglar och en långsammare design. En spiral eller en nätrotation har {{ui:prop.sides}} för detta i stället.
 

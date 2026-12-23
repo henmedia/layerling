@@ -449,11 +449,18 @@ export function attachmentsFingerprint(attachments: readonly ProjectAttachment[]
  * `id` is what the attachment is known by inside the design - it stays the same when the file is
  * replaced or renamed - and is made here unless the caller has one (a replacement keeps its own).
  */
-export async function projectAttachmentFromBytes(fileName: string, bytes: Uint8Array, id = createLocalId("attachment")): Promise<ProjectAttachment> {
+export async function projectAttachmentFromBytes(
+  fileName: string,
+  bytes: Uint8Array,
+  id = createLocalId("attachment"),
+  options?: { copyBytes?: boolean },
+): Promise<ProjectAttachment> {
   const name = cleanAttachmentName(fileName);
   const problem = attachmentFileProblem(name, bytes) ?? (await pictureProblem(name, bytes));
   if (problem) throw new AttachmentError(problem, name || fileName);
-  const copy = new Uint8Array(bytes);
+  const copy = options?.copyBytes === false && bytes.byteOffset === 0 && bytes.byteLength === bytes.buffer.byteLength
+    ? bytes
+    : new Uint8Array(bytes);
   return {
     id,
     name,

@@ -82,14 +82,14 @@ describe("SecondaryToolbar SketchShapeNumberField and menu Escape guards", () =>
     expect(onChange).toHaveBeenCalledWith(10);
   });
 
-  it("sketchSvgMenuOpen and visibilityOpen Escape listeners yield to modalHoldsKeys()", () => {
+  it("sketchSvgMenuOpen and visibilityOpen Escape listeners yield to a dialog and to the start page", () => {
     const src = readFileSync("apps/web/src/components/workplane/SecondaryToolbar.tsx", "utf8");
     const svgStart = src.indexOf("if (!sketchSvgMenuOpen) return;");
     const svgBlock = src.slice(svgStart, src.indexOf("}, [sketchSvgMenuOpen]);", svgStart));
-    expect(svgBlock).toContain("modalHoldsKeys()");
+    expect(svgBlock).toContain("editorKeysHeld()");
 
     const visStart = src.indexOf("if (!visibilityOpen) return;");
     const visBlock = src.slice(visStart, src.indexOf("}, [visibilityOpen]);", visStart));
-    expect(visBlock).toContain("modalHoldsKeys()");
+    expect(visBlock).toContain("editorKeysHeld()");
   });
 });

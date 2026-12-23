@@ -15,6 +15,7 @@ import {
   brailleLayout,
   brailleNaturalSize,
   brailleSettings,
+  encodeAsciiBraille,
   encodeBraille,
   registerBrailleGrade2Translator,
 } from "@/lib/braille";
@@ -543,5 +544,38 @@ describe("Grade 2 (UEB contracted) with real liblouis WebAssembly", () => {
     expect(normalized.braille?.brailleGrade).toBe("grade2");
     expect(normalized.braille?.brailleText).toBe("hello");
     expect("brailleCells" in (normalized.braille ?? {})).toBe(false);
+  });
+});
+
+describe("ASCII braille (BRF) input (Discussion #2947)", () => {
+  it("reads each character as one cell and gives what Grade 2 gives for the plain word", async () => {
+    await loadLiblouis();
+    const grade2 = await translateBrailleGrade2("Christopher");
+    const cells = (text: string) => brailleLayout({ brailleGrade: "ascii", brailleText: text }).encoded.lines;
+    const expected = brailleLayout({ brailleGrade: "grade2", brailleText: "Christopher", brailleCells: grade2.cells }).encoded.lines;
+    expect(cells(",*ri/oph]")).toEqual(expected);
+    // Braille fonts are typed in lower case, where } stands for ].
+    expect(cells(",*RI/OPH}")).toEqual(expected);
+  });
+
+  it("covers all 64 cells, keeps lines, reads curly quotes and names what is no cell", () => {
+    const table = " A1B'K2L@CIF/MSP\"E3H9O6R^DJG>NTQ,*5<-U8V.%[$+X!&;:4\\0Z7(_?W]#Y)=";
+    const all = encodeAsciiBraille(table);
+    expect(all.skipped).toEqual([]);
+    expect(new Set(all.lines[0].map((cell) => cell.join(""))).size).toBe(64);
+    expect(encodeAsciiBraille("a\nb").lines).toEqual([[[1]], [[1, 2]]]);
+    expect(encodeAsciiBraille("\u2019\u201C").lines).toEqual(encodeAsciiBraille("'\"").lines);
+    expect(encodeAsciiBraille("\u2801\u00E4").lines).toEqual([[[1]]]);
+    expect(encodeAsciiBraille("\u00E4").skipped).toEqual(["\u00E4"]);
+    expect(encodeAsciiBraille("a\tb").lines).toEqual([[[1], [], [1, 2]]]);
+    for (const pages of ["a\fb", "a\r\n\fb", "a\f\r\nb", "a\nb\r\n\f\u001A"]) {
+      expect(encodeAsciiBraille(pages)).toEqual({ lines: [[[1]], [[1, 2]]], skipped: [] });
+    }
+  });
+
+  it("keeps the mode in settings and drops stored Grade 2 cells", () => {
+    const settings = brailleSettings({ brailleGrade: "ascii", brailleCells: "\u2803" });
+    expect(settings.brailleGrade).toBe("ascii");
+    expect(settings.brailleCells).toBeUndefined();
   });
 });

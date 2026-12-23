@@ -1158,19 +1158,46 @@ function padCutterLocalMesh(mesh: MeshData, shape: WorkplaneShape): MeshData {
   };
 }
 
+/** A group's content (groupedContentMesh) with the group's own taper, twist, slope and placement. */
+function placedGroupMesh(shape: WorkplaneShape, content: MeshData): MeshData {
+  // A bundle's holes are not part of its body (they cut nothing of it), but its taper or twist still runs over the
+  // whole bundle, holes included, as the view draws its parts.
+  const frame = bundleLeavesOutHoles(shape) && (shapeHasTaper(shape) || shapeHasExtrudeDeform(shape))
+    ? deformFrameOf(groupedContentMesh(shape, true).vertices)
+    : undefined;
+  return transformMesh(content, shape, frame);
+}
+
+/**
+ * The mesh meshForShape gives, and where the corners of each body in it lie, from the one pass that builds it. A group
+ * is taken apart where `isPile` says that its mesh is the skins of `children` piled up; so are the groups in it. One
+ * that a twist or a slope cuts into bands is one body: that joins corners of different parts, which no longer lie in a row.
+ */
+export function meshWithPileRanges(
+  shape: WorkplaneShape,
+  isPile: (shape: WorkplaneShape, children: readonly WorkplaneShape[]) => boolean,
+): { mesh: MeshData; ranges: Array<{ start: number; end: number }> } {
+  const asOne = (mesh: MeshData) => ({ mesh, ranges: [{ start: 0, end: mesh.vertices.length }] });
+  const imported = shape.kind === "mesh" && shape.importedMesh;
+  if (imported || !shape.groupedShapes?.length || !isPile(shape, groupedContentChildren(shape, false))) return asOne(meshForShape(shape));
+  const ranges: Array<{ start: number; end: number }> = [];
+  const own = new Map<MeshData, Array<{ start: number; end: number }>>();
+  const content = groupedContentMesh(shape, false, (child) => {
+    const built = meshWithPileRanges(child, isPile);
+    own.set(built.mesh, built.ranges);
+    return built.mesh;
+  }, (mesh, at) => own.get(mesh)!.forEach(({ start, end }) => ranges.push({ start: at + start, end: at + end })));
+  const mesh = placedGroupMesh(shape, content);
+  const cutIntoBands = shapeHasAlongDeform(shape) || (shapeHasExtrudeDeform(shape) && twistBandCount(shape.extrudeTwist ?? 0) > 1);
+  return cutIntoBands ? asOne(mesh) : { mesh, ranges };
+}
+
 export function meshForShape(shape: WorkplaneShape): MeshData {
   if (shape.kind === "mesh" && shape.importedMesh) {
     return importedMeshForShape(shape);
   }
 
-  if (shape.groupedShapes?.length) {
-    // A bundle's holes are not part of its body (they cut nothing of it), but its taper or twist still runs over the
-    // whole bundle, holes included, as the view draws its parts.
-    const frame = bundleLeavesOutHoles(shape) && (shapeHasTaper(shape) || shapeHasExtrudeDeform(shape))
-      ? deformFrameOf(groupedContentMesh(shape, true).vertices)
-      : undefined;
-    return transformMesh(groupedContentMesh(shape), shape, frame);
-  }
+  if (shape.groupedShapes?.length) return placedGroupMesh(shape, groupedContentMesh(shape));
 
   const cached = cachedUnplacedMesh(shape);
   if (cached) {
@@ -1237,8 +1264,14 @@ export function groupedContentRanges(shape: WorkplaneShape): { child: WorkplaneS
 /**
  * A group's parts in its own frame, stretched to its size, before its own taper, twist and placement (transformMesh).
  * A solid bundle's holes are left out, unless `withHoles` asks for the whole frame (its box, its taper's extent).
+ * `meshOf` builds a part, `placed` hears where each part's corners begin, in the order they lie in.
  */
-export function groupedContentMesh(shape: WorkplaneShape, withHoles = false): MeshData {
+export function groupedContentMesh(
+  shape: WorkplaneShape,
+  withHoles = false,
+  meshOf: (child: WorkplaneShape) => MeshData = withHoles ? framingMeshForShape : meshForShape,
+  placed?: (mesh: MeshData, start: number) => void,
+): MeshData {
   const vertices: Vec3[] = [];
   const faces: [number, number, number][] = [];
   const children = shape.groupedShapes ?? [];
@@ -1247,13 +1280,21 @@ export function groupedContentMesh(shape: WorkplaneShape, withHoles = false): Me
   // it, so its turns keep their shape instead of coming out squeezed or pulled (Discussion #1066).
   const rebuilt: MeshData[] = [];
   groupedContentChildren(shape, withHoles).forEach((child) => {
-    if (child.kind === "thread") rebuilt.push(meshForShape(groupedThreadAtStretch(child, stretch)));
-    else appendMeshData(vertices, faces, withHoles ? framingMeshForShape(child) : meshForShape(child));
+    if (child.kind === "thread") {
+      rebuilt.push(meshOf(groupedThreadAtStretch(child, stretch)));
+      return;
+    }
+    const mesh = meshOf(child);
+    placed?.(mesh, vertices.length);
+    appendMeshData(vertices, faces, mesh);
   });
   // Without the stretch, split, export and alignment would see a resized
   // group at the size it had when it was grouped.
   const scaled = scaleGroupedVertices(vertices, stretch);
-  rebuilt.forEach((mesh) => appendMeshData(scaled, faces, mesh));
+  rebuilt.forEach((mesh) => {
+    placed?.(mesh, scaled.length);
+    appendMeshData(scaled, faces, mesh);
+  });
   return { name: sanitizeName(shape.name), vertices: scaled, faces };
 }
 

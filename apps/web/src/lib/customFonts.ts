@@ -201,8 +201,9 @@ export function normalizeGlyphContours(contours: Contour[], runtime?: ManifoldTo
     const total = Math.abs(sampled.reduce((sum, entry, index) => (apart[index] ? sum : sum + entry.area), 0))
       + sampled.reduce((sum, entry, index) => (apart[index] ? sum + Math.abs(entry.area) : sum), 0);
     const polygons = sampled.map((entry) => entry.points.map((point) => [point.x, point.y] as [number, number]));
-    const section = new runtime.CrossSection(polygons, "NonZero");
+    let section: InstanceType<ManifoldToplevel["CrossSection"]> | null = null;
     try {
+      section = new runtime.CrossSection(polygons, "NonZero");
       const filled = section.area();
       if (Math.abs(filled - total) > Math.max(1e-6, total * 1e-4)) {
         // The merged outline: manifold gives outers counter-clockwise and holes clockwise, the typeface
@@ -236,8 +237,10 @@ export function normalizeGlyphContours(contours: Contour[], runtime?: ManifoldTo
           return { start: ordered[0], segments: ordered.slice(1).map((point) => ({ type: "L" as const, x: point.x, y: point.y })) };
         });
       }
+    } catch {
+      // Extreme coordinates from malformed glyphs can overflow Clipper inside CrossSection; fall back to nesting orientation.
     } finally {
-      section.delete();
+      section?.delete();
     }
   }
   return orientedByNesting(sampled).map((entry) => entry.contour);
@@ -356,7 +359,14 @@ export function repairedTypefaceData(data: FontData): FontData {
   return { ...data, glyphs, outlinesChecked: OUTLINES_CHECKED } as FontData;
 }
 
-const round = (value: number) => String(Math.round(value * 100) / 100);
+const OUTLINE_ALLOWED_CHARS = /^[mlqb0-9eE.+\- ]*$/;
+
+const round = (value: number) => {
+  if (!Number.isFinite(value)) return "0";
+  // Above 1e13, multiplying by 100 exceeds Number.MAX_SAFE_INTEGER (losing precision) or overflows to Infinity.
+  const rounded = Math.abs(value) >= 1e13 ? Math.round(value) : Math.round(value * 100) / 100;
+  return String(rounded);
+};
 
 /** The typeface format's outline: m, l, q (end, control) and b (end, control 1, control 2). */
 export function outlineString(contours: Contour[]) {
@@ -810,7 +820,7 @@ export function sanitizeStoredTypefaceData(raw: unknown): FontData {
     let contours: Contour[] = [];
     if (glyph.o !== undefined) {
       if (typeof glyph.o !== "string" || glyph.o.length > MAX_GLYPH_OUTLINE_LENGTH) continue;
-      if (!/^[mlqb0-9eE.\- ]*$/.test(glyph.o)) continue;
+      if (!OUTLINE_ALLOWED_CHARS.test(glyph.o)) continue;
       if (glyph.o.trim()) {
         const parsed = contoursFromOutline(glyph.o);
         if (!parsed) continue;
@@ -903,7 +913,7 @@ export function checkedTypefaceData(raw: unknown, label: string): FontData {
     if (glyph.x_max !== undefined) finite(glyph.x_max, "x_max");
     if (glyph.o !== undefined) {
       if (typeof glyph.o !== "string" || glyph.o.length > MAX_GLYPH_OUTLINE_LENGTH) throw new Error(`${label} has an invalid outline`);
-      if (!/^[mlqb0-9eE.\- ]*$/.test(glyph.o)) throw new Error(`${label} has an outline with unknown commands`);
+      if (!OUTLINE_ALLOWED_CHARS.test(glyph.o)) throw new Error(`${label} has an outline with unknown commands`);
       // Each command with its count of numbers, each a finite one: "m 1e400 0" passed the characters above and drew
       // from infinity (Antigravity round 32).
       if (glyph.o.trim() && !contoursFromOutline(glyph.o)) throw new Error(`${label} has an invalid outline`);

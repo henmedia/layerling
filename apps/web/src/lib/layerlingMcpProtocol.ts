@@ -366,15 +366,19 @@ export function mcpResolveObjectIds<T extends { id: string }>(value: unknown, po
 /** The fields of create_shape and update_object for which null is an answer of its own: it takes the pivot, the frame, the edge or the curve off. */
 const MCP_NULL_FIELDS = new Set(["rotationPivot", "stroke", "letterEdge", "textPath"]);
 
+/** The actions that take a null as a field left out. Not every one does: layer_text takes the cable channel off by null. */
+const MCP_NULL_LEFT_OUT = new Set(["create_shape", "update_object", "array_objects", "wrap_around_cylinder"]);
+
 /**
- * The parameters of create_shape and update_object without those sent as null: some assistants send null for every field
- * they do not use, and a width of null counted as given, so the body kept its old size beside its new teeth.
+ * The parameters of these actions without those sent as null: some assistants send null for every field they do not
+ * use, and a width of null counted as given, so the body kept its old size beside its new teeth, and a spacingX of null
+ * put every copy of a row on the same spot.
  * A colour given by its name ("red") becomes its "#rrggbb" in every action.
  */
 export function mcpShapeParams(action: string, given: Record<string, unknown>): Record<string, unknown> {
   const color = typeof given.color === "string" ? colorWithoutName(given.color) : given.color;
   const params = color === given.color ? given : { ...given, color };
-  if (action !== "create_shape" && action !== "update_object") return params;
+  if (!MCP_NULL_LEFT_OUT.has(action)) return params;
   const entries = Object.entries(params);
   const kept = entries.filter(([key, value]) => value !== null || MCP_NULL_FIELDS.has(key));
   return kept.length === entries.length ? params : Object.fromEntries(kept);

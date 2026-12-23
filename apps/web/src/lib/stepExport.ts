@@ -530,6 +530,8 @@ export type ExactExportBudget = {
   until: number;
   importedStepCache?: Map<string, BrepSolid | null>;
   energyChainCache?: Map<string, CachedEnergyChainSolid | { skip: string }>;
+  /** Memoizes openedPartDiffers per (group, part) within one export. */
+  differsCache?: WeakMap<WorkplaneShape, WeakMap<WorkplaneShape, boolean>>;
   /** How the cut group being built takes the stretch of what it holds (buildOpenableGroupScope); unset outside of one. */
   stretching?: { whole: boolean; parts: number };
 };
@@ -593,7 +595,7 @@ function buildMeshMadeExact(brep: Brep, shape: WorkplaneShape, budget: ExactExpo
           remap[vi] = -1;
         }
       }
-      const exact = exactSolidFromMesh(kernel, piecePositions, corners, { budgetMs, refuseFreeform: true, maxTriangles: EXACT_EXPORT_TRIANGLE_LIMIT });
+      const exact = exactSolidFromMesh(kernel, piecePositions, corners, { budgetMs, refuseFreeform: true, freeNumbers: true, maxTriangles: EXACT_EXPORT_TRIANGLE_LIMIT });
       if (!exact) return { skip: `${MESH_NOT_EXACT_REASON}: its faces did not close into a solid` };
       handles.push(exact.solid);
     }
@@ -619,6 +621,103 @@ function buildMeshMadeExact(brep: Brep, shape: WorkplaneShape, budget: ExactExpo
  */
 const STEP_BODY_MIN_VOLUME = 0.001;
 
+/** The kernel and its handle of a body, for the questions brepjs has no way to ask or answers with more than was asked. */
+function kernelBodyOf(solid: unknown): { kernel: OcctKernel; id: ShapeHandle } | null {
+  const kernel = occtKernel();
+  const id = (solid as { wrapped?: { id?: unknown } }).wrapped?.id;
+  return kernel !== null && typeof id === "number" ? { kernel, id: id as ShapeHandle } : null;
+}
+
+/** The volume alone. brepjs's measureVolume works out the centre of mass as well, which takes as long again. Null where the kernel cannot tell. */
+function volumeAlone(solid: unknown): number | null {
+  const body = kernelBodyOf(solid);
+  if (!body) return null;
+  try {
+    const volume = body.kernel.getVolume(body.id);
+    return Number.isFinite(volume) ? Math.abs(volume) : null;
+  } catch (error) {
+    throwIfKernelBroken(error);
+    return null;
+  }
+}
+
+/** How coarsely a body is meshed to see that it is no speck, in mm. */
+const SPECK_MESH_DEFLECTION = 0.1;
+
+/**
+ * Whether a rough mesh already shows that a body is far from a speck: closed, and holding more than the mesh can be off by,
+ * its area times the deflection. The kernel can take seconds over the exact volume (volumeTakesLong), and
+ * milliseconds over such a mesh. False is no answer: the exact volume is asked then. On a copy, as a mesh stays on the body.
+ */
+function clearlyNoSpeck(solid: unknown): boolean {
+  const body = kernelBodyOf(solid);
+  if (!body) return false;
+  const { kernel, id } = body;
+  let copy: ShapeHandle | null = null;
+  try {
+    copy = kernel.copy(id);
+    const { positions, indices } = kernel.tessellate(copy, { linearDeflection: SPECK_MESH_DEFLECTION, angularDeflection: 0.5 });
+    const corners = new Map<string, number>();
+    const corner = new Uint32Array(positions.length / 3);
+    for (let i = 0; i < corner.length; i += 1) {
+      const key = `${Math.round(positions[i * 3] * 1e4)},${Math.round(positions[i * 3 + 1] * 1e4)},${Math.round(positions[i * 3 + 2] * 1e4)}`;
+      const known = corners.get(key);
+      corner[i] = known ?? corners.size;
+      if (known === undefined) corners.set(key, corners.size);
+    }
+    // Every edge walked once each way: closed, and turned one way throughout.
+    const edges = new Map<number, number>();
+    let volume = 0;
+    let area = 0;
+    const [ox, oy, oz] = positions;
+    for (let i = 0; i < indices.length; i += 3) {
+      const [a, b, c] = [indices[i], indices[i + 1], indices[i + 2]];
+      const at = [corner[a], corner[b], corner[c]];
+      if (at[0] === at[1] || at[1] === at[2] || at[2] === at[0]) continue;
+      for (let side = 0; side < 3; side += 1) {
+        const [from, to] = [at[side], at[(side + 1) % 3]];
+        const key = Math.min(from, to) * corners.size + Math.max(from, to);
+        edges.set(key, (edges.get(key) ?? 0) + (from < to ? 1 : -1));
+      }
+      const ax = positions[a * 3] - ox, ay = positions[a * 3 + 1] - oy, az = positions[a * 3 + 2] - oz;
+      const bx = positions[b * 3] - ox, by = positions[b * 3 + 1] - oy, bz = positions[b * 3 + 2] - oz;
+      const cx = positions[c * 3] - ox, cy = positions[c * 3 + 1] - oy, cz = positions[c * 3 + 2] - oz;
+      volume += (ax * (by * cz - bz * cy) + ay * (bz * cx - bx * cz) + az * (bx * cy - by * cx)) / 6;
+      area += Math.hypot((by - ay) * (cz - az) - (bz - az) * (cy - ay), (bz - az) * (cx - ax) - (bx - ax) * (cz - az), (bx - ax) * (cy - ay) - (by - ay) * (cx - ax)) / 2;
+    }
+    for (const sum of edges.values()) if (sum !== 0) return false;
+    return Math.abs(volume) > 2 * SPECK_MESH_DEFLECTION * area + STEP_BODY_MIN_VOLUME * 10;
+  } catch (error) {
+    throwIfKernelBroken(error);
+    return false;
+  } finally {
+    if (copy !== null && occtKernel() === kernel) releaseKernelHandles(kernel, [copy]);
+  }
+}
+
+const ELEMENTARY_SURFACES: ReadonlySet<string> = new Set(["plane", "cylinder", "cone", "sphere", "torus"]);
+
+/**
+ * Whether the kernel takes long over the volume of a body: planes beside free-form faces, as in a plate with holes that was
+ * stretched unevenly (4 s for four holes). A body of free-form faces alone is measured faster than it is meshed.
+ */
+function volumeTakesLong(solid: unknown): boolean {
+  const body = kernelBodyOf(solid);
+  if (!body) return false;
+  const { kernel, id } = body;
+  let faces: ShapeHandle[] = [];
+  try {
+    faces = kernel.getSubShapes(id, "face");
+    const kinds = new Set<string>(faces.map((face) => kernel.surfaceType(face)));
+    return kinds.has("plane") && [...kinds].some((kind) => !ELEMENTARY_SURFACES.has(kind));
+  } catch (error) {
+    throwIfKernelBroken(error);
+    return false;
+  } finally {
+    if (occtKernel() === kernel) releaseKernelHandles(kernel, faces);
+  }
+}
+
 /**
  * Takes the specks out of one part: those inside a part that holds several solids (it is repacked without them), or
  * the whole part where nothing but specks is in it, which it says by returning true. A shell or a surface is no speck,
@@ -637,7 +736,7 @@ function dropSpecksFromPart(brep: Brep, part: { shape: Parameters<Brep["measureV
   try {
     const countFaces = (shape: Parameters<Brep["getFaces"]>[0]) => {
       const faces = brep.getFaces(shape);
-      for (const face of faces) face.delete();
+      for (const face of faces) deleteSolid(face as unknown as BrepSolid);
       return faces.length;
     };
     const kernel = occtKernel();
@@ -658,12 +757,13 @@ function dropSpecksFromPart(brep: Brep, part: { shape: Parameters<Brep["measureV
         keep = [repacked];
         return false;
       } finally {
-        for (const shell of shells) shell.delete();
+        for (const shell of shells) deleteSolid(shell as unknown as BrepSolid);
       }
     }
     const isSpeck = (solid: (typeof solids)[number]) => {
-      const volume = brep.measureVolume(solid);
-      return volume.ok && Number.isFinite(volume.value) && Math.abs(volume.value) < STEP_BODY_MIN_VOLUME;
+      if (volumeTakesLong(solid) && clearlyNoSpeck(solid)) return false;
+      const volume = volumeAlone(solid);
+      return volume !== null && volume < STEP_BODY_MIN_VOLUME;
     };
     const kept = solids.filter((solid) => !isSpeck(solid));
     // A boolean cut or fuse returns a compound around its single solid; leaving that wrapper in makes OCCT's XCAF
@@ -689,7 +789,7 @@ function dropSpecksFromPart(brep: Brep, part: { shape: Parameters<Brep["measureV
     // What getSolids made goes now, not when the page's garbage collector finds it, but not what the part still is.
     const kept = new Set(keep.map((solid) => solid.wrapped));
     for (const solid of solids) {
-      if (!kept.has(solid.wrapped)) solid.delete();
+      if (!kept.has(solid.wrapped)) deleteSolid(solid as unknown as BrepSolid);
     }
     // The turned copy a compound was made from is the export's own. After its solids: brepjs lets those go with it. A
     // single solid taken out of its wrapper is one of them, so that wrapper stays.
@@ -887,6 +987,7 @@ function buildEdgedTextBody(brep: Brep, shape: WorkplaneShape, budget: ExactExpo
   const host = textGlyphProfiles({ ...shape, textEdge: undefined, bevel: undefined }, { uncut: true })?.find((glyph) => glyph.profile)?.profile;
   const runtime = loadedManifoldRuntime();
   if (!host || !runtime) return null;
+  if (performance.now() > budget.until) return { skip: "letter edge could not be built: no time left in this export" };
   const pieces = textEdgeExportPieces(runtime, shape);
   const failed = { skip: "the letter edge could not be built" };
   if (!pieces) return failed;
@@ -1277,20 +1378,49 @@ function transformGroupSolid(brep: Brep, solid: BrepSolid, group: WorkplaneShape
 
 /** Volume and spread along the three axes of a mesh, its points stretched by `stretch`: two bodies that agree in all of them are taken as the same. */
 function meshMeasures(mesh: MeshData, [sx, sy, sz]: readonly [number, number, number]) {
-  const sums = new Float64Array(7);
-  for (const [a, b, c] of mesh.faces) {
-    const [p, q, r] = [mesh.vertices[a], mesh.vertices[b], mesh.vertices[c]];
-    const [px, py, pz, qx, qy, qz, rx, ry, rz] = [p[0] * sx, p[1] * sy, p[2] * sz, q[0] * sx, q[1] * sy, q[2] * sz, r[0] * sx, r[1] * sy, r[2] * sz];
-    const volume = (px * (qy * rz - qz * ry) - py * (qx * rz - qz * rx) + pz * (qx * ry - qy * rx)) / 6;
-    sums[0] += volume;
-    [[px, qx, rx], [py, qy, ry], [pz, qz, rz]].forEach(([u, v, w], axis) => {
-      sums[1 + axis] += (volume * (u + v + w)) / 4;
-      sums[4 + axis] += (volume * (u * u + v * v + w * w + u * v + v * w + w * u)) / 10;
-    });
+  let volume = 0;
+  let mx = 0;
+  let my = 0;
+  let mz = 0;
+  let xx = 0;
+  let yy = 0;
+  let zz = 0;
+  const vertices = mesh.vertices;
+  const faces = mesh.faces;
+  for (let i = 0; i < faces.length; i += 1) {
+    const face = faces[i];
+    const p = vertices[face[0]];
+    const q = vertices[face[1]];
+    const r = vertices[face[2]];
+    const px = p[0] * sx;
+    const py = p[1] * sy;
+    const pz = p[2] * sz;
+    const qx = q[0] * sx;
+    const qy = q[1] * sy;
+    const qz = q[2] * sz;
+    const rx = r[0] * sx;
+    const ry = r[1] * sy;
+    const rz = r[2] * sz;
+    const v = (px * (qy * rz - qz * ry) - py * (qx * rz - qz * rx) + pz * (qx * ry - qy * rx)) / 6;
+    volume += v;
+    mx += (v * (px + qx + rx)) / 4;
+    my += (v * (py + qy + ry)) / 4;
+    mz += (v * (pz + qz + rz)) / 4;
+    xx += (v * (px * px + qx * qx + rx * rx + px * qx + qx * rx + rx * px)) / 10;
+    yy += (v * (py * py + qy * qy + ry * ry + py * qy + qy * ry + ry * py)) / 10;
+    zz += (v * (pz * pz + qz * qz + rz * rz + pz * qz + qz * rz + rz * pz)) / 10;
   }
-  const volume = sums[0];
-  const middle = [1, 2, 3].map((index) => sums[index] / volume);
-  return { volume, spread: middle.map((at, axis) => Math.sqrt(Math.max(0, sums[4 + axis] / volume - at * at))) };
+  const cx = mx / volume;
+  const cy = my / volume;
+  const cz = mz / volume;
+  return {
+    volume,
+    spread: [
+      Math.sqrt(Math.max(0, xx / volume - cx * cx)),
+      Math.sqrt(Math.max(0, yy / volume - cy * cy)),
+      Math.sqrt(Math.max(0, zz / volume - cz * cz)),
+    ],
+  };
 }
 
 /**
@@ -1337,10 +1467,14 @@ function stretchIsEven([sx, sy, sz]: readonly [number, number, number]) {
  * stretches them along, so an evenly enlarged tube hole was 28 % too small in the file. Stretched unevenly, a small
  * difference (a rounding that stays round) is left: only an opened part keeps its flat faces and true circles then.
  */
-function openedPartDiffers({ part, group, stretch }: PartOrigin): boolean {
+function openedPartDiffers({ part, group, stretch }: PartOrigin, cache?: WeakMap<WorkplaneShape, WeakMap<WorkplaneShape, boolean>>): boolean {
   // A stored body is stretched with its box, unless its treated edges keep their size.
   if ((part.importedMesh || part.cadBrep) && !preservesEdgeTreatmentSize(part)) return false;
+  let byPart = cache?.get(group);
+  const cached = byPart?.get(part);
+  if (cached !== undefined) return cached;
   const tolerance = stretchIsEven(stretch) ? 1e-3 : 0.02;
+  let differs: boolean;
   try {
     // Opened without the group's own turn, so both are measured along the same axes.
     const [upright] = restoreGroupedChildren({
@@ -1349,12 +1483,20 @@ function openedPartDiffers({ part, group, stretch }: PartOrigin): boolean {
     });
     const drawn = meshMeasures(meshForShape(part), stretch);
     const own = meshMeasures(meshForShape(upright), [1, 1, 1]);
-    return !(Math.abs(own.volume - drawn.volume) <= tolerance * Math.abs(drawn.volume))
+    differs = !(Math.abs(own.volume - drawn.volume) <= tolerance * Math.abs(drawn.volume))
       || drawn.spread.some((spread, axis) => !(Math.abs(own.spread[axis] - spread) <= tolerance * spread));
   } catch (error) {
     throwIfKernelBroken(error);
-    return false;
+    differs = false;
   }
+  if (cache) {
+    if (!byPart) {
+      byPart = new WeakMap();
+      cache.set(group, byPart);
+    }
+    byPart.set(part, differs);
+  }
+  return differs;
 }
 
 /**
@@ -1370,7 +1512,7 @@ async function buildBodyAsDrawn(brep: Brep, shape: WorkplaneShape, source: StepS
     if (solid && budget.stretching) budget.stretching.parts += 1;
     return solid && { solid };
   };
-  const differs = origin !== undefined && openedPartDiffers(origin.tube ?? origin);
+  const differs = origin !== undefined && openedPartDiffers(origin.tube ?? origin, budget.differsCache);
   if (differs) {
     const sourced = await stretchedBody();
     if (sourced) return { sourced, stretched: true };
@@ -1384,15 +1526,15 @@ async function buildBodyAsDrawn(brep: Brep, shape: WorkplaneShape, source: StepS
 }
 
 /** Whether a group holds a part, also in a group inside it, that opening gives another form than the group is drawn with. */
-function groupPartsDiffer(group: WorkplaneShape): boolean {
+function groupPartsDiffer(group: WorkplaneShape, cache?: WeakMap<WorkplaneShape, WeakMap<WorkplaneShape, boolean>>): boolean {
   const parts = group.groupedShapes ?? [];
   if (!parts.length || !groupIsResized(group)) return false;
   const stretch = groupedContentScale(group, localGroupBounds(parts));
   let opened: WorkplaneShape[] | null = null;
   return parts.some((part, index) => {
     if (part.hidden || part.kind === "thread") return false;
-    if (part.groupedShapes?.length) return groupPartsDiffer((opened ??= restoreGroupedChildren(group))[index]);
-    return openedPartDiffers({ part, group, stretch });
+    if (part.groupedShapes?.length) return groupPartsDiffer((opened ??= restoreGroupedChildren(group))[index], cache);
+    return openedPartDiffers({ part, group, stretch }, cache);
   });
 }
 
@@ -1402,7 +1544,7 @@ function groupPartsDiffer(group: WorkplaneShape): boolean {
  */
 function groupScalesWhole(group: WorkplaneShape, budget: ExactExportBudget): boolean {
   if (openedByTheCut.has(group) || group.groupedShapes!.some((child) => !child.hidden && child.kind === "thread")) return false;
-  return (Boolean(budget.stretching?.whole) || stretchIsEven(groupedContentScale(group, localGroupBounds(group.groupedShapes!)))) && groupPartsDiffer(group);
+  return (Boolean(budget.stretching?.whole) || stretchIsEven(groupedContentScale(group, localGroupBounds(group.groupedShapes!)))) && groupPartsDiffer(group, budget.differsCache);
 }
 
 /** How far the volume of these parts may be from the drawn group's before the other way is tried. */
@@ -1438,8 +1580,7 @@ async function buildOpenableGroupScope(
   if (best.stretched && budget.until - performance.now() > 2 * took + 2000) {
     const drawn = Math.abs(meshMeasures(meshForShape(shape), [1, 1, 1]).volume);
     const volumeOf = ({ parts }: { parts: ScopePart[] }) => parts.reduce((total, part) => {
-      const volume = brep.measureVolume(part.solid as Parameters<Brep["measureVolume"]>[0]);
-      return total + (volume.ok ? Math.abs(volume.value) : NaN);
+      return total + (volumeAlone(part.solid) ?? NaN);
     }, 0);
     const off = (volume: number) => Number.isFinite(volume) ? Math.abs(volume / drawn - 1) : Infinity;
     const first = volumeOf(best);
@@ -1450,9 +1591,9 @@ async function buildOpenableGroupScope(
         // Bodies that overlap count twice and a part left out is missing, so neither sum may meet the drawing: what
         // tells is which is clearly closer, or with a part left out, that they differ, as the first way is the frailer.
         const incomplete = best.left.length > 0 && whole.left.length <= best.left.length;
-        const mended = incomplete
+        const mended = whole.parts.length > 0 && Number.isFinite(second) && second > 0 && (incomplete
           ? Math.abs(second - first) > STRETCHED_VOLUME_TOLERANCE / 2 * drawn
-          : off(first) - off(second) > STRETCHED_VOLUME_TOLERANCE / 2;
+          : off(first) - off(second) > STRETCHED_VOLUME_TOLERANCE / 2);
         (mended ? best : whole).parts.forEach((part) => deleteSolid(part.solid));
         if (mended) best = whole;
       } catch (error) {
@@ -1491,6 +1632,11 @@ async function buildGroupScopeOnce(
     if (allOk) {
       skipped.push(...localSkipped);
       return transformed;
+    }
+    if (occtKernel()) {
+      const cached = budget.importedStepCache ? new Set(budget.importedStepCache.values()) : null;
+      for (const part of transformed) if (!cached?.has(part.solid)) deleteSolid(part.solid);
+      for (const part of localParts) if (!cached?.has(part.solid)) deleteSolid(part.solid);
     }
   }
   return buildScope(brep, openedGroupParts(shape), skipped, budget, true, sharedName);
@@ -1728,14 +1874,74 @@ function isSound(solid: BrepSolid): boolean {
   }
 }
 
+const releasedSolids = new WeakSet<object>();
+
 function deleteSolid(solid: BrepSolid) {
+  if (releasedSolids.has(solid)) return;
   if ("delete" in solid && typeof (solid as { delete?: () => void }).delete === "function") {
+    releasedSolids.add(solid);
     try {
       (solid as { delete: () => void }).delete();
-    } catch {
+    } catch (error) {
+      throwIfKernelBroken(error);
       // Already released or kernel dropped.
     }
   }
+}
+
+/**
+ * Tracks every handle-backed shape returned by `brep` during one page-mode export so all of them are released in
+ * `finally` without touching OCCT shapes created concurrently across `await`s (unlike `releaseSince`).
+ */
+function trackBrepSolids(brep: Brep, owned: Set<BrepSolid>): Brep {
+  const keep = <T>(value: T): T => {
+    if (value && typeof value === "object" && "delete" in value && typeof (value as { delete?: unknown }).delete === "function") {
+      owned.add(value as unknown as BrepSolid);
+    }
+    return value;
+  };
+  const keepResult = <T extends { ok: boolean; value?: unknown }>(result: T): T => {
+    if (result.ok) keep(result.value);
+    return result;
+  };
+  const keepList = <T extends readonly unknown[]>(items: T): T => {
+    for (const item of items) keep(item);
+    return items;
+  };
+  // On an object of its own, not on the module: a bundler may freeze that, and a Proxy must then answer with the original.
+  return new Proxy({} as Brep, {
+    get(_own, prop) {
+      const value: unknown = brep[prop as keyof Brep];
+      if (typeof value !== "function") return value;
+      switch (prop) {
+        case "box":
+        case "cylinder":
+        case "cone":
+        case "sphere":
+        case "ellipsoid":
+        case "translate":
+        case "rotate":
+        case "scale":
+        case "mirror":
+        case "compound":
+          return (...args: unknown[]) => keep((value as (...a: unknown[]) => unknown).apply(brep, args));
+        case "applyMatrix":
+        case "fromBREP":
+        case "cutAll":
+        case "fuseAll":
+        case "clone":
+          return (...args: unknown[]) => keepResult((value as (...a: unknown[]) => { ok: boolean; value?: unknown }).apply(brep, args));
+        case "importSTEP":
+          return async (...args: unknown[]) => keepResult(await (value as (...a: unknown[]) => Promise<{ ok: boolean; value?: unknown }>).apply(brep, args));
+        case "getSolids":
+        case "getShells":
+        case "getFaces":
+          return (...args: unknown[]) => keepList((value as (...a: unknown[]) => readonly unknown[]).apply(brep, args));
+        default:
+          return value.bind(brep);
+      }
+    },
+  });
 }
 
 /**
@@ -2046,6 +2252,24 @@ export function encodeStepNonAsciiStrings(step: string): string {
   });
 }
 
+/**
+ * Lets go of what an export made. A kernel that breaks over it is dropped, so the next export loads a fresh one, but the
+ * file already written still goes out, and an error already on its way is not replaced.
+ */
+function tidyUp(letGo: () => void) {
+  try {
+    letGo();
+  } catch (error) {
+    // releaseKernelSince has dropped a broken one already.
+    if (!occtKernel()) return;
+    try {
+      throwIfKernelBroken(error);
+    } catch {
+      // Dropped.
+    }
+  }
+}
+
 export async function exportShapesToStep(shapes: WorkplaneShape[]): Promise<StepExportResult> {
   const brep = await loadBrepWithOcct();
   // Everything the export makes in the kernel - the bodies, the holes, the cuts and joins, the turned copies - goes
@@ -2054,23 +2278,26 @@ export async function exportShapesToStep(shapes: WorkplaneShape[]): Promise<Step
   // (Antigravity). The kernel's ids only count up, so a shape brepjs lets go of later finds its slot already empty.
   // Only in a worker, which runs one job after another: on the page, the awaits below let other work make kernel
   // shapes in between, and those would go too.
-  const occt = typeof window === "undefined" ? occtKernel() : null;
-  const mark = occt?.checkpoint();
+  const kernelAtStart = occtKernel();
+  const mark = typeof window === "undefined" ? kernelAtStart?.checkpoint() : undefined;
+  const owned = mark === undefined ? new Set<BrepSolid>() : null;
+  const activeBrep = owned ? trackBrepSolids(brep, owned) : brep;
   let step: string;
   let exportedCount: number;
   const skipped: SkippedShape[] = [];
   const importedStepCache = new Map<string, BrepSolid | null>();
   const energyChainCache = new Map<string, CachedEnergyChainSolid | { skip: string }>();
+  const differsCache = new WeakMap<WorkplaneShape, WeakMap<WorkplaneShape, boolean>>();
   try {
-    const parts = (await buildScope(brep, shapes, skipped, { until: performance.now() + EXACT_EXPORT_BUDGET_MS, importedStepCache, energyChainCache })).map((part) => ({
-      shape: toCadZUp(brep, part.solid),
+    const parts = (await buildScope(activeBrep, shapes, skipped, { until: performance.now() + EXACT_EXPORT_BUDGET_MS, importedStepCache, energyChainCache, differsCache })).map((part) => ({
+      shape: toCadZUp(activeBrep, part.solid),
       name: sanitizeStepPartName(part.name),
       color: part.color,
       ...(part.knownNonSpeckSolid ? { knownNonSpeckSolid: true as const } : {}),
     }));
 
     // Specks of no volume stay out of the file (#2792): inside a part that holds several solids, and whole parts.
-    const specks = parts.map((part) => dropSpecksFromPart(brep, part));
+    const specks = parts.map((part) => dropSpecksFromPart(activeBrep, part));
     if (parts.length > 1 && specks.some(Boolean) && !specks.every(Boolean)) {
       // Only specks go; if every body is one, all stay.
       parts.splice(0, parts.length, ...parts.filter((_part, index) => !specks[index]));
@@ -2083,16 +2310,12 @@ export async function exportShapesToStep(shapes: WorkplaneShape[]): Promise<Step
     exportedCount = parts.length;
 
     // The kernel's own document rather than brepjs's exportAssemblySTEP, which takes colours only as whole hex steps.
-    const kernel = brep.getKernel();
+    const kernel = activeBrep.getKernel();
     const doc = kernel.createXCAFDocument(parts.map((part) => ({ shape: part.shape.wrapped, name: part.name, color: stepColorForKernel(part.color) })));
     try {
       step = kernel.writeXCAFToSTEP(doc, { unit: "MM" });
     } finally {
-      try {
-        doc.delete();
-      } catch {
-        // Already released or kernel faulted; outer catch handles any unwinding error.
-      }
+      tidyUp(() => doc.delete());
     }
   } catch (error) {
     // The cuts, the joins and the writing run in brepjs, with nothing round them: a kernel whose memory broke there
@@ -2100,21 +2323,18 @@ export async function exportShapesToStep(shapes: WorkplaneShape[]): Promise<Step
     throwIfKernelBroken(error);
     throw error;
   } finally {
-    if (occt && mark !== undefined && occtKernel() === occt) {
-      releaseKernelSince(occt, mark);
-    } else {
-      const kernelNow = occtKernel();
-      if (kernelNow) {
-        for (const cached of importedStepCache.values()) {
-          if (cached) deleteSolid(cached);
-        }
-        const handles: ShapeHandle[] = [];
-        for (const cached of energyChainCache.values()) {
-          if (!("skip" in cached)) handles.push(cached.handle);
-        }
-        if (handles.length) releaseKernelHandles(kernelNow, handles);
+    // Not on another kernel than the export began with: the chain links' numbers would name someone else's shapes there.
+    if (kernelAtStart && occtKernel() === kernelAtStart) tidyUp(() => {
+      if (mark !== undefined) {
+        releaseKernelSince(kernelAtStart, mark);
+        return;
       }
-    }
+      for (const cached of importedStepCache.values()) {
+        if (cached) owned?.add(cached);
+      }
+      for (const solid of owned ?? []) deleteSolid(solid);
+      releaseKernelHandles(kernelAtStart, [...energyChainCache.values()].flatMap((cached) => ("skip" in cached ? [] : [cached.handle])));
+    });
   }
   if (!step) throw new Error("STEP export failed: Failed to write STEP file");
   step = encodeStepNonAsciiStrings(step);

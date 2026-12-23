@@ -15,6 +15,8 @@ import { tightBendFromMessage } from "@/lib/cadTightBends";
 
 /** The worker's error when no way of cutting a hole of a group came out right (Discussion #1523). */
 export const HOLE_CUT_FAILED_MESSAGE = "A hole of the group could not be cut cleanly";
+/** A group whose parts the kernel could not join without losing one of them (lib/cadFuzzyCut.ts, checkedFuse). */
+export const PART_LOST_MESSAGE = "The parts of the group could not be joined cleanly";
 
 const occtRuntimeVersion = process.env.NEXT_PUBLIC_OCCT_RUNTIME_VERSION;
 /** Where scripts/copy-occt-wasm.mjs stages the kernel: one folder per kernel version. */
@@ -414,6 +416,9 @@ export function cadModifierUserErrorMessage(rawError: string | null | undefined)
   }
   if (rawError.includes(HOLE_CUT_FAILED_MESSAGE)) {
     return t("edge.errorHoleCut");
+  }
+  if (rawError.includes(PART_LOST_MESSAGE)) {
+    return t("edge.errorPartLost");
   }
   if (rawError.includes("The group has no solid body to modify")) {
     return t("edge.errorNoSolidBody");

@@ -78,7 +78,8 @@ export function matchSetting(query: string, text: string, options: readonly stri
 
 function matchRangesTokens(tokens: readonly string[], text: string): Array<[number, number]> {
   const ranges: Array<[number, number]> = [];
-  for (const match of text.matchAll(/[\p{L}\p{N}\p{M}]+/gu)) {
+  // An apostrophe in a Cyrillic word is part of it, as in the search itself (Ukrainian "прив’язка").
+  for (const match of text.matchAll(/[\p{L}\p{N}\p{M}]+(?:['\u2018\u2019]\p{Script=Cyrillic}[\p{L}\p{N}\p{M}]*)*/gu)) {
     const word = match[0];
     const spellings = cachedWords(word);
     const token = tokens.find((entry) => spellings.some((spelling) => wordHolds(spelling, entry)));

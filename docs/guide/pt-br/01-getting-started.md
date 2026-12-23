@@ -13,7 +13,7 @@ Abra [layerling.com](https://layerling.com/). Na página inicial, clique em {{ui
 
 Se você já tem um arquivo para continuar, use {{ui:dashboard.importGeometry}}. Isso funciona tanto para projetos do layerling (`.lyl`) quanto para arquivos STL, OBJ, 3MF, STEP ou SVG. Você também pode arrastar o arquivo do gerenciador de arquivos para a página inicial.
 
-Depois, todos os seus projetos aparecem na página inicial com uma miniatura. Eles ficam guardados no seu navegador e são salvos automaticamente a cada alteração, por isso não há botão de salvar. **layerling não se responsabiliza pelos projetos guardados no navegador.** Um navegador pode falhar, ou uma atualização pode causar problemas, então faça backup dos seus projetos de vez em quando com {{ui:dashboard.backupAll}} na página inicial, ou salve-os como arquivos. Para restaurar um backup, use {{ui:dashboard.restoreBackup}}. Como juntar projetos num arquivo e passá-los adiante está em [Arquivos e salvamento](chapter:files-and-saving). Se quiser um lembrete, ative {{ui:workspace.confirmTabClose}} nas configurações (a engrenagem na barra de título): o navegador pergunta antes de fechar ou recarregar uma aba com um projeto aberto. Essa configuração vale para todos os designs deste navegador.
+Depois, todos os seus projetos aparecem na página inicial com uma miniatura. Eles ficam guardados no seu navegador e são salvos automaticamente a cada alteração, por isso não há botão de salvar. **layerling não se responsabiliza pelos projetos guardados no navegador.** Um navegador pode falhar, ou uma atualização pode causar problemas, então faça backup dos seus projetos de vez em quando com {{ui:dashboard.backupAll}} na página inicial, ou salve-os como arquivos. Para restaurar um backup, use {{ui:dashboard.restoreBackup}}. Como juntar projetos num arquivo e passá-los adiante está em [Arquivos e salvamento](chapter:files-and-saving). Se quiser um lembrete, ative {{ui:workspace.confirmTabClose}} nas configurações (a engrenagem na barra de título): o navegador pergunta antes de fechar ou recarregar uma aba com um projeto aberto. Essa configuração vale para todos os projetos deste navegador.
 
 ## Conhecendo o editor
 
@@ -91,7 +91,7 @@ No rodapé você encontra: {{ui:dashboard.sponsor}}, que leva à página onde vo
 ### Modo foco
 
 Em uma tela pequena, o {{ui:focusMode.enter}} deixa a linha do título e o rodapé para o trabalho: o botão com as duas setas para fora no canto superior direito, [[Ctrl]]+[[Shift]]+[[F]] ou a busca de comandos o ativam. A faixa de opções sobe e a vista chega até a borda da janela. Uma pequena barra abaixo da faixa mantém a casinha para a página inicial, as abas {{ui:editor.modeGeometry}} e {{ui:editor.modeSketch}}, a lupa, as configurações e o botão com as duas setas para dentro, que encerra o modo; arraste a barra pela alça para outro lugar, e um clique duplo na alça a devolve. O layerling lembra a escolha neste navegador e, enquanto o navegador ocupa a tela inteira (F11), passa sozinho para o modo foco.
-A barra também mostra o nome do design; clique nele para renomeá-lo sem sair do modo foco.
+A barra também mostra o nome do projeto; clique nele para renomeá-lo sem sair do modo foco.
 
 ### Pré-visualização e apresentação
 

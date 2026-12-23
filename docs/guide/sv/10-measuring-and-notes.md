@@ -35,7 +35,7 @@ Måttbandet sitter längst ned i vyfältet längs vänsterkanten ({{ui:camera.ta
 
 Ibland mäter man bäst i rät vinkel. Klicka på {{ui:camera.cornerRulerTool}} i vyfältet och sedan på arbetsytan. En vinkelhake med två skänklar i rät vinkel och gradering som en snickarvinkel placeras där. Inte heller den har någon egen kropp. Klickar du nära ett hörn på en kropp knäpper dess hörn fast exakt där. Designen kommer ihåg var du ställde haken, även i en sparad `.lyl`-fil: när du öppnar designen igen ligger den på samma ställe, vriden åt samma håll och mäter från samma punkter tills du tar bort den. Om du använder den i nästan varje design kan du slå på {{ui:workspace.startWithCornerRuler}} under {{ui:workspace.measurement}} i inställningarna: då startar varje ny design med en vinkelhake i origo.
 
-![En vinkelhake på arbetsplanet bredvid en kropp: två skänklar i rät vinkel med streck och handtaget med sina små knappar.](shot:framing-square)
+![En vinkelhake på arbetsytan bredvid en kropp: två skänklar i rät vinkel med streck och handtaget med sina små knappar.](shot:framing-square)
 
 Vinkelhaken ligger på arbetsytan. Sitter arbetsytan på sidan av en kropp ligger vinkelhaken på den sidan också, se [Vy och arbetsyta](chapter:view-and-workplane). Så måttsätter du på en lodrät vägg: lägg arbetsytan på väggen, sätt vinkelhaken i övre vänstra hörnet och klicka på handtaget tills skänklarna pekar åt höger och nedåt.
 
@@ -73,7 +73,7 @@ Nästa klick efter en färdig vinkel startar en ny, och {{ui:camera.protractorCl
 Under {{ui:workspace.appearance}} i inställningarna finns två reglage för direkta mått:
 
 - {{ui:workspace.showMoveDimensions}} visar hur långt du flyttar medan du drar. Det gäller även lyft med den blå pilen ovanför en kropp; vägen upp eller ned visas vid främre hörnet. Piltangenterna visar sin flyttsträcka också: tryckningarna läggs ihop tills du markerar något annat eller drar, och [[Ctrl]]+[[↑]] och [[Ctrl]]+[[↓]] visar höjdförflyttningen. När du har släppt kan du klicka på en sådan siffra och skriva in det exakta avståndet; minustecken går nedåt.
-- {{ui:workspace.showOriginDimensions}} visar markeringens avstånd till plattans origo, även när flera kroppar är markerade. En markering som inte står på plattan eller arbetsplanet visar också sin höjd ovanför det, där de två avstånden möts. Under det är talet negativt: hur djupt dess ovansida ligger, eller dess undersida när den når igenom.
+- {{ui:workspace.showOriginDimensions}} visar markeringens avstånd till plattans origo, även när flera kroppar är markerade. En markering som inte står på plattan eller arbetsytan visar också sin höjd ovanför den, där de två avstånden möts. Under det är talet negativt: hur djupt dess ovansida ligger, eller dess undersida när den når igenom.
 
 Med {{ui:workspace.dimensionsAlwaysVisible}} förblir måtten synliga hela tiden. En kropp som inte står på arbetsytan visar också sin höjd ovanför den; klicka på siffran för att skriva in ett nytt mått. I {{ui:detail.title}} hör den höjden till {{ui:detail.distances}}.
 Bredvid varje mått på en markerad kropp sitter en liten nål. Klicka på den, så blir måttet kvar, även när kroppen inte är markerad, följer kroppen när du ändrar den och sparas med utkastet. Ett klick på siffran i ett fäst mått markerar kroppen, ett klick på den orangea nålen lossar måttet. [[Q]] döljer även fästa mått.

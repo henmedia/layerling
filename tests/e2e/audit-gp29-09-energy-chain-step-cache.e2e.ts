@@ -12,7 +12,7 @@ import type { WorkplaneShape } from "@/types/layerling";
 /*
  * Audit gp29-09: STEP export of a multi-link energy chain previously called energyChainPartSolid
  * (`cad.fromBREP`), `withoutStepOffsetGeometry` (`getSubShapes`), and `dropSpecksFromPart`
- * (`brep.measureVolume`) once per link. Caching each unique piece's local ShapeHandle, offset flag,
+ * (then `brep.measureVolume`, since gp33-23 the kernel's `getVolume`) once per link. Caching each unique piece's local ShapeHandle, offset flag,
  * and volume for the duration of an export reduces those calls from O(links) to O(unique pieces)
  * while producing byte-identical STEP output (modulo OCCT's colour section pointer order) and
  * still running full speck checks whenever a hole cuts a chain part.
@@ -26,7 +26,7 @@ vi.mock("@/lib/editorMeshCore", async (original) => ({
 
 const counters = vi.hoisted(() => ({
   fromBrepKernel: 0,
-  measureVolume: 0,
+  getVolume: 0,
   release: 0,
 }));
 
@@ -45,6 +45,13 @@ vi.mock("@/lib/brepKernel", async () => {
         const kernel = await OcctKernel.init({ wasm });
         const origFrom = kernel.fromBREP.bind(kernel);
         const origRelease = kernel.release.bind(kernel);
+        // At the raw kernel, which brepjs asks past the wrapper.
+        const inner = kernel.getRawKernel() as unknown as { getVolume(id: number): number };
+        const origVolume = inner.getVolume.bind(inner);
+        inner.getVolume = (id) => {
+          counters.getVolume += 1;
+          return origVolume(id);
+        };
         kernel.fromBREP = ((...args: Parameters<typeof origFrom>) => {
           counters.fromBrepKernel += 1;
           return origFrom(...args);
@@ -55,13 +62,7 @@ vi.mock("@/lib/brepKernel", async () => {
         }) as typeof origRelease;
         rawKernel = kernel;
         brep.registerKernel("occt-wasm", brep.OcctWasmAdapter.fromKernel(kernel));
-        return {
-          ...brep,
-          measureVolume: ((...args: Parameters<typeof brep.measureVolume>) => {
-            counters.measureVolume += 1;
-            return brep.measureVolume(...args);
-          }) as typeof brep.measureVolume,
-        };
+        return brep;
       })()),
   };
 });
@@ -88,14 +89,15 @@ describe("Audit gp29-09: STEP export caches energy chain piece handles within on
 
     const chain = await energyChainShape(normalizeEnergyChain({ ...DEFAULT_ENERGY_CHAIN, links: 12, ends: true })!);
     counters.fromBrepKernel = 0;
-    counters.measureVolume = 0;
+    counters.getVolume = 0;
 
     const out = await exportShapesToStep([chain]);
     expect(out.exportedCount).toBe(16);
     expect(out.skipped).toEqual([]);
     // Only 4 unique piece kinds (link, start, end, door), not 16.
     expect(counters.fromBrepKernel).toBe(4);
-    expect(counters.measureVolume).toBe(0);
+    // One volume per unique piece, kept with it, and none for the speck check.
+    expect(counters.getVolume).toBe(4);
 
     // Round-trip sanity: all 16 solids import cleanly with expected positive volume.
     const back = await brep.importSTEP(out.blob);
@@ -122,12 +124,12 @@ describe("Audit gp29-09: STEP export caches energy chain piece handles within on
     });
 
     counters.fromBrepKernel = 0;
-    counters.measureVolume = 0;
+    counters.getVolume = 0;
     const cutOut = await exportShapesToStep([chain, hole]);
     expect(cutOut.exportedCount).toBe(7);
     expect(cutOut.skipped).toEqual([]);
-    // At least the cut link(s) had their volume checked in dropSpecksFromPart.
-    expect(counters.measureVolume).toBeGreaterThan(0);
+    // Beside the one volume per unique piece, at least the cut link(s) had theirs checked in dropSpecksFromPart.
+    expect(counters.getVolume).toBeGreaterThan(4);
 
     // Simulate main-thread path (typeof window !== "undefined") so finally must explicitly release cached handles.
     const prevWindow = (globalThis as { window?: unknown }).window;

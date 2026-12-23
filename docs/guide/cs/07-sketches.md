@@ -30,13 +30,13 @@ Klepnutí na [[X]] nebo [[Y]] místo toho drží čáru přesně vodorovně nebo
 Při kreslení kolečko myši přibližuje a oddaluje. Podržíte-li při otáčení [[Z]], čáru místo toho trochu prodlouží nebo zkrátí: 0,01 mm na cvaknutí, spolu se [[Shift]] 0,1 mm.
 => U ukazatele se zobrazuje délka a úhel nové čáry.
 Chcete-li délku zadat číselně, viz [Číselné zadání úseček](#ciselne-zadani-usecek).
-> Každý kliknutý bod padne na rastr nastavený v {{ui:inspector.snapGrid}}. S podrženou [[Shift]] má přednost krok po 15°: délka dál roste po krocích rastru, konec ale může ležet mezi čarami rastru.
+> Kliknutý bod padne na rastr nastavený v {{ui:inspector.snapGrid}}, pokud se nepřichytí k blízkému rohu nebo středu. S podrženou [[Shift]] má přednost krok po 15°: délka dál roste po krocích rastru, konec ale může ležet mezi čarami rastru.
 :::
 
 ::: icon=arc {{ui:sketch.arc}} | [[2]]
 Klikněte na oba konce oblouku.
 Klikněte na třetí bod, kterým oblouk prochází.
-=> Do třetího kliknutí sleduje ukazatel náhled a zpráva uvádí poloměr.
+=> Do třetího kliknutí sleduje ukazatel náhled; po tomto kliknutí zpráva uvede poloměr.
 => Konec kliknutý na existující bod se k němu připojí, takže oblouk může uzavřít obrys.
 [[Esc]] zahodí dosud kliknuté body; druhé [[Esc]] se vrátí k {{ui:sketch.select}}.
 > Potom je oblouk běžná geometrie z bodů a křivek: posouvejte, řežte nebo mažte ho jako každou jinou čáru.
@@ -134,7 +134,7 @@ Otáčením kolečka myši při držení úchytu výběr o krok zvětšíte nebo
 ::: Lišta nad náčrtem
 {{ui:sketch.keepProportions}} zachová poměr stran i bez [[Shift]]: rohy i strany pak táhnou oběma směry stejně a zadaná šířka nebo výška změní i druhý rozměr.
 => layerling si přepínač pamatuje.
-Pole X a Y ukazují, kde leží střed výběru, v mm od počátku náčrtu. Zadejte hodnotu a výběr se přesune tam, třeba otvor přesně 12 mm od středu. Y roste nahoru, stejně jako ve 3D editoru.
+Pole X a Y ukazují, kde leží střed výběru, v jednotce pracovní plochy od počátku náčrtu. Zadejte hodnotu a výběr se přesune tam, třeba otvor přesně 12 mm od středu. Y roste nahoru, stejně jako ve 3D editoru.
 Se dvěma a více vybranými obrysy je lišta zarovná: vlevo, na střed nebo vpravo a nahoru, na střed nebo dolů, podle rámečku kolem všech.
 => Každý obrys se posune jako celek a zachová svůj tvar; vystředěné oběma směry se ze dvou kruhů stane mezikruží.
 :::
@@ -200,7 +200,7 @@ Tažením za špendlík ji přesunete; kliknutím na špendlík kartu sbalíte.
 Posouvejte prostředním tlačítkem myši nebo pravým tlačítkem se [[Shift]] či [[Ctrl]], jako ve 3D editoru. Posouvat jde také tažením levým tlačítkem se stisknutou klávesou [[Ctrl]].
 Bez prostředního tlačítka, třeba na touchpadu notebooku, dá {{ui:camera.showScrollbars}} v panelu {{ui:camera.controls}} náčrtu stejné dva posuvníky jako ve 3D editoru: jeden dole, druhý u pravého okraje.
 Když není nic vybráno, posouvají pohled i [[Ctrl]] se šipkami: o desetinu obrazu na stisknutí, se [[Shift]] navíc o polovinu; náčrt se posouvá ve směru šipek.
-[[Home]] zobrazí celý náčrt, [[F]] přiblíží výběr (bez výběru celý náčrt) a [[+]] a [[−]] přibližují a oddalují, jako ve 3D editoru.
+[[Home]] zobrazí opět celou pracovní rovinu, [[F]] přiblíží výběr (bez výběru udělá totéž co [[Home]]) a [[+]] a [[−]] přibližují a oddalují, jako ve 3D editoru.
 Bez výběru posune dvojklik na prázdné místo toto místo doprostřed pohledu.
 > {{ui:workspace.doubleClickCentersView}} v nastavení dvojklik vypíná.
 :::
@@ -208,14 +208,14 @@ Bez výběru posune dvojklik na prázdné místo toto místo doprostřed pohledu
 ::: Kóty
 Klikněte na čáru nebo bod.
 => Náčrt zobrazí délku čáry, nebo u bodu délky čar, které se v něm stýkají.
-{{ui:sketch.showMeasurements}} v liště pohledu vlevo tyto kóty skryje a znovu zobrazí, když překážejí, například při tvarování křivek. Když ukazatel spočívá na bodu, malý štítek vedle něj ukazuje X a Y bodu v mm od počátku náčrtu a při tažení bodu ho sleduje; tlačítko skryje i tento štítek.
+{{ui:sketch.showMeasurements}} v liště pohledu vlevo tyto kóty skryje a znovu zobrazí, když překážejí, například při tvarování křivek. Když ukazatel spočívá na bodu, malý štítek vedle něj ukazuje X a Y bodu v jednotce pracovní plochy od počátku náčrtu a při tažení bodu ho sleduje; tlačítko skryje i tento štítek.
 Nástroj {{ui:camera.tapeTools}} v liště pohledu vlevo měří vzdálenost mezi dvěma body; funguje i při skrytých kótách.
 :::
 
 ![Obrys tvaru L. U vybraného levého horního rohu jsou délky obou úseček v mm a jejich úhel ve stupních.](shot:sketch-outline)
 
 ::: Zadání délky
-Klikněte na údaj délky přímé čáry a zadejte délku v milimetrech.
+Klikněte na údaj délky přímé čáry a zadejte délku.
 [[Enter]] hodnotu potvrdí, [[Esc]] zruší.
 => Čára si zachová směr, její počáteční bod zůstane na místě a čáry na druhém konci se přizpůsobí. Je-li vybrán koncový bod, pohybuje se právě on.
 [[Alt]]+[[Enter]] místo toho prodlouží čáru na obě strany kolem jejího středu.
@@ -224,9 +224,9 @@ Klikněte na údaj délky přímé čáry a zadejte délku v milimetrech.
 
 ## Číselné zadání úseček
 
-Po prvním bodu nástroje {{ui:sketch.line}} nebo {{ui:sketch.smooth}} začněte psát číslo. Otevřou se {{ui:sketch.typedLength}} v mm a {{ui:sketch.typedAngle}} ve stupních. [[<]] nebo [[Tab]] přepne na úhel. Zápis „50<30“ vytvoří úsečku délky 50 mm pod úhlem 30° jako v AutoCADu. [[Enter]] položí bod a můžete zadávat další úsek. [[Esc]] zavře pole, ale neukončí kreslení řetězce.
+Po prvním bodu nástroje {{ui:sketch.line}} nebo {{ui:sketch.smooth}} začněte psát číslo. Otevřou se {{ui:sketch.typedLength}} v jednotce pracovní plochy a {{ui:sketch.typedAngle}} ve stupních. [[<]] nebo [[Tab]] přepne na úhel. Zápis „50<30“ vytvoří úsečku délky 50 mm pod úhlem 30° jako v AutoCADu. [[Enter]] položí bod a můžete zadávat další úsek. [[Esc]] zavře pole, ale neukončí kreslení řetězce.
 
-Úhel se měří proti směru hodinových ručiček od pravé strany: 0° doprava, 90° nahoru, 180° doleva a 270° dolů. Prázdný úhel ponechá směr podle ukazatele, takže určíte jen délku. Obě pole přijímají výrazy jako „40+12.5“. Pokud by bod skončil mimo list, pole upozorní a čeká na jinou hodnotu.
+Úhel se měří proti směru hodinových ručiček od pravé strany: 0° doprava, 90° nahoru, 180° doleva a 270° dolů. Prázdný úhel ponechá směr podle ukazatele, takže určíte jen délku. Obě pole přijímají výrazy jako „40+12.5“. Pokud by bod skončil příliš daleko mimo podložku, pole upozorní a čeká na jinou hodnotu.
 
 ## Prohnutí přímé strany
 
@@ -238,9 +238,9 @@ S nástrojem {{ui:sketch.select}} změní [[Alt]] a kliknutí na bod roh na hlad
 
 S nástrojem {{ui:sketch.select}} podržte [[Alt]] a táhněte kdekoli podél čáry, čímž rovnou stranu ohnete do křivky nebo rovnou přetvarujete stávající křivku s živým náhledem; koncové body zůstanou na místě a ovládací body se přizpůsobí automaticky (u hladkých bodů zůstávají v jedné přímce). Tah se uloží jako jeden krok zpět, [[Esc]] jej zruší a běžné tažení čáru dál posouvá.
 
-Hodnoty lze i zadat. Vybraný bod ukazuje na liště {{ui:sketch.selectionX}} a {{ui:sketch.selectionY}}: kde leží, v mm od počátku náčrtu, Y se počítá nahoru. Klikněte na úchyt a lišta místo toho ukáže {{ui:sketch.handleX}} a {{ui:sketch.handleY}}: kde úchyt leží vůči svému bodu. U hladkého bodu se protější úchyt otočí s ním. Dejte odpovídajícímu úchytu na druhé straně stejné Y a X s opačným znaménkem a křivka vyjde přesně zrcadlově; {{ui:sketch.mirror}} zrcadlí celou polovinu najednou.
+Hodnoty lze i zadat. Vybraný bod ukazuje na liště {{ui:sketch.selectionX}} a {{ui:sketch.selectionY}}: kde leží, v jednotce pracovní plochy od počátku náčrtu, Y se počítá nahoru. Klikněte na úchyt a lišta místo toho ukáže {{ui:sketch.handleX}} a {{ui:sketch.handleY}}: kde úchyt leží vůči svému bodu. U hladkého bodu se protější úchyt otočí s ním. Dejte odpovídajícímu úchytu na druhé straně stejné Y a X s opačným znaménkem a křivka vyjde přesně zrcadlově; {{ui:sketch.mirror}} zrcadlí celou polovinu najednou.
 
-Chceš-li dvě přímé čáry vyrovnat, vyber tu, která se má otočit, klikni v liště na {{ui:sketch.makeParallel}} nebo {{ui:sketch.makePerpendicular}} a pak na druhou čáru. Vybraná čára se otočí kolem jednoho svého konce, až bude s druhou rovnoběžná nebo na ni kolmá, v jakémkoli úhlu, a zachová si délku; druhá čára zůstane na místě. U přímé strany uzavřeného obrysu se otočí celý tvar kolem tohoto konce, takže si zachová podobu. Pokud se obě čáry stýkají v rohu, otočí se kolem tohoto rohu. Je to jednorázový krok: nic nezůstane propojené, takže s oběma čarami lze potom volně pohybovat.
+Chceš-li dvě přímé čáry vyrovnat, vyber tu, která se má otočit, klikni v liště na {{ui:sketch.makeParallel}} nebo {{ui:sketch.makePerpendicular}} a pak na druhou čáru. Vybraná čára se otočí kolem jednoho svého konce, až bude s druhou rovnoběžná nebo na ni kolmá, v jakémkoli úhlu, a zachová si délku; druhá čára zůstane na místě. U přímé strany uzavřeného obrysu se otočí celý tvar kolem tohoto konce, takže si zachová podobu, ledaže je druhá čára stranou téhož tvaru: pak se otočí jen vybraná strana. Pokud se obě čáry stýkají v rohu, otočí se kolem tohoto rohu. Je to jednorázový krok: nic nezůstane propojené, takže s oběma čarami lze potom volně pohybovat.
 
 ![Spodní strana obrysu L je prohnutá a má úchyty u obou konců.](shot:sketch-curve)
 
@@ -272,10 +272,10 @@ Konstrukční čára pomáhá umísťovat body, ale netvoří těleso. Kreslí s
 
 - {{ui:sketch.construction}} ([[6]]) v {{ui:sketch.group.draw}} přepne nové čáry, včetně číselně zadávaných, na konstrukční. Dalším stiskem se vrátíte k běžným.
 - Existující čáru převedete přes {{ui:sketch.makeConstruction}}, zpět přes {{ui:sketch.makeSolid}}. Funguje to i pro více vybraných čar nebo celý vybraný tvar (přetažením rámečku nebo [[Ctrl]]+[[A]]): jedno kliknutí převede všechny vybrané čáry v jediném kroku zpět.
-- {{ui:sketch.fromMiddle}} ([[7]]) ve skupině {{ui:sketch.group.draw}} kreslí čáru od jejího středu: nejdřív klikněte na střed, pak na konec, a čára vede stejně daleko na druhou stranu. Střed se stane samostatným bodem. Dalším kliknutím na tlačítko budete kreslit obvyklé čáry.
 - Nové body se přichytávají ke koncům a průsečíkům konstrukčních čar, označeným modrým kroužkem. Snadno tak umístíte roh do středu, známé vzdálenosti nebo průsečíku bez výpočtu.
-- Nové body se přichytávají také ke středu každé přímé čáry náčrtu, ke středu každého kruhu a zaobleného rohu a ke středům stran tělesa zobrazeného pod náčrtem. Bod, který právě táhnete, střed svých vlastních čar ignoruje.
+- Nové body se přichytávají také ke středu každé přímé čáry náčrtu, ke středu každého kruhu a zaobleného rohu a ke středům stran kvádru zobrazeného pod náčrtem. Bod, který právě táhnete, střed svých vlastních čar ignoruje.
 - Tažený výběr se přichytává svým středem i vlastními body: dosedají na konce, rohy a středy ostatních čar, na středy kruhů a dalších uzavřených obrysů, na průsečíky konstrukčních čar a na rohy tělesa pod náčrtem; místo ukazuje modrý kroužek. Tvar přenesený nebo přetažený z {{ui:sketch.addShape}} dosedá na tyto body svým středem také. Podržením [[Alt]] se přichytávání omezí jen na mřížku.
+- {{ui:sketch.fromMiddle}} ([[7]]) ve skupině {{ui:sketch.group.draw}} kreslí čáru od jejího středu: nejdřív klikněte na střed, pak na konec, a čára vede stejně daleko na druhou stranu. Střed se stane samostatným bodem. Dalším kliknutím na tlačítko budete kreslit obvyklé čáry.
 - Konstrukční čára nerozdělí obrys v místě křížení. U rotačního profilu smí ležet i napravo od osy.
 
 ## Vytvoření tělesa
@@ -290,7 +290,7 @@ Tlačítko s vrstvami v liště pohledu má tři stavy: díly se všemi hranami,
 
 ![Z obrysu vzniklo těleso se zaobleným rohem.](shot:sketch-result)
 
-{{ui:inspector.editSketch}} vás kdykoliv vrátí k náčrtu. Totéž dělá dvojklik jako v Tinkercadu; zamčené těleso se neotevře. Dvojklik lze vypnout přes {{ui:workspace.doubleClickOpensSketch}}. Těleso se přitom vytvoří znovu, s novými hranami. Jeho zkosení a zaoblení se znovu vytvoří na hranách, které leží tam, kde ležely jejich, pokud má nové těleso tolik hran jako staré: posunutý bod, prodloužená strana. S rohem navíc nebo méně se vynechají a zpráva uvede počet; vydutí, odsazení a smazané plochy zaniknou vždy. Zpět vše vrátí. Těleso, které jste v 3D editoru otočili nebo posunuli, se otevře tam, kde stojí na desce, otočené tak, jak ho tam vidíte, a na mřížce desky; jen naklopené nebo zrcadlené těleso se otevře ve své vlastní poloze.
+{{ui:inspector.editSketch}} vás kdykoliv vrátí k náčrtu. Totéž dělá dvojklik jako v Tinkercadu; zamčené těleso se neotevře. Dvojklik lze vypnout přes {{ui:workspace.doubleClickOpensSketch}}. Těleso se přitom vytvoří znovu, s novými hranami. Jeho zkosení a zaoblení se znovu vytvoří na hranách, které leží tam, kde ležely jejich, pokud má nové těleso tolik hran jako staré: posunutý bod, prodloužená strana. S rohem navíc nebo méně se vynechají a zpráva uvede počet; dutina, odsazení a smazané plochy zaniknou vždy a s nimi i zaoblení a zkosení takového tělesa. Zpět vše vrátí. Těleso, které jste v 3D editoru otočili nebo posunuli, se otevře tam, kde stojí na desce, otočené tak, jak ho tam vidíte, a na mřížce desky; jen naklopené nebo zrcadlené těleso se otevře ve své vlastní poloze.
 
 Náčrt s několika obrysy dává jedno těleso a obrysy, které se překrývají, v něm splynou. Chcete-li mít každý obrys zvlášť, vyberte těleso a klikněte na {{ui:inspector.separateParts}}: každý vnější obrys se stane samostatným tělesem s otvory, které v něm leží, a zachová si výšku, barvu a místo tělesa. Každá část má vlastní náčrt k úpravám, i s pomocnými čarami, takže můžete části zvedat nebo snižovat jednotlivě a potom je spojit nebo odečíst. Úpravy hran tomu brání: těleso se pak rozdělí jako síť.
 
@@ -300,7 +300,7 @@ Náčrt s několika obrysy dává jedno těleso a obrysy, které se překrývaj�
 
 Nakreslete polovinu průřezu **nalevo od zobrazené osy**. Vedle náčrtu uvidíte průběžný 3D náhled. Myší jím můžete otáčet, posouvat a přibližovat; malé tlačítko v pravém horním rohu nebo dvojklik na něj vrátí původní pohled. Obrys musí být uzavřený, nebo můžete použít otevřenou čáru rozšířenou na pás, viz níže. Dokončíte jej přes {{ui:sketch.finishRevolve}}. Ostatní tělesa návrhu jsou zobrazena zepředu, ve stejném pohledu jako profil, s osou uprostřed: kreslete profil vedle nich nebo nad nimi. Těleso stojí tam, kde jste ho nakreslili, a vodorovná čára uprostřed skici je podlaha: profil nad ní dá těleso, které stojí výš, a jeho nejnižší bod je pata tělesa. Pro větší poloměr posuňte profil dál od osy, třeba i za okraj podložky: podložka roste s náčrtem, mřížka se po uvolnění přizpůsobí a tlačítko mínus oddálí pohled, až se vše vejde.
 
-Rotační těleso má přesnou geometrii stejně jako vysunuté. Podporuje zaoblení, zkosení a dutiny pro nádoby či vázy. Starší verze vytvářely síť; otevřením {{ui:inspector.editSketch}} a opětovným dokončením získáte přesné těleso. Profil přesahující přes osu zůstává sítí, protože jej nelze přesně sestavit. Když rotační těleso ve 3D editoru zvětšíte nebo zmenšíte dokola nebo do výšky, převezme jeho náčrt novou velikost: profil se změní napříč osou a do výšky od své paty, takže těleso zůstane tak velké, jak jste ho udělali, i když náčrt znovu upravíte. Změna měřítka, kterou profil nemůže následovat, například oválná, nechá těleso tak, jak je, a hlášení to oznámí.
+Rotační těleso má přesnou geometrii stejně jako vysunuté. Podporuje zaoblení, zkosení a dutiny pro nádoby či vázy. Starší verze vytvářely síť; otevřením {{ui:inspector.editSketch}} a opětovným dokončením získáte přesné těleso. Profil přesahující přes osu zůstává sítí, protože jej nelze přesně sestavit. Když rotační těleso ve 3D editoru zvětšíte nebo zmenšíte dokola nebo do výšky, převezme jeho náčrt novou velikost: profil se změní napříč osou a do výšky od své paty, takže těleso zůstane tak velké, jak jste ho udělali, i když náčrt znovu upravíte. Změna měřítka, kterou profil nemůže následovat, například oválná, se při dokončení náčrtu ztratí; hlášení to oznámí, když náčrt otevřete.
 
 **Hladší kulaté plochy: {{ui:prop.revolveSmoothness}}.** Přesné rotační těleso se pro zobrazení, export a tisk dělí na malé rovné fazety a na velkém květináči mohou být na výtisku vidět. Vyberte těleso a v panelu vlastností nastavte {{ui:prop.revolveSmoothness}} na {{ui:prop.revolveSmoothnessFine}} nebo {{ui:prop.revolveSmoothnessExtraFine}}: kulaté plochy se dělí jemněji, za cenu více trojúhelníků a pomalejšího návrhu. Šroubovice nebo rotace ze sítě má k tomu {{ui:prop.sides}}.
 

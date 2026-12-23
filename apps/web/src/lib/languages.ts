@@ -282,7 +282,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     communityUrl: GITHUB_DISCUSSIONS,
     readme: "README.md",
     quickstartAnchor: "windows-quickstart",
-    legal: { imprint: "Вихідні дані", privacy: "Політика конфіденційності" },
+    legal: { imprint: "Юридична інформація", privacy: "Політика конфіденційності" },
     keyNames: { Space: "Пробіл", Ctrl: "Ctrl", Shift: "Shift", Delete: "Del", Backspace: "Backspace", Home: "Home", Click: "Клік", RightClick: "Правий клік", MiddleClick: "Середній клік", Drag: "Перетягування" },
     asciiUmlauts: false,
     complete: true,

@@ -99,7 +99,15 @@ export function WhatsNewWindow({ onClose }: { onClose: () => void }) {
           </div>
           {earlier.length > 0 && !showEarlier ? (
             <div className="workspace-modal-footer whats-new-window-footer">
-              <button className="whats-new-earlier" type="button" onClick={() => setShowEarlier(true)}>
+              <button
+                className="whats-new-earlier"
+                type="button"
+                onClick={() => {
+                  // The button goes, and with it the focus went to the page: Escape no longer closed the window.
+                  cardRef.current?.focus({ preventScroll: true });
+                  setShowEarlier(true);
+                }}
+              >
                 {t("whatsNew.earlier", { count: earlier.length })}
               </button>
             </div>

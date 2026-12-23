@@ -96,7 +96,7 @@ export function FontManagerPanel({
         .catch(() => { if (active && run === current) setStoredIds(new Set()); });
     };
     refresh();
-    const stopRegistry = onCustomFontsChanged(refresh);
+    const stopRegistry = onCustomFontsChanged(() => setFonts(customFontList()));
     const stopStore = onStoredCustomFontsChanged(refresh);
     return () => {
       active = false;

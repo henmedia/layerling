@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 import { groupsToCollapse } from "@/lib/toolbarCollapse";
 import { subscribeToToolbarSize } from "@/lib/toolbarSize";
+import { editorStageActive } from "@/lib/editorKeyTargets";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 
 /** How long the pointer rests on a folded group before it opens, and how long it may be away before it closes, in ms. */
@@ -131,7 +132,7 @@ export function useToolbarCollapse(contentRef: RefObject<HTMLElement | null>, en
     // with no group open it goes on to the editor. On document, so it runs before the editor's listener on window.
     const onKey = (event: KeyboardEvent) => {
       if (event.isComposing || event.keyCode === 229) return;
-      if (event.key !== "Escape" || event.defaultPrevented || escapeWasHandled(event)) return;
+      if (event.key !== "Escape" || event.defaultPrevented || escapeWasHandled(event) || !editorStageActive()) return;
       if (!content.querySelector(".toolbar-section[data-open]")) return;
       closeAll();
       markEscapeHandled(event);

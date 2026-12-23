@@ -214,6 +214,14 @@ html[data-theme="dark"] .focus-mode-bar .action-icon-button:hover:not(:disabled)
   .focus-mode-bar .focus-mode-bar-tabs button {
     padding: 0 7px;
   }
+
+  /* The way out stays in sight at the right end, however far the bar is pushed: a phone has no Esc. */
+  .focus-mode-bar .focus-mode-leave {
+    position: sticky;
+    /* Up to the bar's own edge, over its padding: no sliver of the button it covers beside it. */
+    right: -4px;
+    background: var(--toolbar-bg);
+  }
 }
 
 /* Preview and presentation (Discussion #2858). The bars leave the editor and give their heights to the view: the

@@ -51,8 +51,9 @@ export type HolePatternSettings = {
   rowSpacing?: number;
   arrangement: HoleArrangement;
   /**
-   * Grid and staggered on a flat face (Discussion #2803): how many holes a row holds and how many rows there are; unset,
-   * as many as fit. Staggered, every second row holds one hole less, so 10 and 5 give 10, 9, 10, 9, 10.
+   * Grid and staggered (Discussion #2803): how many holes a row holds and how many rows there are; unset, as many as
+   * fit. Staggered, every second row holds one hole less, so 10 and 5 give 10, 9, 10, 9, 10. Round a wall that goes all
+   * the way round (Discussion #2982) every row holds the same number, shared out evenly whatever `spacing` says.
    */
   perRow?: number;
   rowCount?: number;
@@ -291,6 +292,12 @@ const STAGGER_ROW_RATIO = Math.sqrt(3) / 2;
 /** Whether the form has its own spacing for the rows (#975): the two forms whose width and height differ. */
 export function holePatternHasRowSpacing(form: HoleForm) {
   return form === "rectangle" || form === "slot";
+}
+
+/** The settings that put the rows `rowSpacing` apart, centre to centre: the other way round to `holePatternRowSpacing`. */
+export function holePatternRowSpacingPatch(settings: Pick<HolePatternSettings, "form" | "arrangement">, rowSpacing: number): Partial<HolePatternSettings> {
+  if (holePatternHasRowSpacing(settings.form)) return { rowSpacing };
+  return { spacing: settings.arrangement === "staggered" ? rowSpacing / STAGGER_ROW_RATIO : rowSpacing };
 }
 
 /** Centre to centre of the rows: the row spacing of a rectangle or slot, else what the spacing makes of it. */
@@ -1461,6 +1468,8 @@ export type RoundWallResult = HolePatternResult & {
   /** Round a closed wall: how many holes go round in a row, and the step between them that closes the ring. */
   columns?: number;
   spacing?: number;
+  /** With a number of holes round a closed wall: how far apart the rows stand, which can be more than was set. */
+  rowSpacing?: number;
 };
 
 /** How many slices of the way round a wall's facets are filed into, to find the facets under a point quickly. */
@@ -1471,6 +1480,8 @@ const ROUND_WALL_BINS = 720;
  * round, every row holds a whole number of holes evenly round it, never closer than the spacing asks, so the ring
  * closes with no gap; the margin then holds only to the rims and to openings. A part of a wall (a rounded edge, a half
  * cylinder) is filled like a flat face. A hole's room is measured round the wall as the straight hole meets it.
+ * A number of holes per row (Discussion #2982) is shared out evenly round a closed wall, whatever the spacing says, which
+ * then sets the rows only; where so many would run into each other, as many as keep a wall between them.
  * A random arrangement measures its distances round the wall, across the place where it closes too. Along the edge is
  * a flat face's arrangement: on a wall it is laid out as a grid.
  */
@@ -1484,9 +1495,13 @@ export function roundWallCenters(wall: RoundWallOutline, sloped: HolePatternSett
   const staggered = settings.arrangement === "staggered";
   const spacing = Math.max(HOLE_PATTERN_MIN_SIZE, settings.spacing);
   const pitchV = holePatternRowSpacing({ ...settings, arrangement: staggered ? "staggered" : "grid" });
+  // By number (Discussions #2803, #2982): holes per row and rows; along the edge is laid out as a grid here, not counted.
+  const byNumber = staggered || settings.arrangement === "grid";
+  const perRow = byNumber ? normalizeHoleCount(settings.perRow) : 0;
+  const rowCount = byNumber ? normalizeHoleCount(settings.rowCount) : 0;
   // A straight hole meets the wall further round than its half width: at the angle whose sine is that width over the radius.
   const flat = holeFootprintPolygon(settings);
-  if (flat.some((corner) => Math.abs(corner.u) >= radius * 0.98)) return empty;
+  if (flat.some((corner) => Math.abs(corner.u) >= radius * 0.98)) return perRow || rowCount ? { ...empty, countShort: true } : empty;
   const footprint = flat.map((corner) => ({ u: radius * Math.asin(corner.u / radius), v: corner.v }));
 
   const circumference = wall.circumference;
@@ -1555,40 +1570,60 @@ export function roundWallCenters(wall: RoundWallOutline, sloped: HolePatternSett
   }
 
   if (!wall.closed) {
-    const lattice = bestLattice({ minU, maxU, minV, maxV }, spacing, pitchV, staggered, fits);
+    const bounds = { minU, maxU, minV, maxV };
+    // The rows go round the wall, however high it is.
+    const counted = perRow > 0 || rowCount > 0 ? countedLattice(bounds, spacing, pitchV, staggered, perRow, rowCount, fits) : undefined;
+    const lattice = counted === undefined ? bestLattice(bounds, spacing, pitchV, staggered, fits) : counted;
     if (!lattice) return { ...empty, tooMany: true };
     if (lattice.centers.length > limit) return { ...empty, tooMany: true };
-    return { centers: lattice.centers, tooMany: false, rows: lattice.rows };
+    return { centers: lattice.centers, tooMany: false, rows: lattice.rows, ...(counted?.short ? { countShort: true } : {}) };
   }
 
-  // All the way round: a whole number of holes per row, the step evened out upward so neighbours keep the spacing.
-  const columns = Math.max(1, Math.floor(circumference / spacing + 1e-9));
+  // All the way round: a whole number of holes per row, the step evened out upward so neighbours keep the spacing. A
+  // number that was asked for is kept as long as the holes leave a wall between them, measured on the face.
+  const room = perRow ? convexHull(footprint) : footprint;
+  const columns = perRow
+    ? Math.min(perRow, Math.max(1, Math.floor(circumference / leastClearDistance(room, HOLE_PATTERN_MIN_WALL, footprintReach(room, HOLE_PATTERN_MIN_WALL).u, (distance) => ({ u: distance, v: 0 })) + 1e-9)))
+    : Math.max(1, Math.floor(circumference / spacing + 1e-9));
   const pitchU = circumference / columns;
-  const halfSpanV = Math.ceil((maxV - minV) / 2 / pitchV) + 1;
-  if (columns * (halfSpanV * 2 + 1) > MAX_CANDIDATES) return { ...empty, tooMany: true, columns, spacing: pitchU };
+  // The rows were set apart for holes one spacing from each other; at another step they may have to stand further apart.
+  const rowPitch = perRow ? Math.max(pitchV, turnedMinRowSpacing(room, HOLE_PATTERN_MIN_WALL, pitchU, staggered)) : pitchV;
+  const halfSpanV = Math.ceil((maxV - minV) / 2 / rowPitch) + 1;
+  if (columns * (rowCount || halfSpanV * 2 + 1) > MAX_CANDIDATES) return { ...empty, tooMany: true, columns, spacing: pitchU };
   const centerV = (minV + maxV) / 2;
+  // With the rows given they stand about the middle; else a row or the gap between two lies there.
+  const blocks = rowCount
+    ? [Array.from({ length: rowCount }, (_, row) => ({ row, v: centerV + (row - (rowCount - 1) / 2) * rowPitch }))]
+    : [0, rowPitch / 2].map((offset) => Array.from({ length: halfSpanV * 2 + 1 }, (_, i) => ({ row: i - halfSpanV, v: centerV + offset + (i - halfSpanV) * rowPitch })));
   let best: Point2[] = [];
   let bestRows = 0;
-  for (const offset of [{ u: 0, v: 0 }, { u: 0, v: pitchV / 2 }, { u: pitchU / 2, v: 0 }, { u: pitchU / 2, v: pitchV / 2 }]) {
-    const found: Point2[] = [];
-    const rowsUsed = new Set<number>();
-    for (let row = -halfSpanV; row <= halfSpanV; row += 1) {
-      const shift = staggered && Math.abs(row) % 2 === 1 ? pitchU / 2 : 0;
-      for (let column = 0; column < columns; column += 1) {
-        const c = { u: wrap(offset.u + shift + column * pitchU), v: centerV + offset.v + row * pitchV };
-        if (fits(c)) {
-          found.push(c);
-          rowsUsed.add(row);
+  let bestPartial = false;
+  for (const offsetU of [0, pitchU / 2]) {
+    for (const lines of blocks) {
+      const found: Point2[] = [];
+      let used = 0;
+      let partial = false;
+      for (const line of lines) {
+        const shift = staggered && Math.abs(line.row) % 2 === 1 ? pitchU / 2 : 0;
+        const before = found.length;
+        for (let column = 0; column < columns; column += 1) {
+          const c = { u: wrap(offsetU + shift + column * pitchU), v: line.v };
+          if (fits(c)) found.push(c);
         }
+        const made = found.length - before;
+        if (made > 0) used += 1;
+        if (made > 0 && made < columns) partial = true;
       }
-    }
-    if (found.length > best.length) {
-      best = found;
-      bestRows = rowsUsed.size;
+      if (found.length > best.length) {
+        best = found;
+        bestRows = used;
+        bestPartial = partial;
+      }
     }
   }
   if (best.length > limit) return { ...empty, tooMany: true, columns, spacing: pitchU };
-  return { centers: best, tooMany: false, rows: bestRows, columns, spacing: pitchU };
+  const short = (perRow > 0 && (columns < perRow || bestPartial || best.length === 0)) || (rowCount > 0 && bestRows < rowCount);
+  return { centers: best, tooMany: false, rows: bestRows, columns, spacing: pitchU, ...(perRow ? { rowSpacing: rowPitch } : {}), ...(short ? { countShort: true } : {}) };
 }
 
 function loopArea(loop: readonly Point2[]) {
@@ -2110,8 +2145,12 @@ export function holePatternWall(settings: FootprintSettings & Pick<HolePatternSe
   return Number.isFinite(wall) ? wall : 0;
 }
 
-/** Keeps every number of the settings inside what the tool offers. */
-export function normalizeHolePattern(input: Partial<HolePatternSettings>): HolePatternSettings {
+/**
+ * Keeps every number of the settings inside what the tool offers. `closedWall`: they are for a wall that goes all the way
+ * round. With a number of holes round it (Discussion #2982) the spacing, out of sight then, says nothing about how close
+ * the rows of a rectangle or slot can stand: `roundWallCenters` keeps them clear at the step the number comes to.
+ */
+export function normalizeHolePattern(input: Partial<HolePatternSettings>, closedWall = false): HolePatternSettings {
   const base = DEFAULT_HOLE_PATTERN;
   const forms: HoleForm[] = ["round", "square", "rectangle", "hexagon", "teardrop", "slot", "custom"];
   const number = (value: unknown, fallback: number, min: number, max: number) =>
@@ -2138,9 +2177,10 @@ export function normalizeHolePattern(input: Partial<HolePatternSettings>): HoleP
   const minSpacing = holePatternMinSpacing({ form, size, height, holeAngle, holeTilt, arrangement, holeType, ...head, ...custom });
   const spacing = Math.max(minSpacing, number(input.spacing, base.spacing, HOLE_PATTERN_MIN_SIZE, HOLE_PATTERN_MAX_SPACING));
   // A rectangle or slot without a row spacing of its own (saved before #975) keeps the rows where its spacing put them.
+  const countedRound = closedWall && (arrangement === "grid" || arrangement === "staggered") && normalizeHoleCount(input.perRow) > 0;
   const rowSpacing = holePatternHasRowSpacing(form)
     ? Math.max(
-        holePatternMinRowSpacing({ form, size, height, holeAngle, holeTilt, arrangement, spacing }),
+        countedRound ? HOLE_PATTERN_MIN_SIZE : holePatternMinRowSpacing({ form, size, height, holeAngle, holeTilt, arrangement, spacing }),
         number(input.rowSpacing, holePatternRowSpacing({ form, arrangement, spacing }), HOLE_PATTERN_MIN_SIZE, HOLE_PATTERN_MAX_SPACING),
       )
     : undefined;

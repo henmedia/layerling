@@ -6,7 +6,8 @@ function oldGuideFold(text: string): string {
   let out = "";
   for (let i = 0; i < text.length; i++) {
     const letter = text.charAt(i).toLowerCase().normalize("NFD").charAt(0);
-    out += letter === "ł" ? "l" : letter;
+    // Since gp33-06: "ґ" as "г" and the typographic apostrophes as the straight one (Ukrainian).
+    out += ({ "ł": "l", "ґ": "г", "’": "'", "‘": "'", "ʼ": "'" } as Record<string, string>)[letter] ?? letter;
   }
   return out;
 }

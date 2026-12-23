@@ -11,7 +11,7 @@ const SRC = resolve(__dirname, "../../apps/web/src");
 
 describe("audit gp4-04: counted messages use the plural form of the language", () => {
   beforeAll(async () => {
-    await Promise.all((["ru", "pl", "cs", "ro", "sl", "ar", "he"] as const).map((language) => ensureLanguageLoaded(language)));
+    await Promise.all((["ru", "pl", "cs", "ro", "sl", "ar", "he", "uk"] as const).map((language) => ensureLanguageLoaded(language)));
   });
 
   it("says a history step in the plural form of its count", () => {
@@ -39,7 +39,7 @@ describe("audit gp4-04: counted messages use the plural form of the language", (
   });
 
   it("finds the FAQ answer for every plural form of a message", () => {
-    for (const language of ["ru", "pl", "cs", "ro", "sl", "ar", "he"] as const) {
+    for (const language of ["ru", "pl", "cs", "ro", "sl", "ar", "he", "uk"] as const) {
       for (const count of [2, 3, 5, 11, 21, 100]) {
         const message = translatePlural(language, count, "status.bedOverhangOne", "status.bedOverhangMany", { printer: "A1 mini" });
         expect(noticeHelpSection(message, language), `${language} ${count}: ${message}`).toBe("faqPrinterFit");
@@ -48,11 +48,15 @@ describe("audit gp4-04: counted messages use the plural form of the language", (
   });
 
   it("uses a singular of the language for 1 where the message has none of its own", () => {
-    const shapes = (language: "ro" | "ru" | "en", count: number) => translatePlural(language, count, "dashboard.shapeCount", "dashboard.shapeCount");
+    const shapes = (language: "ro" | "ru" | "uk" | "en", count: number) => translatePlural(language, count, "dashboard.shapeCount", "dashboard.shapeCount");
     expect(shapes("ro", 1)).toBe("1 formă");
     expect(shapes("ro", 3)).toBe("3 forme");
     expect(shapes("ro", 20)).toBe("20 de forme");
     expect(shapes("ru", 1)).toBe("1 фигура");
+    expect(shapes("uk", 1)).toBe("1 фігура");
+    expect(shapes("uk", 21)).toBe("21 фігура");
+    expect(shapes("uk", 3)).toBe("3 фігури");
+    expect(shapes("uk", 11)).toBe("11 фігур");
     expect(shapes("en", 1)).toBe(MESSAGES_EN["dashboard.shapeCount"].replace("{count}", "1"));
     expect(translatePlural("ro", 1, "status.filletedOne", "status.filletedMany")).not.toContain("de muchii");
   });
@@ -87,6 +91,7 @@ describe("audit gp4-04: counted messages use the plural form of the language", (
 
   it("uses plural forms for the remaining *Many and counted historyStep keys", () => {
     expect(translatePlural("ru", 2, "sketch.sweepManyPaths", "sketch.sweepManyPaths")).toContain("Найдены 2 отдельные траектории");
+    expect(translatePlural("uk", 2, "sketch.sweepManyPaths", "sketch.sweepManyPaths")).toContain("Знайдено 2 окремі шляхи");
     expect(translatePlural("pl", 3, "status.sketchMadeConstruction", "status.sketchManyMadeConstruction")).toBe("Zmieniono 3 linie na konstrukcyjne");
     expect(translatePlural("ar", 2, "status.sketchMadeSolid", "status.sketchManyMadeSolid")).toBe("تم تحويل خطين (2) إلى خطوط عادية");
     expect(translatePlural("cs", 3, "status.addedToGroup", "status.addedManyToGroup", { group: "G" })).toBe("Přidány 3 díly do „G“");

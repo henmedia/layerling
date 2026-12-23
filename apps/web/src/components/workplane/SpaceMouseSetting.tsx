@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { t } from "@/lib/i18n";
+import { numberLocale, t } from "@/lib/i18n";
 import { LYL_CREATED_WITH_VERSION } from "@/lib/lylConstants";
-import { SPACE_MOUSE_REPORT_SECONDS, spaceMouseReportEnvironment, spaceMouseReportFile, startSpaceMouseReport, useSpaceMouseReport, type SpaceMouseSetup } from "@/lib/spaceMouseReport";
+import { SPACE_MOUSE_REPORT_SECONDS, spaceMouseReportEnvironment, spaceMouseReportFile, spaceMouseReportFileName, startSpaceMouseReport, useSpaceMouseReport, type SpaceMouseSetup } from "@/lib/spaceMouseReport";
 import { flipSpaceMouseInvert, spaceMouseSpeedFactor, readSpaceMouseInvert, readSpaceMouseSpeed, saveSpaceMouseInvert, saveSpaceMouseSpeed, SPACE_MOUSE_SPEED_DEFAULT, SPACE_MOUSE_SPEED_MAX, SPACE_MOUSE_SPEED_MIN, type SpaceMouseInvert, type SpaceMouseWay } from "@/lib/spaceMouse";
 import { connectSpaceMouse, knownSpaceMice, SPACE_MOUSE_WAY_EVENT, spaceMouseWay, webHid } from "@/components/workplane/useSpaceMouse";
 import { onSpaceMouseDriverChange, retrySpaceMouseDriver, setSpaceMouseDriverSettings, currentSpaceMouseDriverSettings, spaceMouseDriverStatus, SPACE_MOUSE_DRIVER_PAGE, spaceMouseDriverClaimsMouse, startSpaceMouseDriver, useSpaceMouseDriverSettings, useSpaceMouseDriverStatus } from "@/lib/spaceMouseConnection";
@@ -59,18 +59,17 @@ export function SpaceMouseSetting() {
   const report = useSpaceMouseReport();
   // The report's file (#2257): the set-up as it was recorded, the summary and every call and step.
   const saveReport = () => {
-    const setup = report.result?.setup;
-    if (!report.result || !setup) return;
+    if (!report.result?.setup) return;
     const blob = new Blob([spaceMouseReportFile(report.result)], { type: "application/json" });
-    const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
-    link.download = `layerling-3d-mouse-${setup.way === "3dx" ? "3dxware" : "direct"}-${stamp}.json`;
+    link.download = spaceMouseReportFileName(report.result);
     document.body.appendChild(link);
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
   };
+  const average = (value: number) => value.toLocaleString(numberLocale(), { maximumFractionDigits: 2 });
   const changeSpeed = (step: number) => {
     setSpeed(step);
     saveSpaceMouseSpeed(step);
@@ -232,7 +231,7 @@ export function SpaceMouseSetting() {
           ) : report.result ? (
             <>
               <small className="workspace-space-mouse-invert-way" role="status">
-                {t("workspace.spaceMouseReportDone", { turn: report.result.summary.turnDegPerSecond, move: report.result.summary.moveMmPerSecond })}
+                {t("workspace.spaceMouseReportDone", { turn: average(report.result.summary.turnDegPerSecond), move: average(report.result.summary.moveMmPerSecond) })}
               </small>
               <button type="button" className="workspace-custom-snap-add" disabled={!report.result.setup} onClick={saveReport}>
                 {t("workspace.spaceMouseReportSave")}

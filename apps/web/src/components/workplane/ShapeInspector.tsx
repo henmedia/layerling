@@ -4,7 +4,7 @@ import { SOLID_COLORS } from "@/lib/solidColors";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import { displayY, displayYTurn, insideZ, insideZTurn } from "@/lib/displayAxes";
 import { capturePointer } from "@/lib/pointerCapture";
-import { modalHoldsKeys } from "@/lib/editorKeyTargets";
+import { editorKeysHeld } from "@/lib/editorKeyTargets";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { SnapGridMenuItems } from "@/components/workplane/SnapGridMenu";
@@ -254,6 +254,7 @@ import { comboLabel } from "@/lib/keyNames";
 import { localizedError, localizedErrorDetail } from "@/lib/userErrors";
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { displayShapeName, makeShapeFromAsset, renamedShapeName, shapeAssetDefaultDimensions, shapeKindLabel, washerAsset } from "@/lib/shapeCatalog";
+import { foldTyped } from "@/lib/commandSearch";
 import { cylinderToEllipsePatch } from "@/lib/cylinderToEllipse";
 import { copiedSurfaceTexture, onSurfaceTextureDefaultChanged, onSurfaceTextureRemembered, pastedSurfaceTexture, portableSurfaceTexture, rememberSurfaceTexture, resetSurfaceTextureDefault, saveSurfaceTextureDefault, savedSurfaceTextureDefault, surfaceTextureStart } from "@/lib/surfaceTextureMemory";
 import { normalizeSurfaceTexture, SURFACE_TEXTURE_AXES, SURFACE_TEXTURE_CAP_EDGES, SURFACE_TEXTURE_CAP_STYLES, SURFACE_TEXTURE_CARBON_WEAVES, SURFACE_TEXTURE_BARK_TYPES, SURFACE_TEXTURE_BRICK_BONDS, SURFACE_TEXTURE_BUMP_GRIDS, SURFACE_TEXTURE_CRACK_STARTS, SURFACE_TEXTURE_TOPO_DEPTH, SURFACE_TEXTURE_TOPO_STYLES, SURFACE_TEXTURE_CRACK_STYLES, SURFACE_TEXTURE_DEFAULTS, SURFACE_TEXTURE_DETAILS, SURFACE_TEXTURE_DIRECTIONS, SURFACE_TEXTURE_EVEN_PATTERNS, SURFACE_TEXTURE_IMAGES, SURFACE_TEXTURE_LIMITS, SURFACE_TEXTURE_MASK_MODES, SURFACE_TEXTURE_PROFILES, SURFACE_TEXTURE_PROJECTIONS, SURFACE_TEXTURE_STARTERS, SURFACE_TEXTURE_TILINGS, SURFACE_TEXTURE_SIDING_BOARDS, SURFACE_TEXTURE_ROOF_TYPES, SURFACE_TEXTURE_TIMBER_BRACINGS, SURFACE_TEXTURE_WOOD_CUTS, SURFACE_TEXTURE_WOOD_TYPES, surfaceTextureImageTile, type SurfaceTextureFace, type SurfaceTextureMaskMode, type SurfaceTexturePattern, type SurfaceTextureRegion, type SurfaceTextureSettings } from "@/lib/surfaceTexture";
@@ -1925,10 +1926,10 @@ function ArchPartCard({ shape, disabled, onUpdate, onAddCutout }: {
   }
   const model = archPartModelOf(shape.archPartModel);
   const text = archPartModelText(model, language);
-  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const words = foldTyped(query.trim().toLowerCase()).split(/\s+/).filter(Boolean);
   const shown = ARCH_PART_MODELS.filter((entry) => {
     if (style && entry.cat !== style) return false;
-    const haystack = `${entry.name} ${entry.enName} ${entry.id} ${entry.hint} ${entry.enHint}`.toLowerCase();
+    const haystack = foldTyped(`${entry.name} ${entry.enName} ${entry.id} ${entry.hint} ${entry.enHint}`.toLowerCase());
     return words.every((word) => haystack.includes(word));
   });
   const categoryLabel = (id: string) => t(`archPart.cat.${id}` as MessageKey);
@@ -3880,7 +3881,7 @@ function getShapePropertiesWithAppLimits(
         multiline: true,
         rows: 3,
         maxLength: BRAILLE_MAX_TEXT_LENGTH,
-        hint: `${t("braille.textHint")} ${summary}`,
+        hint: `${t(settings.brailleGrade === "ascii" ? "braille.asciiHint" : "braille.textHint")} ${summary}`,
         showHint: true,
         warning: skippedWarning,
         onChange: (value) => {
@@ -3896,7 +3897,7 @@ function getShapePropertiesWithAppLimits(
         value: settings.brailleGrade,
         options: BRAILLE_GRADES.map((grade) => ({
           value: grade,
-          label: t(grade === "grade2" ? "braille.grade2" : "braille.grade1"),
+          label: t(grade === "grade2" ? "braille.grade2" : grade === "ascii" ? "braille.gradeAscii" : "braille.grade1"),
         })),
         hint: t("braille.gradeHint"),
         warning: view.brailleGradeError ?? undefined,
@@ -4609,7 +4610,7 @@ function getShapePropertiesWithAppLimits(
       height,
       { id: "arrowAngle", label: t("prop.arrowAngle"), value: measures.angle, min: MIN_ARROW_ANGLE, max: MAX_ARROW_ANGLE, step: 1, onChange: (value) => onUpdate({ arrowAngle: value }) },
       shaft,
-      { id: "arrowHeadWidth", label: t("prop.arrowHeadWidth"), value: measures.headWidth, min: 0.2, max: maxArrowHeadWidth(width), step: 0.1, onChange: (value) => onUpdate({ arrowHeadWidth: value }) },
+      { id: "arrowHeadWidth", label: t("prop.arrowHeadWidth"), value: measures.headWidth, min: 0.2, max: maxArrowHeadWidth(width), typedMax: maxArrowHeadWidth(width), step: 0.1, onChange: (value) => onUpdate({ arrowHeadWidth: value }) },
       head,
       double,
       { type: "toggle", id: "arrowReverse", label: t("prop.arrowReverse"), value: measures.reverse, onChange: (value) => onUpdate({ arrowReverse: value }) },
@@ -5669,6 +5670,7 @@ function getShapePropertiesWithAppLimits(
           value: shape.hingeNutWidth ?? 0,
           min: 0,
           max: MAX_HINGE_NUT_WIDTH,
+          typedMax: MAX_HINGE_NUT_WIDTH,
           step: 0.1,
           // What it is now, and how deep the leaf lets the pocket go.
           hint: plan.nutDepth > 0
@@ -6047,7 +6049,7 @@ function getShapePropertiesWithAppLimits(
           onUpdate({ ...next, ...box, ...pivot });
         },
       },
-      { id: "latchWidth", label: t("lid.latchWidth"), value: plan.measures.width, min: MIN_LATCH_WIDTH, max: MAX_LATCH_WIDTH, step: 0.5, onChange: (value) => update({ latchWidth: value }) },
+      { id: "latchWidth", label: t("lid.latchWidth"), value: plan.measures.width, min: MIN_LATCH_WIDTH, max: MAX_LATCH_WIDTH, typedMax: MAX_LATCH_WIDTH, step: 0.5, onChange: (value) => update({ latchWidth: value }) },
       { id: "latchGrip", label: t("lid.latchGrip"), value: plan.measures.grip, min: MIN_LATCH_GRIP, max: MAX_LATCH_GRIP, step: 0.05, onChange: (value) => update({ latchGrip: value }) },
       {
         id: "latchSpacing",
@@ -7892,6 +7894,7 @@ function getShapePropertiesWithAppLimits(
           value: measures.beltWidth,
           min: MIN_PULLEY_BELT_WIDTH,
           max: MAX_PULLEY_BELT_WIDTH,
+          typedMax: MAX_PULLEY_BELT_WIDTH,
           step: 0.5,
           hint: t("inspector.pulleyBeltHint"),
           onChange: (value) => applyPulley({ pulleyBeltWidth: value }),
@@ -7935,6 +7938,7 @@ function getShapePropertiesWithAppLimits(
           value: measures.grooveWidth,
           min: MIN_PULLEY_GROOVE_WIDTH,
           max: MAX_PULLEY_GROOVE_WIDTH,
+          typedMax: MAX_PULLEY_GROOVE_WIDTH,
           step: 0.5,
           hint: t("inspector.pulleyGrooveWidthHint"),
           onChange: (value) => applyPulley({ pulleyGrooveWidth: value }),
@@ -8180,6 +8184,8 @@ function getShapePropertiesWithAppLimits(
         value: measures.width,
         min: MIN_BEARING_WIDTH,
         max: MAX_BEARING_WIDTH,
+        // Typed past its end it was stored as typed, while the body stops here.
+        typedMax: MAX_BEARING_WIDTH,
         step: 0.5,
         hint: t("inspector.bearingWidthHint"),
         onChange: (value) => applyBearing({ bearingWidth: value }),
@@ -9749,7 +9755,7 @@ export function ShapeInspector({
     setBrailleGradeError(null);
     if (nextGrade !== "grade2") {
       braillePendingGradeRef.current = null;
-      brailleOnUpdateRef.current(brailleSettingsPatch(current, { ...change, brailleGrade: "grade1", brailleCells: undefined }));
+      brailleOnUpdateRef.current(brailleSettingsPatch(current, { ...change, brailleGrade: nextGrade, brailleCells: undefined }));
       return;
     }
     const sync = translateBrailleGrade2Sync(nextText);
@@ -11794,20 +11800,26 @@ export const TagSideViewContext = createContext<((side: "front" | "back") => voi
 /**
  * Front | Back at the top of the name tag and the icon tag cards: the back has its own text (tagBack.ts). Back shows the
  * tag turned over in the 3D view (only the tag, in its place), and Front, or leaving the card, shows it as it is again. A
- * dot on Back says there is text on it.
+ * dot on Back says there is text on it. Once the tag can have no back text any more (undo brings its cable channel back, or
+ * curves its letters), the card and the 3D view return to the front: typing on would have taken the channel off.
  */
-function useTagSide() {
+function useTagSide(backAllowed = true) {
   const showSide = useContext(TagSideViewContext);
   const [side, setSide] = useState<"front" | "back">("front");
   const sideRef = useRef(side);
   sideRef.current = side;
   useEffect(() => () => { if (sideRef.current === "back") showSide?.("front"); }, [showSide]);
+  useEffect(() => {
+    if (backAllowed || sideRef.current === "front") return;
+    setSide("front");
+    showSide?.("front");
+  }, [backAllowed, showSide]);
   const choose = (next: "front" | "back") => {
     if (next === sideRef.current) return;
     setSide(next);
     showSide?.(next);
   };
-  return { side, choose };
+  return { side: backAllowed ? side : "front", choose };
 }
 
 function TagSideSwitch({ side, hasBack, backDisabled = false, onChange }: { side: "front" | "back"; hasBack: boolean; /** No back text now (a name tag's cable channel runs there, Discussion #2887). */ backDisabled?: boolean; onChange: (side: "front" | "back") => void }) {
@@ -12330,8 +12342,10 @@ function NameTagCard({
   onInteractionActiveChange?: (active: boolean) => void;
 }) {
   const [open, setOpen] = useState(true);
-  const tagSide = useTagSide();
   const { source, layers, keyring, keyring2 } = stack;
+  // Upright or curved letters keep a cable channel for later without cutting it (textLayerShapes): it is in nobody's way there.
+  const cableCut = Boolean(source.textCable && !source.textCurved && !source.textVertical);
+  const tagSide = useTagSide(!source.textCurved && (!cableCut || Boolean(stack.back)));
   const steps = useLayerStepsGuard(layerSteps);
   // Every change goes through the question; new colours only keep the layers' own changes and do not ask.
   const onLayerText = (patch: TextLayerPatch) => steps.guard(
@@ -12411,10 +12425,10 @@ function NameTagCard({
       {steps.dialog}
       {open ? (
         <div key={steps.resetKey} className="property-list text-layers-body name-tag-body" id={`name-tag-${shapeId}`}>
-          {source.textCurved ? null : <TagSideSwitch side={tagSide.side} hasBack={Boolean(stack.back)} backDisabled={Boolean(source.textCable)} onChange={tagSide.choose} />}
-          {source.textCable && !stack.back && !source.textCurved ? <p className="property-hint">{t("nameTag.cableBackNote")}</p> : null}
-          {tagSide.side === "back" && !source.textCurved ? (
-            <TagBackFields back={stack.back} layers={layers} flush={stack.flush} font={source.font} followsTag workspace={workspace} disabled={disabled} onChange={(back) => onLayerText({ back })} onInteractionActiveChange={onInteractionActiveChange} />
+          {source.textCurved ? null : <TagSideSwitch side={tagSide.side} hasBack={Boolean(stack.back)} backDisabled={cableCut} onChange={tagSide.choose} />}
+          {cableCut && !stack.back ? <p className="property-hint">{t("nameTag.cableBackNote")}</p> : null}
+          {tagSide.side === "back" ? (
+            <TagBackFields back={stack.back} layers={layers} flush={stack.flush} font={source.font} followsTag workspace={workspace} disabled={disabled} onChange={(back) => onLayerText({ back, ...(back && source.textCable ? { cable: null } : {}) })} onInteractionActiveChange={onInteractionActiveChange} />
           ) : (
             <>
               <ShapePropertyRows properties={properties} workspace={workspace} disabled={disabled} onInteractionActiveChange={onInteractionActiveChange} />
@@ -12850,7 +12864,7 @@ function EnergyChainTipText({ text }: { text: string }) {
       setOpenKey(null);
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.isComposing || event.keyCode === 229 || event.defaultPrevented || escapeWasHandled(event) || modalHoldsKeys()) return;
+      if (event.key !== "Escape" || event.isComposing || event.keyCode === 229 || event.defaultPrevented || escapeWasHandled(event) || editorKeysHeld()) return;
       event.preventDefault();
       markEscapeHandled(event);
       setOpenKey(null);
@@ -15541,8 +15555,9 @@ function shapePropertyDefaults(kind: WorkplaneShape["kind"], workspace: Workplan
 }
 
 /** Values a reset arrow does not belong to: they are not settings of the shape's look. */
-// The motor shaft and bearing size preset fill in their own rows, which reset themselves (Discussions #2436, #2894).
-const NO_RESET_PROPERTY_IDS = new Set(["color", "name", "boreShaft", "bearingPreset"]);
+// The motor shaft and bearing size preset fill in their own rows, which reset themselves (Discussions #2436, #2894), and so
+// does a drive's bit or key (#1052): its size stands right below it.
+const NO_RESET_PROPERTY_IDS = new Set(["color", "name", "boreShaft", "bearingPreset", "driveBit"]);
 
 /**
  * The rows of a Gridfinity bin put into groups (Discussion #2509): the basics (size, walls, floor, scoops) first, then the
@@ -15773,7 +15788,7 @@ export function SnapGridControl({
   useEffect(() => {
     if (!snapOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.isComposing || event.keyCode === 229 || event.defaultPrevented || escapeWasHandled(event) || modalHoldsKeys()) return;
+      if (event.key !== "Escape" || event.isComposing || event.keyCode === 229 || event.defaultPrevented || escapeWasHandled(event) || editorKeysHeld()) return;
       event.preventDefault();
       markEscapeHandled(event);
       onSnapOpenChange(false);

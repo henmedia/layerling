@@ -19,3 +19,13 @@ export function tapeReadoutStack(screenY: number, centreShown: boolean, lines: n
   const centre = readout && !readout.above ? { top: screenY + 28, above: false } : tapeReadoutPlacement(screenY, 1);
   return { centre, readout };
 }
+
+/**
+ * The middle of a readout from left to right: at the point, but the whole of it 8 px inside the view. One wider than the
+ * view stands in its middle; before either is measured (0) it stays at the point.
+ */
+export function tapeReadoutLeft(screenX: number, readoutWidth: number, viewWidth: number): number {
+  if (!(readoutWidth > 0) || !(viewWidth > 0)) return screenX;
+  const half = readoutWidth / 2 + 8;
+  return viewWidth < 2 * half ? viewWidth / 2 : Math.min(viewWidth - half, Math.max(half, screenX));
+}

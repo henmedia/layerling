@@ -282,7 +282,7 @@ Mehr dazu: [Druck prüfen](chapter:drucken#druck-pruefen)
 
 ### Wie importiere ich eine SVG richtig?
 
-Eine SVG kommt als Skizzenkörper herein, 4 mm hoch, und ihre Punkte lassen sich im Skizzenmodus ändern. Trage vor dem Import im Importfenster die Breite in Millimetern ein; ohne Zahl behält sie ihre eigene Größe. Umrisse, die sich selbst kreuzen, können kein Körper werden und werden ausgelassen und gezählt: Füge überlappende Stücke im Zeichenprogramm zusammen, schließe die Umrisse und importiere erneut. Lassen sich die Umrisse nicht zu einem exakten Körper bauen, kommt die SVG als Netz herein, und der Editor sagt es: Ein Netz hat keine Füllung zum Einstellen und kein {{ui:nameTag.makeLayers}}. Wandle Text vorher im Zeichenprogramm in Pfade um: Buchstaben, die Text geblieben sind, werden nicht gelesen.
+Eine SVG kommt als Skizzenkörper herein, 4 mm hoch, und ihre Punkte lassen sich im Skizzenmodus ändern. Trage vor dem Import im Importfenster die Breite in Millimetern ein; ohne Zahl behält sie ihre eigene Größe. Ein Umriss, der sich selbst kreuzt, kommt mit einer Lücke dort herein, wo er sich selbst überdeckt, wie die Mitte eines fünfzackigen Sterns, der in einem Zug gezeichnet ist; eine Form, die sich nicht zu einem Körper bauen lässt, wird ausgelassen und gezählt. Füge dann im Zeichenprogramm die Stücke zusammen, schließe die Umrisse und importiere erneut. Lassen sich die Umrisse nicht zu einem exakten Körper bauen, kommt die SVG als Netz herein, und der Editor sagt es: Ein Netz hat keine Füllung zum Einstellen und kein {{ui:nameTag.makeLayers}}. Wandle Text vorher im Zeichenprogramm in Pfade um: Buchstaben, die Text geblieben sind, werden nicht gelesen.
 
 Mehr dazu: [Importieren](chapter:dateien-und-speichern#importieren)
 
@@ -294,9 +294,9 @@ Mehr dazu: [Füllung und Silhouette](chapter:skizzen#fuellung-und-silhouette)
 
 ### Wie mache ich ein hohles importiertes Modell massiv?
 
-Ein Modell, das mit Wand und leerem Innenraum exportiert wurde, besteht aus zwei Oberflächen: der äußeren und der inneren Schale. Wähle es aus und klicke auf {{ui:inspector.separateParts}} (auch im Menü per Rechtsklick): Die innere Schale wird zu einem eigenen Körper. Wähle sie aus und lösche sie, dann bleibt die äußere Schale als massiver Körper übrig. Ein Schnitt ist nicht nötig.
+Ein Modell, das mit Wand und leerem Innenraum exportiert wurde, besteht aus zwei Oberflächen: der äußeren und der inneren Schale. Beide gehören zusammen, {{ui:inspector.separateParts}} nimmt sie deshalb nicht auseinander. Setze eine einfache Form, etwa einen Quader oder eine Kugel, so in das Modell, dass sie den ganzen leeren Innenraum überdeckt, ohne außen aus der Wand zu ragen, wähle beide aus und klicke auf {{ui:editor.tool.group}}: Dann ist das Modell massiv.
 
-Mehr dazu: [Teile trennen](chapter:koerper-und-aussparungen#teile-trennen)
+Mehr dazu: [Gruppieren](chapter:koerper-und-aussparungen#gruppieren)
 
 ## Verrunden und Fasen
 
@@ -422,13 +422,13 @@ Mehr dazu: [Gleiche Abstände](chapter:auswaehlen-und-anordnen#gleiche-abstaende
 
 ### Wie mache ich den Boden eines ausgehöhlten Körpers dicker als die Wände?
 
-{{ui:editor.tool.hollow}} gibt Wänden und Boden dieselbe Dicke. Höhle den Körper zuerst aus, wähle ihn dann aus und öffne {{ui:faceTool.title}} in der Gruppe {{ui:editor.section.mirrorPattern}}, klicke auf die Innenseite des Bodens, wähle {{ui:faceTool.direction.out}}, lass {{ui:faceTool.inset}} auf 0 und stelle {{ui:faceTool.depth}} auf die zusätzliche Dicke ein, zum Beispiel 2 mm für einen 4 mm dicken Boden unter 2 mm Wänden. Klicke dann auf {{ui:faceTool.apply}}. Die Außenmaße bleiben, wie sie sind.
+Schalte im Fenster {{ui:editor.tool.hollow}} die Option {{ui:shell.floorOwn}} ein und stelle {{ui:shell.floorThickness}} ein, zum Beispiel 4 mm unter 2 mm Wänden. Ist der Körper schon ausgehöhlt, wähle ihn aus und öffne {{ui:faceTool.title}} in der Gruppe {{ui:editor.section.mirrorPattern}}, klicke auf die Innenseite des Bodens, wähle {{ui:faceTool.direction.out}}, lass {{ui:faceTool.inset}} auf 0 und stelle {{ui:faceTool.depth}} auf die zusätzliche Dicke ein, zum Beispiel 2 mm für einen 4 mm dicken Boden unter 2 mm Wänden. Klicke dann auf {{ui:faceTool.apply}}. Die Außenmaße bleiben, wie sie sind.
 
 Mehr dazu: [Eine Fläche heraus- oder hineinziehen](chapter:auswaehlen-und-anordnen#eine-flaeche-heraus-oder-hineinziehen)
 
 ### Warum liegen die Kopien eines Kreismusters so weit auseinander?
 
-Ein Kreismuster dreht die Kopien um einen Mittelpunkt, und der Abstand des Teils zu diesem Mittelpunkt ist der Radius. Ohne gesetzten Drehpunkt ist der Mittelpunkt die Mitte der Platte, ein Teil abseits der Mitte bekommt also einen weiten Kreis. Für einen engen Ring setze {{ui:array.centerX}} und {{ui:array.centerY}} im Muster auf die eigene Position des Teils, oder klicke vor dem Öffnen des Musters mit {{ui:editor.tool.rotationPivot}} eine Fläche des Teils an.
+Ein Kreismuster dreht die Kopien um einen Mittelpunkt, und der Abstand des Teils zu diesem Mittelpunkt ist der Radius. Ohne gesetzten Drehpunkt ist der Mittelpunkt die Mitte der Platte, ein Teil abseits der Mitte bekommt also einen weiten Kreis. Für einen engen Ring setze {{ui:array.centerX}} und {{ui:array.centerY}} im Muster auf einen Punkt neben dem Teil, so weit von ihm entfernt, wie der Radius des Rings sein soll, oder klicke vor dem Öffnen des Musters mit {{ui:editor.tool.rotationPivot}} eine Fläche nahe diesem Punkt an.
 
 Mehr dazu: [Muster: Reihe und Kreis](chapter:auswaehlen-und-anordnen#muster-reihe-und-kreis)
 
@@ -458,7 +458,7 @@ Mehr dazu: [Die Objektliste](chapter:auswaehlen-und-anordnen#die-objektliste)
 
 ### Wie tippe ich eine Einheit oder Prozent in ein Maßfeld ein?
 
-Jedes Längenfeld versteht eine Einheit hinter der Zahl (`mm`, `cm`, `m`, `in` oder `"`, `ft` oder `'`, `stud`) und rechnet sie in die Einheit des Feldes um – auch mit Zollbrüchen (`1 5/8 in`), mehreren Einheiten (`1 ft 2 in`) und in Summen (`1 in + 3 mm`). Eine Prozentzahl gilt vom aktuellen Wert: `50%` halbiert ihn, `110%` schlägt ein Zehntel drauf, auch `(40+10)%` geht. Eine Summe mit Prozentzeichen wie `10+10%` bleibt ungelesen, weil sie 10,1 oder 11 meinen könnte – tippe stattdessen `110%` oder `10*1.1`.
+Jedes Längenfeld versteht eine Einheit hinter der Zahl (`mm`, `cm`, `m`, `in` oder `"`, `ft` oder `'`, `stud`) und rechnet sie in die Einheit des Feldes um – auch mit Zollbrüchen (`1 5/8 in`), mehreren Einheiten (`1 ft 2 in`) und in Summen (`1 in + 3 mm`). Bei Breite, Länge, Höhe und Durchmesser gilt eine Prozentzahl vom aktuellen Wert: `50%` halbiert ihn, `110%` schlägt ein Zehntel drauf, auch `(40+10)%` geht. Eine Summe mit Prozentzeichen wie `10+10%` bleibt ungelesen, weil sie 10,1 oder 11 meinen könnte – tippe stattdessen `110%` oder `10*1.1`.
 
 Mehr dazu: [Formen](chapter:formen#die-einstellungen-der-form)
 

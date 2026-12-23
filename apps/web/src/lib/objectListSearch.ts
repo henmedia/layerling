@@ -1,17 +1,18 @@
+import { foldTyped } from "@/lib/commandSearch";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /** The words a shape is found by: its shown name and its kind label, both in the interface language. */
 export type ObjectListLabels = (shape: WorkplaneShape) => string[];
 
-/** The search text as it is matched: trimmed and lower-case; empty means no search. */
+/** The search text as it is matched: trimmed, lower-case and folded as every search is; empty means no search. */
 export function normalizeObjectListQuery(text: string): string {
-  return text.trim().toLowerCase();
+  return foldTyped(text.trim().toLowerCase());
 }
 
 /** True when the shape itself matches - its labels or its internal kind contain the query. */
 export function shapeMatchesSearch(shape: WorkplaneShape, query: string, labels: ObjectListLabels): boolean {
   if (!query) return true;
-  return [...labels(shape), shape.kind].some((word) => word.toLowerCase().includes(query));
+  return [...labels(shape), shape.kind].some((word) => foldTyped(word.toLowerCase()).includes(query));
 }
 
 /** True when a part at any depth inside the group matches; never for an empty query. */

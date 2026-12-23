@@ -282,7 +282,7 @@ Mai mult: [Verificarea printării](chapter:printing#checking-the-print)
 
 ### Cum import corect un SVG?
 
-Un SVG intră ca un corp de schiță, înalt de 4 mm, iar punctele lui pot fi modificate în modul schiță. Scrie lățimea în milimetri în fereastra de import înainte de a importa; fără un număr, își păstrează propria dimensiune. Conturile care se intersectează cu ele însele nu pot deveni un corp solid, sunt lăsate deoparte și numărate: unește piesele care se suprapun și închide conturile în programul de desen, apoi importă din nou. Conturile care nu se construiesc într-un corp exact aduc SVG-ul ca plasă, iar editorul spune asta: o plasă nu are setări de umplere și nici {{ui:nameTag.makeLayers}}. Transformă mai întâi textul în trasee în programul de desen: literele rămase text nu sunt citite.
+Un SVG intră ca un corp de schiță, înalt de 4 mm, iar punctele lui pot fi modificate în modul schiță. Scrie lățimea în milimetri în fereastra de import înainte de a importa; fără un număr, își păstrează propria dimensiune. Un contur care se intersectează cu el însuși intră cu un gol acolo unde se acoperă pe sine, ca mijlocul unei stele în cinci colțuri desenate dintr-o singură linie; o formă din care nu se poate construi un corp solid este lăsată deoparte și numărată. Atunci unește piesele și închide contururile în programul de desen, apoi importă din nou. Contururile care nu se construiesc într-un corp exact aduc SVG-ul ca plasă, iar editorul spune asta: o plasă nu are setări de umplere și nici {{ui:nameTag.makeLayers}}. Transformă mai întâi textul în trasee în programul de desen: literele rămase text nu sunt citite.
 
 Mai mult: [Importul](chapter:files-and-saving#importing)
 
@@ -294,9 +294,9 @@ Mai mult: [Umplere și siluetă](chapter:sketches#fill-and-silhouette)
 
 ### Cum fac plin un model importat gol pe dinăuntru?
 
-Un model exportat cu perete și interior gol are două suprafețe: învelișul exterior și cel interior. Selectează-l și fă clic pe {{ui:inspector.separateParts}} (se găsește și în meniul de la clic dreapta): învelișul interior devine un corp separat. Selectează-l și șterge-l, iar învelișul exterior rămâne ca un corp plin. Nu este nevoie de nicio tăietură.
+Un model exportat cu perete și interior gol are două suprafețe: învelișul exterior și cel interior. Ele formează un întreg, așa că {{ui:inspector.separateParts}} nu le desparte. Pune în model o formă simplă, de exemplu o cutie sau o sferă, astfel încât să acopere tot golul din interior fără să iasă din perete, selectează-le pe amândouă și fă clic pe {{ui:editor.tool.group}}: modelul este atunci plin.
 
-Mai mult: [Separarea pieselor](chapter:solids-and-holes#separarea-pieselor)
+Mai mult: [Gruparea](chapter:solids-and-holes#gruparea)
 
 ## Rotunjiri și teșituri
 
@@ -422,13 +422,13 @@ Mai mult: [Goluri egale](chapter:select-and-arrange#equal-gaps)
 
 ### Cum fac fundul unui corp scobit mai gros decât pereții lui?
 
-{{ui:editor.tool.hollow}} dă pereților și fundului aceeași grosime. Scobește mai întâi corpul, apoi selectează-l și deschide {{ui:faceTool.title}} din grupul {{ui:editor.section.mirrorPattern}}, fă clic pe interiorul fundului, alege {{ui:faceTool.direction.out}}, lasă {{ui:faceTool.inset}} la 0 și stabilește {{ui:faceTool.depth}} la grosimea suplimentară, de exemplu 2 mm pentru un fund de 4 mm sub pereți de 2 mm. Apoi fă clic pe {{ui:faceTool.apply}}. Dimensiunea exterioară rămâne neschimbată.
+În fereastra {{ui:editor.tool.hollow}} activează {{ui:shell.floorOwn}} și stabilește {{ui:shell.floorThickness}}, de exemplu 4 mm sub pereți de 2 mm. Când corpul este deja gol în interior, selectează-l și deschide {{ui:faceTool.title}} din grupul {{ui:editor.section.mirrorPattern}}, fă clic pe interiorul fundului, alege {{ui:faceTool.direction.out}}, lasă {{ui:faceTool.inset}} la 0 și stabilește {{ui:faceTool.depth}} la grosimea suplimentară, de exemplu 2 mm pentru un fund de 4 mm sub pereți de 2 mm. Apoi fă clic pe {{ui:faceTool.apply}}. Dimensiunea exterioară rămâne neschimbată.
 
 Mai mult: [Împingerea unei fețe în afară sau înăuntru](chapter:select-and-arrange#pushing-a-face-out-or-in)
 
 ### De ce sunt copiile unui model circular atât de departe una de alta?
 
-Un model circular rotește copiile în jurul unui centru, iar distanța piesei față de acest centru este raza. Dacă nu setezi un pivot de rotație, centrul este mijlocul plăcii. O piesă aflată departe de mijloc primește de aceea un cerc mare. Pentru un inel strâns setează {{ui:array.centerX}} și {{ui:array.centerY}} ale modelului la poziția piesei însăși sau fă clic pe o față a piesei cu {{ui:editor.tool.rotationPivot}} înainte de a deschide modelul.
+Un model circular rotește copiile în jurul unui centru, iar distanța piesei față de acest centru este raza. Dacă nu setezi un pivot de rotație, centrul este mijlocul plăcii. O piesă aflată departe de mijloc primește de aceea un cerc mare. Pentru un inel strâns setează {{ui:array.centerX}} și {{ui:array.centerY}} ale modelului la un punct de lângă piesă, la o distanță de ea egală cu raza dorită a inelului, sau fă clic pe o față din apropierea acelui punct cu {{ui:editor.tool.rotationPivot}} înainte de a deschide modelul.
 
 Mai mult: [Modele repetate: rând și cerc](chapter:select-and-arrange#modele-repetate-rand-si-cerc)
 
@@ -458,7 +458,7 @@ Mai mult: [Lista de obiecte](chapter:select-and-arrange#the-object-list)
 
 ### Cum introduc o unitate sau un procent într-un câmp de dimensiune?
 
-Orice câmp de lungime acceptă o unitate după număr (`mm`, `cm`, `m`, `in` sau `"`, `ft` sau `'`, `stud`) și o convertește în unitatea câmpului — inclusiv fracții de inch (`1 5/8 in`), mai multe unități (`1 ft 2 in`) și sume (`1 in + 3 mm`). Un procent se aplică valorii curente: `50%` o înjumătățește, `110%` adaugă o zecime și `(40+10)%` funcționează la fel. O sumă cu semnul procent precum `10+10%` rămâne necitită deoarece poate însemna 10,1 sau 11 — tastează `110%` sau `10*1.1`.
+Orice câmp de lungime acceptă o unitate după număr (`mm`, `cm`, `m`, `in` sau `"`, `ft` sau `'`, `stud`) și o convertește în unitatea câmpului — inclusiv fracții de inch (`1 5/8 in`), mai multe unități (`1 ft 2 in`) și sume (`1 in + 3 mm`). La lățime, lungime, înălțime și diametru, un procent se aplică valorii curente: `50%` o înjumătățește, `110%` adaugă o zecime și `(40+10)%` funcționează la fel. O sumă cu semnul procent precum `10+10%` rămâne necitită deoarece poate însemna 10,1 sau 11 — tastează `110%` sau `10*1.1`.
 
 Mai mult: [Forme](chapter:shapes#setarile-formei)
 

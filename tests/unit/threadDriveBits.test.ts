@@ -129,7 +129,9 @@ describe("bits and keys for a screw's drive", () => {
   it("gives an AI the same Torx sizes as the list", () => {
     const text = readFileSync(resolve(__dirname, "../../scripts/layerling-mcp-tools.mjs"), "utf8").match(/Torx with that room: ([^.]*(?:\.\d+[^.]*)*) mm\./)![1];
     const named = [...text.matchAll(/(T\d+) ([\d.]+)/g)];
-    expect(named.length).toBe(7);
+    // T50 and T80 get more than the 0.2 mm of the rule beside it, so an AI has to be told theirs (GP33, package 18).
+    const byRule = THREAD_DRIVE_BITS.torx.filter((bit) => Math.abs(threadDriveSizeForBit(bit) - bit.size - 0.2) < 1e-9).map((bit) => bit.id);
+    expect(THREAD_DRIVE_BITS.torx.map((bit) => bit.id).filter((id) => !byRule.includes(id) && !named.some((entry) => entry[1] === id))).toEqual([]);
     for (const [, id, size] of named) expect(threadDriveSizeForBit(THREAD_DRIVE_BITS.torx.find((bit) => bit.id === id)!), id).toBeCloseTo(Number(size), 9);
   });
 

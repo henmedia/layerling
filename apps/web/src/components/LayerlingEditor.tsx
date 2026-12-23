@@ -119,11 +119,11 @@ import type { EnergyChainSettings } from "@/types/layerling";
 import { FOLDING_HANDLE_DEFAULTS, FOLDING_HANDLE_LIMITS, FOLDING_HANDLE_MOUNTS, normalizeFoldingHandleSettings, type FoldingHandleSettings } from "@/lib/foldingHandle";
 import { DEFAULT_FAN, FAN_ORDER, MAX_FAN_CLEARANCE, MAX_FAN_REACH, type FanSettings, type FanType } from "@/lib/fans";
 import { changedPortOfScrewHoleGroup, portOfScrewHoleGroup, portWithScrewHolesGroup } from "@/lib/editorPortScrewHoles";
-import { isUChannel, newUChannelLid, uChannelLidOf, uChannelLidPlay, withoutShapesAndTheirLids, withUChannelLidFollowing, withUChannelLidsFollowing } from "@/lib/bentTubeLid";
+import { isUChannel, newUChannelLid, uChannelLidOf, uChannelLidPlay, withTheirLids, withoutShapesAndTheirLids, withUChannelLidFollowing, withUChannelLidsFollowing } from "@/lib/bentTubeLid";
 import { DEFAULT_SBC_BOARD, MAX_SBC_BUTTON_REACH, MAX_SBC_CLEARANCE, MAX_SBC_REACH, MAX_SBC_UP_REACH, MIN_SBC_UP_REACH, SBC_BOARD_ORDER, type SbcBoardSettings, type SbcBoardType } from "@/lib/sbcBoards";
 import { DEFAULT_QR_WIDTH, MAX_QR_HEIGHT, MAX_QR_WIDTH, MIN_QR_ENGRAVED_PLATE_THICKNESS, MIN_QR_HEIGHT, MIN_QR_WIDTH, QR_BYTE_CAPACITY, QR_ERROR_CORRECTIONS, QR_STYLES, normalizeQrSettings, qrByteLength, qrMatrix, qrModuleSize, qrModuleTooSmall, qrTextFits, type QrCodeSettings, type QrErrorCorrection, type QrStyle } from "@/lib/qrCode";
 import { iconSourceFromFile, PICTURE_FILE_ACCEPT, picturePixels, type IconSource } from "@/lib/pictureIcon";
-import { loadedManifoldRuntime, manifoldRevision, onManifoldReady } from "@/lib/manifoldHandle";
+import { forgetManifoldRuntime, loadedManifoldRuntime, manifoldRevision, onManifoldReady } from "@/lib/manifoldHandle";
 import { canApplySketchCornerTreatment } from "@/lib/sketchFilletChamfer";
 import { SKETCH_POLYGON_DEFAULT_SIDES, SKETCH_STAR_DEFAULT_INNER_PERCENT, sketchPrimitiveGeometry, sketchPrimitiveStartSize } from "@/lib/sketchPrimitives";
 import { cloneSketchProfile, orderedSketchPaths, sketchWithPointMode, sketchWithSplitPoints, withSmoothHandlesAfterRemoval, withSmoothSketchHandles } from "@/lib/sketchSmoothHandles";
@@ -161,7 +161,7 @@ import { buildSupportRib, normalizeSupportRib, readSupportRibSettings, supportRi
 import { normalizeStencilBridgeTool, readStencilBridgeToolSettings, stencilBridgeBase, stencilBridgeBoxes, stencilBridgeLevels, stencilBridgePlan, writeStencilBridgeToolSettings, STENCIL_BRIDGE_POSITIONS, type StencilBridgePlan, type StencilBridgePosition, type StencilBridgeToolSettings } from "@/lib/stencilBridgeTool";
 import { faceToolBodies, faceToolBody } from "@/lib/faceToolBody";
 import { DEFAULT_HOLE_PATTERN, HOLE_PATTERN_MAX_HOLES, HOLE_PATTERN_MAX_PER_ROW, HOLE_PATTERN_MAX_SEED, holeCenterApplies, holeCenterTakesOwnSize, holeTiltRadians, normalizeHolePattern, type HolePatternSettings } from "@/lib/holePattern";
-import { holePatternCustomFootprint, holePatternScrewPatch, holePatternScrewSizes, holePatternShapes, isRoundWallFace, readHolePatternFace, readPerforableFace, type HolePatternFace, type HolePatternPlan, type PerforableFace } from "@/lib/holePatternShapes";
+import { holePatternCustomFootprint, holePatternScrewPatch, holePatternScrewSizes, holePatternShapes, isRoundWallFace, normalizeHolePatternOn, readHolePatternFace, readPerforableFace, type HolePatternFace, type HolePatternPlan, type PerforableFace } from "@/lib/holePatternShapes";
 import { honeycombReplacementParts } from "@/lib/honeycombMigration";
 import { groupNeedsThreadRecut, threadRecutGroup } from "@/lib/groupThreadRecut";
 import { groupsStretchedInstead, groupsToKeepParts, keptPartsGroup } from "@/lib/groupKeepParts";
@@ -372,8 +372,8 @@ import { setWheelSettings } from "@/lib/wheelValueStep";
 import { installWheelForNumberFields } from "@/lib/wheelAnyField";
 import { tightBendShown } from "@/lib/cadTightBends";
 import { angleAtVertex, angleBetweenFaces, anglesAgainstAxes, formatAxisAngles, formatFaceAngles, formatProtractorAngle } from "@/lib/protractor";
-import { joinWrapBounds, meshWrapBounds, wrapMeshAroundCylinder, type CylinderWrapBounds, type CylinderWrapError } from "@/lib/cylinderWrap";
-import { solidWrapBender } from "@/lib/cylinderWrapSolid";
+import { joinWrapBounds, meshWrapBounds, type CylinderWrapBounds, type CylinderWrapError } from "@/lib/cylinderWrap";
+import { wrapMeshWithKernel } from "@/lib/cylinderWrapSolid";
 import { canTakeAnyRotationAsZero, canTakeGroupRotationAsZero, frameAlignedToFace, groupAlignedToFrame, groupPartsForAlignedFrame, groupPartsForRotationAsZero, groupTakenAsZero, notesOnNewFrame, rotationTakenAsZero, shapeAlignedToFrame, type AlignedFrame } from "@/lib/rotationZero";
 import { normalizeSurfaceTexture, SURFACE_TEXTURE_AXES, SURFACE_TEXTURE_CAP_EDGES, SURFACE_TEXTURE_CAP_STYLES, SURFACE_TEXTURE_CARBON_WEAVES, SURFACE_TEXTURE_BARK_TYPES, SURFACE_TEXTURE_BRICK_BONDS, SURFACE_TEXTURE_SIDING_BOARDS, SURFACE_TEXTURE_ROOF_TYPES, SURFACE_TEXTURE_TIMBER_BRACINGS, SURFACE_TEXTURE_BUMP_GRIDS, SURFACE_TEXTURE_TOPO_STYLES, SURFACE_TEXTURE_CRACK_STARTS, SURFACE_TEXTURE_CRACK_STYLES, SURFACE_TEXTURE_DETAILS, SURFACE_TEXTURE_DIRECTIONS, SURFACE_TEXTURE_IMAGES, SURFACE_TEXTURE_LIMITS, SURFACE_TEXTURE_PATTERNS, SURFACE_TEXTURE_PROFILES, SURFACE_TEXTURE_PROJECTIONS, SURFACE_TEXTURE_TILINGS, SURFACE_TEXTURE_FACE_NAMES, normalizeSurfaceTextureFaces, normalizeSurfaceTextureRegion, SURFACE_TEXTURE_MAX_REGION_POINTS, surfaceTextureFacePick, surfaceTexturePickedFaceIds, surfaceTextureRegionFromLasso, toggleSurfaceTexturePickedFace, type SurfaceTextureFace, type SurfaceTextureFacePick, type SurfaceTextureRegion, SURFACE_TEXTURE_WOOD_CUTS, SURFACE_TEXTURE_WOOD_TYPES, type SurfaceTextureMask, type SurfaceTextureSettings } from "@/lib/surfaceTexture";
 import { normalizeSurfaceTextureOwnImage, SURFACE_TEXTURE_OWN_IMAGE_SIZE } from "@/lib/surfaceTextureImages";
@@ -445,7 +445,7 @@ import { parseMcpSketchProfile } from "@/lib/mcpSketchProfile";
 import { DRAWING_PRINT_PAPERS, drawingInfoFor, drawingPrintPaper, normalizeDrawingDimensions, type DrawingInfo, type DrawingPrintPaper } from "@/lib/drawingInfo";
 import { drawingLabelsInLanguage } from "@/lib/drawingLabels";
 import { DEFAULT_TEXT_BLOCK_GAP, offersTextBlock, TEXT_BLOCK_ALIGNS, textBlockFor, textBlockLines, type TextBlockAlign, type TextBlockOptions } from "@/lib/textBlock";
-import { offersTextLayers, textLayerStack, layeredTextShape, nameTagSource, nameTagsFor, offersIconLayers, iconLayerStack, iconTagArea, layeredIconShape, iconTagCopies, svgIconArea, iconTagFromSvg, recoloredTagLayers, keyringTabShape, keyringTabTag, keyringTabAt, keyringTabPlace, textFreeKeyring, textFreeKeyringPlace, iconFreeKeyring, iconFreeKeyringPlace } from "@/lib/editorTextTags";
+import { offersTextLayers, textLayerStack, layeredTextShape, nameTagSource, nameTagsFor, tagSourceForBack, offersIconLayers, iconLayerStack, iconTagArea, layeredIconShape, iconTagCopies, svgIconArea, iconTagFromSvg, recoloredTagLayers, keyringTabShape, keyringTabTag, keyringTabAt, keyringTabPlace, textFreeKeyring, textFreeKeyringPlace, iconFreeKeyring, iconFreeKeyringPlace } from "@/lib/editorTextTags";
 import { groupLinksOf, groupMarksOf } from "@/lib/groupMarks";
 import { blocksToolEnter, editorEditKeysHeld, editorKeysHeld, isNonTextControl, isTypingTarget, keepAltFromBrowser } from "@/lib/editorKeyTargets";
 import { isFocusModeKey, useFocusMode } from "@/lib/focusMode";
@@ -2850,8 +2850,12 @@ function meshComponentShape(source: WorkplaneShape, mesh: MeshData, faceIndices:
  * The wall sits where the body lay, so nothing jumps across the plate.
  */
 function cylinderWrappedShape(shape: WorkplaneShape, requestedDiameter: number, inward: boolean, fullCircle = false, standing = false, mesh = meshForShape(shape), frame?: CylinderWrapBounds): WorkplaneShape | CylinderWrapError {
-  const runtime = loadedManifoldRuntime();
-  const result = wrapMeshAroundCylinder({ vertices: mesh.vertices, faces: mesh.faces }, { diameter: requestedDiameter, inward, fullCircle, standing, frame }, runtime ? solidWrapBender(runtime) : undefined);
+  const result = wrapMeshWithKernel({ vertices: mesh.vertices, faces: mesh.faces }, { diameter: requestedDiameter, inward, fullCircle, standing, frame }, loadedManifoldRuntime(), () => {
+    // A fresh kernel for all that comes after.
+    forgetManifoldRuntime();
+    resetManifoldRuntime();
+    void getManifoldRuntime().catch(() => resetManifoldRuntime());
+  });
   if ("error" in result) return result.error;
   // Once around (Discussion #2383), the diameter comes from the body's length.
   const diameter = result.diameter;
@@ -2896,12 +2900,12 @@ function cylinderWrappedShape(shape: WorkplaneShape, requestedDiameter: number, 
  * them, so the colour layers of a lithophane stay stacked and the letters of a sign stay in line. Each stays a body of
  * its own, with its colour. One that cannot be wrapped and nothing is.
  */
-function cylinderWrappedShapes(shapes: readonly WorkplaneShape[], requestedDiameter: number, inward: boolean, fullCircle = false, standing = false): WorkplaneShape[] | CylinderWrapError {
+export function cylinderWrappedShapes(shapes: readonly WorkplaneShape[], requestedDiameter: number, inward: boolean, fullCircle = false, standing = false, built?: ReadonlyMap<WorkplaneShape, MeshData>): WorkplaneShape[] | CylinderWrapError {
+  const meshes = shapes.map((shape) => built?.get(shape) ?? meshForShape(shape));
   if (shapes.length === 1) {
-    const wrapped = cylinderWrappedShape(shapes[0], requestedDiameter, inward, fullCircle, standing);
+    const wrapped = cylinderWrappedShape(shapes[0], requestedDiameter, inward, fullCircle, standing, meshes[0]);
     return typeof wrapped === "string" ? wrapped : [wrapped];
   }
-  const meshes = shapes.map((shape) => meshForShape(shape));
   const boxes = meshes.map((mesh) => meshWrapBounds(mesh));
   if (boxes.some((box) => !box)) return "empty";
   const frame = joinWrapBounds(boxes as CylinderWrapBounds[]);
@@ -2917,6 +2921,18 @@ function cylinderWrappedShapes(shapes: readonly WorkplaneShape[], requestedDiame
 
 /** From this many triangles on, wrapping takes long enough to say so first. */
 const WRAP_NOTICE_TRIANGLES = 20_000;
+
+/** The triangles of the bodies to wrap, and the meshes built to count them: a group takes seconds, so it is wrapped from that one. */
+export function trianglesToWrap(shapes: readonly WorkplaneShape[]) {
+  const built = new Map<WorkplaneShape, MeshData>();
+  let triangles = 0;
+  for (const shape of shapes) {
+    const known = shape.importedMesh?.triangleCount;
+    if (known === undefined) built.set(shape, meshForShape(shape));
+    triangles += known ?? built.get(shape)?.faces.length ?? 0;
+  }
+  return { triangles, built };
+}
 
 function canWrapAroundCylinder(shape: WorkplaneShape | null | undefined) {
   // A shape that is wrapped already is a mesh of the wrapped thing: wrapping that again gave nonsense (#329).
@@ -3799,6 +3815,7 @@ export function LayerlingEditor({
   onProjectShapesChange,
   onProjectSnapshot,
   isProjectThumbnailMissing,
+  openedMessage,
   projectSaveFailure,
   projectUnsaved,
   onProjectWorkspaceChange,
@@ -3860,6 +3877,8 @@ export function LayerlingEditor({
   onProjectSnapshot?: (snapshot: { image: string; projectId: string; shapes: number }, signal?: AbortSignal) => Promise<void> | void;
   /** Whether the design's card has no picture; the editor then takes one once the design is open. */
   isProjectThumbnailMissing?: (projectId: string) => Promise<boolean>;
+  /** What the import that opened this design left out or has to say, from the start page. */
+  openedMessage?: { projectId: string; text: string; wrong: boolean } | null;
   /** The last failed autosave, so the editor can say so; `at` makes a repeat failure show again. */
   projectSaveFailure?: { message: string; at: number; historyTrimmed?: boolean } | null;
   /** Why the newest state of this design could not be stored, while it could not (#1652): a note stays up until a save gets through. */
@@ -4472,6 +4491,8 @@ export function LayerlingEditor({
   const projectAssetsRef = useRef(projectAssets);
   /** The imported files a state of this design has named so far (projectAssetPruning.ts). */
   const namedProjectAssetsRef = useRef(new Set<string>());
+  // Written where the files change, together with the state. An effect after the drawing wrote it once more, with the list just
+  // drawn: a file added over MCP meanwhile was missing from it for a moment, and from a save or a change made in that moment.
   const projectAttachmentsRef = useRef(projectAttachments);
   const selectedIdsRef = useRef(selectedIds);
   const workspaceSettingsRef = useRef(workspaceSettings);
@@ -4622,10 +4643,11 @@ export function LayerlingEditor({
   useEffect(() => {
     if (viewMode.mode !== "presentation") setTurntable(false);
   }, [viewMode.mode]);
+  const turntableIds = () => (buildPlates.count > 1 ? shapesOnPlate(workspaceSettingsRef.current, shapesRef.current, buildPlates.active).map((shape) => shape.id) : undefined);
   useEffect(() => {
     if (!turntable) return;
     // With several build plates the turn goes round the current one's parts, not all of them (#2974).
-    window.layerlingTurntable?.(true, buildPlates.count > 1 ? shapesOnPlate(workspaceSettingsRef.current, shapesRef.current, buildPlates.active).map((shape) => shape.id) : undefined);
+    window.layerlingTurntable?.(true, turntableIds());
     return () => {
       window.layerlingTurntable?.(false);
     };
@@ -5189,10 +5211,6 @@ export function LayerlingEditor({
   useEffect(() => {
     projectAssetsRef.current = projectAssets;
   }, [projectAssets]);
-
-  useEffect(() => {
-    projectAttachmentsRef.current = projectAttachments;
-  }, [projectAttachments]);
 
   useEffect(() => {
     selectedIdsRef.current = selectedIds;
@@ -7074,6 +7092,18 @@ export function LayerlingEditor({
     setNotice,
   });
   const { ontoActivePlate, showPlates } = buildPlates;
+  // Another build plate while the presentation turns (a double click on it, the AI): on round that one's parts. A moment
+  // later, as choosing a plate also turns the view to it (useBuildPlates).
+  const turntablePlateRef = useRef(buildPlates.active);
+  useEffect(() => {
+    if (turntablePlateRef.current === buildPlates.active) return;
+    turntablePlateRef.current = buildPlates.active;
+    if (!turntable) return;
+    const timer = window.setTimeout(() => {
+      if (turntableRef.current) window.layerlingTurntable?.(true, turntableIds());
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [buildPlates.active, turntable]);
   // How many plates a split of the selected baseplate can still give pieces of their own (Discussion #2242). The plate's
   // own keys and clips do not count: the split replaces them. None while a group is open: its parts stay together.
   const gridfinityFreePlates = useMemo(() => {
@@ -9191,6 +9221,18 @@ export function LayerlingEditor({
     }, 900);
     return () => window.clearTimeout(timer);
   }, [editorLanguage, projectId, setNotice, shapes]);
+
+  // Files opened on the start page, one of them refused: said here, as the start page is hidden by then. Once, and as
+  // above only when the design has settled: taking it over clears the message line.
+  const openedMessageSaidRef = useRef<typeof openedMessage>(null);
+  useEffect(() => {
+    if (!openedMessage || openedMessage.projectId !== projectId || openedMessageSaidRef.current === openedMessage) return;
+    const timer = window.setTimeout(() => {
+      openedMessageSaidRef.current = openedMessage;
+      setNotice(openedMessage.text, openedMessage.wrong ? "stay" : true);
+    }, 900);
+    return () => window.clearTimeout(timer);
+  }, [editorLanguage, openedMessage, projectId, setNotice, shapes]);
 
   useEffect(() => {
     if (!projectId || !onProjectShapesChange) {
@@ -15607,18 +15649,20 @@ export function LayerlingEditor({
       return;
     }
     if (refuseBodyLockedSelection()) return;
-    const selected = new Set(selectedIds);
+    // A U channel's lid goes along, as Delete takes it, and comes back with its channel when pasted.
+    const taken = withTheirLids(shapes, new Set(selectedIds));
+    const gone = new Set(taken);
     const copiedAt = Date.now();
     clipboardCopiedAtRef.current = copiedAt;
-    const copied = shapesOntoFirstPlate(workspaceSettingsRef.current, selectedShapes);
+    const copied = shapesOntoFirstPlate(workspaceSettingsRef.current, taken);
     setClipboard(copied);
     writeSharedClipboard(copied, copiedAt);
     commitShapes(
-      shapes.filter((shape) => !selected.has(shape.id)),
+      shapes.filter((shape) => !gone.has(shape)),
       [],
-      tPlural(selectedShapes.length, "status.cutOne", "status.cutMany"),
+      tPlural(taken.length, "status.cutOne", "status.cutMany"),
     );
-  }, [refuseLockedSelection, commitShapes, hasSelection, selectedIds, selectedShapes, shapes, refuseBodyLockedSelection]);
+  }, [refuseLockedSelection, commitShapes, hasSelection, selectedIds, shapes, refuseBodyLockedSelection]);
 
   const raiseSelected = useCallback(
     (delta: number, live = false, alongShape = false) => {
@@ -16474,7 +16518,8 @@ export function LayerlingEditor({
     setHolePatternTool((current) => {
       if (!current || current.sourceId !== source.id || current.step !== "pick") return current;
       // A ring along the edge is a flat face's arrangement; round a wall the holes are spread staggered instead.
-      const settings = round && (current.settings.arrangement === "perimeter" || current.settings.arrangement === "corners") ? normalizeHolePattern({ ...current.settings, arrangement: "staggered" }) : current.settings;
+      const ring = round && (current.settings.arrangement === "perimeter" || current.settings.arrangement === "corners");
+      const settings = normalizeHolePatternOn(read.face, ring ? { ...current.settings, arrangement: "staggered" } : current.settings);
       holePatternSettingsRef.current = settings;
       return { ...current, step: "ready", face: read.face, fingerprint, settings };
     });
@@ -16498,7 +16543,7 @@ export function LayerlingEditor({
       const start = longForm
         ? (patch.form === "slot" ? { size: 12, height: 5, spacing: Math.max(current.settings.spacing, 15) } : { size: 10, height: 5, spacing: Math.max(current.settings.spacing, 13) })
         : {};
-      const settings = normalizeHolePattern({ ...current.settings, ...start, ...patch });
+      const settings = normalizeHolePatternOn(current.face, { ...current.settings, ...start, ...patch });
       holePatternSettingsRef.current = settings;
       return { ...current, settings };
     });
@@ -19724,7 +19769,8 @@ export function LayerlingEditor({
     // A second click while the notice below is drawn: the first one is on its way.
     if (wrapPendingRef.current) return;
     // Fine meshes take seconds, with the page standing still: say so first, and let that be drawn (Discussion #2976).
-    if (selectedShapes.reduce((sum, shape) => sum + (shape.importedMesh?.triangleCount ?? meshForShape(shape).faces.length), 0) > WRAP_NOTICE_TRIANGLES) {
+    const { triangles, built } = trianglesToWrap(selectedShapes);
+    if (triangles > WRAP_NOTICE_TRIANGLES) {
       setNotice(t("status.wrapping"), true);
       wrapPendingRef.current = true;
       await new Promise((resolve) => window.setTimeout(resolve, 60));
@@ -19736,7 +19782,7 @@ export function LayerlingEditor({
         return;
       }
     }
-    const wrapped = cylinderWrappedShapes(selectedShapes, diameter, inward, fullCircle, standing);
+    const wrapped = cylinderWrappedShapes(selectedShapes, diameter, inward, fullCircle, standing, built);
     if (typeof wrapped === "string") {
       setNotice(cylinderWrapErrorText(wrapped, selectedShapes, diameter));
       return;
@@ -23585,7 +23631,7 @@ export function LayerlingEditor({
         const depth = mcpOptionalNumber(params.depth);
         const size = mcpNumber(params.size, screw?.size ?? DEFAULT_HOLE_PATTERN.size);
         const count = mcpOptionalNumber(params.count);
-        const settings = normalizeHolePattern({
+        const askedSettings: Partial<HolePatternSettings> = {
           form,
           arrangement,
           size,
@@ -23616,16 +23662,16 @@ export function LayerlingEditor({
           ...(arrangement === "random" ? { randomCount: count, randomSeed: mcpOptionalNumber(params.seed) } : {}),
           ...(arrangement === "corners" && params.rack === true ? { rack: true, rackUnits: mcpOptionalNumber(params.rackUnits) } : {}),
           ...(custom ? holePatternCustomFootprint(custom) : {}),
-        });
+        };
         // Taken before the face is read: joining a group's or bundle's parts takes a moment, and the scene may change meanwhile.
         const sourceFingerprint = projectShapesFingerprint(currentShapes());
         const sourceProjectId = projectInfoRef.current.projectId;
         // A flat face, or the round wall of a cylinder, tube or bore (#1393).
         const read = readHolePatternFace(await faceReadPositionsOffThread(target, geometryAbortRef.current?.signal), point, normal);
         if (!read.ok) throw new Error(read.reason === "curved" ? "That face is curved but not a round wall; perforate_face needs a flat face or the wall of a cylinder, tube or bore" : "perforate_face found no face there");
+        const settings = normalizeHolePatternOn(read.face, askedSettings);
         if (isRoundWallFace(read.face) && (arrangement === "perimeter" || arrangement === "corners")) throw new Error(`arrangement ${arrangement} needs a flat face; on a round wall use grid, staggered or random`);
         if (isRoundWallFace(read.face) && holeTiltRadians(settings) !== 0) throw new Error("holeTilt needs a flat face for now; on a round wall the holes point straight at the axis");
-        if (isRoundWallFace(read.face) && (params.perRow !== undefined || params.rows !== undefined)) throw new Error("perRow and rows need a flat face");
         if (params.centerHole === true && !holeCenterApplies(settings)) throw new Error("centerHole needs arrangement perimeter or corners (not rack)");
         if (mcpOptionalNumber(params.centerHoleSize) !== undefined && params.centerHole === true && !holeCenterTakesOwnSize(settings)) throw new Error("centerHoleSize needs form round, square, hexagon or teardrop without a counterbore or countersink");
         const plan = holePatternShapes(read.face, settings, t("holePattern.holeName"), undefined, custom);
@@ -23668,6 +23714,7 @@ export function LayerlingEditor({
               outside: isRoundWallFace(read.face) ? read.face.round.outside : true,
               thickness: Number(read.face.thickness.toFixed(2)),
               ...(plan.wall.columns !== undefined ? { columns: plan.wall.columns, spacing: Number((plan.wall.spacing ?? 0).toFixed(2)) } : {}),
+              ...(plan.wall.rowSpacing !== undefined ? { rowSpacing: Number(plan.wall.rowSpacing.toFixed(2)) } : {}),
             },
           } : {}),
           normal: [normal.x, normal.y, normal.z].map((value) => Number(value.toFixed(4))),
@@ -24363,7 +24410,7 @@ export function LayerlingEditor({
         const font = typeof params.font === "string" ? mcpTextFont(params.font) ?? params.font : undefined;
         // New words, another font or vertical letters (#981) keep the letter size, so the tag grows with its words as it
         // does in the name tag card (Antigravity round 37); curved text is never turned upright.
-        const source = nameTagSource(stack.source, {
+        let source = nameTagSource(stack.source, {
           ...(typeof params.text === "string" ? { text: limitedText(params.text) } : {}),
           ...(font ? { font } : {}),
           ...(typeof params.vertical === "boolean" && !stack.source.textCurved ? { vertical: params.vertical } : {}),
@@ -24396,6 +24443,8 @@ export function LayerlingEditor({
         const back = backArgument ? backArgument.back : stack.back;
         if (backArgument?.back && source.textCurved) throw new Error("Curved text has no back text");
         if (params.cable && (source.textCurved || source.textVertical)) throw new Error("A cable channel is for a straight line of letters, not curved or upright text");
+        // As in the panel: on upright letters a channel kept for later is not cut, and the first back text lets it go.
+        if (backArgument?.back) source = tagSourceForBack(source);
         if (source.textCable && back) throw new Error("A cable channel and text on the back do not go together: the channel runs where the back text is; remove one");
         // The 2D kernel says whether the back text fits.
         // Text on the back and a logo (Discussion #2604) are built by the 2D kernel, as in the card.
@@ -26577,6 +26626,7 @@ export function LayerlingEditor({
             const z = Number(point.z);
             const y = Number(point.elevation ?? 0);
             if (![x, y, z].every(Number.isFinite)) throw new Error("Each point needs a number for x and z, and optionally for elevation");
+            mcpCheckRange([["x", x], ["z", z], ["elevation", y]], MCP_MAX_POSITION, true);
             return { x, y, z };
           });
         } else {
@@ -26628,6 +26678,7 @@ export function LayerlingEditor({
             const z2 = Number(line.z2);
             const y = Number(line.elevation ?? 0);
             if (![x, y, z, x2, z2].every(Number.isFinite)) throw new Error("Each guide line needs numbers for x, z, x2 and z2, and optionally for elevation");
+            mcpCheckRange([["x", x], ["z", z], ["x2", x2], ["z2", z2], ["elevation", y]], MCP_MAX_POSITION, true);
             if (Math.hypot(x2 - x, z2 - z) < 1e-6) throw new Error("A guide line needs two different ends");
             return { x, y, z, x2, y2: y, z2 };
           });
@@ -26639,6 +26690,7 @@ export function LayerlingEditor({
           }
           const offset = params.offset === undefined ? 0 : Number(params.offset);
           if (!Number.isFinite(offset)) throw new Error("offset must be a finite number in mm");
+          mcpCheckRange([["offset", offset]], MCP_MAX_POSITION, true);
           const requestedIds = mcpObjectIds(params.ids ?? params.id);
           const pickIds = requestedIds.length ? requestedIds : selectedIdsRef.current;
           const targets = currentShapes().filter((shape) => pickIds.includes(shape.id) && !shape.hole);
@@ -26693,6 +26745,7 @@ export function LayerlingEditor({
         if (at && typeof at === "object") {
           spot = { x: Number(at.x), y: Number(at.elevation ?? 0), z: Number(at.z) };
           if (![spot.x, spot.y, spot.z].every(Number.isFinite)) throw new Error("at needs a number for x and z, and optionally for elevation");
+          mcpCheckRange([["x", spot.x], ["z", spot.z], ["elevation", spot.y]], MCP_MAX_POSITION, true);
         } else if (target) {
           const box = meshAabb(target);
           spot = { x: (box.minX + box.maxX) / 2, y: box.maxY, z: (box.minZ + box.maxZ) / 2 };
@@ -32556,6 +32609,7 @@ export function LayerlingEditor({
           onPickReferenceImage={() => referenceImageInputRef.current?.click()}
           workspaceHistoryLimit={workspaceSettings.historyLimit}
           attachments={projectAttachments}
+          currentAttachments={() => projectAttachmentsRef.current}
           attachmentsLocked={historyViewIndex !== null}
           onAttachmentsChange={updateProjectAttachments}
           onAttachmentDownload={(attachment) => void downloadBlobFile(attachment.name, new Blob([attachment.bytes as BlobPart], { type: attachment.mediaType }))}

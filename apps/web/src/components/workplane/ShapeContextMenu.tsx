@@ -1,6 +1,6 @@
 "use client";
 
-import { modalHoldsKeys } from "@/lib/editorKeyTargets";
+import { editorKeysHeld } from "@/lib/editorKeyTargets";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { comboLabel } from "@/lib/keyNames";
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
@@ -74,7 +74,7 @@ export function ShapeContextMenu({ x, y, label, items, onClose }: {
       if (!menuRef.current?.contains(event.target as Node)) onClose();
     };
     const closeOnKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.isComposing || escapeWasHandled(event) || modalHoldsKeys()) return;
+      if (event.key !== "Escape" || event.isComposing || escapeWasHandled(event) || editorKeysHeld()) return;
       event.preventDefault();
       // The editor, which listens later, would otherwise drop the tool or the selection with the same key (round 24).
       markEscapeHandled(event);

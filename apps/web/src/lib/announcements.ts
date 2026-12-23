@@ -1,4 +1,3 @@
-import bundledAnnouncements from "@/lib/announcements.json";
 import { SOURCE_CODE_URL } from "@/lib/appUpdate";
 import { LANGUAGES, type Language } from "@/lib/languages";
 
@@ -137,9 +136,12 @@ export function activeAnnouncements(announcements: readonly Announcement[], now:
     .sort((a, b) => Date.parse(b.from) - Date.parse(a.from));
 }
 
-/** The list built into this copy. */
-export function bundledAnnouncementList(): Announcement[] {
-  return parseAnnouncements(bundledAnnouncements);
+/**
+ * The list built into this copy. A file of its own, asked for when it is needed: with every text in every language it was
+ * a good part of what the start page loads first (gp33-23). It is there offline too, like every part of the program.
+ */
+export async function bundledAnnouncementList(): Promise<Announcement[]> {
+  return parseAnnouncements((await import("@/lib/announcements.json")).default);
 }
 
 /**

@@ -49,7 +49,8 @@ export function useStartPageFileDrop(enabled: boolean, onFiles: (files: File[], 
       clearTimeout(leaving);
       setDragging(over);
     };
-    const dialogOpen = () => Boolean(document.querySelector('[aria-modal="true"]'));
+    // A window left open in the editor (the settings leave its Home button free) stays in the page, hidden behind this one.
+    const dialogOpen = () => Array.from(document.querySelectorAll('[aria-modal="true"]')).some((dialog) => !dialog.closest(".editor-stage:not(.active)"));
     const onDragStart = () => {
       ownDrag = true;
     };

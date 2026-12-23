@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { CAMERA_FOV, cameraMaxDistanceOf, orthographicZoomRange, setCameraToViewFace, stepCameraTurn, toggleCameraProjection, updateOrthographicFrustum, type CameraRig } from "@/components/workplane/cameraRig";
+import { CAMERA_FOV, cameraMaxDistanceOf, orthoHalfHeight, orthographicZoomRange, setCameraToViewFace, stepCameraTurn, toggleCameraProjection, updateControlsAndNotifyOrtho, updateOrthographicFrustum, type CameraRig } from "@/components/workplane/cameraRig";
 import type { DesignView } from "@/lib/designView";
 import type { ViewCubeFace } from "@/lib/viewCubeDrag";
 import { cameraTurn, pivotSlide, prefersReducedMotion } from "@/lib/viewCubeTransition";
@@ -60,6 +60,8 @@ export function goBackFromHeldView(state: CameraRig, held: HeldView) {
   state.controls.enableRotate = true;
   const { before } = held;
   if ((state.camera instanceof THREE.OrthographicCamera) !== before.orthographic) toggleCameraProjection(state);
+  const prevZoom = state.camera.zoom;
+  const prevHalfHeight = orthoHalfHeight(state.camera);
   const target = new THREE.Vector3().fromArray(before.target);
   const position = new THREE.Vector3().fromArray(before.position);
   if (state.camera instanceof THREE.OrthographicCamera) {
@@ -87,7 +89,8 @@ export function goBackFromHeldView(state: CameraRig, held: HeldView) {
     state.controls.target.copy(target);
     state.camera.lookAt(target);
     state.camera.updateProjectionMatrix();
-    state.controls.update();
   }
+  // The zoom is back at once, also where the view turns back slowly: told of even if it is all that differs.
+  updateControlsAndNotifyOrtho(state.controls, state.camera, prevZoom, prevHalfHeight);
   state.needsRender = true;
 }

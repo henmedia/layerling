@@ -169,6 +169,31 @@ describe("the hole pattern on a round wall (#1393)", () => {
     expect(lineHits(cut, between.clone().multiplyScalar(31).setY(v), between.clone().multiplyScalar(27).setY(v))).toBe(true);
   }, 60_000);
 
+  it("cuts the number of holes asked for round the wall, and says where fewer fit (Discussion #2982)", () => {
+    const face = readWall(tube, new THREE.Vector3(0, 20, 30), new THREE.Vector3(0, 0, 1));
+    const plan = holePatternShapes(face, settings({ perRow: 12, rowCount: 2 }), "Hole");
+    expect(plan.holes).toHaveLength(24);
+    expect(plan.wall).toMatchObject({ columns: 12, spacing: expect.closeTo(face.round.outline.circumference / 12, 6) });
+    expect(plan.countShort).toBeUndefined();
+    const lowest = Math.min(...plan.holes.map((hole) => hole.elevation ?? 0));
+    const turns = plan.holes.filter((hole) => (hole.elevation ?? 0) < lowest + 0.1).map((hole) => Math.atan2(hole.x, hole.z)).sort((a, b) => a - b);
+    expect(turns).toHaveLength(12);
+    for (let i = 1; i < turns.length; i += 1) expect(turns[i] - turns[i - 1]).toBeCloseTo(Math.PI / 6, 3);
+
+    const crowded = holePatternShapes(face, settings({ perRow: 100, rowCount: 1 }), "Hole");
+    expect(crowded.countShort).toBe(true);
+    expect(crowded.holes).toHaveLength(crowded.wall!.columns!);
+    expect(crowded.holes.length).toBeLessThan(40);
+    expect(holePatternShapes(face, settings({ size: 5, margin: 18, perRow: 6 }), "Hole")).toMatchObject({ holes: [], countShort: true });
+
+    // An own shape in place of the holes is counted the same way.
+    const stud = body("box", { id: "stud", width: 4, depth: 4, height: 2, size: 4 });
+    const studs = (perRow: number) => holePatternShapes(face, settings({ form: "custom", customId: stud.id, customWidth: 4, customDepth: 4, perRow, rowCount: 1 }), "Hole", undefined, stud);
+    expect(studs(9).holes).toHaveLength(9);
+    expect(studs(9).countShort).toBeUndefined();
+    expect(studs(90).countShort).toBe(true);
+  });
+
   it("goes in to the middle of a solid cylinder, and a custom depth stops where it is set", () => {
     const cylinder = body("cylinder");
     const face = readWall(cylinder, new THREE.Vector3(30, 20, 0), new THREE.Vector3(1, 0, 0));

@@ -11,6 +11,8 @@ import {
   cameraSceneSpanOf,
   fitCameraDepthRange,
   frameBounds,
+  keepCameraSound,
+  reportSoundMovesOnly,
   orthographicZoomRange,
   resetCamera,
   selectionBounds,
@@ -292,6 +294,7 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
     applyViewCentre(camera, main.renderer.domElement.clientWidth, main.renderer.domElement.clientHeight, 0);
     const controls = new OrbitControls(camera, canvas);
     installDragZoom(controls);
+    reportSoundMovesOnly(controls);
     controls.minDistance = main.controls.minDistance;
     controls.maxDistance = main.controls.maxDistance;
     controls.minPolarAngle = main.controls.minPolarAngle;
@@ -419,6 +422,7 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
       controls.dampingFactor = timedCameraDamping(now - lastFrameAt);
       lastFrameAt = now;
       const moved = controls.update();
+      if (!keepCameraSound(rig)) rig.needsRender = true;
       const mainFrame = state.renderer.info.render.frame;
       if (!turning && !moved && !rig.needsRender && mainFrame === lastMainFrame) return;
       lastMainFrame = mainFrame;

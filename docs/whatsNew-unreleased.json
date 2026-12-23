@@ -6,6 +6,26 @@
       "da": "Tekst"
     },
     "title": {
+      "en": "Braille: paste ASCII braille (BRF)",
+      "de": "Braille: ASCII-Braille (BRF) einfügen",
+      "da": "Punktskrift: indsæt ASCII-punktskrift (BRF)"
+    },
+    "body": {
+      "en": "The Braille shape's Grade list has a new choice, ASCII braille (BRF): text that a braille translation program or a braille font has already turned into braille goes in cell by cell and is not translated a second time.",
+      "de": "Die Liste Schriftgrad der Braille-Form hat eine neue Wahl, ASCII-Braille (BRF): Text, den ein Braille-Übersetzungsprogramm oder eine Braille-Schriftart schon in Braille umgesetzt hat, wird Zelle für Zelle übernommen und nicht ein zweites Mal übersetzt.",
+      "da": "Punktskriftformens liste Grad har fået et nyt valg, ASCII-punktskrift (BRF): tekst, som et oversættelsesprogram eller en punktskrifttype allerede har sat om til punktskrift, overtages celle for celle og oversættes ikke en gang til."
+    },
+    "guide": {
+      "chapter": "text"
+    }
+  },
+  {
+    "topic": {
+      "en": "Text",
+      "de": "Text",
+      "da": "Tekst"
+    },
+    "title": {
       "en": "Cable channel on the name tag",
       "de": "Kabelkanal am Namensschild",
       "da": "Kabelkanal på navneskiltet"
@@ -81,6 +101,26 @@
   },
   {
     "topic": {
+      "en": "Export",
+      "de": "Export",
+      "da": "Eksport"
+    },
+    "title": {
+      "en": "STEP files: resized groups and name tags come out right",
+      "de": "STEP-Dateien: skalierte Gruppen und Namensschilder stimmen jetzt",
+      "da": "STEP-filer: skalerede grupper og navneskilte bliver rigtige"
+    },
+    "body": {
+      "en": "A group you have resized now goes into the STEP file as you see it: in a group enlarged to 150 %, the hole of a tube used to be 28 % too small there. Name tags with a flat inlay or text on the back are now complete, and text with rounded or chamfered letters is in the file too; before, those parts were left out.",
+      "de": "Eine Gruppe, deren Größe du geändert hast, geht jetzt so in die STEP-Datei, wie du sie siehst: Bei einer auf 150 % vergrößerten Gruppe war das Loch eines Rohrs dort bisher um 28 % zu klein. Namensschilder mit bündiger Einlage oder Text auf der Rückseite sind jetzt vollständig, und Text mit gerundeten oder angefasten Buchstaben ist auch dabei; vorher fehlten diese Teile.",
+      "da": "En gruppe, du har ændret størrelsen på, kommer nu med i STEP-filen, som du ser den: I en gruppe forstørret til 150 % var hullet i et rør før 28 % for lille dér. Navneskilte med plant indlæg eller tekst på bagsiden er nu komplette, og tekst med afrundede eller affasede bogstaver er også med; før manglede de dele."
+    },
+    "guide": {
+      "section": "exporting"
+    }
+  },
+  {
+    "topic": {
       "en": "View",
       "de": "Ansicht",
       "da": "Visning"
@@ -137,6 +177,26 @@
     },
     "guide": {
       "chapter": "shapes"
+    }
+  },
+  {
+    "topic": {
+      "en": "View",
+      "de": "Ansicht",
+      "da": "Visning"
+    },
+    "title": {
+      "en": "Flush faces: a click takes the smaller body",
+      "de": "Bündige Flächen: Ein Klick nimmt den kleineren Körper",
+      "da": "Flader i samme plan: et klik tager det mindste legeme"
+    },
+    "body": {
+      "en": "Where faces of two bodies lie in the same plane, a click there used to select now the one, now the other. It now takes the smaller body, which is also the one you see there, and two selected bodies no longer flicker.",
+      "de": "Wo Flächen zweier Körper in derselben Ebene liegen, wählte ein Klick bisher mal den einen, mal den anderen. Jetzt nimmt er den kleineren Körper, und den siehst du dort auch; zwei ausgewählte Körper flackern nicht mehr.",
+      "da": "Hvor flader på to legemer ligger i samme plan, valgte et klik før snart det ene, snart det andet. Nu tager det det mindste legeme, som også er det, du ser dér, og to valgte legemer flimrer ikke længere."
+    },
+    "guide": {
+      "chapter": "view"
     }
   },
   {
@@ -303,6 +363,26 @@
   },
   {
     "topic": {
+      "en": "Hole pattern",
+      "de": "Lochmuster",
+      "da": "Hulmønster"
+    },
+    "title": {
+      "en": "Say how many holes go round a cylinder",
+      "de": "Anzahl der Löcher rund um einen Zylinder vorgeben",
+      "da": "Bestem, hvor mange huller der går rundt om en cylinder"
+    },
+    "body": {
+      "en": "On the round wall of a cylinder, tube or bore, the hole pattern now takes a number: with Holes round the wall at 12, a row has exactly 12 holes, spread evenly all the way round. You no longer have to find the right spacing. Rows sets how many rows there are; size, depth and the distance between the rows stay yours to set.",
+      "de": "An der runden Wand eines Zylinders, Rohrs oder einer Bohrung nimmt das Lochmuster jetzt eine Anzahl: Steht Löcher rundherum auf 12, hat jede Reihe genau 12 Löcher, gleichmäßig um die Wand verteilt. Du musst nicht mehr nach dem passenden Abstand suchen. Reihen gibt die Zahl der Reihen vor; Größe, Tiefe und Reihenabstand stellst du weiter selbst ein.",
+      "da": "På den runde væg af en cylinder, et rør eller en boring kan hulmønsteret nu få et antal: står Huller hele vejen rundt på 12, har hver række præcis 12 huller, jævnt fordelt hele vejen rundt. Du skal ikke længere lede efter den rigtige afstand. Rækker angiver antallet af rækker; størrelse, dybde og afstanden mellem rækkerne indstiller du stadig selv."
+    },
+    "guide": {
+      "section": "holePattern"
+    }
+  },
+  {
+    "topic": {
       "en": "Arrange",
       "de": "Anordnen",
       "da": "Arranger"
@@ -379,6 +459,23 @@
     },
     "guide": {
       "chapter": "threads"
+    }
+  },
+  {
+    "topic": {
+      "en": "Speed",
+      "de": "Tempo",
+      "da": "Hastighed"
+    },
+    "title": {
+      "en": "Large designs: some long waits are much shorter",
+      "de": "Große Entwürfe: Einige lange Wartezeiten sind viel kürzer",
+      "da": "Store designs: nogle lange ventetider er blevet meget kortere"
+    },
+    "body": {
+      "en": "Single steps in designs with many parts, not layerling as a whole:\n\n– With 300 parts selected, an arrow key takes about 0.2 instead of 0.7 seconds, and duplicating them less than one second instead of seven. The hatching of flush faces goes away for that moment and comes back when you pause.\n– The print analysis takes about 3 instead of 13 seconds for 200 cylinders.\n– A plate with 24 holes that you stretched in one direction goes into a STEP file in 2 instead of 7 seconds.\n– On a layerling server of your own, a folder with thousands of designs is listed and searched at least twice as fast.",
+      "de": "Einzelne Schritte bei Entwürfen mit vielen Teilen, nicht layerling insgesamt:\n\n– Sind 300 Teile ausgewählt, braucht eine Pfeiltaste etwa 0,2 statt 0,7 Sekunden und das Duplizieren weniger als eine statt sieben Sekunden. Die Schraffur bündiger Flächen verschwindet für diesen Moment und kommt zurück, sobald du kurz wartest.\n– Die Druckanalyse braucht bei 200 Zylindern etwa 3 statt 13 Sekunden.\n– Eine Platte mit 24 Löchern, die du in eine Richtung gestreckt hast, kommt in 2 statt 7 Sekunden in eine STEP-Datei.\n– Auf einem eigenen layerling-Server wird ein Ordner mit Tausenden Entwürfen mindestens doppelt so schnell aufgelistet und durchsucht.",
+      "da": "Enkelte trin i designs med mange dele, ikke layerling som helhed:\n\n– Med 300 dele valgt tager en piletast omkring 0,2 i stedet for 0,7 sekunder, og at duplikere dem tager under ét sekund i stedet for syv. Skraveringen af flader i samme plan forsvinder i det øjeblik og kommer tilbage, når du holder en lille pause.\n– Printanalysen tager omkring 3 i stedet for 13 sekunder ved 200 cylindre.\n– En plade med 24 huller, som du har strakt i én retning, kommer i en STEP-fil på 2 i stedet for 7 sekunder.\n– På din egen layerling-server bliver en mappe med tusindvis af designs vist og gennemsøgt mindst dobbelt så hurtigt."
     }
   }
 ]

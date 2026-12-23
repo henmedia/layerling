@@ -462,6 +462,9 @@ describe("the sketch's model", () => {
     expect(view().pan.x).toBe(150);
     model.write("view.extents", [-75, -50, -2000, 75, 50, 2000]);
     expect(view().zoom).toBeCloseTo(2);
+    // Past every sense: the zoom stays.
+    model.write("view.extents", [-75, -1.7e308, -2000, 75, 1.7e308, 2000]);
+    expect(view().zoom).toBeCloseTo(2);
   });
 });
 

@@ -90,6 +90,33 @@ export function liftHandleScreenPoint<T extends { x: number; y: number }>(base: 
   return { ...lifted, x: base.x + unitX * LIFT_HANDLE_MIN_SCREEN_DISTANCE, y: base.y + unitY * LIFT_HANDLE_MIN_SCREEN_DISTANCE };
 }
 
+/**
+ * Where a size number stands: at its own place, held inside `range` (the places its middle may take). Close up, one held at the
+ * edge of the view would lie over the lift, X and Y arrows, which come to that edge too (Discussion #2978), and take their
+ * press: it slides along the edge until it is clear of them. `pinShift` is how far to its right the middle of its pin stands.
+ */
+export function sizeNumberClearOfArrows(
+  own: { x: number; y: number },
+  range: { left: number; right: number; top: number; bottom: number },
+  pinShift: number,
+  arrows: ReadonlyArray<{ x: number; y: number }>,
+): { x: number; y: number } {
+  const hold = (value: number, low: number, high: number) => (high < low ? (low + high) / 2 : Math.min(high, Math.max(low, value)));
+  const at = { x: hold(own.x, range.left, range.right), y: hold(own.y, range.top, range.bottom) };
+  // Half an arrow and half the number: its box reaches about 15 px less far than the middle of the pin, the pin 11 px further.
+  const before = pinShift - 15 + 18;
+  const after = pinShift + 11 + 18;
+  const beside = 13 + 18;
+  const isClear = (place: { x: number; y: number }) => arrows.every((arrow) => arrow.x <= place.x - before || arrow.x >= place.x + after || Math.abs(arrow.y - place.y) >= beside);
+  if ((at.x === own.x && at.y === own.y) || isClear(at)) return at;
+  const places = arrows.flatMap((arrow) => [
+    ...(at.x === own.x ? [] : [{ x: at.x, y: arrow.y - beside }, { x: at.x, y: arrow.y + beside }]),
+    ...(at.y === own.y ? [] : [{ x: arrow.x - after, y: at.y }, { x: arrow.x + before, y: at.y }]),
+  ]).filter((place) => place.x >= range.left && place.x <= range.right && place.y >= range.top && place.y <= range.bottom && isClear(place));
+  const way = (place: { x: number; y: number }) => Math.hypot(place.x - at.x, place.y - at.y);
+  return places.reduce((best: { x: number; y: number } | null, place) => (best && way(best) <= way(place) ? best : place), null) ?? at;
+}
+
 /** The corner radius dot keeps at least this far (px) from every other handle. */
 export const CORNER_DOT_MIN_SCREEN_DISTANCE = 22;
 
@@ -455,9 +482,10 @@ export type TransformOverlayState = {
   /**
    * Where the lift arrow and the X and Y arrows stand in the room (arrowAnchor.ts, Discussion #2978): `shift` leads there from the
    * middle of the top and is zero unless the view is zoomed in past that; `liftOffset` is how far (mm) over that point the lift
-   * arrow stands. A drag of one of them is measured there, so the selection follows the pointer close up too.
+   * arrow stands, `near` whether that is less than usual, to keep it in view. A drag of one of them is measured there, so the
+   * selection follows the pointer close up too.
    */
-  arrowPlace?: { shift: { x: number; y: number; z: number }; liftOffset: number };
+  arrowPlace?: { shift: { x: number; y: number; z: number }; liftOffset: number; near: boolean };
   dimensions: Record<string, DimensionMark[]>;
   /**
    * Handle keys whose dimension marks stay on screen as soon as a shape, or
@@ -494,6 +522,8 @@ export type EditingDimension = {
   axis: "width" | "depth" | "height" | "elevation";
   x: number;
   y: number;
+  /** The size number it was opened from: the field stands where that does, also where it gives way to an arrow. */
+  label?: string;
   value: string;
   /** The text the box opened with: left unchanged, it applies nothing (the label is rounded). */
   original: string;
@@ -501,7 +531,7 @@ export type EditingDimension = {
 
 /** Click on a corner handle: width and depth open together, like the usual X and Y boxes. */
 export type EditingCorner = {
-  entries: Array<{ key: string; axis: "width" | "depth"; x: number; y: number; value: string; original: string }>;
+  entries: Array<{ key: string; axis: "width" | "depth"; x: number; y: number; label?: string; value: string; original: string }>;
 } | null;
 
 export type EditingRotation = {

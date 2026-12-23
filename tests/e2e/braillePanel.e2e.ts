@@ -108,7 +108,7 @@ describe("Braille in the settings panel", () => {
     expect(select).toBeTruthy();
     expect(select!.value).toBe("grade1");
     const optionTexts = [...select!.options].map((o) => o.textContent);
-    expect(optionTexts).toEqual(["Grade 1 (uncontracted)", "Grade 2 (contracted, UEB)"]);
+    expect(optionTexts).toEqual(["Grade 1 (uncontracted)", "Grade 2 (contracted, UEB)", "ASCII braille (BRF)"]);
 
     act(() => {
       const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")!.set!;

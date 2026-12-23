@@ -74,6 +74,37 @@ describe("the latest-wins runner (#516)", () => {
     expect(results).toEqual([null]);
   });
 
+  it("waits for the round asked for again, not only for the one before it", async () => {
+    let rounds = 0;
+    const runner = createLatestRunner<number>(async () => { await wait(20); rounds += 1; }, same);
+    runner.request(1);
+    await vi.advanceTimersByTimeAsync(50);
+    expect(runner.settle(1)).toBeNull();
+    runner.request(1);
+    let roundsAtSettle = 0;
+    void runner.settle(1)?.then(() => { roundsAtSettle = rounds; });
+    await vi.advanceTimersByTimeAsync(100);
+    expect(roundsAtSettle).toBe(2);
+  });
+
+  it("runs again for a value that was let go while its round was under way", async () => {
+    const seen: string[] = [];
+    const runner = createLatestRunner<number>(async (value) => {
+      await wait(20);
+      seen.push(runner.wanted() === value ? "shown" : "dropped");
+      await wait(20);
+    }, same);
+    runner.request(1);
+    await vi.advanceTimersByTimeAsync(10);
+    runner.clear();
+    await vi.advanceTimersByTimeAsync(20);
+    // The round under way has given up already: this one has to have its own.
+    let settled = "";
+    void runner.settle(1)?.then(() => { settled = seen.join(); });
+    await vi.advanceTimersByTimeAsync(200);
+    expect(settled).toBe("dropped,shown");
+  });
+
   it("goes on after a round that failed", async () => {
     const seen: number[] = [];
     const runner = createLatestRunner(async (value: number) => {
