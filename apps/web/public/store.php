@@ -1031,6 +1031,22 @@ function acquire_lock(string $filePath): string
     $lockPath = $filePath . '.lock';
     $token = bin2hex(random_bytes(16));
     $taken = write_lock($lockPath, $token);
+    // The place of a folder that is renamed or moved (".Name.dir") is locked at one try.
+    if (!$taken && substr($filePath, -4) !== '.dir') {
+        // No lock taken and none there: it was let go in that moment, or none can be created here at all.
+        clearstatcache(true, $lockPath);
+        $seen = path_exists($lockPath);
+        for ($try = 0; !$seen && $try < 5; $try++) {
+            usleep(20000);
+            $taken = write_lock($lockPath, $token);
+            clearstatcache(true, $lockPath);
+            $seen = $taken || path_exists($lockPath);
+        }
+        clearstatcache(true, dirname($lockPath));
+        if (!$seen && is_dir(dirname($lockPath))) {
+            fail('The store folder is not writable by the web server', 500);
+        }
+    }
     if (!$taken) {
         // A lock older than a minute is a leftover from a crashed request.
         clearstatcache(true, $lockPath);

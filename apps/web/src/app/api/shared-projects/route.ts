@@ -584,13 +584,31 @@ async function removeFolderTree(folder: string) {
   await fs.rmdir(folder);
 }
 
+const pause = (milliseconds: number) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+
 async function acquireLock(filePath: string) {
-  const lock = await acquireStoreLock(filePath);
+  // The place of a folder that is renamed or moved (".Name.dir") is locked at one try.
+  const tries = filePath.endsWith(".dir") ? 0 : 5;
+  let lock: HeldStoreLock | null = null;
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      lock = await acquireStoreLock(filePath);
+      break;
+    } catch (error) {
+      if (tries === 0) throw error;
+      // Let go in that moment, or none can be created here at all: tried a few times, as store.php does.
+      if (attempt < tries) {
+        await pause(20);
+        continue;
+      }
+      // The folder itself is gone: somebody else has just removed it.
+      if (!(await fs.stat(path.dirname(filePath)).catch(() => null))?.isDirectory()) break;
+      diskFailure(new RequestFailure("The store folder is not writable by the web server", 500))(error);
+    }
+  }
   if (!lock) throw new RequestFailure("This shared project is currently being changed by someone else", 409);
   return lock;
 }
-
-const pause = (milliseconds: number) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 
 /**
  * Puts a finished design in its place. Windows does not replace a file somebody is reading, so a save failed whenever
