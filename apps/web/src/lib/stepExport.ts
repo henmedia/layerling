@@ -1966,8 +1966,7 @@ function cloneForCut(brep: Brep, solid: BrepSolid): BrepSolid {
 function plainOrChecked(brep: Brep, measured: boolean, plain: BrepSolid | null, spareBody: () => BrepSolid, spares: () => readonly BrepSolid[], onPlainUnsound?: () => void): BrepSolid | null {
   if (!plain || (brep.getSolids(plain).length > 0 && !isSound(plain))) return null;
   if (!measured) return plain;
-  // Within the play a mended cut has, the plain one is as good, and keeps its faces.
-  if (cutFits(spareBody(), spares(), plain, true) || !isSound(spareBody())) return plain;
+  if (cutFits(spareBody(), spares(), plain) || !isSound(spareBody())) return plain;
   onPlainUnsound?.();
   const checked = checkedCut(brep, spareBody(), spares());
   if (!checked) return plain;

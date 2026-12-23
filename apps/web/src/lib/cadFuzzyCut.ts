@@ -934,7 +934,7 @@ export function joinHoldsAll(cad: OcctKernel, bodies: readonly ShapeHandle[], jo
       // The kernel gets what they share wrong now and then as well: only a body that is missing at two sizes is.
       const smaller = nudged(cad, body, -nudgeSizes(cad, body)[0]);
       made.push(smaller);
-      return sharedBy(cad, joined, smaller) < volume - slack - 3 * nudgeSizes(cad, body)[0] * surface;
+      return sharedBy(cad, joined, smaller) < Math.abs(cad.getVolume(smaller)) - slack;
     };
     if (bodies.some((body, index) => missing(body, each[index]))) return false;
     const solids = cad.getSubShapes(joined, "solid");
