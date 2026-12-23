@@ -127,6 +127,11 @@ function makeKernel(): OcctKernel {
     isSolid: () => true,
     isValid: () => true,
     getShapeType: () => "solid",
+    getSubShapes: () => [],
+    getVolume: (id: number) => {
+      state.measuredIds.push(id);
+      return state.measureVolumes.length ? state.measureVolumes.shift()! : 100;
+    },
     getBoundingBox: () => ({ xmin: 0, ymin: 0, zmin: 0, xmax: 10, ymax: 10, zmax: 10 }),
   } as unknown as OcctKernel;
 }
@@ -302,8 +307,8 @@ describe("Audit gp33-01: stepExport Wasm fault propagation, budget guard, and ma
         triangleCount: 12, sourceFormat: "stl",
       },
     };
-    // 1st measureVolume (best): 800 (off from drawn 1000 by 20%); 2nd measureVolume (whole): 0 (degenerate).
-    // 3rd measureVolume (dropSpecksFromPart): should be on best's solid, not the 0-volume whole solid.
+    // 1st volume (best): 800 (off from drawn 1000 by 20%); 2nd volume (whole): 0 (degenerate).
+    // 3rd volume (dropSpecksFromPart): should be on best's solid, not the 0-volume whole solid.
     state.measureVolumes = [800, 0, 800];
 
     const result = await exportShapesToStep([group]);
