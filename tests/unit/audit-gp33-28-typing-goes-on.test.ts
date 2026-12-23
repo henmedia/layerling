@@ -19,11 +19,11 @@ const cleanups: Array<() => void> = [];
 afterEach(() => { while (cleanups.length) cleanups.pop()!(); });
 
 /** As a browser does it: unless the press is prevented, the focus goes to the field pressed, or else to the page. */
-function press(target: Element) {
+function press(target: Element, button = 0) {
   let goesOn = true;
   act(() => {
     target.dispatchEvent(new Event("pointerdown", { bubbles: true, cancelable: true }));
-    goesOn = !target.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
+    goesOn = !target.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true, button }));
     if (goesOn) return;
     const field = target.closest<HTMLElement>("input, textarea, select, button, a");
     if (field) field.focus(); else (document.activeElement as HTMLElement | null)?.blur();
@@ -64,6 +64,8 @@ describe("gp33-28: a press beside a field in the view goes on with the typing", 
     // browser passes a click on a label on only without. What was typed stays.
     expect(x.value).toBe("36");
     x.select();
+    expect(press(labels[1], 2)).toBe(true);
+    expect(document.activeElement).toBe(x);
     expect(press(labels[1])).toBe(true);
     expect(document.activeElement).toBe(y);
     expect(x.value).toBe("36");

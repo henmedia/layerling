@@ -64,7 +64,7 @@ export function releaseControlForView(view: Element, pressed: EventTarget | null
  * applies the number and gives the next letters to the editor's shortcuts. What takes a press itself, and text to be
  * marked, keep it.
  */
-export function keepTypingOnPress(event: { currentTarget: Element; target: EventTarget; preventDefault: () => void }) {
+export function keepTypingOnPress(event: { currentTarget: Element; target: EventTarget; button: number; preventDefault: () => void }) {
   const { currentTarget: around, target: pressed } = event;
   const active = around.ownerDocument.activeElement;
   if (!isTypingTarget(active) || isNonTextControl(active) || !around.contains(active)) return;
@@ -76,7 +76,7 @@ export function keepTypingOnPress(event: { currentTarget: Element; target: Event
   const field = pressed.closest("label")?.control ?? null;
   if (isNonTextControl(field)) return;
   event.preventDefault();
-  if (field && field !== active && around.contains(field)) field.focus();
+  if (event.button === 0 && field && field !== active && around.contains(field)) field.focus();
 }
 
 /**
