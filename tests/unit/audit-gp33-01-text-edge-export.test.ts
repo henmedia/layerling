@@ -50,13 +50,14 @@ describe("Audit gp33-01: textEdgeExportPieces keeps smooth loft on straight wall
       text: "@", font: "Serif", width: 4, depth: 4, size: 4, height: 0.6,
       textEdge: { kind: "chamfer", size: 0.3, side: "both" }, textStroke: { width: 1.92, mode: "grow", align: "outside" },
     });
-    const drawn = shapeToManifoldSolid(runtime, shape, [])!.volume();
+    const drawn = shapeToManifoldSolid(runtime, shape, [])!;
     const pieces = textEdgeExportPieces(runtime, shape);
     expect(pieces).not.toBeNull();
-    const volume = pieces!.reduce((sum, { positions, indices }) => {
-      const mesh = new runtime.Mesh({ numProp: 3, vertProperties: new Float32Array(positions), triVerts: new Uint32Array(indices) });
-      return sum + new runtime.Manifold(mesh).volume();
-    }, 0);
-    expect(Math.abs(volume / drawn - 1)).toBeLessThan(0.05);
+    const bodies = pieces!.map(({ positions, indices }) => new runtime.Manifold(
+      new runtime.Mesh({ numProp: 3, vertProperties: new Float32Array(positions), triVerts: new Uint32Array(indices) }),
+    ));
+    expect(Math.abs(bodies.reduce((sum, body) => sum + body.volume(), 0) / drawn.volume() - 1)).toBeLessThan(0.01);
+    // As many separate shells as drawn: nothing the view shows is missing from the file.
+    expect(bodies.flatMap((body) => body.decompose()).length).toBe(drawn.decompose().length);
   });
 });
