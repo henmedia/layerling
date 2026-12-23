@@ -287,7 +287,11 @@ export function sectionBoundsFor(
   if (settings.orientation === "view" && settings.frame) {
     const bounds = sectionViewBounds(shapes, settings.axis, settings.frame);
     // Measured from the camera into the view, a cut behind the camera would cut nothing away.
-    if (settings.moveWithCamera && settings.axis === "y" && bounds.max > 0) return { ...bounds, min: Math.max(0, bounds.min) };
+    if (settings.moveWithCamera && settings.axis === "y" && bounds.max > 0) {
+      const min = Math.max(0, bounds.min);
+      const center = bounds.center < min ? Math.round((bounds.max / 2) * 10) / 10 || 0 : bounds.center;
+      return { ...bounds, min, center };
+    }
     return bounds;
   }
   return getSectionBounds(shapes, settings.axis, workspaceWidth, workspaceDepth, settings.frame ?? null);
