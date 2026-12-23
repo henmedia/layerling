@@ -14487,7 +14487,8 @@ export function LayerlingEditor({
    * the body changed meanwhile, nothing happens: the next round picks it up.
    */
   const replaceRebuiltShape = useCallback((staleId: string, fingerprint: string, rebuilt: WorkplaneShape, lids?: { before: WorkplaneShape[]; after: WorkplaneShape[] }) => {
-    if (editorClosedRef.current || historyViewStateRef.current) return false;
+    if (editorClosedRef.current) return false;
+    if (historyViewStateRef.current) return false;
     const current = shapesRef.current;
     if (!current.some((shape) => shape.id === staleId && projectShapesFingerprint([shape]) === fingerprint)) return false;
     let next = current.map((shape) => shape.id === staleId ? canonicalizeShape(rebuilt) : shape);
