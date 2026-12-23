@@ -3,7 +3,7 @@ import manifoldModule, { type Manifold as Body, type ManifoldToplevel } from "ma
 import type { WorkplaneShape } from "@/types/layerling";
 import { cad, stepBody, stepSourceForShape } from "./exactBodyChecks";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
-import { cadModifierEnclosureForShape } from "@/lib/cadProfileExtrusion";
+import { cadModifierEnclosureForShape, hasExactSinceMeshNumberedPart } from "@/lib/cadProfileExtrusion";
 import { createSkadisGeometry, skadisCadPart, skadisDepthForHolder, type SkadisGeometryOptions } from "@/lib/skadisGeometry";
 import { skadisPartSolid } from "@/lib/skadisSolid";
 
@@ -135,18 +135,20 @@ describe("the Nordic Box and the Nordic Cup in STEP files", () => {
     }
   }, 60_000);
 
-  it("writes a box with its loose insert, and a cup joined with a plate and as a hole in a group", async () => {
+  it("writes a box with its loose insert, and a cup as a hole, on the plate and in a group", async () => {
     const loose = holder("bin", { skadisDividersX: 2, skadisDividersZ: 1, skadisDividerInsert: true });
     expect(Math.abs(cad.getVolume(await stepBody([shape(loose)])) / meshVolume(loose) - 1)).toBeLessThan(0.003);
-    // The block stands round the whole cup, so the group loses exactly the cup.
-    const block = { ...makeShapeFromAsset(toolbarShapeAssets.find((asset) => asset.kind === "box")!), hole: false, x: 0, z: 0, elevation: -5, width: 100, depth: 100, height: 60 } as WorkplaneShape;
-    const cut = await stepBody([{ ...block }, shape(cup, { x: 0, z: 0, elevation: 0, hole: true })]);
-    expect(Math.abs(600_000 - cad.getVolume(cut) - meshVolume(cup))).toBeLessThan(meshVolume(cup) * 0.003);
+    // The block stands round the whole cup, so it loses exactly the cup.
+    const block = { ...makeShapeFromAsset(toolbarShapeAssets.find((asset) => asset.kind === "box")!), hole: false, x: 0, z: 0, elevation: 0, width: 100, depth: 100, height: 60 } as WorkplaneShape;
+    const hole = shape(cup, { x: 0, z: 0, elevation: 5, hole: true });
+    const group = { ...block, id: "group", kind: "mesh", name: "Group", groupedShapes: [block, hole] } as WorkplaneShape;
+    for (const design of [[block, hole], [group]]) expect(Math.abs(600_000 - cad.getVolume(await stepBody(design)) - meshVolume(cup))).toBeLessThan(meshVolume(cup) * 0.003);
   }, 60_000);
 
   it("leaves the edge tools the mesh, whose edges saved treatments have numbered", () => {
     for (const options of [box, cup]) {
       expect(cadModifierEnclosureForShape(shape(options))).toBeNull();
+      expect(hasExactSinceMeshNumberedPart(shape(options))).toBe(false);
       expect(cadModifierEnclosureForShape(shape(options), { forStep: true })?.kind).toBe("skadis");
     }
   });
