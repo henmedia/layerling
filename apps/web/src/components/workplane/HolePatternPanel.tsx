@@ -477,7 +477,7 @@ export function HolePatternPanel({
           step={0.5}
           workspace={workspace}
           length
-          onChange={(value) => onChange(holePatternRowSpacingPatch(settings, value, roundCount ? wall?.spacing : undefined))}
+          onChange={(value) => onChange(holePatternRowSpacingPatch(settings, value))}
         />
       ) : null}
       {/* The same as the spacing, said as the wall left between two holes (#239): set one and the other follows. */}

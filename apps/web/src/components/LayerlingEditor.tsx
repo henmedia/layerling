@@ -161,7 +161,7 @@ import { buildSupportRib, normalizeSupportRib, readSupportRibSettings, supportRi
 import { normalizeStencilBridgeTool, readStencilBridgeToolSettings, stencilBridgeBase, stencilBridgeBoxes, stencilBridgeLevels, stencilBridgePlan, writeStencilBridgeToolSettings, STENCIL_BRIDGE_POSITIONS, type StencilBridgePlan, type StencilBridgePosition, type StencilBridgeToolSettings } from "@/lib/stencilBridgeTool";
 import { faceToolBodies, faceToolBody } from "@/lib/faceToolBody";
 import { DEFAULT_HOLE_PATTERN, HOLE_PATTERN_MAX_HOLES, HOLE_PATTERN_MAX_PER_ROW, HOLE_PATTERN_MAX_SEED, holeCenterApplies, holeCenterTakesOwnSize, holeTiltRadians, normalizeHolePattern, type HolePatternSettings } from "@/lib/holePattern";
-import { holePatternCustomFootprint, holePatternScrewPatch, holePatternScrewSizes, holePatternShapes, isRoundWallFace, readHolePatternFace, readPerforableFace, type HolePatternFace, type HolePatternPlan, type PerforableFace } from "@/lib/holePatternShapes";
+import { holePatternCustomFootprint, holePatternScrewPatch, holePatternScrewSizes, holePatternShapes, isRoundWallFace, normalizeHolePatternOn, readHolePatternFace, readPerforableFace, type HolePatternFace, type HolePatternPlan, type PerforableFace } from "@/lib/holePatternShapes";
 import { honeycombReplacementParts } from "@/lib/honeycombMigration";
 import { groupNeedsThreadRecut, threadRecutGroup } from "@/lib/groupThreadRecut";
 import { groupsStretchedInstead, groupsToKeepParts, keptPartsGroup } from "@/lib/groupKeepParts";
@@ -16518,7 +16518,8 @@ export function LayerlingEditor({
     setHolePatternTool((current) => {
       if (!current || current.sourceId !== source.id || current.step !== "pick") return current;
       // A ring along the edge is a flat face's arrangement; round a wall the holes are spread staggered instead.
-      const settings = round && (current.settings.arrangement === "perimeter" || current.settings.arrangement === "corners") ? normalizeHolePattern({ ...current.settings, arrangement: "staggered" }) : current.settings;
+      const ring = round && (current.settings.arrangement === "perimeter" || current.settings.arrangement === "corners");
+      const settings = normalizeHolePatternOn(read.face, ring ? { ...current.settings, arrangement: "staggered" } : current.settings);
       holePatternSettingsRef.current = settings;
       return { ...current, step: "ready", face: read.face, fingerprint, settings };
     });
@@ -16542,7 +16543,7 @@ export function LayerlingEditor({
       const start = longForm
         ? (patch.form === "slot" ? { size: 12, height: 5, spacing: Math.max(current.settings.spacing, 15) } : { size: 10, height: 5, spacing: Math.max(current.settings.spacing, 13) })
         : {};
-      const settings = normalizeHolePattern({ ...current.settings, ...start, ...patch });
+      const settings = normalizeHolePatternOn(current.face, { ...current.settings, ...start, ...patch });
       holePatternSettingsRef.current = settings;
       return { ...current, settings };
     });
@@ -23630,7 +23631,7 @@ export function LayerlingEditor({
         const depth = mcpOptionalNumber(params.depth);
         const size = mcpNumber(params.size, screw?.size ?? DEFAULT_HOLE_PATTERN.size);
         const count = mcpOptionalNumber(params.count);
-        const settings = normalizeHolePattern({
+        const askedSettings: Partial<HolePatternSettings> = {
           form,
           arrangement,
           size,
@@ -23661,13 +23662,14 @@ export function LayerlingEditor({
           ...(arrangement === "random" ? { randomCount: count, randomSeed: mcpOptionalNumber(params.seed) } : {}),
           ...(arrangement === "corners" && params.rack === true ? { rack: true, rackUnits: mcpOptionalNumber(params.rackUnits) } : {}),
           ...(custom ? holePatternCustomFootprint(custom) : {}),
-        });
+        };
         // Taken before the face is read: joining a group's or bundle's parts takes a moment, and the scene may change meanwhile.
         const sourceFingerprint = projectShapesFingerprint(currentShapes());
         const sourceProjectId = projectInfoRef.current.projectId;
         // A flat face, or the round wall of a cylinder, tube or bore (#1393).
         const read = readHolePatternFace(await faceReadPositionsOffThread(target, geometryAbortRef.current?.signal), point, normal);
         if (!read.ok) throw new Error(read.reason === "curved" ? "That face is curved but not a round wall; perforate_face needs a flat face or the wall of a cylinder, tube or bore" : "perforate_face found no face there");
+        const settings = normalizeHolePatternOn(read.face, askedSettings);
         if (isRoundWallFace(read.face) && (arrangement === "perimeter" || arrangement === "corners")) throw new Error(`arrangement ${arrangement} needs a flat face; on a round wall use grid, staggered or random`);
         if (isRoundWallFace(read.face) && holeTiltRadians(settings) !== 0) throw new Error("holeTilt needs a flat face for now; on a round wall the holes point straight at the axis");
         if (params.centerHole === true && !holeCenterApplies(settings)) throw new Error("centerHole needs arrangement perimeter or corners (not rack)");

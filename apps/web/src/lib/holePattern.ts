@@ -294,13 +294,9 @@ export function holePatternHasRowSpacing(form: HoleForm) {
   return form === "rectangle" || form === "slot";
 }
 
-/**
- * The settings that put the rows `rowSpacing` apart, centre to centre: the other way round to `holePatternRowSpacing`.
- * `inRow` is the step that a number of holes round a wall came to (Discussion #2982): the rows of a rectangle or slot are
- * kept clear for the spacing along them, so it goes along, or a spacing out of sight would hold the rows apart.
- */
-export function holePatternRowSpacingPatch(settings: Pick<HolePatternSettings, "form" | "arrangement">, rowSpacing: number, inRow?: number): Partial<HolePatternSettings> {
-  if (holePatternHasRowSpacing(settings.form)) return { rowSpacing, ...(inRow !== undefined ? { spacing: inRow } : {}) };
+/** The settings that put the rows `rowSpacing` apart, centre to centre: the other way round to `holePatternRowSpacing`. */
+export function holePatternRowSpacingPatch(settings: Pick<HolePatternSettings, "form" | "arrangement">, rowSpacing: number): Partial<HolePatternSettings> {
+  if (holePatternHasRowSpacing(settings.form)) return { rowSpacing };
   return { spacing: settings.arrangement === "staggered" ? rowSpacing / STAGGER_ROW_RATIO : rowSpacing };
 }
 
@@ -2149,8 +2145,12 @@ export function holePatternWall(settings: FootprintSettings & Pick<HolePatternSe
   return Number.isFinite(wall) ? wall : 0;
 }
 
-/** Keeps every number of the settings inside what the tool offers. */
-export function normalizeHolePattern(input: Partial<HolePatternSettings>): HolePatternSettings {
+/**
+ * Keeps every number of the settings inside what the tool offers. `closedWall`: they are for a wall that goes all the way
+ * round. With a number of holes round it (Discussion #2982) the spacing, out of sight then, says nothing about how close
+ * the rows of a rectangle or slot can stand: `roundWallCenters` keeps them clear at the step the number comes to.
+ */
+export function normalizeHolePattern(input: Partial<HolePatternSettings>, closedWall = false): HolePatternSettings {
   const base = DEFAULT_HOLE_PATTERN;
   const forms: HoleForm[] = ["round", "square", "rectangle", "hexagon", "teardrop", "slot", "custom"];
   const number = (value: unknown, fallback: number, min: number, max: number) =>
@@ -2177,9 +2177,10 @@ export function normalizeHolePattern(input: Partial<HolePatternSettings>): HoleP
   const minSpacing = holePatternMinSpacing({ form, size, height, holeAngle, holeTilt, arrangement, holeType, ...head, ...custom });
   const spacing = Math.max(minSpacing, number(input.spacing, base.spacing, HOLE_PATTERN_MIN_SIZE, HOLE_PATTERN_MAX_SPACING));
   // A rectangle or slot without a row spacing of its own (saved before #975) keeps the rows where its spacing put them.
+  const countedRound = closedWall && (arrangement === "grid" || arrangement === "staggered") && normalizeHoleCount(input.perRow) > 0;
   const rowSpacing = holePatternHasRowSpacing(form)
     ? Math.max(
-        holePatternMinRowSpacing({ form, size, height, holeAngle, holeTilt, arrangement, spacing }),
+        countedRound ? HOLE_PATTERN_MIN_SIZE : holePatternMinRowSpacing({ form, size, height, holeAngle, holeTilt, arrangement, spacing }),
         number(input.rowSpacing, holePatternRowSpacing({ form, arrangement, spacing }), HOLE_PATTERN_MIN_SIZE, HOLE_PATTERN_MAX_SPACING),
       )
     : undefined;

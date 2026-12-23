@@ -15,6 +15,7 @@ import {
   holePatternTopLayer,
   holeCrossSection,
   insetFaceLoops,
+  normalizeHolePattern,
   holeTiltRadians,
   holeTurn,
   rackSlotSettings,
@@ -163,6 +164,11 @@ export type HolePatternFace = PerforableFace | RoundWallFace;
 
 export function isRoundWallFace(face: HolePatternFace): face is RoundWallFace {
   return "round" in face;
+}
+
+/** The settings kept inside what the tool offers on this face: round a closed wall a number of holes frees the rows (Discussion #2982). */
+export function normalizeHolePatternOn(face: HolePatternFace | null, input: Partial<HolePatternSettings>): HolePatternSettings {
+  return normalizeHolePattern(input, face !== null && isRoundWallFace(face) && face.round.outline.closed);
 }
 
 export type HolePatternFaceReadResult =

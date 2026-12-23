@@ -197,15 +197,22 @@ describe("a number of holes round a wall (Discussion #2982)", () => {
     }
   });
 
-  it("lets the rows of a few slots round a wall interlock, whatever spacing was set before (Antigravity, round 1)", () => {
+  it("lets the rows of a few slots round a wall interlock, whatever spacing was set before (Antigravity, rounds 1 and 2)", () => {
     const slots = settings({ form: "slot", size: 12, height: 5, spacing: 15, arrangement: "staggered", perRow: 6 });
-    const made = roundWallCenters(tube, slots);
-    expect(normalizeHolePattern({ ...slots, ...holePatternRowSpacingPatch(slots, 3) }).rowSpacing).toBeGreaterThan(5);
-    const closer = normalizeHolePattern({ ...slots, ...holePatternRowSpacingPatch(slots, 3, made.spacing) });
-    expect(closer.rowSpacing).toBeCloseTo(3);
+    const asked = { ...slots, ...holePatternRowSpacingPatch(slots, 3) };
+    const closer = normalizeHolePattern(asked, true);
+    expect(closer).toMatchObject({ rowSpacing: 3, spacing: 15 });
     const result = roundWallCenters(tube, closer);
     expect(result.rowSpacing).toBeCloseTo(3);
     expect(leastWall(tube, closer, result.centers)).toBeGreaterThan(HOLE_PATTERN_MIN_WALL - 1e-3);
+    // Another number, form or face afterwards starts from the spacing that was set, and its rows keep clear again.
+    const more = normalizeHolePattern({ ...closer, perRow: 11 }, true);
+    expect(leastWall(tube, more, roundWallCenters(tube, more).centers)).toBeGreaterThan(HOLE_PATTERN_MIN_WALL - 1e-3);
+    expect(normalizeHolePattern({ ...closer, form: "round" }, true).spacing).toBe(15);
+    for (const left of [normalizeHolePattern({ ...closer, perRow: 0 }, true), normalizeHolePattern({ ...closer, arrangement: "random" }, true), normalizeHolePattern(closer)]) {
+      expect(left.spacing).toBe(15);
+      expect(left.rowSpacing).toBeGreaterThan(5);
+    }
   });
 
   it("says so too where a hole is too wide for the wall", () => {
