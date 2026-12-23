@@ -3,18 +3,9 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ensureLanguageLoaded, setLanguage } from "@/lib/i18n";
 import { formatLengthWithUnit } from "@/lib/measurementUnits";
-import { MESSAGES_DA } from "@/lib/messages.da";
-import { MESSAGES_DE } from "@/lib/messages.de";
-import { MESSAGES_ES } from "@/lib/messages.es";
 import { MESSAGES_FI } from "@/lib/messages.fi";
-import { MESSAGES_IT } from "@/lib/messages.it";
-import { MESSAGES_PL } from "@/lib/messages.pl";
-import { MESSAGES_PT_BR } from "@/lib/messages.pt-br";
-import { MESSAGES_PT_PT } from "@/lib/messages.pt-pt";
-import { MESSAGES_RO } from "@/lib/messages.ro";
-import { MESSAGES_SL } from "@/lib/messages.sl";
-import { MESSAGES_SV } from "@/lib/messages.sv";
 import { MESSAGES_TR } from "@/lib/messages.tr";
+import { catalogueOf, DECIMAL_COMMA_LANGUAGES } from "./everyLanguage.fixtures";
 
 const GUIDE_ROOT = resolve(__dirname, "../../docs/guide");
 
@@ -30,21 +21,8 @@ describe("audit gp19-18: decimal commas in comma-decimal messages and guides", (
       await setLanguage("en", false);
     }
 
-    for (const [lang, catalogue] of [
-      ["da", MESSAGES_DA],
-      ["de", MESSAGES_DE],
-      ["es", MESSAGES_ES],
-      ["fi", MESSAGES_FI],
-      ["it", MESSAGES_IT],
-      ["pl", MESSAGES_PL],
-      ["pt-br", MESSAGES_PT_BR],
-      ["pt-pt", MESSAGES_PT_PT],
-      ["ro", MESSAGES_RO],
-      ["sl", MESSAGES_SL],
-      ["sv", MESSAGES_SV],
-      ["tr", MESSAGES_TR],
-    ] as const) {
-      expect(catalogue["workspace.inchFormatDecimal"], `${lang}:workspace.inchFormatDecimal`).toContain("(1,625)");
+    for (const lang of DECIMAL_COMMA_LANGUAGES) {
+      expect(catalogueOf(lang)["workspace.inchFormatDecimal"], `${lang}:workspace.inchFormatDecimal`).toContain("(1,625)");
     }
   });
 

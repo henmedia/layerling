@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Whole-project check, thirty-third pass, part 43 (one form of address in five languages):** Form of address: French, Czech, Russian, Slovenian and Turkish now speak to you in one form throughout, in the interface, the guide and the questions and answers: French vous, Czech vy, Russian вы and Turkish siz, Slovenian ti. Until now it could change from one sentence to the next, in about 1500 interface texts and 600 lines of the guide. Three German sentences that still said Sie now say du. In Ukrainian, the forms of holes and magnet pockets, the thread profiles and the thread direction now agree with their labels.
+
 - **Sketch: a standing reference image shows its picture in a sketch on a wall (Discussion #2993, wished by Richard6360):** A sketch on the plate already showed a reference image lying there, so it could be drawn over; a picture stood upright, such as the photo of a house front, gave only its outline in a sketch on the wall behind it. It now shows there too, at its place, size and turn and with its see-through setting, whenever the sketch plane is parallel to it, so one calibrated picture serves the 3D view and the sketch. That also goes for a lying picture in a sketch on top of a body. In a revolve sketch a standing picture is seen from the front, with the other parts; before, it was drawn as if it lay on the plate. In the sketch of a mirrored body the picture is mirrored along with the parts around it. Seen at an angle or from behind it keeps its outline. Test: `sketchReferencePictureOnFace.test.ts`. Guide chapter 10 in all languages.
 
 ### Start page and backups
@@ -16,7 +18,17 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Backups: all names in the same form, sorted by time (Discussion #2992, PabloJonesUK):** The hourly backup was called `layerling backup 2026-12-23 11-13-38.zip`, one made by hand with **Back up all** `layerling-backup-2026-12-23-1133.zip`, so in one folder they did not sort by time. By hand it is now `layerling backup 2026-12-23 11-33-20 manual.zip`; "manual" also keeps it apart from the hourly ones, of which only the last three stay. Backups of a folder, one design, the server's designs and My shapes carry the time in the same form. The guide says what the time in the name is: when the backup began, while the file's own date is when it was finished.
 
+- **Copying a design: an emoji in a long name stays whole (PR #3004, Hainlein4711):** The name of a copy is shortened to make room for " (copy)", and the cut could fall inside an emoji and leave a broken sign. On the server the next copy of the same design could then be refused, because its name was taken without being recognised. The name is now cut before the emoji. The same for every other name that is cut at its limit: designs, folders, My shapes, build plates, fonts and backup files.
+
 ### View and interface
+
+- **Flush faces: the hatching looks the same with everything selected (Discussion #2406, uggyuggy):** The width of the stripes followed the distance between all the hatched spots, so with **Ctrl+A** in a larger design only two or three coarse stripes were left on a small face. Now it follows the size of each spot.
+
+- **Sketch: the bar over a selection fits into small windows:** With a whole sketch selected, the bar with Fillet, Chamfer, Mirror and the position ran out of the window on both sides, on a tablet for example, and its icons shrank to dots. It now goes on in a second row and the icons keep their size. On a phone it shows the icons alone.
+
+- **Mirror: the signs on the buttons are the right way round again (Discussion #3005, sundifaerber-lang):** In a sketch "Left-right" showed the sign for top and bottom and "Top-bottom" the one for left and right, since the update of the icon library in 1.208.0. The same for the two mirror buttons for the walls of a hollow box. What the buttons do was right all along.
+
+- **Dutch: the button that takes the chosen faces of a texture back reads clearly (Discussion #3002, Richard6360):** Under Surface texture the button said "Weer alle vlakken", which is no proper Dutch. It is "Alle vlakken deselecteren" now, in the wording Richard6360 suggested: the chosen faces are deselected, and the pattern is on the whole body again.
 
 - **Alt and the arrow keys turn the view in fine steps (Discussion #2996, sonofachuck):** With nothing selected the arrow keys turned the view by 15° a press, or 90° with Shift, and there was no finer step. **Alt** with an arrow key now turns it by 1°, in the second view window too; held down, it keeps turning. It fits the fine step Alt already gives when the arrow keys move a shape. In the presentation the arrow keys did nothing, and Alt with the left arrow went back a page in the browser; they turn and slide the view there now, also with the turntable on. In the shortcut list and the guide in every language.
 

@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { LANGUAGES } from "@/lib/i18n";
+import { expectEveryLanguage } from "./everyLanguage.fixtures";
 
 const root = join(__dirname, "..", "..");
 
@@ -39,6 +40,7 @@ const COPY_TOKEN: Record<string, RegExp> = {
 
 describe("Audit gp31-06: chapter 07 Keys table documents Alt-drag copy (#2951)", () => {
   it("mentions copying a multi-part selection in the | [[Alt]] | row across all 27 languages", () => {
+    expectEveryLanguage("COPY_TOKEN", COPY_TOKEN);
     for (const lang of LANGUAGES) {
       const dir = join(root, "docs", "guide", lang);
       const ch07 = readdirSync(dir).find((name) => name.startsWith("07-") && name.endsWith(".md"));

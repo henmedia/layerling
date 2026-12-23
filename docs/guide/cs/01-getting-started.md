@@ -13,7 +13,7 @@ Otevřete [layerling.com](https://layerling.com/) a na úvodní stránce klikně
 
 Máte-li soubor, ve kterém chcete pokračovat, zvolte {{ui:dashboard.importGeometry}}. Otevřít lze projekty Layerlingu (`.lyl`) i soubory STL, OBJ, 3MF, STEP a SVG. Soubor můžete také přetáhnout ze správce souborů na úvodní stránku.
 
-Všechny projekty se později zobrazují na úvodní stránce s náhledem. Uchovávají se v úložišti prohlížeče a ukládají automaticky po každé změně, proto zde není tlačítko pro ukládání. **Layerling nenese odpovědnost za projekty uložené v prohlížeči.** Prohlížeč může selhat nebo jeho aktualizace může způsobit potíže, proto si projekty čas od času zálohujte tlačítkem {{ui:dashboard.backupAll}} na úvodní stránce, nebo je uložte jako soubory. Záloha se vrátí tlačítkem {{ui:dashboard.restoreBackup}}. Jak projekty zabalit do souboru a předat dál, vysvětluje kapitola [Soubory a ukládání](chapter:files-and-saving). Pokud chceš připomínku, zapni v nastavení (ozubené kolo v titulním řádku) {{ui:workspace.confirmTabClose}}: prohlížeč se pak zeptá, než se karta s otevřeným návrhem zavře nebo obnoví. Toto nastavení platí pro každý návrh v tomto prohlížeči.
+Všechny projekty se později zobrazují na úvodní stránce s náhledem. Uchovávají se v úložišti prohlížeče a ukládají automaticky po každé změně, proto zde není tlačítko pro ukládání. **Layerling nenese odpovědnost za projekty uložené v prohlížeči.** Prohlížeč může selhat nebo jeho aktualizace může způsobit potíže, proto si projekty čas od času zálohujte tlačítkem {{ui:dashboard.backupAll}} na úvodní stránce, nebo je uložte jako soubory. Záloha se vrátí tlačítkem {{ui:dashboard.restoreBackup}}. Jak projekty zabalit do souboru a předat dál, vysvětluje kapitola [Soubory a ukládání](chapter:files-and-saving). Pokud chcete připomínku, zapněte v nastavení (ozubené kolo v titulním řádku) {{ui:workspace.confirmTabClose}}: prohlížeč se pak zeptá, než se karta s otevřeným návrhem zavře nebo obnoví. Toto nastavení platí pro každý návrh v tomto prohlížeči.
 
 ## Přehled editoru
 
@@ -34,7 +34,7 @@ Najeďte myší na tlačítko a uvidíte jeho název. Pokud si nejste jistí, co
 
 ### Vložit
 
-{{ui:editor.tool.paste}} ([[Ctrl]]+[[V]]) přidá do projektu to, co jste zkopírovali pomocí {{ui:editor.tool.copy}}. {{ui:common.duplicate}} kopíruje a vkládá v jednom kroku. Vložení položí každý díl kousek vedle místa, kde byl. Díly z jiného programu mohou přistát daleko od podložky; pro ně je v nastavení, v {{ui:workspace.controls}}, {{ui:workspace.pasteCentered}}: vložení pak díly postaví společně doprostřed pracovní roviny a položí je na ni. Chceš-li vložit na určité místo, klikni tam pravým tlačítkem a vyber {{ui:contextMenu.pasteHere}}, nebo na místo ukaž a stiskni [[Ctrl]]+[[Shift]]+[[V]]. Díly přijdou společně svým středem na to místo a postaví se na pracovní rovinu.
+{{ui:editor.tool.paste}} ([[Ctrl]]+[[V]]) přidá do projektu to, co jste zkopírovali pomocí {{ui:editor.tool.copy}}. {{ui:common.duplicate}} kopíruje a vkládá v jednom kroku. Vložení položí každý díl kousek vedle místa, kde byl. Díly z jiného programu mohou přistát daleko od podložky; pro ně je v nastavení, v {{ui:workspace.controls}}, {{ui:workspace.pasteCentered}}: vložení pak díly postaví společně doprostřed pracovní roviny a položí je na ni. Chcete-li vložit na určité místo, klikněte tam pravým tlačítkem a vyberte {{ui:contextMenu.pasteHere}}, nebo na místo ukažte a stiskněte [[Ctrl]]+[[Shift]]+[[V]]. Díly přijdou společně svým středem na to místo a postaví se na pracovní rovinu.
 
 ### Smazat
 

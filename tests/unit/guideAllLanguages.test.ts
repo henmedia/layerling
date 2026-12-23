@@ -2,6 +2,7 @@ import { readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { GUIDE_SECTIONS, guideHref, type GuideSection } from "@/lib/guideLinks";
+import { LANGUAGES as EVERY_LANGUAGE } from "@/lib/languages";
 // @ts-expect-error the guide build is a plain .mjs module
 import { effectiveChapters, englishHeadingPairs, headingIds, loadMessages, loadValues, readChapters, readGuideIcons, readToolIcons, renderBlocks } from "../../scripts/build-guide.mjs";
 // @ts-expect-error the tool list is a plain .mjs module
@@ -25,8 +26,8 @@ type Chapter = { file: string; number: string; slug: string; body: string };
 const AI_CHAPTER_NUMBER = "14";
 
 describe("the guide in every language", () => {
-  it("covers all twenty-seven guide languages", () => {
-    expect(LANGUAGES.sort()).toEqual(["ar", "cs", "da", "de", "en", "es", "fi", "fr", "he", "hu", "it", "ja", "ko", "ms", "nb", "nl", "pl", "pt-br", "pt-pt", "ro", "ru", "sl", "sv", "th", "tr", "uk", "zh-cn", "zh-tw"]);
+  it("covers every language of languages.ts", () => {
+    expect(LANGUAGES.sort()).toEqual([...EVERY_LANGUAGE].sort());
   });
 
   it("writes headings with a plain space, so they render as headings", async () => {

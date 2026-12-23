@@ -1,6 +1,6 @@
 ---
 title: Bir bakışta her şey
-summary: layerling'in tüm araçları ve seçenekleri tek bir listede; neler yapabildiğine ve nereden başlayacağına bakmak için.
+summary: layerling'in tüm araçları ve seçenekleri tek bir listede; neler yapabildiğine ve nereden başlayacağınıza bakmak için.
 ---
 
 Bu uzun liste: layerling'in yapabildiği her şey, bir ya da birkaç cümleyle. Önceki bölümler her aracı adım adım anlatır; en üstteki arama kutusu bu listedeki bir kelimeyi de bulur.

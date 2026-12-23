@@ -1,5 +1,6 @@
 "use client";
 
+import { sliceStartSafe } from "@/lib/exportNames";
 import { requestPersistentStorage } from "@/lib/persistentStorage";
 import { NoticeHelpLink } from "@/components/NoticeHelpLink";
 import { clearDesignOpening, forgetDesignOpening, markDesignOpening, takeUnfinishedOpening } from "@/lib/openingDesignGuard";
@@ -5059,7 +5060,7 @@ export default function Home() {
     const source = request.sourceProjectId ? projects.find((project) => project.id === request.sourceProjectId) : undefined;
     const taken = projects.map((project) => project.name);
     const isTaken = (name: string) => taken.some((candidate) => candidate.trim().toLowerCase() === name.trim().toLowerCase());
-    const wished = request.name?.trim().slice(0, PROJECT_NAME_LIMIT);
+    const wished = sliceStartSafe(request.name?.trim() ?? "", PROJECT_NAME_LIMIT);
     // Der Wunschname traegt die Zeit des Standes oder den eingegebenen Namen. Steht er schon in der
     // Uebersicht, wird er zur Kopie.
     const name = wished && !isTaken(wished)
@@ -5103,7 +5104,7 @@ export default function Home() {
   }, [placeNewDesign, projects, refreshSharedProjects, updateProjectSnapshot]);
 
   const renameProject = (projectId: string, name: string) => {
-    const nextName = name.trim().slice(0, PROJECT_NAME_LIMIT);
+    const nextName = sliceStartSafe(name.trim(), PROJECT_NAME_LIMIT);
     if (!nextName) return;
     const existing = projectsRef.current.find((project) => project.id === projectId);
     if (!existing || existing.name === nextName) return;

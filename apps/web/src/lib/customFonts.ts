@@ -1,3 +1,4 @@
+import { sliceStartSafe } from "@/lib/exportNames";
 import type { ManifoldToplevel } from "manifold-3d";
 import { big5Characters, gb2312Characters } from "@/lib/chineseText";
 import { commonJapaneseCharacters, level2JapaneseCharacters } from "@/lib/japaneseText";
@@ -58,8 +59,8 @@ export async function customFontId(bytes: ArrayBuffer) {
 
 /** A clean display name: what the font calls itself, or the file's name. */
 export function customFontName(name: string | undefined, fallback: string) {
-  const cleaned = (name ?? "").replace(/[\u0000-\u001f]/g, "").replace(/\s+/g, " ").trim().slice(0, 80);
-  return cleaned || fallback.replace(/\.(ttf|otf|woff2?|ttc)$/i, "").trim().slice(0, 80) || "Font";
+  const cleaned = sliceStartSafe((name ?? "").replace(/[\u0000-\u001f]/g, "").replace(/\s+/g, " ").trim(), 80);
+  return cleaned || sliceStartSafe(fallback.replace(/\.(ttf|otf|woff2?|ttc)$/i, "").trim(), 80) || "Font";
 }
 
 function signedArea(points: Point[]) {

@@ -156,6 +156,21 @@ describe("part colours on coplanar tops", () => {
   });
 });
 
+// Tournesol01 on PR #2758: a support standing on the floor of a pocket has its underside in the floor's plane, turned
+// the other way. A long floor triangle running past with its middle under the support took the support's colour.
+describe("part colours under a part standing on a floor", () => {
+  it("keeps the floor in the body's colour", () => {
+    const body = part("body", "box", 0, 0, RED, 80, 9);
+    const support = { ...part("support", "box", 0, 0, BLUE, 20, 10), elevation: 3 } as WorkplaneShape;
+    // The floor of a pocket a hole cut into the body, at 3 mm, and one triangle on the plate.
+    const positions = [-30, 3, 0, 0, 3, 8, 30, 3, 0, -30, 0, 0, 30, 0, 0, 0, 0, 8];
+    const mesh = { positions, baseWidth: 80, baseDepth: 80, baseHeight: 9, triangleCount: 2, sourceFormat: "json" };
+    const geometry = buildPartColoredMeshGeometry(mesh as unknown as NonNullable<WorkplaneShape["importedMesh"]>, [body, support])!;
+    const color = geometry.getAttribute("color");
+    expect(new THREE.Color(color.getX(0), color.getY(0), color.getZ(0)).getHexString()).toBe("ff0000");
+  });
+});
+
 // Issue #2212: two round discs of the same height lying across each other. The kernel lays long triangles over the
 // overlap and one disc's own ground; with many sides there were too many edges to cut along, and such a triangle took
 // the colour found at its middle, which lies in the overlap.

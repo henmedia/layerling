@@ -1,3 +1,5 @@
+import { sliceStartSafe } from "@/lib/exportNames";
+
 /**
  * Der Name einer Kopie.
  *
@@ -76,7 +78,9 @@ export function duplicateName(
     const full = shape(base);
     if (full.length <= limit) return full;
     const room = Math.max(1, base.length - (full.length - limit));
-    return shape(base.slice(0, room).trim());
+    // Never through the middle of an emoji: the server stores the half left over as "\uFFFD", so the next copy
+    // would not see that its name is taken.
+    return shape(sliceStartSafe(base, room).trim());
   };
 
   // Jede Runde gibt einen anderen Namen, also ist spaetestens nach so vielen
