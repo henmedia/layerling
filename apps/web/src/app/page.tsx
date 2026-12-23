@@ -123,7 +123,7 @@ import { readTape, writeTape } from "@/lib/tapeStore";
 import { readDesignDrawingInfo, writeDesignDrawingInfo } from "@/lib/drawingInfo";
 import { DESIGN_DESCRIPTION_MAX_LENGTH, normalizeDesignDescription, readDesignDescription, writeDesignDescription } from "@/lib/designDescription";
 import { DesignDescriptionPopover } from "@/components/DesignDescriptionPopover";
-import { loadServerDescription, saveServerDescription, type ServerDescription } from "@/lib/serverDescription";
+import { loadServerDescription, saveServerDescription, sendServerDescription, type ServerDescription } from "@/lib/serverDescription";
 import { useFileAccept } from "@/lib/fileAccept";
 import { deleteSketchDraft } from "@/lib/sketchDraftStore";
 import { dropBackupTarget, forgetExportFile, forgetLylFile, linkedLylFile, lylFileAccessSupported, lylFileStamp, onLylFilesLaunched, pickBackupTarget, pickFilesToImport, rememberLylFile, writeBackupTarget, type LylFileHandle } from "@/lib/lylFileAccess";
@@ -5057,30 +5057,60 @@ export default function Home() {
         return renamed;
       });
     } catch (error) {
-      setDashboardNotice(error instanceof Error ? localizedError(error.message) : t("notice.renameSharedFailed"));
+      sayServerFailure(projectId, error, t("notice.renameSharedFailed"));
     }
   };
 
+  /** What the server refused, said where the design is seen: the start page's line is not there while the editor is open. */
+  const sayServerFailure = (projectId: string, error: unknown, fallback: string) => {
+    // A TypeError is fetch without a connection: its English words help nobody.
+    const text = error instanceof Error && error.message && !(error instanceof TypeError) ? localizedError(error.message) : fallback;
+    if (viewRef.current === "editor" && activeProjectIdRef.current === projectId) setOpenedMessage({ projectId, text, wrong: true });
+    else setDashboardNotice(text);
+  };
+
   /**
-   * The description of a server design written in the editor goes into its file on the server at once, as from its card:
-   * kept only here it was gone when the design was opened from the server again without a save. Where that fails, the
-   * message says so and the text goes along with the design's next save. After a rename the file has another name, so
-   * the card is made anew from what the working copy knows (settledSharedCard finds it by that name).
+   * The description of a server design goes into its file on the server at once, as from its card: kept only here it was
+   * gone when the design was opened from the server again without a save. Where that fails, the message says so and the
+   * text goes along with the design's next save. Reading and writing are one step in turn with the design's saves and
+   * renames, and the text is the newest when its turn comes: of two saved quickly the later one stands.
    */
-  const sendDescriptionToServer = async (projectId: string, text: string) => {
-    const card = (): SharedProject | null => {
-      const project = projectsRef.current.find((entry) => entry.id === projectId);
-      const binding = project?.sharedProject;
-      if (!project || !binding || !/\.lyl$/i.test(binding.fileName)) return null;
-      const where = binding.path ?? "";
-      const listed = sharedProjects.find((entry) => entry.fileName === binding.fileName && (entry.path ?? "") === where);
-      return { ...(listed ?? { name: project.name, updatedAt: project.updatedAt, size: 0 }), fileName: binding.fileName, path: where, revision: binding.revision };
+  const sendDescriptionToServer = async (projectId: string) => {
+    const boundTo = () => {
+      const binding = projectsRef.current.find((project) => project.id === projectId)?.sharedProject;
+      return binding && /\.lyl$/i.test(binding.fileName) ? binding : null;
     };
-    const before = card();
-    const loaded = before ? await loadSharedDescription(before) : null;
-    const now = loaded ? card() : null;
-    if (!loaded || !now || loaded.description === text) return;
-    await saveSharedDescription(now, loaded, text);
+    if (!boundTo()) return;
+    try {
+      await queueSharedStep(projectId, async () => {
+        const binding = boundTo();
+        if (!binding) return undefined;
+        const where = binding.path ?? "";
+        const text = readDesignDescription(projectId);
+        const saved = await sendServerDescription({
+          url: `${SHARED_PROJECTS_ENDPOINT}?${storeQuery(where, binding.fileName)}`,
+          fileName: binding.fileName,
+          revision: binding.revision,
+          description: text,
+          picture: () => projectThumbnailBlob(sharedProjectThumbnailUrl(SHARED_PROJECTS_ENDPOINT, { fileName: binding.fileName, path: where, revision: binding.revision })).catch(() => null),
+        });
+        if (!saved) return undefined;
+        const fileName = saved.fileName || binding.fileName;
+        if (fileName !== binding.fileName) {
+          (renamedAwayRef.current[projectId] ??= new Set()).add(binding.fileName);
+          renamedAwayRef.current[projectId]?.delete(fileName);
+        }
+        setSharedBindingNow(projectId, { ...binding, fileName, revision: saved.revision });
+        updateDesignFavorites((current) => updateServerFavorite(current, { path: where, fileName: binding.fileName }, {
+          ...toServerFavorite({ ...(saved as SharedProject), path: where, fileName }),
+          description: text || undefined,
+        }));
+        return undefined;
+      });
+    } catch (error) {
+      sayServerFailure(projectId, error, t("notice.saveSharedFailed"));
+    }
+    await refreshSharedProjects();
   };
 
   const saveDesignDetails = (projectId: string, name: string, description: string) => {
@@ -5090,7 +5120,7 @@ export default function Home() {
     if (text === readDesignDescription(projectId)) return;
     writeDesignDescription(projectId, text);
     setDescriptionsChanged((count) => count + 1);
-    void sendDescriptionToServer(projectId, text);
+    void sendDescriptionToServer(projectId);
   };
 
   if (!mounted) {

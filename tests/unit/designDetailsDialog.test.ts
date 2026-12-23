@@ -75,4 +75,15 @@ describe("a design's name and description in one window (Discussion #2998)", () 
     const toolbar = readFileSync("apps/web/src/components/workplane/SecondaryToolbar.tsx", "utf8");
     expect(toolbar.match(/\{detailsButton\}/g)).toHaveLength(2);
   });
+
+  it("sends the newest text in turn with the design's saves, and says a refusal in the editor (Antigravity round 1)", () => {
+    const page = readFileSync("apps/web/src/app/page.tsx", "utf8").replace(/\r\n/g, "\n");
+    const send = page.slice(page.indexOf("const sendDescriptionToServer"), page.indexOf("const saveDesignDetails"));
+    const turn = send.indexOf("await queueSharedStep(");
+    expect(turn).toBeGreaterThan(0);
+    for (const inside of ["readDesignDescription(projectId)", "await sendServerDescription(", "setSharedBindingNow("]) expect(send.indexOf(inside)).toBeGreaterThan(turn);
+    // The text here is the newest already: an older one that arrives must not be written back over it.
+    expect(send).not.toContain("writeDesignDescription");
+    expect(page.match(/sayServerFailure\(projectId, error, /g)).toHaveLength(2);
+  });
 });

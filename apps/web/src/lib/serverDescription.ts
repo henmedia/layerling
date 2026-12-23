@@ -54,3 +54,20 @@ export async function saveServerDescription(url: string, fileName: string, loade
   if (!response.ok || !payload.project) throw new ServerDescriptionError(payload.error ?? "");
   return payload.project;
 }
+
+/**
+ * The description of an open design into its file on the server, saved over the revision the working copy stands at and
+ * no other: a file changed there since is refused by the server in its own words, never overwritten unseen (Antigravity,
+ * Discussion #2998). Null when the file says it already.
+ */
+export async function sendServerDescription({ url, fileName, revision, description, picture }: {
+  url: string;
+  fileName: string;
+  revision: string;
+  description: string;
+  picture: () => Promise<Blob | null>;
+}): Promise<ServerDescriptionSaved | null> {
+  const loaded = await loadServerDescription(url, revision);
+  if (loaded.description === description) return null;
+  return saveServerDescription(url, fileName, { ...loaded, revision }, description, await picture());
+}

@@ -4,7 +4,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DELETE, GET, POST } from "@/app/api/shared-projects/route";
 import { exportLylProject, readLylCardText } from "@/lib/lylProject";
-import { loadServerDescription, saveServerDescription } from "@/lib/serverDescription";
+import { loadServerDescription, saveServerDescription, sendServerDescription } from "@/lib/serverDescription";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /*
@@ -143,5 +143,30 @@ describe("the description of a design on the server", () => {
     const again = await loadServerDescription(url, saved.revision);
     await saveServerDescription(url, "Box.lyl", again, "", null);
     expect((await listing())[0].description).toBeUndefined();
+  });
+
+  it("takes the description of an open design only over the revision its working copy stands at (Discussion #2998)", async () => {
+    vi.stubGlobal("fetch", (input: string, init?: RequestInit) => {
+      const headers = new Headers(init?.headers);
+      headers.set("Origin", "http://localhost");
+      const request = new Request(`http://localhost${input}`, { ...init, headers });
+      return init?.method === "POST" ? POST(request) : GET(request);
+    });
+    await save("Box.lyl", { description: "first" });
+    const [opened] = await listing();
+    const url = "/api/shared-projects?fileName=Box.lyl";
+    const picture = vi.fn(async () => new Blob([PNG], { type: "image/png" }));
+    const send = (revision: string, description: string) => sendServerDescription({ url, fileName: "Box.lyl", revision, description, picture });
+
+    // The same text again: nothing is written, the revision stays.
+    expect(await send(opened.revision, "first")).toBeNull();
+    expect(picture).not.toHaveBeenCalled();
+    const saved = await send(opened.revision, "mine");
+    expect((await listing())[0]).toMatchObject({ description: "mine", revision: saved!.revision });
+
+    // Somebody else changed the file since: refused, and theirs stays.
+    expect((await save("Box.lyl", { description: "theirs", revision: saved!.revision })).ok).toBe(true);
+    await expect(send(saved!.revision, "mine again")).rejects.toThrow(/changed after you opened it/);
+    expect((await listing())[0].description).toBe("theirs");
   });
 });
