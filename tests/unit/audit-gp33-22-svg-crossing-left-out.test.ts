@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import manifoldModule from "manifold-3d";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { importModelFiles } from "@/lib/modelImport";
-import { buildSvgExtrusionFromPaths, importedShapeFromSvg, parseSvgForImport } from "@/lib/svgImport";
+import { buildSvgExtrusionFromPaths, importedShapeFromSvg, importedShapeFromSvgWithReport, parseSvgForImport } from "@/lib/svgImport";
 import type { WorkplaneShape } from "@/types/layerling";
 
 beforeAll(async () => {
@@ -38,6 +38,18 @@ describe("Audit gp33-22: an outline that crosses itself in the middle, beside ot
       expect(both.shapes[0].importedMesh!.positions).toEqual(alone.shapes[0].importedMesh!.positions);
     }
     expect((await imported(svg(path(RIGHT), path(BOW_TIE), path("M20 20 L80 80 L80 20 L20 80 Z")))).leftOut).toBe(2);
+  });
+
+  it("is named when it is drawn with curves too, and is not when its halves differ and it comes in", async () => {
+    const alone = await imported(svg(path(RIGHT)));
+    const even = await imported(svg(path(RIGHT), path("M50 50 C70 20 90 20 90 50 C90 80 70 80 50 50 C30 20 10 20 10 50 C10 80 30 80 50 50 Z")));
+    expect(even.leftOut).toBe(1);
+    expect(even.shapes[0].importedMesh!.positions).toEqual(alone.shapes[0].importedMesh!.positions);
+    const uneven = await imported(svg(path(RIGHT), path("M20 50 C20 10 80 90 80 50 C80 10 20 90 20 50 Z")));
+    expect(uneven.leftOut).toBe(0);
+    expect(uneven.shapes[0].width).toBeGreaterThan(170);
+    // The same way out and back along a curve encloses nothing.
+    expect(importedShapeFromSvgWithReport("plate.svg", svg(path(RIGHT), path("M20 50 C40 10 60 10 80 50 C60 10 40 10 20 50 Z"))).crossingOutlines.count).toBe(0);
   });
 
   it("is not named where it comes in: alone, or alone in its colour", async () => {

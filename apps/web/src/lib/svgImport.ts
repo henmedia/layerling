@@ -2056,7 +2056,15 @@ export function buildSvgExtrusionFromPaths(paths: readonly THREE.ShapePath[]) {
   // They are counted, so that the import can say so.
   const cancelled = cancelledOutlines(profilePaths);
   if (shapes.length) {
-    if (cancelled.length) composeNestedRings(cancelled, false, crossingOutlines);
+    for (const shape of cancelled) {
+      // As three.js read it: read finer, the halves of a curved one need not cancel out to the last digit.
+      const points = cleanRingPoints(shape.getPoints(SVG_CURVE_SEGMENTS));
+      const extent = points.reduce((largest, point) => Math.max(largest, Math.abs(point.x), Math.abs(point.y)), 1);
+      const area = points.length < 3 ? 0 : selfCrossingArea(points);
+      if (!(area > (extent * 1e-9) ** 2)) continue;
+      crossingOutlines.count += 1;
+      crossingOutlines.area += area;
+    }
   } else {
     shapes = composeNestedRings([...sourceShapes, ...cancelled], true);
     crossingOutlines = { count: 0, area: 0 };
