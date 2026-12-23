@@ -84,7 +84,8 @@ const panel = () => stage.querySelector<HTMLElement>(".section-tool-popover, .hi
 /** The panel's upper and lower edge in the view. */
 const place = () => ({ top: topOf(panel()) - RIBBON, bottom: topOf(panel()) - RIBBON + heightOf(panel()) });
 const resized = (element: Element) => act(() => observers.forEach(({ callback, targets }) => { if (targets.includes(element)) callback([], {} as ResizeObserver); }));
-const send = (type: string, x: number, y: number) => act(() => void panel().querySelector(".movable")!.dispatchEvent(Object.assign(new MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, button: 0 }), { pointerId: 1 })));
+const point = (type: string, x: number, y: number) => void panel().querySelector(".movable")!.dispatchEvent(Object.assign(new MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, button: 0 }), { pointerId: 1 }));
+const send = (type: string, x: number, y: number) => act(() => point(type, x, y));
 
 const section = (more?: ReactNode) => createElement("div", { className: "section-control-group" },
   createElement(MovableSectionPanel, null, (handleProps: object) => createElement("div", { className: "section-popover-header movable", ...handleProps }, more)));
@@ -94,6 +95,13 @@ function show(height: number) {
   act(() => root.render(section(String(height))));
 }
 const stored = () => window.localStorage.getItem("layerling.editor.sectionPanelPosition");
+
+const css = (file: string) => readFileSync(path.resolve(__dirname, "../../apps/web/src/app", file), "utf8");
+function rule(text: string, selector: string) {
+  const start = text.indexOf(`\n${selector} {`);
+  expect(start, selector).toBeGreaterThan(-1);
+  return text.slice(start, text.indexOf("}", start));
+}
 
 describe("Audit gp33-57: the section view's title stays in the view", () => {
   it("stays at its button while it fits", () => {
@@ -175,6 +183,21 @@ describe("Audit gp33-57: the section view's title stays in the view", () => {
     resized(stage);
     expect(place().top).toBe(58);
   });
+
+  it("stays where it was dragged after it was lowered, also when the whole drag comes in one frame", () => {
+    show(500);
+    show(615);
+    act(() => {
+      point("pointerdown", 100, 130);
+      point("pointermove", 100, 180);
+      point("pointerup", 100, 180);
+    });
+    expect(place().top).toBe(58);
+    expect(JSON.parse(stored()!)).toEqual({ left: 64, top: 58 });
+    viewHeight = 600;
+    resized(stage);
+    expect(place().top).toBe(58);
+  });
 });
 
 function historyBar() {
@@ -187,6 +210,32 @@ function historyBar() {
     onCreateProject: nothing, onDeleteHistory: nothing, entries, onDeleteSteps: nothing, onClose: nothing,
   });
 }
+
+describe("Audit gp33-57: a window dragged low, and the view gets lower while the browser window does not", () => {
+  const windows: Array<[string, () => void]> = [
+    ["the section view", () => show(500)],
+    ["the detail level", () => {
+      act(() => root.render(createElement(DetailLevelControl, { view: "editor", sources: {} })));
+      act(() => stage.querySelector("button")!.click());
+    }],
+    ["the history bar", () => act(() => root.render(historyBar()))],
+  ];
+  it.each(windows)("keeps the title of %s in the view, and puts it back when there is room again", (_name, open) => {
+    open();
+    const down = 560 - place().top;
+    send("pointerdown", 100, 200);
+    send("pointermove", 100, 200 + down);
+    send("pointerup", 100, 200 + down);
+    expect(place().top).toBe(560);
+    viewHeight = 420;
+    resized(stage);
+    expect(place().top).toBeLessThanOrEqual(420 - 40);
+    expect(place().top).toBeGreaterThan(300);
+    viewHeight = 640;
+    resized(stage);
+    expect(place().top).toBe(560);
+  });
+});
 
 describe("Audit gp33-57: the other panels that grow upwards", () => {
   it("lowers the detail level when its bar moves up", () => {
@@ -221,15 +270,40 @@ describe("Audit gp33-57: the other panels that grow upwards", () => {
   });
 
   it("keeps their title bars at the upper edge while the rest scrolls", () => {
-    const css = (file: string) => readFileSync(path.resolve(__dirname, "../../apps/web/src/app", file), "utf8");
-    const rule = (text: string, selector: string) => {
-      const start = text.indexOf(`\n${selector} {`);
-      expect(start, selector).toBeGreaterThan(-1);
-      return text.slice(start, text.indexOf("}", start));
-    };
     expect(rule(css("globals.css"), ".section-tool-popover")).toMatch(/overflow-y: auto;/);
     expect(rule(css("globals.css"), ".section-popover-header.movable")).toMatch(/position: sticky;/);
     expect(rule(css("historyView.css"), ".history-view-bar.floating")).toMatch(/overflow-y: auto;/);
     expect(rule(css("historyView.css"), ".history-view-bar.floating .history-view-head")).toMatch(/position: sticky;/);
+  });
+
+  it("lays the history bar's title over just the bar's own padding, on a phone too", () => {
+    const text = css("historyView.css");
+    const phone = text.slice(text.indexOf("@media (max-width: 640px)"));
+    const head = rule(text, ".history-view-bar.floating .history-view-head");
+    const sizes = [rule(text, ".history-view-bar"), rule(text, ".history-view-bar") + rule(phone, "  .history-view-bar")].map((bar) => {
+      const last = (name: string) => [...bar.matchAll(new RegExp(`[ ;]${name}: ([^;]+);`, "g"))].at(-1)?.[1] ?? "";
+      const filled = (value: string) => value.replace(/var\((--[\w-]+)\)/g, (_all, name: string) => last(name)).replace(/calc\(-1 \* (\d+)px\)/g, "-$1px");
+      const own = (name: string) => filled(head.match(new RegExp(`[ ;]${name}: ([^;]+);`))![1]);
+      return { bar: filled(last("padding")), top: own("top"), margin: own("margin"), padding: own("padding") };
+    });
+    expect(sizes[0]).toEqual({ bar: "12px 16px 14px", top: "-12px", margin: "-12px -16px 0", padding: "12px 16px 0" });
+    expect(sizes[1]).toEqual({ bar: "10px 12px 14px", top: "-10px", margin: "-10px -12px 0", padding: "10px 12px 0" });
+    expect(rule(phone, "  .history-view-bar")).toMatch(/padding-bottom: 12px;/);
+  });
+
+  it("ends the note of an unsaved design inside a low window, with its title at the upper edge", () => {
+    const text = css("globals.css");
+    const note = rule(text, ".unsaved-design-banner");
+    const bottom = Number(note.match(/bottom: calc\((\d+)px \+ var\(--plate-bar-room, 0px\)\);/)![1]);
+    const kept = [...note.matchAll(/max-height: calc\(100d?vh - (\d+)px - var\(--plate-bar-room, 0px\)\);/g)].map((match) => Number(match[1]));
+    expect(kept).toEqual([bottom + 8, bottom + 8]);
+    expect(note).toMatch(/overflow-y: auto;/);
+    expect(rule(text, ".unsaved-design-banner .unsaved-design-header")).toMatch(/position: sticky;\s+top: -10px;/);
+  });
+
+  it("scrolls the window for a shared design's description where the page is lower than it", () => {
+    const window = rule(css("globals.css"), ".dashboard-description-dialog");
+    expect(window).toMatch(/max-height: calc\(100dvh - 32px\);/);
+    expect(window).toMatch(/overflow-y: auto;/);
   });
 });

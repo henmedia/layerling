@@ -21,7 +21,9 @@
   display: grid;
   gap: 10px;
   width: min(760px, calc(100vw - 28px));
-  padding: 12px 16px 14px;
+  --history-bar-top: 12px;
+  --history-bar-side: 16px;
+  padding: var(--history-bar-top) var(--history-bar-side) 14px;
   color: #584027;
   background: rgba(254, 252, 250, 0.98);
   border: 1px solid #dacbbb;
@@ -44,10 +46,10 @@
 
 .history-view-bar.floating .history-view-head {
   position: sticky;
-  top: -12px;
+  top: calc(-1 * var(--history-bar-top));
   z-index: 1;
-  margin: -12px -16px 0;
-  padding: 12px 16px 0;
+  margin: calc(-1 * var(--history-bar-top)) calc(-1 * var(--history-bar-side)) 0;
+  padding: var(--history-bar-top) var(--history-bar-side) 0;
   background: inherit;
 }
 
@@ -592,7 +594,9 @@
     bottom: calc(var(--editor-footer-height) + 16px);
     left: 8px;
     width: calc(100vw - 16px);
-    padding: 10px 12px 12px;
+    --history-bar-top: 10px;
+    --history-bar-side: 12px;
+    padding-bottom: 12px;
   }
 
   .history-view-state {
