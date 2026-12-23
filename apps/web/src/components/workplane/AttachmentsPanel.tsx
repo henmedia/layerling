@@ -155,6 +155,8 @@ export function AttachmentsPanel({
     if (!files || files.length === 0 || lockedRef.current) return;
     const chosen = Array.from(files);
     const built: ProjectAttachment[] = [];
+    /** Of two with one name only the first: the other is asked about or unchanged below, and takes no room. */
+    const ahead: ProjectAttachment[] = [];
     for (const file of chosen) {
       try {
         // Refuse disallowed types, bad names, empty and oversized files before reading the whole file into RAM.
@@ -166,9 +168,9 @@ export function AttachmentsPanel({
           if (file.size > attachmentMaxBytes(cleanName)) throw new AttachmentError("tooBig", cleanName || file.name);
           // A file the design has no room for is refused below in any case: a folder of photos chosen at once is not read in for that.
           const attached = latestAttachments();
-          const ahead = built.filter((entry) => !findAttachmentByName(attached, entry.name));
-          if (!findAttachmentByName([...attached, ...ahead], cleanName)) {
-            const countProblem = attachmentCountProblem([...attached, ...ahead, { byteLength: file.size }]);
+          const kept = [...attached, ...ahead.filter((entry) => !findAttachmentByName(attached, entry.name))];
+          if (!findAttachmentByName(kept, cleanName)) {
+            const countProblem = attachmentCountProblem([...kept, { byteLength: file.size }]);
             if (countProblem) throw new AttachmentError(countProblem);
           }
         }
@@ -177,6 +179,7 @@ export function AttachmentsPanel({
         const attachment = await projectAttachmentFromBytes(file.name, bytes, undefined, { copyBytes: false });
         if (!mountedRef.current || lockedRef.current) return;
         built.push(attachment);
+        if (!findAttachmentByName(ahead, attachment.name)) ahead.push(attachment);
       } catch (error) {
         if (!mountedRef.current || lockedRef.current) return;
         onNoticeRef.current(error instanceof AttachmentError ? problemText(error.problem, error.fileName ?? file.name) : t("attachments.readFailed", { name: file.name }));

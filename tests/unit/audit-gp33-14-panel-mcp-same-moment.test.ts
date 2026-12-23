@@ -161,4 +161,14 @@ describe("Audit gp33-14: many large files chosen at once", () => {
     expect(attachmentProblemText("tooMany")).toContain("32");
     expect(reads).toBe(2);
   });
+
+  it("two files of one name in the same choice count once, as only the first of them is added", async () => {
+    const start = await Promise.all(Array.from({ length: ATTACHMENT_LIMITS.files - 2 }, (_, index) => projectAttachmentFromBytes(`n${index}.txt`, new TextEncoder().encode(`${index}`))));
+    const { host, editor } = mountEditor(start);
+    const text = (value: string) => async () => new TextEncoder().encode(value).buffer as ArrayBuffer;
+    choose(host, [sizedFile("a.txt", 1, text("a")), sizedFile("A.txt", 1, text("a")), sizedFile("b.txt", 1, text("b"))]);
+    await until(() => editor.now().length > start.length);
+    expect(editor.now().slice(start.length).map((entry) => entry.name)).toEqual(["a.txt", "b.txt"]);
+    expect(editor.notices).not.toContain(problemText("tooMany", "b.txt"));
+  });
 });
