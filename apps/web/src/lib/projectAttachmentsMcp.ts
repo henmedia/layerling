@@ -184,16 +184,23 @@ export async function attachmentMcpCommand(action: string, params: Record<string
       throw new Error(`${attachmentProblemText("nameTaken", existing.name)}; pass replace: true to overwrite it, or choose another name`);
     }
     const bytes = bytesFromBase64(params.base64, cleanName);
-    if (existing) {
+    const built = await projectAttachmentFromBytes(existing?.name ?? cleanName, bytes);
+    // Re-read after await so concurrent panel edits, adds, renames or removals are not overwritten.
+    const latest = context.attachments();
+    const latestExisting = findAttachmentByName(latest, cleanName);
+    if (latestExisting) {
+      if (params.replace !== true) {
+        throw new Error(`${attachmentProblemText("nameTaken", latestExisting.name)}; pass replace: true to overwrite it, or choose another name`);
+      }
+      if (built.sha256 === latestExisting.sha256) return { attachment: summary(latestExisting), replaced: false, unchanged: true };
       // As the panel's Replace: the file keeps its place, its id and the name it has, and takes the new content.
-      const replacement = await projectAttachmentFromBytes(existing.name, bytes, existing.id);
-      if (replacement.sha256 === existing.sha256) return { attachment: summary(existing), replaced: false, unchanged: true };
-      context.setAttachments(withAttachmentReplaced(attachments, existing.id, replacement));
+      const replacement: ProjectAttachment = { ...built, id: latestExisting.id, name: latestExisting.name };
+      context.setAttachments(withAttachmentReplaced(latest, latestExisting.id, replacement));
       return { attachment: summary(replacement), replaced: true, unchanged: false };
     }
-    const attachment = await projectAttachmentFromBytes(name, bytes);
-    context.setAttachments(withAttachmentAdded(attachments, attachment));
-    return { attachment: summary(attachment), replaced: false, unchanged: false };
+    const added: ProjectAttachment = existing ? { ...built, name: cleanName } : built;
+    context.setAttachments(withAttachmentAdded(latest, added));
+    return { attachment: summary(added), replaced: false, unchanged: false };
   }
 
   if (action === "rename_attachment") {
@@ -207,9 +214,30 @@ export async function attachmentMcpCommand(action: string, params: Record<string
       return { attachment: summary(attachment), previousName: attachment.name, unchanged: true };
     }
     // The type goes by the extension, so a new extension has to fit the content as an upload would.
-    const renamed = await projectAttachmentFromBytes(newName, attachment.bytes, attachment.id);
-    context.setAttachments(withAttachmentReplaced(attachments, attachment.id, renamed));
-    return { attachment: summary(renamed), previousName: attachment.name, unchanged: false };
+    let source = attachment;
+    let renamed = await projectAttachmentFromBytes(newName, source.bytes, source.id);
+    // Re-read after await so concurrent edits, deletes, name clashes or content replacements are respected.
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      const latest = context.attachments();
+      const current = latest.find((entry) => entry.id === attachment.id);
+      if (!current) {
+        throw new Error(`No attachment with id '${attachment.id}'; layerling_list_attachments lists them`);
+      }
+      if (current.sha256 !== source.sha256) {
+        source = current;
+        renamed = await projectAttachmentFromBytes(newName, source.bytes, source.id);
+        continue;
+      }
+      const latestOthers = latest.filter((entry) => entry.id !== current.id).map((entry) => entry.name);
+      const latestProblem = attachmentNameProblem(newName, latestOthers);
+      if (latestProblem) throw new AttachmentError(latestProblem, newName);
+      if (newName === current.name) {
+        return { attachment: summary(current), previousName: current.name, unchanged: true };
+      }
+      context.setAttachments(withAttachmentReplaced(latest, current.id, renamed));
+      return { attachment: summary(renamed), previousName: current.name, unchanged: false };
+    }
+    throw new Error(`Attachment '${source.name}' changed while renaming; try again`);
   }
 
   if (action === "remove_attachment") {
