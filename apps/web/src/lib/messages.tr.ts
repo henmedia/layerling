@@ -4936,7 +4936,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "font.missing": "Eksik yazı tipi",
   "font.title": "Kendi yazı tipleriniz",
   "font.subtitle": "Metin için: bir yazı tipi dosyası veya bilgisayardaki bir yazı tipi",
-  "font.close": "Kendi yazı tiplerinizi kapat",
+  "font.close": "Kendi yazı tiplerinizi kapatın",
   "font.addFile": "Bir yazı tipi dosyası seç …",
   "font.addFileHint": "TrueType (.ttf), OpenType (.otf) veya WOFF (.woff). Yazı tipi bu tarayıcıda kalır.",
   "font.fromSystem": "Bilgisayardaki yazı tipi …",
