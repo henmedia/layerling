@@ -15,6 +15,7 @@ const state = vi.hoisted(() => ({
   measureVolumes: [] as number[],
   measuredIds: [] as number[],
   textEdgeExportCalls: 0,
+  kernelAfterImport: null as OcctKernel | null,
 }));
 
 function makeSolid(tag?: string) {
@@ -38,7 +39,8 @@ vi.mock("@/lib/brepKernel", () => ({
     state.dropCalls += 1;
     state.kernel = null;
   },
-  loadBrepWithOcct: async () => ({
+  // Frozen, as Rollup and Turbopack hand out a module: its functions cannot be answered with others through a Proxy on it.
+  loadBrepWithOcct: async () => Object.freeze({
     box: () => makeSolid("box"),
     cylinder: () => makeSolid("cylinder"),
     cone: () => makeSolid("cone"),
@@ -56,7 +58,10 @@ vi.mock("@/lib/brepKernel", () => ({
       return { ok: true, value: makeSolid("matrix") };
     },
     fromBREP: () => ({ ok: true, value: makeSolid("fromBREP") }),
-    importSTEP: async () => ({ ok: true, value: makeSolid("importSTEP") }),
+    importSTEP: async () => {
+      if (state.kernelAfterImport) state.kernel = state.kernelAfterImport;
+      return { ok: true, value: makeSolid("importSTEP") };
+    },
     cutAll: () => ({ ok: true, value: makeSolid("cutAll") }),
     fuseAll: () => ({ ok: true, value: makeSolid("fuseAll") }),
     clone: () => ({ ok: true, value: makeSolid("clone") }),
@@ -90,6 +95,8 @@ vi.mock("@/lib/textFill", async (orig) => {
   };
 });
 
+vi.mock("@/lib/energyChainSolid", () => ({ energyChainPartSolid: () => 42 as unknown as ShapeHandle }));
+
 vi.mock("@/lib/manifoldHandle", async (orig) => {
   const actual = await orig<typeof import("@/lib/manifoldHandle")>();
   return {
@@ -106,6 +113,7 @@ vi.mock("@/lib/cadProfileExtrusion", async (orig) => {
       shape.kind === "text"
         ? [{ profile: { kind: "extrusion" as const, loops: [], height: shape.height }, triangleCount: 12 }]
         : null,
+    cadModifierEnergyChainForShape: (shape: WorkplaneShape) => (shape.energyChainPart ? { kind: "energyChain" as const, key: "chain" } : null),
   };
 });
 
@@ -141,6 +149,7 @@ afterEach(() => {
   state.measureVolumes = [];
   state.measuredIds = [];
   state.textEdgeExportCalls = 0;
+  state.kernelAfterImport = null;
   vi.restoreAllMocks();
   delete (globalThis as { window?: unknown }).window;
 });
@@ -158,21 +167,37 @@ function importedStep(id = "imp1"): WorkplaneShape {
 }
 
 describe("Audit gp33-01: stepExport Wasm fault propagation, budget guard, and main-thread handle release", () => {
-  it("drops the broken kernel and rejects when doc.delete throws a Wasm memory fault after writeXCAFToSTEP succeeds", async () => {
+  it("hands out the finished file and drops the broken kernel when only the tidying after the writing faults", async () => {
+    const fault = "memory access out of bounds";
+    // The document, on the page or in the worker.
     state.kernel = makeKernel();
-    state.docDeleteError = new Error("doc.delete: memory access out of bounds");
-
-    await expect(exportShapesToStep([box()])).rejects.toThrow(/memory access out of bounds/);
-    expect(state.dropCalls).toBeGreaterThanOrEqual(1);
+    state.docDeleteError = new Error(`doc.delete: ${fault}`);
+    expect((await exportShapesToStep([box()])).exportedCount).toBe(1);
     expect(state.kernel).toBeNull();
+    state.docDeleteError = null;
+
+    // The bodies of an export on the page.
+    (globalThis as { window?: unknown }).window = {};
+    state.kernel = makeKernel();
+    state.solidDeleteError = new Error(`release: ${fault}`);
+    expect((await exportShapesToStep([importedStep()])).exportedCount).toBe(1);
+    expect(state.kernel).toBeNull();
+    state.solidDeleteError = null;
+    delete (globalThis as { window?: unknown }).window;
+
+    // The worker's release of everything made since the start.
+    state.kernel = { ...makeKernel(), releaseSince: () => { throw new Error(`releaseSince: ${fault}`); } } as unknown as OcctKernel;
+    expect((await exportShapesToStep([box()])).exportedCount).toBe(1);
+    expect(state.kernel).toBeNull();
+    expect(state.dropCalls).toBeGreaterThanOrEqual(3);
   });
 
-  it("drops the broken kernel and rejects when deleteSolid hits a Wasm memory fault", async () => {
-    (globalThis as { window?: unknown }).window = {};
+  it("drops the broken kernel and rejects when releasing a body faults before the file is written", async () => {
     state.kernel = makeKernel();
     state.solidDeleteError = new Error("release: memory access out of bounds");
 
-    await expect(exportShapesToStep([importedStep()])).rejects.toThrow(/memory access out of bounds/);
+    // The untouched spare of a body is let go of right after its cut.
+    await expect(exportShapesToStep([importedStep(), box("h1", { hole: true, width: 6, depth: 6, height: 20 })])).rejects.toThrow(/memory access out of bounds/);
     expect(state.dropCalls).toBeGreaterThanOrEqual(1);
     expect(state.kernel).toBeNull();
   });
@@ -208,6 +233,23 @@ describe("Audit gp33-01: stepExport Wasm fault propagation, budget guard, and ma
     ]);
     expect(result.exportedCount).toBe(1);
     expect(state.liveIds.size).toBe(0);
+  });
+
+  it("releases no chain link by its number on a kernel that replaced the export's own meanwhile", async () => {
+    (globalThis as { window?: unknown }).window = {};
+    const released: string[] = [];
+    const named = (name: string) => ({ ...makeKernel(), getSubShapes: () => [], getVolume: () => 500, transform: (handle: ShapeHandle) => handle, toBREP: () => "DBRep_DrawableShape",
+      release: () => released.push(name) }) as unknown as OcctKernel;
+    const chain = { ...box("c1"), kind: "mesh", energyChainPart: { size: "10x15", piece: "link", windows: true, pinPlay: 0.3 } } as WorkplaneShape;
+    state.kernel = named("own");
+    await exportShapesToStep([chain]);
+    expect(released).toEqual(["own"]);
+
+    // Another job on the page drops the kernel and loads a fresh one while an imported part is read.
+    state.kernel = named("old");
+    state.kernelAfterImport = named("fresh");
+    expect((await exportShapesToStep([chain, importedStep()])).exportedCount).toBe(2);
+    expect(released).toEqual(["own"]);
   });
 
   it("deletes intermediate local and transformed solids when buildGroupScopeOnce falls back after applyMatrix fails", async () => {

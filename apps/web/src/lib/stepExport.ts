@@ -1811,9 +1811,10 @@ function trackBrepSolids(brep: Brep, owned: Set<BrepSolid>): Brep {
     for (const item of items) keep(item);
     return items;
   };
-  return new Proxy(brep, {
-    get(target, prop, receiver) {
-      const value = Reflect.get(target, prop, receiver);
+  // On an object of its own, not on the module: a bundler may freeze that, and a Proxy must then answer with the original.
+  return new Proxy({} as Brep, {
+    get(_own, prop) {
+      const value: unknown = brep[prop as keyof Brep];
       if (typeof value !== "function") return value;
       switch (prop) {
         case "box":
@@ -1826,21 +1827,21 @@ function trackBrepSolids(brep: Brep, owned: Set<BrepSolid>): Brep {
         case "scale":
         case "mirror":
         case "compound":
-          return (...args: unknown[]) => keep((value as (...a: unknown[]) => unknown).apply(target, args));
+          return (...args: unknown[]) => keep((value as (...a: unknown[]) => unknown).apply(brep, args));
         case "applyMatrix":
         case "fromBREP":
         case "cutAll":
         case "fuseAll":
         case "clone":
-          return (...args: unknown[]) => keepResult((value as (...a: unknown[]) => { ok: boolean; value?: unknown }).apply(target, args));
+          return (...args: unknown[]) => keepResult((value as (...a: unknown[]) => { ok: boolean; value?: unknown }).apply(brep, args));
         case "importSTEP":
-          return async (...args: unknown[]) => keepResult(await (value as (...a: unknown[]) => Promise<{ ok: boolean; value?: unknown }>).apply(target, args));
+          return async (...args: unknown[]) => keepResult(await (value as (...a: unknown[]) => Promise<{ ok: boolean; value?: unknown }>).apply(brep, args));
         case "getSolids":
         case "getShells":
         case "getFaces":
-          return (...args: unknown[]) => keepList((value as (...a: unknown[]) => readonly unknown[]).apply(target, args));
+          return (...args: unknown[]) => keepList((value as (...a: unknown[]) => readonly unknown[]).apply(brep, args));
         default:
-          return value.bind(target);
+          return value.bind(brep);
       }
     },
   });
@@ -2154,6 +2155,22 @@ export function encodeStepNonAsciiStrings(step: string): string {
   });
 }
 
+/**
+ * Lets go of what an export made. A kernel that breaks over it is dropped, so the next export loads a fresh one, but the
+ * file already written still goes out, and an error already on its way is not replaced.
+ */
+function tidyUp(letGo: () => void) {
+  try {
+    letGo();
+  } catch (error) {
+    try {
+      throwIfKernelBroken(error);
+    } catch {
+      // Dropped.
+    }
+  }
+}
+
 export async function exportShapesToStep(shapes: WorkplaneShape[]): Promise<StepExportResult> {
   const brep = await loadBrepWithOcct();
   // Everything the export makes in the kernel - the bodies, the holes, the cuts and joins, the turned copies - goes
@@ -2162,9 +2179,9 @@ export async function exportShapesToStep(shapes: WorkplaneShape[]): Promise<Step
   // (Antigravity). The kernel's ids only count up, so a shape brepjs lets go of later finds its slot already empty.
   // Only in a worker, which runs one job after another: on the page, the awaits below let other work make kernel
   // shapes in between, and those would go too.
-  const occt = typeof window === "undefined" ? occtKernel() : null;
-  const mark = occt?.checkpoint();
-  const owned = occt ? null : new Set<BrepSolid>();
+  const kernelAtStart = occtKernel();
+  const mark = typeof window === "undefined" ? kernelAtStart?.checkpoint() : undefined;
+  const owned = mark === undefined ? new Set<BrepSolid>() : null;
   const activeBrep = owned ? trackBrepSolids(brep, owned) : brep;
   let step: string;
   let exportedCount: number;
@@ -2196,17 +2213,10 @@ export async function exportShapesToStep(shapes: WorkplaneShape[]): Promise<Step
     // The kernel's own document rather than brepjs's exportAssemblySTEP, which takes colours only as whole hex steps.
     const kernel = activeBrep.getKernel();
     const doc = kernel.createXCAFDocument(parts.map((part) => ({ shape: part.shape.wrapped, name: part.name, color: stepColorForKernel(part.color) })));
-    let wrote = false;
     try {
       step = kernel.writeXCAFToSTEP(doc, { unit: "MM" });
-      wrote = true;
     } finally {
-      try {
-        doc.delete();
-      } catch (error) {
-        if (wrote) throwIfKernelBroken(error);
-        // Already released or kernel faulted; outer catch handles any unwinding error.
-      }
+      tidyUp(() => doc.delete());
     }
   } catch (error) {
     // The cuts, the joins and the writing run in brepjs, with nothing round them: a kernel whose memory broke there
@@ -2214,32 +2224,18 @@ export async function exportShapesToStep(shapes: WorkplaneShape[]): Promise<Step
     throwIfKernelBroken(error);
     throw error;
   } finally {
-    if (occt && mark !== undefined && occtKernel() === occt) {
-      releaseKernelSince(occt, mark);
-    } else {
-      const kernelNow = occtKernel();
-      if (kernelNow) {
-        if (owned) {
-          for (const cached of importedStepCache.values()) {
-            if (cached) owned.add(cached);
-          }
-          for (const solid of owned) {
-            if (occtKernel() !== kernelNow) break;
-            deleteSolid(solid);
-          }
-        } else {
-          for (const cached of importedStepCache.values()) {
-            if (occtKernel() !== kernelNow) break;
-            if (cached) deleteSolid(cached);
-          }
-        }
-        const handles: ShapeHandle[] = [];
-        for (const cached of energyChainCache.values()) {
-          if (!("skip" in cached)) handles.push(cached.handle);
-        }
-        if (handles.length && occtKernel() === kernelNow) releaseKernelHandles(kernelNow, handles);
+    // Not on another kernel than the export began with: the chain links' numbers would name someone else's shapes there.
+    if (kernelAtStart && occtKernel() === kernelAtStart) tidyUp(() => {
+      if (mark !== undefined) {
+        releaseKernelSince(kernelAtStart, mark);
+        return;
       }
-    }
+      for (const cached of importedStepCache.values()) {
+        if (cached) owned?.add(cached);
+      }
+      for (const solid of owned ?? []) deleteSolid(solid);
+      releaseKernelHandles(kernelAtStart, [...energyChainCache.values()].flatMap((cached) => ("skip" in cached ? [] : [cached.handle])));
+    });
   }
   if (!step) throw new Error("STEP export failed: Failed to write STEP file");
   step = encodeStepNonAsciiStrings(step);
