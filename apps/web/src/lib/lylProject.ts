@@ -3403,7 +3403,7 @@ async function validateDocumentAndAssets(raw: unknown, files: ArchiveFiles, list
     const { asset, bytes } = checkedAssets[index];
     const id = asset.id;
     // Of a file that is not at hand it can only be told whether the document names a hash at all.
-    const intact = assetHashes[index] === null ? /^[0-9a-f]{64}$/.test(asset.sha256) : assetHashes[index] === asset.sha256;
+    const intact = assetHashes[index] === null ? typeof asset.sha256 === "string" && /^[0-9a-f]{64}$/.test(asset.sha256) : assetHashes[index] === asset.sha256;
     if (!intact) throw new Error(`Asset '${asset.path}' failed its integrity check`);
     if (asset.kind === "source" && !["stl", "obj", "svg", "step", "3mf"].includes(asset.sourceFormat ?? "")) {
       throw new Error(`Source asset '${id}' has an unknown source format`);
