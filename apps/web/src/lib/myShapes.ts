@@ -149,20 +149,37 @@ function openDatabase(): Promise<IDBDatabase> {
   });
 }
 
+type StoreTxControl<T> = {
+  setResult: (value: T) => void;
+  fail: (error: Error) => void;
+};
+
 async function withStores<T>(
   mode: IDBTransactionMode,
-  work: (meta: IDBObjectStore, packages: IDBObjectStore, folders: IDBObjectStore) => IDBRequest<T> | void,
+  work: (meta: IDBObjectStore, packages: IDBObjectStore, folders: IDBObjectStore, control: StoreTxControl<T>) => IDBRequest<T> | void,
 ): Promise<T | undefined> {
   const db = await openDatabase();
   try {
     return await new Promise<T | undefined>((resolve, reject) => {
       const transaction = db.transaction([META_STORE, PACKAGE_STORE, FOLDER_STORE], mode);
       let result: T | undefined;
-      const request = work(transaction.objectStore(META_STORE), transaction.objectStore(PACKAGE_STORE), transaction.objectStore(FOLDER_STORE));
+      let workError: Error | null = null;
+      const control: StoreTxControl<T> = {
+        setResult: (value) => { result = value; },
+        fail: (error) => {
+          workError = error;
+          try {
+            transaction.abort?.();
+          } catch {
+            // Transaction may already be finishing; oncomplete checks workError.
+          }
+        },
+      };
+      const request = work(transaction.objectStore(META_STORE), transaction.objectStore(PACKAGE_STORE), transaction.objectStore(FOLDER_STORE), control);
       if (request) request.onsuccess = () => { result = request.result; };
-      transaction.oncomplete = () => resolve(result);
-      transaction.onerror = () => reject(transaction.error ?? new Error("The shape library could not be written"));
-      transaction.onabort = () => reject(transaction.error ?? new Error("The shape library could not be written"));
+      transaction.oncomplete = () => (workError ? reject(workError) : resolve(result));
+      transaction.onerror = () => reject(workError ?? transaction.error ?? new Error("The shape library could not be written"));
+      transaction.onabort = () => reject(workError ?? transaction.error ?? new Error("The shape library could not be written"));
     });
   } finally {
     db.close();
@@ -249,36 +266,66 @@ export async function createMyShapeFolder(name: string, parentId: string | null 
 }
 
 export async function renameMyShapeFolder(id: string, name: string) {
-  const current = await withStores<unknown>("readonly", (_meta, _packages, folders) => folders.get(id));
-  if (!isFolder(current)) throw new Error("This folder is no longer in the library");
-  await withStores("readwrite", (_meta, _packages, folders) => {
-    folders.put({ ...current, name: name.trim() });
+  await withStores("readwrite", (_meta, _packages, folders, { fail }) => {
+    const req = folders.get(id);
+    req.onsuccess = () => {
+      const current = req.result;
+      if (!isFolder(current)) {
+        fail(new Error("This folder is no longer in the library"));
+        return;
+      }
+      folders.put({ ...current, name: name.trim() });
+    };
   });
   announceChange();
 }
 
 /** The folder with the folders and shapes in it, in one go: half a deletion never stays behind. */
 export async function deleteMyShapeFolder(id: string) {
-  const doomed = folderDescendantIds(await listMyShapeFolders(), id);
-  const shapes = (await listMyShapes()).filter((shape) => shape.folderId !== undefined && doomed.includes(shape.folderId));
-  await withStores("readwrite", (meta, packages, folders) => {
-    for (const shape of shapes) {
-      meta.delete(shape.id);
-      packages.delete(shape.id);
-    }
-    for (const folderId of doomed) folders.delete(folderId);
+  const deleted = await withStores<number>("readwrite", (meta, packages, folders, { setResult }) => {
+    const foldersReq = folders.getAll();
+    const metaReq = meta.getAll();
+    let folderList: MyShapeFolder[] | null = null;
+    let shapeList: MyShapeMeta[] | null = null;
+    const finish = () => {
+      if (!folderList || !shapeList) return;
+      const doomed = folderDescendantIds(folderList, id);
+      const shapes = shapeList.filter((shape) => shape.folderId !== undefined && doomed.includes(shape.folderId));
+      for (const shape of shapes) {
+        meta.delete(shape.id);
+        packages.delete(shape.id);
+      }
+      for (const folderId of doomed) folders.delete(folderId);
+      setResult(shapes.length);
+    };
+    foldersReq.onsuccess = () => {
+      const raw = ((foldersReq.result as unknown[] | undefined) ?? []).filter(isFolder);
+      const ids = new Set(raw.map((folder) => folder.id));
+      folderList = raw.map((folder) => ({ ...folder, parentId: folder.parentId && ids.has(folder.parentId) ? folder.parentId : null }));
+      finish();
+    };
+    metaReq.onsuccess = () => {
+      shapeList = ((metaReq.result as unknown[] | undefined) ?? []).filter(isMeta);
+      finish();
+    };
   });
   announceChange();
-  return shapes.length;
+  return deleted ?? 0;
 }
 
 /** Into a folder, or with `null` back to the top of the list. */
 export async function moveMyShape(id: string, folderId: string | null) {
-  const current = await withStores<unknown>("readonly", (meta) => meta.get(id));
-  if (!isMeta(current)) throw new Error("This shape is no longer in the library");
-  const { folderId: _previous, ...rest } = current;
-  await withStores("readwrite", (meta) => {
-    meta.put(folderId ? { ...rest, folderId } : rest);
+  await withStores("readwrite", (meta, _packages, _folders, { fail }) => {
+    const req = meta.get(id);
+    req.onsuccess = () => {
+      const current = req.result;
+      if (!isMeta(current)) {
+        fail(new Error("This shape is no longer in the library"));
+        return;
+      }
+      const { folderId: _previous, ...rest } = current;
+      meta.put(folderId ? { ...rest, folderId } : rest);
+    };
   });
   announceChange();
 }
@@ -302,10 +349,16 @@ export async function readMyShapePackage(id: string): Promise<Uint8Array> {
 }
 
 export async function renameMyShape(id: string, name: string) {
-  const current = await withStores<unknown>("readonly", (meta) => meta.get(id));
-  if (!isMeta(current)) throw new Error("This shape is no longer in the library");
-  await withStores("readwrite", (meta) => {
-    meta.put({ ...current, name });
+  await withStores("readwrite", (meta, _packages, _folders, { fail }) => {
+    const req = meta.get(id);
+    req.onsuccess = () => {
+      const current = req.result;
+      if (!isMeta(current)) {
+        fail(new Error("This shape is no longer in the library"));
+        return;
+      }
+      meta.put({ ...current, name });
+    };
   });
   announceChange();
 }
