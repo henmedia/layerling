@@ -108,7 +108,11 @@ summary: Фаска й заокруглення на вибраних ребра
 
 **{{ui:shell.tray}}:** {{ui:shell.trayHint}} {{ui:shell.trayOnShelfHint}}
 
-**{{ui:shell.trayKnob}}:** {{ui:shell.trayDrawerHint}} {{ui:shell.trayRoofHint}} {{ui:shell.trayKnobHint}}
+**{{ui:shell.trayKnob}}:** {{ui:shell.trayDrawerHint}} {{ui:shell.trayRoofHint}} {{ui:shell.trayKnobHint}} {{ui:shell.trayKnobMoreHint}}
+
+**{{ui:shell.trayRails}}:** {{ui:shell.trayRailsHint}}
+
+**{{ui:shell.trayFront}}:** {{ui:shell.trayFrontHint}}
 
 Коли відкрито лише верх, {{ui:shell.shelf}} іде по всьому внутрішньому боку стінки, щоб на неї спиралася пластина, наприклад полиця або друге дно в коробці ({{ui:shell.shelfWidth}}, спочатку 1,5 mm, від 0,5 до 5 mm). {{ui:shell.shelfHeight}} вимірюється від внутрішнього боку дна до верху полички (спочатку 20 mm). Поличка завтовшки 2 mm повторює форму внутрішнього простору, зокрема заокруглені кути й круглі коробки. Для неї потрібні стінки, що йдуть прямо вгору, і тіло, помітно вище за висоту полички; якщо ввімкнено параметр {{ui:shell.stack}}, буртик будується навколо неї. Якщо це не виходить, вікно інструмента пояснює чому.
 
