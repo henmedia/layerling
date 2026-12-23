@@ -318,7 +318,14 @@ export async function customShapesBackupEntries(): Promise<BackupEntry[]> {
   const folderPath = (id?: string) => (id ? folderAncestry(folders, id).map((folder) => folder.name).join(FOLDER_PATH_SEPARATOR) || undefined : undefined);
   const shapes: CustomShapeBackupItem[] = [];
   for (const shape of list) {
-    shapes.push({ bytes: await readMyShapePackage(shape.id), name: shape.name, createdAt: shape.createdAt, thumbnail: shape.thumbnail, bodyCount: shape.bodyCount, fingerprint: shape.fingerprint, folder: folderPath(shape.folderId) });
+    let bytes: Uint8Array;
+    try {
+      bytes = await readMyShapePackage(shape.id);
+    } catch {
+      // One missing or unreadable package must not drop every other custom shape from a full or hourly backup.
+      continue;
+    }
+    shapes.push({ bytes, name: shape.name, createdAt: shape.createdAt, thumbnail: shape.thumbnail, bodyCount: shape.bodyCount, fingerprint: shape.fingerprint, folder: folderPath(shape.folderId) });
   }
   return packCustomShapesBackup(shapes, folders.map((folder) => folderPath(folder.id)).filter((path): path is string => Boolean(path)));
 }
