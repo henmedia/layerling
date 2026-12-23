@@ -3812,6 +3812,7 @@ export function LayerlingEditor({
   projectUnsaved,
   onProjectWorkspaceChange,
   onProjectNameChange,
+  onEditProjectDetails,
   onCreateProjectFromState,
   projectId,
   projectName = "Layerling design",
@@ -3876,6 +3877,8 @@ export function LayerlingEditor({
   /** Why the newest state of this design could not be stored, while it could not (#1652): a note stays up until a save gets through. */
   projectUnsaved?: UnsavedDesign | null;
   onProjectNameChange?: (name: string) => void;
+  /** Opens the window with the design's name and description (Discussion #2998). */
+  onEditProjectDetails?: () => void;
   /** Legt aus einem frueheren Stand ein neues Projekt an und sagt in einem Satz, was daraus wurde. */
   onCreateProjectFromState?: (request: HistoryProjectRequest) => Promise<string>;
   onProjectWorkspaceChange?: (snapshot: {
@@ -30913,6 +30916,7 @@ export function LayerlingEditor({
         toolbarMode={toolbarMode}
         projectName={projectName}
         onProjectNameChange={onProjectNameChange}
+        onEditProjectDetails={projectId ? onEditProjectDetails : undefined}
         onToolbarModeChange={(mode) => {
           setToolbarMode(mode);
           if (mode !== "geometry") {

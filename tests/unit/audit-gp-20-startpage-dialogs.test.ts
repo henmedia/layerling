@@ -83,7 +83,7 @@ describe("Audit gp-20: start-page confirmation dialogs are movable and trap Tab"
     }
   });
 
-  it("wraps all 16 start-page confirmation dialogs in DashboardConfirmDialog", () => {
+  it("wraps all 15 start-page confirmation dialogs in DashboardConfirmDialog", () => {
     const source = readFileSync(resolve(process.cwd(), "apps/web/src/app/page.tsx"), "utf8");
     const expectedIds = [
       "empty-project-title",
@@ -93,7 +93,6 @@ describe("Audit gp-20: start-page confirmation dialogs are movable and trap Tab"
       "delete-project-title",
       "take-shared-project-title",
       "delete-shared-project-title",
-      "rename-project-title",
       "describe-project-title",
       "move-project-title",
       "move-store-folder-title",

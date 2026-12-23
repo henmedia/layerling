@@ -18,5 +18,45 @@
     "guide": {
       "section": "referenceImage"
     }
+  },
+  {
+    "topic": {
+      "en": "Start page and backups",
+      "de": "Startseite und Sicherungen",
+      "da": "Startside og sikkerhedskopier"
+    },
+    "title": {
+      "en": "Name and description in one window",
+      "de": "Name und Beschreibung in einem Fenster",
+      "da": "Navn og beskrivelse i ét vindue"
+    },
+    "body": {
+      "en": "Name and description in a design's menu on the start page now opens one window for both, instead of two menu entries with a window each. In the editor the new button beside the design's name opens the same window, so you can note down what a design is while you work on it.",
+      "de": "Name und Beschreibung im Menü eines Entwurfs auf der Startseite öffnet jetzt ein Fenster für beides, statt zwei Menüpunkten mit je einem Fenster. Im Editor öffnet der neue Knopf neben dem Namen des Entwurfs dasselbe Fenster. So kannst du beim Arbeiten gleich notieren, was es mit dem Entwurf auf sich hat.",
+      "da": "Navn og beskrivelse i et designs menu på startsiden åbner nu ét vindue til begge dele i stedet for to menupunkter med hver sit vindue. I editoren åbner den nye knap ved siden af designets navn det samme vindue, så du kan notere, hvad et design er, mens du arbejder på det."
+    },
+    "guide": {
+      "section": "backingUp"
+    }
+  },
+  {
+    "topic": {
+      "en": "Start page and backups",
+      "de": "Startseite und Sicherungen",
+      "da": "Startside og sikkerhedskopier"
+    },
+    "title": {
+      "en": "Backups sort by time",
+      "de": "Sicherungen sortieren sich nach Zeit",
+      "da": "Sikkerhedskopier sorteres efter tid"
+    },
+    "body": {
+      "en": "The hourly backup and the one you make yourself with Back up all now have the same form of name, so they stand in the right order in a folder. Yours ends in \"manual\" and is never removed. The time in the name is when the backup began; the file's own date is when it was finished.",
+      "de": "Die stündliche Sicherung und die, die du selbst mit „Alle sichern“ machst, heißen jetzt nach demselben Muster und stehen im Ordner in der richtigen Reihenfolge. Deine endet auf „manual“ und wird nie gelöscht. Die Uhrzeit im Namen ist der Beginn der Sicherung, das Datum der Datei selbst ihr Ende.",
+      "da": "Den timelige sikkerhedskopi og den, du selv laver med Sikkerhedskopiér alle, har nu samme slags navn, så de står i den rigtige rækkefølge i en mappe. Din ender på \"manual\" og bliver aldrig slettet. Tidspunktet i navnet er, da sikkerhedskopien begyndte; filens egen dato er, da den var færdig."
+    },
+    "guide": {
+      "section": "backingUp"
+    }
   }
 ]

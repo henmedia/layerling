@@ -12,22 +12,44 @@ html[data-focus-mode="on"] .layerling-editor .dashboard-legal.editor-legal {
 }
 
 /* The button that switches it on, beside the ribbon pin. */
+.toolbar-project-details.action-icon-button,
 .toolbar-focus-mode.action-icon-button {
   width: 30px;
   height: 30px;
   color: #634729;
 }
 
+.toolbar-project-details.action-icon-button:hover,
 .toolbar-focus-mode.action-icon-button:hover {
   color: var(--group-help);
 }
 
+html[data-theme="dark"] .toolbar-project-details.action-icon-button,
 html[data-theme="dark"] .toolbar-focus-mode.action-icon-button {
   color: #e3d3c0;
 }
 
+html[data-theme="dark"] .toolbar-project-details.action-icon-button:hover,
 html[data-theme="dark"] .toolbar-focus-mode.action-icon-button:hover {
   color: #f7f2ea;
+}
+
+/* The window with the design's name and description (Discussion #2998), right beside the name. */
+.toolbar-project-details.action-icon-button {
+  margin-inline-start: 4px;
+  flex-shrink: 0;
+}
+
+/* Where the title row leaves the name hardly any room, the name keeps all of it. The window is still in the command
+   search, in the bar of focus mode and on the start page. */
+.toolbar-title-row .toolbar-project-name {
+  container-type: inline-size;
+}
+
+@container (max-width: 110px) {
+  .toolbar-title-row .toolbar-project-details.action-icon-button {
+    display: none;
+  }
 }
 
 /* The small bar that keeps what the title row held, hung below the ribbon in the middle of the window. It is centred

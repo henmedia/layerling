@@ -83,7 +83,8 @@ describe("Audit gp4-08b: start-page search hits follow a saved description", () 
       expect(descBtn).toBeTruthy();
       await act(async () => {
         descBtn!.click();
-        await Promise.resolve();
+        // The window is loaded when it is first opened.
+        await vi.waitFor(() => { if (!host!.querySelector(".design-details-dialog")) throw new Error("not open yet"); });
       });
 
       const textarea = host.querySelector<HTMLTextAreaElement>(".dashboard-description-dialog textarea");
