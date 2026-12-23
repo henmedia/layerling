@@ -1991,7 +1991,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "shortcuts.snapGridStep": "Uitlijnraster een stap fijner of grover",
   "shortcuts.snapGridMenu": "Uitlijnrastermenu direct bij de muisaanwijzer",
   "shortcuts.reverseWorkplane": "Ingedrukt houden bij plaatsen om de richting om te keren",
-  "shortcuts.leaveMode": "Werkvlak- of meetlintmodus verlaten; de andere meetgereedschappen en de doorsnede sluiten",
+  "shortcuts.leaveMode": "Werkvlak- of meetlintmodus verlaten; de andere meetgereedschappen en het gereedschapsvenster van de doorsnede sluiten (de doorsnede blijft)",
   "shortcuts.tapeWholeEdges": "Meetlint: voor deze klik hele randen in plaats van punten, of andersom",
   "shortcuts.tapeDelete": "Meetlint: de aangeklikte meting verwijderen",
   "shortcuts.sketchEscape": "Gereedschap neerleggen (terug naar Selecteren), dan selectie opheffen",

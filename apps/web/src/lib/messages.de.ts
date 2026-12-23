@@ -1991,7 +1991,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "shortcuts.snapGridStep": "Einrastraster eine Stufe feiner oder gröber",
   "shortcuts.snapGridMenu": "Rastermenü direkt am Mauszeiger",
   "shortcuts.reverseWorkplane": "Beim Setzen gedrückt halten: Richtung umkehren",
-  "shortcuts.leaveMode": "Arbeitsebenen- oder Maßband-Modus verlassen; die anderen Messwerkzeuge und die Schnittansicht schließen",
+  "shortcuts.leaveMode": "Arbeitsebenen- oder Maßband-Modus verlassen; die anderen Messwerkzeuge und das Werkzeugfenster der Schnittansicht schließen (der Schnitt bleibt)",
   "shortcuts.tapeWholeEdges": "Maßband: für diesen Klick ganze Kanten statt Punkte, oder umgekehrt",
   "shortcuts.tapeDelete": "Maßband: die angeklickte Messung löschen",
   "shortcuts.sketchEscape": "Werkzeug ablegen (zurück zu Auswählen), dann Auswahl aufheben",

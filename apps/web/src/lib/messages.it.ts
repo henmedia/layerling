@@ -2062,7 +2062,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "shortcuts.snapGridStep": "Griglia di aggancio di un passo più fine o più grossa",
   "shortcuts.snapGridMenu": "Menu della griglia di aggancio proprio sul puntatore",
   "shortcuts.reverseWorkplane": "Tieni premuto durante il posizionamento per invertire la direzione",
-  "shortcuts.leaveMode": "Esci dalla modalità piano di lavoro o misurazione; chiudi gli altri strumenti di misura e la vista in sezione",
+  "shortcuts.leaveMode": "Esci dalla modalità piano di lavoro o misurazione; chiudi gli altri strumenti di misura e la finestra dello strumento della vista in sezione (il taglio resta)",
   "shortcuts.tapeWholeEdges": "Misurazione: per questo clic, spigoli interi invece di punti, o viceversa",
   "shortcuts.tapeDelete": "Misurazione: elimina la misura su cui si fa clic",
   "shortcuts.sketchEscape": "Posa lo strumento (torna a Seleziona), poi deseleziona tutto",

@@ -1986,7 +1986,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "shortcuts.snapGridStep": "Grade de encaixe um passo mais fina ou mais grossa",
   "shortcuts.snapGridMenu": "Menu da grade de encaixe direto no ponteiro",
   "shortcuts.reverseWorkplane": "Segure ao colocar para inverter a direção",
-  "shortcuts.leaveMode": "Sair do modo plano de trabalho ou trena; fechar as outras ferramentas de medição e a vista em corte",
+  "shortcuts.leaveMode": "Sair do modo plano de trabalho ou trena; fechar as outras ferramentas de medição e a janela de ferramenta da vista em corte (o corte permanece)",
   "shortcuts.tapeWholeEdges": "Trena: para este clique, arestas inteiras em vez de pontos, ou o contrário",
   "shortcuts.tapeDelete": "Trena: excluir a medida clicada",
   "shortcuts.sketchEscape": "Largar a ferramenta (voltar a Selecionar), depois limpar a seleção",

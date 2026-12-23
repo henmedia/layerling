@@ -2173,7 +2173,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shortcuts.snapGridStep": "شبكة الالتقاط خطوة أدق أو أخشن",
   "shortcuts.snapGridMenu": "قائمة شبكة الالتقاط عند المؤشر مباشرة",
   "shortcuts.reverseWorkplane": "اضغط مع الاستمرار أثناء الوضع لعكس الاتجاه",
-  "shortcuts.leaveMode": "مغادرة وضع سطح العمل أو شريط القياس؛ إغلاق أدوات القياس الأخرى وعرض المقطع",
+  "shortcuts.leaveMode": "مغادرة وضع سطح العمل أو شريط القياس؛ إغلاق أدوات القياس الأخرى ونافذة أداة عرض المقطع (يبقى المقطع)",
   "shortcuts.tapeWholeEdges": "شريط القياس: لهذه النقرة حواف كاملة بدل النقاط، أو العكس",
   "shortcuts.tapeDelete": "شريط القياس: حذف القياس الذي تم النقر عليه",
   "shortcuts.sketchEscape": "ترك الأداة (العودة إلى «تحديد»)، ثم إلغاء التحديد",

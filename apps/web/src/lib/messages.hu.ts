@@ -1986,7 +1986,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "shortcuts.snapGridStep": "Illesztőrács egy fokkal finomabb vagy durvább",
   "shortcuts.snapGridMenu": "Illesztőrács menü közvetlenül a mutatónál",
   "shortcuts.reverseWorkplane": "Elhelyezés közben nyomva tartva megfordítja az irányt",
-  "shortcuts.leaveMode": "Kilépés a munkasík vagy a mérőszalag módból; a többi mérőeszköz és a metszeti nézet bezárása",
+  "shortcuts.leaveMode": "Kilépés a munkasík vagy a mérőszalag módból; a többi mérőeszköz és a metszeti nézet eszközablakának bezárása (a vágás megmarad)",
   "shortcuts.tapeWholeEdges": "Mérőszalag: ehhez a kattintáshoz teljes élek a pontok helyett, vagy fordítva",
   "shortcuts.tapeDelete": "Mérőszalag: a kattintott mérés törlése",
   "shortcuts.sketchEscape": "Az eszköz letétele (vissza a Kijelöléshez), majd a kijelölés megszüntetése",

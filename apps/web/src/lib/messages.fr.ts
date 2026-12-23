@@ -1982,7 +1982,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "shortcuts.snapGridStep": "Grille d'accrochage d'un cran plus fine ou plus grossière",
   "shortcuts.snapGridMenu": "Menu de la grille d'accrochage juste sous le pointeur",
   "shortcuts.reverseWorkplane": "Maintenez tout en plaçant pour inverser la direction",
-  "shortcuts.leaveMode": "Quitter le mode plan de travail ou ruban à mesurer ; fermer les autres outils de mesure et la vue en coupe",
+  "shortcuts.leaveMode": "Quitter le mode plan de travail ou ruban à mesurer ; fermer les autres outils de mesure et la fenêtre d'outil de la vue en coupe (la coupe reste)",
   "shortcuts.tapeWholeEdges": "Ruban à mesurer : pour ce clic, des arêtes entières au lieu de points, ou l’inverse",
   "shortcuts.tapeDelete": "Ruban à mesurer : supprimer la mesure cliquée",
   "shortcuts.sketchEscape": "Reposer l'outil (retour à Sélectionnez), puis effacer la sélection",

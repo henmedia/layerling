@@ -2028,7 +2028,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shortcuts.snapGridStep": "רשת הצמדה עדינה או גסה יותר בצעד",
   "shortcuts.snapGridMenu": "תפריט רשת ההצמדה ליד הסמן",
   "shortcuts.reverseWorkplane": "להחזיק בזמן הצבה להיפוך הכיוון",
-  "shortcuts.leaveMode": "יציאה ממצב מישור עבודה או סרט מדידה; סגירת שאר כלי המדידה ותצוגת החתך",
+  "shortcuts.leaveMode": "יציאה ממצב מישור עבודה או סרט מדידה; סגירת שאר כלי המדידה וחלון הכלי של תצוגת החתך (החתך נשאר)",
   "shortcuts.tapeWholeEdges": "מד סרט: בלחיצה הזו, קצוות שלמים במקום נקודות, או להפך",
   "shortcuts.tapeDelete": "מד סרט: למחוק את המדידה שנלחצה",
   "shortcuts.sketchEscape": "הנחת הכלי (חזרה ל«בחירה»), ואז ניקוי הבחירה",

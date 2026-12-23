@@ -2019,7 +2019,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shortcuts.snapGridStep": "Grila de fixare cu un pas mai fină sau mai grosieră",
   "shortcuts.snapGridMenu": "Meniul grilei de fixare chiar la cursor",
   "shortcuts.reverseWorkplane": "Ține apăsat în timpul plasării pentru a inversa direcția",
-  "shortcuts.leaveMode": "Ieși din modul plan de lucru sau ruletă; închide celelalte instrumente de măsurare și vederea în secțiune",
+  "shortcuts.leaveMode": "Ieși din modul plan de lucru sau ruletă; închide celelalte instrumente de măsurare și fereastra uneltei pentru vederea în secțiune (tăietura rămâne)",
   "shortcuts.tapeWholeEdges": "Ruletă: pentru acest clic, muchii întregi în loc de puncte, sau invers",
   "shortcuts.tapeDelete": "Ruletă: șterge măsurătoarea pe care ai făcut clic",
   "shortcuts.sketchEscape": "Lasă instrumentul jos (înapoi la Selectează), apoi șterge selecția",

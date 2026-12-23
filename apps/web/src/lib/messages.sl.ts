@@ -1719,7 +1719,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shortcuts.snapGridStep": "Mreža pripenjanja za stopnjo finejša ali grobejša",
   "shortcuts.snapGridMenu": "Meni mreže pripenjanja tik ob kazalcu",
   "shortcuts.reverseWorkplane": "Drži med postavljanjem za obrnitev smeri",
-  "shortcuts.leaveMode": "Zapusti način delovne ravnine ali merilnega traku; zapri druga merilna orodja in prerez",
+  "shortcuts.leaveMode": "Zapusti način delovne ravnine ali merilnega traku; zapri druga merilna orodja in okno orodja za prerez (prerez ostane)",
   "shortcuts.tapeWholeEdges": "Merilni trak: za ta klik celi robovi namesto točk ali obratno",
   "shortcuts.tapeDelete": "Merilni trak: izbriši kliknjeno meritev",
   "shortcuts.sketchEscape": "Odloži orodje (nazaj na Izberi), nato počisti izbor",

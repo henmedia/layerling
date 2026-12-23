@@ -2020,7 +2020,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shortcuts.snapGridStep": "Siatka przyciągania o stopień drobniejsza lub grubsza",
   "shortcuts.snapGridMenu": "Menu siatki przyciągania tuż przy wskaźniku",
   "shortcuts.reverseWorkplane": "Przytrzymaj podczas umieszczania, aby odwrócić kierunek",
-  "shortcuts.leaveMode": "Wyjdź z trybu płaszczyzny roboczej lub narzędzia Zmierz; zamknij pozostałe narzędzia pomiarowe i widok przekroju",
+  "shortcuts.leaveMode": "Wyjdź z trybu płaszczyzny roboczej lub narzędzia Zmierz; zamknij pozostałe narzędzia pomiarowe i okno narzędzia widoku przekroju (przekrój zostaje)",
   "shortcuts.tapeWholeEdges": "Zmierz: dla tego kliknięcia całe krawędzie zamiast punktów albo odwrotnie",
   "shortcuts.tapeDelete": "Zmierz: usuń kliknięty pomiar",
   "shortcuts.sketchEscape": "Odłóż narzędzie (powrót do Zaznacz), potem wyczyść zaznaczenie",

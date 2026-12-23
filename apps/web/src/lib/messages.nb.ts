@@ -1980,7 +1980,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "shortcuts.snapGridStep": "Gjør festerutenettet ett trinn finere eller grovere",
   "shortcuts.snapGridMenu": "Meny for festerutenett rett ved pekeren",
   "shortcuts.reverseWorkplane": "Hold inne mens du plasserer for å snu retningen",
-  "shortcuts.leaveMode": "Forlat arbeidsplan- eller målebåndmodus; lukk de andre måleverktøyene og snittvisningen",
+  "shortcuts.leaveMode": "Forlat arbeidsplan- eller målebåndmodus; lukk de andre måleverktøyene og verktøyvinduet til snittvisningen (snittet blir værende)",
   "shortcuts.tapeWholeEdges": "Målebånd: for dette klikket, hele kanter i stedet for punkter, eller omvendt",
   "shortcuts.tapeDelete": "Målebånd: slett målingen du klikker på",
   "shortcuts.sketchEscape": "Legg fra deg verktøyet (tilbake til Velg), og fjern deretter utvalget",

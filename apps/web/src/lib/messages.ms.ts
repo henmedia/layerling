@@ -1980,7 +1980,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "shortcuts.snapGridStep": "Grid snap satu langkah lebih halus atau kasar",
   "shortcuts.snapGridMenu": "Menu grid snap tepat di bawah penuding",
   "shortcuts.reverseWorkplane": "Tahan semasa meletakkan untuk membalikkan arah",
-  "shortcuts.leaveMode": "Keluar daripada mod Workplane atau pita ukur; tutup alat pengukuran lain dan paparan keratan",
+  "shortcuts.leaveMode": "Keluar daripada mod Workplane atau pita ukur; tutup alat pengukuran lain dan tetingkap alat paparan keratan (potongan kekal)",
   "shortcuts.tapeWholeEdges": "Pita ukur: untuk klik ini, pilih tepi penuh dan bukannya titik, atau sebaliknya",
   "shortcuts.tapeDelete": "Pita ukur: padam ukuran yang diklik",
   "shortcuts.sketchEscape": "Letakkan alat (kembali ke Pilih), kemudian kosongkan pilihan",

@@ -1988,7 +1988,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "shortcuts.snapGridStep": "スナップグリッドを一段細かく／粗く",
   "shortcuts.snapGridMenu": "ポインターの位置でスナップグリッドメニュー",
   "shortcuts.reverseWorkplane": "置くときに押したまま: 向きを反転",
-  "shortcuts.leaveMode": "作業平面またはメジャーモードを終了、ほかの測定ツールと断面表示を閉じる",
+  "shortcuts.leaveMode": "作業平面またはメジャーモードを終了、ほかの測定ツールと断面表示のツールウィンドウを閉じる（切断はそのまま残ります）",
   "shortcuts.tapeWholeEdges": "メジャー: このクリックだけ、点ではなくエッジ全体を選ぶ（またはその逆）",
   "shortcuts.tapeDelete": "メジャー: クリックした寸法を削除",
   "shortcuts.sketchEscape": "ツールを置く(選択にもどる)、次に選択を解除",

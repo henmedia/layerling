@@ -1980,7 +1980,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "shortcuts.snapGridStep": "스냅 그리드를 한 단계 더 세밀하게 또는 성기게 변경",
   "shortcuts.snapGridMenu": "포인터 위치에 스냅 그리드 메뉴 열기",
   "shortcuts.reverseWorkplane": "배치하는 동안 누르고 있으면 방향 반전",
-  "shortcuts.leaveMode": "작업 평면 또는 줄자 모드 종료, 다른 측정 도구 및 단면 보기 닫기",
+  "shortcuts.leaveMode": "작업 평면 또는 줄자 모드 종료, 다른 측정 도구 및 단면 보기의 도구 창 닫기(단면은 그대로 유지)",
   "shortcuts.tapeWholeEdges": "줄자: 이번 클릭에서 점 대신 모서리 전체 선택(또는 그 반대)",
   "shortcuts.tapeDelete": "줄자: 클릭한 측정값 삭제",
   "shortcuts.sketchEscape": "도구 내려놓기(선택 모드로 복귀) 후 선택 해제",

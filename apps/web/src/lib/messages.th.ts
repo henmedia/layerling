@@ -1980,7 +1980,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "shortcuts.snapGridStep": "กริดยึดติดละเอียดขึ้นหรือหยาบขึ้นหนึ่งขั้น",
   "shortcuts.snapGridMenu": "เมนูกริดยึดติดตรงตัวชี้",
   "shortcuts.reverseWorkplane": "กดค้างขณะวางเพื่อกลับทิศทาง",
-  "shortcuts.leaveMode": "ออกจากโหมดระนาบทำงานหรือตลับเมตร ปิดเครื่องมือวัดอื่นและมุมมองตัดขวาง",
+  "shortcuts.leaveMode": "ออกจากโหมดระนาบทำงานหรือตลับเมตร ปิดเครื่องมือวัดอื่นและหน้าต่างเครื่องมือของมุมมองตัดขวาง (รอยตัดยังคงอยู่)",
   "shortcuts.tapeWholeEdges": "ตลับเมตร: สำหรับการคลิกครั้งนี้ ใช้ทั้งขอบแทนจุด หรือกลับกัน",
   "shortcuts.tapeDelete": "ตลับเมตร: ลบการวัดที่คลิก",
   "shortcuts.sketchEscape": "วางเครื่องมือลง (กลับไปเลือก) แล้วยกเลิกการเลือก",

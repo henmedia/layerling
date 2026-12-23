@@ -1980,7 +1980,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "shortcuts.snapGridStep": "Yakalama ızgarası bir adım daha ince veya kaba",
   "shortcuts.snapGridMenu": "Yakalama ızgarası menüsü doğrudan imlecin yanında",
   "shortcuts.reverseWorkplane": "Yönü ters çevirmek için yerleştirirken basılı tut",
-  "shortcuts.leaveMode": "Çalışma düzlemi veya şerit metre modundan çık; diğer ölçüm araçlarını ve kesit görünümünü kapat",
+  "shortcuts.leaveMode": "Çalışma düzlemi veya şerit metre modundan çık; diğer ölçüm araçlarını ve kesit görünümünün araç penceresini kapat (kesit açık kalır)",
   "shortcuts.tapeWholeEdges": "Şerit metre: bu tıklama için noktalar yerine tüm kenarları veya tam tersini seç",
   "shortcuts.tapeDelete": "Şerit metre: tıklanan ölçümü sil",
   "shortcuts.sketchEscape": "Aracı bırak (Seç'e dön), sonra seçimi temizle",

@@ -1992,7 +1992,7 @@ export const MESSAGES_EN = {
   "shortcuts.snapGridStep": "Snap grid one step finer or coarser",
   "shortcuts.snapGridMenu": "Snap grid menu right at the pointer",
   "shortcuts.reverseWorkplane": "Hold while placing to reverse the direction",
-  "shortcuts.leaveMode": "Leave workplane or tape measure mode; close the other measuring tools and the section view",
+  "shortcuts.leaveMode": "Leave workplane or tape measure mode; close the other measuring tools and the section view's tool window (the cut stays)",
   "shortcuts.tapeWholeEdges": "Tape measure: for this click, whole edges instead of points, or the other way round",
   "shortcuts.tapeDelete": "Tape measure: delete the clicked measurement",
   "shortcuts.sketchEscape": "Put the tool down (back to Select), then clear the selection",

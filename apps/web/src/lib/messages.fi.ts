@@ -1980,7 +1980,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "shortcuts.snapGridStep": "Kohdistusruudukko yhden askeleen tarkemmaksi tai karkeammaksi",
   "shortcuts.snapGridMenu": "Kohdistusruudukon valikko suoraan osoittimen kohdalla",
   "shortcuts.reverseWorkplane": "Pidä pohjassa asettaessasi kääntääksesi suunnan",
-  "shortcuts.leaveMode": "Poistu työtaso- tai mittanauhatilasta; sulje muut mittaustyökalut ja leikkauskuva",
+  "shortcuts.leaveMode": "Poistu työtaso- tai mittanauhatilasta; sulje muut mittaustyökalut ja leikkauskuvan työkaluikkuna (leikkaus pysyy)",
   "shortcuts.tapeWholeEdges": "Mittanauha: valitse tällä napsautuksella pisteiden sijaan kokonaiset särmät tai päinvastoin",
   "shortcuts.tapeDelete": "Mittanauha: poista napsautettu mittaus",
   "shortcuts.sketchEscape": "Laske työkalu alas (palaa Valitse-tilaan) ja tyhjennä sitten valinta",

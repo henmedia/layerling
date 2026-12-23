@@ -2064,7 +2064,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "shortcuts.snapGridStep": "Fästrutnät ett steg finare eller grövre",
   "shortcuts.snapGridMenu": "Meny för fästrutnät direkt vid pekaren",
   "shortcuts.reverseWorkplane": "Håll nere vid placering för att vända riktningen",
-  "shortcuts.leaveMode": "Lämna arbetsyte- eller måttbandsläge; stäng de andra mätverktygen och snittvyn",
+  "shortcuts.leaveMode": "Lämna arbetsyte- eller måttbandsläge; stäng de andra mätverktygen och snittvyns verktygsfönster (snittet ligger kvar)",
   "shortcuts.tapeWholeEdges": "Måttband: för det här klicket hela kanter i stället för punkter, eller tvärtom",
   "shortcuts.tapeDelete": "Måttband: ta bort den klickade mätningen",
   "shortcuts.sketchEscape": "Lägg ner verktyget (tillbaka till Markera), rensa sedan markeringen",

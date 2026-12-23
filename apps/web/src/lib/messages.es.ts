@@ -2072,7 +2072,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "shortcuts.snapGridStep": "Cuadrícula de ajuste un paso más fina o más gruesa",
   "shortcuts.snapGridMenu": "Menú de la cuadrícula de ajuste justo en el puntero",
   "shortcuts.reverseWorkplane": "Mantener pulsada al colocarlo para invertir la dirección",
-  "shortcuts.leaveMode": "Salir del modo de plano de trabajo o de cinta métrica; cerrar las demás herramientas de medida y la vista de sección",
+  "shortcuts.leaveMode": "Salir del modo de plano de trabajo o de cinta métrica; cerrar las demás herramientas de medida y la ventana de herramienta de la vista de sección (el corte se mantiene)",
   "shortcuts.tapeWholeEdges": "Cinta métrica: en este clic, aristas enteras en vez de puntos, o al revés",
   "shortcuts.tapeDelete": "Cinta métrica: eliminar la medida en la que se hace clic",
   "shortcuts.sketchEscape": "Soltar la herramienta (volver a Seleccionar) y después quitar la selección",

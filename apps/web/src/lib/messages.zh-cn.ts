@@ -1948,7 +1948,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "shortcuts.snapGridStep": "吸附网格细一级或粗一级",
   "shortcuts.snapGridMenu": "在指针处打开吸附网格菜单",
   "shortcuts.reverseWorkplane": "放置时按住可反向",
-  "shortcuts.leaveMode": "退出工作平面或卷尺模式；关闭其他测量工具和剖视图",
+  "shortcuts.leaveMode": "退出工作平面或卷尺模式；关闭其他测量工具和剖视图的工具窗口（剖切保留）",
   "shortcuts.tapeWholeEdges": "卷尺：这一次点击改为整条边而不是点，或反过来",
   "shortcuts.tapeDelete": "卷尺：删除点击的测量",
   "shortcuts.sketchEscape": "放下工具（回到“选择”），然后清除选择",

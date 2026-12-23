@@ -1980,7 +1980,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "shortcuts.snapGridStep": "Aumentar ou diminuir um nível de precisão da grelha de ajuste",
   "shortcuts.snapGridMenu": "Menu da grelha de ajuste junto ao ponteiro",
   "shortcuts.reverseWorkplane": "Manter premido ao colocar para inverter a direção",
-  "shortcuts.leaveMode": "Sair do modo de plano de trabalho ou de fita métrica; fechar as outras ferramentas de medição e a vista em corte",
+  "shortcuts.leaveMode": "Sair do modo de plano de trabalho ou de fita métrica; fechar as outras ferramentas de medição e o painel da vista em corte (o corte mantém-se)",
   "shortcuts.tapeWholeEdges": "Fita métrica: para este clique, arestas inteiras em vez de pontos, ou vice-versa",
   "shortcuts.tapeDelete": "Fita métrica: eliminar a medição clicada",
   "shortcuts.sketchEscape": "Desativar a ferramenta (regressar a Selecionar) e depois limpar a seleção",

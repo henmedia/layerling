@@ -2259,7 +2259,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "shortcuts.snapGridStep": "Krok přichytávání o stupeň jemnější nebo hrubší",
   "shortcuts.snapGridMenu": "Nabídka kroku přichytávání přímo u ukazatele",
   "shortcuts.reverseWorkplane": "Při umísťování držte pro obrácení směru",
-  "shortcuts.leaveMode": "Ukončit režim pracovní roviny nebo měření; zavřít ostatní měřicí nástroje a pohled v řezu",
+  "shortcuts.leaveMode": "Ukončit režim pracovní roviny nebo měření; zavřít ostatní měřicí nástroje a okno nástroje pohledu v řezu (řez zůstane)",
   "shortcuts.tapeWholeEdges": "Měření: pro toto kliknutí celé hrany místo bodů, nebo naopak",
   "shortcuts.tapeDelete": "Měření: smazat kliknutou míru",
   "shortcuts.sketchEscape": "Odložit nástroj (zpět na Vybrat), pak zrušit výběr",

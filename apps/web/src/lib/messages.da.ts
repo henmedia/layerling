@@ -2863,7 +2863,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "shortcuts.snapGridStep": "Snap-gitter et trin finere eller grovere",
   "shortcuts.snapGridMenu": "Snap-gitter-menuen lige ved markøren",
   "shortcuts.reverseWorkplane": "Hold under placering for at vende retningen",
-  "shortcuts.leaveMode": "Forlad arbejdsplan- eller målebåndstilstand; luk de andre måleværktøjer og snitvisningen",
+  "shortcuts.leaveMode": "Forlad arbejdsplan- eller målebåndstilstand; luk de andre måleværktøjer og snitvisningens værktøjsvindue (snittet bliver)",
   "shortcuts.tapeWholeEdges": "Målebånd: for dette klik hele kanter i stedet for punkter, eller omvendt",
   "shortcuts.tapeDelete": "Målebånd: slet den klikkede måling",
   "shortcuts.sketchEscape": "Læg værktøjet fra dig (tilbage til Vælg), ryd derefter markeringen",
