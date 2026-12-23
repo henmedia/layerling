@@ -1146,6 +1146,17 @@ function folder_is_held(string $root, string $folder): bool
     return false;
 }
 
+/**
+ * A folder itself, not a link to one. is_dir() before is_link() takes a junction, the link to a folder Windows makes
+ * without special rights, for a folder of its own, and what is removed "in it" is gone where it leads to.
+ */
+function is_own_folder(string $path): bool
+{
+    clearstatcache(true, $path);
+    $stat = @lstat($path);
+    return $stat !== false && ($stat['mode'] & 0170000) === 0040000;
+}
+
 /** The locks somebody holds in a folder and everything under it. The picture folders have none. */
 function fresh_locks_in(string $folder): array
 {
@@ -1156,11 +1167,9 @@ function fresh_locks_in(string $folder): array
             continue;
         }
         $full = $folder . DIRECTORY_SEPARATOR . $entry;
-        if (is_dir($full)) {
-            if (!is_link($full)) {
-                array_push($found, ...fresh_locks_in($full));
-            }
-        } elseif (is_store_lock_name($entry) && !is_link($full) && is_fresh_lock($full)) {
+        if (is_own_folder($full)) {
+            array_push($found, ...fresh_locks_in($full));
+        } elseif (is_store_lock_name($entry) && regular_file_stat($full) !== null && is_fresh_lock($full)) {
             $found[] = $full;
         }
     }
@@ -1387,9 +1396,10 @@ function remove_folder_tree(string $path, bool $onlyHidden = false): bool
                     continue;
                 }
                 $full = $path . DIRECTORY_SEPARATOR . $entry;
-                $gone = is_dir($full) && !is_link($full)
+                // A junction goes with rmdir(), and only the link does.
+                $gone = is_own_folder($full)
                     ? remove_folder_tree($full)
-                    : insist(static fn(): bool => @unlink($full) || !path_exists($full));
+                    : insist(static fn(): bool => @unlink($full) || @rmdir($full) || !path_exists($full));
                 if (!$gone) {
                     return false;
                 }
