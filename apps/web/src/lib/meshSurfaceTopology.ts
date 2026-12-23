@@ -527,6 +527,10 @@ function touchingCurve(a: AnalyticSurface, b: AnalyticSurface, p: V3): AnalyticS
   for (const [round, other] of [[a, b], [b, a]] as const) {
     const ax = ownAxis(round);
     if (!ax) continue;
+    // A cylinder and a plane square to it cross in a circle and never touch: that is the very pair given back below.
+    // With p on the axis (the tip of a cone standing on a plane or on another tip) the cylinder has no radius and no
+    // normal there to tell, the pair looked as if it touched, and was replaced by itself without end.
+    if (round.kind === "cylinder" && other.kind === "plane") continue;
     if (!turnsAbout(other, ax.origin, ax.axis)) continue;
     const d = sub(p, ax.origin);
     const h = dot(d, ax.axis);
