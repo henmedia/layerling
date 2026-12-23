@@ -356,6 +356,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "lazyPanel.retry": "Spróbuj ponownie",
   "lazyPanel.close": "Zamknij",
   "announcement.footerLink": "Ogłoszenie",
+  "announcement.hide": "Ukryj",
   "dashboard.welcomeLink": "Szybki start",
   "dashboard.facebookGroup": "Grupa na Facebooku",
   "whatsNew.excerpt": "To tylko wybór. Wydanie może zawierać więcej, drobniejszych zmian i poprawek błędów.",

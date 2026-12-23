@@ -335,6 +335,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "lazyPanel.retry": "ลองอีกครั้ง",
   "lazyPanel.close": "ปิด",
   "announcement.footerLink": "ประกาศ",
+  "announcement.hide": "ซ่อน",
   "dashboard.welcomeLink": "คู่มือย่อ",
   "dashboard.facebookGroup": "กลุ่ม Facebook",
   "whatsNew.excerpt": "นี่เป็นเพียงส่วนหนึ่ง การออกรุ่นอาจมีการเปลี่ยนแปลงเล็ก ๆ และการแก้บั๊กอีกมาก",

@@ -119,7 +119,7 @@ Slik lages borehull, spor og lommer. Kapittelet [Massive former og hull](chapter
 
 Når du åpner layerling igjen etter en oppdatering, viser et kort på startsiden hva som har kommet til siden du var her sist: hver versjon siden da, med den nyeste først. Har du vært borte lenge, ruller du nedover inne i kortet. Nedenfor legger knappen {{ui:whatsNew.earlier}} også til versjonene fra før forrige besøk. Lukk kortet med {{ui:whatsNew.dismiss}}, så blir det borte frem til neste oppdatering. {{ui:whatsNew.footerLink}} i bunnteksten på startsiden viser de nyeste endringene igjen når som helst. I editoren åpner knappen {{ui:whatsNew.footerLink}} ved siden av {{ui:editor.guide}} øverst til høyre, eller kommandosøket, den samme listen; den blir stående åpen ved siden av designet ditt mens du prøver ut det nye. Nettleseren husker den siste versjonen du så, og ingen opplysninger om deg forlater den.
 
-Av og til står det et annet kort over dette: en melding fra forfatteren av layerling, for eksempel om en pause der svar kan ta litt lengre tid. Den vises bare i de dagene den gjelder for, og knappen {{ui:whatsNew.dismiss}} legger den bort.
+Av og til står det et annet kort over dette: en melding fra forfatteren av layerling, for eksempel om en pause der svar kan ta litt lengre tid. Den vises bare i de dagene den gjelder for, og knappen {{ui:announcement.hide}} legger den bort. Noen, for eksempel en julehilsen, blir stående de første dagene og kan først skjules etter det.
 
 På en kopi av layerling på din egen datamaskin eller server har meldingen «Oppdatering tilgjengelig» en knapp, {{ui:update.previewShow}}, som lister opp hva oppdateringen inneholder før du installerer den. Listen hentes fra GitHub først når du trykker på knappen.
 

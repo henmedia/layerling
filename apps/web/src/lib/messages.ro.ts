@@ -340,6 +340,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "lazyPanel.retry": "Încearcă din nou",
   "lazyPanel.close": "Închide",
   "announcement.footerLink": "Anunț",
+  "announcement.hide": "Ascunde",
   "dashboard.welcomeLink": "Ghid rapid",
   "dashboard.facebookGroup": "Grup Facebook",
   "whatsNew.excerpt": "Acesta este doar un fragment. O lansare poate conține mai multe modificări mai mici și remedieri de erori.",

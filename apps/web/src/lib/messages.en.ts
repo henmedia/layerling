@@ -343,6 +343,7 @@ export const MESSAGES_EN = {
   "lazyPanel.retry": "Try again",
   "lazyPanel.close": "Close",
   "announcement.footerLink": "Announcement",
+  "announcement.hide": "Hide",
   "dashboard.welcomeLink": "Quick guide",
   "dashboard.facebookGroup": "Facebook group",
   "whatsNew.excerpt": "This is only an excerpt. A release can contain more, smaller changes and bug fixes.",

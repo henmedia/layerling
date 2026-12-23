@@ -345,6 +345,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "lazyPanel.retry": "Спробувати ще раз",
   "lazyPanel.close": "Закрити",
   "announcement.footerLink": "Оголошення",
+  "announcement.hide": "Сховати",
   "dashboard.welcomeLink": "Короткий посібник",
   "dashboard.facebookGroup": "Група у Facebook",
   "whatsNew.excerpt": "Це лише витяг. Випуск може містити й інші, менші зміни та виправлення помилок.",

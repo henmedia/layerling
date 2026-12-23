@@ -342,6 +342,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "lazyPanel.retry": "Noch einmal versuchen",
   "lazyPanel.close": "Schließen",
   "announcement.footerLink": "Ankündigung",
+  "announcement.hide": "Ausblenden",
   "dashboard.welcomeLink": "Kurzanleitung",
   "dashboard.facebookGroup": "Facebook-Gruppe",
   "whatsNew.excerpt": "Das ist nur ein Auszug. Ein Release kann weitere, kleinere Änderungen und Fehlerbehebungen enthalten.",

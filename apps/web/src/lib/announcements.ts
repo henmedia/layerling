@@ -35,8 +35,13 @@ export type Announcement = {
   text: LocalizedAnnouncementText;
   /** A picture above or beside the text, such as a video's preview image or a 3D scene. */
   image?: AnnouncementImage;
-  /** False keeps the announcement visible for its whole window, without close or dismiss controls. */
+  /** False keeps the announcement visible, without close or hide controls: for its whole window, or until `dismissibleFrom`. */
   dismissible?: boolean;
+  /**
+   * With `dismissible: false`: from when it can be hidden after all, an ISO date with time and zone.
+   * Copies older than this field keep it visible for its whole window.
+   */
+  dismissibleFrom?: string;
 };
 
 /**
@@ -123,7 +128,12 @@ export function parseAnnouncements(data: unknown): Announcement[] {
     if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) continue;
     const image = imageOf(record.image);
     const announcement: Announcement = image ? { id, from, until, title, text, image } : { id, from, until, title, text };
-    if (record.dismissible === false) announcement.dismissible = false;
+    if (record.dismissible === false) {
+      announcement.dismissible = false;
+      if (typeof record.dismissibleFrom === "string" && Number.isFinite(Date.parse(record.dismissibleFrom))) {
+        announcement.dismissibleFrom = record.dismissibleFrom;
+      }
+    }
     announcements.push(announcement);
   }
   return announcements;
@@ -134,6 +144,12 @@ export function activeAnnouncements(announcements: readonly Announcement[], now:
   return announcements
     .filter((announcement) => Date.parse(announcement.from) <= now && now < Date.parse(announcement.until))
     .sort((a, b) => Date.parse(b.from) - Date.parse(a.from));
+}
+
+/** Whether the reader can hide the announcement at `now`: always, unless it says otherwise, or from its own date on. */
+export function isDismissibleAt(announcement: Announcement, now: number): boolean {
+  if (announcement.dismissible !== false) return true;
+  return announcement.dismissibleFrom !== undefined && Date.parse(announcement.dismissibleFrom) <= now;
 }
 
 /**

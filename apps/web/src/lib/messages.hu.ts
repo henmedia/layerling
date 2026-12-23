@@ -341,6 +341,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "lazyPanel.retry": "Újra",
   "lazyPanel.close": "Bezárás",
   "announcement.footerLink": "Közlemény",
+  "announcement.hide": "Elrejtés",
   "dashboard.welcomeLink": "Gyors útmutató",
   "dashboard.facebookGroup": "Facebook-csoport",
   "whatsNew.excerpt": "Ez csak egy válogatás. Egy kiadás további, kisebb változtatásokat és hibajavításokat is tartalmazhat.",

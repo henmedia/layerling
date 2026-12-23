@@ -331,6 +331,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "lazyPanel.retry": "Poskusi znova",
   "lazyPanel.close": "Zapri",
   "announcement.footerLink": "Obvestilo",
+  "announcement.hide": "Skrij",
   "dashboard.welcomeLink": "Hitri vodnik",
   "dashboard.facebookGroup": "Skupina na Facebooku",
   "whatsNew.excerpt": "To je le izbor. Izdaja lahko vsebuje še druge, manjše spremembe in popravke napak.",

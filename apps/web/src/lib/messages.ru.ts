@@ -358,6 +358,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "lazyPanel.retry": "Повторить",
   "lazyPanel.close": "Закрыть",
   "announcement.footerLink": "Объявление",
+  "announcement.hide": "Скрыть",
   "dashboard.welcomeLink": "Быстрый старт",
   "dashboard.facebookGroup": "Группа в Facebook",
   "whatsNew.excerpt": "Это только выдержка. Релиз может содержать и другие, более мелкие изменения и исправления ошибок.",

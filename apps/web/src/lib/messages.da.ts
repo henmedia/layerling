@@ -1986,6 +1986,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "lazyPanel.retry": "Prøv igen",
   "lazyPanel.close": "Luk",
   "announcement.footerLink": "Meddelelse",
+  "announcement.hide": "Skjul",
   "dashboard.welcomeLink": "Kort guide",
   "dashboard.facebookGroup": "Facebook-gruppe",
   "whatsNew.excerpt": "Dette er kun et udpluk. En udgivelse kan indeholde flere, mindre ændringer og fejlrettelser.",

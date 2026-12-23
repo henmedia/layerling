@@ -338,6 +338,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "lazyPanel.retry": "Försök igen",
   "lazyPanel.close": "Stäng",
   "announcement.footerLink": "Meddelande",
+  "announcement.hide": "Dölj",
   "dashboard.welcomeLink": "Snabbguide",
   "dashboard.facebookGroup": "Facebookgrupp",
   "whatsNew.excerpt": "Det här är bara ett urval. En version kan innehålla fler mindre ändringar och buggfixar.",

@@ -337,6 +337,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "lazyPanel.retry": "Réessayer",
   "lazyPanel.close": "Fermer",
   "announcement.footerLink": "Annonce",
+  "announcement.hide": "Masquer",
   "dashboard.welcomeLink": "Guide rapide",
   "dashboard.facebookGroup": "Groupe Facebook",
   "whatsNew.excerpt": "Ce n'est qu'un extrait. Une version peut contenir d'autres changements, plus petits, et des corrections de bugs.",

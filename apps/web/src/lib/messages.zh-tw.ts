@@ -343,6 +343,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "lazyPanel.retry": "重試",
   "lazyPanel.close": "關閉",
   "announcement.footerLink": "公告",
+  "announcement.hide": "隱藏",
   "dashboard.welcomeLink": "快速指南",
   "dashboard.facebookGroup": "Facebook 社團",
   "whatsNew.excerpt": "這只是節選。一個版本還可能包含更多較小的變更與錯誤修正。",

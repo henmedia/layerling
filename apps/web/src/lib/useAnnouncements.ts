@@ -6,6 +6,7 @@ import {
   announcementClock,
   bundledAnnouncementList,
   fetchAnnouncements,
+  isDismissibleAt,
   type Announcement,
 } from "@/lib/announcements";
 
@@ -90,23 +91,25 @@ export function useAnnouncements() {
   }, []);
 
   const current = now === null ? null : activeAnnouncements(list, now)[0] ?? null;
-  const isDismissible = current ? current.dismissible !== false : true;
-  const isClosed = current && isDismissible ? closed.includes(current.id) : false;
+  const dismissible = current !== null && now !== null && isDismissibleAt(current, now);
+  const isClosed = current && dismissible ? closed.includes(current.id) : false;
 
   const close = useCallback(() => {
-    if (!current || current.dismissible === false) return;
+    if (!current || !dismissible) return;
     setReopened(false);
     if (closed.includes(current.id)) return;
     const next = [...closed, current.id];
     setClosed(next);
     rememberClosed(next);
-  }, [closed, current]);
+  }, [closed, current, dismissible]);
 
   const reopen = useCallback(() => setReopened(true), []);
 
   return {
     /** The announcement to show now, or null. */
     shown: current && (!isClosed || reopened) ? current : null,
+    /** Whether that one can be hidden by now. */
+    dismissible,
     /** An announcement that is running but was closed here: the footer offers it again. */
     closedButActive: Boolean(current && isClosed && !reopened),
     /** Opened again from the footer: the card scrolls into view. */

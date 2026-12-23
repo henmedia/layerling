@@ -119,7 +119,7 @@ Delikler, yuvalar ve cepler bu şekilde yapılır. [Katılar ve delikler](chapte
 
 Bir güncellemeden sonra layerling uygulamasını yeniden açtığınızda, başlangıç sayfasındaki bir kart son gelişinizden bu yana eklenenleri listeler: o zamandan beri çıkan her sürüm, en yenisi en üstte. Uzun bir aradan sonra kartın içinde aşağı kaydırabilirsiniz. Bunların altında {{ui:whatsNew.earlier}}, son ziyaretinizden önceki sürümleri de ekler. {{ui:whatsNew.dismiss}} ile kapatın; bir sonraki güncellemeye kadar bir daha görünmez. Başlangıç sayfasının alt bilgisindeki {{ui:whatsNew.footerLink}} en son eklenenleri istediğiniz zaman yeniden gösterir. Düzenleyicide sağ üstteki {{ui:editor.guide}} yanındaki {{ui:whatsNew.footerLink}} düğmesi veya komut arama aynı listeyi açar; yenilikleri denerken tasarımınızın yanında açık kalır. Tarayıcı gördüğünüz son sürümü hatırlar ve sizinle ilgili hiçbir bilgi dışarı çıkmaz.
 
-Zaman zaman bunun üzerinde ikinci bir kart görünür: layerling yazarından bir duyuru; örneğin yanıtların daha yavaş geleceği bir ara hakkında. Yalnızca geçerli olduğu günler boyunca görünür ve {{ui:whatsNew.dismiss}} onu kaldırır.
+Zaman zaman bunun üzerinde ikinci bir kart görünür: layerling yazarından bir duyuru; örneğin yanıtların daha yavaş geleceği bir ara hakkında. Yalnızca geçerli olduğu günler boyunca görünür ve {{ui:announcement.hide}} onu kaldırır. Bazıları, örneğin bir bayram kutlaması, ilk günlerde ekranda kalır ve ancak ondan sonra gizlenebilir.
 
 Kendi bilgisayarınızda veya sunucunuzda çalışan bir layerling kopyasında, "Güncelleme mevcut" bildiriminde bir {{ui:update.previewShow}} düğmesi bulunur; bu düğme, kurulumdan önce güncellemenin neler getirdiğini listeler. Liste yalnızca düğmeye bastığınızda GitHub'dan alınır.
 

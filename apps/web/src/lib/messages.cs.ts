@@ -594,6 +594,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "lazyPanel.retry": "Zkusit znovu",
   "lazyPanel.close": "Zavřít",
   "announcement.footerLink": "Oznámení",
+  "announcement.hide": "Skrýt",
   "dashboard.welcomeLink": "Rychlý průvodce",
   "dashboard.facebookGroup": "Skupina na Facebooku",
   "whatsNew.excerpt": "Toto je jen výběr. Vydání může obsahovat další, menší změny a opravy chyb.",

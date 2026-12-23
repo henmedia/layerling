@@ -335,6 +335,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "lazyPanel.retry": "다시 시도",
   "lazyPanel.close": "닫기",
   "announcement.footerLink": "공지 사항",
+  "announcement.hide": "숨기기",
   "dashboard.welcomeLink": "빠른 안내",
   "dashboard.facebookGroup": "Facebook 그룹",
   "whatsNew.excerpt": "이것은 발췌본일 뿐입니다. 릴리스에는 더 많은 소소한 변경 사항과 버그 수정이 포함될 수 있습니다.",
