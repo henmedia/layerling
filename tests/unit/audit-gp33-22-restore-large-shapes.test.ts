@@ -123,6 +123,36 @@ describe("Audit gp33-22: bringing back a backup with many large shapes", () => {
     expect(await listMyShapes()).toEqual([]);
   });
 
+  it("names a large shape with what shows without unpacking it: a hash that is none, a file kept as it is that is another, two files of one name", async () => {
+    const files = unzipSync(large);
+    const mesh = Object.keys(files).find((name) => name.endsWith(".stl"))!;
+    const packed = (change: (asset: { path: string; byteLength: number; sha256: string }) => void, content: Parameters<typeof zipSync>[0]) => {
+      const document = JSON.parse(strFromU8(files["project.json"]));
+      change(document.assets.find((asset: { path: string }) => asset.path === mesh));
+      return zipSync({ ...content, "project.json": new TextEncoder().encode(JSON.stringify(document)) });
+    };
+    const other = files[mesh].slice();
+    other[5_000] ^= 0xff;
+    // The second one is written without the mark for UTF-8, where the byte of an é stands for the same letter.
+    const twice = packed((asset) => { asset.path = "assets/caf\u00e9.stl"; }, { "assets/caf\u00e9.stl": files[mesh].subarray(0, 150_000), "assets/caf#.stl": files[mesh].subarray(150_000) });
+    for (let at = 0; at + 15 <= twice.byteLength; at += 1) if (strFromU8(twice.subarray(at, at + 15), true) === "assets/caf#.stl") twice[at + 10] = 0xe9;
+    const cases = [
+      packed((asset) => { asset.sha256 = "not-even-a-sha256"; }, { [mesh]: files[mesh] }),
+      packed((asset) => { asset.sha256 = asset.sha256.toUpperCase(); }, { [mesh]: files[mesh] }),
+      packed(() => undefined, { [mesh]: [other, { level: 0 }] }),
+      twice,
+    ];
+    for (const bytes of cases) expect(bytes.byteLength).toBeGreaterThan(100 * 1024);
+    installMyShapesDb();
+    expect(await restoreCustomShapesFromBackup(backupOf(cases))).toEqual({ added: 0, skipped: 0, unlisted: [], unreadable: cases.map((_, index) => `Shape ${index}`) });
+    // Kept as it is and the right one: in, and nothing of it unpacked.
+    const right = packed(() => undefined, { [mesh]: [files[mesh], { level: 0 }] });
+    const zip = backupOf([right]);
+    unpacked.bytes = 0;
+    expect(await restoreCustomShapesFromBackup(zip)).toMatchObject({ added: 1, unreadable: [] });
+    expect(unpacked.bytes).toBeLessThan(large.byteLength / 10);
+  });
+
   it("takes a large shape from a backup whose checksum is wrong when the package itself is right, and one a newer layerling saved", async () => {
     installMyShapesDb();
     const zip = backupOf([large]);

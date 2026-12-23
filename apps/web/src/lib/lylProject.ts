@@ -10,7 +10,7 @@ import { checkedTypefaceData, customFontName, isCustomFontId, repairedTypefaceDa
 import { normalizeFlushLayer } from "@/lib/flushLayers";
 import { customFontEntry, registerCustomFont } from "@/lib/textFonts";
 import { AsyncInflate, strFromU8, strToU8 } from "fflate";
-import { inflateBounded } from "@/lib/boundedUnzip";
+import { inflateBounded, MAX_DEFLATE_RATIO } from "@/lib/boundedUnzip";
 import { boundedProjectZip, forgetDeflatedProjectEntries, type LazyZipFile } from "@/lib/boundedProjectZip";
 import { canonicalShapeList, editorHistoryEntry, forgetStringSignatures, hydrateEditorHistoryState, normalizeHistoryPlateChange, onHistoryMeshAdoption, withHistoryPlateChange, type EditorHistoryEntry, type HistoryPlateChange } from "@/lib/editorHistory";
 import { normalizePlacementWorkplane, placementWorkplaneIsBase, type PlacementWorkplane } from "@/lib/placementWorkplane";
@@ -3356,7 +3356,7 @@ function validateFeatureGraph(features: unknown, activeObjectIds: Set<string>) {
   }
 }
 
-/** With `listed` (lylPackageFitsItsDirectory) the files themselves are not at hand, only how long each one is. */
+/** With `listed` (lylPackageFitsItsDirectory) only how long each file is is known of all; `files` holds those kept without deflate. */
 async function validateDocumentAndAssets(raw: unknown, files: ArchiveFiles, listed: ReadonlyMap<string, number> | null = null) {
   const document = objectRecord(raw, "project.json") as unknown as LylProjectDocumentV1;
   if (!knownSchema(document.schema)) throw new Error("This file is not a layerling project");
@@ -3398,11 +3398,13 @@ async function validateDocumentAndAssets(raw: unknown, files: ArchiveFiles, list
     assetById.set(id, asset);
     checkedAssets.push({ asset, bytes });
   }
-  const assetHashes = checkedAssets.length > 0 && !listed ? await Promise.all(checkedAssets.map(({ bytes }) => sha256Hex(bytes))) : [];
+  const assetHashes = await Promise.all(checkedAssets.map(({ bytes }) => (listed && !bytes ? null : sha256Hex(bytes))));
   for (let index = 0; index < checkedAssets.length; index += 1) {
     const { asset, bytes } = checkedAssets[index];
     const id = asset.id;
-    if (!listed && assetHashes[index] !== asset.sha256) throw new Error(`Asset '${asset.path}' failed its integrity check`);
+    // Of a file that is not at hand it can only be told whether the document names a hash at all.
+    const intact = assetHashes[index] === null ? /^[0-9a-f]{64}$/.test(asset.sha256) : assetHashes[index] === asset.sha256;
+    if (!intact) throw new Error(`Asset '${asset.path}' failed its integrity check`);
     if (asset.kind === "source" && !["stl", "obj", "svg", "step", "3mf"].includes(asset.sourceFormat ?? "")) {
       throw new Error(`Source asset '${id}' has an unknown source format`);
     }
@@ -4226,10 +4228,11 @@ export async function inspectLylProjectPackage(input: ArrayBuffer | Uint8Array, 
 }
 
 /**
- * Whether a package is sound as far as its directory and its project.json tell: every file lies where the directory says
- * and is as long as the document says, and the document passes the checks each design gets. Nothing but project.json is
- * unpacked, so a package of many megabytes takes no longer than a small one; what is wrong inside another file shows only
- * in a checksum of the whole package, which the caller has. False says that the package has to be read to tell.
+ * Whether a package is sound as far as it can be told without unpacking it: no name stands for two files, every file lies
+ * where the directory says and is as long as the document says, those kept without deflate have the content the document
+ * names, and the document passes the checks each design gets. Nothing but project.json is unpacked, so a package of many
+ * megabytes takes no longer than a small one; what is wrong inside a deflated file shows in a checksum of the whole
+ * package, which the caller has, or when the package is opened. False says that the package has to be read to tell.
  */
 export async function lylPackageFitsItsDirectory(bytes: Uint8Array): Promise<boolean> {
   try {
@@ -4238,22 +4241,32 @@ export async function lylPackageFitsItsDirectory(bytes: Uint8Array): Promise<boo
     let eocd = bytes.byteLength - 22;
     while (eocd >= 0 && view.getUint32(eocd, true) !== 0x06054b50) eocd -= 1;
     let offset = view.getUint32(eocd + 16, true);
+    const entryCount = view.getUint16(eocd + 10, true);
+    // Two names that come to the same one are one size here, both added up.
+    if (sizes.size !== entryCount) return false;
     let project: Uint8Array | null = null;
-    for (let left = view.getUint16(eocd + 10, true); left > 0; left -= 1) {
+    const kept: ArchiveFiles = Object.create(null);
+    for (let left = entryCount; left > 0; left -= 1) {
+      const flags = view.getUint16(offset + 8, true);
       const method = view.getUint16(offset + 10, true);
       const packed = view.getUint32(offset + 20, true);
       const expanded = view.getUint32(offset + 24, true);
       const nameLength = view.getUint16(offset + 28, true);
       const local = view.getUint32(offset + 42, true);
-      const name = strFromU8(bytes.subarray(offset + 46, offset + 46 + nameLength));
+      // As unzipArchive reads it: UTF-8 only where the entry says so.
+      const name = strFromU8(bytes.subarray(offset + 46, offset + 46 + nameLength), !(flags & 2048));
       offset += 46 + nameLength + view.getUint16(offset + 30, true) + view.getUint16(offset + 32, true);
       if (local + 30 > bytes.byteLength || view.getUint32(local, true) !== 0x04034b50) return false;
       const start = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true);
       if (start + packed > bytes.byteLength || (method === 0 && packed !== expanded)) return false;
-      if (name === "project.json") project = method === 0 ? bytes.subarray(start, start + packed) : inflateBounded(bytes.subarray(start, start + packed), expanded, name);
+      const data = bytes.subarray(start, start + packed);
+      if (name === "project.json") project = method === 0 ? data : inflateBounded(data, expanded, name);
+      else if (method === 0) kept[name] = data;
+      // Deflate makes no more than this of so many bytes: the size given cannot be true.
+      else if (expanded > packed * MAX_DEFLATE_RATIO) return false;
     }
     if (!project) return false;
-    await validateDocumentAndAssets(parseJsonBytes(project), Object.create(null), sizes);
+    await validateDocumentAndAssets(parseJsonBytes(project), kept, sizes);
     return true;
   } catch {
     return false;

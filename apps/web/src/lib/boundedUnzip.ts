@@ -17,7 +17,7 @@ export type BoundedUnzipOptions = {
 // 16 KB of a deflate stream inflate to at most about 17 MB: no piece runs long before it is checked.
 const INFLATE_CHUNK_BYTES = 16 * 1024;
 /** Deflate packs no more than 1032 bytes into one. */
-const MAX_DEFLATE_RATIO = 1032;
+export const MAX_DEFLATE_RATIO = 1032;
 
 /**
  * Inflates a raw deflate stream without trusting its declared size: fed in 16 KB pieces and stopped
