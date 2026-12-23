@@ -195,7 +195,8 @@ describe("Audit gp33-15: custom shapes backup manifest and .lyl restore validati
     // Named, so the notice can say which shapes did not come back.
     expect(corruptResult.unreadable).toEqual(["Garbage", "BadZip"]);
     expect(await listMyShapes()).toEqual([]);
-    expect(await listMyShapeFolders()).toEqual([]);
+    // The folders of the library come back as they always did; one that only an unreadable shape names is not made.
+    expect((await listMyShapeFolders()).map((folder) => folder.name)).toEqual(["CorruptOnlyFolder"]);
 
     // Mixed backup: valid shape restores, corrupt sibling is skipped.
     const mixedManifest = {
@@ -216,7 +217,7 @@ describe("Audit gp33-15: custom shapes backup manifest and .lyl restore validati
     expect(mixedResult.added).toBe(1);
     expect(mixedResult.unreadable).toEqual(["Garbage"]);
     expect((await listMyShapes()).map((s) => s.name)).toEqual(["Good"]);
-    expect((await listMyShapeFolders()).map((f) => f.name).sort()).toEqual(["EmptyKeep", "KeepFolder"]);
+    expect((await listMyShapeFolders()).map((f) => f.name).sort()).toEqual(["CorruptOnlyFolder", "EmptyKeep", "KeepFolder"]);
   });
 
   it("still restores valid current and legacy com.sketchforge.project v1 backups and broadcasts once", async () => {
@@ -281,7 +282,7 @@ describe("Audit gp33-15: custom shapes backup manifest and .lyl restore validati
     // A copy that would not open shows that it was not read.
     expect(await restoreCustomShapesFromBackup(item(new Uint8Array([1, 2, 3])))).toEqual({ added: 0, skipped: 1, unlisted: [], unreadable: [] });
     // The same shape for another folder is not here yet, so that one is read.
-    const elsewhere = packBackup(packCustomShapesBackup([{ bytes: new Uint8Array([1, 2, 3]), name: "Box", createdAt: 1_700_000_000_000, thumbnail: "", bodyCount: 1, fingerprint: "f", folder: "A/C" }], ["A", "A/C"]));
+    const elsewhere = packBackup(packCustomShapesBackup([{ bytes: new Uint8Array([1, 2, 3]), name: "Box", createdAt: 1_700_000_000_000, thumbnail: "", bodyCount: 1, fingerprint: "f", folder: "A/C" }], ["A"]));
     expect(await restoreCustomShapesFromBackup(elsewhere)).toEqual({ added: 0, skipped: 0, unlisted: [], unreadable: ["Box"] });
     expect((await listMyShapeFolders()).map((folder) => folder.name).sort()).toEqual(["A", "B"]);
   });

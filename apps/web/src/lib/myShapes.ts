@@ -493,6 +493,8 @@ export async function restoreCustomShapesFromBackup(bytes: Uint8Array): Promise<
   const unlisted: BackupEntry[] = [];
   const unreadable: string[] = [];
   try {
+    // The folders of the library first, the empty ones too, whether or not a shape can be read.
+    for (const name of manifestFolders(manifest)) await folderFor(name);
     for (const entry of entries) {
       const record = listed.get(entry.name);
       if (!record) {
@@ -534,9 +536,6 @@ export async function restoreCustomShapesFromBackup(bytes: Uint8Array): Promise<
       await putMyShape(meta, entry.bytes);
       existing.push(meta);
       added += 1;
-    }
-    if (added > 0 || skipped > 0 || unlisted.length > 0) {
-      for (const name of manifestFolders(manifest)) await folderFor(name);
     }
   } finally {
     // Also when the storage is full half-way: what is in by then shows in every tab.
