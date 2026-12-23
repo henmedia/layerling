@@ -121,6 +121,11 @@ describe("Audit gp25-10: pictureFrame.turnButtonsHint singular and CLDR plural f
     expect(hint("ru", 2)).toContain("2 поворотных фиксатора");
     expect(hint("ru", 4)).toContain("4 поворотных фиксатора");
     expect(hint("ru", 5)).toContain("5 поворотных фиксаторов");
+    expect(hint("uk", 1)).toContain("1 поворотний фіксатор");
+    expect(hint("uk", 2)).toContain("2 поворотні фіксатори");
+    expect(hint("uk", 4)).toContain("4 поворотні фіксатори");
+    expect(hint("uk", 5)).toContain("5 поворотних фіксаторів");
+    expect(hint("uk", 21)).toContain("21 поворотний фіксатор");
     expect(hint("pl", 1)).toContain("1 zatrzask obrotowy");
     expect(hint("pl", 4)).toContain("4 zatrzaski obrotowe");
     expect(hint("pl", 5)).toContain("5 zatrzasków obrotowych");

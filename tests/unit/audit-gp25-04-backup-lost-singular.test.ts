@@ -96,6 +96,12 @@ describe("Audit gp25-04: BackupLostDialog singular and plural wording across all
     expect(body("ru", 5)).toContain("5 проектов показывают");
     expect(body("ru", 21)).toContain("21 проект показывает");
 
+    // Ukrainian: 1, 2 (few), 5 (many), 21 (one)
+    expect(body("uk", 1)).toContain("На картці 1 проєкту");
+    expect(body("uk", 2)).toContain("На картках 2 проєктів");
+    expect(body("uk", 5)).toContain("На картках 5 проєктів");
+    expect(body("uk", 21)).toContain("На картках 21 проєкту");
+
     // Polish: 1, 2 (few), 5 (many)
     expect(body("pl", 1)).toContain("1 projekt pokazuje");
     expect(body("pl", 2)).toContain("2 projekty pokazują");
