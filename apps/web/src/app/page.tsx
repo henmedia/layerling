@@ -3513,7 +3513,7 @@ export default function Home() {
       });
       // Opened from the server again since this was packed: sent now, it would take from the file what came in then.
       if (saveBackToSource && outdated) {
-        failure = new Error(t("status.serverSaveRetry"));
+        failure = new Error(t(serverPartsOf(projectId).full ? "status.serverSaveStopped" : "status.serverSaveRetry"));
         failure.outdated = true;
         return undefined;
       }

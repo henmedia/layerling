@@ -159,6 +159,8 @@ describe("what the server file is known to hold", () => {
     // The page finds the limit before it hands anything on: stopped just the same.
     holder.full = true;
     expect(holder.mayGo({ ...asks, opening: room.opening })).toBe("no");
+    // Nor does a save go over the server file that was packed before the stop, or by hand under the same name.
+    expect(holder.outdated(holder.packing(room, room.opening))).toBe(true);
     // Saved by hand under a new name, the design goes on from there.
     holder.sent(holder.packing(room, room.opening));
     expect(holder.mayGo({ ...asks, opening: room.opening })).toBe("now");
@@ -229,6 +231,15 @@ describe("when a save may go, and what the opening of a card waits for", () => {
     second();
     await done;
     expect(order).toEqual(["owed", "opened"]);
+    // One that began while another was waited for goes first as well.
+    const [byHand, waited] = [own.begin(), own.settled().then(() => order.push("opened again"))];
+    const automatic = own.begin();
+    byHand();
+    await new Promise((resolve) => { setTimeout(resolve, 5); });
+    expect(order).toHaveLength(2);
+    automatic();
+    await waited;
+    expect(order.slice(2)).toEqual(["owed", "opened again"]);
   });
 });
 
@@ -638,5 +649,9 @@ describe("where the page and the editor use it", () => {
     const save = editor.slice(at, editor.indexOf("const saveToServerRef = useRef(saveToServerNow);", at));
     inOrder(save, "serverParts?.mayGo({", 'if (may !== "now") return;', "serverParts?.begin();", "serverSavePendingRef.current = false;", "saveEnded?.();");
     expect(save).not.toMatch(/mergeServerParts|takeMergedParts|\.take\(/);
+    // No picture is waited for without an end, that of an editor taken down no more than the one on screen.
+    inOrder(save, "await Promise.race([", "serverSaveLeavingPictureRef.current", "window.layerlingCaptureCanvasAsync?.()", "SERVER_SAVE_PICTURE_MS");
+    // Refused at a limit, it stays owed until the design is opened again.
+    expect(save).toContain("if (serverParts?.waiting() || serverParts?.full) serverSavePendingRef.current = true;");
   });
 });

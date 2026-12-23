@@ -165,7 +165,8 @@ export function serverDesignParts() {
     },
     /** Once the saves on their way are through, and after them the one still owed. Waits for nothing that cannot go. */
     async settled() {
-      await Promise.all(onTheirWay);
+      // Another can begin meanwhile; a few rounds, so that steady saves cannot hold the card for ever.
+      for (let round = 0; round < 8 && onTheirWay.size > 0; round += 1) await Promise.all(onTheirWay);
       await own.sendOwed?.();
     },
     /**
@@ -208,8 +209,8 @@ export function serverDesignParts() {
     },
     /** What a save packs, to be handed along with it. */
     packing: (parts: DesignPartsList, opening: ServerOpening | null) => ({ parts, opening }),
-    /** Packed without the last state from the server file: it lacks what that one brought and must not go over the file. */
-    outdated: (packed: { opening: ServerOpening | null }) => arrived !== null || packed.opening !== latest,
+    /** Packed without the last state from the server file, or that one did not fit beside it: it lacks what is there and must not go over the file. */
+    outdated: (packed: { opening: ServerOpening | null }) => own.full || arrived !== null || packed.opening !== latest,
     /** An upload went through: the file holds exactly what was packed. A state that waits is of an older file, and is merged as one nothing is known of. */
     sent(packed: { parts: DesignPartsList; opening?: ServerOpening | null }) {
       base = arrived ? null : contentsOf(packed.parts);

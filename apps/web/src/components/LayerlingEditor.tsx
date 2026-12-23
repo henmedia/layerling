@@ -29429,13 +29429,11 @@ export function LayerlingEditor({
     try {
       // Once the editor is gone the view on screen is another design's, and its picture went to the server as this
       // design's. Only the picture taken on the way out is this design's own then.
-      const captured = editorGone
-        ? await (serverSaveLeavingPictureRef.current ?? Promise.resolve(""))
-        : await Promise.race([
-          window.layerlingCaptureCanvasAsync?.() ?? "",
-          // In a window in the background the picture may never come, and whoever waits for this save would wait with it.
-          new Promise<string>((resolve) => { window.setTimeout(() => resolve(""), SERVER_SAVE_PICTURE_MS); }),
-        ]);
+      const captured = await Promise.race([
+        (editorGone ? serverSaveLeavingPictureRef.current : window.layerlingCaptureCanvasAsync?.()) ?? "",
+        // In a window in the background the picture may never come, and whoever waits for this save would wait with it.
+        new Promise<string>((resolve) => { window.setTimeout(() => resolve(""), SERVER_SAVE_PICTURE_MS); }),
+      ]);
       if (projectInfoRef.current.projectId !== sourceProjectId) return;
       const ownProjectId = sourceProjectId;
       if (isDesignPreview(captured)) ownPreviewRef.current = { projectId: ownProjectId, picture: captured };
@@ -29500,7 +29498,7 @@ export function LayerlingEditor({
         setNotice(t("status.serverSaveStopped"), true);
       } else if ((error as Error & { outdated?: boolean }).outdated) {
         // Opened from the server again while this was packed: taking that state over has decided what is still to send.
-        if (serverParts?.waiting()) serverSavePendingRef.current = true;
+        if (serverParts?.waiting() || serverParts?.full) serverSavePendingRef.current = true;
       } else {
         // A hiccup on the way, not a decision: keep the change pending and say
         // plainly what the server answered instead of falling silent.
