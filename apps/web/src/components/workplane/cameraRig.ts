@@ -46,6 +46,34 @@ function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
 }
 
+function orthoHalfHeight(camera: THREE.Camera): number | null {
+  return camera instanceof THREE.OrthographicCamera ? (camera.top - camera.bottom) / 2 : null;
+}
+
+/**
+ * OrbitControls.update() only sets its internal zoomChanged flag when its own wheel/pinch
+ * scaling mutates camera.zoom. Programmatic writes to orthographic zoom or frustum height
+ * leave position, quaternion and target untouched, so listeners (such as Section View's
+ * "Move with the camera" and saved-view sync) never hear "change" unless we dispatch it.
+ */
+function updateControlsAndNotifyOrtho(
+  controls: CameraRig["controls"],
+  camera: THREE.Camera,
+  prevZoom: number,
+  prevHalfHeight: number | null,
+) {
+  const changed = controls.update();
+  if (!changed && camera instanceof THREE.OrthographicCamera) {
+    const nextHalfHeight = (camera.top - camera.bottom) / 2;
+    if (
+      Math.abs(camera.zoom - prevZoom) > 1e-12
+      || (prevHalfHeight !== null && Math.abs(nextHalfHeight - prevHalfHeight) > 1e-12)
+    ) {
+      controls.dispatchEvent?.({ type: "change" });
+    }
+  }
+}
+
 /** How far apart the farthest corners of all build plates lie, in mm. */
 export function platesSceneSpan(workspace: PlateWorkspace): number {
   const extentX = platesExtentX(workspace);
@@ -234,6 +262,8 @@ export function startViewOf(state: CameraRig): DesignView {
 export function resetCamera(state: CameraRig) {
   state.cameraTurn = null;
   state.focusReach = null;
+  const prevZoom = state.camera.zoom;
+  const prevHalfHeight = orthoHalfHeight(state.camera);
   const start = readStartView();
   const home = start ? new THREE.Vector3().fromArray(start.position) : CAMERA_HOME;
   const target = start ? new THREE.Vector3().fromArray(start.target) : CAMERA_TARGET;
@@ -255,7 +285,66 @@ export function resetCamera(state: CameraRig) {
   }
   state.camera.lookAt(target);
   state.camera.updateProjectionMatrix();
-  state.controls.update();
+  updateControlsAndNotifyOrtho(state.controls, state.camera, prevZoom, prevHalfHeight);
+  state.needsRender = true;
+}
+
+export type PresentationCameraSnapshot = {
+  halfHeight: number | null;
+  position: THREE.Vector3;
+  up: THREE.Vector3;
+  target: THREE.Vector3;
+  zoom: number;
+  reach: THREE.Box3 | null;
+};
+
+/**
+ * Brings the camera back to where it stood before presentation mode (#2974): flushes any
+ * OrbitControls damping velocity left by orbiting or panning in presentation, restores
+ * projection, orthographic frustum, zoom limits, depth range and pose, and notifies
+ * change listeners even when only orthographic zoom or frustum changed.
+ */
+export function restorePresentationCamera(state: CameraRig, found: PresentationCameraSnapshot) {
+  stopCameraTurn(state);
+  const prevCamera = state.camera;
+  const prevZoom = state.camera.zoom;
+  const prevHalfHeight = orthoHalfHeight(state.camera);
+  const wasDamping = state.controls.enableDamping;
+  state.controls.enableDamping = false;
+  try {
+    // Drain residual _sphericalDelta / _panOffset / _scale so the restored editor view does not drift.
+    state.controls.update();
+    if ((state.camera instanceof THREE.OrthographicCamera) !== (found.halfHeight !== null)) {
+      toggleCameraProjection(state);
+    }
+    if (state.camera instanceof THREE.OrthographicCamera && found.halfHeight !== null) {
+      const canvas = state.renderer.domElement;
+      updateOrthographicFrustum(state.camera, canvas.clientWidth / Math.max(1, canvas.clientHeight), found.halfHeight);
+      // The zoom limits follow the restored height, or the ones from the presentation would cut the zoom off.
+      const range = orthographicZoomRange(state.camera, cameraMaxDistanceOf(state));
+      state.controls.minZoom = range.min;
+      state.controls.maxZoom = range.max;
+    }
+    state.focusReach = found.reach;
+    state.camera.position.copy(found.position);
+    state.camera.up.copy(found.up);
+    state.controls.target.copy(found.target);
+    state.camera.zoom = found.zoom;
+    state.camera.updateProjectionMatrix();
+    fitCameraDepthRange(state.camera, state.controls.target, cameraSceneSpanOf(state));
+    const changed = state.controls.update();
+    if (!changed && (
+      state.camera !== prevCamera
+      || (state.camera instanceof THREE.OrthographicCamera && (
+        Math.abs(state.camera.zoom - prevZoom) > 1e-12
+        || (prevHalfHeight !== null && Math.abs((state.camera.top - state.camera.bottom) / 2 - prevHalfHeight) > 1e-12)
+      ))
+    )) {
+      state.controls.dispatchEvent?.({ type: "change" });
+    }
+  } finally {
+    state.controls.enableDamping = wasDamping;
+  }
   state.needsRender = true;
 }
 
@@ -491,6 +580,8 @@ export function syncViewCube(state: CameraRig, cube: HTMLDivElement | null) {
 /** A zoom step of the buttons or the + and - keys: the flat view enlarges, the normal view moves closer to its pivot. */
 export function zoomCameraBy(state: CameraRig, scale: number) {
   stopCameraTurn(state);
+  const prevZoom = state.camera.zoom;
+  const prevHalfHeight = orthoHalfHeight(state.camera);
   const scaled = zoomDistanceScale(scale);
   const maxDistance = cameraMaxDistanceOf(state);
   if (state.camera instanceof THREE.OrthographicCamera) {
@@ -503,7 +594,7 @@ export function zoomCameraBy(state: CameraRig, scale: number) {
     state.camera.position.copy(state.controls.target).addScaledVector(direction, distance);
   }
   state.camera.updateProjectionMatrix();
-  state.controls.update();
+  updateControlsAndNotifyOrtho(state.controls, state.camera, prevZoom, prevHalfHeight);
   state.needsRender = true;
 }
 
@@ -569,6 +660,8 @@ function framingAspect(state: CameraRig, canvas: HTMLCanvasElement) {
 /** Zooms to a box from the side the camera looks from now (F), after finishing any view-cube turn under way. */
 export function frameBounds(state: CameraRig, bounds: THREE.Box3) {
   if (state.cameraTurn) stepCameraTurn(state, Number.POSITIVE_INFINITY);
+  const prevZoom = state.camera.zoom;
+  const prevHalfHeight = orthoHalfHeight(state.camera);
   const center = bounds.getCenter(new THREE.Vector3());
   const boundsSpan = bounds.getSize(new THREE.Vector3()).length();
   const radius = Math.max(boundsSpan / 2, 0.5);
@@ -604,7 +697,7 @@ export function frameBounds(state: CameraRig, bounds: THREE.Box3) {
   state.controls.target.copy(center);
   state.camera.lookAt(center);
   state.camera.updateProjectionMatrix();
-  state.controls.update();
+  updateControlsAndNotifyOrtho(state.controls, state.camera, prevZoom, prevHalfHeight);
   state.needsRender = true;
 }
 
@@ -615,6 +708,8 @@ export function frameBounds(state: CameraRig, bounds: THREE.Box3) {
  */
 export function frameBoundsToView(state: CameraRig, bounds: THREE.Box3) {
   if (state.cameraTurn) stepCameraTurn(state, Number.POSITIVE_INFINITY);
+  const prevZoom = state.camera.zoom;
+  const prevHalfHeight = orthoHalfHeight(state.camera);
   const center = bounds.getCenter(new THREE.Vector3());
   const size = bounds.getSize(new THREE.Vector3());
   const halfExtents: [number, number, number] = size.x <= 0 && size.y <= 0 && size.z <= 0
@@ -650,6 +745,6 @@ export function frameBoundsToView(state: CameraRig, bounds: THREE.Box3) {
   state.controls.target.copy(center);
   state.camera.lookAt(center);
   state.camera.updateProjectionMatrix();
-  state.controls.update();
+  updateControlsAndNotifyOrtho(state.controls, state.camera, prevZoom, prevHalfHeight);
   state.needsRender = true;
 }
