@@ -100,6 +100,31 @@ describe("a slide-in lid that clicks at every divider", () => {
     expect(overlap(shut(body, plain.lid), plain.cut, 0)).toBeLessThan(1e-6);
   });
 
+  it("goes on to the next line where the nearest one the dividers cross is too short (round pockets)", () => {
+    // Two columns of three round pockets: a line next to the middle divider only cuts short chords of them.
+    let body: Body = block([-16, 0, -28], [16, 10, 28]);
+    for (const x of [-7.25, 7.25]) {
+      for (const z of [-17, 0, 17]) {
+        const pocket = keep(keep(keep(kernel.Manifold.cylinder(12, 7, 7, 64)).rotate([-90, 0, 0])).translate([x, 2, z]));
+        body = keep(body.subtract(pocket));
+      }
+    }
+    const { lid, slide, cut } = made(body);
+    expect(slide.stops).toBe(2);
+    expect(overlap(shut(body, lid), cut, 0)).toBeLessThan(1e-6);
+  });
+
+  it("puts the front bump at the front wall, beside a divider along the front compartment only", () => {
+    const body = keep(box(60, [[-0.6, 0.6]]).add(block([-0.6, 1, 0], [0.6, 20, 29])));
+    const { lid, slide, cut } = made(body, { slideStops: false });
+    expect(slide.bumps).toBe(2);
+    const closed = shut(body, lid);
+    expect(overlap(closed, cut, 0)).toBeLessThan(1e-6);
+    // Over the front wall it has to lift, and past it the lid is free: nothing catches behind the divider along the way.
+    expect(overlap(closed, cut, 1)).toBeGreaterThan(1e-6);
+    for (const out of [8, 15, 22]) expect(overlap(closed, cut, out)).toBeLessThan(1e-6);
+  });
+
   it("works under a frame and from the other sides", () => {
     const body = pillbox();
     const framed = made(body, { slideFrame: 2, thickness: 3 });

@@ -3834,25 +3834,32 @@ type SlideStopPlan = { columns: SlideBumpColumn[]; places: [number, number]; sto
  * is pushed on, or back, by enough for the plate to give. They stand as far apart as the thickest of the walls, the one
  * it slides in through counted too, needs with the gap on both sides (`clear`); at that wall they are the last stop
  * before the lid comes out. Shut, both lie in the last compartment, clear of everything.
- * They run on the line nearest the middle of those the most walls cross. Every compartment on that line must be long
- * enough for both bumps, or the lid would rest on one of them where it stops.
+ * They run on a line the most walls cross, the nearest to the middle whose every compartment is long enough for both
+ * bumps, or the lid would rest on one of them where it stops. Round pockets and corners leave some lines shorter than
+ * others, so one line too short does not speak for the rest.
  */
 function slideStopPlan(plan: SlidePlan, columns: readonly SlideBumpColumn[], gap: number, foot: number, clear: number): SlideStopPlan | { error: LidError } {
   const [left, , right] = boundsOf([plan.opening]);
   const open = columns.filter((column) => column.walls.length > 0);
   if (!open.length) return { error: { code: "slideStopsNoDivider" } };
   const most = Math.max(...open.map((column) => column.walls.length));
-  const column = open.find((candidate) => candidate.walls.length === most)!;
-  const { x, front, back, walls } = column;
-  const thickest = Math.max(front - (frontAt(plan.outline, x) ?? front), ...walls.map(([from, to]) => to - from));
-  const apart = thickest + 2 * clear;
-  const needed = gap + foot + apart + clear;
-  const edges = [front, ...walls.flat(), back];
-  for (let index = 0; index < edges.length; index += 2) {
-    if (edges[index + 1] - edges[index] < needed - 1e-6) return { error: { code: "slideStopsShort", length: Math.ceil(needed * 10 - 1e-6) / 10 } };
+  let shortest = Infinity;
+  // The columns come from the middle outwards, so the first that fits is the nearest to it.
+  for (const column of open) {
+    const { x, front, back, walls } = column;
+    if (walls.length !== most) continue;
+    const thickest = Math.max(front - (frontAt(plan.outline, x) ?? front), ...walls.map(([from, to]) => to - from));
+    const apart = thickest + 2 * clear;
+    const needed = gap + foot + apart + clear;
+    const edges = [front, ...walls.flat(), back];
+    if (edges.some((edge, index) => index % 2 === 0 && edges[index + 1] - edge < needed - 1e-6)) {
+      shortest = Math.min(shortest, needed);
+      continue;
+    }
+    const last = back - gap - foot;
+    return { columns: slideColumnPair(columns, column, (left + right) / 2), places: [last - apart, last], stops: walls.length };
   }
-  const last = back - gap - foot;
-  return { columns: slideColumnPair(columns, column, (left + right) / 2), places: [last - apart, last], stops: walls.length };
+  return { error: { code: "slideStopsShort", length: Math.ceil(shortest * 10 - 1e-6) / 10 } };
 }
 
 /**
@@ -3980,8 +3987,10 @@ function slideSolids(runtime: ManifoldToplevel, plan: SlidePlan, options: LidOpt
     }
     // In the middle, unless a wall inside the box stands there where the lid is shut: then beside it.
     const isFree = (column: SlideBumpColumn) => column.front + clear + foot + gap <= (column.walls[0]?.[0] ?? column.back) + 1e-6;
-    const first = columns.at(0);
-    const beside = first && isFree(first) ? first : stopPlan?.columns[0] ?? columns.find(isFree);
+    // And at the front wall itself: a line that only comes free behind a divider along the way would put the bump there.
+    const free = columns.filter(isFree);
+    const nearest = Math.min(...free.map((column) => column.front));
+    const beside = [columns[0], stopPlan?.columns[0], ...free].find((column) => column && free.includes(column) && column.front <= nearest + SLIDE_COLUMN_EDGE);
     // A box too short for it anywhere gets none, a bump that would reach into the walls.
     for (const { x, front: inner } of beside ? slideColumnPair(columns, beside, middle) : []) {
       addBump(x, inner + clear);
