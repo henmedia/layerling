@@ -5011,7 +5011,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.gearPressureAngle": "زاوية الضغط",
   "prop.gearBacklash": "الخلوص بين الأسنان (Backlash)",
   "prop.gearRim": "الطوق",
-  "prop.ringRackHerringbone": "أسنان على شكل عظم السمكة",
+  "prop.ringRackHerringbone": "أسنان متعرجة",
   "inspector.ringRackHelixHint": "اضبطه على نفس زاوية الترس الحلزوني الذي يعمل معه. القيمة 0 تُبقي الأسنان مستقيمة.",
   "prop.centerHole": "الثقب المركزي",
   "prop.topLength": "الطول العلوي",

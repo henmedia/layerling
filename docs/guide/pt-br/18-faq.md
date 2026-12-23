@@ -16,7 +16,7 @@ Saiba mais: [Onde ficam os seus projetos](chapter:files-and-saving#where-your-de
 
 ### Meus projetos sumiram. O que aconteceu?
 
-Os projetos ficam em um único navegador de um único computador. Eles somem quando os dados que o navegador guardava da página são apagados, e não aparecem em outro navegador nem em outro computador. O Chrome faz isso sempre que todas as janelas fecham, inclusive no app instalado, se estiver configurado para apagar os dados dos sites ao fechar; desative isso em `chrome://settings/content/siteData`. Aí o tema e as demais configurações também voltam ao padrão. O Safari no Mac, no iPhone e no iPad apaga os dados de uma página depois de sete dias sem visita, a menos que o layerling esteja instalado como app. Se você tiver um backup, {{ui:dashboard.restoreBackup}} na página inicial traz os projetos de volta, com as pastas e as imagens. Se o cartão de um design continua lá, mas o conteúdo sumiu, o layerling não o abre vazio, para que nada seja salvo por cima; recupere-o com {{ui:dashboard.restoreBackup}} ou {{ui:backups.title}}. Se designs perderam o conteúdo, {{ui:dashboard.backupAll}} os lista antes do backup, e a pasta de backup fica como está, para que um backup mais antigo que ainda os tem não seja sobrescrito.
+Os projetos ficam em um único navegador de um único computador. Eles somem quando os dados que o navegador guardava da página são apagados, e não aparecem em outro navegador nem em outro computador. O Chrome faz isso sempre que todas as janelas fecham, inclusive no app instalado, se estiver configurado para apagar os dados dos sites ao fechar; desative isso em `chrome://settings/content/siteData`. Aí o tema e as demais configurações também voltam ao padrão. O Safari no Mac, no iPhone e no iPad apaga os dados de uma página depois de sete dias sem visita, a menos que o layerling esteja instalado como app. Se você tiver um backup, {{ui:dashboard.restoreBackup}} na página inicial traz os projetos de volta, com as pastas e as imagens. Se o cartão de um projeto continua lá, mas o conteúdo sumiu, o layerling não o abre vazio, para que nada seja salvo por cima; recupere-o com {{ui:dashboard.restoreBackup}} ou {{ui:backups.title}}. Se projetos perderam o conteúdo, {{ui:dashboard.backupAll}} os lista antes do backup, e a pasta de backup fica como está, para que um backup mais antigo que ainda os tem não seja sobrescrito.
 
 Saiba mais: [Seus projetos, seu backup](chapter:files-and-saving#your-designs-your-backup)
 
@@ -40,7 +40,7 @@ Saiba mais: [Backing up and passing on](chapter:files-and-saving#backing-up-and-
 
 ### Quais ZIPs de backup preciso guardar?
 
-Cada ZIP de {{ui:dashboard.backupAll}} contém todos os designs deste navegador naquele momento, com suas pastas e suas formas próprias, então o mais recente sozinho traz tudo de volta. ZIPs mais antigos só são necessários para um design que você apagou depois ou para um estado anterior de um design. Guardar os últimos e um por mês é mais do que suficiente.
+Cada ZIP de {{ui:dashboard.backupAll}} contém todos os projetos deste navegador naquele momento, com suas pastas e suas formas próprias, então o mais recente sozinho traz tudo de volta. ZIPs mais antigos só são necessários para um projeto que você apagou depois ou para um estado anterior de um projeto. Guardar os últimos e um por mês é mais do que suficiente.
 
 Saiba mais: [Backing up and passing on](chapter:files-and-saving#backing-up-and-passing-on)
 
@@ -428,7 +428,7 @@ Saiba mais: [Pushing a face out or in](chapter:select-and-arrange#pushing-a-face
 
 ### Por que as cópias de um padrão circular ficam tão afastadas?
 
-Um padrão circular gira as cópias em torno de um centro, e a distância da peça até esse centro é o raio. Se você não definir um ponto de rotação, o centro é o meio da placa. Uma peça afastada do meio ganha por isso um círculo grande. Para um anel justo, coloque {{ui:array.centerX}} e {{ui:array.centerY}} do padrão na posição de um ponto ao lado da peça, tão longe dela quanto o raio que o anel deve ter, ou clique numa face perto desse ponto com {{ui:editor.tool.rotationPivot}} antes de abrir o padrão.
+Um padrão circular gira as cópias em torno de um centro, e a distância da peça até esse centro é o raio. Se você não definir um ponto de rotação, o centro é o meio da mesa. Uma peça afastada do meio ganha por isso um círculo grande. Para um anel justo, coloque {{ui:array.centerX}} e {{ui:array.centerY}} do padrão na posição de um ponto ao lado da peça, tão longe dela quanto o raio que o anel deve ter, ou clique numa face perto desse ponto com {{ui:editor.tool.rotationPivot}} antes de abrir o padrão.
 
 Mais: [Padrões: fileira e círculo](chapter:select-and-arrange#padroes-fileira-e-circulo)
 

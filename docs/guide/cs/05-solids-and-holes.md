@@ -62,13 +62,13 @@ Deska s otvorem 5 mm od každého rohu a drážkou uprostřed, prodloužená o 4
 
 ## Seskupení
 
-Někdy mají díly jen držet pohromadě, aniž by se spojila jejich geometrie. Příkladem je bílé logo na černé destičce pro vícebarevný tisk. K tomu slouží {{ui:editor.tool.bundle}} ([[Ctrl]]+[[B]]), podobně jako v Tinkercadu. Skupina se přesouvá, otáčí a mění velikost jako jeden tvar, ale její části se neslučují:
+Někdy mají díly jen držet pohromadě, aniž by se spojila jejich geometrie. Příkladem je bílé logo na černé destičce pro vícebarevný tisk. K tomu slouží {{ui:editor.tool.bundle}} ([[Ctrl]]+[[B]]), podobně jako v Tinkercadu. Seskupení se přesouvá, otáčí a mění velikost jako jeden tvar, ale jeho části se neslučují:
 
 - Každá část si zachová barvu i režim plného tělesa nebo výřezu. Nastavení seskupení má stejné karty jako sloučení: {{ui:inspector.solid}} a {{ui:inspector.hole}} pro celé seskupení (barvy částí zůstanou), {{ui:inspector.transparent}} ([[T]]) a {{ui:inspector.multicolor}} ([[Shift]]+[[M]]); s vypnutou vícebarevností se seskupení zobrazuje i exportuje jednou barvou. {{ui:inspector.separateParts}} seskupení rozloží, stejně jako [[Ctrl]]+[[Shift]]+[[G]].
 - Výřezy nic neodebírají. Když seskupení sloučíte s jinými díly, jeho výřezy je proříznou, ale vlastní plná tělesa seskupení stále ne, jako v Tinkercadu. Kolík s otvorem vedle sebe tak můžete jako seskupení používat stále znovu.
 - V exportu STL, 3MF a OBJ zůstává každá část samostatným tělesem; 3MF a OBJ zachovávají také barvy.
 
-{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) skupinu znovu rozloží. Klávesa [[E]] ji otevře pro úpravy stejně jako sloučení. Na skupinu nelze použít zkosení, zaoblení ani vytvoření dutiny, protože netvoří jediné těleso. Nejprve ji slučte nebo upravujte její části samostatně. Má-li výřez uvnitř skupiny skutečně odebrat materiál, skupinu slučte pomocí [[Ctrl]]+[[G]].
+{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) seskupení znovu rozloží. Klávesa [[E]] ho otevře pro úpravy stejně jako sloučení. Na seskupení nelze použít zkosení, zaoblení ani vytvoření dutiny, protože netvoří jediné těleso. Nejprve ho slučte nebo upravujte jeho části samostatně. Má-li výřez uvnitř seskupení odebrat materiál i z jeho vlastních plných těles, seskupení rozložte a jeho části slučte pomocí [[Ctrl]]+[[G]].
 
 ## Průnik
 
@@ -102,7 +102,7 @@ Chcete-li vyříznout obrys jednoho tělesa rovně skrz druhé, vyberte nejprve 
 
 ## Úprava sloučení
 
-Příliš malý otvor nemusíte opravovat rozložením a novým sestavením celého dílu. Vyberte sloučený celek a použijte {{ui:group.edit}} v jeho nastavení, ikonu složky v seznamu objektů nebo klávesu [[E]]. V seznamu objektů můžete sloučený celek také rozbalit šipkou a kliknout na některou jeho část: celek se otevře s touto částí vybranou. Totéž provede dvojklik na celek, stejně jako v Tinkercadu; funguje i pro skupinu. Pokud dvojklik nechcete používat, vypněte {{ui:workspace.doubleClickOpensGroup}}. Těleso se začne přesouvat až po tažení o několik pixelů, takže nepřesný klik ani dvojklik neposune jeho polohu. Jednotlivé části nyní můžete upravovat všemi nástroji: zvětšit otvor, přesunout těleso nebo přidat výřez.
+Příliš malý otvor nemusíte opravovat rozložením a novým sestavením celého dílu. Vyberte sloučený celek a použijte {{ui:group.edit}} v jeho nastavení, ikonu složky v seznamu objektů nebo klávesu [[E]]. V seznamu objektů můžete sloučený celek také rozbalit šipkou a kliknout na některou jeho část: celek se otevře s touto částí vybranou. Totéž provede dvojklik na celek, stejně jako v Tinkercadu; funguje i pro seskupení. Pokud dvojklik nechcete používat, vypněte {{ui:workspace.doubleClickOpensGroup}}. Těleso se začne přesouvat až po tažení o několik pixelů, takže nepřesný klik ani dvojklik neposune jeho polohu. Jednotlivé části nyní můžete upravovat všemi nástroji: zvětšit otvor, přesunout těleso nebo přidat výřez.
 
 ![Úprava sloučení: spodní lišta obsahuje Zrušit a Hotovo, seznam objektů ukazuje jednotlivé části.](shot:open-group)
 

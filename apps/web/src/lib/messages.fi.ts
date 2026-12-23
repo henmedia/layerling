@@ -7543,7 +7543,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "workspace.customizedSuffix": " — mukautettu",
   "workspace.appDefault": "Sovellus: {value}",
   "workspace.shapeNote": "Mukautetut arvot koskevat uusia muotoja. Mukautettu kokoraja korvaa myös tämän muodon nykyiset koonmuutosrajat enintään arvoon {max} asti.",
-  "prop.helixQuality": "Kierukan laatu",
+  "prop.helixQuality": "Kierron laatu",
   "workspace.unlimited": "Rajoittamaton",
   "workspace.historyNote": "Oletus on {count} toimintoa. Pienemmät rajat poistavat pysyvästi vanhemmat Kumoa-tilat tästä suunnitelmasta.",
   "edge.chamferTitle": "Viistä särmät",

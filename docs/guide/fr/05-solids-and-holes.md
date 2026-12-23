@@ -196,4 +196,4 @@ Un maillage importé a besoin d'une surface fermée pour être divisé, groupé 
 
 Si une forme est constituée de plusieurs éléments distincts, comme un texte composé de lettres simples, {{ui:inspector.separateParts}} la divise en formes indépendantes. L'entrée se trouve aussi dans le menu du clic droit sur la forme. Cela fonctionne aussi pour un trou : un trou composé de plusieurs éléments séparés, comme les creux d'un couvercle, se sépare en un trou par élément.
 
-> **Conseil :** Construisez toujours des trous un peu plus longs que la partie à travers laquelle ils doivent passer. Si le trou se termine exactement au ras du visage, il reste parfois une peau très fine. Un millimètre de dépassement garantit.
+> **Conseil :** Construisez toujours des trous un peu plus longs que la partie à travers laquelle ils doivent passer. Si le trou se termine exactement au ras de la face, il reste parfois une peau très fine. Un millimètre de dépassement garantit.

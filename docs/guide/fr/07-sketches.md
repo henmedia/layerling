@@ -226,7 +226,7 @@ Cliquez sur la pilule de dimension d'une ligne droite et saisissez la longueur.
 
 Une fois que vous avez défini le premier point avec {{ui:sketch.line}} ou {{ui:sketch.smooth}}, tapez simplement un nombre : deux champs s'ouvrent à côté de la ligne, {{ui:sketch.typedLength}} dans l'unité de l'espace de travail et {{ui:sketch.typedAngle}} en degrés. [[<]] ou [[Tab]] se déplace vers l'angle, donc "50<30" donne une ligne de 50 mm de long à 30°, comme dans AutoCAD. [[Enter]] définit le point et vous pouvez taper la ligne suivante immédiatement ; [[Esc]] ferme les champs sans terminer la chaîne de lignes.
 
-L'angle compte dans le sens inverse des aiguilles d'une montre à partir de la droite : 0° vers la droite, 90° vers le haut, 180° vers la gauche, 270° vers le bas. Laissez-le vide et la ligne suit le pointeur, vous donnez donc uniquement la longueur et montrez la direction avec la souris. Des sommes comme « 40+12,5 » fonctionnent dans les deux domaines. Si le point devait tomber trop loin de la plaque, le champ l'indique et attend une autre valeur.
+L'angle compte dans le sens inverse des aiguilles d'une montre à partir de la droite : 0° vers la droite, 90° vers le haut, 180° vers la gauche, 270° vers le bas. Laissez-le vide et la ligne suit le pointeur, vous donnez donc uniquement la longueur et montrez la direction avec la souris. Des sommes comme « 40+12,5 » fonctionnent dans les deux champs. Si le point devait tomber trop loin de la plaque, le champ l'indique et attend une autre valeur.
 
 ## Courber un côté droit
 
@@ -322,7 +322,7 @@ Dessinez la section près de l'extrémité du chemin où elle doit commencer ; l
 
 ## Construire comme un trait
 
-Normalement, la zone située à l’intérieur d’un contour fermé devient le corps. Avec {{ui:sketch.stroke}} dans la section {{ui:sketch.group.finish}}, vous construisez la ligne elle-même, avec une largeur que vous définissez. Cochez {{ui:sketch.strokeOn}} dans la fenêtre du trait ; le croquis montre d'emblée ce qui en ressort.
+Normalement, la zone située à l’intérieur d’un contour fermé devient le corps. Avec {{ui:sketch.stroke}} dans la section {{ui:sketch.group.finish}}, vous construisez la ligne elle-même, avec une largeur que vous définissez. Cochez {{ui:sketch.strokeOn}} dans la fenêtre du trait ; l'esquisse montre d'emblée ce qui en ressort.
 Le bouton active le trait en ouvrant la fenêtre, la case est donc déjà cochée ; décochez-la pour construire de nouveau la surface.
 
 - Un **contour fermé** devient un cadre. {{ui:sketch.strokeAlign}} indique où se trouve le mur : {{ui:sketch.strokeAlign.center}} sur la ligne tracée, {{ui:sketch.strokeAlign.inside}} à l'intérieur ou {{ui:sketch.strokeAlign.outside}} à l'extérieur. L'extérieur est pratique pour une tolérance : dessinez le contour d'un trou, une queue d'aronde par exemple, et donnez-lui un trait de 0,2 mm à l'extérieur pour obtenir l'espace dont l'impression a besoin.
@@ -354,7 +354,7 @@ Les murs sont désormais inclinés vers l'extérieur et l'intérieur. Taper met 
 
 ## Une image comme modèle
 
-Avec {{ui:sketch.addImage}} vous mettez une photo ou un dessin sous le croquis et vous le tracez. Vous pouvez définir sa taille, son opacité et sa position. Une fois l'image bien placée, verrouillez-la avec [[Ctrl]]+[[L]] afin de ne pas la déplacer accidentellement pendant le dessin. Une image verrouillée n'est pas gênante : les clics la traversent, vous pouvez donc sélectionner des lignes et des points dessus et faire glisser un cadre dessus. Un clic sur le cadenas dans son coin le déverrouille ; [[Alt]]+clic le sélectionne sans le déverrouiller. Si ses paramètres sur le bord droit couvrent l'image, faites-les glisser par leur barre de titre ; un double-clic dessus les ancre à nouveau.
+Avec {{ui:sketch.addImage}} vous mettez une photo ou un dessin sous l'esquisse et vous le tracez. Vous pouvez définir sa taille, son opacité et sa position. Une fois l'image bien placée, verrouillez-la avec [[Ctrl]]+[[L]] afin de ne pas la déplacer accidentellement pendant le dessin. Une image verrouillée n'est pas gênante : les clics la traversent, vous pouvez donc sélectionner des lignes et des points dessus et faire glisser un cadre dessus. Un clic sur le cadenas dans son coin le déverrouille ; [[Alt]]+clic le sélectionne sans le déverrouiller. Si ses paramètres sur le bord droit couvrent l'image, faites-les glisser par leur barre de titre ; un double-clic dessus les ancre à nouveau.
 
 {{ui:sketch.imageBrightness}} et {{ui:sketch.imageContrast}} facilitent le tracé à la main sur une photo délavée ou sombre. Ils ne changent que l'affichage, ni l'image elle-même ni ce que lit la vectorisation automatique.
 
@@ -365,7 +365,7 @@ Sous {{ui:sketch.imageAlign}} vous alignez une photo qui n'a pas été prise dir
 - **{{ui:sketch.calibrateImage}} :** Son bouton se trouve en haut, juste sous l'aperçu. Cliquez sur deux points de l'image dont vous connaissez la distance, les extrémités d'une règle ou un diamètre connu, et saisissez la distance réelle. L'image est mise à l'échelle uniformément afin que la distance soit correcte ; le premier point reste là où il était.
 - **{{ui:sketch.cropImage}} :** Les poignées du cadre recadrent désormais l'image au lieu de la redimensionner ; ce qui est coupé reste stocké et revient avec {{ui:sketch.uncropImage}} ou lorsqu'une poignée est à nouveau retirée.
 
-Tous les quatre touchent uniquement à la référence, jamais au croquis.
+Tous les quatre touchent uniquement à la référence, jamais à l'esquisse.
 
 **{{ui:sketch.traceImage}}**, dans les réglages de l'image, place les points pour toi : il suit le contour de la forme dans l'image – une silhouette, un logo, un mot – et l'affiche en rouge sur l'image, des points carrés pour les angles, ronds pour les points lisses. {{ui:sketch.traceDark}} ou {{ui:sketch.traceLight}} choisit quelle partie de l'image est la forme, {{ui:sketch.traceThreshold}} où le sombre devient clair, {{ui:sketch.tracePoints}} combien de points les contours reçoivent en tout (moins donnent des courbes plus douces, plus suivent l'image de plus près), {{ui:sketch.traceCorners}} à partir de quel virage un point est un angle, {{ui:sketch.traceSpeck}} jusqu'à quelle taille les taches disparaissent, et {{ui:sketch.traceHoles}} garde le milieu d'un A ou d'un O. {{ui:sketch.traceApply}} place les contours dans l'esquisse exactement là où se trouve l'image, à sa taille, sa rotation et son recadrage, et les sélectionne : ce sont des points ordinaires à déplacer, courber ou supprimer, et [[Ctrl]]+[[Z]] les retire en une étape. Cela marche le mieux avec un contraste net ; détoure d'abord une photo au fond chargé. Ce qui disparaît – autour des contours, dans les trous, ce qui est découpé – l'aperçu le couvre de la couleur du plateau, si bien qu'on ne voit de l'image que ce qui reste. Des contours si proches que des courbes lâches se croiseraient reçoivent d'eux-mêmes plus de points ; la carte le signale. Pour une bordure à l'extérieur ou à l'intérieur du contour, donnez au corps d'esquisse un trait à l'extérieur ou à l'intérieur de ses lignes, ou décalez le corps terminé.
 

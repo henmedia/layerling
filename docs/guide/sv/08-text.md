@@ -230,7 +230,7 @@ Linjen ligger kvar när du ändrar orden eller bokstavsstorleken. Den visas bara
 
 Standardmåtten följer ISO 17049: 1,5 mm {{ui:braille.dotDiameter}}, 0,5 mm {{ui:braille.dotHeight}}, 2,5 mm {{ui:braille.dotSpacing}}, 6,0 mm {{ui:braille.cellSpacing}} och 10,0 mm {{ui:braille.lineSpacing}}. Ett värde utanför ISO 17049-intervallet visar en diskret påminnelse utan att blockera, och {{ui:braille.resetIso}} återställer alla fem till standarden.
 
-Med {{ui:braille.plate}} på (standard) sitter punkterna på en plan platta (2 mm tjock, 3 mm marginal) som du kan placera på en modell som sista steg. Stäng av {{ui:braille.plate}} för enbart punkterna stående på arbetsplanet, redo att grupperas med en yta.
+Med {{ui:braille.plate}} på (standard) sitter punkterna på en plan platta (2 mm tjock, 3 mm marginal) som du kan placera på en modell som sista steg. Stäng av {{ui:braille.plate}} för enbart punkterna stående på arbetsytan, redo att grupperas med en yta.
 
 För att skydda punktskriftsstandarden sträcker storlekshandtagen aldrig ut punkterna: med {{ui:braille.plate}} på ändrar dragning eller inmatning av bredd eller djup bara plattan längs den axeln (aldrig mindre än punktrutnätet, med punkterna centrerade) och höjdhandtaget ändrar bara {{ui:braille.plateThickness}}. Ändring av {{ui:braille.text}} behåller en egen plattstorlek så länge punkterna får plats och utökar den vid behov; att ändra {{ui:braille.margin}} återställer en jämn kant på alla fyra sidor. Med {{ui:braille.plate}} av visas inga storlekshandtag. Upp till 1200 punkter är kroppen en exakt CAD-solid med sfäriska kupoler, så STEP-export och kantverktyg fungerar direkt.
 

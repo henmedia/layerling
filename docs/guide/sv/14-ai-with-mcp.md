@@ -187,7 +187,7 @@ AI:n arbetar med samma funktioner som du, via samma väg som din användning i r
 | `layerling_delete_custom_shape` | tar bort en egen form; redan infogade kroppar stannar kvar |
 | `layerling_show_workplane` | döljer och visar plattan med dess rutnät, till exempel för en bild av undersidan (endast vyn) |
 | `layerling_focus_mode` | slår på och av fokusläge: döljer rubrikraden och sidfoten för mer plats (endast redigerarens ram) |
-| `layerling_view_mode` | slår på och av förhandsvisningen (fält och paneler borta, arbetsplanet blir kvar) eller presentationen (bara modellen, helskärm) |
+| `layerling_view_mode` | slår på och av förhandsvisningen (fält och paneler borta, arbetsytan blir kvar) eller presentationen (bara modellen, helskärm) |
 | `layerling_detail_level` | läser eller ställer in detaljnivån för redigeraren eller skissen: hur många hjälpmedel som ritas runt modellen (endast vyn) |
 | `layerling_set_section_view` | skär upp vyn längs ett plan för att titta inuti (endast vyn, ingenting skärs isär) |
 | `layerling_measurements` | visar eller döljer måttbandets mätningar och listar dem med sina längder, döljer eller visar måtten runt markeringen som [[Q]], och skriver in en längd för en av dem, vilket flyttar kroppen i dess ände precis som ett klick på dess siffra |
@@ -203,7 +203,7 @@ AI:n arbetar med samma funktioner som du, via samma väg som din användning i r
 | `layerling_export_section_svg` | returnerar konturerna på ett snittplan som en SVG i skala 1:1, från samma kroppar som vid export |
 | `layerling_sketch_from_section` | gör en skiss av konturerna på ett snittplan, liggande på snittet: öppnad i redigeraren för att ändra, eller direkt byggd till en kropp med en angiven höjd |
 | `layerling_sketch_from_face` | gör en skiss av konturen på en plan sida av ett objekt, med dess hål, liggande på den sidan: öppnad i redigeraren för att ändra, eller direkt byggd till en kropp med en angiven höjd |
-| `layerling_sketch_from_outline` | gör en skiss av konturen av hela objekt sedda rakt mot det aktuella arbetsplanet, liggande på det: öppnad i redigeraren för att ändras eller byggd direkt till en kropp med given höjd |
+| `layerling_sketch_from_outline` | gör en skiss av konturen av hela objekt sedda rakt mot den aktuella arbetsytan, liggande på den: öppnad i redigeraren för att ändras eller byggd direkt till en kropp med given höjd |
 | `layerling_export_drawing` | gör verkstadsritningen från exporten ”2D”: tre vyer i skala 1:1 på ett ISO-blad med yttermått och en tabell över de runda hålen, som SVG-text eller PDF |
 | `layerling_export_mesh` | skriver exportfönstrets fil som STL, 3MF, OBJ, STEP, SVG (vy ovanifrån, fotavtryck, synliga kanter eller den aktuella vyn som linjer) eller DXF för laserskärning, från samma kroppar; till en sökväg på den här datorn, eller som base64; en befintlig fil ersätts bara med `overwrite` |
 | `layerling_save_project` | sparar hela den redigerbara designen som en .lyl-fil på en sökväg på den dator där MCP-servern körs, utan dialog; en befintlig fil ersätts bara med `overwrite`, den skrivs via en temporär fil, och målet för Ctrl+S i redigeraren förblir som det är |

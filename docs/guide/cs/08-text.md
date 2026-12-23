@@ -136,7 +136,7 @@ Karta {{ui:nameTag.title}} obsahuje:
 
 ![Jmenovka zezadu: strana Zadní strana na kartě s telefonním číslem a e-mailovou adresou, text je zapuštěný do spodní strany.](shot:name-tag-back)
 
-Změny se projeví ihned. Jmenovka je skupinou: pohybuje se společně, ale vrstvy zůstávají samostatnými barevnými tělesy pro vícebarevný slicer. Pro úpravu hran konkrétní vrstvy použijte {{ui:group.editBundle}}, vyberte vrstvu a pokračujte podle [Úprav hran](chapter:edges-and-hollowing).
+Změny se projeví ihned. Jmenovka je seskupení: pohybuje se společně, ale vrstvy zůstávají samostatnými barevnými tělesy pro vícebarevný slicer. Pro úpravu hran konkrétní vrstvy použijte {{ui:group.editBundle}}, vyberte vrstvu a pokračujte podle [Úprav hran](chapter:edges-and-hollowing).
 
 ### Více jmenovek najednou
 
