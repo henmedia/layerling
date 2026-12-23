@@ -37,6 +37,21 @@ describe("binary STL export", () => {
     expect(readPoint(view, 84 + 12 + 2 * 12)).toEqual([0, -5, 20]);
   });
 
+  it("keeps fractional hole spacing across meshes in the same STL", () => {
+    // One wall facet per hole, starting at the same point on each top rim.
+    const walls = [-20.04, 20.04].map((x) => ({
+      vertices: [[x, 6, -2.5], [x, 0, -2.5], [x + 2.5, 6, 0]],
+      faces: [[0, 1, 2]],
+    } as const));
+    const view = new DataView(exportMeshesToStl(walls));
+    const left = readPoint(view, 84 + 12);
+    const right = readPoint(view, 84 + 50 + 12);
+
+    expect(right[0] - left[0]).toBeCloseTo(40.08, 4);
+    expect(left.slice(1)).toEqual([2.5, 6]);
+    expect(right.slice(1)).toEqual([2.5, 6]);
+  });
+
   it("writes a unit facet normal and clears the attribute byte count", () => {
     const stl = exportMeshesToStl([{
       vertices: [[0, 0, 0], [10, 0, 0], [0, 20, 5]],
