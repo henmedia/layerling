@@ -98,13 +98,14 @@ function moreThanASkin(cad: OcctKernel, one: ShapeHandle, two: ShapeHandle, by: 
 function onlyPutTogether(cad: OcctKernel, joined: ShapeHandle, one: ShapeHandle, two: ShapeHandle, skin: number) {
   if (cad.subShapeCount(joined, "solid") < cad.subShapeCount(one, "solid") + cad.subShapeCount(two, "solid")) return false;
   // On copies: a boolean can widen the tolerances of what it is given (#2847).
-  const [first, second] = [cad.copy(one), cad.copy(two)];
-  let shared: ShapeHandle | null = null;
+  const made: ShapeHandle[] = [];
   try {
-    shared = cad.common(first, second);
-    return Math.abs(cad.getVolume(shared)) > skin;
+    made.push(cad.copy(one));
+    made.push(cad.copy(two));
+    made.push(cad.common(made[0], made[1]));
+    return Math.abs(cad.getVolume(made[2])) > skin;
   } finally {
-    letGo(cad, first, second, shared);
+    letGo(cad, ...made);
   }
 }
 
@@ -176,9 +177,11 @@ function rejoined(cad: OcctKernel, body: ShapeHandle, part: ShapeHandle, one: nu
       (own: ShapeHandle, added: ShapeHandle) => cad.booleanOp(BooleanOp.Fuse, [own], [added], { fuzzyValue: HOLE_CUT_FUZZY }).result,
     ];
     for (const other of [part, larger]) for (const way of ways) {
-      const copies = [cad.copy(body), cad.copy(other)];
+      const copies: ShapeHandle[] = [];
       let shape: ShapeHandle | null = null;
       try {
+        copies.push(cad.copy(body));
+        copies.push(cad.copy(other));
         shape = way(copies[0], copies[1]);
         const volume = Math.abs(cad.getVolume(shape));
         if (Math.abs(expected - volume) <= slack && looksRight(shape)) {
@@ -455,8 +458,10 @@ type HoleReach = "beside" | "unclear" | { held: number; depth: number };
 
 /** What two bodies share, in mm³ and with its surface in mm², on copies: a boolean can widen the tolerances of what it is given (#2847). */
 function sharedBody(cad: OcctKernel, one: ShapeHandle, two: ShapeHandle) {
-  const made = [cad.copy(one), cad.copy(two)];
+  const made: ShapeHandle[] = [];
   try {
+    made.push(cad.copy(one));
+    made.push(cad.copy(two));
     made.push(cad.common(made[0], made[1]));
     const volume = Math.abs(cad.getVolume(made[2]));
     return volume > SHARED_AT_LEAST ? { volume, surface: Math.abs(cad.getSurfaceArea(made[2])) } : { volume: 0, surface: 0 };
@@ -475,9 +480,12 @@ const sharedBy = (cad: OcctKernel, one: ShapeHandle, two: ShapeHandle) => shared
  */
 function coreInside(cad: OcctKernel, one: ShapeHandle, other: ShapeHandle) {
   const volume = Math.abs(cad.getVolume(one));
+  const { still } = extents(cad, one);
   for (const scale of [0.9, 0.97, 0.99, 0.997]) {
-    const made = [cad.copy(one), cad.scale(one, extents(cad, one).still, scale)];
+    const made: ShapeHandle[] = [];
     try {
+      made.push(cad.copy(one));
+      made.push(cad.scale(one, still, scale));
       made.push(cad.common(made[0], made[1]));
       const core = Math.abs(cad.getVolume(made[2]));
       if (core > 1e-2 * volume) return sharedBy(cad, other, made[2]) > core / 2;
@@ -590,6 +598,7 @@ function nudgedHoleCut(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle, bo
     let copy: ShapeHandle | null = null;
     let tool: ShapeHandle | null = null;
     let cut: ShapeHandle | null = null;
+    let settled: ShapeHandle | null = null;
     try {
       copy = cad.copy(body);
       tool = nudged(cad, hole, by);
@@ -598,28 +607,30 @@ function nudgedHoleCut(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle, bo
       if (Math.abs(taken - shared) > noise + CUT_VOLUME_SLACK * shared || !isValid(cad, cut)) return null;
       // Too little for the volume of a large body to tell: then nothing of the body may be left where the hole is.
       if (shared < 4 * noise && sharedBy(cad, cut, tool) > shared / 10) return null;
-      const right = settle(cut);
+      settled = settle(cut);
       cut = null;
+      if (settled === null) return null;
+      const right = { cut: settled, faces: cad.subShapeCount(settled, "face") };
+      settled = null;
       return right;
     } catch (error) {
       if (isMemoryFault(error)) throw error;
       return null;
     } finally {
-      letGo(cad, copy, tool, cut);
+      letGo(cad, copy, tool, cut, settled);
     }
   };
   for (const size of [small, large, 2 * large]) {
     let best: { cut: ShapeHandle; faces: number } | null = null;
     for (const by of [size, -size]) {
-      const cut = cutBy(by);
-      if (cut === null) continue;
-      const faces = cad.subShapeCount(cut, "face");
-      if (best !== null && faces >= best.faces) {
-        letGo(cad, cut);
+      const made = cutBy(by);
+      if (made === null) continue;
+      if (best !== null && made.faces >= best.faces) {
+        letGo(cad, made.cut);
         continue;
       }
       if (best) letGo(cad, best.cut);
-      best = { cut, faces };
+      best = made;
     }
     if (best) return { cut: best.cut, reach };
   }
@@ -723,6 +734,7 @@ export function checkedHoleCut(
   const whole = (cut: ShapeHandle) => {
     if (!cachedRef || fresh === null) return cut;
     const { bodyVolume, holeVolume } = cachedRef;
+    let other: ShapeHandle | null = null;
     try {
       const took = bodyVolume - Math.abs(cad.getVolume(cut));
       const shared = sharedBy(cad, fresh, hole);
@@ -732,7 +744,7 @@ export function checkedHoleCut(
       const unsure = 2 * volumeNoise(cad, body, bodyVolume);
       const agrees = Math.abs(took - shared) <= slack + unsure;
       if (agrees && (shared > 4 * unsure || shared <= slack || sharedBy(cad, cut, hole) <= shared / 10)) return cut;
-      const other = nudgedHoleCut(cad, fresh, hole, bodyVolume, holeVolume, isValid, settled).cut;
+      other = nudgedHoleCut(cad, fresh, hole, bodyVolume, holeVolume, isValid, settled).cut;
       if (other === null) return cut;
       // It may be what they share that came out wrong: a cut the changed hole bears out stays, and the edges it has.
       const right = !agrees && Math.abs(bodyVolume - Math.abs(cad.getVolume(other)) - took) <= slack + unsure;
@@ -740,6 +752,7 @@ export function checkedHoleCut(
       return right ? cut : other;
     } catch (error) {
       if (isMemoryFault(error)) throw error;
+      letGo(cad, other);
       return cut;
     }
   };
