@@ -116,7 +116,9 @@ describe("the hole cuts of a group ask the kernel once about each body", () => {
     const cad = await worker();
     const body = cad.makeBox(40, 30, 20);
     const hole = cad.translate(cad.makeBox(6, 6, 30), 10, 10, -5);
-    const merges: CutMerges = {};
+    // A body of a cut before, whose faces this one may share.
+    const earlier = cad.makeBox(5, 5, 5);
+    const merges: CutMerges = { volumes: new Map([[earlier, 125]]), valid: new Map([[earlier, true]]) };
     const asked: ShapeHandle[] = [];
     let repairs = 0;
     // No way cuts until the repair, which finds the body half gone.
@@ -139,6 +141,8 @@ describe("the hole cuts of a group ask the kernel once about each body", () => {
     });
     const untouched = checkedHoleCut(kernel, body, hole, valid, merges);
     expect(repairs).toBe(1);
+    expect(merges.volumes?.has(earlier)).toBe(false);
+    expect(merges.valid?.has(earlier)).toBe(false);
     expect(knownVolume(kernel, body, merges)).toBeCloseTo(12_000, 6);
     expect(knownVolume(kernel, untouched, merges)).toBeCloseTo(12_000, 6);
     expect(asked).toEqual(expect.arrayContaining([body, untouched]));
