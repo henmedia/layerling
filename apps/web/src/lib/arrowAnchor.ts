@@ -32,10 +32,10 @@ export type ArrowView = {
   areas: VisibleWorkArea[];
 };
 
-/** The area less `margin` on every side; a view too small for that keeps its middle. */
-export function insetArea(area: VisibleWorkArea, margin: number): VisibleWorkArea {
+/** The area less `margin` on every side (`marginY` above and below); a view too small for that keeps its middle. */
+export function insetArea(area: VisibleWorkArea, margin: number, marginY = margin): VisibleWorkArea {
   const x = Math.min(margin, Math.max(0, (area.right - area.left) / 2 - 1));
-  const y = Math.min(margin, Math.max(0, (area.bottom - area.top) / 2 - 1));
+  const y = Math.min(marginY, Math.max(0, (area.bottom - area.top) / 2 - 1));
   return { left: area.left + x, right: area.right - x, top: area.top + y, bottom: area.bottom - y };
 }
 
@@ -113,11 +113,16 @@ export function arrowAnchorInView(base: THREE.Vector3, box: ArrowBox, view: Arro
   let seen: ClipPoint[][] | null = null;
   let target: THREE.Vector3 | null = null;
   let triangle: THREE.Triangle | null = null;
+  const roomyFor = (margin: number) => areas.filter((area) => area.right - area.left > margin * 2 && area.bottom - area.top > margin * 2);
   for (const margin of [ARROW_CLUSTER_MARGIN, ARROW_CLUSTER_SMALL_MARGIN]) {
-    const roomy = areas.filter((area) => area.right - area.left > margin * 2 && area.bottom - area.top > margin * 2);
-    // Keep trying `ARROW_CLUSTER_MARGIN` on narrow/short strips too: `insetArea` clamps each axis on its own,
-    // so a tall narrow strip (e.g. 390 px mobile with side panels) still keeps full vertical clearance for the lift arrow.
-    const rooms = (roomy.length > 0 ? roomy : areas).map((area) => halfSpaces(insetArea(area, margin), width, height, flat));
+    let roomy = roomyFor(margin);
+    // None has the wide room: a strip with the small one (a phone's, beside the panels) keeps the wide margin along its
+    // long side, or the lift arrow went over its top. The gaps of a few pixels between two panels count only where
+    // there is nothing else.
+    if (roomy.length === 0) roomy = roomyFor(ARROW_CLUSTER_SMALL_MARGIN);
+    if (roomy.length === 0) roomy = areas;
+    const along = (size: number) => (size > margin * 2 ? margin : ARROW_CLUSTER_SMALL_MARGIN);
+    const rooms = roomy.map((area) => halfSpaces(insetArea(area, along(area.right - area.left), along(area.bottom - area.top)), width, height, flat));
     if (rooms.some((planes) => planes.every((distance) => distance(baseClip) >= 0))) return base.clone();
     if (!seen) {
       const lineOfSight = camera.getWorldDirection(new THREE.Vector3());

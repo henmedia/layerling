@@ -112,4 +112,50 @@ describe("Audit gp33-03: move arrows stay inside narrow 390px views and match ex
       expect(Math.max(Math.abs(rel.x), Math.abs(rel.y), Math.abs(rel.z))).toBeCloseTo(50, 5);
     }
   });
+
+  it("does not move into a gap of a few pixels between two panels while a strip with room is there", () => {
+    // 390 x 700 with the panels of a phone: a strip 100 px wide, and the 8 px left free above the view cube and the panel.
+    const strip = { left: 56, right: 156, top: 0, bottom: 700 };
+    const gap = { left: 0, right: 390, top: 0, bottom: 8 };
+    const cube = { center: new THREE.Vector3(0, 50, 0), xAxis: new THREE.Vector3(1, 0, 0), yAxis: new THREE.Vector3(0, 1, 0), zAxis: new THREE.Vector3(0, 0, 1), width: 100, height: 100, depth: 100 };
+    let covered = 0;
+    for (let height = 20; height <= 130; height += 5) {
+      const camera = new THREE.PerspectiveCamera(40, 390 / 700, 0.1, 5000);
+      camera.position.set(60, height + 70, 110);
+      camera.lookAt(-10, height, 0);
+      camera.updateMatrixWorld();
+      const base = new THREE.Vector3(0, 100, 0);
+      const inStrip = arrowAnchorInView(base, cube, { camera, width: 390, height: 700, areas: [strip] });
+      const got = arrowAnchorInView(base, cube, { camera, width: 390, height: 700, areas: [gap, strip] });
+      if (!inStrip) continue;
+      covered += 1;
+      expect(got, `height ${height}`).not.toBeNull();
+      const seen = got!.clone().project(camera);
+      const x = ((seen.x + 1) / 2) * 390;
+      const y = ((1 - seen.y) / 2) * 700;
+      expect(y, `height ${height}`).toBeGreaterThan(25);
+      expect(x, `height ${height}`).toBeGreaterThan(strip.left + 25);
+      expect(x, `height ${height}`).toBeLessThan(strip.right - 25);
+    }
+    expect(covered).toBeGreaterThan(10);
+  });
+
+  it("leaves the arrows on the middle of the top where a narrow strip shows it with the small margin", () => {
+    const strip = { left: 100, right: 210, top: 0, bottom: 700 };
+    const cube = { center: new THREE.Vector3(0, 50, 0), xAxis: new THREE.Vector3(1, 0, 0), yAxis: new THREE.Vector3(0, 1, 0), zAxis: new THREE.Vector3(0, 0, 1), width: 100, height: 100, depth: 100 };
+    const base = new THREE.Vector3(0, 100, 0);
+    let kept = 0;
+    for (let across = -60; across <= 60; across += 2) {
+      const camera = new THREE.PerspectiveCamera(40, 390 / 700, 0.1, 5000);
+      camera.position.set(across, 260, 400);
+      camera.lookAt(across, 80, 0);
+      camera.updateMatrixWorld();
+      const seen = base.clone().project(camera);
+      const x = ((seen.x + 1) / 2) * 390;
+      if (x < strip.left + 26 || x > strip.right - 26) continue;
+      expect(arrowAnchorInView(base, cube, { camera, width: 390, height: 700, areas: [strip] })?.toArray(), `x ${x}`).toEqual([0, 100, 0]);
+      kept += 1;
+    }
+    expect(kept).toBeGreaterThan(5);
+  });
 });
