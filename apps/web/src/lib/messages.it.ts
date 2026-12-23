@@ -2126,6 +2126,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "shortcuts.splitCancel": "Smetti di scegliere il punto; premuto di nuovo, esci da Dividi senza dividere",
   "shortcuts.resizeHandle": "Trascinando una maniglia di dimensione: Maiusc mantiene le proporzioni, Alt ridimensiona attorno al centro",
   "shortcuts.rotateRingSteps": "Trascinando sul cerchio di rotazione: passi di 11,25° invece di 22,5°; fuori dal cerchio: passi di 45° invece di 1°",
+  "shortcuts.rotateWheel": "Tenendo una freccia di rotazione: ruotare di altri 0,1° a scatto, con Ctrl di 0,01°",
   "shortcuts.cruiseModifiers": "Portando una forma su una faccia: Maiusc la affonda nella faccia, Alt impedisce a una forma nuova di agganciarsi al centro della faccia",
   "shortcuts.frameReverse": "Tenuto premuto trascinando un riquadro di selezione: prende solo ciò che è completamente al suo interno invece di tutto ciò che tocca, o viceversa",
   "shortcuts.edgeFaceAdd": "Scegli una faccia: aggiungi alla selezione gli spigoli della faccia su cui si fa clic oppure toglili",

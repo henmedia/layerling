@@ -2052,6 +2052,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "shortcuts.splitCancel": "場所を選ぶのをやめる。もう一度押すと、分割せずに「分割」を終了",
   "shortcuts.resizeHandle": "サイズのハンドルをドラッグ中：Shift で縦横比を保持、Alt で中心を基準にサイズ変更",
   "shortcuts.rotateRingSteps": "回転の円の上をドラッグ中：22.5° ではなく 11.25° 刻み。円の外をドラッグ中：1° ではなく 45° 刻み",
+  "shortcuts.rotateWheel": "回転の矢印をつかんでいる間：1 目盛りごとに 0.1°、Ctrl を押しながらだと 0.01° ずつ回す",
   "shortcuts.cruiseModifiers": "シェイプを面の上へ運ぶとき：Shift で面に沈め、Alt で新しいシェイプを面の中央にスナップさせない",
   "shortcuts.frameReverse": "選択枠をドラッグ中に押し続ける：ふれたものすべてではなく、枠の中に全部入ったものだけを選ぶ（またはその逆）",
   "shortcuts.edgeFaceAdd": "面を選ぶ：クリックした面のエッジを選択に追加、または選択から外す",

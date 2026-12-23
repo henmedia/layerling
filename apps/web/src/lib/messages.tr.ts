@@ -2044,6 +2044,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "shortcuts.splitCancel": "Yer seçmeyi durdur; tekrar basıldığında bölmeden Böl aracından çık",
   "shortcuts.resizeHandle": "Boyut tutamacını sürüklerken: Shift oranları korur, Alt merkezden yeniden boyutlandırır",
   "shortcuts.rotateRingSteps": "Döndürme çemberinde sürüklerken: 22,5° yerine 11,25° adımlar; dışındayken: 1° yerine 45° adımlar",
+  "shortcuts.rotateWheel": "Döndürme okunu tutarken: her tıkta 0,1° daha döndür, Ctrl ile 0,01°",
   "shortcuts.cruiseModifiers": "Bir şekli bir yüzeye taşırken: Shift şekli yüzeye gömer, Alt yeni bir şeklin yüzeyin ortasına yapışmasını engeller",
   "shortcuts.frameReverse": "Seçim çerçevesi çizerken basılı tut: dokunduğu her şey yerine yalnızca tamamen içinde kalanları seçer veya tam tersi",
   "shortcuts.edgeFaceAdd": "Yüzey seç: tıklanan yüzeyin kenarlarını seçime ekle veya seçimden çıkar",

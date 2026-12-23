@@ -2012,6 +2012,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "shortcuts.splitCancel": "停止选取位置；再按一次：不分割并退出分割",
   "shortcuts.resizeHandle": "拖动尺寸手柄时：Shift 保持比例，Alt 以中心为基准缩放",
   "shortcuts.rotateRingSteps": "在旋转圆上拖动时：步进为 11.25° 而不是 22.5°；在圆外拖动时：步进为 45° 而不是 1°",
+  "shortcuts.rotateWheel": "按住旋转箭头时：每格再旋转 0.1°，按 Ctrl 为 0.01°",
   "shortcuts.cruiseModifiers": "把形状搬到某个面上时：Shift 让它沉入该面，Alt 不让新形状吸附到面的中心",
   "shortcuts.frameReverse": "拖出选框时按住：只选中完全位于其中的对象，而不是所有触及的对象，或者反过来",
   "shortcuts.edgeFaceAdd": "选取面：把点击的面的边加入选择，或从选择中去掉",

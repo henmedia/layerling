@@ -128,7 +128,7 @@ Sleep de gebogen pijlen voorbij de hoeken om de hele selectie om haar midden te 
 => Het getal boven de aanwijzer toont de hoek; met [[Shift]] ingedrukt gaat het in stappen van 15°.
 => Tijdens het draaien verschijnt een ring: met de aanwijzer erbinnen klikt de draaiing vast op 22,5°, erbuiten gaat ze in hele graden, wat het raster ook is.
 [[R]] draait een hele gesloten omtrek bij elke druk 45°.
-Draai aan het muiswiel terwijl je een greep vasthoudt om de selectie een stap groter of kleiner te maken, of een stap verder te draaien.
+Draai aan het muiswiel terwijl je een greep vasthoudt om de selectie een stap groter of kleiner te maken, of een stap verder te draaien. Bij het draaien is een klik 0,1°, of 0,01° met [[Ctrl]], zodat ook fracties van een graad lukken.
 :::
 
 ::: De balk boven de schets

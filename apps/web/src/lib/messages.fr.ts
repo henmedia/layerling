@@ -2046,6 +2046,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "shortcuts.splitCancel": "Arrêter de choisir l’endroit ; une seconde fois, quitter Diviser sans diviser",
   "shortcuts.resizeHandle": "En tirant une poignée de taille : Maj garde les proportions, Alt redimensionne autour du centre",
   "shortcuts.rotateRingSteps": "En tirant sur le cercle de rotation : pas de 11,25° au lieu de 22,5° ; en dehors du cercle : pas de 45° au lieu de 1°",
+  "shortcuts.rotateWheel": "En tenant une flèche de rotation : tourner de 0,1° de plus par cran, avec Ctrl de 0,01°",
   "shortcuts.cruiseModifiers": "En portant une forme sur une face : Maj l'enfonce dans la face, Alt empêche une nouvelle forme de s'accrocher au centre de la face",
   "shortcuts.frameReverse": "Maintenu en tirant un cadre de sélection : il ne prend que ce qui est entièrement dedans au lieu de tout ce qu'il touche, ou l'inverse",
   "shortcuts.edgeFaceAdd": "Choisir une face : ajouter les arêtes de la face cliquée à la sélection ou les en retirer",

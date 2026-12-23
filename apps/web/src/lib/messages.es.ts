@@ -2136,6 +2136,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "shortcuts.splitCancel": "Dejar de elegir el lugar; al pulsar otra vez, salir de Dividir sin dividir",
   "shortcuts.resizeHandle": "Al arrastrar un tirador de tamaño: Shift mantiene las proporciones, Alt cambia el tamaño desde el centro",
   "shortcuts.rotateRingSteps": "Al arrastrar sobre el círculo de giro: pasos de 11,25° en lugar de 22,5°; fuera de él: pasos de 45° en lugar de 1°",
+  "shortcuts.rotateWheel": "Mientras sujetas una flecha de giro: girar 0,1° más por muesca, con Ctrl 0,01°",
   "shortcuts.cruiseModifiers": "Al llevar una forma a una cara: Shift la hunde en la cara, Alt evita que una forma nueva se ajuste al centro de la cara",
   "shortcuts.frameReverse": "Mantener al arrastrar un marco de selección: toma solo lo que queda dentro por completo en lugar de todo lo que toca, o al revés",
   "shortcuts.edgeFaceAdd": "Elegir una cara: añadir a la selección las aristas de la cara en la que se hace clic o quitarlas",

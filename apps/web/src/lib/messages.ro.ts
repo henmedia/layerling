@@ -2083,6 +2083,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shortcuts.splitCancel": "Nu mai alege locul; apăsat din nou, ieși din Împarte fără a împărți",
   "shortcuts.resizeHandle": "La tragerea unui mâner de dimensiune: Shift păstrează proporțiile, Alt redimensionează în jurul mijlocului",
   "shortcuts.rotateRingSteps": "La tragerea pe cercul de rotire: pași de 11,25° în loc de 22,5°; în afara cercului: pași de 45° în loc de 1°",
+  "shortcuts.rotateWheel": "Cât timp ții o săgeată de rotire: rotește cu încă 0,1° pe treaptă, cu Ctrl cu 0,01°",
   "shortcuts.cruiseModifiers": "La purtarea unei forme pe o față: Shift o scufundă în față, Alt nu lasă o formă nouă să se fixeze pe mijlocul feței",
   "shortcuts.frameReverse": "Ținut apăsat la tragerea unui cadru de selecție: selectează doar ce se află complet în interiorul lui în loc de tot ce atinge, sau invers",
   "shortcuts.edgeFaceAdd": "Alegerea unei fețe: adaugă muchiile feței pe care ai făcut clic la selecție sau scoate-le din ea",

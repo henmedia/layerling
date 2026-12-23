@@ -128,7 +128,7 @@ Dra i de böjda pilarna utanför hörnen för att vrida hela markeringen runt si
 => Siffran ovanför pekaren visar vinkeln; med [[Shift]] nedtryckt flyttas den i steg om 15°.
 => Medan du vrider visas en ring: med pekaren innanför den fäster vridningen i steg om 22,5°, utanför går den i hela grader oavsett rutnätet.
 [[R]] vrider en hel sluten kontur 45° vid varje tryck.
-Vrid mushjulet medan du håller ett handtag för att göra markeringen ett steg större eller mindre, eller vrida den ett steg till.
+Vrid mushjulet medan du håller ett handtag för att göra markeringen ett steg större eller mindre, eller vrida den ett steg till. När du vrider är ett hack 0,1°, eller 0,01° med [[Ctrl]], så bråkdelar av en grad går också.
 :::
 
 ::: Listen ovanför skissen

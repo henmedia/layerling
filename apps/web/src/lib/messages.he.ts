@@ -2092,6 +2092,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shortcuts.splitCancel": "להפסיק לבחור את המקום; בלחיצה נוספת, לצאת מהפיצול בלי לפצל",
   "shortcuts.resizeHandle": "בגרירת ידית גודל: Shift שומר על הפרופורציות, Alt משנה גודל סביב המרכז",
   "shortcuts.rotateRingSteps": "בגרירה על מעגל הסיבוב: צעדים של 11.25° במקום 22.5°; בגרירה מחוץ לו: צעדים של 45° במקום 1°",
+  "shortcuts.rotateWheel": "בזמן החזקת חץ סיבוב: סיבוב נוסף של 0.1° לכל נקישת גלגלת, עם Ctrl של 0.01°",
   "shortcuts.cruiseModifiers": "בנשיאת צורה אל פאה: Shift משקיע אותה בפאה, Alt מונע מצורה חדשה להיצמד למרכז הפאה",
   "shortcuts.frameReverse": "להחזיק בזמן גרירת מסגרת בחירה: היא בוחרת רק את מה שנמצא כולו בתוכה במקום כל מה שהיא נוגעת בו, או להפך",
   "shortcuts.edgeFaceAdd": "בחירת פאה: להוסיף לבחירה את הקצוות של הפאה שנלחצה או להסיר אותם ממנה",

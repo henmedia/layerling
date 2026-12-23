@@ -72,6 +72,16 @@ describe("workplane shape helpers", () => {
     expect(cleanRotationDegrees(12.347)).toBe(12.35);
   });
 
+  it("keeps a turn of a fraction of a degree, typed or by the mouse wheel (#3012)", () => {
+    expect(cleanRotationDegrees(0.05)).toBe(0.05);
+    expect(cleanRotationDegrees(0.1)).toBe(0.1);
+    expect(cleanRotationDegrees(0.35)).toBe(0.35);
+    expect(cleanRotationDegrees(-0.35)).toBe(359.65);
+    expect(cleanRotationDegrees(359.95)).toBe(359.95);
+    expect(cleanRotationDegrees(0.04)).toBe(0);
+    expect(canonicalizeShape({ id: "a", name: "A", kind: "box", color: "#ff0000", x: 0, z: 0, elevation: 0, size: 10, width: 10, depth: 10, height: 10, rotation: 0.35, rotationX: 359.8, rotationZ: 0.1, locked: false, hidden: false })).toMatchObject({ rotation: 0.35, rotationX: 359.8, rotationZ: 0.1 });
+  });
+
   it("keeps an angle to two decimals, so half of 22.5 degrees stays 11.25 (#552)", () => {
     expect(cleanRotationDegrees(11.25)).toBe(11.25);
     expect(cleanRotationDegrees(-11.25)).toBe(348.75);
@@ -192,7 +202,7 @@ describe("workplane shape helpers", () => {
     const canonical = canonicalizeShape(
       shape({
         rotation: 360,
-        rotationX: -0.1,
+        rotationX: -0.02,
         rotationZ: 45.04,
         mirrorX: false,
         mirrorY: true,
@@ -304,7 +314,7 @@ describe("workplane shape helpers", () => {
   });
 
   it("serializes canonical shapes for sync", () => {
-    expect(JSON.parse(serializeShapesForSync([shape({ rotation: 359.9, mirrorX: false })]))).toEqual([
+    expect(JSON.parse(serializeShapesForSync([shape({ rotation: 359.98, mirrorX: false })]))).toEqual([
       expect.objectContaining({
         id: "box-1",
         rotation: 0,

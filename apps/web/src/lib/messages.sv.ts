@@ -2128,6 +2128,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "shortcuts.splitCancel": "Sluta välja plats; en gång till: lämna Dela utan att dela",
   "shortcuts.resizeHandle": "När du drar i ett storlekshandtag: Shift behåller proportionerna, Alt ändrar storlek runt mitten",
   "shortcuts.rotateRingSteps": "När du drar på rotationscirkeln: steg om 11,25° i stället för 22,5°; utanför cirkeln: steg om 45° i stället för 1°",
+  "shortcuts.rotateWheel": "Medan du håller en vridpil: vrid 0,1° vidare per hack, med Ctrl 0,01°",
   "shortcuts.cruiseModifiers": "När du bär en form till en yta: Shift sänker ner den i ytan, Alt hindrar en ny form från att fästa mot ytans mitt",
   "shortcuts.frameReverse": "Hålls ned medan du drar en markeringsram: den markerar bara det som ligger helt inuti den i stället för allt den nuddar, eller tvärtom",
   "shortcuts.edgeFaceAdd": "Välj en yta: lägg till den klickade ytans kanter i markeringen eller ta bort dem ur den",

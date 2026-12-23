@@ -2044,6 +2044,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "shortcuts.splitCancel": "Lopeta paikan valinta; toisella painalluksella poistu Jaa-työkalusta jakamatta",
   "shortcuts.resizeHandle": "Kokokahvaa vedettäessä: Shift säilyttää mittasuhteet, Alt muuttaa kokoa keskikohdan ympäri",
   "shortcuts.rotateRingSteps": "Kiertokehää vedettäessä: 11,25°:n askelet 22,5°:n sijaan; kehän ulkopuolella: 45°:n askelet 1°:n sijaan",
+  "shortcuts.rotateWheel": "Kun pidät kiinni kiertonuolesta: kierrä 0,1° lisää pykälää kohden, Ctrl pohjassa 0,01°",
   "shortcuts.cruiseModifiers": "Muotoa pinnalle kannettaessa: Shift upottaa sen pintaan, Alt estää uutta muotoa tarttumasta pinnan keskikohtaan",
   "shortcuts.frameReverse": "Pidä painettuna valintakehystä vedettäessä: kehys valitsee vain täysin sen sisällä olevan eikä kaikkea, mitä se koskettaa, tai päinvastoin",
   "shortcuts.edgeFaceAdd": "Pinnan valinta: lisää napsautetun pinnan reunat valintaan tai poista ne siitä",

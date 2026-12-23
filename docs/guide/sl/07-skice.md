@@ -128,7 +128,7 @@ Povleci ukrivljene puščice ob vogalih, da zavrtiš ves izbor okoli njegove sre
 => Številka nad kazalcem kaže kot; s pridržano tipko [[Shift]] se premika v korakih po 15°.
 => Med vrtenjem se pokaže obroč: s kazalcem v njem se vrtenje zaskoči po 22,5°, zunaj njega gre po celih stopinjah, ne glede na mrežo.
 [[R]] zavrti cel sklenjen obris za 45° ob vsakem pritisku.
-Zavrti kolesce miške, medtem ko držiš ročaj, da izbor povečaš ali zmanjšaš za korak ali ga zavrtiš za korak dlje.
+Zavrti kolesce miške, medtem ko držiš ročaj, da izbor povečaš ali zmanjšaš za korak ali ga zavrtiš za korak dlje. Pri vrtenju je ena zareza 0,1°, s tipko [[Ctrl]] 0,01°, zato gredo tudi delčki stopinje.
 :::
 
 ::: Vrstica nad skico

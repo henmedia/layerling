@@ -128,7 +128,7 @@ Húzd a sarkokon túli ívelt nyilakat, hogy a közepe körül forgasd az egész
 => A mutató fölötti szám a szöget mutatja; nyomva tartott [[Shift]] billentyűvel 15°-os lépésekben mozog.
 => Forgatás közben megjelenik egy gyűrű: ha a mutató benne van, a forgatás 22,5°-os lépésekben illeszkedik, kívüle egész fokokban halad, a rácstól függetlenül.
 Az [[R]] minden lenyomásra 45°-kal forgat el egy egész zárt körvonalat.
-Forgasd az egérgörgőt, miközben egy fogantyút tartasz, hogy a kijelölés egy lépéssel nagyobb vagy kisebb legyen, vagy egy lépéssel tovább forduljon.
+Forgasd az egérgörgőt, miközben egy fogantyút tartasz, hogy a kijelölés egy lépéssel nagyobb vagy kisebb legyen, vagy egy lépéssel tovább forduljon. Forgatáskor egy rovátka 0,1°, [[Ctrl]] billentyűvel 0,01°, így a fok törtrészei is beállíthatók.
 :::
 
 ::: A vázlat feletti sáv

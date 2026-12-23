@@ -5,8 +5,12 @@ import {
   GEOMETRY_ROTATION_STEP_DEGREES,
   geometryRotationDegreesForShortcut,
   geometryRotationDelta,
+  quaternionForShape,
   composedShapeRotation,
   rotatedGeometryShapePatch,
+  rotationPatchFromQuaternion,
+  signedDegrees,
+  turnReadout,
 } from "@/lib/geometryRotation";
 import { horizontalPlacementWorkplane, placementWorkplaneFromSurface } from "@/lib/placementWorkplane";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -165,5 +169,33 @@ describe("geometry rotation transform", () => {
     // Und eine Drehung mit ihrer Gegendrehung hebt sich auf.
     const aufgehoben = composedShapeRotation({ rotation: -45, rotationX: 0, rotationZ: 0 }, { rotation: 45, rotationX: 0, rotationZ: 0 });
     expect(aufgehoben).toEqual({ rotation: 0, rotationX: 0, rotationZ: 0 });
+  });
+});
+
+describe("turns of a fraction of a degree (#3012)", () => {
+  const about = (axis: THREE.Vector3, degrees: number) => new THREE.Quaternion().setFromAxisAngle(axis, THREE.MathUtils.degToRad(degrees));
+
+  it("turns a straight body by one wheel notch", () => {
+    const up = new THREE.Vector3(0, 1, 0);
+    expect(rotationPatchFromQuaternion(about(up, 0.1))).toEqual({ rotationX: 0, rotation: 0.1, rotationZ: 0 });
+    expect(rotationPatchFromQuaternion(about(up, -0.3))).toEqual({ rotationX: 0, rotation: 359.7, rotationZ: 0 });
+  });
+
+  it("comes back to straight, or within a tenth of a degree, after a full turn in steps about a slanted axis", () => {
+    for (let n = 1; n <= 60; n += 1) {
+      const axis = new THREE.Vector3(Math.sin(n * 1.7), Math.cos(n * 2.3), Math.sin(n * 3.1 + 1)).normalize();
+      const step = about(axis, 22.5);
+      let turned = { rotationX: 0, rotation: 0, rotationZ: 0 };
+      for (let i = 0; i < 16; i += 1) turned = rotationPatchFromQuaternion(step.clone().multiply(quaternionForShape(turned)));
+      for (const angle of Object.values(turned)) expect(Math.abs(signedDegrees(angle))).toBeLessThan(0.1);
+    }
+  });
+
+  it("shows the hundredths while turning, and none that say nothing", () => {
+    expect(turnReadout(22.5)).toBe("22.5°");
+    expect(turnReadout(0.1 + 0.2)).toBe("0.3°");
+    expect(turnReadout(-1.23)).toBe("-1.23°");
+    expect(turnReadout(-0.0001)).toBe("0°");
+    expect(turnReadout(0.123, 3)).toBe("0.123°");
   });
 });

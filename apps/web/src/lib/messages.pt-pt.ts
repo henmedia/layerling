@@ -2044,6 +2044,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "shortcuts.splitCancel": "Parar de escolher o local; se premida novamente, sair de Dividir sem dividir",
   "shortcuts.resizeHandle": "Ao arrastar um manipulador de tamanho: Shift mantém as proporções, Alt redimensiona a partir do centro",
   "shortcuts.rotateRingSteps": "Ao arrastar no círculo de rotação: passos de 11,25° em vez de 22,5°; ao arrastar fora dele: passos de 45° em vez de 1°",
+  "shortcuts.rotateWheel": "Enquanto seguras uma seta de rotação: rodar mais 0,1° por clique da roda, com Ctrl 0,01°",
   "shortcuts.cruiseModifiers": "Ao levar uma forma para uma face: Shift afunda-a na face, Alt impede que uma nova forma encaixe no centro da face",
   "shortcuts.frameReverse": "Manter premido ao arrastar uma moldura de seleção: seleciona apenas o que fica completamente lá dentro em vez de tudo o que toca, ou vice-versa",
   "shortcuts.edgeFaceAdd": "Escolher uma face: adicionar as arestas da face clicada à seleção ou retirá-las",

@@ -128,7 +128,7 @@ Tažením za zahnuté šipky za rohy otočíte celý výběr kolem jeho středu.
 => Číslo nad ukazatelem ukazuje úhel; s podrženou [[Shift]] se otáčí po 15°.
 => Při otáčení se objeví kruh: s ukazatelem uvnitř se otočení přichytává po 22,5°, venku jde po celých stupních, bez ohledu na mřížku.
 [[R]] otočí celý uzavřený obrys při každém stisku o 45°.
-Otáčením kolečka myši při držení úchytu výběr o krok zvětšíte nebo zmenšíte, případně otočíte o krok dál.
+Otáčením kolečka myši při držení úchytu výběr o krok zvětšíte nebo zmenšíte, případně otočíte o krok dál. Při otáčení je jeden zářez 0,1°, s [[Ctrl]] 0,01°, takže jdou i zlomky stupně.
 :::
 
 ::: Lišta nad náčrtem

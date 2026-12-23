@@ -2044,6 +2044,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "shortcuts.splitCancel": "Hentikan pemilihan lokasi; tekan sekali lagi untuk keluar daripada Pisah tanpa memisahkan",
   "shortcuts.resizeHandle": "Menyeret pemegang saiz: Shift mengekalkan perkadaran, Alt mengubah saiz dari tengah",
   "shortcuts.rotateRingSteps": "Menyeret pada bulatan putaran: langkah 11.25° dan bukannya 22.5°; menyeret di luarnya: langkah 45° dan bukannya 1°",
+  "shortcuts.rotateWheel": "Semasa memegang anak panah putaran: putar 0.1° lagi setiap takuk, dengan Ctrl 0.01°",
   "shortcuts.cruiseModifiers": "Membawa bentuk ke atas muka: Shift membenamkannya ke dalam muka, Alt menghalang bentuk baharu daripada melekap ke tengah muka",
   "shortcuts.frameReverse": "Tahan semasa menyeret bingkai pilihan: ia hanya memilih apa yang berada sepenuhnya di dalam bingkai dan bukannya semua yang disentuh, atau sebaliknya",
   "shortcuts.edgeFaceAdd": "Pilih muka: tambah tepi muka yang diklik ke pilihan atau keluarkannya",

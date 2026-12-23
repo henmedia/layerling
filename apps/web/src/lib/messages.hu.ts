@@ -2050,6 +2050,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "shortcuts.splitCancel": "A hely kiválasztásának leállítása; újra megnyomva kilépés a Szétválasztásból vágás nélkül",
   "shortcuts.resizeHandle": "Méretfogantyú húzásakor: a Shift megtartja az arányokat, az Alt a középpont körül méretez át",
   "shortcuts.rotateRingSteps": "A forgatókörön húzva: 11,25°-os lépések 22,5° helyett; rajta kívül húzva: 45°-os lépések 1° helyett",
+  "shortcuts.rotateWheel": "Forgató nyíl tartása közben: rovátkánként 0,1°-kal tovább, Ctrl billentyűvel 0,01°-kal",
   "shortcuts.cruiseModifiers": "Alakzat felületre vitelénél: a Shift besüllyeszti a felületbe, az Alt megakadályozza, hogy az új alakzat a felület közepéhez ugorjon",
   "shortcuts.frameReverse": "Kijelölőkeret húzása közben nyomva tartva: csak azt jelöli ki, ami teljesen benne van, nem mindent, amit érint – vagy fordítva",
   "shortcuts.edgeFaceAdd": "Felület választása: a kattintott felület éleinek hozzáadása a kijelöléshez vagy kivétele belőle",

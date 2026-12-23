@@ -128,7 +128,7 @@ Dra i de buede pilene utenfor hjørnene for å rotere hele utvalget rundt midten
 => Tallet over pekeren viser vinkelen; med [[Shift]] holdt inne går det i trinn på 15°.
 => Mens du roterer, vises en ring: med pekeren inni ringen festes rotasjonen i trinn på 22,5°, og utenfor går den i hele grader, uavhengig av rutenettet.
 [[R]] roterer et helt lukket omriss 45° for hvert trykk.
-Drei musehjulet mens du holder et håndtak for å gjøre utvalget et trinn større eller mindre, eller rotere det et trinn videre.
+Drei musehjulet mens du holder et håndtak for å gjøre utvalget et trinn større eller mindre, eller rotere det et trinn videre. Når du roterer, er et hakk 0,1°, eller 0,01° med [[Ctrl]], så brøkdeler av en grad også går.
 :::
 
 ::: Linjen over skissen

@@ -128,7 +128,7 @@ Vedä kulmien ulkopuolella olevista kaarevista nuolista kääntääksesi koko va
 => Osoittimen yläpuolella oleva luku näyttää kulman; kun [[Shift]] on painettuna, kierto etenee 15° askelin.
 => Kääntäessä näkyviin tulee rengas: kun osoitin on sen sisällä, kierto kohdistuu 22,5° askelin, ja ulkopuolella kokonaisina asteina ruudukosta riippumatta.
 [[R]] kääntää kokonaista suljettua ääriviivaa 45° jokaisella painalluksella.
-Pyöritä hiiren rullaa pitäessäsi kahvasta kiinni, niin valinta kasvaa tai pienenee askeleen tai kääntyy askeleen pidemmälle.
+Pyöritä hiiren rullaa pitäessäsi kahvasta kiinni, niin valinta kasvaa tai pienenee askeleen tai kääntyy askeleen pidemmälle. Käännettäessä yksi pykälä on 0,1°, tai 0,01° kun [[Ctrl]] on pohjassa, joten asteen murto-osatkin onnistuvat.
 :::
 
 ::: Luonnoksen yläpuolella oleva palkki

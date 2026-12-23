@@ -2044,6 +2044,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "shortcuts.splitCancel": "위치 선택 중단, 다시 누르면 분할하지 않고 분할 도구 종료",
   "shortcuts.resizeHandle": "크기 핸들을 끌 때: Shift는 비율 유지, Alt는 가운데를 기준으로 크기 조절",
   "shortcuts.rotateRingSteps": "회전 원 위에서 끌 때: 22.5° 대신 11.25° 단위, 원 밖에서 끌 때: 1° 대신 45° 단위",
+  "shortcuts.rotateWheel": "회전 화살표를 잡고 있는 동안: 휠 한 칸에 0.1°씩, Ctrl과 함께 0.01°씩 더 회전",
   "shortcuts.cruiseModifiers": "도형을 면 위로 옮길 때: Shift는 면 안으로 가라앉히고, Alt는 새 도형이 면의 가운데에 스냅되지 않게 함",
   "shortcuts.frameReverse": "선택 틀을 끄는 동안 누르고 있기: 닿는 모든 개체 대신 완전히 안에 들어온 개체만 선택하거나 그 반대로 선택",
   "shortcuts.edgeFaceAdd": "면 선택: 클릭한 면의 모서리를 선택에 추가하거나 선택에서 해제",
