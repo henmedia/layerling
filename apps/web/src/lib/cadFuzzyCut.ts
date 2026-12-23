@@ -129,13 +129,14 @@ function slowToMeasure(cad: OcctKernel, shape: ShapeHandle) {
 
 /**
  * Whether the rough boxes alone show that a join kept both bodies: each stands out past the other, and the join reaches as
- * far as both. Two bodies that only touch, a screw standing on a plate, can come back with the one inside out, which no box
- * shows: they overlap by next to nothing, or the join has all the faces of both.
+ * far as both. What no box shows is left to the measuring: two bodies that only touch, a screw standing on a plate, can come
+ * back as one invalid solid with the one inside out, and of a body in several pieces one can be missing.
  */
-function boxesShowBoth(cad: OcctKernel, body: ShapeHandle, part: ShapeHandle, joined: ShapeHandle) {
+function boxesShowBoth(cad: OcctKernel, body: ShapeHandle, part: ShapeHandle, joined: ShapeHandle, isValid: Validity) {
   const [one, two, both] = [body, part, joined].map((shape) => cad.getBoundingBox(shape, { precise: false }));
+  const pieces = (shape: ShapeHandle) => cad.subShapeCount(shape, "solid");
   return boxesOverlap(one, two, TOUCHING_DEPTH) && !reachesAsFar(one, two, 2 * LOST_PART_SLACK) && !reachesAsFar(two, one, 2 * LOST_PART_SLACK) && reachesAsFar(both, one) && reachesAsFar(both, two)
-    && cad.subShapeCount(joined, "face") !== cad.subShapeCount(body, "face") + cad.subShapeCount(part, "face");
+    && pieces(joined) >= pieces(body) + pieces(part) - 1 && isValid(cad, joined);
 }
 
 /**
@@ -151,7 +152,7 @@ export function checkedFuse(cad: OcctKernel, body: ShapeHandle, part: ShapeHandl
   const joined = fuzzyFuse(cad, body, part, isValid);
   const bodyVolume = soFar.volume;
   soFar.volume = undefined;
-  if (slowToMeasure(cad, joined) && boxesShowBoth(cad, body, part, joined)) return joined;
+  if (slowToMeasure(cad, joined) && boxesShowBoth(cad, body, part, joined, isValid)) return joined;
   const volumeOf = (shape: ShapeHandle) => Math.abs(cad.getVolume(shape));
   const one = bodyVolume ?? volumeOf(body);
   const two = volumeOf(part);
@@ -329,7 +330,9 @@ const MISSED_NUDGE = 1e-4;
 function extents(cad: OcctKernel, shape: ShapeHandle) {
   const box = cad.getBoundingBox(shape);
   const sides = [box.xmax - box.xmin, box.ymax - box.ymin, box.zmax - box.zmin];
-  return { longest: Math.max(...sides, 1e-3), shortest: Math.max(Math.min(...sides), 1e-3), middle: { x: (box.xmin + box.xmax) / 2, y: (box.ymin + box.ymax) / 2, z: (box.zmin + box.zmax) / 2 } };
+  // Beside the middle: a face through the point that stays, such as the step halfway up an L, would not move at all.
+  const still = { x: box.xmin + 0.707 * sides[0], y: box.ymin + 0.693 * sides[1], z: box.zmin + 0.721 * sides[2] };
+  return { longest: Math.max(...sides, 1e-3), shortest: Math.max(Math.min(...sides), 1e-3), still };
 }
 
 /**
@@ -342,10 +345,10 @@ function nudgeSizes(cad: OcctKernel, shape: ShapeHandle): [number, number] {
   return [MISSED_NUDGE * Math.min(flat, 12), 10 * MISSED_NUDGE * Math.min(flat, 5)];
 }
 
-/** The body scaled about the middle of its box so that each end of its longest side moves out by `by` mm (in, when negative). */
+/** The body scaled so that the ends of its longest side move out by `by` mm on average (in, when negative). */
 function nudged(cad: OcctKernel, shape: ShapeHandle, by: number): ShapeHandle {
-  const { longest, middle } = extents(cad, shape);
-  return cad.scale(shape, middle, 1 + (2 * by) / longest);
+  const { longest, still } = extents(cad, shape);
+  return cad.scale(shape, still, 1 + (2 * by) / longest);
 }
 
 /**
@@ -391,7 +394,15 @@ function nudgedHoleCut(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle, bo
     if (sizes.length === 1 && takenBy(sign * 2 * large) > 0) sizes.push(2 * large);
     if (sizes.length < 2) return false;
     const [first, second] = sizes;
-    return (second * takenBy(sign * first) - first * takenBy(sign * second)) / (second - first) > nothing;
+    const [one, two] = [takenBy(sign * first), takenBy(sign * second)];
+    const left = (second * one - first * two) / (second - first);
+    if (left <= nothing || left > one / 4) return left > nothing;
+    // Next to nothing left of what was taken: where the touching face narrows inward, as on a flat cone, the skin does not
+    // grow evenly. A third size takes the bend into account.
+    const third = 2 * second;
+    const three = takenBy(sign * third);
+    if (three === 0) return true;
+    return one * second * third / ((second - first) * (third - first)) - two * first * third / ((second - first) * (third - second)) + three * first * second / ((third - first) * (third - second)) > nothing;
   };
   try {
     // A hole beside the body takes nothing at either; the other sizes are spared.

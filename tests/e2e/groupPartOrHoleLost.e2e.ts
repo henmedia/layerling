@@ -193,7 +193,8 @@ describe("a group's hole or part the kernel misses without a word", () => {
     // The cutter's own surface times a hair is more than the whole stud holds.
     const stud = cad.fuse(cad.makeBox(40, 40, 10), cad.translate(cad.makeBox(3, 3, 3), 18, 18, 10));
     const cutter = cad.translate(cad.makeBox(400, 400, 50), -180, -180, 10);
-    expect(cad.getVolume(checkedHoleCut(missing(cutter), stud, cutter, valid, {}, true))).toBeCloseTo(16000, 1);
+    // The plate may lose a skin of some ten-thousandths of a millimetre with it.
+    expect(Math.abs(cad.getVolume(checkedHoleCut(missing(cutter), stud, cutter, valid, {}, true)) - 16000)).toBeLessThan(0.1);
     // Smaller still, and one corner of a block (Antigravity): what the change of size could shave off the plate is more.
     const plate = cad.fuse(cad.makeBox(100, 100, 10), cad.translate(cad.makeBox(2, 2, 1.5), 49, 49, 10));
     const wide = cad.translate(cad.makeBox(200, 200, 20), -50, -50, 10);
@@ -240,6 +241,13 @@ describe("a group's hole or part the kernel misses without a word", () => {
       expect(cad.getVolume(checkedHoleCut(missing(hole, () => true), body, hole, valid, {}, true, [cad.getBoundingBox(hole)]))).toBeCloseTo(before, 6);
     }
     expect(cuts.length).toBeGreaterThan(0);
+    // Under a flat cone, whose face narrows inward (Antigravity): no skin comes off; a hole that does reach in is cut.
+    const cone = cad.makeCone(20, 0, 0.2);
+    const wide = (z: number) => cad.fuse(cad.translate(cad.makeBox(60, 60, 60), -30, -30, z - 60), cad.translate(cad.makeBox(4, 60, 61), 24, -30, z - 60));
+    for (const [z, off] of [[0, 0], [0.02, cad.getVolume(cone) * (1 - 0.9 ** 3)]]) {
+      const hole = wide(z);
+      expect(cad.getVolume(checkedHoleCut(missing(hole, () => true), cone, hole, valid, {}, true))).toBeCloseTo(cad.getVolume(cone) - off, off ? 0 : 6);
+    }
   }, 120_000);
 
   it("joins two bodies that only touch without turning one inside out", async () => {
