@@ -1424,7 +1424,7 @@ export function threadDriveBitOf(drive: ThreadDrive, driveSize: number) {
  * The drive size a changed screw takes: a Torx bit this head has no wall for gives way to the next smaller one it has,
  * where it used to be cut back to a size no bit has. A size that is no bit's stays as asked for. So does a bit `before`
  * the change already had, saved with less wall than the list now asks for, unless the change leaves it still less: a
- * new pitch or colour is no reason to turn a screw from T10 into T8. Without a smaller bit the size is cut back as ever.
+ * new pitch or colour is no reason to turn a screw from T10 into T8. Where no bit fits at all, the standard size.
  */
 export function threadDriveSizeAfter(
   before: ThreadSettings | null,
@@ -1442,7 +1442,7 @@ export function threadDriveSizeAfter(
   const had = before?.drive === drive && Math.abs(before.driveSize - size) < 1e-6;
   if (had && threadDriveWall(next, size) >= threadDriveWall(before, size) - 1e-9) return size;
   const smaller = bits.filter((bit) => threadDriveSizeForBit(bit) < size).pop();
-  return smaller ? threadDriveSizeForBit(smaller) : size;
+  return smaller && threadDriveSizeForBit(smaller);
 }
 
 type DrivePoint = [number, number];

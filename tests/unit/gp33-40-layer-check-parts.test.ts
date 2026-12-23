@@ -158,6 +158,57 @@ describe("the layer check with parts printed in place (gp33-40)", () => {
     }
   });
 
+  it("joins a rib only with the shell it holds, not with all of a body of several", async () => {
+    const kernel = await kernelPromise;
+    const { Manifold } = kernel;
+    const ball = Manifold.sphere(5, 48).translate([10, 8, 10]);
+    const socket = Manifold.cube([20, 9, 20]).subtract(Manifold.sphere(5.3, 48).translate([10, 8, 10]));
+    const rib = Manifold.cube([3, 6, 3]).translate([20.3, 0, 8]);
+    const bodies = [ball, socket, rib];
+    expect(reaching(kernel, bodies, {}, [[rib, Manifold.union([ball, socket])]])).toEqual(reaching(kernel, bodies));
+    // The one it holds it still carries, whichever of the two shells comes first.
+    const [slab, under] = slope(kernel, 60, 0.2);
+    for (const x of [-10, 70]) {
+      const other = Manifold.cube([5, 5, 5]).translate([x, 0, 0]);
+      expect(reaching(kernel, [slab, under, other], {}, [[under, Manifold.union([slab, other])]])).toEqual([]);
+    }
+  });
+
+  it("takes the design as a whole when the kernel cannot join a set of parts, or with more than 3,000", async () => {
+    const kernel = await kernelPromise;
+    const { Manifold } = kernel;
+    const whole = Manifold.union(slope(kernel, 60, 0.3));
+    const real = Manifold.union;
+    let joined = 0;
+    (Manifold as unknown as { union: unknown }).union = () => {
+      joined += 1;
+      return Manifold.cube([1, 1, 1]).translate([Number.NaN, 0, 0]);
+    };
+    try {
+      // As the whole was always held: the neighbour takes a little off the 60 degrees, but the finding is there.
+      const [found] = reaching(kernel, [whole]);
+      expect(found?.kind).toBe("overhang");
+      expect(Math.abs(found.value - 56.3)).toBeLessThan(0.1);
+    } finally {
+      Manifold.union = real;
+    }
+    expect(joined).toBeGreaterThan(0);
+    const many = Manifold.compose(Array.from({ length: 3002 }, (_, index) => Manifold.cube([1, 0.4, 1]).translate([(index % 60) * 1.01, 0, Math.floor(index / 60) * 1.01])));
+    const owner = Object.getPrototypeOf(Manifold.prototype) as { minGap: (...args: unknown[]) => number };
+    const measure = owner.minGap;
+    let measured = 0;
+    owner.minGap = function (this: unknown, ...args: unknown[]) {
+      measured += 1;
+      return measure.apply(this, args);
+    };
+    try {
+      expect(checkLayersOfSolid(kernel, many, {}).layers).toHaveLength(2);
+    } finally {
+      owner.minGap = measure;
+    }
+    expect(measured).toBe(0);
+  }, 60_000);
+
   it("lets a support rib carry its part across the gap it stands off", async () => {
     const kernel = await kernelPromise;
     setManifoldAssetBase(`${pathToFileURL(path.resolve(__dirname, "../../node_modules/manifold-3d")).href}/`);
@@ -187,5 +238,9 @@ describe("the layer check with parts printed in place (gp33-40)", () => {
     expect(tools.slice(at, at + 3000)).toContain("held against itself");
     expect(read("docs/guide/en/11-printing.md")).toContain("held against itself");
     expect(read("docs/guide/de/11-drucken.md")).toContain("nur an sich selbst gemessen");
+    // Grouped, a rib with a gap in its bridges is no longer known as one.
+    expect(tools.slice(at, at + 3000)).toContain("loose or bundled");
+    expect(read("docs/guide/en/11-printing.md")).toContain("a support rib, loose or bundled with its part");
+    expect(read("docs/guide/de/11-drucken.md")).toContain("eine Stützrippe, lose oder mit ihrem Teil gebündelt");
   });
 });

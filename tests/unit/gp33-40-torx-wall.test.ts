@@ -174,6 +174,23 @@ describe("a screw made smaller in the properties", () => {
   });
 });
 
+describe("a head too small for any Torx bit", () => {
+  const small = screw(1.6, { threadHead: "countersunk" });
+
+  it("takes the standard drive instead of a bit that is not offered", () => {
+    expect(listed(small)).toEqual([]);
+    const next = threads.threadDriveSizeAfter(threadSettings(screw(2, { threadHead: "countersunk", threadDriveSize: size("T6") })), { threadDrive: "torx", threadDriveSize: size("T6") }, threadSettings(small));
+    expect(next).toBeUndefined();
+  });
+
+  it("leaves a saved one as it is", () => {
+    const saved = { ...small, threadDriveSize: size("T6") };
+    expect(threadSettings(saved).driveSize).toBe(size("T6"));
+    expect(panel(saved).onUpdate).not.toHaveBeenCalled();
+    expect(threads.threadDriveSizeAfter(threadSettings(saved), { threadDrive: "torx", threadDriveSize: size("T6") }, threadSettings(small))).toBe(size("T6"));
+  });
+});
+
 describe("a saved screw whose bit is no longer offered", () => {
   const saved = screw(2.5, { threadHead: "countersunk", threadDriveSize: size("T10") });
 
@@ -216,6 +233,8 @@ describe("the same over MCP", () => {
     expect(create(3, "cylinder", size("T30"))).toBeCloseTo(size("T25"), 9);
     expect(create(4, "cylinder", size("T20"))).toBeCloseTo(size("T20"), 9);
     expect(create(2.5, "countersunk", 2.9)).toBe(2.9);
+    // No bit fits: the standard size, which follows the screw.
+    for (const id of ["T5", "T6", "T10"]) expect(create(1.6, "countersunk", size(id)), id).toBeUndefined();
   });
 
   it("changes a screw as the panel does, and nothing when the same values come again", () => {

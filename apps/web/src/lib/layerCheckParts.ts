@@ -11,6 +11,8 @@ import type { ManifoldSolid } from "@/lib/manifoldSplit";
 
 /** Parts no further apart than this, mm, touch: the check names the owner of a place with the same measure. */
 export const LAYER_CHECK_TOUCH = 0.02;
+/** How far from a rib, mm, the shell it holds is looked for. */
+const RIB_SEARCH = 5;
 
 /**
  * A part of the design: its shells, the hollows turned inside out, and the box round them seen from above (z up).
@@ -38,7 +40,7 @@ const flat = ({ min, max }: ReturnType<ManifoldSolid["boundingBox"]>): Rect => (
 
 /**
  * The parts of a design from its shells (z up): `bodies` the outer ones, `cavities` those turned inside out. `ribs` are
- * pairs of solids that count as one part though a gap parts them.
+ * pairs of a rib and the solid it holds: one part though a gap parts them, but only with the shell nearest to the rib.
  */
 export function layerPartsOf(
   runtime: ManifoldToplevel,
@@ -84,7 +86,13 @@ export function layerPartsOf(
       return bodies.map((_, index) => index).filter((index) => [0, 1, 2].every((axis) => boxes[index].min[axis] <= box.max[axis] && boxes[index].max[axis] >= box.min[axis])
         && keep(solidOf(index).intersect(solid)).volume() > 1e-6);
     });
-    for (const one of rib) for (const other of held) join(one, other);
+    for (const one of rib) {
+      if (held.length < 2) held.forEach((other) => join(one, other));
+      else {
+        const gaps = held.map((other) => (find(one) === find(other) ? 0 : solidOf(one).minGap(solidOf(other), RIB_SEARCH)));
+        join(one, held[gaps.indexOf(Math.min(...gaps))]);
+      }
+    }
   }
   const parts = new Map<number, LayerPart & { members: number[] }>();
   bodies.forEach((_, index) => {

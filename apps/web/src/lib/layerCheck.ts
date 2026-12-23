@@ -662,19 +662,24 @@ export function checkLayersOfSolid(
     // The parts each held against themselves: in one cut where they stand apart, else in a cut for each set of them.
     let parts: LayerPart[] = [];
     let sets: PartSet[] = [];
-    if (pieces.length > 1) {
+    // Past this many the figures of each part would take too much memory: the whole design is one part, as ever.
+    if (pieces.length > 1 && pieces.length <= STAND_SHELLS) {
       const cavities = shells.filter((shell) => shell.volume() < 0 && hasThickness(shell));
       parts = layerPartsOf(runtime, pieces.map(({ piece }) => piece), cavities, ribs.map(([rib, part]) => [keep(rib.transform(SCENE_TO_UP)), keep(part.transform(SCENE_TO_UP))] as const), keep);
       const apart = layerPartSets(parts, hintReach + 0.25);
       if (apart.length > 1) {
-        // Past this many the figures of each part would take too much memory: the whole design is one part, as ever.
-        if (parts.length > STAND_SHELLS || parts.length * count > STAND_FIGURES) parts = [];
+        if (parts.length * count > STAND_FIGURES) parts = [];
         else {
           sets = apart.map((set) => {
             const solid = keep(runtime.Manifold.union(set.flatMap((part) => part.solids())));
             lasting.add(solid);
             return { solid, parts: set.map((part) => ({ box: part.box, hanging: facesBetweenLayers(part.shells, layerHeight, count).hanging })), cut: null };
           });
+          // A set the kernel could not join would be cut to nothing, and its findings lost.
+          if (sets.some(({ solid }) => solid.status() !== "NoError" || solid.isEmpty())) {
+            sets = [];
+            parts = [];
+          }
         }
       }
     }
