@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { PANEL_MOVED_EVENT, type MovablePanelOptions, type useMovablePanel } from "@/lib/useMovablePanel";
 
 /** How far below the area's upper edge a lowered panel stands. */
@@ -20,10 +20,12 @@ type Movable = Pick<ReturnType<typeof useMovablePanel<HTMLElement>>, "currentPos
 export function useTitleInView({ panelRef, currentPosition, moveTo, moved, dragging, dragMoved }: Movable, area: NonNullable<MovablePanelOptions["area"]>) {
   /** The area's height the panel was lowered for; null while it hangs in its usual spot or stands where it was dragged. */
   const loweredForRef = useRef<number | null>(null);
+  /** False while the panel opens: a spot it remembers is read in the same go, and it does not stand there yet. */
+  const [opened, setOpened] = useState(false);
 
   const check = () => {
     const panel = panelRef.current;
-    if (!panel || dragging) return;
+    if (!panel || !opened || dragging) return;
     const height = area(panel)?.clientHeight ?? 0;
     const lowered = loweredForRef.current;
     // Lowered already, it is only fitted to an area that changed its height; put somewhere by hand, it stays there.
@@ -41,6 +43,8 @@ export function useTitleInView({ panelRef, currentPosition, moveTo, moved, dragg
     if (!moved || dragMoved) loweredForRef.current = null;
     checkRef.current();
   });
+  // Drawn once more before the page is painted, now at the remembered spot if there is one.
+  useLayoutEffect(() => setOpened(true), []);
 
   // What changes without a render of the panel: the view's height, and the bar its button stands in - moved, or laid out
   // in two columns, which takes the button up.

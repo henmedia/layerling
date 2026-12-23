@@ -6,6 +6,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DetailLevelControl } from "@/components/workplane/DetailLevelControl";
 import { HistoryViewOverlay } from "@/components/workplane/HistoryViewOverlay";
+import { STEP_LIST_STORAGE_KEY } from "@/components/workplane/historyViewNames";
 import { MovableSectionPanel } from "@/components/workplane/MovableSectionPanel";
 import { editorHistoryEntry } from "@/lib/editorHistory";
 import { PANEL_MOVED_EVENT } from "@/lib/useMovablePanel";
@@ -153,6 +154,16 @@ describe("Audit gp33-57: the section view's title stays in the view", () => {
     expect(JSON.parse(stored()!)).toEqual({ left: 364, top: 250 });
   });
 
+  it("opens where it was put, also when it would not fit at its button", () => {
+    window.localStorage.setItem("layerling.editor.sectionPanelPosition", JSON.stringify({ left: 364, top: 250 }));
+    show(615);
+    expect(place().top).toBe(250);
+    expect(leftOf(panel())).toBe(364);
+    viewHeight = 600;
+    resized(stage);
+    expect(place().top).toBe(250);
+  });
+
   it("stays where it was dragged after it was lowered", () => {
     show(500);
     show(615);
@@ -165,6 +176,17 @@ describe("Audit gp33-57: the section view's title stays in the view", () => {
     expect(place().top).toBe(58);
   });
 });
+
+function historyBar() {
+  const entries = [editorHistoryEntry([], [], []), editorHistoryEntry([], [], [])];
+  const nothing = () => {};
+  return createElement(HistoryViewOverlay, {
+    index: 1, count: 2, liveIndex: 1, objectCount: 0, lastStep: null, nextStep: null, describeStep: () => ({ kind: "start" }) as never,
+    creating: false, canCreateProject: true, pickedCount: 0, pickedIds: [], objectTouch: () => null, onBringBack: nothing, openGroups: [],
+    canOpenGroup: false, onOpenGroup: nothing, onBackOut: nothing, onIndexChange: nothing, onGoToState: nothing, onExport: nothing,
+    onCreateProject: nothing, onDeleteHistory: nothing, entries, onDeleteSteps: nothing, onClose: nothing,
+  });
+}
 
 describe("Audit gp33-57: the other panels that grow upwards", () => {
   it("lowers the detail level when its bar moves up", () => {
@@ -180,18 +202,22 @@ describe("Audit gp33-57: the other panels that grow upwards", () => {
     viewHeight = 330;
     buttonBottom = 314;
     content = 230;
-    const entries = [editorHistoryEntry([], [], []), editorHistoryEntry([], [], [])];
-    const nothing = () => {};
-    act(() => root.render(createElement(HistoryViewOverlay, {
-      index: 1, count: 2, liveIndex: 1, objectCount: 0, lastStep: null, nextStep: null, describeStep: () => ({ kind: "start" }) as never,
-      creating: false, canCreateProject: true, pickedCount: 0, pickedIds: [], objectTouch: () => null, onBringBack: nothing, openGroups: [],
-      canOpenGroup: false, onOpenGroup: nothing, onBackOut: nothing, onIndexChange: nothing, onGoToState: nothing, onExport: nothing,
-      onCreateProject: nothing, onDeleteHistory: nothing, entries, onDeleteSteps: nothing, onClose: nothing,
-    })));
+    act(() => root.render(historyBar()));
     expect(place()).toEqual({ top: 84, bottom: 314 });
     content = 390;
     act(() => stage.querySelector<HTMLElement>("[data-testid=history-view-list-toggle]")!.click());
     expect(place()).toEqual({ top: 8, bottom: 330 - 32 });
+  });
+
+  it("opens the history bar where it was put, with its list open in a low window", () => {
+    viewHeight = 330;
+    buttonBottom = 314;
+    content = 390;
+    window.localStorage.setItem("layerling.editor.historyViewPosition", JSON.stringify({ left: 200, top: 60 }));
+    window.localStorage.setItem(STEP_LIST_STORAGE_KEY, "true");
+    act(() => root.render(historyBar()));
+    expect(place().top).toBe(60);
+    expect(leftOf(panel())).toBe(200);
   });
 
   it("keeps their title bars at the upper edge while the rest scrolls", () => {
