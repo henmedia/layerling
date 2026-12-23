@@ -4161,6 +4161,8 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "pictureFrame.hingeNoRoom": "รูปทรงนี้ไม่มีด้านตรงสำหรับบานพับ รูปทั้งสองจึงใช้ขอบกลางร่วมกัน",
   "pictureFrame.format": "ขนาดภาพ",
   "pictureFrame.formatOwn": "ขนาดกำหนดเอง",
+  "pictureFrame.swap": "สลับแนวตั้งและแนวนอน",
+  "pictureFrame.swapHint": "สลับความกว้างและความสูงของภาพ ที่แขวนยังอยู่ด้านบน ดังนั้นในภาพแนวนอนจึงอยู่ที่ด้านยาว",
   "pictureFrame.artWidth": "ความกว้างภาพ",
   "pictureFrame.artHeight": "ความสูงภาพ",
   "pictureFrame.overlap": "ส่วนที่ทับขอบ",

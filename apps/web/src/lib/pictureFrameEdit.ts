@@ -15,13 +15,30 @@ function placedPoint(shape: WorkplaneShape, point: [number, number, number]) {
  * and moved so that the middle of its back stays where it was, also when it is turned.
  */
 export function pictureFrameSettingsPatch(shape: WorkplaneShape, change: PictureFrameSettings): Partial<WorkplaneShape> {
+  return fittedPatch(shape, change, false);
+}
+
+/**
+ * A picture frame changed from portrait to landscape or back (Discussion #2980): the picture's width and height trade
+ * places, everything else stays. The hangers and an arch stay at the picture's top, so on a landscape picture they are on
+ * the long side. A stretch of the frame trades its directions too, so swapping twice gives back the frame as it was.
+ */
+export function pictureFrameSwapPatch(shape: WorkplaneShape): Partial<WorkplaneShape> {
+  const { artWidth, artHeight } = normalizePictureFrameSettings(shape.pictureFrame);
+  return fittedPatch(shape, { artWidth: artHeight, artHeight: artWidth }, true);
+}
+
+/** The changed settings with the box fitted to them; with `swapStretch` the stretch across becomes the one along and the other way round. */
+function fittedPatch(shape: WorkplaneShape, change: PictureFrameSettings, swapStretch: boolean): Partial<WorkplaneShape> {
   const before = pictureFrameNaturalSize(shape.pictureFrame);
   const pictureFrame = normalizePictureFrameSettings({ ...normalizePictureFrameSettings(shape.pictureFrame), ...change });
   const after = pictureFrameNaturalSize(pictureFrame);
   const ratio = (box: number, own: number) => (Number.isFinite(box) && box > 0 && own > 0 ? box / own : 1);
-  const width = after.width * ratio(shapeWidth(shape), before.width);
+  const across = ratio(shapeWidth(shape), before.width);
+  const along = ratio(shapeDepth(shape), before.depth);
+  const width = after.width * (swapStretch ? along : across);
   const height = after.height * ratio(shape.height, before.height);
-  const depth = after.depth * ratio(shapeDepth(shape), before.depth);
+  const depth = after.depth * (swapStretch ? across : along);
   const sized = { ...shape, pictureFrame, width, height, depth, size: resizedShapeSize(width, depth) };
   const was = placedPoint(shape, [0, 0, 0]);
   const now = placedPoint(sized, [0, 0, 0]);

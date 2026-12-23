@@ -4313,6 +4313,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "pictureFrame.hingeNoRoom": "לצורה הזו אין צד ישר לציר, ולכן שתי התמונות חולקות סרגל אחד באמצע.",
   "pictureFrame.format": "גודל התמונה",
   "pictureFrame.formatOwn": "גודל מותאם",
+  "pictureFrame.swap": "החלפה בין לאורך לרוחב",
+  "pictureFrame.swapHint": "מחליף בין רוחב התמונה לגובהה. התליות נשארות למעלה, ולכן בתמונה לרוחב הן בצלע הארוכה.",
   "pictureFrame.artWidth": "רוחב התמונה",
   "pictureFrame.artHeight": "גובה התמונה",
   "pictureFrame.overlap": "חפיפה",

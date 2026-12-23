@@ -4567,6 +4567,8 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "pictureFrame.hingeNoRoom": "Ця форма не має прямого боку для завіси, тому обидві картини мають спільну планку посередині.",
   "pictureFrame.format": "Розмір картини",
   "pictureFrame.formatOwn": "Власний розмір",
+  "pictureFrame.swap": "Поміняти книжкову й альбомну орієнтацію",
+  "pictureFrame.swapHint": "Міняє місцями ширину й висоту картини. Підвіси лишаються вгорі, тож в альбомної картини вони на довгій стороні.",
   "pictureFrame.artWidth": "Ширина картини",
   "pictureFrame.artHeight": "Висота картини",
   "pictureFrame.overlap": "Перекриття",

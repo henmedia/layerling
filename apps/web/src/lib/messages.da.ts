@@ -4711,6 +4711,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "pictureFrame.hingeNoRoom": "Denne form har ingen lige side til et hængsel, så de to billeder deler én liste i midten.",
   "pictureFrame.format": "Billedstørrelse",
   "pictureFrame.formatOwn": "Egen størrelse",
+  "pictureFrame.swap": "Byt om på højformat og tværformat",
+  "pictureFrame.swapHint": "Bytter om på billedets bredde og højde. Ophængene bliver øverst, så på et billede i tværformat sidder de på den lange side.",
   "pictureFrame.artWidth": "Billedbredde",
   "pictureFrame.artHeight": "Billedhøjde",
   "pictureFrame.overlap": "Overlap",

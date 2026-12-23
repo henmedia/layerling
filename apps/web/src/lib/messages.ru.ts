@@ -4579,6 +4579,8 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "pictureFrame.hingeNoRoom": "У этой формы нет прямой стороны для петли, поэтому обе картинки делят одну планку посередине.",
   "pictureFrame.format": "Размер картинки",
   "pictureFrame.formatOwn": "Свой размер",
+  "pictureFrame.swap": "Поменять книжную и альбомную ориентацию",
+  "pictureFrame.swapHint": "Меняет местами ширину и высоту картинки. Подвесы остаются сверху, поэтому у альбомной картинки они на длинной стороне.",
   "pictureFrame.artWidth": "Ширина картинки",
   "pictureFrame.artHeight": "Высота картинки",
   "pictureFrame.overlap": "Нахлёст",

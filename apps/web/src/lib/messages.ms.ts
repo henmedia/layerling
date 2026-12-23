@@ -4161,6 +4161,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "pictureFrame.hingeNoRoom": "Bentuk ini tiada sisi lurus untuk engsel, jadi kedua-dua gambar berkongsi satu bar di tengah.",
   "pictureFrame.format": "Saiz gambar",
   "pictureFrame.formatOwn": "Saiz sendiri",
+  "pictureFrame.swap": "Tukar potret dan landskap",
+  "pictureFrame.swapHint": "Menukar lebar dan tinggi gambar. Penyangkut kekal di atas, jadi pada gambar landskap ia berada di sisi panjang.",
   "pictureFrame.artWidth": "Lebar gambar",
   "pictureFrame.artHeight": "Tinggi gambar",
   "pictureFrame.overlap": "Tindihan",

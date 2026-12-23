@@ -4414,6 +4414,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "pictureFrame.hingeNoRoom": "Ten kształt nie ma prostego boku na zawias, więc oba zdjęcia mają wspólną listwę pośrodku.",
   "pictureFrame.format": "Rozmiar obrazka",
   "pictureFrame.formatOwn": "Własny rozmiar",
+  "pictureFrame.swap": "Zamień pion i poziom",
+  "pictureFrame.swapHint": "Zamienia szerokość i wysokość obrazka. Zawieszki zostają u góry, więc w obrazku poziomym są na dłuższym boku.",
   "pictureFrame.artWidth": "Szerokość obrazka",
   "pictureFrame.artHeight": "Wysokość obrazka",
   "pictureFrame.overlap": "Zakładka",

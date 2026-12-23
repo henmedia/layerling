@@ -4129,6 +4129,8 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "pictureFrame.hingeNoRoom": "这个外形没有可装铰链的直边，因此两张照片共用中间一根边条。",
   "pictureFrame.format": "图片尺寸",
   "pictureFrame.formatOwn": "自定义尺寸",
+  "pictureFrame.swap": "切换竖向和横向",
+  "pictureFrame.swapHint": "交换图片的宽度和高度。挂孔始终在上方，因此横向图片的挂孔在长边上。",
   "pictureFrame.artWidth": "图片宽度",
   "pictureFrame.artHeight": "图片高度",
   "pictureFrame.overlap": "压边",

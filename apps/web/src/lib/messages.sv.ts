@@ -4250,6 +4250,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "pictureFrame.hingeNoRoom": "Den här formen har ingen rak sida för ett gångjärn, så de två bilderna delar en list i mitten.",
   "pictureFrame.format": "Bildstorlek",
   "pictureFrame.formatOwn": "Egen storlek",
+  "pictureFrame.swap": "Växla mellan stående och liggande",
+  "pictureFrame.swapHint": "Byter plats på bildens bredd och höjd. Upphängningen stannar upptill, så på en liggande bild sitter den på långsidan.",
   "pictureFrame.artWidth": "Bildbredd",
   "pictureFrame.artHeight": "Bildhöjd",
   "pictureFrame.overlap": "Överlapp",

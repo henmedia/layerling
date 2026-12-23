@@ -4671,6 +4671,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "pictureFrame.hingeNoRoom": "لا يوجد في هذا الشكل جانب مستقيم للمفصلة، لذلك تتشارك الصورتان ضلعًا واحدًا في الوسط.",
   "pictureFrame.format": "مقاس الصورة",
   "pictureFrame.formatOwn": "مقاس مخصص",
+  "pictureFrame.swap": "التبديل بين الطولي والعرضي",
+  "pictureFrame.swapHint": "يبدّل بين عرض الصورة وارتفاعها. تبقى العلّاقات في الأعلى، فتكون في الصورة العرضية على الضلع الطويل.",
   "pictureFrame.artWidth": "عرض الصورة",
   "pictureFrame.artHeight": "ارتفاع الصورة",
   "pictureFrame.overlap": "التراكب",
