@@ -1,5 +1,5 @@
 import type { ManifoldToplevel } from "manifold-3d";
-import { cutAcrossArc, wrapMeshAroundCylinder, type CylinderWrapBender, type CylinderWrapVec3 } from "@/lib/cylinderWrap";
+import { cutAcrossArc, cutAcrossArcByStrips, wrapMeshAroundCylinder, type CylinderWrapBender, type CylinderWrapVec3 } from "@/lib/cylinderWrap";
 import { disposeManifold, meshDataToManifoldMesh } from "@/lib/editorBooleans";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
 import { unionSplitManifoldComponents } from "@/lib/manifoldSplit";
@@ -149,6 +149,33 @@ function fineForTriangleCut(vertices: readonly (readonly number[])[], faces: rea
   return pieces <= faces.length * FINE_MESH_GROWTH;
 }
 
+/** The cuts right through between two places: one along a corner or an edge makes no more triangles. */
+function cutsBetween(from: number, to: number, step: number) {
+  return Math.max(0, Math.ceil(Math.max(from, to) / step - 1e-9) - Math.floor(Math.min(from, to) / step + 1e-9) - 1);
+}
+
+/** The cuts right through the faces, counted for each face. */
+function cutsAcross(vertices: readonly CylinderWrapVec3[], faces: readonly [number, number, number][], step: number) {
+  let cuts = 0;
+  for (const [a, b, c] of faces) {
+    const x1 = vertices[a][0], x2 = vertices[b][0], x3 = vertices[c][0];
+    cuts += cutsBetween(Math.min(x1, x2, x3), Math.max(x1, x2, x3), step);
+  }
+  return cuts;
+}
+
+/**
+ * The triangle cut of a fine mesh. In one with long triangles (a plate with many holes) it makes many times the pieces it needs,
+ * and the kernel took up to twenty seconds to take them together again: past twice as many the cut goes strip by strip.
+ */
+function cutFineMesh(vertices: CylinderWrapVec3[], faces: readonly [number, number, number][], step: number, first: number, last: number) {
+  const corners = vertices.length;
+  const pieces = cutAcrossArc(vertices, faces, step, first, last, (faces.length + 2 * cutsAcross(vertices, faces, step)) * 2);
+  if (pieces) return pieces;
+  vertices.length = corners;
+  return cutAcrossArcByStrips(vertices, faces, step, first, last);
+}
+
 /**
  * A bumpy body is left to the triangle cut up to this growth, and once around too: its strips meet in sections of very many
  * corners, and joining them took half a minute. A flat one with long triangles (a plate with many holes, a text) has plain
@@ -163,13 +190,7 @@ const SAME_PLANE_COSINE = 1 - 1e-6;
 /** Whether a mesh, each corner once, is fine and bumpy enough for the cut triangle by triangle. */
 function bumpyForTriangleCut({ vertices, faces }: { vertices: readonly CylinderWrapVec3[]; faces: readonly [number, number, number][] }, step: number) {
   if (faces.length < FINE_MESH_TRIANGLES) return false;
-  // Only the cuts right through: one along a corner or an edge makes no more triangles.
-  const cutsBetween = (from: number, to: number) => Math.max(0, Math.ceil(Math.max(from, to) / step - 1e-9) - Math.floor(Math.min(from, to) / step + 1e-9) - 1);
-  let cuts = 0;
-  for (const [a, b, c] of faces) {
-    const x1 = vertices[a][0], x2 = vertices[b][0], x3 = vertices[c][0];
-    cuts += cutsBetween(Math.min(x1, x2, x3), Math.max(x1, x2, x3));
-  }
+  const cuts = cutsAcross(vertices, faces, step);
   if (!cuts || faces.length + 2 * cuts > faces.length * BUMPY_MESH_GROWTH) return false;
 
   const normals = new Float64Array(faces.length * 3);
@@ -195,7 +216,7 @@ function bumpyForTriangleCut({ vertices, faces }: { vertices: readonly CylinderW
         continue;
       }
       const cosine = (normals[other * 3] * nx + normals[other * 3 + 1] * ny + normals[other * 3 + 2] * nz) / length;
-      if (cosine < SAME_PLANE_COSINE) bumpyCuts += cutsBetween(vertices[from][0], vertices[to][0]);
+      if (cosine < SAME_PLANE_COSINE) bumpyCuts += cutsBetween(vertices[from][0], vertices[to][0], step);
     }
   }
   return bumpyCuts >= cuts * BUMPY_CUT_SHARE;
@@ -277,7 +298,7 @@ export function solidWrapBender(runtime: ManifoldToplevel): CylinderWrapBender {
       const bendFinePiece = (piece: Solid, from: number, to: number): { solid: Solid; volume: number } | null => {
         const fine = weldedMesh(piece);
         for (const vertex of fine.vertices) vertex[0] = onCut(vertex[0]);
-        const pieces = cutAcrossArc(fine.vertices, fine.faces, step, from, to);
+        const pieces = cutFineMesh(fine.vertices, fine.faces, step, from, to);
         const bentVertices = fine.vertices.map(bend);
         const expected = indexedVolume(bentVertices, pieces);
         if (!(expected > 0)) return null;

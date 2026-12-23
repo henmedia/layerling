@@ -52,7 +52,10 @@ function grid(columns: number, rows: number, cell: number, bottom: number, top: 
   return { vertices, faces };
 }
 
-/** Wraps and counts how often a body is cut in two: once at most triangle by triangle, a hundred times and more for strips. */
+/**
+ * Wraps and counts how often a body is cut in two (once at most triangle by triangle, a hundred times and more for strips) and the
+ * most triangles the kernel was handed at once.
+ */
 function wrap(mesh: CylinderWrapInput, options: CylinderWrapOptions) {
   let prototype = Object.getPrototypeOf(runtime.Manifold.cube([1, 1, 1])) as Record<string, unknown>;
   while (!Object.prototype.hasOwnProperty.call(prototype, "splitByPlane")) prototype = Object.getPrototypeOf(prototype) as Record<string, unknown>;
@@ -62,12 +65,19 @@ function wrap(mesh: CylinderWrapInput, options: CylinderWrapOptions) {
     splits += 1;
     return original.apply(this, args);
   };
+  const ofMesh = runtime.Manifold.ofMesh;
+  let handed = 0;
+  runtime.Manifold.ofMesh = (piece) => {
+    handed = Math.max(handed, piece.triVerts.length / 3);
+    return ofMesh.call(runtime.Manifold, piece);
+  };
   try {
     const result = wrapMeshAroundCylinder(mesh, options, solidWrapBender(runtime));
     if ("error" in result) throw new Error(result.error);
-    return { splits, positions: result.positions };
+    return { splits, handed, positions: result.positions };
   } finally {
     prototype.splitByPlane = original;
+    runtime.Manifold.ofMesh = ofMesh;
   }
 }
 
@@ -96,6 +106,16 @@ describe("fine bodies wrapped round a cylinder", () => {
     expect(plate.faces.length).toBeGreaterThan(20_000);
     expect(wrap(plate, options).splits).toBeGreaterThan(100);
   }, 30_000);
+
+  it("a plate with many holes over a part of the wall is not cut into many times the triangles it needs", () => {
+    const plate = perforatedPlate(48, 10, 1.5, 0.5, 14, 1);
+    expect(plate.faces.length).toBeGreaterThan(20_000);
+    const result = wrap(plate, { diameter: 72 / Math.PI * 360 / 150 });
+    expect(result.splits).toBe(0);
+    // Three times is the most a body that goes this way needs; it was handed fifteen times, and the kernel took seconds to join them again.
+    expect(result.handed).toBeLessThan(plate.faces.length * 3);
+    expect(badEdges(result.positions)).toBe(0);
+  }, 60_000);
 
   it("a bumpy plate goes triangle by triangle once around and nearly around", () => {
     const plate = grid(120, 45, 0.5, 0, (i, j) => 1 + 0.2 * Math.sin(i * 0.3) * Math.cos(j * 0.2));
