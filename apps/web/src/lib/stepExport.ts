@@ -991,15 +991,23 @@ function buildEdgedTextBody(brep: Brep, shape: WorkplaneShape, budget: ExactExpo
   const pieces = textEdgeExportPieces(runtime, shape);
   const failed = { skip: "the letter edge could not be built" };
   if (!pieces) return failed;
-  const triangles = pieces.reduce((sum, piece) => sum + piece.indices.length / 3, 0);
+  const trianglesOf = (built: typeof pieces) => built.reduce((sum, piece) => sum + piece.indices.length / 3, 0);
+  const triangles = trianglesOf(pieces);
   if (triangles > EDGED_TEXT_TRIANGLE_LIMIT) return { skip: `the letter edge takes ${triangles} triangles, more than ${EDGED_TEXT_TRIANGLE_LIMIT}` };
-  const body = buildPlacedBody(brep, host, (kernel) => {
-    const solids = pieces.map((piece) => {
+  const solidOf = (built: typeof pieces) => buildPlacedBody(brep, host, (kernel) => {
+    const solids = built.map((piece) => {
       if (performance.now() > budget.until) throw new Error("no time left in this export");
       return facetedSolid(kernel, piece.positions, piece.indices);
     });
     return solids.length === 1 ? solids[0] : kernel.makeCompound(solids);
   }, "letter edge");
+  let body = solidOf(pieces);
+  if ("skip" in body && performance.now() <= budget.until) {
+    // A letter that does not close with the file's own steps may do so with those of the view.
+    const drawn = textEdgeExportPieces(runtime, shape, true);
+    const more = drawn ? trianglesOf(drawn) : 0;
+    if (drawn && more > triangles && more <= EDGED_TEXT_TRIANGLE_LIMIT) body = solidOf(drawn);
+  }
   if ("skip" in body) return body;
   return cutTagLayer(brep, shape, host, body.solid, []);
 }

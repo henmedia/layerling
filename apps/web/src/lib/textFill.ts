@@ -771,17 +771,22 @@ function insetSections(region: CrossSection, keep: Keep, arcs = 48) {
 }
 
 /** The insets of a profile from shallow to deep, each once: the order insetSections works best in. */
-const insetsShallowFirst = (profile: { inset: number }[]) => [...new Set(profile.map((point) => point.inset))].sort((a, b) => a - b);
+const insetsShallowFirst = (profile: readonly { inset: number }[]) => [...new Set(profile.map((point) => point.inset))].sort((a, b) => a - b);
 
 /** How far the outlines of an edged text are simplified for the STEP file, in mm: a fraction of a print line. */
 const EDGE_EXPORT_TOLERANCE = 0.02;
+/** How far a letter's volume in the STEP file may be from the drawn one's where its edge has fewer steps there. */
+const EDGE_EXPORT_VOLUME = 0.0025;
+/** The steps an edge that reaches this far has in the STEP file. */
+const exportEdgeSteps = (edge: TextEdge, reach: number) => Math.min(5, Math.max(2, Math.ceil(reach / (edge.kind === "chamfer" ? 0.25 : 0.18))));
 
 /**
  * A text with a rounded or chamfered letter edge as the STEP file gets it (stepExport): one closed mesh for each piece
  * of its outline, built like the drawn one but with fewer, longer facets, as every facet becomes a face of the file.
- * A piece whose outlines the loft cannot follow is built in steps alone, not the whole word. Null when nothing is left.
+ * A piece whose outlines the loft cannot follow is built in steps alone, not the whole word: in fewer than drawn, or
+ * with `drawnSteps` in as many. Null when nothing is left.
  */
-export function textEdgeExportPieces(runtime: ManifoldToplevel, shape: WorkplaneShape): { positions: number[]; indices: number[] }[] | null {
+export function textEdgeExportPieces(runtime: ManifoldToplevel, shape: WorkplaneShape, drawnSteps = false): { positions: number[]; indices: number[] }[] | null {
   const edge = normalizeTextEdge(shape.textEdge);
   if (!edge || shape.height <= 0) return null;
   const made: { delete: () => void }[] = [];
@@ -793,7 +798,7 @@ export function textEdgeExportPieces(runtime: ManifoldToplevel, shape: Workplane
     const region = textBodyRegion(runtime, keep as Keep, shape);
     if (!region) return null;
     const size = builtEdgeSize(edge, shape.height);
-    const roundSteps = Math.min(5, Math.max(2, Math.ceil(size / 0.18)));
+    const fewSteps = exportEdgeSteps(edge, size);
     const pieces: { positions: number[]; indices: number[] }[] = [];
     for (const piece of region.decompose().map(keep)) {
       const simplified = keep(piece.simplify(Math.min(EDGE_EXPORT_TOLERANCE, size / 10)));
@@ -814,8 +819,8 @@ export function textEdgeExportPieces(runtime: ManifoldToplevel, shape: Workplane
         return loftedTextEdge(profile.map((point) => ringsAt(point.inset)!), profile.map((point) => point.height));
       };
       const skin = edge.kind === "chamfer"
-        ? skinOf(1) ?? (sectionAt(size) ? skinOf(Math.min(5, Math.max(2, Math.ceil(size / 0.25)))) : null)
-        : skinOf(roundSteps);
+        ? skinOf(1) ?? (sectionAt(size) ? skinOf(fewSteps) : null)
+        : skinOf(fewSteps);
       let mesh = skin;
       if (mesh) {
         const indexed = new THREE.BufferGeometry();
@@ -824,7 +829,10 @@ export function textEdgeExportPieces(runtime: ManifoldToplevel, shape: Workplane
         if (!geometryIsSolid(runtime, indexed)) mesh = null;
         indexed.dispose();
       }
-      mesh ??= textEdgeSlabMesh(runtime, keep, edge, size, shape.height, sectionAt);
+      if (!mesh) {
+        const slabs = soundEdgeSlabs(drawnEdgeSlabs(edge, size, shape.height));
+        mesh = drawnSteps ? textEdgeSlabMesh(runtime, keep, slabs, sectionAt) : exportEdgeSlabMesh(runtime, keep, slabs, edge, size, sectionAt);
+      }
       // A crumb thinner than the first step of its edge: the drawn text has none there either.
       if (mesh) pieces.push(mesh);
     }
@@ -886,7 +894,7 @@ export function textEdgeGeometry(runtime: ManifoldToplevel, shape: WorkplaneShap
       }
       indexed.dispose();
     }
-    const slabs = textEdgeSlabGeometry(runtime, keep, edge, size, shape.height, sectionAt);
+    const slabs = textEdgeSlabGeometry(runtime, keep, drawnEdgeSlabs(edge, size, shape.height), sectionAt);
     return slabs ? keepEdgeHeight(slabs, edge) : null;
   } finally {
     new Set(made).forEach((item) => item.delete());
@@ -924,9 +932,112 @@ export function textEdgeFootFloats(shape: WorkplaneShape): boolean | null {
   }
 }
 
+/** One slab of an edge built in steps: the outline stepped in by `inset` from one height to the next; `end` tells the edge it belongs to, 0 is the straight wall. */
+type EdgeSlab = { from: number; to: number; inset: number; end: -1 | 0 | 1 };
+
+/** The slabs an edge is drawn in, from the underside up: one between each two heights of its profile (textEdgeProfile), stepped in by the more of the two. */
+function drawnEdgeSlabs(edge: TextEdge, size: number, height: number): EdgeSlab[] {
+  const steps = edge.kind === "chamfer"
+    ? Math.min(MAX_CHAMFER_SLAB_STEPS, Math.max(MIN_EDGE_STEPS, Math.ceil(size / CHAMFER_SLAB_STEP)))
+    : Math.min(MAX_EDGE_STEPS, Math.max(MIN_EDGE_STEPS, Math.ceil(size / EDGE_STEP)));
+  const profile = textEdgeProfile(edge, size, height, steps);
+  return profile.slice(1).flatMap((to, index) => {
+    const from = profile[index];
+    return to.height - from.height <= 1e-6 ? [] : [{ from: from.height, to: to.height, inset: Math.max(from.inset, to.inset), end: Math.sign(to.inset - from.inset) as -1 | 0 | 1 }];
+  });
+}
+
+/**
+ * The same slabs as the 3D kernel joins them without a fault. Heights it adds and subtracts without rounding, so that
+ * one slab ends exactly where the next begins: a gap in the last digit left a letter in two bodies, one on top of the
+ * other. And one slab where two edges meet without a wall between them: from two of one outline the kernel lost most
+ * of a letter.
+ */
+function soundEdgeSlabs(slabs: EdgeSlab[]): EdgeSlab[] {
+  const exactly = (y: number) => Math.round(y * 2 ** 40) / 2 ** 40;
+  const out: EdgeSlab[] = [];
+  for (const { from, to, inset, end } of slabs) {
+    const last = out[out.length - 1];
+    if (last && last.inset === inset) out[out.length - 1] = { ...last, to: exactly(to), end: 0 };
+    else out.push({ from: exactly(from), to: exactly(to), inset, end });
+  }
+  return out;
+}
+
+/**
+ * The slabs of an edge for the STEP file, built: several of the drawn ones become one, as every slab makes a face of
+ * each stretch of the outline (a word with an edge on both ends came to 25 to 90 MB). Three things stay as drawn: the
+ * straight wall, how high and how low the letters reach, and the outline at the narrow end. Every other slab stands
+ * in as far as it takes for the letters to keep their volume; where that does not come out to EDGE_EXPORT_VOLUME,
+ * more slabs are made, up to the drawn ones.
+ */
+function exportEdgeSlabMesh(runtime: ManifoldToplevel, keep: <T extends { delete: () => void }>(item: T) => T, drawn: EdgeSlab[], edge: TextEdge, size: number, sectionAt: (inset: number) => CrossSection | null) {
+  insetsShallowFirst(drawn).forEach(sectionAt);
+  const area = (inset: number) => sectionAt(inset)?.area() ?? 0;
+  const standing = drawn.filter((slab) => area(slab.inset) > 0);
+  const volume = standing.reduce((sum, slab) => sum + area(slab.inset) * (slab.to - slab.from), 0);
+  const widest = Math.min(...standing.map((slab) => slab.inset));
+  // Stepping in leaves more points on a curve than it needs. The widest outline has been simplified before.
+  const plainer = new Map<number, CrossSection | null>();
+  const plainAt = (inset: number) => {
+    if (inset <= widest) return sectionAt(inset);
+    if (!plainer.has(inset)) {
+      const section = sectionAt(inset);
+      const plain = section && keep(section.simplify(Math.min(EDGE_EXPORT_TOLERANCE / 2, inset / 3)));
+      plainer.set(inset, plain && plain.area() > 1e-9 ? plain : section);
+    }
+    return plainer.get(inset) ?? null;
+  };
+  const wall = standing.filter((slab) => slab.end === 0);
+  // Each end's slabs from the wall outwards. With no wall the first is the letters' full width and stays as it is.
+  const ends = ([-1, 1] as const).map((end) => {
+    const slabs = standing.filter((slab) => slab.end === end);
+    return end < 0 ? slabs.reverse() : slabs;
+  });
+  const merged = (slabs: EdgeSlab[], count: number): EdgeSlab[] => {
+    const first = wall.length ? 0 : 1;
+    const rest = slabs.slice(first);
+    if (rest.length <= count) return slabs;
+    const groups: EdgeSlab[] = [];
+    // What the groups further out have less (or more) than the drawn slabs, made up for by the next one in.
+    let owed = 0;
+    for (let group = count - 1; group >= 0; group -= 1) {
+      const own = rest.slice(Math.round((group * rest.length) / count), Math.round(((group + 1) * rest.length) / count));
+      const height = own.reduce((sum, slab) => sum + slab.to - slab.from, 0);
+      const wanted = own.reduce((sum, slab) => sum + area(slab.inset) * (slab.to - slab.from), owed);
+      const inset = group === count - 1 ? own[own.length - 1].inset : insetOfArea(own.map((slab) => slab.inset), wanted / height, area);
+      owed = wanted - (plainAt(inset)?.area() ?? 0) * height;
+      groups.unshift({ from: Math.min(...own.map((slab) => slab.from)), to: Math.max(...own.map((slab) => slab.to)), inset, end: own[0].end });
+    }
+    return [...slabs.slice(0, first), ...groups];
+  };
+  const longest = Math.max(...ends.map((slabs) => slabs.length));
+  // As many steps as a smooth edge of this height has in the file, where the letters run out before its end as well.
+  const drawnSteps = Math.max(...[-1, 1].map((end) => drawn.filter((slab) => slab.end === end).length));
+  for (let count = exportEdgeSteps(edge, (size * longest) / drawnSteps); count < longest; count += 1) {
+    const [bottom, top] = ends.map((slabs) => merged(slabs, count));
+    const slabs = [...[...bottom].reverse(), ...wall, ...top];
+    const built = slabs.reduce((sum, slab) => sum + (plainAt(slab.inset)?.area() ?? 0) * (slab.to - slab.from), 0);
+    if (Math.abs(built - volume) <= volume * EDGE_EXPORT_VOLUME) return textEdgeSlabMesh(runtime, keep, slabs, plainAt);
+  }
+  return textEdgeSlabMesh(runtime, keep, drawn, sectionAt);
+}
+
+/** The inset between the first and the last of `insets` where the letters have `wanted` area, read off between the known ones and to a thousandth of a millimetre. */
+function insetOfArea(insets: number[], wanted: number, area: (inset: number) => number) {
+  for (let index = 0; index < insets.length; index += 1) {
+    const here = area(insets[index]);
+    if (here > wanted) continue;
+    if (index === 0) return insets[0];
+    const before = area(insets[index - 1]);
+    return Math.round((insets[index - 1] + ((before - wanted) / (before - here)) * (insets[index] - insets[index - 1])) * 1000) / 1000;
+  }
+  return insets[insets.length - 1];
+}
+
 /**
  * The same edge built as slabs, which always stand: one slab between each two heights of the
- * outline's profile (textEdgeProfile), each the outline stepped in by the more it stands in at
+ * outline's profile (drawnEdgeSlabs), each the outline stepped in by the more it stands in at
  * either end, so the steps lie inside the true edge and its narrow end is exactly as far in as
  * asked. The slabs are one union, so the mesh has no faces inside and no gaps. Where the letters
  * are thinner than twice the edge the slabs run out and the edge simply ends in a narrower top,
@@ -937,27 +1048,18 @@ export function textEdgeFootFloats(shape: WorkplaneShape): boolean | null {
 function textEdgeSlabMesh(
   runtime: ManifoldToplevel,
   keep: <T extends { delete: () => void }>(item: T) => T,
-  edge: TextEdge,
-  size: number,
-  height: number,
+  steps: readonly EdgeSlab[],
   sectionAt: (inset: number) => CrossSection | null,
 ): { positions: number[]; indices: number[] } | null {
-  const steps = edge.kind === "chamfer"
-    ? Math.min(MAX_CHAMFER_SLAB_STEPS, Math.max(MIN_EDGE_STEPS, Math.ceil(size / CHAMFER_SLAB_STEP)))
-    : Math.min(MAX_EDGE_STEPS, Math.max(MIN_EDGE_STEPS, Math.ceil(size / EDGE_STEP)));
-  const profile = textEdgeProfile(edge, size, height, steps);
   // The slabs are made standing on the plane with the outline's z as y, then turned up: a
   // quarter turn about x takes (x, y, z) to (x, -z, y), so a slab from height a to b is placed from -b to -a.
   const slab = (footprint: CrossSection, from: number, to: number) => keep(keep(runtime.Manifold.extrude(footprint, to - from)).translate([0, 0, -to]));
   // Shallow to deep first, so the first inset that leaves nothing spares every deeper one.
-  insetsShallowFirst(profile).forEach(sectionAt);
+  insetsShallowFirst(steps).forEach(sectionAt);
   const slabs: InstanceType<ManifoldToplevel["Manifold"]>[] = [];
-  for (let step = 1; step < profile.length; step += 1) {
-    const from = profile[step - 1];
-    const to = profile[step];
-    if (to.height - from.height <= 1e-6) continue;
-    const footprint = sectionAt(Math.max(from.inset, to.inset));
-    if (footprint) slabs.push(slab(footprint, from.height, to.height));
+  for (const { from, to, inset } of steps) {
+    const footprint = sectionAt(inset);
+    if (footprint) slabs.push(slab(footprint, from, to));
   }
   if (!slabs.length) return null;
   const body = keep(keep(runtime.Manifold.union(slabs)).rotate([90, 0, 0]));
