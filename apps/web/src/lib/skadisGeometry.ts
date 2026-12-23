@@ -1761,8 +1761,9 @@ export function skadisNotches(options: SkadisGeometryOptions): SkadisNotch[] {
   const plan = skadisPartPlan(options);
   if (plan.part !== "bin" && plan.part !== "cup") return [];
   const { width, height, wall, back, holder, plateBack, corner, floor } = plan;
-  const label = skadisHasLabel(options);
-  const reach = label ? skadisLabelPlan(options).reach : 0;
+  const sized = skadisRaised(options, plan);
+  const label = skadisHasLabel(sized);
+  const reach = label ? skadisLabelPlan(sized).reach : 0;
   const deepest = Math.min(normalizeSkadisNotchDepth(options.skadisNotchDepth), height - Math.max(floor, 0) - 1);
   if (deepest < MIN_SKADIS_NOTCH_DEPTH) return [];
   const notches: SkadisNotch[] = [];
@@ -1847,7 +1848,8 @@ export function skadisDividerPlan(options: SkadisDividerOptions): SkadisDividerP
   if (nx === 0 && nz === 0) return null;
   const { width, height, wall, back, plateBack, corner } = plan;
   const floor = Math.max(plan.floor, 0);
-  const face = plan.front - (skadisHasLabel(options) ? skadisLabelPlan(options).reach : 0);
+  const sized = skadisRaised(options, plan);
+  const face = plan.front - (skadisHasLabel(sized) ? skadisLabelPlan(sized).reach : 0);
   const thickness = normalizeSkadisDividerThickness(options.skadisDividerThickness);
   let x0 = -width / 2 + wall;
   let x1 = width / 2 - wall;
@@ -1980,6 +1982,14 @@ export function skadisFixedSize(shape: Pick<WorkplaneShape, "skadisPart" | "widt
   if (part === "tClipSeat") return { width: T_CLIP_SEAT_DIAMETER, height: T_CLIP_SEAT_DIAMETER, depth: T_CLIP_SEAT_THICKNESS };
   if (part === "snapPeg") return snapPegSize(shape);
   return null;
+}
+
+/**
+ * With the snap lock, the settings with the size the part is raised to: whether a label holder fits goes by that size, as
+ * in the plan's depth, also when the shape has not been raised yet. Without the lock they stay as they are.
+ */
+function skadisRaised<T extends Partial<Pick<WorkplaneShape, "width" | "height">>>(options: T, plan: { snapLock: boolean; width: number; height: number }): T {
+  return plan.snapLock ? { ...options, width: plan.width, height: plan.height } : options;
 }
 
 /** The parts' fields, held inside their ranges, and where their back lies. */
@@ -2479,7 +2489,8 @@ function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptio
   if (plan.part === "bin") {
     // A box open at the top, its back flat against the board and its front corners rounded. With a label holder its
     // front wall stands back by the pocket, so that the pocket stays within the depth.
-    const label = skadisHasLabel(options) ? skadisLabelPlan(options) : null;
+    const sized = skadisRaised(options, plan);
+    const label = skadisHasLabel(sized) ? skadisLabelPlan(sized) : null;
     const face = front - (label?.reach ?? 0);
     const outline = roundedRectangle(-width / 2, plateBack, width / 2, face, [0, 0, corner, corner]);
     let body = standing(outline, 0, height);

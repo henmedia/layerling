@@ -248,6 +248,15 @@ describe("the snap lock on the Nordic Box and Cup (Discussion #2921)", () => {
     expect(skadisHolderDepth(made.depth!, made.skadisClearance)).toBeCloseTo(8.6, 9);
   }, 30_000);
 
+  it("called with sizes below the least agrees with itself: label holder, notches and dividers go by the raised size", () => {
+    const raw = part("bin", { width: 60, height: 9, holder: 5, skadisLabel: true, skadisNotchFront: true, skadisDividersX: 1 });
+    const whole = canonicalizeShape({ kind: "skadis", id: "p", x: 0, z: 0, elevation: 0, ...raw } as unknown as WorkplaneShape) as SkadisGeometryOptions & WorkplaneShape;
+    expect(skadisNotches(raw)).toEqual(skadisNotches(whole));
+    expect(skadisDividerPlan(raw)).toEqual(skadisDividerPlan(whole));
+    const [a, b] = [raw, whole].map((options) => solid(createSkadisGeometry(options)));
+    expect(a.volume()).toBeCloseTo(b.volume(), 3);
+  });
+
   it("keeps the wall as thick round the front corners as beside them", () => {
     // The thicker back shortens the room, which held its corners to a smaller radius than the wall's and thinned the wall there.
     for (const holder of [6, 8, 11, 18]) for (const skadisDividersZ of [undefined, 1]) for (const skadisDividerInsert of [undefined, true]) {
