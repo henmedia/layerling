@@ -407,8 +407,8 @@ export function packCustomShapesBackup(shapes: CustomShapeBackupItem[], folders:
   return entries;
 }
 
-/** The custom shapes of this browser as entries for a backup ZIP. */
-export async function customShapesBackupEntries(unreadable: string[] = []): Promise<BackupEntry[]> {
+/** The custom shapes of this browser as entries for a backup ZIP; `leftOut` gets those that could not be read, one by one. */
+export async function customShapesBackupEntries(unreadable: string[] = [], leftOut?: Array<{ id: string; name: string }>): Promise<BackupEntry[]> {
   const list = await listMyShapes();
   if (list.length === 0) return [];
   const folders = await listMyShapeFolders();
@@ -422,6 +422,7 @@ export async function customShapesBackupEntries(unreadable: string[] = []): Prom
       // One missing or unreadable package must not drop every other custom shape from a full or hourly backup; its name
       // goes to the caller, who says what is missing.
       unreadable.push(shape.name);
+      leftOut?.push({ id: shape.id, name: shape.name });
       continue;
     }
     shapes.push({ bytes, name: shape.name, createdAt: shape.createdAt, thumbnail: usableThumbnail(shape.thumbnail), bodyCount: shape.bodyCount, fingerprint: shape.fingerprint, folder: folderPath(shape.folderId) });
