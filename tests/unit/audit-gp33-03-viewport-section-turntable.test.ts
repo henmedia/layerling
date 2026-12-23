@@ -30,11 +30,21 @@ describe("Audit gp33-03: WorkplaneViewport section view and turntable guards", (
     expect(body).toContain("editorEditKeysHeld()");
   });
 
-  it("syncs View section clipping synchronously when layerlingCaptureView switches face", () => {
-    const captureBody = windowAfter('window.layerlingCaptureView = (face = "current") => {', "return centredPicture(");
-    expect(captureBody).toContain('if (face !== "current") syncViewSectionNowRef.current();');
+  it("turns the View cut before layerlingCaptureView draws, and waits for the cut face of the turned plane", () => {
+    const captureBody = windowAfter('window.layerlingCaptureView = (face = "current") => {', "/*\n     * Ein sauberes Bild");
+    expect(captureBody).toContain("const faceToCome = syncViewSectionNowRef.current();");
+    expect(captureBody).toContain("return faceToCome ? faceToCome.then(draw) : draw();");
     const syncBody = windowAfter("syncViewSectionNowRef.current = () => {", "const handleSelectSectionOrientation = useCallback(");
     expect(syncBody).toContain("syncSectionClippingState(next);");
+    expect(syncBody).toContain("runner.request({");
+    expect(syncBody).toContain("sectionCapFrameRef.current !== next.frame");
+  });
+
+  it("follows the view by one rule in the frame and in the picture, and writes no ref from a state updater", () => {
+    const follow = windowAfter("const follow = () => {", "const onChange = () => {");
+    expect(follow).toContain("sectionTurnedWithViewRef.current()");
+    const toggle = windowAfter("const handleToggleSectionEnabled = useCallback(", "const handleSelectSectionAxis = useCallback(");
+    expect(toggle).not.toContain("sectionSettingsRef.current =");
   });
 
   it("only locks sectionFineDraggingRef on actual SLIDER_KEYS keydown, not [ ] or Shift", () => {

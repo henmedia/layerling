@@ -564,6 +564,8 @@ type WorkplaneViewportProps = {
   /** The bodies of the cut with their colours, to fill the cut face of the section view (#516). */
   onSectionBodies?: (axis: SectionPlaneAxis, offset: number, frame: SectionFrame | null) => Promise<SectionBody[]>;
 };
+/** How long a captured picture waits for the cut face of the section view, in ms. */
+const SECTION_FACE_WAIT_MS = 10_000;
 /** Keys a focused slider moves itself with; every other key may still reach the view. */
 const SLIDER_KEYS: ReadonlySet<string> = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown"]);
 
@@ -2920,7 +2922,8 @@ export function WorkplaneViewport({
   const [sectionSettings, setSectionSettings] = useState<SectionPlaneSettings>(DEFAULT_SECTION_SETTINGS);
   const sectionSettingsRef = useRef(sectionSettings);
   sectionSettingsRef.current = sectionSettings;
-  const syncViewSectionNowRef = useRef<() => void>(() => {});
+  /** Turns the cut on the view with a view just turned; a promise while its cut face is still to come. */
+  const syncViewSectionNowRef = useRef<() => Promise<void> | null>(() => null);
   // How the cut face looks (#446) is the person's choice, kept in this browser for every design;
   // read after mounting, so the page drawn on the server and the first one in the browser agree.
   const [sectionCutFace, setSectionCutFace] = useState<SectionCutFace>("hatch");
@@ -4675,13 +4678,15 @@ export function WorkplaneViewport({
   type SectionCapWish = { axis: SectionPlaneAxis; offset: number; frame: SectionFrame | null; shapes: typeof shapes; cutFace: SectionCutFace };
   const sectionBodiesRef = useRef(onSectionBodies);
   sectionBodiesRef.current = onSectionBodies;
+  /** The frame of the plane the last round was cut for, whatever came of it. */
+  const sectionCapFrameRef = useRef<SectionFrame | null>(null);
   const sectionCapRunnerRef = useRef<LatestRunner<SectionCapWish> | null>(null);
   if (sectionCapRunnerRef.current === null) {
     const runner: LatestRunner<SectionCapWish> = createLatestRunner<SectionCapWish>(
       async (wish) => {
         const makeBodies = sectionBodiesRef.current;
         if (!makeBodies) return;
-        const bodies = await makeBodies(wish.axis, wish.offset, wish.frame);
+        const bodies = await makeBodies(wish.axis, wish.offset, wish.frame).finally(() => { sectionCapFrameRef.current = wish.frame; });
         const current = threeRef.current;
         const now = runner.wanted();
         // The face of a design that has changed since, or of a section that is off, is not shown.
@@ -5264,12 +5269,13 @@ export function WorkplaneViewport({
       syncViewCube(state, viewCubeRef.current);
       fitCameraDepthRange(state.camera, state.controls.target, cameraSceneSpanOf(state));
       state.camera.updateMatrixWorld();
-      if (face !== "current") syncViewSectionNowRef.current();
-      return centredPicture(() => withColorPreviewSuspended(state, () => {
+      const draw = () => centredPicture(() => withColorPreviewSuspended(state, () => {
         state.camera.updateMatrixWorld();
         renderFrame(state);
         return state.renderer.domElement.toDataURL("image/png");
       }));
+      const faceToCome = syncViewSectionNowRef.current();
+      return faceToCome ? faceToCome.then(draw) : draw();
     };
     /*
      * Ein sauberes Bild der Ansicht, wie man es in einen Forenbeitrag stellt:
@@ -12048,7 +12054,6 @@ export function WorkplaneViewport({
       } else if (enabled && prev.orientation === "view" && prev.followView !== false && prev.moveWithCamera !== true && prev.frame && liveFrame && liveFrame !== prev.frame) {
         next.offset = sectionOffsetInFrame(prev.axis, prev.offset, prev.frame, liveFrame);
       }
-      sectionSettingsRef.current = next;
       return next;
     });
   }, []);
@@ -12108,19 +12113,40 @@ export function WorkplaneViewport({
   };
   const sectionFrameForOrientationRef = useRef(sectionFrameForOrientation);
   sectionFrameForOrientationRef.current = sectionFrameForOrientation;
-  syncViewSectionNowRef.current = () => {
-    if (layerViewOpenRef.current) return;
+  /** The cut on the view as the view is now; null while it need not change. */
+  const sectionTurnedWithView = (): SectionPlaneSettings | null => {
     const prev = sectionSettingsRef.current;
-    if (!prev.enabled || prev.orientation !== "view" || prev.followView === false) return;
-    const frame = sectionFrameForOrientationRef.current("view", prev.moveWithCamera === true);
-    if (!frame) return;
-    const offset = prev.moveWithCamera === true || !prev.frame
-      ? prev.offset
-      : sectionOffsetInFrame(prev.axis, prev.offset, prev.frame, frame);
-    const next = { ...prev, frame, offset };
+    if (!prev.enabled || prev.orientation !== "view" || prev.followView === false) return null;
+    const frame = sectionFrameForOrientationRef.current("view");
+    if (!frame) return null;
+    const before = prev.frame;
+    const apart = (a: { x: number; y: number; z: number }, b: { x: number; y: number; z: number }) => Math.abs(a.x - b.x) > 1e-7 || Math.abs(a.y - b.y) > 1e-7 || Math.abs(a.z - b.z) > 1e-7;
+    const turned = !before || apart(before.xAxis, frame.xAxis) || apart(before.yAxis, frame.yAxis) || apart(before.zAxis, frame.zAxis);
+    // Moving with the camera the cut keeps its distance in front of it, through zooming and panning as well: only a
+    // camera that has not moved at all leaves it alone.
+    if (prev.moveWithCamera === true) return turned || apart(before!.origin, frame.origin) ? { ...prev, frame } : null;
+    // The controls report every zoom and pan step too. Those leave the plane where it is: with the axes as they
+    // were, the frame and offset kept already say the same plane, and the whole viewport need not draw again.
+    if (!turned) return null;
+    return { ...prev, frame, offset: before ? sectionOffsetInFrame(prev.axis, prev.offset, before, frame) : prev.offset };
+  };
+  const sectionTurnedWithViewRef = useRef(sectionTurnedWithView);
+  sectionTurnedWithViewRef.current = sectionTurnedWithView;
+  // For a picture taken in the same breath as the view was turned, before the next frame. Its cut face is cut anew in
+  // the background: the picture waits for it, or the face of the old cut stood in the air.
+  syncViewSectionNowRef.current = () => {
+    const next = layerViewOpenRef.current ? null : sectionTurnedWithViewRef.current();
+    if (!next) return null;
     sectionSettingsRef.current = next;
     syncSectionClippingState(next);
     setSectionSettings(next);
+    const runner = sectionCapRunnerRef.current;
+    if (!runner || !sectionBodiesRef.current || sectionCutFaceRef.current === "open") return null;
+    runner.request({ axis: next.axis, offset: next.offset, frame: next.frame ?? null, shapes: shapesRef.current, cutFace: sectionCutFaceRef.current });
+    return (async () => {
+      const until = performance.now() + SECTION_FACE_WAIT_MS;
+      while (sectionCapFrameRef.current !== next.frame && performance.now() < until) await new Promise((resolve) => window.setTimeout(resolve, 15));
+    })();
   };
 
   // Choosing the workplane or the view starts across its height - parallel to the workplane, or facing the
@@ -12156,28 +12182,8 @@ export function WorkplaneViewport({
     let raf = 0;
     const follow = () => {
       raf = 0;
-      const prev = sectionSettingsRef.current;
-      if (!prev.enabled || prev.orientation !== "view" || prev.followView === false) return;
-      const frame = sectionFrameForOrientationRef.current("view");
-      if (!frame) return;
-      // Moving with the camera the cut keeps its distance in front of it, through zooming and panning as well: only a
-      // camera that has not moved at all leaves it alone.
-      if (prev.moveWithCamera === true) {
-        const at = prev.frame;
-        const moved = (a: { x: number; y: number; z: number }, b: { x: number; y: number; z: number }) => Math.abs(a.x - b.x) > 1e-7 || Math.abs(a.y - b.y) > 1e-7 || Math.abs(a.z - b.z) > 1e-7;
-        if (at && !moved(at.origin, frame.origin) && !moved(at.xAxis, frame.xAxis) && !moved(at.yAxis, frame.yAxis) && !moved(at.zAxis, frame.zAxis)) return;
-        const next = { ...prev, frame };
-        sectionSettingsRef.current = next;
-        setSectionSettings(next);
-        return;
-      }
-      // The controls report every zoom and pan step too. Those leave the plane where it is: with the axes as they
-      // were, the frame and offset kept already say the same plane, and the whole viewport need not draw again.
-      const before = prev.frame;
-      const turned = (a: { x: number; y: number; z: number }, b: { x: number; y: number; z: number }) => Math.abs(a.x - b.x) > 1e-7 || Math.abs(a.y - b.y) > 1e-7 || Math.abs(a.z - b.z) > 1e-7;
-      if (before && !turned(before.xAxis, frame.xAxis) && !turned(before.yAxis, frame.yAxis) && !turned(before.zAxis, frame.zAxis)) return;
-      const offset = prev.frame ? sectionOffsetInFrame(prev.axis, prev.offset, prev.frame, frame) : prev.offset;
-      const next = { ...prev, frame, offset };
+      const next = sectionTurnedWithViewRef.current();
+      if (!next) return;
       sectionSettingsRef.current = next;
       setSectionSettings(next);
     };
