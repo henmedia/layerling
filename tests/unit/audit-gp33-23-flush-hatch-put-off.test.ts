@@ -1,0 +1,159 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import * as THREE from "three";
+import { syncFlushHatchOverlay } from "@/components/workplane/viewportShapeObjects";
+import { buildFlushHatchMesh, collectShapeSurfaceMeshes, computeFlushHatch } from "@/lib/flushHatch";
+import type { ThreeState } from "@/components/workplane/ViewportOverlays";
+import type { WorkplaneShape } from "@/types/layerling";
+
+/*
+ * Audit gp33-23: with 300 parts selected the hatching of flush faces held up every arrow key for half a second, and
+ * duplicating them for 4 to 7 s. What takes longer than a moment is put off: gone at once, back when the hands rest.
+ */
+
+const SIDE = 14;
+
+function box(id: string, x: number, z: number) {
+  const object = new THREE.Group();
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(12, 10, 12), new THREE.MeshStandardMaterial());
+  mesh.userData.shapeSurface = true;
+  mesh.position.y = 5;
+  object.add(mesh);
+  object.position.set(x, 0, z);
+  object.updateMatrixWorld(true);
+  return { shape: { id, kind: "box", x, z, elevation: 0, width: 12, depth: 12, height: 10 } as WorkplaneShape, object };
+}
+
+/** Boxes on a grid, each overlapping its neighbours: far more pairs than are worked out at once. */
+function plateOfBoxes(side = SIDE) {
+  const records = new Map(Array.from({ length: side * side }, (_, i) => {
+    const record = box(`b${i}`, (i % side) * 10, Math.floor(i / side) * 10);
+    return [record.shape.id, record] as const;
+  }));
+  const state = {
+    flushHatchLayer: new THREE.Group(), shapeRecords: records, officialShapeLayerActive: false, sectionPlane: null, needsRender: false,
+  } as unknown as ThreeState;
+  return { state, records, ids: [...records.keys()] };
+}
+
+/** A clock on which every look at it takes this long: no machine is too fast or too slow for these tests. */
+let tick = 0;
+beforeEach(() => {
+  vi.useFakeTimers();
+  let now = 0;
+  tick = 5;
+  vi.spyOn(performance, "now").mockImplementation(() => (now += tick));
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.useRealTimers();
+});
+
+const drawn = (state: ThreeState) => {
+  const overlay = state.flushHatchLayer.children[0];
+  return overlay ? (overlay.children as THREE.Mesh[]).map((mesh) => [...(mesh.geometry.getAttribute("position").array as Float32Array)]) : null;
+};
+/** What the whole calculation in one go draws for the scene as it is now. */
+const inOneGo = (state: ThreeState, ids: string[]) => {
+  const bodies = [...state.shapeRecords].map(([id, record]) => ({ id, meshes: collectShapeSurfaceMeshes(record.object) }));
+  const overlay = buildFlushHatchMesh(computeFlushHatch(bodies, ids));
+  return overlay ? (overlay.children as THREE.Mesh[]).map((mesh) => [...(mesh.geometry.getAttribute("position").array as Float32Array)]) : null;
+};
+const moveAll = (state: ThreeState, ids: string[], x: number) => ids.forEach((id) => { state.shapeRecords.get(id)!.object.position.x += x; });
+
+describe("a long hatching of flush faces is put off (audit gp33-23)", () => {
+  it("does not hold up the key, leaves nothing in the old place and comes back the same", () => {
+    const { state, ids } = plateOfBoxes();
+    tick = 0;
+    syncFlushHatchOverlay(state, true, ids);
+    expect(drawn(state)).toEqual(inOneGo(state, ids));
+    tick = 5;
+    moveAll(state, ids.slice(0, 90), 1);
+    state.needsRender = false;
+    syncFlushHatchOverlay(state, true, ids);
+    // Taken away with the key, and drawn that way.
+    expect(drawn(state)).toBeNull();
+    expect(state.needsRender).toBe(true);
+    vi.advanceTimersByTime(150);
+    expect(drawn(state)).toBeNull();
+    state.needsRender = false;
+    vi.runAllTimers();
+    expect(drawn(state)).toEqual(inOneGo(state, ids));
+    expect(state.needsRender).toBe(true);
+  });
+
+  it("begins its rest anew with every key, and draws only the last place", () => {
+    const { state, ids } = plateOfBoxes();
+    for (let press = 0; press < 5; press += 1) {
+      moveAll(state, ids.slice(0, 90), 1);
+      syncFlushHatchOverlay(state, true, ids);
+      vi.advanceTimersByTime(150);
+      expect(drawn(state)).toBeNull();
+    }
+    vi.runAllTimers();
+    expect(drawn(state)).toEqual(inOneGo(state, ids));
+  });
+
+  it("goes on when it is asked for the same once more, instead of beginning again", () => {
+    const { state, ids } = plateOfBoxes();
+    syncFlushHatchOverlay(state, true, ids);
+    vi.advanceTimersByTime(150);
+    syncFlushHatchOverlay(state, true, ids);
+    expect(vi.getTimerCount()).toBe(1);
+    vi.advanceTimersByTime(60);
+    // The first slice came 200 ms after the change, not after the second question; the next one is due.
+    syncFlushHatchOverlay(state, true, ids);
+    expect(vi.getTimerCount()).toBe(1);
+    vi.runAllTimers();
+    expect(drawn(state)).toEqual(inOneGo(state, ids));
+  });
+
+  it("draws nothing once it is switched off, nothing is selected or the parts are gone", () => {
+    for (const stop of [
+      ({ state, ids }: ReturnType<typeof plateOfBoxes>) => syncFlushHatchOverlay(state, false, ids),
+      ({ state }: ReturnType<typeof plateOfBoxes>) => syncFlushHatchOverlay(state, true, []),
+      // The view closes: its records go without a word to the hatching.
+      ({ state }: ReturnType<typeof plateOfBoxes>) => state.shapeRecords.clear(),
+    ]) {
+      const scene = plateOfBoxes();
+      syncFlushHatchOverlay(scene.state, true, scene.ids);
+      expect(vi.getTimerCount()).toBe(1);
+      stop(scene);
+      vi.runAllTimers();
+      expect(drawn(scene.state)).toBeNull();
+      expect(vi.getTimerCount()).toBe(0);
+    }
+  });
+
+  it("takes the place of parts that moved between two slices, not the one it began with", () => {
+    const { state, ids } = plateOfBoxes();
+    syncFlushHatchOverlay(state, true, ids);
+    vi.advanceTimersByTime(215);
+    moveAll(state, ids.slice(0, 50), 3);
+    state.shapeRecords.forEach((record) => record.object.updateMatrixWorld(true));
+    vi.runAllTimers();
+    expect(drawn(state)).toEqual(inOneGo(state, ids));
+  });
+
+  it("gives way to a drag, and the drop brings it back", () => {
+    const { state, ids } = plateOfBoxes();
+    syncFlushHatchOverlay(state, true, ids);
+    moveAll(state, ids.slice(0, 90), 2);
+    syncFlushHatchOverlay(state, true, ids, true);
+    vi.runAllTimers();
+    expect(drawn(state)).toBeNull();
+    syncFlushHatchOverlay(state, true, ids);
+    vi.runAllTimers();
+    expect(drawn(state)).toEqual(inOneGo(state, ids));
+  });
+
+  it("is drawn at once with a few parts, however slow the clock", () => {
+    const { state, ids } = plateOfBoxes(3);
+    tick = 1000;
+    syncFlushHatchOverlay(state, true, [ids[4]]);
+    expect(drawn(state)).toEqual(inOneGo(state, [ids[4]]));
+    moveAll(state, [ids[4]], 1);
+    syncFlushHatchOverlay(state, true, [ids[4]]);
+    expect(drawn(state)).toEqual(inOneGo(state, [ids[4]]));
+    expect(vi.getTimerCount()).toBe(0);
+  });
+});

@@ -1079,6 +1079,21 @@ export function computeFlushHatch(
   selectedIds: readonly string[],
   options: FlushHatchOptions = {},
 ): FlushHatchResult {
+  const run = flushHatchSteps(bodies, selectedIds, options);
+  let step = run.next();
+  while (!step.done) step = run.next();
+  return step.value;
+}
+
+/**
+ * The same, one pair of bodies at a time, so that a long hatching can be worked out bit by bit (gp33-23). The bodies must
+ * stay as they are until it is through.
+ */
+export function* flushHatchSteps(
+  bodies: readonly FlushHatchBodyInput[],
+  selectedIds: readonly string[],
+  options: FlushHatchOptions = {},
+): Generator<void, FlushHatchResult, void> {
   const mode = options.mode ?? "selected";
   const maxTrianglesPerBody = options.maxTrianglesPerBody ?? FLUSH_HATCH_MAX_TRIANGLES_PER_BODY;
   const minDistTol = options.minDistanceTolerance ?? FLUSH_HATCH_MIN_DISTANCE_TOLERANCE;
@@ -1180,6 +1195,7 @@ export function computeFlushHatch(
 
   const planeCache = options.planeCache;
   for (let p = 0; p < pairs.length; p += 1) {
+    if (p > 0) yield;
     const [entryA, entryB, distTol] = pairs[p];
     if (!entryA.prepared.planes) {
       // Each body's planes use its own tolerance (gp24-01), so the cache key is that tolerance, not the pair's.
