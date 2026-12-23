@@ -59,15 +59,24 @@ export function releaseControlForView(view: Element, pressed: EventTarget | null
 }
 
 /**
- * On mousedown, for what lies around a field in the view (the tape's lengths, a note's card): a press on a label or the
- * bare card goes on with the typing. The browser moves the focus to the page with it otherwise, which applies the number
- * and gives the next letters to the editor's shortcuts. What takes a press itself, and text to be marked, keep it.
+ * On mousedown, for what lies around a field in the view (the tape's lengths, a note's or point's card, the angle): a
+ * press on the bare card goes on with the typing. The browser moves the focus to the page with it otherwise, which
+ * applies the number and gives the next letters to the editor's shortcuts. What takes a press itself, and text to be
+ * marked, keep it.
  */
 export function keepTypingOnPress(event: { currentTarget: Element; target: EventTarget; preventDefault: () => void }) {
-  const active = event.currentTarget.ownerDocument.activeElement;
-  if (!isTypingTarget(active) || isNonTextControl(active) || !event.currentTarget.contains(active)) return;
-  if (event.target instanceof Element && event.target.closest("a, button, input, select, textarea, .note-reply")) return;
+  const { currentTarget: around, target: pressed } = event;
+  const active = around.ownerDocument.activeElement;
+  if (!isTypingTarget(active) || isNonTextControl(active) || !around.contains(active)) return;
+  // React also hands on a press in a window that is drawn elsewhere on the page.
+  if (!(pressed instanceof Element) || !around.contains(pressed)) return;
+  if (pressed.closest("a, button, input, select, textarea, .note-reply")) return;
+  // A label passes a click on to its field only while no text is marked, and a kept field has its text marked still: a
+  // tick's label keeps its press, and the number of a label takes the focus here.
+  const field = pressed.closest("label")?.control ?? null;
+  if (isNonTextControl(field)) return;
   event.preventDefault();
+  if (field && field !== active && around.contains(field)) field.focus();
 }
 
 /**

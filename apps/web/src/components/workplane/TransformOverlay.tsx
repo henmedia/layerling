@@ -47,6 +47,7 @@ export {
 import { sizeDimensionAxis } from "@/lib/dimensionAxisColors";
 import { pinShiftPx, type PinnedSizeAxis } from "@/lib/pinnedSizes";
 import { selectWholeValue } from "@/lib/numberField";
+import { keepTypingOnPress } from "@/lib/blurActiveTextField";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { dragButtonBit, dragButtonReleased } from "@/lib/cameraMouseButtons";
 import { editorKeysHeld, isTypingTarget } from "@/lib/editorKeyTargets";
@@ -572,12 +573,16 @@ export function TransformOverlay({
         />
       ))}
       {editingRotation ? (
-        <label className="rotation-edit" style={{ "--overlay-x": `${editingRotation.x}px`, "--overlay-y": `${editingRotation.y}px` } as CSSProperties}>
+        <label
+          className="rotation-edit"
+          style={{ "--overlay-x": `${editingRotation.x}px`, "--overlay-y": `${editingRotation.y}px` } as CSSProperties}
+          onPointerDown={(event) => event.stopPropagation()}
+          onMouseDown={keepTypingOnPress}
+        >
           <input
             value={editingRotation.value}
             autoFocus
             inputMode="text"
-            onPointerDown={(event) => event.stopPropagation()}
             onFocus={(event) => selectWholeValue(event.currentTarget)}
             onChange={(event) => onEditingRotationChange(event.target.value)}
             onBlur={onCommitRotationEdit}

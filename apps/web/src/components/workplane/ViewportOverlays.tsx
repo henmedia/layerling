@@ -1498,6 +1498,7 @@ export function NoteOverlay({
                 className="note-card point-card guide-line-card"
                 style={{ transform: `translate(${offset.x}px, ${offset.y}px)` }}
                 onPointerDown={(event) => event.stopPropagation()}
+                onMouseDown={keepTypingOnPress}
               >
                 <strong
                   className="point-card-handle"
@@ -1560,6 +1561,7 @@ export function NoteOverlay({
                 className="note-card point-card"
                 style={{ transform: `translate(${offset.x}px, ${offset.y}px)` }}
                 onPointerDown={(event) => event.stopPropagation()}
+                onMouseDown={keepTypingOnPress}
               >
                 <strong
                   className="point-card-handle"
