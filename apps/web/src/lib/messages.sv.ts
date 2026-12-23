@@ -7918,6 +7918,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "error.finishBeforeHistory": "Slutför den pågående åtgärden innan du öppnar historikvyn.",
   "crash.title": "layerling råkade ut för ett fel",
   "crash.description": "Den här vyn kunde inte visas. De designer som lagras i din webbläsare raderas inte av detta.",
+  "crash.programFile": "En del av layerling kunde inte läsas in, troligen för att anslutningen bröts. De designer som lagras i din webbläsare raderas inte av detta. Kontrollera anslutningen, gå tillbaka till startsidan och öppna designen igen. Hjälper inte det, ladda om sidan.",
   "crash.details": "Felmeddelande",
   "crash.backupMissing": "Det finns inget sparat tillstånd av den här designen i webbläsaren ännu.",
   "crash.backupUnanswered": "Webbläsarens lagring svarade inte. Försök igen om en stund, eller stäng andra layerling-flikar först.",

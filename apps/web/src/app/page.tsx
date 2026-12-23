@@ -97,7 +97,7 @@ import { UpdatePreview } from "@/components/UpdatePreview";
 import { useWhatsNew } from "@/lib/useWhatsNew";
 import { useAnnouncements } from "@/lib/useAnnouncements";
 import { TabPresenceNotice } from "@/components/TabPresenceNotice";
-import { reloadableComponent } from "@/lib/lazyPanel";
+import { lazyPanel, reloadableComponent } from "@/lib/lazyPanel";
 import { SafeModeErrorBoundary } from "@/components/SafeModeErrorBoundary";
 import { duplicateName, type DuplicateNamePatterns } from "@/lib/duplicateName";
 import { findNewerRevision, openProjectShapesDatabase, PROJECT_SHAPE_RESOURCES_STORE_NAME, PROJECT_SHAPES_STORE_NAME } from "@/lib/projectShapesDb";
@@ -577,12 +577,13 @@ function designContentFingerprint(entry: { shapes: WorkplaneShape[]; history?: P
 
 // Windows that open on a click come when they are first opened, not with the start page: the settings alone
 // brought the workspace settings' window with every shape's defaults, the colour picker and the kernel's types.
-const StartPageSettings = dynamic(() => import("@/components/StartPageSettings").then((mod) => mod.StartPageSettings), { ssr: false });
-const FileBackupsDialog = dynamic(() => import("@/components/FileBackupsDialog").then((mod) => mod.FileBackupsDialog), { ssr: false });
-const BackupDiffersDialog = dynamic(() => import("@/components/BackupDiffersDialog").then((mod) => mod.BackupDiffersDialog), { ssr: false });
-const BackupLostDialog = dynamic(() => import("@/components/BackupLostDialog").then((mod) => mod.BackupLostDialog), { ssr: false });
-const DesignDetailsDialog = dynamic(() => import("@/components/DesignDetailsDialog").then((mod) => mod.DesignDetailsDialog), { ssr: false });
-const NewerDesignDialog = dynamic(() => import("@/components/NewerDesignDialog").then((mod) => mod.NewerDesignDialog), { ssr: false });
+// One whose file is lost on the way is asked for again, and says so when that fails too; the start page stays.
+const StartPageSettings = lazyPanel(() => import("@/components/StartPageSettings").then((mod) => mod.StartPageSettings));
+const FileBackupsDialog = lazyPanel(() => import("@/components/FileBackupsDialog").then((mod) => mod.FileBackupsDialog));
+const BackupDiffersDialog = lazyPanel(() => import("@/components/BackupDiffersDialog").then((mod) => mod.BackupDiffersDialog), undefined, ({ onAnswer }) => onAnswer("skip"));
+const BackupLostDialog = lazyPanel(() => import("@/components/BackupLostDialog").then((mod) => mod.BackupLostDialog), undefined, ({ onAnswer }) => onAnswer(false));
+const DesignDetailsDialog = lazyPanel(() => import("@/components/DesignDetailsDialog").then((mod) => mod.DesignDetailsDialog));
+const NewerDesignDialog = lazyPanel(() => import("@/components/NewerDesignDialog").then((mod) => mod.NewerDesignDialog));
 
 /** Coarsening over-fine CAD meshes of a design that is opened: only asked for where a design is read from a file. */
 async function relieveOverFineCadMeshes<T extends { shapes: WorkplaneShape[]; history?: EditorHistoryEntry[] }>(project: T, remesh: RemeshCadBrep) {

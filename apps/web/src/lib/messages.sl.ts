@@ -7310,6 +7310,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.offInFastMode": "Izklopljeno v hitrem načinu",
   "crash.title": "Layerling je naletel na napako",
   "crash.description": "Tega pogleda ni bilo mogoče prikazati. Projekti, shranjeni v brskalniku, se zaradi tega ne izbrišejo.",
+  "crash.programFile": "Dela programa layerling ni bilo mogoče naložiti, najverjetneje zato, ker je bila povezava prekinjena. Projekti, shranjeni v brskalniku, se zaradi tega ne izbrišejo. Preveri povezavo, vrni se na pregled in znova odpri projekt. Če to ne pomaga, znova naloži stran.",
   "crash.details": "Sporočilo o napaki",
   "crash.backupMissing": "Za ta projekt v brskalniku še ni shranjenega stanja.",
   "crash.backupUnanswered": "Shramba brskalnika se ni odzvala. Poskusi znova čez trenutek ali najprej zapri druge zavihke layerling.",

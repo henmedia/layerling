@@ -7845,6 +7845,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "error.finishBeforeHistory": "Beende erst die laufende Aktion, bevor du die Verlaufsansicht öffnest.",
   "crash.title": "layerling ist auf einen Fehler gestoßen",
   "crash.description": "Diese Ansicht ließ sich nicht darstellen. Deine im Browser gespeicherten Entwürfe werden dadurch nicht gelöscht.",
+  "crash.programFile": "Ein Teil von layerling ließ sich nicht laden, wahrscheinlich weil die Verbindung unterbrochen war. Deine im Browser gespeicherten Entwürfe werden dadurch nicht gelöscht. Prüfe die Verbindung, geh zurück zur Übersicht und öffne den Entwurf noch einmal. Hilft das nicht, lade die Seite neu.",
   "crash.details": "Fehlermeldung",
   "crash.backupMissing": "Für diesen Entwurf ist im Browser noch kein gespeicherter Stand vorhanden.",
   "crash.backupUnanswered": "Der Browserspeicher hat nicht geantwortet. Versuche es gleich noch einmal oder schließe zuerst andere layerling-Tabs.",

@@ -7828,6 +7828,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "error.finishBeforeHistory": "Az előzménynézet megnyitása előtt fejezd be az aktuális műveletet.",
   "crash.title": "A layerling hibába ütközött",
   "crash.description": "Ezt a nézetet nem sikerült megjeleníteni. A böngésződben tárolt tervek emiatt nem törlődnek.",
+  "crash.programFile": "A layerling egyik részét nem sikerült betölteni, valószínűleg azért, mert megszakadt a kapcsolat. A böngésződben tárolt tervek emiatt nem törlődnek. Ellenőrizd a kapcsolatot, menj vissza az áttekintéshez, és nyisd meg újra a tervet. Ha ez nem segít, töltsd újra az oldalt.",
   "crash.details": "Hibaüzenet",
   "crash.backupMissing": "Ennek a tervnek még nincs mentett állapota a böngészőben.",
   "crash.backupUnanswered": "A böngésző tárhelye nem válaszolt. Próbáld újra egy kicsit később, vagy előbb zárd be a többi layerling lapot.",

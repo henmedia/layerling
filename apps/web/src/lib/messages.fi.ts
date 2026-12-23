@@ -7822,6 +7822,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "error.finishBeforeHistory": "Viimeistele nykyinen toiminto ennen historianäkymän avaamista.",
   "crash.title": "layerling kohtasi virheen",
   "crash.description": "Tätä näkymää ei voitu näyttää. Selaimeesi tallennettuja suunnitelmia ei poisteta tämän vuoksi.",
+  "crash.programFile": "Yhtä layerlingin osaa ei voitu ladata, luultavasti koska yhteys katkesi. Selaimeesi tallennettuja suunnitelmia ei poisteta tämän vuoksi. Tarkista yhteys, palaa yleiskatsaukseen ja avaa suunnitelma uudelleen. Jos se ei auta, lataa sivu uudelleen.",
   "crash.details": "Virheilmoitus",
   "crash.backupMissing": "Tästä suunnitelmasta ei ole vielä tallennettua tilaa selaimessa.",
   "crash.backupUnanswered": "Selaimen tallennustila ei vastannut. Yritä hetken kuluttua uudelleen tai sulje ensin muut layerling-välilehdet.",

@@ -7822,6 +7822,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "error.finishBeforeHistory": "Selesaikan tindakan semasa sebelum membuka paparan sejarah.",
   "crash.title": "Layerling mengalami ralat",
   "crash.description": "Paparan ini tidak dapat ditunjukkan. Reka bentuk yang disimpan dalam pelayar anda tidak dipadamkan.",
+  "crash.programFile": "Sebahagian layerling tidak dapat dimuatkan, kemungkinan besar kerana sambungan terputus. Reka bentuk yang disimpan dalam pelayar anda tidak dipadamkan. Semak sambungan, kembali ke Gambaran Keseluruhan dan buka semula reka bentuk itu. Jika itu tidak membantu, muat semula halaman.",
   "crash.details": "Mesej ralat",
   "crash.backupMissing": "Belum ada keadaan reka bentuk ini yang disimpan dalam pelayar.",
   "crash.backupUnanswered": "Storan pelayar tidak memberi respons. Cuba lagi sebentar lagi, atau tutup tab layerling yang lain dahulu.",

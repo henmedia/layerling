@@ -7830,6 +7830,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "error.finishBeforeHistory": "履歴表示を開く前に、今の操作を完了してください。",
   "crash.title": "layerlingでエラーが起きました",
   "crash.description": "この画面を表示できませんでした。ブラウザーに保存されたデザインは、これで消えることはありません。",
+  "crash.programFile": "layerling の一部を読み込めませんでした。接続が途切れたためと思われます。ブラウザーに保存されたデザインは、これで消えることはありません。接続を確認し、ホームにもどって、デザインをもう一度開いてください。それでも直らないときは、ページを再読みこみしてください。",
   "crash.details": "エラーメッセージ",
   "crash.backupMissing": "このデザインの保存された状態は、まだブラウザーにありません。",
   "crash.backupUnanswered": "ブラウザーのストレージから応答がありませんでした。少し待ってからもう一度お試しいただくか、ほかの layerling のタブを先に閉じてください。",

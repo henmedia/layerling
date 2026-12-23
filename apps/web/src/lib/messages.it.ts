@@ -7904,6 +7904,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "error.finishBeforeHistory": "Termina l'azione corrente prima di aprire la vista della cronologia.",
   "crash.title": "Si è verificato un errore in layerling",
   "crash.description": "Impossibile visualizzare questa schermata. I progetti salvati nel browser non vengono eliminati.",
+  "crash.programFile": "Non è stato possibile caricare una parte di layerling, probabilmente perché la connessione si è interrotta. I progetti salvati nel browser non vengono eliminati. Controlla la connessione, torna alla panoramica e apri di nuovo il progetto. Se non basta, ricarica la pagina.",
   "crash.details": "Messaggio di errore",
   "crash.backupMissing": "Non è ancora presente nel browser uno stato salvato di questo progetto.",
   "crash.backupUnanswered": "L'archiviazione del browser non ha risposto. Riprova tra un momento o chiudi prima le altre schede di layerling.",

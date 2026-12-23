@@ -7830,6 +7830,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "error.finishBeforeHistory": "请先完成当前操作，再打开历史记录视图。",
   "crash.title": "layerling 遇到错误",
   "crash.description": "无法显示此视图。浏览器中保存的设计不会因此被删除。",
+  "crash.programFile": "无法加载 layerling 的一部分，很可能是因为网络连接中断。浏览器中保存的设计不会因此被删除。请检查网络连接，返回起始页，然后再次打开该设计。如果仍然不行，请重新加载页面。",
   "crash.details": "错误信息",
   "crash.backupMissing": "浏览器中尚无可保存的设计状态。",
   "crash.backupUnanswered": "浏览器存储没有响应。请稍后再试，或先关闭其他 layerling 标签页。",

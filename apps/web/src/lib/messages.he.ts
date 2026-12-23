@@ -8004,6 +8004,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "error.finishBeforeHistory": "יש לסיים את הפעולה הנוכחית לפני פתיחת תצוגת ההיסטוריה.",
   "crash.title": "layerling נתקל בשגיאה",
   "crash.description": "לא ניתן היה להציג את התצוגה הזו. העיצובים שנשמרו בדפדפן לא נמחקים בגלל זה.",
+  "crash.programFile": "לא ניתן היה לטעון חלק של layerling, כנראה מפני שהחיבור נותק. העיצובים שנשמרו בדפדפן לא נמחקים בגלל זה. בדקו את החיבור, חזרו לסקירה ופתחו את העיצוב שוב. אם זה לא עוזר, טענו את הדף מחדש.",
   "crash.details": "הודעת שגיאה",
   "crash.backupMissing": "אין עדיין מצב שמור של העיצוב הזה בדפדפן.",
   "crash.backupUnanswered": "אחסון הדפדפן לא הגיב. יש לנסות שוב בעוד רגע, או לסגור קודם כרטיסיות layerling אחרות.",

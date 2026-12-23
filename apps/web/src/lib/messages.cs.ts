@@ -7991,6 +7991,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "error.finishBeforeHistory": "Před otevřením historie dokončete aktuální akci.",
   "crash.title": "V layerlingu došlo k chybě",
   "crash.description": "Tento pohled nelze zobrazit. Projekty uložené v prohlížeči tím nejsou smazány.",
+  "crash.programFile": "Část layerlingu se nepodařilo načíst, nejspíš proto, že se přerušilo připojení. Projekty uložené v prohlížeči tím nejsou smazány. Zkontrolujte připojení, vraťte se do přehledu a otevřete projekt znovu. Pokud to nepomůže, načtěte stránku znovu.",
   "crash.details": "Chybová zpráva",
   "crash.backupMissing": "V prohlížeči zatím není uložený stav tohoto projektu.",
   "crash.backupUnanswered": "Úložiště prohlížeče neodpovědělo. Zkuste to znovu za chvíli, nebo nejprve zavřete ostatní karty layerling.",

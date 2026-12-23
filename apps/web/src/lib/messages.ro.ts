@@ -8020,6 +8020,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "error.finishBeforeHistory": "Termină acțiunea curentă înainte de a deschide vederea istoricului.",
   "crash.title": "layerling a întâmpinat o eroare",
   "crash.description": "Această vedere nu a putut fi afișată. Proiectele salvate în browser nu sunt șterse din această cauză.",
+  "crash.programFile": "O parte din layerling nu a putut fi încărcată, probabil pentru că s-a întrerupt conexiunea. Proiectele salvate în browser nu sunt șterse din această cauză. Verifică conexiunea, întoarce-te la Prezentare generală și deschide proiectul din nou. Dacă nu ajută, reîncarcă pagina.",
   "crash.details": "Mesajul de eroare",
   "crash.backupMissing": "Nu există încă nicio stare salvată a acestui proiect în browser.",
   "crash.backupUnanswered": "Stocarea browserului nu a răspuns. Încearcă din nou peste câteva momente sau închide mai întâi celelalte file layerling.",

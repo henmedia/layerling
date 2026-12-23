@@ -4,6 +4,7 @@ import { Component, useRef, useState, type ErrorInfo, type ReactNode } from "rea
 import { AlertTriangle, Download, Home, PlusCircle } from "lucide-react";
 import { guideHref } from "@/lib/guideLinks";
 import { getLanguage, t } from "@/lib/i18n";
+import { looksLikeMissingProgramFile } from "@/lib/newVersionWatch";
 import { PROJECT_SHAPES_DB_NAME } from "@/lib/storageMigration";
 import { useModalDialog } from "@/lib/useModalDialog";
 import { useMovablePanel } from "@/lib/useMovablePanel";
@@ -115,13 +116,15 @@ export type SafeModeScreenProps = {
  * What shows instead of a blank page when something breaks: the error, a way to save the design
  * as it was last stored in the browser, and ways out. Like every window in layerling it can be
  * moved by its title bar. When the browser gave the 3D view no WebGL context, it says so and lists
- * what helps on the computer, and leaves out "Start a new design", which would stop the same way.
+ * what helps on the computer, and leaves out "Start a new design", which would stop the same way. When a file of the
+ * program did not arrive, it names the connection.
  */
 export function SafeModeScreen({ error, projectId, projectName, onGoToDashboard, onNewEmptyProject }: SafeModeScreenProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const movable = useMovablePanel<HTMLDivElement>("layerling.safeModePosition", { floatingStyle: { position: "absolute", margin: 0 } });
   const [backup, setBackup] = useState<"idle" | "busy" | "missing" | "unanswered">("idle");
   const noWebGL = isWebGLContextError(error);
+  const programFileLost = !noWebGL && error !== null && looksLikeMissingProgramFile(`${error.name} ${error.message}`);
   useModalDialog(dialogRef, { focusOnOpen: movable.panelRef });
 
   const downloadBackup = async () => {
@@ -155,7 +158,7 @@ export function SafeModeScreen({ error, projectId, projectName, onGoToDashboard,
           <strong id="safe-mode-title"><AlertTriangle size={20} aria-hidden="true" />{t(noWebGL ? "crash.webgl.title" : "crash.title")}</strong>
         </header>
         <div className="safe-mode-body">
-          <p id="safe-mode-description">{t(noWebGL ? "crash.webgl.description" : "crash.description")}</p>
+          <p id="safe-mode-description">{t(noWebGL ? "crash.webgl.description" : programFileLost ? "crash.programFile" : "crash.description")}</p>
           {noWebGL ? (
             <div className="safe-mode-steps">
               <p>{t("crash.webgl.stepsTitle")}</p>

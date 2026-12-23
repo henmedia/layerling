@@ -7926,6 +7926,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "error.finishBeforeHistory": "Termina la acción en curso antes de abrir la vista del historial.",
   "crash.title": "layerling ha encontrado un error",
   "crash.description": "No se ha podido mostrar esta vista. Esto no borra los diseños guardados en tu navegador.",
+  "crash.programFile": "No se pudo cargar una parte de layerling, probablemente porque se interrumpió la conexión. Esto no borra los diseños guardados en tu navegador. Comprueba la conexión, vuelve a la página de inicio y abre el diseño otra vez. Si eso no ayuda, recarga la página.",
   "crash.details": "Mensaje de error",
   "crash.backupMissing": "Todavía no hay ningún estado guardado de este diseño en el navegador.",
   "crash.backupUnanswered": "El almacenamiento del navegador no respondió. Vuelve a intentarlo en un momento o cierra primero otras pestañas de layerling.",

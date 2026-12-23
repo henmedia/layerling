@@ -7822,6 +7822,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "error.finishBeforeHistory": "Geçmiş görünümünü açmadan önce geçerli işlemi bitirin.",
   "crash.title": "layerling bir hatayla karşılaştı",
   "crash.description": "Bu görünüm gösterilemedi. Tarayıcınızda kayıtlı tasarımlar bundan dolayı silinmez.",
+  "crash.programFile": "layerling'in bir bölümü yüklenemedi, büyük olasılıkla bağlantı kesildiği için. Tarayıcınızda kayıtlı tasarımlar bundan dolayı silinmez. Bağlantıyı kontrol edin, genel bakışa dönün ve tasarımı yeniden açın. Bu işe yaramazsa sayfayı yeniden yükleyin.",
   "crash.details": "Hata mesajı",
   "crash.backupMissing": "Tarayıcıda bu tasarımın henüz kayıtlı bir durumu yok.",
   "crash.backupUnanswered": "Tarayıcı depolaması yanıt vermedi. Birazdan yeniden deneyin veya önce diğer layerling sekmelerini kapatın.",

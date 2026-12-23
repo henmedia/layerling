@@ -8429,6 +8429,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "error.finishBeforeHistory": "أنهِ الإجراء الحالي قبل فتح عرض السجل.",
   "crash.title": "واجه layerling خطأً",
   "crash.description": "تعذر عرض هذه الشاشة. ولم تُحذف التصاميم المحفوظة في متصفحك بسبب ذلك.",
+  "crash.programFile": "تعذّر تحميل جزء من layerling، والأرجح أن السبب انقطاع الاتصال. ولم تُحذف التصاميم المحفوظة في متصفحك بسبب ذلك. تحقّق من الاتصال، ثم عُد إلى النظرة العامة وافتح التصميم مرة أخرى. إذا لم يُجدِ ذلك، فأعد تحميل الصفحة.",
   "crash.details": "رسالة الخطأ",
   "crash.backupMissing": "لا توجد حالة محفوظة لهذا التصميم في المتصفح بعد.",
   "crash.backupUnanswered": "لم يستجب تخزين المتصفح. حاول مرة أخرى بعد قليل، أو أغلق علامات تبويب layerling الأخرى أولًا.",

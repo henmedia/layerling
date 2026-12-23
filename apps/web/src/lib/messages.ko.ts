@@ -7822,6 +7822,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "error.finishBeforeHistory": "작업 내역 보기를 열기 전에 현재 작업을 완료하세요.",
   "crash.title": "layerling에 오류가 발생했습니다",
   "crash.description": "이 화면을 표시할 수 없습니다. 브라우저에 저장된 디자인은 이로 인해 삭제되지 않습니다.",
+  "crash.programFile": "layerling의 일부를 불러오지 못했습니다. 연결이 끊겼기 때문일 가능성이 큽니다. 브라우저에 저장된 디자인은 이로 인해 삭제되지 않습니다. 연결을 확인하고 개요로 돌아가 디자인을 다시 여세요. 그래도 안 되면 페이지를 새로고침하세요.",
   "crash.details": "오류 메시지",
   "crash.backupMissing": "이 디자인의 저장된 상태가 아직 브라우저에 없습니다.",
   "crash.backupUnanswered": "브라우저 저장소가 응답하지 않았습니다. 잠시 후 다시 시도하거나 다른 layerling 탭을 먼저 닫으세요.",

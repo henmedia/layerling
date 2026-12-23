@@ -7825,6 +7825,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "error.finishBeforeHistory": "Terminez l’action en cours avant d’ouvrir la vue historique.",
   "crash.title": "layerling a rencontré une erreur",
   "crash.description": "Cette vue n'a pas pu être affichée. Les designs stockés dans votre navigateur ne sont pas supprimés.",
+  "crash.programFile": "Une partie de layerling n'a pas pu être chargée, sans doute parce que la connexion a été interrompue. Les designs stockés dans votre navigateur ne sont pas supprimés. Vérifiez la connexion, retournez à l'aperçu et rouvrez le design. Si cela ne suffit pas, rechargez la page.",
   "crash.details": "Message d'erreur",
   "crash.backupMissing": "Il n'y a pas encore d'état enregistré de cette conception dans le navigateur.",
   "crash.backupUnanswered": "Le stockage du navigateur n'a pas répondu. Réessayez dans un instant ou fermez d'abord les autres onglets layerling.",

@@ -7822,6 +7822,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "error.finishBeforeHistory": "Conclui a ação atual antes de abrir a vista do histórico.",
   "crash.title": "Ocorreu um erro no layerling",
   "crash.description": "Não foi possível apresentar esta vista. Os projetos guardados no navegador não são eliminados por este erro.",
+  "crash.programFile": "Não foi possível carregar uma parte do layerling, provavelmente porque a ligação foi interrompida. Os projetos guardados no navegador não são eliminados por isso. Verifique a ligação, volte à vista geral e abra o projeto novamente. Se isso não ajudar, recarregue a página.",
   "crash.details": "Mensagem de erro",
   "crash.backupMissing": "Ainda não existe nenhum estado guardado deste projeto no navegador.",
   "crash.backupUnanswered": "O armazenamento do navegador não respondeu. Tenta novamente daqui a pouco ou fecha primeiro outros separadores do layerling.",

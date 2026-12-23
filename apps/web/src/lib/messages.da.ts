@@ -7498,6 +7498,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "error.finishBeforeHistory": "Afslut den aktuelle handling før du åbner historikvisningen.",
   "crash.title": "layerling løb ind i en fejl",
   "crash.description": "Denne visning kunne ikke vises. De designs der er gemt i din browser slettes ikke af dette.",
+  "crash.programFile": "En del af layerling kunne ikke indlæses, sandsynligvis fordi forbindelsen blev afbrudt. De designs, der er gemt i din browser, slettes ikke af dette. Tjek forbindelsen, gå tilbage til overblikket, og åbn designet igen. Hjælper det ikke, så genindlæs siden.",
   "crash.details": "Fejlmeddelelse",
   "crash.backupMissing": "Der er ingen gemt tilstand af dette design i browseren endnu.",
   "crash.backupUnanswered": "Browserens lager svarede ikke. Prøv igen om et øjeblik, eller luk andre layerling-faner først.",

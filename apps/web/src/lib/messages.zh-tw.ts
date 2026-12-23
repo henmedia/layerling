@@ -7830,6 +7830,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "error.finishBeforeHistory": "請先完成目前的動作，再開啟歷史記錄視圖。",
   "crash.title": "layerling 發生錯誤",
   "crash.description": "無法顯示此視圖。瀏覽器中儲存的設計不會因此被刪除。",
+  "crash.programFile": "無法載入 layerling 的一部分，很可能是因為網路連線中斷。瀏覽器中儲存的設計不會因此被刪除。請檢查網路連線，返回起始頁，然後再次開啟該設計。如果仍然不行，請重新載入頁面。",
   "crash.details": "錯誤訊息",
   "crash.backupMissing": "瀏覽器中尚無此設計的儲存狀態。",
   "crash.backupUnanswered": "瀏覽器儲存空間沒有回應。請稍後再試，或先關閉其他 layerling 分頁。",

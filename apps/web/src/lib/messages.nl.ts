@@ -7846,6 +7846,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "error.finishBeforeHistory": "Rond de huidige actie af voordat je de geschiedenisweergave opent.",
   "crash.title": "layerling liep tegen een fout aan",
   "crash.description": "Deze weergave kon niet worden getoond. De ontwerpen die in je browser zijn opgeslagen, worden hierdoor niet verwijderd.",
+  "crash.programFile": "Een deel van layerling kon niet worden geladen, waarschijnlijk omdat de verbinding werd onderbroken. De ontwerpen die in je browser zijn opgeslagen, worden hierdoor niet verwijderd. Controleer de verbinding, ga terug naar het overzicht en open het ontwerp opnieuw. Helpt dat niet, laad de pagina dan opnieuw.",
   "crash.details": "Foutmelding",
   "crash.backupMissing": "Er is nog geen opgeslagen toestand van dit ontwerp in de browser.",
   "crash.backupUnanswered": "De browseropslag reageerde niet. Probeer het zo meteen opnieuw of sluit eerst andere layerling-tabbladen.",

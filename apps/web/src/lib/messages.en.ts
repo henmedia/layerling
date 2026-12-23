@@ -7846,6 +7846,7 @@ export const MESSAGES_EN = {
   "error.finishBeforeHistory": "Finish the current action before opening the history view.",
   "crash.title": "layerling ran into an error",
   "crash.description": "This view could not be shown. The designs stored in your browser are not deleted by this.",
+  "crash.programFile": "A part of layerling could not be loaded, most likely because the connection was interrupted. The designs stored in your browser are not deleted by this. Check the connection, go back to the overview and open the design again. If that does not help, reload the page.",
   "crash.details": "Error message",
   "crash.backupMissing": "There is no saved state of this design in the browser yet.",
   "crash.backupUnanswered": "The browser storage did not answer. Try again in a moment, or close other layerling tabs first.",

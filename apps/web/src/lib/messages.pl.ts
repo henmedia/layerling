@@ -8190,6 +8190,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "error.finishBeforeHistory": "Zakończ bieżącą czynność przed otwarciem widoku historii.",
   "crash.title": "W layerling wystąpił błąd",
   "crash.description": "Nie udało się wyświetlić tego widoku. Projekty zapisane w przeglądarce nie zostały przez to usunięte.",
+  "crash.programFile": "Nie udało się wczytać części layerlinga, najpewniej dlatego, że połączenie zostało przerwane. Projekty zapisane w przeglądarce nie zostały przez to usunięte. Sprawdź połączenie, wróć do przeglądu projektów i otwórz projekt ponownie. Jeśli to nie pomoże, odśwież stronę.",
   "crash.details": "Komunikat błędu",
   "crash.backupMissing": "W przeglądarce nie ma jeszcze zapisanego stanu tego projektu.",
   "crash.backupUnanswered": "Pamięć przeglądarki nie odpowiedziała. Spróbuj ponownie za chwilę albo najpierw zamknij inne karty layerling.",

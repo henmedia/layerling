@@ -7822,6 +7822,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "error.finishBeforeHistory": "Fullfør den gjeldende handlingen før du åpner historikkvisningen.",
   "crash.title": "Det oppsto en feil i layerling",
   "crash.description": "Denne visningen kunne ikke vises. Designene som er lagret i nettleseren din, blir ikke slettet av dette.",
+  "crash.programFile": "En del av layerling kunne ikke lastes inn, sannsynligvis fordi tilkoblingen ble brutt. Designene som er lagret i nettleseren din, blir ikke slettet av dette. Sjekk tilkoblingen, gå tilbake til oversikten og åpne designet på nytt. Hvis det ikke hjelper, last inn siden på nytt.",
   "crash.details": "Feilmelding",
   "crash.backupMissing": "Det finnes ingen lagret tilstand av dette designet i nettleseren ennå.",
   "crash.backupUnanswered": "Nettleserens lagring svarte ikke. Prøv igjen om et øyeblikk, eller lukk andre layerling-faner først.",
