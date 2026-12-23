@@ -89,6 +89,7 @@ export function TopActionPanel({
   onPickReferenceImage,
   workspaceHistoryLimit,
   attachments,
+  currentAttachments,
   attachmentsLocked,
   onAttachmentsChange,
   onAttachmentDownload,
@@ -166,6 +167,7 @@ export function TopActionPanel({
   workspaceHistoryLimit: LylHistoryLimit;
   /** The files kept with the design (#820), and what the panel may do with them. */
   attachments: readonly ProjectAttachment[];
+  currentAttachments: () => readonly ProjectAttachment[];
   attachmentsLocked: boolean;
   onAttachmentsChange: (next: ProjectAttachment[]) => void;
   onAttachmentDownload: (attachment: ProjectAttachment) => void;
@@ -465,6 +467,7 @@ export function TopActionPanel({
       {panel === "attachments" ? (
         <AttachmentsPanel
           attachments={attachments}
+          currentAttachments={currentAttachments}
           locked={attachmentsLocked}
           onChange={onAttachmentsChange}
           onDownload={onAttachmentDownload}

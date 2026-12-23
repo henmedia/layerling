@@ -9,6 +9,7 @@ import {
   ATTACHMENT_LIMITS,
   AttachmentError,
   attachmentAcceptList,
+  attachmentCountProblem,
   attachmentMaxBytes,
   attachmentNameProblem,
   attachmentTypeForFileName,
@@ -87,6 +88,7 @@ type WaitingFile = { name: string; bytes: Uint8Array };
  */
 export function AttachmentsPanel({
   attachments,
+  currentAttachments,
   locked,
   onChange,
   onDownload,
@@ -95,6 +97,11 @@ export function AttachmentsPanel({
 }: {
   /** The files kept with the design, in the order they are listed. */
   attachments: readonly ProjectAttachment[];
+  /**
+   * The files as the editor has them this moment. A file added over MCP is in the editor's list before this panel is drawn
+   * anew, and a change made here from the list on show would take it out again. Without it the list on show counts.
+   */
+  currentAttachments?: () => readonly ProjectAttachment[];
   /** Uploading and removing are off while the history view shows an earlier state. */
   locked: boolean;
   /** Asks the editor to keep this list instead; it is saved with the design. */
@@ -127,6 +134,7 @@ export function AttachmentsPanel({
   onChangeRef.current = onChange;
   const onNoticeRef = useRef(onNotice);
   onNoticeRef.current = onNotice;
+  const latestAttachments = () => currentAttachments?.() ?? attachmentsRef.current;
   // Sync ref immediately with onChange so overlapping microtasks see committed edits before React re-renders.
   const commitAttachments = (next: ProjectAttachment[]) => {
     attachmentsRef.current = next;
@@ -156,6 +164,13 @@ export function AttachmentsPanel({
         if (typeof file.size === "number") {
           if (file.size === 0) throw new AttachmentError("empty", cleanName || file.name);
           if (file.size > attachmentMaxBytes(cleanName)) throw new AttachmentError("tooBig", cleanName || file.name);
+          // A file the design has no room for is refused below in any case: a folder of photos chosen at once is not read in for that.
+          const attached = latestAttachments();
+          const ahead = built.filter((entry) => !findAttachmentByName(attached, entry.name));
+          if (!findAttachmentByName([...attached, ...ahead], cleanName)) {
+            const countProblem = attachmentCountProblem([...attached, ...ahead, { byteLength: file.size }]);
+            if (countProblem) throw new AttachmentError(countProblem);
+          }
         }
         const bytes = new Uint8Array(await file.arrayBuffer());
         if (!mountedRef.current || lockedRef.current) return;
@@ -169,7 +184,7 @@ export function AttachmentsPanel({
     }
     if (!mountedRef.current || lockedRef.current) return;
     // Merge against the latest attachment list so removals or concurrent uploads during await are not overwritten.
-    let list: readonly ProjectAttachment[] = attachmentsRef.current;
+    let list: readonly ProjectAttachment[] = latestAttachments();
     const clashes: WaitingFile[] = [];
     let added = 0;
     let lastName = "";
@@ -220,20 +235,20 @@ export function AttachmentsPanel({
     try {
       if (action === "rename") {
         const wanted = cleanAttachmentName(name);
-        if (findAttachmentByName(attachmentsRef.current, wanted)) {
+        if (findAttachmentByName(latestAttachments(), wanted)) {
           throw new AttachmentError("nameTaken", wanted);
         }
         const attachment = await projectAttachmentFromBytes(wanted, file.bytes);
         if (!mountedRef.current || lockedRef.current) return;
         // Rename must only add under a free name, never silently overwrite a concurrently added same-named file.
-        commitAttachments(withAttachmentAdded(attachmentsRef.current, attachment));
+        commitAttachments(withAttachmentAdded(latestAttachments(), attachment));
         onNoticeRef.current(t("attachments.added", { name: attachment.name }));
       } else {
         // A replaced file keeps the name it has in the design, whatever case the new one was written in.
-        const attached = findAttachmentByName(attachmentsRef.current, file.name);
+        const attached = findAttachmentByName(latestAttachments(), file.name);
         const attachment = await projectAttachmentFromBytes(attached?.name ?? file.name, file.bytes);
         if (!mountedRef.current || lockedRef.current) return;
-        const latest = attachmentsRef.current;
+        const latest = latestAttachments();
         const latestAttached = findAttachmentByName(latest, file.name);
         if (latestAttached) {
           const replacement = latestAttached.name === attachment.name ? attachment : { ...attachment, name: latestAttached.name };
@@ -262,11 +277,11 @@ export function AttachmentsPanel({
   /** Takes the attachment out of the design. There is no undo for this - attachments are not part of the history - hence the question in the row first. */
   const removeAttachment = (attachment: ProjectAttachment) => {
     if (lockedRef.current) return;
-    const index = attachmentsRef.current.findIndex((item) => item.id === attachment.id);
+    const index = latestAttachments().findIndex((item) => item.id === attachment.id);
     setConfirmRemove(null);
     if (index < 0) return;
     pendingFocusRef.current = { kind: "index", index };
-    commitAttachments(withAttachmentRemoved(attachmentsRef.current, attachment.id));
+    commitAttachments(withAttachmentRemoved(latestAttachments(), attachment.id));
     onNoticeRef.current(t("attachments.removed", { name: attachment.name }));
   };
 

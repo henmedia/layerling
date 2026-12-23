@@ -4472,6 +4472,8 @@ export function LayerlingEditor({
   const projectAssetsRef = useRef(projectAssets);
   /** The imported files a state of this design has named so far (projectAssetPruning.ts). */
   const namedProjectAssetsRef = useRef(new Set<string>());
+  // Written where the files change, together with the state. An effect after the drawing wrote it once more, with the list just
+  // drawn: a file added over MCP meanwhile was missing from it for a moment, and from a save or a change made in that moment.
   const projectAttachmentsRef = useRef(projectAttachments);
   const selectedIdsRef = useRef(selectedIds);
   const workspaceSettingsRef = useRef(workspaceSettings);
@@ -5189,10 +5191,6 @@ export function LayerlingEditor({
   useEffect(() => {
     projectAssetsRef.current = projectAssets;
   }, [projectAssets]);
-
-  useEffect(() => {
-    projectAttachmentsRef.current = projectAttachments;
-  }, [projectAttachments]);
 
   useEffect(() => {
     selectedIdsRef.current = selectedIds;
@@ -32556,6 +32554,7 @@ export function LayerlingEditor({
           onPickReferenceImage={() => referenceImageInputRef.current?.click()}
           workspaceHistoryLimit={workspaceSettings.historyLimit}
           attachments={projectAttachments}
+          currentAttachments={() => projectAttachmentsRef.current}
           attachmentsLocked={historyViewIndex !== null}
           onAttachmentsChange={updateProjectAttachments}
           onAttachmentDownload={(attachment) => void downloadBlobFile(attachment.name, new Blob([attachment.bytes as BlobPart], { type: attachment.mediaType }))}
