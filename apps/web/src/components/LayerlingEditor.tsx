@@ -4602,6 +4602,13 @@ export function LayerlingEditor({
         if (!event.repeat) setTurntable((on) => !on);
         return;
       }
+      // The arrow keys turn and slide the view here as well, whatever is selected: the presentation hides the selection
+      // and moves nothing. Left to the browser, Alt+left would go back a page (Antigravity, #2996).
+      if (viewModeRef.current === "presentation" && !sketchActiveRef.current && !isTypingTarget(event.target) && handleViewArrowKey(event, false)) {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
       // Esc ends a view first, before it cancels what the view keeps (a tool's panel stays in the preview).
       // In a field, or while an input method composes, Esc is the field's (it puts the value back or leaves the field).
       if (event.key === "Escape" && viewModeRef.current && !typing && !event.isComposing) {
