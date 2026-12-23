@@ -1808,15 +1808,16 @@ export default function Home() {
    * The state of a server file as this browser takes it over: with what its working copy never got to the server put
    * into it (lib/serverDesignMerge.ts). Bodies changed on both sides: the file's are taken and the version of here becomes
    * a design of its own first, or nothing is taken over at all. `limit`: together they hold too much, and nothing was done.
-   * `sameFile`: the file is still the one the working copy stands on.
+   * `sameRevision`: the file is still the one the working copy is tied to.
    */
-  const joinedWithHere = async (existing: DashboardProject | undefined, restored: LylRestoredProject, sameFile: boolean) => {
+  const joinedWithHere = async (existing: DashboardProject | undefined, restored: LylRestoredProject, sameRevision: boolean) => {
     await loadEditorHistory();
     if (existing) ownVersionsRef.current.delete(existing.id);
     const entry = projectShapeCacheEntry(0, restored.shapes, restored.history, restored.historyIndex, restored.assets, restored.attachments);
     const theirs = heldDesignState(entry);
     const parts = existing && serverPartsOf(existing.id);
     const here = existing ? await unsentHere(existing) : null;
+    const sameFile = sameRevision && Boolean(parts?.standsOn(existing?.sharedProject?.revision));
     const mine = here ?? (existing && existing.id === activeProjectIdRef.current ? projectShapesByIdRef.current[existing.id] : undefined);
     const limit = parts && mine ? parts.limitWith(designPartsOf(mine), designPartsOf(theirs)) : null;
     const joined = parts && here && !limit ? (await import("@/lib/serverDesignMerge")).mergedDesign(parts, here, theirs, sameFile) : null;

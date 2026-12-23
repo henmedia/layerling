@@ -203,8 +203,11 @@ function mergeTapes(base: Map<string, string>, mine: SavedTape | null, theirs: S
   const [own, others] = [measurementsOf(mine), measurementsOf(theirs)];
   let highest = Math.max(0, ...[mine, theirs].map((tape) => (tape ? highestTapeIdNumber(tape) : 0)));
   const before = new Map([...base].filter(([name]) => name.startsWith(TAPE)).map(([name, content]) => [name.slice(TAPE.length), content]));
+  // Written here already by a merge whose design could then not be stored: not a second time. Only what is new here: a
+  // known one may be gone there under its old id.
+  const taken = new Set(own.filter(({ id }) => !before.has(id)).map(measurementContent));
   const merged = mergeEntries(before, own, others, measurementContent, (here, there) => (
-    before.has(here.id) ? [here] : [here, { ...there, id: `tape-segment-${++highest}` }]
+    before.has(here.id) || taken.has(measurementContent(there)) ? [here] : [here, { ...there, id: `tape-segment-${++highest}` }]
   ));
   if (merged === own && hidden === Boolean(mine?.hidden)) return mine;
   const points = new Map<string, SavedTapePoint>();
@@ -451,14 +454,13 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
     /** The limit the two would go past together, asked before anything is changed. */
     limitWith: (mine: DesignParts, theirs: DesignParts) => mergeParts(base, mine, theirs).limit,
     /** The two put together, as `take` does it, for a design no editor has open. Changes nothing here. */
-    merged: (mine: DesignParts, theirs: DesignParts, bodies: BothBodies) => ({ ...mergeParts(base, mine, theirs), bodies: whoseBodies(base, { ...bodies, sameFile: bodies.sameFile && !arrived }) }),
+    merged: (mine: DesignParts, theirs: DesignParts, bodies: BothBodies) => ({ ...mergeParts(base, mine, theirs), bodies: whoseBodies(base, bodies) }),
     /**
      * A state from the server file goes to the editor. From now on no save goes that was packed without it. What is kept
      * in the browser is about the copy just stored there, which has it already.
      */
     came(state: ServerDesignState, file?: OpenedServerFile) {
-      // One that waits already: the editor does not stand on that file yet, whatever the page does.
-      arrivedFile = file ? { ...file, sameFile: file.sameFile && !arrived } : null;
+      arrivedFile = file ?? null;
       arrived = state;
       latest = newOpening();
       if (!file) return;
@@ -474,6 +476,11 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
       keep();
     },
     waiting: () => arrived,
+    /**
+     * Whether what is here goes back to `file` as it is now. The page may be ahead: a state of it waits for the editor, or
+     * was refused at a limit. Only then may a change here go over the file without a look at what it holds (`sameFile`).
+     */
+    standsOn: (file: string | undefined) => base !== null && !arrived && revision !== null && revision === file,
     /**
      * What `file` is known to have held beside the scene; null where that is not known. These are in the browser's
      * storage as soon as they are changed, so unlike the scene no copy of them can be behind.
@@ -533,7 +540,8 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
     },
     /** The file was renamed or moved, or its description written: another revision with the same design in it. */
     followed(from: string, to: string) {
-      if (revision === from) revision = to;
+      // Read just now, that file is another one, not this one under a new name.
+      if (revision === from && arrivedFile?.revision !== to) revision = to;
       if (arrivedFile?.revision === from) arrivedFile = { ...arrivedFile, revision: to };
       const kept = readKept(storage, key);
       if (kept?.revision === from) write({ ...kept, revision: to });

@@ -4,6 +4,7 @@ import { mergedDesign, withWorkplanePlaced } from "@/lib/serverDesignMerge";
 import { designPartsOf, designSidesOf, joinedSides, sameNotes, serverDesignParts, type DesignSides, type HeldDesignState, type OpenedServerFile, type PackedDesignParts, type ServerOpening } from "@/lib/serverDesignParts";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import type { SavedTape } from "@/lib/tapeStore";
+import { NOTE_COUNT_LIMIT } from "@/lib/workplaneNotes";
 import type { WorkplaneNote, WorkplaneShape } from "@/types/layerling";
 
 /*
@@ -63,6 +64,13 @@ describe("what stands beside the scene, put together", () => {
     expect(join(base, base, beside({ tapeMeasurements: { ...tape([1, 1, 2, 0, 5], [2, 3, 4, 10, 15]), hidden: true } })).tape?.hidden).toBe(true);
   });
 
+  it("put together once more because the design could not be stored: no measurement comes twice", () => {
+    const base = beside({ tapeMeasurements: tape([1, 1, 2, 0, 5]) });
+    const theirs = beside({ tapeMeasurements: tape([1, 1, 2, 0, 5], [2, 3, 4, 20, 25]) });
+    const first = join(base, beside({ tapeMeasurements: tape([1, 1, 2, 0, 5], [2, 3, 4, 10, 15]) }), theirs);
+    expect(measured(join(base, first, theirs).tape)).toEqual(["0-5", "10-15", "20-25"]);
+  });
+
   it("settings that belong together stay together: another printer there, another width here", () => {
     const base = beside();
     const mine = beside({ workspace: { ...DEFAULT_WORKPLANE_WORKSPACE, width: 333, gridColor: "#111111" } });
@@ -113,6 +121,26 @@ describe("what is kept in the browser of a server file", () => {
     const later = again();
     later.restore("r2", 10, designPartsOf(stateOf("x")), "x");
     expect(later.unsent(designPartsOf(stateOf("x")), "x")).toBe(false);
+  });
+
+  it("a state refused at a limit: the file it was of is not the one the design stands on, whatever the page says", () => {
+    const { holder } = opened();
+    expect([holder.standsOn("r1"), holder.standsOn("r2")]).toEqual([true, false]);
+    const many = Array.from({ length: NOTE_COUNT_LIMIT }, (_, index) => note(`n${index}`));
+    holder.came(stateOf("z", many), file({ revision: "r2", bodies: "z" }));
+    holder.followed("r1", "r2");
+    expect(holder.standsOn("r2")).toBe(false);
+    expect(holder.take(designPartsOf(stateOf("y", [note("mine")])), { mine: "y", theirs: "z" })?.limit).toBe("notes");
+    expect(holder.standsOn("r2")).toBe(false);
+    // Read again at that revision: changed here and there, so the version of here is kept.
+    expect(holder.merged(designPartsOf(stateOf("y")), designPartsOf(stateOf("z")), { mine: "y", theirs: "z", sameFile: holder.standsOn("r2") }).bodies).toBe("both");
+  });
+
+  it("while a state waits for a drag to end, what stands beside the scene is compared with that one: the page has it already", () => {
+    const { holder } = opened();
+    holder.came(stateOf("z"), file({ revision: "r2", bodies: "z", sides: beside({ drawingInfo: { number: "N2" } }) }));
+    holder.followed("r1", "r2");
+    expect([holder.knownSides("r2")?.sides.get("number"), holder.knownSides("r2")?.bodies, holder.knownSides("r1")]).toEqual(["\"N2\"", "z", null]);
   });
 
   it("a storage that is full keeps nothing rather than something old", () => {
@@ -266,13 +294,15 @@ function simulate(seed: number, options: { answersLost?: boolean; fault?: Fault 
         if (!fetched) return;
         const { held, revision } = fetched;
         fetched = null;
-        const sameFile = file !== "" && revision === file;
+        // Asked once it is known what is here, as the page does.
+        const same = file !== "" && revision === file;
         let here: HeldDesignState | null = null;
         if (options.fault !== "main" && file) {
           if (open) here = holder.unsent(designPartsOf(open.mine), open.mine.bodies) ? open.mine : null;
           else if (holder.keptFor(file, copy.at) && holder.restore(file, copy.at, designPartsOf(copy.state), copy.state.bodies) && holder.unsent(designPartsOf(copy.state), copy.state.bodies)) here = copy.state;
         }
         const theirs = held.state;
+        const sameFile = same && holder.standsOn(file);
         const joined = here ? mergedDesign(holder, here, theirs, sameFile) : null;
         if (joined) did.merges += 1;
         if (joined?.bodies === "both") {
@@ -286,7 +316,7 @@ function simulate(seed: number, options: { answersLost?: boolean; fault?: Fault 
         const knownHere = options.fault === "main" ? null : file ? holder.knownSides(file) : null;
         const mineBeside = sides;
         if (knownHere) sides = joinedSides(knownHere, sides, held.sides, joined?.bodies ?? (knownHere.bodies === theirs.bodies ? "mine" : "theirs"));
-        else if (!sameFile) sides = held.sides;
+        else if (!same) sides = held.sides;
         const beforeStep = (joined?.bodies === "mine" ? mineBeside : held.sides).workplane.origin.y;
         let state: HeldDesignState = joined ? { ...joined.state, bodies: joined.bodies === "mine" ? here!.bodies : theirs.bodies } : theirs;
         if (sides.workplane.origin.y !== beforeStep) state = withWorkplanePlaced(state, sides.workplane);
