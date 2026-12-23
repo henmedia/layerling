@@ -71,14 +71,14 @@ export function lidPartsOnBox(standing: WorkplaneShape, shapes: readonly Workpla
 
 const OPPOSITE_SIDE: Partial<Record<string, ShellSide>> = { front: "back", back: "front", left: "right", right: "left" };
 
-/** What a drawer that comes out at one of `sides` asks of the box's lids: posts in its corners, and a hinge in the edge over the drawer's side. */
-export function drawerLidFacts(lids: readonly { magnets?: unknown; cornerScrews?: unknown; hinge?: unknown; hingeSide?: unknown; hingeStyle?: unknown; split?: unknown }[], sides: readonly ShellSide[]) {
+/** What a drawer asks of the box's lids: posts in its corners, and the sides, as the box stands, with a hinge in the edge itself. */
+export function drawerLidFacts(lids: readonly { magnets?: unknown; cornerScrews?: unknown; hinge?: unknown; hingeSide?: unknown; hingeStyle?: unknown; split?: unknown }[]) {
   return {
     lidPosts: lids.some((lid) => lid.magnets === true || lid.cornerScrews === true),
-    frontHinge: lids.some((lid) => {
-      const side = String(lid.hingeSide ?? "back");
+    edgeHinges: lids.filter((lid) => lid.hinge === true && lid.hingeStyle === "flush").flatMap((lid) => {
+      const side = String(lid.hingeSide ?? "back") as ShellSide;
       // Two doors have a hinge on either side.
-      return lid.hinge === true && (lid.hingeStyle === "flush" || lid.hingeStyle === "pivot") && [side, ...(lid.split === "doors" ? [OPPOSITE_SIDE[side]] : [])].some((one) => sides.includes(one as ShellSide));
+      return lid.split === "doors" ? [side, OPPOSITE_SIDE[side] ?? side] : [side];
     }),
   };
 }

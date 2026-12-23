@@ -5,7 +5,7 @@ import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
 import { shellInsertForSolids, type ShellInsertError, type ShellInsertFrontKind, type ShellInsertKnobKind } from "@/lib/shellInsert";
 import type { ShellRailKind } from "@/lib/shellRailLimits";
 import { canonicalizeShape, shapeDepth } from "@/lib/workplaneShapes";
-import type { WorkplaneShape } from "@/types/layerling";
+import type { ShellSide, WorkplaneShape } from "@/types/layerling";
 
 /** How far in front of its box a loose insert is laid, in mm. */
 export const SHELL_INSERT_SPACING = 10;
@@ -18,7 +18,7 @@ export const SHELL_INSERT_SPACING = 10;
  * knob or a grip bar of `knobSize` on the wall it has in the open side of a box open there as well as at the top,
  * `rails` lays it on the rails the box has, and `front` puts a front before the box's face.
  */
-export async function shellInsertForShapes(divided: WorkplaneShape, smooth: WorkplaneShape, options: { play?: number; name: string; also?: WorkplaneShape; hardware?: WorkplaneShape[]; lidPosts?: boolean; frontHinge?: boolean; wall?: number; lidRoom?: number; plain?: boolean; height?: number; seat?: number; knob?: ShellInsertKnobKind; knobSize?: number; rails?: ShellRailKind; railSize?: number; front?: ShellInsertFrontKind }): Promise<{ insert: WorkplaneShape; height: number; plate: number; play: number } | { error: ShellInsertError | "kernel" }> {
+export async function shellInsertForShapes(divided: WorkplaneShape, smooth: WorkplaneShape, options: { play?: number; name: string; also?: WorkplaneShape; hardware?: WorkplaneShape[]; lidPosts?: boolean; edgeHinges?: readonly ShellSide[]; wall?: number; lidRoom?: number; plain?: boolean; height?: number; seat?: number; knob?: ShellInsertKnobKind; knobSize?: number; rails?: ShellRailKind; railSize?: number; front?: ShellInsertFrontKind }): Promise<{ insert: WorkplaneShape; height: number; plate: number; play: number } | { error: ShellInsertError | "kernel" }> {
   const created: ManifoldSolid[] = [];
   try {
     const runtime = await getManifoldRuntime();
@@ -31,7 +31,7 @@ export async function shellInsertForShapes(divided: WorkplaneShape, smooth: Work
     const parts = (options.hardware ?? []).map((part) => shapeToManifoldSolid(runtime, part, created)).filter((part) => part !== null);
     const hardware = parts.length ? runtime.Manifold.union(parts) : null;
     if (hardware) created.push(hardware);
-    const result = shellInsertForSolids(runtime, withWalls, without, { play: options.play, also, hardware, lidPosts: options.lidPosts, frontHinge: options.frontHinge, wall: options.wall, lidRoom: options.lidRoom, plain: options.plain, height: options.height, seat: options.seat, knob: options.knob, knobSize: options.knobSize, rails: options.rails, railSize: options.railSize, front: options.front });
+    const result = shellInsertForSolids(runtime, withWalls, without, { play: options.play, also, hardware, lidPosts: options.lidPosts, edgeHinges: options.edgeHinges, wall: options.wall, lidRoom: options.lidRoom, plain: options.plain, height: options.height, seat: options.seat, knob: options.knob, knobSize: options.knobSize, rails: options.rails, railSize: options.railSize, front: options.front });
     if ("error" in result) return result;
     created.push(result.insert);
     const mesh = result.insert.getMesh();

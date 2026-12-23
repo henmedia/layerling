@@ -12943,7 +12943,7 @@ export function LayerlingEditor({
           ...(plain && dividers.insertKnob ? { knob: dividers.insertKnob, knobSize: dividers.insertKnobSize } : {}),
           ...(plain && dividers.insertRails ? { rails: dividers.insertRails, railSize: dividers.insertRailSize } : {}),
           ...(plain && dividers.insertFront ? { front: dividers.insertFront } : {}),
-          ...(plain && shellDrawerMustFit(dividers) ? { hardware: lidPartsOnBox(standing, shapes), ...drawerLidFacts(shapes.flatMap((shape) => (shape.lidFor?.body === body.id ? [normalizeLidOptions(shape.lidFor.options)] : [])), shellOpenSides(feature?.openings ?? "top")) } : {}),
+          ...(plain && shellDrawerMustFit(dividers) ? { hardware: lidPartsOnBox(standing, shapes), ...drawerLidFacts(shapes.flatMap((shape) => (shape.lidFor?.body === body.id ? [normalizeLidOptions(shape.lidFor.options)] : []))) } : {}),
           // Its own wall as thick as the dividers, ending below the lip of the box's lid: an ordinary lip's room, or a deeper one's.
           wall: dividers.thickness ?? SHELL_DIVIDER_THICKNESS,
           lidRoom: Math.max(SHELL_INSERT_LID_ROOM, ...shapes.filter((shape) => shape.lidFor?.body === body.id).map((lid) => {

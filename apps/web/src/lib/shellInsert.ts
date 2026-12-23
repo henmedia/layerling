@@ -1,6 +1,7 @@
 import type { CrossSection, ManifoldToplevel, Mat4 } from "manifold-3d";
 import type { ManifoldSolid } from "@/lib/editorMeshCore";
 import { MIN_SHELL_RAIL_SIZE, SHELL_RAIL_LAND, clampShellRailSize, shellRailSeat, shellSideRail, type ShellRailKind } from "@/lib/shellRailLimits";
+import type { ShellSide } from "@/types/layerling";
 
 /**
  * The dividers of a hollowed box as a loose insert: a thin plate
@@ -341,9 +342,9 @@ function drawerFront(runtime: ManifoldToplevel, keep: Keep, kind: ShellInsertFro
  * `rails` says which rails of `railSize` the box has for the tray, `front` which front stands before the box's face.
  * `hardware` is what a lid put onto the box (latches, a hinge, posts), without the box; unset it is what `also` has and
  * the box has not. A drawer on rails or with a front goes in below it. `lidPosts`: posts for magnets or screws are among
- * it; `frontHinge`: a hinge that sits in the edge over the drawer's side.
+ * it; `edgeHinges`: the sides, as the box stands, with a lid's hinge in the edge itself.
  */
-export function shellInsertForSolids(runtime: ManifoldToplevel, divided: ManifoldSolid, smooth: ManifoldSolid, options: { play?: number; plate?: number; also?: ManifoldSolid | null; hardware?: ManifoldSolid | null; lidPosts?: boolean; frontHinge?: boolean; wall?: number; lidRoom?: number; plain?: boolean; height?: number; seat?: number; knob?: ShellInsertKnobKind; knobSize?: number; rails?: ShellRailKind; railSize?: number; front?: ShellInsertFrontKind } = {}): ShellInsertResult {
+export function shellInsertForSolids(runtime: ManifoldToplevel, divided: ManifoldSolid, smooth: ManifoldSolid, options: { play?: number; plate?: number; also?: ManifoldSolid | null; hardware?: ManifoldSolid | null; lidPosts?: boolean; edgeHinges?: readonly ShellSide[]; wall?: number; lidRoom?: number; plain?: boolean; height?: number; seat?: number; knob?: ShellInsertKnobKind; knobSize?: number; rails?: ShellRailKind; railSize?: number; front?: ShellInsertFrontKind } = {}): ShellInsertResult {
   const play = Math.min(MAX_SHELL_INSERT_PLAY, Math.max(MIN_SHELL_INSERT_PLAY, options.play ?? SHELL_INSERT_PLAY));
   const plate = Math.max(0.4, options.plate ?? SHELL_INSERT_PLATE);
   const wall = Math.max(0, options.wall ?? SHELL_INSERT_WALL);
@@ -610,15 +611,19 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
         // way, also where the box is wider further down (a rounded or leaning face) and the hardware still behind that.
         const outside = square(keep(box.trimByPlane([0, 0, 1], floor)), [0, 0, -angle]).boundingBox();
         const edge = square(cutAt(rim), -angle).bounds().min[1];
+        const side: ShellSide = Math.abs(outX) > Math.abs(outY) ? (outX > 0 ? "right" : "left") : outY > 0 ? "back" : "front";
+        const inEdge: { min: readonly number[]; max: readonly number[] }[] = [];
         for (const piece of square(keep(lidParts.trimByPlane([0, 0, 1], floor)), [0, 0, -angle]).decompose().map((part) => keep(part))) {
           const { min, max } = piece.boundingBox();
           if (piece.volume() < 1e-3 || max[0] <= outside.min[0] || min[0] >= outside.max[0]) continue;
           // A post in a corner, for a magnet or a screw, stands behind the front without being in its way.
-          const post = options.lidPosts && min[1] >= outside.min[1] - HARDWARE_TOUCH && (min[0] - reach.min[0] <= HARDWARE_ASIDE) !== (reach.max[0] - max[0] <= HARDWARE_ASIDE);
-          // A hinge in the front's own edge runs along it; one in a side's edge is deeper than wide.
-          const hinge = options.frontHinge && min[1] < edge + HARDWARE_ASIDE && min[2] > (floor + top) / 2 && max[1] - min[1] <= max[0] - min[0];
-          if (hinge || (!post && min[1] < edge - HARDWARE_TOUCH)) frontTop = Math.min(frontTop, min[2] - SHELL_INSERT_ROOF_ROOM);
+          const post = options.lidPosts && min[2] < (floor + top) / 2 && min[1] >= outside.min[1] - HARDWARE_TOUCH && (min[0] - reach.min[0] <= HARDWARE_ASIDE) !== (reach.max[0] - max[0] <= HARDWARE_ASIDE);
+          if (!post && min[1] < edge - HARDWARE_TOUCH) frontTop = Math.min(frontTop, min[2] - SHELL_INSERT_ROOF_ROOM);
+          else if (options.edgeHinges?.includes(side) && min[1] < edge + HARDWARE_ASIDE && min[2] > (floor + top) / 2) inEdge.push({ min, max });
         }
+        // A hinge in the front's own edge: its knuckles together run along that edge.
+        const reaching = (axis: 0 | 1) => Math.max(...inEdge.map(({ max }) => max[axis])) - Math.min(...inEdge.map(({ min }) => min[axis]));
+        if (inEdge.length && reaching(0) >= reaching(1)) frontTop = Math.min(frontTop, ...inEdge.map(({ min }) => min[2] - SHELL_INSERT_ROOF_ROOM));
         if (frontTop - floor < plate + MIN_INSERT_WALL_HEIGHT) return { error: "tooSmall" };
       }
     }
