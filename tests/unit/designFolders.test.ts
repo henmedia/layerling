@@ -145,6 +145,14 @@ describe("changing folders", () => {
     expect(namesAfterReload(deleteDesignFolder(clash, [], "p").folders).sort()).toEqual([numbered, long].sort());
   });
 
+  it("leaves no space at the end of a name cut at the limit, so it stays the same after a reload", () => {
+    const cut = "a".repeat(79);
+    const made = createDesignFolder([], `${cut} x`, null, "n", 1);
+    expect(made[0].name).toBe(cut);
+    expect(renameDesignFolder(made, "n", `${cut} y`)[0].name).toBe(cut);
+    expect(normalizeDesignFolders([{ id: "n", name: `${cut} x`, parentId: null, createdAt: 1 }])[0].name).toBe(cut);
+  });
+
   it("deletes a folder and nothing in it: designs and folders move one level up", () => {
     const { folders: left, designs: kept } = deleteDesignFolder(folders, designs, "a");
     expect(left.map((folder) => folder.id).sort()).toEqual(["b", "c"]);

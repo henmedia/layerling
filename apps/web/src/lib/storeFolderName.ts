@@ -34,7 +34,8 @@ export function storeFolderNameProblem(name: string, existing: readonly string[]
 export function suggestStoreFolderName(base: string, existing: readonly string[]) {
   const taken = new Set(existing.map((folder) => folder.toLowerCase()));
   if (!taken.has(base.toLowerCase())) return base;
-  for (let index = 2; index < 100; index += 1) {
+  // One of these numbers is free: there are more of them than there are names taken.
+  for (let index = 2; index <= taken.size + 2; index += 1) {
     const suffix = ` ${index}`;
     const candidate = `${sliceStartSafe(base, STORE_FOLDER_NAME_LIMIT - suffix.length).trimEnd()}${suffix}`;
     if (!taken.has(candidate.toLowerCase())) return candidate;

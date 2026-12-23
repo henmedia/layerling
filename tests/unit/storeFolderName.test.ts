@@ -46,6 +46,11 @@ describe("suggestStoreFolderName", () => {
     expect(suggestStoreFolderName("Halter", ["Halter", "Halter 2", "halter 3"])).toBe("Halter 4");
   });
 
+  it("still finds a free name when the first 99 are taken", () => {
+    const taken = ["Halter", ...Array.from({ length: 98 }, (_, index) => `Halter ${index + 2}`)];
+    expect(suggestStoreFolderName("Halter", taken)).toBe("Halter 100");
+  });
+
   it("keeps the number within the length limit, without cutting an emoji in two", () => {
     const long = "a".repeat(80);
     expect(suggestStoreFolderName(long, [long])).toBe(`${"a".repeat(78)} 2`);
