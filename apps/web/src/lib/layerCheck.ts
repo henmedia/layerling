@@ -304,27 +304,60 @@ function rectsMeet(a: Rect, b: Rect) {
 
 /** A cut taken apart into its islands, each with its box read once when it is first asked for. */
 class CutIslands {
-  private boxes: Rect[] | null = null;
+  private read: Rect[] | null = null;
   constructor(readonly islands: readonly CrossSection[]) {}
-  /** The islands whose box meets `box`; what lies further away has nothing in common with a shape inside it. */
-  near(box: Rect) {
-    const boxes = (this.boxes ??= this.islands.map((island) => island.bounds()));
-    return this.islands.filter((_, index) => rectsMeet(boxes[index], box));
+  get boxes() {
+    return (this.read ??= this.islands.map((island) => island.bounds()));
+  }
+  /** The islands whose box meets one of `boxes`; what lies further away has nothing in common with a shape inside them. */
+  near(...boxes: readonly Rect[]) {
+    const own = this.boxes;
+    return this.islands.filter((_, index) => boxes.some((box) => rectsMeet(own[index], box)));
   }
 }
 
-/**
- * What the faces of the body (z up) do between the middle of each layer and the middle of the one below it. `hanging` is
- * at least the area (mm²) the layer has over the one below: straight down from a point of the layer that has nothing
- * under it lies a face looking down. `upright` says that every face there stands exactly upright, so that both layers
- * are cut to the same outline.
- */
-function facesBetweenLayers(up: ManifoldSolid, layerHeight: number, count: number) {
-  const mesh = up.getMesh();
-  try {
+/** Shells whose boxes, seen from above, come near each other: what a layer cuts from one stand says nothing about another. */
+type Stand = {
+  box: Rect;
+  /**
+   * For each layer at least the area (mm²) it has over the one below it: straight down from a point of the layer that
+   * has nothing under it lies a face looking down, between the middles of the two layers.
+   */
+  hanging: Float64Array;
+  /** Every face between the middles of the two layers stands exactly upright: both are cut to the same outline. */
+  upright: Uint8Array;
+  /** The last layer whose walls were looked at has hardly anything thinner than the minimum wall. */
+  wallsFine: boolean;
+};
+
+/** With more shells than this, or more figures than this for all layers, the whole design is one stand. */
+const STAND_SHELLS = 3000;
+const STAND_FIGURES = 4_000_000;
+
+function standsOf(shells: readonly ManifoldSolid[], layerHeight: number, count: number, apart: number): Stand[] {
+  const boxes = shells.map((shell) => shell.boundingBox());
+  const all = boxes.map((_, index) => index);
+  let clusters = shells.length < 2 || shells.length > STAND_SHELLS ? [all]
+    : overlappingExportClusters(boxes.map(({ min, max }) => ({ minX: min[0], minY: min[1], minZ: 0, maxX: max[0], maxY: max[1], maxZ: 0 })), apart);
+  if (clusters.length * count > STAND_FIGURES) clusters = [all];
+  return clusters.map((cluster) => {
+    const box: Rect = { min: [Infinity, Infinity], max: [-Infinity, -Infinity] };
+    for (const index of cluster) {
+      for (let axis = 0; axis < 2; axis += 1) {
+        box.min[axis] = Math.min(box.min[axis], boxes[index].min[axis]);
+        box.max[axis] = Math.max(box.max[axis], boxes[index].max[axis]);
+      }
+    }
+    return { box, ...facesBetweenLayers(cluster.map((index) => shells[index]), layerHeight, count), wallsFine: false };
+  });
+}
+
+function facesBetweenLayers(shells: readonly ManifoldSolid[], layerHeight: number, count: number) {
+  const hanging = new Float64Array(count + 1);
+  const leaning = new Int32Array(count + 1);
+  for (const shell of shells) {
+    const mesh = shell.getMesh();
     const { numProp, vertProperties: at, triVerts } = mesh;
-    const hanging = new Float64Array(count + 1);
-    const leaning = new Int32Array(count + 1);
     for (let index = 0; index < triVerts.length; index += 3) {
       const a = triVerts[index] * numProp, b = triVerts[index + 1] * numProp, c = triVerts[index + 2] * numProp;
       // Twice the area the face covers seen from above, below zero for one that looks down.
@@ -344,19 +377,18 @@ function facesBetweenLayers(up: ManifoldSolid, layerHeight: number, count: numbe
       hanging[from] += area;
       hanging[to + 1] -= area;
     }
-    const upright = new Uint8Array(count);
-    let faces = 0;
-    let area = 0;
-    for (let layer = 0; layer < count; layer += 1) {
-      faces += leaning[layer];
-      area += hanging[layer];
-      hanging[layer] = area;
-      upright[layer] = faces === 0 ? 1 : 0;
-    }
-    return { hanging, upright };
-  } finally {
     disposeManifold(mesh);
   }
+  const upright = new Uint8Array(count);
+  let faces = 0;
+  let area = 0;
+  for (let layer = 0; layer < count; layer += 1) {
+    faces += leaning[layer];
+    area += hanging[layer];
+    hanging[layer] = area;
+    upright[layer] = faces === 0 ? 1 : 0;
+  }
+  return { hanging, upright };
 }
 
 /** The separate shells of the body (z up): decomposed as a whole, or group by group where the groups lie apart. */
@@ -472,7 +504,8 @@ export function checkLayersOfSolid(
     // The parts of the design that do not touch, each with its box. The hollow inside a closed body comes out as a part
     // of its own, turned inside out: it is no part, and is left out.
     // A skin thinner than a micrometre left in an imported mesh is no part either (#2510).
-    const pieces = shellsOf(up, groups, keep).filter((piece) => piece.volume() > 0 && hasThickness(piece)).map((piece) => ({ piece, box: piece.boundingBox() }));
+    const shells = shellsOf(up, groups, keep);
+    const pieces = shells.filter((piece) => piece.volume() > 0 && hasThickness(piece)).map((piece) => ({ piece, box: piece.boundingBox() }));
     // They are needed after the layers too: freeing what a layer made leaves them.
     for (const { piece } of pieces) lasting.add(piece);
     // The parts that are named for a piece: those whose box meets it, a neighbour printed a gap apart left out; only when
@@ -598,12 +631,15 @@ export function checkLayersOfSolid(
       lowestLayer += 1;
     }
 
-    const faces = facesBetweenLayers(up, layerHeight, count);
+    const stands = standsOf(shells, layerHeight, count, hintReach + 0.25);
     let previous: CrossSection | null = null;
-    let previousIslands: CrossSection[] = [];
+    let previousIslands = new CutIslands([]);
     let previousArea = 0;
-    // The last layer whose walls were looked at has hardly anything thinner than the minimum wall.
-    let wallsFine = false;
+    // What the layer cuts from the stands that have to be looked at; the whole cut when that is most of them.
+    const cutOf = (whole: CrossSection, islands: CutIslands, asked: readonly Stand[]) => {
+      if (asked.length * 5 > stands.length * 4) return whole;
+      return keep(runtime.CrossSection.compose(islands.near(...asked.map(({ box }) => box))));
+    };
     const open: Run[] = [];
     const closed: Run[] = [];
     const stride = Math.max(1, Math.floor(count / REGION_LAYERS));
@@ -648,21 +684,19 @@ export function checkLayersOfSolid(
       run.sum[2] += region.z * raw.area;
       if ((raw.layer - run.from) % stride === 0 || run.regions.length < 4) run.regions.push(region);
     };
-    let islandsHere: CrossSection[] = [];
-    // The box of each island of this layer, read once when the first place asks which island it lies on.
-    let islandBoxes: Rect[] | null = null;
+    let islandsHere = new CutIslands([]);
     // `knownGroup`: the island the place is (a small island is one of them), so no cut is needed to find it.
     const rawOf = (kind: FindingKind, level: FindingLevel, layer: number, section: CrossSection, area: number, value: number, unit: FindingUnit, knownGroup?: number, precomputedPolygons?: Raw["polygons"], precomputedBounds?: Rect): Raw => {
       const polygons = precomputedPolygons ?? flatten(section);
       const b = precomputedBounds ?? section.bounds();
       let group = 0;
-      if (knownGroup !== undefined) group = islandsHere.length > 1 ? knownGroup : 0;
-      else if (islandsHere.length > 1) {
-        const boxes = (islandBoxes ??= islandsHere.map((island) => island.bounds()));
-        group = islandsHere.findIndex((island, at) => {
+      const { islands } = islandsHere;
+      if (knownGroup !== undefined) group = islands.length > 1 ? knownGroup : 0;
+      else if (islands.length > 1) {
+        const { boxes } = islandsHere;
+        group = islands.findIndex((island, at) => {
           // An island whose box lies apart from the place has nothing in common with it: no cut needed to know that.
-          const box = boxes[at];
-          if (box.min[0] > b.max[0] || box.max[0] < b.min[0] || box.min[1] > b.max[1] || box.max[1] < b.min[1]) return false;
+          if (!rectsMeet(boxes[at], b)) return false;
           return keep(island.intersect(section)).area() > area * 0.5;
         });
       }
@@ -679,8 +713,7 @@ export function checkLayersOfSolid(
       const section = keep(up.slice(middle));
       const area = section.area();
       const islands = area > 0 ? section.decompose().map(keep) : [];
-      islandsHere = islands;
-      islandBoxes = null;
+      islandsHere = new CutIslands(islands);
       result.layers.push({ number: layer, bottom: index * layerHeight, top: Math.min(top, layer * layerHeight), areaMm2: area, islands: islands.length });
       result.outlines.push(area > 0 ? flatten(keep(section.simplify(0.01))) : []);
 
@@ -688,16 +721,16 @@ export function checkLayersOfSolid(
         // What holds this layer up: the plate for the first, else the layer below.
         const onPlate = index === 0 || (index === lowestLayer && !floats);
         // Hardly anything here reaches out over the layer below: nothing to rate, whatever the angle.
-        if (!onPlate && faces.hanging[index] >= options.minArea * 0.5) {
+        const hanging = onPlate ? [] : stands.filter((stand) => stand.hanging[index] >= options.minArea * 0.5);
+        if (hanging.length) {
           const below: CrossSection | null = previous && previousArea > 0 ? previous : null;
-          const reach = below ? keep(below.offset(hintReach, "Round", 2, 32)) : null;
-          const loose = reach ? keep(section.subtract(reach)) : section;
+          const reach = below ? keep(cutOf(below, previousIslands, hanging).offset(hintReach, "Round", 2, 32)) : null;
+          const loose = reach ? keep(cutOf(section, islandsHere, hanging).subtract(reach)) : section;
           if (loose.area() >= options.minArea) {
             // The box of the layer below, read once when the first place of this layer needs it.
             let belowBox: Rect | null = null;
             // With many parts on the plate a place is held against those near it, not each one against all of them.
-            const belowIslands = previousIslands.length > 1 ? new CutIslands(previousIslands) : null;
-            const reachIslands = reach && belowIslands ? new CutIslands(reach.decompose().map(keep)) : null;
+            const reachIslands = reach && previousIslands.islands.length > 1 ? new CutIslands(reach.decompose().map(keep)) : null;
             const nearOf = (whole: CrossSection, parts: CutIslands | null, box: Rect) => {
               if (!parts || parts.islands.length < 2) return whole;
               const near = parts.near(box);
@@ -729,7 +762,7 @@ export function checkLayersOfSolid(
                 const within = b.min[0] - far <= belowBox!.min[0] && b.min[1] - far <= belowBox!.min[1] && b.max[0] + far >= belowBox!.max[0] && b.max[1] + far >= belowBox!.max[1];
                 if (within) return below;
                 const around: Rect = { min: [b.min[0] - far, b.min[1] - far], max: [b.max[0] + far, b.max[1] + far] };
-                return keep(nearOf(below, belowIslands, around).intersect(keep(runtime.CrossSection.ofPolygons([[
+                return keep(nearOf(below, previousIslands, around).intersect(keep(runtime.CrossSection.ofPolygons([[
                   [around.min[0], around.min[1]], [around.max[0], around.min[1]], [around.max[0], around.max[1]], [around.min[0], around.max[1]],
                 ]]))));
               };
@@ -810,22 +843,29 @@ export function checkLayersOfSolid(
         // Thin walls: what an opening by half the minimum wall takes away.
         // Grown back a hair further, so the round steps of the offset leave no sliver along a straight side.
         // A layer thinner everywhere than the minimum wall opens to nothing: then all of it is thin, no further offset needed.
-        // The same outline as the layer below, and that one was fine: this one is too.
-        if (!(wallsFine && faces.upright[index])) {
-          const eroded = keep(section.offset(-erode, "Round", 2, 32));
-          const thin = eroded.isEmpty() ? section : keep(section.subtract(keep(eroded.offset(erode + 0.02, "Miter", 2, 32))));
+        // A stand cut to the same outline as in the layer below, where it was fine, is fine here too.
+        const unsure = stands.filter((stand) => !(stand.wallsFine && stand.upright[index]));
+        if (unsure.length) {
+          const cut = cutOf(section, islandsHere, unsure);
+          const eroded = keep(cut.offset(-erode, "Round", 2, 32));
+          const thin = eroded.isEmpty() ? cut : keep(cut.subtract(keep(eroded.offset(erode + 0.02, "Miter", 2, 32))));
+          const hardlyAny = options.minArea * 0.5;
           const thinArea = thin.area();
-          wallsFine = thinArea < options.minArea * 0.5;
-          if (thinArea >= options.minArea) {
-            for (const place of thin.decompose().map(keep)) {
+          for (const stand of unsure) stand.wallsFine = thinArea < hardlyAny;
+          if (thinArea >= hardlyAny) {
+            const places = new CutIslands(thin.decompose().map(keep));
+            for (const place of places.islands) {
               const placeArea = place.area();
-              if (placeArea < options.minArea) continue;
+              if (thinArea < options.minArea || placeArea < options.minArea) continue;
               const polygons = flatten(place);
               const perimeter = perimeterOf(polygons);
               const thickness = (2 * placeArea) / Math.max(1e-9, perimeter);
               const length = perimeter / 2 - thickness;
               if (thickness >= minimumWall || length < THIN_WALL_ASPECT * thickness || length < 1) continue;
               report(rawOf("thinWall", "hint", layer, place, placeArea, thickness, "mm", undefined, polygons));
+            }
+            if (unsure.length > 1) {
+              for (const stand of unsure) stand.wallsFine = places.near(stand.box).reduce((sum, place) => sum + place.area(), 0) < hardlyAny;
             }
           }
         }
@@ -838,7 +878,7 @@ export function checkLayersOfSolid(
           });
         }
       } else {
-        wallsFine = false;
+        for (const stand of stands) stand.wallsFine = false;
       }
 
       // Runs not carried on by this layer are done.
@@ -850,7 +890,7 @@ export function checkLayersOfSolid(
       }
       previous = section;
       previousArea = area;
-      previousIslands = islands;
+      previousIslands = islandsHere;
       // Free what this layer made, and the layer below, except this cut and its islands: the next layer compares with them.
       const next = new Set<{ delete?: () => void }>([up, section, ...islands]);
       for (const value of new Set(created)) if (!next.has(value) && !lasting.has(value)) value.delete?.();
