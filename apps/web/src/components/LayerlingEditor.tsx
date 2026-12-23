@@ -123,7 +123,7 @@ import { isUChannel, newUChannelLid, uChannelLidOf, uChannelLidPlay, withoutShap
 import { DEFAULT_SBC_BOARD, MAX_SBC_BUTTON_REACH, MAX_SBC_CLEARANCE, MAX_SBC_REACH, MAX_SBC_UP_REACH, MIN_SBC_UP_REACH, SBC_BOARD_ORDER, type SbcBoardSettings, type SbcBoardType } from "@/lib/sbcBoards";
 import { DEFAULT_QR_WIDTH, MAX_QR_HEIGHT, MAX_QR_WIDTH, MIN_QR_ENGRAVED_PLATE_THICKNESS, MIN_QR_HEIGHT, MIN_QR_WIDTH, QR_BYTE_CAPACITY, QR_ERROR_CORRECTIONS, QR_STYLES, normalizeQrSettings, qrByteLength, qrMatrix, qrModuleSize, qrModuleTooSmall, qrTextFits, type QrCodeSettings, type QrErrorCorrection, type QrStyle } from "@/lib/qrCode";
 import { iconSourceFromFile, PICTURE_FILE_ACCEPT, picturePixels, type IconSource } from "@/lib/pictureIcon";
-import { loadedManifoldRuntime, manifoldRevision, onManifoldReady } from "@/lib/manifoldHandle";
+import { forgetManifoldRuntime, loadedManifoldRuntime, manifoldRevision, onManifoldReady } from "@/lib/manifoldHandle";
 import { canApplySketchCornerTreatment } from "@/lib/sketchFilletChamfer";
 import { SKETCH_POLYGON_DEFAULT_SIDES, SKETCH_STAR_DEFAULT_INNER_PERCENT, sketchPrimitiveGeometry, sketchPrimitiveStartSize } from "@/lib/sketchPrimitives";
 import { cloneSketchProfile, orderedSketchPaths, sketchWithPointMode, sketchWithSplitPoints, withSmoothHandlesAfterRemoval, withSmoothSketchHandles } from "@/lib/sketchSmoothHandles";
@@ -372,8 +372,8 @@ import { setWheelSettings } from "@/lib/wheelValueStep";
 import { installWheelForNumberFields } from "@/lib/wheelAnyField";
 import { tightBendShown } from "@/lib/cadTightBends";
 import { angleAtVertex, angleBetweenFaces, anglesAgainstAxes, formatAxisAngles, formatFaceAngles, formatProtractorAngle } from "@/lib/protractor";
-import { joinWrapBounds, meshWrapBounds, wrapMeshAroundCylinder, type CylinderWrapBounds, type CylinderWrapError } from "@/lib/cylinderWrap";
-import { solidWrapBender } from "@/lib/cylinderWrapSolid";
+import { joinWrapBounds, meshWrapBounds, type CylinderWrapBounds, type CylinderWrapError } from "@/lib/cylinderWrap";
+import { wrapMeshWithKernel } from "@/lib/cylinderWrapSolid";
 import { canTakeAnyRotationAsZero, canTakeGroupRotationAsZero, frameAlignedToFace, groupAlignedToFrame, groupPartsForAlignedFrame, groupPartsForRotationAsZero, groupTakenAsZero, notesOnNewFrame, rotationTakenAsZero, shapeAlignedToFrame, type AlignedFrame } from "@/lib/rotationZero";
 import { normalizeSurfaceTexture, SURFACE_TEXTURE_AXES, SURFACE_TEXTURE_CAP_EDGES, SURFACE_TEXTURE_CAP_STYLES, SURFACE_TEXTURE_CARBON_WEAVES, SURFACE_TEXTURE_BARK_TYPES, SURFACE_TEXTURE_BRICK_BONDS, SURFACE_TEXTURE_SIDING_BOARDS, SURFACE_TEXTURE_ROOF_TYPES, SURFACE_TEXTURE_TIMBER_BRACINGS, SURFACE_TEXTURE_BUMP_GRIDS, SURFACE_TEXTURE_TOPO_STYLES, SURFACE_TEXTURE_CRACK_STARTS, SURFACE_TEXTURE_CRACK_STYLES, SURFACE_TEXTURE_DETAILS, SURFACE_TEXTURE_DIRECTIONS, SURFACE_TEXTURE_IMAGES, SURFACE_TEXTURE_LIMITS, SURFACE_TEXTURE_PATTERNS, SURFACE_TEXTURE_PROFILES, SURFACE_TEXTURE_PROJECTIONS, SURFACE_TEXTURE_TILINGS, SURFACE_TEXTURE_FACE_NAMES, normalizeSurfaceTextureFaces, normalizeSurfaceTextureRegion, SURFACE_TEXTURE_MAX_REGION_POINTS, surfaceTextureFacePick, surfaceTexturePickedFaceIds, surfaceTextureRegionFromLasso, toggleSurfaceTexturePickedFace, type SurfaceTextureFace, type SurfaceTextureFacePick, type SurfaceTextureRegion, SURFACE_TEXTURE_WOOD_CUTS, SURFACE_TEXTURE_WOOD_TYPES, type SurfaceTextureMask, type SurfaceTextureSettings } from "@/lib/surfaceTexture";
 import { normalizeSurfaceTextureOwnImage, SURFACE_TEXTURE_OWN_IMAGE_SIZE } from "@/lib/surfaceTextureImages";
@@ -2850,8 +2850,12 @@ function meshComponentShape(source: WorkplaneShape, mesh: MeshData, faceIndices:
  * The wall sits where the body lay, so nothing jumps across the plate.
  */
 function cylinderWrappedShape(shape: WorkplaneShape, requestedDiameter: number, inward: boolean, fullCircle = false, standing = false, mesh = meshForShape(shape), frame?: CylinderWrapBounds): WorkplaneShape | CylinderWrapError {
-  const runtime = loadedManifoldRuntime();
-  const result = wrapMeshAroundCylinder({ vertices: mesh.vertices, faces: mesh.faces }, { diameter: requestedDiameter, inward, fullCircle, standing, frame }, runtime ? solidWrapBender(runtime) : undefined);
+  const result = wrapMeshWithKernel({ vertices: mesh.vertices, faces: mesh.faces }, { diameter: requestedDiameter, inward, fullCircle, standing, frame }, loadedManifoldRuntime(), () => {
+    // A fresh kernel for all that comes after.
+    forgetManifoldRuntime();
+    resetManifoldRuntime();
+    void getManifoldRuntime().catch(() => resetManifoldRuntime());
+  });
   if ("error" in result) return result.error;
   // Once around (Discussion #2383), the diameter comes from the body's length.
   const diameter = result.diameter;

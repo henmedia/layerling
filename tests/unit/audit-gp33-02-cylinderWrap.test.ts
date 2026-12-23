@@ -1,7 +1,7 @@
 import Module, { type ManifoldToplevel } from "manifold-3d";
 import { beforeAll, describe, expect, it } from "vitest";
 import { meshWrapBounds, wrapMeshAroundCylinder, type CylinderWrapInput } from "@/lib/cylinderWrap";
-import { positionsWithoutFlatShells, solidWrapBender } from "@/lib/cylinderWrapSolid";
+import { positionsWithoutFlatShells, solidWrapBender, wrapMeshWithKernel } from "@/lib/cylinderWrapSolid";
 
 let runtime: ManifoldToplevel;
 beforeAll(async () => {
@@ -82,6 +82,27 @@ describe("Audit gp33-02: cylinderWrap & cylinderWrapSolid", () => {
     const plain = wrapMeshAroundCylinder(box, { diameter: 60 });
     expect(fallback).toEqual(plain);
     expect(deleted.length).toBe(1);
+  });
+
+  it("wraps with the plain cut when the kernel's memory gives out, and says that the kernel is lost", () => {
+    const box: CylinderWrapInput = {
+      vertices: [[-10, 0, -5], [10, 0, -5], [10, 0, 5], [-10, 0, 5], [-10, 2, -5], [10, 2, -5], [10, 2, 5], [-10, 2, 5]],
+      faces: [[0, 1, 2], [0, 2, 3], [4, 6, 5], [4, 7, 6], [0, 5, 1], [0, 4, 5], [1, 6, 2], [1, 5, 6], [2, 7, 3], [2, 6, 7], [3, 4, 0], [3, 7, 4]],
+    };
+    const options = { diameter: 40 };
+    const broken = {
+      Mesh: class { merge() { return false; } },
+      Manifold: { ofMesh: () => { throw new WebAssembly.RuntimeError("memory access out of bounds"); } },
+    } as unknown as ManifoldToplevel;
+    let lost = 0;
+    const result = wrapMeshWithKernel(box, options, broken, () => { lost += 1; });
+    expect(lost).toBe(1);
+    expect(result).toEqual(wrapMeshAroundCylinder(box, options));
+    expect("positions" in result && result.positions.length).toBeGreaterThan(0);
+    // Without a kernel nothing is lost, and with a sound one the kernel does it.
+    expect(wrapMeshWithKernel(box, options, null, () => { lost += 1; })).toEqual(result);
+    expect(wrapMeshWithKernel(box, options, runtime, () => { lost += 1; })).toEqual(wrapMeshAroundCylinder(box, options, solidWrapBender(runtime)));
+    expect(lost).toBe(1);
   });
 
   it("drops flat shells touching a real shell at a pinch vertex and measures reach on all three corners", () => {

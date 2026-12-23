@@ -1,5 +1,5 @@
 import type { ManifoldToplevel } from "manifold-3d";
-import { cutAcrossArc, type CylinderWrapBender, type CylinderWrapVec3 } from "@/lib/cylinderWrap";
+import { cutAcrossArc, wrapMeshAroundCylinder, type CylinderWrapBender, type CylinderWrapVec3 } from "@/lib/cylinderWrap";
 import { disposeManifold, meshDataToManifoldMesh } from "@/lib/editorBooleans";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
 import { unionSplitManifoldComponents } from "@/lib/manifoldSplit";
@@ -351,4 +351,25 @@ export function solidWrapBender(runtime: ManifoldToplevel): CylinderWrapBender {
       }
     }
   };
+}
+
+/**
+ * Wraps with the kernel. When its memory gives out on the way, the plain cut does it, as without a kernel, and the
+ * caller hears that the kernel is lost.
+ */
+export function wrapMeshWithKernel(
+  input: Parameters<typeof wrapMeshAroundCylinder>[0],
+  options: Parameters<typeof wrapMeshAroundCylinder>[1],
+  runtime: ManifoldToplevel | null,
+  onKernelLost: () => void,
+) {
+  if (runtime) {
+    try {
+      return wrapMeshAroundCylinder(input, options, solidWrapBender(runtime));
+    } catch (error) {
+      if (!isKernelMemoryFault(error)) throw error;
+      onKernelLost();
+    }
+  }
+  return wrapMeshAroundCylinder(input, options);
 }

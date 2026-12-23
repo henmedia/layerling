@@ -30,6 +30,12 @@ export function loadedManifoldRuntime(): ManifoldToplevel | null {
   return loaded;
 }
 
+/** Its memory is not to be trusted any more (kernelFault.ts): nobody gets it again, the next one loaded takes its place. */
+export function forgetManifoldRuntime() {
+  loaded = null;
+  requested = false;
+}
+
 /** Starts loading the runtime once; the listeners hear when it is there. */
 export function requestManifoldRuntime() {
   if (loaded || requested || !loader) return;
