@@ -238,18 +238,28 @@ export function makeDimensionMark(
   // shorter offset in space, so that the lines keep the perspective of the body: laid
   // out in pixels along one direction, they stood askew to it (PR #2758).
   if (dimensionMarkNeedsScreenLayout(edgeMidpoint, layout.labelPoint, allVisible(layout))) {
-    const step = Math.max(fromWorld.distanceTo(toWorld), 0.01) * 0.01;
-    const probe = offsetPoint(midpointWorld, step);
+    let step = Math.min(Math.max(fromWorld.distanceTo(toWorld), 0.01) * 0.01, (railOffset + labelOffset) * 0.05);
+    let probe = offsetPoint(midpointWorld, step);
+    // A long edge right in front of the camera: a probe behind the camera would point the wrong way.
+    for (let tries = 0; probe.visible === false && tries < 20; tries += 1) {
+      step /= 2;
+      probe = offsetPoint(midpointWorld, step);
+    }
     const length = Math.hypot(probe.x - edgeMidpoint.x, probe.y - edgeMidpoint.y);
     if (Number.isFinite(length) && length > 1e-6) {
       const halfProbe = offsetPoint(midpointWorld, step / 2);
       const halfLength = Math.hypot(halfProbe.x - edgeMidpoint.x, halfProbe.y - edgeMidpoint.y);
       const distance = worldOffsetForScreenDistance(step / 2, halfLength, step, length, DIMENSION_LABEL_MAX_SCREEN_OFFSET);
       const shorter = distance === null ? null : layoutAt(Math.min(1, distance / (railOffset + labelOffset)));
-      if (shorter && allVisible(shorter)) {
+      const reach = (start: ProjectedPoint, end: ProjectedPoint) => Math.hypot(end.x - start.x, end.y - start.y);
+      const usable = shorter && allVisible({ from, to, ...shorter })
+        && Math.abs(reach(edgeMidpoint, shorter.labelPoint) - DIMENSION_LABEL_MAX_SCREEN_OFFSET) < 1
+        && Math.max(reach(from, shorter.extensionFrom), reach(to, shorter.extensionTo)) <= 2 * DIMENSION_LABEL_MAX_SCREEN_OFFSET;
+      if (usable) {
         layout = shorter;
       } else {
-        // An end of the edge lies beside or behind the camera: only the outward direction is of use, in pixels.
+        // An end of the edge lies right beside or behind the camera, where its lines would run far across the view, or
+        // the outward direction runs straight at the camera: only that direction is of use, in pixels.
         const direction = { x: (probe.x - edgeMidpoint.x) / length, y: (probe.y - edgeMidpoint.y) / length };
         layout = screenSpaceDimensionMark(
           from, to, edgeMidpoint, direction, { rail: railOffset, overrun: extensionOverrun, label: labelOffset },
