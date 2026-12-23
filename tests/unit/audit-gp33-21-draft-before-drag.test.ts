@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { act, createElement, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it } from "vitest";
 import { RangeProperty } from "@/components/workplane/ShapeInspector";
-import { releaseControlForView } from "@/lib/blurActiveTextField";
+import { applyOnPressOutside, releaseControlForView } from "@/lib/blurActiveTextField";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 
 /*
@@ -117,11 +119,58 @@ describe("A handle dragged after a number was typed and not confirmed", () => {
     expect(document.activeElement).not.toBe(tick);
   });
 
-  it("leaves a field that stands in the view itself", () => {
+  it("takes over what was typed in the view itself, too, and leaves a note, the tape's lengths and the corner's pair to go on", () => {
+    // The number a move leaves was dropped, and a note kept Delete after a handle was dragged (measured in Edge, round 2).
     const { host, handle } = mount();
     const inside = host.querySelector<HTMLInputElement>(".in-view")!;
     type(inside, "7");
-    press(handle);
+    press(inside);
     expect(document.activeElement).toBe(inside);
+    press(handle);
+    expect(document.activeElement).not.toBe(inside);
+
+    const plane = document.createElement("div");
+    plane.innerHTML = '<div class="note-card"><textarea></textarea><span>hint</span></div><div class="tape-length-field"><input class="a"><label><span>dx</span><input class="b"></label></div><input class="one" data-corner-input="true"><input class="two" data-corner-input="true"><button>handle</button>';
+    document.body.appendChild(plane);
+    cleanups.push(() => plane.remove());
+    for (const [field, goesOn] of [["textarea", ".note-card span"], [".a", ".tape-length-field span"], [".a", ".b"], [".one", ".two"]]) {
+      const input = plane.querySelector<HTMLElement>(field)!;
+      input.focus();
+      expect(releaseControlForView(plane, plane.querySelector(goesOn))).toBe(false);
+      expect(document.activeElement).toBe(input);
+      expect(releaseControlForView(plane, plane.querySelector("button"))).toBe(true);
+      expect(document.activeElement).not.toBe(input);
+    }
+  });
+
+  it("applies a number typed at a mark once, before the handle reads the size, however the press comes", () => {
+    const applied: number[] = [];
+    const starts: number[] = [];
+    function Mark() {
+      const [width, setWidth] = useState(20);
+      const [edit, setEdit] = useState<string | null>("35");
+      const widthRef = useRef(width);
+      useEffect(() => { widthRef.current = width; }, [width]);
+      const commit = () => { if (edit === null) return; applied.push(Number(edit)); setWidth(Number(edit)); setEdit(null); };
+      useEffect(() => (edit === null ? undefined : applyOnPressOutside(".mark", commit)));
+      return createElement("div", { className: "plane", onPointerDownCapture: (event: React.PointerEvent) => void releaseControlForView(event.currentTarget, event.target) },
+        createElement("button", { onPointerDown: () => starts.push(widthRef.current) }, "handle"),
+        edit === null ? null : createElement("input", { className: "mark", value: edit, autoFocus: true, onChange: (event: React.ChangeEvent<HTMLInputElement>) => setEdit(event.target.value), onBlur: commit }));
+    }
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    act(() => root.render(createElement(Mark)));
+    cleanups.push(() => { act(() => root.unmount()); host.remove(); });
+    press(host.querySelector(".mark")!);
+    expect(applied).toEqual([]);
+    press(host.querySelector("button")!);
+    expect(applied).toEqual([35]);
+    expect(starts).toEqual([35]);
+  });
+
+  it("is how the view applies the size, the corner's pair and the angle", () => {
+    const source = readFileSync(resolve("apps/web/src/components/WorkplaneViewport.tsx"), "utf8");
+    for (const wired of ['applyOnPressOutside(".dimension-input", () => commitDimensionEdit())', 'applyOnPressOutside("[data-corner-input]", () => commitCornerEdit())', 'applyOnPressOutside(".rotation-edit", () => commitRotationEdit())']) expect(source).toContain(wired);
   });
 });

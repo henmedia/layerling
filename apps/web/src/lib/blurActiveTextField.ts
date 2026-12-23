@@ -39,16 +39,34 @@ export function releaseNonTextControl(view: Element, pressed: EventTarget | null
   return true;
 }
 
+/** What belongs to a field in the view: a press there goes on with the typing, or the browser moves the focus itself. */
+const FIELD_SURROUNDINGS = ".tape-length-field, .note-card, label";
+
 /**
- * The same for the 3D view, where a text field outside it gives the keys back too: what was typed is taken over, and
- * drawn, before the handle under the pointer reads the shapes, or the drag would begin at the old size and the field
- * would keep its old number. A field in the view (a note, a size) keeps the keys; the view's own handlers see to it.
+ * The same for the 3D view, where a text field gives the keys back too, in the properties as in the view itself (a
+ * note, a ruler's number): what was typed is taken over, and drawn, before the handle under the pointer reads the
+ * shapes, or the drag would begin at the old size and the field would keep its old number.
  */
 export function releaseControlForView(view: Element, pressed: EventTarget | null): boolean {
   if (releaseNonTextControl(view, pressed)) return true;
   const active = view.ownerDocument.activeElement;
   if (!(active instanceof HTMLElement) || isNonTextControl(active) || !isTypingTarget(active)) return false;
-  if (view.contains(active) || !(pressed instanceof Node) || !view.contains(pressed)) return false;
+  if (!(pressed instanceof Element) || !view.contains(pressed)) return false;
+  // Another field pressed (the corner's second number) takes the focus over, and the first one hears which it is.
+  if (view.contains(active) && (isTypingTarget(pressed) || active.contains(pressed) || active.closest(FIELD_SURROUNDINGS)?.contains(pressed))) return false;
   flushSync(() => active.blur());
   return true;
+}
+
+/**
+ * For a number typed at a mark in the view: a press anywhere but on `field` applies it, ahead of everything else that
+ * hears of the press, and draws it at once. Returns what ends the listening.
+ */
+export function applyOnPressOutside(field: string, apply: () => void): () => void {
+  const onPress = (event: PointerEvent) => {
+    if (event.target instanceof Element && event.target.closest(field)) return;
+    flushSync(apply);
+  };
+  window.addEventListener("pointerdown", onPress, true);
+  return () => window.removeEventListener("pointerdown", onPress, true);
 }
