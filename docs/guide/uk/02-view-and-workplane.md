@@ -68,7 +68,7 @@ summary: Як рухатися сценою, дивитися прямо й ро
 | {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | Ескіз із контуру грані, яку ви клацнете |  |
 | {{icon:scan}} | {{ui:camera.sketchFromOutline}} | Ескіз із контуру вибраного |  |
 | {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | Повертає вигляд перпендикулярно до робочої площини | [[P]] |
-| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Ховає робочу площину на грані (лише поки вона лежить на грані) |  |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Ховає робочу площину на грані (лише поки вона не на своєму звичайному місці на основній пластині) |  |
 | {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Повертає робочу площину на основну пластину (лише поки вона не на своєму звичайному місці) | [[Alt]]+[[W]] |
 | {{icon:slice}} | {{ui:camera.sectionView}} | Розрізає вигляд, щоб зазирнути всередину |  |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Вимірює між точками й ребрами |  |
