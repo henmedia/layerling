@@ -125,6 +125,13 @@ describe("a slide-in lid that clicks at every divider", () => {
     for (const out of [8, 15, 22]) expect(overlap(closed, cut, out)).toBeLessThan(1e-6);
   });
 
+  it("puts no front bump behind a divider along a front compartment too short for one", () => {
+    const short = () => box(40, [[-18 + 20 + 14, -16.8 + 20 + 14]]);
+    const along = keep(short().add(block([-0.6, 1, 17], [0.6, 20, 19])));
+    expect(made(short(), { slideStops: false }).slide.bumps).toBe(0);
+    expect(made(along, { slideStops: false }).slide.bumps).toBe(0);
+  });
+
   it("works under a frame and from the other sides", () => {
     const body = pillbox();
     const framed = made(body, { slideFrame: 2, thickness: 3 });

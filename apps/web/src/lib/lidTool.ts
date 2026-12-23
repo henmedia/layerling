@@ -3989,7 +3989,7 @@ function slideSolids(runtime: ManifoldToplevel, plan: SlidePlan, options: LidOpt
     const isFree = (column: SlideBumpColumn) => column.front + clear + foot + gap <= (column.walls[0]?.[0] ?? column.back) + 1e-6;
     // And at the front wall itself: a line that only comes free behind a divider along the way would put the bump there.
     const free = columns.filter(isFree);
-    const nearest = Math.min(...free.map((column) => column.front));
+    const nearest = Math.min(...columns.map((column) => column.front));
     const beside = [columns[0], stopPlan?.columns[0], ...free].find((column) => column && free.includes(column) && column.front <= nearest + SLIDE_COLUMN_EDGE);
     // A box too short for it anywhere gets none, a bump that would reach into the walls.
     for (const { x, front: inner } of beside ? slideColumnPair(columns, beside, middle) : []) {
