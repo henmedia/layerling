@@ -5280,6 +5280,9 @@ export function buildPartColoredMeshGeometry(
       if (!solid.box.containsPoint(point) && solid.box.distanceToPoint(point) > probeOffset * 2) continue;
       const hit = surfaceRay.intersectObject(solid.probe, false)[0];
       if (!hit) continue;
+      // A face turned the other way gave no surface here: a part standing on a floor has its underside in the floor's
+      // plane, and it coloured the whole long floor triangle running past it (Tournesol01 on PR #2758).
+      if (hit.face && hit.face.normal.dot(faceNormal) * (solid.mirrored ? -1 : 1) < 0) continue;
       const error = Math.abs(hit.distance - probeOffset);
       if (error < bestError - 1e-7 || (Math.abs(error - bestError) <= 1e-7 && best && stablePartOrder(solid, best) < 0)) {
         best = solid;
