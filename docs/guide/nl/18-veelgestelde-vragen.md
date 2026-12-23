@@ -382,7 +382,7 @@ Meer: [Meerdere onderdelen tegelijk veranderen](chapter:selecteren-en-schikken#m
 
 Een beschermde zone werkt alleen met de opdrachten die een onderdeel eromheen schalen of vervormen: {{ui:scalePercent.title}} (rechtsklik op het onderdeel), uitrekken en {{ui:inspector.deformKeepingZones}} voor een taps toelopen, verdraaien of scheeftrekken. Sleep je een greep of typ je een maat, dan schaalt layerling het hele onderdeel zoals altijd en heeft de zone geen effect. Controleer ook dat de zone het onderdeel overlapt en dat {{ui:inspector.keepShapeZone}} in de eigenschappen van de zone is aangevinkt.
 
-Meer: [Ongedaan maken](chapter:selecteren-en-schikken#ongedaan-maken)
+Meer: [Schalen in procenten](chapter:selecteren-en-schikken#schalen-in-procenten)
 
 ### Hoe haal ik één onderdeel terug uit een eerdere stand?
 
