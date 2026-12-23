@@ -265,7 +265,15 @@ function drawingBoard(api) {
       file.value = ''
       if (!f) return
       let message
-      try { message = api.importSvg(await f.text()) } catch (error) { message = tr('vaseDraw.svgUnreadable', { error: error.message }) }
+      try {
+        const text = await f.text()
+        if (disposed) return
+        message = api.importSvg(text)
+      } catch (error) {
+        if (disposed) return
+        message = tr('vaseDraw.svgUnreadable', { error: error.message })
+      }
+      if (disposed) return
       selected = null
       fit()
       hint.textContent = message
@@ -288,8 +296,17 @@ function drawingBoard(api) {
       meshBtn.disabled = true
       hint.textContent = tr('vaseDraw.reading', { name: f.name })
       let message
-      try { message = await api.importMesh(f.name, new Uint8Array(await f.arrayBuffer())) } catch (error) { message = tr('vaseDraw.fileUnreadable', { error: error.message }) }
-      meshBtn.disabled = false
+      try {
+        const bytes = new Uint8Array(await f.arrayBuffer())
+        if (disposed) return
+        message = await api.importMesh(f.name, bytes, () => disposed)
+      } catch (error) {
+        if (disposed) return
+        message = tr('vaseDraw.fileUnreadable', { error: error.message })
+      } finally {
+        meshBtn.disabled = false
+      }
+      if (disposed) return
       selected = null
       fit()
       hint.textContent = message
@@ -311,6 +328,8 @@ function drawingBoard(api) {
    */
   let photo = null
   let disposed = false
+  let photoLoad = 0
+  let calibFocusFrame = 0
   let calib = null // null | { points: [[x, y], ...] }
   let found = null // the object in the (scaled-down) photo, see findObject
   let photoPx = null // { width, height } of the scaled-down photo
@@ -569,7 +588,7 @@ function drawingBoard(api) {
     lasso.spot = mmToPhoto(mmOf(event))
     if (lasso.frame) return
     lasso.frame = requestAnimationFrame(() => {
-      if (!lasso) return
+      if (disposed || !lasso || !photo || !photoPixels) return
       lasso.frame = 0
       const picture = lassoReady()
       lasso.hover = onPhoto(lasso.spot) ? api.edgeLasso.path(picture, lasso.anchors[lasso.anchors.length - 1], api.edgeLasso.snap(picture, lasso.spot)) : []
@@ -631,11 +650,12 @@ function drawingBoard(api) {
       const f = photoFile.files?.[0]
       photoFile.value = ''
       if (!f) return
+      const load = ++photoLoad
       const href = URL.createObjectURL(f)
       const img = new Image()
       img.onload = () => {
-        // The board went while the photo loaded: nothing shows it any more.
-        if (disposed) { URL.revokeObjectURL(href); return }
+        // The board went or a newer photo / Photo off superseded this load: nothing shows it any more.
+        if (disposed || load !== photoLoad) { URL.revokeObjectURL(href); return }
         if (photo) URL.revokeObjectURL(photo.href)
         endTrace()
         lassoPicture = null
@@ -664,7 +684,11 @@ function drawingBoard(api) {
         render()
         photoHint(`${found.notes.map(api.note).join(' ')} ${tr('vaseDraw.photoNotFound')}`)
       }
-      img.onerror = () => { URL.revokeObjectURL(href); photoHint(tr('vaseDraw.imageUnreadable')) }
+      img.onerror = () => {
+        URL.revokeObjectURL(href)
+        if (disposed || load !== photoLoad) return
+        photoHint(tr('vaseDraw.imageUnreadable'))
+      }
       img.src = href
     })
     photoRow.append(photoFile, sizeH.wrap, sizeD.wrap)
@@ -737,6 +761,7 @@ function drawingBoard(api) {
     opacityWrap.append(`${tr('vaseDraw.opacity')} `, opacity)
     photoRow.append(opacityWrap)
     offBtn = button(photoRow, tr('vaseDraw.photoOff'), tr('vaseDraw.photoOffTitle'), () => {
+      photoLoad += 1
       if (photo) URL.revokeObjectURL(photo.href)
       endTrace()
       photo = null
@@ -759,7 +784,8 @@ function drawingBoard(api) {
       const [[ax, ay], [bx, by]] = calib.points
       dist.value = nf(Math.hypot(bx - ax, by - ay), 1)
       photoHint(tr('vaseDraw.calibrateDistance'))
-      requestAnimationFrame(() => dist.focus())
+      cancelAnimationFrame(calibFocusFrame)
+      calibFocusFrame = requestAnimationFrame(() => { calibFocusFrame = 0; if (!disposed) dist.focus() })
     }
     photoState()
     render()
@@ -912,16 +938,18 @@ function drawingBoard(api) {
   /* ---------- Input ---------- */
   svg.addEventListener('pointerdown', (event) => {
     pointers.set(event.pointerId, [event.clientX, event.clientY])
-    if (drag) return
-    capturePointer(svg, event.pointerId)
-    if (pointers.size === 2) {
+    if (pointers.size === 2 && (!drag || drag.kind === 'pan')) {
+      capturePointer(svg, event.pointerId)
+      svg.classList.remove('vz-panning')
       const [a, b] = [...pointers.values()]
       drag = { kind: 'pinch', dist: Math.hypot(a[0] - b[0], a[1] - b[1]), center: mmOf({ clientX: (a[0] + b[0]) / 2, clientY: (a[1] + b[1]) / 2 }) }
-    } else {
-      // `line`: pressed on the line - two such clicks are a double click, which adds a point there (see `end`).
-      drag = { kind: 'pan', start: [event.clientX, event.clientY], view: { ...view }, moved: false, line: event.target.classList.contains('vz-curve-hit') }
-      svg.classList.add('vz-panning')
+      return
     }
+    if (drag) return
+    capturePointer(svg, event.pointerId)
+    // `line`: pressed on the line - two such clicks are a double click, which adds a point there (see `end`).
+    drag = { kind: 'pan', start: [event.clientX, event.clientY], view: { ...view }, moved: false, line: event.target.classList.contains('vz-curve-hit') }
+    svg.classList.add('vz-panning')
   })
   svg.addEventListener('pointermove', (event) => {
     if (pointers.has(event.pointerId)) pointers.set(event.pointerId, [event.clientX, event.clientY])
@@ -1013,14 +1041,21 @@ function drawingBoard(api) {
   const resizeWatch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => { if (view && !disposed) render() })
   resizeWatch?.observe(svg)
 
-  /** The board goes: the photo with it (its object URL released), and a photo still loading is not taken. */
+  /** The board goes: timers, lasso frame, observer and photo go with it, and in-flight loads are ignored. */
   function dispose() {
     disposed = true
+    photoLoad += 1
+    cancelAnimationFrame(calibFocusFrame)
+    calibFocusFrame = 0
+    endTrace()
     resizeWatch?.disconnect()
     if (photo) URL.revokeObjectURL(photo.href)
     photo = null
+    photoPx = null
     photoPixels = null
     lassoPicture = null
+    found = null
+    calib = null
   }
 
   return { el, render: () => render(), fit: () => fit(), select: (i) => { selected = i; render() }, dispose }
@@ -1378,7 +1413,11 @@ export function profileEditor({ get, set, notify, tr = (key) => key, note = (tex
     },
     meshTitle: tr('vaseDraw.profileMeshTitle'),
     // Without a reader (readMesh), no button for it.
-    importMesh: readMesh ? async (name, bytes) => takeProfile(meshToProfile(await readMesh(name, bytes)), name) : undefined,
+    importMesh: readMesh ? async (name, bytes, isDisposed) => {
+      const soup = await readMesh(name, bytes)
+      if (isDisposed?.()) return null
+      return takeProfile(meshToProfile(soup), name)
+    } : undefined,
     hint: tr('vaseDraw.profileHint'),
     fieldLabels: [tr('vaseDraw.radius'), tr('vaseDraw.height'), tr('vaseDraw.angle')],
     bounds() {
