@@ -543,7 +543,8 @@ export function syncTransformOverlay(
   const arrowWorldStep = Math.max(0.001, (flatView ? cameraDistance : Math.min(cameraDistance, state.camera.position.distanceTo(arrowBaseWorld))) * 0.01);
   const liftPointAt = (offset: number) => project(arrowBaseWorld.clone().addScaledVector(handleLift.axis, showLowerLiftHandle ? -offset : offset));
   const liftArrowOffset = (() => {
-    if (heldArrows) return heldArrows.liftOffset;
+    // A height being pulled or a turn changes how far over the top it belongs: only one brought near keeps its distance.
+    if (heldArrows) return heldArrows.near ? Math.min(heldArrows.liftOffset, liftOffset) : liftOffset;
     if (!anchorInView) return liftOffset;
     // Close up, its few millimetres over the top reach out of the view: it comes as near as it must to stay in it.
     const step = liftPointAt(arrowWorldStep);
@@ -969,7 +970,7 @@ export function syncTransformOverlay(
     handles,
     rotateHandles,
     slideHandles,
-    arrowPlace: { shift: { x: arrowShift.x, y: arrowShift.y, z: arrowShift.z }, liftOffset: liftArrowOffset },
+    arrowPlace: { shift: { x: arrowShift.x, y: arrowShift.y, z: arrowShift.z }, liftOffset: liftArrowOffset, near: heldArrows ? heldArrows.near : liftArrowOffset < liftOffset },
     dimensions: dimensionMarks,
     alwaysVisibleDimensionKeys,
     pinnedDimensionKeys,

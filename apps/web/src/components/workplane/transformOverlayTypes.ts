@@ -455,9 +455,10 @@ export type TransformOverlayState = {
   /**
    * Where the lift arrow and the X and Y arrows stand in the room (arrowAnchor.ts, Discussion #2978): `shift` leads there from the
    * middle of the top and is zero unless the view is zoomed in past that; `liftOffset` is how far (mm) over that point the lift
-   * arrow stands. A drag of one of them is measured there, so the selection follows the pointer close up too.
+   * arrow stands, `near` whether that is less than usual, to keep it in view. A drag of one of them is measured there, so the
+   * selection follows the pointer close up too.
    */
-  arrowPlace?: { shift: { x: number; y: number; z: number }; liftOffset: number };
+  arrowPlace?: { shift: { x: number; y: number; z: number }; liftOffset: number; near: boolean };
   dimensions: Record<string, DimensionMark[]>;
   /**
    * Handle keys whose dimension marks stay on screen as soon as a shape, or
