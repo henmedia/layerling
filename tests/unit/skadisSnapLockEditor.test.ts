@@ -6,14 +6,14 @@ import * as THREE from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ShapeInspector } from "@/components/workplane/ShapeInspector";
 import { shapeCenter } from "@/components/workplane/ViewportOverlays";
-import { resizeAnchorPointForFrame, resizeShapeFromFrameHandle, resizeSignsForHandle, type TransformDragState } from "@/components/workplane/viewportResize";
+import { patchWithResizeAnchor, resizeAnchorPointForFrame, resizeShapeFromFrameHandle, resizeSignsForHandle, type TransformDragState } from "@/components/workplane/viewportResize";
 import { createShapeObject, selectionFrameForShapes, shapeGeometrySignature, tapeShapeTopologyKey } from "@/components/workplane/viewportShapeObjects";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { mcpSkadisSnapLockPatch } from "@/lib/mcpShapeSettings";
 import { MESSAGES_EN } from "@/lib/messages.en";
 import { heightPatchKeepingBase } from "@/lib/rotationPivot";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
-import { MIN_SKADIS_SNAP_HEIGHT, MIN_SKADIS_SNAP_PLATE, MIN_SKADIS_SNAP_WIDTH, skadisDepthForPlate } from "@/lib/skadisGeometry";
+import { MIN_SKADIS_SNAP_HEIGHT, MIN_SKADIS_SNAP_PLATE, MIN_SKADIS_SNAP_WIDTH, skadisDepthForHolder, skadisDepthForPlate, skadisHolderDepth } from "@/lib/skadisGeometry";
 import { worldBoxOfShapes } from "@/lib/scaleByPercent";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import { canonicalizeShape, resizedShapeSize, shapeDepth, shapeWidth, workplaneShapesEqual } from "@/lib/workplaneShapes";
@@ -138,15 +138,117 @@ describe("the Nordic Hook's snap lock in the editor (Discussion #2921)", () => {
     expect(off.onUpdate.mock.calls[0][0]).toStrictEqual({ skadisSnapLock: undefined });
   });
 
-  it("another part of the Wall-System does not keep the lock", () => {
-    const { host: container, onUpdate } = inspector(hook({ skadisSnapLock: true }));
-    const select = field(container, MESSAGES_EN["prop.skadisPart"]);
-    act(() => {
-      Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")!.set!.call(select, "bin");
-      select.dispatchEvent(new Event("change", { bubbles: true }));
-    });
-    expect(onUpdate.mock.calls[0][0]).toMatchObject({ skadisPart: "bin" });
-    expect("skadisSnapLock" in onUpdate.mock.calls[0][0] && onUpdate.mock.calls[0][0].skadisSnapLock).toBeUndefined();
+  it("the box and the cup keep the lock, a part without hooks does not", () => {
+    for (const [part, kept] of [["bin", true], ["cup", true], ["board", undefined]] as const) {
+      const { host: container, onUpdate } = inspector(hook({ skadisSnapLock: true }));
+      const select = field(container, MESSAGES_EN["prop.skadisPart"]);
+      act(() => {
+        Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")!.set!.call(select, part);
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      expect(onUpdate.mock.calls[0][0]).toMatchObject({ skadisPart: part });
+      expect("skadisSnapLock" in onUpdate.mock.calls[0][0]).toBe(true);
+      expect(onUpdate.mock.calls[0][0].skadisSnapLock).toBe(kept);
+      act(() => root!.unmount());
+      host!.remove();
+    }
+  });
+
+  it("the box's switch grows only a box too small for the tongue, and a handle stops at that size", () => {
+    const depth = skadisDepthForHolder(50, 0.2);
+    const box = (patch: Partial<WorkplaneShape>) => hook({ skadisPart: "bin", skadisWall: 2, skadisFloor: 2, depth, ...patch });
+    const small = inspector(box({ width: 8, height: 15 }));
+    act(() => field(small.host, MESSAGES_EN["prop.skadisSnapLock"]).click());
+    expect(small.onUpdate.mock.calls[0][0]).toStrictEqual({ skadisSnapLock: true, width: MIN_SKADIS_SNAP_WIDTH, height: MIN_SKADIS_SNAP_HEIGHT, depth, size: resizedShapeSize(MIN_SKADIS_SNAP_WIDTH, depth) });
+    act(() => root!.unmount());
+    host!.remove();
+    const usual = inspector(box({ width: 60, height: 50 }));
+    act(() => field(usual.host, MESSAGES_EN["prop.skadisSnapLock"]).click());
+    expect(usual.onUpdate.mock.calls[0][0]).toMatchObject({ skadisSnapLock: true, width: 60, height: 50, depth });
+    const locked = box({ width: 60, height: 50, skadisSnapLock: true });
+    const narrow = pull(locked, "right", [-58, 0, 0]);
+    expect(shapeWidth(narrow)).toBeCloseTo(MIN_SKADIS_SNAP_WIDTH, 6);
+    expect(narrow.x - shapeWidth(narrow) / 2).toBeCloseTo(-30, 6);
+  });
+
+  it("a shallow box with a label holder grows with the switch, and a handle stops at that depth", () => {
+    const box = (patch: Partial<WorkplaneShape>) => hook({ skadisPart: "bin", skadisWall: 1, skadisFloor: 2, width: 60, height: 40, depth: skadisDepthForHolder(5, 0.2), skadisLabel: true, ...patch });
+    const least = skadisDepthForHolder(6.6, 0.2);
+    const { host: container, onUpdate } = inspector(box({}));
+    act(() => field(container, MESSAGES_EN["prop.skadisSnapLock"]).click());
+    expect(onUpdate.mock.calls[0][0].depth).toBeCloseTo(least, 9);
+    const deep = box({ depth: skadisDepthForHolder(40, 0.2), skadisSnapLock: true });
+    for (const [side, by, sign] of [["near", -40, 1], ["far", 40, -1]] as const) {
+      const near = pull(deep, side, [0, 0, by]);
+      expect(shapeDepth(near), side).toBeCloseTo(least, 6);
+      // The side that is not pulled stays where it was.
+      expect(near.z - (sign * shapeDepth(near)) / 2, side).toBeCloseTo((-sign * shapeDepth(deep)) / 2, 6);
+    }
+  });
+
+  it("the depth field of a shallow locked box or cup shows and takes its real depth", () => {
+    const slider = (container: HTMLElement, label: string) => [...container.querySelectorAll<HTMLElement>("*")].filter((entry) => entry.textContent?.startsWith(label) && entry.querySelector("input[type=range]")).at(-1)!.querySelector<HTMLInputElement>("input[type=range]")!;
+    for (const [skadisPart, label, holder, extra, least] of [
+      ["bin", "prop.skadisBinDepth", 6, {}, 5],
+      ["bin", "prop.skadisBinDepth", 7, { skadisLabel: true }, 6.6],
+      ["bin", "prop.skadisBinDepth", 9, { skadisLabel: true, skadisLabelThickness: 3 }, 8.6],
+      ["bin", "prop.skadisBinDepth", 6, { skadisWall: 8 }, 5],
+      ["cup", "prop.skadisCupDepth", 6, {}, 5],
+    ] as const) {
+      const shape = hook({ skadisPart, skadisWall: 1, skadisFloor: 2, width: 60, height: 40, depth: skadisDepthForHolder(holder, 0.2), skadisSnapLock: true, ...extra });
+      const { host: container, onUpdate } = inspector(shape);
+      const input = slider(container, MESSAGES_EN[label]);
+      expect(Number(input.min), `${skadisPart} ${least}`).toBeCloseTo(least, 6);
+      expect(Number(input.value), `${skadisPart} ${holder}`).toBeCloseTo(holder, 1);
+      const set = (value: number) => act(() => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, String(value));
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      set(holder + 1);
+      const sent = onUpdate.mock.calls.at(-1)![0].depth as number;
+      expect(skadisHolderDepth(sent, 0.2)).toBeGreaterThan(holder + 0.4);
+      expect(skadisHolderDepth(sent, 0.2)).toBeLessThan(10.5);
+      expect(shapeDepth(canonicalizeShape({ ...shape, depth: sent }))).toBeCloseTo(sent, 9);
+      act(() => root!.unmount());
+      host!.remove();
+    }
+    // Without the lock the field is as it was: the room for the walls.
+    const plain = inspector(hook({ skadisPart: "bin", skadisWall: 4, width: 60, height: 40, depth: skadisDepthForHolder(20, 0.2) }));
+    expect(Number(slider(plain.host, MESSAGES_EN["prop.skadisBinDepth"]).min)).toBe(9);
+  });
+
+  it("a lying box or hook that the lock or a label holder makes deeper in the panel keeps its lowest point", () => {
+    // The panel's way: WorkplaneViewport's patchFromInspector places the patch, the editor then builds the shape from it.
+    const fromPanel = (shape: WorkplaneShape, patch: Partial<WorkplaneShape>) =>
+      canonicalizeShape({ ...shape, ...heightPatchKeepingBase(shape, patchWithResizeAnchor(shape, patch, undefined, null)) } as WorkplaneShape);
+    const bottom = (shape: WorkplaneShape) => worldBoxOfShapes([shape])!.min.y;
+    const least = skadisDepthForHolder(6.6, 0.2);
+    for (const turned of [{ rotationX: 90 }, { rotationX: -90 }, { rotationX: 60, rotationZ: 20 }]) {
+      const box = hook({ skadisPart: "bin", skadisWall: 1, skadisFloor: 2, width: 60, height: 40, depth: skadisDepthForHolder(5, 0.2), ...turned });
+      const locked = { ...box, skadisSnapLock: true } as WorkplaneShape;
+      const label = { skadisLabel: true } as Partial<WorkplaneShape>;
+      const withLabel = fromPanel(locked, label);
+      expect(shapeDepth(withLabel)).toBeCloseTo(least, 9);
+      expect(bottom(withLabel)).toBeCloseTo(bottom(locked), 5);
+      const thick = fromPanel(withLabel, { skadisLabelThickness: 3 });
+      expect(shapeDepth(thick)).toBeCloseTo(skadisDepthForHolder(8.6, 0.2), 9);
+      expect(bottom(thick)).toBeCloseTo(bottom(locked), 5);
+      // The switches send the sizes along.
+      const { host: container, onUpdate } = inspector({ ...box, ...label } as WorkplaneShape);
+      act(() => field(container, MESSAGES_EN["prop.skadisSnapLock"]).click());
+      const switched = fromPanel({ ...box, ...label } as WorkplaneShape, onUpdate.mock.calls[0][0]);
+      expect(shapeDepth(switched)).toBeCloseTo(least, 9);
+      expect(bottom(switched)).toBeCloseTo(bottom(box), 5);
+      act(() => root!.unmount());
+      host!.remove();
+      const thin = hook({ height: 14, depth: skadisDepthForPlate(1, 0.2), ...turned });
+      const plate = inspector(thin);
+      act(() => field(plate.host, MESSAGES_EN["prop.skadisSnapLock"]).click());
+      expect(bottom(fromPanel(thin, plate.onUpdate.mock.calls[0][0]))).toBeCloseTo(bottom(thin), 5);
+      act(() => root!.unmount());
+      host!.remove();
+    }
   });
 
   it("over MCP the lock takes the size it needs along, and a lying hook keeps its lowest point", () => {

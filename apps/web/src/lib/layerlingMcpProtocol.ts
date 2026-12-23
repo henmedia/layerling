@@ -1,3 +1,4 @@
+import { MAGNET_POCKET_SHAPES } from "@/lib/magnetPocket";
 import { colorWithoutName } from "@/lib/cssColorNames";
 import type { PlacementWorkplane } from "@/lib/placementWorkplane";
 import type { GridSize, GroupResizeMode, ShapeKind, TagBack, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
@@ -451,6 +452,7 @@ const MCP_LID_SPLITS = ["none", "each", "custom", "doors"] as const;
 export function mcpValidateMakeLidParams(params: Record<string, unknown>, lidTypes: readonly string[]) {
   mcpCheckEnum(params.type, lidTypes, "type", { caseInsensitive: true });
   mcpCheckEnum(params.split, MCP_LID_SPLITS, "split", { caseInsensitive: true });
+  mcpCheckEnum(params.magnetShape, MAGNET_POCKET_SHAPES, "magnetShape", { caseInsensitive: true });
   mcpCheckPositiveNumbers(params, ["thickness", "depth", "wall", "gasketWidth", "gasketDepth", "gasketRise"], { allowNumericString: true });
   mcpCheckPositiveNumbers(params, ["gap"], { allowZero: true, allowNumericString: true });
   mcpCheckFiniteNumbers(

@@ -89,10 +89,10 @@ const settings: Options[] = [
 ];
 
 describe("the Nordic Hook's snap lock (Discussion #2921)", () => {
-  it("is off unless asked for, and only the hook has it", () => {
+  it("is off unless asked for, and only parts with its hooks have it", () => {
     expect(skadisHasSnapLock({})).toBe(false);
     expect(skadisHasSnapLock({ skadisSnapLock: true })).toBe(true);
-    expect(skadisHasSnapLock({ skadisSnapLock: true, skadisPart: "bin" })).toBe(false);
+    expect(skadisHasSnapLock({ skadisSnapLock: true, skadisPart: "board" })).toBe(false);
     expect(skadisSnapLockPlan({ ...hook(), skadisSnapLock: undefined })).toBeNull();
     // A hook without it is the very same body as before, and stays exact.
     const plain = { ...hook(), skadisSnapLock: undefined };
@@ -235,8 +235,8 @@ describe("the Nordic Hook's snap lock (Discussion #2921)", () => {
     const asset = toolbarShapeAssets.find((entry) => entry.kind === "skadis")!;
     const shape = canonicalizeShape({ ...makeShapeFromAsset(asset, { x: 0, z: 0 }, { skadisSnapLock: true }), id: "hook" } as WorkplaneShape);
     expect(shape.skadisSnapLock).toBe(true);
-    const bin = libraryShapeAssets.find((entry) => entry.id === "skadisBin")!;
-    expect(makeShapeFromAsset(bin, { x: 0, z: 0 }, { skadisSnapLock: true }).skadisSnapLock).toBeUndefined();
+    const board = libraryShapeAssets.find((entry) => entry.id === "skadisBoard")!;
+    expect(makeShapeFromAsset(board, { x: 0, z: 0 }, { skadisSnapLock: true }).skadisSnapLock).toBeUndefined();
     const reopened = async (skadisSnapLock: unknown) => {
       const shapes = [{ ...shape, skadisSnapLock } as WorkplaneShape];
       return importLylProject(await exportLylProject({ projectId: "p", projectName: "hook", createdAt: 1_700_000_000_000, modifiedAt: 1_700_000_100_000, shapes, history: [editorHistoryEntry(shapes, [])], historyIndex: 0, assets: [], workspace: DEFAULT_WORKPLANE_WORKSPACE, snapGrid: DEFAULT_SNAP_GRID, placementElevation: 0 }));
@@ -250,12 +250,13 @@ describe("the Nordic Hook's snap lock (Discussion #2921)", () => {
     expect(shapeDefaultsFromShape({ ...shape, skadisSnapLock: undefined })?.skadisSnapLock).toBeUndefined();
   });
 
-  it("is switched on and off over MCP, on the hook only", () => {
+  it("is switched on and off over MCP, not on a part without hooks", () => {
     const asset = toolbarShapeAssets.find((entry) => entry.kind === "skadis")!;
     const target = { ...makeShapeFromAsset(asset, { x: 0, z: 0 }), id: "hook", skadisSnapLock: true } as WorkplaneShape;
     expect(mcpSkadisUpdatePatch(target, { skadisSnapLock: false }, { skadisSnapLock: false })).toStrictEqual({ skadisSnapLock: undefined });
     expect(mcpSkadisUpdatePatch(target, { skadisSnapLock: true }, { skadisSnapLock: true })).toStrictEqual({});
-    const bin = { ...target, skadisPart: "bin", skadisSnapLock: undefined } as WorkplaneShape;
-    expect(mcpSkadisUpdatePatch(bin, { skadisSnapLock: true }, { skadisSnapLock: true })).toStrictEqual({ skadisSnapLock: undefined });
+    const board = { ...target, skadisPart: "board", skadisSnapLock: undefined } as WorkplaneShape;
+    expect(mcpSkadisUpdatePatch(board, { skadisSnapLock: true }, { skadisSnapLock: true })).toMatchObject({ skadisSnapLock: undefined });
+    expect("skadisSnapLock" in mcpSkadisUpdatePatch(board, { skadisSnapLock: true }, { skadisSnapLock: true })).toBe(true);
   });
 });

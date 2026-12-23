@@ -15,6 +15,7 @@ import { DEFAULT_LID_LATCH_GRIP, DEFAULT_LID_LATCH_WIDTH, MAX_LID_LATCHES, MAX_L
 import { DEFAULT_LID_GASKET_DEPTH, DEFAULT_LID_GASKET_RISE, DEFAULT_LID_GASKET_WIDTH, MAX_LID_GASKET_DEPTH, MAX_LID_GASKET_RISE, MAX_LID_GASKET_WIDTH, MIN_LID_GASKET_DEPTH, MIN_LID_GASKET_RISE, MIN_LID_GASKET_WIDTH, lidGasketRing, lidGasketSolids, type LidGasketSolids } from "@/lib/lidGasket";
 import { HINGE_PIN_GRIP, HINGE_PIN_GRIP_SHARE, HINGE_TEARDROP_WALL, filamentPinGrip } from "@/lib/hingeGeometry";
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
+import { magnetPocketWidest, normalizeMagnetPocketShape, type MagnetPocketShape } from "@/lib/magnetPocket";
 import { printerPlayStart } from "@/lib/printerPlay";
 import { DEFAULT_SHELL_STACK_HEIGHT, SHELL_STACK_FOOT_CHAMFER, SHELL_STACK_MIN_HEIGHT } from "@/lib/shellStackLimits";
 import { makeShapeFromAsset, sceneShape } from "@/lib/shapeCatalog";
@@ -65,6 +66,7 @@ import type { WorkplaneShape } from "@/types/layerling";
  * With magnets, the lid holds by four round magnets in the corners: a pocket for each in the body's rim and one facing
  * it in the lid's plate. A wall too thin for a pocket gets a post in that corner, from the bottom up to the rim, which
  * the lid's lip then goes round.
+ * The pockets are round, or six-sided (`magnetShape`, Discussion #2963) with room for glue in their corners.
  * With screws in the corners (Discussion #1938), the lid is screwed down instead: the same four places and posts, each
  * with a hole from the rim down for a heat-set insert or for a screw driven straight into the plastic, and a hole through
  * the lid's plate above it, countersunk for the screw's head or plain (see `cornerScrewPlan`).
@@ -132,7 +134,7 @@ export type LidTopEdge = "square" | "round" | "chamfer";
 /**
  * The kind of lid; the plate's thickness, the gap per side, how deep the lip or rim reaches down and how thick its wall
  * is, in mm. With `magnets`, pockets for four round magnets of that diameter and height, with `magnetGap` of play per
- * side (a little to press them in, more to glue them). With `cornerScrews`, four screws of `cornerScrewSize` instead,
+ * side (a little to press them in, more to glue them), round or six-sided (`magnetShape`). With `cornerScrews`, four screws of `cornerScrewSize` instead,
  * into heat-set inserts or straight into the plastic (`cornerScrewFastener`), their heads countersunk in the lid or lying
  * on it (`cornerScrewHead`). With `hinge`, a hinge along the `hingeSide` (the back unless
  * another is picked) for a pin of `hingePin` mm, `hingeGap` between its knuckles, `hingeKnuckles` of them (0: as many as
@@ -197,6 +199,8 @@ export type LidOptions = {
   magnetDiameter: number;
   magnetHeight: number;
   magnetGap: number;
+  /** Round pockets, or six-sided ones whose corners leave room for the glue (Discussion #2963). */
+  magnetShape: MagnetPocketShape;
   cornerScrews: boolean;
   cornerScrewSize: LidCornerScrewSize;
   cornerScrewFastener: LidCornerScrewFastener;
@@ -446,7 +450,7 @@ export const MAX_LID_LATCH_LABEL = 12;
 
 export const LID_TYPES: readonly LidType[] = ["plug", "cap", "both", "flat", "screw", "screwIn", "bayonet", "slide", "slideOver"];
 export const LID_DEFAULTS: LidOptions = {
-  type: "plug", thickness: 2, gap: 0.2, depth: 4, wall: 1.6, magnets: false, magnetDiameter: 6, magnetHeight: 2, magnetGap: 0.1,
+  type: "plug", thickness: 2, gap: 0.2, depth: 4, wall: 1.6, magnets: false, magnetDiameter: 6, magnetHeight: 2, magnetGap: 0.1, magnetShape: "round",
   cornerScrews: false, cornerScrewSize: "M3", cornerScrewFastener: "insert", cornerScrewHead: "countersunk", twoCorners: false,
   hinge: false, hingePin: 1.75, hingeGap: 0.3, hingePinPlay: 0.2, hingeKnuckles: 0, hingePrintPin: false, hingeSide: "back", hingeTeardrop: true, hingeStyle: "outside", hingeEndPlugs: false, hingeWallFill: false, hingeSnap: false,
   clickBumps: false, clickBumpHeight: 0.4, clickBumpsOn: "all", handle: "none", notches: 1, threadPitch: 3, threadTurns: 2, threadOffset: 0, threadStandard: "own", flushBase: false, openThrough: false,
@@ -1106,6 +1110,7 @@ export function normalizeLidOptions(value?: Partial<Record<keyof LidOptions, unk
   if (magnetHeight !== null) result.magnetHeight = clamp(magnetHeight, MIN_MAGNET_HEIGHT, MAX_MAGNET_HEIGHT);
   const magnetGap = finiteNumber(value?.magnetGap);
   if (magnetGap !== null) result.magnetGap = clamp(magnetGap, 0, MAX_MAGNET_GAP);
+  if (value?.magnetShape !== undefined && value?.magnetShape !== null) result.magnetShape = normalizeMagnetPocketShape(value.magnetShape);
   if (value?.cornerScrews === true || value?.cornerScrews === "true") result.cornerScrews = true;
   // In any case, and "m3" as well as "M3".
   const cornerScrewSize = typeof value?.cornerScrewSize === "string" ? value.cornerScrewSize.trim().toUpperCase() : "";
@@ -4200,8 +4205,11 @@ function magnetPostFoot(up: ManifoldSolid, column: ManifoldSolid, hull: Manifold
   return keep(created, slice.subtract(up)).volume() < 0.001 ? foot : null;
 }
 
-/** A pocket for a magnet in the body, in the scene's frame: a hole cylinder of this diameter whose bottom lies at `elevation`. */
-export type MagnetPocket = { x: number; z: number; elevation: number; height: number; diameter: number };
+/**
+ * A pocket for a magnet in the body, in the scene's frame: a hole cylinder of this diameter whose bottom lies at
+ * `elevation`. With `hex` a hexagon prism of this width across its flat sides, turned by `rotation` degrees.
+ */
+export type MagnetPocket = { x: number; z: number; elevation: number; height: number; diameter: number; hex?: { rotation: number } };
 
 /**
  * A piece of a post, in the scene's frame, as a shape the CAD kernel knows exactly: the cylinder round a pocket, or the
@@ -4977,7 +4985,7 @@ function lidTurned(result: LidResult, degrees: number): LidResult {
     ...rest,
     lid: solid(lid),
     ...(labels ? { labels: labels.map((label) => ({ ...label, point: point(label.point), turn: (label.turn ?? 0) + degrees })) } : {}),
-    ...(magnets ? { magnets: { posts: solid(magnets.posts), postParts: magnets.postParts.map((part) => ({ ...place(part), rotation: part.rotation + degrees })), pockets: magnets.pockets.map(place) } } : {}),
+    ...(magnets ? { magnets: { posts: solid(magnets.posts), postParts: magnets.postParts.map((part) => ({ ...place(part), rotation: part.rotation + degrees })), pockets: magnets.pockets.map((pocket) => ({ ...place(pocket), ...(pocket.hex ? { hex: { rotation: pocket.hex.rotation + degrees } } : {}) })) } } : {}),
     ...(hinge ? { hinge: { ...hinge, knuckles: solid(hinge.knuckles), pin: solid(hinge.pin), cuts: solid(hinge.cuts), plugs: solid(hinge.plugs) } } : {}),
     ...(latch ? { latch: {
       ...latch, body: solid(latch.body), ...(latch.clips ? { clips: solid(latch.clips) } : {}),
@@ -5182,7 +5190,10 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
     // Screws in the corners (Discussion #1938) go the same way: the pocket is the hole for the insert or the screw, the
     // wall round it what holds that, and at least as wide as the screw's head in the lid above needs.
     const screws = options.cornerScrews ? cornerScrewPlan(options) : null;
-    const pocketRadius = screws ? screws.hole / 2 : options.magnetDiameter / 2 + options.magnetGap;
+    // A six-sided pocket counts with the circle round its corners, so the wall is as thick there as beside a round one.
+    const hexPockets = !screws && options.magnetShape === "hex";
+    const pocketWidth = screws ? screws.hole : options.magnetDiameter + 2 * options.magnetGap;
+    const pocketRadius = magnetPocketWidest(hexPockets ? "hex" : "round", pocketWidth) / 2;
     const pocketDepth = screws ? screws.depth : magnetPocketDepth(options);
     let magnetCentres: Point[] = [];
     let posts: ManifoldSolid | null = null;
@@ -6633,7 +6644,11 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
     }
     // The lid's pockets face the body's: they open in the plate's underside, where it lies on the rim.
     if (magnetCentres.length && !screws) {
-      const pockets = magnetCentres.map(([x, y]) => keep(created, keep(created, runtime.Manifold.cylinder(pocketDepth + MAGNET_OVERCUT, pocketRadius, pocketRadius, MAGNET_SIDES)).translate([x, y, top - MAGNET_OVERCUT])));
+      // A six-sided one is turned so its corners lie as the body's hexagon prisms have theirs, to the front and the back.
+      const pockets = magnetCentres.map(([x, y]) => {
+        const column = keep(created, runtime.Manifold.cylinder(pocketDepth + MAGNET_OVERCUT, pocketRadius, pocketRadius, hexPockets ? 6 : MAGNET_SIDES));
+        return keep(created, (hexPockets ? keep(created, column.rotate([0, 0, 30])) : column).translate([x, y, top - MAGNET_OVERCUT]));
+      });
       made = keep(created, made.subtract(keep(created, runtime.Manifold.union(pockets))));
     }
     // What goes right through the body goes through the lid too, whatever stands over it: the plate, a stacking top's tray.
@@ -6915,7 +6930,8 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       z: -y,
       elevation: top - pocketDepth,
       height: pocketDepth + MAGNET_OVERCUT,
-      diameter: 2 * pocketRadius,
+      diameter: pocketWidth,
+      ...(hexPockets ? { hex: { rotation: 0 } } : {}),
     }));
     return { lid, magnets: { posts, postParts, pockets }, ...(screws ? { cornerScrews: screws } : {}), ...extras };
   } catch (error) {
@@ -7608,16 +7624,16 @@ export async function lidForShapes(targets: readonly WorkplaneShape[], given: Li
     const pockets = result.magnets.pockets.map((pocket, index) => sceneShape({
       id: createLocalId(`${partId}-magnet`),
       name: t(screws ? "lid.cornerScrewHole" : "lid.magnetPocket", { number: index + 1 }),
-      kind: "cylinder",
+      kind: pocket.hex ? "polygon" : "cylinder",
       color: source.color,
       hole: true,
       x: pocket.x,
       z: pocket.z,
       elevation: pocket.elevation,
       width: pocket.diameter,
-      depth: pocket.diameter,
+      depth: magnetPocketWidest(pocket.hex ? "hex" : "round", pocket.diameter),
       height: pocket.height,
-      sides: MAGNET_SIDES,
+      ...(pocket.hex ? { sides: 6, rotation: pocket.hex.rotation } : { sides: MAGNET_SIDES }),
     }));
     return { lid, magnets: { posts, pockets, ...(screws ? { cornerScrews: screws } : {}) }, ...extras };
   } catch (error) {
