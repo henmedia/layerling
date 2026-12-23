@@ -213,8 +213,9 @@ export function noteSpaceMouseViewCamera(
   if (recording.last?.view === view) {
     const { last } = recording;
     const ratio = zoom / last.zoom;
-    // A leap to almost nothing is no nought, whose logarithm would be endless.
-    const zoomed = ratio > 0 && Number.isFinite(ratio) ? round(ratio, 5) || Number(ratio.toPrecision(5)) : 1;
+    // A leap to almost nothing is no nought, and one that is huge does not run over: their logarithms would be endless.
+    const rounded = round(ratio, 5);
+    const zoomed = zoom > 0 && ratio > 0 && Number.isFinite(ratio) ? (rounded > 0 && Number.isFinite(rounded) ? rounded : Number(ratio.toPrecision(5))) : 1;
     const sample: Recording["samples"][number] = [round(t, 1), round(t - last.t, 2), round(turnBetween(last.quaternion, q), 4), round(Math.hypot(p[0] - last.position[0], p[1] - last.position[1], p[2] - last.position[2]), 4)];
     if (zoomed !== 1) sample[4] = zoomed;
     recording.samples.push(sample);

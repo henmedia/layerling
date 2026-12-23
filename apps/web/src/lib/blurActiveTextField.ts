@@ -40,7 +40,7 @@ export function releaseNonTextControl(view: Element, pressed: EventTarget | null
 }
 
 /** What belongs to a field in the view: a press there goes on with the typing, or the browser moves the focus itself. */
-const FIELD_SURROUNDINGS = ".tape-length-field, .note-card, label";
+const FIELD_SURROUNDINGS = [".tape-length-field", ".note-card", "label"];
 
 /**
  * The same for the 3D view, where a text field gives the keys back too, in the properties as in the view itself (a
@@ -53,7 +53,7 @@ export function releaseControlForView(view: Element, pressed: EventTarget | null
   if (!(active instanceof HTMLElement) || isNonTextControl(active) || !isTypingTarget(active)) return false;
   if (!(pressed instanceof Element) || !view.contains(pressed)) return false;
   // Another field pressed (the corner's second number) takes the focus over, and the first one hears which it is.
-  if (view.contains(active) && (isTypingTarget(pressed) || active.contains(pressed) || active.closest(FIELD_SURROUNDINGS)?.contains(pressed))) return false;
+  if (view.contains(active) && (isTypingTarget(pressed) || active.contains(pressed) || FIELD_SURROUNDINGS.some((around) => active.closest(around)?.contains(pressed)))) return false;
   flushSync(() => active.blur());
   return true;
 }

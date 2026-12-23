@@ -130,10 +130,10 @@ describe("A handle dragged after a number was typed and not confirmed", () => {
     expect(document.activeElement).not.toBe(inside);
 
     const plane = document.createElement("div");
-    plane.innerHTML = '<div class="note-card"><textarea></textarea><span>hint</span></div><div class="tape-length-field"><input class="a"><label><span>dx</span><input class="b"></label></div><input class="one" data-corner-input="true"><input class="two" data-corner-input="true"><button>handle</button>';
+    plane.innerHTML = '<div class="note-card"><textarea></textarea><label><input class="x"></label><span>hint</span></div><div class="tape-length-field"><input class="a"><label><span>dx</span><input class="b"></label><label><span class="dy">dy</span><input></label></div><input class="one" data-corner-input="true"><input class="two" data-corner-input="true"><button>handle</button>';
     document.body.appendChild(plane);
     cleanups.push(() => plane.remove());
-    for (const [field, goesOn] of [["textarea", ".note-card span"], [".a", ".tape-length-field span"], [".a", ".b"], [".one", ".two"]]) {
+    for (const [field, goesOn] of [["textarea", ".note-card span"], [".a", ".tape-length-field span"], [".a", ".b"], [".b", ".dy"], [".b", ".tape-length-field"], [".x", ".note-card span"], [".one", ".two"]]) {
       const input = plane.querySelector<HTMLElement>(field)!;
       input.focus();
       expect(releaseControlForView(plane, plane.querySelector(goesOn))).toBe(false);
