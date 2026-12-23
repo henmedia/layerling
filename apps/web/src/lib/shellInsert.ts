@@ -1,6 +1,6 @@
 import type { CrossSection, ManifoldToplevel, Mat4 } from "manifold-3d";
 import type { ManifoldSolid } from "@/lib/editorMeshCore";
-import { SHELL_RAIL_LIFT, clampShellRailSize, shellRailSeat, shellSideRail, type ShellRailKind } from "@/lib/shellRailLimits";
+import { MIN_SHELL_RAIL_SIZE, SHELL_RAIL_LAND, clampShellRailSize, shellRailSeat, shellSideRail, type ShellRailKind } from "@/lib/shellRailLimits";
 
 /**
  * The dividers of a hollowed box as a loose insert: a thin plate
@@ -36,7 +36,9 @@ import { SHELL_RAIL_LIFT, clampShellRailSize, shellRailSeat, shellSideRail, type
  *
  * On rails (Discussion #2953, cadShellRails.ts) the drawer keeps one outline from its foot to its rim, which clears the
  * rails and their guides, so its walls stand straight. Rails at its sides take a runner on each side of the drawer, with
- * an underside at 45 degrees that lies on the rail's slope.
+ * an underside at 45 degrees that lies on the rail's slope. The rails are where Hollow put them; where the box shows them
+ * elsewhere than the drawer's height says (a deeper lid made since, edges rounded since, walls that lean), the runner
+ * goes by the box.
  *
  * A front of its own (Discussion #2953) stands before the box's face and covers it from side to side and up to its top,
  * so the gaps round the drawer are not seen. It begins at the drawer's foot, so the drawer still prints as it stands. The
@@ -141,10 +143,34 @@ const FOUND = 0.02;
 
 type Kept = { delete?: () => void };
 
-/** A notch smaller than this, in mm, takes no finger. */
-const MIN_NOTCH = 5;
+/** A notch smaller than this, in mm, takes no finger: half as deep as the lowest front that takes a handle is high. */
+const MIN_NOTCH = 4.5;
 
 type Keep = <T extends Kept>(value: T) => T;
+
+/**
+ * Where a rail at the side of a box lies, found on the box: from the straight edge it stands out with, `high` up, its
+ * upper slope rises at 45 degrees, so there height less reach (`slopeAt`) stays the same, `slope`. Null without one.
+ */
+function sideRailSlope(slopeAt: (z: number) => number, from: number, to: number): { slope: number; high: number } | null {
+  const STEP = 0.2;
+  const level = 0.01;
+  let best: { slope: number; high: number; long: number } | null = null;
+  let start = from;
+  let last = slopeAt(from);
+  for (let z = from + STEP; z <= to; z += STEP) {
+    const now = slopeAt(z);
+    if (!(Math.abs(now - last) <= level)) start = z;
+    else if (z - start > (best?.long ?? MIN_SHELL_RAIL_SIZE - 3 * STEP)) {
+      // Below it the rail's edge stands straight: as far out as where the slope begins, whose height that gives.
+      const edge = start - STEP - SHELL_RAIL_LAND / 2;
+      const high = now + (edge - slopeAt(edge));
+      if (Math.abs(high - start) <= STEP + 0.05) best = { slope: now, high, long: z - start };
+    }
+    last = now;
+  }
+  return best;
+}
 
 /**
  * A handle of `size`, as it stands on a front: x runs along the front, y up from the handle's middle and z out from the
@@ -174,7 +200,10 @@ function drawerHandle(runtime: ManifoldToplevel, keep: Keep, kind: Exclude<Shell
     const cone = (radius: number) => keep(keep(runtime.Manifold.cylinder(size, Math.max(0.01, radius - (wide - narrow)), radius, 64)).rotate([-90, 0, 0]));
     const outer = keep(cone(wide).translate([0, -size / 2, 0]));
     // The same cone set higher, so the wall is as thick all round; it never cuts into the front itself.
-    const inner = keep(keep(cone(wide).translate([0, -size / 2 + CUP_WALL * Math.SQRT2, 0])).trimByPlane([0, 0, 1], 0));
+    // On a drawer too narrow for it the cone is steeper, and is set so much higher.
+    const run = Math.max(0.5, wide - narrow);
+    const lift = wide < size ? (CUP_WALL * Math.hypot(size, run)) / run : CUP_WALL * Math.SQRT2;
+    const inner = keep(keep(cone(wide).translate([0, -size / 2 + lift, 0])).trimByPlane([0, 0, 1], 0));
     return keep(keep(outer.trimByPlane([0, 0, 1], -root)).subtract(inner));
   }
   const half = size / 2;
@@ -198,16 +227,18 @@ function drawerHandle(runtime: ManifoldToplevel, keep: Keep, kind: Exclude<Shell
 /**
  * A drawer's front: a plate before the box's face, as wide as the box and up to its top, with a block behind it that
  * joins it to the tray's own wall through the mouth. In the frame of `drawerHandle`, y counted from the drawer's foot.
- * `box` is the box seen from above, `at` the middle of the tray's wall and `along` how wide that wall is.
+ * `box` is the box seen from above halfway up the tray, `at` the middle of the tray's wall and `along` how wide that wall
+ * is. Where the box reaches out further at another height of the front, `reach` says how far: outwards, left and right.
  */
-function drawerFront(runtime: ManifoldToplevel, keep: Keep, kind: ShellInsertFrontKind, given: { outDir: [number, number]; at: [number, number]; along: number; wall: number; floor: number; top: number; trayTop: number; box: CrossSection }) {
+function drawerFront(runtime: ManifoldToplevel, keep: Keep, kind: ShellInsertFrontKind, given: { outDir: [number, number]; at: [number, number]; along: number; wall: number; floor: number; top: number; trayTop: number; box: CrossSection; reach: { out: number; left: number; right: number } }) {
   const { outDir, at, along, wall, floor, top, trayTop } = given;
   // Along the front, to the right as seen from outside: where x of the handle's frame ends up.
   const tan: [number, number] = [-outDir[1], outDir[0]];
   const points = given.box.toPolygons().flat();
   const sideways = points.map(([x, y]) => x * tan[0] + y * tan[1]);
-  const face = Math.max(...points.map(([x, y]) => x * outDir[0] + y * outDir[1]));
-  const [left, right] = [Math.min(...sideways), Math.max(...sideways)];
+  const further = (own: number, whole: number) => (whole > own + 0.01 ? whole : own);
+  const face = further(Math.max(...points.map(([x, y]) => x * outDir[0] + y * outDir[1])), given.reach.out);
+  const [left, right] = [-further(-Math.min(...sideways), -given.reach.left), further(Math.max(...sideways), given.reach.right)];
   const width = right - left;
   const height = top - floor;
   const middle = (left + right) / 2;
@@ -370,6 +401,22 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
       const middle = (open + closed) / 2;
       if (openingAt(middle).area() >= MIN_AREA) open = middle;
       else closed = middle;
+    }
+    // Where the open side leans, its opening is cut a little below the floor, and a strip is open there: a drawer on
+    // rails, which lie on the floor itself, goes by the height at which most of the inside is open.
+    if (rails) {
+      // Rails under the drawer take room on the floor themselves, up to 2 mm: looked at below their tops.
+      const clear = Math.min(open + (rails === "under" ? 1 : 3), ceiling);
+      const most = openingAt(clear).area() / 2;
+      if (openingAt(open + FOUND).area() < most) {
+        closed = open;
+        open = clear;
+        while (open - closed > FOUND) {
+          const middle = (open + closed) / 2;
+          if (openingAt(middle).area() >= most) open = middle;
+          else closed = middle;
+        }
+      }
     }
     // Where the insert lies: on the box's floor, or a plain tray on the shelf ledge that high above it.
     // On rails it lies as high as they carry it.
@@ -536,22 +583,58 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
       outlines.push({ low, outline });
     });
     if (!slabs.length) return { error: "tooSmall" };
-    if (rails === "sides" && way) {
+    if (rails === "sides") {
+      if (!way) return { error: "railNoRoom" };
       const size = clampShellRailSize(options.railSize);
-      const rail = shellSideRail(size, wallTop - open);
-      if (!rail) return { error: "railNoRoom" };
+      // The height Hollow set the rails for: it knows of no lid but an ordinary one.
+      const planned = Math.round(Math.min(roofed ? ceiling - SHELL_INSERT_ROOF_ROOM : top - SHELL_INSERT_LID_ROOM, overhead === null ? Infinity : overhead - SHELL_INSERT_ROOF_ROOM) * 1000) / 1000;
+      const rail = shellSideRail(size, (options.height !== undefined && options.height > 0 ? Math.min(planned, floor + options.height) : planned) - open);
       const tan: [number, number] = [-way[1], way[0]];
       const reachOf = (area: CrossSection) => area.toPolygons().flat().map(([x, y]) => x * tan[0] + y * tan[1]);
       const body = outlines[outlines.length - 1].outline;
-      const over = keep(keep(freeAt(open + rail.runnerTop - 0.1)).intersect(freeAt(open + rail.high + size + 0.1)));
-      // Past the drawer's own walls, and a little into them.
-      const strip = keep(keep(over.offset(-play, "Round", 2, 48)).subtract(keep(body.offset(-Math.min(wall, 1) * 0.6, "Miter", 2, 48))));
-      // Where the runner begins at the drawer's wall, its slope lies on the rail's, a hair above it.
-      const foot = open + rail.high - play + 0.03;
       const reaches = reachOf(body);
       const [low, high] = [Math.min(...reaches), Math.max(...reaches)];
-      const block = prism(strip, foot - 1, open + rail.runnerTop);
+      // Without the hairs a turned box leaves along its walls.
+      const hair = 0.1;
+      const slopeAt = (outward: number, z: number) => z - hair - Math.max(...reachOf(keep(freeAt(z).offset(-hair, "Miter", 2, 48))).map((reach) => outward * reach));
+      // One body for both sides where their rails lie alike.
+      const blocks = new Map<string, { strip: CrossSection; body: ManifoldSolid }>();
       for (const [edge, outward] of [[low, -1], [high, 1]] as const) {
+        // The rail's upper slope rises at 45 degrees: height less reach is the same all along it, `slope`. `over` is the
+        // height it begins at over the drawer's wall, less the play.
+        let over = rail ? open + rail.high : null;
+        let runnerTop = rail ? open + rail.runnerTop : 0;
+        const slope = over === null ? 0 : over - play - outward * edge;
+        if (over === null || [0.25, 0.75].some((share) => !(Math.abs(slopeAt(outward, over! + share * size) - slope) <= FOUND * 2))) {
+          const found = sideRailSlope((z) => slopeAt(outward, z), open + FOUND, ceiling);
+          if (!found) return { error: "railNoRoom" };
+          over = found.slope + outward * edge + play;
+          runnerTop = found.high + size + SHELL_RAIL_LAND;
+        }
+        // A deeper lid lowers the drawer's wall, and the runner ends with it.
+        const cut = runnerTop > wallTop + 0.05;
+        if (cut) runnerTop = wallTop;
+        const full = cut ? runnerTop - 0.1 : over + size + 0.1;
+        if (runnerTop - over < MIN_SHELL_RAIL_SIZE) return { error: "railNoRoom" };
+        // Where the runner begins at the drawer's wall, its slope lies on the rail's, a hair above it.
+        const foot = over - play + 0.03;
+        const key = `${foot} ${full} ${runnerTop}`;
+        let made = blocks.get(key);
+        if (!made) {
+          const room = keep(keep(freeAt(runnerTop - 0.1)).intersect(freeAt(full)));
+          // Past the drawer's own walls, and a little into them.
+          const strip = keep(keep(room.offset(-play, "Round", 2, 48)).subtract(keep(body.offset(-Math.min(wall, 1) * 0.6, "Miter", 2, 48))));
+          made = { strip, body: prism(strip, Math.max(foot - 1, floor), runnerTop) };
+          blocks.set(key, made);
+        }
+        let block = made.body;
+        // Where the back wall or the open side leans, the runner is no longer at its top than the box is at its foot.
+        const lengths = (area: CrossSection) => area.toPolygons().flat().map(([x, y]) => x * way![0] + y * way![1]);
+        const [own, below] = [lengths(made.strip), lengths(keep(freeAt(foot + 0.1).offset(-play, "Round", 2, 48)))];
+        if (own.length && below.length) {
+          if (Math.max(...own) > Math.max(...below) + 0.01) block = keep(block.trimByPlane([-way[0], -way[1], 0], -Math.max(...below)));
+          if (Math.min(...own) < Math.min(...below) - 0.01) block = keep(block.trimByPlane([way[0], way[1], 0], Math.min(...below)));
+        }
         const half = keep(block.trimByPlane([outward * tan[0], outward * tan[1], 0], outward * edge - 0.6 * Math.min(wall, 1)));
         // What lies above the plane that rises at 45 degrees from the wall's foot outwards.
         slabs.push(keep(half.trimByPlane([-outward * tan[0] * Math.SQRT1_2, -outward * tan[1] * Math.SQRT1_2, Math.SQRT1_2], (foot - outward * edge) * Math.SQRT1_2)));
@@ -574,8 +657,13 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
         let outDir: [number, number];
         let along: number;
         let at: [number, number];
-        if (side) {
-          outDir = side === "front" ? [0, -1] : side === "right" ? [1, 0] : side === "back" ? [0, 1] : [-1, 0];
+        // Turned by a degree or two the outline still reaches the bounds' face: a handle of before stands along the axis
+        // then, as it always did, while a front, and all that came with it, stands along the box.
+        const axisOut: [number, number] | null = side === "front" ? [0, -1] : side === "right" ? [1, 0] : side === "back" ? [0, 1] : side === "left" ? [-1, 0] : null;
+        const turned = axisOut !== null && way !== null && axisOut[0] * way[0] + axisOut[1] * way[1] < 1 - 1e-7;
+        const square = turned && (options.front || rails || (options.knob !== "knob" && options.knob !== "bar")) ? null : side;
+        if (square) {
+          outDir = axisOut!;
           along = side === "front" || side === "back" ? own.max[0] - own.min[0] : own.max[1] - own.min[1];
           at = side === "front" ? [(own.min[0] + own.max[0]) / 2, own.min[1]] : side === "back" ? [(own.min[0] + own.max[0]) / 2, own.max[1]] : side === "right" ? [own.max[0], (own.min[1] + own.max[1]) / 2] : [own.min[0], (own.min[1] + own.max[1]) / 2];
         } else {
@@ -607,14 +695,18 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
           at = [outDir[0] * maxOut + tan[0] * midTan, outDir[1] * maxOut + tan[1] * midTan];
         }
         // Out along +z becomes the front (-y), then what is made is turned to the side it stands at and set there.
-        const angleDeg = side ? (side === "front" ? 0 : side === "right" ? 90 : side === "back" ? 180 : 270) : (Math.atan2(outDir[0], -outDir[1]) * 180) / Math.PI;
+        const angleDeg = square ? (side === "front" ? 0 : side === "right" ? 90 : side === "back" ? 180 : 270) : (Math.atan2(outDir[0], -outDir[1]) * 180) / Math.PI;
         const placed = (body: ManifoldSolid, spot: [number, number], height: number) => keep(keep(keep(body.rotate([90, 0, 0])).rotate([0, 0, angleDeg])).translate([spot[0], spot[1], height]));
         // Where the handle stands: on the tray's own wall, or on the front before it.
         let [handleLow, handleHigh] = [floor, wallTop];
         let depthIn = wall;
         let edge = along;
         if (options.front) {
-          const made = drawerFront(runtime, keep, options.front, { outDir, at, along, wall, floor, top, trayTop: wallTop, box: keep(cutAt(middle).hull()) });
+          // The box may lean, or carry something in its face: the front stays clear of it from its foot to its top.
+          const turnedTo = (solid: ManifoldSolid) => keep(keep(solid.trimByPlane([0, 0, 1], floor)).rotate([0, 0, -angleDeg])).boundingBox();
+          const whole = turnedTo(box);
+          const reach = { out: Math.max(-whole.min[1], more ? -turnedTo(more).min[1] : -Infinity), left: whole.min[0], right: whole.max[0] };
+          const made = drawerFront(runtime, keep, options.front, { outDir, at, along, wall, floor, top, trayTop: wallTop, box: keep(cutAt(middle).hull()), reach });
           slabs.push(placed(made.body, made.at, floor));
           at = made.handleAt;
           along = made.along;

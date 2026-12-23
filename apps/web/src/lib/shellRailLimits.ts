@@ -66,6 +66,22 @@ export function shellRailMaxSize(kind: ShellRailKind, tall: number, between: num
   return most >= MIN_SHELL_RAIL_SIZE ? most : 0;
 }
 
+/**
+ * How wide the open side of a drawer's box is inside, whose inside is `width` by `depth` in the box's own frame and which
+ * stands turned by `degrees`: the side is asked for as it looks in the design. Between two sides that both look that way
+ * hollowing opens the larger one (shellOpeningFacesBySide).
+ */
+export function shellDrawerMouth(sides: readonly string[], width: number, depth: number, degrees = 0) {
+  const asked = sides.includes("left") || sides.includes("right") ? 90 : 0;
+  const turned = Number.isFinite(degrees) ? (((asked - degrees) % 180) + 180) % 180 : asked;
+  // How far each of the two pairs of sides is from looking there, in degrees.
+  const front = Math.min(turned, 180 - turned);
+  const side = Math.abs(90 - turned);
+  const square = (Math.acos(0.999) * 180) / Math.PI;
+  if (front > square && side > square && front < 60 && side < 60) return Math.max(width, depth);
+  return front <= side ? width : depth;
+}
+
 /** The words the CAD worker puts in an error when the rails cannot be built, so the panel can say it in the language (cadModifierUserErrorMessage). */
 export const RAILS_NEED_SIDE_MESSAGE = "Drawer rails need a body hollowed with one side open, with the top open or closed.";
 export const RAILS_NO_ROOM_MESSAGE = "The drawer rails do not fit into this box. Choose smaller rails or switch them off.";
