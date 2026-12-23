@@ -5271,11 +5271,22 @@ export function WorkplaneViewport({
       syncViewCube(state, viewCubeRef.current);
       fitCameraDepthRange(state.camera, state.controls.target, cameraSceneSpanOf(state));
       state.camera.updateMatrixWorld();
-      const draw = () => centredPicture(() => withColorPreviewSuspended(state, () => {
-        state.camera.updateMatrixWorld();
-        renderFrame(state);
-        return state.renderer.domElement.toDataURL("image/png");
-      }));
+      const draw = () => {
+        // The wait below ends as soon as another cut is wanted, whose face is still to come: then no face is in the
+        // picture, rather than the one of the old cut standing beside the new.
+        const face = state.sectionCapGroup;
+        const stray = Boolean(face?.visible) && (sectionCutFaceRef.current === "open" || !cutFaceLiesOnCut(face?.userData.cutPlane, state.sectionPlane));
+        if (face && stray) face.visible = false;
+        try {
+          return centredPicture(() => withColorPreviewSuspended(state, () => {
+            state.camera.updateMatrixWorld();
+            renderFrame(state);
+            return state.renderer.domElement.toDataURL("image/png");
+          }));
+        } finally {
+          if (face && stray) face.visible = true;
+        }
+      };
       const faceToCome = syncViewSectionNowRef.current();
       // The view may have been closed while the picture waited: there is nothing to draw then.
       return faceToCome ? faceToCome.then(() => (threeRef.current === state ? draw() : "")) : draw();
@@ -14211,6 +14222,13 @@ function clearSectionCaps(state: ThreeState) {
   state.needsRender = true;
 }
 
+/** Whether a cut face lies on the cut that is drawn, whichever side of it is kept. */
+export function cutFaceLiesOnCut(face: THREE.Plane | undefined, cut: THREE.Plane | null | undefined) {
+  if (!face || !cut) return false;
+  const facing = face.normal.dot(cut.normal);
+  return Math.abs(facing) > 1 - 1e-9 && Math.abs(face.constant - Math.sign(facing) * cut.constant) < 1e-3;
+}
+
 /**
  * The filled cut face of the section view: one flat mesh per body, on the plane, in its colour a little darker,
  * hatched unless the panel says "Filled" (#446). "Open" never gets here.
@@ -14250,6 +14268,8 @@ function buildSectionCaps(state: ThreeState, bodies: readonly SectionBody[], axi
     group.add(mesh);
   });
   if (group.children.length === 0) return;
+  const { normal, constant } = computeSectionPlaneVector({ ...DEFAULT_SECTION_SETTINGS, axis, offset, frame });
+  group.userData.cutPlane = new THREE.Plane(new THREE.Vector3(normal.x, normal.y, normal.z), constant);
   state.scene.add(group);
   state.sectionCapGroup = group;
   state.needsRender = true;

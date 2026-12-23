@@ -1,6 +1,9 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import * as THREE from "three";
+import { cutFaceLiesOnCut } from "@/components/WorkplaneViewport";
+import { computeSectionPlaneVector, DEFAULT_SECTION_SETTINGS, sectionFrameFromView, type SectionPlaneSettings } from "@/lib/sectionView";
 
 const viewportSource = readFileSync(path.resolve("apps/web/src/components/WorkplaneViewport.tsx"), "utf8").replace(/\r\n/g, "\n");
 
@@ -40,6 +43,34 @@ describe("Audit gp33-03: WorkplaneViewport section view and turntable guards", (
     expect(syncBody).not.toMatch(/if \(!next\) return/);
     expect(syncBody).toContain("sectionCapRunnerRef.current?.settle({");
     expect(syncBody).toContain("SECTION_FACE_WAIT_MS");
+  });
+
+  it("leaves a face out of the picture that does not lie on the cut drawn, and shows it again after", () => {
+    const captureBody = windowAfter('window.layerlingCaptureView = (face = "current") => {', "/*\n     * Ein sauberes Bild");
+    expect(captureBody).toMatch(/!cutFaceLiesOnCut\(face\?\.userData\.cutPlane, state\.sectionPlane\)/);
+    expect(captureBody).toMatch(/finally \{\s+if \(face && stray\) face\.visible = true;/);
+    // Each plane as the viewport makes them: the face without a side, the cut with one.
+    const plane = (settings: Partial<SectionPlaneSettings>) => {
+      const { normal, constant } = computeSectionPlaneVector({ ...DEFAULT_SECTION_SETTINGS, ...settings });
+      return new THREE.Plane(new THREE.Vector3(normal.x, normal.y, normal.z), constant);
+    };
+    const turned = (degrees: number, origin = { x: 4, y: 10, z: -3 }) => {
+      const angle = THREE.MathUtils.degToRad(degrees);
+      return sectionFrameFromView(origin, { x: -Math.sin(angle), y: 0, z: -Math.cos(angle) }, { x: Math.cos(angle), y: 0, z: -Math.sin(angle) });
+    };
+    for (const flipped of [false, true]) {
+      for (const axis of ["x", "y", "z"] as const) {
+        expect(cutFaceLiesOnCut(plane({ axis, offset: 7 }), plane({ axis, offset: 7, flipped }))).toBe(true);
+        expect(cutFaceLiesOnCut(plane({ axis, offset: 7 }), plane({ axis, offset: 7.5, flipped }))).toBe(false);
+        expect(cutFaceLiesOnCut(plane({ axis, offset: 7 }), plane({ axis, offset: -7, flipped }))).toBe(false);
+      }
+      const face = plane({ axis: "y", offset: 3, frame: turned(30) });
+      expect(cutFaceLiesOnCut(face, plane({ axis: "y", offset: 3, frame: turned(30), flipped }))).toBe(true);
+      expect(cutFaceLiesOnCut(face, plane({ axis: "y", offset: 3, frame: turned(31), flipped }))).toBe(false);
+      expect(cutFaceLiesOnCut(face, plane({ axis: "y", offset: 3, frame: turned(30, { x: 5, y: 10, z: -3 }), flipped }))).toBe(false);
+    }
+    expect(cutFaceLiesOnCut(undefined, plane({}))).toBe(false);
+    expect(cutFaceLiesOnCut(plane({}), null)).toBe(false);
   });
 
   it("takes the old cut face away when the new one cannot be made", () => {
