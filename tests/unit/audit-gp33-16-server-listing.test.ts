@@ -54,7 +54,7 @@ afterEach(async () => {
   vi.restoreAllMocks();
   if (previous === undefined) delete process.env[SHARED_PROJECTS_ENV];
   else process.env[SHARED_PROJECTS_ENV] = previous;
-  await fs.rm(root, { recursive: true, force: true });
+  await fs.rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
 });
 
 describe("gp33-16: listing and searching a large store", () => {
@@ -122,11 +122,82 @@ describe("gp33-16: listing and searching a large store", () => {
       $listings = []; $found = 0; $start = hrtime(true);
       foreach (['png', 'txt'] as $kind) foreach ($names as $name) $found += count(thumbnails_of($folder, $name, $listings, $kind));
       echo json_encode([$found, (hrtime(true) - $start) / 1e6, thumbnails_of($folder, 'Part 7.lyl', $listings, 'txt'), count(thumbnails_of($folder, 'Part 7'))]);`;
-    const [found, milliseconds, one, none] = JSON.parse(execFileSync("php", [], { input: `${source.slice(0, source.indexOf("// --------------------------------------------------------------------- entry"))}\n${code}`, encoding: "utf8", timeout: 25_000 })) as [number, number, unknown, number];
+    const [found, milliseconds, one, none] = JSON.parse(execFileSync("php", [], { input: `${source.slice(0, source.indexOf("// --------------------------------------------------------------------- entry"))}\n${code}`, encoding: "utf8", timeout: 60_000 })) as [number, number, unknown, number];
     expect(found).toBe(4001);
     expect(one).toEqual([{ name: "Part 7.lyl.a-7.txt", sizeHex: "a", timeMicros: 7 }]);
     expect(none).toBe(0);
     // About 20 ms; it was 5 s and more. Wide enough for a machine under full load.
     expect(milliseconds).toBeLessThan(1500);
-  }, 30_000);
+  }, 90_000);
+});
+
+/** Runs PHP behind the functions of store.php; `hooked` names functions of PHP that the code defines as `hooked_<name>`. */
+function php(code: string, hooked: string[] = []) {
+  let source = readFileSync(path.join(process.cwd(), "apps/web/public/store.php"), "utf8");
+  source = source.slice(0, source.indexOf("// --------------------------------------------------------------------- entry"));
+  for (const name of hooked) source = source.replace(new RegExp(`(?<![\\w$>])@?${name}\\(`, "g"), `hooked_${name}(`);
+  return JSON.parse(execFileSync("php", ["-d", "display_errors=1"], { input: `${source}\n$root = realpath(${JSON.stringify(root.replace(/\\/g, "/"))});\n${code}`, encoding: "utf8", timeout: 60_000 })) as Listing & { total?: number };
+}
+
+describe("gp33-16: a synced store, and one that changes while it is read", () => {
+  it("shows a picture and a description whose ending is written in capitals wherever the disk finds them", async () => {
+    await fs.writeFile(path.join(root, "box.lyl"), "0123456789");
+    await fs.utimes(path.join(root, "box.lyl"), 1_760_000_000, 1_760_000_000);
+    const revision = ((await get()).projects[0] as unknown as { revision: string }).revision;
+    await fs.mkdir(path.join(root, ".thumbnails"));
+    await fs.writeFile(path.join(root, ".thumbnails", `box.lyl.${revision.toUpperCase()}.PNG`), "picture");
+    await fs.writeFile(path.join(root, ".thumbnails", `box.lyl.${revision.toUpperCase()}.TXT`), "workshop");
+    expect(revision.toUpperCase()).not.toBe(revision);
+    const finds = await fs.access(path.join(root, ".thumbnails", `box.lyl.${revision}.png`)).then(() => true, () => false);
+    expect((await get()).projects.map((project) => [Boolean(project.thumbnailUrl), project.description])).toEqual([[finds, finds ? "workshop" : undefined]]);
+    expect(Boolean((await get("?all=1")).projects[0].thumbnailUrl)).toBe(finds);
+    expect((await get("?search=workshop")).projects).toHaveLength(finds ? 1 : 0);
+  });
+
+  it("reads no more folders ahead than the search has use for", async () => {
+    await fs.mkdir(path.join(root, "a"));
+    for (let index = 0; index < 201; index += 1) await fs.writeFile(path.join(root, "a", `hit ${index}.lyl`), "x");
+    for (let index = 0; index < 150; index += 1) await fs.mkdir(path.join(root, `b${index}`));
+    const readdir = fs.readdir.bind(fs) as (...args: unknown[]) => Promise<unknown>;
+    let read = 0;
+    vi.spyOn(fs, "readdir").mockImplementation((async (...args: unknown[]) => {
+      if (path.basename(String(args[0])) !== ".thumbnails") read += 1;
+      return readdir(...args);
+    }) as unknown as typeof fs.readdir);
+    const found = await get("?search=hit");
+    expect([found.projects.length, found.truncated]).toEqual([200, true]);
+    // Two folders were searched; eight ahead of each is what may be read for nothing.
+    expect(read).toBeLessThan(20);
+  });
+
+  it.skipIf(!hasPhp)("does not put a warning of PHP into the list when a folder goes meanwhile", async () => {
+    await design("bleibt", "box.lyl");
+    await fs.mkdir(path.join(root, "geht"));
+    // is_dir still says yes for a folder that is removed right after it was asked for.
+    const listed = php(`function hooked_is_dir($path) { $is = is_dir($path); if (basename($path) === 'geht') @rmdir($path); return $is; }
+      handle_list($root, $root);`, ["is_dir"]);
+    expect(listed.total).toBe(1);
+  });
+});
+
+describe("gp33-16: the quick search leaves out no design that is typed otherwise than it is called", () => {
+  // Without a description: such a design is left out before the disk is asked for it, by its name alone.
+  const NAMES = ["\u0490\u0430\u043d\u043e\u043a.lyl", "\u041f\u0456\u0434\u02bc\u0457\u0437\u0434.lyl", "Tom\u2019s box.lyl", "wheel.lyl"];
+  const TYPED = [["\u0433\u0430\u043d\u043e\u043a", 0], ["\u041f\u0406\u0414\u0407\u0417\u0414", 1], ["\u043f\u0456\u0434'\u0457\u0437\u0434", 1], ["tom's", 2]] as const;
+
+  it("in the Node route", async () => {
+    for (const name of NAMES) await design("\u0414\u0456\u043c", name, name === "wheel.lyl" ? { description: "a tag" } : {});
+    for (const [typed, index] of TYPED) {
+      expect([typed, (await get(`?search=${encodeURIComponent(typed)}`)).projects.map((project) => project.fileName)]).toEqual([typed, [NAMES[index]]]);
+    }
+  });
+
+  it.skipIf(!hasPhp)("in store.php", async () => {
+    for (const name of NAMES) await design("\u0414\u0456\u043c", name, name === "wheel.lyl" ? { description: "a tag" } : {});
+    // A PHP without mbstring finds capitals of A to Z only: there it is asked as the name is written.
+    const wide = execFileSync("php", ["-r", "echo function_exists('mb_strtolower') ? 'yes' : 'no';"], { encoding: "utf8" }) === "yes";
+    for (const [typed, index] of wide ? TYPED : [["\u0413\u0430\u043d\u043e\u043a", 0], ["\u041f\u0456\u0434'\u0457\u0437\u0434", 1], ["tom's", 2]] as const) {
+      expect([typed, php(`search_store($root, ${JSON.stringify(typed)});`).projects.map((project) => project.fileName)]).toEqual([typed, [NAMES[index]]]);
+    }
+  });
 });

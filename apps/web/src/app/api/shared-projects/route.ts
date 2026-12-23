@@ -378,7 +378,7 @@ type SharedThumbnailNames = Map<string, Promise<SharedThumbnailIndex>>;
 
 /** A file name as a disk that does not mind case compares it, taken wide: two that such a disk takes for one are one here. */
 function foldedName(name: string) {
-  return name.normalize("NFC").toUpperCase().toLowerCase();
+  return name.normalize("NFC").toLowerCase().toUpperCase().toLowerCase();
 }
 
 /**
@@ -391,17 +391,17 @@ function indexSharedThumbnails(listing: readonly string[], onlyFor?: string): Sh
   const index: SharedThumbnailIndex = { png: { files: new Map(), owners: new Set() }, txt: { files: new Map(), owners: new Set() } };
   for (const name of listing) {
     if (onlyFor !== undefined && !name.startsWith(`${onlyFor}.`)) continue;
+    // Written in capitals by a sync or an old disk, a name is still found under its exact one where case does not count.
+    const wide = /^([^]*)\.[0-9a-f]+--?[0-9a-f]+\.(png|txt)$/i.exec(name);
+    if (!wide) continue;
+    index[wide[2].toLowerCase() as "png" | "txt"].owners.add(foldedName(wide[1]));
     const match = /^([^]*)\.([0-9a-f]{1,13})-([0-9a-f]{1,13})\.(png|txt)$/.exec(name);
     if (!match) continue;
-    const { files, owners } = index[match[4] as "png" | "txt"];
+    const { files } = index[match[4] as "png" | "txt"];
     const picture = { name, sizeHex: match[2], timeMicros: parseInt(match[3], 16) };
     const known = files.get(match[1]);
-    if (known) {
-      known.push(picture);
-      continue;
-    }
-    files.set(match[1], [picture]);
-    owners.add(foldedName(match[1]));
+    if (known) known.push(picture);
+    else files.set(match[1], [picture]);
   }
   return index;
 }
@@ -714,7 +714,8 @@ const FOLDERS_READ_AHEAD = 8;
 
 /**
  * Reads the folders of a walk through the store ahead of it, some at a time, so the walk does not wait for each of two
- * thousand folders in turn. The walk keeps its own order and its own limits; no more folders are read ahead than it visits.
+ * thousand folders in turn. The walk keeps its own order and its own limits. A search can end early, so the folders read
+ * and not visited yet are never more than it has visited, and those few besides.
  */
 function folderReader() {
   const readNow = (folder: string) => fs.readdir(folder, { withFileTypes: true }).catch(() => []);
@@ -726,6 +727,7 @@ function folderReader() {
   let left = SEARCH_FOLDER_LIMIT;
   const start = (folder: string) => {
     running += 1;
+    left -= 1;
     const entries = readNow(folder);
     started.set(folder, entries);
     void entries.then(() => {
@@ -734,7 +736,7 @@ function folderReader() {
     });
   };
   const pump = () => {
-    while (running < FOLDERS_READ_AHEAD && waiting.length > 0) {
+    while (running < FOLDERS_READ_AHEAD && started.size < FOLDERS_READ_AHEAD + taken.size && left > 0 && waiting.length > 0) {
       const next = waiting.pop()!;
       if (!taken.has(next)) start(next);
     }
@@ -742,16 +744,15 @@ function folderReader() {
   return {
     /** The folders the walk goes into next, in its order. */
     ahead(folders: string[]) {
-      const next = folders.slice(0, left);
-      left -= next.length;
       // The first of them comes next: it is taken from the end.
-      waiting.push(...next.reverse());
+      for (let index = folders.length - 1; index >= 0; index -= 1) waiting.push(folders[index]);
       pump();
     },
     read(folder: string): Promise<Entries> {
       taken.add(folder);
       const entries = started.get(folder);
       started.delete(folder);
+      pump();
       return entries ?? readNow(folder);
     },
     /** The walk is over, or cut off at its limit: nothing more is read. */
@@ -808,7 +809,7 @@ async function searchStore(root: string, term: string) {
       if (!entry.isFile() || !/\.(lyl|skf)$/i.test(entry.name)) continue;
       const name = entry.name.replace(/\.(lyl|skf)$/i, "");
       // Another name, and no description it could be found by: nothing to look up on the disk.
-      if (!name.toLowerCase().includes(needle) && !(await mayHaveThumbnail(folder, entry.name, thumbnailNames, "txt"))) continue;
+      if (!nameMatchesQuery(name, needle) && !(await mayHaveThumbnail(folder, entry.name, thumbnailNames, "txt"))) continue;
       const stat = await regularFileStat(full);
       if (!stat) continue;
       // The description counts like the name, so words written into it work as tags (Discussion #2278).

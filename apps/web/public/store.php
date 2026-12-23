@@ -1147,7 +1147,7 @@ function search_store(string $root, string $term): void
         }
         $visited++;
         $folderKey = folder_key($root, $folder);
-        foreach (scandir($folder) ?: [] as $entry) {
+        foreach (@scandir($folder) ?: [] as $entry) {
             if ($entry === '.' || $entry === '..' || $entry[0] === '.') {
                 continue;
             }
@@ -1158,7 +1158,7 @@ function search_store(string $root, string $term): void
             $full = $folder . DIRECTORY_SEPARATOR . $entry;
             if (is_dir($full) && !is_link($full)) {
                 if ($contains($entry)) {
-                    $folders[] = ['name' => $entry, 'path' => $folderKey] + folder_contents_count($full);
+                    $folders[] = ['name' => $entry, 'path' => $folderKey] + @folder_contents_count($full);
                 }
                 $walk($full, $depth + 1);
                 continue;
@@ -1213,7 +1213,7 @@ function store_designs(string $root): array
             return;
         }
         $visited++;
-        $entries = array_values(array_filter(scandir($folder) ?: [], static fn(string $entry): bool => $entry[0] !== '.'));
+        $entries = array_values(array_filter(@scandir($folder) ?: [], static fn(string $entry): bool => $entry[0] !== '.'));
         if ($depth > 0) {
             $key = folder_key($root, $folder);
             $allFolders[] = $key;
@@ -1279,13 +1279,13 @@ function handle_list(string $root, string $folder, ?string $studentsRoot = null)
     $shownPath = $studentsRoot === null
         ? folder_key($root, $folder)
         : implode('/', array_filter([STUDENTS_FOLDER, folder_key($studentsRoot, $folder)], static fn(string $part): bool => $part !== ''));
-    foreach (scandir($folder) ?: [] as $entry) {
+    foreach (@scandir($folder) ?: [] as $entry) {
         if ($entry === '.' || $entry === '..' || $entry[0] === '.') {
             continue;
         }
         $full = $folder . DIRECTORY_SEPARATOR . $entry;
         if (is_dir($full) && !is_link($full)) {
-            $folders[] = ['name' => $entry] + folder_contents_count($full);
+            $folders[] = ['name' => $entry] + @folder_contents_count($full);
             continue;
         }
         if (!preg_match('/\.(lyl|skf)$/i', $entry)) {
