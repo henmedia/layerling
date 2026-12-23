@@ -137,10 +137,23 @@ export async function folderIsHeld(root: string, folder: string) {
   return false;
 }
 
+/** Tries a step on the disk for up to a second: Windows refuses to rename or to remove what somebody is reading right now. */
+export async function insist<T>(step: () => Promise<T>) {
+  const until = Date.now() + 1000;
+  for (;;) {
+    try {
+      return await step();
+    } catch (error) {
+      if (!["EPERM", "EACCES", "EBUSY"].includes((error as NodeJS.ErrnoException).code ?? "") || Date.now() > until) throw error;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 25));
+  }
+}
+
 /** The locks somebody holds in a folder and everything under it. The picture folders have none. */
 export async function freshLocksIn(folder: string): Promise<string[]> {
-  const entries = await fs.readdir(folder, { withFileTypes: true }).catch((error: NodeJS.ErrnoException) => {
-    // Gone meanwhile, or closed to this server, which then holds nothing in there either.
+  const entries = await insist(() => fs.readdir(folder, { withFileTypes: true })).catch((error: NodeJS.ErrnoException) => {
+    // Gone meanwhile, or closed to this server for good, which then holds nothing in there either.
     if (isGone(error) || error.code === "EACCES" || error.code === "EPERM") return [];
     throw error;
   });

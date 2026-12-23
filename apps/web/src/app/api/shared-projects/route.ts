@@ -9,7 +9,7 @@ import { originMatchesRequest } from "@/lib/sameOrigin";
 import { CUSTOM_SHAPES_FOLDER } from "@/lib/customShapesServer";
 import { storeFolderNameProblem } from "@/lib/storeFolderName";
 import { normalizeDesignDescription } from "@/lib/designDescription";
-import { acquireStoreLock, folderIsHeld, folderPlace, freshLocksIn, isStoreLockName, releaseStoreLocks, STALE_LOCK_MS, type HeldStoreLock } from "@/lib/storeLock";
+import { acquireStoreLock, folderIsHeld, folderPlace, freshLocksIn, insist, isStoreLockName, releaseStoreLocks, STALE_LOCK_MS, type HeldStoreLock } from "@/lib/storeLock";
 import { EMBED_HOST_ORIGINS_ENV, parseHostOrigins } from "@/lib/embedHost";
 
 export const runtime = "nodejs";
@@ -633,19 +633,6 @@ async function folderContentsCount(folder: string) {
 
 const pause = (milliseconds: number) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 
-/** Tries a step on the disk for up to a second: Windows refuses to rename or to remove what somebody is reading right now. */
-async function insist<T>(step: () => Promise<T>) {
-  const until = Date.now() + 1000;
-  for (;;) {
-    try {
-      return await step();
-    } catch (error) {
-      if (!["EPERM", "EACCES", "EBUSY"].includes((error as NodeJS.ErrnoException).code ?? "") || Date.now() > until) throw error;
-    }
-    await pause(25);
-  }
-}
-
 /**
  * A folder and everything under it, piece by piece at its own place: should the server stop in between, what is left
  * is still found under its name, and with its pictures, which go last. Links are unlinked rather than followed.
@@ -704,8 +691,8 @@ async function takeLock(filePath: string) {
  * The lock a request needs to change something in a folder: a design, a file for a slicer, or a folder in it. Until it
  * is let go the folder stays where it is (see holdFolder). The lock is taken first and the folder asked for only then,
  * and at the end the lock is looked at once more: if the folder was moved in between, it has gone along. While the
- * folder is being changed the request waits up to two seconds, holding nothing in there; one that holds another folder
- * already does not wait (`waits`), or two could wait for each other. The same in store.php (acquire_lock_in).
+ * folder is being changed the request waits up to two seconds, holding nothing in there; one that holds a folder's
+ * place already does not wait (`waits`), or two could wait for each other. The same in store.php (acquire_lock_in).
  */
 async function acquireLock(root: string, filePath: string, waits = true) {
   const folder = path.dirname(filePath);
@@ -757,8 +744,8 @@ async function relocateFolder(folder: string, target: string, failure: string) {
     if (await pathExists(folder) || !(await isFolder(target))) diskFailure(new RequestFailure(failure, 500))(error);
   });
   // The locks of requests that came after the folder was looked through have gone along. They start again, and cannot
-  // find these any more.
-  for (const lock of await freshLocksIn(target).catch(() => [])) await fs.unlink(lock).catch(() => undefined);
+  // find these any more: what stays here would block its design for a minute.
+  for (const lock of await freshLocksIn(target).catch(() => [])) await insist(() => fs.unlink(lock)).catch(() => undefined);
 }
 
 /**

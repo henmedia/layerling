@@ -1162,7 +1162,13 @@ function fresh_locks_in(string $folder): array
 {
     renew_locks();
     $found = [];
-    foreach (@scandir($folder, SCANDIR_SORT_NONE) ?: [] as $entry) {
+    $entries = false;
+    // Not read at once: Windows can refuse for a moment, and a save at work in there must not be missed.
+    insist(static function () use ($folder, &$entries): bool {
+        $entries = @scandir($folder, SCANDIR_SORT_NONE);
+        return $entries !== false || !path_exists($folder);
+    });
+    foreach ($entries ?: [] as $entry) {
         if ($entry === '.' || $entry === '..' || $entry === THUMBNAILS_DIRECTORY) {
             continue;
         }
@@ -1196,8 +1202,8 @@ function renew_locks(): void
  * The lock a request needs to change something in a folder: a design, a file for a slicer, or a folder in it. Until it
  * is let go the folder stays where it is (see hold_folder). The lock is taken first and the folder asked for only then,
  * and at the end the lock is looked at once more: if the folder was moved in between, it has gone along. While the
- * folder is being changed the request waits up to two seconds, holding nothing in there; one that holds another folder
- * already does not wait ($waits), or two could wait for each other. The same in the Node route (acquireLock).
+ * folder is being changed the request waits up to two seconds, holding nothing in there; one that holds a folder's
+ * place already does not wait ($waits), or two could wait for each other. The same in the Node route (acquireLock).
  */
 function acquire_lock_in(string $root, string $filePath, bool $waits = true): string
 {
@@ -1269,9 +1275,9 @@ function relocate_folder(string $folder, string $target, string $failure): void
         }
     }
     // The locks of requests that came after the folder was looked through have gone along. They start again, and cannot
-    // find these any more.
+    // find these any more: what stays here would block its design for a minute.
     foreach (fresh_locks_in($target) as $lock) {
-        @unlink($lock);
+        insist(static fn(): bool => @unlink($lock) || !path_exists($lock));
     }
 }
 
@@ -1842,6 +1848,11 @@ function handle_download(string $root, string $folder, string $requested): void
 
     $file = open_regular_file($filePath);
     if ($file === null) {
+        clearstatcache(true, $filePath);
+        if (regular_file_stat($filePath) !== null) {
+            // It is there and may not be read: said as the Node route says it.
+            fail('Could not read shared projects', 500);
+        }
         fail('Shared project was not found', 404);
     }
     [$handle, $stat] = $file;

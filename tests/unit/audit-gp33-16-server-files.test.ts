@@ -402,6 +402,56 @@ describe("gp33-16: a folder that cannot go at once, or not at all", () => {
   });
 });
 
+describe("gp33-16: what the disk refuses for a moment while a folder is being changed", () => {
+  it("does not hide a save that is at work in the folder", async () => {
+    for (const server of servers) {
+      await lay({ "Voll/Box.lyl.lock": "somebody" });
+      let tries = 0;
+      if (server === "store.php") {
+        expect(php("function hooked_scandir($folder, $order = 0) { return basename($folder) === 'Voll' && ++$GLOBALS['tries'] <= 2 ? false : @scandir($folder, $order); } handle_delete_folder($root, resolve_folder($root, 'Voll'), true);", ["scandir"]).answer).toEqual([409, BUSY]);
+      } else {
+        const readdir = fs.readdir.bind(fs) as (...args: unknown[]) => Promise<unknown>;
+        vi.spyOn(fs, "readdir").mockImplementation(((...args: unknown[]) => (path.basename(String(args[0])) === "Voll" && (tries += 1) <= 2 ? Promise.reject(failing("EPERM")) : readdir(...args))) as unknown as typeof fs.readdir);
+        expect(await answerOf(await remove("path=Voll&deleteFolder=1&recursive=1"))).toEqual([409, BUSY]);
+        vi.mocked(fs.readdir).mockRestore();
+      }
+      expect([server, await text("Voll", "Box.lyl.lock")]).toEqual([server, "somebody"]);
+    }
+  });
+
+  it("leaves no lock behind that went along with the folder", async () => {
+    for (const server of servers) {
+      await lay({ "Voll/Box.lyl": "a design" });
+      let tries = 0;
+      // Somebody's lock comes in the last moment before the folder is renamed, and cannot be removed at the first try.
+      if (server === "store.php") {
+        const { answer } = php(`function hooked_rename($from, $to) { file_put_contents("$from/Box.lyl.lock", 'late'); return @rename($from, $to); }
+          function hooked_unlink($path) { return (basename($path) !== 'Box.lyl.lock' || ++$GLOBALS['tries'] > 2) && @unlink($path); }
+          handle_rename_folder($root, resolve_folder($root, 'Voll'), 'Neu');`, ["rename", "unlink"]);
+        expect(answer).toEqual([200, null]);
+      } else {
+        const [rename, unlink] = [fs.rename.bind(fs), fs.unlink.bind(fs)];
+        vi.spyOn(fs, "rename").mockImplementation(async (from, to) => {
+          await fs.writeFile(path.join(String(from), "Box.lyl.lock"), "late");
+          return rename(from, to);
+        });
+        vi.spyOn(fs, "unlink").mockImplementation((target) => (path.basename(String(target)) === "Box.lyl.lock" && (tries += 1) <= 2 ? Promise.reject(failing("EBUSY")) : unlink(target)));
+        expect(await answerOf(await post("path=Voll&renameTo=Neu"))).toEqual([200, null]);
+        vi.mocked(fs.rename).mockRestore();
+        vi.mocked(fs.unlink).mockRestore();
+      }
+      expect([server, await fs.readdir(at("Neu"))]).toEqual([server, ["Box.lyl"]]);
+    }
+  });
+
+  it("is not said to be missing when a design is there and cannot be read", async () => {
+    await lay({ "Box.lyl": "a design" });
+    vi.spyOn(fs, "open").mockRejectedValue(failing("EACCES"));
+    expect(await answerOf(await GET(new Request(url("fileName=Box.lyl"))))).toEqual([500, "Could not read shared projects"]);
+    if (hasPhp) expect(php("function hooked_fopen($path, $mode) { return false; } handle_download($root, $root, 'Box.lyl');", ["fopen"]).answer).toEqual([500, "Could not read shared projects"]);
+  });
+});
+
 describe("gp33-16: only the capitals in a folder's name change", () => {
   it("works on a disk that minds them and on one that does not, and never puts it over a second folder", async () => {
     for (const server of servers) {
