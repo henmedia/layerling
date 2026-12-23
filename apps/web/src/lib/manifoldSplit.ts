@@ -75,85 +75,134 @@ function invertedManifold(runtime: ManifoldToplevel, source: ManifoldSolid) {
 }
 
 type ManifoldBox = ReturnType<ManifoldSolid["boundingBox"]>;
+/** A cavity turned into the solid that fills it, and the skins it lies in, the smallest first. */
+type PileCavity = { fill: ManifoldSolid; volume: number; box: ManifoldBox; skins: PileSkin[] };
+/** An outward-facing body of the pile, and the cavities that are cut from it. */
+type PileSkin = { solid: ManifoldSolid; volume: number; box: ManifoldBox; own: PileCavity[] };
 
-type ShellEntry = {
-  solid: ManifoldSolid;
-  positive: ManifoldSolid;
-  sign: 1 | -1;
-  volume: number;
-  box: ManifoldBox;
-};
+/** How far (mm) a cavity's box may stick out of its skin's box; the kernel decides then. */
+const CAVITY_BOX_ROOM = 1e-4;
+/** This share of a cavity may be missing in a skin and it still lies in it; less than this in common is nothing. */
+const CAVITY_SHARE = 1e-4;
 
-const CAVITY_BBOX_EPS = 1e-4;
-
-function bboxContains(outer: ManifoldBox, inner: ManifoldBox) {
-  return (
-    outer.min[0] <= inner.min[0] + CAVITY_BBOX_EPS && outer.max[0] >= inner.max[0] - CAVITY_BBOX_EPS &&
-    outer.min[1] <= inner.min[1] + CAVITY_BBOX_EPS && outer.max[1] >= inner.max[1] - CAVITY_BBOX_EPS &&
-    outer.min[2] <= inner.min[2] + CAVITY_BBOX_EPS && outer.max[2] >= inner.max[2] - CAVITY_BBOX_EPS
-  );
+function boxHolds(outer: ManifoldBox, inner: ManifoldBox) {
+  return [0, 1, 2].every((axis) => outer.min[axis] <= inner.min[axis] + CAVITY_BOX_ROOM && outer.max[axis] >= inner.max[axis] - CAVITY_BOX_ROOM);
 }
 
-function anyBboxOverlaps(entries: readonly ShellEntry[]) {
-  for (let i = 0; i < entries.length; i += 1) {
-    const a = entries[i].box;
-    for (let j = i + 1; j < entries.length; j += 1) {
-      const b = entries[j].box;
-      if (
-        a.min[0] <= b.max[0] + CAVITY_BBOX_EPS && b.min[0] <= a.max[0] + CAVITY_BBOX_EPS &&
-        a.min[1] <= b.max[1] + CAVITY_BBOX_EPS && b.min[1] <= a.max[1] + CAVITY_BBOX_EPS &&
-        a.min[2] <= b.max[2] + CAVITY_BBOX_EPS && b.min[2] <= a.max[2] + CAVITY_BBOX_EPS
-      ) {
-        return true;
-      }
-    }
+function boxesLap(a: ManifoldBox, b: ManifoldBox) {
+  return a.min[0] < b.max[0] && b.min[0] < a.max[0] && a.min[1] < b.max[1] && b.min[1] < a.max[1] && a.min[2] < b.max[2] && b.min[2] < a.max[2];
+}
+
+function isSolid(solid: ManifoldSolid) {
+  return solid.status() === "NoError" && solid.numTri() > 0;
+}
+
+/** Volume and surface alike: a body more or less changes the surface, however small it is beside the rest. */
+function sameFigures(volumeA: number, areaA: number, volumeB: number, areaB: number) {
+  return Math.abs(volumeA - volumeB) <= Math.abs(volumeB) * 1e-9 && Math.abs(areaA - areaB) <= areaB * 1e-9;
+}
+
+function commonVolume(a: ManifoldSolid, b: ManifoldSolid) {
+  const common = a.intersect(b);
+  try {
+    return common.status() === "NoError" ? common.volume() : 0;
+  } finally {
+    common.delete();
   }
-  return false;
 }
 
-function shellContains(outer: ShellEntry, inner: ShellEntry, created: ManifoldSolid[]) {
-  if (!(outer.volume > inner.volume * (1 + 1e-9))) return false;
-  if (!bboxContains(outer.box, inner.box)) return false;
-  const common = outer.positive.intersect(inner.positive);
-  created.push(common);
-  return common.status() === "NoError" && common.volume() >= inner.volume * (1 - 1e-4);
+/** Those of the cavities that lie in the skin. All are tried at once, and halved only when some lie in it and some do not. */
+function cavitiesInSkin(runtime: ManifoldToplevel, skin: ManifoldSolid, cavities: readonly PileCavity[]): PileCavity[] {
+  if (!cavities.length) return [];
+  const smallest = cavities.reduce((least, cavity) => Math.min(least, cavity.volume), Infinity);
+  const together = cavities.length === 1 ? cavities[0].fill : runtime.Manifold.union(cavities.map((cavity) => cavity.fill));
+  try {
+    const common = commonVolume(skin, together);
+    if (together.volume() - common <= smallest * CAVITY_SHARE) return [...cavities];
+    if (cavities.length === 1 || common <= smallest * CAVITY_SHARE) return [];
+  } finally {
+    if (cavities.length > 1) together.delete();
+  }
+  const half = Math.ceil(cavities.length / 2);
+  return [...cavitiesInSkin(runtime, skin, cavities.slice(0, half)), ...cavitiesInSkin(runtime, skin, cavities.slice(half))];
 }
 
-function hollowAndUnion(
+/**
+ * `cut` is the pile as it was always joined: all bodies in one, all cavities out of it. That takes a body away that lies
+ * loose in a cavity of another one, or the end of one that reaches into it (GP33: 416 instead of 524 mm3). When the pile
+ * holds such a body, each cavity is cut from a skin of its own before the bodies are joined; which skin does not matter,
+ * as long as the cavity lies in it and no other cavity cut from it laps over this one (a hollow body lying twice on
+ * itself would come out filled otherwise). Without such a body `cut` is the answer, with its triangles in their order:
+ * edges and faces of saved designs are counted in it.
+ */
+function keepBodiesInCavities(
   runtime: ManifoldToplevel,
-  skins: readonly ShellEntry[],
-  holesBySkin: ReadonlyMap<ShellEntry, ShellEntry[]>,
+  source: ManifoldSolid,
+  bodies: readonly ManifoldSolid[],
+  fills: readonly ManifoldSolid[],
+  cut: ManifoldSolid,
   created: ManifoldSolid[],
-): ManifoldSolid | null {
-  const parts: ManifoldSolid[] = [];
-  for (const skin of skins) {
-    const ownHoles = holesBySkin.get(skin);
-    if (!ownHoles || ownHoles.length === 0) {
-      parts.push(skin.positive);
-      continue;
-    }
-    const cavitySolid = ownHoles.length === 1
-      ? ownHoles[0].positive
-      : runtime.Manifold.union(ownHoles.map((entry) => entry.positive));
-    if (ownHoles.length > 1) created.push(cavitySolid);
-    const hollowed = skin.positive.subtract(cavitySolid);
-    created.push(hollowed);
-    if (hollowed.status() !== "NoError") return null;
-    if (hollowed.numTri() > 0) parts.push(hollowed);
+): ManifoldSolid {
+  const keep = (solid: ManifoldSolid) => {
+    created.push(solid);
+    return solid;
+  };
+  const cutHolds = isSolid(cut);
+  if (!cutHolds && source.volume() < 0) {
+    // The whole mesh is inside out, its cavities are the bodies: joined the right way round and turned back.
+    const turned = keep(invertedManifold(runtime, source));
+    const joined = unionSplitManifoldComponents(runtime, turned);
+    created.push(...joined.created);
+    if (!joined.solid) return cut;
+    if (joined.solid === turned || sameFigures(joined.solid.volume(), joined.solid.surfaceArea(), turned.volume(), turned.surfaceArea())) return source;
+    return keep(invertedManifold(runtime, joined.solid));
   }
-  if (parts.length === 0) return null;
-  if (parts.length === 1) return parts[0];
-  const joined = runtime.Manifold.union(parts);
-  created.push(joined);
-  return joined.status() === "NoError" && joined.numTri() > 0 ? joined : null;
+
+  const skins: PileSkin[] = bodies.map((solid) => ({ solid, volume: solid.volume(), box: solid.boundingBox(), own: [] }));
+  const cavities: PileCavity[] = fills.map((fill) => ({ fill, volume: fill.volume(), box: fill.boundingBox(), skins: [] }));
+  if (cutHolds) {
+    // Only the body around a cavity comes near it: nothing can lie in it.
+    if (cavities.every((cavity) => skins.filter((skin) => boxesLap(skin.box, cavity.box)).length <= 1)) return cut;
+    // Nothing was taken away.
+    const volume = skins.reduce((sum, skin) => sum + skin.volume, 0) - cavities.reduce((sum, cavity) => sum + cavity.volume, 0);
+    const area = [...bodies, ...fills].reduce((sum, piece) => sum + piece.surfaceArea(), 0);
+    if (sameFigures(cut.volume(), cut.surfaceArea(), volume, area)) return cut;
+  }
+
+  for (const skin of [...skins].sort((a, b) => a.volume - b.volume)) {
+    const near = cavities.filter((cavity) => skin.volume > cavity.volume * (1 + 1e-9) && boxHolds(skin.box, cavity.box));
+    for (const cavity of cavitiesInSkin(runtime, skin.solid, near)) cavity.skins.push(skin);
+  }
+  const lapOver = (a: PileCavity, b: PileCavity) =>
+    boxesLap(a.box, b.box) && commonVolume(a.fill, b.fill) > Math.min(a.volume, b.volume) * CAVITY_SHARE;
+  for (const cavity of cavities) if (cavity.skins.length === 1) cavity.skins[0].own.push(cavity);
+  for (const cavity of cavities) {
+    if (cavity.skins.length < 2) continue;
+    (cavity.skins.find((skin) => !skin.own.some((other) => lapOver(cavity, other))) ?? cavity.skins[0]).own.push(cavity);
+  }
+
+  const without = (solid: ManifoldSolid, holes: readonly PileCavity[]) => {
+    if (!holes.length) return solid;
+    const hole = holes.length === 1 ? holes[0].fill : keep(runtime.Manifold.union(holes.map((cavity) => cavity.fill)));
+    return keep(solid.subtract(hole));
+  };
+  const hollowed = skins.map((skin) => without(skin.solid, skin.own));
+  if (hollowed.some((solid) => solid.status() !== "NoError")) return cut;
+  const parts = hollowed.filter(isSolid);
+  if (!parts.length) return cut;
+  const joined = parts.length === 1 ? parts[0] : keep(runtime.Manifold.union(parts));
+  // A cavity in no single body lies across several that overlap (or is a loose shell turned inside out): cut from all.
+  const whole = without(joined, cavities.filter((cavity) => !cavity.skins.length));
+  if (!isSolid(whole)) return cut;
+  return cutHolds && sameFigures(whole.volume(), whole.surfaceArea(), cut.volume(), cut.surfaceArea()) ? cut : whole;
 }
 
 /**
  * Merges overlapping bodies into one before a split. A closed hollow comes
- * apart into its outer skin and an inward-facing cavity; cutting each cavity
- * out of its own enclosing skin before joining keeps loose bodies inside
- * cavities, nested cavities-within-cavities, touching bodies and inverted
- * meshes intact, while a mesh without cavities runs the plain union unchanged.
+ * apart into its outer skin and an inward-facing cavity; a union would fill
+ * that cavity, so only the outward-facing bodies are united and the cavities
+ * are cut back out afterwards. A body lying in such a cavity stays
+ * (keepBodiesInCavities).
  *
  * Skins without thickness left in an imported mesh (#2510: a painted roof of 111,000 triangles with nine flat pieces
  * thinner than a micrometre beside it) are neither bodies nor cavities: united with the body they held the kernel
@@ -167,155 +216,27 @@ export function unionSplitManifoldComponents(runtime: ManifoldToplevel, source: 
     const solidPieces = components.filter(hasThickness);
     const bodies = solidPieces.filter((component) => component.volume() > 0);
     const cavities = solidPieces.filter((component) => component.volume() < 0);
-    if (cavities.length === 0) {
-      if (bodies.length <= 1) {
-        return { solid: source, created: components };
-      }
-      const solid = runtime.Manifold.union(bodies);
-      created.push(solid);
-      return {
-        solid: solid.status() === "NoError" && solid.numTri() > 0 ? solid : null,
-        created,
-      };
-    }
-
-    if ((bodies.length === 0 && cavities.length <= 1) || (bodies.length === 1 && cavities.length === 1)) {
+    if (bodies.length <= 1) {
       return { solid: source, created: components };
     }
 
-    const posShells: ShellEntry[] = bodies.map((body) => ({
-      solid: body,
-      positive: body,
-      sign: 1,
-      volume: body.volume(),
-      box: body.boundingBox(),
-    }));
-    const negShells: ShellEntry[] = cavities.map((cavity) => {
-      const positive = invertedManifold(runtime, cavity);
-      created.push(positive);
-      return {
-        solid: cavity,
-        positive,
-        sign: -1,
-        volume: positive.volume(),
-        box: positive.boundingBox(),
-      };
-    });
-
-    const posByVolume = [...posShells].sort((a, b) => a.volume - b.volume);
-    const holesByPos = new Map<ShellEntry, ShellEntry[]>();
-    const unownedNegs: ShellEntry[] = [];
-    for (const neg of negShells) {
-      const holder = posByVolume.find((pos) => shellContains(pos, neg, created));
-      if (holder) {
-        const list = holesByPos.get(holder);
-        if (list) list.push(neg);
-        else holesByPos.set(holder, [neg]);
-      } else {
-        unownedNegs.push(neg);
+    let solid = runtime.Manifold.union(bodies);
+    created.push(solid);
+    if (cavities.length > 0) {
+      const filled: ManifoldSolid[] = [];
+      for (const cavity of cavities) {
+        const inverted = invertedManifold(runtime, cavity);
+        created.push(inverted);
+        filled.push(inverted);
       }
+      const cavitySolid = filled.length === 1 ? filled[0] : runtime.Manifold.union(filled);
+      if (filled.length > 1) created.push(cavitySolid);
+      solid = solid.subtract(cavitySolid);
+      created.push(solid);
+      solid = keepBodiesInCavities(runtime, source, bodies, filled, solid, created);
     }
-
-    if (unownedNegs.length === 0) {
-      // One outer body with disjoint cavities inside it: nothing can overlap, keep the original solid untouched.
-      if (posShells.length === 1 && !anyBboxOverlaps(negShells)) {
-        return { solid: source, created };
-      }
-      const solid = hollowAndUnion(runtime, posShells, holesByPos, created);
-      return { solid, created };
-    }
-
-    // At least one negative shell lies outside every positive body: an inverted mesh, a loose inverted shell,
-    // or a cavity spanning two overlapping positive bodies. Build the shell nesting forest to tell them apart.
-    const allShells = [...posShells, ...negShells];
-    const allByVolume = [...allShells].sort((a, b) => a.volume - b.volume);
-    const directParent = new Map<ShellEntry, ShellEntry | null>();
-    const hasChildren = new Set<ShellEntry>();
-    for (const entry of allShells) {
-      const parent = allByVolume.find((candidate) => candidate !== entry && shellContains(candidate, entry, created)) ?? null;
-      directParent.set(entry, parent);
-      if (parent) hasChildren.add(parent);
-    }
-    const rootOf = (entry: ShellEntry) => {
-      let current = entry;
-      for (let parent = directParent.get(current); parent; parent = directParent.get(current)) current = parent;
-      return current;
-    };
-
-    const posTreePos = posShells.filter((entry) => rootOf(entry).sign === 1);
-    const posTreeNeg = negShells.filter((entry) => rootOf(entry).sign === 1);
-    const posTreeByVolume = [...posTreePos].sort((a, b) => a.volume - b.volume);
-    const posTreeHoles = new Map<ShellEntry, ShellEntry[]>();
-    for (const neg of posTreeNeg) {
-      const holder = posTreeByVolume.find((pos) => shellContains(pos, neg, created));
-      if (holder) {
-        const list = posTreeHoles.get(holder);
-        if (list) list.push(neg);
-        else posTreeHoles.set(holder, [neg]);
-      }
-    }
-
-    let positiveSolid = posTreePos.length > 0 ? hollowAndUnion(runtime, posTreePos, posTreeHoles, created) : null;
-
-    const negRoots = negShells.filter((entry) => directParent.get(entry) === null);
-    const spanningCavities: ShellEntry[] = [];
-    const invertedRoots = new Set<ShellEntry>();
-    for (const root of negRoots) {
-      if (!hasChildren.has(root) && positiveSolid) {
-        const common = positiveSolid.intersect(root.positive);
-        created.push(common);
-        if (common.status() === "NoError" && common.volume() >= root.volume * (1 - 1e-4)) {
-          spanningCavities.push(root);
-          continue;
-        }
-      }
-      invertedRoots.add(root);
-    }
-
-    if (positiveSolid && spanningCavities.length > 0) {
-      const spanSolid = spanningCavities.length === 1
-        ? spanningCavities[0].positive
-        : runtime.Manifold.union(spanningCavities.map((entry) => entry.positive));
-      if (spanningCavities.length > 1) created.push(spanSolid);
-      positiveSolid = positiveSolid.subtract(spanSolid);
-      created.push(positiveSolid);
-      if (positiveSolid.status() !== "NoError" || positiveSolid.numTri() === 0) positiveSolid = null;
-    }
-
-    const invTreeNeg = negShells.filter((entry) => invertedRoots.has(rootOf(entry)));
-    const invTreePos = posShells.filter((entry) => invertedRoots.has(rootOf(entry)));
-    let negativeSolid: ManifoldSolid | null = null;
-    if (invTreeNeg.length > 0) {
-      const invNegByVolume = [...invTreeNeg].sort((a, b) => a.volume - b.volume);
-      const holesByNeg = new Map<ShellEntry, ShellEntry[]>();
-      for (const pos of invTreePos) {
-        const holder = invNegByVolume.find((neg) => shellContains(neg, pos, created));
-        if (holder) {
-          const list = holesByNeg.get(holder);
-          if (list) list.push(pos);
-          else holesByNeg.set(holder, [pos]);
-        }
-      }
-      const invPositive = hollowAndUnion(runtime, invTreeNeg, holesByNeg, created);
-      if (invPositive) {
-        negativeSolid = invertedManifold(runtime, invPositive);
-        created.push(negativeSolid);
-        if (negativeSolid.status() !== "NoError" || negativeSolid.numTri() === 0) negativeSolid = null;
-      }
-    }
-
-    if (positiveSolid && negativeSolid) {
-      const combined = composePreservingCavities(runtime, [positiveSolid, negativeSolid]);
-      created.push(combined);
-      return {
-        solid: combined.status() === "NoError" && combined.numTri() > 0 ? combined : null,
-        created,
-      };
-    }
-
-    const solid = positiveSolid ?? negativeSolid;
     return {
-      solid: solid && solid.status() === "NoError" && solid.numTri() > 0 ? solid : null,
+      solid: isSolid(solid) ? solid : null,
       created,
     };
   } catch (error) {

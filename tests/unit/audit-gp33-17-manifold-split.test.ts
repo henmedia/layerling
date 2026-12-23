@@ -277,7 +277,7 @@ describe("Audit gp33-17: unionSplitManifoldComponents with cavities", () => {
     }
   });
 
-  it("handles meshes turned inside out and mixed positive/inverted loose shells", () => {
+  it("handles meshes turned inside out", () => {
     const created: ManifoldSolid[] = [];
     try {
       // 1. Inverted hollow box with 2 cavities: previously returned null!
@@ -305,29 +305,14 @@ describe("Audit gp33-17: unionSplitManifoldComponents with cavities", () => {
       expect(resInvMat.solid!.volume()).toBeCloseTo(-5184, 4);
       expect(resInvMat.solid!.decompose()).toHaveLength(5);
 
-      // 3. Two overlapping inverted cubes merge cleanly instead of returning unmerged overlapping shells.
-      const invA = invertSolid(M, M.Manifold.cube([20, 20, 20], true).translate([-5, 0, 0]));
-      const invB = invertSolid(M, M.Manifold.cube([20, 20, 20], true).translate([5, 0, 0]));
-      const invOverlap = pileOf(M, [invA, invB]);
-      created.push(invA, invB, invOverlap);
-      const resInvOverlap = unionSplitManifoldComponents(M, invOverlap);
-      created.push(...resInvOverlap.created);
-      expect(resInvOverlap.solid).not.toBeNull();
-      expect(resInvOverlap.solid!.volume()).toBeCloseTo(-12000, 4);
-
-      // 4. Two overlapping positive cubes + one loose inverted cube beside them (#1781): merges positive, keeps inverted.
-      const posA = M.Manifold.cube([10, 10, 10], true).translate([-15, 0, 0]);
-      const posB = M.Manifold.cube([10, 10, 10], true).translate([-10, 0, 0]);
-      const looseInv = invertSolid(M, M.Manifold.cube([10, 10, 10], true).translate([20, 0, 0]));
-      const mixed = pileOf(M, [posA, posB, looseInv]);
-      created.push(posA, posB, looseInv, mixed);
-      const resMixed = unionSplitManifoldComponents(M, mixed);
-      created.push(...resMixed.created);
-      expect(resMixed.solid).not.toBeNull();
-      expect(resMixed.solid!.volume()).toBeCloseTo(1500 - 1000, 4);
-      const mixedComps = resMixed.solid!.decompose();
-      created.push(...mixedComps);
-      expect(mixedComps).toHaveLength(2);
+      // 3. Loose bodies all inside out, with no cavity among them: the mesh stays the one it was, as before.
+      const invA = invertSolid(M, M.Manifold.cube([20, 20, 20], true).translate([-15, 0, 0]));
+      const invB = invertSolid(M, M.Manifold.cube([20, 20, 20], true).translate([15, 0, 0]));
+      const invLoose = pileOf(M, [invA, invB]);
+      created.push(invA, invB, invLoose);
+      const resInvLoose = unionSplitManifoldComponents(M, invLoose);
+      created.push(...resInvLoose.created);
+      expect(resInvLoose.solid).toBe(invLoose);
     } finally {
       disposeAll(created);
     }
@@ -388,6 +373,196 @@ describe("Audit gp33-17: unionSplitManifoldComponents with cavities", () => {
       }
       expect(diffs).toBe(0);
     } finally {
+      disposeAll(created);
+    }
+  });
+
+  /** What the function did before GP33: all bodies joined, all cavities taken out of the whole. */
+  function joinedAsBefore(source: ManifoldSolid, created: ManifoldSolid[]) {
+    const pieces = source.decompose();
+    created.push(...pieces);
+    const bodies = pieces.filter((piece) => piece.volume() > 0);
+    const fills = pieces.filter((piece) => piece.volume() < 0).map((piece) => invertSolid(M, piece));
+    created.push(...fills);
+    const union = M.Manifold.union(bodies);
+    const fill = fills.length === 1 ? fills[0] : M.Manifold.union(fills);
+    const cut = union.subtract(fill);
+    created.push(union, fill, cut);
+    return cut;
+  }
+
+  function sameTriangles(a: ManifoldSolid, b: ManifoldSolid) {
+    const x = a.getMesh();
+    const y = b.getMesh();
+    try {
+      return x.vertProperties.length === y.vertProperties.length && x.triVerts.length === y.triVerts.length
+        && x.vertProperties.every((value, index) => Object.is(value, y.vertProperties[index]))
+        && x.triVerts.every((value, index) => value === y.triVerts[index]);
+    } finally {
+      disposeManifold(x);
+      disposeManifold(y);
+    }
+  }
+
+  const box = (size: [number, number, number], at: [number, number, number] = [0, 0, 0]) => M.Manifold.cube(size, true).translate(at);
+
+  it("a hollow body that lies over another hollow one keeps its hollow", () => {
+    const created: ManifoldSolid[] = [];
+    try {
+      const skin = box([20, 20, 20]);
+      const cavity = invertSolid(M, box([16, 16, 16]));
+      created.push(skin, cavity);
+      // [shift, volume]: 0 is a copy lying on its original; at 1 the 2 mm wall of each still holds both cavities.
+      for (const [shift, volume] of [[0, 3904], [1, 4560], [5, 5648], [30, 7808]]) {
+        const pile = pileOf(M, [skin, cavity, skin.translate([shift, 0, 0]), cavity.translate([shift, 0, 0])]);
+        const result = unionSplitManifoldComponents(M, pile);
+        created.push(pile, ...result.created);
+        expect(result.solid!.volume(), `shifted by ${shift}`).toBeCloseTo(volume, 4);
+      }
+    } finally {
+      disposeAll(created);
+    }
+  });
+
+  it("nothing in a cavity: the same triangles in the same order as before, and one body stays the mesh it was", { timeout: 30_000 }, () => {
+    const created: ManifoldSolid[] = [];
+    try {
+      const skin = box([20, 20, 20]);
+      const cavity = invertSolid(M, box([16, 16, 16]));
+      const piles = {
+        "a box beside": [skin, cavity, box([5, 5, 5], [30, 0, 0])],
+        "a box in the outer wall": [skin, cavity, box([3, 5, 5], [10.5, 0, 0])],
+        "a box in the box round it, in the wall": [skin, cavity, box([1, 5, 5], [9, 0, 0])],
+        "a second hollow box beside": [skin, cavity, skin.translate([30, 0, 0]), cavity.translate([30, 0, 0])],
+        "a cavity across two bodies": [box([20, 20, 20], [-5, 0, 0]), box([20, 20, 20], [5, 0, 0]), invertSolid(M, box([20, 8, 8]))],
+      };
+      for (const [name, shells] of Object.entries(piles)) {
+        const pile = pileOf(M, shells);
+        const result = unionSplitManifoldComponents(M, pile);
+        created.push(pile, ...shells, ...result.created);
+        expect(sameTriangles(result.solid!, joinedAsBefore(pile, created)), name).toBe(true);
+      }
+      // A foam: the boxes round the cavities lap over one another, the cavities do not.
+      const cavities: ManifoldSolid[] = [];
+      for (let i = 0; i < 8; i += 1) {
+        for (const [x, y] of [[0, 0], [5, 5]]) {
+          cavities.push(invertSolid(M, M.Manifold.sphere(3, 8).translate([(i % 2) * 10 + x, (Math.floor(i / 2) % 2) * 10 + y, Math.floor(i / 4) * 10])));
+        }
+      }
+      const foam = pileOf(M, [box([60, 60, 60], [12, 12, 12]), ...cavities]);
+      const result = unionSplitManifoldComponents(M, foam);
+      created.push(foam, ...cavities, ...result.created);
+      expect(result.solid).toBe(foam);
+    } finally {
+      disposeAll(created);
+    }
+  });
+
+  it("random piles of hollow bodies come out as the kernel joins the bodies themselves", { timeout: 30_000 }, () => {
+    let seed = 7;
+    const random = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+    const wrong: string[] = [];
+    let lostBefore = 0;
+    let orderChanged = 0;
+    for (let run = 0; run < 30; run += 1) {
+      const created: ManifoldSolid[] = [];
+      try {
+        const shells: ManifoldSolid[] = [];
+        const bodies: ManifoldSolid[] = [];
+        for (let i = 0; i < 2 + Math.floor(random() * 3); i += 1) {
+          const at: [number, number, number] = [Math.round(random() * 24 - 12), random() * 24 - 12, random() * 24 - 12];
+          const size = 8 + random() * 12;
+          const skin = box([size, size, size], at);
+          if (random() < 0.7) {
+            const fill = box([size * 0.8, size * 0.8, size * 0.8], at);
+            shells.push(skin, invertSolid(M, fill));
+            bodies.push(skin.subtract(fill));
+            created.push(fill);
+          } else {
+            shells.push(skin);
+            bodies.push(skin);
+          }
+        }
+        const pile = pileOf(M, shells);
+        const truth = M.Manifold.union(bodies);
+        const result = unionSplitManifoldComponents(M, pile);
+        created.push(...shells, ...bodies, pile, truth, ...result.created);
+        if (Math.abs(result.solid!.volume() - truth.volume()) > truth.volume() * 1e-5) wrong.push(`run ${run}`);
+        if (shells.some((shell) => shell.volume() < 0) && bodies.length > 1) {
+          const before = joinedAsBefore(pile, created);
+          if (Math.abs(before.volume() - truth.volume()) > truth.volume() * 1e-5) lostBefore += 1;
+          else if (!sameTriangles(before, result.solid!)) orderChanged += 1;
+        }
+      } finally {
+        disposeAll(created);
+      }
+    }
+    expect(wrong).toEqual([]);
+    expect(lostBefore).toBeGreaterThan(3);
+    expect(orderChanged).toBe(0);
+  });
+
+  it("asks the kernel a few times only, however many cavities there are, and frees everything once after a fault", { timeout: 30_000 }, () => {
+    const created: ManifoldSolid[] = [];
+    const cavities: ManifoldSolid[] = [];
+    for (let i = 0; i < 27; i += 1) cavities.push(invertSolid(M, box([4, 4, 4], [(i % 3) * 8, (Math.floor(i / 3) % 3) * 8, Math.floor(i / 9) * 8])));
+    const pile = pileOf(M, [box([40, 40, 40], [8, 8, 8]), ...cavities, box([2, 2, 2])]);
+    created.push(pile, ...cavities);
+    const proto = Object.getPrototypeOf(pile) as Record<string, (...args: unknown[]) => unknown>;
+    const factory = M.Manifold as unknown as Record<string, (...args: unknown[]) => unknown>;
+    const live = new Set<unknown>();
+    let calls = 0;
+    let intersections = 0;
+    let failAt = 0;
+    let freedTwice = 0;
+    const note = (made: unknown) => {
+      for (const solid of [made].flat()) live.add(solid);
+      return made;
+    };
+    const step = () => {
+      calls += 1;
+      if (calls === failAt) throw new Error("kernel fault");
+    };
+    const spies = [
+      ...["intersect", "subtract", "decompose"].map((name) => {
+        const real = proto[name];
+        return vi.spyOn(proto, name).mockImplementation(function (this: unknown, ...args: unknown[]) {
+          step();
+          if (name === "intersect") intersections += 1;
+          return note(real.apply(this, args));
+        });
+      }),
+      ...["union", "ofMesh"].map((name) => {
+        const real = factory[name];
+        return vi.spyOn(factory, name).mockImplementation((...args: unknown[]) => {
+          step();
+          return note(real.apply(M.Manifold, args));
+        });
+      }),
+    ];
+    const free = proto.delete;
+    proto.delete = function (this: unknown) {
+      if (!live.delete(this)) freedTwice += 1;
+      return free.call(this);
+    };
+    try {
+      const result = unionSplitManifoldComponents(M, pile);
+      expect(result.solid!.volume()).toBeCloseTo(64000 - 27 * 64 + 8, 3);
+      expect(intersections).toBeLessThan(5);
+      new Set(result.created).forEach((solid) => solid.delete());
+      expect([live.size, freedTwice]).toEqual([0, 0]);
+      const steps = calls;
+      for (failAt = 1; failAt <= steps; failAt += Math.max(1, Math.floor(steps / 8))) {
+        calls = 0;
+        expect(() => unionSplitManifoldComponents(M, pile)).toThrow("kernel fault");
+        expect([failAt, live.size, freedTwice]).toEqual([failAt, 0, 0]);
+      }
+    } finally {
+      proto.delete = free;
+      spies.forEach((spy) => spy.mockRestore());
       disposeAll(created);
     }
   });
