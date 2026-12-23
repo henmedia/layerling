@@ -13,7 +13,8 @@ import type { WorkplaneShape } from "@/types/layerling";
  * The Magnet pocket tool (magnetPocket.ts) works as the thread insert tool does: a spot is picked on a flat face or the
  * outside of a round wall, a ring shows whether the part has the wall beside the pocket and the depth behind it, and
  * the pocket is an ordinary hole shape grouped with the part - a counterbore, its head the magnet's pocket and its
- * shaft the glue well, or a plain cylinder without a well. So the check is the thread insert's, for a "hole" as wide as
+ * shaft the glue well, or a plain cylinder without a well. A six-sided pocket (Discussion #2963) is a hexagon prism, with
+ * a cylinder for the glue well as a second hole. So the check is the thread insert's, for a "hole" as wide as
  * the pocket and as deep: the glue well may open into a hollow print, that is what it is for.
  *
  * The part that meets the face there - the other half of a figure's joint, standing where it fits - can get the same
@@ -29,10 +30,13 @@ export const MAGNET_PARTNER_REACH = 1;
 /** How far behind the face the search starts, in mm, so a partner that reaches a hair into the part is found too. */
 const MAGNET_PARTNER_BACK = 0.3;
 
-/** The pocket as the thread insert's check and ring take a hole: its width, its depth and the wall it wants. */
+/**
+ * The pocket as the thread insert's check and ring take a hole: its width, its depth and the wall it wants. A six-sided
+ * pocket counts with the circle round its corners, so the wall is there whichever way the corners point.
+ */
 export function magnetInsertSpec(spec: MagnetPocketSpec): ThreadInsertSpec {
   const measures = magnetPocketMeasures(spec);
-  return { name: magnetSizeName(spec), d3: measures.pocketDiameter, L: measures.pocketDepth, W: measures.wall };
+  return { name: magnetSizeName(spec), d3: measures.pocketWidest, L: measures.pocketDepth, W: measures.wall };
 }
 
 /**
@@ -67,6 +71,43 @@ export function makeMagnetPocketHole(face: ThreadInsertFace, spec: MagnetPocketS
     ...(well ? { screwHoleShaft: measures.wellDiameter, screwHoleHeadDepth: measures.pocketDepth + sag + HOLE_OVERSHOOT } : {}),
   };
   return canonicalizeShape(withHoleMode({ ...sized, ...placementPatchForNewShape(sized, workplane, base) }, true));
+}
+
+/**
+ * The pocket's hole shapes on the face, to be grouped with the part: one for a round pocket (makeMagnetPocketHole). A
+ * six-sided one is a hexagon prism as wide across its flat sides as the round pocket, and its glue well a cylinder of its
+ * own that reaches up into the prism, so no skin is left between the two.
+ */
+export function makeMagnetPocketHoles(face: ThreadInsertFace, spec: MagnetPocketSpec, workspace?: Parameters<typeof magnetHoleSizeName>[1]): WorkplaneShape[] {
+  if (spec.shape !== "hex") return [makeMagnetPocketHole(face, spec, workspace)];
+  const measures = magnetPocketMeasures(spec);
+  const { workplane } = face;
+  const normal = vec3(workplane.normal).normalize();
+  // On a round wall the depth counts from the wall at the corners, as a round pocket's from its rim.
+  const sag = roundWallRimSag(face, measures.pocketWidest / 2);
+  const name = t("magnetPocket.holeName", { size: magnetHoleSizeName(spec, workspace) });
+  const hole = (kind: "polygon" | "cylinder", holeName: string, below: number, size: { width: number; depth: number; height: number }) => {
+    const asset = toolbarShapeAssets.find((entry) => entry.kind === kind);
+    if (!asset) throw new Error(`The ${kind} shape is missing`);
+    const made = makeShapeFromAsset({ ...asset, name: holeName }, { x: 0, z: 0, elevation: 0 }, size);
+    const sized = {
+      ...made,
+      ...size,
+      size: Math.max(size.width, size.depth),
+      ...(kind === "polygon" ? { sides: 6, polygonFlat: false, polygonRoof: false, cornerFillet: 0 } : {}),
+    };
+    const base = vec3(workplane.origin).addScaledVector(normal, -below);
+    return canonicalizeShape(withHoleMode({ ...sized, ...placementPatchForNewShape(sized, workplane, base) }, true));
+  };
+  const pocketBelow = measures.pocketDepth + sag;
+  const pocket = hole("polygon", name, pocketBelow, { width: measures.pocketDiameter, depth: measures.pocketWidest, height: pocketBelow + HOLE_OVERSHOOT });
+  if (measures.wellDepth <= 0) return [pocket];
+  const well = hole("cylinder", t("magnetPocket.well"), pocketBelow + measures.wellDepth, {
+    width: measures.wellDiameter,
+    depth: measures.wellDiameter,
+    height: measures.wellDepth + measures.pocketDepth / 2,
+  });
+  return [pocket, well];
 }
 
 /**
@@ -123,9 +164,9 @@ export function boxNearPoint(box: { minX: number; maxX: number; minY: number; ma
  */
 export async function groupMagnetPartner<R extends { group: WorkplaneShape | null }>(
   partner: WorkplaneShape,
-  hole: WorkplaneShape,
+  holes: readonly WorkplaneShape[],
   build: (parts: WorkplaneShape[]) => Promise<R>,
 ): Promise<R> {
-  const built = await build([partner.hidden ? { ...partner, hidden: false } : partner, hole]);
+  const built = await build([partner.hidden ? { ...partner, hidden: false } : partner, ...holes]);
   return partner.hidden && built.group ? { ...built, group: { ...built.group, hidden: true } } : built;
 }

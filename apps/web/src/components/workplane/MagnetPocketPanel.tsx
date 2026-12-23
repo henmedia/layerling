@@ -8,6 +8,7 @@ import { markEscapeHandled } from "@/lib/escapeHandled";
 import { numberLocale, t } from "@/lib/i18n";
 import {
   CUSTOM_MAGNET_SIZE,
+  MAGNET_POCKET_SHAPES,
   MAGNET_POCKET_SIZES,
   magnetPocketMeasures,
   magnetPocketSummary,
@@ -285,6 +286,16 @@ export function MagnetPocketPanel({
         <span>{t("magnetPocket.gap")}</span>
         <input type="text" inputMode="decimal" value={gapText} disabled={busy} onFocus={() => focusField("gap")} onBlur={() => blurField("gap")} onKeyDown={(event) => onFieldKeyDown("gap", event)} onChange={(event) => changeMeasure("gap", event.target.value, setGapText)} />
       </label>
+      <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("magnetPocket.shape")} title={t("magnetPocket.shapeHint")}>
+        <span>{t("magnetPocket.shape")}</span>
+        <div className="shell-opening-options">
+          {MAGNET_POCKET_SHAPES.map((shape) => (
+            <button key={shape} type="button" role="radio" aria-checked={spec.shape === shape} className={spec.shape === shape ? "active" : ""} disabled={busy} onClick={() => onSpec({ ...spec, shape })}>
+              {t(shape === "hex" ? "holePattern.form.hexagon" : "holePattern.form.round")}
+            </button>
+          ))}
+        </div>
+      </div>
       <label className="edge-modifier-check" title={t("magnetPocket.wellHint")}>
         <input type="checkbox" checked={spec.well} disabled={busy} onChange={(event) => onSpec({ ...spec, well: event.currentTarget.checked })} />
         <span>{t("magnetPocket.well")}</span>

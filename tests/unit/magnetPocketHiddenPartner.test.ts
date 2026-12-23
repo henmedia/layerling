@@ -22,7 +22,7 @@ const build = (parts: WorkplaneShape[]) => buildGroupedShapeFromSelection(parts,
 
 describe("the magnet pocket's hidden partner (#2218)", () => {
   it("gets its pocket and stays hidden", async () => {
-    const result = await groupMagnetPartner(part("mate", { hidden: true }), pocket(), build);
+    const result = await groupMagnetPartner(part("mate", { hidden: true }), [pocket()], build);
     const group = canonicalizeShape(result.group!);
     expect(group.hidden).toBe(true);
     // The box with a pocket in it, not the hole alone sticking out of it.
@@ -32,7 +32,7 @@ describe("the magnet pocket's hidden partner (#2218)", () => {
   });
 
   it("leaves a shown partner shown", async () => {
-    const result = await groupMagnetPartner(part("mate"), pocket(), build);
+    const result = await groupMagnetPartner(part("mate"), [pocket()], build);
     expect(result.group?.hidden).not.toBe(true);
     expect(result.group?.importedMesh?.triangleCount).toBeGreaterThan(12);
   });
