@@ -1946,6 +1946,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "shortcuts.saveView": "为此设计保存视图——转动、平移和缩放",
   "shortcuts.orbit": "未选中任何对象时，转动视图 15°",
   "shortcuts.orbitCoarse": "未选中任何对象时，转动视图 90°",
+  "shortcuts.orbitFine": "未选中任何对象时，转动视图 1°",
   "shortcuts.pan": "未选中任何对象时，平移视图",
   "shortcuts.panCoarse": "未选中任何对象时，进一步平移视图",
   "shortcuts.resetView": "让整个场景适应视图",

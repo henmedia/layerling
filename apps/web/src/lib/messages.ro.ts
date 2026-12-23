@@ -2017,6 +2017,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shortcuts.saveView": "Salvează vederea - rotire, deplasare și zoom - pentru acest proiect",
   "shortcuts.orbit": "Rotește vederea cu 15° cât timp nu este selectat nimic",
   "shortcuts.orbitCoarse": "Rotește vederea cu 90° cât timp nu este selectat nimic",
+  "shortcuts.orbitFine": "Rotește vederea cu 1° cât timp nu este selectat nimic",
   "shortcuts.pan": "Deplasează vederea cât timp nu este selectat nimic",
   "shortcuts.panCoarse": "Deplasează vederea mai departe cât timp nu este selectat nimic",
   "shortcuts.resetView": "Potrivește întreaga scenă în vedere",

@@ -2060,6 +2060,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "shortcuts.saveView": "Salva la vista - rotazione, spostamento e zoom - per questo progetto",
   "shortcuts.orbit": "Ruota la vista di 15° quando non è selezionato nulla",
   "shortcuts.orbitCoarse": "Ruota la vista di 90° quando non è selezionato nulla",
+  "shortcuts.orbitFine": "Ruota la vista di 1° quando non è selezionato nulla",
   "shortcuts.pan": "Sposta la vista quando non è selezionato nulla",
   "shortcuts.panCoarse": "Sposta la vista più lontano quando non è selezionato nulla",
   "shortcuts.resetView": "Adatta l'intera scena alla vista",

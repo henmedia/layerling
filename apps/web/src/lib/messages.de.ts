@@ -1989,6 +1989,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "shortcuts.saveView": "Die Ansicht - Drehung, Verschiebung und Zoom - für dieses Design speichern",
   "shortcuts.orbit": "Ansicht um 15° drehen, wenn nichts ausgewählt ist",
   "shortcuts.orbitCoarse": "Ansicht um 90° drehen, wenn nichts ausgewählt ist",
+  "shortcuts.orbitFine": "Ansicht um 1° drehen, wenn nichts ausgewählt ist",
   "shortcuts.pan": "Ansicht verschieben, wenn nichts ausgewählt ist",
   "shortcuts.panCoarse": "Ansicht weiter verschieben, wenn nichts ausgewählt ist",
   "shortcuts.resetView": "Die ganze Szene ins Bild holen",

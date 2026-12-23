@@ -2862,6 +2862,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "shortcuts.saveView": "Gem visningen - drejning, panorering og zoom - for dette design",
   "shortcuts.orbit": "Drej visningen 15° når intet er valgt",
   "shortcuts.orbitCoarse": "Drej visningen 90° når intet er valgt",
+  "shortcuts.orbitFine": "Drej visningen 1° når intet er valgt",
   "shortcuts.pan": "Flyt visningen når intet er valgt",
   "shortcuts.panCoarse": "Flyt visningen længere når intet er valgt",
   "shortcuts.resetView": "Tilpas hele scenen til visningen",

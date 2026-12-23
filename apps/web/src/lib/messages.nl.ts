@@ -1989,6 +1989,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "shortcuts.saveView": "De weergave - draaiing, verschuiving en zoom - voor dit ontwerp opslaan",
   "shortcuts.orbit": "Weergave 15° draaien als er niets geselecteerd is",
   "shortcuts.orbitCoarse": "Weergave 90° draaien als er niets geselecteerd is",
+  "shortcuts.orbitFine": "Weergave 1° draaien als er niets geselecteerd is",
   "shortcuts.pan": "Weergave verschuiven als er niets geselecteerd is",
   "shortcuts.panCoarse": "Weergave verder verschuiven als er niets geselecteerd is",
   "shortcuts.resetView": "Hele scène passend in beeld",

@@ -1990,6 +1990,7 @@ export const MESSAGES_EN = {
   "shortcuts.saveView": "Save the view - turn, pan and zoom - for this design",
   "shortcuts.orbit": "Turn the view by 15° while nothing is selected",
   "shortcuts.orbitCoarse": "Turn the view by 90° while nothing is selected",
+  "shortcuts.orbitFine": "Turn the view by 1° while nothing is selected",
   "shortcuts.pan": "Slide the view while nothing is selected",
   "shortcuts.panCoarse": "Slide the view further while nothing is selected",
   "shortcuts.resetView": "Fit the whole scene in the view",

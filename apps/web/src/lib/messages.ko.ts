@@ -1978,6 +1978,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "shortcuts.saveView": "현재 설계의 시점(회전, 이동 및 확대) 저장",
   "shortcuts.orbit": "아무것도 선택하지 않은 상태에서 시점을 15° 회전",
   "shortcuts.orbitCoarse": "아무것도 선택하지 않은 상태에서 시점을 90° 회전",
+  "shortcuts.orbitFine": "아무것도 선택하지 않은 상태에서 시점을 1° 회전",
   "shortcuts.pan": "아무것도 선택하지 않은 상태에서 화면 이동",
   "shortcuts.panCoarse": "아무것도 선택하지 않은 상태에서 화면을 더 크게 이동",
   "shortcuts.resetView": "전체 장면을 화면에 맞추기",

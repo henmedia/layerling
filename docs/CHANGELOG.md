@@ -16,6 +16,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### View and interface
 
+- **Alt and the arrow keys turn the view in fine steps (Discussion #2996, sonofachuck):** With nothing selected the arrow keys turned the view by 15° a press, or 90° with Shift, and there was no finer step. **Alt** with an arrow key now turns it by 1°, in the second view window too; held down, it keeps turning. It fits the fine step Alt already gives when the arrow keys move a shape. In the shortcut list and the guide in every language.
+
 - **Size lines stay straight close up (comment on PR #2758, Tournesol01):** Zoomed in close, the dimension line of a selected part and the two short lines at its ends stood slightly askew, as if the part were turned by a small angle, and came right again when zooming out. Close up the lines were laid out in pixels, all in one direction (since #989). They are now drawn in space at a shorter distance, so they run along the part's edges close up as well.
 
 ### Files and saving

@@ -1978,6 +1978,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "shortcuts.saveView": "Tallenna näkymä – suunta, siirto ja zoomaus – tälle suunnitelmalle",
   "shortcuts.orbit": "Käännä näkymää 15°, kun mitään ei ole valittuna",
   "shortcuts.orbitCoarse": "Käännä näkymää 90°, kun mitään ei ole valittuna",
+  "shortcuts.orbitFine": "Käännä näkymää 1°, kun mitään ei ole valittuna",
   "shortcuts.pan": "Siirrä näkymää, kun mitään ei ole valittuna",
   "shortcuts.panCoarse": "Siirrä näkymää pidemmälle, kun mitään ei ole valittuna",
   "shortcuts.resetView": "Sovita koko näkymä ruutuun",

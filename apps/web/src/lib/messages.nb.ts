@@ -1978,6 +1978,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "shortcuts.saveView": "Lagre visningen – dreining, forskyvning og zoom – for dette designet",
   "shortcuts.orbit": "Drei visningen 15° når ingenting er valgt",
   "shortcuts.orbitCoarse": "Drei visningen 90° når ingenting er valgt",
+  "shortcuts.orbitFine": "Drei visningen 1° når ingenting er valgt",
   "shortcuts.pan": "Forskyv visningen når ingenting er valgt",
   "shortcuts.panCoarse": "Forskyv visningen lenger når ingenting er valgt",
   "shortcuts.resetView": "Tilpass hele scenen i visningen",

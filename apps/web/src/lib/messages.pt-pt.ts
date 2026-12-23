@@ -1978,6 +1978,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "shortcuts.saveView": "Guardar a vista deste projeto: orientação, deslocamento e ampliação",
   "shortcuts.orbit": "Rodar a vista 15° quando nada está selecionado",
   "shortcuts.orbitCoarse": "Rodar a vista 90° quando nada está selecionado",
+  "shortcuts.orbitFine": "Rodar a vista 1° quando nada está selecionado",
   "shortcuts.pan": "Deslocar a vista quando nada está selecionado",
   "shortcuts.panCoarse": "Deslocar a vista uma distância maior quando nada está selecionado",
   "shortcuts.resetView": "Enquadrar toda a cena na vista",

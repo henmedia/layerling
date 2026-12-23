@@ -2018,6 +2018,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shortcuts.saveView": "Zapisz widok - obrót, przesunięcie i przybliżenie - dla tego projektu",
   "shortcuts.orbit": "Obróć widok o 15°, gdy nic nie jest zaznaczone",
   "shortcuts.orbitCoarse": "Obróć widok o 90°, gdy nic nie jest zaznaczone",
+  "shortcuts.orbitFine": "Obróć widok o 1°, gdy nic nie jest zaznaczone",
   "shortcuts.pan": "Przesuń widok, gdy nic nie jest zaznaczone",
   "shortcuts.panCoarse": "Przesuń widok dalej, gdy nic nie jest zaznaczone",
   "shortcuts.resetView": "Zmieść całą scenę w widoku",

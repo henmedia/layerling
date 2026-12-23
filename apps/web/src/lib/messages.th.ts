@@ -1978,6 +1978,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "shortcuts.saveView": "บันทึกมุมมอง - การหมุน เลื่อน และซูม - สำหรับดีไซน์นี้",
   "shortcuts.orbit": "หมุนมุมมอง 15° เมื่อไม่ได้เลือกอะไร",
   "shortcuts.orbitCoarse": "หมุนมุมมอง 90° เมื่อไม่ได้เลือกอะไร",
+  "shortcuts.orbitFine": "หมุนมุมมอง 1° เมื่อไม่ได้เลือกอะไร",
   "shortcuts.pan": "เลื่อนมุมมองเมื่อไม่ได้เลือกอะไร",
   "shortcuts.panCoarse": "เลื่อนมุมมองไกลขึ้นเมื่อไม่ได้เลือกอะไร",
   "shortcuts.resetView": "จัดทั้งฉากให้พอดีมุมมอง",

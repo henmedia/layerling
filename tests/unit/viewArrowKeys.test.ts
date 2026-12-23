@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { handleViewArrowKey, panViewBy, viewArrowStep, VIEW_PAN_COARSE_STEP, VIEW_PAN_STEP, visibleViewHeight } from "@/lib/viewArrowKeys";
+import { handleViewArrowKey, panViewBy, viewArrowStep, VIEW_PAN_COARSE_STEP, VIEW_PAN_STEP, VIEW_TURN_FINE_STEP, visibleViewHeight } from "@/lib/viewArrowKeys";
 
 const key = (key: string, mods: Partial<{ shiftKey: boolean; ctrlKey: boolean; metaKey: boolean; altKey: boolean }> = {}) => ({
   key, shiftKey: false, ctrlKey: false, metaKey: false, altKey: false, ...mods,
@@ -34,10 +34,21 @@ describe("view arrow keys", () => {
     expect(orbit).not.toHaveBeenCalled();
   });
 
-  it("leaves the keys to the selection, Alt and other keys", () => {
+  it("turns the view in fine steps with Alt and the arrows (#2996)", () => {
+    const { orbit, pan } = stubView();
+    expect(handleViewArrowKey(key("ArrowLeft", { altKey: true }), false)).toBe(true);
+    expect(handleViewArrowKey(key("ArrowUp", { altKey: true }), false)).toBe(true);
+    expect(orbit).toHaveBeenNthCalledWith(1, VIEW_TURN_FINE_STEP, 0);
+    expect(orbit).toHaveBeenNthCalledWith(2, -0, VIEW_TURN_FINE_STEP);
+    expect(pan).not.toHaveBeenCalled();
+  });
+
+  it("leaves the keys to the selection, Alt with another modifier and other keys", () => {
     const { orbit, pan } = stubView();
     expect(handleViewArrowKey(key("ArrowLeft", { ctrlKey: true }), true)).toBe(false);
-    expect(handleViewArrowKey(key("ArrowLeft", { altKey: true }), false)).toBe(false);
+    expect(handleViewArrowKey(key("ArrowLeft", { altKey: true }), true)).toBe(false);
+    expect(handleViewArrowKey(key("ArrowLeft", { altKey: true, shiftKey: true }), false)).toBe(false);
+    expect(handleViewArrowKey(key("ArrowLeft", { altKey: true, ctrlKey: true }), false)).toBe(false);
     expect(handleViewArrowKey(key("a", { ctrlKey: true }), false)).toBe(false);
     expect(orbit).not.toHaveBeenCalled();
     expect(pan).not.toHaveBeenCalled();
@@ -81,8 +92,9 @@ describe("the arrow key step", () => {
     expect(viewArrowStep(press("ArrowDown", { metaKey: true, shiftKey: true }))).toEqual({ pan: [0, -VIEW_PAN_COARSE_STEP] });
   });
 
-  it("leaves other keys and Alt alone", () => {
+  it("leaves other keys and Alt with another modifier alone", () => {
     expect(viewArrowStep(press("a"))).toBeNull();
-    expect(viewArrowStep(press("ArrowLeft", { altKey: true }))).toBeNull();
+    expect(viewArrowStep(press("ArrowLeft", { altKey: true }))).toEqual({ orbit: [VIEW_TURN_FINE_STEP, 0] });
+    expect(viewArrowStep(press("ArrowLeft", { altKey: true, metaKey: true }))).toBeNull();
   });
 });

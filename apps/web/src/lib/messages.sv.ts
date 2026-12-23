@@ -2062,6 +2062,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "shortcuts.saveView": "Spara vyn – vridning, panorering och zoom – för den här designen",
   "shortcuts.orbit": "Vrid vyn 15° när inget är markerat",
   "shortcuts.orbitCoarse": "Vrid vyn 90° när inget är markerat",
+  "shortcuts.orbitFine": "Vrid vyn 1° när inget är markerat",
   "shortcuts.pan": "Panorera vyn när inget är markerat",
   "shortcuts.panCoarse": "Panorera vyn längre när inget är markerat",
   "shortcuts.resetView": "Anpassa hela scenen i vyn",

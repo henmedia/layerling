@@ -1978,6 +1978,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "shortcuts.saveView": "Simpan paparan — putaran, anjakan dan zum — untuk reka bentuk ini",
   "shortcuts.orbit": "Putar paparan sebanyak 15° apabila tiada pilihan",
   "shortcuts.orbitCoarse": "Putar paparan sebanyak 90° apabila tiada pilihan",
+  "shortcuts.orbitFine": "Putar paparan sebanyak 1° apabila tiada pilihan",
   "shortcuts.pan": "Anjak paparan apabila tiada pilihan",
   "shortcuts.panCoarse": "Anjak paparan lebih jauh apabila tiada pilihan",
   "shortcuts.resetView": "Muatkan seluruh adegan dalam paparan",

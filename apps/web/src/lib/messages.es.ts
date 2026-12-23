@@ -2070,6 +2070,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "shortcuts.saveView": "Guardar la vista (giro, desplazamiento y zoom) para este diseño",
   "shortcuts.orbit": "Girar la vista 15° cuando no hay nada seleccionado",
   "shortcuts.orbitCoarse": "Girar la vista 90° cuando no hay nada seleccionado",
+  "shortcuts.orbitFine": "Girar la vista 1° cuando no hay nada seleccionado",
   "shortcuts.pan": "Desplazar la vista cuando no hay nada seleccionado",
   "shortcuts.panCoarse": "Desplazar más la vista cuando no hay nada seleccionado",
   "shortcuts.resetView": "Encajar toda la escena en la vista",

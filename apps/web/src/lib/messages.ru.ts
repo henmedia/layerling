@@ -2083,6 +2083,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shortcuts.saveView": "Сохранить вид - поворот, сдвиг и масштаб - для этого проекта",
   "shortcuts.orbit": "Повернуть вид на 15°, если ничего не выделено",
   "shortcuts.orbitCoarse": "Повернуть вид на 90°, если ничего не выделено",
+  "shortcuts.orbitFine": "Повернуть вид на 1°, если ничего не выделено",
   "shortcuts.pan": "Сдвинуть вид, если ничего не выделено",
   "shortcuts.panCoarse": "Сдвинуть вид дальше, если ничего не выделено",
   "shortcuts.resetView": "Вписать всю сцену в вид",

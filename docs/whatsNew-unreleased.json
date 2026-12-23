@@ -58,5 +58,42 @@
     "guide": {
       "section": "backingUp"
     }
+  },
+  {
+    "topic": {
+      "en": "View",
+      "de": "Ansicht",
+      "da": "Visning"
+    },
+    "title": {
+      "en": "Turn the view in fine steps",
+      "de": "Ansicht in feinen Schritten drehen",
+      "da": "Drej visningen i små trin"
+    },
+    "body": {
+      "en": "With nothing selected the arrow keys turn the view by 15° a press, with Shift by 90°. Now Alt and an arrow key turn it by just 1°, for setting the view exactly. Hold the keys and it keeps turning slowly.",
+      "de": "Ist nichts ausgewählt, drehen die Pfeiltasten die Ansicht um 15° pro Druck, mit Umschalt um 90°. Mit Alt und einer Pfeiltaste sind es jetzt nur 1°, um die Ansicht genau einzustellen. Hältst du die Tasten gedrückt, dreht sie langsam weiter.",
+      "da": "Når intet er valgt, drejer piletasterne visningen 15° pr. tryk, med Shift 90°. Med Alt og en piletast er det nu kun 1°, så du kan indstille visningen helt præcist. Hold tasterne nede, så drejer den langsomt videre."
+    },
+    "guide": {
+      "section": "viewCube"
+    }
+  },
+  {
+    "topic": {
+      "en": "View",
+      "de": "Ansicht",
+      "da": "Visning"
+    },
+    "title": {
+      "en": "Dimension lines stay straight close up",
+      "de": "Maßlinien stehen auch ganz nah gerade",
+      "da": "Mållinjer står også lige helt tæt på"
+    },
+    "body": {
+      "en": "Zoomed in close, the dimension lines of a selected part stood slightly askew, as if the part were turned. They now run along its edges close up as well.",
+      "de": "Ganz nah herangezoomt standen die Maßlinien eines ausgewählten Teils leicht schräg, als wäre es gedreht. Jetzt laufen sie auch ganz nah an seinen Kanten entlang.",
+      "da": "Når du zoomede helt tæt på, stod mållinjerne på en valgt del lidt skævt, som om delen var drejet. Nu følger de også dens kanter helt tæt på."
+    }
   }
 ]

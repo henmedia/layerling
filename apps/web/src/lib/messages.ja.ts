@@ -1986,6 +1986,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "shortcuts.saveView": "このデザインのビュー(回転・パン・ズーム)を保存",
   "shortcuts.orbit": "何も選択していないときビューを15°回転",
   "shortcuts.orbitCoarse": "何も選択していないときビューを90°回転",
+  "shortcuts.orbitFine": "何も選択していないときビューを1°回転",
   "shortcuts.pan": "何も選択していないときにビューをスライド",
   "shortcuts.panCoarse": "何も選択していないときにビューを大きくスライド",
   "shortcuts.resetView": "シーン全体を画面に収める",

@@ -1978,6 +1978,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "shortcuts.saveView": "Görünümü - döndürme, kaydırma ve yakınlaştırma - bu tasarım için kaydet",
   "shortcuts.orbit": "Hiçbir şey seçili değilken görünümü 15° döndür",
   "shortcuts.orbitCoarse": "Hiçbir şey seçili değilken görünümü 90° döndür",
+  "shortcuts.orbitFine": "Hiçbir şey seçili değilken görünümü 1° döndür",
   "shortcuts.pan": "Hiçbir şey seçili değilken görünümü kaydır",
   "shortcuts.panCoarse": "Hiçbir şey seçili değilken görünümü daha fazla kaydır",
   "shortcuts.resetView": "Tüm sahneyi görünüme sığdır",

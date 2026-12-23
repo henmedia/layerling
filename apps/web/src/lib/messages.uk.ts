@@ -2072,6 +2072,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shortcuts.saveView": "Зберегти вигляд – поворот, зсув і масштаб – для цього проєкту",
   "shortcuts.orbit": "Повернути вигляд на 15°, коли нічого не вибрано",
   "shortcuts.orbitCoarse": "Повернути вигляд на 90°, коли нічого не вибрано",
+  "shortcuts.orbitFine": "Повернути вигляд на 1°, коли нічого не вибрано",
   "shortcuts.pan": "Зсунути вигляд, коли нічого не вибрано",
   "shortcuts.panCoarse": "Зсунути вигляд далі, коли нічого не вибрано",
   "shortcuts.resetView": "Умістити всю сцену у вигляд",

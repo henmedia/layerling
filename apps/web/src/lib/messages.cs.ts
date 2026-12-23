@@ -2257,6 +2257,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "shortcuts.saveView": "Uložit pohled - otočení, posun a přiblížení - pro tento návrh",
   "shortcuts.orbit": "Otočit pohled o 15°, když nic není vybráno",
   "shortcuts.orbitCoarse": "Otočit pohled o 90°, když nic není vybráno",
+  "shortcuts.orbitFine": "Otočit pohled o 1°, když nic není vybráno",
   "shortcuts.pan": "Posunout pohled, když nic není vybráno",
   "shortcuts.panCoarse": "Posunout pohled dál, když nic není vybráno",
   "shortcuts.resetView": "Zobrazit celou scénu",

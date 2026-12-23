@@ -1980,6 +1980,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "shortcuts.saveView": "Enregistrer la vue - rotation, déplacement et zoom - pour ce design",
   "shortcuts.orbit": "Tournez la vue de 15° alors que rien n'est sélectionné",
   "shortcuts.orbitCoarse": "Tournez la vue de 90° alors que rien n'est sélectionné",
+  "shortcuts.orbitFine": "Tournez la vue de 1° alors que rien n'est sélectionné",
   "shortcuts.pan": "Faites glisser la vue alors que rien n'est sélectionné",
   "shortcuts.panCoarse": "Faites glisser la vue plus loin alors que rien n'est sélectionné",
   "shortcuts.resetView": "Ajuster toute la scène dans la vue",

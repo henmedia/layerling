@@ -1984,6 +1984,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "shortcuts.saveView": "A nézet - forgatás, eltolás és nagyítás - mentése ehhez a tervhez",
   "shortcuts.orbit": "A nézet forgatása 15°-kal, ha semmi sincs kijelölve",
   "shortcuts.orbitCoarse": "A nézet forgatása 90°-kal, ha semmi sincs kijelölve",
+  "shortcuts.orbitFine": "A nézet forgatása 1°-kal, ha semmi sincs kijelölve",
   "shortcuts.pan": "A nézet eltolása, ha semmi sincs kijelölve",
   "shortcuts.panCoarse": "A nézet nagyobb eltolása, ha semmi sincs kijelölve",
   "shortcuts.resetView": "Az egész jelenet beillesztése a nézetbe",

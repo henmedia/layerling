@@ -2026,6 +2026,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shortcuts.saveView": "שמירת התצוגה - סיבוב, הזזה והגדלה - לעיצוב הזה",
   "shortcuts.orbit": "סיבוב התצוגה ב-15° כששום דבר לא נבחר",
   "shortcuts.orbitCoarse": "סיבוב התצוגה ב-90° כששום דבר לא נבחר",
+  "shortcuts.orbitFine": "סיבוב התצוגה ב-1° כששום דבר לא נבחר",
   "shortcuts.pan": "הזזת התצוגה כששום דבר לא נבחר",
   "shortcuts.panCoarse": "הזזת התצוגה רחוק יותר כששום דבר לא נבחר",
   "shortcuts.resetView": "הכנסת כל הסצנה לתצוגה",

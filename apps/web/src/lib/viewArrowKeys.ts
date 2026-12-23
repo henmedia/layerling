@@ -21,11 +21,13 @@ const clamp = (value: number, min: number, max: number) => Math.min(max, Math.ma
 /** A press of Ctrl+arrow moves the model a tenth of the view's height, with Shift half of it. */
 export const VIEW_PAN_STEP = 0.1;
 export const VIEW_PAN_COARSE_STEP = 0.5;
+/** A press of Alt+arrow turns the view this many degrees. */
+export const VIEW_TURN_FINE_STEP = 1;
 
 /**
  * With nothing selected the arrow keys move the view instead of a body. They
  * move the model as they would a body: plain arrows turn it 15 degrees a press
- * (Shift: 90) - right turns its front to the right, up tilts its front upwards -
+ * (Shift: 90, Alt: 1) - right turns its front to the right, up tilts its front upwards -
  * and Ctrl+arrows slide it across the screen that way. Returns whether the key
  * was taken.
  */
@@ -45,10 +47,11 @@ export function handleViewArrowKey(event: ArrowKeyEvent, hasSelection: boolean):
 
 /**
  * What an arrow key does to the view: a turn (azimuth, polar in degrees) or, with Ctrl or Cmd, a
- * slide (right, up in parts of the view's height). Null for any other key, or with Alt.
+ * slide (right, up in parts of the view's height). Alt alone turns in fine steps, as it nudges a body
+ * (#2996). Null for any other key, or with Alt and another modifier.
  */
 export function viewArrowStep(event: ArrowKeyEvent): { orbit: [number, number]; pan?: undefined } | { pan: [number, number]; orbit?: undefined } | null {
-  if (event.altKey) return null;
+  if (event.altKey && (event.shiftKey || event.ctrlKey || event.metaKey)) return null;
   const x = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
   const y = event.key === "ArrowUp" ? 1 : event.key === "ArrowDown" ? -1 : 0;
   if (!x && !y) return null;
@@ -56,7 +59,7 @@ export function viewArrowStep(event: ArrowKeyEvent): { orbit: [number, number]; 
     const step = event.shiftKey ? VIEW_PAN_COARSE_STEP : VIEW_PAN_STEP;
     return { pan: [x * step, y * step] };
   }
-  const angle = event.shiftKey ? 90 : 15;
+  const angle = event.altKey ? VIEW_TURN_FINE_STEP : event.shiftKey ? 90 : 15;
   return { orbit: [-x * angle, y * angle] };
 }
 

@@ -163,6 +163,7 @@ const SHORTCUT_GROUPS: ShortcutGroup[] = [
       { combos: ["Shift+7 / 8 / 9 / 0"], label: "shortcuts.saveView" },
       { combos: ["← / → / ↑ / ↓"], label: "shortcuts.orbit" },
       { combos: ["Shift+← / → / ↑ / ↓"], label: "shortcuts.orbitCoarse" },
+      { combos: ["Alt+← / → / ↑ / ↓"], label: "shortcuts.orbitFine" },
       { combos: ["Ctrl+← / → / ↑ / ↓"], label: "shortcuts.pan" },
       { combos: ["Ctrl+Shift+← / → / ↑ / ↓"], label: "shortcuts.panCoarse" },
       { combos: ["Home"], label: "shortcuts.resetView" },

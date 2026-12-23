@@ -2171,6 +2171,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shortcuts.saveView": "حفظ العرض - الدوران والإزاحة والتكبير - لهذا التصميم",
   "shortcuts.orbit": "تدوير العرض 15° عند عدم تحديد أي شيء",
   "shortcuts.orbitCoarse": "تدوير العرض 90° عند عدم تحديد أي شيء",
+  "shortcuts.orbitFine": "تدوير العرض 1° عند عدم تحديد أي شيء",
   "shortcuts.pan": "تحريك العرض عند عدم تحديد أي شيء",
   "shortcuts.panCoarse": "تحريك العرض مسافة أكبر عند عدم تحديد أي شيء",
   "shortcuts.resetView": "إظهار المشهد كله في العرض",
