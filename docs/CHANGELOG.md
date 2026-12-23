@@ -18,7 +18,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Backups: all names in the same form, sorted by time (Discussion #2992, PabloJonesUK):** The hourly backup was called `layerling backup 2026-12-23 11-13-38.zip`, one made by hand with **Back up all** `layerling-backup-2026-12-23-1133.zip`, so in one folder they did not sort by time. By hand it is now `layerling backup 2026-12-23 11-33-20 manual.zip`; "manual" also keeps it apart from the hourly ones, of which only the last three stay. Backups of a folder, one design, the server's designs and My shapes carry the time in the same form. The guide says what the time in the name is: when the backup began, while the file's own date is when it was finished.
 
-- **Copying a design: an emoji in a long name stays whole (PR #3004, Hainlein4711):** The name of a copy is shortened to make room for " (copy)", and the cut could fall inside an emoji and leave a broken sign. On the server the next copy of the same design could then be refused, because its name was taken without being recognised. The name is now cut before the emoji.
+- **Copying a design: an emoji in a long name stays whole (PR #3004, Hainlein4711):** The name of a copy is shortened to make room for " (copy)", and the cut could fall inside an emoji and leave a broken sign. On the server the next copy of the same design could then be refused, because its name was taken without being recognised. The name is now cut before the emoji. The same for every other name that is cut at its limit: designs, folders, My shapes, build plates, fonts and backup files.
 
 ### View and interface
 

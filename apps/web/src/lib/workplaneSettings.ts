@@ -1,3 +1,4 @@
+import { sliceStartSafe } from "@/lib/exportNames";
 import { MAX_BORE_CLEARANCE, MAX_BORE_TEETH, MIN_BORE_TEETH, normalizeBoreRotation } from "@/lib/shaftBore";
 import { MAX_LETTER_SIZE } from "@/lib/letterSizeLimits";
 import { DEFAULT_OVERHANG_ANGLE, normalizeOverhangAngle } from "@/lib/overhangLimits";
@@ -366,7 +367,7 @@ export function normalizeCustomSnapGrids(value: unknown, fallback: CustomSnapGri
     const { name, size } = entry as { name?: unknown; size?: unknown };
     if (typeof size !== "number" || !Number.isFinite(size) || size <= 0) continue;
     grids.push({
-      name: typeof name === "string" ? name.trim().slice(0, MAX_CUSTOM_SNAP_GRID_NAME) : "",
+      name: typeof name === "string" ? sliceStartSafe(name.trim(), MAX_CUSTOM_SNAP_GRID_NAME) : "",
       size: cleanCustomSnapSize(size),
       ...((entry as { wholeOnly?: unknown }).wholeOnly === true ? { wholeOnly: true } : {}),
     });

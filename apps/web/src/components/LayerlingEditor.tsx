@@ -269,7 +269,7 @@ import { carryShapePivot, heightPatchKeepingBase, pivotAfterJoin, shapeIsTurned,
 import { createLocalId } from "@/lib/localIds";
 import { canEditGroupAtLevel, mcpOpenGroupSummary, openGroupLevelsStillOpen, openGroupPartOrder, trackOpenGroupLevels, type OpenGroupLevel } from "@/lib/openGroupParts";
 import type { TapeMeasurementsAnswer, TapeMeasurementsRequest } from "@/lib/tapeLengthEdit";
-import { exportNameAsksForNewFile, plateExportName, projectExportFileName, projectNameWithSuffix, shortenPickerFileName } from "@/lib/exportNames";
+import { exportNameAsksForNewFile, plateExportName, projectExportFileName, projectNameWithSuffix, shortenPickerFileName, sliceStartSafe } from "@/lib/exportNames";
 import { useEditorNotice } from "@/components/workplane/useEditorNotice";
 import { rotateSketchPoints, selectedClosedSketchPoints } from "@/lib/sketchRotation";
 import { PROJECT_THUMBNAIL_IDLE_MS, projectThumbnailSceneChanged, type ProjectThumbnailSceneKey } from "@/lib/projectThumbnail";
@@ -22189,7 +22189,7 @@ export function LayerlingEditor({
 
       if (command.action === "rename_project") {
         // As the pencil beside the project name does (Discussion #1483): trimmed, at most 80 characters, never empty.
-        const name = typeof params.name === "string" ? params.name.trim().slice(0, 80) : "";
+        const name = typeof params.name === "string" ? sliceStartSafe(params.name.trim(), 80) : "";
         if (!name) throw new Error("Give the project a name that is not empty");
         const rename = onProjectNameChangeRef.current;
         if (!rename || !projectInfoRef.current.projectId) throw new Error("This editor has no project to rename");
@@ -24634,7 +24634,7 @@ export function LayerlingEditor({
         if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while building the sweep");
         const named = {
           ...swept,
-          ...(typeof params.name === "string" && params.name.trim() ? { name: params.name.trim().slice(0, 60) } : {}),
+          ...(typeof params.name === "string" && params.name.trim() ? { name: sliceStartSafe(params.name.trim(), 60) } : {}),
           ...(typeof params.color === "string" && params.color.trim() ? { color: params.color.trim() } : {}),
         };
         const placed = placeSketchShape(named, placementWorkplaneRef.current, null);
@@ -24660,7 +24660,7 @@ export function LayerlingEditor({
           const bytes = Uint8Array.from(atob(params.base64), (char) => char.charCodeAt(0));
           const prepared = await prepareImportedImage(new File([bytes], fileName, { type: mimeType }));
           if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while preparing the reference image");
-          const name = typeof params.name === "string" && params.name.trim() ? params.name.trim().slice(0, 60) : fileName.replace(/\.[^.]+$/, "");
+          const name = typeof params.name === "string" && params.name.trim() ? sliceStartSafe(params.name.trim(), 60) : fileName.replace(/\.[^.]+$/, "");
           image = placeSketchShape(referenceImageShape(prepared, name, createLocalId("reference-image"), finite(params.width) ? params.width : undefined), placementWorkplaneRef.current, null);
           const megabytes = dataUrlByteLength(prepared.dataUrl) / (1024 * 1024);
           status = megabytes * 1024 * 1024 > LARGE_REFERENCE_IMAGE_BYTES
@@ -24704,7 +24704,7 @@ export function LayerlingEditor({
           if (!(finite(params.opacity) && params.opacity >= 0.1 && params.opacity <= 1)) throw new Error("opacity must be 0.1 to 1");
           image = { ...image, imagePlate: { ...image.imagePlate!, opacity: params.opacity } };
         }
-        if (typeof params.name === "string" && params.name.trim() && id) image = { ...image, name: params.name.trim().slice(0, 60) };
+        if (typeof params.name === "string" && params.name.trim() && id) image = { ...image, name: sliceStartSafe(params.name.trim(), 60) };
         if (typeof params.locked === "boolean") image = { ...image, locked: params.locked };
         image = canonicalizeShape(image);
         const buildWithImage = () => {
@@ -24738,7 +24738,7 @@ export function LayerlingEditor({
           if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while tracing the reference image");
           const body = canonicalizeShape({
             ...built,
-            name: `${image.name} (traced)`.slice(0, 60),
+            name: sliceStartSafe(`${image.name} (traced)`, 60),
             x: image.x,
             z: image.z,
             elevation: (image.elevation ?? 0) + image.height,
@@ -24826,7 +24826,7 @@ export function LayerlingEditor({
         const settings = normalizeToolInsertSettings({ ...draft, grips: (grips as Array<{ x: number; z: number }>).map((grip, index) => ({ id: `grip-${index + 1}`, x: plan.centre.x + grip.x, y: plan.centre.y + grip.z })) });
         const built = await toolInsertShape(outline, settings, workspaceSettingsRef.current.booleanTriangleLimit);
         if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while creating the tool insert");
-        const shape = canonicalizeShape({ ...built, ...(typeof params.name === "string" && params.name.trim() ? { name: params.name.trim().slice(0, 60) } : {}) });
+        const shape = canonicalizeShape({ ...built, ...(typeof params.name === "string" && params.name.trim() ? { name: sliceStartSafe(params.name.trim(), 60) } : {}) });
         commitShapes([...currentShapes(), shape], shape.id, t("status.toolInsertAdded"));
         return {
           object: mcpShapeSummary(shape),
@@ -24870,7 +24870,7 @@ export function LayerlingEditor({
         const shape = canonicalizeShape({
           ...built,
           ...(params.asHole === true ? { hole: true } : {}),
-          ...(typeof params.name === "string" && params.name.trim() ? { name: params.name.trim().slice(0, 60) } : {}),
+          ...(typeof params.name === "string" && params.name.trim() ? { name: sliceStartSafe(params.name.trim(), 60) } : {}),
         });
         commitShapes([...currentShapes(), shape], shape.id, t("status.qrCodeAdded"));
         const modules = qrMatrix(settings.text, settings.errorCorrection).length;
@@ -24919,7 +24919,7 @@ export function LayerlingEditor({
           ...(typeof params.x === "number" ? { x: params.x } : {}),
           ...(typeof params.z === "number" ? { z: params.z } : {}),
           ...(params.asHole === true ? { hole: true } : {}),
-          ...(typeof params.name === "string" && params.name.trim() ? { name: params.name.trim().slice(0, 60) } : {}),
+          ...(typeof params.name === "string" && params.name.trim() ? { name: sliceStartSafe(params.name.trim(), 60) } : {}),
         });
         commitShapes([...currentShapes(), shape], shape.id, t("status.sbcBoardAdded", { name: displayShapeName(shape) }));
         return { object: mcpShapeSummary(shape) };
@@ -24949,7 +24949,7 @@ export function LayerlingEditor({
           ...(typeof params.x === "number" ? { x: params.x } : {}),
           ...(typeof params.z === "number" ? { z: params.z } : {}),
           ...(params.asHole === true ? { hole: true } : {}),
-          ...(typeof params.name === "string" && params.name.trim() ? { name: params.name.trim().slice(0, 60) } : {}),
+          ...(typeof params.name === "string" && params.name.trim() ? { name: sliceStartSafe(params.name.trim(), 60) } : {}),
         });
         commitShapes([...currentShapes(), shape], shape.id, t("status.fanAdded", { name: displayShapeName(shape) }));
         return { object: mcpShapeSummary(shape) };
@@ -24980,7 +24980,7 @@ export function LayerlingEditor({
           ...built,
           ...(typeof params.x === "number" ? { x: params.x } : {}),
           ...(typeof params.z === "number" ? { z: params.z } : {}),
-          ...(typeof params.name === "string" && params.name.trim() ? { name: params.name.trim().slice(0, 60) } : {}),
+          ...(typeof params.name === "string" && params.name.trim() ? { name: sliceStartSafe(params.name.trim(), 60) } : {}),
         });
         commitShapes([...currentShapes(), shape], shape.id, t("status.foldingHandleAdded", { name: displayShapeName(shape) }));
         return { object: mcpShapeSummary(shape), settings };
@@ -25016,7 +25016,7 @@ export function LayerlingEditor({
           ...built,
           ...(typeof params.x === "number" ? { x: params.x } : {}),
           ...(typeof params.z === "number" ? { z: params.z } : {}),
-          ...(typeof params.name === "string" && params.name.trim() ? { name: params.name.trim().slice(0, 60) } : {}),
+          ...(typeof params.name === "string" && params.name.trim() ? { name: sliceStartSafe(params.name.trim(), 60) } : {}),
         });
         commitShapes([...currentShapes(), shape], shape.id, t("status.energyChainAdded", { name: displayShapeName(shape) }));
         const spec = energyChainSpec(settings);
@@ -25112,7 +25112,7 @@ export function LayerlingEditor({
         let tag: WorkplaneShape;
         let status: string;
         if (svg) {
-          const label = typeof params.name === "string" && params.name.trim() ? params.name.trim().slice(0, 60) : "Icon tag";
+          const label = typeof params.name === "string" && params.name.trim() ? sliceStartSafe(params.name.trim(), 60) : "Icon tag";
           const built = layers ?? ICON_TAG_LAYERS;
           const backArgument = tagBackArgument(params.back, null);
           if (backArgument && "error" in backArgument) throw new Error(backArgument.error);
@@ -27529,7 +27529,7 @@ export function LayerlingEditor({
         if (!targetUnchanged()) throw new Error("The object or project changed while making the face sketch; run the command again");
         const named = {
           ...extrusion,
-          ...(typeof params.name === "string" && params.name.trim() ? { name: params.name.trim().slice(0, 60) } : {}),
+          ...(typeof params.name === "string" && params.name.trim() ? { name: sliceStartSafe(params.name.trim(), 60) } : {}),
           ...(typeof params.color === "string" && params.color.trim() ? { color: params.color.trim() } : {}),
         };
         const placed = placeSketchShape(named, made.workplane, null);
@@ -27569,7 +27569,7 @@ export function LayerlingEditor({
         if (!targetsUnchanged()) throw new Error("The objects or project changed while making the outline sketch; run the command again");
         const named = {
           ...extrusion,
-          ...(typeof params.name === "string" && params.name.trim() ? { name: params.name.trim().slice(0, 60) } : {}),
+          ...(typeof params.name === "string" && params.name.trim() ? { name: sliceStartSafe(params.name.trim(), 60) } : {}),
           ...(typeof params.color === "string" && params.color.trim() ? { color: params.color.trim() } : {}),
         };
         const placed = placeSketchShape(named, made.workplane, null);
@@ -27614,7 +27614,7 @@ export function LayerlingEditor({
         if (!sceneUnchanged()) throw new Error("The objects or project changed while making the section sketch; run the command again");
         const named = {
           ...extrusion,
-          ...(typeof params.name === "string" && params.name.trim() ? { name: params.name.trim().slice(0, 60) } : {}),
+          ...(typeof params.name === "string" && params.name.trim() ? { name: sliceStartSafe(params.name.trim(), 60) } : {}),
           ...(typeof params.color === "string" && params.color.trim() ? { color: params.color.trim() } : {}),
         };
         const placed = placeSketchShape(named, made.workplane, null);

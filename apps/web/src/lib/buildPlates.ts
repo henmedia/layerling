@@ -1,3 +1,4 @@
+import { sliceStartSafe } from "@/lib/exportNames";
 import { bedOverhangs, shapeBedFootprint, type BedFootprint, type BedOverhang } from "@/lib/printBed";
 import { isNonSolidShape, normalizeDegrees } from "@/lib/workplaneShapes";
 import type { WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
@@ -262,12 +263,12 @@ export function platesWithAdded(workspace: PlateWorkspace, name = ""): string[] 
   const count = plateCount(workspace);
   if (count >= MAX_BUILD_PLATES) return null;
   const names = Array.from({ length: count }, (_, index) => plateName(workspace, index));
-  return [...names, name.trim().slice(0, MAX_PLATE_NAME_LENGTH)];
+  return [...names, sliceStartSafe(name.trim(), MAX_PLATE_NAME_LENGTH)];
 }
 
 export function platesRenamed(workspace: PlateWorkspace, index: number, name: string): string[] {
   const names = Array.from({ length: plateCount(workspace) }, (_, i) => plateName(workspace, i));
-  if (index >= 0 && index < names.length) names[index] = name.trim().slice(0, MAX_PLATE_NAME_LENGTH);
+  if (index >= 0 && index < names.length) names[index] = sliceStartSafe(name.trim(), MAX_PLATE_NAME_LENGTH);
   return names;
 }
 

@@ -1,3 +1,4 @@
+import { sliceStartSafe } from "@/lib/exportNames";
 import { storeFolderNameProblem, suggestStoreFolderName, STORE_FOLDER_NAME_LIMIT, type StoreFolderProblem } from "@/lib/storeFolderName";
 
 /**
@@ -36,7 +37,7 @@ export function normalizeDesignFolders(raw: unknown): DesignFolder[] {
     if (!entry || typeof entry !== "object") continue;
     const candidate = entry as Partial<DesignFolder>;
     if (typeof candidate.id !== "string" || !candidate.id || seen.has(candidate.id)) continue;
-    const name = typeof candidate.name === "string" ? candidate.name.trim().slice(0, STORE_FOLDER_NAME_LIMIT) : "";
+    const name = typeof candidate.name === "string" ? sliceStartSafe(candidate.name.trim(), STORE_FOLDER_NAME_LIMIT) : "";
     if (!name) continue;
     seen.add(candidate.id);
     folders.push({
@@ -126,11 +127,11 @@ export function suggestDesignFolderName(folders: readonly DesignFolder[], base: 
 }
 
 export function createDesignFolder(folders: readonly DesignFolder[], name: string, parentId: string | null, id: string, now: number): DesignFolder[] {
-  return [...folders, { id, name: name.trim().slice(0, STORE_FOLDER_NAME_LIMIT), parentId: folderOfDesign(folders, parentId), createdAt: now }];
+  return [...folders, { id, name: sliceStartSafe(name.trim(), STORE_FOLDER_NAME_LIMIT), parentId: folderOfDesign(folders, parentId), createdAt: now }];
 }
 
 export function renameDesignFolder(folders: readonly DesignFolder[], folderId: string, name: string): DesignFolder[] {
-  const trimmed = name.trim().slice(0, STORE_FOLDER_NAME_LIMIT);
+  const trimmed = sliceStartSafe(name.trim(), STORE_FOLDER_NAME_LIMIT);
   if (!trimmed) return [...folders];
   return folders.map((folder) => (folder.id === folderId ? { ...folder, name: trimmed } : folder));
 }
@@ -188,7 +189,7 @@ export function ensureFolderPath(
   let list = [...folders];
   let parent: string | null = null;
   for (const raw of names) {
-    const name = raw.trim().slice(0, STORE_FOLDER_NAME_LIMIT);
+    const name = sliceStartSafe(raw.trim(), STORE_FOLDER_NAME_LIMIT);
     if (!name) continue;
     const existing = list.find((folder) => folder.parentId === parent && folder.name.toLowerCase() === name.toLowerCase());
     if (existing) {

@@ -1,3 +1,4 @@
+import { sliceStartSafe } from "@/lib/exportNames";
 import { normalizePlateNames } from "@/lib/buildPlateNames";
 import { plateCount, plateOfShape, platesRemoved } from "@/lib/buildPlates";
 import { cloneJsonShape } from "@/lib/edgeTreatmentHistory";
@@ -61,7 +62,7 @@ export function defaultSelectionDesignName(
 ): string {
   const base = projectName.trim();
   const candidate = base ? formatName(base) : fallbackName;
-  return candidate.trim().slice(0, limit);
+  return sliceStartSafe(candidate.trim(), limit);
 }
 
 /**
