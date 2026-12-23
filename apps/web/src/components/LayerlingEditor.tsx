@@ -23670,7 +23670,6 @@ export function LayerlingEditor({
         if (!read.ok) throw new Error(read.reason === "curved" ? "That face is curved but not a round wall; perforate_face needs a flat face or the wall of a cylinder, tube or bore" : "perforate_face found no face there");
         if (isRoundWallFace(read.face) && (arrangement === "perimeter" || arrangement === "corners")) throw new Error(`arrangement ${arrangement} needs a flat face; on a round wall use grid, staggered or random`);
         if (isRoundWallFace(read.face) && holeTiltRadians(settings) !== 0) throw new Error("holeTilt needs a flat face for now; on a round wall the holes point straight at the axis");
-        if (isRoundWallFace(read.face) && (params.perRow !== undefined || params.rows !== undefined)) throw new Error("perRow and rows need a flat face");
         if (params.centerHole === true && !holeCenterApplies(settings)) throw new Error("centerHole needs arrangement perimeter or corners (not rack)");
         if (mcpOptionalNumber(params.centerHoleSize) !== undefined && params.centerHole === true && !holeCenterTakesOwnSize(settings)) throw new Error("centerHoleSize needs form round, square, hexagon or teardrop without a counterbore or countersink");
         const plan = holePatternShapes(read.face, settings, t("holePattern.holeName"), undefined, custom);

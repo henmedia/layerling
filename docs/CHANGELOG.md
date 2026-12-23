@@ -113,6 +113,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Editing and view
 
+- **Hole pattern: the number of holes round a cylinder (Discussion #2982, UnintendedDeceleration):** On a round wall, Grid and Staggered now take a number too. **Holes round the wall** spreads exactly that many evenly round a wall that goes all the way round, the same in every row, whatever the spacing; the distance between the rows, the size and the depth stay adjustable. **Rows** sets how many rows there are, about the middle of the wall. Where so many would run into each other, or an opening or the margin is in the way, fewer are made and the window says so. On a part of a round wall both numbers go by the spacing, as on a flat face. The number fields also take up to 100 now, on flat faces as well (it was 40). Also through MCP (`perRow`, `rows` in `layerling_perforate_face`), which refused them on a round wall.
+
 - **Workplane opacity from below (Discussion #2962, @manmac3):** A new slider in the settings, **Opacity of the workplane from below**, thins the plate only while you look at it from below, down to 0 %, where only the grid stays, so you see the objects better, above all in the dark theme. At 100 %, the default, nothing changes.
 
 ### Colours, import and export

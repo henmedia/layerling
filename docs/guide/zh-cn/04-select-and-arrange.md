@@ -187,6 +187,8 @@ summary: 选择形状、在对象列表中查找它们、对齐、镜像、旋�
 
 圆柱、圆管或孔的圆形侧壁也能打孔：笔筒、灯罩、带通风孔的管子。单击侧壁而不是平面；指针下整面侧壁都会亮起。每个孔都正对轴线，各排孔绕侧壁一圈。在绕满一整圈的侧壁上，每排的孔数都是整数，并均匀调整，使一圈闭合不留缺口，且孔距不小于设定的间距；窗口会显示一圈有几个孔、相距多远。边距从上下边缘和侧壁上的开口算起；在侧壁的一部分（例如圆角）上，也从它的两侧算起。{{ui:holePattern.depth.throughWall}} 只切穿你单击的那面侧壁，圆管的另一侧保持完整；在实心圆柱上，孔一直通到中心。在孔的内壁上单击时，孔会向外穿过它的侧壁。{{ui:holePattern.arrangement.perimeter}} 只用于平面，侧壁上不提供。
 
+如果想直接指定孔的数量而不是间距，请在 {{ui:holePattern.arrangement.grid}} 或 {{ui:holePattern.arrangement.staggered}} 下使用 {{ui:holePattern.perRowRound}}：填 12 就会把 12 个孔绕侧壁均匀分布，每行数量相同，{{ui:holePattern.rowSpacing}} 则决定各行相距多远。{{ui:holePattern.rowCount}} 决定共有几行，以侧壁中间为准。0 表示能放多少放多少；如果要求的孔放不下，窗口会提示。
+
 AI 可以通过 MCP 桥接使用 `layerling_perforate_face` 完成同样的事（参见 [AI 与 MCP](chapter:ai-with-mcp) 一章）。
 
 在侧边带缺口的板或盖子上，{{ui:holePattern.arrangement.perimeter}} 会让孔分布不均。为此 {{ui:holePattern.title}} 在 {{ui:holePattern.mode.pattern}} 旁边有第二个标签页 {{ui:holePattern.mode.mounting}}：它把孔放在所选面外接最小矩形的四个角上，到矩形各边的距离相同，即使板被旋转或带有缺口也一样。{{ui:holePattern.mounting.distance}} 量到孔的边缘（含螺丝头），若选 {{ui:holePattern.mounting.toCenter}} 则量到孔的中心。设置 {{ui:holePattern.mounting.count}} 后，四个孔放在角上，其余成对沿各边均匀分布，例如用于防水盖。在圆形面上，例如圆盒的盖子，孔沿一个圆均匀分布，三个或更多。孔的类型和尺寸与阵列相同：普通孔、沉头柱孔或沉头锥孔，通孔或指定深度。它们作为普通孔形状与实体编成一组，因此该组的 {{ui:inspector.groupHoleDiameter}} 也对它们有效。

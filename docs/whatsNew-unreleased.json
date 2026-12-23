@@ -343,6 +343,26 @@
   },
   {
     "topic": {
+      "en": "Hole pattern",
+      "de": "Lochmuster",
+      "da": "Hulmønster"
+    },
+    "title": {
+      "en": "Say how many holes go round a cylinder",
+      "de": "Anzahl der Löcher rund um einen Zylinder vorgeben",
+      "da": "Bestem, hvor mange huller der går rundt om en cylinder"
+    },
+    "body": {
+      "en": "On the round wall of a cylinder, tube or bore, the hole pattern now takes a number: with Holes round the wall at 12, a row has exactly 12 holes, spread evenly all the way round. You no longer have to find the right spacing. Rows sets how many rows there are; size, depth and the distance between the rows stay yours to set.",
+      "de": "An der runden Wand eines Zylinders, Rohrs oder einer Bohrung nimmt das Lochmuster jetzt eine Anzahl: Steht Löcher rundherum auf 12, hat jede Reihe genau 12 Löcher, gleichmäßig um die Wand verteilt. Du musst nicht mehr nach dem passenden Abstand suchen. Reihen gibt die Zahl der Reihen vor; Größe, Tiefe und Reihenabstand stellst du weiter selbst ein.",
+      "da": "På den runde væg af en cylinder, et rør eller en boring kan hulmønsteret nu få et antal: står Huller hele vejen rundt på 12, har hver række præcis 12 huller, jævnt fordelt hele vejen rundt. Du skal ikke længere lede efter den rigtige afstand. Rækker angiver antallet af rækker; størrelse, dybde og afstanden mellem rækkerne indstiller du stadig selv."
+    },
+    "guide": {
+      "section": "holePattern"
+    }
+  },
+  {
+    "topic": {
       "en": "Arrange",
       "de": "Anordnen",
       "da": "Arranger"

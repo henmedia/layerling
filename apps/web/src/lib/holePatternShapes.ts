@@ -891,7 +891,8 @@ function roundWallHoleShapes(
   const result = roundWallCenters(round.outline, teardrop && axisUp ? { ...fitSettings, teardropTipPlusV: true } as HolePatternSettings : fitSettings);
   const wall = { diameter: round.radius * 2, closed: round.outline.closed, ...(result.columns !== undefined ? { columns: result.columns, spacing: result.spacing } : {}) };
   if (settings.form === "custom" && !custom) return { holes: [], tooMany: false, wall };
-  if (result.tooMany || result.centers.length === 0) return { holes: [], tooMany: result.tooMany, wall };
+  const short = result.countShort ? { countShort: true } : {};
+  if (result.tooMany || result.centers.length === 0) return { holes: [], tooMany: result.tooMany, wall, ...short };
   // Only a hole right through the wall reaches as far as the wall is thick; an own shape and a hole of a set depth do not ask.
   const places = roundWallPlaces(face, result.centers, settings.form !== "custom" && settings.depth === null);
   const radius = round.radius;
@@ -918,7 +919,7 @@ function roundWallHoleShapes(
       };
       return canonicalizeShape(placed);
     });
-    return { holes: pieces, tooMany: false, wall };
+    return { holes: pieces, tooMany: false, wall, ...short };
   }
 
   const headType = holeHasHead(settings) ? settings.holeType as "counterbore" | "countersink" : null;
@@ -967,5 +968,5 @@ function roundWallHoleShapes(
     const placed = { ...sized, ...placementPatchForNewShape(sized, turnedWorkplane(place.workplane, turn), place.at(end), false, teardrop ? (axisUp ? 90 : -90) : 0), ...(previewIdPrefix ? { id: `${previewIdPrefix}-${index}` } : {}) };
     return canonicalizeShape(withHoleMode(placed, true));
   });
-  return { holes, tooMany: false, wall };
+  return { holes, tooMany: false, wall, ...short };
 }
