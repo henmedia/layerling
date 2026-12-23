@@ -18,8 +18,6 @@ import type { WorkplaneShape } from "@/types/layerling";
  * So no design is lost, no folder comes back empty, no lock and no half file stays.
  */
 
-vi.setConfig({ testTimeout: 180_000, hookTimeout: 30_000 });
-
 const SHARED_PROJECTS_ENV = "LAYERLING_SHARED_PROJECTS_DIR";
 const BUSY = "This shared project is currently being changed by someone else";
 const GONE = "That folder is not on the server";
@@ -362,81 +360,86 @@ async function takeTurns(through: typeof throughNode, files: Files, stale: strin
 /** GP33_ALL_TURNS=1 tries every call of the one with every call of the other: a good while. */
 const ALL_TURNS = Boolean(process.env.GP33_ALL_TURNS);
 
-beforeAll(async () => {
-  const box = { id: "box-1", name: "Box", kind: "box", x: 0, y: 0, z: 0, size: 20, width: 20, depth: 10, height: 5, rotation: 0, color: "#d84a3a" } as WorkplaneShape;
-  design = new Uint8Array(await exportLylProject({ projectId: "p1", projectName: "Box", createdAt: 1, modifiedAt: 1, shapes: [box], history: [], historyIndex: 0, assets: [], compressionLevel: 1 }));
-});
+/** The tests of one of the two servers. Each has a file of its own, so that the two run side by side. */
+export function testFolderTurns(server: "the Node route" | "store.php") {
+  vi.setConfig({ testTimeout: 180_000, hookTimeout: 30_000 });
+  beforeAll(async () => {
+    const box = { id: "box-1", name: "Box", kind: "box", x: 0, y: 0, z: 0, size: 20, width: 20, depth: 10, height: 5, rotation: 0, color: "#d84a3a" } as WorkplaneShape;
+    design = new Uint8Array(await exportLylProject({ projectId: "p1", projectName: "Box", createdAt: 1, modifiedAt: 1, shapes: [box], history: [], historyIndex: 0, assets: [], compressionLevel: 1 }));
+  });
 
-beforeEach(() => {
-  previous = process.env[SHARED_PROJECTS_ENV];
-  root = mkdtempSync(path.join(os.tmpdir(), "layerling-gp33-16-turns-"));
-  process.env[SHARED_PROJECTS_ENV] = root;
-  vi.spyOn(console, "error").mockImplementation(() => undefined);
-});
+  beforeEach(() => {
+    previous = process.env[SHARED_PROJECTS_ENV];
+    root = mkdtempSync(path.join(os.tmpdir(), "layerling-gp33-16-turns-"));
+    process.env[SHARED_PROJECTS_ENV] = root;
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+  });
 
-afterEach(() => {
-  vi.restoreAllMocks();
-  if (previous === undefined) delete process.env[SHARED_PROJECTS_ENV];
-  else process.env[SHARED_PROJECTS_ENV] = previous;
-  rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
-});
+  afterEach(() => {
+    vi.restoreAllMocks();
+    if (previous === undefined) delete process.env[SHARED_PROJECTS_ENV];
+    else process.env[SHARED_PROJECTS_ENV] = previous;
+    rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
+  });
 
-describe.each([["the Node route", throughNode, true], ["store.php", throughPhp, hasPhp]] as const)("gp33-16: a folder and somebody at work in it, turn by turn in %s", (server, through, installed) => {
-  const run = it.skipIf(!installed);
-  const node = it.skipIf(server !== "the Node route");
+  describe(`gp33-16: a folder and somebody at work in it, turn by turn in ${server}`, () => {
+    const [through, installed] = server === "store.php" ? [throughPhp, hasPhp] : [throughNode, true];
+    const run = it.skipIf(!installed);
+    const node = it.skipIf(server !== "the Node route");
 
-  const pairs: Array<[Deed, Deed, Files?, string[]?]> = [
-    [removeAll("Voll"), renameDesign("Voll/a/Box.lyl", "Kiste")],
-    [renameFolder("Voll", "Neu"), renameDesign("Voll/a/Box.lyl", "Kiste")],
-    [moveFolder("Voll/a", "Ziel"), moveDesign("Voll/a/Box.lyl", "Ziel")],
-    [renameFolder("Voll", "Neu"), moveDesign("Ziel/x.lyl", "Voll/a")],
-    [removeEmpty("Leer"), makeFolder("Leer/Neu")],
-    [removeEmpty("Leer"), moveFolder("Voll/a", "Leer")],
-    [renameFolder("Voll", "Neu"), makeFolder("Voll/Neu")],
-    [renameFolder("Voll", "Neu"), makeFolder("Neu"), { "Voll/x.lyl": "there before" }],
-    [renameFolder("Voll", "Neu"), removeAll("Voll")],
-    [moveFolder("Voll", "Ziel"), moveFolder("Ziel", "Voll")],
-    [moveFolder("Voll", "Ziel"), removeAll("Ziel")],
-    // The locks of two requests that died, which both of them have to take over first.
-    [removeAll("Voll"), renameDesign("Voll/a/Box.lyl", "Kiste"), { ...STORE, ".Voll.dir.lock": "died", "Voll/a/Box.lyl.lock": "died" }, [".Voll.dir.lock", "Voll/a/Box.lyl.lock"]],
-  ];
-  for (const [one, other, files = STORE, stale = []] of pairs) {
-    run(`${one.name} / ${other.name}${stale.length ? ", with dead locks" : ""}`, async () => {
-      const seen = [...await takeTurns(through, files, stale, one, other), ...await takeTurns(through, files, stale, other, one)];
-      // Each of them comes first at times.
-      expect(seen.some((told) => /^20[01]\/40[49]$/.test(told)) && seen.some((told) => /^40[49]\/20[01]$/.test(told))).toBe(true);
-    });
-  }
-
-  for (const one of [removeAll("Voll"), renameFolder("Voll", "Neu"), moveFolder("Voll", "Ziel"), removeEmpty("Leer")]) {
-    node(`${one.name} / a save into it, with its picture and its description`, async () => {
-      const other = save(one.query.includes("Leer") ? "Leer/Deckel.lyl" : "Voll/a/Deckel.lyl");
-      await takeTurns(through, STORE, [], one, other);
-      await takeTurns(through, STORE, [], other, one);
-    });
-  }
-
-  run("answers plainly when nobody else is there", async () => {
-    const nobody = makeFolder("Weg/Neu");
-    for (const deed of [removeAll("Voll"), renameFolder("Voll", "Neu"), moveFolder("Voll", "Ziel"), removeEmpty("Leer"), makeFolder("Leer/Neu"), renameDesign("Voll/a/Box.lyl", "Kiste"), moveDesign("Voll/a/Box.lyl", "Ziel")]) {
-      const { runs: [only] } = await through(STORE, [], deed, nobody, [[1_000_000, 0, 0]]);
-      expect([deed.name, only.first.status, only.second.status, plain(only.after)]).toEqual([deed.name, deed.name.startsWith("make") ? 201 : 200, 404, plain(deed.model(plain(STORE))!)]);
+    const pairs: Array<[Deed, Deed, Files?, string[]?]> = [
+      [removeAll("Voll"), renameDesign("Voll/a/Box.lyl", "Kiste")],
+      [renameFolder("Voll", "Neu"), renameDesign("Voll/a/Box.lyl", "Kiste")],
+      [moveFolder("Voll/a", "Ziel"), moveDesign("Voll/a/Box.lyl", "Ziel")],
+      [renameFolder("Voll", "Neu"), moveDesign("Ziel/x.lyl", "Voll/a")],
+      [removeEmpty("Leer"), makeFolder("Leer/Neu")],
+      [removeEmpty("Leer"), moveFolder("Voll/a", "Leer")],
+      [renameFolder("Voll", "Neu"), makeFolder("Voll/Neu")],
+      [renameFolder("Voll", "Neu"), makeFolder("Neu"), { "Voll/x.lyl": "there before" }],
+      [renameFolder("Voll", "Neu"), removeAll("Voll")],
+      [moveFolder("Voll", "Ziel"), moveFolder("Ziel", "Voll")],
+      [moveFolder("Voll", "Ziel"), removeAll("Ziel")],
+      // The locks of two requests that died, which both of them have to take over first.
+      [removeAll("Voll"), renameDesign("Voll/a/Box.lyl", "Kiste"), { ...STORE, ".Voll.dir.lock": "died", "Voll/a/Box.lyl.lock": "died" }, [".Voll.dir.lock", "Voll/a/Box.lyl.lock"]],
+    ];
+    for (const [one, other, files = STORE, stale = []] of pairs) {
+      run(`${one.name} / ${other.name}${stale.length ? ", with dead locks" : ""}`, async () => {
+        const seen = [...await takeTurns(through, files, stale, one, other), ...await takeTurns(through, files, stale, other, one)];
+        // Each of them comes first at times.
+        expect(seen.some((told) => /^20[01]\/40[49]$/.test(told)) && seen.some((told) => /^40[49]\/20[01]$/.test(told))).toBe(true);
+      });
     }
-    const { runs: [gone] } = await through(STORE, [], removeEmpty("Weg"), removeEmpty("Voll"), [[1_000_000, 0, 0]]);
-    expect([gone.first, gone.second]).toEqual([{ status: 404, error: GONE }, { status: 409, error: "That folder is not empty" }]);
-    expect(plain(gone.after)).toEqual(plain(STORE));
-  });
 
-  run("does not count a lock as a file of the folder, and minds no lock but its own", async () => {
-    const busy = { ...STORE, "Leer/Box.lyl.lock": "somebody" };
-    const minded = async (files: Files, stale: string[], deed: Deed) => {
-      const { runs: [{ first, after }] } = await through(files, stale, deed, makeFolder("Weg/Neu"), [[1_000_000, 0, 0]]);
-      return [first.status, first.error ?? null, Object.keys(after).some((name) => name.startsWith("Leer"))];
-    };
-    expect(await minded(busy, [], removeEmpty("Leer"))).toEqual([409, BUSY, true]);
-    expect(await minded(busy, ["Leer/Box.lyl.lock"], removeEmpty("Leer"))).toEqual([200, null, false]);
-    // Another program's: one more file of the folder, and it goes with it when the folder is to go with all it holds.
-    expect(await minded({ ...STORE, "Leer/yarn.lock": "of another program" }, [], removeEmpty("Leer"))).toEqual([409, "That folder is not empty", true]);
-    expect(await minded({ ...STORE, "Leer/yarn.lock": "of another program" }, [], removeAll("Leer"))).toEqual([200, null, false]);
+    for (const one of [removeAll("Voll"), renameFolder("Voll", "Neu"), moveFolder("Voll", "Ziel"), removeEmpty("Leer")]) {
+      node(`${one.name} / a save into it, with its picture and its description`, async () => {
+        const other = save(one.query.includes("Leer") ? "Leer/Deckel.lyl" : "Voll/a/Deckel.lyl");
+        await takeTurns(through, STORE, [], one, other);
+        await takeTurns(through, STORE, [], other, one);
+      });
+    }
+
+    run("answers plainly when nobody else is there", async () => {
+      const nobody = makeFolder("Weg/Neu");
+      for (const deed of [removeAll("Voll"), renameFolder("Voll", "Neu"), moveFolder("Voll", "Ziel"), removeEmpty("Leer"), makeFolder("Leer/Neu"), renameDesign("Voll/a/Box.lyl", "Kiste"), moveDesign("Voll/a/Box.lyl", "Ziel")]) {
+        const { runs: [only] } = await through(STORE, [], deed, nobody, [[1_000_000, 0, 0]]);
+        expect([deed.name, only.first.status, only.second.status, plain(only.after)]).toEqual([deed.name, deed.name.startsWith("make") ? 201 : 200, 404, plain(deed.model(plain(STORE))!)]);
+      }
+      const { runs: [gone] } = await through(STORE, [], removeEmpty("Weg"), removeEmpty("Voll"), [[1_000_000, 0, 0]]);
+      expect([gone.first, gone.second]).toEqual([{ status: 404, error: GONE }, { status: 409, error: "That folder is not empty" }]);
+      expect(plain(gone.after)).toEqual(plain(STORE));
+    });
+
+    run("does not count a lock as a file of the folder, and minds no lock but its own", async () => {
+      const busy = { ...STORE, "Leer/Box.lyl.lock": "somebody" };
+      const minded = async (files: Files, stale: string[], deed: Deed) => {
+        const { runs: [{ first, after }] } = await through(files, stale, deed, makeFolder("Weg/Neu"), [[1_000_000, 0, 0]]);
+        return [first.status, first.error ?? null, Object.keys(after).some((name) => name.startsWith("Leer"))];
+      };
+      expect(await minded(busy, [], removeEmpty("Leer"))).toEqual([409, BUSY, true]);
+      expect(await minded(busy, ["Leer/Box.lyl.lock"], removeEmpty("Leer"))).toEqual([200, null, false]);
+      // Another program's: one more file of the folder, and it goes with it when the folder is to go with all it holds.
+      expect(await minded({ ...STORE, "Leer/yarn.lock": "of another program" }, [], removeEmpty("Leer"))).toEqual([409, "That folder is not empty", true]);
+      expect(await minded({ ...STORE, "Leer/yarn.lock": "of another program" }, [], removeAll("Leer"))).toEqual([200, null, false]);
+    });
   });
-});
+}

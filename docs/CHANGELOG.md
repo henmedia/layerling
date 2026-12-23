@@ -6,6 +6,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Files and saving
+
+- **Folders on your own server.** Removing, renaming or moving a folder while somebody saves, renames or moves a design in it no longer loses that design, and no longer answers with an error although it worked. The folder stays as it is while somebody is at work in it, with a message, and a save that comes while the folder is being changed waits for up to two seconds. A folder that was just removed or renamed no longer comes back empty, and when the picture or the description of a design cannot follow it to another folder, they stay in the old one instead of being deleted. Downloading a design while it is being saved gives one whole version of it. Copying a design under its own name says that the name is taken also where a Mac's disk takes two spellings of an umlaut for one; before, it said that somebody else was changing the design. What a server that was stopped in the middle of a save leaves behind in the folder goes with a later save of that design, once it is a day old. The Node server and the PHP one do all of this alike.
+
 ## 1.212.0
 
 ### Shapes and parts
