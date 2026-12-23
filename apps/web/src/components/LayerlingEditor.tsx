@@ -9125,17 +9125,18 @@ export function LayerlingEditor({
   };
   /**
    * Takes them over, newer notes as one step to undo. What is not on the server as it stands here now goes there with the
-   * automatic save, the way a change does; `sameBodies`: the bodies are. Past a limit nothing changes here, and no
-   * automatic save goes over the server file.
+   * automatic save, the way a change does; `serverBodies`: the fingerprint of the bodies there. Past a limit nothing
+   * changes here, and no automatic save goes over the server file.
    */
-  const takeMergedParts = (merged: NonNullable<ReturnType<typeof mergeServerParts>>, sameBodies: boolean) => {
+  const takeMergedParts = (merged: NonNullable<ReturnType<typeof mergeServerParts>>, serverBodies: string) => {
     serverSaveStoppedRef.current = Boolean(merged.limit);
     if (merged.limit) {
       setNotice(`${serverPartsLimitText(merged.limit)} ${t("status.serverSaveStopped")}`, "stay");
     } else {
-      if (!sameFiles(merged.attachments, projectAttachmentsRef.current)) {
-        projectAttachmentsRef.current = merged.attachments;
-        setProjectAttachments(merged.attachments);
+      const nextAttachments = merged.attachments;
+      if (!sameFiles(nextAttachments, projectAttachmentsRef.current)) {
+        projectAttachmentsRef.current = nextAttachments;
+        setProjectAttachments(nextAttachments);
       }
       if (!sameNotes(merged.notes, notesRef.current)) {
         historyViewStateRef.current = null;
@@ -9144,7 +9145,7 @@ export function LayerlingEditor({
       }
     }
     // The browser's copy is the server's now, as it was opened.
-    const unsent = !sameBodies || merged.filesDiffer || merged.notesDiffer;
+    const unsent = serverBodies !== projectShapesFingerprint(shapesRef.current) || merged.filesDiffer || merged.notesDiffer;
     if (unsent) syncProjectShapes(shapesRef.current, true);
     if (merged.limit) return;
     serverSaveFailuresRef.current = 0;
@@ -9172,7 +9173,7 @@ export function LayerlingEditor({
     const cameFromServer = serverParts?.cameWith(initialHistory) ?? false;
     const merged = cameFromServer && !projectChanged ? mergeServerParts() : null;
     if (merged?.limit) {
-      takeMergedParts(merged, false);
+      takeMergedParts(merged, "");
       return;
     }
     const nextPlacementElevation = Number.isFinite(initialPlacementElevation) ? initialPlacementElevation : 0;
@@ -9197,7 +9198,7 @@ export function LayerlingEditor({
     // The parent echoes shapes after a local save; rehydrating that echo can reset active transform state.
     if (!projectChanged && lastProjectShapesEchoRef.current !== null && incomingSerialized === lastProjectShapesEchoRef.current) {
       lastProjectShapesSyncRef.current = incomingSerialized;
-      if (merged) takeMergedParts(merged, incomingSerialized === projectShapesFingerprint(shapesRef.current));
+      if (merged) takeMergedParts(merged, incomingSerialized);
       return;
     }
     lastProjectShapesSyncRef.current = incomingSerialized;
@@ -9210,7 +9211,7 @@ export function LayerlingEditor({
     }
     // The current shapes, not the ones this effect last saw: it leaves `shapes` out on purpose.
     if (!projectChanged && incomingSerialized === projectShapesFingerprint(shapesRef.current)) {
-      if (merged) takeMergedParts(merged, true);
+      if (merged) takeMergedParts(merged, incomingSerialized);
       return;
     }
     const incomingNotes = notesForHistoryIndex(initialHistory, initialHistoryIndex);
@@ -9267,7 +9268,7 @@ export function LayerlingEditor({
     serverSavedFingerprintRef.current = { projectId: projectId ?? null, fingerprint: projectSceneFingerprint(incoming, incomingNotes) + attachmentsFingerprint(projectAttachmentsRef.current) };
     // Ein geoeffneter Entwurf ist keine Meldung wert: Dass er da ist, sieht man.
     setNotice("");
-    if (merged) takeMergedParts(merged, true);
+    if (merged) takeMergedParts(merged, incomingSerialized);
     else if (cameFromServer) serverParts?.take({ attachments: projectAttachmentsRef.current, notes: incomingNotes });
     // Anders, was man nicht sieht: A design that is opened with hidden shapes says so once, with a button to show them (#489).
     // After a reload the shapes arrive a moment after the design is chosen, so it is the first batch of
@@ -29383,7 +29384,7 @@ export function LayerlingEditor({
     }
     // A state from the server file nothing has taken yet: without what it brought, this save would be refused.
     const merged = mergeServerParts();
-    if (merged) takeMergedParts(merged, false);
+    if (merged) takeMergedParts(merged, "");
     if (merged?.limit) return;
     const sourceProjectId = projectInfoRef.current.projectId;
     serverSaveRunningRef.current = true;

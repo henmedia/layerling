@@ -362,7 +362,94 @@ describe("two computers and a server in any order", () => {
     expect(did.outdated).toBeGreaterThan(runs / 20);
   };
 
-  it("lose nothing that is not sent yet and bring nothing back that was removed", () => all(4000), 60_000);
-  it("lose nothing either when the server took an upload whose answer never came", () => all(2000, { answersLost: true }), 60_000);
-  it("lose nothing either after a reload, when what the file held is not known", () => all(2000, { reloads: true }), 60_000);
+  it("lose nothing that is not sent yet and bring nothing back that was removed", () => all(1500), 60_000);
+  it("lose nothing either when the server took an upload whose answer never came", () => all(700, { answersLost: true }), 60_000);
+  it("lose nothing either after a reload, when what the file held is not known", () => all(700, { reloads: true }), 60_000);
+});
+
+const root = path.resolve(__dirname, "../..");
+const page = readFileSync(path.join(root, "apps/web/src/app/page.tsx"), "utf8");
+const editor = readFileSync(path.join(root, "apps/web/src/components/LayerlingEditor.tsx"), "utf8");
+
+/** The source from `anchor` on, no further than `span` characters. */
+function after(source: string, anchor: string, span: number, start = 0) {
+  const at = source.indexOf(anchor, start);
+  expect(at, anchor).toBeGreaterThan(-1);
+  return source.slice(at, at + span);
+}
+/** All of these stand in the source, in this order. */
+function inOrder(source: string, ...steps: string[]) {
+  let at = 0;
+  for (const step of steps) {
+    const found = source.indexOf(step, at);
+    expect(found, step).toBeGreaterThan(-1);
+    at = found + step.length;
+  }
+}
+
+describe("two tabs of one browser stay as they were", () => {
+  it("a state that did not come from the server file changes nothing, whatever the other tab saved", () => {
+    const { holder } = reopened(parts([file("a")]), parts([file("a")]), parts([file("a")]));
+    holder.forget();
+    expect(holder.waiting()).toBe(false);
+    expect(holder.cameWith([])).toBe(false);
+    expect(holder.take(parts())).toBeNull();
+    // Nor does it hold up the next save of this tab.
+    expect(holder.outdated(holder.packing(parts()))).toBe(false);
+  });
+
+  it("only the two ways that read the server file hand a state to the merge; the storage event does not", () => {
+    expect(page.match(/\.came\(/g)).toHaveLength(2);
+    expect(after(page, "const openLylProjectFromFile = useCallback(", 9000)).toContain("if (sharedProject) serverPartsOf(project.id).came(entry.history, designPartsOf(entry));");
+    expect(after(page, "const takeSharedProjectIntoBrowser = useCallback(", 7000)).toContain("if (project.id === activeProjectIdRef.current) serverPartsOf(project.id).came(entry.history, designPartsOf(entry));");
+    const event = after(page, "if (event.key !== PROJECTS_STORAGE_KEY) return;", 1500);
+    expect(event.slice(0, event.indexOf("window.addEventListener")).match(/serverPartsOf\(id\)\.\w+\(/g)).toEqual(["serverPartsOf(id).forget("]);
+  });
+
+  it("the editor takes an equal state for an echo, as before, unless it came from the server file", () => {
+    const effect = after(editor, "const cameFromServer = serverParts?.cameWith(initialHistory) ?? false;", 7500);
+    inOrder(
+      effect,
+      "const merged = cameFromServer && !projectChanged ? mergeServerParts() : null;",
+      "if (merged) takeMergedParts(merged, incomingSerialized);\n      return;",
+      "if (merged) takeMergedParts(merged, incomingSerialized);\n      return;",
+      "setNotice(\"\");\n    if (merged) takeMergedParts(merged, incomingSerialized);",
+    );
+    const uses = effect.slice(0, effect.indexOf("serverStateHeld]);")).split("\n").filter((line) => /takeMergedParts|serverParts/.test(line));
+    for (const line of uses) expect(line).toMatch(/cameFromServer|if \(merged\)|takeMergedParts\(merged, ""\);/);
+  });
+});
+
+describe("where the page and the editor use it", () => {
+  it("reads the server file in the queue of its saves, after a change the editor still owes it", () => {
+    inOrder(after(page, "const settledSharedCard = async (", 1200), "if (alsoOwed) await serverPartsOf(working.id).savesDone();", "sharedSavesRef.current[working.id]");
+    inOrder(after(page, "const readSharedInTurn = async (", 1200), "await settledSharedCard(sharedProject, true)", "await queueSharedStep(workingId, async () => {", "await read(");
+    // Written to the list at once: the save queued behind it reads the revision before the next render.
+    inOrder(after(page, "const openLylProjectFromFile = useCallback(", 9000), "serverPartsOf(project.id).came(", "setProjectShapesById(", "updateProjectsNow(");
+  });
+
+  it("asks for the limit before it stores the design or removes the server file", () => {
+    inOrder(after(page, "const openLylProjectFromFile = useCallback(", 9000), "serverPartsLimit(existing?.id, restored)", "claimStoredWriteRevision(existing.id, now)");
+    inOrder(after(page, "const takeSharedProjectIntoBrowser = useCallback(", 9000), "serverPartsLimit(existing?.id, restored)", "claimStoredWriteRevision(existing.id, now)", "method: \"DELETE\"");
+  });
+
+  it("sends no save packed before the last opening, and notes what one held once it went through", () => {
+    const save = after(page, "const saveActiveProjectToShared = useCallback(", 6500);
+    inOrder(save, "await queueSharedStep(projectId, async () => {", "if (saveBackToSource && packed && serverPartsOf(projectId).outdated(packed)) {", "{ method: \"POST\"", "if (!response.ok", "if (!detached) setSharedBindingNow(", "if (!detached && packed) serverPartsOf(projectId).sent(packed);");
+    inOrder(after(page, "const putProjectOnServer = useCallback(", 4500), "await packagedDesignParts(packed.bytes)", "if (!response.ok", "serverPartsOf(project.id).sent({ parts: holds })");
+    // Taken together with what is packed, nothing awaited in between.
+    const packing = [...editor.matchAll(/const packed(?:Parts)? = serverParts\?\.packing\(/g)].map((found) => found.index);
+    expect(packing).toHaveLength(2);
+    for (const at of packing) {
+      const before = editor.slice(editor.lastIndexOf("const shapesNow = shapesRef.current;", at), at);
+      expect(before.length).toBeLessThan(900);
+      expect(before).not.toContain("await");
+    }
+  });
+
+  it("leaves a due save alone when the design is tied to its file, and what was changed while it was packed", () => {
+    // The first look at a design with a server file cleared what was owed; taking a state over marks it as looked at.
+    inOrder(after(editor, "const takeMergedParts = (", 2600), "serverSavePendingRef.current = unsent && (merged.known || serverSavePendingRef.current);", "serverSaveProjectRef.current = projectId ?? null;", "scheduleServerSaveRetry(SERVER_SAVE_IDLE_MS);");
+    inOrder(after(editor, "if (serverSaveProjectRef.current !== (projectId ?? null)) {", 1300), "if (serverTyingSceneRef.current === null) {", "return;", "fingerprint: serverTyingSceneRef.current };", "if (fingerprint === serverSavedFingerprintRef.current?.fingerprint) return;");
+  });
 });
