@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import * as THREE from "three";
 import { liftHandleOffset, syncTransformOverlay } from "@/components/workplane/viewportTransformOverlays";
 import type { ThreeState } from "@/components/workplane/ViewportOverlays";
-import type { TransformOverlayState } from "@/components/workplane/transformOverlayTypes";
+import { sizeNumberClearOfArrows, type TransformOverlayState } from "@/components/workplane/transformOverlayTypes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 const VIEW = { width: 1600, height: 900 };
@@ -102,5 +102,28 @@ describe("Audit gp33-19: the lift arrow as the middle of the top leaves the view
   it("stands near the X and Y arrows once that is well out of view", () => {
     const overlay = overlayFor(box(), flat([0, 40, -32], 25));
     for (const slide of overlay.slideHandles) expect(Math.hypot(lift(overlay).x - slide.x, lift(overlay).y - slide.y)).toBeLessThan(100);
+  });
+});
+
+describe("Audit gp33-19: a size number at the edge of the view gives way to the arrows", () => {
+  const range = { left: 100, right: 1500, top: 16, bottom: 884 };
+  const covers = (at: { x: number; y: number }, arrow: { x: number; y: number }) => arrow.x > at.x - 46 && arrow.x < at.x + 72 && Math.abs(arrow.y - at.y) < 30;
+
+  it("slides along the edge it is held at", () => {
+    const arrows = [{ x: 106, y: 876 }, { x: 153, y: 831 }, { x: 147, y: 858 }];
+    const corner = sizeNumberClearOfArrows({ x: -300, y: 2000 }, range, 44, arrows);
+    expect(arrows.some((arrow) => covers(corner, arrow))).toBe(false);
+    const right = sizeNumberClearOfArrows({ x: 1900, y: 500 }, range, 44, [{ x: 1490, y: 505 }]);
+    expect(right.x).toBe(1500);
+    expect(covers(right, { x: 1490, y: 505 })).toBe(false);
+    const bottom = sizeNumberClearOfArrows({ x: 700, y: 1200 }, range, 44, [{ x: 705, y: 870 }]);
+    expect(bottom.y).toBe(884);
+    expect(covers(bottom, { x: 705, y: 870 })).toBe(false);
+  });
+
+  it("stays where it belongs away from the edge, and where no arrow is", () => {
+    expect(sizeNumberClearOfArrows({ x: 700, y: 400 }, range, 44, [{ x: 705, y: 405 }])).toEqual({ x: 700, y: 400 });
+    expect(sizeNumberClearOfArrows({ x: 1900, y: 500 }, range, 44, [{ x: 800, y: 500 }])).toEqual({ x: 1500, y: 500 });
+    expect(sizeNumberClearOfArrows({ x: 1900, y: 500 }, range, 44, [])).toEqual({ x: 1500, y: 500 });
   });
 });

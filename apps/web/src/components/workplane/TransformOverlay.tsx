@@ -6,6 +6,7 @@ import {
   measureKeyForHandle,
   ROTATION_WHEEL_SHIFT_SNAP_DEGREES,
   ROTATION_WHEEL_SNAP_DEGREES,
+  sizeNumberClearOfArrows,
   type TransformOverlayProps,
   type TransformOverlayState,
 } from "@/components/workplane/transformOverlayTypes";
@@ -157,14 +158,12 @@ export function useHeldPointers(held: { current: Set<number> }) {
 const SMALL_BODY_SCREEN_PX = 80;
 
 /** A figure's place, pulled in so the whole box of it stays inside the visible area. */
-function overlayPoint(area: VisibleWorkArea, x: number, y: number): CSSProperties {
+function overlayPoint(area: VisibleWorkArea, x: number, y: number, label = "", arrows: ReadonlyArray<{ x: number; y: number }> = []): CSSProperties {
   const halfWidth = 40;
   const halfHeight = 16;
-  const clampInto = (value: number, low: number, high: number) => (high < low ? (low + high) / 2 : Math.min(high, Math.max(low, value)));
-  return {
-    "--overlay-x": `${clampInto(x, area.left + halfWidth, area.right - halfWidth)}px`,
-    "--overlay-y": `${clampInto(y, area.top + halfHeight, area.bottom - halfHeight)}px`,
-  } as CSSProperties;
+  const range = { left: area.left + halfWidth, right: area.right - halfWidth, top: area.top + halfHeight, bottom: area.bottom - halfHeight };
+  const at = sizeNumberClearOfArrows({ x, y }, range, pinShiftPx(label), arrows);
+  return { "--overlay-x": `${at.x}px`, "--overlay-y": `${at.y}px` } as CSSProperties;
 }
 
 /** The arrow of the X, Y and lift handles, drawn pointing right; the handle turns it. */
@@ -227,6 +226,9 @@ export function TransformOverlay({
   const rootRef = useRef<HTMLDivElement>(null);
   const { armed, accept } = useTouchSecondTap();
   const keepVisible = visibleWorkArea(rootRef.current, box.width, box.height);
+  // Close up, away from their usual place, the lift, X and Y arrows come to the edge the size numbers are held at.
+  const shift = box.arrowPlace?.shift;
+  const movedArrows = shift && Math.hypot(shift.x, shift.y, shift.z) > 1e-6 ? [...box.handles.filter((handle) => handle.kind === "lift"), ...box.slideHandles] : [];
   const marks = measureKey
     ? (box.dimensions[measureKey] ?? [])
     : [...new Set([...box.alwaysVisibleDimensionKeys, ...box.pinnedDimensionKeys])].flatMap((key) => (box.dimensions[key] ?? []).filter((mark) => !mark.labelOnly));
@@ -476,7 +478,7 @@ export function TransformOverlay({
           className={`${armed === mark.key ? "dimension-label armed" : "dimension-label"}${mark.handleKey === "inner-bore" ? " bore" : ""}`}
           data-axis={sizeDimensionAxis(mark.axis)}
           type="button"
-          style={overlayPoint(keepVisible, mark.labelX, mark.labelY)}
+          style={overlayPoint(keepVisible, mark.labelX, mark.labelY, mark.label, movedArrows)}
           disabled={(locked || sizeLocked) && mark.handleKey !== "inner-bore"}
           onPointerDown={(event) => event.stopPropagation()}
           onPointerEnter={() => setLinkedFields("hover", mark.handleKey === "inner-bore" ? [] : linkedFieldsForMeasure(mark.axis))}
@@ -498,7 +500,7 @@ export function TransformOverlay({
             aria-pressed={pinned}
             title={pinned ? t("transform.unpinSize") : t("transform.pinSize")}
             aria-label={pinned ? t("transform.unpinSize") : t("transform.pinSize")}
-            style={{ ...overlayPoint(keepVisible, mark.labelX, mark.labelY), "--pin-shift": `${pinShiftPx(mark.label)}px` } as CSSProperties}
+            style={{ ...overlayPoint(keepVisible, mark.labelX, mark.labelY, mark.label, movedArrows), "--pin-shift": `${pinShiftPx(mark.label)}px` } as CSSProperties}
             onPointerDown={(event) => event.stopPropagation()}
             onPointerEnter={() => setLinkedFields("hover", mark.handleKey === "inner-bore" ? [] : linkedFieldsForMeasure(mark.axis))}
             onPointerLeave={() => setLinkedFields("hover", [])}
