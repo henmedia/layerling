@@ -1,6 +1,6 @@
 import { strToU8, zipSync } from "fflate";
 import { describe, expect, it } from "vitest";
-import { backupDesignAlreadyThere, backupDifference, backupRefillsDesign, backupEntryNames, backupFileName, backupNamePrefix, backupThumbnailPath, createBackupWriter, listBackupDesigns, packBackup, readBackupDesign, SETTINGS_BACKUP_FILE, unpackBackup, unpackBackupFolders, unpackBackupSettingsText, zipHoldsDesigns } from "@/lib/projectBackup";
+import { backupDesignAlreadyThere, backupDifference, backupRefillsDesign, backupEntryNames, backupEntryPaths, backupFileName, backupNamePrefix, backupThumbnailPath, createBackupWriter, listBackupDesigns, packBackup, readBackupDesign, SETTINGS_BACKUP_FILE, unpackBackup, unpackBackupFolders, unpackBackupSettingsText, zipHoldsDesigns } from "@/lib/projectBackup";
 import { buildSettingsFile, parseSettingsFile, readBrowserSettings, settingsFileText } from "@/lib/settingsFile";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 
@@ -16,6 +16,22 @@ describe("backing up all designs", () => {
     expect(backupNamePrefix("  ..hidden  ")).toBe("layerling-hidden");
     expect(backupNamePrefix(" /?* ")).toBe("layerling-backup");
     expect(backupNamePrefix("x".repeat(300))).toBe(`layerling-${"x".repeat(100)}`);
+  });
+
+  it("keeps both designs when different Unicode characters cross the ZIP name limit", () => {
+    const prefix = "x".repeat(119);
+    const names = backupEntryPaths([prefix + "😀", prefix + "𝄞"].map((name) => ({ name, folder: [] })));
+    const restored = unpackBackup(packBackup(names.map((name, i) => ({ name, bytes: Uint8Array.of(i) }))));
+    expect(restored.map(({ name, bytes }) => [name, bytes[0]])).toEqual([
+      [prefix + ".lyl", 0],
+      [prefix + " (2).lyl", 1],
+    ]);
+    expect(backupEntryNames(["x".repeat(118) + "😀"])).toEqual(["x".repeat(118) + "😀.lyl"]);
+  });
+
+  it("keeps whole characters at the backup download name limit", () => {
+    expect(backupNamePrefix("x".repeat(99) + "😀")).toBe("layerling-" + "x".repeat(99));
+    expect(backupNamePrefix("x".repeat(98) + "😀")).toBe("layerling-" + "x".repeat(98) + "😀");
   });
 
   it("gives every design a safe, unique file name", () => {

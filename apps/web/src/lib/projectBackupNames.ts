@@ -5,6 +5,8 @@
  * The .lyl files are already compressed, so the ZIP only stores them.
  */
 
+import { sliceStartSafe } from "@/lib/exportNames";
+
 export type BackupEntry = { name: string; bytes: Uint8Array };
 /**
  * A design of a backup, with the folders it was in (#496); empty at the top level. The picture of its
@@ -49,8 +51,8 @@ export function backupFileName(date: Date, prefix = "layerling-backup") {
  * so several backups stay apart in the downloads: `layerling-` and the name, made safe for every system.
  */
 export function backupNamePrefix(name: string) {
-  const safe = name.replace(/[\\/:*?"<>|\s\u0000-\u001f]+/g, "-").replace(/^[-.]+|-+$/g, "").slice(0, 100);
-  return safe ? `layerling-${safe}` : "layerling-backup";
+  const safe = name.replace(/[\\/:*?"<>|\s\u0000-\u001f]+/g, "-").replace(/^[-.]+|-+$/g, "");
+  return safe ? `layerling-${sliceStartSafe(safe, 100)}` : "layerling-backup";
 }
 
 /** File names for the designs: readable, safe on every system, never twice the same. */
@@ -79,12 +81,12 @@ export function backupEntryNames(projectNames: string[], fallback = "design") {
 
 /** One part of a path in the ZIP: a name made safe, as a design's name is. */
 export function safeSegment(name: string, fallback: string) {
-  return name
+  const safe = name
     .replace(/[\\/:*?"<>|\u0000-\u001f]/g, "-")
     .replace(/\s+/g, " ")
     .trim()
-    .replace(/^\.+/, "")
-    .slice(0, 120) || fallback;
+    .replace(/^\.+/, "");
+  return sliceStartSafe(safe, 120) || fallback;
 }
 
 /**
