@@ -48,6 +48,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Server designs: files and notes added on another computer stay.** With a design from the server left open behind the start page, opening its card again took over changed bodies from another computer, but not its attached files and notes. The next automatic save then wrote the older list over the newer one on the server, without a word. Now both sides are put together: what was added, changed or removed there shows here, and what was changed here and has not reached the server yet stays and is sent afterwards. When both computers gave a file different contents, both files stay. Newer notes that come in this way are one step to undo. If both sides together hold more files or notes than a design can, nothing is taken over or written over, and the message says so. A change made while a design is saved to the server for the first time now follows by itself. Test: `audit-gp33-24-server-files-and-notes.test.ts`.
 
+- **OBJ import: a # in a name stays (PR #3016, Hainlein4711):** The import took every # for the start of a comment, also inside a name. Materials called `Material #1` and `Material #2` both became `Material`, and their parts came in as one body in the colour of the last one; a body named `Bolt #1` came back from layerling's own OBJ export as `Bolt`. The names now stay whole. Behind a material name, only a # standing alone between spaces still starts a comment.
+
 ## 1.212.0
 
 ### Shapes and parts
