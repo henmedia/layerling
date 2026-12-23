@@ -241,6 +241,15 @@ describe("a group's hole or part the kernel misses without a word", () => {
       expect(cad.getVolume(checkedHoleCut(missing(hole, () => true), body, hole, valid, {}, true, [cad.getBoundingBox(hole)]))).toBeCloseTo(before, 6);
     }
     expect(cuts.length).toBeGreaterThan(0);
+    // A small hole in a large body, and a small stud on a large plate (Antigravity).
+    for (const [large, hole, takes] of [
+      [cad.makeBox(300, 300, 300), cad.translate(cad.makeBox(2, 2, 2), 150, 150, 299), 4],
+      [cad.makeBox(500, 500, 500), cad.translate(cad.makeBox(1, 1, 2), 250, 250, 499), 1],
+      [cad.fuse(cad.makeBox(300, 300, 10), cad.translate(cad.makeBox(1, 1, 0.2), 150, 150, 10)), cad.translate(cad.makeBox(5, 5, 5), 148, 148, 10), 0.2],
+    ] as const) {
+      const cut = checkedHoleCut(missing(hole, () => true), large, hole, valid, {}, true);
+      expect(Math.abs(cad.getVolume(large) - cad.getVolume(cut) - takes)).toBeLessThan(0.02 * takes + 0.01);
+    }
     // Under a flat cone, whose face narrows inward (Antigravity): no skin comes off; a hole that does reach in is cut.
     const cone = cad.makeCone(20, 0, 0.2);
     const wide = (z: number) => cad.fuse(cad.translate(cad.makeBox(60, 60, 60), -30, -30, z - 60), cad.translate(cad.makeBox(4, 60, 61), 24, -30, z - 60));

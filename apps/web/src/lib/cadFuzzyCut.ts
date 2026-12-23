@@ -360,8 +360,9 @@ function nudged(cad: OcctKernel, shape: ShapeHandle, by: number): ShapeHandle {
  * hole the one that leaves fewer faces is taken: the other may leave a step as thin as the change.
  */
 function nudgedHoleCut(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle, bodyVolume: number, holeVolume: number, settle: (cut: ShapeHandle) => ShapeHandle | null): { cut: ShapeHandle | null; reached: boolean } {
-  // Below this a difference is the reckoning of the volumes, not a cut.
-  const nothing = Math.max(3e-7 * bodyVolume, holeMissedBelow(bodyVolume, holeVolume));
+  // Below this a difference is the reckoning of the volumes, not a cut: measured on stretched spheres and threads, some
+  // 0.0005 mm³ on small bodies and some billionths of large ones. A 1 mm hole in a body half a metre wide is well above it.
+  const nothing = Math.max(5e-9 * bodyVolume + Math.min(3e-7 * bodyVolume, 1e-3), holeMissedBelow(bodyVolume, holeVolume));
   const [small, large] = nudgeSizes(cad, hole);
   const cuts = new Map<number, { cut: ShapeHandle; taken: number } | null>();
   /** What the hole changed by `by` takes off; nothing when it takes next to nothing or the kernel fails. */
