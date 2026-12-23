@@ -246,6 +246,8 @@ type Raw = {
   centroid: [number, number];
   /** Which island of its layer the place lies on: places of one kind on one island are one place (the two arms of a T). */
   group: number;
+  /** The part it lies on, by its box; null where the design is one part. Places of two parts never make one finding. */
+  part: Rect | null;
   /** Exact reach (mm) that produced `value` for an overhang run, to skip bisection on later layers covered within it. */
   maxD?: number;
 };
@@ -306,6 +308,10 @@ function rectsTouch(a: Raw["rect"], b: Raw["rect"], margin: number) {
 
 function rectsMeet(a: Rect, b: Rect) {
   return a.min[0] <= b.max[0] && a.max[0] >= b.min[0] && a.min[1] <= b.max[1] && a.max[1] >= b.min[1];
+}
+
+function rectHolds(outer: Rect, inner: Rect) {
+  return inner.min[0] >= outer.min[0] - 0.01 && inner.max[0] <= outer.max[0] + 0.01 && inner.min[1] >= outer.min[1] - 0.01 && inner.max[1] <= outer.max[1] + 0.01;
 }
 
 /** A cut taken apart into its islands, each with its box read once when it is first asked for. */
@@ -501,16 +507,16 @@ export function checkLayersOfSolid(
   };
   let findingNumber = 0;
   const findings: Finding[] = [...extra];
-  const ownerOf = (point: ClearanceVec3) => {
-    const inside = owners.filter(({ box }) => point.every((value, axis) => value >= box.min[axis] - 0.5 && value <= box.max[axis] + 0.5));
-    const pool = inside.length ? inside : owners;
+  const ownerOf = (point: ClearanceVec3, among: readonly LayerCheckOwner[] = owners) => {
+    const inside = among.filter(({ box }) => point.every((value, axis) => value >= box.min[axis] - 0.5 && value <= box.max[axis] + 0.5));
+    const pool = inside.length ? inside : among;
     if (!pool.length) return null;
     const size = ({ box }: LayerCheckOwner) => (box.max[0] - box.min[0]) * (box.max[1] - box.min[1]) * (box.max[2] - box.min[2]);
     const distance = ({ box }: LayerCheckOwner) => Math.hypot(...point.map((value, axis) => Math.max(box.min[axis] - value, 0, value - box.max[axis])));
     return [...pool].sort((a, b) => distance(a) - distance(b) || size(a) - size(b))[0];
   };
-  const add = (finding: Omit<Finding, "id" | "partIds" | "partName"> & { partIds?: string[]; partName?: string }) => {
-    const owner = finding.partIds ? null : ownerOf(finding.point);
+  const add = (finding: Omit<Finding, "id" | "partIds" | "partName"> & { partIds?: string[]; partName?: string }, among?: readonly LayerCheckOwner[]) => {
+    const owner = finding.partIds ? null : ownerOf(finding.point, among);
     findings.push({ ...finding, id: `finding-${++findingNumber}`, partIds: finding.partIds ?? (owner ? [owner.id] : []), partName: finding.partName ?? owner?.name ?? "" });
   };
   try {
@@ -683,6 +689,24 @@ export function checkLayersOfSolid(
         }
       }
     }
+    /** The objects that are a whole part each, box for box. */
+    const partsOfOwner = new Map<LayerCheckOwner, Set<Rect>>();
+    if (parts.length > 1 && owners.length > 1) {
+      const byPlace = new Map<number, LayerCheckOwner[]>();
+      for (const owner of owners) {
+        const place = Math.round(owner.box.min[0]);
+        byPlace.set(place, [...(byPlace.get(place) ?? []), owner]);
+      }
+      for (const { shells: own, box } of parts) {
+        const heights = own.map((shell) => shell.boundingBox());
+        const scene = [box.min[0], Math.min(...heights.map(({ min }) => min[2])), -box.max[1], box.max[0], Math.max(...heights.map(({ max }) => max[2])), -box.min[1]];
+        for (const place of new Set([Math.round(scene[0] - LAYER_CHECK_TOUCH), Math.round(scene[0] + LAYER_CHECK_TOUCH)])) {
+          for (const owner of byPlace.get(place) ?? []) {
+            if ([...owner.box.min, ...owner.box.max].every((value, at) => Math.abs(value - scene[at]) <= LAYER_CHECK_TOUCH)) partsOfOwner.set(owner, (partsOfOwner.get(owner) ?? new Set()).add(box));
+          }
+        }
+      }
+    }
     let previous: CrossSection | null = null;
     let previousMiddle = 0;
     let previousIslands = new CutIslands([]);
@@ -696,6 +720,24 @@ export function checkLayersOfSolid(
       if (set.cut?.index === index) return set.cut;
       const section = keep(set.solid.slice(height));
       return { index, section, islands: new CutIslands(section.decompose().map(keep)) };
+    };
+    /** The part a place of this layer lies on. One box alone holds it, or the cuts of the sets tell (a ball in its socket). */
+    const partOf = (place: CrossSection, box: Rect, index: number, height: number): Rect | null => {
+      if (parts.length < 2) return null;
+      const holding = parts.filter((part) => rectHolds(part.box, box));
+      if (holding.length < 2) return holding[0]?.box ?? null;
+      let most = 0;
+      let found: Rect | null = null;
+      for (const set of sets) {
+        const own = set.parts.find((part) => rectHolds(part.box, box));
+        if (!own) continue;
+        set.cut = cutOfSet(set, index, height);
+        const shared = set.cut.islands.near(box).reduce((sum, island) => sum + keep(island.intersect(place)).area(), 0);
+        if (shared <= most) continue;
+        most = shared;
+        found = own.box;
+      }
+      return found;
     };
     /** What reaches out in this layer of the parts of one set. */
     const looseOfSet = (set: PartSet, index: number, height: number): Loose | null => {
@@ -731,7 +773,7 @@ export function checkLayersOfSolid(
       closed.push(run);
     };
     const report = (raw: Raw) => {
-      const sameLayer = open.find((candidate) => candidate.kind === raw.kind && candidate.to === raw.layer && candidate.group === raw.group);
+      const sameLayer = open.find((candidate) => candidate.kind === raw.kind && candidate.to === raw.layer && candidate.group === raw.group && candidate.part === raw.part);
       const region: FindingRegion = { layer: raw.layer, z: (raw.layer - 0.5) * layerHeight, polygons: raw.polygons };
       if (sameLayer) {
         // Another place of the same kind on the same island in this layer: the same finding, its outline added.
@@ -747,10 +789,10 @@ export function checkLayersOfSolid(
         if (last?.layer === raw.layer) last.polygons.push(...raw.polygons);
         return;
       }
-      const run = open.find((candidate) => candidate.kind === raw.kind && candidate.to === raw.layer - 1 && rectsTouch(candidate.rect, raw.rect, 1));
+      const run = open.find((candidate) => candidate.kind === raw.kind && candidate.to === raw.layer - 1 && candidate.part === raw.part && rectsTouch(candidate.rect, raw.rect, 1));
       if (!run) {
         open.push({
-          kind: raw.kind, level: raw.level, area: raw.area, value: raw.value, unit: raw.unit, rect: [...raw.rect], from: raw.layer, to: raw.layer, group: raw.group,
+          kind: raw.kind, level: raw.level, area: raw.area, value: raw.value, unit: raw.unit, rect: [...raw.rect], from: raw.layer, to: raw.layer, group: raw.group, part: raw.part,
           ...(raw.maxD !== undefined ? { maxD: raw.maxD } : {}),
           regions: [region], sum: [raw.centroid[0] * raw.area, raw.centroid[1] * raw.area, region.z * raw.area],
         });
@@ -770,7 +812,7 @@ export function checkLayersOfSolid(
     };
     let islandsHere = new CutIslands([]);
     // `knownGroup`: the island the place is (a small island is one of them), so no cut is needed to find it.
-    const rawOf = (kind: FindingKind, level: FindingLevel, layer: number, section: CrossSection, area: number, value: number, unit: FindingUnit, knownGroup?: number, precomputedPolygons?: Raw["polygons"], precomputedBounds?: Rect): Raw => {
+    const rawOf = (kind: FindingKind, level: FindingLevel, layer: number, section: CrossSection, area: number, value: number, unit: FindingUnit, partAt: (box: Rect) => Rect | null, knownGroup?: number, precomputedPolygons?: Raw["polygons"], precomputedBounds?: Rect): Raw => {
       const polygons = precomputedPolygons ?? flatten(section);
       const b = precomputedBounds ?? section.bounds();
       let group = 0;
@@ -784,7 +826,7 @@ export function checkLayersOfSolid(
           return keep(island.intersect(section)).area() > area * 0.5;
         });
       }
-      return { kind, level, layer, area, value, unit, rect: [b.min[0], b.min[1], b.max[0], b.max[1]], polygons, centroid: centroidOf(polygons), group };
+      return { kind, level, layer, area, value, unit, rect: [b.min[0], b.min[1], b.max[0], b.max[1]], polygons, centroid: centroidOf(polygons), group, part: partAt(b) };
     };
 
     for (let index = 0; index < count; index += 1) {
@@ -829,14 +871,17 @@ export function checkLayersOfSolid(
               if (placeArea < options.minArea) continue;
               // The lowest layer of a floating part: the floating finding says it already.
               if (!below && index === lowestLayer) continue;
-              const pb = floating.length ? place.bounds() : null;
+              const pb = floating.length || own.length > 1 ? place.bounds() : null;
+              // Of the parts cut together here no two come near each other, so the box tells which one it is.
+              const part = pb ? own.find(({ box }) => rectHolds(box, pb)) : own[0];
+              const onPart = () => (parts.length > 1 ? part?.box ?? null : null);
               if (pb && floating.some(({ box }) => middle >= box.min[2] - 1e-9 && middle - box.min[2] < layerHeight - 1e-9
                 && pb.min[0] >= box.min[0] - 0.01 && pb.max[0] <= box.max[0] + 0.01 && pb.min[1] >= box.min[1] - 0.01 && pb.max[1] <= box.max[1] + 0.01)) continue;
               // Its rim, and how much of that lies on what is under it: none, and it begins in the air.
               const rim = below ? keep(keep(place.offset(0.05, "Round", 2, 16)).subtract(place)) : null;
               const held = rim ? keep(rim.intersect(nearOf(reach!, reachIslands, rim.bounds()))) : null;
               if (!below || !rim || !held || !(held.area() > 1e-5)) {
-                report(rawOf("unsupported", "problem", layer, place, placeArea, 90, "deg", undefined, undefined, pb ?? undefined));
+                report(rawOf("unsupported", "problem", layer, place, placeArea, 90, "deg", onPart, undefined, undefined, pb ?? undefined));
                 continue;
               }
               // How far it reaches out from what is under it: grown until the place is covered.
@@ -846,7 +891,6 @@ export function checkLayersOfSolid(
               let hi = maxReach;
               belowBox ??= below.bounds();
               // What its own part has below, not one further off that a flat place would come near.
-              const part = own.find(({ box }) => b.min[0] >= box.min[0] - 0.01 && b.max[0] <= box.max[0] + 0.01 && b.min[1] >= box.min[1] - 0.01 && b.max[1] <= box.max[1] + 0.01);
               const ownIslands = part ? new CutIslands(belowIslands.near(part.box)) : belowIslands;
               const ownBelow = ownIslands.islands.length === belowIslands.islands.length ? below
                 : ownIslands.islands.length === 1 ? ownIslands.islands[0] : keep(runtime.CrossSection.compose([...ownIslands.islands]));
@@ -868,8 +912,8 @@ export function checkLayersOfSolid(
               // If an open overhang run from the previous layer already bounds this place on this layer's exact bisection grid,
               // skip the 40-step bisection: the run keeps max(value) and highest severity, so any reach <= maxD is bit-identical.
               const placeRect: Raw["rect"] = [b.min[0], b.min[1], b.max[0], b.max[1]];
-              const existingOverhang = !open.some((candidate) => candidate.kind === "overhang" && candidate.to === layer)
-                ? open.find((candidate) => candidate.kind === "overhang" && candidate.to === layer - 1 && rectsTouch(candidate.rect, placeRect, 1))
+              const existingOverhang = !open.some((candidate) => candidate.kind === "overhang" && candidate.to === layer && candidate.part === onPart())
+                ? open.find((candidate) => candidate.kind === "overhang" && candidate.to === layer - 1 && candidate.part === onPart() && rectsTouch(candidate.rect, placeRect, 1))
                 : undefined;
               let probeCovered: boolean | undefined;
               if (existingOverhang?.maxD !== undefined && existingOverhang.maxD > hintReach && existingOverhang.maxD < flatReach) {
@@ -888,7 +932,7 @@ export function checkLayersOfSolid(
                   const ok = coveredBy(near, bound);
                   if (bound === probe) probeCovered = ok;
                   if (ok) {
-                    report(rawOf("overhang", existingOverhang.level, layer, place, placeArea, existingOverhang.value, "deg", undefined, undefined, b));
+                    report(rawOf("overhang", existingOverhang.level, layer, place, placeArea, existingOverhang.value, "deg", onPart, undefined, undefined, b));
                     continue;
                   }
                 }
@@ -920,13 +964,13 @@ export function checkLayersOfSolid(
                 const share = held.area() / Math.max(1e-9, rim.area());
                 if (contacts >= 2 || share >= BRIDGE_RIM_SHARE) {
                   const span = 2 * d;
-                  if (span > options.bridgeSpan) report(rawOf("bridge", "hint", layer, place, placeArea, span, "mm", undefined, undefined, b));
+                  if (span > options.bridgeSpan) report(rawOf("bridge", "hint", layer, place, placeArea, span, "mm", onPart, undefined, undefined, b));
                   continue;
                 }
-                report(rawOf("unsupported", "problem", layer, place, placeArea, angle, "deg", undefined, undefined, b));
+                report(rawOf("unsupported", "problem", layer, place, placeArea, angle, "deg", onPart, undefined, undefined, b));
                 continue;
               }
-              const overhangRaw = rawOf("overhang", angle > options.overhangProblem ? "problem" : "hint", layer, place, placeArea, angle, "deg", undefined, undefined, b);
+              const overhangRaw = rawOf("overhang", angle > options.overhangProblem ? "problem" : "hint", layer, place, placeArea, angle, "deg", onPart, undefined, undefined, b);
               overhangRaw.maxD = d;
               report(overhangRaw);
             }
@@ -955,7 +999,7 @@ export function checkLayersOfSolid(
               const thickness = (2 * placeArea) / Math.max(1e-9, perimeter);
               const length = perimeter / 2 - thickness;
               if (thickness >= minimumWall || length < THIN_WALL_ASPECT * thickness || length < 1) continue;
-              report(rawOf("thinWall", "hint", layer, place, placeArea, thickness, "mm", undefined, polygons));
+              report(rawOf("thinWall", "hint", layer, place, placeArea, thickness, "mm", (box) => partOf(place, box, index, middle), undefined, polygons));
             }
             if (unsure.length > 1) {
               for (const stand of unsure) stand.wallsFine = places.near(stand.box).reduce((sum, place) => sum + place.area(), 0) < hardlyAny;
@@ -967,7 +1011,7 @@ export function checkLayersOfSolid(
         if (islands.length) {
           islands.forEach((island, islandIndex) => {
             const islandArea = island.area();
-            if (islandArea >= options.minArea && islandArea < options.smallIsland) report(rawOf("smallIsland", "hint", layer, island, islandArea, islandArea, "mm2", islandIndex));
+            if (islandArea >= options.minArea && islandArea < options.smallIsland) report(rawOf("smallIsland", "hint", layer, island, islandArea, islandArea, "mm2", (box) => partOf(island, box, index, middle), islandIndex));
           });
         }
       } else {
@@ -1031,6 +1075,14 @@ export function checkLayersOfSolid(
       }
     }
 
+    // Who a line of one of several parts may name: not an object that is another part, box for box (the ball lies inside
+    // its socket's box, and the smaller of two is named).
+    const namesOf = new Map<Rect, LayerCheckOwner[]>();
+    for (const { part } of closed) {
+      if (!part || namesOf.has(part) || owners.length < 2) continue;
+      const allowed = owners.filter((owner) => partsOfOwner.get(owner)?.has(part) ?? true);
+      namesOf.set(part, allowed.length ? allowed : [...owners]);
+    }
     for (const run of closed) {
       const zFrom = (run.from - 1) * layerHeight;
       const zTo = Math.min(top, run.to * layerHeight);
@@ -1041,7 +1093,7 @@ export function checkLayersOfSolid(
       add({
         kind: run.kind, level: run.level, layerFrom: run.from, layerTo: run.to, zFrom, zTo, areaMm2: run.area, value: run.value, unit: run.unit,
         point, box: sceneBox(run.rect, zFrom, zTo), regions: run.regions, ...(action ? { action } : {}),
-      });
+      }, run.part ? namesOf.get(run.part) : undefined);
     }
     result.findings = sortFindings(findings);
     return result;
