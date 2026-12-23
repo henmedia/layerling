@@ -407,13 +407,14 @@ export function packCustomShapesBackup(shapes: CustomShapeBackupItem[], folders:
   return entries;
 }
 
-/** The custom shapes of this browser as entries for a backup ZIP. */
-export async function customShapesBackupEntries(unreadable: string[] = []): Promise<BackupEntry[]> {
+/** The custom shapes of this browser as entries for a backup ZIP; `leftOut` gets those that could not be read, one by one. */
+export async function customShapesBackupEntries(unreadable: string[] = [], leftOut?: Array<{ id: string; name: string }>): Promise<BackupEntry[]> {
   const list = await listMyShapes();
   if (list.length === 0) return [];
   const folders = await listMyShapeFolders();
   const folderPath = (id?: string) => (id ? folderAncestry(folders, id).map((folder) => folder.name).join(FOLDER_PATH_SEPARATOR) || undefined : undefined);
   const shapes: CustomShapeBackupItem[] = [];
+  const failed: MyShapeMeta[] = [];
   for (const shape of list) {
     let bytes: Uint8Array;
     try {
@@ -421,10 +422,19 @@ export async function customShapesBackupEntries(unreadable: string[] = []): Prom
     } catch {
       // One missing or unreadable package must not drop every other custom shape from a full or hourly backup; its name
       // goes to the caller, who says what is missing.
-      unreadable.push(shape.name);
+      failed.push(shape);
       continue;
     }
     shapes.push({ bytes, name: shape.name, createdAt: shape.createdAt, thumbnail: usableThumbnail(shape.thumbnail), bodyCount: shape.bodyCount, fingerprint: shape.fingerprint, folder: folderPath(shape.folderId) });
+  }
+  if (failed.length > 0) {
+    // One deleted since the list was read is not missing. When the list cannot be read again, each counts as missing.
+    const still = await listMyShapes().then((now) => new Set(now.map((shape) => shape.id)), () => null);
+    for (const { id, name } of failed) {
+      if (still && !still.has(id)) continue;
+      unreadable.push(name);
+      leftOut?.push({ id, name });
+    }
   }
   return packCustomShapesBackup(shapes, folders.map((folder) => folderPath(folder.id)).filter((path): path is string => Boolean(path)));
 }

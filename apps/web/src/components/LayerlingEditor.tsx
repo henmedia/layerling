@@ -44,7 +44,7 @@ import { gridfinityLabelLayout, gridfinityLabelSlot, gridfinityLabelWithText, gr
 import { shellWallsSource } from "@/components/workplane/ShellWallsOverlay";
 import { clearPendingHistoryMeshRelief } from "@/lib/historyMeshRelief";
 import { forgetGroupDisplayMeshes } from "@/components/workplane/viewportShapeObjects";
-import { DEFAULT_THREAD_PROFILE, defaultThreadHeadHeight, normalizeThreadHeadHeight, threadHeadHeightAfter, type ThreadSettings, threadCollarFields, threadCollarSettings, threadGripFields, threadGripSettings, threadDriveFields, threadDriveSettings, threadNaturalFootprint, threadNaturalHeight, threadSettings, threadStandardSize } from "@/lib/threadGeometry";
+import { DEFAULT_THREAD_PROFILE, defaultThreadHeadHeight, normalizeThreadHeadHeight, threadHeadHeightAfter, type ThreadSettings, threadCollarFields, threadCollarSettings, threadGripFields, threadGripSettings, threadDriveFields, threadDriveSettings, threadDriveSizeAfter, threadNaturalFootprint, threadNaturalHeight, threadSettings, threadStandardSize } from "@/lib/threadGeometry";
 import { textOffsetAsFill } from "@/lib/textFillChoice";
 import { curvedTextCentredOn, curvedTextCircleCentre, curvedTextPatch, MAX_TEXT_LETTER_WIDTH, MAX_TEXT_SPACING, MIN_TEXT_LETTER_WIDTH, MIN_TEXT_SPACING, textPathAsDrawn, textPathMiddle } from "@/lib/textGeometry";
 import { textPathFromParams, textPathFromSketch, textPathSketch } from "@/lib/textPath";
@@ -200,7 +200,7 @@ import { DEFAULT_SHELL_SHELF_HEIGHT, DEFAULT_SHELL_SHELF_SPACING, clampShellShel
 import { loftShellCavity } from "@/lib/loftShellCavity";
 import { CANNOT_HOLLOW_MESSAGE, TOO_THICK_MESSAGE, MAX_SHELL_OUTWARD_WALL, SHELL_SIDES, shellInwardThickness, shellMaxThickness, shellOpeningsFor, shellOpenSides } from "@/lib/shellLimits";
 import { createLatestJobRunner, shellPreviewKey } from "@/lib/shellPreview";
-import { arrayCirclePivot, arrayFitGap, arrayFitShift, arrayFollowingPivot, arrayGridSize, arrayGroupsCopies, arrayLayerLifts, arrayRings, arrayWithFit, arrayWithGap, arrayWithRingRadius, ringStepDegrees, clampArrayCount, gapStep, gridOffsets, moveAlongRadius, rotateAroundVertical, rowOffset, singleAxisSpacing, type ArraySettings } from "@/lib/shapeArray";
+import { arrayCirclePivot, arrayFitGap, arrayFitShift, arrayFollowingPivot, arrayGridSize, arrayGroupsCopies, arrayLayerLifts, arrayPatched, arrayRings, arrayWithFit, arrayWithGap, arrayWithRingRadius, ringStepDegrees, clampArrayCount, gapStep, gridOffsets, moveAlongRadius, rotateAroundVertical, rowOffset, singleAxisSpacing, type ArraySettings } from "@/lib/shapeArray";
 import { keepDismissedOverhangs, overhangIdsToMoveBack, printerPresetById, shapeBedFootprint, type BedOverhang } from "@/lib/printBed";
 import { MAX_BUILD_PLATES, PLATE_GAP, layerCheckPlateCenters, plateCenterX, plateCenterZ, plateIndexAt, plateLayoutChangesHistory, plateRowsZ, plateName, plateOfShape, plateOfShapes, plateOverhangs, shapesOnPlate, shapesOnPlateFrame, shapesAfterPlateResize, plateCount as buildPlateCount, freePlates, piecesOntoOwnPlates, plateMiddleOfShapes, shapeMovedBy, shapesOntoFirstPlate } from "@/lib/buildPlates";
 import { plateDisplayLabel, useBuildPlates } from "@/components/workplane/useBuildPlates";
@@ -3522,13 +3522,16 @@ function applyMcpThreadSettings(
     threadKnobLobes: mcpOptionalNumber(params.threadKnobLobes) ?? shape.threadKnobLobes,
     threadKnobNotch: mcpOptionalNumber(params.threadKnobNotch) ?? shape.threadKnobNotch,
   };
-  const driveFields = threadDriveFields({
+  const driveInput = {
     ...gripInput,
     threadHeadDiameter: mcpOptionalNumber(params.threadHeadDiameter) ?? (headChanged ? undefined : shape.threadHeadDiameter),
     threadDrive: params.threadDrive !== undefined || !headChanged ? shape.threadDrive : undefined,
     threadDriveSize: mcpOptionalNumber(params.threadDriveSize) ?? (headChanged || driveChanged ? undefined : shape.threadDriveSize),
     threadDriveDepth: mcpOptionalNumber(params.threadDriveDepth) ?? (headChanged ? undefined : shape.threadDriveDepth),
-  }, sized);
+  };
+  // A Torx bit the head has no wall for becomes the next smaller one, asked for or kept, as the panel's list has it.
+  driveInput.threadDriveSize = threadDriveSizeAfter(before, driveInput, sized);
+  const driveFields = threadDriveFields(driveInput, sized);
   const driven = { ...sized, ...threadDriveSettings({ ...gripInput, ...driveFields }, sized) };
   const gripFields = threadGripFields(gripInput, driven);
   const withDrive = { ...driven, ...threadGripSettings(gripFields, driven) };
@@ -31735,7 +31738,7 @@ export function LayerlingEditor({
           fitGap={arrayFitSpans ? arrayFitGap(arrayFitSpans.piece, arrayFitSpans.body).gap : null}
           fitGapMax={arrayFitSpans ? (arrayFitSpans.body.max - arrayFitSpans.body.min) / 2 : 0}
           onFitGap={setArrayFitGap}
-          onChange={(patch) => setArrayTool((current) => current ? { ...current, ...patch } : current)}
+          onChange={(patch) => setArrayTool((current) => current ? arrayPatched(current, patch, () => arrayPieceSize(selectedShapes)) : current)}
           onApply={applyArrayTool}
           onCancel={() => {
             setArrayTool(null);

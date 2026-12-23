@@ -5,11 +5,13 @@ import { disposeManifold, shapeToManifoldSolid } from "@/lib/editorBooleans";
 import { getManifoldRuntime } from "@/lib/editorMeshCore";
 import { overlappingExportClusters } from "@/lib/exportUnion";
 import { sortFindings, type Finding, type FindingKind, type FindingLevel, type FindingRegion, type FindingUnit } from "@/lib/findings";
+import { layerPartSets, layerPartsOf, LAYER_CHECK_TOUCH, type LayerPart } from "@/lib/layerCheckParts";
 import type { ManifoldSolid } from "@/lib/manifoldSplit";
 import { hasThickness } from "@/lib/manifoldSkin";
 import { OVERHANG_PLATE_TOLERANCE } from "@/lib/overhangLimits";
 import { printCheckOpenMeshes } from "@/lib/printCheck";
 import { displayShapeName } from "@/lib/shapeCatalog";
+import { supportRibHolds } from "@/lib/supportRibMark";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /*
@@ -28,6 +30,10 @@ import type { WorkplaneShape } from "@/types/layerling";
  * - thin wall: a place narrower than two lines of the nozzle, which the slicer drops or prints as one weak line;
  * - small island: a separate place under 2 mm² that goes on for at least 2 mm of height, a thin pin that wobbles;
  * - adhesion: a first layer too small for the part's height, which can come loose.
+ *
+ * What carries a place is its own part, not the one printed beside it with a gap: under a slope the neighbour's layer
+ * below lies just as near as the slope's own. Another part carries only what it lies directly under with less than a
+ * layer of air between them, as a support or a table does. Parts that touch are one part (lib/layerCheckParts.ts).
  *
  * Places under 0.05 mm² are not rated (a tip, a top layer, the slivers rounding leaves). The same thing found on layer
  * after layer at the same place makes one finding. Everything is measured with Manifold's cross-sections, z up.
@@ -330,6 +336,17 @@ type Stand = {
   wallsFine: boolean;
 };
 
+/** Parts of which none stands near another, cut on their own where the design has parts near each other. */
+type PartSet = {
+  solid: ManifoldSolid;
+  parts: Array<{ box: Rect; hanging: Float64Array }>;
+  /** Its cut in the layer looked at last. */
+  cut: { index: number; section: CrossSection; islands: CutIslands } | null;
+};
+
+/** Places of `parts` that reach out over what carries them: `reach` is what does, grown by how far a layer may reach. */
+type Loose = { loose: CrossSection; reach: CrossSection | null; below: CrossSection | null; belowIslands: CutIslands; parts: ReadonlyArray<{ box: Rect }> };
+
 /** With more shells than this, or more figures than this for all layers, the whole design is one stand. */
 const STAND_SHELLS = 3000;
 const STAND_FIGURES = 4_000_000;
@@ -456,7 +473,8 @@ function shellsOf(up: ManifoldSolid, groups: readonly ManifoldSolid[], keep: <T 
 /**
  * The layer check of one solid in the scene's frame (y up, the plate at y = 0). `owners` name the part a finding lies on;
  * `extra` are findings made before (open meshes), put in the same list. `groups`, when given, are the bodies the solid
- * was joined from, those that touch or overlap joined already: the same result, sooner with many parts.
+ * was joined from, those that touch or overlap joined already: the same result, sooner with many parts. `ribs` are
+ * support ribs with the part each holds: one part, whatever gap parts them.
  */
 export function checkLayersOfSolid(
   runtime: ManifoldToplevel,
@@ -466,6 +484,7 @@ export function checkLayersOfSolid(
   hooks: LayerCheckHooks = {},
   extra: Finding[] = [],
   groups: readonly ManifoldSolid[] = [],
+  ribs: ReadonlyArray<readonly [ManifoldSolid, ManifoldSolid]> = [],
 ): LayerCheckResult {
   const started = Date.now();
   const options = normalizeLayerCheckOptions(given);
@@ -521,7 +540,7 @@ export function checkLayersOfSolid(
     const ownersOfBox = (box: { min: ClearanceVec3; max: ClearanceVec3 }) => {
       const scene = { min: [box.min[0], box.min[2], -box.max[1]], max: [box.max[0], box.max[2], -box.min[1]] };
       const within = (margin: number) => owners.filter((owner) => [0, 1, 2].every((axis) => owner.box.min[axis] <= scene.max[axis] + margin && owner.box.max[axis] >= scene.min[axis] - margin));
-      const close = within(0.02);
+      const close = within(LAYER_CHECK_TOUCH);
       return close.length ? close : within(0.5);
     };
     // A part of its own that floats above the plate with nothing under it (round 23): compute per piece even when the
@@ -640,13 +659,70 @@ export function checkLayersOfSolid(
     }
 
     const stands = standsOf(up, shells, layerHeight, count, hintReach + 0.25);
+    // The parts each held against themselves: in one cut where they stand apart, else in a cut for each set of them.
+    let parts: LayerPart[] = [];
+    let sets: PartSet[] = [];
+    // Past this many the figures of each part would take too much memory: the whole design is one part, as ever.
+    if (pieces.length > 1 && pieces.length <= STAND_SHELLS) {
+      const cavities = shells.filter((shell) => shell.volume() < 0 && hasThickness(shell));
+      parts = layerPartsOf(runtime, pieces.map(({ piece }) => piece), cavities, ribs.map(([rib, part]) => [keep(rib.transform(SCENE_TO_UP)), keep(part.transform(SCENE_TO_UP))] as const), keep);
+      const apart = layerPartSets(parts, hintReach + 0.25);
+      if (apart.length > 1) {
+        if (parts.length * count > STAND_FIGURES) parts = [];
+        else {
+          sets = apart.map((set) => {
+            const solid = keep(runtime.Manifold.union(set.flatMap((part) => part.solids())));
+            lasting.add(solid);
+            return { solid, parts: set.map((part) => ({ box: part.box, hanging: facesBetweenLayers(part.shells, layerHeight, count).hanging })), cut: null };
+          });
+          // A set the kernel could not join would be cut to nothing, and its findings lost.
+          if (sets.some(({ solid }) => solid.status() !== "NoError" || solid.isEmpty())) {
+            sets = [];
+            parts = [];
+          }
+        }
+      }
+    }
     let previous: CrossSection | null = null;
+    let previousMiddle = 0;
     let previousIslands = new CutIslands([]);
     let previousArea = 0;
     // What the layer cuts from the stands that have to be looked at; the whole cut when that is most of them.
-    const cutOf = (whole: CrossSection, islands: CutIslands, asked: readonly Stand[]) => {
-      if (asked.length * 5 > stands.length * 4) return whole;
+    const cutOf = (whole: CrossSection, islands: CutIslands, asked: ReadonlyArray<{ box: Rect }>, all = stands.length) => {
+      if (asked.length * 5 > all * 4) return whole;
       return keep(runtime.CrossSection.compose(islands.near(...asked.map(({ box }) => box))));
+    };
+    const cutOfSet = (set: PartSet, index: number, height: number) => {
+      if (set.cut?.index === index) return set.cut;
+      const section = keep(set.solid.slice(height));
+      return { index, section, islands: new CutIslands(section.decompose().map(keep)) };
+    };
+    /** What reaches out in this layer of the parts of one set. */
+    const looseOfSet = (set: PartSet, index: number, height: number): Loose | null => {
+      const hanging = set.parts.filter((part) => part.hanging[index] >= options.minArea * 0.5);
+      if (!hanging.length) return null;
+      const own = cutOfSet(set, index - 1, previousMiddle);
+      set.cut = cutOfSet(set, index, height);
+      const cut = cutOf(set.cut.section, set.cut.islands, hanging, set.parts.length);
+      const grown = (section: CrossSection) => keep(section.offset(hintReach, "Round", 2, 32));
+      let below: CrossSection | null = own.section.isEmpty() ? null : own.section;
+      let belowIslands = own.islands;
+      let reach = below ? grown(cutOf(below, belowIslands, hanging, set.parts.length)) : null;
+      let loose = reach ? keep(cut.subtract(reach)) : cut;
+      if (loose.area() < options.minArea) return null;
+      // Another part carries what it lies directly under; a sliver of it, less than a quarter of a line wide, does not.
+      if (previous && previousArea > 0) {
+        const others = keep(keep(runtime.CrossSection.compose(previousIslands.near(...hanging.map(({ box }) => box)))).intersect(cut));
+        const under = keep(own.section.isEmpty() ? others : others.subtract(own.section)).decompose().map(keep).filter((place) => !keep(place.offset(-options.nozzle / 8, "Round", 2, 16)).isEmpty());
+        if (under.length) {
+          const carrying = grown(under.length === 1 ? under[0] : keep(runtime.CrossSection.compose(under)));
+          loose = keep(loose.subtract(carrying));
+          reach = reach ? keep(reach.add(carrying)) : carrying;
+          below = keep(runtime.CrossSection.compose([own.section, ...under]));
+          belowIslands = new CutIslands(below.decompose().map(keep));
+        }
+      }
+      return { loose, reach, below, belowIslands, parts: set.parts };
     };
     const open: Run[] = [];
     const closed: Run[] = [];
@@ -729,16 +805,20 @@ export function checkLayersOfSolid(
         // What holds this layer up: the plate for the first, else the layer below.
         const onPlate = index === 0 || (index === lowestLayer && !floats);
         // Hardly anything here reaches out over the layer below: nothing to rate, whatever the angle.
-        const hanging = onPlate ? [] : stands.filter((stand) => stand.hanging[index] >= options.minArea * 0.5);
+        const hanging = onPlate || sets.length ? [] : stands.filter((stand) => stand.hanging[index] >= options.minArea * 0.5);
+        const reaching: Array<Loose | null> = onPlate ? [] : sets.map((set) => looseOfSet(set, index, middle));
         if (hanging.length) {
           const below: CrossSection | null = previous && previousArea > 0 ? previous : null;
           const reach = below ? keep(cutOf(below, previousIslands, hanging).offset(hintReach, "Round", 2, 32)) : null;
-          const loose = reach ? keep(cutOf(section, islandsHere, hanging).subtract(reach)) : section;
-          if (loose.area() >= options.minArea) {
+          reaching.push({ loose: reach ? keep(cutOf(section, islandsHere, hanging).subtract(reach)) : section, reach, below, belowIslands: previousIslands, parts });
+        }
+        for (const found of reaching) {
+          if (found && found.loose.area() >= options.minArea) {
+            const { loose, reach, below, belowIslands, parts: own } = found;
             // The box of the layer below, read once when the first place of this layer needs it.
             let belowBox: Rect | null = null;
             // With many parts on the plate a place is held against those near it, not each one against all of them.
-            const reachIslands = reach && previousIslands.islands.length > 1 ? new CutIslands(reach.decompose().map(keep)) : null;
+            const reachIslands = reach && belowIslands.islands.length > 1 ? new CutIslands(reach.decompose().map(keep)) : null;
             const nearOf = (whole: CrossSection, parts: CutIslands | null, box: Rect) => {
               if (!parts || parts.islands.length < 2) return whole;
               const near = parts.near(box);
@@ -765,12 +845,17 @@ export function checkLayersOfSolid(
               let lo = hintReach;
               let hi = maxReach;
               belowBox ??= below.bounds();
+              // What its own part has below, not one further off that a flat place would come near.
+              const part = own.find(({ box }) => b.min[0] >= box.min[0] - 0.01 && b.max[0] <= box.max[0] + 0.01 && b.min[1] >= box.min[1] - 0.01 && b.max[1] <= box.max[1] + 0.01);
+              const ownIslands = part ? new CutIslands(belowIslands.near(part.box)) : belowIslands;
+              const ownBelow = ownIslands.islands.length === belowIslands.islands.length ? below
+                : ownIslands.islands.length === 1 ? ownIslands.islands[0] : keep(runtime.CrossSection.compose([...ownIslands.islands]));
               const nearFor = (reachDist: number) => {
                 const far = reachDist + 0.5;
                 const within = b.min[0] - far <= belowBox!.min[0] && b.min[1] - far <= belowBox!.min[1] && b.max[0] + far >= belowBox!.max[0] && b.max[1] + far >= belowBox!.max[1];
-                if (within) return below;
+                if (within) return ownBelow;
                 const around: Rect = { min: [b.min[0] - far, b.min[1] - far], max: [b.max[0] + far, b.max[1] + far] };
-                return keep(nearOf(below, previousIslands, around).intersect(keep(runtime.CrossSection.ofPolygons([[
+                return keep(nearOf(ownBelow, ownIslands, around).intersect(keep(runtime.CrossSection.ofPolygons([[
                   [around.min[0], around.min[1]], [around.max[0], around.min[1]], [around.max[0], around.max[1]], [around.min[0], around.max[1]],
                 ]]))));
               };
@@ -897,10 +982,15 @@ export function checkLayersOfSolid(
         }
       }
       previous = section;
+      previousMiddle = middle;
       previousArea = area;
       previousIslands = islandsHere;
       // Free what this layer made, and the layer below, except this cut and its islands: the next layer compares with them.
       const next = new Set<{ delete?: () => void }>([up, section, ...islands]);
+      for (const set of sets) {
+        if (set.cut?.index !== index) set.cut = null;
+        else for (const value of [set.cut.section, ...set.cut.islands.islands]) next.add(value);
+      }
       for (const value of new Set(created)) if (!next.has(value) && !lasting.has(value)) value.delete?.();
       created.length = 0;
       for (const value of next) created.push(value);
@@ -1034,7 +1124,11 @@ export async function checkLayers(source: readonly WorkplaneShape[], given: Part
       // One the kernel could not join on its own: the whole is taken apart instead.
       if (groups.some((group) => group.status() !== "NoError")) groups = [];
     }
-    const result = checkLayersOfSolid(runtime, whole, options, owners, hooks, extra, groups);
+    // A support rib stands a gap off the part it holds and carries it all the same.
+    const checked = shapes.filter((shape) => !unchecked.some(({ id }) => id === shape.id));
+    const ribs = checked.flatMap((rib, at) => (rib.supportRibFor
+      ? checked.flatMap((part, index) => (index !== at && supportRibHolds(rib, part) ? [[solids[at], solids[index]] as const] : [])) : []));
+    const result = checkLayersOfSolid(runtime, whole, options, owners, hooks, extra, groups, ribs);
     result.unchecked = unchecked;
     return result;
   } finally {

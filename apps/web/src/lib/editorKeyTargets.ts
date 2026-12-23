@@ -77,6 +77,16 @@ export function editorStageActive() {
 }
 
 /**
+ * Where a window of the editor is drawn that has to lie over all of it: at the end of the editor's stage, not of the
+ * page. So it goes out of sight with the editor when the start page comes, lets go of the keys (`modalDialogsInFront`)
+ * and is back as it was left, with what was typed in it. The stage has no place or layer of its own, so nothing about
+ * where the window stands changes. Without a stage (tests, a lone editor) it is the page.
+ */
+export function editorWindowHome(): Element {
+  return document.querySelector(".editor-stage") ?? document.body;
+}
+
+/**
  * The editor's keys are not its own now: a dialog holds them, or the start page is in front of the editor. Its menus and
  * panels that listen on the page ask it too: one left open there would take the start page's Escape.
  */

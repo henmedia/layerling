@@ -1278,6 +1278,11 @@ function NoteText({
   useLayoutEffect(() => {
     fitNoteHeight(areaRef.current);
   }, [shown]);
+  // A new note opens with the cursor in it. Not with autoFocus, which scrolls: at the lower edge the whole view would move.
+  const focusedAtFirstRef = useRef(focused);
+  useLayoutEffect(() => {
+    if (focusedAtFirstRef.current) areaRef.current?.focus({ preventScroll: true });
+  }, []);
   return (
     <textarea
       className="note-text"
@@ -1286,7 +1291,6 @@ function NoteText({
       maxLength={NOTE_TEXT_LIMIT}
       rows={1}
       placeholder={t("note.placeholder")}
-      autoFocus={focused}
       onFocus={() => {
         originalRef.current = value;
         onFocus();

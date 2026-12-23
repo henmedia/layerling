@@ -132,9 +132,11 @@ import {
   threadChamferLimits,
   threadHeadChamferLimits,
   threadHeadDiameterLimits,
+  THREAD_DRIVE_BITS,
   threadDriveBitOf,
   threadDriveBitsFor,
   threadDriveSizeForBit,
+  threadDriveSizeAfter,
   threadDriveSizeLimits,
   threadDriveDepthLimits,
   threadDriveFields,
@@ -7413,13 +7415,16 @@ function getShapePropertiesWithAppLimits(
         threadKnobLobes: patch.knobLobes ?? shape.threadKnobLobes,
         threadKnobNotch: patch.knobNotch ?? shape.threadKnobNotch,
       };
-      const driveFields = threadDriveFields({
+      const driveInput = {
         ...gripInput,
         threadHeadDiameter: patch.headDiameter ?? (headChanged ? undefined : shape.threadHeadDiameter),
         threadDrive: patch.drive ?? (headChanged ? undefined : shape.threadDrive),
         threadDriveSize: patch.driveSize ?? (headChanged || driveChanged ? undefined : shape.threadDriveSize),
         threadDriveDepth: patch.driveDepth ?? (headChanged ? undefined : shape.threadDriveDepth),
-      }, headSize);
+      };
+      // A Torx bit the head has no wall for any more gives way to the next smaller one (#1052); a size just typed stays.
+      if (patch.driveSize === undefined) driveInput.threadDriveSize = threadDriveSizeAfter(settings, driveInput, headSize);
+      const driveFields = threadDriveFields(driveInput, headSize);
       Object.assign(next, threadDriveSettings({ ...gripInput, ...driveFields }, headSize));
       const gripHead = { ...headSize, headDiameter: next.headDiameter, clearance: next.clearance, chamfer: next.chamfer, chamferLow: next.chamferLow };
       const gripFields = threadGripFields(gripInput, gripHead);
@@ -7651,14 +7656,16 @@ function getShapePropertiesWithAppLimits(
       pushCollar(t("prop.collarHeightHint"));
       if (settings.drive !== "none") {
         // The bit or key it is turned with sets the size, with room for it (#1052); slot and Phillips have no such list.
-        const bits = threadDriveBitsFor(settings);
+        const bit = threadDriveBitOf(settings.drive, settings.driveSize);
+        // A bit a saved screw already has is named too, though the list would no longer offer it on this head.
+        const offered = threadDriveBitsFor(settings);
+        const bits = THREAD_DRIVE_BITS[settings.drive].filter((entry) => entry === bit || offered.includes(entry));
         if (bits.length) {
-          const bit = threadDriveBitOf(settings.drive, settings.driveSize);
           properties.push({
             type: "select",
             id: "driveBit",
             label: t("prop.driveBit"),
-            value: bit && bits.includes(bit) ? bit.id : "custom",
+            value: bit ? bit.id : "custom",
             options: [
               { value: "custom", label: t("thread.customSize") },
               ...bits.map((entry) => ({ value: entry.id, label: entry.millimetres ? `${entry.size.toLocaleString(numberLocale())} mm` : entry.id })),

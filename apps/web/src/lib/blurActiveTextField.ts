@@ -80,6 +80,24 @@ export function keepTypingOnPress(event: { currentTarget: Element; target: Event
 }
 
 /**
+ * For a press in a view that opens a field with the cursor in it, a new note: the field may be there before the browser
+ * hears of the press's mousedown, whose own change of focus would take the cursor away again. Only that one mousedown is
+ * held; a press without one, as on a touch screen, ends it with the next press.
+ */
+export function keepFocusFromPress() {
+  const done = () => {
+    window.removeEventListener("mousedown", hold, true);
+    window.removeEventListener("pointerdown", done, true);
+  };
+  const hold = (event: MouseEvent) => {
+    event.preventDefault();
+    done();
+  };
+  window.addEventListener("mousedown", hold, true);
+  window.addEventListener("pointerdown", done, true);
+}
+
+/**
  * For a number typed at a mark in the view: a press anywhere but on `field` applies it, ahead of everything else that
  * hears of the press, and draws it at once. Returns what ends the listening.
  */
