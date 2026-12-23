@@ -237,7 +237,7 @@ import { DEFAULT_OVERHANG_ANGLE, normalizeOverhangAngle } from "@/lib/overhang";
 import { bodyOverhang, overhangBodies, overhangCover, overhangFiguresText, plateEdgeOverhang, type OverhangFigures } from "@/lib/overhangFigures";
 import { sectionMeasurement, sectionPointToWorld, snapSectionPoint } from "@/lib/sectionMeasure";
 import { DEFAULT_INFILL_PERCENT, DEFAULT_WALLS, PRINT_MATERIAL_DENSITY, PRINT_MATERIALS, FILAMENT_DIAMETER_MM, normalizePrintMaterial, printEstimate, printEstimateWithInfill } from "@/lib/printEstimate";
-import { edgesCarriedByPose, matchingEdgeIds, sameNumberedEdgeIds, sharpAngleForEdges } from "@/lib/edgeMatching";
+import { edgesCarriedByPose, matchingEdgeIds, numbersNameSameEdges, sameNumberedEdgeIds, sharpAngleForEdges } from "@/lib/edgeMatching";
 import { readEdgeModifierSettings, rememberEdgeModifierSetting, startingEdgeModifierAmount, type EdgeModifierSettings } from "@/lib/edgeModifierMemory";
 import { getEditorProfile, profileBooleanValue, profileToolVisible } from "@/lib/editorProfile";
 import { simpleModeKeepsTool } from "@/lib/simpleMode";
@@ -398,6 +398,7 @@ import { entryStairsUpdatePatch } from "@/lib/entryStairsEdit";
 import { GRATING_PLATFORM_KEYS } from "@/lib/gratingPlatform";
 import { gratingPlatformUpdatePatch } from "@/lib/gratingPlatformEdit";
 import { normalizePictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
+import { numberedOnFormerArchPart } from "@/lib/archPartEdgeNumbers";
 import { archPartPieceCount, archPartPieces } from "@/lib/archPartShape";
 import { archPartCutoutShape, mcpArchPartPatch, mcpNamesArchPartFields, withArchPartRegions } from "@/lib/archPartWall";
 import { copiedSurfaceTexture, rememberSurfaceTexture, surfaceTextureClipboardKey, surfaceTexturePasteLayers } from "@/lib/surfaceTextureMemory";
@@ -419,7 +420,7 @@ import { FACE_SKETCH_DEPTH, MAX_SECTION_SKETCH_SEGMENTS, outlineSketchProfile, s
 import { workplaneOutlineLoops } from "@/lib/outlineSketch";
 import { FOOTPRINT_CUT_HEIGHT, footprintCutOffset, projectSectionPoint, SECTION_VIEW_FACE, sectionSvgDocument, sliceMeshContours } from "@/lib/sectionSvg";
 import type { AlignAxis, AlignHandleStatus, AlignSpread, AlignTarget, EdgeTreatmentFeature, EdgeTreatmentHistoryEntry, GridSize, MeasurementAccuracy, ParametricSource, ProjectAsset, ProjectAttachment, ShapeAsset, ShapeCustomization, ShapeKind, SketchImage, SketchOperation, SketchPoint, SketchProfile, SketchRevolveSettings, SketchSegment, ShellEdges, ShellOpenings, ShellSide, SweepAnchor, WorkplaneNote, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
-import { type MeshData, type ShapeUpdatePatch, type ManifoldSolid, MIN_SHAPE_DIMENSION, resetManifoldRuntime, cleanModelDimension, getManifoldRuntime, meshForShape, clearUnplacedMeshCache, importedMeshDeformFrame, importedPieceMesh, forEachShapeWorldPoint, importedMeshWorldPositions, meshReachAlong, formatTriangleCount, boundsForShapes, boundsForCuboids, meshAabb, boundsForPositions, sameShapeApartFromPlacement } from "@/lib/editorMeshCore";
+import { type MeshData, type ShapeUpdatePatch, type ManifoldSolid, MIN_SHAPE_DIMENSION, resetManifoldRuntime, cleanModelDimension, getManifoldRuntime, archPartFormerMesh, meshForShape, clearUnplacedMeshCache, importedMeshDeformFrame, importedPieceMesh, forEachShapeWorldPoint, importedMeshWorldPositions, meshReachAlong, formatTriangleCount, boundsForShapes, boundsForCuboids, meshAabb, boundsForPositions, sameShapeApartFromPlacement } from "@/lib/editorMeshCore";
 import { meshFaceComponents as meshFaceComponentsOnGrid, meshPartCount, meshPartCountOfPositions, withCavitiesJoined } from "@/lib/meshPartCount";
 import { weldOnGrid } from "@/lib/gridWeld";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
@@ -7430,8 +7431,8 @@ export function LayerlingEditor({
         resolvedEdgeIds = await resolveEditedEdgeIdsRef.current(selectedShape, restored.shape, entry);
       } catch {
         // Keep stored edgeIds as fallback if rematching fails; numbers of a mesh body name other edges of the exact one,
-        // so nothing is picked then and the edges are picked anew.
-        if (meshNumberedEdgeEntry(entry)) resolvedEdgeIds = [];
+        // and those of a building part's former mesh other edges of today's, so nothing is picked then and the edges are picked anew.
+        if (meshNumberedEdgeEntry(entry) || numberedOnFormerArchPart(entry)) resolvedEdgeIds = [];
       }
       const afterMatch = shapesRef.current.find((shape) => shape.id === selectedShape.id);
       if (projectInfoRef.current.projectId !== sourceProjectId || !afterMatch || projectShapesFingerprint([afterMatch]) !== sourceFingerprint) {
@@ -11732,7 +11733,7 @@ export function LayerlingEditor({
   // faces: for Delete face (#451) - the worker also sends the body's faces (faceMesh: with their
   // tessellation, for picking), and only an exact body will do: no part goes as a mesh, and no
   // exact part has a mesh to fall back on.
-  const prepareCadModifierForMcp = useCallback(async (shape: WorkplaneShape, sharpAngle: number, options: { faces?: boolean; faceMesh?: boolean; exact?: boolean; meshNumbered?: boolean } = {}) => {
+  const prepareCadModifierForMcp = useCallback(async (shape: WorkplaneShape, sharpAngle: number, options: { faces?: boolean; faceMesh?: boolean; exact?: boolean; meshNumbered?: boolean; formerArchParts?: boolean } = {}) => {
     if (bodyLocked(shape)) {
       throw new Error("Select one unlocked object for edge treatment");
     }
@@ -11752,10 +11753,12 @@ export function LayerlingEditor({
         Math.abs(shapeDepth(partShape) - (frame?.depth ?? shapeDepth(partShape))) > 1e-6 ||
         Math.abs(partShape.height - (frame?.height ?? partShape.height)) > 1e-6
       );
+      // `formerArchParts`: a building part's mesh as it was when an older treatment was stored (numberedOnFormerArchPart).
+      const ownMesh = () => (options.formerArchParts ? archPartFormerMesh(partShape) : null) ?? meshForShape(partShape);
       if (shapeHasShapeDeform(partShape)) {
         // A tapered or leaning prism is a ruled loft between its ends; anything else deformed keeps its mesh.
         const lofted = cadModifierProfileForShape(partShape);
-        return lofted ? { shape: partShape, profile: lofted, profileMesh: meshForShape(partShape) } : { shape: partShape, mesh: meshForShape(partShape) };
+        return lofted ? { shape: partShape, profile: lofted, profileMesh: meshForShape(partShape) } : { shape: partShape, mesh: ownMesh() };
       }
       const primitive = cadModifierPrimitiveForShape(partShape);
       if (primitive) return { shape: partShape, primitive };
@@ -11785,7 +11788,7 @@ export function LayerlingEditor({
       if (importedStep) return { shape: partShape, ...importedStep, profileMesh: meshForShape(partShape) };
       return partShape.cadBrep && frame && !preserveNeedsRetessellation
         ? { shape: partShape, brep: partShape.cadBrep, brepTransform: cadBrepTransformForShape(partShape) }
-        : { shape: partShape, mesh: meshForShape(partShape) };
+        : { shape: partShape, mesh: ownMesh() };
     }));
     const triangleCount = partInputs.reduce((total, part) => total + (part.mesh?.faces.length ?? 0), 0);
     const profileTriangleCount = partInputs.reduce((total, part) => total + (part.profileMesh?.faces.length ?? 0), 0);
@@ -12056,10 +12059,19 @@ export function LayerlingEditor({
       || Math.abs(restored.height - entry.before.height) > 1e-4;
     // Stored on the mesh a shape had before its exact body: the numbers name other edges now, so they are found by place.
     const meshNumbered = meshNumberedEdgeEntry(entry);
-    if (!resized && !meshNumbered) return storedIds;
     const sharpAngle = 25;
+    let before: Awaited<ReturnType<typeof prepareCadModifierForMcp>> | null = null;
+    // The former mesh is only known with the kernel; without it nothing is compared.
+    await getManifoldRuntime().catch(() => null);
+    // A building part joined another way since: a number that names another edge now is not followed, the edges are picked anew.
+    if (numberedOnFormerArchPart(entry)) {
+      const former = await prepareCadModifierForMcp(entry.before, sharpAngle, { meshNumbered, formerArchParts: true });
+      before = await prepareCadModifierForMcp(entry.before, sharpAngle, { meshNumbered });
+      if (!numbersNameSameEdges(former.response.edges, before.response.edges, storedIds)) throw new Error("The edges of the stored treatment were not found again on the exact body");
+    }
+    if (!resized && !meshNumbered) return storedIds;
     const [{ response: old }, { response: fresh }] = [
-      await prepareCadModifierForMcp(entry.before, sharpAngle, { meshNumbered }),
+      before ?? await prepareCadModifierForMcp(entry.before, sharpAngle, { meshNumbered }),
       await prepareCadModifierForMcp(restored, sharpAngle),
     ];
     // Compare `old` (prepared from `entry.before`) against `fresh` (prepared from `restored`): using `entry.appliedFrame` -> `target`

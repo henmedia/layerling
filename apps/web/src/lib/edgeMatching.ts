@@ -161,6 +161,20 @@ function meanToLine(points: readonly Point[], line: readonly Point[]) {
   }, 0) / points.length;
 }
 
+/** How far apart (mm) an edge may lie on two joins of the same body and still be the same edge: ten times what the joins move a face. */
+const SAME_EDGE_REACH = 0.02;
+
+/** Whether each number names the same edge on two joins of one body in the same place: it runs where the other runs, from end to end. */
+export function numbersNameSameEdges(former: readonly CadModifierEdge[], today: readonly CadModifierEdge[], ids: readonly number[]): boolean {
+  const onLine = (points: readonly Point[], line: readonly Point[]) => points.every((point) => line.some((from, index) => index + 1 < line.length && toSegment(point, from, line[index + 1]) <= SAME_EDGE_REACH));
+  return ids.every((id) => {
+    const [before, now] = [former, today].map((edges) => edges.find((edge) => edge.id === id));
+    if (!before || !now) return false;
+    const [was, is] = [edgePoints(before), edgePoints(now)];
+    return onLine(walked(was), is) && onLine(walked(is), was);
+  });
+}
+
 /**
  * The edges of a rebuilt body that lie where the picked edges of the old one lay, each body taken in its own
  * bounds, so a body stretched in between still finds them. The kernel numbers the edges of a stretched body

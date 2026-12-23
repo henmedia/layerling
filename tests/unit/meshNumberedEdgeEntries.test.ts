@@ -22,4 +22,17 @@ describe("edge treatments stored on the mesh of shapes that are exact now", () =
   it("sends these shapes as their mesh when asked to", () => {
     expect(editor).toContain("options.meshNumbered && EXACT_SINCE_MESH_NUMBERED.has(partShape.kind) ? null : cadModifierEnclosureForShape(partShape)");
   });
+  it("compares a building part's numbers with its former mesh before following them, and picks none where they do not fit", () => {
+    const body = part("const resolveEditedEdgeIds = useCallback(", "resolveEditedEdgeIdsRef.current = ");
+    const check = body.indexOf("if (numberedOnFormerArchPart(entry)) {");
+    // With the kernel, and before the numbers are given back or matched.
+    expect(body.indexOf("await getManifoldRuntime()")).toBeGreaterThan(-1);
+    expect(check).toBeGreaterThan(body.indexOf("await getManifoldRuntime()"));
+    expect(check).toBeLessThan(body.indexOf("if (!resized && !meshNumbered) return storedIds;"));
+    expect(body).toContain("prepareCadModifierForMcp(entry.before, sharpAngle, { meshNumbered, formerArchParts: true })");
+    expect(body).toContain("if (!numbersNameSameEdges(former.response.edges, before.response.edges, storedIds)) throw");
+    expect(editor).toContain("if (meshNumberedEdgeEntry(entry) || numberedOnFormerArchPart(entry)) resolvedEdgeIds = [];");
+    // Laying a treatment again and resizing never ask for it.
+    expect(part("const relaidEdgeTreatment = useCallback(", "}, [edgeTreatedShape, prepareCadModifierForMcp]);")).not.toContain("ormerArchPart");
+  });
 });
