@@ -105,6 +105,16 @@ describe("the stripes of flush faces (Discussion #2406)", () => {
     expect(spacingsBetween(result, 260, 360)).toEqual([10]);
   });
 
+  it("share one width where the triangles are thinner than the tolerance", () => {
+    // The caps of a finely made cylinder are fans of slivers, 0.024 mm wide at the rim.
+    const disc = new THREE.CylinderGeometry(10, 10, 5, 2600);
+    const at = (id: string): FlushHatchBodyInput => ({ id, meshes: [{ geometry: disc, matrixWorld: new THREE.Matrix4().makeTranslation(0, 12.5, 0) }] });
+    const withBar = at("with-bar");
+    const plate = box("plate", [-250, 0, -250], [500, 10, 500]);
+    const bodies = [plate, at("disc"), { id: "with-bar", meshes: [...withBar.meshes, ...box("bar", [50, 10, 0], [150, 5, 10]).meshes] }];
+    expect(new Set(computeFlushHatch(bodies, ["plate"]).spacings).size).toBe(1);
+  });
+
   it("are found quickly among many spots", () => {
     const plate = box("plate", [0, 0, 0], [300, 5, 300]);
     const pegs = Array.from({ length: 225 }, (_, index) => box(`peg-${index}`, [(index % 15) * 20, 5, Math.floor(index / 15) * 20], [8, 8, 8]));
