@@ -83,5 +83,10 @@ describe("Audit gp33-22: what a backup says of the custom shapes", () => {
     installMyShapesDb();
     expect(await restoreCustomShapesFromBackup(zip)).toEqual({ added: 1, skipped: 0, unlisted: [], unreadable: [] });
     expect((await listMyShapes())[0]).toMatchObject({ name: "Box", thumbnail: "" });
+    // Also from a backup an earlier version wrote, with the picture as it was.
+    installMyShapesDb();
+    const earlier = packBackup(packCustomShapesBackup([{ bytes, name: "Box", createdAt: 1_700_000_000_000, thumbnail: "http://example.com/x.png", bodyCount: 1 }], []));
+    expect(await restoreCustomShapesFromBackup(earlier)).toEqual({ added: 1, skipped: 0, unlisted: [], unreadable: [] });
+    expect((await listMyShapes())[0]).toMatchObject({ name: "Box", thumbnail: "" });
   });
 });

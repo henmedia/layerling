@@ -437,7 +437,6 @@ function manifestEntries(manifest: unknown): ManifestEntry[] {
     && typeof entry.name === "string"
     && typeof entry.createdAt === "number" && Number.isFinite(entry.createdAt)
     && typeof entry.thumbnail === "string"
-    && (entry.thumbnail === "" || entry.thumbnail.startsWith(PNG_THUMBNAIL_PREFIX))
     && typeof entry.bodyCount === "number"
     && (entry.folder === undefined || typeof entry.folder === "string"));
 }
