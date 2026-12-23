@@ -623,13 +623,16 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
         // The box's upper edge is what the lid swings and latches over: hardware reaching out past it stands in the front's
         // way, also where the box is wider further down (a rounded or leaning face) and the hardware still behind that.
         const outside = square(keep(box.trimByPlane([0, 0, 1], floor)), [0, 0, -angle]).boundingBox();
-        const edge = square(cutAt(rim), -angle).bounds().min[1];
+        const { min: [rimLeft, edge], max: [rimRight] } = square(cutAt(rim), -angle).bounds();
         const side: ShellSide = Math.abs(outX) > Math.abs(outY) ? (outX > 0 ? "right" : "left") : outY > 0 ? "back" : "front";
         // On an exact diagonal the last digit decides which of two sides the lid took this one for (`slideBoxTurn`): either
         // name may be the hinge's, and where the hinge is says whether it is over the drawer.
         const diagonal = today && Math.abs(Math.abs(outX) - Math.abs(outY)) < DIAGONAL;
         const names: ShellSide[] = diagonal ? [outX > 0 ? "right" : "left", outY > 0 ? "back" : "front"] : [side];
         const hinged = names.some((name) => options.edgeHinges?.includes(name));
+        // On a diagonal the hinge may as well be beside the drawer, and latches on the wall opposite: those stand outside the
+        // edge's own width, the knuckles of a hinge over the drawer within it.
+        const alongEdge = (left: number, right: number) => !diagonal || (left >= rimLeft - HARDWARE_TOUCH && right <= rimRight + HARDWARE_TOUCH);
         const inEdge: { min: readonly number[]; max: readonly number[] }[] = [];
         for (const piece of square(keep(lidParts.trimByPlane([0, 0, 1], floor)), [0, 0, -angle]).decompose().map((part) => keep(part))) {
           const { min, max } = piece.boundingBox();
@@ -638,7 +641,7 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
           const post = options.lidPosts && min[2] < (floor + top) / 2 && min[1] >= outside.min[1] - HARDWARE_TOUCH && (min[0] - reach.min[0] <= HARDWARE_ASIDE) !== (reach.max[0] - max[0] <= HARDWARE_ASIDE);
           if (!post && min[1] < edge - HARDWARE_TOUCH) frontTop = Math.min(frontTop, min[2] - SHELL_INSERT_ROOF_ROOM);
           // In a very shallow box the knuckles reach down past the middle: they are known by their upper end.
-          else if (hinged && min[1] < edge + HARDWARE_ASIDE && (today ? !post && max[2] > (floor + top) / 2 : min[2] > (floor + top) / 2)) inEdge.push({ min, max });
+          else if (hinged && min[1] < edge + HARDWARE_ASIDE && (today ? !post && max[2] > (floor + top) / 2 && alongEdge(min[0], max[0]) : min[2] > (floor + top) / 2)) inEdge.push({ min, max });
         }
         // A hinge in the front's own edge: its knuckles together run along that edge. Of one in the edge beside it only the
         // knuckle in the corner is near.
