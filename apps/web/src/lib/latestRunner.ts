@@ -12,6 +12,11 @@ export type LatestRunner<T> = {
   clear: () => void;
   /** What is wanted now, or null - for a round in flight to check that its result is still wanted. */
   wanted: () => T | null;
+  /**
+   * For what has to have the result: null when the last round was for `value`, else asks for one and resolves once it is
+   * over, whatever came of it - or once it is pointless to wait, because something newer is wanted or nothing any more.
+   */
+  settle: (value: T) => Promise<void> | null;
 };
 
 export function createLatestRunner<T>(
@@ -26,6 +31,15 @@ export function createLatestRunner<T>(
   let wanted: T | null = null;
   let busy = false;
   let cancelStart: (() => void) | null = null;
+  /** What the last round was for, while nothing else has been wanted since: what else is wanted may undo what it left. */
+  let settled: T | null = null;
+  let waiting: { value: T; resolve: () => void }[] = [];
+
+  const letGo = (over: (value: T) => boolean) => {
+    const free = waiting.filter(({ value }) => over(value));
+    waiting = waiting.filter(({ value }) => !over(value));
+    free.forEach(({ resolve }) => resolve());
+  };
 
   const planStart = () => {
     if (cancelStart !== null || busy || wanted === null) return;
@@ -45,22 +59,35 @@ export function createLatestRunner<T>(
       // A failed round is not retried by itself; the next request starts a new one.
     } finally {
       busy = false;
+      if (wanted !== null && same(wanted, mine)) settled = mine;
+      letGo((value) => same(value, mine));
       if (wanted !== null && !same(wanted, mine)) planStart();
     }
   };
 
+  const request = (value: T) => {
+    wanted = value;
+    if (settled !== null && !same(settled, value)) settled = null;
+    letGo((other) => !same(other, value));
+    planStart();
+  };
+
   return {
-    request(value) {
-      wanted = value;
-      planStart();
-    },
+    request,
     clear() {
       wanted = null;
+      settled = null;
+      letGo(() => true);
       if (cancelStart !== null) {
         cancelStart();
         cancelStart = null;
       }
     },
     wanted: () => wanted,
+    settle(value) {
+      if (settled !== null && same(settled, value)) return null;
+      request(value);
+      return new Promise((resolve) => waiting.push({ value, resolve }));
+    },
   };
 }

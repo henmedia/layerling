@@ -33,11 +33,18 @@ describe("Audit gp33-03: WorkplaneViewport section view and turntable guards", (
   it("turns the View cut before layerlingCaptureView draws, and waits for the cut face of the turned plane", () => {
     const captureBody = windowAfter('window.layerlingCaptureView = (face = "current") => {', "/*\n     * Ein sauberes Bild");
     expect(captureBody).toContain("const faceToCome = syncViewSectionNowRef.current();");
-    expect(captureBody).toContain("return faceToCome ? faceToCome.then(draw) : draw();");
+    expect(captureBody).toContain('return faceToCome ? faceToCome.then(() => (threeRef.current === state ? draw() : "")) : draw();');
     const syncBody = windowAfter("syncViewSectionNowRef.current = () => {", "const handleSelectSectionOrientation = useCallback(");
-    expect(syncBody).toContain("syncSectionClippingState(next);");
-    expect(syncBody).toContain("runner.request({");
-    expect(syncBody).toContain("sectionCapFrameRef.current !== next.frame");
+    expect(syncBody).toContain("syncSectionClippingState(now);");
+    // Not only when the view has turned the cut in this very moment: the face of a cut turned before may still be to come.
+    expect(syncBody).not.toMatch(/if \(!next\) return/);
+    expect(syncBody).toContain("sectionCapRunnerRef.current?.settle({");
+    expect(syncBody).toContain("SECTION_FACE_WAIT_MS");
+  });
+
+  it("takes the old cut face away when the new one cannot be made", () => {
+    const run = windowAfter("createLatestRunner<SectionCapWish>(", "sectionCapRunnerRef.current = runner;");
+    expect(run).toMatch(/\.catch\(\(error\) => \{[^}]*clearSectionCaps\(threeRef\.current\);\s+throw error;/);
   });
 
   it("follows the view by one rule in the frame and in the picture, and writes no ref from a state updater", () => {

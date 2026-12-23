@@ -4678,15 +4678,17 @@ export function WorkplaneViewport({
   type SectionCapWish = { axis: SectionPlaneAxis; offset: number; frame: SectionFrame | null; shapes: typeof shapes; cutFace: SectionCutFace };
   const sectionBodiesRef = useRef(onSectionBodies);
   sectionBodiesRef.current = onSectionBodies;
-  /** The frame of the plane the last round was cut for, whatever came of it. */
-  const sectionCapFrameRef = useRef<SectionFrame | null>(null);
   const sectionCapRunnerRef = useRef<LatestRunner<SectionCapWish> | null>(null);
   if (sectionCapRunnerRef.current === null) {
     const runner: LatestRunner<SectionCapWish> = createLatestRunner<SectionCapWish>(
       async (wish) => {
         const makeBodies = sectionBodiesRef.current;
         if (!makeBodies) return;
-        const bodies = await makeBodies(wish.axis, wish.offset, wish.frame).finally(() => { sectionCapFrameRef.current = wish.frame; });
+        const bodies = await makeBodies(wish.axis, wish.offset, wish.frame).catch((error) => {
+          // No face is better than the one of an older plane left standing in the air.
+          if (threeRef.current) clearSectionCaps(threeRef.current);
+          throw error;
+        });
         const current = threeRef.current;
         const now = runner.wanted();
         // The face of a design that has changed since, or of a section that is off, is not shown.
@@ -5275,7 +5277,8 @@ export function WorkplaneViewport({
         return state.renderer.domElement.toDataURL("image/png");
       }));
       const faceToCome = syncViewSectionNowRef.current();
-      return faceToCome ? faceToCome.then(draw) : draw();
+      // The view may have been closed while the picture waited: there is nothing to draw then.
+      return faceToCome ? faceToCome.then(() => (threeRef.current === state ? draw() : "")) : draw();
     };
     /*
      * Ein sauberes Bild der Ansicht, wie man es in einen Forenbeitrag stellt:
@@ -12131,21 +12134,24 @@ export function WorkplaneViewport({
   };
   const sectionTurnedWithViewRef = useRef(sectionTurnedWithView);
   sectionTurnedWithViewRef.current = sectionTurnedWithView;
-  // For a picture taken in the same breath as the view was turned, before the next frame. Its cut face is cut anew in
-  // the background: the picture waits for it, or the face of the old cut stood in the air.
+  // For a picture taken in the same breath as the view was turned, before the next frame. The cut face is cut anew in
+  // the background: the picture waits for it, also when the cut was turned or moved a moment before, or the face of
+  // the old cut stood in the air. No longer than the cut is wanted: switched off, or turned on again, it goes on.
   syncViewSectionNowRef.current = () => {
-    const next = layerViewOpenRef.current ? null : sectionTurnedWithViewRef.current();
-    if (!next) return null;
-    sectionSettingsRef.current = next;
-    syncSectionClippingState(next);
-    setSectionSettings(next);
-    const runner = sectionCapRunnerRef.current;
-    if (!runner || !sectionBodiesRef.current || sectionCutFaceRef.current === "open") return null;
-    runner.request({ axis: next.axis, offset: next.offset, frame: next.frame ?? null, shapes: shapesRef.current, cutFace: sectionCutFaceRef.current });
-    return (async () => {
-      const until = performance.now() + SECTION_FACE_WAIT_MS;
-      while (sectionCapFrameRef.current !== next.frame && performance.now() < until) await new Promise((resolve) => window.setTimeout(resolve, 15));
-    })();
+    if (layerViewOpenRef.current || !sectionSettingsRef.current.enabled) return null;
+    const next = sectionTurnedWithViewRef.current();
+    if (next) {
+      sectionSettingsRef.current = next;
+      setSectionSettings(next);
+    }
+    const now = sectionSettingsRef.current;
+    syncSectionClippingState(now);
+    if (!sectionBodiesRef.current || sectionCutFaceRef.current === "open") return null;
+    const face = sectionCapRunnerRef.current?.settle({ axis: now.axis, offset: now.offset, frame: now.frame ?? null, shapes: shapesRef.current, cutFace: sectionCutFaceRef.current });
+    if (!face) return null;
+    let timer = 0;
+    const longEnough = new Promise<void>((resolve) => { timer = window.setTimeout(resolve, SECTION_FACE_WAIT_MS); });
+    return Promise.race([face, longEnough]).finally(() => window.clearTimeout(timer));
   };
 
   // Choosing the workplane or the view starts across its height - parallel to the workplane, or facing the
