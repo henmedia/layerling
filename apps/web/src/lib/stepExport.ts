@@ -1,12 +1,14 @@
 import { flaredHalfExtents } from "@/lib/flaredShapeGeometry";
+import type { ManifoldToplevel } from "manifold-3d";
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
 import type { TagCable, WorkplaneShape } from "@/types/layerling";
 import { normalizeTagCable, tagCableCircle } from "@/lib/tagCable";
 import { textLetterOffset } from "@/lib/textGeometry";
-import { flushPocketShape, textBackSection, textEdgeExportPieces } from "@/lib/textFill";
+import { flushPocketShape, joinedTextEdgePiece, textBackSection, textEdgeExportPieces, textEdgePieceLetters, type TextEdgePiece } from "@/lib/textFill";
 import { textHasEdge } from "@/lib/textEdge";
 import { facetedSolid } from "@/lib/facetedSolid";
 import { loadedManifoldRuntime } from "@/lib/manifoldHandle";
+import { isKernelMemoryFault } from "@/lib/kernelFault";
 import type { CadModifierProfilePart } from "@/lib/cadModifierTypes";
 import { preservesEdgeTreatmentSize, shapeDepth, shapeHasShapeDeform, shapeWidth } from "@/lib/workplaneShapes";
 import { cadBrepTransformForShape, cadModifierPrimitiveForAnalyticShape } from "@/lib/cadBakeMetadata";
@@ -52,6 +54,8 @@ export type SkippedShape = {
   /** The technical reason, for the console and bug reports. */
   reason: string;
   code: SkipCode;
+  /** Only these letters of a text are missing; the rest of it is in the file. Where they cannot be named, how many of its pieces ("1/4"). */
+  letters?: string;
 };
 
 export type StepExportResult = {
@@ -243,7 +247,9 @@ export function shapeYawDegrees(shape: WorkplaneShape): number {
   return round && circular && !tippedAboutZ && !shapeHasShapeDeform(shape) && shapeCylinderSlice(shape) === undefined ? 0 : shape.rotation;
 }
 
-type BuildOutcome = { solid: BrepSolid; knownNonSpeckSolid?: true } | { skip: string };
+type BuildOutcome = { solid: BrepSolid; knownNonSpeckSolid?: true; missing?: MissingLetters } | { skip: string };
+/** What an otherwise built text lacks: letters the kernel could not build. */
+type MissingLetters = { letters: string; reason: string };
 
 // Builds the shape in Layerling's Y-up world frame (Y is the vertical/height
 // axis). The caller converts the whole assembly to CAD Z-up afterwards.
@@ -980,7 +986,8 @@ const EDGED_TEXT_TRIANGLE_LIMIT = 150_000;
 /**
  * A text with a rounded or chamfered letter edge (#225). The edge is a loft between stepped-in outlines, which the
  * kernel cannot make as true curves on letters (its fillet fails on most of them), so this body is deliberately faceted:
- * one solid with flat faces for each piece of the outline, a shade coarser than on screen (textEdgeExportPieces).
+ * one solid with flat faces for each piece of the outline, a shade coarser than on screen (textEdgeExportPieces). A
+ * piece that closes in no way is left out, and named (`missing`); the rest of the text goes into the file.
  */
 function buildEdgedTextBody(brep: Brep, shape: WorkplaneShape, budget: ExactExportBudget): BuildOutcome | null {
   // Where the body stands: the same letters without their edge. Null for a bevelled or deformed text, as without one.
@@ -991,25 +998,50 @@ function buildEdgedTextBody(brep: Brep, shape: WorkplaneShape, budget: ExactExpo
   const pieces = textEdgeExportPieces(runtime, shape);
   const failed = { skip: "the letter edge could not be built" };
   if (!pieces) return failed;
-  const trianglesOf = (built: typeof pieces) => built.reduce((sum, piece) => sum + piece.indices.length / 3, 0);
-  const triangles = trianglesOf(pieces);
+  const triangles = pieces.reduce((sum, piece) => sum + piece.indices.length / 3, 0);
   if (triangles > EDGED_TEXT_TRIANGLE_LIMIT) return { skip: `the letter edge takes ${triangles} triangles, more than ${EDGED_TEXT_TRIANGLE_LIMIT}` };
-  const solidOf = (built: typeof pieces) => buildPlacedBody(brep, host, (kernel) => {
-    const solids = built.map((piece) => {
-      if (performance.now() > budget.until) throw new Error("no time left in this export");
-      return facetedSolid(kernel, piece.positions, piece.indices);
+  const lost: number[] = [];
+  const body = buildPlacedBody(brep, host, (kernel) => {
+    const solids = pieces.flatMap((piece) => {
+      const solid = edgedPieceSolid(kernel, runtime, shape, piece, budget);
+      if (solid === null) lost.push(piece.part);
+      return solid === null ? [] : [solid];
     });
+    if (!solids.length) throw new Error("a letter did not close into a solid");
     return solids.length === 1 ? solids[0] : kernel.makeCompound(solids);
   }, "letter edge");
-  let body = solidOf(pieces);
-  if ("skip" in body && performance.now() <= budget.until) {
-    // A letter that does not close with the file's own steps may do so with those of the view.
-    const drawn = textEdgeExportPieces(runtime, shape, true);
-    const more = drawn ? trianglesOf(drawn) : 0;
-    if (drawn && more > triangles && more <= EDGED_TEXT_TRIANGLE_LIMIT) body = solidOf(drawn);
-  }
   if ("skip" in body) return body;
-  return cutTagLayer(brep, shape, host, body.solid, []);
+  const whole = cutTagLayer(brep, shape, host, body.solid, []);
+  if (!lost.length || "skip" in whole) return whole;
+  const letters = textEdgePieceLetters(runtime, shape, lost) || `${lost.length}/${pieces.length}`;
+  return { ...whole, missing: { letters, reason: `${lost.length} of ${pieces.length} pieces of the text could not be built: a letter did not close into a solid` } };
+}
+
+/**
+ * One piece of an edged text as a solid, or null where the kernel closes none. What does not close as it is may do so with
+ * its closest corners joined and the faces that touch themselves in triangles, or with its edge in steps, less those
+ * that are nothing but a hair.
+ */
+function edgedPieceSolid(kernel: OcctKernel, runtime: ManifoldToplevel, shape: WorkplaneShape, piece: TextEdgePiece, budget: ExactExportBudget): ShapeHandle | null {
+  const ways: (() => TextEdgePiece | null | undefined)[] = [
+    () => piece,
+    () => joinedTextEdgePiece(runtime, piece, 1e-4),
+    () => {
+      const stepped = textEdgeExportPieces(runtime, shape, { stepped: true, part: piece.part })?.[0];
+      return stepped && joinedTextEdgePiece(runtime, stepped, 3e-3);
+    },
+  ];
+  for (const [attempt, way] of ways.entries()) {
+    if (performance.now() > budget.until) throw new Error("no time left in this export");
+    const mesh = way();
+    if (!mesh) continue;
+    try {
+      return facetedSolid(kernel, mesh.positions, mesh.indices, attempt > 0);
+    } catch (error) {
+      if (isKernelMemoryFault(error)) throw error;
+    }
+  }
+  return null;
 }
 
 /** `body` less `cuts` and the tag's cable channel, which also runs through the fill of the back text. */
@@ -1125,6 +1157,11 @@ export function skipCodeFor(shape: WorkplaneShape, reason: string): SkipCode {
 
 function describe(shape: WorkplaneShape, reason: string): SkippedShape {
   return { name: shape.name, kind: shape.kind, reason, code: skipCodeFor(shape, reason) };
+}
+
+/** One entry for a text that is in the file without some of its letters. */
+function describeMissing(shape: WorkplaneShape, built: BuildOutcome): SkippedShape[] {
+  return "missing" in built && built.missing ? [{ ...describe(shape, built.missing.reason), letters: built.missing.letters }] : [];
 }
 
 /**
@@ -1518,7 +1555,7 @@ async function buildBodyAsDrawn(brep: Brep, shape: WorkplaneShape, source: StepS
     const own = await buildSourcedBody(brep, origin.part, stepSourceForShape(origin.part), budget);
     const solid = own && !("skip" in own) ? transformGroupSolid(brep, own.solid, origin.group, origin.stretch) : null;
     if (solid && budget.stretching) budget.stretching.parts += 1;
-    return solid && { solid };
+    return solid && { solid, ...(own && "missing" in own && own.missing ? { missing: own.missing } : {}) };
   };
   const differs = origin !== undefined && openedPartDiffers(origin.tube ?? origin, budget.differsCache);
   if (differs) {
@@ -1691,6 +1728,7 @@ async function collectHoles(brep: Brep, shapes: WorkplaneShape[], skipped: Skipp
       skipped.push(describe(shape, `hole ${built?.skip ?? unsupportedReason()}; cut omitted`));
       continue;
     }
+    skipped.push(...describeMissing(shape, built));
     if (sourced) {
       holes.push({ box: builtAabb(built.solid, shape), solid: built.solid, ...(!stretched && isCheapRebuildablePrimitive(shape, source) ? { rebuildShape: shape } : {}) });
       continue;
@@ -1753,6 +1791,7 @@ async function buildScope(brep: Brep, shapes: WorkplaneShape[], skipped: Skipped
       skipped.push(describe(shape, built.skip));
       continue;
     }
+    skipped.push(...describeMissing(shape, built));
     parts.push({
       solid: built.solid,
       box: builtAabb(built.solid, shape),

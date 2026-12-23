@@ -1210,6 +1210,18 @@ export function textGlyphShapes(shape: WorkplaneShape): { glyphs: TextGlyphShape
   return glyphs.length ? { glyphs, curveSegments } : null;
 }
 
+/**
+ * The character each of textGlyphShapes' outlines belongs to, with its place in the text (an "i" has two outlines). Null
+ * for a plate, which has no letters. A logo's outlines come after the letters' and are not in the list.
+ */
+export function textGlyphCharacters(shape: WorkplaneShape): { char: string; index: number }[] | null {
+  if (textTakesPlate(shape) || shape.textLogo?.draw === "only") return null;
+  const font = textFont(shape.font ?? "Multilanguage");
+  const lines = shape.textCurved ? null : textTwoLinesOf(shape);
+  const text = lines ? lines.map((line) => displayTextOf({ text: line, font: shape.font })).join("") : displayTextOf(shape);
+  return [...text].flatMap((char, index) => (char.trim() ? font.generateShapes(char, LAYOUT_SIZE).map(() => ({ char, index })) : []));
+}
+
 export function createTextGeometry(shape: WorkplaneShape): THREE.BufferGeometry {
   if (shape.textCurved) {
     const curved = buildCurvedText(shape);

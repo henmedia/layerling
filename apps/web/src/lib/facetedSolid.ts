@@ -14,8 +14,11 @@ type Point = [number, number, number];
  * A face for every flat patch of the mesh, each connected part sewn into a solid of its own (a thin stroke may be cut
  * apart by its edge). One solid, or a compound of them. Throws what the kernel throws, and where a part does not close
  * into a sound solid, so none is ever left out or left open.
+ *
+ * `careful` is for a mesh that did not close without it: a flat patch whose one face the kernel does not hold for sound
+ * (a rim that touches itself) then keeps its triangles, and the solid must have the volume of the mesh.
  */
-export function facetedSolid(kernel: OcctKernel, positions: ArrayLike<number>, indices: ArrayLike<number>): ShapeHandle {
+export function facetedSolid(kernel: OcctKernel, positions: ArrayLike<number>, indices: ArrayLike<number>, careful = false): ShapeHandle {
   const at = (vertex: number): Point => [positions[vertex * 3], positions[vertex * 3 + 1], positions[vertex * 3 + 2]];
   const triangles: { corners: [number, number, number]; normal: Point; offset: number }[] = [];
   for (let index = 0; index + 2 < indices.length; index += 3) {
@@ -44,6 +47,11 @@ export function facetedSolid(kernel: OcctKernel, positions: ArrayLike<number>, i
     const [x, y, z] = at(vertex);
     return { x, y, z };
   };
+  const volumeOf = (root: number) => triangles.reduce((sum, { corners }, triangle) => {
+    if (part(triangle) !== root) return sum;
+    const [a, b, c] = corners.map(at);
+    return sum + (a[0] * (b[1] * c[2] - b[2] * c[1]) + a[1] * (b[2] * c[0] - b[0] * c[2]) + a[2] * (b[0] * c[1] - b[1] * c[0])) / 6;
+  }, 0);
   return withSolidHandles(kernel, (own) => {
     const parts = new Map<number, ShapeHandle[]>();
     const wire = (loop: number[]) => own(kernel.makeWire(loop.map((from, k) => own(kernel.makeLineEdge(point(from), point(loop[(k + 1) % loop.length]))))));
@@ -115,6 +123,7 @@ export function facetedSolid(kernel: OcctKernel, positions: ArrayLike<number>, i
           const face = own(kernel.makeFace(wire(outlines[0])));
           const holes = loops.filter((loop) => loop !== outlines[0]).map(wire);
           merged = holes.length ? own(kernel.addHolesInFace(face, holes)) : face;
+          if (careful && !kernel.isValid(merged)) merged = null;
         } catch (error) {
           if (isKernelMemoryFault(error)) throw error;
           // Not flat enough for the kernel: the patch keeps its triangles.
@@ -123,9 +132,11 @@ export function facetedSolid(kernel: OcctKernel, positions: ArrayLike<number>, i
       if (merged !== null) faces.push(merged);
       else for (const member of members) faces.push(own(kernel.makeFace(wire(triangles[member].corners))));
     }
-    const solids = [...parts.values()].map((faces) => {
+    const solids = [...parts].map(([root, faces]) => {
       const solid = own(kernel.sewAndSolidify(faces, 1e-6));
-      if (kernel.getShapeType(solid) !== "solid" || !kernel.isValid(solid) || !(kernel.getVolume(solid) > 0)) throw new Error("a letter did not close into a solid");
+      if (kernel.getShapeType(solid) !== "solid" || !kernel.isValid(solid)) throw new Error("a letter did not close into a solid");
+      const volume = kernel.getVolume(solid);
+      if (!(volume > 0) || (careful && Math.abs(volume - volumeOf(root)) > volume * 1e-3)) throw new Error("a letter did not close into a solid");
       return solid;
     });
     if (solids.length === 0) throw new Error("a letter did not close into a solid");

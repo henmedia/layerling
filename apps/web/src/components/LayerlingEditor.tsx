@@ -27748,7 +27748,7 @@ export function LayerlingEditor({
             fileName: projectExportFileName(fileBase, "step"),
             bytes: stepBytes.length,
             bodies: step.exportedCount,
-            skipped: step.skipped.map((entry) => ({ name: entry.name, kind: entry.kind, reason: entry.code })),
+            skipped: step.skipped.map((entry) => ({ name: entry.name, kind: entry.kind, reason: entry.code, ...(entry.letters ? { letters: entry.letters } : {}) })),
             base64: btoa(stepBinary),
           };
         }
@@ -28797,7 +28797,8 @@ export function LayerlingEditor({
       const named = skipped.slice(0, 3).map((entry) => {
         const matched = sourceShapes.find((shape) => shape.name === entry.name && shape.kind === entry.kind);
         const name = matched ? displayShapeName(matched) : displayShapeName({ name: entry.name, kind: entry.kind as WorkplaneShape["kind"] });
-        return t("status.exportStepSkippedItem", { name, reason: t(`status.exportStepSkip.${entry.code}`) });
+        // Of a text only some letters: "Sign: M", as the rest of it is in the file.
+        return t("status.exportStepSkippedItem", { name: entry.letters ? `${name}: ${entry.letters}` : name, reason: t(`status.exportStepSkip.${entry.code}`) });
       });
       const more = skipped.length > 3 ? t("status.exportStepSkippedMore", { count: skipped.length - 3 }) : "";
       const skipNote = skipped.length === 0 ? "" : t("status.exportStepSkippedList", { list: named.join(", ") + more });

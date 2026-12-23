@@ -10,7 +10,7 @@ import { maxTextEdgeSize, normalizeTextEdge, textEdgeProfile, textEdgeSide, text
 import { loftedTextEdge } from "@/lib/textEdgeLoft";
 import { loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import { normalizeSketchStroke, strokeRegion, type Keep } from "@/lib/sketchStroke";
-import { createTextGeometry, freeKeyringStrip, keyringBandCenter, keyringEarRadius, textFillExtent, textGlyphShapes, textKeyringCenters, textKeyringsOf, textLetterBox, textLetterOffset, textTakesPlate } from "@/lib/textGeometry";
+import { createTextGeometry, freeKeyringStrip, keyringBandCenter, keyringEarRadius, textFillExtent, textGlyphCharacters, textGlyphShapes, textKeyringCenters, textKeyringsOf, textLetterBox, textLetterOffset, textTakesPlate } from "@/lib/textGeometry";
 import { customFontRevision } from "@/lib/textFonts";
 import type { TextEdge, TextKeyringSide, WorkplaneShape } from "@/types/layerling";
 
@@ -775,18 +775,28 @@ const insetsShallowFirst = (profile: readonly { inset: number }[]) => [...new Se
 
 /** How far the outlines of an edged text are simplified for the STEP file, in mm: a fraction of a print line. */
 const EDGE_EXPORT_TOLERANCE = 0.02;
+/**
+ * Points of a stepped-in outline narrower than twice this are taken off for the STEP file, in mm: where a stroke runs
+ * out the outline goes out and comes back on the same line, or meets itself in one point, and the 3D kernel makes no
+ * sound face of what is round it (the "M" of "Max" in Stencil with 1 mm: the word was left out of the file).
+ */
+const EDGE_EXPORT_HAIR = 0.002;
 /** How far a letter's volume in the STEP file may be from the drawn one's where its edge has fewer steps there. */
 const EDGE_EXPORT_VOLUME = 0.0025;
 /** The steps an edge that reaches this far has in the STEP file. */
 const exportEdgeSteps = (edge: TextEdge, reach: number) => Math.min(5, Math.max(2, Math.ceil(reach / (edge.kind === "chamfer" ? 0.25 : 0.18))));
 
+/** A piece of an edged text as a closed mesh; `part` is its place among the pieces of the text's outline. */
+export type TextEdgePiece = { positions: number[]; indices: number[]; part: number };
+
 /**
  * A text with a rounded or chamfered letter edge as the STEP file gets it (stepExport): one closed mesh for each piece
  * of its outline, built like the drawn one but with fewer, longer facets, as every facet becomes a face of the file.
- * A piece whose outlines the loft cannot follow is built in steps alone, not the whole word: in fewer than drawn, or
- * with `drawnSteps` in as many. Null when nothing is left.
+ * A piece whose outlines the loft cannot follow is built in steps alone, not the whole word, in fewer than drawn.
+ * With `stepped` every piece is, and a step narrower than a hair is left off; with `part` only that piece is built.
+ * Null when nothing is left.
  */
-export function textEdgeExportPieces(runtime: ManifoldToplevel, shape: WorkplaneShape, drawnSteps = false): { positions: number[]; indices: number[] }[] | null {
+export function textEdgeExportPieces(runtime: ManifoldToplevel, shape: WorkplaneShape, { stepped = false, part }: { stepped?: boolean; part?: number } = {}): TextEdgePiece[] | null {
   const edge = normalizeTextEdge(shape.textEdge);
   if (!edge || shape.height <= 0) return null;
   const made: { delete: () => void }[] = [];
@@ -799,8 +809,9 @@ export function textEdgeExportPieces(runtime: ManifoldToplevel, shape: Workplane
     if (!region) return null;
     const size = builtEdgeSize(edge, shape.height);
     const fewSteps = exportEdgeSteps(edge, size);
-    const pieces: { positions: number[]; indices: number[] }[] = [];
-    for (const piece of region.decompose().map(keep)) {
+    const pieces: TextEdgePiece[] = [];
+    for (const [index, piece] of region.decompose().map(keep).entries()) {
+      if (part !== undefined && index !== part) continue;
       const simplified = keep(piece.simplify(Math.min(EDGE_EXPORT_TOLERANCE, size / 10)));
       const outline = simplified.area() > 1e-9 ? simplified : piece;
       const sectionAt = insetSections(outline, keep as Keep, 12);
@@ -818,7 +829,7 @@ export function textEdgeExportPieces(runtime: ManifoldToplevel, shape: Workplane
         if (insetsShallowFirst(profile).some((inset) => !ringsAt(inset))) return null;
         return loftedTextEdge(profile.map((point) => ringsAt(point.inset)!), profile.map((point) => point.height));
       };
-      const skin = edge.kind === "chamfer"
+      const skin = stepped ? null : edge.kind === "chamfer"
         ? skinOf(1) ?? (sectionAt(size) ? skinOf(fewSteps) : null)
         : skinOf(fewSteps);
       let mesh = skin;
@@ -829,16 +840,65 @@ export function textEdgeExportPieces(runtime: ManifoldToplevel, shape: Workplane
         if (!geometryIsSolid(runtime, indexed)) mesh = null;
         indexed.dispose();
       }
-      if (!mesh) {
-        const slabs = soundEdgeSlabs(drawnEdgeSlabs(edge, size, shape.height));
-        mesh = drawnSteps ? textEdgeSlabMesh(runtime, keep, slabs, sectionAt) : exportEdgeSlabMesh(runtime, keep, slabs, edge, size, sectionAt);
-      }
+      mesh ??= exportEdgeSlabMesh(runtime, keep, soundEdgeSlabs(drawnEdgeSlabs(edge, size, shape.height)), edge, size, sectionAt, stepped);
       // A crumb thinner than the first step of its edge: the drawn text has none there either.
-      if (mesh) pieces.push(mesh);
+      if (mesh) pieces.push({ ...mesh, part: index });
     }
     return pieces.length ? pieces : null;
   } finally {
     new Set(made).forEach((item) => item.delete());
+  }
+}
+
+/** The same piece with the corners joined that lie closer than `tolerance`: edges too short are none to the CAD kernel. Null when it is no closed mesh. */
+export function joinedTextEdgePiece(runtime: ManifoldToplevel, piece: TextEdgePiece, tolerance: number): TextEdgePiece | null {
+  const made: { delete: () => void }[] = [];
+  try {
+    const source = new runtime.Manifold(new runtime.Mesh({ numProp: 3, vertProperties: Float32Array.from(piece.positions), triVerts: Uint32Array.from(piece.indices) }));
+    made.push(source);
+    const joined = source.simplify(tolerance);
+    made.push(joined);
+    const mesh = manifoldTriangles(joined);
+    return mesh && { ...mesh, part: piece.part };
+  } catch {
+    return null;
+  } finally {
+    made.forEach((item) => item.delete());
+  }
+}
+
+/** The letters that reach into these pieces of a text's outline (TextEdgePiece.part), in reading order; "" where they are none, as in a plate or a logo. */
+export function textEdgePieceLetters(runtime: ManifoldToplevel, shape: WorkplaneShape, parts: readonly number[]): string {
+  const chars = textGlyphCharacters(shape);
+  const glyphs = textGlyphShapes(shape);
+  const made: CrossSection[] = [];
+  const keep: Keep = (section) => {
+    made.push(section);
+    return section;
+  };
+  try {
+    const region = chars && glyphs && textBodyRegion(runtime, keep, shape);
+    if (!region || (!shape.textLogo && chars.length !== glyphs.glyphs.length)) return "";
+    const all = region.decompose().map(keep);
+    const outlines = chars.flatMap(({ char, index }, at) => {
+      const { glyph, map } = glyphs.glyphs[at];
+      const ring = glyph.extractPoints(glyphs.curveSegments).shape.map(map).map((point) => [point.x, point.z] as [number, number]);
+      return ring.length >= 3 ? [{ char, index, outline: keep(new runtime.CrossSection([ring], "EvenOdd")) }] : [];
+    });
+    const found = new Map<number, string>();
+    for (const part of parts) {
+      // A line round the letters only touches them: then those that come within a twentieth of a millimetre.
+      for (const reach of [0, 0.05]) {
+        const inIt = outlines.filter(({ outline }) => keep((reach ? keep(outline.offset(reach, "Round", 2, 12)) : outline).intersect(all[part])).area() > 1e-6);
+        inIt.forEach(({ index, char }) => found.set(index, char));
+        if (inIt.length) break;
+      }
+    }
+    return [...found].sort(([a], [b]) => a - b).map(([, char]) => char).join("");
+  } catch {
+    return "";
+  } finally {
+    new Set(made).forEach((section) => section.delete());
   }
 }
 
@@ -969,25 +1029,31 @@ function soundEdgeSlabs(slabs: EdgeSlab[]): EdgeSlab[] {
  * each stretch of the outline (a word with an edge on both ends came to 25 to 90 MB). Three things stay as drawn: the
  * straight wall, how high and how low the letters reach, and the outline at the narrow end. Every other slab stands
  * in as far as it takes for the letters to keep their volume; where that does not come out to EDGE_EXPORT_VOLUME,
- * more slabs are made, up to the drawn ones.
+ * more slabs are made, up to the drawn ones. A slab that is nothing but a hair (EDGE_EXPORT_HAIR) goes with `dropHairs`:
+ * the letter then ends a step lower, and closes where it did not.
  */
-function exportEdgeSlabMesh(runtime: ManifoldToplevel, keep: <T extends { delete: () => void }>(item: T) => T, drawn: EdgeSlab[], edge: TextEdge, size: number, sectionAt: (inset: number) => CrossSection | null) {
+function exportEdgeSlabMesh(runtime: ManifoldToplevel, keep: <T extends { delete: () => void }>(item: T) => T, drawn: EdgeSlab[], edge: TextEdge, size: number, sectionAt: (inset: number) => CrossSection | null, dropHairs: boolean) {
   insetsShallowFirst(drawn).forEach(sectionAt);
   const area = (inset: number) => sectionAt(inset)?.area() ?? 0;
   const standing = drawn.filter((slab) => area(slab.inset) > 0);
   const volume = standing.reduce((sum, slab) => sum + area(slab.inset) * (slab.to - slab.from), 0);
   const widest = Math.min(...standing.map((slab) => slab.inset));
-  // Stepping in leaves more points on a curve than it needs. The widest outline has been simplified before.
-  const plainer = new Map<number, CrossSection | null>();
-  const plainAt = (inset: number) => {
-    if (inset <= widest) return sectionAt(inset);
-    if (!plainer.has(inset)) {
-      const section = sectionAt(inset);
-      const plain = section && keep(section.simplify(Math.min(EDGE_EXPORT_TOLERANCE / 2, inset / 3)));
-      plainer.set(inset, plain && plain.area() > 1e-9 ? plain : section);
-    }
-    return plainer.get(inset) ?? null;
+  /** The outlines without hairs, and with `plain` without the points a curve does not need: stepping in leaves both. */
+  const outlines = (plain: boolean) => {
+    const made = new Map<number, CrossSection | null>();
+    return (inset: number) => {
+      if (!made.has(inset)) {
+        const section = sectionAt(inset);
+        // The widest outline has been simplified before.
+        const fewer = section && plain && inset > widest ? keep(section.simplify(Math.min(EDGE_EXPORT_TOLERANCE / 2, inset / 3))) : section;
+        // The last simplifying joins points that fell together.
+        const hairless = fewer && keep(keep(keep(fewer.offset(-EDGE_EXPORT_HAIR, "Miter", 10)).offset(EDGE_EXPORT_HAIR, "Miter", 10)).simplify(1e-4));
+        made.set(inset, hairless && hairless.area() > 1e-9 ? hairless : dropHairs ? null : section);
+      }
+      return made.get(inset) ?? null;
+    };
   };
+  const plainAt = outlines(true);
   const wall = standing.filter((slab) => slab.end === 0);
   // Each end's slabs from the wall outwards. With no wall the first is the letters' full width and stays as it is.
   const ends = ([-1, 1] as const).map((end) => {
@@ -1011,16 +1077,22 @@ function exportEdgeSlabMesh(runtime: ManifoldToplevel, keep: <T extends { delete
     }
     return [...slabs.slice(0, first), ...groups];
   };
+  /** The body of these slabs, or null where it is not the letters': a hair can cost the 3D kernel most of a letter, too. */
+  const built = (slabs: EdgeSlab[], outlineAt: (inset: number) => CrossSection | null) => {
+    const holds = slabs.reduce((sum, slab) => sum + (outlineAt(slab.inset)?.area() ?? 0) * (slab.to - slab.from), 0);
+    if (Math.abs(holds - volume) > volume * EDGE_EXPORT_VOLUME) return null;
+    const mesh = textEdgeSlabMesh(runtime, keep, slabs, outlineAt);
+    return mesh && Math.abs(triangleVolume(mesh) - holds) <= holds * 1e-3 ? mesh : null;
+  };
   const longest = Math.max(...ends.map((slabs) => slabs.length));
   // As many steps as a smooth edge of this height has in the file, where the letters run out before its end as well.
   const drawnSteps = Math.max(...[-1, 1].map((end) => drawn.filter((slab) => slab.end === end).length));
   for (let count = exportEdgeSteps(edge, (size * longest) / drawnSteps); count < longest; count += 1) {
     const [bottom, top] = ends.map((slabs) => merged(slabs, count));
-    const slabs = [...[...bottom].reverse(), ...wall, ...top];
-    const built = slabs.reduce((sum, slab) => sum + (plainAt(slab.inset)?.area() ?? 0) * (slab.to - slab.from), 0);
-    if (Math.abs(built - volume) <= volume * EDGE_EXPORT_VOLUME) return textEdgeSlabMesh(runtime, keep, slabs, plainAt);
+    const mesh = built([...[...bottom].reverse(), ...wall, ...top], plainAt);
+    if (mesh) return mesh;
   }
-  return textEdgeSlabMesh(runtime, keep, drawn, sectionAt);
+  return built(drawn, plainAt) ?? built(drawn, outlines(false)) ?? textEdgeSlabMesh(runtime, keep, drawn, sectionAt);
 }
 
 /** The inset between the first and the last of `insets` where the letters have `wanted` area, read off between the known ones and to a thousandth of a millimetre. */
@@ -1062,7 +1134,21 @@ function textEdgeSlabMesh(
     if (footprint) slabs.push(slab(footprint, from, to));
   }
   if (!slabs.length) return null;
-  const body = keep(keep(runtime.Manifold.union(slabs)).rotate([90, 0, 0]));
+  return manifoldTriangles(keep(keep(runtime.Manifold.union(slabs)).rotate([90, 0, 0])));
+}
+
+/** The volume within a closed mesh. */
+function triangleVolume({ positions: p, indices }: { positions: number[]; indices: number[] }) {
+  let volume = 0;
+  for (let at = 0; at + 2 < indices.length; at += 3) {
+    const [a, b, c] = [indices[at] * 3, indices[at + 1] * 3, indices[at + 2] * 3];
+    volume += (p[a] * (p[b + 1] * p[c + 2] - p[b + 2] * p[c + 1]) + p[a + 1] * (p[b + 2] * p[c] - p[b] * p[c + 2]) + p[a + 2] * (p[b] * p[c + 1] - p[b + 1] * p[c])) / 6;
+  }
+  return volume;
+}
+
+/** The triangles of a body of the 3D kernel, or null when it is empty. */
+function manifoldTriangles(body: InstanceType<ManifoldToplevel["Manifold"]>): { positions: number[]; indices: number[] } | null {
   const mesh = body.getMesh();
   if (mesh.triVerts.length < 9) return null;
   const positions: number[] = [];
