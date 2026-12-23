@@ -6,6 +6,26 @@
       "da": "Tekst"
     },
     "title": {
+      "en": "Braille: paste ASCII braille (BRF)",
+      "de": "Braille: ASCII-Braille (BRF) einfügen",
+      "da": "Punktskrift: indsæt ASCII-punktskrift (BRF)"
+    },
+    "body": {
+      "en": "The Braille shape's Grade list has a new choice, ASCII braille (BRF): text that a braille translation program or a braille font has already turned into braille goes in cell by cell and is not translated a second time.",
+      "de": "Die Liste Schriftgrad der Braille-Form hat eine neue Wahl, ASCII-Braille (BRF): Text, den ein Braille-Übersetzungsprogramm oder eine Braille-Schriftart schon in Braille umgesetzt hat, wird Zelle für Zelle übernommen und nicht ein zweites Mal übersetzt.",
+      "da": "Punktskriftformens liste Grad har fået et nyt valg, ASCII-punktskrift (BRF): tekst, som et oversættelsesprogram eller en punktskrifttype allerede har sat om til punktskrift, overtages celle for celle og oversættes ikke en gang til."
+    },
+    "guide": {
+      "chapter": "text"
+    }
+  },
+  {
+    "topic": {
+      "en": "Text",
+      "de": "Text",
+      "da": "Tekst"
+    },
+    "title": {
       "en": "Cable channel on the name tag",
       "de": "Kabelkanal am Namensschild",
       "da": "Kabelkanal på navneskiltet"

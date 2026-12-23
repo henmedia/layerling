@@ -3059,7 +3059,7 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
       if (key === "brailleText") {
         if (typeof value !== "string") throw new Error(`${label}.brailleText must be a string`);
       } else if (key === "brailleGrade") {
-        if (value !== "grade1" && value !== "grade2") throw new Error(`${label}.brailleGrade must be "grade1" or "grade2"`);
+        if (value !== "grade1" && value !== "grade2" && value !== "ascii") throw new Error(`${label}.brailleGrade must be "grade1", "grade2" or "ascii"`);
       } else if (key === "brailleCells") {
         if (typeof value !== "string" || !isValidBrailleCells(value)) {
           throw new Error(`${label}.brailleCells must be a string of 6-dot Unicode braille cells`);

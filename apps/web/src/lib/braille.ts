@@ -5,14 +5,15 @@
  * Reading direction runs left to right along +X; lines run top to bottom along +Z (tops towards -Z, matching textBlock).
  * Domes are spherical caps with base diameter `brailleDotDiameter` and height `brailleDotHeight`:
  * sphere radius R = (r² + h²) / (2h). Standing on the plate (y = braillePlateThickness) or directly on y = 0 when plate is off.
- * Unicode 6-dot Braille patterns (U+2800..U+283F) are accepted directly in both grades; 8-dot patterns (U+2840..U+28FF) are skipped.
+ * Unicode 6-dot Braille patterns (U+2800..U+283F) are accepted directly in every mode; 8-dot patterns (U+2840..U+28FF) are skipped.
+ * The third mode, "ascii", takes text that is already braille in North American ASCII braille (BRF) and translates nothing.
  */
 
 export type BrailleDotNumber = 1 | 2 | 3 | 4 | 5 | 6;
 export type BrailleCell = readonly BrailleDotNumber[];
-export type BrailleGrade = "grade1" | "grade2";
+export type BrailleGrade = "grade1" | "grade2" | "ascii";
 
-export const BRAILLE_GRADES: readonly BrailleGrade[] = ["grade1", "grade2"];
+export const BRAILLE_GRADES: readonly BrailleGrade[] = ["grade1", "grade2", "ascii"];
 
 /** ISO 17049 nominal values (mm). */
 export const BRAILLE_ISO_DEFAULTS = {
@@ -229,7 +230,7 @@ export function normalizeBrailleText(value: unknown): string {
 }
 
 export function normalizeBrailleGrade(value: unknown): BrailleGrade {
-  return value === "grade2" ? "grade2" : "grade1";
+  return value === "grade2" || value === "ascii" ? value : "grade1";
 }
 
 export function normalizeBrailleCells(value: unknown): string | undefined {
@@ -667,6 +668,43 @@ function encodeGrade1Segment(cleanLine: string, cells: BrailleCell[]): void {
 }
 
 /**
+ * North American ASCII braille (BRF): the character at index n stands for the cell whose dots are the bits of n
+ * (dot 1 = 1, dot 2 = 2, dot 3 = 4, dot 4 = 8, dot 5 = 16, dot 6 = 32).
+ */
+const ASCII_BRAILLE = " A1B'K2L@CIF/MSP\"E3H9O6R^DJG>NTQ,*5<-U8V.%[$+X!&;:4\\0Z7(_?W]#Y)=";
+
+/** Quotes that a word processor puts in place of the typed ' and " of ASCII braille. */
+const ASCII_BRAILLE_QUOTES: Readonly<Record<string, string>> = { "\u2018": "'", "\u2019": "'", "\u201C": "\"", "\u201D": "\"" };
+
+/** The cell one character of ASCII braille stands for, or null. Lower case and `{|}~ count as their upper-case partners. */
+function asciiBrailleCell(ch: string): BrailleCell | null {
+  const plain = ASCII_BRAILLE_QUOTES[ch] ?? ch;
+  let code = plain.charCodeAt(0);
+  if (code >= 0x60 && code <= 0x7e) code -= 0x20;
+  if (code < 0x20 || code > 0x5f) return null;
+  const mask = ASCII_BRAILLE.indexOf(String.fromCharCode(code));
+  return ([1, 2, 3, 4, 5, 6] as const).filter((dot) => mask & (1 << (dot - 1)));
+}
+
+/** Reads multi-line ASCII braille (BRF) or Unicode 6-dot braille cell by cell; other characters are reported in `skipped`. */
+export function encodeAsciiBraille(text: string): BrailleEncoded {
+  const skipped: string[] = [];
+  const lines = text
+    .replace(/\r\n?/g, "\n")
+    .split("\n")
+    .map((rawLine) => {
+      const cells: BrailleCell[] = [];
+      for (const ch of rawLine) {
+        const cell = isUnicodeBraille6(ch) ? unicodeBrailleToCell(ch) : asciiBrailleCell(ch);
+        if (cell) cells.push(cell);
+        else if (!skipped.includes(ch)) skipped.push(ch);
+      }
+      return cells;
+    });
+  return { lines, skipped };
+}
+
+/**
  * Encodes multi-line text into Grade 1 English braille cells.
  * Direct 6-dot Unicode Braille patterns (U+2800..U+283F) are placed verbatim; 8-dot patterns (U+2840..U+28FF)
  * and other unknown characters are omitted and reported in `skipped`.
@@ -757,6 +795,8 @@ export function brailleLayout(fields?: BrailleFields | null): BrailleLayout {
     } else {
       encoded = encodeBraille(settings.brailleText);
     }
+  } else if (settings.brailleGrade === "ascii") {
+    encoded = encodeAsciiBraille(settings.brailleText);
   } else {
     encoded = encodeBraille(settings.brailleText);
   }

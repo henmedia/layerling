@@ -514,7 +514,7 @@ export type ShapeCustomization = {
   brickArm?: number;
   /** Grade 1 & Grade 2 (UEB) English Braille (ISO 17049, lib/braille.ts): text, grade, dot/cell/line geometry, optional backing plate. */
   brailleText?: string;
-  brailleGrade?: "grade1" | "grade2";
+  brailleGrade?: "grade1" | "grade2" | "ascii";
   brailleDotDiameter?: number;
   brailleDotHeight?: number;
   brailleDotSpacing?: number;
@@ -2111,7 +2111,7 @@ export type WorkplaneShape = {
   brickV2?: true;
   /** Grade 1 & Grade 2 (UEB) English Braille (ISO 17049, lib/braille.ts): text, grade, stored Grade 2 cells, dot/cell/line geometry, optional backing plate. */
   brailleText?: string;
-  brailleGrade?: "grade1" | "grade2";
+  brailleGrade?: "grade1" | "grade2" | "ascii";
   brailleCells?: string;
   brailleDotDiameter?: number;
   brailleDotHeight?: number;

@@ -3881,7 +3881,7 @@ function getShapePropertiesWithAppLimits(
         multiline: true,
         rows: 3,
         maxLength: BRAILLE_MAX_TEXT_LENGTH,
-        hint: `${t("braille.textHint")} ${summary}`,
+        hint: `${t(settings.brailleGrade === "ascii" ? "braille.asciiHint" : "braille.textHint")} ${summary}`,
         showHint: true,
         warning: skippedWarning,
         onChange: (value) => {
@@ -3897,7 +3897,7 @@ function getShapePropertiesWithAppLimits(
         value: settings.brailleGrade,
         options: BRAILLE_GRADES.map((grade) => ({
           value: grade,
-          label: t(grade === "grade2" ? "braille.grade2" : "braille.grade1"),
+          label: t(grade === "grade2" ? "braille.grade2" : grade === "ascii" ? "braille.gradeAscii" : "braille.grade1"),
         })),
         hint: t("braille.gradeHint"),
         warning: view.brailleGradeError ?? undefined,
@@ -9755,7 +9755,7 @@ export function ShapeInspector({
     setBrailleGradeError(null);
     if (nextGrade !== "grade2") {
       braillePendingGradeRef.current = null;
-      brailleOnUpdateRef.current(brailleSettingsPatch(current, { ...change, brailleGrade: "grade1", brailleCells: undefined }));
+      brailleOnUpdateRef.current(brailleSettingsPatch(current, { ...change, brailleGrade: nextGrade, brailleCells: undefined }));
       return;
     }
     const sync = translateBrailleGrade2Sync(nextText);
