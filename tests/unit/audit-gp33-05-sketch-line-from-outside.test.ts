@@ -110,6 +110,12 @@ function sketchWith(more: Record<string, unknown> = {}) {
       at("pointermove", ...to, { button: -1, buttons: 4 });
       at("pointerup", ...to, { button: 1, buttons: 0 });
     },
+    /** The middle button down without a move, and what happens meanwhile. */
+    hold: (x: number, y: number, meanwhile: () => void) => {
+      at("pointerdown", x, y, { button: 1, buttons: 4 });
+      meanwhile();
+      at("pointerup", x, y, { button: 1, buttons: 0 });
+    },
     wheel: (x: number, y: number, deltaY: number, times = 1) => {
       for (let index = 0; index < times; index += 1) act(() => {
         svg.dispatchEvent(new WheelEvent("wheel", { bubbles: true, cancelable: true, clientX: x, clientY: y, deltaY }));
@@ -244,11 +250,12 @@ describe("a sketch line begun, seen from outside the wheel (audit gp33-05)", () 
       if (!stepped) sketch.wheel(600, 400, 100);
       return stepped;
     };
-    // An English Mac writes "Ω" there.
+    // An English Mac writes "Ω" there, a Polish one "ż".
     expect(steps({ key: "Ω", code: "KeyZ", altKey: true })).toBe(true);
+    expect(steps({ key: "ż", code: "KeyZ", altKey: true })).toBe(true);
     // On a German one Z lies where English has Y; known once it was pressed on its own.
     expect(steps({ key: "z", code: "KeyY" })).toBe(true);
-    expect(steps({ key: "‡", code: "KeyY", altKey: true })).toBe(true);
+    expect(steps({ key: "Ω", code: "KeyY", altKey: true })).toBe(true);
     expect(steps({ key: "¥", code: "KeyZ", altKey: true })).toBe(false);
     // Another letter on that key is that letter.
     expect(steps({ key: "y", code: "KeyY", altKey: true })).toBe(false);
@@ -270,6 +277,37 @@ describe("a sketch line begun, seen from outside the wheel (audit gp33-05)", () 
     expect(Math.abs(shown - before)).toBeGreaterThan(1);
     sketch.press(60, 300);
     expect(sketch.onAddPrimitive.mock.calls[0][1].x).toBeCloseTo(shown, 0);
+  });
+
+  it("shows where a click goes after an undo with the arrow keys' cursor out, and after one while the view is held", () => {
+    const two: SketchProfile = { points: [...started.points, { id: "p1", x: 20, z: 30, mode: "corner" }], segments: [{ id: "s", startId: "p0", endId: "p1", kind: "line" }] } as SketchProfile;
+    const sketch = sketchWith({ profile: two, activePointId: "p1" });
+    sketch.move(600, 300);
+    const free = sketch.end();
+    sketch.key("keydown", { key: "ArrowRight", code: "ArrowRight" });
+    expect(sketch.end().x).toBeGreaterThan(free.x);
+    // The editor's undo leaves no point active.
+    sketch.change({ profile: started, activePointId: null });
+    const shown = sketch.end();
+    sketch.press(600, 300);
+    expect(sketch.onPlanePoint.mock.calls[0][0]).toEqual(shown);
+
+    sketch.change({ profile: two, activePointId: "p1" });
+    sketch.move(601, 300);
+    sketch.key("keydown", { key: "x", code: "KeyX" });
+    sketch.hold(601, 300, () => sketch.change({ profile: started, activePointId: null }));
+    const held = sketch.end();
+    sketch.press(601, 300);
+    expect(sketch.onPlanePoint.mock.calls[1][0]).toEqual(held);
+  });
+
+  it("keeps a typed length's direction set with the arrow keys", () => {
+    const sketch = sketchWith();
+    sketch.move(600, 300);
+    sketch.key("keydown", { key: "ArrowDown", code: "ArrowDown" });
+    const aimed = sketch.end();
+    sketch.key("keydown", { key: "5", code: "Digit5" });
+    expect(sketch.end()).toEqual(aimed);
   });
 
   it("does not jump off a point just placed", () => {

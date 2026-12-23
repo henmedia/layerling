@@ -2260,10 +2260,9 @@ export function SketchWorkspace({
         if (event.key === "Meta" || pressedKey(event) === "z" || (event.code && event.code === zCodeRef.current)) zHeldRef.current = false;
         return;
       }
-      const key = pressedKey(event);
-      // Option held first, the Mac writes another sign for Z too: its key's place counts, once pressed on its own the
-      // place it has on this keyboard.
-      if (key !== "z" && !(event.altKey && !/^[a-z]$/.test(key) && event.code === (zCodeRef.current || "KeyZ"))) return;
+      // Option held first, the Mac writes another sign for Z too ("Ω", which pressedKey takes for a Greek keyboard's): its
+      // key's place counts, once pressed on its own the place it has on this keyboard.
+      if (pressedKey(event) !== "z" && !(event.altKey && !/^[a-z]$/i.test(event.key) && event.code === (zCodeRef.current || "KeyZ"))) return;
       if (event.ctrlKey || event.metaKey || event.isComposing || event.keyCode === 229 || isTypingTarget(event.target)) return;
       zHeldRef.current = true;
       zCodeRef.current = event.code;
@@ -2351,11 +2350,13 @@ export function SketchWorkspace({
   // The view zooms or slides under a still pointer while something is being drawn: its end is worked out again, so it
   // shows where a click would put it. At the sheet's edge the view does not follow the pointer exactly, and the reach
   // of the snapping changes with the zoom (#2975).
-  const followedViewRef = useRef(view);
+  const followedViewRef = useRef<typeof view | null>(view);
   const typingLine = typedLine !== null;
   useLayoutEffect(() => {
     // While a length is typed the line keeps the direction it had, and while the view is dragged the pointer holds it;
     // what the view did meanwhile is made up for after.
+    // An undo can come while the view is held, too: made up for even when the view did not move.
+    if (panning) followedViewRef.current = null;
     if (typingLine || panning || followedViewRef.current === view) return;
     followedViewRef.current = view;
     hoverAtPointer();
@@ -3030,7 +3031,11 @@ export function SketchWorkspace({
     }),
   );
   useEffect(() => {
-    if (!hasKeyboardDrawing) keyboardCursorRef.current = false;
+    if (hasKeyboardDrawing || !keyboardCursorRef.current) return;
+    keyboardCursorRef.current = false;
+    // An undo took away the line the arrow keys aimed: the pointer names the next spot again. A length being typed keeps their aim.
+    if (!typedLine) hoverAtPointer(null);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the drawing by keys ends
   }, [hasKeyboardDrawing]);
 
   // A lock holds for one point or one drag, also while the view is dragged in between: the next line starts free.
