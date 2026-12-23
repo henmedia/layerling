@@ -19,7 +19,7 @@ import {
   suggestDesignFolderName,
   type DesignFolder,
 } from "@/lib/designFolders";
-import { backupEntryPaths, backupFolderPaths, packBackup, unpackBackup, unpackBackupFolders } from "@/lib/projectBackup";
+import { backupEntryPaths, backupFolderPaths, createBackupWriter, packBackup, unpackBackup, unpackBackupFolders } from "@/lib/projectBackup";
 
 /* Folders for the designs of this browser (#496). */
 
@@ -203,6 +203,33 @@ describe("folders in a backup", () => {
     expect(unpackBackupFolders(zip)).toEqual([["Brackets", "Shelf"], ["Garden"]]);
     // They are no designs.
     expect(unpackBackup(zip).map((entry) => entry.name)).toEqual(["Cup.lyl"]);
+  });
+
+  it("restores same-named designs to distinct folders when only the spacing differs", async () => {
+    const paths = [["Workshop", "Box A"], ["Workshop", "Box  A"]];
+    const writer = createBackupWriter();
+    const files = backupEntryPaths(paths.map((folder) => ({ name: "Test  part", folder })));
+    files.forEach((file, index) => writer.add(file, Uint8Array.of(index + 1)));
+
+    const entries = unpackBackup(new Uint8Array(await writer.finish().arrayBuffer()));
+    expect(entries).toEqual(paths.map((folder, index) => ({
+      folder, name: "Test part.lyl", bytes: Uint8Array.of(index + 1),
+    })));
+  });
+
+  it("restores both empty folders even when their parent names differ only in spacing", async () => {
+    const paths = [["Box A", "Empty"], ["Box  A", "Empty"]];
+    const writer = createBackupWriter();
+    for (const path of backupFolderPaths(paths)) writer.add(path, new Uint8Array());
+
+    const empty = unpackBackupFolders(new Uint8Array(await writer.finish().arrayBuffer()));
+    let restored: DesignFolder[] = [];
+    let id = 0;
+    for (const path of empty) {
+      restored = ensureFolderPath(restored, path, () => String(++id), 1).folders;
+    }
+    const leaves = restored.filter((folder) => folder.name === "Empty");
+    expect(leaves.map((folder) => folderPathNames(restored, folder.id))).toEqual(paths);
   });
 
   it("makes a path safe however a folder is called", () => {
