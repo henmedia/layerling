@@ -337,6 +337,8 @@ export type OpenedServerFile = {
   sameFile?: boolean;
   /** The bodies of here that are kept as a design of their own already (their fingerprint), and which design that is. */
   keptBodies?: string;
+  /** The undo steps the page shows from now on, where they are not those of the state itself (merged with those of here). */
+  shownHistory?: ServerDesignState["history"];
 };
 
 /** What is written to the browser: what the server file at `revision` holds, and which stored copies have more than that. */
@@ -476,6 +478,8 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
       keep();
     },
     waiting: () => arrived,
+    /** The undo steps the page renders the waiting state with: the editor has seen it once it was given these. */
+    shownWith: () => arrivedFile?.shownHistory ?? arrived?.history,
     /**
      * Whether what is here goes back to `file` as it is now. The page may be ahead: a state of it waits for the editor, or
      * was refused at a limit. Only then may a change here go over the file without a look at what it holds (`sameFile`).

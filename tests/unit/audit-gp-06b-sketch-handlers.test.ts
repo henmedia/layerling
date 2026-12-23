@@ -34,7 +34,7 @@ describe("sketch async handlers guard stale state and project switches", () => {
   });
 
   it("finishSketch has a re-entrancy guard, post-await project/active/target checks, and commits from shapesRef.current", () => {
-    const block = sliceBetween("const sketchFinishBusyRef = useRef(false);", "useEffect(() => {\n    if (!projectId)");
+    const block = sliceBetween("const sketchFinishBusyRef = useRef(false);", "const takeIncomingState = ");
     expect(block).toContain("if (sketchFinishBusyRef.current) return;");
     expect(block).toContain("sketchFinishBusyRef.current = true;");
     expect(block).toContain("sketchFinishBusyRef.current = false;");

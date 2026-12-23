@@ -9239,8 +9239,18 @@ export function LayerlingEditor({
   // A state that comes while something is dragged or typed is taken once that ends.
   const serverStateHeld = projectInteractionActive && Boolean(serverParts?.waiting());
 
-  useEffect(() => {
+  /** The state from the server file whose render by the page has been here; an own state handed over since changes nothing. */
+  const serverStateDrawnRef = useRef<ReturnType<ServerDesignParts["waiting"]>>(null);
+  /**
+   * Takes what the page hands over, a state from the server file that waits before anything else: the files and notes are
+   * merged, and the bodies of here stay or make room (`whoseWaiting`). The effect below calls it with `drawn` for each new
+   * state. Without `drawn` it may be called at any time and twice in a row, where a drag has just ended: it then takes
+   * only a state that waits, and leaves one whose render has not been here to the effect, or that render would bring the
+   * bodies of the file back over those of here.
+   */
+  const takeIncomingState = (drawn = false) => {
     if (!projectId) {
+      if (!drawn) return;
       lastProjectIdRef.current = null;
       lastProjectShapesSyncRef.current = "";
       lastProjectShapesEchoRef.current = null;
@@ -9248,6 +9258,9 @@ export function LayerlingEditor({
     }
     // From the server file, not from the browser's storage: another computer may have changed the files and notes.
     const waiting = serverParts?.waiting() ?? null;
+    if (drawn) {
+      if (!waiting || serverParts?.shownWith() === initialHistory) serverStateDrawnRef.current = waiting;
+    } else if (!waiting || waiting !== serverStateDrawnRef.current || lastProjectIdRef.current !== projectId) return;
     if (projectInteractionActiveRef.current) {
       if (waiting && interactionStartShapesRef.current) serverParts!.heldStart ??= projectShapesFingerprint(canonicalShapeList(interactionStartShapesRef.current));
       return;
@@ -9385,6 +9398,9 @@ export function LayerlingEditor({
       // Said a moment later (below): a language that settles after a reload clears every standing message.
       if (incoming.some((shape) => shape.hidden)) hiddenNoticePendingRef.current = true;
     }
+  };
+  useEffect(() => {
+    takeIncomingState(true);
   }, [initialAssets, initialAttachments, initialHistory, initialHistoryIndex, initialPlacementElevation, initialPlacementWorkplane, initialShapes, projectId, projectRevision, serverStateHeld, serverTakeRound]);
 
   // A design opened with hidden shapes says so once, with a button to show them (#489). Only once the

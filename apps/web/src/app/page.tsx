@@ -3158,7 +3158,7 @@ export default function Home() {
         const file = { ...opened, revision: sharedProject.revision, storedAt: writeRevision };
         // An editor that has the design puts the two together itself, with what is dragged or typed there by then.
         if (merged && !serverPartsOf(project.id).holds) serverPartsOf(project.id).opened(designPartsOf(theirs), file);
-        else serverPartsOf(project.id).came(merged ? theirs : entry, file);
+        else serverPartsOf(project.id).came(merged ? theirs : entry, { ...file, shownHistory: entry.history });
       }
       setProjectShapesById((current) => ({ ...current, [project.id]: entry }));
       // Saving later writes into the file it came from (#251).
@@ -3623,7 +3623,7 @@ export default function Home() {
       }
       markEntryStored(entry, await saveProjectShapes(project.id, entry, projectShapeSaveContext(project)));
       clearUnsavedProject(project.id, writeRevision);
-      if (project.id === activeProjectIdRef.current) serverPartsOf(project.id).came(merged ? theirs : entry, { ...opened, revision, storedAt: writeRevision });
+      if (project.id === activeProjectIdRef.current) serverPartsOf(project.id).came(merged ? theirs : entry, { ...opened, revision, storedAt: writeRevision, shownHistory: entry.history });
       setProjectShapesById((current) => ({ ...current, [project.id]: entry }));
       updateProjectsNow((current) => current.some((candidate) => candidate.id === project.id)
         ? current.map((candidate) => (candidate.id === project.id ? project : candidate))
