@@ -86,6 +86,8 @@ const CAVITY_BOX_ROOM = 1e-4;
 const CAVITY_SHARE = 1e-4;
 /** Two cavities with more than this share in common lap over one another: in one skin the one would be filled there. */
 const CAVITY_LAP = 1e-9;
+/** So many moves for one cavity may be taken back and tried anew on another way; 53 were the most in millions of piles. */
+const PLACE_MOVES = 1_000;
 
 function boxHolds(outer: ManifoldBox, inner: ManifoldBox) {
   return [0, 1, 2].every((axis) => outer.min[axis] <= inner.min[axis] + CAVITY_BOX_ROOM && outer.max[axis] >= inner.max[axis] - CAVITY_BOX_ROOM);
@@ -187,9 +189,11 @@ function keepBodiesInCavities(
   };
   /**
    * Gives a cavity a skin of its own; one that is in the way there moves on to another of its skins. Every cavity tries
-   * each skin once (`tried`), and those being placed on the way here (`placing`) are not moved again.
+   * each skin once (`tried`), and those being placed on the way here (`placing`) are not moved again. When a move leads
+   * nowhere, what was tried after it (`moves`) is open again to the next one, up to PLACE_MOVES: from then on each skin
+   * is tried once and for all, so a pile without a way out ends too.
    */
-  const place = (cavity: PileCavity, tried: Map<PileCavity, Set<PileSkin>>, placing: ReadonlySet<PileCavity>): boolean => {
+  const place = (cavity: PileCavity, tried: Map<PileCavity, Set<PileSkin>>, moves: Array<[Set<PileSkin>, PileSkin]>, count: { moves: number }, placing: ReadonlySet<PileCavity>): boolean => {
     // An empty skin first: nothing has to be cut to see that the cavity fits there.
     const free = cavity.skins.find((skin) => !skin.own.length) ?? cavity.skins.find((skin) => !skin.own.some((other) => lapOver(cavity, other)));
     if (free) {
@@ -204,15 +208,18 @@ function keepBodiesInCavities(
       const inTheWay = skin.own.filter((other) => lapOver(cavity, other));
       if (inTheWay.some((other) => placing.has(other))) continue;
       seen.add(skin);
+      count.moves += 1;
+      const made = moves.push([seen, skin]);
       const before = skins.map((entry) => entry.own);
       skin.own = [...skin.own.filter((other) => !inTheWay.includes(other)), cavity];
-      if (inTheWay.every((other) => place(other, tried, onTheWay))) return true;
+      if (inTheWay.every((other) => place(other, tried, moves, count, onTheWay))) return true;
       skins.forEach((entry, index) => { entry.own = before[index]; });
+      if (count.moves < PLACE_MOVES) moves.splice(made).forEach(([of, tryout]) => of.delete(tryout));
     }
     return false;
   };
   for (const cavity of [...cavities].sort((a, b) => a.skins.length - b.skins.length)) {
-    if (cavity.skins.length && !place(cavity, new Map(), new Set())) cavity.skins[0].own = [...cavity.skins[0].own, cavity];
+    if (cavity.skins.length && !place(cavity, new Map(), [], { moves: 0 }, new Set())) cavity.skins[0].own = [...cavity.skins[0].own, cavity];
   }
 
   const without = (solid: ManifoldSolid, holes: readonly PileCavity[]) => {

@@ -79,6 +79,28 @@ describe("Audit gp33-22: which skin a cavity of overlapping hollow bodies is cut
     expect(joined(bodies.map((body) => body.skin), bodies.flatMap((body) => body.fills)).volume).toBeCloseTo(999_963.136, 0);
   });
 
+  it("a skin tried on a way that led nowhere is open again on the next way", () => {
+    // Five hollow bodies over one another, seen from above; all are 20 mm high and their cavities 16 mm.
+    const [high, inner]: Range[] = [[0, 20], [2, 18]];
+    const skins = ([[[10, 21], [9, 18]], [[6, 18], [4, 18]], [[0, 18], [11, 23]], [[11, 22], [15, 23]], [[4, 20], [6, 24]]] as Array<[Range, Range]>).map(([x, y]) => box(x, y, high));
+    const fills = ([[[11, 13], [13, 15]], [[12, 16], [11, 13]], [[7, 9], [5, 7]], [[7, 9], [7, 17]], [[7, 14], [13, 21]], [[1, 5], [12, 14]], [[13, 16], [17, 22]], [[7, 12], [15, 22]], [[7, 15], [8, 15]]] as Array<[Range, Range]>).map(([x, y]) => box(x, y, inner));
+    const bodyOf = [0, 0, 1, 1, 2, 2, 3, 4, 4];
+    const expected = truth(skins.map((skin, index) => ({ skin, fills: fills.filter((_, at) => bodyOf[at] === index) })));
+    expect(expected).toBeCloseTo(7_096, 1);
+    expect(joined(skins, fills).volume).toBeCloseTo(expected, 1);
+  });
+
+  it("ends soon when there is no way at all", () => {
+    // Twelve skins round thirteen cavities that all lap over one another.
+    const skins = Array.from({ length: 12 }, (_, index) => box([-index - 1, 40 + index], [-index - 1, 40 + index], [-index - 1, 40 + index]));
+    const fills = Array.from({ length: 13 }, (_, index) => box([1 + index, 20 + index], [1, 39], [1, 39]));
+    const before = performance.now();
+    const { cuts } = joined(skins, fills);
+    // Every pair of cavities is cut once, and each cavity with the skins as it was.
+    expect(cuts).toBeLessThanOrEqual((13 * 12) / 2 + 60);
+    expect(performance.now() - before).toBeLessThan(5_000);
+  });
+
   it("gives each hollow box of a stack its own skin without cutting every pair", () => {
     const count = 30;
     const at = (index: number): Range => [index * 0.05, index * 0.05 + 20];
