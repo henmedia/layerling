@@ -1019,8 +1019,8 @@ function buildEdgedTextBody(brep: Brep, shape: WorkplaneShape, budget: ExactExpo
 
 /**
  * One piece of an edged text as a solid, or null where the kernel closes none. What does not close as it is may do so with
- * its closest corners joined and the faces that touch themselves in triangles, or with its edge in steps, less those
- * that are nothing but a hair.
+ * its closest corners joined and the faces that touch themselves in triangles, or with its edge in steps, those that
+ * are nothing but a hair a little wider.
  */
 function edgedPieceSolid(kernel: OcctKernel, runtime: ManifoldToplevel, shape: WorkplaneShape, piece: TextEdgePiece, budget: ExactExportBudget): ShapeHandle | null {
   const ways: (() => TextEdgePiece | null | undefined)[] = [

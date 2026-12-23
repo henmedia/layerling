@@ -564,7 +564,8 @@ export function textFillPatch(shape: WorkplaneShape, patch: Partial<WorkplaneSha
  * Returns the text options and, for every character that draws something, the
  * matrix that takes its TextGeometry (at the letter size, thickness along +Z) to its
  * place on the circle. The edge tool puts each glyph's exact outline through
- * the same matrices, so its CAD bodies land on the drawn letters.
+ * the same matrices, so its CAD bodies land on the drawn letters. `index` is the character's
+ * place in the text: upside down the line runs the other way round.
  */
 export function curvedTextLayout(shape: WorkplaneShape) {
   const text = displayTextOf(shape);
@@ -614,7 +615,7 @@ export function curvedTextLayout(shape: WorkplaneShape) {
   const bandMiddle = capHeightOf(font, size) / 2;
   const inward = Boolean(shape.textInward);
   const options = textOptions(shape, size);
-  const glyphs: Array<{ char: string; matrix: THREE.Matrix4 }> = [];
+  const glyphs: Array<{ char: string; index: number; matrix: THREE.Matrix4 }> = [];
 
   if (run && shape.textPath?.upright) {
     const placed = uprightPlaces(run, (scale) => advances.map((advance) => advance * scale), (scale) => kerns.map((kern) => kern * scale), bandMiddle * 2);
@@ -625,7 +626,7 @@ export function curvedTextLayout(shape: WorkplaneShape) {
       const matrix = new THREE.Matrix4().makeTranslation(place.x - (stretch * advanceOf(baseFont, char, letterSize)) / 2, 0, place.z);
       matrix.multiply(new THREE.Matrix4().makeRotationX(-Math.PI / 2));
       if (stretch !== 1) matrix.multiply(new THREE.Matrix4().makeScale(stretch, 1, 1));
-      glyphs.push({ char, matrix });
+      glyphs.push({ char, index: flipped ? chars.length - 1 - index : index, matrix });
     });
     return { options: textOptions(shape, letterSize), glyphs };
   }
@@ -666,7 +667,7 @@ export function curvedTextLayout(shape: WorkplaneShape) {
     // Flat on the workplane: letter height points to -Z, thickness to +Y.
     matrix.multiply(new THREE.Matrix4().makeRotationX(-Math.PI / 2));
     if (stretch !== 1) matrix.multiply(new THREE.Matrix4().makeScale(stretch, 1, 1));
-    glyphs.push({ char, matrix });
+    glyphs.push({ char, index: flipped ? chars.length - 1 - index : index, matrix });
   });
   return { options, glyphs };
 }
@@ -752,9 +753,9 @@ function curvedColumnLayout(shape: WorkplaneShape, text: string, radius: number,
   }
   const options = textOptions(shape, size);
   const inward = Boolean(shape.textInward);
-  const glyphs: Array<{ char: string; matrix: THREE.Matrix4 }> = [];
+  const glyphs: Array<{ char: string; index: number; matrix: THREE.Matrix4 }> = [];
   let start = -layout.total / 2;
-  layout.letters.forEach((letter) => {
+  layout.letters.forEach((letter, index) => {
     const angle = (start + letter.height / 2) / radius;
     start += letter.height + layout.gap;
     if (!letter.char) return;
@@ -765,7 +766,7 @@ function curvedColumnLayout(shape: WorkplaneShape, text: string, radius: number,
     const stretch = textLetterWidthOf(shape);
     if (stretch !== 1) matrix.multiply(new THREE.Matrix4().makeScale(stretch, 1, 1));
     matrix.multiply(new THREE.Matrix4().makeTranslation(-letter.cx, -letter.cy, 0));
-    glyphs.push({ char: letter.char, matrix });
+    glyphs.push({ char: letter.char, index, matrix });
   });
   return { options, glyphs };
 }
@@ -1211,15 +1212,17 @@ export function textGlyphShapes(shape: WorkplaneShape): { glyphs: TextGlyphShape
 }
 
 /**
- * The character each of textGlyphShapes' outlines belongs to, with its place in the text (an "i" has two outlines). Null
- * for a plate, which has no letters. A logo's outlines come after the letters' and are not in the list.
+ * The character each of textGlyphShapes' outlines belongs to, with its place in the text (an "i" has two outlines), in
+ * the order of those outlines. A logo's outlines come after the letters' and are not in the list. Null for a plate,
+ * which has no letters, and for Arabic and Hebrew: what is drawn there are joined forms from the left, not the letters
+ * as typed.
  */
 export function textGlyphCharacters(shape: WorkplaneShape): { char: string; index: number }[] | null {
-  if (textTakesPlate(shape) || shape.textLogo?.draw === "only") return null;
+  if (textTakesPlate(shape) || shape.textLogo?.draw === "only" || textNeedsShaping(shape.text ?? "")) return null;
   const font = textFont(shape.font ?? "Multilanguage");
-  const lines = shape.textCurved ? null : textTwoLinesOf(shape);
-  const text = lines ? lines.map((line) => displayTextOf({ text: line, font: shape.font })).join("") : displayTextOf(shape);
-  return [...text].flatMap((char, index) => (char.trim() ? font.generateShapes(char, LAYOUT_SIZE).map(() => ({ char, index })) : []));
+  const drawn = shape.textCurved ? curvedTextLayout(shape).glyphs : [...(textTwoLinesOf(shape)?.join("") ?? displayTextOf(shape))].map((char, index) => ({ char, index }));
+  // A straight line draws a tab, or half of a line break, as the "?" of a character the font does not have; a column does not.
+  return drawn.flatMap(({ char, index }) => (char.trim() || !shape.textVertical ? font.generateShapes(char, LAYOUT_SIZE).map(() => ({ char: char.trim() || "?", index })) : []));
 }
 
 export function createTextGeometry(shape: WorkplaneShape): THREE.BufferGeometry {

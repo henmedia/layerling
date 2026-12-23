@@ -1,4 +1,4 @@
-import { freeformShare, isSlightCone, type MeshSegmentation, segmentMesh, weldMesh } from "@/lib/meshSurfaceSegments";
+import { cylinderInstead, freeformShare, isSlightCone, type MeshSegmentation, segmentMesh, weldMesh } from "@/lib/meshSurfaceSegments";
 
 /*
  * The part of Make exact's offer that runs in its worker. It lives apart from makeExactOffer.ts, which starts that
@@ -17,7 +17,7 @@ const TRIANGLES_PER_SLIGHT_CONE = 1_000;
  *
  * Holes and posts that taper by less than half a degree come out as strips and facets at first. As in Make exact
  * (withSlightCones), a mesh is looked at again for them only where one was seen and no more than half of it is in doubt,
- * and here only in what is left of the time.
+ * and taken only where no cylinder would do for such a cone; and here only in what is left of the time.
  */
 export function exactOfferFits(positions: ArrayLike<number>) {
   const startedAt = Date.now();
@@ -28,8 +28,11 @@ export function exactOfferFits(positions: ArrayLike<number>) {
   const left = EXACT_OFFER_CHECK_MS - (Date.now() - startedAt);
   if (!seg?.slightConeSeen || seg.timedOut || left <= 0 || freeformShare(seg) > 0.5) return false;
   const again = segmentMesh(welded, { budgetMs: left, freeNumbers: true, slightCones: true });
-  const cones = again?.regions.filter(({ facet, surface }) => !facet && isSlightCone(surface)).length ?? 0;
-  return clean(again) && cones * TRIANGLES_PER_SLIGHT_CONE <= welded.triangles.length;
+  if (!again || !clean(again)) return false;
+  const cones = again.regions.flatMap(({ surface, triangles }) => (isSlightCone(surface) ? [{ surface, triangles }] : []));
+  if (cones.length * TRIANGLES_PER_SLIGHT_CONE > welded.triangles.length) return false;
+  const { points, triangles: corners } = again.mesh;
+  return !cones.some(({ surface, triangles }) => cylinderInstead(surface, [...new Set(triangles.flatMap((t) => corners[t]))].map((v) => points[v]), again.tolerance * 2));
 }
 
 export type ExactOfferRequest = { positions: Float32Array };

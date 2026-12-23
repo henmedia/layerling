@@ -104,6 +104,30 @@ describe("the letter edge in steps, as the STEP file gets it", { timeout: 60000 
     }
   });
 
+  // The letters in the file end where the drawn ones do, whichever way they are built: a last step that is nothing but a
+  // hair took the slab it was joined with along (0.6 of 1 mm), and a dot of the simplified outline ran out a step sooner.
+  it.each([
+    ["a hair at either end", text({ kind: "chamfer", size: 2.4, side: "both" }, { text: "Sören", font: "Rounded", width: 150, depth: 37.5, size: 150, textStroke: { width: 1, mode: "grow", align: "outside" } }), [4, 6], 1, 2],
+    ["dots", text({ kind: "chamfer", size: 5, side: "both" }, { text: "ijt.,;", font: "Monospace", width: 80, depth: 20, size: 80, height: 10 }), [0, 1], 3.958333, 6.041667],
+  ])("keeps a letter as high as drawn: %s", (_name, shape, parts, low, high) => {
+    for (const part of parts) for (const stepped of [false, true]) {
+      const reach = levels(textEdgeExportPieces(runtime, shape, { stepped, part })![0]);
+      expect(reach[0]).toBeCloseTo(low, 3);
+      expect(reach.at(-1)).toBeCloseTo(high, 3);
+    }
+  });
+
+  // Hairs are taken off the stepped-in outlines only: a very sharp corner of the letter's own outline ended up to 0.13 mm short.
+  it("keeps the very sharp corners of a squeezed letter", () => {
+    const shape = text({ kind: "chamfer", size: 0.3, side: "both" }, { text: "<>*^~", width: 6, depth: 60, size: 6, height: 1, textStretch: true } as Partial<WorkplaneShape>);
+    const { fileBody, drawnBody } = compare(shape);
+    const [a, b] = [fileBody.boundingBox(), drawnBody.boundingBox()];
+    for (const axis of [0, 1, 2]) {
+      expect(Math.abs(a.min[axis] - b.min[axis])).toBeLessThan(0.01);
+      expect(Math.abs(a.max[axis] - b.max[axis])).toBeLessThan(0.01);
+    }
+  });
+
   it("builds a single piece, and in steps where the smooth edge is not wanted", () => {
     const shape = text({ kind: "chamfer", size: 0.4 });
     const all = textEdgeExportPieces(runtime, shape)!;
@@ -122,6 +146,21 @@ describe("the letter edge in steps, as the STEP file gets it", { timeout: 60000 
     expect(textEdgePieceLetters(runtime, text(edge, { text: "Hi" }), [0, 1, 2])).toBe("Hi");
     // Letters a line joins are one piece; the line alone, round the letters, is theirs too.
     expect(names(text(edge, { text: "Max", font: "Stencil", textStroke: { width: 6, mode: "grow", align: "outside" } }))[0]).toBe("Max");
+    // Upside down the line runs the other way round: each piece still has the letter that stands there.
+    const byPlace = (shape: WorkplaneShape) => textEdgeExportPieces(runtime, shape)!
+      .map((piece) => ({ x: solid(piece).boundingBox().min[0], name: textEdgePieceLetters(runtime, shape, [piece.part]) }))
+      .sort((a, b) => a.x - b.x).map(({ name }) => name);
+    expect(byPlace(text(edge, { text: "HAT", textCurved: true, textRadius: 60 }))).toEqual(["H", "A", "T"]);
+    expect(byPlace(text(edge, { text: "HAT", textCurved: true, textFlipped: true, textRadius: 60 }))).toEqual(["T", "A", "H"]);
+    expect(textEdgePieceLetters(runtime, text(edge, { text: "HAT", textCurved: true, textFlipped: true, textRadius: 60 }), [0, 1, 2])).toBe("HAT");
+    expect(byPlace(text(edge, { text: "HAT", textCurved: true, textVertical: true, textFlipped: true, textRadius: 60 })).sort()).toEqual(["A", "H", "T"]);
+    // Joined and turned round, Arabic and Hebrew letters are not the ones typed: a wrong name is worse than none.
+    for (const typed of ["שלום", "AB שלום CD", "سلام"]) expect(names(text(edge, { text: typed, font: "Multilanguage" })).join("")).toBe("");
+    // A tab and the first half of a line break are drawn, as question marks; also beside a logo.
+    expect(names(text(edge, { text: "A\tB" })).sort()).toEqual(["?", "?", "A", "B"]);
+    const logo = { rings: [[[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]]], size: 8, place: "left", draw: "with" };
+    const beside = names(text(edge, { text: "A\r\nB", textLogo: logo } as unknown as Partial<WorkplaneShape>));
+    expect(beside.filter(Boolean).sort()).toEqual(["?", "?", "A", "B"]);
     // A plate under a name has no letters.
     expect(names(text(edge, { textPlate: true } as Partial<WorkplaneShape>))).toEqual([""]);
   });

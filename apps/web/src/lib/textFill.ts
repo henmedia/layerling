@@ -781,6 +781,8 @@ const EDGE_EXPORT_TOLERANCE = 0.02;
  * sound face of what is round it (the "M" of "Max" in Stencil with 1 mm: the word was left out of the file).
  */
 const EDGE_EXPORT_HAIR = 0.002;
+/** How much less far in the outline of a slab that is nothing but a hair may stand to be more than one, in mm; the first that does is taken. */
+const EDGE_EXPORT_HAIR_ROOM = [0.003, 0.006, 0.012, 0.025, 0.05];
 /** How far a letter's volume in the STEP file may be from the drawn one's where its edge has fewer steps there. */
 const EDGE_EXPORT_VOLUME = 0.0025;
 /** The steps an edge that reaches this far has in the STEP file. */
@@ -793,7 +795,7 @@ export type TextEdgePiece = { positions: number[]; indices: number[]; part: numb
  * A text with a rounded or chamfered letter edge as the STEP file gets it (stepExport): one closed mesh for each piece
  * of its outline, built like the drawn one but with fewer, longer facets, as every facet becomes a face of the file.
  * A piece whose outlines the loft cannot follow is built in steps alone, not the whole word, in fewer than drawn.
- * With `stepped` every piece is, and a step narrower than a hair is left off; with `part` only that piece is built.
+ * With `stepped` every piece is, and a step narrower than a hair is made a little wider; with `part` only that piece is built.
  * Null when nothing is left.
  */
 export function textEdgeExportPieces(runtime: ManifoldToplevel, shape: WorkplaneShape, { stepped = false, part }: { stepped?: boolean; part?: number } = {}): TextEdgePiece[] | null {
@@ -840,7 +842,7 @@ export function textEdgeExportPieces(runtime: ManifoldToplevel, shape: Workplane
         if (!geometryIsSolid(runtime, indexed)) mesh = null;
         indexed.dispose();
       }
-      mesh ??= exportEdgeSlabMesh(runtime, keep, soundEdgeSlabs(drawnEdgeSlabs(edge, size, shape.height)), edge, size, sectionAt, stepped);
+      mesh ??= exportEdgeSlabMesh(runtime, keep, soundEdgeSlabs(drawnEdgeSlabs(edge, size, shape.height)), edge, size, sectionAt, insetSections(piece, keep as Keep), stepped);
       // A crumb thinner than the first step of its edge: the drawn text has none there either.
       if (mesh) pieces.push({ ...mesh, part: index });
     }
@@ -867,7 +869,7 @@ export function joinedTextEdgePiece(runtime: ManifoldToplevel, piece: TextEdgePi
   }
 }
 
-/** The letters that reach into these pieces of a text's outline (TextEdgePiece.part), in reading order; "" where they are none, as in a plate or a logo. */
+/** The letters that reach into these pieces of a text's outline (TextEdgePiece.part), in reading order; "" where they are none, as in a plate or a logo, or cannot be told (textGlyphCharacters). */
 export function textEdgePieceLetters(runtime: ManifoldToplevel, shape: WorkplaneShape, parts: readonly number[]): string {
   const chars = textGlyphCharacters(shape);
   const glyphs = textGlyphShapes(shape);
@@ -878,7 +880,7 @@ export function textEdgePieceLetters(runtime: ManifoldToplevel, shape: Workplane
   };
   try {
     const region = chars && glyphs && textBodyRegion(runtime, keep, shape);
-    if (!region || (!shape.textLogo && chars.length !== glyphs.glyphs.length)) return "";
+    if (!region || (shape.textLogo ? chars.length > glyphs.glyphs.length : chars.length !== glyphs.glyphs.length)) return "";
     const all = region.decompose().map(keep);
     const outlines = chars.flatMap(({ char, index }, at) => {
       const { glyph, map } = glyphs.glyphs[at];
@@ -1027,28 +1029,52 @@ function soundEdgeSlabs(slabs: EdgeSlab[]): EdgeSlab[] {
 /**
  * The slabs of an edge for the STEP file, built: several of the drawn ones become one, as every slab makes a face of
  * each stretch of the outline (a word with an edge on both ends came to 25 to 90 MB). Three things stay as drawn: the
- * straight wall, how high and how low the letters reach, and the outline at the narrow end. Every other slab stands
- * in as far as it takes for the letters to keep their volume; where that does not come out to EDGE_EXPORT_VOLUME,
- * more slabs are made, up to the drawn ones. A slab that is nothing but a hair (EDGE_EXPORT_HAIR) goes with `dropHairs`:
- * the letter then ends a step lower, and closes where it did not.
+ * straight wall, how high and how low the letters reach (`drawnAt`, as the simplified outline of a dot or a serif can
+ * run out a step sooner or later), and the outline at the narrow end. Every other slab stands in as far as it takes for
+ * the letters to keep their volume; where that does not come out to EDGE_EXPORT_VOLUME, more slabs are made, up to the
+ * drawn ones. A slab that is nothing but a hair (EDGE_EXPORT_HAIR) is made a few hundredths of a millimetre wider with
+ * `widenHairs`: the letter closes where it did not, and is as high as drawn.
  */
-function exportEdgeSlabMesh(runtime: ManifoldToplevel, keep: <T extends { delete: () => void }>(item: T) => T, drawn: EdgeSlab[], edge: TextEdge, size: number, sectionAt: (inset: number) => CrossSection | null, dropHairs: boolean) {
-  insetsShallowFirst(drawn).forEach(sectionAt);
+function exportEdgeSlabMesh(runtime: ManifoldToplevel, keep: <T extends { delete: () => void }>(item: T) => T, drawn: EdgeSlab[], edge: TextEdge, size: number, simplifiedAt: (inset: number) => CrossSection | null, drawnAt: (inset: number) => CrossSection | null, widenHairs: boolean) {
+  const insets = insetsShallowFirst(drawn);
+  insets.forEach(simplifiedAt);
+  // The steps the letter has: those of the simplified outline, and at its end as many as are drawn.
+  let reached = insets.filter((inset) => simplifiedAt(inset)).length;
+  while (reached > 1 && !drawnAt(insets[reached - 1])) reached -= 1;
+  while (reached < insets.length && drawnAt(insets[reached])) reached += 1;
+  const widest = insets[0];
+  // The last simplifying joins points that fell together.
+  const withoutHairs = (section: CrossSection) => {
+    const hairless = keep(keep(keep(section.offset(-EDGE_EXPORT_HAIR, "Miter", 10)).offset(EDGE_EXPORT_HAIR, "Miter", 10)).simplify(1e-4));
+    return hairless.area() > 1e-9 ? hairless : null;
+  };
+  const widerAt = new Map<number, CrossSection | null>();
+  const widened = (inset: number) => {
+    if (widerAt.has(inset)) return widerAt.get(inset) ?? null;
+    let wider: CrossSection | null = null;
+    for (const room of EDGE_EXPORT_HAIR_ROOM) {
+      const section = inset - room > widest ? simplifiedAt(inset - room) : null;
+      wider = section && withoutHairs(section);
+      if (wider) break;
+    }
+    widerAt.set(inset, wider);
+    return wider;
+  };
+  const sectionAt = (inset: number) => (reached === 0 || inset > insets[reached - 1] ? null : simplifiedAt(inset) ?? widened(inset) ?? drawnAt(inset));
   const area = (inset: number) => sectionAt(inset)?.area() ?? 0;
   const standing = drawn.filter((slab) => area(slab.inset) > 0);
   const volume = standing.reduce((sum, slab) => sum + area(slab.inset) * (slab.to - slab.from), 0);
-  const widest = Math.min(...standing.map((slab) => slab.inset));
-  /** The outlines without hairs, and with `plain` without the points a curve does not need: stepping in leaves both. */
+  /**
+   * The outlines without hairs, and with `plain` without the points a curve does not need: stepping in leaves both. The
+   * widest one, which gives the letters their size, stays as it is: a very sharp corner would end short.
+   */
   const outlines = (plain: boolean) => {
     const made = new Map<number, CrossSection | null>();
     return (inset: number) => {
       if (!made.has(inset)) {
         const section = sectionAt(inset);
-        // The widest outline has been simplified before.
-        const fewer = section && plain && inset > widest ? keep(section.simplify(Math.min(EDGE_EXPORT_TOLERANCE / 2, inset / 3))) : section;
-        // The last simplifying joins points that fell together.
-        const hairless = fewer && keep(keep(keep(fewer.offset(-EDGE_EXPORT_HAIR, "Miter", 10)).offset(EDGE_EXPORT_HAIR, "Miter", 10)).simplify(1e-4));
-        made.set(inset, hairless && hairless.area() > 1e-9 ? hairless : dropHairs ? null : section);
+        if (!section || inset <= widest) made.set(inset, section);
+        else made.set(inset, withoutHairs(plain ? keep(section.simplify(Math.min(EDGE_EXPORT_TOLERANCE / 2, inset / 3))) : section) ?? (widenHairs ? widened(inset) : null) ?? section);
       }
       return made.get(inset) ?? null;
     };
@@ -1092,7 +1118,7 @@ function exportEdgeSlabMesh(runtime: ManifoldToplevel, keep: <T extends { delete
     const mesh = built([...[...bottom].reverse(), ...wall, ...top], plainAt);
     if (mesh) return mesh;
   }
-  return built(drawn, plainAt) ?? built(drawn, outlines(false)) ?? textEdgeSlabMesh(runtime, keep, drawn, sectionAt);
+  return built(standing, plainAt) ?? built(standing, outlines(false)) ?? textEdgeSlabMesh(runtime, keep, standing, sectionAt);
 }
 
 /** The inset between the first and the last of `insets` where the letters have `wanted` area, read off between the known ones and to a thousandth of a millimetre. */
