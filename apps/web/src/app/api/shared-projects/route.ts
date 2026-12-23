@@ -3,12 +3,12 @@ import { constants as fsConstants, promises as fs, createReadStream } from "fs";
 import { Readable } from "stream";
 import path from "path";
 import { NextResponse } from "next/server";
+import { designMatchesQuery, designQuery, nameMatchesQuery } from "@/lib/designSearch";
 import { inspectLylProjectPackage, LYL_LIMITS, LYL_MEDIA_TYPE } from "@/lib/lylProject";
 import { originMatchesRequest } from "@/lib/sameOrigin";
 import { CUSTOM_SHAPES_FOLDER } from "@/lib/customShapesServer";
 import { storeFolderNameProblem } from "@/lib/storeFolderName";
 import { normalizeDesignDescription } from "@/lib/designDescription";
-import { designMatchesQuery, designQuery, nameMatchesQuery } from "@/lib/designSearch";
 import { acquireStoreLock, releaseStoreLocks, type HeldStoreLock } from "@/lib/storeLock";
 import { EMBED_HOST_ORIGINS_ENV, parseHostOrigins } from "@/lib/embedHost";
 
