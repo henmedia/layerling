@@ -214,6 +214,8 @@ Naj gre oblika natanko enkrat okoli, kot obroč ali trak? Vklopi {{ui:inspector.
 
 Skupaj lahko oviješ tudi več oblik, na primer barvne plasti litofanije ali črke napisa: izberi vse in odpri {{ui:inspector.wrapCylinder}}. Tečejo okoli skupne osi, vsaka pa ohrani svojo barvo, mesto in razdaljo do stene. Razveljavitev jih vse spet položi ravno. Sveženj najprej razdruži.
 
+![Srce, zvezda in šestkotnik, oviti skupaj: stojijo drug ob drugem na steni enega valja, vsaka oblika v svoji barvi.](shot:wrap-together)
+
 Dokler je kartica odprta, prosojen modri valj kaže premer in mesto, kjer bo stala oblika, za obliko. Sledi drsniku in stikalom. Je le pomoč za oko in nikoli ni del modela.
 
 Oblika, ki je že ovita, je mreža ovitega predmeta in je ni mogoče ovijati znova: razveljavi ovijanje ali pa ponovno ovij ravno izvirnik z drugim premerom.
@@ -496,6 +498,8 @@ Okvir sledi nastavitvam. Vlečenje okvirja ali vpis velikosti vzame najbližje c
 ## Puščica
 
 {{ui:shape.arrow}} je ploska puščica, ki kaže smer, na primer v katero stran se vrti gumb. Položi jo na ploskev in jo naredi izbočeno ali poglobljeno kot vsako obliko.
+
+![Ravna in ukrivljena puščica. Ukrivljena je izbrana, njene nastavitve so na desni.](shot:arrow-shape)
 
 - Ravna puščica kaže vzdolž svoje dolžine; {{ui:prop.arrowHeadWidth}} je njena širina. Ukrivljena teče po krogu v smeri urnega kazalca: {{ui:prop.diameter}} je zunanji rob konice, {{ui:prop.arrowAngle}} pa pove, kako daleč sega.
 - {{ui:prop.arrowShaft}} in {{ui:prop.arrowHead}} določata obliko, {{ui:prop.arrowDouble}} doda drugo konico, {{ui:prop.arrowReverse}} pa obrne smer ukrivljene puščice.

@@ -141,6 +141,8 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 {{ui:bentTube.profileUChannel}}剖面是用於LED燈條、LED軟管或電線的開口槽（Discussion #2929）：{{ui:prop.height}}和{{ui:prop.width}}是不含凸稜的外部尺寸，{{ui:prop.bentTubeWall}}是槽底與側壁的厚度，每個側壁外側有一條45°的凸稜。{{ui:prop.uChannelLid}}會在槽前放一個依列印方向倒放的蓋子：一塊板，兩側各有向下的裙邊，裙邊的45°卡鉤以印表機的間隙卡在凸稜下方。蓋子在每個彎曲與每次修改時都會跟著槽，因此沒有自己的尺寸控制點；兩者都可平放無支撐列印。所有剖面中，尺寸下方的一行都會顯示內部剩餘的尺寸。
 
+![一段帶彎曲的U形槽，前面是它的蓋子，依列印方向倒放。設定中的「卡扣蓋」開關已開啟。](shot:u-channel-lid)
+
 ## 放樣
 
 {{ui:shape.loft}} 把底部的一個輪廓接到頂部的另一個輪廓，就像 Fusion 的放樣：從一種直徑接到另一種直徑的軟管接頭、把方形風扇接到圓管上、向上逐漸變圓的支架。每一端你選擇 {{ui:prop.loftBottomOutline}} 與 {{ui:prop.loftTopOutline}}：{{ui:loft.round}}、帶 {{ui:prop.loftBottomCorner}} 的 {{ui:loft.rectangle}}，或帶角數的 {{ui:loft.polygon}}，再加上每一端的寬度、長度與高度。{{ui:prop.loftOffsetX}} 與 {{ui:prop.loftOffsetZ}} 把頂端向側面移動，做出傾斜過渡；底端留在原處。

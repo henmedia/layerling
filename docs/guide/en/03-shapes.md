@@ -214,6 +214,8 @@ Should the shape go exactly once around, as a ring or a band? Switch on {{ui:ins
 
 Several shapes can be wrapped together, such as the colour layers of a lithophane or the letters of a sign: select them all and open {{ui:inspector.wrapCylinder}}. They go around one shared axis, and each keeps its colour, its place and its distance from the wall. Undo lays all of them flat again. Ungroup a bundle first.
 
+![A heart, a star and a hexagon, wrapped together: they stand side by side on the wall of one cylinder, each in its own colour.](shot:wrap-together)
+
 While this card is open, a see-through blue cylinder shows the diameter and where the shape will stand, behind the shape. It follows the slider and the switches. It is only a help for the eye and never part of the model.
 
 A shape that is wrapped already is a mesh of the wrapped thing and cannot be wrapped again: undo the wrapping, or wrap the flat original once more with another diameter.
@@ -495,6 +497,8 @@ The box follows the settings. Dragging the box or typing a size takes the neares
 ## Arrow
 
 {{ui:shape.arrow}} is a flat arrow for showing a direction, such as which way a knob turns. Lay it on a face and raise or sink it like any shape.
+
+![A straight arrow and a curved one. The curved arrow is selected, its settings stand on the right.](shot:arrow-shape)
 
 - A straight arrow points along its length; {{ui:prop.arrowHeadWidth}} is its width. A curved one runs clockwise round a circle: {{ui:prop.diameter}} is the outer edge of its head, {{ui:prop.arrowAngle}} how far round it goes.
 - {{ui:prop.arrowShaft}} and {{ui:prop.arrowHead}} set the shape of the arrow, {{ui:prop.arrowDouble}} adds a second head and {{ui:prop.arrowReverse}} turns a curved arrow the other way.

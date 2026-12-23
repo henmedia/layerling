@@ -136,6 +136,8 @@ Semua tetapan tag berada dalam kad {{ui:nameTag.title}}, di bahagian atas tetapa
 
 ![Tag nama yang diterbalikkan: sisi Belakang kad dengan nombor telefon dan alamat e-mel, serta teks yang dibenamkan ke bahagian bawah.](shot:name-tag-back)
 
+![Tag nama yang diterbalikkan: saluran untuk kabel merentangi seluruh panjang bahagian bawahnya; suis Saluran kabel dan diameter kabel ada pada kad di sebelah kanan.](shot:name-tag-cable)
+
 Setiap perubahan dipaparkan serta-merta. Tag ialah satu himpunan: ia bergerak sebagai satu kesatuan, dan setiap lapisan kekal sebagai jasad tersendiri dalam warnanya sendiri, sebagaimana yang diperlukan oleh perisian penghiris untuk cetakan pelbagai warna. Untuk membulatkan atau menyerongkan pinggir satu lapisan, klik {{ui:group.editBundle}} dan pilih lapisan tersebut, lihat [Memecahkan pinggir dan menggeronggang jasad](chapter:edges-and-hollowing).
 
 ### Banyak tag nama sekaligus

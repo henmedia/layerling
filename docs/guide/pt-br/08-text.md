@@ -136,6 +136,8 @@ Todas as configurações da etiqueta ficam no cartão {{ui:nameTag.title}}, no a
 
 ![Uma etiqueta de nome virada: o lado de trás no cartão com um número de telefone e um e-mail, e o texto afundado na parte de baixo.](shot:name-tag-back)
 
+![Uma etiqueta de nome virada: o canal para o cabo percorre todo o comprimento da parte de baixo; o interruptor Canal para cabo e o diâmetro do cabo estão no cartão à direita.](shot:name-tag-cable)
+
 Cada alteração aparece na hora. A etiqueta é um conjunto: ela se move como uma peça só, e cada camada continua sendo um corpo independente com sua própria cor, exatamente como o fatiador precisa para uma impressão multicolorida. Para arredondar ou chanfrar as arestas de uma camada, clique em {{ui:group.editBundle}} e escolha a camada, veja [Quebrando arestas e vazando corpos](chapter:edges-and-hollowing).
 
 ### Várias etiquetas de nome de uma vez

@@ -214,6 +214,8 @@ Soll die Form genau einmal herum gehen, als Ring oder Band? Schalte {{ui:inspect
 
 Mehrere Formen lassen sich gemeinsam wickeln, etwa die Farbschichten einer Lithophanie oder die Buchstaben eines Schilds: Wähle alle aus und klappe {{ui:inspector.wrapCylinder}} auf. Sie laufen um eine gemeinsame Achse, und jede behält ihre Farbe, ihren Platz und ihren Abstand zur Wand. Mit Rückgängig liegen alle wieder flach da. Ein Bündel löst du vorher auf.
 
+![Ein Herz, ein Stern und ein Sechseck, gemeinsam gewickelt: Sie stehen nebeneinander auf der Wand eines Zylinders, jede Form in ihrer Farbe.](shot:wrap-together)
+
 Solange die Karte offen ist, zeigt ein durchsichtiger blauer Zylinder den Durchmesser und wo die Form stehen wird, hinter der Form. Er folgt dem Regler und den Schaltern. Er ist nur eine Hilfe fürs Auge und nie Teil des Modells.
 
 Eine Form, die schon gewickelt ist, ist ein Netz des Gewickelten und lässt sich nicht noch einmal wickeln: Nimm das Wickeln zurück oder wickle das flache Original noch einmal mit einem anderen Durchmesser.
@@ -495,6 +497,8 @@ Der Rahmen folgt den Einstellungen. Ziehen am Rahmen oder eine getippte Größe 
 ## Pfeil
 
 {{ui:shape.arrow}} ist ein flacher Pfeil, der eine Richtung zeigt, etwa wohin sich ein Knopf dreht. Leg ihn auf eine Fläche und setze ihn erhaben oder vertieft ein wie jede Form.
+
+![Ein gerader und ein gebogener Pfeil. Der gebogene ist ausgewählt, seine Einstellungen stehen rechts.](shot:arrow-shape)
 
 - Ein gerader Pfeil zeigt entlang seiner Länge; {{ui:prop.arrowHeadWidth}} ist seine Breite. Ein gebogener läuft im Uhrzeigersinn um einen Kreis: {{ui:prop.diameter}} ist der äußere Rand der Spitze, {{ui:prop.arrowAngle}} gibt an, wie weit er herumläuft.
 - {{ui:prop.arrowShaft}} und {{ui:prop.arrowHead}} bestimmen die Form, {{ui:prop.arrowDouble}} setzt eine zweite Spitze und {{ui:prop.arrowReverse}} dreht die Richtung eines gebogenen Pfeils um.

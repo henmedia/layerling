@@ -214,6 +214,8 @@ Pontosan egyszer kell körbeérnie a formának, gyűrűként vagy szalagként? K
 
 Több alakzat is feltekerhető együtt, például egy litofánia színrétegei vagy egy tábla betűi: jelöld ki mindet, és nyisd meg ezt: {{ui:inspector.wrapCylinder}}. Közös tengely körül futnak, és mindegyik megtartja a színét, a helyét és a faltól mért távolságát. A visszavonás mindet újra laposra fekteti. A köteget előbb szét kell bontani.
 
+![Egy szív, egy csillag és egy hatszög együtt feltekerve: egymás mellett állnak ugyanannak a hengernek a falán, mindegyik alakzat a saját színében.](shot:wrap-together)
+
 Amíg a kártya nyitva van, egy átlátszó kék henger mutatja az átmérőt és azt a helyet, ahol az alakzat állni fog, az alakzat mögött. Követi a csúszkát és a kapcsolókat. Csak szemmel látható segítség, és soha nem része a modellnek.
 
 Egy már rátekert alakzat a rátekert dolog hálója, és nem tekerhető rá újra: vond vissza a tekerést, vagy tekerd újra a lapos eredetit egy másik átmérővel.
@@ -496,6 +498,8 @@ A keret követi a beállításokat. A keret húzása vagy egy beírt méret a le
 ## Nyíl
 
 A {{ui:shape.arrow}} lapos nyíl, amely irányt mutat, például hogy merre forog egy gomb. Helyezze egy lapra, és tegye kiemelkedővé vagy süllyesztetté, mint bármely alakzatot.
+
+![Egy egyenes és egy ívelt nyíl. Az ívelt van kijelölve, a beállításai jobb oldalt láthatók.](shot:arrow-shape)
 
 - Az egyenes nyíl a hossza mentén mutat; a {{ui:prop.arrowHeadWidth}} a szélessége. Az ívelt nyíl az óramutató járásával megegyezően fut egy körön: a {{ui:prop.diameter}} a hegy külső széle, a {{ui:prop.arrowAngle}} azt adja meg, meddig ér.
 - A {{ui:prop.arrowShaft}} és a {{ui:prop.arrowHead}} az alakot határozza meg, a {{ui:prop.arrowDouble}} második hegyet ad, a {{ui:prop.arrowReverse}} pedig megfordítja az ívelt nyíl irányát.

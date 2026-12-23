@@ -29,6 +29,8 @@ summary: 在場景中移動、正對著觀察，以及把新形狀放到任何�
 
 **透過 3DxWare 使用 3D 滑鼠。** 有了 3Dconnexion 的驅動程式 3DxWare，3D 滑鼠可在所有瀏覽器中使用，包括 Firefox 和 Safari。在 {{ui:workspace.controls}} 下勾選 {{ui:workspace.spaceMouse3dx}}；在 Firefox 和 Safari 中它一開始就已勾選。下面一行會顯示是否找到了 3DxWare；如果它正在執行卻找不到，請開啟該行提供的頁面一次並接受其憑證。3DxWare 連線期間由它移動視圖，不會再透過其他方式重複讀取滑鼠。反轉的方向和 {{ui:workspace.spaceMouseSpeed}} 疊加在 3DxWare 自己的設定之上；其中反轉的方向會為這種方式另外儲存。滑鼠按鍵可以執行 layerling 的命令：在 3DxWare 設定中的 Layerling 下設定，那裡提供工具列的命令和視圖，例如頂視圖。3DxWare 內建的視圖按鍵會像視圖方塊一樣轉動視圖。如果移動有問題，同一位置的{{ui:workspace.spaceMouseReport}}會有幫助：按{{ui:workspace.spaceMouseReportRecord}}，移動滑鼠10秒，然後按{{ui:workspace.spaceMouseReportSave}}，把檔案附到錯誤回報中；勾選{{ui:workspace.spaceMouse3dx}}時錄製一次，不勾選時再錄製一次。
 
+![設定的「操作」頁面，已捲動到 3D 滑鼠：「問題報告」說明檔案中會包含什麼，下方是「錄製」按鈕。](shot:space-mouse-report)
+
 在平板或手機上，兩根手指可縮放（張開與捏合）並平移檢視（併攏滑動）。一根手指在空白處會轉動檢視，在那裡輕點則清除選取；落在形狀或控制點上時，則如同滑鼠左鍵般操作設計。若要讓從形狀上開始的手指也能轉動檢視，請開啟檢視列中的 {{ui:camera.touchRotate}}。這個開關只會在具有觸控螢幕的裝置上顯示。
 
 搭配筆的繪圖板用起來像滑鼠：筆尖是左鍵，筆身側鍵是右鍵，可用來轉動檢視與開啟選單。繪圖板的快速鍵可在其驅動程式中設為 layerling 的[鍵盤快速鍵](chapter:shortcuts)。

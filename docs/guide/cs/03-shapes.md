@@ -214,6 +214,8 @@ Má tvar jít přesně jednou dokola, jako prstenec nebo pásek? Zapněte {{ui:i
 
 Společně lze obtočit i více tvarů, například barevné vrstvy litofanie nebo písmena cedule: vyberte je všechny a otevřete {{ui:inspector.wrapCylinder}}. Obíhají kolem společné osy a každý si zachová barvu, místo i vzdálenost od stěny. Krok zpět je všechny znovu položí naplocho. Svazek je třeba nejprve rozdělit.
 
+![Srdce, hvězda a šestiúhelník obtočené společně: stojí vedle sebe na stěně jednoho válce, každý tvar ve své barvě.](shot:wrap-together)
+
 Dokud je karta otevřená, ukazuje průhledný modrý válec průměr a místo, kde bude tvar stát, za tvarem. Řídí se posuvníkem a přepínači. Je to jen pomůcka pro oko a nikdy není součástí modelu.
 
 Již obtočený tvar je polygonová síť a nelze jej obtočit podruhé. Pro jiný průměr vraťte obtočení přes Zpět a znovu použijte rovinný originál.
@@ -495,6 +497,8 @@ Rámeček se řídí nastavením. Tažení za rámeček nebo zadaný rozměr vez
 ## Šipka
 
 {{ui:shape.arrow}} je plochá šipka, která ukazuje směr, například kam se točí knoflík. Položte ji na plochu a udělejte ji vystouplou nebo zapuštěnou jako kterýkoli tvar.
+
+![Rovná a zakřivená šipka. Zakřivená je vybraná, její nastavení je vpravo.](shot:arrow-shape)
 
 - Rovná šipka ukazuje podél své délky; {{ui:prop.arrowHeadWidth}} je její šířka. Zakřivená běží po kružnici po směru hodinových ručiček: {{ui:prop.diameter}} je vnější okraj hrotu a {{ui:prop.arrowAngle}} říká, jak daleko dosahuje.
 - {{ui:prop.arrowShaft}} a {{ui:prop.arrowHead}} určují tvar, {{ui:prop.arrowDouble}} přidá druhý hrot a {{ui:prop.arrowReverse}} obrátí směr zakřivené šipky.

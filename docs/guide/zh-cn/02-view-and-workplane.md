@@ -29,6 +29,8 @@ summary: 在场景中移动、正对着观察，以及把新形状放到任意�
 
 **通过 3DxWare 使用 3D 鼠标。** 有了 3Dconnexion 的驱动程序 3DxWare，3D 鼠标可在所有浏览器中使用，包括 Firefox 和 Safari。在 {{ui:workspace.controls}} 下勾选 {{ui:workspace.spaceMouse3dx}}；在 Firefox 和 Safari 中它一开始就已勾选。下面一行会显示是否找到了 3DxWare；如果它正在运行却找不到，请打开该行给出的页面一次并接受其证书。3DxWare 连接期间由它移动视图，不会再通过其他方式重复读取鼠标。反转的方向和 {{ui:workspace.spaceMouseSpeed}} 叠加在 3DxWare 自己的设置之上；其中反转的方向会为这种方式单独保存。鼠标按键可以运行 layerling 的命令：在 3DxWare 设置中的 Layerling 下设置，那里提供工具栏的命令和视图，例如顶视图。3DxWare 自带的视图按键会像视图立方体一样转动视图。如果移动有问题，同一位置的{{ui:workspace.spaceMouseReport}}会有帮助：按{{ui:workspace.spaceMouseReportRecord}}，移动鼠标10秒，然后按{{ui:workspace.spaceMouseReportSave}}，把文件附到错误报告中；勾选{{ui:workspace.spaceMouse3dx}}时录制一次，不勾选时再录制一次。
 
+![设置的“操作”页面，已滚动到 3D 鼠标：“问题报告”说明文件中会包含什么，下方是“录制”按钮。](shot:space-mouse-report)
+
 平板或手机上，两根手指缩放（张开和捏合）并平移视图（并拢滑动）。一根手指在空白处会转动视图，在那里轻点会清除选择；落在形状或控制柄上时，则像鼠标左键那样操作设计。要让从形状上开始的手指也能转动视图，请打开视图栏中的 {{ui:camera.touchRotate}}。这个开关只在带触摸屏的设备上显示。
 
 带笔的绘图板用起来像鼠标：笔尖是左键，笔杆上的按键是右键，用于转动视图和打开菜单。绘图板的热键可以在其驱动中设为 layerling 的[键盘快捷键](chapter:shortcuts)。

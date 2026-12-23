@@ -141,6 +141,8 @@ Profil {{ui:bentTube.profileRectangle}} ialah slot leper: {{ui:prop.height}} dan
 
 Profil {{ui:bentTube.profileUChannel}} ialah saluran terbuka untuk jalur LED, hos LED atau kabel (Discussion #2929): {{ui:prop.height}} dan {{ui:prop.width}} ialah ukuran luar tanpa rabung, {{ui:prop.bentTubeWall}} ialah lantai dan sisi, dan rabung 45° berjalan di luar setiap sisi. {{ui:prop.uChannelLid}} meletakkan penutup di hadapannya, terbalik seperti dicetak: plat dengan skirt di setiap sisi yang cangkuk 45°nya terklip di bawah rabung, dengan kelonggaran pencetak. Penutup mengikut saluran melalui setiap lengkok dan perubahan, jadi ia tidak mempunyai pemegang saiz sendiri, dan kedua-duanya dicetak berbaring tanpa sokongan. Bagi setiap profil, baris di bawah ukuran memberitahu apa yang tinggal di dalam.
 
+![Saluran U dengan satu selekoh dan di hadapannya penutupnya, terbalik seperti dicetak. Suis Penutup klip dalam tetapan dihidupkan.](shot:u-channel-lid)
+
 ## Loft
 
 {{ui:shape.loft}} menyambungkan satu garis luar di bahagian bawah kepada satu lagi di bahagian atas, seperti loft dalam Fusion: penyesuai hos daripada satu diameter ke diameter lain, kipas segi empat sama ke saluran bulat, atau kaki dirian yang bertukar menjadi bulat ke arah atas. Untuk setiap hujung anda memilih {{ui:prop.loftBottomOutline}} dan {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} dengan {{ui:prop.loftBottomCorner}}, atau {{ui:loft.polygon}} dengan bilangan bucunya, serta lebar dan panjang setiap hujung dan ketinggiannya. {{ui:prop.loftOffsetX}} dan {{ui:prop.loftOffsetZ}} menggerakkan hujung atas ke sisi untuk peralihan yang condong; hujung bawah kekal di tempatnya.

@@ -141,6 +141,8 @@ El perfil {{ui:bentTube.profileRectangle}} es una ranura plana: su {{ui:prop.hei
 
 El perfil {{ui:bentTube.profileUChannel}} es un canal abierto para una tira LED, una manguera LED o cables (Discussion #2929): {{ui:prop.height}} y {{ui:prop.width}} son las medidas exteriores sin los nervios, la {{ui:prop.bentTubeWall}} es el fondo y los lados, y por fuera de cada lado corre un nervio a 45°. {{ui:prop.uChannelLid}} coloca delante una tapa, boca abajo como se imprime: una placa con una falda en cada lado cuyo gancho a 45° encaja bajo el nervio, con la holgura de la impresora. La tapa sigue al canal en cada curva y cada cambio, por eso no tiene tiradores de tamaño propios, y ambas piezas se imprimen tumbadas sin soportes. En todos los perfiles, la línea bajo la medida dice cuánto queda dentro.
 
+![Un canal en U con una curva y, delante, su tapa, boca abajo como se imprime. El interruptor Tapa a presión de los ajustes está activado.](shot:u-channel-lid)
+
 ## Recubrimiento
 
 El {{ui:shape.loft}} une un contorno de abajo con otro de arriba, como la solevación de Fusion: un adaptador de manguera de un diámetro a otro, un ventilador cuadrado sobre un conducto redondo, un pie que se va volviendo redondo hacia arriba. Para cada extremo eliges {{ui:prop.loftBottomOutline}} y {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} con {{ui:prop.loftBottomCorner}}, o {{ui:loft.polygon}} con su número de vértices, además de la anchura y la longitud de cada extremo y la altura. {{ui:prop.loftOffsetX}} y {{ui:prop.loftOffsetZ}} desplazan de lado el extremo superior para una transición oblicua; el extremo inferior se queda donde está.

@@ -136,6 +136,8 @@ Tutte le impostazioni del cartellino si trovano nel riquadro {{ui:nameTag.title}
 
 ![Una targhetta vista da dietro: il lato Retro della scheda con un numero di telefono e un indirizzo e-mail, il testo è incassato nel lato inferiore.](shot:name-tag-back)
 
+![Una targhetta capovolta: il canale per il cavo corre per tutta la lunghezza del lato inferiore; l'interruttore Canale per cavo e il diametro del cavo sono nella scheda a destra.](shot:name-tag-cable)
+
 Ogni modifica si vede subito. Il cartellino è un insieme: si sposta come un unico oggetto, ma ciascun livello resta un corpo indipendente del proprio colore, come serve allo slicer per una stampa multicolore. Per arrotondare o smussare gli spigoli di un singolo livello, fai clic su {{ui:group.editBundle}} e selezionalo; vedi [Smussare gli spigoli e svuotare i corpi](chapter:edges-and-hollowing).
 
 ### Creare molti cartellini insieme

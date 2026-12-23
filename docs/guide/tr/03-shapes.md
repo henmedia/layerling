@@ -214,6 +214,8 @@ Oyma işlemi için {{ui:inspector.wrapInward}} seçeneğini açın: kalınlık b
 
 Birden çok şekil birlikte sarılabilir, örneğin bir litofanın renk katmanları ya da bir tabelanın harfleri: hepsini seçin ve {{ui:inspector.wrapCylinder}} kartını açın. Ortak bir eksenin etrafında dolanırlar; her biri rengini, yerini ve duvara uzaklığını korur. Geri al hepsini yeniden düz yatırır. Bir paketi önce çözmeniz gerekir.
 
+![Birlikte sarılmış bir kalp, bir yıldız ve bir altıgen: tek bir silindirin duvarında yan yana durur, her şekil kendi renginde.](shot:wrap-together)
+
 Kart açıkken, saydam mavi bir silindir çapı ve şeklin duracağı yeri, şeklin arkasında gösterir. Kaydırıcıyı ve anahtarları izler. Yalnızca göz için bir yardımdır ve hiçbir zaman modelin parçası olmaz.
 
 Zaten sarılmış olan bir şekil, sarılmış halin bir örgüsüdür ve yeniden sarılamaz: sarmayı geri alın ya da düz haldeki orijinali başka bir çapla yeniden sarın.
@@ -496,6 +498,8 @@ Zaten sahip olduğunuz yapı taşlarının çıkıntılarına uyar.
 ## Ok
 
 {{ui:shape.arrow}}, bir yönü, örneğin bir düğmenin hangi tarafa döndüğünü gösteren düz bir ok şeklidir. Bir yüzeye yerleştirip diğer şekiller gibi kabartma veya gömme yapın.
+
+![Düz bir ok ve kavisli bir ok. Kavisli ok seçili, ayarları sağda.](shot:arrow-shape)
 
 - Düz ok uzunluğu boyunca gösterir; {{ui:prop.arrowHeadWidth}} genişliğidir. Kavisli ok bir daire çevresinde saat yönünde ilerler: {{ui:prop.diameter}} ok başının dış kenarıdır, {{ui:prop.arrowAngle}} ne kadar döndüğünü belirler.
 - {{ui:prop.arrowShaft}} ve {{ui:prop.arrowHead}} biçimi belirler, {{ui:prop.arrowDouble}} ikinci bir uç ekler, {{ui:prop.arrowReverse}} ise kavisli okun yönünü tersine çevirir.

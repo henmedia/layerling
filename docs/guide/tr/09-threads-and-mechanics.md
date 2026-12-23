@@ -141,6 +141,8 @@ Yuvarlak bir profil için {{ui:prop.outerDiameter}}, kare, altıgen veya sekizge
 
 {{ui:bentTube.profileUChannel}} profili, LED şerit, LED hortum veya kablolar için açık bir kanaldır (Discussion #2929): {{ui:prop.height}} ve {{ui:prop.width}} nervürler hariç dış ölçülerdir, {{ui:prop.bentTubeWall}} taban ve yanlardır ve her yanın dışında 45°'lik bir nervür uzanır. {{ui:prop.uChannelLid}} önüne, basıldığı gibi ters duran bir kapak koyar: her yanda aşağı inen bir eteği olan bir plaka; eteğin 45°'lik kancası, yazıcının boşluğuyla nervürün altına geçer. Kapak kanalı her kıvrımda ve her değişiklikte izler, bu yüzden kendi boyut tutamaçları yoktur; ikisi de desteksiz yatarak basılır. Her profilde ölçünün altındaki satır içeride ne kaldığını söyler.
 
+![Bir dirsekten dönen U kanal ve önünde, basıldığı gibi ters duran kapağı. Ayarlardaki Geçmeli kapak anahtarı açık.](shot:u-channel-lid)
+
 ## Geçiş (loft)
 
 {{ui:shape.loft}}, Fusion'daki loft gibi alttaki bir dış hattı üstteki başka bir dış hatla birleştirir: bir çaptan diğerine geçen bir hortum adaptörü, yuvarlak bir kanala oturan kare bir fan, tepeye doğru yuvarlaklaşan bir ayak. Her iki uç için {{ui:prop.loftBottomOutline}} ve {{ui:prop.loftTopOutline}} seçersiniz: {{ui:loft.round}}, {{ui:prop.loftBottomCorner}} ile {{ui:loft.rectangle}} veya köşe sayısıyla {{ui:loft.polygon}}; ayrıca her iki ucun genişliği ve uzunluğu ile yükseklik ayarlanır. {{ui:prop.loftOffsetX}} ve {{ui:prop.loftOffsetZ}}, eğik bir geçiş için üst ucu yana doğru kaydırır; alt uç olduğu yerde kalır.

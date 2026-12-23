@@ -141,6 +141,8 @@ Profil {{ui:bentTube.profileRectangle}} je ploščata reža: {{ui:prop.height}} 
 
 Profil {{ui:bentTube.profileUChannel}} je odprt kanal za LED trak, LED cev ali kable (Discussion #2929): {{ui:prop.height}} in {{ui:prop.width}} sta zunanji meri brez reber, {{ui:prop.bentTubeWall}} je dno in stranici, po zunanji strani vsake stranice pa teče rebro pod 45°. {{ui:prop.uChannelLid}} pred kanal položi pokrov, obrnjen, kot se tiska: ploščo z obrobo na vsaki strani, katere kavelj pod 45° zaskoči pod rebro, z zračnostjo tiskalnika. Pokrov sledi kanalu skozi vsak zavoj in spremembo, zato nima lastnih ročic za velikost, oba pa se tiskata ležeče brez podpor. Pri vsakem profilu vrstica pod mero pove, koliko ostane znotraj.
 
+![U-kanal z zavojem in pred njim njegov pokrov, obrnjen, kot se tiska. Stikalo Pokrov na zaskok v nastavitvah je vklopljeno.](shot:u-channel-lid)
+
 ## Prehod
 
 {{ui:shape.loft}} poveže obris spodaj z drugim zgoraj, kot loft v Fusionu: adapter za cev z enega premera na drugega, kvadraten ventilator na okroglo cev, podstavek, ki zgoraj postane okrogel. Za oba konca izbereš {{ui:prop.loftBottomOutline}} in {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} z {{ui:prop.loftBottomCorner}} ali {{ui:loft.polygon}} z njegovim številom oglišč, poleg tega širino in dolžino vsakega konca ter višino. Z {{ui:prop.loftOffsetX}} in {{ui:prop.loftOffsetZ}} zgornji konec sedi stransko premaknjen, za poševen prehod; spodnji konec pri tem ostane.

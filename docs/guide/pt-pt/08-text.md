@@ -136,6 +136,8 @@ Todas as definições da placa encontram-se no cartão {{ui:nameTag.title}}, no 
 
 ![Uma placa de identificação virada ao contrário: o separador Verso do cartão com um número de telefone e um endereço de e-mail, e o texto rebaixado na face inferior.](shot:name-tag-back)
 
+![Uma placa de identificação virada ao contrário: o canal para o cabo percorre todo o comprimento da face inferior; o interruptor Canal para cabo e o diâmetro do cabo estão no cartão à direita.](shot:name-tag-cable)
+
 Cada alteração aparece de imediato. A placa é um conjunto: move-se como uma só peça e cada camada continua a ser um corpo independente com a sua própria cor, tal como um slicer precisa para uma impressão multicor. Para arredondar ou chanfrar as arestas de uma camada, clica em {{ui:group.editBundle}} e escolhe a camada; consulta [Quebrar arestas e esvaziar corpos](chapter:edges-and-hollowing).
 
 ### Várias placas de identificação de uma só vez

@@ -214,6 +214,8 @@ La forme doit faire exactement un tour, comme un anneau ou un bandeau ? Activez 
 
 Plusieurs formes peuvent être enroulées ensemble, comme les couches de couleur d'une lithophanie ou les lettres d'une enseigne : sélectionnez-les toutes et ouvrez {{ui:inspector.wrapCylinder}}. Elles tournent autour d'un axe commun, et chacune garde sa couleur, sa place et sa distance au mur. Annuler les remet toutes à plat. Dissociez d'abord un lot.
 
+![Un cœur, une étoile et un hexagone enroulés ensemble : ils se tiennent côte à côte sur la paroi d'un même cylindre, chaque forme dans sa couleur.](shot:wrap-together)
+
 Tant que la carte est ouverte, un cylindre bleu transparent montre le diamètre et l'endroit où la forme se placera, derrière elle. Il suit le curseur et les interrupteurs. Ce n'est qu'une aide visuelle et il ne fait jamais partie du modèle.
 
 Une forme déjà enroulée est un maillage de la pièce enroulée et ne peut pas être enroulée une deuxième fois : annulez l'enroulement, ou enroulez à nouveau l'original plat avec un autre diamètre.
@@ -496,6 +498,8 @@ Le cadre suit les réglages. Tirer sur le cadre ou saisir une taille prend les t
 ## Flèche
 
 {{ui:shape.arrow}} est une flèche plate qui montre une direction, par exemple le sens dans lequel tourne un bouton. Posez-la sur une face et mettez-la en relief ou en creux comme n’importe quelle forme.
+
+![Une flèche droite et une flèche courbe. La flèche courbe est sélectionnée, ses réglages sont à droite.](shot:arrow-shape)
 
 - Une flèche droite pointe dans le sens de sa longueur ; {{ui:prop.arrowHeadWidth}} est sa largeur. Une flèche courbe tourne dans le sens horaire autour d’un cercle : {{ui:prop.diameter}} est le bord extérieur de la pointe, {{ui:prop.arrowAngle}} indique jusqu’où elle va.
 - {{ui:prop.arrowShaft}} et {{ui:prop.arrowHead}} fixent sa forme, {{ui:prop.arrowDouble}} ajoute une seconde pointe et {{ui:prop.arrowReverse}} inverse le sens d’une flèche courbe.

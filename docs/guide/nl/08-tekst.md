@@ -136,6 +136,8 @@ Alle instellingen van het bordje staan in de kaart {{ui:nameTag.title}}, bovenaa
 
 ![Een naambordje van achteren: de kant Achterkant van de kaart met een telefoonnummer en een e-mailadres, de tekst is in de onderkant verzonken.](shot:name-tag-back)
 
+![Een omgedraaid naambordje: de goot voor de kabel loopt over de hele lengte van de onderkant; de schakelaar Kabelgoot en de diameter van de kabel staan in de kaart rechts.](shot:name-tag-cable)
+
 Elke wijziging is meteen te zien. Het bordje is een bundel: het beweegt als één geheel, en elke laag blijft een eigen lichaam in een eigen kleur, zoals een slicer ze nodig heeft voor een meerkleurenprint. Om de randen van één laag af te ronden of af te schuinen, klik je op {{ui:group.editBundle}} en kies je de laag, zie [Randen breken en lichamen uithollen](chapter:randen-en-uithollen).
 
 ### Veel naambordjes tegelijk

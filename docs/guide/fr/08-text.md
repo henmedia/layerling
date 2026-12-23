@@ -136,6 +136,8 @@ Tous les paramètres du tag sont dans la fiche {{ui:nameTag.title}}, en haut des
 
 ![Une étiquette de nom vue de dos : le côté Verso de la carte avec un numéro de téléphone et une adresse e-mail, le texte est creusé dans le dessous.](shot:name-tag-back)
 
+![Un badge nominatif retourné : le canal pour le câble court sur toute la longueur du dessous ; l'interrupteur Passe-câble et le diamètre du câble sont dans la carte à droite.](shot:name-tag-cable)
+
 Chaque changement apparaît en même temps. L'étiquette est un lot : elle se déplace comme une seule et chaque couche reste un corps qui lui est propre dans sa propre couleur, comme un slicer en a besoin pour une impression multicolore. Pour arrondir ou biseauter les bords d'un calque, cliquez sur {{ui:group.editBundle}} et sélectionnez le calque, voir [Casser les bords et creuser des corps](chapter:edges-and-hollowing).
 
 ### Plusieurs tags de nom à la fois

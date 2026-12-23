@@ -136,6 +136,8 @@ All settings of the tag are in the card {{ui:nameTag.title}}, at the top of the 
 
 ![A name tag turned over: the card's Back side with a phone number and an e-mail address, and the text sunk into the underside.](shot:name-tag-back)
 
+![A name tag turned over: the cable channel runs the whole length of its underside; the Cable channel switch and the cable's diameter are in the card on the right.](shot:name-tag-cable)
+
 Every change shows at once. The tag is a bundle: it moves as one, and each layer stays a body of its own in its own colour, the way a slicer needs them for a multicolour print. To round or bevel the edges of one layer, click {{ui:group.editBundle}} and pick the layer, see [Breaking edges and hollowing bodies](chapter:edges-and-hollowing).
 
 ### Many name tags at once

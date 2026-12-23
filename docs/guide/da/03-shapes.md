@@ -216,6 +216,8 @@ Skal formen gå præcis én gang rundt, som en ring eller et bånd? Slå {{ui:in
 
 Flere former kan vikles sammen, for eksempel farvelagene i en litofani eller bogstaverne på et skilt: markér dem alle, og åbn {{ui:inspector.wrapCylinder}}. De går rundt om én fælles akse, og hver form beholder sin farve, sin plads og sin afstand til væggen. Fortryd lægger dem alle fladt igen. Et bundt skal først opløses.
 
+![Et hjerte, en stjerne og en sekskant viklet sammen: de står side om side på væggen af én cylinder, hver form i sin egen farve.](shot:wrap-together)
+
 Så længe kortet er åbent, viser en gennemsigtig blå cylinder diameteren og hvor formen kommer til at stå, bag formen. Den følger skyderen og kontakterne. Den er kun en hjælp for øjet og aldrig en del af modellen.
 
 En form der allerede er viklet, er et mesh af det viklede og kan ikke vikles igen: fortryd viklingen, eller vikl den flade original igen med en anden diameter.
@@ -498,6 +500,8 @@ Rammen følger indstillingerne. Trækker du i rammen eller indtaster en størrel
 ## Pil
 
 {{ui:shape.arrow}} er en flad pil, der viser en retning, for eksempel hvilken vej en knap drejer. Læg den på en flade og lav den hævet eller forsænket som enhver anden form.
+
+![En lige og en buet pil. Den buede er markeret, og dens indstillinger står til højre.](shot:arrow-shape)
 
 - En lige pil peger på langs; {{ui:prop.arrowHeadWidth}} er dens bredde. En buet pil løber med uret rundt om en cirkel: {{ui:prop.diameter}} er spidsens yderkant, {{ui:prop.arrowAngle}} er hvor langt den går rundt.
 - {{ui:prop.arrowShaft}} og {{ui:prop.arrowHead}} bestemmer formen, {{ui:prop.arrowDouble}} giver endnu en spids, og {{ui:prop.arrowReverse}} vender retningen på en buet pil.

@@ -141,6 +141,8 @@ Profil {{ui:bentTube.profileRectangle}} to płaska szczelina: {{ui:prop.height}}
 
 Profil {{ui:bentTube.profileUChannel}} to otwarte korytko na taśmę LED, wąż LED lub kable (Discussion #2929): {{ui:prop.height}} i {{ui:prop.width}} to wymiary zewnętrzne bez żeberek, {{ui:prop.bentTubeWall}} to dno i boki, a po zewnętrznej stronie każdego boku biegnie żeberko pod kątem 45°. {{ui:prop.uChannelLid}} kładzie przed nim pokrywkę, do góry nogami, tak jak się drukuje: płytkę z fartuchem po każdej stronie, którego hak 45° zatrzaskuje się pod żeberkiem, z luzem drukarki. Pokrywka podąża za korytkiem na każdym zakręcie i przy każdej zmianie, więc nie ma własnych uchwytów rozmiaru, a obie części drukują się na leżąco bez podpór. Przy każdym profilu wiersz pod wymiarem mówi, ile zostaje w środku.
 
+![Korytko U z zakrętem, a przed nim jego pokrywka, do góry nogami, tak jak się drukuje. Przełącznik Pokrywka zatrzaskowa w ustawieniach jest włączony.](shot:u-channel-lid)
+
 ## Przejście profili
 
 {{ui:shape.loft}} łączy jeden kontur na dole z innym na górze, jak loft w Fusion: redukcja węża z jednej średnicy na drugą, kwadratowy wentylator na okrągły kanał, podstawka, która ku górze robi się okrągła. Dla każdego końca wybierasz {{ui:prop.loftBottomOutline}} i {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} z {{ui:prop.loftBottomCorner}} albo {{ui:loft.polygon}} z liczbą narożników, a do tego szerokość i długość każdego końca oraz wysokość. {{ui:prop.loftOffsetX}} i {{ui:prop.loftOffsetZ}} przesuwają górny koniec w bok, dla skośnego przejścia. Dolny koniec zostaje na miejscu.

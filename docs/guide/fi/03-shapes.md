@@ -214,6 +214,8 @@ Pitäisikö muodon kiertää täsmälleen kerran ympäri, renkaana tai nauhana? 
 
 Useita muotoja voi kääriä yhdessä, esimerkiksi litofanian värikerrokset tai kyltin kirjaimet: valitse ne kaikki ja avaa {{ui:inspector.wrapCylinder}}. Ne kiertävät yhteistä akselia, ja jokainen säilyttää värinsä, paikkansa ja etäisyytensä seinämästä. Kumoaminen palauttaa ne kaikki litteiksi. Nippu on ensin purettava.
 
+![Sydän, tähti ja kuusikulmio käärittynä yhdessä: ne ovat vierekkäin saman sylinterin seinämällä, kukin omassa värissään.](shot:wrap-together)
+
 Kun kortti on auki, läpinäkyvä sininen sylinteri näyttää halkaisijan ja paikan, johon muoto tulee, muodon takana. Se seuraa liukusäädintä ja kytkimiä. Se on vain silmän apu eikä koskaan osa mallia.
 
 Jo kierretty muoto on kierretyn kappaleen kolmioverkko eikä sitä voi kiertää uudelleen: kumoa kiertäminen tai kierrä litteä alkuperäinen muoto vielä kerran toisella halkaisijalla.
@@ -496,6 +498,8 @@ Kehys seuraa asetuksia. Kehyksen vetäminen tai koon kirjoittaminen ottaa lähim
 ## Nuoli
 
 {{ui:shape.arrow}} on litteä nuoli, joka näyttää suunnan, esimerkiksi mihin suuntaan nuppi kääntyy. Aseta se pinnalle ja tee siitä koholla oleva tai upotettu kuten mistä tahansa muodosta.
+
+![Suora ja kaareva nuoli. Kaareva nuoli on valittuna, ja sen asetukset ovat oikealla.](shot:arrow-shape)
 
 - Suora nuoli osoittaa pituussuuntaansa; {{ui:prop.arrowHeadWidth}} on sen leveys. Kaareva nuoli kiertää ympyrää myötäpäivään: {{ui:prop.diameter}} on kärjen ulkoreuna ja {{ui:prop.arrowAngle}} kertoo, kuinka pitkälle se ulottuu.
 - {{ui:prop.arrowShaft}} ja {{ui:prop.arrowHead}} määräävät muodon, {{ui:prop.arrowDouble}} lisää toisen kärjen ja {{ui:prop.arrowReverse}} kääntää kaarevan nuolen suunnan.

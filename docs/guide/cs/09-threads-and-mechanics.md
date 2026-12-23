@@ -141,6 +141,8 @@ Profil {{ui:bentTube.profileRectangle}} je plochá štěrbina: {{ui:prop.height}
 
 Profil {{ui:bentTube.profileUChannel}} je otevřený kanál pro LED pásek, LED hadici nebo kabely (Discussion #2929): {{ui:prop.height}} a {{ui:prop.width}} jsou vnější rozměry bez žeber, {{ui:prop.bentTubeWall}} je dno a boky a na vnější straně každého boku běží žebro 45°. {{ui:prop.uChannelLid}} položí před kanál víko, vzhůru nohama, jak se tiskne: desku s límcem dolů na každé straně, jehož háček 45° zacvakne pod žebro, s vůlí tiskárny. Víko sleduje kanál každým ohybem i změnou, takže nemá vlastní úchyty velikosti, a obojí se tiskne naležato bez podpěr. U každého profilu řádek pod rozměrem říká, kolik zbývá uvnitř.
 
+![U profil vedený ohybem a před ním jeho víko, vzhůru nohama, jak se tiskne. Přepínač Nacvakávací víko v nastavení je zapnutý.](shot:u-channel-lid)
+
 ## Propojení profilů
 
 {{ui:shape.loft}} propojí dolní a horní obrys podobně jako loft ve Fusion: redukci hadice, čtvercový ventilátor s kruhovým potrubím nebo stojánek měnící průřez. Pro {{ui:prop.loftBottomOutline}} a {{ui:prop.loftTopOutline}} vybíráte {{ui:loft.round}}, {{ui:loft.rectangle}} s {{ui:prop.loftBottomCorner}} nebo {{ui:loft.polygon}} s počtem rohů. Nastavíte rozměry obou konců a výšku. {{ui:prop.loftOffsetX}} a {{ui:prop.loftOffsetZ}} posunou horní konec do strany, spodní zůstává.

@@ -214,6 +214,8 @@ Moet de vorm precies één keer rondgaan, als ring of band? Zet {{ui:inspector.w
 
 Meerdere vormen kun je samen wikkelen, zoals de kleurlagen van een lithofanie of de letters van een bord: selecteer ze allemaal en open {{ui:inspector.wrapCylinder}}. Ze lopen om één gezamenlijke as, en elke vorm houdt zijn kleur, zijn plaats en zijn afstand tot de wand. Ongedaan maken legt ze allemaal weer plat. Een bundel hef je eerst op.
 
+![Een hart, een ster en een zeshoek, samen gewikkeld: ze staan naast elkaar op de wand van één cilinder, elke vorm in zijn eigen kleur.](shot:wrap-together)
+
 Zolang de kaart openstaat, laat een doorzichtige blauwe cilinder de diameter zien en waar de vorm komt te staan, achter de vorm. Hij volgt de schuifregelaar en de schakelaars. Hij is alleen een hulp voor het oog en nooit deel van het model.
 
 Een vorm die al gewikkeld is, is een net van het gewikkelde en laat zich niet nog eens wikkelen: maak het wikkelen ongedaan of wikkel het platte origineel nog eens met een andere diameter.
@@ -495,6 +497,8 @@ Het kader volgt de instellingen. Aan het kader trekken of een getypte maat neemt
 ## Pijl
 
 {{ui:shape.arrow}} is een platte pijl die een richting aangeeft, bijvoorbeeld welke kant een knop op draait. Leg hem op een vlak en zet hem verhoogd of verzonken zoals elke vorm.
+
+![Een rechte en een gebogen pijl. De gebogen pijl is geselecteerd, de instellingen ervan staan rechts.](shot:arrow-shape)
 
 - Een rechte pijl wijst in zijn lengterichting; {{ui:prop.arrowHeadWidth}} is zijn breedte. Een gebogen pijl loopt met de klok mee rond een cirkel: {{ui:prop.diameter}} is de buitenrand van de punt, {{ui:prop.arrowAngle}} hoe ver hij rondloopt.
 - {{ui:prop.arrowShaft}} en {{ui:prop.arrowHead}} bepalen de vorm, {{ui:prop.arrowDouble}} voegt een tweede punt toe en {{ui:prop.arrowReverse}} draait de richting van een gebogen pijl om.

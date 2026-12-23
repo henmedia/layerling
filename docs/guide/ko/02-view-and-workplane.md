@@ -29,6 +29,8 @@ summary: 화면을 이동하고, 정면에서 바라보며, 원하는 면 위에
 
 **3DxWare를 통한 3D 마우스.** 3Dconnexion의 드라이버인 3DxWare가 있으면 3D 마우스가 Firefox와 Safari를 포함한 모든 브라우저에서 작동합니다. {{ui:workspace.controls}}에서 {{ui:workspace.spaceMouse3dx}} 항목을 선택하세요. Firefox와 Safari에서는 처음부터 선택되어 있습니다. 그 아래 줄에 3DxWare를 찾았는지 표시됩니다. 실행 중인데도 찾지 못하면 그 줄에 나오는 페이지를 한 번 열고 인증서를 수락하세요. 3DxWare가 연결되어 있는 동안에는 3DxWare가 화면을 움직이며, 마우스를 다른 방법으로 중복해서 읽지 않습니다. 반전된 방향과 {{ui:workspace.spaceMouseSpeed}} 설정은 3DxWare 자체 설정 위에 더해져 적용되며, 그중 반전된 방향은 이 방법용으로 따로 저장됩니다. 마우스 버튼으로 layerling 명령을 실행할 수 있습니다. 3DxWare 설정의 Layerling 항목에서 지정하면 도구 모음의 명령과 위쪽 보기 같은 보기를 고를 수 있습니다. 3DxWare 자체의 보기 버튼은 뷰 큐브처럼 화면을 돌립니다. 움직임이 이상하면 같은 곳의 {{ui:workspace.spaceMouseReport}}이(가) 도움이 됩니다. {{ui:workspace.spaceMouseReportRecord}}을(를) 누르고 10초 동안 마우스를 움직인 다음 {{ui:workspace.spaceMouseReportSave}}을(를) 눌러 파일을 버그 신고에 첨부하세요. {{ui:workspace.spaceMouse3dx}}을(를) 선택한 상태와 해제한 상태로 한 번씩 기록합니다.
 
+![설정의 조작 페이지를 3D 마우스까지 스크롤한 모습: “문제 보고서”에 파일에 담길 내용이 적혀 있고 그 아래에 기록 버튼이 있습니다.](shot:space-mouse-report)
+
 태블릿이나 스마트폰에서는 두 손가락을 벌리거나 오므려 확대/축소하고, 두 손가락을 함께 밀어 화면을 이동합니다. 빈 공간을 한 손가락으로 드래그하면 화면이 회전하고, 빈 공간을 탭하면 선택이 해제됩니다. 도형이나 핸들 위에서는 왼쪽 마우스 버튼처럼 디자인 편집에 사용됩니다. 도형 위에서 시작한 한 손가락 터치로도 화면을 회전하려면 보기 막대의 {{ui:camera.touchRotate}} 버튼을 켜세요. 이 전환 버튼은 터치 스크린이 있는 기기에만 표시됩니다.
 
 펜이 달린 그래픽 태블릿은 마우스와 똑같이 동작합니다. 펜 끝은 왼쪽 버튼, 펜 측면 버튼은 오른쪽 버튼 역할을 하여 화면을 회전하거나 메뉴를 엽니다. 태블릿 드라이버에서 단축키를 layerling의 [키보드 단축키](chapter:shortcuts)에 맞춰 설정할 수 있습니다.

@@ -141,6 +141,8 @@ The {{ui:bentTube.profileRectangle}} profile is a flat slot: its {{ui:prop.heigh
 
 The {{ui:bentTube.profileUChannel}} profile is an open channel for an LED strip, LED rope or cables (Discussion #2929): its {{ui:prop.height}} and {{ui:prop.width}} are the outside without the ridges, the {{ui:prop.bentTubeWall}} is the floor and the sides, and a 45° ridge runs along the outside of each side. {{ui:prop.uChannelLid}} lays a lid in front of it, upside down as it is printed: a plate with a skirt down each side whose 45° hook snaps under the ridge, with the printer's play. The lid follows the channel through every bend and change, so it has no size handles of its own, and both print lying flat without supports. For every profile, the line under the size says what is left inside.
 
+![A U channel round a bend, and in front of it its lid, upside down as it is printed. The Snap-on lid switch in the settings is on.](shot:u-channel-lid)
+
 ## Loft
 
 The {{ui:shape.loft}} joins one outline at the bottom to another at the top, like a loft in Fusion: a hose adapter from one diameter to another, a square fan onto a round duct, a stand that turns round towards the top. For each end you pick {{ui:prop.loftBottomOutline}} and {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} with {{ui:prop.loftBottomCorner}}, or {{ui:loft.polygon}} with its number of corners, plus the width and length of each end and the height. {{ui:prop.loftOffsetX}} and {{ui:prop.loftOffsetZ}} move the top end sideways for a slanted transition; the bottom end stays where it is.

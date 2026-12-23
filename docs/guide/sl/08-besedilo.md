@@ -136,6 +136,8 @@ Vse nastavitve napisa so v kartici {{ui:nameTag.title}}, čisto na vrhu nastavit
 
 ![Ploščica z imenom od zadaj: stran Zadnja stran na kartici s telefonsko številko in e-poštnim naslovom, besedilo je vgreznjeno v spodnjo stran.](shot:name-tag-back)
 
+![Obrnjena ploščica z imenom: kanal za kabel teče po vsej dolžini spodnje strani; stikalo Kanal za kabel in premer kabla sta na kartici na desni.](shot:name-tag-cable)
+
 Vsako spremembo vidiš takoj. Napis je sveženj: premika se kot celota, vsaka plast pa ostane svoje telo v svoji barvi, tako kot jo rezalnik potrebuje za večbarvni tisk. Da robove plasti zaobliš ali poševno odrežeš, klikni {{ui:group.editBundle}} in izberi plast, glej [Posnetje robov in izdolbljenje teles](chapter:robovi-in-izdolbljenje).
 
 ### Veliko napisov z imenom naenkrat

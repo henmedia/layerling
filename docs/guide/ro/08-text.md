@@ -136,6 +136,8 @@ Toate setările etichetei sunt în cardul {{ui:nameTag.title}}, în partea de su
 
 ![O etichetă cu nume întoarsă: partea din spate a cardului cu un număr de telefon și o adresă de e-mail, iar textul scufundat în fața de dedesubt.](shot:name-tag-back)
 
+![O etichetă cu nume întoarsă: canalul pentru cablu străbate toată lungimea feței de dedesubt; comutatorul Canal pentru cablu și diametrul cablului sunt în cardul din dreapta.](shot:name-tag-cable)
+
 Fiecare modificare se vede imediat. Eticheta este un pachet: se mută ca una singură, iar fiecare strat rămâne un corp de sine stătător în propria culoare, așa cum are nevoie un slicer pentru o printare multicoloră. Ca să rotunjești sau să teșești muchiile unui strat, fă clic pe {{ui:group.editBundle}} și alege stratul, vezi [Teșirea muchiilor și scobirea corpurilor](chapter:edges-and-hollowing).
 
 ### Mai multe etichete cu nume odată

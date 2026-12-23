@@ -136,6 +136,8 @@ Alle skiltets indstillinger er i kortet {{ui:nameTag.title}}, øverst i indstill
 
 ![Et navneskilt set bagfra: kortets side Bagside med telefonnummer og e-mailadresse, teksten er forsænket i undersiden.](shot:name-tag-back)
 
+![Et navneskilt vendt om: kanalen til kablet løber i hele undersidens længde; kontakten Kabelkanal og kablets diameter står på kortet til højre.](shot:name-tag-cable)
+
 Hver ændring vises med det samme. Skiltet er et bundt: det flytter som ét, og hvert lag forbliver en form i sin egen farve, som en slicer har brug for til flerfarvet print. For at runde eller fase kanterne på et lag, klik på {{ui:group.editBundle}} og vælg laget, se [Bryd kanter og hul former](chapter:edges-and-hollowing).
 
 ### Mange navneskilte på én gang

@@ -141,6 +141,8 @@ Profiili {{ui:bentTube.profileRectangle}} on litteä rako: {{ui:prop.height}} ja
 
 Profiili {{ui:bentTube.profileUChannel}} on avoin kouru LED-nauhalle, LED-letkulle tai kaapeleille (Discussion #2929): {{ui:prop.height}} ja {{ui:prop.width}} ovat ulkomitat ilman harjanteita, {{ui:prop.bentTubeWall}} on pohja ja sivut, ja kunkin sivun ulkopintaa kulkee 45°:n harjanne. {{ui:prop.uChannelLid}} asettaa sen eteen kannen, ylösalaisin kuten se tulostetaan: levy, jonka kummaltakin sivulta laskeutuu helma, jonka 45°:n koukku napsahtaa harjanteen alle tulostimen välyksellä. Kansi seuraa kourua jokaisessa mutkassa ja muutoksessa, joten sillä ei ole omia kokokahvoja, ja molemmat tulostuvat makuullaan ilman tukia. Jokaisessa profiilissa mitan alla oleva rivi kertoo, paljonko sisään jää.
 
+![U-kouru mutkan ympäri ja sen edessä kansi, ylösalaisin kuten se tulostetaan. Asetusten kytkin Napsautettava kansi on päällä.](shot:u-channel-lid)
+
 ## Loft
 
 {{ui:shape.loft}} yhdistää alhaalla olevan ääriviivan ylhäällä olevaan, kuten Fusionin loft-työkalu: letkusovitin halkaisijasta toiseen, neliömäinen tuuletin pyöreään kanavaan tai jalusta, joka muuttuu ylöspäin pyöreäksi. Kumpaakin päätä varten valitset asetukset {{ui:prop.loftBottomOutline}} ja {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} kulmasäteellä {{ui:prop.loftBottomCorner}} tai {{ui:loft.polygon}} kulmien määrällä, sekä kummankin pään leveyden, pituuden ja korkeuden. {{ui:prop.loftOffsetX}} ja {{ui:prop.loftOffsetZ}} siirtävät yläpäätä sivusuunnassa vinoa siirtymää varten; alapää pysyy paikallaan.

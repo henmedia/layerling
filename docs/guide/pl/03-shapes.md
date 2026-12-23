@@ -214,6 +214,8 @@ Kształt ma obiec dokładnie raz dookoła, jako pierścień albo opaska? Włącz
 
 Kilka kształtów można owinąć razem, na przykład kolorowe warstwy litofanii albo litery szyldu: zaznacz wszystkie i otwórz {{ui:inspector.wrapCylinder}}. Biegną wokół wspólnej osi, a każdy zachowuje swój kolor, miejsce i odległość od ścianki. Cofnięcie kładzie wszystkie znów na płasko. Zestaw trzeba najpierw rozgrupować.
 
+![Serce, gwiazda i sześciokąt owinięte razem: stoją obok siebie na ścianie jednego walca, każdy kształt w swoim kolorze.](shot:wrap-together)
+
 Dopóki karta jest otwarta, przezroczysty niebieski walec pokazuje średnicę i miejsce, w którym stanie kształt, za kształtem. Podąża za suwakiem i przełącznikami. To tylko pomoc dla oka i nigdy nie jest częścią modelu.
 
 Kształtu, który jest już owinięty, nie da się owinąć ponownie, bo jest siatką owiniętego obiektu. Cofnij owinięcie albo owiń jeszcze raz płaski oryginał z inną średnicą.
@@ -496,6 +498,8 @@ Ramka podąża za ustawieniami. Przeciąganie ramki lub wpisanie rozmiaru wybier
 ## Strzałka
 
 {{ui:shape.arrow}} to płaska strzałka pokazująca kierunek, na przykład w którą stronę obraca się pokrętło. Połóż ją na ścianie bryły i zrób wypukłą albo wpuszczoną jak każdy kształt.
+
+![Strzałka prosta i zakrzywiona. Zakrzywiona jest zaznaczona, jej ustawienia są po prawej.](shot:arrow-shape)
 
 - Prosta strzałka wskazuje wzdłuż swojej długości; {{ui:prop.arrowHeadWidth}} to jej szerokość. Zakrzywiona biegnie zgodnie z ruchem wskazówek zegara po okręgu: {{ui:prop.diameter}} to zewnętrzna krawędź grotu, a {{ui:prop.arrowAngle}} — jak daleko sięga.
 - {{ui:prop.arrowShaft}} i {{ui:prop.arrowHead}} określają kształt, {{ui:prop.arrowDouble}} dodaje drugi grot, a {{ui:prop.arrowReverse}} odwraca kierunek zakrzywionej strzałki.

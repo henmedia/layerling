@@ -214,6 +214,8 @@ La forma deve fare esattamente un giro, come un anello o una fascia? Attiva {{ui
 
 Più forme si possono avvolgere insieme, per esempio gli strati di colore di una litofania o le lettere di un'insegna: selezionale tutte e apri {{ui:inspector.wrapCylinder}}. Girano attorno a un asse comune, e ognuna mantiene il suo colore, il suo posto e la sua distanza dalla parete. Annulla le riporta tutte in piano. Un insieme va prima separato.
 
+![Un cuore, una stella e un esagono avvolti insieme: stanno uno accanto all'altro sulla parete di un solo cilindro, ogni forma nel suo colore.](shot:wrap-together)
+
 Finché la scheda è aperta, un cilindro azzurro trasparente mostra il diametro e dove starà la forma, dietro di essa. Segue il cursore e gli interruttori. È solo un aiuto visivo e non fa mai parte del modello.
 
 Una forma già avvolta diventa una mesh e non può essere avvolta di nuovo. Annulla l’operazione oppure riparti dall’originale piatto e avvolgilo di nuovo con un diametro diverso.
@@ -496,6 +498,8 @@ Il riquadro segue le impostazioni. Trascinando il riquadro o digitando una misur
 ## Freccia
 
 {{ui:shape.arrow}} è una freccia piatta che indica una direzione, per esempio da che parte gira una manopola. Appoggiala su una faccia e mettila in rilievo o incassata come qualsiasi forma.
+
+![Una freccia dritta e una curva. Quella curva è selezionata, le sue impostazioni sono a destra.](shot:arrow-shape)
 
 - Una freccia dritta punta lungo la sua lunghezza; {{ui:prop.arrowHeadWidth}} è la sua larghezza. Una freccia curva gira in senso orario attorno a un cerchio: {{ui:prop.diameter}} è il bordo esterno della punta, {{ui:prop.arrowAngle}} quanto percorre.
 - {{ui:prop.arrowShaft}} e {{ui:prop.arrowHead}} ne definiscono la forma, {{ui:prop.arrowDouble}} aggiunge una seconda punta e {{ui:prop.arrowReverse}} inverte il verso di una freccia curva.

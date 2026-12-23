@@ -214,6 +214,8 @@ A forma deve dar exatamente uma volta, como um anel ou uma faixa? Ative {{ui:ins
 
 Várias formas podem ser envolvidas juntas, como as camadas de cor de uma litofania ou as letras de uma placa: selecione todas e abra {{ui:inspector.wrapCylinder}}. Elas giram em torno de um eixo comum, e cada uma mantém sua cor, seu lugar e sua distância da parede. Desfazer deixa todas planas de novo. Um conjunto precisa ser desagrupado antes.
 
+![Um coração, uma estrela e um hexágono envolvidos juntos: ficam lado a lado na parede de um só cilindro, cada forma com sua cor.](shot:wrap-together)
+
 Enquanto o cartão está aberto, um cilindro azul transparente mostra o diâmetro e onde a forma vai ficar, atrás dela. Ele acompanha o controle deslizante e as chaves. É só uma ajuda visual e nunca faz parte do modelo.
 
 Uma forma que já está envolvida é uma malha do objeto envolvido e não pode ser envolvida de novo: desfaça o envolvimento, ou envolva o original plano mais uma vez com outro diâmetro.
@@ -496,6 +498,8 @@ A caixa segue as configurações. Arrastar a caixa ou digitar um tamanho escolhe
 ## Seta
 
 {{ui:shape.arrow}} é uma seta plana que mostra uma direção, por exemplo para que lado um botão gira. Coloque-a numa face e deixe-a em relevo ou rebaixada como qualquer forma.
+
+![Uma seta reta e uma curva. A curva está selecionada e suas configurações aparecem à direita.](shot:arrow-shape)
 
 - Uma seta reta aponta ao longo do comprimento; {{ui:prop.arrowHeadWidth}} é a sua largura. Uma curva gira no sentido horário em torno de um círculo: {{ui:prop.diameter}} é a borda externa da ponta, {{ui:prop.arrowAngle}} é quanto ela percorre.
 - {{ui:prop.arrowShaft}} e {{ui:prop.arrowHead}} definem a forma, {{ui:prop.arrowDouble}} adiciona uma segunda ponta e {{ui:prop.arrowReverse}} inverte o sentido de uma seta curva.

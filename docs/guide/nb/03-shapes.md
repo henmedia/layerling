@@ -214,6 +214,8 @@ Skal formen gå nøyaktig én gang rundt, som en ring eller et bånd? Slå på {
 
 Flere former kan vikles sammen, for eksempel fargelagene i en litofani eller bokstavene på et skilt: velg alle og åpne {{ui:inspector.wrapCylinder}}. De går rundt én felles akse, og hver form beholder fargen, plassen og avstanden til veggen. Angre legger alle flatt igjen. En bunt må løses opp først.
 
+![Et hjerte, en stjerne og en sekskant viklet sammen: de står side om side på veggen av én sylinder, hver form i sin egen farge.](shot:wrap-together)
+
 Så lenge kortet er åpent, viser en gjennomsiktig blå sylinder diameteren og hvor formen kommer til å stå, bak formen. Den følger glideren og bryterne. Den er bare en hjelp for øyet og aldri en del av modellen.
 
 En form som allerede er viklet, er et nett av det viklede og kan ikke vikles en gang til: angre viklingen, eller vikle den flate originalen en gang til med en annen diameter.
@@ -496,6 +498,8 @@ Rammen følger innstillingene. Drar du i rammen eller skriver inn en størrelse,
 ## Pil
 
 {{ui:shape.arrow}} er en flat pil som viser en retning, for eksempel hvilken vei en knott dreies. Legg den på en flate og lag den hevet eller nedsenket som en hvilken som helst form.
+
+![En rett og en buet pil. Den buede er valgt, og innstillingene dens står til høyre.](shot:arrow-shape)
 
 - En rett pil peker langs lengden; {{ui:prop.arrowHeadWidth}} er bredden. En buet pil går med klokken rundt en sirkel: {{ui:prop.diameter}} er ytterkanten på spissen, {{ui:prop.arrowAngle}} er hvor langt den går.
 - {{ui:prop.arrowShaft}} og {{ui:prop.arrowHead}} bestemmer formen, {{ui:prop.arrowDouble}} legger til en spiss til, og {{ui:prop.arrowReverse}} snur retningen på en buet pil.

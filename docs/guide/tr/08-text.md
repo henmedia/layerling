@@ -136,6 +136,8 @@ Etiketin tüm ayarları, ayarlar bölümünün en üstündeki {{ui:nameTag.title
 
 ![Ters çevrilmiş bir isimlik: telefon numarası ve e-posta adresi bulunan kartın Arka yüzü ve alt yüze gömülmüş metin.](shot:name-tag-back)
 
+![Ters çevrilmiş bir isimlik: kablo için kanal alt yüzün tüm uzunluğunca uzanır; Kablo kanalı anahtarı ve kablonun çapı sağdaki karttadır.](shot:name-tag-cable)
+
 Her değişiklik anında görünür. Etiket bir pakettir: tek parça hâlinde hareket eder ve her katman, dilimleyicinin çok renkli baskı için ihtiyaç duyduğu şekilde kendi renginde ayrı bir gövde olarak kalır. Tek bir katmanın kenarlarını yuvarlatmak veya pah kırmak için {{ui:group.editBundle}} düğmesine tıklayıp ilgili katmanı seçin, bkz. [Kenarları kırma ve gövdelerin içini boşaltma](chapter:edges-and-hollowing).
 
 ### Aynı anda birçok isimlik
