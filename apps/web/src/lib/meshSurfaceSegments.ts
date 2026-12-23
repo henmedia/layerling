@@ -64,7 +64,7 @@ export type MeshSegmentation = {
   tolerance: number;
   /** True when the search hit its time budget and stopped early, leaving remaining triangles as facets. */
   timedOut?: boolean;
-  /** Somewhere a cone fits that is almost a cylinder and was not taken (SegmentationOptions.slightCones); looked for with `freeNumbers` only. */
+  /** Somewhere a cone fits that is almost a cylinder and was not taken (SegmentationOptions.slightCones); looked for with `freeNumbers` or `noteSlightCones` only. */
   slightConeSeen?: boolean;
 };
 
@@ -94,6 +94,8 @@ export type SegmentationOptions = {
    * are not, as on a mesh a little off its surfaces a cylinder passes for one; `slightConeSeen` then tells.
    */
   slightCones?: boolean;
+  /** Tell in `slightConeSeen` also without `freeNumbers`. The faces found are the same. */
+  noteSlightCones?: boolean;
 };
 
 /** Corners at the same place (to a tenth of a micrometre) become one point. */
@@ -181,7 +183,7 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
   let timedOut = false;
   let slightConeSeen = false;
   // Patches it is looked for on. A figure has none on ten thousand of them; a tapered face showed after 350 at the latest.
-  let slightConeLooks = options.freeNumbers && !options.slightCones ? 500 : 0;
+  let slightConeLooks = (options.freeNumbers || options.noteSlightCones) && !options.slightCones ? 500 : 0;
   const overdue = () => {
     if (options.budgetMs !== undefined && Date.now() - startedAt > options.budgetMs) {
       timedOut = true;
