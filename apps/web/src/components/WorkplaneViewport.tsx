@@ -85,7 +85,7 @@ import { distanceBetweenElements, type TapeElement } from "@/lib/tapeElements";
 import { tapeAddAfterClick, tapeMenuOpensMeasuring } from "@/lib/tapeMenu";
 import { rememberCameraView, useDesignViews } from "@/components/workplane/cameraViews";
 import { timedCameraDamping } from "@/lib/cameraInertia";
-import { applyCameraReach, boxInSceneReach, CAMERA_FOV, cameraMaxDistanceOf, cameraSceneSpanOf, fitCameraDepthRange, frameBounds, frameBoundsToView, frameObjects, keepCameraSound, panCameraTo, pictureBounds, resetCamera, restorePresentationCamera, SCENE_REACH_LIMIT, sceneReachSpan, selectionBounds, startViewOf, setCameraOntoPlane, setCameraToViewDirection, setCameraToViewFace, setViewCubeKeepsTurn, stepCameraTurn, stopCameraTurn, syncViewCube, toggleCameraProjection, viewDistanceOf, withinSceneReach, zoomCameraBy } from "@/components/workplane/cameraRig";
+import { applyCameraReach, boxInSceneReach, CAMERA_FOV, cameraMaxDistanceOf, cameraSceneSpanOf, fitCameraDepthRange, frameBounds, frameBoundsToView, frameObjects, keepCameraSound, panCameraTo, pictureBounds, presentationCameraOf, resetCamera, restorePresentationCamera, SCENE_REACH_LIMIT, sceneReachSpan, selectionBounds, startViewOf, setCameraOntoPlane, setCameraToViewDirection, setCameraToViewFace, setViewCubeKeepsTurn, stepCameraTurn, stopCameraTurn, syncViewCube, toggleCameraProjection, viewDistanceOf, withinSceneReach, zoomCameraBy, type PresentationCameraSnapshot } from "@/components/workplane/cameraRig";
 import { goBackFromHeldView, holdView, letGoOfView, type HeldView } from "@/components/workplane/viewLock";
 import { applyViewCentre, glideInset, lensMayGlide, MAX_COVERED_SHARE, watchViewCover, withLensCentred, cameraRightInset } from "@/components/workplane/viewCentre";
 import { disposeCutPreviewResources, renderFrame } from "@/components/workplane/renderFrame";
@@ -2952,7 +2952,7 @@ export function WorkplaneViewport({
   /** The turntable: when it turned last, or null when it stands. */
   const turntableRef = useRef<{ at: number; held: boolean } | null>(null);
   /** The view as the presentation found it, given back when it ends (#2974). */
-  const presentationViewRef = useRef<{ halfHeight: number | null; position: THREE.Vector3; up: THREE.Vector3; target: THREE.Vector3; zoom: number; reach: THREE.Box3 | null } | null>(null);
+  const presentationViewRef = useRef<PresentationCameraSnapshot | null>(null);
   sectionMeasureModeRef.current = sectionMeasureMode;
   const sectionMeasureRef = useRef<SectionMeasureModel>(EMPTY_SECTION_MEASURE);
   const sectionMeasureLastPressRef = useRef<{ x: number; y: number; at: number } | null>(null);
@@ -4737,15 +4737,7 @@ export function WorkplaneViewport({
     const state = threeRef.current;
     if (!state) return;
     if (presentationMode) {
-      presentationViewRef.current = {
-        // Half the flat view's height; null for the normal view.
-        halfHeight: state.camera instanceof THREE.OrthographicCamera ? (state.camera.top - state.camera.bottom) / 2 : null,
-        position: state.camera.position.clone(),
-        up: state.camera.up.clone(),
-        target: state.controls.target.clone(),
-        zoom: state.camera.zoom,
-        reach: state.focusReach?.clone() ?? null,
-      };
+      presentationViewRef.current = presentationCameraOf(state);
       return;
     }
     const found = presentationViewRef.current;
@@ -12016,14 +12008,26 @@ export function WorkplaneViewport({
     const state = threeRef.current;
     if (!state || !layerViewOpen) return;
     saveLayerViewCamera(state);
+    const held = heldViewRef.current;
     return () => {
       syncLayerViewOverlay(state, null);
       if (state.sectionCapGroup) state.sectionCapGroup.visible = true;
       syncSectionClippingState(sectionSettingsRef.current);
+      // Taken down with the whole view, there is no camera left to put back.
+      if (threeRef.current !== state) return;
+      // A view held to one side meanwhile is let go; the one held before is held again.
+      const heldAnew = heldViewRef.current !== held;
+      if (heldAnew) letGoOfHeldView();
       restoreLayerViewCamera(state);
+      if (heldAnew && held) {
+        heldViewRef.current = held;
+        setViewHeld(true);
+        state.controls.enableRotate = false;
+      }
+      setOrthographicView(state.camera instanceof THREE.OrthographicCamera);
       syncViewCube(state, viewCubeRef.current);
     };
-  }, [layerViewOpen, syncSectionClippingState]);
+  }, [layerViewOpen, letGoOfHeldView, syncSectionClippingState]);
   // After the effect above, which keeps the camera to go back to.
   useLayerViewFocus(threeRef, viewCubeRef, layerView);
 
