@@ -116,6 +116,20 @@ describe("two bodies whose faces lie in nearly one place (gp33-13, second round)
     expect(overhangFigures(pair, 45).areaMm2).toBeCloseTo(200, 6);
   });
 
+  it("counts undersides a hundredth of a millimetre apart once, at every height", () => {
+    for (const elevation of [3, 10, 100, 500]) {
+      const pair = [box("low", { elevation }), box("high", { x: 5, elevation: elevation + 0.01 })];
+      expect(overhangFigures(pair, 45).areaMm2, `${elevation} mm up`).toBeCloseTo(150, 1);
+    }
+  });
+
+  it("counts a slope shared with a body on a breakaway base once, also where it starts within the foot", () => {
+    const slope = { width: 6, depth: 6, height: 6, rotationZ: 30, elevation: 1.5 } as Partial<WorkplaneShape>;
+    const onBase = box("onBase", { ...slope, breakawayBase: true } as Partial<WorkplaneShape>);
+    const plain = box("plain", slope);
+    expect(overhangFigures([onBase, plain], 45).areaMm2).toBeCloseTo(overhangFigures([plain, onBase], 45).areaMm2, 4);
+  });
+
   it("reads a plain group the same with a cover that names no meshes", () => {
     const pair = group([box("one", { elevation: 3 }), box("two", { x: 5, elevation: 3 })]);
     const cover = overhangCover([pair]);

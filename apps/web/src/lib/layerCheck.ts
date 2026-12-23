@@ -1017,6 +1017,7 @@ export async function checkLayers(source: readonly WorkplaneShape[], given: Part
     stopIfAsked();
     let whole = solids.length === 1 ? solids[0] : runtime.Manifold.union(solids);
     if (whole !== solids[0]) created.push(whole);
+    stopIfAsked();
     let groups: ManifoldSolid[] = [];
     if (whole.status() !== "NoError" || (solids.length > 1 && whole.numTri() === 0)) {
       whole = runtime.Manifold.compose(solids);

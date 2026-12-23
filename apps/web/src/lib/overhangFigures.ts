@@ -37,6 +37,8 @@ const COVER_SAMPLE_STEPS = 8;
 const COVER_STEP_MM = 0.01;
 /** Two faces closer than this (mm) lie in the same place. */
 const SAME_PLACE_MM = 0.001;
+/** How far a corner may lie from where it was built (mm): the tree of a part keeps its corners in single precision. */
+const COVER_ROUNDING_MM = 0.0001;
 /** Rays cast in three directions, none along an axis, and the majority counts: one that grazes an edge is outvoted. */
 const COVER_RAYS: ReadonlyArray<THREE.Vector3> = [
   new THREE.Vector3(0.5773, 0.6123, 0.5401).normalize(),
@@ -213,7 +215,7 @@ function endsWithinStep(part: CoveringPart, without: Point, outward: Point) {
   }
   coverRay.origin.set(without[0], without[1], without[2]);
   coverRay.direction.set(outward[0], outward[1], outward[2]);
-  if (!coveringTree(part).raycastFirst(coverRay, THREE.DoubleSide, 0, COVER_STEP_MM - SAME_PLACE_MM)) return false;
+  if (!coveringTree(part).raycastFirst(coverRay, THREE.DoubleSide, 0, COVER_STEP_MM - SAME_PLACE_MM + COVER_ROUNDING_MM)) return false;
   return insidePart(part, without);
 }
 
@@ -264,10 +266,9 @@ export function openShare(cover: OverhangCover, own: string, corners: readonly [
     // is the foot of a breakaway base there, which does not count at all.
     if (before > 0) {
       const within = at(u, v, -SAME_PLACE_MM);
-      const height = at(u, v, 0)[1];
       for (let index = 0; index < before; index += 1) {
         const { key, footY } = near[index];
-        if ((sharedWith && !sharedWith.has(key)) || (footY !== undefined && height <= footY)) continue;
+        if ((sharedWith && !sharedWith.has(key)) || (footY !== undefined && maxY <= footY)) continue;
         if (insidePart(near[index], within) && !insidePart(near[index], without)) return;
       }
     }
