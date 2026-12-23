@@ -180,6 +180,38 @@ describe("a building part joined with other parts (#2899)", () => {
     expect(farthestFromSurface(drawnSurface([built.group!]), drawnSurface([...parts, house]))).toBeLessThan(0.01);
   });
 
+  // Turned onto the roof, a hair-thin triangle of the dormer's own mesh can come to fold over, and the kernel took the
+  // corner of the gable beside it along: up to 0.87 mm deep, 50 mm³. Alone, on the plate, the dormer was whole.
+  const turned = (archPartModel: string, archPartScale: number, archPartRoofAngle: number): WorkplaneShape[] => {
+    const fields = { archPartModel, archPartScale, archPartRoofAngle, archPartPotUpright: true };
+    const part = { ...dormer, ...archPartNaturalSize(fields), ...fields, x: 0, z: 0, elevation: 0, rotation: 0, rotationX: archPartRoofAngle, rotationZ: 0 } as WorkplaneShape;
+    const box = (id: string, x: number, elevation: number, size: number, height: number, hole = false) => ({ id, name: "Box", kind: "box", color: "#3f9b8a", hole, x, z: 0, elevation, size, width: size, depth: size, height, rotation: 0 }) as WorkplaneShape;
+    return [part, box("plate", 0, -6, 60, 8.3), box("hole", 20, -7, 6, 6, true), box("apart", 150, 0, 8, 8), box("again", -150, 0, 8, 8), box("hole again", -153, 3, 6, 6, true)];
+  };
+  it.each([
+    ["spitzgaube", 45, 26], ["spitzgaube", 45, 32], ["spitzgaube", 45, 35], ["spitzgaube", 45, 44], ["spitzgaube", 87, 44],
+    ["satteldachgaube", 45, 48], ["satteldachgaube", 45, 55], ["satteldachgaube", 60, 41], ["satteldachgaube", 87, 35],
+  ])("groups a %s at 1:%i turned onto a roof of %i degrees without losing a piece", async (model, scale, angle) => {
+    const [part, plate, hole, apart, again, holeAgain] = turned(model, scale, angle);
+    const surface = drawnSurface([part, plate, hole, apart, again, holeAgain]);
+    // Beside a body it does not touch, as the group is drawn.
+    const beside = (await buildGroupedShapeFromSelection([part, apart], 250000)).group!;
+    const drawn = { ...beside, kind: "mesh", importedMesh: buildGroupDisplayMesh(beside)!, groupedShapes: undefined } as WorkplaneShape;
+    expect(farthestFromSurface(drawnSurface([drawn]), surface)).toBeLessThan(0.01);
+    // Set into a plate with a hole beside it, and that group once more with another body and hole.
+    const once = (await buildGroupedShapeFromSelection([part, plate, hole], 250000)).group!;
+    expect(farthestFromSurface(drawnSurface([once]), surface)).toBeLessThan(0.01);
+    const twice = (await buildGroupedShapeFromSelection([once, again, holeAgain], 250000)).group!;
+    expect(farthestFromSurface(drawnSurface([twice]), surface)).toBeLessThan(0.01);
+  });
+
+  // One that came out whole before is what it was, triangle for triangle. The figures are those of version 1.212.0.
+  it.each([["spitzgaube", 45, 31, 220, 1066357004], ["satteldachgaube", 45, 42, 254, 445875532], ["rundgaube", 87, 45, 522, -1294379626]])("leaves the group of a sound %s at 1:%i and %i degrees as it was", async (model, scale, angle, triangles, order) => {
+    const [part, plate, hole] = turned(model, scale, angle);
+    const { positions } = (await buildGroupedShapeFromSelection([part, plate, hole], 250000)).group!.importedMesh!;
+    expect([positions.length / 9, positions.reduce((hash, value) => (Math.imul(hash, 31) + Math.round(value * 1e4)) | 0, 7)]).toEqual([triangles, order]);
+  });
+
   // The sizes and pitches people build with: which needles a join leaves depends on them.
   const roofParts = MODELS.filter((model) => model.mount === "roof").map((model) => model.id);
   it.each(roofParts)("reads %s in again without losing a corner, at every scale and pitch", (model) => {
