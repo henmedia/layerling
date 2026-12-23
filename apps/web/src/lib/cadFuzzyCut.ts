@@ -832,3 +832,116 @@ export function boxesReachIntoAny(cad: OcctKernel, body: ShapeHandle, hole: Shap
   const two = cad.getBoundingBox(hole);
   return partBoxes.some((one) => boxesOverlap(one, two));
 }
+
+/** More bodies than this are not measured against each other: every pair whose boxes meet is. */
+const MEASURED_BODIES = 40;
+/** A join of several bodies with more faces than this is not measured: each of them is held against all of it. */
+const JOIN_MEASURED_FACES = 200;
+
+/** What several bodies hold together, in mm³: exact for two and where none overlap, else the least and the most. */
+type HeldTogether = { least: number; most: number; slack: number };
+
+/** `each` says what the bodies hold one by one, `pair` what two of them share. */
+function heldTogether(each: ReadonlyArray<{ volume: number; surface: number }>, pair: (one: number, two: number) => number, mended: boolean): HeldTogether {
+  const sum = each.reduce((total, { volume }) => total + volume, 0);
+  const largest = Math.max(0, ...each.map(({ volume }) => volume));
+  let twice = 0;
+  for (let one = 0; one < each.length; one += 1) for (let two = 0; two < one; two += 1) twice += pair(one, two);
+  // A skin on all but the largest, which the others are added to; ten times as thick where a body may have been nudged.
+  const surfaces = each.map(({ surface }) => surface);
+  const slack = (mended ? 10 : 1) * MISSED_NUDGE * (surfaces.reduce((total, surface) => total + surface, 0) - (each.length > 1 ? Math.max(0, ...surfaces) : 0)) + 1e-6 * sum + 1e-4;
+  // Counted once each less counted in pairs is too little by what three share, and by no more than that.
+  return { least: Math.max(largest, sum - twice), most: sum - (each.length > 1 ? (2 / each.length) * twice : 0), slack };
+}
+
+const within = (volume: number, { least, most, slack }: HeldTogether) => volume >= least - slack && volume <= most + slack;
+
+/** Whether measuring what the bodies share takes no longer than making them. */
+export function quickToShare(cad: OcctKernel, bodies: readonly ShapeHandle[]) {
+  if (bodies.length > MEASURED_BODIES) return false;
+  const faces = bodies.map((body) => cad.subShapeCount(body, "face")).sort((one, two) => two - one);
+  return faces.length < 2 || faces[0] + faces[1] <= SHARE_MEASURED_FACES;
+}
+
+/** Boxes that overlap by less than this, in mm, may belong to bodies that only touch. */
+const MEETING_DEPTH = 0.01;
+
+/**
+ * What two bodies share, kept as a body in `made`. Said to share nothing although their boxes reach into each other, they are
+ * asked once more with the second a hair larger: with faces nearly flush the kernel misses what they share as well (48 mm³
+ * of two boxes).
+ */
+function sharedPiece(cad: OcctKernel, one: ShapeHandle, two: ShapeHandle, made: ShapeHandle[], larger = false) {
+  const [first, second] = [one, two].map((body) => cad.getBoundingBox(body, { precise: false }));
+  const nothing = { shape: null, volume: 0, surface: 0 };
+  if (!boxesOverlap(first, second, 0)) return nothing;
+  for (const by of boxesOverlap(first, second, MEETING_DEPTH) ? [...(larger ? [] : [0]), nudgeSizes(cad, two)[0]] : [0]) {
+    made.push(cad.copy(one));
+    made.push(by === 0 ? cad.copy(two) : nudged(cad, two, by));
+    const shape = cad.common(made[made.length - 2], made[made.length - 1]);
+    made.push(shape);
+    const volume = Math.abs(cad.getVolume(shape));
+    if (volume > SHARED_AT_LEAST) return { shape, volume, surface: Math.abs(cad.getSurfaceArea(shape)) };
+  }
+  return nothing;
+}
+
+/**
+ * Whether a cut with several holes at once took what it should (the STEP export, after Issue #2847): with faces a millionth
+ * of a millimetre out of flush the kernel cuts a hole in part or not at all, or hands back nothing, valid and without a word.
+ * What the body and each hole share says how much has to be gone. Where many faces make that slow, the cut counts as right.
+ * `body` and `holes` are as they were before the cut, which can widen their tolerances. `mended`: the cut is one of
+ * checkedHoleCut, which may have changed the size of a hole by a hair.
+ */
+export function cutHoldsWhatItShould(cad: OcctKernel, body: ShapeHandle, holes: readonly ShapeHandle[], cut: ShapeHandle, mended = false): boolean {
+  if (!quickToShare(cad, [body, ...holes])) return true;
+  const made: ShapeHandle[] = [];
+  try {
+    const own = Math.abs(cad.getVolume(body));
+    const taken = holes.map((hole) => sharedPiece(cad, body, hole, made)).filter((piece): piece is typeof piece & { shape: ShapeHandle } => piece.shape !== null);
+    const should = heldTogether(taken, (one, two) => sharedPiece(cad, taken[one].shape, taken[two].shape, made).volume, mended);
+    const left = Math.abs(cad.getVolume(cut));
+    if (!within(own - left, should)) return false;
+    // With three holes or more that overlap there is room between least and most: then nothing may be left where a hole is.
+    if (should.most - should.least <= should.slack || cad.subShapeCount(cut, "face") > SHARE_MEASURED_FACES) return true;
+    return holes.every((hole) => sharedBy(cad, cut, hole) <= should.slack);
+  } finally {
+    letGo(cad, ...made);
+  }
+}
+
+/**
+ * Whether a join of several bodies at once holds them all, as cutHoldsWhatItShould does for a cut. Two bodies hold what each
+ * holds less what they share. With more, each has to lie in the join, and no two of its solids in one place. `mended`: the
+ * join is one of checkedFuse, which may have changed the size of a body by a hair; two bodies are then measured the other
+ * way as well, and one that fits either is right.
+ */
+export function joinHoldsAll(cad: OcctKernel, bodies: readonly ShapeHandle[], joined: ShapeHandle, mended = false): boolean {
+  if (!quickToShare(cad, bodies)) return true;
+  const made: ShapeHandle[] = [];
+  try {
+    const each = bodies.map((body) => ({ volume: Math.abs(cad.getVolume(body)), surface: Math.abs(cad.getSurfaceArea(body)) }));
+    const held = Math.abs(cad.getVolume(joined));
+    if (bodies.length === 2) {
+      return (mended ? [false, true] : [false]).some((larger) => within(held, heldTogether(each, () => sharedPiece(cad, bodies[0], bodies[1], made, larger).volume, mended)));
+    }
+    if (!within(held, heldTogether(each, () => 0, mended)) && held > each.reduce((sum, { volume }) => sum + volume, 0)) return false;
+    if (cad.subShapeCount(joined, "face") > JOIN_MEASURED_FACES) return true;
+    const play = (mended ? 10 : 1) * MISSED_NUDGE;
+    const missing = (body: ShapeHandle, { volume, surface }: { volume: number; surface: number }) => {
+      const slack = play * surface + 1e-6 * volume + 1e-4;
+      if (sharedBy(cad, joined, body) >= volume - slack) return false;
+      // The kernel gets what they share wrong now and then as well: only a body that is missing at two sizes is.
+      const smaller = nudged(cad, body, -nudgeSizes(cad, body)[0]);
+      made.push(smaller);
+      return sharedBy(cad, joined, smaller) < volume - slack - 3 * nudgeSizes(cad, body)[0] * surface;
+    };
+    if (bodies.some((body, index) => missing(body, each[index]))) return false;
+    const solids = cad.getSubShapes(joined, "solid");
+    made.push(...solids);
+    const least = play * Math.min(...each.map(({ surface }) => surface)) + 1e-4;
+    return !solids.some((one, index) => solids.slice(0, index).some((two) => sharedPiece(cad, one, two, made).volume > least));
+  } finally {
+    letGo(cad, ...made);
+  }
+}
