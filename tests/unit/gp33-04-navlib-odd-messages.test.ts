@@ -38,12 +38,15 @@ describe("messages 3DxWare's server never sends (gp33-04)", () => {
       `[3,${odd},1]`,
       `[4,${nested(50_000)},"error","why"]`,
       `[8,"topic",[2]]`,
+      `[8,"topic",[2,null,"self:read","","view.fov"]]`,
+      `[8,"topic",[2,true,"self:read","","view.fov"]]`,
       "null",
       "{}",
       "[",
     ]) {
       expect(() => session.handle(text)).not.toThrow();
     }
+    expect(sent.filter((message) => typeof message[1] !== "string")).toEqual([]);
     session.handle('[8,"topic",[2,"d","self:read","","view.fov"]]');
     expect(sent.at(-1)).toEqual([3, "d", 1]);
     expect(commands).toEqual([]);

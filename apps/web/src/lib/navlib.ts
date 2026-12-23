@@ -89,6 +89,9 @@ export type NavlibSessionEvents = {
   failed(reason: string): void;
 };
 
+/** Millimetres: a point, a distance or a height past this is no view of a design, and the graphics card has no number for it. */
+export const NAVLIB_REACH = 1e9;
+
 /** A part of a message as text; a list or an object in its place, which 3DxWare never sends there, counts as empty. */
 const asText = (value: unknown) => (value !== null && typeof value === "object" ? "" : String(value));
 
@@ -196,7 +199,7 @@ export class NavlibSession {
   private answer(call: unknown[]) {
     const id = call[1];
     // Without an id of its own there is nothing to answer to.
-    if (id !== null && typeof id === "object") return;
+    if (typeof id !== "string" && typeof id !== "number") return;
     const method = asText(call[2]);
     const property = asText(call[4]);
     const refuse = (why: string) => this.events.send([CALL_ERROR, id, `${method}#generic`, `${property} ${why}`]);

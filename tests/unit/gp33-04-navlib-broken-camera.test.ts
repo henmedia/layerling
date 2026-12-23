@@ -50,11 +50,16 @@ describe("a camera from 3DxWare that cannot be worked out (gp33-04)", () => {
     expect(camera.position.x).toBeCloseTo(before.position.x + 5, 6);
   });
 
-  it("keeps its own target when 3DxWare names one past every number, and still takes the step", () => {
+  it.each([
+    [[-1.7e308, -1.7e308, -1.7e308]],
+    [[-1e308, -1e308, -1e308]],
+    [[-1e200, -1e200, -1e200]],
+    [[-1e20, -1e20, -1e20]],
+  ])("keeps its own target when 3DxWare names one past every sense (%j), and still takes the step", (named) => {
     const { camera, target, model } = view();
     const x = camera.position.x;
     model.write("motion", true);
-    model.write("view.target", [-1.7e308, -1.7e308, -1.7e308]);
+    model.write("view.target", named);
     const next = (model.read("view.affine") as number[]).slice();
     next[12] += 5;
     model.write("view.affine", next);
@@ -77,6 +82,9 @@ describe("a camera from 3DxWare that cannot be worked out (gp33-04)", () => {
     expect(() => zoom("a", '{"toString":1,"valueOf":1}')).not.toThrow();
     expect(() => zoom("b", "[".repeat(50_000) + "]".repeat(50_000))).not.toThrow();
     expect(sent).toEqual([[3, "a", null], [3, "b", null]]);
+    expect(camera.zoom).toBe(1);
+    model.write("view.extents", [-75, -1.7e308, -6000, 75, 1.7e308, 6000]);
+    model.write("view.extents", [-75, -1e200, -6000, 75, 1e200, 6000]);
     expect(camera.zoom).toBe(1);
     zoom("c", "50");
     expect(camera.zoom).toBeCloseTo(2, 9);

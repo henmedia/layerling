@@ -229,7 +229,7 @@ export function summarizeSpaceMouseRecording(data: SpaceMouseRecordingData, seco
     moveMmPerSecond: movingSeconds > 0 ? round(move / movingSeconds, 2) : 0,
     fastestTurnDegPerSecond: round(fastestTurn, 2),
     fastestMoveMmPerSecond: round(fastestMove, 2),
-    driverFrames: data.frames.length + data.framesDropped,
+    driverFrames: data.frames.length,
     driverFramesReadFirst: data.frames.filter((frame) => frame.readFirst).length,
   };
 }

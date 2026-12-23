@@ -78,6 +78,28 @@ describe("the 3D mouse report's steps when the view did not take one of them (gp
     expect(frames[1].fromItsLast!.mm).toBeCloseTo(0, 3);
   });
 
+  it("starts a motion anew after a view button or a late frame that came without one", () => {
+    const { model, slid } = view({ squareView: vi.fn() });
+    const front = new THREE.Matrix4().makeTranslation(0, 0, 300).elements.slice();
+    startSpaceMouseReport(10);
+    model.write("view.affine", front);
+    model.write("motion", true);
+    model.write("view.affine", slid(1));
+    model.write("motion", false);
+    model.write("view.affine", slid(200));
+    model.write("motion", true);
+    model.write("view.affine", slid(2));
+    model.write("motion", true);
+    model.write("view.affine", slid(3));
+    stopSpaceMouseReport();
+    const { frames } = spaceMouseReportState().result!.data;
+    expect(frames).toHaveLength(4);
+    expect(frames[0].fromItsLast).toBeNull();
+    expect(frames[2].fromItsLast).toBeNull();
+    // Told once more that it moves, 3DxWare is still in the same motion.
+    expect(frames[3].fromItsLast!.mm).toBeCloseTo(1, 3);
+  });
+
   it("still knows the step before a recording started in the middle of a motion", () => {
     const { model, slid } = view();
     model.write("motion", true);

@@ -1,4 +1,4 @@
-import type { NavlibModel } from "@/lib/navlib";
+import { NAVLIB_REACH, type NavlibModel } from "@/lib/navlib";
 import { navlibMotionFactors, type NavlibMotion } from "@/lib/navlibCamera";
 import { SKETCH_MANUAL_MAX_ZOOM, SKETCH_MIN_ZOOM, type SketchView } from "@/lib/sketchPointerControls";
 
@@ -111,7 +111,7 @@ export function createNavlibSketchModel(host: NavlibSketchHost): NavlibModel {
         const half = host.visibleHalf();
         if (!numbers || numbers.length !== 6 || !half || host.held?.()) return true;
         const nextHalfHeight = (numbers[4] - numbers[1]) / 2;
-        if (!(nextHalfHeight > 0)) return true;
+        if (!(nextHalfHeight > 0 && nextHalfHeight < NAVLIB_REACH)) return true;
         const view = host.view();
         const step = (half.height / nextHalfHeight) ** navlibMotionFactors(host.motion?.()).zoom;
         host.setView({ ...view, zoom: clamp(view.zoom * step, host.minZoom?.() ?? SKETCH_MIN_ZOOM, SKETCH_MANUAL_MAX_ZOOM) });

@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { NavlibModel } from "@/lib/navlib";
+import { NAVLIB_REACH, type NavlibModel } from "@/lib/navlib";
 import type { SpaceMouseInvert } from "@/lib/spaceMouse";
 import { noteSpaceMouseDriverFrame, spaceMouseReportRecording } from "@/lib/spaceMouseReport";
 
@@ -347,12 +347,12 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
     position.copy(camera.position).sub(about).applyQuaternion(turn).add(about).add(moved);
     // A matrix of numbers may still give no camera (a side squeezed to nothing, a place past every number): the view
     // stays, or it would show nothing until the page is loaded again.
-    if (![position.lengthSq(), orientation.x, orientation.y, orientation.z, orientation.w].every(Number.isFinite)) return;
+    if (!(position.length() < NAVLIB_REACH) || ![orientation.x, orientation.y, orientation.z, orientation.w].every(Number.isFinite)) return;
     const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(orientation).normalize();
     const depthOf = (point: THREE.Vector3) => point.clone().sub(position).dot(forward);
     const closest = host.minDistance();
     const named = pendingTarget ? depthOf(pendingTarget) : 0;
-    let depth = named > 1e-6 && Number.isFinite(named) ? named : depthOf(target);
+    let depth = named > 1e-6 && named < NAVLIB_REACH ? named : depthOf(target);
     if (!(depth > closest * 1.5)) {
       // Nearly at the target, or past it: aim at what lies further ahead. Right at a surface the camera stops
       // there; with nothing ahead at all the target goes along, as before.
@@ -393,7 +393,7 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
         const camera = host.camera();
         if (camera instanceof THREE.OrthographicCamera && Array.isArray(value) && value.length === 6 && typeof value[1] === "number" && typeof value[4] === "number" && !host.held?.()) {
           const halfHeight = (value[4] - value[1]) / 2;
-          if (halfHeight > 0) {
+          if (halfHeight > 0 && halfHeight < NAVLIB_REACH) {
             const range = host.zoomRange();
             // The zoom 3DxWare asks for, as a step from the zoom now, taken as far and as the way the settings say.
             const step = (camera.top - camera.bottom) / (2 * halfHeight) / camera.zoom;
@@ -433,7 +433,8 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
         if (typeof value === "number" && value > 0) pendingTarget = null;
         return true;
       case "motion":
-        if (value !== true) lastSent = null;
+        // Also at its start: a view button or a late frame may have come in between.
+        if (value !== true || !inMotion) lastSent = null;
         if (inMotion && value !== true) motionEnded = performance.now();
         inMotion = value === true;
         if (value !== true) pendingTarget = null;
