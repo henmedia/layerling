@@ -4295,6 +4295,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "pictureFrame.formatOwn": "Tamaño propio",
   "pictureFrame.swap": "Cambiar entre vertical y horizontal",
   "pictureFrame.swapHint": "Intercambia el ancho y el alto de la imagen. Los colgadores se quedan arriba, así que en una imagen horizontal están en el lado largo.",
+  "pictureFrame.boxHint": "El tamaño exterior de todo el marco. Cambiarlo solo estira el marco terminado, con su moldura y sus ojos de cerradura. Para otro tamaño de imagen, usa «{width}» y «{height}» más abajo: construyen el marco de nuevo.",
   "pictureFrame.artWidth": "Ancho de la imagen",
   "pictureFrame.artHeight": "Alto de la imagen",
   "pictureFrame.overlap": "Solape",

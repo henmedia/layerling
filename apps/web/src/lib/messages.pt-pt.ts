@@ -4198,6 +4198,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "pictureFrame.formatOwn": "Tamanho próprio",
   "pictureFrame.swap": "Trocar entre retrato e paisagem",
   "pictureFrame.swapHint": "Troca a largura e a altura da imagem. Os suportes ficam em cima, por isso numa imagem em paisagem estão no lado comprido.",
+  "pictureFrame.boxHint": "O tamanho exterior da moldura inteira. Alterá-lo apenas estica a moldura pronta, com o perfil e os furos de fechadura. Para outro tamanho de imagem, use “{width}” e “{height}” mais abaixo: reconstroem a moldura.",
   "pictureFrame.artWidth": "Largura da imagem",
   "pictureFrame.artHeight": "Altura da imagem",
   "pictureFrame.overlap": "Sobreposição",

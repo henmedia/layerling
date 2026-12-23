@@ -4708,6 +4708,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "pictureFrame.formatOwn": "مقاس مخصص",
   "pictureFrame.swap": "التبديل بين الطولي والعرضي",
   "pictureFrame.swapHint": "يبدّل بين عرض الصورة وارتفاعها. تبقى العلّاقات في الأعلى، فتكون في الصورة العرضية على الضلع الطويل.",
+  "pictureFrame.boxHint": "المقاس الخارجي للإطار كله. تغييره يمطّ الإطار الجاهز فقط، مع حافته وفتحات التعليق. لمقاس صورة آخر استخدم «{width}» و«{height}» في الأسفل: فهما يبنيان الإطار من جديد.",
   "pictureFrame.artWidth": "عرض الصورة",
   "pictureFrame.artHeight": "ارتفاع الصورة",
   "pictureFrame.overlap": "التراكب",

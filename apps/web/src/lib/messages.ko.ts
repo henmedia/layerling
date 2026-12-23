@@ -4198,6 +4198,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "pictureFrame.formatOwn": "직접 지정",
   "pictureFrame.swap": "세로와 가로 바꾸기",
   "pictureFrame.swapHint": "사진의 너비와 높이를 서로 바꿉니다. 걸이는 위쪽에 그대로 있으므로 가로 사진에서는 긴 변에 놓입니다.",
+  "pictureFrame.boxHint": "액자 전체의 바깥 크기입니다. 바꾸면 완성된 액자가 테두리와 걸이 구멍까지 함께 늘어나기만 합니다. 사진 크기를 바꾸려면 아래의 '{width}', '{height}' 항목을 사용하세요. 그러면 액자를 새로 만듭니다.",
   "pictureFrame.artWidth": "사진 너비",
   "pictureFrame.artHeight": "사진 높이",
   "pictureFrame.overlap": "겹침",

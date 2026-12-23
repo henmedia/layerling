@@ -4451,6 +4451,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "pictureFrame.formatOwn": "Własny rozmiar",
   "pictureFrame.swap": "Zamień pion i poziom",
   "pictureFrame.swapHint": "Zamienia szerokość i wysokość obrazka. Zawieszki zostają u góry, więc w obrazku poziomym są na dłuższym boku.",
+  "pictureFrame.boxHint": "Wymiar zewnętrzny całej ramki. Jego zmiana tylko rozciąga gotową ramkę, razem z listwą i otworami do zawieszania. Aby zmienić rozmiar obrazka, użyj poniżej pól „{width}” i „{height}”: budują ramkę od nowa.",
   "pictureFrame.artWidth": "Szerokość obrazka",
   "pictureFrame.artHeight": "Wysokość obrazka",
   "pictureFrame.overlap": "Zakładka",

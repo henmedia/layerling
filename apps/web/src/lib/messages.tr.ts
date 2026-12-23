@@ -4198,6 +4198,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "pictureFrame.formatOwn": "Özel boyut",
   "pictureFrame.swap": "Dikey ve yatayı değiştir",
   "pictureFrame.swapHint": "Resmin genişliğiyle yüksekliğini yer değiştirir. Askılar üstte kalır, bu yüzden yatay resimde uzun kenardadır.",
+  "pictureFrame.boxHint": "Tüm çerçevenin dış ölçüsü. Bunu değiştirmek, bitmiş çerçeveyi profili ve anahtar delikleriyle birlikte yalnızca uzatır. Başka bir resim boyutu için aşağıdaki “{width}” ve “{height}” alanlarını kullanın: bunlar çerçeveyi yeniden oluşturur.",
   "pictureFrame.artWidth": "Resim genişliği",
   "pictureFrame.artHeight": "Resim yüksekliği",
   "pictureFrame.overlap": "Bindirme",

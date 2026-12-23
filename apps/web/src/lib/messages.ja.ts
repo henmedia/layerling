@@ -4206,6 +4206,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "pictureFrame.formatOwn": "サイズを指定",
   "pictureFrame.swap": "縦向きと横向きを入れ替え",
   "pictureFrame.swapHint": "写真の幅と高さを入れ替えます。壁掛けは上側のままなので、横向きの写真では長辺に付きます。",
+  "pictureFrame.boxHint": "フレーム全体の外寸です。変えると、できあがったフレームが枠や鍵穴ごと引き伸ばされるだけです。写真のサイズを変えるには、下の「{width}」と「{height}」を使ってください。フレームが作り直されます。",
   "pictureFrame.artWidth": "写真の幅",
   "pictureFrame.artHeight": "写真の高さ",
   "pictureFrame.overlap": "かぶり",

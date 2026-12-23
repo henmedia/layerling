@@ -4287,6 +4287,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "pictureFrame.formatOwn": "Egen storlek",
   "pictureFrame.swap": "Växla mellan stående och liggande",
   "pictureFrame.swapHint": "Byter plats på bildens bredd och höjd. Upphängningen stannar upptill, så på en liggande bild sitter den på långsidan.",
+  "pictureFrame.boxHint": "Hela ramens yttermått. Om du ändrar det sträcks bara den färdiga ramen, med list och nyckelhål. För en annan bildstorlek använder du ”{width}” och ”{height}” längre ner: de bygger ramen på nytt.",
   "pictureFrame.artWidth": "Bildbredd",
   "pictureFrame.artHeight": "Bildhöjd",
   "pictureFrame.overlap": "Överlapp",

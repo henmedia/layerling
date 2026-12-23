@@ -4215,6 +4215,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "pictureFrame.formatOwn": "Eigen formaat",
   "pictureFrame.swap": "Staand en liggend wisselen",
   "pictureFrame.swapHint": "Wisselt de breedte en hoogte van de afbeelding. De ophangers blijven bovenaan, bij een liggende afbeelding dus aan de lange kant.",
+  "pictureFrame.boxHint": "De buitenmaat van de hele lijst. Als je die verandert, wordt de voltooide lijst alleen uitgerekt, met profiel en sleutelgaten. Gebruik voor een ander formaat ‘{width}’ en ‘{height}’ hieronder: die bouwen de lijst opnieuw.",
   "pictureFrame.artWidth": "Breedte van de afbeelding",
   "pictureFrame.artHeight": "Hoogte van de afbeelding",
   "pictureFrame.overlap": "Overlap",

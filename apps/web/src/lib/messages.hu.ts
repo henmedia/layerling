@@ -4204,6 +4204,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "pictureFrame.formatOwn": "Saját méret",
   "pictureFrame.swap": "Álló és fekvő felcserélése",
   "pictureFrame.swapHint": "Felcseréli a kép szélességét és magasságát. Az akasztók felül maradnak, így fekvő képnél a hosszú oldalon vannak.",
+  "pictureFrame.boxHint": "A teljes keret külső mérete. Ha módosítod, az csak megnyújtja a kész keretet, a léccel és a kulcslyukakkal együtt. Más képmérethez használd lejjebb a „{width}” és a „{height}” mezőt: ezek újraépítik a keretet.",
   "pictureFrame.artWidth": "Kép szélessége",
   "pictureFrame.artHeight": "Kép magassága",
   "pictureFrame.overlap": "Átfedés",

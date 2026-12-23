@@ -4198,6 +4198,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "pictureFrame.formatOwn": "ขนาดกำหนดเอง",
   "pictureFrame.swap": "สลับแนวตั้งและแนวนอน",
   "pictureFrame.swapHint": "สลับความกว้างและความสูงของภาพ ที่แขวนยังอยู่ด้านบน ดังนั้นในภาพแนวนอนจึงอยู่ที่ด้านยาว",
+  "pictureFrame.boxHint": "ขนาดภายนอกของกรอบทั้งหมด การเปลี่ยนค่านี้จะแค่ยืดกรอบที่สร้างเสร็จแล้ว รวมทั้งขอบกรอบและรูแขวน หากต้องการขนาดภาพอื่น ให้ใช้ “{width}” และ “{height}” ด้านล่าง ซึ่งจะสร้างกรอบใหม่",
   "pictureFrame.artWidth": "ความกว้างภาพ",
   "pictureFrame.artHeight": "ความสูงภาพ",
   "pictureFrame.overlap": "ส่วนที่ทับขอบ",

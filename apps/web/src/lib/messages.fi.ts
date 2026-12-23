@@ -4198,6 +4198,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "pictureFrame.formatOwn": "Oma koko",
   "pictureFrame.swap": "Vaihda pysty- ja vaakasuunta",
   "pictureFrame.swapHint": "Vaihtaa kuvan leveyden ja korkeuden keskenään. Ripustimet pysyvät ylhäällä, joten vaakakuvassa ne ovat pitkällä sivulla.",
+  "pictureFrame.boxHint": "Koko kehyksen ulkomitta. Sen muuttaminen vain venyttää valmista kehystä listoineen ja avaimenreikineen. Jos kuvan koko on toinen, käytä alempana olevia kenttiä ”{width}” ja ”{height}”: ne rakentavat kehyksen uudelleen.",
   "pictureFrame.artWidth": "Kuvan leveys",
   "pictureFrame.artHeight": "Kuvan korkeus",
   "pictureFrame.overlap": "Limitys",

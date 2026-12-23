@@ -3488,6 +3488,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "pictureFrame.formatOwn": "Lastna velikost",
   "pictureFrame.swap": "Zamenjaj pokončno in ležeče",
   "pictureFrame.swapHint": "Zamenja širino in višino slike. Obešala ostanejo zgoraj, pri ležeči sliki so torej na dolgi stranici.",
+  "pictureFrame.boxHint": "Zunanja velikost celotnega okvirja. Če jo spremeniš, se končani okvir le raztegne, skupaj z letvijo in luknjami za obešanje. Za drugo velikost slike uporabi spodaj »{width}« in »{height}«: z njima se okvir zgradi na novo.",
   "pictureFrame.artWidth": "Širina slike",
   "pictureFrame.artHeight": "Višina slike",
   "pictureFrame.overlap": "Prekrivanje",

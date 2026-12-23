@@ -4198,6 +4198,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "pictureFrame.formatOwn": "Egen størrelse",
   "pictureFrame.swap": "Bytt mellom stående og liggende",
   "pictureFrame.swapHint": "Bytter om bildets bredde og høyde. Opphengene blir øverst, så på et liggende bilde sitter de på langsiden.",
+  "pictureFrame.boxHint": "Utvendig mål på hele rammen. Endrer du det, strekkes bare den ferdige rammen, med list og nøkkelhull. For en annen bildestørrelse bruker du «{width}» og «{height}» lenger nede: De bygger rammen på nytt.",
   "pictureFrame.artWidth": "Bildebredde",
   "pictureFrame.artHeight": "Bildehøyde",
   "pictureFrame.overlap": "Overlapp",
