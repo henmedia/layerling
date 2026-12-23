@@ -3454,11 +3454,12 @@ export default function Home() {
       const description = readDesignDescription(activeProject.id);
       let packed: BlobPart = body;
       if (!detached && describedSinceSaveRef.current.has(projectId)) {
-        const { withLylProjectName } = await loadLylProject();
-        const stamped = await withLylProjectName(bytes, activeProject.name, description);
-        // Nothing to change: packed after the description was, and so is every save after this one.
-        if (stamped === bytes) describedSinceSaveRef.current.delete(projectId);
-        else packed = stamped.slice().buffer as ArrayBuffer;
+        // The name stays the packed one: a save under another name carries that name. A package that cannot be packed
+        // anew goes as it is, the server decides about it as always (Antigravity round 3).
+        const repacked = await (await loadLylProject()).withLylDescription(bytes, description).catch(() => null);
+        if (repacked && repacked !== bytes) packed = repacked.slice().buffer as ArrayBuffer;
+        // Packed after the description was written, and so is every save after this one, unless it changed just now.
+        else if (repacked && readDesignDescription(projectId) === description) describedSinceSaveRef.current.delete(projectId);
       }
       const formData = new FormData();
       formData.append("project", new Blob([packed], { type: LYL_MEDIA_TYPE }), fileName);

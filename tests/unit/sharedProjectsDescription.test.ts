@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DELETE, GET, POST } from "@/app/api/shared-projects/route";
-import { exportLylProject, readLylCardText, withLylProjectName } from "@/lib/lylProject";
+import { exportLylProject, readLylCardText, withLylDescription } from "@/lib/lylProject";
 import { loadServerDescription, saveServerDescription, sendServerDescription } from "@/lib/serverDescription";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -172,14 +172,18 @@ describe("the description of a design on the server", () => {
 
   it("puts a newer description into a save packed before it, and leaves one packed after it alone (Antigravity round 2)", async () => {
     const before = await packageBytes("old");
-    const stamped = await withLylProjectName(before, "Box", "new");
-    expect(await readLylCardText(stamped)).toEqual({ projectName: "Box", description: "new" });
+    const repacked = await withLylDescription(before, "new");
+    // The name is the packed one, whatever the design is called here (Antigravity round 3).
+    expect(await readLylCardText(repacked!)).toEqual({ projectName: "Box", description: "new" });
     // The same bytes, not a copy: page.tsx reads from it that later saves need no look any more.
     const after = await packageBytes("new");
-    expect(await withLylProjectName(after, "Box", "new")).toBe(after);
+    expect(await withLylDescription(after, "new\n")).toBe(after);
+    // Unreadable: no error that would stop a save the server takes or refuses by itself.
+    expect(await withLylDescription(new Uint8Array([80, 75, 3, 4, 0, 0]), "new")).toBeNull();
     const page = (await fs.readFile("apps/web/src/app/page.tsx", "utf8")).replace(/\r\n/g, "\n");
     const save = page.slice(page.indexOf("const saveActiveProjectToShared"), page.indexOf("const saveExportFileToShared"));
-    expect(save.indexOf("withLylProjectName(bytes, activeProject.name, description)")).toBeGreaterThan(save.indexOf("await queueSharedStep("));
+    expect(save.indexOf("withLylDescription(bytes, description).catch(() => null)")).toBeGreaterThan(save.indexOf("await queueSharedStep("));
+    expect(save).toContain("readDesignDescription(projectId) === description) describedSinceSaveRef.current.delete(projectId)");
     expect(page.match(/describedSinceSaveRef\.current\.add\(/g)).toHaveLength(2);
   });
 });
