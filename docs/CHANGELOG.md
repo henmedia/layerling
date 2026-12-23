@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+## 1.212.0
+
 ### Shapes and parts
 
 - **Hollow: rails, fronts and more handles for a drawer (Discussion #2953, dlguess; PR #2985 by @marcus040473):** A box open at one side gets its loose tray as a drawer, and that drawer can now run on rails, 2 to 10 mm wide: **Under the drawer** lays two strips on the floor with a guide beside each, **At the sides** puts a sloped rail on each side wall that the drawer hangs on. The rails are part of the box, go into the STEP file as exact faces and print without supports. A **Drawer front**, flat, bevelled or framed, stands before the box and hides the gaps round the drawer, ending below a latch that a lid put there, and besides the knob and the grip bar there are a **Bow**, a **Cup** and a **Notch** to pull it out by. It also works for boxes that stand turned, have rounded edges or lean; where rails and drawer do not fit, the design stays as it was and the window says why. The AI tools have the same settings (`insertRails`, `insertRailSize`, `insertFront`, `insertKnob`).
