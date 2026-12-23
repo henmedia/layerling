@@ -37,6 +37,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **A report for 3D mouse problems (#2257, quadcom):** The 3D mouse settings can record 10 seconds of moving the mouse and save them as a file for a bug report: how the mouse is read and set while it recorded, every call 3DxWare made and how fast the view really moved. Nothing leaves the computer unless you attach the file. This is for finding why the view moves too fast through 3DxWare on some set-ups; it does not fix that yet.
 
+- **Whole-project check, thirty-third pass, part 4 (3D mouse and its report):** 3D mouse report: each step 3DxWare sends is measured from the one before, also when the view did not take that one (a drag, a dialog), the name of a kept selection on a mouse button stays out of the file, small numbers keep their places, and the file is named after the way the mouse was read. A camera without usable numbers from 3DxWare no longer leaves the view empty until the page is loaded again, and a second greeting from it no longer moves the view twice.
+
 - **Whole-project check, thirty-second pass, part 5 (STEP colours and announcements):** A STEP file with more than 400 bodies of one colour comes in with a fifth of the triangles and in less than half the time, a surface model of many shells keeps its colours when it is exported to STEP again, and an announcement whose picture cannot be loaded uses the whole card for its text.
 
 - **Whole-project check, thirty-second pass, part 1 (adapter and hollowing):** Hollow for bodies the CAD kernel gives up on keeps the wall you set where a leaning side bends inward between two levels (it could be a quarter thinner there), and an adapter that cannot be made no longer leaves memory behind.
