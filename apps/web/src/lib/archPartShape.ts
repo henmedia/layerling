@@ -649,8 +649,12 @@ function shellsOf(positions: ArrayLike<number>, pieces: ArrayLike<number>): Shel
   return { closed, open };
 }
 
-/** How far (mm) the faces of a part's pieces move out where the pieces only touch (see unionArchPartShells). */
-const ARCH_PART_TOUCH_OVERLAP = 1e-3;
+/**
+ * How far (mm) the faces of a part's pieces move out where the pieces only touch (see unionArchPartShells): well above
+ * the rounding to 32 bits, and too little to show. At a thousandth the two halves of a dormer's roof, crossing at the
+ * ridge, left its slope so far out of flat that the view drew a line across it.
+ */
+const ARCH_PART_TOUCH_OVERLAP = 1e-4;
 /** How thin (mm) a needle in the joined body is folded away before the body is kept (see unionArchPartShells). */
 const ARCH_PART_NEEDLE = 1e-5;
 
@@ -789,8 +793,8 @@ function joinShells(runtime: ManifoldToplevel, positions: ArrayLike<number>, pie
       return tidy.status() === "NoError" && Math.abs(tidy.volume() - solid.volume()) < 1e-3 ? tidy : solid;
     };
     // Pieces that only touch stay apart in the kernel; joined with other parts later they meet along faces of no
-    // thickness, where the kernel lays its triangles awry. With each face moved out by a thousandth of a millimetre
-    // they overlap and become one piece.
+    // thickness, where the kernel lays its triangles awry. With each face moved out by a hair they
+    // overlap and become one piece.
     const grownBody = () => {
       const grownSolids = closed.map((shell) => solidOf({ points: shellGrownOutwards(shell, ARCH_PART_TOUCH_OVERLAP), corners: shell.corners })).filter((solid) => solid !== null);
       if (grownSolids.length !== solids.length) return null;
