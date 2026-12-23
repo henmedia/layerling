@@ -214,6 +214,8 @@ A forma deve dar exatamente uma volta completa, como um anel ou uma faixa? Ativa
 
 É possível envolver várias formas em conjunto, como as camadas de cor de uma litofania ou as letras de uma placa: seleciona-as todas e abre {{ui:inspector.wrapCylinder}}. Ficam à volta de um eixo comum, e cada uma mantém a sua cor, o seu lugar e a sua distância à parede. Anular volta a pô-las todas planas. Um conjunto tem de ser desagrupado primeiro.
 
+![Um coração, uma estrela e um hexágono envolvidos em conjunto: ficam lado a lado na parede de um único cilindro, cada forma com a sua cor.](shot:wrap-together)
+
 Enquanto o cartão está aberto, um cilindro azul transparente mostra o diâmetro e onde a forma ficará, atrás dela. Acompanha o cursor e os interruptores. É apenas uma ajuda visual e nunca faz parte do modelo.
 
 Uma forma que já esteja envolvida é uma malha do objeto envolvido e não pode ser envolvida novamente: anula o envolvimento ou volta a envolver o original plano com outro diâmetro.
@@ -489,13 +491,15 @@ Encaixa nos pinos das peças de encaixe que já tens.
 - {{ui:brick.commonSize}} escolhe logo um tamanho habitual. {{ui:brick.length}} e {{ui:brick.width}} contam pinos, {{ui:brick.plates}} conta placas: 1 é uma placa, 3 um bloco. A linha por baixo indica o tamanho em mm e, no caso de um inclinado, o ângulo.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} faz uma placa lisa, {{ui:brick.studs.center}} uma placa desfasada. {{ui:brick.hollow}} dá os tubos que seguram os pinos de baixo; desligado, a parte de baixo fica maciça como numa placa de base.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} duplica tudo, {{ui:brick.scale.mini}} reduz para metade.
-- {{ui:brick.play}} ajusta o encaixe à sua impressora: imprima primeiro um bloco 2 × 2 e experimente-o em blocos que já tenha. Demasiado apertado: aumente 0,05; demasiado folgado: diminua.
+- {{ui:brick.play}} ajusta o encaixe à sua impressora: imprima primeiro um bloco 2 × 2 e experimente-o em blocos que já tenha. Demasiado apertado: aumente 0,05; demasiado folgado: diminua. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 
 A caixa segue as definições. Arrastar a caixa ou escrever um tamanho escolhe os pinos e placas inteiros mais próximos, pelo que a peça nunca estica e continua a encaixar noutros blocos. Imprima os blocos com os pinos para cima e sem suportes.
 
 ## Seta
 
 {{ui:shape.arrow}} é uma seta plana que mostra uma direção, por exemplo para que lado roda um botão. Coloque-a numa face e deixe-a em relevo ou rebaixada como qualquer forma.
+
+![Uma seta reta e uma curva. A curva está selecionada e as suas definições aparecem à direita.](shot:arrow-shape)
 
 - Uma seta reta aponta ao longo do comprimento; {{ui:prop.arrowHeadWidth}} é a sua largura. Uma curva roda no sentido dos ponteiros do relógio em torno de um círculo: {{ui:prop.diameter}} é o bordo exterior da ponta, {{ui:prop.arrowAngle}} é quanto percorre.
 - {{ui:prop.arrowShaft}} e {{ui:prop.arrowHead}} definem a forma, {{ui:prop.arrowDouble}} acrescenta uma segunda ponta e {{ui:prop.arrowReverse}} inverte o sentido de uma seta curva.

@@ -83,9 +83,13 @@ describe("Audit gp4-08b: start-page search hits follow a saved description", () 
       expect(descBtn).toBeTruthy();
       await act(async () => {
         descBtn!.click();
-        // The window is loaded when it is first opened.
-        await vi.waitFor(() => { if (!host!.querySelector(".design-details-dialog")) throw new Error("not open yet"); });
+        await Promise.resolve();
       });
+      // The window is loaded when it is first opened (lazyPanel). React draws it when an `act` ends, so each look has one of its own.
+      await vi.waitFor(async () => {
+        await act(async () => { await new Promise((done) => setTimeout(done, 20)); });
+        if (!host!.querySelector(".design-details-dialog")) throw new Error("not open yet");
+      }, { timeout: 10_000 });
 
       const textarea = host.querySelector<HTMLTextAreaElement>(".dashboard-description-dialog textarea");
       expect(textarea).not.toBeNull();

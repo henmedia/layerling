@@ -136,6 +136,8 @@ Alla inställningar för skylten finns i kortet {{ui:nameTag.title}} överst i e
 
 ![En namnskylt sedd bakifrån: kortets sida Baksida med ett telefonnummer och en e-postadress, texten är nedsänkt i undersidan.](shot:name-tag-back)
 
+![En namnskylt vänd upp och ner: kanalen för kabeln löper längs hela undersidan; reglaget Kabelkanal och kabelns diameter finns på kortet till höger.](shot:name-tag-cable)
+
 Varje ändring syns direkt. Skylten är en bunt: den flyttas som en helhet, och varje lager förblir en egen kropp i sin egen färg precis som slicern behöver för flerfärgsutskrift. Vill du avrunda eller fasa kanterna på ett enskilt lager klickar du på {{ui:group.editBundle}} och väljer lagret, se [Bryta kanter och gröpa ur kroppar](chapter:edges-and-hollowing).
 
 ### Flera namnskyltar på en gång

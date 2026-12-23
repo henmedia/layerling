@@ -214,6 +214,8 @@ Forma trebuie să facă exact o tură, ca un inel sau o bandă? Activează {{ui:
 
 Mai multe forme pot fi înfășurate împreună, de exemplu straturile de culoare ale unei litofanii sau literele unei plăcuțe: selectează-le pe toate și deschide {{ui:inspector.wrapCylinder}}. Ele se așază în jurul unei axe comune, iar fiecare își păstrează culoarea, locul și distanța față de perete. Anularea le așază pe toate din nou plat. Un pachet trebuie mai întâi degrupat.
 
+![O inimă, o stea și un hexagon înfășurate împreună: stau una lângă alta pe peretele unui singur cilindru, fiecare formă în culoarea ei.](shot:wrap-together)
+
 Cât timp cardul este deschis, un cilindru albastru transparent arată diametrul și locul unde va sta forma, în spatele ei. Urmează glisorul și comutatoarele. Este doar un ajutor pentru ochi și nu face niciodată parte din model.
 
 O formă care este deja înfășurată este o plasă a lucrului înfășurat și nu mai poate fi înfășurată încă o dată: anulează înfășurarea sau înfășoară din nou originalul plat cu alt diametru.
@@ -489,13 +491,15 @@ Se potrivește pe butonii pieselor de construcție pe care le ai deja.
 - {{ui:brick.commonSize}} alege pe loc o mărime obișnuită. {{ui:brick.length}} și {{ui:brick.width}} numără nopii, {{ui:brick.plates}} numără plăcile: 1 este o placă, 3 o cărămidă. Rândul de dedesubt dă mărimea în mm și, la o pantă, unghiul ei.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} face o placă netedă, {{ui:brick.studs.center}} o placă decalată. {{ui:brick.hollow}} dă tuburile care prind nopii de dedesubt; oprit, partea de jos este plină ca la o placă de bază.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} dublează totul, {{ui:brick.scale.mini}} îl înjumătățește.
-- {{ui:brick.play}} potrivește ajustajul la imprimanta ta: printează mai întâi o cărămidă 2 × 2 și încearc-o pe cărămizi pe care le ai. Prea strâns: mărește cu 0,05; prea larg: micșorează.
+- {{ui:brick.play}} potrivește ajustajul la imprimanta ta: printează mai întâi o cărămidă 2 × 2 și încearc-o pe cărămizi pe care le ai. Prea strâns: mărește cu 0,05; prea larg: micșorează. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 
 Cadrul urmează setările. Tragerea cadrului sau introducerea unei mărimi ia cel mai apropiat număr întreg de nopi și plăci, astfel piesa nu se întinde niciodată și se potrivește în continuare pe alte cărămizi. Printează cărămizile cu nopii în sus, fără suporturi.
 
 ## Săgeată
 
 {{ui:shape.arrow}} este o săgeată plată care arată o direcție, de exemplu în ce parte se rotește un buton. Puneți-o pe o față și faceți-o în relief sau adâncită ca orice formă.
+
+![O săgeată dreaptă și una curbată. Cea curbată este selectată, iar setările ei sunt în dreapta.](shot:arrow-shape)
 
 - O săgeată dreaptă arată de-a lungul lungimii; {{ui:prop.arrowHeadWidth}} este lățimea ei. Una curbată merge în sens orar în jurul unui cerc: {{ui:prop.diameter}} este marginea exterioară a vârfului, {{ui:prop.arrowAngle}} cât de departe ajunge.
 - {{ui:prop.arrowShaft}} și {{ui:prop.arrowHead}} dau forma, {{ui:prop.arrowDouble}} adaugă un al doilea vârf, iar {{ui:prop.arrowReverse}} inversează sensul unei săgeți curbate.

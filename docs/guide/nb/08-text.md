@@ -136,6 +136,8 @@ Alle innstillingene for skiltet finnes i kortet {{ui:nameTag.title}} øverst i i
 
 ![Et navneskilt snudd rundt: kortets Bakside med et telefonnummer og en e-postadresse, og teksten senket inn i undersiden.](shot:name-tag-back)
 
+![Et navneskilt snudd rundt: kanalen for kabelen går langs hele undersiden; bryteren Kabelkanal og kabelens diameter står på kortet til høyre.](shot:name-tag-cable)
+
 Hver endring vises med en gang. Skiltet er en bunt: det flytter seg som én enhet, og hvert lag forblir et eget legeme i sin egen farge, slik sliceren trenger dem for flerfargeutskrift. For å avrunde eller fase kantene på ett lag klikker du på {{ui:group.editBundle}} og velger laget, se [Bryte kanter og hule ut legemer](chapter:edges-and-hollowing).
 
 ### Mange navneskilt på én gang

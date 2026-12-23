@@ -214,6 +214,8 @@ Moet de vorm precies één keer rondgaan, als ring of band? Zet {{ui:inspector.w
 
 Meerdere vormen kun je samen wikkelen, zoals de kleurlagen van een lithofanie of de letters van een bord: selecteer ze allemaal en open {{ui:inspector.wrapCylinder}}. Ze lopen om één gezamenlijke as, en elke vorm houdt zijn kleur, zijn plaats en zijn afstand tot de wand. Ongedaan maken legt ze allemaal weer plat. Een bundel hef je eerst op.
 
+![Een hart, een ster en een zeshoek, samen gewikkeld: ze staan naast elkaar op de wand van één cilinder, elke vorm in zijn eigen kleur.](shot:wrap-together)
+
 Zolang de kaart openstaat, laat een doorzichtige blauwe cilinder de diameter zien en waar de vorm komt te staan, achter de vorm. Hij volgt de schuifregelaar en de schakelaars. Hij is alleen een hulp voor het oog en nooit deel van het model.
 
 Een vorm die al gewikkeld is, is een net van het gewikkelde en laat zich niet nog eens wikkelen: maak het wikkelen ongedaan of wikkel het platte origineel nog eens met een andere diameter.
@@ -488,13 +490,15 @@ Past op de noppen van de bouwstenen die je al hebt.
 - {{ui:brick.commonSize}} kiest meteen een gangbare maat. {{ui:brick.length}} en {{ui:brick.width}} tellen noppen, {{ui:brick.plates}} telt platen: 1 is een plaat, 3 een steen. De regel eronder geeft de maat in mm en bij een dakpan de helling.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} geeft een tegel, {{ui:brick.studs.center}} een verspringplaat. {{ui:brick.hollow}} geeft de buisjes die de noppen eronder vasthouden; uitgeschakeld is de onderkant dicht, zoals bij een grondplaat.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} verdubbelt alles, {{ui:brick.scale.mini}} halveert het.
-- {{ui:brick.play}} stelt de passing af op je printer: print eerst een steen van 2 × 2 en probeer hem op stenen die je hebt. Te vast: 0,05 hoger; te los: lager.
+- {{ui:brick.play}} stelt de passing af op je printer: print eerst een steen van 2 × 2 en probeer hem op stenen die je hebt. Te vast: 0,05 hoger; te los: lager. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 
 Het kader volgt de instellingen. Aan het kader trekken of een getypte maat neemt de dichtstbijzijnde hele noppen en plaatjes, zodat het onderdeel nooit wordt uitgerekt en op andere stenen blijft passen. Print stenen met de noppen omhoog, zonder ondersteuning.
 
 ## Pijl
 
 {{ui:shape.arrow}} is een platte pijl die een richting aangeeft, bijvoorbeeld welke kant een knop op draait. Leg hem op een vlak en zet hem verhoogd of verzonken zoals elke vorm.
+
+![Een rechte en een gebogen pijl. De gebogen pijl is geselecteerd, de instellingen ervan staan rechts.](shot:arrow-shape)
 
 - Een rechte pijl wijst in zijn lengterichting; {{ui:prop.arrowHeadWidth}} is zijn breedte. Een gebogen pijl loopt met de klok mee rond een cirkel: {{ui:prop.diameter}} is de buitenrand van de punt, {{ui:prop.arrowAngle}} hoe ver hij rondloopt.
 - {{ui:prop.arrowShaft}} en {{ui:prop.arrowHead}} bepalen de vorm, {{ui:prop.arrowDouble}} voegt een tweede punt toe en {{ui:prop.arrowReverse}} draait de richting van een gebogen pijl om.

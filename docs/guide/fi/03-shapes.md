@@ -214,6 +214,8 @@ Pitäisikö muodon kiertää täsmälleen kerran ympäri, renkaana tai nauhana? 
 
 Useita muotoja voi kääriä yhdessä, esimerkiksi litofanian värikerrokset tai kyltin kirjaimet: valitse ne kaikki ja avaa {{ui:inspector.wrapCylinder}}. Ne kiertävät yhteistä akselia, ja jokainen säilyttää värinsä, paikkansa ja etäisyytensä seinämästä. Kumoaminen palauttaa ne kaikki litteiksi. Nippu on ensin purettava.
 
+![Sydän, tähti ja kuusikulmio yhdessä käärittyinä: ne ovat vierekkäin saman sylinterin seinämällä, kukin omassa värissään.](shot:wrap-together)
+
 Kun kortti on auki, läpinäkyvä sininen sylinteri näyttää halkaisijan ja paikan, johon muoto tulee, muodon takana. Se seuraa liukusäädintä ja kytkimiä. Se on vain silmän apu eikä koskaan osa mallia.
 
 Jo kierretty muoto on kierretyn kappaleen kolmioverkko eikä sitä voi kiertää uudelleen: kumoa kiertäminen tai kierrä litteä alkuperäinen muoto vielä kerran toisella halkaisijalla.
@@ -489,13 +491,15 @@ Sopii jo omistamiesi rakennuspalikoiden nappeihin.
 - {{ui:brick.commonSize}} valitsee heti yleisen koon. {{ui:brick.length}} ja {{ui:brick.width}} laskevat nuppeja, {{ui:brick.plates}} laskee levyjä: 1 on levy, 3 palikka. Alla oleva rivi kertoo koon millimetreinä ja kattopalikalla sen kulman.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} tekee sileän levyn, {{ui:brick.studs.center}} siirretyn levyn. {{ui:brick.hollow}} antaa putket, jotka tarttuvat alla oleviin nuppeihin; pois päältä alapinta on umpinainen kuten pohjalevyssä.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} kaksinkertaistaa kaiken, {{ui:brick.scale.mini}} puolittaa sen.
-- {{ui:brick.play}} sovittaa sovitteen tulostimellesi: tulosta ensin 2 × 2 -palikka ja kokeile sitä omiin palikoihisi. Liian kireä: nosta arvoa 0,05; liian löysä: laske sitä.
+- {{ui:brick.play}} sovittaa sovitteen tulostimellesi: tulosta ensin 2 × 2 -palikka ja kokeile sitä omiin palikoihisi. Liian kireä: nosta arvoa 0,05; liian löysä: laske sitä. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 
 Kehys seuraa asetuksia. Kehyksen vetäminen tai koon kirjoittaminen ottaa lähimmät kokonaiset nupit ja levyt, joten osa ei koskaan veny ja sopii yhä muihin palikoihin. Tulosta palikat nupit ylöspäin ilman tukia.
 
 ## Nuoli
 
 {{ui:shape.arrow}} on litteä nuoli, joka näyttää suunnan, esimerkiksi mihin suuntaan nuppi kääntyy. Aseta se pinnalle ja tee siitä koholla oleva tai upotettu kuten mistä tahansa muodosta.
+
+![Suora ja kaareva nuoli. Kaareva nuoli on valittuna, ja sen asetukset ovat oikealla.](shot:arrow-shape)
 
 - Suora nuoli osoittaa pituussuuntaansa; {{ui:prop.arrowHeadWidth}} on sen leveys. Kaareva nuoli kiertää ympyrää myötäpäivään: {{ui:prop.diameter}} on kärjen ulkoreuna ja {{ui:prop.arrowAngle}} kertoo, kuinka pitkälle se ulottuu.
 - {{ui:prop.arrowShaft}} ja {{ui:prop.arrowHead}} määräävät muodon, {{ui:prop.arrowDouble}} lisää toisen kärjen ja {{ui:prop.arrowReverse}} kääntää kaarevan nuolen suunnan.

@@ -42,7 +42,8 @@ export function reloadableComponent<P extends object>(
  * A window or panel of the editor whose code comes when it is first shown, not with the editor or the 3D view
  * (Antigravity round 22). A failed request is tried once more at once; when that fails too, `Failed` stands in its
  * place with the same props (where the panel needs its own way of saying so, as the second view's window), or else a
- * notice with "Try again" and, for a panel that has `onClose`, `onCancel` or `onExit`, a button that closes it. The rest of the editor goes
+ * notice with "Try again" and, for a panel that has `onClose`, `onCancel` or `onExit`, a button that closes it; a window
+ * that only gives an answer says with `closeBy` which one closing it is, or whoever waits for it waits for good. The rest of the editor goes
  * on as it is: a failed chunk thrown inside a render would take the whole editor down. The page is told as well, so
  * it can look whether layerling was updated meanwhile and offer to reload. Opened again later, the panel asks anew.
  *
@@ -51,6 +52,7 @@ export function reloadableComponent<P extends object>(
 export function lazyPanel<P extends object>(
   load: () => Promise<ComponentType<P>>,
   Failed?: ComponentType<P>,
+  closeBy?: (props: P) => void,
 ): ComponentType<P> & { preload: () => Promise<unknown> } {
   let loaded: ComponentType<P> | null = null;
   let pending: Promise<ComponentType<P>> | null = null;
@@ -100,7 +102,7 @@ export function lazyPanel<P extends object>(
     if (Failed) return <Failed {...props} />;
     // Tool panels close by onCancel, the interactive help by onExit: any of them puts the panel away.
     const { onClose: close, onCancel, onExit } = props as { onClose?: unknown; onCancel?: unknown; onExit?: unknown };
-    const onClose = [close, onCancel, onExit].find((handler) => typeof handler === "function");
+    const onClose = closeBy ? () => closeBy(props) : [close, onCancel, onExit].find((handler) => typeof handler === "function");
     return (
       <div className="new-version-notice lazy-panel-failed" role="alert">
         <p>{t("lazyPanel.failed")}</p>

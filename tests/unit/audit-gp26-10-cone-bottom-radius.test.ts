@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { LANGUAGES } from "@/lib/languages";
+import { expectEveryLanguage } from "./everyLanguage.fixtures";
 // @ts-expect-error the MCP tool schema is a plain .mjs module
 import { shapeSettingSchema } from "../../scripts/layerling-mcp-tools.mjs";
 
@@ -74,6 +75,7 @@ describe("audit gp26-10: cone Bottom Radius translations and MCP description (#2
   });
 
   it("uses Bottom Radius consistently in prop.baseRadius and prop.coneTopRadiusHint across all 27 languages", () => {
+    expectEveryLanguage("EXPECTED_HINT_TERM", EXPECTED_HINT_TERM);
     for (const language of LANGUAGES) {
       const label = readMessage(language, "prop.baseRadius");
       const hint = readMessage(language, "prop.coneTopRadiusHint");

@@ -141,6 +141,8 @@ Het profiel {{ui:bentTube.profileRectangle}} is een platte sleuf: {{ui:prop.heig
 
 Het profiel {{ui:bentTube.profileUChannel}} is een open goot voor een ledstrip, ledslang of kabels (Discussion #2929): {{ui:prop.height}} en {{ui:prop.width}} zijn de buitenmaten zonder de ribbels, de {{ui:prop.bentTubeWall}} is bodem en zijkanten, en langs de buitenkant van elke zijkant loopt een ribbel van 45°. {{ui:prop.uChannelLid}} legt er een deksel voor, ondersteboven zoals het geprint wordt: een plaat met een rok langs elke kant waarvan de haak van 45° onder de ribbel klikt, met de speling van de printer. Het deksel volgt de goot door elke bocht en wijziging en heeft dus geen eigen maatgrepen, en beide printen liggend zonder support. Bij elk profiel zegt de regel onder de maat wat er binnen overblijft.
 
+![Een U-goot met een bocht en daarvoor het deksel, ondersteboven zoals het geprint wordt. De schakelaar Klikdeksel in de instellingen staat aan.](shot:u-channel-lid)
+
 ## Loft
 
 De {{ui:shape.loft}} verbindt een omtrek aan de onderkant met een andere aan de bovenkant, zoals een loft in Fusion: een slangverloop van de ene diameter naar de andere, een vierkante ventilator op een ronde buis, een standaard die naar boven toe rond wordt. Voor elk uiteinde kies je {{ui:prop.loftBottomOutline}} en {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} met {{ui:prop.loftBottomCorner}}, of {{ui:loft.polygon}} met zijn aantal hoeken, plus de breedte en lengte van elk uiteinde en de hoogte. {{ui:prop.loftOffsetX}} en {{ui:prop.loftOffsetZ}} verschuiven het bovenste uiteinde zijwaarts voor een schuine overgang; het onderste uiteinde blijft waar het is.

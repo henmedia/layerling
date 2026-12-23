@@ -42,14 +42,19 @@ export function normalizeDegrees(value: number) {
   return ((value % 360) + 360) % 360;
 }
 
+/**
+ * What a turn may miss 0° by and still count as straight: the rounding of many steps about a slanted axis adds up to a
+ * few hundredths. It was 0.5°, which swallowed every turn of a fraction of a degree, by the wheel or typed (#3012).
+ */
+const STRAIGHT_ROTATION_DEGREES = 0.05;
+
 export function cleanRotationDegrees(value: number, precision = 2) {
   if (!Number.isFinite(value)) {
     return 0;
   }
   const normalized = normalizeDegrees(value);
   const rounded = Number(normalized.toFixed(precision));
-  const zeroThreshold = precision <= 2 ? 0.5 : 0.05;
-  if (rounded < zeroThreshold || rounded >= 360 - zeroThreshold || Object.is(rounded, -0)) {
+  if (rounded < STRAIGHT_ROTATION_DEGREES || rounded > 360 - STRAIGHT_ROTATION_DEGREES || Object.is(rounded, -0)) {
     return 0;
   }
   return rounded;

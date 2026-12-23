@@ -7,7 +7,7 @@ import { pressedDigit, pressedKey } from "@/lib/keyPressed";
 import { previewLabelSpot } from "@/lib/sketchPreviewLabel";
 import { canPlaceKeyboardCursor, drawingOriginForKeyboard, stepDrawingCursor } from "@/lib/sketchKeyboardDraw";
 import { pointCoordinateLabel, pointCoordinateLabelSpot, pointDragStarted } from "@/lib/sketchPointHover";
-import { AlignCenterHorizontal, AlignCenterVertical, AlignEndHorizontal, AlignEndVertical, AlignStartHorizontal, AlignStartVertical, ArrowUpDown, Check, ChevronUp, CornerDownRight, Crop, Crosshair, Eye, EyeOff, FlipHorizontal2, FlipVertical2, Home, Layers, Link, Link2Off, LockKeyhole, LockKeyholeOpen, Magnet, Minus, Plus, Ruler, RulerDimensionLine, Scissors, Slash, Spline, Split, Trash2, WandSparkles, Waves, X } from "lucide-react";
+import { AlignCenterHorizontal, AlignCenterVertical, AlignEndHorizontal, AlignEndVertical, AlignStartHorizontal, AlignStartVertical, ArrowUpDown, CaretsToAxisDashedHorizontal, CaretsToAxisDashedVertical, Check, ChevronUp, CornerDownRight, Crop, Crosshair, Eye, EyeOff, Home, Layers, Link, Link2Off, LockKeyhole, LockKeyholeOpen, Magnet, Minus, Plus, Ruler, RulerDimensionLine, Scissors, Slash, Spline, Split, Trash2, WandSparkles, Waves, X } from "lucide-react";
 import { bezierClickPreviewPath, displayedHandle, handleAtOffset, handleOffset, isDegenerateHandle } from "@/lib/sketchBezierHandles";
 import { curveStretches } from "@/lib/sketchCurveThroughPoints";
 import { markEscapeHandled } from "@/lib/escapeHandled";
@@ -66,6 +66,7 @@ import { flushSync } from "react-dom";
 import { resizeSketchPoints, resizeSketchPointsToSize, type ResizeHandle, type SelectionBounds } from "@/lib/sketchSelectionResize";
 import { alignSketchSelection, canAlignSketchSelection, sketchPointsBounds, type SketchAlignMode } from "@/lib/sketchAlign";
 import { changesLockedOutline, lockedCornerTurn, lockedLengthAnchor, sketchLockState } from "@/lib/sketchLock";
+import { turnReadout } from "@/lib/geometryRotation";
 import { dragRotationDegrees, rotateSketchPointsAbout, sketchPointsPivot, sketchTurnRing, sketchTurnStep, SKETCH_TURN_RING_STEP } from "@/lib/sketchRotation";
 import { calibrateImage, centreImage, cropImage, imageAngleTo, imageCorners, imageCropViewBox, imageHandlePositions, normalizeImageRotation, imageTone, imageToneCurve, resizeImage, rotateImage, sketchImageSizeLimits, uncropImage } from "@/lib/sketchImageTransform";
 import { MAX_TRACE_CORNER_ANGLE, MIN_TRACE_CORNER_ANGLE, type PictureTrace, type TracePart } from "@/lib/pictureTrace";
@@ -1520,7 +1521,7 @@ export function SketchWorkspace({
   const mirrorButton = onMirror ? (
     <>
       <span className="sketch-point-divider" />
-      <button type="button" title={t("sketch.mirrorHint")} onClick={() => setMirrorOpen(true)}><FlipHorizontal2 /><span>{t("sketch.mirror")}</span></button>
+      <button type="button" title={t("sketch.mirrorHint")} onClick={() => setMirrorOpen(true)}><CaretsToAxisDashedVertical /><span>{t("sketch.mirror")}</span></button>
     </>
   ) : null;
 
@@ -3385,7 +3386,7 @@ export function SketchWorkspace({
   const imageRotateSpots = selectedImage && selectedImageCorners && !selectedImage.locked && !cropMode
     ? rotateHandleSpots(selectedImageCorners, selectedImage, rotateHandleGap, pointerAction?.kind === "rotate-image" ? { corner: pointerAction.corner, at: pointerAction.current } : undefined)
     : [];
-  const imageTurnLabel = pointerAction?.kind === "rotate-image" && selectedImage ? `${formatPlainNumber(selectedImage.rotation ?? 0, 1)}°` : null;
+  const imageTurnLabel = pointerAction?.kind === "rotate-image" && selectedImage ? turnReadout(selectedImage.rotation ?? 0) : null;
   const imageCalibration = calibration && selectedImage && calibration.imageId === selectedImage.id ? calibration : null;
   // The frame stands a little off the shape, so a corner handle never sits on the
   // corner point of a rectangle and hides behind it (#168).
@@ -4492,7 +4493,7 @@ export function SketchWorkspace({
                   ];
                   const frameCentre = { x: (selectionFrame.minX + selectionFrame.maxX) / 2, z: (selectionFrame.minZ + selectionFrame.maxZ) / 2 };
                   const turning = pointerAction?.kind === "rotate-selection" ? pointerAction : null;
-                  const turnLabel = turning ? `${Math.round(turnDegrees(turning) * 10) / 10}°` : null;
+                  const turnLabel = turning ? turnReadout(turnDegrees(turning), 3) : null;
                   const pill = turnLabel ? dimensionPillSize(turnLabel, screenUnit, 18) : null;
                   return (
                     <>
@@ -5309,8 +5310,8 @@ export function SketchWorkspace({
             <span className="sketch-corner-label">{t("sketch.mirrorPickLine")}</span>
           ) : (
             <>
-              <button type="button" title={t("sketch.mirrorLeftRightHint")} onClick={() => { onMirror("vertical"); closeMirror(); }}><FlipHorizontal2 /><span>{t("sketch.mirrorLeftRight")}</span></button>
-              <button type="button" title={t("sketch.mirrorTopBottomHint")} onClick={() => { onMirror("horizontal"); closeMirror(); }}><FlipVertical2 /><span>{t("sketch.mirrorTopBottom")}</span></button>
+              <button type="button" title={t("sketch.mirrorLeftRightHint")} onClick={() => { onMirror("vertical"); closeMirror(); }}><CaretsToAxisDashedVertical /><span>{t("sketch.mirrorLeftRight")}</span></button>
+              <button type="button" title={t("sketch.mirrorTopBottomHint")} onClick={() => { onMirror("horizontal"); closeMirror(); }}><CaretsToAxisDashedHorizontal /><span>{t("sketch.mirrorTopBottom")}</span></button>
               <button type="button" title={t("sketch.mirrorAcrossLineHint")} onClick={() => setMirrorPicking(true)}><Slash /><span>{t("sketch.mirrorAcrossLine")}</span></button>
             </>
           )}

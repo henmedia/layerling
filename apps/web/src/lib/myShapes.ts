@@ -1,3 +1,4 @@
+import { sliceStartSafe } from "@/lib/exportNames";
 import { createLocalId } from "@/lib/localIds";
 import { crc32 } from "@/lib/crc32";
 import { CUSTOM_SHAPE_FOLDER_DEPTH, FOLDER_PATH_SEPARATOR, folderAncestry, folderDescendantIds } from "@/lib/customShapeFolders";
@@ -82,7 +83,7 @@ function usableMeta(meta: MyShapeMeta): MyShapeMeta {
 
 /** A name to keep: trimmed, single-spaced, not empty, not endless. */
 export function cleanMyShapeName(name: string, fallback: string) {
-  const cleaned = name.replace(/[\u0000-\u001f]/g, "").replace(/\s+/g, " ").trim().slice(0, MY_SHAPE_NAME_MAX);
+  const cleaned = sliceStartSafe(name.replace(/[\u0000-\u001f]/g, "").replace(/\s+/g, " ").trim(), MY_SHAPE_NAME_MAX);
   return cleaned || fallback;
 }
 

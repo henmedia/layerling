@@ -40,6 +40,14 @@ describe("presentation mode guards in LayerlingEditor (Audit gp31-01)", () => {
     expect(menuGuard).toContain("!presentationOn");
   });
 
+  it("turns the view with the arrow keys in the presentation before the editing keys are held (#2996)", () => {
+    const start = editor.indexOf("isTurntableKey(event)) {");
+    expect(start).toBeGreaterThan(0);
+    const block = editor.slice(start, editor.indexOf('event.key === "Escape" && viewModeRef.current', start));
+    expect(block).toContain('viewModeRef.current === "presentation" && !sketchActiveRef.current && !isTypingTarget(event.target) && handleViewArrowKey(event, false)');
+    expect(block.slice(block.indexOf("handleViewArrowKey"))).toContain("event.preventDefault();");
+  });
+
   it("already blocks handleSketchEditorKey in presentation mode via editorEditKeysHeld()", () => {
     const handlerStart = editor.indexOf("const handleKeyDown = (event: KeyboardEvent) => {");
     expect(handlerStart).toBeGreaterThan(0);

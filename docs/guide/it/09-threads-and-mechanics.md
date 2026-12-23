@@ -142,6 +142,8 @@ Il profilo {{ui:bentTube.profileRectangle}} è una fessura piatta: {{ui:prop.hei
 
 Il profilo {{ui:bentTube.profileUChannel}} è una canalina aperta per una striscia LED, un tubo LED o cavi (Discussion #2929): {{ui:prop.height}} e {{ui:prop.width}} sono le misure esterne senza le nervature, lo {{ui:prop.bentTubeWall}} è il fondo e i lati, e all'esterno di ogni lato corre una nervatura a 45°. {{ui:prop.uChannelLid}} mette davanti un coperchio, capovolto come si stampa: una piastra con una gonna su ogni lato il cui gancio a 45° scatta sotto la nervatura, con il gioco della stampante. Il coperchio segue la canalina in ogni curva e modifica, quindi non ha maniglie di dimensione proprie, ed entrambi si stampano distesi senza supporti. Per ogni profilo, la riga sotto la misura dice quanto resta all'interno.
 
+![Una canalina a U con una curva e, davanti, il suo coperchio, capovolto come si stampa. L'interruttore Coperchio a scatto nelle impostazioni è attivo.](shot:u-channel-lid)
+
 ## Raccordo tra profili
 
 {{ui:shape.loft}} unisce un profilo inferiore a uno superiore, come con Loft in Fusion: per esempio, un adattatore per tubi che passa da un diametro a un altro, un ventilatore quadrato collegato a un condotto rotondo o un supporto che diventa rotondo verso l’alto. Per ciascuna estremità scegli {{ui:prop.loftBottomOutline}} e {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} con {{ui:prop.loftBottomCorner}} oppure {{ui:loft.polygon}} con il numero di angoli desiderato. Imposta anche larghezza e lunghezza di ciascuna estremità e l’altezza. {{ui:prop.loftOffsetX}} e {{ui:prop.loftOffsetZ}} spostano lateralmente l’estremità superiore per creare una transizione inclinata; quella inferiore resta ferma.

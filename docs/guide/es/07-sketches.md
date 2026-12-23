@@ -128,7 +128,7 @@ Arrastra las flechas curvas más allá de las esquinas para girar toda la selecc
 => La cifra sobre el puntero indica el ángulo; con [[Mayús]] pulsada gira en pasos de 15°.
 => Al girar aparece un anillo: con el puntero dentro, el giro se ajusta en pasos de 22,5°; fuera avanza en grados enteros, sea cual sea la cuadrícula.
 [[R]] gira 45° un contorno cerrado entero con cada pulsación.
-Gira la rueda del ratón mientras sujetas un tirador para hacer la selección un paso más grande o más pequeña, o para girarla un paso más.
+Gira la rueda del ratón mientras sujetas un tirador para hacer la selección un paso más grande o más pequeña, o para girarla un paso más. Al girar la selección, una muesca es 0,1°, o 0,01° con [[Ctrl]], así que también se consiguen fracciones de grado.
 :::
 
 ::: La barra sobre el boceto

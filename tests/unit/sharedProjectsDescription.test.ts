@@ -3,8 +3,8 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DELETE, GET, POST } from "@/app/api/shared-projects/route";
-import { exportLylProject, readLylCardText } from "@/lib/lylProject";
-import { loadServerDescription, saveServerDescription } from "@/lib/serverDescription";
+import { exportLylProject, readLylCardText, withLylDescription } from "@/lib/lylProject";
+import { loadServerDescription, saveServerDescription, sendServerDescription } from "@/lib/serverDescription";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /*
@@ -143,5 +143,47 @@ describe("the description of a design on the server", () => {
     const again = await loadServerDescription(url, saved.revision);
     await saveServerDescription(url, "Box.lyl", again, "", null);
     expect((await listing())[0].description).toBeUndefined();
+  });
+
+  it("takes the description of an open design only over the revision its working copy stands at (Discussion #2998)", async () => {
+    vi.stubGlobal("fetch", (input: string, init?: RequestInit) => {
+      const headers = new Headers(init?.headers);
+      headers.set("Origin", "http://localhost");
+      const request = new Request(`http://localhost${input}`, { ...init, headers });
+      return init?.method === "POST" ? POST(request) : GET(request);
+    });
+    await save("Box.lyl", { description: "first" });
+    const [opened] = await listing();
+    const url = "/api/shared-projects?fileName=Box.lyl";
+    const picture = vi.fn(async () => new Blob([PNG], { type: "image/png" }));
+    const send = (revision: string, description: string) => sendServerDescription({ url, fileName: "Box.lyl", revision, description, picture });
+
+    // The same text again: nothing is written, the revision stays.
+    expect(await send(opened.revision, "first")).toBeNull();
+    expect(picture).not.toHaveBeenCalled();
+    const saved = await send(opened.revision, "mine");
+    expect((await listing())[0]).toMatchObject({ description: "mine", revision: saved!.revision });
+
+    // Somebody else changed the file since: refused, and theirs stays.
+    expect((await save("Box.lyl", { description: "theirs", revision: saved!.revision })).ok).toBe(true);
+    await expect(send(saved!.revision, "mine again")).rejects.toThrow(/changed after you opened it/);
+    expect((await listing())[0].description).toBe("theirs");
+  });
+
+  it("puts a newer description into a save packed before it, and leaves one packed after it alone (Antigravity round 2)", async () => {
+    const before = await packageBytes("old");
+    const repacked = await withLylDescription(before, "new");
+    // The name is the packed one, whatever the design is called here (Antigravity round 3).
+    expect(await readLylCardText(repacked!)).toEqual({ projectName: "Box", description: "new" });
+    // The same bytes, not a copy: page.tsx reads from it that later saves need no look any more.
+    const after = await packageBytes("new");
+    expect(await withLylDescription(after, "new\n")).toBe(after);
+    // Unreadable: no error that would stop a save the server takes or refuses by itself.
+    expect(await withLylDescription(new Uint8Array([80, 75, 3, 4, 0, 0]), "new")).toBeNull();
+    const page = (await fs.readFile("apps/web/src/app/page.tsx", "utf8")).replace(/\r\n/g, "\n");
+    const save = page.slice(page.indexOf("const saveActiveProjectToShared"), page.indexOf("const saveExportFileToShared"));
+    expect(save.indexOf("withLylDescription(bytes, description).catch(() => null)")).toBeGreaterThan(save.indexOf("await queueSharedStep("));
+    expect(save).toContain("readDesignDescription(projectId) === description) describedSinceSaveRef.current.delete(projectId)");
+    expect(page.match(/describedSinceSaveRef\.current\.add\(/g)).toHaveLength(2);
   });
 });

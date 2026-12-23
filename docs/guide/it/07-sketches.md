@@ -128,7 +128,7 @@ Trascina le frecce curve oltre gli angoli per ruotare l’intera selezione attor
 => Il valore sopra il puntatore mostra l’angolo; tenendo premuto [[Shift]] procede a scatti di 15°.
 => Mentre ruoti compare un anello: con il puntatore all’interno la rotazione scatta a incrementi di 22,5°, all’esterno procede a gradi interi, indipendentemente dalla griglia.
 [[R]] ruota un intero contorno chiuso di 45° a ogni pressione.
-Gira la rotellina del mouse mentre tieni una maniglia per rendere la selezione un passo più grande o più piccola, o per ruotarla di un passo in più.
+Gira la rotellina del mouse mentre tieni una maniglia per rendere la selezione un passo più grande o più piccola, o per ruotarla di un passo in più. Nella rotazione uno scatto vale 0,1°, oppure 0,01° con [[Ctrl]], quindi si ottengono anche frazioni di grado.
 :::
 
 ::: La barra sopra lo schizzo

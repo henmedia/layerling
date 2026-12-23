@@ -128,7 +128,7 @@ Arraste as setas curvas além dos cantos para girar toda a seleção em torno do
 => O número sobre o ponteiro mostra o ângulo; com [[Shift]] pressionada, gira em passos de 15°.
 => Enquanto você gira, aparece um anel: com o ponteiro dentro dele, o giro se ajusta a passos de 22,5°; fora dele, avança em graus inteiros, seja qual for a grade.
 [[R]] gira um contorno fechado inteiro em 45° a cada toque.
-Gire a roda do mouse enquanto segura uma alça para deixar a seleção um passo maior ou menor, ou girá-la um passo a mais.
+Gire a roda do mouse enquanto segura uma alça para deixar a seleção um passo maior ou menor, ou girá-la um passo a mais. Ao girar a seleção, cada clique da roda vale 0,1°, ou 0,01° com [[Ctrl]], então frações de grau também são possíveis.
 :::
 
 ::: A barra acima do esboço

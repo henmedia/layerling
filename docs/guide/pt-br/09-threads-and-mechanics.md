@@ -141,6 +141,8 @@ O perfil {{ui:bentTube.profileRectangle}} é uma fenda achatada: sua {{ui:prop.h
 
 O perfil {{ui:bentTube.profileUChannel}} é uma canaleta aberta para fita de LED, mangueira de LED ou cabos (Discussion #2929): {{ui:prop.height}} e {{ui:prop.width}} são as medidas externas sem as nervuras, a {{ui:prop.bentTubeWall}} é o fundo e as laterais, e uma nervura de 45° corre por fora de cada lateral. {{ui:prop.uChannelLid}} coloca à frente uma tampa, de cabeça para baixo como é impressa: uma placa com uma saia em cada lado cujo gancho de 45° encaixa sob a nervura, com a folga da impressora. A tampa acompanha a canaleta em cada curva e mudança, por isso não tem alças de tamanho próprias, e as duas imprimem deitadas sem suportes. Em todo perfil, a linha sob a medida diz quanto sobra por dentro.
 
+![Uma canaleta em U com uma curva e, à frente, a tampa dela, de cabeça para baixo como é impressa. O interruptor Tampa de encaixe nas configurações está ligado.](shot:u-channel-lid)
+
 ## Transição
 
 A {{ui:shape.loft}} liga um contorno embaixo a outro em cima, como um loft no Fusion: um adaptador de mangueira de um diâmetro para outro, uma ventoinha quadrada para um duto redondo, um suporte que vai ficando redondo em direção ao topo. Para cada ponta você escolhe {{ui:prop.loftBottomOutline}} e {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} com {{ui:prop.loftBottomCorner}}, ou {{ui:loft.polygon}} com o número de cantos, além da largura e do comprimento de cada ponta e da altura. {{ui:prop.loftOffsetX}} e {{ui:prop.loftOffsetZ}} deslocam a ponta superior para o lado para uma transição inclinada; a ponta inferior fica onde está.

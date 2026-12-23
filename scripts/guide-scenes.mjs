@@ -33,6 +33,27 @@ async function select(ctx, ids) {
   await ctx.wait(500);
 }
 
+/** Waits until an expression holds in the page, at most half a minute: on a busy machine a fixed wait takes the picture too early. */
+async function until(ctx, expression, what) {
+  for (let waited = 0; waited < 30000; waited += 500) {
+    if (await ctx.evaluate(expression)) return;
+    await ctx.wait(500);
+  }
+  throw new Error(`${what} did not come`);
+}
+
+/** Drags an element, such as the title bar of a tool window, by so many pixels. */
+async function dragBy(ctx, selector, dx, dy) {
+  const at = await ctx.evaluate(`(() => { const box = document.querySelector(${JSON.stringify(selector)})?.getBoundingClientRect(); return box ? [box.x + box.width / 2, box.y + box.height / 2] : null; })()`);
+  if (!at) throw new Error(`Nothing to drag at ${selector}`);
+  const send = (type, x, y, buttons) => ctx.send("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons, clickCount: 1 });
+  await ctx.mouse(...at, "move");
+  await send("mousePressed", at[0], at[1], 1);
+  for (let step = 1; step <= 6; step += 1) await send("mouseMoved", at[0] + (dx * step) / 6, at[1] + (dy * step) / 6, 1);
+  await send("mouseReleased", at[0] + dx, at[1] + dy, 0);
+  await ctx.wait(500);
+}
+
 /**
  * Frames areas of the editor and names them with the interface's own words, for the labelled overview.
  * `top` cuts the frame off above (the ribbon without the title row); `place` puts the name below, left or right of it.
@@ -55,7 +76,7 @@ async function labelAreas(ctx, areas) {
         + "left:" + (box.left + 1) + "px;top:" + (top + 1) + "px;width:" + (box.width - 2) + "px;height:" + (box.bottom - top - 2) + "px";
       const label = document.createElement("div");
       label.textContent = area.text;
-      label.style.cssText = "position:absolute;background:#d9480f;color:#fff;padding:2px 8px;border-radius:6px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.25)";
+      label.style.cssText = "position:absolute;z-index:1;background:#d9480f;color:#fff;padding:2px 8px;border-radius:6px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.25)";
       layer.append(frame, label);
       const size = label.getBoundingClientRect();
       const middle = (box.left + box.right) / 2;
@@ -70,10 +91,10 @@ async function labelAreas(ctx, areas) {
   if (missing.length) throw new Error(`Not on screen: ${missing.join(", ")}`);
 }
 
-/** A small, good-looking starting point: a plate with a few bodies. */
-async function sampleParts(ctx) {
-  const box = await create(ctx, { kind: "box", x: -20, z: 0, width: 30, depth: 30, height: 20, color: BLUE });
-  const cylinder = await create(ctx, { kind: "cylinder", x: 22, z: 4, width: 26, depth: 26, height: 30, color: ORANGE });
+/** A small, good-looking starting point: a plate with a few bodies, `right` mm along X and as far back, which is to the right in the view. */
+async function sampleParts(ctx, right = 0) {
+  const box = await create(ctx, { kind: "box", x: -20 + right, z: -right, width: 30, depth: 30, height: 20, color: BLUE });
+  const cylinder = await create(ctx, { kind: "cylinder", x: 22 + right, z: 4 - right, width: 26, depth: 26, height: 30, color: ORANGE });
   return { box, cylinder };
 }
 
@@ -85,15 +106,16 @@ export const scenes = {
 
   async "editor-overview"(ctx) {
     await freshEditor(ctx);
-    const { box } = await sampleParts(ctx);
-    await select(ctx, [box]);
+    // The cylinder: the caption speaks of its diameter and height.
+    const { cylinder } = await sampleParts(ctx);
+    await select(ctx, [cylinder]);
     await quiet(ctx);
     await ctx.shot("editor-overview");
   },
 
   async "editor-areas"(ctx) {
     await freshEditor(ctx);
-    const { box } = await sampleParts(ctx);
+    const { box } = await sampleParts(ctx, 18);
     await ctx.wait(2500);
     await ctx.click(ctx.t("editor.tool.showOutliner"));
     await select(ctx, [box]);
@@ -102,7 +124,7 @@ export const scenes = {
     await ctx.evaluate(`[...document.querySelectorAll("style")].filter((style) => style.textContent.includes(".editor-status{display:none")).forEach((style) => style.remove()); true`);
     await ctx.key("c", 2);
     await labelAreas(ctx, [
-      { selector: ".secondary-toolbar", key: "area.ribbon", top: 46, place: "below" },
+      { selector: ".secondary-toolbar", key: "area.ribbon", top: 42, place: "below" },
       { selector: ".view-cube", key: "view.cube", place: "below" },
       { selector: ".camera-controls", key: "camera.controls", place: "below" },
       { selector: ".editor-status", key: "area.statusMessage", place: "right" },
@@ -120,7 +142,9 @@ export const scenes = {
     await ctx.mcp("save_custom_shape", { ids: [cylinder], name: ctx.language === "de" ? "Abstandshülse" : "Spacer", location: "browser" });
     await select(ctx, []);
     await ctx.clickSelector(".shape-menu-trigger");
-    await ctx.wait(800);
+    await ctx.wait(3000);
+    await until(ctx, `[...document.images].every((image) => image.complete)`, "The pictures of the shapes");
+    await ctx.wait(1000);
     await ctx.shot("shape-menu");
   },
 
@@ -143,7 +167,13 @@ export const scenes = {
     const box = await create(ctx, { kind: "box", x: 0, z: 0, width: 40, depth: 40, height: 25, color: BLUE });
     await select(ctx, [box]);
     await ctx.click(ctx.t("editor.tool.fillet"));
-    await ctx.wait(4500);
+    await ctx.wait(3000);
+    await until(ctx, `[...document.querySelectorAll("button")].some((button) => button.textContent.trim() === ${JSON.stringify(ctx.t("edge.allSharpEdges"))} && !button.disabled)`, "The list of edges");
+    // The lines along the edges come after the list, and at times only once the view is drawn again: the pointer crosses the empty plate.
+    await ctx.wait(2500);
+    await ctx.mouse(400, 640, "move");
+    await ctx.mouse(420, 660, "move");
+    await ctx.wait(1500);
     await ctx.shot("fillet-tool");
     await ctx.click(ctx.t("edge.allSharpEdges"));
     await ctx.setField(ctx.t("edge.radius"), 4);
@@ -155,9 +185,15 @@ export const scenes = {
     await freshEditor(ctx);
     const box = await create(ctx, { kind: "box", x: 0, z: 0, width: 44, depth: 44, height: 30, color: GREEN });
     await select(ctx, [box]);
-    await ctx.click(ctx.t("editor.tool.hollow"));
-    await ctx.wait(1200);
-    await ctx.shot("hollow-panel");
+    // A taller window: the wall, the open sides and the inner edges, which the caption names, in one picture.
+    await ctx.setViewportSize(ctx.WIDTH, 1180);
+    try {
+      await ctx.click(ctx.t("editor.tool.hollow"));
+      await ctx.wait(3000);
+      await ctx.shot("hollow-panel");
+    } finally {
+      await ctx.setViewportSize(ctx.WIDTH, ctx.HEIGHT);
+    }
   },
 
   async "hollow-result"(ctx) {
@@ -240,16 +276,22 @@ export const scenes = {
     await ctx.shot("rotation-card");
   },
 
+  // Circle with two layers: the tick for the gap between the pieces shows only where there are spacings to count.
   async "pattern-tool"(ctx) {
     await freshEditor(ctx);
-    const plate = await create(ctx, { kind: "cylinder", x: 0, z: 0, width: 60, depth: 60, height: 6, color: BLUE });
-    const hole = await create(ctx, { kind: "cylinder", x: 20, z: 0, width: 6, depth: 6, height: 10, color: ORANGE });
-    await ctx.mcp("update_object", { id: hole, hole: true });
-    await select(ctx, [hole]);
+    const post = await create(ctx, { kind: "cylinder", x: 24, z: 0, width: 9, depth: 9, height: 8, color: ORANGE });
+    await select(ctx, [post]);
     await ctx.click(ctx.t("editor.tool.array"));
-    await ctx.wait(800);
+    // The development server builds the panel the first time it is opened.
+    await ctx.wait(3000);
     await ctx.click(ctx.t("array.mode.circle"));
-    await ctx.wait(1500);
+    await ctx.wait(800);
+    await setSliderValue(ctx, ctx.t("array.count"), 10);
+    await setSliderValue(ctx, ctx.t("array.layers"), 2);
+    await setSliderValue(ctx, ctx.t("array.layerSpacing"), 16);
+    // Back to the top of the window, where Circle and the tick are.
+    await ctx.evaluate(`[...document.querySelectorAll(".array-panel, .array-panel *")].forEach((element) => { element.scrollTop = 0; }); true`);
+    await quiet(ctx, 1500);
     await ctx.shot("pattern-tool");
   },
 
@@ -259,8 +301,10 @@ export const scenes = {
     const hole = await create(ctx, { kind: "cylinder", x: 0, z: 0, width: 14, depth: 14, height: 30, name: ctx.language === "de" ? "Bohrung" : "Bore", color: ORANGE });
     await ctx.mcp("update_object", { id: hole, hole: true });
     await create(ctx, { kind: "sphere", x: 45, z: 5, width: 20, depth: 20, height: 20, color: GREEN });
-    await ctx.mcp("group_objects", { ids: [box, hole] });
+    const grouped = await ctx.mcp("group_objects", { ids: [box, hole] });
     await ctx.wait(2500);
+    // The caption calls the group by the name a new group has, not by its first part's.
+    await ctx.mcp("update_object", { id: grouped.object?.id ?? grouped.id, name: ctx.t("shape.group") });
     await ctx.click(ctx.t("editor.tool.showOutliner"));
     await ctx.wait(1000);
     await ctx.shot("object-list");
@@ -398,9 +442,10 @@ scenes["sketch"] = async (ctx) => {
 // object with the threshold lowered for its light wall, the tree cut away with the magnetic lasso, the eight window
 // panes picked as holes; then the house as a body. Points are given in the picture's 1254-pixel original.
 const TRACE_HOUSE = readFileSync(new URL("./guide-assets/trace-house.webp", import.meta.url)).toString("base64");
+// Round the tree well outside its edge: drawn along it, a thin strip of the tree stayed standing.
 const TRACE_HOUSE_LASSO = [
-  [441, 414], [446, 340], [432, 262], [395, 190], [330, 140], [255, 130], [180, 152], [112, 222], [54, 330], [31, 450],
-  [38, 580], [78, 690], [128, 768], [188, 812], [200, 818], [196, 866], [193, 930], [194, 998], [226, 998], [229, 950],
+  [441, 414], [446, 340], [478, 223], [432, 138], [353, 79], [262, 67], [170, 93], [87, 176], [16, 303], [6, 445],
+  [6, 598], [46, 728], [107, 820], [188, 812], [200, 818], [196, 866], [193, 930], [194, 998], [226, 998], [229, 950],
   [236, 922], [270, 920], [274, 800], [274, 684], [222, 680], [172, 676], [166, 660], [250, 586], [340, 503], [441, 414],
 ];
 const TRACE_HOUSE_PANES = [[355, 733], [455, 733], [355, 830], [455, 830], [810, 733], [910, 733], [810, 830], [910, 830]];
@@ -616,9 +661,10 @@ async function setSliderValue(ctx, label, value) {
       element.children.length < 3 && element.textContent.trim() === wanted && element.getBoundingClientRect().width > 0);
     let scope = name;
     let input = null;
-    for (let depth = 0; depth < 4 && !input; depth += 1) {
-      scope = scope?.parentElement;
+    // The element itself first: a slider without a unit matches with its whole row, and one step up is the panel, whose first field is another slider's.
+    for (let depth = 0; depth < 5 && !input; depth += 1) {
       input = scope?.querySelector("input:not([type=range]):not([type=checkbox])");
+      scope = scope?.parentElement;
     }
     if (!input) return false;
     input.focus();
@@ -644,6 +690,8 @@ scenes["pattern-spiral"] = async (ctx) => {
   await setSliderValue(ctx, ctx.t("array.count"), 14);
   await setSliderValue(ctx, ctx.t("array.rise"), 3);
   await setSliderValue(ctx, ctx.t("array.radiusChange"), 1);
+  // The caption names the rise and the radius change: both in view, in every language.
+  await ctx.evaluate(`[...document.querySelectorAll(".array-panel, .array-panel *")].forEach((element) => { element.scrollTop = element.scrollHeight; }); true`);
   await ctx.wait(1500);
   await ctx.shot("pattern-spiral");
 };
@@ -676,7 +724,24 @@ scenes["settings-appearance"] = async (ctx) => {
   await ctx.click(ctx.t("workspace.appearance"), "button, [role=tab]");
   await ctx.wait(800);
   await switchEdgeLinesOn(ctx);
-  await ctx.shot("settings-appearance");
+  // Down to what the caption names: the colours of the light theme and the switch for the edge lines.
+  // The window is always 650 px high, too little for all three in languages with longer texts: for this picture it is taller.
+  await ctx.setViewportSize(ctx.WIDTH, 1180);
+  try {
+    await ctx.evaluate(`document.querySelector(".workspace-modal-card").style.height = "740px"; true`);
+    await ctx.wait(800);
+    const row = await ctx.evaluate(`(() => {
+      const wanted = ${JSON.stringify(ctx.t("workspace.backgroundColor"))};
+      const name = [...document.querySelectorAll(".workspace-modal-body *")].find((element) => element.children.length === 0 && element.textContent.trim() === wanted);
+      name?.scrollIntoView({ block: "start" });
+      return Boolean(name);
+    })()`);
+    if (!row) throw new Error("Background colour not found");
+    await ctx.wait(800);
+    await ctx.shot("settings-appearance");
+  } finally {
+    await ctx.setViewportSize(ctx.WIDTH, ctx.HEIGHT);
+  }
 };
 
 scenes["edge-lines"] = async (ctx) => {
@@ -714,15 +779,29 @@ scenes["motor-shaft-bore"] = async (ctx) => {
 
 scenes["section-view"] = async (ctx) => {
   await freshEditor(ctx);
-  const box = await create(ctx, { kind: "box", x: 0, z: 0, width: 44, depth: 44, height: 24, color: BLUE });
-  const hole = await create(ctx, { kind: "cylinder", x: 0, z: 0, width: 18, depth: 18, height: 30, color: ORANGE });
+  // Right of the middle, where the tool window does not cover it.
+  const box = await create(ctx, { kind: "box", x: 26, z: -26, width: 44, depth: 44, height: 24, color: BLUE });
+  const hole = await create(ctx, { kind: "cylinder", x: 26, z: -26, width: 18, depth: 18, height: 30, color: ORANGE });
   await ctx.mcp("update_object", { id: hole, hole: true });
   await ctx.mcp("group_objects", { ids: [box, hole] });
   await ctx.wait(2500);
   await select(ctx, []);
+  // "View" with its two switches: from the front its X cuts across the width. Held still (Turn with the view off), the
+  // cut stays there while the view goes back to the corner, so the picture shows the cut face from the side.
+  await ctx.click(ctx.t("view.front"));
+  await ctx.wait(1500);
   await ctx.click(ctx.t("camera.sectionView"));
   await ctx.wait(1500);
-  await ctx.wait(1000);
+  // Down by its title bar: at its button the window grows upwards, and with the two switches its title goes behind the ribbon in German or French.
+  await dragBy(ctx, ".section-popover-title", 44, 40);
+  await ctx.click(ctx.t("camera.sectionOrientationView"), ".section-orientation-btn");
+  await ctx.click("X", ".section-axis-btn");
+  await ctx.click(ctx.t("camera.sectionFollowView"), ".section-view-options label");
+  await ctx.click(ctx.t("camera.home"));
+  // The half towards the reader goes, not the one behind the cut.
+  await ctx.click(ctx.t("camera.sectionFlip"));
+  await ctx.evaluate(`document.activeElement?.blur(); true`);
+  await quiet(ctx, 2500);
   await ctx.shot("section-view");
 };
 
@@ -1138,4 +1217,92 @@ scenes["side-count"] = async (ctx) => {
   await ctx.reveal(ctx.t("prop.sides"));
   await quiet(ctx, 1500);
   await ctx.shot("side-count");
+};
+
+// Chapter 2: the 3D mouse in the settings, scrolled to its report for a problem. Not recorded: without a mouse it would say 0.
+scenes["space-mouse-report"] = async (ctx) => {
+  await freshEditor(ctx);
+  await sampleParts(ctx);
+  await select(ctx, []);
+  await ctx.evaluate(`window.dispatchEvent(new Event("layerling:open-workspace-settings")); true`);
+  await ctx.wait(1000);
+  await ctx.click(ctx.t("workspace.controls"), "button, [role=tab]");
+  await ctx.wait(1500);
+  await ctx.evaluate(`document.querySelector(".workspace-space-mouse-report")?.scrollIntoView({ block: "center" }); true`);
+  await ctx.wait(600);
+  await ctx.shot("space-mouse-report");
+};
+
+// Chapter 3: the two kinds of the arrow, the curved one selected with its settings beside it.
+scenes["arrow-shape"] = async (ctx) => {
+  await freshEditor(ctx);
+  await create(ctx, { kind: "arrow", x: 0, z: -34, color: BLUE });
+  // Turned round, so that its tip points at the reader and not away behind the ring.
+  const curved = await create(ctx, { kind: "arrow", x: 0, z: 8, rotation: 180, arrowStyle: "curved", color: ORANGE });
+  await select(ctx, [curved]);
+  await quiet(ctx);
+  await ctx.shot("arrow-shape");
+};
+
+// Chapter 3: several flat shapes wrapped together, standing on the wall of one cylinder.
+scenes["wrap-together"] = async (ctx) => {
+  await freshEditor(ctx);
+  const flat = [
+    await create(ctx, { kind: "heart", x: -18, z: 0, width: 14, depth: 14, height: 2, rotation: 180, color: "#d64550" }),
+    await create(ctx, { kind: "star", x: 0, z: 0, width: 17, depth: 17, height: 2, starInnerSize: 7.5, color: "#f2b705" }),
+    await create(ctx, { kind: "polygon", x: 18, z: 0, width: 14, depth: 14, height: 2, color: GREEN }),
+  ];
+  const wrapped = await ctx.mcp("wrap_around_cylinder", { ids: flat, diameter: 50 });
+  const { x, z } = wrapped.objects[0].position;
+  const cylinder = await create(ctx, { kind: "cylinder", x, z, width: 50, depth: 50, height: 40, color: BLUE });
+  await ctx.mcp("move_object", { id: cylinder, x, z });
+  // Turned towards the view's corner, about the shared axis.
+  for (const shape of wrapped.objects) await ctx.mcp("update_object", { id: shape.id, elevation: 12, rotation: 45 });
+  await select(ctx, [...flat, cylinder]);
+  await frameSelection(ctx);
+  await select(ctx, []);
+  await quiet(ctx);
+  await ctx.shot("wrap-together");
+};
+
+// Chapter 8: the underside of a name tag with its cable channel.
+scenes["name-tag-cable"] = async (ctx) => {
+  await freshEditor(ctx);
+  const text = await create(ctx, { kind: "text", x: 0, z: 0, height: 2, text: "ANNA", color: "#ffffff" });
+  await ctx.mcp("layer_text", { id: text, plate: true, cable: { diameter: 5 }, layers: [
+    { grow: 0, height: 1, color: "#ffffff" },
+    { grow: 3, height: 7, color: BLUE },
+  ] });
+  await ctx.wait(2500);
+  const tag = (await ctx.mcp("get_scene")).shapes?.[0]?.id;
+  await select(ctx, [tag]);
+  // Turned over, so its underside is seen with light on it; from below the plate's grid runs across it.
+  await ctx.mcp("update_object", { id: tag, rotationX: 180 });
+  await ctx.click(ctx.t("camera.focusSelection"));
+  await ctx.wait(1500);
+  await ctx.reveal(ctx.t("nameTag.cable"));
+  await quiet(ctx, 2500);
+  await ctx.shot("name-tag-cable");
+};
+
+// Chapter 9: a U channel round a corner, with the lid that is printed beside it.
+scenes["u-channel-lid"] = async (ctx) => {
+  await freshEditor(ctx);
+  const channel = await create(ctx, { kind: "bentTube", x: 0, z: -16, color: BLUE });
+  await ctx.mcp("update_object", {
+    id: channel, bentTubeProfile: "uChannel", bentTubeSize: 12, bentTubeProfileWidth: 14, bentTubeWall: 2,
+    bentTubeSegments: [{ length: 40, bendAngle: 60, bendRadius: 16, roll: 0 }, { length: 25, bendAngle: 0, bendRadius: 16, roll: 0 }],
+  });
+  await ctx.wait(1500);
+  await select(ctx, [channel]);
+  await ctx.click(ctx.t("prop.uChannelLid"));
+  await ctx.wait(2000);
+  const both = ((await ctx.mcp("get_scene")).shapes ?? []).map((shape) => shape.id);
+  await ctx.mcp("update_object", { id: both.find((id) => id !== channel), color: ORANGE });
+  await select(ctx, both);
+  await frameSelection(ctx);
+  await select(ctx, [channel]);
+  await ctx.reveal(ctx.t("prop.uChannelLid"));
+  await quiet(ctx, 2500);
+  await ctx.shot("u-channel-lid");
 };

@@ -27,14 +27,14 @@ afterEach(() => {
   root = null;
 });
 
-function mount(assetId = "brick", fields: Partial<WorkplaneShape> = {}, onUpdate: (patch: Partial<WorkplaneShape>) => void = () => {}) {
+function mount(assetId = "brick", fields: Partial<WorkplaneShape> = {}, onUpdate: (patch: Partial<WorkplaneShape>) => void = () => {}, onBrickFitForAll?: (fit: number) => void) {
   const asset = libraryShapeAssets.find((entry) => entry.id === assetId)!;
   const shape = { ...makeShapeFromAsset(asset, { x: 0, z: 0, elevation: 0 }), ...fields } as WorkplaneShape;
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
   act(() => {
-    root!.render(createElement(ShapeInspector, { shape, snap: DEFAULT_SNAP_GRID, snapOpen: false, workspace: DEFAULT_WORKPLANE_WORKSPACE, onUpdate, onSnapChange: () => {}, onSnapOpenChange: () => {} }));
+    root!.render(createElement(ShapeInspector, { shape, snap: DEFAULT_SNAP_GRID, snapOpen: false, workspace: DEFAULT_WORKPLANE_WORKSPACE, onUpdate, onBrickFitForAll, onSnapChange: () => {}, onSnapOpenChange: () => {} }));
   });
   return { panel: container, shape };
 }
@@ -62,6 +62,19 @@ function choose(select: HTMLSelectElement, value: string) {
 }
 
 describe("the building brick in the settings panel", () => {
+  it("offers its fit for all bricks, and not on a locked brick (Discussion #2995)", () => {
+    const fits: number[] = [];
+    const button = (panel: HTMLElement) => panel.querySelector<HTMLButtonElement>("[data-testid=brick-fit-for-all]");
+    const { panel } = mount("brick", { brickPlay: 0.15 }, () => {}, (fit) => fits.push(fit));
+    expect(button(panel)!.textContent).toBe("Use this fit for all bricks");
+    act(() => button(panel)!.click());
+    expect(fits).toEqual([0.15]);
+    act(() => root?.unmount());
+    expect(button(mount("brick", { locked: true }, () => {}, () => {}).panel)!.disabled).toBe(true);
+    act(() => root?.unmount());
+    expect(button(mount().panel)).toBeNull();
+  });
+
   it("counts in studs and plates and gives the real size", () => {
     const { panel } = mount();
     const names = rows(panel).map((row) => row.querySelector(".range-property-name")?.textContent);

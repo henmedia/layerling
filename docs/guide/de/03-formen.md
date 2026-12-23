@@ -214,6 +214,8 @@ Soll die Form genau einmal herum gehen, als Ring oder Band? Schalte {{ui:inspect
 
 Mehrere Formen lassen sich gemeinsam wickeln, etwa die Farbschichten einer Lithophanie oder die Buchstaben eines Schilds: Wähle alle aus und klappe {{ui:inspector.wrapCylinder}} auf. Sie laufen um eine gemeinsame Achse, und jede behält ihre Farbe, ihren Platz und ihren Abstand zur Wand. Mit Rückgängig liegen alle wieder flach da. Ein Bündel löst du vorher auf.
 
+![Ein Herz, ein Stern und ein Sechseck, gemeinsam gewickelt: Sie stehen nebeneinander auf der Wand eines Zylinders, jede Form in ihrer Farbe.](shot:wrap-together)
+
 Solange die Karte offen ist, zeigt ein durchsichtiger blauer Zylinder den Durchmesser und wo die Form stehen wird, hinter der Form. Er folgt dem Regler und den Schaltern. Er ist nur eine Hilfe fürs Auge und nie Teil des Modells.
 
 Eine Form, die schon gewickelt ist, ist ein Netz des Gewickelten und lässt sich nicht noch einmal wickeln: Nimm das Wickeln zurück oder wickle das flache Original noch einmal mit einem anderen Durchmesser.
@@ -488,13 +490,15 @@ Passt auf die Noppen von Klemmbausteinen, die du schon hast.
 - {{ui:brick.commonSize}} wählt sofort eine gängige Größe. {{ui:brick.length}} und {{ui:brick.width}} zählen Noppen, {{ui:brick.plates}} zählt Platten: 1 ist eine Platte, 3 ein Stein. Die Zeile darunter nennt die Größe in mm und bei einem Dachstein die Neigung.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} ergibt eine Fliese, {{ui:brick.studs.center}} eine Versatzplatte. {{ui:brick.hollow}} gibt die Röhren, die die Noppen darunter halten; ausgeschaltet ist die Unterseite voll wie bei einer Grundplatte.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} verdoppelt alles, {{ui:brick.scale.mini}} halbiert es.
-- {{ui:brick.play}} stellt die Passung auf deinen Drucker ein: Drucke zuerst einen 2 × 2-Stein und probiere ihn an Steinen, die du hast. Zu fest: um 0,05 erhöhen; zu locker: senken.
+- {{ui:brick.play}} stellt die Passung auf deinen Drucker ein: Drucke zuerst einen 2 × 2-Stein und probiere ihn an Steinen, die du hast. Zu fest: um 0,05 erhöhen; zu locker: senken. {{ui:brick.playForAll}} setzt den gefundenen Wert bei allen Bausteinen im Entwurf ein, und neue Steine fangen damit an, auch in neuen Entwürfen. Gesperrte Steine und Steine in Gruppen behalten ihre Passung.
 
 Der Rahmen folgt den Einstellungen. Ziehen am Rahmen oder eine getippte Größe nimmt die nächsten ganzen Noppen und Platten: Das Teil wird nie verzerrt und passt weiter auf andere Steine. Steine mit den Noppen nach oben drucken, ohne Stützen.
 
 ## Pfeil
 
 {{ui:shape.arrow}} ist ein flacher Pfeil, der eine Richtung zeigt, etwa wohin sich ein Knopf dreht. Leg ihn auf eine Fläche und setze ihn erhaben oder vertieft ein wie jede Form.
+
+![Ein gerader und ein gebogener Pfeil. Der gebogene ist ausgewählt, seine Einstellungen stehen rechts.](shot:arrow-shape)
 
 - Ein gerader Pfeil zeigt entlang seiner Länge; {{ui:prop.arrowHeadWidth}} ist seine Breite. Ein gebogener läuft im Uhrzeigersinn um einen Kreis: {{ui:prop.diameter}} ist der äußere Rand der Spitze, {{ui:prop.arrowAngle}} gibt an, wie weit er herumläuft.
 - {{ui:prop.arrowShaft}} und {{ui:prop.arrowHead}} bestimmen die Form, {{ui:prop.arrowDouble}} setzt eine zweite Spitze und {{ui:prop.arrowReverse}} dreht die Richtung eines gebogenen Pfeils um.

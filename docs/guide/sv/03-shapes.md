@@ -214,6 +214,8 @@ Ska formen gå precis ett varv runt, som en ring eller ett band? Slå på {{ui:i
 
 Flera former kan lindas tillsammans, till exempel färglagren i en litofani eller bokstäverna på en skylt: markera alla och öppna {{ui:inspector.wrapCylinder}}. De går runt en gemensam axel, och var och en behåller sin färg, sin plats och sitt avstånd till väggen. Ångra lägger alla platt igen. En bunt måste först lösas upp.
 
+![Ett hjärta, en stjärna och en sexhörning, lindade tillsammans: de står sida vid sida på väggen av en enda cylinder, varje form i sin egen färg.](shot:wrap-together)
+
 Så länge kortet är öppet visar en genomskinlig blå cylinder diametern och var formen kommer att stå, bakom formen. Den följer skjutreglaget och brytarna. Den är bara en hjälp för ögat och aldrig en del av modellen.
 
 En form som redan är svept är ett nät av det svepta och kan inte svepas igen: ångra svepningen eller svep det platta originalet en gång till med en annan diameter.
@@ -489,13 +491,15 @@ Passar på knopparna på de byggklossar du redan har.
 - {{ui:brick.commonSize}} väljer genast en vanlig storlek. {{ui:brick.length}} och {{ui:brick.width}} räknar knoppar, {{ui:brick.plates}} räknar plattor: 1 är en platta, 3 en kloss. Raden under anger storleken i mm och, för en takpanna, dess vinkel.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} ger en slät platta, {{ui:brick.studs.center}} en förskjuten platta. {{ui:brick.hollow}} ger rören som greppar knopparna under; avstängt är undersidan massiv som på en basplatta.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} fördubblar allt, {{ui:brick.scale.mini}} halverar det.
-- {{ui:brick.play}} anpassar passningen till din skrivare: skriv först ut en 2 × 2-kloss och prova den på klossar du har. För trång: höj med 0,05; för lös: sänk.
+- {{ui:brick.play}} anpassar passningen till din skrivare: skriv först ut en 2 × 2-kloss och prova den på klossar du har. För trång: höj med 0,05; för lös: sänk. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 
 Ramen följer inställningarna. Drar du i ramen eller skriver in en storlek tar delen närmaste hela knoppar och plattor, så den sträcks aldrig och passar fortfarande på andra klossar. Skriv ut klossar med knopparna uppåt och utan stöd.
 
 ## Pil
 
 {{ui:shape.arrow}} är en platt pil som visar en riktning, till exempel åt vilket håll ett vred går. Lägg den på en yta och gör den upphöjd eller försänkt som vilken form som helst.
+
+![En rak och en böjd pil. Den böjda är markerad och dess inställningar står till höger.](shot:arrow-shape)
 
 - En rak pil pekar längs sin längd; {{ui:prop.arrowHeadWidth}} är bredden. En böjd pil går medurs runt en cirkel: {{ui:prop.diameter}} är spetsens ytterkant, {{ui:prop.arrowAngle}} hur långt den går runt.
 - {{ui:prop.arrowShaft}} och {{ui:prop.arrowHead}} bestämmer formen, {{ui:prop.arrowDouble}} lägger till en spets till och {{ui:prop.arrowReverse}} vänder riktningen på en böjd pil.

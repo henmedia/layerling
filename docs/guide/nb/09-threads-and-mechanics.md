@@ -141,6 +141,8 @@ Profilen {{ui:bentTube.profileRectangle}} er en flat spalte: {{ui:prop.height}} 
 
 Profilen {{ui:bentTube.profileUChannel}} er en åpen kanal for en LED-stripe, LED-slange eller kabler (Discussion #2929): {{ui:prop.height}} og {{ui:prop.width}} er de utvendige målene uten ryggene, {{ui:prop.bentTubeWall}} er bunn og sider, og en 45°-rygg går langs utsiden av hver side. {{ui:prop.uChannelLid}} legger et lokk foran den, opp ned slik det printes: en plate med et skjørt ned langs hver side der 45°-kroken klikker under ryggen, med printerens klaring. Lokket følger kanalen gjennom hver bøy og endring, så det har ingen egne størrelseshåndtak, og begge printes liggende uten støtte. For hver profil sier linjen under målet hva som er igjen innvendig.
 
+![En U-kanal rundt en sving og foran den lokket, opp ned slik det printes. Bryteren Klikklokk i innstillingene er på.](shot:u-channel-lid)
+
 ## Loft
 
 Formen {{ui:shape.loft}} forbinder ett omriss i bunnen med et annet i toppen, som et loft i Fusion: en slangeovergang fra én diameter til en annen, en firkantet vifte til en rund kanal, eller en fot som går over til å bli rund øverst. For hver ende velger du {{ui:prop.loftBottomOutline}} og {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} med {{ui:prop.loftBottomCorner}}, eller {{ui:loft.polygon}} med sitt antall hjørner, i tillegg til bredden og lengden på hver ende og høyden. {{ui:prop.loftOffsetX}} og {{ui:prop.loftOffsetZ}} flytter toppenden sidelengs for en skrå overgang; bunnenden blir stående der den er.

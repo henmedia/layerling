@@ -102,7 +102,7 @@ describe("audit gp3-01: moving a project clears stale target descriptions before
     const handleMoveEnd = phpSource.indexOf("function handle_rename_file(");
     const handleMoveBody = phpSource.slice(handleMoveStart, handleMoveEnd);
     const clearIndex = handleMoveBody.indexOf("remove_thumbnails($target, $fileName);");
-    const renameThumbIndex = handleMoveBody.indexOf("thumbnail_path($target, $fileName, $movedRevision)");
+    const renameThumbIndex = handleMoveBody.indexOf("carry_pictures($folder, $fileName, $currentStat, $target, $fileName, $movedRevision)");
     expect(clearIndex).toBeGreaterThan(0);
     expect(renameThumbIndex).toBeGreaterThan(clearIndex);
 

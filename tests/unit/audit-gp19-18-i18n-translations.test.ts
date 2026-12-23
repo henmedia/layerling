@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { GUIDE_LANGUAGE_TEXTS } from "@/lib/guideLanguageTexts";
 import { MESSAGES_AR } from "@/lib/messages.ar";
-import { MESSAGES_CS } from "@/lib/messages.cs";
 import { MESSAGES_DA } from "@/lib/messages.da";
 import { MESSAGES_ES } from "@/lib/messages.es";
 import { MESSAGES_FR } from "@/lib/messages.fr";
@@ -12,13 +11,13 @@ import { MESSAGES_JA } from "@/lib/messages.ja";
 import { MESSAGES_PL } from "@/lib/messages.pl";
 import { MESSAGES_PT_BR } from "@/lib/messages.pt-br";
 import { MESSAGES_PT_PT } from "@/lib/messages.pt-pt";
-import { MESSAGES_RO } from "@/lib/messages.ro";
 import { MESSAGES_RU } from "@/lib/messages.ru";
 import { MESSAGES_SL } from "@/lib/messages.sl";
 import { MESSAGES_TR } from "@/lib/messages.tr";
 import { MESSAGES_UK } from "@/lib/messages.uk";
 import { MESSAGES_ZH_CN } from "@/lib/messages.zh-cn";
 import { MESSAGES_ZH_TW } from "@/lib/messages.zh-tw";
+import { catalogueOf, SEVERAL_PLURALS_LANGUAGES } from "./everyLanguage.fixtures";
 
 describe("audit gp19-18: missing clauses, untranslated terms, and bare mm units", () => {
   it("keeps Slovenian guide and export messages complete without contradicting Stroke", () => {
@@ -75,18 +74,10 @@ describe("audit gp19-18: missing clauses, untranslated terms, and bare mm units"
   });
 
   it("uses count-invariant wording for status.lidGrip across multi-plural languages", () => {
-    for (const [lang, catalogue] of [
-      ["ar", MESSAGES_AR],
-      ["cs", MESSAGES_CS],
-      ["he", MESSAGES_HE],
-      ["pl", MESSAGES_PL],
-      ["ro", MESSAGES_RO],
-      ["ru", MESSAGES_RU],
-      ["sl", MESSAGES_SL],
-    ] as const) {
-      expect(catalogue["status.lidGrip"], `${lang}:status.lidGrip`).toContain("({count})");
+    // The number in brackets, or behind a colon as in Ukrainian.
+    for (const lang of SEVERAL_PLURALS_LANGUAGES) {
+      expect(catalogueOf(lang)["status.lidGrip"], `${lang}:status.lidGrip`).toMatch(/\(\{count\}\)|: \{count\},/);
     }
-    // Ukrainian puts the number behind a colon.
     expect(MESSAGES_UK["status.lidGrip"]).toContain("Виїмок для пальців навколо ковпачка: {count},");
   });
 });

@@ -141,6 +141,8 @@ Profilen {{ui:bentTube.profileRectangle}} är en platt slits: {{ui:prop.height}}
 
 Profilen {{ui:bentTube.profileUChannel}} är en öppen kanal för en LED-list, LED-slang eller kablar (Discussion #2929): {{ui:prop.height}} och {{ui:prop.width}} är yttermåtten utan åsarna, {{ui:prop.bentTubeWall}} är botten och sidorna, och en 45°-ås löper längs utsidan av varje sida. {{ui:prop.uChannelLid}} lägger ett lock framför den, upp och ner som det skrivs ut: en platta med en kjol ner längs varje sida vars 45°-krok snäpper under åsen, med skrivarens spel. Locket följer kanalen genom varje böj och ändring, så det har inga egna storlekshandtag, och båda skrivs ut liggande utan stöd. För varje profil säger raden under måttet vad som blir kvar invändigt.
 
+![En U-kanal runt en böj och framför den dess lock, upp och ner som det skrivs ut. Reglaget Snäpplock i inställningarna är på.](shot:u-channel-lid)
+
 ## Loft
 
 {{ui:shape.loft}} förenar en kontur i botten med en annan i toppen, som ett loft i Fusion: en slangadapter från en diameter till en annan, en fyrkantig fläkt till en rund kanal, ett stativ som blir runt upptill. För varje ände väljer du {{ui:prop.loftBottomOutline}} och {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} med {{ui:prop.loftBottomCorner}}, eller {{ui:loft.polygon}} med sitt antal hörn, plus bredd och längd för varje ände samt höjden. {{ui:prop.loftOffsetX}} och {{ui:prop.loftOffsetZ}} flyttar toppänden i sidled för en sned övergång; bottenänden stannar där den står.

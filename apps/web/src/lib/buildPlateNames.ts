@@ -1,3 +1,5 @@
+import { sliceStartSafe } from "@/lib/exportNames";
+
 /** The most build plates a design holds (Discussion #456). */
 export const MAX_BUILD_PLATES = 12;
 /** The longest name a plate takes. */
@@ -10,7 +12,7 @@ export const MAX_PLATE_NAME_LENGTH = 60;
  */
 export function normalizePlateNames(value: unknown): string[] | undefined {
   if (!Array.isArray(value)) return undefined;
-  const names = value.slice(0, MAX_BUILD_PLATES).map((name) => (typeof name === "string" ? name.trim().slice(0, MAX_PLATE_NAME_LENGTH) : ""));
+  const names = value.slice(0, MAX_BUILD_PLATES).map((name) => (typeof name === "string" ? sliceStartSafe(name.trim(), MAX_PLATE_NAME_LENGTH) : ""));
   return names.length > 1 || (names.length === 1 && names[0]) ? names : undefined;
 }
 

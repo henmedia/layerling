@@ -85,7 +85,7 @@ import { distanceBetweenElements, type TapeElement } from "@/lib/tapeElements";
 import { tapeAddAfterClick, tapeMenuOpensMeasuring } from "@/lib/tapeMenu";
 import { rememberCameraView, useDesignViews } from "@/components/workplane/cameraViews";
 import { timedCameraDamping } from "@/lib/cameraInertia";
-import { applyCameraReach, boxInSceneReach, CAMERA_FOV, cameraMaxDistanceOf, cameraSceneSpanOf, fitCameraDepthRange, frameBounds, frameBoundsToView, frameObjects, keepCameraSound, panCameraTo, pictureBounds, resetCamera, restorePresentationCamera, SCENE_REACH_LIMIT, sceneReachSpan, selectionBounds, startViewOf, setCameraOntoPlane, setCameraToViewDirection, setCameraToViewFace, setViewCubeKeepsTurn, stepCameraTurn, stopCameraTurn, syncViewCube, toggleCameraProjection, viewDistanceOf, withinSceneReach, zoomCameraBy } from "@/components/workplane/cameraRig";
+import { applyCameraReach, boxInSceneReach, CAMERA_FOV, cameraMaxDistanceOf, cameraSceneSpanOf, fitCameraDepthRange, frameBounds, frameBoundsToView, frameObjects, keepCameraSound, panCameraTo, pictureBounds, presentationCameraOf, resetCamera, restorePresentationCamera, SCENE_REACH_LIMIT, sceneReachSpan, selectionBounds, startViewOf, setCameraOntoPlane, setCameraToViewDirection, setCameraToViewFace, setViewCubeKeepsTurn, stepCameraTurn, stopCameraTurn, syncViewCube, toggleCameraProjection, viewDistanceOf, withinSceneReach, zoomCameraBy, type PresentationCameraSnapshot } from "@/components/workplane/cameraRig";
 import { goBackFromHeldView, holdView, letGoOfView, type HeldView } from "@/components/workplane/viewLock";
 import { applyViewCentre, glideInset, lensMayGlide, MAX_COVERED_SHARE, watchViewCover, withLensCentred, cameraRightInset } from "@/components/workplane/viewCentre";
 import { disposeCutPreviewResources, renderFrame } from "@/components/workplane/renderFrame";
@@ -121,6 +121,7 @@ import { createNavlibCameraModel } from "@/lib/navlibCamera";
 import { isNavlibViewCommand, navlibCommandFace } from "@/lib/navlibCommands";
 import { onSpaceMouseDriverCommand, registerSpaceMouseDriverView, spaceMouseDriverMotion, startSpaceMouseDriver } from "@/lib/spaceMouseConnection";
 import { canBeginShapeDrag, handleDimensionLimit, heightHandleLimit, typedDimensionLimit, DEFAULT_SNAP_GRID, effectiveViewSettings, normalizeSnapGrid, normalizeWorkspaceSettings, readWorkspaceDefault, saveShapeDefaultsForNewDesigns, saveWorkspaceDefault, customSnapGridLabel, snapGridForShortcut, snapGridForUnits, snapGridOptions, snapGridStep as snapStep, WORKSPACE_DEFAULT_STORAGE_KEY, workplaneSettingsFingerprint, workspaceForUnits, workspaceHydrationSyncDecision, zoomDistanceScale, ZOOM_STEP_IN, ZOOM_STEP_OUT } from "@/lib/workplaneSettings";
+import { brickFitChanges, saveBrickFitForNewDesigns, withBrickFit } from "@/lib/brickFit";
 import { withShapeDefaults } from "@/lib/shapeDefaults";
 import { WORKPLANE_LINE_ELEVATION } from "@/lib/workplaneGrid";
 import { hasFixedSize, cleanNearZero, cleanRotationDegrees, isNonSolidShape, keepsRoundFootprint, resizedShapeSize, shapeDepth, shapeHasTaper, shapeWidth, shapeWithParametricSource } from "@/lib/workplaneShapes";
@@ -146,7 +147,7 @@ import { boxSnapSpots, measurementMiddle, nearestReferenceOnScreen, pivotReferen
 import { type PivotPoint } from "@/lib/rotationPivot";
 import { pivotSnapCentre } from "@/lib/pivotSnap";
 import { overhangDownwardLimit } from "@/lib/overhangLimits";
-import { rotatedGeometryShapePatch, rotationPatchFromQuaternion as sharedRotationPatchFromQuaternion, signedDegrees, typedTurnBase, typedTurnChange } from "@/lib/geometryRotation";
+import { rotatedGeometryShapePatch, rotationPatchFromQuaternion as sharedRotationPatchFromQuaternion, signedDegrees, turnReadout, typedTurnBase, typedTurnChange } from "@/lib/geometryRotation";
 import type { CadModifierEdge } from "@/lib/cadModifierTypes";
 import { type CadFacePick } from "@/lib/cadFacePick";
 import { disposeCadFacePickMesh } from "@/lib/cadFacePickMesh";
@@ -2786,7 +2787,7 @@ export function WorkplaneViewport({
     const shape = shapes.find((candidate) => candidate.id === selectedIds[0]);
     if (!shape) return null;
     // Right-handed like the position (#182): the turn about Y is minus the inside turn about z.
-    const angles = [shape.rotationX ?? 0, displayYTurn(shape.rotationZ ?? 0), shape.rotation ?? 0].map((angle) => Number(signedDegrees(angle).toFixed(1)));
+    const angles = [shape.rotationX ?? 0, displayYTurn(shape.rotationZ ?? 0), shape.rotation ?? 0].map((angle) => Number(signedDegrees(angle).toFixed(2)));
     if (angles.every((angle) => angle === 0)) return null;
     return ["X", "Y", "Z"].map((axis, index) => `${axis} ${angles[index]}°`).join(" · ");
   }, [selectedIds, shapes, workspace.showRotationAngles]);
@@ -2952,7 +2953,7 @@ export function WorkplaneViewport({
   /** The turntable: when it turned last, or null when it stands. */
   const turntableRef = useRef<{ at: number; held: boolean } | null>(null);
   /** The view as the presentation found it, given back when it ends (#2974). */
-  const presentationViewRef = useRef<{ halfHeight: number | null; position: THREE.Vector3; up: THREE.Vector3; target: THREE.Vector3; zoom: number; reach: THREE.Box3 | null } | null>(null);
+  const presentationViewRef = useRef<PresentationCameraSnapshot | null>(null);
   sectionMeasureModeRef.current = sectionMeasureMode;
   const sectionMeasureRef = useRef<SectionMeasureModel>(EMPTY_SECTION_MEASURE);
   const sectionMeasureLastPressRef = useRef<{ x: number; y: number; at: number } | null>(null);
@@ -4737,15 +4738,7 @@ export function WorkplaneViewport({
     const state = threeRef.current;
     if (!state) return;
     if (presentationMode) {
-      presentationViewRef.current = {
-        // Half the flat view's height; null for the normal view.
-        halfHeight: state.camera instanceof THREE.OrthographicCamera ? (state.camera.top - state.camera.bottom) / 2 : null,
-        position: state.camera.position.clone(),
-        up: state.camera.up.clone(),
-        target: state.controls.target.clone(),
-        zoom: state.camera.zoom,
-        reach: state.focusReach?.clone() ?? null,
-      };
+      presentationViewRef.current = presentationCameraOf(state);
       return;
     }
     const found = presentationViewRef.current;
@@ -7726,7 +7719,7 @@ export function WorkplaneViewport({
         setRotationReadout({
           x: transform.wheelCenter ? transform.wheelCenter.x : localClientX + 18,
           y: transform.wheelCenter ? transform.wheelCenter.y - 92 : localClientY - 18,
-          text: `${Number(delta.toFixed(1))}°`,
+          text: turnReadout(delta),
           angle: delta,
           // Zero plus the turn applied, so the needle sits on the tick the readout names (#1672).
           pointerAngle: rotationNeedleAngle(delta, wheelDirectionSign),
@@ -12016,14 +12009,26 @@ export function WorkplaneViewport({
     const state = threeRef.current;
     if (!state || !layerViewOpen) return;
     saveLayerViewCamera(state);
+    const held = heldViewRef.current;
     return () => {
       syncLayerViewOverlay(state, null);
       if (state.sectionCapGroup) state.sectionCapGroup.visible = true;
       syncSectionClippingState(sectionSettingsRef.current);
+      // Taken down with the whole view, there is no camera left to put back.
+      if (threeRef.current !== state) return;
+      // A view held to one side meanwhile is let go; the one held before is held again.
+      const heldAnew = heldViewRef.current !== held;
+      if (heldAnew) letGoOfHeldView();
       restoreLayerViewCamera(state);
+      if (heldAnew && held) {
+        heldViewRef.current = held;
+        setViewHeld(true);
+        state.controls.enableRotate = false;
+      }
+      setOrthographicView(state.camera instanceof THREE.OrthographicCamera);
       syncViewCube(state, viewCubeRef.current);
     };
-  }, [layerViewOpen, syncSectionClippingState]);
+  }, [layerViewOpen, letGoOfHeldView, syncSectionClippingState]);
   // After the effect above, which keeps the camera to go back to.
   useLayerViewFocus(threeRef, viewCubeRef, layerView);
 
@@ -13876,6 +13881,18 @@ export function WorkplaneViewport({
             // A new design starts with them too, not only this one (#483).
             saveShapeDefaultsForNewDesigns(kind, entry);
           }}
+          onBrickFitForAll={onSelectionUpdateShapes ? (fit) => {
+            // One undo step for the bricks there are; new ones start with the fit, in new designs too (Discussion #2995).
+            const message = t("brick.playForAllStatus", { value: String(fit) });
+            const changes = brickFitChanges(shapes, fit);
+            if (changes.length > 0) {
+              clearMoveDimensions();
+              onSelectionUpdateShapes(changes, message);
+            }
+            changeWorkspace((current) => ({ ...current, shapeCustomizations: withBrickFit(current.shapeCustomizations, fit) }));
+            saveBrickFitForNewDesigns(fit);
+            onNotice?.(message);
+          } : undefined}
           onSnapChange={chooseSnapGrid}
           onSnapOpenChange={setSnapOpen}
           onObjectSnapChange={changeObjectSnap}

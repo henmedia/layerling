@@ -136,6 +136,8 @@ Alle Einstellungen des Schilds stehen in der Karte {{ui:nameTag.title}}, ganz ob
 
 ![Ein Namensschild von hinten: die Seite Rückseite der Karte mit Telefonnummer und E-Mail-Adresse, der Text ist in die Unterseite eingelassen.](shot:name-tag-back)
 
+![Ein umgedrehtes Namensschild: Der Kanal für das Kabel läuft über die ganze Länge der Unterseite; der Schalter Kabelkanal und der Durchmesser des Kabels stehen rechts in der Karte.](shot:name-tag-cable)
+
 Jede Änderung siehst du sofort. Das Schild ist ein Bündel: Es bewegt sich als Ganzes, und jede Schicht bleibt ein eigener Körper in eigener Farbe, so wie der Slicer sie für den Mehrfarbdruck braucht. Um die Kanten einer Schicht abzurunden oder abzuschrägen, klicke auf {{ui:group.editBundle}} und wähle die Schicht, siehe [Kanten brechen und Körper aushöhlen](chapter:kanten-und-aushoehlen).
 
 ### Viele Namensschilder auf einmal

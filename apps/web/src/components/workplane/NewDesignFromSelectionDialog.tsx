@@ -1,5 +1,6 @@
 "use client";
 
+import { sliceStartSafe } from "@/lib/exportNames";
 import { X } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -33,7 +34,7 @@ export function NewDesignFromSelectionDialog({
   const titleId = useId();
   const dialogRef = useRef<HTMLElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const [name, setName] = useState(initialName.slice(0, NEW_DESIGN_NAME_LIMIT));
+  const [name, setName] = useState(sliceStartSafe(initialName, NEW_DESIGN_NAME_LIMIT));
   const movable = useMovablePanel<HTMLFormElement>("layerling.editor.newFromSelectionPosition", {
     floatingStyle: { position: "absolute", margin: 0 },
   });

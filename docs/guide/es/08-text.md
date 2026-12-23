@@ -136,6 +136,8 @@ Todos los ajustes de la placa están en la tarjeta {{ui:nameTag.title}}, en la p
 
 ![Una etiqueta de nombre vista por detrás: el lado Reverso de la tarjeta con un número de teléfono y una dirección de correo, con el texto hundido en la cara inferior.](shot:name-tag-back)
 
+![Una placa con nombre dada la vuelta: el canal para el cable recorre toda la cara inferior; el interruptor Canal para cable y el diámetro del cable están en la tarjeta de la derecha.](shot:name-tag-cable)
+
 Cada cambio se ve al instante. La placa es un conjunto: se mueve como una sola pieza, y cada capa sigue siendo un cuerpo independiente con su propio color, tal como los necesita un laminador (*slicer*) para una impresión multicolor. Para redondear o biselar las aristas de una capa, haz clic en {{ui:group.editBundle}} y elige la capa: consulta [Romper aristas y vaciar cuerpos](chapter:edges-and-hollowing).
 
 ### Muchas placas con nombre a la vez

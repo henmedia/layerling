@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Eraser, FlipHorizontal2, FlipVertical2, Plus, RefreshCw, Trash2 } from "lucide-react";
+import { CaretsToAxisDashedHorizontal, CaretsToAxisDashedVertical, Eraser, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { SHELL_WALLS_PLAN_MIN_LENGTH, ShellWallsPlan, type ShellWallsPick } from "@/components/workplane/ShellWallsPlan";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { t } from "@/lib/i18n";
@@ -135,8 +135,8 @@ export function ShellWallsEditor({
       {walls.length > 0 ? (
         <>
           <div className="shell-walls-actions">
-            <button type="button" disabled={disabled || full} title={t("shell.wallsMirrorHint")} data-testid="shell-walls-mirror-x" onClick={() => { onChange(shellMirroredWalls(walls, room, "x")); setPick(null); }}><FlipHorizontal2 size={15} strokeWidth={2.5} /><span>{t("shell.wallsMirrorX")}</span></button>
-            <button type="button" disabled={disabled || full} title={t("shell.wallsMirrorHint")} data-testid="shell-walls-mirror-z" onClick={() => { onChange(shellMirroredWalls(walls, room, "z")); setPick(null); }}><FlipVertical2 size={15} strokeWidth={2.5} /><span>{t("shell.wallsMirrorZ")}</span></button>
+            <button type="button" disabled={disabled || full} title={t("shell.wallsMirrorHint")} data-testid="shell-walls-mirror-x" onClick={() => { onChange(shellMirroredWalls(walls, room, "x")); setPick(null); }}><CaretsToAxisDashedVertical size={15} strokeWidth={2.5} /><span>{t("shell.wallsMirrorX")}</span></button>
+            <button type="button" disabled={disabled || full} title={t("shell.wallsMirrorHint")} data-testid="shell-walls-mirror-z" onClick={() => { onChange(shellMirroredWalls(walls, room, "z")); setPick(null); }}><CaretsToAxisDashedHorizontal size={15} strokeWidth={2.5} /><span>{t("shell.wallsMirrorZ")}</span></button>
           </div>
           <div className="shell-walls-actions">
             <button type="button" disabled={disabled} data-testid="shell-walls-clear" onClick={() => { onChange([]); setPick(null); }}><Eraser size={15} strokeWidth={2.5} /><span>{t("shell.wallsClear")}</span></button>

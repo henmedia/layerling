@@ -7,7 +7,7 @@ summary: Commencez à superposer comme un programme normal, même sans réseau, 
 
 layerling peut être installé comme un programme normal. Il obtient alors une icône et une fenêtre qui lui est propre, sans barre d'adresse. Après la première visite, cela commence même **sans Internet**. Vos créations restent sur votre ordinateur. L'installation vaut la peine : l'application démarre plus vite, car elle n'a pas à être rechargée à chaque fois, elle fonctionne sans internet et décharge le serveur. Vous ne perdez rien, car layerling vous indique toujours quand une nouvelle version est disponible. Cela protège aussi vos conceptions : Safari sur Mac, iPhone et iPad efface les données enregistrées d'un site qui n'a pas été visité depuis sept jours, mais pas celles d'une application installée.
 
-La première fois, layerling enregistre sa copie hors ligne (environ 100 Mo) en arrière-plan. Dès qu'elle est complète, une carte en bas à droite indique {{ui:offlineReady.title}}. Attends-la avant de te déconnecter pour la première fois.
+La première fois, layerling enregistre sa copie hors ligne (environ 100 Mo) en arrière-plan. Dès qu'elle est complète, une carte en bas à droite indique {{ui:offlineReady.title}}. Attendez-la avant de vous déconnecter pour la première fois.
 
 Sur la page de démarrage, un indice {{ui:installHint.install}} apparaît si votre navigateur peut le faire. Sinon:
 
@@ -42,7 +42,7 @@ layerling est un logiciel libre (AGPL-3.0) et peut être exécuté sur votre pro
 - **Docker :** Pour les appareils NAS et les serveurs domestiques, sans qu'il soit nécessaire d'installer Node.js. Chaque version se présente sous la forme d'une image prête à l'emploi `henmedia/layerling` sur Docker Hub (également `ghcr.io/henmedia/layerling`) pour amd64 et arm64 ; `docker run -d -p 3000:3000 -v layerling-thumbnails:/app/.codex/project-thumbnails henmedia/layerling:latest` le démarre et sur un NAS, vous le recherchez dans le registre du gestionnaire de conteneurs. Le volume `layerling-thumbnails` conserve les images d'aperçu de la page d'accueil lors d'une mise à jour ; sans lui, elles manquent à chaque recréation du conteneur, jusqu'à ce que vous ouvriez la conception.
 - **Exportation statique :** Le résultat est des fichiers simples que n'importe quel serveur Web peut servir. Ils appartiennent à la racine d'une adresse (`https://layerling.example.com/` ou `http://192.168.0.5:8080/`), pas dans un sous-dossier et non ouverts depuis le disque ; le README contient les étapes. Avec un dossier inscriptible `store` à côté de `index.html` et PHP sur le serveur, il devient également le stockage partagé pour les conceptions.
 
-Le pont MCP pour les assistants IA existe uniquement dans le serveur de développement ou dans une copie que tu héberges toi-même et qui l’active, voir [Construire avec une IA](chapter:ai-with-mcp).
+Le pont MCP pour les assistants IA existe uniquement dans le serveur de développement ou dans une copie que vous hébergez vous-même et qui l’active, voir [Construire avec une IA](chapter:ai-with-mcp).
 
 ## Utiliser layerling à l'école et en classe
 

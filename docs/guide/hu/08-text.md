@@ -136,6 +136,8 @@ A címke összes beállítása a beállítások tetején lévő {{ui:nameTag.tit
 
 ![Egy névtábla hátulról: a kártya Hátoldal oldala telefonszámmal és e-mail-címmel, a szöveg az alsó oldalba van süllyesztve.](shot:name-tag-back)
 
+![Egy megfordított névcímke: a kábel csatornája végigfut az alsó oldal teljes hosszán; a Kábelcsatorna kapcsoló és a kábel átmérője a jobb oldali kártyán van.](shot:name-tag-cable)
+
 Minden változás azonnal látszik. A címke köteg: egyben mozog, és minden réteg önálló test marad a saját színében, ahogy a szeletelőnek a többszínű nyomtatáshoz kellenek. Egy réteg éleinek lekerekítéséhez vagy letöréséhez kattints a {{ui:group.editBundle}} gombra, és válaszd ki a réteget, lásd az [Élek letörése és testek kiüregelése](chapter:edges-and-hollowing) fejezetet.
 
 ### Sok névcímke egyszerre

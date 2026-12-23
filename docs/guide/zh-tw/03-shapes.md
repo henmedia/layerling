@@ -214,6 +214,8 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 
 可以同時包覆多個形狀，例如透光浮雕畫的各個顏色層或招牌上的字母：全部選取，然後開啟 {{ui:inspector.wrapCylinder}}。它們圍繞同一軸線，每個形狀都保留顏色、位置以及與壁面的距離。復原會讓它們全部恢復平放。綁定需要先取消群組。
 
+![一起包覆的心形、星形和六邊形：它們並排立在同一個圓柱體的壁面上，各自保留顏色。](shot:wrap-together)
+
 卡片開啟時，一個透明的藍色圓柱會顯示直徑，以及形狀將站立的位置（在形狀後面）。它會跟著滑桿和開關變化。它只是視覺輔助，絕不會成為模型的一部分。
 
 已經包覆過的形狀是包覆後物件的網格，不能再次包覆：復原這次包覆，或用另一個直徑重新包覆原來的平面形狀。
@@ -489,13 +491,15 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 - {{ui:brick.commonSize}} 立即選擇常用尺寸。{{ui:brick.length}} 和 {{ui:brick.width}} 數凸點，{{ui:brick.plates}} 數薄板：1 是薄板，3 是磚。下面一行給出以 mm 為單位的尺寸，斜坡還給出其角度。
 - {{ui:brick.studs}}：{{ui:brick.studs.none}} 得到平滑板，{{ui:brick.studs.center}} 得到錯位板。{{ui:brick.hollow}} 產生抓住下方凸點的圓管；關閉後底面是實心的，和底板一樣。
 - {{ui:brick.scale}}：{{ui:brick.scale.large}} 把一切放大一倍，{{ui:brick.scale.mini}} 縮小一半。
-- {{ui:brick.play}} 讓配合適應你的印表機：先列印一塊 2 × 2 的磚，在你已有的積木上試一試。太緊就增加 0.05，太鬆就減小。
+- {{ui:brick.play}} 讓配合適應你的印表機：先列印一塊 2 × 2 的磚，在你已有的積木上試一試。太緊就增加 0.05，太鬆就減小。{{ui:brick.playForAll}}：{{ui:brick.playForAllHint}}
 
 外框跟隨設定。拖曳外框或輸入尺寸會取最接近的整顆凸點和整層薄板，因此零件永遠不會被拉伸，依然適配其他積木。列印時凸點朝上，無需支撐。
 
 ## 箭頭
 
 {{ui:shape.arrow}}是一個扁平的箭頭，用來指示方向，例如旋鈕往哪邊轉。把它放在面上，像其他形狀一樣做成凸起或凹陷即可。
+
+![一個直線箭頭和一個弧形箭頭。弧形箭頭為選取狀態，右側是它的設定。](shot:arrow-shape)
 
 - 直線箭頭沿長度方向指示，{{ui:prop.arrowHeadWidth}}是它的寬度。弧形箭頭沿圓周順時針走向：{{ui:prop.diameter}}是箭頭尖端部分的外緣，{{ui:prop.arrowAngle}}決定它繞多遠。
 - {{ui:prop.arrowShaft}}和{{ui:prop.arrowHead}}決定外形，{{ui:prop.arrowDouble}}增加第二個箭頭，{{ui:prop.arrowReverse}}反轉弧形箭頭的方向。

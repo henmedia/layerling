@@ -1,3 +1,4 @@
+import { sliceStartSafe } from "@/lib/exportNames";
 import { CUSTOM_SHAPE_FOLDER_DEPTH, joinFolderPath } from "@/lib/customShapeFolders";
 import { SHARED_PROJECTS_ENDPOINT } from "@/lib/sharedProjectsEndpoint";
 
@@ -55,7 +56,7 @@ async function failure(response: Response, fallback: string) {
 export function customShapeFileName(name: string) {
   // Dots and spaces in front both go, and a space the cut leaves at the end, as the server takes the name
   // (Antigravity round 35): otherwise ". Halter" was " Halter.lyl" here and "Halter.lyl" there.
-  const base = name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, "-").replace(/\s+/g, " ").trim().replace(/^[.\s]+/, "").slice(0, 100).trim() || "Shape";
+  const base = sliceStartSafe(name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, "-").replace(/\s+/g, " ").trim().replace(/^[.\s]+/, ""), 100).trim() || "Shape";
   return `${base}.lyl`;
 }
 
@@ -77,8 +78,10 @@ async function listFolder(folder: string | null) {
 export async function listServerCustomShapes(): Promise<ServerCustomShapes | null> {
   const rootResponse = await fetch(SHARED_PROJECTS_ENDPOINT, { cache: "no-store" }).catch(() => null);
   if (!rootResponse) return null;
-  const root = await rootResponse.json().catch(() => ({})) as { enabled?: boolean; folders?: Array<{ name: string }> };
+  const root = await rootResponse.json().catch(() => ({})) as { enabled?: boolean; folders?: Array<{ name: string }>; error?: string };
   if (!root.enabled) return null;
+  // A store that cannot read its folder answers with an error and `enabled: true`: that is not "no shapes".
+  if (!rootResponse.ok) throw new Error(root.error ?? "Could not list the custom shapes on the server");
   if (!root.folders?.some((folder) => folder.name === CUSTOM_SHAPES_FOLDER)) return { shapes: [], folders: [] };
   const folders: string[] = [];
   // One level at a time, each level's folders asked for together.

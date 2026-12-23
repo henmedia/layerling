@@ -214,6 +214,8 @@ Perlu bentuk itu mengelilingi tepat sekali, seperti cincin atau jalur? Hidupkan 
 
 Beberapa bentuk boleh dibalut bersama, contohnya lapisan warna litofan atau huruf pada papan tanda: pilih semuanya dan buka {{ui:inspector.wrapCylinder}}. Semuanya mengelilingi satu paksi yang sama, dan setiap satu mengekalkan warna, tempat dan jaraknya dari dinding. Buat asal merebahkan semuanya semula. Himpunan perlu dileraikan dahulu.
 
+![Bentuk hati, bintang dan heksagon yang dibalut bersama: ketiga-tiganya bersebelahan pada dinding satu silinder, setiap bentuk dengan warnanya sendiri.](shot:wrap-together)
+
 Selagi kad dibuka, sebuah silinder biru lut sinar menunjukkan diameter dan tempat bentuk itu akan berdiri, di belakang bentuk. Ia mengikut gelangsar dan suis. Ia hanyalah bantuan mata dan tidak pernah menjadi sebahagian daripada model.
 
 Bentuk yang telah dibalut ialah jejaring bagi objek yang dibalut dan tidak boleh dibalut lagi: buat asal pembalutan, atau balut semula bentuk asal yang rata dengan diameter lain.
@@ -489,13 +491,15 @@ Muat pada bonjolan blok binaan yang anda sudah ada.
 - {{ui:brick.commonSize}} terus memilih saiz lazim. {{ui:brick.length}} dan {{ui:brick.width}} mengira tonjolan, {{ui:brick.plates}} mengira plat: 1 ialah plat, 3 ialah blok. Baris di bawahnya memberi saiz dalam mm dan, untuk cerun, sudutnya.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} menghasilkan jubin, {{ui:brick.studs.center}} plat berimbang. {{ui:brick.hollow}} memberi tiub yang memegang tonjolan di bawah; apabila dimatikan, bahagian bawah padat seperti pada plat asas.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} menggandakan segalanya, {{ui:brick.scale.mini}} memotongnya separuh.
-- {{ui:brick.play}} melaraskan kesesuaian kepada pencetak anda: cetak blok 2 × 2 dahulu dan cuba pada blok yang anda ada. Terlalu ketat, naikkan 0.05; terlalu longgar, turunkan.
+- {{ui:brick.play}} melaraskan kesesuaian kepada pencetak anda: cetak blok 2 × 2 dahulu dan cuba pada blok yang anda ada. Terlalu ketat, naikkan 0.05; terlalu longgar, turunkan. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 
 Kotak mengikut tetapan. Menyeret kotak atau menaip saiz mengambil bilangan bulat tonjolan dan plat yang terdekat, jadi bahagian itu tidak pernah diregangkan dan tetap muat pada blok lain. Cetak blok dengan tonjolan ke atas, tanpa sokongan.
 
 ## Anak panah
 
 {{ui:shape.arrow}} ialah anak panah rata untuk menunjukkan arah, contohnya ke mana sebuah tombol berpusing. Letakkan pada satu muka dan jadikan timbul atau terbenam seperti bentuk lain.
+
+![Anak panah lurus dan anak panah melengkung. Yang melengkung dipilih, tetapannya di sebelah kanan.](shot:arrow-shape)
 
 - Anak panah lurus menunjuk mengikut panjangnya; {{ui:prop.arrowHeadWidth}} ialah lebarnya. Yang melengkung mengikut arah jam mengelilingi bulatan: {{ui:prop.diameter}} ialah tepi luar matanya, {{ui:prop.arrowAngle}} sejauh mana ia berpusing.
 - {{ui:prop.arrowShaft}} dan {{ui:prop.arrowHead}} menentukan bentuknya, {{ui:prop.arrowDouble}} menambah mata kedua dan {{ui:prop.arrowReverse}} membalikkan arah anak panah melengkung.

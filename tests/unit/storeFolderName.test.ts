@@ -45,6 +45,21 @@ describe("suggestStoreFolderName", () => {
     expect(suggestStoreFolderName("Halter", existing)).toBe("Halter 2");
     expect(suggestStoreFolderName("Halter", ["Halter", "Halter 2", "halter 3"])).toBe("Halter 4");
   });
+
+  it("still finds a free name when the first 99 are taken", () => {
+    const taken = ["Halter", ...Array.from({ length: 98 }, (_, index) => `Halter ${index + 2}`)];
+    expect(suggestStoreFolderName("Halter", taken)).toBe("Halter 100");
+  });
+
+  it("keeps the number within the length limit, without cutting an emoji in two", () => {
+    const long = "a".repeat(80);
+    expect(suggestStoreFolderName(long, [long])).toBe(`${"a".repeat(78)} 2`);
+    expect(suggestStoreFolderName(long, [long, `${"a".repeat(78)} 2`])).toBe(`${"a".repeat(78)} 3`);
+    const emoji = `${"a".repeat(77)}\u{1F600}b`;
+    const suggested = suggestStoreFolderName(emoji, [emoji]);
+    expect(suggested).toBe(`${"a".repeat(77)} 2`);
+    expect(storeFolderNameProblem(suggested, [emoji])).toBeNull();
+  });
 });
 
 describe("storeFolderMoveProblem", () => {

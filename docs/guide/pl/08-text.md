@@ -136,6 +136,8 @@ Wszystkie ustawienia plakietki są na karcie {{ui:nameTag.title}}, na górze ust
 
 ![Plakietka z imieniem od tyłu: strona Tył na karcie z numerem telefonu i adresem e-mail, tekst jest zagłębiony w spodzie.](shot:name-tag-back)
 
+![Odwrócona plakietka z imieniem: kanał na kabel biegnie przez całą długość spodu; przełącznik Kanał na kabel i średnica kabla są na karcie po prawej.](shot:name-tag-cable)
+
 Każdą zmianę widać od razu. Plakietka jest zestawem: porusza się jako całość, a każda warstwa zostaje osobną bryłą we własnym kolorze, tak jak slicer potrzebuje ich do druku wielokolorowego. Aby zaokrąglić albo ściąć krawędzie jednej warstwy, kliknij {{ui:group.editBundle}} i wybierz warstwę, zobacz [Łamanie krawędzi i drążenie brył](chapter:edges-and-hollowing).
 
 ### Wiele plakietek naraz

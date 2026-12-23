@@ -59,7 +59,8 @@ export type MovablePanelOptions = {
   /**
    * A moved panel is put back inside whenever its area or the panel itself changes size, not only the window: the
    * favourites bar ran out of the view when the focus mode ended (the view grew shorter, the window did not), when the
-   * controls were made larger and when it unfolded near an edge (Discussion #2327).
+   * controls were made larger and when it unfolded near an edge (Discussion #2327). The same for the properties, moved
+   * on a phone held sideways and opened upright.
    */
   watchSize?: boolean;
 };
@@ -212,31 +213,44 @@ export function useMovablePanel<T extends HTMLElement = HTMLDivElement>(storageK
 
   // A smaller window pulls the panel back in, and so does a bar above it that grows - the toolbar after a change of
   // the control size, or when its groups no longer fold - so the title bar stays below it (#1525).
+  const placeAgain = useCallback(() => {
+    const current = placementRef.current;
+    if (!current) return;
+    const next = place(wantedRef.current ?? current.position);
+    // Out of sight there is nothing to measure (the editor behind the overview): a panel whose size is watched is placed
+    // again as soon as it shows, and stays where it was put until then.
+    if (!next && watchSize) return;
+    // A window dragged larger or smaller sends many of these; where nothing changed, the panel is not set again.
+    if (
+      next && next.position.left === current.position.left && next.position.top === current.position.top &&
+      next.origin.left === current.origin.left && next.origin.top === current.origin.top && next.scale === current.scale &&
+      next.areaHeight === current.areaHeight && next.keptHeight === current.keptHeight
+    ) return;
+    setPlacement(next);
+  }, [place, watchSize]);
+  // A remembered spot is measured while the stylesheet still docks the panel. Where the floating one is wider (the
+  // properties on a phone), it is placed once more before the page is painted, or it stood out at the area's edge.
+  const floats = placement !== null;
+  useLayoutEffect(() => {
+    if (floats && watchSize) placeAgain();
+  }, [floats, watchSize, placeAgain]);
   useEffect(() => {
-    const onResize = () => {
-      const current = placementRef.current;
-      if (!current) return;
-      const next = place(wantedRef.current ?? current.position);
-      // A window dragged larger or smaller sends many of these; where nothing changed, the panel is not set again.
-      if (
-        next && next.position.left === current.position.left && next.position.top === current.position.top &&
-        next.origin.left === current.origin.left && next.origin.top === current.origin.top && next.scale === current.scale &&
-        next.areaHeight === current.areaHeight && next.keptHeight === current.keptHeight
-      ) return;
-      setPlacement(next);
-    };
-    window.addEventListener("resize", onResize);
+    window.addEventListener("resize", placeAgain);
     const panel = panelRef.current;
     const bar = panel ? belowRef.current?.(panel) : null;
     const watched = [bar, ...(watchSize && panel ? [panel, areaRef.current?.(panel) ?? (panel.offsetParent instanceof HTMLElement ? panel.offsetParent : null)] : [])]
       .filter((element): element is HTMLElement => Boolean(element));
-    const observer = watched.length > 0 && typeof ResizeObserver !== "undefined" ? new ResizeObserver(onResize) : null;
+    // A drag down shortens the panel; that is no change to put it back for, at the spot from before the drag.
+    const onSize = () => {
+      if (!watchSize || !dragRef.current) placeAgain();
+    };
+    const observer = watched.length > 0 && typeof ResizeObserver !== "undefined" ? new ResizeObserver(onSize) : null;
     watched.forEach((element) => observer?.observe(element));
     return () => {
-      window.removeEventListener("resize", onResize);
+      window.removeEventListener("resize", placeAgain);
       observer?.disconnect();
     };
-  }, [place, watchSize]);
+  }, [placeAgain, watchSize]);
 
   // This panel moved: tell the others, after the page has laid it out at its new spot.
   useLayoutEffect(() => {
@@ -294,7 +308,11 @@ export function useMovablePanel<T extends HTMLElement = HTMLDivElement>(storageK
     event.preventDefault();
     capturePointer(event.currentTarget, event.pointerId);
     const { left, top } = measured.current;
-    if (!placementRef.current) dockRef.current = { left, top };
+    if (!placementRef.current) {
+      dockRef.current = { left, top };
+      // A remembered spot that was not used (the panel opened out of sight) is none to go back to during the drag.
+      wantedRef.current = null;
+    }
     dragRef.current = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, left, top };
     setDragging(true);
   }, [measure, handleIgnores]);

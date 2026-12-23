@@ -128,7 +128,7 @@ Seret anak panah melengkung di luar bucu untuk memutar keseluruhan pilihan menge
 => Angka di atas penunjuk menunjukkan sudut; apabila [[Shift]] ditahan, ia bergerak dalam langkah 15°.
 => Semasa anda memutar, satu gelang muncul: dengan penunjuk di dalamnya, putaran menjajar kepada 22.5°; di luarnya, ia bergerak dalam darjah penuh, tanpa mengira grid.
 [[R]] memutarkan keseluruhan garis luar tertutup sebanyak 45° pada setiap tekanan.
-Putar roda tetikus semasa memegang pemegang untuk menjadikan pilihan satu langkah lebih besar atau kecil, atau memutarnya satu langkah lagi.
+Putar roda tetikus semasa memegang pemegang untuk menjadikan pilihan satu langkah lebih besar atau kecil, atau memutarnya satu langkah lagi. Semasa memutar, satu takuk ialah 0.1°, atau 0.01° dengan [[Ctrl]], jadi pecahan darjah juga boleh dicapai.
 :::
 
 ::: Bar di atas lakaran

@@ -214,6 +214,8 @@ Pontosan egyszer kell körbeérnie a formának, gyűrűként vagy szalagként? K
 
 Több alakzat is feltekerhető együtt, például egy litofánia színrétegei vagy egy tábla betűi: jelöld ki mindet, és nyisd meg ezt: {{ui:inspector.wrapCylinder}}. Közös tengely körül futnak, és mindegyik megtartja a színét, a helyét és a faltól mért távolságát. A visszavonás mindet újra laposra fekteti. A köteget előbb szét kell bontani.
 
+![Egy szív, egy csillag és egy hatszög együtt feltekerve: egymás mellett állnak ugyanannak a hengernek a falán, mindegyik alakzat a saját színében.](shot:wrap-together)
+
 Amíg a kártya nyitva van, egy átlátszó kék henger mutatja az átmérőt és azt a helyet, ahol az alakzat állni fog, az alakzat mögött. Követi a csúszkát és a kapcsolókat. Csak szemmel látható segítség, és soha nem része a modellnek.
 
 Egy már rátekert alakzat a rátekert dolog hálója, és nem tekerhető rá újra: vond vissza a tekerést, vagy tekerd újra a lapos eredetit egy másik átmérővel.
@@ -489,13 +491,15 @@ Illeszkedik a már meglévő építőkockáid bütykeire.
 - {{ui:brick.commonSize}} azonnal egy szokásos méretet választ. {{ui:brick.length}} és {{ui:brick.width}} bütyköket számol, {{ui:brick.plates}} lapokat: 1 egy lap, 3 egy kocka. Az alatta lévő sor mm-ben adja a méretet, tetőelemnél pedig a szögét.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} sima lapot ad, {{ui:brick.studs.center}} eltolt lapot. {{ui:brick.hollow}} adja a csöveket, amelyek az alatta lévő bütyköket fogják; kikapcsolva az alsó oldal tömör, mint az alaplapnál.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} mindent megkétszerez, {{ui:brick.scale.mini}} megfelez.
-- {{ui:brick.play}} a nyomtatódhoz igazítja az illesztést: előbb nyomtass egy 2 × 2-es kockát, és próbáld ki a meglévő kockáidon. Túl szoros: emeld 0,05-tel; túl laza: csökkentsd.
+- {{ui:brick.play}} a nyomtatódhoz igazítja az illesztést: előbb nyomtass egy 2 × 2-es kockát, és próbáld ki a meglévő kockáidon. Túl szoros: emeld 0,05-tel; túl laza: csökkentsd. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 
 A keret követi a beállításokat. A keret húzása vagy egy beírt méret a legközelebbi egész bütyköket és lapokat veszi fel, így az alkatrész sosem nyúlik meg és továbbra is illik más kockákra. A kockákat bütykökkel felfelé nyomtasd, támaszok nélkül.
 
 ## Nyíl
 
 A {{ui:shape.arrow}} lapos nyíl, amely irányt mutat, például hogy merre forog egy gomb. Helyezze egy lapra, és tegye kiemelkedővé vagy süllyesztetté, mint bármely alakzatot.
+
+![Egy egyenes és egy ívelt nyíl. Az ívelt van kijelölve, a beállításai jobb oldalt láthatók.](shot:arrow-shape)
 
 - Az egyenes nyíl a hossza mentén mutat; a {{ui:prop.arrowHeadWidth}} a szélessége. Az ívelt nyíl az óramutató járásával megegyezően fut egy körön: a {{ui:prop.diameter}} a hegy külső széle, a {{ui:prop.arrowAngle}} azt adja meg, meddig ér.
 - A {{ui:prop.arrowShaft}} és a {{ui:prop.arrowHead}} az alakot határozza meg, a {{ui:prop.arrowDouble}} második hegyet ad, a {{ui:prop.arrowReverse}} pedig megfordítja az ívelt nyíl irányát.

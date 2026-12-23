@@ -13,7 +13,7 @@ Trois choses se produisent :
 
 - Le plan de travail prend la taille du lit d'impression.
 - Dans le coin du plan de travail apparaissent le nom de l'imprimante et son volume de fabrication. Si l'écriture gêne, désactivez-la avec {{ui:workspace.showPlateLabels}} sous {{ui:workspace.workplane}} ; cela vaut également pour le nom du design à l’avant gauche.
-- layerling **avertit** quand quelque chose ne rentre pas. Pour garder des pièces à côté du plateau sans le message, désactive {{ui:workspace.warnBedOverhang}} sous {{ui:workspace.workplane}} ; l'export avertit quand même.
+- layerling **avertit** quand quelque chose ne rentre pas. Pour garder des pièces à côté du plateau sans le message, désactivez {{ui:workspace.warnBedOverhang}} sous {{ui:workspace.workplane}} ; l'export avertit quand même.
 
 La plupart des profils d’imprimante proviennent d’OrcaSlicer. Si vous préférez travailler sans imprimante, choisissez {{ui:workspace.printerNone}}. Vous pouvez également définir manuellement la taille du plan de travail.
 

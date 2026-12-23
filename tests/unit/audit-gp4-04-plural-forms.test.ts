@@ -6,12 +6,13 @@ import { ensureLanguageLoaded, translatePlural } from "@/lib/i18n";
 import { historyStepTextIn } from "@/lib/historyStepText";
 import { MESSAGES_EN } from "@/lib/messages.en";
 import { noticeHelpSection } from "@/lib/noticeHelp";
+import { SEVERAL_PLURALS_LANGUAGES } from "./everyLanguage.fixtures";
 
 const SRC = resolve(__dirname, "../../apps/web/src");
 
 describe("audit gp4-04: counted messages use the plural form of the language", () => {
   beforeAll(async () => {
-    await Promise.all((["ru", "pl", "cs", "ro", "sl", "ar", "he", "uk"] as const).map((language) => ensureLanguageLoaded(language)));
+    await Promise.all(SEVERAL_PLURALS_LANGUAGES.map((language) => ensureLanguageLoaded(language)));
   });
 
   it("says a history step in the plural form of its count", () => {
@@ -39,7 +40,7 @@ describe("audit gp4-04: counted messages use the plural form of the language", (
   });
 
   it("finds the FAQ answer for every plural form of a message", () => {
-    for (const language of ["ru", "pl", "cs", "ro", "sl", "ar", "he", "uk"] as const) {
+    for (const language of SEVERAL_PLURALS_LANGUAGES) {
       for (const count of [2, 3, 5, 11, 21, 100]) {
         const message = translatePlural(language, count, "status.bedOverhangOne", "status.bedOverhangMany", { printer: "A1 mini" });
         expect(noticeHelpSection(message, language), `${language} ${count}: ${message}`).toBe("faqPrinterFit");

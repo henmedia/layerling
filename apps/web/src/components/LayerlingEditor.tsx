@@ -59,7 +59,7 @@ import { bodyIsLeft, changedMeanwhile, drawerRefusal, forgetLeft, leaveBody, par
 import { drawerLidFacts, isLidBox, lidBodyUp, lidGroupBody, lidGroupWithBoxMetadata, lidLatchOnBox, lidGroupStretched, lidOnOtherEndOnly, lidOnTop, lidPartsOnBox, lidPartsTurned, lidPlaceAgain, lidSetMoved, lidSetToPlateMiddle, lidsAllOnTop, lidBodyUnderTexture, lidToChange, lidTurnedWithHinge, lidTurnsWithHinge } from "@/lib/lidGroup";
 import { shellInsertForShapes, shellInsertLaid } from "@/lib/shellInsertShapes";
 import { SHELL_INSERT_FRONT_KINDS, SHELL_INSERT_KNOB_KINDS, SHELL_INSERT_LID_ROOM, SHELL_INSERT_ROOF_ROOM } from "@/lib/shellInsert";
-import { LID_DEFAULTS, LID_TYPES, lidSlides, groupedWithMagnets, lidClickBumpsOnFits, lidSplitFits, lidTargetsWithoutCorners, lidHingedBefore, lidPanelAsk, lidPreviewParts, type LidPreviewPart, lidLabelHoles, lidLabelsFit, lidLabelsMoved, lidDefaults, lidNeckFit, readLidCentreOnPlate, storeLidCentreOnPlate, lidNeckFitPatch, lidStandardThread, magnetPocketDepth, normalizeLidOptions, type LidOptions, type LidThreadStandard } from "@/lib/lidTool";
+import { LID_DEFAULTS, LID_TYPES, lidSlides, groupedWithMagnets, lidClickBumpsOnFits, lidSlideStopsFit, lidSplitFits, lidTargetsWithoutCorners, lidHingedBefore, lidPanelAsk, lidPreviewParts, type LidPreviewPart, lidLabelHoles, lidLabelsFit, lidLabelsMoved, lidDefaults, lidNeckFit, readLidCentreOnPlate, storeLidCentreOnPlate, lidNeckFitPatch, lidStandardThread, magnetPocketDepth, normalizeLidOptions, type LidOptions, type LidThreadStandard } from "@/lib/lidTool";
 import { boltSplitFits, boltSplitStatus, type BoltSplitOptions } from "@/lib/boltSplit";
 import { MOLD_CAST_MATERIAL_DATA, MOLD_DEFAULTS, MOLD_SHEET_SETTINGS, moldSheetFor, moldOpeningAngles, moldOpeningAt, moldOpeningVector, moldPanelChange, moldPlateOf, moldPouredMaterial, type MoldSlipKept, normalizeMoldOpenings, normalizeMoldOptions, type MoldAnalysis, type MoldFigures, type MoldOpeningKind, type MoldOptions } from "@/lib/moldTool";
 import { readMoldSettings, writeMoldSettings } from "@/lib/moldSettings";
@@ -257,6 +257,7 @@ import { historyStepText } from "@/lib/historyStepText";
 import { historyKeyTarget } from "@/lib/historyStepping";
 import { historyViewMcpCommand } from "./workplane/historyViewMcp";
 import { attachmentsFingerprint } from "@/lib/projectAttachments";
+import { sameFiles, sameNotes, serverPartsLimitText, type PackedDesignParts, type ServerDesignParts, type ServerOpening } from "@/lib/serverDesignParts";
 import { ATTACHMENT_MCP_READ_ACTIONS, attachmentMcpCommand, attachmentMcpList } from "@/lib/projectAttachmentsMcp";
 import { appendEditorHistorySnapshot, boundedEditorHistoryState, canonicalShapeList, continuesKeyRun, type KeyRun, editorHistoryBranch, editorHistoryEntry, editorHistoryForExport, historyPlateChange, historyPlateLayoutChange, historyStateAt, historyWithPlateChangesFolded, historyWithPlateLayoutWritten, historyWithPlatesWritten, historyWithUnfinishedState, hydrateEditorHistoryState, jumpEditorHistoryState, notesForHistoryIndex, projectSceneFingerprint, projectShapesFingerprint, withHistoryPlateChange, workplaneForHistoryIndex, workspaceAcrossHistory, workspaceAcrossHistoryFollow, type EditorHistoryEntry, type EditorHistoryState, type HistoryPlateChange } from "@/lib/editorHistory";
 import { readBrowserStorageUse, sameBrowserStorageUse, type BrowserStorageUse } from "@/lib/historyMemoryMeter";
@@ -268,7 +269,7 @@ import { carryShapePivot, heightPatchKeepingBase, pivotAfterJoin, shapeIsTurned,
 import { createLocalId } from "@/lib/localIds";
 import { canEditGroupAtLevel, mcpOpenGroupSummary, openGroupLevelsStillOpen, openGroupPartOrder, trackOpenGroupLevels, type OpenGroupLevel } from "@/lib/openGroupParts";
 import type { TapeMeasurementsAnswer, TapeMeasurementsRequest } from "@/lib/tapeLengthEdit";
-import { exportNameAsksForNewFile, plateExportName, projectExportFileName, projectNameWithSuffix, shortenPickerFileName } from "@/lib/exportNames";
+import { exportNameAsksForNewFile, exportNameWithAddition, plateExportName, plateNameEndings, projectExportFileName, projectNameWithSuffix, shortenPickerFileName, sliceStartSafe } from "@/lib/exportNames";
 import { useEditorNotice } from "@/components/workplane/useEditorNotice";
 import { rotateSketchPoints, selectedClosedSketchPoints } from "@/lib/sketchRotation";
 import { PROJECT_THUMBNAIL_IDLE_MS, projectThumbnailSceneChanged, type ProjectThumbnailSceneKey } from "@/lib/projectThumbnail";
@@ -388,6 +389,7 @@ import { cagedLadderUpdatePatch } from "@/lib/cagedLadderEdit";
 import { hingeScaledPatch } from "@/lib/hingeGeometry";
 import { BRICK_KEYS } from "@/lib/brick";
 import { brickCreatePatch, brickUpdatePatch } from "@/lib/brickEdit";
+import { withKeptBrickFit } from "@/lib/brickFit";
 import { BRAILLE_KEYS, normalizeBrailleGrade } from "@/lib/braille";
 import { brailleCreatePatch, brailleUpdatePatch, fillMissingGrade2BrailleCells, hasMissingGrade2BrailleCells, missingGrade2BrailleKey } from "@/lib/brailleEdit";
 import { isLiblouisLoaded, loadLiblouis, onLiblouisReady } from "@/lib/brailleLiblouis";
@@ -3804,6 +3806,7 @@ export function LayerlingEditor({
   embedHost = null,
   onSendToEmbedHost,
   serverFileName = null,
+  serverParts = null,
   onProjectShapesChange,
   onProjectSnapshot,
   isProjectThumbnailMissing,
@@ -3840,7 +3843,7 @@ export function LayerlingEditor({
   /** "Back up all" of the start page, for the reminder in the status line; it starts with the save dialog. */
   onBackUpAllDesigns?: () => void;
   /** `detached`: an earlier state from the History view, written as a new file that the design does not get tied to. */
-  onSaveSharedProject?: (request: { exportName: string; bytes: Uint8Array; thumbnailDataUrl: string; targetFileName?: string; detached?: boolean }) => Promise<string>;
+  onSaveSharedProject?: (request: { exportName: string; bytes: Uint8Array; thumbnailDataUrl: string; targetFileName?: string; detached?: boolean; packed?: PackedDesignParts }) => Promise<string>;
   /** An export file put into the server folder instead of the downloads (#779). Resolves to the notice; a file that is there already rejects with `exists`. */
   onSaveExportFile?: (request: { fileName: string; blob: Blob; overwrite?: boolean }) => Promise<string>;
   /**
@@ -3852,6 +3855,8 @@ export function LayerlingEditor({
   onSendToEmbedHost?: (fileName: string, blob: Blob) => Promise<void>;
   /** Set while the open project came from the server; then it saves back there by itself. */
   serverFileName?: string | null;
+  /** What that file is known to hold beside the bodies, and a newer state from it still to be merged (lib/serverDesignParts.ts). */
+  serverParts?: ServerDesignParts | null;
   onProjectShapesChange?: (snapshot: {
     projectId: string;
     shapes: WorkplaneShape[];
@@ -4600,6 +4605,13 @@ export function LayerlingEditor({
         event.preventDefault();
         event.stopPropagation();
         if (!event.repeat) setTurntable((on) => !on);
+        return;
+      }
+      // The arrow keys turn and slide the view here as well, whatever is selected: the presentation hides the selection
+      // and moves nothing. Left to the browser, Alt+left would go back a page (Antigravity, #2996).
+      if (viewModeRef.current === "presentation" && !sketchActiveRef.current && !isTypingTarget(event.target) && handleViewArrowKey(event, false)) {
+        event.preventDefault();
+        event.stopPropagation();
         return;
       }
       // Esc ends a view first, before it cancels what the view keeps (a tool's panel stays in the preview).
@@ -9106,6 +9118,67 @@ export function LayerlingEditor({
     setToolbarMode("geometry");
   }, [activeSketchWorkplane, commitShapes, editingSketchShapeId, ontoActivePlate, shapes, sketchOfText, sketchOperation, sketchProfile, sketchRevolveSettings]);
 
+  /**
+   * The files and notes of here merged with those of a state from the server file, null when none waits
+   * (lib/serverDesignParts.ts). `owed`: something here has not reached the server; `wasStopped`: the message says so.
+   */
+  const mergeServerParts = () => {
+    if (!serverParts?.waiting()) return null;
+    // A drag let go a moment ago is a step of its own, before the one with the newer notes.
+    interactionHistoryFlushRef.current();
+    flushPendingNoteCommitRef.current();
+    const wasStopped = serverSaveStoppedRef.current || serverParts.full;
+    const owed = serverSavePendingRef.current || serverSaveRunningRef.current
+      || projectSceneFingerprint(shapesRef.current, notesRef.current) + attachmentsFingerprint(projectAttachmentsRef.current) !== serverSavedFingerprintRef.current?.fingerprint;
+    const merged = serverParts.take({ attachments: projectAttachmentsRef.current, notes: notesRef.current });
+    if (merged && !merged.limit) serverOpeningRef.current = merged.opening;
+    return merged && { ...merged, owed, wasStopped };
+  };
+  /**
+   * Takes them over, newer notes as one step to undo. What is not on the server as it stands here now goes there with the
+   * automatic save, the way a change does; `serverBodies`: the fingerprint of the bodies there. Past a limit nothing
+   * changes here, and no automatic save goes over the server file. `superseded`: the page holds a later state of this
+   * editor by now, not the one from the server.
+   */
+  const takeMergedParts = (merged: NonNullable<ReturnType<typeof mergeServerParts>>, serverBodies: string, superseded: boolean) => {
+    // The page's state is taken care of with this; it does not come in once more before the page has the new one.
+    if (superseded || merged.limit) lastProjectShapesEchoRef.current = projectShapesFingerprint(canonicalShapeList(initialShapes));
+    if (merged.limit) {
+      setNotice(`${serverPartsLimitText(merged.limit)} ${t("status.serverSaveStopped")}`, "stay");
+    } else {
+      serverSaveStoppedRef.current = false;
+      if (merged.wasStopped) setNotice("");
+      const nextAttachments = merged.attachments;
+      if (!sameFiles(nextAttachments, projectAttachmentsRef.current)) {
+        projectAttachmentsRef.current = nextAttachments;
+        setProjectAttachments(nextAttachments);
+      }
+      if (!sameNotes(merged.notes, notesRef.current)) {
+        historyViewStateRef.current = null;
+        setHistoryViewIndex(null);
+        commitNotes(merged.notes);
+      }
+    }
+    // The browser's copy is the server's now, as it was opened.
+    const unsent = serverBodies !== projectShapesFingerprint(shapesRef.current) || merged.filesDiffer || merged.notesDiffer;
+    if (unsent || superseded) {
+      // Also when a drag begins before the page has it: with the same bodies the end of that drag would hand over nothing.
+      lastProjectShapesSyncRef.current = "";
+      syncProjectShapes(shapesRef.current, true);
+    }
+    if (merged.limit) return;
+    serverSaveFailuresRef.current = 0;
+    // Taken into the browser there is no file to save to.
+    serverSavePendingRef.current = Boolean(serverFileName) && unsent && (merged.known || merged.owed);
+    serverSavedFingerprintRef.current = { projectId: projectId ?? null, fingerprint: projectSceneFingerprint(shapesRef.current, notesRef.current) + attachmentsFingerprint(projectAttachmentsRef.current) };
+    if (!serverSavePendingRef.current) return;
+    serverSaveProjectRef.current = projectId ?? null;
+    scheduleServerSaveRetry(SERVER_SAVE_IDLE_MS);
+  };
+  const [serverTakeRound, setServerTakeRound] = useState(0);
+  // A state that comes while something is dragged or typed is taken once that ends.
+  const serverStateHeld = projectInteractionActive && Boolean(serverParts?.waiting());
+
   useEffect(() => {
     if (!projectId) {
       lastProjectIdRef.current = null;
@@ -9113,10 +9186,28 @@ export function LayerlingEditor({
       lastProjectShapesEchoRef.current = null;
       return;
     }
+    // From the server file, not from the browser's storage: another computer may have changed the files and notes.
+    const waiting = serverParts?.waiting() ?? null;
     if (projectInteractionActiveRef.current) {
+      if (waiting && interactionStartShapesRef.current) serverParts!.heldStart ??= projectShapesFingerprint(canonicalShapeList(interactionStartShapesRef.current));
       return;
     }
     const projectChanged = lastProjectIdRef.current !== projectId;
+    if (projectChanged) serverOpeningRef.current = serverParts?.start() ?? null;
+    // A drag held for long has handed its own state to the page meanwhile; the one from the server is still the one to take.
+    const superseded = waiting !== null && waiting.history !== initialHistory;
+    // An editor opened anew on that later state holds it first, and takes the one from the server in a second round.
+    const arrived = projectChanged && superseded ? null : waiting;
+    if (projectChanged && superseded) setServerTakeRound((round) => round + 1);
+    // Read before the state is taken, which ends it.
+    const beforeDrag = serverParts?.heldStart ?? null;
+    const merged = arrived && !projectChanged ? mergeServerParts() : null;
+    if (merged?.limit) {
+      takeMergedParts(merged, "", superseded);
+      return;
+    }
+    const from = arrived ?? { shapes: initialShapes, history: initialHistory, historyIndex: initialHistoryIndex, assets: initialAssets, attachments: initialAttachments };
+    const fromAssets = from.assets ?? [];
     const nextPlacementElevation = Number.isFinite(initialPlacementElevation) ? initialPlacementElevation : 0;
     const incomingNormalizedWorkplane = normalizePlacementWorkplane(initialPlacementWorkplane, nextPlacementElevation);
     if (projectChanged) {
@@ -9124,21 +9215,23 @@ export function LayerlingEditor({
       openGroupHistoryRef.current.clear();
       lastProjectShapesSyncRef.current = "";
       lastProjectShapesEchoRef.current = null;
-      const nextAssets = dedupeProjectAssets(initialAssets);
+      const nextAssets = dedupeProjectAssets(fromAssets);
       projectAssetsRef.current = nextAssets;
       namedProjectAssetsRef.current = new Set();
       setProjectAssets(nextAssets);
-      const nextAttachments = initialAttachments ?? NO_ATTACHMENTS;
+      const nextAttachments = from.attachments ?? NO_ATTACHMENTS;
       projectAttachmentsRef.current = nextAttachments;
       setProjectAttachments(nextAttachments);
       setPlacementElevation(nextPlacementElevation);
       setPlacementWorkplane(incomingNormalizedWorkplane);
     }
-    const incoming = canonicalShapeList(initialShapes);
+    const incoming = canonicalShapeList(from.shapes);
     const incomingSerialized = projectShapesFingerprint(incoming);
     // The parent echoes shapes after a local save; rehydrating that echo can reset active transform state.
-    if (!projectChanged && lastProjectShapesEchoRef.current !== null && incomingSerialized === lastProjectShapesEchoRef.current) {
+    const asBeforeDrag = merged !== null && incomingSerialized === beforeDrag;
+    if (!projectChanged && (asBeforeDrag || (lastProjectShapesEchoRef.current !== null && incomingSerialized === lastProjectShapesEchoRef.current))) {
       lastProjectShapesSyncRef.current = incomingSerialized;
+      if (merged) takeMergedParts(merged, incomingSerialized, superseded);
       return;
     }
     lastProjectShapesSyncRef.current = incomingSerialized;
@@ -9151,13 +9244,14 @@ export function LayerlingEditor({
     }
     // The current shapes, not the ones this effect last saw: it leaves `shapes` out on purpose.
     if (!projectChanged && incomingSerialized === projectShapesFingerprint(shapesRef.current)) {
+      if (merged) takeMergedParts(merged, incomingSerialized, superseded);
       return;
     }
-    const incomingNotes = notesForHistoryIndex(initialHistory, initialHistoryIndex);
+    const incomingNotes = notesForHistoryIndex(from.history, from.historyIndex);
     const hydratedHistory = hydrateEditorHistoryState(
       incoming,
-      initialHistory,
-      initialHistoryIndex,
+      from.history,
+      from.historyIndex,
       normalizeWorkspaceSettings(initialWorkspace).historyLimit,
       incomingNotes,
       incomingNormalizedWorkplane,
@@ -9178,12 +9272,12 @@ export function LayerlingEditor({
       serverSaveStoppedRef.current = false;
       serverSavePendingRef.current = false;
       serverSaveFailuresRef.current = 0;
-      const nextAttachments = initialAttachments ?? NO_ATTACHMENTS;
+      const nextAttachments = from.attachments ?? NO_ATTACHMENTS;
       if (attachmentsFingerprint(nextAttachments) !== attachmentsFingerprint(projectAttachmentsRef.current)) {
         projectAttachmentsRef.current = nextAttachments;
         setProjectAttachments(nextAttachments);
       }
-      const nextAssets = dedupeProjectAssets([...initialAssets, ...projectAssetsRef.current]);
+      const nextAssets = dedupeProjectAssets([...fromAssets, ...projectAssetsRef.current]);
       if (nextAssets.length !== projectAssetsRef.current.length) {
         projectAssetsRef.current = nextAssets;
         setProjectAssets(nextAssets);
@@ -9207,6 +9301,8 @@ export function LayerlingEditor({
     serverSavedFingerprintRef.current = { projectId: projectId ?? null, fingerprint: projectSceneFingerprint(incoming, incomingNotes) + attachmentsFingerprint(projectAttachmentsRef.current) };
     // Ein geoeffneter Entwurf ist keine Meldung wert: Dass er da ist, sieht man.
     setNotice("");
+    if (merged) takeMergedParts(merged, incomingSerialized, superseded);
+    else if (arrived) serverParts?.take({ attachments: projectAttachmentsRef.current, notes: incomingNotes });
     // Anders, was man nicht sieht: A design that is opened with hidden shapes says so once, with a button to show them (#489).
     // After a reload the shapes arrive a moment after the design is chosen, so it is the first batch of
     // shapes of a design that counts, not the change of design.
@@ -9215,7 +9311,7 @@ export function LayerlingEditor({
       // Said a moment later (below): a language that settles after a reload clears every standing message.
       if (incoming.some((shape) => shape.hidden)) hiddenNoticePendingRef.current = true;
     }
-  }, [initialAssets, initialAttachments, initialHistory, initialHistoryIndex, initialPlacementElevation, initialPlacementWorkplane, initialShapes, projectId, projectRevision]);
+  }, [initialAssets, initialAttachments, initialHistory, initialHistoryIndex, initialPlacementElevation, initialPlacementWorkplane, initialShapes, projectId, projectRevision, serverStateHeld, serverTakeRound]);
 
   // A design opened with hidden shapes says so once, with a button to show them (#489). Only once the
   // language and the shapes have settled, or the message would be wiped as out of date.
@@ -13147,6 +13243,7 @@ export function LayerlingEditor({
         ? tPlural(latch.count, "status.lidLatchesInPlaceOne", "status.lidLatchesInPlace", { pin: lidLen(latch.pin) })
         : tPlural(latch.count, "status.lidLatchesOne", "status.lidLatches", { pin: lidLen(latch.pin) })] : []),
       ...(result.clickBumps ? [t("status.lidClickBumps", { count: result.clickBumps.count })] : slide?.bumps ? [options.type === "slideOver" ? t("status.lidClickBumps", { count: slide.bumps }) : t("status.lidSlideBump")] : []),
+      ...(slide?.stops ? [t("status.lidSlideStops", { count: slide.stops })] : []),
       ...(result.handle?.style === "tab" ? [t("status.lidHandleTab")] : result.handle?.style === "notch" ? [t(slide ? "status.lidSlideGrip" : "status.lidHandleNotch")] : []),
       ...(screw?.flushBase ? [t("status.lidFlushBase", { diameter: lidLen2(screw.diameter) })] : []),
       ...(tether ? [t("status.lidTether", { length: lidLen2(tether.strap) })] : []),
@@ -13359,7 +13456,7 @@ export function LayerlingEditor({
         ringId: gasket.ring.id, ringWidth: Math.round(gasket.width * 1000) / 1000, ringHeight: Math.round(gasket.height * 1000) / 1000, ringLength: Math.round(gasket.length * 10) / 10,
         grooveWidth: options.gasketWidth, grooveDepth: options.gasketDepth, rimThickened: Math.round(gasket.added * 100) / 100,
       } } : {}),
-      ...(slide ? { slide: { side: slide.side, grooveDepth: Math.round(slide.depth * 1000) / 1000, wall: Math.round(slide.wall * 1000) / 1000, ...(slide.frame > 0 ? { frame: slide.frame } : {}) } } : {}),
+      ...(slide ? { slide: { side: slide.side, grooveDepth: Math.round(slide.depth * 1000) / 1000, wall: Math.round(slide.wall * 1000) / 1000, ...(slide.frame > 0 ? { frame: slide.frame } : {}), ...(slide.stops > 0 ? { stops: slide.stops } : {}) } } : {}),
     };
   }, [commitShapes, exactLid, lidGeometryTargets, selectedShapes, withInsertRemade]);
 
@@ -14815,7 +14912,7 @@ export function LayerlingEditor({
    */
   const [lidRooms, setLidRooms] = useState<{ key: string; rooms: Awaited<ReturnType<typeof lidRoomsOffThread>> | undefined } | null>(null);
   // A lid split over the compartments says how many the row has, and click bumps offer the dividers, from the same measure.
-  const lidRoomsAsked = Boolean(lidTool && ((lidTool.labelSide !== "none" && lidLabelsFit(lidTool)) || (lidTool.split !== "none" && lidSplitFits(lidTool)) || (lidTool.clickBumps && lidClickBumpsOnFits(lidTool))));
+  const lidRoomsAsked = Boolean(lidTool && ((lidTool.labelSide !== "none" && lidLabelsFit(lidTool)) || (lidTool.split !== "none" && lidSplitFits(lidTool)) || (lidTool.clickBumps && (lidClickBumpsOnFits(lidTool) || lidSlideStopsFit(lidTool)))));
   // A body that a lid's parts were grouped with is measured as the box inside it, which the Lid tool makes the lid for:
   // its knuckles stand over the rim.
   const lidRoomTargets = useMemo(() => lidNeckTargets.map((shape) => (shape.groupedShapes?.length && lidsAllOnTop(shapes, shape) ? lidGroupBody(shape, isLidBox) : null) ?? shape), [lidNeckTargets, shapes]);
@@ -21608,7 +21705,8 @@ export function LayerlingEditor({
     setNotice(t("status.buildingSectionSvg"), true);
     try {
       const { result, hiddenNote, unionFailed } = await buildSectionSvg(axis, offset, frame);
-      const name = `${projectInfoRef.current.projectName} ${t("camera.sectionFileSuffix")} ${sectionAxisLetter(axis)} ${formatSectionOffset(offset)} mm`;
+      // The axis and the measure stay in a long name too, or two sections would go into files of one name.
+      const name = exportNameWithAddition(projectInfoRef.current.projectName, ` ${t("camera.sectionFileSuffix")} ${sectionAxisLetter(axis)} ${formatSectionOffset(offset)} mm`);
       await downloadTextFile(projectExportFileName(name, "svg"), result.svg, "image/svg+xml;charset=utf-8");
       const parts = [t("status.sectionSvgExported", { count: result.loopCount, face: t(SECTION_SEEN_FROM_KEYS[SECTION_VIEW_FACE[axis]]) })];
       if (result.openCount > 0) parts.push(t("status.sectionSvgOpen", { count: result.openCount }));
@@ -22094,7 +22192,7 @@ export function LayerlingEditor({
 
       if (command.action === "rename_project") {
         // As the pencil beside the project name does (Discussion #1483): trimmed, at most 80 characters, never empty.
-        const name = typeof params.name === "string" ? params.name.trim().slice(0, 80) : "";
+        const name = typeof params.name === "string" ? sliceStartSafe(params.name.trim(), 80) : "";
         if (!name) throw new Error("Give the project a name that is not empty");
         const rename = onProjectNameChangeRef.current;
         if (!rename || !projectInfoRef.current.projectId) throw new Error("This editor has no project to rename");
@@ -22258,7 +22356,8 @@ export function LayerlingEditor({
             { ...asset, name, color },
             { x, z, elevation },
             {
-              ...withPrinterPlay(asset.kind, mcpShapeCustomization(
+              // A brick's fit not asked for is the one kept for all bricks, as from the library (Discussion #2995).
+              ...withPrinterPlay(asset.kind, withKeptBrickFit(asset.kind, mcpShapeCustomization(
                 asset.kind,
                 portPreset ? { cornerFillet: portPreset.corner, portProfile: portPreset.profile, ...shapeParams }
                   : washer ? { bevel: washer.bevel, washer: true, ...shapeParams }
@@ -22269,7 +22368,7 @@ export function LayerlingEditor({
                     ...shapeParams,
                   }
                   : shapeParams,
-              ), getPrinterPlay()),
+              ), workspaceSettingsRef.current.shapeCustomizations), getPrinterPlay()),
               ...(kind === "skadis" ? mcpSkadisMarks(params) : {}),
               // The roof's mark is no shape default either (see update_object), so it is handed in here.
               ...(roof || (kind === "polygon" && params.polygonRoof === true) ? { sides: 3, polygonFlat: false, polygonRoof: true } : {}),
@@ -24539,7 +24638,7 @@ export function LayerlingEditor({
         if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while building the sweep");
         const named = {
           ...swept,
-          ...(typeof params.name === "string" && params.name.trim() ? { name: params.name.trim().slice(0, 60) } : {}),
+          ...(typeof params.name === "string" && params.name.trim() ? { name: sliceStartSafe(params.name.trim(), 60) } : {}),
           ...(typeof params.color === "string" && params.color.trim() ? { color: params.color.trim() } : {}),
         };
         const placed = placeSketchShape(named, placementWorkplaneRef.current, null);
@@ -24565,7 +24664,7 @@ export function LayerlingEditor({
           const bytes = Uint8Array.from(atob(params.base64), (char) => char.charCodeAt(0));
           const prepared = await prepareImportedImage(new File([bytes], fileName, { type: mimeType }));
           if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while preparing the reference image");
-          const name = typeof params.name === "string" && params.name.trim() ? params.name.trim().slice(0, 60) : fileName.replace(/\.[^.]+$/, "");
+          const name = typeof params.name === "string" && params.name.trim() ? sliceStartSafe(params.name.trim(), 60) : fileName.replace(/\.[^.]+$/, "");
           image = placeSketchShape(referenceImageShape(prepared, name, createLocalId("reference-image"), finite(params.width) ? params.width : undefined), placementWorkplaneRef.current, null);
           const megabytes = dataUrlByteLength(prepared.dataUrl) / (1024 * 1024);
           status = megabytes * 1024 * 1024 > LARGE_REFERENCE_IMAGE_BYTES
@@ -24609,7 +24708,7 @@ export function LayerlingEditor({
           if (!(finite(params.opacity) && params.opacity >= 0.1 && params.opacity <= 1)) throw new Error("opacity must be 0.1 to 1");
           image = { ...image, imagePlate: { ...image.imagePlate!, opacity: params.opacity } };
         }
-        if (typeof params.name === "string" && params.name.trim() && id) image = { ...image, name: params.name.trim().slice(0, 60) };
+        if (typeof params.name === "string" && params.name.trim() && id) image = { ...image, name: sliceStartSafe(params.name.trim(), 60) };
         if (typeof params.locked === "boolean") image = { ...image, locked: params.locked };
         image = canonicalizeShape(image);
         const buildWithImage = () => {
@@ -24643,7 +24742,7 @@ export function LayerlingEditor({
           if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while tracing the reference image");
           const body = canonicalizeShape({
             ...built,
-            name: `${image.name} (traced)`.slice(0, 60),
+            name: sliceStartSafe(`${image.name} (traced)`, 60),
             x: image.x,
             z: image.z,
             elevation: (image.elevation ?? 0) + image.height,
@@ -24731,7 +24830,7 @@ export function LayerlingEditor({
         const settings = normalizeToolInsertSettings({ ...draft, grips: (grips as Array<{ x: number; z: number }>).map((grip, index) => ({ id: `grip-${index + 1}`, x: plan.centre.x + grip.x, y: plan.centre.y + grip.z })) });
         const built = await toolInsertShape(outline, settings, workspaceSettingsRef.current.booleanTriangleLimit);
         if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while creating the tool insert");
-        const shape = canonicalizeShape({ ...built, ...(typeof params.name === "string" && params.name.trim() ? { name: params.name.trim().slice(0, 60) } : {}) });
+        const shape = canonicalizeShape({ ...built, ...(typeof params.name === "string" && params.name.trim() ? { name: sliceStartSafe(params.name.trim(), 60) } : {}) });
         commitShapes([...currentShapes(), shape], shape.id, t("status.toolInsertAdded"));
         return {
           object: mcpShapeSummary(shape),
@@ -24775,7 +24874,7 @@ export function LayerlingEditor({
         const shape = canonicalizeShape({
           ...built,
           ...(params.asHole === true ? { hole: true } : {}),
-          ...(typeof params.name === "string" && params.name.trim() ? { name: params.name.trim().slice(0, 60) } : {}),
+          ...(typeof params.name === "string" && params.name.trim() ? { name: sliceStartSafe(params.name.trim(), 60) } : {}),
         });
         commitShapes([...currentShapes(), shape], shape.id, t("status.qrCodeAdded"));
         const modules = qrMatrix(settings.text, settings.errorCorrection).length;
@@ -24824,7 +24923,7 @@ export function LayerlingEditor({
           ...(typeof params.x === "number" ? { x: params.x } : {}),
           ...(typeof params.z === "number" ? { z: params.z } : {}),
           ...(params.asHole === true ? { hole: true } : {}),
-          ...(typeof params.name === "string" && params.name.trim() ? { name: params.name.trim().slice(0, 60) } : {}),
+          ...(typeof params.name === "string" && params.name.trim() ? { name: sliceStartSafe(params.name.trim(), 60) } : {}),
         });
         commitShapes([...currentShapes(), shape], shape.id, t("status.sbcBoardAdded", { name: displayShapeName(shape) }));
         return { object: mcpShapeSummary(shape) };
@@ -24854,7 +24953,7 @@ export function LayerlingEditor({
           ...(typeof params.x === "number" ? { x: params.x } : {}),
           ...(typeof params.z === "number" ? { z: params.z } : {}),
           ...(params.asHole === true ? { hole: true } : {}),
-          ...(typeof params.name === "string" && params.name.trim() ? { name: params.name.trim().slice(0, 60) } : {}),
+          ...(typeof params.name === "string" && params.name.trim() ? { name: sliceStartSafe(params.name.trim(), 60) } : {}),
         });
         commitShapes([...currentShapes(), shape], shape.id, t("status.fanAdded", { name: displayShapeName(shape) }));
         return { object: mcpShapeSummary(shape) };
@@ -24885,7 +24984,7 @@ export function LayerlingEditor({
           ...built,
           ...(typeof params.x === "number" ? { x: params.x } : {}),
           ...(typeof params.z === "number" ? { z: params.z } : {}),
-          ...(typeof params.name === "string" && params.name.trim() ? { name: params.name.trim().slice(0, 60) } : {}),
+          ...(typeof params.name === "string" && params.name.trim() ? { name: sliceStartSafe(params.name.trim(), 60) } : {}),
         });
         commitShapes([...currentShapes(), shape], shape.id, t("status.foldingHandleAdded", { name: displayShapeName(shape) }));
         return { object: mcpShapeSummary(shape), settings };
@@ -24921,7 +25020,7 @@ export function LayerlingEditor({
           ...built,
           ...(typeof params.x === "number" ? { x: params.x } : {}),
           ...(typeof params.z === "number" ? { z: params.z } : {}),
-          ...(typeof params.name === "string" && params.name.trim() ? { name: params.name.trim().slice(0, 60) } : {}),
+          ...(typeof params.name === "string" && params.name.trim() ? { name: sliceStartSafe(params.name.trim(), 60) } : {}),
         });
         commitShapes([...currentShapes(), shape], shape.id, t("status.energyChainAdded", { name: displayShapeName(shape) }));
         const spec = energyChainSpec(settings);
@@ -25017,7 +25116,7 @@ export function LayerlingEditor({
         let tag: WorkplaneShape;
         let status: string;
         if (svg) {
-          const label = typeof params.name === "string" && params.name.trim() ? params.name.trim().slice(0, 60) : "Icon tag";
+          const label = typeof params.name === "string" && params.name.trim() ? sliceStartSafe(params.name.trim(), 60) : "Icon tag";
           const built = layers ?? ICON_TAG_LAYERS;
           const backArgument = tagBackArgument(params.back, null);
           if (backArgument && "error" in backArgument) throw new Error(backArgument.error);
@@ -25265,6 +25364,7 @@ export function LayerlingEditor({
             clickBumps: params.clickBumps,
             clickBumpHeight: params.clickBumpHeight,
             clickBumpsOn: params.clickBumpsOn,
+            slideStops: params.slideStops,
             handle: params.handle,
             notches: params.notches,
             threadPitch: params.threadPitch,
@@ -27434,7 +27534,7 @@ export function LayerlingEditor({
         if (!targetUnchanged()) throw new Error("The object or project changed while making the face sketch; run the command again");
         const named = {
           ...extrusion,
-          ...(typeof params.name === "string" && params.name.trim() ? { name: params.name.trim().slice(0, 60) } : {}),
+          ...(typeof params.name === "string" && params.name.trim() ? { name: sliceStartSafe(params.name.trim(), 60) } : {}),
           ...(typeof params.color === "string" && params.color.trim() ? { color: params.color.trim() } : {}),
         };
         const placed = placeSketchShape(named, made.workplane, null);
@@ -27474,7 +27574,7 @@ export function LayerlingEditor({
         if (!targetsUnchanged()) throw new Error("The objects or project changed while making the outline sketch; run the command again");
         const named = {
           ...extrusion,
-          ...(typeof params.name === "string" && params.name.trim() ? { name: params.name.trim().slice(0, 60) } : {}),
+          ...(typeof params.name === "string" && params.name.trim() ? { name: sliceStartSafe(params.name.trim(), 60) } : {}),
           ...(typeof params.color === "string" && params.color.trim() ? { color: params.color.trim() } : {}),
         };
         const placed = placeSketchShape(named, made.workplane, null);
@@ -27519,7 +27619,7 @@ export function LayerlingEditor({
         if (!sceneUnchanged()) throw new Error("The objects or project changed while making the section sketch; run the command again");
         const named = {
           ...extrusion,
-          ...(typeof params.name === "string" && params.name.trim() ? { name: params.name.trim().slice(0, 60) } : {}),
+          ...(typeof params.name === "string" && params.name.trim() ? { name: sliceStartSafe(params.name.trim(), 60) } : {}),
           ...(typeof params.color === "string" && params.color.trim() ? { color: params.color.trim() } : {}),
         };
         const placed = placeSketchShape(named, made.workplane, null);
@@ -27624,6 +27724,9 @@ export function LayerlingEditor({
         }
         if (!visible.some((shape) => !shape.hole && !isNonSolidShape(shape))) throw new Error(t(hiddenNote ? "status.exportOnlyHidden" : "status.addSolidBeforeExport"));
         const liveProjectName = projectInfoRef.current.projectName;
+        // A single plate goes under the name the export window gives its file, so two plates do not share one.
+        const plateAt = typeof params.plate === "number" && platesNow > 1 ? params.plate - 1 : null;
+        const fileBase = plateAt === null ? liveProjectName : plateExportName(liveProjectName, plateDisplayLabel(plateSettings, plateAt), plateName(plateSettings, plateAt));
         if (format === "step") {
           // The exact STEP of the export window (Antigravity round 25): made in the worker, the bodies it cannot write
           // as exact solids left out and named with the reason, as the window's message names them.
@@ -27640,7 +27743,7 @@ export function LayerlingEditor({
           for (let index = 0; index < stepBytes.length; index += 8192) stepBinary += String.fromCharCode(...stepBytes.subarray(index, index + 8192));
           return {
             format,
-            fileName: projectExportFileName(liveProjectName, "step"),
+            fileName: projectExportFileName(fileBase, "step"),
             bytes: stepBytes.length,
             bodies: step.exportedCount,
             skipped: step.skipped.map((entry) => ({ name: entry.name, kind: entry.kind, reason: entry.code })),
@@ -27656,7 +27759,7 @@ export function LayerlingEditor({
           let dxfBinary = "";
           for (let index = 0; index < dxfBytes.length; index += 8192) dxfBinary += String.fromCharCode(...dxfBytes.subarray(index, index + 8192));
           return {
-            format, view: svgView, fileName: projectExportFileName(liveProjectName, "dxf"), bytes: dxfBytes.length,
+            format, view: svgView, fileName: projectExportFileName(fileBase, "dxf"), bytes: dxfBytes.length,
             width: Number(result.width.toFixed(3)), depth: Number(result.height.toFixed(3)), ...result.counts,
             ...(result.openCount > 0 ? { openLeftOut: result.openCount } : {}), base64: btoa(dxfBinary),
           };
@@ -27684,7 +27787,7 @@ export function LayerlingEditor({
           const svgBytes = new TextEncoder().encode(svg);
           let svgBinary = "";
           for (let index = 0; index < svgBytes.length; index += 8192) svgBinary += String.fromCharCode(...svgBytes.subarray(index, index + 8192));
-          return { format, view: svgView, fileName: projectExportFileName(liveProjectName, "svg"), bytes: svgBytes.length, ...(outlines === undefined ? {} : { outlines }), ...(fellBack ? { fellBack } : {}), base64: btoa(svgBinary) };
+          return { format, view: svgView, fileName: projectExportFileName(fileBase, "svg"), bytes: svgBytes.length, ...(outlines === undefined ? {} : { outlines }), ...(fellBack ? { fellBack } : {}), base64: btoa(svgBinary) };
         }
         // Made in the worker, as the export window's file is (meshExportFile).
         // keepOverlaps: the export window's "Keep overlapping bodies as they are" (#2489). filaments: the filament
@@ -27698,7 +27801,7 @@ export function LayerlingEditor({
         for (let index = 0; index < bytes.length; index += 8192) binary += String.fromCharCode(...bytes.subarray(index, index + 8192));
         return {
           format,
-          fileName: projectExportFileName(liveProjectName, format),
+          fileName: projectExportFileName(fileBase, format),
           bytes: bytes.length,
           bodies,
           triangles,
@@ -28274,7 +28377,7 @@ export function LayerlingEditor({
     if (view) return { shapes: view.shapes, selection: false };
     // One build plate chosen in the export window (#456): its bodies, moved onto the first plate's spot.
     const plate = buildPlates.exportPlate;
-    if (!hasSelection && typeof plate === "number" && buildPlates.count > 1) return { shapes: shapesOnPlateFrame(workspaceSettingsRef.current, shapes, plate), selection: false };
+    if (!hasSelection && typeof plate === "number" && buildPlates.count > 1) return { shapes: shapesOnPlateFrame(workspaceSettingsRef.current, shapes, plate), selection: false, plate };
     // A selection takes the loose holes that cut it along, and moves off a later plate onto the first (round 31, 37).
     return hasSelection ? { shapes: selectionExportShapes(workspaceSettingsRef.current, selectedShapes, shapes), selection: true } : { shapes, selection: false };
     // The History view's state is read through its ref; it is listed so the callback changes with it (Antigravity round 33).
@@ -28626,7 +28729,8 @@ export function LayerlingEditor({
         return;
       }
       const { drawingToSvg, drawingToPdf } = await import("@/lib/drawingExport");
-      const filename = projectExportFileName(`${title} drawing`, format);
+      const plateEndings = source.plate === undefined ? [] : plateNameEndings(plateDisplayLabel(workspaceSettingsRef.current, source.plate), plateName(workspaceSettingsRef.current, source.plate));
+      const filename = projectExportFileName(exportNameWithAddition(title, " drawing", plateEndings), format);
       const savedOn = format === "svg"
         ? await deliverExportFile(filename, drawingToSvg(drawing), "image/svg+xml;charset=utf-8", destination)
         : await deliverExportFile(filename, new Blob([drawingToPdf(drawing, getLanguage()) as BlobPart], { type: "application/pdf" }), "application/pdf", destination);
@@ -28799,6 +28903,7 @@ export function LayerlingEditor({
     // The design could not be written into the file that was picked (#1987).
     let writeFailed = false;
     setLylExporting(true);
+    const saveEnded = target === "shared" ? serverParts?.begin() : undefined;
     setNotice(target === "shared" ? t("status.packagingShared") : t("status.packagingProject"));
     try {
       // Every file carries the picture of the design for other programs to show (#1226); the server needs it.
@@ -28820,6 +28925,7 @@ export function LayerlingEditor({
       const elevationNow = placementElevationRef.current;
       const workplaneNow = placementWorkplaneRef.current;
       const infoNow = projectInfoRef.current;
+      const packedParts = serverParts?.packing({ attachments: attachmentsNow, notes: view ? view.notes : notesNow }, serverOpeningRef.current);
       const exportedHistory = view
         ? editorHistoryBranch(historyRef.current, view.index, historyLimit)
         : (({ entries, index }) => editorHistoryForExport(entries, index, historyLimit))(historyToStore(shapesNow));
@@ -28889,7 +28995,8 @@ export function LayerlingEditor({
       if (target === "shared" && saveSharedProject) {
         // Only the selected objects are a new design of their own as well: never over this design's server file, and
         // this design stays tied to its own (Antigravity round 31).
-        setNotice(withTrimmedNote(await saveSharedProject({ exportName: exportName.trim() || projectName, bytes, thumbnailDataUrl, detached: savingHistoryView || Boolean(partShapes) })), Boolean(trimmedNote));
+        serverTyingSceneRef.current = savingHistoryView || partShapes || serverSaveProjectRef.current === projectId ? null : projectSceneFingerprint(shapesNow, notesNow) + attachmentsFingerprint(attachmentsNow);
+        setNotice(withTrimmedNote(await saveSharedProject({ exportName: exportName.trim() || projectName, bytes, thumbnailDataUrl, detached: savingHistoryView || Boolean(partShapes), packed: packedParts })), Boolean(trimmedNote));
       } else if (fileHandle) {
         // The file as it is on the disk stays as a backup before it is written over; a backup that fails does not
         // stop the save.
@@ -28951,6 +29058,7 @@ export function LayerlingEditor({
       }
       setTopPanel(null);
     } catch (error) {
+      serverTyingSceneRef.current = null;
       if (fileHandle && pickedNewFile) await dropEmptyFile(fileHandle);
       // It stays until it is read: nothing was saved. Where only the file was the trouble, a download still works.
       setNotice(error instanceof Error ? localizedError(error.message) : t("status.saveProjectFailed"), true, writeFailed ? {
@@ -28958,6 +29066,7 @@ export function LayerlingEditor({
         run: () => void exportLylDesignRef.current(exportName, historyLimit, "download", Boolean(partIds)),
       } : null);
     } finally {
+      saveEnded?.();
       setLylExporting(false);
     }
   }, [placementElevation, placementWorkplane, projectCreatedAt, projectName, lylExporting, snapGrid]);
@@ -29244,7 +29353,7 @@ export function LayerlingEditor({
         { name: BUG_REPORT_FILE, bytes: new TextEncoder().encode(text) },
       ]);
       const buffer = zip.buffer.slice(zip.byteOffset, zip.byteOffset + zip.byteLength) as ArrayBuffer;
-      await downloadBlobFile(projectExportFileName(`${projectName}-${t("bugReport.fileSuffix")}`, "zip"), new Blob([buffer], { type: "application/zip" }));
+      await downloadBlobFile(projectExportFileName(exportNameWithAddition(projectName, `-${t("bugReport.fileSuffix")}`), "zip"), new Blob([buffer], { type: "application/zip" }));
       setNotice(historyTrimmed ? `${t("status.bugReportSaved")} ${t("status.savedWithLessHistory", { kept: historyTrimmed.kept, total: historyTrimmed.total })}` : t("status.bugReportSaved"), true);
     } catch (error) {
       setNotice(error instanceof Error ? localizedError(error.message) : t("status.saveProjectFailed"));
@@ -29264,10 +29373,16 @@ export function LayerlingEditor({
   const SERVER_SAVE_IDLE_MS = 5000;
   /** So bald wird es wieder versucht, wenn der Weg gerade belegt war. */
   const SERVER_SAVE_BUSY_MS = 900;
+  /** So lange wartet ein Speichern auf das Bild der Ansicht. */
+  const SERVER_SAVE_PICTURE_MS = 5000;
   const serverSaveTimerRef = useRef<number | null>(null);
   const serverSavePendingRef = useRef(false);
   const serverSaveRunningRef = useRef(false);
   const serverSaveStoppedRef = useRef(false);
+  /** The state from the server file this editor stands on; a save packed on an older one is refused. */
+  const serverOpeningRef = useRef<ServerOpening | null>(null);
+  /** What the save by hand on its way to the server packed, the design as this automatic save compares it, until it is read below. */
+  const serverTyingSceneRef = useRef<string | null>(null);
   /** How many saves to the server failed in a row: each waits twice as long as the one before (serverSaveRetryDelay). */
   const serverSaveFailuresRef = useRef(0);
   const serverSaveProjectRef = useRef<string | null>(null);
@@ -29305,22 +29420,29 @@ export function LayerlingEditor({
   const saveToServerNow = useCallback(async () => {
     const saveSharedProject = parentCallbacksRef.current.onSaveSharedProject;
     if (!serverFileName || !saveSharedProject) return;
-    if (serverSaveStoppedRef.current || !serverSavePendingRef.current) return;
     const editorGone = serverSaveEditorGoneRef.current;
-    // Nobody drags in an editor that is gone; a hold left over there must not keep this asking for ever.
-    if (serverSaveRunningRef.current || (projectInteractionActiveRef.current && !editorGone)) {
-      scheduleServerSaveRetry(SERVER_SAVE_BUSY_MS);
-      return;
-    }
+    const may = serverParts?.mayGo({
+      owed: serverSavePendingRef.current,
+      stopped: serverSaveStoppedRef.current,
+      opening: serverOpeningRef.current,
+      running: serverSaveRunningRef.current,
+      held: projectInteractionActiveRef.current,
+      gone: editorGone,
+    }) ?? "no";
+    if (may === "later") scheduleServerSaveRetry(SERVER_SAVE_BUSY_MS);
+    if (may !== "now") return;
     const sourceProjectId = projectInfoRef.current.projectId;
     serverSaveRunningRef.current = true;
+    const saveEnded = serverParts?.begin();
     serverSavePendingRef.current = false;
     try {
       // Once the editor is gone the view on screen is another design's, and its picture went to the server as this
       // design's. Only the picture taken on the way out is this design's own then.
-      const captured = editorGone
-        ? await (serverSaveLeavingPictureRef.current ?? Promise.resolve(""))
-        : await (window.layerlingCaptureCanvasAsync?.() ?? Promise.resolve(""));
+      const captured = await Promise.race([
+        (editorGone ? serverSaveLeavingPictureRef.current : window.layerlingCaptureCanvasAsync?.()) ?? "",
+        // In a window in the background the picture may never come, and whoever waits for this save would wait with it.
+        new Promise<string>((resolve) => { window.setTimeout(() => resolve(""), SERVER_SAVE_PICTURE_MS); }),
+      ]);
       if (projectInfoRef.current.projectId !== sourceProjectId) return;
       const ownProjectId = sourceProjectId;
       if (isDesignPreview(captured)) ownPreviewRef.current = { projectId: ownProjectId, picture: captured };
@@ -29345,6 +29467,7 @@ export function LayerlingEditor({
       const elevationNow = placementElevationRef.current;
       const workplaneNow = placementWorkplaneRef.current;
       const infoNow = projectInfoRef.current;
+      const packed = serverParts?.packing({ attachments: attachmentsNow, notes: notesNow }, serverOpeningRef.current);
       const exportedHistory = historyToStore(shapesNow);
       // Too big with the whole history, or out of memory packing it: the newest steps that fit go to the server,
       // as into the browser's copy and a saved file. Without this such a design was packed whole every five
@@ -29368,7 +29491,7 @@ export function LayerlingEditor({
         sketchPlacementWorkplane: workplaneNow,
       }), async (bytes) => {
         if (projectInfoRef.current.projectId !== sourceProjectId) return;
-        await saveSharedProject({ exportName: infoNow.projectName, bytes, thumbnailDataUrl, targetFileName: serverFileName });
+        await saveSharedProject({ exportName: infoNow.projectName, bytes, thumbnailDataUrl, targetFileName: serverFileName, packed });
       });
       if (projectInfoRef.current.projectId !== sourceProjectId) return;
       serverSaveFailuresRef.current = 0;
@@ -29380,7 +29503,11 @@ export function LayerlingEditor({
       if (conflict) {
         // Somebody else changed the file. Carrying on would overwrite their work.
         serverSaveStoppedRef.current = true;
+        serverSavePendingRef.current = true;
         setNotice(t("status.serverSaveStopped"), true);
+      } else if ((error as Error & { outdated?: boolean }).outdated) {
+        // Opened from the server again while this was packed: taking that state over has decided what is still to send.
+        if (serverParts?.waiting() || serverParts?.full) serverSavePendingRef.current = true;
       } else {
         // A hiccup on the way, not a decision: keep the change pending and say
         // plainly what the server answered instead of falling silent.
@@ -29393,6 +29520,7 @@ export function LayerlingEditor({
       }
     } finally {
       serverSaveRunningRef.current = false;
+      saveEnded?.();
     }
   }, [placementElevation, placementWorkplane, projectCreatedAt, projectName, scheduleServerSaveRetry, serverFileName, snapGrid]);
 
@@ -29400,7 +29528,11 @@ export function LayerlingEditor({
   saveToServerRef.current = saveToServerNow;
 
   useEffect(() => {
-    if (!serverFileName) return;
+    if (!serverFileName) {
+      // Taken into the browser: nothing is owed to a file any more.
+      serverSavePendingRef.current = false;
+      return;
+    }
     // Mid-drag the whole design is not written out for its fingerprint each frame (Antigravity round 29), and a drag
     // undone with Esc then counts as no change at all. The end of the drag runs this again.
     if (projectInteractionActive) return;
@@ -29414,11 +29546,16 @@ export function LayerlingEditor({
       serverSaveProjectRef.current = projectId ?? null;
       serverSaveStoppedRef.current = false;
       serverSavePendingRef.current = false;
-      // Nur ersatzweise: Hat das Laden schon einen Stand hinterlassen, gilt der.
-      if (serverSavedFingerprintRef.current?.projectId !== (projectId ?? null)) {
-        serverSavedFingerprintRef.current = { projectId: projectId ?? null, fingerprint };
+      if (serverTyingSceneRef.current === null) {
+        // Nur ersatzweise: Hat das Laden schon einen Stand hinterlassen, gilt der.
+        if (serverSavedFingerprintRef.current?.projectId !== (projectId ?? null)) {
+          serverSavedFingerprintRef.current = { projectId: projectId ?? null, fingerprint };
+        }
+        return;
       }
-      return;
+      // Tied to its file by a save of this editor: what was changed since that one was packed is still to send.
+      serverSavedFingerprintRef.current = { projectId: projectId ?? null, fingerprint: serverTyingSceneRef.current };
+      serverTyingSceneRef.current = null;
     }
     if (fingerprint === serverSavedFingerprintRef.current?.fingerprint) return;
     serverSavedFingerprintRef.current = { projectId: projectId ?? null, fingerprint };
@@ -29431,6 +29568,15 @@ export function LayerlingEditor({
       void saveToServerRef.current();
     }, SERVER_SAVE_IDLE_MS);
   }, [notes, projectAttachments, projectId, projectInteractionActive, serverFileName, shapes]);
+
+  // The start page reads the server file only once a change made here is in it, if that can go now: not after a failure.
+  useEffect(() => {
+    if (!serverParts) return;
+    serverParts.sendOwed = () => (serverSaveFailuresRef.current === 0 ? saveToServerRef.current() : undefined);
+    return () => {
+      serverParts.sendOwed = null;
+    };
+  }, [serverParts]);
 
   // Leaving the editor is the other moment worth saving at. The upload itself
   // lives in the page above, so it survives this component going away.

@@ -136,6 +136,8 @@ Kaikki kyltin asetukset ovat asetusten yläreunassa olevassa kortissa {{ui:nameT
 
 ![Nimikyltti käännettynä ympäri: kortin Taustapuoli-näkymä puhelinnumeron ja sähköpostiosoitteen kanssa, ja teksti upotettuna alapuolelle.](shot:name-tag-back)
 
+![Nimikyltti ylösalaisin käännettynä: kaapelin kouru kulkee alapinnan koko pituudelta; kytkin Kaapelikouru ja kaapelin halkaisija ovat oikealla olevassa kortissa.](shot:name-tag-cable)
+
 Jokainen muutos näkyy heti. Kyltti on nippu: se liikkuu yhtenä kokonaisuutena, ja jokainen kerros pysyy omana kappaleenaan omassa värissään juuri niin kuin viipalointiohjelma vaatii ne moniväritulostusta varten. Jos haluat pyöristää tai viistää yhden kerroksen särmät, napsauta {{ui:group.editBundle}} ja valitse kerros, katso [Särmien viimeistely ja kappaleiden kovertaminen ontoksi](chapter:edges-and-hollowing).
 
 ### Monta nimikylttiä kerralla

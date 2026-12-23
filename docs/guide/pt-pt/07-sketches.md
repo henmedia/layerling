@@ -128,7 +128,7 @@ Arrasta as setas curvas para além dos cantos para rodar toda a seleção em tor
 => O valor sobre o ponteiro mostra o ângulo; com [[Shift]] premida, move-se em passos de 15°.
 => Enquanto rodas, aparece um anel: com o ponteiro dentro dele, a rotação encaixa de 22,5° em 22,5°; fora dele, avança em graus inteiros, seja qual for a grelha.
 [[R]] roda todo um contorno fechado em 45° a cada toque.
-Gira a roda do rato enquanto seguras um controlo para tornar a seleção um passo maior ou mais pequena, ou rodá-la um passo mais.
+Gira a roda do rato enquanto seguras um controlo para tornar a seleção um passo maior ou mais pequena, ou rodá-la um passo mais. Ao rodar a seleção, cada clique da roda vale 0,1°, ou 0,01° com [[Ctrl]], por isso também consegues frações de grau.
 :::
 
 ::: A barra acima do esboço

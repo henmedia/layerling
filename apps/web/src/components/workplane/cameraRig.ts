@@ -382,6 +382,7 @@ export function resetCamera(state: CameraRig) {
 }
 
 export type PresentationCameraSnapshot = {
+  /** Half the flat view's height; null for the normal view. */
   halfHeight: number | null;
   position: THREE.Vector3;
   up: THREE.Vector3;
@@ -389,6 +390,18 @@ export type PresentationCameraSnapshot = {
   zoom: number;
   reach: THREE.Box3 | null;
 };
+
+/** The camera as it stands, to be brought back with `restorePresentationCamera`. */
+export function presentationCameraOf(state: CameraRig): PresentationCameraSnapshot {
+  return {
+    halfHeight: orthoHalfHeight(state.camera),
+    position: state.camera.position.clone(),
+    up: state.camera.up.clone(),
+    target: state.controls.target.clone(),
+    zoom: state.camera.zoom,
+    reach: state.focusReach?.clone() ?? null,
+  };
+}
 
 /**
  * Brings the camera back to where it stood before presentation mode (#2974): flushes any

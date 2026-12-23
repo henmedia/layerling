@@ -94,6 +94,12 @@ export function directionIsOwnShapeAxis(shape: ShapeRotation, direction: { x: nu
     .some((axis) => Math.abs(axis.applyQuaternion(quaternion).dot(wanted)) > 1 - 1e-6);
 }
 
+/** The angle shown while turning: as many decimals as the finest wheel notch needs, none that say nothing (#3012). */
+export function turnReadout(degrees: number, decimals = 2) {
+  const rounded = Number(degrees.toFixed(decimals));
+  return `${rounded === 0 ? 0 : rounded}°`;
+}
+
 /** An angle in degrees between -180 and 180. */
 export function signedDegrees(value: number) {
   const wrapped = ((value % 360) + 360) % 360;

@@ -214,6 +214,8 @@ Para un grabado, activa {{ui:inspector.wrapInward}}: el grosor se mete entonces 
 
 Se pueden envolver varias formas juntas, como las capas de color de una litofanía o las letras de un letrero: selecciónalas todas y abre {{ui:inspector.wrapCylinder}}. Giran alrededor de un eje común, y cada una conserva su color, su lugar y su distancia a la pared. Deshacer las deja todas planas otra vez. Un conjunto hay que desagruparlo antes.
 
+![Un corazón, una estrella y un hexágono envueltos juntos: quedan uno al lado del otro en la pared de un mismo cilindro, cada forma con su color.](shot:wrap-together)
+
 Mientras la tarjeta está abierta, un cilindro azul transparente muestra el diámetro y dónde quedará la forma, detrás de ella. Sigue el deslizador y los interruptores. Es solo una ayuda visual y nunca forma parte del modelo.
 
 Una forma ya envuelta es una malla del resultado y no se puede volver a envolver: deshaz el envoltorio o vuelve a envolver el original plano con otro diámetro.
@@ -489,13 +491,15 @@ Encaja en los tetones de las piezas de construcción que ya tienes.
 - {{ui:brick.commonSize}} elige de inmediato un tamaño habitual. {{ui:brick.length}} y {{ui:brick.width}} cuentan espigas, {{ui:brick.plates}} cuenta placas: 1 es una placa, 3 un bloque. La línea de debajo da el tamaño en mm y, en un inclinado, su ángulo.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} da una placa lisa, {{ui:brick.studs.center}} una placa desplazada. {{ui:brick.hollow}} pone los tubos que agarran las espigas de abajo; desactivado, la parte inferior es maciza como en una placa base.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} duplica todo, {{ui:brick.scale.mini}} lo reduce a la mitad.
-- {{ui:brick.play}} ajusta el encaje a tu impresora: imprime primero un bloque de 2 × 2 y pruébalo en bloques que tengas. Si queda muy apretado, súbelo 0,05; si queda muy flojo, bájalo.
+- {{ui:brick.play}} ajusta el encaje a tu impresora: imprime primero un bloque de 2 × 2 y pruébalo en bloques que tengas. Si queda muy apretado, súbelo 0,05; si queda muy flojo, bájalo. {{ui:brick.playForAll}}: {{ui:brick.playForAllHint}}
 
 El recuadro sigue los ajustes. Arrastrar el recuadro o escribir un tamaño toma las espigas y placas enteras más cercanas, así la pieza nunca se estira y sigue encajando en otros bloques. Imprime los bloques con las espigas hacia arriba y sin soportes.
 
 ## Flecha
 
 {{ui:shape.arrow}} es una flecha plana que señala una dirección, por ejemplo hacia dónde gira un mando. Colócala sobre una cara y ponla en relieve o hundida como cualquier forma.
+
+![Una flecha recta y una curva. La curva está seleccionada y sus ajustes aparecen a la derecha.](shot:arrow-shape)
 
 - Una flecha recta apunta a lo largo de su longitud; {{ui:prop.arrowHeadWidth}} es su ancho. Una curva gira en sentido horario alrededor de un círculo: {{ui:prop.diameter}} es el borde exterior de la punta y {{ui:prop.arrowAngle}} indica cuánto recorre.
 - {{ui:prop.arrowShaft}} y {{ui:prop.arrowHead}} definen su forma, {{ui:prop.arrowDouble}} añade una segunda punta y {{ui:prop.arrowReverse}} invierte el sentido de una flecha curva.

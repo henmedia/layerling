@@ -214,6 +214,8 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 可以同时包裹多个形状，例如浮雕透光画的各个颜色层或招牌上的字母：全部选中，然后打开 {{ui:inspector.wrapCylinder}}。它们围绕同一轴线，每个形状都保留颜色、位置以及与壁面的距离。撤销会让它们全部恢复平放。捆绑需要先取消组合。
 
+![一起包裹的心形、星形和六边形：它们并排立在同一个圆柱体的壁面上，各自保留颜色。](shot:wrap-together)
+
 卡片打开时，一个透明的蓝色圆柱会显示直径，以及形状将站立的位置（在形状后面）。它跟随滑块和开关变化。它只是视觉辅助，绝不会成为模型的一部分。
 
 已经包裹过的形状是包裹后物体的网格，不能再次包裹：撤销包裹，或者用另一个直径再次包裹原来的平面形状。
@@ -489,13 +491,15 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 - {{ui:brick.commonSize}} 立即选择常用尺寸。{{ui:brick.length}} 和 {{ui:brick.width}} 数凸点，{{ui:brick.plates}} 数薄板：1 是薄板，3 是砖。下面一行给出以 mm 为单位的尺寸，斜坡还给出其角度。
 - {{ui:brick.studs}}：{{ui:brick.studs.none}} 得到光面板，{{ui:brick.studs.center}} 得到错位板。{{ui:brick.hollow}} 生成抓住下方凸点的圆管；关闭后底面是实心的，和底板一样。
 - {{ui:brick.scale}}：{{ui:brick.scale.large}} 把一切放大一倍，{{ui:brick.scale.mini}} 缩小一半。
-- {{ui:brick.play}} 让配合适应你的打印机：先打印一块 2 × 2 的砖，在你已有的积木上试一试。太紧就增加 0.05，太松就减小。
+- {{ui:brick.play}} 让配合适应你的打印机：先打印一块 2 × 2 的砖，在你已有的积木上试一试。太紧就增加 0.05，太松就减小。{{ui:brick.playForAll}}：{{ui:brick.playForAllHint}}
 
 外框跟随设置。拖动外框或输入尺寸会取最接近的整颗凸点和整层薄板，因此零件永远不会被拉伸，依然适配其他积木。打印时凸点朝上，无需支撑。
 
 ## 箭头
 
 {{ui:shape.arrow}}是一个扁平的箭头，用来指示方向，例如旋钮朝哪边转。把它放在面上，像其他形状一样做成凸起或凹陷即可。
+
+![一个直线箭头和一个弧形箭头。弧形箭头处于选中状态，右侧是它的设置。](shot:arrow-shape)
 
 - 直线箭头沿长度方向指向，{{ui:prop.arrowHeadWidth}}是它的宽度。弧形箭头沿圆周顺时针走向：{{ui:prop.diameter}}是箭头尖端部分的外缘，{{ui:prop.arrowAngle}}决定它绕多远。
 - {{ui:prop.arrowShaft}}和{{ui:prop.arrowHead}}决定外形，{{ui:prop.arrowDouble}}增加第二个箭头，{{ui:prop.arrowReverse}}反转弧形箭头的方向。

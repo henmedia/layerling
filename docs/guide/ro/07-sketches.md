@@ -128,7 +128,7 @@ Trage săgețile curbe din afara colțurilor ca să rotești întreaga selecție
 => Numărul de deasupra cursorului arată unghiul; cu [[Shift]] apăsat, se mișcă în pași de 15°.
 => În timp ce rotești, apare un inel: cu cursorul în interiorul lui, rotirea se fixează la 22,5°, în afara lui merge în grade întregi, indiferent de grilă.
 [[R]] rotește un contur închis întreg cu 45° la fiecare apăsare.
-Rotește rotița mouse-ului în timp ce ții un mâner ca să faci selecția cu un pas mai mare sau mai mică ori s-o rotești cu un pas în plus.
+Rotește rotița mouse-ului în timp ce ții un mâner ca să faci selecția cu un pas mai mare sau mai mică ori s-o rotești cu un pas în plus. La rotire, o treaptă înseamnă 0,1°, sau 0,01° cu [[Ctrl]], așa că merg și fracțiuni de grad.
 :::
 
 ::: Bara de deasupra schiței

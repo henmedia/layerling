@@ -214,6 +214,8 @@ Should the shape go exactly once around, as a ring or a band? Switch on {{ui:ins
 
 Several shapes can be wrapped together, such as the colour layers of a lithophane or the letters of a sign: select them all and open {{ui:inspector.wrapCylinder}}. They go around one shared axis, and each keeps its colour, its place and its distance from the wall. Undo lays all of them flat again. Ungroup a bundle first.
 
+![A heart, a star and a hexagon, wrapped together: they stand side by side on the wall of one cylinder, each in its own colour.](shot:wrap-together)
+
 While this card is open, a see-through blue cylinder shows the diameter and where the shape will stand, behind the shape. It follows the slider and the switches. It is only a help for the eye and never part of the model.
 
 A shape that is wrapped already is a mesh of the wrapped thing and cannot be wrapped again: undo the wrapping, or wrap the flat original once more with another diameter.
@@ -488,13 +490,15 @@ Fits the studs of toy bricks you already have.
 - {{ui:brick.commonSize}} picks a usual size at once. {{ui:brick.length}} and {{ui:brick.width}} count studs, {{ui:brick.plates}} counts plates: 1 is a plate, 3 a brick. The line under it gives the size in mm and, for a slope, its angle.
 - {{ui:brick.studs}}: {{ui:brick.studs.none}} makes a tile, {{ui:brick.studs.center}} a jumper plate. {{ui:brick.hollow}} gives the tubes that grip the studs below; switched off, the underside is solid as on a baseplate.
 - {{ui:brick.scale}}: {{ui:brick.scale.large}} doubles everything, {{ui:brick.scale.mini}} halves it.
-- {{ui:brick.play}} adjusts the fit to your printer: print a 2 × 2 brick first and try it on bricks you have. Too tight, raise it by 0.05; too loose, lower it.
+- {{ui:brick.play}} adjusts the fit to your printer: print a 2 × 2 brick first and try it on bricks you have. Too tight, raise it by 0.05; too loose, lower it. {{ui:brick.playForAll}} puts the value you found on every brick in the design and starts new bricks with it, in new designs too. Locked bricks and bricks in groups keep theirs.
 
 The box follows the settings. Dragging the box or typing a size takes the nearest whole studs and plates, so the part is never stretched and still fits other bricks. Print bricks with the studs up, without supports.
 
 ## Arrow
 
 {{ui:shape.arrow}} is a flat arrow for showing a direction, such as which way a knob turns. Lay it on a face and raise or sink it like any shape.
+
+![A straight arrow and a curved one. The curved arrow is selected, its settings stand on the right.](shot:arrow-shape)
 
 - A straight arrow points along its length; {{ui:prop.arrowHeadWidth}} is its width. A curved one runs clockwise round a circle: {{ui:prop.diameter}} is the outer edge of its head, {{ui:prop.arrowAngle}} how far round it goes.
 - {{ui:prop.arrowShaft}} and {{ui:prop.arrowHead}} set the shape of the arrow, {{ui:prop.arrowDouble}} adds a second head and {{ui:prop.arrowReverse}} turns a curved arrow the other way.

@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { expectEveryLanguage } from "./everyLanguage.fixtures";
 // @ts-expect-error the guide build is a plain .mjs module
 import { GUIDE_LANGUAGES } from "../../scripts/build-guide.mjs";
 
@@ -69,6 +70,7 @@ const OLD_FALSE_DENIALS: Partial<Record<string, RegExp>> = {
 
 describe("audit gp24-15: chapter 4 snapping documents lift arrow and height handles in all 27 languages", () => {
   it("replaces the outdated denial with height-snapping details at the same heading as English", () => {
+    expectEveryLanguage("OLD_FALSE_DENIALS", OLD_FALSE_DENIALS);
     const en04 = readChapter04("en").text;
     const enLines = en04.split("\n");
     const enLevels = headingLevels(en04);
@@ -87,7 +89,6 @@ describe("audit gp24-15: chapter 4 snapping documents lift arrow and height hand
 
       const line = lines[idx];
       const oldPattern = OLD_FALSE_DENIALS[language];
-      expect(oldPattern, `${language}: denial pattern`).toBeDefined();
       expect(line, `${language}/${file}: no outdated denial`).not.toMatch(oldPattern!);
       expect(line, `${language}/${file}: names inspector.snapHighlight`).toContain("{{ui:inspector.snapHighlight}}");
       expect(line, `${language}/${file}: names inspector.keepProportions`).toContain("{{ui:inspector.keepProportions}}");
