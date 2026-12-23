@@ -95,5 +95,22 @@
       "de": "Ganz nah herangezoomt standen die Maßlinien eines ausgewählten Teils leicht schräg, als wäre es gedreht. Jetzt laufen sie auch ganz nah an seinen Kanten entlang.",
       "da": "Når du zoomede helt tæt på, stod mållinjerne på en valgt del lidt skævt, som om delen var drejet. Nu følger de også dens kanter helt tæt på."
     }
+  },
+  {
+    "topic": {
+      "en": "Turning",
+      "de": "Drehen",
+      "da": "Drejning"
+    },
+    "title": {
+      "en": "Turn by a fraction of a degree",
+      "de": "Um Bruchteile eines Grads drehen",
+      "da": "Drej med brøkdele af en grad"
+    },
+    "body": {
+      "en": "A turn of less than half a degree used to jump back to 0. Now it stays, so a part can be lined up exactly.\n\nHold the turn arrow and turn the mouse wheel: 0.1° a notch, 0.01° with Ctrl. Or type the angle in the settings of the shape.",
+      "de": "Eine Drehung um weniger als ein halbes Grad sprang bisher auf 0 zurück. Jetzt bleibt sie stehen, so lässt sich ein Teil genau ausrichten.\n\nHalte den Drehpfeil fest und dreh am Mausrad: 0,1° je Raste, mit Strg 0,01°. Oder tippe den Winkel in den Einstellungen der Form ein.",
+      "da": "En drejning på under en halv grad sprang før tilbage til 0. Nu bliver den stående, så en del kan rettes helt præcist ind.\n\nHold fast i drejepilen, og drej musehjulet: 0,1° pr. hak, 0,01° med Ctrl. Eller skriv vinklen i formens indstillinger."
+    }
   }
 ]

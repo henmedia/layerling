@@ -128,7 +128,7 @@ Tirez les flèches courbes au-delà des coins pour faire pivoter toute la sélec
 => Le chiffre au-dessus du pointeur indique l'angle ; avec [[Shift]] maintenue, la rotation se fait par pas de 15°.
 => Pendant la rotation, un anneau apparaît : avec le pointeur à l'intérieur, la rotation s'accroche à 22,5° ; à l'extérieur, elle avance par degrés entiers, quelle que soit la grille.
 [[R]] fait pivoter un contour fermé entier de 45° à chaque pression.
-Tournez la molette en tenant une poignée pour agrandir ou réduire la sélection d'un pas, ou la faire tourner d'un pas de plus.
+Tournez la molette en tenant une poignée pour agrandir ou réduire la sélection d'un pas, ou la faire tourner d'un pas de plus. En rotation, un cran vaut 0,1°, ou 0,01° avec [[Ctrl]] : les fractions de degré sont donc possibles aussi.
 :::
 
 ::: La barre au-dessus de l'esquisse

@@ -2918,6 +2918,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "shortcuts.splitCancel": "Stop valg af sted; trykket igen: forlad Del uden at dele",
   "shortcuts.resizeHandle": "Når du trækker i et størrelseshåndtag: Shift bevarer proportionerne, Alt ændrer størrelsen om midten",
   "shortcuts.rotateRingSteps": "Når du trækker på rotationscirklen: trin på 11,25° i stedet for 22,5°; uden for cirklen: trin på 45° i stedet for 1°",
+  "shortcuts.rotateWheel": "Mens du holder en drejepil: drej 0,1° videre pr. hak, med Ctrl 0,01°",
   "shortcuts.cruiseModifiers": "Når du bærer en form hen på en flade: Shift sænker den ned i fladen, Alt lader en ny form være fri af fladens midte",
   "shortcuts.frameReverse": "Holdt nede, mens du trækker en markeringsramme: den vælger kun det, der ligger helt inde i den, i stedet for alt, den rører ved, eller omvendt",
   "shortcuts.edgeFaceAdd": "Vælg en flade: føj den klikkede flades kanter til markeringen, eller tag dem ud igen",

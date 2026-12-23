@@ -128,7 +128,7 @@ Drag the curved arrows beyond the corners to turn the whole selection about its 
 => The figure over the pointer shows the angle; with [[Shift]] held it moves in steps of 15°.
 => While you turn, a ring appears: with the pointer inside it the turn snaps to 22.5°, outside it goes in whole degrees, whatever the grid.
 [[R]] turns a whole closed outline by 45° at each press.
-Turn the mouse wheel while you hold a handle to make the selection a step larger or smaller, or to turn it a step further.
+Turn the mouse wheel while you hold a handle to make the selection a step larger or smaller, or to turn it a step further. When turning, a notch is 0.1°, or 0.01° with [[Ctrl]], so fractions of a degree work too.
 :::
 
 ::: The bar above the sketch

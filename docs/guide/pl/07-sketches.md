@@ -128,7 +128,7 @@ Przeciągnij zakrzywione strzałki przy narożnikach, aby obrócić całe zaznac
 => Liczba nad wskaźnikiem pokazuje kąt, a z wciśniętym [[Shift]] obrót idzie co 15°.
 => Podczas obracania pojawia się pierścień: ze wskaźnikiem wewnątrz obrót przyciąga się co 22,5°, na zewnątrz idzie o pełne stopnie, niezależnie od siatki.
 [[R]] obraca cały zamknięty kontur o 45° przy każdym naciśnięciu.
-Obracaj kółkiem myszy, trzymając uchwyt, aby powiększyć lub zmniejszyć zaznaczenie o krok albo obrócić je o krok dalej.
+Obracaj kółkiem myszy, trzymając uchwyt, aby powiększyć lub zmniejszyć zaznaczenie o krok albo obrócić je o krok dalej. Przy obracaniu jeden ząbek to 0,1°, a z [[Ctrl]] 0,01°, więc możliwe są też ułamki stopnia.
 :::
 
 ::: Pasek nad szkicem

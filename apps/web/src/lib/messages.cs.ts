@@ -2322,6 +2322,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "shortcuts.splitCancel": "Ukončit výběr místa; při dalším stisku opustit Rozdělit bez rozdělení",
   "shortcuts.resizeHandle": "Při tažení úchytu velikosti: Shift zachová poměry, Alt mění velikost kolem středu",
   "shortcuts.rotateRingSteps": "Při tažení po otočném kruhu: kroky po 11,25° místo 22,5°; při tažení mimo něj: kroky po 45° místo 1°",
+  "shortcuts.rotateWheel": "Při držení otočné šipky: otočit o dalších 0,1° na zářez, s Ctrl o 0,01°",
   "shortcuts.cruiseModifiers": "Při přenášení tvaru na plochu: Shift jej zapustí do plochy, Alt nenechá nový tvar přichytit ke středu plochy",
   "shortcuts.frameReverse": "Podržet při tažení rámečku výběru: vybere jen to, co leží celé uvnitř, místo všeho, čeho se dotkne, nebo naopak",
   "shortcuts.edgeFaceAdd": "Výběr plochy: přidat hrany kliknuté plochy do výběru nebo je z něj odebrat",

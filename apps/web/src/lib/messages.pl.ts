@@ -2084,6 +2084,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shortcuts.splitCancel": "Zakończ wybieranie miejsca; naciśnięty ponownie: wyjdź z Podziel bez dzielenia",
   "shortcuts.resizeHandle": "Przy przeciąganiu uchwytu rozmiaru: Shift zachowuje proporcje, Alt zmienia rozmiar wokół środka",
   "shortcuts.rotateRingSteps": "Przy przeciąganiu po okręgu obrotu: kroki co 11,25° zamiast 22,5°; poza okręgiem: kroki co 45° zamiast 1°",
+  "shortcuts.rotateWheel": "Podczas trzymania strzałki obrotu: obrót o kolejne 0,1° na ząbek, z Ctrl o 0,01°",
   "shortcuts.cruiseModifiers": "Przy przenoszeniu kształtu na ścianę: Shift zagłębia go w ścianie, Alt nie pozwala nowemu kształtowi przyciągnąć się do środka ściany",
   "shortcuts.frameReverse": "Przytrzymany podczas przeciągania ramki zaznaczenia: zaznacza tylko to, co leży w niej w całości, zamiast wszystkiego, czego dotyka, albo odwrotnie",
   "shortcuts.edgeFaceAdd": "Wybór ściany: dodaj krawędzie klikniętej ściany do zaznaczenia albo je z niego usuń",

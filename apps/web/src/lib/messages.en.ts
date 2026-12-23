@@ -2056,6 +2056,7 @@ export const MESSAGES_EN = {
   "shortcuts.splitCancel": "Stop picking the place; pressed again, leave Split without splitting",
   "shortcuts.resizeHandle": "Dragging a size handle: Shift keeps the proportions, Alt resizes about the middle",
   "shortcuts.rotateRingSteps": "Dragging on the rotation circle: steps of 11.25° instead of 22.5°; dragging outside it: steps of 45° instead of 1°",
+  "shortcuts.rotateWheel": "While holding a turn arrow: turn on by 0.1° a notch, with Ctrl by 0.01°",
   "shortcuts.cruiseModifiers": "Carrying a shape onto a face: Shift sinks it into the face, Alt keeps a new shape from snapping to the middle of the face",
   "shortcuts.frameReverse": "Hold while dragging a selection frame: it takes only what lies completely inside it instead of all it touches, or the other way round",
   "shortcuts.edgeFaceAdd": "Pick a face: add the edges of the clicked face to the selection or take them out",

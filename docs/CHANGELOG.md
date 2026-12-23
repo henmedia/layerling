@@ -30,6 +30,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### View and interface
 
+- **Turning by a fraction of a degree works (Discussion #3012, thelarsensmandk-creator):** A shape turned by less than half a degree went back to 0°, whether the angle was typed or the turn arrow was held and the mouse wheel turned (0.1° a notch, 0.01° with Ctrl). Every angle from 0.05° is kept now. While turning, the angle is shown to the hundredth, in a sketch to the thousandth, where it was rounded to a tenth. The guide and the shortcut list name the wheel while turning, which was only mentioned in passing in the chapter on sketches.
+
 - **Flush faces: the hatching looks the same with everything selected (Discussion #2406, uggyuggy):** The width of the stripes followed the distance between all the hatched spots, so with **Ctrl+A** in a larger design only two or three coarse stripes were left on a small face. Now it follows the size of each spot.
 
 - **Sketch: the bar over a selection fits into small windows:** With a whole sketch selected, the bar with Fillet, Chamfer, Mirror and the position ran out of the window on both sides, on a tablet for example, and its icons shrank to dots. It now goes on in a second row and the icons keep their size. On a phone it shows the icons alone.

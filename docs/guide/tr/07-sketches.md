@@ -128,7 +128,7 @@ Seçimin tamamını kendi merkezi etrafında döndürmek için köşelerin ötes
 => İşaretçinin üzerindeki sayı açıyı gösterir; [[Shift]] basılı tutulduğunda 15° adımlarla döner.
 => Döndürürken bir halka görünür: işaretçi halkanın içindeyken dönüş 22,5° adımlara oturur, dışındayken ızgaradan bağımsız olarak tam derecelerle ilerler.
 [[R]] tuşu her basışta kapalı bir dış hattın tamamını 45° döndürür.
-Bir tutamağı tutarken fare tekerleğini çevirerek seçimi bir adım büyütün veya küçültün ya da bir adım daha döndürün.
+Bir tutamağı tutarken fare tekerleğini çevirerek seçimi bir adım büyütün veya küçültün ya da bir adım daha döndürün. Döndürürken bir tık 0,1°, [[Ctrl]] ile 0,01° eder; böylece derecenin kesirleri de ayarlanabilir.
 :::
 
 ::: Çizimin üstündeki çubuk

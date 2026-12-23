@@ -2044,6 +2044,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "shortcuts.splitCancel": "Avslutt valg av sted; trykket igjen forlater Del uten å dele",
   "shortcuts.resizeHandle": "Når du drar i et størrelseshåndtak: Shift beholder proporsjonene, Alt endrer størrelsen rundt midten",
   "shortcuts.rotateRingSteps": "Når du drar på rotasjonssirkelen: trinn på 11,25° i stedet for 22,5°; utenfor sirkelen: trinn på 45° i stedet for 1°",
+  "shortcuts.rotateWheel": "Mens du holder en rotasjonspil: roter 0,1° videre per hakk, med Ctrl 0,01°",
   "shortcuts.cruiseModifiers": "Når du bærer en form til en flate: Shift senker den ned i flaten, Alt hindrer en ny form i å feste seg til midten av flaten",
   "shortcuts.frameReverse": "Holdt nede mens du drar en utvalgsramme: den velger bare det som ligger helt inni den, i stedet for alt den berører, eller omvendt",
   "shortcuts.edgeFaceAdd": "Velg en flate: legg kantene til flaten du klikker på, til i utvalget, eller ta dem ut igjen",

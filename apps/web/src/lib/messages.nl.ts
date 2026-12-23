@@ -2055,6 +2055,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "shortcuts.splitCancel": "Stoppen met plaats kiezen; nogmaals: Splitsen verlaten zonder te splitsen",
   "shortcuts.resizeHandle": "Bij het slepen aan een maatgreep: Shift houdt de verhoudingen, Alt schaalt rond het midden",
   "shortcuts.rotateRingSteps": "Bij het slepen op de draaicirkel: stappen van 11,25° in plaats van 22,5°; buiten de cirkel: stappen van 45° in plaats van 1°",
+  "shortcuts.rotateWheel": "Terwijl je een draaipijl vasthoudt: 0,1° per klik verder draaien, met Ctrl 0,01°",
   "shortcuts.cruiseModifiers": "Bij het dragen van een vorm naar een vlak: Shift verzinkt hem in het vlak, Alt laat een nieuwe vorm niet aan het midden van het vlak snappen",
   "shortcuts.frameReverse": "Ingedrukt houden bij het trekken van een selectiekader: het selecteert alleen wat er helemaal in ligt in plaats van alles wat het raakt, of omgekeerd",
   "shortcuts.edgeFaceAdd": "Vlak kiezen: de randen van het aangeklikte vlak aan de selectie toevoegen of weer weghalen",

@@ -128,7 +128,7 @@ Træk i de buede pile ved hjørnerne for at dreje hele markeringen omkring dens 
 => Tallet over markøren viser vinklen; med [[Shift]] holdt drejer den i 15°-trin.
 => Mens du drejer, vises en ring: med markøren inden for den snapper drejningen til 22,5°, uden for går den i hele grader, uanset gitteret.
 [[R]] drejer et helt lukket omrids 45° ved hvert tryk.
-Drej musehjulet, mens du holder et håndtag, for at gøre markeringen et trin større eller mindre eller dreje den et trin videre.
+Drej musehjulet, mens du holder et håndtag, for at gøre markeringen et trin større eller mindre eller dreje den et trin videre. Når du drejer markeringen, er et hak 0,1°, eller 0,01° med [[Ctrl]], så brøkdele af en grad også er mulige.
 :::
 
 ::: Bjælken over skitsen

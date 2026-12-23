@@ -2055,6 +2055,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "shortcuts.splitCancel": "Stelle wählen beenden; nochmal gedrückt: Teilen ohne Schnitt verlassen",
   "shortcuts.resizeHandle": "Beim Ziehen an einem Größengriff: Umschalt hält die Proportionen, Alt ändert die Größe um die Mitte",
   "shortcuts.rotateRingSteps": "Beim Ziehen am Drehkreis: Schritte von 11,25° statt 22,5°; außerhalb des Kreises: Schritte von 45° statt 1°",
+  "shortcuts.rotateWheel": "Beim Festhalten eines Drehpfeils: 0,1° je Raste weiterdrehen, mit Strg 0,01°",
   "shortcuts.cruiseModifiers": "Beim Tragen einer Form auf eine Fläche: Umschalt versenkt sie in der Fläche, Alt lässt eine neue Form nicht an der Flächenmitte einrasten",
   "shortcuts.frameReverse": "Beim Aufziehen eines Auswahlrahmens gehalten: Er wählt nur, was ganz darin liegt, statt alles, was er berührt, oder umgekehrt",
   "shortcuts.edgeFaceAdd": "Fläche wählen: die Kanten der angeklickten Fläche zur Auswahl hinzufügen oder wieder wegnehmen",

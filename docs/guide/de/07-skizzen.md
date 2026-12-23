@@ -128,7 +128,7 @@ An den gebogenen Pfeilen an den Ecken ziehen, um die ganze Auswahl um ihre Mitte
 => Die Zahl über dem Mauszeiger zeigt den Winkel; mit gehaltener [[Umschalt]]-Taste dreht sie in 15°-Schritten.
 => Beim Drehen erscheint ein Ring: Mit dem Zeiger darin rastet die Drehung in 22,5°-Schritten ein, außerhalb geht sie in ganzen Grad, unabhängig vom Raster.
 [[R]] dreht einen ganzen geschlossenen Umriss bei jedem Druck um 45°.
-Drehst du das Mausrad, während du einen Griff hältst, wird die Auswahl einen Schritt größer oder kleiner oder dreht sich einen Schritt weiter.
+Drehst du das Mausrad, während du einen Griff hältst, wird die Auswahl einen Schritt größer oder kleiner oder dreht sich einen Schritt weiter. Beim Drehen ist eine Raste 0,1°, mit [[Strg]] 0,01°, so gehen auch Bruchteile eines Grads.
 :::
 
 ::: Die Leiste über der Skizze

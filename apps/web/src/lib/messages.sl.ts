@@ -1781,6 +1781,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shortcuts.splitCancel": "Končaj izbiranje mesta; ob ponovnem pritisku zapusti Razdeli brez delitve",
   "shortcuts.resizeHandle": "Pri vlečenju ročice za velikost: Shift ohrani razmerja, Alt spremeni velikost okoli sredine",
   "shortcuts.rotateRingSteps": "Pri vlečenju po krogu za vrtenje: koraki po 11,25° namesto 22,5°; zunaj kroga: koraki po 45° namesto 1°",
+  "shortcuts.rotateWheel": "Medtem ko držiš puščico za vrtenje: zavrti za 0,1° na zarezo, s Ctrl za 0,01°",
   "shortcuts.cruiseModifiers": "Pri prenašanju oblike na ploskev: Shift jo pogrezne v ploskev, Alt novi obliki ne pusti, da se pripne na sredino ploskve",
   "shortcuts.frameReverse": "Drži med vlečenjem okvirja izbora: izbere samo tisto, kar leži v celoti znotraj njega, namesto vsega, česar se dotakne, ali obratno",
   "shortcuts.edgeFaceAdd": "Izbira ploskve: robove kliknjene ploskve dodaj v izbor ali jih iz njega odstrani",
