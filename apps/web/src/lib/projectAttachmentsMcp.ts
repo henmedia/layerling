@@ -63,8 +63,32 @@ export type AttachmentMcpContext = {
 // Bytes and base64
 // ---------------------------------------------------------------------------------------------
 
-/** Plain base64 (A-Z, a-z, 0-9, + and /), padded with "=" to a multiple of four. */
-const BASE64_PATTERN = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
+/**
+ * Plain base64 (A-Z, a-z, 0-9, + and /), padded with "=" to a multiple of four.
+ * Checked linearly instead of a quantified-group RegExp so valid 4-32 MB pictures and PDFs
+ * do not overflow the JS engine's RegExp backtrack stack.
+ */
+function isValidBase64(compact: string) {
+  const length = compact.length;
+  if (length % 4 !== 0) return false;
+  if (length === 0) return true;
+  let bodyEnd = length;
+  if (compact.charCodeAt(length - 1) === 0x3d) {
+    bodyEnd -= 1;
+    if (compact.charCodeAt(length - 2) === 0x3d) bodyEnd -= 1;
+  }
+  for (let index = 0; index < bodyEnd; index += 1) {
+    const ch = compact.charCodeAt(index);
+    const ok =
+      (ch >= 0x41 && ch <= 0x5a) || // A-Z
+      (ch >= 0x61 && ch <= 0x7a) || // a-z
+      (ch >= 0x30 && ch <= 0x39) || // 0-9
+      ch === 0x2b || // +
+      ch === 0x2f; // /
+    if (!ok) return false;
+  }
+  return true;
+}
 
 /**
  * The bytes a base64 text stands for. Line breaks and spaces are dropped first, since some tools wrap
@@ -89,7 +113,7 @@ function bytesFromBase64(base64: string, fileName: string) {
   }
   const compact = base64.replace(/\s+/g, "");
   if (compact.length > maxBase64Length) throw new AttachmentError("tooBig", fileName);
-  if (!BASE64_PATTERN.test(compact)) throw new Error("base64 is not valid base64 (A-Z, a-z, 0-9, + and /, padded with =)");
+  if (!isValidBase64(compact)) throw new Error("base64 is not valid base64 (A-Z, a-z, 0-9, + and /, padded with =)");
   // Exact decoded byte count catches payloads 1-2 bytes over `maxBytes` that share `maxBase64Length` (less "=" padding).
   const padding = compact.endsWith("==") ? 2 : compact.endsWith("=") ? 1 : 0;
   const decodedBytes = (compact.length / 4) * 3 - padding;
