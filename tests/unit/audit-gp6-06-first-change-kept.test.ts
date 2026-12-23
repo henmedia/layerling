@@ -15,6 +15,6 @@ describe("Audit gp6-06: the first change to a design survives a new render of th
     const remembered = effect.indexOf("lastProjectShapesEchoRef.current = incomingSerialized;");
     expect(guard).toBeGreaterThan(-1);
     expect(remembered).toBeGreaterThan(guard);
-    expect(remembered).toBeLessThan(effect.indexOf("projectShapesFingerprint(shapesRef.current)"));
+    expect(remembered).toBeLessThan(effect.indexOf("projectShapesFingerprint(shapesRef.current)", guard));
   });
 });

@@ -383,7 +383,7 @@ export function connectorHoleRadius(options: Pick<SplitConnectorOptions, "diamet
 
 /** The magnets' pocket as magnetPocket.ts makes it, from the split's settings. */
 export function splitMagnetPocket(options: Pick<SplitConnectorOptions, "magnetDiameter" | "magnetHeight" | "magnetWell" | "clearance">) {
-  return magnetPocketMeasures({ diameter: options.magnetDiameter, height: options.magnetHeight, gap: options.clearance, well: options.magnetWell });
+  return magnetPocketMeasures({ shape: "round", diameter: options.magnetDiameter, height: options.magnetHeight, gap: options.clearance, well: options.magnetWell });
 }
 
 /**

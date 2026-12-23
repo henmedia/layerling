@@ -82,7 +82,7 @@ Ime projekta ({{ui:confirm.projectName}}) je čisto na vrhu. Kliknite nanj, vpi�
 
 ### Enota in merilo
 
-Stikalo **mm | in** ob {{ui:inspector.snapGrid}} spremeni enoto, mrežo plošče in korak pripenjanja za ta projekt. Kadar načrt vsebuje kocke ali uporablja enoto **stud**, se ob njima pojavi tretji gumb **stud**. Gumb izbrane enote prikazuje merilo iz nastavitev (cm, m ali ft namesto mm ali in), njegov namig pa celotno merilo, na primer 1:10 (centimetri).
+Stikalo **mm | in** ob {{ui:inspector.snapGrid}} spremeni enoto, mrežo plošče in korak pripenjanja za ta projekt. Kadar načrt vsebuje kocke ali uporablja enoto **stud**, se ob njima pojavi tretji gumb {{icon:BrickUnitIcon}}. Gumb izbrane enote prikazuje merilo iz nastavitev (cm, m ali ft namesto mm ali in), njegov namig pa celotno merilo, na primer 1:10 (centimetri).
 
 ### Noga okna
 

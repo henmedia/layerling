@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
+import { editorWindowHome } from "@/lib/editorKeyTargets";
 import { TOOL_PHOTO_SIDE, toolDrawingFromSvg, toolDrawingPicture, toolInsertProblemText, toolPhotoSheet, type ToolDrawing } from "@/lib/editorToolInsert";
 import { numberLocale, t } from "@/lib/i18n";
 import { parseLengthInput } from "@/lib/measurementUnits";
@@ -620,7 +621,7 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, o
         {clickModeSwitch}
         {enlarged ? createPortal(
           <ToolInsertLargeView pictureHint={pictureHint} clickModeSwitch={clickModeSwitch} pictureView={pictureView} onShrink={() => setEnlarged(false)} />,
-          document.body,
+          editorWindowHome(),
         ) : null}
         {source?.kind === "photo" ? (
           <EdgeModifierSlider label={t("toolInsert.sensitivity")} value={settings.sensitivity} min={0} max={100} step={1} unit="%" workspace={workspace} disabled={busy} onChange={(value) => change({ sensitivity: value })} />

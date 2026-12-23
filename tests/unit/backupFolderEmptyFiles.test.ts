@@ -20,7 +20,7 @@ function memoryFolder(files: Record<string, number>, failWrites = false): Direct
       }
       return {
         name,
-        getFile: async () => ({ size: files[name] }) as File,
+        getFile: async () => new File(["x".repeat(files[name])], name, { lastModified: 1 }),
         createWritable: async () => {
           let written = 0;
           return {

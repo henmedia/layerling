@@ -27,7 +27,7 @@ function firstChapterPath(lang: string): string {
   return path.join(dir, files[0]);
 }
 
-describe("Audit gp20-01: UnitsSwitch label and guide heading across all 27 languages", () => {
+describe("Audit gp20-01: UnitsSwitch label and guide heading across all 28 languages", () => {
   it("uses 'Unit and scale' (not the old mm/in-only wording) in ms and th messages", () => {
     expect(readMessageKey("ms", "inspector.unitsSwitch")).not.toContain("inci");
     expect(readMessageKey("th", "inspector.unitsSwitch")).not.toContain("นิ้ว");
@@ -35,7 +35,7 @@ describe("Audit gp20-01: UnitsSwitch label and guide heading across all 27 langu
 
   it("matches inspector.unitsSwitch to a ### heading in chapter 01 of every language guide", () => {
     const langs = allMessageLanguages();
-    expect(langs.length).toBe(27);
+    expect(langs.length).toBe(28);
     const mismatches: string[] = [];
     const headingsOf = (lang: string) => fs.readFileSync(firstChapterPath(lang), "utf8")
       .split(/\r?\n/).filter((line) => line.startsWith("### ")).map((line) => line.slice(4).trim());

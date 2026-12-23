@@ -82,7 +82,7 @@ The name of the design ({{ui:confirm.projectName}}) stands at the very top. Clic
 
 ### Unit and scale
 
-The switch **mm | in** beside {{ui:inspector.snapGrid}} changes the unit, the plate's grid and the snap step, for this design. When the design holds building bricks or uses stud units, a third button **stud** appears beside them. The button of the unit in use names the scale you chose in the settings (cm, m or ft instead of mm or in), and its tooltip gives the whole scale, for example 1:10 (centimeters).
+The switch **mm | in** beside {{ui:inspector.snapGrid}} changes the unit, the plate's grid and the snap step, for this design. When the design holds building bricks or uses **stud** units, a third button {{icon:BrickUnitIcon}} appears beside them. The button of the unit in use names the scale you chose in the settings (cm, m or ft instead of mm or in), and its tooltip gives the whole scale, for example 1:10 (centimeters).
 
 ### The footer
 

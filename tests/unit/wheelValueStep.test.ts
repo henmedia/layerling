@@ -11,6 +11,7 @@ import {
   wheelLengthFieldStep,
   wheelNextValue,
   wheelNudgeAfterTurn,
+  wheelNudgesSketch,
   wheelTurn,
   wheelValueFactor,
 } from "@/lib/wheelValueStep";
@@ -108,6 +109,16 @@ describe("the wheel while dragging or drawing", () => {
     let nudge = 0;
     for (let index = 0; index < 7; index += 1) nudge = wheelNudgeAfterTurn(nudge, -1, 0.01, {});
     expect(nudge).toBe(0.07);
+  });
+
+  it("zooms the sketch while a line is drawn and steps a drag; Z held swaps the two (#2975)", () => {
+    expect(wheelNudgesSketch({ dragging: false, drawing: true, zHeld: false })).toBe(false);
+    expect(wheelNudgesSketch({ dragging: false, drawing: true, zHeld: true })).toBe(true);
+    expect(wheelNudgesSketch({ dragging: true, drawing: false, zHeld: false })).toBe(true);
+    expect(wheelNudgesSketch({ dragging: true, drawing: false, zHeld: true })).toBe(false);
+    // With neither, the wheel zooms whatever is held.
+    expect(wheelNudgesSketch({ dragging: false, drawing: false, zHeld: false })).toBe(false);
+    expect(wheelNudgesSketch({ dragging: false, drawing: false, zHeld: true })).toBe(false);
   });
 
   it("carries a point further along its drag, or along X when it has not moved", () => {

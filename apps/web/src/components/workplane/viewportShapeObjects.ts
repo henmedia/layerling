@@ -111,13 +111,14 @@ import { RENDER_LAYER_SHAPES } from "@/components/workplane/viewportPicking";
 import {
   buildFlushHatchMesh,
   collectShapeSurfaceMeshes,
-  computeFlushHatch,
   computeFlushHatchBodyBounds,
+  flushHatchSteps,
   updateFlushHatchMesh,
   type FlushHatchBodyInput,
   type FlushHatchMeshInput,
   type FlushHatchPlaneCache,
   type FlushHatchPreparedPlanes,
+  type FlushHatchResult,
 } from "@/lib/flushHatch";
 import { fastCalmEdgesGeometry, fastEdgesGeometry } from "@/lib/fastEdgesGeometry";
 import { createFlaredShapeGeometry } from "@/lib/flaredShapeGeometry";
@@ -2276,6 +2277,17 @@ export function applySectionClipping(state: ThreeState | null, plane: THREE.Plan
 const FLUSH_HATCH_DRAG_THROTTLE_MS = 90;
 const FLUSH_HATCH_DRAG_BUDGET_MS = 12;
 const FLUSH_HATCH_MAX_CACHED_PLANE_TRIANGLES = 200_000;
+/**
+ * The hatching is worked out at once for this long; what is left then waits until the hands rest (gp33-23).
+ * All of it waits when the one before took longer: one pair of bodies with much detail can take a quarter of a second.
+ */
+const FLUSH_HATCH_AT_ONCE_MS = 50;
+/** With no more pairs of bodies than this it may take longer, so that a few parts are hatched at once on a slow machine too. */
+const FLUSH_HATCH_FEW_PAIRS = 24;
+const FLUSH_HATCH_FEW_PAIRS_MS = 200;
+/** Without a change for this long, a hatching put off goes on, in slices short enough for a key in between. */
+const FLUSH_HATCH_QUIET_MS = 200;
+const FLUSH_HATCH_SLICE_MS = 10;
 
 type FlushHatchMeshStamp = {
   geometry: THREE.BufferGeometry;
@@ -2306,6 +2318,17 @@ type FlushHatchOverlayCache = {
 };
 
 export const flushHatchOverlayCaches = new WeakMap<ThreeState, FlushHatchOverlayCache>();
+
+/** A hatching put off, and what it is of. */
+type FlushHatchPutOff = { timer: ReturnType<typeof setTimeout>; bodyOrder: string[]; selectedIds: string[] };
+const flushHatchesPutOff = new WeakMap<ThreeState, FlushHatchPutOff>();
+
+function dropFlushHatchPutOff(state: ThreeState) {
+  const putOff = flushHatchesPutOff.get(state);
+  if (!putOff) return;
+  clearTimeout(putOff.timer);
+  flushHatchesPutOff.delete(state);
+}
 
 function attributeVersion(attr: THREE.BufferAttribute | THREE.InterleavedBufferAttribute | null | undefined): number {
   if (!attr) return -1;
@@ -2368,6 +2391,8 @@ function stringArraysEqual(a: readonly string[], b: readonly string[]): boolean 
  * When `throttled` is true (during interactive drag/transform), updates are rate-limited
  * and paused automatically if the previous computation exceeded the drag budget, then
  * refreshed immediately once the drag ends.
+ * A hatching that takes long, with many parts selected, does not hold up the key or the drop: it is taken away at once,
+ * as it would lie in the wrong place, and comes back when nothing has changed for a moment.
  */
 export function syncFlushHatchOverlay(
   state: ThreeState | null,
@@ -2378,6 +2403,7 @@ export function syncFlushHatchOverlay(
   if (!state?.flushHatchLayer) return;
   state.flushHatchSelectedIds = [...selectedIds];
   if (!enabled || selectedIds.length === 0 || state.officialShapeLayerActive || state.shapeRecords.size < 2) {
+    dropFlushHatchPutOff(state);
     flushHatchOverlayCaches.delete(state);
     if (state.flushHatchLayer.children.length > 0) {
       disposeChildren(state.flushHatchLayer);
@@ -2388,6 +2414,7 @@ export function syncFlushHatchOverlay(
 
   const now = typeof performance !== "undefined" ? performance.now() : Date.now();
   if (throttled) {
+    dropFlushHatchPutOff(state);
     if ((state.flushHatchLastDurationMs ?? 0) > FLUSH_HATCH_DRAG_BUDGET_MS) {
       const prev = flushHatchOverlayCaches.get(state);
       if (prev) {
@@ -2410,6 +2437,7 @@ export function syncFlushHatchOverlay(
   const nextBodies = new Map<string, FlushHatchCachedBody>();
   const nextBodyOrder: string[] = [];
   const bodies: FlushHatchBodyInput[] = [];
+  const objects: THREE.Object3D[] = [];
   let anyBodyChanged = !prevCache;
   let totalCachedPlaneTriangles = 0;
 
@@ -2436,6 +2464,7 @@ export function syncFlushHatchOverlay(
     nextBodies.set(id, entry);
     nextBodyOrder.push(id);
     bodies.push({ id, meshes, bounds: entry.bounds });
+    objects.push(record.object);
   });
 
   const layerChildren = state.flushHatchLayer.children;
@@ -2477,6 +2506,10 @@ export function syncFlushHatchOverlay(
     return;
   }
 
+  const waiting = flushHatchesPutOff.get(state);
+  if (waiting && !anyBodyChanged && stringArraysEqual(waiting.bodyOrder, nextBodyOrder) && stringArraysEqual(waiting.selectedIds, selectedIds)) return;
+  dropFlushHatchPutOff(state);
+
   const planeCache: FlushHatchPlaneCache = {
     get(bodyId, distTol) {
       const entry = nextBodies.get(bodyId);
@@ -2510,50 +2543,98 @@ export function syncFlushHatchOverlay(
     },
   };
 
-  const result = computeFlushHatch(bodies, selectedIds, { planeCache });
-  const elapsed = (typeof performance !== "undefined" ? performance.now() : Date.now()) - start;
-  state.flushHatchLastSyncMs = start;
-  state.flushHatchLastDurationMs = elapsed;
+  const chosen = [...selectedIds];
+  const run = flushHatchSteps(bodies, chosen, { planeCache });
+  let elapsed = performance.now() - start;
+  /** Goes on with it for this long, the first few pairs for that long. The result once it is through. */
+  const workOut = (milliseconds: number, fewPairsMilliseconds = milliseconds): FlushHatchResult | null => {
+    const from = performance.now();
+    let step = run.next();
+    for (let pairs = 1; !step.done && performance.now() - from < (pairs < FLUSH_HATCH_FEW_PAIRS ? fewPairsMilliseconds : milliseconds); pairs += 1) step = run.next();
+    elapsed += performance.now() - from;
+    return step.done ? step.value : null;
+  };
+  const show = (result: FlushHatchResult) => {
+    state.flushHatchLastSyncMs = start;
+    state.flushHatchLastDurationMs = elapsed;
+    const activeOverlay = showFlushHatch(state, result);
+    flushHatchOverlayCaches.set(state, {
+      bodies: nextBodies,
+      bodyOrder: nextBodyOrder,
+      selectedIds: chosen,
+      sectionPlane: state.sectionPlane,
+      overlay: activeOverlay,
+      totalCachedPlaneTriangles,
+    });
+  };
 
-  const clippingPlanes = state.sectionPlane ? [state.sectionPlane] : null;
-  let activeOverlay: THREE.Group | null = null;
-  if (result.triangleCount === 0) {
-    if (state.flushHatchLayer.children.length > 0) {
-      disposeChildren(state.flushHatchLayer);
-      state.needsRender = true;
-    }
-  } else {
-    const existing =
-      state.flushHatchLayer.children.length === 1 &&
-      state.flushHatchLayer.children[0] instanceof THREE.Group &&
-      state.flushHatchLayer.children[0].name === "FlushHatchOverlay"
-        ? (state.flushHatchLayer.children[0] as THREE.Group)
-        : null;
-    if (existing) {
-      if (updateFlushHatchMesh(existing, result, clippingPlanes)) {
-        state.needsRender = true;
-      }
-      activeOverlay = existing;
-    } else {
-      disposeChildren(state.flushHatchLayer);
-      const overlay = buildFlushHatchMesh(result, clippingPlanes);
-      if (overlay) {
-        setObjectRenderLayer(overlay, RENDER_LAYER_PREVIEWS);
-        state.flushHatchLayer.add(overlay);
-        activeOverlay = overlay;
-      }
-      state.needsRender = true;
-    }
+  const slowBefore = (state.flushHatchLastDurationMs ?? 0) > FLUSH_HATCH_AT_ONCE_MS;
+  const result = slowBefore ? null : workOut(FLUSH_HATCH_AT_ONCE_MS, FLUSH_HATCH_FEW_PAIRS_MS);
+  if (result) {
+    show(result);
+    return;
   }
 
+  if (state.flushHatchLayer.children.length > 0) {
+    disposeChildren(state.flushHatchLayer);
+    state.needsRender = true;
+  }
+  state.flushHatchLastSyncMs = start;
+  // A drag that begins before it is through must know that it takes long.
+  state.flushHatchLastDurationMs = Math.max(state.flushHatchLastDurationMs ?? 0, elapsed);
+  // Without an overlay and an order: the planes found so far stay, and nothing takes this for a hatching that is drawn.
   flushHatchOverlayCaches.set(state, {
-    bodies: nextBodies,
-    bodyOrder: nextBodyOrder,
-    selectedIds: [...selectedIds],
-    sectionPlane: state.sectionPlane,
-    overlay: activeOverlay,
-    totalCachedPlaneTriangles,
+    bodies: nextBodies, bodyOrder: [], selectedIds: chosen, sectionPlane: state.sectionPlane, overlay: null, totalCachedPlaneTriangles,
   });
+  // In the middle of a drag nothing comes back while the hand rests: the drop asks for it again.
+  if (throttled) return;
+  const goOn = () => {
+    // Moved or gone without a word: begin again with what is there now.
+    const stays = ({ id, meshes }: FlushHatchBodyInput, index: number) =>
+      state.shapeRecords.get(id)?.object === objects[index] && objects[index].visible && meshStampsMatch(nextBodies.get(id)!.stamps, meshes);
+    if (!bodies.every(stays)) {
+      dropFlushHatchPutOff(state);
+      syncFlushHatchOverlay(state, enabled, chosen);
+      return;
+    }
+    const through = workOut(FLUSH_HATCH_SLICE_MS);
+    if (through) {
+      flushHatchesPutOff.delete(state);
+      show(through);
+    } else {
+      putOff.timer = setTimeout(goOn, 0);
+    }
+  };
+  const putOff: FlushHatchPutOff = { timer: setTimeout(goOn, FLUSH_HATCH_QUIET_MS), bodyOrder: nextBodyOrder, selectedIds: chosen };
+  flushHatchesPutOff.set(state, putOff);
+}
+
+/** Draws a hatching in place of the one before; null where there is nothing to hatch. */
+function showFlushHatch(state: ThreeState, result: FlushHatchResult): THREE.Group | null {
+  const clippingPlanes = state.sectionPlane ? [state.sectionPlane] : null;
+  const layer = state.flushHatchLayer;
+  if (result.triangleCount === 0) {
+    if (layer.children.length > 0) {
+      disposeChildren(layer);
+      state.needsRender = true;
+    }
+    return null;
+  }
+  const existing = layer.children.length === 1 && layer.children[0] instanceof THREE.Group && layer.children[0].name === "FlushHatchOverlay"
+    ? layer.children[0]
+    : null;
+  if (existing) {
+    if (updateFlushHatchMesh(existing, result, clippingPlanes)) state.needsRender = true;
+    return existing;
+  }
+  disposeChildren(layer);
+  const overlay = buildFlushHatchMesh(result, clippingPlanes);
+  if (overlay) {
+    setObjectRenderLayer(overlay, RENDER_LAYER_PREVIEWS);
+    layer.add(overlay);
+  }
+  state.needsRender = true;
+  return overlay;
 }
 
 /** The bodies the view shows now, also while the edge tools draw them on their own (#2234). */
@@ -2714,6 +2795,7 @@ export function rebuildShapes(
   if (useOfficialModifierRendering) {
     activeColorPreview.delete(state);
     previewedColorIds.delete(state);
+    dropFlushHatchPutOff(state);
     flushHatchOverlayCaches.delete(state);
     disposeChildren(state.shapeLayer);
     if (state.flushHatchLayer?.children.length) {

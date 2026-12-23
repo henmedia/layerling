@@ -52,6 +52,19 @@ describe("magnets in the corners of a box with a Gridfinity floor", () => {
     expect(magnetsGridLeastSize({ x: 0, z: 0 } as WorkplaneShape, { pockets: pockets(8), posts: [] }, 88.5, 88.5)).toBeNull();
   });
 
+  it("takes a six-sided pocket as wide as its corners reach, whichever way it is turned (PR #2983)", () => {
+    // 6.2 mm across the flat sides, 7.159 mm across the corners.
+    const hexagon = (sx: number, sz: number, x: number, z: number) => ({ kind: "polygon", sides: 6, x: sx * x, z: sz * z, width: 6.2, depth: 7.159 }) as unknown as WorkplaneShape;
+    const circle = (sx: number, sz: number, x: number, z: number) => ({ kind: "cylinder", x: sx * x, z: sz * z, width: 7.159, depth: 7.159 }) as unknown as WorkplaneShape;
+    const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+    for (const size of [50, 56.3, 57, 57.4, 57.6, 57.9, 60]) {
+      const at = size / 2 - 7.159 / 2 - 1.2;
+      const [six, round] = [hexagon, circle].map((make) => ({ pockets: corners.map(([sx, sz]) => make(sx, sz, at, at)), posts: [] }));
+      expect(magnetsMeetGridCells(body, six, size, size), `${size}`).toBe(magnetsMeetGridCells(body, round, size, size));
+      expect(magnetsGridLeastSize(body, six, size, size)).toEqual(magnetsGridLeastSize(body, round, size, size));
+    }
+  });
+
   it("has nothing to say about a body without a Gridfinity floor", () => {
     expect(magnetsMeetGridCells({ x: 0, z: 0 } as WorkplaneShape, posts(130.5, 88.5), 130.5, 88.5)).toBe(false);
   });

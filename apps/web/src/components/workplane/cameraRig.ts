@@ -46,6 +46,123 @@ function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
 }
 
+/**
+ * Millimetres: what lies farther out than this, or has no number for its place, is not part of what the camera is
+ * fitted to. A kept view reaches as far (designView.ts), and MCP places nothing beyond a tenth of it. A single body at
+ * 10^17 mm (set down in a flat side view, before that was limited) stretched the depth range until the next step of
+ * the wheel had no number left, and the view stayed blank.
+ */
+export const SCENE_REACH_LIMIT = 1e7;
+
+export function withinSceneReach(...values: number[]) {
+  // Not a number fails the comparison too.
+  return values.every((value) => Math.abs(value) <= SCENE_REACH_LIMIT);
+}
+
+function pointInSceneReach(point: THREE.Vector3) {
+  return withinSceneReach(point.x, point.y, point.z);
+}
+
+/** Whether a box is one the camera can be fitted to: not empty, and no corner of it past every sensible place. */
+export function boxInSceneReach(box: THREE.Box3) {
+  return !box.isEmpty() && pointInSceneReach(box.min) && pointInSceneReach(box.max);
+}
+
+type SoundPose = { camera: THREE.Camera; position: THREE.Vector3; quaternion: THREE.Quaternion; up: THREE.Vector3; target: THREE.Vector3; zoom: number };
+const soundPoses = new WeakMap<object, SoundPose>();
+
+/** Whether a camera shows anything: its place, its turn and what it looks at are numbers, and so is its zoom, above 0. */
+function cameraIsSound({ position, quaternion, up, zoom }: CameraRig["camera"], target: THREE.Vector3) {
+  // A sum is a number only if every part of it is one.
+  return zoom > 0 && Number.isFinite(position.x + position.y + position.z + quaternion.x + quaternion.y + quaternion.z + quaternion.w
+    + up.x + up.y + up.z + target.x + target.y + target.z + zoom);
+}
+
+/**
+ * The controls report a move with "change" from within their own update, before keepCameraSound sees the camera: a move
+ * to a place that is no number goes unreported, so that no listener works with it.
+ */
+export function reportSoundMovesOnly(controls: CameraRig["controls"]) {
+  const dispatch = controls.dispatchEvent.bind(controls);
+  controls.dispatchEvent = (event) => {
+    if (event.type !== "change" || cameraIsSound(controls.object as CameraRig["camera"], controls.target)) dispatch(event);
+  };
+}
+
+/**
+ * The last guard before a frame is drawn: a camera whose place, turn or zoom is no number shows nothing, and no later
+ * step makes a number of it again. It goes back to where it last stood. Returns false when it had to.
+ */
+export function keepCameraSound(state: Pick<CameraRig, "camera" | "controls">): boolean {
+  const { camera, controls } = state;
+  const { position, quaternion, up } = camera;
+  const target = controls.target;
+  const kept = soundPoses.get(controls);
+  if (cameraIsSound(camera, target)) {
+    if (kept) {
+      kept.camera = camera;
+      kept.position.copy(position);
+      kept.quaternion.copy(quaternion);
+      kept.up.copy(up);
+      kept.target.copy(target);
+      kept.zoom = camera.zoom;
+    } else {
+      soundPoses.set(controls, { camera, position: position.clone(), quaternion: quaternion.clone(), up: up.clone(), target: target.clone(), zoom: camera.zoom });
+    }
+    return true;
+  }
+  // The controls carry a turn, a pan or a zoom over to the next frames, and compare with the pose they last reported:
+  // both are cleaned, or the broken number came back with the next frame, and no later move was reported any more. Not
+  // by their own update, which reports the broken place while it cleans.
+  const inner = controls as unknown as {
+    _sphericalDelta?: THREE.Spherical; _panOffset?: THREE.Vector3; _scale?: number; _performCursorZoom?: boolean;
+    _lastPosition?: THREE.Vector3; _lastQuaternion?: THREE.Quaternion; _lastTargetPosition?: THREE.Vector3;
+  };
+  inner._sphericalDelta?.set(0, 0, 0);
+  inner._panOffset?.set(0, 0, 0);
+  inner._scale = 1;
+  inner._performCursorZoom = false;
+  position.copy(kept?.position ?? CAMERA_HOME);
+  up.copy(kept?.up ?? new THREE.Vector3(0, 1, 0));
+  target.copy(kept?.target ?? CAMERA_TARGET);
+  camera.zoom = kept && kept.camera === camera ? kept.zoom : 1;
+  camera.lookAt(target);
+  if (kept) quaternion.copy(kept.quaternion);
+  camera.updateProjectionMatrix();
+  inner._lastPosition?.copy(position);
+  inner._lastQuaternion?.copy(quaternion);
+  inner._lastTargetPosition?.copy(target);
+  return false;
+}
+
+export function orthoHalfHeight(camera: THREE.Camera): number | null {
+  return camera instanceof THREE.OrthographicCamera ? (camera.top - camera.bottom) / 2 : null;
+}
+
+/**
+ * OrbitControls.update() only sets its internal zoomChanged flag when its own wheel/pinch
+ * scaling mutates camera.zoom. Programmatic writes to orthographic zoom or frustum height
+ * leave position, quaternion and target untouched, so listeners (such as Section View's
+ * "Move with the camera" and saved-view sync) never hear "change" unless we dispatch it.
+ */
+export function updateControlsAndNotifyOrtho(
+  controls: CameraRig["controls"],
+  camera: THREE.Camera,
+  prevZoom: number,
+  prevHalfHeight: number | null,
+) {
+  const changed = controls.update();
+  if (!changed && camera instanceof THREE.OrthographicCamera) {
+    const nextHalfHeight = (camera.top - camera.bottom) / 2;
+    if (
+      Math.abs(camera.zoom - prevZoom) > 1e-12
+      || (prevHalfHeight !== null && Math.abs(nextHalfHeight - prevHalfHeight) > 1e-12)
+    ) {
+      controls.dispatchEvent?.({ type: "change" });
+    }
+  }
+}
+
 /** How far apart the farthest corners of all build plates lie, in mm. */
 export function platesSceneSpan(workspace: PlateWorkspace): number {
   const extentX = platesExtentX(workspace);
@@ -79,9 +196,7 @@ export function sceneReachSpan(
     const w = Math.max(0, shapeWidth(shape));
     const d = Math.max(0, shapeDepth(shape));
     const h = Math.max(0, shape.height);
-    if (!Number.isFinite(x) || !Number.isFinite(z) || !Number.isFinite(elevation) || !Number.isFinite(w) || !Number.isFinite(d) || !Number.isFinite(h)) {
-      continue;
-    }
+    if (!withinSceneReach(x, z, elevation, w, d, h)) continue;
     if (shape.rotationX || shape.rotationZ) {
       const radius = Math.hypot(w, h, d) / 2;
       const centerY = elevation + h / 2;
@@ -111,12 +226,12 @@ export function sceneReachSpan(
   }
 
   if (focusReach && !focusReach.isEmpty()) {
-    if (Number.isFinite(focusReach.min.x)) minX = Math.min(minX, focusReach.min.x);
-    if (Number.isFinite(focusReach.max.x)) maxX = Math.max(maxX, focusReach.max.x);
-    if (Number.isFinite(focusReach.min.y)) minY = Math.min(minY, focusReach.min.y);
-    if (Number.isFinite(focusReach.max.y)) maxY = Math.max(maxY, focusReach.max.y);
-    if (Number.isFinite(focusReach.min.z)) minZ = Math.min(minZ, focusReach.min.z);
-    if (Number.isFinite(focusReach.max.z)) maxZ = Math.max(maxZ, focusReach.max.z);
+    if (withinSceneReach(focusReach.min.x)) minX = Math.min(minX, focusReach.min.x);
+    if (withinSceneReach(focusReach.max.x)) maxX = Math.max(maxX, focusReach.max.x);
+    if (withinSceneReach(focusReach.min.y)) minY = Math.min(minY, focusReach.min.y);
+    if (withinSceneReach(focusReach.max.y)) maxY = Math.max(maxY, focusReach.max.y);
+    if (withinSceneReach(focusReach.min.z)) minZ = Math.min(minZ, focusReach.min.z);
+    if (withinSceneReach(focusReach.max.z)) maxZ = Math.max(maxZ, focusReach.max.z);
   }
 
   return Math.hypot(maxX - minX, maxY - minY, maxZ - minZ);
@@ -208,6 +323,13 @@ export function fitCameraDepthRange(camera: THREE.Camera, target: THREE.Vector3,
   camera.updateProjectionMatrix();
 }
 
+/** How far from what it looks at the camera stands, in mm; for the flat view, the distance from which the normal view shows as much. */
+export function viewDistanceOf(camera: THREE.PerspectiveCamera | THREE.OrthographicCamera, target: THREE.Vector3) {
+  return camera instanceof THREE.OrthographicCamera
+    ? (camera.top - camera.bottom) / 2 / Math.max(camera.zoom, 1e-6) / Math.tan(THREE.MathUtils.degToRad(CAMERA_FOV / 2))
+    : camera.position.distanceTo(target);
+}
+
 /**
  * The view as it is now, to start new designs in and to go Home to (#853). It is kept as the normal
  * camera would show it: the flat view's zoom becomes the distance that shows as much, so the start
@@ -217,9 +339,7 @@ export function startViewOf(state: CameraRig): DesignView {
   const target = state.controls.target.clone();
   const offset = state.camera.position.clone().sub(target);
   const direction = offset.lengthSq() > 0 ? offset.normalize() : CAMERA_HOME.clone().sub(CAMERA_TARGET).normalize();
-  const distance = state.camera instanceof THREE.OrthographicCamera
-    ? (state.camera.top - state.camera.bottom) / 2 / Math.max(state.camera.zoom, 1e-6) / Math.tan(THREE.MathUtils.degToRad(CAMERA_FOV / 2))
-    : state.camera.position.distanceTo(target);
+  const distance = viewDistanceOf(state.camera, target);
   const position = target.clone().add(direction.multiplyScalar(clamp(distance, CAMERA_MIN_DISTANCE, cameraMaxDistanceOf(state))));
   return {
     orthographic: false,
@@ -234,6 +354,8 @@ export function startViewOf(state: CameraRig): DesignView {
 export function resetCamera(state: CameraRig) {
   state.cameraTurn = null;
   state.focusReach = null;
+  const prevZoom = state.camera.zoom;
+  const prevHalfHeight = orthoHalfHeight(state.camera);
   const start = readStartView();
   const home = start ? new THREE.Vector3().fromArray(start.position) : CAMERA_HOME;
   const target = start ? new THREE.Vector3().fromArray(start.target) : CAMERA_TARGET;
@@ -255,7 +377,66 @@ export function resetCamera(state: CameraRig) {
   }
   state.camera.lookAt(target);
   state.camera.updateProjectionMatrix();
-  state.controls.update();
+  updateControlsAndNotifyOrtho(state.controls, state.camera, prevZoom, prevHalfHeight);
+  state.needsRender = true;
+}
+
+export type PresentationCameraSnapshot = {
+  halfHeight: number | null;
+  position: THREE.Vector3;
+  up: THREE.Vector3;
+  target: THREE.Vector3;
+  zoom: number;
+  reach: THREE.Box3 | null;
+};
+
+/**
+ * Brings the camera back to where it stood before presentation mode (#2974): flushes any
+ * OrbitControls damping velocity left by orbiting or panning in presentation, restores
+ * projection, orthographic frustum, zoom limits, depth range and pose, and notifies
+ * change listeners even when only orthographic zoom or frustum changed.
+ */
+export function restorePresentationCamera(state: CameraRig, found: PresentationCameraSnapshot) {
+  stopCameraTurn(state);
+  const prevCamera = state.camera;
+  const prevZoom = state.camera.zoom;
+  const prevHalfHeight = orthoHalfHeight(state.camera);
+  const wasDamping = state.controls.enableDamping;
+  state.controls.enableDamping = false;
+  try {
+    // Drain residual _sphericalDelta / _panOffset / _scale so the restored editor view does not drift.
+    state.controls.update();
+    if ((state.camera instanceof THREE.OrthographicCamera) !== (found.halfHeight !== null)) {
+      toggleCameraProjection(state);
+    }
+    if (state.camera instanceof THREE.OrthographicCamera && found.halfHeight !== null) {
+      const canvas = state.renderer.domElement;
+      updateOrthographicFrustum(state.camera, canvas.clientWidth / Math.max(1, canvas.clientHeight), found.halfHeight);
+      // The zoom limits follow the restored height, or the ones from the presentation would cut the zoom off.
+      const range = orthographicZoomRange(state.camera, cameraMaxDistanceOf(state));
+      state.controls.minZoom = range.min;
+      state.controls.maxZoom = range.max;
+    }
+    state.focusReach = found.reach;
+    state.camera.position.copy(found.position);
+    state.camera.up.copy(found.up);
+    state.controls.target.copy(found.target);
+    state.camera.zoom = found.zoom;
+    state.camera.updateProjectionMatrix();
+    fitCameraDepthRange(state.camera, state.controls.target, cameraSceneSpanOf(state));
+    const changed = state.controls.update();
+    if (!changed && (
+      state.camera !== prevCamera
+      || (state.camera instanceof THREE.OrthographicCamera && (
+        Math.abs(state.camera.zoom - prevZoom) > 1e-12
+        || (prevHalfHeight !== null && Math.abs((state.camera.top - state.camera.bottom) / 2 - prevHalfHeight) > 1e-12)
+      ))
+    )) {
+      state.controls.dispatchEvent?.({ type: "change" });
+    }
+  } finally {
+    state.controls.enableDamping = wasDamping;
+  }
   state.needsRender = true;
 }
 
@@ -390,6 +571,7 @@ export function setCameraToViewDirection(state: CameraRig, direction: THREE.Vect
  * (#1128): a workplane on a face seen square, as the top view shows the base plate. The distance stays.
  */
 export function setCameraOntoPlane(state: CameraRig, point: THREE.Vector3, normal: THREE.Vector3, animate = true) {
+  if (!pointInSceneReach(point)) return;
   state.focusReach = (state.focusReach?.clone() ?? new THREE.Box3()).expandByPoint(point);
   const offset = state.camera.position.clone().sub(state.controls.target);
   const distance = clamp(offset.length(), CAMERA_MIN_DISTANCE, cameraMaxDistanceOf(state));
@@ -414,6 +596,7 @@ export function setCameraOntoPlane(state: CameraRig, point: THREE.Vector3, norma
 
 /** Slides the view so that a point comes to the middle of the screen and becomes the pivot, from the same angle and distance. */
 export function panCameraTo(state: CameraRig, point: THREE.Vector3, animate = true) {
+  if (!pointInSceneReach(point)) return;
   stopCameraTurn(state);
   // constrainCamera holds the pivot on the plate; a spot beside it may be centred too, as with
   // "Center view" (#352), until the house button takes the allowance back.
@@ -491,6 +674,8 @@ export function syncViewCube(state: CameraRig, cube: HTMLDivElement | null) {
 /** A zoom step of the buttons or the + and - keys: the flat view enlarges, the normal view moves closer to its pivot. */
 export function zoomCameraBy(state: CameraRig, scale: number) {
   stopCameraTurn(state);
+  const prevZoom = state.camera.zoom;
+  const prevHalfHeight = orthoHalfHeight(state.camera);
   const scaled = zoomDistanceScale(scale);
   const maxDistance = cameraMaxDistanceOf(state);
   if (state.camera instanceof THREE.OrthographicCamera) {
@@ -503,7 +688,7 @@ export function zoomCameraBy(state: CameraRig, scale: number) {
     state.camera.position.copy(state.controls.target).addScaledVector(direction, distance);
   }
   state.camera.updateProjectionMatrix();
-  state.controls.update();
+  updateControlsAndNotifyOrtho(state.controls, state.camera, prevZoom, prevHalfHeight);
   state.needsRender = true;
 }
 
@@ -512,7 +697,10 @@ export function selectionBounds(state: Pick<ThreeState, "shapeRecords">, ids: re
   const bounds = new THREE.Box3();
   ids.forEach((id) => {
     const record = state.shapeRecords.get(id);
-    if (record) bounds.expandByObject(record.object);
+    if (!record) return;
+    // One body past every sensible place does not carry the view off with it: the others are framed.
+    const box = new THREE.Box3().expandByObject(record.object);
+    if (boxInSceneReach(box)) bounds.union(box);
   });
   return bounds.isEmpty() ? null : bounds;
 }
@@ -523,7 +711,7 @@ export function pictureBounds(state: Pick<ThreeState, "shapeRecords">, onlyIds?:
   state.shapeRecords.forEach((record, id) => {
     if (!record.object.visible || (onlyIds && !onlyIds.has(id))) return;
     const box = new THREE.Box3().expandByObject(record.object);
-    if (!box.isEmpty()) boxes.push(box);
+    if (boxInSceneReach(box)) boxes.push(box);
   });
   const framed = picturedBoxes(boxes.map((box) => ({ min: box.min.toArray(), max: box.max.toArray() })));
   if (!framed.length) return null;
@@ -568,7 +756,10 @@ function framingAspect(state: CameraRig, canvas: HTMLCanvasElement) {
 
 /** Zooms to a box from the side the camera looks from now (F), after finishing any view-cube turn under way. */
 export function frameBounds(state: CameraRig, bounds: THREE.Box3) {
+  if (!bounds.isEmpty() && !boxInSceneReach(bounds)) return;
   if (state.cameraTurn) stepCameraTurn(state, Number.POSITIVE_INFINITY);
+  const prevZoom = state.camera.zoom;
+  const prevHalfHeight = orthoHalfHeight(state.camera);
   const center = bounds.getCenter(new THREE.Vector3());
   const boundsSpan = bounds.getSize(new THREE.Vector3()).length();
   const radius = Math.max(boundsSpan / 2, 0.5);
@@ -604,7 +795,7 @@ export function frameBounds(state: CameraRig, bounds: THREE.Box3) {
   state.controls.target.copy(center);
   state.camera.lookAt(center);
   state.camera.updateProjectionMatrix();
-  state.controls.update();
+  updateControlsAndNotifyOrtho(state.controls, state.camera, prevZoom, prevHalfHeight);
   state.needsRender = true;
 }
 
@@ -614,7 +805,10 @@ export function frameBounds(state: CameraRig, bounds: THREE.Box3) {
  * instead of shrinking inside a bounding sphere fitted to the screen's height.
  */
 export function frameBoundsToView(state: CameraRig, bounds: THREE.Box3) {
+  if (!bounds.isEmpty() && !boxInSceneReach(bounds)) return;
   if (state.cameraTurn) stepCameraTurn(state, Number.POSITIVE_INFINITY);
+  const prevZoom = state.camera.zoom;
+  const prevHalfHeight = orthoHalfHeight(state.camera);
   const center = bounds.getCenter(new THREE.Vector3());
   const size = bounds.getSize(new THREE.Vector3());
   const halfExtents: [number, number, number] = size.x <= 0 && size.y <= 0 && size.z <= 0
@@ -650,6 +844,6 @@ export function frameBoundsToView(state: CameraRig, bounds: THREE.Box3) {
   state.controls.target.copy(center);
   state.camera.lookAt(center);
   state.camera.updateProjectionMatrix();
-  state.controls.update();
+  updateControlsAndNotifyOrtho(state.controls, state.camera, prevZoom, prevHalfHeight);
   state.needsRender = true;
 }

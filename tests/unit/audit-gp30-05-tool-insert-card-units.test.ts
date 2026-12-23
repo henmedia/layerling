@@ -74,10 +74,10 @@ describe("Audit gp30-05: ToolInsertCard formats pocket depth with the workspace 
     expect(mountCard({ pocketDepth: 10.25, base: "gridfinity", magnets: true }, DEFAULT_WORKPLANE_WORKSPACE)).toBe("Pockets: 2 · 10.25 mm deep · Gridfinity with magnet holes");
   });
 
-  it("removes hardcoded mm units from toolInsert.cardSummary* across all 27 message files", () => {
+  it("removes hardcoded mm units from toolInsert.cardSummary* across all 28 message files", () => {
     const dir = resolve("apps/web/src/lib");
     const files = readdirSync(dir).filter((name) => /^messages\.[a-z-]+\.ts$/.test(name)).sort();
-    expect(files).toHaveLength(27);
+    expect(files).toHaveLength(28);
     for (const file of files) {
       const text = readFileSync(resolve(dir, file), "utf8");
       for (const key of ["toolInsert.cardSummaryBox", "toolInsert.cardSummaryGridfinity", "toolInsert.cardSummaryGridfinityMagnets"]) {

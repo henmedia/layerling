@@ -140,19 +140,19 @@ summary: 选择形状、在对象列表中查找它们、对齐、镜像、旋�
 - **{{ui:array.mode.row}}：** 选择会以相等间距重复。直线阵列可同时沿三个轴逐步排列，使用 {{ui:array.spacingX}}、{{ui:array.spacingY}} 和 {{ui:array.spacingZ}}：其中一个给出直线排列，两个或三个则给出斜线或阶梯排列。负间距会让排列朝相反方向。纵列就是把 {{ui:array.spacingX}} 设为 0、{{ui:array.spacingY}} 设为步距的直线阵列。先选中一整行，副本就会铺成一个面：一行 4 个零件变成 4 × 4。
 - **{{ui:array.fit}}：** 用于沿一块板排一排孔，例如钥匙挂板或衣帽架。把第一件放在实体上或里面，选择{{ui:array.fit.x}}或{{ui:array.fit.y}}，再设置{{ui:array.fitGap}}：原件会从较近的一端向内移动这么多（从边缘到这一件的侧面），最后一件副本到另一端也保持相同的间隙。间距随后跟随{{ui:array.count}}：五个孔也好九个也好，总能均匀地铺满整块板。
 - **{{ui:array.mode.grid}}：** 用于冲孔板上的孔或一片相同的零件。{{ui:array.columns}} 和 {{ui:array.spacingX}} 让各列并排，{{ui:array.rows}} 和 {{ui:array.spacingY}} 让各行从前往后排。只有一列或一行时就是一条直线。网格最多 100 件；超过时行数会被削减，窗口会提示。
-  勾选{{ui:array.gap}}后，行和网格的间距是相邻部件之间的空隙，而不是从一个部件到下一个部件的步距：40 表示无论部件多大，它们之间都留 40 毫米。
+  勾选{{ui:array.gap}}后，行和网格的间距，以及网格或圆周的层间距，都是相邻部件之间的空隙，而不是从一个部件到下一个部件的步距：40 表示无论部件多大，它们之间都留 40 毫米。
 - **{{ui:array.layers}}：** 网格和圆可以按层上下重复，用来做格架或一叠圆环。{{ui:array.layers}} 设定层数（含第一层），{{ui:array.layerSpacing}} 是层与层之间的高度；负的间距向下堆叠。所有层加起来最多 100 件，超出时层数会被削减。
 - **{{ui:array.mode.circle}}：** 选择会围绕一个中心分布。副本数量在 {{ui:array.count}} 中设置，{{ui:array.angle}} 为 360° 时是整圈。可选择副本是否随之旋转。{{ui:array.rise}} 让每个副本比前一个略微升高（螺钉或上升螺旋），{{ui:array.radiusChange}} 让它离中心更远或更近（平面螺旋）；两者结合则形成锥形螺旋。螺旋最多绕一圈：角度超过 360° 按整圈计算，副本最多 100 个。要做同心圆，请增大{{ui:array.rings}}：每向外一环相距{{ui:array.ringSpacing}}，环越长副本越多，使它们的间距大致相同；启用{{ui:array.ringsSameCount}}后每环数量一样。位于中心的零件单独留在那里，圆环围绕它生成。同一层的所有圆环合计最多 100 件。
 
+提示：先用 {{ui:editor.tool.rotationPivot}} 在某个面上设置旋转中心，圆周的中心就会正好落在那一点。 没有旋转中心时，中心就是工作板的中央（{{ui:array.centerX}} 和 {{ui:array.centerY}} 为 0），所以离中央较远的零件会得到一个很大的圆；想要紧凑的圆环，就把这两个字段设为零件旁边的一点，它到零件的距离等于圆环应有的半径。
+
 之后这些副本仍以圆的中心作为旋转中心，分组后也一样。另一个零件就该放在那里，比如三条腿中间的一个球：副本包围盒的中点并不是圆心，因为三条腿占据的包围盒一个方向比另一个方向宽。右键单击这些副本并选择 {{ui:contextMenu.markPivot}}，你拖动的零件的中心就会吸附到那里。
-
-勾选 {{ui:array.groupCopies}} 后，{{ui:array.apply}} 会在同一步中把原件和所有副本组合成一个对象，就像 {{ui:editor.tool.group}} 那样：一圈 36 个零件就成为一个可以移动、着色或用来切割的零件。超过 5 个零件时该复选框会自动勾选；你自己勾选或取消后，它就保持你的设置。{{ui:editor.tool.ungroup}} 会恢复各个零件。如果组合不成功，阵列仍会以单独的零件加入，消息会说明原因。
-
-提示：先用 {{ui:editor.tool.rotationPivot}} 在某个面上设置旋转中心，圆周的中心就会正好落在那一点。 没有旋转中心时，中心就是工作板的中央（{{ui:array.centerX}} 和 {{ui:array.centerY}} 为 0），所以离中央较远的零件会得到一个很大的圆；把这两个字段设为零件自身的位置，圆环就会很紧凑。
 
 ![圆周模式下的阵列，每个副本带有升高和半径变化：副本像螺旋一样逐渐升高并扩大。](shot:pattern-spiral)
 
 副本首先以预览形式出现。只有 {{ui:array.apply}} 才会创建它们。如果副本是孔，之后请将它们与要挖孔的实体分组。
+
+勾选 {{ui:array.groupCopies}} 后，{{ui:array.apply}} 会在同一步中把原件和所有副本组合成一个对象，就像 {{ui:editor.tool.group}} 那样：一圈 36 个零件就成为一个可以移动、着色或用来切割的零件。超过 5 个零件时该复选框会自动勾选；你自己勾选或取消后，它就保持你的设置。{{ui:editor.tool.ungroup}} 会恢复各个零件。如果组合不成功，阵列仍会以单独的零件加入，消息会说明原因。
 
 ## 在面上制作孔阵列
 
@@ -187,6 +187,8 @@ summary: 选择形状、在对象列表中查找它们、对齐、镜像、旋�
 
 圆柱、圆管或孔的圆形侧壁也能打孔：笔筒、灯罩、带通风孔的管子。单击侧壁而不是平面；指针下整面侧壁都会亮起。每个孔都正对轴线，各排孔绕侧壁一圈。在绕满一整圈的侧壁上，每排的孔数都是整数，并均匀调整，使一圈闭合不留缺口，且孔距不小于设定的间距；窗口会显示一圈有几个孔、相距多远。边距从上下边缘和侧壁上的开口算起；在侧壁的一部分（例如圆角）上，也从它的两侧算起。{{ui:holePattern.depth.throughWall}} 只切穿你单击的那面侧壁，圆管的另一侧保持完整；在实心圆柱上，孔一直通到中心。在孔的内壁上单击时，孔会向外穿过它的侧壁。{{ui:holePattern.arrangement.perimeter}} 只用于平面，侧壁上不提供。
 
+如果想直接指定孔的数量而不是间距，请在 {{ui:holePattern.arrangement.grid}} 或 {{ui:holePattern.arrangement.staggered}} 下使用 {{ui:holePattern.perRowRound}}：填 12 就会把 12 个孔绕侧壁均匀分布，每行数量相同，{{ui:holePattern.rowSpacing}} 则决定各行相距多远。{{ui:holePattern.rowCount}} 决定共有几行，以侧壁中间为准。0 表示能放多少放多少；如果要求的孔放不下，窗口会提示。
+
 AI 可以通过 MCP 桥接使用 `layerling_perforate_face` 完成同样的事（参见 [AI 与 MCP](chapter:ai-with-mcp) 一章）。
 
 在侧边带缺口的板或盖子上，{{ui:holePattern.arrangement.perimeter}} 会让孔分布不均。为此 {{ui:holePattern.title}} 在 {{ui:holePattern.mode.pattern}} 旁边有第二个标签页 {{ui:holePattern.mode.mounting}}：它把孔放在所选面外接最小矩形的四个角上，到矩形各边的距离相同，即使板被旋转或带有缺口也一样。{{ui:holePattern.mounting.distance}} 量到孔的边缘（含螺丝头），若选 {{ui:holePattern.mounting.toCenter}} 则量到孔的中心。设置 {{ui:holePattern.mounting.count}} 后，四个孔放在角上，其余成对沿各边均匀分布，例如用于防水盖。在圆形面上，例如圆盒的盖子，孔沿一个圆均匀分布，三个或更多。孔的类型和尺寸与阵列相同：普通孔、沉头柱孔或沉头锥孔，通孔或指定深度。它们作为普通孔形状与实体编成一组，因此该组的 {{ui:inspector.groupHoleDiameter}} 也对它们有效。
@@ -209,7 +211,7 @@ AI 可以通过 MCP 桥接使用 `layerling_perforate_face` 完成同样的事�
 
 涂装模型的人常在多件式人偶的关节里嵌入小圆磁铁来代替胶水：这样上色和寄送时都能拆开；盒子和盖子也可以这样吸住。{{ui:magnetPocket.title}} 工具会挖出磁铁槽：深度等于磁铁加 0.2 毫米，让磁铁刚好低于表面；下方再挖一个较窄的胶槽，让胶水有地方去，磁铁搁在台阶上，不会滑进空心打印件里。槽和胶槽合起来就像一顶倒过来的礼帽。选中一个实体，打开形状库，在 {{ui:library.section.holes}} 下点击 {{ui:magnetPocket.title}}，或用 [[Ctrl]]+[[K]] 搜索。
 
-1. 选择 {{ui:magnetPocket.size}}，从 2 × 1 到 12 × 3 毫米，或输入磁铁的直径和高度。{{ui:magnetPocket.gap}} 是磁铁四周每侧的间隙，默认 0.1 毫米。{{ui:magnetPocket.well}} 默认开启。窗口会显示磁铁槽的尺寸。
+1. 选择 {{ui:magnetPocket.size}}，从 2 × 1 到 12 × 3 毫米，或输入磁铁的直径和高度。{{ui:magnetPocket.gap}} 是磁铁四周每侧的间隙，默认 0.1 毫米。{{ui:magnetPocket.well}} 默认开启。窗口会显示磁铁槽的尺寸。{{ui:magnetPocket.shape}} – {{ui:holePattern.form.hexagon}}：磁铁贴着六个平边，边角留出空间给胶水。
 2. 在零件上点击位置：平面，或圆柱、圆管的外壁，和螺纹嵌件一样。圆环显示槽的位置：绿色表示旁边有 1 毫米壁厚、后面有足够深度，红色表示不够，并说明原因。可以拖动、输入位置，或移到面的中心。
 3. {{ui:magnetPocket.both}}（默认开启）会找在此处贴着这个面、距离不超过 1 毫米的零件：关节的另一半，摆在装配位置。它会在正对面得到同样的槽，让两块磁铁对上；第二个圆环显示它，窗口里一行文字说明为什么某个零件没有槽。要点到被另一个零件挡住的面，可先隐藏那个零件：它仍会得到自己的槽。它保持隐藏，直到你重新显示它。
 4. 只有点 {{ui:magnetPocket.apply}} 才会真正开槽。{{ui:threadInsert.repick}} 可另选位置。之后工具仍在零件上保持打开，可以用同一尺寸或其他尺寸开下一个槽，一个零件的所有磁铁一次就能放好；每个槽都可以单独撤销。{{ui:threadInsert.done}} 或 [[Esc]] 关闭工具。如果打开时没有选中任何东西，工具会等你点击零件。

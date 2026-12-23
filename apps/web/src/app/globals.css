@@ -9094,6 +9094,12 @@ html[data-theme="dark"] .panel-grip:hover {
   gap: 4px;
 }
 
+.section-popover-axis-row.section-view-options {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
 .section-cut-face-row .section-axis-buttons {
   flex: none;
 }
@@ -14863,8 +14869,20 @@ html[data-theme="dark"] .text-property textarea {
   cursor: pointer;
 }
 
+.snap-units button svg {
+  display: inline-block;
+  vertical-align: -3px;
+}
+
+.snap-brick-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
 .snap-units button + button {
-  border-left: 1px solid currentColor;
+  border-inline-start: 1px solid currentColor;
 }
 
 /* The chosen unit is a filled button, readable on both themes (Issue #2884); it was a faint grey wash. */
@@ -14990,7 +15008,7 @@ html[data-theme="dark"] .snap-units button[aria-pressed="true"] {
 /* The mm / in switch in the title of the snap menu at the pointer (Discussion #1933): the menu's own buttons are wide
    list rows, these stay the small switch of the snap field. */
 .snap-menu-title .snap-units {
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 
 .snap-menu .snap-menu-title .snap-units button {
@@ -18767,6 +18785,56 @@ html[data-theme="dark"] .theme-check {
     top: 72px;
     transform: scale(0.58);
     transform-origin: top left;
+  }
+}
+
+/* On a phone the docked properties begin beside the view bar, whose place there is meant for one column: in two or more
+   it lay over the beginning of every label. The panel gives up the width only while the unfolded bar stands there: not
+   folded, moved or put away. Its left counts in its own zoom, so it is divided by it.
+   Larger than at Medium (Large, Simple Mode) the labels do not fit beside the bar: on a phone the properties stay at
+   Medium's size, docked and moved alike, as a remembered place is measured docked and used moved. */
+@media (max-width: 640px) {
+  .workplane-stage {
+    --bar-scale: var(--toolbar-scale);
+  }
+
+  .workplane-stage > .shape-inspector {
+    --toolbar-scale: min(1, var(--bar-scale));
+  }
+
+  .workplane-stage:has(> .camera-controls[data-two-columns="true"]:not(.collapsed):not(.measure-bar):not([style*="left"])) > .shape-inspector:not(.floating) {
+    right: 4px;
+    left: calc((26px + 88px * var(--bar-scale)) / var(--toolbar-scale));
+  }
+
+  /* Too narrow for one line there: the title keeps its words and its buttons go below, the snap step below its label. */
+  .workplane-stage:has(> .camera-controls[data-two-columns="true"]:not(.collapsed):not(.measure-bar):not([style*="left"])) > .shape-inspector:not(.floating) > .shape-inspector-header.movable {
+    flex-wrap: wrap;
+  }
+
+  .workplane-stage:has(> .camera-controls[data-two-columns="true"]:not(.collapsed):not(.measure-bar):not([style*="left"])) > .shape-inspector:not(.floating) > .shape-inspector-header.movable > .inspector-name {
+    flex-basis: 110px;
+  }
+
+  .workplane-stage:has(> .camera-controls[data-two-columns="true"]:not(.collapsed):not(.measure-bar):not([style*="left"])) > .shape-inspector:not(.floating) > .shape-inspector-header.movable > .inspector-header-actions {
+    margin-left: auto;
+  }
+
+  .workplane-stage:has(> .camera-controls[data-two-columns="true"]:not(.collapsed):not(.measure-bar):not([style*="left"])) > .shape-inspector:not(.floating) > .inspector-snap-dock .snap-row {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 640px) and (max-height: 760px) {
+  .workplane-stage:has(> .camera-controls[data-two-columns="true"]:not(.collapsed):not(.measure-bar):not([style*="left"])) > .shape-inspector:not(.floating) {
+    left: calc((24px + 74px * var(--bar-scale)) / var(--toolbar-scale));
+  }
+}
+
+@media (max-width: 640px) and (max-height: 620px) {
+  .workplane-stage:has(> .camera-controls[data-two-columns="true"]:not(.collapsed):not(.measure-bar):not([style*="left"])) > .shape-inspector:not(.floating) {
+    left: calc((24px + 106px * var(--bar-scale)) / var(--toolbar-scale));
   }
 }
 

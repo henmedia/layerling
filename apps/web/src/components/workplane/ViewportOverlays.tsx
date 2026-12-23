@@ -1,6 +1,6 @@
 
 import { Axis3d, Crosshair, Eye, EyeOff, Maximize2, MousePointer2, Plus, Rows3, X } from "lucide-react";
-import { useLayoutEffect, useRef, useState, type CSSProperties, type Dispatch, type MutableRefObject, type PointerEvent as ReactPointerEvent, type SetStateAction } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties, type Dispatch, type MutableRefObject, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject, type SetStateAction } from "react";
 import type { CameraTurn } from "@/lib/viewCubeTransition";
 import * as THREE from "three";
 import { distanceBetweenElements, type TapeElement } from "@/lib/tapeElements";
@@ -16,6 +16,7 @@ import { currentLengthUnitLabel, currentZeroThresholdMm, displayToMillimeters, f
 import { cornerRulerArmCursor, CORNER_RULER_DEFAULT_ARM_ELEVATION, computeCornerRulerRelativeCoordinates, cornerRulerArmsShown, cornerRulerAxisModes, cornerRulerElevationFieldBesideBody, cornerRulerDimensionMatchesFromCorner, cornerRulerFlatRotation, cornerRulerTicks, pointAlongRuler, rulerDimensionMatch, rulerLiesFlat, spreadCornerRulerFields, thinCornerRulerLabels, worldAxisNameOfDirection, type CornerRulerAxis, type CornerRulerAxisModes, type CornerRulerFrame, type CornerRulerMode, type RulerDimensionField, type RulerDimensionMatch, type RulerPose } from "@/lib/rulerDimensions";
 import { type PlacementPoint, type PlacementWorkplane } from "@/lib/placementWorkplane";
 import { capturePointer } from "@/lib/pointerCapture";
+import { keepTypingOnPress } from "@/lib/blurActiveTextField";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { displayY, insideZ } from "@/lib/displayAxes";
@@ -28,7 +29,7 @@ import { measurementMiddle, sameReferencePoint, type ReferencePosition } from "@
 import type { MoveDimensionLift } from "@/lib/moveDimensionLines";
 import { placeTapeLabel, screenPolylineMiddle, tapeAxisSpans, tapeAxisTag, tapeDeltaAxes, tapeLabelSize } from "@/lib/tapeLabels";
 import { roundEdgeMeasure } from "@/lib/tapeCircle";
-import { tapeReadoutStack } from "@/lib/tapeReadout";
+import { tapeReadoutLeft, tapeReadoutPlacement, tapeReadoutStack } from "@/lib/tapeReadout";
 import { tapeLengthMover, type TapeLengthMover, type TapeLengthRefusal } from "@/lib/tapeLengthEdit";
 import { displayShapeName } from "@/lib/shapeCatalog";
 import { setPickRayFromCamera } from "@/lib/cameraRay";
@@ -1249,6 +1250,27 @@ function fitNoteHeight(area: HTMLTextAreaElement | null) {
 }
 
 /**
+ * Typing at the lower edge scrolls the view, which only clips, so that the cursor is seen. Nobody could scroll it back:
+ * it goes back when the field is left.
+ */
+function scrollClippedViewBack(field: HTMLElement) {
+  for (let around = field.parentElement; around && around !== document.body; around = around.parentElement) {
+    if (around.scrollTop && getComputedStyle(around).overflowY === "hidden") around.scrollTop = 0;
+    if (around.scrollLeft && getComputedStyle(around).overflowX === "hidden") around.scrollLeft = 0;
+  }
+}
+
+/** The same for a field that goes while one types in it (its note is removed or turns out of sight): no blur comes then. */
+function useScrollBackWhenGone(fieldRef: RefObject<HTMLElement | null>) {
+  useLayoutEffect(() => {
+    const field = fieldRef.current;
+    return () => {
+      if (field && document.activeElement === field) scrollClippedViewBack(field);
+    };
+  }, [fieldRef]);
+}
+
+/**
  * Das Schreibfeld einer Notiz. Es misst sich nach jedem Wechsel des Textes neu -
  * auch wenn der von aussen kommt, etwa aus einem Rueckgaengig.
  *
@@ -1277,6 +1299,12 @@ function NoteText({
   useLayoutEffect(() => {
     fitNoteHeight(areaRef.current);
   }, [shown]);
+  useScrollBackWhenGone(areaRef);
+  // A new note opens with the cursor in it. Not with autoFocus, which scrolls: at the lower edge the whole view would move.
+  const focusedAtFirstRef = useRef(focused);
+  useLayoutEffect(() => {
+    if (focusedAtFirstRef.current) areaRef.current?.focus({ preventScroll: true });
+  }, []);
   return (
     <textarea
       className="note-text"
@@ -1285,13 +1313,13 @@ function NoteText({
       maxLength={NOTE_TEXT_LIMIT}
       rows={1}
       placeholder={t("note.placeholder")}
-      autoFocus={focused}
       onFocus={() => {
         originalRef.current = value;
         onFocus();
       }}
-      onBlur={() => {
+      onBlur={(event) => {
         setDraft(null);
+        scrollClippedViewBack(event.currentTarget);
         onBlur();
       }}
       onChange={(event) => {
@@ -1333,6 +1361,8 @@ export function PointCoordinateField({ label, value, workspace, onCommit }: {
   // it on (it set the value Escape was meant to cancel; Antigravity, round 21).
   const cancelledRef = useRef(false);
   const editedRef = useRef(false);
+  const fieldRef = useRef<HTMLInputElement | null>(null);
+  useScrollBackWhenGone(fieldRef);
   const commit = () => {
     if (cancelledRef.current) {
       cancelledRef.current = false;
@@ -1353,6 +1383,7 @@ export function PointCoordinateField({ label, value, workspace, onCommit }: {
     <label className="point-field">
       <span>{label}</span>
       <input
+        ref={fieldRef}
         type="text"
         // A coordinate may be below zero: the decimal keypad of a phone has no minus sign.
         inputMode="text"
@@ -1369,7 +1400,10 @@ export function PointCoordinateField({ label, value, workspace, onCommit }: {
           editedRef.current = true;
           setDraft(event.currentTarget.value);
         }}
-        onBlur={commit}
+        onBlur={(event) => {
+          scrollClippedViewBack(event.currentTarget);
+          commit();
+        }}
         onKeyDown={(event) => {
           if (event.nativeEvent.isComposing) return;
           if (event.key === "Enter") {
@@ -1448,6 +1482,7 @@ export function NoteOverlay({
   const pointCardDrag = useRef<{ pointerId: number; startX: number; startY: number; origin: PointCardOffset } | null>(null);
   // The card or pin touched last stands in front of the others, whatever its place in the list (#329).
   const [frontId, setFrontId] = useState<string | null>(null);
+  const pressedPinRef = useRef<string | null>(null);
   const pointCount = overlay.notes.filter((note) => note.point).length;
   const lineCount = overlay.notes.filter((note) => note.line).length;
   return (
@@ -1468,6 +1503,7 @@ export function NoteOverlay({
               title={note.line ? t("guideLine.pinHint") : note.point ? t("point.move") : t("note.move")}
               aria-label={note.line ? t("guideLine.cardTitle") : note.point ? t("point.title") : `${t("editor.tool.note")} ${note.index}`}
               onPointerDown={(event) => {
+                pressedPinRef.current = note.id;
                 if (note.line) {
                   event.stopPropagation();
                   return;
@@ -1479,7 +1515,13 @@ export function NoteOverlay({
               // A drag the system calls off (a gesture, a palm, a pen out of range) ends as one let go: the move becomes one step.
               onPointerCancel={(event) => { if (!note.line) onPinPointerUp(event, note.id); }}
               onLostPointerCapture={(event) => { if (!note.line) onPinPointerUp(event, note.id); }}
-              onClick={() => onToggle(note.id)}
+              onClick={(event) => {
+                // A finger's click goes to what lies under it by then: the tap that placed the note would fold its new
+                // card shut. A click of the keyboard has no press (detail 0).
+                const pressed = pressedPinRef.current === note.id;
+                pressedPinRef.current = null;
+                if (pressed || event.detail === 0) onToggle(note.id);
+              }}
             >
               {note.line ? (
                 <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
@@ -1497,6 +1539,7 @@ export function NoteOverlay({
                 className="note-card point-card guide-line-card"
                 style={{ transform: `translate(${offset.x}px, ${offset.y}px)` }}
                 onPointerDown={(event) => event.stopPropagation()}
+                onMouseDown={keepTypingOnPress}
               >
                 <strong
                   className="point-card-handle"
@@ -1559,6 +1602,7 @@ export function NoteOverlay({
                 className="note-card point-card"
                 style={{ transform: `translate(${offset.x}px, ${offset.y}px)` }}
                 onPointerDown={(event) => event.stopPropagation()}
+                onMouseDown={keepTypingOnPress}
               >
                 <strong
                   className="point-card-handle"
@@ -1613,7 +1657,7 @@ export function NoteOverlay({
               </div>
               );
             })() : open ? (
-              <div className="note-card" onPointerDown={(event) => event.stopPropagation()}>
+              <div className="note-card" onPointerDown={(event) => event.stopPropagation()} onMouseDown={keepTypingOnPress}>
                 <NoteText
                   value={note.text}
                   focused={editingId === note.id}
@@ -1672,6 +1716,17 @@ const TAPE_CENTRE_HINTS: Record<TapeCentreKind, MessageKey> = {
   circle: "camera.tapeCentreCircle",
 };
 
+/** A readout over the view, moved in from its left and right edge as far as its own width asks for. */
+function TapeTip({ className, x, top, children }: { className: string; x: number; top: number; children: ReactNode }) {
+  const tipRef = useRef<HTMLSpanElement>(null);
+  // Measured once it is there, before it is painted: its width comes from its text.
+  useLayoutEffect(() => {
+    const tip = tipRef.current;
+    if (tip) tip.style.left = `${tapeReadoutLeft(x, tip.offsetWidth, tip.parentElement?.clientWidth ?? 0)}px`;
+  });
+  return <span ref={tipRef} className={className} style={{ left: x, top }}>{children}</span>;
+}
+
 /** The centre hint, the thickness and the length of the second point, stacked above the pointer. */
 function TapeHoverReadouts({ hover }: { hover: NonNullable<TapeOverlayState["hover"]> }) {
   const readout = hover.preview ?? (hover.thickness && !hover.centre
@@ -1682,14 +1737,14 @@ function TapeHoverReadouts({ hover }: { hover: NonNullable<TapeOverlayState["hov
   return (
     <>
       {hover.centre && centre ? (
-        <span className={`tape-tip tape-centre-hint ${centre.above ? "above" : ""}`} style={{ left: hover.screenX, top: centre.top }}>
+        <TapeTip className={`tape-tip tape-centre-hint ${centre.above ? "above" : ""}`} x={hover.screenX} top={centre.top}>
           {t(TAPE_CENTRE_HINTS[hover.centre])}
-        </span>
+        </TapeTip>
       ) : null}
       {readout && place ? (
-        <span className={`tape-tip ${hover.preview ? "" : "tape-thickness-tip"} ${place.above ? "above" : ""}`} style={{ left: hover.screenX, top: place.top }}>
+        <TapeTip className={`tape-tip ${hover.preview ? "" : "tape-thickness-tip"} ${place.above ? "above" : ""}`} x={hover.screenX} top={place.top}>
           {readout}
-        </span>
+        </TapeTip>
       ) : null}
     </>
   );
@@ -1739,7 +1794,7 @@ export function TapeOverlay({
   // The field that stands in for a label shows the reach along each axis itself.
   const hoveredSegment = hovered?.onLabel ? overlay.segments.find((segment) => segment.id === hovered.segmentId && segment.id !== editingLengthId && segment.deltas) : undefined;
   const hoverClass = (segment: { id: string; occluded: boolean }) => `${segment.id === hoveredSegmentId ? "hovered" : ""} ${segment.occluded ? "occluded" : ""}`;
-  const hoveredPoint = overlay.points.find((point) => point.id === hoveredPointId);
+  const hoveredPoint = overlay.points.find((point) => point.id === hoveredPointId && !point.behind);
   return (
     <div className={`tape-overlay ${active ? "active" : ""} ${deleteMode ? "delete-mode" : ""} ${quickDelete ? "quick-delete" : ""} ${moveMode ? "move-mode" : ""}`} aria-label={t("aria.tapeMeasurements")}>
       <svg className="tape-guides" width="100%" height="100%" aria-hidden="true">
@@ -1844,20 +1899,24 @@ export function TapeOverlay({
       })}
       {hoveredSegment ? (
         // On the far side of the label from its line, so the tip covers neither.
-        <span
+        <TapeTip
           className={`tape-tip ${hoveredSegment.labelY <= hoveredSegment.midY ? "above" : "below"}`}
-          style={{ left: hoveredSegment.labelX, top: hoveredSegment.labelY + (hoveredSegment.labelY <= hoveredSegment.midY ? -16 : 16) }}
+          x={hoveredSegment.labelX}
+          top={hoveredSegment.labelY + (hoveredSegment.labelY <= hoveredSegment.midY ? -16 : 16)}
         >
           {hoveredSegment.deltas}
-        </span>
+        </TapeTip>
       ) : null}
       {/* The readouts that follow the pointer. A dragged point shows its own coordinates there, so they keep quiet. */}
       {active && !hoveredPoint && overlay.hover ? <TapeHoverReadouts hover={overlay.hover} /> : null}
-      {hoveredPoint ? (
-        <span className="tape-tip above" style={{ left: hoveredPoint.screenX, top: hoveredPoint.screenY - 10 }}>
-          {hoveredPoint.coordinates}
-        </span>
-      ) : null}
+      {hoveredPoint ? (() => {
+        const place = tapeReadoutPlacement(hoveredPoint.screenY, 1);
+        return (
+          <TapeTip className={`tape-tip ${place.above ? "above" : ""}`} x={hoveredPoint.screenX} top={place.above ? hoveredPoint.screenY - 10 : place.top}>
+            {hoveredPoint.coordinates}
+          </TapeTip>
+        );
+      })() : null}
       {onMarkMiddle && !deleteMode && !quickDelete ? overlay.segments.map((segment) => (
         <button
           key={`${segment.id}-mark`}

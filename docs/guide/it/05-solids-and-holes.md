@@ -23,8 +23,6 @@ Seleziona solidi e uno o più fori e fai clic su {{ui:editor.tool.group}} ([[Ctr
 
 ![Il risultato: un cubo con un foro passante.](shot:hole-after)
 
-Con mesh grandi, come un STL importato con centinaia di migliaia di triangoli, il taglio richiede qualche secondo. layerling lavora allora in background e mostra "{{ui:status.computing}}"; nel frattempo puoi ruotare la vista e usare l'interfaccia. Se nel frattempo cambi la scena, il risultato viene scartato e layerling te lo dice. Lo stesso vale per {{ui:editor.tool.split}}.
-
 In questo modo puoi creare:
 
 - **Fori passanti:** un cilindro impostato come foro attraversa un corpo.
@@ -33,6 +31,8 @@ In questo modo puoi creare:
 - **Filettature in un pezzo:** un foro filettato impostato come foro; vedi [Filettature e meccanica](chapter:threads-and-mechanics).
 
 Se il gruppo contiene più solidi, questi vengono uniti. Due solidi a contatto diventano un unico pezzo.
+
+Con mesh grandi, come un STL importato con centinaia di migliaia di triangoli, il taglio richiede qualche secondo. layerling lavora allora in background e mostra "{{ui:status.computing}}"; nel frattempo puoi ruotare la vista e usare l'interfaccia. Se nel frattempo cambi la scena, il risultato viene scartato e layerling te lo dice. Lo stesso vale per {{ui:editor.tool.split}}.
 
 Puoi trattare un gruppo come una forma: spostarlo, ruotarlo, cambiarne il colore e raggrupparlo di nuovo. {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) scioglie il gruppo e ripristina le singole parti. Se il gruppo contiene altri gruppi, {{ui:contextMenu.ungroupAll}} nel menu del clic destro o nella ricerca dei comandi ([[Ctrl]]+[[K]]) li scioglie tutti in un passaggio; i fasci e i gruppi bloccati restano interi.
 

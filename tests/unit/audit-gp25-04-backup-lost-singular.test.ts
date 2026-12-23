@@ -41,7 +41,7 @@ function mount(element: ReturnType<typeof createElement>) {
   return container;
 }
 
-describe("Audit gp25-04: BackupLostDialog singular and plural wording across all 27 languages", () => {
+describe("Audit gp25-04: BackupLostDialog singular and plural wording across all 28 languages", () => {
   it("renders the singular sentence for 1 design and keeps the plural sentence for 2+ designs", async () => {
     await setLanguage("en", false);
     const single = mount(createElement(BackupLostDialog, { names: ["Bracket"], onAnswer: () => {} }));
@@ -61,8 +61,8 @@ describe("Audit gp25-04: BackupLostDialog singular and plural wording across all
     expect(multiDe.textContent).toContain("2 zeigen auf ihrer Karte Formen, aber dieser Browser hat ihren Inhalt nicht mehr. Die Sicherung enthielte sie als leere Entwürfe:");
   });
 
-  it("defines backupLost.bodyOne with valid placeholders in all 27 languages and selects distinct singular vs plural text", () => {
-    expect(LANGUAGES).toHaveLength(27);
+  it("defines backupLost.bodyOne with valid placeholders in all 28 languages and selects distinct singular vs plural text", () => {
+    expect(LANGUAGES).toHaveLength(28);
     for (const language of LANGUAGES) {
       const catalogue = catalogueOf(language)!;
       expect(catalogue, language).toBeDefined();
@@ -95,6 +95,12 @@ describe("Audit gp25-04: BackupLostDialog singular and plural wording across all
     expect(body("ru", 2)).toContain("2 проекта показывают");
     expect(body("ru", 5)).toContain("5 проектов показывают");
     expect(body("ru", 21)).toContain("21 проект показывает");
+
+    // Ukrainian: 1, 2 (few), 5 (many), 21 (one)
+    expect(body("uk", 1)).toContain("На картці 1 проєкту");
+    expect(body("uk", 2)).toContain("На картках 2 проєктів");
+    expect(body("uk", 5)).toContain("На картках 5 проєктів");
+    expect(body("uk", 21)).toContain("На картках 21 проєкту");
 
     // Polish: 1, 2 (few), 5 (many)
     expect(body("pl", 1)).toContain("1 projekt pokazuje");

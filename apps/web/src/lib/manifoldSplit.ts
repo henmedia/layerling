@@ -74,11 +74,176 @@ function invertedManifold(runtime: ManifoldToplevel, source: ManifoldSolid) {
   }
 }
 
+type ManifoldBox = ReturnType<ManifoldSolid["boundingBox"]>;
+/** A cavity turned into the solid that fills it, and the skins it lies in, the smallest first. */
+type PileCavity = { fill: ManifoldSolid; volume: number; box: ManifoldBox; skins: PileSkin[] };
+/** An outward-facing body of the pile, and the cavities that are cut from it. */
+type PileSkin = { solid: ManifoldSolid; volume: number; box: ManifoldBox; own: PileCavity[] };
+
+/** How far (mm) a cavity's box may stick out of its skin's box; the kernel decides then. */
+const CAVITY_BOX_ROOM = 1e-4;
+/** This share of a cavity may be missing in a skin and it still lies in it; less than this in common is nothing. */
+const CAVITY_SHARE = 1e-4;
+/** Two cavities with more than this share in common lap over one another: in one skin the one would be filled there. */
+const CAVITY_LAP = 1e-9;
+/** So many moves for one cavity may be taken back and tried anew on another way; 53 were the most in millions of piles. */
+const PLACE_MOVES = 1_000;
+
+function boxHolds(outer: ManifoldBox, inner: ManifoldBox) {
+  return [0, 1, 2].every((axis) => outer.min[axis] <= inner.min[axis] + CAVITY_BOX_ROOM && outer.max[axis] >= inner.max[axis] - CAVITY_BOX_ROOM);
+}
+
+function boxesLap(a: ManifoldBox, b: ManifoldBox) {
+  return a.min[0] < b.max[0] && b.min[0] < a.max[0] && a.min[1] < b.max[1] && b.min[1] < a.max[1] && a.min[2] < b.max[2] && b.min[2] < a.max[2];
+}
+
+function isSolid(solid: ManifoldSolid) {
+  return solid.status() === "NoError" && solid.numTri() > 0;
+}
+
+/** Volume and surface alike: a body more or less changes the surface, however small it is beside the rest. */
+function sameFigures(volumeA: number, areaA: number, volumeB: number, areaB: number) {
+  return Math.abs(volumeA - volumeB) <= Math.abs(volumeB) * 1e-9 && Math.abs(areaA - areaB) <= areaB * 1e-9;
+}
+
+function commonVolume(a: ManifoldSolid, b: ManifoldSolid) {
+  const common = a.intersect(b);
+  try {
+    return common.status() === "NoError" ? common.volume() : 0;
+  } finally {
+    common.delete();
+  }
+}
+
+/** Those of the cavities that lie in the skin. All are tried at once, and halved only when some lie in it and some do not. */
+function cavitiesInSkin(runtime: ManifoldToplevel, skin: ManifoldSolid, cavities: readonly PileCavity[]): PileCavity[] {
+  if (!cavities.length) return [];
+  const smallest = cavities.reduce((least, cavity) => Math.min(least, cavity.volume), Infinity);
+  const together = cavities.length === 1 ? cavities[0].fill : runtime.Manifold.union(cavities.map((cavity) => cavity.fill));
+  try {
+    const common = commonVolume(skin, together);
+    if (together.volume() - common <= smallest * CAVITY_SHARE) return [...cavities];
+    if (cavities.length === 1 || common <= smallest * CAVITY_SHARE) return [];
+  } finally {
+    if (cavities.length > 1) together.delete();
+  }
+  const half = Math.ceil(cavities.length / 2);
+  return [...cavitiesInSkin(runtime, skin, cavities.slice(0, half)), ...cavitiesInSkin(runtime, skin, cavities.slice(half))];
+}
+
+/**
+ * `cut` is the pile as it was always joined: all bodies in one, all cavities out of it. That takes a body away that lies
+ * loose in a cavity of another one, or the end of one that reaches into it (GP33: 416 instead of 524 mm3). When the pile
+ * holds such a body, each cavity is cut from a skin of its own before the bodies are joined; which skin does not matter,
+ * as long as the cavity lies in it and no other cavity cut from it laps over this one (a hollow body lying twice on
+ * itself would come out filled otherwise). Without such a body `cut` is the answer, with its triangles in their order:
+ * edges and faces of saved designs are counted in it.
+ */
+function keepBodiesInCavities(
+  runtime: ManifoldToplevel,
+  source: ManifoldSolid,
+  bodies: readonly ManifoldSolid[],
+  fills: readonly ManifoldSolid[],
+  cut: ManifoldSolid,
+  created: ManifoldSolid[],
+): ManifoldSolid {
+  const keep = (solid: ManifoldSolid) => {
+    created.push(solid);
+    return solid;
+  };
+  const cutHolds = isSolid(cut);
+  if (!cutHolds && source.volume() < 0) {
+    // The whole mesh is inside out, its cavities are the bodies: joined the right way round and turned back.
+    const turned = keep(invertedManifold(runtime, source));
+    const joined = unionSplitManifoldComponents(runtime, turned);
+    created.push(...joined.created);
+    if (!joined.solid) return cut;
+    if (joined.solid === turned || sameFigures(joined.solid.volume(), joined.solid.surfaceArea(), turned.volume(), turned.surfaceArea())) return source;
+    return keep(invertedManifold(runtime, joined.solid));
+  }
+
+  const skins: PileSkin[] = bodies.map((solid) => ({ solid, volume: solid.volume(), box: solid.boundingBox(), own: [] }));
+  const cavities: PileCavity[] = fills.map((fill) => ({ fill, volume: fill.volume(), box: fill.boundingBox(), skins: [] }));
+  if (cutHolds) {
+    // Only the body around a cavity comes near it: nothing can lie in it.
+    if (cavities.every((cavity) => skins.filter((skin) => boxesLap(skin.box, cavity.box)).length <= 1)) return cut;
+    // Nothing was taken away.
+    const volume = skins.reduce((sum, skin) => sum + skin.volume, 0) - cavities.reduce((sum, cavity) => sum + cavity.volume, 0);
+    const area = [...bodies, ...fills].reduce((sum, piece) => sum + piece.surfaceArea(), 0);
+    if (sameFigures(cut.volume(), cut.surfaceArea(), volume, area)) return cut;
+  }
+
+  for (const skin of [...skins].sort((a, b) => a.volume - b.volume)) {
+    const near = cavities.filter((cavity) => skin.volume > cavity.volume * (1 + 1e-9) && boxHolds(skin.box, cavity.box));
+    for (const cavity of cavitiesInSkin(runtime, skin.solid, near)) cavity.skins.push(skin);
+  }
+  const known = new Map<PileCavity, Map<PileCavity, boolean>>();
+  const lapOver = (a: PileCavity, b: PileCavity) => {
+    if (!boxesLap(a.box, b.box)) return false;
+    let laps = known.get(a)?.get(b) ?? known.get(b)?.get(a);
+    if (laps === undefined) {
+      laps = commonVolume(a.fill, b.fill) > Math.min(a.volume, b.volume) * CAVITY_LAP;
+      known.set(a, (known.get(a) ?? new Map<PileCavity, boolean>()).set(b, laps));
+    }
+    return laps;
+  };
+  /**
+   * Gives a cavity a skin of its own; one that is in the way there moves on to another of its skins. Every cavity tries
+   * each skin once (`tried`), and those being placed on the way here (`placing`) are not moved again. When a move leads
+   * nowhere, what was tried after it (`moves`) is open again to the next one, up to PLACE_MOVES: from then on each skin
+   * is tried once and for all, so a pile without a way out ends too.
+   */
+  const place = (cavity: PileCavity, tried: Map<PileCavity, Set<PileSkin>>, moves: Array<[Set<PileSkin>, PileSkin]>, count: { moves: number }, placing: ReadonlySet<PileCavity>): boolean => {
+    // An empty skin first: nothing has to be cut to see that the cavity fits there.
+    const free = cavity.skins.find((skin) => !skin.own.length) ?? cavity.skins.find((skin) => !skin.own.some((other) => lapOver(cavity, other)));
+    if (free) {
+      free.own = [...free.own, cavity];
+      return true;
+    }
+    const seen = tried.get(cavity) ?? new Set<PileSkin>();
+    tried.set(cavity, seen);
+    const onTheWay = new Set(placing).add(cavity);
+    for (const skin of cavity.skins) {
+      if (seen.has(skin)) continue;
+      const inTheWay = skin.own.filter((other) => lapOver(cavity, other));
+      if (inTheWay.some((other) => placing.has(other))) continue;
+      seen.add(skin);
+      count.moves += 1;
+      const made = moves.push([seen, skin]);
+      const before = skins.map((entry) => entry.own);
+      skin.own = [...skin.own.filter((other) => !inTheWay.includes(other)), cavity];
+      if (inTheWay.every((other) => place(other, tried, moves, count, onTheWay))) return true;
+      skins.forEach((entry, index) => { entry.own = before[index]; });
+      if (count.moves < PLACE_MOVES) moves.splice(made).forEach(([of, tryout]) => of.delete(tryout));
+    }
+    return false;
+  };
+  for (const cavity of [...cavities].sort((a, b) => a.skins.length - b.skins.length)) {
+    if (cavity.skins.length && !place(cavity, new Map(), [], { moves: 0 }, new Set())) cavity.skins[0].own = [...cavity.skins[0].own, cavity];
+  }
+
+  const without = (solid: ManifoldSolid, holes: readonly PileCavity[]) => {
+    if (!holes.length) return solid;
+    const hole = holes.length === 1 ? holes[0].fill : keep(runtime.Manifold.union(holes.map((cavity) => cavity.fill)));
+    return keep(solid.subtract(hole));
+  };
+  const hollowed = skins.map((skin) => without(skin.solid, skin.own));
+  if (hollowed.some((solid) => solid.status() !== "NoError")) return cut;
+  const parts = hollowed.filter(isSolid);
+  if (!parts.length) return cut;
+  const joined = parts.length === 1 ? parts[0] : keep(runtime.Manifold.union(parts));
+  // A cavity in no single body lies across several that overlap (or is a loose shell turned inside out): cut from all.
+  const whole = without(joined, cavities.filter((cavity) => !cavity.skins.length));
+  if (!isSolid(whole)) return cut;
+  return cutHolds && sameFigures(whole.volume(), whole.surfaceArea(), cut.volume(), cut.surfaceArea()) ? cut : whole;
+}
+
 /**
  * Merges overlapping bodies into one before a split. A closed hollow comes
  * apart into its outer skin and an inward-facing cavity; a union would fill
  * that cavity, so only the outward-facing bodies are united and the cavities
- * are cut back out afterwards.
+ * are cut back out afterwards. A body lying in such a cavity stays
+ * (keepBodiesInCavities).
  *
  * Skins without thickness left in an imported mesh (#2510: a painted roof of 111,000 triangles with nine flat pieces
  * thinner than a micrometre beside it) are neither bodies nor cavities: united with the body they held the kernel
@@ -106,12 +271,13 @@ export function unionSplitManifoldComponents(runtime: ManifoldToplevel, source: 
         filled.push(inverted);
       }
       const cavitySolid = filled.length === 1 ? filled[0] : runtime.Manifold.union(filled);
-      created.push(cavitySolid);
+      if (filled.length > 1) created.push(cavitySolid);
       solid = solid.subtract(cavitySolid);
       created.push(solid);
+      solid = keepBodiesInCavities(runtime, source, bodies, filled, solid, created);
     }
     return {
-      solid: solid.status() === "NoError" && solid.numTri() > 0 ? solid : null,
+      solid: isSolid(solid) ? solid : null,
       created,
     };
   } catch (error) {

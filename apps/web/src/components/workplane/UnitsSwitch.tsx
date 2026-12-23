@@ -1,3 +1,4 @@
+import { BrickUnitIcon } from "@/components/BrickUnitIcon";
 import { t } from "@/lib/i18n";
 import { lengthDisplayUnit, measurementOptionLabel, WORKSPACE_UNIT_OPTIONS } from "@/lib/measurementUnits";
 
@@ -47,7 +48,8 @@ export function visibleUnitOptions(units: string, showStuds = false) {
  * The switch between the unit systems next to the snap step (#422, Discussion #1933). "stud" is shown only when
  * `showStuds` is true or `units === "Bricks"` (so the user can never be trapped in stud units). The chosen system's
  * button names the scale in use (cm, m, ft, stud), not only the system, and its tooltip the whole scale
- * ("1:10 (centimeters)"); the others say which system they switch to (Issue #2884). Interactive Help reads the one
+ * ("1:10 (centimeters)"); the others say which system they switch to (Issue #2884). The stud button shows a small brick,
+ * since hardly anyone knows the word, and its tooltip says what is measured. Interactive Help reads the one
  * name of the whole switch from `data-help`, not the scale.
  */
 export function UnitsSwitch({
@@ -67,10 +69,11 @@ export function UnitsSwitch({
       {options.map((system) => {
         const chosen = units === system;
         const unit = lengthDisplayUnit({ units: system, scale: chosen && scale ? scale : "" });
-        const help = chosen && scale ? measurementOptionLabel(scale) : measurementOptionLabel(system);
+        const bricks = system === "Bricks";
+        const help = bricks ? t("units.bricksHint") : chosen && scale ? measurementOptionLabel(scale) : measurementOptionLabel(system);
         return (
-          <button key={system} type="button" data-help={t("inspector.unitsSwitch")} title={help} aria-pressed={chosen} onClick={() => onUnitsChange(system)}>
-            {unit.label}
+          <button key={system} type="button" data-help={t("inspector.unitsSwitch")} title={help} aria-label={bricks ? help : undefined} aria-pressed={chosen} onClick={() => onUnitsChange(system)}>
+            {bricks ? <BrickUnitIcon size={15} strokeWidth={2.2} /> : unit.label}
           </button>
         );
       })}

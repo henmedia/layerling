@@ -36,7 +36,7 @@ function minimalShape(kind: "patties" | "pictureFrame", extra: Partial<Workplane
   };
 }
 
-describe("audit gp15-10: Patties and Picture frame exact-body claims in all 27 guide languages", () => {
+describe("audit gp15-10: Patties and Picture frame exact-body claims in all 28 guide languages", () => {
   it("builds exact body specs for default patties and plain-edge picture frame, while patterned frame edge stays mesh", () => {
     const patties = minimalShape("patties", { height: 2 });
     expect(cadModifierEnclosureForShape(patties)?.kind).toBe("patties");
@@ -55,7 +55,7 @@ describe("audit gp15-10: Patties and Picture frame exact-body claims in all 27 g
 
   it("does not claim in any of the 27 languages that patties or picture frames are left out of STEP", () => {
     const files = chapter3Files();
-    expect(files).toHaveLength(27);
+    expect(files).toHaveLength(28);
     const outdatedPattern = /(leaves it out|lässt (sie|ihn) aus|la laisse de côté|le laisse de côté|springer den over|export do STEP (ji|ho) vynechá|deja fuera|jättää sen pois|משמיט אות[וה]|kihagyja|la tralascia|省かれます|포함되지 않습니다|mengabaikannya|utelater den|laat hem weg|ją pomija|deixa de fora|omite-a|o omite|пропускает|izpusti|hoppar över den|จะไม่รวม|dışarıda bırakır|会略过它|會略過它|فيتركه)/u;
     for (const { lang, file } of files) {
       const text = fs.readFileSync(file, "utf8");

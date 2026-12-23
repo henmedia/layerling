@@ -10,7 +10,7 @@ import { ProjectNameField } from "@/components/workplane/ProjectNameField";
 import { comboLabel } from "@/lib/keyNames";
 import { pressedKey } from "@/lib/keyPressed";
 import { copiedSurfaceTexture } from "@/lib/surfaceTextureMemory";
-import { editorEditKeysHeld, editorKeysHeld, modalHoldsKeys } from "@/lib/editorKeyTargets";
+import { editorEditKeysHeld, editorKeysHeld } from "@/lib/editorKeyTargets";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { parseMeasurementInput } from "@/lib/measurementUnits";
 import { FOCUS_MODE_CHANGE_EVENT, FOCUS_MODE_SHORTCUT } from "@/lib/focusMode";
@@ -1125,7 +1125,7 @@ export function SecondaryToolbar({
       if (event.isComposing) return;
       if (event.key !== "Escape" || shapesPinnedRef.current) return;
       // Emptying the search or ending a rename in My shapes keeps the panel, and a dialog above it has the key itself.
-      if (event.defaultPrevented || escapeWasHandled(event) || modalHoldsKeys() || viewModeRef.current) return;
+      if (event.defaultPrevented || escapeWasHandled(event) || editorKeysHeld() || viewModeRef.current) return;
       // On the document: after React's handlers in the panel, ahead of the editor's listener on the window, which
       // would otherwise take the selection away too (round 24).
       markEscapeHandled(event);
@@ -1144,7 +1144,7 @@ export function SecondaryToolbar({
       if (!sketchSvgMenuRef.current?.contains(event.target as Node)) setSketchSvgMenuOpen(false);
     };
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.isComposing || escapeWasHandled(event) || modalHoldsKeys() || viewModeRef.current) return;
+      if (event.key !== "Escape" || event.isComposing || escapeWasHandled(event) || editorKeysHeld() || viewModeRef.current) return;
       markEscapeHandled(event);
       setSketchSvgMenuOpen(false);
     };
@@ -1191,7 +1191,7 @@ export function SecondaryToolbar({
     };
     // Ahead of the editor, which would otherwise take the selection away with the same key (Antigravity, round 20).
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.isComposing || escapeWasHandled(event) || modalHoldsKeys() || viewModeRef.current) return;
+      if (event.key !== "Escape" || event.isComposing || escapeWasHandled(event) || editorKeysHeld() || viewModeRef.current) return;
       markEscapeHandled(event);
       setVisibilityOpen(false);
     };

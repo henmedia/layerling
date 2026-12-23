@@ -82,7 +82,7 @@ Il nome del progetto ({{ui:confirm.projectName}}) si trova in cima alla finestra
 
 ### Unità e scala
 
-L’interruttore **mm | in** accanto a {{ui:inspector.snapGrid}} cambia l’unità di misura, la griglia della piastra e l’intervallo di aggancio per il progetto corrente. Quando il progetto contiene mattoncini da costruzione o usa l’unità **stud**, accanto compare un terzo pulsante **stud**. Il pulsante dell’unità in uso mostra la scala scelta nelle impostazioni (cm, m o ft invece di mm o in) e il suo suggerimento indica la scala completa, per esempio 1:10 (centimetri).
+L’interruttore **mm | in** accanto a {{ui:inspector.snapGrid}} cambia l’unità di misura, la griglia della piastra e l’intervallo di aggancio per il progetto corrente. Quando il progetto contiene mattoncini da costruzione o usa l’unità **stud**, accanto compare un terzo pulsante {{icon:BrickUnitIcon}}. Il pulsante dell’unità in uso mostra la scala scelta nelle impostazioni (cm, m o ft invece di mm o in) e il suo suggerimento indica la scala completa, per esempio 1:10 (centimetri).
 
 ### Piè di pagina
 

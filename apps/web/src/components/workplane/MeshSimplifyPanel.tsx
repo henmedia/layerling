@@ -11,7 +11,7 @@ import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { numberLocale, t } from "@/lib/i18n";
 import { parseMeasurementInput } from "@/lib/measurementUnits";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
-import { isNonTextControl, isTypingTarget, modalHoldsKeys, spaceMouseHeld } from "@/lib/editorKeyTargets";
+import { editorKeysHeld, isNonTextControl, isTypingTarget, spaceMouseHeld } from "@/lib/editorKeyTargets";
 import { createNavlibCameraModel } from "@/lib/navlibCamera";
 import { registerSpaceMouseDriverView, spaceMouseDriverMotion } from "@/lib/spaceMouseConnection";
 import { forgetSimplifySourceOffThread, simplifyKeptSourceOffThread } from "@/lib/geometryWorker";
@@ -201,7 +201,7 @@ export function MeshSimplifyPanel({
     // window, which would otherwise take the body's selection away with the same key (round 24). A dialog open above
     // the panel has the key for itself, as it has every key from the editor.
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.isComposing || event.defaultPrevented || escapeWasHandled(event) || modalHoldsKeys() || (isTypingTarget(event.target) && !isNonTextControl(event.target))) return;
+      if (event.key !== "Escape" || event.isComposing || event.defaultPrevented || escapeWasHandled(event) || editorKeysHeld() || (isTypingTarget(event.target) && !isNonTextControl(event.target))) return;
       markEscapeHandled(event);
       onCancel();
     };

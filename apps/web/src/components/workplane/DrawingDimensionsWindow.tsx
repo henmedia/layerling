@@ -20,6 +20,7 @@ import {
 import { MAX_DRAWING_DIMENSIONS, type DrawingDimension, type DrawingDimensionKind } from "@/lib/drawingInfo";
 import { drawingLabelsInLanguage } from "@/lib/drawingLabels";
 import type { DrawingPoint } from "@/lib/drawingProjection";
+import { editorWindowHome } from "@/lib/editorKeyTargets";
 import { t, type MessageKey } from "@/lib/i18n";
 import { pressedKey } from "@/lib/keyPressed";
 import { useLanguage } from "@/lib/useLanguage";
@@ -502,6 +503,6 @@ export function DrawingDimensionsWindow({
         </div>
       </div>
     </aside>,
-    document.body,
+    editorWindowHome(),
   );
 }

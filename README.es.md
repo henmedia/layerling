@@ -47,7 +47,7 @@ Gratis, sin cuenta, sin instalar nada: abre **https://layerling.com/** y constru
 - **Ayudas ya preparadas** – más de cien formas y herramientas: cajas y bases Gridfinity, placas Raspberry Pi y recortes para conectores, ventiladores, muelles, jarrones, patrones de orificios y texturas de superficie, moldes, cortadores de galletas, figuras flexi, rótulos con nombre.
 - **Imprimir bien** – más de 230 placas de impresión, varias placas por diseño, voladizos marcados, una comprobación de impresión que encuentra paredes finas y piezas flotantes, nervios de soporte y pintura en color para impresiones multicolor.
 - **Archivos de entrada y de salida** – importa STL, OBJ, 3MF, STEP, SVG y DXF, y convierte una malla descargada en un cuerpo exacto. Exporta STL, 3MF y OBJ con colores, STEP, SVG, DXF y un dibujo a escala 1:1 en PDF.
-- **Tu forma de trabajar** – 27 idiomas, milímetros o pulgadas, botones del ratón como en tu slicer, ratón 3D, tableta y lápiz, búsqueda de comandos (Ctrl+K), teclas y cinta propias, y un modo sencillo para clases.
+- **Tu forma de trabajar** – 28 idiomas, milímetros o pulgadas, botones del ratón como en tu slicer, ratón 3D, tableta y lápiz, búsqueda de comandos (Ctrl+K), teclas y cinta propias, y un modo sencillo para clases.
 
 **[Todo lo que layerling puede hacer](https://layerling.com/guia-es/features.html)** – la lista completa, con todas las opciones, en la guía de usuario.
 

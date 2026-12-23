@@ -108,7 +108,11 @@ STEP としてインポートしたパーツも CAD 形状を保っています�
 
 **{{ui:shell.tray}}：** {{ui:shell.trayHint}} {{ui:shell.trayOnShelfHint}}
 
-**{{ui:shell.trayKnob}}：** {{ui:shell.trayDrawerHint}} {{ui:shell.trayRoofHint}} {{ui:shell.trayKnobHint}}
+**{{ui:shell.trayKnob}}：** {{ui:shell.trayDrawerHint}} {{ui:shell.trayRoofHint}} {{ui:shell.trayKnobHint}} {{ui:shell.trayKnobMoreHint}}
+
+**{{ui:shell.trayRails}}：** {{ui:shell.trayRailsHint}}
+
+**{{ui:shell.trayFront}}：** {{ui:shell.trayFrontHint}}
 
 上だけを開いた状態にすると、{{ui:shell.shelf}}で、板を載せるための段を壁の内側ぐるりに作れます（たとえば、箱の中の棚板や上げ底用です。{{ui:shell.shelfWidth}}は最初 1.5 mm で、0.5〜5 mm です）。{{ui:shell.shelfHeight}}は、底の内側から段の上面までを測ります（最初は 20 mm）。段の厚さは 2 mm で、内側の形にそうため、角が丸い箱や丸い箱でも作れます。まっすぐ上に伸びる壁と、段の高さより十分高いボディが必要です。{{ui:shell.stack}}をオンにしていると、積み重ねのふちはそのまわりに作られます。できないときは、ツールウィンドウに理由が出ます。
 
@@ -170,7 +174,7 @@ STEP としてインポートしたパーツも CAD 形状を保っています�
 
 ボディを上下に貫通する穴があるとき、ふたはその部分を開けたままにします。たとえば、両はしが開いたパイプが真ん中に立っている丸い箱なら、ふたの板にも同じ開き口が空き、内ぶちはパイプの中に入るのではなくパイプのまわりを囲みます。このような開口部もふさぎたいときは、{{ui:lid.leaveOpenings}}のチェックを外してください。パイプのように貫通している穴しかないボディには、これまでどおりのふたが作られます。
 
-{{ui:lid.magnets}}にチェックを入れると、きつめのはめあいではなく、4 つの丸い磁石でふたが留まります。{{ui:lid.magnetSize}}（6 × 2、8 × 3、10 × 3 mm）を選ぶか、{{ui:lid.magnetDiameter}}と{{ui:lid.magnetHeight}}、それに{{ui:lid.magnetGap}}（押しこむなら 0.1 mm、接着するなら 0.2〜0.3 mm）を設定してください。layerling はボディのふちの各角にポケットを彫り、ふたの板の向き合う位置にもポケットを彫ります。磁石より少し深く彫るので、磁石が出っぱることはありません。壁がうすくてポケットを作れないところでは、底からふちまで角を埋める柱が立ち、ふたの内ぶちはその柱をよけます。ボディはポケットや柱とグループ化されるので、グループ解除すれば元のボディにもどせます。ふたの板は少なくとも「磁石の高さ + 0.8 mm」の厚さが必要で、磁石をオンにすると自動でその厚さになります。
+{{ui:lid.magnets}}にチェックを入れると、きつめのはめあいではなく、4 つの丸い磁石でふたが留まります。{{ui:lid.magnetSize}}（6 × 2、8 × 3、10 × 3 mm）を選ぶか、{{ui:lid.magnetDiameter}}と{{ui:lid.magnetHeight}}、それに{{ui:lid.magnetGap}}（押しこむなら 0.1 mm、接着するなら 0.2〜0.3 mm）を設定してください。layerling はボディのふちの各角にポケットを彫り、ふたの板の向き合う位置にもポケットを彫ります。磁石より少し深く彫るので、磁石が出っぱることはありません。壁がうすくてポケットを作れないところでは、底からふちまで角を埋める柱が立ち、ふたの内ぶちはその柱をよけます。ボディはポケットや柱とグループ化されるので、グループ解除すれば元のボディにもどせます。ふたの板は少なくとも「磁石の高さ + 0.8 mm」の厚さが必要で、磁石をオンにすると自動でその厚さになります。{{ui:magnetPocket.shape}} – {{ui:holePattern.form.hexagon}}：磁石は六つの平らな辺に触れ、角は接着剤のために空いたままになります。
 
 {{ui:lid.cornerScrews}}にチェックを入れると、電子工作のケースのように 4 本のねじでふたを留められます。{{ui:lid.cornerScrewFastener}}で、よく開け閉めするふた向けに、はんだごてで溶かしこむ{{ui:lid.cornerScrewFastener.insert}}か、ねじ自身でねじ山を切る{{ui:lid.cornerScrewFastener.selfTapping}}を選び、次に{{ui:lid.cornerScrewSize}}（M2〜M5）を選びます。layerling はボディの各角に穴を開け（壁がうすいところでは磁石のときと同じように柱を付けます）、その真上のふたにも貫通穴を開けます。{{ui:lid.cornerScrewHead}}では、{{ui:lid.cornerScrewHead.countersunk}}にするとねじ頭がふたと平らに収まり、{{ui:lid.cornerScrewHead.flat}}にするとねじ頭がふたの上に乗る形になります。M3 のインサートの場合、ボディの穴は幅 4 mm、深さ 6.7 mm です。皿頭には十分な板の厚さ（M3 は 1.9 mm、M4 と M5 は 2.9 mm）が必要で、ねじをオンにすると自動でその厚さになります。ねじは磁石のかわりに使われ、ヒンジとはいっしょに使えません。プリントした穴は設計より少し小さめに出るので、まず角 1 つぶんをテスト用にプリントしてみてください。
 

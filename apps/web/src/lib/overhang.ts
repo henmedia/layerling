@@ -5,6 +5,56 @@ export * from "@/lib/overhangLimits";
 
 type Vec3 = readonly [number, number, number];
 
+/** A corner no further below the plate than this (mm) stands on it: rounding, not a slope that goes through it. */
+const ON_PLATE_MM = 1e-6;
+
+function lerpVec3(a: Vec3, b: Vec3, t: number): Vec3 {
+  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+}
+
+/**
+ * Area share of triangle (a, b, c) lying on or above `plateY` (and the share exposed to air when `visibleShare` is
+ * given). Only called when the triangle crosses the build plate (`minY < plateY` and `maxY > plateY`).
+ */
+function abovePlateContribution(
+  a: Vec3,
+  b: Vec3,
+  c: Vec3,
+  plateY: number,
+  outward: Vec3,
+  faceIndex: number,
+  visibleShare?: (corners: readonly [Vec3, Vec3, Vec3], outward: Vec3, face: number) => number,
+): { areaFraction: number; visibleFraction: number } {
+  let v0 = a, v1 = b, v2 = c;
+  if (v0[1] > v1[1]) { const tmp = v0; v0 = v1; v1 = tmp; }
+  if (v1[1] > v2[1]) { const tmp = v1; v1 = v2; v2 = tmp; }
+  if (v0[1] > v1[1]) { const tmp = v0; v0 = v1; v1 = tmp; }
+
+  if (v1[1] <= plateY) {
+    const t0 = (v2[1] - plateY) / (v2[1] - v0[1]);
+    const t1 = (v2[1] - plateY) / (v2[1] - v1[1]);
+    const areaFraction = t0 * t1;
+    if (!visibleShare) return { areaFraction, visibleFraction: areaFraction };
+    const p0 = lerpVec3(v2, v0, t0);
+    const p1 = lerpVec3(v2, v1, t1);
+    const share = visibleShare([v2, p0, p1], outward, faceIndex);
+    return { areaFraction, visibleFraction: share > 0 ? areaFraction * share : 0 };
+  }
+
+  const s1 = (plateY - v0[1]) / (v1[1] - v0[1]);
+  const s2 = (plateY - v0[1]) / (v2[1] - v0[1]);
+  const areaFraction = 1 - s1 * s2;
+  if (!visibleShare) return { areaFraction, visibleFraction: areaFraction };
+  const q1 = lerpVec3(v0, v1, s1);
+  const q2 = lerpVec3(v0, v2, s2);
+  const frac1 = 1 - s2;
+  const frac2 = s2 * (1 - s1);
+  const share1 = frac1 > 0 ? visibleShare([v1, v2, q2], outward, faceIndex) : 0;
+  const share2 = frac2 > 0 ? visibleShare([v1, q2, q1], outward, faceIndex) : 0;
+  const visibleFraction = (share1 > 0 ? frac1 * share1 : 0) + (share2 > 0 ? frac2 * share2 : 0);
+  return { areaFraction, visibleFraction };
+}
+
 /**
  * Area of a closed mesh (world millimetres, y up) that overhangs more than
  * `angle`, and the steepest overhang of any face, in degrees from the vertical
@@ -55,7 +105,8 @@ export function overhangArea(
     const [cx, cy, cz] = vertices[face[2]];
     const top = Math.max(ay, by, cy);
     if (top <= plateY + OVERHANG_PLATE_TOLERANCE || top <= footY) return;
-    if (Math.min(ay, by, cy) > plateY + startsWithinMm) return;
+    const bottom = Math.min(ay, by, cy);
+    if (bottom > plateY + startsWithinMm) return;
     const ux = bx - ax, uy = by - ay, uz = bz - az;
     const vx = cx - ax, vy = cy - ay, vz = cz - az;
     const nx = (uy * vz - uz * vy) * flip[index];
@@ -64,8 +115,26 @@ export function overhangArea(
     const length = Math.hypot(nx, ny, nz);
     if (!Number.isFinite(length) || length < 1e-12) return;
     const downward = -ny / length;
-    const countsForSteepest = length / 2 >= 1e-4 && downward > steepest;
+    const triArea = length / 2;
+    const countsForSteepest = triArea >= 1e-4 && downward > steepest;
     if (downward <= limit && !countsForSteepest) return;
+    if (bottom < plateY - ON_PLATE_MM) {
+      const { areaFraction, visibleFraction } = abovePlateContribution(
+        vertices[face[0]],
+        vertices[face[1]],
+        vertices[face[2]],
+        plateY,
+        [nx / length, ny / length, nz / length],
+        index,
+        visibleShare && downward > 1e-3 ? visibleShare : undefined,
+      );
+      if (visibleFraction <= 0) return;
+      if (triArea * areaFraction >= 1e-4 && downward > steepest) steepest = downward;
+      if (downward <= limit) return;
+      area += triArea * visibleFraction;
+      lowest = Math.min(lowest, plateY);
+      return;
+    }
     let share = 1;
     if (visibleShare && downward > 1e-3) {
       share = visibleShare([vertices[face[0]], vertices[face[1]], vertices[face[2]]], [nx / length, ny / length, nz / length], index);
@@ -74,8 +143,8 @@ export function overhangArea(
     // A sliver a boolean leaves (a ten-thousandth of a square millimetre) may face anywhere; it is not what prints.
     if (countsForSteepest) steepest = downward;
     if (downward <= limit) return;
-    area += (length / 2) * share;
-    lowest = Math.min(lowest, ay, by, cy);
+    area += triArea * share;
+    lowest = Math.min(lowest, bottom);
   });
   return {
     areaMm2: area,
@@ -140,7 +209,8 @@ export function overhangAreaFlat(
     const cx = positions[o + 6], cy = positions[o + 7], cz = positions[o + 8];
     const top = Math.max(ay, by, cy);
     if (top <= plateY + OVERHANG_PLATE_TOLERANCE || top <= footY) continue;
-    if (Math.min(ay, by, cy) > plateY + startsWithinMm) continue;
+    const bottom = Math.min(ay, by, cy);
+    if (bottom > plateY + startsWithinMm) continue;
     const ux = bx - ax, uy = by - ay, uz = bz - az;
     const vx = cx - ax, vy = cy - ay, vz = cz - az;
     const f = flip[index];
@@ -150,8 +220,26 @@ export function overhangAreaFlat(
     const length = Math.hypot(nx, ny, nz);
     if (!Number.isFinite(length) || length < 1e-12) continue;
     const downward = -ny / length;
-    const countsForSteepest = length / 2 >= 1e-4 && downward > steepest;
+    const triArea = length / 2;
+    const countsForSteepest = triArea >= 1e-4 && downward > steepest;
     if (downward <= limit && !countsForSteepest) continue;
+    if (bottom < plateY - ON_PLATE_MM) {
+      const { areaFraction, visibleFraction } = abovePlateContribution(
+        [ax, ay, az],
+        [bx, by, bz],
+        [cx, cy, cz],
+        plateY,
+        [nx / length, ny / length, nz / length],
+        index,
+        visibleShare && downward > 1e-3 ? visibleShare : undefined,
+      );
+      if (visibleFraction <= 0) continue;
+      if (triArea * areaFraction >= 1e-4 && downward > steepest) steepest = downward;
+      if (downward <= limit) continue;
+      area += triArea * visibleFraction;
+      lowest = Math.min(lowest, plateY);
+      continue;
+    }
     let share = 1;
     if (visibleShare && downward > 1e-3) {
       share = visibleShare([[ax, ay, az], [bx, by, bz], [cx, cy, cz]], [nx / length, ny / length, nz / length], index);
@@ -160,8 +248,8 @@ export function overhangAreaFlat(
     // A sliver a boolean leaves (a ten-thousandth of a square millimetre) may face anywhere; it is not what prints.
     if (countsForSteepest) steepest = downward;
     if (downward <= limit) continue;
-    area += (length / 2) * share;
-    lowest = Math.min(lowest, ay, by, cy);
+    area += triArea * share;
+    lowest = Math.min(lowest, bottom);
   }
   return {
     areaMm2: area,

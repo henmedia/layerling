@@ -82,7 +82,7 @@ Ominaisuuksien alareunassa oleva {{ui:inspector.snapGrid}} määrittää askelee
 
 ### Yksikkö ja mittakaava
 
-Kohdan {{ui:inspector.snapGrid}} vieressä oleva **mm | in** -kytkin vaihtaa tämän suunnitelman yksikön, tulostusalustan ruudukon ja kohdistusaskeleen. Kun suunnitelmassa on rakennuspalikoita tai käytössä on **stud**-yksikkö, niiden viereen ilmestyy kolmas painike **stud**. Käytössä olevan yksikön painike näyttää asetuksissa valitun mittakaavan (cm, m tai ft yksiköiden mm tai in sijaan) ja sen vihjeteksti kertoo koko mittakaavan, esimerkiksi 1:10 (senttimetrit).
+Kohdan {{ui:inspector.snapGrid}} vieressä oleva **mm | in** -kytkin vaihtaa tämän suunnitelman yksikön, tulostusalustan ruudukon ja kohdistusaskeleen. Kun suunnitelmassa on rakennuspalikoita tai käytössä on **stud**-yksikkö, niiden viereen ilmestyy kolmas painike {{icon:BrickUnitIcon}}. Käytössä olevan yksikön painike näyttää asetuksissa valitun mittakaavan (cm, m tai ft yksiköiden mm tai in sijaan) ja sen vihjeteksti kertoo koko mittakaavan, esimerkiksi 1:10 (senttimetrit).
 
 ### Alatunniste
 

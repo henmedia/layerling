@@ -20,7 +20,7 @@ vi.mock("@/lib/brepKernel", () => ({
 
 const { exportShapesToStep, StepExportEmptyError } = await import("@/lib/stepExport");
 
-describe("stepExport releaseSince propagates fatal WASM memory faults", () => {
+describe("stepExport and a WASM memory fault in releaseSince", () => {
   beforeEach(() => {
     kernel.checkpoint.mockClear();
     kernel.releaseSince.mockReset();
@@ -28,12 +28,13 @@ describe("stepExport releaseSince propagates fatal WASM memory faults", () => {
     dropOcctKernel.mockClear();
   });
 
-  it("drops the kernel and rethrows a WASM memory fault from releaseSince", async () => {
+  // Until gp33-01 the memory fault took the place of the export's own error; a finished file was lost to it as well.
+  it("drops the kernel on a WASM memory fault from releaseSince and keeps the export's own error", async () => {
     kernel.releaseSince.mockImplementationOnce(() => {
       throw new WebAssembly.RuntimeError("memory access out of bounds");
     });
 
-    await expect(exportShapesToStep([])).rejects.toThrow("memory access out of bounds");
+    await expect(exportShapesToStep([])).rejects.toBeInstanceOf(StepExportEmptyError);
     expect(dropOcctKernel).toHaveBeenCalledTimes(1);
   });
 

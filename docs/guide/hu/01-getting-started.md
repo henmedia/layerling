@@ -82,7 +82,7 @@ A terv neve ({{ui:confirm.projectName}}) egészen fent áll. Kattints rá, írj,
 
 ### Mértékegység és méretarány
 
-A {{ui:inspector.snapGrid}} melletti **mm | in** kapcsoló átváltja a mértékegységet, a lap rácsát és a rögzítési lépést ennél a tervnél. Ha a terv építőkockákat tartalmaz vagy **stud** egységet használ, megjelenik mellettük egy harmadik, **stud** gomb is. A használt egység gombja a beállításokban választott méretarányt mutatja (cm, m vagy ft a mm vagy in helyett), a buboréksúgója pedig a teljes méretarányt, például 1:10 (centiméter).
+A {{ui:inspector.snapGrid}} melletti **mm | in** kapcsoló átváltja a mértékegységet, a lap rácsát és a rögzítési lépést ennél a tervnél. Ha a terv építőkockákat tartalmaz vagy **stud** egységet használ, megjelenik mellettük egy harmadik {{icon:BrickUnitIcon}} gomb is. A használt egység gombja a beállításokban választott méretarányt mutatja (cm, m vagy ft a mm vagy in helyett), a buboréksúgója pedig a teljes méretarányt, például 1:10 (centiméter).
 
 ### Az oldal alja
 

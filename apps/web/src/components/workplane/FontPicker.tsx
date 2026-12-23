@@ -4,6 +4,7 @@ import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState 
 import { createPortal } from "react-dom";
 import { ChevronDown } from "lucide-react";
 import { FONT_MANAGER_OPTION } from "@/lib/fontManagerEvents";
+import { editorKeysHeld } from "@/lib/editorKeyTargets";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { fontPreview } from "@/lib/fontPreview";
 import { textFontsLoaded } from "@/lib/textFonts";
@@ -113,7 +114,7 @@ export function FontPicker({
     };
     const leave = () => setOpen(false);
     const onEscape = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.defaultPrevented || escapeWasHandled(event)) return;
+      if (event.key !== "Escape" || event.defaultPrevented || escapeWasHandled(event) || editorKeysHeld()) return;
       event.preventDefault();
       markEscapeHandled(event);
       setOpen(false);

@@ -282,7 +282,7 @@ Więcej: [Sprawdzanie wydruku](chapter:printing#sprawdzanie-wydruku)
 
 ### Jak poprawnie zaimportować SVG?
 
-SVG trafia do projektu jako bryła ze szkicu o wysokości 4 mm, a jej punkty można zmieniać w trybie szkicu. Przed importem wpisz w oknie importu szerokość w milimetrach; bez liczby zachowa własny rozmiar. Kontury, które przecinają same siebie, nie mogą stać się bryłą, więc są pomijane i liczone: połącz nakładające się kawałki i zamknij kontury w programie graficznym, a potem zaimportuj ponownie. Jeśli z konturów nie da się zbudować dokładnej bryły, SVG wczytuje się jako siatka, a edytor o tym mówi: siatka nie ma ustawień wypełnienia ani opcji {{ui:nameTag.makeLayers}}. Najpierw zamień tekst na ścieżki w programie graficznym: litery, które pozostały tekstem, nie są odczytywane.
+SVG trafia do projektu jako bryła ze szkicu o wysokości 4 mm, a jej punkty można zmieniać w trybie szkicu. Przed importem wpisz w oknie importu szerokość w milimetrach; bez liczby zachowa własny rozmiar. Kontur, który przecina sam siebie, zostaje zaimportowany z luką tam, gdzie nachodzi sam na siebie, jak środek pięcioramiennej gwiazdy narysowanej jedną linią; kształt, z którego nie da się zbudować bryły, jest pomijany i liczony. Połącz wtedy kawałki i zamknij kontury w programie graficznym, a potem zaimportuj ponownie. Jeśli z konturów nie da się zbudować dokładnej bryły, SVG wczytuje się jako siatka, a edytor o tym mówi: siatka nie ma ustawień wypełnienia ani opcji {{ui:nameTag.makeLayers}}. Najpierw zamień tekst na ścieżki w programie graficznym: litery, które pozostały tekstem, nie są odczytywane.
 
 Więcej: [Import](chapter:files-and-saving#import)
 
@@ -290,13 +290,13 @@ Więcej: [Import](chapter:files-and-saving#import)
 
 Wielokolorowy SVG wchodzi jako jedna bryła na każdy kolor, więc jego wypełnienia nie da się ustawić wszystkim naraz. Zaznacz wszystkie jego części i kliknij {{ui:camera.sketchFromOutline}} na pasku widoku: ich wspólny obrys widziany z góry staje się nowym szkicem, a {{ui:sketch.finishSketch}} robi z niego bryłę. W jej właściwościach {{ui:prop.sketchSilhouette}} pomija otwory, a {{ui:prop.sketchFill}} {{ui:prop.sketchFill.outside}} zamienia ją w linię zewnętrzną. Kolorowe części zostają bez zmian.
 
-Więcej: [Import](chapter:files-and-saving#import)
+Więcej: [Wypełnienie i sylwetka](chapter:sketches#fill-and-silhouette)
 
 ### Jak zrobić z pustego w środku zaimportowanego modelu bryłę pełną?
 
-Model wyeksportowany ze ścianką i pustym wnętrzem składa się z dwóch powierzchni: zewnętrznej i wewnętrznej powłoki. Zaznacz go i kliknij {{ui:inspector.separateParts}} (jest też w menu pod prawym przyciskiem myszy): wewnętrzna powłoka staje się osobną bryłą. Zaznacz ją i usuń, a zewnętrzna powłoka zostanie jako bryła pełna. Cięcie nie jest potrzebne.
+Model wyeksportowany ze ścianką i pustym wnętrzem składa się z dwóch powierzchni: zewnętrznej i wewnętrznej powłoki. Należą do siebie, więc {{ui:inspector.separateParts}} ich nie rozdziela. Wstaw do modelu prosty kształt, na przykład prostopadłościan albo kulę, tak aby zakrył całe puste wnętrze i nie wystawał ze ścianki, zaznacz oba i kliknij {{ui:editor.tool.group}}: model jest wtedy pełny.
 
-Więcej: [Rozdzielanie części](chapter:solids-and-holes#rozdzielanie-czesci)
+Więcej: [Grupowanie](chapter:solids-and-holes#grupowanie)
 
 ## Zaokrąglenia i fazki
 
@@ -422,13 +422,13 @@ Więcej: [Równe odstępy](chapter:select-and-arrange#rowne-odstepy)
 
 ### Jak zrobić dno wydrążonej bryły grubsze niż jej ściany?
 
-{{ui:editor.tool.hollow}} nadaje ścianom i dnu tę samą grubość. Najpierw wydrąż bryłę, potem zaznacz ją i otwórz {{ui:faceTool.title}} w grupie {{ui:editor.section.mirrorPattern}}, kliknij wnętrze dna, wybierz {{ui:faceTool.direction.out}}, zostaw {{ui:faceTool.inset}} na 0 i ustaw {{ui:faceTool.depth}} na dodatkową grubość, na przykład 2 mm dla dna o grubości 4 mm pod ściankami o grubości 2 mm. Potem kliknij {{ui:faceTool.apply}}. Wymiary zewnętrzne pozostają bez zmian.
+W oknie {{ui:editor.tool.hollow}} włącz {{ui:shell.floorOwn}} i ustaw {{ui:shell.floorThickness}}, na przykład 4 mm pod ściankami o grubości 2 mm. Jeśli bryła jest już wydrążona, zaznacz ją i otwórz {{ui:faceTool.title}} w grupie {{ui:editor.section.mirrorPattern}}, kliknij wnętrze dna, wybierz {{ui:faceTool.direction.out}}, zostaw {{ui:faceTool.inset}} na 0 i ustaw {{ui:faceTool.depth}} na dodatkową grubość, na przykład 2 mm dla dna o grubości 4 mm pod ściankami o grubości 2 mm. Potem kliknij {{ui:faceTool.apply}}. Wymiary zewnętrzne pozostają bez zmian.
 
 Więcej: [Wypychanie ściany na zewnątrz lub do środka](chapter:select-and-arrange#wypychanie-sciany-na-zewnatrz-lub-do-srodka)
 
 ### Dlaczego kopie szyku kołowego leżą tak daleko od siebie?
 
-Szyk kołowy obraca kopie wokół środka, a odległość elementu od tego środka to promień. Jeśli nie ustawisz punktu obrotu, środkiem jest środek płyty. Element stojący z dala od środka dostaje więc duży okrąg. Dla ciasnego pierścienia ustaw {{ui:array.centerX}} i {{ui:array.centerY}} w szyku na własne położenie elementu albo przed otwarciem szyku kliknij ścianę elementu narzędziem {{ui:editor.tool.rotationPivot}}.
+Szyk kołowy obraca kopie wokół środka, a odległość elementu od tego środka to promień. Jeśli nie ustawisz punktu obrotu, środkiem jest środek płyty. Element stojący z dala od środka dostaje więc duży okrąg. Dla ciasnego pierścienia ustaw {{ui:array.centerX}} i {{ui:array.centerY}} w szyku na punkt obok elementu, oddalony od niego o tyle, ile ma wynosić promień pierścienia, albo przed otwarciem szyku kliknij ścianę w pobliżu tego punktu narzędziem {{ui:editor.tool.rotationPivot}}.
 
 Więcej: [Szyki: rząd i okrąg](chapter:select-and-arrange#szyki-rzad-i-okrag)
 
@@ -458,7 +458,7 @@ Więcej: [Lista obiektów](chapter:select-and-arrange#the-object-list)
 
 ### Jak wpisać jednostkę lub procent w polu wymiaru?
 
-Każde pole długości rozpoznaje jednostkę po liczbie (`mm`, `cm`, `m`, `in` lub `"`, `ft` lub `'`, `stud`) i przelicza ją na jednostkę pola — także ułamki calowe (`1 5/8 in`), kilka jednostek (`1 ft 2 in`) i sumy (`1 in + 3 mm`). Procent odnosi się do bieżącej wartości: `50%` dzieli ją na pół, `110%` dodaje jedną dziesiątą, działa też `(40+10)%`. Suma ze znakiem procenta, jak `10+10%`, jest pomijana, bo mogłaby oznaczać 10,1 albo 11 — wpisz zamiast tego `110%` lub `10*1.1`.
+Każde pole długości rozpoznaje jednostkę po liczbie (`mm`, `cm`, `m`, `in` lub `"`, `ft` lub `'`, `stud`) i przelicza ją na jednostkę pola — także ułamki calowe (`1 5/8 in`), kilka jednostek (`1 ft 2 in`) i sumy (`1 in + 3 mm`). W polach szerokości, długości, wysokości i średnicy procent odnosi się do bieżącej wartości: `50%` dzieli ją na pół, `110%` dodaje jedną dziesiątą, działa też `(40+10)%`. Suma ze znakiem procenta, jak `10+10%`, jest pomijana, bo mogłaby oznaczać 10,1 albo 11 — wpisz zamiast tego `110%` lub `10*1.1`.
 
 Więcej: [Kształty](chapter:shapes#ustawienia-ksztaltu)
 

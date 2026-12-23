@@ -9,8 +9,10 @@ import { type ResolvedAppTheme } from "@/lib/appTheme";
 import { t } from "@/lib/i18n";
 import { horizontalPlacementWorkplane, type PlacementWorkplane } from "@/lib/placementWorkplane";
 import { cameraLooksUp, liftGeometryForFrame, type SelectionFrame } from "@/lib/liftGeometry";
-import { CORNER_DOT_MIN_SCREEN_DISTANCE, farHeightHandlePoint, getElevationMeasureKey, handleClearOfOthers, liftHandleScreenPoint } from "@/components/workplane/transformOverlayTypes";
-import { SLIDE_AXES, SLIDE_HANDLE_KEYS, slideArrowLayout, slideAxisVector } from "@/lib/slideArrows";
+import { CORNER_DOT_MIN_SCREEN_DISTANCE, farHeightHandlePoint, getElevationMeasureKey, handleClearOfOthers, LIFT_HANDLE_MIN_SCREEN_DISTANCE, liftHandleScreenPoint } from "@/components/workplane/transformOverlayTypes";
+import { SLIDE_ARROW_MIN_FORESHORTENING, SLIDE_AXES, SLIDE_HANDLE_KEYS, slideArrowLayout, slideAxisVector } from "@/lib/slideArrows";
+import { arrowAnchorInView, insetArea, LIFT_ARROW_EDGE_MARGIN, LIFT_ARROW_NEAR_DISTANCE, reachWithinArea } from "@/lib/arrowAnchor";
+import { freeWorkAreas } from "@/lib/visibleWorkArea";
 import { dimensionMarkNeedsScreenLayout, dimensionMarkScreenPush, isPointInsideTransformBounds, screenSpaceDimensionMark, rotateHandleArrow, rotationPlaneDirectionSign, transformBoundsIntersectClipVolume, transformOverlayScreenPoint, type DimensionMark, type RotationAxis, type RotationPlaneView, type TransformOverlayState } from "@/components/workplane/TransformOverlay";
 import { cuboidCorners, pointAlongAxes } from "@/lib/alignFrame";
 import type { AlignAxis, AlignHandleStatus, AlignTarget, MeasurementAccuracy, WorkplaneShape } from "@/types/layerling";
@@ -479,9 +481,6 @@ export function syncTransformOverlay(
   const showLowerLiftHandle = cameraLooksUp(state.camera, handleLift.axis);
   const liftOffset = liftHandleOffset(handleLift.height);
   const liftBaseWorld = handleLift.pointAt(showLowerLiftHandle ? handleLift.low : handleLift.high);
-  const liftHandle = liftBaseWorld
-    .clone()
-    .addScaledVector(handleLift.axis, showLowerLiftHandle ? -liftOffset : liftOffset);
   const bottom = {
     nearLeft: project(footprintWorld.nearLeft),
     nearRight: project(footprintWorld.nearRight),
@@ -526,9 +525,61 @@ export function syncTransformOverlay(
           : framePoint(dotFrame, dotFrame.max.x, y, half);
     return project(world);
   })();
-  const liftBasePoint = project(liftBaseWorld);
+  // The lift arrow and the X and Y arrows stand at the middle of the top, or, zoomed in past it, at the nearest point of the
+  // box in view (Discussion #2978). While a drag runs they ride on the body from where they were taken: placed anew at every
+  // step, they would stick to the edge of the view instead of following the pointer.
+  const arrowsHeldBy = keepVisibleDuringInteraction && overlayRef.current?.id === frame.ids.join("|") ? overlayRef.current : null;
+  const heldArrows = arrowsHeldBy?.arrowPlace;
+  const canvas = state.renderer.domElement;
+  const freeAreas = heldArrows ? [] : freeWorkAreas(canvas.ownerDocument ? canvas : null, rect.width, rect.height);
+  const anchorInView = heldArrows ? null : arrowAnchorInView(liftBaseWorld, frame, { camera: state.camera, width: rect.width, height: rect.height, areas: freeAreas });
+  const arrowShift = heldArrows
+    ? new THREE.Vector3(heldArrows.shift.x, heldArrows.shift.y, heldArrows.shift.z)
+    : (anchorInView ?? liftBaseWorld).clone().sub(liftBaseWorld);
+  const arrowsMoved = arrowShift.lengthSq() > 1e-12;
+  const arrowBaseWorld = liftBaseWorld.clone().add(arrowShift);
+  const arrowBasePoint = project(arrowBaseWorld);
+  // A step small enough for the arrows' directions at the distance the camera looks at them from.
+  const arrowWorldStep = Math.max(0.001, (flatView ? cameraDistance : Math.min(cameraDistance, state.camera.position.distanceTo(arrowBaseWorld))) * 0.01);
+  const liftPointAt = (offset: number) => project(arrowBaseWorld.clone().addScaledVector(handleLift.axis, showLowerLiftHandle ? -offset : offset));
+  const liftArrowOffset = (() => {
+    // A height being pulled or a turn changes how far over the top it belongs: only one brought near keeps its distance.
+    if (heldArrows) return heldArrows.near ? Math.min(heldArrows.liftOffset, liftOffset) : liftOffset;
+    if (!anchorInView) return liftOffset;
+    // Close up, its few millimetres over the top reach out of the view: it comes as near as it must to stay in it.
+    const step = liftPointAt(arrowWorldStep);
+    const stepLength = Math.hypot(step.x - arrowBasePoint.x, step.y - arrowBasePoint.y);
+    if (!step.visible || stepLength < 1e-6) return liftOffset;
+    const direction = { x: (step.x - arrowBasePoint.x) / stepLength, y: (step.y - arrowBasePoint.y) / stepLength };
+    const room = Math.max(LIFT_HANDLE_MIN_SCREEN_DISTANCE, ...freeAreas
+      .filter((area) => arrowBasePoint.x >= area.left && arrowBasePoint.x <= area.right && arrowBasePoint.y >= area.top && arrowBasePoint.y <= area.bottom)
+      .map((area) => reachWithinArea(arrowBasePoint, direction, Infinity, LIFT_HANDLE_MIN_SCREEN_DISTANCE, insetArea(area, LIFT_ARROW_EDGE_MARGIN))));
+    // It comes near by as much as the arrows have left the middle of the top: all at once, it would jump by hundreds of px
+    // the moment that leaves the view.
+    const usualPoint = project(liftBaseWorld);
+    const gone = !arrowsMoved ? 0 : usualPoint.visible ? Math.hypot(usualPoint.x - arrowBasePoint.x, usualPoint.y - arrowBasePoint.y) : Infinity;
+    const usualLift = liftPointAt(liftOffset);
+    const usualReach = Math.min(room, usualLift.visible ? Math.hypot(usualLift.x - arrowBasePoint.x, usualLift.y - arrowBasePoint.y) : Infinity);
+    const reach = Math.max(Math.min(room, LIFT_ARROW_NEAR_DISTANCE), usualReach - gone);
+    const fits = (offset: number) => {
+      const point = liftPointAt(offset);
+      return point.visible && Math.hypot(point.x - arrowBasePoint.x, point.y - arrowBasePoint.y) <= reach;
+    };
+    if (fits(liftOffset)) return liftOffset;
+    let near = 0;
+    let far = liftOffset;
+    for (let round = 0; round < 24; round += 1) {
+      const middle = (near + far) / 2;
+      if (fits(middle)) near = middle;
+      else far = middle;
+    }
+    return near;
+  })();
   // A thin body puts the arrow a few pixels from the height handle; it keeps its distance on the screen.
-  const liftPoint = liftHandleScreenPoint(liftBasePoint, project(liftHandle), showLowerLiftHandle);
+  const freeLiftPoint = liftHandleScreenPoint(arrowBasePoint, liftPointAt(liftArrowOffset), showLowerLiftHandle);
+  // Lifted past the camera it has no place on the screen: during a drag it waits where it was, or its button would be taken away.
+  const liftBefore = freeLiftPoint.visible ? undefined : arrowsHeldBy?.handles.find((handle) => handle.kind === "lift");
+  const liftPoint = liftBefore ? { x: liftBefore.x, y: liftBefore.y, visible: true } : freeLiftPoint;
   // Corner radius (like the corner dot in Inkscape): on the top's back edge, where the rounding of the back right corner starts;
   // dragged along the edge, the radius follows. A plain Box has it too, with no radius yet: the first pull turns it into
   // a Rounded box with flat top and bottom. The dot keeps clear of the other handles on the screen.
@@ -595,7 +646,7 @@ export function syncTransformOverlay(
     return [{ point: clear, handle: { key: "end-radius", className: "height-top slope-end", kind: "height" as const, x: clear.x, y: clear.y, title: t("transform.endRadius") } }];
   })();
   const liftTargetAngle = THREE.MathUtils.radToDeg(
-    Math.atan2(liftPoint.y - liftBasePoint.y, liftPoint.x - liftBasePoint.x),
+    Math.atan2(liftPoint.y - arrowBasePoint.y, liftPoint.x - arrowBasePoint.x),
   );
   const liftHandleAngle = liftTargetAngle - (showLowerLiftHandle ? 90 : -90);
   const centerPoint = project(frame.center);
@@ -841,23 +892,28 @@ export function syncTransformOverlay(
     rotateRightSource.visible ? rotateArrowHandle("rotate-right", "screen-right axis-y", turnZ, zFaceCenter, sidePoint(rotationSides.z, turn.max.y), turnY) : null,
     rotateBottomSource.visible ? rotateArrowHandle("rotate-bottom", "screen-bottom axis-z", turnY, yFaceCenter, sidePoint(rotationSides.y, turnFootprintY), turnX) : null,
   ].filter((handle): handle is NonNullable<typeof handle> => Boolean(handle)))) : [];
-  // The X and Y arrows (Discussion #1434) stand round the middle of the top, where the lift arrow starts.
-  // Each axis is measured against a step across the view: one seen end on gets no arrow.
-  const liftBaseScreen = liftBasePoint;
+  // The X and Y arrows (Discussion #1434) stand round the point the lift arrow starts from. Each axis is measured against a
+  // step across the view: one seen end on gets no arrow. Placed by what is in view (Discussion #2978) they need neither the
+  // middle of the selection in front of the camera nor the camera outside its box, as the turn arrows do.
+  const slideChromeVisible = rotationChromeVisible || Boolean(anchorInView) || Boolean(heldArrows);
   const cameraRight = new THREE.Vector3(1, 0, 0).applyQuaternion(state.camera.quaternion);
-  const acrossScreen = project(liftBaseWorld.clone().addScaledVector(cameraRight, planeWorldStep));
-  const acrossLength = Math.hypot(acrossScreen.x - liftBaseScreen.x, acrossScreen.y - liftBaseScreen.y);
-  const slideHandles = rotationChromeVisible && liftBaseScreen.visible && acrossLength > 1e-6
+  const acrossScreen = project(arrowBaseWorld.clone().addScaledVector(cameraRight, arrowWorldStep));
+  const acrossLength = Math.hypot(acrossScreen.x - arrowBasePoint.x, acrossScreen.y - arrowBasePoint.y);
+  const slideHandles = slideChromeVisible && arrowBasePoint.visible && acrossLength > 1e-6
     ? slideArrowLayout(
-        liftBaseScreen,
+        arrowBasePoint,
         SLIDE_AXES.map((axis) => {
           const vector = slideAxisVector(moveWorkplane ?? activeWorkplane, axis);
-          const tip = project(liftBaseWorld.clone().add(new THREE.Vector3(vector.x, vector.y, vector.z).multiplyScalar(planeWorldStep)));
-          const dx = tip.x - liftBaseScreen.x;
-          const dy = tip.y - liftBaseScreen.y;
-          return { axis, dx, dy, foreshortening: tip.visible ? Math.hypot(dx, dy) / acrossLength : 0 };
+          const tip = project(arrowBaseWorld.clone().add(new THREE.Vector3(vector.x, vector.y, vector.z).multiplyScalar(arrowWorldStep)));
+          const dx = tip.x - arrowBasePoint.x;
+          const dy = tip.y - arrowBasePoint.y;
+          const foreshortening = tip.visible ? Math.hypot(dx, dy) / acrossLength : 0;
+          // One that is there stays while a drag runs: close up, a short way turns its axis towards the camera, and a button
+          // taken out of the page under the pointer never hears it let go.
+          const held = arrowsHeldBy?.slideHandles.some((handle) => handle.key === SLIDE_HANDLE_KEYS[axis]);
+          return { axis, dx, dy, foreshortening: held ? Math.max(foreshortening, SLIDE_ARROW_MIN_FORESHORTENING) : foreshortening };
         }),
-        liftPoint.visible ? { x: liftPoint.x - liftBasePoint.x, y: liftPoint.y - liftBasePoint.y } : null,
+        liftPoint.visible ? { x: liftPoint.x - arrowBasePoint.x, y: liftPoint.y - arrowBasePoint.y } : null,
       ).map((placement) => ({
         key: SLIDE_HANDLE_KEYS[placement.axis],
         className: `axis-${placement.axis}`,
@@ -866,7 +922,7 @@ export function syncTransformOverlay(
         angle: placement.angle,
         title: t(placement.axis === "x" ? "transform.slideX" : "transform.slideY"),
       }))
-    : [];
+    : arrowsHeldBy?.slideHandles ?? [];
 
   // The height handle of the face turned away (Discussion #2710): from above the underside's, which pulls the bottom while the top
   // stays, from below the top's. Every other handle goes before it. One that is there stays there while a drag runs: taken
@@ -921,6 +977,7 @@ export function syncTransformOverlay(
     handles,
     rotateHandles,
     slideHandles,
+    arrowPlace: { shift: { x: arrowShift.x, y: arrowShift.y, z: arrowShift.z }, liftOffset: liftArrowOffset, near: heldArrows ? heldArrows.near : liftArrowOffset < liftOffset },
     dimensions: dimensionMarks,
     alwaysVisibleDimensionKeys,
     pinnedDimensionKeys,

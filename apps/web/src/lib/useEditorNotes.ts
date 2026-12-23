@@ -194,6 +194,8 @@ export function useEditorNotes({
    */
   const updateNote = useCallback(
     (id: string, patch: Partial<WorkplaneNote>, transient = false) => {
+      // A new note's field left without a word typed: its first text is still one step with the note itself.
+      if (!transient && !pendingNotesRef.current && Object.keys(patch).length === 0) return;
       const next = patchNote(notesRef.current, id, patch);
       if (!next) return;
       if (noteCommitTimerRef.current !== null) {

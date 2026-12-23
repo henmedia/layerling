@@ -82,7 +82,7 @@ Nazwa projektu ({{ui:confirm.projectName}}) stoi na samej górze. Kliknij ją, w
 
 ### Jednostka i skala
 
-Przełącznik **mm | in** obok {{ui:inspector.snapGrid}} zmienia dla tego projektu jednostkę, siatkę płyty i krok przyciągania. Gdy projekt zawiera klocki lub używa jednostki **stud**, obok pojawia się trzeci przycisk **stud**. Przycisk wybranej jednostki pokazuje skalę ustawioną w ustawieniach (cm, m lub ft zamiast mm lub in), a jego podpowiedź podaje pełną skalę, na przykład 1:10 (centymetry).
+Przełącznik **mm | in** obok {{ui:inspector.snapGrid}} zmienia dla tego projektu jednostkę, siatkę płyty i krok przyciągania. Gdy projekt zawiera klocki lub używa jednostki **stud**, obok pojawia się trzeci przycisk {{icon:BrickUnitIcon}}. Przycisk wybranej jednostki pokazuje skalę ustawioną w ustawieniach (cm, m lub ft zamiast mm lub in), a jego podpowiedź podaje pełną skalę, na przykład 1:10 (centymetry).
 
 ### Stopka
 

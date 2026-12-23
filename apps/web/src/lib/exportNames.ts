@@ -6,7 +6,7 @@ const PICKER_TAIL_LENGTH = 16;
 const PICKER_ELLIPSIS = "…";
 
 /** Prefix of `text` of at most `maxUnits` UTF-16 code units, never splitting a surrogate pair. */
-function sliceStartSafe(text: string, maxUnits: number): string {
+export function sliceStartSafe(text: string, maxUnits: number): string {
   let out = "";
   for (const ch of text) {
     if (out.length + ch.length > maxUnits) break;
@@ -115,7 +115,12 @@ export function plateExportName(projectName: string, plateLabel: string, plateNa
   const own = plateName.trim();
   if (own) return own;
   const design = projectName.trim();
-  return design ? `${design} - ${plateLabel}` : plateLabel;
+  if (!design) return plateLabel;
+  const suffix = ` - ${plateLabel}`;
+  const name = design + suffix;
+  // Leave room for the plate number even when Windows needs a leading underscore.
+  const length = name.length + (WINDOWS_RESERVED_NAME.test(name) ? 1 : 0);
+  return length > MAX_EXPORT_BASE_LENGTH ? projectNameWithSuffix(design, suffix) : name;
 }
 
 /**

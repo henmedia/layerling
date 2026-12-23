@@ -282,7 +282,7 @@ Meer: [De print controleren](chapter:printen#de-print-controleren)
 
 ### Hoe importeer ik een SVG op de juiste manier?
 
-Een SVG komt binnen als schetslichaam van 4 mm hoog, en de punten ervan kun je in de schetsmodus wijzigen. Typ vóór het importeren de breedte in millimeters in het importvenster; zonder getal houdt het zijn eigen grootte. Omtrekken die zichzelf kruisen, kunnen geen massief lichaam worden; ze worden weggelaten en geteld: voeg overlappende stukken in het tekenprogramma samen, sluit de omtrekken en importeer opnieuw. Vormen de omtrekken geen exact lichaam, dan komt de SVG binnen als mesh, en de editor meldt dat: een mesh heeft geen vulinstellingen en geen {{ui:nameTag.makeLayers}}. Zet tekst eerst in het tekenprogramma om in paden: letters die tekst zijn gebleven, worden niet gelezen.
+Een SVG komt binnen als schetslichaam van 4 mm hoog, en de punten ervan kun je in de schetsmodus wijzigen. Typ vóór het importeren de breedte in millimeters in het importvenster; zonder getal houdt het zijn eigen grootte. Een omtrek die zichzelf kruist, komt binnen met een opening waar hij zichzelf bedekt, zoals het midden van een vijfpuntige ster die in één lijn is getekend; een vorm die geen massief lichaam kan worden, wordt weggelaten en geteld. Voeg dan de stukken in het tekenprogramma samen, sluit de omtrekken en importeer opnieuw. Vormen de omtrekken geen exact lichaam, dan komt de SVG binnen als mesh, en de editor meldt dat: een mesh heeft geen vulinstellingen en geen {{ui:nameTag.makeLayers}}. Zet tekst eerst in het tekenprogramma om in paden: letters die tekst zijn gebleven, worden niet gelezen.
 
 Meer: [Importeren](chapter:bestanden-en-opslaan#importeren)
 
@@ -290,13 +290,13 @@ Meer: [Importeren](chapter:bestanden-en-opslaan#importeren)
 
 Een SVG met meerdere kleuren komt binnen als één lichaam per kleur, dus de vulling is niet voor allemaal tegelijk in te stellen. Selecteer alle delen en klik op {{ui:camera.sketchFromOutline}} in de weergavebalk: hun gezamenlijke omtrek van bovenaf wordt een nieuwe schets, en {{ui:sketch.finishSketch}} maakt er een lichaam van. In de eigenschappen laat {{ui:prop.sketchSilhouette}} de gaten weg en maakt {{ui:prop.sketchFill}} {{ui:prop.sketchFill.outside}} er een buitenlijn van. De gekleurde delen blijven zoals ze zijn.
 
-Meer: [Importeren](chapter:bestanden-en-opslaan#importeren)
+Meer: [Vulling en silhouet](chapter:schetsen#fill-and-silhouette)
 
 ### Hoe maak ik een hol geïmporteerd model massief?
 
-Een model dat met een wand en een lege binnenkant is geëxporteerd, bestaat uit twee oppervlakken: de buitenste en de binnenste schil. Selecteer het en klik op {{ui:inspector.separateParts}} (ook in het menu met de rechtermuisknop): de binnenste schil wordt een eigen lichaam. Selecteer die en verwijder hem, dan blijft de buitenste schil over als massief lichaam. Een snede is niet nodig.
+Een model dat met een wand en een lege binnenkant is geëxporteerd, bestaat uit twee oppervlakken: de buitenste en de binnenste schil. Ze horen bij elkaar, dus {{ui:inspector.separateParts}} haalt ze niet uit elkaar. Zet een eenvoudige vorm, zoals een blok of een bol, zo in het model dat die de hele lege binnenkant bedekt zonder buiten de wand uit te steken, selecteer beide en klik op {{ui:editor.tool.group}}: dan is het model massief.
 
-Meer: [Onderdelen scheiden](chapter:lichamen-en-gaten#onderdelen-scheiden)
+Meer: [Groeperen](chapter:lichamen-en-gaten#groeperen)
 
 ## Afrondingen en afschuiningen
 
@@ -382,7 +382,7 @@ Meer: [Meerdere onderdelen tegelijk veranderen](chapter:selecteren-en-schikken#m
 
 Een beschermde zone werkt alleen met de opdrachten die een onderdeel eromheen schalen of vervormen: {{ui:scalePercent.title}} (rechtsklik op het onderdeel), uitrekken en {{ui:inspector.deformKeepingZones}} voor een taps toelopen, verdraaien of scheeftrekken. Sleep je een greep of typ je een maat, dan schaalt layerling het hele onderdeel zoals altijd en heeft de zone geen effect. Controleer ook dat de zone het onderdeel overlapt en dat {{ui:inspector.keepShapeZone}} in de eigenschappen van de zone is aangevinkt.
 
-Meer: [Ongedaan maken](chapter:selecteren-en-schikken#ongedaan-maken)
+Meer: [Schalen in procenten](chapter:selecteren-en-schikken#schalen-in-procenten)
 
 ### Hoe haal ik één onderdeel terug uit een eerdere stand?
 
@@ -422,13 +422,13 @@ Meer: [Gelijke tussenruimte](chapter:selecteren-en-schikken#gelijke-tussenruimte
 
 ### Hoe maak ik de bodem van een uitgehold lichaam dikker dan de wanden?
 
-{{ui:editor.tool.hollow}} geeft de wanden en de bodem dezelfde dikte. Hol het lichaam eerst uit, selecteer het dan en open {{ui:faceTool.title}} in de groep {{ui:editor.section.mirrorPattern}}, klik op de binnenkant van de bodem, kies {{ui:faceTool.direction.out}}, laat {{ui:faceTool.inset}} op 0 staan en zet {{ui:faceTool.depth}} op de extra dikte, bijvoorbeeld 2 mm voor een bodem van 4 mm onder wanden van 2 mm. Klik daarna op {{ui:faceTool.apply}}. De buitenmaten blijven zoals ze zijn.
+Zet in het venster {{ui:editor.tool.hollow}} de optie {{ui:shell.floorOwn}} aan en stel {{ui:shell.floorThickness}} in, bijvoorbeeld 4 mm onder wanden van 2 mm. Is het lichaam al hol, selecteer het dan en open {{ui:faceTool.title}} in de groep {{ui:editor.section.mirrorPattern}}, klik op de binnenkant van de bodem, kies {{ui:faceTool.direction.out}}, laat {{ui:faceTool.inset}} op 0 staan en zet {{ui:faceTool.depth}} op de extra dikte, bijvoorbeeld 2 mm voor een bodem van 4 mm onder wanden van 2 mm. Klik daarna op {{ui:faceTool.apply}}. De buitenmaten blijven zoals ze zijn.
 
 Meer: [Een vlak naar buiten of naar binnen trekken](chapter:selecteren-en-schikken#een-vlak-naar-buiten-of-naar-binnen-trekken)
 
 ### Waarom liggen de kopieën van een cirkelpatroon zo ver uit elkaar?
 
-Een cirkelpatroon draait de kopieën rond een middelpunt, en de afstand van het onderdeel tot dat middelpunt is de straal. Zonder ingesteld draaipunt is het middelpunt het midden van de plaat. Een onderdeel buiten het midden krijgt daardoor een grote cirkel. Voor een strakke ring zet je {{ui:array.centerX}} en {{ui:array.centerY}} in het patroon op de eigen positie van het onderdeel, of klik je vóór het openen van het patroon met {{ui:editor.tool.rotationPivot}} op een vlak van het onderdeel.
+Een cirkelpatroon draait de kopieën rond een middelpunt, en de afstand van het onderdeel tot dat middelpunt is de straal. Zonder ingesteld draaipunt is het middelpunt het midden van de plaat. Een onderdeel buiten het midden krijgt daardoor een grote cirkel. Voor een strakke ring zet je {{ui:array.centerX}} en {{ui:array.centerY}} in het patroon op een punt naast het onderdeel, zo ver ervandaan als de straal van de ring moet zijn, of klik je vóór het openen van het patroon met {{ui:editor.tool.rotationPivot}} op een vlak dicht bij dat punt.
 
 Meer: [Patronen: rij en cirkel](chapter:selecteren-en-schikken#patronen-rij-en-cirkel)
 
@@ -458,7 +458,7 @@ Meer: [De objectlijst](chapter:selecteren-en-schikken#the-object-list)
 
 ### Hoe typ ik een eenheid of een percentage in een maatveld?
 
-Elk lengteveld herkent een eenheid achter het getal (`mm`, `cm`, `m`, `in` of `"`, `ft` of `'`, `stud`) en rekent die om naar de eenheid van het veld – ook inchbreuken (`1 5/8 in`), meerdere eenheden (`1 ft 2 in`) en sommen (`1 in + 3 mm`). Een percentage geldt van de huidige waarde: `50%` halveert die, `110%` telt er een tiende bij op en `(40+10)%` werkt ook. Een som met een procentteken zoals `10+10%` blijft ongelezen omdat het 10,1 of 11 kan betekenen – typ in plaats daarvan `110%` of `10*1.1`.
+Elk lengteveld herkent een eenheid achter het getal (`mm`, `cm`, `m`, `in` of `"`, `ft` of `'`, `stud`) en rekent die om naar de eenheid van het veld – ook inchbreuken (`1 5/8 in`), meerdere eenheden (`1 ft 2 in`) en sommen (`1 in + 3 mm`). Bij breedte, lengte, hoogte en diameter geldt een percentage van de huidige waarde: `50%` halveert die, `110%` telt er een tiende bij op en `(40+10)%` werkt ook. Een som met een procentteken zoals `10+10%` blijft ongelezen omdat het 10,1 of 11 kan betekenen – typ in plaats daarvan `110%` of `10*1.1`.
 
 Meer: [Vormen](chapter:vormen#de-instellingen-van-de-vorm)
 

@@ -5,8 +5,6 @@ summary: Commencez à superposer comme un programme normal, même sans réseau, 
 
 ## Installation en tant qu'application
 
-Sur un ordinateur, un layerling installé dans Chrome ou Edge s'enregistre aussi comme programme pour les fichiers `.lyl` : un double-clic sur une conception dans le gestionnaire de fichiers l'ouvre dans layerling, et [[Ctrl]]+[[S]] enregistre de nouveau dans ce fichier. Il fait de même pour les fichiers `.stl` et `.3mf`, qui s'ouvrent comme une nouvelle conception, comme avec {{ui:dashboard.importGeometry}} sur la page d'accueil. Pour définir layerling par défaut pour eux, choisissez-le sous Ouvrir avec et laissez le système l'utiliser toujours. Sur Android, cela ne fonctionne pas, le navigateur n'y propose pas d'association de fichiers pour les applications web installées ; ouvrez une conception avec {{ui:dashboard.importGeometry}} sur la page d'accueil.
-
 layerling peut être installé comme un programme normal. Il obtient alors une icône et une fenêtre qui lui est propre, sans barre d'adresse. Après la première visite, cela commence même **sans Internet**. Vos créations restent sur votre ordinateur. L'installation vaut la peine : l'application démarre plus vite, car elle n'a pas à être rechargée à chaque fois, elle fonctionne sans internet et décharge le serveur. Vous ne perdez rien, car layerling vous indique toujours quand une nouvelle version est disponible. Cela protège aussi vos conceptions : Safari sur Mac, iPhone et iPad efface les données enregistrées d'un site qui n'a pas été visité depuis sept jours, mais pas celles d'une application installée.
 
 La première fois, layerling enregistre sa copie hors ligne (environ 100 Mo) en arrière-plan. Dès qu'elle est complète, une carte en bas à droite indique {{ui:offlineReady.title}}. Attends-la avant de te déconnecter pour la première fois.
@@ -19,6 +17,8 @@ Sur la page de démarrage, un indice {{ui:installHint.install}} apparaît si vot
 - **Firefox :** sous Windows, à partir de la version 143, cliquez sur l’icône « Ajouter l’onglet à la barre des tâches » à droite de la barre d’adresse ; elle n’existe pas en navigation privée. Vos conceptions restent telles quelles. Ailleurs, layerling démarre hors ligne dans un onglet.
 
 Vous pouvez fermer l'indice sur la page de démarrage avec {{ui:installHint.dismiss}}. Le fait de démarrer une deuxième fois l'application installée dans Chrome ou Edge amène la fenêtre ouverte au premier plan au lieu d'en ouvrir une autre.
+
+Sur un ordinateur, un layerling installé dans Chrome ou Edge s'enregistre aussi comme programme pour les fichiers `.lyl` : un double-clic sur une conception dans le gestionnaire de fichiers l'ouvre dans layerling, et [[Ctrl]]+[[S]] enregistre de nouveau dans ce fichier. Il fait de même pour les fichiers `.stl` et `.3mf`, qui s'ouvrent comme une nouvelle conception, comme avec {{ui:dashboard.importGeometry}} sur la page d'accueil. Pour définir layerling par défaut pour eux, choisissez-le sous Ouvrir avec et laissez le système l'utiliser toujours. Sur Android, cela ne fonctionne pas, le navigateur n'y propose pas d'association de fichiers pour les applications web installées ; ouvrez une conception avec {{ui:dashboard.importGeometry}} sur la page d'accueil.
 
 ## Mises à jour
 

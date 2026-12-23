@@ -282,7 +282,7 @@ STL 是由三角形組成的網格，非常大的網格會讓編輯器變慢、�
 
 ### 怎樣正確匯入 SVG？
 
-SVG 匯入後是一個高 4 mm 的草圖實體，它的點可以在草圖模式中修改。匯入前請在匯入視窗中輸入以公釐為單位的寬度；不填數字就保留它原本的大小。自我交叉的輪廓無法成為實體，會被略過並計數：請在繪圖程式中合併重疊的部分並封閉輪廓，然後重新匯入。如果輪廓無法建成精確實體，SVG 會以網格形式匯入，編輯器會提示：網格沒有填充設定，也沒有 {{ui:nameTag.makeLayers}}。請先在繪圖軟體中把文字轉換為路徑：仍是文字物件的字母不會被讀取。
+SVG 匯入後是一個高 4 mm 的草圖實體，它的點可以在草圖模式中修改。匯入前請在匯入視窗中輸入以公釐為單位的寬度；不填數字就保留它原本的大小。自我交叉的輪廓也會匯入，但與自身重疊的地方會留空，就像一筆畫成的五角星的中間；無法構成實體的形狀會被略過並計數。這時請在繪圖程式中合併各部分並封閉輪廓，然後重新匯入。如果輪廓無法建成精確實體，SVG 會以網格形式匯入，編輯器會提示：網格沒有填充設定，也沒有 {{ui:nameTag.makeLayers}}。請先在繪圖軟體中把文字轉換為路徑：仍是文字物件的字母不會被讀取。
 
 更多：[匯入](chapter:files-and-saving#importing)
 
@@ -290,13 +290,13 @@ SVG 匯入後是一個高 4 mm 的草圖實體，它的點可以在草圖模式�
 
 多色 SVG 匯入後每種顏色是一個實體，所以無法一次為所有實體設定填充。選取它的所有部分，點擊檢視列中的 {{ui:camera.sketchFromOutline}}：從上方看到的整體輪廓會成為一個新草圖，{{ui:sketch.finishSketch}} 將它變成實體。在它的屬性中，{{ui:prop.sketchSilhouette}} 去掉孔，{{ui:prop.sketchFill}} {{ui:prop.sketchFill.outside}} 把它變成外輪廓線。彩色部分保持不變。
 
-更多：[匯入](chapter:files-and-saving#importing)
+更多：[填色與剪影](chapter:sketches#fill-and-silhouette)
 
 ### 怎樣把匯入的空心模型變成實心？
 
-帶壁厚、內部為空匯出的模型由兩層表面組成：外殼和內殼。選取模型，按一下 {{ui:inspector.separateParts}}（右鍵選單裡也有）：內殼就會變成一個獨立的實體。選取它並刪除，外殼就會作為實心實體保留下來。不需要做切割。
+帶壁厚、內部為空匯出的模型由兩層表面組成：外殼和內殼。兩者同屬一體，所以 {{ui:inspector.separateParts}} 不會把它們拆開。把一個簡單的形狀（例如盒子或球體）放進模型，讓它蓋滿整個內部空腔，又不從壁上伸出來，然後選取兩者並按一下 {{ui:editor.tool.group}}：模型就會變成實心的。
 
-更多：[分離部件](chapter:solids-and-holes#separating-parts)
+更多：[群組](chapter:solids-and-holes#grouping)
 
 ## 圓角與倒角
 
@@ -360,7 +360,7 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 ### 為什麼我無法取消群組？
 
-該群組或組合包已鎖定，或其形狀已鎖定（設定頂端的鎖頭或盾牌圖示亮起，控點旁也會顯示鎖頭）。按 [[Ctrl]]+[[L]]（形狀鎖定則按 [[Ctrl]]+[[Shift]]+[[L]]）解鎖，或在設定或物件清單中點擊鎖頭或盾牌圖示；之後 {{ui:editor.tool.ungroup}}（[[Ctrl]]+[[Shift]]+[[G]]）和 {{ui:inspector.separateParts}} 就會恢復可用。
+該群組或綁定已鎖定，或其形狀已鎖定（設定頂端的鎖頭或盾牌圖示亮起，控點旁也會顯示鎖頭）。按 [[Ctrl]]+[[L]]（形狀鎖定則按 [[Ctrl]]+[[Shift]]+[[L]]）解鎖，或在設定或物件清單中點擊鎖頭或盾牌圖示；之後 {{ui:editor.tool.ungroup}}（[[Ctrl]]+[[Shift]]+[[G]]）和 {{ui:inspector.separateParts}} 就會恢復可用。
 
 如果分割、縮放或編輯群組時被拒絕，且提示中提到群組內某個零件的名稱，表示該零件已鎖定形狀（在物件清單中展開群組即可看到它的盾牌圖示）。選取該群組並按 [[Ctrl]]+[[Shift]]+[[L]] 或點擊其盾牌圖示，即可一次解鎖該群組及其內部所有鎖定形狀的零件。
 
@@ -422,13 +422,13 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 ### 如何讓挖空物件的底部比側壁更厚？
 
-{{ui:editor.tool.hollow}} 會讓側壁和底部厚度相同。先把物件挖空，然後選取它，在 {{ui:editor.section.mirrorPattern}} 群組中開啟 {{ui:faceTool.title}}，點擊底部內側，選擇 {{ui:faceTool.direction.out}}，將 {{ui:faceTool.inset}} 保持為 0，並把 {{ui:faceTool.depth}} 設為額外增加的厚度，例如在 2 mm 的側壁下做 4 mm 厚的底部，就設為 2 mm。然後點擊 {{ui:faceTool.apply}}。外形尺寸保持不變。
+在 {{ui:editor.tool.hollow}} 視窗中開啟 {{ui:shell.floorOwn}} 並設定 {{ui:shell.floorThickness}}，例如 2 mm 的側壁配 4 mm 的底部。如果物件已經挖空，就選取它，在 {{ui:editor.section.mirrorPattern}} 群組中開啟 {{ui:faceTool.title}}，點擊底部內側，選擇 {{ui:faceTool.direction.out}}，將 {{ui:faceTool.inset}} 保持為 0，並把 {{ui:faceTool.depth}} 設為額外增加的厚度，例如在 2 mm 的側壁下做 4 mm 厚的底部，就設為 2 mm。然後點擊 {{ui:faceTool.apply}}。外形尺寸保持不變。
 
 更多：[將面推出或推入 (Pushing a face out or in)](chapter:select-and-arrange#pushing-a-face-out-or-in)
 
 ### 為什麼圓形陣列的副本離得這麼遠？
 
-圓形陣列讓副本圍繞一個中心旋轉，零件到這個中心的距離就是半徑。如果沒有設定旋轉中心，中心就是工作板的中央，所以離中央較遠的零件會得到很大的圓。要得到緊湊的圓環，請把陣列裡的 {{ui:array.centerX}} 和 {{ui:array.centerY}} 設為零件自身的位置，或者在開啟陣列之前用 {{ui:editor.tool.rotationPivot}} 點擊零件的一個面。
+圓形陣列讓副本圍繞一個中心旋轉，零件到這個中心的距離就是半徑。如果沒有設定旋轉中心，中心就是工作板的中央，所以離中央較遠的零件會得到很大的圓。要得到緊湊的圓環，請把陣列裡的 {{ui:array.centerX}} 和 {{ui:array.centerY}} 設為零件旁邊的一點，它到零件的距離等於圓環應有的半徑；或者在開啟陣列之前用 {{ui:editor.tool.rotationPivot}} 點擊該點附近的一個面。
 
 更多： [陣列：直線與圓周](chapter:select-and-arrange#patterns-row-and-circle)
 
@@ -458,7 +458,7 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 ### 如何在尺寸輸入欄中輸入單位或百分比？
 
-任何長度欄位都支援在數字後加上單位（`mm`、`cm`、`m`、`in` 或 `"`、`ft` 或 `'`、`stud`）並自動換算為該欄位的單位，也支援英吋分數（`1 5/8 in`）、多單位組合（`1 ft 2 in`）與加減算式（`1 in + 3 mm`）。百分比會套用在目前數值上：`50%` 減半、`110%` 增加十分之一，`(40+10)%` 也可以。像 `10+10%` 這樣含百分比符號的加法不會被套用，因為它可能代表 10.1 或 11——請改輸入 `110%` 或 `10*1.1`。
+任何長度欄位都支援在數字後加上單位（`mm`、`cm`、`m`、`in` 或 `"`、`ft` 或 `'`、`stud`）並自動換算為該欄位的單位，也支援英吋分數（`1 5/8 in`）、多單位組合（`1 ft 2 in`）與加減算式（`1 in + 3 mm`）。在寬度、長度、高度和直徑中，百分比會套用在目前數值上：`50%` 減半、`110%` 增加十分之一，`(40+10)%` 也可以。像 `10+10%` 這樣含百分比符號的加法不會被套用，因為它可能代表 10.1 或 11——請改輸入 `110%` 或 `10*1.1`。
 
 更多：[形狀](chapter:shapes#the-shape-s-settings)
 

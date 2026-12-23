@@ -282,7 +282,7 @@ Daha fazla bilgi: [Baskıyı kontrol etme](chapter:printing#checking-the-print)
 
 ### Bir SVG'yi doğru şekilde nasıl içe aktarırım?
 
-Bir SVG, 4 mm yüksekliğinde bir eskiz gövdesi olarak içe aktarılır ve noktaları eskiz modunda değiştirilebilir. İçe aktarmadan önce içe aktarma penceresine milimetre cinsinden genişliği yazın; bir sayı girilmezse kendi boyutunu korur. Kendi üzerine binen dış hatlar katı bir gövdeye dönüşemez; bu nedenle dışarıda bırakılır ve sayılır: çizim programında üst üste binen parçaları birleştirip dış hatları kapatın, ardından yeniden içe aktarın. Tam bir gövdeye dönüştürülemeyen dış hatlar SVG'yi ağ olarak içe aktarır ve düzenleyici bunu belirtir: bir ağda dolgu ayarları ve {{ui:nameTag.makeLayers}} bulunmaz. Metni önce çizim programında yollara dönüştür: metin olarak kalan harfler okunmaz.
+Bir SVG, 4 mm yüksekliğinde bir eskiz gövdesi olarak içe aktarılır ve noktaları eskiz modunda değiştirilebilir. İçe aktarmadan önce içe aktarma penceresine milimetre cinsinden genişliği yazın; bir sayı girilmezse kendi boyutunu korur. Kendiyle kesişen bir dış hat, tek çizgiyle çizilmiş beş köşeli bir yıldızın ortasında olduğu gibi, kendini örttüğü yerde bir boşlukla gelir; katı bir gövdeye dönüştürülemeyen bir şekil ise dışarıda bırakılır ve sayılır. Bu durumda çizim programında parçaları birleştirip dış hatları kapatın, ardından yeniden içe aktarın. Tam bir gövdeye dönüştürülemeyen dış hatlar SVG'yi ağ olarak içe aktarır ve düzenleyici bunu belirtir: bir ağda dolgu ayarları ve {{ui:nameTag.makeLayers}} bulunmaz. Metni önce çizim programında yollara dönüştür: metin olarak kalan harfler okunmaz.
 
 Daha fazla bilgi: [İçe aktarma](chapter:files-and-saving#importing)
 
@@ -294,9 +294,9 @@ Daha fazla bilgi: [Dolgu ve silüet](chapter:sketches#fill-and-silhouette)
 
 ### İçi boş bir içe aktarılmış modeli nasıl dolu hale getiririm?
 
-Duvarlı ve içi boş olarak dışa aktarılan bir model iki yüzeyden oluşur: dış kabuk ve iç kabuk. Modeli seçin ve {{ui:inspector.separateParts}} düğmesine tıklayın (sağ tık menüsünde de bulunur): iç kabuk ayrı bir gövdeye dönüşür. Onu seçip silin; dış kabuk dolu bir gövde olarak kalır. Herhangi bir kesme işlemine gerek yoktur.
+Duvarlı ve içi boş olarak dışa aktarılan bir model iki yüzeyden oluşur: dış kabuk ve iç kabuk. Bunlar birbirine aittir, bu nedenle {{ui:inspector.separateParts}} onları ayırmaz. Modelin içine kutu veya küre gibi basit bir şekli, duvardan dışarı taşmadan boş iç kısmın tamamını kaplayacak şekilde yerleştirin, ikisini de seçin ve {{ui:editor.tool.group}} düğmesine tıklayın: model artık doludur.
 
-Daha fazla bilgi: [Parçaları ayırma](chapter:solids-and-holes#separating-parts)
+Daha fazla bilgi: [Gruplama](chapter:solids-and-holes#grouping)
 
 ## Yuvarlatmalar ve pahlar
 
@@ -422,13 +422,13 @@ Daha fazla bilgi: [Eşit boşluklar](chapter:select-and-arrange#equal-gaps)
 
 ### İçi boşaltılmış bir gövdenin tabanını duvarlarından nasıl daha kalın yaparım?
 
-{{ui:editor.tool.hollow}}, duvarlara ve tabana aynı kalınlığı verir. Önce gövdenin içini boşaltın, ardından gövdeyi seçip {{ui:editor.section.mirrorPattern}} grubundaki {{ui:faceTool.title}} aracını açın, tabanın iç yüzeyine tıklayın, {{ui:faceTool.direction.out}} seçeneğini seçin, {{ui:faceTool.inset}} değerini 0'da bırakın ve {{ui:faceTool.depth}} değerini ek kalınlığa ayarlayın; örneğin 2 mm duvarların altında 4 mm taban için 2 mm. Ardından {{ui:faceTool.apply}} düğmesine tıklayın. Dış boyut olduğu gibi kalır.
+{{ui:editor.tool.hollow}} penceresinde {{ui:shell.floorOwn}} seçeneğini açın ve {{ui:shell.floorThickness}} değerini ayarlayın; örneğin 2 mm duvarların altında 4 mm. Gövdenin içi zaten boşsa gövdeyi seçip {{ui:editor.section.mirrorPattern}} grubundaki {{ui:faceTool.title}} aracını açın, tabanın iç yüzeyine tıklayın, {{ui:faceTool.direction.out}} seçeneğini seçin, {{ui:faceTool.inset}} değerini 0'da bırakın ve {{ui:faceTool.depth}} değerini ek kalınlığa ayarlayın; örneğin 2 mm duvarların altında 4 mm taban için 2 mm. Ardından {{ui:faceTool.apply}} düğmesine tıklayın. Dış boyut olduğu gibi kalır.
 
 Daha fazla bilgi: [Bir yüzeyi dışa veya içe itme](chapter:select-and-arrange#pushing-a-face-out-or-in)
 
 ### Dairesel çoğaltma kopyaları neden birbirinden bu kadar uzak?
 
-Dairesel çoğaltma, kopyaları bir merkez etrafında döndürür ve parçadan o merkeze olan mesafe yarıçaptır. Bir dönme ekseni belirlemediğiniz sürece merkez, tablanın ortasıdır. Bu nedenle ortadan uzakta duran bir parça geniş bir daire oluşturur. Sıkı bir halka için çoğaltma ayarlarındaki {{ui:array.centerX}} ve {{ui:array.centerY}} değerlerini parçanın kendi konumuna ayarlayın veya çoğaltmayı açmadan önce {{ui:editor.tool.rotationPivot}} ile parçanın bir yüzeyine tıklayın.
+Dairesel çoğaltma, kopyaları bir merkez etrafında döndürür ve parçadan o merkeze olan mesafe yarıçaptır. Bir dönme ekseni belirlemediğiniz sürece merkez, tablanın ortasıdır. Bu nedenle ortadan uzakta duran bir parça geniş bir daire oluşturur. Sıkı bir halka için çoğaltma ayarlarındaki {{ui:array.centerX}} ve {{ui:array.centerY}} değerlerini parçanın yanında, ondan halkanın istenen yarıçapı kadar uzakta bulunan bir noktaya ayarlayın veya çoğaltmayı açmadan önce {{ui:editor.tool.rotationPivot}} ile bu noktaya yakın bir yüzeye tıklayın.
 
 Daha fazla bilgi: [Çoğaltmalar: sıra ve daire](chapter:select-and-arrange#patterns-row-and-circle)
 
@@ -458,7 +458,7 @@ Ayrıntılar: [Nesne listesi](chapter:select-and-arrange#the-object-list)
 
 ### Ölçü alanına birim veya yüzde nasıl yazılır?
 
-Her uzunluk alanı sayıdan sonra bir birim kabul eder (`mm`, `cm`, `m`, `in` veya `"`, `ft` veya `'`, `stud`) ve bunu alanın birimine çevirir; inç kesirleri (`1 5/8 in`), birden fazla birim (`1 ft 2 in`) ve toplamlar (`1 in + 3 mm`) da çalışır. Yüzde mevcut değere uygulanır: `50%` yarıya indirir, `110%` onda bir ekler ve `(40+10)%` de çalışır. `10+10%` gibi yüzde işaretli bir toplam, 10,1 veya 11 anlamına gelebileceği için okunmaz — bunun yerine `110%` veya `10*1.1` yazın.
+Her uzunluk alanı sayıdan sonra bir birim kabul eder (`mm`, `cm`, `m`, `in` veya `"`, `ft` veya `'`, `stud`) ve bunu alanın birimine çevirir; inç kesirleri (`1 5/8 in`), birden fazla birim (`1 ft 2 in`) ve toplamlar (`1 in + 3 mm`) da çalışır. Genişlik, uzunluk, yükseklik ve çapta yüzde mevcut değere uygulanır: `50%` yarıya indirir, `110%` onda bir ekler ve `(40+10)%` de çalışır. `10+10%` gibi yüzde işaretli bir toplam, 10,1 veya 11 anlamına gelebileceği için okunmaz — bunun yerine `110%` veya `10*1.1` yazın.
 
 Ayrıntılar: [Şekiller](chapter:shapes#seklin-ayarlar)
 

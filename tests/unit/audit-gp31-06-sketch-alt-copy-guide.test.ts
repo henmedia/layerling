@@ -32,6 +32,7 @@ const COPY_TOKEN: Record<string, RegExp> = {
   sv: /kopia/i,
   th: /สำเนา|คัดลอก/,
   tr: /kopya/i,
+  uk: /копі/i,
   "zh-cn": /副本|复制/,
   "zh-tw": /複本|複製/,
 };

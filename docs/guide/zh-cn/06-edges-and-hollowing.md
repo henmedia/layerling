@@ -108,7 +108,11 @@ summary: 对指定的边做倒角或圆角，为盒子、杯子和壳体抽出�
 
 **{{ui:shell.tray}}:** {{ui:shell.trayHint}} {{ui:shell.trayOnShelfHint}}
 
-**{{ui:shell.trayKnob}}:** {{ui:shell.trayDrawerHint}} {{ui:shell.trayRoofHint}} {{ui:shell.trayKnobHint}}
+**{{ui:shell.trayKnob}}:** {{ui:shell.trayDrawerHint}} {{ui:shell.trayRoofHint}} {{ui:shell.trayKnobHint}} {{ui:shell.trayKnobMoreHint}}
+
+**{{ui:shell.trayRails}}:** {{ui:shell.trayRailsHint}}
+
+**{{ui:shell.trayFront}}:** {{ui:shell.trayFrontHint}}
 
 当顶部是唯一开口的一侧时，{{ui:shell.shelf}} 会沿壁的内侧一圈做出台阶，供一块板放置其上，例如盒内的搁板或夹层底板（{{ui:shell.shelfWidth}}，起始 1.5 mm，范围 0.5 至 5 mm）。{{ui:shell.shelfHeight}} 从底部内侧量到台阶上表面（起始 20 mm）。台阶厚 2 mm，随内侧形状走，圆角和圆形盒子也可以。它需要竖直的壁，以及明显高于台阶高度的实体；开启 {{ui:shell.stack}} 时，围口会围绕它建造。如果行不通，工具窗口会说明原因。
 
@@ -170,7 +174,7 @@ summary: 对指定的边做倒角或圆角，为盒子、杯子和壳体抽出�
 
 如果有开口贯穿整个物体，盖子会把它留空：一个圆盒中间立着一根两端敞开的管子，得到的盖子在盖板上有同样的开口，内唇绕过管子而不是伸进去。取消勾选 {{ui:lid.leaveOpenings}} 可以把这样的开口也盖住。唯一的开口就是贯通开口的物体（例如一根管子），盖子和以前一样。
 
-勾选 {{ui:lid.magnets}}，盖子就靠四块圆形磁铁固定，而不是靠紧配合。选择 {{ui:lid.magnetSize}}（6 × 2、8 × 3 或 10 × 3 mm），或设置 {{ui:lid.magnetDiameter}} 和 {{ui:lid.magnetHeight}}，以及 {{ui:lid.magnetGap}}：0.1 mm 用于压入磁铁，0.2 到 0.3 mm 用于粘接。layerling 会在物体边缘的每个角切出一个凹槽，并在盖板上对应位置切出一个，比磁铁略深，因此磁铁永远不会凸出。壁太薄放不下凹槽的地方，会有一根立柱从底部一直填到边缘，盖子的唇边绕过它。物体会与它的凹槽和立柱组合在一起：取消组合即可恢复原样。盖板厚度至少要等于磁铁高度加 0.8 mm；开启磁铁时会自动这样设置。
+勾选 {{ui:lid.magnets}}，盖子就靠四块圆形磁铁固定，而不是靠紧配合。选择 {{ui:lid.magnetSize}}（6 × 2、8 × 3 或 10 × 3 mm），或设置 {{ui:lid.magnetDiameter}} 和 {{ui:lid.magnetHeight}}，以及 {{ui:lid.magnetGap}}：0.1 mm 用于压入磁铁，0.2 到 0.3 mm 用于粘接。layerling 会在物体边缘的每个角切出一个凹槽，并在盖板上对应位置切出一个，比磁铁略深，因此磁铁永远不会凸出。壁太薄放不下凹槽的地方，会有一根立柱从底部一直填到边缘，盖子的唇边绕过它。物体会与它的凹槽和立柱组合在一起：取消组合即可恢复原样。盖板厚度至少要等于磁铁高度加 0.8 mm；开启磁铁时会自动这样设置。{{ui:magnetPocket.shape}} – {{ui:holePattern.form.hexagon}}：磁铁贴着六个平边，边角留出空间给胶水。
 
 勾选 {{ui:lid.cornerScrews}}，盖子就改由四颗螺丝固定，就像电子产品的外壳那样。在 {{ui:lid.cornerScrewFastener}} 下选择 {{ui:lid.cornerScrewFastener.insert}}（用电烙铁热压进去），适合经常打开的盖子；或选择 {{ui:lid.cornerScrewFastener.selfTapping}}，让螺丝自己攻出螺纹；然后选择 {{ui:lid.cornerScrewSize}}，M2 到 M5。layerling 会在实体的每个角开一个孔，壁太薄的地方加一根立柱，和磁铁一样，并在其上方开一个穿过盖子的孔。在 {{ui:lid.cornerScrewHead}} 下，{{ui:lid.cornerScrewHead.countersunk}} 让螺丝头与盖子齐平，{{ui:lid.cornerScrewHead.flat}} 适合螺丝头压在盖子上面的情况。M3 热熔螺母在实体中的孔宽 4 mm、深 6.7 mm。沉头需要足够厚的盖板（M3 为 1.9 mm，M4 和 M5 为 2.9 mm）；打开螺丝时会自动加厚。螺丝取代磁铁的位置，不能和铰链一起用。打印出的孔会比画的略小，所以请先把一个角当作测试件试试。
 
@@ -295,11 +299,11 @@ summary: 对指定的边做倒角或圆角，为盒子、杯子和壳体抽出�
 
 选中多个实体，工具会按相同的距离和相同的设置分别偏移每一个，每个结果仍是独立的实体。这适合许多都要留出相同间隙的小孔。如果其中一个无法偏移，则全部不改动，窗口会指出是哪一个。
 
-如果内核无法把文字的字母作为实体偏移——某些字体中的 A、B、M、N、W 或 9——就改为通过其轮廓偏移：文字获得按该距离 {{ui:prop.textWider}} 的填充（收缩时则更窄），顶部和底部也增长同样多。它仍是可以继续编辑的文字。这适用于字母实心且没有圆角的文字；已经有填充模式的文字仍会像以前一样被拒绝。
-
 只想让轮廓变大或变小时，勾选 {{ui:offset.sideways}}：侧面按距离移动，每个平的顶面和底面保持原高度。标牌四周多出一圈边，底座变宽，实体不会变高。阶梯状的实体每一级都保持自己的高度。通过轮廓偏移的文本此时也保持原高度。
 
 不勾选时偏移的是实体本身。它会变成固定的精确实体，就像倒角之后：窗口顶部的列表可以撤回偏移，{{ui:edge.editAction}} 会用原来的距离重新打开工具。只有精确的 CAD 实体可以偏移 - 长方体、圆柱体和其他形状、它们的组、导入的 STEP 零件。只是三角网格的实体，如许多 STL 导入，会作为网格偏移，见下文。对实体来说过大的距离，例如缩小到超过最薄的壁，会被拒绝。
+
+如果内核无法把文字的字母作为实体偏移——某些字体中的 A、B、M、N、W 或 9——就改为通过其轮廓偏移：文字获得按该距离 {{ui:prop.textWider}} 的填充（收缩时则更窄），顶部和底部也增长同样多。它仍是可以继续编辑的文字。这适用于字母实心且没有圆角的文字；已经有填充模式的文字仍会像以前一样被拒绝。
 
 三角网格实体（STL 导入、分离出的部件或表面纹理）在内核无法偏移时会作为网格偏移：一个球体在其表面滚动，因此无论 {{ui:offset.edges}} 如何设置，边缘总是圆的。这适用于最多 3000 个三角形的网格，需要几秒钟；更密的网格请先用 {{ui:editor.tool.simplify}} 简化。此方式不支持 {{ui:offset.sideways}}。带孔的组在内核无法偏移时也走同样的方式：它会变成一个网格，之后不能再取消编组，只能撤销。
 

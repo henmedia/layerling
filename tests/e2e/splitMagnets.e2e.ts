@@ -64,7 +64,7 @@ describe("magnets in a box split across the middle", () => {
   const pocket = splitMagnetPocket(magnets);
 
   it("measures the pocket as the magnet pocket tool does: 0.1 mm round it, 0.2 mm deeper, a 3 mm well 1 mm deep", () => {
-    expect(pocket).toEqual(magnetPocketMeasures({ diameter: 6, height: 2, gap: 0.1, well: true }));
+    expect(pocket).toEqual(magnetPocketMeasures({ shape: "round", diameter: 6, height: 2, gap: 0.1, well: true }));
     expect(pocket.pocketDiameter).toBeCloseTo(6.2, 6);
     expect(pocket.pocketDepth).toBeCloseTo(2.2, 6);
     expect(pocket.wellDiameter).toBeCloseTo(3, 6);

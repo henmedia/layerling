@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { MeshBVH } from "three-mesh-bvh";
 import { BREAKAWAY_FOOT_MM, standsOnBreakawayBase } from "@/lib/breakawayBase";
-import { clearanceBoxesNear, clearanceCheckShapes, clearancePartName, closestPointGeometry, closestPointsBetweenGeometries, separateParts, type ClearanceBox, type ClearanceVec3 } from "@/lib/clearanceCheck";
+import { clearanceBoxesNear, clearanceCheckShapes, clearancePartName, closestPointGeometry, closestPointsBetweenGeometries, rightWayRound, separateParts, type ClearanceBox, type ClearanceVec3 } from "@/lib/clearanceCheck";
 import { disposeManifold, shapeToManifoldSolid } from "@/lib/editorBooleans";
 import { getManifoldRuntime, importedMeshWorldPositions, meshForShape } from "@/lib/editorMeshCore";
 import { weldFlatOnGrid, weldOnGrid } from "@/lib/gridWeld";
@@ -572,7 +572,8 @@ export async function checkPrint(source: readonly WorkplaneShape[], given: Parti
         result.unchecked.push({ id: shape.id, name: displayShapeName(shape) });
         continue;
       }
-      const original = solid.asOriginal();
+      // A mesh that is inside out as a whole counted its cavities as the pieces that print.
+      const original = rightWayRound(runtime, solid, created).asOriginal();
       created.push(original);
       ownerOf.set(original.originalID(), owners.length);
       owners.push(shape);

@@ -27,16 +27,16 @@ Das Menüband des Skizzenmodus ist in Bereiche geteilt. Unten hat jedes Werkzeug
 Punkte nacheinander anklicken.
 Mit gehaltener [[Umschalt]]-Taste rastet die neue Linie in 15°-Schritten ein, waagerecht und senkrecht eingeschlossen.
 Ein Tipp auf [[X]] oder [[Y]] hält die Linie stattdessen genau waagerecht oder senkrecht, bis du klickst; eine gestrichelte Linie und ein Hinweis oben zeigen das an, und dieselbe Taste noch einmal gibt sie frei.
-Dreh das Mausrad, um die Linie ein wenig länger oder kürzer zu machen: 0,01 mm je Raste, 0,1 mm mit [[Umschalt]]. Halte beim Drehen [[Z]] gedrückt, um stattdessen zu zoomen.
+Beim Zeichnen zoomt das Mausrad. Halte beim Drehen [[Z]] gedrückt, um stattdessen die Linie ein wenig länger oder kürzer zu machen: 0,01 mm je Raste, zusammen mit [[Umschalt]] 0,1 mm.
 => Am Zeiger stehen Länge und Winkel der neuen Linie.
 Wie lang sie werden soll und in welchem Winkel, kannst du auch eintippen, siehe [Linien nach Maß und Winkel](#linien-nach-mass-und-winkel).
-> Jeder Punkt, den du anklickst, landet auf dem Raster, das unter {{ui:inspector.snapGrid}} eingestellt ist. Mit gehaltener [[Umschalt]]-Taste geht der 15°-Schritt vor: Die Länge zählt weiter in Rasterschritten, das Ende kann aber zwischen den Rasterlinien liegen.
+> Ein Punkt, den du anklickst, landet auf dem Raster, das unter {{ui:inspector.snapGrid}} eingestellt ist, außer er rastet an einer Ecke oder einer Mitte in der Nähe ein. Mit gehaltener [[Umschalt]]-Taste geht der 15°-Schritt vor: Die Länge zählt weiter in Rasterschritten, das Ende kann aber zwischen den Rasterlinien liegen.
 :::
 
 ::: icon=arc {{ui:sketch.arc}} | [[2]]
 Die beiden Enden des Bogens anklicken.
 Einen dritten Punkt anklicken, durch den der Bogen laufen soll.
-=> Bis zu diesem dritten Klick folgt eine Vorschau dem Zeiger, und die Meldung nennt den Radius.
+=> Bis zu diesem dritten Klick folgt eine Vorschau dem Zeiger; danach nennt die Meldung den Radius.
 => Ein Ende auf einem vorhandenen Punkt hängt sich an ihn an, so kann ein Bogen einen Umriss schließen.
 [[Esc]] verwirft die bisher geklickten Punkte; ein zweites [[Esc]] kehrt zu {{ui:sketch.select}} zurück.
 > Danach ist der Bogen gewöhnliche Geometrie aus Punkten und Kurven: verschieben, teilen oder radieren wie jede andere Linie.
@@ -134,7 +134,7 @@ Drehst du das Mausrad, während du einen Griff hältst, wird die Auswahl einen S
 ::: Die Leiste über der Skizze
 {{ui:sketch.keepProportions}} hält das Verhältnis auch ohne [[Umschalt]]: Ecken und Seiten strecken dann in beide Richtungen gleich, und ein eingetipptes Maß für Breite oder Höhe ändert das andere mit.
 => layerling merkt sich den Schalter.
-Die Felder X und Y zeigen, wo die Mitte der Auswahl liegt, in mm vom Ursprung der Skizze. Tippe einen Wert ein, und sie rückt genau dorthin, etwa ein Loch 12 mm neben die Mitte. Y zählt nach oben, wie im 3D-Editor.
+Die Felder X und Y zeigen, wo die Mitte der Auswahl liegt, in der Einheit des Arbeitsbereichs, vom Ursprung der Skizze aus. Tippe einen Wert ein, und sie rückt genau dorthin, etwa ein Loch 12 mm neben die Mitte. Y zählt nach oben, wie im 3D-Editor.
 Sind zwei oder mehr Umrisse ausgewählt, richtet die Leiste sie aneinander aus: links, mittig oder rechts und oben, mittig oder unten, am Rahmen um alle.
 => Jeder Umriss bewegt sich als Ganzes und behält seine Form; in beide Richtungen mittig werden zwei Kreise zu einem Ring.
 :::
@@ -200,7 +200,7 @@ Ziehen an der Nadel verschiebt sie, ein Klick auf die Nadel klappt die Karte zu.
 Mit der mittleren Maustaste verschieben oder mit [[Umschalt]] oder [[Strg]] plus rechter Maustaste, wie im 3D-Editor. Auch Ziehen mit der linken Maustaste bei gedrückter [[Strg]]-Taste verschiebt.
 Ohne mittlere Maustaste, etwa am Touchpad eines Laptops, gibt {{ui:camera.showScrollbars}} in der {{ui:camera.controls}} der Skizze dieselben zwei Bildlaufleisten wie dem 3D-Editor: eine unten, eine am rechten Rand.
 Ist nichts ausgewählt, verschieben [[Strg]] und die Pfeiltasten sie auch: ein Zehntel des Bildes pro Druck, mit [[Umschalt]] dazu die Hälfte; die Skizze wandert in ihre Richtung.
-[[Pos1]] holt die ganze Skizze ins Bild, [[F]] zoomt auf die Auswahl (ohne Auswahl auf die ganze Skizze), und [[+]] und [[−]] zoomen hinein und heraus, wie im 3D-Editor.
+[[Pos1]] zeigt wieder die ganze Arbeitsebene, [[F]] zoomt auf die Auswahl (ohne Auswahl bewirkt es dasselbe wie [[Pos1]]), und [[+]] und [[−]] zoomen hinein und heraus, wie im 3D-Editor.
 Ist nichts ausgewählt, schiebt ein Doppelklick auf eine freie Stelle sie in die Mitte der Ansicht.
 > {{ui:workspace.doubleClickCentersView}} in den Einstellungen schaltet den Doppelklick ab.
 :::
@@ -208,14 +208,14 @@ Ist nichts ausgewählt, schiebt ein Doppelklick auf eine freie Stelle sie in die
 ::: Maße
 Eine Linie oder einen Punkt anklicken.
 => Die Skizze zeigt bei einer Linie ihre Länge, bei einem Punkt die Längen der Linien, die dort zusammentreffen.
-Die Schaltfläche {{ui:sketch.showMeasurements}} in der Ansichtsleiste links blendet diese Maße aus und wieder ein, wenn sie stören, zum Beispiel beim Formen von Kurven. Ruht der Mauszeiger auf einem Punkt, zeigt ein kleines Schild daneben sein X und Y, in mm vom Ursprung der Skizze, und läuft mit, während der Punkt gezogen wird; die Schaltfläche blendet auch dieses Schild aus.
+Die Schaltfläche {{ui:sketch.showMeasurements}} in der Ansichtsleiste links blendet diese Maße aus und wieder ein, wenn sie stören, zum Beispiel beim Formen von Kurven. Ruht der Mauszeiger auf einem Punkt, zeigt ein kleines Schild daneben sein X und Y, in der Einheit des Arbeitsbereichs, vom Ursprung der Skizze aus, und läuft mit, während der Punkt gezogen wird; die Schaltfläche blendet auch dieses Schild aus.
 Das {{ui:camera.tapeTools}} in der Ansichtsleiste links misst den Abstand zwischen zwei Punkten; es funktioniert auch bei ausgeblendeten Maßen.
 :::
 
 ![Ein L-förmiger Umriss. Am gewählten Eckpunkt oben links stehen die Längen der beiden Linien in Millimetern und der Winkel dazwischen in Grad.](shot:sketch-outline)
 
 ::: Eine Länge eintippen
-Bei einer geraden Linie die Maßblase anklicken und die Länge in Millimetern eintippen.
+Bei einer geraden Linie die Maßblase anklicken und die Länge eintippen.
 [[Enter]] übernimmt sie, [[Esc]] bricht ab.
 => Die Linie behält ihre Richtung, ihr Anfangspunkt bleibt stehen, und die Linien am anderen Ende gehen mit. Ist ein Endpunkt markiert, wandert dieser.
 Mit [[Alt]]+[[Enter]] wächst die Linie stattdessen zu beiden Seiten und behält ihre Mitte.
@@ -224,9 +224,9 @@ Mit [[Alt]]+[[Enter]] wächst die Linie stattdessen zu beiden Seiten und behält
 
 ## Linien nach Maß und Winkel
 
-Hast du mit {{ui:sketch.line}} oder {{ui:sketch.smooth}} den ersten Punkt gesetzt, tippst du einfach eine Zahl: Neben der Linie öffnen sich zwei Felder, {{ui:sketch.typedLength}} in Millimetern und {{ui:sketch.typedAngle}} in Grad. Mit [[<]] oder [[Tab]] wechselst du zum Winkel, so dass „50<30“ eine 50 mm lange Linie unter 30° ergibt, wie in AutoCAD. [[Enter]] setzt den Punkt, und du tippst gleich die nächste Linie; [[Esc]] schließt die Felder, ohne den Linienzug zu beenden.
+Hast du mit {{ui:sketch.line}} oder {{ui:sketch.smooth}} den ersten Punkt gesetzt, tippst du einfach eine Zahl: Neben der Linie öffnen sich zwei Felder, {{ui:sketch.typedLength}} in der Einheit des Arbeitsbereichs und {{ui:sketch.typedAngle}} in Grad. Mit [[<]] oder [[Tab]] wechselst du zum Winkel, so dass „50<30“ eine 50 mm lange Linie unter 30° ergibt, wie in AutoCAD. [[Enter]] setzt den Punkt, und du tippst gleich die nächste Linie; [[Esc]] schließt die Felder, ohne den Linienzug zu beenden.
 
-Der Winkel zählt von rechts gegen den Uhrzeigersinn: 0° nach rechts, 90° nach oben, 180° nach links, 270° nach unten. Lässt du ihn leer, folgt die Linie dem Zeiger, du gibst also nur die Länge vor und zeigst die Richtung mit der Maus. Rechnungen wie „40+12,5“ gehen in beiden Feldern. Würde der Punkt neben der Platte landen, sagt das Feld es dir und wartet auf ein anderes Maß.
+Der Winkel zählt von rechts gegen den Uhrzeigersinn: 0° nach rechts, 90° nach oben, 180° nach links, 270° nach unten. Lässt du ihn leer, folgt die Linie dem Zeiger, du gibst also nur die Länge vor und zeigst die Richtung mit der Maus. Rechnungen wie „40+12,5“ gehen in beiden Feldern. Würde der Punkt zu weit neben der Platte landen, sagt das Feld es dir und wartet auf ein anderes Maß.
 
 ## Eine gerade Seite krümmen
 
@@ -238,9 +238,9 @@ Mit {{ui:sketch.select}} macht [[Alt]] und ein Klick auf einen Punkt aus einer E
 
 Mit {{ui:sketch.select}} kannst du [[Alt]] gedrückt halten und irgendwo entlang einer Linie ziehen, um eine gerade Seite direkt zu einer Kurve zu biegen oder eine bestehende Kurve mit Live-Vorschau umzuformen; die Endpunkte bleiben stehen, und die Griffe passen sich automatisch an (bei glatten Punkten bleiben sie auf einer Linie). Der Zug wird als ein Rückgängig-Schritt gespeichert, [[Esc]] bricht ihn ab, und ein normales Ziehen verschiebt die Linie weiterhin.
 
-Werte lassen sich auch eintippen. Ein gewählter Punkt zeigt in der Leiste {{ui:sketch.selectionX}} und {{ui:sketch.selectionY}}: wo er liegt, in mm vom Ursprung der Skizze, Y zählt nach oben. Klick auf einen Griff, dann zeigt die Leiste stattdessen {{ui:sketch.handleX}} und {{ui:sketch.handleY}}: wo der Griff von seinem Punkt aus liegt. An einem glatten Punkt dreht der Gegengriff mit. Gibst du dem passenden Griff auf der anderen Seite dasselbe Y und das X mit umgekehrtem Vorzeichen, wird die Kurve genau gespiegelt; eine ganze Hälfte auf einmal spiegelt {{ui:sketch.mirror}}.
+Werte lassen sich auch eintippen. Ein gewählter Punkt zeigt in der Leiste {{ui:sketch.selectionX}} und {{ui:sketch.selectionY}}: wo er liegt, in der Einheit des Arbeitsbereichs, vom Ursprung der Skizze aus, Y zählt nach oben. Klick auf einen Griff, dann zeigt die Leiste stattdessen {{ui:sketch.handleX}} und {{ui:sketch.handleY}}: wo der Griff von seinem Punkt aus liegt. An einem glatten Punkt dreht der Gegengriff mit. Gibst du dem passenden Griff auf der anderen Seite dasselbe Y und das X mit umgekehrtem Vorzeichen, wird die Kurve genau gespiegelt; eine ganze Hälfte auf einmal spiegelt {{ui:sketch.mirror}}.
 
-Um zwei gerade Linien zueinander auszurichten, wähle die Linie, die sich drehen soll, klicke in der Leiste auf {{ui:sketch.makeParallel}} oder {{ui:sketch.makePerpendicular}} und dann auf die andere Linie. Die gewählte Linie dreht sich um eines ihrer Enden, bis sie parallel oder rechtwinklig zur anderen läuft, in jedem Winkel, und behält ihre Länge; die andere Linie bleibt, wo sie ist. Bei einer geraden Seite eines geschlossenen Umrisses dreht sich die ganze Form um dieses Ende, so dass ihre Gestalt erhalten bleibt. Treffen sich die beiden Linien in einer Ecke, dreht sie sich um diese Ecke. Es ist ein einmaliger Schritt: Es bleibt nichts verknüpft, beide Linien lassen sich danach frei bewegen.
+Um zwei gerade Linien zueinander auszurichten, wähle die Linie, die sich drehen soll, klicke in der Leiste auf {{ui:sketch.makeParallel}} oder {{ui:sketch.makePerpendicular}} und dann auf die andere Linie. Die gewählte Linie dreht sich um eines ihrer Enden, bis sie parallel oder rechtwinklig zur anderen läuft, in jedem Winkel, und behält ihre Länge; die andere Linie bleibt, wo sie ist. Bei einer geraden Seite eines geschlossenen Umrisses dreht sich die ganze Form um dieses Ende, so dass ihre Gestalt erhalten bleibt, außer die andere Linie ist eine Seite derselben Form: Dann dreht sich nur die gewählte Seite. Treffen sich die beiden Linien in einer Ecke, dreht sie sich um diese Ecke. Es ist ein einmaliger Schritt: Es bleibt nichts verknüpft, beide Linien lassen sich danach frei bewegen.
 
 ![Die untere Seite des L-förmigen Umrisses zu einer Kurve gebogen, mit ihren zwei Griffen an den Enden.](shot:sketch-curve)
 
@@ -273,7 +273,7 @@ Eine Hilfslinie hilft dir beim Setzen von Punkten, ohne zum Körper zu gehören.
 - Schalte {{ui:sketch.construction}} ([[6]]) in der Gruppe {{ui:sketch.group.draw}} ein. Neue Linien, auch die nach Maß, sind dann Hilfslinien. Mit dem Knopf schaltest du wieder auf normale Linien zurück.
 - Eine schon gezeichnete Linie machst du zur Hilfslinie, indem du sie anklickst und {{ui:sketch.makeConstruction}} wählst. {{ui:sketch.makeSolid}} macht sie wieder zu einer normalen Linie. Das funktioniert auch für mehrere ausgewählte Linien oder eine ganze markierte Form (Rahmen ziehen oder [[Strg]]+[[A]]): Ein Klick wandelt alle ausgewählten Linien in einem einzigen Schritt um.
 - Neue Punkte rasten dort ein, wo eine Hilfslinie eine andere Linie kreuzt, ein blauer Ring zeigt es, und an den Enden der Hilfslinie. So legst du eine Ecke auf eine Mitte, in einen festen Abstand von der Kante oder auf einen Schnittpunkt, ohne zu rechnen.
-- Neue Punkte rasten auch in der Mitte jeder geraden Linie der Skizze ein, im Mittelpunkt jedes Kreises und jeder abgerundeten Ecke und in den Mitten der Seiten eines Körpers, der darunter gezeigt wird. Ein Punkt, den du gerade ziehst, ignoriert die Mitte seiner eigenen Linien.
+- Neue Punkte rasten auch in der Mitte jeder geraden Linie der Skizze ein, im Mittelpunkt jedes Kreises und jeder abgerundeten Ecke und in den Mitten der Seiten eines Quaders, der darunter gezeigt wird. Ein Punkt, den du gerade ziehst, ignoriert die Mitte seiner eigenen Linien.
 - Eine Auswahl, die du ziehst, rastet mit ihrer Mitte und ihren eigenen Punkten ein: Sie landen auf den Enden, Ecken und Mitten der übrigen Linien, auf Mittelpunkten von Kreisen und anderen geschlossenen Umrissen, auf Kreuzungen von Hilfslinien und auf den Ecken eines Körpers darunter; ein blauer Ring zeigt die Stelle. Eine Form, die du aus {{ui:sketch.addShape}} absetzt oder hereinziehst, landet mit ihrer Mitte ebenfalls auf diesen Punkten. Mit gedrückter [[Alt]]-Taste bleibt es beim Raster.
 - {{ui:sketch.fromMiddle}} ([[7]]) in der Gruppe {{ui:sketch.group.draw}} zeichnet eine Linie von ihrer Mitte aus: Klicke erst die Mitte an, dann das Ende, und die Linie ist zur anderen Seite gleich lang. Die Mitte wird ein eigener Punkt. Mit einem weiteren Klick auf den Knopf zeichnest du wieder normale Linien.
 - Eine Hilfslinie schneidet den Umriss dort nicht auseinander, wo sie ihn kreuzt. Beim Rotieren darf sie auch rechts von der Achse liegen.
@@ -290,7 +290,7 @@ Der Knopf mit den Ebenen in der Ansichtsleiste hat drei Zustände: die Teile mit
 
 ![Aus dem Umriss ist ein Körper geworden. Die Ecke ist gerundet.](shot:sketch-result)
 
-Mit {{ui:inspector.editSketch}} kehrst du jederzeit in die Skizze zurück, um sie zu ändern. Ein Doppelklick auf den Körper tut dasselbe, wie bei Tinkercad (ein gesperrter Körper bleibt zu); in den Einstellungen lässt sich das mit {{ui:workspace.doubleClickOpensSketch}} abschalten. Der Körper entsteht dabei neu, mit neuen Kanten. Seine Fasen und Verrundungen werden wieder an den Kanten angelegt, die dort liegen, wo ihre lagen, solange der neue Körper so viele Kanten hat wie der alte: ein Punkt verschoben, eine Seite verlängert. Mit einer Ecke mehr oder weniger bleiben sie weg, und die Meldung nennt die Zahl; eine Aushöhlung, ein Versatz oder gelöschte Flächen entfallen immer. „Rückgängig“ holt alles zurück. Ein Körper, den du im 3D-Editor gedreht oder verschoben hast, öffnet sich dort, wo er auf der Platte steht, so gedreht, wie du ihn dort siehst, und auf dem Raster der Platte; nur ein gekippter oder gespiegelter Körper öffnet sich in seiner eigenen Lage.
+Mit {{ui:inspector.editSketch}} kehrst du jederzeit in die Skizze zurück, um sie zu ändern. Ein Doppelklick auf den Körper tut dasselbe, wie bei Tinkercad (ein gesperrter Körper bleibt zu); in den Einstellungen lässt sich das mit {{ui:workspace.doubleClickOpensSketch}} abschalten. Der Körper entsteht dabei neu, mit neuen Kanten. Seine Fasen und Verrundungen werden wieder an den Kanten angelegt, die dort liegen, wo ihre lagen, solange der neue Körper so viele Kanten hat wie der alte: ein Punkt verschoben, eine Seite verlängert. Mit einer Ecke mehr oder weniger bleiben sie weg, und die Meldung nennt die Zahl; eine Aushöhlung, ein Versatz oder gelöschte Flächen entfallen immer, und mit ihnen die Verrundungen und Fasen eines solchen Körpers. „Rückgängig“ holt alles zurück. Ein Körper, den du im 3D-Editor gedreht oder verschoben hast, öffnet sich dort, wo er auf der Platte steht, so gedreht, wie du ihn dort siehst, und auf dem Raster der Platte; nur ein gekippter oder gespiegelter Körper öffnet sich in seiner eigenen Lage.
 
 Eine Skizze mit mehreren Umrissen ergibt einen Körper, und Umrisse, die sich überlappen, verschmelzen darin. Sollen die Umrisse einzeln bleiben, wähle den Körper und klicke {{ui:inspector.separateParts}}: Jeder äußere Umriss wird ein eigener Körper mit den Löchern, die in ihm liegen, und behält Höhe, Farbe und Platz. Jedes Teil hat seine eigene Skizze zum Bearbeiten, mit den Hilfslinien, so dass du die Teile einzeln anheben oder absenken und danach verbinden oder abziehen kannst. Kantenbearbeitungen verhindern das: Er wird dann als Netz zerlegt.
 
@@ -300,7 +300,7 @@ Eine Skizze mit mehreren Umrissen ergibt einen Körper, und Umrisse, die sich ü
 
 Beim Rotieren zeichnest du den halben Querschnitt **links von der Achse**, die in der Skizze eingezeichnet ist. Daneben siehst du eine 3D-Vorschau der Drehung. Sie zeigt sofort, wie der Körper aussieht. Du kannst sie mit der Maus drehen, verschieben und zoomen; der kleine Knopf oben rechts in der Vorschau oder ein Doppelklick darauf holt die erste Ansicht zurück. Der Umriss muss geschlossen sein, oder du baust eine offene Linie als Kontur, siehe unten. Zum Schluss klickst du auf {{ui:sketch.finishRevolve}}. Die anderen Körper des Entwurfs erscheinen von vorn, in derselben Ansicht wie das Profil, mit der Achse in der Mitte: Zeichne das Profil neben oder über sie. Der Körper steht dort, wo du ihn gezeichnet hast, und die waagerechte Linie durch die Mitte der Skizze ist der Boden: Ein Profil über ihr ergibt einen Körper, der höher steht, und sein tiefster Punkt ist der Fuß des Körpers. Für einen größeren Radius schiebst du das Profil weiter von der Achse weg, wenn nötig über den Rand der Fläche hinaus: Die Fläche wächst mit der Skizze, ihr Raster folgt beim Loslassen, und die Minus-Taste zoomt heraus, bis alles zu sehen ist.
 
-Ein gedrehter Körper ist ein exakter Körper wie ein ausgezogener: Er nimmt Fasen und Verrundungen an, und du kannst ihn aushöhlen, für einen Becher oder eine Vase. Ein Körper, der mit einer älteren layerling-Fassung gedreht wurde, ist ein Netz; öffne {{ui:inspector.editSketch}} und schließe ihn neu ab, dann ist er exakt. Ein Umriss, der über die Achse hinausreicht, lässt sich nicht exakt bauen und wird wie bisher ein Netz. Skalierst du einen gedrehten Körper im 3D-Editor rundum oder in der Höhe, übernimmt seine Skizze die neue Größe: Das Profil wird quer zur Achse und von seinem Fuß aus in der Höhe skaliert, so bleibt der Körper so groß, wie du ihn gemacht hast, wenn du die Skizze wieder bearbeitest. Eine Skalierung, der das Profil nicht folgen kann, etwa eine ovale, lässt den Körper, wie er ist, und eine Meldung sagt es.
+Ein gedrehter Körper ist ein exakter Körper wie ein ausgezogener: Er nimmt Fasen und Verrundungen an, und du kannst ihn aushöhlen, für einen Becher oder eine Vase. Ein Körper, der mit einer älteren layerling-Fassung gedreht wurde, ist ein Netz; öffne {{ui:inspector.editSketch}} und schließe ihn neu ab, dann ist er exakt. Ein Umriss, der über die Achse hinausreicht, lässt sich nicht exakt bauen und wird wie bisher ein Netz. Skalierst du einen gedrehten Körper im 3D-Editor rundum oder in der Höhe, übernimmt seine Skizze die neue Größe: Das Profil wird quer zur Achse und von seinem Fuß aus in der Höhe skaliert, so bleibt der Körper so groß, wie du ihn gemacht hast, wenn du die Skizze wieder bearbeitest. Eine Skalierung, der das Profil nicht folgen kann, etwa eine ovale, geht verloren, wenn du die Skizze abschließt; eine Meldung sagt es dir beim Öffnen.
 
 **Glattere runde Flächen: {{ui:prop.revolveSmoothness}}.** Ein exakter Drehkörper wird für Ansicht, Export und Druck in kleine ebene Facetten geteilt, und an einem großen Topf können sie im Druck sichtbar werden. Wähle den Körper und stelle im Eigenschaftenfeld {{ui:prop.revolveSmoothness}} auf {{ui:prop.revolveSmoothnessFine}} oder {{ui:prop.revolveSmoothnessExtraFine}}: Die runden Flächen werden feiner geteilt, um den Preis von mehr Dreiecken und einem langsameren Entwurf. Eine Schraubenlinie oder ein Netz-Drehkörper hat dafür {{ui:prop.sides}}.
 
@@ -392,7 +392,7 @@ Den Baum neben einem Haus, eine Figur vor unruhigem Hintergrund – wo keine Far
 | [[Strg]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Umschalt]] | beim Zeichnen: Linie in 15°-Schritten einrasten; beim Ziehen: Bewegung auf eine Achse beschränken |
 | [[X]], [[Y]] | beim Zeichnen oder Ziehen: Linie oder Bewegung auf dieser Achse halten; dieselbe Taste noch einmal gibt sie frei |
-| Mausrad | beim Zeichnen oder Ziehen: ein wenig länger oder kürzer; mit gehaltener [[Z]]-Taste: zoomen |
+| Mausrad | beim Zeichnen: zoomen, mit gehaltener [[Z]]-Taste ein wenig länger oder kürzer; beim Ziehen: ein wenig länger oder kürzer, mit gehaltener [[Z]]-Taste zoomen |
 | [[Alt]] | beim Setzen oder Ziehen eines Punkts: nur aufs Raster, ohne Einrasten an Ecken und Mitten; mit {{ui:sketch.select}}: Klick auf einen Punkt wechselt zwischen Ecke und glattem Punkt, Ziehen an einem Griff trennt die Griffe, Ziehen an einer Linie biegt sie zu einer Kurve, Ziehen an einer Auswahl aus mehreren Teilen zieht eine Kopie |
 | Ziffer, [[<]], [[Tab]], [[Enter]] | beim Zeichnen: Länge und Winkel der nächsten Linie eintippen und setzen |
 | [[1]] bis [[5]] | außerhalb einer Linie: {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} oder {{ui:sketch.freehand}} wählen; mit {{ui:sketch.select}} und Auswahl machen [[1]]–[[3]] gerade/Ecke, Kurve oder weich |

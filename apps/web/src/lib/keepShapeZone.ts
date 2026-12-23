@@ -17,6 +17,7 @@ import { shapePivotFromWorld, shapePivotWorld } from "@/lib/rotationPivot";
 import { SCALE_PERCENT_MAX, SCALE_PERCENT_MIN, scaleShapesByPercent, type ScaleByPercentMode } from "@/lib/scaleByPercent";
 import { displayShapeName } from "@/lib/shapeCatalog";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
+import { isUChannel, selectionHoldsFollowingLid } from "@/lib/bentTubeLid";
 import { canonicalizeShape, cleanNearZero, hasFixedSize, isNonSolidShape, shapeHasExtrudeDeform, shapeHasTaper } from "@/lib/workplaneShapes";
 import type { Cuboid, Vec3 } from "@/lib/editorMeshCore";
 import type { ShapeKind, WorkplaneShape } from "@/types/layerling";
@@ -275,9 +276,15 @@ export function scaleShapesByPercentKeepingZones(
 ): KeepZonesScaleResult {
   if (!Number.isFinite(percent) || percent < SCALE_PERCENT_MIN || percent > SCALE_PERCENT_MAX) return { ok: false, reason: "percent" };
   const factor = percent / 100;
+  // A U channel's lid scaled without its channel keeps its size, and is never made a mesh of, which would take it from
+  // its channel for good (#2977). Scaled with the channel it is a body like the others.
+  const sceneById = new Map(scene.map((shape) => [shape.id, shape]));
+  const channelIds = shapes.filter(isUChannel).map((shape) => shape.id);
+  const keepsSize = (shape: WorkplaneShape) => selectionHoldsFollowingLid(sceneById, [shape.id, ...channelIds], true);
+  const canCut = (shape: WorkplaneShape) => canKeepSizeScale(shape) && !keepsSize(shape);
   // 100 % changes nothing: no body is to become a mesh for it (the window does not offer it, the MCP tool may).
   if (shapes.every(isKeepShapeZone) || !scene.some(isKeepShapeZone) || Math.abs(factor - 1) < 1e-12) {
-    const plain = scaleShapesByPercent(shapes, percent, mode, maxSize);
+    const plain = scaleShapesByPercent(shapes, percent, mode, maxSize, undefined, keepsSize);
     return plain.ok ? { ...plain, zones: 0 } : plain;
   }
   const bodies = shapes.filter((shape) => !isKeepShapeZone(shape));
@@ -291,10 +298,10 @@ export function scaleShapesByPercentKeepingZones(
     if (!zones.length) continue;
     // A group a zone reaches into is refused (its parts would be lost in the one mesh); one no zone reaches is left out of
     // the cut and scaled plainly with the rest, so a zone elsewhere in the layout does not stop it.
-    const grouped = group.find((shape) => isLooseGroup(shape) && canKeepSizeScale(shape) && keepShapeZonesReaching([shape], scene).length > 0);
+    const grouped = group.find((shape) => isLooseGroup(shape) && canCut(shape) && keepShapeZonesReaching([shape], scene).length > 0);
     if (grouped) return { ok: false, reason: "zoneGroup", name: displayShapeName(grouped) };
-    const mapped = group.filter((shape) => !(isLooseGroup(shape) && canKeepSizeScale(shape)));
-    const cutBodies = mapped.filter(canKeepSizeScale);
+    const mapped = group.filter((shape) => !(isLooseGroup(shape) && canCut(shape)));
+    const cutBodies = mapped.filter(canCut);
     if (!cutBodies.length) continue;
     const bodyBoxes = cutBodies.map(meshAabb);
     const box = boxOfCuboids(bodyBoxes);
@@ -353,7 +360,7 @@ export function scaleShapesByPercentKeepingZones(
     });
     for (const shape of mapped) {
       handled.add(shape.id);
-      if (!canKeepSizeScale(shape)) {
+      if (!canCut(shape)) {
         // A part of one size, a reference image or a sketch moves as the plain scale moves its middle.
         const own = meshAabb(shape);
         const middle: Vec3 = [(own.minX + own.maxX) / 2, (own.minY + own.maxY) / 2, (own.minZ + own.maxZ) / 2];
@@ -416,7 +423,7 @@ export function scaleShapesByPercentKeepingZones(
     const around = all
       ? new THREE.Box3(new THREE.Vector3(all.minX, all.minY, all.minZ), new THREE.Vector3(all.maxX, all.maxY, all.maxZ))
       : undefined;
-    const plain = scaleShapesByPercent(rest, percent, mode, maxSize, around);
+    const plain = scaleShapesByPercent(rest, percent, mode, maxSize, around, keepsSize);
     if (!plain.ok) return plain;
     patches.push(...plain.patches);
   }

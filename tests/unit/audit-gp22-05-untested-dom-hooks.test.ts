@@ -154,7 +154,7 @@ describe("audit gp22-05: useAnnouncements", () => {
       text: { en: "Details" },
     };
     const announcementsMod = await import("@/lib/announcements");
-    vi.spyOn(announcementsMod, "bundledAnnouncementList").mockReturnValue([announcement]);
+    vi.spyOn(announcementsMod, "bundledAnnouncementList").mockResolvedValue([announcement]);
     vi.spyOn(announcementsMod, "fetchAnnouncements").mockResolvedValue(null);
 
     const host = document.createElement("div");

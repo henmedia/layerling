@@ -5,6 +5,8 @@
  * The .lyl files are already compressed, so the ZIP only stores them.
  */
 
+import { sliceStartSafe } from "@/lib/exportNames";
+
 export type BackupEntry = { name: string; bytes: Uint8Array };
 /**
  * A design of a backup, with the folders it was in (#496); empty at the top level. The picture of its
@@ -49,8 +51,8 @@ export function backupFileName(date: Date, prefix = "layerling-backup") {
  * so several backups stay apart in the downloads: `layerling-` and the name, made safe for every system.
  */
 export function backupNamePrefix(name: string) {
-  const safe = name.replace(/[\\/:*?"<>|\s\u0000-\u001f]+/g, "-").replace(/^[-.]+|-+$/g, "").slice(0, 100);
-  return safe ? `layerling-${safe}` : "layerling-backup";
+  const safe = name.replace(/[\\/:*?"<>|\s\u0000-\u001f]+/g, "-").replace(/^[-.]+|-+$/g, "");
+  return safe ? `layerling-${sliceStartSafe(safe, 100)}` : "layerling-backup";
 }
 
 /** File names for the designs: readable, safe on every system, never twice the same. */
@@ -78,13 +80,18 @@ export function backupEntryNames(projectNames: string[], fallback = "design") {
 }
 
 /** One part of a path in the ZIP: a name made safe, as a design's name is. */
-export function safeSegment(name: string, fallback: string) {
-  return name
-    .replace(/[\\/:*?"<>|\u0000-\u001f]/g, "-")
-    .replace(/\s+/g, " ")
-    .trim()
-    .replace(/^\.+/, "")
-    .slice(0, 120) || fallback;
+export function safeSegment(name: string, fallback: string, kind: "design" | "folder" = "design") {
+  const safe = name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, "-");
+  // Sibling folders can differ only in spacing. Collapsing it merges them on restore.
+  const cleaned = (kind === "folder" ? safe : safe.replace(/\s+/g, " "))
+    // Dots and spaces in front go together, and a space the cut leaves at the end too: Windows cannot unpack such a folder.
+    .replace(/^[\s.]+/, "");
+  return sliceStartSafe(cleaned, 120).trimEnd() || fallback;
+}
+
+function backupFolderPath(folder: readonly string[], fallback: string) {
+  const parts = folder.map((part) => safeSegment(part, fallback, "folder"));
+  return [DESIGN_FOLDERS_BACKUP_ROOT, ...parts].join("/") + "/";
 }
 
 /**
@@ -96,7 +103,7 @@ export function backupEntryPaths(designs: ReadonlyArray<{ name: string; folder: 
   const used = new Set<string>();
   const nextNumber = new Map<string, number>();
   return designs.map((design) => {
-    const directory = design.folder.length ? `${[DESIGN_FOLDERS_BACKUP_ROOT, ...design.folder.map((part) => safeSegment(part, folderFallback))].join("/")}/` : "";
+    const directory = design.folder.length ? backupFolderPath(design.folder, folderFallback) : "";
     const base = safeSegment(design.name, fallback);
     let path = `${directory}${base}.lyl`;
     let key = path.toLowerCase();
@@ -121,7 +128,7 @@ export function backupEntryPaths(designs: ReadonlyArray<{ name: string; folder: 
  * folder under `Folders/`, so a restore brings it back too.
  */
 export function backupFolderPaths(folders: ReadonlyArray<readonly string[]>, folderFallback = "folder") {
-  return folders.map((folder) => `${[DESIGN_FOLDERS_BACKUP_ROOT, ...folder.map((part) => safeSegment(part, folderFallback))].join("/")}/`);
+  return folders.map((folder) => backupFolderPath(folder, folderFallback));
 }
 
 /** A design's file name and the folders it was in, from its path in the ZIP. */

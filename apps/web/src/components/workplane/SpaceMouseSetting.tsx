@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { t } from "@/lib/i18n";
+import { numberLocale, t } from "@/lib/i18n";
 import { LYL_CREATED_WITH_VERSION } from "@/lib/lylConstants";
-import { SPACE_MOUSE_REPORT_SECONDS, spaceMouseReportEnvironment, spaceMouseReportFile, startSpaceMouseReport, useSpaceMouseReport, type SpaceMouseSetup } from "@/lib/spaceMouseReport";
+import { SPACE_MOUSE_REPORT_SECONDS, spaceMouseReportEnvironment, spaceMouseReportFile, spaceMouseReportFileName, startSpaceMouseReport, useSpaceMouseReport, type SpaceMouseSetup } from "@/lib/spaceMouseReport";
 import { flipSpaceMouseInvert, spaceMouseSpeedFactor, readSpaceMouseInvert, readSpaceMouseSpeed, saveSpaceMouseInvert, saveSpaceMouseSpeed, SPACE_MOUSE_SPEED_DEFAULT, SPACE_MOUSE_SPEED_MAX, SPACE_MOUSE_SPEED_MIN, type SpaceMouseInvert, type SpaceMouseWay } from "@/lib/spaceMouse";
 import { connectSpaceMouse, knownSpaceMice, SPACE_MOUSE_WAY_EVENT, spaceMouseWay, webHid } from "@/components/workplane/useSpaceMouse";
 import { onSpaceMouseDriverChange, retrySpaceMouseDriver, setSpaceMouseDriverSettings, currentSpaceMouseDriverSettings, spaceMouseDriverStatus, SPACE_MOUSE_DRIVER_PAGE, spaceMouseDriverClaimsMouse, startSpaceMouseDriver, useSpaceMouseDriverSettings, useSpaceMouseDriverStatus } from "@/lib/spaceMouseConnection";
@@ -39,8 +39,11 @@ async function spaceMouseReportSetup(): Promise<SpaceMouseSetup> {
  * The third way, through 3DxWare, 3Dconnexion's driver, has a switch of its own and works in every browser. While it is
  * ticked and 3DxWare answers, the page reads the mouse no other way (Issue #2257), so it is the way the directions and the
  * speed are set for; ticked but not found, the mouse is read as without it.
+ *
+ * On the start page the report has nothing to record: no view follows the mouse there, so it could only say 0. A
+ * recording begun in a design can still be seen to its end and saved.
  */
-export function SpaceMouseSetting() {
+export function SpaceMouseSetting({ startPage = false }: { startPage?: boolean }) {
   const [supported, setSupported] = useState(false);
   const [names, setNames] = useState<string[]>([]);
   const [failed, setFailed] = useState(false);
@@ -59,18 +62,17 @@ export function SpaceMouseSetting() {
   const report = useSpaceMouseReport();
   // The report's file (#2257): the set-up as it was recorded, the summary and every call and step.
   const saveReport = () => {
-    const setup = report.result?.setup;
-    if (!report.result || !setup) return;
+    if (!report.result?.setup) return;
     const blob = new Blob([spaceMouseReportFile(report.result)], { type: "application/json" });
-    const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
-    link.download = `layerling-3d-mouse-${setup.way === "3dx" ? "3dxware" : "direct"}-${stamp}.json`;
+    link.download = spaceMouseReportFileName(report.result);
     document.body.appendChild(link);
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
   };
+  const average = (value: number) => value.toLocaleString(numberLocale(), { maximumFractionDigits: 2 });
   const changeSpeed = (step: number) => {
     setSpeed(step);
     saveSpaceMouseSpeed(step);
@@ -220,19 +222,22 @@ export function SpaceMouseSetting() {
           </small>
         </label>
       ) : null}
-      {controlsVisible || driverSettings.enabled || report.recording || report.result ? (
+      {(!startPage && (controlsVisible || driverSettings.enabled)) || report.recording || report.result ? (
         <fieldset className="workspace-space-mouse-invert workspace-space-mouse-report" aria-label={t("workspace.spaceMouseReport")}>
           <span className="workspace-space-mouse-invert-title">{t("workspace.spaceMouseReport")}</span>
-          <small className="workspace-space-mouse-invert-way">{t("workspace.spaceMouseReportHint", { seconds: SPACE_MOUSE_REPORT_SECONDS })}</small>
-          <button type="button" className="workspace-custom-snap-add" disabled={report.recording} onClick={() => startSpaceMouseReport(SPACE_MOUSE_REPORT_SECONDS, spaceMouseReportSetup)}>
-            {t("workspace.spaceMouseReportRecord")}
-          </button>
+          {startPage ? null : <small className="workspace-space-mouse-invert-way">{t("workspace.spaceMouseReportHint", { seconds: SPACE_MOUSE_REPORT_SECONDS })}</small>}
+          <small className="workspace-space-mouse-invert-way">{t("workspace.spaceMouseReportContents")}</small>
+          {startPage ? null : (
+            <button type="button" className="workspace-custom-snap-add" disabled={report.recording} onClick={() => startSpaceMouseReport(SPACE_MOUSE_REPORT_SECONDS, spaceMouseReportSetup)}>
+              {t("workspace.spaceMouseReportRecord")}
+            </button>
+          )}
           {report.recording ? (
             <small className="workspace-space-mouse-invert-way" role="status">{t("workspace.spaceMouseReportRecording", { seconds: report.secondsLeft })}</small>
           ) : report.result ? (
             <>
               <small className="workspace-space-mouse-invert-way" role="status">
-                {t("workspace.spaceMouseReportDone", { turn: report.result.summary.turnDegPerSecond, move: report.result.summary.moveMmPerSecond })}
+                {t("workspace.spaceMouseReportDone", { turn: average(report.result.summary.turnDegPerSecond), move: average(report.result.summary.moveMmPerSecond) })}
               </small>
               <button type="button" className="workspace-custom-snap-add" disabled={!report.result.setup} onClick={saveReport}>
                 {t("workspace.spaceMouseReportSave")}

@@ -282,7 +282,7 @@ Mer: [Kontrollere utskriften](chapter:printing#checking-the-print)
 
 ### Hvordan importerer jeg en SVG på riktig måte?
 
-En SVG kommer inn som et skisselegeme, 4 mm høyt, og punktene kan endres i skissemodus. Skriv inn bredden i millimeter i importvinduet før du importerer; uten et tall beholder den sin egen størrelse. Omriss som krysser seg selv, kan ikke bli et massivt legeme og blir utelatt og talt opp: slå sammen overlappende deler og lukk omrissene i tegneprogrammet, og importer på nytt. Omriss som ikke lar seg bygge til et eksakt legeme, tar SVG-en inn som et nett, og editoren sier fra om det: et nett har ingen fyllinnstillinger og har ikke knappen {{ui:nameTag.makeLayers}}. Gjør tekst om til baner i tegneprogrammet først: bokstaver som fortsatt er tekst, blir ikke lest.
+En SVG kommer inn som et skisselegeme, 4 mm høyt, og punktene kan endres i skissemodus. Skriv inn bredden i millimeter i importvinduet før du importerer; uten et tall beholder den sin egen størrelse. Et omriss som krysser seg selv, kommer inn med et hull der det dekker seg selv, som midten av en femtagget stjerne tegnet i én strek; en form som ikke lar seg bygge til et massivt legeme, blir utelatt og talt opp. Slå da sammen delene og lukk omrissene i tegneprogrammet, og importer på nytt. Omriss som ikke lar seg bygge til et eksakt legeme, tar SVG-en inn som et nett, og editoren sier fra om det: et nett har ingen fyllinnstillinger og har ikke knappen {{ui:nameTag.makeLayers}}. Gjør tekst om til baner i tegneprogrammet først: bokstaver som fortsatt er tekst, blir ikke lest.
 
 Mer: [Importere](chapter:files-and-saving#importing)
 
@@ -294,9 +294,9 @@ Mer: [Fyll og silhuett](chapter:sketches#fill-and-silhouette)
 
 ### Hvordan gjør jeg en hul importert modell massiv?
 
-En modell som er eksportert med vegg og tomt indre, består av to overflater: det ytre og det indre skallet. Marker den og klikk på {{ui:inspector.separateParts}} (finnes også i menyen med høyreklikk): Det indre skallet blir et eget legeme. Marker det og slett det, så står det ytre skallet igjen som et massivt legeme. Du trenger ikke å skjære.
+En modell som er eksportert med vegg og tomt indre, består av to overflater: det ytre og det indre skallet. De hører sammen, så {{ui:inspector.separateParts}} skiller dem ikke fra hverandre. Sett en enkel form, for eksempel en boks eller en kule, inn i modellen slik at den dekker hele det tomme indre uten å stikke ut av veggen, marker begge og klikk på {{ui:editor.tool.group}}: da er modellen massiv.
 
-Mer: [Skille deler](chapter:solids-and-holes#skille-deler)
+Mer: [Gruppering](chapter:solids-and-holes#gruppering)
 
 ## Avrundinger og faser
 
@@ -422,13 +422,13 @@ Mer: [Lik avstand](chapter:select-and-arrange#equal-gaps)
 
 ### Hvordan gjør jeg bunnen i et uthulet legeme tykkere enn veggene?
 
-Verktøyet {{ui:editor.tool.hollow}} gir veggene og bunnen samme tykkelse. Hul ut legemet først, velg det deretter og åpne {{ui:faceTool.title}} i gruppen {{ui:editor.section.mirrorPattern}}, klikk på innsiden av bunnen, velg {{ui:faceTool.direction.out}}, la {{ui:faceTool.inset}} stå på 0 og sett {{ui:faceTool.depth}} til den ekstra tykkelsen, for eksempel 2 mm for en 4 mm bunn under 2 mm vegger. Klikk deretter på {{ui:faceTool.apply}}. Yttermålet forblir som det er.
+I vinduet {{ui:editor.tool.hollow}} slår du på {{ui:shell.floorOwn}} og stiller inn {{ui:shell.floorThickness}}, for eksempel 4 mm under 2 mm vegger. Er legemet allerede hult, velger du det og åpner {{ui:faceTool.title}} i gruppen {{ui:editor.section.mirrorPattern}}, klikker på innsiden av bunnen, velger {{ui:faceTool.direction.out}}, lar {{ui:faceTool.inset}} stå på 0 og setter {{ui:faceTool.depth}} til den ekstra tykkelsen, for eksempel 2 mm for en 4 mm bunn under 2 mm vegger. Klikk deretter på {{ui:faceTool.apply}}. Yttermålet forblir som det er.
 
 Mer: [Skyve en flate ut eller inn](chapter:select-and-arrange#pushing-a-face-out-or-in)
 
 ### Hvorfor ligger kopiene i et sirkelmønster så langt fra hverandre?
 
-Et sirkelmønster dreier kopiene rundt et midtpunkt, og delens avstand til midtpunktet er radiusen. Har du ikke satt et rotasjonspunkt, er midtpunktet midten av platen. En del utenfor midten får derfor en stor sirkel. For en tett ring setter du {{ui:array.centerX}} og {{ui:array.centerY}} i mønsteret til delens egen posisjon, eller du klikker på en flate på delen med {{ui:editor.tool.rotationPivot}} før du åpner mønsteret.
+Et sirkelmønster dreier kopiene rundt et midtpunkt, og delens avstand til midtpunktet er radiusen. Har du ikke satt et rotasjonspunkt, er midtpunktet midten av platen. En del utenfor midten får derfor en stor sirkel. For en tett ring setter du {{ui:array.centerX}} og {{ui:array.centerY}} i mønsteret til et punkt ved siden av delen, så langt fra den som radiusen på ringen skal være, eller du klikker på en flate nær det punktet med {{ui:editor.tool.rotationPivot}} før du åpner mønsteret.
 
 Mer: [Mønstre: rad og sirkel](chapter:select-and-arrange#m-nstre-rad-og-sirkel)
 
@@ -458,7 +458,7 @@ Mer: [Objektlisten](chapter:select-and-arrange#the-object-list)
 
 ### Hvordan skriver jeg inn en enhet eller prosent i et målfelt?
 
-Alle lengdefelt godtar en enhet etter tallet (`mm`, `cm`, `m`, `in` eller `"`, `ft` eller `'`, `stud`) og regner den om til feltets enhet – også tommebrøker (`1 5/8 in`), flere enheter (`1 ft 2 in`) og summer (`1 in + 3 mm`). En prosent gjelder av nåværende verdi: `50%` halverer den, `110%` legger til en tidel, og `(40+10)%` fungerer også. En sum med prosenttegn som `10+10%` blir ikke lest fordi den kan bety 10,1 eller 11 – skriv `110%` eller `10*1.1` i stedet.
+Alle lengdefelt godtar en enhet etter tallet (`mm`, `cm`, `m`, `in` eller `"`, `ft` eller `'`, `stud`) og regner den om til feltets enhet – også tommebrøker (`1 5/8 in`), flere enheter (`1 ft 2 in`) og summer (`1 in + 3 mm`). I bredde, lengde, høyde og diameter gjelder en prosent av nåværende verdi: `50%` halverer den, `110%` legger til en tidel, og `(40+10)%` fungerer også. En sum med prosenttegn som `10+10%` blir ikke lest fordi den kan bety 10,1 eller 11 – skriv `110%` eller `10*1.1` i stedet.
 
 Mer: [Former](chapter:shapes#innstillingene-til-formen)
 

@@ -16,6 +16,7 @@ import { MESSAGES_RO } from "@/lib/messages.ro";
 import { MESSAGES_RU } from "@/lib/messages.ru";
 import { MESSAGES_SL } from "@/lib/messages.sl";
 import { MESSAGES_TR } from "@/lib/messages.tr";
+import { MESSAGES_UK } from "@/lib/messages.uk";
 import { MESSAGES_ZH_CN } from "@/lib/messages.zh-cn";
 import { MESSAGES_ZH_TW } from "@/lib/messages.zh-tw";
 
@@ -85,5 +86,7 @@ describe("audit gp19-18: missing clauses, untranslated terms, and bare mm units"
     ] as const) {
       expect(catalogue["status.lidGrip"], `${lang}:status.lidGrip`).toContain("({count})");
     }
+    // Ukrainian puts the number behind a colon.
+    expect(MESSAGES_UK["status.lidGrip"]).toContain("Виїмок для пальців навколо ковпачка: {count},");
   });
 });

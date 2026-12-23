@@ -20,7 +20,7 @@ function referenceBackupEntryNames(projectNames: string[], fallback = "design") 
 function referenceBackupEntryPaths(designs: ReadonlyArray<{ name: string; folder: readonly string[] }>, fallback = "design", folderFallback = "folder") {
   const used = new Set<string>();
   return designs.map((design) => {
-    const directory = design.folder.length ? `${[DESIGN_FOLDERS_BACKUP_ROOT, ...design.folder.map((part) => safeSegment(part, folderFallback))].join("/")}/` : "";
+    const directory = design.folder.length ? `${[DESIGN_FOLDERS_BACKUP_ROOT, ...design.folder.map((part) => safeSegment(part, folderFallback, "folder"))].join("/")}/` : "";
     const base = safeSegment(design.name, fallback);
     let path = `${directory}${base}.lyl`;
     for (let number = 2; used.has(path.toLowerCase()); number += 1) path = `${directory}${base} (${number}).lyl`;
@@ -46,7 +46,7 @@ describe("audit gp22-07: projectBackupNames linear deduplication parity", () => 
       "Design", "design", "DESIGN", "Design (2)", "design (3)", "Design (4)",
       "Box/Lid", "Box:Lid", "  ...  ", "", "Σ", "σ", "Folder/Sub", "Part (2) (2)",
     ];
-    const folders: string[][] = [[], ["Work"], ["work"], ["Work", "2026"], ["..."]];
+    const folders: string[][] = [[], ["Work"], ["work"], ["Work", "2026"], ["Work  2026"], ["Work 2026"], ["..."]];
 
     let nameDiffs = 0;
     let pathDiffs = 0;

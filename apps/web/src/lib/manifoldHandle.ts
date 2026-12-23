@@ -8,11 +8,13 @@ import type { ManifoldToplevel } from "manifold-3d";
 let loaded: ManifoldToplevel | null = null;
 let loader: (() => Promise<ManifoldToplevel>) | null = null;
 let requested = false;
+let loads = 0;
 const listeners = new Set<() => void>();
 
 export function rememberManifoldRuntime(runtime: ManifoldToplevel) {
   if (loaded === runtime) return;
   loaded = runtime;
+  loads += 1;
   listeners.forEach((listener) => listener());
 }
 
@@ -28,6 +30,12 @@ export function manifoldLoaderKnown() {
 
 export function loadedManifoldRuntime(): ManifoldToplevel | null {
   return loaded;
+}
+
+/** Its memory is not to be trusted any more (kernelFault.ts): nobody gets it again, the next one loaded takes its place. */
+export function forgetManifoldRuntime() {
+  loaded = null;
+  requested = false;
 }
 
 /** Starts loading the runtime once; the listeners hear when it is there. */
@@ -46,7 +54,10 @@ export function onManifoldReady(listener: () => void) {
   };
 }
 
-/** For cache keys: 0 before the runtime is there, 1 after - a text with a fill is drawn again then. */
+/**
+ * For cache keys: 0 before the runtime is there, 1 after - a text with a fill is drawn again then. One loaded in place of a lost
+ * one has a number of its own, so what was drawn without a kernel in between is drawn again too.
+ */
 export function manifoldRevision() {
-  return loaded ? 1 : 0;
+  return loaded ? loads : 0;
 }

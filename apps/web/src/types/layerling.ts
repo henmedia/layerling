@@ -514,7 +514,7 @@ export type ShapeCustomization = {
   brickArm?: number;
   /** Grade 1 & Grade 2 (UEB) English Braille (ISO 17049, lib/braille.ts): text, grade, dot/cell/line geometry, optional backing plate. */
   brailleText?: string;
-  brailleGrade?: "grade1" | "grade2";
+  brailleGrade?: "grade1" | "grade2" | "ascii";
   brailleDotDiameter?: number;
   brailleDotHeight?: number;
   brailleDotSpacing?: number;
@@ -768,8 +768,8 @@ export type ShapeCustomization = {
   /** Skådis fork: the room between its two prongs, in mm. */
   skadisForkGap?: number;
   /**
-   * Skådis hook: a snap lock (Discussion #2921), a springy tongue in the plate over every top hook whose catch clicks
-   * into the slot when the hook drops, so that it is not lifted off by accident; off unless true.
+   * Skådis hook, bin and cup: a snap lock (Discussion #2921), a springy tongue in the plate or back over every top hook
+   * whose catch clicks into the slot when the part drops, so that it is not lifted off by accident; off unless true.
    */
   skadisSnapLock?: boolean;
   /**
@@ -1529,7 +1529,7 @@ export type EdgeTreatmentFeature = {
   /** Only for "shell" with the top open: a Gridfinity baseplate in the floor with at most `cells` cells; with `fit` the walls are thickened to the cells. */
   shellGrid?: { cells: number; fit?: boolean; magnets?: boolean; screws?: boolean };
   /** Only for "shell" with the top open: this many dividers across (x) and along (z) the inside, evenly spaced. */
-  shellDividers?: { x: number; z: number; height?: number; thickness?: number; manual?: boolean; walls?: { dir: "x" | "z"; at: number; from: number; to: number; slant?: number }[]; angle?: number; scoops?: { x: number; z: number; side: "front" | "back" | "left" | "right" }[]; scoopRadius?: number; pockets?: { points: { x: number; z: number }[]; depth: number }[]; pocketFill?: number; insert?: boolean; insertPlay?: number; insertKnob?: "knob" | "bar"; insertKnobSize?: number };
+  shellDividers?: { x: number; z: number; height?: number; thickness?: number; manual?: boolean; walls?: { dir: "x" | "z"; at: number; from: number; to: number; slant?: number }[]; angle?: number; scoops?: { x: number; z: number; side: "front" | "back" | "left" | "right" }[]; scoopRadius?: number; pockets?: { points: { x: number; z: number }[]; depth: number }[]; pocketFill?: number; insert?: boolean; insertPlay?: number; insertKnob?: "knob" | "bar" | "bow" | "cup" | "notch"; insertKnobSize?: number; insertRails?: "under" | "sides"; insertRailSize?: number; insertFront?: "flat" | "bevel" | "frame" };
   /** Only for "shell" with the top open (#1663): the width in mm of a ledge round the inside of the wall for a plate to rest on; missing means none. */
   shellShelf?: number;
   /** Only with `shellShelf`: how high in mm the top of the ledge lies above the inside of the floor. */
@@ -2111,7 +2111,7 @@ export type WorkplaneShape = {
   brickV2?: true;
   /** Grade 1 & Grade 2 (UEB) English Braille (ISO 17049, lib/braille.ts): text, grade, stored Grade 2 cells, dot/cell/line geometry, optional backing plate. */
   brailleText?: string;
-  brailleGrade?: "grade1" | "grade2";
+  brailleGrade?: "grade1" | "grade2" | "ascii";
   brailleCells?: string;
   brailleDotDiameter?: number;
   brailleDotHeight?: number;
@@ -2391,8 +2391,8 @@ export type WorkplaneShape = {
   /** Skådis fork: the room between its two prongs, in mm. */
   skadisForkGap?: number;
   /**
-   * Skådis hook: a snap lock (Discussion #2921), a springy tongue in the plate over every top hook whose catch clicks
-   * into the slot when the hook drops, so that it is not lifted off by accident; off unless true.
+   * Skådis hook, bin and cup: a snap lock (Discussion #2921), a springy tongue in the plate or back over every top hook
+   * whose catch clicks into the slot when the part drops, so that it is not lifted off by accident; off unless true.
    */
   skadisSnapLock?: boolean;
   /**

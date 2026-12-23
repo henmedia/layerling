@@ -100,6 +100,16 @@ export function wheelNudgeAfterTurn(nudge: number, turn: number, step: number, k
   return wheelNextValue(nudge, turn < 0 ? 1 : -1, step, keys);
 }
 
+/**
+ * Whether a wheel notch in the sketch makes a fine step instead of zooming. A drag held with the button gets the step,
+ * and Z held zooms. While a line or measurement is being drawn no button is held and the view is moved all the time, as
+ * when tracing a picture, so there it is the other way round: the wheel zooms and Z held gives the step (#2975).
+ */
+export function wheelNudgesSketch({ dragging, drawing, zHeld }: { dragging: boolean; drawing: boolean; zHeld: boolean }): boolean {
+  if (dragging) return !zHeld;
+  return drawing && zHeld;
+}
+
 type PlanePoint = { x: number; z: number };
 
 /** `point` carried `amount` further along the way from `origin` to it; standing on `origin`, along X. */

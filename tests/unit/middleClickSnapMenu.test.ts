@@ -180,7 +180,14 @@ describe("the snap menu at the pointer (Discussion #1439)", () => {
 
     const brickContext = open({ showStuds: true, onUnitsChange: (units: string) => switched.push(units) });
     const brickButtons = [...brickContext.menu.querySelectorAll<HTMLButtonElement>(".snap-menu-title .snap-units button")];
-    expect(brickButtons.map((button) => [button.textContent, button.getAttribute("aria-pressed")])).toEqual([["mm", "true"], ["in", "false"], ["stud", "false"]]);
+    expect(brickButtons.map((button) => [button.textContent, button.getAttribute("aria-pressed")])).toEqual([["mm", "true"], ["in", "false"], ["", "false"]]);
+    // The third button shows a small brick instead of a word; its name and tooltip say what is measured.
+    expect(brickButtons[2].querySelector("svg")).not.toBeNull();
+    expect([brickButtons[2].title, brickButtons[2].getAttribute("aria-label")]).toEqual(["Building bricks: measures in studs (1 stud = 8 mm)", "Building bricks: measures in studs (1 stud = 8 mm)"]);
+    // The step for building bricks shows the same brick and how far it goes.
+    const brickStep = [...brickContext.menu.querySelectorAll<HTMLButtonElement>(".snap-menu-steps button")].find((button) => button.querySelector("svg"))!;
+    expect(brickStep.textContent).toBe("Brick (8 mm)");
+    expect(brickStep.dataset.help).toBe("Snap Grid"); // what Interactive Help looks up, not the step's own words
     act(() => brickButtons[2].click());
     expect(switched).toEqual(["Imperial", "Bricks"]);
   });

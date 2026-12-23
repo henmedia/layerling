@@ -75,7 +75,7 @@ describe("the FAQ chapter", () => {
     };
     const english = questions("en");
     const languages = readdirSync(join(root, "docs", "guide")).filter((entry) => entry !== "images" && !entry.endsWith(".md"));
-    expect(languages.length).toBe(27);
+    expect(languages.length).toBe(28);
     for (const language of languages) {
       const asked = questions(language);
       expect(asked.length, language).toBe(english.length);

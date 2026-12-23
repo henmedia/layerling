@@ -12,9 +12,10 @@ function fakeDocument({ stage, modal = false }: { stage?: "active" | "hidden" | 
   return {
     querySelector: (selector: string) => {
       if (selector === ".editor-stage") return stageElement;
-      if (selector === '[aria-modal="true"]') return modal ? {} : null;
       return null;
     },
+    // The dialog stands in front, not in the editor behind the start page (audit gp33-21).
+    querySelectorAll: (selector: string) => (selector === '[aria-modal="true"]' && modal ? [{ closest: () => null }] : []),
   };
 }
 

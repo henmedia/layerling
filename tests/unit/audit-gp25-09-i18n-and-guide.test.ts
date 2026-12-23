@@ -32,8 +32,8 @@ describe("audit gp25-09: default surface texture translations and guide in 27 la
     .filter((name) => name !== "images" && statSync(path.join(guideDir, name)).isDirectory())
     .sort();
 
-  it("defines all five default-texture message keys in all 27 languages with matching placeholders", () => {
-    expect(messageFiles).toHaveLength(27);
+  it("defines all five default-texture message keys in all 28 languages with matching placeholders", () => {
+    expect(messageFiles).toHaveLength(28);
     const enSource = readFileSync(path.join(messagesDir, "messages.en.ts"), "utf8");
     const enValues = Object.fromEntries(KEYS.map((key) => [key, readMessageValue(enSource, key)]));
 
@@ -64,8 +64,8 @@ describe("audit gp25-09: default surface texture translations and guide in 27 la
     expect(roHint).not.toMatch(/\bși\s+și\b/);
   });
 
-  it("documents default texture in chapter 03 in all 27 languages and uses exact Korean particles for static button labels", () => {
-    expect(guideLangs).toHaveLength(27);
+  it("documents default texture in chapter 03 in all 28 languages and uses exact Korean particles for static button labels", () => {
+    expect(guideLangs).toHaveLength(28);
     for (const lang of guideLangs) {
       const files = readdirSync(path.join(guideDir, lang)).filter((name) => name.startsWith("03-") && name.endsWith(".md"));
       expect(files, `${lang}: chapter 03`).toHaveLength(1);

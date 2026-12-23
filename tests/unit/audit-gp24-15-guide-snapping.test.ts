@@ -62,6 +62,7 @@ const OLD_FALSE_DENIALS: Partial<Record<string, RegExp>> = {
   sv: /inte höjning och handtaget på ovansidan/,
   th: /ส่วนการยกขึ้นและการลากจุดจับที่ผิวด้านบนจะไม่สแนป/,
   tr: /kaldırma ve üst yüzeydeki tutamaç yakalanmaz/,
+  uk: /але не підняття й маніпулятор на верхній грані/,
   "zh-cn": /抬升和顶面上的控点不会。/,
   "zh-tw": /抬升和頂面上的控點不會。/,
 };

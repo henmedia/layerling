@@ -2,13 +2,14 @@
 
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type Dispatch, type KeyboardEvent as ReactKeyboardEvent, type SetStateAction } from "react";
 import { createPortal } from "react-dom";
+import { BrickUnitIcon } from "@/components/BrickUnitIcon";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
-import { modalHoldsKeys } from "@/lib/editorKeyTargets";
+import { editorKeysHeld } from "@/lib/editorKeyTargets";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { t } from "@/lib/i18n";
 import { UnitsSwitch } from "@/components/workplane/UnitsSwitch";
 import { measurementOptionLabel } from "@/lib/measurementUnits";
-import { customSnapGridLabel, snapGridOptions, snapGridOptionsForUnits } from "@/lib/workplaneSettings";
+import { BRICK_SNAP_STEP, customSnapGridLabel, snapGridOptions, snapGridOptionsForUnits } from "@/lib/workplaneSettings";
 import type { CustomSnapGrid, GridSize } from "@/types/layerling";
 
 type SnapGridMenuProps = {
@@ -39,8 +40,13 @@ export function SnapGridMenuItems({ units, customGrids, snap, objectSnap, onObje
         {snapGridOptions(units, customGrids).map((size, index) => (
           <Fragment key={size}>
             {index === fixedCount ? <div className="snap-menu-separator" role="separator" /> : null}
-            <button type="button" className={size === snap ? "selected" : ""} aria-pressed={size === snap} onClick={() => onPick(size)}>
-              {label(size)}
+            <button type="button" data-help={t("inspector.snapGrid")} className={size === snap ? "selected" : ""} aria-pressed={size === snap} onClick={() => onPick(size)}>
+              {size === "Brick" ? (
+                <span className="snap-brick-step">
+                  <BrickUnitIcon size={14} />
+                  {label(size)} <span dir="ltr">({BRICK_SNAP_STEP} mm)</span>
+                </span>
+              ) : label(size)}
             </button>
           </Fragment>
         ))}
@@ -106,7 +112,7 @@ export function SnapGridPointerMenu({ x, y, onSnapChange, onClose, onUnitsChange
       if (outside(event)) onClose();
     };
     const closeOnKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.isComposing || escapeWasHandled(event) || modalHoldsKeys()) return;
+      if (event.key !== "Escape" || event.isComposing || escapeWasHandled(event) || editorKeysHeld()) return;
       event.preventDefault();
       // The editor, which listens later, would otherwise drop the tool or the selection with the same key (round 24).
       markEscapeHandled(event);

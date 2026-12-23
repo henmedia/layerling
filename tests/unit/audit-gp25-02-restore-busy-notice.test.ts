@@ -40,20 +40,20 @@ describe("Audit gp25-02 (b): notice when a second backup restore starts while on
 
   it("also notices immediately in restoreBackupFromFolder before opening a file picker while a restore is running", () => {
     const fromFolder = sectionBetween("const restoreBackupFromFolder = useCallback(", "const pickDashboardImport = async (");
-    const guardStart = fromFolder.indexOf("if (restoreBusyRef.current)");
+    // The guard is shared by every way of importing (audit gp33-05): it says so and holds the picker back.
+    const guardStart = fromFolder.indexOf("if (importHeld()) return;");
     expect(guardStart).toBeGreaterThan(-1);
-    const pickerStart = fromFolder.indexOf("pickBackupFromFolder()", guardStart);
-    expect(pickerStart).toBeGreaterThan(guardStart);
-    const guardSlice = fromFolder.slice(guardStart, pickerStart);
-    expect(guardSlice).toContain('setDashboardNotice(t("notice.restoreBackupRunning"))');
-    expect(guardSlice).toContain("return;");
+    expect(fromFolder.indexOf("pickBackupFromFolder()")).toBeGreaterThan(guardStart);
+    const guard = sectionBetween("const importHeld = useCallback(", "const importOnStartPage = useCallback(");
+    expect(guard).toContain('if (restoreBusyRef.current) setDashboardNotice(t("notice.restoreBackupRunning"));');
+    expect(guard).toContain("return restoreBusyRef.current ||");
   });
 
-  it("defines notice.restoreBackupRunning in all 27 languages without placeholders, stray bidi marks, or untranslated English", () => {
+  it("defines notice.restoreBackupRunning in all 28 languages without placeholders, stray bidi marks, or untranslated English", () => {
     const key = "notice.restoreBackupRunning";
     const enText = (MESSAGES_EN as Record<string, string>)[key];
     expect(enText).toBeTruthy();
-    expect(LANGUAGES).toHaveLength(27);
+    expect(LANGUAGES).toHaveLength(28);
 
     for (const lang of LANGUAGES) {
       const cat = catalogueOf(lang);

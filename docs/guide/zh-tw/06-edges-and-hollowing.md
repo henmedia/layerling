@@ -108,7 +108,11 @@ summary: 對選定的邊做倒角或圓角，為盒子、杯子與殼體抽出�
 
 **{{ui:shell.tray}}:** {{ui:shell.trayHint}} {{ui:shell.trayOnShelfHint}}
 
-**{{ui:shell.trayKnob}}:** {{ui:shell.trayDrawerHint}} {{ui:shell.trayRoofHint}} {{ui:shell.trayKnobHint}}
+**{{ui:shell.trayKnob}}:** {{ui:shell.trayDrawerHint}} {{ui:shell.trayRoofHint}} {{ui:shell.trayKnobHint}} {{ui:shell.trayKnobMoreHint}}
+
+**{{ui:shell.trayRails}}:** {{ui:shell.trayRailsHint}}
+
+**{{ui:shell.trayFront}}:** {{ui:shell.trayFrontHint}}
 
 當頂部是唯一開口的一側時，{{ui:shell.shelf}} 會沿壁的內側一圈做出階，供一塊板放置其上，例如盒內的層板或夾層底板（{{ui:shell.shelfWidth}}，起始 1.5 mm，範圍 0.5 至 5 mm）。{{ui:shell.shelfHeight}} 從底部內側量到階的上表面（起始 20 mm）。階厚 2 mm，隨內側形狀走，圓角和圓形盒子也可以。它需要豎直的壁，以及明顯高於階高度的實體；開啟 {{ui:shell.stack}} 時，圍口會圍繞它建造。如果行不通，工具視窗會說明原因。
 
@@ -170,7 +174,7 @@ summary: 對選定的邊做倒角或圓角，為盒子、杯子與殼體抽出�
 
 如果有開口貫穿整個物體，蓋子會把它留空：一個圓盒中間立著一根兩端敞開的管子，得到的蓋子在蓋板上有同樣的開口，內唇繞過管子而不是伸進去。取消勾選 {{ui:lid.leaveOpenings}} 可以把這樣的開口也蓋住。唯一的開口就是貫通開口的物體（例如一根管子），蓋子和以前一樣。
 
-勾選 {{ui:lid.magnets}}，蓋子就靠四顆圓形磁鐵固定，而不是靠緊配合。選擇 {{ui:lid.magnetSize}}（6 × 2、8 × 3 或 10 × 3 mm），或設定 {{ui:lid.magnetDiameter}} 與 {{ui:lid.magnetHeight}}，以及 {{ui:lid.magnetGap}}：0.1 mm 用於壓入磁鐵，0.2 到 0.3 mm 用於黏接。layerling 會在物體邊緣的每個角切出一個凹槽，並在蓋板上對應位置切出一個，比磁鐵略深，因此磁鐵永遠不會凸出。壁太薄放不下凹槽的地方，會有一根立柱從底部一直填到邊緣，蓋子的唇邊繞過它。物體會與它的凹槽和立柱組成群組：取消群組即可恢復原狀。蓋板厚度至少要等於磁鐵高度加 0.8 mm；開啟磁鐵時會自動這樣設定。
+勾選 {{ui:lid.magnets}}，蓋子就靠四顆圓形磁鐵固定，而不是靠緊配合。選擇 {{ui:lid.magnetSize}}（6 × 2、8 × 3 或 10 × 3 mm），或設定 {{ui:lid.magnetDiameter}} 與 {{ui:lid.magnetHeight}}，以及 {{ui:lid.magnetGap}}：0.1 mm 用於壓入磁鐵，0.2 到 0.3 mm 用於黏接。layerling 會在物體邊緣的每個角切出一個凹槽，並在蓋板上對應位置切出一個，比磁鐵略深，因此磁鐵永遠不會凸出。壁太薄放不下凹槽的地方，會有一根立柱從底部一直填到邊緣，蓋子的唇邊繞過它。物體會與它的凹槽和立柱組成群組：取消群組即可恢復原狀。蓋板厚度至少要等於磁鐵高度加 0.8 mm；開啟磁鐵時會自動這樣設定。{{ui:magnetPocket.shape}} – {{ui:holePattern.form.hexagon}}：磁鐵貼著六個平邊，邊角留出空間給膠水。
 
 勾選 {{ui:lid.cornerScrews}}，蓋子就改由四顆螺絲固定，就像電子產品的外殼那樣。在 {{ui:lid.cornerScrewFastener}} 下選擇 {{ui:lid.cornerScrewFastener.insert}}（用電烙鐵熱壓進去），適合經常打開的蓋子；或選擇 {{ui:lid.cornerScrewFastener.selfTapping}}，讓螺絲自己攻出螺紋；然後選擇 {{ui:lid.cornerScrewSize}}，M2 到 M5。layerling 會在實體的每個角開一個孔，壁太薄的地方加一根立柱，和磁鐵一樣，並在其上方開一個穿過蓋子的孔。在 {{ui:lid.cornerScrewHead}} 下，{{ui:lid.cornerScrewHead.countersunk}} 讓螺絲頭與蓋子齊平，{{ui:lid.cornerScrewHead.flat}} 適合螺絲頭壓在蓋子上面的情況。M3 熱熔螺帽在實體中的孔寬 4 mm、深 6.7 mm。沉頭需要足夠厚的蓋板（M3 為 1.9 mm，M4 和 M5 為 2.9 mm）；開啟螺絲時會自動加厚。螺絲取代磁鐵的位置，不能和鉸鏈一起用。列印出的孔會比畫的略小，所以請先把一個角當作測試件試試。
 
@@ -295,11 +299,11 @@ summary: 對選定的邊做倒角或圓角，為盒子、杯子與殼體抽出�
 
 選取多個實體，工具會依相同的距離與相同的設定分別偏移每一個，每個結果仍是獨立的實體。這適合許多都要留出相同間隙的小孔。如果其中一個無法偏移，則全部不改動，視窗會指出是哪一個。
 
-如果核心無法把文字的字母作為實體偏移——某些字型中的 A、B、M、N、W 或 9——就改為透過其輪廓偏移：文字獲得依該距離 {{ui:prop.textWider}} 的填充（收縮時則更窄），頂部與底部也增長同樣多。它仍是可以繼續編輯的文字。這適用於字母實心且沒有圓角的文字；已經有填充模式的文字仍會像以前一樣被拒絕。
-
 只想讓輪廓變大或變小時，勾選 {{ui:offset.sideways}}：側面按距離移動，每個平的頂面和底面保持原高度。標牌四周多出一圈邊，底座變寬，實體不會變高。階梯狀的實體每一級都保持自己的高度。透過輪廓偏移的文字此時也保持原高度。
 
 不勾選時偏移的是實體本身。它會變成固定的精確實體，就像倒角之後：視窗頂部的清單可以撤回偏移，{{ui:edge.editAction}} 會用原來的距離重新開啟工具。只有精確的 CAD 實體可以偏移 - 長方體、圓柱體和其他形狀、它們的群組、匯入的 STEP 零件。只是三角網格的實體，如許多 STL 匯入，會作為網格偏移，見下文。對實體來說過大的距離，例如縮小到超過最薄的壁，會被拒絕。
+
+如果核心無法把文字的字母作為實體偏移——某些字型中的 A、B、M、N、W 或 9——就改為透過其輪廓偏移：文字獲得依該距離 {{ui:prop.textWider}} 的填充（收縮時則更窄），頂部與底部也增長同樣多。它仍是可以繼續編輯的文字。這適用於字母實心且沒有圓角的文字；已經有填充模式的文字仍會像以前一樣被拒絕。
 
 三角網格實體（STL 匯入、分離出的零件或表面紋理）在核心無法偏移時會作為網格偏移：一個球體在其表面滾動，因此無論 {{ui:offset.edges}} 如何設定，邊緣總是圓的。這適用於最多 3000 個三角形的網格，需要幾秒鐘；更密的網格請先用 {{ui:editor.tool.simplify}} 簡化。此方式不支援 {{ui:offset.sideways}}。帶孔的群組在核心無法偏移時也採用同樣的方式：它會變成一個網格，之後無法再取消群組，只能復原。
 

@@ -129,7 +129,7 @@ function settleRequest(requestId: number, settle: (entry: { key: string; resolve
   }
 }
 
-/** Terminates the vase worker and clears cached vase bodies when no build is active or queued. */
+/** Terminates the vase worker and clears cached vase bodies, fitted meshes and print reports when idle. */
 export function releaseIdleVaseWorker() {
   if (building || pending.size > 0 || waiting.size > 0) return false;
   let released = false;
@@ -139,6 +139,8 @@ export function releaseIdleVaseWorker() {
     released = true;
   }
   builtCache.clear();
+  cache.clear();
+  reportCache.clear();
   latestForShape.clear();
   return released;
 }

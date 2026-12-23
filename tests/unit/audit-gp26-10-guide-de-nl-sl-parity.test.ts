@@ -50,6 +50,7 @@ const HOLE_SNAP_PATTERN: Record<string, RegExp> = {
   sv: /Mitten av ett hål/,
   th: /กึ่งกลางของรู/,
   tr: /deliğin ortasına/,
+  uk: /Середина отвору/,
   "zh-cn": /孔的中心/,
   "zh-tw": /孔的中心/,
 };
@@ -80,6 +81,7 @@ const BROWSER_WIDE_FLUSH_PATTERN: Record<string, RegExp> = {
   sv: /i den här webbläsaren/,
   th: /ในเบราว์เซอร์นี้/,
   tr: /Bu tarayıcıdaki tüm/,
+  uk: /в цьому браузері/,
   "zh-cn": /此浏览器中的所有设计/,
   "zh-tw": /此瀏覽器中的所有設計/,
 };

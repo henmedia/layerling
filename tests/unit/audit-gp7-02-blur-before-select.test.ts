@@ -41,6 +41,15 @@ describe("Audit gp7-02: blur active text/number inputs before pointer selection 
     expect(blurActiveTextField(null)).toBe(true);
     expect(document.activeElement).not.toBe(textarea);
 
+    // And a list, which kept Delete and the arrow keys after a handle was dragged (audit gp33-08, F2).
+    const list = document.createElement("select");
+    document.body.appendChild(list);
+    list.focus();
+    expect(document.activeElement).toBe(list);
+    expect(blurActiveTextField(null)).toBe(true);
+    expect(document.activeElement).not.toBe(list);
+    list.remove();
+
     // Leaves non-field focused elements untouched.
     const btn = document.createElement("button");
     document.body.appendChild(btn);

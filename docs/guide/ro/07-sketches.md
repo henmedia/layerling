@@ -27,16 +27,16 @@ Banda de unelte din modul schiță este împărțită în zone. Mai jos, fiecare
 Fă clic pe puncte unul după altul.
 Ține apăsat [[Shift]] ca să fixezi noua linie în pași de 15°, inclusiv orizontal și vertical.
 O apăsare pe [[X]] sau [[Y]] ține în schimb linia exact orizontală sau verticală până dai clic; o linie punctată și un mesaj sus arată asta, iar aceeași tastă din nou o eliberează.
-Rotește rotița mouse-ului ca să faci linia puțin mai lungă sau mai scurtă: 0,01 mm pe treaptă, 0,1 mm cu [[Shift]]. Ține apăsat [[Z]] în timp ce o rotești ca să faci zoom în schimb.
+În timp ce desenezi, rotița mouse-ului face zoom. Ține apăsat [[Z]] în timp ce o rotești ca să faci în schimb linia puțin mai lungă sau mai scurtă: 0,01 mm pe treaptă, 0,1 mm împreună cu [[Shift]].
 => Lungimea și unghiul noii linii apar lângă cursor.
 Pentru a tasta cât de lungă să fie, vezi [Linii prin numere](#lines-by-numbers).
-> Fiecare punct pe care faci clic ajunge pe grila de fixare setată la {{ui:inspector.snapGrid}}. Cu [[Shift]] apăsat, pasul de 15° are prioritate: lungimea merge tot în pași de grilă, dar capătul poate cădea între liniile grilei.
+> Un punct pe care faci clic ajunge pe grila de fixare setată la {{ui:inspector.snapGrid}}, dacă nu se fixează la un colț sau la un mijloc din apropiere. Cu [[Shift]] apăsat, pasul de 15° are prioritate: lungimea merge tot în pași de grilă, dar capătul poate cădea între liniile grilei.
 :::
 
 ::: icon=arc {{ui:sketch.arc}} | [[2]]
 Fă clic pe cele două capete ale arcului.
 Fă clic pe un al treilea punct prin care trece arcul.
-=> Până la al treilea clic, o previzualizare urmărește cursorul, iar mesajul indică raza.
+=> Până la al treilea clic, o previzualizare urmărește cursorul; după acest clic, mesajul indică raza.
 => Un capăt pe care faci clic peste un punct existent se unește cu el, deci un arc poate închide un contur.
 [[Esc]] renunță la punctele pe care ai făcut clic până acum; un al doilea [[Esc]] revine la {{ui:sketch.select}}.
 > Odată desenat, arcul este geometrie obișnuită, alcătuită din puncte și curbe: mută-l, taie-l sau șterge-l ca pe orice altă linie.
@@ -134,7 +134,7 @@ Rotește rotița mouse-ului în timp ce ții un mâner ca să faci selecția cu 
 ::: Bara de deasupra schiței
 {{ui:sketch.keepProportions}} păstrează proporțiile fără [[Shift]]: colțurile și laturile se întind apoi în ambele direcții la fel, iar o lățime sau o înălțime tastată modifică și cealaltă dimensiune.
 => layerling reține comutatorul.
-Câmpurile X și Y arată unde se află mijlocul selecției, în mm față de originea schiței. Tastează o valoare ca să-l muți acolo, de exemplu pentru o gaură aflată exact la 12 mm de mijloc. Y crește în sus, ca în editorul 3D.
+Câmpurile X și Y arată unde se află mijlocul selecției, în unitatea spațiului de lucru, față de originea schiței. Tastează o valoare ca să-l muți acolo, de exemplu pentru o gaură aflată exact la 12 mm de mijloc. Y crește în sus, ca în editorul 3D.
 Cu două sau mai multe contururi selectate, bara le aliniază: stânga, centru sau dreapta, și sus, centru sau jos, pe cadrul din jurul tuturor.
 => Fiecare contur se mută ca întreg și își păstrează forma; centrate pe ambele direcții, două cercuri devin un inel.
 :::
@@ -200,7 +200,7 @@ Trage acul ca să muți nota; un clic pe ac strânge fișa.
 Deplasează cu butonul din mijloc al mouse-ului sau cu [[Shift]] ori [[Ctrl]] plus butonul drept al mouse-ului, ca în editorul 3D. Vederea se deplasează și dacă trageți cu butonul stâng ținând apăsată tasta [[Ctrl]].
 Fără buton de mijloc la mouse, de exemplu pe touchpad-ul unui laptop, {{ui:camera.showScrollbars}} din {{ui:camera.controls}} dă schiței aceleași două bare de derulare ca editorul 3D: una pe margine jos, una pe marginea din dreapta.
 Fără nimic selectat, [[Ctrl]] și tastele săgeată o glisează și ele: o zecime din vizualizare la o apăsare, jumătate cu [[Shift]] în plus; schița se mișcă în direcția în care arată ele.
-[[Home]] încadrează întreaga schiță în vizualizare, [[F]] mărește la selecție (fără nimic selectat, la întreaga schiță), iar [[+]] și [[−]] măresc și micșorează, ca în editorul 3D.
+[[Home]] arată din nou întregul plan de lucru, [[F]] mărește la selecție (fără nimic selectat face același lucru ca [[Home]]), iar [[+]] și [[−]] măresc și micșorează, ca în editorul 3D.
 Fără nimic selectat, fă dublu clic pe un loc gol ca să-l glisezi în mijlocul vizualizării.
 > {{ui:workspace.doubleClickCentersView}} din setări dezactivează dublul clic.
 :::
@@ -208,14 +208,14 @@ Fără nimic selectat, fă dublu clic pe un loc gol ca să-l glisezi în mijlocu
 ::: Cote
 Fă clic pe o linie sau pe un punct.
 => Schița arată lungimea liniei sau, pentru un punct, lungimile liniilor care se întâlnesc acolo.
-{{ui:sketch.showMeasurements}} din bara de vizualizare din stânga ascunde și arată aceste cote când te încurcă, de exemplu în timp ce modelezi curbe. Cu cursorul oprit pe un punct, o mică etichetă de lângă el arată X și Y ale punctului, în mm față de originea schiței, și îl urmează cât timp este tras; butonul ascunde și această etichetă.
+{{ui:sketch.showMeasurements}} din bara de vizualizare din stânga ascunde și arată aceste cote când te încurcă, de exemplu în timp ce modelezi curbe. Cu cursorul oprit pe un punct, o mică etichetă de lângă el arată X și Y ale punctului, în unitatea spațiului de lucru, față de originea schiței, și îl urmează cât timp este tras; butonul ascunde și această etichetă.
 {{ui:camera.tapeTools}} din bara de vizualizare din stânga măsoară distanța dintre două puncte; funcționează în continuare cu cotele ascunse.
 :::
 
 ![Un contur în formă de L. La punctul de colț selectat, sus în stânga, sunt afișate în milimetri lungimile celor două linii și, în grade, unghiul dintre ele.](shot:sketch-outline)
 
 ::: Tastarea unei lungimi
-Fă clic pe pastila de cotă a unei linii drepte și tastează lungimea în milimetri.
+Fă clic pe pastila de cotă a unei linii drepte și tastează lungimea.
 [[Enter]] o aplică, [[Esc]] o anulează.
 => Linia își păstrează direcția, punctul ei de început rămâne unde este, iar liniile de la celălalt capăt o urmează. Cu un punct final selectat, se mută acela.
 [[Alt]]+[[Enter]] prelungește în schimb linia în ambele părți în jurul mijlocului ei.
@@ -224,9 +224,9 @@ Fă clic pe pastila de cotă a unei linii drepte și tastează lungimea în mili
 
 ## Linii prin numere
 
-După ce ai stabilit primul punct cu {{ui:sketch.line}} sau {{ui:sketch.smooth}}, tastează pur și simplu un număr: se deschid două câmpuri lângă linie, {{ui:sketch.typedLength}} în milimetri și {{ui:sketch.typedAngle}} în grade. [[<]] sau [[Tab]] trece la unghi, așa că „50<30” dă o linie de 50 mm lungime la 30°, ca în AutoCAD. [[Enter]] stabilește punctul și poți tasta imediat următoarea linie; [[Esc]] închide câmpurile fără a încheia lanțul de linii.
+După ce ai stabilit primul punct cu {{ui:sketch.line}} sau {{ui:sketch.smooth}}, tastează pur și simplu un număr: se deschid două câmpuri lângă linie, {{ui:sketch.typedLength}} în unitatea spațiului de lucru și {{ui:sketch.typedAngle}} în grade. [[<]] sau [[Tab]] trece la unghi, așa că „50<30” dă o linie de 50 mm lungime la 30°, ca în AutoCAD. [[Enter]] stabilește punctul și poți tasta imediat următoarea linie; [[Esc]] închide câmpurile fără a încheia lanțul de linii.
 
-Unghiul se măsoară în sens trigonometric (invers acelor de ceasornic) de la dreapta: 0° spre dreapta, 90° în sus, 180° spre stânga, 270° în jos. Lasă-l gol și linia urmează cursorul, așa că dai doar lungimea și arăți direcția cu mouse-ul. Sume ca „40+12.5” merg în ambele câmpuri. Dacă punctul ar ajunge în afara plăcii, câmpul spune asta și așteaptă o altă valoare.
+Unghiul se măsoară în sens trigonometric (invers acelor de ceasornic) de la dreapta: 0° spre dreapta, 90° în sus, 180° spre stânga, 270° în jos. Lasă-l gol și linia urmează cursorul, așa că dai doar lungimea și arăți direcția cu mouse-ul. Sume ca „40+12.5” merg în ambele câmpuri. Dacă punctul ar ajunge prea departe în afara plăcii, câmpul spune asta și așteaptă o altă valoare.
 
 ## Curbarea unei laturi drepte
 
@@ -238,9 +238,9 @@ Cu {{ui:sketch.select}}, [[Alt]] și un clic pe un punct transformă un colț î
 
 Cu {{ui:sketch.select}}, ține [[Alt]] și trage oriunde de-a lungul unei linii pentru a îndoi direct o latură dreaptă într-o curbă sau a remodela o curbă cu previzualizare live; capetele rămân pe loc, iar mânerele se ajustează automat (punctele netede își păstrează mânerele opuse coliniare). Eliberarea salvează un singur pas de anulare, [[Esc]] anulează, iar tragerea simplă mută în continuare linia.
 
-Valorile pot fi și tastate. Un punct selectat arată {{ui:sketch.selectionX}} și {{ui:sketch.selectionY}} în bară: unde se află, în mm față de originea schiței, cu Y crescând în sus. Fă clic pe un mâner și bara arată în schimb {{ui:sketch.handleX}} și {{ui:sketch.handleY}}: unde se află mânerul față de propriul lui punct. Pe un punct neted, mânerul opus se rotește odată cu el. Dă mânerului corespunzător de pe cealaltă parte același Y și X cu semn opus, iar curba iese exact oglindită; {{ui:sketch.mirror}} oglindește o jumătate întreagă dintr-odată.
+Valorile pot fi și tastate. Un punct selectat arată {{ui:sketch.selectionX}} și {{ui:sketch.selectionY}} în bară: unde se află, în unitatea spațiului de lucru, față de originea schiței, cu Y crescând în sus. Fă clic pe un mâner și bara arată în schimb {{ui:sketch.handleX}} și {{ui:sketch.handleY}}: unde se află mânerul față de propriul lui punct. Pe un punct neted, mânerul opus se rotește odată cu el. Dă mânerului corespunzător de pe cealaltă parte același Y și X cu semn opus, iar curba iese exact oglindită; {{ui:sketch.mirror}} oglindește o jumătate întreagă dintr-odată.
 
-Ca să aliniezi două linii drepte, selectează-o pe cea care trebuie să se rotească și fă clic pe {{ui:sketch.makeParallel}} sau {{ui:sketch.makePerpendicular}} în bară, apoi fă clic pe cealaltă linie. Linia selectată se rotește în jurul unuia dintre capetele ei până devine paralelă sau perpendiculară pe cealaltă, oricare ar fi unghiul, și își păstrează lungimea; cealaltă linie rămâne unde este. Pe o latură dreaptă a unui contur închis, întreaga formă se rotește în jurul acelui capăt, păstrându-și forma. Unde cele două linii se întâlnesc într-un colț, se rotește în jurul acelui colț. Este un pas unic: nimic nu rămâne legat, așa că oricare dintre linii poate fi mutată ulterior.
+Ca să aliniezi două linii drepte, selectează-o pe cea care trebuie să se rotească și fă clic pe {{ui:sketch.makeParallel}} sau {{ui:sketch.makePerpendicular}} în bară, apoi fă clic pe cealaltă linie. Linia selectată se rotește în jurul unuia dintre capetele ei până devine paralelă sau perpendiculară pe cealaltă, oricare ar fi unghiul, și își păstrează lungimea; cealaltă linie rămâne unde este. Pe o latură dreaptă a unui contur închis, întreaga formă se rotește în jurul acelui capăt, păstrându-și forma, în afară de cazul în care cealaltă linie este o latură a aceleiași forme: atunci se rotește doar latura selectată. Unde cele două linii se întâlnesc într-un colț, se rotește în jurul acelui colț. Este un pas unic: nimic nu rămâne legat, așa că oricare dintre linii poate fi mutată ulterior.
 
 ![Latura de jos a conturului în formă de L, curbată, cu cele două mânere la capete.](shot:sketch-curve)
 
@@ -273,7 +273,7 @@ O linie de construcție te ajută să plasezi puncte fără a deveni parte din c
 - Activează {{ui:sketch.construction}} ([[6]]) în grupul {{ui:sketch.group.draw}}. Liniile noi, și cele tastate prin măsurare, sunt atunci linii de construcție. Butonul revine la liniile normale.
 - O linie pe care ai desenat-o deja devine linie de construcție când faci clic pe ea și alegi {{ui:sketch.makeConstruction}}. {{ui:sketch.makeSolid}} o face din nou linie normală. Funcționează și pentru mai multe linii selectate sau o formă întreagă selectată (trage un chenar sau apasă [[Ctrl]]+[[A]]): un singur clic convertește toate liniile selectate într-un singur pas.
 - Punctele noi se fixează acolo unde o linie de construcție se încrucișează cu altă linie, un inel albastru arată asta, și la capetele liniei de construcție. Așa pui un colț la mijloc, la o distanță fixă de o muchie sau la o intersecție, fără calcule.
-- Punctele noi se fixează și la mijlocul fiecărei linii drepte a schiței, la centrul fiecărui cerc și colț rotunjit și la mijloacele laturilor unui corp afișat dedesubt. Un punct care este tras ignoră mijlocul propriilor linii.
+- Punctele noi se fixează și la mijlocul fiecărei linii drepte a schiței, la centrul fiecărui cerc și colț rotunjit și la mijloacele laturilor unei cutii afișate dedesubt. Un punct care este tras ignoră mijlocul propriilor linii.
 - O selecție pe care o tragi se fixează cu mijlocul ei și cu propriile puncte: ajung pe capetele, colțurile și mijloacele celorlalte linii, pe centrele cercurilor și ale altor contururi închise, unde se încrucișează liniile de construcție și pe colțurile unui corp aflat dedesubt; un inel albastru arată unde. O formă așezată sau trasă din {{ui:sketch.addShape}} ajunge cu mijlocul ei și pe aceste puncte. Ține apăsat [[Alt]] ca să rămâi doar pe grilă.
 - {{ui:sketch.fromMiddle}} ([[7]]) din grupul {{ui:sketch.group.draw}} desenează o linie din mijlocul ei: fă clic mai întâi pe mijloc, apoi pe capăt, iar linia merge la aceeași lungime spre cealaltă parte. Mijlocul devine un punct de sine stătător. Fă clic din nou pe buton ca să desenezi linii normale.
 - O linie de construcție nu taie conturul în bucăți acolo unde îl intersectează. La rotire, poate sta și în dreapta axei.
@@ -290,7 +290,7 @@ Butonul cu straturile din bara de vizualizare are trei stări: piesele cu toate 
 
 ![Conturul a devenit un corp. Colțul este rotunjit.](shot:sketch-result)
 
-Cu {{ui:inspector.editSketch}} poți reveni oricând la schiță ca s-o modifici. Un dublu clic pe corp face același lucru, ca în Tinkercad (un corp blocat rămâne închis); {{ui:workspace.doubleClickOpensSketch}} din setări dezactivează asta. Corpul este construit din nou, cu muchii noi. Rotunjirile și teșiturile lui sunt puse din nou pe muchiile aflate acolo unde se aflau ale lor, atât timp cât noul corp are tot atâtea muchii ca vechiul: un punct mutat, o latură făcută mai lungă. Cu un colț în plus sau în minus, sunt omise, iar mesajul spune câte; o scobire, o decalare sau fețe șterse dispar întotdeauna. Anularea readuce totul. Un corp pe care l-ai rotit sau mutat în editorul 3D se deschide unde stă pe placă, rotit așa cum îl vezi acolo și pe grila plăcii; doar un corp înclinat sau oglindit se deschide în propriul cadru.
+Cu {{ui:inspector.editSketch}} poți reveni oricând la schiță ca s-o modifici. Un dublu clic pe corp face același lucru, ca în Tinkercad (un corp blocat rămâne închis); {{ui:workspace.doubleClickOpensSketch}} din setări dezactivează asta. Corpul este construit din nou, cu muchii noi. Rotunjirile și teșiturile lui sunt puse din nou pe muchiile aflate acolo unde se aflau ale lor, atât timp cât noul corp are tot atâtea muchii ca vechiul: un punct mutat, o latură făcută mai lungă. Cu un colț în plus sau în minus, sunt omise, iar mesajul spune câte; o scobire, o decalare sau fețe șterse dispar întotdeauna, iar odată cu ele dispar și rotunjirile și teșiturile unui astfel de corp. Anularea readuce totul. Un corp pe care l-ai rotit sau mutat în editorul 3D se deschide unde stă pe placă, rotit așa cum îl vezi acolo și pe grila plăcii; doar un corp înclinat sau oglindit se deschide în propriul cadru.
 
 O schiță cu mai multe contururi creează un singur corp, iar contururile care se suprapun se îmbină în el. Ca să ai fiecare contur separat, selectează corpul și fă clic pe {{ui:inspector.separateParts}}: fiecare contur exterior devine un corp de sine stătător, cu găurile care se află în el, și păstrează înălțimea, culoarea și locul corpului. Fiecare piesă are propria schiță de editat, cu liniile de construcție, așa că poți ridica sau coborî piesele una câte una și le poți uni sau tăia ulterior. Tratamentele de muchii blochează asta: corpul este atunci desfăcut ca plasă.
 
@@ -300,7 +300,7 @@ O schiță cu mai multe contururi creează un singur corp, iar contururile care 
 
 La rotire, desenezi jumătate din secțiunea transversală **în stânga axei** afișate în schiță. Lângă ea vezi o previzualizare 3D a rotirii. Arată imediat cum va arăta corpul. O poți roti, deplasa și mări cu mouse-ul; butonul mic din colțul ei din dreapta sus sau un dublu clic pe ea readuce vizualizarea inițială. Conturul trebuie să fie închis, sau construiești o linie deschisă ca traseu, vezi mai jos. La sfârșit fă clic pe {{ui:sketch.finishRevolve}}. Celelalte corpuri ale proiectului sunt afișate din față, în aceeași vizualizare ca profilul, cu axa în mijloc: desenează profilul lângă ele sau deasupra lor. Corpul stă unde l-ai desenat, iar linia orizontală prin mijlocul schiței este solul: un profil desenat deasupra ei dă un corp care stă mai sus, iar punctul lui cel mai de jos este baza corpului. Pentru o rază mai mare, mută profilul mai departe de axă, dincolo de marginea plăcii dacă e nevoie: placa crește odată cu schița, grila ei o urmează când dai drumul, iar butonul minus micșorează până încape totul.
 
-Un corp rotit este un corp exact, ca unul extrudat: acceptă teșituri și rotunjiri și îl poți scobi, pentru o cană sau o vază. Un corp rotit cu un layerling mai vechi este o plasă; deschide {{ui:inspector.editSketch}} și termină-l din nou ca să-l faci exact. Un profil care trece peste axă nu poate fi construit exact și devine o plasă, ca înainte. Dacă scalezi un corp rotit în editorul 3D, de jur împrejur sau pe înălțime, schița lui preia noua mărime: profilul este scalat transversal pe axă și pe înălțime de la baza lui, astfel corpul rămâne atât de mare cât l-ai făcut când editezi din nou schița. O scalare pe care profilul nu o poate urma, de exemplu una ovală, lasă corpul așa cum este, iar un mesaj spune asta.
+Un corp rotit este un corp exact, ca unul extrudat: acceptă teșituri și rotunjiri și îl poți scobi, pentru o cană sau o vază. Un corp rotit cu un layerling mai vechi este o plasă; deschide {{ui:inspector.editSketch}} și termină-l din nou ca să-l faci exact. Un profil care trece peste axă nu poate fi construit exact și devine o plasă, ca înainte. Dacă scalezi un corp rotit în editorul 3D, de jur împrejur sau pe înălțime, schița lui preia noua mărime: profilul este scalat transversal pe axă și pe înălțime de la baza lui, astfel corpul rămâne atât de mare cât l-ai făcut când editezi din nou schița. O scalare pe care profilul nu o poate urma, de exemplu una ovală, se pierde când termini schița; un mesaj spune asta când o deschizi.
 
 **Fețe rotunde mai netede: {{ui:prop.revolveSmoothness}}.** Un corp rotit exact este tăiat în mici fațete plate pentru vizualizare, export și printare, iar pe un ghiveci mare ele pot apărea pe piesa printată. Selectează corpul și setează {{ui:prop.revolveSmoothness}} în panoul de proprietăți la {{ui:prop.revolveSmoothnessFine}} sau {{ui:prop.revolveSmoothnessExtraFine}}: fețele rotunde sunt tăiate mai fin, cu prețul unui număr mai mare de triunghiuri și al unui proiect mai lent. O spirală sau o rotire de tip plasă are în schimb {{ui:prop.sides}} pentru asta.
 
@@ -392,7 +392,7 @@ Copacul de lângă o casă, o siluetă în fața unui fundal aglomerat – acolo
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | la desenare: fixează linia în pași de 15°; la tragere: păstrează mișcarea pe o singură axă |
 | [[X]], [[Y]] | la desenare sau tragere: ține linia sau mutarea pe acea axă; aceeași tastă din nou eliberează |
-| rotița mouse-ului | la desenare sau tragere: puțin mai lung sau mai scurt; cu [[Z]] apăsat: zoom |
+| rotița mouse-ului | la desenare: zoom, cu [[Z]] apăsat puțin mai lung sau mai scurt; la tragere: puțin mai lung sau mai scurt, cu [[Z]] apăsat zoom |
 | [[Alt]] | la setarea sau tragerea unui punct: doar pe grilă, fără fixare pe colțuri și mijloace; cu {{ui:sketch.select}}: clic pe un punct comută între colț și punct neted, tragerea unui mâner separă mânerele, tragerea unei linii o îndoaie într-o curbă, tragerea unei selecții din mai multe părți trage o copie |
 | digit, [[<]], [[Tab]], [[Enter]] | la desenare: tastează și setează lungimea și unghiul următoarei linii |
 | [[1]] până la [[5]] | când nu desenezi: alege {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} sau {{ui:sketch.freehand}}; cu {{ui:sketch.select}} și o selecție, [[1]]–[[3]] fac drept/colț, curbă sau neted |

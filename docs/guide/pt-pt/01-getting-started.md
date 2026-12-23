@@ -82,7 +82,7 @@ O nome do projeto ({{ui:confirm.projectName}}) aparece na barra superior. Clica 
 
 ### Unidade e escala
 
-O seletor **mm | in**, junto de {{ui:inspector.snapGrid}}, altera a unidade, a grelha da base e o incremento de ajuste deste projeto. Quando o projeto inclui blocos de construção ou usa a unidade **stud**, aparece um terceiro botão **stud** ao lado. O botão da unidade em uso mostra a escala escolhida nas definições (cm, m ou ft em vez de mm ou in), e a respetiva dica indica a escala completa, por exemplo 1:10 (centímetros).
+O seletor **mm | in**, junto de {{ui:inspector.snapGrid}}, altera a unidade, a grelha da base e o incremento de ajuste deste projeto. Quando o projeto inclui blocos de construção ou usa a unidade **stud**, aparece um terceiro botão {{icon:BrickUnitIcon}} ao lado. O botão da unidade em uso mostra a escala escolhida nas definições (cm, m ou ft em vez de mm ou in), e a respetiva dica indica a escala completa, por exemplo 1:10 (centímetros).
 
 ### O rodapé
 

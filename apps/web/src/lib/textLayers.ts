@@ -433,7 +433,10 @@ export function textLayerShapes(source: WorkplaneShape, layers: readonly TextLay
   // On curved or upright letters it is kept but not cut, so it comes back when they are straight again.
   const cable = normalizeTagCable(letters.textCable);
   if (cable && layers.length && !letters.textCurved && !letters.textVertical) {
-    const need = tagCableThickness(cable, flushes[layers.length - 1]?.depth ?? 0);
+    // Use the flush pocket's unclamped target depth: flushes[last].depth was clamped to the old bottom height, so raising
+    // bottomLayer.height and recomputing flushes would otherwise unclamp a deeper pocket right into TAG_CABLE_ROOF.
+    const pocketDepth = flush && layers.length >= 2 ? flushDepthFor(flush.depth, Infinity) : 0;
+    const need = tagCableThickness(cable, pocketDepth);
     const bottomLayer = layers[layers.length - 1];
     if (bottomLayer.height < need) {
       layers = [...layers.slice(0, -1), { ...bottomLayer, height: need }];

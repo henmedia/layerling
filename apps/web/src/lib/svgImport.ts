@@ -1085,9 +1085,47 @@ function withoutStraightPoints(points: THREE.Vector2[], tolerance: number) {
   return result;
 }
 
-function ringSamplePoint(points: THREE.Vector2[]) {
-  const triangles = THREE.ShapeUtils.triangulateShape(points, []);
-  const triangle = triangles[0];
+/**
+ * The first triangle three.js (earcut) cuts off a ring, without cutting off the rest: the same start, the same direction
+ * and the same test for each corner, number for number. Null when no corner passes that test as the ring stands; earcut
+ * then goes on by other means. An outline of 5,000 points that crosses itself kept the page busy for a minute with
+ * triangles nobody reads.
+ */
+function firstTriangleOf(points: readonly THREE.Vector2[], count: number): [number, number, number] | null {
+  let turn = 0;
+  for (let index = 0, before = count - 1; index < count; before = index, index += 1) {
+    turn += (points[before].x - points[index].x) * (points[index].y + points[before].y);
+  }
+  // The corners in the order they are walked, from the last one of the list on.
+  let ring = Array.from({ length: count }, (_, step) => (turn > 0 ? (count - 1 + step) % count : (count - step) % count));
+  if (count > 1 && points[ring[0]].equals(points[ring[1]])) ring = ring.slice(1);
+  const corners = ring.length;
+  if (corners < 3) return null;
+  for (let step = 0; step < corners; step += 1) {
+    const a = ring[(step + corners - 1) % corners], b = ring[step], c = ring[(step + 1) % corners];
+    const ax = points[a].x, ay = points[a].y, bx = points[b].x, by = points[b].y, cx = points[c].x, cy = points[c].y;
+    if ((by - ay) * (cx - bx) - (bx - ax) * (cy - by) >= 0) continue;
+    const minX = Math.min(ax, bx, cx), minY = Math.min(ay, by, cy), maxX = Math.max(ax, bx, cx), maxY = Math.max(ay, by, cy);
+    let free = true;
+    for (let other = step + 2; free && other < step + corners - 1; other += 1) {
+      const { x, y } = points[ring[other % corners]];
+      if (!(x >= minX && x <= maxX && y >= minY && y <= maxY) || (x === ax && y === ay)) continue;
+      const within = (cx - x) * (ay - y) >= (ax - x) * (cy - y) && (ax - x) * (by - y) >= (bx - x) * (ay - y) && (bx - x) * (cy - y) >= (cx - x) * (by - y);
+      if (!within) continue;
+      const before = points[ring[(other - 1) % corners]], after = points[ring[(other + 1) % corners]];
+      free = !((y - before.y) * (after.x - x) - (x - before.x) * (after.y - y) >= 0);
+    }
+    if (free) return [a, b, c];
+  }
+  return null;
+}
+
+export function ringSamplePoint(points: THREE.Vector2[]) {
+  // The triangulation takes a last point that repeats the first out of the ring itself; so does this.
+  const closed = points.length > 2 && points[points.length - 1].equals(points[0]);
+  const first = firstTriangleOf(points, closed ? points.length - 1 : points.length);
+  if (first && closed) points.pop();
+  const triangle = first ?? THREE.ShapeUtils.triangulateShape(points, [])[0];
   if (!triangle) return points[0].clone();
   return points[triangle[0]].clone().add(points[triangle[1]]).add(points[triangle[2]]).multiplyScalar(1 / 3);
 }
@@ -1244,7 +1282,54 @@ function pathPointsByLength(path: THREE.Path, longestPiece: number) {
   return points;
 }
 
-function composeNestedRings(shapes: THREE.Shape[]) {
+/**
+ * What a self-crossing outline encloses although its lobes, wound opposite ways, cancel out in the signed area (a
+ * symmetric bow tie or figure 8). 0 for an outline that encloses nothing, and without the kernel, which alone builds a
+ * body from such an outline.
+ */
+function selfCrossingArea(points: readonly THREE.Vector2[]): number {
+  const runtime = loadedManifoldRuntime();
+  if (!runtime || points.length < 4 || !points.every((point) => Number.isFinite(point.x) && Number.isFinite(point.y))) return 0;
+  let section: InstanceType<typeof runtime.CrossSection> | null = null;
+  try {
+    section = new runtime.CrossSection([points.map((point): [number, number] => [point.x, point.y])], "EvenOdd");
+    return section.isEmpty() ? 0 : section.area();
+  } catch {
+    return 0;
+  } finally {
+    section?.delete();
+  }
+}
+
+/**
+ * The outlines three.js leaves out because their signed area is 0 (ShapePath.toShapes), as shapes of their own: among
+ * them the ones that cross themselves in the middle. Ones that enclose nothing are sorted out with the rings.
+ */
+function cancelledOutlines(paths: readonly THREE.ShapePath[]) {
+  return paths.flatMap((path) => path.subPaths).flatMap((subPath) => {
+    let points: THREE.Vector2[];
+    try {
+      points = subPath.getPoints();
+    } catch {
+      // A damaged outline is left out here as ShapePath.toShapes leaves it out.
+      return [];
+    }
+    if (points.length < 4 || THREE.ShapeUtils.area(points) !== 0) return [];
+    const shape = new THREE.Shape();
+    shape.curves = subPath.curves;
+    shape.autoClose = subPath.autoClose;
+    return [shape];
+  });
+}
+
+/** The outlines left out because they cross themselves in the middle and their halves cancel out, and what they enclose. */
+export type CrossingOutlines = { count: number; area: number };
+
+/**
+ * The outlines as shapes with their holes; none when no outline encloses anything. `crossing`: also those whose halves
+ * cancel out; without it they are counted in `leftOut`.
+ */
+function composeNestedRings(shapes: THREE.Shape[], crossing = false, leftOut: CrossingOutlines = { count: 0, area: 0 }) {
   const rings: SvgRing[] = [];
   // The size of the drawing, from a rough reading of its outlines.
   let extentOfDrawing = 0;
@@ -1257,16 +1342,23 @@ function composeNestedRings(shapes: THREE.Shape[]) {
     for (const rawPoints of [extracted.shape, ...extracted.holes]) {
       const points = cleanRingPoints(rawPoints);
       if (points.length < 3) continue;
-      const area = Math.abs(THREE.ShapeUtils.area(points));
       const extent = points.reduce((largest, point) => Math.max(largest, Math.abs(point.x), Math.abs(point.y)), 1);
-      if (!Number.isFinite(area) || area <= (extent * 1e-9) ** 2) {
-        continue;
+      const areaTolerance = (extent * 1e-9) ** 2;
+      let area = Math.abs(THREE.ShapeUtils.area(points));
+      if (!Number.isFinite(area) || area <= areaTolerance) {
+        area = selfCrossingArea(points);
+        if (!(area > areaTolerance)) continue;
+        if (!crossing) {
+          leftOut.count += 1;
+          leftOut.area += area;
+          continue;
+        }
       }
       rings.push({ points, area, parent: null, depth: 0 });
     }
   }
 
-  if (!rings.length) throw new Error("SVG has no readable filled paths");
+  if (!rings.length) return [];
   rings.sort((a, b) => b.area - a.area);
 
   const boxes: RingBox[] = [];
@@ -1957,7 +2049,27 @@ export function buildSvgExtrusionFromPaths(paths: readonly THREE.ShapePath[]) {
       return [];
     }
   });
-  const shapes = composeNestedRings(sourceShapes);
+  let crossingOutlines: CrossingOutlines = { count: 0, area: 0 };
+  let shapes = composeNestedRings(sourceShapes, false, crossingOutlines);
+  // Only a drawing that would be refused is read once more with the outlines whose halves cancel out (a bow tie). In
+  // one that is taken they stay out as before: a saved design reads its SVG again when it opens, and must not change.
+  // They are counted, so that the import can say so.
+  const cancelled = cancelledOutlines(profilePaths);
+  if (shapes.length) {
+    for (const shape of cancelled) {
+      // As three.js read it: read finer, the halves of a curved one need not cancel out to the last digit.
+      const points = cleanRingPoints(shape.getPoints(SVG_CURVE_SEGMENTS));
+      const extent = points.reduce((largest, point) => Math.max(largest, Math.abs(point.x), Math.abs(point.y)), 1);
+      const area = points.length < 3 ? 0 : selfCrossingArea(points);
+      if (!(area > (extent * 1e-9) ** 2)) continue;
+      crossingOutlines.count += 1;
+      crossingOutlines.area += area;
+    }
+  } else {
+    shapes = composeNestedRings([...sourceShapes, ...cancelled], true);
+    crossingOutlines = { count: 0, area: 0 };
+  }
+  if (!shapes.length) throw new Error("SVG has no readable filled paths");
   const rawPositions: number[] = [];
   const acceptedAnalyses: TriangleSoupAnalysis[] = [];
   // Shapes that do not build into a solid are left out; the import says how many (#258).
@@ -2050,7 +2162,7 @@ export function buildSvgExtrusionFromPaths(paths: readonly THREE.ShapePath[]) {
   const rawNormals: number[] = [];
   for (let index = 0; index < normal.count; index += 1) rawNormals.push(normal.getX(index), normal.getY(index), normal.getZ(index));
   geometry.dispose();
-  return { rawPositions, rawNormals, analysis, skippedShapes: skippedShapes + unreadablePaths };
+  return { rawPositions, rawNormals, analysis, skippedShapes: skippedShapes + unreadablePaths, crossingOutlines };
 }
 
 export function importedShapeFromSvg(fileName: string, source: string, options: SvgReadOptions = {}): WorkplaneShape {
@@ -2089,17 +2201,18 @@ export function svgPageOfDrawing(source: string): SvgPage | null {
 }
 
 /**
- * The imported shape, how many of the drawing's shapes could not be built and were left out, and
- * what became of a wish to keep the drawing's place on its page: true when it was kept, false when
+ * The imported shape, how many of the drawing's shapes could not be built and were left out, how many outlines were left
+ * out because they cross themselves in the middle and their halves cancel out (`crossingOutlines`), and what became of a wish to keep the drawing's place on its page: true when it was kept, false when
  * the drawing states no page and was centred as usual, null when it was not asked for.
  */
 export function importedShapeFromSvgWithReport(
   fileName: string,
   source: string,
   options: ({ keepPagePosition?: boolean } & SvgReadOptions) = {},
-): { shape: WorkplaneShape; skippedShapes: number; pageKept: boolean | null; middle: { x: number; y: number }; usedModernReading: boolean } {
+): { shape: WorkplaneShape; skippedShapes: number; crossingOutlines: CrossingOutlines; pageKept: boolean | null; middle: { x: number; y: number }; usedModernReading: boolean } {
   const { parsed, usedModernReading } = parseSvgForImportInternal(source, options);
-  const { shape, skippedShapes, middle } = svgMeshShape(fileName, buildSvgExtrusionFromPaths(parsed.paths));
+  const built = buildSvgExtrusionFromPaths(parsed.paths);
+  const { shape, skippedShapes, middle } = svgMeshShape(fileName, built);
   let pageKept: boolean | null = null;
   if (options.keepPagePosition) {
     const page = svgPageOfDrawing(source);
@@ -2121,7 +2234,7 @@ export function importedShapeFromSvgWithReport(
       pageKept = false;
     }
   }
-  return { shape, skippedShapes, pageKept, middle, usedModernReading };
+  return { shape, skippedShapes, crossingOutlines: built.crossingOutlines, pageKept, middle, usedModernReading };
 }
 
 /** More colours than this and a drawing is not split by colour (#818): a traced or shaded picture has a colour for every shade. */
@@ -2182,11 +2295,11 @@ export function importedColourShapesFromSvg(
   fileName: string,
   source: string,
   whole: { shape: WorkplaneShape; middle: { x: number; y: number } },
-): { parts: Array<{ shape: WorkplaneShape; paths: THREE.ShapePath[] }>; skippedShapes: number } | null {
+): { parts: Array<{ shape: WorkplaneShape; paths: THREE.ShapePath[]; crossingOutlines: CrossingOutlines }>; skippedShapes: number } | null {
   const groups = svgColourGroups(parseSvgForImport(source).paths);
   if (groups.length < 2 || groups.length > MAX_SVG_COLOUR_PARTS) return null;
   const baseName = whole.shape.name;
-  const parts: Array<{ shape: WorkplaneShape; paths: THREE.ShapePath[] }> = [];
+  const parts: Array<{ shape: WorkplaneShape; paths: THREE.ShapePath[]; crossingOutlines: CrossingOutlines }> = [];
   let skippedShapes = 0;
   for (const group of groups) {
     let built: ReturnType<typeof buildSvgExtrusionFromPaths>;
@@ -2207,6 +2320,7 @@ export function importedColourShapesFromSvg(
         z: whole.shape.z + middle.y - whole.middle.y,
       },
       paths: group.paths,
+      crossingOutlines: built.crossingOutlines,
     });
   }
   return parts.length ? { parts, skippedShapes } : null;

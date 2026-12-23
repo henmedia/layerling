@@ -26,6 +26,19 @@ Die App läuft standardmäßig unter `http://127.0.0.1:3000/`.
 - Füge bei Änderungen an der Oberfläche nach Möglichkeit Bildschirmfotos oder kurze Aufnahmen bei.
 - Weise auf Änderungen an Speicherung, Import, Export, Gruppierung oder Rückgängig/Wiederholen ausdrücklich hin.
 
+## Neue Funktionen
+
+- **Exakte CAD-Körper.** Eine neue Form oder ein Werkzeug, das Körper erzeugt, baut wo immer möglich einen exakten
+  B-Rep-Körper, nicht nur ein Anzeigenetz.
+- **Der STEP-Export klappt.** Die neue Form oder das Ergebnis steht mit echten Flächen in der exportierten STEP-Datei,
+  und ein Test zeigt es. Ein Netz ist nur der Rückfall, wenn der CAD-Kern es nicht kann; schreib das dann in den Pull
+  Request.
+- **Über MCP verfügbar.** Jede neue Funktion lässt sich auch über den MCP-Server nutzen
+  (`scripts/layerling-mcp-tools.mjs`), mit dort beschriebenen Einstellungen.
+- **Sprachen.** Englische Texte genügen. Übersetzungen und die Anleitung in weiteren Sprachen sind willkommen, aber
+  nicht verlangt; sonst ergänzt sie der Maintainer. Typprüfung und Unit-Tests melden einen Text, der in einer anderen
+  Sprache fehlt. Bei neuen Texten ist das zu erwarten und hält deinen Pull Request nicht auf.
+
 ## Editor-Profile für Werkzeuge
 
 Wenn ein Betreiber ein Werkzeug für einen Workshop oder einen ähnlichen Einsatz anpassen möchte,

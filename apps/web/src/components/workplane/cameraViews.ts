@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { useCallback, useEffect, useRef, type RefObject } from "react";
-import { CAMERA_FOV, cameraMaxDistanceOf, cameraSceneSpanOf, fitCameraDepthRange, orthographicZoomRange, syncViewCube, toggleCameraProjection, updateOrthographicFrustum, type CameraRig } from "@/components/workplane/cameraRig";
+import { CAMERA_FOV, cameraMaxDistanceOf, cameraSceneSpanOf, fitCameraDepthRange, orthoHalfHeight, orthographicZoomRange, syncViewCube, toggleCameraProjection, updateControlsAndNotifyOrtho, updateOrthographicFrustum, type CameraRig } from "@/components/workplane/cameraRig";
 import type { ThreeState } from "@/components/workplane/ViewportOverlays";
 import { isDesignViewSuppressed } from "@/lib/designStorageCleanup";
 import { readDesignView, readSavedViews, SAVED_VIEW_KEYS, writeDesignView, writeSavedViews, type DesignView } from "@/lib/designView";
@@ -35,6 +35,8 @@ function cameraViewOf(state: CameraRig): DesignView {
 }
 
 function applyCameraView(state: CameraRig, view: DesignView) {
+  const prevZoom = state.camera.zoom;
+  const prevHalfHeight = orthoHalfHeight(state.camera);
   state.cameraTurn = null;
   state.camera.up.fromArray(view.up);
   state.camera.position.fromArray(view.position);
@@ -52,7 +54,8 @@ function applyCameraView(state: CameraRig, view: DesignView) {
   state.camera.lookAt(state.controls.target);
   state.camera.updateProjectionMatrix();
   fitCameraDepthRange(state.camera, state.controls.target, cameraSceneSpanOf(state));
-  state.controls.update();
+  // A flat view that differs in its zoom alone is told of too, or the section and the second view stay behind.
+  updateControlsAndNotifyOrtho(state.controls, state.camera, prevZoom, prevHalfHeight);
   state.needsRender = true;
 }
 

@@ -140,6 +140,14 @@ export function nameTagSource(source: WorkplaneShape, change: { text?: string; f
 }
 
 /**
+ * A tag that gets text on its back: a cable channel kept for later goes, where upright letters do not cut it (the panel
+ * hides it there). One that is cut stays, and the two are refused together.
+ */
+export function tagSourceForBack(source: WorkplaneShape): WorkplaneShape {
+  return source.textCable && source.textVertical ? nameTagSource(source, { cable: null }) : source;
+}
+
+/**
  * The panel's name list (#215): one tag per name like the given stack, at its letter size, in
  * rows and columns from the place of the first, which takes `first`'s id and its layers' ids.
  */

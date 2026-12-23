@@ -59,8 +59,31 @@ const PLAIN_LETTER_PATTERN = new RegExp(`[${Object.keys(PLAIN_LETTERS).join("")}
  */
 const ACCENT_MARKS = /[\u0300-\u036f\u0591-\u05bd\u05bf\u05c1\u05c2\u05c4\u05c5\u05c7\u0640\u064b-\u065f\u0670]/g;
 
-function fold(text: string) {
+/**
+ * An apostrophe between two Cyrillic letters belongs to the word, as in Ukrainian "об'єкт" and "прив'язка", and is often
+ * left out when typing. At the end of a word it goes too, so "зв'" still finds "зв’язка" while it is being typed.
+ * Elsewhere ("l'arête") it stays and separates two words.
+ */
+const CYRILLIC_APOSTROPHE = /(\p{Script=Cyrillic})'(?=\p{Script=Cyrillic}|\s|$)/gu;
+
+/**
+ * What keyboards and people type differently for the same word: one apostrophe for ‘, ’ (which the texts are written
+ * with) and ʼ (a letter to Unicode), none in a Cyrillic word, and г for the Ukrainian ґ. Every search folds both what is
+ * typed and what it looks through with it; store.php has the same as fold_typed(). The guide's search has its own
+ * (guideFold), which must keep the length of the text.
+ */
+export function foldTyped(text: string): string {
+  // Most texts hold none of these, and the start page asks for every design at every key.
+  if (!/['\u2018\u2019\u02bcґҐ]/.test(text)) return text;
   return text
+    .replace(/[\u2018\u2019\u02bc]/g, "'")
+    .replace(CYRILLIC_APOSTROPHE, "$1")
+    .replace(/ґ/g, "г")
+    .replace(/Ґ/g, "Г");
+}
+
+function fold(text: string) {
+  return foldTyped(text)
     .normalize("NFKD")
     .toLowerCase()
     .replace(PLAIN_LETTER_PATTERN, (letter) => PLAIN_LETTERS[letter])

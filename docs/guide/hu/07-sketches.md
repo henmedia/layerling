@@ -27,16 +27,16 @@ A szalag vázlatmódban területekre oszlik. Alább minden eszköz saját kárty
 Kattints egymás után pontokra.
 Tartsd nyomva a [[Shift]] billentyűt, hogy az új vonal 15°-os lépésekben illeszkedjen, a vízszintest és a függőlegest is beleértve.
 Az [[X]] vagy az [[Y]] koppintása ehelyett pontosan vízszintesen vagy függőlegesen tartja a vonalat, amíg nem kattintasz; egy szaggatott vonal és egy felül megjelenő üzenet mutatja, és ugyanaz a billentyű újra felold.
-Forgasd az egérgörgőt, hogy a vonal kicsit hosszabb vagy rövidebb legyen: kattanásonként 0,01 mm, a [[Shift]] billentyűvel 0,1 mm. Ha forgatás közben nyomva tartod a [[Z]] billentyűt, inkább nagyít.
+Rajzolás közben az egérgörgő nagyít és kicsinyít. Ha forgatás közben nyomva tartod a [[Z]] billentyűt, helyette a vonal lesz kicsit hosszabb vagy rövidebb: kattanásonként 0,01 mm, a [[Shift]] billentyűvel együtt 0,1 mm.
 => Az új vonal hossza és szöge a mutatónál látszik.
 Ha begépelnéd, milyen hosszú legyen, lásd [Vonalak számokkal](#vonalak-szamokkal).
-> Minden pont, amelyre kattintasz, a {{ui:inspector.snapGrid}} alatt beállított rácsra kerül. Nyomva tartott [[Shift]] mellett a 15°-os lépés az első: a hossz továbbra is rácslépésekben nő, a vég azonban a rácsvonalak közé is eshet.
+> A pont, ahová kattintasz, a {{ui:inspector.snapGrid}} alatt beállított rácsra kerül, hacsak nem egy közeli sarokhoz vagy felezőponthoz illeszkedik. Nyomva tartott [[Shift]] mellett a 15°-os lépés az első: a hossz továbbra is rácslépésekben nő, a vég azonban a rácsvonalak közé is eshet.
 :::
 
 ::: icon=arc {{ui:sketch.arc}} | [[2]]
 Kattints az ív két végére.
 Kattints egy harmadik pontra, amelyen az ív átfut.
-=> A harmadik kattintásig előnézet követi a mutatót, az üzenet pedig megadja a sugarat.
+=> A harmadik kattintásig előnézet követi a mutatót; utána az üzenet megadja a sugarat.
 => Egy meglévő pontra kattintott vég hozzákapcsolódik, így egy ív lezárhat egy körvonalat.
 Az [[Esc]] elveti az eddig kattintott pontokat; egy második [[Esc]] visszatér a {{ui:sketch.select}} eszközhöz.
 > Ha elkészült, az ív pontokból és görbékből álló közönséges geometria: mozgasd, vágd vagy töröld, mint bármely más vonalat.
@@ -134,7 +134,7 @@ Forgasd az egérgörgőt, miközben egy fogantyút tartasz, hogy a kijelölés e
 ::: A vázlat feletti sáv
 A {{ui:sketch.keepProportions}} [[Shift]] nélkül is megtartja az arányokat: a sarkok és az oldalak ilyenkor mindkét irányba egyformán nyújtanak, egy begépelt szélesség vagy magasság pedig a másikat is megváltoztatja.
 => A layerling megjegyzi a kapcsolót.
-Az X és Y mező mutatja, hol van a kijelölés közepe, mm-ben a vázlat origójától. Írj be egy értéket, hogy pontosan oda kerüljön, például egy furat 12 mm-re a középtől. Az Y felfelé nő, mint a 3D szerkesztőben.
+Az X és Y mező mutatja, hol van a kijelölés közepe, a munkaterület mértékegységében, a vázlat origójától. Írj be egy értéket, hogy pontosan oda kerüljön, például egy furat 12 mm-re a középtől. Az Y felfelé nő, mint a 3D szerkesztőben.
 Két vagy több kijelölt körvonalnál a sáv igazítja őket: balra, középre vagy jobbra, illetve felülre, középre vagy alulra, a mindegyik körüli keret szerint.
 => Minden körvonal egészben mozog, és megtartja az alakját; mindkét irányban középre igazítva két körből gyűrű lesz.
 :::
@@ -200,7 +200,7 @@ A {{ui:sketch.undo}} egy jegyzetet ugyanúgy visszavon, mint egy vonalat, a {{ui
 Mozgasd a középső egérgombbal, vagy a [[Shift]] vagy a [[Ctrl]] és a jobb egérgomb együttes használatával, mint a 3D szerkesztőben. A bal gombbal húzva, a [[Ctrl]] lenyomva tartása mellett is mozgathatod.
 Középső egérgomb nélkül, például egy laptop érintőpadján, a {{ui:camera.controls}} {{ui:camera.showScrollbars}} gombja a vázlatnak ugyanazt a két görgetősávot adja, mint a 3D szerkesztőben: egyet alul, egyet a jobb szélen.
 Ha semmi sincs kijelölve, a [[Ctrl]] és a nyílbillentyűk is eltolják: lenyomásonként a nézet tizedével, a [[Shift]] billentyűvel együtt a felével; a vázlat arra mozdul, amerre mutatnak.
-A [[Home]] az egész vázlatot beilleszti a nézetbe, az [[F]] a kijelölésre nagyít (kijelölés nélkül az egész vázlatra), a [[+]] és a [[−]] pedig nagyít és kicsinyít, mint a 3D szerkesztőben.
+A [[Home]] újra az egész munkasíkot mutatja, az [[F]] a kijelölésre nagyít (kijelölés nélkül ugyanazt teszi, mint a [[Home]]), a [[+]] és a [[−]] pedig nagyít és kicsinyít, mint a 3D szerkesztőben.
 Ha semmi sincs kijelölve, egy üres helyre duplán kattintva a nézet közepére csúsztatod.
 > A beállításokban a {{ui:workspace.doubleClickCentersView}} kapcsolja ki a dupla kattintást.
 :::
@@ -208,14 +208,14 @@ Ha semmi sincs kijelölve, egy üres helyre duplán kattintva a nézet közepér
 ::: Méretek
 Kattints egy vonalra vagy egy pontra.
 => A vázlat megmutatja a vonal hosszát, egy pontnál pedig az ott találkozó vonalak hosszát.
-A bal oldali nézetsávon lévő {{ui:sketch.showMeasurements}} gomb elrejti és megmutatja ezeket a méreteket, ha útban vannak, például görbék alakítása közben. Ha a mutató egy ponton áll, mellette egy kis címke mutatja a pont X és Y értékét, mm-ben a vázlat origójától, és húzás közben követi a pontot; a gomb ezt a címkét is elrejti.
+A bal oldali nézetsávon lévő {{ui:sketch.showMeasurements}} gomb elrejti és megmutatja ezeket a méreteket, ha útban vannak, például görbék alakítása közben. Ha a mutató egy ponton áll, mellette egy kis címke mutatja a pont X és Y értékét, a munkaterület mértékegységében, a vázlat origójától, és húzás közben követi a pontot; a gomb ezt a címkét is elrejti.
 A bal oldali nézetsávon lévő {{ui:camera.tapeTools}} két pont közötti távolságot mér; elrejtett méreteknél is tovább működik.
 :::
 
 ![Egy L alakú körvonal. A kijelölt sarokpontnál, bal felül, a két vonal hossza milliméterben, a köztük lévő szög pedig fokban látszik.](shot:sketch-outline)
 
 ::: Hossz begépelése
-Kattints egy egyenes vonal méretcímkéjére, és gépeld be a hosszt milliméterben.
+Kattints egy egyenes vonal méretcímkéjére, és gépeld be a hosszt.
 Az [[Enter]] alkalmazza, az [[Esc]] elveti.
 => A vonal megtartja az irányát, a kezdőpontja a helyén marad, a másik végén lévő vonalak pedig követik. Ha egy végpont van kijelölve, az mozdul el.
 Az [[Alt]]+[[Enter]] ehelyett a közepe körül mindkét irányba megnöveli a vonalat.
@@ -224,9 +224,9 @@ Az [[Alt]]+[[Enter]] ehelyett a közepe körül mindkét irányba megnöveli a v
 
 ## Vonalak számokkal
 
-Ha a {{ui:sketch.line}} vagy a {{ui:sketch.smooth}} eszközzel letetted az első pontot, egyszerűen gépelj be egy számot: a vonal mellett két mező nyílik meg, a {{ui:sketch.typedLength}} milliméterben és a {{ui:sketch.typedAngle}} fokban. A [[<]] vagy a [[Tab]] a szögre lép, így az „50<30” egy 50 mm hosszú, 30°-os vonalat ad, mint az AutoCAD-ben. Az [[Enter]] leteszi a pontot, és azonnal begépelheted a következő vonalat; az [[Esc]] bezárja a mezőket anélkül, hogy a vonalláncot befejezné.
+Ha a {{ui:sketch.line}} vagy a {{ui:sketch.smooth}} eszközzel letetted az első pontot, egyszerűen gépelj be egy számot: a vonal mellett két mező nyílik meg, a {{ui:sketch.typedLength}} a munkaterület mértékegységében és a {{ui:sketch.typedAngle}} fokban. A [[<]] vagy a [[Tab]] a szögre lép, így az „50<30” egy 50 mm hosszú, 30°-os vonalat ad, mint az AutoCAD-ben. Az [[Enter]] leteszi a pontot, és azonnal begépelheted a következő vonalat; az [[Esc]] bezárja a mezőket anélkül, hogy a vonalláncot befejezné.
 
-A szöget jobbról, az óramutató járásával ellentétesen számolja: 0° jobbra, 90° felfelé, 180° balra, 270° lefelé. Ha üresen hagyod, a vonal a mutatót követi, így csak a hosszt adod meg, az irányt pedig egérrel mutatod. Az olyan összegek, mint a „40+12,5”, mindkét mezőben működnek. Ha a pont a tárgyasztalon kívülre esne, a mező ezt jelzi, és másik értékre vár.
+A szöget jobbról, az óramutató járásával ellentétesen számolja: 0° jobbra, 90° felfelé, 180° balra, 270° lefelé. Ha üresen hagyod, a vonal a mutatót követi, így csak a hosszt adod meg, az irányt pedig egérrel mutatod. Az olyan összegek, mint a „40+12,5”, mindkét mezőben működnek. Ha a pont túl messze kerülne a tárgyasztalon kívülre, a mező ezt jelzi, és másik értékre vár.
 
 ## Egyenes oldal görbítése
 
@@ -238,9 +238,9 @@ A {{ui:sketch.select}} eszközzel az [[Alt]] és egy kattintás egy ponton a sar
 
 A {{ui:sketch.select}} eszközzel tartsd lenyomva az [[Alt]] billentyűt, és húzz egy vonalat bárhol, hogy egy egyenes oldalt közvetlenül görbévé hajlíts vagy egy meglévő görbét élő előnézettel átformálj; a végpontok helyben maradnak, a fogantyúk automatikusan igazodnak (a simított pontokon egy egyenesben maradnak). Elengedéskor egyetlen visszavonási lépésként mentődik, az [[Esc]] megszakítja, a sima húzás pedig továbbra is mozgatja a vonalat.
 
-Az értékek be is írhatók. Egy kijelölt pont a sávban {{ui:sketch.selectionX}} és {{ui:sketch.selectionY}} mezőt mutat: hol van, mm-ben a vázlat origójától, az Y felfelé nő. Kattints egy fogantyúra, és a sáv helyette {{ui:sketch.handleX}} és {{ui:sketch.handleY}} mezőt mutat: hol van a fogantyú a saját pontjától. Sima pontnál a szemközti fogantyú vele fordul. Add a másik oldalon a megfelelő fogantyúnak ugyanazt az Y-t és ellentétes előjelű X-et, és a görbe pontosan tükrözve jön ki; a {{ui:sketch.mirror}} egy egész felet tükröz egyszerre.
+Az értékek be is írhatók. Egy kijelölt pont a sávban {{ui:sketch.selectionX}} és {{ui:sketch.selectionY}} mezőt mutat: hol van, a munkaterület mértékegységében, a vázlat origójától, az Y felfelé nő. Kattints egy fogantyúra, és a sáv helyette {{ui:sketch.handleX}} és {{ui:sketch.handleY}} mezőt mutat: hol van a fogantyú a saját pontjától. Sima pontnál a szemközti fogantyú vele fordul. Add a másik oldalon a megfelelő fogantyúnak ugyanazt az Y-t és ellentétes előjelű X-et, és a görbe pontosan tükrözve jön ki; a {{ui:sketch.mirror}} egy egész felet tükröz egyszerre.
 
-Két egyenes vonal összeigazításához jelöld ki azt, amelyiknek fordulnia kell, kattints a sávban a {{ui:sketch.makeParallel}} vagy a {{ui:sketch.makePerpendicular}} gombra, majd a másik vonalra. A kijelölt vonal az egyik vége körül elfordul, amíg párhuzamos vagy merőleges nem lesz a másikra, bármilyen szögben, és megtartja a hosszát; a másik vonal a helyén marad. Egy zárt körvonal egyenes oldalán az egész alakzat elfordul e végpont körül, így megőrzi az alakját. Ha a két vonal egy sarokban találkozik, a sarok körül fordul. Ez egyszeri lépés: semmi sem marad összekapcsolva, így utána bármelyik vonal szabadon mozgatható.
+Két egyenes vonal összeigazításához jelöld ki azt, amelyiknek fordulnia kell, kattints a sávban a {{ui:sketch.makeParallel}} vagy a {{ui:sketch.makePerpendicular}} gombra, majd a másik vonalra. A kijelölt vonal az egyik vége körül elfordul, amíg párhuzamos vagy merőleges nem lesz a másikra, bármilyen szögben, és megtartja a hosszát; a másik vonal a helyén marad. Egy zárt körvonal egyenes oldalán az egész alakzat elfordul e végpont körül, így megőrzi az alakját, kivéve ha a másik vonal ugyanannak az alakzatnak az oldala: akkor csak a kijelölt oldal fordul el. Ha a két vonal egy sarokban találkozik, a sarok körül fordul. Ez egyszeri lépés: semmi sem marad összekapcsolva, így utána bármelyik vonal szabadon mozgatható.
 
 ![Az L alakú körvonal alsó oldala görbévé hajlítva, a két végén a fogantyúival.](shot:sketch-curve)
 
@@ -273,7 +273,7 @@ A segédvonal segít a pontok elhelyezésében anélkül, hogy a test része len
 - Kapcsold be a {{ui:sketch.group.draw}} csoportban a {{ui:sketch.construction}} ([[6]]) gombot. Az új vonalak, a méret szerint begépeltek is, ezután segédvonalak lesznek. A gomb visszavált a normál vonalakra.
 - Egy már megrajzolt vonal akkor lesz segédvonal, ha rákattintasz, és a {{ui:sketch.makeConstruction}} lehetőséget választod. A {{ui:sketch.makeSolid}} újra normál vonallá teszi. Ez több kijelölt vonalra vagy egy teljes kijelölt alakzatra is működik (húzz keretet vagy nyomd meg a [[Ctrl]]+[[A]] billentyűt): egy kattintás egyetlen visszavonási lépésben átalakítja az összes kijelölt vonalat.
 - Az új pontok oda illeszkednek, ahol egy segédvonal keresztez egy másik vonalat – ezt egy kék gyűrű jelzi –, valamint a segédvonal végeihez. Így tehetsz egy sarkot egy felezőpontra, egy éltől adott távolságra vagy egy kereszteződésre, számolás nélkül.
-- Az új pontok a vázlat minden egyenes vonalának felezőpontjához, minden kör és lekerekített sarok középpontjához, valamint az alul látható test oldalainak felezőpontjaihoz is illeszkednek. Egy éppen húzott pont figyelmen kívül hagyja a saját vonalai felezőpontját.
+- Az új pontok a vázlat minden egyenes vonalának felezőpontjához, minden kör és lekerekített sarok középpontjához, valamint egy alul látható doboz oldalainak felezőpontjaihoz is illeszkednek. Egy éppen húzott pont figyelmen kívül hagyja a saját vonalai felezőpontját.
 - Egy húzott kijelölés a közepével és a saját pontjaival is illeszkedik: a többi vonal végére, sarkára és felezőpontjára, körök és más zárt körvonalak középpontjára, segédvonalak kereszteződésére, valamint egy alatta lévő test sarkaira esik; kék gyűrű mutatja, hová. A {{ui:sketch.addShape}} menüből vitt vagy behúzott alakzat a közepével szintén ezekre a pontokra illeszkedik. Tartsd nyomva az [[Alt]] billentyűt, ha csak a rácson maradnál.
 - A(z) {{ui:sketch.fromMiddle}} ([[7]]) a(z) {{ui:sketch.group.draw}} csoportban a közepétől rajzol egy vonalat: előbb a közepére kattints, majd a végére, és a vonal ugyanakkora hosszan fut a másik oldalra is. A közép saját pont lesz. Kattints újra a gombra, hogy normál vonalakat rajzolj.
 - A segédvonal nem vágja szét a körvonalat ott, ahol keresztezi. Forgatásnál a tengelytől jobbra is lehet.
@@ -290,7 +290,7 @@ A nézetsáv rétegek gombjának három állapota van: az alkatrészek minden é
 
 ![A körvonalból test lett. A sarok le van kerekítve.](shot:sketch-result)
 
-A {{ui:inspector.editSketch}} gombbal bármikor visszatérhetsz a vázlathoz, hogy módosítsd. A testre dupla kattintás ugyanezt teszi, mint a Tinkercadben (egy zárolt test zárva marad); a beállításokban a {{ui:workspace.doubleClickOpensSketch}} ezt kikapcsolja. A test ilyenkor újra felépül, új élekkel. A letörései és lekerekítései újra felkerülnek azokra az élekre, amelyek ott vannak, ahol az övéik voltak, amíg az új testnek ugyanannyi éle van, mint a réginek: egy pont elmozdult, egy oldal hosszabb lett. Eggyel több vagy kevesebb sarokkal kimaradnak, és az üzenet megmondja, hány; az üregelés, az eltolás és a törölt lapok mindig elvesznek. A Visszavonás mindent visszahoz. Egy test, amelyet a 3D-szerkesztőben elforgattál vagy elmozdítottál, ott nyílik meg, ahol a lapon áll, úgy elforgatva, ahogy ott látod, és a lap rácsán; csak a megdöntött vagy tükrözött test nyílik meg a saját helyzetében.
+A {{ui:inspector.editSketch}} gombbal bármikor visszatérhetsz a vázlathoz, hogy módosítsd. A testre dupla kattintás ugyanezt teszi, mint a Tinkercadben (egy zárolt test zárva marad); a beállításokban a {{ui:workspace.doubleClickOpensSketch}} ezt kikapcsolja. A test ilyenkor újra felépül, új élekkel. A letörései és lekerekítései újra felkerülnek azokra az élekre, amelyek ott vannak, ahol az övéik voltak, amíg az új testnek ugyanannyi éle van, mint a réginek: egy pont elmozdult, egy oldal hosszabb lett. Eggyel több vagy kevesebb sarokkal kimaradnak, és az üzenet megmondja, hány; az üregelés, az eltolás és a törölt lapok mindig elvesznek, és velük együtt az ilyen test lekerekítései és letörései is. A Visszavonás mindent visszahoz. Egy test, amelyet a 3D-szerkesztőben elforgattál vagy elmozdítottál, ott nyílik meg, ahol a lapon áll, úgy elforgatva, ahogy ott látod, és a lap rácsán; csak a megdöntött vagy tükrözött test nyílik meg a saját helyzetében.
 
 A több körvonalas vázlatból egy test lesz, és az egymást átfedő körvonalak összeolvadnak benne. Ha minden körvonalat külön szeretnél, jelöld ki a testet, és kattints a(z) {{ui:inspector.separateParts}} gombra: minden külső körvonal önálló test lesz a benne fekvő lyukakkal, és megtartja a test magasságát, színét és helyét. Minden résznek saját szerkeszthető vázlata van a segédvonalakkal együtt, így a részeket egyenként emelheted vagy süllyesztheted, majd egyesítheted vagy kivonhatod. Az élkezelések ezt megakadályozzák: ilyenkor a testet hálóként bontja szét.
 
@@ -300,7 +300,7 @@ A több körvonalas vázlatból egy test lesz, és az egymást átfedő körvona
 
 Forgatásnál a keresztmetszet felét **a vázlatban látható tengelytől balra** rajzolod. Mellette a forgatás 3D előnézetét látod. Azonnal mutatja, hogyan fog kinézni a test. Egérrel forgathatod, eltolhatod és nagyíthatod; a jobb felső sarkában lévő kis gomb vagy egy dupla kattintás visszaállítja az első nézetet. A körvonalnak zártnak kell lennie, vagy egy nyitott vonalat vonalként építesz meg, lásd lent. A végén kattints a {{ui:sketch.finishRevolve}} gombra. A terv többi teste elölnézetben látszik, ugyanabban a nézetben, mint a profil, a tengellyel középen: rajzold a profilt melléjük vagy föléjük. A test ott áll, ahová rajzoltad, és a vázlat közepén átmenő vízszintes vonal a talaj: a fölötte rajzolt profil magasabban álló testet ad, a legalsó pontja pedig a test talpa. Nagyobb sugárhoz told a profilt távolabb a tengelytől, ha kell, a tárgyasztal szélén túlra is: a tárgyasztal együtt nő a vázlattal, a rácsa elengedéskor követi, a mínusz gomb pedig addig kicsinyít, amíg minden belefér.
 
-A forgatott test pontos test, mint a kihúzott: fogadja az élletörést és a lekerekítést, és kiüregelheted, egy pohárhoz vagy vázához. Egy régebbi layerlinggel forgatott test háló; nyisd meg a {{ui:inspector.editSketch}} gombbal, és fejezd be újra, hogy pontos legyen. Egy tengelyen átnyúló profil nem építhető fel pontosan, és háló lesz belőle, mint korábban. Ha egy forgatott testet a 3D-szerkesztőben körben vagy magasságban átméretezel, a vázlata átveszi az új méretet: a profil a tengelyre merőlegesen és a talpától felfelé magasságban méreteződik, így a test akkora marad, amekkorára tetted, amikor újra szerkeszted a vázlatot. Az olyan átméretezés, amelyet a profil nem tud követni, például az ovális, a testet változatlanul hagyja, és egy üzenet jelzi ezt.
+A forgatott test pontos test, mint a kihúzott: fogadja az élletörést és a lekerekítést, és kiüregelheted, egy pohárhoz vagy vázához. Egy régebbi layerlinggel forgatott test háló; nyisd meg a {{ui:inspector.editSketch}} gombbal, és fejezd be újra, hogy pontos legyen. Egy tengelyen átnyúló profil nem építhető fel pontosan, és háló lesz belőle, mint korábban. Ha egy forgatott testet a 3D-szerkesztőben körben vagy magasságban átméretezel, a vázlata átveszi az új méretet: a profil a tengelyre merőlegesen és a talpától felfelé magasságban méreteződik, így a test akkora marad, amekkorára tetted, amikor újra szerkeszted a vázlatot. Az olyan átméretezés, amelyet a profil nem tud követni, például az ovális, elvész, amikor befejezed a vázlatot; megnyitáskor egy üzenet jelzi ezt.
 
 **Simább kerek felületek: {{ui:prop.revolveSmoothness}}.** A pontos forgástestet a nézethez, az exporthoz és a nyomtatáshoz kis sík lapokra bontja a program, és egy nagy cserépen ezek látszhatnak a nyomaton. Jelöld ki a testet, és a tulajdonságpanelen állítsd a {{ui:prop.revolveSmoothness}} értékét {{ui:prop.revolveSmoothnessFine}} vagy {{ui:prop.revolveSmoothnessExtraFine}} fokozatra: a kerek felületek finomabban oszlanak fel, több háromszög és lassabb terv árán. Csavarvonalnál vagy hálós forgatásnál erre a {{ui:prop.sides}} szolgál.
 
@@ -392,7 +392,7 @@ Fa egy ház mellett, alak egy zsúfolt háttér előtt – ahol semmilyen szín 
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | rajzolás közben: a vonal 15°-os lépésekben illeszkedik; húzás közben: a mozgás egy tengelyen marad |
 | [[X]], [[Y]] | rajzolás vagy húzás közben: a vonal vagy a mozgás azon a tengelyen marad; ugyanaz a billentyű újra felold |
-| egérgörgő | rajzolás vagy húzás közben: kicsit hosszabb vagy rövidebb; nyomva tartott [[Z]] mellett: nagyítás |
+| egérgörgő | rajzolás közben: nagyítás, nyomva tartott [[Z]] mellett kicsit hosszabb vagy rövidebb; húzás közben: kicsit hosszabb vagy rövidebb, nyomva tartott [[Z]] mellett nagyítás |
 | [[Alt]] | pont lerakásakor vagy húzásakor: csak a rácsra, sarkokhoz és felezőpontokhoz igazítás nélkül; a {{ui:sketch.select}} eszközzel: pontra kattintás vált a sarok és a simított pont között, fogantyú húzása szétválasztja a fogantyúkat, vonal húzása görbévé hajlítja, több részből álló kijelölés húzása másolatot húz |
 | számjegy, [[<]], [[Tab]], [[Enter]] | rajzolás közben: a következő vonal hosszának és szögének begépelése és letétele |
 | [[1]]–[[5]] | amikor nem rajzolsz: {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} vagy {{ui:sketch.freehand}} választása; {{ui:sketch.select}} eszközzel és kijelöléssel az [[1]]–[[3]] egyenessé/sarokká, görbévé vagy simává tesz |

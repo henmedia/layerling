@@ -1,10 +1,12 @@
+import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { beforeAll, describe, expect, it } from "vitest";
 import manifoldModule from "manifold-3d";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
-import { archPartNaturalSize } from "@/lib/archPartShape";
+import { archPartIndexedBody, archPartNaturalSize } from "@/lib/archPartShape";
 import { MODELS } from "@/lib/archParts/engine";
 import { buildGroupDisplayMesh, buildGroupedShapeFromSelection, manifoldMeshToPositions, shapeToManifoldSolid } from "@/lib/editorBooleans";
-import { meshForShape } from "@/lib/editorMeshCore";
+import { meshForShape, setManifoldAssetBase } from "@/lib/editorMeshCore";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import type { ManifoldSolid } from "@/lib/editorMeshCore";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -29,6 +31,8 @@ beforeAll(async () => {
   manifold = await manifoldModule();
   manifold.setup();
   rememberManifoldRuntime(manifold);
+  // A group with a hole asks for the kernel by address.
+  setManifoldAssetBase(pathToFileURL(path.resolve("node_modules/manifold-3d") + path.sep).href);
 });
 
 type Vec = [number, number, number];
@@ -160,5 +164,55 @@ describe("a building part joined with other parts (#2899)", () => {
         new Set(created).forEach((solid) => solid.delete());
       }
     }
+  });
+
+  it("groups two gable dormers, their roof and the holes under them without a dent in a gable", async () => {
+    // Pieces turned to the roof's pitch before they were joined left needles between them; read in again, one of them
+    // folded over and took a corner of the gable with it, up to 1.5 mm deep.
+    const fields = { archPartModel: "satteldachgaube", archPartScale: 60, archPartRoofAngle: 45, archPartPotUpright: true };
+    const parts = [-22, 22].flatMap((x) => [
+      { ...dormer, ...archPartNaturalSize(fields), ...fields, id: `dormer${x}`, x, z: 20.4626, elevation: 62.8259, rotation: 0, rotationX: 45, rotationZ: 0 },
+      { id: `hole${x}`, name: "Box", kind: "box", color: "#ff0000", hole: true, x: x + 0.151, z: 13.1562, elevation: 47.8609, size: 14, width: 14, depth: 14, height: 16, rotation: 0, rotationX: 45 },
+    ] as WorkplaneShape[]);
+    const house = { ...roof, x: 0, z: -1.3762, elevation: 50, width: 90, size: 90, depth: 62, height: 31, rotationX: 0, sides: 3 } as WorkplaneShape;
+    const built = await buildGroupedShapeFromSelection([...parts, house], 250000);
+    expect(built.group).toBeTruthy();
+    expect(farthestFromSurface(drawnSurface([built.group!]), drawnSurface([...parts, house]))).toBeLessThan(0.01);
+  });
+
+  // The sizes and pitches people build with: which needles a join leaves depends on them.
+  const roofParts = MODELS.filter((model) => model.mount === "roof").map((model) => model.id);
+  it.each(roofParts)("reads %s in again without losing a corner, at every scale and pitch", (model) => {
+    for (const archPartScale of [45, 60, 87, 160]) {
+      for (const archPartRoofAngle of [30, 38, 45, 52]) {
+        const fields = { archPartModel: model, archPartScale, archPartRoofAngle, archPartPotUpright: true };
+        const body = archPartIndexedBody({ ...fields, ...archPartNaturalSize(fields) })!;
+        let volume = 0;
+        for (let i = 0; i < body.corners.length; i += 3) {
+          const [a, b, c] = [0, 1, 2].map((k) => corner(body.points, body.corners[i + k] * 3));
+          volume += (a[0] * (b[1] * c[2] - b[2] * c[1]) + a[1] * (b[2] * c[0] - b[0] * c[2]) + a[2] * (b[0] * c[1] - b[1] * c[0])) / 6;
+        }
+        const solid = manifold.Manifold.ofMesh(new manifold.Mesh({ numProp: 3, vertProperties: body.points, triVerts: body.corners }));
+        try {
+          expect(solid.status()).toBe("NoError");
+          expect(Math.abs(solid.volume() - volume), JSON.stringify(fields)).toBeLessThan(0.02);
+        } finally {
+          solid.delete();
+        }
+      }
+    }
+  });
+
+  // A body that reads in again unchanged stays as it was before the dent was mended, triangle for triangle: a saved
+  // design keeps the numbers of the edges treated on it. The figures are those of version 1.211.0.
+  it.each([
+    ["satteldachgaube", 42, 532, 297733654],
+    ["rundgaube", 42, 1778, 2122144596],
+    ["cottage_reetgaube_eyebrow", 45, 1938, 262373513],
+    ["schleppgaube", 30, 480, 170225266],
+  ])("keeps the released mesh of a sound %s at %i degrees", (archPartModel, archPartRoofAngle, triangles, order) => {
+    const fields = { archPartModel, archPartRoofAngle, archPartPotUpright: true };
+    const { corners } = archPartIndexedBody({ ...fields, ...archPartNaturalSize(fields) })!;
+    expect([corners.length / 3, corners.reduce((hash, value) => (Math.imul(hash, 31) + value) | 0, 7)]).toEqual([triangles, order]);
   });
 });

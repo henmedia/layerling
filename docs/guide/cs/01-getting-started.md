@@ -82,7 +82,7 @@ Název projektu ({{ui:confirm.projectName}}) je úplně nahoře. Klikněte na n�
 
 ### Jednotka a měřítko
 
-Přepínač **mm | in** vedle {{ui:inspector.snapGrid}} mění jednotku, mřížku desky a krok přichytávání pro tento projekt. Pokud projekt obsahuje stavebnicové kostky nebo používá jednotku **stud**, objeví se vedle nich třetí tlačítko **stud**. Tlačítko právě používané jednotky zobrazuje měřítko zvolené v nastavení (cm, m nebo ft místo mm nebo in) a jeho popisek uvádí celé měřítko, například 1:10 (centimetry).
+Přepínač **mm | in** vedle {{ui:inspector.snapGrid}} mění jednotku, mřížku desky a krok přichytávání pro tento projekt. Pokud projekt obsahuje stavebnicové kostky nebo používá jednotku **stud**, objeví se vedle nich třetí tlačítko {{icon:BrickUnitIcon}}. Tlačítko právě používané jednotky zobrazuje měřítko zvolené v nastavení (cm, m nebo ft místo mm nebo in) a jeho popisek uvádí celé měřítko, například 1:10 (centimetry).
 
 ### Zápatí
 

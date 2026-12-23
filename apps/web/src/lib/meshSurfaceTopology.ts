@@ -66,6 +66,8 @@ export type MeshTopology = {
   chainPoints: Map<number, V3[]>;
   /** Chains along which their two surfaces touch (a fillet's edge): their points are the mesh's own. */
   tangentChains: Set<number>;
+  /** A ring's point was set onto the cut on the far side of its axis: `ownSide` sets it onto its own side's. */
+  farSide: boolean;
 };
 
 const SPAN_LIMIT = (200 * Math.PI) / 180;
@@ -98,7 +100,18 @@ function cutPlane(origin: V3, axis: V3, theta: number): PlaneSurface {
 /** Extra cuts round a region's axis, by angle (in the frame `perpendicularFrame(axis)` gives), to break up holes. */
 export type ForcedCuts = Map<number, number[]>;
 
-export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Map()): MeshTopology | null {
+export type TopologyOptions = {
+  /** A ring's corners each on the cut of their own side of the axis (see MeshTopology.farSide). */
+  ownSide?: boolean;
+  /** Whether the caller's time is up: asked on the way, and then there is no topology. */
+  overdue?: () => boolean;
+};
+
+export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Map(), options: TopologyOptions = {}): MeshTopology | null {
+  const { ownSide = false, overdue } = options;
+  /** Asked at every step of a loop over triangles, the clock is looked at every 256th time. */
+  let asked = 0;
+  const late = () => overdue !== undefined && (asked += 1) % 256 === 0 && overdue();
   const { mesh, neighbors } = seg;
   const P = mesh.points;
   const centroid = (t: number) => scale(add(add(P[mesh.triangles[t][0]], P[mesh.triangles[t][1]]), P[mesh.triangles[t][2]]), 1 / 3);
@@ -108,6 +121,9 @@ export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Ma
   const cuts: Cut[] = [];
   const sectorOf = new Map<number, { region: number; k: number }>();
   const sectorsOf = new Map<number, { origin: V3; axis: V3; start: number; bounds: number[] }>();
+  /** The rings and elbows cut along the plane the ring lies in as well: four pieces meet where the two cuts cross. */
+  const tubeCut = new Set<number>();
+  let farSide = false;
   /** The triangles in connected parts: a sector of a face, or a face, can come in several. */
   const components = (tris: number[]) => {
     const inSet = new Set(tris);
@@ -169,6 +185,7 @@ export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Ma
     return id;
   };
   for (const region of seg.regions) {
+    if (region.triangles.length > 256 ? overdue?.() : late()) return null;
     const s = region.surface;
     const rot = axisOf(s);
     if (rot) {
@@ -224,6 +241,7 @@ export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Ma
             const plane: PlaneSurface = { kind: "plane", normal: s.axis, offset: dot(s.axis, s.center) };
             const upper = components(above).map(add1), lower = components(below).map(add1);
             for (const a of upper) for (const b of lower) cuts.push({ a, b, plane });
+            tubeCut.add(region.id);
             return;
           }
         }
@@ -276,6 +294,11 @@ export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Ma
    */
   const cutOf = (a: number, b: number, near: V3) => {
     const candidates: PlaneSurface[] = cuts.filter((c) => (c.a === a && c.b === b) || (c.a === b && c.b === a)).map((c) => c.plane);
+    // A ring's two cuts lie nearly in one plane, each on its own side of the axis, and the mesh's edge jumps back and
+    // forth across them by more than the hair they differ. By the distance alone the corner where the cut crosses the
+    // ring's own plane can come onto the far side's cut, off the edge that ends there, and the ring does not close.
+    // (normal x axis: the way a cut's half runs from the axis.)
+    const far = new Set<PlaneSurface>();
     const sa = sectorOf.get(a), sb = sectorOf.get(b);
     if (sa && sb && sa.region === sb.region) {
       const info = sectorsOf.get(sa.region)!;
@@ -283,6 +306,8 @@ export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Ma
       // The cut at the start of a sector lies between it and the sector before.
       if ((sa.k + 1) % n === sb.k) candidates.push(cutPlane(info.origin, info.axis, info.start + info.bounds[sb.k]));
       if ((sb.k + 1) % n === sa.k) candidates.push(cutPlane(info.origin, info.axis, info.start + info.bounds[sa.k]));
+      if (tubeCut.has(sa.region)) for (const plane of candidates) if (dot(cross(plane.normal, info.axis), sub(near, info.origin)) < 0) far.add(plane);
+      if (ownSide && far.size < candidates.length) candidates.splice(0, candidates.length, ...candidates.filter((plane) => !far.has(plane)));
     }
     let best: PlaneSurface | undefined;
     let bestDistance = Infinity;
@@ -291,6 +316,7 @@ export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Ma
       const d = Math.abs(surfaceDistance(plane, near));
       if (d < bestDistance) { bestDistance = d; best = plane; }
     }
+    if (best && far.has(best)) farSide = true;
     return best;
   };
 
@@ -299,6 +325,7 @@ export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Ma
   const halvesOf = new Map<number, Half[]>(); // by piece
   const outgoing = new Map<string, Half[]>(); // piece:from
   for (let t = 0; t < mesh.triangles.length; t += 1) {
+    if (late()) return null;
     const p = pieceOfTriangle[t];
     for (let k = 0; k < 3; k += 1) {
       const o = neighbors[t * 3 + k];
@@ -334,6 +361,7 @@ export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Ma
   for (const [p, halves] of halvesOf) {
     for (const start of halves) {
       if (start.used) continue;
+      if (late()) return null;
       const loop: Half[] = [];
       let h: Half | null = start;
       while (h && !h.used) {
@@ -350,12 +378,13 @@ export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Ma
   // 3. Corners: points round which three or more pieces meet.
   const piecesAt = new Map<number, Set<number>>();
   const trianglesAt = new Map<number, number[]>();
-  mesh.triangles.forEach((tri, t) => {
-    for (const v of tri) {
+  for (let t = 0; t < mesh.triangles.length; t += 1) {
+    if (late()) return null;
+    for (const v of mesh.triangles[t]) {
       (piecesAt.get(v) ?? piecesAt.set(v, new Set()).get(v)!).add(pieceOfTriangle[t]);
       (trianglesAt.get(v) ?? trianglesAt.set(v, []).get(v)!).push(t);
     }
-  });
+  }
   /**
    * The apex of a cone that comes to a point (a drill tip), where only the two halves of its side meet: a corner all
    * the same, or the two cuts from the rim up to it ran into one chain from rim to rim, made a line straight across
@@ -376,6 +405,7 @@ export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Ma
   const chainByKey = new Map<string, number>();
   const loops: Loop[] = [];
   for (const raw of rawLoops) {
+    if (late()) return null;
     const { piece, halves } = raw;
     // Rotate so the loop starts at a corner or a change of neighbour.
     let startAt = halves.findIndex((h, i) => isCorner(h.from) || halves[(i - 1 + halves.length) % halves.length].other !== h.other);
@@ -436,6 +466,7 @@ export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Ma
   // The pieces' own surfaces, looked up once each instead of through every piece for each corner.
   const pieceSurfaces = new Set(pieces.map((piece) => piece.surface));
   for (const chain of chains) {
+    if (late()) return null;
     if (chain.closed) continue;
     for (const v of [chain.vertices[0], chain.vertices[chain.vertices.length - 1]]) {
       if (corners.has(v)) continue;
@@ -459,6 +490,7 @@ export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Ma
     return worst;
   }
   for (const chain of chains) {
+    if (chain.vertices.length > 256 ? overdue?.() : late()) return null;
     const a = pieces[chain.left], b = pieces[chain.right];
     const onto: AnalyticSurface[] = a.facet || b.facet ? [] : a.region === b.region ? (chain.cut ? [a.surface, chain.cut] : [a.surface]) : [a.surface, b.surface];
     const middle = P[chain.vertices[Math.floor(chain.vertices.length / 2)]];
@@ -474,7 +506,7 @@ export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Ma
     if (tangent) tangentChains.add(chain.id);
     chainPoints.set(chain.id, pts);
   }
-  return { pieces, pieceOfTriangle, chains, loops, corners, chainPoints, tangentChains };
+  return { pieces, pieceOfTriangle, chains, loops, corners, chainPoints, tangentChains, farSide };
 }
 
 /** The chain's points in the order that is the same from either side: starting at the lower end, or for a closed one at its lowest point going towards the lower neighbour. */
@@ -527,10 +559,16 @@ function touchingCurve(a: AnalyticSurface, b: AnalyticSurface, p: V3): AnalyticS
   for (const [round, other] of [[a, b], [b, a]] as const) {
     const ax = ownAxis(round);
     if (!ax) continue;
+    // A cylinder and a plane square to it cross in a circle and never touch: that is the very pair given back below.
+    // With p on the axis (the tip of a cone standing on a plane or on another tip) the cylinder has no radius and no
+    // normal there to tell, the pair looked as if it touched, and was replaced by itself without end.
+    if (round.kind === "cylinder" && other.kind === "plane") continue;
     if (!turnsAbout(other, ax.origin, ax.axis)) continue;
     const d = sub(p, ax.origin);
     const h = dot(d, ax.axis);
     const rho = norm(sub(d, scale(ax.axis, h)));
+    // On the axis itself there is no circle to touch along (tipUnder below).
+    if (rho <= ON_AXIS) continue;
     return [
       { kind: "cylinder", origin: ax.origin, axis: ax.axis, radius: rho },
       { kind: "plane", normal: ax.axis, offset: dot(ax.axis, add(ax.origin, scale(ax.axis, h))) },
@@ -557,7 +595,27 @@ function touchingSlide(a: AnalyticSurface, b: AnalyticSurface) {
   return cyl.radius * Math.sin((8 * Math.PI) / 180);
 }
 
+/** So near the axis a cone has no side to stand on, and no normal of its own. */
+const ON_AXIS = 1e-12;
+
+/**
+ * For a point on a cone's own axis: the cone's tip, when every surface passes through it. A step along the normal leads
+ * nowhere from there, and a point 0.0015 mm above a tip that stands on a plane was left at that height.
+ */
+function tipUnder(p: V3, surfaces: AnalyticSurface[], tolerance: number, maxMove: number): V3 | null {
+  if (onAll(p, surfaces, tolerance * 0.02)) return null;
+  for (const s of surfaces) {
+    if (s.kind !== "cone") continue;
+    const d = sub(p, s.apex);
+    if (norm(d) > maxMove || norm(sub(d, scale(s.axis, dot(d, s.axis)))) > ON_AXIS) continue;
+    if (onAll(s.apex, surfaces, tolerance)) return [s.apex[0], s.apex[1], s.apex[2]];
+  }
+  return null;
+}
+
 export function solveOnto(p: V3, given: AnalyticSurface[], tolerance: number, maxMove = tolerance * 20 + 1e-6): V3 | null {
+  const tip = tipUnder(p, given, tolerance, maxMove);
+  if (tip) return tip;
   // Touching pairs are replaced by the curve they touch along, where it is known.
   let allSurfaces = given;
   for (let i = 0; i < allSurfaces.length; i += 1) for (let j = i + 1; j < allSurfaces.length; j += 1) {

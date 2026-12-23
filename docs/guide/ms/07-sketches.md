@@ -27,16 +27,16 @@ Reben dalam mod lakaran dibahagikan kepada beberapa bahagian. Di bawah, setiap a
 Klik titik satu demi satu.
 Tahan [[Shift]] untuk menjajarkan garis baharu dalam langkah 15°, termasuk mendatar dan menegak.
 Ketikan pada [[X]] atau [[Y]] pula mengekalkan garisan tepat mendatar atau menegak sehingga anda mengklik; garisan putus-putus dan nota di bahagian atas menunjukkannya, dan kekunci yang sama sekali lagi melepaskannya.
-Putar roda tetikus untuk menjadikan garisan sedikit lebih panjang atau pendek: 0.01 mm setiap takuk, 0.1 mm dengan [[Shift]]. Tahan [[Z]] semasa memutarnya untuk mengezum sebaliknya.
+Roda tetikus mengezum semasa anda melukis. Tahan [[Z]] semasa memutarnya untuk menjadikan garisan sedikit lebih panjang atau pendek sebaliknya: 0.01 mm setiap takuk, 0.1 mm jika [[Shift]] ditahan juga.
 => Panjang dan sudut garis baharu ditunjukkan pada penunjuk.
 Untuk menaip panjang yang dikehendaki, lihat [Garis mengikut nombor](#lines-by-numbers).
-> Setiap titik yang anda klik mendarat pada grid jajar yang ditetapkan di bawah {{ui:inspector.snapGrid}}. Apabila [[Shift]] ditahan, langkah 15° diutamakan: panjangnya masih mengikut langkah grid, tetapi hujungnya boleh berada di antara garis grid.
+> Titik yang anda klik mendarat pada grid jajar yang ditetapkan di bawah {{ui:inspector.snapGrid}}, kecuali jika ia melekap pada bucu atau titik tengah yang berdekatan. Apabila [[Shift]] ditahan, langkah 15° diutamakan: panjangnya masih mengikut langkah grid, tetapi hujungnya boleh berada di antara garis grid.
 :::
 
 ::: icon=arc {{ui:sketch.arc}} | [[2]]
 Klik kedua-dua hujung lengkok.
 Klik titik ketiga yang dilalui lengkok.
-=> Sebelum klik ketiga itu, pratonton mengikut penunjuk dan mesej menyatakan jejarinya.
+=> Sebelum klik ketiga itu, pratonton mengikut penunjuk; selepasnya, mesej menyatakan jejarinya.
 => Hujung yang diklik pada titik sedia ada menyambung dengannya, jadi lengkok boleh menutup garis luar.
 [[Esc]] menggugurkan titik yang telah diklik; [[Esc]] kedua kembali ke {{ui:sketch.select}}.
 > Setelah dilukis, lengkok ialah geometri biasa yang terdiri daripada titik dan lengkung: alih, potong atau padamkannya seperti garis lain.
@@ -134,7 +134,7 @@ Putar roda tetikus semasa memegang pemegang untuk menjadikan pilihan satu langka
 ::: Bar di atas lakaran
 {{ui:sketch.keepProportions}} mengekalkan nisbah tanpa [[Shift]]: bucu dan sisi kemudian meregang kedua-dua arah secara sama, dan lebar atau tinggi yang ditaip turut mengubah satu lagi.
 => layerling mengingati suis tersebut.
-Medan X dan Y menunjukkan di mana titik tengah pilihan berada, dalam mm dari titik asal lakaran. Taip satu nilai untuk mengalihkannya ke situ, misalnya untuk lubang yang tepat 12 mm dari tengah. Y mengira ke atas, seperti dalam editor 3D.
+Medan X dan Y menunjukkan di mana titik tengah pilihan berada, dalam unit ruang kerja, dari titik asal lakaran. Taip satu nilai untuk mengalihkannya ke situ, misalnya untuk lubang yang tepat 12 mm dari tengah. Y mengira ke atas, seperti dalam editor 3D.
 Apabila dua atau lebih garis luar dipilih, bar menjajarkannya: kiri, tengah atau kanan, dan atas, tengah atau bawah, pada bingkai di sekeliling kesemuanya.
 => Setiap garis luar bergerak secara keseluruhan dan mengekalkan bentuknya; apabila dijajarkan di tengah kedua-dua arah, dua bulatan menjadi satu gelang.
 :::
@@ -200,7 +200,7 @@ Seret pin untuk mengalihkannya; klik pada pin melipat kad itu.
 Sorot dengan butang tengah tetikus, atau dengan [[Shift]] atau [[Ctrl]] bersama butang kanan tetikus, seperti dalam editor 3D. Menyeret dengan butang kiri sambil menahan [[Ctrl]] juga menyorot paparan.
 Tanpa butang tengah tetikus, misalnya pada pad sentuh komputer riba, {{ui:camera.showScrollbars}} dalam {{ui:camera.controls}} memberikan lakaran dua bar skrol yang sama seperti editor 3D: satu di sepanjang bahagian bawah, satu di tepi kanan.
 Apabila tiada apa-apa dipilih, [[Ctrl]] bersama kekunci anak panah turut menggesernya: sepersepuluh paparan setiap tekanan, separuh dengan [[Shift]] juga; lakaran bergerak ke arah yang ditunjukkan.
-[[Home]] memuatkan keseluruhan lakaran dalam paparan, [[F]] mengezum ke pilihan (jika tiada apa-apa dipilih, ke keseluruhan lakaran), dan [[+]] serta [[−]] mengezum masuk dan keluar, seperti dalam editor 3D.
+[[Home]] menunjukkan semula keseluruhan satah kerja, [[F]] mengezum ke pilihan (jika tiada apa-apa dipilih, ia melakukan perkara yang sama seperti [[Home]]), dan [[+]] serta [[−]] mengezum masuk dan keluar, seperti dalam editor 3D.
 Apabila tiada apa-apa dipilih, klik dua kali pada tempat kosong untuk menggesernya ke tengah paparan.
 > {{ui:workspace.doubleClickCentersView}} dalam tetapan mematikan klik dua kali tersebut.
 :::
@@ -208,14 +208,14 @@ Apabila tiada apa-apa dipilih, klik dua kali pada tempat kosong untuk menggesern
 ::: Dimensi
 Klik garis atau titik.
 => Lakaran menunjukkan panjang garis, atau bagi titik, panjang garis-garis yang bertemu di situ.
-{{ui:sketch.showMeasurements}} dalam bar paparan di sebelah kiri menyembunyikan dan memaparkan dimensi ini apabila ia menghalang, contohnya semasa membentuk lengkung. Apabila penunjuk berada di atas titik, label kecil di sebelahnya menunjukkan X dan Y titik itu, dalam mm dari titik asal lakaran, dan mengikut titik semasa ia diseret; butang tersebut turut menyembunyikan label ini.
+{{ui:sketch.showMeasurements}} dalam bar paparan di sebelah kiri menyembunyikan dan memaparkan dimensi ini apabila ia menghalang, contohnya semasa membentuk lengkung. Apabila penunjuk berada di atas titik, label kecil di sebelahnya menunjukkan X dan Y titik itu, dalam unit ruang kerja, dari titik asal lakaran, dan mengikut titik semasa ia diseret; butang tersebut turut menyembunyikan label ini.
 {{ui:camera.tapeTools}} dalam bar paparan di sebelah kiri mengukur jarak antara dua titik; ia tetap berfungsi walaupun dimensi disembunyikan.
 :::
 
 ![Garis luar berbentuk L. Pada titik bucu yang dipilih di sebelah kiri atas, panjang kedua-dua garis ditunjukkan dalam milimeter, dan sudut antara kedua-duanya dalam darjah.](shot:sketch-outline)
 
 ::: Menaip panjang
-Klik pil dimensi bagi garis lurus dan taip panjangnya dalam milimeter.
+Klik pil dimensi bagi garis lurus dan taip panjangnya.
 [[Enter]] menerapkannya, [[Esc]] membatalkannya.
 => Garis mengekalkan arahnya, titik permulaannya kekal di tempatnya, dan garis di hujung satu lagi mengikutinya. Jika titik hujung dipilih, titik itu yang bergerak.
 [[Alt]]+[[Enter]] sebaliknya memanjangkan garis ke kedua-dua sisi mengelilingi titik tengahnya.
@@ -224,9 +224,9 @@ Klik pil dimensi bagi garis lurus dan taip panjangnya dalam milimeter.
 
 ## Garis mengikut nombor
 
-Setelah anda menetapkan titik pertama dengan {{ui:sketch.line}} atau {{ui:sketch.smooth}}, taip sahaja satu nombor: dua medan dibuka di sebelah garis, {{ui:sketch.typedLength}} dalam milimeter dan {{ui:sketch.typedAngle}} dalam darjah. [[<]] atau [[Tab]] berpindah ke sudut, jadi "50<30" menghasilkan garis sepanjang 50 mm pada 30°, seperti dalam AutoCAD. [[Enter]] menetapkan titik tersebut, dan anda boleh terus menaip garis seterusnya; [[Esc]] menutup medan tanpa menamatkan rantaian garis.
+Setelah anda menetapkan titik pertama dengan {{ui:sketch.line}} atau {{ui:sketch.smooth}}, taip sahaja satu nombor: dua medan dibuka di sebelah garis, {{ui:sketch.typedLength}} dalam unit ruang kerja dan {{ui:sketch.typedAngle}} dalam darjah. [[<]] atau [[Tab]] berpindah ke sudut, jadi "50<30" menghasilkan garis sepanjang 50 mm pada 30°, seperti dalam AutoCAD. [[Enter]] menetapkan titik tersebut, dan anda boleh terus menaip garis seterusnya; [[Esc]] menutup medan tanpa menamatkan rantaian garis.
 
-Sudut mengira melawan arah jam dari kanan: 0° ke kanan, 90° ke atas, 180° ke kiri, 270° ke bawah. Biarkan ia kosong dan garis akan mengikut penunjuk, jadi anda hanya memberikan panjang dan menunjukkan arah dengan tetikus. Hasil tambah seperti "40+12.5" berfungsi dalam kedua-dua medan. Jika titik akan mendarat di luar plat, medan itu menyatakannya dan menunggu nilai lain.
+Sudut mengira melawan arah jam dari kanan: 0° ke kanan, 90° ke atas, 180° ke kiri, 270° ke bawah. Biarkan ia kosong dan garis akan mengikut penunjuk, jadi anda hanya memberikan panjang dan menunjukkan arah dengan tetikus. Hasil tambah seperti "40+12.5" berfungsi dalam kedua-dua medan. Jika titik akan mendarat terlalu jauh di luar plat, medan itu menyatakannya dan menunggu nilai lain.
 
 ## Melengkungkan sisi lurus
 
@@ -238,9 +238,9 @@ Dengan {{ui:sketch.select}}, [[Alt]] dan klik pada titik menukar sudut menjadi t
 
 Dengan {{ui:sketch.select}}, tahan [[Alt]] dan seret di mana-mana sepanjang garisan untuk membengkokkan sisi lurus terus menjadi lengkung atau membentuk semula lengkung dengan pratonton langsung; titik hujung kekal di tempatnya dan pemegang dilaraskan secara automatik (titik licin mengekalkan pemegang bertentangan sebaris). Melepaskan menyimpan sebagai satu langkah buat asal, [[Esc]] membatalkan, dan seretan biasa masih menggerakkan garisan.
 
-Nilai boleh ditaip juga. Titik yang dipilih menunjukkan {{ui:sketch.selectionX}} dan {{ui:sketch.selectionY}} pada bar: kedudukannya dalam mm dari titik asal lakaran, dengan Y mengira ke atas. Klik satu pemegang dan bar menunjukkan {{ui:sketch.handleX}} dan {{ui:sketch.handleY}} pula: kedudukan pemegang dari titiknya sendiri. Pada titik licin, pemegang bertentangan ikut berpusing. Berikan pemegang padanan di sebelah satu lagi nilai Y yang sama dan nilai X dengan tanda bertentangan, dan lengkung terhasil terpantul dengan tepat; {{ui:sketch.mirror}} memantulkan seluruh separuh sekaligus.
+Nilai boleh ditaip juga. Titik yang dipilih menunjukkan {{ui:sketch.selectionX}} dan {{ui:sketch.selectionY}} pada bar: kedudukannya dalam unit ruang kerja, dari titik asal lakaran, dengan Y mengira ke atas. Klik satu pemegang dan bar menunjukkan {{ui:sketch.handleX}} dan {{ui:sketch.handleY}} pula: kedudukan pemegang dari titiknya sendiri. Pada titik licin, pemegang bertentangan ikut berpusing. Berikan pemegang padanan di sebelah satu lagi nilai Y yang sama dan nilai X dengan tanda bertentangan, dan lengkung terhasil terpantul dengan tepat; {{ui:sketch.mirror}} memantulkan seluruh separuh sekaligus.
 
-Untuk menjajarkan dua garis lurus, pilih garis yang patut diputar dan klik {{ui:sketch.makeParallel}} atau {{ui:sketch.makePerpendicular}} pada bar, kemudian klik garis yang satu lagi. Garis yang dipilih berputar mengelilingi salah satu hujungnya sehingga ia selari atau bersudut tegak dengan garis yang satu lagi, walau apa pun sudutnya, dan mengekalkan panjangnya; garis yang satu lagi kekal di tempatnya. Pada sisi lurus garis luar tertutup, keseluruhan bentuk berputar mengelilingi hujung itu supaya bentuknya kekal utuh. Apabila kedua-dua garis bertemu pada satu bucu, ia berputar mengelilingi bucu itu. Ia adalah langkah sekali sahaja: tiada apa yang kekal berpaut, jadi mana-mana garis boleh dialihkan selepas itu.
+Untuk menjajarkan dua garis lurus, pilih garis yang patut diputar dan klik {{ui:sketch.makeParallel}} atau {{ui:sketch.makePerpendicular}} pada bar, kemudian klik garis yang satu lagi. Garis yang dipilih berputar mengelilingi salah satu hujungnya sehingga ia selari atau bersudut tegak dengan garis yang satu lagi, walau apa pun sudutnya, dan mengekalkan panjangnya; garis yang satu lagi kekal di tempatnya. Pada sisi lurus garis luar tertutup, keseluruhan bentuk berputar mengelilingi hujung itu supaya bentuknya kekal utuh, kecuali jika garis yang satu lagi ialah sisi bentuk yang sama: dalam kes itu, hanya sisi yang dipilih berputar. Apabila kedua-dua garis bertemu pada satu bucu, ia berputar mengelilingi bucu itu. Ia adalah langkah sekali sahaja: tiada apa yang kekal berpaut, jadi mana-mana garis boleh dialihkan selepas itu.
 
 ![Sisi bawah garis luar berbentuk L dibengkokkan menjadi lengkung, dengan kedua-dua pemegangnya di hujung.](shot:sketch-curve)
 
@@ -273,7 +273,7 @@ Garisan binaan membantu anda meletakkan titik tanpa menjadi sebahagian daripada 
 - Hidupkan {{ui:sketch.construction}} ([[6]]) dalam kumpulan {{ui:sketch.group.draw}}. Garisan baharu, termasuk yang ditaip mengikut ukuran, kemudiannya menjadi garisan binaan. Butang tersebut bertukar kembali kepada garisan biasa.
 - Garisan yang telah anda lukis menjadi garisan binaan apabila anda mengkliknya dan memilih {{ui:sketch.makeConstruction}}. {{ui:sketch.makeSolid}} menjadikannya garisan biasa semula. Ini juga berfungsi untuk beberapa garis yang dipilih atau keseluruhan bentuk yang dipilih (seret bingkai atau tekan [[Ctrl]]+[[A]]): satu klik menukar semua garis yang dipilih dalam satu langkah buat asal.
 - Titik baharu melekap pada tempat garisan binaan bersilang dengan garisan lain, gegelang biru menunjukkannya, dan pada hujung garisan binaan. Begitulah cara anda meletakkan bucu pada bahagian tengah, pada jarak tetap dari tepi atau pada persilangan, tanpa perlu mengira.
-- Titik baharu juga melekap pada bahagian tengah setiap garisan lurus dalam lakaran, pada pusat setiap bulatan dan bucu bulat, serta pada bahagian tengah sisi jasad yang ditunjukkan di bawahnya. Titik yang sedang diseret mengabaikan bahagian tengah garisannya sendiri.
+- Titik baharu juga melekap pada bahagian tengah setiap garisan lurus dalam lakaran, pada pusat setiap bulatan dan bucu bulat, serta pada bahagian tengah sisi kotak yang ditunjukkan di bawahnya. Titik yang sedang diseret mengabaikan bahagian tengah garisannya sendiri.
 - Pilihan yang anda seret melekap dengan bahagian tengahnya serta titik-titiknya sendiri: ia mendarat pada hujung, bucu dan bahagian tengah garisan lain, pada pusat bulatan dan garis luar tertutup lain, tempat garisan binaan bersilang dan pada bucu jasad di bawahnya; gegelang biru menunjukkan lokasinya. Bentuk yang diletakkan atau diseret masuk daripada {{ui:sketch.addShape}} juga mendarat dengan bahagian tengahnya pada titik-titik ini. Tahan [[Alt]] untuk kekal pada grid sahaja.
 - {{ui:sketch.fromMiddle}} ([[7]]) dalam kumpulan {{ui:sketch.group.draw}} melukis garisan dari bahagian tengahnya: klik bahagian tengah dahulu, kemudian hujungnya, dan garisan memanjang dengan panjang yang sama ke sebelah lagi. Bahagian tengah itu menjadi titiknya sendiri. Klik butang itu sekali lagi untuk melukis garisan biasa.
 - Garisan binaan tidak memotong garisan luar di tempat ia bersilang dengannya. Semasa memutar, ia juga boleh terletak di sebelah kanan paksi.
@@ -290,7 +290,7 @@ Butang dengan ikon lapisan dalam bar paparan mempunyai tiga keadaan: bahagian de
 
 ![Garisan luar telah menjadi jasad. Bucunya dibulatkan.](shot:sketch-result)
 
-Dengan {{ui:inspector.editSketch}} anda boleh kembali ke lakaran pada bila-bila masa untuk mengubahnya. Klik dua kali pada jasad melakukan perkara yang sama, seperti dalam Tinkercad (jasad yang dikunci kekal tertutup); {{ui:workspace.doubleClickOpensSketch}} dalam tetapan mematikannya. Jasad itu dibina semula dengan tepi baharu. Fillet dan serongnya diletakkan semula pada tepi yang terletak di tempat asalnya, selagi jasad baharu mempunyai bilangan tepi yang sama seperti yang lama: titik digerakkan, sisi dipanjangkan. Jika terdapat bucu yang lebih atau kurang, ia ditinggalkan, dan mesej menyatakan berapa banyak yang ditinggalkan; pengosongan, ofset atau muka yang dipadam sentiasa hilang. Buat Asal mengembalikan semuanya. Jasad yang anda putar atau gerakkan dalam editor 3D dibuka di tempat ia berdiri di atas plat, dipusingkan seperti yang anda lihat di sana dan pada grid plat; hanya jasad yang dicondongkan atau dicerminkan dibuka dalam bingkainya sendiri.
+Dengan {{ui:inspector.editSketch}} anda boleh kembali ke lakaran pada bila-bila masa untuk mengubahnya. Klik dua kali pada jasad melakukan perkara yang sama, seperti dalam Tinkercad (jasad yang dikunci kekal tertutup); {{ui:workspace.doubleClickOpensSketch}} dalam tetapan mematikannya. Jasad itu dibina semula dengan tepi baharu. Fillet dan serongnya diletakkan semula pada tepi yang terletak di tempat asalnya, selagi jasad baharu mempunyai bilangan tepi yang sama seperti yang lama: titik digerakkan, sisi dipanjangkan. Jika terdapat bucu yang lebih atau kurang, ia ditinggalkan, dan mesej menyatakan berapa banyak yang ditinggalkan; pengosongan, ofset atau muka yang dipadam sentiasa hilang, dan fillet serta serong pada jasad sedemikian turut hilang bersamanya. Buat Asal mengembalikan semuanya. Jasad yang anda putar atau gerakkan dalam editor 3D dibuka di tempat ia berdiri di atas plat, dipusingkan seperti yang anda lihat di sana dan pada grid plat; hanya jasad yang dicondongkan atau dicerminkan dibuka dalam bingkainya sendiri.
 
 Lakaran dengan beberapa garisan luar menghasilkan satu jasad, dan garisan luar yang bertindih bercantum di dalamnya. Untuk menjadikan setiap garisan luar berdiri sendiri, pilih jasad itu dan klik {{ui:inspector.separateParts}}: setiap garisan luar bahagian luar menjadi jasadnya sendiri, bersama lubang-lubang yang terletak di dalamnya, dan mengekalkan ketinggian, warna dan tempat jasad tersebut. Setiap bahagian mempunyai lakarannya sendiri untuk diedit, bersama garisan binaan, jadi anda boleh menaikkan atau menurunkan bahagian itu satu demi satu serta mencantumkan atau memotongnya selepas itu. Rawatan tepi menghalang perkara ini: jasad itu kemudiannya diasingkan sebagai jaringan (mesh).
 
@@ -300,7 +300,7 @@ Lakaran dengan beberapa garisan luar menghasilkan satu jasad, dan garisan luar y
 
 Semasa memutar, anda melukis separuh keratan rentas **di sebelah kiri paksi** yang ditunjukkan dalam lakaran. Di sebelahnya anda melihat pratonton 3D bagi putaran tersebut. Ia menunjukkan serta-merta rupa bentuk jasad itu nanti. Anda boleh memusing, menggeser dan mengezumnya dengan tetikus; butang kecil di penjuru kanan atasnya, atau klik dua kali padanya, mengembalikan paparan pertama. Garisan luar mestilah tertutup, atau anda membina garisan terbuka sebagai lejang, lihat di bawah. Di penghujungnya klik {{ui:sketch.finishRevolve}}. Jasad lain dalam reka bentuk ditunjukkan dari hadapan, dalam paparan yang sama seperti profil, dengan paksi berdiri di tengah-tengah: lukis profil di sebelahnya atau di atasnya. Jasad berdiri di tempat anda melukisnya, dan garisan mendatar merentasi bahagian tengah lakaran ialah tanah: profil yang dilukis di atasnya menghasilkan jasad yang berdiri lebih tinggi, dan titik terendahnya ialah tapak jasad. Untuk jejari yang lebih besar, gerakkan profil lebih jauh dari paksi, melepasi tepi plat jika perlu: plat membesar bersama lakaran, gridnya mengikut apabila anda melepaskannya, dan butang tolak mengezum keluar sehingga semuanya muat.
 
-Jasad yang diputarkan ialah jasad tepat, sama seperti yang tersemperit: ia menerima serong dan fillet, dan anda boleh mengosongkannya untuk dijadikan cawan atau pasu. Jasad yang diputarkan dengan layerling versi lebih lama ialah jaringan (mesh); buka {{ui:inspector.editSketch}} dan selesaikannya semula untuk menjadikannya tepat. Profil yang merentasi paksi tidak dapat dibina secara tepat dan menjadi jaringan, seperti sebelum ini. Jika anda menskala jasad yang diputarkan dalam editor 3D, sekelilingnya atau pada ketinggian, lakarannya mengambil saiz baharu: profil diskala merentas paksi dan pada ketinggian dari kakinya, jadi jasad kekal sebesar yang anda buat apabila anda menyunting lakaran itu lagi. Penskalaan yang tidak dapat diikuti oleh profil, contohnya yang bujur, membiarkan jasad seperti sedia ada, dan satu notis memberitahunya.
+Jasad yang diputarkan ialah jasad tepat, sama seperti yang tersemperit: ia menerima serong dan fillet, dan anda boleh mengosongkannya untuk dijadikan cawan atau pasu. Jasad yang diputarkan dengan layerling versi lebih lama ialah jaringan (mesh); buka {{ui:inspector.editSketch}} dan selesaikannya semula untuk menjadikannya tepat. Profil yang merentasi paksi tidak dapat dibina secara tepat dan menjadi jaringan, seperti sebelum ini. Jika anda menskala jasad yang diputarkan dalam editor 3D, sekelilingnya atau pada ketinggian, lakarannya mengambil saiz baharu: profil diskala merentas paksi dan pada ketinggian dari kakinya, jadi jasad kekal sebesar yang anda buat apabila anda menyunting lakaran itu lagi. Penskalaan yang tidak dapat diikuti oleh profil, contohnya yang bujur, akan hilang apabila anda menyelesaikan lakaran itu; satu notis memberitahunya semasa anda membukanya.
 
 **Permukaan bulat yang lebih licin: {{ui:prop.revolveSmoothness}}.** Jasad putaran tepat dipotong kepada faset rata kecil untuk paparan, eksport dan cetakan, dan pada pasu yang besar ia mungkin kelihatan pada cetakan. Pilih jasad tersebut dan tetapkan {{ui:prop.revolveSmoothness}} dalam panel sifat kepada {{ui:prop.revolveSmoothnessFine}} atau {{ui:prop.revolveSmoothnessExtraFine}}: permukaan bulat dipotong lebih halus, dengan pertambahan bilangan segi tiga dan reka bentuk yang lebih perlahan. Heliks atau putaran jaringan menggunakan {{ui:prop.sides}} untuk tujuan ini sebaliknya.
 
@@ -392,7 +392,7 @@ Pokok di sebelah rumah, susuk di hadapan latar belakang yang sibuk – apabila t
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | semasa melukis: lekatkan garisan dalam langkah 15°; semasa menyeret: kekalkan pergerakan pada satu paksi |
 | [[X]], [[Y]] | semasa melukis atau menyeret: kekalkan garisan atau gerakan pada paksi itu; kekunci yang sama sekali lagi melepaskannya |
-| roda tetikus | semasa melukis atau menyeret: sedikit lebih panjang atau pendek; dengan [[Z]] ditahan: zum |
+| roda tetikus | semasa melukis: zum, dengan [[Z]] ditahan sedikit lebih panjang atau pendek; semasa menyeret: sedikit lebih panjang atau pendek, dengan [[Z]] ditahan zum |
 | [[Alt]] | semasa menetapkan atau menyeret titik: pada grid sahaja, tiada pelekatan pada bucu dan titik tengah; dengan {{ui:sketch.select}}: klik pada titik menukar antara sudut dan titik licin, seret pemegang memisahkan kedua-dua pemegang, seret garisan membengkokkannya menjadi lengkung, seret pilihan beberapa bahagian untuk menyeret salinan |
 | digit, [[<]], [[Tab]], [[Enter]] | semasa melukis: taip dan tetapkan panjang serta sudut garisan seterusnya |
 | [[1]] hingga [[5]] | semasa tidak melukis: pilih {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} atau {{ui:sketch.freehand}}; dengan {{ui:sketch.select}} dan pilihan aktif, [[1]]–[[3]] menjadikan lurus/bucu, lengkung atau licin |

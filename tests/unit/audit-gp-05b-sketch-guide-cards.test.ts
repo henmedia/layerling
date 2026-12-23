@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const guideRoot = join(__dirname, "..", "..", "docs", "guide");
-const LANGUAGES = ["cs", "da", "es", "fr", "hu", "it", "nl", "ru", "sl", "zh-cn", "zh-tw"] as const;
+const LANGUAGES = ["cs", "da", "es", "fr", "hu", "it", "nl", "ru", "sl", "uk", "zh-cn", "zh-tw"] as const;
 
 function readChapter07(language: string): string {
   const dir = join(guideRoot, language);

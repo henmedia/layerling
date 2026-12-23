@@ -105,6 +105,7 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /creates invalid or overlapping edge geometry/i, key: "edge.errorOverlappingGeometry" },
   { pattern: /The kernel lost part of the body at this size/i, key: "edge.errorLostFaces" },
   { pattern: /A hole of the group could not be cut cleanly/i, key: "edge.errorHoleCut" },
+  { pattern: /The parts of the group could not be joined cleanly/i, key: "edge.errorPartLost" },
   { pattern: /The group has no solid body to modify/i, key: "edge.errorNoSolidBody" },
   { pattern: /Edge preparation timed out/i, key: "edge.errorPrepareTimeout" },
   { pattern: /The edge preview timed out/i, key: "edge.errorPreviewTimeout" },
@@ -123,6 +124,9 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /could not be converted into a closed CAD solid/i, key: "edge.errorMeshNotSolid" },
   { pattern: /memory fault and reset|incomplete validation function/i, key: "edge.errorKernelMemoryFault" },
   { pattern: /ran out of room and was restarted/i, key: "edge.errorKernelRestart" },
+  // The kernel's memory gave out elsewhere, as in a STEP export: the browsers' own words for it (Chrome, Safari, Firefox,
+  // then the C++ library's). They came up raw; the sentence above speaks of the edge tool.
+  { pattern: /memory access out of bounds|out of bounds memory access|\bindex out of bounds|cannot enlarge memory|\bbad_alloc\b/i, key: "error.outOfMemory" },
   // An outward fillet or chamfer (Discussion #2775, cadOutwardEdge.ts); the edge panel says the same (cadModifierRuntime).
   { pattern: /outward fillet or chamfer needs a flat face/i, key: "edge.outwardFlatFaceOnly" },
   { pattern: /outward fillet or chamfer cannot be built/i, key: "edge.outwardFailed" },
@@ -253,6 +257,9 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /This body cannot be hollowed with any wall thickness/i, key: "shell.errorCannotHollow" },
   { pattern: /The wall cannot be built outward on this body/i, key: "shell.errorOutward" },
   { pattern: /The finger scoops could not be built on this body/i, key: "shell.errorScoopsFailed" },
+  { pattern: /Drawer rails need a body hollowed with one side open/i, key: "shell.errorRailsNeedSide" },
+  { pattern: /The drawer rails do not fit into this box/i, key: "shell.errorRailsNoRoom" },
+  { pattern: /The drawer rails could not be built on this body/i, key: "shell.errorRailsFailed" },
   { pattern: /This body cannot be grown or shrunk by this distance/i, key: "offset.errorFailed" },
   // Since occt-wasm 5.24.1 a kernel failure without text names its OCCT exception (andymai/occt-wasm#583), such as
   // "makeBox: Standard_DomainError": no English words around it, so it gets the sentence for an unknown error here.

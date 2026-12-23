@@ -779,7 +779,7 @@ const EDGE_EXPORT_TOLERANCE = 0.02;
 /**
  * A text with a rounded or chamfered letter edge as the STEP file gets it (stepExport): one closed mesh for each piece
  * of its outline, built like the drawn one but with fewer, longer facets, as every facet becomes a face of the file.
- * A piece whose outlines the loft cannot follow is built in steps alone, not the whole word. Null when a piece fails.
+ * A piece whose outlines the loft cannot follow is built in steps alone, not the whole word. Null when nothing is left.
  */
 export function textEdgeExportPieces(runtime: ManifoldToplevel, shape: WorkplaneShape): { positions: number[]; indices: number[] }[] | null {
   const edge = normalizeTextEdge(shape.textEdge);
@@ -793,14 +793,29 @@ export function textEdgeExportPieces(runtime: ManifoldToplevel, shape: Workplane
     const region = textBodyRegion(runtime, keep as Keep, shape);
     if (!region) return null;
     const size = builtEdgeSize(edge, shape.height);
-    const steps = edge.kind === "chamfer" ? 1 : Math.min(5, Math.max(2, Math.ceil(size / 0.18)));
+    const roundSteps = Math.min(5, Math.max(2, Math.ceil(size / 0.18)));
     const pieces: { positions: number[]; indices: number[] }[] = [];
     for (const piece of region.decompose().map(keep)) {
-      const outline = keep(piece.simplify(Math.min(EDGE_EXPORT_TOLERANCE, size / 10)));
+      const simplified = keep(piece.simplify(Math.min(EDGE_EXPORT_TOLERANCE, size / 10)));
+      const outline = simplified.area() > 1e-9 ? simplified : piece;
       const sectionAt = insetSections(outline, keep as Keep, 12);
-      const profile = textEdgeProfile(edge, size, shape.height, steps);
-      const rings = profile.map((point) => sectionAt(point.inset)?.toPolygons().map((polygon) => polygon.map(([x, z]) => ({ x, z }))));
-      const skin = rings.every((ring) => ring) ? loftedTextEdge(rings.map((ring) => ring!), profile.map((point) => point.height)) : null;
+      // One array per inset so identical levels across a straight wall share a reference (textEdgeLoft).
+      const ringsByInset = new Map<number, { x: number; z: number }[][] | null>();
+      const ringsAt = (inset: number) => {
+        if (!ringsByInset.has(inset)) {
+          const section = sectionAt(inset);
+          ringsByInset.set(inset, section ? section.toPolygons().map((polygon) => polygon.map(([x, z]) => ({ x, z }))) : null);
+        }
+        return ringsByInset.get(inset) ?? null;
+      };
+      const skinOf = (steps: number) => {
+        const profile = textEdgeProfile(edge, size, shape.height, steps);
+        if (insetsShallowFirst(profile).some((inset) => !ringsAt(inset))) return null;
+        return loftedTextEdge(profile.map((point) => ringsAt(point.inset)!), profile.map((point) => point.height));
+      };
+      const skin = edge.kind === "chamfer"
+        ? skinOf(1) ?? (sectionAt(size) ? skinOf(Math.min(5, Math.max(2, Math.ceil(size / 0.25)))) : null)
+        : skinOf(roundSteps);
       let mesh = skin;
       if (mesh) {
         const indexed = new THREE.BufferGeometry();
@@ -810,8 +825,8 @@ export function textEdgeExportPieces(runtime: ManifoldToplevel, shape: Workplane
         indexed.dispose();
       }
       mesh ??= textEdgeSlabMesh(runtime, keep, edge, size, shape.height, sectionAt);
-      if (!mesh) return null;
-      pieces.push(mesh);
+      // A crumb thinner than the first step of its edge: the drawn text has none there either.
+      if (mesh) pieces.push(mesh);
     }
     return pieces.length ? pieces : null;
   } finally {

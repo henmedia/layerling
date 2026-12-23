@@ -27,16 +27,16 @@ Verktøybåndet i skissemodus er delt inn i områder. Nedenfor har hvert verktø
 Klikk punkter etter hverandre.
 Hold inne [[Shift]] for å feste den nye linjen i trinn på 15°, inkludert vannrett og loddrett.
 Et trykk på [[X]] eller [[Y]] holder i stedet linjen helt vannrett eller loddrett til du klikker; en stiplet linje og en merknad øverst viser det, og samme tast igjen slipper den.
-Drei musehjulet for å gjøre linjen litt lengre eller kortere: 0,01 mm per hakk, 0,1 mm med [[Shift]]. Hold inne [[Z]] mens du dreier for å zoome i stedet.
+Musehjulet zoomer mens du tegner. Hold inne [[Z]] mens du dreier for å gjøre linjen litt lengre eller kortere i stedet: 0,01 mm per hakk, 0,1 mm sammen med [[Shift]].
 => Lengden og vinkelen på den nye linjen vises ved pekeren.
 Hvis du vil skrive inn hvor lang den skal være, kan du se [Linjer med tall](#lines-by-numbers).
-> Hvert punkt du klikker, havner på rutenettet som er angitt under {{ui:inspector.snapGrid}}. Med [[Shift]] holdt inne kommer 15°-trinnet først: lengden går fortsatt i trinn på rutenettet, men endepunktet kan ligge mellom rutenettlinjene.
+> Et punkt du klikker, havner på rutenettet som er angitt under {{ui:inspector.snapGrid}}, med mindre det fester seg til et hjørne eller et midtpunkt i nærheten. Med [[Shift]] holdt inne kommer 15°-trinnet først: lengden går fortsatt i trinn på rutenettet, men endepunktet kan ligge mellom rutenettlinjene.
 :::
 
 ::: icon=arc {{ui:sketch.arc}} | [[2]]
 Klikk på de to endepunktene for buen.
 Klikk på et tredje punkt som buen skal gå gjennom.
-=> Frem til det tredje klikket følger en forhåndsvisning pekeren, og meldingen oppgir radiusen.
+=> Frem til det tredje klikket følger en forhåndsvisning pekeren; etter det oppgir meldingen radiusen.
 => Et endepunkt som klikkes på et eksisterende punkt, kobles til det, slik at en bue kan lukke et omriss.
 [[Esc]] forkaster punktene du har klikket så langt; et nytt trykk på [[Esc]] går tilbake til {{ui:sketch.select}}.
 > Når buen er tegnet, er den vanlig geometri laget av punkter og kurver: flytt, klipp eller visk den ut som enhver annen linje.
@@ -134,7 +134,7 @@ Drei musehjulet mens du holder et håndtak for å gjøre utvalget et trinn stør
 ::: Linjen over skissen
 {{ui:sketch.keepProportions}} beholder proporsjonene uten [[Shift]]: hjørnene og sidene strekker da begge retninger likt, og en inntastet bredde eller høyde endrer også den andre.
 => layerling husker bryteren.
-Feltene X og Y viser hvor midten av utvalget ligger, i mm fra skissens origo. Skriv inn en verdi for å flytte det dit, for eksempel et hull nøyaktig 12 mm fra midten. Y teller oppover, som i 3D-editoren.
+Feltene X og Y viser hvor midten av utvalget ligger, i enheten til arbeidsområdet, fra skissens origo. Skriv inn en verdi for å flytte det dit, for eksempel et hull nøyaktig 12 mm fra midten. Y teller oppover, som i 3D-editoren.
 Når to eller flere omriss er valgt, kan linjen også justere dem: venstre, midtstilt eller høyre, og topp, midtstilt eller bunn, på rammen rundt alle sammen.
 => Hvert omriss flytter seg som en helhet og beholder formen sin; midtstilt begge veier blir to sirkler til en ring.
 :::
@@ -200,7 +200,7 @@ Dra i nålen for å flytte det; et klikk på nålen folder kortet sammen.
 Panorer med midtre museknapp, eller med [[Shift]] eller [[Ctrl]] pluss høyre museknapp, som i 3D-editoren. Du kan også dra med venstre museknapp mens du holder [[Ctrl]] nede.
 Uten midtre museknapp, for eksempel på styreflaten til en bærbar PC, gir {{ui:camera.showScrollbars}} i {{ui:camera.controls}} skissen de samme to rullefeltene som i 3D-editoren: ett langs bunnen og ett langs høyre kant.
 Når ingenting er valgt, forskyver [[Ctrl]] og piltastene den også: en tidel av visningen per trykk, halvparten med [[Shift]] i tillegg; skissen flytter seg dit pilene peker.
-[[Home]] tilpasser hele skissen til visningen, [[F]] zoomer til utvalget (eller hele skissen når ingenting er valgt), og [[+]] og [[−]] zoomer inn og ut, som i 3D-editoren.
+[[Home]] viser hele arbeidsplanet igjen, [[F]] zoomer til utvalget (når ingenting er valgt, gjør den det samme som [[Home]]), og [[+]] og [[−]] zoomer inn og ut, som i 3D-editoren.
 Når ingenting er valgt, kan du dobbeltklikke på et tomt sted for å flytte det til midten av visningen.
 > Valget {{ui:workspace.doubleClickCentersView}} i innstillingene slår av dette dobbeltklikket.
 :::
@@ -208,14 +208,14 @@ Når ingenting er valgt, kan du dobbeltklikke på et tomt sted for å flytte det
 ::: Mål
 Klikk på en linje eller et punkt.
 => Skissen viser lengden på linjen, eller for et punkt lengden på linjene som møtes der.
-Knappen {{ui:sketch.showMeasurements}} i visningslinjen til venstre skjuler og viser disse målene når de er i veien, for eksempel mens du former kurver. Når pekeren hviler på et punkt, viser en liten etikett ved siden av punktets X og Y i mm fra skissens origo, og følger med mens punktet dras; knappen skjuler denne etiketten også.
+Knappen {{ui:sketch.showMeasurements}} i visningslinjen til venstre skjuler og viser disse målene når de er i veien, for eksempel mens du former kurver. Når pekeren hviler på et punkt, viser en liten etikett ved siden av punktets X og Y i enheten til arbeidsområdet, fra skissens origo, og følger med mens punktet dras; knappen skjuler denne etiketten også.
 Verktøyet {{ui:camera.tapeTools}} i visningslinjen til venstre måler avstanden mellom to punkter; det fortsetter å fungere selv om målene er skjult.
 :::
 
 ![Et L-formet omriss. Ved det valgte hjørnepunktet øverst til venstre vises lengdene på de to linjene i millimeter og vinkelen mellom dem i grader.](shot:sketch-outline)
 
 ::: Skrive inn en lengde
-Klikk på målboblen på en rett linje og skriv inn lengden i millimeter.
+Klikk på målboblen på en rett linje og skriv inn lengden.
 [[Enter]] bruker den, [[Esc]] avbryter.
 => Linjen beholder retningen sin, startpunktet blir stående der det er, og linjene i den andre enden følger med. Hvis et endepunkt er valgt, flytter det på seg.
 [[Alt]]+[[Enter]] lar i stedet linjen vokse til begge sider ut fra midten.
@@ -224,9 +224,9 @@ Klikk på målboblen på en rett linje og skriv inn lengden i millimeter.
 
 ## Linjer med tall
 
-Når du har satt det første punktet med {{ui:sketch.line}} eller {{ui:sketch.smooth}}, skriver du bare inn et tall: to felt åpnes ved siden av linjen, {{ui:sketch.typedLength}} i millimeter og {{ui:sketch.typedAngle}} i grader. [[<]] eller [[Tab]] flytter til vinkelen, slik at «50<30» gir en linje på 50 mm ved 30°, som i AutoCAD. [[Enter]] setter punktet, og du kan skrive inn den neste linjen med én gang; [[Esc]] lukker feltene uten å avslutte linjekjeden.
+Når du har satt det første punktet med {{ui:sketch.line}} eller {{ui:sketch.smooth}}, skriver du bare inn et tall: to felt åpnes ved siden av linjen, {{ui:sketch.typedLength}} i enheten til arbeidsområdet og {{ui:sketch.typedAngle}} i grader. [[<]] eller [[Tab]] flytter til vinkelen, slik at «50<30» gir en linje på 50 mm ved 30°, som i AutoCAD. [[Enter]] setter punktet, og du kan skrive inn den neste linjen med én gang; [[Esc]] lukker feltene uten å avslutte linjekjeden.
 
-Vinkelen teller mot klokken fra høyre: 0° til høyre, 90° opp, 180° til venstre, 270° ned. Lar du den stå tom, følger linjen pekeren, slik at du bare oppgir lengden og viser retningen med musen. Regnestykker som «40+12,5» fungerer i begge feltene. Hvis punktet ville havnet utenfor utskriftsplaten, sier feltet fra om det og venter på en annen verdi.
+Vinkelen teller mot klokken fra høyre: 0° til høyre, 90° opp, 180° til venstre, 270° ned. Lar du den stå tom, følger linjen pekeren, slik at du bare oppgir lengden og viser retningen med musen. Regnestykker som «40+12,5» fungerer i begge feltene. Hvis punktet ville havnet for langt utenfor utskriftsplaten, sier feltet fra om det og venter på en annen verdi.
 
 ## Bøye en rett side
 
@@ -238,9 +238,9 @@ Med {{ui:sketch.select}} gjør [[Alt]] og et klikk på et punkt et hjørne til e
 
 Med {{ui:sketch.select}} kan du holde [[Alt]] inne og dra hvor som helst langs en linje for å bøye en rett side direkte til en kurve eller omforme en kurve med direkte forhåndsvisning; endepunktene blir stående og håndtakene justeres automatisk (jevne punkter holder motsatte håndtak på linje). Når du slipper, lagres det som ett angretrinn, [[Esc]] avbryter, og vanlig draing flytter fortsatt linjen.
 
-Verdier kan også skrives inn. Et valgt punkt viser {{ui:sketch.selectionX}} og {{ui:sketch.selectionY}} på linjen: hvor det ligger, i mm fra skissens origo, der Y teller oppover. Klikk på et håndtak, så viser linjen {{ui:sketch.handleX}} og {{ui:sketch.handleY}} i stedet: hvor håndtaket ligger ut fra sitt eget punkt. På et jevnt punkt roterer det motsatte håndtaket med. Gi det tilsvarende håndtaket på den andre siden samme Y og X med motsatt fortegn, så blir kurven nøyaktig speilvendt; {{ui:sketch.mirror}} speiler en hel halvdel på én gang.
+Verdier kan også skrives inn. Et valgt punkt viser {{ui:sketch.selectionX}} og {{ui:sketch.selectionY}} på linjen: hvor det ligger, i enheten til arbeidsområdet, fra skissens origo, der Y teller oppover. Klikk på et håndtak, så viser linjen {{ui:sketch.handleX}} og {{ui:sketch.handleY}} i stedet: hvor håndtaket ligger ut fra sitt eget punkt. På et jevnt punkt roterer det motsatte håndtaket med. Gi det tilsvarende håndtaket på den andre siden samme Y og X med motsatt fortegn, så blir kurven nøyaktig speilvendt; {{ui:sketch.mirror}} speiler en hel halvdel på én gang.
 
-For å rette inn to rette linjer velger du den som skal roteres og klikker på {{ui:sketch.makeParallel}} eller {{ui:sketch.makePerpendicular}} på linjen, og klikker deretter på den andre linjen. Den valgte linjen dreier seg rundt en av endene sine til den ligger parallelt med eller i rett vinkel på den andre, uansett vinkel, og beholder lengden sin; den andre linjen blir liggende der den er. På en rett side av et lukket omriss dreier hele formen seg rundt den enden slik at formen bevares. Der de to linjene møtes i et hjørne, dreier den seg rundt det hjørnet. Det er et engangstrinn: ingenting forblir koblet sammen, så begge linjene kan flyttes etterpå.
+For å rette inn to rette linjer velger du den som skal roteres og klikker på {{ui:sketch.makeParallel}} eller {{ui:sketch.makePerpendicular}} på linjen, og klikker deretter på den andre linjen. Den valgte linjen dreier seg rundt en av endene sine til den ligger parallelt med eller i rett vinkel på den andre, uansett vinkel, og beholder lengden sin; den andre linjen blir liggende der den er. På en rett side av et lukket omriss dreier hele formen seg rundt den enden slik at formen bevares, med mindre den andre linjen er en side av den samme formen: da dreier bare den valgte siden seg. Der de to linjene møtes i et hjørne, dreier den seg rundt det hjørnet. Det er et engangstrinn: ingenting forblir koblet sammen, så begge linjene kan flyttes etterpå.
 
 ![Undersiden av det L-formede omrisset bøyd til en kurve, med de to håndtakene i endene.](shot:sketch-curve)
 
@@ -273,7 +273,7 @@ En konstruksjonslinje hjelper deg med å plassere punkter uten å bli en del av 
 - Slå på {{ui:sketch.construction}} ([[6]]) i gruppen {{ui:sketch.group.draw}}. Nye linjer, også de du taster inn med mål, blir da konstruksjonslinjer. Knappen bytter tilbake til vanlige linjer.
 - En linje du allerede har tegnet, blir en konstruksjonslinje når du klikker på den og velger {{ui:sketch.makeConstruction}}. {{ui:sketch.makeSolid}} gjør den til en vanlig linje igjen. Dette fungerer også for flere valgte linjer eller en hel valgt form (dra en ramme eller trykk [[Ctrl]]+[[A]]): ett klikk gjør om alle valgte linjer i ett angresteg.
 - Nye punkter fester seg der en konstruksjonslinje krysser en annen linje – en blå ring viser det – og til endene på konstruksjonslinjen. Slik plasserer du et hjørne på en midte, i en fast avstand fra en kant eller i et kryss, uten å regne.
-- Nye punkter fester seg også til midten av hver rette linje i skissen, til sentrum av hver sirkel og hvert avrundede hjørne, og til midten av sidene på et legeme som vises under. Et punkt som dras, ignorerer midten av sine egne linjer.
+- Nye punkter fester seg også til midten av hver rette linje i skissen, til sentrum av hver sirkel og hvert avrundede hjørne, og til midten av sidene på en boks som vises under. Et punkt som dras, ignorerer midten av sine egne linjer.
 - Et utvalg du drar, fester seg med både midten og sine egne punkter: de lander på endene, hjørnene og midtpunktene til de andre linjene, på sentrum av sirkler og andre lukkede omriss, der konstruksjonslinjer krysser, og på hjørnene til et legeme under; en blå ring viser hvor. En form som plasseres eller dras inn fra {{ui:sketch.addShape}}, lander også med midten sin på disse punktene. Hold inne [[Alt]] for bare å følge rutenettet.
 - {{ui:sketch.fromMiddle}} ([[7]]) i gruppen {{ui:sketch.group.draw}} tegner en linje fra midten: klikk på midten først, deretter enden, så går linjen like langt ut til den andre siden. Midten blir et eget punkt. Klikk på knappen igjen for å tegne vanlige linjer.
 - En konstruksjonslinje deler ikke omrisset der den krysser det. Ved rotasjon kan den også ligge til høyre for aksen.
@@ -290,7 +290,7 @@ Knappen med lagene på visningslinjen har tre tilstander: delene med alle kanten
 
 ![Omrisset har blitt et legeme. Hjørnet er avrundet.](shot:sketch-result)
 
-Med {{ui:inspector.editSketch}} kan du når som helst gå tilbake til skissen for å endre den. Et dobbeltklikk på legemet gjør det samme, som i Tinkercad (et låst legeme forblir lukket); valget {{ui:workspace.doubleClickOpensSketch}} i innstillingene slår av dette. Legemet bygges på nytt, med nye kanter. Avrundingene og fasene legges på nytt på kantene som ligger der de gamle lå, så lenge det nye legemet har like mange kanter som det gamle: et flyttet punkt eller en forlenget side. Med ett hjørne mer eller mindre utelates de, og meldingen sier hvor mange; en utholing, en forskyvning eller slettede flater forsvinner alltid. Angre henter alt tilbake. Et legeme du har rotert eller flyttet i 3D-editoren, åpnes der det står på platen, dreid slik du ser det der og på platens rutenett; bare et vippet eller speilet legeme åpner seg i sin egen ramme.
+Med {{ui:inspector.editSketch}} kan du når som helst gå tilbake til skissen for å endre den. Et dobbeltklikk på legemet gjør det samme, som i Tinkercad (et låst legeme forblir lukket); valget {{ui:workspace.doubleClickOpensSketch}} i innstillingene slår av dette. Legemet bygges på nytt, med nye kanter. Avrundingene og fasene legges på nytt på kantene som ligger der de gamle lå, så lenge det nye legemet har like mange kanter som det gamle: et flyttet punkt eller en forlenget side. Med ett hjørne mer eller mindre utelates de, og meldingen sier hvor mange; en utholing, en forskyvning eller slettede flater forsvinner alltid, og avrundingene og fasene på et slikt legeme forsvinner med dem. Angre henter alt tilbake. Et legeme du har rotert eller flyttet i 3D-editoren, åpnes der det står på platen, dreid slik du ser det der og på platens rutenett; bare et vippet eller speilet legeme åpner seg i sin egen ramme.
 
 En skisse med flere omriss gir ett legeme, og omriss som overlapper hverandre, smelter sammen i det. For å få hvert omriss for seg velger du legemet og klikker på {{ui:inspector.separateParts}}: hvert ytre omriss blir et eget legeme, med hullene som ligger inni det, og beholder legemets høyde, farge og plass. Hver del har sin egen skisse å redigere, med konstruksjonslinjene, slik at du kan heve eller senke delene én etter én og slå sammen eller skjære ut etterpå. Kantbehandlinger hindrer dette: legemet deles da opp som et nett.
 
@@ -300,7 +300,7 @@ En skisse med flere omriss gir ett legeme, og omriss som overlapper hverandre, s
 
 Når du roterer, tegner du halve tverrsnittet **til venstre for aksen** som vises i skissen. Ved siden av ser du en 3D-forhåndsvisning av rotasjonen. Den viser med én gang hvordan legemet kommer til å se ut. Du kan snu, flytte og zoome den med musen; den lille knappen øverst til høyre, eller et dobbeltklikk på den, henter tilbake den første visningen. Omrisset må være lukket, eller så bygger du en åpen linje som en strek, se nedenfor. Til slutt klikker du på {{ui:sketch.finishRevolve}}. De andre legemene i designet vises forfra, i samme visning som profilen, med aksen stående på midten: tegn profilen ved siden av dem eller over dem. Legemet står der du tegnet det, og den vannrette linjen gjennom midten av skissen er bakken: en profil tegnet over den gir et legeme som står høyere, og det laveste punktet er foten av legemet. For å få en større radius flytter du profilen lenger bort fra aksen, forbi kanten av platen om nødvendig: platen vokser med skissen, rutenettet følger etter når du slipper, og minusknappen zoomer ut til alt får plass.
 
-Et dreid legeme er et eksakt legeme, akkurat som et ekstrudert: det tåler fas og avrunding, og du kan hule det ut, til en kopp eller en vase. Et legeme som er dreid med en eldre versjon av layerling, er et nett; åpne {{ui:inspector.editSketch}} og fullfør det på nytt for å gjøre det eksakt. En profil som når over aksen, kan ikke bygges eksakt og blir et nett, som før. Skalerer du et dreid legeme i 3D-editoren, rundt eller i høyden, får skissen den nye størrelsen: profilen skaleres på tvers av aksen og i høyden fra foten, så legemet blir så stort som du gjorde det når du redigerer skissen igjen. En skalering profilen ikke kan følge, for eksempel en oval, lar legemet være som det er, og en melding sier fra.
+Et dreid legeme er et eksakt legeme, akkurat som et ekstrudert: det tåler fas og avrunding, og du kan hule det ut, til en kopp eller en vase. Et legeme som er dreid med en eldre versjon av layerling, er et nett; åpne {{ui:inspector.editSketch}} og fullfør det på nytt for å gjøre det eksakt. En profil som når over aksen, kan ikke bygges eksakt og blir et nett, som før. Skalerer du et dreid legeme i 3D-editoren, rundt eller i høyden, får skissen den nye størrelsen: profilen skaleres på tvers av aksen og i høyden fra foten, så legemet blir så stort som du gjorde det når du redigerer skissen igjen. En skalering profilen ikke kan følge, for eksempel en oval, går tapt når du fullfører skissen; en melding sier fra når du åpner den.
 
 **Jevnere runde flater: {{ui:prop.revolveSmoothness}}.** Et eksakt dreid legeme deles inn i små flate fasetter for visning, eksport og utskrift, og på en stor krukke kan de synes på utskriften. Velg legemet og sett {{ui:prop.revolveSmoothness}} i egenskapspanelet til {{ui:prop.revolveSmoothnessFine}} eller {{ui:prop.revolveSmoothnessExtraFine}}: da deles de runde flatene finere, på bekostning av flere trekanter og et tregere design. En skruelinje eller en nettrotasjon har i stedet innstillingen {{ui:prop.sides}} for dette.
 
@@ -392,7 +392,7 @@ Treet ved siden av et hus, en figur foran en urolig bakgrunn – der ingen farge
 | [[Ctrl]]+[[I]] | {{ui:sketch.addImage}} |
 | [[Shift]] | mens du tegner: fest linjen i trinn på 15°; mens du drar: hold bevegelsen langs én akse |
 | [[X]], [[Y]] | mens du tegner eller drar: hold linjen eller flyttingen på den aksen; samme tast igjen slipper |
-| musehjul | mens du tegner eller drar: litt lengre eller kortere; med [[Z]] holdt inne: zoom |
+| musehjul | mens du tegner: zoom, med [[Z]] holdt inne litt lengre eller kortere; mens du drar: litt lengre eller kortere, med [[Z]] holdt inne zoom |
 | [[Alt]] | når du setter eller drar et punkt: bare på rutenettet, ingen festing til hjørner og midtpunkter; med {{ui:sketch.select}}: klikk på et punkt bytter mellom hjørne og jevnt punkt, dra i et håndtak deler håndtakene, dra i en linje bøyer den til en kurve, dra et utvalg av flere deler for å dra en kopi |
 | tall, [[<]], [[Tab]], [[Enter]] | mens du tegner: skriv inn og angi lengden og vinkelen på neste linje |
 | [[1]] til [[5]] | når du ikke tegner: velg {{ui:sketch.line}}, {{ui:sketch.arc}}, {{ui:sketch.bezier}}, {{ui:sketch.smooth}} eller {{ui:sketch.freehand}}; med {{ui:sketch.select}} og et utvalg gjør [[1]]–[[3]] rett/hjørne, kurve eller jevn |

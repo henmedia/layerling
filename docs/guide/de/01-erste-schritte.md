@@ -82,7 +82,7 @@ Der Name des Entwurfs ({{ui:confirm.projectName}}) steht ganz oben. Klicke ihn a
 
 ### Einheit und Maßstab
 
-Der Schalter **mm | in** neben {{ui:inspector.snapGrid}} ändert die Einheit, das Raster der Platte und die Fangstufe, für diesen Entwurf. Enthält der Entwurf Bausteine oder nutzt er die Einheit **stud**, erscheint daneben eine dritte Taste **stud**. Die Taste der gewählten Einheit nennt den Maßstab aus den Einstellungen (cm, m oder ft statt mm oder in), ihr Hinweistext den ganzen Maßstab, zum Beispiel 1:10 (Zentimeter).
+Der Schalter **mm | in** neben {{ui:inspector.snapGrid}} ändert die Einheit, das Raster der Platte und die Fangstufe, für diesen Entwurf. Enthält der Entwurf Bausteine oder nutzt er die Einheit **stud**, erscheint daneben eine dritte Taste {{icon:BrickUnitIcon}}. Die Taste der gewählten Einheit nennt den Maßstab aus den Einstellungen (cm, m oder ft statt mm oder in), ihr Hinweistext den ganzen Maßstab, zum Beispiel 1:10 (Zentimeter).
 
 ### Die Fußzeile
 

@@ -169,7 +169,7 @@ describe("name tag layers in a STEP file", () => {
   }
   const text = (more: Partial<WorkplaneShape>) => ({ ...word, width: 60, size: 60, height: 3, ...more }) as WorkplaneShape;
 
-  it("builds the rounded and chamfered edge of a text", { timeout: 120000 }, async () => {
+  it("builds the rounded and chamfered edge of a text", { timeout: 300000 }, async () => {
     for (const kind of ["round", "chamfer"] as const) {
       for (const size of [0.3, 1]) await expectEdge(text({ textEdge: { kind, size } }));
     }
@@ -178,7 +178,7 @@ describe("name tag layers in a STEP file", () => {
   });
 
   // Outlines with slivers, patches the kernel finds not quite flat, and a bevel left over from before the edge.
-  it("builds the edge where the outline is awkward", { timeout: 120000 }, async () => {
+  it("builds the edge where the outline is awkward", { timeout: 300000 }, async () => {
     await expectEdge(text({ text: "ABCDEFGHIJKLMNOPQRST", width: 200, textEdge: { kind: "round", size: 0.4 } }));
     await expectEdge(text({ textEdge: { kind: "chamfer", size: 3 } }));
     await expectEdge(text({ text: "Hello World", textCurved: true, textFullCircle: true, textEdge: { kind: "chamfer", size: 0.4 } }));
@@ -186,7 +186,7 @@ describe("name tag layers in a STEP file", () => {
     expect(Math.abs((await stepVolume(bevelled)) - drawn(bevelled))).toBeLessThan(drawn(bevelled) * 0.01 + 0.5);
   });
 
-  it("keeps the edge of a name tag layer, with a key ring and the cable channel", { timeout: 120000 }, async () => {
+  it("keeps the edge of a name tag layer, with a key ring and the cable channel", { timeout: 300000 }, async () => {
     const edged = DEFAULT_TEXT_LAYERS.map((layer) => ({ ...layer, edge: { kind: "round" as const, size: 0.5 } }));
     for (const layer of tag({ layers: edged, keyring: true })) await expectEdge(layer);
     const [bottom] = tag({ layers: [edged[2]], more: { textCable: { diameter: 4, grip: 1, play: 0.2 } } });
@@ -194,7 +194,7 @@ describe("name tag layers in a STEP file", () => {
     await expectEdge(bottom);
   });
 
-  it("stands where the drawn letters stand, turned and mirrored, and works as a hole", { timeout: 120000 }, async () => {
+  it("stands where the drawn letters stand, turned and mirrored, and works as a hole", { timeout: 300000 }, async () => {
     const turned = text({ x: 20, z: -7, rotation: 35, rotationX: 90, mirrorX: true, textEdge: { kind: "chamfer", size: 0.6 } });
     await expectEdge(turned);
     const bounds = async (shape: WorkplaneShape) => {

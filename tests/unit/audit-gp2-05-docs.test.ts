@@ -109,11 +109,11 @@ describe("audit gp2-05: second-pass guide, README, and docs regressions", () => 
     expect(formatDoc).not.toContain("64 MB of serialized history");
   });
 
-  it("describes the view bar touch-handles switch instead of Shift multi-select in Ch 19 across all 27 languages", () => {
+  it("describes the view bar touch-handles switch instead of Shift multi-select in Ch 19 across all 28 languages", () => {
     const langs = readdirSync(GUIDE).filter(
       (d) => d !== "images" && d !== "scenes" && !d.endsWith(".md"),
     );
-    expect(langs.length).toBe(27);
+    expect(langs.length).toBe(28);
     const staleMultiSelect = /without a Shift key|ohne Umschalttaste|sin la tecla Mayús|sans touche Maj|Shift キーなしで|Shift 키 없이|没有 Shift 键|沒有 Shift 鍵/;
     const hits: string[] = [];
     for (const lang of langs) {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type CSSProperties, type FocusEvent as ReactFocusEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { keepTypingOnPress } from "@/lib/blurActiveTextField";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { t } from "@/lib/i18n";
 import { tapeLengthFieldToApply, type TapeAxis, type TapeLengthFieldName } from "@/lib/tapeLengthEdit";
@@ -79,6 +80,7 @@ export function TapeLengthField({
       className="tape-length-field"
       style={{ "--overlay-x": `${x}px`, "--overlay-y": `${y}px` } as CSSProperties}
       onPointerDown={(event) => event.stopPropagation()}
+      onMouseDown={keepTypingOnPress}
     >
       <input className="dimension-input tape-length-input" autoComplete="off" autoFocus aria-label={t("camera.tapeTypeLength")} {...field("length")} />
       {axes.length ? (

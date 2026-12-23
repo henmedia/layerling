@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { Check, ChevronDown, Search } from "lucide-react";
+import { foldTyped } from "@/lib/commandSearch";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { t } from "@/lib/i18n";
 import { SURFACE_TEXTURE_LABELS } from "@/lib/surfaceTextureShape";
@@ -33,10 +34,10 @@ export function SurfacePatternPicker({ value, disabled = false, onChange }: {
   const id = useId();
   const listId = `${id}-list`;
   const label = (pattern: SurfaceTexturePattern) => t(SURFACE_TEXTURE_LABELS.pattern[pattern]);
-  const words = query.trim().toLocaleLowerCase();
+  const words = foldTyped(query.trim().toLocaleLowerCase());
   // A search keeps the groups and their headings; a group with nothing found is left out.
   const groups = SURFACE_TEXTURE_PATTERN_GROUPS
-    .map((group) => ({ id: group.id, patterns: group.patterns.filter((pattern: SurfaceTexturePattern) => !words || label(pattern).toLocaleLowerCase().includes(words) || pattern.includes(words)) }))
+    .map((group) => ({ id: group.id, patterns: group.patterns.filter((pattern: SurfaceTexturePattern) => !words || foldTyped(label(pattern).toLocaleLowerCase()).includes(words) || pattern.includes(words)) }))
     .filter((group) => group.patterns.length > 0);
   const shown = groups.flatMap((group): SurfaceTexturePattern[] => group.patterns);
 

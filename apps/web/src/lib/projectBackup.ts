@@ -142,15 +142,23 @@ export function readBackupDesign(bytes: Uint8Array, entry: BackupDesignEntry, ma
   return thumbnail?.length ? { name: entry.name, bytes: data, folder: entry.folder, thumbnail } : { name: entry.name, bytes: data, folder: entry.folder };
 }
 
-/** The custom shapes inside a backup: their packages by file name, and the list that names them. */
-export function unpackCustomShapes(bytes: Uint8Array, maxBytes = BACKUP_MAX_EXPANDED_BYTES): { entries: BackupEntry[]; manifest: unknown } {
+/**
+ * The custom shapes inside a backup: their packages by file name, each with the checksum the backup keeps of it, and the
+ * list that names them.
+ */
+export function unpackCustomShapes(bytes: Uint8Array, maxBytes = BACKUP_MAX_EXPANDED_BYTES): { entries: Array<BackupEntry & { checksum: number }>; manifest: unknown } {
+  const checksums = new Map<string, number>();
   const files = unzipBoundedEntries(bytes, {
-    filter: (file) => inCustomShapesFolder(file.name),
+    filter: (file) => {
+      if (!inCustomShapesFolder(file.name)) return false;
+      checksums.set(file.name, file.crc32);
+      return true;
+    },
     maxTotalBytes: maxBytes,
     onTooLarge: () => new BackupTooLargeError(),
   });
   let manifest: unknown = null;
-  const entries: BackupEntry[] = [];
+  const entries: Array<BackupEntry & { checksum: number }> = [];
   for (const [path, data] of Object.entries(files)) {
     const name = path.slice(CUSTOM_SHAPES_BACKUP_FOLDER.length + 1);
     if (name === CUSTOM_SHAPES_MANIFEST) {
@@ -160,7 +168,7 @@ export function unpackCustomShapes(bytes: Uint8Array, maxBytes = BACKUP_MAX_EXPA
         manifest = null;
       }
     } else if (/\.(lyl|skf)$/i.test(name) && !name.includes("/")) {
-      entries.push({ name, bytes: data });
+      entries.push({ name, bytes: data, checksum: checksums.get(path) ?? 0 });
     }
   }
   return { entries, manifest };

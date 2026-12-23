@@ -13,7 +13,7 @@ function chapter3Path(lang: string): string {
 
 function buildingBricksSection(markdown: string): string {
   const sections = markdown.split(/^## /m).slice(1);
-  // Heading 16 in chapter 3 is Building bricks in all 27 languages.
+  // Heading 16 in chapter 3 is Building bricks in all 28 languages.
   return sections[15] ?? "";
 }
 
@@ -45,11 +45,12 @@ const EXPECTED_BY_LANG: Record<string, { has: string; notHas: string }> = {
   sv: { has: "närmaste hela knoppar och plattor", notHas: "passar den inte längre på andra klossar" },
   th: { has: "จำนวนเต็มของปุ่มและแผ่นที่ใกล้ที่สุด", notHas: "สวมกับตัวต่ออื่นไม่ได้อีก" },
   tr: { has: "en yakın tam çıkıntı ve plaka sayısını", notHas: "diğer bloklara artık oturmaz" },
+  uk: { has: "найближче ціле число шипів і пластинок", notHas: "більше не підходить до інших цеглинок" },
   "zh-cn": { has: "最接近的整颗凸点和整层薄板", notHas: "不再适配其他积木" },
   "zh-tw": { has: "最接近的整顆凸點和整層薄板", notHas: "不再適配其他積木" },
 };
 
-describe("Audit gp25-08: chapter 3 Building bricks resize note across all 27 guide languages", () => {
+describe("Audit gp25-08: chapter 3 Building bricks resize note across all 28 guide languages", () => {
   it("documents whole-stud/plate resize in heading 16 of chapter 3 in every language", () => {
     const langs = readdirSync(GUIDE_ROOT, { withFileTypes: true })
       .filter((entry) => entry.isDirectory() && entry.name !== "images")

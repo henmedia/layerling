@@ -1,142 +1,22 @@
 [
   {
     "topic": {
-      "en": "Text",
-      "de": "Text",
-      "da": "Tekst"
+      "en": "Shapes",
+      "de": "Formen",
+      "da": "Former"
     },
     "title": {
-      "en": "Cable channel on the name tag",
-      "de": "Kabelkanal am Namensschild",
-      "da": "Kabelkanal på navneskiltet"
+      "en": "Drawers that run on rails",
+      "de": "Schubladen, die auf Schienen laufen",
+      "da": "Skuffer, der kører på skinner"
     },
     "body": {
-      "en": "The name tag card has a new switch, Cable channel: a channel along the underside, so the tag can be pressed onto a USB or network cable and stays on it as a label. You set the cable's diameter and how firmly it grips; it prints without supports.",
-      "de": "Die Karte des Namensschilds hat einen neuen Schalter Kabelkanal: ein Kanal an der Unterseite, damit das Schild auf ein USB- oder Netzwerkkabel gedrückt werden kann und als Markierung daran hält. Du stellst den Kabeldurchmesser und den Halt ein; es druckt ohne Stützen.",
-      "da": "Navneskiltets kort har en ny kontakt, Kabelkanal: en kanal på undersiden, så skiltet kan trykkes på et USB- eller netværkskabel og bliver siddende som mærkat. Du indstiller kablets diameter, og hvor fast det holder; det printes uden støtte."
+      "en": "Hollow a box with one side open and give it a loose tray: the tray becomes a drawer. New are rails under the drawer or at the sides, a front that hides the gaps (flat, bevelled or framed), and a bow, a cup or a notch to pull it by, besides the knob and the grip bar. The rails are part of the box and print without supports.",
+      "de": "Höhle eine Kiste aus, die an einer Seite offen ist, und gib ihr eine lose Schale: Sie wird zur Schublade. Neu sind Schienen unter der Schublade oder an den Seiten, eine Front, die die Spalten verdeckt (glatt, abgeschrägt oder gerahmt), und zum Ziehen neben Knopf und Griffleiste auch Bügel, Griffschale und Griffmulde. Die Schienen gehören zur Kiste und lassen sich ohne Stützen drucken.",
+      "da": "Udhul en kasse, der er åben i den ene side, og giv den en løs bakke: Den bliver til en skuffe. Nyt er skinner under skuffen eller i siderne, en front, der skjuler spalterne (glat, affaset eller med ramme), og en bøjle, et skålgreb eller en udskæring at trække i, ud over knoppen og gribelisten. Skinnerne er en del af kassen og printes uden støtte."
     },
     "guide": {
-      "chapter": "text"
-    }
-  },
-  {
-    "topic": {
-      "en": "Files",
-      "de": "Dateien",
-      "da": "Filer"
-    },
-    "title": {
-      "en": "Drop files onto the start page",
-      "de": "Dateien auf die Startseite ziehen",
-      "da": "Træk filer over på startsiden"
-    },
-    "body": {
-      "en": "Drag a file from your file manager onto the start page and it opens, as with the button to open or import: a design is opened, STL, STEP, 3MF, SVG and the other formats are imported into a new design.",
-      "de": "Zieh eine Datei aus dem Dateimanager auf die Startseite, und sie öffnet sich wie über den Knopf zum Öffnen oder Importieren: Ein Entwurf wird geöffnet, STL, STEP, 3MF, SVG und die anderen Formate werden in einen neuen Entwurf importiert.",
-      "da": "Træk en fil fra filhåndteringen over på startsiden, så åbnes den som med knappen til at åbne eller importere: Et design åbnes, og STL, STEP, 3MF, SVG og de andre formater importeres i et nyt design."
-    },
-    "guide": {
-      "chapter": "start"
-    }
-  },
-  {
-    "title": {
-      "en": "Port openings for audio and push buttons",
-      "de": "Aussparungen für Audio und Drucktaster",
-      "da": "Portåbninger til lyd og trykknapper"
-    },
-    "body": {
-      "en": "The socket list of the port opening now has a 3.5 mm audio jack, RCA, Toslink (with its screw hole) and push buttons of 12, 16, 19 and 22 mm, for the front and back panel of a case. A Toslink or D-Sub 9 with its screw holes can now be changed to another socket in its panel.",
-      "de": "Die Buchsenliste der Aussparung hat jetzt Klinke 3,5 mm, RCA, Toslink (mit seinem Schraubloch) und Drucktaster mit 12, 16, 19 und 22 mm, für Front und Rückwand eines Gehäuses. Ein Toslink oder D-Sub 9 mit seinen Schraublöchern lässt sich im Eigenschaftenfenster jetzt auf eine andere Buchse umstellen.",
-      "da": "Listen over stik i portåbningen har nu et 3,5 mm jackstik, RCA, Toslink (med skruehul) og trykknapper på 12, 16, 19 og 22 mm til front og bagside af et kabinet. En Toslink eller D-Sub 9 med skruehuller kan nu skiftes til et andet stik i sit panel."
-    },
-    "topic": {
-      "en": "Mechanics",
-      "de": "Mechanik",
-      "da": "Mekanik"
-    },
-    "guide": {
-      "chapter": "threads"
-    }
-  },
-  {
-    "topic": {
-      "en": "Import",
-      "de": "Import",
-      "da": "Import"
-    },
-    "title": {
-      "en": "Circuit boards from STEP files keep their colours",
-      "da": "Printkort fra STEP-filer beholder deres farver",
-      "de": "Platinen aus STEP-Dateien behalten ihre Farben"
-    },
-    "body": {
-      "en": "A STEP file with more than 400 bodies used to come in as one body in one colour. Now the bodies of one colour within a part are joined, so a circuit board with 927 bodies comes in as 32 parts, in the file's colours and under the names of its components, still as exact CAD bodies. Parts coloured face by face take the colour that covers most of their surface.",
-      "da": "En STEP-fil med mere end 400 legemer kom før ind som ét legeme i én farve. Nu samles legemerne med samme farve inden for en del, så et printkort med 927 legemer kommer ind som 32 dele, i filens farver og under komponenternes navne, stadig som eksakte CAD-legemer. Dele, der er farvet flade for flade, får den farve, der dækker det meste af deres overflade.",
-      "de": "Eine STEP-Datei mit mehr als 400 Körpern kam bisher als ein einziger Körper in einer Farbe herein. Jetzt werden die Körper gleicher Farbe innerhalb eines Bauteils zusammengefasst: Eine Platine mit 927 Körpern kommt als 32 Teile herein, in den Farben der Datei und unter den Namen ihrer Bauteile, weiterhin als exakte CAD-Körper. Teile, bei denen nur die Flächen gefärbt sind, bekommen die Farbe, die den größten Teil ihrer Oberfläche bedeckt."
-    },
-    "guide": {
-      "section": "importing"
-    }
-  },
-  {
-    "topic": {
-      "en": "View",
-      "de": "Ansicht",
-      "da": "Visning"
-    },
-    "title": {
-      "en": "Section view: a steady View cut, and keys to move it",
-      "de": "Schnittansicht: ruhiger Blick-Schnitt und Tasten zum Verschieben",
-      "da": "Snitvisning: et roligt udsnit fra blikket og taster til at flytte det"
-    },
-    "body": {
-      "en": "With the cut facing the screen, turning the view no longer makes the cut drift away or the slider knob move by itself.\n\nNew: Move with the camera keeps the cut in front of the camera, so zooming in cuts deeper. The keys [ and ] move any cut by 1 mm (Shift: 10 mm), and so does Alt with the mouse wheel.",
-      "de": "Steht der Schnitt zum Bildschirm, wandert er beim Drehen der Ansicht nicht mehr weg, und der Reglerknopf bewegt sich nicht mehr von selbst.\n\nNeu: Mit der Kamera bewegen hält den Schnitt vor der Kamera, Heranzoomen schneidet also tiefer. Die Tasten [ und ] verschieben jeden Schnitt um 1 mm (mit Umschalt 10 mm), ebenso Alt mit dem Mausrad.",
-      "da": "Når snittet vender mod skærmen, glider det ikke længere væk, mens du drejer visningen, og skyderens knop flytter sig ikke af sig selv.\n\nNyt: Flyt med kameraet bliver snittet foran kameraet, så når du zoomer ind, skærer det dybere. Tasterne [ og ] flytter ethvert snit 1 mm (med Shift 10 mm), og det samme gør Alt med musehjulet."
-    },
-    "guide": {
-      "chapter": "view"
-    }
-  },
-  {
-    "topic": {
-      "en": "View",
-      "de": "Ansicht",
-      "da": "Visning"
-    },
-    "title": {
-      "en": "A thinner workplane seen from below",
-      "de": "Arbeitsebene von unten durchsichtiger",
-      "da": "Et tyndere arbejdsplan set nedefra"
-    },
-    "body": {
-      "en": "Under Settings, Appearance, there is a new slider for the opacity of the workplane from below. Turn it down to see your objects better through the plate, for example in the dark theme; at 0 % only the grid stays. From above nothing changes.",
-      "de": "In den Einstellungen unter Darstellung gibt es einen neuen Regler für die Deckkraft der Arbeitsebene von unten. Stellt man ihn niedriger, sieht man die Objekte besser durch die Platte, etwa im dunklen Thema; bei 0 % bleibt nur das Raster. Von oben ändert sich nichts.",
-      "da": "Under Indstillinger, Udseende, er der en ny skyder for arbejdsplanets dækning set nedefra. Skru den ned for at se dine objekter bedre gennem pladen, for eksempel i det mørke tema; ved 0 % bliver kun gitteret. Oppefra ændrer intet sig."
-    },
-    "guide": {
-      "chapter": "view"
-    }
-  },
-  {
-    "topic": {
-      "en": "View",
-      "de": "Ansicht",
-      "da": "Visning"
-    },
-    "title": {
-      "en": "Turntable: the current plate, and your view comes back",
-      "de": "Drehteller: die aktuelle Platte, und deine Ansicht kommt zurück",
-      "da": "Drejeskive: den aktuelle plade, og din visning kommer tilbage"
-    },
-    "body": {
-      "en": "With several build plates, the turntable in the presentation now turns round the parts of the current plate instead of the middle of all of them. Leaving the presentation brings back the view and zoom you had before.",
-      "de": "Bei mehreren Druckplatten dreht der Drehteller in der Präsentation jetzt um die Teile der aktuellen Platte statt um die Mitte von allem. Verlässt du die Präsentation, hast du wieder die Ansicht und den Zoom von vorher.",
-      "da": "Med flere byggeplader drejer drejeskiven i præsentationen nu om delene på den aktuelle plade i stedet for midten af det hele. Når du forlader præsentationen, får du visningen og zoomen fra før tilbage."
-    },
-    "guide": {
-      "chapter": "start"
+      "section": "hollowing"
     }
   },
   {
@@ -171,34 +51,17 @@
       "da": "Former"
     },
     "title": {
-      "en": "Nordic Hook, Box and Cup: place the hooks yourself",
-      "de": "Nordic Hook, Box und Cup: Haken selbst setzen",
-      "da": "Nordic Hook, Box og Cup: placér krogene selv"
+      "en": "Bent tube as a U channel with a lid",
+      "de": "Gebogenes Rohr als U-Kanal mit Deckel",
+      "da": "Bøjet rør som U-kanal med låg"
     },
     "body": {
-      "en": "Switch on Place hooks yourself and a small grid shows every slot on the back. A click changes it from hook to peg to nothing, so a large plate can have a hook in every row, or leave out the places you do not need.",
-      "de": "Schalte „Haken selbst setzen“ ein, und ein kleines Raster zeigt jeden Schlitz auf der Rückseite. Ein Klick wechselt zwischen Haken, Stift und nichts. So bekommt eine große Platte in jeder Reihe einen Haken, oder du lässt Plätze frei, die du nicht brauchst.",
-      "da": "Slå „Placér kroge selv“ til, og et lille gitter viser hver slids på bagsiden. Et klik skifter mellem krog, tap og ingenting, så en stor plade kan få en krog i hver række, eller du kan udelade de pladser, du ikke har brug for."
+      "en": "The bent tube has a new profile, an open U channel for LED strips or cables, through every bend. A switch lays a snap-on lid beside it that follows the channel; both print lying flat without supports. The panel now also shows the size left inside, for every profile.",
+      "de": "Das gebogene Rohr hat ein neues Profil: einen offenen U-Kanal für LED-Streifen oder Kabel, durch jede Biegung. Ein Schalter legt einen Aufschnappdeckel daneben, der dem Kanal folgt; beide drucken liegend ohne Stützen. Das Eigenschaftenfenster zeigt jetzt außerdem bei jedem Profil das Innenmaß.",
+      "da": "Det bøjede rør har fået en ny profil: en åben U-kanal til LED-strips eller kabler, gennem alle bøjninger. En kontakt lægger et kliklåg ved siden af, som følger kanalen; begge printes liggende uden støtte. Panelet viser nu også det indvendige mål for alle profiler."
     },
     "guide": {
-      "section": "skadis"
-    }
-  },
-  {
-    "topic": {
-      "en": "Shapes",
-      "de": "Formen",
-      "da": "Former"
-    },
-    "title": {
-      "en": "Head: a wide neck stands straight",
-      "de": "Kopf: Ein breiter Hals steht gerade",
-      "da": "Hoved: en bred hals står lige"
-    },
-    "body": {
-      "en": "With the straight neck, a neck as wide as the jaw or wider no longer pinches inwards below the cheek.",
-      "de": "Mit dem geraden Hals zieht sich ein Hals, der so breit wie der Kiefer oder breiter ist, unter der Wange nicht mehr nach innen.",
-      "da": "Med den lige hals snævrer en hals, der er lige så bred som kæben eller bredere, ikke længere ind under kinden."
+      "section": "bentTubes"
     }
   },
   {
@@ -228,24 +91,241 @@
       "da": "Former"
     },
     "title": {
-      "en": "Bent tube as a U channel with a lid",
-      "de": "Gebogenes Rohr als U-Kanal mit Deckel",
-      "da": "Bøjet rør som U-kanal med låg"
+      "en": "Nordic Hook, Box and Cup: place the hooks yourself",
+      "de": "Nordic Hook, Box und Cup: Haken selbst setzen",
+      "da": "Nordic Hook, Box og Cup: placér krogene selv"
     },
     "body": {
-      "en": "The bent tube has a new profile, an open U channel for LED strips or cables, through every bend. A switch lays a snap-on lid beside it that follows the channel; both print lying flat without supports. The panel now also shows the size left inside, for every profile.",
-      "de": "Das gebogene Rohr hat ein neues Profil: einen offenen U-Kanal für LED-Streifen oder Kabel, durch jede Biegung. Ein Schalter legt einen Aufschnappdeckel daneben, der dem Kanal folgt; beide drucken liegend ohne Stützen. Das Eigenschaftenfenster zeigt jetzt außerdem bei jedem Profil das Innenmaß.",
-      "da": "Det bøjede rør har fået en ny profil: en åben U-kanal til LED-strips eller kabler, gennem alle bøjninger. En kontakt lægger et kliklåg ved siden af, som følger kanalen; begge printes liggende uden støtte. Panelet viser nu også det indvendige mål for alle profiler."
+      "en": "Switch on Place hooks yourself and a small grid shows every slot on the back. A click changes it from hook to peg to nothing, so a large plate can have a hook in every row, or leave out the places you do not need.",
+      "de": "Schalte „Haken selbst setzen“ ein, und ein kleines Raster zeigt jeden Schlitz auf der Rückseite. Ein Klick wechselt zwischen Haken, Stift und nichts. So bekommt eine große Platte in jeder Reihe einen Haken, oder du lässt Plätze frei, die du nicht brauchst.",
+      "da": "Slå „Placér kroge selv“ til, og et lille gitter viser hver slids på bagsiden. Et klik skifter mellem krog, tap og ingenting, så en stor plade kan få en krog i hver række, eller du kan udelade de pladser, du ikke har brug for."
     },
     "guide": {
-      "section": "bentTubes"
+      "section": "skadis"
     }
   },
   {
     "topic": {
-      "en": "Arrange",
-      "de": "Anordnen",
-      "da": "Arranger"
+      "en": "Shapes",
+      "de": "Formen",
+      "da": "Former"
+    },
+    "title": {
+      "en": "Nordic Box and Cup click into the board",
+      "de": "Nordic Box und Cup rasten in der Platte ein",
+      "da": "Nordic Box og Cup klikker fast i pladen"
+    },
+    "body": {
+      "en": "Switch on Snap lock and a springy tongue in the back clicks into the slot, so the box or cup stays in the board when you take something out of it. Pull it towards you and lift firmly to take it off. The Nordic Hook already had this.",
+      "de": "Schalte „Einrasten“ ein, und eine federnde Zunge in der Rückwand rastet im Schlitz ein. So bleibt die Box oder der Becher in der Platte, wenn du etwas herausnimmst. Zum Abnehmen zu dir ziehen und kräftig anheben. Beim Nordic Hook gab es das schon.",
+      "da": "Slå „Kliklås“ til, og en fjedrende tunge i bagsiden klikker fast i slidsen, så boksen eller koppen bliver i pladen, når du tager noget op af den. Træk den ud mod dig, og løft med et fast tag for at tage den af. Nordic Hook havde det allerede."
+    },
+    "guide": {
+      "section": "skadis"
+    }
+  },
+  {
+    "topic": {
+      "en": "Shapes",
+      "de": "Formen",
+      "da": "Former"
+    },
+    "title": {
+      "en": "Picture frame: portrait or landscape with one click",
+      "de": "Bilderrahmen: Hoch- oder Querformat mit einem Klick",
+      "da": "Billedramme: højformat eller tværformat med ét klik"
+    },
+    "body": {
+      "en": "A button under Picture size swaps width and height. The frame is built anew, so the moulding and the keyholes keep their shape and the hangers stay at the top.",
+      "de": "Ein Knopf unter der Bildgröße tauscht Breite und Höhe. Der Rahmen wird neu gebaut: Profil und Schlüssellöcher behalten ihre Form, und die Aufhängung bleibt oben.",
+      "da": "En knap under billedets størrelse bytter om på bredde og højde. Rammen bygges på ny, så profilen og nøglehullerne beholder deres form, og ophænget bliver øverst."
+    },
+    "guide": {
+      "section": "pictureFrame"
+    }
+  },
+  {
+    "topic": {
+      "en": "Shapes",
+      "de": "Formen",
+      "da": "Former"
+    },
+    "title": {
+      "en": "Head: a wide neck stands straight",
+      "de": "Kopf: Ein breiter Hals steht gerade",
+      "da": "Hoved: en bred hals står lige"
+    },
+    "body": {
+      "en": "With the straight neck, a neck as wide as the jaw or wider no longer pinches inwards below the cheek.",
+      "de": "Mit dem geraden Hals zieht sich ein Hals, der so breit wie der Kiefer oder breiter ist, unter der Wange nicht mehr nach innen.",
+      "da": "Med den lige hals snævrer en hals, der er lige så bred som kæben eller bredere, ikke længere ind under kinden."
+    }
+  },
+  {
+    "topic": {
+      "en": "Holes and pockets",
+      "de": "Löcher und Taschen",
+      "da": "Huller og lommer"
+    },
+    "title": {
+      "en": "Say how many holes go round a cylinder",
+      "de": "Anzahl der Löcher rund um einen Zylinder vorgeben",
+      "da": "Bestem, hvor mange huller der går rundt om en cylinder"
+    },
+    "body": {
+      "en": "On the round wall of a cylinder, tube or bore, the hole pattern now takes a number: with Holes round the wall at 12, a row has exactly 12 holes, spread evenly all the way round. You no longer have to find the right spacing. Rows sets how many rows there are; size, depth and the distance between the rows stay yours to set.",
+      "de": "An der runden Wand eines Zylinders, Rohrs oder einer Bohrung nimmt das Lochmuster jetzt eine Anzahl: Steht Löcher rundherum auf 12, hat jede Reihe genau 12 Löcher, gleichmäßig um die Wand verteilt. Du musst nicht mehr nach dem passenden Abstand suchen. Reihen gibt die Zahl der Reihen vor; Größe, Tiefe und Reihenabstand stellst du weiter selbst ein.",
+      "da": "På den runde væg af en cylinder, et rør eller en boring kan hulmønsteret nu få et antal: står Huller hele vejen rundt på 12, har hver række præcis 12 huller, jævnt fordelt hele vejen rundt. Du skal ikke længere lede efter den rigtige afstand. Rækker angiver antallet af rækker; størrelse, dybde og afstanden mellem rækkerne indstiller du stadig selv."
+    },
+    "guide": {
+      "section": "holePattern"
+    }
+  },
+  {
+    "topic": {
+      "en": "Holes and pockets",
+      "de": "Löcher und Taschen",
+      "da": "Huller og lommer"
+    },
+    "title": {
+      "en": "Port openings for audio and push buttons",
+      "de": "Aussparungen für Audio und Drucktaster",
+      "da": "Portåbninger til lyd og trykknapper"
+    },
+    "body": {
+      "en": "The socket list of the port opening now has a 3.5 mm audio jack, RCA, Toslink (with its screw hole) and push buttons of 12, 16, 19 and 22 mm, for the front and back panel of a case. A Toslink or D-Sub 9 with its screw holes can now be changed to another socket in its panel.",
+      "de": "Die Buchsenliste der Aussparung hat jetzt Klinke 3,5 mm, RCA, Toslink (mit seinem Schraubloch) und Drucktaster mit 12, 16, 19 und 22 mm, für Front und Rückwand eines Gehäuses. Ein Toslink oder D-Sub 9 mit seinen Schraublöchern lässt sich im Eigenschaftenfenster jetzt auf eine andere Buchse umstellen.",
+      "da": "Listen over stik i portåbningen har nu et 3,5 mm jackstik, RCA, Toslink (med skruehul) og trykknapper på 12, 16, 19 og 22 mm til front og bagside af et kabinet. En Toslink eller D-Sub 9 med skruehuller kan nu skiftes til et andet stik i sit panel."
+    },
+    "guide": {
+      "chapter": "threads"
+    }
+  },
+  {
+    "topic": {
+      "en": "Holes and pockets",
+      "de": "Löcher und Taschen",
+      "da": "Huller og lommer"
+    },
+    "title": {
+      "en": "Six-sided magnet pockets",
+      "de": "Sechseckige Magnettaschen",
+      "da": "Sekskantede magnetlommer"
+    },
+    "body": {
+      "en": "The Magnet pocket tool and the magnets of a lid now offer a hexagon beside the round pocket. The magnet sits just as tight between the six flat sides, and the corners leave room for the glue.",
+      "de": "Beim Werkzeug Magnettasche und bei den Magneten eines Deckels gibt es neben der runden jetzt auch eine sechseckige Tasche. Der Magnet sitzt zwischen den sechs geraden Seiten genauso fest, und in den Ecken ist Platz für den Kleber.",
+      "da": "Værktøjet Magnetlomme og magneterne i et låg har nu en sekskantet lomme ved siden af den runde. Magneten sidder lige så fast mellem de seks lige sider, og i hjørnerne er der plads til limen."
+    },
+    "guide": {
+      "section": "magnetPocket"
+    }
+  },
+  {
+    "topic": {
+      "en": "Threads",
+      "de": "Gewinde",
+      "da": "Gevind"
+    },
+    "title": {
+      "en": "Screws for the bit you have",
+      "de": "Schrauben passend zum Bit",
+      "da": "Skruer, der passer til din bit"
+    },
+    "body": {
+      "en": "A screw's drive has a new list, Bit or key: choose T20, a 5 mm hex key or Robertson #2, and the recess gets the right size with 0.2 mm of room for a real bit. The list shows only the sizes the head has room for.",
+      "de": "Beim Antrieb einer Schraube gibt es eine neue Liste, Bit oder Schlüssel: Wähle T20, einen Inbusschlüssel mit 5 mm oder Robertson #2, und die Vertiefung bekommt die richtige Größe mit 0,2 mm Spiel für einen echten Bit. Die Liste zeigt nur Größen, für die der Kopf Platz hat.",
+      "da": "Skruens drev har fået en ny liste, Bit eller nøgle: vælg T20, en 5 mm unbrakonøgle eller Robertson #2, så får hullet den rigtige størrelse med 0,2 mm luft til en rigtig bit. Listen viser kun de størrelser, hovedet har plads til."
+    },
+    "guide": {
+      "chapter": "threads"
+    }
+  },
+  {
+    "topic": {
+      "en": "Text",
+      "de": "Text",
+      "da": "Tekst"
+    },
+    "title": {
+      "en": "Cable channel on the name tag",
+      "de": "Kabelkanal am Namensschild",
+      "da": "Kabelkanal på navneskiltet"
+    },
+    "body": {
+      "en": "The name tag card has a new switch, Cable channel: a channel along the underside, so the tag can be pressed onto a USB or network cable and stays on it as a label. You set the cable's diameter and how firmly it grips; it prints without supports.",
+      "de": "Die Karte des Namensschilds hat einen neuen Schalter Kabelkanal: ein Kanal an der Unterseite, damit das Schild auf ein USB- oder Netzwerkkabel gedrückt werden kann und als Markierung daran hält. Du stellst den Kabeldurchmesser und den Halt ein; es druckt ohne Stützen.",
+      "da": "Navneskiltets kort har en ny kontakt, Kabelkanal: en kanal på undersiden, så skiltet kan trykkes på et USB- eller netværkskabel og bliver siddende som mærkat. Du indstiller kablets diameter, og hvor fast det holder; det printes uden støtte."
+    },
+    "guide": {
+      "chapter": "text"
+    }
+  },
+  {
+    "topic": {
+      "en": "Text",
+      "de": "Text",
+      "da": "Tekst"
+    },
+    "title": {
+      "en": "Braille: paste ASCII braille (BRF)",
+      "de": "Braille: ASCII-Braille (BRF) einfügen",
+      "da": "Punktskrift: indsæt ASCII-punktskrift (BRF)"
+    },
+    "body": {
+      "en": "The Braille shape's Grade list has a new choice, ASCII braille (BRF): text that a braille translation program or a braille font has already turned into braille goes in cell by cell and is not translated a second time.",
+      "de": "Die Liste Schriftgrad der Braille-Form hat eine neue Wahl, ASCII-Braille (BRF): Text, den ein Braille-Übersetzungsprogramm oder eine Braille-Schriftart schon in Braille umgesetzt hat, wird Zelle für Zelle übernommen und nicht ein zweites Mal übersetzt.",
+      "da": "Punktskriftformens liste Grad har fået et nyt valg, ASCII-punktskrift (BRF): tekst, som et oversættelsesprogram eller en punktskrifttype allerede har sat om til punktskrift, overtages celle for celle og oversættes ikke en gang til."
+    },
+    "guide": {
+      "chapter": "text"
+    }
+  },
+  {
+    "topic": {
+      "en": "Editing",
+      "de": "Bearbeiten",
+      "da": "Redigering"
+    },
+    "title": {
+      "en": "Groups: holes and parts no longer go missing",
+      "de": "Gruppen: Löcher und Teile gehen nicht mehr verloren",
+      "da": "Grupper: huller og dele forsvinder ikke længere"
+    },
+    "body": {
+      "en": "In some groups a fillet, a chamfer, Hollow or the STEP export could fill a hole in or leave out a part, without a word. Each cut and each join is now measured, and one that does not fit is made anew.\n\nA dormer also keeps the corner of its gable when you group it with its roof. At a few roof pitches it can still lose a little. If a saved group has the dent, ungroup it and group it again.",
+      "de": "Bei manchen Gruppen konnten Verrunden, Anfasen, Aushöhlen oder der STEP-Export ohne Hinweis ein Loch zufüllen oder ein Teil weglassen. Jetzt wird jeder Schnitt und jede Verbindung nachgemessen und neu gerechnet, wenn etwas nicht passt.\n\nAuch eine Gaube behält die Ecke ihres Giebels, wenn du sie mit dem Dach gruppierst. Bei einzelnen Dachneigungen kann noch ein wenig fehlen. Hat eine gespeicherte Gruppe die Delle, löse sie auf und gruppiere sie neu.",
+      "da": "I nogle grupper kunne afrunding, affasning, Hul eller STEP-eksporten fylde et hul ud eller udelade en del uden at sige det. Nu måles hvert snit og hver samling efter og laves om, hvis noget ikke passer.\n\nEn kvist beholder også hjørnet af sin gavl, når du grupperer den med taget. Ved enkelte taghældninger kan der stadig mangle lidt. Har en gemt gruppe bulen, så ophæv gruppen og gruppér igen."
+    },
+    "guide": {
+      "section": "exporting"
+    }
+  },
+  {
+    "topic": {
+      "en": "Editing",
+      "de": "Bearbeiten",
+      "da": "Redigering"
+    },
+    "title": {
+      "en": "Wrap several shapes around a cylinder together",
+      "de": "Mehrere Formen gemeinsam um einen Zylinder wickeln",
+      "da": "Vikl flere former rundt om en cylinder på én gang"
+    },
+    "body": {
+      "en": "Select several shapes and wrap them around one cylinder in one step. Each keeps its colour and its place, such as the colour layers of a lithophane. Very fine meshes wrap much faster too: one test layer took over four minutes and now takes about three seconds.",
+      "de": "Wähle mehrere Formen aus und wickle sie in einem Schritt um einen Zylinder. Jede behält ihre Farbe und ihren Platz, etwa die Farbschichten einer Lithophanie. Auch sehr feine Netze sind viel schneller gewickelt: Eine Testschicht brauchte über vier Minuten, jetzt sind es etwa drei Sekunden.",
+      "da": "Markér flere former, og vikl dem rundt om en cylinder i ét trin. Hver form beholder sin farve og sin plads, for eksempel farvelagene i en litofani. Meget fine net vikles også meget hurtigere: et testlag tog over fire minutter og tager nu cirka tre sekunder."
+    },
+    "guide": {
+      "section": "wrapCylinder"
+    }
+  },
+  {
+    "topic": {
+      "en": "Editing",
+      "de": "Bearbeiten",
+      "da": "Redigering"
     },
     "title": {
       "en": "Pattern: set the gap between the pieces",
@@ -259,6 +339,283 @@
     },
     "guide": {
       "chapter": "select"
+    }
+  },
+  {
+    "topic": {
+      "en": "Editing",
+      "de": "Bearbeiten",
+      "da": "Redigering"
+    },
+    "title": {
+      "en": "The mouse wheel zooms again while you draw",
+      "de": "Das Mausrad zoomt beim Zeichnen wieder",
+      "da": "Musehjulet zoomer igen, mens du tegner"
+    },
+    "body": {
+      "en": "Between two points of a line, or while measuring in a sketch, the wheel zooms again. Hold Z while you turn it to make the line a little longer or shorter. While you drag something it stays as it was: the wheel gives the fine step, and Z zooms.",
+      "de": "Zwischen zwei Punkten einer Linie und beim Messen in der Skizze zoomt das Rad wieder. Halte beim Drehen Z gedrückt, um die Linie ein wenig länger oder kürzer zu machen. Beim Ziehen bleibt es, wie es war: Das Rad macht den feinen Schritt, und mit Z zoomst du.",
+      "da": "Mellem to punkter på en linje, og når du måler i en skitse, zoomer hjulet igen. Hold Z nede, mens du drejer, for at gøre linjen lidt længere eller kortere. Når du trækker i noget, er det som før: Hjulet giver det fine trin, og Z zoomer."
+    },
+    "guide": {
+      "chapter": "sketches"
+    }
+  },
+  {
+    "topic": {
+      "en": "View",
+      "de": "Ansicht",
+      "da": "Visning"
+    },
+    "title": {
+      "en": "Section view: a steady View cut, and keys to move it",
+      "de": "Schnittansicht: ruhiger Blick-Schnitt und Tasten zum Verschieben",
+      "da": "Snitvisning: et roligt udsnit fra blikket og taster til at flytte det"
+    },
+    "body": {
+      "en": "With the cut facing the screen, turning the view no longer makes the cut drift away or the slider knob move by itself.\n\nNew: Move with the camera keeps the cut in front of the camera, so zooming in cuts deeper. The keys [ and ] move any cut by 1 mm (Shift: 10 mm), and so does Alt with the mouse wheel.",
+      "de": "Steht der Schnitt zum Bildschirm, wandert er beim Drehen der Ansicht nicht mehr weg, und der Reglerknopf bewegt sich nicht mehr von selbst.\n\nNeu: Mit der Kamera bewegen hält den Schnitt vor der Kamera, Heranzoomen schneidet also tiefer. Die Tasten [ und ] verschieben jeden Schnitt um 1 mm (mit Umschalt oder { und } 10 mm), ebenso Alt mit dem Mausrad.",
+      "da": "Når snittet vender mod skærmen, glider det ikke længere væk, mens du drejer visningen, og skyderens knop flytter sig ikke af sig selv.\n\nNyt: Flyt med kameraet bliver snittet foran kameraet, så når du zoomer ind, skærer det dybere. Tasterne [ og ] flytter ethvert snit 1 mm (med Shift 10 mm), og det samme gør Alt med musehjulet."
+    },
+    "guide": {
+      "chapter": "view"
+    }
+  },
+  {
+    "topic": {
+      "en": "View",
+      "de": "Ansicht",
+      "da": "Visning"
+    },
+    "title": {
+      "en": "Move arrows stay in view when you zoom in",
+      "de": "Die Pfeile zum Verschieben bleiben beim Heranzoomen im Bild",
+      "da": "Pilene til at flytte bliver i billedet, når du zoomer ind"
+    },
+    "body": {
+      "en": "Zoom in on a corner or a detail and the red, green and blue arrows come along: they stand together on the part of the shape you still see. So you can move it without zooming out.",
+      "de": "Zoomst du auf eine Ecke oder ein Detail, kommen der rote, der grüne und der blaue Pfeil mit: Sie stehen zusammen auf dem Stück der Form, das du noch siehst. So verschiebst du sie, ohne herauszuzoomen.",
+      "da": "Zoomer du ind på et hjørne eller en detalje, følger den røde, den grønne og den blå pil med: De står samlet på den del af formen, du stadig kan se. Så kan du flytte den uden at zoome ud."
+    },
+    "guide": {
+      "chapter": "shapes"
+    }
+  },
+  {
+    "topic": {
+      "en": "View",
+      "de": "Ansicht",
+      "da": "Visning"
+    },
+    "title": {
+      "en": "Flush faces: a click takes the smaller body",
+      "de": "Bündige Flächen: Ein Klick nimmt den kleineren Körper",
+      "da": "Flader i samme plan: et klik tager det mindste legeme"
+    },
+    "body": {
+      "en": "Where faces of two bodies lie in the same plane, a click there used to select now the one, now the other. It now takes the smaller body, which is also the one you see there, and two selected bodies no longer flicker.",
+      "de": "Wo Flächen zweier Körper in derselben Ebene liegen, wählte ein Klick bisher mal den einen, mal den anderen. Jetzt nimmt er den kleineren Körper, und den siehst du dort auch; zwei ausgewählte Körper flackern nicht mehr.",
+      "da": "Hvor flader på to legemer ligger i samme plan, valgte et klik før snart det ene, snart det andet. Nu tager det det mindste legeme, som også er det, du ser dér, og to valgte legemer flimrer ikke længere."
+    },
+    "guide": {
+      "chapter": "view"
+    }
+  },
+  {
+    "topic": {
+      "en": "View",
+      "de": "Ansicht",
+      "da": "Visning"
+    },
+    "title": {
+      "en": "Turntable: the current plate, and your view comes back",
+      "de": "Drehteller: die aktuelle Platte, und deine Ansicht kommt zurück",
+      "da": "Drejeskive: den aktuelle plade, og din visning kommer tilbage"
+    },
+    "body": {
+      "en": "With several build plates, the turntable in the presentation now turns round the parts of the current plate instead of the middle of all of them. Leaving the presentation brings back the view and zoom you had before.",
+      "de": "Bei mehreren Druckplatten dreht der Drehteller in der Präsentation jetzt um die Teile der aktuellen Platte statt um die Mitte von allem. Verlässt du die Präsentation, hast du wieder die Ansicht und den Zoom von vorher.",
+      "da": "Med flere byggeplader drejer drejeskiven i præsentationen nu om delene på den aktuelle plade i stedet for midten af det hele. Når du forlader præsentationen, får du visningen og zoomen fra før tilbage."
+    },
+    "guide": {
+      "chapter": "start"
+    }
+  },
+  {
+    "topic": {
+      "en": "View",
+      "de": "Ansicht",
+      "da": "Visning"
+    },
+    "title": {
+      "en": "A thinner workplane seen from below",
+      "de": "Arbeitsebene von unten durchsichtiger",
+      "da": "Et tyndere arbejdsplan set nedefra"
+    },
+    "body": {
+      "en": "Under Settings, Appearance, there is a new slider for the opacity of the workplane from below. Turn it down to see your objects better through the plate, for example in the dark theme; at 0 % only the grid stays. From above nothing changes.",
+      "de": "In den Einstellungen unter Darstellung gibt es einen neuen Regler für die Deckkraft der Arbeitsebene von unten. Stellt man ihn niedriger, sieht man die Objekte besser durch die Platte, etwa im dunklen Thema; bei 0 % bleibt nur das Raster. Von oben ändert sich nichts.",
+      "da": "Under Indstillinger, Udseende, er der en ny skyder for arbejdsplanets dækning set nedefra. Skru den ned for at se dine objekter bedre gennem pladen, for eksempel i det mørke tema; ved 0 % bliver kun gitteret. Oppefra ændrer intet sig."
+    },
+    "guide": {
+      "chapter": "view"
+    }
+  },
+  {
+    "topic": {
+      "en": "View",
+      "de": "Ansicht",
+      "da": "Visning"
+    },
+    "title": {
+      "en": "Tape measure: the number is no longer hidden",
+      "de": "Maßband: Die Zahl ist nicht mehr verdeckt",
+      "da": "Målebånd: tallet er ikke længere skjult"
+    },
+    "body": {
+      "en": "The length shown while you measure now stands above the point, where the mouse pointer does not cover it.",
+      "de": "Die Länge steht beim Messen jetzt über dem Punkt, wo der Mauszeiger sie nicht verdeckt.",
+      "da": "Længden, der vises, mens du måler, står nu over punktet, hvor musemarkøren ikke dækker den."
+    },
+    "guide": {
+      "chapter": "view"
+    }
+  },
+  {
+    "topic": {
+      "en": "View",
+      "de": "Ansicht",
+      "da": "Visning"
+    },
+    "title": {
+      "en": "A small brick for the building brick unit",
+      "de": "Ein kleiner Baustein für das Bausteinmaß",
+      "da": "En lille klods til byggeklodsernes enhed"
+    },
+    "body": {
+      "en": "With building bricks in the design, the unit switch beside the snap grid shows a small brick instead of the word stud. It measures everything in studs, 1 stud being 8 mm. The step Brick in the snap grid list carries the same picture.",
+      "de": "Sind Bausteine im Entwurf, zeigt der Einheitenschalter neben dem Raster jetzt einen kleinen Baustein statt des Wortes stud. Damit misst du alles in Noppen, 1 Noppe sind 8 mm. Die Stufe Baustein in der Rasterliste trägt dasselbe Bild.",
+      "da": "Er der byggeklodser i designet, viser enhedskontakten ved siden af fanggitteret nu en lille klods i stedet for ordet stud. Så måles alt i knopper, og 1 knop er 8 mm. Trinnet Klods i listen har det samme billede."
+    },
+    "guide": {
+      "chapter": "start"
+    }
+  },
+  {
+    "topic": {
+      "en": "Files, import and export",
+      "de": "Dateien, Import und Export",
+      "da": "Filer, import og eksport"
+    },
+    "title": {
+      "en": "Drop files onto the start page",
+      "de": "Dateien auf die Startseite ziehen",
+      "da": "Træk filer over på startsiden"
+    },
+    "body": {
+      "en": "Drag a file from your file manager onto the start page and it opens, as with the button to open or import: a design is opened, STL, STEP, 3MF, SVG and the other formats are imported into a new design.",
+      "de": "Zieh eine Datei aus dem Dateimanager auf die Startseite, und sie öffnet sich wie über den Knopf zum Öffnen oder Importieren: Ein Entwurf wird geöffnet, STL, STEP, 3MF, SVG und die anderen Formate werden in einen neuen Entwurf importiert.",
+      "da": "Træk en fil fra filhåndteringen over på startsiden, så åbnes den som med knappen til at åbne eller importere: Et design åbnes, og STL, STEP, 3MF, SVG og de andre formater importeres i et nyt design."
+    },
+    "guide": {
+      "chapter": "start"
+    }
+  },
+  {
+    "topic": {
+      "en": "Files, import and export",
+      "de": "Dateien, Import und Export",
+      "da": "Filer, import og eksport"
+    },
+    "title": {
+      "en": "Circuit boards from STEP files keep their colours",
+      "da": "Printkort fra STEP-filer beholder deres farver",
+      "de": "Platinen aus STEP-Dateien behalten ihre Farben"
+    },
+    "body": {
+      "en": "A STEP file with more than 400 bodies used to come in as one body in one colour. Now the bodies of one colour within a part are joined, so a circuit board with 927 bodies comes in as 32 parts, in the file's colours and under the names of its components, still as exact CAD bodies. Parts coloured face by face take the colour that covers most of their surface.",
+      "da": "En STEP-fil med mere end 400 legemer kom før ind som ét legeme i én farve. Nu samles legemerne med samme farve inden for en del, så et printkort med 927 legemer kommer ind som 32 dele, i filens farver og under komponenternes navne, stadig som eksakte CAD-legemer. Dele, der er farvet flade for flade, får den farve, der dækker det meste af deres overflade.",
+      "de": "Eine STEP-Datei mit mehr als 400 Körpern kam bisher als ein einziger Körper in einer Farbe herein. Jetzt werden die Körper gleicher Farbe innerhalb eines Bauteils zusammengefasst: Eine Platine mit 927 Körpern kommt als 32 Teile herein, in den Farben der Datei und unter den Namen ihrer Bauteile, weiterhin als exakte CAD-Körper. Teile, bei denen nur die Flächen gefärbt sind, bekommen die Farbe, die den größten Teil ihrer Oberfläche bedeckt."
+    },
+    "guide": {
+      "section": "importing"
+    }
+  },
+  {
+    "topic": {
+      "en": "Files, import and export",
+      "de": "Dateien, Import und Export",
+      "da": "Filer, import og eksport"
+    },
+    "title": {
+      "en": "STEP files: resized groups and name tags come out right",
+      "de": "STEP-Dateien: skalierte Gruppen und Namensschilder stimmen jetzt",
+      "da": "STEP-filer: skalerede grupper og navneskilte bliver rigtige"
+    },
+    "body": {
+      "en": "A group you have resized now goes into the STEP file as you see it: in a group enlarged to 150 %, the hole of a tube used to be 28 % too small there. Name tags with a flat inlay or text on the back are now complete, and text with rounded or chamfered letters is in the file too; before, those parts were left out.",
+      "de": "Eine Gruppe, deren Größe du geändert hast, geht jetzt so in die STEP-Datei, wie du sie siehst: Bei einer auf 150 % vergrößerten Gruppe war das Loch eines Rohrs dort bisher um 28 % zu klein. Namensschilder mit bündiger Einlage oder Text auf der Rückseite sind jetzt vollständig, und Text mit gerundeten oder angefasten Buchstaben ist auch dabei; vorher fehlten diese Teile.",
+      "da": "En gruppe, du har ændret størrelsen på, kommer nu med i STEP-filen, som du ser den: I en gruppe forstørret til 150 % var hullet i et rør før 28 % for lille dér. Navneskilte med plant indlæg eller tekst på bagsiden er nu komplette, og tekst med afrundede eller affasede bogstaver er også med; før manglede de dele."
+    },
+    "guide": {
+      "section": "exporting"
+    }
+  },
+  {
+    "topic": {
+      "en": "Files, import and export",
+      "de": "Dateien, Import und Export",
+      "da": "Filer, import og eksport"
+    },
+    "title": {
+      "en": "Backups: nothing gets lost",
+      "de": "Sicherungen: Nichts geht verloren",
+      "da": "Sikkerhedskopier: intet går tabt"
+    },
+    "body": {
+      "en": "– Folders whose names differ only in their spaces, and designs whose long names differ only at the end in an emoji, no longer become one when you bring a backup back.\n– If the hourly backup could not read everything, its name ends in incomplete, the start page says what is missing, and the last complete backup is kept.\n– With a long design name, each build plate keeps its own file name on export, so a file is not overwritten by accident.",
+      "de": "– Ordner, deren Namen sich nur in den Leerzeichen unterscheiden, und Entwürfe mit langen Namen, die sich nur in einem Emoji unterscheiden, werden beim Zurückholen einer Sicherung nicht mehr zusammengelegt.\n– Konnte die stündliche Sicherung nicht alles lesen, endet ihr Name auf „incomplete“, die Startseite nennt, was fehlt, und die letzte vollständige Sicherung bleibt erhalten.\n– Auch bei einem langen Entwurfsnamen behält jede Druckplatte beim Export ihren eigenen Dateinamen, damit keine Datei versehentlich überschrieben wird.",
+      "da": "– Mapper, hvis navne kun adskiller sig ved mellemrum, og designs med lange navne, der kun adskiller sig ved en emoji, bliver ikke længere til ét, når du henter en sikkerhedskopi tilbage.\n– Kunne den timevise sikkerhedskopi ikke læse alt, ender dens navn på incomplete, startsiden siger, hvad der mangler, og den seneste komplette kopi bliver bevaret.\n– Også med et langt designnavn beholder hver byggeplade sit eget filnavn ved eksport, så en fil ikke overskrives ved et uheld."
+    },
+    "guide": {
+      "section": "yourBackup"
+    }
+  },
+  {
+    "topic": {
+      "en": "Languages",
+      "de": "Sprachen",
+      "da": "Sprog"
+    },
+    "title": {
+      "en": "layerling speaks Ukrainian",
+      "de": "layerling spricht Ukrainisch",
+      "da": "layerling taler ukrainsk"
+    },
+    "body": {
+      "en": "Українська is in the language menu: the whole interface, the user guide and the support page. No native speaker has read it yet, so tell us if a word sounds wrong.",
+      "de": "Українська steht im Sprachmenü: die ganze Oberfläche, die Anleitung und die Spendenseite. Noch hat niemand mit Ukrainisch als Muttersprache sie gelesen; sag uns, wenn ein Wort schief klingt.",
+      "da": "Українська står i sprogmenuen: hele brugerfladen, vejledningen og støttesiden. Ingen med ukrainsk som modersmål har læst den endnu, så sig til, hvis et ord lyder forkert."
+    },
+    "guide": {
+      "chapter": "start"
+    }
+  },
+  {
+    "topic": {
+      "en": "Speed",
+      "de": "Tempo",
+      "da": "Hastighed"
+    },
+    "title": {
+      "en": "Large designs: some long waits are much shorter",
+      "de": "Große Entwürfe: Einige lange Wartezeiten sind viel kürzer",
+      "da": "Store designs: nogle lange ventetider er blevet meget kortere"
+    },
+    "body": {
+      "en": "Single steps in designs with many parts, not layerling as a whole:\n\n– With 300 parts selected, an arrow key takes about 0.2 instead of 0.7 seconds, and duplicating them less than one second instead of seven. The hatching of flush faces goes away for that moment and comes back when you pause.\n– The print analysis takes about 3 instead of 13 seconds for 200 cylinders.\n– A plate with 24 holes that you stretched in one direction goes into a STEP file in 2 instead of 7 seconds.\n– On a layerling server of your own, a folder with thousands of designs is listed and searched at least twice as fast.",
+      "de": "Einzelne Schritte bei Entwürfen mit vielen Teilen, nicht layerling insgesamt:\n\n– Sind 300 Teile ausgewählt, braucht eine Pfeiltaste etwa 0,2 statt 0,7 Sekunden und das Duplizieren weniger als eine statt sieben Sekunden. Die Schraffur bündiger Flächen verschwindet für diesen Moment und kommt zurück, sobald du kurz wartest.\n– Die Druckanalyse braucht bei 200 Zylindern etwa 3 statt 13 Sekunden.\n– Eine Platte mit 24 Löchern, die du in eine Richtung gestreckt hast, kommt in 2 statt 7 Sekunden in eine STEP-Datei.\n– Auf einem eigenen layerling-Server wird ein Ordner mit Tausenden Entwürfen mindestens doppelt so schnell aufgelistet und durchsucht.",
+      "da": "Enkelte trin i designs med mange dele, ikke layerling som helhed:\n\n– Med 300 dele valgt tager en piletast omkring 0,2 i stedet for 0,7 sekunder, og at duplikere dem tager under ét sekund i stedet for syv. Skraveringen af flader i samme plan forsvinder i det øjeblik og kommer tilbage, når du holder en lille pause.\n– Printanalysen tager omkring 3 i stedet for 13 sekunder ved 200 cylindre.\n– En plade med 24 huller, som du har strakt i én retning, kommer i en STEP-fil på 2 i stedet for 7 sekunder.\n– På din egen layerling-server bliver en mappe med tusindvis af designs vist og gennemsøgt mindst dobbelt så hurtigt."
     }
   }
 ]
