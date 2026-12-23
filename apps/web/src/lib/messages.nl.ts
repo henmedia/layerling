@@ -3683,7 +3683,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "inspector.surfaceFacesSome": "Gekozen vlakken: {count}. Alleen zij krijgen het patroon.",
   "inspector.surfaceFacesPick": "Vlakken aanklikken",
   "inspector.surfaceFacesDone": "Klaar met aanklikken",
-  "inspector.surfaceFacesClear": "Weer alle vlakken",
+  "inspector.surfaceFacesClear": "Terug naar alle vlakken",
   "inspector.surfaceFacesPickHint": "Klik in de weergave op de vlakken die het patroon moeten krijgen: de bovenkant, de onderkant of een zijkant. Een tweede klik haalt een vlak er weer uit. Bij een rond lichaam is de mantel één vlak.",
   "inspector.surfaceFacesShow": "Aangeklikte vlakken tonen",
   "inspector.surfaceFacesShowDone": "Aangeklikte vlakken verbergen",
