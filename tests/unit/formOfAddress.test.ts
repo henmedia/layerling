@@ -42,7 +42,7 @@ const OTHER_FORM = {
     word("vi|Vi", "gu"),
     word("vam|vami|vaš(?:a|e|i|o|ega|emu|em|im|ih|imi)?|ste|boste|niste|(?!\\p{L}*bajte)\\p{L}{2,}[ae]jte"),
     word(
-      "izberite|izberete|kliknite|kliknete|spremenite|potisnite|povlecite|povlečete|postavite|natisnite|nastavite|pritisnite|vklopite|izklopite|zavrtite|želite|odstranite|združite|uporabite|položite|naredite|premaknete|premaknite|držite|izbrišite|označite|shranite|tapnite|vnesite|vstavite|pustite|vidite|vpišite|odprite|zaprite|dvignite|dvignete|izmerite|vrnite|najdete|imate",
+      "izberite|izberete|kliknite|kliknete|spremenite|potisnite|povlecite|povlečete|postavite|natisnite|nastavite|pritisnite|vklopite|izklopite|zavrtite|želite|odstranite|združite|uporabite|položite|naredite|premaknete|premaknite|držite|izbrišite|označite|shranite|tapnite|vnesite|vstavite|pustite|vidite|vpišite|odprite|zaprite|dvignite|dvignete|izmerite|vrnite|najdete|imate|vtaknete|zataknete|vzamete|snamete",
     ),
   ],
   tr: [
