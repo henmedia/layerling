@@ -649,19 +649,20 @@ function shellsOf(positions: ArrayLike<number>, pieces: ArrayLike<number>): Shel
   return { closed, open };
 }
 
+/** How far (mm) each closed piece of a part grows on its inner sides where pieces only touch (see unionArchPartShells). */
+const ARCH_PART_TOUCH_OVERLAP = 1e-3;
 /**
- * How far (mm) the faces of a part's pieces move out where the pieces only touch (see unionArchPartShells): well above
- * the rounding to 32 bits, and too little to show. At a thousandth the two halves of a dormer's roof, crossing at the
- * ridge, left its slope so far out of flat that the view drew a line across it.
+ * How far (mm) the faces of the pieces move out instead where the body grown that way would lose something: well above
+ * the rounding to 32 bits, and too little to show.
  */
-const ARCH_PART_TOUCH_OVERLAP = 1e-4;
+const ARCH_PART_FACE_MOVE = 1e-4;
 /** How thin (mm) a needle in the joined body is folded away before the body is kept (see unionArchPartShells). */
 const ARCH_PART_NEEDLE = 1e-5;
 
 /**
  * The points of a closed shell with every face moved outwards by `by`, each corner to where its moved faces meet. The
- * faces keep their directions: stretched from its middle instead, a slanted face tilts a little against the one it
- * rests on, the two cross at a hair's angle, and the join leaves triangles too thin to be read in again (#2899).
+ * faces keep their directions: stretched along its box instead, a slanted face tilts a little against the one it rests
+ * on, the two cross at a hair's angle, and the join can leave triangles too thin to be read in again (#2899).
  */
 function shellGrownOutwards({ points, corners }: { points: ArrayLike<number>; corners: ArrayLike<number> }, by: number): number[] {
   const normals: Vec3[][] = Array.from({ length: points.length / 3 }, () => []);
@@ -708,12 +709,16 @@ function shellGrownOutwards({ points, corners }: { points: ArrayLike<number>; co
 type JoinedArchPart = { positions: Float32Array; points: Float32Array; corners: Uint32Array; open: number[] };
 
 /**
- * The closed shells joined into one body by Manifold, cut off below y = 0 with `trim`; null when it refuses them.
+ * The closed shells joined into one body by Manifold, cut off below y = 0 with `trim`; null when it refuses them. Where
+ * pieces only touch (a dormer's roof resting on its walls), they are joined again with each shell grown by
+ * ARCH_PART_TOUCH_OVERLAP only on sides strictly inside the plain body's outer box, so that the body is one piece
+ * (#2899) without shifting its outer dimensions.
  *
  * `upright` is the same part as the generator drew it. Turned to a roof's pitch, the faces its pieces share lie a
  * millionth of a millimetre apart in 32 bits, and the join can leave needles there which fold over when the body is
  * read in again: a dormer grouped with its roof got a dent in its gable (#2899). A part that would lose something that
- * way is joined upright and turned afterwards. One that does not keeps the mesh it always had, for saved designs.
+ * way is joined in other ways (see joinShells), at last upright and turned afterwards. One that does not keeps the mesh
+ * it always had, triangle for triangle: saved designs keep the numbers of its edges.
  */
 export function unionArchPartShells(runtime: ManifoldToplevel, positions: ArrayLike<number>, pieces: ArrayLike<number>, trim = false, upright: ArchPartBuild["upright"] = null): JoinedArchPart | null {
   const turned = joinShells(runtime, positions, pieces, trim);
@@ -788,15 +793,42 @@ function joinShells(runtime: ManifoldToplevel, positions: ArrayLike<number>, pie
     /** The same body without the faces of no thickness and the needles its pieces' joints left. */
     const tidied = (solid: typeof plain.joined) => {
       const whole = solid.asOriginal();
+      made.push(whole);
       const tidy = whole.simplify(ARCH_PART_NEEDLE);
-      made.push(whole, tidy);
-      return tidy.status() === "NoError" && Math.abs(tidy.volume() - solid.volume()) < 1e-3 ? tidy : solid;
+      made.push(tidy);
+      return tidy.status() === "NoError" && Math.abs(tidy.volume() - solid.volume()) < 1e-3 ? tidy : null;
     };
     // Pieces that only touch stay apart in the kernel; joined with other parts later they meet along faces of no
-    // thickness, where the kernel lays its triangles awry. With each face moved out by a hair they
-    // overlap and become one piece.
-    const grownBody = () => {
-      const grownSolids = closed.map((shell) => solidOf({ points: shellGrownOutwards(shell, ARCH_PART_TOUCH_OVERLAP), corners: shell.corners })).filter((solid) => solid !== null);
+    // thickness, where the kernel lays its triangles awry. Grown by a thousandth of a millimetre only on sides strictly
+    // inside the plain body's outer box, they overlap and become one piece without moving the part's outer dimensions.
+    const stretchedBody = () => {
+      const outer = plain.joined.boundingBox();
+      const grownSolids: typeof solids = [];
+      for (const solid of solids) {
+        const piece = trimmed(solid);
+        if (piece.isEmpty()) continue;
+        const b = piece.boundingBox();
+        const lo = b.min.map((v, k) => (v > outer.min[k] + 1e-6 ? v - ARCH_PART_TOUCH_OVERLAP : v));
+        const hi = b.max.map((v, k) => (v < outer.max[k] - 1e-6 ? v + ARCH_PART_TOUCH_OVERLAP : v));
+        if (lo.every((v, k) => v === b.min[k]) && hi.every((v, k) => v === b.max[k])) {
+          grownSolids.push(piece);
+          continue;
+        }
+        const s = lo.map((v, k) => (b.max[k] - b.min[k] > 1e-9 ? (hi[k] - v) / (b.max[k] - b.min[k]) : 1));
+        const t = lo.map((v, k) => v - b.min[k] * s[k]);
+        const moved = piece.transform([s[0], 0, 0, 0, 0, s[1], 0, 0, 0, 0, s[2], 0, t[0], t[1], t[2], 1]);
+        made.push(moved);
+        grownSolids.push(moved);
+      }
+      if (!grownSolids.length) return null;
+      const grownUnion = runtime.Manifold.union(grownSolids);
+      made.push(grownUnion);
+      const grown = collapse(grownUnion);
+      return grown.count < plain.count ? grown.joined : null;
+    };
+    /** The pieces joined with each face moved out by a hair: one piece as well, and no face tilts against another. */
+    const movedBody = () => {
+      const grownSolids = closed.map((shell) => solidOf({ points: shellGrownOutwards(shell, ARCH_PART_FACE_MOVE), corners: shell.corners })).filter((solid) => solid !== null);
       if (grownSolids.length !== solids.length) return null;
       const grownUnion = runtime.Manifold.union(grownSolids);
       made.push(grownUnion);
@@ -810,27 +842,32 @@ function joinShells(runtime: ManifoldToplevel, positions: ArrayLike<number>, pie
       made.push(fitted);
       return { joined: fitted, count: grown.count };
     };
-    const grown = plain.count > 1 ? grownBody() : null;
-    let joined = grown && grown.count < plain.count ? grown.joined : plain.joined;
-    let lost = lostOnReading(joined);
-    if (lost > 0) {
-      // The first body that reads in again unchanged is taken, or else the one that loses least.
-      const first = joined;
-      let other = grown;
-      const candidates = [
-        () => tidied(first),
-        () => (other ??= grownBody())?.joined,
-        () => other && tidied(other.joined),
-      ];
-      for (const candidate of candidates) {
-        const body = candidate();
-        const loses = body ? lostOnReading(body) : Infinity;
-        if (body && loses < lost) {
-          joined = body;
-          lost = loses;
-        }
-        if (lost === 0) break;
+    const first = (!placement && plain.count > 1 && stretchedBody()) || plain.joined;
+    let joined = first;
+    let lost = Infinity;
+    /** Takes the first body that reads in again unchanged, or else the one that loses least. */
+    const consider = (body: typeof first | null) => {
+      if (!body || lost === 0) return;
+      const loses = lostOnReading(body);
+      if (loses < lost) {
+        joined = body;
+        lost = loses;
       }
+    };
+    if (!placement) consider(first);
+    if (lost > 0) {
+      // Tidied first: the body as it is may keep edges of no length, which the edge tool's kernel refuses in a mesh.
+      const attempt = (body: typeof first) => {
+        consider(tidied(body));
+        if (placement || body !== first) consider(body);
+      };
+      // Where the part is one piece already, the moved faces are only built if tidying is not enough.
+      if (plain.count <= 1) attempt(first);
+      const moved = lost > 0 ? movedBody() : null;
+      const inOnePiece = moved !== null && moved.count < plain.count;
+      if (plain.count > 1 && !inOnePiece) attempt(first);
+      // Never back to more pieces than the first body has.
+      if (moved && lost > 0 && (inOnePiece || first === plain.joined)) attempt(moved.joined);
     }
     const mesh = joined.getMesh();
     const out = new Float32Array(mesh.triVerts.length * 3);

@@ -175,7 +175,7 @@ import type { ShellWallsPick } from "./workplane/ShellWallsPlan";
 import { endGridfinityDividerDrag, GridfinityDividersOverlay, syncGridfinityDividersOverlay, type GridfinityDividerDrag, type GridfinityDividersOverlayState } from "./workplane/GridfinityDividersOverlay";
 import { ClearanceMarkOverlay, clearanceFocusBox, syncClearanceMarkOverlay, type ClearanceMark, type ClearanceMarkOverlayState } from "./workplane/ClearanceMarkOverlay";
 import { clipThinWallOverlay, syncThinWallOverlay, type PrintCheckView } from "./workplane/ThinWallOverlay";
-import { restoreLayerViewCamera, saveLayerViewCamera, syncLayerViewOverlay, type LayerView } from "./workplane/LayerViewOverlay";
+import { restoreLayerViewCamera, saveLayerViewCamera, syncLayerViewOverlay, useLayerViewFocus, type LayerView } from "./workplane/LayerViewOverlay";
 import { followCurvedTextCircleObject, followCurvedTextCircleOverlay, showsCurvedTextCircle, syncCurvedTextCircleOverlay } from "./workplane/CurvedTextCircleOverlay";
 import { syncCylinderWrapPreviewOverlay, type CylinderWrapPreview } from "./workplane/CylinderWrapPreviewOverlay";
 import { moldHandleDirection, pickMoldHandle, pickMoldOpening, syncMoldPreviewOverlay, type MoldOpeningPick, type MoldPreview } from "./workplane/MoldPreviewOverlay";
@@ -12024,6 +12024,8 @@ export function WorkplaneViewport({
       syncViewCube(state, viewCubeRef.current);
     };
   }, [layerViewOpen, syncSectionClippingState]);
+  // After the effect above, which keeps the camera to go back to.
+  useLayerViewFocus(threeRef, viewCubeRef, layerView);
 
   useEffect(() => {
     if (!sectionFineDraggingRef.current) setSectionFineAnchor(sectionSettings.offset);

@@ -202,4 +202,17 @@ describe("a building part joined with other parts (#2899)", () => {
       }
     }
   });
+
+  // A body that reads in again unchanged stays as it was before the dent was mended, triangle for triangle: a saved
+  // design keeps the numbers of the edges treated on it. The figures are those of version 1.211.0.
+  it.each([
+    ["satteldachgaube", 42, 532, 297733654],
+    ["rundgaube", 42, 1778, 2122144596],
+    ["cottage_reetgaube_eyebrow", 45, 1938, 262373513],
+    ["schleppgaube", 30, 480, 170225266],
+  ])("keeps the released mesh of a sound %s at %i degrees", (archPartModel, archPartRoofAngle, triangles, order) => {
+    const fields = { archPartModel, archPartRoofAngle, archPartPotUpright: true };
+    const { corners } = archPartIndexedBody({ ...fields, ...archPartNaturalSize(fields) })!;
+    expect([corners.length / 3, corners.reduce((hash, value) => (Math.imul(hash, 31) + value) | 0, 7)]).toEqual([triangles, order]);
+  });
 });
