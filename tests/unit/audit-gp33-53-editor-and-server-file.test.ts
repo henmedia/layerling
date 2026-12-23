@@ -215,3 +215,81 @@ describe("Audit gp33-53: a stopped automatic save and a save by hand", () => {
     expect(it.sent()).toEqual([]);
   });
 });
+
+describe("Audit gp33-53: a file or note changed while something is held", () => {
+  const hold = (active: boolean) => act(() => view().onInteractionActiveChange(active));
+  const copy = (it: Awaited<ReturnType<typeof openPage>>) => {
+    const last = it.page.stored.at(-1);
+    return last && `${last.shapes[0]!.width} ${last.history[last.historyIndex]!.notes?.map((entry) => entry.text).join()} ${last.attachments.map((entry) => entry.name).join()}`;
+  };
+  const add = () => act(() => panel().onAttachmentsChange([file("f")]));
+
+  it("a file reaches the browser's copy once the hold ends, though no body changed", async () => {
+    const it = await openPage();
+    await it.openPanel();
+    hold(true);
+    add();
+    await settle(200);
+    hold(false);
+    await settle(1000);
+    expect(copy(it)).toBe("20 n0 f");
+  });
+
+  it("a hold that lasts delays it only", async () => {
+    const it = await openPage();
+    await it.openPanel();
+    hold(true);
+    add();
+    await settle(3000);
+    expect(copy(it)).toBe("20 n0 f");
+    // Said once: nothing more goes there when the hold ends.
+    const count = it.page.stored.length;
+    hold(false);
+    await settle(1000);
+    expect(it.page.stored.length).toBe(count);
+  });
+
+  it("a note as well", async () => {
+    const it = await openPage();
+    hold(true);
+    act(() => view().onNoteUpdate("n0", { text: "typed" }));
+    await settle(200);
+    hold(false);
+    await settle(1000);
+    expect(copy(it)).toBe("20 typed ");
+  });
+
+  it("the drag taken back with Escape does not take the file with it", async () => {
+    const it = await openPage();
+    await it.openPanel();
+    hold(true);
+    it.width(33);
+    add();
+    act(() => view().onCancelInteraction());
+    hold(false);
+    await settle(1000);
+    expect(copy(it)).toBe("20 n0 f");
+  });
+
+  it("a file added just before the hold, and the window left during it", async () => {
+    const it = await openPage();
+    await it.openPanel();
+    add();
+    hold(true);
+    it.width(33);
+    it.width(20);
+    await act(async () => { window.dispatchEvent(new Event("pagehide")); });
+    expect(copy(it)).toBe("20 n0 f");
+  });
+
+  it("nothing changed in a hold: nothing is stored", async () => {
+    const it = await openPage();
+    const count = it.page.stored.length;
+    hold(true);
+    it.width(33);
+    act(() => view().onCancelInteraction());
+    hold(false);
+    await settle(3000);
+    expect(it.page.stored.length).toBe(count);
+  });
+});

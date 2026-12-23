@@ -4478,6 +4478,9 @@ export function LayerlingEditor({
   const projectHydratingRef = useRef(false);
   const projectInteractionActiveRef = useRef(false);
   const pendingProjectShapesRef = useRef<WorkplaneShape[] | null>(null);
+  // Something beside the bodies changed (a file, a note, the workplane) and the page does not have it yet: with the same
+  // bodies it is handed on too, however long a drag or a field held it back.
+  const owedToPageRef = useRef(false);
   const projectSyncTimerRef = useRef<number | null>(null);
   // The editor was taken down (another design opened): what still runs in the background writes nothing into its design any more.
   const editorClosedRef = useRef(false);
@@ -6532,6 +6535,7 @@ export function LayerlingEditor({
       }
       lastProjectShapesSyncRef.current = serialized;
       lastProjectShapesEchoRef.current = serialized;
+      owedToPageRef.current = false;
       // A file no body and no history step names any more leaves memory too; a save has left it out all along.
       // An opened group's original (Cancel puts it back, also from an undone step) and what Ctrl+X took count too (Antigravity round 29).
       const openOriginals = [openGroupsRef.current, ...openGroupHistoryRef.current.values()].map((levels) => levels.map((level) => level.original));
@@ -6570,7 +6574,7 @@ export function LayerlingEditor({
     if (!pending) return;
     pendingProjectShapesRef.current = null;
     const serialized = projectShapesFingerprint(pending);
-    if (lastProjectShapesSyncRef.current === serialized) return;
+    if (!owedToPageRef.current && lastProjectShapesSyncRef.current === serialized) return;
     emitProjectShapes(pending, serialized);
   }, [emitProjectShapes]);
 
@@ -6592,6 +6596,7 @@ export function LayerlingEditor({
       if (editorClosedRef.current || !projectId || !onProjectShapesChange) {
         return;
       }
+      if (force) owedToPageRef.current = true;
       if (projectInteractionActiveRef.current) {
         pendingProjectShapesRef.current = canonicalShapeList(nextShapes);
         if (projectSyncTimerRef.current !== null) {
@@ -6611,7 +6616,7 @@ export function LayerlingEditor({
       }
       const canonicalNext = canonicalShapeList(nextShapes);
       const serialized = projectShapesFingerprint(canonicalNext);
-      if (!force && lastProjectShapesSyncRef.current === serialized) {
+      if (!owedToPageRef.current && lastProjectShapesSyncRef.current === serialized) {
         return;
       }
       if (projectSyncTimerRef.current !== null) {
@@ -9140,6 +9145,24 @@ export function LayerlingEditor({
     setToolbarMode("geometry");
   }, [activeSketchWorkplane, commitShapes, editingSketchShapeId, ontoActivePlate, shapes, sketchOfText, sketchOperation, sketchProfile, sketchRevolveSettings]);
 
+  /** What this design has beside its scene right now, as a save packs it. */
+  const designSidesNow = () => {
+    const id = projectInfoRef.current.projectId;
+    return designSidesOf({
+      tapeMeasurements: readTape(id),
+      cornerRulers: readCornerRulers(id),
+      drawingInfo: readDesignDrawingInfo(id),
+      workspace: workspaceSettingsRef.current,
+      snapGrid: snapGridRef.current,
+      placementElevation: placementElevationRef.current,
+      placementWorkplane: placementWorkplaneRef.current,
+    });
+  };
+  const heldDesignState = (): HeldDesignState => {
+    const canonical = canonicalShapeList(shapesRef.current);
+    const bodies = projectShapesFingerprint(canonical);
+    return { ...stateToHandOn(canonical, bodies), bodies };
+  };
   /**
    * The files and notes of here merged with those of a state from the server file, null when none waits
    * (lib/serverDesignParts.ts). `owed`: something here has not reached the server; `wasStopped`: the message says so.
@@ -9212,24 +9235,6 @@ export function LayerlingEditor({
     serverSaveProjectRef.current = projectId ?? null;
     scheduleServerSaveRetry(SERVER_SAVE_IDLE_MS);
   };
-  /** What this design has beside its scene right now, as a save packs it. */
-  const designSidesNow = () => {
-    const id = projectInfoRef.current.projectId;
-    return designSidesOf({
-      tapeMeasurements: readTape(id),
-      cornerRulers: readCornerRulers(id),
-      drawingInfo: readDesignDrawingInfo(id),
-      workspace: workspaceSettingsRef.current,
-      snapGrid: snapGridRef.current,
-      placementElevation: placementElevationRef.current,
-      placementWorkplane: placementWorkplaneRef.current,
-    });
-  };
-  const heldDesignState = (): HeldDesignState => {
-    const canonical = canonicalShapeList(shapesRef.current);
-    const bodies = projectShapesFingerprint(canonical);
-    return { ...stateToHandOn(canonical, bodies), bodies };
-  };
   const [serverTakeRound, setServerTakeRound] = useState(0);
   // A state that comes while something is dragged or typed is taken once that ends.
   const serverStateHeld = projectInteractionActive && Boolean(serverParts?.waiting());
@@ -9271,6 +9276,7 @@ export function LayerlingEditor({
     const incomingNormalizedWorkplane = normalizePlacementWorkplane(initialPlacementWorkplane, nextPlacementElevation);
     if (projectChanged) {
       lastProjectIdRef.current = projectId;
+      owedToPageRef.current = false;
       openGroupHistoryRef.current.clear();
       lastProjectShapesSyncRef.current = "";
       lastProjectShapesEchoRef.current = null;
@@ -9349,6 +9355,7 @@ export function LayerlingEditor({
     shapesRef.current = incoming;
     selectedIdsRef.current = [];
     notesRef.current = incomingNotes;
+    owedToPageRef.current = false;
     historyRef.current = hydratedHistory.entries;
     historyIndexRef.current = hydratedHistory.index;
     setShapes(incoming);
