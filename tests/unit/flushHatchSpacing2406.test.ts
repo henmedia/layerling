@@ -75,6 +75,36 @@ describe("the stripes of flush faces (Discussion #2406)", () => {
     expect(spacingsBetween(result, 100, 180)).toEqual([10]);
   });
 
+  /** A right-angled wedge, its two short sides along x and z, its top at y = 0. */
+  function wedge(id: string, x: number, z: number, side: number, depth: number, turn: THREE.Matrix4): FlushHatchBodyInput {
+    const shape = new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(side, 0), new THREE.Vector2(0, side)]);
+    const geometry = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false });
+    return { id, meshes: [{ geometry, matrixWorld: new THREE.Matrix4().makeRotationX(Math.PI / 2).setPosition(x, 0, z).premultiply(turn) }] };
+  }
+
+  it("share one width where lopsided spots cover each other on a plane turned in every direction", () => {
+    const turn = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(0.6, 0.5, 0.7));
+    const plate = box("plate", [0, -10, 0], [100, 10, 100], turn);
+    const result = computeFlushHatch([plate, wedge("big", 5, 5, 80, 6, turn), wedge("small", 10, 10, 15, 3, turn)], ["plate", "big", "small"]);
+    expect(result.testedBodyPairs).toBe(3);
+    expect(new Set(result.spacings).size).toBe(1);
+  });
+
+  it("stay as they are for a peg in the opening of a frame and for a block next to a larger one", () => {
+    const plate = box("plate", [0, 0, 0], [400, 10, 200]);
+    const outline = new THREE.Shape([[0, 0], [200, 0], [200, 200], [0, 200]].map(([x, y]) => new THREE.Vector2(x, y)));
+    outline.holes.push(new THREE.Path([[20, 20], [20, 180], [180, 180], [180, 20]].map(([x, y]) => new THREE.Vector2(x, y))));
+    const frame: FlushHatchBodyInput = {
+      id: "frame",
+      meshes: [{ geometry: new THREE.ExtrudeGeometry(outline, { depth: 10, bevelEnabled: false }), matrixWorld: new THREE.Matrix4().makeRotationX(Math.PI / 2).setPosition(0, 20, 0) }],
+    };
+    const bodies = [plate, frame, box("peg", [95, 10, 95], [10, 10, 10]), box("block", [250, 10, 0], [10, 10, 10]), box("neighbour", [260, 10, 0], [100, 10, 100])];
+    const result = computeFlushHatch(bodies, ["plate"]);
+    expect(spacingsBetween(result, 90, 110)).toContain(2);
+    expect(spacingsBetween(result, 250, 260)).toEqual([2]);
+    expect(spacingsBetween(result, 260, 360)).toEqual([10]);
+  });
+
   it("are found quickly among many spots", () => {
     const plate = box("plate", [0, 0, 0], [300, 5, 300]);
     const pegs = Array.from({ length: 225 }, (_, index) => box(`peg-${index}`, [(index % 15) * 20, 5, Math.floor(index / 15) * 20], [8, 8, 8]));

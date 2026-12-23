@@ -1072,15 +1072,18 @@ function clipSharedPlaneTriangles(
   return planeOverlapArea;
 }
 
-/** Numbers per flush spot, where one plane of a body pair lies flush: its box (min x, y, z, max x, y, z) and its plane. */
-const FLUSH_SPOT_STRIDE = 10;
+/**
+ * Numbers per flush spot, where one plane of a body pair lies flush: its box (min x, y, z, max x, y, z), its plane
+ * (normal, distance), and its triangles: 0 for the same-facing buffer or 1 for the other one, from, to.
+ */
+const FLUSH_SPOT_STRIDE = 13;
 
 /** The triangles one body pair put into the two output buffers. */
 type FlushPairRange = { sameFrom: number; sameTo: number; oppositeFrom: number; oppositeTo: number; spotFrom: number; spotTo: number; tol: number };
 
 const FLUSH_SPOT_CHECKS_PER_STEP = 200_000;
 
-function addFlushSpot(spots: number[], positions: Float32Array, from: number, to: number, nx: number, ny: number, nz: number, d: number): void {
+function addFlushSpot(spots: number[], positions: Float32Array, facing: 0 | 1, from: number, to: number, nx: number, ny: number, nz: number, d: number): void {
   let minX = Infinity, minY = Infinity, minZ = Infinity;
   let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
   for (let i = from; i < to; i += 3) {
@@ -1092,7 +1095,7 @@ function addFlushSpot(spots: number[], positions: Float32Array, from: number, to
     if (z < minZ) minZ = z;
     if (z > maxZ) maxZ = z;
   }
-  spots.push(minX, minY, minZ, maxX, maxY, maxZ, nx, ny, nz, d);
+  spots.push(minX, minY, minZ, maxX, maxY, maxZ, nx, ny, nz, d, facing, from, to);
 }
 
 /** Whether the boxes at these places in two lists touch or cover each other. */
@@ -1102,25 +1105,82 @@ function flatBoxesMeet(a: ArrayLike<number>, i: number, b: ArrayLike<number>, j:
     a[i + 2] <= b[j + 5] + tol && b[j + 2] <= a[i + 5] + tol;
 }
 
-/** Whether two spots touch or cover each other on one plane, so that different stripes would meet there. */
-function flushSpotsMeet(spots: readonly number[], a: number, b: number, tol: number): boolean {
+/** The triangles of a spot that reach into the box of another one, laid flat: six numbers each. */
+function flushSpotTrianglesIn(spots: readonly number[], spot: number, other: number, positions: Float32Array, u: number, v: number, tol: number): number[] {
+  const minU = spots[other + u], maxU = spots[other + u + 3], minV = spots[other + v], maxV = spots[other + v + 3];
+  const flat: number[] = [];
+  for (let i = spots[spot + 11]; i < spots[spot + 12]; i += 9) {
+    const au = positions[i + u], av = positions[i + v];
+    const bu = positions[i + 3 + u], bv = positions[i + 3 + v];
+    const cu = positions[i + 6 + u], cv = positions[i + 6 + v];
+    if (Math.max(au, bu, cu) <= minU + tol || Math.min(au, bu, cu) >= maxU - tol || Math.max(av, bv, cv) <= minV + tol || Math.min(av, bv, cv) >= maxV - tol) continue;
+    flat.push(au, av, bu, bv, cu, cv);
+  }
+  return flat;
+}
+
+/** Whether an edge of the first triangle has the second one on its far side, or no deeper in than `tol`. */
+function flatTriangleApart(a: readonly number[], i: number, b: readonly number[], j: number, tol: number): boolean {
+  for (let k = 0; k < 6; k += 2) {
+    const pu = a[i + k], pv = a[i + k + 1];
+    const qu = a[i + (k + 2) % 6], qv = a[i + (k + 3) % 6];
+    const ru = a[i + (k + 4) % 6], rv = a[i + (k + 5) % 6];
+    let du = qv - pv, dv = pu - qu;
+    const length = Math.hypot(du, dv);
+    if (length === 0) continue;
+    // Away from the third corner.
+    const side = du * (ru - pu) + dv * (rv - pv) > 0 ? -length : length;
+    du /= side; dv /= side;
+    if (
+      du * (b[j] - pu) + dv * (b[j + 1] - pv) >= -tol &&
+      du * (b[j + 2] - pu) + dv * (b[j + 3] - pv) >= -tol &&
+      du * (b[j + 4] - pu) + dv * (b[j + 5] - pv) >= -tol
+    ) return true;
+  }
+  return false;
+}
+
+/**
+ * Whether two spots cover each other on one plane, so that stripes of two widths would cross there. Their boxes alone do
+ * not say so: a peg in the opening of a frame lies in the box of the frame. Edge to edge nothing crosses.
+ */
+function flushSpotsCover(spots: readonly number[], a: number, b: number, buffers: readonly [Float32Array, Float32Array], tol: number, work: { checks: number }): boolean {
   if (!flatBoxesMeet(spots, a, spots, b, tol)) return false;
   const nx = spots[a + 6], ny = spots[a + 7], nz = spots[a + 8];
   if (Math.abs(nx * spots[b + 6] + ny * spots[b + 7] + nz * spots[b + 8]) < FLUSH_HATCH_NORMAL_COS_TOLERANCE) return false;
-  const x = (spots[b] + spots[b + 3]) / 2, y = (spots[b + 1] + spots[b + 4]) / 2, z = (spots[b + 2] + spots[b + 5]) / 2;
-  return Math.abs(nx * x + ny * y + nz * z - spots[a + 9]) <= tol * 2;
+  // A corner of the other spot: the middle of its box need not lie on its plane.
+  const positionsB = buffers[spots[b + 10]];
+  const corner = spots[b + 11];
+  if (Math.abs(nx * positionsB[corner] + ny * positionsB[corner + 1] + nz * positionsB[corner + 2] - spots[a + 9]) > tol * 2) return false;
+
+  // Seen along the axis the plane faces most.
+  const ax = Math.abs(nx), ay = Math.abs(ny), az = Math.abs(nz);
+  const u = ax >= ay && ax >= az ? 1 : 0;
+  const v = az > ax && az > ay ? 1 : 2;
+  const flatA = flushSpotTrianglesIn(spots, a, b, buffers[spots[a + 10]], u, v, tol);
+  const flatB = flushSpotTrianglesIn(spots, b, a, positionsB, u, v, tol);
+  work.checks += (spots[a + 12] - spots[a + 11] + spots[b + 12] - spots[b + 11]) / 9;
+  for (let i = 0; i < flatA.length; i += 6) {
+    for (let j = 0; j < flatB.length; j += 6) {
+      if (!flatTriangleApart(flatA, i, flatB, j, tol) && !flatTriangleApart(flatB, j, flatA, i, tol)) return true;
+    }
+    work.checks += flatB.length / 6;
+  }
+  return false;
 }
 
 /**
  * The stripe spacing of each body pair, from the size of the place where the two lie flush (Discussion #2406). One
  * spacing for all of them made the stripes everywhere as wide as two places lay apart, so a face looked different
- * with everything selected. Pairs whose spots meet on one plane share a spacing: stripes of two widths would cross.
+ * with everything selected. Pairs whose spots cover each other on one plane share a spacing: stripes of two widths would
+ * cross there.
  */
-function* flushPairSpacings(spots: readonly number[], pairs: readonly FlushPairRange[]): Generator<void, Float32Array, void> {
+function* flushPairSpacings(spots: readonly number[], buffers: readonly [Float32Array, Float32Array], pairs: readonly FlushPairRange[]): Generator<void, Float32Array, void> {
   // One box around all spots of a pair: most pairs lie apart, and their spots need no look at all.
   const boxes = new Float64Array(pairs.length * 6);
   const flush: number[] = [];
   const total = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
+  const lengths = [0, 0, 0];
   let largestTol = 0;
   pairs.forEach((pair, index) => {
     if (pair.spotTo === pair.spotFrom) return;
@@ -1134,6 +1194,7 @@ function* flushPairSpacings(spots: readonly number[], pairs: readonly FlushPairR
       }
       boxes[index * 6 + axis] = min;
       boxes[index * 6 + axis + 3] = max;
+      lengths[axis] += max - min;
       if (min < total[axis]) total[axis] = min;
       if (max > total[axis + 3]) total[axis + 3] = max;
     }
@@ -1149,10 +1210,16 @@ function* flushPairSpacings(spots: readonly number[], pairs: readonly FlushPairR
     return at;
   };
 
-  // Along the axis the pairs are spread most, each one is held only against those that begin before it ends.
+  // Along the axis where the pairs are short for the way they are spread (across long bars, not along them), each one is
+  // held only against those that begin before it ends.
   let axis = 0;
-  for (let other = 1; other < 3; other += 1) {
-    if (total[other + 3] - total[other] > total[axis + 3] - total[axis]) axis = other;
+  let shortest = Infinity;
+  for (let other = 0; other < 3; other += 1) {
+    const share = lengths[other] / (total[other + 3] - total[other]);
+    if (share < shortest) {
+      shortest = share;
+      axis = other;
+    }
   }
   flush.sort((a, b) => boxes[a * 6 + axis] - boxes[b * 6 + axis]);
   const row = new Float64Array(flush.length * 6);
@@ -1186,13 +1253,13 @@ function* flushPairSpacings(spots: readonly number[], pairs: readonly FlushPairR
     return low;
   };
 
-  let checks = 0;
+  const work = { checks: 0 };
   for (let i = 0; i < flush.length; i += 1) {
     const end = row[i * 6 + axis + 3] + largestTol;
     for (let j = i + 1; j < flush.length && row[j * 6 + axis] <= end; j += 1) {
-      checks += 1;
-      if (checks >= FLUSH_SPOT_CHECKS_PER_STEP) {
-        checks = 0;
+      work.checks += 1;
+      if (work.checks >= FLUSH_SPOT_CHECKS_PER_STEP) {
+        work.checks = 0;
         yield;
       }
       if (!flatBoxesMeet(row, i * 6, row, j * 6, largestTol)) continue;
@@ -1200,20 +1267,23 @@ function* flushPairSpacings(spots: readonly number[], pairs: readonly FlushPairR
       if (find(a) === find(b)) continue;
       const tol = Math.max(pairs[a].tol, pairs[b].tol);
       const { order, begins, longest } = spotRowOf(b);
-      let meet = false;
-      for (let spotA = pairs[a].spotFrom; spotA < pairs[a].spotTo && !meet; spotA += FLUSH_SPOT_STRIDE) {
-        if (!flatBoxesMeet(spots, spotA, row, j * 6, tol)) continue;
-        const from = firstFrom(begins, spots[spotA + axis] - longest - tol);
-        const last = spots[spotA + axis + 3] + tol;
-        let k = from;
-        for (; k < order.length && begins[k] <= last && !meet; k += 1) meet = flushSpotsMeet(spots, spotA, order[k], tol);
-        checks += k - from;
-        if (checks >= FLUSH_SPOT_CHECKS_PER_STEP) {
-          checks = 0;
+      let cover = false;
+      for (let spotA = pairs[a].spotFrom; spotA < pairs[a].spotTo && !cover; spotA += FLUSH_SPOT_STRIDE) {
+        work.checks += 1;
+        if (flatBoxesMeet(spots, spotA, row, j * 6, tol)) {
+          const from = firstFrom(begins, spots[spotA + axis] - longest - tol);
+          const last = spots[spotA + axis + 3] + tol;
+          for (let k = from; k < order.length && begins[k] <= last && !cover; k += 1) {
+            work.checks += 1;
+            cover = flushSpotsCover(spots, spotA, order[k], buffers, tol, work);
+          }
+        }
+        if (work.checks >= FLUSH_SPOT_CHECKS_PER_STEP) {
+          work.checks = 0;
           yield;
         }
       }
-      if (meet) groupOf[find(b)] = find(a);
+      if (cover) groupOf[find(b)] = find(a);
     }
   }
 
@@ -1440,7 +1510,7 @@ export function* flushHatchSteps(
         ux, uy, uz, vx, vy, vz,
         bufA, bufB, targetOut,
       );
-      if (targetOut.posLen > from) addFlushSpot(spots, targetOut.positions, from, targetOut.posLen, nx, ny, nz, planeD);
+      if (targetOut.posLen > from) addFlushSpot(spots, targetOut.positions, sign > 0 ? 0 : 1, from, targetOut.posLen, nx, ny, nz, planeD);
 
       if (planeOverlapArea >= FLUSH_HATCH_MIN_OVERLAP_AREA) {
         totalArea += planeOverlapArea;
@@ -1473,7 +1543,8 @@ export function* flushHatchSteps(
 
   const sameFacingTriangleCount = sameOut.posLen / 9;
   const oppositeFacingTriangleCount = oppositeOut.posLen / 9;
-  const pairSpacings = yield* flushPairSpacings(spots, pairRanges);
+  yield;
+  const pairSpacings = yield* flushPairSpacings(spots, [sameOut.positions, oppositeOut.positions], pairRanges);
   const spacings = new Float32Array(sameFacingTriangleCount + oppositeFacingTriangleCount);
   pairRanges.forEach((range, index) => {
     spacings.fill(pairSpacings[index], range.sameFrom, range.sameTo);
