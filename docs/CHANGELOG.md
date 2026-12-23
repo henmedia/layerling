@@ -6,6 +6,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Picture frame: a button swaps portrait and landscape (Discussion #2980, LauraMe2000; PR #2988 by @marcus040473):** **Swap portrait and landscape** under **Picture size** trades the picture's width and height. The frame is built anew at its real size, so keyholes and moulding keep their shape, and the hangers stay at the top: on a landscape picture they are on the long side. The ready sizes then lie on their side too, and choosing another one keeps the picture landscape.
+
+- **Building parts: no dent in a dormer's gable when it is grouped with its roof (Issue #2899, johnseger-byte; PR #2989 by @marcus040473):** Gable and pointed dormers could lose a corner of their gable, up to 1.5 mm deep, when they were grouped with a roof. They stay whole now, and so do chimneys and arched doors that lost a little the same way. A group saved with the dent keeps it until it is ungrouped and grouped again.
+
 - **Braille: ASCII braille (BRF) input (Discussion #2947, Keving1950):** The Braille shape's **Grade** list has a third choice, **ASCII braille (BRF)**, for text that is already braille, as translation programs such as Duxbury and braille fonts write it. Each character becomes one cell and nothing is translated, so `,*ri/oph]` gives the Grade 2 cells for Christopher. Lower case counts like upper case, and the curly quotes a word processor puts in are read as straight ones. The AI tools take it as `brailleGrade: "ascii"`.
 
 - **Backup: folders whose names differ only in their spacing stay apart (PR #2979, Hainlein4711):** Two folders side by side such as `Box A` and `Box  A` became one when a backup ZIP was brought back, and their designs lay together. Each folder keeps its name as it is now, empty folders too, in the browser and on the server. A folder's name in the ZIP also never begins or ends with a space, which Windows could not unpack; that happened only with names of more than 120 characters or with dots in front.
