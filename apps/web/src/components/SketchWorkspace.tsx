@@ -1,6 +1,7 @@
 "use client";
 
 import { referenceImageOpacity } from "@/lib/referenceImage";
+import type { SketchReferencePicture } from "@/lib/editorSketchCad";
 import { useViewBarHidden } from "@/lib/viewBarHidden";
 import { pressedDigit, pressedKey } from "@/lib/keyPressed";
 import { previewLabelSpot } from "@/lib/sketchPreviewLabel";
@@ -122,6 +123,8 @@ type SketchWorkspaceProps = {
   referenceShapes: WorkplaneShape[];
   /** Where a workplane inside a body cuts it: the outline of the cut per body (id), as an SVG path of loops. */
   referenceSlices?: Record<string, string>;
+  /** The reference images a sketch off the plate looks at, per image (id): where their picture lies on the sketch plane (Discussion #2993). */
+  referencePictures?: Record<string, SketchReferencePicture>;
   /** All edges of the bodies seen through, projected onto the sketch plane, as one SVG path (#354). */
   referenceEdges?: string;
   showReferenceEdges?: boolean;
@@ -683,9 +686,9 @@ function importedMeshSilhouette(shape: WorkplaneShape): SilhouetteLoop[] | null 
 /**
  * How a reference image of the 3D editor (#680, #2085), a thin box with its picture on top, is laid in the sketch: the SVG
  * transform that sets its picture at its place as the 3D view shows it from above, turned and mirrored as it is there
- * (#2090). Null where the picture is not shown, only the outline: a tilted picture, or one seen from a face's plane, comes
- * projected as a mesh (its picture would be stretched into the box around it, its turn lost), and one mirrored up/down has
- * its picture underneath, out of sight from above.
+ * (#2090). Null for a tilted picture or one seen from a face's plane: it comes projected as a mesh (its picture would be
+ * stretched into the box around it, its turn lost), and sketchReferencePictureOnWorkplane says whether and where its picture
+ * shows. Null too for one mirrored up/down: its picture is underneath, out of sight from above.
  */
 export function sketchReferenceImageTransform(shape: WorkplaneShape, footprint?: SketchReferenceFootprint | null): string | null {
   if (!shape.imagePlate?.dataUrl || shape.kind !== "box" || shape.importedMesh || shape.mirrorY || footprint?.world) return null;
@@ -923,6 +926,7 @@ export function SketchWorkspace({
   revolvePreviewPositions = null,
   referenceShapes,
   referenceSlices,
+  referencePictures,
   referenceEdges,
   showReferenceEdges,
   onToggleReferenceEdges,
@@ -4168,6 +4172,16 @@ export function SketchWorkspace({
           ) : null}
           <g className="sketch-reference-shapes" pointerEvents="none">
             {referenceShapes.filter((shape) => !partsHidden && !shape.hidden).map((shape) => {
+              const picture = referencePictures?.[shape.id];
+              if (picture && shape.imagePlate?.dataUrl) {
+                const box = { x: -picture.width / 2, y: -picture.depth / 2, width: picture.width, height: picture.depth };
+                return (
+                  <g key={shape.id} transform={picture.transform}>
+                    <image className="sketch-reference-image" href={shape.imagePlate.dataUrl} {...box} opacity={referenceImageOpacity(shape)} preserveAspectRatio="none" />
+                    <rect className="sketch-reference-mesh-outline" {...box} fill="none" />
+                  </g>
+                );
+              }
               const slice = referenceSlices?.[shape.id];
               if (slice) {
                 return (

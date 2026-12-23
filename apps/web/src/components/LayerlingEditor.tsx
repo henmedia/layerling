@@ -442,7 +442,7 @@ import { sketchEscapeAction } from "@/lib/sketchEscape";
 import { booleanAutomationScene } from "@/lib/editorAutomation";
 import { debugShapeSummary, mcpFacePoint, mcpPivotRequest, mcpPushFaceTargets, compactShapeSummary, mcpGridfinityLabelFont, mcpShapeSummary, mcpSketchFillProfile, mcpTextFont, type McpFacePoint } from "@/lib/editorMcpSummary";
 import { sweepAnchorFromParams, sweepEndSizeFromParams, sweepPathFromParams, sweepSectionFromParams, sweepSketchProfile } from "@/lib/sweepSketch";
-import { emptySketchProfile, cadShapeFromSketchProfile, cadShapeFromSketchSweep, releaseIdleSketchCadWorker, revolveBuildProfile, shapeFromRevolvedSketchProfile, shapeFromCadMesh, sketchBodyAsOperation, sketchBodyOperation, sketchProfileLeftOfAxis, sketchReferenceShapeOnWorkplane, defaultMcpSketchProfile, type SketchMirrorAbout } from "@/lib/editorSketchCad";
+import { emptySketchProfile, cadShapeFromSketchProfile, cadShapeFromSketchSweep, releaseIdleSketchCadWorker, revolveBuildProfile, shapeFromRevolvedSketchProfile, shapeFromCadMesh, sketchBodyAsOperation, sketchBodyOperation, sketchProfileLeftOfAxis, sketchReferencePictureOnWorkplane, sketchReferenceShapeOnWorkplane, defaultMcpSketchProfile, type SketchMirrorAbout, type SketchReferencePicture } from "@/lib/editorSketchCad";
 import { parseMcpSketchProfile } from "@/lib/mcpSketchProfile";
 import { DRAWING_PRINT_PAPERS, drawingInfoFor, drawingPrintPaper, normalizeDrawingDimensions, type DrawingInfo, type DrawingPrintPaper } from "@/lib/drawingInfo";
 import { drawingLabelsInLanguage } from "@/lib/drawingLabels";
@@ -6075,8 +6075,10 @@ export function LayerlingEditor({
   const sketchReferenceShapes = useMemo(() => {
     // Only the sketch view shows them; outside it every body would be projected for nothing.
     if (!sketchActive) return shapes;
+    const tilted = (shape: WorkplaneShape) => Boolean(shape.rotationX || shape.rotationZ);
     if (revolveSketchFront) {
-      return shapes.map((shape) => shape.hidden || shape.id === editingSketchShapeId || isNonSolidShape(shape)
+      // A picture lying on the plate stays under the profile as it lies, to be drawn over; one that stands is seen from the front (Discussion #2993).
+      return shapes.map((shape) => shape.hidden || shape.id === editingSketchShapeId || (isNonSolidShape(shape) && !(isReferenceImage(shape) && tilted(shape)))
         ? shape
         : sketchReferenceShapeOnWorkplane(shape, revolveReferenceWorkplane));
     }
@@ -6086,18 +6088,30 @@ export function LayerlingEditor({
     const onBase = plateShift !== null;
     const onPlate = (shape: WorkplaneShape) => (plateShift && (plateShift.x || plateShift.z) ? shapeMovedBy(shape, -plateShift.x, -plateShift.z) : shape);
     if (sketchMirrorAbout) {
-      return shapes.map((shape) => shape.hidden || shape.id === editingSketchShapeId || isNonSolidShape(shape)
+      return shapes.map((shape) => shape.hidden || shape.id === editingSketchShapeId || (isNonSolidShape(shape) && !isReferenceImage(shape))
         ? shape
         : sketchReferenceShapeOnWorkplane(shape, activeSketchWorkplane, !onBase, sketchMirrorAbout));
     }
     // On the base plate a body that only stands turned about the vertical keeps its plain outline;
     // one that lies tilted (laid flat, stood on an edge) shows as it sits there, not as it was made (#231).
-    const tilted = (shape: WorkplaneShape) => Boolean(shape.rotationX || shape.rotationZ);
     if (onBase && !shapes.some(tilted)) return plateShift && (plateShift.x || plateShift.z) ? shapes.map(onPlate) : shapes;
     return shapes.map((shape) => shape.hidden || shape.id === editingSketchShapeId || (onBase && !tilted(shape))
       ? onPlate(shape)
       : sketchReferenceShapeOnWorkplane(shape, activeSketchWorkplane, !onBase));
   }, [activeSketchWorkplane, editingSketchShapeId, revolveReferenceWorkplane, revolveSketchFront, shapes, sketchActive, sketchMirrorAbout, workspaceSettings]);
+  // The pictures among them that came projected onto the plane and that the sketch looks at (Discussion #2993).
+  const sketchReferencePictures = useMemo(() => {
+    const pictures: Record<string, SketchReferencePicture> = {};
+    if (!sketchActive) return pictures;
+    const workplane = revolveSketchFront ? revolveReferenceWorkplane : activeSketchWorkplane;
+    const shown = new Map(sketchReferenceShapes.map((shape) => [shape.id, shape]));
+    shapes.forEach((shape) => {
+      if (shape.hidden || !isReferenceImage(shape) || !shown.get(shape.id)?.importedMesh) return;
+      const picture = sketchReferencePictureOnWorkplane(shape, workplane, revolveSketchFront ? null : sketchMirrorAbout);
+      if (picture) pictures[shape.id] = picture;
+    });
+    return pictures;
+  }, [activeSketchWorkplane, revolveReferenceWorkplane, revolveSketchFront, shapes, sketchActive, sketchMirrorAbout, sketchReferenceShapes]);
   // A workplane inside a body cuts it: the sketch view shows the outline of the cut (a hollow body
   // gives a ring), where a workplane on a face shows that face. Per body, as an SVG path in the
   // workplane's own coordinates. A revolve sketch is a side view: a body opened again to edit it stands on a
@@ -6106,7 +6120,8 @@ export function LayerlingEditor({
     const slices: Record<string, string> = {};
     if (!sketchActive || revolveSketchFront || placementWorkplanePlateShift(activeSketchWorkplane, plateRowsZ(workspaceSettings)) !== null) return slices;
     shapes.forEach((shape) => {
-      if (shape.hidden || shape.id === editingSketchShapeId) return;
+      // A plane set on a picture may run inside its thin plate: the picture is shown, not the cut (Discussion #2993).
+      if (shape.hidden || shape.id === editingSketchShapeId || sketchReferencePictures[shape.id]) return;
       const mesh = meshForShape(shape);
       if (!planeCutsPoints(mesh.vertices, (x, y, z) => placementWorkplaneHeight(activeSketchWorkplane, x, y, z))) return;
       const vertices = mesh.vertices.map(([x, y, z]) => {
@@ -6121,7 +6136,7 @@ export function LayerlingEditor({
       if (path) slices[shape.id] = path;
     });
     return slices;
-  }, [activeSketchWorkplane, editingSketchShapeId, revolveSketchFront, shapes, sketchActive, sketchMirrorAbout, workspaceSettings]);
+  }, [activeSketchWorkplane, editingSketchShapeId, revolveSketchFront, shapes, sketchActive, sketchMirrorAbout, sketchReferencePictures, workspaceSettings]);
   // The bodies seen through, all their edges projected onto the sketch plane, to trace round existing work (#354).
   const [sketchShowPartEdges, setSketchShowPartEdges] = useRememberedFlag("layerling.sketch.showPartEdges");
   const sketchReferenceEdges = useMemo(() => {
@@ -31288,6 +31303,7 @@ export function LayerlingEditor({
             revolvePreviewPositions={sketchRevolvePreview?.positions ?? null}
             referenceShapes={sketchReferenceShapes.filter((shape) => shape.id !== editingSketchShapeId)}
             referenceSlices={sketchReferenceSlices}
+            referencePictures={sketchReferencePictures}
             referenceEdges={sketchReferenceEdges}
             showReferenceEdges={sketchShowPartEdges}
             onToggleReferenceEdges={() => setSketchShowPartEdges((on) => !on)}

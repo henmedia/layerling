@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Sketch: a standing reference image shows its picture in a sketch on a wall (Discussion #2993, wished by Richard6360):** A sketch on the plate already showed a reference image lying there, so it could be drawn over; a picture stood upright, such as the photo of a house front, gave only its outline in a sketch on the wall behind it. It now shows there too, at its place, size and turn and with its see-through setting, whenever the sketch plane is parallel to it, so one calibrated picture serves the 3D view and the sketch. That also goes for a lying picture in a sketch on top of a body. In a revolve sketch a standing picture is seen from the front, with the other parts; before, it was drawn as if it lay on the plate. In the sketch of a mirrored body the picture is mirrored along with the parts around it. Seen at an angle or from behind it keeps its outline. Test: `sketchReferencePictureOnFace.test.ts`. Guide chapter 10 in all languages.
+
 ### View and interface
 
 - **Size lines stay straight close up (comment on PR #2758, Tournesol01):** Zoomed in close, the dimension line of a selected part and the two short lines at its ends stood slightly askew, as if the part were turned by a small angle, and came right again when zooming out. Close up the lines were laid out in pixels, all in one direction (since #989). They are now drawn in space at a shorter distance, so they run along the part's edges close up as well.
