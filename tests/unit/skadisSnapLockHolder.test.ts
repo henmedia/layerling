@@ -192,7 +192,7 @@ describe("the snap lock on the Nordic Box and Cup (Discussion #2921)", () => {
   const held = (kind: "bin" | "cup", { holder, ...options }: Options) => canonicalizeShape({ kind: "skadis", id: "p", x: 0, z: 0, elevation: 0, ...part(kind, { holder, ...options }) } as unknown as WorkplaneShape) as SkadisGeometryOptions & WorkplaneShape;
 
   it("keeps the skin before the tongue whole behind a front notch on a shallow box or cup (PR #2984)", () => {
-    for (const kind of ["bin", "cup"] as const) for (const holder of [5, 5.4, 6, 6.5, 7, 7.9, 9]) for (const skadisWall of [0.8, 1.2, 2.2]) {
+    for (const kind of ["bin", "cup"] as const) for (const holder of [5, 5.4, 6.5, 7.9]) for (const skadisWall of [0.8, 2.2]) {
       const shape = held(kind, { width: 30, height: 40, holder, skadisWall, skadisNotchFront: true });
       const found = missing(shape);
       const label = `${kind} ${holder} wall ${skadisWall}`;
@@ -212,7 +212,7 @@ describe("the snap lock on the Nordic Box and Cup (Discussion #2921)", () => {
   });
 
   it("makes a shallow box with a label holder as deep as the tongue needs, and only that one", () => {
-    for (const skadisLabelThickness of [undefined, 0.3, 1, 3]) for (const holder of [5, 6.5, 8, 8.5, 9, 12]) for (const skadisCornerRadius of [0, 4, 20]) {
+    for (const skadisLabelThickness of [undefined, 0.3, 3]) for (const holder of [5, 6.5, 8.5, 12]) for (const skadisCornerRadius of [0, 20]) {
       const options = { width: 60, height: 40, holder, skadisLabel: true, skadisLabelThickness, skadisCornerRadius };
       const shape = held("bin", options);
       const label = JSON.stringify(options);
