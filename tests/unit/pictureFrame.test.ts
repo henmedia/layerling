@@ -11,7 +11,7 @@ import {
   pictureFrameSettingsEqual,
 } from "@/lib/pictureFrame/frameSettings";
 import { pictureFrameNaturalSize, pictureFrameTriangles } from "@/lib/pictureFrameShape";
-import { mcpPictureFrameSettings, pictureFrameSettingsPatch } from "@/lib/pictureFrameEdit";
+import { mcpPictureFrameSettings, pictureFrameSettingsPatch, pictureFrameSwapPatch } from "@/lib/pictureFrameEdit";
 import { mcpShapeSummary } from "@/lib/editorMcpSummary";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
 import { editorHistoryEntry } from "@/lib/editorHistory";
@@ -181,6 +181,27 @@ describe("picture frame in the editor", () => {
     expect(maxY).toBeCloseTo(wavy.height, 3);
     expect(workplaneShapesEqual(bigger, wavy)).toBe(false);
     expect(workplaneShapesEqual(bigger, { ...bigger, pictureFrame: { ...bigger.pictureFrame } })).toBe(true);
+  });
+
+  it("trades portrait for landscape and back, a stretch with it, where it stands (Discussion #2980)", () => {
+    const asset = libraryShapeAssets.find((entry) => entry.kind === "pictureFrame")!;
+    const placed = makeShapeFromAsset(asset, { x: 10, z: -20, elevation: 0 }) as WorkplaneShape;
+    const shape = { ...placed, ...pictureFrameSettingsPatch(placed, { outline: "arch", mat: true }) } as WorkplaneShape;
+    const wide = { ...shape, ...pictureFrameSwapPatch(shape) } as WorkplaneShape;
+    expect(wide.pictureFrame).toEqual({ ...shape.pictureFrame, artWidth: 180, artHeight: 130 });
+    const own = pictureFrameNaturalSize(wide.pictureFrame);
+    expect([wide.width, wide.depth, wide.height]).toEqual([expect.closeTo(own.width, 6), expect.closeTo(own.depth, 6), expect.closeTo(own.height, 6)]);
+    expect(wide.width!).toBeGreaterThan(wide.depth!);
+    expect([wide.x, wide.z]).toEqual([expect.closeTo(shape.x, 6), expect.closeTo(shape.z, 6)]);
+
+    // Stretched to half as wide again and turned: the box lies on its side, and a second swap gives the frame back.
+    const stretched = { ...shape, width: shape.width! * 1.5, rotation: 30 } as WorkplaneShape;
+    const swapped = { ...stretched, ...pictureFrameSwapPatch(stretched) } as WorkplaneShape;
+    expect(swapped.width).toBeCloseTo(stretched.depth!, 1);
+    expect(swapped.depth).toBeCloseTo(stretched.width!, 1);
+    const back = { ...swapped, ...pictureFrameSwapPatch(swapped) } as WorkplaneShape;
+    expect(back.pictureFrame).toEqual(stretched.pictureFrame);
+    for (const key of ["width", "depth", "height", "x", "z"] as const) expect(back[key]).toBeCloseTo(stretched[key]!, 3);
   });
 
   it("is offered through MCP with its settings as one object", () => {

@@ -4157,6 +4157,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "pictureFrame.hingeNoRoom": "Bu şekilde menteşe için düz bir kenar yok, bu yüzden iki resim ortadaki tek çıtayı paylaşır.",
   "pictureFrame.format": "Resim boyutu",
   "pictureFrame.formatOwn": "Özel boyut",
+  "pictureFrame.swap": "Dikey ve yatayı değiştir",
+  "pictureFrame.swapHint": "Resmin genişliğiyle yüksekliğini yer değiştirir. Askılar üstte kalır, bu yüzden yatay resimde uzun kenardadır.",
   "pictureFrame.artWidth": "Resim genişliği",
   "pictureFrame.artHeight": "Resim yüksekliği",
   "pictureFrame.overlap": "Bindirme",

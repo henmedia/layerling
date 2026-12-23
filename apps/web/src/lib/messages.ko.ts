@@ -4157,6 +4157,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "pictureFrame.hingeNoRoom": "이 모양에는 경첩을 달 곧은 변이 없어서 두 사진이 가운데 틀 하나를 함께 씁니다.",
   "pictureFrame.format": "사진 크기",
   "pictureFrame.formatOwn": "직접 지정",
+  "pictureFrame.swap": "세로와 가로 바꾸기",
+  "pictureFrame.swapHint": "사진의 너비와 높이를 서로 바꿉니다. 걸이는 위쪽에 그대로 있으므로 가로 사진에서는 긴 변에 놓입니다.",
   "pictureFrame.artWidth": "사진 너비",
   "pictureFrame.artHeight": "사진 높이",
   "pictureFrame.overlap": "겹침",

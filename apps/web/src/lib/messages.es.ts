@@ -4254,6 +4254,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "pictureFrame.hingeNoRoom": "Esta forma no tiene un lado recto para una bisagra, así que las dos imágenes comparten una barra en el centro.",
   "pictureFrame.format": "Tamaño de la imagen",
   "pictureFrame.formatOwn": "Tamaño propio",
+  "pictureFrame.swap": "Cambiar entre vertical y horizontal",
+  "pictureFrame.swapHint": "Intercambia el ancho y el alto de la imagen. Los colgadores se quedan arriba, así que en una imagen horizontal están en el lado largo.",
   "pictureFrame.artWidth": "Ancho de la imagen",
   "pictureFrame.artHeight": "Alto de la imagen",
   "pictureFrame.overlap": "Solape",

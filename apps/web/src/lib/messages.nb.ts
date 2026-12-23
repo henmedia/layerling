@@ -4157,6 +4157,8 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "pictureFrame.hingeNoRoom": "Denne formen har ingen rett side til et hengsel, så de to bildene deler én list i midten.",
   "pictureFrame.format": "Bildestørrelse",
   "pictureFrame.formatOwn": "Egen størrelse",
+  "pictureFrame.swap": "Bytt mellom stående og liggende",
+  "pictureFrame.swapHint": "Bytter om bildets bredde og høyde. Opphengene blir øverst, så på et liggende bilde sitter de på langsiden.",
   "pictureFrame.artWidth": "Bildebredde",
   "pictureFrame.artHeight": "Bildehøyde",
   "pictureFrame.overlap": "Overlapp",

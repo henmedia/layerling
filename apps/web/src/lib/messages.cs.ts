@@ -4427,6 +4427,8 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "pictureFrame.hingeNoRoom": "Tento tvar nemá rovnou stranu pro pant, proto oba obrázky sdílejí jednu lištu uprostřed.",
   "pictureFrame.format": "Velikost obrázku",
   "pictureFrame.formatOwn": "Vlastní velikost",
+  "pictureFrame.swap": "Prohodit na výšku a na šířku",
+  "pictureFrame.swapHint": "Prohodí šířku a výšku obrázku. Závěsy zůstávají nahoře, u obrázku na šířku jsou tedy na dlouhé straně.",
   "pictureFrame.artWidth": "Šířka obrázku",
   "pictureFrame.artHeight": "Výška obrázku",
   "pictureFrame.overlap": "Překrytí",

@@ -4173,6 +4173,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "pictureFrame.hingeNoRoom": "Diese Form hat keine gerade Seite für ein Scharnier, deshalb teilen sich beide Bilder eine Leiste in der Mitte.",
   "pictureFrame.format": "Bildgröße",
   "pictureFrame.formatOwn": "Eigene Größe",
+  "pictureFrame.swap": "Hoch- und Querformat tauschen",
+  "pictureFrame.swapHint": "Tauscht Breite und Höhe des Bildes. Die Aufhänger bleiben oben, beim Querformat also an der langen Seite.",
   "pictureFrame.artWidth": "Bildbreite",
   "pictureFrame.artHeight": "Bildhöhe",
   "pictureFrame.overlap": "Überdeckung",

@@ -4165,6 +4165,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "pictureFrame.hingeNoRoom": "この形には蝶番を付けるまっすぐな辺がないため、2 枚の写真が中央の枠を共有します。",
   "pictureFrame.format": "写真のサイズ",
   "pictureFrame.formatOwn": "サイズを指定",
+  "pictureFrame.swap": "縦向きと横向きを入れ替え",
+  "pictureFrame.swapHint": "写真の幅と高さを入れ替えます。壁掛けは上側のままなので、横向きの写真では長辺に付きます。",
   "pictureFrame.artWidth": "写真の幅",
   "pictureFrame.artHeight": "写真の高さ",
   "pictureFrame.overlap": "かぶり",

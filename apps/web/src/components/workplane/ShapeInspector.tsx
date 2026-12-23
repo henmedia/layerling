@@ -294,7 +294,7 @@ import { pictureFrameHangerLayout, PICTURE_FRAME_KEYHOLE } from "@/lib/pictureFr
 import { pictureFrameTurnLayout } from "@/lib/pictureFrame/frameHolders";
 import { PICTURE_FRAME_EDGES, PICTURE_FRAME_FORMATS, PICTURE_FRAME_GLASSES, PICTURE_FRAME_HANGERS, PICTURE_FRAME_LIMITS, PICTURE_FRAME_OUTLINES, PICTURE_FRAME_PICTURES, PICTURE_FRAME_PROFILES, PICTURE_FRAME_TURN_BUTTONS, normalizePictureFrameSettings, pictureFrameDims, type PictureFrameNumberKey, type PictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
 import { pictureFramePair, PICTURE_FRAME_PAIR } from "@/lib/pictureFrame/framePair";
-import { pictureFrameSettingsPatch } from "@/lib/pictureFrameEdit";
+import { pictureFrameSettingsPatch, pictureFrameSwapPatch } from "@/lib/pictureFrameEdit";
 import { MAX_WEDGE_ANGLE, MIN_WEDGE_ANGLE, wedgeAngle, wedgeHeightForAngle } from "@/lib/wedgeAngle";
 import { MAX_PORT_CLEARANCE, maxPortCorner, normalizePortClearance, normalizePortCorner, PORT_PRESET_ORDER, PORT_PRESETS, portPresetFor, portPresetSize, type PortPreset } from "@/lib/portGeometry";
 import {
@@ -2018,7 +2018,10 @@ function pictureFrameProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorU
     hint,
     onChange: (value: string) => set({ [key]: value } as PictureFrameSettings),
   });
-  const format = PICTURE_FRAME_FORMATS.find((entry) => entry.width === settings.artWidth && entry.height === settings.artHeight);
+  // The ready sizes are listed upright. On a landscape picture they lie on their side, so a choice keeps it landscape (#2980).
+  const landscape = settings.artWidth > settings.artHeight;
+  const formats = PICTURE_FRAME_FORMATS.map((entry) => (landscape ? { id: entry.id, width: entry.height, height: entry.width } : entry));
+  const format = formats.find((entry) => entry.width === settings.artWidth && entry.height === settings.artHeight);
   const formatLabel = (entry: (typeof PICTURE_FRAME_FORMATS)[number]) => (/^A\d$/.test(entry.id) ? entry.id : `${entry.width / 10} × ${entry.height / 10} cm`);
   const sizeHint = dims.tooSmall
     ? t("pictureFrame.tooSmall")
@@ -2066,10 +2069,24 @@ function pictureFrameProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorU
       id: "pictureFrame.format",
       label: t("pictureFrame.format"),
       value: format ? format.id : "",
-      options: [...PICTURE_FRAME_FORMATS.map((entry) => ({ value: entry.id, label: formatLabel(entry) })), { value: "", label: t("pictureFrame.formatOwn") }],
+      options: [...formats.map((entry) => ({ value: entry.id, label: formatLabel(entry) })), { value: "", label: t("pictureFrame.formatOwn") }],
       hint: sizeHint,
+      after: (disabled: boolean) => (
+        <div className="gridfinity-padding-actions">
+          <button
+            type="button"
+            className="property-subheading-action"
+            data-testid="picture-frame-swap"
+            title={t("pictureFrame.swapHint")}
+            disabled={disabled || settings.artWidth === settings.artHeight}
+            onClick={() => onUpdate(pictureFrameSwapPatch(shape))}
+          >
+            {t("pictureFrame.swap")}
+          </button>
+        </div>
+      ),
       onChange: (id: string) => {
-        const entry = PICTURE_FRAME_FORMATS.find((candidate) => candidate.id === id);
+        const entry = formats.find((candidate) => candidate.id === id);
         if (entry) set({ artWidth: entry.width, artHeight: entry.height });
       },
     },

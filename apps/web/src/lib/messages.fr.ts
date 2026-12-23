@@ -4160,6 +4160,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "pictureFrame.hingeNoRoom": "Cette forme n'a pas de côté droit pour une charnière : les deux images partagent donc une barre au milieu.",
   "pictureFrame.format": "Format de l'image",
   "pictureFrame.formatOwn": "Taille libre",
+  "pictureFrame.swap": "Permuter portrait et paysage",
+  "pictureFrame.swapHint": "Permute la largeur et la hauteur de l'image. Les attaches restent en haut, donc sur le grand côté d'une image en paysage.",
   "pictureFrame.artWidth": "Largeur de l'image",
   "pictureFrame.artHeight": "Hauteur de l'image",
   "pictureFrame.overlap": "Recouvrement",

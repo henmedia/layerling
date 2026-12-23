@@ -4157,6 +4157,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "pictureFrame.hingeNoRoom": "Tässä muodossa ei ole suoraa sivua saranalle, joten kuvat jakavat yhden listan keskellä.",
   "pictureFrame.format": "Kuvan koko",
   "pictureFrame.formatOwn": "Oma koko",
+  "pictureFrame.swap": "Vaihda pysty- ja vaakasuunta",
+  "pictureFrame.swapHint": "Vaihtaa kuvan leveyden ja korkeuden keskenään. Ripustimet pysyvät ylhäällä, joten vaakakuvassa ne ovat pitkällä sivulla.",
   "pictureFrame.artWidth": "Kuvan leveys",
   "pictureFrame.artHeight": "Kuvan korkeus",
   "pictureFrame.overlap": "Limitys",

@@ -4239,6 +4239,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "pictureFrame.hingeNoRoom": "Questa forma non ha un lato dritto per una cerniera, quindi le due immagini condividono un listello al centro.",
   "pictureFrame.format": "Formato dell'immagine",
   "pictureFrame.formatOwn": "Formato libero",
+  "pictureFrame.swap": "Scambia verticale e orizzontale",
+  "pictureFrame.swapHint": "Scambia larghezza e altezza dell'immagine. Le attaccaglie restano in alto, quindi in un'immagine orizzontale sono sul lato lungo.",
   "pictureFrame.artWidth": "Larghezza dell'immagine",
   "pictureFrame.artHeight": "Altezza dell'immagine",
   "pictureFrame.overlap": "Sovrapposizione",

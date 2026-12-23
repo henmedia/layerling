@@ -4163,6 +4163,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "pictureFrame.hingeNoRoom": "Ennek az alaknak nincs egyenes oldala a zsanérhoz, ezért a két kép középen egy közös lécen osztozik.",
   "pictureFrame.format": "Képméret",
   "pictureFrame.formatOwn": "Saját méret",
+  "pictureFrame.swap": "Álló és fekvő felcserélése",
+  "pictureFrame.swapHint": "Felcseréli a kép szélességét és magasságát. Az akasztók felül maradnak, így fekvő képnél a hosszú oldalon vannak.",
   "pictureFrame.artWidth": "Kép szélessége",
   "pictureFrame.artHeight": "Kép magassága",
   "pictureFrame.overlap": "Átfedés",

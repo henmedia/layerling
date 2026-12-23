@@ -3455,6 +3455,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "pictureFrame.hingeNoRoom": "Ta oblika nima ravne stranice za tečaj, zato si sliki delita eno letvico na sredini.",
   "pictureFrame.format": "Velikost slike",
   "pictureFrame.formatOwn": "Lastna velikost",
+  "pictureFrame.swap": "Zamenjaj pokončno in ležeče",
+  "pictureFrame.swapHint": "Zamenja širino in višino slike. Obešala ostanejo zgoraj, pri ležeči sliki so torej na dolgi stranici.",
   "pictureFrame.artWidth": "Širina slike",
   "pictureFrame.artHeight": "Višina slike",
   "pictureFrame.overlap": "Prekrivanje",

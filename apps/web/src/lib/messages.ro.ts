@@ -4316,6 +4316,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "pictureFrame.hingeNoRoom": "Această formă nu are o latură dreaptă pentru o balama, așa că cele două imagini împart o baghetă la mijloc.",
   "pictureFrame.format": "Mărimea imaginii",
   "pictureFrame.formatOwn": "Mărime proprie",
+  "pictureFrame.swap": "Schimbă între portret și peisaj",
+  "pictureFrame.swapHint": "Schimbă între ele lățimea și înălțimea imaginii. Agățătorile rămân sus, deci la o imagine de tip peisaj sunt pe latura lungă.",
   "pictureFrame.artWidth": "Lățimea imaginii",
   "pictureFrame.artHeight": "Înălțimea imaginii",
   "pictureFrame.overlap": "Suprapunere",

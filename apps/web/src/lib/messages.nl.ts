@@ -4174,6 +4174,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "pictureFrame.hingeNoRoom": "Deze vorm heeft geen rechte zijde voor een scharnier, dus delen beide foto's één lijst in het midden.",
   "pictureFrame.format": "Afbeeldingsformaat",
   "pictureFrame.formatOwn": "Eigen formaat",
+  "pictureFrame.swap": "Staand en liggend wisselen",
+  "pictureFrame.swapHint": "Wisselt de breedte en hoogte van de afbeelding. De ophangers blijven bovenaan, bij een liggende afbeelding dus aan de lange kant.",
   "pictureFrame.artWidth": "Breedte van de afbeelding",
   "pictureFrame.artHeight": "Hoogte van de afbeelding",
   "pictureFrame.overlap": "Overlap",

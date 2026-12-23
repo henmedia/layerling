@@ -4163,6 +4163,8 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "pictureFrame.hingeNoRoom": "Esta forma não tem um lado reto para uma dobradiça, então as duas imagens dividem uma barra no meio.",
   "pictureFrame.format": "Tamanho da imagem",
   "pictureFrame.formatOwn": "Tamanho próprio",
+  "pictureFrame.swap": "Trocar entre retrato e paisagem",
+  "pictureFrame.swapHint": "Troca a largura e a altura da imagem. Os ganchos ficam em cima, então numa imagem em paisagem estão no lado comprido.",
   "pictureFrame.artWidth": "Largura da imagem",
   "pictureFrame.artHeight": "Altura da imagem",
   "pictureFrame.overlap": "Sobreposição",

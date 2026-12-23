@@ -98,6 +98,25 @@ describe("The picture frame in the settings panel", () => {
     expect(a4.depth).toBeGreaterThan(shape.depth!);
   });
 
+  it("swaps portrait and landscape with a button, and the ready sizes follow (Discussion #2980)", () => {
+    const patches: Partial<WorkplaneShape>[] = [];
+    const swap = (panel: HTMLElement) => panel.querySelector<HTMLButtonElement>("[data-testid=picture-frame-swap]")!;
+    const upright = mount(frame(), (patch) => patches.push(patch));
+    expect(swap(upright).textContent).toBe("Swap portrait and landscape");
+    act(() => swap(upright).click());
+    expect(patches.at(-1)?.pictureFrame).toMatchObject({ artWidth: 180, artHeight: 130 });
+    expect(patches.at(-1)!.width!).toBeGreaterThan(patches.at(-1)!.depth!);
+
+    const landscape = mount(frame({ artWidth: 180, artHeight: 130 }), (patch) => patches.push(patch));
+    const sizes = selectWith(landscape, "A4")!;
+    expect(sizes.value).toBe("13x18");
+    expect(sizes.selectedOptions[0].textContent).toBe("18 × 13 cm");
+    choose(sizes, "A4");
+    expect(patches.at(-1)?.pictureFrame).toMatchObject({ artWidth: 297, artHeight: 210 });
+
+    expect(swap(mount(frame({ artWidth: 200, artHeight: 200 }))).disabled).toBe(true);
+  });
+
   it("offers keyhole hangers, says what fits in them, and says when the moulding has no room (Discussion #2690)", () => {
     const patches: Partial<WorkplaneShape>[] = [];
     const panel = mount(frame(), (patch) => patches.push(patch));
