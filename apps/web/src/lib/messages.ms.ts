@@ -8257,6 +8257,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "notice.sendingToServer": "Menyimpan {name} ke pelayan ...",
   "notice.takingIntoBrowser": "Memasukkan {name} ke dalam pelayar ...",
   "notice.takenIntoBrowser": "{name} kini berada dalam pelayar ini dan bukan lagi di pelayan",
+  "notice.ownVersionKept": "{name} turut diubah pada komputer lain, dan versi itu dibuka sekarang. Versi daripada komputer ini disimpan dalam pelayar ini sebagai {copy}.",
   "notice.takenIntoBrowserKept": "{name} kini berada dalam pelayar ini, tetapi masih terdapat di pelayan juga.",
   "notice.serverNameTaken": "Pelayan sudah mempunyai reka bentuk bernama {name}",
   "notice.backupEmpty": "Belum ada reka bentuk untuk disandarkan",

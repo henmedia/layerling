@@ -8257,6 +8257,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "notice.sendingToServer": "{name} 디자인을 서버에 저장하는 중입니다...",
   "notice.takingIntoBrowser": "{name} 디자인을 이 브라우저로 가져오는 중입니다...",
   "notice.takenIntoBrowser": "{name} 디자인이 이제 이 브라우저에 있으며, 서버에서는 제거되었습니다.",
+  "notice.ownVersionKept": "{name} 디자인이 다른 컴퓨터에서도 변경되어 지금은 그 버전이 열려 있습니다. 이 컴퓨터의 버전은 이 브라우저에 {copy} 이름으로 보관됩니다.",
   "notice.takenIntoBrowserKept": "{name} 디자인을 이 브라우저로 가져왔지만, 서버에도 그대로 남아 있습니다.",
   "notice.serverNameTaken": "서버에 {name} 이름의 디자인이 이미 있습니다.",
   "notice.backupEmpty": "아직 백업할 디자인이 없습니다.",

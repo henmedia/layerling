@@ -12,6 +12,7 @@ export const PER_DESIGN_STORAGE_PREFIXES = [
   "layerling.tapeMeasurements.",
   "layerling.drawingInfo.",
   "layerling.designDescription.",
+  "layerling.serverBase.",
 ] as const;
 
 /** Designs deleted in this tab: their unmounting viewport must not re-write localStorage after cleanup. */

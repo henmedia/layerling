@@ -257,7 +257,7 @@ import { historyStepText } from "@/lib/historyStepText";
 import { historyKeyTarget } from "@/lib/historyStepping";
 import { historyViewMcpCommand } from "./workplane/historyViewMcp";
 import { attachmentsFingerprint } from "@/lib/projectAttachments";
-import { sameFiles, sameNotes, serverPartsLimitText, type PackedDesignParts, type ServerDesignParts, type ServerOpening } from "@/lib/serverDesignParts";
+import { designPartsOf, sameFiles, sameNotes, serverPartsLimitText, type HeldDesignState, type PackedDesignParts, type ServerDesignParts, type ServerOpening } from "@/lib/serverDesignParts";
 import { ATTACHMENT_MCP_READ_ACTIONS, attachmentMcpCommand, attachmentMcpList } from "@/lib/projectAttachmentsMcp";
 import { appendEditorHistorySnapshot, boundedEditorHistoryState, canonicalShapeList, continuesKeyRun, type KeyRun, editorHistoryBranch, editorHistoryEntry, editorHistoryForExport, historyPlateChange, historyPlateLayoutChange, historyStateAt, historyWithPlateChangesFolded, historyWithPlateLayoutWritten, historyWithPlatesWritten, historyWithUnfinishedState, hydrateEditorHistoryState, jumpEditorHistoryState, notesForHistoryIndex, projectSceneFingerprint, projectShapesFingerprint, withHistoryPlateChange, workplaneForHistoryIndex, workspaceAcrossHistory, workspaceAcrossHistoryFollow, type EditorHistoryEntry, type EditorHistoryState, type HistoryPlateChange } from "@/lib/editorHistory";
 import { readBrowserStorageUse, sameBrowserStorageUse, type BrowserStorageUse } from "@/lib/historyMemoryMeter";
@@ -3818,6 +3818,7 @@ export function LayerlingEditor({
   onProjectNameChange,
   onEditProjectDetails,
   onCreateProjectFromState,
+  onKeepOwnVersion,
   projectId,
   projectName = "Layerling design",
   projectCreatedAt = Date.now(),
@@ -3887,6 +3888,8 @@ export function LayerlingEditor({
   onEditProjectDetails?: () => void;
   /** Legt aus einem frueheren Stand ein neues Projekt an und sagt in einem Satz, was daraus wurde. */
   onCreateProjectFromState?: (request: HistoryProjectRequest) => Promise<string>;
+  /** The bodies were changed here and in the server file, which is taken over: this state of here becomes a design of its own. */
+  onKeepOwnVersion?: (own: HeldDesignState) => void;
   onProjectWorkspaceChange?: (snapshot: {
     projectId: string;
     workspace: WorkplaneWorkspaceSettings;
@@ -4529,12 +4532,14 @@ export function LayerlingEditor({
     onSaveExportFile,
     onCreateProjectFromState,
     onSendToEmbedHost,
+    onKeepOwnVersion,
   });
   parentCallbacksRef.current = {
     onSaveSharedProject,
     onSaveExportFile,
     onCreateProjectFromState,
     onSendToEmbedHost,
+    onKeepOwnVersion,
   };
   const historyIndexRef = useRef(historyIndex);
   const historyRef = useRef(history);
@@ -6505,6 +6510,12 @@ export function LayerlingEditor({
     [],
   );
 
+  /** The design as the page above keeps it: the bodies with their history, sources and files. */
+  const stateToHandOn = (canonicalNext: WorkplaneShape[], serialized: string) => {
+    const stored = historyToStore(canonicalNext, serialized);
+    return { shapes: canonicalNext, history: stored.entries, historyIndex: stored.index, assets: projectAssetsRef.current, attachments: projectAttachmentsRef.current };
+  };
+
   /** Hands the shapes to the page above, which writes them to the browser's storage. */
   const emitProjectShapes = useCallback(
     (canonicalNext: WorkplaneShape[], serialized: string) => {
@@ -6513,7 +6524,6 @@ export function LayerlingEditor({
       }
       lastProjectShapesSyncRef.current = serialized;
       lastProjectShapesEchoRef.current = serialized;
-      const stored = historyToStore(canonicalNext, serialized);
       // A file no body and no history step names any more leaves memory too; a save has left it out all along.
       // An opened group's original (Cancel puts it back, also from an undone step) and what Ctrl+X took count too (Antigravity round 29).
       const openOriginals = [openGroupsRef.current, ...openGroupHistoryRef.current.values()].map((levels) => levels.map((level) => level.original));
@@ -6524,11 +6534,7 @@ export function LayerlingEditor({
       }
       onProjectShapesChange({
         projectId,
-        shapes: canonicalNext,
-        history: stored.entries,
-        historyIndex: stored.index,
-        assets: projectAssetsRef.current,
-        attachments: projectAttachmentsRef.current,
+        ...stateToHandOn(canonicalNext, serialized),
         projectName: projectInfoRef.current.projectName,
         projectCreatedAt: projectInfoRef.current.projectCreatedAt,
         workspace: workspaceSettingsRef.current,
@@ -9131,15 +9137,21 @@ export function LayerlingEditor({
    * (lib/serverDesignParts.ts). `owed`: something here has not reached the server; `wasStopped`: the message says so.
    */
   const mergeServerParts = () => {
-    if (!serverParts?.waiting()) return null;
+    const theirs = serverParts?.waiting();
+    if (!serverParts || !theirs) return null;
     // A drag let go a moment ago is a step of its own, before the one with the newer notes.
     interactionHistoryFlushRef.current();
     flushPendingNoteCommitRef.current();
     const wasStopped = serverSaveStoppedRef.current || serverParts.full;
     const owed = serverSavePendingRef.current || serverSaveRunningRef.current
       || projectSceneFingerprint(shapesRef.current, notesRef.current) + attachmentsFingerprint(projectAttachmentsRef.current) !== serverSavedFingerprintRef.current?.fingerprint;
-    const merged = serverParts.take({ attachments: projectAttachmentsRef.current, notes: notesRef.current });
-    if (merged && !merged.limit) serverOpeningRef.current = merged.opening;
+    const own = heldDesignState();
+    const merged = serverParts.take({ attachments: projectAttachmentsRef.current, notes: notesRef.current }, { mine: own.bodies, theirs: projectShapesFingerprint(canonicalShapeList(theirs.shapes)) });
+    if (merged && !merged.limit) {
+      serverOpeningRef.current = merged.opening;
+      // Changed there and here: those of the file are taken, and nothing of here goes without being kept.
+      if (merged.bodies === "both" && merged.keptBodies !== own.bodies) parentCallbacksRef.current.onKeepOwnVersion?.(own);
+    }
     return merged && { ...merged, owed, wasStopped };
   };
   /**
@@ -9150,7 +9162,7 @@ export function LayerlingEditor({
    */
   const takeMergedParts = (merged: NonNullable<ReturnType<typeof mergeServerParts>>, serverBodies: string, superseded: boolean) => {
     // The page's state is taken care of with this; it does not come in once more before the page has the new one.
-    if (superseded || merged.limit) lastProjectShapesEchoRef.current = projectShapesFingerprint(canonicalShapeList(initialShapes));
+    lastProjectShapesEchoRef.current = projectShapesFingerprint(canonicalShapeList(initialShapes));
     if (merged.limit) {
       setNotice(`${serverPartsLimitText(merged.limit)} ${t("status.serverSaveStopped")}`, "stay");
     } else {
@@ -9183,6 +9195,11 @@ export function LayerlingEditor({
     serverSaveProjectRef.current = projectId ?? null;
     scheduleServerSaveRetry(SERVER_SAVE_IDLE_MS);
   };
+  const heldDesignState = (): HeldDesignState => {
+    const canonical = canonicalShapeList(shapesRef.current);
+    const bodies = projectShapesFingerprint(canonical);
+    return { ...stateToHandOn(canonical, bodies), bodies };
+  };
   const [serverTakeRound, setServerTakeRound] = useState(0);
   // A state that comes while something is dragged or typed is taken once that ends.
   const serverStateHeld = projectInteractionActive && Boolean(serverParts?.waiting());
@@ -9201,14 +9218,18 @@ export function LayerlingEditor({
       return;
     }
     const projectChanged = lastProjectIdRef.current !== projectId;
-    if (projectChanged) serverOpeningRef.current = serverParts?.start() ?? null;
+    if (projectChanged) {
+      serverOpeningRef.current = serverParts?.start({
+        at: projectRevision,
+        mine: designPartsOf({ attachments: initialAttachments, history: initialHistory, historyIndex: initialHistoryIndex }),
+        bodies: projectShapesFingerprint(canonicalShapeList(initialShapes)),
+      }) ?? null;
+    }
     // A drag held for long has handed its own state to the page meanwhile; the one from the server is still the one to take.
     const superseded = waiting !== null && waiting.history !== initialHistory;
     // An editor opened anew on that later state holds it first, and takes the one from the server in a second round.
     const arrived = projectChanged && superseded ? null : waiting;
     if (projectChanged && superseded) setServerTakeRound((round) => round + 1);
-    // Read before the state is taken, which ends it.
-    const beforeDrag = serverParts?.heldStart ?? null;
     const merged = arrived && !projectChanged ? mergeServerParts() : null;
     if (merged?.limit) {
       takeMergedParts(merged, "", superseded);
@@ -9236,8 +9257,8 @@ export function LayerlingEditor({
     const incoming = canonicalShapeList(from.shapes);
     const incomingSerialized = projectShapesFingerprint(incoming);
     // The parent echoes shapes after a local save; rehydrating that echo can reset active transform state.
-    const asBeforeDrag = merged !== null && incomingSerialized === beforeDrag;
-    if (!projectChanged && (asBeforeDrag || (lastProjectShapesEchoRef.current !== null && incomingSerialized === lastProjectShapesEchoRef.current))) {
+    // Those of here also stay where the file has the ones they were changed from (whoseBodies).
+    if (!projectChanged && (merged?.bodies === "mine" || (lastProjectShapesEchoRef.current !== null && incomingSerialized === lastProjectShapesEchoRef.current))) {
       lastProjectShapesSyncRef.current = incomingSerialized;
       if (merged) takeMergedParts(merged, incomingSerialized, superseded);
       return;
@@ -9310,7 +9331,15 @@ export function LayerlingEditor({
     // Ein geoeffneter Entwurf ist keine Meldung wert: Dass er da ist, sieht man.
     setNotice("");
     if (merged) takeMergedParts(merged, incomingSerialized, superseded);
-    else if (arrived) serverParts?.take({ attachments: projectAttachmentsRef.current, notes: incomingNotes });
+    else if (arrived) serverParts?.take({ attachments: projectAttachmentsRef.current, notes: incomingNotes }, { mine: incomingSerialized, theirs: incomingSerialized });
+    else if (projectChanged && serverParts?.owes && serverFileName) {
+      // What the browser's copy has never reached the server: the upload failed, or the page was closed before it.
+      serverSaveProjectRef.current = projectId;
+      serverSaveStoppedRef.current = false;
+      serverSaveFailuresRef.current = 0;
+      serverSavePendingRef.current = true;
+      scheduleServerSaveRetry(SERVER_SAVE_IDLE_MS);
+    }
     // Anders, was man nicht sieht: A design that is opened with hidden shapes says so once, with a button to show them (#489).
     // After a reload the shapes arrive a moment after the design is chosen, so it is the first batch of
     // shapes of a design that counts, not the change of design.
@@ -28940,7 +28969,7 @@ export function LayerlingEditor({
       const elevationNow = placementElevationRef.current;
       const workplaneNow = placementWorkplaneRef.current;
       const infoNow = projectInfoRef.current;
-      const packedParts = serverParts?.packing({ attachments: attachmentsNow, notes: view ? view.notes : notesNow }, serverOpeningRef.current);
+      const packedParts = serverParts?.packing({ attachments: attachmentsNow, notes: view ? view.notes : notesNow }, serverOpeningRef.current, projectShapesFingerprint(canonicalShapeList(view ? view.shapes : shapesNow)));
       const exportedHistory = view
         ? editorHistoryBranch(historyRef.current, view.index, historyLimit)
         : (({ entries, index }) => editorHistoryForExport(entries, index, historyLimit))(historyToStore(shapesNow));
@@ -29488,7 +29517,7 @@ export function LayerlingEditor({
       const elevationNow = placementElevationRef.current;
       const workplaneNow = placementWorkplaneRef.current;
       const infoNow = projectInfoRef.current;
-      const packed = serverParts?.packing({ attachments: attachmentsNow, notes: notesNow }, serverOpeningRef.current);
+      const packed = serverParts?.packing({ attachments: attachmentsNow, notes: notesNow }, serverOpeningRef.current, projectShapesFingerprint(canonicalShapeList(shapesNow)));
       const exportedHistory = historyToStore(shapesNow);
       // Too big with the whole history, or out of memory packing it: the newest steps that fit go to the server,
       // as into the browser's copy and a saved file. Without this such a design was packed whole every five
@@ -29604,8 +29633,14 @@ export function LayerlingEditor({
   useEffect(() => {
     if (!serverParts) return;
     serverParts.sendOwed = () => (serverSaveFailuresRef.current === 0 ? saveToServerRef.current() : undefined);
+    // What it asks for this design's state before it takes the file's: a note being typed belongs to it.
+    serverParts.holds = () => {
+      flushPendingNoteCommitRef.current();
+      return heldDesignState();
+    };
     return () => {
       serverParts.sendOwed = null;
+      serverParts.holds = null;
     };
   }, [serverParts]);
 

@@ -8260,6 +8260,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "notice.sendingToServer": "Enregistrement de {name} sur le serveur...",
   "notice.takingIntoBrowser": "{name} est mis dans ce navigateur...",
   "notice.takenIntoBrowser": "{name} est maintenant dans ce navigateur et plus sur le serveur",
+  "notice.ownVersionKept": "{name} a aussi été modifié sur un autre ordinateur, et cette version est ouverte maintenant. La version de cet ordinateur est conservée dans ce navigateur sous le nom {copy}.",
   "notice.takenIntoBrowserKept": "{name} est maintenant dans ce navigateur, mais aussi toujours sur le serveur.",
   "notice.serverNameTaken": "Le serveur contient déjà une conception appelée {name}",
   "notice.backupEmpty": "Aucune conception à sauvegarder pour l'instant",

@@ -8455,6 +8455,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "notice.sendingToServer": "Ukládání {name} na server…",
   "notice.takingIntoBrowser": "{name} se přesouvá do tohoto prohlížeče ...",
   "notice.takenIntoBrowser": "{name} je teď v tomto prohlížeči a už ne na serveru",
+  "notice.ownVersionKept": "{name} se změnil i na jiném počítači a tato verze je teď otevřená. Verze z tohoto počítače zůstává v tomto prohlížeči jako {copy}.",
   "notice.takenIntoBrowserKept": "{name} je teď v tomto prohlížeči, ale stále i na serveru.",
   "notice.serverNameTaken": "Server už obsahuje projekt {name}",
   "notice.backupEmpty": "Zatím není žádný projekt k zálohování",

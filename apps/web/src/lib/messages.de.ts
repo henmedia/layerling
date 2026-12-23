@@ -8283,6 +8283,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "notice.sendingToServer": "{name} wird auf dem Server gespeichert ...",
   "notice.takingIntoBrowser": "{name} wird in diesen Browser geholt ...",
   "notice.takenIntoBrowser": "{name} liegt jetzt in diesem Browser und nicht mehr auf dem Server",
+  "notice.ownVersionKept": "{name} wurde auch auf einem anderen Computer geändert, und diese Fassung ist jetzt offen. Die Fassung von diesem Computer liegt in diesem Browser als {copy}.",
   "notice.takenIntoBrowserKept": "{name} liegt jetzt in diesem Browser, ist aber auch noch auf dem Server.",
   "notice.serverNameTaken": "Auf dem Server liegt schon ein Entwurf namens {name}",
   "notice.backupEmpty": "Noch keine Entwürfe zum Sichern",

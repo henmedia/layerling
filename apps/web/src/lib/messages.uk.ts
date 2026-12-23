@@ -8846,6 +8846,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "notice.sendingToServer": "Збереження на сервер: {name} ...",
   "notice.takingIntoBrowser": "Перенесення в цей браузер: {name} ...",
   "notice.takenIntoBrowser": "Проєкт {name} тепер у цьому браузері, на сервері його більше немає",
+  "notice.ownVersionKept": "{name} змінено й на іншому комп’ютері, і зараз відкрито ту версію. Версія з цього комп’ютера збережена в цьому браузері як {copy}.",
   "notice.takenIntoBrowserKept": "Проєкт {name} тепер у цьому браузері, але лишається й на сервері.",
   "notice.serverNameTaken": "На сервері вже є проєкт із назвою {name}",
   "notice.backupEmpty": "Ще немає проєктів для резервного копіювання",

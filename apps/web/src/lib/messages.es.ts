@@ -8364,6 +8364,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "notice.sendingToServer": "Guardando {name} en el servidor…",
   "notice.takingIntoBrowser": "Poniendo {name} en este navegador...",
   "notice.takenIntoBrowser": "{name} está ahora en este navegador y ya no en el servidor",
+  "notice.ownVersionKept": "{name} también se cambió en otro ordenador, y esa versión está abierta ahora. La versión de este ordenador se conserva en este navegador como {copy}.",
   "notice.takenIntoBrowserKept": "{name} está ahora en este navegador, pero sigue también en el servidor.",
   "notice.serverNameTaken": "El servidor ya tiene un diseño llamado {name}",
   "notice.backupEmpty": "Aún no hay diseños de los que hacer una copia de seguridad",

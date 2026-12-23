@@ -8356,6 +8356,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "notice.sendingToServer": "Sparar {name} på servern ...",
   "notice.takingIntoBrowser": "Lägger {name} i den här webbläsaren ...",
   "notice.takenIntoBrowser": "{name} finns nu i den här webbläsaren och inte längre på servern",
+  "notice.ownVersionKept": "{name} ändrades också på en annan dator, och den versionen är öppen nu. Versionen från den här datorn finns kvar i den här webbläsaren som {copy}.",
   "notice.takenIntoBrowserKept": "{name} finns nu i den här webbläsaren, men ligger fortfarande kvar på servern också.",
   "notice.serverNameTaken": "Servern har redan en design som heter {name}",
   "notice.backupEmpty": "Inga designer att säkerhetskopiera ännu",

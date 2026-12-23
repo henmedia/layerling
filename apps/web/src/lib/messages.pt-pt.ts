@@ -8257,6 +8257,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "notice.sendingToServer": "A guardar {name} no servidor ...",
   "notice.takingIntoBrowser": "A colocar {name} neste navegador...",
   "notice.takenIntoBrowser": "{name} está agora neste navegador e já não no servidor",
+  "notice.ownVersionKept": "{name} também foi alterado noutro computador, e essa versão está aberta agora. A versão deste computador fica guardada neste navegador como {copy}.",
   "notice.takenIntoBrowserKept": "{name} está agora neste navegador, mas continua também no servidor.",
   "notice.serverNameTaken": "O servidor já contém um projeto chamado {name}",
   "notice.backupEmpty": "Ainda não existem projetos para incluir numa cópia de segurança",

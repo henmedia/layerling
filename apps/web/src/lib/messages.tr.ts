@@ -8257,6 +8257,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "notice.sendingToServer": "{name} sunucuya kaydediliyor ...",
   "notice.takingIntoBrowser": "{name} bu tarayıcıya alınıyor...",
   "notice.takenIntoBrowser": "{name} artık bu tarayıcıda ve sunucuda değil",
+  "notice.ownVersionKept": "{name} başka bir bilgisayarda da değiştirildi ve şu anda o sürüm açık. Bu bilgisayardaki sürüm, bu tarayıcıda {copy} adıyla saklanıyor.",
   "notice.takenIntoBrowserKept": "{name} artık bu tarayıcıda, ama hâlâ sunucuda da duruyor.",
   "notice.serverNameTaken": "Sunucuda zaten {name} adlı bir tasarım var",
   "notice.backupEmpty": "Henüz yedeklenecek tasarım yok",

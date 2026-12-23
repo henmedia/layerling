@@ -8257,6 +8257,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "notice.sendingToServer": "กำลังบันทึก {name} ลงเซิร์ฟเวอร์ ...",
   "notice.takingIntoBrowser": "กำลังนำ {name} มาไว้ในเบราว์เซอร์นี้ ...",
   "notice.takenIntoBrowser": "{name} อยู่ในเบราว์เซอร์นี้แล้ว และไม่อยู่บนเซิร์ฟเวอร์อีกต่อไป",
+  "notice.ownVersionKept": "{name} ถูกแก้ไขบนคอมพิวเตอร์อีกเครื่องด้วย และตอนนี้เปิดเวอร์ชันนั้นอยู่ เวอร์ชันจากคอมพิวเตอร์เครื่องนี้เก็บไว้ในเบราว์เซอร์นี้ในชื่อ {copy}",
   "notice.takenIntoBrowserKept": "{name} อยู่ในเบราว์เซอร์นี้แล้ว แต่ยังอยู่บนเซิร์ฟเวอร์ด้วย",
   "notice.serverNameTaken": "เซิร์ฟเวอร์มีดีไซน์ชื่อ {name} อยู่แล้ว",
   "notice.backupEmpty": "ยังไม่มีดีไซน์ให้สำรอง",

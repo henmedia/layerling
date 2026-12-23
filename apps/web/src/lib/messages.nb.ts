@@ -8257,6 +8257,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "notice.sendingToServer": "Lagrer {name} på serveren ...",
   "notice.takingIntoBrowser": "Legger {name} i denne nettleseren ...",
   "notice.takenIntoBrowser": "{name} ligger nå i denne nettleseren og ikke lenger på serveren",
+  "notice.ownVersionKept": "{name} ble også endret på en annen datamaskin, og den versjonen er åpen nå. Versjonen fra denne datamaskinen ligger i denne nettleseren som {copy}.",
   "notice.takenIntoBrowserKept": "{name} ligger nå i denne nettleseren, men finnes fortsatt på serveren også.",
   "notice.serverNameTaken": "Serveren har allerede et design som heter {name}",
   "notice.backupEmpty": "Ingen design å sikkerhetskopiere ennå",

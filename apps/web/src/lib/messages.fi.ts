@@ -8257,6 +8257,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "notice.sendingToServer": "Tallennetaan suunnitelmaa {name} palvelimelle…",
   "notice.takingIntoBrowser": "Siirretään suunnitelmaa {name} tähän selaimeen…",
   "notice.takenIntoBrowser": "Suunnitelma {name} on nyt tässä selaimessa eikä enää palvelimella",
+  "notice.ownVersionKept": "Suunnitelmaa {name} muutettiin myös toisella tietokoneella, ja se versio on nyt auki. Tämän tietokoneen versio on tallessa tässä selaimessa nimellä {copy}.",
   "notice.takenIntoBrowserKept": "Suunnitelma {name} on nyt tässä selaimessa, mutta on yhä myös palvelimella.",
   "notice.serverNameTaken": "Palvelimella on jo suunnitelma nimeltä {name}",
   "notice.backupEmpty": "Ei vielä varmuuskopioitavia suunnitelmia",

@@ -8265,6 +8265,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "notice.sendingToServer": "{name}をサーバーに保存しています ...",
   "notice.takingIntoBrowser": "{name} をこのブラウザーに移しています...",
   "notice.takenIntoBrowser": "{name} はこのブラウザーに移り、サーバーからはなくなりました",
+  "notice.ownVersionKept": "{name} は別のコンピューターでも変更されていて、今はそちらの版を開いています。このコンピューターの版は {copy} としてこのブラウザーに残っています。",
   "notice.takenIntoBrowserKept": "{name} はこのブラウザーに移りましたが、サーバーにも残っています。",
   "notice.serverNameTaken": "サーバーには{name}というデザインがすでにあります",
   "notice.backupEmpty": "バックアップするデザインがまだありません",

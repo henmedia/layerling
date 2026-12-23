@@ -8265,6 +8265,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "notice.sendingToServer": "正在将 {name} 保存到服务器……",
   "notice.takingIntoBrowser": "正在将 {name} 放到此浏览器中……",
   "notice.takenIntoBrowser": "{name} 现在在此浏览器中，已不在服务器上",
+  "notice.ownVersionKept": "{name} 在另一台电脑上也被更改，现在打开的是那个版本。这台电脑上的版本以 {copy} 的名称保存在此浏览器中。",
   "notice.takenIntoBrowserKept": "{name} 现在在此浏览器中，但仍在服务器上。",
   "notice.serverNameTaken": "服务器上已有名为 {name} 的设计",
   "notice.backupEmpty": "尚无可备份的设计",

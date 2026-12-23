@@ -8487,6 +8487,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "notice.sendingToServer": "Se salvează {name} pe server ...",
   "notice.takingIntoBrowser": "Se pune {name} în acest browser ...",
   "notice.takenIntoBrowser": "{name} este acum în acest browser și nu mai este pe server",
+  "notice.ownVersionKept": "{name} a fost modificat și pe alt computer, iar acea versiune este deschisă acum. Versiunea de pe acest computer este păstrată în acest browser ca {copy}.",
   "notice.takenIntoBrowserKept": "{name} este acum în acest browser, dar este în continuare și pe server.",
   "notice.serverNameTaken": "Serverul conține deja un proiect numit {name}",
   "notice.backupEmpty": "Încă nu există proiecte de salvat",

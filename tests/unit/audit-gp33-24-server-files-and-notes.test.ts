@@ -585,29 +585,30 @@ describe("two tabs of one browser stay as they were", () => {
 
   it("only the two ways that read the server file hand a state to the merge; the storage event does not", () => {
     expect(page.match(/\.came\(/g)).toHaveLength(2);
-    expect(after(page, "const openLylProjectFromFile = useCallback(", 9000)).toContain("if (sharedProject) serverPartsOf(project.id).came(entry);");
-    expect(after(page, "const takeSharedProjectIntoBrowser = useCallback(", 7000)).toContain("if (project.id === activeProjectIdRef.current) serverPartsOf(project.id).came(entry);");
+    expect(after(page, "const openLylProjectFromFile = useCallback(", 9000)).toContain("else serverPartsOf(project.id).came(merged ? theirs : entry, file);");
+    expect(after(page, "const takeSharedProjectIntoBrowser = useCallback(", 7000)).toContain("if (project.id === activeProjectIdRef.current) serverPartsOf(project.id).came(merged ? theirs : entry, {");
     const event = after(page, "if (event.key !== PROJECTS_STORAGE_KEY) return;", 1500);
     expect(event.slice(0, event.indexOf("window.addEventListener")).match(/serverPartsOf\(id\)\.\w+\(/g)).toEqual(["serverPartsOf(id).forget("]);
   });
 
   it("the editor takes an equal state for an echo, as before, unless it came from the server file", () => {
     const effect = after(editor, "const waiting = serverParts?.waiting() ?? null;", 9500);
-    const lines = effect.slice(0, effect.indexOf("serverStateHeld]);")).split("\n").filter((line) => /takeMergedParts|serverParts|asBeforeDrag =|const from =/.test(line)).map((line) => line.trim());
+    const lines = effect.slice(0, effect.indexOf("serverStateHeld]);")).split("\n").filter((line) => /takeMergedParts|serverParts|merged\?\.bodies|const from =/.test(line)).map((line) => line.trim());
     expect(lines).toEqual([
       "const waiting = serverParts?.waiting() ?? null;",
       "if (waiting && interactionStartShapesRef.current) serverParts!.heldStart ??= projectShapesFingerprint(canonicalShapeList(interactionStartShapesRef.current));",
-      "if (projectChanged) serverOpeningRef.current = serverParts?.start() ?? null;",
-      "const beforeDrag = serverParts?.heldStart ?? null;",
+      "serverOpeningRef.current = serverParts?.start({",
       "takeMergedParts(merged, \"\", superseded);",
       expect.stringContaining("const from = arrived ?? { shapes: initialShapes,"),
-      "const asBeforeDrag = merged !== null && incomingSerialized === beforeDrag;",
+      // The bodies as they were before a drag are the module's to tell (heldStart).
+      "if (!projectChanged && (merged?.bodies === \"mine\" || (lastProjectShapesEchoRef.current !== null && incomingSerialized === lastProjectShapesEchoRef.current))) {",
       "if (merged) takeMergedParts(merged, incomingSerialized, superseded);",
       "if (merged) takeMergedParts(merged, incomingSerialized, superseded);",
       "if (merged) takeMergedParts(merged, incomingSerialized, superseded);",
-      "else if (arrived) serverParts?.take({ attachments: projectAttachmentsRef.current, notes: incomingNotes });",
+      "else if (arrived) serverParts?.take({ attachments: projectAttachmentsRef.current, notes: incomingNotes }, { mine: incomingSerialized, theirs: incomingSerialized });",
+      "else if (projectChanged && serverParts?.owes && serverFileName) {",
     ]);
-    inOrder(effect, "if (projectInteractionActiveRef.current) {", "return;", "const arrived = projectChanged && superseded ? null : waiting;", "if (projectChanged && superseded) setServerTakeRound(", "const beforeDrag = serverParts?.heldStart ?? null;", "const merged = arrived && !projectChanged ? mergeServerParts() : null;");
+    inOrder(effect, "if (projectInteractionActiveRef.current) {", "return;", "const arrived = projectChanged && superseded ? null : waiting;", "if (projectChanged && superseded) setServerTakeRound(", "const merged = arrived && !projectChanged ? mergeServerParts() : null;");
   });
 });
 
@@ -620,14 +621,14 @@ describe("where the page and the editor use it", () => {
   });
 
   it("asks for the limit before it stores the design or removes the server file", () => {
-    inOrder(after(page, "const openLylProjectFromFile = useCallback(", 9000), "serverPartsLimit(existing?.id, restored)", "serverPartsOf(existing.id).full = true;", "return { ok: false, message };", "claimStoredWriteRevision(existing.id, now)");
-    inOrder(after(page, "const takeSharedProjectIntoBrowser = useCallback(", 9000), "serverPartsLimit(existing?.id, restored)", "claimStoredWriteRevision(existing.id, now)", "method: \"DELETE\"");
+    inOrder(after(page, "const openLylProjectFromFile = useCallback(", 9000), "await joinedWithHere(existing, restored, ", "serverPartsOf(existing.id).full = true;", "return { ok: false, message };", "claimStoredWriteRevision(existing.id, now)");
+    inOrder(after(page, "const takeSharedProjectIntoBrowser = useCallback(", 9000), "await joinedWithHere(existing, restored, ", "claimStoredWriteRevision(existing.id, now)", "method: \"DELETE\"");
   });
 
   it("sends no save packed before the last opening, and notes what one held once it went through", () => {
     const save = after(page, "const saveActiveProjectToShared = useCallback(", 6500);
-    inOrder(save, "await queueSharedStep(projectId, async () => {", "if (saveBackToSource && outdated) {", "{ method: \"POST\"", "if (!response.ok", "if (!detached) setSharedBindingNow(", "if (!detached && packedParts) serverPartsOf(projectId).sent(packedParts);");
-    inOrder(after(page, "const putProjectOnServer = useCallback(", 4500), "await packagedDesignParts(packed.bytes)", "if (!response.ok", "serverPartsOf(project.id).sent({ parts: holds })");
+    inOrder(save, "await queueSharedStep(projectId, async () => {", "if (saveBackToSource && outdated) {", "{ method: \"POST\"", "if (!response.ok", "if (!detached) setSharedBindingNow(", "if (!detached && packedParts) serverPartsOf(projectId).sent(packedParts, saved.revision);");
+    inOrder(after(page, "const putProjectOnServer = useCallback(", 4500), "await packagedDesignParts(packed.bytes)", "if (!response.ok", "serverPartsOf(project.id).sent({ parts: holds, ");
     // Taken together with what is packed, nothing awaited in between.
     const packing = [...editor.matchAll(/const packed(?:Parts)? = serverParts\?\.packing\(/g)].map((found) => found.index);
     expect(packing).toHaveLength(2);

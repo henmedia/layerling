@@ -8960,6 +8960,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "notice.sendingToServer": "جارٍ حفظ {name} على الخادم ...",
   "notice.takingIntoBrowser": "جارٍ وضع {name} في هذا المتصفح...",
   "notice.takenIntoBrowser": "أصبح {name} الآن في هذا المتصفح ولم يعد على الخادم",
+  "notice.ownVersionKept": "تم تغيير {name} أيضًا على كمبيوتر آخر، وتلك النسخة مفتوحة الآن. النسخة من هذا الكمبيوتر محفوظة في هذا المتصفح باسم {copy}.",
   "notice.takenIntoBrowserKept": "أصبح {name} الآن في هذا المتصفح، لكنه لا يزال على الخادم أيضًا.",
   "notice.serverNameTaken": "يوجد على الخادم تصميم باسم {name} بالفعل",
   "notice.backupEmpty": "لا توجد تصاميم لنسخها احتياطيًا بعد",

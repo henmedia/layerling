@@ -8263,6 +8263,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "notice.sendingToServer": "Mentés a szerverre: {name} ...",
   "notice.takingIntoBrowser": "Áthelyezés ebbe a böngészőbe: {name} ...",
   "notice.takenIntoBrowser": "{name} most ebben a böngészőben van, és már nincs a szerveren",
+  "notice.ownVersionKept": "{name} egy másik számítógépen is megváltozott, és most az a változat van megnyitva. Az ezen a számítógépen készült változat ebben a böngészőben maradt {copy} néven.",
   "notice.takenIntoBrowserKept": "{name} most ebben a böngészőben van, de a szerveren is megvan még.",
   "notice.serverNameTaken": "A szerveren már van ilyen nevű terv: {name}",
   "notice.backupEmpty": "Még nincs mentendő terv",

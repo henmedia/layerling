@@ -8690,6 +8690,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "notice.sendingToServer": "Zapisywanie {name} na serwerze ...",
   "notice.takingIntoBrowser": "Przenoszenie {name} do tej przeglądarki...",
   "notice.takenIntoBrowser": "{name} jest teraz w tej przeglądarce i nie ma go już na serwerze",
+  "notice.ownVersionKept": "{name} zmieniono też na innym komputerze i teraz otwarta jest tamta wersja. Wersja z tego komputera pozostaje w tej przeglądarce jako {copy}.",
   "notice.takenIntoBrowserKept": "{name} jest teraz w tej przeglądarce, ale nadal też na serwerze.",
   "notice.serverNameTaken": "Na serwerze jest już projekt o nazwie {name}",
   "notice.backupEmpty": "Na razie nie ma projektów do kopii zapasowej",

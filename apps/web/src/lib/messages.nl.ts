@@ -8284,6 +8284,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "notice.sendingToServer": "{name} wordt op de server opgeslagen ...",
   "notice.takingIntoBrowser": "{name} wordt in deze browser gezet ...",
   "notice.takenIntoBrowser": "{name} staat nu in deze browser en niet meer op de server",
+  "notice.ownVersionKept": "{name} is ook op een andere computer gewijzigd, en die versie is nu geopend. De versie van deze computer staat in deze browser als {copy}.",
   "notice.takenIntoBrowserKept": "{name} staat nu in deze browser, maar ook nog op de server.",
   "notice.serverNameTaken": "Op de server staat al een ontwerp met de naam {name}",
   "notice.backupEmpty": "Nog geen ontwerpen om een back-up van te maken",

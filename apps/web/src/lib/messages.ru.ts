@@ -8376,6 +8376,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "notice.sendingToServer": "Сохранение {name} на сервер…",
   "notice.takingIntoBrowser": "Перенос {name} в этот браузер…",
   "notice.takenIntoBrowser": "{name} теперь в этом браузере и больше не на сервере",
+  "notice.ownVersionKept": "{name} изменён и на другом компьютере, и сейчас открыта та версия. Версия с этого компьютера сохранена в этом браузере как {copy}.",
   "notice.takenIntoBrowserKept": "{name} теперь в этом браузере, но всё ещё и на сервере.",
   "notice.serverNameTaken": "На сервере уже есть проект с именем {name}",
   "notice.backupEmpty": "Пока нечего сохранять в резервную копию",

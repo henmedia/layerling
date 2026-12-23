@@ -7050,6 +7050,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "notice.sendingToServer": "Shranjevanje projekta {name} na strežnik ...",
   "notice.takingIntoBrowser": "{name} se prenaša v ta brskalnik ...",
   "notice.takenIntoBrowser": "{name} je zdaj v tem brskalniku in ne več na strežniku",
+  "notice.ownVersionKept": "{name} je bil spremenjen tudi na drugem računalniku in zdaj je odprta tista različica. Različica s tega računalnika je shranjena v tem brskalniku kot {copy}.",
   "notice.takenIntoBrowserKept": "{name} je zdaj v tem brskalniku, a je še vedno tudi na strežniku.",
   "notice.serverNameTaken": "Na strežniku je projekt z imenom {name} že shranjen",
   "notice.backupEmpty": "Za varnostno kopijo še ni projektov",

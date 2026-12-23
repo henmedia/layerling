@@ -8470,6 +8470,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "notice.sendingToServer": "שומר את {name} בשרת...",
   "notice.takingIntoBrowser": "מעביר את {name} לדפדפן הזה...",
   "notice.takenIntoBrowser": "{name} נמצא עכשיו בדפדפן הזה וכבר לא בשרת",
+  "notice.ownVersionKept": "{name} שונה גם במחשב אחר, והגרסה ההיא פתוחה עכשיו. הגרסה מהמחשב הזה נשמרה בדפדפן הזה בשם {copy}.",
   "notice.takenIntoBrowserKept": "{name} נמצא עכשיו בדפדפן הזה, אבל עדיין גם בשרת.",
   "notice.serverNameTaken": "בשרת כבר יש עיצוב בשם {name}",
   "notice.backupEmpty": "אין עדיין עיצובים לגיבוי",

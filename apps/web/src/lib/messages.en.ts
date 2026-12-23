@@ -8284,6 +8284,7 @@ export const MESSAGES_EN = {
   "notice.sendingToServer": "Saving {name} to the server ...",
   "notice.takingIntoBrowser": "Putting {name} in this browser ...",
   "notice.takenIntoBrowser": "{name} is now in this browser and no longer on the server",
+  "notice.ownVersionKept": "{name} was also changed on another computer, and that version is open now. The version from this computer is kept in this browser as {copy}.",
   "notice.takenIntoBrowserKept": "{name} is now in this browser, but is still on the server too.",
   "notice.serverNameTaken": "The server already holds a design called {name}",
   "notice.backupEmpty": "No designs to back up yet",
