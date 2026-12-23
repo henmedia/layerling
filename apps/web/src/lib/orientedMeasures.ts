@@ -61,20 +61,22 @@ export function isPlainMeasure(field: { id: string; label: string }, labels: Rec
 
 /**
  * `fields` relabelled and put in the usual order by what each measure means now. `labels` holds the
- * wording of the three directions. Fields other than the three plain measures stay as they were.
+ * wording of the three directions. Fields other than the three plain measures stay as they were. A field may name the one
+ * measure of the body it sets in `measures`, where its id says another (a flat spring's length lies along its width).
  */
-export function withOrientedMeasures<T extends { id: string; label: string }>(
+export function withOrientedMeasures<T extends { id: string; label: string; measures?: readonly MeasureField[] }>(
   fields: readonly T[],
   oriented: OrientedMeasures,
   labels: Record<MeasureField, string>,
 ): T[] {
   if (oriented.kind !== "aligned") return [...fields];
   const isMeasure = (field: T) => isPlainMeasure(field, labels);
-  const relabelled = fields.map((field) => (isMeasure(field) ? { ...field, label: labels[oriented.meaning[field.id as MeasureField]] } : field));
+  const directionOf = (field: T) => oriented.meaning[field.measures?.[0] ?? (field.id as MeasureField)];
+  const relabelled = fields.map((field) => (isMeasure(field) ? { ...field, label: labels[directionOf(field)] } : field));
   // The measures take back the places they stood in, sorted among themselves.
   const sorted = relabelled
     .filter(isMeasure)
-    .sort((a, b) => FIELD_ORDER[oriented.meaning[a.id as MeasureField]] - FIELD_ORDER[oriented.meaning[b.id as MeasureField]]);
+    .sort((a, b) => FIELD_ORDER[directionOf(a)] - FIELD_ORDER[directionOf(b)]);
   let next = 0;
   return relabelled.map((field) => (isMeasure(field) ? sorted[next++] : field));
 }

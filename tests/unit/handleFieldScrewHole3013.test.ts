@@ -14,6 +14,7 @@ if (!HTMLElement.prototype.scrollTo) HTMLElement.prototype.scrollTo = () => {};
 
 let root: Root | null = null;
 let host: HTMLElement | null = null;
+let texts: string[] = [];
 afterEach(() => {
   act(() => root?.unmount());
   host?.remove();
@@ -40,11 +41,21 @@ function framed(patch: Partial<WorkplaneShape>) {
     }),
   ));
   const rows = (["width", "length", "height"] as const).map((field) =>
-    [...document.querySelectorAll(linkedFieldsRule([field]).replace(/\s*\{[^}]*\}\s*$/, ""))].map((row) => row.getAttribute("data-property")).join(" "));
+    [...document.querySelectorAll(linkedFieldsRule([field]).replace(/\s*\{[^}]*\}\s*$/, ""))].map((row) => {
+      texts.push(`${row.textContent!.match(/Length|Width|Height/)?.[0]} ${Number(row.querySelector<HTMLInputElement>('input[type="text"]')!.value)}`);
+      return row.getAttribute("data-property");
+    }).join(" "));
   act(() => root!.unmount());
   root = null;
   host.remove();
   return rows;
+}
+
+/** The name and number of the framed rows, for a body whose rows are named another way than its own measures. */
+function framedText(patch: Partial<WorkplaneShape>) {
+  texts = [];
+  framed(patch);
+  return texts;
 }
 
 describe("the rows of a screw hole follow its handles (Discussion #3013)", () => {
@@ -62,5 +73,13 @@ describe("the rows of a screw hole follow its handles (Discussion #3013)", () =>
 
   it("finishing washer: the diameter from every side", () => {
     expect(framed({ kind: "finishingWasher", width: 20, depth: 20, height: 5 })).toEqual(["width", "width", "height"]);
+  });
+
+  it("flat spring: its length lies along X, and turned the names follow the direction", () => {
+    const spring = { kind: "spring", springForm: "flat", width: 60, depth: 16, height: 4 } as const;
+    // By the direction of the handles: along X, along Y, up.
+    expect(framedText(spring)).toEqual(["Length 60", "Width 16", "Height 4"]);
+    expect(framedText({ ...spring, rotation: 90 })).toEqual(["Width 16", "Length 60", "Height 4"]);
+    expect(framedText({ ...spring, rotationX: 90 })).toEqual(["Width 60", "Length 4", "Height 16"]);
   });
 });

@@ -7251,6 +7251,7 @@ function getShapePropertiesWithAppLimits(
         },
         {
           id: "length",
+          measures: ["width"],
           label: t("prop.length"),
           value: width,
           min: MIN_SHAPE_SIZE,
@@ -7259,6 +7260,7 @@ function getShapePropertiesWithAppLimits(
         },
         {
           id: "width",
+          measures: ["length"],
           label: t("prop.width"),
           value: depth,
           min: MIN_SHAPE_SIZE,
