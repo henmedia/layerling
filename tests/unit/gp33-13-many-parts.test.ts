@@ -154,6 +154,24 @@ describe("layer check with many parts (gp33-13)", () => {
     for (const kind of ["unsupported", "thinWall", "smallIsland", "overhang", "adhesion"] as const) expect(kinds).toContain(kind);
   });
 
+  it("does not take a part for loose that stands at the edge of the box round two others", async () => {
+    const kernel = await kernelPromise;
+    const { Manifold } = kernel;
+    // Two bars in an L, close to each other, one with a ledge at 4 mm. The pin widens by a hair on its way up, too
+    // little to be looked at itself, and right at that height it reaches the edge of the box round both bars, x = 30.
+    const bars = [
+      Manifold.cube([30, 2, 6]).add(Manifold.cube([30, 8, 2]).translate([0, -6, 4])),
+      Manifold.cube([2, 30, 6]).translate([0, 2.3, 0]),
+    ];
+    const pin = Manifold.cylinder(6, 2, 2.0005, 48).translate([32 + 0.0005 * 4 / 6, 20, 0]);
+    const bodies = [...bars, pin].map((body) => body.rotate([-90, 0, 0]));
+    const { millis: _a, ...groups } = check(kernel, bodies, true);
+    expect(groups.findings.map((finding) => finding.kind)).toEqual(["unsupported"]);
+    expect(groups.findings[0].box.max[0]).toBeLessThan(30.001);
+    const { millis: _b, ...whole } = check(kernel, bodies, false);
+    expect(groups).toEqual(whole);
+  });
+
   it("frees every kernel object, also when it is stopped or the kernel fails on the way", async () => {
     const kernel = await kernelPromise;
     const bodies = plate(kernel, 10, ["arm", "cup", "pin", "ball", "box"]);

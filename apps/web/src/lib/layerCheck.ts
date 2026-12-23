@@ -335,21 +335,29 @@ const STAND_SHELLS = 3000;
 const STAND_FIGURES = 4_000_000;
 
 function standsOf(up: ManifoldSolid, shells: readonly ManifoldSolid[], layerHeight: number, count: number, apart: number): Stand[] {
-  const boxes = shells.map((shell) => shell.boundingBox());
-  const all = boxes.map((_, index) => index);
-  let clusters = shells.length < 2 || shells.length > STAND_SHELLS ? [all]
-    : overlappingExportClusters(boxes.map(({ min, max }) => ({ minX: min[0], minY: min[1], minZ: 0, maxX: max[0], maxY: max[1], maxZ: 0 })), apart);
-  if (clusters.length * count > STAND_FIGURES) clusters = [all];
-  return clusters.map((cluster) => {
-    const box: Rect = { min: [Infinity, Infinity], max: [-Infinity, -Infinity] };
-    for (const index of cluster) {
-      for (let axis = 0; axis < 2; axis += 1) {
-        box.min[axis] = Math.min(box.min[axis], boxes[index].min[axis]);
-        box.max[axis] = Math.max(box.max[axis], boxes[index].max[axis]);
-      }
-    }
-    return { box, ...facesBetweenLayers(clusters.length === 1 ? [up] : cluster.map((index) => shells[index]), layerHeight, count), wallsFine: false };
+  type Pile = { shells: ManifoldSolid[]; box: Rect };
+  let piles: Pile[] = shells.map((shell) => {
+    const { min, max } = shell.boundingBox();
+    return { shells: [shell], box: { min: [min[0], min[1]], max: [max[0], max[1]] } };
   });
+  // Joined until no two boxes come near each other: the box round an L of two bars can hold a part of another pile,
+  // and an island is told by its box which pile it belongs to.
+  for (let before = 0; piles.length > 1 && piles.length <= STAND_SHELLS && before !== piles.length;) {
+    before = piles.length;
+    const near = overlappingExportClusters(piles.map(({ box }) => ({ minX: box.min[0], minY: box.min[1], minZ: 0, maxX: box.max[0], maxY: box.max[1], maxZ: 0 })), apart);
+    piles = near.map((indices) => indices.map((index) => piles[index]).reduce((one, next) => ({
+      shells: one.shells.concat(next.shells),
+      box: {
+        min: [Math.min(one.box.min[0], next.box.min[0]), Math.min(one.box.min[1], next.box.min[1])],
+        max: [Math.max(one.box.max[0], next.box.max[0]), Math.max(one.box.max[1], next.box.max[1])],
+      },
+    })));
+  }
+  if (piles.length < 2 || piles.length > STAND_SHELLS || piles.length * count > STAND_FIGURES) {
+    const { min, max } = up.boundingBox();
+    piles = [{ shells: [up], box: { min: [min[0], min[1]], max: [max[0], max[1]] } }];
+  }
+  return piles.map((pile) => ({ box: pile.box, ...facesBetweenLayers(pile.shells, layerHeight, count), wallsFine: false }));
 }
 
 function facesBetweenLayers(shells: readonly ManifoldSolid[], layerHeight: number, count: number) {
@@ -394,7 +402,7 @@ function facesBetweenLayers(shells: readonly ManifoldSolid[], layerHeight: numbe
 /** The separate shells of the body (z up): decomposed as a whole, or group by group where the groups lie apart. */
 function shellsOf(up: ManifoldSolid, groups: readonly ManifoldSolid[], keep: <T extends { delete?: () => void }>(value: T) => T): ManifoldSolid[] {
   if (groups.length < 2) return up.decompose().map(keep);
-  // Decomposing walks over all triangles again for every shell, so 200 balls in one body took 4 s, one by one 30 ms.
+  // Decomposing walks over all triangles again for every shell, so 200 balls joined took 4 s, one by one 0.13 s.
   const shells = groups.flatMap((group) => keep(group.transform(SCENE_TO_UP)).decompose().map(keep));
   // In the order the whole would give them: by their first corner in its mesh.
   const mesh = up.getMesh();
