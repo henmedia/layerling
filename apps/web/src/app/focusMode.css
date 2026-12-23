@@ -218,7 +218,8 @@ html[data-theme="dark"] .focus-mode-bar .action-icon-button:hover:not(:disabled)
   /* The way out stays in sight at the right end, however far the bar is pushed: a phone has no Esc. */
   .focus-mode-bar .focus-mode-leave {
     position: sticky;
-    right: 0;
+    /* Up to the bar's own edge, over its padding: no sliver of the button it covers beside it. */
+    right: -4px;
     background: var(--toolbar-bg);
   }
 }
