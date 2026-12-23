@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { drawerRefusal, rebuildResizedBox, resizedBox, settleRefusedDrawer, withResizedDrawersRebuilt, type DrawerRebuildEditor, type PartsRemade } from "@/lib/drawerRebuild";
+import { bodyIsLeft, drawerRefusal, forgetLeft, rebuildResizedBox, resizedBox, settleRefusedDrawer, withResizedDrawersRebuilt, type DrawerRebuildEditor, type PartsRemade } from "@/lib/drawerRebuild";
 import { groupedShape } from "@/lib/editorBooleans";
 import { appendEditorHistorySnapshot, editorHistoryEntry, historyStateAt, projectShapesFingerprint, type EditorHistoryEntry } from "@/lib/editorHistory";
 import { t } from "@/lib/i18n";
-import { lidGroupStretched } from "@/lib/lidGroup";
+import { lidGroupStretched, lidPartsOnBox } from "@/lib/lidGroup";
 import { canonicalizeShape, shellNeedingRebuild } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -44,6 +44,11 @@ class Desk {
   working = false;
   left = new Map<string, string | null>();
   railsFail = false;
+  closed = false;
+  /** What the worker says when it is stopped before it answers. */
+  stopped: string | null = null;
+  /** How long the lid and the drawer take. */
+  partsWork = 0;
   lidFails = false;
 
   constructor(...shapes: WorkplaneShape[]) {
@@ -77,8 +82,9 @@ class Desk {
   look() {
     if (this.timer) clearTimeout(this.timer);
     this.timer = null;
-    if (this.dragging || this.working) return;
-    const stale = this.shapes.find((shape) => resizedBox(shape, this.shapes) && !this.left.has(projectShapesFingerprint([shape])));
+    forgetLeft(this.left, this.shapes);
+    if (this.closed || this.dragging || this.working) return;
+    const stale = this.shapes.find((shape) => resizedBox(shape, this.shapes) && !bodyIsLeft(this.left, shape, this.shapes));
     if (!stale) return;
     this.timer = setTimeout(() => {
       this.working = true;
@@ -91,6 +97,7 @@ class Desk {
   }
   editor: DrawerRebuildEditor = {
     shapes: () => this.shapes,
+    closed: () => this.closed,
     busy: () => this.dragging,
     flush: () => {},
     history: () => ({ entries: this.entries, index: this.index }),
@@ -105,11 +112,13 @@ class Desk {
       const asked = projectShapesFingerprint([this.of(watched.id)]);
       await new Promise((done) => setTimeout(done, WORK));
       if (projectShapesFingerprint([this.of(watched.id)]) !== asked) throw new Error("The object or project changed while it was being hollowed; try again");
+      if (this.stopped) throw new Error(this.stopped);
       if (this.railsFail) throw new Error("rails: no room");
       const { width, depth, height, x, z } = box;
       return hollow(box.id, { width, depth, height, x, z }, box.edgeTreatmentHistory![0].feature.shellDividers as object);
     },
     remakeParts: async (shapes, body): Promise<PartsRemade> => {
+      if (this.partsWork) await new Promise((done) => setTimeout(done, this.partsWork));
       const fits = body.width! >= 50 && body.height >= 20;
       const lids = shapes.filter((shape) => shape.lidFor?.body === body.id);
       const made = shapes.map((shape) => (shape.insertFor?.body === body.id && fits ? canonicalizeShape({ ...shape, width: body.width! - 10 }) : shape.id === body.id && lids.length && !this.lidFails ? grouped(body) : shape));
@@ -236,6 +245,53 @@ describe("a resized box whose drawer is refused (PR #2985)", () => {
       expect(desk.notices).toEqual([`${fail === "rails" ? "rails: no room" : REFUSED()} [undone]`]);
       expect(desk.tried).toHaveLength(2);
     }
+  });
+
+  it("writes nothing any more once the design was closed, whether the worker was stopped or had already answered", async () => {
+    for (const [patch, stopped, partsWork] of [[{ width: 120 }, "The CAD worker was closed", 0], [{ width: 120 }, null, 0], [{ width: 120 }, null, 400], [{ height: 8 }, null, 400]] as const) {
+      const desk = new Desk(hollow("box"), drawer("box"));
+      desk.partsWork = partsWork;
+      desk.edit("box", patch);
+      await vi.advanceTimersByTimeAsync(PAUSE + (partsWork ? WORK + partsWork / 2 : WORK / 2));
+      desk.closed = true;
+      desk.stopped = stopped;
+      const [shapes, states] = [desk.shapes, desk.stood.length];
+      await settled();
+      expect(desk.shapes).toBe(shapes);
+      expect(desk.stood).toHaveLength(states);
+      expect([desk.index, desk.notices, desk.left.size]).toEqual([1, [], 0]);
+    }
+  });
+
+  it("keeps a good size when the worker is stopped by another tool or takes too long", async () => {
+    for (const stopped of ["The CAD worker was restarted; try again", "Timed out waiting for the CAD worker; the worker was restarted"]) {
+      const desk = new Desk(hollow("box"), drawer("box"));
+      desk.stopped = stopped;
+      desk.edit("box", { width: 120 });
+      await settled();
+      expect([desk.of("box").width, desk.index]).toEqual([120, 1]);
+      expect(desk.notices).toHaveLength(1);
+      expect(desk.notices[0]).not.toContain("undone");
+      expect(desk.tried).toHaveLength(1);
+    }
+  });
+
+  it("is tried again after the step was undone and done again, or its drawer was deleted", async () => {
+    const desk = new Desk(hollow("box"), drawer("box"));
+    desk.edit("box", { width: 120 });
+    desk.edit("box", { height: 8 });
+    await settled();
+    expect(desk.tried).toHaveLength(1);
+    desk.edit("box", { height: 40, width: 100 });
+    desk.edit("box", { width: 120 });
+    desk.edit("box", { height: 8 });
+    await settled();
+    expect(desk.tried).toHaveLength(2);
+
+    // Its drawer deleted: the box is another case now.
+    desk.set(desk.shapes.filter((shape) => shape.id !== "box-drawer"));
+    await settled();
+    expect(desk.tried).toHaveLength(3);
   });
 
   it("stays as it is where the design begins with it", async () => {
@@ -366,6 +422,24 @@ describe("a resized box whose drawer is refused (PR #2985)", () => {
     await late;
   });
 
+  it("can be resized and locked by a tool in one call, but not into a design that was closed", async () => {
+    const desk = new Desk(hollow("box"), drawer("box"));
+    // The editor hollows no locked body again.
+    const rehollow = desk.editor.rehollow;
+    desk.editor.rehollow = (box, watched) => (box.locked || box.shapeLocked ? Promise.reject(new Error("locked")) : rehollow(box, watched));
+    const next = desk.shapes.map((shape) => (shape.id === "box" ? canonicalizeShape({ ...shape, width: 120, locked: true }) : shape));
+    const made = withResizedDrawersRebuilt(desk.editor, next);
+    await settled();
+    const shapes = await made;
+    expect(shapes.map((shape) => [shape.id, shape.width, Boolean(shape.locked)])).toEqual([["box", 120, true], ["box-drawer", 110, false]]);
+    expect(resizedBox(shapes[0], shapes)).toBeNull();
+    const late = expect(withResizedDrawersRebuilt(desk.editor, next)).rejects.toThrow("closed");
+    await vi.advanceTimersByTimeAsync(WORK / 2);
+    desk.closed = true;
+    await settled();
+    await late;
+  });
+
   it("changes nothing by itself while the history is looked through", () => {
     const desk = new Desk(hollow("box"), drawer("box"));
     desk.edit("box", { height: 8 });
@@ -374,5 +448,19 @@ describe("a resized box whose drawer is refused (PR #2985)", () => {
     expect(desk.shapes).toBe(shapes);
     expect(desk.notices).toEqual([]);
     expect(desk.left.size).toBe(0);
+  });
+});
+
+describe("what a lid put onto the box, for the drawer that goes in below it (PR #2985)", () => {
+  it("is what the box was grouped with and the loose parts that are printed on it, not those beside the lid", () => {
+    const box = grouped(hollow("box"));
+    const part = (id: string, patch: Partial<WorkplaneShape>) => base({ id, name: id, width: 8, depth: 6, height: 10, size: 8, elevation: 20, ...patch });
+    const [front, away, other] = [part("front", { z: 34 }), part("away", { z: -160 }), part("other", { z: 34, x: 20 })];
+    const cover = (latchStyle: string) => ({ ...lid("box"), lidFor: { body: "box", options: { latchStyle }, parts: ["front", "away"] } }) as unknown as WorkplaneShape;
+    const names = (style: string) => lidPartsOnBox(box, [box, cover(style), front, away, other]).map((shape) => shape.name);
+    for (const style of ["bolt", "turn", "draw", "hook"]) expect(names(style), style).toEqual(["knuckle", "front"]);
+    // Clips and sliders lie beside the lid.
+    for (const style of ["clip", "slider"]) expect(names(style), style).toEqual(["knuckle"]);
+    expect(lidPartsOnBox(hollow("box"), [])).toEqual([]);
   });
 });

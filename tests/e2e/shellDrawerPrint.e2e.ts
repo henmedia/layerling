@@ -4,7 +4,8 @@ import { dirname, join } from "node:path";
 import { JSDOM } from "jsdom";
 import type { ShellSide, WorkplaneShape } from "@/types/layerling";
 import { SHELL_RAIL_KINDS } from "@/lib/shellRailLimits";
-import { LID_DEFAULTS, lidForSolid } from "@/lib/lidTool";
+import { lidLatchOnBox } from "@/lib/lidGroup";
+import { LID_DEFAULTS, LID_LATCH_STYLES, lidForSolid } from "@/lib/lidTool";
 import { meshExportFile } from "@/lib/meshExportFile";
 import { importedShapesFrom3mf } from "@/lib/threemfImport";
 import { printCheckOpenMeshes } from "@/lib/printCheck";
@@ -91,6 +92,71 @@ describe("a drawer on rails as a printed part (PR #2985)", () => {
       expect(read).toHaveLength(1);
       expect(printCheckOpenMeshes(read), `${kind} at ${degrees}, 3MF`).toEqual([]);
     }
+  });
+
+  it("goes into the STEP file with every front and handle, turned by any angle", async () => {
+    const { exportShapesToStep } = await import("@/lib/stepExport");
+    const cases = [["sides", "flat", undefined, 15], ["sides", "bevel", undefined, 30], ["sides", "frame", undefined, 45], ["sides", undefined, undefined, 7], ["sides", "bevel", "bow", 45], ["under", "flat", undefined, -20], ["under", "flat", "notch", 15]] as const;
+    for (const [kind, front, knob, degrees] of cases) {
+      const given = turnedBox(degrees, kind);
+      const made = bench.fitted({ ...given, drawer: { ...given.drawer, ...(front ? { front } : {}), ...(knob ? { knob } : {}) } });
+      const what = `${kind}, front ${front}, handle ${knob}, at ${degrees}`;
+      expect(made.overlap, what).toBeLessThan(0.05);
+      const step = await exportShapesToStep([asShape(made.drawer)]).catch((error: Error) => ({ exportedCount: 0, skipped: error.message }));
+      expect({ exported: step.exportedCount, skipped: step.skipped }, what).toEqual({ exported: 1, skipped: [] });
+    }
+  });
+
+  it("has a front of full thickness however low it is", () => {
+    const original = bench.block(100, 40, 70);
+    for (const under of [6.2, 7, 8, 12]) {
+      // What a lid put before the box's face.
+      const hardware = bench.kernel.Manifold.cube([60, 8, 6]).translate([-30, under, 35]);
+      const made = (front: "flat" | "bevel" | "frame") => bench.fitted({ original, openings: ["top", "front"], drawer: { front, hardware } }).drawer;
+      const flat = made("flat").boundingBox();
+      expect(flat.max[1], `below ${under}`).toBeLessThan(under);
+      for (const front of ["bevel", "frame"] as const) {
+        const drawer = made(front);
+        expect(drawer.boundingBox().max[2], `${front} below ${under}`).toBeCloseTo(flat.max[2], 3);
+        // In the middle of the front, half way up: 2 mm of it less a field at most.
+        const low = flat.min[1];
+        const probe = bench.kernel.Manifold.cube([1, 0.2, 10]).translate([20, low + (flat.max[1] - low) / 2 - 0.1, flat.max[2] - 1.99]);
+        expect(drawer.intersect(probe).volume(), `${front} below ${under}`).toBeGreaterThan(front === "frame" ? 0.15 : 0.19);
+      }
+    }
+  });
+
+  it("goes in below every kind of latch and below a hinge at the front, or is refused", () => {
+    const boxes = [
+      { original: bench.rounded(bench.block(100, 40, 70), 6, (edge) => Math.abs(edge.ymin - 40) < 0.01), openings: ["top", "front"], type: "plug" },
+      { original: bench.block(100, 40, 70), openings: ["front"], type: "flat" },
+    ] as const;
+    const latches = [...LID_LATCH_STYLES.map((latchStyle) => ({ latchStyle, latches: latchStyle === "slider" ? 1 : 2 })), { hingeSide: "front" as const }];
+    let fitted = 0;
+    for (const { original, openings, type } of boxes) for (const more of latches) for (const front of [undefined, "flat"] as const) {
+      const given: DrawerCase = { original, openings: [...openings], rails: { kind: "under", size: 4 }, drawer: front ? { front } : {} };
+      const { body } = bench.boxFor(given);
+      const lid = lidForSolid(bench.kernel, body, { ...LID_DEFAULTS, type, hinge: true, ...more });
+      if ("error" in lid) throw new Error(`${JSON.stringify(more)}: ${lid.error.code}`);
+      // The parts that are printed on the box as well.
+      const loose = "latchStyle" in more && lidLatchOnBox(more.latchStyle) ? [lid.latch!.clips!] : [];
+      const hardware = bench.kernel.Manifold.union([lid.hinge!.knuckles, ...(lid.latch ? [lid.latch.body] : []), ...loose]);
+      const what = `${type}, ${JSON.stringify(more)}, front ${front}`;
+      const made = bench.fitted({ ...given, drawer: { ...given.drawer, also: body, hardware } });
+      const bare = bench.fitted(given);
+      fitted += 1;
+      expect(made.overlap, `${what}: the box in the way`).toBeLessThan(0.05);
+      expect(bench.inTheWay(made.drawer, hardware, [0, 1]), `${what}: hardware in the way`).toBeLessThan(0.05);
+      const floorOf = (drawer: typeof made.drawer) => { const up = drawer.transform([1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1]); return up.slice(up.boundingBox().min[2] + 0.4).area(); };
+      expect(floorOf(made.drawer) / floorOf(bare.drawer), `${what}: a cleft`).toBeGreaterThan(0.97);
+      expect(made.sound, what).toBe(true);
+    }
+    expect(fitted).toBe(32);
+    // Nothing useful is left below it: refused with a reason.
+    const low = bench.block(100, 20, 70);
+    const wall = bench.kernel.Manifold.cube([40, 16, 6]).translate([-20, 3, 35]);
+    const given: DrawerCase = { original: low, openings: ["front"], rails: { kind: "under", size: 4 } };
+    expect(() => bench.fitted({ ...given, drawer: { also: bench.boxFor(given).body, hardware: wall } })).toThrow(/lipped|tooSmall|railNoRoom/);
   });
 
   it("stays whole and goes in below the latches a lid put onto the box, its front as well", () => {

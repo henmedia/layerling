@@ -18,7 +18,7 @@ export const SHELL_INSERT_SPACING = 10;
  * knob or a grip bar of `knobSize` on the wall it has in the open side of a box open there as well as at the top,
  * `rails` lays it on the rails the box has, and `front` puts a front before the box's face.
  */
-export async function shellInsertForShapes(divided: WorkplaneShape, smooth: WorkplaneShape, options: { play?: number; name: string; also?: WorkplaneShape; wall?: number; lidRoom?: number; plain?: boolean; height?: number; seat?: number; knob?: ShellInsertKnobKind; knobSize?: number; rails?: ShellRailKind; railSize?: number; front?: ShellInsertFrontKind }): Promise<{ insert: WorkplaneShape; height: number; plate: number; play: number } | { error: ShellInsertError | "kernel" }> {
+export async function shellInsertForShapes(divided: WorkplaneShape, smooth: WorkplaneShape, options: { play?: number; name: string; also?: WorkplaneShape; hardware?: WorkplaneShape[]; wall?: number; lidRoom?: number; plain?: boolean; height?: number; seat?: number; knob?: ShellInsertKnobKind; knobSize?: number; rails?: ShellRailKind; railSize?: number; front?: ShellInsertFrontKind }): Promise<{ insert: WorkplaneShape; height: number; plate: number; play: number } | { error: ShellInsertError | "kernel" }> {
   const created: ManifoldSolid[] = [];
   try {
     const runtime = await getManifoldRuntime();
@@ -27,7 +27,11 @@ export async function shellInsertForShapes(divided: WorkplaneShape, smooth: Work
     // The box as it stands in the design, where a lid put posts for its magnets into its corners since.
     const also = options.also ? shapeToManifoldSolid(runtime, options.also, created) : null;
     if (!withWalls || !without) return { error: "kernel" };
-    const result = shellInsertForSolids(runtime, withWalls, without, { play: options.play, also, wall: options.wall, lidRoom: options.lidRoom, plain: options.plain, height: options.height, seat: options.seat, knob: options.knob, knobSize: options.knobSize, rails: options.rails, railSize: options.railSize, front: options.front });
+    // What a lid put onto the box, each part a body of its own: a drawer that must fit goes in below it.
+    const parts = (options.hardware ?? []).map((part) => shapeToManifoldSolid(runtime, part, created)).filter((part) => part !== null);
+    const hardware = parts.length ? runtime.Manifold.union(parts) : null;
+    if (hardware) created.push(hardware);
+    const result = shellInsertForSolids(runtime, withWalls, without, { play: options.play, also, hardware, wall: options.wall, lidRoom: options.lidRoom, plain: options.plain, height: options.height, seat: options.seat, knob: options.knob, knobSize: options.knobSize, rails: options.rails, railSize: options.railSize, front: options.front });
     if ("error" in result) return result;
     created.push(result.insert);
     const mesh = result.insert.getMesh();

@@ -55,8 +55,8 @@ import { limitedText } from "@/lib/textLength";
 import { NAME_TAG_LAYERS, NAME_TAG_LETTER_SIZE, textKerningPatch, textLetterSize, textLetterSizePatch, textShrinkPatch, textSpacingPatch } from "@/lib/nameTag";
 import { DEFAULT_ICON_TAG_WIDTH, ICON_TAG_LAYERS, iconLayersReach, iconTagFinishedWidth, iconWidthInFinished, MAX_ICON_TAG_WIDTH, MIN_ICON_TAG_WIDTH, isIconLayerBody, layersOnlyRecolored, normalizeIconTagCount } from "@/lib/iconTag";
 import { automaticFlexiJoints, automaticFoldJoints, DEFAULT_FLEXI_FOLD, FLEXI_DEFAULTS, normalizeFlexiOptions, type FlexiOptions } from "@/lib/flexiJoints";
-import { drawerRefusal, partsRemadeNote, rebuildResizedBox, settleRefusedDrawer, withResizedDrawersRebuilt, type DrawerRebuildEditor } from "@/lib/drawerRebuild";
-import { isLidBox, lidBodyUp, lidGroupBody, lidGroupWithBoxMetadata, lidLatchOnBox, lidGroupStretched, lidOnOtherEndOnly, lidOnTop, lidPartsTurned, lidPlaceAgain, lidSetMoved, lidSetToPlateMiddle, lidsAllOnTop, lidBodyUnderTexture, lidToChange, lidTurnedWithHinge, lidTurnsWithHinge } from "@/lib/lidGroup";
+import { bodyIsLeft, changedMeanwhile, drawerRefusal, forgetLeft, leaveBody, partsRemadeNote, rebuildResizedBox, settleRefusedDrawer, withResizedDrawersRebuilt, workerStopped, type DrawerRebuildEditor } from "@/lib/drawerRebuild";
+import { isLidBox, lidBodyUp, lidGroupBody, lidGroupWithBoxMetadata, lidLatchOnBox, lidGroupStretched, lidOnOtherEndOnly, lidOnTop, lidPartsOnBox, lidPartsTurned, lidPlaceAgain, lidSetMoved, lidSetToPlateMiddle, lidsAllOnTop, lidBodyUnderTexture, lidToChange, lidTurnedWithHinge, lidTurnsWithHinge } from "@/lib/lidGroup";
 import { shellInsertForShapes, shellInsertLaid } from "@/lib/shellInsertShapes";
 import { SHELL_INSERT_FRONT_KINDS, SHELL_INSERT_KNOB_KINDS, SHELL_INSERT_LID_ROOM, SHELL_INSERT_ROOF_ROOM } from "@/lib/shellInsert";
 import { LID_DEFAULTS, LID_TYPES, lidSlides, groupedWithMagnets, lidClickBumpsOnFits, lidSplitFits, lidTargetsWithoutCorners, lidHingedBefore, lidPanelAsk, lidPreviewParts, type LidPreviewPart, lidLabelHoles, lidLabelsFit, lidLabelsMoved, lidDefaults, lidNeckFit, readLidCentreOnPlate, storeLidCentreOnPlate, lidNeckFitPatch, lidStandardThread, magnetPocketDepth, normalizeLidOptions, type LidOptions, type LidThreadStandard } from "@/lib/lidTool";
@@ -4459,6 +4459,8 @@ export function LayerlingEditor({
   const projectInteractionActiveRef = useRef(false);
   const pendingProjectShapesRef = useRef<WorkplaneShape[] | null>(null);
   const projectSyncTimerRef = useRef<number | null>(null);
+  // The editor was taken down (another design opened): what still runs in the background writes nothing into its design any more.
+  const editorClosedRef = useRef(false);
   const heldProjectSyncTimerRef = useRef<number | null>(null);
   const lastProjectShapesSyncRef = useRef("");
   const lastProjectShapesEchoRef = useRef<string | null>(null);
@@ -6542,7 +6544,7 @@ export function LayerlingEditor({
 
   const syncProjectShapes = useCallback(
     (nextShapes: WorkplaneShape[], force = false) => {
-      if (!projectId || !onProjectShapesChange) {
+      if (editorClosedRef.current || !projectId || !onProjectShapesChange) {
         return;
       }
       if (projectInteractionActiveRef.current) {
@@ -9238,7 +9240,9 @@ export function LayerlingEditor({
   }, [onProjectShapesChange, projectId, shapes, syncProjectShapes]);
 
   useEffect(() => {
+    editorClosedRef.current = false;
     return () => {
+      editorClosedRef.current = true;
       if (projectSyncTimerRef.current !== null) {
         window.clearTimeout(projectSyncTimerRef.current);
       }
@@ -12939,6 +12943,7 @@ export function LayerlingEditor({
           ...(plain && dividers.insertKnob ? { knob: dividers.insertKnob, knobSize: dividers.insertKnobSize } : {}),
           ...(plain && dividers.insertRails ? { rails: dividers.insertRails, railSize: dividers.insertRailSize } : {}),
           ...(plain && dividers.insertFront ? { front: dividers.insertFront } : {}),
+          ...(plain && shellDrawerMustFit(dividers) ? { hardware: lidPartsOnBox(standing, shapes) } : {}),
           // Its own wall as thick as the dividers, ending below the lip of the box's lid: an ordinary lip's room, or a deeper one's.
           wall: dividers.thickness ?? SHELL_DIVIDER_THICKNESS,
           lidRoom: Math.max(SHELL_INSERT_LID_ROOM, ...shapes.filter((shape) => shape.lidFor?.body === body.id).map((lid) => {
@@ -13188,6 +13193,8 @@ export function LayerlingEditor({
           said = partsRemadeNote(said, { remade: 0, failed: null, insert: again.insert === "remade" ? again.insert : null, insertFailed: again.insertFailed });
         }
         commitShapes(toPlateMiddle(list, targets, [lid]), lid.id, said, undefined, amendNewest);
+        // Not an ordinary line: it stays, also where those are switched off.
+        if (insertNotMade) setNotice(said, true);
       }
       return { ok: true as const, id: lid.id, type: options.type, handle, ...(insertNotMade ? { insertNotMade } : {}), ...(result.lids && result.lids > 1 ? { lids: result.lids } : {}), ...(screwAnswer ? { screw: screwAnswer } : {}), ...(flipTopAnswer ? { flipTop: flipTopAnswer } : {}), ...(gripAnswer ? { grip: gripAnswer } : {}), ...(centred.dx || centred.dz ? { moved: centred } : {}) };
     }
@@ -13311,6 +13318,7 @@ export function LayerlingEditor({
         said = partsRemadeNote(said, { remade: 0, failed: null, insert: again.insert === "remade" ? again.insert : null, insertFailed: again.insertFailed });
       }
       commitShapes(toPlateMiddle(list, [body], [lid, ...loose]), lid.id, said, undefined, amendNewest);
+      if (insertNotMade) setNotice(said, true);
     }
     return {
       ok: true as const, id: lid.id, type: options.type, bodyId: body.id, ...(insertNotMade ? { insertNotMade } : {}), ...(centred.dx || centred.dz ? { moved: centred } : {}), magnets: magnetCount, posts: posts.length > 0,
@@ -13477,6 +13485,7 @@ export function LayerlingEditor({
     }
     const said = partsRemadeNote(next.last.message, { remade: 0, failed: null, insert: next.insert === "remade" ? next.insert : null, insertFailed: next.insertFailed });
     commitShapes(shapes, old.id, said, undefined, amendNewest);
+    if (next.insertFailed) setNotice(said, true);
     const made = next.last.result;
     if (!made.ok) return made;
     const notMade = next.insertFailed ? { insertNotMade: next.insertFailed } : {};
@@ -14478,7 +14487,7 @@ export function LayerlingEditor({
    * the body changed meanwhile, nothing happens: the next round picks it up.
    */
   const replaceRebuiltShape = useCallback((staleId: string, fingerprint: string, rebuilt: WorkplaneShape, lids?: { before: WorkplaneShape[]; after: WorkplaneShape[] }) => {
-    if (historyViewStateRef.current) return false;
+    if (editorClosedRef.current || historyViewStateRef.current) return false;
     const current = shapesRef.current;
     if (!current.some((shape) => shape.id === staleId && projectShapesFingerprint([shape]) === fingerprint)) return false;
     let next = current.map((shape) => shape.id === staleId ? canonicalizeShape(rebuilt) : shape);
@@ -14521,6 +14530,7 @@ export function LayerlingEditor({
 
   /** Takes the newest step back as Undo does, for a resized box whose drawer cannot follow it (drawerRebuild.ts), and says why. */
   const takeBackStep = useCallback((target: number, reason: string) => {
+    if (editorClosedRef.current) return false;
     const entries = historyRef.current;
     const index = historyIndexRef.current;
     const step = describeHistoryStep(entries[target], entries[index], openGroupCount);
@@ -14595,6 +14605,7 @@ export function LayerlingEditor({
   const drawerRebuildEditorRef = useRef<DrawerRebuildEditor>(null!);
   drawerRebuildEditorRef.current = {
     shapes: () => shapesRef.current,
+    closed: () => editorClosedRef.current,
     busy: () => Boolean(historyViewStateRef.current) || projectInteractionActiveRef.current,
     flush: () => {
       flushLiveKeyRunRef.current();
@@ -14612,41 +14623,46 @@ export function LayerlingEditor({
     left: rebuildLeftRef.current,
   };
   const [shellRebuildRound, setShellRebuildRound] = useState(0);
+  const textureRebuildBusyRef = useRef(false);
+  const [textureRebuildRound, setTextureRebuildRound] = useState(0);
   const rebuildResized = useCallback((stale: WorkplaneShape) => {
+    // One rebuild at a time, or the second would stop the first one's kernel; its end starts the next round.
+    if (shellRebuildBusyRef.current || textureRebuildBusyRef.current) return;
     shellRebuildBusyRef.current = true;
     void rebuildResizedBox(drawerRebuildEditorRef.current, stale).catch(() => {
       // Never tried again and again.
-      rebuildLeftRef.current.set(projectShapesFingerprint([stale]), null);
+      if (editorClosedRef.current) return;
+      leaveBody(rebuildLeftRef.current, stale, shapesRef.current, null);
       setNotice(t("status.shellRebuildFailed"), true);
     }).finally(() => {
       shellRebuildBusyRef.current = false;
       setShellRebuildRound((round) => round + 1);
     });
   }, []);
+  useEffect(() => forgetLeft(rebuildLeftRef.current, shapesRef.current), [shapes]);
   useEffect(() => {
-    if (historyViewState || projectInteractionActive || edgeModifier || shellTool || deleteFaceTool || shellRebuildBusyRef.current) return;
-    const stale = shapes.find((shape) => !bodyLocked(shape) && shellNeedingRebuild(shape) && !rebuildLeftRef.current.has(projectShapesFingerprint([shape])));
+    if (historyViewState || projectInteractionActive || edgeModifier || shellTool || deleteFaceTool || shellRebuildBusyRef.current || textureRebuildBusyRef.current) return;
+    const stale = shapes.find((shape) => !bodyLocked(shape) && shellNeedingRebuild(shape) && !bodyIsLeft(rebuildLeftRef.current, shape, shapes));
     if (!stale) return;
     const timer = window.setTimeout(() => rebuildResized(stale), 250);
     return () => window.clearTimeout(timer);
-  }, [deleteFaceTool, edgeModifier, historyViewState, projectInteractionActive, rebuildResized, shapes, shellRebuildRound, shellTool]);
+  }, [deleteFaceTool, edgeModifier, historyViewState, projectInteractionActive, rebuildResized, shapes, shellRebuildRound, shellTool, textureRebuildRound]);
 
   /**
    * A textured hollow body that has been resized: its hollowing is made again at the new size (a Gridfinity floor takes
    * more or fewer sockets, as the body grew or shrank) and the texture is laid on it again with the same settings. Only for a
    * body whose hollowing is the step under the texture; any other textured body keeps stretching, as it did.
    */
-  const textureRebuildBusyRef = useRef(false);
-  const [textureRebuildRound, setTextureRebuildRound] = useState(0);
   useEffect(() => {
     if (historyViewState || projectInteractionActive || edgeModifier || shellTool || deleteFaceTool || shellRebuildBusyRef.current || textureRebuildBusyRef.current) return;
     const stale = shapes.find((shape) => {
       if (bodyLocked(shape) || !shape.surfaceTexture || !canChangeSurfaceTexture(shape)) return false;
       const under = shapeUnderSurfaceTexture(shape);
-      return Boolean(under && shellNeedingRebuild(under)) && !rebuildLeftRef.current.has(projectShapesFingerprint([shape]));
+      return Boolean(under && shellNeedingRebuild(under)) && !bodyIsLeft(rebuildLeftRef.current, shape, shapes);
     });
     if (!stale) return;
     const timer = window.setTimeout(() => {
+      if (shellRebuildBusyRef.current || textureRebuildBusyRef.current) return;
       const fingerprint = projectShapesFingerprint([stale]);
       const under = shapeUnderSurfaceTexture(stale);
       const settings = stale.surfaceTexture;
@@ -14667,16 +14683,19 @@ export function LayerlingEditor({
           settleRefusedDrawer(drawerRebuildEditorRef.current, stale.id, fingerprint, refusal);
           return;
         }
-        if (replaceRebuiltShape(stale.id, fingerprint, textured, parts?.insert ? { before, after: parts.shapes } : undefined)) setNotice(t("status.shellRebuilt", { size: statusLength(shellRebuildEntry(rebuilt)?.feature.amount ?? 0, workspaceSettingsRef.current) }));
+        if (replaceRebuiltShape(stale.id, fingerprint, textured, parts?.insert ? { before, after: parts.shapes } : undefined)) {
+          const said = drawerRebuildEditorRef.current.rebuiltNote(rebuilt);
+          setNotice(parts ? partsRemadeNote(said, parts) : said, Boolean(parts?.insertFailed));
+        }
       })()
         .catch((error: unknown) => {
           const message = error instanceof Error ? error.message : String(error);
-          if (/changed while/.test(message)) return;
+          if (editorClosedRef.current || changedMeanwhile(error)) return;
           if (mustFit) {
-            settleRefusedDrawer(drawerRebuildEditorRef.current, stale.id, fingerprint, message === "not rebuilt" || message === "no texture" ? t("status.shellRebuildFailed") : localizedError(message));
+            settleRefusedDrawer(drawerRebuildEditorRef.current, stale.id, fingerprint, message === "not rebuilt" || message === "no texture" ? t("status.shellRebuildFailed") : localizedError(message), workerStopped(error));
             return;
           }
-          rebuildLeftRef.current.set(fingerprint, null);
+          leaveBody(rebuildLeftRef.current, stale, shapesRef.current, null);
           setNotice(t("status.shellRebuildFailed"), true);
         })
         .finally(() => {
@@ -14685,7 +14704,7 @@ export function LayerlingEditor({
         });
     }, 400);
     return () => window.clearTimeout(timer);
-  }, [deleteFaceTool, edgeModifier, historyViewState, projectInteractionActive, rehollowedShape, replaceRebuiltShape, shapes, shellTool, textureRebuildRound, withInsertRemade]);
+  }, [deleteFaceTool, edgeModifier, historyViewState, projectInteractionActive, rehollowedShape, replaceRebuiltShape, shapes, shellRebuildRound, shellTool, textureRebuildRound, withInsertRemade]);
 
   /**
    * "Fit the body to the neck" (issue #1482): the body's top made as wide as a standard's neck under the thread
@@ -14729,14 +14748,14 @@ export function LayerlingEditor({
    * again for it - in the resize's history step, as a resized hollow body alone is hollowed again.
    */
   useEffect(() => {
-    if (historyViewState || projectInteractionActive || edgeModifier || shellTool || deleteFaceTool || lidTool || openGroups.length || shellRebuildBusyRef.current) return;
+    if (historyViewState || projectInteractionActive || edgeModifier || shellTool || deleteFaceTool || lidTool || openGroups.length || shellRebuildBusyRef.current || textureRebuildBusyRef.current) return;
     const stale = shapes.find((shape) => !bodyLocked(shape) && Boolean(shape.groupedShapes?.length) && lidGroupStretched(shape)
       && lidsAllOnTop(shapes, shape)
-      && lidGroupBody(shape) !== null && !rebuildLeftRef.current.has(projectShapesFingerprint([shape])));
+      && lidGroupBody(shape) !== null && !bodyIsLeft(rebuildLeftRef.current, shape, shapes));
     if (!stale) return;
     const timer = window.setTimeout(() => rebuildResized(stale), 450);
     return () => window.clearTimeout(timer);
-  }, [shapes, historyViewState, projectInteractionActive, edgeModifier, shellTool, deleteFaceTool, lidTool, openGroups.length, rebuildResized, shellRebuildRound]);
+  }, [shapes, historyViewState, projectInteractionActive, edgeModifier, shellTool, deleteFaceTool, lidTool, openGroups.length, rebuildResized, shellRebuildRound, textureRebuildRound]);
 
   /**
    * The lid panel's line on the body's top, for a standard's thread (issue #1482): measured off the page as Make lid
@@ -25299,7 +25318,7 @@ export function LayerlingEditor({
         // How far Make lid moved the body and the lid into the middle of the plate (Discussion #2308), where it did.
         const moved = "moved" in result && result.moved ? { moved: result.moved } : {};
         // A lid that was there already and was made again, as the tool says (Antigravity round 27).
-        const changed = "changed" in result && result.changed ? { changed: true } : {};
+        const changed = { ...("changed" in result && result.changed ? { changed: true } : {}), ...("insertNotMade" in result && result.insertNotMade ? { insertNotMade: result.insertNotMade } : {}) };
         if (!("bodyId" in result)) return { object: made ? mcpShapeSummary(made) : { id: result.id }, type: result.type, ...changed, ...moved, ...("lids" in result && result.lids ? { lids: result.lids } : {}), ...(result.handle !== "none" ? { handle: result.handle } : {}), ...("screw" in result && result.screw ? { screw: result.screw } : {}), ...("flipTop" in result && result.flipTop ? { flipTop: result.flipTop } : {}), ...("grip" in result && result.grip ? { grip: result.grip } : {}), ...fitted };
         const body = currentShapes().find((shape) => shape.id === result.bodyId);
         const pin = "hinge" in result && result.hinge?.pinId ? currentShapes().find((shape) => shape.id === result.hinge!.pinId) : null;

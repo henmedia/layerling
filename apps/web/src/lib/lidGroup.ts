@@ -52,6 +52,24 @@ export function lidGroupBody(group: WorkplaneShape, isBox: (child: WorkplaneShap
 }
 
 /**
+ * What a lid put onto the box `standing`, as it stands in the design: what the box was grouped with (a hinge's knuckles,
+ * latches, posts), and the lid's loose parts that are printed on the box (`lidLatchOnBox`: bolts, levers, bars, hooks).
+ * Those that lie beside the lid, or were moved away from the box, are none of it.
+ */
+export function lidPartsOnBox(standing: WorkplaneShape, shapes: readonly WorkplaneShape[]): WorkplaneShape[] {
+  const at = standing.hole ? -1 : standing.groupedShapes?.findIndex(isHollowedBox) ?? -1;
+  const grouped = at < 0 ? [] : restoreGroupedChildren(standing).filter((child, index) => index !== at && !child.hole);
+  const loose = new Set(shapes.filter((shape) => shape.lidFor?.body === standing.id && lidLatchOnBox(shape.lidFor.options.latchStyle as string | undefined)).flatMap((lid) => lid.lidFor!.parts ?? []));
+  const box = boundsForShapes([standing]);
+  const onBox = shapes.filter((shape) => {
+    if (!loose.has(shape.id) || shape.hole) return false;
+    const part = boundsForShapes([shape]);
+    return part.minX < box.maxX && part.maxX > box.minX && part.minZ < box.maxZ && part.maxZ > box.minZ && part.minY < box.maxY && part.maxY > box.minY;
+  });
+  return [...grouped, ...onBox];
+}
+
+/**
  * The inverse of `lidGroupBody`: when Make lid groups a lone box with the lid's parts (hinge knuckles, latch cheeks,
  * magnet pockets and posts), the new group takes the box's own pivot, look, folder, lock, formulas and pinned sizes.
  * Selection-wide pins (`pinnedSelections`) stay dropped, as they named the old ids.
