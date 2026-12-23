@@ -71,6 +71,24 @@ export function boxInSceneReach(box: THREE.Box3) {
 type SoundPose = { camera: THREE.Camera; position: THREE.Vector3; quaternion: THREE.Quaternion; up: THREE.Vector3; target: THREE.Vector3; zoom: number };
 const soundPoses = new WeakMap<object, SoundPose>();
 
+/** Whether a camera shows anything: its place, its turn and what it looks at are numbers, and so is its zoom, above 0. */
+function cameraIsSound({ position, quaternion, up, zoom }: CameraRig["camera"], target: THREE.Vector3) {
+  // A sum is a number only if every part of it is one.
+  return zoom > 0 && Number.isFinite(position.x + position.y + position.z + quaternion.x + quaternion.y + quaternion.z + quaternion.w
+    + up.x + up.y + up.z + target.x + target.y + target.z + zoom);
+}
+
+/**
+ * The controls report a move with "change" from within their own update, before keepCameraSound sees the camera: a move
+ * to a place that is no number goes unreported, so that no listener works with it.
+ */
+export function reportSoundMovesOnly(controls: CameraRig["controls"]) {
+  const dispatch = controls.dispatchEvent.bind(controls);
+  controls.dispatchEvent = (event) => {
+    if (event.type !== "change" || cameraIsSound(controls.object as CameraRig["camera"], controls.target)) dispatch(event);
+  };
+}
+
 /**
  * The last guard before a frame is drawn: a camera whose place, turn or zoom is no number shows nothing, and no later
  * step makes a number of it again. It goes back to where it last stood. Returns false when it had to.
@@ -79,11 +97,8 @@ export function keepCameraSound(state: Pick<CameraRig, "camera" | "controls">): 
   const { camera, controls } = state;
   const { position, quaternion, up } = camera;
   const target = controls.target;
-  // A sum is a number only if every part of it is one.
-  const sum = position.x + position.y + position.z + quaternion.x + quaternion.y + quaternion.z + quaternion.w
-    + up.x + up.y + up.z + target.x + target.y + target.z + camera.zoom;
   const kept = soundPoses.get(controls);
-  if (Number.isFinite(sum)) {
+  if (cameraIsSound(camera, target)) {
     if (kept) {
       kept.camera = camera;
       kept.position.copy(position);
@@ -96,12 +111,17 @@ export function keepCameraSound(state: Pick<CameraRig, "camera" | "controls">): 
     }
     return true;
   }
-  // The controls carry a turn or a pan over to the next frames, and compare with the pose they last reported: both
-  // are cleaned, or the broken number came back with the next frame, and no later move was reported any more.
-  const wasDamping = controls.enableDamping;
-  controls.enableDamping = false;
-  controls.update();
-  controls.enableDamping = wasDamping;
+  // The controls carry a turn, a pan or a zoom over to the next frames, and compare with the pose they last reported:
+  // both are cleaned, or the broken number came back with the next frame, and no later move was reported any more. Not
+  // by their own update, which reports the broken place while it cleans.
+  const inner = controls as unknown as {
+    _sphericalDelta?: THREE.Spherical; _panOffset?: THREE.Vector3; _scale?: number; _performCursorZoom?: boolean;
+    _lastPosition?: THREE.Vector3; _lastQuaternion?: THREE.Quaternion; _lastTargetPosition?: THREE.Vector3;
+  };
+  inner._sphericalDelta?.set(0, 0, 0);
+  inner._panOffset?.set(0, 0, 0);
+  inner._scale = 1;
+  inner._performCursorZoom = false;
   position.copy(kept?.position ?? CAMERA_HOME);
   up.copy(kept?.up ?? new THREE.Vector3(0, 1, 0));
   target.copy(kept?.target ?? CAMERA_TARGET);
@@ -109,10 +129,9 @@ export function keepCameraSound(state: Pick<CameraRig, "camera" | "controls">): 
   camera.lookAt(target);
   if (kept) quaternion.copy(kept.quaternion);
   camera.updateProjectionMatrix();
-  const reported = controls as unknown as { _lastPosition?: THREE.Vector3; _lastQuaternion?: THREE.Quaternion; _lastTargetPosition?: THREE.Vector3 };
-  reported._lastPosition?.copy(position);
-  reported._lastQuaternion?.copy(quaternion);
-  reported._lastTargetPosition?.copy(target);
+  inner._lastPosition?.copy(position);
+  inner._lastQuaternion?.copy(quaternion);
+  inner._lastTargetPosition?.copy(target);
   return false;
 }
 

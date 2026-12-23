@@ -16,6 +16,7 @@ import {
   keepCameraSound,
   panCameraTo,
   pictureBounds,
+  reportSoundMovesOnly,
   selectionBounds,
   setCameraToViewDirection,
   toggleCameraProjection,
@@ -59,6 +60,7 @@ function view(shapes: readonly WorkplaneShape[] = [], width = 1600, height = 100
   camera.position.set(118, 96, 118);
   camera.lookAt(0, 0, 0);
   const controls = new OrbitControls(camera, canvas as unknown as HTMLElement);
+  reportSoundMovesOnly(controls);
   controls.enableDamping = true;
   controls.dampingFactor = 0.14;
   controls.screenSpacePanning = true;
@@ -201,6 +203,58 @@ describe("Audit gp33-03: a camera without numbers", () => {
     state.camera.position.x += 10;
     expect(controls.update()).toBe(true);
     expect(changes).toBe(1);
+  });
+
+  it.each([["normal", false], ["flat", true]] as const)("reports no place without numbers, neither in the update nor while it goes back (%s view)", (_name, flat) => {
+    const { state, controls } = view();
+    if (flat) toggleCameraProjection(state);
+    state.controls.update();
+    expect(keepCameraSound(state)).toBe(true);
+    const before = cameraNumbers(state);
+    const reported: boolean[] = [];
+    controls.addEventListener("change", () => { reported.push(cameraNumbers(state).every(Number.isFinite)); });
+    const inner = controls as unknown as { _sphericalDelta: THREE.Spherical; _panOffset: THREE.Vector3; _scale: number; _performCursorZoom: boolean };
+    // The names this writes to are the ones the installed controls read.
+    expect([inner._sphericalDelta instanceof THREE.Spherical, inner._panOffset.isVector3, inner._scale, inner._performCursorZoom]).toEqual([true, true, 1, false]);
+    for (const spoil of [
+      () => state.camera.position.setScalar(Number.NaN),
+      () => { inner._sphericalDelta.theta = Number.NaN; },
+      () => { inner._panOffset.set(0, Number.NaN, 0); },
+      () => { inner._scale = Number.NaN; },
+      () => { controls.target.z = Number.POSITIVE_INFINITY; },
+    ]) {
+      spoil();
+      controls.update();
+      expect(keepCameraSound(state)).toBe(false);
+      expect(cameraNumbers(state)).toEqual(before);
+      controls.update();
+      expect(keepCameraSound(state)).toBe(true);
+      cameraNumbers(state).forEach((value, index) => expect(value).toBeCloseTo(before[index], 6));
+    }
+    expect(reported.filter((sound) => !sound)).toEqual([]);
+    state.camera.position.x += 10;
+    controls.update();
+    expect(reported.at(-1)).toBe(true);
+  });
+
+  it("does not take a zoom of 0 for a view", () => {
+    const { state } = view();
+    toggleCameraProjection(state);
+    state.camera.zoom = 1.5;
+    expect(keepCameraSound(state)).toBe(true);
+    for (const zoom of [0, -1, Number.NaN]) {
+      state.camera.zoom = zoom;
+      expect(keepCameraSound(state)).toBe(false);
+      expect(state.camera.zoom).toBe(1.5);
+      expect(state.camera.projectionMatrix.elements.every(Number.isFinite)).toBe(true);
+    }
+  });
+
+  it("is guarded in the main view and in the second one", () => {
+    for (const file of ["viewportScene.ts", "SecondViewWindow.tsx"]) {
+      const source = readFileSync(path.resolve("apps/web/src/components/workplane", file), "utf8");
+      expect(source, file).toMatch(/installDragZoom\(controls\);\s+reportSoundMovesOnly\(controls\);/);
+    }
   });
 
   it("goes to the standard view when it never stood anywhere", () => {
