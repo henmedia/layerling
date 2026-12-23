@@ -35,6 +35,8 @@ const COVER_SAMPLE_STEPS = 8;
  * Two parts printed in place keep at least a tenth of a millimetre apart, so their faces still count.
  */
 const COVER_STEP_MM = 0.01;
+/** Two faces closer than this (mm) lie in the same place. */
+const SAME_PLACE_MM = 0.001;
 /** Rays cast in three directions, none along an axis, and the majority counts: one that grazes an edge is outvoted. */
 const COVER_RAYS: ReadonlyArray<THREE.Vector3> = [
   new THREE.Vector3(0.5773, 0.6123, 0.5401).normalize(),
@@ -202,7 +204,8 @@ function insidePart(part: CoveringPart, point: Point) {
 
 /**
  * How much of a face is open to the air (0 to 1): the share of its pieces that do not lie in another part of the
- * cover, or rest on one. `own` names the face's part, which never covers itself.
+ * cover, or rest on one, or lie in the same place as the face of a part before it. `own` names the face's part, which
+ * never covers itself.
  */
 export function openShare(cover: OverhangCover, own: string, corners: readonly [Point, Point, Point], outward: Point) {
   const [a, b, c] = corners;
@@ -210,8 +213,13 @@ export function openShare(cover: OverhangCover, own: string, corners: readonly [
   const minY = Math.min(a[1], b[1], c[1]), maxY = Math.max(a[1], b[1], c[1]);
   const minZ = Math.min(a[2], b[2], c[2]), maxZ = Math.max(a[2], b[2], c[2]);
   const near: CoveringPart[] = [];
+  // Those of them that come before the face's own part in the cover.
+  let before = 0;
   for (const part of cover.parts) {
-    if (part.key === own) continue;
+    if (part.key === own) {
+      before = near.length;
+      continue;
+    }
     if (maxX >= part.min[0] - COVER_STEP_MM && minX <= part.max[0] + COVER_STEP_MM
       && maxY >= part.min[1] - COVER_STEP_MM && minY <= part.max[1] + COVER_STEP_MM
       && maxZ >= part.min[2] - COVER_STEP_MM && minZ <= part.max[2] + COVER_STEP_MM) {
@@ -222,15 +230,26 @@ export function openShare(cover: OverhangCover, own: string, corners: readonly [
   const longest = Math.max(Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), Math.hypot(c[0] - b[0], c[1] - b[1], c[2] - b[2]), Math.hypot(a[0] - c[0], a[1] - c[1], a[2] - c[2]));
   const steps = Math.min(COVER_SAMPLE_STEPS, Math.max(1, Math.ceil(longest / COVER_SAMPLE_MM)));
   let open = 0;
+  const at = (u: number, v: number, step: number): Point => {
+    const w = 1 - u - v;
+    return [
+      a[0] * w + b[0] * u + c[0] * v + outward[0] * step,
+      a[1] * w + b[1] * u + c[1] * v + outward[1] * step,
+      a[2] * w + b[2] * u + c[2] * v + outward[2] * step,
+    ];
+  };
   // The face cut into steps² equal small triangles, each read at its middle.
   const read = (u: number, v: number) => {
-    const w = 1 - u - v;
-    const point: Point = [
-      a[0] * w + b[0] * u + c[0] * v + outward[0] * COVER_STEP_MM,
-      a[1] * w + b[1] * u + c[1] * v + outward[1] * COVER_STEP_MM,
-      a[2] * w + b[2] * u + c[2] * v + outward[2] * COVER_STEP_MM,
-    ];
-    if (!near.some((part) => insidePart(part, point))) open += 1;
+    const outside = at(u, v, COVER_STEP_MM);
+    if (near.some((part) => insidePart(part, outside))) return;
+    // Just inside the face lies another part and just outside it does not: that part's face lies in the same place
+    // (two overlapping beams at one height). It prints once, so it counts for the first of the two only.
+    if (before > 0) {
+      const within = at(u, v, -SAME_PLACE_MM);
+      const without = at(u, v, SAME_PLACE_MM);
+      for (let index = 0; index < before; index += 1) if (insidePart(near[index], within) && !insidePart(near[index], without)) return;
+    }
+    open += 1;
   };
   for (let i = 0; i < steps; i += 1) {
     for (let j = 0; i + j < steps; j += 1) {

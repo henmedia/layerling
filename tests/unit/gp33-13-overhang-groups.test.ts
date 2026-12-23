@@ -47,3 +47,13 @@ describe("overhang figures of a plain group (gp33-13)", () => {
     expect(overhangFigures([group(apart, { groupOperation: "bundle" })], 45).areaMm2).toBeCloseTo(200, 6);
   });
 });
+
+describe("two bodies whose undersides lie in one plane (gp33-13)", () => {
+  it("counts the place both of them cover once", () => {
+    const beams = [box("one", { elevation: 3 }), box("two", { x: 5, elevation: 3 })];
+    expect(overhangFigures(beams, 45).areaMm2).toBeCloseTo(150, 6);
+    expect(overhangFigures([...beams].reverse(), 45).areaMm2).toBeCloseTo(150, 6);
+    expect(overhangFigures([group(beams)], 45).areaMm2).toBeCloseTo(150, 6);
+    expect(overhangFigures([group(beams, { groupOperation: "bundle" })], 45).areaMm2).toBeCloseTo(150, 6);
+  });
+});
