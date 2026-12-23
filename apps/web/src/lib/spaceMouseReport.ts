@@ -36,8 +36,8 @@ export type SpaceMouseDriverFrame = {
   applied: SpaceMouseStep;
 };
 
-/** What a sample was measured on: the 3D view's camera or the sketch's sheet. */
-export type SpaceMouseReportView = "3d" | "sketch";
+/** What a sample was measured on: the 3D view's camera, in perspective or flat, or the sketch's sheet. */
+export type SpaceMouseReportView = "3d" | "flat" | "sketch";
 
 type Recording = {
   started: number;
@@ -75,8 +75,8 @@ export type SpaceMouseReportSummary = {
   moveMmPerSecond: number;
   fastestTurnDegPerSecond: number;
   fastestMoveMmPerSecond: number;
-  /** How many times larger or smaller the flat view or the sketch's sheet got per second of moving; 1 without a zoom. */
-  zoomPerSecond: number;
+  /** How often the flat view or the sketch's sheet doubled or halved its scale per second of moving; 0 without a zoom. */
+  zoomDoublingsPerSecond: number;
   /** Steps 3DxWare sent, and how many of them it read the page's camera first. */
   driverFrames: number;
   driverFramesReadFirst: number;
@@ -209,10 +209,12 @@ export function noteSpaceMouseViewCamera(
   const q: [number, number, number, number] = [quaternion.x, quaternion.y, quaternion.z, quaternion.w];
   const p: [number, number, number] = [position.x, position.y, position.z];
   const t = now() - recording.started;
-  // From the 3D view to a sketch and back is no movement.
+  // From the 3D view to a sketch and back is no movement, nor is the change between perspective and flat.
   if (recording.last?.view === view) {
     const { last } = recording;
-    const zoomed = zoom > 0 && last.zoom > 0 ? round(zoom / last.zoom, 5) : 1;
+    const ratio = zoom / last.zoom;
+    // A leap to almost nothing is no nought, whose logarithm would be endless.
+    const zoomed = ratio > 0 && Number.isFinite(ratio) ? round(ratio, 5) || Number(ratio.toPrecision(5)) : 1;
     const sample: Recording["samples"][number] = [round(t, 1), round(t - last.t, 2), round(turnBetween(last.quaternion, q), 4), round(Math.hypot(p[0] - last.position[0], p[1] - last.position[1], p[2] - last.position[2]), 4)];
     if (zoomed !== 1) sample[4] = zoomed;
     recording.samples.push(sample);
@@ -235,7 +237,7 @@ export function summarizeSpaceMouseRecording(data: SpaceMouseRecordingData, seco
   let zoom = 0;
   for (const [, gapMs, deg, mm, zoomed = 1] of data.samples) {
     const gap = gapMs / 1000;
-    const larger = Math.abs(Math.log(zoomed));
+    const larger = Math.abs(Math.log2(zoomed));
     if (!(gap > 0) || (deg < 1e-4 && mm < 1e-4 && larger < 1e-4)) continue;
     zoom += larger;
     movingSeconds += gap;
@@ -252,7 +254,7 @@ export function summarizeSpaceMouseRecording(data: SpaceMouseRecordingData, seco
     moveMmPerSecond: movingSeconds > 0 ? round(move / movingSeconds, 2) : 0,
     fastestTurnDegPerSecond: round(fastestTurn, 2),
     fastestMoveMmPerSecond: round(fastestMove, 2),
-    zoomPerSecond: movingSeconds > 0 ? round(Math.exp(zoom / movingSeconds), 3) : 1,
+    zoomDoublingsPerSecond: movingSeconds > 0 ? round(zoom / movingSeconds, 2) : 0,
     driverFrames: data.frames.length,
     driverFramesReadFirst: data.frames.filter((frame) => frame.readFirst).length,
   };

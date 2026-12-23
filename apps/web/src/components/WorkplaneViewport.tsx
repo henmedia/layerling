@@ -5550,7 +5550,7 @@ export function WorkplaneViewport({
       if (!idle) constrainCamera(state, workspaceRef.current);
       // The 3D mouse report (#2257) measures how fast the camera really moved, every frame, whichever way the mouse is
       // read; after the limits have had their say, so a push against one does not count as movement.
-      if (spaceMouseReportRecording()) noteSpaceMouseViewCamera(state.camera.quaternion, state.camera.position, state.camera.zoom);
+      if (spaceMouseReportRecording()) noteSpaceMouseViewCamera(state.camera.quaternion, state.camera.position, state.camera.zoom, state.camera instanceof THREE.OrthographicCamera ? "flat" : "3d");
       if (idle) {
         return;
       }

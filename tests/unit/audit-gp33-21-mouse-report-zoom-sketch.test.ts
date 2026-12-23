@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createNavlibSketchModel } from "@/lib/navlibSketch";
 import { noteSpaceMouseViewCamera, spaceMouseReportState, startSpaceMouseReport, stopSpaceMouseReport } from "@/lib/spaceMouseReport";
@@ -21,7 +23,7 @@ describe("the zoom of a flat view", () => {
     clock = 2000;
     const { summary, data } = result();
     expect(summary.movingSeconds).toBeCloseTo(0.5, 2);
-    expect(summary.zoomPerSecond).toBeCloseTo(4, 1);
+    expect(summary.zoomDoublingsPerSecond).toBeCloseTo(2, 1);
     expect(summary.turnDegPerSecond).toBe(0);
     expect(summary.moveMmPerSecond).toBe(0);
     expect(data.samples[0]).toHaveLength(5);
@@ -43,7 +45,7 @@ describe("the zoom of a flat view", () => {
     expect(run(1).data.samples).toEqual(without.data.samples);
     expect(without.data.samples.every((sample) => sample.length === 4)).toBe(true);
     expect(without.summary.moveMmPerSecond).toBeCloseTo(12, 1);
-    expect(without.summary.zoomPerSecond).toBe(1);
+    expect(without.summary.zoomDoublingsPerSecond).toBe(0);
   });
 
   it("does not take the way from the 3D view to the sketch for a movement", () => {
@@ -55,6 +57,32 @@ describe("the zoom of a flat view", () => {
     noteSpaceMouseViewCamera(still, { x: 1, y: 0, z: 0 }, 1, "sketch");
     const { data } = result();
     expect(data.samples).toEqual([[516, 16, 0, 1]]);
+  });
+});
+
+describe("a leap of the zoom", () => {
+  it.each([[1000, 0.001], [0.001, 1000], [1e-9, 1e9], [1, 0], [1, Infinity], [Number.NaN, 1]])("from %s to %s gives figures one can write down", (from, to) => {
+    startSpaceMouseReport(10);
+    noteSpaceMouseViewCamera(still, { x: 0, y: 0, z: 0 }, from, "flat");
+    clock += 16;
+    noteSpaceMouseViewCamera(still, { x: 0, y: 0, z: 0 }, to, "flat");
+    const { summary, data } = result();
+    for (const figure of [...Object.values(summary), ...data.samples.flat()]) expect(Number.isFinite(figure)).toBe(true);
+    if (from > 0 && to > 0 && Number.isFinite(to)) expect(data.samples[0][4]! / (to / from)).toBeCloseTo(1, 4);
+  });
+
+  it("is none when the view changes between perspective and flat", () => {
+    startSpaceMouseReport(10);
+    noteSpaceMouseViewCamera(still, { x: 0, y: 0, z: 300 });
+    clock += 16;
+    noteSpaceMouseViewCamera(still, { x: 0, y: 0, z: 190 }, 2.5, "flat");
+    clock += 16;
+    noteSpaceMouseViewCamera(still, { x: 0, y: 0, z: 300 });
+    const { summary, data } = result();
+    expect(data.samples).toEqual([]);
+    expect(summary.movingSeconds).toBe(0);
+    const source = readFileSync(resolve("apps/web/src/components/WorkplaneViewport.tsx"), "utf8");
+    expect(source).toContain('state.camera.zoom, state.camera instanceof THREE.OrthographicCamera ? "flat" : "3d");');
   });
 });
 
