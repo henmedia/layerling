@@ -2163,6 +2163,8 @@ function tidyUp(letGo: () => void) {
   try {
     letGo();
   } catch (error) {
+    // releaseKernelSince has dropped a broken one already.
+    if (!occtKernel()) return;
     try {
       throwIfKernelBroken(error);
     } catch {
