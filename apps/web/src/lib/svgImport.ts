@@ -1085,9 +1085,47 @@ function withoutStraightPoints(points: THREE.Vector2[], tolerance: number) {
   return result;
 }
 
-function ringSamplePoint(points: THREE.Vector2[]) {
-  const triangles = THREE.ShapeUtils.triangulateShape(points, []);
-  const triangle = triangles[0];
+/**
+ * The first triangle three.js (earcut) cuts off a ring, without cutting off the rest: the same start, the same direction
+ * and the same test for each corner, number for number. Null when no corner passes that test as the ring stands; earcut
+ * then goes on by other means. An outline of 5,000 points that crosses itself kept the page busy for a minute with
+ * triangles nobody reads.
+ */
+function firstTriangleOf(points: readonly THREE.Vector2[], count: number): [number, number, number] | null {
+  let turn = 0;
+  for (let index = 0, before = count - 1; index < count; before = index, index += 1) {
+    turn += (points[before].x - points[index].x) * (points[index].y + points[before].y);
+  }
+  // The corners in the order they are walked, from the last one of the list on.
+  let ring = Array.from({ length: count }, (_, step) => (turn > 0 ? (count - 1 + step) % count : (count - step) % count));
+  if (count > 1 && points[ring[0]].equals(points[ring[1]])) ring = ring.slice(1);
+  const corners = ring.length;
+  if (corners < 3) return null;
+  for (let step = 0; step < corners; step += 1) {
+    const a = ring[(step + corners - 1) % corners], b = ring[step], c = ring[(step + 1) % corners];
+    const ax = points[a].x, ay = points[a].y, bx = points[b].x, by = points[b].y, cx = points[c].x, cy = points[c].y;
+    if ((by - ay) * (cx - bx) - (bx - ax) * (cy - by) >= 0) continue;
+    const minX = Math.min(ax, bx, cx), minY = Math.min(ay, by, cy), maxX = Math.max(ax, bx, cx), maxY = Math.max(ay, by, cy);
+    let free = true;
+    for (let other = step + 2; free && other < step + corners - 1; other += 1) {
+      const { x, y } = points[ring[other % corners]];
+      if (!(x >= minX && x <= maxX && y >= minY && y <= maxY) || (x === ax && y === ay)) continue;
+      const within = (cx - x) * (ay - y) >= (ax - x) * (cy - y) && (ax - x) * (by - y) >= (bx - x) * (ay - y) && (bx - x) * (cy - y) >= (cx - x) * (by - y);
+      if (!within) continue;
+      const before = points[ring[(other - 1) % corners]], after = points[ring[(other + 1) % corners]];
+      free = !((y - before.y) * (after.x - x) - (x - before.x) * (after.y - y) >= 0);
+    }
+    if (free) return [a, b, c];
+  }
+  return null;
+}
+
+export function ringSamplePoint(points: THREE.Vector2[]) {
+  // The triangulation takes a last point that repeats the first out of the ring itself; so does this.
+  const closed = points.length > 2 && points[points.length - 1].equals(points[0]);
+  const first = firstTriangleOf(points, closed ? points.length - 1 : points.length);
+  if (first && closed) points.pop();
+  const triangle = first ?? THREE.ShapeUtils.triangulateShape(points, [])[0];
   if (!triangle) return points[0].clone();
   return points[triangle[0]].clone().add(points[triangle[1]]).add(points[triangle[2]]).multiplyScalar(1 / 3);
 }
