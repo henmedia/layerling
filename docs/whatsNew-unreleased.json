@@ -420,5 +420,22 @@
     "guide": {
       "chapter": "threads"
     }
+  },
+  {
+    "topic": {
+      "en": "Speed",
+      "de": "Tempo",
+      "da": "Hastighed"
+    },
+    "title": {
+      "en": "Large designs: some long waits are much shorter",
+      "de": "Große Entwürfe: Einige lange Wartezeiten sind viel kürzer",
+      "da": "Store designs: nogle lange ventetider er blevet meget kortere"
+    },
+    "body": {
+      "en": "Single steps in designs with many parts, not layerling as a whole:\n\n– With 300 parts selected, an arrow key takes about 0.2 instead of 0.7 seconds, and duplicating them less than one second instead of seven. The hatching of flush faces goes away for that moment and comes back when you pause.\n– The print analysis takes about 3 instead of 13 seconds for 200 cylinders.\n– A plate with 24 holes that you stretched in one direction goes into a STEP file in 2 instead of 7 seconds.\n– On a layerling server of your own, a folder with thousands of designs is listed and searched at least twice as fast.",
+      "de": "Einzelne Schritte bei Entwürfen mit vielen Teilen, nicht layerling insgesamt:\n\n– Sind 300 Teile ausgewählt, braucht eine Pfeiltaste etwa 0,2 statt 0,7 Sekunden und das Duplizieren weniger als eine statt sieben Sekunden. Die Schraffur bündiger Flächen verschwindet für diesen Moment und kommt zurück, sobald du kurz wartest.\n– Die Druckanalyse braucht bei 200 Zylindern etwa 3 statt 13 Sekunden.\n– Eine Platte mit 24 Löchern, die du in eine Richtung gestreckt hast, kommt in 2 statt 7 Sekunden in eine STEP-Datei.\n– Auf einem eigenen layerling-Server wird ein Ordner mit Tausenden Entwürfen mindestens doppelt so schnell aufgelistet und durchsucht.",
+      "da": "Enkelte trin i designs med mange dele, ikke layerling som helhed:\n\n– Med 300 dele valgt tager en piletast omkring 0,2 i stedet for 0,7 sekunder, og at duplikere dem tager under ét sekund i stedet for syv. Skraveringen af flader i samme plan forsvinder i det øjeblik og kommer tilbage, når du holder en lille pause.\n– Printanalysen tager omkring 3 i stedet for 13 sekunder ved 200 cylindre.\n– En plade med 24 huller, som du har strakt i én retning, kommer i en STEP-fil på 2 i stedet for 7 sekunder.\n– På din egen layerling-server bliver en mappe med tusindvis af designs vist og gennemsøgt mindst dobbelt så hurtigt."
+    }
   }
 ]
