@@ -6047,7 +6047,7 @@ function getShapePropertiesWithAppLimits(
           onUpdate({ ...next, ...box, ...pivot });
         },
       },
-      { id: "latchWidth", label: t("lid.latchWidth"), value: plan.measures.width, min: MIN_LATCH_WIDTH, max: MAX_LATCH_WIDTH, step: 0.5, onChange: (value) => update({ latchWidth: value }) },
+      { id: "latchWidth", label: t("lid.latchWidth"), value: plan.measures.width, min: MIN_LATCH_WIDTH, max: MAX_LATCH_WIDTH, typedMax: MAX_LATCH_WIDTH, step: 0.5, onChange: (value) => update({ latchWidth: value }) },
       { id: "latchGrip", label: t("lid.latchGrip"), value: plan.measures.grip, min: MIN_LATCH_GRIP, max: MAX_LATCH_GRIP, step: 0.05, onChange: (value) => update({ latchGrip: value }) },
       {
         id: "latchSpacing",
@@ -7892,6 +7892,7 @@ function getShapePropertiesWithAppLimits(
           value: measures.beltWidth,
           min: MIN_PULLEY_BELT_WIDTH,
           max: MAX_PULLEY_BELT_WIDTH,
+          typedMax: MAX_PULLEY_BELT_WIDTH,
           step: 0.5,
           hint: t("inspector.pulleyBeltHint"),
           onChange: (value) => applyPulley({ pulleyBeltWidth: value }),
@@ -8180,6 +8181,8 @@ function getShapePropertiesWithAppLimits(
         value: measures.width,
         min: MIN_BEARING_WIDTH,
         max: MAX_BEARING_WIDTH,
+        // Typed past its end it was stored as typed, while the body stops here.
+        typedMax: MAX_BEARING_WIDTH,
         step: 0.5,
         hint: t("inspector.bearingWidthHint"),
         onChange: (value) => applyBearing({ bearingWidth: value }),
