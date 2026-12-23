@@ -920,6 +920,7 @@ export function checkLayersOfSolid(
       // The cut of the whole at that height keeps the hollow inside a closed part, which the part's own outer shell does not.
       const whole = several && standing.length ? new CutIslands(keep(up.slice(middle)).decompose().map(keep)) : null;
       for (const { piece, box } of standing) {
+        if (hooks.stopped?.()) throw new LayerCheckStopped();
         // Only the islands near the part: each of a thousand parts was cut with all thousand.
         const near = whole?.near({ min: [box.min[0], box.min[1]], max: [box.max[0], box.max[1]] });
         const section = near ? keep(keep(piece.slice(middle)).intersect(near.length === 1 ? near[0] : keep(runtime.CrossSection.compose(near)))) : null;
@@ -988,7 +989,11 @@ export async function checkLayers(source: readonly WorkplaneShape[], given: Part
     const solids: ManifoldSolid[] = [];
     const owners: LayerCheckOwner[] = [];
     const unchecked: Array<{ id: string; name: string }> = [];
+    const stopIfAsked = () => {
+      if (hooks.stopped?.()) throw new LayerCheckStopped();
+    };
     for (const shape of shapes) {
+      stopIfAsked();
       let solid: ManifoldSolid | null = null;
       try {
         solid = shapeToManifoldSolid(runtime, shape, created);
@@ -1009,6 +1014,7 @@ export async function checkLayers(source: readonly WorkplaneShape[], given: Part
       extra.push({ id: `unchecked-${missing.id}`, kind: "openMesh", level: "problem", areaMm2: 0, point: [0, 0, 0], box: { min: [0, 0, 0], max: [0, 0, 0] }, partIds: [missing.id], partName: missing.name });
     }
     if (!solids.length) return { ...empty, findings: extra, unchecked };
+    stopIfAsked();
     let whole = solids.length === 1 ? solids[0] : runtime.Manifold.union(solids);
     if (whole !== solids[0]) created.push(whole);
     let groups: ManifoldSolid[] = [];
@@ -1019,10 +1025,13 @@ export async function checkLayers(source: readonly WorkplaneShape[], given: Part
       const clusters = overlappingExportClusters(owners.map(({ box }) => ({ minX: box.min[0], minY: box.min[1], minZ: box.min[2], maxX: box.max[0], maxY: box.max[1], maxZ: box.max[2] })));
       groups = clusters.length < 2 ? [] : clusters.map((cluster) => {
         if (cluster.length === 1) return solids[cluster[0]];
+        stopIfAsked();
         const joined = runtime.Manifold.union(cluster.map((index) => solids[index]));
         created.push(joined);
         return joined;
       });
+      // One the kernel could not join on its own: the whole is taken apart instead.
+      if (groups.some((group) => group.status() !== "NoError")) groups = [];
     }
     const result = checkLayersOfSolid(runtime, whole, options, owners, hooks, extra, groups);
     result.unchecked = unchecked;

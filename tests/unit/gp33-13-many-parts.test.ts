@@ -1,7 +1,11 @@
+import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 import Module from "manifold-3d";
 import { separateParts } from "@/lib/clearanceCheck";
-import { checkLayersOfSolid, type LayerCheckOptions, type LayerCheckResult } from "@/lib/layerCheck";
+import { getManifoldRuntime, setManifoldAssetBase } from "@/lib/editorMeshCore";
+import { checkLayers, checkLayersOfSolid, type LayerCheckOptions, type LayerCheckResult } from "@/lib/layerCheck";
+import type { WorkplaneShape } from "@/types/layerling";
 
 /*
  * Many parts on one plate: the layer check and the separate parts of a mesh ask the kernel only for what a layer or a
@@ -216,5 +220,65 @@ describe("the separate parts of one mesh (gp33-13)", () => {
       const index = Math.round(((part.boundingBox().min[0] + part.boundingBox().max[0]) / 2) / 12);
       expect(part.volume()).toBeCloseTo(hollow[index].volume(), 3);
     });
+  });
+});
+
+describe("stopping the layer check outside its layers (gp33-13, second round)", () => {
+  const box = (id: string, x: number) => ({
+    id, name: id, kind: "box", color: "#888888", x, z: 0, elevation: 0, rotation: 0, size: 10, width: 10, depth: 10, height: 10, locked: false, hidden: false,
+  }) as unknown as WorkplaneShape;
+  // Two pairs of overlapping boxes: the whole is joined, and each pair again.
+  const design = [box("a", 0), box("b", 5), box("c", 40), box("d", 45)];
+  const kernelOfTheApp = async () => {
+    setManifoldAssetBase(pathToFileURL(path.resolve("node_modules/manifold-3d") + path.sep).href);
+    return await getManifoldRuntime() as unknown as Kernel;
+  };
+
+  it("builds and joins nothing when it is stopped before it begins", async () => {
+    const { live, calls } = watchHandles(await kernelOfTheApp());
+    await expect(checkLayers(design, {}, { stopped: () => true })).rejects.toThrow("stopped");
+    expect(calls()).toBe(0);
+    expect(live.size).toBe(0);
+  });
+
+  it("stops between joining the whole and its groups", async () => {
+    const kernel = await kernelOfTheApp();
+    const { live } = watchHandles(kernel);
+    let joined = 0;
+    const real = kernel.Manifold.union;
+    (kernel.Manifold as unknown as { union: unknown }).union = (...args: unknown[]) => {
+      joined += 1;
+      return (real as (...list: unknown[]) => unknown).apply(kernel.Manifold, args);
+    };
+    undo.push(() => {
+      kernel.Manifold.union = real;
+    });
+    await expect(checkLayers(design, {}, { stopped: () => joined > 0 })).rejects.toThrow("stopped");
+    expect(joined).toBe(1);
+    expect(live.size).toBe(0);
+  });
+
+  it("stops in the contact with the plate, after the last layer", async () => {
+    const { live } = watchHandles(await kernelOfTheApp());
+    let done = false;
+    await expect(checkLayers(design, {}, { progress: (share) => { done = share >= 1; }, stopped: () => done })).rejects.toThrow("stopped");
+    expect(live.size).toBe(0);
+  });
+
+  it("goes on with the whole when a group cannot be joined on its own", async () => {
+    const kernel = await kernelOfTheApp();
+    const { millis: _a, ...expected } = await checkLayers(design);
+    const real = kernel.Manifold.union;
+    let joined = 0;
+    (kernel.Manifold as unknown as { union: unknown }).union = (...args: unknown[]) => {
+      joined += 1;
+      return joined === 2 ? kernel.Manifold.cube([Number.NaN, 1, 1]) : (real as (...list: unknown[]) => unknown).apply(kernel.Manifold, args);
+    };
+    undo.push(() => {
+      kernel.Manifold.union = real;
+    });
+    const { millis: _b, ...found } = await checkLayers(design);
+    expect(joined).toBeGreaterThanOrEqual(2);
+    expect(found).toEqual(expected);
   });
 });
