@@ -196,7 +196,7 @@ describe("layer check with many parts (gp33-13)", () => {
     for (let step = 1; step <= 15; step += 1) {
       expect(run(1 + Math.floor((full.made * step) / 16))).toMatchObject({ left: 0, failed: "planned" });
     }
-  }, 30_000);
+  }, 10_000);
 });
 
 describe("the separate parts of one mesh (gp33-13)", () => {
