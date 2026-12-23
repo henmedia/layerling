@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { MeshBVH } from "three-mesh-bvh";
 import { BREAKAWAY_FOOT_MM, standsOnBreakawayBase } from "@/lib/breakawayBase";
-import { appendMeshData, groupedContentRanges, importedMeshWorldPositions, meshForShape, type Vec3 } from "@/lib/editorMeshCore";
+import { appendMeshData, importedMeshWorldPositions, meshForShape, meshWithPileRanges, type Vec3 } from "@/lib/editorMeshCore";
 import { expandBundles } from "@/lib/editorBooleans";
 import { numberLocale, t } from "@/lib/i18n";
 import { OVERHANG_PLATE_TOLERANCE, overhangArea, overhangAreaFlat } from "@/lib/overhang";
@@ -55,6 +55,8 @@ type CoveringPart = {
   bvh: MeshBVH | null;
   /** The bodies a plain group is piled up from: the first face of each in the group's mesh and its key in the cover. */
   owners?: Array<{ from: number; key: string }>;
+  /** On a breakaway base: up to this height the body is its foot, whose faces never count. */
+  footY?: number;
 };
 
 /**
@@ -76,21 +78,21 @@ function partKeys(shape: WorkplaneShape): KeyedPart[] {
   return expandBundles([shape]).filter((part) => !part.hole && !part.hidden && !isNonSolidShape(part)).map((part, index) => ({ part, key: `${shape.id}/${index}` }));
 }
 
-/**
- * Where the corners of each body lie in the mesh of a plain group, which is their skins piled up as they are; null for
- * any other shape: a group cut or joined into one mesh has the skin that prints already.
- */
-function pileRanges(shape: WorkplaneShape): Array<{ start: number; end: number }> | null {
-  if (shape.importedMesh || !shape.groupedShapes?.length) return null;
-  if (shape.groupOperation !== undefined && shape.groupOperation !== "group" && shape.groupOperation !== "bundle") return null;
-  const ranges = groupedContentRanges(shape);
-  if (ranges.some(({ child }) => child.hole || isNonSolidShape(child))) return null;
-  return ranges.flatMap(({ child, start, end }) => pileRanges(child)?.map((inner) => ({ start: start + inner.start, end: start + inner.end })) ?? [{ start, end }]);
+/** A plain group's mesh is the skins of its bodies piled up as they are; one cut or joined into one mesh has the skin that prints already. */
+function isPile(shape: WorkplaneShape, children: readonly WorkplaneShape[]) {
+  if (shape.importedMesh) return false;
+  if (shape.groupOperation !== undefined && shape.groupOperation !== "group" && shape.groupOperation !== "bundle") return false;
+  return !children.some((child) => child.hole || isNonSolidShape(child));
 }
 
-/** The body of this mesh as the cover holds it: whole, and taken apart into the bodies of a plain group. */
-function coveringPartsOf(part: WorkplaneShape, key: string, vertices: Vec3[], faces: [number, number, number][]): { whole: CoveringPart; parts: CoveringPart[] } {
-  const made = (own: string, corners: Vec3[], triangles: [number, number, number][]): CoveringPart => {
+function footYOf(part: WorkplaneShape, lowest: number) {
+  return standsOnBreakawayBase(part) ? lowest + BREAKAWAY_FOOT_MM : undefined;
+}
+
+/** A body as the cover holds it: whole, and taken apart into the bodies of a plain group. */
+function coveringPartsOf(part: WorkplaneShape, key: string): { whole: CoveringPart; parts: CoveringPart[] } {
+  const { mesh: { vertices, faces }, ranges } = meshWithPileRanges(part, isPile);
+  const made = (own: string, corners: Vec3[], triangles: [number, number, number][], footY?: number): CoveringPart => {
     const min: [number, number, number] = [Infinity, Infinity, Infinity];
     const max: [number, number, number] = [-Infinity, -Infinity, -Infinity];
     for (const vertex of corners) {
@@ -99,11 +101,10 @@ function coveringPartsOf(part: WorkplaneShape, key: string, vertices: Vec3[], fa
         max[axis] = Math.max(max[axis], vertex[axis]);
       }
     }
-    return { key: own, min, max, vertices: corners, faces: triangles, bvh: null };
+    return { key: own, min, max, vertices: corners, faces: triangles, bvh: null, footY: footY ?? footYOf(part, min[1]) };
   };
   const whole = made(key, vertices, faces);
-  const ranges = pileRanges(part);
-  if (!ranges || ranges.length < 2 || ranges[ranges.length - 1].end !== vertices.length) return { whole, parts: [whole] };
+  if (ranges.length < 2) return { whole, parts: [whole] };
   const owners: Array<{ from: number; key: string }> = [];
   const parts: CoveringPart[] = [];
   let face = 0;
@@ -113,7 +114,7 @@ function coveringPartsOf(part: WorkplaneShape, key: string, vertices: Vec3[], fa
     if (face === from) return;
     const own = `${key}/${index}`;
     owners.push({ from, key: own });
-    parts.push(made(own, vertices.slice(start, end), faces.slice(from, face).map(([a, b, c]) => [a - start, b - start, c - start])));
+    parts.push(made(own, vertices.slice(start, end), faces.slice(from, face).map(([a, b, c]) => [a - start, b - start, c - start]), whole.footY));
   });
   // The faces come in the order of the corners; should they ever not, the group stays one body.
   if (face !== faces.length || parts.length < 2) return { whole, parts: [whole] };
@@ -144,14 +145,13 @@ export function overhangCover(shapes: readonly WorkplaneShape[]): OverhangCover 
           minZ = Math.min(minZ, z);
           maxZ = Math.max(maxZ, z);
         }
-        const covering: CoveringPart = { key, min: [minX, minY, minZ], max: [maxX, maxY, maxZ], flatPositions: flat, bvh: null };
+        const covering: CoveringPart = { key, min: [minX, minY, minZ], max: [maxX, maxY, maxZ], flatPositions: flat, bvh: null, footY: footYOf(part, minY) };
         parts.push(covering);
         byKey.set(key, covering);
         continue;
       }
-      const mesh = meshForShape(part);
-      if (!mesh.faces.length) continue;
-      const covering = coveringPartsOf(part, key, mesh.vertices, mesh.faces);
+      const covering = coveringPartsOf(part, key);
+      if (!covering.whole.faces!.length) continue;
       byKey.set(key, covering.whole);
       for (const own of covering.parts) {
         parts.push(own);
@@ -204,8 +204,8 @@ function insidePart(part: CoveringPart, point: Point) {
 
 /**
  * How much of a face is open to the air (0 to 1): the share of its pieces that do not lie in another part of the
- * cover, or rest on one, or lie in the same place as the face of a part before it. `own` names the face's part, which
- * never covers itself. With `sharedWith`, only the parts named there take a place they share.
+ * cover, or rest on one, or lie in the same place as the face of a part before it that counts there. `own` names the
+ * face's part, which never covers itself. With `sharedWith`, only the parts named there take a place they share.
  */
 export function openShare(cover: OverhangCover, own: string, corners: readonly [Point, Point, Point], outward: Point, sharedWith?: ReadonlySet<string>) {
   const [a, b, c] = corners;
@@ -241,15 +241,20 @@ export function openShare(cover: OverhangCover, own: string, corners: readonly [
   // The face cut into steps² equal small triangles, each read at its middle.
   const read = (u: number, v: number) => {
     const outside = at(u, v, COVER_STEP_MM);
-    if (near.some((part) => insidePart(part, outside))) return;
-    // Just inside the face lies another part and just outside it does not: that part's face lies in the same place
-    // (two overlapping beams at one height). It prints once, so it counts for the first of the two only.
+    // Read right at the face too: the other part may end before the step does, as a film under a box or a beam whose
+    // underside lies a few thousandths of a millimetre lower.
+    const without = at(u, v, SAME_PLACE_MM);
+    if (near.some((part) => insidePart(part, outside) || insidePart(part, without))) return;
+    // Another part lies just inside the face, but not just outside it: that part's face lies in the same place (two
+    // overlapping beams at one height). It prints once, so it counts for the first of the two only - unless that one
+    // is the foot of a breakaway base there, which does not count at all.
     if (before > 0) {
       const within = at(u, v, -SAME_PLACE_MM);
-      const without = at(u, v, SAME_PLACE_MM);
+      const height = at(u, v, 0)[1];
       for (let index = 0; index < before; index += 1) {
-        if (sharedWith && !sharedWith.has(near[index].key)) continue;
-        if (insidePart(near[index], within) && !insidePart(near[index], without)) return;
+        const { key, footY } = near[index];
+        if ((sharedWith && !sharedWith.has(key)) || (footY !== undefined && height <= footY)) continue;
+        if (insidePart(near[index], within)) return;
       }
     }
     open += 1;
@@ -295,13 +300,13 @@ export function bodyOverhang(shape: WorkplaneShape, angle: number, startsWithinM
     }
     const flat = part.importedMesh ? mirroredWinding(part, importedMeshWorldPositions(part)) : null;
     if (flat) return { flatPositions: flat, footMm, owners: [{ from: 0, key }] };
-    const mesh = meshForShape(part);
-    return { vertices: mesh.vertices, faces: mesh.faces, footMm, owners: [{ from: 0, key }] };
+    return { ...indexedMeshOf(part, key), footMm };
   };
-  const indexedMeshOf = (part: WorkplaneShape, key: string): { vertices: Vec3[]; faces: [number, number, number][] } => {
-    const cached = cover?.byKey?.get(key);
-    if (cached?.vertices && cached.faces) return { vertices: cached.vertices, faces: cached.faces };
-    return meshForShape(part);
+  // With a cover that has not kept this mesh, a plain group is still told apart as the cover's parts are.
+  const indexedMeshOf = (part: WorkplaneShape, key: string): { vertices: Vec3[]; faces: [number, number, number][]; owners: Mesh["owners"] } => {
+    const cached = cover?.byKey?.get(key) ?? (cover ? coveringPartsOf(part, key).whole : undefined);
+    const { vertices, faces } = cached?.vertices && cached.faces ? { vertices: cached.vertices, faces: cached.faces } : meshForShape(part);
+    return { vertices, faces, owners: cached?.owners ?? [{ from: 0, key }] };
   };
   const meshes: Mesh[] = onBase.map(({ part, key }) => singlePartMesh(part, key, BREAKAWAY_FOOT_MM));
   if (rest.length === 1) meshes.push(singlePartMesh(rest[0].part, rest[0].key, 0));
@@ -311,8 +316,9 @@ export function bodyOverhang(shape: WorkplaneShape, angle: number, startsWithinM
     const owners: Mesh["owners"] = [];
     rest.forEach(({ part, key }) => {
       const first = faces.length;
-      for (const own of cover?.byKey?.get(key)?.owners ?? [{ from: 0, key }]) owners.push({ from: first + own.from, key: own.key });
-      appendMeshData(vertices, faces, { name: "", ...indexedMeshOf(part, key) });
+      const mesh = indexedMeshOf(part, key);
+      for (const own of mesh.owners) owners.push({ from: first + own.from, key: own.key });
+      appendMeshData(vertices, faces, { name: "", vertices: mesh.vertices, faces: mesh.faces });
     });
     meshes.push({ vertices, faces, footMm: 0, owners });
   }

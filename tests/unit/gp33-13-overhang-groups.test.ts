@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { groupedShape } from "@/lib/editorBooleans";
+import { meshForShape } from "@/lib/editorMeshCore";
 import { bodyOverhang, overhangCover, overhangFigures } from "@/lib/overhangFigures";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -66,5 +67,81 @@ describe("two bodies whose undersides lie in one plane (gp33-13)", () => {
     const pair = group(beams);
     const beside = box("three", { x: -5, elevation: 3 });
     expect(bodyOverhang(pair, 45, Infinity, overhangCover([beside, pair])).areaMm2).toBeCloseTo(150, 6);
+  });
+});
+
+describe("two bodies whose faces lie in nearly one place (gp33-13, second round)", () => {
+  it("counts the underside of a beam that shares it with a body on a breakaway base, in any order", () => {
+    for (const x of [0, 5]) {
+      const pin = box("pin", { breakawayBase: true, elevation: 0.4 } as Partial<WorkplaneShape>);
+      const beam = box("beam", { x, elevation: 0.4 });
+      // The pin's own underside is its foot and never counts, so it cannot stand in for the beam's.
+      expect(overhangFigures([beam, pin], 45)).toMatchObject({ areaMm2: 100, steepest: { degrees: 90, name: "beam" } });
+      expect(overhangFigures([pin, beam], 45)).toMatchObject({ areaMm2: 100, steepest: { degrees: 90, name: "beam" } });
+      // A group on a breakaway base is read whole: its foot is the foot of all its parts.
+      const footed = group([box("a", { x: -20, elevation: 0.4 }), box("b", { elevation: 0.4 })], { breakawayBase: true } as Partial<WorkplaneShape>);
+      expect(overhangFigures([footed, beam], 45).areaMm2).toBeCloseTo(100, 6);
+      expect(overhangFigures([group([pin, beam], { groupOperation: "bundle" })], 45).areaMm2).toBeCloseTo(100, 6);
+    }
+  });
+
+  it("still lets a body on a breakaway base stand in for a face above its foot", () => {
+    const pin = box("pin", { breakawayBase: true, elevation: 0.4 } as Partial<WorkplaneShape>);
+    const arm = (id: string, patch: Partial<WorkplaneShape> = {}) => box(id, { x: 10, width: 10, elevation: 5, height: 2, ...patch });
+    const table = group([box("leg", { elevation: 0.4 }), arm("arm")], { breakawayBase: true } as Partial<WorkplaneShape>);
+    expect(overhangFigures([table, arm("other")], 45).areaMm2).toBeCloseTo(100, 6);
+    expect(overhangFigures([pin, arm("one"), arm("two")], 45).areaMm2).toBeCloseTo(100, 6);
+  });
+
+  it("counts one of two undersides a few thousandths of a millimetre apart", () => {
+    for (const apart of [0.0005, 0.0015, 0.005, 0.009]) {
+      const beams = [box("one", { elevation: 3 }), box("two", { x: 5, elevation: 3 + apart })];
+      expect(overhangFigures(beams, 45).areaMm2).toBeCloseTo(150, 6);
+      expect(overhangFigures([...beams].reverse(), 45).areaMm2).toBeCloseTo(150, 6);
+    }
+    // A film under a box: the box rests on it, however thin it is.
+    const film = box("film", { elevation: 3, height: 0.005 });
+    expect(overhangFigures([film, box("on it", { elevation: 3.005 })], 45).areaMm2).toBeCloseTo(100, 6);
+  });
+
+  it("keeps the figures of parts printed in place, a tenth of a millimetre apart", () => {
+    const pair = [box("low", { elevation: 3 }), box("high", { elevation: 13.1 })];
+    expect(overhangFigures(pair, 45).areaMm2).toBeCloseTo(200, 6);
+  });
+
+  it("reads a plain group the same with a cover that names no meshes", () => {
+    const pair = group([box("one", { elevation: 3 }), box("two", { x: 5, elevation: 3 })]);
+    const cover = overhangCover([pair]);
+    expect(bodyOverhang(pair, 45, Infinity, { parts: cover.parts })).toEqual(bodyOverhang(pair, 45, Infinity, cover));
+  });
+});
+
+describe("a plain group is taken apart in the pass that builds it (gp33-13, second round)", () => {
+  const plate = box("plate", { width: 30, depth: 30, height: 3 });
+  const letter = box("letter", { elevation: 1, height: 4 });
+  const twisted = group([box("t1", { x: 40, width: 6, depth: 6 }), box("t2", { x: 48, width: 6, depth: 6, elevation: 12 })], { id: "twisted", extrudeTwist: 40 } as Partial<WorkplaneShape>);
+
+  it("still tells the other parts apart when one of them is a twisted group", () => {
+    const loose = overhangFigures([plate, letter, twisted], 45).areaMm2;
+    expect(loose).toBeGreaterThan(30);
+    expect(overhangFigures([group([plate, letter, twisted])], 45).areaMm2).toBeCloseTo(loose, 4);
+    expect(overhangFigures([group([twisted, plate, letter])], 45).areaMm2).toBeCloseTo(loose, 4);
+    expect(overhangFigures([group([group([plate, twisted], { id: "deeper" }), letter])], 45).areaMm2).toBeCloseTo(loose, 4);
+  });
+
+  it("builds each part once, as the group's own mesh does", () => {
+    let reads = 0;
+    // A closed tetrahedron whose corners are counted when they are asked for.
+    const corners = [0, 0, 0, 5, 0, 0, 0, 0, 5, 0, 0, 0, 0, 5, 0, 5, 0, 0, 0, 0, 0, 0, 0, 5, 0, 5, 0, 5, 0, 0, 0, 5, 0, 0, 0, 5];
+    const importedMesh = { get positions() { reads += 1; return corners; }, baseWidth: 5, baseDepth: 5, baseHeight: 5, triangleCount: 4, sourceFormat: "stl" };
+    const part = (id: string, x: number) => ({ ...box(id, { x, width: 5, depth: 5, height: 5 }), kind: "mesh", importedMesh }) as unknown as WorkplaneShape;
+    const nested = group([group([part("a", 0), part("b", 20)], { id: "inner" }), part("c", 40)]);
+    reads = 0;
+    meshForShape(nested);
+    const once = reads;
+    expect(once).toBeGreaterThan(0);
+    reads = 0;
+    overhangFigures([nested], 45);
+    expect(reads).toBe(once);
   });
 });
