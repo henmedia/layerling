@@ -358,7 +358,7 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 
 ![依列印方式背面朝下、正面朝上平放的相框。](shot:picture-frame)
 
-- {{ui:pictureFrame.pictures}}：{{ui:pictureFrame.pictures.single}}、{{ui:pictureFrame.pictures.joined}}或{{ui:pictureFrame.pictures.hinge}}，用於兩張同樣尺寸的照片。並排時兩張照片共用中間一根邊條，整個相框作為一體掛在牆上。帶鉸鏈時是兩個相框，像打開的書一樣立在架子上：{{ui:inspector.separateParts}}把它們分開，這樣每個都能單獨背面朝下列印。然後在每個鉸鏈裡穿入一段 1.75 mm 線材作為銷軸，長度寫在設定下方的提示裡。鉸鏈需要一條直邊，因此橢圓形會改用共用邊條。
+- {{ui:pictureFrame.pictures}}：{{ui:pictureFrame.pictures.single}}、{{ui:pictureFrame.pictures.joined}}或{{ui:pictureFrame.pictures.hinge}}，用於兩張同樣尺寸的照片。並排時兩張照片共用中間一根邊條，整個相框作為一體掛在牆上。帶鉸鏈時是兩個相框，像打開的書一樣立在架子上：{{ui:inspector.separateParts}}把它們分開，這樣每個都能單獨背面朝下列印。然後在每個鉸鏈裡穿入一段 1.75 mm 線材作為銷軸，長度寫在設定下方的提示裡。鉸鏈需要一條直邊，因此橢圓形會改用共用邊條。如果帶有旋轉卡扣，分開後把每個相框和它的卡扣一起選取，再使用{{ui:editor.tool.bundle}}([[Ctrl]]+[[B]])，它們就會一起移動。
 - {{ui:pictureFrame.format}}：常見尺寸，如 13 × 18 cm 或 A4，或者選 {{ui:pictureFrame.formatOwn}}，再填 {{ui:pictureFrame.artWidth}} 和 {{ui:pictureFrame.artHeight}}。{{ui:pictureFrame.overlap}} 是相框正面壓住圖片邊緣的寬度。{{ui:pictureFrame.swap}} 可把直向圖片變成橫向，或反過來；掛孔始終在上方，因此橫向圖片的掛孔在長邊上。
 - {{ui:pictureFrame.glass}}、{{ui:pictureFrame.artThickness}} 和 {{ui:pictureFrame.backerThickness}} 決定裁口有多深。開啟 {{ui:pictureFrame.mat}} 後，照片前面會放一張卡紙；{{ui:pictureFrame.matBorder}} 是卡紙在照片四周露出的寬度，相框也隨之變大同樣的尺寸。
 - {{ui:pictureFrame.outline}}：{{ui:pictureFrame.outline.rect}}、{{ui:pictureFrame.outline.rounded}}（搭配 {{ui:pictureFrame.cornerRadius}}）、{{ui:pictureFrame.outline.arch}} 或 {{ui:pictureFrame.outline.oval}}。
