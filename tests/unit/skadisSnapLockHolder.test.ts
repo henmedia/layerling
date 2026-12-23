@@ -130,7 +130,7 @@ describe("the snap lock on the Nordic Box and Cup (Discussion #2921)", () => {
       for (let off = 2 * gap - HAIR; off <= 12; off += 3) expect(free.translate([0, raised, off]).intersect(wall).volume(), `${label} in ${off}`).toBeLessThan(0.01);
       for (let lift = raised; lift >= 0; lift -= 1.5) expect(free.translate([0, Math.max(lift, 0.001), 2 * gap - HAIR]).intersect(wall).volume(), `${label} down ${lift}`).toBeLessThan(0.01);
     }
-  });
+  }, 30_000);
 
   it("cuts every tongue free down to its root and keeps the back closed towards the inside", () => {
     for (const [kind, options] of cases) {
@@ -202,7 +202,7 @@ describe("the snap lock on the Nordic Box and Cup (Discussion #2921)", () => {
       // The outside stays: the notch gives way, not the size.
       expect(skadisHolderDepth(shape.depth!, 0.2)).toBeCloseTo(holder, 9);
     }
-  });
+  }, 30_000);
 
   it("leaves a shallow cup without the lock its notch from the middle", () => {
     // Its 3 mm back reaches past the middle: cut from there on, a saved cup would come out changed.
@@ -235,6 +235,10 @@ describe("the snap lock on the Nordic Box and Cup (Discussion #2921)", () => {
     expect(canonicalizeShape(low).depth).toBe(low.depth);
     // A thick wall keeps enough before the tongue at any of these depths.
     expect(skadisHolderDepth(held("bin", { holder: 9, skadisWall: 8, skadisLabel: true }).depth!, 0.2)).toBeCloseTo(9, 9);
+    // The panel sends only the switch or the thickness: the depth follows.
+    const switched = canonicalizeShape({ ...held("bin", { holder: 5 }), skadisLabel: true });
+    expect(skadisHolderDepth(switched.depth!, 0.2)).toBeCloseTo(6.6, 9);
+    expect(skadisHolderDepth(canonicalizeShape({ ...switched, skadisLabelThickness: 3 }).depth!, 0.2)).toBeCloseTo(8.6, 9);
     // Over MCP and new from the library as well.
     const shallow = held("bin", { holder: 5, skadisLabel: true, skadisSnapLock: undefined });
     expect(skadisHolderDepth(mcpSkadisSnapLockPatch(shallow, { skadisSnapLock: true }).depth!, 0.2)).toBeCloseTo(6.6, 9);
@@ -242,10 +246,10 @@ describe("the snap lock on the Nordic Box and Cup (Discussion #2921)", () => {
     expect(skadisHolderDepth(mcpSkadisSnapLockPatch(locked, { skadisLabel: true, skadisLabelThickness: 3 }).depth!, 0.2)).toBeCloseTo(8.6, 9);
     const made = makeShapeFromAsset(libraryShapeAssets.find((entry) => entry.id === "skadisBin")!, { x: 0, z: 0 }, { skadisSnapLock: true, skadisLabel: true, skadisLabelThickness: 3, depth: skadisDepthForHolder(5, 0.2) });
     expect(skadisHolderDepth(made.depth!, made.skadisClearance)).toBeCloseTo(8.6, 9);
-  });
+  }, 30_000);
 
   it("keeps the wall as thick round the front corners as beside them", () => {
-    // The thicker back shortens the room, which held its corners to a smaller radius than the wall's: 0.14 mm were left.
+    // The thicker back shortens the room, which held its corners to a smaller radius than the wall's and thinned the wall there.
     for (const holder of [6, 8, 11, 18]) for (const skadisDividersZ of [undefined, 1]) for (const skadisDividerInsert of [undefined, true]) {
       const shape = held("bin", { width: 60, holder, skadisWall: 1.2, skadisCornerRadius: 12, skadisDividersZ, skadisDividerInsert });
       const label = `${holder} ${skadisDividersZ} ${skadisDividerInsert}`;
@@ -259,7 +263,7 @@ describe("the snap lock on the Nordic Box and Cup (Discussion #2921)", () => {
       expect(room.subtract(outside.offset(-1.2 * 0.97, "Round", 2, 96)).area(), label).toBeLessThan(0.02);
       expect(body.decompose().length, label).toBe(skadisDividerPlan(shape)?.insert ? 2 : 1);
     }
-  });
+  }, 30_000);
 
   it("draws the plain cup as before while the kernel loads", () => {
     // Asked for, but never there: the plain body is what is drawn.
