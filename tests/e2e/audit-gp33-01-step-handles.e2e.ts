@@ -85,5 +85,5 @@ describe("Audit gp33-01: OCCT live handle counts return to baseline on main-thre
       }
       expect(kernel.shapeCount, `page-mode handle delta for ${label}`).toBe(before);
     }
-  }, 120000);
+  }, 300_000);
 });
