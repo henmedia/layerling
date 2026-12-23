@@ -270,6 +270,16 @@ export function shellDrawerOffered(sides: readonly ShellSide[]) {
 }
 
 /**
+ * Whether the box and its loose drawer only go together (Discussion #2953): with rails, a front, or one of the handles that
+ * came with them, a drawer that cannot be made leaves the design as it was. A tray without them, or with a knob or grip bar,
+ * is told of and the box is hollowed all the same, as it always was.
+ */
+export function shellDrawerMustFit(dividers: ShellDividers | null | undefined) {
+  return dividers?.insert === true && shellDividerCount(dividers) === 0
+    && Boolean(dividers.insertRails || dividers.insertFront || (dividers.insertKnob && dividers.insertKnob !== "knob" && dividers.insertKnob !== "bar"));
+}
+
+/**
  * What of a box's dividers and shelf ledge stays when its openings change. Dividers are only for a box with the top as
  * its one open side (`topOnly`). A loose tray without dividers stays for a box open at one upright side, with the top or
  * without it, where it is a drawer (Discussions #2221, #2256), and only there keeps its knob, rails and front: back to

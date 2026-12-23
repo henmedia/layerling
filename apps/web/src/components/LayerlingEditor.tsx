@@ -57,7 +57,7 @@ import { DEFAULT_ICON_TAG_WIDTH, ICON_TAG_LAYERS, iconLayersReach, iconTagFinish
 import { automaticFlexiJoints, automaticFoldJoints, DEFAULT_FLEXI_FOLD, FLEXI_DEFAULTS, normalizeFlexiOptions, type FlexiOptions } from "@/lib/flexiJoints";
 import { isLidBox, lidBodyUp, lidGroupBody, lidGroupWithBoxMetadata, lidLatchOnBox, lidGroupBodyResized, lidGroupStretched, lidOnOtherEndOnly, lidOnTop, lidPartsTurned, lidPlaceAgain, lidSetMoved, lidSetToPlateMiddle, lidsAllOnTop, lidBodyUnderTexture, lidToChange, lidTurnedWithHinge, lidTurnsWithHinge } from "@/lib/lidGroup";
 import { shellInsertForShapes, shellInsertLaid } from "@/lib/shellInsertShapes";
-import { SHELL_INSERT_FRONT_KINDS, SHELL_INSERT_LID_ROOM, SHELL_INSERT_ROOF_ROOM } from "@/lib/shellInsert";
+import { SHELL_INSERT_FRONT_KINDS, SHELL_INSERT_KNOB_KINDS, SHELL_INSERT_LID_ROOM, SHELL_INSERT_ROOF_ROOM } from "@/lib/shellInsert";
 import { LID_DEFAULTS, LID_TYPES, lidSlides, groupedWithMagnets, lidClickBumpsOnFits, lidSplitFits, lidTargetsWithoutCorners, lidHingedBefore, lidPanelAsk, lidPreviewParts, type LidPreviewPart, lidLabelHoles, lidLabelsFit, lidLabelsMoved, lidDefaults, lidNeckFit, readLidCentreOnPlate, storeLidCentreOnPlate, lidNeckFitPatch, lidStandardThread, magnetPocketDepth, normalizeLidOptions, type LidOptions, type LidThreadStandard } from "@/lib/lidTool";
 import { boltSplitFits, boltSplitStatus, type BoltSplitOptions } from "@/lib/boltSplit";
 import { MOLD_CAST_MATERIAL_DATA, MOLD_DEFAULTS, MOLD_SHEET_SETTINGS, moldSheetFor, moldOpeningAngles, moldOpeningAt, moldOpeningVector, moldPanelChange, moldPlateOf, moldPouredMaterial, type MoldSlipKept, normalizeMoldOpenings, normalizeMoldOptions, type MoldAnalysis, type MoldFigures, type MoldOpeningKind, type MoldOptions } from "@/lib/moldTool";
@@ -194,7 +194,7 @@ import { clampShellStackHeight, normalizeShellStackFoot, shellStackFloor, type S
 import { normalizeShellFloor, shellFloorApplies, shellMaxFloor } from "@/lib/shellFloor";
 import { GRIDFINITY_GRID } from "@/lib/gridfinityGeometry";
 import { magnetsGridLeastSize, magnetsMeetGridCells } from "@/lib/shellGridMagnets";
-import { DIVIDERS_WITH_GRID_MESSAGE, shellGridFloor, SHELL_GRID_PLAY, MAX_SHELL_GRID_CELLS, normalizeShellDividers, normalizeShellGrid, shellDividerCount, shellDrawerOffered, shellGridEstimate, shellKeptForOpenings, SHELL_DIVIDER_THICKNESS, type ShellDividerWall, type ShellDividers, type ShellGrid, type ShellScoop, MAX_SHELL_POCKETS, shellSettingsList } from "@/lib/shellGridLimits";
+import { DIVIDERS_WITH_GRID_MESSAGE, shellGridFloor, SHELL_GRID_PLAY, MAX_SHELL_GRID_CELLS, normalizeShellDividers, normalizeShellGrid, shellDividerCount, shellDrawerMustFit, shellDrawerOffered, shellGridEstimate, shellKeptForOpenings, SHELL_DIVIDER_THICKNESS, type ShellDividerWall, type ShellDividers, type ShellGrid, type ShellScoop, MAX_SHELL_POCKETS, shellSettingsList } from "@/lib/shellGridLimits";
 import { shellPocketOutlines } from "@/lib/shellWalls";
 import { RAILS_NEED_SIDE_MESSAGE, SHELL_RAIL_KINDS, clampShellRailSize, shellRailSeat } from "@/lib/shellRailLimits";
 import { DEFAULT_SHELL_SHELF_HEIGHT, DEFAULT_SHELL_SHELF_SPACING, clampShellShelfCount, clampShellShelfHeight, clampShellShelfSpacing, clampShellShelfWidth, shellShelfEntry } from "@/lib/shellShelfLimits";
@@ -610,6 +610,11 @@ function partsRemadeNote(message: string, parts: { remade: number; failed: strin
   // The line before may end without a full stop; what follows are sentences of their own.
   const first = /[.!?。！？]\s*$/.test(message) || !more.length ? message : `${message}.`;
   return [first, ...more].join(" ");
+}
+
+/** Why a drawer that must fit its box could not be made, as a sentence; null where there is nothing to refuse. A locked one only stays as it is. */
+function drawerRefusal(body: WorkplaneShape, parts: { insertFailed: string | null; insertHeld?: boolean }) {
+  return parts.insertFailed && !parts.insertHeld && shellDrawerMustFit(shellRebuildEntry(body)?.feature.shellDividers) ? t("status.insertFailed", { reason: parts.insertFailed }) : null;
 }
 
 /** What Make lid made, handed over instead of laid into the design: the body grouped with the lid's parts (null: it stays as it is), the lid, and the loose parts beside it. */
@@ -12928,7 +12933,7 @@ export function LayerlingEditor({
     const held = olds.find((shape) => bodyLocked(shape));
     if (held) {
       const name = displayShapeName(held);
-      return { shapes, insert, insertFailed: held.locked ? `${t("status.objectLocked")}: ${name}` : t("status.shapeLockHeld", { name }), insertPlain: plain };
+      return { shapes, insert, insertFailed: held.locked ? `${t("status.objectLocked")}: ${name}` : t("status.shapeLockHeld", { name }), insertPlain: plain, insertHeld: true };
     }
     if (dividers?.insert) {
       const standing = shapes.find((shape) => shape.id === body.id) ?? body;
@@ -12952,7 +12957,7 @@ export function LayerlingEditor({
         })
         : { error: "kernel" as const };
       if ("error" in made) {
-        insertFailed = t(made.error === "notOpen" ? "shell.insertError.notOpen" : made.error === "noDividers" ? "shell.insertError.noDividers" : made.error === "tooSmall" ? (plain ? "shell.insertError.trayTooSmall" : "shell.insertError.tooSmall") : made.error === "lipped" ? "shell.insertError.lipped" : made.error === "knobClosed" ? "shell.insertError.knobClosed" : made.error === "knobNoRoom" ? "shell.insertError.knobNoRoom" : made.error === "railNoRoom" ? "shell.errorRailsNoRoom" : made.error === "frontClosed" ? "shell.insertError.frontClosed" : "shell.insertError.kernel");
+        insertFailed = t(made.error === "notOpen" ? "shell.insertError.notOpen" : made.error === "noDividers" ? "shell.insertError.noDividers" : made.error === "tooSmall" ? (plain ? "shell.insertError.trayTooSmall" : "shell.insertError.tooSmall") : made.error === "lipped" ? "shell.insertError.lipped" : made.error === "knobClosed" ? "shell.insertError.knobClosed" : made.error === "knobNoRoom" ? "shell.insertError.knobNoRoom" : made.error === "railNoRoom" ? "shell.errorRailsNoRoom" : made.error === "frontClosed" ? "shell.insertError.frontClosed" : "shell.insertError.kernel").replace(/[.。।]\s*$/, "");
       } else {
         const box = boundsForShapes([standing]);
         const fresh = shellInsertLaid(made.insert, box);
@@ -12974,7 +12979,7 @@ export function LayerlingEditor({
       shapes = shapes.filter((shape) => !gone.has(shape.id));
       insert = "removed";
     }
-    return { shapes, insert, insertFailed, insertPlain: plain };
+    return { shapes, insert, insertFailed, insertPlain: plain, insertHeld: false };
   }, [dividedTwin]);
 
   /**
@@ -14249,6 +14254,9 @@ export function LayerlingEditor({
         const next = await withPartsRemade(shapesRef.current.map((candidate) => candidate.id === target.id ? modifiedShape : candidate), modifiedShape);
         if (shellRunRef.current !== run) return;
         if (!targetStillAsAsked()) throw changedMeanwhile();
+        // A box with rails and no drawer, or with the old one, is not what was asked for: nothing is changed then.
+        const refusal = drawerRefusal(modifiedShape, next);
+        if (refusal) throw new Error(refusal);
         // The turn baked in: notes pinned to the body stay where they were on it (Antigravity round 28).
         if (!historyViewStateRef.current) notesRef.current = notesOnNewFrame(notesRef.current, target, modifiedShape);
         commitShapes(
@@ -14362,6 +14370,8 @@ export function LayerlingEditor({
       // A lid made for this body follows it: made again for the box as it is now, in the same step.
       const next = await withPartsRemade(shapesRef.current.map((candidate) => candidate.id === target.id ? modifiedShape : candidate), modifiedShape);
       if (!unchanged()) return false;
+      const refusal = drawerRefusal(modifiedShape, next);
+      if (refusal) throw new Error(refusal);
       // The turn baked in: notes pinned to the body stay where they were on it (Antigravity round 28).
       if (!historyViewStateRef.current) notesRef.current = notesOnNewFrame(notesRef.current, target, modifiedShape);
       commitShapes(
@@ -14513,6 +14523,30 @@ export function LayerlingEditor({
     return true;
   }, [appendHistoryEntry, pruneOpenGroupHistory, setOpenGroupHistoryFor, syncProjectShapes]);
 
+  /**
+   * A resized box whose drawer does not fit it any more (Discussion #2953), or whose rails do not: the resize is taken back
+   * as Undo takes it back, so box and drawer stand as they did. Only while the history still ends with that resize and the
+   * body before it was sound; false otherwise.
+   */
+  const takeBackResize = useCallback((staleId: string, fingerprint: string, reason: string) => {
+    if (historyViewStateRef.current || projectInteractionActiveRef.current) return false;
+    flushLiveKeyRunRef.current();
+    flushPendingInteractionHistory();
+    flushPendingNoteCommitRef.current();
+    const live = shapesRef.current.find((shape) => shape.id === staleId);
+    if (!live || projectShapesFingerprint([live]) !== fingerprint) return false;
+    const entries = historyRef.current;
+    const index = historyIndexRef.current;
+    const scene = editorHistoryEntry(shapesRef.current, selectedIdsRef.current, notesRef.current, placementWorkplaneRef.current);
+    if (index <= 0 || entries[index]?.fingerprint !== scene.fingerprint) return false;
+    const before = historyStateAt(entries, index - 1)?.shapes.find((shape) => shape.id === staleId);
+    if (!before || shellNeedingRebuild(before) || (before.groupedShapes?.length && lidGroupStretched(before))) return false;
+    const step = describeHistoryStep(entries[index - 1], entries[index], openGroupCount);
+    if (!applyHistoryIndex(entries, index, index - 1)) return false;
+    setNotice(`${reason} ${t("status.undoneStep", { step: historyStepText(step, workspaceSettingsRef.current.accuracy) })}`, true);
+    return true;
+  }, [applyHistoryIndex, flushPendingInteractionHistory, openGroupCount]);
+
   /** A fillet or chamfer laid after the hollowing, on the body hollowed again. */
   const relaidAfterShell = useCallback(async (body: WorkplaneShape, later: NonNullable<WorkplaneShape["edgeTreatmentHistory"]>[number], newSettings: boolean) => {
     try {
@@ -14585,10 +14619,12 @@ export function LayerlingEditor({
       if (!entry) return;
       const fingerprint = projectShapesFingerprint([stale]);
       const { amount } = entry.feature;
+      const mustFit = shellDrawerMustFit(entry.feature.shellDividers);
       shellRebuildBusyRef.current = true;
       void rehollowedShape(stale)
         .then(async (rebuilt) => {
           if (!rebuilt) {
+            if (mustFit && takeBackResize(stale.id, fingerprint, t("shell.errorRailsFailed"))) return;
             shellRebuildFailedRef.current.add(fingerprint);
             setNotice(t("status.shellRebuildFailed"), true);
             return;
@@ -14598,6 +14634,8 @@ export function LayerlingEditor({
           const before = shapesRef.current.map((shape) => shape.id === stale.id ? body : shape);
           const follows = before.some((shape) => shape.lidFor?.body === body.id || shape.insertFor?.body === body.id) || shellRebuildEntry(body)?.feature.shellDividers?.insert === true;
           const lids = follows ? await withPartsRemade(before, body, { clear: true }) : null;
+          const refusal = lids ? drawerRefusal(body, lids) : null;
+          if (refusal && takeBackResize(stale.id, fingerprint, refusal)) return;
           if (replaceRebuiltShape(stale.id, fingerprint, body, lids && (lids.remade || lids.insert) ? { before, after: lids.shapes } : undefined)) {
             setNotice(lids ? partsRemadeNote(t("status.shellRebuilt", { size: statusLength(amount, workspaceSettingsRef.current) }), lids) : t("status.shellRebuilt", { size: statusLength(amount, workspaceSettingsRef.current) }));
           }
@@ -14606,6 +14644,7 @@ export function LayerlingEditor({
           const message = error instanceof Error ? localizedError(error.message) : String(error);
           // Changed in the meantime: the next round picks up the newer state.
           if (/changed while/.test(message)) return;
+          if (mustFit && takeBackResize(stale.id, fingerprint, message)) return;
           shellRebuildFailedRef.current.add(fingerprint);
           setNotice(t("status.shellRebuildFailed"), true);
         })
@@ -14615,7 +14654,7 @@ export function LayerlingEditor({
         });
     }, 250);
     return () => window.clearTimeout(timer);
-  }, [deleteFaceTool, edgeModifier, historyViewState, projectInteractionActive, rehollowedShape, replaceRebuiltShape, shapes, shellRebuildRound, shellTool]);
+  }, [deleteFaceTool, edgeModifier, historyViewState, projectInteractionActive, rehollowedShape, replaceRebuiltShape, shapes, shellRebuildRound, shellTool, takeBackResize]);
 
   /**
    * A textured hollow body that has been resized: its hollowing is made again at the new size (a Gridfinity floor takes
@@ -14716,6 +14755,7 @@ export function LayerlingEditor({
         return;
       }
       const fail = (reason: string) => {
+        if (shellDrawerMustFit(shellRebuildEntry(resized)?.feature.shellDividers) && takeBackResize(stale.id, fingerprint, t("status.lidNotRemade", { reason }))) return;
         lidGroupFailedRef.current.add(fingerprint);
         setNotice(t("status.lidNotRemade", { reason }), true);
       };
@@ -14728,6 +14768,8 @@ export function LayerlingEditor({
           const lids = await withPartsRemade(before, body, { clear: true });
           // Without its lid made again the box would stand there without its knuckles: it stays as it is.
           if (!lids.remade || lids.failed !== null) return fail(lids.failed ?? "");
+          const refusal = drawerRefusal(body, lids);
+          if (refusal && takeBackResize(stale.id, fingerprint, refusal)) return;
           if (replaceRebuiltShape(stale.id, fingerprint, body, { before, after: lids.shapes })) setNotice(t("status.lidGroupResized"));
         })
         .catch((error: unknown) => {
@@ -26250,6 +26292,7 @@ export function LayerlingEditor({
         mcpCheckPositiveNumbers(params, ["thickness", "floor"]);
         mcpCheckPositiveNumbers(params, ["stack", "shelf"], { allowZero: true });
         mcpCheckEnum(params.edges, ["round", "sharp"], "edges");
+        mcpCheckEnum(params.insertKnob, SHELL_INSERT_KNOB_KINDS, "insertKnob");
         mcpCheckEnum(params.insertRails, SHELL_RAIL_KINDS, "insertRails");
         mcpCheckEnum(params.insertFront, SHELL_INSERT_FRONT_KINDS, "insertFront");
         if (params.openings !== undefined && params.openings !== null) {
@@ -26285,6 +26328,11 @@ export function LayerlingEditor({
         // The rails take the ledge's place: the drawer lies on one of the two (Discussion #2953).
         if (dividers?.insertRails && shelf) throw new Error("insertRails cannot be combined with shelf: the drawer rests on the ledge or on the rails");
         if (dividers?.insertRails && shellDividerCount(dividers) > 0) throw new Error("insertRails needs a drawer without dividers");
+        for (const [name, asked] of [["insertRails", params.insertRails], ["insertFront", params.insertFront]] as const) {
+          if ((asked ?? null) !== null && params.dividerInsert !== true) throw new Error(`${name} needs dividerInsert: true: it belongs to a loose drawer`);
+        }
+        if (dividers?.insertFront && shellDividerCount(dividers) > 0) throw new Error("insertFront needs a drawer without dividers");
+        if (dividers?.insertFront && !shellDrawerOffered(shellOpenSides(openings))) throw new Error("insertFront needs a body hollowed with one upright side open, with the top open or closed");
         if (dividers?.insertRails && !shellDrawerOffered(shellOpenSides(openings))) throw new Error(RAILS_NEED_SIDE_MESSAGE);
         if (openWall && dividers?.insert) throw new Error("openWall cannot be combined with dividerInsert");
         // A floor of its own (#2466): not with a stacking foot or a Gridfinity floor, which set the floor themselves.
@@ -26323,6 +26371,8 @@ export function LayerlingEditor({
         // A lid made for this body follows it, as with the Hollow tool.
         const lids = await withPartsRemade(shapesRef.current.map((candidate) => candidate.id === target.id ? modifiedShape : candidate), modifiedShape);
         if (!hollowTargetUnchanged()) throw new Error("The object changed while hollowing; run the command again");
+        const refusal = drawerRefusal(modifiedShape, lids);
+        if (refusal) throw new Error(`${refusal} Nothing was changed.`);
         // The turn baked in: notes pinned to the body stay where they were on it (Antigravity round 28).
         if (body === target && !historyViewStateRef.current) notesRef.current = notesOnNewFrame(notesRef.current, target, modifiedShape);
         commitShapes(
@@ -32295,6 +32345,7 @@ export function LayerlingEditor({
           onAddPocket={(partId) => void addShellPocket(partId)}
           insideWidth={Math.max(0, shapeWidth(shellSizeBody) - 2 * shellTool.thickness)}
           insideDepth={Math.max(0, shapeDepth(shellSizeBody) - 2 * shellTool.thickness)}
+          turned={shellSizeBody.rotation}
           // The dividers' full height over the floor: the body's height less its floor (the Gridfinity floor's 6.2 mm, or the wall).
           // Under a shelf ledge, up to its top: the ledge's height is measured from the wall's floor.
           dividerFullHeight={shellDividerFullHeight(shellSizeBody, shellTool)}

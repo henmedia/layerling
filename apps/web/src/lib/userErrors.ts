@@ -257,6 +257,9 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /This body cannot be hollowed with any wall thickness/i, key: "shell.errorCannotHollow" },
   { pattern: /The wall cannot be built outward on this body/i, key: "shell.errorOutward" },
   { pattern: /The finger scoops could not be built on this body/i, key: "shell.errorScoopsFailed" },
+  { pattern: /Drawer rails need a body hollowed with one side open/i, key: "shell.errorRailsNeedSide" },
+  { pattern: /The drawer rails do not fit into this box/i, key: "shell.errorRailsNoRoom" },
+  { pattern: /The drawer rails could not be built on this body/i, key: "shell.errorRailsFailed" },
   { pattern: /This body cannot be grown or shrunk by this distance/i, key: "offset.errorFailed" },
   // Since occt-wasm 5.24.1 a kernel failure without text names its OCCT exception (andymai/occt-wasm#583), such as
   // "makeBox: Standard_DomainError": no English words around it, so it gets the sentence for an unknown error here.

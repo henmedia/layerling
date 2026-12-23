@@ -1,6 +1,6 @@
 "use client";
 
-import { MAX_SHELL_INSERT_KNOB_SIZE, MAX_SHELL_INSERT_PLAY, MIN_SHELL_INSERT_KNOB_SIZE, MIN_SHELL_INSERT_PLAY, MIN_SHELL_TRAY_HEIGHT, SHELL_INSERT_FRONT_KINDS, SHELL_INSERT_KNOB_KINDS, SHELL_INSERT_KNOB_SIZE, SHELL_INSERT_PLAY, shellInsertKnobSize } from "@/lib/shellInsert";
+import { MAX_SHELL_INSERT_KNOB_SIZE, MAX_SHELL_INSERT_PLAY, MIN_SHELL_INSERT_KNOB_SIZE, MIN_SHELL_INSERT_PLAY, MIN_SHELL_TRAY_HEIGHT, SHELL_INSERT_FRONT_KINDS, SHELL_INSERT_KNOB_KINDS, SHELL_INSERT_KNOB_SIZE, SHELL_INSERT_LID_ROOM, SHELL_INSERT_PLAY, SHELL_INSERT_ROOF_ROOM, shellInsertKnobSize } from "@/lib/shellInsert";
 import { NoticeHelpLink } from "@/components/NoticeHelpLink";
 import { useState } from "react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
@@ -17,7 +17,7 @@ import { ShellScoopsEditor, ShellWallsEditor, shellGridWalls } from "@/component
 import { MAX_SHELL_POCKETS, type ShellPocket, MAX_SHELL_SCOOP_RADIUS, MIN_SHELL_SCOOP_RADIUS, SHELL_SCOOP_RADIUS, MAX_SHELL_DIVIDERS, MAX_SHELL_DIVIDER_THICKNESS, MIN_SHELL_DIVIDER_HEIGHT, MIN_SHELL_DIVIDER_THICKNESS, SHELL_DIVIDER_THICKNESS, shellDrawerOffered, type ShellDividers } from "@/lib/shellGridLimits";
 import { DEFAULT_SHELL_SHELF_SPACING, DEFAULT_SHELL_SHELF_WIDTH, SHELL_SHELF_MAX_SPACING, SHELL_SHELF_MIN_SPACING, SHELL_SHELF_STEP, clampShellShelfCount, shellShelfEntry, shellShelfMaxCount, SHELL_SHELF_MAX_HEIGHT, SHELL_SHELF_MAX_WIDTH, SHELL_SHELF_MIN_HEIGHT, SHELL_SHELF_MIN_WIDTH, shellShelfDrop } from "@/lib/shellShelfLimits";
 import { DEFAULT_SHELL_OPEN_WALL, SHELL_OPEN_WALL_MAX_CELL, SHELL_OPEN_WALL_MAX_SEED, SHELL_OPEN_WALL_MAX_WEB, SHELL_OPEN_WALL_MIN_CELL, SHELL_OPEN_WALL_MIN_WEB, type ShellOpenWall } from "@/lib/shellOpenWall";
-import { MIN_SHELL_RAIL_SIZE, SHELL_RAIL_KINDS, SHELL_RAIL_SIZE, shellRailMaxSize, shellRailSeat, type ShellRailKind } from "@/lib/shellRailLimits";
+import { MIN_SHELL_RAIL_SIZE, SHELL_RAIL_KINDS, SHELL_RAIL_SIZE, shellDrawerMouth, shellRailMaxSize, shellRailSeat, type ShellRailKind } from "@/lib/shellRailLimits";
 import { MIN_SHELL_WALL, SHELL_SIDES, shellOpeningsFor, shellOpenSides } from "@/lib/shellLimits";
 import type { ShellEdges, ShellOpenings, WorkplaneWorkspaceSettings } from "@/types/layerling";
 
@@ -64,6 +64,7 @@ export function ShellPanel({
   dividers,
   insideWidth = 0,
   insideDepth = 0,
+  turned = 0,
   pocketParts = [],
   onAddPocket,
   dividerFullHeight = 0,
@@ -141,6 +142,8 @@ export function ShellPanel({
   /** The inside of the box, in mm (the body's width and depth less the wall both sides): the room dividers set by hand are measured in. */
   insideWidth?: number;
   insideDepth?: number;
+  /** How the box is turned on the plate, in degrees: the open sides are asked for as they look in the design. */
+  turned?: number;
   /** The other parts of the design a shaped pocket can be made for, and what makes one for the part chosen. */
   pocketParts?: readonly { id: string; name: string }[];
   onAddPocket?: (partId: string) => void;
@@ -268,11 +271,14 @@ export function ShellPanel({
         {/* In a box open at one side as well the tray is a drawer, with a knob to pull it out by (Discussion #2221). */}
         {shellDrawerOffered(openSides) ? (() => {
           // The knob is no larger than the tray's wall is high; the slider ends there.
-          const tall = Math.min(dividers.height ?? trayFullHeight, trayFullHeight);
+          // On a front of its own it sits on that, which goes up to the box's top.
+          const tall = dividers.insertFront
+            ? trayFullHeight + (openSides.includes("top") ? SHELL_INSERT_LID_ROOM : thickness + SHELL_INSERT_ROOF_ROOM)
+            : Math.min(dividers.height ?? trayFullHeight, trayFullHeight);
           const largest = shellInsertKnobSize(MAX_SHELL_INSERT_KNOB_SIZE, tall);
           const choice = { gridTemplateColumns: "repeat(3, minmax(0, 1fr))" };
           // The rails, and what they leave room for (Discussion #2953). The drawer moves across the way it comes out.
-          const between = openSides.includes("left") || openSides.includes("right") ? insideDepth : insideWidth;
+          const between = shellDrawerMouth(openSides, insideWidth, insideDepth, turned);
           const seatNow = shellRailSeat(dividers.insertRails);
           const railRoom = (kind: ShellRailKind) => {
             const full = trayFullHeight + seatNow;
@@ -305,7 +311,8 @@ export function ShellPanel({
                   );
                 })}
               </div>
-              {dividers.insertRails && largestRail > MIN_SHELL_RAIL_SIZE ? (
+              {/* Rails too large for the box can still be made smaller, down to the smallest there are. */}
+              {dividers.insertRails && largestRail >= MIN_SHELL_RAIL_SIZE && (largestRail > MIN_SHELL_RAIL_SIZE || railSize > largestRail) ? (
                 <EdgeModifierSlider
                   label={t("shell.trayRailSize")}
                   value={railSize}

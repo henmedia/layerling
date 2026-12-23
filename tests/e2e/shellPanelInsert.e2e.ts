@@ -247,6 +247,25 @@ describe("the divider height in a stackable box (Discussion #2738)", () => {
     expect(tight.panel.textContent).toContain("The rails do not fit into this box");
     act(() => root?.unmount());
 
+    // Rails down to the smallest can still be asked for where larger ones do not fit.
+    const least = mount({ x: 0, z: 0, insert: true, insertRails: "sides" }, { trayFullHeight: 7.4, openings: ["front"] });
+    expect(least.panel.textContent).toContain("Rail width");
+    act(() => root?.unmount());
+    // A box turned by a quarter opens at its narrow end: the rails go by that (PR #2985).
+    for (const [turned, size] of [[0, undefined], [90, 2.8]] as const) {
+      const box = mount({ x: 0, z: 0, insert: true }, { trayFullHeight: 28.5, openings: ["front"], insideWidth: 96, insideDepth: 18, turned });
+      act(() => buttons(box.panel, "shell-tray-rails")[1].click());
+      expect((box.changes.at(-1) as { insertRailSize?: number }).insertRailSize).toBe(size);
+      act(() => root?.unmount());
+    }
+    // On a front the handle has the front's height, however low the drawer is.
+    for (const front of [undefined, "flat" as const]) {
+      const shallow = mount({ x: 0, z: 0, insert: true, height: 6, insertKnob: "bow", ...(front ? { insertFront: front } : {}) }, { trayFullHeight: 28.5, openings: ["top", "front"] });
+      expect(shallow.panel.textContent!.includes("too low for a knob")).toBe(!front);
+      expect(shallow.panel.textContent!.includes("Knob size")).toBe(Boolean(front));
+      act(() => root?.unmount());
+    }
+
     // With a shelf ledge the drawer rests on that, and a box open at the top alone has no drawer.
     expect(find(mount({ x: 0, z: 0, insert: true }, { trayFullHeight: 28.5, openings: ["front"], shelf: 2 }).panel, "shell-tray-rails")).toBeNull();
     act(() => root?.unmount());

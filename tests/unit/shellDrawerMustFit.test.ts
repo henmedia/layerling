@@ -1,0 +1,70 @@
+import { readFileSync } from "node:fs";
+import { afterEach, describe, expect, it } from "vitest";
+import { shellDrawerMustFit } from "@/lib/shellGridLimits";
+import { RAILS_FAILED_MESSAGE, RAILS_NEED_SIDE_MESSAGE, RAILS_NO_ROOM_MESSAGE, shellDrawerMouth } from "@/lib/shellRailLimits";
+import { localizedError } from "@/lib/userErrors";
+import { ensureLanguageLoaded, setLanguage, t } from "@/lib/i18n";
+
+/* A drawer that cannot be made leaves the design as it was (Discussion #2953, found reviewing PR #2985). */
+
+const editor = readFileSync("apps/web/src/components/LayerlingEditor.tsx", "utf8");
+
+describe("a drawer that must fit its box", () => {
+  afterEach(() => setLanguage("en"));
+
+  it("is one with rails, a front or a handle that came with them, and no tray of before", () => {
+    const tray = { x: 0, z: 0, insert: true };
+    for (const more of [{ insertRails: "under" }, { insertRails: "sides" }, { insertFront: "flat" }, { insertKnob: "bow" }, { insertKnob: "cup" }, { insertKnob: "notch" }] as const) expect(shellDrawerMustFit({ ...tray, ...more })).toBe(true);
+    for (const kept of [tray, { ...tray, insertKnob: "knob" as const }, { ...tray, insertKnob: "bar" as const }, { x: 2, z: 0, insert: true, insertFront: "flat" as const }, { x: 0, z: 0, insertRails: "under" as const }, null, undefined]) expect(shellDrawerMustFit(kept)).toBe(false);
+  });
+
+  it("is refused before anything is laid into the design, on all three ways of hollowing", () => {
+    for (const [start, call] of [["const applyShellTool = useCallback", "drawerRefusal(modifiedShape, next)"], ["const keepHollowing = useCallback", "drawerRefusal(modifiedShape, next)"], ['if (command.action === "hollow_object")', "drawerRefusal(modifiedShape, lids)"]]) {
+      const from = editor.indexOf(start);
+      const made = editor.indexOf("await withPartsRemade(", from);
+      const refused = editor.indexOf(call, made);
+      expect(from).toBeGreaterThan(0);
+      expect(refused).toBeGreaterThan(made);
+      expect(refused).toBeLessThan(editor.indexOf("notesRef.current = notesOnNewFrame", made));
+      expect(refused).toBeLessThan(editor.indexOf("commitShapes(", made));
+    }
+  });
+
+  it("takes the resize back when box or drawer cannot follow it, before the resized box is laid in", () => {
+    const from = editor.indexOf("void rehollowedShape(stale)");
+    const laid = editor.indexOf("replaceRebuiltShape(stale.id, fingerprint, body", from);
+    const refused = editor.indexOf("if (refusal && takeBackResize(stale.id, fingerprint, refusal)) return;", from);
+    expect(refused).toBeGreaterThan(from);
+    expect(refused).toBeLessThan(laid);
+    expect(editor.indexOf("if (mustFit && takeBackResize(stale.id, fingerprint, message)) return;", laid)).toBeGreaterThan(laid);
+  });
+
+  it("is checked before a tool call hollows anything", () => {
+    const from = editor.indexOf('if (command.action === "hollow_object")');
+    const hollowed = editor.indexOf("const rebuildEntry = shellRebuildEntry(body);", from);
+    for (const check of ['mcpCheckEnum(params.insertKnob, SHELL_INSERT_KNOB_KINDS, "insertKnob")', "needs dividerInsert: true", "insertFront needs a drawer without dividers", "insertFront needs a body hollowed with one upright side open"]) {
+      const at = editor.indexOf(check, from);
+      expect(at, check).toBeGreaterThan(from);
+      expect(at, check).toBeLessThan(hollowed);
+    }
+  });
+
+  it("says why in the person's language", async () => {
+    for (const language of ["de", "uk", "fr"] as const) {
+      await ensureLanguageLoaded(language);
+      setLanguage(language);
+      expect(localizedError(RAILS_NEED_SIDE_MESSAGE)).toBe(t("shell.errorRailsNeedSide"));
+      expect(localizedError(RAILS_NO_ROOM_MESSAGE)).toBe(t("shell.errorRailsNoRoom"));
+      expect(localizedError(RAILS_FAILED_MESSAGE)).toBe(t("shell.errorRailsFailed"));
+    }
+  });
+
+  it("measures the mouth of a turned box at the side that opens", () => {
+    expect(shellDrawerMouth(["front"], 96, 18)).toBe(96);
+    expect(shellDrawerMouth(["top", "front"], 96, 18, 90)).toBe(18);
+    expect(shellDrawerMouth(["left"], 96, 18, 180)).toBe(18);
+    expect(shellDrawerMouth(["left"], 96, 18, -90)).toBe(96);
+    expect(shellDrawerMouth(["left"], 96, 18, 45)).toBe(96);
+    expect(shellDrawerMouth(["front"], 96, 18, Number.NaN)).toBe(96);
+  });
+});
