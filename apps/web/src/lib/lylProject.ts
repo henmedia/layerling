@@ -3345,7 +3345,8 @@ function validateFeatureGraph(features: unknown, activeObjectIds: Set<string>) {
   }
 }
 
-async function validateDocumentAndAssets(raw: unknown, files: ArchiveFiles) {
+/** With `listed` (lylPackageFitsItsDirectory) the files themselves are not at hand, only how long each one is. */
+async function validateDocumentAndAssets(raw: unknown, files: ArchiveFiles, listed: ReadonlyMap<string, number> | null = null) {
   const document = objectRecord(raw, "project.json") as unknown as LylProjectDocumentV1;
   if (!knownSchema(document.schema)) throw new Error("This file is not a layerling project");
   if (!Number.isInteger(document.formatVersion)) throw new Error("layerling formatVersion is missing");
@@ -3380,16 +3381,17 @@ async function validateDocumentAndAssets(raw: unknown, files: ArchiveFiles) {
     if (!safeArchivePath(asset.path) || assetPaths.has(asset.path)) throw new Error(`Asset '${id}' has an unsafe or duplicate path`);
     assetPaths.add(asset.path);
     const bytes = files[asset.path];
-    if (!(bytes instanceof Uint8Array)) throw new Error(`Missing asset '${asset.path}'`);
-    if (typeof asset.byteLength !== "number" || bytes.byteLength !== asset.byteLength) throw new Error(`Asset '${asset.path}' has an invalid size`);
+    const length = listed ? listed.get(asset.path) : bytes instanceof Uint8Array ? bytes.byteLength : undefined;
+    if (length === undefined) throw new Error(`Missing asset '${asset.path}'`);
+    if (typeof asset.byteLength !== "number" || length !== asset.byteLength) throw new Error(`Asset '${asset.path}' has an invalid size`);
     assetById.set(id, asset);
     checkedAssets.push({ asset, bytes });
   }
-  const assetHashes = checkedAssets.length > 0 ? await Promise.all(checkedAssets.map(({ bytes }) => sha256Hex(bytes))) : [];
+  const assetHashes = checkedAssets.length > 0 && !listed ? await Promise.all(checkedAssets.map(({ bytes }) => sha256Hex(bytes))) : [];
   for (let index = 0; index < checkedAssets.length; index += 1) {
     const { asset, bytes } = checkedAssets[index];
     const id = asset.id;
-    if (assetHashes[index] !== asset.sha256) throw new Error(`Asset '${asset.path}' failed its integrity check`);
+    if (!listed && assetHashes[index] !== asset.sha256) throw new Error(`Asset '${asset.path}' failed its integrity check`);
     if (asset.kind === "source" && !["stl", "obj", "svg", "step", "3mf"].includes(asset.sourceFormat ?? "")) {
       throw new Error(`Source asset '${id}' has an unknown source format`);
     }
@@ -3399,6 +3401,7 @@ async function validateDocumentAndAssets(raw: unknown, files: ArchiveFiles) {
     // An attachment's bytes are checked again here, whatever the package says about them: its type has to
     // be one that may be attached and its content has to be what that type is (see projectAttachments.ts).
     if (asset.kind === "attachment") {
+      if (listed) throw new Error(`Attachment asset '${id}' is checked by its content`);
       const type = attachmentTypeForMediaType(asset.mediaType);
       if (!type) throw new Error(`Attachment asset '${id}' has a file type that cannot be attached`);
       if (bytes.byteLength > type.maxBytes) throw new Error(`Attachment asset '${id}' is larger than ${type.maxBytes / (1024 * 1024)} MB`);
@@ -4209,6 +4212,41 @@ export async function inspectLylProjectPackage(input: ArrayBuffer | Uint8Array, 
     modifiedAt: Date.parse(validated.document.metadata.modifiedAt),
     formatVersion: validated.document.formatVersion,
   };
+}
+
+/**
+ * Whether a package is sound as far as its directory and its project.json tell: every file lies where the directory says
+ * and is as long as the document says, and the document passes the checks each design gets. Nothing but project.json is
+ * unpacked, so a package of many megabytes takes no longer than a small one; what is wrong inside another file shows only
+ * in a checksum of the whole package, which the caller has. False says that the package has to be read to tell.
+ */
+export async function lylPackageFitsItsDirectory(bytes: Uint8Array): Promise<boolean> {
+  try {
+    const { sizes } = inspectZipBeforeExpansion(bytes);
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    let eocd = bytes.byteLength - 22;
+    while (eocd >= 0 && view.getUint32(eocd, true) !== 0x06054b50) eocd -= 1;
+    let offset = view.getUint32(eocd + 16, true);
+    let project: Uint8Array | null = null;
+    for (let left = view.getUint16(eocd + 10, true); left > 0; left -= 1) {
+      const method = view.getUint16(offset + 10, true);
+      const packed = view.getUint32(offset + 20, true);
+      const expanded = view.getUint32(offset + 24, true);
+      const nameLength = view.getUint16(offset + 28, true);
+      const local = view.getUint32(offset + 42, true);
+      const name = strFromU8(bytes.subarray(offset + 46, offset + 46 + nameLength));
+      offset += 46 + nameLength + view.getUint16(offset + 30, true) + view.getUint16(offset + 32, true);
+      if (local + 30 > bytes.byteLength || view.getUint32(local, true) !== 0x04034b50) return false;
+      const start = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true);
+      if (start + packed > bytes.byteLength || (method === 0 && packed !== expanded)) return false;
+      if (name === "project.json") project = method === 0 ? bytes.subarray(start, start + packed) : inflateBounded(bytes.subarray(start, start + packed), expanded, name);
+    }
+    if (!project) return false;
+    await validateDocumentAndAssets(parseJsonBytes(project), Object.create(null), sizes);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /**

@@ -1,4 +1,5 @@
 import { createLocalId } from "@/lib/localIds";
+import { crc32 } from "@/lib/crc32";
 import { CUSTOM_SHAPE_FOLDER_DEPTH, FOLDER_PATH_SEPARATOR, folderAncestry, folderDescendantIds } from "@/lib/customShapeFolders";
 import { storeFolderNameProblem } from "@/lib/storeFolderName";
 import { backupEntryNames, CUSTOM_SHAPES_BACKUP_FOLDER, CUSTOM_SHAPES_MANIFEST, type BackupEntry } from "@/lib/projectBackupNames";
@@ -46,6 +47,8 @@ const CHANGE_CHANNEL = "layerling-my-shapes";
 export const MY_SHAPE_NAME_MAX = 80;
 /** Maximum Date timestamp ECMAScript accepts without throwing RangeError in toISOString(). */
 const MAX_VALID_TIMESTAMP = 8.64e15;
+/** Up to this size a package of a backup is unpacked to check it, in a few milliseconds. */
+const READ_WHOLE_PACKAGE_BYTES = 100 * 1024;
 const PNG_THUMBNAIL_PREFIX = "data:image/png;base64,";
 /** Covers up to the app's 5 MB raw PNG thumbnail cap (6,990,530 base64 data-URL chars). */
 const MAX_MY_SHAPE_THUMBNAIL_LENGTH = 7_000_000;
@@ -510,13 +513,16 @@ export async function restoreCustomShapesFromBackup(bytes: Uint8Array): Promise<
         skipped += 1;
         continue;
       }
-      // Read before a folder is made for it or anything is stored: what is no design never gets into the library. One saved by
-      // a newer layerling does, as before: it says so when it is inserted, and opens after the update.
+      // Checked before a folder is made for it or anything is stored: what is no design never gets into the library. One saved
+      // by a newer layerling does, as before: it says so when it is inserted, and opens after the update.
       try {
         // A design written as plain JSON (a .lyl made by hand or by a program) opens and inserts as well; the look at the package
-        // is the server's, which takes packages only.
+        // is the server's, which takes packages only. A large package that arrives as the backup took it in (its checksum) and
+        // whose files are all there is not unpacked: 200 shapes with an imported mesh each took half a minute. Any other is.
         if (startsAsJson(entry.bytes)) await lyl?.importLylProject(entry.bytes);
-        else await lyl?.inspectLylProjectPackage(entry.bytes, { bounded: true });
+        else if (lyl && !(entry.bytes.byteLength > READ_WHOLE_PACKAGE_BYTES && crc32(entry.bytes) === entry.checksum && await lyl.lylPackageFitsItsDirectory(entry.bytes))) {
+          await lyl.inspectLylProjectPackage(entry.bytes, { bounded: true });
+        }
       } catch (error) {
         if (!needsNewerLayerling(error)) {
           unreadable.push(record.name);

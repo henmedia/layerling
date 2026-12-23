@@ -4,6 +4,8 @@ export type BoundedZipEntry = {
   name: string;
   originalSize: number;
   size: number;
+  /** The checksum of its content the directory gives. */
+  crc32: number;
 };
 
 export type BoundedUnzipOptions = {
@@ -109,6 +111,7 @@ export function unzipBoundedEntries(bytes: Uint8Array, options: BoundedUnzipOpti
     }
     const flags = view.getUint16(offset + 8, true);
     const method = view.getUint16(offset + 10, true);
+    const checksum = view.getUint32(offset + 16, true);
     let packed = view.getUint32(offset + 20, true);
     let expanded = view.getUint32(offset + 24, true);
     const nameLength = view.getUint16(offset + 28, true);
@@ -138,7 +141,7 @@ export function unzipBoundedEntries(bytes: Uint8Array, options: BoundedUnzipOpti
     }
     offset = end;
 
-    if (options.filter && !options.filter({ name, originalSize: expanded, size: packed })) continue;
+    if (options.filter && !options.filter({ name, originalSize: expanded, size: packed, crc32: checksum })) continue;
     if (flags & 1) throw new Error("Encrypted ZIP archives are not supported");
 
     claimedTotal += expanded;
