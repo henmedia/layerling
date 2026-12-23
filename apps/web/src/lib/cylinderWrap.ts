@@ -103,13 +103,19 @@ export function meshWrapBounds(mesh: CylinderWrapInput): CylinderWrapBounds | nu
   let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
   for (const face of mesh.faces) {
     for (const index of face) {
-      const [x, y, z] = mesh.vertices[index];
+      const point = mesh.vertices[index];
+      if (!point) return null;
+      const [x, y, z] = point;
       minX = Math.min(minX, x); maxX = Math.max(maxX, x);
       minY = Math.min(minY, y); maxY = Math.max(maxY, y);
       minZ = Math.min(minZ, z); maxZ = Math.max(maxZ, z);
     }
   }
-  return Number.isFinite(minX) ? { minX, maxX, minY, maxY, minZ, maxZ } : null;
+  return Number.isFinite(minX) && Number.isFinite(maxX)
+    && Number.isFinite(minY) && Number.isFinite(maxY)
+    && Number.isFinite(minZ) && Number.isFinite(maxZ)
+    ? { minX, maxX, minY, maxY, minZ, maxZ }
+    : null;
 }
 
 /** The box around several boxes. */

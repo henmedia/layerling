@@ -1,6 +1,6 @@
 import Module, { type ManifoldToplevel } from "manifold-3d";
 import { beforeAll, describe, expect, it } from "vitest";
-import { wrapMeshAroundCylinder, type CylinderWrapInput } from "@/lib/cylinderWrap";
+import { meshWrapBounds, wrapMeshAroundCylinder, type CylinderWrapInput } from "@/lib/cylinderWrap";
 import { positionsWithoutFlatShells, solidWrapBender } from "@/lib/cylinderWrapSolid";
 
 let runtime: ManifoldToplevel;
@@ -235,4 +235,13 @@ describe("Audit gp33-02: cylinderWrap & cylinderWrapSolid", () => {
     parts.forEach((p) => p.delete());
     out.delete();
   }, 30_000);
+
+  it("rejects meshes with non-finite Y or Z coordinates in meshWrapBounds instead of producing NaN output", () => {
+    const nanY: CylinderWrapInput = { vertices: [[0, Number.NaN, 0], [10, 0, 0], [0, 0, 10]], faces: [[0, 1, 2]] };
+    const infZ: CylinderWrapInput = { vertices: [[0, 0, Infinity], [10, 0, 0], [0, 10, 0]], faces: [[0, 1, 2]] };
+    expect(meshWrapBounds(nanY)).toBeNull();
+    expect(meshWrapBounds(infZ)).toBeNull();
+    expect(wrapMeshAroundCylinder(nanY, { diameter: 40 })).toEqual({ error: "empty" });
+    expect(wrapMeshAroundCylinder(infZ, { diameter: 40 })).toEqual({ error: "empty" });
+  });
 });
