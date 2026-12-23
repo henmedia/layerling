@@ -71,7 +71,8 @@ describe("Audit gp33-22: what a backup says of the custom shapes", () => {
     const result = await restoreCustomShapesFromBackup(packBackup(entries));
     expect(result.unreadable[0]).toBe("BadName");
     expect(result.unreadable[1]).toMatch(/^\S/);
-  });
+    // The first here to load the reader of designs, which takes seconds on a busy machine.
+  }, 30_000);
 
   it("a shape whose picture is no PNG comes back from its own backup", async () => {
     const stores = installMyShapesDb();
