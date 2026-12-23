@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type { AppThemePreference } from "@/lib/appTheme";
 import { readStartView, START_VIEW_CHANGED_EVENT, START_VIEW_STORAGE_KEY, writeStartView } from "@/lib/designView";
 import { setDetail } from "@/lib/detailLevel";
+import { editorStageActive } from "@/lib/editorKeyTargets";
 import {
   EDITOR_VIEW_PREFERENCE_EVENT,
   MOVE_DIMENSIONS_ENABLED_STORAGE_KEY,
@@ -80,6 +81,8 @@ export function SketchSettings({ workspace, snap, themePreference, onThemePrefer
   useEffect(() => {
     if (!open) return;
     const holdKeys = (event: KeyboardEvent) => {
+      // Left open in the sketch, they hold nothing on the start page in front of it.
+      if (!editorStageActive()) return;
       event.stopPropagation();
       if (event.isComposing || event.keyCode === 229) return;
       if (event.key !== "Escape" || event.defaultPrevented) return;

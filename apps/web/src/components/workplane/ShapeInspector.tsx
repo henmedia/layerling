@@ -4,7 +4,7 @@ import { SOLID_COLORS } from "@/lib/solidColors";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import { displayY, displayYTurn, insideZ, insideZTurn } from "@/lib/displayAxes";
 import { capturePointer } from "@/lib/pointerCapture";
-import { modalHoldsKeys } from "@/lib/editorKeyTargets";
+import { editorKeysHeld } from "@/lib/editorKeyTargets";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { SnapGridMenuItems } from "@/components/workplane/SnapGridMenu";
@@ -12864,7 +12864,7 @@ function EnergyChainTipText({ text }: { text: string }) {
       setOpenKey(null);
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.isComposing || event.keyCode === 229 || event.defaultPrevented || escapeWasHandled(event) || modalHoldsKeys()) return;
+      if (event.key !== "Escape" || event.isComposing || event.keyCode === 229 || event.defaultPrevented || escapeWasHandled(event) || editorKeysHeld()) return;
       event.preventDefault();
       markEscapeHandled(event);
       setOpenKey(null);
@@ -15788,7 +15788,7 @@ export function SnapGridControl({
   useEffect(() => {
     if (!snapOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.isComposing || event.keyCode === 229 || event.defaultPrevented || escapeWasHandled(event) || modalHoldsKeys()) return;
+      if (event.key !== "Escape" || event.isComposing || event.keyCode === 229 || event.defaultPrevented || escapeWasHandled(event) || editorKeysHeld()) return;
       event.preventDefault();
       markEscapeHandled(event);
       onSnapOpenChange(false);

@@ -76,7 +76,10 @@ export function editorStageActive() {
   return !stage || stage.classList.contains("active");
 }
 
-/** The editor's keys are not its own now: a dialog holds them, or the start page is in front of the editor. */
+/**
+ * The editor's keys are not its own now: a dialog holds them, or the start page is in front of the editor. Its menus and
+ * panels that listen on the page ask it too: one left open there would take the start page's Escape.
+ */
 export function editorKeysHeld() {
   return modalHoldsKeys() || !editorStageActive();
 }

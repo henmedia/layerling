@@ -19,7 +19,7 @@ import {
   type FavoriteTools,
 } from "@/lib/favoriteTools";
 import { t } from "@/lib/i18n";
-import { modalHoldsKeys } from "@/lib/editorKeyTargets";
+import { editorKeysHeld } from "@/lib/editorKeyTargets";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { moveMenuFocus } from "@/lib/menuKeys";
 import { capturePointer } from "@/lib/pointerCapture";
@@ -471,7 +471,7 @@ export function FavoriteContextMenu({ menu, favorites, onClose }: { menu: Favori
     };
     // Ahead of the editor (capture), which would otherwise take the selection away with the same key (Antigravity, round 21).
     const closeOnKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.isComposing || escapeWasHandled(event) || modalHoldsKeys()) return;
+      if (event.key !== "Escape" || event.isComposing || escapeWasHandled(event) || editorKeysHeld()) return;
       event.preventDefault();
       markEscapeHandled(event);
       if (before?.isConnected && ref.current?.contains(document.activeElement)) before.focus({ preventScroll: true });
