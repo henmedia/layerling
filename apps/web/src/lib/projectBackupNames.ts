@@ -78,13 +78,18 @@ export function backupEntryNames(projectNames: string[], fallback = "design") {
 }
 
 /** One part of a path in the ZIP: a name made safe, as a design's name is. */
-export function safeSegment(name: string, fallback: string) {
-  return name
-    .replace(/[\\/:*?"<>|\u0000-\u001f]/g, "-")
-    .replace(/\s+/g, " ")
+export function safeSegment(name: string, fallback: string, kind: "design" | "folder" = "design") {
+  const safe = name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, "-");
+  // Sibling folders can differ only in spacing. Collapsing it merges them on restore.
+  return (kind === "folder" ? safe : safe.replace(/\s+/g, " "))
     .trim()
     .replace(/^\.+/, "")
     .slice(0, 120) || fallback;
+}
+
+function backupFolderPath(folder: readonly string[], fallback: string) {
+  const parts = folder.map((part) => safeSegment(part, fallback, "folder"));
+  return [DESIGN_FOLDERS_BACKUP_ROOT, ...parts].join("/") + "/";
 }
 
 /**
@@ -96,7 +101,7 @@ export function backupEntryPaths(designs: ReadonlyArray<{ name: string; folder: 
   const used = new Set<string>();
   const nextNumber = new Map<string, number>();
   return designs.map((design) => {
-    const directory = design.folder.length ? `${[DESIGN_FOLDERS_BACKUP_ROOT, ...design.folder.map((part) => safeSegment(part, folderFallback))].join("/")}/` : "";
+    const directory = design.folder.length ? backupFolderPath(design.folder, folderFallback) : "";
     const base = safeSegment(design.name, fallback);
     let path = `${directory}${base}.lyl`;
     let key = path.toLowerCase();
@@ -121,7 +126,7 @@ export function backupEntryPaths(designs: ReadonlyArray<{ name: string; folder: 
  * folder under `Folders/`, so a restore brings it back too.
  */
 export function backupFolderPaths(folders: ReadonlyArray<readonly string[]>, folderFallback = "folder") {
-  return folders.map((folder) => `${[DESIGN_FOLDERS_BACKUP_ROOT, ...folder.map((part) => safeSegment(part, folderFallback))].join("/")}/`);
+  return folders.map((folder) => backupFolderPath(folder, folderFallback));
 }
 
 /** A design's file name and the folders it was in, from its path in the ZIP. */
