@@ -81,6 +81,7 @@ import { closedPathAt, closedPathRegions, cubicPoint, curveControls, isInsideEdg
 import { capturePointer } from "@/lib/pointerCapture";
 import { createNavlibSketchModel } from "@/lib/navlibSketch";
 import { onSpaceMouseDriverCommand, registerSpaceMouseDriverView, spaceMouseDriverMotion, startSpaceMouseDriver } from "@/lib/spaceMouseConnection";
+import { noteSpaceMouseViewCamera, useSpaceMouseReportRecording } from "@/lib/spaceMouseReport";
 import { useMiddleClick } from "@/lib/middleClick";
 import { sketchBoardSize, sketchFarthestReach, sketchMinZoom, sketchPointerReach } from "@/lib/sketchBoard";
 import { arcPreviewPoints, arcThroughThreePoints, type SketchArcEnd } from "@/lib/sketchArc";
@@ -2768,6 +2769,20 @@ export function SketchWorkspace({
       },
     }));
   }, [stopViewSlide]);
+
+  // The 3D mouse report (#2257) measures the sheet here, frame by frame, as the 3D view's camera there.
+  const reportRecording = useSpaceMouseReportRecording();
+  useEffect(() => {
+    if (!reportRecording) return;
+    let frame = 0;
+    const sample = () => {
+      const { pan: at, zoom: scale } = viewRef.current;
+      noteSpaceMouseViewCamera({ x: 0, y: 0, z: 0, w: 1 }, { x: at.x, y: 0, z: at.z }, scale, "sketch");
+      frame = window.requestAnimationFrame(sample);
+    };
+    frame = window.requestAnimationFrame(sample);
+    return () => window.cancelAnimationFrame(frame);
+  }, [reportRecording]);
 
   // On the plate the 3D mouse's Fit and Home view commands do what F and Home do.
   useEffect(() => onSpaceMouseDriverCommand((id) => {

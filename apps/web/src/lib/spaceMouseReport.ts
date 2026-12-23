@@ -36,6 +36,9 @@ export type SpaceMouseDriverFrame = {
   applied: SpaceMouseStep;
 };
 
+/** What a sample was measured on: the 3D view's camera or the sketch's sheet. */
+export type SpaceMouseReportView = "3d" | "sketch";
+
 type Recording = {
   started: number;
   until: number;
@@ -43,9 +46,12 @@ type Recording = {
   callsDropped: number;
   frames: SpaceMouseDriverFrame[];
   framesDropped: number;
-  /** The 3D view's camera, once per drawn frame: time, milliseconds since the frame before, its turn and its move since then. */
-  samples: Array<[number, number, number, number]>;
-  last: { t: number; quaternion: [number, number, number, number]; position: [number, number, number] } | null;
+  /**
+   * The 3D view's camera, or the sketch's sheet, once per drawn frame: time, milliseconds since the frame before, its turn
+   * and its move since then, and where the flat view or the sheet zoomed, how many times larger it shows.
+   */
+  samples: Array<[number, number, number, number, number?]>;
+  last: { t: number; view: SpaceMouseReportView; quaternion: [number, number, number, number]; position: [number, number, number]; zoom: number } | null;
   /** Reads the set-up as it is, and what it was when the recording started. */
   readSetup: SpaceMouseSetupReader | null;
   setupAtStart: Promise<SpaceMouseSetup | null>;
@@ -69,6 +75,8 @@ export type SpaceMouseReportSummary = {
   moveMmPerSecond: number;
   fastestTurnDegPerSecond: number;
   fastestMoveMmPerSecond: number;
+  /** How many times larger or smaller the flat view or the sketch's sheet got per second of moving; 1 without a zoom. */
+  zoomPerSecond: number;
   /** Steps 3DxWare sent, and how many of them it read the page's camera first. */
   driverFrames: number;
   driverFramesReadFirst: number;
@@ -187,17 +195,29 @@ export function noteSpaceMouseDriverFrame(frame: Omit<SpaceMouseDriverFrame, "t"
   });
 }
 
-/** The 3D view's camera as one frame drew it: its turn (x, y, z, w) and place in millimetres. */
-export function noteSpaceMouseViewCamera(quaternion: { x: number; y: number; z: number; w: number }, position: { x: number; y: number; z: number }) {
+/**
+ * The 3D view's camera as one frame drew it: its turn (x, y, z, w), its place in millimetres and its zoom, which only the
+ * flat view changes (the other one moves the camera closer). In a sketch the sheet's middle and zoom.
+ */
+export function noteSpaceMouseViewCamera(
+  quaternion: { x: number; y: number; z: number; w: number },
+  position: { x: number; y: number; z: number },
+  zoom = 1,
+  view: SpaceMouseReportView = "3d",
+) {
   if (!recording) return;
   const q: [number, number, number, number] = [quaternion.x, quaternion.y, quaternion.z, quaternion.w];
   const p: [number, number, number] = [position.x, position.y, position.z];
   const t = now() - recording.started;
-  if (recording.last) {
+  // From the 3D view to a sketch and back is no movement.
+  if (recording.last?.view === view) {
     const { last } = recording;
-    recording.samples.push([round(t, 1), round(t - last.t, 2), round(turnBetween(last.quaternion, q), 4), round(Math.hypot(p[0] - last.position[0], p[1] - last.position[1], p[2] - last.position[2]), 4)]);
+    const zoomed = zoom > 0 && last.zoom > 0 ? round(zoom / last.zoom, 5) : 1;
+    const sample: Recording["samples"][number] = [round(t, 1), round(t - last.t, 2), round(turnBetween(last.quaternion, q), 4), round(Math.hypot(p[0] - last.position[0], p[1] - last.position[1], p[2] - last.position[2]), 4)];
+    if (zoomed !== 1) sample[4] = zoomed;
+    recording.samples.push(sample);
   }
-  recording.last = { t, quaternion: q, position: p };
+  recording.last = { t, view, quaternion: q, position: p, zoom };
 }
 
 /** The angle between two turns, in degrees. */
@@ -212,9 +232,12 @@ export function summarizeSpaceMouseRecording(data: SpaceMouseRecordingData, seco
   let move = 0;
   let fastestTurn = 0;
   let fastestMove = 0;
-  for (const [, gapMs, deg, mm] of data.samples) {
+  let zoom = 0;
+  for (const [, gapMs, deg, mm, zoomed = 1] of data.samples) {
     const gap = gapMs / 1000;
-    if (!(gap > 0) || (deg < 1e-4 && mm < 1e-4)) continue;
+    const larger = Math.abs(Math.log(zoomed));
+    if (!(gap > 0) || (deg < 1e-4 && mm < 1e-4 && larger < 1e-4)) continue;
+    zoom += larger;
     movingSeconds += gap;
     turn += deg;
     move += mm;
@@ -229,6 +252,7 @@ export function summarizeSpaceMouseRecording(data: SpaceMouseRecordingData, seco
     moveMmPerSecond: movingSeconds > 0 ? round(move / movingSeconds, 2) : 0,
     fastestTurnDegPerSecond: round(fastestTurn, 2),
     fastestMoveMmPerSecond: round(fastestMove, 2),
+    zoomPerSecond: movingSeconds > 0 ? round(Math.exp(zoom / movingSeconds), 3) : 1,
     driverFrames: data.frames.length,
     driverFramesReadFirst: data.frames.filter((frame) => frame.readFirst).length,
   };
@@ -278,6 +302,18 @@ export function useSpaceMouseReport(): SpaceMouseReportState {
     },
     () => state,
     () => state,
+  );
+}
+
+/** Whether a recording runs, for a view that measures itself while it does: drawn anew at its start and end only. */
+export function useSpaceMouseReportRecording(): boolean {
+  return useSyncExternalStore(
+    (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    () => state.recording,
+    () => false,
   );
 }
 
