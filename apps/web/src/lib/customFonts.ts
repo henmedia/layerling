@@ -201,8 +201,9 @@ export function normalizeGlyphContours(contours: Contour[], runtime?: ManifoldTo
     const total = Math.abs(sampled.reduce((sum, entry, index) => (apart[index] ? sum : sum + entry.area), 0))
       + sampled.reduce((sum, entry, index) => (apart[index] ? sum + Math.abs(entry.area) : sum), 0);
     const polygons = sampled.map((entry) => entry.points.map((point) => [point.x, point.y] as [number, number]));
-    const section = new runtime.CrossSection(polygons, "NonZero");
+    let section: InstanceType<ManifoldToplevel["CrossSection"]> | null = null;
     try {
+      section = new runtime.CrossSection(polygons, "NonZero");
       const filled = section.area();
       if (Math.abs(filled - total) > Math.max(1e-6, total * 1e-4)) {
         // The merged outline: manifold gives outers counter-clockwise and holes clockwise, the typeface
@@ -236,8 +237,10 @@ export function normalizeGlyphContours(contours: Contour[], runtime?: ManifoldTo
           return { start: ordered[0], segments: ordered.slice(1).map((point) => ({ type: "L" as const, x: point.x, y: point.y })) };
         });
       }
+    } catch {
+      // Extreme coordinates from malformed glyphs can overflow Clipper inside CrossSection; fall back to nesting orientation.
     } finally {
-      section.delete();
+      section?.delete();
     }
   }
   return orientedByNesting(sampled).map((entry) => entry.contour);
