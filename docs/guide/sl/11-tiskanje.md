@@ -76,7 +76,7 @@ Rebro je mrežno telo: če ga želiš spremeniti, ga izbriši in ustvari znova. 
 
 Vsak tiskalnik natisne luknje malo manjše in zatiče malo debelejše, kot so narisani, vsak za svojo mero. Zračnost, ki jo potrebujeta dva natisnjena dela, je zato sprva ugibanje. Raje jo enkrat izmeri: v nastavitvah pod {{ui:workspace.workplane}} gumb {{ui:workspace.fitTestMake}} položi preizkus ujemanja na ploščo. To je ploščica 60 × 20 × 4 mm s sedmimi luknjami za en zatič 5 mm, vsaka narisana kot 5 mm in dvakrat 0,05, 0,10, 0,15, 0,20, 0,25, 0,30 ali 0,40 mm, ob njej pa je izbočena vrednost, in še sam zatič 5 mm, ki stoji ob ploščici in ima zgoraj majhno posnetje. Sestavljen je iz navadnih oblik, zato se natisne skupaj z ostalim na plošči, brez podpor.
 
-Na tiskalniku, katerega podlaga se premika naprej in nazaj, se visok tanek zatič lahko zamaje, odlepi ali na dnu natisne valovito, z robom ali brez. Pred izdelavo preizkusa ujemanja označite {{ui:workspace.fitTestBase}}: zatič potem stoji na majhni 10-milimetrski plošči, ki se drži podlage. Stene ležišča se ne dotika, stoji na majhnem izboklini na njegovem dnu; po tisku ga zazibajte naprej in nazaj in se odlomi.
+Na tiskalniku, katerega podlaga se premika naprej in nazaj, se visok tanek zatič lahko zamaje, odlepi ali na dnu natisne valovito, z robom ali brez. Pred izdelavo preizkusa ujemanja označi {{ui:workspace.fitTestBase}}: zatič potem stoji na majhni 10-milimetrski plošči, ki se drži podlage. Stene ležišča se ne dotika, stoji na majhnem izboklini na njegovem dnu; po tisku ga zazibaj naprej in nazaj in se odlomi.
 
 Natisni ga, kot leži, nato potiskaj zatič s posnetim koncem naprej v luknje, od najožje naprej. **Najožja luknja, v kateri se zatič še vrti,** pove zračnost tvojega tiskalnika. Vpiši njeno številko pod {{ui:workspace.printerPlay}} ali jo klikni med vrednostmi pod poljem. Zračnost velja na stran, v milimetrih, in brskalnik jo hrani za vse projekte; prazno polje pomeni, da ni izmerjena.
 Z več tiskalniki najprej pod {{ui:workspace.printer}} izberi tistega, na katerem tiskaš: vsak tiskalnik ima svojo zračnost, nove uporabe pa začnejo z zračnostjo tiskalnika, ki je nastavljen za model. Tiskalnik brez svoje zračnosti uporabi zračnost, nastavljeno, ko ni bil izbran noben tiskalnik.
@@ -85,20 +85,20 @@ Od takrat nove uporabe začnejo z zračnostjo namesto z vgrajeno vrednostjo: {{u
 
 ## Preverjanje mer na papirju
 
-Del, ki se mora nečemu prilegati - ventilatorju, tiskanemu vezju, razporedu lukenj -, hitro preverite na papirju pred 3D-tiskom. List papirja vzame nekaj sekund; poskusni tisk stane čas in filament, in če mera ni prava, ga je treba ponoviti.
+Del, ki se mora nečemu prilegati - ventilatorju, tiskanemu vezju, razporedu lukenj -, hitro preveriš na papirju pred 3D-tiskom. List papirja vzame nekaj sekund; poskusni tisk stane čas in filament, in če mera ni prava, ga je treba ponoviti.
 
-1. Izberite del, kliknite {{ui:editor.export}} in izberite format **2D**, nato PDF.
-2. Pod {{ui:export.drawing.paper}} izberite papir v tiskalniku, A4, A3, US Letter ali US Tabloid. Večja risba se razdeli na več strani.
-3. Tiskajte pri 100 % ali v »dejanski velikosti«, nikoli »prilagodi strani«.
-4. Z ravnilom izmerite eno skupno mero na listu. Če se ujema s številko ob njej, je izpis v merilu: nanj položite pravi del.
+1. Izberi del, klikni {{ui:editor.export}} in izberi format **2D**, nato PDF.
+2. Pod {{ui:export.drawing.paper}} izberi papir v tiskalniku, A4, A3, US Letter ali US Tabloid. Večja risba se razdeli na več strani.
+3. Tiskaj pri 100 % ali v »dejanski velikosti«, nikoli »prilagodi strani«.
+4. Z ravnilom izmeri eno skupno mero na listu. Če se ujema s številko ob njej, je izpis v merilu: nanj položi pravi del.
 
-Papir ne pokaže odstopanj vašega 3D-tiskalnika: plastika se malo skrči, luknje pa so tesnejše. To pokaže preizkus prileganja zgoraj. Več o risbi v poglavju [Datoteke, shranjevanje in deljenje](chapter:datoteke-in-shranjevanje).
+Papir ne pokaže odstopanj tvojega 3D-tiskalnika: plastika se malo skrči, luknje pa so tesnejše. To pokaže preizkus prileganja zgoraj. Več o risbi v poglavju [Datoteke, shranjevanje in deljenje](chapter:datoteke-in-shranjevanje).
 
 ## Preverjanje tiska
 
 {{ui:editor.tool.printCheck}} ob {{ui:editor.tool.clearance}} v skupini {{ui:editor.group.print}} pregleda izbrane predmete ali vse vidne, če ni nič izbrano, in v enem oknu pove, kaj bi šlo pri tiskanju narobe. Vsaka od petih vrstic je zelena, če ni našla ničesar, in oranžna s tem, kaj in kje, če je:
 
-- **{{ui:printCheck.thin.title}}**: mesta, tanjša od dveh linij šobe - 0,8 mm pri šobi 0,4 mm. Slicer tako steno izpusti ali jo natisne kot eno šibko linijo. Na vrhu okna pri {{ui:printCheck.nozzle}} izberite svojo šobo (0,2 do 0,8 z enim klikom, katero koli drugo v polju). Tanka mesta se na telesih pobarvajo rdeče s svetlo mrežo, vrstica pa navede najtanjše mesto in koliko površine je pretanke. Mesta pod 1 mm² in ostri robovi, na primer rob klina, se ne štejejo.
+- **{{ui:printCheck.thin.title}}**: mesta, tanjša od dveh linij šobe - 0,8 mm pri šobi 0,4 mm. Slicer tako steno izpusti ali jo natisne kot eno šibko linijo. Na vrhu okna pri {{ui:printCheck.nozzle}} izberi svojo šobo (0,2 do 0,8 z enim klikom, katero koli drugo v polju). Tanka mesta se na telesih pobarvajo rdeče s svetlo mrežo, vrstica pa navede najtanjše mesto in koliko površine je pretanke. Mesta pod 1 mm² in ostri robovi, na primer rob klina, se ne štejejo.
 - **{{ui:printCheck.floating.title}}**: telo ali ločen del telesa, ki se ne dotika ne plošče ne drugega dela (do 0,05 mm natančno). Tiskal bi se v zraku. Del, ki leži na stoječem delu, je v redu.
 - **{{ui:printCheck.contact.title}}**: del na plošči, katerega prva plast je za njegovo višino zelo majhna, na primer krogla ali stožec na konici. Med tiskanjem se lahko odlepi. Opozorilo se pokaže pod 0,5 mm² naležne površine, izmerjene 0,1 mm nad ploščo, na vsak milimeter višine: krogla je vedno pod tem, kocka z 10 mm ima 10.
 - **{{ui:printCheck.overhang.title}}**: iste številke kot pri **Pokaži previse**, s kotom, ki je nastavljen tam.
@@ -106,7 +106,7 @@ Papir ne pokaže odstopanj vašega 3D-tiskalnika: plastika se malo skrči, luknj
 
 ![Pladenj, katerega desna stena je debela le 0,6 mm: Preveri tisk jo pobarva rdeče in jo navede v oknu.](shot:print-check)
 
-{{ui:printCheck.show}} v vrstici pripelje kamero tja; izbere lebdeče dele, dele z majhnim stikom in odprte mreže, pri previsih pa vklopi **Pokaži previse** in ga ob zaprtju okna spet izklopi (ročno vklopljen ostane vklopljen). Telesa, ki se prekrivajo, se preverijo združena, kot jih združi slicer. Če model spremenite, medtem ko je okno odprto, se pokaže {{ui:printCheck.stale}}; kliknite to ali {{ui:printCheck.checkAgain}}. [[Esc]] zapre okno. Na modelu se nič ne spremeni. UI naredi isto preverjanje z `layerling_check_print`. Okno samo preverja, nič ne natisne ali shrani: za tisk model izvozite za rezalnik z {{ui:editor.export}} v skupini {{ui:editor.group.file}}. {{ui:printCheck.openExport}} v oknu zapre preverjanje in odpre izvoz.
+{{ui:printCheck.show}} v vrstici pripelje kamero tja; izbere lebdeče dele, dele z majhnim stikom in odprte mreže, pri previsih pa vklopi **Pokaži previse** in ga ob zaprtju okna spet izklopi (ročno vklopljen ostane vklopljen). Telesa, ki se prekrivajo, se preverijo združena, kot jih združi slicer. Če model spremeniš, medtem ko je okno odprto, se pokaže {{ui:printCheck.stale}}; klikni to ali {{ui:printCheck.checkAgain}}. [[Esc]] zapre okno. Na modelu se nič ne spremeni. UI naredi isto preverjanje z `layerling_check_print`. Okno samo preverja, nič ne natisne ali shrani: za tisk model izvozi za rezalnik z {{ui:editor.export}} v skupini {{ui:editor.group.file}}. {{ui:printCheck.openExport}} v oknu zapre preverjanje in odpre izvoz.
 
 ### Analiza tiska in pogled plasti
 

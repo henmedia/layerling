@@ -144,7 +144,7 @@ Pour en savoir plus : [Apparence : flèches d'axes et lignes de bord](chapter:vi
 
 ### Les cotes ou les poignées cachent ma petite pièce. Comment les masquer ?
 
-[[Q]] masque les cotes et [[Shift+Q]] les poignées autour de la sélection ; la même touche les fait revenir. Les flèches du clavier et le glisser fonctionnent toujours, et maintenir [[V]] montre tout un instant. Pour en masquer davantage, comme la grille ou les lignes guides, utilise {{ui:detail.title}} dans la barre de vue.
+[[Q]] masque les cotes et [[Shift+Q]] les poignées autour de la sélection ; la même touche les fait revenir. Les flèches du clavier et le glisser fonctionnent toujours, et maintenir [[V]] montre tout un instant. Pour en masquer davantage, comme la grille ou les lignes guides, utilisez {{ui:detail.title}} dans la barre de vue.
 
 Pour en savoir plus : [Niveau de détail](chapter:view-and-workplane#niveau-de-detail)
 
@@ -226,7 +226,7 @@ Pour en savoir plus : [Vos dessins, votre sauvegarde](chapter:files-and-saving#v
 
 ### Quelle taille peut avoir un projet ?
 
-Il n'y a pas un seul chiffre ; cela dépend de l'endroit où le projet est conservé. Dans le navigateur, c'est le navigateur qui fixe la limite, pas layerling : Chrome et Edge laissent un site utiliser jusqu'à 60 % du disque, en général plusieurs gigaoctets pour tous tes projets ensemble. Un projet, en .lyl ou enregistré d'un seul tenant, peut faire jusqu'à 512 Mo compressé et 1 Go décompressé, et un maillage importé jusqu'à environ 3,3 millions de triangles. Avec le stockage serveur sur ton propre serveur, 512 Mo par projet aussi. Ce qui grossit un projet, c'est surtout son historique, car chaque étape garde ses maillages. La petite barre en bas, au milieu de la fenêtre, montre où en est votre design : elle se remplit du vert au rouge en passant par le jaune et l'orange ; en la survolant, vous voyez la taille de l'historique et le remplissage du stockage du navigateur, et un clic ouvre les étapes de l'historique avec leur taille.
+Il n'y a pas un seul chiffre ; cela dépend de l'endroit où le projet est conservé. Dans le navigateur, c'est le navigateur qui fixe la limite, pas layerling : Chrome et Edge laissent un site utiliser jusqu'à 60 % du disque, en général plusieurs gigaoctets pour tous vos projets ensemble. Un projet, en .lyl ou enregistré d'un seul tenant, peut faire jusqu'à 512 Mo compressé et 1 Go décompressé, et un maillage importé jusqu'à environ 3,3 millions de triangles. Avec le stockage serveur sur votre propre serveur, 512 Mo par projet aussi. Ce qui grossit un projet, c'est surtout son historique, car chaque étape garde ses maillages. La petite barre en bas, au milieu de la fenêtre, montre où en est votre design : elle se remplit du vert au rouge en passant par le jaune et l'orange ; en la survolant, vous voyez la taille de l'historique et le remplissage du stockage du navigateur, et un clic ouvre les étapes de l'historique avec leur taille.
 
 Pour en savoir plus : [Sauvegarde et transmission](chapter:files-and-saving#sauvegarde-et-transmission)
 
@@ -294,7 +294,7 @@ Pour en savoir plus : [Remplissage et silhouette](chapter:sketches#fill-and-silh
 
 ### Comment rendre plein un modèle importé creux ?
 
-Un modèle exporté avec une paroi et un intérieur vide se compose de deux surfaces : la coque extérieure et la coque intérieure. Elles vont ensemble, {{ui:inspector.separateParts}} ne les sépare donc pas. Place dans le modèle une forme simple, comme une boîte ou une sphère, de sorte qu'elle couvre tout le vide intérieur sans dépasser de la paroi, sélectionne les deux et clique sur {{ui:editor.tool.group}} : le modèle est alors plein.
+Un modèle exporté avec une paroi et un intérieur vide se compose de deux surfaces : la coque extérieure et la coque intérieure. Elles vont ensemble, {{ui:inspector.separateParts}} ne les sépare donc pas. Placez dans le modèle une forme simple, comme une boîte ou une sphère, de sorte qu'elle couvre tout le vide intérieur sans dépasser de la paroi, sélectionnez les deux et cliquez sur {{ui:editor.tool.group}} : le modèle est alors plein.
 
 Pour en savoir plus : [Regroupement](chapter:solids-and-holes#regroupement)
 
@@ -302,7 +302,7 @@ Pour en savoir plus : [Regroupement](chapter:solids-and-holes#regroupement)
 
 ### Comment arrondir les coins d'une boîte ou d'une plaque ?
 
-Pour une nouvelle pièce, prends {{ui:shape.roundedBox}} dans {{ui:library.section.basic}} au lieu de {{ui:shape.box}}. {{ui:prop.cornerFillet}} dans ses propriétés, ou le point sur le modèle, règle le rayon des quatre coins verticaux, et ils restent ronds quand tu changes la taille. {{ui:prop.topBottomFillet}} arrondit aussi les bords du haut et du bas ; laisse-le à 0 pour une plaque plate. Sur un corps qui existe déjà, sélectionne-le, clique sur {{ui:editor.tool.fillet}}, puis sur {{ui:edge.verticalEdges}}, règle la taille et clique sur {{ui:edge.apply}}.
+Pour une nouvelle pièce, prenez {{ui:shape.roundedBox}} dans {{ui:library.section.basic}} au lieu de {{ui:shape.box}}. {{ui:prop.cornerFillet}} dans ses propriétés, ou le point sur le modèle, règle le rayon des quatre coins verticaux, et ils restent ronds quand vous changez la taille. {{ui:prop.topBottomFillet}} arrondit aussi les bords du haut et du bas ; laissez-le à 0 pour une plaque plate. Sur un corps qui existe déjà, sélectionnez-le, cliquez sur {{ui:editor.tool.fillet}}, puis sur {{ui:edge.verticalEdges}}, réglez la taille et cliquez sur {{ui:edge.apply}}.
 
 Pour en savoir plus : [Chanfreinage et congés des bords](chapter:edges-and-hollowing#chanfreinage-et-conges-des-bords)
 
@@ -422,7 +422,7 @@ Pour en savoir plus : [Espacement égal](chapter:select-and-arrange#espacement-e
 
 ### Comment rendre le fond d’un corps évidé plus épais que ses parois ?
 
-Dans la fenêtre {{ui:editor.tool.hollow}}, active {{ui:shell.floorOwn}} et règle {{ui:shell.floorThickness}}, par exemple 4 mm sous des parois de 2 mm. Si le corps est déjà évidé, sélectionne-le et ouvre {{ui:faceTool.title}} dans le groupe {{ui:editor.section.mirrorPattern}}, clique sur l’intérieur du fond, choisis {{ui:faceTool.direction.out}}, laisse {{ui:faceTool.inset}} à 0 et règle {{ui:faceTool.depth}} sur l’épaisseur supplémentaire, par exemple 2 mm pour un fond de 4 mm sous des parois de 2 mm. Clique ensuite sur {{ui:faceTool.apply}}. Les dimensions extérieures restent inchangées.
+Dans la fenêtre {{ui:editor.tool.hollow}}, activez {{ui:shell.floorOwn}} et réglez {{ui:shell.floorThickness}}, par exemple 4 mm sous des parois de 2 mm. Si le corps est déjà évidé, sélectionnez-le et ouvrez {{ui:faceTool.title}} dans le groupe {{ui:editor.section.mirrorPattern}}, cliquez sur l’intérieur du fond, choisissez {{ui:faceTool.direction.out}}, laissez {{ui:faceTool.inset}} à 0 et réglez {{ui:faceTool.depth}} sur l’épaisseur supplémentaire, par exemple 2 mm pour un fond de 4 mm sous des parois de 2 mm. Cliquez ensuite sur {{ui:faceTool.apply}}. Les dimensions extérieures restent inchangées.
 
 Pour en savoir plus : [Tirer une face vers l'extérieur ou l'intérieur](chapter:select-and-arrange#tirer-une-face-vers-l-exterieur-ou-l-interieur)
 
@@ -464,7 +464,7 @@ Pour en savoir plus : [Formes](chapter:shapes#les-parametres-de-la-forme)
 
 ### Comment encastrer un texte à fleur dans une autre pièce ?
 
-Place le texte de façon qu'il pénètre dans la pièce aussi profondément que tu veux l'encastrer, sa face supérieure affleurant la surface. Sélectionne le texte et la pièce, clique sur {{ui:editor.tool.cutOut}}, laisse {{ui:cutOut.clearance}} à 0 et clique sur {{ui:cutOut.apply}} : la pièce reçoit une poche à la forme des lettres et le texte y reste à fleur, comme un corps à part que tu peux colorer autrement ou imprimer dans un autre filament. Un logo ou tout autre solide fonctionne de la même façon.
+Placez le texte de façon qu'il pénètre dans la pièce aussi profondément que vous voulez l'encastrer, sa face supérieure affleurant la surface. Sélectionnez le texte et la pièce, cliquez sur {{ui:editor.tool.cutOut}}, laissez {{ui:cutOut.clearance}} à 0 et cliquez sur {{ui:cutOut.apply}} : la pièce reçoit une poche à la forme des lettres et le texte y reste à fleur, comme un corps à part que vous pouvez colorer autrement ou imprimer dans un autre filament. Un logo ou tout autre solide fonctionne de la même façon.
 
 Pour en savoir plus : [Découper un corps dans un autre](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
@@ -484,15 +484,15 @@ Pour en savoir plus : [Exportation](chapter:files-and-saving#exportation)
 
 ### Mon 3MF s'ouvre sur un seul plateau dans le slicer. Comment obtenir un plateau par pièce ?
 
-Le 3MF de layerling ne contient pas de plateaux propres : Bambu Studio et OrcaSlicer ne lisent les plateaux d'un 3MF qu'avec ses réglages de projet, qui remplaceraient tes propres profils d'imprimante, de filament et de procédé, c'est pourquoi l'export les omet. Une fois le fichier ouvert, appuie sur **Arrange** (A) dans le slicer : les pièces qui occupent presque tout le plateau passent une par plateau. Ou choisis {{ui:export.platesEach}} sous {{ui:export.plates}} à l'export : tu obtiens un ZIP avec un 3MF par plateau.
+Le 3MF de layerling ne contient pas de plateaux propres : Bambu Studio et OrcaSlicer ne lisent les plateaux d'un 3MF qu'avec ses réglages de projet, qui remplaceraient vos propres profils d'imprimante, de filament et de procédé, c'est pourquoi l'export les omet. Une fois le fichier ouvert, appuyez sur **Arrange** (A) dans le slicer : les pièces qui occupent presque tout le plateau passent une par plateau. Ou choisissez {{ui:export.platesEach}} sous {{ui:export.plates}} à l'export : vous obtenez un ZIP avec un 3MF par plateau.
 
 Pour en savoir plus : [Exportation](chapter:files-and-saving#exportation)
 
 ### Comment mes couleurs arrivent-elles dans le slicer ?
 
 Exportez en 3MF. Chaque corps garde sa couleur, et un corps peint en plusieurs couleurs porte la peinture sur ses faces. À l'ouverture, Bambu Studio et OrcaSlicer demandent comment faire correspondre les couleurs à vos filaments. Chaque corps arrive avec le filament de sa couleur, que vous pouvez changer dans le trancheur ; un corps de plusieurs couleurs a aussi ses faces peintes avec leurs filaments, si bien qu'OrcaSlicer et les trancheurs qui en dérivent reprennent eux aussi ces couleurs. La fenêtre d'export liste les couleurs sous {{ui:export.colors.title}}, numérotées dans l'ordre où le trancheur en fait les filaments 1, 2, 3 … : si des couleurs sortent inversées à l'impression, vérifiez quel filament chaque numéro a reçu. Deux couleurs presque identiques donnent quand même deux filaments ; {{ui:export.colors.merge}} les réunit en une seule.
-Deux autres couleurs quelconques se réunissent sous {{ui:export.colors.combine}} : choisis la couleur qui disparaît et celle qu'elle devient. Ainsi disparaît aussi une couleur repeinte presque partout dont les derniers restes faisaient encore un filament à part.
-Tu importes le 3MF dans un projet Bambu Studio déjà ouvert ? Bambu Studio garde alors les filaments du projet et peint les faces peintes avec les numéros du fichier : un rose qui est le filament 2 dans le fichier arrive sur le filament 2 du projet. Dans la fenêtre d'export, choisis donc pour chaque couleur le numéro du filament sur lequel elle se trouve dans ton imprimante. Le design garde ces numéros ; un numéro qu'aucune couleur ne prend devient un filament inutilisé dans le fichier, et {{ui:export.colors.renumber}} remet les couleurs dans leur ordre.
+Deux autres couleurs quelconques se réunissent sous {{ui:export.colors.combine}} : choisissez la couleur qui disparaît et celle qu'elle devient. Ainsi disparaît aussi une couleur repeinte presque partout dont les derniers restes faisaient encore un filament à part.
+Vous importez le 3MF dans un projet Bambu Studio déjà ouvert ? Bambu Studio garde alors les filaments du projet et peint les faces peintes avec les numéros du fichier : un rose qui est le filament 2 dans le fichier arrive sur le filament 2 du projet. Dans la fenêtre d'export, choisissez donc pour chaque couleur le numéro du filament sur lequel elle se trouve dans votre imprimante. Le design garde ces numéros ; un numéro qu'aucune couleur ne prend devient un filament inutilisé dans le fichier, et {{ui:export.colors.renumber}} remet les couleurs dans leur ordre.
 
 Si votre trancheur, par exemple Creality Print, ne reprend pas les couleurs de corps séparés, sélectionnez toutes les pièces, cliquez sur {{ui:editor.tool.group}}, activez {{ui:inspector.multicolor}} ([[Shift+M]]) et exportez de nouveau en 3MF. Si des couches de couleur plates sont superposées, gardez-les plutôt en corps séparés ou en lot : dans un groupe, la couleur peut traverser vers les couches du dessous dans le trancheur.
 

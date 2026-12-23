@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { expectEveryLanguage } from "./everyLanguage.fixtures";
 
 const GUIDE_ROOT = "docs/guide";
 
@@ -56,6 +57,7 @@ describe("Audit gp25-08: chapter 3 Building bricks resize note across all 28 gui
       .filter((entry) => entry.isDirectory() && entry.name !== "images")
       .map((entry) => entry.name)
       .sort();
+    expectEveryLanguage("EXPECTED_BY_LANG", EXPECTED_BY_LANG);
     expect(langs).toEqual(Object.keys(EXPECTED_BY_LANG).sort());
 
     const mismatches: string[] = [];

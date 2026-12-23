@@ -1,25 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { MESSAGES_AR } from "@/lib/messages.ar";
-import { MESSAGES_CS } from "@/lib/messages.cs";
-import { MESSAGES_PL } from "@/lib/messages.pl";
-import { MESSAGES_RO } from "@/lib/messages.ro";
 import { MESSAGES_RU } from "@/lib/messages.ru";
-import { MESSAGES_UK } from "@/lib/messages.uk";
 import { MESSAGES_SL } from "@/lib/messages.sl";
+import { catalogueOf, SEVERAL_PLURALS_LANGUAGES } from "./everyLanguage.fixtures";
 
 describe("audit gp5-04: count-invariant wording in non-tPlural messages", () => {
   it("uses the same invariant unit suffix in array.gridTotalLayers as array.gridTotal", () => {
-    const catalogues = [
-      ["ar", MESSAGES_AR],
-      ["cs", MESSAGES_CS],
-      ["pl", MESSAGES_PL],
-      ["ro", MESSAGES_RO],
-      ["ru", MESSAGES_RU],
-      ["uk", MESSAGES_UK],
-      ["sl", MESSAGES_SL],
-    ] as const;
-
-    for (const [lang, catalogue] of catalogues) {
+    for (const lang of SEVERAL_PLURALS_LANGUAGES) {
+      const catalogue = catalogueOf(lang);
       const gridSuffix = catalogue["array.gridTotal"].split("{count}")[1];
       const layersSuffix = catalogue["array.gridTotalLayers"].split("{count}")[1];
       expect(layersSuffix, `${lang}:array.gridTotalLayers`).toBe(gridSuffix);
@@ -27,15 +14,9 @@ describe("audit gp5-04: count-invariant wording in non-tPlural messages", () => 
   });
 
   it("places {columns} after the noun in lid.splitLids so 2-4 compartments do not take genitive plural", () => {
-    for (const [lang, catalogue] of [
-      ["ar", MESSAGES_AR],
-      ["cs", MESSAGES_CS],
-      ["pl", MESSAGES_PL],
-      ["ro", MESSAGES_RO],
-      ["ru", MESSAGES_RU],
-      ["uk", MESSAGES_UK],
-      ["sl", MESSAGES_SL],
-    ] as const) {
+    // Hebrew keeps the count before the noun: its plural is the same from two on.
+    for (const lang of SEVERAL_PLURALS_LANGUAGES.filter((language) => language !== "he")) {
+      const catalogue = catalogueOf(lang);
       expect(catalogue["lid.splitLids"], `${lang}:lid.splitLids`).toMatch(/:\s*\{columns\}\.$/);
     }
   });

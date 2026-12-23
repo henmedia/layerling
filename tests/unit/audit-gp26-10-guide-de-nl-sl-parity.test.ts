@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { expectEveryLanguage } from "./everyLanguage.fixtures";
 // @ts-expect-error the guide build is a plain .mjs module
 import { GUIDE_LANGUAGES } from "../../scripts/build-guide.mjs";
 
@@ -88,6 +89,7 @@ const BROWSER_WIDE_FLUSH_PATTERN: Record<string, RegExp> = {
 
 describe("audit gp26-10: hole-centre snap and browser-wide flushFaces in all 27 guide languages", () => {
   it("mentions hole-centre placement snap in chapter 3 at the same heading as English in all 27 languages", () => {
+    expectEveryLanguage("HOLE_SNAP_PATTERN", HOLE_SNAP_PATTERN);
     const enLines = readChapter("en", "03").text.split("\n");
     const enIdx = enLines.findIndex((line, i) => i < 30 && line.includes("[[Alt]]"));
     expect(enIdx).toBeGreaterThan(-1);
@@ -104,6 +106,7 @@ describe("audit gp26-10: hole-centre snap and browser-wide flushFaces in all 27 
   });
 
   it("mentions browser-wide scope for flushFaces in chapter 2 at the same heading as English in all 27 languages", () => {
+    expectEveryLanguage("BROWSER_WIDE_FLUSH_PATTERN", BROWSER_WIDE_FLUSH_PATTERN);
     const enLines = readChapter("en", "02").text.split("\n");
     const enIdx = enLines.findIndex((line) => line.includes("{{ui:workspace.flushFaces}}"));
     expect(enIdx).toBeGreaterThan(-1);

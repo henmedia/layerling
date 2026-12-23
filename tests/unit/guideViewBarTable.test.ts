@@ -1,7 +1,8 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { loadMessages, ownIconSvg, readChapters, readGuideIcons, renderBlocks, renderInline } from "../../scripts/build-guide.mjs";
+import { loadMessages, ownIconSvg, readGuideIcons, renderBlocks, renderInline } from "../../scripts/build-guide.mjs";
+import { TRANSLATED_LANGUAGES } from "./everyLanguage.fixtures";
 
 // Discussion #2297: the view bar as a table with the program's own icons, printable on its own.
 vi.setConfig({ testTimeout: 30_000 });
@@ -50,16 +51,17 @@ describe("print-table", () => {
 });
 
 describe("the view bar table", () => {
-  it("lists in every language each button the view bar has", async () => {
+  it("lists in every language each button the view bar has", () => {
     const bar = readFileSync(join(root, "apps", "web", "src", "components", "WorkplaneViewport.tsx"), "utf8");
-    const english = (await readChapters("en")).find((chapter) => chapter.number === "02")!;
+    // only the one chapter: the whole guide in every language is over 500 files, too many for one test
+    const guide = join(root, "docs", "guide");
+    const chapterTwo = (language: string) => readFileSync(join(guide, language, readdirSync(join(guide, language)).find((name) => /^02-.*\.md$/.test(name))!), "utf8").replace(/\r\n/g, "\n");
     const rows = (body: string) => body.slice(body.indexOf("{{print-table}}")).split("\n").filter((line) => line.startsWith("| {{icon:")).map((line) => /\{\{ui:([\w.]+)\}\}/.exec(line)![1]);
-    const keys = rows(english.body);
+    const keys = rows(chapterTwo("en"));
     expect(keys.length).toBeGreaterThan(20);
     for (const key of keys) expect(bar.includes(`"${key}"`) || bar.includes(`\`${key.replace(/\.all$/, ".")}`) || key === "detail.title" || key === "editor.tool.note" || key === "visibility.notes").toBe(true);
-    for (const language of ["de", "fr", "es", "it", "nl", "pl", "cs", "da", "sv", "ru", "sl", "ar", "zh-cn", "zh-tw", "hu", "pt-pt", "uk"]) {
-      const chapter = (await readChapters(language)).find((entry) => entry.number === "02")!;
-      expect(rows(chapter.body), language).toEqual(keys);
+    for (const language of TRANSLATED_LANGUAGES) {
+      expect(rows(chapterTwo(language)), language).toEqual(keys);
     }
   });
 });

@@ -1,10 +1,15 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import type { Language } from "@/lib/languages";
+import { expectEveryLanguage } from "./everyLanguage.fixtures";
 
 const guideLangs = readdirSync("docs/guide")
   .filter((name) => name !== "images" && statSync(join("docs/guide", name)).isDirectory())
   .sort();
+
+// English and German are checked on their own; Ukrainian came later and never had the old sentences.
+const NO_STALE_SENTENCE: readonly Language[] = ["en", "de", "uk"];
 
 function chapter02(lang: string): string {
   const dir = join("docs/guide", lang);
@@ -56,6 +61,7 @@ describe("Audit gp29-10: chapter 02 view-centre, 3DxWare speed and favourites ac
       "zh-cn": "面板打开、关闭",
       "zh-tw": "面板開啟、關閉",
     };
+    expectEveryLanguage("staleFragments", staleFragments, NO_STALE_SENTENCE);
     for (const lang of guideLangs) {
       const para = paragraphWith(chapter02(lang), "{{ui:workspace.viewCentredOnOpenArea}}");
       if (staleFragments[lang]) {
@@ -97,6 +103,7 @@ describe("Audit gp29-10: chapter 02 view-centre, 3DxWare speed and favourites ac
       "zh-cn": "叠加在 3DxWare 自己的设置之上，并为这种方式单独保存",
       "zh-tw": "疊加在 3DxWare 自己的設定之上，並為這種方式另外儲存",
     };
+    expectEveryLanguage("stale3dx", stale3dx, NO_STALE_SENTENCE);
     for (const lang of guideLangs) {
       const para = paragraphWith(chapter02(lang), "{{ui:workspace.spaceMouse3dx}}");
       if (stale3dx[lang]) {

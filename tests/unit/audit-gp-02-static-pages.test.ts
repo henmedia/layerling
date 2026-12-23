@@ -3,6 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { LANGUAGES, LANGUAGE_INFO } from "../../apps/web/src/lib/languages";
 import { englishHeadingPairs, headingIds, parseFrontMatter } from "../../scripts/build-guide.mjs";
+import { expectEveryLanguage } from "./everyLanguage.fixtures";
 
 const root = path.resolve(__dirname, "../..");
 
@@ -12,6 +13,7 @@ describe("audit gp-02: static pages support.html and logos.html", () => {
     const match = html.match(/var TEXTS = (\{[\s\S]*?\n\});/);
     expect(match).not.toBeNull();
     const texts = JSON.parse(match![1]) as Record<string, Record<string, string>>;
+    expectEveryLanguage("TEXTS of support.html", texts);
     const enKeys = Object.keys(texts.en);
     for (const [lang, entry] of Object.entries(texts)) {
       for (const key of enKeys) {

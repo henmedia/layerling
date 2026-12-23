@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { ShapeInspector } from "@/components/workplane/ShapeInspector";
 import { gridfinityOutlineLimit } from "@/lib/gridfinityGeometry";
 import { setLanguage } from "@/lib/i18n";
+import { LANGUAGES } from "@/lib/languages";
 import { formatLengthWithUnit } from "@/lib/measurementUnits";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import type { WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
@@ -16,10 +17,6 @@ const CM_WS: WorkplaneWorkspaceSettings = { ...DEFAULT_WORKPLANE_WORKSPACE, unit
 
 const REPO_ROOT = path.resolve(__dirname, "../..");
 const LIB_DIR = path.join(REPO_ROOT, "apps/web/src/lib");
-const ALL_LANGS = [
-  "ar", "cs", "da", "de", "en", "es", "fi", "fr", "he", "hu", "it", "ja", "ko",
-  "ms", "nb", "nl", "pl", "pt-br", "pt-pt", "ro", "ru", "sl", "sv", "th", "tr", "uk", "zh-cn", "zh-tw",
-] as const;
 
 function readLocaleMessage(lang: string, key: string): string {
   const text = readFileSync(path.join(LIB_DIR, `messages.${lang}.ts`), "utf8");
@@ -89,7 +86,7 @@ describe("Audit gp22-01: gridfinity.outlineNeedsLargePlate in workspace units", 
   });
 
   it("removes hardcoded mm unit from gridfinity.outlineNeedsLargePlate in all 27 locales while keeping {size}", () => {
-    for (const lang of ALL_LANGS) {
+    for (const lang of LANGUAGES) {
       const template = readLocaleMessage(lang, "gridfinity.outlineNeedsLargePlate");
       expect(template, `${lang}: missing {size}`).toContain("{size}");
       expect(template, `${lang}: hardcoded mm left`).not.toMatch(/\{size\}\s*(mm|мм|مم|מ״מ)/);
