@@ -106,35 +106,42 @@ export function arrowAnchorInView(base: THREE.Vector3, box: ArrowBox, view: Arro
   const flat = camera instanceof THREE.OrthographicCamera;
   const viewProjection = new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
   const clipPoint = (world: THREE.Vector3): ClipPoint => ({ world, clip: new THREE.Vector4(world.x, world.y, world.z, 1).applyMatrix4(viewProjection) });
-  const lineOfSight = camera.getWorldDirection(new THREE.Vector3());
-  const faces = boxFaces(box);
-  const facing = faces.filter(({ normal, middle }) => normal.dot(flat ? lineOfSight : middle.clone().sub(camera.position)) < 0);
-  // From inside the box every face is turned away: then the walls around the camera count.
-  const seen = (facing.length > 0 ? facing : faces).map(({ corners }) => corners.map(clipPoint));
+  const baseClip = clipPoint(base).clip;
   // On the screen from its middle, in px. A base beside or behind the camera has no place there, only the side it lies to.
   const onScreen = (clip: THREE.Vector4) => new THREE.Vector3((clip.x / clip.w) * (width / 2), (-clip.y / clip.w) * (height / 2), 0);
-  const baseClip = clipPoint(base).clip;
-  const target = new THREE.Vector3(baseClip.x * (width / 2), -baseClip.y * (height / 2), 0);
-  if (baseClip.w > 1e-9 && target.length() < FAR_OFF * baseClip.w) target.divideScalar(baseClip.w);
-  else target.setLength(FAR_OFF);
-  const triangle = new THREE.Triangle();
+  // Built lazily only when `base` is outside the clear part of the view (zoomed-in / covered path).
+  let seen: ClipPoint[][] | null = null;
+  let target: THREE.Vector3 | null = null;
+  let triangle: THREE.Triangle | null = null;
   for (const margin of [ARROW_CLUSTER_MARGIN, ARROW_CLUSTER_SMALL_MARGIN]) {
     const roomy = areas.filter((area) => area.right - area.left > margin * 2 && area.bottom - area.top > margin * 2);
-    if (roomy.length === 0 && margin !== ARROW_CLUSTER_SMALL_MARGIN) continue;
+    // Keep trying `ARROW_CLUSTER_MARGIN` on narrow/short strips too: `insetArea` clamps each axis on its own,
+    // so a tall narrow strip (e.g. 390 px mobile with side panels) still keeps full vertical clearance for the lift arrow.
     const rooms = (roomy.length > 0 ? roomy : areas).map((area) => halfSpaces(insetArea(area, margin), width, height, flat));
     if (rooms.some((planes) => planes.every((distance) => distance(baseClip) >= 0))) return base.clone();
+    if (!seen) {
+      const lineOfSight = camera.getWorldDirection(new THREE.Vector3());
+      const faces = boxFaces(box);
+      const facing = faces.filter(({ normal, middle }) => normal.dot(flat ? lineOfSight : middle.clone().sub(camera.position)) < 0);
+      // From inside the box every face is turned away: then the walls around the camera count.
+      seen = (facing.length > 0 ? facing : faces).map(({ corners }) => corners.map(clipPoint));
+      target = new THREE.Vector3(baseClip.x * (width / 2), -baseClip.y * (height / 2), 0);
+      if (baseClip.w > 1e-9 && target.length() < FAR_OFF * baseClip.w) target.divideScalar(baseClip.w);
+      else target.setLength(FAR_OFF);
+      triangle = new THREE.Triangle();
+    }
     let nearest: THREE.Vector3 | null = null;
     let least = Infinity;
-    for (const polygon of rooms.flatMap((planes) => seen.map((face) => clipPolygon(face, planes)))) {
+    for (const polygon of rooms.flatMap((planes) => seen!.map((face) => clipPolygon(face, planes)))) {
       for (let index = 1; index + 1 < polygon.length; index += 1) {
         const corners = [polygon[0], polygon[index], polygon[index + 1]];
-        triangle.set(onScreen(corners[0].clip), onScreen(corners[1].clip), onScreen(corners[2].clip));
-        const point = triangle.closestPointToPoint(target, new THREE.Vector3());
-        const away = point.distanceTo(target);
+        triangle!.set(onScreen(corners[0].clip), onScreen(corners[1].clip), onScreen(corners[2].clip));
+        const point = triangle!.closestPointToPoint(target!, new THREE.Vector3());
+        const away = point.distanceTo(target!);
         // A hair nearer is no nearer: two faces share their edge, and rounding would let the point flicker between them.
         if (away >= least - 1e-6) continue;
         // A face seen edge on has no width to find the point in; the one beside it has the same edge.
-        const shares = triangle.getBarycoord(point, new THREE.Vector3());
+        const shares = triangle!.getBarycoord(point, new THREE.Vector3());
         if (!shares) continue;
         // Back into the room: what is farther away takes less of the screen.
         const weights = [shares.x / corners[0].clip.w, shares.y / corners[1].clip.w, shares.z / corners[2].clip.w];
