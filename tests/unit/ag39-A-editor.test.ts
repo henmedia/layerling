@@ -30,7 +30,7 @@ describe("Antigravity round 39, fork A", () => {
     const hydrate = editor.slice(editor.indexOf("if (projectChanged) forgetGroupDisplayMeshes(incoming);"), editor.indexOf("if (projectChanged) forgetGroupDisplayMeshes(incoming);") + 1400);
     expect(hydrate).toContain("if (!projectChanged) {");
     expect(hydrate).toContain("projectAttachmentsRef.current = nextAttachments;");
-    expect(hydrate).toContain("dedupeProjectAssets([...initialAssets, ...projectAssetsRef.current])");
+    expect(hydrate).toContain("dedupeProjectAssets([...fromAssets, ...projectAssetsRef.current])");
   });
 
   it("15: a locked insert is neither made again nor taken away", () => {
