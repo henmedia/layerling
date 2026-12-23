@@ -38,7 +38,7 @@ import { importedStepBody } from "@/lib/cadImportedStep";
 import { threadPartSolid } from "@/lib/threadSolid";
 import { springPartSolid } from "@/lib/springSolid";
 import { gridfinityPartSolid } from "@/lib/gridfinitySolid";
-import { boxesReachIntoAny, checkedFuse, checkedHoleCut, holeMissedBelow, holeTookNothing, tidiedKeepingCutMeshClosed, withoutOpenedMesh, type CadBoundingBox, type CutMerges, type JoinedSoFar } from "@/lib/cadFuzzyCut";
+import { boxesReachIntoAny, checkedFuse, checkedHoleCut, fuzzyFuse, holeLiesBeside, holeMissedBelow, holeTookNothing, tidiedKeepingCutMeshClosed, withoutOpenedMesh, type CadBoundingBox, type CutMerges, type JoinedSoFar, type MendedJoins } from "@/lib/cadFuzzyCut";
 import { helicalGearPartSolid } from "@/lib/gearSolid";
 import { hirthPartSolid } from "@/lib/hirthSolid";
 import { energyChainPartSolid } from "@/lib/energyChainSolid";
@@ -932,13 +932,21 @@ function combinedScopeSolids(cad: OcctKernel, parts: CadModifierMeshPart[], dept
   ];
 }
 
+/** A level built once more for the holes that took nothing from it the first time (combinedScope). */
+type SecondTry = { missed: ReadonlyMap<number, ShapeHandle>; failedOther?: boolean };
+
+/** The joins the current try of a group had to put right, null when there were none (checkedFuse). */
+let mendedJoins: MendedJoins | null = null;
+/** The joins are made without looking whether one lost a part or turned one inside out, as they were before (reconstructParts). */
+let plainJoins = false;
+
 /**
  * guardedFuse: a union whose faces cannot be merged without breaking it is kept as it is (#1425). Only on a second
  * try, when the group did not come through the plain way: a group that did keeps the body, and the edges, it had.
- * fuzzyOnCopy: this level is built again and its holes cut with the fuzzy cut on a copy, for a level a hole went through
- * without cutting it (Issue #2847).
+ * again: this level is built once more and its holes cut with the fuzzy cut on a copy, for a level a hole went through
+ * without cutting it (Issue #2847). It names those holes by their place among the cuts.
  */
-function combinedScope(cad: OcctKernel, parts: CadModifierMeshPart[], depth: number, guardedFuse = false, fuzzyOnCopy = false): ShapeHandle | null {
+function combinedScope(cad: OcctKernel, parts: CadModifierMeshPart[], depth: number, guardedFuse = false, again: SecondTry | null = null): ShapeHandle | null {
   const owned = new Set<ShapeHandle>();
   const own = (handle: ShapeHandle) => {
     owned.add(handle);
@@ -968,26 +976,38 @@ function combinedScope(cad: OcctKernel, parts: CadModifierMeshPart[], depth: num
       const soFar: JoinedSoFar = {};
       for (let index = 1; index < shapes.length; index += 1) {
         // Parts within a thousandth of a millimetre of each other count as touching, as a hole cuts (#1954).
-        const union = own(checkedFuse(cad, joined, shapes[index], cadShapeIsValid, soFar));
+        const union = own(plainJoins ? fuzzyFuse(cad, joined, shapes[index], cadShapeIsValid) : checkedFuse(cad, joined, shapes[index], cadShapeIsValid, soFar));
         // Merging the faces of a valid union can break it, as it can after a cut (#938): an enclosure joined with a
         // screen holder made exact from a mesh came out of simplify with a broken shell, every step after it stayed
         // broken, and the group could not be chamfered at all (#1425).
         joined = own(guardedFuse ? tidiedKeepingCutMeshClosed(cad, union, cadShapeIsValid) : tidiedKeepingMeshClosed(cad, union));
       }
+      if (soFar.mended) mendedJoins = { least: Math.min(mendedJoins?.least ?? Infinity, soFar.mended.least), skin: (mendedJoins?.skin ?? 0) + soFar.mended.skin };
       return joined;
     };
     const merges: CutMerges = {};
     // How much less the rebuilt level has to hold to be taken: the least a hole that went through untouched would cut.
     let missed: number | null = null;
+    const missedHoles = new Map<number, ShapeHandle>();
+    let holesCut = 0;
     const cut = (body: ShapeHandle, hole: ShapeHandle, activeBoxes?: readonly CadBoundingBox[]) => {
-      const reaches = !fuzzyOnCopy && boxesReachIntoAny(cad, body, hole, activeBoxes);
+      const place = holesCut;
+      holesCut += 1;
+      const reaches = again ? again.missed.has(place) : boxesReachIntoAny(cad, body, hole, activeBoxes);
       const before = reaches ? Math.abs(cad.getVolume(body)) : 0;
-      const after = own(checkedHoleCut(cad, body, hole, cadShapeIsValid, merges, fuzzyOnCopy, activeBoxes));
+      let after: ShapeHandle;
+      try {
+        after = own(checkedHoleCut(cad, body, hole, cadShapeIsValid, merges, again !== null, activeBoxes));
+      } catch (error) {
+        if (again && !reaches) again.failedOther = true;
+        throw error;
+      }
       if (reaches) {
         const holeVolume = Math.abs(cad.getVolume(hole));
-        if (holeTookNothing(before, Math.abs(cad.getVolume(after)), holeVolume)) {
+        if (!again && holeTookNothing(before, Math.abs(cad.getVolume(after)), holeVolume)) {
           const threshold = holeMissedBelow(before, holeVolume);
           missed = missed === null ? threshold : Math.min(missed, threshold);
+          missedHoles.set(place, hole);
         }
       }
       return after;
@@ -1022,7 +1042,15 @@ function combinedScope(cad: OcctKernel, parts: CadModifierMeshPart[], depth: num
     const faceted = facetedMeshSolids;
     const meshRebuilt = meshRebuiltSolids;
     const retryMark = cad.checkpoint();
-    const kept = combinedScope(cad, parts, depth, guardedFuse, true);
+    const second: SecondTry = { missed: missedHoles };
+    let kept: ShapeHandle | null = null;
+    try {
+      kept = combinedScope(cad, parts, depth, guardedFuse, second);
+    } catch (error) {
+      // A hole that was cut the first time failed now: the first body stands when the missed holes surely take nothing from it.
+      const body = result;
+      if (isFatalKernelFault(error) || !second.failedOther || ![...missedHoles.values()].every((hole) => holeLiesBeside(cad, body, hole))) throw error;
+    }
     exactReports.length = reports;
     facetedMeshSolids = faceted;
     meshRebuiltSolids = meshRebuilt;
@@ -1077,7 +1105,45 @@ function offsetGroupByParts(cad: OcctKernel, request: Extract<CadModifierWorkerR
   }
 }
 
-function reconstructParts(cad: OcctKernel, parts: CadModifierMeshPart[], guardedFuse = false): ShapeHandle {
+/** A group whose first build took longer than this, in ms, is not built a second time for its edge numbers alone. */
+const PLAIN_JOINS_BUDGET_MS = 10_000;
+
+/**
+ * The body of a group. Where a join had to be put right (checkedFuse), the group is built once more with the joins as they
+ * are: two parts that touch along a line, a rod lying on a block, often come back from the join with the one inside out, and
+ * the repair at the end puts that right as well. The edges then come in the order they had before the joins were checked,
+ * and that is the order the numbers of saved fillets and chamfers refer to. So that body is taken when it holds as much.
+ */
+function reconstructParts(cad: OcctKernel, parts: CadModifierMeshPart[]): ShapeHandle {
+  const started = performance.now();
+  mendedJoins = null;
+  const body = reconstructPartsOnce(cad, parts);
+  const mended = mendedJoins as MendedJoins | null;
+  if (mended === null || performance.now() - started > PLAIN_JOINS_BUDGET_MS) return body;
+  const volume = Math.abs(cad.getVolume(body));
+  // Nothing that was brought back may be missing, however small it is beside the whole group.
+  const slack = Math.min(mended.least / 10, 1e-6 * volume + mended.skin);
+  const kept = { exactReports, facetedMeshSolids, meshRebuiltSolids, exactHoleMeshBuilt };
+  const mark = cad.checkpoint();
+  plainJoins = true;
+  try {
+    const plain = reconstructPartsOnce(cad, parts);
+    if (Math.abs(Math.abs(cad.getVolume(plain)) - volume) <= slack) {
+      releaseHandles(cad, [body]);
+      return plain;
+    }
+  } catch (error) {
+    if (isFatalKernelFault(error)) throw error;
+  } finally {
+    plainJoins = false;
+  }
+  releaseSince(cad, mark);
+  ({ exactReports, facetedMeshSolids, meshRebuiltSolids, exactHoleMeshBuilt } = kept);
+  return body;
+}
+
+function reconstructPartsOnce(cad: OcctKernel, parts: CadModifierMeshPart[], guardedFuse = false): ShapeHandle {
+  const mark = cad.checkpoint();
   // Each try counts its own parts: a retry after releaseSession rebuilds them all again (Antigravity round 33).
   exactReports = [];
   facetedMeshSolids = 0;
@@ -1093,7 +1159,13 @@ function reconstructParts(cad: OcctKernel, parts: CadModifierMeshPart[], guarded
     // The repair runs on a copy: ShapeFix also rewrites the sub-shapes it
     // shares with its input, so a body it breaks would be broken for the
     // fallback below as well.
-    const repaired = own(cad.fixShape(own(cad.copy(combined))));
+    let repaired = combined;
+    try {
+      repaired = own(cad.fixShape(own(cad.copy(combined))));
+    } catch (error) {
+      // "Bnd_Box is void": of two parts that touch along a line the repair can leave nothing. The body goes on as it is.
+      if (isKernelMemoryFault(error)) throw error;
+    }
     let tidied = own(tidiedKeepingMeshClosed(cad, repaired));
     if (!cadShapeIsValid(cad, tidied) && cadShapeIsValid(cad, combined)) {
       // The repair can break a body that was valid to begin with: a filleted
@@ -1113,8 +1185,8 @@ function reconstructParts(cad: OcctKernel, parts: CadModifierMeshPart[], guarded
   if (!cadShapeIsValid(cad, result)) {
     // Once more with every union kept whole where merging its faces breaks it (#1425). The first try's handles can go.
     if (!guardedFuse) {
-      releaseSession(cad);
-      return reconstructParts(cad, parts, true);
+      releaseSince(cad, mark);
+      return reconstructPartsOnce(cad, parts, true);
     }
     throw new Error("The grouped solid could not be repaired into valid topology");
   }

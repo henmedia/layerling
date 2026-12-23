@@ -179,6 +179,55 @@ describe("a group's hole or part the kernel misses without a word", () => {
     expect(await preparedVolume(boxes([block, block]))).toBeCloseTo(4000, 1);
   }, 120_000);
 
+  // A ball in a bore of its own width, as at the ends of a pill-shaped hole longer than the plate is thick, takes nothing. The
+  // kernel made too much of a hair's breadth between the two round faces: the first group was refused, the second lost
+  // 1762 mm³ with the bore standing open to its side, valid and without a word (whole-project check, thirty-third pass).
+  it("leaves a ball in a bore of its own width alone", async () => {
+    await worker();
+    const round = (primitive: object, transform: number[]) => ({ primitive: { ...primitive, transform }, hole: true }) as unknown as CadModifierMeshPart;
+    const at = (x: number, y: number, z: number) => [1, 0, 0, x, 0, 1, 0, y, 0, 0, 1, z];
+    const plate = [
+      ...boxes([[40, 40, 10, 0, 0, 0, 0]]),
+      round({ kind: "cylinder", radius: 6, width: 12, depth: 12, height: 30 }, at(0, -10, 0)),
+      round({ kind: "sphere", radius: 6.000001, width: 12.000002, depth: 12.000002, height: 12.000002 }, at(0, 5, 0)),
+    ];
+    // By the mesh, whose bore is a little narrower than the round one.
+    expect(Math.abs(await preparedVolume(plate) - (16000 - Math.PI * 360))).toBeLessThan(20);
+    const turned = (x: number, y: number, z: number) => [0.913545457642601, -0.3686285868927442, -0.17189433308294197, x, 0, 0.42261826174069944, -0.9063077870366499, y, 0.40673664307580015, 0.8279533620734493, 0.3860809933300278, z];
+    const ribbed = [
+      { primitive: { kind: "box", width: 60, depth: 60, height: 14, transform: turned(-101.64788818359375, 19.405174255371094, -35.70355987548828) }, hole: false },
+      { primitive: { kind: "box", width: 30, depth: 6, height: 18, transform: turned(-118.0182876586914, 43.875484466552734, -55.482688903808594) }, hole: false },
+      round({ kind: "cylinder", radius: 8, width: 16, depth: 16, height: 22 }, turned(-100.17337036132812, 17.71470069885254, -39.01537322998047)),
+      round({ kind: "sphere", radius: 8.000001339239418, width: 16.000002678478836, depth: 16.000002678478836, height: 16.000002678478836 }, turned(-104.22828674316406, 22.363502502441406, -29.907886505126953)),
+    ] as unknown as CadModifierMeshPart[];
+    expect(Math.abs(await preparedVolume(ribbed) - 48977.13)).toBeLessThan(60);
+  }, 120_000);
+
+  // A rod against the back of a block and one on top of it: joining them turns one inside out, which the repair of the
+  // finished group puts right. Putting it right at the join gave the same body with its edges in another order, and a saved
+  // fillet, which names its edges by number, then lay on others (whole-project check, thirty-third pass).
+  it("keeps the edge numbers of a group whose parts touch along a line", async () => {
+    await worker();
+    const group = [
+      { primitive: { kind: "box", width: 14, depth: 6, height: 6, transform: [1, 0, 0, -106.95436096191406, 0, 1, 0, 51.67304992675781, 0, 0, 1, 134.85150146484375] }, hole: false },
+      { primitive: { kind: "cylinder", radius: 3, width: 6, depth: 6, height: 5, transform: [1, 0, 0, -104.95436096191406, 0, 0, -1, 60.67304992675781, 0, 1, 0, 134.35150146484375] }, hole: false },
+      { primitive: { kind: "cylinder", radius: 2, width: 4, depth: 4, height: 6, transform: [1, 0, 0, -110.95436096191406, 0, 1, 0, 53.67304992675781, 0, 0, 1, 139.85150146484375] }, hole: false },
+    ] as unknown as CadModifierMeshPart[];
+    const ready = await ask({ type: "prepare", parts: group, sharpAngle: 25, faceMesh: true });
+    if (ready.type !== "ready") throw new Error(ready.type === "error" ? ready.message : ready.type);
+    const ends = (id: number) => [...ready.edges[id].points.slice(0, 3), ...ready.edges[id].points.slice(-3)].map((value) => Math.round(value * 10) / 10);
+    // As the group came out before its joins were looked at.
+    expect(Object.fromEntries([11, 13, 14, 15, 16, 19].map((id) => [id, ends(id)]))).toEqual({
+      11: [-114, 57.7, 131.9, -100, 57.7, 131.9],
+      13: [-100, 57.7, 131.9, -100, 57.7, 137.9],
+      14: [-105, 57.7, 134.4, -105, 57.7, 137.9],
+      15: [-114, 51.7, 131.9, -114, 57.7, 131.9],
+      16: [-100, 51.7, 131.9, -100, 57.7, 131.9],
+      19: [-114, 51.7, 131.9, -114, 51.7, 137.9],
+    });
+    expect(Math.abs(await preparedVolume(group) - 720.77)).toBeLessThan(5);
+  }, 120_000);
+
   it("finds a small stud under a huge cutter, and a small rib beside a large tray", async () => {
     const cad = await worker();
     // Only the bodies as they are are missed; the hole or part made a hair larger, or the fuzzy fuse on copies, comes through.
@@ -245,6 +294,8 @@ describe("a group's hole or part the kernel misses without a word", () => {
     for (const [large, hole, takes] of [
       [cad.makeBox(300, 300, 300), cad.translate(cad.makeBox(2, 2, 2), 150, 150, 299), 4],
       [cad.makeBox(500, 500, 500), cad.translate(cad.makeBox(1, 1, 2), 250, 250, 499), 1],
+      [cad.makeBox(300, 300, 300), cad.translate(cad.makeBox(0.5, 0.5, 1), 150, 150, 299.5), 0.125],
+      [cad.makeBox(1000, 1000, 1000), cad.translate(cad.makeBox(1, 1, 2), 500, 500, 999), 1],
       [cad.fuse(cad.makeBox(300, 300, 10), cad.translate(cad.makeBox(1, 1, 0.2), 150, 150, 10)), cad.translate(cad.makeBox(5, 5, 5), 148, 148, 10), 0.2],
     ] as const) {
       const cut = checkedHoleCut(missing(hole, () => true), large, hole, valid, {}, true);
