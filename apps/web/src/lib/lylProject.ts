@@ -4310,6 +4310,13 @@ export async function withLylProjectName(input: ArrayBuffer | Uint8Array, projec
   return zipAsync(Object.fromEntries(Object.entries(files).sort(([a], [b]) => a.localeCompare(b))), 1, stored);
 }
 
+/** The package with this description in it under the name it has; the same bytes when it says so already, null when it cannot be read. */
+export async function withLylDescription(input: Uint8Array, description: string): Promise<Uint8Array | null> {
+  const card = await readLylCardText(input);
+  if (!card) return null;
+  return card.description === normalizeDesignDescription(description) ? input : withLylProjectName(input, card.projectName, description);
+}
+
 /**
  * Where a package carries the picture of its design, the one on the design's card: other programs, a file manager or a
  * library of models, show it without building the design (Discussion #1226). layerling itself does not read it.
