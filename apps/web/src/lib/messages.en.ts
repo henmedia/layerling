@@ -7220,6 +7220,7 @@ export const MESSAGES_EN = {
   "workspace.spaceMouseSpeed": "3D mouse speed",
   "workspace.spaceMouseReport": "Report for a problem",
   "workspace.spaceMouseReportHint": "For a bug report: press Record and move the 3D mouse for {seconds} seconds as you usually do (turn, slide, zoom), then save the file and attach it. Record once with Through 3DxWare ticked and once without.",
+  "workspace.spaceMouseReportContents": "The file also names your browser, its language, your operating system, your screen and window size, your 3D mouse and the size of the design. The design itself and the names you gave are not in it.",
   "workspace.spaceMouseReportRecord": "Record",
   "workspace.spaceMouseReportRecording": "Recording, {seconds} s left: move the 3D mouse now.",
   "workspace.spaceMouseReportDone": "Recorded: on average {turn}°/s turning and {move} mm/s moving.",

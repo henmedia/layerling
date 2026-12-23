@@ -7220,6 +7220,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "workspace.spaceMouseSpeed": "Snelheid 3D-muis",
   "workspace.spaceMouseReport": "Rapport over een probleem",
   "workspace.spaceMouseReportHint": "Voor een foutmelding: druk op Opnemen en beweeg de 3D-muis {seconds} seconden zoals je gewend bent (draaien, schuiven, zoomen), sla dan het bestand op en voeg het toe. Neem één keer op met Via 3DxWare aangevinkt en één keer zonder.",
+  "workspace.spaceMouseReportContents": "In het bestand staan ook je browser, de taal ervan, je besturingssysteem, de grootte van scherm en venster, je 3D-muis en de grootte van het ontwerp. Het ontwerp zelf en de namen die je hebt gegeven staan er niet in.",
   "workspace.spaceMouseReportRecord": "Opnemen",
   "workspace.spaceMouseReportRecording": "Opname loopt, nog {seconds} s: beweeg nu de 3D-muis.",
   "workspace.spaceMouseReportDone": "Opgenomen: gemiddeld {turn}°/s draaien en {move} mm/s bewegen.",

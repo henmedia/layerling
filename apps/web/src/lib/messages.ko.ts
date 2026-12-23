@@ -7201,6 +7201,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "workspace.spaceMouseSpeed": "3D 마우스 속도",
   "workspace.spaceMouseReport": "문제 보고서",
   "workspace.spaceMouseReportHint": "버그 신고용: 기록을 누르고 평소처럼 3D 마우스를 {seconds}초 동안 움직인 다음(회전, 이동, 확대/축소) 파일을 저장해 첨부하세요. '3DxWare 사용'을 켠 상태와 끈 상태로 한 번씩 기록하세요.",
+  "workspace.spaceMouseReportContents": "파일에는 브라우저와 그 언어, 운영 체제, 화면과 창의 크기, 3D 마우스, 디자인의 크기도 적힙니다. 디자인 자체와 직접 붙인 이름은 들어 있지 않습니다.",
   "workspace.spaceMouseReportRecord": "기록",
   "workspace.spaceMouseReportRecording": "기록 중, {seconds}초 남음: 지금 3D 마우스를 움직이세요.",
   "workspace.spaceMouseReportDone": "기록됨: 평균 회전 {turn}°/초, 이동 {move} mm/초.",

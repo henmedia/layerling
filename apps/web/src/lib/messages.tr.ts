@@ -7201,6 +7201,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "workspace.spaceMouseSpeed": "3D fare hızı",
   "workspace.spaceMouseReport": "Bir sorun için rapor",
   "workspace.spaceMouseReportHint": "Hata bildirimi için: Kaydet'e basın ve 3B fareyi her zamanki gibi {seconds} saniye hareket ettirin (döndür, kaydır, yakınlaştır), sonra dosyayı kaydedip ekleyin. Bir kez 3DxWare üzerinden işaretliyken, bir kez de işaretsizken kaydedin.",
+  "workspace.spaceMouseReportContents": "Dosyada tarayıcınız, tarayıcının dili, işletim sisteminiz, ekran ve pencere boyutu, 3D fareniz ve tasarımın boyutu da yazar. Tasarımın kendisi ve verdiğiniz adlar dosyada yer almaz.",
   "workspace.spaceMouseReportRecord": "Kaydet",
   "workspace.spaceMouseReportRecording": "Kaydediliyor, {seconds} sn kaldı: 3B fareyi şimdi hareket ettirin.",
   "workspace.spaceMouseReportDone": "Kaydedildi: ortalama {turn}°/sn dönme ve {move} mm/sn hareket.",

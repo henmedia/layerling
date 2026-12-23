@@ -7207,6 +7207,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "workspace.spaceMouseSpeed": "3D egér sebessége",
   "workspace.spaceMouseReport": "Jelentés egy hibáról",
   "workspace.spaceMouseReportHint": "Hibajelentéshez: nyomja meg a Felvétel gombot, és mozgassa a 3D egeret {seconds} másodpercig a szokásos módon (forgatás, csúsztatás, nagyítás), majd mentse el és csatolja a fájlt. Vegyen fel egyszer bejelölt 3DxWare-en át beállítással és egyszer nélküle.",
+  "workspace.spaceMouseReportContents": "A fájl a böngészőt és annak nyelvét, az operációs rendszert, a képernyő és az ablak méretét, a 3D egeret és a terv méretét is megnevezi. Maga a terv és az Ön által adott nevek nincsenek benne.",
   "workspace.spaceMouseReportRecord": "Felvétel",
   "workspace.spaceMouseReportRecording": "Felvétel folyik, még {seconds} mp: most mozgassa a 3D egeret.",
   "workspace.spaceMouseReportDone": "Felvéve: átlagosan {turn}°/s forgás és {move} mm/s mozgás.",

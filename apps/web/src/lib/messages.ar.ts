@@ -7755,6 +7755,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.spaceMouseSpeed": "سرعة الفأرة ثلاثية الأبعاد",
   "workspace.spaceMouseReport": "تقرير عن مشكلة",
   "workspace.spaceMouseReportHint": "لتقرير خطأ: اضغط «تسجيل» وحرّك الفأرة ثلاثية الأبعاد لمدة {seconds} ثوانٍ كعادتك (دوران، انزلاق، تكبير)، ثم احفظ الملف وأرفقه. سجّل مرة مع تفعيل «عبر 3DxWare» ومرة بدونه.",
+  "workspace.spaceMouseReportContents": "يذكر الملف أيضًا متصفحك ولغته ونظام التشغيل لديك وحجم الشاشة والنافذة وفأرتك ثلاثية الأبعاد وحجم التصميم. أما التصميم نفسه والأسماء التي أعطيتها فليست فيه.",
   "workspace.spaceMouseReportRecord": "تسجيل",
   "workspace.spaceMouseReportRecording": "جارٍ التسجيل، بقي {seconds} ث: حرّك الفأرة ثلاثية الأبعاد الآن.",
   "workspace.spaceMouseReportDone": "تم التسجيل: في المتوسط {turn}°/ث دوران و{move} مم/ث حركة.",

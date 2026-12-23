@@ -7649,6 +7649,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.spaceMouseSpeed": "Швидкість 3D-миші",
   "workspace.spaceMouseReport": "Звіт про проблему",
   "workspace.spaceMouseReportHint": "Для звіту про помилку: натисніть «Записати» й рухайте 3D-мишею, як зазвичай (обертання, зсув, масштабування), протягом {seconds} с, потім збережіть файл і додайте його. Запишіть один раз із позначкою «Через 3DxWare» і один раз без неї.",
+  "workspace.spaceMouseReportContents": "У файлі також указано ваш браузер, його мову, операційну систему, розмір екрана й вікна, 3D-мишу та розмір проєкту. Самого проєкту й наданих вами назв у ньому немає.",
   "workspace.spaceMouseReportRecord": "Записати",
   "workspace.spaceMouseReportRecording": "Запис, лишилося {seconds} с: рухайте 3D-мишею.",
   "workspace.spaceMouseReportDone": "Записано: у середньому обертання {turn}°/s і переміщення {move} mm/s.",

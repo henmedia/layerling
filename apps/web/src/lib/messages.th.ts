@@ -7201,6 +7201,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "workspace.spaceMouseSpeed": "ความเร็วเมาส์ 3 มิติ",
   "workspace.spaceMouseReport": "รายงานปัญหา",
   "workspace.spaceMouseReportHint": "สำหรับรายงานข้อผิดพลาด: กด บันทึก แล้วขยับเมาส์ 3 มิติเป็นเวลา {seconds} วินาทีตามปกติ (หมุน เลื่อน ซูม) จากนั้นบันทึกไฟล์แล้วแนบมา บันทึกหนึ่งครั้งโดยเลือก ผ่าน 3DxWare และอีกครั้งโดยไม่เลือก",
+  "workspace.spaceMouseReportContents": "ไฟล์ยังระบุเบราว์เซอร์และภาษาของเบราว์เซอร์ ระบบปฏิบัติการ ขนาดหน้าจอและหน้าต่าง เมาส์ 3 มิติ และขนาดของดีไซน์ แต่ไม่มีตัวดีไซน์หรือชื่อที่คุณตั้งไว้",
   "workspace.spaceMouseReportRecord": "บันทึก",
   "workspace.spaceMouseReportRecording": "กำลังบันทึก เหลือ {seconds} วินาที: ขยับเมาส์ 3 มิติตอนนี้",
   "workspace.spaceMouseReportDone": "บันทึกแล้ว: เฉลี่ยหมุน {turn}°/วินาที และเคลื่อนที่ {move} มม./วินาที",

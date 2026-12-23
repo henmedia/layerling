@@ -7209,6 +7209,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "workspace.spaceMouseSpeed": "3Dマウスの速度",
   "workspace.spaceMouseReport": "問題のレポート",
   "workspace.spaceMouseReportHint": "不具合の報告用：「記録」を押して、いつもどおり 3D マウスを {seconds} 秒動かし（回転・移動・ズーム）、ファイルを保存して添付してください。「3DxWare経由」をオンにして 1 回、オフにして 1 回記録してください。",
+  "workspace.spaceMouseReportContents": "ファイルには、ブラウザーとその言語、OS、画面とウィンドウのサイズ、3D マウス、デザインの大きさも記録されます。デザインそのものや、付けた名前は含まれません。",
   "workspace.spaceMouseReportRecord": "記録",
   "workspace.spaceMouseReportRecording": "記録中、残り {seconds} 秒：今 3D マウスを動かしてください。",
   "workspace.spaceMouseReportDone": "記録しました：平均で回転 {turn}°/秒、移動 {move} mm/秒。",

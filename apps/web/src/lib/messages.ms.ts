@@ -7201,6 +7201,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "workspace.spaceMouseSpeed": "Kelajuan tetikus 3D",
   "workspace.spaceMouseReport": "Laporan masalah",
   "workspace.spaceMouseReportHint": "Untuk laporan pepijat: tekan Rakam dan gerakkan tetikus 3D selama {seconds} saat seperti biasa (putar, gelongsor, zum), kemudian simpan fail dan lampirkannya. Rakam sekali dengan Melalui 3DxWare ditanda dan sekali tanpanya.",
+  "workspace.spaceMouseReportContents": "Fail itu juga menyebut pelayar anda, bahasanya, sistem pengendalian anda, saiz skrin dan tetingkap, tetikus 3D anda dan saiz reka bentuk. Reka bentuk itu sendiri dan nama yang anda beri tiada di dalamnya.",
   "workspace.spaceMouseReportRecord": "Rakam",
   "workspace.spaceMouseReportRecording": "Merakam, tinggal {seconds} s: gerakkan tetikus 3D sekarang.",
   "workspace.spaceMouseReportDone": "Dirakam: purata {turn}°/s putaran dan {move} mm/s gerakan.",

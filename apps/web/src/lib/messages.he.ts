@@ -7367,6 +7367,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.spaceMouseSpeed": "מהירות עכבר תלת-ממד",
   "workspace.spaceMouseReport": "דוח על בעיה",
   "workspace.spaceMouseReportHint": "לדיווח על באג: לחצו על הקלטה והזיזו את עכבר התלת־ממד במשך {seconds} שניות כרגיל (סיבוב, הזזה, זום), ואז שמרו את הקובץ וצרפו אותו. הקליטו פעם אחת עם 'דרך 3DxWare' מסומן ופעם אחת בלעדיו.",
+  "workspace.spaceMouseReportContents": "בקובץ מצוינים גם הדפדפן שלכם, השפה שלו, מערכת ההפעלה, גודל המסך והחלון, עכבר התלת־ממד וגודל העיצוב. העיצוב עצמו והשמות שנתתם אינם נכללים בו.",
   "workspace.spaceMouseReportRecord": "הקלטה",
   "workspace.spaceMouseReportRecording": "מקליט, נותרו {seconds} שנ׳: הזיזו את עכבר התלת־ממד עכשיו.",
   "workspace.spaceMouseReportDone": "הוקלט: בממוצע {turn}°/ש׳ סיבוב ו־{move} מ״מ/ש׳ תנועה.",

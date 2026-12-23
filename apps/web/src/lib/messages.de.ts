@@ -7219,6 +7219,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "workspace.spaceMouseSpeed": "3D-Maus-Tempo",
   "workspace.spaceMouseReport": "Bericht zu einem Problem",
   "workspace.spaceMouseReportHint": "Für eine Fehlermeldung: Aufnehmen drücken und die 3D-Maus {seconds} Sekunden wie gewohnt bewegen (drehen, schieben, zoomen), dann die Datei speichern und anhängen. Einmal mit angehaktem Über 3DxWare aufnehmen und einmal ohne.",
+  "workspace.spaceMouseReportContents": "In der Datei stehen auch dein Browser, seine Sprache, dein Betriebssystem, die Größe von Bildschirm und Fenster, deine 3D-Maus und die Größe des Entwurfs. Der Entwurf selbst und von dir vergebene Namen stehen nicht darin.",
   "workspace.spaceMouseReportRecord": "Aufnehmen",
   "workspace.spaceMouseReportRecording": "Aufnahme läuft, noch {seconds} s: jetzt die 3D-Maus bewegen.",
   "workspace.spaceMouseReportDone": "Aufgenommen: im Mittel {turn}°/s Drehung und {move} mm/s Bewegung.",

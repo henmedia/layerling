@@ -5933,6 +5933,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.spaceMouseSpeed": "Hitrost 3D miške",
   "workspace.spaceMouseReport": "Poročilo o težavi",
   "workspace.spaceMouseReportHint": "Za prijavo napake: pritisnite Snemaj in {seconds} sekund premikajte 3D-miško kot običajno (vrtenje, drsenje, povečava), nato shranite datoteko in jo priložite. Posnemite enkrat z obkljukanim Prek 3DxWare in enkrat brez.",
+  "workspace.spaceMouseReportContents": "V datoteki so navedeni tudi vaš brskalnik, njegov jezik, operacijski sistem, velikost zaslona in okna, 3D-miška in velikost načrta. Samega načrta in imen, ki ste jih dali, v njej ni.",
   "workspace.spaceMouseReportRecord": "Snemaj",
   "workspace.spaceMouseReportRecording": "Snemanje, še {seconds} s: zdaj premikajte 3D-miško.",
   "workspace.spaceMouseReportDone": "Posneto: povprečno {turn}°/s vrtenja in {move} mm/s premika.",

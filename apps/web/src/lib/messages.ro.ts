@@ -7382,6 +7382,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.spaceMouseSpeed": "Viteza mouse-ului 3D",
   "workspace.spaceMouseReport": "Raport despre o problemă",
   "workspace.spaceMouseReportHint": "Pentru un raport de eroare: apasă Înregistrează și mișcă mouse-ul 3D {seconds} secunde ca de obicei (rotire, glisare, zoom), apoi salvează fișierul și atașează-l. Înregistrează o dată cu Prin 3DxWare bifat și o dată fără.",
+  "workspace.spaceMouseReportContents": "Fișierul numește și browserul tău, limba lui, sistemul de operare, dimensiunea ecranului și a ferestrei, mouse-ul 3D și dimensiunea proiectului. Proiectul în sine și numele date de tine nu sunt în el.",
   "workspace.spaceMouseReportRecord": "Înregistrează",
   "workspace.spaceMouseReportRecording": "Se înregistrează, mai sunt {seconds} s: mișcă acum mouse-ul 3D.",
   "workspace.spaceMouseReportDone": "Înregistrat: în medie {turn}°/s rotire și {move} mm/s mișcare.",

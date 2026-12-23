@@ -1656,6 +1656,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "workspace.spaceMouseSpeed": "3D-musens hastighed",
   "workspace.spaceMouseReport": "Rapport om et problem",
   "workspace.spaceMouseReportHint": "Til en fejlrapport: tryk Optag og bevæg 3D-musen i {seconds} sekunder, som du plejer (drej, skub, zoom), gem så filen og vedhæft den. Optag én gang med Gennem 3DxWare slået til og én gang uden.",
+  "workspace.spaceMouseReportContents": "Filen nævner også din browser, dens sprog, dit styresystem, størrelsen på skærm og vindue, din 3D-mus og designets størrelse. Selve designet og de navne, du har givet, er ikke med.",
   "workspace.spaceMouseReportRecord": "Optag",
   "workspace.spaceMouseReportRecording": "Optager, {seconds} s tilbage: bevæg 3D-musen nu.",
   "workspace.spaceMouseReportDone": "Optaget: i gennemsnit {turn}°/s drejning og {move} mm/s bevægelse.",

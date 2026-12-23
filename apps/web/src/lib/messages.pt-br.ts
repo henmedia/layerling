@@ -7207,6 +7207,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "workspace.spaceMouseSpeed": "Velocidade do mouse 3D",
   "workspace.spaceMouseReport": "Relatório de um problema",
   "workspace.spaceMouseReportHint": "Para relatar um bug: pressione Gravar e mova o mouse 3D por {seconds} segundos como de costume (girar, deslizar, zoom), depois salve o arquivo e anexe-o. Grave uma vez com Através do 3DxWare marcado e outra sem.",
+  "workspace.spaceMouseReportContents": "O arquivo também informa seu navegador, o idioma dele, seu sistema operacional, o tamanho da tela e da janela, seu mouse 3D e o tamanho do projeto. O projeto em si e os nomes que você deu não estão nele.",
   "workspace.spaceMouseReportRecord": "Gravar",
   "workspace.spaceMouseReportRecording": "Gravando, faltam {seconds} s: mova o mouse 3D agora.",
   "workspace.spaceMouseReportDone": "Gravado: em média {turn}°/s de giro e {move} mm/s de movimento.",

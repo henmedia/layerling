@@ -39,8 +39,11 @@ async function spaceMouseReportSetup(): Promise<SpaceMouseSetup> {
  * The third way, through 3DxWare, 3Dconnexion's driver, has a switch of its own and works in every browser. While it is
  * ticked and 3DxWare answers, the page reads the mouse no other way (Issue #2257), so it is the way the directions and the
  * speed are set for; ticked but not found, the mouse is read as without it.
+ *
+ * On the start page the report has nothing to record: no view follows the mouse there, so it could only say 0. A
+ * recording begun in a design can still be seen to its end and saved.
  */
-export function SpaceMouseSetting() {
+export function SpaceMouseSetting({ startPage = false }: { startPage?: boolean }) {
   const [supported, setSupported] = useState(false);
   const [names, setNames] = useState<string[]>([]);
   const [failed, setFailed] = useState(false);
@@ -219,13 +222,16 @@ export function SpaceMouseSetting() {
           </small>
         </label>
       ) : null}
-      {controlsVisible || driverSettings.enabled || report.recording || report.result ? (
+      {(!startPage && (controlsVisible || driverSettings.enabled)) || report.recording || report.result ? (
         <fieldset className="workspace-space-mouse-invert workspace-space-mouse-report" aria-label={t("workspace.spaceMouseReport")}>
           <span className="workspace-space-mouse-invert-title">{t("workspace.spaceMouseReport")}</span>
-          <small className="workspace-space-mouse-invert-way">{t("workspace.spaceMouseReportHint", { seconds: SPACE_MOUSE_REPORT_SECONDS })}</small>
-          <button type="button" className="workspace-custom-snap-add" disabled={report.recording} onClick={() => startSpaceMouseReport(SPACE_MOUSE_REPORT_SECONDS, spaceMouseReportSetup)}>
-            {t("workspace.spaceMouseReportRecord")}
-          </button>
+          {startPage ? null : <small className="workspace-space-mouse-invert-way">{t("workspace.spaceMouseReportHint", { seconds: SPACE_MOUSE_REPORT_SECONDS })}</small>}
+          <small className="workspace-space-mouse-invert-way">{t("workspace.spaceMouseReportContents")}</small>
+          {startPage ? null : (
+            <button type="button" className="workspace-custom-snap-add" disabled={report.recording} onClick={() => startSpaceMouseReport(SPACE_MOUSE_REPORT_SECONDS, spaceMouseReportSetup)}>
+              {t("workspace.spaceMouseReportRecord")}
+            </button>
+          )}
           {report.recording ? (
             <small className="workspace-space-mouse-invert-way" role="status">{t("workspace.spaceMouseReportRecording", { seconds: report.secondsLeft })}</small>
           ) : report.result ? (

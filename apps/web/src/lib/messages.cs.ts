@@ -7376,6 +7376,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "workspace.spaceMouseSpeed": "Rychlost 3D myši",
   "workspace.spaceMouseReport": "Hlášení problému",
   "workspace.spaceMouseReportHint": "Pro hlášení chyby: stiskněte Nahrát a {seconds} sekund pohybujte 3D myší jako obvykle (otáčení, posun, zoom), pak soubor uložte a přiložte. Nahrajte jednou se zaškrtnutým Přes 3DxWare a jednou bez.",
+  "workspace.spaceMouseReportContents": "V souboru je také uveden prohlížeč a jeho jazyk, operační systém, velikost obrazovky a okna, 3D myš a velikost projektu. Samotný projekt ani názvy, které jste zadali, v něm nejsou.",
   "workspace.spaceMouseReportRecord": "Nahrát",
   "workspace.spaceMouseReportRecording": "Nahrává se, zbývá {seconds} s: teď pohybujte 3D myší.",
   "workspace.spaceMouseReportDone": "Nahráno: průměrně {turn}°/s otáčení a {move} mm/s posunu.",

@@ -7209,6 +7209,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "workspace.spaceMouseSpeed": "3D 滑鼠速度",
   "workspace.spaceMouseReport": "問題報告",
   "workspace.spaceMouseReportHint": "用於錯誤回報：按「錄製」，像平常一樣移動 3D 滑鼠 {seconds} 秒（旋轉、平移、縮放），然後儲存檔案並附上。勾選「透過 3DxWare」錄製一次，不勾選再錄製一次。",
+  "workspace.spaceMouseReportContents": "檔案中也會寫明你的瀏覽器及其語言、作業系統、螢幕和視窗大小、3D 滑鼠以及設計的尺寸。設計本身和你取的名稱不在其中。",
   "workspace.spaceMouseReportRecord": "錄製",
   "workspace.spaceMouseReportRecording": "正在錄製，剩餘 {seconds} 秒：請現在移動 3D 滑鼠。",
   "workspace.spaceMouseReportDone": "已錄製：平均旋轉 {turn}°/秒，移動 {move} 公釐/秒。",

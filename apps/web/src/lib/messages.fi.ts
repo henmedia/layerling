@@ -7201,6 +7201,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "workspace.spaceMouseSpeed": "3D-hiiren nopeus",
   "workspace.spaceMouseReport": "Raportti ongelmasta",
   "workspace.spaceMouseReportHint": "Vikailmoitusta varten: paina Tallenna ja liikuta 3D-hiirtä {seconds} sekuntia tavalliseen tapaan (kierto, siirto, zoomaus), tallenna sitten tiedosto ja liitä se. Tallenna kerran 3DxWaren kautta -valinta päällä ja kerran ilman.",
+  "workspace.spaceMouseReportContents": "Tiedostossa mainitaan myös selaimesi, sen kieli, käyttöjärjestelmäsi, näytön ja ikkunan koko, 3D-hiiresi ja suunnitelman koko. Itse suunnitelma ja antamasi nimet eivät ole siinä.",
   "workspace.spaceMouseReportRecord": "Tallenna",
   "workspace.spaceMouseReportRecording": "Tallennetaan, {seconds} s jäljellä: liikuta 3D-hiirtä nyt.",
   "workspace.spaceMouseReportDone": "Tallennettu: keskimäärin {turn}°/s kiertoa ja {move} mm/s liikettä.",
