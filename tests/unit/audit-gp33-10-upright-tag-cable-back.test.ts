@@ -2,7 +2,7 @@
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { ShapeInspector, type TextLayerPatch } from "@/components/workplane/ShapeInspector";
+import { ShapeInspector, TagSideViewContext, type TextLayerPatch } from "@/components/workplane/ShapeInspector";
 import { layeredTextShape, textLayerStack } from "@/lib/editorTextTags";
 import { t } from "@/lib/i18n";
 import { DEFAULT_TEXT_LAYERS } from "@/lib/textLayers";
@@ -30,14 +30,16 @@ const tag = (overrides: Partial<WorkplaneShape>) => {
 
 function card(shape: WorkplaneShape) {
   const onLayerText = vi.fn<(patch: TextLayerPatch) => void>();
+  const showSide = vi.fn<(side: "front" | "back") => void>();
   host = document.createElement("div");
   document.body.appendChild(host);
   root = createRoot(host);
-  act(() => root!.render(createElement(ShapeInspector, {
-    shape, snap: 1, snapOpen: false, workspace: DEFAULT_WORKPLANE_WORKSPACE, onUpdate: vi.fn(), onSnapChange: vi.fn(), onSnapOpenChange: vi.fn(), textLayerStack: textLayerStack(shape), onLayerText, onTextTags: vi.fn(),
-  })));
+  const show = (next: WorkplaneShape) => act(() => root!.render(createElement(TagSideViewContext.Provider, { value: showSide }, createElement(ShapeInspector, {
+    shape: next, snap: 1, snapOpen: false, workspace: DEFAULT_WORKPLANE_WORKSPACE, onUpdate: vi.fn(), onSnapChange: vi.fn(), onSnapOpenChange: vi.fn(), textLayerStack: textLayerStack(next), onLayerText, onTextTags: vi.fn(),
+  }))));
+  show(shape);
   const back = [...host.querySelectorAll<HTMLButtonElement>(".tag-side-switch button")][1]!;
-  return { host, back, onLayerText };
+  return { host, back, onLayerText, show, showSide };
 }
 
 describe("audit gp33-10: text on the back of an upright tag that keeps a cable channel for later (#2887)", () => {
@@ -59,6 +61,22 @@ describe("audit gp33-10: text on the back of an upright tag that keeps a cable c
     act(() => { vi.advanceTimersByTime(3000); });
     expect(onLayerText).toHaveBeenCalledTimes(1);
     expect(onLayerText.mock.calls[0]![0]).toMatchObject({ back: { text: "Hi" }, cable: null });
+  });
+
+  it.each([["straight letters with their channel cut", {}, true], ["curved letters", { textCurved: true }, false]] as const)("goes back to the front when undo brings %s back while the back is open", (_name, before, channel) => {
+    const { host: el, back, show, showSide } = card(tag({ textVertical: true, width: 14, depth: 60, textCable: CABLE }));
+    act(() => back.click());
+    expect(showSide).toHaveBeenLastCalledWith("back");
+    show(tag({ textCable: CABLE, ...before }));
+    // Typing on in the back's box would have taken the channel off without a word.
+    expect(el.querySelector(".tag-back")).toBeNull();
+    expect(showSide).toHaveBeenLastCalledWith("front");
+    expect(showSide).toHaveBeenCalledTimes(2);
+    const tabs = [...el.querySelectorAll<HTMLButtonElement>(".tag-side-switch button")];
+    if (channel) expect(tabs.map((tab) => [tab.getAttribute("aria-selected"), tab.disabled])).toEqual([["true", false], ["false", true]]);
+    // The front stays the open side when the letters are upright once more.
+    show(tag({ textVertical: true, width: 14, depth: 60, textCable: CABLE }));
+    expect(el.querySelector(".tag-back")).toBeNull();
   });
 
   it("keeps the back closed on straight letters with a channel, and leaves a tag without one alone", () => {

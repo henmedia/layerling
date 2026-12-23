@@ -82,9 +82,13 @@ async function bridgeGet() {
   }
   // Another program on that port may answer every address with a page of its own.
   if (!Array.isArray(payload?.editors)) {
-    throw new Error(`What answers at ${baseUrl} is not Layerling. Start Layerling with "npm run dev", or set LAYERLING_URL to the address it runs at.`);
+    throw notLayerling();
   }
   return payload;
+}
+
+function notLayerling() {
+  return new Error(`What answers at ${baseUrl} is not Layerling. Start Layerling with "npm run dev", or set LAYERLING_URL to the address it runs at.`);
 }
 
 async function bridgeCommand(action, args = {}, defaultTimeoutMs = 15000) {
@@ -119,6 +123,8 @@ async function bridgeCommand(action, args = {}, defaultTimeoutMs = 15000) {
     }),
   }, commandTimeoutMs + 10000);
   const payload = await response.json().catch(() => null);
+  // With an editor named, the list was not asked for first, which finds out about another program on that port.
+  if (response.ok && typeof payload?.ok !== "boolean") throw notLayerling();
   if (!payload?.ok) {
     throw new Error(payload?.error || `Layerling command failed with HTTP ${response.status}`);
   }

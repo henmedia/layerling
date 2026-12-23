@@ -4609,7 +4609,7 @@ function getShapePropertiesWithAppLimits(
       height,
       { id: "arrowAngle", label: t("prop.arrowAngle"), value: measures.angle, min: MIN_ARROW_ANGLE, max: MAX_ARROW_ANGLE, step: 1, onChange: (value) => onUpdate({ arrowAngle: value }) },
       shaft,
-      { id: "arrowHeadWidth", label: t("prop.arrowHeadWidth"), value: measures.headWidth, min: 0.2, max: maxArrowHeadWidth(width), step: 0.1, onChange: (value) => onUpdate({ arrowHeadWidth: value }) },
+      { id: "arrowHeadWidth", label: t("prop.arrowHeadWidth"), value: measures.headWidth, min: 0.2, max: maxArrowHeadWidth(width), typedMax: maxArrowHeadWidth(width), step: 0.1, onChange: (value) => onUpdate({ arrowHeadWidth: value }) },
       head,
       double,
       { type: "toggle", id: "arrowReverse", label: t("prop.arrowReverse"), value: measures.reverse, onChange: (value) => onUpdate({ arrowReverse: value }) },
@@ -5669,6 +5669,7 @@ function getShapePropertiesWithAppLimits(
           value: shape.hingeNutWidth ?? 0,
           min: 0,
           max: MAX_HINGE_NUT_WIDTH,
+          typedMax: MAX_HINGE_NUT_WIDTH,
           step: 0.1,
           // What it is now, and how deep the leaf lets the pocket go.
           hint: plan.nutDepth > 0
@@ -7936,6 +7937,7 @@ function getShapePropertiesWithAppLimits(
           value: measures.grooveWidth,
           min: MIN_PULLEY_GROOVE_WIDTH,
           max: MAX_PULLEY_GROOVE_WIDTH,
+          typedMax: MAX_PULLEY_GROOVE_WIDTH,
           step: 0.5,
           hint: t("inspector.pulleyGrooveWidthHint"),
           onChange: (value) => applyPulley({ pulleyGrooveWidth: value }),
@@ -11797,20 +11799,26 @@ export const TagSideViewContext = createContext<((side: "front" | "back") => voi
 /**
  * Front | Back at the top of the name tag and the icon tag cards: the back has its own text (tagBack.ts). Back shows the
  * tag turned over in the 3D view (only the tag, in its place), and Front, or leaving the card, shows it as it is again. A
- * dot on Back says there is text on it.
+ * dot on Back says there is text on it. Once the tag can have no back text any more (undo brings its cable channel back, or
+ * curves its letters), the card and the 3D view return to the front: typing on would have taken the channel off.
  */
-function useTagSide() {
+function useTagSide(backAllowed = true) {
   const showSide = useContext(TagSideViewContext);
   const [side, setSide] = useState<"front" | "back">("front");
   const sideRef = useRef(side);
   sideRef.current = side;
   useEffect(() => () => { if (sideRef.current === "back") showSide?.("front"); }, [showSide]);
+  useEffect(() => {
+    if (backAllowed || sideRef.current === "front") return;
+    setSide("front");
+    showSide?.("front");
+  }, [backAllowed, showSide]);
   const choose = (next: "front" | "back") => {
     if (next === sideRef.current) return;
     setSide(next);
     showSide?.(next);
   };
-  return { side, choose };
+  return { side: backAllowed ? side : "front", choose };
 }
 
 function TagSideSwitch({ side, hasBack, backDisabled = false, onChange }: { side: "front" | "back"; hasBack: boolean; /** No back text now (a name tag's cable channel runs there, Discussion #2887). */ backDisabled?: boolean; onChange: (side: "front" | "back") => void }) {
@@ -12333,10 +12341,10 @@ function NameTagCard({
   onInteractionActiveChange?: (active: boolean) => void;
 }) {
   const [open, setOpen] = useState(true);
-  const tagSide = useTagSide();
   const { source, layers, keyring, keyring2 } = stack;
   // Upright or curved letters keep a cable channel for later without cutting it (textLayerShapes): it is in nobody's way there.
   const cableCut = Boolean(source.textCable && !source.textCurved && !source.textVertical);
+  const tagSide = useTagSide(!source.textCurved && (!cableCut || Boolean(stack.back)));
   const steps = useLayerStepsGuard(layerSteps);
   // Every change goes through the question; new colours only keep the layers' own changes and do not ask.
   const onLayerText = (patch: TextLayerPatch) => steps.guard(
@@ -12418,7 +12426,7 @@ function NameTagCard({
         <div key={steps.resetKey} className="property-list text-layers-body name-tag-body" id={`name-tag-${shapeId}`}>
           {source.textCurved ? null : <TagSideSwitch side={tagSide.side} hasBack={Boolean(stack.back)} backDisabled={cableCut} onChange={tagSide.choose} />}
           {cableCut && !stack.back ? <p className="property-hint">{t("nameTag.cableBackNote")}</p> : null}
-          {tagSide.side === "back" && !source.textCurved ? (
+          {tagSide.side === "back" ? (
             <TagBackFields back={stack.back} layers={layers} flush={stack.flush} font={source.font} followsTag workspace={workspace} disabled={disabled} onChange={(back) => onLayerText({ back, ...(back && source.textCable ? { cable: null } : {}) })} onInteractionActiveChange={onInteractionActiveChange} />
           ) : (
             <>

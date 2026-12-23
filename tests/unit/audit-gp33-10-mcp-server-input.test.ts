@@ -10,6 +10,8 @@ type Answer = { id: unknown; result?: { isError?: boolean; content?: { type: str
 /** What the stand-in for layerling answers: to the editor list (GET) and to a command (POST). */
 let editorList = "";
 let commandAnswer = "";
+/** What the last command sent to it said. */
+let commandBody = "";
 let bridge: http.Server;
 let server: ChildProcessWithoutNullStreams;
 const waiting = new Map<unknown, (answer: Answer) => void>();
@@ -25,8 +27,12 @@ const call = (name: string, args: object = {}) => ask("tools/call", { name, argu
 
 beforeAll(async () => {
   bridge = http.createServer((request, response) => {
-    request.resume();
-    request.on("end", () => response.end(request.method === "POST" ? commandAnswer : editorList));
+    const parts: Buffer[] = [];
+    request.on("data", (part: Buffer) => parts.push(part));
+    request.on("end", () => {
+      if (request.method === "POST") commandBody = Buffer.concat(parts).toString("utf8");
+      response.end(request.method === "POST" ? commandAnswer : editorList);
+    });
   });
   await new Promise<void>((done) => bridge.listen(0, "127.0.0.1", done));
   server = spawn(process.execPath, [resolve("scripts/layerling-mcp-server.mjs")], {
@@ -48,9 +54,9 @@ describe("audit gp33-10: the MCP server and what it is sent", () => {
   it("takes in a message of 100 MB without searching all of it again with every piece", async () => {
     const started = performance.now();
     expect(await ask("ping", { file: "A".repeat(100_000_000) })).toMatchObject({ result: {} });
-    // It took over a minute when every piece had all of it searched again.
-    expect(performance.now() - started).toBeLessThan(8000);
-  }, 10_000);
+    // It took over a minute when every piece had all of it searched again, and takes 1 to 8 s now, by how busy the machine is.
+    expect(performance.now() - started).toBeLessThan(30_000);
+  }, 60_000);
 
   it("reads lines however the pieces fall, and a last one with Windows line ends", async () => {
     const answers = [101, 102, 103].map((id) => new Promise<Answer>((done) => waiting.set(id, done)));
@@ -72,11 +78,37 @@ describe("audit gp33-10: the MCP server and what it is sent", () => {
     }
   });
 
+  it("says so too when the editor was named, so its list was never asked for", async () => {
+    commandAnswer = "<html>another program</html>";
+    const { result } = await call("layerling_read_scene", { editorNumber: 1 });
+    expect(result?.isError).toBe(true);
+    expect(result?.content?.[0]?.text).toMatch(/not layerling.*LAYERLING_URL/i);
+    commandAnswer = '{"ok":false,"error":"The design is busy"}';
+    const refused = await call("layerling_read_scene", { editorNumber: 1 });
+    expect(refused.result?.content?.[0]?.text).toBe("The design is busy");
+  });
+
   it("answers a command without data with a text all the same", async () => {
     editorList = '{"editors":[{"editorNumber":1}]}';
     commandAnswer = '{"ok":true}';
     const { result } = await call("layerling_read_scene");
     expect(result?.isError).toBeUndefined();
     expect(result?.content).toEqual([{ type: "text", text: "null" }]);
+  });
+
+  // The last one: it closes the server's input.
+  it("hands on every letter whole when the pieces cut through them, also in a last line without an end", async () => {
+    editorList = '{"editors":[{"editorNumber":1}]}';
+    commandAnswer = '{"ok":true,"data":{}}';
+    const name = "Größe € 中文 🚀 مرحبا";
+    const answer = new Promise<Answer>((done) => waiting.set(900, done));
+    const bytes = Buffer.from(JSON.stringify({ jsonrpc: "2.0", id: 900, method: "tools/call", params: { name: "layerling_rename_project", arguments: { name } } }), "utf8");
+    for (let at = 0; at < bytes.length; at += 1) {
+      server.stdin.write(bytes.subarray(at, at + 1));
+      if (at % 8 === 0) await new Promise((done) => setTimeout(done, 1));
+    }
+    server.stdin.end();
+    expect((await answer).result?.isError).toBeUndefined();
+    expect(commandBody).toContain(name);
   });
 });

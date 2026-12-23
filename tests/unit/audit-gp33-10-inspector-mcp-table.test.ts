@@ -37,6 +37,13 @@ const type = (field: HTMLInputElement, text: string) => act(() => {
 });
 const press = (field: HTMLInputElement, key: string) => act(() => { field.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true })); });
 
+/** Fields that only show in another style than the one a shape starts with: a width typed far past the limit. */
+const STYLES: Array<[string, string, Partial<WorkplaneShape>]> = [
+  ["pulley", "pulleyGrooveWidth", { pulleyGroove: "v" }],
+  ["hinge", "hingeNutWidth", { hingeScrewHoles: 2, hingeScrewHead: "nut" }],
+  ["arrow", "arrowHeadWidth", { arrowStyle: "curved", width: 50, depth: 50 }],
+];
+
 /** The kinds added or given new settings since v1.205.0, and those whose fields end in Width with a limit of their own. */
 const IDS = ["arrow", "keyhole", "head", "bearing", "brick", "braille", "latch", "pulley", "dovetail"];
 
@@ -84,4 +91,18 @@ describe("audit gp33-10: every number field of the panel against what is stored 
     expect(checked).toBeGreaterThan(0);
     expect(wrong).toEqual([]);
   }, 10000);
+
+  it.each(STYLES)("%s: %s typed past the limit is stored as the limit", (assetId, id, style) => {
+    const asset = libraryShapeAssets.find((entry) => entry.id === assetId) ?? libraryShapeAssets.find((entry) => entry.kind === assetId)!;
+    const shape = canonicalizeShape({ ...makeShapeFromAsset(asset, { x: 0, z: 0, elevation: 0 }), id: "s", ...style } as WorkplaneShape);
+    const { host, onUpdate } = panel(shape);
+    const field = input(host, id)!;
+    act(() => field.focus());
+    type(field, "5000");
+    press(field, "Enter");
+    const stored = (onUpdate.mock.calls[0]?.[0] as Record<string, unknown>)[id] as number;
+    const limit = Number(host.querySelector<HTMLInputElement>(`label.range-property[data-property="${id}"] input[type="range"]`)!.max);
+    expect(stored).toBeCloseTo(limit, 5);
+    expect(stored).toBeLessThan(100);
+  });
 });
