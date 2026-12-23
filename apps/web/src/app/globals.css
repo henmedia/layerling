@@ -8532,6 +8532,13 @@ html[data-theme="dark"] .sketch-shape-options .unit {
   left: 50%;
   z-index: 10;
   display: flex;
+  /* With everything selected it holds more than a small window is wide: it goes on in a second row, clear of the
+     view bar on the left, instead of running out of the window with its icons pressed to dots. */
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  width: max-content;
+  max-width: calc(100% - 144px);
   gap: 5px;
   padding: 5px;
   background: rgba(255, 255, 255, 0.94);
@@ -8576,6 +8583,7 @@ html[data-theme="dark"] .sketch-shape-options .unit {
 }
 
 .sketch-point-actions svg {
+  flex: none;
   width: 17px;
   height: 17px;
 }
@@ -8591,6 +8599,18 @@ html[data-theme="dark"] .sketch-shape-options .unit {
   height: 20px;
   margin: auto 2px;
   background: #dccdbd;
+}
+
+/* On a phone the names would fill seven rows and cover the selection: the icons alone need three at most. */
+@media (max-width: 720px) {
+  .sketch-point-actions button > svg + span,
+  .sketch-point-actions .sketch-point-divider {
+    display: none;
+  }
+
+  .sketch-point-actions button {
+    min-width: 35px;
+  }
 }
 
 /* The middle of the selection, typed in mm from the sketch's origin (#1064). */
