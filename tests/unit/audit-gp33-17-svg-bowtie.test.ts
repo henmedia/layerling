@@ -31,23 +31,19 @@ describe("Audit gp33-17: symmetric self-crossing SVG outlines (bow tie)", () => 
     expect(sym.shape.importedMesh!.triangleCount).toBeGreaterThan(20);
   });
 
-  it("imports a symmetric bow tie as a hole inside an outer rectangle and as a closed stroke", () => {
-    const bowTieHole = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M0 0 H100 V100 H0 Z M20 20 L80 80 L80 20 L20 80 Z" fill="#000"/></svg>`;
-    const withHole = importedShapeFromSvgWithReport("plate-bowtie-hole.svg", bowTieHole);
-    expect(withHole.skippedShapes).toBe(0);
-    expect(invalidSvgMeshReason(withHole.shape)).toBeNull();
-    // 100x100 = 10000 minus 60x60/2 = 1800 -> ~8200 mm² x 4 mm = ~32800 mm³ (solid plate would be 40000 mm³).
-    const pos = withHole.shape.importedMesh!.positions;
-    let vol = 0;
-    for (let i = 0; i < pos.length; i += 9) {
-      const [ax, ay, az, bx, by, bz, cx, cy, cz] = [
-        pos[i], pos[i + 1], pos[i + 2], pos[i + 3], pos[i + 4], pos[i + 5], pos[i + 6], pos[i + 7], pos[i + 8],
-      ];
-      vol += (ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx)) / 6;
+  it("leaves a drawing that is taken without its bow tie as it was: a saved design reads its SVG again when it opens", () => {
+    // Before GP33 the bow tie beside or inside another outline was left out without a word. A design saved then must not
+    // open with one more piece or one more hole.
+    const plate = "M0 0 H100 V100 H0 Z";
+    const drawing = (d: string) => importedShapeFromSvgWithReport("plate.svg", `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100"><path d="${d}" fill="#000"/></svg>`);
+    const alone = drawing(plate).shape.importedMesh!.positions;
+    expect(alone.length).toBeGreaterThan(0);
+    for (const bowTie of ["M20 20 L80 80 L80 20 L20 80 Z", "M120 20 L180 80 L180 20 L120 80 Z"]) {
+      expect(drawing(`${plate} ${bowTie}`).shape.importedMesh!.positions).toEqual(alone);
     }
-    expect(Math.abs(vol)).toBeGreaterThan(31_000);
-    expect(Math.abs(vol)).toBeLessThan(34_000);
+  });
 
+  it("imports a symmetric bow tie drawn as a closed stroke", () => {
     const strokedBowTie = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M0 0 L40 40 L40 0 L0 40 Z" fill="none" stroke="#000" stroke-width="1"/></svg>`;
     const stroked = importedShapeFromSvgWithReport("stroked-bowtie.svg", strokedBowTie);
     expect(stroked.skippedShapes).toBe(0);
