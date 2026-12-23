@@ -41,7 +41,7 @@ describe("overhang figures of a plain group (gp33-13)", () => {
     expect(bodyOverhang(pin, 45, Infinity, cover)).toMatchObject({ areaMm2: 0, steepestDegrees: null });
   });
 
-  it("keeps the figures of a group that is a hole's cut or stands apart", () => {
+  it("keeps the figures of a group whose parts stand apart", () => {
     const apart = [box("a", { elevation: 3 }), box("b", { x: 30, elevation: 3 })];
     expect(overhangFigures([group(apart)], 45).areaMm2).toBeCloseTo(200, 6);
     expect(overhangFigures([group(apart, { groupOperation: "bundle" })], 45).areaMm2).toBeCloseTo(200, 6);
