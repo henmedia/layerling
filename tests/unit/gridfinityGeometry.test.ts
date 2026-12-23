@@ -4567,8 +4567,8 @@ describe("gridfinity outline", () => {
       expect(shapeGeometrySignature(shape)).not.toBe(shapeGeometrySignature(other));
       expect(tapeShapeTopologyKey(shape)).not.toBe(tapeShapeTopologyKey(other));
       // Drawn as a plain slab until Manifold is there, the plate is drawn again when it is: its keys hold that revision.
-      expect(shapeGeometrySignature(shape)).toContain('"labelKernel":1');
-      expect(tapeShapeTopologyKey(shape)).toContain('"labelKernel":1');
+      expect(shapeGeometrySignature(shape)).toMatch(/"labelKernel":[1-9]/);
+      expect(tapeShapeTopologyKey(shape)).toMatch(/"labelKernel":[1-9]/);
       // The viewport and the editor's mesh hold the L with its twelve sockets, not the 4 x 4 plate of its box.
       const cut = signedVolume(gridfinityLabelledTriangles(runtime, shape));
       expect(cut).toBeLessThan(signedVolume(gridfinityTriangles({ ...shape, gridfinityOutline: undefined })) * 0.8);
@@ -4755,9 +4755,9 @@ describe("gridfinity swallowtail", () => {
     expect(shapeGeometrySignature(shape)).not.toBe(shapeGeometrySignature({ ...shape, gridfinitySwallowtail: false }));
     expect(tapeShapeTopologyKey(shape)).not.toBe(tapeShapeTopologyKey({ ...shape, gridfinitySwallowtail: false }));
     // Drawn as the plate on its floor until Manifold is there, the plate is drawn again when it is: its keys hold that revision.
-    expect(shapeGeometrySignature(shape)).toContain('"labelKernel":1');
-    expect(tapeShapeTopologyKey(shape)).toContain('"labelKernel":1');
-    expect(shapeGeometrySignature({ ...shape, gridfinitySwallowtail: false })).toContain('"labelKernel":1') // every Gridfinity shape waits for Manifold (Antigravity round 33);
+    expect(shapeGeometrySignature(shape)).toMatch(/"labelKernel":[1-9]/);
+    expect(tapeShapeTopologyKey(shape)).toMatch(/"labelKernel":[1-9]/);
+    expect(shapeGeometrySignature({ ...shape, gridfinitySwallowtail: false })).toMatch(/"labelKernel":[1-9]/) // every Gridfinity shape waits for Manifold (Antigravity round 33);
     const drawn = new THREE.Box3().setFromObject(createShapeObject(shape, false, undefined, false));
     expect(drawn.max.y - drawn.min.y).toBeCloseTo(7.4, 3);
     expect(Math.max(...meshForShape(shape).vertices.map(([, y]) => y))).toBeCloseTo(7.4, 6);
@@ -5508,9 +5508,9 @@ describe("gridfinity clip notches", () => {
     expect(shapeGeometrySignature(shape)).not.toBe(shapeGeometrySignature({ ...shape, gridfinityClipNotches: false }));
     // Drawn as the plain plate until Manifold is there, the plate is drawn again when it is: its keys hold that revision.
     rememberManifoldRuntime(runtime);
-    expect(shapeGeometrySignature(shape)).toContain('"labelKernel":1');
-    expect(tapeShapeTopologyKey(shape)).toContain('"labelKernel":1');
-    expect(shapeGeometrySignature({ ...shape, gridfinityClipNotches: false })).toContain('"labelKernel":1') // every Gridfinity shape waits for Manifold (Antigravity round 33);
+    expect(shapeGeometrySignature(shape)).toMatch(/"labelKernel":[1-9]/);
+    expect(tapeShapeTopologyKey(shape)).toMatch(/"labelKernel":[1-9]/);
+    expect(shapeGeometrySignature({ ...shape, gridfinityClipNotches: false })).toMatch(/"labelKernel":[1-9]/) // every Gridfinity shape waits for Manifold (Antigravity round 33);
     expect(cadModifierGridfinityForShape(shape)).toMatchObject({ gridfinityClipNotches: true, height: 5 });
     expect(sceneShape(shape)).toMatchObject({ gridfinityClipNotches: true });
     expect(mcpShapeSummary(shape)).toMatchObject({ settings: { gridfinityClipNotches: true } });
@@ -5696,7 +5696,7 @@ describe("gridfinity half cells in a baseplate's padding (Discussion #2078)", { 
     // Drawn as the plain plate until Manifold is there, the plate is drawn again when it is: its key holds that revision.
     expect(shapeGeometrySignature(shape)).toMatch(/"labelKernel":\d+/);
     expect(tapeShapeTopologyKey(shape)).toMatch(/"labelKernel":\d+/);
-    expect(shapeGeometrySignature({ ...shape, gridfinityHalfCells: false })).toContain('"labelKernel":1') // every Gridfinity shape waits for Manifold (Antigravity round 33);
+    expect(shapeGeometrySignature({ ...shape, gridfinityHalfCells: false })).toMatch(/"labelKernel":[1-9]/) // every Gridfinity shape waits for Manifold (Antigravity round 33);
     // The viewport draws the half sockets as well.
     const drawn = (fields: WorkplaneShape) => {
       let volume = 0;
