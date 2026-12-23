@@ -131,6 +131,10 @@ describe("Audit gp33-57: the section view's title stays in the view", () => {
     buttonBottom = 380;
     resized(stage);
     expect(place()).toEqual({ top: 8, bottom: 420 - 32 });
+    // And on again: it fills the view as before.
+    viewHeight = 640;
+    resized(stage);
+    expect(place()).toEqual({ top: 8, bottom: 640 - 32 });
   });
 
   it("is lowered when its button moves up: the bar in two columns, and the bar moved by hand", () => {
@@ -193,10 +197,10 @@ describe("Audit gp33-57: the section view's title stays in the view", () => {
       point("pointerup", 100, 180);
     });
     expect(place().top).toBe(58);
-    expect(JSON.parse(stored()!)).toEqual({ left: 64, top: 58 });
     viewHeight = 600;
     resized(stage);
     expect(place().top).toBe(58);
+    expect(JSON.parse(stored()!)).toEqual({ left: 64, top: 58 });
   });
 });
 
@@ -231,6 +235,12 @@ describe("Audit gp33-57: a window dragged low, and the view gets lower while the
     resized(stage);
     expect(place().top).toBeLessThanOrEqual(420 - 40);
     expect(place().top).toBeGreaterThan(300);
+    viewHeight = 640;
+    resized(stage);
+    expect(place().top).toBe(560);
+    // The overview is shown and left again: the view has no height meanwhile.
+    viewHeight = 0;
+    resized(stage);
     viewHeight = 640;
     resized(stage);
     expect(place().top).toBe(560);
