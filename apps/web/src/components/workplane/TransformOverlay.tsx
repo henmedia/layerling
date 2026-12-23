@@ -229,6 +229,8 @@ export function TransformOverlay({
   // Close up, away from their usual place, the lift, X and Y arrows come to the edge the size numbers are held at.
   const shift = box.arrowPlace?.shift;
   const movedArrows = shift && Math.hypot(shift.x, shift.y, shift.z) > 1e-6 ? [...box.handles.filter((handle) => handle.kind === "lift"), ...box.slideHandles] : [];
+  // The field a size number opens stands where the number did; the one the lift arrow opens stays at the arrow.
+  const fieldPoint = (field: { x: number; y: number; label?: string }) => overlayPoint(keepVisible, field.x, field.y, field.label, field.label === undefined ? [] : movedArrows);
   const marks = measureKey
     ? (box.dimensions[measureKey] ?? [])
     : [...new Set([...box.alwaysVisibleDimensionKeys, ...box.pinnedDimensionKeys])].flatMap((key) => (box.dimensions[key] ?? []).filter((mark) => !mark.labelOnly));
@@ -514,7 +516,7 @@ export function TransformOverlay({
         <input
           className="dimension-input" autoComplete="off"
           data-axis={sizeDimensionAxis(editingDimension.axis)}
-          style={overlayPoint(keepVisible, editingDimension.x, editingDimension.y)}
+          style={fieldPoint(editingDimension)}
           value={editingDimension.value}
           autoFocus
           inputMode="text"
@@ -545,7 +547,7 @@ export function TransformOverlay({
           className="dimension-input" autoComplete="off"
           data-corner-input="true"
           data-axis={sizeDimensionAxis(entry.axis)}
-          style={overlayPoint(keepVisible, entry.x, entry.y)}
+          style={fieldPoint(entry)}
           value={entry.value}
           autoFocus={index === 0}
           inputMode="text"

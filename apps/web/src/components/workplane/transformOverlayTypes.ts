@@ -522,6 +522,8 @@ export type EditingDimension = {
   axis: "width" | "depth" | "height" | "elevation";
   x: number;
   y: number;
+  /** The size number it was opened from: the field stands where that does, also where it gives way to an arrow. */
+  label?: string;
   value: string;
   /** The text the box opened with: left unchanged, it applies nothing (the label is rounded). */
   original: string;
@@ -529,7 +531,7 @@ export type EditingDimension = {
 
 /** Click on a corner handle: width and depth open together, like the usual X and Y boxes. */
 export type EditingCorner = {
-  entries: Array<{ key: string; axis: "width" | "depth"; x: number; y: number; value: string; original: string }>;
+  entries: Array<{ key: string; axis: "width" | "depth"; x: number; y: number; label?: string; value: string; original: string }>;
 } | null;
 
 export type EditingRotation = {
