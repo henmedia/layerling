@@ -2179,11 +2179,13 @@ function joinBodies(brep: Brep, bodies: BrepSolid[]): BrepSolid | null {
       deleteSolid(plain);
       return checked;
     }
-    // It may be the measuring that came out wrong. The plain one can still be right measured the other way; and with three
-    // bodies or more, joined at once and one by one, two joins that hold as much bear each other out.
+    // It may be the measuring that came out wrong: the plain one can still be right measured the other way. With more bodies
+    // than joinOneByOne takes, null would leave them all apart: there two joins that hold as much bear each other out. With
+    // fewer it joins them in pairs, as both joins can lose the same piece.
     const [one, two] = [plain, checked].map((solid) => (solid ? volumeAlone(solid) : null));
     if (checked) deleteSolid(checked);
-    if (bodies.length > 2 && one !== null && two !== null && one > 0 && Math.abs(one - two) <= 1e-6 * one + 1e-3) return plain;
+    const count = spares.reduce((sum, id) => sum + kernel.subShapeCount(id, "solid"), 0);
+    if (count > JOIN_ONE_BY_ONE_LIMIT && one !== null && two !== null && one > 0 && Math.abs(one - two) <= 1e-6 * one + 1e-3) return plain;
     if (fits(plain, true)) return plain;
     deleteSolid(plain);
     return null;
