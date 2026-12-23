@@ -97,7 +97,7 @@ describe("announcement pictures", () => {
   it("names only pictures that exist in the built-in list", async () => {
     const { existsSync } = await import("node:fs");
     const { join } = await import("node:path");
-    for (const announcement of bundledAnnouncementList()) {
+    for (const announcement of await bundledAnnouncementList()) {
       if (announcement.image) expect(existsSync(join(process.cwd(), "apps/web/public", announcement.image.src))).toBe(true);
     }
   });
@@ -175,8 +175,8 @@ describe("announcementClock", () => {
   });
 });
 
-describe("the built-in announcements", () => {
-  const list = bundledAnnouncementList();
+describe("the built-in announcements", async () => {
+  const list = await bundledAnnouncementList();
 
   it("all read and have ids of their own", () => {
     // The list may be empty between announcements; every entry it holds has to read.

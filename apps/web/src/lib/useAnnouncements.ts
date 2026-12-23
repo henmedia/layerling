@@ -11,6 +11,9 @@ import {
 
 const CLOSED_KEY = "layerling.announcementsClosed";
 
+/** The built-in list did not load: asked for again after this long, and when the connection is back. */
+const BUILT_IN_RETRY_MS = 30_000;
+
 /** NEXT_PUBLIC_ANNOUNCEMENTS=off: whoever runs an installation can keep the announcements away. */
 const SWITCHED_OFF = process.env.NEXT_PUBLIC_ANNOUNCEMENTS?.trim().toLowerCase() === "off";
 
@@ -33,7 +36,7 @@ function rememberClosed(ids: string[]) {
 
 /**
  * The announcement the start page shows: the newest one whose window is open
- * and that this browser has not closed. The built-in list answers at once; a
+ * and that this browser has not closed. The built-in list answers first; a
  * released copy then reads the live list from GitHub and takes that instead,
  * so the author can add or correct one without a release. While developing,
  * the built-in file is the one being edited, so it is not overruled.
@@ -48,14 +51,39 @@ export function useAnnouncements() {
     if (SWITCHED_OFF) return;
     setClosed(readClosed());
     setNow(announcementClock(window.location.search, Date.now()));
-    setList(bundledAnnouncementList());
-    if (process.env.NODE_ENV === "development") return;
     let cancelled = false;
-    void fetchAnnouncements().then((live) => {
-      if (!cancelled && live) setList(live);
-    });
+    // A list is there: the built-in one no longer replaces it, as the live one may be the first to arrive.
+    let answered = false;
+    let retry: ReturnType<typeof setTimeout> | undefined;
+    const loadBuiltIn = () => {
+      clearTimeout(retry);
+      window.removeEventListener("online", loadBuiltIn);
+      if (answered) return;
+      bundledAnnouncementList().then(
+        (builtIn) => {
+          if (cancelled || answered) return;
+          answered = true;
+          setList(builtIn);
+        },
+        () => {
+          if (cancelled || answered) return;
+          retry = setTimeout(loadBuiltIn, BUILT_IN_RETRY_MS);
+          window.addEventListener("online", loadBuiltIn);
+        },
+      );
+    };
+    loadBuiltIn();
+    if (process.env.NODE_ENV !== "development") {
+      void fetchAnnouncements().then((live) => {
+        if (cancelled || !live) return;
+        answered = true;
+        setList(live);
+      });
+    }
     return () => {
       cancelled = true;
+      clearTimeout(retry);
+      window.removeEventListener("online", loadBuiltIn);
     };
   }, []);
 
