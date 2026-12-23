@@ -585,15 +585,16 @@ describe("two tabs of one browser stay as they were", () => {
       "const waiting = serverParts?.waiting() ?? null;",
       "if (waiting && interactionStartShapesRef.current) serverParts!.heldStart ??= projectShapesFingerprint(canonicalShapeList(interactionStartShapesRef.current));",
       "if (projectChanged) serverOpeningRef.current = serverParts?.start() ?? null;",
+      "const beforeDrag = serverParts?.heldStart ?? null;",
       "takeMergedParts(merged, \"\", superseded);",
       expect.stringContaining("const from = arrived ?? { shapes: initialShapes,"),
-      "const asBeforeDrag = merged !== null && incomingSerialized === serverParts?.heldStart;",
+      "const asBeforeDrag = merged !== null && incomingSerialized === beforeDrag;",
       "if (merged) takeMergedParts(merged, incomingSerialized, superseded);",
       "if (merged) takeMergedParts(merged, incomingSerialized, superseded);",
       "if (merged) takeMergedParts(merged, incomingSerialized, superseded);",
       "else if (arrived) serverParts?.take({ attachments: projectAttachmentsRef.current, notes: incomingNotes });",
     ]);
-    inOrder(effect, "if (projectInteractionActiveRef.current) {", "return;", "const arrived = projectChanged && superseded ? null : waiting;", "if (projectChanged && superseded) setServerTakeRound(", "const merged = arrived && !projectChanged ? mergeServerParts() : null;");
+    inOrder(effect, "if (projectInteractionActiveRef.current) {", "return;", "const arrived = projectChanged && superseded ? null : waiting;", "if (projectChanged && superseded) setServerTakeRound(", "const beforeDrag = serverParts?.heldStart ?? null;", "const merged = arrived && !projectChanged ? mergeServerParts() : null;");
   });
 });
 

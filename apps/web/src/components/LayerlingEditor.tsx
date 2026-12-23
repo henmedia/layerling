@@ -9160,7 +9160,11 @@ export function LayerlingEditor({
     }
     // The browser's copy is the server's now, as it was opened.
     const unsent = serverBodies !== projectShapesFingerprint(shapesRef.current) || merged.filesDiffer || merged.notesDiffer;
-    if (unsent || superseded) syncProjectShapes(shapesRef.current, true);
+    if (unsent || superseded) {
+      // Also when a drag begins before the page has it: with the same bodies the end of that drag would hand over nothing.
+      lastProjectShapesSyncRef.current = "";
+      syncProjectShapes(shapesRef.current, true);
+    }
     if (merged.limit) return;
     serverSaveFailuresRef.current = 0;
     // Taken into the browser there is no file to save to.
@@ -9194,6 +9198,8 @@ export function LayerlingEditor({
     // An editor opened anew on that later state holds it first, and takes the one from the server in a second round.
     const arrived = projectChanged && superseded ? null : waiting;
     if (projectChanged && superseded) setServerTakeRound((round) => round + 1);
+    // Read before the state is taken, which ends it.
+    const beforeDrag = serverParts?.heldStart ?? null;
     const merged = arrived && !projectChanged ? mergeServerParts() : null;
     if (merged?.limit) {
       takeMergedParts(merged, "", superseded);
@@ -9221,7 +9227,7 @@ export function LayerlingEditor({
     const incoming = canonicalShapeList(from.shapes);
     const incomingSerialized = projectShapesFingerprint(incoming);
     // The parent echoes shapes after a local save; rehydrating that echo can reset active transform state.
-    const asBeforeDrag = merged !== null && incomingSerialized === serverParts?.heldStart;
+    const asBeforeDrag = merged !== null && incomingSerialized === beforeDrag;
     if (!projectChanged && (asBeforeDrag || (lastProjectShapesEchoRef.current !== null && incomingSerialized === lastProjectShapesEchoRef.current))) {
       lastProjectShapesSyncRef.current = incomingSerialized;
       if (merged) takeMergedParts(merged, incomingSerialized, superseded);
