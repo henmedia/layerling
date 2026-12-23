@@ -165,7 +165,7 @@ describe("a long hatching of flush faces is put off (audit gp33-23)", () => {
     expect(drawn(state)).toEqual(inOneGo(state, ids));
   });
 
-  it("is drawn at once with a few parts, however slow the clock, but holds up only one key", () => {
+  it("is drawn at once with a few parts on a slow machine, but holds up only one key", () => {
     const { state, ids } = plateOfBoxes(3);
     let way = -1;
     const key = () => {
@@ -173,21 +173,38 @@ describe("a long hatching of flush faces is put off (audit gp33-23)", () => {
       moveAll(state, [ids[4]], way);
       syncFlushHatchOverlay(state, true, [ids[4]]);
     };
-    tick = 1000;
+    tick = 20;
     key();
     expect(drawn(state)).toEqual(inOneGo(state, [ids[4]]));
     expect(vi.getTimerCount()).toBe(0);
-    // A few parts with much detail: the one before took long, so this one waits until the hands rest.
+    // The one before took long: this one waits until the hands rest.
     key();
     expect(drawn(state)).toBeNull();
+    tick = 0;
     vi.runAllTimers();
     expect(drawn(state)).toEqual(inOneGo(state, [ids[4]]));
-    // Fast again: at once again, and from then on however slow the clock.
-    for (tick of [0, 1000]) {
-      key();
-      expect(drawn(state)).toEqual(inOneGo(state, [ids[4]]));
-      expect(vi.getTimerCount()).toBe(0);
-    }
+    // Fast again: at once again.
+    key();
+    expect(drawn(state)).toEqual(inOneGo(state, [ids[4]]));
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("with a few parts of much detail holds up the first key for one pair, and the next ones not at all", () => {
+    const { state, ids } = plateOfBoxes(3);
+    /** How often the clock is looked at: twice around the work, once more for every pair. */
+    const looks = () => {
+      const before = vi.mocked(performance.now).mock.calls.length;
+      moveAll(state, ids, 1);
+      syncFlushHatchOverlay(state, true, ids);
+      expect(drawn(state)).toBeNull();
+      return vi.mocked(performance.now).mock.calls.length - before;
+    };
+    tick = 1000;
+    const first = looks();
+    expect(first).toBeLessThanOrEqual(5);
+    expect(looks()).toBeLessThan(first);
+    vi.runAllTimers();
+    expect(drawn(state)).toEqual(inOneGo(state, ids));
   });
 
   it("ends with the view, and with a carry follows the parts back", () => {

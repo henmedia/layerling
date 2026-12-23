@@ -2277,12 +2277,14 @@ export function applySectionClipping(state: ThreeState | null, plane: THREE.Plan
 const FLUSH_HATCH_DRAG_THROTTLE_MS = 90;
 const FLUSH_HATCH_DRAG_BUDGET_MS = 12;
 const FLUSH_HATCH_MAX_CACHED_PLANE_TRIANGLES = 200_000;
-/** Outside a drag the hatching is worked out at once for this long; what is left then waits until the hands rest (gp33-23). */
+/**
+ * The hatching is worked out at once for this long; what is left then waits until the hands rest (gp33-23).
+ * All of it waits when the one before took longer: one pair of bodies with much detail can take a quarter of a second.
+ */
 const FLUSH_HATCH_AT_ONCE_MS = 50;
-/** The same when the hatching before took longer than that. */
-const FLUSH_HATCH_AT_ONCE_SLOW_MS = 12;
-/** So many pairs of bodies are worked out at once whatever the clock says, unless the hatching before was a long one. */
-const FLUSH_HATCH_AT_ONCE_PAIRS = 24;
+/** With no more pairs of bodies than this it may take longer, so that a few parts are hatched at once on a slow machine too. */
+const FLUSH_HATCH_FEW_PAIRS = 24;
+const FLUSH_HATCH_FEW_PAIRS_MS = 200;
 /** Without a change for this long, a hatching put off goes on, in slices short enough for a key in between. */
 const FLUSH_HATCH_QUIET_MS = 200;
 const FLUSH_HATCH_SLICE_MS = 10;
@@ -2544,11 +2546,11 @@ export function syncFlushHatchOverlay(
   const chosen = [...selectedIds];
   const run = flushHatchSteps(bodies, chosen, { planeCache });
   let elapsed = performance.now() - start;
-  /** Goes on with it for this long, and at least so many pairs. The result once it is through. */
-  const workOut = (milliseconds: number, atLeast: number): FlushHatchResult | null => {
+  /** Goes on with it for this long, the first few pairs for that long. The result once it is through. */
+  const workOut = (milliseconds: number, fewPairsMilliseconds = milliseconds): FlushHatchResult | null => {
     const from = performance.now();
     let step = run.next();
-    for (let pairs = 1; !step.done && (pairs < atLeast || performance.now() - from < milliseconds); pairs += 1) step = run.next();
+    for (let pairs = 1; !step.done && performance.now() - from < (pairs < FLUSH_HATCH_FEW_PAIRS ? fewPairsMilliseconds : milliseconds); pairs += 1) step = run.next();
     elapsed += performance.now() - from;
     return step.done ? step.value : null;
   };
@@ -2567,7 +2569,7 @@ export function syncFlushHatchOverlay(
   };
 
   const slowBefore = (state.flushHatchLastDurationMs ?? 0) > FLUSH_HATCH_AT_ONCE_MS;
-  const result = slowBefore ? workOut(FLUSH_HATCH_AT_ONCE_SLOW_MS, 1) : workOut(FLUSH_HATCH_AT_ONCE_MS, FLUSH_HATCH_AT_ONCE_PAIRS);
+  const result = slowBefore ? null : workOut(FLUSH_HATCH_AT_ONCE_MS, FLUSH_HATCH_FEW_PAIRS_MS);
   if (result) {
     show(result);
     return;
@@ -2595,7 +2597,7 @@ export function syncFlushHatchOverlay(
       syncFlushHatchOverlay(state, enabled, chosen);
       return;
     }
-    const through = workOut(FLUSH_HATCH_SLICE_MS, 1);
+    const through = workOut(FLUSH_HATCH_SLICE_MS);
     if (through) {
       flushHatchesPutOff.delete(state);
       show(through);
