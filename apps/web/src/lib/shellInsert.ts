@@ -319,6 +319,7 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
     // hull of its walls, which closes the open side along the box's face.
     let sideOpen = false;
     let cavity: CrossSection | null = null;
+    let notch: CrossSection | null = null;
     const cuts = new Map<number, CrossSection>();
     const cutAt = (z: number) => cuts.get(z) ?? cuts.set(z, keep(box.slice(z))).get(z)!;
     /** What is open at a height: inside the body's outline, and no body. */
@@ -331,6 +332,7 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
         const own = open.decompose().map((part) => keep(part)).filter((part) => keep(part.intersect(inside)).area() > 0.01);
         open = keep(runtime.CrossSection.union(own));
       }
+      if (notch) open = keep(open.subtract(notch));
       return more ? keep(open.subtract(keep(more.slice(z)))) : open;
     };
     let atRim = openingAt(rim);
@@ -354,6 +356,16 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
     // The inside of a box open at a side: the largest open piece there is at any height.
     if (sideOpen) {
       let largest: CrossSection | null = null;
+      // What is open from the bottom to the rim has no floor: a notch in the box's outline, which the box may even open
+      // into. A tray, plain or with a knob or bar, takes the largest open piece as it always did.
+      let through: CrossSection | null = null;
+      if (options.rails || options.front || (options.knob && options.knob !== "knob" && options.knob !== "bar")) {
+        for (let height = bottom + FOUND; height < rim && (!through || through.area() >= MIN_AREA); height += 0.2) {
+          through = through ? keep(through.intersect(openingAt(height))) : openingAt(height);
+        }
+        // A hair wider, so nothing thin of it is left along the walls.
+        if (through && through.area() >= MIN_AREA) notch = keep(through.offset(FOUND, "Miter", 2, 48));
+      }
       for (let height = rim; height > bottom; height -= 2) {
         for (const part of openingAt(height).decompose().map((piece) => keep(piece))) {
           if (!largest || part.area() > largest.area()) largest = part;
@@ -491,7 +503,8 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
     let overhead: number | null = null;
     if (way) {
       const foot = floor + 0.1;
-      if (blockedAt(foot)) return { error: "lipped" };
+      // On rails the drawer's foot is looked at itself: a side that leans keeps a low sill where it was opened.
+      if (blockedAt(foot) || (rails && blockedAt(floor + 0.05))) return { error: "lipped" };
       const high = (roofed ? ceiling : rim) - FOUND;
       if (blockedAt(high)) {
         let under = foot;
@@ -505,7 +518,7 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
       }
     }
     // Under a closed top or such a lip the tray slides in level, so only the heights it stands at count.
-    const slid = roofed || overhead !== null;
+    let slid = roofed || overhead !== null;
     /** How high the tray's wall may stand: below a lid's lip, a closed top's underside and what lies across the mouth. */
     const headroom = Math.round(Math.min(roofed ? ceiling - SHELL_INSERT_ROOF_ROOM : top - lidRoom, overhead === null ? Infinity : overhead - SHELL_INSERT_ROOF_ROOM) * 1000) / 1000;
     // The dividers at a height: what the box with dividers has there and the box without has not. Where the two bodies'
@@ -536,6 +549,12 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
       if (wallTop - floor <= plate + 0.5) return { error: "tooSmall" };
       // The dividers seen from above, taken high up: near the floor a rounded edge of the box hides their ends.
       section = wallsAt(floor + plate + 0.75 * (wallTop - floor - plate));
+    }
+    // On rails it goes in at the mouth: a box narrower at its open top than the drawer is wide does not narrow it, for the
+    // rails go by the drawer's own height.
+    if (rails && !slid && wallTop < rim) {
+      const wide = freeAt(wallTop - FOUND);
+      if (keep(wide.subtract(freeAt(rim - FOUND))).area() > wide.area() * 0.003) slid = true;
     }
     // The heights the insert is cut to the opening at: close together near the floor, where its edges may be rounded,
     // then in quarters up to the dividers' top; the plate's top is one of them.

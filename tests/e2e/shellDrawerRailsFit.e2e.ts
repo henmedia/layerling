@@ -89,6 +89,25 @@ describe("a drawer fits the rails of its box (PR #2985)", () => {
     }
   }, 240000);
 
+  it("between its rails, low in a box that is narrower at its open top", () => {
+    for (const side of ["front", "right"] as ShellSide[]) for (const kind of SHELL_RAIL_KINDS) {
+      const original = bench.lofted(bench.rectangle(99.8, 59.2), bench.rectangle(79.84, 47.36), 54.1);
+      fits({ original, openings: ["top", side], edges: "sharp", rails: { kind, size: 4, height: 25 } }, `${side}, ${kind}`);
+    }
+    // The sill a steep side keeps at the foot of its mouth stops a drawer that lies lower than it, and is named as what does.
+    const steep = bench.lofted(bench.rectangle(100, 75), bench.rectangle(80, 60), 40);
+    expect(() => bench.fitted({ original: steep, openings: ["left"], rails: { kind: "sides", size: 4 } })).toThrow("lipped");
+  });
+
+  it("inside a box with a notch in its outline, not in the notch", () => {
+    for (const [w, h, d, degrees] of [[112.1, 17.3, 48.8, 0], [112.1, 17.3, 48.8, 45], [100, 40, 80, 20]]) for (const kind of SHELL_RAIL_KINDS) for (const front of [undefined, "bevel"] as const) {
+      const original = bench.turned(bench.prism([[-w / 2, d / 2], [w / 4, d / 2], [w / 4, 0], [w / 2, 0], [w / 2, -d / 2], [-w / 2, -d / 2]], h), degrees);
+      const way: [number, number] = [Math.sin((degrees * Math.PI) / 180), Math.cos((degrees * Math.PI) / 180)];
+      const { drawer } = fits({ original, openings: ["top", "front"], wall: 5, edges: "sharp", way, rails: { kind, size: 2, angle: degrees }, drawer: { front } }, `${kind} at ${degrees}, ${front}`);
+      expect(drawer.boundingBox().min[1]).toBeGreaterThan(5);
+    }
+  });
+
   it("on the floor itself where the inside is rounded nearly all the way across", () => {
     for (const wall of [0.8, 1.2]) for (const kind of SHELL_RAIL_KINDS) {
       const original = bench.rounded(bench.block(28, 40, 50), 10, (edge) => near(edge.ymax, 0) && near(edge.zmax - edge.zmin, 50));
