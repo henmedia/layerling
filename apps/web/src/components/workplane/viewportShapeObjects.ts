@@ -2281,7 +2281,7 @@ const FLUSH_HATCH_MAX_CACHED_PLANE_TRIANGLES = 200_000;
 const FLUSH_HATCH_AT_ONCE_MS = 50;
 /** The same when the hatching before took longer than that. */
 const FLUSH_HATCH_AT_ONCE_SLOW_MS = 12;
-/** So many pairs of bodies are worked out at once whatever the clock says. */
+/** So many pairs of bodies are worked out at once whatever the clock says, unless the hatching before was a long one. */
 const FLUSH_HATCH_AT_ONCE_PAIRS = 24;
 /** Without a change for this long, a hatching put off goes on, in slices short enough for a key in between. */
 const FLUSH_HATCH_QUIET_MS = 200;
@@ -2567,7 +2567,7 @@ export function syncFlushHatchOverlay(
   };
 
   const slowBefore = (state.flushHatchLastDurationMs ?? 0) > FLUSH_HATCH_AT_ONCE_MS;
-  const result = workOut(slowBefore ? FLUSH_HATCH_AT_ONCE_SLOW_MS : FLUSH_HATCH_AT_ONCE_MS, FLUSH_HATCH_AT_ONCE_PAIRS);
+  const result = slowBefore ? workOut(FLUSH_HATCH_AT_ONCE_SLOW_MS, 1) : workOut(FLUSH_HATCH_AT_ONCE_MS, FLUSH_HATCH_AT_ONCE_PAIRS);
   if (result) {
     show(result);
     return;
@@ -2584,6 +2584,8 @@ export function syncFlushHatchOverlay(
   flushHatchOverlayCaches.set(state, {
     bodies: nextBodies, bodyOrder: [], selectedIds: chosen, sectionPlane: state.sectionPlane, overlay: null, totalCachedPlaneTriangles,
   });
+  // In the middle of a drag nothing comes back while the hand rests: the drop asks for it again.
+  if (throttled) return;
   const goOn = () => {
     // Moved or gone without a word: begin again with what is there now.
     const stays = ({ id, meshes }: FlushHatchBodyInput, index: number) =>

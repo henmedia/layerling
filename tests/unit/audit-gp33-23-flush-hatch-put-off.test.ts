@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as THREE from "three";
 import { syncFlushHatchOverlay } from "@/components/workplane/viewportShapeObjects";
@@ -143,14 +145,73 @@ describe("a long hatching of flush faces is put off (audit gp33-23)", () => {
     expect(drawn(state)).toEqual(inOneGo(state, ids));
   });
 
-  it("is drawn at once with a few parts, however slow the clock", () => {
+  it("draws nothing in the middle of a drag, however long the hand rests, and is worked out after the drop", () => {
+    const { state, ids } = plateOfBoxes();
+    // Past the pause between two frames that work it out.
+    tick = 100;
+    performance.now();
+    tick = 5;
+    // The first frame of a drag that knows nothing yet of a long hatching.
+    syncFlushHatchOverlay(state, true, ids, true);
+    expect(drawn(state)).toBeNull();
+    expect(vi.getTimerCount()).toBe(0);
+    vi.advanceTimersByTime(5000);
+    moveAll(state, ids.slice(0, 90), 2);
+    syncFlushHatchOverlay(state, true, ids, true);
+    vi.advanceTimersByTime(5000);
+    expect(drawn(state)).toBeNull();
+    syncFlushHatchOverlay(state, true, ids);
+    vi.runAllTimers();
+    expect(drawn(state)).toEqual(inOneGo(state, ids));
+  });
+
+  it("is drawn at once with a few parts, however slow the clock, but holds up only one key", () => {
     const { state, ids } = plateOfBoxes(3);
+    let way = -1;
+    const key = () => {
+      way = -way;
+      moveAll(state, [ids[4]], way);
+      syncFlushHatchOverlay(state, true, [ids[4]]);
+    };
     tick = 1000;
-    syncFlushHatchOverlay(state, true, [ids[4]]);
-    expect(drawn(state)).toEqual(inOneGo(state, [ids[4]]));
-    moveAll(state, [ids[4]], 1);
-    syncFlushHatchOverlay(state, true, [ids[4]]);
+    key();
     expect(drawn(state)).toEqual(inOneGo(state, [ids[4]]));
     expect(vi.getTimerCount()).toBe(0);
+    // A few parts with much detail: the one before took long, so this one waits until the hands rest.
+    key();
+    expect(drawn(state)).toBeNull();
+    vi.runAllTimers();
+    expect(drawn(state)).toEqual(inOneGo(state, [ids[4]]));
+    // Fast again: at once again, and from then on however slow the clock.
+    for (tick of [0, 1000]) {
+      key();
+      expect(drawn(state)).toEqual(inOneGo(state, [ids[4]]));
+      expect(vi.getTimerCount()).toBe(0);
+    }
+  });
+
+  it("ends with the view, and with a carry follows the parts back", () => {
+    const { state, ids } = plateOfBoxes();
+    syncFlushHatchOverlay(state, true, ids);
+    expect(vi.getTimerCount()).toBe(1);
+    syncFlushHatchOverlay(state, false, []);
+    expect(vi.getTimerCount()).toBe(0);
+
+    const view = readFileSync(join(process.cwd(), "apps/web/src/components/WorkplaneViewport.tsx"), "utf8");
+    const between = (from: string, to: string) => {
+      const start = view.indexOf(from);
+      expect(start).toBeGreaterThan(-1);
+      const end = view.indexOf(to, start);
+      expect(end).toBeGreaterThan(start);
+      return view.slice(start, end);
+    };
+    // The view closes: the wait ends with it, not only the drawing.
+    expect(between("disposeOrbitControls(state.controls);", "disposeViewportScene(state.scene, state.renderer);"))
+      .toContain("syncFlushHatchOverlay(state, false, []);");
+    // Carried parts are dragged parts; after Esc and after the click they are where the shapes say.
+    expect(between("const moveCarry = useCallback(", "}, [cruiseTarget]);"))
+      .toContain('syncFlushHatchOverlay(state, workspaceRef.current.flushFaces === "hatch", selectedIdsRef.current, true);');
+    expect(between("carryStartRef.current = shapesRef.current.filter(", "}, [carryIds]);"))
+      .toMatch(/updateShapeObjectTransform\(object, shape\);[^]*syncFlushHatchOverlay\(state, workspaceRef\.current\.flushFaces === "hatch", selectedIdsRef\.current\);/);
   });
 });
