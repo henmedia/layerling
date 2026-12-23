@@ -272,10 +272,10 @@ Konstrukční čára pomáhá umísťovat body, ale netvoří těleso. Kreslí s
 
 - {{ui:sketch.construction}} ([[6]]) v {{ui:sketch.group.draw}} přepne nové čáry, včetně číselně zadávaných, na konstrukční. Dalším stiskem se vrátíte k běžným.
 - Existující čáru převedete přes {{ui:sketch.makeConstruction}}, zpět přes {{ui:sketch.makeSolid}}. Funguje to i pro více vybraných čar nebo celý vybraný tvar (přetažením rámečku nebo [[Ctrl]]+[[A]]): jedno kliknutí převede všechny vybrané čáry v jediném kroku zpět.
-- Tažený výběr se přichytává svým středem i vlastními body: dosedají na konce, rohy a středy ostatních čar, na středy kruhů a dalších uzavřených obrysů, na průsečíky konstrukčních čar a na rohy tělesa pod náčrtem; místo ukazuje modrý kroužek. Tvar přenesený nebo přetažený z {{ui:sketch.addShape}} dosedá na tyto body svým středem také. Podržením [[Alt]] se přichytávání omezí jen na mřížku.
-- {{ui:sketch.fromMiddle}} ([[7]]) ve skupině {{ui:sketch.group.draw}} kreslí čáru od jejího středu: nejdřív klikněte na střed, pak na konec, a čára vede stejně daleko na druhou stranu. Střed se stane samostatným bodem. Dalším kliknutím na tlačítko budete kreslit obvyklé čáry.
 - Nové body se přichytávají ke koncům a průsečíkům konstrukčních čar, označeným modrým kroužkem. Snadno tak umístíte roh do středu, známé vzdálenosti nebo průsečíku bez výpočtu.
 - Nové body se přichytávají také ke středu každé přímé čáry náčrtu, ke středu každého kruhu a zaobleného rohu a ke středům stran kvádru zobrazeného pod náčrtem. Bod, který právě táhnete, střed svých vlastních čar ignoruje.
+- Tažený výběr se přichytává svým středem i vlastními body: dosedají na konce, rohy a středy ostatních čar, na středy kruhů a dalších uzavřených obrysů, na průsečíky konstrukčních čar a na rohy tělesa pod náčrtem; místo ukazuje modrý kroužek. Tvar přenesený nebo přetažený z {{ui:sketch.addShape}} dosedá na tyto body svým středem také. Podržením [[Alt]] se přichytávání omezí jen na mřížku.
+- {{ui:sketch.fromMiddle}} ([[7]]) ve skupině {{ui:sketch.group.draw}} kreslí čáru od jejího středu: nejdřív klikněte na střed, pak na konec, a čára vede stejně daleko na druhou stranu. Střed se stane samostatným bodem. Dalším kliknutím na tlačítko budete kreslit obvyklé čáry.
 - Konstrukční čára nerozdělí obrys v místě křížení. U rotačního profilu smí ležet i napravo od osy.
 
 ## Vytvoření tělesa
