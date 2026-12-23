@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { act, createElement, useEffect, useRef, useState, type ComponentProps } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { NoteOverlay, syncNoteOverlay, type NoteOverlayState, type ThreeState } from "@/components/workplane/ViewportOverlays";
+import { NoteOverlay, PointCoordinateField, syncNoteOverlay, type NoteOverlayState, type ThreeState } from "@/components/workplane/ViewportOverlays";
 import { keepFocusFromPress } from "@/lib/blurActiveTextField";
 import { useEditorNotes } from "@/lib/useEditorNotes";
 import { useNewNoteInView } from "@/lib/useNewNoteInView";
@@ -71,6 +71,43 @@ describe("Audit gp33-42: a new note has the cursor at once", () => {
     host.scrollTop = 50;
     act(() => field.blur());
     expect(host.scrollTop).toBe(0);
+  });
+
+  it("puts the view back too when the note goes while one types in it", () => {
+    overlay(["a", "b"], "a");
+    host.style.overflow = "hidden";
+    host.scrollTop = 35;
+    // Another note going, with the cursor elsewhere, leaves the view as it is.
+    overlay(["a"], "a");
+    expect(host.scrollTop).toBe(35);
+    overlay([], null);
+    expect(host.scrollTop).toBe(0);
+  });
+
+  it("puts the view back after a coordinate of a reference point, left or gone with it, each direction only where it is clipped", () => {
+    const field = () => host.querySelector<HTMLInputElement>("input")!;
+    const show = (shown: boolean) => act(() => root.render(shown ? createElement(PointCoordinateField, { label: "X", value: 1, workspace: DEFAULT_WORKPLANE_WORKSPACE, onCommit: () => undefined }) : null));
+    const scrollTo = (x: string, y: string) => {
+      host.style.overflowX = x;
+      host.style.overflowY = y;
+      host.scrollTop = 42;
+      host.scrollLeft = 7;
+      act(() => field().focus());
+    };
+    const scrolled = () => [host.scrollTop, host.scrollLeft];
+    show(true);
+    scrollTo("hidden", "hidden");
+    act(() => field().blur());
+    expect(scrolled()).toEqual([0, 0]);
+    scrollTo("auto", "hidden");
+    act(() => field().blur());
+    expect(scrolled()).toEqual([0, 7]);
+    scrollTo("hidden", "auto");
+    act(() => field().blur());
+    expect(scrolled()).toEqual([42, 0]);
+    scrollTo("hidden", "hidden");
+    show(false);
+    expect(scrolled()).toEqual([0, 0]);
   });
 
   it("is what both views ask for: the 3D view takes the id of the note it placed", () => {

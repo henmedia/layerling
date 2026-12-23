@@ -1,6 +1,6 @@
 
 import { Axis3d, Crosshair, Eye, EyeOff, Maximize2, MousePointer2, Plus, Rows3, X } from "lucide-react";
-import { useLayoutEffect, useRef, useState, type CSSProperties, type Dispatch, type MutableRefObject, type PointerEvent as ReactPointerEvent, type ReactNode, type SetStateAction } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties, type Dispatch, type MutableRefObject, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject, type SetStateAction } from "react";
 import type { CameraTurn } from "@/lib/viewCubeTransition";
 import * as THREE from "three";
 import { distanceBetweenElements, type TapeElement } from "@/lib/tapeElements";
@@ -1255,11 +1255,19 @@ function fitNoteHeight(area: HTMLTextAreaElement | null) {
  */
 function scrollClippedViewBack(field: HTMLElement) {
   for (let around = field.parentElement; around && around !== document.body; around = around.parentElement) {
-    if ((around.scrollTop || around.scrollLeft) && getComputedStyle(around).overflowY === "hidden") {
-      around.scrollTop = 0;
-      around.scrollLeft = 0;
-    }
+    if (around.scrollTop && getComputedStyle(around).overflowY === "hidden") around.scrollTop = 0;
+    if (around.scrollLeft && getComputedStyle(around).overflowX === "hidden") around.scrollLeft = 0;
   }
+}
+
+/** The same for a field that goes while one types in it (its note is removed or turns out of sight): no blur comes then. */
+function useScrollBackWhenGone(fieldRef: RefObject<HTMLElement | null>) {
+  useLayoutEffect(() => {
+    const field = fieldRef.current;
+    return () => {
+      if (field && document.activeElement === field) scrollClippedViewBack(field);
+    };
+  }, [fieldRef]);
 }
 
 /**
@@ -1291,6 +1299,7 @@ function NoteText({
   useLayoutEffect(() => {
     fitNoteHeight(areaRef.current);
   }, [shown]);
+  useScrollBackWhenGone(areaRef);
   // A new note opens with the cursor in it. Not with autoFocus, which scrolls: at the lower edge the whole view would move.
   const focusedAtFirstRef = useRef(focused);
   useLayoutEffect(() => {
@@ -1352,6 +1361,8 @@ export function PointCoordinateField({ label, value, workspace, onCommit }: {
   // it on (it set the value Escape was meant to cancel; Antigravity, round 21).
   const cancelledRef = useRef(false);
   const editedRef = useRef(false);
+  const fieldRef = useRef<HTMLInputElement | null>(null);
+  useScrollBackWhenGone(fieldRef);
   const commit = () => {
     if (cancelledRef.current) {
       cancelledRef.current = false;
@@ -1372,6 +1383,7 @@ export function PointCoordinateField({ label, value, workspace, onCommit }: {
     <label className="point-field">
       <span>{label}</span>
       <input
+        ref={fieldRef}
         type="text"
         // A coordinate may be below zero: the decimal keypad of a phone has no minus sign.
         inputMode="text"
@@ -1388,7 +1400,10 @@ export function PointCoordinateField({ label, value, workspace, onCommit }: {
           editedRef.current = true;
           setDraft(event.currentTarget.value);
         }}
-        onBlur={commit}
+        onBlur={(event) => {
+          scrollClippedViewBack(event.currentTarget);
+          commit();
+        }}
         onKeyDown={(event) => {
           if (event.nativeEvent.isComposing) return;
           if (event.key === "Enter") {
