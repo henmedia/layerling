@@ -15,6 +15,7 @@ import { magnetInsertSpec, makeMagnetPocketHole, makeMagnetPocketHoles } from "@
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import type { ManifoldSolid } from "@/lib/manifoldSplit";
 import { measureThreadInsert } from "@/lib/threadInsertGeometry";
+import { magnetsGridLeastSize, magnetsMeetGridCells } from "@/lib/shellGridMagnets";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 
 /*
@@ -134,6 +135,26 @@ describe("a lid with six-sided magnet pockets", () => {
       expect(keep(cut.intersect(drill)).volume()).toBeLessThan(1e-3);
       for (const pocket of pockets) expect(keep(cut.intersect(magnet(pocket.x, 30 - 2.2 + 0.01, pocket.z, 6, 2))).volume()).toBeLessThan(1e-3);
     }
+  });
+
+  it("says a size for a Gridfinity floor at which its corners stay clear of the cells", async () => {
+    const at = async (size: number) => {
+      const targets = [
+        body("outer", { size, width: size, depth: size, height: 30 }),
+        body("inner", { size: size - 4, width: size - 4, depth: size - 4, height: 30, elevation: 2, hole: true }),
+      ];
+      const result = await lidForShapes(targets, options("hex"));
+      if (!result.magnets) throw new Error(result.error);
+      const shape = { ...targets[0], edgeTreatmentHistory: [{ feature: { kind: "shell", amount: 2, shellGrid: { cells: 999 } } }] } as unknown as WorkplaneShape;
+      return { magnets: result.magnets, shape, meets: magnetsMeetGridCells(shape, result.magnets, size, size), pocketsOnly: magnetsMeetGridCells(shape, { ...result.magnets, posts: [] }, size, size) };
+    };
+    const small = await at(50);
+    expect([small.meets, small.pocketsOnly]).toEqual([true, true]);
+    const least = magnetsGridLeastSize(small.shape, small.magnets, 50, 50)!;
+    const enough = await at(least.width);
+    expect([enough.meets, enough.pocketsOnly]).toEqual([false, false]);
+    const tight = await at(least.width - 0.4);
+    expect([tight.meets, tight.pocketsOnly]).toEqual([true, true]);
   });
 
   it("cuts the lid's plate as deep and as wide as the box", () => {
