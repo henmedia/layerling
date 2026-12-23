@@ -22,6 +22,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### View and interface
 
+- **Flush faces: the hatching looks the same with everything selected (Discussion #2406, uggyuggy):** The width of the stripes followed the distance between all the hatched spots, so with **Ctrl+A** in a larger design only two or three coarse stripes were left on a small face. Now it follows the size of each spot.
+
 - **Sketch: the bar over a selection fits into small windows:** With a whole sketch selected, the bar with Fillet, Chamfer, Mirror and the position ran out of the window on both sides, on a tablet for example, and its icons shrank to dots. It now goes on in a second row and the icons keep their size. On a phone it shows the icons alone.
 
 - **Mirror: the signs on the buttons are the right way round again (Discussion #3005, sundifaerber-lang):** In a sketch "Left-right" showed the sign for top and bottom and "Top-bottom" the one for left and right, since the update of the icon library in 1.208.0. The same for the two mirror buttons for the walls of a hollow box. What the buttons do was right all along.

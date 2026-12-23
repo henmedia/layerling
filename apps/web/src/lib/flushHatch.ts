@@ -70,6 +70,8 @@ export type FlushHatchResult = {
   positions: Float32Array;
   /** Flat 2D plane-space UVs [u0,v0, ...] in millimetres (scaled by hatch spacing when rendering). */
   uvs: Float32Array;
+  /** Stripe spacing in mm of each output triangle: every flush spot has its own (see `flushPairSpacings`). */
+  spacings: Float32Array;
   /** Total number of output triangles (`sameFacingTriangleCount + oppositeFacingTriangleCount`). */
   triangleCount: number;
   /** Number of leading triangles from same-facing coplanar pairs (e.g. two tops at the same height). */
@@ -1070,6 +1072,165 @@ function clipSharedPlaneTriangles(
   return planeOverlapArea;
 }
 
+/** Numbers per flush spot, where one plane of a body pair lies flush: its box (min x, y, z, max x, y, z) and its plane. */
+const FLUSH_SPOT_STRIDE = 10;
+
+/** The triangles one body pair put into the two output buffers. */
+type FlushPairRange = { sameFrom: number; sameTo: number; oppositeFrom: number; oppositeTo: number; spotFrom: number; spotTo: number; tol: number };
+
+const FLUSH_SPOT_CHECKS_PER_STEP = 200_000;
+
+function addFlushSpot(spots: number[], positions: Float32Array, from: number, to: number, nx: number, ny: number, nz: number, d: number): void {
+  let minX = Infinity, minY = Infinity, minZ = Infinity;
+  let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+  for (let i = from; i < to; i += 3) {
+    const x = positions[i], y = positions[i + 1], z = positions[i + 2];
+    if (x < minX) minX = x;
+    if (x > maxX) maxX = x;
+    if (y < minY) minY = y;
+    if (y > maxY) maxY = y;
+    if (z < minZ) minZ = z;
+    if (z > maxZ) maxZ = z;
+  }
+  spots.push(minX, minY, minZ, maxX, maxY, maxZ, nx, ny, nz, d);
+}
+
+/** Whether the boxes at these places in two lists touch or cover each other. */
+function flatBoxesMeet(a: ArrayLike<number>, i: number, b: ArrayLike<number>, j: number, tol: number): boolean {
+  return a[i] <= b[j + 3] + tol && b[j] <= a[i + 3] + tol &&
+    a[i + 1] <= b[j + 4] + tol && b[j + 1] <= a[i + 4] + tol &&
+    a[i + 2] <= b[j + 5] + tol && b[j + 2] <= a[i + 5] + tol;
+}
+
+/** Whether two spots touch or cover each other on one plane, so that different stripes would meet there. */
+function flushSpotsMeet(spots: readonly number[], a: number, b: number, tol: number): boolean {
+  if (!flatBoxesMeet(spots, a, spots, b, tol)) return false;
+  const nx = spots[a + 6], ny = spots[a + 7], nz = spots[a + 8];
+  if (Math.abs(nx * spots[b + 6] + ny * spots[b + 7] + nz * spots[b + 8]) < FLUSH_HATCH_NORMAL_COS_TOLERANCE) return false;
+  const x = (spots[b] + spots[b + 3]) / 2, y = (spots[b + 1] + spots[b + 4]) / 2, z = (spots[b + 2] + spots[b + 5]) / 2;
+  return Math.abs(nx * x + ny * y + nz * z - spots[a + 9]) <= tol * 2;
+}
+
+/**
+ * The stripe spacing of each body pair, from the size of the place where the two lie flush (Discussion #2406). One
+ * spacing for all of them made the stripes everywhere as wide as two places lay apart, so a face looked different
+ * with everything selected. Pairs whose spots meet on one plane share a spacing: stripes of two widths would cross.
+ */
+function* flushPairSpacings(spots: readonly number[], pairs: readonly FlushPairRange[]): Generator<void, Float32Array, void> {
+  // One box around all spots of a pair: most pairs lie apart, and their spots need no look at all.
+  const boxes = new Float64Array(pairs.length * 6);
+  const flush: number[] = [];
+  const total = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
+  let largestTol = 0;
+  pairs.forEach((pair, index) => {
+    if (pair.spotTo === pair.spotFrom) return;
+    flush.push(index);
+    if (pair.tol > largestTol) largestTol = pair.tol;
+    for (let axis = 0; axis < 3; axis += 1) {
+      let min = Infinity, max = -Infinity;
+      for (let spot = pair.spotFrom; spot < pair.spotTo; spot += FLUSH_SPOT_STRIDE) {
+        if (spots[spot + axis] < min) min = spots[spot + axis];
+        if (spots[spot + axis + 3] > max) max = spots[spot + axis + 3];
+      }
+      boxes[index * 6 + axis] = min;
+      boxes[index * 6 + axis + 3] = max;
+      if (min < total[axis]) total[axis] = min;
+      if (max > total[axis + 3]) total[axis + 3] = max;
+    }
+  });
+
+  const groupOf = Int32Array.from(pairs, (_, index) => index);
+  const find = (index: number) => {
+    let at = index;
+    while (groupOf[at] !== at) {
+      groupOf[at] = groupOf[groupOf[at]];
+      at = groupOf[at];
+    }
+    return at;
+  };
+
+  // Along the axis the pairs are spread most, each one is held only against those that begin before it ends.
+  let axis = 0;
+  for (let other = 1; other < 3; other += 1) {
+    if (total[other + 3] - total[other] > total[axis + 3] - total[axis]) axis = other;
+  }
+  flush.sort((a, b) => boxes[a * 6 + axis] - boxes[b * 6 + axis]);
+  const row = new Float64Array(flush.length * 6);
+  flush.forEach((pair, place) => row.set(boxes.subarray(pair * 6, pair * 6 + 6), place * 6));
+
+  /** The spots of a pair in the order of the axis, where each begins, and the length of the longest one. */
+  type SpotRow = { order: number[]; begins: Float64Array; longest: number };
+  const spotRows = new Map<number, SpotRow>();
+  const spotRowOf = (pair: number): SpotRow => {
+    let spotRow = spotRows.get(pair);
+    if (!spotRow) {
+      const order: number[] = [];
+      let longest = 0;
+      for (let spot = pairs[pair].spotFrom; spot < pairs[pair].spotTo; spot += FLUSH_SPOT_STRIDE) {
+        order.push(spot);
+        longest = Math.max(longest, spots[spot + axis + 3] - spots[spot + axis]);
+      }
+      order.sort((a, b) => spots[a + axis] - spots[b + axis]);
+      spotRow = { order, begins: Float64Array.from(order, (spot) => spots[spot + axis]), longest };
+      spotRows.set(pair, spotRow);
+    }
+    return spotRow;
+  };
+  const firstFrom = (begins: Float64Array, value: number) => {
+    let low = 0, high = begins.length;
+    while (low < high) {
+      const middle = (low + high) >> 1;
+      if (begins[middle] < value) low = middle + 1;
+      else high = middle;
+    }
+    return low;
+  };
+
+  let checks = 0;
+  for (let i = 0; i < flush.length; i += 1) {
+    const end = row[i * 6 + axis + 3] + largestTol;
+    for (let j = i + 1; j < flush.length && row[j * 6 + axis] <= end; j += 1) {
+      checks += 1;
+      if (checks >= FLUSH_SPOT_CHECKS_PER_STEP) {
+        checks = 0;
+        yield;
+      }
+      if (!flatBoxesMeet(row, i * 6, row, j * 6, largestTol)) continue;
+      const a = flush[i], b = flush[j];
+      if (find(a) === find(b)) continue;
+      const tol = Math.max(pairs[a].tol, pairs[b].tol);
+      const { order, begins, longest } = spotRowOf(b);
+      let meet = false;
+      for (let spotA = pairs[a].spotFrom; spotA < pairs[a].spotTo && !meet; spotA += FLUSH_SPOT_STRIDE) {
+        if (!flatBoxesMeet(spots, spotA, row, j * 6, tol)) continue;
+        const from = firstFrom(begins, spots[spotA + axis] - longest - tol);
+        const last = spots[spotA + axis + 3] + tol;
+        let k = from;
+        for (; k < order.length && begins[k] <= last && !meet; k += 1) meet = flushSpotsMeet(spots, spotA, order[k], tol);
+        checks += k - from;
+        if (checks >= FLUSH_SPOT_CHECKS_PER_STEP) {
+          checks = 0;
+          yield;
+        }
+      }
+      if (meet) groupOf[find(b)] = find(a);
+    }
+  }
+
+  // The box of a group gathers in the box of the pair that stands for it.
+  for (const index of flush) {
+    const root = find(index);
+    for (let side = 0; side < 3; side += 1) {
+      boxes[root * 6 + side] = Math.min(boxes[root * 6 + side], boxes[index * 6 + side]);
+      boxes[root * 6 + side + 3] = Math.max(boxes[root * 6 + side + 3], boxes[index * 6 + side + 3]);
+    }
+  }
+  return Float32Array.from(pairs, (_, index) => {
+    const at = find(index) * 6;
+    return flushHatchSpacing(Math.hypot(boxes[at + 3] - boxes[at], boxes[at + 4] - boxes[at + 1], boxes[at + 5] - boxes[at + 2]));
+  });
+}
+
 /**
  * Finds all coplanar overlapping face regions between the selected bodies and all other visible bodies
  * (or between all pairs when `options.mode === "all"`).
@@ -1101,6 +1262,7 @@ export function* flushHatchSteps(
   const empty: FlushHatchResult = {
     positions: new Float32Array(0),
     uvs: new Float32Array(0),
+    spacings: new Float32Array(0),
     triangleCount: 0,
     sameFacingTriangleCount: 0,
     oppositeFacingTriangleCount: 0,
@@ -1193,10 +1355,13 @@ export function* flushHatchSteps(
   let scratchProjA: Float64Array | undefined;
   let scratchProjB: Float64Array | undefined;
 
+  const spots: number[] = [];
+  const pairRanges: FlushPairRange[] = [];
   const planeCache = options.planeCache;
   for (let p = 0; p < pairs.length; p += 1) {
     if (p > 0) yield;
     const [entryA, entryB, distTol] = pairs[p];
+    const range: FlushPairRange = { sameFrom: sameOut.posLen / 9, sameTo: 0, oppositeFrom: oppositeOut.posLen / 9, oppositeTo: 0, spotFrom: spots.length, spotTo: 0, tol: distTol };
     if (!entryA.prepared.planes) {
       // Each body's planes use its own tolerance (gp24-01), so the cache key is that tolerance, not the pair's.
       const ownTolA = flushDistanceTolerance(entryA.prepared.bounds, entryA.prepared.bounds, minDistTol);
@@ -1268,12 +1433,14 @@ export function* flushHatchSteps(
       }
 
       const targetOut = sign > 0 ? sameOut : oppositeOut;
+      const from = targetOut.posLen;
       const planeOverlapArea = clipSharedPlaneTriangles(
         projA, projB, edgeEps,
         nx, ny, nz, planeD,
         ux, uy, uz, vx, vy, vz,
         bufA, bufB, targetOut,
       );
+      if (targetOut.posLen > from) addFlushSpot(spots, targetOut.positions, from, targetOut.posLen, nx, ny, nz, planeD);
 
       if (planeOverlapArea >= FLUSH_HATCH_MIN_OVERLAP_AREA) {
         totalArea += planeOverlapArea;
@@ -1298,10 +1465,20 @@ export function* flushHatchSteps(
         }
       }
     }
+    range.sameTo = sameOut.posLen / 9;
+    range.oppositeTo = oppositeOut.posLen / 9;
+    range.spotTo = spots.length;
+    pairRanges.push(range);
   }
 
   const sameFacingTriangleCount = sameOut.posLen / 9;
   const oppositeFacingTriangleCount = oppositeOut.posLen / 9;
+  const pairSpacings = yield* flushPairSpacings(spots, pairRanges);
+  const spacings = new Float32Array(sameFacingTriangleCount + oppositeFacingTriangleCount);
+  pairRanges.forEach((range, index) => {
+    spacings.fill(pairSpacings[index], range.sameFrom, range.sameTo);
+    spacings.fill(pairSpacings[index], sameFacingTriangleCount + range.oppositeFrom, sameFacingTriangleCount + range.oppositeTo);
+  });
   const totalPosLen = sameOut.posLen + oppositeOut.posLen;
   const totalUvLen = sameOut.uvLen + oppositeOut.uvLen;
 
@@ -1328,6 +1505,7 @@ export function* flushHatchSteps(
   return {
     positions,
     uvs,
+    spacings,
     triangleCount: sameFacingTriangleCount + oppositeFacingTriangleCount,
     sameFacingTriangleCount,
     oppositeFacingTriangleCount,
@@ -1396,23 +1574,9 @@ export function flushHatchTexture(size = 32): THREE.DataTexture {
 }
 
 /**
- * Picks a comfortable hatch stripe spacing in mm from the overlay's world span.
+ * Picks a comfortable hatch stripe spacing in mm for a flush spot of this size, corner to corner.
  */
-export function flushHatchSpacing(positions: Float32Array): number {
-  if (positions.length < 3) return 4;
-  let minX = Infinity, maxX = -Infinity;
-  let minY = Infinity, maxY = -Infinity;
-  let minZ = Infinity, maxZ = -Infinity;
-  for (let i = 0; i < positions.length; i += 3) {
-    const x = positions[i], y = positions[i + 1], z = positions[i + 2];
-    if (x < minX) minX = x;
-    if (x > maxX) maxX = x;
-    if (y < minY) minY = y;
-    if (y > maxY) maxY = y;
-    if (z < minZ) minZ = z;
-    if (z > maxZ) maxZ = z;
-  }
-  const span = Math.hypot(maxX - minX, maxY - minY, maxZ - minZ);
+export function flushHatchSpacing(span: number): number {
   return Math.max(2, Math.min(10, span / 10));
 }
 
@@ -1433,10 +1597,11 @@ export function collectShapeSurfaceMeshes(object: THREE.Object3D): FlushHatchMes
 const FLUSH_HATCH_SAME_FACING_NAME = "FlushHatchSameFacing";
 const FLUSH_HATCH_CONTACT_NAME = "FlushHatchContact";
 
-function scaleFlushHatchUvs(uvs: Float32Array, invSpacing: number): Float32Array {
+function scaleFlushHatchUvs(uvs: Float32Array, spacings: Float32Array): Float32Array {
   const scaledUvs = new Float32Array(uvs.length);
-  for (let i = 0; i < uvs.length; i += 1) {
-    scaledUvs[i] = uvs[i] * invSpacing;
+  for (let triangle = 0; triangle < spacings.length; triangle += 1) {
+    const invSpacing = 1 / spacings[triangle];
+    for (let i = triangle * 6; i < triangle * 6 + 6; i += 1) scaledUvs[i] = uvs[i] * invSpacing;
   }
   return scaledUvs;
 }
@@ -1501,7 +1666,7 @@ function syncFlushHatchSubMesh(
   renderOrder: number,
   posSlice: Float32Array,
   uvSlice: Float32Array,
-  invSpacing: number,
+  spacings: Float32Array,
   clippingPlanes: THREE.Plane[] | null,
 ): boolean {
   const existing = overlay.children.find((child) => child instanceof THREE.Mesh && child.name === name) as THREE.Mesh | undefined;
@@ -1525,7 +1690,7 @@ function syncFlushHatchSubMesh(
     return changed;
   }
 
-  const scaledUvs = scaleFlushHatchUvs(uvSlice, invSpacing);
+  const scaledUvs = scaleFlushHatchUvs(uvSlice, spacings);
   if (!existing) {
     const ownedPos = posSlice.byteOffset === 0 && posSlice.length === posSlice.buffer.byteLength / 4
       ? posSlice
@@ -1571,7 +1736,6 @@ export function updateFlushHatchMesh(
   result: FlushHatchResult,
   clippingPlanes: THREE.Plane[] | null = null,
 ): boolean {
-  const invSpacing = 1 / flushHatchSpacing(result.positions);
   const samePosEnd = result.sameFacingTriangleCount * 9;
   const sameUvEnd = result.sameFacingTriangleCount * 6;
   const samePos = result.positions.subarray(0, samePosEnd);
@@ -1586,7 +1750,7 @@ export function updateFlushHatchMesh(
     FLUSH_HATCH_SAME_FACING_RENDER_ORDER,
     samePos,
     sameUv,
-    invSpacing,
+    result.spacings.subarray(0, result.sameFacingTriangleCount),
     clippingPlanes,
   );
   const oppChanged = syncFlushHatchSubMesh(
@@ -1596,7 +1760,7 @@ export function updateFlushHatchMesh(
     FLUSH_HATCH_CONTACT_RENDER_ORDER,
     oppPos,
     oppUv,
-    invSpacing,
+    result.spacings.subarray(result.sameFacingTriangleCount),
     clippingPlanes,
   );
   return sameChanged || oppChanged;
