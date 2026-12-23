@@ -65,7 +65,12 @@ describe("Audit gp33-54: a long design name leaves the addition of its files who
   it("is what the drawing, the section and the bug report use, and a plate asked for over MCP is named in all six formats", () => {
     const editor = readFileSync(resolve(process.cwd(), "apps/web/src/components/LayerlingEditor.tsx"), "utf8");
     expect(editor).toContain('exportNameWithAddition(title, " drawing", plateEndings)');
-    expect(editor.includes('const plateEndings = typeof plate === "number" && buildPlates.count > 1 ? plateNameEndings(plateDisplayLabel(workspaceSettingsRef.current, plate), plateName(workspaceSettingsRef.current, plate)) : [];')).toBe(true);
+    // The ending is that of the plate exportSource took: none for a selection or in the history view, whatever was chosen before.
+    const source = editor.slice(editor.indexOf("const exportSource = useCallback("), editor.indexOf("const exportSource = useCallback(") + 1600);
+    expect(source.match(/\bplate \}/g)).toHaveLength(1);
+    expect(source).toMatch(/if \(!hasSelection && typeof plate === "number" && buildPlates\.count > 1\) return \{ [^\n]*, selection: false, plate \};/);
+    expect(source).toContain("if (view) return { shapes: view.shapes, selection: false };");
+    expect(editor.includes('const plateEndings = source.plate === undefined ? [] : plateNameEndings(plateDisplayLabel(workspaceSettingsRef.current, source.plate), plateName(workspaceSettingsRef.current, source.plate));')).toBe(true);
     expect(editor).toContain('exportNameWithAddition(projectInfoRef.current.projectName, ` ${t("camera.sectionFileSuffix")}');
     expect(editor).toContain('exportNameWithAddition(projectName, `-${t("bugReport.fileSuffix")}`)');
     const from = editor.indexOf('if (command.action === "export_mesh") {');

@@ -28375,7 +28375,7 @@ export function LayerlingEditor({
     if (view) return { shapes: view.shapes, selection: false };
     // One build plate chosen in the export window (#456): its bodies, moved onto the first plate's spot.
     const plate = buildPlates.exportPlate;
-    if (!hasSelection && typeof plate === "number" && buildPlates.count > 1) return { shapes: shapesOnPlateFrame(workspaceSettingsRef.current, shapes, plate), selection: false };
+    if (!hasSelection && typeof plate === "number" && buildPlates.count > 1) return { shapes: shapesOnPlateFrame(workspaceSettingsRef.current, shapes, plate), selection: false, plate };
     // A selection takes the loose holes that cut it along, and moves off a later plate onto the first (round 31, 37).
     return hasSelection ? { shapes: selectionExportShapes(workspaceSettingsRef.current, selectedShapes, shapes), selection: true } : { shapes, selection: false };
     // The History view's state is read through its ref; it is listed so the callback changes with it (Antigravity round 33).
@@ -28727,8 +28727,7 @@ export function LayerlingEditor({
         return;
       }
       const { drawingToSvg, drawingToPdf } = await import("@/lib/drawingExport");
-      const plate = buildPlates.exportPlate;
-      const plateEndings = typeof plate === "number" && buildPlates.count > 1 ? plateNameEndings(plateDisplayLabel(workspaceSettingsRef.current, plate), plateName(workspaceSettingsRef.current, plate)) : [];
+      const plateEndings = source.plate === undefined ? [] : plateNameEndings(plateDisplayLabel(workspaceSettingsRef.current, source.plate), plateName(workspaceSettingsRef.current, source.plate));
       const filename = projectExportFileName(exportNameWithAddition(title, " drawing", plateEndings), format);
       const savedOn = format === "svg"
         ? await deliverExportFile(filename, drawingToSvg(drawing), "image/svg+xml;charset=utf-8", destination)
@@ -28742,7 +28741,7 @@ export function LayerlingEditor({
     } finally {
       setDrawingExporting(false);
     }
-  }, [buildDrawing, buildPlates.count, buildPlates.exportPlate, deliverExportFile, drawingExporting, exportSource, projectName]);
+  }, [buildDrawing, deliverExportFile, drawingExporting, exportSource, projectName]);
 
   /**
    * The views the 2D export would draw now, without dimensions of one's own: the window that picks them draws on

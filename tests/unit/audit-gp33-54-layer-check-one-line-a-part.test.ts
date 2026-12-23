@@ -1,6 +1,10 @@
+import path from "node:path";
+import { pathToFileURL } from "node:url";
 import Module from "manifold-3d";
 import { describe, expect, it } from "vitest";
-import { checkLayersOfSolid, type LayerCheckOwner } from "@/lib/layerCheck";
+import { setManifoldAssetBase } from "@/lib/editorMeshCore";
+import { checkLayers, checkLayersOfSolid, type LayerCheckOwner } from "@/lib/layerCheck";
+import type { WorkplaneShape } from "@/types/layerling";
 
 /*
  * Findings of two parts that stand less than a millimetre apart ran together in one line of the print analysis, with
@@ -18,7 +22,7 @@ type Body = ReturnType<Kernel["Manifold"]["cube"]>;
 function lines(kernel: Kernel, bodies: Record<string, Body>, kinds: string[]) {
   const owners: LayerCheckOwner[] = Object.entries(bodies).map(([name, body]) => {
     const { min, max } = body.boundingBox();
-    return { id: name, name, box: { min: [min[0], min[1], min[2]], max: [max[0], max[1], max[2]] } };
+    return { id: name, name, box: { min: [min[0], min[1], min[2]], max: [max[0], max[1], max[2]] }, volume: body.volume() };
   });
   const all = Object.values(bodies);
   return checkLayersOfSolid(kernel, all.length > 1 ? kernel.Manifold.union(all) : all[0], {}, owners).findings
@@ -124,5 +128,69 @@ describe("Audit gp33-54: the print analysis has a line for each part, however cl
     const block = Manifold.cube([30, 1, 20]);
     const bodies = { block, knob: leaning(kernel, 60, 6).translate([2, 1, 0]), other: Manifold.cube([5, 9, 20]).translate([30.4, 0, 0]) };
     expect(lines(kernel, bodies, ["overhang"]).map(({ partName }) => partName)).toEqual(["knob"]);
+  });
+});
+
+/*
+ * The rule: an object that is as a whole another part (its box and its volume are that part's) is not named for this
+ * one; among all others it is the nearest, then the smallest, as ever. So nothing is left out that could hold a piece
+ * of the part, and where all of them count, the name is the right one still.
+ */
+describe("Audit gp33-54: a line is named after the object its place belongs to", () => {
+  type Scene = { bodies: Record<string, Body>; named: Record<string, string[]> };
+  const frame = ({ Manifold }: Kernel, width: number, height: number, at = 0) => Manifold.cube([width, height, width]).subtract(Manifold.cube([width - 4, height + 2, width - 4]).translate([2, -1, 2])).translate([at, 0, at]);
+  const pin = ({ Manifold }: Kernel, x: number, z = x) => Manifold.cube([1.1, 8, 1.1]).translate([x, 0, z]);
+  const group = ({ Manifold }: Kernel, ...bodies: Body[]) => Manifold.compose(bodies);
+  const ball = ({ Manifold }: Kernel, up = 0) => Manifold.sphere(5, 48).translate([10, 8 + up, 10]);
+  const cage = ({ Manifold }: Kernel, up = 0) => Manifold.cube([20, 16, 20]).subtract(Manifold.sphere(5.3, 48).translate([10, 8, 10])).translate([0, up, 0]);
+  const hanging = ["overhang", "bridge", "unsupported"];
+  const scenes: Record<string, (kernel: Kernel) => Scene> = {
+    "a ball in its cage": (k) => ({ bodies: { ball: ball(k), cage: cage(k) }, named: { overhang: ["ball", "cage"], unsupported: ["ball"] } }),
+    "a ball in its cage on a base": (k) => ({ bodies: { ball: ball(k, 2), cage: cage(k, 2), base: k.Manifold.cube([30, 2, 30]) }, named: { overhang: ["ball", "cage"], unsupported: ["ball"] } }),
+    "a ball in a cage made of two halves": (k) => ({ bodies: { ball: ball(k), left: k.Manifold.cube([10, 16, 20]).intersect(cage(k)), right: k.Manifold.cube([10, 16, 20]).translate([10, 0, 0]).intersect(cage(k)) }, named: { unsupported: ["ball"] } }),
+    "a group of a ball and its cage beside a post": (k) => ({ bodies: { group: group(k, cage(k), ball(k)), post: k.Manifold.cube([5, 20, 5]).translate([20.5, 0, 0]) }, named: { overhang: ["group"], unsupported: ["group"] } }),
+    "a pin in its frame": (k) => ({ bodies: { group: group(k, frame(k, 30, 10), pin(k, 14)) }, named: { smallIsland: ["group"] } }),
+    "a pin and its frame, two objects": (k) => ({ bodies: { frame: frame(k, 30, 10), pin: pin(k, 14) }, named: { smallIsland: ["pin"] } }),
+    "a pin in its frame that carries a table": (k) => ({ bodies: { group: group(k, frame(k, 30, 10), pin(k, 14)), table: k.Manifold.cube([8, 8, 8]).translate([10.5, 8, 10.5]) }, named: { smallIsland: ["group"] } }),
+    "a group in a group, each with a pin": (k) => ({ bodies: { outer: group(k, frame(k, 50, 12), pin(k, 40)), inner: group(k, frame(k, 24, 10, 6), pin(k, 17)) }, named: { smallIsland: ["inner", "outer"] } }),
+    "a group in a group, the inner pin carries a table": (k) => ({ bodies: { outer: group(k, frame(k, 50, 12), pin(k, 40)), inner: group(k, frame(k, 24, 10, 6), pin(k, 17)), table: k.Manifold.cube([6, 6, 6]).translate([14.5, 8, 14.5]) }, named: { smallIsland: ["inner", "outer"] } }),
+    "a ledge of a loose piece close under what it carries": (k) => {
+      const post = k.Manifold.cube([3, 7.6, 3]).translate([12, 0, 13]).add(k.Manifold.cube([5, 0.6, 3]).translate([15, 7, 13]));
+      return { bodies: { group: group(k, frame(k, 30, 10), post), cap: k.Manifold.cube([10, 6, 5]).translate([11, 7.6, 12]) }, named: { unsupported: ["cap", "group"] } };
+    },
+  };
+  /** A group with a cube on either side: its box holds everything, and nothing of it is near. */
+  const around = ({ Manifold }: Kernel) => group({ Manifold } as Kernel, Manifold.cube([10, 10, 10]).translate([-30, 0, 0]), Manifold.cube([10, 10, 10]).translate([60, 0, 50]));
+
+  it.each(Object.keys(scenes).flatMap((name) => [[name, "alone"], [name, "with a far group on both sides"]] as const))("%s, %s", async (name, company) => {
+    const kernel = await kernelPromise;
+    const { bodies, named } = scenes[name](kernel);
+    const found = lines(kernel, company === "alone" ? bodies : { ...bodies, around: around(kernel) }, [...hanging, "smallIsland"]);
+    const names = (kind: string) => [...new Set(found.filter((line) => line.kind === kind).map(({ partName }) => partName))].sort();
+    for (const [kind, right] of Object.entries(named)) expect(names(kind), kind).toEqual(right);
+    expect(found.map(({ partName }) => partName)).not.toContain("around");
+  });
+
+  it("knows the volume of each object of a design, also far from the middle and large", async () => {
+    const kernel = await kernelPromise;
+    setManifoldAssetBase(`${pathToFileURL(path.resolve(__dirname, "../../node_modules/manifold-3d")).href}/`);
+    const shape = (id: string, body: Body) => {
+      const { min, max } = body.boundingBox();
+      const mesh = body.getMesh();
+      const middle = [(min[0] + max[0]) / 2, min[1], (min[2] + max[2]) / 2];
+      const positions = [...mesh.triVerts].flatMap((vertex) => [0, 1, 2].map((axis) => mesh.vertProperties[vertex * mesh.numProp + axis] - middle[axis]));
+      const [width, height, depth] = [0, 1, 2].map((axis) => max[axis] - min[axis]);
+      return {
+        id, name: id, kind: "mesh", color: "#888888", x: middle[0], z: middle[2], elevation: middle[1], rotation: 0, size: width, width, depth, height, locked: false, hidden: false,
+        importedMesh: { positions, baseWidth: width, baseHeight: height, baseDepth: depth, triangleCount: positions.length / 9, sourceFormat: "stl" },
+      } as unknown as WorkplaneShape;
+    };
+    for (const [size, away] of [[1, 0], [1, 333.3], [8, 777.7]]) {
+      const turned = (body: Body) => body.scale(size).rotate([0, 33, 0]).translate([away, 0, -away]);
+      const { findings } = await checkLayers([shape("ball", turned(ball(kernel))), shape("cage", turned(cage(kernel)))]);
+      const names = (kind: string) => [...new Set(findings.filter((line) => line.kind === kind).map(({ partName }) => partName))].sort();
+      expect(names("overhang"), `${size} ${away}`).toEqual(["ball", "cage"]);
+      expect(names("unsupported"), `${size} ${away}`).toEqual(["ball"]);
+    }
   });
 });

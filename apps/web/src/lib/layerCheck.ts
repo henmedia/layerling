@@ -231,8 +231,13 @@ export class LayerCheckStopped extends Error {
   }
 }
 
-/** Who each part of the design is, to name the part a finding lies on: its box in the scene's frame. */
-export type LayerCheckOwner = { id: string; name: string; box: ClearanceBox };
+/**
+ * Who each part of the design is, to name the part a finding lies on: its box in the scene's frame, and its volume,
+ * which tells an object of one part from a group with loose pieces inside the same box.
+ */
+export type LayerCheckOwner = { id: string; name: string; box: ClearanceBox; volume?: number };
+/** Two volumes no further apart than this, mm³, and a billionth of them are the same. */
+const SAME_VOLUME = 1e-3;
 
 type Raw = {
   kind: FindingKind;
@@ -508,11 +513,8 @@ export function checkLayersOfSolid(
   let findingNumber = 0;
   const findings: Finding[] = [...extra];
   const ownerOf = (point: ClearanceVec3, among: readonly LayerCheckOwner[] = owners) => {
-    const holding = (some: readonly LayerCheckOwner[]) => some.filter(({ box }) => point.every((value, axis) => value >= box.min[axis] - 0.5 && value <= box.max[axis] + 0.5));
-    const inside = holding(among);
-    // None of those a line may name is there: then any object that is, before one further off.
-    const others = inside.length || among === owners ? inside : holding(owners);
-    const pool = others.length ? others : among;
+    const inside = among.filter(({ box }) => point.every((value, axis) => value >= box.min[axis] - 0.5 && value <= box.max[axis] + 0.5));
+    const pool = inside.length ? inside : among;
     if (!pool.length) return null;
     const size = ({ box }: LayerCheckOwner) => (box.max[0] - box.min[0]) * (box.max[1] - box.min[1]) * (box.max[2] - box.min[2]);
     const distance = ({ box }: LayerCheckOwner) => Math.hypot(...point.map((value, axis) => Math.max(box.min[axis] - value, 0, value - box.max[axis])));
@@ -692,10 +694,8 @@ export function checkLayersOfSolid(
         }
       }
     }
-    /** The objects that are a whole part each, box for box. */
+    /** The objects that are a whole part each: the same box and the same volume. */
     const partsOfOwner = new Map<LayerCheckOwner, Set<Rect>>();
-    /** Each part's box in the scene: min x, y, z, max x, y, z. */
-    const partScene = new Map<Rect, number[]>();
     if (parts.length > 1 && owners.length > 1) {
       const byPlace = new Map<number, LayerCheckOwner[]>();
       for (const owner of owners) {
@@ -705,10 +705,13 @@ export function checkLayersOfSolid(
       for (const { shells: own, box } of parts) {
         const heights = own.map((shell) => shell.boundingBox());
         const scene = [box.min[0], Math.min(...heights.map(({ min }) => min[2])), -box.max[1], box.max[0], Math.max(...heights.map(({ max }) => max[2])), -box.min[1]];
-        partScene.set(box, scene);
+        let volume: number | undefined;
         for (const place of new Set([Math.round(scene[0] - LAYER_CHECK_TOUCH), Math.round(scene[0] + LAYER_CHECK_TOUCH)])) {
           for (const owner of byPlace.get(place) ?? []) {
-            if ([...owner.box.min, ...owner.box.max].every((value, at) => Math.abs(value - scene[at]) <= LAYER_CHECK_TOUCH)) partsOfOwner.set(owner, (partsOfOwner.get(owner) ?? new Set()).add(box));
+            if (owner.volume === undefined || ![...owner.box.min, ...owner.box.max].every((value, at) => Math.abs(value - scene[at]) <= LAYER_CHECK_TOUCH)) continue;
+            // The hollows are shells turned inside out and count below zero.
+            volume ??= own.reduce((sum, shell) => sum + shell.volume(), 0);
+            if (Math.abs(volume - owner.volume) <= SAME_VOLUME + volume * 1e-9) partsOfOwner.set(owner, (partsOfOwner.get(owner) ?? new Set()).add(box));
           }
         }
       }
@@ -1081,16 +1084,13 @@ export function checkLayersOfSolid(
       }
     }
 
-    // Who a line of one of several parts may name: not an object that is another part, box for box (the ball lies inside
-    // its socket's box, and the smaller of two is named). A part that is no object of its own may be a loose piece of a
-    // group as large as another part, such as a pin in its frame: there the objects whose box holds the part count too.
+    // Who a line of one of several parts may name: not an object that is as a whole another part (the ball lies inside its
+    // socket's box, and the smaller of two is named). All others count, also a group as large as another part, whose
+    // loose piece this one may be: whoever holds a piece of this part is always among them.
     const namesOf = new Map<Rect, LayerCheckOwner[]>();
     for (const { part } of closed) {
       if (!part || namesOf.has(part) || owners.length < 2) continue;
-      const scene = partScene.get(part);
-      const own = owners.some((owner) => partsOfOwner.get(owner)?.has(part));
-      const holds = ({ box }: LayerCheckOwner) => !own && scene !== undefined && [0, 1, 2].every((axis) => scene[axis] >= box.min[axis] - LAYER_CHECK_TOUCH && scene[axis + 3] <= box.max[axis] + LAYER_CHECK_TOUCH);
-      const allowed = owners.filter((owner) => (partsOfOwner.get(owner)?.has(part) ?? true) || holds(owner));
+      const allowed = owners.filter((owner) => partsOfOwner.get(owner)?.has(part) ?? true);
       namesOf.set(part, allowed.length ? allowed : [...owners]);
     }
     for (const run of closed) {
@@ -1158,7 +1158,7 @@ export async function checkLayers(source: readonly WorkplaneShape[], given: Part
         continue;
       }
       const box = solid.boundingBox();
-      owners.push({ id: shape.id, name: displayShapeName(shape), box: { min: [box.min[0], box.min[1], box.min[2]], max: [box.max[0], box.max[1], box.max[2]] } });
+      owners.push({ id: shape.id, name: displayShapeName(shape), box: { min: [box.min[0], box.min[1], box.min[2]], max: [box.max[0], box.max[1], box.max[2]] }, volume: solid.volume() });
       solids.push(solid);
     }
     for (const missing of unchecked) {
