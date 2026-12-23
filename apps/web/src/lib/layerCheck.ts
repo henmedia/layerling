@@ -334,7 +334,7 @@ type Stand = {
 const STAND_SHELLS = 3000;
 const STAND_FIGURES = 4_000_000;
 
-function standsOf(shells: readonly ManifoldSolid[], layerHeight: number, count: number, apart: number): Stand[] {
+function standsOf(up: ManifoldSolid, shells: readonly ManifoldSolid[], layerHeight: number, count: number, apart: number): Stand[] {
   const boxes = shells.map((shell) => shell.boundingBox());
   const all = boxes.map((_, index) => index);
   let clusters = shells.length < 2 || shells.length > STAND_SHELLS ? [all]
@@ -348,7 +348,7 @@ function standsOf(shells: readonly ManifoldSolid[], layerHeight: number, count: 
         box.max[axis] = Math.max(box.max[axis], boxes[index].max[axis]);
       }
     }
-    return { box, ...facesBetweenLayers(cluster.map((index) => shells[index]), layerHeight, count), wallsFine: false };
+    return { box, ...facesBetweenLayers(clusters.length === 1 ? [up] : cluster.map((index) => shells[index]), layerHeight, count), wallsFine: false };
   });
 }
 
@@ -631,7 +631,7 @@ export function checkLayersOfSolid(
       lowestLayer += 1;
     }
 
-    const stands = standsOf(shells, layerHeight, count, hintReach + 0.25);
+    const stands = standsOf(up, shells, layerHeight, count, hintReach + 0.25);
     let previous: CrossSection | null = null;
     let previousIslands = new CutIslands([]);
     let previousArea = 0;
