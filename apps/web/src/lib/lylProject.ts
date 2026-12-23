@@ -25,6 +25,7 @@ import { normalizeTagBack } from "@/lib/tagBack";
 import { normalizeTextLogo } from "@/lib/textLogo";
 import { isTextKeyring } from "@/lib/textGeometry";
 import { normalizeNotes } from "@/lib/workplaneNotes";
+import type { DesignPartsList } from "@/lib/serverDesignParts";
 import {
   attachmentListProblem,
   attachmentProblemText,
@@ -1635,6 +1636,28 @@ export async function readLylCardText(input: ArrayBuffer | Uint8Array): Promise<
   const metadata = packagedLylMetadata(await unzipProjectJson(projectInputBytes(input)));
   if (!metadata || typeof metadata.projectName !== "string" || !metadata.projectName.trim()) return null;
   return { projectName: metadata.projectName, description: normalizeDesignDescription(metadata.description) };
+}
+
+/**
+ * The files (without their bytes) and the notes a package made here holds, for the page to know what a design it put on
+ * the server has there (lib/serverDesignParts.ts). Only project.json is read. Null when it cannot be.
+ */
+export async function packagedDesignParts(input: ArrayBuffer | Uint8Array): Promise<DesignPartsList | null> {
+  const projectJson = await unzipProjectJson(projectInputBytes(input));
+  if (!projectJson) return null;
+  try {
+    const document = parseJsonBytes(projectJson) as LylProjectDocumentV1;
+    const assets = new Map(document.assets.map((asset) => [asset.id, asset]));
+    return {
+      attachments: (document.attachments ?? []).map(({ id, fileName, assetId }) => {
+        const { mediaType, sha256 } = assets.get(assetId) as LylAssetRecordV1;
+        return { id, name: fileName, mediaType, sha256 };
+      }),
+      notes: normalizeNotes(document.states.find((state) => state.id === document.sceneStateId)?.notes),
+    };
+  } catch {
+    return null;
+  }
 }
 
 export async function exportLylProject(input: LylProjectExportInput) {
