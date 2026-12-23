@@ -185,9 +185,12 @@ describe("Audit gp33-54: a line is named after the object its place belongs to",
         importedMesh: { positions, baseWidth: width, baseHeight: height, baseDepth: depth, triangleCount: positions.length / 9, sourceFormat: "stl" },
       } as unknown as WorkplaneShape;
     };
-    for (const [size, away] of [[1, 0], [1, 333.3], [8, 777.7]]) {
-      const turned = (body: Body) => body.scale(size).rotate([0, 33, 0]).translate([away, 0, -away]);
-      const { findings } = await checkLayers([shape("ball", turned(ball(kernel))), shape("cage", turned(cage(kernel)))]);
+    // The large pair keeps the narrow gap: scaled with the bodies, the box alone would tell the parts apart.
+    const large = kernel.Manifold.sphere(40, 64).translate([80, 64, 80]);
+    const largeCage = kernel.Manifold.cube([160, 128, 160]).subtract(kernel.Manifold.sphere(40.3, 64).translate([80, 64, 80]));
+    for (const [size, away, inner, outer] of [[1, 0, ball(kernel), cage(kernel)], [1, 333.3, ball(kernel), cage(kernel)], [8, 777.7, large, largeCage]] as const) {
+      const turned = (body: Body) => body.rotate([0, 33, 0]).translate([away, 0, -away]);
+      const { findings } = await checkLayers([shape("ball", turned(inner)), shape("cage", turned(outer))]);
       const names = (kind: string) => [...new Set(findings.filter((line) => line.kind === kind).map(({ partName }) => partName))].sort();
       expect(names("overhang"), `${size} ${away}`).toEqual(["ball", "cage"]);
       expect(names("unsupported"), `${size} ${away}`).toEqual(["ball"]);

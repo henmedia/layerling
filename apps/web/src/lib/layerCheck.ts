@@ -236,7 +236,7 @@ export class LayerCheckStopped extends Error {
  * which tells an object of one part from a group with loose pieces inside the same box.
  */
 export type LayerCheckOwner = { id: string; name: string; box: ClearanceBox; volume?: number };
-/** Two volumes no further apart than this, mm³, and a billionth of them are the same. */
+/** Two volumes no further apart than this, mm³, and a hundred-billionth of them are the same. */
 const SAME_VOLUME = 1e-3;
 
 type Raw = {
@@ -711,7 +711,7 @@ export function checkLayersOfSolid(
             if (owner.volume === undefined || ![...owner.box.min, ...owner.box.max].every((value, at) => Math.abs(value - scene[at]) <= LAYER_CHECK_TOUCH)) continue;
             // The hollows are shells turned inside out and count below zero.
             volume ??= own.reduce((sum, shell) => sum + shell.volume(), 0);
-            if (Math.abs(volume - owner.volume) <= SAME_VOLUME + volume * 1e-9) partsOfOwner.set(owner, (partsOfOwner.get(owner) ?? new Set()).add(box));
+            if (Math.abs(volume - owner.volume) <= SAME_VOLUME + volume * 1e-11) partsOfOwner.set(owner, (partsOfOwner.get(owner) ?? new Set()).add(box));
           }
         }
       }
