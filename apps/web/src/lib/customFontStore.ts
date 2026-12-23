@@ -132,15 +132,14 @@ function announceChange(id?: string) {
 /** The fonts kept in this browser, lightest first: id, name and when they came. */
 export async function storedCustomFonts(): Promise<Array<{ id: string; name: string; addedAt: number }>> {
   const cache = currentStoreCache();
-  let keys: string[] | null = null;
-  let fetched: StoredFont[] = [];
+  const read: { keys: string[] | null; fetched: StoredFont[] } = { keys: null, fetched: [] };
   const fetchedKeys: string[] = [];
   await withStore("readonly", (store) => {
     if (cache && typeof store.getAllKeys === "function" && typeof store.get === "function") {
       const keysReq = store.getAllKeys();
       keysReq.onsuccess = () => {
         const validKeys = ((keysReq.result ?? []) as unknown[]).filter(isCustomFontId);
-        keys = validKeys;
+        read.keys = validKeys;
         pruneCache(cache, new Set<string>(validKeys));
         for (const id of validKeys) {
           if (cache.ignoredIds.has(id)) continue;
@@ -150,7 +149,7 @@ export async function storedCustomFonts(): Promise<Array<{ id: string; name: str
           fetchedKeys.push(id);
           const req = store.get(id) as IDBRequest<StoredFont | undefined>;
           req.onsuccess = () => {
-            if (req.result) fetched.push(req.result);
+            if (req.result) read.fetched.push(req.result);
           };
         }
       };
@@ -158,13 +157,13 @@ export async function storedCustomFonts(): Promise<Array<{ id: string; name: str
     }
     const allReq = store.getAll() as IDBRequest<StoredFont[]>;
     allReq.onsuccess = () => {
-      fetched = allReq.result ?? [];
+      read.fetched = allReq.result ?? [];
     };
   });
 
-  if (keys !== null && cache) {
+  if (read.keys !== null && cache) {
     const validById = new Map<string, StoredFont>();
-    for (const font of fetched) {
+    for (const font of read.fetched) {
       if (isCustomFontId(font?.id) && typeof font.name === "string") {
         validById.set(font.id, font);
         cache.knownMeta.set(font.id, { id: font.id, name: font.name, addedAt: font.addedAt });
@@ -175,14 +174,14 @@ export async function storedCustomFonts(): Promise<Array<{ id: string; name: str
     }
     if (validById.size > 0) registerFontRecords([...validById.values()], true, cache);
     const listed: StoredFontMeta[] = [];
-    for (const id of keys) {
+    for (const id of read.keys) {
       const meta = cache.knownMeta.get(id);
       if (meta) listed.push({ id: meta.id, name: meta.name, addedAt: meta.addedAt });
     }
     return listed.sort((a, b) => a.name.localeCompare(b.name));
   }
 
-  const valid = fetched.filter((font) => isCustomFontId(font?.id) && typeof font.name === "string");
+  const valid = read.fetched.filter((font) => isCustomFontId(font?.id) && typeof font.name === "string");
   if (cache) {
     pruneCache(cache, new Set(valid.map((font) => font.id)));
     for (const font of valid) cache.knownMeta.set(font.id, { id: font.id, name: font.name, addedAt: font.addedAt });
