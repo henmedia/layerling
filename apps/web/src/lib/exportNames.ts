@@ -6,7 +6,7 @@ const PICKER_TAIL_LENGTH = 16;
 const PICKER_ELLIPSIS = "…";
 
 /** Prefix of `text` of at most `maxUnits` UTF-16 code units, never splitting a surrogate pair. */
-function sliceStartSafe(text: string, maxUnits: number): string {
+export function sliceStartSafe(text: string, maxUnits: number): string {
   let out = "";
   for (const ch of text) {
     if (out.length + ch.length > maxUnits) break;

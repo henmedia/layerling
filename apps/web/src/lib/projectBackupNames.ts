@@ -5,6 +5,8 @@
  * The .lyl files are already compressed, so the ZIP only stores them.
  */
 
+import { sliceStartSafe } from "@/lib/exportNames";
+
 export type BackupEntry = { name: string; bytes: Uint8Array };
 /**
  * A design of a backup, with the folders it was in (#496); empty at the top level. The picture of its
@@ -49,8 +51,8 @@ export function backupFileName(date: Date, prefix = "layerling-backup") {
  * so several backups stay apart in the downloads: `layerling-` and the name, made safe for every system.
  */
 export function backupNamePrefix(name: string) {
-  const safe = name.replace(/[\\/:*?"<>|\s\u0000-\u001f]+/g, "-").replace(/^[-.]+|-+$/g, "").slice(0, 100);
-  return safe ? `layerling-${safe}` : "layerling-backup";
+  const safe = name.replace(/[\\/:*?"<>|\s\u0000-\u001f]+/g, "-").replace(/^[-.]+|-+$/g, "");
+  return safe ? `layerling-${sliceStartSafe(safe, 100)}` : "layerling-backup";
 }
 
 /** File names for the designs: readable, safe on every system, never twice the same. */
@@ -81,11 +83,10 @@ export function backupEntryNames(projectNames: string[], fallback = "design") {
 export function safeSegment(name: string, fallback: string, kind: "design" | "folder" = "design") {
   const safe = name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, "-");
   // Sibling folders can differ only in spacing. Collapsing it merges them on restore.
-  return (kind === "folder" ? safe : safe.replace(/\s+/g, " "))
+  const cleaned = (kind === "folder" ? safe : safe.replace(/\s+/g, " "))
     // Dots and spaces in front go together, and a space the cut leaves at the end too: Windows cannot unpack such a folder.
-    .replace(/^[\s.]+/, "")
-    .slice(0, 120)
-    .trimEnd() || fallback;
+    .replace(/^[\s.]+/, "");
+  return sliceStartSafe(cleaned, 120).trimEnd() || fallback;
 }
 
 function backupFolderPath(folder: readonly string[], fallback: string) {
