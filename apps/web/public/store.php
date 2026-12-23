@@ -1063,6 +1063,30 @@ function acquire_lock(string $filePath): string
 }
 
 /**
+ * Whether the disk takes $otherPath for the very file a lock is held on (one that ignores case, for "Box" and "box"):
+ * then the lock beside that name is this request's own. One answer in one step: asked by looking for the name and
+ * reading the folder's listing, a second file that came or went in between was taken for the same one.
+ */
+function is_the_locked_file(string $lockPath, string $otherPath): bool
+{
+    return @file_get_contents($otherPath . '.lock') === $GLOBALS['store_locks'][$lockPath];
+}
+
+/** Removes the file a save has replaced, unless a sync program has changed it since: what it holds now is nowhere else. */
+function remove_replaced_file(string $folder, string $fileName, array $stat): void
+{
+    $path = $folder . DIRECTORY_SEPARATOR . $fileName;
+    clearstatcache(true, $path);
+    $now = regular_file_stat($path);
+    if ($now !== null && revision_for($now) === revision_for($stat)) {
+        // One that cannot be removed keeps its pictures and its description.
+        if (@unlink($path)) {
+            remove_thumbnails($folder, $fileName);
+        }
+    }
+}
+
+/**
  * Puts a finished design in its place. Windows does not replace a file somebody is reading, so a save failed whenever
  * the same design was being downloaded: it is tried again for half a second. Each time it is looked at once more, since
  * a large design takes a while to arrive in the store, and one put there meanwhile by a sync program, or by a request
@@ -1697,7 +1721,7 @@ function handle_save(string $root, string $folder): void
     $requestedFileName = (string) ($_GET['fileName'] ?? packaged_project_name($receivedPath));
     $fileName = safe_project_file_name($requestedFileName);
     $filePath = $folder . DIRECTORY_SEPARATOR . $fileName;
-    acquire_lock($filePath);
+    $lock = acquire_lock($filePath);
 
     $currentStat = regular_file_stat($filePath);
     $currentOccupied = $currentStat === null && path_exists($filePath);
@@ -1714,10 +1738,9 @@ function handle_save(string $root, string $folder): void
         || ($nameOnDisk === $requestedFileName && $nameOnDisk !== $fileName);
     // "Box.LYL" is saved back as "Box.lyl". A file system that ignores case finds the same file under both names: then
     // it is written over like any other, with one lock, and nothing is removed afterwards - that would be the design
-    // just saved. Only a folder that lists both names holds two files.
+    // just saved.
     $otherSpelling = $nameOnDisk === $requestedFileName && $nameOnDisk !== $fileName
-        && strtolower($nameOnDisk) === strtolower($fileName) && $currentStat !== null
-        && count(array_intersect([$nameOnDisk, $fileName], scandir($folder) ?: [])) < 2;
+        && is_the_locked_file($lock, $folder . DIRECTORY_SEPARATOR . $nameOnDisk);
     $legacyFileName = $expectedRevision !== null && $savedBefore && !$otherSpelling ? $nameOnDisk : '';
     $legacyPath = $legacyFileName === '' ? '' : $folder . DIRECTORY_SEPARATOR . $legacyFileName;
     if ($legacyPath !== '') {
@@ -1786,8 +1809,7 @@ function handle_save(string $root, string $folder): void
     }
     if ($legacyStat !== null) {
         // The .lyl holds it now: the .skf goes, with its pictures and description.
-        @unlink($legacyPath);
-        remove_thumbnails($folder, $legacyFileName);
+        remove_replaced_file($folder, $legacyFileName, $legacyStat);
     }
 
     $savedStat = regular_file_stat($filePath);
@@ -2199,7 +2221,7 @@ function handle_rename_file(string $root, string $folder, string $requestedName)
 
     $filePath = $folder . DIRECTORY_SEPARATOR . $fileName;
     $newPath = $folder . DIRECTORY_SEPARATOR . $newFileName;
-    acquire_lock($filePath);
+    $sourceLock = acquire_lock($filePath);
 
     $currentStat = regular_file_stat($filePath);
     if ($currentStat === null) {
@@ -2217,20 +2239,15 @@ function handle_rename_file(string $root, string $folder, string $requestedName)
     // case finds the file itself under the new name, and its lock under the new
     // name's lock, and answered "being changed by someone else" every time. One
     // that minds case may hold a second file of exactly that name, which
-    // rename() would overwrite without a word - so the folder's own listing
-    // decides, not the question whether the name is found.
-    $sameFile = false;
-    $sameNameInOtherCase = function_exists('mb_strtolower')
-        ? mb_strtolower($newFileName, 'UTF-8') === mb_strtolower($fileName, 'UTF-8')
-        : strcasecmp($newFileName, $fileName) === 0;
-    if ($sameNameInOtherCase) {
-        if (in_array($newFileName, scandir($folder) ?: [], true)) {
+    // rename() would overwrite without a word - so the lock decides, not the
+    // question whether the name is found.
+    $sameFile = is_the_locked_file($sourceLock, $newPath);
+    if ($sameFile) {
+        // Asked for under another spelling than its own: it already is called that.
+        if (in_array($newFileName, @scandir($folder) ?: [], true)) {
             fail('A project of that name is already in this folder', 409);
         }
-        // Not listed, yet found: the name is this very file, and the lock held on it covers it.
-        $sameFile = file_exists($newPath);
-    }
-    if (!$sameFile) {
+    } else {
         // Locked before it is asked for, so a save under the new name cannot slip in between.
         acquire_lock($newPath);
         if (path_exists($newPath)) {
@@ -2333,7 +2350,13 @@ function handle_copy(string $root, string $folder, string $requestedName): void
     $copyTemporary = $folder . DIRECTORY_SEPARATOR . '.' . $copyFileName . '.' . bin2hex(random_bytes(8)) . '.tmp';
     // A copy cut off by the time limit is taken away when the request ends, as a half-written upload is.
     cleanup_later($copyTemporary);
-    if (!@copy($filePath, $copyTemporary) || !@rename($copyTemporary, $copyPath)) {
+    $copied = @copy($filePath, $copyTemporary);
+    // Made from outside while a large design was being copied: not overwritten, as in the Node route.
+    clearstatcache(true, $copyPath);
+    if ($copied && path_exists($copyPath)) {
+        fail('A project of that name is already in that folder', 409);
+    }
+    if (!$copied || !@rename($copyTemporary, $copyPath)) {
         @unlink($copyTemporary);
         fail('The project could not be duplicated', 500);
     }

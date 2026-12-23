@@ -611,6 +611,15 @@ async function acquireLock(filePath: string) {
 }
 
 /**
+ * Whether the disk takes `otherPath` for the very file a lock is held on (one that ignores case, for "Box" and "box"):
+ * then the lock beside that name is this request's own. One answer in one step: asked by looking for the name and
+ * reading the folder's listing, a second file that came or went in between was taken for the same one.
+ */
+async function isTheLockedFile(lock: HeldStoreLock, otherPath: string) {
+  return (await fs.readFile(`${otherPath}.lock`, "utf8").catch(() => null)) === lock.token;
+}
+
+/**
  * Puts a finished design in its place. Windows does not replace a file somebody is reading, so a save failed whenever
  * the same design was being downloaded: it is tried again for half a second. Each time it is looked at once more, since
  * a large design takes a while to write, and one put there meanwhile by a sync program, or by a request that took this
@@ -1126,16 +1135,14 @@ async function renameProjectFile(root: string, folder: string, requestedName: st
     // Only the spelling changes ("box" to "Box"): a file system that ignores case finds the file itself under the
     // new name, and its lock under the new name's lock, and answered "being changed by someone else" every time.
     // One that minds case may hold a second file of exactly that name, which rename() would overwrite without a
-    // word - so the folder's own listing decides, not the question whether the name is found.
-    let sameFile = false;
-    if (newFileName.toLowerCase() === fileName.toLowerCase()) {
+    // word - so the lock decides, not the question whether the name is found.
+    const sameFile = await isTheLockedFile(sourceLock, newPath);
+    if (sameFile) {
+      // Asked for under another spelling than its own: it already is called that.
       if ((await fs.readdir(folder)).includes(newFileName)) {
         throw new RequestFailure("A project of that name is already in this folder", 409);
       }
-      // Not listed, yet found: the name is this very file, and the lock held on it covers it.
-      sameFile = await fs.stat(newPath).then(() => true, () => false);
-    }
-    if (!sameFile) {
+    } else {
       newLock = await acquireLock(newPath);
       if (await pathExists(newPath)) {
         throw new RequestFailure("A project of that name is already in this folder", 409);
@@ -1555,12 +1562,8 @@ export async function POST(request: Request) {
       || (nameOnDisk === requestedFileName && nameOnDisk !== fileName);
     // "Box.LYL" is saved back as "Box.lyl". A file system that ignores case finds the same file under both names: then
     // it is written over like any other, with one lock, and nothing is removed afterwards - that would be the design
-    // just saved. Only a folder that lists both names holds two files.
-    let otherSpelling = false;
-    if (currentStat && nameOnDisk === requestedFileName && nameOnDisk !== fileName && nameOnDisk.toLowerCase() === fileName.toLowerCase()) {
-      const listed = await fs.readdir(folder);
-      otherSpelling = !(listed.includes(nameOnDisk) && listed.includes(fileName));
-    }
+    // just saved.
+    const otherSpelling = nameOnDisk === requestedFileName && nameOnDisk !== fileName && await isTheLockedFile(lock, path.join(folder, nameOnDisk));
     const legacyFileName = expectedRevision && savedBefore && !otherSpelling ? nameOnDisk : "";
     const legacyPath = legacyFileName ? path.join(folder, legacyFileName) : "";
     if (legacyPath) legacyLock = await acquireLock(legacyPath);
@@ -1628,9 +1631,12 @@ export async function POST(request: Request) {
     }
     if (legacyStat) {
       // The .lyl holds it now: the .skf goes, with its pictures and description.
-      // An .skf that cannot be removed stays beside the .lyl; the save itself is done, as in store.php.
-      await fs.unlink(legacyPath).catch(() => undefined);
-      await removeSharedThumbnails(folder, legacyFileName);
+      // An .skf that cannot be removed stays beside the .lyl; the save itself is done, as in store.php. So does one that
+      // a sync program has changed since it was looked at: what it holds now is in no .lyl.
+      const nowLegacy = await regularFileStat(legacyPath);
+      if (nowLegacy && revisionForStat(nowLegacy) === revisionForStat(legacyStat)) {
+        if (await fs.unlink(legacyPath).then(() => true, () => false)) await removeSharedThumbnails(folder, legacyFileName);
+      }
     }
     let savedStat = await fs.stat(filePath).catch(diskFailure(new RequestFailure("The project vanished right after it was written", 500)));
     // Two saves of the same byte size within the same filesystem mtime tick keep the identical revision; advance mtime
