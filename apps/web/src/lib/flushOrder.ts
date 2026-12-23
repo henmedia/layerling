@@ -56,16 +56,16 @@ function shapeBounds(shape: WorkplaneShape): Bounds {
   return bounds;
 }
 
-const partRankCache = new WeakMap<WorkplaneShape, Map<string, number>>();
+const partRankCache = new WeakMap<WorkplaneShape, { levels: number; ranks: Map<string, number> }>();
 
 /** The steps of a bundle's parts among themselves. */
 export function partDepthRanks(shape: WorkplaneShape, levels: number) {
-  let ranks = partRankCache.get(shape);
-  if (!ranks) {
-    ranks = flushDepthRanks(shape.groupedShapes ?? [], new Set(), levels);
-    partRankCache.set(shape, ranks);
+  let known = partRankCache.get(shape);
+  if (known?.levels !== levels) {
+    known = { levels, ranks: flushDepthRanks(shape.groupedShapes ?? [], new Set(), levels) };
+    partRankCache.set(shape, known);
   }
-  return ranks;
+  return known.ranks;
 }
 
 /**
@@ -133,22 +133,23 @@ export function flushDepthRanks(shapes: readonly WorkplaneShape[], selected: Rea
   const steps = new Array<number>(entries.length);
   const behindSelected = new Array<boolean>(entries.length);
   const ranks = new Map<string, number>();
+  const taken = new Uint8Array(levels);
   for (const entry of bySize) {
-    // The steps its smaller neighbours hold, one bit each. A bundle's parts start over past the last step, as they are drawn.
-    let taken = 0;
+    // The steps its smaller neighbours hold. A bundle's parts start over past the last step, as they are drawn.
+    taken.fill(0);
     let next = 0;
     let yields = false;
     for (const other of entry.touching) {
       const step = steps[other];
       const span = entries[other].span;
-      for (let held = step; held <= step + span; held += 1) taken |= 1 << (held % levels);
+      for (let held = step; held <= step + span; held += 1) taken[held % levels] = 1;
       next = Math.max(next, step + span + 1);
       if (behindSelected[other]) yields = true;
     }
     // A long chain of touching bodies starts over with a step none of its smaller neighbours holds.
     if (next >= levels) {
       next = 0;
-      while (next < levels - 1 && taken & (1 << next)) next += 1;
+      while (next < levels - 1 && taken[next]) next += 1;
     }
     steps[entry.index] = next;
     const isSelected = selected.has(entry.shape.id);

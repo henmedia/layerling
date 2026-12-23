@@ -2,7 +2,7 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { createShapeObject } from "@/components/workplane/viewportShapeObjects";
-import { flushDepthRanks } from "@/lib/flushOrder";
+import { flushDepthRanks, partDepthRanks } from "@/lib/flushOrder";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /* The depth steps of flush bodies (Discussion #2406) where the steps run out and start over. */
@@ -30,5 +30,14 @@ describe("the depth steps when they start over (audit gp33-05)", () => {
     const ofBundle = units(bundle, ranks.get("bundle"));
     expect(new Set(ofBundle).size).toBe(count);
     expect(ofBundle).not.toContain(units(big, ranks.get("big"))[0]);
+  });
+
+  it("are worked out anew for another number of steps", () => {
+    const bundle = box("bundle", 16, { kind: "group", groupOperation: "bundle", groupedShapes: [box("a", 10), box("b", 12), box("c", 14)] } as Partial<WorkplaneShape>);
+    expect([...partDepthRanks(bundle, 2).values()]).toEqual([0, 1, 1]);
+    expect([...partDepthRanks(bundle, 4).values()]).toEqual([0, 1, 2]);
+    // More steps than a number has bits.
+    const row = Array.from({ length: 70 }, (_, index) => box(`r${index}`, 10 + index, {}));
+    expect([...flushDepthRanks(row, new Set(), 64).values()].slice(0, 64)).toEqual(Array.from({ length: 64 }, (_, index) => index));
   });
 });
