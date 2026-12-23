@@ -1,0 +1,151 @@
+import { beforeAll, describe, expect, it } from "vitest";
+import manifoldModule, { type Manifold as Body, type ManifoldToplevel } from "manifold-3d";
+import type { WorkplaneShape } from "@/types/layerling";
+import { cad, stepBody, stepSourceForShape } from "./exactBodyChecks";
+import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { cadModifierEnclosureForShape } from "@/lib/cadProfileExtrusion";
+import { createSkadisGeometry, skadisCadPart, skadisDepthForHolder, type SkadisGeometryOptions } from "@/lib/skadisGeometry";
+import { skadisPartSolid } from "@/lib/skadisSolid";
+
+/*
+ * The Nordic Box and the Nordic Cup as exact bodies for STEP files. Each is held against its mesh by what one has and the
+ * other has not: only the slivers between chords and true arcs may be left, so a notch, a divider or a tongue in the
+ * wrong place shows, which volume and outer size alone would miss.
+ */
+let m: ManifoldToplevel;
+beforeAll(async () => {
+  m = await manifoldModule();
+  m.setup();
+});
+
+type Options = Partial<SkadisGeometryOptions> & { holder?: number };
+const holder = (skadisPart: "bin" | "cup", { holder: deep = 50, ...options }: Options = {}): SkadisGeometryOptions =>
+  ({ width: 60, height: 50, depth: skadisDepthForHolder(deep, options.skadisClearance), skadisClearance: 0.2, skadisFillet: 1, skadisPart, ...options }) as SkadisGeometryOptions;
+
+function body(positions: ArrayLike<number>, indices?: Uint32Array): Body {
+  const mesh = new m.Mesh({ numProp: 3, vertProperties: Float32Array.from(positions), triVerts: indices ?? Uint32Array.from({ length: positions.length / 3 }, (_, i) => i) });
+  mesh.merge();
+  return new m.Manifold(mesh);
+}
+
+/** How thick the thickest piece is that only one of the two has: twice its volume over its surface. */
+function thickestDifference(a: Body, b: Body) {
+  let thickest = 0;
+  for (const rest of [a.subtract(b), b.subtract(a)]) for (const piece of rest.decompose()) if (piece.volume() > 0.05) thickest = Math.max(thickest, (2 * piece.volume()) / piece.surfaceArea());
+  return thickest;
+}
+
+function compare(options: SkadisGeometryOptions) {
+  const what = JSON.stringify(options);
+  const geometry = createSkadisGeometry(options);
+  const mesh = body(geometry.getAttribute("position").array);
+  geometry.computeBoundingBox();
+  const box = geometry.boundingBox!;
+  const mark = cad.checkpoint();
+  try {
+    const solid = skadisPartSolid(cad, skadisCadPart(options)!);
+    expect(cad.isValid(solid), what).toBe(true);
+    expect(cad.isSolid(solid) ? 1 : cad.getSubShapes(solid, "solid").length, what).toBe(mesh.decompose().length);
+    const own = cad.getBoundingBox(solid, { precise: true });
+    for (const [a, b] of [[own.xmin, box.min.x], [own.xmax, box.max.x], [own.ymin, box.min.y], [own.ymax, box.max.y], [own.zmin, box.min.z], [own.zmax, box.max.z]]) expect(Math.abs(a - b), what).toBeLessThan(0.02);
+    const drawn = cad.tessellate(solid, { linearDeflection: 0.01, angularDeflection: 0.2 });
+    const exact = body(drawn.positions, drawn.indices);
+    expect(exact.status(), what).toBe("NoError");
+    expect(thickestDifference(mesh, exact), what).toBeLessThan(0.05);
+  } finally {
+    cad.releaseSince(mark);
+    geometry.dispose();
+  }
+}
+
+const boxes: Options[] = [
+  {},
+  { skadisCornerRadius: 0, skadisFillet: 0 },
+  { width: 24, height: 20, holder: 40, skadisCornerRadius: 20 },
+  { width: 90, height: 95, skadisHookEveryRow: true, skadisWall: 6, skadisRound: 1.5, skadisClearance: 0.5 },
+  { width: 110, height: 60, skadisHookMarks: "HP-/P-H", skadisNotchFront: true, skadisNotchLeft: true, skadisNotchRight: true, skadisNotchWidth: 24, skadisNotchDepth: 12 },
+  { skadisDividersX: 2, skadisDividersZ: 1, skadisNotchFront: true, skadisNotchLeft: true, skadisCornerRadius: 12 },
+  { skadisDividersX: 1, skadisDividersZ: 1, skadisDividerInsert: true, skadisDividerThickness: 2.4, skadisDividerHeight: 30, skadisNotchLeft: true, skadisNotchFront: true, skadisNotchDepth: 30 },
+  { width: 80, skadisLabel: true, skadisLabelThickness: 1.5, skadisDividersX: 3 },
+  { holder: 5, skadisWall: 6 },
+  { skadisSnapLock: true },
+  { skadisSnapLock: true, width: 10, height: 20, holder: 5 },
+  { skadisSnapLock: true, width: 90, holder: 21, skadisCornerRadius: 12, skadisLabel: true },
+  { skadisSnapLock: true, width: 60, holder: 9, skadisWall: 1.2, skadisCornerRadius: 11, skadisNotchFront: true, skadisDividersX: 1 },
+];
+const cups: Options[] = [
+  {},
+  { width: 50 },
+  { width: 50, holder: 80, skadisFloor: 0 },
+  { width: 110, height: 95, skadisWall: 3, skadisHookEveryRow: true, skadisRound: 1 },
+  { width: 90, skadisNotchFront: true, skadisNotchLeft: true, skadisNotchRight: true, skadisNotchWidth: 16, skadisNotchDepth: 30 },
+  { width: 16, holder: 12 },
+  { width: 16, holder: 5, skadisWall: 0.8 },
+  { width: 100, holder: 5, skadisWall: 0.8 },
+  { width: 60, holder: 5, skadisWall: 8 },
+  { skadisSnapLock: true, skadisNotchFront: true },
+  { skadisSnapLock: true, width: 30, holder: 6, skadisNotchFront: true },
+  { skadisSnapLock: true, width: 100, holder: 5, skadisWall: 1 },
+  { skadisSnapLock: true, width: 100, height: 70, holder: 40, skadisHookMarks: "PH-/HPP", skadisRound: 0.6 },
+];
+
+describe("the Nordic Box and the Nordic Cup as exact bodies", () => {
+  it("builds the box as its mesh, with every setting", () => {
+    for (const options of boxes) compare(holder("bin", options));
+  }, 180_000);
+
+  it("builds the cup as its mesh, with every setting", () => {
+    for (const options of cups) compare(holder("cup", options));
+  }, 180_000);
+
+  it("keeps the wall of an oval cup true where a notch cuts it, in programs that draw the STEP file with this kernel", () => {
+    // With each wall as one face it was drawn 100 mm³ too thick, up to 0.15 mm.
+    const options = holder("cup", { width: 111.98, height: 24.69, depth: 62.83, skadisClearance: 0.05, skadisWall: 7.13, skadisFloor: 0, skadisNotchFront: true, skadisNotchWidth: 12.96, skadisNotchDepth: 11.35 });
+    compare(options);
+  }, 60_000);
+
+  it("keeps a part with very many hooks a mesh", () => {
+    expect(skadisCadPart(holder("bin", { width: 400, height: 400, skadisHookEveryRow: true }))).toBeNull();
+    expect(skadisCadPart(holder("bin", { width: 400, height: 100 }))).not.toBeNull();
+  });
+});
+
+const shape = (options: SkadisGeometryOptions, changes: Partial<WorkplaneShape> = {}): WorkplaneShape =>
+  ({ ...makeShapeFromAsset(toolbarShapeAssets.find((asset) => asset.id === "skadis")!), hole: false, ...options, ...changes }) as WorkplaneShape;
+const meshVolume = (options: SkadisGeometryOptions) => {
+  const geometry = createSkadisGeometry(options);
+  const volume = body(geometry.getAttribute("position").array).volume();
+  geometry.dispose();
+  return volume;
+};
+
+describe("the Nordic Box and the Nordic Cup in STEP files", () => {
+  const box = holder("bin", { skadisDividersX: 1, skadisSnapLock: true });
+  const cup = holder("cup", { skadisNotchFront: true });
+
+  it.each([["box", box], ["cup", cup]] as const)("writes the %s, turned and mirrored too", async (_, options) => {
+    for (const changes of [{}, { rotation: 30, rotationX: 20, mirrorX: true, elevation: 4 }]) {
+      const part = shape(options, changes);
+      expect(stepSourceForShape(part)).toBe("enclosure");
+      const solid = await stepBody([part]);
+      expect(cad.isValid(solid)).toBe(true);
+      expect(Math.abs(cad.getVolume(solid) / meshVolume(options) - 1)).toBeLessThan(0.003);
+    }
+  }, 60_000);
+
+  it("writes a box with its loose insert, and a cup joined with a plate and as a hole in a group", async () => {
+    const loose = holder("bin", { skadisDividersX: 2, skadisDividersZ: 1, skadisDividerInsert: true });
+    expect(Math.abs(cad.getVolume(await stepBody([shape(loose)])) / meshVolume(loose) - 1)).toBeLessThan(0.003);
+    // The block stands round the whole cup, so the group loses exactly the cup.
+    const block = { ...makeShapeFromAsset(toolbarShapeAssets.find((asset) => asset.kind === "box")!), hole: false, x: 0, z: 0, elevation: -5, width: 100, depth: 100, height: 60 } as WorkplaneShape;
+    const cut = await stepBody([{ ...block }, shape(cup, { x: 0, z: 0, elevation: 0, hole: true })]);
+    expect(Math.abs(600_000 - cad.getVolume(cut) - meshVolume(cup))).toBeLessThan(meshVolume(cup) * 0.003);
+  }, 60_000);
+
+  it("leaves the edge tools the mesh, whose edges saved treatments have numbered", () => {
+    for (const options of [box, cup]) {
+      expect(cadModifierEnclosureForShape(shape(options))).toBeNull();
+      expect(cadModifierEnclosureForShape(shape(options), { forStep: true })?.kind).toBe("skadis");
+    }
+  });
+});

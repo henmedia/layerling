@@ -29,6 +29,7 @@ describe("Wall hook as a CAD body", () => {
     exact(hook("fork", { skadisArm: 30, skadisForkGap: 11 }));
   });
   it("does not export an accessory as an ordinary hook", () => {
+    // The box and the cup have an exact body in STEP files alone (skadisHolderExact.e2e.ts): null here, as the edge tools ask.
     // The slot back, the slot peg and the snap peg have exact bodies of their own (skadisRailExact.e2e.ts, skadisRailPegExact.e2e.ts, skadisSnapCad2955.e2e.ts).
     for (const skadisPart of SKADIS_PARTS.filter((id) => id !== "hook" && id !== "rail" && id !== "railPeg" && id !== "snapPeg"))
       expect(cadModifierEnclosureForShape(hook("standard", { skadisPart }))).toBeNull();

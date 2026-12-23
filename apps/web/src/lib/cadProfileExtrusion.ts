@@ -2686,7 +2686,7 @@ export const EXACT_SINCE_MESH_NUMBERED: ReadonlySet<WorkplaneShape["kind"]> = ne
 
 /**
  * Whether the body, or a part of its group, is one of `EXACT_SINCE_MESH_NUMBERED` that now goes as its exact body. One
- * that still goes as its mesh (a patterned frame edge, a SKÅDIS accessory other than the slot back and its peg, a pattern or building over the limits), and
+ * that still goes as its mesh (a patterned frame edge, a SKÅDIS accessory other than the slot back and its peg, the Nordic Box and Cup among them, a pattern or building over the limits), and
  * a part inside a hull, intersection or loft (sent as that group's mesh), keeps the numbers it always had.
  */
 export function hasExactSinceMeshNumberedPart(shape: WorkplaneShape): boolean {
@@ -2753,8 +2753,12 @@ export function cadModifierEnergyChainForShape(shape: WorkplaneShape): CadModifi
  * A screw boss, snap-fit or rib (#1246) as the exact body its display mesh draws, or null for one that has to stay its
  * mesh. The shape's fields go to `enclosureSolid.ts`, which builds the body from the same plan as the mesh; a screw
  * boss set as a hole takes that along, so its body is its pocket alone (#1288). They take no taper or extrude deform.
+ *
+ * `forStep`: the Nordic Box and Cup have an exact body for STEP files only. The edge tools go on taking them as their
+ * mesh: that is what saved edge treatments numbered, and a cup's rim is 176 edges there and 8 on the exact body, so
+ * the saved ones could not be found again.
  */
-export function cadModifierEnclosureForShape(shape: WorkplaneShape): CadModifierEnclosurePart | null {
+export function cadModifierEnclosureForShape(shape: WorkplaneShape, { forStep = false }: { forStep?: boolean } = {}): CadModifierEnclosurePart | null {
   if (
     shape.kind !== "screwBoss" && shape.kind !== "snapFit" && shape.kind !== "latch" && shape.kind !== "rib" &&
     shape.kind !== "pipeClamp" && shape.kind !== "gratingPlatform" && shape.kind !== "entryStairs" && shape.kind !== "cagedLadder" &&
@@ -2778,7 +2782,8 @@ export function cadModifierEnclosureForShape(shape: WorkplaneShape): CadModifier
   }
   if (shape.kind === "skadis") {
     const fields = skadisCadPart({ ...shape, width, depth, height });
-    return fields ? { kind: "skadis", fields, transform } : null;
+    if (!fields || (!forStep && "part" in fields && (fields.part === "bin" || fields.part === "cup"))) return null;
+    return { kind: "skadis", fields, transform };
   }
   if (shape.kind === "archPart") {
     const fields = archSolidPlan(shape);

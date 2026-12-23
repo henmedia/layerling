@@ -3356,12 +3356,89 @@ export function skadisCadRailPeg(shape: SkadisGeometryOptions) {
 
 export type SkadisCadRailPeg = NonNullable<ReturnType<typeof skadisCadRailPeg>>;
 
+/** The most hooks, pegs and lips a box's or cup's exact body is built with; a larger one keeps its mesh, as the hook does. */
+const HOLDER_EXACT_MAX_PIECES = 100;
+
+/** A room of the bin in the floor plane: its two front corners rounded; one that starts before its back ends there. */
+export type SkadisCadRoom = { x0: number; x1: number; z0: number; z1: number; corner: number };
+
 /**
- * A Wall-System part that has an exact body: the hook with or without its snap lock, the slot back, the slot peg or the
- * snap peg. The other accessories keep their mesh.
+ * The radius a rounded rectangle this wide and deep is drawn with (roundedRectangle). It stops a hair before half the
+ * width, which would leave a flat of 2 micrometres between two arcs: the exact body takes the whole half circle.
  */
-export type SkadisCadPart = SkadisCadHook | SkadisCadRail | SkadisCadRailPeg | SkadisCadSnapPeg;
+function heldCorner(radius: number, across: number, deep: number) {
+  const held = clamp(radius, 0, Math.max(0, Math.min(across, deep) / 2 - 1e-3));
+  return across - 2 * held < 2.1e-3 ? across / 2 : held;
+}
+
+/**
+ * The Nordic Box's or Cup's measures for its exact body (skadisSolid.ts), the same as skadisPartSolid builds its mesh
+ * with, less the hundredths by which the mesh lets its pieces overlap. Null for the other parts.
+ */
+export function skadisCadHolder(shape: SkadisGeometryOptions & { skadisRound?: number }) {
+  const plan = skadisPartPlan(shape);
+  if (plan.part !== "bin" && plan.part !== "cup") return null;
+  const { width, height, wall, back, front, plateBack, holder, corner, gap, round, fillet } = plan;
+  const everyRow = skadisHooksInEveryRow(shape);
+  const marks = skadisHookMarksFor(shape);
+  const hooks = skadisHookBoxes(width, height, plateBack, gap, 0, everyRow, plan.snapLock, marks);
+  if (hooks.length > HOLDER_EXACT_MAX_PIECES) return null;
+  const rounded = round > STOP_TOLERANCE ? round : 0;
+  const fillets = skadisHookFillets(width, height, plateBack, gap, fillet, rounded, everyRow, plan.snapLock, marks);
+  const locked = skadisSnapLockPlan(shape);
+  const lock = locked ? { ...locked, carrier: SNAP_CARRIER, cut: SNAP_CUT, slope: SNAP_SLOPE, catchLength: SNAP_CATCH } : null;
+  const notches = skadisNotches(shape).map((notch) => ({ ...notch, radius: heldCorner(notch.radius, notch.width, Infinity) }));
+  const floor = Math.max(plan.floor, 0);
+  const common = { width, height, plateBack, back, front, wall, floor, hooks, fillets, round: rounded, lock, notches };
+  if (plan.part === "cup") {
+    const inner = width / 2 - wall >= 0.25 && holder / 2 - wall >= 0.25 ? { rx: width / 2 - wall, rz: holder / 2 - wall } : null;
+    return { part: "cup" as const, ...common, middle: plateBack + holder / 2, rx: width / 2, rz: holder / 2, half: plan.backWidth / 2, inner };
+  }
+  const sized = skadisRaised(shape, plan);
+  const label = skadisHasLabel(sized) ? skadisLabelPlan(sized) : null;
+  const face = front - (label?.reach ?? 0);
+  const deeper = plan.snapLock ? back - wall : 0;
+  const room = (x0: number, z0: number, x1: number, z1: number, radius: number): SkadisCadRoom => {
+    // As roomRing: with the snap lock's thicker back the corners may start before the room does.
+    const plain = heldCorner(radius, x1 - x0, z1 - z0);
+    const longer = heldCorner(radius, x1 - x0, z1 - z0 + deeper);
+    return { x0, x1, z0, z1, corner: longer <= plain + 1e-9 ? plain : longer };
+  };
+  const hollow = width - 2 * wall >= 0.5 && face - plateBack - back - wall >= 0.5;
+  const dividers = skadisDividerPlan(shape);
+  const own = dividers?.insert ?? null;
+  return {
+    part: "bin" as const,
+    ...common,
+    face,
+    outline: { x0: -width / 2, x1: width / 2, z0: plateBack, z1: face, corner: heldCorner(corner, width, face - plateBack) },
+    room: hollow ? room(-width / 2 + wall, plateBack + back, width / 2 - wall, face - wall, Math.max(0, corner - wall)) : null,
+    dividers: dividers && { xs: dividers.xs, zs: dividers.zs, thickness: dividers.thickness, bottom: dividers.bottom, top: dividers.top },
+    insert: dividers && own && {
+      outer: room(own.x0, own.z0, own.x1, own.z1, own.corner),
+      inner: room(own.x0 + own.wall, own.z0 + own.wall, own.x1 - own.wall, own.z1 - own.wall, dividers.corner),
+      bottom: floor + SKADIS_INSERT_LIFT,
+    },
+    label: label && {
+      rail: label.width / 2 + SKADIS_LABEL_PLAY + SKADIS_LABEL_RAIL,
+      slot: label.width / 2 + SKADIS_LABEL_PLAY,
+      window: label.width / 2 + SKADIS_LABEL_PLAY - SKADIS_LABEL_LIP,
+      rest: height - label.height - SKADIS_LABEL_PLAY,
+      bottom: height - label.height - SKADIS_LABEL_PLAY - LABEL_STOP,
+      depth: label.slot,
+      reach: label.reach,
+    },
+  };
+}
+
+export type SkadisCadHolder = NonNullable<ReturnType<typeof skadisCadHolder>>;
+
+/**
+ * A Wall-System part that has an exact body: the hook with or without its snap lock, the box, the cup, the slot back,
+ * the slot peg or the snap peg. The other accessories keep their mesh.
+ */
+export type SkadisCadPart = SkadisCadHook | SkadisCadHolder | SkadisCadRail | SkadisCadRailPeg | SkadisCadSnapPeg;
 
 export function skadisCadPart(shape: SkadisGeometryOptions & { skadisRound?: number }): SkadisCadPart | null {
-  return skadisCadRail(shape) ?? skadisCadRailPeg(shape) ?? skadisCadSnapPeg(shape) ?? skadisCadHook(shape);
+  return skadisCadRail(shape) ?? skadisCadRailPeg(shape) ?? skadisCadSnapPeg(shape) ?? skadisCadHolder(shape) ?? skadisCadHook(shape);
 }

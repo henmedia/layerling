@@ -1,10 +1,11 @@
 import { withSolidHandles, type OwnShape } from "@/lib/cadSolidHandles";
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
-import { railSlotHalfProfile, type SkadisCadHook, type SkadisCadPart, type SkadisCadRail, type SkadisCadRailPeg, type SkadisCadSnapPeg } from "@/lib/skadisGeometry";
+import { railSlotHalfProfile, type SkadisBox, type SkadisCadHolder, type SkadisCadHook, type SkadisCadPart, type SkadisCadRail, type SkadisCadRailPeg, type SkadisCadRoom, type SkadisCadSnapPeg, type SkadisFillet } from "@/lib/skadisGeometry";
 
-/** The exact body of a Wall-System part: the slot back, the slot peg, the snap peg or the hook, by its fields. */
+/** The exact body of a Wall-System part: the slot back, the slot peg, the snap peg, the box, the cup or the hook, by its fields. */
 export function skadisPartSolid(cad: OcctKernel, fields: SkadisCadPart): ShapeHandle {
   if (!("part" in fields)) return skadisHookSolid(cad, fields);
+  if (fields.part === "bin" || fields.part === "cup") return skadisHolderSolid(cad, fields);
   if (fields.part === "snapPeg") return skadisSnapPegSolid(cad, fields);
   return fields.part === "railPeg" ? skadisRailPegSolid(cad, fields) : skadisRailSolid(cad, fields);
 }
@@ -137,9 +138,10 @@ function roundedSteps(corners: { at: [number, number]; r: number }[]) {
 
 /**
  * The snap lock cut into the hook's plate, as snapLockSolid cuts the mesh: round every tongue the cuts with rounded ends,
- * the room in front of it, and the catch on its back with a true cylinder, cone and flat slopes.
+ * the room in front of it, and the catch on its back with a true cylinder, cone and flat slopes. With `keepFaces` the
+ * body's own faces stay as they are: only the cutters' and the catches' are merged.
  */
-function withSnapLock(cad: OcctKernel, own: OwnShape, body: ShapeHandle, lock: NonNullable<SkadisCadHook["lock"]>): ShapeHandle {
+function withSnapLock(cad: OcctKernel, own: OwnShape, body: ShapeHandle, lock: NonNullable<SkadisCadHook["lock"]>, keepFaces = false): ShapeHandle {
   const { root, split, height, plateBack, tongueFront, roomFront, catchRadius, catchMiddle, catchBottom, catchReach, carrier, cut, slope, catchLength } = lock;
   const top = height + 1;
   const prism = (face: ShapeHandle, from: number, to: number) => own(cad.translate(own(cad.extrude(face, 0, 0, to - from)), 0, 0, from));
@@ -189,6 +191,10 @@ function withSnapLock(cad: OcctKernel, own: OwnShape, body: ShapeHandle, lock: N
     const sides = polygonFace(cad, own, [[-(catchRadius - slope), end], [catchRadius - slope, end], [catchRadius, shoulder], [-catchRadius, shoulder]].map(([r, z]) => ({ x: x + r, y: low, z })));
     const under = polygonFace(cad, own, [[catchMiddle, end], [catchBottom + slope, end], [catchBottom, shoulder], [catchMiddle, shoulder]].map(([y, z]) => ({ x: x - catchRadius - 1, y, z })));
     catches.push(own(cad.common(own(cad.extrude(sides, 0, catchMiddle - low, 0)), own(cad.extrude(under, 2 * catchRadius + 2, 0, 0)))));
+  }
+  if (keepFaces) {
+    const whole = (pieces: ShapeHandle[]) => own(cad.unifySameDomain(own(cad.fuseAll(pieces))));
+    return own(cad.fuse(own(cad.cut(body, whole(cutters))), whole(catches)));
   }
   const opened = own(cad.cutAll(body, cutters));
   return own(cad.unifySameDomain(own(cad.fuseAll([opened, ...catches]))));
@@ -349,4 +355,279 @@ function buildSkadisRailPegSolid(cad: OcctKernel, own: OwnShape, { profile, heig
   const solids = cad.isSolid(turned) ? [turned] : cad.getSubShapes(turned, "solid").map(own);
   if (solids.length !== 1) throw new Error(`The slot peg came out as ${solids.length} solids`);
   return solids[0];
+}
+
+/**
+ * The Nordic Box and the Nordic Cup as exact bodies, from the same plan as their meshes (skadisPartSolid in
+ * skadisGeometry.ts): the outside with the hooks and a box's label holder joined to it, then the inside and the grip
+ * notches cut out, then the snap lock. Round corners are true cylinders, the cup's walls true elliptic ones. A box with
+ * a loose divider insert comes out as two solids, as its mesh is two bodies.
+ *
+ * Built in the shape's own frame (y up, the bottom at y = 0, centred on x and z).
+ */
+export function skadisHolderSolid(cad: OcctKernel, fields: SkadisCadHolder): ShapeHandle {
+  return withSolidHandles(cad, (own) => buildSkadisHolderSolid(cad, own, fields));
+}
+
+/** How far a cutter reaches past the body where it is open. */
+const HOLDER_CUT_REACH = 1;
+
+function buildSkadisHolderSolid(cad: OcctKernel, own: OwnShape, fields: SkadisCadHolder): ShapeHandle {
+  const { height, floor } = fields;
+  const box = (x0: number, x1: number, y0: number, y1: number, z0: number, z1: number) =>
+    own(cad.makeBoxFromCorners({ x: x0, y: y0, z: z0 }, { x: x1, y: y1, z: z1 }));
+  const upright = (outline: Outline, from: number, to: number) => own(cad.extrude(outline(from), 0, to - from, 0));
+  const oneSolid = (shape: ShapeHandle, what: string) => {
+    const solids = cad.isSolid(shape) ? [shape] : cad.getSubShapes(shape, "solid").map(own);
+    if (solids.length !== 1 || !cad.isValid(solids[0])) throw new Error(`The ${what} came out as ${solids.length} solids or is not valid`);
+    return solids[0];
+  };
+  const joined = (pieces: ShapeHandle[]) => (pieces.length > 1 ? own(cad.unifySameDomain(own(cad.fuseAll(pieces)))) : pieces[0]);
+  /** Merges the faces a box's cuts left in pieces; a cup's walls stay as they were drawn (OVAL_PIECE). */
+  const merged = (shape: ShapeHandle) => (fields.part === "cup" ? shape : own(cad.unifySameDomain(shape)));
+
+  // The outside, whole, with everything that stands on it.
+  const hooks = [...holderHooks(cad, own, fields), ...fields.fillets.map((fillet) => rootFillet(cad, own, fillet))];
+  const pieces = [upright(fields.part === "cup" ? cupOutline(cad, own, fields) : roomOutline(cad, own, fields.outline), 0, height)];
+  if (hooks.length > 0) pieces.push(joined(hooks));
+  if (fields.part === "bin" && fields.label) pieces.push(labelHolder(cad, own, fields.face, height, fields.label));
+
+  // The inside and the grip notches.
+  const cutters: ShapeHandle[] = [];
+  let insert: ShapeHandle | null = null;
+  if (fields.part === "cup") {
+    // A cup without a floor is open below as well.
+    for (const outline of cupRoomOutlines(cad, own, fields)) cutters.push(upright(outline, floor > 0 ? floor : -HOLDER_CUT_REACH, height + HOLDER_CUT_REACH));
+    const across = fields.width / 2 + HOLDER_CUT_REACH;
+    // On a shallow cup the middle lies in the snap lock's back, whose skin the cut would open.
+    const from = fields.lock ? Math.max(fields.middle, fields.plateBack + fields.back) : fields.middle;
+    for (const notch of fields.notches) cutters.push(notchCutter(cad, own, notch, height, notch.side === "front" ? [from, fields.front + HOLDER_CUT_REACH] : [0, across]));
+  } else if (fields.room) {
+    const { room, dividers } = fields;
+    /** A room up to the rim, less the dividers that stand in it. */
+    const roomCutter = (inside: SkadisCadRoom, bottom: number) => {
+      const space = upright(roomOutline(cad, own, inside), bottom, height + HOLDER_CUT_REACH);
+      if (!dividers) return space;
+      const half = dividers.thickness / 2;
+      const walls = [
+        ...dividers.xs.map((x) => box(x - half, x + half, bottom - HOLDER_CUT_REACH, dividers.top, inside.z0 - HOLDER_CUT_REACH, inside.z1 + HOLDER_CUT_REACH)),
+        ...dividers.zs.map((z) => box(inside.x0 - HOLDER_CUT_REACH, inside.x1 + HOLDER_CUT_REACH, bottom - HOLDER_CUT_REACH, dividers.top, z - half, z + half)),
+      ];
+      return own(cad.cutAll(space, walls));
+    };
+    cutters.push(fields.insert ? upright(roomOutline(cad, own, room), floor, height + HOLDER_CUT_REACH) : roomCutter(room, floor));
+    const outside = { front: fields.face + HOLDER_CUT_REACH, side: fields.width / 2 + HOLDER_CUT_REACH };
+    // Through the wall only, so that a divider which ends there stays whole.
+    for (const notch of fields.notches) cutters.push(notchCutter(cad, own, notch, height, notch.side === "front" ? [room.z1, outside.front] : [room.x1, outside.side]));
+    if (fields.insert) {
+      const { outer, inner, bottom } = fields.insert;
+      const tray = own(cad.cut(upright(roomOutline(cad, own, outer), bottom, dividers!.top), roomCutter(inner, dividers!.bottom)));
+      // As in the mesh, a notch takes all of the insert's wall that it meets from the middle outwards.
+      const middle = (fields.plateBack + fields.face) / 2;
+      const from = fields.lock ? Math.max(middle, fields.plateBack + fields.back) : middle;
+      const bands = fields.notches.map((notch) => {
+        const cutter = notchCutter(cad, own, notch, height, notch.side === "front" ? [from, outside.front] : [0, outside.side]);
+        return own(cad.cut(cutter, upright(roomOutline(cad, own, inner), -HOLDER_CUT_REACH, height + 2)));
+      });
+      insert = own(cad.unifySameDomain(bands.length > 0 ? own(cad.cutAll(tray, bands)) : tray));
+    }
+  }
+  let body = pieces.length > 1 ? merged(own(cad.fuseAll(pieces))) : pieces[0];
+  if (cutters.length > 0) body = merged(own(cad.cutAll(body, cutters)));
+  if (fields.lock) body = withSnapLock(cad, own, body, fields.lock, fields.part === "cup");
+  body = oneSolid(body, fields.part === "cup" ? "cup" : "box");
+  if (!insert) return body;
+  // The insert lies in the box as a body of its own, not joined to it.
+  const loose = cad.isSolid(insert) ? [insert] : cad.getSubShapes(insert, "solid").map(own);
+  return own(cad.makeCompound([body, ...loose]));
+}
+
+/** An outline in the floor plane as a face at this height. */
+type Outline = (y: number) => ShapeHandle;
+
+/** A box's outside or one of its rooms: square at the back, its front corners rounded. */
+function roomOutline(cad: OcctKernel, own: OwnShape, { x0, x1, z0, z1, corner: r }: SkadisCadRoom): Outline {
+  return (y) => {
+    const at = (u: number, v: number): Vec3 => ({ x: u, y, z: v });
+    const centre = z1 - r;
+    if (r <= 1e-6) return polygonFace(cad, own, [at(x0, z0), at(x1, z0), at(x1, z1), at(x0, z1)]);
+    // Arcs that would start behind the room's back are cut off there.
+    const from = centre >= z0 ? 0 : Math.asin(Math.min(1, (z0 - centre) / r));
+    const middle = (from + Math.PI / 2) / 2;
+    const point = (sign: number, angle: number): [number, number] => [(sign > 0 ? x1 - r : x0 + r) + sign * r * Math.cos(angle), centre + r * Math.sin(angle)];
+    const back = Math.max(z0, centre);
+    return outlineFace(cad, own, [point(-1, from)[0], z0], [
+      { to: [point(1, from)[0], z0] },
+      { to: [point(1, from)[0], back] },
+      { to: [x1 - r, z1], via: point(1, middle) },
+      { to: [x0 + r, z1] },
+      { to: [point(-1, from)[0], back], via: point(-1, middle) },
+      { to: [point(-1, from)[0], z0] },
+    ], at);
+  };
+}
+
+type CupFields = Extract<SkadisCadHolder, { part: "cup" }>;
+
+/**
+ * The most of an oval cup's wall that is one face, as an angle. A program that opens the STEP file with this kernel
+ * draws a longer face that a grip notch cuts into up to 0.15 mm off the true wall, however fine it draws it; pieces of
+ * an eighth come out right. That is why the faces of a cup are not merged again after its cuts.
+ */
+const OVAL_PIECE = Math.PI / 4;
+
+/** One run of a cup's outline: straight to a point, or along its ellipse from one angle to another. */
+type CupRun = { to: [number, number] } | { from: number; until: number };
+
+/** A closed outline of straight runs and arcs of the ellipse round (0, middle); every run starts where the last ended. */
+function cupFace(cad: OcctKernel, own: OwnShape, rx: number, rz: number, middle: number, start: [number, number], runs: CupRun[]): Outline {
+  return (y) => {
+    const at = ([x, z]: [number, number]): Vec3 => ({ x, y, z });
+    const on = (angle: number): [number, number] => [rx * Math.cos(angle), middle + rz * Math.sin(angle)];
+    const edges: ShapeHandle[] = [];
+    let last = start;
+    for (const run of runs) {
+      if ("to" in run) {
+        if (Math.hypot(run.to[0] - last[0], run.to[1] - last[1]) > 1e-7) edges.push(own(cad.makeLineEdge(at(last), at(run.to))));
+        last = run.to;
+        continue;
+      }
+      const { from, until } = run;
+      last = on(until);
+      if (Math.abs(rx - rz) < 1e-7) {
+        edges.push(own(cad.makeArcEdge(at(on(from)), at(on((from + until) / 2)), at(on(until)))));
+        continue;
+      }
+      const centre = { x: 0, y, z: middle };
+      const down = { x: 0, y: -1, z: 0 };
+      const count = Math.ceil((until - from) / OVAL_PIECE - 1e-9);
+      for (let piece = 0; piece < count; piece += 1) {
+        const begin = from + ((until - from) * piece) / count;
+        const end = from + ((until - from) * (piece + 1)) / count;
+        // The kernel wants the longer radius first; a cup deeper than wide is measured from its front.
+        edges.push(own(rx > rz
+          ? cad.makeEllipseArc(centre, down, rx, rz, begin, end, { x: 1, y: 0, z: 0 })
+          : cad.makeEllipseArc(centre, down, rz, rx, begin - Math.PI / 2, end - Math.PI / 2, { x: 0, y: 0, z: 1 })));
+      }
+    }
+    return own(cad.makeFace(own(cad.makeWire(edges))));
+  };
+}
+
+/** The angle at which the ellipse's right half crosses this z. */
+const ellipseAngleAt = (z: number, rz: number, middle: number) => Math.asin(Math.max(-1, Math.min(1, (z - middle) / rz)));
+
+/**
+ * The cup's outside: its ellipse and the back plate in one outline. Drawn as one, since the ellipse touches the plate's
+ * back face in a line, which the kernel joins badly.
+ */
+function cupOutline(cad: OcctKernel, own: OwnShape, { rx, rz, middle, half, plateBack, back }: CupFields): Outline {
+  const plateFront = plateBack + back;
+  const runs: CupRun[] = [];
+  // Up the right side, over the front, and down the left one.
+  const left: CupRun[] = [];
+  const line = (x: number, z: number) => {
+    runs.push({ to: [x, z] });
+    left.unshift({ to: [-x, z] });
+  };
+  const side = half < rx - 1e-7 ? Math.acos(half / rx) : 0;
+  const low = middle - rz * Math.sin(side);
+  const high = middle + rz * Math.sin(side);
+  const overFront = (from: number) => runs.push({ from, until: Math.PI - from });
+  if (side > 0 && low < plateFront - 1e-7 && high > plateFront + 1e-7) {
+    // The ellipse comes out of the plate's side and stays outside to the front.
+    line(half, low);
+    overFront(-side);
+  } else {
+    if (side > 0 && high <= plateFront + 1e-7) {
+      // It bulges out of the plate's side and goes back in.
+      runs.push({ to: [half, low] }, { from: -side, until: side });
+      left.unshift({ to: [-half, plateFront] }, { to: [-half, high] }, { from: Math.PI - side, until: Math.PI + side });
+      runs.push({ to: [half, plateFront] });
+    } else {
+      line(half, plateFront);
+    }
+    if (plateFront < middle + rz - 1e-7) {
+      const angle = ellipseAngleAt(plateFront, rz, middle);
+      runs.push({ to: [rx * Math.cos(angle), plateFront] });
+      overFront(angle);
+    }
+  }
+  return cupFace(cad, own, rx, rz, middle, [half, plateBack], [...runs, ...left, { to: [-half, plateBack] }, { to: [half, plateBack] }]);
+}
+
+/** The cup's inside, its inner ellipse less the back plate: one room, or on a shallow cup up to three. */
+function cupRoomOutlines(cad: OcctKernel, own: OwnShape, { inner, middle, half, plateBack, back }: CupFields): Outline[] {
+  if (!inner) return [];
+  const { rx, rz } = inner;
+  const plateFront = plateBack + back;
+  const face = (start: [number, number], runs: CupRun[]) => cupFace(cad, own, rx, rz, middle, start, runs);
+  const on = (angle: number): [number, number] => [rx * Math.cos(angle), middle + rz * Math.sin(angle)];
+  if (middle - rz >= plateFront - 1e-7) return [face(on(-Math.PI / 2), [{ from: -Math.PI / 2, until: Math.PI / 2 }, { from: Math.PI / 2, until: 1.5 * Math.PI }])];
+  const side = half < rx - 1e-7 ? Math.acos(half / rx) : 0;
+  const low = middle - rz * Math.sin(side);
+  const high = middle + rz * Math.sin(side);
+  if (side > 0 && low < plateFront - 1e-7 && high > plateFront + 1e-7) {
+    // Round the plate on both sides, down to where the inner wall meets the plate's side.
+    return [face([half, low], [{ from: -side, until: Math.PI + side }, { to: [-half, plateFront] }, { to: [half, plateFront] }, { to: [half, low] }])];
+  }
+  const rooms: Outline[] = [];
+  if (side > 0 && high <= plateFront + 1e-7) {
+    rooms.push(face([half, low], [{ from: -side, until: side }, { to: [half, low] }]));
+    rooms.push(face([-half, high], [{ from: Math.PI - side, until: Math.PI + side }, { to: [-half, high] }]));
+  }
+  if (plateFront < middle + rz - 1e-7) {
+    const angle = ellipseAngleAt(plateFront, rz, middle);
+    rooms.push(face(on(angle), [{ from: angle, until: Math.PI - angle }, { to: on(angle) }]));
+  }
+  return rooms;
+}
+
+/** The material between a tab's top and the back, up to a true quarter cylinder. */
+function rootFillet(cad: OcctKernel, own: OwnShape, { x0, x1, y, z, r }: SkadisFillet) {
+  const mid = r * (1 - Math.SQRT1_2);
+  const face = outlineFace(cad, own, [y, z - r], [{ to: [y + r, z], via: [y + mid, z - mid] }, { to: [y, z] }, { to: [y, z - r] }], (u, v) => ({ x: x0, y: u, z: v }));
+  return own(cad.extrude(face, x1 - x0, 0, 0));
+}
+
+/** The hooks and pegs on the back: plain boxes, or with their outer edges rounded. */
+function holderHooks(cad: OcctKernel, own: OwnShape, { hooks, round, plateBack }: SkadisCadHolder): ShapeHandle[] {
+  const plain = ({ x0, x1, y0, y1, z0, z1 }: SkadisBox) => own(cad.makeBoxFromCorners({ x: x0, y: y0, z: z0 }, { x: x1, y: y1, z: z1 }));
+  if (round <= 0) return hooks.map(plain);
+  return hooks.map((piece, index) => {
+    // A tab with a lip reaches back through it, so that the two meet without a groove on top.
+    const tab = Math.abs(piece.z1 - plateBack) < 1e-9;
+    const lip = tab ? hooks[index + 1] : undefined;
+    const reach = lip && Math.abs(lip.x0 - piece.x0) < 1e-9 && Math.abs(lip.z1 - piece.z0) < 1e-9 ? { ...piece, z0: lip.z0 } : piece;
+    return roundedBox(cad, own, reach, round, tab);
+  });
+}
+
+/** A box with every edge rounded; with `flatFront` its front face stays flat and only the corners in it are round. */
+function roundedBox(cad: OcctKernel, own: OwnShape, piece: SkadisBox, radius: number, flatFront: boolean): ShapeHandle {
+  const { x0, x1, y0, y1, z0, z1 } = piece;
+  const r = Math.min(radius, Math.min(x1 - x0, y1 - y0, z1 - z0) / 2 - 0.005);
+  const solid = own(cad.makeBoxFromCorners({ x: x0, y: y0, z: z0 }, { x: x1, y: y1, z: z1 }));
+  const edges = cad.getSubShapes(solid, "edge").map(own).filter((edge) => !flatFront || cad.getBoundingBox(edge).zmin < z1 - 0.01);
+  return own(cad.fillet(solid, edges, r));
+}
+
+/** A grip notch's cutter: down from over the rim with a round bottom, through the wall between `from` and `until`. */
+function notchCutter(cad: OcctKernel, own: OwnShape, notch: SkadisCadHolder["notches"][number], height: number, [from, until]: [number, number]): ShapeHandle {
+  const { side, width, depth, radius, centre } = notch;
+  const top = height + HOLDER_CUT_REACH;
+  const corner = (u: number, v: number, r = 0) => ({ at: [u, v] as [number, number], r });
+  const { start, steps } = roundedSteps([corner(centre - width / 2, height - depth, radius), corner(centre + width / 2, height - depth, radius), corner(centre + width / 2, top), corner(centre - width / 2, top)]);
+  if (side === "front") return own(cad.extrude(outlineFace(cad, own, start, steps, (u, v) => ({ x: u, y: v, z: from })), 0, 0, until - from));
+  const sign = side === "right" ? 1 : -1;
+  return own(cad.extrude(outlineFace(cad, own, start, steps, (u, v) => ({ x: sign * from, y: v, z: u })), sign * (until - from), 0, 0));
+}
+
+/** A box's label holder: a block before its front, its underside sloping back at 45°, with the label's pocket and window cut out. */
+function labelHolder(cad: OcctKernel, own: OwnShape, face: number, height: number, label: NonNullable<Extract<SkadisCadHolder, { part: "bin" }>["label"]>): ShapeHandle {
+  const { rail, slot, window, rest, bottom, depth, reach } = label;
+  const section = polygonFace(cad, own, [[Math.max(0, bottom - reach), face], [bottom, face + reach], [height, face + reach], [height, face]].map(([y, z]) => ({ x: -rail, y, z })));
+  const block = own(cad.extrude(section, 2 * rail, 0, 0));
+  const cut = (half: number, z0: number, z1: number) => own(cad.makeBoxFromCorners({ x: -half, y: rest, z: z0 }, { x: half, y: height + HOLDER_CUT_REACH, z: z1 }));
+  return own(cad.cutAll(block, [cut(slot, face, face + depth), cut(window, face + depth / 2, face + reach + HOLDER_CUT_REACH)]));
 }

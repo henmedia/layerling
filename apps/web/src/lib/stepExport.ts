@@ -156,7 +156,7 @@ function hasExactEnergyChain(shape: WorkplaneShape) {
 
 function hasExactEnclosure(shape: WorkplaneShape) {
   try {
-    return cadModifierEnclosureForShape(shape) !== null;
+    return cadModifierEnclosureForShape(shape, { forStep: true }) !== null;
   } catch {
     return false;
   }
@@ -884,7 +884,7 @@ function buildEnergyChainBody(brep: Brep, shape: WorkplaneShape, cache?: Map<str
 
 /** A screw boss, snap-fit or rib as its exact body, built and placed as the CAD worker does; a boss set as a hole is its pocket. */
 function buildEnclosureBody(brep: Brep, shape: WorkplaneShape): BuildOutcome {
-  const part = cadModifierEnclosureForShape(shape);
+  const part = cadModifierEnclosureForShape(shape, { forStep: true });
   return buildPlacedBody(brep, part, (kernel) => enclosurePartSolid(kernel, part!));
 }
 
