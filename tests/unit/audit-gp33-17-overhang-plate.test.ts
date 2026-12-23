@@ -156,4 +156,18 @@ describe("Audit gp33-17: overhangArea clips slopes crossing the build plate", ()
       expect(flt.lowestY).toBe(sample === onPlate ? 0 : 5);
     }
   });
+
+  it("a body standing on the plate, a corner a hair below it by rounding, is read as before: each face once and whole", () => {
+    const prism = leaningPrism(-1e-9, 20, 60);
+    const asked: number[] = [];
+    const share = (_corners: unknown, _outward: unknown, face: number) => {
+      asked.push(face);
+      return 1;
+    };
+    expect(overhangArea(prism.vertices, prism.faces, 45, 0, 0, Infinity, share).areaMm2).toBeCloseTo(prism.fullSlopeArea, 9);
+    expect(asked.length).toBe(new Set(asked).size);
+    asked.length = 0;
+    expect(overhangAreaFlat(prism.flat, 45, 0, 0, Infinity, share).areaMm2).toBeCloseTo(prism.fullSlopeArea, 9);
+    expect(asked.length).toBe(new Set(asked).size);
+  });
 });

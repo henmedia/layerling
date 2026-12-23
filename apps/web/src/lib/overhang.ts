@@ -5,6 +5,9 @@ export * from "@/lib/overhangLimits";
 
 type Vec3 = readonly [number, number, number];
 
+/** A corner no further below the plate than this (mm) stands on it: rounding, not a slope that goes through it. */
+const ON_PLATE_MM = 1e-6;
+
 function lerpVec3(a: Vec3, b: Vec3, t: number): Vec3 {
   return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 }
@@ -115,7 +118,7 @@ export function overhangArea(
     const triArea = length / 2;
     const countsForSteepest = triArea >= 1e-4 && downward > steepest;
     if (downward <= limit && !countsForSteepest) return;
-    if (bottom < plateY) {
+    if (bottom < plateY - ON_PLATE_MM) {
       const { areaFraction, visibleFraction } = abovePlateContribution(
         vertices[face[0]],
         vertices[face[1]],
@@ -220,7 +223,7 @@ export function overhangAreaFlat(
     const triArea = length / 2;
     const countsForSteepest = triArea >= 1e-4 && downward > steepest;
     if (downward <= limit && !countsForSteepest) continue;
-    if (bottom < plateY) {
+    if (bottom < plateY - ON_PLATE_MM) {
       const { areaFraction, visibleFraction } = abovePlateContribution(
         [ax, ay, az],
         [bx, by, bz],
