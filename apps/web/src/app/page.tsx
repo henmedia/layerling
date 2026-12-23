@@ -121,7 +121,7 @@ import { readSelectionSets, writeSelectionSets } from "@/lib/selectionSets";
 import { readCornerRulers, seedStartCornerRuler, writeCornerRulers } from "@/lib/cornerRulerStore";
 import { readTape, writeTape } from "@/lib/tapeStore";
 import { readDesignDrawingInfo, writeDesignDrawingInfo } from "@/lib/drawingInfo";
-import { DESIGN_DESCRIPTION_MAX_LENGTH, readDesignDescription, writeDesignDescription } from "@/lib/designDescription";
+import { DESIGN_DESCRIPTION_MAX_LENGTH, normalizeDesignDescription, readDesignDescription, writeDesignDescription } from "@/lib/designDescription";
 import { DesignDescriptionPopover } from "@/components/DesignDescriptionPopover";
 import { loadServerDescription, saveServerDescription, type ServerDescription } from "@/lib/serverDescription";
 import { useFileAccept } from "@/lib/fileAccept";
@@ -131,7 +131,7 @@ import { LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, PICTURE_FILE_ACCEPT } from "@
 import type { RemeshCadBrep } from "@/lib/cadMeshRelief";
 import type { LylRestoredProject } from "@/lib/lylProject";
 import { closeNewerDesignWarning, newerDesignWarnings, subscribeToNewerDesigns, warnOfNewerDesign } from "@/lib/newerDesignWarning";
-import { backupDesignAlreadyThere, backupDifference, designsWithoutStoredContent, backupRefillsDesign, backupEntryPaths, backupFileName, backupFolderPaths, backupNamePrefix, backupThumbnailPath, isBackupFileName, SETTINGS_BACKUP_FILE, type BackupDiffersChoice } from "@/lib/projectBackupNames";
+import { backupDesignAlreadyThere, backupDifference, designsWithoutStoredContent, backupRefillsDesign, backupEntryPaths, backupFileName, backupFolderPaths, manualBackupFileName, backupNamePrefix, backupThumbnailPath, isBackupFileName, SETTINGS_BACKUP_FILE, type BackupDiffersChoice } from "@/lib/projectBackupNames";
 import { applySettingsFile, browserSettingsFile } from "@/lib/applySettingsFile";
 import { parseSettingsFile, settingsFileText } from "@/lib/settingsFile";
 import { CUSTOM_SHAPES_FOLDER } from "@/lib/customShapesServer";
@@ -579,6 +579,7 @@ const StartPageSettings = dynamic(() => import("@/components/StartPageSettings")
 const FileBackupsDialog = dynamic(() => import("@/components/FileBackupsDialog").then((mod) => mod.FileBackupsDialog), { ssr: false });
 const BackupDiffersDialog = dynamic(() => import("@/components/BackupDiffersDialog").then((mod) => mod.BackupDiffersDialog), { ssr: false });
 const BackupLostDialog = dynamic(() => import("@/components/BackupLostDialog").then((mod) => mod.BackupLostDialog), { ssr: false });
+const DesignDetailsDialog = dynamic(() => import("@/components/DesignDetailsDialog").then((mod) => mod.DesignDetailsDialog), { ssr: false });
 const NewerDesignDialog = dynamic(() => import("@/components/NewerDesignDialog").then((mod) => mod.NewerDesignDialog), { ssr: false });
 
 /** Coarsening over-fine CAD meshes of a design that is opened: only asked for where a design is read from a file. */
@@ -1365,6 +1366,8 @@ export default function Home() {
   const [query, setQuery] = useState("");
   // Bumped whenever a local design description is saved so search hits and card popovers re-read storage.
   const [descriptionsChanged, setDescriptionsChanged] = useState(0);
+  // The design whose name and description are open in a window, from its card or from the editor (Discussion #2998).
+  const [detailsDesignId, setDetailsDesignId] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode>("grid");
   const [sortMode, setSortMode] = useState("recent");
   // The order chosen last time; read after the first render so the page matches what the server sent.
@@ -3957,7 +3960,7 @@ export default function Home() {
     const folder = scope && "folderId" in scope ? designFolders.find((entry) => entry.id === scope.folderId) : undefined;
     const single = scope && "designIds" in scope && designs.length === 1 ? designs[0] : undefined;
     const named = folder?.name ?? single?.name;
-    const suggestedName = backupFileName(new Date(), named ? backupNamePrefix(named) : undefined);
+    const suggestedName = named ? backupFileName(new Date(), backupNamePrefix(named)) : manualBackupFileName(new Date());
     // A design changed while the backup runs may not be in it, so the backup counts from when it began.
     const startedAt = Date.now();
     if (scope && designs.length === 0) {
@@ -4178,7 +4181,7 @@ export default function Home() {
   // "Restore backup" brings it back, on this computer or another.
   const backupAllServerDesigns = useCallback(async (asDownload = false): Promise<void> => {
     // Asked before the designs are fetched, while the click still counts (see backupProjects).
-    const target = await pickBackupTarget(backupFileName(new Date(), "layerling-server-backup"), asDownload);
+    const target = await pickBackupTarget(backupFileName(new Date(), "layerling server backup"), asDownload);
     if (!target) {
       noticeNoBackupChosen(() => void oneBackupAtATime(() => backupAllServerDesigns(true)));
       return;
@@ -5058,10 +5061,43 @@ export default function Home() {
     }
   };
 
+  /**
+   * The description of a server design written in the editor goes into its file on the server at once, as from its card:
+   * kept only here it was gone when the design was opened from the server again without a save. Where that fails, the
+   * message says so and the text goes along with the design's next save. After a rename the file has another name, so
+   * the card is made anew from what the working copy knows (settledSharedCard finds it by that name).
+   */
+  const sendDescriptionToServer = async (projectId: string, text: string) => {
+    const card = (): SharedProject | null => {
+      const project = projectsRef.current.find((entry) => entry.id === projectId);
+      const binding = project?.sharedProject;
+      if (!project || !binding || !/\.lyl$/i.test(binding.fileName)) return null;
+      const where = binding.path ?? "";
+      const listed = sharedProjects.find((entry) => entry.fileName === binding.fileName && (entry.path ?? "") === where);
+      return { ...(listed ?? { name: project.name, updatedAt: project.updatedAt, size: 0 }), fileName: binding.fileName, path: where, revision: binding.revision };
+    };
+    const before = card();
+    const loaded = before ? await loadSharedDescription(before) : null;
+    const now = loaded ? card() : null;
+    if (!loaded || !now || loaded.description === text) return;
+    await saveSharedDescription(now, loaded, text);
+  };
+
+  const saveDesignDetails = (projectId: string, name: string, description: string) => {
+    setDetailsDesignId(null);
+    renameProject(projectId, name);
+    const text = normalizeDesignDescription(description);
+    if (text === readDesignDescription(projectId)) return;
+    writeDesignDescription(projectId, text);
+    setDescriptionsChanged((count) => count + 1);
+    void sendDescriptionToServer(projectId, text);
+  };
+
   if (!mounted) {
     return <StaticIntro />;
   }
 
+  const detailsDesign = detailsDesignId ? projects.find((project) => project.id === detailsDesignId) ?? null : null;
   const activeProject = activeProjectId ? projects.find((project) => project.id === activeProjectId) ?? null : null;
   const activeProjectShapeEntry = activeProjectId ? projectShapesById[activeProjectId] : null;
   const canRenderEditor = !activeProjectId || (Boolean(activeProject) && Boolean(activeProjectShapeEntry));
@@ -5186,7 +5222,8 @@ export default function Home() {
           onLoadSharedDescription={loadSharedDescription}
           onSaveSharedDescription={saveSharedDescription}
           descriptionsChanged={descriptionsChanged}
-          onDescriptionsChanged={() => setDescriptionsChanged((count) => count + 1)}
+          onEditDesignDetails={setDetailsDesignId}
+          designDetailsOpen={detailsDesign !== null}
           onImportFile={() => void pickDashboardImport()}
           onBackupAll={() => void backupAllProjects()}
           onSaveDesignList={() => void saveDesignList()}
@@ -5198,7 +5235,6 @@ export default function Home() {
           onOpenSharedProject={(project) => void openSharedProject(project)}
           onOpenProject={openEditor}
           onQueryChange={setQuery}
-          onRenameProject={renameProject}
           onRefreshSharedProjects={() => void refreshSharedProjects()}
           sharedTotal={sharedTotal}
           serverTabFirst={Boolean(serverTabFirst)}
@@ -5305,6 +5341,7 @@ export default function Home() {
               onProjectNameChange={(name) => {
                 if (activeProjectId) renameProject(activeProjectId, name);
               }}
+              onEditProjectDetails={() => setDetailsDesignId(activeProjectId)}
               onCreateProjectFromState={createProjectFromHistoryState}
               projectId={activeProjectId}
               projectName={activeProject?.name}
@@ -5321,6 +5358,16 @@ export default function Home() {
         </SafeModeErrorBoundary>
       ) : null}
       {view === "editor" && (editorLoading || !canRenderEditor) ? <EditorLoadingSkeleton /> : null}
+      {detailsDesign ? (
+        <DesignDetailsDialog
+          key={`details-${detailsDesign.id}`}
+          name={detailsDesign.name}
+          nameLimit={PROJECT_NAME_LIMIT}
+          description={readDesignDescription(detailsDesign.id)}
+          onSave={(name, description) => saveDesignDetails(detailsDesign.id, name, description)}
+          onClose={() => setDetailsDesignId(null)}
+        />
+      ) : null}
       {heightColoursDialog}
       {backupDiffersAsk ? <BackupDiffersDialog names={backupDiffersAsk.names} onAnswer={answerBackupDiffers} /> : null}
       {newerDesigns.length ? <NewerDesignDialog designs={newerDesigns} current={LYL_CREATED_WITH_VERSION} onClose={closeNewerDesignWarning} /> : null}
@@ -5546,7 +5593,8 @@ function Dashboard({
   onLoadSharedDescription,
   onSaveSharedDescription,
   descriptionsChanged,
-  onDescriptionsChanged,
+  onEditDesignDetails,
+  designDetailsOpen,
   onImportFile,
   onBackupAll,
   onBackupProjects,
@@ -5564,7 +5612,6 @@ function Dashboard({
   onOpenSharedProject,
   onOpenProject,
   onQueryChange,
-  onRenameProject,
   onRefreshSharedProjects,
   sharedTotal,
   serverTabFirst,
@@ -5646,7 +5693,10 @@ function Dashboard({
   onLoadSharedDescription: (project: SharedProject) => Promise<ServerDescription | null>;
   onSaveSharedDescription: (project: SharedProject, loaded: ServerDescription, text: string) => Promise<boolean>;
   descriptionsChanged: number;
-  onDescriptionsChanged: () => void;
+  /** Opens the window with a design's name and description (Discussion #2998). */
+  onEditDesignDetails: (projectId: string) => void;
+  /** That window is open: no card shows its description beside it. */
+  designDetailsOpen: boolean;
   onImportFile: () => void;
   onBackupAll: () => void;
   onBackupProjects: (designIds: string[]) => void;
@@ -5664,7 +5714,6 @@ function Dashboard({
   onOpenSharedProject: (project: SharedProject) => void;
   onOpenProject: (projectId: string) => void;
   onQueryChange: (value: string) => void;
-  onRenameProject: (projectId: string, name: string) => void;
   onRefreshSharedProjects: (path?: string) => void;
   /** Designs in the whole server store, for its tab; null until the server has answered. */
   sharedTotal: number | null;
@@ -5720,16 +5769,11 @@ function Dashboard({
   const [draggedStoreFolderPath, setDraggedStoreFolderPath] = useState<string | null>(null);
   const [draggedProjectId, setDraggedProjectId] = useState<string | null>(null);
   const [dropFolderPath, setDropFolderPath] = useState<string | null>(null);
-  const [projectPendingRenameId, setProjectPendingRenameId] = useState<string | null>(null);
-  // The description of a design (Discussion #2278): which design's is being written, the text in the box, and a count
-  // that goes up when one is saved, so the cards read theirs again.
-  const [projectDescriptionId, setProjectDescriptionId] = useState<string | null>(null);
+  // The description of a design on the server (Discussion #2278), once its file has been read, and the text in the box.
+  // A design of this browser has its name and description in one window (DesignDetailsDialog, Discussion #2998).
   const [projectDescriptionDraft, setProjectDescriptionDraft] = useState("");
-  // The same dialog for a design on the server, once its file has been read.
   const [sharedDescriptionEdit, setSharedDescriptionEdit] = useState<{ project: SharedProject; loaded: ServerDescription } | null>(null);
   const [sharedDescriptionSaving, setSharedDescriptionSaving] = useState(false);
-  const descriptionName = sharedDescriptionEdit?.project.name ?? null;
-  const [projectNameDraft, setProjectNameDraft] = useState("");
   // One dialog for both jobs: a new folder and a folder being renamed differ
   // in their heading and their button, not in what has to be typed.
   const [folderDialog, setFolderDialog] = useState<{ mode: "create" } | { mode: "rename"; path: string; current: string } | null>(null);
@@ -5844,8 +5888,6 @@ function Dashboard({
   const sharedProjectPendingDelete = shownSharedProjects.find((project) => sharedProjectKey(project) === sharedProjectPendingDeleteKey)
     ?? favoriteSharedProjects.find((project) => sharedProjectKey(project) === sharedProjectPendingDeleteKey)
     ?? null;
-  const projectPendingRename = localDesigns.find((project) => project.id === projectPendingRenameId) ?? null;
-  const projectForDescription = localDesigns.find((project) => project.id === projectDescriptionId) ?? null;
   const projectDescriptions = useMemo(() => {
     void descriptionsChanged;
     return new Map(localDesigns.map((project) => [project.id, readDesignDescription(project.id)]));
@@ -5975,22 +6017,12 @@ function Dashboard({
     descriptionSeqRef.current += 1;
   }, []);
 
-  const startProjectDescription = (project: DashboardProject) => {
-    descriptionSeqRef.current += 1;
-    setOpenProjectMenuId(null);
-    setOpenFavoriteMenuKey(null);
-    setSharedDescriptionEdit(null);
-    setProjectDescriptionId(project.id);
-    setProjectDescriptionDraft(readDesignDescription(project.id));
-  };
-
   const startSharedDescription = async (project: SharedProject) => {
     const seq = ++descriptionSeqRef.current;
     setOpenSharedProjectMenuKey(null);
     setOpenFavoriteMenuKey(null);
     const loaded = await onLoadSharedDescription(project);
     if (!loaded || descriptionSeqRef.current !== seq) return;
-    setProjectDescriptionId(null);
     setProjectDescriptionDraft(loaded.description);
     setSharedDescriptionEdit({ project, loaded });
   };
@@ -5999,31 +6031,24 @@ function Dashboard({
     descriptionSeqRef.current += 1;
     setSharedDescriptionSaving(false);
     setSharedDescriptionEdit(null);
-    setProjectDescriptionId(null);
     setProjectDescriptionDraft("");
   };
 
   const confirmProjectDescription = () => {
-    if (sharedDescriptionEdit) {
-      if (sharedDescriptionSaving) return;
-      const seq = descriptionSeqRef.current;
-      setSharedDescriptionSaving(true);
-      void onSaveSharedDescription(sharedDescriptionEdit.project, sharedDescriptionEdit.loaded, projectDescriptionDraft)
-        .then((saved) => { if (saved && descriptionSeqRef.current === seq) closeProjectDescription(); })
-        .finally(() => { if (descriptionSeqRef.current === seq) setSharedDescriptionSaving(false); });
-      return;
-    }
-    if (!projectForDescription) return;
-    writeDesignDescription(projectForDescription.id, projectDescriptionDraft);
-    onDescriptionsChanged();
-    closeProjectDescription();
+    if (!sharedDescriptionEdit || sharedDescriptionSaving) return;
+    const seq = descriptionSeqRef.current;
+    setSharedDescriptionSaving(true);
+    void onSaveSharedDescription(sharedDescriptionEdit.project, sharedDescriptionEdit.loaded, projectDescriptionDraft)
+      .then((saved) => { if (saved && descriptionSeqRef.current === seq) closeProjectDescription(); })
+      .finally(() => { if (descriptionSeqRef.current === seq) setSharedDescriptionSaving(false); });
   };
 
-  const startProjectRename = (project: DashboardProject) => {
+  const startDesignDetails = (project: DashboardProject) => {
+    // A server design's description still being read does not open over this window.
+    descriptionSeqRef.current += 1;
     setOpenProjectMenuId(null);
     setOpenFavoriteMenuKey(null);
-    setProjectPendingRenameId(project.id);
-    setProjectNameDraft(project.name);
+    onEditDesignDetails(project.id);
   };
 
   // Folder cards and the steps of the trail are the same kind of target: they
@@ -6195,17 +6220,6 @@ function Dashboard({
     };
   };
 
-  const closeProjectRename = () => {
-    setProjectPendingRenameId(null);
-    setProjectNameDraft("");
-  };
-
-  const confirmProjectRename = () => {
-    if (!projectPendingRename || !projectNameDraft.trim()) return;
-    onRenameProject(projectPendingRename.id, projectNameDraft);
-    closeProjectRename();
-  };
-
   const closeAllCardMenus = () => {
     setOpenProjectMenuId(null);
     setOpenSharedProjectMenuKey(null);
@@ -6325,13 +6339,9 @@ function Dashboard({
           <Star size={16} fill={favorited ? "currentColor" : "none"} />
           <span>{t(favorited ? "favorites.remove" : "favorites.add")}</span>
         </button>
-        <button type="button" role="menuitem" onClick={() => startProjectRename(project)}>
+        <button type="button" role="menuitem" onClick={() => startDesignDetails(project)}>
           <Pencil size={16} />
-          <span>{t("common.rename")}</span>
-        </button>
-        <button type="button" role="menuitem" title={t("dashboard.descriptionTitle")} onClick={() => startProjectDescription(project)}>
-          <FileText size={16} />
-          <span>{t("dashboard.description")}</span>
+          <span>{t("dashboard.nameAndDescription")}</span>
         </button>
         <button
           type="button"
@@ -6515,7 +6525,7 @@ function Dashboard({
           <DesignDescriptionPopover
             name={project.name}
             text={description}
-            disabled={openFavoriteMenuKey === menuKey || projectDescriptionId !== null}
+            disabled={openFavoriteMenuKey === menuKey || designDetailsOpen}
           />
         ) : undefined,
         optionsLabel: t("dashboard.projectOptionsFor", { name: project.name }),
@@ -7409,7 +7419,7 @@ function Dashboard({
                         <DesignDescriptionPopover
                           name={project.name}
                           text={projectDescriptions.get(project.id) ?? ""}
-                          disabled={openProjectMenuId === project.id || projectDescriptionId !== null || draggedProjectId !== null}
+                          disabled={openProjectMenuId === project.id || designDetailsOpen || draggedProjectId !== null}
                         />
                       ) : null}
                       {/* A design found by the search says which folder it is in, and takes you there. */}
@@ -7597,48 +7607,7 @@ function Dashboard({
         </DashboardConfirmDialog>
       ) : null}
 
-      {projectPendingRename ? (
-        <DashboardConfirmDialog
-          labelledBy="rename-project-title"
-          className="dashboard-confirm-dialog dashboard-rename-dialog"
-          onEscape={closeProjectRename}
-          onSubmit={(event) => {
-            event.preventDefault();
-            confirmProjectRename();
-          }}
-        >
-          {(handleProps) => (
-            <>
-              <header className="movable" title={t("panel.moveHint")} {...handleProps}>
-                <strong id="rename-project-title">{t("confirm.renameTitle")}</strong>
-                <button type="button" aria-label={t("confirm.renameCancel")} onClick={closeProjectRename}>
-                  <X size={18} />
-                </button>
-              </header>
-              <label>
-                <span>{t("confirm.projectName")}</span>
-                <input
-                  autoFocus
-                  maxLength={80}
-                  value={projectNameDraft}
-                  onChange={(event) => setProjectNameDraft(event.currentTarget.value)}
-                  aria-label={t("confirm.projectName")}
-                />
-              </label>
-              <div className="dashboard-confirm-actions">
-                <button className="dashboard-confirm-cancel" type="button" onClick={closeProjectRename}>
-                  {t("confirm.cancel")}
-                </button>
-                <button className="dashboard-confirm-save" type="submit" disabled={!projectNameDraft.trim()}>
-                  {t("common.save")}
-                </button>
-              </div>
-            </>
-          )}
-        </DashboardConfirmDialog>
-      ) : null}
-
-      {projectForDescription || sharedDescriptionEdit ? (
+      {sharedDescriptionEdit ? (
         <DashboardConfirmDialog
           labelledBy="describe-project-title"
           className="dashboard-confirm-dialog dashboard-rename-dialog dashboard-description-dialog"
@@ -7651,7 +7620,7 @@ function Dashboard({
           {(handleProps) => (
             <>
               <header className="movable" title={t("panel.moveHint")} {...handleProps}>
-                <strong id="describe-project-title">{t("dashboard.descriptionDialogTitle", { name: descriptionName ?? projectForDescription?.name ?? "" })}</strong>
+                <strong id="describe-project-title">{t("dashboard.descriptionDialogTitle", { name: sharedDescriptionEdit.project.name })}</strong>
                 <button type="button" aria-label={t("confirm.cancel")} onClick={closeProjectDescription}>
                   <X size={18} />
                 </button>

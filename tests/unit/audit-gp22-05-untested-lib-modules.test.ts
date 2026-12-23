@@ -43,7 +43,7 @@ describe("audit gp22-05: projectBackupNames", () => {
     expect(inCustomShapesFolder(`${CUSTOM_SHAPES_BACKUP_FOLDER}/a.lyl`)).toBe(true);
     expect(inCustomShapesFolder(`${DESIGN_FOLDERS_BACKUP_ROOT}/${CUSTOM_SHAPES_BACKUP_FOLDER}/a.lyl`)).toBe(false);
 
-    expect(backupFileName(new Date(2026, 11, 20, 9, 5), "layerling-backup")).toBe("layerling-backup-2026-12-20-0905.zip");
+    expect(backupFileName(new Date(2026, 11, 20, 9, 5), "layerling-backup")).toBe("layerling-backup 2026-12-20 09-05-00.zip");
     expect(backupNamePrefix("  My:Folder/Name? ")).toBe("layerling-My-Folder-Name");
     expect(backupNamePrefix("...")).toBe("layerling-backup");
 

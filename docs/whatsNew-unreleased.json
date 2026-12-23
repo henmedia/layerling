@@ -1,1 +1,62 @@
-[]
+[
+  {
+    "topic": {
+      "en": "Sketch",
+      "de": "Skizze",
+      "da": "Skitse"
+    },
+    "title": {
+      "en": "One reference image for 3D and the sketch",
+      "de": "Ein Referenzbild für 3D und Skizze",
+      "da": "Ét referencebillede til 3D og skitsen"
+    },
+    "body": {
+      "en": "A reference image that stands upright, the photo of a house front say, now also shows in a sketch on a wall parallel to it: same place, same size. So you no longer need to add and scale it a second time.\n\nPut the workplane on the wall with W, then start the sketch and draw over the picture.",
+      "de": "Ein stehendes Referenzbild, etwa das Foto einer Hausfront, erscheint jetzt auch in einer Skizze auf einer Wand, die parallel dazu steht: an derselben Stelle und in derselben Größe. Du musst es also nicht mehr ein zweites Mal einfügen und skalieren.\n\nLeg mit W die Arbeitsebene auf die Wand, beginne die Skizze und zeichne über das Bild.",
+      "da": "Et stående referencebillede, for eksempel et foto af en husfacade, vises nu også i en skitse på en væg, der er parallel med det: samme sted og samme størrelse. Du behøver altså ikke længere at indsætte og skalere det en gang til.\n\nLæg arbejdsplanet på væggen med W, start skitsen, og tegn oven på billedet."
+    },
+    "guide": {
+      "section": "referenceImage"
+    }
+  },
+  {
+    "topic": {
+      "en": "Start page and backups",
+      "de": "Startseite und Sicherungen",
+      "da": "Startside og sikkerhedskopier"
+    },
+    "title": {
+      "en": "Name and description in one window",
+      "de": "Name und Beschreibung in einem Fenster",
+      "da": "Navn og beskrivelse i ét vindue"
+    },
+    "body": {
+      "en": "Name and description in a design's menu on the start page now opens one window for both, instead of two menu entries with a window each. In the editor the new button beside the design's name opens the same window, so you can note down what a design is while you work on it.",
+      "de": "Name und Beschreibung im Menü eines Entwurfs auf der Startseite öffnet jetzt ein Fenster für beides, statt zwei Menüpunkten mit je einem Fenster. Im Editor öffnet der neue Knopf neben dem Namen des Entwurfs dasselbe Fenster. So kannst du beim Arbeiten gleich notieren, was es mit dem Entwurf auf sich hat.",
+      "da": "Navn og beskrivelse i et designs menu på startsiden åbner nu ét vindue til begge dele i stedet for to menupunkter med hver sit vindue. I editoren åbner den nye knap ved siden af designets navn det samme vindue, så du kan notere, hvad et design er, mens du arbejder på det."
+    },
+    "guide": {
+      "section": "backingUp"
+    }
+  },
+  {
+    "topic": {
+      "en": "Start page and backups",
+      "de": "Startseite und Sicherungen",
+      "da": "Startside og sikkerhedskopier"
+    },
+    "title": {
+      "en": "Backups sort by time",
+      "de": "Sicherungen sortieren sich nach Zeit",
+      "da": "Sikkerhedskopier sorteres efter tid"
+    },
+    "body": {
+      "en": "The hourly backup and the one you make yourself with Back up all now have the same form of name, so they stand in the right order in a folder. Yours ends in \"manual\" and is never removed. The time in the name is when the backup began; the file's own date is when it was finished.",
+      "de": "Die stündliche Sicherung und die, die du selbst mit „Alle sichern“ machst, heißen jetzt nach demselben Muster und stehen im Ordner in der richtigen Reihenfolge. Deine endet auf „manual“ und wird nie gelöscht. Die Uhrzeit im Namen ist der Beginn der Sicherung, das Datum der Datei selbst ihr Ende.",
+      "da": "Den timelige sikkerhedskopi og den, du selv laver med Sikkerhedskopiér alle, har nu samme slags navn, så de står i den rigtige rækkefølge i en mappe. Din ender på \"manual\" og bliver aldrig slettet. Tidspunktet i navnet er, da sikkerhedskopien begyndte; filens egen dato er, da den var færdig."
+    },
+    "guide": {
+      "section": "backingUp"
+    }
+  }
+]

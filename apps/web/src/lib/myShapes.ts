@@ -2,7 +2,7 @@ import { createLocalId } from "@/lib/localIds";
 import { crc32 } from "@/lib/crc32";
 import { CUSTOM_SHAPE_FOLDER_DEPTH, FOLDER_PATH_SEPARATOR, folderAncestry, folderDescendantIds } from "@/lib/customShapeFolders";
 import { storeFolderNameProblem } from "@/lib/storeFolderName";
-import { backupEntryNames, CUSTOM_SHAPES_BACKUP_FOLDER, CUSTOM_SHAPES_MANIFEST, type BackupEntry } from "@/lib/projectBackupNames";
+import { backupEntryNames, backupFileName, CUSTOM_SHAPES_BACKUP_FOLDER, CUSTOM_SHAPES_MANIFEST, type BackupEntry } from "@/lib/projectBackupNames";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /*
@@ -92,8 +92,7 @@ export function myShapeNameFromFile(fileName: string, fallback: string) {
 }
 
 export function myShapesBackupFileName(date: Date) {
-  const pad = (value: number) => String(value).padStart(2, "0");
-  return `layerling-custom-shapes-${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}.zip`;
+  return backupFileName(date, "layerling custom shapes");
 }
 
 /** Newest last, so a fresh save shows up at the end of the row, where the eye expects it. */

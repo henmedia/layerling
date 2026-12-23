@@ -77,6 +77,7 @@ export const COMMAND_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   settings: ["settings", "options", "units", "grid", "einstellungen", "optionen", "einheit", "mm", "zoll"],
   "view-preview": ["preview", "hide interface", "hide ui", "hide panels", "hide toolbar", "clean view", "more room", "vorschau", "oberfläche ausblenden", "leisten ausblenden", "aufgeräumt", "mehr platz"],
   "view-presentation": ["presentation", "present", "show", "full screen", "fullscreen", "screenshot", "hide everything", "model only", "turntable", "spin", "rotate view", "präsentation", "vorführen", "zeigen", "vollbild", "bildschirmfoto", "nur das modell", "drehteller", "ansicht drehen"],
+  "name-and-description": ["rename", "name", "description", "title", "notes", "tags", "umbenennen", "beschreibung", "projektname", "entwurfsname", "notizen"],
   "focus-mode": ["focus mode", "full screen", "fullscreen", "zen", "distraction free", "more room", "small screen", "laptop", "hide header", "hide footer", "fokusmodus", "vollbild", "mehr platz", "kleiner bildschirm", "kopfzeile ausblenden", "fusszeile ausblenden", "fußzeile ausblenden"],
   "toggle-workplane": ["hide", "show", "toggle", "workplane", "work plane", "build plate", "plate", "grid", "underside", "below", "bottom", "arbeitsebene", "druckplatte", "raster", "gitter", "ausblenden", "einblenden", "unterseite"],
   "look-onto-workplane": ["look at", "normal to", "perpendicular", "square", "top view", "plan view", "face on", "camera", "senkrecht", "draufsicht", "kamera", "ansicht", "arbeitsebene"],

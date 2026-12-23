@@ -1,17 +1,28 @@
 import { strToU8, zipSync } from "fflate";
 import { describe, expect, it } from "vitest";
-import { backupDesignAlreadyThere, backupDifference, backupRefillsDesign, backupEntryNames, backupEntryPaths, backupFileName, backupNamePrefix, backupThumbnailPath, createBackupWriter, listBackupDesigns, packBackup, readBackupDesign, SETTINGS_BACKUP_FILE, unpackBackup, unpackBackupFolders, unpackBackupSettingsText, zipHoldsDesigns } from "@/lib/projectBackup";
+import { backupDesignAlreadyThere, backupDifference, backupRefillsDesign, backupEntryNames, backupEntryPaths, backupFileName, backupNamePrefix, manualBackupFileName, backupThumbnailPath, createBackupWriter, listBackupDesigns, packBackup, readBackupDesign, SETTINGS_BACKUP_FILE, unpackBackup, unpackBackupFolders, unpackBackupSettingsText, zipHoldsDesigns } from "@/lib/projectBackup";
+import { fullBackupFolderName, fullBackupsToRemove, isFullBackupFolderName } from "@/lib/fileBackupRules";
 import { buildSettingsFile, parseSettingsFile, readBrowserSettings, settingsFileText } from "@/lib/settingsFile";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 
 describe("backing up all designs", () => {
   it("names the backup after the day and the time, so two backups of one day do not replace each other (Discussion #1621)", () => {
-    expect(backupFileName(new Date(2026, 8, 28, 23, 59))).toBe("layerling-backup-2026-09-28-2359.zip");
-    expect(backupFileName(new Date(2026, 10, 11, 7, 5))).toBe("layerling-backup-2026-11-11-0705.zip");
+    expect(manualBackupFileName(new Date(2026, 8, 28, 23, 59, 4))).toBe("layerling backup 2026-09-28 23-59-04 manual.zip");
+    expect(manualBackupFileName(new Date(2026, 10, 11, 7, 5))).toBe("layerling backup 2026-11-11 07-05-00 manual.zip");
+  });
+
+  it("sorts beside the hourly backups by time and is never removed as one of them (Discussion #2992)", () => {
+    const at = (hour: number, minute: number) => new Date(2026, 11, 23, hour, minute, 8);
+    const names = [fullBackupFolderName(at(2, 8)), manualBackupFileName(at(0, 57)), fullBackupFolderName(at(10, 12)), fullBackupFolderName(at(11, 13)), manualBackupFileName(at(11, 33)), fullBackupFolderName(at(12, 14))];
+    expect([...names].sort()).toEqual([names[1], names[0], names[2], names[3], names[4], names[5]]);
+    expect(fullBackupsToRemove(names)).toEqual([names[0]]);
+    // Nor is the backup of a design or folder called "backup".
+    expect(isFullBackupFolderName(backupFileName(at(1, 0), backupNamePrefix("backup")))).toBe(false);
+    expect(isFullBackupFolderName(manualBackupFileName(at(1, 0)))).toBe(false);
   });
 
   it("names the backup of a folder or of one chosen design after it, safe for every system (Discussion #1317)", () => {
-    expect(backupFileName(new Date(2026, 10, 5), backupNamePrefix("Lantern"))).toBe("layerling-Lantern-2026-11-05-0000.zip");
+    expect(backupFileName(new Date(2026, 10, 5), backupNamePrefix("Lantern"))).toBe("layerling-Lantern 2026-11-05 00-00-00.zip");
     expect(backupNamePrefix("My lantern: v2/final?")).toBe("layerling-My-lantern-v2-final");
     expect(backupNamePrefix("  ..hidden  ")).toBe("layerling-hidden");
     expect(backupNamePrefix(" /?* ")).toBe("layerling-backup");

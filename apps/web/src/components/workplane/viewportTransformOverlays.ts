@@ -9,7 +9,7 @@ import { type ResolvedAppTheme } from "@/lib/appTheme";
 import { t } from "@/lib/i18n";
 import { horizontalPlacementWorkplane, type PlacementWorkplane } from "@/lib/placementWorkplane";
 import { cameraLooksUp, liftGeometryForFrame, type SelectionFrame } from "@/lib/liftGeometry";
-import { CORNER_DOT_MIN_SCREEN_DISTANCE, farHeightHandlePoint, getElevationMeasureKey, handleClearOfOthers, LIFT_HANDLE_MIN_SCREEN_DISTANCE, liftHandleScreenPoint } from "@/components/workplane/transformOverlayTypes";
+import { CORNER_DOT_MIN_SCREEN_DISTANCE, DIMENSION_LABEL_MAX_SCREEN_OFFSET, farHeightHandlePoint, getElevationMeasureKey, handleClearOfOthers, LIFT_HANDLE_MIN_SCREEN_DISTANCE, liftHandleScreenPoint, worldOffsetForScreenDistance } from "@/components/workplane/transformOverlayTypes";
 import { SLIDE_ARROW_MIN_FORESHORTENING, SLIDE_AXES, SLIDE_HANDLE_KEYS, slideArrowLayout, slideAxisVector } from "@/lib/slideArrows";
 import { arrowAnchorInView, insetArea, LIFT_ARROW_EDGE_MARGIN, LIFT_ARROW_NEAR_DISTANCE, reachWithinArea } from "@/lib/arrowAnchor";
 import { freeWorkAreas } from "@/lib/visibleWorkArea";
@@ -222,26 +222,52 @@ export function makeDimensionMark(
   const labelOffset = 3.2;
   const midpointWorld = fromWorld.clone().lerp(toWorld, 0.5);
   const edgeMidpoint = project(midpointWorld);
-  let railFrom: { x: number; y: number; visible?: boolean } = project(fromWorld.clone().add(outwardAxis.clone().multiplyScalar(railOffset)));
-  let railTo: { x: number; y: number; visible?: boolean } = project(toWorld.clone().add(outwardAxis.clone().multiplyScalar(railOffset)));
-  let extensionFrom: { x: number; y: number; visible?: boolean } = project(fromWorld.clone().add(outwardAxis.clone().multiplyScalar(railOffset + extensionOverrun)));
-  let extensionTo: { x: number; y: number; visible?: boolean } = project(toWorld.clone().add(outwardAxis.clone().multiplyScalar(railOffset + extensionOverrun)));
-  let labelPoint: { x: number; y: number; visible?: boolean } = project(midpointWorld.clone().add(outwardAxis.clone().multiplyScalar(railOffset + labelOffset)));
+  type ProjectedPoint = { x: number; y: number; visible?: boolean };
+  const offsetPoint = (point: THREE.Vector3, distance: number): ProjectedPoint => project(point.clone().addScaledVector(outwardAxis, distance));
+  const layoutAt = (factor: number) => ({
+    railFrom: offsetPoint(fromWorld, railOffset * factor),
+    railTo: offsetPoint(toWorld, railOffset * factor),
+    extensionFrom: offsetPoint(fromWorld, (railOffset + extensionOverrun) * factor),
+    extensionTo: offsetPoint(toWorld, (railOffset + extensionOverrun) * factor),
+    labelPoint: offsetPoint(midpointWorld, (railOffset + labelOffset) * factor),
+  });
+  const allVisible = (points: Record<string, ProjectedPoint>) => Object.values(points).every((point) => point.visible !== false && Number.isFinite(point.x) && Number.isFinite(point.y));
+  let layout = layoutAt(1);
   // Zoomed far in on a tiny part, the same world offset lands the mark off screen
-  // or behind the camera, where it flips back across the body (#989). Then take
-  // only the outward direction from a tiny world step and place the mark in pixels.
-  const offsetPointsVisible = [railFrom, railTo, extensionFrom, extensionTo, labelPoint].every((point) => point.visible !== false);
-  if (dimensionMarkNeedsScreenLayout(edgeMidpoint, labelPoint, offsetPointsVisible)) {
-    const step = Math.max(fromWorld.distanceTo(toWorld), 0.01) * 0.01;
-    const probe = project(midpointWorld.clone().add(outwardAxis.clone().multiplyScalar(step)));
+  // or behind the camera, where it flips back across the body (#989). Then take a
+  // shorter offset in space, so that the lines keep the perspective of the body: laid
+  // out in pixels along one direction, they stood askew to it (PR #2758).
+  if (dimensionMarkNeedsScreenLayout(edgeMidpoint, layout.labelPoint, allVisible(layout))) {
+    let step = Math.min(Math.max(fromWorld.distanceTo(toWorld), 0.01) * 0.01, (railOffset + labelOffset) * 0.05);
+    let probe = offsetPoint(midpointWorld, step);
+    // A long edge right in front of the camera: a probe behind the camera would point the wrong way.
+    for (let tries = 0; probe.visible === false && tries < 20; tries += 1) {
+      step /= 2;
+      probe = offsetPoint(midpointWorld, step);
+    }
     const length = Math.hypot(probe.x - edgeMidpoint.x, probe.y - edgeMidpoint.y);
     if (Number.isFinite(length) && length > 1e-6) {
-      const direction = { x: (probe.x - edgeMidpoint.x) / length, y: (probe.y - edgeMidpoint.y) / length };
-      ({ railFrom, railTo, extensionFrom, extensionTo, labelPoint } = screenSpaceDimensionMark(
-        from, to, edgeMidpoint, direction, { rail: railOffset, overrun: extensionOverrun, label: labelOffset },
-      ));
+      const halfProbe = offsetPoint(midpointWorld, step / 2);
+      const halfLength = Math.hypot(halfProbe.x - edgeMidpoint.x, halfProbe.y - edgeMidpoint.y);
+      const distance = worldOffsetForScreenDistance(step / 2, halfLength, step, length, DIMENSION_LABEL_MAX_SCREEN_OFFSET);
+      const shorter = distance === null ? null : layoutAt(Math.min(1, distance / (railOffset + labelOffset)));
+      const reach = (start: ProjectedPoint, end: ProjectedPoint) => Math.hypot(end.x - start.x, end.y - start.y);
+      const usable = shorter && allVisible({ from, to, ...shorter })
+        && Math.abs(reach(edgeMidpoint, shorter.labelPoint) - DIMENSION_LABEL_MAX_SCREEN_OFFSET) < 1
+        && Math.max(reach(from, shorter.extensionFrom), reach(to, shorter.extensionTo)) <= 2 * DIMENSION_LABEL_MAX_SCREEN_OFFSET;
+      if (usable) {
+        layout = shorter;
+      } else {
+        // An end of the edge lies right beside or behind the camera, where its lines would run far across the view, or
+        // the outward direction runs straight at the camera: only that direction is of use, in pixels.
+        const direction = { x: (probe.x - edgeMidpoint.x) / length, y: (probe.y - edgeMidpoint.y) / length };
+        layout = screenSpaceDimensionMark(
+          from, to, edgeMidpoint, direction, { rail: railOffset, overrun: extensionOverrun, label: labelOffset },
+        );
+      }
     }
   }
+  const { railFrom, railTo, extensionFrom, extensionTo, labelPoint } = layout;
   // The world offset above shrinks to a few pixels when zoomed out, which puts
   // the label under a rotate handle. Lift the whole mark together so the label
   // keeps its distance without tearing away from its own rail.

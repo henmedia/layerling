@@ -6,6 +6,7 @@
  */
 
 import { sliceStartSafe } from "@/lib/exportNames";
+import { backupStamp } from "@/lib/fileBackupRules";
 
 export type BackupEntry = { name: string; bytes: Uint8Array };
 /**
@@ -38,12 +39,22 @@ export const CUSTOM_SHAPES_MANIFEST = "custom-shapes.json";
 export const inCustomShapesFolder = (path: string) => path.startsWith(`${CUSTOM_SHAPES_BACKUP_FOLDER}/`);
 
 /**
- * The day and the time (hours and minutes), so each backup gets a name of its own: the save dialog of Chrome, Edge
- * and the desktop app replaces a file of the same name instead of adding (2) as a download does (Discussion #1621).
+ * The name of a backup made by hand: what it is, then the day and the time as in the names of the backup folder, so all
+ * of them sort by time beside each other (Discussion #2992; "layerling-backup-2026-12-23-1133.zip" stood apart from
+ * the hourly "layerling backup 2026-12-23 11-13-38.zip"). Each backup gets a name of its own: the save dialog of Chrome,
+ * Edge and the desktop app replaces a file of the same name instead of adding (2) as a download does (Discussion #1621).
+ * The time is when the backup began: a design changed while it is packed may not be in it.
  */
-export function backupFileName(date: Date, prefix = "layerling-backup") {
-  const pad = (value: number) => String(value).padStart(2, "0");
-  return `${prefix}-${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}-${pad(date.getHours())}${pad(date.getMinutes())}.zip`;
+export function backupFileName(date: Date, prefix: string) {
+  return `${prefix} ${backupStamp(date)}.zip`;
+}
+
+/**
+ * All designs, by hand. "manual" keeps it apart from the hourly backup of the backup folder: only the last few of those
+ * stay (fullBackupsToRemove), and a backup somebody made themselves is never one of them.
+ */
+export function manualBackupFileName(date: Date) {
+  return `layerling backup ${backupStamp(date)} manual.zip`;
 }
 
 /**

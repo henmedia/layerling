@@ -28,7 +28,7 @@ describe("my shapes", () => {
     expect(cleanMyShapeName("x".repeat(200), "f")).toHaveLength(80);
     expect(myShapeNameFromFile("Halter v2.lyl", "f")).toBe("Halter v2");
     expect(myShapeNameFromFile("old.SKF", "f")).toBe("old");
-    expect(myShapesBackupFileName(new Date(2026, 9, 5))).toBe("layerling-custom-shapes-2026-10-05.zip");
+    expect(myShapesBackupFileName(new Date(2026, 9, 5))).toBe("layerling custom shapes 2026-10-05 00-00-00.zip");
   });
 
   it("keeps the newest last", () => {

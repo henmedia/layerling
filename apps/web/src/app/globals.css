@@ -3125,6 +3125,17 @@ html[data-theme="dark"] .height-colours-swatch {
   box-shadow: 0 0 0 3px rgba(126, 72, 14, 0.14);
 }
 
+/* Name and description in one window (Discussion #2998): the second field follows the first closely, and the window
+   scrolls where a phone held sideways is lower than it. */
+.design-details-dialog {
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+}
+
+.design-details-dialog > label + label {
+  padding-top: 0;
+}
+
 /* The mark in front of the date on a card that has a description; hovering shows the text. */
 .project-card-description-mark {
   display: inline-flex;
@@ -17170,6 +17181,10 @@ html[data-theme="dark"] .project-card-meta-loading {
 html[data-theme="dark"] .project-preview-loading {
   background: rgba(0, 0, 0, 0.58);
   color: #ffffff;
+}
+
+html[data-theme="dark"] .dashboard-rename-dialog > label {
+  color: #d8c8b2;
 }
 
 html[data-theme="dark"] .dashboard-rename-dialog input,
