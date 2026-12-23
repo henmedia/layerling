@@ -7,11 +7,11 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 ## 添加形状
 
-形状库是一份分成若干部分的列表，从 {{ui:library.section.basic}} 到 {{ui:library.section.bricksHinge}}，每部分旁边标有其中形状的数量。点击某部分的名称会把它折叠起来，浏览器会记住你折叠了哪些；第一次时全部展开。最上方的 {{ui:library.recent}} 保存你最近放入的四个形状。搜索框可以按名称和其他相关词查找形状，英文和德文也可以：输入 "USB" 会找到 {{ui:shape.port}}。输入时只显示有匹配结果的部分；清空搜索框后，你折叠的部分会恢复原样。顶部的 {{ui:myShapes.title}} 在你保存形状之前只占一行。搜索框下方的 {{ui:library.foldAll}} 会一次折叠所有部分，并变成 {{ui:library.openAll}}；{{ui:library.chooseSections}} 让你勾选形状库要显示哪些部分，给那些你从不使用的部分。被隐藏的部分仍然参与搜索，所以其中的形状依然很容易找到；底部的一行会说明有多少部分被隐藏，并可以调出这个选择。 标记为收藏的形状也会紧接在 {{ui:library.recent}} 之后显示在 {{ui:library.favorites}} 中；{{ui:myShapes.title}}、{{ui:library.recent}} 和 {{ui:library.favorites}} 同样可以折叠并在 {{ui:library.chooseSections}} 中隐藏，手动折叠 {{ui:myShapes.title}} 时其按钮行也会一并隐藏。
-
 单击功能区中的 {{ui:editor.addShape}}。形状库随即打开。
 
 ![形状库。每一张小图都是由形状的真实几何体渲染出来的。](shot:shape-menu)
+
+形状库是一份分成若干部分的列表，从 {{ui:library.section.basic}} 到 {{ui:library.section.bricksHinge}}，每部分旁边标有其中形状的数量。点击某部分的名称会把它折叠起来，浏览器会记住你折叠了哪些；第一次时全部展开。最上方的 {{ui:library.recent}} 保存你最近放入的四个形状。搜索框可以按名称和其他相关词查找形状，英文和德文也可以：输入 "USB" 会找到 {{ui:shape.port}}。输入时只显示有匹配结果的部分；清空搜索框后，你折叠的部分会恢复原样。顶部的 {{ui:myShapes.title}} 在你保存形状之前只占一行。搜索框下方的 {{ui:library.foldAll}} 会一次折叠所有部分，并变成 {{ui:library.openAll}}；{{ui:library.chooseSections}} 让你勾选形状库要显示哪些部分，给那些你从不使用的部分。被隐藏的部分仍然参与搜索，所以其中的形状依然很容易找到；底部的一行会说明有多少部分被隐藏，并可以调出这个选择。 标记为收藏的形状也会紧接在 {{ui:library.recent}} 之后显示在 {{ui:library.favorites}} 中；{{ui:myShapes.title}}、{{ui:library.recent}} 和 {{ui:library.favorites}} 同样可以折叠并在 {{ui:library.chooseSections}} 中隐藏，手动折叠 {{ui:myShapes.title}} 时其按钮行也会一并隐藏。
 
 每选一个形状，形状库都会关闭。拖动它的标题栏可以移动它，这样你就能把它放到不遮挡目标位置的地方，例如属性面板上方；双击标题栏可让它回到按钮下方，你上次留下的位置会保存在浏览器中。标题栏中的图钉可让形状库保持打开，方便你连续放置多个形状。拖动边缘和角可以调整它的大小，最大可到屏幕允许的宽高；尺寸也会保存在浏览器中，双击边缘可恢复。拉窄后，形状库会隐藏名称，只显示图片；指向某个形状时才出现名称。
 
