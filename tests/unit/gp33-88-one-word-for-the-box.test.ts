@@ -89,6 +89,19 @@ describe("other languages: a text that tells to take or resize the shape calls i
   ])("%s guide: the shape made a frame", (language, text) => {
     expect(chapter(language, "03")).toContain(text);
   });
+
+  it.each([
+    ["fr", /pavé/i, ["transforme la {{ui:shape.box}}", "Une boîte inclinée, rétrécie ou effilée", "Une {{ui:shape.roundedBox}} peut", "sur une {{ui:shape.box}} simple"]],
+    ["it", /parallelepiped/i, ["trasforma il {{ui:shape.box}}", "Un cubo inclinato, ristretto o rastremato", "Anche un {{ui:shape.roundedBox}} può", "su un {{ui:shape.box}} semplice"]],
+    ["pt-pt", /caixa/i, ["transforma o {{ui:shape.box}} numa", "Um bloco inclinado, estreitado ou afunilado", "Também um {{ui:shape.roundedBox}} pode", "num {{ui:shape.box}} simples, o primeiro arrasto transforma-o num {{ui:shape.roundedBox}}"]],
+    ["he", /תיב/, ["את ה-{{ui:shape.box}}", "שלה. {{ui:prop.boxFrameX}}", "קופסה משופעת", "ב-{{ui:shape.box}} רגילה"]],
+    ["ru", /параллелепипед/i, ["Куб с наклоном"]],
+    ["sv", /låd/i, ["En box som lutar"]],
+  ] as [string, RegExp, string[]][])("%s guide: one word in the whole paragraph on the frame, with its gender", (language, old, texts) => {
+    const paragraph = chapter(language, "03").split(/\r?\n/).find((line) => line.startsWith("{{ui:prop.boxFrame}} "))!;
+    expect(paragraph).not.toMatch(old);
+    for (const text of texts) expect(paragraph).toContain(text);
+  });
 });
 
 it("links given out to the renamed question still land", () => {
