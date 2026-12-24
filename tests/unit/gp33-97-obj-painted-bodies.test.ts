@@ -144,6 +144,15 @@ describe("OBJ from layerling: out and in again the same body", () => {
     );
   });
 
+  it("faces without a colour stay so after a coloured one, in a body that has none either", () => {
+    const uncoloured = { ...mesh("Box", [0, 0, 0], 10, []), color: undefined };
+    for (const side of [0, 1, 5]) {
+      const text = exportMeshesToObj([{ ...uncoloured, faceColors: FACES.map((_, face) => (face >> 1 === side ? RED : "")) }, mesh("Next", [20, 0, 0], 10, sides(BLUE), BLUE)]);
+      const { shapes } = importedShapesFromObj("a.obj", text, [], { color: GREEN });
+      expect(shapes.map(look)).toEqual([box(GREEN, { [GREEN]: 500, [RED]: 100 }), plain(BLUE)]);
+    }
+  });
+
   it("an older file, with the colours at the points alone, is one closed body too", () => {
     const old = exportMeshesToObj([mesh("Box", [0, 0, 0], 10, sides(BLUE, RED))]).replace(/^# colour.*\n/gm, "");
     const result = importedShapesFromObj("a.obj", old);
@@ -195,6 +204,12 @@ describe("OBJ from another program", () => {
     expect(importedShapesFromObj("part.obj", other(...boxes), [MTL])).toMatchObject({ joinedColors: false, shapes: { length: 71 } });
   });
 
+  it("faces without a material are not counted as one of the 64", () => {
+    const file = (count: number) => other(...Array.from({ length: count }, (_, at) => ({ at: [at * 20, 0, 0] as Point, materials: [`m${at}`] }))).replace("usemtl m0\n", "").replace("usemtl m0\n", "");
+    expect(importedShapesFromObj("part.obj", file(64))).toMatchObject({ joinedColors: true, shapes: { length: 64 } });
+    expect(importedShapesFromObj("part.obj", file(65))).toMatchObject({ joinedColors: false, shapes: { length: 66 } });
+  });
+
   it("colours at the points: a face has that of its first one", () => {
     const text = ["# Another program", ...corners([0, 0, 0], 10).map((point, n) => `v ${point.join(" ")} ${n < 4 ? "1 0 0" : "0 0 1"}`), ...FACES.map((face) => `f ${face.map((corner) => corner + 1).join(" ")}`)].join("\n");
     expect(importedShapesFromObj("part.obj", text).shapes.map(look)).toEqual([box(RED, { [RED]: 500, [BLUE]: 100 })]);
@@ -213,6 +228,22 @@ describe("OBJ from another program", () => {
       const across = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
       expect(across.reduce((sum, value, axis) => sum + value * own![at + axis], 0)).toBeCloseTo(100, 6);
     }
+  });
+
+  it("keeps the normals beside a body without normals, and has none where a part of it lacks them", () => {
+    const normals = ["0 0 -1", "0 0 1", "0 -1 0", "0 1 0", "-1 0 0", "1 0 0"].map((normal) => `vn ${normal}`).join("\n");
+    let face = -1;
+    const text = (bare: (face: number) => boolean) => {
+      face = -1;
+      return other({ at: [0, 0, 0], materials: ["red", "blue"] }, { at: [20, 0, 0], materials: ["green"] }).replace("mtllib part.mtl", normals).replace(/^f .*$/gm, (line) => {
+        face += 1;
+        return bare(face) ? line : line.replace(/(\d+)/g, `$1//${((face % 12) >> 1) + 1}`);
+      });
+    };
+    const has = (bare: (face: number) => boolean) => importedShapesFromObj("part.obj", text(bare), [MTL]).shapes.map((shape) => [shape.color, shape.importedMesh!.normals?.length ?? 0]);
+    expect(has(() => false)).toEqual([[RED, 108], [GREEN, 108]]);
+    expect(has((at) => at >= 12)).toEqual([[RED, 108], [GREEN, 0]]);
+    expect(has((at) => at === 2)).toEqual([[RED, 0], [GREEN, 108]]);
   });
 });
 

@@ -398,7 +398,7 @@ function parseObjParts(
   let material: string | undefined;
   let objectIndex = 0;
   let objectName: string | undefined;
-  // In layerling's own file: the colour the next faces have by its comment, and the body's own, which it names first.
+  // In layerling's own file: the colour the next faces have by its comment ("" for none), and the body's own, which it names first.
   let namedColor: string | undefined;
   let ownColor: string | undefined;
   let faceCount = 0;
@@ -423,7 +423,7 @@ function parseObjParts(
       if (splitByObject && parts.size + 1 > MAX_OBJ_OBJECT_PARTS) throw new ObjObjectOverflow();
       part = {
         key,
-        color: vertexColor ?? (faceMaterial !== undefined ? materialColors.get(faceMaterial) ?? colorFromMaterialName(faceMaterial) : undefined),
+        color: vertexColor || (faceMaterial !== undefined ? materialColors.get(faceMaterial) ?? colorFromMaterialName(faceMaterial) : undefined),
         material: vertexColor ? undefined : faceMaterial,
         object: splitByObject ? objectIndex : -1,
         ownKey: splitByObject && ownColor ? `obj:${objectIndex}:rgb:${ownColor}` : undefined,
@@ -469,8 +469,8 @@ function parseObjParts(
   const readLineRange = (from: number, lineEnd: number, nameEnd: number) => {
     if (from === lineEnd && layerlingObj && !ignoreVertexColors && source.startsWith(OBJ_COLOUR_COMMENT, from)) {
       const digits = source.slice(from + OBJ_COLOUR_COMMENT.length, nameEnd).trim().toLowerCase();
-      if (/^[0-9a-f]{6}$/.test(digits)) {
-        namedColor = `#${digits}`;
+      if (/^([0-9a-f]{6})?$/.test(digits)) {
+        namedColor = digits && `#${digits}`;
         ownColor ??= namedColor;
       }
       return;
@@ -731,7 +731,9 @@ function withPaintedParts(parts: readonly ObjPart[], color: string | undefined) 
   let joinedColors = false;
   objects.forEach((own, object) => {
     const count = own.reduce((sum, part) => sum + part.positions.length / 9, 0);
-    if (own.length < 2 || own.length > MAX_OBJ_VERTEX_COLOR_PARTS || count > PAINTED_OBJECT_MAX_TRIANGLES) {
+    // Faces without a colour are not counted as one, as in a 3MF.
+    const colourCount = own.filter((part) => part.color !== undefined || part.material !== undefined).length;
+    if (own.length < 2 || colourCount > MAX_OBJ_VERTEX_COLOR_PARTS || count > PAINTED_OBJECT_MAX_TRIANGLES) {
       result.push(...own);
       return;
     }
@@ -748,7 +750,7 @@ function withPaintedParts(parts: readonly ObjPart[], color: string | undefined) 
       positions, items: new Array<number>(count).fill(0), keys, paints: null as string[] | null, colors,
       refined: new Set<number>(), partOf: new Map<string, string | null>(), ownKeys: new Map(ownKey ? [[0, ownKey]] : []),
     };
-    if (!paintColouredBodies(triangles, { maxColours: MAX_OBJ_VERTEX_COLOR_PARTS, oneBodyEach: object >= 0, color })) {
+    if (!paintColouredBodies(triangles, { maxColours: own.length, oneBodyEach: object >= 0, color })) {
       result.push(...own);
       return;
     }
@@ -757,6 +759,7 @@ function withPaintedParts(parts: readonly ObjPart[], color: string | undefined) 
     let index = 0;
     for (const part of own) {
       let rest: ObjPart | undefined;
+      const normals = partNormals(part);
       const faces = part.positions.length / 9;
       for (let face = 0; face < faces; face += 1, index += 1) {
         let target: ObjPart;
@@ -766,19 +769,23 @@ function withPaintedParts(parts: readonly ObjPart[], color: string | undefined) 
         } else {
           if (!painted) {
             const base = colors.get(keys[index])!;
-            // The body has normals of its own where every part of the object has them.
             painted = {
               ...part, key: keys[index], color: base.color, material: base.label, positions: [], normals: [],
-              completeNormals: own.every((each) => partNormals(each)), paints: [], paintColors: colors,
+              completeNormals: true, paints: [], paintColors: colors,
             };
             result.push(painted);
           }
           target = painted;
+          // The body has normals of its own where every part it is made of has them.
+          if (painted.completeNormals && !normals) {
+            painted.completeNormals = false;
+            painted.normals = [];
+          }
           painted.paints!.push(triangles.paints![index]);
         }
         for (let at = face * 9; at < face * 9 + 9; at += 1) {
           target.positions.push(part.positions[at]);
-          if (target.completeNormals) target.normals.push(part.normals[at]);
+          if (normals && target.completeNormals) target.normals.push(normals[at]);
         }
       }
       if (rest) result.push(rest.positions.length === part.positions.length ? part : rest);

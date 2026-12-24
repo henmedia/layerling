@@ -266,7 +266,7 @@ function objVertexColor(color: string | undefined) {
   return ` ${channel(1)} ${channel(3)} ${channel(5)}`;
 }
 
-/** The comment that names a colour in layerling's own OBJ (see writeObj), up to its six digits; read in objImport.ts. */
+/** The comment that names a colour in layerling's own OBJ (see writeObj), up to its six digits, none for no colour; read in objImport.ts. */
 export const OBJ_COLOUR_COMMENT = "# colour #";
 
 /** Writes the OBJ line by line; the first line has no line break before it, as in a text joined by line breaks. */
@@ -295,26 +295,25 @@ function writeObj(meshes: readonly ObjExportBody[], line: (text: string) => void
     // At a border that is not enough to say which colour a face has. So a body of several colours says it besides, in
     // comments other programs pass over: its own colour after its name, then the colour of the faces that follow.
     // Each colour is looked at once: there may be a million faces.
-    const names = new Map<string | undefined, string | undefined>();
-    const named = (value: string | undefined): string | undefined => {
-      if (!names.has(value)) names.set(value, objVertexColor(value) ? value!.toLowerCase() : value === mesh.color ? undefined : named(mesh.color));
-      return names.get(value);
+    const names = new Map<string | undefined, string>();
+    const named = (value: string | undefined): string => {
+      if (!names.has(value)) names.set(value, objVertexColor(value) ? value!.toLowerCase().slice(1) : value === mesh.color ? "" : named(mesh.color));
+      return names.get(value)!;
     };
     const namedColor = (index: number) => named(faceColors?.[welded.kept[index]]);
     let several = false;
     for (let index = 1; faceColors?.length && index < welded.faceCount && !several; index += 1) several = namedColor(index) !== namedColor(0);
-    let current = several ? named(mesh.color) : undefined;
+    let current = named(mesh.color);
     // A name is one line in the file: a line break in it would start a line the reader takes for data (Antigravity round 37),
     // and NUL or other C0/DEL control bytes truncate or break C/C++ OBJ parsers.
     line(`o ${mesh.name.replace(/[\r\n\t]+/g, " ").replace(/[\u0000-\u001f\u007f]/g, "").trim() || "shape"}`);
-    if (current) line(`${OBJ_COLOUR_COMMENT}${current.slice(1)}`);
+    if (several) line(`${OBJ_COLOUR_COMMENT}${current}`);
     for (let index = 0; index < welded.vertexCount; index += 1) {
       const [x, y, z] = layerlingToZUp([welded.vertices[index * 3], welded.vertices[index * 3 + 1], welded.vertices[index * 3 + 2]]);
       line(`v ${objNumber(x)} ${objNumber(y)} ${objNumber(z)}${pointColors[index] ?? color}`);
     }
     for (let index = 0; index < welded.faceCount; index += 1) {
-      const faceColor = several ? namedColor(index) : undefined;
-      if (faceColor && faceColor !== current) line(`${OBJ_COLOUR_COMMENT}${(current = faceColor).slice(1)}`);
+      if (several && namedColor(index) !== current) line(`${OBJ_COLOUR_COMMENT}${(current = namedColor(index))}`);
       line(`f ${welded.faces[index * 3] + offset} ${welded.faces[index * 3 + 1] + offset} ${welded.faces[index * 3 + 2] + offset}`);
     }
     offset += welded.vertexCount;
