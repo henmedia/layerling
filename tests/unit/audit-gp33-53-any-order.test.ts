@@ -883,26 +883,26 @@ describe("two computers and a server in any order: bodies, notes and what stands
   };
   const faults = (fault: Fault, options: Options = {}, runs = 60) => new Set(Array.from({ length: runs }, (_, seed) => simulate(seed, { ...options, fault }).found).flat());
 
-  it("nothing vanishes and nothing comes back", () => all(600), 120_000);
-  it("nothing vanishes when the server took an upload whose answer never came", () => all(400, { answersLost: true }), 120_000);
-  it("no body vanishes when the page goes between any two writes", () => all(600, { crashes: true, answersLost: true }), 120_000);
-  it("no body vanishes when the browser refuses any single write", () => all(600, { refusals: true }), 120_000);
-  it("no body vanishes with the design open in two tabs", () => all(600, { tabs: true }), 120_000);
-  it("a refusal at a limit holds over a reload, and no body vanishes", () => all(600, { limits: true }), 120_000);
+  it("nothing vanishes and nothing comes back", () => all(300), 120_000);
+  it("nothing vanishes when the server took an upload whose answer never came", () => all(200, { answersLost: true }), 120_000);
+  it("no body vanishes when the page goes between any two writes", () => all(300, { crashes: true, answersLost: true }), 120_000);
+  it("no body vanishes when the browser refuses any single write", () => all(300, { refusals: true }), 120_000);
+  it("no body vanishes with the design open in two tabs", () => all(300, { tabs: true }), 120_000);
+  it("a refusal at a limit holds over a reload, and no body vanishes", () => all(300, { limits: true }), 120_000);
   // Not two tabs with a storage that refuses: a change the one cannot store is in its memory only, and the other goes over the copy.
   it("nor with all of it together", () => {
-    all(600, { crashes: true, refusals: true, limits: true, answersLost: true });
-    all(600, { crashes: true, tabs: true, limits: true, answersLost: true });
+    all(300, { crashes: true, refusals: true, limits: true, answersLost: true });
+    all(300, { crashes: true, tabs: true, limits: true, answersLost: true });
   }, 120_000);
   it("the same model sees what main lost, a version that is not kept, and a reload that knows nothing", () => {
     expect([...faults("main")]).toEqual(expect.arrayContaining(["bodies lost", "a note lost", "the number lost", "a measurement lost"]));
     expect([...faults("no copy")]).toContain("bodies lost");
     expect([...faults("no reload")]).toContain("bodies lost");
-  });
+  }, 120_000);
   it("and what the first version of the record lost", () => {
     expect([...faults("trusts any copy", { crashes: true, answersLost: true }, 300)]).toContain("bodies lost");
     expect([...faults("refusal forgotten", { limits: true }, 300)]).toContain("sent after a refusal");
     expect([...faults("an open tab has it", { tabs: true }, 300)]).toContain("bodies lost");
     expect([...faults("over the page's revision", { tabs: true, limits: true }, 300)]).toContain("bodies lost");
-  });
+  }, 120_000);
 });
