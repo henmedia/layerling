@@ -10,7 +10,8 @@ import { acceleratedRaycast, computeBoundsTree, disposeBoundsTree, type MeshBVH 
 import { buildPartColoredMeshGeometry, getPartColoredMeshGeometry, lowestY, PART_COLOR_TRIANGLE_LIMIT } from "@/components/workplane/viewportShapeObjects";
 import { DirectedEdgeTable } from "@/lib/edgeTable";
 import { exportColorOrder, exportFaceColors, multicolorExportSolids, resolvedExportColor, type PartColorSolid } from "@/lib/editorBooleans";
-import { getManifoldRuntime, meshForShape, shapePlacementOf, type MeshData } from "@/lib/editorMeshCore";
+import { restoreShapeBeforeEdgeTreatment } from "@/lib/edgeTreatmentHistory";
+import { getManifoldRuntime, meshForShape, shapePlacementOf, twistedFaceSources, type MeshData } from "@/lib/editorMeshCore";
 import { exportColorKey } from "@/lib/exportColors";
 import { twistBandCount } from "@/lib/heightSlices";
 import { cutAlongSolids, PAINT_CUT_TIME, type SolidsOnFace } from "@/lib/facePaintCut";
@@ -20,7 +21,7 @@ import { weldFlatOnGrid } from "@/lib/gridWeld";
 import { gridfinityLabelColor } from "@/lib/gridfinityLetterColor";
 import { loadedManifoldRuntime } from "@/lib/manifoldHandle";
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
-import type { PaintStroke, PaintVec3 } from "@/lib/paint";
+import { canPaintShape, type PaintStroke, type PaintVec3 } from "@/lib/paint";
 import { dividedImportedMesh, paintBaseMesh, paintBodyMatrix, rebasePaintStrokes, withRebasedPaint } from "@/lib/paintMesh";
 import { withFaceColors } from "@/lib/pieceOfPaintedBody";
 import { paintFaceRuns } from "@/lib/slicerPaint";
@@ -209,7 +210,7 @@ function uncutGroupLook(group: WorkplaneShape): GroupLook | null {
 
 /** The colour of each face of a body painted with strokes of faces alone, undefined where none of them lies. */
 function faceColorsOf(shape: WorkplaneShape): (string | undefined)[] {
-  const colors = new Array<string | undefined>(shape.importedMesh?.triangleCount ?? 0).fill(undefined);
+  const colors = new Array<string | undefined>(twistedFaceSources(shape)?.length ?? shape.importedMesh?.triangleCount ?? 0).fill(undefined);
   for (const stroke of shape.paint ?? []) {
     if (stroke.faceCount !== colors.length || !stroke.faces) continue;
     for (let at = 0; at + 1 < stroke.faces.length; at += 2) colors.fill(stroke.color, stroke.faces[at], stroke.faces[at] + stroke.faces[at + 1]);
@@ -443,8 +444,10 @@ function facesBeside(mesh: MeshData): (face: number) => number[] {
  * is divided where they meet (cutAlongSolids): the parts are cut by a plane beside the face, just below it, or as far
  * below as the next part lies where the new surface was added outside them all, in an inner corner. Where that does not
  * work out or takes too long, colorTornFaces has them. Gives back the body, divided or as it was, and its faces' colours.
+ * With `since` the body has had other steps since it was a group: null where the parts do not lie in it any more, and a
+ * part's colour that shows nowhere now counts as the one its faces have.
  */
-function colorNewFaces(body: WorkplaneShape, colors: (string | undefined)[], solids: PartColorSolid[], painted: boolean): { body: WorkplaneShape; colors: (string | undefined)[] } {
+function colorNewFaces(body: WorkplaneShape, colors: (string | undefined)[], solids: PartColorSolid[], painted: boolean, since = false): { body: WorkplaneShape; colors: (string | undefined)[] } | null {
   const first = solids[0].color;
   if (solids.every((solid) => exportColorKey(solid.color) === exportColorKey(first))) return { body, colors: colors.map((color) => color ?? first) };
   // In the body's own frame, the one its mesh can be divided in.
@@ -456,6 +459,7 @@ function colorNewFaces(body: WorkplaneShape, colors: (string | undefined)[], sol
     solid.box = solid.probe.geometry.boundingBox!;
   });
   const parts = partFinder(solids);
+  if (since && !solidsAsSince(mesh, colors, solids, parts.partAt)) return null;
   const triangle = new THREE.Triangle();
   const corners = [triangle.a, triangle.b, triangle.c];
   const [middle, normal, down, point] = [0, 1, 2, 3].map(() => new THREE.Vector3());
@@ -466,15 +470,15 @@ function colorNewFaces(body: WorkplaneShape, colors: (string | undefined)[], sol
     triangle.getNormal(normal);
     down.copy(normal).negate();
   };
+  // A thin triangle can have gone to the colour beside it (piecesOf): it is asked for again.
+  const isThin = () => triangle.getArea() * 2 < BELOW_FACE * (triangle.a.distanceTo(triangle.b) + triangle.b.distanceTo(triangle.c) + triangle.c.distanceTo(triangle.a));
   // The faces a border can run through, by the plane they lie in: a flat side's, or the two of a strip's facet, are cut
   // alike. `near` and `far`: how far below it the parts begin.
   type Plane = { normal: THREE.Vector3; offset: number; near: number; far: number; faces: { face: number; color: string }[] };
   const planes = new Map<string, Plane>();
   const look = (index: number) => {
     setTriangle(index);
-    // A thin triangle can have gone to the colour beside it (piecesOf): it is asked for again.
-    const thin = triangle.getArea() * 2 < BELOW_FACE * (triangle.a.distanceTo(triangle.b) + triangle.b.distanceTo(triangle.c) + triangle.c.distanceTo(triangle.a));
-    const known = thin ? undefined : colors[index];
+    const known = isThin() ? undefined : colors[index];
     const { color, away } = known === undefined ? parts.partAt(point.copy(middle).addScaledVector(down, BELOW_FACE)) : { color: known, away: 0 };
     let [near, far] = [0, 0];
     if (away > 0) {
@@ -498,6 +502,14 @@ function colorNewFaces(body: WorkplaneShape, colors: (string | undefined)[], sol
   };
   const fresh = mesh.faces.flatMap((_, index) => (colors[index] === undefined ? [index] : []));
   fresh.forEach(look);
+  // So are those at the rim of a round hole, which the kernel can facet a little differently.
+  if (!painted) mesh.faces.forEach((_, index) => {
+    if (colors[index] === undefined) return;
+    setTriangle(index);
+    if (!isThin()) return;
+    const { color, away } = parts.partAt(point.copy(middle).addScaledVector(down, BELOW_FACE));
+    if (away === 0) colors[index] = color;
+  });
   const on = new Map<number, SolidsOnFace>();
   let time = 0;
   const runtime = body.kind === "mesh" && body.importedMesh?.positions.length === mesh.faces.length * 9 ? loadedManifoldRuntime() : null;
@@ -567,6 +579,51 @@ function colorNewFaces(body: WorkplaneShape, colors: (string | undefined)[], sol
   return { body, colors };
 }
 
+/** Faces looked at to see whether the parts still lie in a body, and in which colours. */
+const SINCE_SAMPLES = 400;
+
+/** Gives the parts the colours their faces have now, where one shows nowhere any more; false when the body does not lie where they do. */
+function solidsAsSince(mesh: MeshData, colors: readonly (string | undefined)[], solids: PartColorSolid[], partAt: (point: THREE.Vector3) => { color: string; away: number }): boolean {
+  const known = colors.flatMap((color, face) => (color === undefined ? [] : [face]));
+  const triangle = new THREE.Triangle();
+  const [middle, normal] = [new THREE.Vector3(), new THREE.Vector3()];
+  const pairs: { was: string; now: string; area: number }[] = [];
+  let [all, inside] = [0, 0];
+  for (let at = 0; at < known.length; at += Math.max(1, Math.floor(known.length / SINCE_SAMPLES))) {
+    const face = mesh.faces[known[at]];
+    [triangle.a, triangle.b, triangle.c].forEach((corner, side) => corner.fromArray(mesh.vertices[face[side]]));
+    const area = triangle.getArea();
+    if (area < 1e-9) continue;
+    triangle.getNormal(normal);
+    const { color, away } = partAt(triangle.getMidpoint(middle).addScaledVector(normal, -BELOW_FACE));
+    all += area;
+    if (away < BELOW_FACE) inside += area;
+    pairs.push({ was: color, now: colors[known[at]]!, area });
+  }
+  const now = colorsSince(pairs, colors);
+  const same = pairs.reduce((sum, pair) => sum + (exportColorKey(now(pair.was)) === exportColorKey(pair.now) ? pair.area : 0), 0);
+  // Walls laid outside lie in none of them but have their colours, and a painted part has other ones but lies there.
+  if (Math.max(inside, same) < all * 0.6) return false;
+  solids.forEach((solid) => { solid.color = now(solid.color); });
+  return true;
+}
+
+/** What a colour has become: itself while it shows on the body (`present`), else the one most of the area it had has now. */
+function colorsSince(pairs: readonly { was: string; now: string; area: number }[], present: readonly (string | undefined)[]): (color: string) => string {
+  const shows = new Set([...new Set(present)].map((color) => color && exportColorKey(color)));
+  const areas = new Map<string, Map<string, number>>();
+  for (const { was, now, area } of pairs) {
+    const key = exportColorKey(was) ?? was;
+    if (shows.has(key)) continue;
+    const list = areas.get(key) ?? new Map<string, number>();
+    areas.set(key, list.set(now, (list.get(now) ?? 0) + area));
+  }
+  return (color) => {
+    const list = areas.get(exportColorKey(color) ?? color);
+    return list ? [...list].reduce((best, next) => (next[1] > best[1] ? next : best))[0] : color;
+  };
+}
+
 /** The new faces that could not be divided: those that reach over several parts and share a side take one colour together, the one most of them lies in, not one each in a zigzag. */
 function colorTornFaces(mesh: MeshData, colors: (string | undefined)[], partAt: (point: THREE.Vector3) => { color: string }) {
   const corners = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
@@ -616,10 +673,10 @@ function colorTornFaces(mesh: MeshData, colors: (string | undefined)[], partAt: 
  * `made`, the one body a step made of `group`, with the colours the group showed as paint, and without what is left of
  * the group. `newSurface: false` for a step that moves every face (Offset): what does not lie where the group had a
  * colour stays plain, as on a painted body. A group that shows one colour, or none of its parts', is only freed of its
- * group fields.
+ * group fields. A body that was such a group before an earlier step has the parts in its history (withPartColorsOnNewFaces).
  */
 export function withGroupColorsAsPaint(group: WorkplaneShape, made: WorkplaneShape, { newSurface = true }: { newSurface?: boolean } = {}): WorkplaneShape {
-  if (!group.groupedShapes?.length) return made;
+  if (!group.groupedShapes?.length) return newSurface ? withPartColorsOnNewFaces(group, made) : made;
   // A group in one colour, whose paint the step has laid already, and a bundle go as they are, without their parts.
   if (group.hole || group.groupOperation === "bundle" || !groupShowsPartColors(group)) {
     return canonicalizeShape({ ...made, groupedShapes: undefined, groupedBaseWidth: undefined, groupedBaseDepth: undefined, groupedBaseHeight: undefined, multicolor: undefined });
@@ -634,13 +691,56 @@ export function withGroupColorsAsPaint(group: WorkplaneShape, made: WorkplaneSha
     const solids = partsByMatrix(group) ?? multicolorExportSolids(group, false);
     if (solids) {
       try {
-        ({ body: laid, colors } = colorNewFaces({ ...laid, paint: undefined }, colors, solids, group.groupedShapes.some(hasPaintedPart)));
+        ({ body: laid, colors } = colorNewFaces({ ...laid, paint: undefined }, colors, solids, group.groupedShapes.some(hasPaintedPart))!);
       } finally {
         freeSolids(solids);
       }
     }
   }
   return canonicalizeShape(withFaceColors({ ...laid, paint: undefined }, colors.map((color) => color ?? look.color)));
+}
+
+/** The strokes that name faces: colours from parts or from a file, not laid by hand. */
+const faceStrokes = (shape: WorkplaneShape) => (shape.paint ?? []).filter((stroke) => stroke.mode === "faces");
+
+/** A body with a colour on each of its faces, its own one too: what it leaves bare on another body is new surface there. */
+function withEveryFaceColored(shape: WorkplaneShape): WorkplaneShape {
+  const colors = faceColorsOf(shape).map((color) => color ?? shape.color);
+  return { ...withFaceColors({ ...shape, paint: undefined, color: "" }, colors), color: shape.color };
+}
+
+/** The group a body was before its first step, where the body stands now; null where its parts say nothing of the body any more: after an offset or a texture. */
+function groupBehind(shape: WorkplaneShape): WorkplaneShape | null {
+  const history = shape.edgeTreatmentHistory ?? [];
+  const at = history.findLastIndex(({ before }) => Boolean(before.groupedShapes?.length) && !before.hole && before.groupOperation !== "bundle" && groupShowsPartColors(before));
+  if (at < 0 || history.slice(at).some(({ feature }) => feature.kind === "offset" || feature.kind === "surfaceTexture") || shapeHasShapeDeform(shape)) return null;
+  return withGroupColorBack(restoreShapeBeforeEdgeTreatment(shape, history[at]), history[at].before);
+}
+
+/**
+ * `made`, what a step made of `source`, a body that was a group showing its parts' colours before an earlier step: its
+ * paint lies on it already, and the new faces take the colours of the parts as they do on the first step.
+ */
+function withPartColorsOnNewFaces(source: WorkplaneShape, made: WorkplaneShape): WorkplaneShape {
+  if (source.hole || !made.importedMesh) return made;
+  const group = groupBehind(source);
+  if (!group) return made;
+  // Without paint all of it was taken off since, unless the group showed one colour alone, its others inside.
+  if (!faceStrokes(source).length && (groupLook(group)?.body.paint?.length ?? 0) > 1) return made;
+  const laid = withRebasedPaint({ ...withEveryFaceColored(source) }, { ...made, paint: undefined });
+  const known = faceColorsOf(laid);
+  if (!known.includes(undefined)) return made;
+  const solids = partsByMatrix(group) ?? multicolorExportSolids(group, false);
+  if (!solids) return made;
+  try {
+    const colored = colorNewFaces({ ...laid, paint: undefined }, known, solids, group.groupedShapes!.some(hasPaintedPart), true);
+    if (!colored) return made;
+    const body = withFaceColors({ ...colored.body, paint: undefined }, colored.colors.map((color) => color ?? made.color));
+    const paint = [...(body.paint ?? []), ...(made.paint ?? []).filter((stroke) => stroke.mode !== "faces")];
+    return canonicalizeShape({ ...body, paint: paint.length ? paint : undefined });
+  } finally {
+    freeSolids(solids);
+  }
 }
 
 function freeSolids(solids: PartColorSolid[]) {
@@ -716,12 +816,38 @@ export function withGroupColorBack(restored: WorkplaneShape, before: WorkplaneSh
  * size where the group shows its own colour nowhere (groupLook).
  */
 export function withColorsBuiltAgain(stale: WorkplaneShape, made: WorkplaneShape): WorkplaneShape | null {
-  const fromParts = (shape: WorkplaneShape) => (shape.paint ?? []).filter((stroke) => stroke.mode === "faces");
-  const colorsOf = (shape: WorkplaneShape) => [...new Set([shape.color, ...fromParts(shape).map((stroke) => stroke.color)].map((color) => exportColorKey(color)))].sort().join();
-  if (!fromParts(made).length || colorsOf(stale) !== colorsOf(made)) return null;
+  const colorsOf = (shape: WorkplaneShape) => [...new Set([shape.color, ...faceStrokes(shape).map((stroke) => stroke.color)].map((color) => exportColorKey(color)))].sort().join();
+  if (!faceStrokes(made).length || colorsOf(stale) !== colorsOf(made)) return null;
   const sameOwn = exportColorKey(stale.color) === exportColorKey(made.color);
   // Rubbed out, a place has the body's own colour: that of `stale`, also where `made` has another one.
   const since = (stale.paint ?? []).filter((stroke) => stroke.mode !== "faces").map((stroke) => (sameOwn || stroke.color || stroke.mode === "gaps" ? stroke : { ...stroke, color: stale.color }));
   // `made` can have some of them already, from a fillet's picture of the body.
-  return { ...made, paint: [...fromParts(made), ...rebasePaintStrokes(since, stale, made)] };
+  return { ...made, paint: [...faceStrokes(made), ...rebasePaintStrokes(since, stale, made)] };
+}
+
+/**
+ * `made`, a body built again or brought back from before a step, with the paint `stale` has now in place of its own.
+ * What `stale` had no surface for, a rim grown wider or a lid closed again, keeps the colour `made` has there from the
+ * body it was made of; the paint of `stale` alone would leave it bare.
+ */
+export function withPaintSince(stale: WorkplaneShape, made: WorkplaneShape): WorkplaneShape {
+  if (!stale.paint?.length || !canPaintShape(made)) return { ...made, paint: undefined };
+  const again = withColorsBuiltAgain(stale, made);
+  if (again) return again;
+  if (!faceStrokes(stale).length || !faceStrokes(made).length) return withRebasedPaint(stale, made);
+  const colored = withEveryFaceColored(made);
+  const laid = withRebasedPaint({ ...withEveryFaceColored(stale) }, { ...made, color: stale.color, paint: undefined });
+  const now = faceColorsOf(laid);
+  const was = faceColorsOf({ ...laid, paint: rebasePaintStrokes(colored.paint!, colored, laid) });
+  const mesh = paintBaseMesh(laid);
+  const triangle = new THREE.Triangle();
+  const pairs = now.flatMap((color, face) => {
+    if (color === undefined || was[face] === undefined) return [];
+    [triangle.a, triangle.b, triangle.c].forEach((corner, side) => corner.fromArray(mesh.vertices[mesh.faces[face][side]]));
+    return [{ was: was[face]!, now: color, area: triangle.getArea() }];
+  });
+  const since = colorsSince(pairs, now);
+  const body = withFaceColors({ ...laid, paint: undefined }, now.map((color, face) => color ?? since(was[face] ?? made.color)));
+  const strokes = rebasePaintStrokes(stale.paint.filter((stroke) => stroke.mode !== "faces"), stale, made);
+  return { ...body, paint: [...(body.paint ?? []), ...strokes] };
 }

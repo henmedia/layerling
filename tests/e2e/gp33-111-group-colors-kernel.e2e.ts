@@ -4,15 +4,16 @@ import manifoldModule from "manifold-3d";
 import { JSDOM } from "jsdom";
 import * as THREE from "three";
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import { withColorsBuiltAgain, withGroupColorBack, withGroupColorsAsPaint } from "@/components/workplane/groupColorsAsPaint";
+import { withColorsBuiltAgain, withGroupColorBack, withGroupColorsAsPaint, withPaintSince } from "@/components/workplane/groupColorsAsPaint";
 import type { CadModifierEdge, CadModifierWorkerRequest, CadModifierWorkerResponse } from "@/lib/cadModifierTypes";
-import { restoreShapeBeforeEdgeTreatment, edgeTreatmentAppliedFrame } from "@/lib/edgeTreatmentHistory";
+import { cloneWorkplaneShapeSnapshot, compactEdgeTreatmentHistory, restoreShapeBeforeEdgeTreatment, edgeTreatmentAppliedFrame } from "@/lib/edgeTreatmentHistory";
 import { buildGroupedShapeFromSelection, groupedShape } from "@/lib/editorBooleans";
 import { meshForShape, setManifoldAssetBase } from "@/lib/editorMeshCore";
 import { shapeFromCadMesh } from "@/lib/editorSketchCad";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { closeSeams } from "@/lib/meshSeams";
 import type { PaintStroke } from "@/lib/paint";
+import { paintFaceRuns } from "@/lib/slicerPaint";
 import { paintedWorldMesh, withRebasedPaint } from "@/lib/paintMesh";
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
 import { meshExportFile } from "@/lib/meshExportFile";
@@ -406,5 +407,156 @@ describe("a Multicolor cut group worked on by the kernel keeps its colours (gp33
     expect(made.paint).toBeUndefined();
     expect(made.color).toBe((await halves()).color);
     expect(made.multicolor).toBeUndefined();
+  });
+});
+
+describe("the next step on a body that was a Multicolor group (gp33-113)", () => {
+  const TOP = { shellOpenings: "top" };
+  let entries = 0;
+  /** One step as the editor lays and records it (cadModifiedShape, bakedEdgeTreatmentPreview, shapeWithEdgeTreatmentRecord). */
+  async function step(shape: WorkplaneShape, kind: string, amount: number, pick: (edge: CadModifierEdge) => boolean = none, over: object = {}) {
+    await import("@/workers/cadModifier.worker");
+    const ready = await ask({ type: "prepare", parts: [asPart(shape)], sharpAngle: 25, ...(kind === "deleteFace" ? { faces: true } : {}) });
+    if (ready.type !== "ready") throw new Error(JSON.stringify(ready));
+    const edgeIds = ready.edges.filter((edge) => edge.selectable && pick(edge)).map((edge) => edge.id);
+    const faceIds = kind === "deleteFace" ? ready.faces!.list.flatMap((face, id) => ((over as { faces: (at: THREE.Vector3Like) => boolean }).faces(face.center) ? [id] : [])) : undefined;
+    const made = await ask({ type: "preview", kind, edgeIds, amount, quality: "draft", chamferAngle: 45, ...over, faces: undefined, faceIds });
+    if (made.type !== "preview") throw new Error(JSON.stringify(made));
+    const baked = shapeFromCadMesh(shape, made.positions, made.normals, made.indices, made.brep, made.deflection)!;
+    const laid = withGroupColorsAsPaint(shape, shape.paint?.length && !shape.groupedShapes?.length ? withRebasedPaint(shape, baked) : baked, { newSurface: kind !== "offset" });
+    entries += 1;
+    const feature = { kind: kind as "fillet", amount, edgeCount: edgeIds.length, edgeIds };
+    return {
+      ...laid,
+      edgeTreatments: [...(shape.edgeTreatments ?? []), feature],
+      edgeTreatmentHistory: [...compactEdgeTreatmentHistory(shape.edgeTreatmentHistory), { id: `step-${entries}`, createdAt: entries, feature, before: cloneWorkplaneShapeSnapshot(shape), appliedFrame: edgeTreatmentAppliedFrame(laid) }],
+    } as WorkplaneShape;
+  }
+  /** The body as it was before one of its steps, with its paint of now (withPaintCarried). */
+  const takenOff = (shape: WorkplaneShape, at: number) => withPaintSince(shape, restoreShapeBeforeEdgeTreatment(shape, shape.edgeTreatmentHistory![at]));
+  const frontTop = edgeWhere((_x, y, z) => y > 19.9 && z > 9.9);
+  const backTop = edgeWhere((_x, y, z) => y > 19.9 && z < -9.9);
+
+  /** Red to the left of the seam and blue to the right, all of it, and the body the one it is with Multicolor off. */
+  function expectHalves(shape: WorkplaneShape, x = 0) {
+    expectSingleBody(shape);
+    const faces = facesOf(shape);
+    expect([...new Set(faces.map(({ color }) => color))].sort()).toEqual([BLUE, RED].sort());
+    expect(areaOf(faces, BLUE, ({ middle }) => middle.x < x - 0.01)).toBeLessThan(0.05);
+    expect(areaOf(faces, RED, ({ middle }) => middle.x > x + 0.01)).toBeLessThan(0.05);
+    // A speck narrower than 0.02 mm goes with the piece beside it (MIN_PIECE): no border to see or print.
+    expectSeamAt(faces.filter(({ area }) => area > 0.002), x);
+  }
+
+  it.each([
+    ["fillet, hollow", [["fillet", 2, frontTop], ["shell", 3, none, TOP]]],
+    ["hollow, fillet", [["shell", 3, none, TOP], ["fillet", 1, frontTop]]],
+    ["two fillets", [["fillet", 2, frontTop], ["fillet", 3, backTop]]],
+    ["chamfer, hollow closed", [["chamfer", 2, frontTop], ["shell", 2, none, { shellOpenings: "none" }]]],
+    ["hollow, faces of the hole deleted", [["shell", 2, none, TOP], ["deleteFace", 1, none, { faces: ({ x, y, z }: THREE.Vector3Like) => Math.abs(x - 10) < 3.1 && Math.abs(z) < 3.1 && y > 5 && y < 15 }]]],
+    ["fillet, fillet, hollow", [["fillet", 2, frontTop], ["fillet", 3, backTop], ["shell", 1.5, none, TOP]]],
+  ] as [string, [string, number, (edge: CadModifierEdge) => boolean, object?][]][])("%s: the new faces have the colours of the parts", async (_name, steps) => {
+    let [body, plain] = [await halves(), await halves({ multicolor: false })];
+    for (const [kind, amount, pick, over] of steps) {
+      body = await step(body, kind, amount, pick, over);
+      plain = await step(plain, kind, amount, pick, over);
+      expectHalves(body);
+    }
+    expectSameBody(body, plain);
+  });
+
+  it("moved, turned and made longer between the steps, the parts lie where the body lies", async () => {
+    const rounded = await step(await halves(), "fillet", 2, frontTop);
+    // The exact body stands where it was made: moved, the kernel gets the mesh.
+    const moved = { ...rounded, cadBrep: undefined };
+    const long = await step({ ...moved, x: rounded.x + 30, elevation: 5, width: rounded.width! * 1.5 }, "shell", 1.5, none, { shellOpenings: "bottom" });
+    expectHalves(long, 30);
+    const turned = await step({ ...moved, x: rounded.x - 12, rotation: 90 }, "shell", 1.5, none, TOP);
+    expectSingleBody(turned);
+    const faces = facesOf(turned);
+    const inside = ({ middle }: Face) => middle.y > 3.1 && middle.y < 19.9 && Math.abs(middle.x + 12) < 7.1 && Math.abs(middle.z) < 17.1;
+    // Turned by 90 degrees the red part lies at one end of z, whichever, and the blue one at the other.
+    const side = Math.sign(faces.filter(({ color }) => color === BLUE).reduce((sum, { middle, area }) => sum + middle.z * area, 0));
+    expect(areaOf(faces, BLUE, inside)).toBeGreaterThan(500);
+    expect(areaOf(faces, BLUE, ({ middle }) => middle.z * side < -0.01)).toBeLessThan(0.05);
+    expect(areaOf(faces, RED, ({ middle }) => middle.z * side > 0.01)).toBeLessThan(0.05);
+  });
+
+  it("fillet or chamfer, hollow, then another wall: rim and inside stay in the parts' colours, whichever way the wall changes", async () => {
+    const wide = { width: 30, depth: 30, size: 30 };
+    const body = await group([box("red", RED, -15, wide), box("blue", BLUE, 15, wide), hole(15, { kind: "cylinder", width: 12, depth: 12, size: 12 })]);
+    for (const kind of ["fillet", "chamfer"]) {
+      const rounded = await step(body, kind, kind === "fillet" ? 4 : 2, edgeWhere((_x, y, z) => y > 19.9 && z > 14.9));
+      for (const [first, second] of kind === "fillet" ? [[3, 4], [4, 2]] : [[2, 3], [3, 1.5]]) {
+        const stale = await step(rounded, "shell", first, none, TOP);
+        const placed = await step(restoreShapeBeforeEdgeTreatment(stale, stale.edgeTreatmentHistory![1]), "shell", second, none, TOP);
+        expectHalves(withPaintSince(stale, placed));
+      }
+    }
+  });
+
+  it("a colour changed since goes on inside and on the wider rim too", async () => {
+    const rounded = { ...(await step(await halves(), "fillet", 2, frontTop)), color: "#ffcc00" };
+    const stale = await step(rounded, "shell", 3, none, TOP);
+    const asRed = (shape: WorkplaneShape) => ({ ...shape, color: shape.color.toLowerCase() === "#ffcc00" ? RED : shape.color });
+    expect(stale.color.toLowerCase()).toBe("#ffcc00");
+    expectHalves(asRed(stale));
+    // Changed on the hollowed body, the group's own first colour, and the other one.
+    const group0 = await halves();
+    const hollowed = await step(group0, "shell", 3, none, TOP);
+    const wider = await step(group0, "shell", 4, none, TOP);
+    const yellow = withPaintSince({ ...hollowed, color: "#ffcc00" }, wider);
+    expect(yellow.color.toLowerCase()).toBe("#ffcc00");
+    expectHalves(asRed(yellow));
+    const green = withPaintSince({ ...hollowed, paint: hollowed.paint!.map((entry) => ({ ...entry, color: GREEN })) }, wider);
+    expect(areaOf(facesOf(green), BLUE)).toBe(0);
+    expectHalves({ ...green, paint: green.paint!.map((entry) => ({ ...entry, color: BLUE })) });
+  });
+
+  it("a step taken off, the last or one in the middle, leaves the closed faces in the parts' colours", async () => {
+    const hollowed = await step(await step(await halves(), "fillet", 2, frontTop), "shell", 3, none, TOP);
+    const back = takenOff(hollowed, 1);
+    expect(back.edgeTreatmentHistory).toHaveLength(1);
+    expectHalves(back);
+    const twice = await step(await step(await step(await halves(), "shell", 3, none, TOP), "fillet", 2, frontTop), "fillet", 1, backTop);
+    expectHalves(await step(takenOff(twice, 1), "fillet", 1, backTop));
+  });
+
+  it("paint laid by hand since stays on top once", async () => {
+    const stroke = { mode: "circle", size: [40, 20, 20], point: [-10, 10, -10], normal: [0, 0, -1], diameter: 6, color: GREEN } as PaintStroke;
+    const rounded = await step(await halves(), "fillet", 2, frontTop);
+    const stale = await step({ ...rounded, paint: [...rounded.paint!, stroke] }, "shell", 3, none, TOP);
+    const placed = await step(restoreShapeBeforeEdgeTreatment(stale, stale.edgeTreatmentHistory![1]), "shell", 1.5, none, TOP);
+    for (const shape of [stale, withPaintSince(stale, placed)]) {
+      expect(shape.paint!.filter(({ mode }) => mode === "circle")).toHaveLength(1);
+      expect(areaOf(facesOf(shape), GREEN) / (Math.PI * 9)).toBeGreaterThan(0.98);
+      expect(areaOf(facesOf(shape), BLUE, ({ middle }) => middle.x < -0.01)).toBeLessThan(0.05);
+      expect(areaOf(facesOf(shape), RED, ({ middle }) => middle.x > 0.01)).toBeLessThan(0.05);
+    }
+  });
+
+  it("where the parts say nothing any more, a new face has the body's own colour: after an offset, a texture, all paint taken off", async () => {
+    const rounded = await step(await halves(), "fillet", 2, frontTop);
+    const bare = await step({ ...rounded, paint: undefined }, "shell", 3, none, TOP);
+    expect(bare.paint).toBeUndefined();
+    for (const kind of ["offset", "surfaceTexture"] as const) {
+      const after = { ...rounded, edgeTreatmentHistory: [...rounded.edgeTreatmentHistory!, { ...rounded.edgeTreatmentHistory![0], id: kind, feature: { kind, amount: 1, edgeCount: 0 } }] } as WorkplaneShape;
+      const hollowed = await step(after, "shell", 3, none, TOP);
+      expect(areaOf(facesOf(hollowed), BLUE, ({ middle, normal }) => middle.y < 3.1 && normal.y > 0.99)).toBe(0);
+    }
+  });
+
+  it("a single body with faces painted in a file keeps its colour on a rim grown wider, and on the lid closed again", async () => {
+    const mesh = meshForShape(box("lid", RED, 0));
+    const single = splitShapeFromWorldPositions(box("lid", RED, 0), mesh.faces.flatMap((face) => face.flatMap((corner) => mesh.vertices[corner])), "lid", "lid")!;
+    const up = facesOf(single).flatMap(({ normal }, face) => (normal.y > 0.99 ? [face] : []));
+    const painted = { ...single, paint: [{ mode: "faces", color: BLUE, size: [20, 20, 20], faceCount: 12, faces: paintFaceRuns(up) }] } as WorkplaneShape;
+    const stale = await step(painted, "shell", 3, none, TOP);
+    const wider = withPaintSince(stale, await step(painted, "shell", 4, none, TOP));
+    expect(areaOf(facesOf(wider), BLUE)).toBeCloseTo(400 - 144, 1);
+    expect(areaOf(facesOf(wider), RED, ({ middle }) => middle.y > 19.99)).toBeCloseTo(0, 2);
+    // The inside is no painted face: it has the body's own colour.
+    expect(areaOf(facesOf(wider), BLUE, ({ middle }) => middle.y < 19.9)).toBe(0);
+    expect(areaOf(facesOf(takenOff(stale, 0)), BLUE)).toBeCloseTo(400, 1);
   });
 });
