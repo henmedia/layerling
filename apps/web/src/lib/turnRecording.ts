@@ -1,4 +1,5 @@
 import { GifWriter, gifPaletteOf } from "@/lib/gifWriter";
+import { loadProgramPart } from "@/lib/lazyPanel";
 
 /**
  * One turn round the model as a file to send (Discussion #3031): a video or an animated GIF. The pictures are drawn one
@@ -58,13 +59,19 @@ export class TurnNoVideoError extends Error {
   }
 }
 
-let videoKind: Promise<TurnVideoKind | null> | null = null;
+/** The code that writes the video. A copy damaged on this computer is replaced, and a missing one offers the new version. */
+const loadVideoWriter = () => loadProgramPart(() => import("mediabunny"));
 
-/** The kind of video this browser can write: MP4, else WebM, else none (an old browser, or a page without https). */
-export function turnVideoKind(): Promise<TurnVideoKind | null> {
+let videoKind: Promise<TurnVideoKind | null | undefined> | null = null;
+
+/**
+ * The kind of video this browser can write: MP4, else WebM, else null (an old browser, or a page without https).
+ * Undefined while that cannot be told, as the code for it did not load: that says nothing about the browser.
+ */
+export function turnVideoKind(): Promise<TurnVideoKind | null | undefined> {
   videoKind ??= (async () => {
     if (typeof VideoEncoder === "undefined") return null;
-    const { canEncodeVideo } = await import("mediabunny");
+    const { canEncodeVideo } = await loadVideoWriter();
     // The same order as for the film itself.
     for (const codec of VIDEO_CODECS) {
       for (const side of VIDEO_SIDES) {
@@ -75,7 +82,7 @@ export function turnVideoKind(): Promise<TurnVideoKind | null> {
   })().catch(() => {
     // Not loaded (offline): asked again next time.
     videoKind = null;
-    return null;
+    return undefined;
   });
   return videoKind;
 }
@@ -133,7 +140,7 @@ async function recordGif({ open, signal, onProgress }: TurnRecordingOptions): Pr
 }
 
 async function recordVideo({ open, signal, onProgress }: TurnRecordingOptions): Promise<TurnRecording> {
-  const { BufferTarget, CanvasSource, Mp4OutputFormat, Output, WebMOutputFormat, canEncodeVideo } = await import("mediabunny");
+  const { BufferTarget, CanvasSource, Mp4OutputFormat, Output, WebMOutputFormat, canEncodeVideo } = await loadVideoWriter();
   const count = TURN_VIDEO.seconds * TURN_VIDEO.rate;
   const angles = turnAngles(count);
   // Asked for the very size: a tall window gives another one than the usual 16:9. A smaller MP4, as the menu says,

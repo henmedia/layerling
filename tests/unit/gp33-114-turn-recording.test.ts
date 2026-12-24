@@ -73,6 +73,15 @@ describe("saving the turn (Discussion #3031)", () => {
     expect(timer).not.toHaveBeenCalled();
   });
 
+  it("does not say the browser cannot write videos when only the code for it did not load", async () => {
+    code.loads = false;
+    const hold = await saving();
+    expect(hold.now.videoKind).toBeUndefined();
+    await act(async () => { await expect(hold.now.save("video")).rejects.toThrow(t("viewMode.saveFailed")); });
+    code.loads = true;
+    await act(async () => { await expect(hold.now.save("video")).resolves.toMatchObject({ fileName: "Cup.mp4", format: "mp4" }); });
+  });
+
   it("still says so of a browser that cannot", async () => {
     code.encodes = false;
     const hold = await saving();
