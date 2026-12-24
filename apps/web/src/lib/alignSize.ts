@@ -7,7 +7,7 @@ import { quaternionForShape } from "@/lib/geometryRotation";
 import { scaledHorizontalShapePatch } from "@/lib/scaleByPercent";
 import { bodyLocked } from "@/lib/shapeLock";
 import { selectionHoldsFollowingLid } from "@/lib/bentTubeLid";
-import { canonicalizeShape, cleanNearZero, hasFixedSize, keepsRoundFootprint, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
+import { canonicalizeShape, cleanNearZero, hasFixedSize, isOvalFootprint, shapeDepth, shapeWidth, staysRoundWhenSized } from "@/lib/workplaneShapes";
 import type { AlignAxis, AlignTarget, WorkplaneShape } from "@/types/layerling";
 
 /**
@@ -187,15 +187,17 @@ export function ownSizeAlong(shape: WorkplaneShape, direction: Vec): OwnSize | n
 
 /**
  * The part with one own size multiplied by `factor`. A round part (a cylinder, a star, a knurl, a gear
- * by module) has one diameter, so its other side grows with it, as it does with the handles.
+ * by module) has one diameter, so its other side grows with it, as it does with the handles; so do a screw hole, a sector
+ * and a curved arrow, and one of them saved as an oval becomes round at the size it is given.
  */
 export function withOwnSizeScaled(shape: WorkplaneShape, size: OwnSize, factor: number): WorkplaneShape {
   // A GT2 pulley (Discussion #1319) takes a size as teeth and belt width, the nearest it allows.
   if (size === "height") return canonicalizeShape({ ...shape, ...pulleySizedPatch(shape, { height: Math.max(MIN_SIZE, shape.height * factor) }) });
   // A round part scales both ways at once: one way only, a tapered cylinder came out round with an oval taper.
-  const round = keepsRoundFootprint(shape);
-  const scaleX = size === "width" || round ? factor : 1;
-  const scaleZ = size === "depth" || round ? factor : 1;
+  const round = staysRoundWhenSized(shape);
+  const diameter = round && isOvalFootprint(shape) && Math.abs(factor - 1) > 1e-9 ? (size === "width" ? shapeWidth(shape) : shapeDepth(shape)) * factor : null;
+  const scaleX = diameter !== null ? diameter / shapeWidth(shape) : size === "width" || round ? factor : 1;
+  const scaleZ = diameter !== null ? diameter / shapeDepth(shape) : size === "depth" || round ? factor : 1;
   const sized = canonicalizeShape({ ...shape, ...pulleySizedPatch(shape, scaledHorizontalShapePatch(shape, scaleX, scaleZ)) });
   // Gridfinity, Skadis, building bricks and Braille snap/clamp horizontal axes independently, so a snapped axis must not trigger a uniform fallback.
   if (shape.kind === "pulley" || round || shape.kind === "gridfinity" || shape.kind === "skadis" || shape.kind === "brick" || shape.kind === "braille") return sized;
@@ -239,7 +241,9 @@ function stretchedTo(shape: WorkplaneShape, size: OwnSize, axis: AlignAxis, targ
   const wantedSize = wanted.max - wanted.min;
   let current = shape;
   let bounds = start;
-  for (let round = 0; round < 3; round += 1) {
+  // A curved arrow keeps its shaft's and head's millimetres while its circle grows, so it comes closer step by step.
+  const rounds = shape.kind === "arrow" ? 12 : 3;
+  for (let round = 0; round < rounds; round += 1) {
     const span = range(bounds, axis);
     const extent = span.max - span.min;
     if (extent <= 1e-9) return null;
