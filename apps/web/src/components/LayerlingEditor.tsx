@@ -9113,7 +9113,8 @@ export function LayerlingEditor({
             1,
           );
           // Moving the bottom of an upright revolve sketch up or down moves its elevation by the same amount (#2344),
-          // so what the edit left alone stays where it stood.
+          // so what the edit left alone stays where it stood. A tilted one keeps its foot on the wall it stands on instead
+          // (decided 24.12.2026): the body does not wander.
           let elevationShift = 0;
           if (revolveBodyStandsUpright(existing) && !existing.mirrorY) {
             const beforeBounds = sketchOutlineBounds(beforeBuilt);
