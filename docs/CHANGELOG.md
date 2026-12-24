@@ -6,6 +6,16 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **The green turn arrow counts like the panel**: a number typed at the green arrow (Y) stood in the panel with the opposite sign, 0.37 as -0.37. The number at the arrow, the angle shown while you drag and the mouse wheel now count the way Rotate Y in the panel does, also for mirrored bodies, several bodies, groups and on a turned workplane, and the field opens with the panel's number (-45, not 315). So a number typed at the green arrow turns the other way than before, and so does a notch of the wheel there. Dragging turns a body as ever, and the red and blue arrows turn the same way as before.
+
+- **The bar in the sketch no longer covers "Extrusion sketch"**: with a line, a point or a picture selected, the bar with its actions lay on the green field that picks what the sketch becomes. It now stands just below it.
+
+- **Screw boss with ribs**: hold or point at the width handle and the panel frames Reach, the number it changes.
+
+- **Aligning by size keeps round shapes round**: with Alt held while aligning, a screw hole, a sector or a curved arrow was stretched to an oval along one axis. It now keeps one diameter, as with the handles. One that a design already holds as an oval stays as it is until it is given a size. A curved arrow now also reaches the chosen size exactly, it stopped a little beside it.
+
+- **Numbers in the sketch follow the language**: lengths, corner angles, the size of a selection or a picture, the tape measure and the line you are drawing are written with a comma where the language does so. A number typed is read with a comma or a point, as before.
+
 - Sketch: a bar drawn across a U no longer counts as a hole. Its corners lie in the two arms, but its middle reaches out of the U, so it is a body of its own, as any outline pushed over another. Before, only the bar was left when the sketch was finished, or the sketch could not be built. True holes stay holes, also where they touch the outline. A body made earlier keeps its shape when a design is opened, resized or its sketch is closed without a change; once its sketch is changed, both parts are built.
 
 - SVG import: a drawing with such a bar comes in as a sketch body with fill settings and Make layers, not as a mesh, and imported into the sketch the bar is no hole either.
