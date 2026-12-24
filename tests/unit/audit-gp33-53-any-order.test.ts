@@ -236,6 +236,17 @@ describe("the record a browser keeps of a server file", () => {
     expect([holder.standsOn("r2"), holder.knownSides()?.sides.get("number")]).toEqual([true, "\"N2\""]);
   });
 
+  it("opened with something unsent and sent by itself: the copy that was opened stays named, also when its bodies read differently", () => {
+    const { holder, again } = opened();
+    const [mine, theirs] = [stateOf("y"), stateOf("z")];
+    // Changed here, a file as it is there: the copy stored is that of here.
+    holder.opened(designPartsOf(theirs), file({ revision: "r2", bodies: "z", storedAt: 20, copyBodies: "y" }));
+    holder.start({ at: 20, mine: designPartsOf(mine), bodies: "y" });
+    holder.sent(holder.packing(designPartsOf(mine), null, "y"), "r3");
+    const later = again();
+    expect([found(later, 20, stateOf("read again")), later.full]).toEqual([[true, false, false], false]);
+  });
+
   it("while a state waits for a drag to end, what stands beside the scene is compared with that one: the page has it already", () => {
     const { holder } = opened();
     holder.came(stateOf("z"), file({ revision: "r2", bodies: "z", sides: beside({ drawingInfo: { number: "N2" } }) }));

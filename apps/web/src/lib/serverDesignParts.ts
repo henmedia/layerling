@@ -640,6 +640,9 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
       if (here && !arrived && !base && !unsure && !own.elsewhere) own.restore(here.at, here.mine, here.bodies);
       // Sent from the start page, which does not know the bodies: they are the ones opened now.
       if (here && base && base.bodies === undefined && copies.get(here.at)?.same) base.bodies = here.bodies;
+      // What it holds is known now: a save of just that leaves the copy named (`sent`).
+      const copy = here && !arrived && base ? copies.get(here.at) : undefined;
+      if (here && copy && !copy.holds && (!copy.same || here.bodies === base?.bodies)) copy.holds = contentsOf(here.mine, here.bodies);
       own.stopped = Boolean(here && !arrived && !base && unsure && !own.elsewhere);
       own.elsewhere = goneOwes = false;
       shown = null;
