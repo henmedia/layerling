@@ -49,6 +49,18 @@ export type LiftGeometry = {
   pointAt: (h: number) => THREE.Vector3;
 };
 
+/** How far the bodies of a frame reach along a direction, measured from the world's origin. */
+const frameReach = new WeakMap<SelectionFrame, (axis: THREE.Vector3) => { low: number; high: number }>();
+
+/**
+ * Keeps with a frame how far its bodies really reach along a direction. The frame is the box round them along its own
+ * axes: turned over, a corner of it stands where nothing of the body is. A copy of the frame with other sizes does not
+ * take it along and goes by its box.
+ */
+export function rememberFrameReach(frame: SelectionFrame, reach: (axis: THREE.Vector3) => { low: number; high: number }) {
+  frameReach.set(frame, reach);
+}
+
 export function liftGeometryForFrame(frame: SelectionFrame, workplane: PlacementWorkplane): LiftGeometry {
   const axis = new THREE.Vector3(workplane.normal.x, workplane.normal.y, workplane.normal.z).normalize();
   const origin = new THREE.Vector3(workplane.origin.x, workplane.origin.y, workplane.origin.z);
@@ -58,8 +70,9 @@ export function liftGeometryForFrame(frame: SelectionFrame, workplane: Placement
     frame.yAxis.clone().normalize().multiplyScalar(frame.height / 2),
     frame.zAxis.clone().normalize().multiplyScalar(frame.depth / 2),
   ].reduce((total, halfSide) => total + Math.abs(halfSide.dot(axis)), 0);
-  const low = centerHeight - reach;
-  const high = centerHeight + reach;
+  const measured = frameReach.get(frame)?.(axis);
+  const low = measured ? measured.low - origin.dot(axis) : centerHeight - reach;
+  const high = measured ? measured.high - origin.dot(axis) : centerHeight + reach;
   return {
     axis,
     low,

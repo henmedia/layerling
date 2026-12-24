@@ -1661,7 +1661,7 @@ const OBJECT_SNAP_GUIDE_OVERHANG = 6;
 
 /** A body's height range and footprint in the world, for the lift arrow's snap. */
 function worldHeightBox(shape: WorkplaneShape): HeightSnapBox {
-  const { min, max } = projectShapeExtent(shape, WORLD_X_AXIS, WORLD_Y_AXIS, WORLD_Z_AXIS, new THREE.Vector3());
+  const { min, max } = measuredShapesExtent([shape], WORLD_X_AXIS, WORLD_Y_AXIS, WORLD_Z_AXIS, new THREE.Vector3());
   return { minY: min.y, maxY: max.y, minX: min.x, maxX: max.x, minZ: min.z, maxZ: max.z };
 }
 
@@ -7378,7 +7378,8 @@ export function WorkplaneViewport({
         const heightUpright = Math.abs(transform.selectionFrame.yAxis.clone().normalize().y) > 0.9999;
         const maxHeight = Math.max(...transform.items.map((item) => heightHandleLimit(workspaceRef.current, item.startShape.kind, transform.selectionFrame.height, printerHeight, heightUpright)));
         // The face you drag lands on the grid of the workplane; a tilted selection keeps the step from where it started.
-        const startLift = liftGeometryForFrame(transform.selectionFrame, placementWorkplaneRef.current);
+        // The height that is resized is the frame's own, so its bottom is the frame's too (a copy goes by its box).
+        const startLift = liftGeometryForFrame({ ...transform.selectionFrame }, placementWorkplaneRef.current);
         const upright = transform.selectionFrame.yAxis.clone().normalize().dot(startLift.axis) > 0.9999;
         // Dragged past the other face the height goes negative: the body then stands on the other side of
         // that face, which stays where it is (resizeShapeAlongFrameNormal).

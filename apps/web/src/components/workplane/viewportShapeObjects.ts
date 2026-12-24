@@ -76,7 +76,7 @@ import { boundsForShapesOfVertices } from "@/lib/editorMeshCore";
 import { customFontRevision, fontChangeCount } from "@/lib/textFonts";
 import { rulerTicks } from "@/lib/rulerDimensions";
 import { horizontalPlacementWorkplane, placementWorkplaneFingerprint, placementWorkplaneIsBase, placementWorkplaneQuaternion, type PlacementWorkplane } from "@/lib/placementWorkplane";
-import { groundFootprintForFrame, type SelectionFrame } from "@/lib/liftGeometry";
+import { groundFootprintForFrame, rememberFrameReach, type SelectionFrame } from "@/lib/liftGeometry";
 import { polygonFlatAngle, regularPolygonFootprintScale } from "@/lib/regularPolygonFootprint";
 import { createRoundedPolygonGeometry } from "@/lib/roundedPolygonGeometry";
 import { roundSideCount } from "@/lib/roundSideCount";
@@ -125,7 +125,7 @@ import { fastCalmEdgesGeometry, fastEdgesGeometry } from "@/lib/fastEdgesGeometr
 import { createFlaredShapeGeometry } from "@/lib/flaredShapeGeometry";
 import { shapeFlare } from "@/lib/shapeFlare";
 import { buildImportedMeshGeometry, computeImportedBoundsTree, putGeometryOnBase, takePreparedImportedMeshGeometry } from "@/lib/importedMeshDisplay";
-import { RENDER_LAYER_HELPERS, sharedOverlayLineMaterial, sharedShapeGeometryCache, sharedEdgesGeometryCache, sharedShapeMaterialCache, type ThreeState, quaternionForShape, shapeCenter, projectShapeExtent, setObjectRenderLayer, freezeStaticObjectMatrices, trimSharedShapeGeometryCache, releaseSharedShapeGeometry, trimSharedShapeMaterialCache, releaseSharedShapeMaterials, disposeMaterialResource, disposeChildren, disposeObject } from "@/components/workplane/ViewportOverlays";
+import { RENDER_LAYER_HELPERS, sharedOverlayLineMaterial, sharedShapeGeometryCache, sharedEdgesGeometryCache, sharedShapeMaterialCache, type ThreeState, quaternionForShape, shapeCenter, measuredShapesExtent, projectShapeExtent, setObjectRenderLayer, freezeStaticObjectMatrices, trimSharedShapeGeometryCache, releaseSharedShapeGeometry, trimSharedShapeMaterialCache, releaseSharedShapeMaterials, disposeMaterialResource, disposeChildren, disposeObject } from "@/components/workplane/ViewportOverlays";
 
 export const MIN_SHAPE_SIZE = 0.01;
 export const RENDER_LAYER_MODIFIERS = 3;
@@ -1977,7 +1977,7 @@ export function selectionFrameForShapes(
   const height = Math.max(MIN_SHAPE_SIZE, localMax.y - localMin.y);
   const depth = Math.max(MIN_SHAPE_SIZE, localMax.z - localMin.z);
 
-  return {
+  const frame: SelectionFrame = {
     ids: selected.map((shape) => shape.id),
     center,
     quaternion,
@@ -1992,6 +1992,12 @@ export function selectionFrameForShapes(
     singleShape,
     ...(lying ? { lying: lying.dimensions } : {}),
   };
+  // The height over the workplane is the bodies' own, not a turned box's corner (liftGeometryForFrame).
+  rememberFrameReach(frame, (axis) => {
+    const { min, max } = measuredShapesExtent(selected, axis, axis, axis, new THREE.Vector3());
+    return { low: min.x, high: max.x };
+  });
+  return frame;
 }
 
 export function refreshFrozenObjectMatrix(object: THREE.Object3D) {
