@@ -160,6 +160,11 @@ describe("the surface texture card in a shape's settings", () => {
     const { panel } = mount(cylinder);
     choosePattern(panel, "Bumps");
     expect(selectWith(panel, "dome")?.value).toBe("dome");
+    // Knurling after them is pointed again, not rounded scales (issue #3019).
+    choosePattern(panel, "Knurling");
+    act(() => button(panel, "More")!.click());
+    expect(selectWith(panel, "dome")?.value).toBe("pointed");
+    choosePattern(panel, "Bumps");
     choosePattern(panel, "Image");
     const images = selectWith(panel, "topography")!;
     expect(images.options).toHaveLength(16);

@@ -75,21 +75,27 @@ describe("the pattern as a part of its own", () => {
   }, 60_000);
 
   it("raised (knurling), is what stands out of the box: closed, and box plus part is the textured box", () => {
-    const result = applySurfaceTexture(input, { ...KNURL, patternPart: true });
-    expect(result.part).not.toBeNull();
-    const part = result.part!;
-    expectClosedManifold(part);
-    const textured = volume(surfaceTexturePositions(result));
-    const pattern = volume(surfaceTexturePositions(part));
-    expect(pattern).toBeGreaterThan(500);
-    // Within 0.02 % of the part's own volume: where the texture tidies short edges at the box's edges, and the thin
-    // webs that join two pieces touching along a knurl's valley.
-    expect(Math.abs(plain + pattern - textured)).toBeLessThan(2e-4 * pattern);
-    // Outside the box, but for those webs (0.01 mm into it).
-    for (let i = 0; i < part.vertices.length; i += 3) {
-      const [x, y, z] = [part.vertices[i], part.vertices[i + 1], part.vertices[i + 2]];
-      const inside = Math.min(20 - Math.abs(x), 15 - Math.abs(z), y, 25 - y);
-      expect(inside).toBeLessThan(0.0101);
+    // The diamonds, and the crossing lines a design saved before has raised (issue #3019).
+    for (const knurlLines of [false, true]) {
+      const result = applySurfaceTexture(input, { ...KNURL, knurlLines, patternPart: true });
+      expect(result.part).not.toBeNull();
+      const part = result.part!;
+      expectClosedManifold(part);
+      const textured = volume(surfaceTexturePositions(result));
+      const pattern = volume(surfaceTexturePositions(part));
+      expect(pattern).toBeGreaterThan(500);
+      // The lines within 0.02 % of the part's own volume: where the texture tidies short edges at the box's edges, and the
+      // thin webs that join two pieces touching along a knurl's valley. The diamonds touch along every valley, and their
+      // webs, 0.01 mm deep there and nothing at the diamonds' middles, lie under all four sides: less than half that deep
+      // over 2 x (40 + 30) x 25 mm.
+      const more = plain + pattern - textured;
+      expect(Math.abs(more)).toBeLessThan(knurlLines ? 2e-4 * pattern : 0.005 * 3500);
+      // Outside the box, but for those webs (0.01 mm into it).
+      for (let i = 0; i < part.vertices.length; i += 3) {
+        const [x, y, z] = [part.vertices[i], part.vertices[i + 1], part.vertices[i + 2]];
+        const inside = Math.min(20 - Math.abs(x), 15 - Math.abs(z), y, 25 - y);
+        expect(inside).toBeLessThan(0.0101);
+      }
     }
   }, 60_000);
 

@@ -448,6 +448,12 @@ export type SurfaceTextureSettings = {
   capStyle: SurfaceTextureCapStyle;
   capEdge: SurfaceTextureCapEdge;
   direction: SurfaceTextureDirection;
+  /**
+   * Knurling out of the body or centred, as it was made up to 1.212: the crossing lines raised, the diamonds sunk
+   * between them. No choice of its own: only a body textured then carries it, when it is laid on again by itself (see
+   * surfaceTextureAsMade); changing the texture drops it (see surfaceTextureToChange).
+   */
+  knurlLines: boolean;
   projection: SurfaceTextureProjection;
   axis: SurfaceTextureAxis;
   /** Faces pointing down within this many degrees stay smooth (0 = the bottom gets the pattern too). */
@@ -650,6 +656,7 @@ export const SURFACE_TEXTURE_DEFAULTS: Readonly<SurfaceTextureSettings> = Object
   capStyle: "auto",
   capEdge: "auto",
   direction: "inward",
+  knurlLines: false,
   projection: "auto",
   axis: "z",
   bottomFree: 30,
@@ -1047,6 +1054,19 @@ export const SURFACE_TEXTURE_STARTERS: Partial<Record<SurfaceTexturePattern, Par
   wood: { depth: 0.8, topFree: 0, bottomFree: 0, keepEdges: false },
   image: { depth: 0.6 },
 };
+
+/**
+ * The settings of a body already textured, for laying the same texture on it again unasked (its box hollowed anew, its lid
+ * made again): a design saved before knurling out of the body raised its diamonds (issue #3019) keeps the look it has.
+ */
+export function surfaceTextureAsMade(stored: SurfaceTextureSettings): SurfaceTextureSettings {
+  return (stored as Partial<SurfaceTextureSettings>).knurlLines === undefined ? { ...stored, knurlLines: true } : stored;
+}
+
+/** The settings of a body already textured, for changing its texture or taking it to another body: as a new one is made. */
+export function surfaceTextureToChange(stored: unknown): SurfaceTextureSettings {
+  return normalizeSurfaceTexture({ ...(stored && typeof stored === "object" ? stored : {}), knurlLines: false });
+}
 
 /** A fitting tile width for an image, mm (one's own: 40). */
 export function surfaceTextureImageTile(image: SurfaceTextureImage) {
@@ -2920,8 +2940,12 @@ function patternValue(u: number, v: number, s: SurfaceTextureSettings, layout: S
   switch (s.pattern) {
     case "grooves":
       return stripe(u, v, layout.angle, layout.period, s);
-    case "knurl":
-      return Math.max(stripe(u, v, layout.angle, layout.period, s), stripe(u, v, -layout.angle, layout.period, s));
+    case "knurl": {
+      // The diamonds stand and the lines between them lie low, whichever way it goes: cut in, the lines are what is cut;
+      // out of the body or centred, the diamonds are what is raised (issue #3019: the lines were, a knurl turned inside out).
+      const lines = Math.max(stripe(u, v, layout.angle, layout.period, s), stripe(u, v, -layout.angle, layout.period, s));
+      return s.direction === "inward" || s.knurlLines ? lines : 1 - lines;
+    }
     case "honeycomb":
       return surfaceFalloff(hexCell(u, v, layout.cell).edge / ((layout.cell / 2) * s.width), s.profile);
     case "bumps": {
@@ -7297,6 +7321,11 @@ function edgeRounding(layout: SurfaceTextureLayout, s: SurfaceTextureSettings, k
 
 /** At most this many triangles in a leaf of the tree rays across a body go through (see bodyAcross). */
 const ACROSS_LEAF = 8;
+/**
+ * A wall facing the axis is an inner one all over once the body stands across from this share of it (see innerWallFaces):
+ * a tube open by a slot of up to about 140 degrees still is, half a tube is not.
+ */
+const INNER_WALL_SHARE = 1 / 3;
 /** Minimum wall thickness, mm, that an inward texture or sunk text should leave behind (see stats.tooDeep). */
 const SURFACE_MIN_WALL = 0.4;
 /** At most this many inward-moved points are sampled against the body's inner surface when checking wall thickness. */
@@ -7521,6 +7550,82 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       known[t] = Math.hypot(n[i1], n[i2]) > 1e-12 && innerWall(at(0), at(1), at(2), n[i1], n[i2], i1, i2) ? 1 : 2;
     }
     return known[t] === 1;
+  };
+  const innerFaces = new Map<string, Uint8Array>();
+  /**
+   * Per input triangle whether it lies on an inner wall: it faces the axis, and the body stands across from it - or from
+   * enough of the wall it belongs to (INNER_WALL_SHARE). Asked triangle by triangle, a hollow cylinder's wall across from
+   * a hole in its side looked out through the hole and took the outside's pattern there (issue #3020). A wall is what
+   * hangs together over shared edges and faces the axis; a wedge's slope sees nothing across anywhere.
+   */
+  const innerWallFaces = (ax: number, center: readonly number[]) => {
+    const key = `${ax}:${center[0]}:${center[1]}`;
+    let inner = innerFaces.get(key);
+    if (inner) return inner;
+    const v = base.vertices, I = base.indices;
+    const count = I.length / 3;
+    const [i1, i2] = acrossAxes(SURFACE_TEXTURE_AXES[ax]);
+    inner = new Uint8Array(count);
+    const area = new Float64Array(count);
+    // Facing the axis and seeing nothing across: 1 while its wall is not known yet.
+    const open = new Uint8Array(count);
+    let anyOpen = false;
+    for (let t = 0; t < count; t += 1) {
+      const n = faceCross(v, I[t * 3], I[t * 3 + 1], I[t * 3 + 2]);
+      const l = Math.hypot(n[0], n[1], n[2]);
+      if (l === 0 || Math.hypot(n[i1], n[i2]) < 0.5 * l) continue;
+      const c1 = (v[I[t * 3] * 3 + i1] + v[I[t * 3 + 1] * 3 + i1] + v[I[t * 3 + 2] * 3 + i1]) / 3 - center[0];
+      const c2 = (v[I[t * 3] * 3 + i2] + v[I[t * 3 + 1] * 3 + i2] + v[I[t * 3 + 2] * 3 + i2]) / 3 - center[1];
+      const r = Math.hypot(c1, c2);
+      if (!(r > 1e-9) || (n[i1] * c1 + n[i2] * c2) / (r * l) >= -0.3) continue;
+      area[t] = l / 2;
+      if (faceAcross(t, ax)) inner[t] = 1;
+      else {
+        open[t] = 1;
+        anyOpen = true;
+      }
+    }
+    if (anyOpen) {
+      // The triangles facing the axis along each edge between two points.
+      const points = v.length / 3;
+      const along = new Map<number, number[]>();
+      const edge = (t: number, k: number) => {
+        const a = I[t * 3 + k], b = I[t * 3 + ((k + 1) % 3)];
+        return a < b ? a * points + b : b * points + a;
+      };
+      for (let t = 0; t < count; t += 1) {
+        if (!area[t]) continue;
+        for (let k = 0; k < 3; k += 1) {
+          const at = edge(t, k);
+          const known = along.get(at);
+          if (known) known.push(t);
+          else along.set(at, [t]);
+        }
+      }
+      const seen = new Uint8Array(count);
+      for (let from = 0; from < count; from += 1) {
+        if (!open[from] || seen[from]) continue;
+        const wall = [from];
+        seen[from] = 1;
+        let whole = 0, across = 0;
+        for (let at = 0; at < wall.length; at += 1) {
+          const t = wall[at];
+          whole += area[t];
+          if (!open[t]) across += area[t];
+          for (let k = 0; k < 3; k += 1) {
+            for (const next of along.get(edge(t, k))!) {
+              if (seen[next]) continue;
+              seen[next] = 1;
+              wall.push(next);
+            }
+          }
+        }
+        if (across >= INNER_WALL_SHARE * whole) for (const t of wall) inner[t] = 1;
+      }
+    }
+    if (innerFaces.size > 8) innerFaces.clear();
+    innerFaces.set(key, inner);
+    return inner;
   };
   let cache: RefinedState | null = null;
   let chosenCache: { key: string; chosen: Uint8Array | null } | null = null;
@@ -8205,6 +8310,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     const faces = new Uint8Array(I.length / 3);
     const chosen = chosenFaces(s);
     const except = exceptedFaces(s);
+    const inner = !chosen && (!s.outside || !s.inside) ? innerWallFaces(AXIS_INDEX[s.axis], layout.center) : null;
     for (let t = 0; t < I.length; t += 3) {
       const [x, y, z] = faceCross(v, I[t], I[t + 1], I[t + 2]);
       const l = Math.hypot(x, y, z);
@@ -8220,8 +8326,8 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
         const cx = (v[I[t] * 3 + i1] + v[I[t + 1] * 3 + i1] + v[I[t + 2] * 3 + i1]) / 3 - layout.center[0];
         const cy = (v[I[t] * 3 + i2] + v[I[t + 1] * 3 + i2] + v[I[t + 2] * 3 + i2]) / 3 - layout.center[1];
         const rl = Math.hypot(cx, cy);
-        // Facing the axis, with the body across (see bodyAcross): a wedge's slope past the middle faces it too.
-        const isInside = rl > 1e-9 && (fn[i1] * cx + fn[i2] * cy) / rl < -0.3 && faceAcross(t / 3, AXIS_INDEX[s.axis]);
+        // Facing the axis, with the body across (see innerWallFaces): a wedge's slope past the middle faces it too.
+        const isInside = inner![t / 3] === 1;
         // A pit in a floor (a Gridfinity socket in a hollowed box) has walls that face away from the axis, or along the way round
         // it for the ridge between two pits, but the body lies beyond them: they belong to the inside too. An outer wall has
         // nothing beyond it. Faces leaning outward look outward along the radius; the others along their own normal.
@@ -9203,8 +9309,8 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       // by the bottom, only by a sharp edge between two sides there (see bedRimPoints).
       const bed = fromBed ? bedRimPoints(mesh, s, layout) : null;
       const keptAt = (i: number) => (bed && bed[i] ? bed[i] === 2 && keepsEdges && !(wrapped && wrapped[i]) : kept(i));
-      // Whether the body stands across from a point on a wall facing the axis (see bodyAcross): as its input triangles say
-      // where they agree (a cup's inner wall), else seen from the point itself (where a wall across ends).
+      // Whether a point facing the axis lies on an inner wall (see innerWallFaces): as its input triangles facing the axis
+      // say where they agree (a cup's inner wall), else seen from the point itself (where a wall across ends).
       let ofPoint: { start: Uint32Array; faces: Uint32Array } | null = null;
       const acrossPoint = (i: number, h1: number, h2: number) => {
         if (!ofPoint) {
@@ -9217,13 +9323,15 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
           for (let k = 0; k < I.length; k += 1) faces[fill[I[k]]++] = mesh.parents[Math.floor(k / 3)];
           ofPoint = { start, faces };
         }
-        const ax = AXIS_INDEX[s.axis];
+        const inner = innerWallFaces(AXIS_INDEX[s.axis], layout.center);
         let seen = 0;
         for (let k = ofPoint.start[i]; k < ofPoint.start[i + 1]; k += 1) {
           const t = ofPoint.faces[k];
           const fn = faceCross(base.vertices, base.indices[t * 3], base.indices[t * 3 + 1], base.indices[t * 3 + 2]);
           if (Math.hypot(fn[i1], fn[i2]) < 0.5 * Math.hypot(fn[0], fn[1], fn[2])) continue;
-          seen |= faceAcross(t, ax) ? 1 : 2;
+          // The sides of a hole in the wall look past the axis: the wall says where the point lies.
+          if (!inner[t] && fn[i1] * (v[i * 3 + i1] - layout.center[0]) + fn[i2] * (v[i * 3 + i2] - layout.center[1]) >= -0.3 * Math.hypot(fn[0], fn[1], fn[2]) * Math.hypot(v[i * 3 + i1] - layout.center[0], v[i * 3 + i2] - layout.center[1])) continue;
+          seen |= inner[t] ? 1 : 2;
           if (seen === 3) break;
         }
         return seen === 1 ? true : seen === 2 ? false : innerWall(v[i * 3], v[i * 3 + 1], v[i * 3 + 2], h1, h2, i1, i2);

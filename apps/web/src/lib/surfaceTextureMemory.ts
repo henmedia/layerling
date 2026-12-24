@@ -1,5 +1,5 @@
 import { isLetterPressed } from "@/lib/keyPressed";
-import { normalizeSurfaceTexture, SURFACE_TEXTURE_PATTERNS, type SurfaceTextureSettings } from "@/lib/surfaceTexture";
+import { normalizeSurfaceTexture, surfaceTextureToChange, SURFACE_TEXTURE_PATTERNS, type SurfaceTextureSettings } from "@/lib/surfaceTexture";
 import {
   SURFACE_TEXTURE_DEFAULT_EVENT,
   SURFACE_TEXTURE_DEFAULT_STORAGE_KEY,
@@ -27,7 +27,7 @@ export function onSurfaceTextureRemembered(listener: () => void): () => void {
  * masks, computed glyph outlines (always rebuilt on apply) and a custom height image when the pattern does not use it.
  */
 export function portableSurfaceTexture(settings: Partial<SurfaceTextureSettings>, keepUnusedImage = false): SurfaceTextureSettings {
-  const normalized = normalizeSurfaceTexture({
+  const normalized = surfaceTextureToChange({
     ...settings,
     faces: [],
     exceptFaces: [],
@@ -83,7 +83,7 @@ export function pastedSurfaceTexture(current: SurfaceTextureSettings, copied: Su
  */
 export function surfaceTexturePasteLayers(body: { surfaceTexture?: SurfaceTextureSettings; surfaceTextureLayers?: SurfaceTextureSettings[] }, copied: SurfaceTextureSettings): SurfaceTextureSettings[] {
   if (!body.surfaceTexture) return [normalizeSurfaceTexture({ ...copied, faces: [], exceptFaces: [], region: null, exceptRegions: [], masks: [] })];
-  return [pastedSurfaceTexture(normalizeSurfaceTexture(body.surfaceTexture), copied), ...(body.surfaceTextureLayers ?? []).map((layer) => normalizeSurfaceTexture(layer))];
+  return [pastedSurfaceTexture(normalizeSurfaceTexture(body.surfaceTexture), copied), ...(body.surfaceTextureLayers ?? []).map(surfaceTextureToChange)];
 }
 
 /**
