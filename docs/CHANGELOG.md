@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **A damaged program file no longer keeps every design shut (Issue #3036, dizzystreak):** The copy for working offline took every file as it arrived, and a new version took it over from the one before. A file damaged on the way therefore stopped every design from opening, with "Loading chunk ... failed", also after a restart and after an update. Each file is now checked against its checksum, and a damaged one is fetched again. If one turns out damaged while you work, layerling replaces it by itself. The designs were never affected. The FAQ has an answer on the message.
+
 - Hollow: an imported round body with a rounded rim is hollowed in about a second instead of up to two minutes, and its walls come out as thick as set. Hollow: an imported cone that is open at the bottom gets walls of the thickness set; they came out too thick before.
 
 - Edge tool: the round rims of a cone from a STEP file, or of a hole countersunk in one, take a chamfer; before, every size was refused.

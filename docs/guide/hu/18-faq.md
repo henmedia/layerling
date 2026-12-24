@@ -260,6 +260,12 @@ Először várj. A vágásokat, csoportokat és élmunkákat a háttérben szám
 
 Bővebben: [Ha a layerling lassúnak tűnik](chapter:view-and-workplane#ha-a-layerling-lassunak-tunik)
 
+### A layerling szerint egy részét nem sikerült betölteni. Mit tegyek?
+
+A program egyik fájlja nem érkezett meg, vagy a számítógépeden lévő másolata sérült. A tárolt terveidet ez nem érinti. Internetkapcsolat mellett menj vissza a kezdőlapra, és nyisd meg újra a tervet: a sérült fájlt a layerling ilyenkor magától letölti a szerverről. Ha az üzenet megmarad, zárd be teljesen a layerlinget, és indítsd el újra néhány perc múlva. Ne töröld emiatt a böngésző adatait: azzal a terveid is törlődnének.
+
+Bővebben: [Frissítések](chapter:offline-and-install#frissitesek)
+
 ### A 3D nézet üres marad, vagy egy üzenet szerint nem tudott elindulni. Mit tegyek?
 
 A böngésző nem tudta elindítani a WebGL-t, amely a 3D nézetet rajzolja. Az ok a böngészőben vagy a videokártya illesztőprogramjában van, nem a tervedben, és a tárolt terveid nem törlődnek. Zárd be a többi 3D tartalmú lapot, és indítsd újra a böngészőt, kapcsold be a hardveres gyorsítást, engedélyezd a WebGL-t, ha egy adatvédelmi beállítás vagy bővítmény blokkolja, és frissítsd a böngészőt és a videokártya illesztőprogramját. Gyors próba egy másik böngésző.

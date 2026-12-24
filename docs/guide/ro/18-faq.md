@@ -260,6 +260,12 @@ Așteaptă mai întâi. Tăierile, grupurile și lucrul cu muchiile se calculeaz
 
 Mai mult: [Când layerling pare lent](chapter:view-and-workplane#when-layerling-feels-slow)
 
+### layerling spune că o parte din el nu a putut fi încărcată. Ce fac?
+
+Un fișier al programului nu a ajuns sau copia lui de pe calculatorul tău este deteriorată. Proiectele tale stocate nu sunt afectate. Cu o conexiune la internet, întoarce-te la pagina de start și deschide din nou proiectul: layerling aduce atunci singur fișierul deteriorat de pe server. Dacă mesajul rămâne, închide complet layerling și pornește-l din nou după câteva minute. Nu șterge datele browserului pentru asta: s-ar șterge și proiectele tale.
+
+Mai mult: [Actualizări](chapter:offline-and-install#updates)
+
 ### Vederea 3D rămâne goală sau un mesaj spune că nu a putut porni. Ce fac?
 
 Browserul nu a putut porni WebGL, care desenează vederea 3D. Cauza se află în browser sau în driverul plăcii video, nu în proiectul tău, iar proiectele tale stocate nu sunt șterse. Închide alte file cu conținut 3D și repornește browserul, activează accelerarea hardware, permite WebGL dacă o setare de confidențialitate sau o extensie îl blochează și actualizează browserul și driverul plăcii video. Alt browser este un test rapid.

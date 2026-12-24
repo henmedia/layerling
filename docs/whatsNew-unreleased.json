@@ -193,5 +193,25 @@
     "guide": {
       "chapter": "start"
     }
+  },
+  {
+    "title": {
+      "en": "A damaged program file repairs itself",
+      "de": "Eine beschädigte Programmdatei repariert sich selbst",
+      "da": "En beskadiget programfil reparerer sig selv"
+    },
+    "body": {
+      "en": "If a file of the program was damaged on its way to your computer, no design opened any more, even after a restart. layerling now checks every file it keeps for working offline and gets a damaged one again from the server. Your designs were not affected.",
+      "de": "War eine Datei des Programms auf dem Weg zu deinem Computer beschädigt worden, ließ sich kein Entwurf mehr öffnen, auch nicht nach einem Neustart. layerling prüft jetzt jede Datei, die es für die Arbeit ohne Internet ablegt, und holt eine beschädigte neu vom Server. Deine Entwürfe waren davon nicht betroffen.",
+      "da": "Hvis en af programmets filer blev beskadiget på vej til din computer, kunne intet design åbnes mere, heller ikke efter en genstart. layerling kontrollerer nu hver fil, det gemmer til arbejde uden internet, og henter en beskadiget igen fra serveren. Dine designs var ikke berørt."
+    },
+    "topic": {
+      "en": "Start page",
+      "de": "Startseite",
+      "da": "Startside"
+    },
+    "guide": {
+      "chapter": "faq"
+    }
   }
 ]
