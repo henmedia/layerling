@@ -167,7 +167,7 @@ import { orbitViewBy, panViewBy } from "@/lib/viewArrowKeys";
 import { useViewportKeyboardHooks } from "@/components/workplane/viewportKeyboard";
 import { pasteWorkplaneAt, useViewportDoubleClick, viewCentreAt } from "@/components/workplane/useViewportDoubleClick";
 import { aimPickRay, firstShapeHit, intersectShapeLayer, moveSnapWalls, paintLassoInView, pickImagePoint, pickLayFlatFace, pickMateFace, pickPaintFace, pickFaceCentre, pickRotationPivot, pickShapeAt, pointerRayFor, shapesUnderPointer, rayPointOnRotationPlane, RENDER_LAYER_SHAPES, splitAxisParameter, splitPlanePointUnder, usePickOnlyPointer, WALL_RAYS_ACROSS, WALL_RAYS_UP, wallRaySkip, wallSnapForSelection, worldTrianglePositions, type LayFlatPick, type PickOnlySelection } from "@/components/workplane/viewportPicking";
-import { RENDER_LAYER_HELPERS, setObjectRenderLayer, activeClippingPlanes, hasActiveClipping, pointCutAway, type PointCardOffset, type ThreeState, type MoveDimensionSession, type NoteOverlayState, type TapePoint, type TapeAttachment, type TapeEdgeAttachment, type TapeModel, type TapeOverlayState, type TapeCandidate, type DragItem, quaternionForShape, projectPolylineToScreenRuns, projectSegmentToScreen, projectToScreen, projectToScreenInFront, viewScreenSize, syncMoveDimensionWorldLines, tapeShapeDimensions, tapePointWorld, tapeEdgeWorldPoints, tapeSegmentWorldPoints, tapeLengthMoverOf, tapeLengthRefusalText, syncTapeOverlay, tapeSegmentLengths, syncNoteOverlay, NoteOverlay, syncUnselectedPivotsOverlay, UnselectedPivotsOverlay, type UnselectedPivotsOverlayState, TapeOverlay, type RulerDimensionOverlayItem, type RulerDimensionOverlayState, syncRulerDimensionOverlay, RulerDimensionOverlay, type CornerRulerInstance, type CornerRulerOverlayState, syncCornerRulerToolOverlay, CornerRulerToolOverlay, syncOriginDimensionWorldLines, shapeCenter, shapeLocalExtents, projectShapeExtent, measuredShapesExtent, type OriginDimensionFrame, formatMeasure, findShapeObject, releaseSharedShapeMaterials, trimSharedShapeMaterialCache, disposeChildren, disposeObject } from "@/components/workplane/ViewportOverlays";
+import { RENDER_LAYER_HELPERS, setObjectRenderLayer, activeClippingPlanes, hasActiveClipping, pointCutAway, type PointCardOffset, type ThreeState, type MoveDimensionSession, type NoteOverlayState, type TapePoint, type TapeAttachment, type TapeEdgeAttachment, type TapeModel, type TapeOverlayState, type TapeCandidate, type DragItem, quaternionForShape, projectPolylineToScreenRuns, projectSegmentToScreen, projectToScreen, projectToScreenInFront, viewScreenSize, syncMoveDimensionWorldLines, tapeShapeDimensions, tapePointWorld, tapeEdgeWorldPoints, tapeSegmentWorldPoints, tapeLengthMoverOf, tapeLengthRefusalText, syncTapeOverlay, tapeSegmentLengths, syncNoteOverlay, NoteOverlay, syncUnselectedPivotsOverlay, UnselectedPivotsOverlay, type UnselectedPivotsOverlayState, TapeOverlay, type RulerDimensionOverlayItem, type RulerDimensionOverlayState, syncRulerDimensionOverlay, RulerDimensionOverlay, type CornerRulerInstance, type CornerRulerOverlayState, syncCornerRulerToolOverlay, CornerRulerToolOverlay, syncOriginDimensionWorldLines, shapeCenter, shapeLocalExtents, projectShapeExtent, measuredRulerMatch, measuredShapesExtent, type OriginDimensionFrame, formatMeasure, findShapeObject, releaseSharedShapeMaterials, trimSharedShapeMaterialCache, disposeChildren, disposeObject } from "@/components/workplane/ViewportOverlays";
 import { MIN_SHAPE_SIZE, RENDER_LAYER_PREVIEWS, overhangUniforms, setEdgeLineStyle, setStrongHoles, setFlushFaces, syncFlushHatchOverlay, setTextureLookShape, setRulerInchScale, MODIFIER_EDGE_DEPTH_PULL, clamp, selectionFrameForShapes, refreshFrozenObjectMatrix, updateShapeObjectTransform, applySectionClipping, rebuildShapes, setShapeColorPreview, syncSectionCapColorPreview, withColorPreviewSuspended, rebuildModifierEdges, setModifierEdgeHover, rebuildSelectionHelpers, cadFacePickLayerMesh, syncCadFaceLayer, syncBentTubeSegment, TRANSPARENT_SOLID_OPACITY, createShapeObject, onGroupDisplayReady, tagsShownTurnedNow, suspendTagTurn, turnTagsShown, shownShapes, rulerMarkSizePatch, firstShapeById } from "./workplane/viewportShapeObjects";
 import { movePivotToDepthUnder, WorkspaceSettings, createThreeScene, rebuildWorkplane, showWorkplanePlates, syncWorkplaneHoverPreview, syncShapeWorkplanePreview, updateSectionPlaneHelper, syncSplitPlane, updateSplitPlaneArrowScale, type SplitConnectorMarks, disposeOrbitControls, disposeViewportScene } from "./workplane/viewportScene";
 import { pointInsideOutline } from "@/lib/screenHull";
@@ -8384,7 +8384,7 @@ export function WorkplaneViewport({
     const ruler = shapesRef.current.find((entry) => entry.id === item.rulerId);
     if (!shape || !ruler) return;
     const rulerPose = { x: ruler.x, z: ruler.z, rotation: ruler.rotation, length: shapeWidth(ruler), crossWidth: shapeDepth(ruler) };
-    const match = rulerDimensionMatch(rulerPose, {
+    const match = measuredRulerMatch(rulerDimensionMatch(rulerPose, {
       x: shape.x,
       z: shape.z,
       rotation: shape.rotation,
@@ -8393,7 +8393,7 @@ export function WorkplaneViewport({
       width: shapeWidth(shape),
       height: shape.height,
       depth: shapeDepth(shape),
-    });
+    }), rulerPose, shape);
     if (!match) return;
     capturePointer(event.currentTarget, event.pointerId);
     // Der Ziehpunkt haengt ueber der Arbeitsflaeche - die Ruecknahme muss auf
@@ -8452,10 +8452,10 @@ export function WorkplaneViewport({
       // kaum lesbaren Kopiervorgangs im Millimeterbereich lieber eine
       // eintippbare Distanz anbieten, mit der eigenen Laenge als Vorschlag.
       const shape = shapesRef.current.find((entry) => entry.id === drag.shapeId);
-      const own = shape ? rulerDimensionMatch(rulerPose, {
+      const own = shape ? measuredRulerMatch(rulerDimensionMatch(rulerPose, {
         x: shape.x, z: shape.z, rotation: shape.rotation, rotationX: shape.rotationX, rotationZ: shape.rotationZ,
         width: shapeWidth(shape), height: shape.height, depth: shapeDepth(shape),
-      }) : null;
+      }), rulerPose, shape) : null;
       const suggested = own?.extentAlong ?? 10;
       setRulerDuplicateEditing({
         rulerId: drag.rulerId,

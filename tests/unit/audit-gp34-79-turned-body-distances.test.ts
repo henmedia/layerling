@@ -54,7 +54,7 @@ describe("the distance to a turned round body", () => {
 
   it("is that of the round body at every turn", () => {
     for (let rotation = 0; rotation < 360; rotation += 7.5) {
-      // 96 corners: the flat between two of them stands up to 0.006 mm further in.
+      // Drawn with 100 corners: the flat between two of them stands up to 0.005 mm further in.
       expect(Math.abs(cornerReads([body("post", { rotation })]).x - 30)).toBeLessThan(0.006);
     }
   });
@@ -72,7 +72,7 @@ describe("the distance to a turned round body", () => {
     expect(cornerReads([{ ...first, x: 41.5 }]).x).toBeCloseTo(31.5, 2);
   });
 
-  it("goes by the drawn corners of a tapered, leaning, mirrored body", () => {
+  it("goes by the drawn corners of a leaning, mirrored body", () => {
     const odd = body("odd", { kind: "polygon", sides: 5, width: 24, depth: 18, rotationX: 20, rotation: 35, rotationZ: 10, mirrorX: true, elevation: 3 });
     const corners = meshForShape(odd).vertices;
     const read = cornerReads([odd]);

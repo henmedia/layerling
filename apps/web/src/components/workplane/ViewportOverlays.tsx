@@ -2020,7 +2020,7 @@ export function syncRulerDimensionOverlay(
       const axisAcross = new THREE.Vector3(0, 0, 1).applyQuaternion(quaternionForShape(ruler));
       shapes.forEach((candidate) => {
         if (candidate.id === ruler.id || isNonSolidShape(candidate) || candidate.hidden) return;
-        const match = rulerDimensionMatch(rulerPose, {
+        const match = measuredRulerMatch(rulerDimensionMatch(rulerPose, {
           x: candidate.x,
           y: shapeCenter(candidate).y,
           z: candidate.z,
@@ -2030,7 +2030,7 @@ export function syncRulerDimensionOverlay(
           width: shapeWidth(candidate),
           height: candidate.height,
           depth: shapeDepth(candidate),
-        });
+        }), rulerPose, candidate);
         if (!match) return;
         const acrossSign = match.acrossOffset >= 0 ? 1 : -1;
         const labelAcross = acrossSign * (rulerPose.crossWidth / 2 + 16);
@@ -2415,18 +2415,20 @@ export function syncCornerRulerToolOverlay(
           },
         );
         if (armX && shown.x) {
+          const pose = { x: ruler.corner.x, z: ruler.corner.z, rotation: flatRotation, length: ruler.armLengthX, crossWidth: armWidth };
           const label = cornerRulerNeighborLabel(
             `${ruler.id}:${candidate.id}:x`,
-            { x: ruler.corner.x, z: ruler.corner.z, rotation: flatRotation, length: ruler.armLengthX, crossWidth: armWidth },
-            zAxis, armX, topY, state, accuracy, occlude, surfaces,
+            pose,
+            zAxis, measuredRulerMatch(armX, pose, candidate), topY, state, accuracy, occlude, surfaces,
           );
           if (label) neighborLabels.push(label);
         }
         if (armZ && shown.z) {
+          const pose = { x: ruler.corner.x, z: ruler.corner.z, rotation: flatRotation + 90, length: ruler.armLengthZ, crossWidth: armWidth };
           const label = cornerRulerNeighborLabel(
             `${ruler.id}:${candidate.id}:z`,
-            { x: ruler.corner.x, z: ruler.corner.z, rotation: flatRotation + 90, length: ruler.armLengthZ, crossWidth: armWidth },
-            xAxis, armZ, topY, state, accuracy, occlude, surfaces,
+            pose,
+            xAxis, measuredRulerMatch(armZ, pose, candidate), topY, state, accuracy, occlude, surfaces,
           );
           if (label) neighborLabels.push(label);
         }
@@ -3217,6 +3219,15 @@ export function projectShapesExtent(
 const measuredReaches: Array<{ shape: WorkplaneShape; key: string; min: THREE.Vector3; max: THREE.Vector3 }> = [];
 const MAX_MEASURED_REACHES = 64;
 
+/** Whether each of these axes runs along one of the body's own: turned by quarter turns against them, or not at all. */
+function standsAlongAxes(shape: WorkplaneShape, axes: readonly THREE.Vector3[]) {
+  const back = quaternionForShape(shape).invert();
+  return axes.every((axis) => {
+    const own = axis.clone().applyQuaternion(back);
+    return Math.max(Math.abs(own.x), Math.abs(own.y), Math.abs(own.z)) > 1 - 1e-9;
+  });
+}
+
 /**
  * How far a body reaches, for a distance that is read or typed: projectShapeExtent goes by the box round a body, turned
  * with it, and a post turned 45 degrees about its own axis, as in a ring of copies, read 4 mm too near at 20 mm across.
@@ -3225,12 +3236,7 @@ const MAX_MEASURED_REACHES = 64;
  */
 export function measuredShapeExtent(shape: WorkplaneShape, xAxis: THREE.Vector3, yAxis: THREE.Vector3, zAxis: THREE.Vector3, origin: THREE.Vector3): { min: THREE.Vector3; max: THREE.Vector3 } {
   if (shape.importedMesh?.positions.length || shape.cylinderWrap || isNonSolidShape(shape)) return projectShapeExtent(shape, xAxis, yAxis, zAxis, origin);
-  const back = quaternionForShape(shape).invert();
-  const alongOwnAxis = (axis: THREE.Vector3) => {
-    const own = axis.clone().applyQuaternion(back);
-    return Math.max(Math.abs(own.x), Math.abs(own.y), Math.abs(own.z)) > 1 - 1e-9;
-  };
-  if (alongOwnAxis(xAxis) && alongOwnAxis(yAxis) && alongOwnAxis(zAxis)) return projectShapeExtent(shape, xAxis, yAxis, zAxis, origin);
+  if (standsAlongAxes(shape, [xAxis, yAxis, zAxis])) return projectShapeExtent(shape, xAxis, yAxis, zAxis, origin);
   // A text's mesh changes when its font arrives, a building part's when the kernel does, with no new shape.
   const key = [...xAxis.toArray(), ...yAxis.toArray(), ...zAxis.toArray(), manifoldRevision(), fontChangeCount()].join(":");
   const center = shapeCenter(shape);
@@ -3265,6 +3271,19 @@ export function measuredShapesExtent(shapes: readonly WorkplaneShape[], xAxis: T
     max.max(extent.max);
   });
   return { min, max };
+}
+
+/**
+ * A ruler's match with the length the body really has along it: rulerDimensionMatch adds up the sides of the turned box,
+ * and beside a post of 20 mm turned 45 degrees about its own axis the ruler said 28.28.
+ */
+export function measuredRulerMatch<Match extends RulerDimensionMatch | null>(match: Match, ruler: Pick<RulerPose, "x" | "y" | "z" | "rotation" | "rotationX" | "rotationZ">, shape: WorkplaneShape): Match {
+  if (!match) return match;
+  const turn = quaternionForShape({ rotation: ruler.rotation, rotationX: ruler.rotationX, rotationZ: ruler.rotationZ } as WorkplaneShape);
+  const [along, up, across] = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1)].map((axis) => axis.applyQuaternion(turn));
+  if (standsAlongAxes(shape, [along, up, across])) return match;
+  const { min, max } = measuredShapeExtent(shape, along, up, across, new THREE.Vector3(ruler.x, ruler.y ?? 0, ruler.z));
+  return { ...match, alongOffset: (min.x + max.x) / 2, extentAlong: max.x - min.x };
 }
 
 export type OriginDimensionFrame = {
