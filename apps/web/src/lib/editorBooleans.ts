@@ -1333,9 +1333,12 @@ function manifoldOfMeshData(runtime: ManifoldToplevel, data: MeshData) {
 
 /** How much of its volume (part of the whole) a mesh may lose on its way into the kernel: rounding stays far below it. */
 const READ_VOLUME_LOSS = 1e-4;
+/** Telling the bodies of a mesh apart takes half a second and 200 MB at this many triangles, six seconds and 900 MB at a million. */
+const MAX_SHELL_FACES = 250_000;
 
 /** The solid of a mesh whose bodies touch along an edge, when the kernel lost volume pairing the faces there; or `solid` as it was. */
 function withTouchingShellsWhole(runtime: ManifoldToplevel, data: MeshData, solid: ManifoldSolid): ManifoldSolid {
+  if (data.faces.length > MAX_SHELL_FACES) return solid;
   const drawn = drawnMeshVolume(data);
   const lost = Math.abs(solid.volume() - drawn);
   if (!(lost > Math.max(0.05, Math.abs(drawn) * READ_VOLUME_LOSS))) return solid;
