@@ -19697,7 +19697,7 @@ export function LayerlingEditor({
    * hidden, solid or hole, its own colour and its pivot (#807). Adding to or taking from it in the list does the same (#1338).
    * It also keeps what it does with its parts when it is resized (Discussion #526).
    */
-  const rebuildGroupFromParts = useCallback(async (original: WorkplaneShape, parts: WorkplaneShape[], painted?: readonly string[]): Promise<{ group: WorkplaneShape; mergeWarning: string } | { group: null; failure: string }> => {
+  const rebuildGroupFromParts = useCallback(async (original: WorkplaneShape, parts: WorkplaneShape[], paintedInside?: readonly string[]): Promise<{ group: WorkplaneShape; mergeWarning: string } | { group: null; failure: string }> => {
     const operation = original.groupOperation === "intersection" || original.groupOperation === "hull" || original.groupOperation === "bundle" || original.groupOperation === "loft" ? original.groupOperation : "group";
     let result: { group: WorkplaneShape | null; failureNotice?: string; mergeWarning?: string };
     try {
@@ -19739,7 +19739,7 @@ export function LayerlingEditor({
       // Multicolor switched on or off stays so after Done; a group cut into one body lost it and turned one colour (#1323).
       // One that never had the choice stays so: the cut now sets it on its own for a body of several colours (Discussion #2604).
       // A part painted since switches it on, or its colours were gone after Done.
-      multicolor: multicolorOfRebuiltGroup(original, parts, painted),
+      multicolor: multicolorOfRebuiltGroup(original, parts, paintedInside),
       // A name tag, icon tag, QR code, SBC board or fan stays one, with its card (Discussion #1692).
       ...groupMarksOf(original),
       // A lid with its labels, an insert, a mold part, a rib keep their link, the finish its look (Antigravity round 29).
@@ -26350,7 +26350,7 @@ export function LayerlingEditor({
           [simplified.id],
           t("status.mcpSimplified"),
         );
-        return { object: committedSummary(simplified), trianglesBefore: source.triangleCount, trianglesAfter: result.triangleCount, keepEdges, ...(simplifiedWithoutItsPaint(target, simplified) ? { paintRemoved: true } : {}) };
+        return { object: committedSummary(simplified), trianglesBefore: source.triangleCount, trianglesAfter: simplified.importedMesh?.triangleCount ?? result.triangleCount, keepEdges, ...(simplifiedWithoutItsPaint(target, simplified) ? { paintRemoved: true } : {}) };
       }
 
       if (command.action === "make_exact") {

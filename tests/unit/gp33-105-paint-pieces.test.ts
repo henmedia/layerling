@@ -185,17 +185,25 @@ describe("package 105: loose parts and a coarser mesh", () => {
     expect(simple.paint).toHaveLength(1);
     expect(simple.paint![0].faceCount).toBe(simple.importedMesh!.triangleCount);
     expect(red(simple)).toBeCloseTo(400, 1);
-    // A patch in the middle of a side that is two triangles now: no paint instead of a red side.
+    // A patch in the middle of a side that is two triangles now: the side is divided round it.
     const patch = painted(cells(10), (tri) => middle(tri)[1] > 9.99 && Math.hypot(middle(tri)[0], middle(tri)[2]) < 5);
-    const bare = simplifiedMeshShape(patch, cells(1).flat(2))!;
+    const divided = simplifiedMeshShape(patch, cells(1).flat(2))!;
+    expect(red(divided)).toBeCloseTo(red(patch), 1);
+    expect(total(divided)).toBeCloseTo(1600, 1);
+    expect(closed(divided)).toBe(true);
+    expect(divided.importedMesh!.triangleCount).toBeLessThan(200);
+    expect(divided.paint![0].faceCount).toBe(divided.importedMesh!.triangleCount);
+    // An open mesh is not divided: no paint instead of a red side.
+    const open = painted(cells(10).filter((tri) => middle(tri)[1] > 0.01), (tri) => middle(tri)[1] > 9.99 && Math.hypot(middle(tri)[0], middle(tri)[2]) < 5);
+    const bare = simplifiedMeshShape(open, cells(1).filter((tri) => middle(tri)[1] > 0.01).flat(2))!;
     expect(bare.paint).toBeUndefined();
     // Then the message says so; not where paint stays, and not for a body that had none.
-    expect(simplifiedWithoutItsPaint(patch, bare)).toBe(true);
+    expect(simplifiedWithoutItsPaint(open, bare)).toBe(true);
     expect(simplifiedWithoutItsPaint(body, simple)).toBe(false);
-    expect(simplifiedWithoutItsPaint({ ...patch, paint: undefined }, bare)).toBe(false);
+    expect(simplifiedWithoutItsPaint({ ...open, paint: undefined }, bare)).toBe(false);
   });
 
-  it("Simplify checks each patch by itself: a small one it would tear takes the colour round it, a large one stays", async () => {
+  it("Simplify checks each patch by itself: a small one on a flat side stays whole beside a large one", async () => {
     const YELLOW = "#FACC15";
     const stroke = (mode: string, point: V, normal: V, color: string) => ({ mode, size: [40, 40, 40], point, normal, angle: 30, diameter: 9, color });
     // As it comes back from a 3MF: a box with a yellow top and red circles on a side and on the top, cut into its mesh.
@@ -211,21 +219,21 @@ describe("package 105: loose parts and a coarser mesh", () => {
     for (const share of [0.8, 0.5, 0.2]) {
       const simple = await simplifyTrianglePositions(positions, kinds.length * share, { keepEdges: true });
       const result = areas(simplifiedMeshShape(body, simple.positions)!);
-      // Each circle whole or gone, and the top all yellow or with its circle.
-      const left = result[RED.toUpperCase()] ?? 0;
       const circle = red(body) / 2;
-      expect(Math.min(...[0, 1, 2].map((count) => Math.abs(left - count * circle)))).toBeLessThan(circle * 0.1);
-      expect(result[YELLOW]).toBeGreaterThan(1600 - circle * 1.1);
-      expect(result[GREEN]).toBeGreaterThan(8000 - circle * 1.1);
+      expect(Math.abs(result[RED.toUpperCase()] - 2 * circle)).toBeLessThan(circle * 0.1);
+      expect(Math.abs(result[YELLOW] - (1600 - circle))).toBeLessThan(circle * 0.1);
+      expect(Math.abs(result[GREEN] - (8000 - circle))).toBeLessThan(circle * 0.1);
     }
   });
 
-  it("Simplify keeps a small patch whose edges the new mesh still has, beside one it has none for", () => {
+  it("Simplify drops only the patch that cannot be laid on, where the mesh is not divided", () => {
     const small = (tri: V[]) => { const [x, y, z] = middle(tri); return y > 9.99 && x > 0 && z > 0; };
     const torn = (tri: V[]) => { const [x, y, z] = middle(tri); return y < 0.01 && Math.hypot(x, z) < 4; };
-    const body = painted(cells(20), (tri) => small(tri) || torn(tri));
+    // Open at the front, so the kernel cannot divide it.
+    const open = (tris: V[][]) => tris.filter((tri) => middle(tri)[2] < 9.99);
+    const body = painted(open(cells(20)), (tri) => small(tri) || torn(tri));
     expect(red(body)).toBeGreaterThan(130);
-    expect(red(simplifiedMeshShape(body, cells(2).flat(2))!)).toBeCloseTo(100, 1);
+    expect(red(simplifiedMeshShape(body, open(cells(2)).flat(2))!)).toBeCloseTo(100, 1);
   });
 
   it("Simplify keeps strokes made in layerling and does not bring paint to light that a group did not show", () => {

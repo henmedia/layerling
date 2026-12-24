@@ -143,7 +143,7 @@ describe("package 105: a part painted in an opened group shows its colours after
     const editor = readFileSync(path.join(process.cwd(), "apps/web/src/components/LayerlingEditor.tsx"), "utf8");
     const body = (start: string, length: number) => editor.slice(editor.indexOf(start), editor.indexOf(start) + length);
     expect(body("const commitShapes = useCallback(", 3000)).toContain("const updatedLevels = levelsWithNewPaint(");
-    expect(body("const rebuildGroupFromParts = useCallback", 6000)).toContain("multicolor: multicolorOfRebuiltGroup(original, parts, painted),");
+    expect(body("const rebuildGroupFromParts = useCallback", 6000)).toContain("multicolor: multicolorOfRebuiltGroup(original, parts, paintedInside),");
     const finish = body("const finishOpenGroup = useCallback", 7000);
     expect(finish).toContain("parts, session.painted ?? []);");
     expect(finish).toContain("withPaintedColors(level, session.painted)");

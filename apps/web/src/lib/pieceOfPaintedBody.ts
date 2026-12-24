@@ -11,7 +11,7 @@ import { MeshBVH } from "three-mesh-bvh";
 import { meshForShape, type MeshData, type Vec3 } from "@/lib/editorMeshCore";
 import { exportColorKey } from "@/lib/exportColors";
 import { canPaintShape, type PaintStroke, type PaintVec3 } from "@/lib/paint";
-import { paintedExportFaceColors, paintedWorldMesh } from "@/lib/paintMesh";
+import { paintedExportFaceColors, paintedWorldMesh, withRebasedPaint } from "@/lib/paintMesh";
 import { PAINT_MAX_FACE_COUNT, PAINT_MAX_STROKES, paintFaceRuns } from "@/lib/slicerPaint";
 import { shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -152,12 +152,15 @@ const PATCH_CHANGE = 0.1;
 /** Points looked at on a patch, about, and at most in all on faces larger than that needs one for. */
 const PATCH_SAMPLES = 40;
 const MAX_SAMPLES = 200_000;
+/** New faces a simplified mesh may be divided into along its paint, or half as many again as it has. */
+const MAX_EXTRA_FACES = 2000;
 
 /**
  * A body given a mesh of other, coarser faces lying where the old one lay (Simplify), with the paint it can keep. Strokes
  * made in layerling lie anywhere and stay as they are. Faces read from a file name the faces of the old mesh: each new
  * face takes the colour of the old one nearest to its middle. That is checked patch by patch: one that lies within a flat
- * side has no edges there any more, and would come out in slivers or run over the side. Such a patch takes the colour
+ * side has no edges there any more, and would come out in slivers or run over the side. Then the new faces are divided
+ * along the paint (withRebasedPaint), as long as that adds few enough of them. What still does not fit takes the colour
  * round it, the others stay (coarserFaceColors).
  */
 export function withPaintOnCoarserMesh(before: WorkplaneShape, after: WorkplaneShape): WorkplaneShape {
@@ -170,8 +173,19 @@ export function withPaintOnCoarserMesh(before: WorkplaneShape, after: WorkplaneS
   const left: WorkplaneShape = { ...after, paint: rest.length ? rest : undefined };
   const painted = paintedWorldMesh({ ...before, paint: fromFile });
   if (!painted) return left;
-  const colored = withFaceColors({ ...left, paint: undefined }, coarserFaceColors(meshForShape(left), painted.mesh, painted.faceColors));
-  return colored.paint ? { ...left, paint: [...colored.paint, ...rest] } : left;
+  let bare: WorkplaneShape = { ...left, paint: undefined };
+  let found = coarserFaceColors(meshForShape(bare), painted.mesh, painted.faceColors);
+  if (found.lost && bare.importedMesh) {
+    const count = bare.importedMesh.triangleCount;
+    const most = Math.min((before.importedMesh?.triangleCount ?? 0) - 1, count + Math.max(MAX_EXTRA_FACES, count / 2));
+    const divided = { ...withRebasedPaint({ ...before, paint: fromFile }, bare), paint: undefined };
+    if (divided.importedMesh && divided.importedMesh !== bare.importedMesh && divided.importedMesh.triangleCount <= most) {
+      const again = coarserFaceColors(meshForShape(divided), painted.mesh, painted.faceColors);
+      if (again.lost < found.lost) [bare, found] = [divided, again];
+    }
+  }
+  const colored = withFaceColors(bare, found.colors);
+  return colored.paint ? { ...colored, paint: [...colored.paint, ...rest] } : left;
 }
 
 /** The faces of a mesh in patches of one colour each, their areas, and per patch the length it borders on each other one. */
@@ -231,10 +245,13 @@ function faceArea(mesh: MeshData, [a, b, c]: readonly [number, number, number] |
   return new THREE.Triangle(new THREE.Vector3(...mesh.vertices[a]), new THREE.Vector3(...mesh.vertices[b]), new THREE.Vector3(...mesh.vertices[c])).getArea();
 }
 
-/** The colour of every face of `mesh`, taken from the painted mesh it was made from, without the patches it has no edges for. */
-function coarserFaceColors(mesh: MeshData, painted: MeshData, faceColors: readonly string[]): string[] {
+/**
+ * The colour of every face of `mesh`, taken from the painted mesh it was made from, without the patches it has no edges
+ * for; `lost` is how many those are.
+ */
+function coarserFaceColors(mesh: MeshData, painted: MeshData, faceColors: readonly string[]): { colors: string[]; lost: number } {
   const { patchOf, areas, colorOf, neighbours } = colorPatches(painted, faceColors.map((color) => exportColorKey(color) ?? color));
-  if (areas.length < 2) return mesh.faces.map(() => faceColors[0]);
+  if (areas.length < 2) return { colors: mesh.faces.map(() => faceColors[0]), lost: 0 };
   const faceAreas = mesh.faces.map((face) => faceArea(mesh, face));
   // Which patch lies under the middle of each new face, and under points spread over the larger ones.
   const step = Math.max(Math.min(...areas) / PATCH_SAMPLES, (faceAreas.reduce((sum, area) => sum + area, 0) * 2) / MAX_SAMPLES);
@@ -268,6 +285,7 @@ function coarserFaceColors(mesh: MeshData, painted: MeshData, faceColors: readon
     }
     return patch;
   };
+  let lost = 0;
   for (;;) {
     const [kept, over] = [new Float64Array(areas.length), new Float64Array(areas.length)];
     const count = (shown: number, at: number, area: number) => {
@@ -286,6 +304,7 @@ function coarserFaceColors(mesh: MeshData, painted: MeshData, faceColors: readon
     const smaller = (one: number, other: number) => areas[one] < areas[other] || (areas[one] === areas[other] && one < other);
     const going = [...misfits].filter((patch) => [...neighbours[patch].keys()].every((other) => !misfits.has(other) || smaller(patch, other)));
     if (!going.length) break;
+    lost += going.length;
     for (const patch of going) {
       const host = [...neighbours[patch]].reduce((best, entry) => (entry[1] > best[1] ? entry : best))[0];
       taken[patch] = host;
@@ -299,7 +318,7 @@ function coarserFaceColors(mesh: MeshData, painted: MeshData, faceColors: readon
       neighbours[patch].clear();
     }
   }
-  return Array.from(patches, (patch) => colorOf[into(patch)]);
+  return { colors: Array.from(patches, (patch) => colorOf[into(patch)]), lost };
 }
 
 /** Runs `use` with a way to find the face of a mesh nearest to a point. */
