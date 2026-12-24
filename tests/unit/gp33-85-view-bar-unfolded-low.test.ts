@@ -14,14 +14,20 @@ import { useMovablePanel } from "@/lib/useMovablePanel";
  */
 const isStage = (el: HTMLElement) => el.classList.contains("workplane-stage");
 const isBar = (el: HTMLElement) => el.classList.contains("bar");
-const heightOf = (el: HTMLElement) => (isStage(el) ? 800 : isBar(el) ? (el.dataset.open ? 520 : 60) : 20);
-const widthOf = (el: HTMLElement) => (isStage(el) ? 1000 : 100);
+let hidden = false;
+const heightOf = (el: HTMLElement) => (hidden ? 0 : isStage(el) ? 800 : isBar(el) ? (el.dataset.open ? 520 : 60) : 20);
+const widthOf = (el: HTMLElement) => (hidden ? 0 : isStage(el) ? 1000 : 100);
 const px = (value: string) => (value ? Number.parseFloat(value) : 0);
 const spot = (el: HTMLElement): { left: number; top: number } => (isBar(el) ? { left: px(el.style.left), top: px(el.style.top) } : { left: 0, top: 0 });
 
 let root: Root;
+let frames: Array<FrameRequestCallback | null> = [];
 let stage: HTMLElement;
 beforeEach(() => {
+  hidden = false;
+  frames = [];
+  vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => frames.push(callback));
+  vi.stubGlobal("cancelAnimationFrame", (id: number) => { frames[id - 1] = null; });
   const give = (name: string, value: (el: HTMLElement) => unknown) => vi.spyOn(HTMLElement.prototype, name as "offsetWidth", "get").mockImplementation(function (this: HTMLElement) { return value(this) as number; });
   give("offsetParent", (el) => (isStage(el) ? null : el.parentElement));
   give("offsetTop", (el) => px(el.style.top));
@@ -44,6 +50,7 @@ afterEach(() => {
   act(() => root.unmount());
   stage.remove();
   window.localStorage.clear();
+  vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
 
@@ -53,6 +60,9 @@ function Bar({ open, peek = false }: { open: boolean; peek?: boolean }) {
   return createElement("div", { ref: move.panelRef, className: "bar", style: move.style, "data-open": open || undefined },
     createElement(CameraBarHandle, { move, collapsed: !open || peek, onToggle: () => {}, name: "View bar", showLabel: "Show", hideLabel: "Hide" }));
 }
+const bar = () => stage.querySelector<HTMLElement>(".bar")!;
+const nextFrame = () => act(() => { const now = frames.map((run, index) => [run, index] as const); now.forEach(([run, index]) => { frames[index] = null; run?.(0); }); });
+const waiting = () => frames.filter(Boolean).length;
 const show = (open: boolean, peek = false) => { act(() => root.render(createElement(Bar, { open, peek }))); return spot(stage.querySelector<HTMLElement>(".bar")!).top; };
 
 describe("Package 85: the view bar opened at the lower edge of the view", () => {
@@ -68,5 +78,30 @@ describe("Package 85: the view bar opened at the lower edge of the view", () => 
     show(false);
     expect(show(true, true)).toBe(740);
     expect(show(true)).toBe(280);
+  });
+
+  it("leaves a drag begun right after the click alone", () => {
+    show(true);
+    nextFrame();
+    const handle = stage.querySelector(".camera-controls-handle")!;
+    const send = (type: string, x: number, y: number) => act(() => { handle.dispatchEvent(new MouseEvent(type, { bubbles: true, button: 0, clientX: x, clientY: y })); });
+    send("pointerdown", 20, 290);
+    send("pointermove", 220, 190);
+    expect(spot(bar())).toEqual({ left: 210, top: 180 });
+    nextFrame();
+    expect(spot(bar())).toEqual({ left: 210, top: 180 });
+  });
+
+  it("stays where it is while the editor is hidden behind the overview, and leaves no frame behind", () => {
+    show(false);
+    hidden = true;
+    expect(show(true)).toBe(740);
+    hidden = false;
+    nextFrame();
+    expect(waiting()).toBe(1);
+    show(false);
+    nextFrame();
+    act(() => root.render(null));
+    expect(waiting()).toBe(0);
   });
 });

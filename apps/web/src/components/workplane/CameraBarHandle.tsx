@@ -123,7 +123,7 @@ export function CameraBarHandle({ move, collapsed, onToggle, name, showLabel, hi
   useLayoutEffect(() => {
     placeAgain();
     // A bar that has too little height takes a second column a frame later and needs less room then.
-    const frame = window.requestAnimationFrame(() => window.requestAnimationFrame(placeAgain));
+    let frame = window.requestAnimationFrame(() => { frame = window.requestAnimationFrame(placeAgain); });
     return () => window.cancelAnimationFrame(frame);
   }, [collapsed, placeAgain]);
   return (
