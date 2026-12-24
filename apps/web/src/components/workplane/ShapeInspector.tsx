@@ -9625,7 +9625,7 @@ export function ShapeInspector({
   toolInsert,
   referenceImage,
   onArchPartCutout,
-  onInteractionActiveChange: reportInteraction,
+  onInteractionActiveChange,
   onSnapGridAwayChange,
   proportionLock = false,
   onProportionLockChange,
@@ -9932,28 +9932,21 @@ export function ShapeInspector({
   const shownShape = pendingVase ? { ...shape, ...pendingVaseSize, vase: pendingVase } : shape;
   // A vase's value taken hold of (a slider dragged, a number being typed): the vase is built coarse meanwhile and in
   // full when it is let go; the editor counts the hold as over once the full body is there, so it is one step to undo.
-  const reportHold = useRef(reportInteraction);
-  reportHold.current = reportInteraction;
+  const reportHold = useRef(onInteractionActiveChange);
+  reportHold.current = onInteractionActiveChange;
   // The panel has one hold, over when the last of its rows in use lets go: a slider is pressed before the field typed in ends.
   const vaseHold = useRef<VaseHold | null>(null);
   const vaseRowsInUse = useRef(0);
-  // Not the count above: a hold can be over with its row still in use (the watchdog in vaseDraft.ts).
-  const vaseHeld = useRef(false);
-  const { hold: onInteractionActiveChange, over: panelHoldOver } = usePanelHold(reportInteraction, vaseHeld);
   const holdVase = useCallback((active: boolean) => {
     vaseRowsInUse.current = Math.max(0, vaseRowsInUse.current + (active ? 1 : -1));
     if (active) {
-      vaseHold.current = beginVaseDraft(shape.id, () => {
-        vaseHeld.current = false;
-        panelHoldOver();
-      });
-      vaseHeld.current = true;
+      vaseHold.current = beginVaseDraft(shape.id, () => reportHold.current?.(false));
       reportHold.current?.(true);
       // In Safari a slider takes no focus: the field typed in before would go on holding the vase once it is let go.
       const field = document.activeElement;
       if (vaseRowsInUse.current > 1 && field instanceof HTMLInputElement && field.type === "text") field.blur();
     } else if (!vaseRowsInUse.current) vaseHold.current?.end();
-  }, [shape.id, panelHoldOver]);
+  }, [shape.id]);
   // Another vase selected keeps the rows, the one in use too: the hold was for the vase before.
   useEffect(() => () => vaseHold.current?.end(), [shape.id]);
   // A socket's group with its screw holes (D-Sub 9, Toslink) shows its opening's settings, as any opening does (#2950):
@@ -10449,7 +10442,7 @@ export function ShapeInspector({
     setNameDraft(null);
   };
 
-  useEffect(() => () => reportInteraction?.(false), [reportInteraction]);
+  useEffect(() => () => onInteractionActiveChange?.(false), [onInteractionActiveChange]);
   // The snap grid control belongs to the inspector only while it is docked and open.
   const snapGridAway = minimized || movable.moved;
   useEffect(() => {
@@ -16032,28 +16025,6 @@ function useInteractionHold(onInteractionActiveChange?: (active: boolean) => voi
 }
 
 /**
- * What the editor hears from a whole panel of such rows. Two rows overlap when a slider is pressed while a number is
- * still being typed in another one: that field's blur comes after the press and ended the drag that had just begun, so
- * every step of it became a change of its own to undo. A row that lets go while another one is held ends its own
- * change, and the held one's begins there. `alsoHeld`: something of the panel that is held by other means; its end is `over`.
- */
-export function usePanelHold(report?: (active: boolean) => void, alsoHeld?: { readonly current: boolean }) {
-  const reportRef = useRef(report);
-  reportRef.current = report;
-  const rowsHeld = useRef(0);
-  const over = useCallback(() => {
-    reportRef.current?.(false);
-    if (rowsHeld.current > 0 || alsoHeld?.current) reportRef.current?.(true);
-  }, [alsoHeld]);
-  const hold = useCallback((active: boolean) => {
-    rowsHeld.current = Math.max(0, rowsHeld.current + (active ? 1 : -1));
-    if (active) reportRef.current?.(true);
-    else over();
-  }, [over]);
-  return { hold, over };
-}
-
-/**
  * Das Feld fuer eine eigene Farbe. Es bleibt dasselbe Element, wenn sich die
  * Farbe aendert - frueher wurde es dabei ausgetauscht, waehrend es noch den
  * Fokus hatte, und eine zweite eigene Farbe kam gar nicht mehr an.
@@ -17132,7 +17103,7 @@ export function SelectionInspector({
   onFitGridfinityOutline,
   onToggleLocked,
   onToggleHidden,
-  onInteractionActiveChange: reportInteraction,
+  onInteractionActiveChange,
   workspace,
   snap,
   snapOpen,
@@ -17176,7 +17147,6 @@ export function SelectionInspector({
   onSnapDockedChange?: (docked: boolean) => void;
 }) {
   useLanguage();
-  const { hold: onInteractionActiveChange } = usePanelHold(reportInteraction);
   const movable = useMovablePanel<HTMLElement>(INSPECTOR_POSITION_KEY, INSPECTOR_PANEL);
   useEffect(() => {
     onSnapDockedChange?.(!movable.moved);
