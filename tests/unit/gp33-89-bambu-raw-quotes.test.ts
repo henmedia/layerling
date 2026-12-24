@@ -16,7 +16,7 @@ const RAW = [
 
 const tetra = (x: number) => `<mesh><vertices><vertex x="${x}" y="0" z="0"/><vertex x="${x + 10}" y="0" z="0"/><vertex x="${x}" y="10" z="0"/><vertex x="${x}" y="0" z="10"/></vertices><triangles><triangle v1="0" v2="2" v3="1"/><triangle v1="0" v2="1" v3="3"/><triangle v1="1" v2="2" v3="3"/><triangle v1="0" v2="3" v3="2"/></triangles></mesh>`;
 
-function project(inFirst: string, inName = "touching.stl", ofSecond: number | null = 1) {
+function project(inFirst: string, inName = "touching.stl", ofSecond: number | null = 1, atEnd = "") {
   const object = (id: number, name: string, extruder: number | null, more: string) => `  <object id="${id}">
     <metadata key="name" value="${name}"/>
     ${more}
@@ -40,7 +40,7 @@ ${object(2, "below &amp; beyond.stl", ofSecond, "")}
       <metadata key="object_id" value="4"/>
     </model_instance>
   </plate>
-</config>`),
+</config>${atEnd}`),
   });
 }
 
@@ -71,6 +71,13 @@ describe("a Bambu Studio project with raw quotes in its settings (package 89)", 
     // --orient leaves the filament out (the same version).
     expect(read(project("", undefined, null))).toEqual(EXPECTED);
   });
+
+  it("gives up soon on a long file whose values never end", () => {
+    // Each of them was looked for to the end of the file: twice the length took four times as long.
+    const started = performance.now();
+    expect(read(project("", undefined, 1, '<metadata key="a" value="'.repeat(40_000))).bodies).toHaveLength(2);
+    expect(performance.now() - started).toBeLessThan(3000);
+  }, 120_000);
 
   it("still brings the bodies in when the settings are beyond help", () => {
     expect(read(project("</object>")).bodies).toHaveLength(2);

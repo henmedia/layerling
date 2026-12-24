@@ -572,9 +572,23 @@ function parseModelSettings(bytes: Uint8Array) {
   try {
     return parseXml(bytes, what);
   } catch {
-    return parseXmlString(new TextDecoder("utf-8").decode(bytes).replace(/(<metadata\b[^<>]*?\svalue=")([\s\S]*?)(?="\s*\/>)/g, (_, start: string, value: string) => (
-      start + value.replace(/&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[\da-f]+);)/gi, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;")
-    )), what);
+    const xml = new TextDecoder("utf-8").decode(bytes);
+    // Forwards only, each value from its start to the next end: as one expression, values without an end cost their number times the length.
+    const starts = /<metadata\b[^<>]*?\svalue="/g;
+    const ends = /"\s*\/>/g;
+    let mended = "";
+    let done = 0;
+    for (let start = starts.exec(xml); start; start = starts.exec(xml)) {
+      const from = starts.lastIndex;
+      ends.lastIndex = from;
+      const end = ends.exec(xml);
+      if (!end) break;
+      mended += xml.slice(done, from)
+        + xml.slice(from, end.index).replace(/&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[\da-f]+);)/gi, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+      done = end.index;
+      starts.lastIndex = done;
+    }
+    return parseXmlString(mended + xml.slice(done), what);
   }
 }
 
