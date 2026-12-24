@@ -142,9 +142,11 @@ async function unpack(bytes: Uint8Array) {
 const look = ({ shapes, notes, attachments }: { shapes: WorkplaneShape[]; notes: WorkplaneNote[]; attachments: { name: string }[] }) => (
   `${shapes.map((shape) => `${shape.id}${shape.width}`).join("+")} [${notes.map((note) => note.text).sort().join()}] [${attachments.map((file) => file.name).sort().join()}]`
 );
+/** jsdom's File and FormData take jsdom's blobs only; the ones a response of Node 22 gives are not. */
+const withOwnBlob = (response: Response) => Object.assign(response, { blob: async () => new Blob([await response.arrayBuffer()], { type: response.headers.get("content-type") ?? "" }) });
 async function answer(input: RequestInfo | URL, init: RequestInit = {}): Promise<Response> {
   const url = String(input);
-  if (url.startsWith("data:")) return saved.fetch(url);
+  if (url.startsWith("data:")) return withOwnBlob(await saved.fetch(url));
   if (!url.startsWith("/api/shared-projects")) return new Response("{}", { status: 404 });
   const json = (body: object, status = 200) => new Response(JSON.stringify(body), { status });
   const query = new URLSearchParams(url.split("?")[1] ?? "");
@@ -152,7 +154,7 @@ async function answer(input: RequestInfo | URL, init: RequestInit = {}): Promise
   if (query.has("thumbnail")) return json({}, 404);
   if ((init.method ?? "GET") === "GET") {
     if (!query.get("fileName")) return json({ enabled: true, path: "", total: 1, folders: [], projects: server.bytes.length ? [listed()] : [] });
-    return new Response(server.bytes.slice(), { headers: server.etag ? { etag: `"${etag()}"` } : {} });
+    return withOwnBlob(new Response(server.bytes.slice(), { headers: server.etag ? { etag: `"${etag()}"` } : {} }));
   }
   if (init.method === "DELETE") {
     if (headers.get("If-Match") !== `"${etag()}"`) return json({ error: "changed" }, 412);
