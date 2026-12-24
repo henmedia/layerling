@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, createElement } from "react";
+import { act, createElement, StrictMode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { t } from "@/lib/i18n";
@@ -202,22 +202,24 @@ async function elsewhere(change: (held: Held) => void | Promise<void>, more: obj
   server.revision += 1;
 }
 
-async function openStartPage() {
+async function openStartPage(ready = ".project-card", strict = false) {
   host = document.createElement("div");
   document.body.appendChild(host);
   root = createRoot(host);
-  await act(async () => root!.render(createElement(Home)));
-  await until(() => host!.querySelector(".project-card"), "the start page");
+  await act(async () => root!.render(strict ? createElement(StrictMode, null, createElement(Home)) : createElement(Home)));
+  await until(() => host!.querySelector(ready), "the page");
 }
 /** The page is loaded again: what is only in memory is gone, and so is every wait. */
-async function reload() {
+async function reload(address = "/", strict = false) {
+  // As a browser does; without it the editor's address counts as a design that crashed while it opened.
+  if (address !== "/") await act(async () => void window.dispatchEvent(new Event("pagehide")));
   await act(async () => root?.unmount());
   await pass(100);
   vi.clearAllTimers();
   host?.remove();
   seen.view = null;
-  window.history.replaceState(null, "", "/");
-  await openStartPage();
+  window.history.replaceState(null, "", address);
+  await openStartPage(address === "/" ? undefined : ".editor-stage.active", strict);
 }
 async function tab(label: "dashboard.tabServer" | "dashboard.tabBrowser") {
   const [name] = t(label, { count: "#" }).split("#");
@@ -618,6 +620,21 @@ describe("Audit gp33-53: a design no editor has open any more", () => {
     await home();
     expect(server.tried - before).toBe(0);
     expect([server.uploads.length, (await unpack(server.bytes)).notes.length]).toEqual([0, NOTE_COUNT_LIMIT]);
+    // Loaded again on the editor's address: it says so there too, also where every effect runs twice, as while developing.
+    for (const strict of [false, true]) {
+      await reload(`/?editor=1&project=${designs()[0].id}`, strict);
+      await pass(6000);
+      expect([strict, said().includes(t("status.serverSaveStopped")), server.tried - before]).toEqual([strict, true, 0]);
+    }
+    // Another language clears what stands there; this is still so, and is said in that one.
+    const { setLanguage } = await import("@/lib/i18n");
+    try {
+      await act(async () => setLanguage("de"));
+      await pass(2000);
+      expect([t("status.serverSaveStopped").startsWith("Automatisches"), said().includes(t("status.serverSaveStopped"))]).toEqual([true, true]);
+    } finally {
+      await act(async () => setLanguage("en"));
+    }
     await reload();
     await elsewhere((held) => { held.notes.length = 3; });
     await openCard();

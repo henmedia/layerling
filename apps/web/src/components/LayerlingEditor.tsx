@@ -9396,7 +9396,7 @@ export function LayerlingEditor({
       serverSaveFailuresRef.current = 0;
       serverSavePendingRef.current = true;
       scheduleServerSaveRetry(SERVER_SAVE_IDLE_MS);
-    } else if (projectChanged && serverParts?.full && serverFileName) setNotice(t("status.serverSaveStopped"), "stay");
+    } else if (projectChanged && serverParts?.full && serverFileName) serverStoppedSaidRef.current = "";
     // Anders, was man nicht sieht: A design that is opened with hidden shapes says so once, with a button to show them (#489).
     // After a reload the shapes arrive a moment after the design is chosen, so it is the first batch of
     // shapes of a design that counts, not the change of design.
@@ -9426,6 +9426,22 @@ export function LayerlingEditor({
     }, 900);
     return () => window.clearTimeout(timer);
   }, [editorLanguage, projectId, setNotice, shapes]);
+
+  // A design opened with its automatic saving stopped says so as long as that is so: a moment later, as above, and once more
+  // in another language. Said at once it is wiped where every effect runs twice (React in development).
+  const serverStoppedSaidRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (serverStoppedSaidRef.current === null || serverStoppedSaidRef.current === editorLanguage) return;
+    const timer = window.setTimeout(() => {
+      if (!serverParts?.full) {
+        serverStoppedSaidRef.current = null;
+        return;
+      }
+      serverStoppedSaidRef.current = editorLanguage;
+      setNotice(t("status.serverSaveStopped"), "stay");
+    }, 900);
+    return () => window.clearTimeout(timer);
+  }, [editorLanguage, projectId, serverParts, setNotice, shapes]);
 
   // Files opened on the start page, one of them refused: said here, as the start page is hidden by then. Once, and as
   // above only when the design has settled: taking it over clears the message line.

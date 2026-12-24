@@ -216,6 +216,31 @@ describe("the record a browser keeps of a server file", () => {
     expect([holder.savesOver("r2", packed), holder.savesOver("r2", first)]).toEqual(["r1", "r2"]);
   });
 
+  it("a clean tab that only shows what another one stored does not count as sending it, until it is changed or opened here", () => {
+    const { storage, holder } = opened();
+    const other = serverDesignParts("p", storage);
+    other.restore(10, designPartsOf(stateOf("x")), "x");
+    other.handedOn(20, "y", designPartsOf(stateOf("y")));
+    // The names of the tabs differ, as in a browser.
+    const from = (tab: string) => storage.setItem("layerling.serverBase.p", JSON.stringify({ ...JSON.parse(storage.getItem("layerling.serverBase.p")!), tab }));
+    from("other");
+    holder.holds = () => stateOf("y");
+    holder.restore(20, designPartsOf(stateOf("y")), "y");
+    expect([holder.unsent(designPartsOf(stateOf("y")), "y"), holder.busy()]).toEqual([true, false]);
+    holder.holds = () => stateOf("z");
+    expect(holder.busy()).toBe(true);
+    // Changed and back again: this tab stored it now, and sends it.
+    holder.handedOn(30, "y", designPartsOf(stateOf("y")));
+    holder.holds = () => stateOf("y");
+    expect(holder.busy()).toBe(true);
+    // An editor opened on it sends it as well.
+    from("other");
+    holder.restore(30, designPartsOf(stateOf("y")), "y");
+    expect(holder.busy()).toBe(false);
+    holder.start({ at: 30, mine: designPartsOf(stateOf("y")), bodies: "y" });
+    expect([holder.owes, holder.busy()]).toEqual([true, true]);
+  });
+
   it("another tab leaves it to this one only while this one has something to send", () => {
     const { holder } = opened();
     holder.holds = () => stateOf("x");

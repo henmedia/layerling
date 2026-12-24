@@ -412,6 +412,8 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
   type Copy = { turn: number; same: boolean; holds?: Contents };
   /** The browser's copies that go back to `base` (Kept), the oldest first. */
   let copies = new Map<number, Copy>();
+  /** What the open editor only shows, as another tab stored it: that one sends it. */
+  let shown: Contents | null = null;
   // A state from the server file that the editor has not taken yet.
   let arrived: ServerDesignState | null = null;
   let arrivedFile: OpenedServerFile | null = null;
@@ -454,6 +456,7 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
     revision = contents && file;
     copies = named;
     unsure = false;
+    shown = null;
   };
   const alike = (first: Contents, second: Contents) => first.bodies === second.bodies
     && (["attachments", "notes"] as const).every((part) => first[part].size === second[part].size && [...first[part]].every(([id, content]) => second[part].get(id) === content));
@@ -506,7 +509,7 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
     busy() {
       if (onTheirWay.size > 0 || goneOwes) return true;
       const here = own.full ? null : own.holds?.();
-      return Boolean(here && own.unsent(designPartsOf(here), here.bodies));
+      return Boolean(here && own.unsent(designPartsOf(here), here.bodies) && !(shown && alike(shown, contentsOf(designPartsOf(here), here.bodies))));
     },
     /** The state the open editor holds right now, with everything not handed on yet; null while no editor has the design. */
     holds: null as (() => HeldDesignState) | null,
@@ -584,6 +587,7 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
       if (!kept?.base || !before || !named) return false;
       know({ ...before, bodies: named[1] ? bodies : before.bodies }, kept.base.revision,
         new Map([...kept.copies, named].map(([copy, same]) => [copy, { turn: 0, same, holds: copy === at ? contentsOf(mine, bodies) : undefined }])));
+      if (own.holds && own.ofAnotherTab()) shown = contentsOf(mine, bodies);
       return true;
     },
     /** Another tab may be sending what is here: this one does not, and what it opens is not known to it. */
@@ -634,6 +638,7 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
       if (here && base && base.bodies === undefined && copies.get(here.at)?.same) base.bodies = here.bodies;
       own.stopped = Boolean(here && !arrived && !base && unsure && !own.elsewhere);
       own.elsewhere = goneOwes = false;
+      shown = null;
       own.owes = Boolean(here && !arrived && !own.full && own.unsent(here.mine, here.bodies));
       if (here && !arrived && base) latest = newOpening();
       return latest;
@@ -646,6 +651,7 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
      */
     handedOn(at: number, bodies: string, mine: DesignParts) {
       if (!base) return;
+      shown = null;
       if (arrivedFile && !copies.has(arrivedFile.storedAt)) copies.set(arrivedFile.storedAt, { turn: ++turn, same: arrivedFile.copyBodies === base.bodies });
       copies.set(at, { turn: ++turn, same: false, holds: contentsOf(mine, bodies) });
       // Nothing gets stored, and every change adds one: the first is the one that is there.
