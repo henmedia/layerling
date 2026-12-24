@@ -1,3 +1,8 @@
+import { frameAabb } from "@/lib/alignSize";
+import { boundsForCuboids } from "@/lib/editorMeshCore";
+import type { PlacementWorkplane } from "@/lib/placementWorkplane";
+import type { WorkplaneShape } from "@/types/layerling";
+
 export type WorkplanePlanarBounds = {
   minX: number;
   maxX: number;
@@ -45,4 +50,15 @@ export function faceWorkplaneCenteringShift(bounds: WorkplanePlanarBounds, xAxis
     y: xAxis.y * offset.x + zAxis.y * offset.z,
     z: xAxis.z * offset.x + zAxis.z * offset.z,
   };
+}
+
+/**
+ * How far bodies reach along a workplane's own x and z axes, from its origin: the bodies themselves, as Align measures
+ * them there and as centring on the plate does. By the boxes round them a turned wedge came out millimetres off the middle.
+ */
+export function workplaneFootprintBounds(shapes: readonly WorkplaneShape[], workplane: PlacementWorkplane): WorkplanePlanarBounds {
+  const { xAxis, normal, zAxis, origin } = workplane;
+  const { minX, maxX, minZ, maxZ } = boundsForCuboids(shapes.map((shape) => frameAabb(shape, { x: xAxis, y: normal, z: zAxis })));
+  const from = (axis: Direction) => origin.x * axis.x + origin.y * axis.y + origin.z * axis.z;
+  return { minX: minX - from(xAxis), maxX: maxX - from(xAxis), minZ: minZ - from(zAxis), maxZ: maxZ - from(zAxis) };
 }

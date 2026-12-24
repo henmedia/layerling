@@ -1387,11 +1387,30 @@ const WORLD_Z_AXIS = new THREE.Vector3(0, 0, 1);
 /** How close (in screen pixels) an edge has to come before it snaps to another shape. */
 const OBJECT_SNAP_PIXELS = 8;
 
-/** The shape's footprint on the base plane, as the axis-parallel box Ausrichten also uses. */
-function worldSnapBox(shape: WorkplaneShape): SnapBox {
+/** The footprint on the base plane of the box round a shape, turned with it: enough for how far a drag may go. */
+function worldBoxFootprint(shape: WorkplaneShape) {
   const { min, max } = projectShapeExtent(shape, WORLD_X_AXIS, WORLD_Y_AXIS, WORLD_Z_AXIS, new THREE.Vector3());
   return { minX: min.x, maxX: max.x, minZ: min.z, maxZ: max.z };
 }
+
+/**
+ * What a shape snaps by along `xAxis` and `zAxis`: its sides where it really ends, as Align and the corner ruler measure
+ * them - by the box round it, a post of 20 mm turned 45 degrees about its own axis stopped 4 mm beside its neighbour -
+ * and as its middle the box's, so that a turned star or slice still snaps by its axis.
+ */
+export function shapeSnapBox(shape: WorkplaneShape, xAxis = WORLD_X_AXIS, up = WORLD_Y_AXIS, zAxis = WORLD_Z_AXIS, origin = new THREE.Vector3()): FrameBox {
+  const { min, max } = measuredShapesExtent([shape], xAxis, up, zAxis, origin);
+  const box = projectShapeExtent(shape, xAxis, up, zAxis, origin);
+  const [midX, midZ] = [(box.min.x + box.max.x) / 2, (box.min.z + box.max.z) / 2];
+  return {
+    minX: min.x, maxX: max.x, minZ: min.z, maxZ: max.z, minUp: min.y, maxUp: max.y,
+    ...(Math.abs(midX - (min.x + max.x) / 2) > 1e-3 ? { midX } : {}),
+    ...(Math.abs(midZ - (min.z + max.z) / 2) > 1e-3 ? { midZ } : {}),
+  };
+}
+
+/** shapeSnapBox on the base plane, for lists. */
+const worldSnapBox = (shape: WorkplaneShape): SnapBox => shapeSnapBox(shape);
 
 /**
  * The plane a body is dragged on: the workplane, lifted along its normal to the
@@ -1437,10 +1456,10 @@ function shapeDragFrameAtGrab(
 
 /**
  * The pink guides of a drag along a shape's own axes, measured in its frame: the dragged selection's box, and as
- * targets the shapes turned alike (their boxes along these axes are exact) and the reference points. Shapes turned
+ * targets the shapes turned alike and the reference points. Shapes turned
  * otherwise and the walls are left out. Null when there is nothing to line up with.
  */
-function shapeFrameSnap(
+export function shapeFrameSnap(
   frame: PlacementWorkplane,
   axisShape: WorkplaneShape,
   shapes: readonly WorkplaneShape[],
@@ -1451,13 +1470,10 @@ function shapeFrameSnap(
   const up = new THREE.Vector3(frame.normal.x, frame.normal.y, frame.normal.z);
   const zAxis = new THREE.Vector3(frame.zAxis.x, frame.zAxis.y, frame.zAxis.z);
   const origin = new THREE.Vector3(frame.origin.x, frame.origin.y, frame.origin.z);
-  const boxOf = (entry: WorkplaneShape): FrameBox => {
-    const { min, max } = projectShapeExtent(entry, xAxis, up, zAxis, origin);
-    return { minX: min.x, maxX: max.x, minZ: min.z, maxZ: max.z, minUp: min.y, maxUp: max.y };
-  };
+  const boxOf = (entry: WorkplaneShape) => shapeSnapBox(entry, xAxis, up, zAxis, origin);
   const movingBoxes = shapes.filter((entry) => dragged.has(entry.id)).map(boxOf);
   if (movingBoxes.length === 0) return null;
-  const moving = movingBoxes.reduce((all, box) => ({
+  const moving = movingBoxes.reduce((all, box): FrameBox => ({
     minX: Math.min(all.minX, box.minX),
     maxX: Math.max(all.maxX, box.maxX),
     minZ: Math.min(all.minZ, box.minZ),
@@ -1545,7 +1561,7 @@ function guideLineSnapBoxes(lines: readonly GuideLineSegment[]): SnapBox[] {
  * while the notes show, and the middle of the workplane, so a part can be put in its centre along X, Y or both (Discussion #1266).
  * On the plain plate that is the middle of every build plate, not only the first (Antigravity, round 27).
  */
-function moveSnapTargets(
+export function moveSnapTargets(
   shapes: WorkplaneShape[],
   moved: Set<string>,
   points: Array<{ x: number; z: number }>,
@@ -1561,7 +1577,7 @@ function moveSnapTargets(
   ];
 }
 
-function unionSnapBox(boxes: SnapBox[]): SnapBox | null {
+export function unionSnapBox(boxes: SnapBox[]): SnapBox | null {
   if (boxes.length === 0) return null;
   return boxes.reduce((all, box) => ({
     minX: Math.min(all.minX, box.minX),
@@ -4859,7 +4875,7 @@ export function WorkplaneViewport({
     const selected = new Set(ids);
     let box: FrameBox | null = null;
     shapes.filter((entry) => selected.has(entry.id) && !entry.locked).forEach((entry) => {
-      const { min, max } = projectShapeExtent(entry, xAxis, up, zAxis, new THREE.Vector3());
+      const { min, max } = measuredShapesExtent([entry], xAxis, up, zAxis, new THREE.Vector3());
       box = box
         ? { minX: Math.min(box.minX, min.x), maxX: Math.max(box.maxX, max.x), minZ: Math.min(box.minZ, min.z), maxZ: Math.max(box.maxZ, max.z), minUp: Math.min(box.minUp, min.y), maxUp: Math.max(box.maxUp, max.y) }
         : { minX: min.x, maxX: max.x, minZ: min.z, maxZ: max.z, minUp: min.y, maxUp: max.y };
@@ -5992,7 +6008,7 @@ export function WorkplaneViewport({
     // With several plates it reaches past the last one too (Antigravity, round 27).
     if (!cached || cached.shapes !== shapesRef.current || cached.width !== bounds.width || cached.depth !== bounds.depth || cached.plates !== bounds.plates || cached.platesPerRow !== bounds.platesPerRow) {
       // A body past every sensible place does not carry the limit off with it.
-      const reach = dragReach(bounds, shapesRef.current.map(worldSnapBox).filter((box) => withinSceneReach(box.minX, box.maxX, box.minZ, box.maxZ)));
+      const reach = dragReach(bounds, shapesRef.current.map(worldBoxFootprint).filter((box) => withinSceneReach(box.minX, box.maxX, box.minZ, box.maxZ)));
       cached = { shapes: shapesRef.current, width: bounds.width, depth: bounds.depth, plates: bounds.plates, platesPerRow: bounds.platesPerRow, x: reach.x, z: reach.z };
       dragReachCacheRef.current = cached;
     }

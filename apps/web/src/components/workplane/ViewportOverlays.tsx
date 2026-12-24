@@ -3246,6 +3246,15 @@ function measuresByBox(shape: WorkplaneShape) {
   return Boolean(shape.groupedShapes?.length) || shape.kind === "archPart" || Boolean(shapeFlare(shape)) || shapeDrillPointLength(shape) > 0 || shapeCornerReliefDiameter(shape) > 0;
 }
 
+/** The mesh a body is measured by, or null where it cannot be built yet (a text before its font is there): a drag asks for every body near it. */
+function measuringMesh(shape: WorkplaneShape) {
+  try {
+    return framingMeshForShape(shape);
+  } catch {
+    return null;
+  }
+}
+
 /** How far a mesh may end from the sides of its box and still count as filling it: facets do, a gear's teeth or a crescent do not. */
 const FILLS_SIDES_MM = 0.1;
 const FILLS_HEIGHT_MM = 0.001;
@@ -3268,12 +3277,14 @@ export function measuredShapeExtent(shape: WorkplaneShape, xAxis: THREE.Vector3,
   let own = measuredReachOf.get(shape);
   let known = own?.get(key) ?? measuredReaches.find((entry) => entry.key === key && sameShapeApartFromPosition(entry.shape, shape));
   if (!known) {
+    const mesh = measuringMesh(shape);
+    if (!mesh) return projectShapeExtent(shape, xAxis, yAxis, zAxis, origin);
     const min = new THREE.Vector3(Infinity, Infinity, Infinity);
     const max = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
     const reach = new THREE.Vector3();
     const back = quaternionForShape(shape).invert();
     const ownSides = new THREE.Box3();
-    for (const [x, y, z] of framingMeshForShape(shape).vertices) {
+    for (const [x, y, z] of mesh.vertices) {
       const [dx, dy, dz] = [x - center.x, y - center.y, z - center.z];
       reach.set(dx * xAxis.x + dy * xAxis.y + dz * xAxis.z, dx * yAxis.x + dy * yAxis.y + dz * yAxis.z, dx * zAxis.x + dy * zAxis.y + dz * zAxis.z);
       min.min(reach);
