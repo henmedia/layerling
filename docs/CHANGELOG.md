@@ -6,6 +6,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- Edge tool: the round rims of a cone from a STEP file, or of a hole countersunk in one, take a chamfer; before, every size was refused.
+
+- Edge tool: an imported mesh with raised letters or a thread opens faster. STEP export: a plate with raised letters from an STL goes into the file, and when nothing can be written, the message names the bodies and why.
+
 - Fillet and chamfer: the round rims of an imported 3MF or STL body, such as a cylinder, a tube, a boss or a hole, can be rounded and beveled reliably. Before, the tool often refused them at every size.
 
 - **Painted bodies:** a coloured 3MF or OBJ, or a body you painted yourself, keeps its colours when you cut a hole into it, group it with another body, split it, stretch it with the split tool, simplify its mesh or take its parts apart. In a group, Multicolor is switched on for it, also when you paint a part in the opened group, and you can switch it off as before.

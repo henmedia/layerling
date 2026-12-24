@@ -81,9 +81,9 @@
       "da": "Runde kanter på importerede figurer kan afrundes"
     },
     "body": {
-      "en": "The rims of a cylinder, a tube, a boss or a hole from an STL or 3MF file can now be rounded and beveled reliably. Before, the edge tool often refused them at every size, depending only on how finely the file divided the round side.\n\nThe picture shows an imported plate whose boss and hole were rounded in layerling.",
-      "de": "Die Ränder von Zylinder, Rohr, Zapfen oder Loch aus einer STL- oder 3MF-Datei lassen sich jetzt zuverlässig verrunden und fasen. Bisher lehnte das Kantenwerkzeug sie oft in jeder Größe ab, je nachdem, wie fein die Datei die runde Seite unterteilt.\n\nDas Bild zeigt eine eingelesene Platte, deren Zapfen und Loch in layerling verrundet wurden.",
-      "da": "Kanterne på en cylinder, et rør, en tap eller et hul fra en STL- eller 3MF-fil kan nu afrundes og affases pålideligt. Før afviste kantværktøjet dem ofte i alle størrelser, alt efter hvor fint filen inddelte den runde side.\n\nBilledet viser en importeret plade, hvor tappen og hullet er afrundet i layerling."
+      "en": "The rims of a cylinder, a tube, a boss or a hole from an STL or 3MF file can now be rounded and beveled reliably. Before, the edge tool often refused them at every size, depending only on how finely the file divided the round side. Cones and countersinks from a STEP file take a bevel now too.\n\nThe picture shows an imported plate whose boss and hole were rounded in layerling.",
+      "de": "Die Ränder von Zylinder, Rohr, Zapfen oder Loch aus einer STL- oder 3MF-Datei lassen sich jetzt zuverlässig verrunden und fasen. Bisher lehnte das Kantenwerkzeug sie oft in jeder Größe ab, je nachdem, wie fein die Datei die runde Seite unterteilt. Auch Kegel und Senkungen aus einer STEP-Datei lassen sich jetzt fasen.\n\nDas Bild zeigt eine eingelesene Platte, deren Zapfen und Loch in layerling verrundet wurden.",
+      "da": "Kanterne på en cylinder, et rør, en tap eller et hul fra en STL- eller 3MF-fil kan nu afrundes og affases pålideligt. Før afviste kantværktøjet dem ofte i alle størrelser, alt efter hvor fint filen inddelte den runde side. Også kegler og undersænkninger fra en STEP-fil kan nu affases.\n\nBilledet viser en importeret plade, hvor tappen og hullet er afrundet i layerling."
     },
     "guide": {
       "chapter": "edges"
