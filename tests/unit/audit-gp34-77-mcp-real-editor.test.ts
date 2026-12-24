@@ -19,7 +19,12 @@ const seen = vi.hoisted(() => ({
   meanwhile: null as null | (() => void),
   fails: false,
 }));
-const view = () => seen.view as { shapes: WorkplaneShape[]; onUpdateShape: (id: string, patch: object) => void };
+const view = () => seen.view as {
+  shapes: WorkplaneShape[];
+  onUpdateShape: (id: string, patch: object) => void;
+  onInteractionActiveChange: (active: boolean) => void;
+  onCancelInteraction: () => void;
+};
 
 vi.mock("@/components/WorkplaneViewport", async (original) => ({
   ...(await original<object>()),
@@ -166,5 +171,69 @@ describe("update_object makes an extrusion of another kind of sketch body", () =
       expect(editor.find("sketch").elevation).toBeCloseTo(4, 9);
       await act(async () => root?.unmount());
     }
+  });
+});
+
+describe("a drag held while the AI works", () => {
+  const drag = async (ends: "Esc" | "let go", action: string, params: object) => {
+    const editor = await openEditor();
+    await act(async () => view().onInteractionActiveChange(true));
+    await act(async () => view().onUpdateShape("sketch", { x: 7 }));
+    expect((await editor.run(action, params)).ok).toBe(true);
+    await act(async () => view().onUpdateShape("sketch", { x: 9 }));
+    await act(async () => {
+      if (ends === "Esc") view().onCancelInteraction();
+      view().onInteractionActiveChange(false);
+    });
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
+    return editor;
+  };
+  const scene = () => view().shapes.map((shape) => [shape.kind, shape.x]);
+  const cases: [string, object, unknown[]][] = [
+    ["create_shape", { kind: "sphere", x: 100 }, [["box", 0], ["box", 60], ["sphere", 100]]],
+    ["update_object", { id: "box", x: 200 }, [["box", 0], ["box", 200]]],
+    ["delete_objects", { ids: ["box"] }, [["box", 0]]],
+  ];
+
+  it.each(cases)("Esc takes the drag back and keeps what %s did, as one step", async (action, params, expected) => {
+    const editor = await drag("Esc", action, params);
+    expect(scene()).toEqual(expected);
+    expect(await editor.states()).toBe(2);
+    await act(async () => { window.dispatchEvent(new KeyboardEvent("keydown", { key: "z", ctrlKey: true, bubbles: true })); });
+    expect(scene()).toEqual([["box", 0], ["box", 60]]);
+  });
+
+  it.each([{ rotation: 370.123456789 }, { rotationX: 33.3333333333, rotationZ: -190 }, { width: 20.123456789, depth: 7 }, { height: 0.0001, elevation: 1e-9 }])("Esc takes a turn or a new size back too: %o", async (patch) => {
+    const editor = await openEditor();
+    const { x, width, depth, height, rotation, rotationX, rotationZ, elevation } = editor.find("sketch");
+    await act(async () => view().onInteractionActiveChange(true));
+    await act(async () => view().onUpdateShape("sketch", patch));
+    // Two commands in one drag: neither step's change is lost.
+    expect((await editor.run("create_shape", { kind: "sphere", x: 100 })).ok).toBe(true);
+    expect((await editor.run("update_object", { id: "box", x: 200 })).ok).toBe(true);
+    await act(async () => { view().onCancelInteraction(); view().onInteractionActiveChange(false); });
+    expect(editor.find("sketch")).toMatchObject({ x, width, depth, height, rotation, elevation });
+    expect([editor.find("sketch").rotationX, editor.find("sketch").rotationZ]).toEqual([rotationX, rotationZ]);
+    expect(scene().slice(1)).toEqual([["box", 200], ["sphere", 100]]);
+  });
+
+  it("Esc keeps what the command changed on the dragged body itself", async () => {
+    const editor = await drag("Esc", "update_object", { id: "sketch", name: "New" });
+    expect(editor.find("sketch").name).toBe("New");
+    expect(await editor.states()).toBe(2);
+  });
+
+  it("let go keeps both", async () => {
+    await drag("let go", "create_shape", { kind: "sphere", x: 100 });
+    expect(scene()).toEqual([["box", 9], ["box", 60], ["sphere", 100]]);
+  });
+
+  it("Esc in a later drag takes back that one alone", async () => {
+    const editor = await drag("Esc", "create_shape", { kind: "sphere", x: 100 });
+    await act(async () => view().onInteractionActiveChange(true));
+    await act(async () => view().onUpdateShape("box", { x: 1 }));
+    await act(async () => { view().onCancelInteraction(); view().onInteractionActiveChange(false); });
+    expect(scene()).toEqual([["box", 0], ["box", 60], ["sphere", 100]]);
+    expect(await editor.states()).toBe(2);
   });
 });

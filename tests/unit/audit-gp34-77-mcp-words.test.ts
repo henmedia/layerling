@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { lookupSettingSchema, tools } from "../../scripts/layerling-mcp-tools.mjs";
 // @ts-expect-error - likewise.
 import { flattenShapeSettings } from "../../scripts/layerling-mcp-shape-settings.mjs";
+import { ARCH_PART_MODELS } from "@/lib/archPartShape";
 import { BRICK_LEGACY_TYPES } from "@/lib/brick";
 import { mcpCheckLidWords } from "@/lib/mcpLidWords";
 
@@ -42,6 +43,8 @@ describe("the settings of a shape, as the MCP server hands them on", () => {
       for (const word of words ?? []) expect(update({ [key]: word })).toEqual({ [key]: word });
     }
     for (const brickType of BRICK_LEGACY_TYPES) expect(update({ settings: { brickType } })).toEqual({ brickType });
+    // The facade parts have no type that names them all: every one of the library is taken.
+    for (const { id } of ARCH_PART_MODELS) expect(update({ settings: { archPartModel: id } })).toEqual({ archPartModel: id });
   });
 });
 

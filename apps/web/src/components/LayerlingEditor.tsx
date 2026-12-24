@@ -224,6 +224,7 @@ import { buildDesignFromSelection, defaultSelectionDesignName } from "@/lib/newD
 import { renderMyShapeThumbnail } from "@/lib/myShapeThumbnail";
 import { nextSelectionTransparency } from "@/lib/selectionTransparency";
 import { applyOffsetResultsToShapes, finishOffsetCopy, resolveOffsetCopyRole, type OffsetCopyRole } from "@/lib/offsetCopy";
+import { shapesBeforeDragWithStep } from "@/lib/dragCancelWithStep";
 import { shapesWithPatchesInTurn } from "@/lib/shapePatchesInTurn";
 import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds, cloneWorkplaneShapesWithFreshIds, normalizeGroupResize, cleanNearZero, cleanRotationDegrees, isNonSolidShape, meshYawDegrees, preservesEdgeTreatmentSize, serializeShapesForSync, shapeDepth, shapeExtrudeDeformPatch, shapeHasShapeDeform, shapeHasTaper, shapeHasExtrudeDeform, shapeTaperPatch, resizedShapeSize, shapeTransformShouldRemainEditable, shapeWidth, shapeWithParametricSource, patchTouchesBodyParameters, withHoleMode, workplaneShapesEqual, shellNeedingRebuild, shellRebuildEntry, shellSizingBody, hollowStretchSincePicture, shellRebuildReference, edgeTreatmentsAfterShell } from "@/lib/workplaneShapes";
 import { normalizeRibStyle, ribFootSwitch, ribGussetWallKeepingPlace, ribLengthKeepingPatch, ribThicknessOnFootPatch } from "@/lib/rib";
@@ -4873,6 +4874,8 @@ export function LayerlingEditor({
   const cadModifierWorkerRestartRef = useRef<() => Worker | null>(() => null);
   const lastMcpErrorRef = useRef<string | null>(null);
   const executeMcpCommandRef = useRef<((command: LayerlingMcpCommand) => Promise<unknown>) | null>(null);
+  /** How many of an AI's commands are at work, for a step one of them writes while the person holds a drag. */
+  const mcpCommandsRunningRef = useRef(0);
   const waitForSketchRebuildsRef = useRef<((stopped: () => boolean) => Promise<WaitWhileOutcome>) | null>(null);
 
   const clearCadModifierWatchdog = useCallback((requestId?: number) => {
@@ -6865,17 +6868,30 @@ export function LayerlingEditor({
 
   /** The shapes as they stood when the drag now going on began, for Esc to put back (#440). */
   const interactionStartShapesRef = useRef<WorkplaneShape[] | null>(null);
+  /**
+   * What Esc puts back once an AI's command has written a step during the drag (audit gp34-77): its change stays, only
+   * the drag goes. Before, the body it had made was gone and the one it had deleted came back, though the step said else.
+   */
+  const interactionCancelRef = useRef<{ shapes: WorkplaneShape[]; step: EditorHistoryEntry | undefined } | null>(null);
   const cancelInteraction = useCallback(() => {
-    const start = interactionStartShapesRef.current;
+    const kept = interactionCancelRef.current;
+    const start = kept?.shapes ?? interactionStartShapesRef.current;
     if (!start || !projectInteractionActiveRef.current) return;
+    interactionCancelRef.current = null;
     shapesRef.current = start;
     setShapes(start);
     syncProjectShapes(start);
     // Nothing happened as far as the history is concerned: no step for a drag that was taken back.
     interactionHistoryChangedRef.current = false;
     dropVases();
+    if (kept) {
+      // The command's step held the body halfway through the drag: it is the same step without it.
+      const newest = historyIndexRef.current === historyRef.current.length - 1 && historyRef.current.at(-1) === kept.step;
+      appendHistoryEntry(editorHistoryEntry(start, selectedIdsRef.current, notesRef.current, placementWorkplaneRef.current), newest);
+      interactionStartShapesRef.current = start;
+    }
     setNotice(t("status.dragCancelled"));
-  }, [syncProjectShapes]);
+  }, [appendHistoryEntry, syncProjectShapes]);
 
   const flushPendingInteractionHistory = useCallback(() => {
     if (interactionHistoryTimerRef.current !== null) {
@@ -6916,6 +6932,7 @@ export function LayerlingEditor({
           interactionHistoryStartRef.current = projectSceneFingerprint(shapesRef.current, notesRef.current, placementWorkplaneRef.current);
           interactionHistoryChangedRef.current = false;
           interactionStartShapesRef.current = shapesRef.current;
+          interactionCancelRef.current = null;
         }
         projectInteractionActiveRef.current = true;
         setProjectInteractionActive((current) => (current ? current : true));
@@ -6927,6 +6944,7 @@ export function LayerlingEditor({
       // since replaced (a simplified mesh, the texture before) and the history relief or a deleted step freed nothing.
       lidFollowStartRef.current = interactionStartShapesRef.current?.some((shape) => shape.bentTubeLid) ? interactionStartShapesRef.current : null;
       interactionStartShapesRef.current = null;
+      interactionCancelRef.current = null;
       setProjectInteractionActive((current) => (current ? false : current));
       if (interactionHistoryTimerRef.current !== null) {
         window.clearTimeout(interactionHistoryTimerRef.current);
@@ -7071,6 +7089,10 @@ export function LayerlingEditor({
         if (activeLevels !== levels) setOpenGroupLevels(activeLevels);
       }
       const nextNotes = notesAfterShapeChange(notesRef.current, shapesRef.current, canonicalNext, new Set(activeLevels.map((level) => level.original.id)), openGroupTransitionRef.current);
+      const dragStart = mcpCommandsRunningRef.current > 0 && projectInteractionActiveRef.current
+        ? interactionCancelRef.current?.shapes ?? interactionStartShapesRef.current
+        : null;
+      const cancelShapes = dragStart && shapesBeforeDragWithStep(dragStart, shapesRef.current, canonicalNext);
       shapesRef.current = canonicalNext;
       selectedIdsRef.current = validSelection;
       notesRef.current = nextNotes;
@@ -7085,6 +7107,7 @@ export function LayerlingEditor({
         || (keyRunKey !== undefined && continuesKeyRun(keyRunRef.current, keyRunKey, now, previousNewest, currentIndex === historyRef.current.length - 1));
       // A step that changes the build plates with the bodies carries what it did to them, for Undo (Antigravity round 24).
       const changed = appendHistoryEntry(withHistoryPlateChange(editorHistoryEntry(canonicalNext, validSelection, nextNotes, placementWorkplaneRef.current), plateChange), replaceCurrent);
+      if (cancelShapes) interactionCancelRef.current = { shapes: cancelShapes, step: changed ? historyRef.current[historyIndexRef.current] : interactionCancelRef.current?.step };
       if (keyRunKey !== undefined) {
         // Only a step the keys just made can be replaced by the next press.
         const newest = historyRef.current[historyIndexRef.current];
@@ -28239,7 +28262,14 @@ export function LayerlingEditor({
   ]);
 
   useEffect(() => {
-    executeMcpCommandRef.current = executeMcpCommand;
+    executeMcpCommandRef.current = async (command) => {
+      mcpCommandsRunningRef.current += 1;
+      try {
+        return await executeMcpCommand(command);
+      } finally {
+        mcpCommandsRunningRef.current -= 1;
+      }
+    };
     waitForSketchRebuildsRef.current = waitForSketchRebuilds;
   }, [executeMcpCommand, waitForSketchRebuilds]);
 
