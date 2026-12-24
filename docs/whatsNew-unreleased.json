@@ -21,6 +21,46 @@
   },
   {
     "topic": {
+      "en": "Shapes",
+      "de": "Formen",
+      "da": "Former"
+    },
+    "title": {
+      "en": "A sliding lid that clicks at every divider",
+      "de": "Ein Schiebedeckel, der an jeder Trennwand einrastet",
+      "da": "Et skydelåg, der klikker ved hver skillevæg"
+    },
+    "body": {
+      "en": "A slide-in lid with click bumps can now stop at every divider on its way, so you open one compartment at a time, as on a pillbox. In Make lid, tick \"Click at every divider\".\n\nThe grooves of the finger notch now sit further back, so your thumb no longer presses on the click bump.",
+      "de": "Ein Schiebedeckel mit Rastnoppen kann jetzt an jeder Trennwand auf seinem Weg anhalten. So öffnest du ein Fach nach dem anderen, wie bei einer Pillendose. Setz dafür beim Deckel den Haken bei „An jeder Trennwand einrasten“.\n\nDie Rillen der Griffmulde sitzen jetzt weiter hinten, damit dein Daumen nicht mehr auf die Rastnoppe drückt.",
+      "da": "Et skydelåg med klikknopper kan nu stoppe ved hver skillevæg på sin vej, så du åbner ét rum ad gangen, som på en pilleæske. Sæt flueben ved \"Klik ved hver skillevæg\", når du laver låget.\n\nRillerne i fingergrebet sidder nu længere tilbage, så din tommelfinger ikke længere trykker på klikknoppen."
+    },
+    "guide": {
+      "section": "lid"
+    }
+  },
+  {
+    "topic": {
+      "en": "Shapes",
+      "de": "Formen",
+      "da": "Former"
+    },
+    "title": {
+      "en": "Building bricks: one fit for all bricks",
+      "de": "Bausteine: eine Passung für alle",
+      "da": "Byggeklodser: én pasning til alle"
+    },
+    "body": {
+      "en": "Found the fit that suits your printer? \"Use this fit for all bricks\" puts it on every brick in the design, and new bricks start with it, in new designs too.\n\nOn a brick gear, \"Rotate axle hole\" now turns the cross hole, and a button beside it turns it by half a tooth.",
+      "de": "Du hast die Passung gefunden, die zu deinem Drucker passt? „Diese Passung für alle Bausteine übernehmen“ setzt sie bei jedem Baustein im Entwurf, und neue Bausteine beginnen damit, auch in neuen Entwürfen.\n\nBeim Baustein-Zahnrad dreht „Achsbohrung drehen“ jetzt das Kreuzloch, und ein Knopf daneben dreht es um einen halben Zahn.",
+      "da": "Har du fundet den pasning, der passer til din printer? \"Brug denne pasning til alle klodser\" sætter den på alle klodser i designet, og nye klodser starter med den, også i nye designs.\n\nPå et klodstandhjul drejer \"Drej akselhul\" nu krydshullet, og en knap ved siden af drejer det en halv tand."
+    },
+    "guide": {
+      "section": "brick"
+    }
+  },
+  {
+    "topic": {
       "en": "Sketch",
       "de": "Skizze",
       "da": "Skitse"
@@ -148,6 +188,80 @@
       "en": "A fillet or chamfer wider than the face has room for could twist the shape. It is now refused.\n\nClick \"Find the largest size that fits\", and layerling finds the size that still works.",
       "de": "Eine Verrundung oder Fase, für die auf der Fläche kein Platz ist, konnte die Form verdrehen. Jetzt wird sie abgelehnt.\n\nKlick auf „Größte passende Größe suchen“, dann findet layerling die Größe, die noch geht.",
       "da": "En afrunding eller fas, som der ikke er plads til på fladen, kunne vride formen. Nu bliver den afvist.\n\nKlik på „Find den største størrelse, der passer“, så finder layerling den størrelse, der stadig virker."
+    }
+  },
+  {
+    "topic": {
+      "en": "Files, import and export",
+      "de": "Dateien, Import und Export",
+      "da": "Filer, import og eksport"
+    },
+    "title": {
+      "en": "Nordic Box and Nordic Cup in STEP files",
+      "de": "Nordic Box und Nordic Cup in STEP-Dateien",
+      "da": "Nordic Box og Nordic Cup i STEP-filer"
+    },
+    "body": {
+      "en": "A STEP export used to leave out Nordic Box and Nordic Cup. Now both go into the file as exact bodies with truly round walls, with all their settings. So you can carry on with them in another CAD program.",
+      "de": "Bisher fehlten Nordic Box und Nordic Cup beim STEP-Export. Jetzt kommen beide als exakte Körper mit wirklich runden Wänden in die Datei, mit allen Einstellungen. So kannst du sie in einem anderen CAD-Programm weiterbearbeiten.",
+      "da": "Før manglede Nordic Box og Nordic Cup i STEP-eksporten. Nu kommer begge med i filen som eksakte former med helt runde vægge og med alle indstillinger. Så kan du arbejde videre med dem i et andet CAD-program."
+    },
+    "guide": {
+      "section": "exporting"
+    }
+  },
+  {
+    "topic": {
+      "en": "Files, import and export",
+      "de": "Dateien, Import und Export",
+      "da": "Filer, import og eksport"
+    },
+    "title": {
+      "en": "Your own server: one design on two computers",
+      "de": "Eigener Server: ein Entwurf an zwei Rechnern",
+      "da": "Egen server: ét design på to computere"
+    },
+    "body": {
+      "en": "If a design on your own server was changed on two computers, layerling puts files, notes and measurements from both together when you open it again. If the bodies were changed on both, the version on the server opens and yours is kept as a design of its own.\n\nA change that never reached the server, because the connection was gone say, is no longer lost.",
+      "de": "Wurde ein Entwurf auf deinem eigenen Server an zwei Rechnern geändert, führt layerling Dateien, Notizen und Messungen von beiden zusammen, wenn du ihn wieder öffnest. Wurden die Körper an beiden geändert, öffnet sich die Fassung vom Server, und deine bleibt als eigener Entwurf erhalten.\n\nEine Änderung, die den Server nie erreicht hat, etwa weil die Verbindung weg war, geht nicht mehr verloren.",
+      "da": "Er et design på din egen server ændret på to computere, lægger layerling filer, noter og målinger fra begge sammen, når du åbner det igen. Er formerne ændret på begge, åbnes versionen fra serveren, og din beholdes som et selvstændigt design.\n\nEn ændring, der aldrig nåede serveren, for eksempel fordi forbindelsen var væk, går ikke længere tabt."
+    },
+    "guide": {
+      "chapter": "files"
+    }
+  },
+  {
+    "topic": {
+      "en": "Speed",
+      "de": "Tempo",
+      "da": "Hastighed"
+    },
+    "title": {
+      "en": "The edge tool opens groups with many holes faster",
+      "de": "Das Kantenwerkzeug öffnet Gruppen mit vielen Löchern schneller",
+      "da": "Kantværktøjet åbner grupper med mange huller hurtigere"
+    },
+    "body": {
+      "en": "– A plate with 24 holes is ready for fillets and chamfers in about 1.3 instead of 1.9 seconds, one with 100 holes in about 11 instead of 18.\n– A STEP file of a text with a rounded or chamfered edge is written in less than half the time, and is only about a third to two fifths as large.",
+      "de": "– Eine Platte mit 24 Löchern ist in etwa 1,3 statt 1,9 Sekunden bereit für Verrundungen und Fasen, eine mit 100 Löchern in etwa 11 statt 18.\n– Eine STEP-Datei von einem Text mit verrundeter oder gefaster Kante ist in weniger als der halben Zeit geschrieben und nur noch etwa ein Drittel bis zwei Fünftel so groß.",
+      "da": "– En plade med 24 huller er klar til afrundinger og faser på cirka 1,3 i stedet for 1,9 sekunder, en med 100 huller på cirka 11 i stedet for 18.\n– En STEP-fil af en tekst med afrundet eller faset kant skrives på under halvdelen af tiden og fylder kun cirka en tredjedel til to femtedele."
+    }
+  },
+  {
+    "topic": {
+      "en": "Fixed",
+      "de": "Behoben",
+      "da": "Rettet"
+    },
+    "title": {
+      "en": "Small things put right",
+      "de": "Kleine Dinge in Ordnung gebracht",
+      "da": "Små ting rettet"
+    },
+    "body": {
+      "en": "– A dormer on a roof no longer loses a corner when you group it.\n– The plate of a new loose insert in a hollowed box is always 0.8 mm thick; often it was only 0.4 mm.\n– In a group in several colours, a part standing on a floor no longer colours the floor around it.\n– The mirror buttons in a sketch show the right signs again.\n– OBJ files with a # in the names of their materials keep their parts and colours apart.",
+      "de": "– Eine Gaube auf einem Dach verliert beim Gruppieren keine Ecke mehr.\n– Die Platte eines neuen losen Einsatzes in einer ausgehöhlten Box ist immer 0,8 mm dick; oft waren es nur 0,4 mm.\n– In einer mehrfarbigen Gruppe färbt ein Teil, das auf einem Boden steht, den Boden um sich herum nicht mehr mit.\n– Die Spiegeln-Knöpfe in der Skizze zeigen wieder die richtigen Zeichen.\n– Bei OBJ-Dateien mit einem # in den Materialnamen bleiben Teile und Farben getrennt.",
+      "da": "– En kvist på et tag mister ikke længere et hjørne, når du grupperer den.\n– Pladen i en ny løs indsats i en udhulet kasse er altid 0,8 mm tyk; ofte var den kun 0,4 mm.\n– I en flerfarvet gruppe farver en del, der står på en bund, ikke længere bunden omkring sig.\n– Spejlknapperne i en skitse viser igen de rigtige tegn.\n– OBJ-filer med et # i materialenavnene holder deres dele og farver adskilt."
     }
   }
 ]
