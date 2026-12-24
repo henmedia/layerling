@@ -3216,9 +3216,13 @@ export function projectShapesExtent(
   return { min, max };
 }
 
-/** The meshes' reach from the bodies' middles measured last, newest last; a moved body keeps its own (see measuredShapeExtent). */
-const measuredReaches: Array<{ shape: WorkplaneShape; key: string; min: THREE.Vector3; max: THREE.Vector3 }> = [];
-const MAX_MEASURED_REACHES = 64;
+type MeasuredReach = { shape: WorkplaneShape; key: string; min: THREE.Vector3; max: THREE.Vector3 };
+/** The mesh's reach from the body's middle, kept with the body as long as it does not change: the overlays ask in every frame. */
+const measuredReachOf = new WeakMap<WorkplaneShape, Map<string, MeasuredReach>>();
+const MAX_REACHES_PER_BODY = 16;
+/** Those measured last, newest last: a body that was only moved is a new one and takes its reach from here. */
+const measuredReaches: MeasuredReach[] = [];
+const MAX_MEASURED_REACHES = 256;
 
 /** Whether each of these axes runs along one of the body's own: turned by quarter turns against them, or not at all. */
 function standsAlongAxes(shape: WorkplaneShape, axes: readonly THREE.Vector3[]) {
@@ -3243,7 +3247,8 @@ export function measuredShapeExtent(shape: WorkplaneShape, xAxis: THREE.Vector3,
   // A text's mesh changes when its font arrives, a building part's when the kernel does, with no new shape.
   const key = [...xAxis.toArray(), ...yAxis.toArray(), ...zAxis.toArray(), manifoldRevision(), fontChangeCount()].join(":");
   const center = shapeCenter(shape);
-  let known = measuredReaches.find((entry) => entry.key === key && sameShapeApartFromPosition(entry.shape, shape));
+  let own = measuredReachOf.get(shape);
+  let known = own?.get(key) ?? measuredReaches.find((entry) => entry.key === key && sameShapeApartFromPosition(entry.shape, shape));
   if (!known) {
     const min = new THREE.Vector3(Infinity, Infinity, Infinity);
     const max = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
@@ -3258,6 +3263,11 @@ export function measuredShapeExtent(shape: WorkplaneShape, xAxis: THREE.Vector3,
     known = { shape, key, min, max };
     measuredReaches.push(known);
     if (measuredReaches.length > MAX_MEASURED_REACHES) measuredReaches.shift();
+  }
+  if (!own) measuredReachOf.set(shape, (own = new Map()));
+  if (!own.has(key)) {
+    if (own.size >= MAX_REACHES_PER_BODY) own.clear();
+    own.set(key, known);
   }
   const from = center.sub(origin);
   const middle = new THREE.Vector3(from.dot(xAxis), from.dot(yAxis), from.dot(zAxis));

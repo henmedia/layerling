@@ -167,7 +167,7 @@ describe("Audit gp24-03: height handle snap landed face after parametric clamps"
     const liftBody = source.slice(liftStart, liftEnd);
 
     // Lift height snap also uses startShape moving bounds, and syncs guides AFTER wheel nudge and elevation clamp.
-    expect(liftBody).toContain("liftHeightSnapFor(shapesRef.current, transform.ids, transform.items.map((item) => item.startShape))");
+    expect(liftBody).toContain("liftHeightSnapFor(shapesRef.current, transform.ids, transform.items.map((item) => item.startShape), measuredHeightBox)");
     const nudgeIdx = liftBody.indexOf("delta += nudge;");
     const liftGuidesIdx = liftBody.indexOf("syncHeightSnapGuides(");
     expect(nudgeIdx).toBeGreaterThan(-1);

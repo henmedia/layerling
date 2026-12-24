@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import * as THREE from "three";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { originFrameForShapes } from "@/components/WorkplaneViewport";
 import { projectShapesExtent, syncCornerRulerToolOverlay, type CornerRulerInstance, type CornerRulerOverlayState, type ThreeState } from "@/components/workplane/ViewportOverlays";
 import { meshForShape } from "@/lib/editorMeshCore";
@@ -43,6 +43,13 @@ function cornerReads(shapes: WorkplaneShape[]) {
 }
 
 const plate = horizontalPlacementWorkplane();
+
+/** How many meshes were asked for to measure a body. */
+const meshes = vi.hoisted(() => ({ framed: 0 }));
+vi.mock("@/lib/editorMeshCore", async (importOriginal) => {
+  const original = await importOriginal<typeof import("@/lib/editorMeshCore")>();
+  return { ...original, framingMeshForShape: (shape: WorkplaneShape) => { meshes.framed += 1; return original.framingMeshForShape(shape); } };
+});
 
 describe("the distance to a turned round body", () => {
   it("runs to the post, not to the corner of its box", () => {
@@ -107,6 +114,19 @@ describe("the distance to a turned round body", () => {
         expect(cornerReads([shape])).toEqual({ x: box.min.x, z: box.min.z, up: box.min.y });
       }
     }
+  });
+
+  it("measures each body of a large ring once, however often the view is drawn", () => {
+    const ring = Array.from({ length: 300 }, (_, index) => body(`post-${index}`, { kind: "gear", rotation: 0.7 + index }));
+    cornerReads(ring);
+    const built = meshes.framed;
+    expect(built).toBeGreaterThanOrEqual(ring.length);
+    cornerReads(ring);
+    // One short list for all of them measured every body again at each drawing.
+    expect(meshes.framed).toBe(built);
+    // A body that was only moved keeps its reach as well.
+    cornerReads([{ ...ring[299], x: 90 }]);
+    expect(meshes.framed).toBe(built);
   });
 
   it("moves a body by the figure the ruler shows when another is typed", () => {

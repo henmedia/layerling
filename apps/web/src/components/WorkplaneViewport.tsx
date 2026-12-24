@@ -1659,8 +1659,14 @@ function objectSnapThreshold(state: ThreeState, at: THREE.Vector3) {
 
 const OBJECT_SNAP_GUIDE_OVERHANG = 6;
 
-/** A body's height range and footprint in the world, for the lift arrow's snap. */
+/** A body's height range and footprint in the world, by the box round it, as the height handle resizes it. */
 function worldHeightBox(shape: WorkplaneShape): HeightSnapBox {
+  const { min, max } = projectShapeExtent(shape, WORLD_X_AXIS, WORLD_Y_AXIS, WORLD_Z_AXIS, new THREE.Vector3());
+  return { minY: min.y, maxY: max.y, minX: min.x, maxX: max.x, minZ: min.z, maxZ: max.z };
+}
+
+/** The same by the body itself, for the lift arrow, whose height is the body's own (liftGeometryForFrame). */
+export function measuredHeightBox(shape: WorkplaneShape): HeightSnapBox {
   const { min, max } = measuredShapesExtent([shape], WORLD_X_AXIS, WORLD_Y_AXIS, WORLD_Z_AXIS, new THREE.Vector3());
   return { minY: min.y, maxY: max.y, minX: min.x, maxX: max.x, minZ: min.z, maxZ: max.z };
 }
@@ -1669,14 +1675,15 @@ function worldHeightBox(shape: WorkplaneShape): HeightSnapBox {
  * The heights the lift arrow snaps to (forum, Kanal-Nautiker): the bottom, middle and top of the other visible bodies
  * against those of the lifted selection, as the arrows on the plate snap to edges and middles. Null with no body to snap to.
  */
-function liftHeightSnapFor(
+export function liftHeightSnapFor(
   shapes: WorkplaneShape[],
   ids: readonly string[],
   movingShapes?: readonly WorkplaneShape[],
+  boxOf: (shape: WorkplaneShape) => HeightSnapBox = worldHeightBox,
 ): { moving: HeightSnapBox; targets: HeightSnapBox[] } | null {
   const moved = new Set(ids);
-  const boxes = (movingShapes ?? shapes.filter((entry) => moved.has(entry.id))).map(worldHeightBox);
-  const targets = shapes.filter((entry) => !moved.has(entry.id) && !entry.hidden && !entry.previewOnly).map(worldHeightBox);
+  const boxes = (movingShapes ?? shapes.filter((entry) => moved.has(entry.id))).map(boxOf);
+  const targets = shapes.filter((entry) => !moved.has(entry.id) && !entry.hidden && !entry.previewOnly).map(boxOf);
   if (boxes.length === 0 || targets.length === 0) return null;
   const moving = boxes.reduce((all, box) => ({
     minY: Math.min(all.minY, box.minY), maxY: Math.max(all.maxY, box.maxY),
@@ -7452,7 +7459,7 @@ export function WorkplaneViewport({
         if (state && !transform.alongShape && Math.abs(axis.y) > 0.999 && workspaceRef.current.objectSnap) {
           if (transform.liftHeightSnap === undefined) {
             transform.liftHeightSnap = isWorldHorizontalWorkplane(placementWorkplaneRef.current)
-              ? liftHeightSnapFor(shapesRef.current, transform.ids, transform.items.map((item) => item.startShape))
+              ? liftHeightSnapFor(shapesRef.current, transform.ids, transform.items.map((item) => item.startShape), measuredHeightBox)
               : null;
           }
           const snapBox = transform.liftHeightSnap;

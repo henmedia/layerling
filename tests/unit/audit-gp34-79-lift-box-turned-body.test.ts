@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
-import { originFrameForShapes } from "@/components/WorkplaneViewport";
+import { liftHeightSnapFor, measuredHeightBox, originFrameForShapes } from "@/components/WorkplaneViewport";
 import { selectionFrameForShapes } from "@/components/workplane/viewportShapeObjects";
 import { meshAabb } from "@/lib/editorMeshCore";
 import { groundFootprintForFrame, liftGeometryForFrame, type SelectionFrame } from "@/lib/liftGeometry";
@@ -56,6 +56,16 @@ describe("the height at the lift arrow", () => {
     const post = body("post", { rotationX: 30, rotation: 45, elevation: 5 });
     expect(meshAabb(post).minY).toBeGreaterThan(1);
     expect(groundFootprintForFrame(selectionFrameForShapes([post], ["post"], plate)!, plate)).not.toBeNull();
+  });
+
+  it("snaps the lifted body itself to others, while the height handle goes on resizing the box", () => {
+    const post = body("post", { rotationX: 30, rotation: 45 });
+    const ball = body("ball", { kind: "sphere", x: 40, elevation: 0, rotationX: 30, rotation: 45 });
+    const lifted = liftHeightSnapFor([post, ball], ["post"], [post], measuredHeightBox)!;
+    expect(lifted.moving.minY).toBeCloseTo(lift(post).elevation, 9);
+    expect(lifted.targets[0].minY).toBeCloseTo(0, 4);
+    const resized = liftHeightSnapFor([post, ball], ["post"], [post])!;
+    expect(resized.moving.minY).toBeCloseTo(liftGeometryForFrame({ ...selectionFrameForShapes([post], ["post"], plate)! }, plate).low, 9);
   });
 
   it("stays as it was for upright bodies, turned boxes and frames that are no longer the body's", () => {
