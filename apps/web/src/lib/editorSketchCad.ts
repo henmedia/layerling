@@ -400,7 +400,7 @@ export async function cadShapeFromSketchSweep(profile: SketchProfile, existing?:
   });
   const shape = shapeFromCadMesh(sketchMeshReference(source, existing), response.positions, response.normals, response.indices, response.brep, response.deflection ?? SKETCH_CAD_DEFLECTION, sketchRebuildSnap(profile, existing, undefined, true));
   if (!shape) throw new Error(t("sketch.sweepFailed"));
-  return { ...shape, sketchProfile: cloneSketchProfile(profile), sketchOperation: "sweep" as const };
+  return { ...shape, sketchProfile: cloneSketchProfile(profile), sketchOperation: "sweep" as const, sketchPose: undefined };
 }
 
 /**
@@ -517,6 +517,7 @@ async function cadShapeFromSketchRevolve(
       sketchProfile: cloneSketchProfile(drawn),
       sketchOperation: "revolve",
       sketchRevolve: settings,
+      sketchPose: undefined,
     });
     return existing ? canonicalizeShape(carryShapePivot(existing, carryPreservedShapeMetadata(existing, revolved))) : revolved;
   } catch {

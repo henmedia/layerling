@@ -109,7 +109,7 @@ describe("#17 closed tools and sketches let go of what they kept", () => {
 describe("#30.2 a fill rebuild keeps the outline where it stood", () => {
   it("moves the body by the outline's new middle when the built middle is known", () => {
     const rebuild = slice(editor, "const rebuildSketchBodyFill = useCallback(", "const scheduleSketchFillUpdate = useCallback(");
-    expect(rebuild).toContain("movedWithEditedOutline(placed, current, sketchBodyAnchor(current), { x: extrusion.x, z: extrusion.z }, sketchPartAxes(current))");
+    expect(rebuild).toContain("movedWithEditedOutline(placed, pose, sketchBodyAnchor(pose), { x: extrusion.x, z: extrusion.z }, sketchPartAxes(pose))");
     expect(rebuild).toContain("stretch || !builtMiddleKnown ? placed");
   });
 });

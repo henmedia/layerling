@@ -1609,14 +1609,18 @@ export type CadBrepFrame = {
 };
 
 /**
- * Where an extruded sketch body's sketch lay once an edge treatment or hollowing baked its turn and place into its exact
+ * Where a sketch body's sketch lay once an edge treatment or hollowing baked its turn and place into its exact
  * body (#1006): `transform` takes sketch points (y up from the sketch) into the exact body's own coordinates, `height`
- * is the extrusion's and `anchor` the point of the outline under the body's middle, as it was before.
+ * is the body's own and `anchor` the point of the outline under its middle, as they were before. Along which of its axes
+ * it was mirrored is kept beside the transform, which only turns and moves.
  */
 export type SketchPose = {
   transform: number[];
   height: number;
   anchor: { x: number; z: number };
+  mirrorX?: boolean;
+  mirrorY?: boolean;
+  mirrorZ?: boolean;
 };
 
 /**

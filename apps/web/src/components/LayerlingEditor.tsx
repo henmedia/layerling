@@ -6091,7 +6091,8 @@ export function LayerlingEditor({
   }, [baseViewportShapes, cablePreviewShapes, cableTool, clearanceGhostIds, clearanceOverlapShapes, clearanceStale, intersectPreviewIds, intersectPreviewShape, splitSeeThrough, splitTargetKey]);
   // A revolve sketch on the base plate is a side view: the bodies are shown from the front, as the profile is drawn (#525).
   // Opened again to edit a body that stands upright, it is the same side view: that body stands at its height, not on the plate's workplane.
-  const editedRevolveShape = sketchActive && sketchOperation === "revolve" && editingSketchShapeId ? shapes.find((shape) => shape.id === editingSketchShapeId) : undefined;
+  const editedRevolveBody = sketchActive && sketchOperation === "revolve" && editingSketchShapeId ? shapes.find((shape) => shape.id === editingSketchShapeId) : undefined;
+  const editedRevolveShape = useMemo(() => (editedRevolveBody ? sketchPoseOf(editedRevolveBody) : undefined), [editedRevolveBody]);
   const revolveSketchFront = sketchActive && sketchOperation === "revolve"
     && (placementWorkplaneIsBase(activeSketchWorkplane) || (editedRevolveShape ? revolveBodyStandsUpright(editedRevolveShape) : false));
   // When editing an upright revolved body that was moved in x/z, project the surrounding bodies relative to its axis (#2344).
@@ -6105,7 +6106,8 @@ export function LayerlingEditor({
   const editingTextPath = sketchActive && sketchOfText;
   // The sketch of a mirrored body opens as it was drawn; the bodies around it are shown mirrored to match (#896).
   const sketchMirrorAbout = useMemo((): SketchMirrorAbout | null => {
-    const edited = sketchActive && !revolveSketchFront && editingSketchShapeId ? shapes.find((shape) => shape.id === editingSketchShapeId) : undefined;
+    const body = sketchActive && !revolveSketchFront && editingSketchShapeId ? shapes.find((shape) => shape.id === editingSketchShapeId) : undefined;
+    const edited = body ? sketchPoseOf(body) : undefined;
     if (!(edited?.sketchProfile || edited?.textPath) || !(edited.mirrorX || edited.mirrorZ)) return null;
     const operation = sketchBodyOperation(edited);
     if (operation !== "extrude" && operation !== "sweep") return null;
@@ -7795,14 +7797,16 @@ export function LayerlingEditor({
       if (projectInfoRef.current.projectId !== sourceProjectId || sketchActiveRef.current || historyViewStateRef.current) return;
       const currentTarget = shapesRef.current.find((shape) => shape.id === selectedShape.id);
       if (!currentTarget?.sketchProfile || bodyLocked(currentTarget)) return;
-      const quaternion = quaternionForShape(currentTarget);
+      // Baked by an edge treatment, it opens where its sketch was drawn, as an extrusion does (GP34).
+      const body = sketchPoseOf(currentTarget);
+      const quaternion = quaternionForShape(body);
       const normal = new THREE.Vector3(0, 1, 0).applyQuaternion(quaternion).normalize();
       const xAxis = new THREE.Vector3(1, 0, 0).applyQuaternion(quaternion).normalize();
       const origin = new THREE.Vector3(
-        currentTarget.x,
-        (currentTarget.elevation ?? 0) + currentTarget.height / 2,
-        currentTarget.z,
-      ).addScaledVector(normal, -currentTarget.height / 2);
+        body.x,
+        (body.elevation ?? 0) + body.height / 2,
+        body.z,
+      ).addScaledVector(normal, -body.height / 2);
       editWorkplane = placementWorkplaneFromSurface(
         { x: origin.x, y: origin.y, z: origin.z },
         { x: normal.x, y: normal.y, z: normal.z },
@@ -7834,8 +7838,8 @@ export function LayerlingEditor({
         unmatchedScale = true;
       }
       // Open an upright revolved body's sketch at its current elevation so it lines up with surrounding bodies (#2344).
-      if (revolveBodyStandsUpright(currentTarget) && !currentTarget.mirrorY) {
-        turn = revolveEditVerticalTurn(currentTarget.elevation ?? 0, maxZ);
+      if (revolveBodyStandsUpright(body) && !body.mirrorY) {
+        turn = revolveEditVerticalTurn(body.elevation ?? 0, maxZ);
       }
     }
     beginSketch(operation, initialProfile, selectedShape.id, initialRevolve, editWorkplane, turn, noteScale, unmatchedScale ? t("status.revolveEditScaleLost") : undefined);
@@ -9712,14 +9716,17 @@ export function LayerlingEditor({
     if (!current?.sketchProfile || current.sketchOperation === "revolve" || current.sketchOperation === "sweep") throw new Error(t("status.selectSketchShape"));
     const stretch = sketchBodyStretch(current);
     const source = stretch ? stretchedSketchProfile(profile, stretch.x, stretch.z) : profile;
-    const extrusion = await cadShapeFromSketchProfile(source, current.height, current);
-    const placed = placeSketchShape(extrusion, placementWorkplaneRef.current, current);
+    // Turned as its sketch lay and as high as it was drawn, also when an edge treatment baked that in (GP34): a treated
+    // body on a side wall came out lying flat, as high as it reached up.
+    const pose = sketchPoseOf(current);
+    const extrusion = await cadShapeFromSketchProfile(source, pose.height, pose);
+    const placed = placeSketchShape(extrusion, placementWorkplaneRef.current, pose);
     // A fill that grows the outline on one side (a key ring's eye, a line round it) moves its middle: the body is moved
     // by as much, as finishing a sketch does, so the outline stays where it stood (Antigravity round 31). Only where the
     // body knows the middle it was built with (its pose or its exact frame) and is not stretched: the outline's points
     // alone leave out what the old fill added, and moving by that would shift a body that stood right.
     const builtMiddleKnown = Boolean(current.sketchPose || (current.cadBrep && current.cadBrepFrame));
-    return stretch || !builtMiddleKnown ? placed : movedWithEditedOutline(placed, current, sketchBodyAnchor(current), { x: extrusion.x, z: extrusion.z }, sketchPartAxes(current));
+    return stretch || !builtMiddleKnown ? placed : movedWithEditedOutline(placed, pose, sketchBodyAnchor(pose), { x: extrusion.x, z: extrusion.z }, sketchPartAxes(pose));
   }, []);
   /**
    * Whether a body rebuilt after a wait may still take its place (Antigravity round 38): the design is the one it was
@@ -9805,8 +9812,10 @@ export function LayerlingEditor({
     const runtime = await getManifoldRuntime();
     if (!stillWanted()) return null;
     const turned = revolveBuildProfile(runtime, source.sketchProfile);
+    // Baked by an edge treatment, it stands turned as its sketch lay, as when its sketch is finished (GP34).
+    const pose = sketchPoseOf(current);
     const shift = revolveAxisShift(
-      current,
+      pose,
       { profile: turned, settings: current.sketchRevolve ?? {} },
       { profile: turned, settings },
       widthScale,
@@ -9818,19 +9827,19 @@ export function LayerlingEditor({
       name: current.name,
       color: current.color,
       hole: current.hole,
-      x: current.x + shift.x,
-      z: current.z + shift.z,
-      elevation: (current.elevation ?? 0) + shift.y,
+      x: pose.x + shift.x,
+      z: pose.z + shift.z,
+      elevation: (pose.elevation ?? 0) + shift.y,
       width,
       depth,
       height,
       size: Math.max(width, depth),
-      rotation: current.rotation,
-      rotationX: current.rotationX,
-      rotationZ: current.rotationZ,
-      mirrorX: current.mirrorX,
-      mirrorY: current.mirrorY,
-      mirrorZ: current.mirrorZ,
+      rotation: pose.rotation,
+      rotationX: pose.rotationX,
+      rotationZ: pose.rotationZ,
+      mirrorX: pose.mirrorX,
+      mirrorY: pose.mirrorY,
+      mirrorZ: pose.mirrorZ,
       locked: current.locked,
       hidden: current.hidden,
       pinnedSizes: current.pinnedSizes,
@@ -23472,7 +23481,7 @@ export function LayerlingEditor({
           const switchingToExtrude = targetOperation === "extrude" && sketchBodyOperation(target) !== "extrude";
           let rebuilt: WorkplaneShape | null;
           if (targetOperation === "extrude") {
-            const extrudeHeight = switchingToExtrude && params.height === undefined ? 10 : updated.height;
+            const extrudeHeight = switchingToExtrude && params.height === undefined ? 10 : poseSource.height;
             const extrusion = await cadShapeFromSketchProfile(nextProfile, extrudeHeight, poseSource);
             const placed = placedLikeExisting(extrusion, poseSource);
             rebuilt = canonicalizeShape(carryShapePivot(updated, carryPreservedShapeMetadata(updated, placed)));
