@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { describe, expect, it } from "vitest";
-import { importedShapesFrom3mf } from "@/lib/threemfImport";
+import { importedShapeFrom3mf, importedShapesFrom3mf } from "@/lib/threemfImport";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /*
@@ -62,6 +62,12 @@ describe("3MF files of OpenSCAD: the colour of cut faces (package 89)", () => {
   it("a body its author gave that very colour stays a body in it, and a cutter's own colour stays a colour", () => {
     expect(read(file("openscad-userback.3mf")).map((shape) => shape.color)).toEqual(["#ff0000", "#9dcb51"]);
     expect(read(file("openscad-cutblue.3mf")).map((shape) => shape.color)).toEqual(["#f9d72c", "#0000ff"]);
+  });
+
+  it("a design, which reads the kept file again when it opens, gets the very same mesh", () => {
+    const bytes = file("openscad-cutred.3mf");
+    const again = importedShapeFrom3mf("part.3mf", bytes.slice().buffer as ArrayBuffer, { saved: true });
+    expect(again.importedMesh).toEqual(read(bytes)[0].importedMesh);
   });
 
   it("the same colours in a file of another program are read as before", () => {

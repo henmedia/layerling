@@ -28,6 +28,9 @@ export function openscadCutColour(own: string | undefined) {
   return own ? CUT_COLOURS.get(own.toLowerCase()) : undefined;
 }
 
+/** Faces looked at in all for the shells round the hollows of one object (about a second); past that a hollow takes the object's first colour. */
+const MAX_LOOKED_AT = 50_000_000;
+
 /** Any direction that no face or edge of a drawn model is likely to run along. */
 const OUTWARDS = [0.8017837257372732, 0.3581, 0.4783] as const;
 
@@ -93,7 +96,10 @@ export function recolourOpenscadCutFaces(positions: ArrayLike<number>, triangles
     return queue;
   };
   const coloured = spread(triangles.map((_, index) => index).filter((index) => !open[index]), (face, from) => { keys[triangles[face]] = keys[triangles[from]]; });
-  // What is left touches no face of another colour.
+  // What is left touches no face of another colour. Mostly the object has one other colour, and nothing is to be found out.
+  const first = keys[triangles[coloured[0]]];
+  const several = coloured.some((face) => keys[triangles[face]] !== first);
+  let looked = 0;
   for (let start = 0; start < triangles.length; start += 1) {
     if (!open[start]) continue;
     open[start] = false;
@@ -116,14 +122,15 @@ export function recolourOpenscadCutFaces(positions: ArrayLike<number>, triangles
     }
     if (volume >= 0) continue;
     let nearest = Infinity;
-    let key = "";
-    for (const face of coloured) {
+    let key = first;
+    looked += coloured.length;
+    if (several && looked <= MAX_LOOKED_AT) for (const face of coloured) {
       const distance = hitDistance(own, face * 9, from);
       if (distance < nearest) {
         nearest = distance;
         key = keys[triangles[face]];
       }
     }
-    if (nearest < Infinity) for (const face of shell) keys[triangles[face]] = key;
+    for (const face of shell) keys[triangles[face]] = key;
   }
 }
