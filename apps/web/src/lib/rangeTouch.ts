@@ -137,8 +137,9 @@ export function installRangeTouch() {
     (event) => {
       // The events this module hands the slider itself go through untouched.
       if (!event.isTrusted) return;
-      // A finger is the first one only when no other is down: one still noted here has gone without a word.
-      if (event.pointerType === "touch" && event.isPrimary) letGoAll((pointerType) => pointerType === "touch");
+      // A finger is the first one only when no other is down, and there is one pen: any still noted here has gone without
+      // a word. A finger beside a pen, or a pen beside a finger, ends nothing.
+      if (event.isPrimary) letGoAll((pointerType) => pointerType === event.pointerType);
       const input = sliderAt(event.target, event.clientX, event.clientY);
       if (!input) return;
       const geometry = geometryOf(input);
@@ -172,6 +173,8 @@ export function installRangeTouch() {
       let last = event;
       const move = (moveEvent: PointerEvent) => {
         if (moveEvent.pointerId !== pointerId) return;
+        // Greyed out or gone from the page meanwhile: the drag is over.
+        if (input.disabled || !input.isConnected) return finish("pointercancel", moveEvent);
         last = moveEvent;
         moveEvent.preventDefault();
         setSliderValue(input, rangeValueAt(geometryOf(input), moveEvent.clientX - grab, step));

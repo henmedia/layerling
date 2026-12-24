@@ -160,8 +160,8 @@ describe("a value in the properties panel", () => {
       slider.style.pointerEvents = "none";
       vi.spyOn(slider, "getBoundingClientRect").mockReturnValue({ left: 0, top: 0, width: 217, height: 16, right: 217, bottom: 16, x: 0, y: 0, toJSON: () => ({}) } as DOMRect);
       const knob = () => rangeThumbX({ left: 0, width: 217, min: Number(slider.min), max: Number(slider.max), value: Number(slider.value) });
-      const press = (pointerId: number, isPrimary = false) => {
-        const event = { isTrusted: true, type: "pointerdown", target: slider, clientX: knob(), clientY: 8, pointerId, pointerType: "touch", isPrimary, button: 0, buttons: 1, preventDefault: vi.fn(), stopPropagation: vi.fn() };
+      const press = (pointerId: number, isPrimary = false, pointerType = "touch") => {
+        const event = { isTrusted: true, type: "pointerdown", target: slider, clientX: knob(), clientY: 8, pointerId, pointerType, isPrimary, button: 0, buttons: 1, preventDefault: vi.fn(), stopPropagation: vi.fn() };
         act(() => listener(event));
         return event;
       };
@@ -206,6 +206,41 @@ describe("a value in the properties panel", () => {
       const scroll = new Event("touchmove", { bubbles: true, cancelable: true });
       window.dispatchEvent(scroll);
       expect(scroll.defaultPrevented).toBe(false);
+    });
+
+    it("a pen whose end never came is gone when the pen comes down again, under a number of its own", () => {
+      const { interactions, press, presses } = fingers();
+      press(10, true, "pen");
+      // A finger beside the pen leaves its drag alone.
+      press(20, true);
+      expect(presses).toEqual([10]);
+      press(11, true, "pen");
+      expect(presses).toEqual([10, 11]);
+      lift(11);
+      expect(interactions).toEqual([true, false, true, false]);
+    });
+
+    it.each(["disabled", "taken away"])("one %s while it is dragged moves no further and is let go", (how) => {
+      const { interactions, slider, press } = fingers();
+      const values: string[] = [];
+      press(1, true);
+      const parent = slider.parentElement!;
+      const next = slider.nextSibling;
+      const before = slider.value;
+      if (how === "disabled") slider.disabled = true;
+      else slider.remove();
+      slider.addEventListener("input", () => values.push(slider.value));
+      const move = new MouseEvent("pointermove", { bubbles: true, cancelable: true, clientX: 200 });
+      Object.defineProperty(move, "pointerId", { value: 1 });
+      act(() => { window.dispatchEvent(move); });
+      expect(values).toEqual([]);
+      expect(slider.value).toBe(before);
+      const scroll = new Event("touchmove", { bubbles: true, cancelable: true });
+      window.dispatchEvent(scroll);
+      expect(scroll.defaultPrevented).toBe(false);
+      if (how === "disabled") expect(interactions).toEqual([true, false]);
+      else parent.insertBefore(slider, next);
+      slider.disabled = false;
     });
   });
 
