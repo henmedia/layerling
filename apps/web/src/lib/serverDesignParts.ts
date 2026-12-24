@@ -608,6 +608,8 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
       const wasRefused = refused;
       refused = Boolean(kept?.refused) || (refused && (!kept?.base || refusedAt === null || kept.base.revision === refusedAt));
       const editor = own.ofAnotherTab() ? inEditor() : null;
+      // With nothing known of the file so far nobody can tell whether the editor has a change of its own: it may.
+      const clean = base !== null && editor?.owes === false;
       if (editor && wasRefused && !refused) own.stopped = true;
       know(null, null);
       const before = kept?.base && { attachments: new Map(kept.base.files), notes: new Map(kept.base.notes), bodies: kept.base.bodies, sides: kept.base.sides && new Map(kept.base.sides) };
@@ -617,7 +619,7 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
       if (!kept?.base || !before || !named) return false;
       know({ ...before, bodies: named[1] ? bodies : before.bodies }, kept.base.revision,
         new Map([...kept.copies, named].map(([copy, same]) => [copy, { turn: 0, same, holds: copy === at ? contentsOf(mine, bodies) : undefined }])));
-      if (editor) shown = [contentsOf(mine, bodies), ...(editor.owes ? [] : [editor.contents])];
+      if (editor) shown = [contentsOf(mine, bodies), ...(clean ? [editor.contents] : [])];
       own.shows();
       return true;
     },

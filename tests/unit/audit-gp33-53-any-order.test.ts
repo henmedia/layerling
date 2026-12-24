@@ -317,6 +317,19 @@ describe("the record a browser keeps of a server file", () => {
     expect(holder.full).toBe(false);
   });
 
+  it("a tab that knew nothing of the file has its change for its own, also once another tab's copy tells what the file held", () => {
+    const it = opened();
+    const holder = it.again();
+    holder.leaveToOtherTab();
+    let shows = stateOf("own");
+    holder.start({ at: 10, mine: designPartsOf(shows), bodies: "own" });
+    holder.holds = () => shows;
+    fromOtherTab({ storage: it.storage, holder }, 20, stateOf("z"));
+    expect([holder.busy(), holder.onlyShows()]).toEqual([true, false]);
+    shows = stateOf("z");
+    expect([holder.busy(), holder.onlyShows()]).toEqual([false, true]);
+  });
+
   it("while a state waits for a drag to end, what stands beside the scene is compared with that one: the page has it already", () => {
     const { holder } = opened();
     holder.came(stateOf("z"), file({ revision: "r2", bodies: "z", sides: beside({ drawingInfo: { number: "N2" } }) }));
