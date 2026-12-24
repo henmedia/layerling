@@ -72,14 +72,13 @@ describe("Package 85: the tape measure's labels in the language's number format"
     expect(source.slice(at, at + 160)).toContain("shownNumber(overlay.label.text)");
   });
 
-  it("typed as the label reads or with a point, a length is the same in every language and unit", async () => {
+  it("typed as the label reads or with a point, a length is the same in every language and unit", () => {
     for (const unit of ["millimeters", "inches"] as const) {
       setLengthUnit(unit);
       for (const language of LANGUAGES) {
-        await setLanguage(language, false);
         for (const mm of [12.5, 0.05, 1.234, 1234.567, 100000]) for (const accuracy of [1, 2, 3] as const) {
           const plain = formatLengthMm(mm, accuracy);
-          expect(parseLengthMm(shownNumber(plain)), `${language} ${plain}`).toBe(parseLengthMm(plain));
+          expect(parseLengthMm(shownNumber(plain, language)), `${language} ${plain}`).toBe(parseLengthMm(plain));
         }
       }
     }

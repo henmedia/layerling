@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { act, createElement, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -112,6 +114,23 @@ describe("Package 85: a window low in the view, and the view gets lower without 
     expect([top(".bar"), top(".tape")]).toEqual([480, 50]);
     viewGets(420);
     expect(top(".bar")).toBe(420 - 200);
+    expect(top(".tape")).toBe(50);
+  });
+
+  it("the buttons of the tape measure and the protractor watch the bar they hang in, which changes with the view", () => {
+    const source = readFileSync(path.resolve(__dirname, "../../apps/web/src/components/WorkplaneViewport.tsx"), "utf8");
+    const at = source.indexOf("const TAPE_PANEL: MovablePanelOptions = {");
+    expect(source.slice(at, source.indexOf("};", at))).toContain("watchSize: true,");
+    // With it, the bar standing elsewhere all of a sudden (two columns in a lower view) does not take them along.
+    remember("test.tape", 300, 50);
+    const options: MovablePanelOptions = { area: (panel) => panel.closest<HTMLElement>(".workplane-stage"), watchSize: true };
+    act(() => root.render(createElement("div", { className: "bar", style: { top: 400 } }, createElement(Panel, { name: "tape", options }))));
+    expect(top(".tape")).toBe(50);
+    const bar = stage.querySelector<HTMLElement>(".bar")!;
+    act(() => {
+      bar.style.top = "250px";
+      observers.forEach(({ callback, targets }) => { if (targets.includes(bar)) callback([], {} as ResizeObserver); });
+    });
     expect(top(".tape")).toBe(50);
   });
 
