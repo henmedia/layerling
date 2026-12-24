@@ -1,5 +1,5 @@
 import { circularArcCenter } from "@/lib/sketchCircularArc";
-import { outlineWithin, pointInPolygon, type PlanePoint } from "@/lib/sketchContainment";
+import { polygonInside, type PlanePoint } from "@/lib/sketchContainment";
 import type { SketchPoint, SketchProfile, SketchSegment } from "@/types/layerling";
 
 /**
@@ -880,23 +880,13 @@ export function sketchProfileFromDxf(text: string): DxfImportResult {
 const NESTING_STEPS = 8;
 /** How far finer steps may lie off a curve, in mm, where eight leave it open which outline lies in which. */
 const NESTING_SAGITTA = 0.01;
+/** How many pairs of a corner and a side the finer look may cost in a drawing; what costs more is answered in eight steps. */
+const NESTING_BUDGET = 1_000_000;
 
 /** How far a curve read in one step lies off it at most, in mm; read in n steps, the n-th part of the n-th part of it. */
 function curveSagitta({ start, c1, c2, end }: Piece) {
   if (!c1 || !c2) return 0;
   return 0.75 * Math.max(Math.hypot(start.x - 2 * c1.x + c2.x, start.y - 2 * c1.y + c2.y), Math.hypot(c1.x - 2 * c2.x + end.x, c1.y - 2 * c2.y + end.y));
-}
-
-/** Whether a point lies no further than `reach` from the outline. */
-function nearPolygon(point: PlanePoint, polygon: readonly PlanePoint[], reach: number) {
-  return polygon.some((from, index) => {
-    const to = polygon[(index + 1) % polygon.length];
-    const dx = to.x - from.x;
-    const dz = to.z - from.z;
-    const span = dx * dx + dz * dz;
-    const t = span > 0 ? Math.min(1, Math.max(0, ((point.x - from.x) * dx + (point.z - from.z) * dz) / span)) : 0;
-    return Math.hypot(point.x - (from.x + t * dx), point.z - (from.z + t * dz)) <= reach;
-  });
 }
 
 /**
@@ -912,20 +902,25 @@ function dxfParts(
   place: (point: DxfImportPoint) => PlanePoint,
 ): DxfImportParts {
   const polygonOf = (ring: readonly Piece[], stepsOf: (piece: Piece) => number) => ring.flatMap((piece) => {
-    const steps = piece.c1 ? stepsOf(piece) : 1;
+    const steps = stepsOf(piece);
     return Array.from({ length: steps }, (_, step) => place(curvePoint(piece, step / steps)));
   });
-  const polygons = rings.map((ring) => polygonOf(ring, () => NESTING_STEPS));
+  const polygons = rings.map((ring) => polygonOf(ring, (piece) => (piece.c1 ? NESTING_STEPS : 1)));
   // Eight steps cut a circle of 400 mm by almost a millimetre: a hole that leaves a thinner rim than that had corners
   // outside it and counted as a body of its own. Where the corners outside lie that near, the two are read finer.
   const reaches = rings.map((ring) => ring.reduce((most, piece) => Math.max(most, curveSagitta(piece)), 0) / NESTING_STEPS ** 2);
+  const fineSteps = (piece: Piece) => Math.min(128, Math.max(NESTING_STEPS, Math.ceil(Math.sqrt(curveSagitta(piece) / NESTING_SAGITTA)) || NESTING_STEPS));
+  const fineSizes = new Map<number, number>();
+  const fineSize = (index: number) => {
+    let size = fineSizes.get(index);
+    if (size === undefined) fineSizes.set(index, size = rings[index].reduce((sum, piece) => sum + fineSteps(piece), 0));
+    return size;
+  };
   const finer = new Map<number, PlanePoint[]>();
   const finePolygon = (index: number) => {
     let polygon = finer.get(index);
-    if (!polygon) {
-      polygon = polygonOf(rings[index], (piece) => Math.min(128, Math.max(NESTING_STEPS, Math.ceil(Math.sqrt(curveSagitta(piece) / NESTING_SAGITTA)) || NESTING_STEPS)));
-      finer.set(index, polygon);
-    }
+    // Lines in steps as well: a side of the inner one may leave the outer one between two corners that lie in it.
+    if (!polygon) finer.set(index, polygon = polygonOf(rings[index], fineSteps));
     return polygon;
   };
   const areas = polygons.map((polygon) => {
@@ -951,15 +946,22 @@ function dxfParts(
   const BOX_SLACK = 1e-4;
   const boxWithin = (inner: number, outer: number, slack: number) => boxes[inner].minX >= boxes[outer].minX - slack && boxes[inner].maxX <= boxes[outer].maxX + slack
     && boxes[inner].minZ >= boxes[outer].minZ - slack && boxes[inner].maxZ <= boxes[outer].maxZ + slack;
-  const polygonWithin = (inner: number, outer: number) => {
-    if (boxWithin(inner, outer, BOX_SLACK) && outlineWithin(polygons[inner], polygons[outer])) return true;
-    const reach = reaches[outer];
-    if (!(reach > NESTING_SAGITTA) || !boxWithin(inner, outer, reach)) return false;
-    return polygons[inner].every((point) => pointInPolygon(point, polygons[outer]) || nearPolygon(point, polygons[outer], reach))
-      && outlineWithin(finePolygon(inner), finePolygon(outer));
-  };
-  const inside = (inner: number, outer: number) => inner !== outer && areas[outer] > areas[inner] && polygonWithin(inner, outer);
-  const containers = rings.map((_, index) => rings.map((__, other) => other).filter((other) => inside(index, other)));
+  const containers: number[][] = rings.map(() => []);
+  const open: Array<{ inner: number; outer: number }> = [];
+  let cost = 0;
+  rings.forEach((_, inner) => rings.forEach((__, outer) => {
+    if (inner === outer || !(areas[outer] > areas[inner])) return;
+    if (boxWithin(inner, outer, BOX_SLACK) && polygonInside(polygons[inner], polygons[outer])) {
+      containers[inner].push(outer);
+    } else if (cost <= NESTING_BUDGET && reaches[outer] > NESTING_SAGITTA && boxWithin(inner, outer, reaches[outer])) {
+      cost += fineSize(inner) * fineSize(outer);
+      open.push({ inner, outer });
+    }
+  }));
+  // All of them or none, so that the answer does not hang on the order the drawing lists its curves in.
+  if (cost <= NESTING_BUDGET) {
+    for (const { inner, outer } of open) if (polygonInside(finePolygon(inner), finePolygon(outer))) containers[inner].push(outer);
+  }
   const depth = containers.map((list) => list.length);
   const hasInside = rings.map(() => false);
   containers.forEach((list) => list.forEach((outer) => { hasInside[outer] = true; }));

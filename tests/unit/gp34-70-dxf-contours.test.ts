@@ -37,6 +37,30 @@ describe("gp34-70: DXF contours that were lost", () => {
     expect(sketchProfileFromDxf(dxf(section("ENTITIES", crossing))).parts.solids).toHaveLength(2);
   });
 
+  it("does not take a bar across a dent in a disc's rim for a hole", () => {
+    // Half a circle of 200 mm with a dent in its rim, drawn round the other way: the bar's corners lie on or in the disc, its middle does not.
+    const at = (radius: number, angle: number) => [radius * Math.cos((angle * Math.PI) / 180), radius * Math.sin((angle * Math.PI) / 180)];
+    const line = (a: number[], b: number[]): Pair[] => [[0, "LINE"], [8, "0"], [10, a[0]], [20, a[1]], [11, b[0]], [21, b[1]]];
+    const arc = (from: number, to: number): Pair[] => [[0, "ARC"], [8, "0"], [10, 0], [20, 0], [40, 200], [50, from], [51, to]];
+    const disc = [...arc(5, 355), ...line(at(200, 355), at(150, 355)), ...line(at(150, 355), at(150, 5)), ...line(at(150, 5), at(200, 5))];
+    const [low, high] = [at(199.7, 348), at(199.7, 12)];
+    const bar = [...line(low, high), ...line(high, [high[0] - 10, high[1]]), ...line([high[0] - 10, high[1]], [low[0] - 10, low[1]]), ...line([low[0] - 10, low[1]], low)];
+    const { parts } = sketchProfileFromDxf(dxf(section("ENTITIES", [...disc, ...bar])));
+    expect([parts.solids.length, parts.holes.length]).toEqual([2, 0]);
+  });
+
+  it("does not take much longer over many rings close to each other", () => {
+    const circles = (turned: boolean) => Array.from({ length: 100 }, (_, index) => {
+      const from = turned ? (index * 37) % 90 : 0;
+      return [from, from + 180].flatMap((start): Pair[] => [[0, "ARC"], [8, "0"], [10, 0], [20, 0], [40, 500 - index * 0.02], [50, start], [51, start + 180]]);
+    }).flat();
+    const took = (source: string) => { const start = performance.now(); sketchProfileFromDxf(source); return performance.now() - start; };
+    const [plain, turned] = [dxf(section("ENTITIES", circles(false))), dxf(section("ENTITIES", circles(true)))];
+    took(plain);
+    // Ring by ring in full it took 22 seconds; the time of a slow machine shows in the rings that are not turned.
+    expect(took(turned)).toBeLessThan(500 + 10 * took(plain));
+  });
+
   it("shows what a block holds on layer 0 on the layer it is inserted on", () => {
     const off = (name: string): Pair[] => [[0, "LAYER"], [2, name], [70, 0], [62, -7]];
     const block = (name: string, content: Pair[]): Pair[] => [[0, "BLOCK"], [8, "0"], [2, name], [10, 0], [20, 0], ...content, [0, "ENDBLK"]];
