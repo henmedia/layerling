@@ -192,7 +192,7 @@ import { MODEL_SCALE_RATIO_MAX, MODEL_SCALE_RATIO_MIN, modelScalePercent, type M
 import { isSameSize, resizedCopy, SAME_SIZE, shapeSize, sizeFactorsBetween, type ShapeSize, type SizeFactors } from "@/lib/duplicateResize";
 import { canToggleGroupColors, colorForParts, groupShowsPartColors } from "@/lib/groupColors";
 import { rememberGroupMulticolor, withRememberedMulticolor } from "@/lib/groupColorsMemory";
-import { multicolorOfRebuiltGroup } from "@/lib/groupPaint";
+import { levelsWithNewPaint, multicolorOfRebuiltGroup, withPaintedColors } from "@/lib/groupPaint";
 import { clampShellStackHeight, normalizeShellStackFoot, shellStackFloor, type ShellStackFoot } from "@/lib/shellStackLimits";
 import { normalizeShellFloor, shellFloorApplies, shellMaxFloor } from "@/lib/shellFloor";
 import { GRIDFINITY_GRID } from "@/lib/gridfinityGeometry";
@@ -7044,9 +7044,9 @@ export function LayerlingEditor({
       if (levels.length && !openGroupTransitionRef.current) {
         const levelPartIds = levels.map((level) => level.childIds);
         const tracked = trackOpenGroupLevels(levelPartIds, shapesRef.current, canonicalNext);
-        const updatedLevels = tracked === levelPartIds
+        const updatedLevels = levelsWithNewPaint(tracked === levelPartIds
           ? levels
-          : levels.map((level, index) => (tracked[index] === level.childIds ? level : { ...level, childIds: [...tracked[index]] }));
+          : levels.map((level, index) => (tracked[index] === level.childIds ? level : { ...level, childIds: [...tracked[index]] })), shapesRef.current, canonicalNext);
         const stillOpen = openGroupLevelsStillOpen(
           updatedLevels.map((level) => ({ groupId: level.original.id, partIds: level.childIds })),
           nextIds,
@@ -19697,7 +19697,7 @@ export function LayerlingEditor({
    * hidden, solid or hole, its own colour and its pivot (#807). Adding to or taking from it in the list does the same (#1338).
    * It also keeps what it does with its parts when it is resized (Discussion #526).
    */
-  const rebuildGroupFromParts = useCallback(async (original: WorkplaneShape, parts: WorkplaneShape[], samePaint = false): Promise<{ group: WorkplaneShape; mergeWarning: string } | { group: null; failure: string }> => {
+  const rebuildGroupFromParts = useCallback(async (original: WorkplaneShape, parts: WorkplaneShape[], painted?: readonly string[]): Promise<{ group: WorkplaneShape; mergeWarning: string } | { group: null; failure: string }> => {
     const operation = original.groupOperation === "intersection" || original.groupOperation === "hull" || original.groupOperation === "bundle" || original.groupOperation === "loft" ? original.groupOperation : "group";
     let result: { group: WorkplaneShape | null; failureNotice?: string; mergeWarning?: string };
     try {
@@ -19739,7 +19739,7 @@ export function LayerlingEditor({
       // Multicolor switched on or off stays so after Done; a group cut into one body lost it and turned one colour (#1323).
       // One that never had the choice stays so: the cut now sets it on its own for a body of several colours (Discussion #2604).
       // A part painted since switches it on, or its colours were gone after Done.
-      multicolor: samePaint ? original.multicolor : multicolorOfRebuiltGroup(original, parts),
+      multicolor: multicolorOfRebuiltGroup(original, parts, painted),
       // A name tag, icon tag, QR code, SBC board or fan stays one, with its card (Discussion #1692).
       ...groupMarksOf(original),
       // A lid with its labels, an insert, a mold part, a rib keep their link, the finish its look (Antigravity round 29).
@@ -19754,7 +19754,7 @@ export function LayerlingEditor({
     return { group: painted, mergeWarning };
   }, []);
   rebuildStretchedGroupRef.current = async (group, parts) => {
-    const rebuilt = await rebuildGroupFromParts(group, parts, true);
+    const rebuilt = await rebuildGroupFromParts(group, parts, []);
     return rebuilt.group ?? { error: rebuilt.failure };
   };
 
@@ -19822,7 +19822,7 @@ export function LayerlingEditor({
       const shared = parts[0]?.listFolder;
       const remembered = original.groupedShapes ?? [];
       const moved = inOnePlace(parts) && shared !== original.listFolder && !(inOnePlace(remembered) && remembered[0]!.listFolder === shared);
-      const result = await rebuildGroupFromParts(moved ? { ...original, listFolder: shared } : original, parts);
+      const result = await rebuildGroupFromParts(moved ? { ...original, listFolder: shared } : original, parts, session.painted ?? []);
       if (
         projectInfoRef.current.projectId !== sourceProjectId ||
         projectShapesFingerprint(shapesRef.current) !== sourceFingerprint ||
@@ -19836,7 +19836,7 @@ export function LayerlingEditor({
       const partIds = new Set(parts.map((shape) => shape.id));
       const message = result.mergeWarning || t("status.groupClosed", { name: displayShapeName(regrouped) });
       commitOpenGroupTransition(
-        openGroupsRef.current.slice(0, -1),
+        openGroupsRef.current.slice(0, -1).map((level, index, outer) => (index === outer.length - 1 ? withPaintedColors(level, session.painted) : level)),
         [...shapesRef.current.filter((shape) => !partIds.has(shape.id)), regrouped],
         regrouped.id,
         message,
@@ -20060,7 +20060,7 @@ export function LayerlingEditor({
       const sourceProjectId = projectInfoRef.current.projectId;
       let failure = "";
       const rebuilt = await withHoleDiameters(group, change, async (original, parts) => {
-        const result = await rebuildGroupFromParts(original, parts);
+        const result = await rebuildGroupFromParts(original, parts, []);
         if (!result.group) {
           failure = result.failure;
           return null;

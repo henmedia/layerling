@@ -11,6 +11,8 @@ export type OpenGroupLevel = {
   childIds: string[];
   /** The loose part ids created when the group was opened (before any replacements). */
   openedIds?: readonly string[];
+  /** The colours painted on its parts since it was opened (levelsWithNewPaint). */
+  painted?: readonly string[];
   notes: WorkplaneNote[];
 };
 
