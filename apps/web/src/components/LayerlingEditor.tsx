@@ -290,7 +290,7 @@ import { sketchEdgesRenumbered } from "@/lib/sketchHoleFilled";
 import { joinOpenEnds, openEndPoints } from "@/lib/sketchPointJoin";
 import { mirrorSketchSelection, SKETCH_MIRROR_HORIZONTAL, SKETCH_MIRROR_VERTICAL, sketchMirrorAxisThroughSegment } from "@/lib/sketchMirror";
 import { relateSketchLine, type SketchLineRelation } from "@/lib/sketchLineRelation";
-import { copySketchSelection, freeSketchPasteOffset, pasteSketchClipboard, sketchPasteGap, type SketchClipboard } from "@/lib/sketchClipboard";
+import { copySketchSelection, freeSketchPasteOffset, pasteSketchClipboard, type SketchClipboard } from "@/lib/sketchClipboard";
 import { sketchSelectedPointIds, sketchSelectionCount, toggleSketchSelection } from "@/lib/sketchSelection";
 import { applySketchCorners } from "@/lib/sketchFilletChamfer";
 import { rememberSketchCornerSize } from "@/lib/sketchCornerMemory";
@@ -8656,7 +8656,7 @@ export function LayerlingEditor({
   const insertSketchCopy = useCallback((source: SketchClipboard, message: string, at?: { x: number; z: number }) => {
     const { width, depth } = workspaceSettingsRef.current;
     const plate = { minX: -width / 2, maxX: width / 2, minZ: -depth / 2, maxZ: depth / 2 };
-    const offset = at ?? freeSketchPasteOffset(sketchProfile, source, plate, sketchPasteGap(snapGridStep(snapGridRef.current)));
+    const offset = at ?? freeSketchPasteOffset(sketchProfile, source, plate, snapGridStep(snapGridRef.current));
     const pasted = pasteSketchClipboard(sketchProfile, source, offset, createLocalId);
     // Turned away: nothing was added, so nothing new is selected (Antigravity round 38).
     if (!commitSketchProfile(pasted.profile, message)) return;
