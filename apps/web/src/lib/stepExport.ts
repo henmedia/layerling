@@ -38,6 +38,7 @@ import { shapeFlare } from "@/lib/shapeFlare";
 import { shapeCornerReliefDiameter } from "@/lib/cornerRelief";
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { exactMeshFreeformShare, exactSolidFromMesh } from "@/lib/cadMeshExact";
+import { flatMeshSolid } from "@/lib/cadPlanarMesh";
 import { fromBrepSafe } from "@/lib/cadBrepSafety";
 import { poleFaceBudget, repairedPoleFacesBrep, type PoleFaceBudget } from "@/lib/stepPoleFaces";
 import { checkedFuse, checkedHoleCut, cutHoldsWhatItShould, joinHoldsAll, quickToShare } from "@/lib/cadFuzzyCut";
@@ -73,7 +74,8 @@ export type StepExportResult = {
  * statt der englischen Zeile aus dieser Datei.
  */
 export class StepExportEmptyError extends Error {
-  constructor() {
+  /** `skipped`: the bodies left out and why, for the message - nothing else tells the user of them. */
+  constructor(readonly skipped: SkippedShape[] = []) {
     super("No exportable B-Rep solids in this design");
     this.name = "StepExportEmptyError";
   }
@@ -549,6 +551,33 @@ export type ExactExportBudget = {
 };
 
 /**
+ * One closed piece of a mesh made exact or, where that comes to nothing or runs out of time (a plate with raised
+ * letters), a solid of its flat faces (flatMeshSolid). A mostly free-form one throws, as from exactSolidFromMesh.
+ */
+function exactOrFlatSolid(kernel: OcctKernel, positions: Float64Array, corners: Uint32Array, budgetMs: number, until: number): ShapeHandle | null {
+  const startedAt = performance.now();
+  const exactly = (flatElsewhere: boolean) => {
+    const left = budgetMs - (performance.now() - startedAt);
+    if (left <= 0) return null;
+    return exactSolidFromMesh(kernel, positions, corners, { budgetMs: left, refuseFreeform: true, freeNumbers: true, maxTriangles: EXACT_EXPORT_TRIANGLE_LIMIT, flatElsewhere })?.solid ?? null;
+  };
+  let failure: unknown = null;
+  try {
+    const exact = exactly(true);
+    if (exact !== null) return exact;
+  } catch (error) {
+    throwIfKernelBroken(error);
+    if (exactMeshFreeformShare(error instanceof Error ? error.message : String(error)) !== null) throw error;
+    failure = error;
+  }
+  const flat = performance.now() < until ? flatMeshSolid(kernel, positions, corners) : null;
+  if (flat !== null) return flat;
+  if (failure !== null) throw failure;
+  // Not that way either: face by face from its triangles, as long as the time lasts.
+  return exactly(false);
+}
+
+/**
  * An imported mesh (STL, OBJ, 3MF, the mesh of a cut) made exact for the file, as Make exact does in the editor: its
  * planes, cylinders, cones, spheres and tori become real faces (lib/cadMeshExact.ts). A mesh that is mostly free-form
  * stays out, as does one that does not close into a solid or would take longer than the export has left.
@@ -607,9 +636,9 @@ function buildMeshMadeExact(brep: Brep, shape: WorkplaneShape, budget: ExactExpo
           remap[vi] = -1;
         }
       }
-      const exact = exactSolidFromMesh(kernel, piecePositions, corners, { budgetMs, refuseFreeform: true, freeNumbers: true, maxTriangles: EXACT_EXPORT_TRIANGLE_LIMIT });
-      if (!exact) return { skip: `${MESH_NOT_EXACT_REASON}: its faces did not close into a solid` };
-      handles.push(exact.solid);
+      const solid = exactOrFlatSolid(kernel, piecePositions, corners, budgetMs, budget.until);
+      if (solid === null) return { skip: `${MESH_NOT_EXACT_REASON}: its faces did not close into a solid` };
+      handles.push(solid);
     }
     if (handles.length > 1) handles.push(kernel.makeCompound([...handles]));
     const text = kernel.toBREP(handles[handles.length - 1]);
@@ -2539,7 +2568,7 @@ export async function exportShapesToStep(shapes: WorkplaneShape[]): Promise<Step
 
     if (parts.length === 0) {
       // Der Aufrufer uebersetzt diesen Fall; der Text hier ist nur fuer Protokolle.
-      throw new StepExportEmptyError();
+      throw new StepExportEmptyError(skipped);
     }
     exportedCount = parts.length;
     const poleFaces = poleFaceBudget();

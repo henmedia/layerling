@@ -212,6 +212,7 @@ import { MAX_BUILD_PLATES, PLATE_GAP, layerCheckPlateCenters, plateCenterX, plat
 import { plateDisplayLabel, useBuildPlates } from "@/components/workplane/useBuildPlates";
 import { zipSync } from "fflate";
 import { PlateBar } from "@/components/workplane/PlateBar";
+import { stepNothingMessage, stepSkipNote } from "@/lib/stepSkipNote";
 import { PATTERN_PERIOD_MAX, PATTERN_PERIOD_MIN, type StretchFill, type StretchOptions } from "@/lib/stretchPattern";
 import type { SplitConnectorPreviewState, SplitMode, SplitWorkplaneDirection } from "./workplane/SplitPanel";
 import { MAX_SPLIT_PIECES, NO_SPLIT_ROTATION, clampSplitPieces, flipSplitPlaneSide, modelSplitPieces, modelSplitPlane, nudgeSplitPosition, snapSplitPositionToVertices, splitArrowDirection, splitOrientationForNormal, splitPositionAlongWorkplane, splitAxisFromLabel, splitAxisLabel, splitShapeFromWorldPositions, splitRotationAxes, swapSplitPlane, type SplitRotation } from "@/lib/modelSplit";
@@ -28265,8 +28266,8 @@ export function LayerlingEditor({
           try {
             step = await exportShapesToStepOffThread(visible);
           } catch (error) {
-            if (error instanceof Error && error.name === "StepExportEmptyError") throw new Error(t("status.exportStepNothing"));
-            throw error;
+            const nothing = stepNothingMessage(error, visible);
+            throw nothing === null ? error : new Error(nothing);
           }
           const stepBytes = new Uint8Array(await step.blob.arrayBuffer());
           let stepBinary = "";
@@ -29312,6 +29313,7 @@ export function LayerlingEditor({
     // Taken before anything is waited for: with braille in the design the table was loaded first, and a second click
     // in that time started a second export.
     stepExportRunningRef.current = true;
+    let stepShapes: WorkplaneShape[] = [];
     try {
       const { visible: rawSourceShapes, hiddenNote } = visibleExportShapes(exportSource().shapes);
       let sourceShapes = rawSourceShapes;
@@ -29332,6 +29334,7 @@ export function LayerlingEditor({
         setNotice(t("status.selectSolidForStep"));
         return;
       }
+      stepShapes = sourceShapes;
       setStepExporting(true);
       setNotice(t("status.buildingBrep"), true);
       const { exportShapesToStepOffThread } = await import("@/lib/geometryWorker");
@@ -29342,20 +29345,14 @@ export function LayerlingEditor({
       setTopPanel(null);
       if (skipped.length > 0) console.info("layerling: STEP export skipped", skipped);
       // Name what was left out and why, so it is not missed (#184).
-      const named = skipped.slice(0, 3).map((entry) => {
-        const matched = sourceShapes.find((shape) => shape.name === entry.name && shape.kind === entry.kind);
-        const name = matched ? displayShapeName(matched) : displayShapeName({ name: entry.name, kind: entry.kind as WorkplaneShape["kind"] });
-        // Of a text only some letters: "Sign: M", as the rest of it is in the file.
-        return t("status.exportStepSkippedItem", { name: entry.letters ? `${name}: ${entry.letters}` : name, reason: t(`status.exportStepSkip.${entry.code}`) });
-      });
-      const more = skipped.length > 3 ? t("status.exportStepSkippedMore", { count: skipped.length - 3 }) : "";
-      const skipNote = skipped.length === 0 ? "" : t("status.exportStepSkippedList", { list: named.join(", ") + more });
+      const skipNote = stepSkipNote(skipped, sourceShapes);
       setNotice((savedOn ? `${savedOn} ` : "") + tPlural(exportedCount, "status.exportedStepOne", "status.exportedStepMany", { skipNote }) + hiddenNote);
     } catch (error: unknown) {
       // Dass nichts dabei ist, was STEP tragen kann, ist keine Stoerung -
       // dafuer gibt es einen Satz, der sagt, woran es liegt.
-      if (error instanceof Error && error.name === "StepExportEmptyError") {
-        setNotice(t("status.exportStepNothing"), true);
+      const nothing = stepNothingMessage(error, stepShapes);
+      if (nothing !== null) {
+        setNotice(nothing, true);
         return;
       }
       setNotice(error instanceof Error ? localizedError(error.message) : t("status.exportStepFailed"));

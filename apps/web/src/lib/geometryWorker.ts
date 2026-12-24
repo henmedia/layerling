@@ -624,6 +624,10 @@ export async function exportShapesToStepOffThread(shapes: readonly WorkplaneShap
   }, () => {
     throw new Error(t("status.computeTimedOut"));
   }, signal, true);
+  if (result.exportedCount === 0) {
+    const { StepExportEmptyError } = await import("@/lib/stepExport");
+    throw new StepExportEmptyError(result.skipped);
+  }
   return { blob: new Blob([result.text], { type: "application/STEP" }), exportedCount: result.exportedCount, skipped: result.skipped };
 }
 

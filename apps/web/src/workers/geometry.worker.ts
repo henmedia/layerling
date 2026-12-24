@@ -154,9 +154,16 @@ async function handleRequest(event: MessageEvent<GeometryWorkerRequest>) {
     } else if (request.task === "stepExport") {
       // The text, not the Blob: the page hands it on as text anyway.
       const { shapes } = args as { shapes: WorkplaneShape[] };
-      const { exportShapesToStep } = await import("@/lib/stepExport");
-      const { blob, exportedCount, skipped } = await exportShapesToStep(shapes);
-      result = { text: await blob.text(), exportedCount, skipped };
+      const { exportShapesToStep, StepExportEmptyError } = await import("@/lib/stepExport");
+      try {
+        const { blob, exportedCount, skipped } = await exportShapesToStep(shapes);
+        result = { text: await blob.text(), exportedCount, skipped };
+      } catch (error) {
+        // An error reaches the page as its name and its words alone: with nothing written, what was left out goes
+        // over as an answer, and the page makes the error of it (exportShapesToStepOffThread).
+        if (!(error instanceof StepExportEmptyError)) throw error;
+        result = { text: "", exportedCount: 0, skipped: error.skipped };
+      }
     } else if (request.task === "meshExport") {
       const { shapes, format, title, thumbnail, options } = args as { shapes: WorkplaneShape[]; format: MeshExportFormat; title: string; thumbnail?: Uint8Array; options?: MeshExportOptions };
       result = await meshExportFile(shapes, format, title, thumbnail, options);

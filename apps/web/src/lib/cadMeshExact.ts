@@ -68,6 +68,11 @@ export type ExactMeshOptions = {
    */
   requireCurved?: boolean;
   /**
+   * Return null once every round face found had to be given up, without building the mesh from its triangles: the
+   * caller has a quicker way to a body of flat faces (flatMeshSolid). requireCurved ends there as well.
+   */
+  flatElsewhere?: boolean;
+  /**
    * No saved edge or face number refers to the solid: set by Make exact and the STEP export, whose body is a new one.
    * Rings, and cones that come to a point, are then rebuilt that otherwise come out as strips, as facets or not at
    * all. The edge tool leaves it out: it rebuilds a mesh again to change a fillet saved on it, and finds the edges by
@@ -157,7 +162,7 @@ function rebuild(cad: OcctKernel, positions: ArrayLike<number>, indices: ArrayLi
   // Mostly freeform (a figure, a sculpted shape): no surfaces to find, and thousands of facets are what the mesh is
   // already. One try for what there is; no second.
   const doubtful = found.doubtful;
-  const freeform = doubtful > 0.5;
+  const freeform = doubtful > FREEFORM_SHARE;
   // The search had all its time (three quarters of the whole): what it had not reached yet is facets, and so is in
   // doubt. That says nothing about the mesh, only that the time was short.
   const searchCut = found.seg.timedOut === true || found.cut === true || (options.budgetMs !== undefined && Date.now() - startedAt >= options.budgetMs * 0.75);
@@ -177,7 +182,7 @@ function rebuild(cad: OcctKernel, positions: ArrayLike<number>, indices: ArrayLi
     if (searchCut) throw new Error(EXACT_MESH_TIME_MESSAGE);
     throw new Error(`${EXACT_MESH_FREEFORM_MESSAGE} (${Math.floor(100 * (1 - doubtful))} %)`);
   }
-  if (options.requireCurved && (freeform || seg.regions.every((region) => region.facet || region.surface.kind === "plane"))) {
+  if (options.requireCurved && (freeform || !hasCurvedRegion(seg))) {
     return null;
   }
   const gap = chordGap(seg);
@@ -275,6 +280,9 @@ function solidFrom(cad: OcctKernel, found: { seg: MeshSegmentation }, options: E
     if (failed.size === 0) return null;
     options.debug?.(`demoting regions ${[...failed].join(",")}`);
     seg = demote(seg, failed);
+    // Nothing round is left, and the caller does without such a result or has a quicker way to it: none is built. The facets
+    // of raised letters took longer to sew than all that went before, for a body the edge tool then made another way.
+    if ((options.requireCurved || options.flatElsewhere) && !hasCurvedRegion(seg)) return null;
     gap = chordGap(seg);
     // With its surfaces given up the solid would be the mesh over again, a face for every triangle or two: many
     // times the mesh's size and minutes to sew, and nothing in it for a fillet to follow. The mesh is the better one.
@@ -370,6 +378,9 @@ function isSmallPolyhedron(seg: MeshSegmentation, triangles: number) {
  */
 const FACETED_MESH_TRIANGLES = 4000;
 
+/** With more of its surface in doubt than this, a mesh is free-form. */
+const FREEFORM_SHARE = 0.5;
+
 /** The looser tolerances tried when the first leaves faces in doubt, as multiples of it. */
 const LOOSER_TOLERANCES = [4, 16];
 
@@ -414,6 +425,8 @@ function bestSegmentation(welded: ReturnType<typeof weldMesh>, options: ExactMes
   const near = tryAt(base * LOOSER_TOLERANCES[0], 0.5 / LOOSER_TOLERANCES.length);
   if (!near) return first;
   if (near.seg.timedOut || left() <= 0) return { ...first, cut: true };
+  // The answer is one of these two, and both are mostly free-form: refused below whatever the third would find.
+  if (options.requireCurved && first.doubtful > FREEFORM_SHARE && near.doubtful > FREEFORM_SHARE) return first;
   const far = tryAt(base * LOOSER_TOLERANCES[1], 0.5);
   if (!far) return first;
   // Stable: as many faces, give or take a tenth (a cylinder may come out as a cone of a fraction of a degree), and as
@@ -549,6 +562,11 @@ function signedVolume(seg: MeshSegmentation) {
   let v = 0;
   for (const [a, b, c] of seg.mesh.triangles) v += dot(P[a], cross(P[b], P[c])) / 6;
   return v;
+}
+
+/** Whether any region is a cylinder, cone, sphere or torus. */
+function hasCurvedRegion(seg: MeshSegmentation) {
+  return seg.regions.some((region) => !region.facet && region.surface.kind !== "plane");
 }
 
 /** These regions' triangles become facets, one flat piece each. */

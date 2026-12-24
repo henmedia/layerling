@@ -15,6 +15,9 @@ import { isKernelMemoryFault } from "@/lib/kernelFault";
 
 type V3 = [number, number, number];
 
+/** Up to this many triangles a mesh is made a solid of flat faces for a STEP file (flatMeshSolid): seconds of sewing. */
+const FLAT_SOLID_TRIANGLES = 6000;
+
 /** Normals closer than about 0.025 degrees and planes closer than a thousandth of a millimetre are one face. */
 const SAME_PLANE_DOT = 1 - 1e-7;
 const SAME_PLANE_DISTANCE = 1e-3;
@@ -265,4 +268,58 @@ export function planarMeshFaces(cad: OcctKernel, positions: ArrayLike<number>, i
     throw error;
   }
   return { faces, faceCount: mesh.clusters.length };
+}
+
+/**
+ * A closed mesh whose round parts could not be made exact (raised letters: hundreds of narrow strips), as a solid of
+ * its flat faces, each round part in the strips the mesh has there. For the STEP export, which otherwise leaves the
+ * body out. Null where that would be the mesh over again, a face for every triangle or two, where it does not close,
+ * or where it is not the mesh's own size.
+ */
+export function flatMeshSolid(cad: OcctKernel, positions: ArrayLike<number>, indices: ArrayLike<number>): ShapeHandle | null {
+  const triangles = indices.length / 3;
+  if (triangles > FLAT_SOLID_TRIANGLES) return null;
+  const letGo = (handles: ShapeHandle[]) => {
+    for (const handle of handles) {
+      try {
+        cad.release(handle);
+      } catch (error) {
+        if (isKernelMemoryFault(error)) throw error;
+      }
+    }
+  };
+  let volume = 0;
+  for (let k = 0; k + 2 < indices.length; k += 3) {
+    const [a, b, c] = [indices[k], indices[k + 1], indices[k + 2]].map((i): V3 => [positions[i * 3], positions[i * 3 + 1], positions[i * 3 + 2]]);
+    volume += dot(a, cross(b, c)) / 6;
+  }
+  const flat = planarMeshFaces(cad, positions, indices);
+  if (!flat) return null;
+  try {
+    if (flat.faceCount * 2 > triangles) return null;
+    for (const tolerance of [1e-6, 1e-5, 1e-4]) {
+      const made: ShapeHandle[] = [];
+      let taken: ShapeHandle | null = null;
+      try {
+        const step = (next: ShapeHandle) => {
+          if (!made.includes(next)) made.push(next);
+          return next;
+        };
+        let solid = step(cad.sewAndSolidify(flat.faces, tolerance));
+        solid = step(cad.fixShape(solid));
+        if (!cad.isSolid(solid)) continue;
+        solid = step(cad.healSolid(solid, tolerance));
+        solid = step(cad.fixFaceOrientations(solid));
+        solid = step(cad.unifySameDomain(solid));
+        if (cad.isSolid(solid) && cad.isValid(solid) && Math.abs(cad.getVolume(solid) - volume) <= Math.abs(volume) * 1e-4) return (taken = solid);
+      } catch (error) {
+        if (isKernelMemoryFault(error)) throw error;
+      } finally {
+        letGo(made.filter((handle) => handle !== taken));
+      }
+    }
+    return null;
+  } finally {
+    letGo(flat.faces);
+  }
 }

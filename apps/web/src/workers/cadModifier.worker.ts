@@ -50,6 +50,7 @@ import { ENCLOSURE_PART_NAMES, enclosurePartSolid } from "@/lib/enclosureSolid";
 import { meshTreatedBody } from "@/lib/cadMeshAccuracy";
 import { tessellateCappingFlatGaps } from "@/lib/cadRuledStrips";
 import { planarMeshFaces } from "@/lib/cadPlanarMesh";
+import { isSoundMesh } from "@/lib/soundMesh";
 import { EXACT_MESH_FAILED_MESSAGE, EXACT_MESH_TIME_MESSAGE, exactMeshFreeformShare, exactSolidFromMesh, type ExactMeshReport } from "@/lib/cadMeshExact";
 import { fromBrepSafe } from "@/lib/cadBrepSafety";
 import { cadFlatFaceMeshStraysFromOutline } from "@/lib/cadFaceOutline";
@@ -858,7 +859,21 @@ function plainMeshSolid(cad: OcctKernel, part: CadModifierMeshPart) {
   };
   let result: ShapeHandle | null = null;
   try {
-    const imported = kept(cad.importStl(meshPartToAsciiStl(part)));
+    const stl = meshPartToAsciiStl(part);
+    if (part.positions && part.indices && isSoundMesh(part.positions, part.indices)) {
+      // Nothing to mend: sewn and fixed once, the body comes out the same, to the last bit, as after the repairs below,
+      // which go over all its faces four times more (8 of 13 seconds for a bolt of 10,000 triangles).
+      try {
+        const faces = cad.getSubShapes(kept(cad.importStl(stl)), "face");
+        for (const face of faces) made.push(face);
+        const sewn = kept(cad.fixShape(kept(cad.sewAndSolidify(faces, 1e-5))));
+        const whole = cad.isSolid(sewn) ? kept(cad.unifySameDomain(sewn)) : sewn;
+        if (cad.isSolid(whole) && cadShapeIsValid(cad, whole)) return (result = whole);
+      } catch (error) {
+        if (isFatalKernelFault(error)) throw error;
+      }
+    }
+    const imported = kept(cad.importStl(stl));
     let shape = kept(cad.fixShape(imported));
     if (cad.isSolid(shape)) {
       try {
