@@ -283,7 +283,7 @@ import { halfToothBoreRotation, MAX_BORE_CLEARANCE, MAX_BORE_TEETH, MIN_BORE_TEE
 import { usePrinterPlay } from "@/lib/usePrinterPlay";
 import { MAX_SCREW_HOLE_ANGLE, MIN_SCREW_HOLE_ANGLE, maxScrewHoleChamfer, maxScrewHoleRecess, normalizeScrewHoleAngle, normalizeScrewHoleChamfer, normalizeScrewHoleHeadDepth, normalizeScrewHoleRecess, normalizeScrewHoleShaft, screwHoleHeightForLengthBelowHead, screwHoleLengthBelowHead, screwHoleSlotMeasures } from "@/lib/screwHoleGeometry";
 import { DEFAULT_DRILL_POINT_ANGLE, DRILL_POINT_ANGLES, MAX_DRILL_POINT_ANGLE, MIN_DRILL_POINT_ANGLE, normalizeDrillPointAngle, shapeDrillPointLength, shapeTakesDrillPoint } from "@/lib/drillPoint";
-import { DEFAULT_CORNER_RELIEF, MAX_CORNER_RELIEF, MIN_CORNER_RELIEF, normalizeCornerRelief, shapeTakesCornerRelief } from "@/lib/cornerRelief";
+import { boxTakesFirstRounding, DEFAULT_CORNER_RELIEF, MAX_CORNER_RELIEF, MIN_CORNER_RELIEF, normalizeCornerRelief, shapeTakesCornerRelief } from "@/lib/cornerRelief";
 import { FLARE_KINDS, MAX_SHAPE_FLARE, MIN_SHAPE_FLARE, normalizeShapeFlare, shapeTakesFlare, startingShapeFlare } from "@/lib/shapeFlare";
 import { sizesFirst } from "@/lib/shapePropertyOrder";
 import { MAX_TEARDROP_TIP_ANGLE, MIN_TEARDROP_TIP_ANGLE, normalizeTeardropTipAngle, teardropHeightForTipAngle, teardropTipAngle } from "@/lib/teardropGeometry";
@@ -1629,6 +1629,23 @@ function boxFrameInnerProperties(shape: WorkplaneShape, onUpdate: ShapeInspector
         opening("boxFrameInnerSide", "prop.boxFrameInnerSide", frame.y, frame.z),
       ]
       : []),
+  ];
+}
+
+/**
+ * The two radii of a Box the corner dot and the edge dot in the view set: 0 until the first one, which turns the box
+ * into a Rounded box with the other at 0, as the dots do. The ids and their order are the Rounded box's, so a slider
+ * being dragged stays the same one through the change.
+ */
+function firstRoundingProperties(shape: WorkplaneShape, width: number, depth: number, onUpdate: ShapeInspectorUpdate): ShapePropertyConfig[] {
+  if (!boxTakesFirstRounding(shape)) return [];
+  const round = (cornerFillet: number, topBottomFillet: number) => {
+    if (cornerFillet > 0 || topBottomFillet > 0) onUpdate({ kind: "roundedBox", cornerFillet, topBottomFillet });
+  };
+  const side = Math.min(width, depth) / 2;
+  return [
+    { id: "cornerFillet", label: t("prop.cornerFillet"), value: 0, min: 0, max: Math.max(1, side), step: 0.05, onChange: (value) => round(normalizeCornerFillet(value, side), 0) },
+    { id: "topBottomFillet", label: t("prop.topBottomFillet"), value: 0, min: 0, max: Math.max(1, shape.height / 2), step: 0.05, onChange: (value) => round(0, normalizeTopBottomFillet(value, shape.height / 2)) },
   ];
 }
 
@@ -3093,6 +3110,7 @@ function getShapePropertiesWithAppLimits(
       { id: "length", label: t("prop.length"), value: depth, min: MIN_SHAPE_SIZE, max: 160, onChange: setDepth },
       { id: "width", label: t("prop.width"), value: width, min: MIN_SHAPE_SIZE, max: 160, onChange: setWidth },
       { id: "height", label: t("prop.height"), value: shape.height, min: MIN_SHAPE_SIZE, max: 160, onChange: setHeight },
+      ...firstRoundingProperties(shape, width, depth, onUpdate),
       // Set as a hole, its corners may get room for a part with sharp corners (Discussion #2296).
       ...cornerReliefProperties(shape, onUpdate),
       ...boxFrameProperties(shape, width, depth, onUpdate),
