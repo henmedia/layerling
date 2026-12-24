@@ -4398,6 +4398,10 @@ html[data-theme="dark"] .lid-preview {
   font-weight: 700;
 }
 
+html[data-theme="dark"] :is(.edge-modifier-field, .edge-modifier-check) {
+  color: #d8c8b2;
+}
+
 .edge-modifier-check input {
   accent-color: #d07313;
 }
@@ -13625,6 +13629,10 @@ html[data-theme="dark"] .mesh-compare-actions .secondary {
   font-size: 10.5px;
   line-height: 1.15;
   text-align: center;
+  /* A long name breaks instead of widening the column, which cut the name and pushed the picture aside (audit gp34-68). */
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+  hyphens: auto;
 }
 
 .gear-type-options.vase-pattern-options .vase-tile-picture {
@@ -18951,6 +18959,22 @@ html[data-theme="dark"] .theme-check {
 
 .outliner-header-icon {
   color: #8c735d;
+}
+
+/* On a phone the panel is narrower than its title bar was, and the X was cut off (audit gp34-68). */
+@media (max-width: 480px) {
+  .outliner-header {
+    padding-inline: 8px;
+  }
+
+  .outliner-title-wrap {
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .outliner-header-icon {
+    display: none;
+  }
 }
 
 .outliner-count-badge {
