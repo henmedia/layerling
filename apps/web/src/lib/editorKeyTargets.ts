@@ -117,8 +117,8 @@ function goesAPageBackOrForward(event: KeyboardEvent) {
   return event.altKey && !event.ctrlKey && !event.metaKey && (event.key === "ArrowLeft" || event.key === "ArrowRight");
 }
 
-/** What stops its keys without being a dialog: the interactive help's window, the pattern and font lists, a grip in the object list. */
-const KEEPS_ITS_KEYS = "[data-help-window], .pattern-picker, .font-picker-button, .font-picker-list, .outliner-drag-handle";
+/** What stops its keys without being a dialog: the interactive help's window, the pattern and font lists, a grip in the object list, the drawing board, the cards of what is new. */
+const KEEPS_ITS_KEYS = "[data-help-window], .pattern-picker, .font-picker-button, .font-picker-list, .outliner-drag-handle, .vase-drawing-window, .whats-new-window";
 
 /**
  * Alt with the left or right arrow in a part that keeps its keys from the page: a dialog, or one of `KEEPS_ITS_KEYS`.

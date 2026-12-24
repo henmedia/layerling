@@ -72,7 +72,7 @@ describe("Alt with an arrow key never leaves the page", () => {
     expect(press("ArrowLeft", {}, document.querySelector<HTMLElement>("input.text")!)).toBe(false);
   });
 
-  for (const part of ['<aside data-help-window><button></button></aside>', '<div class="pattern-picker"><button></button></div>', '<button class="font-picker-button"></button>', '<div class="font-picker-list"><button></button></div>', '<button class="outliner-drag-handle"></button>']) {
+  for (const part of ['<aside data-help-window><button></button></aside>', '<div class="pattern-picker"><button></button></div>', '<button class="font-picker-button"></button>', '<div class="font-picker-list"><button></button></div>', '<button class="outliner-drag-handle"></button>', '<section class="vase-drawing-window"><button></button></section>', '<section class="whats-new-window"><button></button></section>']) {
     it(`is kept where a part of the editor stops its keys without being a dialog: ${part}`, () => {
       document.body.innerHTML = `<div class="editor-stage active">${part}</div>`;
       document.querySelector(".editor-stage")!.firstElementChild!.addEventListener("keydown", (event) => event.stopPropagation());
