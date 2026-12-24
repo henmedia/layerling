@@ -22,7 +22,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Hollowing
 
-- **A hollowed body with rounded edges keeps its walls when you resize it (found in a design of issue #2768):** Made much lower, narrower or larger, a body hollowed first and rounded or chamfered after said "The hollowing could not be recalculated at this size", and its walls and floor were squashed or stretched along. The editor looked for the rounded edges where a stretched body would have them, but walls stay as thick as they are. It now finds them, and no longer takes an outer edge for the inner one next to it when only the inner edges are rounded.
+- **A hollowed body with rounded edges keeps its walls when you resize it (found in a design of nwicklein, issue #2768):** Made much lower, narrower or larger, a body hollowed first and rounded or chamfered after said "The hollowing could not be recalculated at this size", and its walls and floor were squashed or stretched along. The editor looked for the rounded edges where a stretched body would have them, but walls stay as thick as they are. It now finds them, and no longer takes an outer edge for the inner one next to it when only the inner edges are rounded.
 
 ## 1.213.0
 
