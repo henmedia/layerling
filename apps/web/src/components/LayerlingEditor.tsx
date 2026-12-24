@@ -361,6 +361,7 @@ import { tangentCadEdgeChain } from "@/lib/cadEdgeChain";
 import { pickFaceEdgesSelection } from "@/lib/cadFaceEdges";
 import { revolveEditVerticalTurn, sketchEditTurn, sketchEditTurnOnPlate, turnedSketchProfile, type SketchEditTurn } from "@/lib/sketchEditTurn";
 import { movedWithEditedOutline, placedLikeExisting, placeSketchShape, sketchBodyAnchor, sketchPoseOf, type SketchAnchor } from "@/lib/sketchPlacement";
+import { openedSketch, sketchEditChange, type OpenedSketch } from "@/lib/sketchEditChange";
 import { notesWithSketchNotes, resolvedInitialSketchNotes, sketchNoteFrame } from "@/lib/sketchNotes";
 import { useSketchNotes } from "@/lib/useSketchNotes";
 import { useEditorNotes } from "@/lib/useEditorNotes";
@@ -7556,6 +7557,8 @@ export function LayerlingEditor({
   const sketchEditAnchorRef = useRef<SketchAnchor | null>(null);
   // A body turned about the vertical is edited on the plate as it stands (forum, 621358): how to turn the drawing back.
   const sketchEditTurnRef = useRef<SketchEditTurn | null>(null);
+  // A body's sketch as it was opened, so Finish leaves a body alone whose sketch was not changed (GP34).
+  const openedSketchRef = useRef<OpenedSketch | null>(null);
   /**
    * The edited body's own kind and workplane, once its sketch was switched to another kind of body (#655):
    * finishing then makes a new body of that kind in the old one's place, and switching back edits it as before.
@@ -7623,6 +7626,8 @@ export function LayerlingEditor({
     };
     sketchEditTurnRef.current = turn ?? null;
     const initial = cloneSketchProfile(turn ? turnedSketchProfile(own, turn, "toPlate") : own);
+    // Not for a sketch that came back after a reload: what was changed in it before is not known.
+    openedSketchRef.current = body && !draftOptions ? openedSketch(body, operation, drawn, cloneSketchProfile(initial), revolveSettings, noteScale) : null;
     // A split, the edge tool, or any 3D panel left open would stay mounted over the 2D sketch or hold keys (Antigravity round 32).
     splitRunRef.current += 1;
     splitAbortRef.current?.abort();
@@ -7853,6 +7858,7 @@ export function LayerlingEditor({
   // sketch began they stayed in memory (Antigravity round 31). The next sketch starts from its own profile anyway.
   useEffect(() => {
     if (sketchActive) return;
+    openedSketchRef.current = null;
     if (sketchHistoryRef.current.length === 1 && !sketchHasWork(sketchHistoryRef.current[0])) return;
     const blank = emptySketchProfile();
     sketchHistoryRef.current = [cloneSketchProfile(blank)];
@@ -8934,6 +8940,31 @@ export function LayerlingEditor({
     // The notes are not part of the body's sketch: they become the body's own.
     const { notes: sketchNotes, ...drawnProfile } = turn ? turnedSketchProfile(sketchProfile, turn, "toBody") : sketchProfile;
     const editedBody = editingSketchShapeId ? shapesRef.current.find((shape) => shape.id === editingSketchShapeId) ?? null : null;
+    // Nothing changed: the body stays as it is, with its hollowing and the size it was pulled to, and no step is made.
+    const change = sketchOperationSwitchRef.current ? "sketch" : sketchEditChange(openedSketchRef.current, editedBody, { profile: sketchProfile, operation: sketchOperation, revolve: sketchRevolveSettings });
+    if (editedBody && change !== "sketch") {
+      if (change === "notes" && openedSketchRef.current) {
+        if (bodyLocked(editedBody)) {
+          setNotice(t("status.objectLocked"));
+          return;
+        }
+        const notesBefore = notesRef.current;
+        notesRef.current = notesWithSketchNotes(notesBefore, editedBody.id, editedBody, sketchNotes ?? [], openedSketchRef.current.noteFrame());
+        const earlierRefusal = commitRefusalRef.current;
+        commitRefusalRef.current = null;
+        commitShapes(shapesRef.current, editedBody.id);
+        // Refused (History view): the sketch stays open with its notes.
+        if (commitRefusalRef.current !== null) {
+          notesRef.current = notesBefore;
+          return;
+        }
+        commitRefusalRef.current = earlierRefusal;
+      }
+      setSketchOpenEnds(null);
+      cancelSketch();
+      if (change === "notes") setNotice(t("status.sketchUpdated"));
+      return;
+    }
     // A text's own curve (Discussion #1853): the text takes the one line that is drawn, and stays the text it is.
     if (sketchOfText) {
       const closeSketch = () => {
@@ -9150,7 +9181,7 @@ export function LayerlingEditor({
     sketchEditTurnRef.current = null;
     sketchOperationSwitchRef.current = null;
     setToolbarMode("geometry");
-  }, [activeSketchWorkplane, commitShapes, editingSketchShapeId, ontoActivePlate, shapes, sketchOfText, sketchOperation, sketchProfile, sketchRevolveSettings]);
+  }, [activeSketchWorkplane, cancelSketch, commitShapes, editingSketchShapeId, ontoActivePlate, shapes, sketchOfText, sketchOperation, sketchProfile, sketchRevolveSettings]);
 
   /** What this design has beside its scene right now, as a save packs it. */
   const designSidesNow = () => {

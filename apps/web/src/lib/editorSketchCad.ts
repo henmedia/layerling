@@ -193,7 +193,7 @@ function sketchOutlineExtent(profile: SketchProfile) {
 }
 
 /** A value written with its keys in order, so two settings alike compare alike whatever order their keys were set in. */
-function orderedJson(value: unknown): string {
+export function orderedJson(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(orderedJson).join(",")}]`;
   if (value && typeof value === "object") {
     return `{${Object.keys(value).sort().filter((key) => (value as Record<string, unknown>)[key] !== undefined)
