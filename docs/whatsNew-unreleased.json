@@ -81,6 +81,26 @@
   },
   {
     "topic": {
+      "en": "Sketch",
+      "de": "Skizze",
+      "da": "Skitse"
+    },
+    "title": {
+      "en": "Sketches: open them without a worry, import more",
+      "de": "Skizzen: unbesorgt öffnen, mehr einlesen",
+      "da": "Skitser: åbn dem trygt, importér mere"
+    },
+    "body": {
+      "en": "– Edit sketch and then Finish without a change: the body stays as it is, with its hollowing and its size.\n– The selection frame and the Erase window go by the curve itself, so they no longer miss the top of a bow.\n– A click on an existing line while you draw sets the next point there.\n– More SVG and DXF files come in right, for example with sizes in percent or a hole in a thin large ring.",
+      "de": "– „Skizze bearbeiten“ und dann ohne Änderung abschließen: Der Körper bleibt, wie er ist, mit Aushöhlung und Größe.\n– Auswahlrahmen und Radierfenster richten sich nach der Kurve selbst und verfehlen den Scheitel eines Bogens nicht mehr.\n– Ein Klick auf eine vorhandene Linie setzt beim Zeichnen dort den nächsten Punkt.\n– Mehr SVG- und DXF-Dateien kommen richtig an, etwa mit Größen in Prozent oder dem Loch in einem dünnen, großen Ring.",
+      "da": "– Redigér skitse og derefter afslut uden at ændre noget: formen bliver, som den er, med udhuling og størrelse.\n– Markeringsrammen og sletterammen følger selve kurven og rammer nu også toppen af en bue.\n– Et klik på en eksisterende linje, mens du tegner, sætter det næste punkt der.\n– Flere SVG- og DXF-filer kommer rigtigt ind, for eksempel med størrelser i procent eller med hullet i en tynd, stor ring."
+    },
+    "guide": {
+      "chapter": "sketches"
+    }
+  },
+  {
+    "topic": {
       "en": "Start page and backups",
       "de": "Startseite und Sicherungen",
       "da": "Startside og sikkerhedskopier"
