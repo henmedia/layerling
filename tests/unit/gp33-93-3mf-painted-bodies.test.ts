@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { editorHistoryEntry } from "@/lib/editorHistory";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
 import { importModelFiles } from "@/lib/modelImport";
+import { PAINTED_OBJECT_MAX_TRIANGLES, paintColouredBodies } from "@/lib/paintedColourBodies";
 import { clearPaintedMeshCache, paintedWorldMesh } from "@/lib/paintMesh";
 import { exportMeshesTo3mf } from "@/lib/threemfExport";
 import { importedShapeFrom3mf, importedShapesFrom3mf } from "@/lib/threemfImport";
@@ -202,6 +203,21 @@ describe("3MF: a closed body in several colours is one painted body", () => {
     const result = read([many]);
     expect(result).toMatchObject({ droppedColors: true, joinedColors: false, split: false });
     expect(result.shapes[0].paint).toBeUndefined();
+  });
+
+  it("an object of more than a million triangles is left as it is, before any of them is read", () => {
+    const object = (count: number) => {
+      const own = box([0, 0, 0], 10, [RED, BLUE, RED, RED, RED, RED]);
+      const triangles = {
+        positions: own.corners, items: new Array<number>(count).fill(0), keys: Array.from({ length: count }, (_, face) => own.colours[face % 12]!), paints: null,
+        colors: new Map([RED, BLUE].map((color) => [color, { color }])), refined: new Set<number>(), partOf: new Map<string, string | null>(), ownKeys: new Map<number, string>(),
+      };
+      const before = [...triangles.keys];
+      const joined = paintColouredBodies(triangles, { maxColours: 64, oneBodyEach: false });
+      return { joined, same: triangles.keys.every((key, index) => key === before[index]) };
+    };
+    expect(object(12)).toEqual({ joined: true, same: false });
+    expect(object(PAINTED_OBJECT_MAX_TRIANGLES + 1)).toEqual({ joined: false, same: true });
   });
 
   it("two filaments of one colour leave nothing to paint", () => {

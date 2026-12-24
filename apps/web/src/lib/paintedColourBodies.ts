@@ -168,17 +168,16 @@ export function facesOfPaintedBodies(own: ArrayLike<number>, colours: ArrayLike<
     const hollows = shells.filter((shell) => volume[shell] < 0);
     // Looked for from just behind the largest face of the hollow, in the material: what fills the hollow is not round it.
     const points = hollows.map((shell) => {
-      let point = [0, 0, 0], most = -1;
+      let largest = -1, most = -1;
       for (const face of facesIn.get(shell)!) {
-        const [a, b, c] = [0, 3, 6].map((corner) => [0, 1, 2].map((axis) => own[face * 9 + corner + axis]));
-        const [u, v] = [b, c].map((corner) => corner.map((value, axis) => value - a[axis]));
-        const normal = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
-        const area = Math.hypot(...normal);
-        if (!(area > most)) continue;
-        most = area;
-        const behind = area > 0 ? Math.min(1e-3, Math.sqrt(area) / 100) / area : 0;
-        point = [0, 1, 2].map((axis) => (a[axis] + b[axis] + c[axis]) / 3 - normal[axis] * behind);
+        const area = doubleArea(own, face * 9);
+        if (area > most) [largest, most] = [face, area];
       }
+      const [a, b, c] = [0, 3, 6].map((corner) => [0, 1, 2].map((axis) => own[largest * 9 + corner + axis]));
+      const [u, v] = [b, c].map((corner) => corner.map((value, axis) => value - a[axis]));
+      const normal = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+      const behind = most > 0 ? Math.min(1e-3, Math.sqrt(most) / 100) / most : 0;
+      const point = [0, 1, 2].map((axis) => (a[axis] + b[axis] + c[axis]) / 3 - normal[axis] * behind);
       const [x, y, z] = slanted(point[0], point[1], point[2]);
       return { x, y, z };
     });
@@ -208,8 +207,8 @@ export function facesOfPaintedBodies(own: ArrayLike<number>, colours: ArrayLike<
 
 /** Twice the area of a triangle, its nine numbers from `at` on. */
 function doubleArea(positions: ArrayLike<number>, at: number) {
-  const [ux, uy, uz] = [positions[at + 3] - positions[at], positions[at + 4] - positions[at + 1], positions[at + 5] - positions[at + 2]];
-  const [vx, vy, vz] = [positions[at + 6] - positions[at], positions[at + 7] - positions[at + 1], positions[at + 8] - positions[at + 2]];
+  const ux = positions[at + 3] - positions[at], uy = positions[at + 4] - positions[at + 1], uz = positions[at + 5] - positions[at + 2];
+  const vx = positions[at + 6] - positions[at], vy = positions[at + 7] - positions[at + 1], vz = positions[at + 8] - positions[at + 2];
   return Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx);
 }
 
@@ -223,29 +222,44 @@ export function paintColouredBodies(triangles: ReadTriangles, { maxColours, oneB
   const { positions, items, keys, colors } = triangles;
   // Mostly each object has one colour, and there is nothing to look at.
   const coloursOf = new Map<number, Map<string, number>>();
-  for (let index = 0; index < keys.length; index += 1) {
-    if (index && items[index] === items[index - 1] && keys[index] === keys[index - 1]) continue;
+  const sizes = new Map<number, number>();
+  for (let index = 0, from = 0; index < keys.length; index += 1) {
+    if (index + 1 < keys.length && items[index] === items[index + 1] && keys[index] === keys[index + 1]) continue;
     let own = coloursOf.get(items[index]);
     if (!own) coloursOf.set(items[index], (own = new Map()));
     if (!own.has(keys[index])) own.set(keys[index], own.size);
+    sizes.set(items[index], (sizes.get(items[index]) ?? 0) + index + 1 - from);
+    from = index + 1;
   }
-  const wanted = new Map<number, number[]>();
+  // The triangles of each object to look at. Lists of numbers of their full length: a large file makes little garbage so.
+  const wanted = new Map<number, Int32Array>();
   coloursOf.forEach((own, item) => {
-    if (own.size > 1 && own.size - (own.has("") ? 1 : 0) <= maxColours) wanted.set(item, []);
+    const size = sizes.get(item)!;
+    if (own.size > 1 && own.size - (own.has("") ? 1 : 0) <= maxColours && size <= PAINTED_OBJECT_MAX_TRIANGLES) wanted.set(item, new Int32Array(size));
   });
   if (!wanted.size) return false;
-  for (let index = 0; index < items.length; index += 1) wanted.get(items[index])?.push(index);
-  wanted.forEach((faces, item) => { if (faces.length > PAINTED_OBJECT_MAX_TRIANGLES) wanted.delete(item); });
+  const filled = new Map<number, number>();
+  for (let index = 0; index < items.length;) {
+    const item = items[index];
+    const list = wanted.get(item);
+    let at = filled.get(item) ?? 0;
+    for (; index < items.length && items[index] === item; index += 1) if (list) list[at++] = index;
+    if (list) filled.set(item, at);
+  }
 
   let any = false;
   wanted.forEach((faces, item) => {
     const numbers = coloursOf.get(item)!;
+    const colourOf = new Int32Array(faces.length);
+    for (let face = 0; face < faces.length; face += 1) {
+      colourOf[face] = face && keys[faces[face]] === keys[faces[face - 1]] ? colourOf[face - 1] : numbers.get(keys[faces[face]])!;
+    }
     let own: ArrayLike<number> = positions;
     if (faces.length < keys.length) {
       const copy = new Float64Array(faces.length * 9);
-      faces.forEach((triangle, face) => {
-        for (let at = 0; at < 9; at += 1) copy[face * 9 + at] = positions[triangle * 9 + at];
-      });
+      for (let face = 0; face < faces.length; face += 1) {
+        for (let at = 0; at < 9; at += 1) copy[face * 9 + at] = positions[faces[face] * 9 + at];
+      }
       own = copy;
     }
     let painted: Uint8Array | null;
@@ -256,11 +270,11 @@ export function paintColouredBodies(triangles: ReadTriangles, { maxColours, oneB
       sealed.faces.forEach((corner, at) => {
         for (let axis = 0; axis < 3; axis += 1) corners[at * 3 + axis] = sealed.positions[corner * 3 + axis];
       });
-      const found = facesOfPaintedBodies(corners, Int32Array.from(sealed.source, (face) => numbers.get(keys[faces[face]])!), numbers.size);
+      const found = facesOfPaintedBodies(corners, Int32Array.from(sealed.source, (face) => colourOf[face]), numbers.size);
       painted = found && new Uint8Array(faces.length).fill(1);
       if (found) sealed.source.forEach((face, at) => { painted![face] = found[at]; });
     } else {
-      painted = facesOfPaintedBodies(own, Int32Array.from(faces, (triangle) => numbers.get(keys[triangle])!), numbers.size);
+      painted = facesOfPaintedBodies(own, colourOf, numbers.size);
     }
     if (!painted) return;
     any = true;
@@ -278,10 +292,13 @@ export function paintColouredBodies(triangles: ReadTriangles, { maxColours, oneB
       return [key, free];
     }));
     // The body takes the colour that covers most of it; of two as large, the object's own, else the one that comes first.
-    const areas = new Map<string, number>();
-    faces.forEach((triangle, face) => {
-      if (painted[face]) areas.set(keys[triangle], (areas.get(keys[triangle]) ?? 0) + doubleArea(own, face * 9));
-    });
+    const covered = new Float64Array(numbers.size), first = new Int32Array(numbers.size).fill(-1);
+    for (let face = 0; face < faces.length; face += 1) {
+      if (!painted[face]) continue;
+      if (first[colourOf[face]] < 0) first[colourOf[face]] = face;
+      covered[colourOf[face]] += doubleArea(own, face * 9);
+    }
+    const areas = new Map([...numbers].filter(([, colour]) => first[colour] >= 0).sort(([, a], [, b]) => first[a] - first[b]).map(([key, colour]): [string, number] => [key, covered[colour]]));
     const most = Math.max(...areas.values());
     const large = [...areas.keys()].filter((key) => areas.get(key)! >= most * (1 - 1e-6));
     const base = large.find((key) => key === triangles.ownKeys.get(item)) ?? large[0];
@@ -295,12 +312,13 @@ export function paintColouredBodies(triangles: ReadTriangles, { maxColours, oneB
     triangles.partOf.set(`${item}|${bodyKey}`, parts.size === 1 ? [...parts][0] ?? null : null);
 
     const paints = (triangles.paints ??= new Array<string>(keys.length).fill(""));
-    faces.forEach((triangle, face) => {
-      if (!painted[face]) return;
+    for (let face = 0; face < faces.length; face += 1) {
+      if (!painted[face]) continue;
+      const triangle = faces[face];
       const slicer = paints[triangle];
       paints[triangle] = !slicer ? paintKeys.get(keys[triangle])! : colors.get(slicer)?.color?.toLowerCase() === hexOf.get(base) ? "" : slicer;
       keys[triangle] = bodyKey;
-    });
+    }
   });
   return any;
 }
