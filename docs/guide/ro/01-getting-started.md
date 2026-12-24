@@ -54,7 +54,7 @@ Toate proiectele tale apar mai târziu pe pagina de start, cu o imagine de previ
 
 ### Redenumire proiect
 
-{{ui:editor.renameProject}}: creionul de lângă nume, în partea cea mai de sus. Scrie noul nume și apasă [[Enter]].
+{{ui:editor.renameProject}}: creionul de lângă nume, în partea cea mai de sus. Scrie noul nume și apasă [[Enter]]. Butonul de lângă el, {{ui:dashboard.nameAndDescription}}, deschide o singură fereastră pentru amândouă, numele și descrierea.
 
 ### Numele proiectului
 

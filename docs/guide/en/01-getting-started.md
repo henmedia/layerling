@@ -54,7 +54,7 @@ Hover over a button to see its name. If you are not sure what a button does, cli
 
 ### Rename design
 
-{{ui:editor.renameProject}}: the pencil beside the name at the very top. Type the new name and press [[Enter]].
+{{ui:editor.renameProject}}: the pencil beside the name at the very top. Type the new name and press [[Enter]]. The button beside it, {{ui:dashboard.nameAndDescription}}, opens one window for both, the name and the description.
 
 ### Design name
 

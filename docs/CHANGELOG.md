@@ -8,9 +8,35 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **French cleat (Discussion #1625, frankyvee):** A new shape in the wall systems, to hang things on a wall and lift them off again: two rails with one sloped edge each, one for the wall and one for the back of the object, both side by side or one alone. Length, height, thickness, angle (30 to 60°), play and the countersunk screw holes can be set, and stay settable after saving. Both rails lie on their large face and print without supports; each goes out to STEP as one exact body. Also as `create_french_cleat` for AI assistants.
 
+- A see-through body stays see-through when a tool cuts a hole into it, and so does a group, a hull, an intersection or a loft made only of see-through bodies. Designs saved before look as they did.
+
+- Bodies that touch in one mesh, such as two boxes side by side in a turned bundle after an Intersection, no longer lose part of their volume when they are wrapped round a cylinder, or part of their outline in an SVG, a DXF or an outline from above. The next tool also keeps the volume where such bodies touch over part of a face. Very rare cases remain.
+
+- Over the AI bridge, thread inserts, magnet pockets, cutting, grouping, cable channels, hole patterns, pushing a face in and a grouped pattern now say when the cut left the body open, and how many small holes were closed. Before, the answer did not mention an open body, and most of these commands did not mention closed holes.
+
+- The panels of the hole pattern and of pushing a face say so on the screen too when the cut left the body open, and how many small holes were closed.
+
+- Hull and Intersection keep the rotation pivot that was set for the selected bodies, as Group does.
+
+- When a cut, a group or an intersection cannot be calculated, the reason is now in the chosen language. It was an English sentence.
+
+- AI bridge: the answer says when a setting had no effect: click steps at the dividers without click bumps, the settings of a loose insert that was not asked for, and a loose insert in a Nordic Box without dividers.
+
+- AI bridge: a measured round edge is listed with its diameter, an arc with its radius, as the label in the view shows them.
+
+- AI bridge: a sketch body on a side wall whose edges were treated keeps standing out of the wall when it is built again from its sketch and given a height in the same call. It lay flat before.
+
+- A body the AI locks while you drag it goes back to where it was when you press Esc, and stays locked. The lid of a U channel locked at that moment no longer keeps the wrong size.
+
+- A shape made by an assistant without a name now keeps its translated name when a tool turns it into something else. In German a hollowed or textured box stays "Quader" instead of turning into "Box", and halves, pieces cut to fit the plate, dowels, lids, joints and separated parts of it are named after it the same way, in every language. A name you typed yourself stays exactly as typed, also when it is an English word such as "Box". Saved designs keep the names they were saved with.
+
+- German: the app, the guide and the FAQ now call the basic shape "Quader" everywhere; "Box" is left for containers such as a box with a lid or a Gridfinity box. In eleven other languages a few texts named the shape differently from the shape library and now use its word. Links to the renamed FAQ question still work.
+
+- Turkish: the 3D mouse is called "3D fare" in all messages, the guide and the FAQ.
+
 - **View bar low in the view:** a folded view bar dragged to the lower edge now comes up when you unfold it, so that all its buttons are in the view, and goes back down when you fold it. It ran past the edge before. The favourites bar, the measure bar and the bar of a sketch do the same.
 
-- **Hollow for textured bodies, free forms and more (Discussion #3024; PR #3026 by @yoerin):** Bodies that neither the CAD kernel nor hollowing level by level can do are now hollowed on a grid (`lib/meshHollow.ts`), such as a cylinder with grooves and its top open, a free-form mesh, or a round body tapered unevenly and sloped. Until now they were refused, often only after about 16 seconds; small bodies now take a few seconds. Where the kernel is sure to refuse, it is no longer asked first. Whatever comes out as an exact body stays one. On the grid there are plain walls inward with rounded inner edges, and the result is a mesh: the message says so, and `layerling_hollow_object` answers `asMesh: true`. Dividers, a ledge, a floor of its own, stacking, a Gridfinity floor, walls outward and sharp inner edges are refused by name there. A body hollowed this way is hollowed again at a new size, also after saving and loading. Bodies that lie in each other in one mesh are hollowed as one, and a cavity a body had already keeps its walls. A large body with a very thin wall can take a minute or more, and its mesh gets large.
+- **Hollow for textured bodies, free forms and more (Discussion #3024; PR #3026 by @yoerin):** Bodies that neither the CAD kernel nor hollowing level by level can do are now hollowed on a grid (`lib/meshHollow.ts`), such as a cylinder with grooves and its top open, a free-form mesh, or a round body tapered unevenly and sloped. Until now they were refused, often only after about 16 seconds; small bodies now take a few seconds. Where the kernel is sure to refuse, it is no longer asked first. Whatever comes out as an exact body stays one. On the grid there are plain walls inward with rounded inner edges, and the result is a mesh: the message says so, and `layerling_hollow_object` answers `asMesh: true`. Dividers, a ledge, a floor of its own, stacking, a Gridfinity floor, walls outward and sharp inner edges are refused by name there. A body hollowed this way is hollowed again at a new size, also after saving and loading. Bodies that lie in each other in one mesh are hollowed as one, and a cavity a body had already keeps its walls. An imported STEP body drawn with more than 4,000 triangles goes to the kernel again and stays exact; since 1.212.0 it could come out as a mesh. A large body with a very thin wall can take a minute or more, and its mesh gets large.
 
 - **Notes stay where you pinned them:** on a turned or mirrored sketch body a note no longer jumps when you take a chamfer, a fillet or a hollowing back, edit it, or change the sketch, the fill or the revolve settings under it.
 
@@ -67,6 +93,12 @@ code still carries it - so a lower number further down is older, not newer.
 - **Building bricks: the cross hole of a gear can be turned (Discussion #2891, GeeqNL; PR #3010 by @marcus040473):** **Rotate axle hole** turns it in degrees without moving the teeth, and the button beside it turns it by half a tooth, as on the other gears.
 
 - **Part colours: a part standing on a floor no longer colours the floor around it (comment on PR #2758, Tournesol01):** In a group whose parts keep their own colours, a part standing on a floor inside it, a support in a pocket for example, could give its colour to a whole strip of that floor. The floor keeps its own colour now.
+
+- **Whole-project check, everything new since 1.212.0 looked at once more:** **Scale by percent** keeps a tilted round body where it stands: a cylinder, cone or ball standing tilted on the plate floated above it when made larger and sank into it when made smaller, by 2.7 mm for a 20 x 40 mm post at 45 degrees halved. This was already so in version 1.212.0.
+**Make exact** and the STEP export take an imported pyramid, tetrahedron or other small body of flat triangles; it was refused as "mostly free-form", in 1.212.0 too.
+A sloped or ridged building brick lying on its side stays on the plate when a handle makes it one row deep, or deeper again; it sank 0.9 mm in or rose above it.
+Several eggs selected together share their width and height in the properties, `+5` and `-5` work there, and a height above 400 mm can be typed.
+The status line names a turn by hundredths of a degree. The guide names the window for name and description, and Alt with the arrow keys in the second view window, in all languages.
 
 - **Whole-project check, thirty-fourth pass, part 19 (measuring turned bodies):** A tape measurement or an angle keeps its value when its body is moved and then hidden, or while the edge tools are open; it jumped back to where the body stood when it was measured. The corner ruler, the ruler and the distances to the origin measure a turned round body, such as a post, a ball or a thread, itself, not the box round it: a 20 mm post turned 45 degrees read 28.28 mm wide and 4 mm too near, and a distance typed at the corner ruler put it in the wrong place. The corner ruler and the distances to the origin also reach to where a leaning, twisted or sliced body really ends. The height at the lift arrow is where a turned body begins: typed to 0, a post turned about two axes hung 2 mm over the plate, and now it stands on it.
 

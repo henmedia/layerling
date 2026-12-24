@@ -12,6 +12,7 @@ import { hasBrickShape, UnitsSwitch } from "@/components/workplane/UnitsSwitch";
 import { guideChapterForShape, guideSectionForShape } from "@/lib/guideLinks";
 import { useInspectorCard } from "@/lib/inspectorCards";
 import { Info, Scissors, AlignCenter, Amphora, Boxes, ClipboardPaste, Cone, ChevronDown, ChevronUp, Copy, CopyCheck, Cylinder, Download, Eraser, Eye, EyeOff, FolderOpen, Grid3x3, ImageUp, Lamp, Lasso, Layers, Link2, Lock, Minus, Move3d, MousePointerClick, Pencil, Plus, RefreshCw, RotateCcw, Rotate3d, Ruler, Shield, ShieldCheck, Shrink, SlidersHorizontal, Spline, Split, Sprout, Tags, Trash2, TrendingDown, Unlock, Waves, X } from "lucide-react";
+import { transparencySetting } from "@/lib/selectionTransparency";
 import { firstInnerShapeLocked, groupHeld, holdsShapeLock } from "@/lib/shapeLock";
 import { allowsTypedAboveSliderMax, selectionSizeFields, selectionTakesSizes } from "@/lib/selectionSizes";
 import { createPortal } from "react-dom";
@@ -256,7 +257,7 @@ import { portOfScrewHoleGroup } from "@/lib/editorPortScrewHoles";
 import { comboLabel } from "@/lib/keyNames";
 import { localizedError, localizedErrorDetail } from "@/lib/userErrors";
 import { normalizeHexColor } from "@/lib/coloredImport";
-import { displayShapeName, makeShapeFromAsset, renamedShapeName, shapeAssetDefaultDimensions, shapeKindLabel, washerAsset } from "@/lib/shapeCatalog";
+import { displayShapeName, makeShapeFromAsset, renamedShapeName, shapeAssetDefaultDimensions, shapeKindLabel, typedNamePatch, washerAsset } from "@/lib/shapeCatalog";
 import { foldTyped } from "@/lib/commandSearch";
 import { cylinderToEllipsePatch } from "@/lib/cylinderToEllipse";
 import { copiedSurfaceTexture, onSurfaceTextureDefaultChanged, onSurfaceTextureRemembered, pastedSurfaceTexture, portableSurfaceTexture, rememberSurfaceTexture, resetSurfaceTextureDefault, saveSurfaceTextureDefault, savedSurfaceTextureDefault, surfaceTextureStart } from "@/lib/surfaceTextureMemory";
@@ -1308,7 +1309,7 @@ function formatPropertyNumber(value: number, accuracy: MeasurementAccuracy, step
   return formatMeasurementNumber(value, accuracy, step);
 }
 
-const RELATIVE_SIZE_PROPERTY_IDS = new Set(["width", "height", "length", "diameter", "starOuterSize"]);
+const RELATIVE_SIZE_PROPERTY_IDS = new Set(["width", "height", "length", "diameter", "starOuterSize", "eggWidth", "eggHeight"]);
 const ROTATION_PROPERTY_IDS = new Set(["rotateX", "rotateY", "rotateZ", "sectorAngle", "arrowAngle", "torusAngle", "torusRingAngle", "cylinderAngle", "pulleyGrooveAngle", "boreRotation", "frenchCleatAngle", "vasePot.drainStartAngle", "vaseFloor.drainStartAngle", "vaseFloor.rubberFootStartAngle"]);
 /** How long after the last turn of the wheel a field is kept under the pointer. */
 const WHEEL_ANCHOR_MS = 600;
@@ -10494,7 +10495,7 @@ export function ShapeInspector({
   const nameInputRef = useRef<HTMLInputElement>(null);
   const commitName = () => {
     const name = activeNameDraft === null ? undefined : renamedShapeName(shape, activeNameDraft);
-    if (name !== undefined) onUpdate({ name });
+    if (name !== undefined) onUpdate(typedNamePatch(shape, name));
     setNameDraft(null);
   };
 
@@ -10662,7 +10663,7 @@ export function ShapeInspector({
           label={`${t("inspector.transparent")} (T)`}
           value={Boolean(shape.transparent) && !shape.hole}
           disabled={locked || Boolean(shape.hole)}
-          onChange={(transparent) => onUpdate({ transparent: transparent || undefined })}
+          onChange={(transparent) => onUpdate({ transparent: transparencySetting(shape, transparent) })}
         />
         {canToggleGroupColors(shape) && !shape.energyChain ? (
           <ToggleProperty
@@ -17474,7 +17475,7 @@ export function SelectionInspector({
               value={solids.every((shape) => Boolean(shape.transparent))}
               disabled={anyLocked}
               onChange={(transparent) => onUpdateShapes(
-                solids.map((shape) => ({ id: shape.id, patch: { transparent: transparent || undefined } })),
+                solids.map((shape) => ({ id: shape.id, patch: { transparent: transparencySetting(shape, transparent) } })),
                 transparent ? t("status.selectionTransparent") : t("status.selectionOpaque"),
               )}
             />

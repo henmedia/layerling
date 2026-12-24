@@ -15,7 +15,8 @@ export function cylinderToEllipsePatch(shape: WorkplaneShape): Partial<Workplane
   if (shape.importedMesh || shape.groupedShapes?.length || shape.edgeTreatments?.length || shape.cadBrep || shape.cylinderWrap) return null;
   // A slice of a cylinder (cylinderAngle) would lose its slice as an ellipse.
   if (shapeCylinderSlice(shape) !== undefined) return null;
-  // A shape still carrying the name the palette gave it takes the ellipse's; one that was named keeps its name.
+  // A shape still carrying the name the palette gave it takes the ellipse's; one that was named keeps its name,
+  // also where somebody typed that very word.
   const name = shape.name?.trim() ?? "";
-  return name === "Cylinder" ? { kind: "ellipse", name: "Ellipse" } : { kind: "ellipse" };
+  return name === "Cylinder" && !shape.nameTyped ? { kind: "ellipse", name: "Ellipse" } : { kind: "ellipse" };
 }

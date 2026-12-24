@@ -2995,17 +2995,27 @@ function shapeAssetIndex() {
   return shapeAssetIndexCache;
 }
 
+/** What the name of a shape is worked out from. */
+export type NamedShape = Pick<WorkplaneShape, "name" | "kind" | "polygonRoof" | "archPartModel" | "washer" | "defaultNameOf" | "nameTyped">;
+
+/** The shape as it was when the editor named it, for one a tool has made something else of since (`defaultNameOf`). */
+function asFirstNamed(shape: NamedShape): NamedShape {
+  const first = shape.defaultNameOf;
+  // Back in its first kind (a fillet taken back) its own settings say what it is, not those kept with the name.
+  if (!first || typeof first !== "object" || typeof first.kind !== "string" || first.kind === shape.kind) return shape;
+  return { name: shape.name, kind: first.kind, archPartModel: first.archPartModel as WorkplaneShape["archPartModel"], polygonRoof: first.polygonRoof, washer: first.washer };
+}
+
 /**
  * The name a person reads in a given language. A name somebody typed is theirs and stays as it
  * is; one of the English names the editor hands out itself ("Box", "Group",
  * "Sketch extrusion") is shown in `language`. The stored name does not change, so switching the
  * language switches these names along, and AI tools asking for English keep English names.
  */
-export function displayShapeNameIn(
-  language: Language,
-  shape: Pick<WorkplaneShape, "name" | "kind" | "polygonRoof" | "archPartModel" | "washer">,
-): string {
-  const name = shape.name?.trim() ?? "";
+export function displayShapeNameIn(language: Language, named: NamedShape): string {
+  const name = named.name?.trim() ?? "";
+  if (name && named.nameTyped === true) return name;
+  const shape = asFirstNamed(named);
   const generated = generatedNameLabel(name, true, language);
   if (generated) return generated;
   const index = shapeAssetIndex();
@@ -3026,14 +3036,17 @@ export function displayShapeNameIn(
  * "Sketch extrusion") is shown in the interface language. The stored name
  * does not change, so switching the language switches these names along.
  */
-export function displayShapeName(shape: Pick<WorkplaneShape, "name" | "kind" | "polygonRoof" | "archPartModel" | "washer">): string {
+export function displayShapeName(shape: NamedShape): string {
   return displayShapeNameIn(getLanguage(), shape);
 }
 
 /** Whether the shape carries a name somebody gave it, not one the editor handed out ("Box", "Group"). */
-export function hasOwnShapeName(shape: Pick<WorkplaneShape, "name" | "kind" | "polygonRoof" | "washer">): boolean {
-  const name = shape.name?.trim() ?? "";
-  if (!name || generatedNameLabel(name, false) !== undefined) return false;
+export function hasOwnShapeName(named: NamedShape): boolean {
+  const name = named.name?.trim() ?? "";
+  if (!name) return false;
+  if (named.nameTyped === true) return true;
+  if (generatedNameLabel(name, false) !== undefined) return false;
+  const shape = asFirstNamed(named);
   const index = shapeAssetIndex();
   if (index.byKindAndName.has(`${shape.kind}\0${name}`)) return false;
   const ofKind = index.byKind.get(shape.kind);
@@ -3046,9 +3059,87 @@ export function hasOwnShapeName(shape: Pick<WorkplaneShape, "name" | "kind" | "p
  * so confirming it untouched must not pin "Quader" onto a shape stored as
  * "Box". An emptied field stores "", which shows the default name again.
  */
-export function renamedShapeName(shape: Pick<WorkplaneShape, "name" | "kind" | "polygonRoof" | "washer">, draft: string): string | undefined {
+export function renamedShapeName(shape: NamedShape, draft: string): string | undefined {
   const trimmed = draft.trim();
   return trimmed === displayShapeName(shape) ? undefined : trimmed;
+}
+
+/**
+ * What to store for a name somebody typed. One the editor would take for its own ("Box" on a box, "Group") is marked as
+ * typed, so it is shown as it was written and not in the language. An emptied field shows the default name again.
+ */
+export function typedNamePatch(shape: NamedShape, typed: string): Pick<WorkplaneShape, "name" | "nameTyped"> {
+  const name = typed.trim();
+  const taken = name !== "" && (generatedNameLabel(name) !== undefined || readsAsDefaultName(asFirstNamed({ ...shape, name, nameTyped: undefined })));
+  return { name, nameTyped: taken || undefined };
+}
+
+/** Whether the name is one the catalogue gives this kind of shape, in English or as the interface shows it, or none at all. */
+function readsAsDefaultName(shape: NamedShape): boolean {
+  const name = shape.name?.trim() ?? "";
+  if (!name) return true;
+  if (generatedNameLabel(name, false) !== undefined) return false;
+  if (shape.kind === "archPart" && (name === "Building part" || shapeAssetIndex().archPartAssets.some((entry) => entry.name === name || shapeAssetLabel(entry) === name))) return true;
+  return !hasOwnShapeName(shape);
+}
+
+/**
+ * `after` with what says where its name comes from, when a tool made it of `before` and left the name alone: a box that is
+ * a mesh now is still called "Box" in the language of the interface, and a "Box" somebody typed stays as typed.
+ */
+export function keepDefaultName(before: WorkplaneShape, after: WorkplaneShape): WorkplaneShape {
+  if (before === after || (before.name ?? "") !== (after.name ?? "") || after.nameTyped || after.defaultNameOf) return after;
+  if (before.nameTyped) return { ...after, nameTyped: true };
+  if (before.defaultNameOf) return after.kind === before.defaultNameOf.kind ? after : { ...after, defaultNameOf: before.defaultNameOf };
+  // (A text layer's rebuild hands in only what it keeps, without a kind.)
+  if (!before.kind || before.kind === after.kind || before.kind === "mesh" || !readsAsDefaultName(before)) return after;
+  return {
+    ...after,
+    defaultNameOf: {
+      kind: before.kind,
+      ...(before.kind === "archPart" && before.archPartModel ? { archPartModel: before.archPartModel } : {}),
+      ...(before.polygonRoof ? { polygonRoof: true } : {}),
+      ...(before.washer ? { washer: true } : {}),
+    },
+  };
+}
+
+/** `made` under a name of its own: what said where the old name came from goes with that name. */
+export function withNewName(made: WorkplaneShape, name: string): WorkplaneShape {
+  const { nameTyped: _typed, defaultNameOf: _first, ...rest } = made;
+  return { ...rest, name };
+}
+
+/**
+ * `made` called like `source`, whatever it was called before, with what says where that name comes from. A name handed
+ * from one body to another goes through here: `name: source.name` alone shows a typed "Box" as "Quader" on a box, and
+ * the "Box" of a mesh made of one in English.
+ */
+export function withNameOf(source: WorkplaneShape, made: WorkplaneShape): WorkplaneShape {
+  return keepDefaultName(source, withNewName(made, source.name));
+}
+
+/** keepDefaultName for every body of a step that is another one now, found by its id, parts of groups included. */
+export function keepDefaultNames(before: readonly WorkplaneShape[], after: WorkplaneShape[]): WorkplaneShape[] {
+  const same = new Set(before);
+  if (after.every((shape) => same.has(shape))) return after;
+  const known = new Map<string, WorkplaneShape>();
+  const collect = (shapes: readonly WorkplaneShape[]) => shapes.forEach((shape) => {
+    if (shape.groupedShapes?.length) collect(shape.groupedShapes);
+    known.set(shape.id, shape);
+  });
+  collect(before);
+  const kept = (shape: WorkplaneShape): WorkplaneShape => {
+    const old = known.get(shape.id);
+    if (old === shape) return shape;
+    let next = old ? keepDefaultName(old, shape) : shape;
+    if (shape.groupedShapes?.length && shape.groupedShapes !== old?.groupedShapes) {
+      const parts = shape.groupedShapes.map(kept);
+      if (parts.some((part, index) => part !== shape.groupedShapes![index])) next = { ...next, groupedShapes: parts };
+    }
+    return next;
+  };
+  return after.map((shape) => (same.has(shape) ? shape : kept(shape)));
 }
 
 /**

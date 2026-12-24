@@ -154,3 +154,33 @@ export function meshWithShellsApart(mesh: MeshData, shellsFirst = false): MeshDa
   }) as MeshData["faces"][number]);
   return { name: mesh.name, vertices, faces: apart };
 }
+
+/** How far (mm) the points are moved to tell the two sides of a fold apart, try by try: the kernel takes 0.0001 mm for one place. */
+export const SHAKES = [1e-5, 2e-5, 4e-5] as const;
+
+/**
+ * The mesh with its points moved by a hair, no two places alike, and laid round its middle (given back beside it), where a
+ * 32-bit number is fine enough to hold that. Points of one place move together, and the same mesh is always moved the same.
+ */
+export function shakenMesh(mesh: MeshData, shake: number): { mesh: MeshData; middle: [number, number, number] } {
+  const low = [Infinity, Infinity, Infinity];
+  const high = [-Infinity, -Infinity, -Infinity];
+  for (const point of mesh.vertices) {
+    for (let axis = 0; axis < 3; axis += 1) {
+      low[axis] = Math.min(low[axis], point[axis]);
+      high[axis] = Math.max(high[axis], point[axis]);
+    }
+  }
+  const middle = low.map((from, axis) => (from + high[axis]) / 2) as [number, number, number];
+  const bits = new Uint32Array(new Float32Array(3).buffer);
+  const numbers = new Float32Array(bits.buffer);
+  const vertices = mesh.vertices.map((point): [number, number, number] => {
+    numbers.set(point);
+    let seed = bits.reduce((hash, word) => Math.imul(hash ^ word, 0x9e3779b1) ^ (hash >>> 15), 0x2545f491 ^ Math.round(shake * 1e9));
+    return point.map((value, axis) => {
+      seed = Math.imul(seed ^ (seed >>> 13), 0x5bd1e995);
+      return value - middle[axis] + ((seed >>> 0) / 0xffffffff - 0.5) * 2 * shake;
+    }) as [number, number, number];
+  });
+  return { mesh: { ...mesh, vertices }, middle };
+}

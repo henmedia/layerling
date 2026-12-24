@@ -29,6 +29,8 @@ const CURVE_SEGMENTS = 32;
 const LINE_SAMPLES = 7;
 const SAME_DIRECTION = 1 - 1e-7;
 const SAME_PLANE_MM = 1e-3;
+/** Below this angle between its two faces (0.1 radians, 5.73 degrees, measured) the kernel passes an edge over: nothing is taken off there. */
+const PASSED_OVER_TURN = 0.1;
 /** Above this many comparisons of a point with a piece of an edge the check is left out. */
 const MAX_COMPARISONS = 20_000_000;
 
@@ -131,7 +133,7 @@ export function cadTreatmentInvertsFace(cad: OcctKernel, before: ShapeHandle, ed
     const beforeEdges = subShapes(before, "edge");
     const beforeFaces = subShapes(before, "face");
     // The kernel takes the edges that run on smoothly with the picked one.
-    const treated = smoothlyContinuedEdgesIndexed(cad, before, edges, beforeEdges, owned);
+    const treated = smoothlyContinuedEdgesIndexed(cad, before, edges, beforeEdges, owned, true);
     if (!treated) return false;
     const edgeFaces = cad.ancestorsIndexed(before, "edge", "face");
     const planes = new Map<number, FlatFace | null>();
@@ -158,6 +160,7 @@ export function cadTreatmentInvertsFace(cad: OcctKernel, before: ShapeHandle, ed
       if (!beforeFaces.some((_, index) => index !== face && !keptBefore.has(index) && planeOf(index) && facesAcross(plane, planeOf(index)!))) return true;
     }
     if (size.endAmount !== undefined || treated.indices.length < 2) return false;
+    const isTreated = new Set(treated.indices);
     for (const index of treated.indices) {
       const faces = facesOf(index);
       if (faces.length !== 2 || !faces.some((face) => planeOf(face))) continue;
@@ -176,6 +179,11 @@ export function cadTreatmentInvertsFace(cad: OcctKernel, before: ShapeHandle, ed
         });
         return Math.acos(Math.min(1, Math.max(-1, dot(one, other))));
       });
+      // The seam where a rounding runs into its flat side, picked with "all edges" or running on from a picked edge.
+      if (Math.max(...turns) < PASSED_OVER_TURN) {
+        isTreated.delete(index);
+        continue;
+      }
       // Where the angle changes along the edge there is no one way to compare with.
       if (Math.max(...turns) - Math.min(...turns) > 0.01) continue;
       const entry: TreatedEdge = { points, box: boxOfPoints(points), closed: !straight && cad.curveIsClosed(edge), slack, setbacks: treatmentSetbacks(size, turns[1]) };
@@ -188,7 +196,6 @@ export function cadTreatmentInvertsFace(cad: OcctKernel, before: ShapeHandle, ed
     }
     const candidates = [...treatedOnFace].filter(([, list]) => list.length > 1);
     if (candidates.length === 0) return false;
-    const isTreated = new Set(treated.indices);
     // An edge nobody treated can lie just that far from a treated one: the rib between two slots.
     const wasThereBefore = (plane: FlatFace, samples: Vec3[]) => beforeEdges.some((edge, index) => {
       if (isTreated.has(index) || !facesOf(index).some((face) => planeOf(face) && inPlane(plane, planeOf(face)!))) return false;

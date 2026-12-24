@@ -2,7 +2,8 @@ import type { Manifold, ManifoldToplevel } from "manifold-3d";
 import * as THREE from "three";
 import { MeshBVH } from "three-mesh-bvh";
 import { CAD_MODIFIER_PREPARE_TRIANGLE_LIMIT } from "@/lib/cadModifierRuntime";
-import { cadModifierProfileForShape } from "@/lib/cadProfileExtrusion";
+import { cadModifierPrimitiveForBakedShape, importedStepPartForShape } from "@/lib/cadBakeMetadata";
+import { cadModifierEnergyChainForShape, cadModifierProfileForShape } from "@/lib/cadProfileExtrusion";
 import { disposeManifold, manifoldFromMeshData, manifoldMeshToPositions } from "@/lib/editorBooleans";
 import { getManifoldRuntime, meshForShape, type MeshData, type Vec3 } from "@/lib/editorMeshCore";
 import { unionSplitManifoldComponents } from "@/lib/manifoldSplit";
@@ -25,6 +26,8 @@ const CELLS = 90;
 const MAX_GRID_POINTS = 3_000_000;
 /** A sloped face counts as an open side up to 60 degrees, as with the kernel (SLANTED_OPENING_MIN_COSINE in cadShell.ts). */
 const SLANTED_MIN_COSINE = 0.5;
+/** A border that bends by more than 30 degrees all round belongs to a face of its own. */
+const SHARP_BORDER_COSINE = Math.cos(Math.PI / 6);
 /** The kernel hollows no body rebuilt from a mesh with more faces than this (MESH_SHELL_MAX_FACES in cadShell.ts). */
 const KERNEL_MESH_FACES = 48;
 
@@ -44,7 +47,8 @@ export type MeshHollowHow = {
   floor?: number | null;
 };
 
-type OpenFace = { normal: THREE.Vector3; offset: number; triangles: Set<number>; area: number };
+/** `border`: the triangles next to it, each with the cosine of the bend towards it. */
+type OpenFace = { normal: THREE.Vector3; offset: number; triangles: Set<number>; area: number; border: Map<number, number> };
 
 /** The triangles of every flat face of the mesh: touching each other and in one plane. */
 export function flatFaces({ vertices, faces }: MeshData): OpenFace[] {
@@ -79,6 +83,7 @@ export function flatFaces({ vertices, faces }: MeshData): OpenFace[] {
     const triangles = new Set([seed]);
     done[seed] = 1;
     let area = 0;
+    const border = new Map<number, number>();
     const stack = [seed];
     while (stack.length) {
       const t = stack.pop()!;
@@ -86,17 +91,50 @@ export function flatFaces({ vertices, faces }: MeshData): OpenFace[] {
       for (let k = 0; k < 3; k++) {
         const p = names[faces[t][k]], q = names[faces[t][(k + 1) % 3]];
         for (const next of byEdge.get(p < q ? `${p}>${q}` : `${q}>${p}`) ?? []) {
-          if (done[next] || (normals[next] && normals[next]!.dot(normal) < 0.999)) continue;
-          if (faces[next].some((v) => Math.abs(normal.dot(a.set(...vertices[v])) - offset) > tolerance)) continue;
+          if (triangles.has(next)) continue;
+          const bend = normals[next] ? normals[next]!.dot(normal) : -1;
+          if (done[next] || (normals[next] && bend < 0.999) || faces[next].some((v) => Math.abs(normal.dot(a.set(...vertices[v])) - offset) > tolerance)) {
+            border.set(next, bend);
+            continue;
+          }
           done[next] = 1;
           triangles.add(next);
           stack.push(next);
         }
       }
     }
-    found.push({ normal, offset, triangles, area });
+    found.push({ normal, offset, triangles, area, border });
   }
   return found;
+}
+
+/**
+ * The faces whose border bends sharply all round. Faces that touch each other count as one: a mouth that is not quite
+ * even in the mesh falls into several, with hardly a bend between them. A facet of something round has a gentle border.
+ */
+function sharplyBordered(candidates: OpenFace[]) {
+  const owner = new Map<number, OpenFace>();
+  for (const flat of candidates) for (const t of flat.triangles) owner.set(t, flat);
+  const seen = new Set<OpenFace>();
+  const sharp = new Set<OpenFace>();
+  for (const first of candidates) {
+    if (seen.has(first)) continue;
+    seen.add(first);
+    const group = [first];
+    let gentlest = -1;
+    for (const flat of group) {
+      for (const [next, bend] of flat.border) {
+        const sibling = owner.get(next);
+        if (!sibling) gentlest = Math.max(gentlest, bend);
+        else if (!seen.has(sibling)) {
+          seen.add(sibling);
+          group.push(sibling);
+        }
+      }
+    }
+    if (gentlest < SHARP_BORDER_COSINE) group.forEach((flat) => sharp.add(flat));
+  }
+  return sharp;
 }
 
 /** The flat faces that open a side: every face square to it at the edge of the body, or else the largest sloped one. */
@@ -105,11 +143,13 @@ function openFacesOf(mesh: MeshData, flats: OpenFace[], side: ShellSide, box: TH
   const size = box.getSize(new THREE.Vector3());
   const extreme = sign > 0 ? box.max.getComponent(axis) : -box.min.getComponent(axis);
   const tolerance = Math.max(1e-3, size.getComponent(axis) * 1e-3);
-  // A facet of a ball or a free form is no face to leave open.
+  // A facet of a ball or a free form is no face to leave open. A small face square to the side with a sharp border is one,
+  // such as the mouth of a bottle or a chimney.
   const least = (size.x * size.y * size.z / size.getComponent(axis)) * 0.02;
-  const facing = flats.filter(({ normal, triangles, area }) => area >= least
-    && normal.getComponent(axis) * sign >= SLANTED_MIN_COSINE
+  const reaching = flats.filter(({ normal, triangles }) => normal.getComponent(axis) * sign >= SLANTED_MIN_COSINE
     && [...triangles].some((t) => mesh.faces[t].some((v) => mesh.vertices[v][axis] * sign >= extreme - tolerance)));
+  const sharp = sharplyBordered(reaching.filter(({ normal }) => normal.getComponent(axis) * sign >= 0.999));
+  const facing = reaching.filter((flat) => flat.area >= least || sharp.has(flat));
   const straight = facing.filter(({ normal }) => normal.getComponent(axis) * sign >= 0.999);
   if (straight.length) return straight;
   return facing.sort((x, y) => y.area - x.area).slice(0, 1);
@@ -152,11 +192,20 @@ export function hollowedAsMesh(shape: WorkplaneShape) {
 }
 
 /**
+ * Whether the kernel gets a body as an exact one although it is drawn as a mesh (prepareCadModifierForMcp): a STEP import,
+ * a basic shape baked into a mesh, a link of an energy chain. However many triangles it is drawn with, it is no mesh to it.
+ */
+export function exactBehindMesh(shape: WorkplaneShape) {
+  if (!shape.importedMesh || shape.groupedShapes?.length || shapeHasShapeDeform(shape)) return false;
+  return Boolean(shape.cadBrep || cadModifierPrimitiveForBakedShape(shape) || cadModifierEnergyChainForShape(shape) || importedStepPartForShape(shape));
+}
+
+/**
  * Who hollows a body first: "kernel" for all it may be able to do; the mesh takes over when it gives up. "mesh" only where
  * the kernel is sure to refuse, after up to 16 seconds: a surface texture, and a body with no exact profile.
  */
 export function meshHollowRoute(shape: WorkplaneShape): "kernel" | "mesh" {
-  if (!offersMeshHollow(shape) || shape.cadBrep || shape.groupedShapes?.length) return "kernel";
+  if (!offersMeshHollow(shape) || shape.cadBrep || shape.groupedShapes?.length || exactBehindMesh(shape)) return "kernel";
   if (shape.importedMesh) {
     const mesh = meshForShape(shape);
     if (mesh.faces.length > CAD_MODIFIER_PREPARE_TRIANGLE_LIMIT) return "mesh";
@@ -302,14 +351,31 @@ function hollowedMesh(runtime: ManifoldToplevel, asked: MeshData, wall: number, 
     // makes up for what simplifying and the flat triangles take off: 0.79 mm where 0.8 was asked for is a warning in the
     // print check.
     const aimed = wall * 1.01;
+    const foot = new THREE.Vector3();
     const onWall = (solid: Manifold) => keep(solid.warp((vertex) => {
       point.set(vertex[0], vertex[1], vertex[2]);
-      // Outside the open face there is nothing to measure from.
-      if (open.some(({ normal, offset }) => normal.dot(point) > offset - cell * 1e-3)) return;
-      const near = walls.closestPointToPoint(point, hit, 0, reach);
-      if (!near || near.distance < 1e-6) return;
-      const move = THREE.MathUtils.clamp(aimed - near.distance, -cell / 2, cell / 2);
-      point.sub(near.point).setLength(near.distance + move).add(near.point);
+      // A part of the body that rises above an open face's plane is not outside.
+      const above = open.filter(({ normal, offset }) => normal.dot(point) > offset - cell * 1e-3);
+      if (above.length && !insideAt(point)) {
+        // Outside the open face there is nothing to measure from, so the point goes along with the one below it in the
+        // face, sideways only. Left where the grid laid it, it pulled the rim up to 6 % into the wall.
+        const under = above.find(({ normal, offset }) => {
+          foot.copy(point).addScaledVector(normal, offset - cell * 1e-3 - normal.dot(point));
+          return insideAt(foot);
+        });
+        const near = under && walls.closestPointToPoint(foot, hit, 0, reach);
+        if (!under || !near || near.distance < 1e-6) return;
+        foot.sub(near.point).divideScalar(near.distance);
+        foot.addScaledVector(under.normal, -foot.dot(under.normal));
+        const along = foot.lengthSq();
+        if (along < 0.1) return;
+        point.addScaledVector(foot, THREE.MathUtils.clamp((aimed - near.distance) / along, -cell / 2, cell / 2));
+      } else {
+        const near = walls.closestPointToPoint(point, hit, 0, reach);
+        if (!near || near.distance < 1e-6) return;
+        const move = THREE.MathUtils.clamp(aimed - near.distance, -cell / 2, cell / 2);
+        point.sub(near.point).setLength(near.distance + move).add(near.point);
+      }
       vertex[0] = point.x; vertex[1] = point.y; vertex[2] = point.z;
     }));
     // Round an inward edge (a groove) the cavity bends with the wall as its radius. A flat triangle cuts that bend short and

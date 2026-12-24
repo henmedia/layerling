@@ -10,7 +10,7 @@ import type { WorkplaneShape } from "@/types/layerling";
 const TYPED_ABOVE_SLIDER_MAX_IDS: ReadonlySet<string> = new Set([
   "length", "width", "height", "diameter", "baseRadius", "topRadius", "outerDiameter", "innerDiameter", "starOuterSize", "starInnerSize",
   "crescentThickness", "honeycombCellSize", "honeycombWallThickness", "honeycombFrameWidth", "pattiesGap", "pattiesFrame", "pattiesChamfer",
-  "pattiesFanTop", "pattiesFanBottom", "pattiesFanSide", "bentTubeSize", "bentTubeBendRadius", "coveRadius",
+  "pattiesFanTop", "pattiesFanBottom", "pattiesFanSide", "bentTubeSize", "bentTubeBendRadius", "coveRadius", "eggHeight",
 ]);
 
 /**
@@ -32,7 +32,7 @@ export function typedSizeCeiling(id: string, sliderMax: number) {
  */
 export const SELECTION_SIZE_IDS: ReadonlySet<string> = new Set([
   "diameter", "outerDiameter", "innerDiameter", "length", "width", "height", "baseRadius", "topRadius", "thickness",
-  "screwHoleSize", "screwHoleShaft", "screwHoleHeadDepth", "screwHoleAngle", "threadSize", "threadLength", "washerSize",
+  "screwHoleSize", "screwHoleShaft", "screwHoleHeadDepth", "screwHoleAngle", "threadSize", "threadLength", "washerSize", "eggWidth", "eggHeight",
 ]);
 
 type SizeProperty =

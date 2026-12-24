@@ -54,7 +54,7 @@ Z miško se ustavi nad gumbom in videl boš njegovo ime. Če nisi prepričan, ka
 
 ### Preimenuj projekt
 
-{{ui:editor.renameProject}}: svinčnik ob imenu čisto na vrhu. Vpiši novo ime in pritisni [[Enter]].
+{{ui:editor.renameProject}}: svinčnik ob imenu čisto na vrhu. Vpiši novo ime in pritisni [[Enter]]. Gumb ob njem, {{ui:dashboard.nameAndDescription}}, odpre eno okno za oboje, za ime in opis.
 
 ### Ime projekta
 

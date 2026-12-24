@@ -39,6 +39,9 @@ describe("Audit gp33-02: cylinderWrap & cylinderWrapSolid", () => {
         ofMesh: () => ({
           status: () => "NoError",
           isEmpty: () => false,
+          // As drawn, and with too many faces to be asked about: nothing here to read again.
+          volume: () => 600,
+          numTri: () => 5_000,
           decompose: () => { throw fault; },
           delete: () => { deleted.push(1); },
         }),
@@ -57,6 +60,9 @@ describe("Audit gp33-02: cylinderWrap & cylinderWrapSolid", () => {
         ofMesh: () => ({
           status: () => "NoError",
           isEmpty: () => false,
+          // As drawn, and with too many faces to be asked about: nothing here to read again.
+          volume: () => 600,
+          numTri: () => 5_000,
           decompose: () => { throw origFault; },
           delete: () => { throw new WebAssembly.RuntimeError("unreachable"); },
         }),
@@ -73,6 +79,9 @@ describe("Audit gp33-02: cylinderWrap & cylinderWrapSolid", () => {
         ofMesh: () => ({
           status: () => "NoError",
           isEmpty: () => false,
+          // As drawn, and with too many faces to be asked about: nothing here to read again.
+          volume: () => 600,
+          numTri: () => 5_000,
           decompose: () => { throw new Error("Manifold geometry rejected"); },
           delete: () => { deleted.push(1); },
         }),

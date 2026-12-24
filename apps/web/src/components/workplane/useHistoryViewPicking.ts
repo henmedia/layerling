@@ -3,7 +3,7 @@ import { formatHistoryStateTime } from "@/components/workplane/historyViewNames"
 import { historyStateAt, type EditorHistoryEntry, type ResolvedHistoryState } from "@/lib/editorHistory";
 import { broughtBackShapes, historyStateClockLabel, historyViewLevels } from "@/lib/historyRestore";
 import { t, tPlural } from "@/lib/i18n";
-import { displayShapeName } from "@/lib/shapeCatalog";
+import { displayShapeName, withNewName } from "@/lib/shapeCatalog";
 import type { WorkplaneShape } from "@/types/layerling";
 
 type BringBackOptions = {
@@ -105,7 +105,7 @@ export function useHistoryViewPicking(view: ResolvedHistoryState | null, { entri
     if (originals.length === 0) return [];
     const clock = historyStateClockLabel(state.entry.at, language);
     const copies = originals.map((copy) => (
-      clock ? { ...copy, name: t("historyView.copyName", { name: displayShapeName(copy), time: clock }) } : copy
+      clock ? withNewName(copy, t("historyView.copyName", { name: displayShapeName(copy), time: clock })) : copy
     ));
     const time = formatHistoryStateTime(state.entry.at, language);
     const values = { name: displayShapeName(originals[0]), count: copies.length, time: time ?? "", index: state.index + 1 };

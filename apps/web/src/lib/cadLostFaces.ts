@@ -51,6 +51,13 @@ function tangentAtEnd(cad: OcctKernel, edge: ShapeHandle, at: Vec3) {
   }
 }
 
+/** Whether the edge's curve starts at `at` rather than ending there; null for a closed edge, which does both. */
+function startsAt(cad: OcctKernel, edge: ShapeHandle, at: Vec3) {
+  const range = cad.curveParameters(edge);
+  const [first, last] = [cad.curvePointAtParam(edge, range.first), cad.curvePointAtParam(edge, range.last)];
+  return distanceSquared(first, last) < 1e-12 ? null : distanceSquared(first, at) <= distanceSquared(last, at);
+}
+
 /** `target.push(...items)` without spreading: a spread of more than about 125,000 handles overflows the call stack. */
 function pushEach<T>(target: T[], items: readonly T[]) {
   for (const item of items) target.push(item);
@@ -73,8 +80,10 @@ function edgeIndicesIn(cad: OcctKernel, solid: ShapeHandle, edges: ShapeHandle[]
  * `smoothlyContinuedEdges` by position in the solid (Antigravity round 34): one kernel call says which edges meet at each
  * vertex, where the hashes asked the kernel for every edge's vertices of the whole body, one call each. The edges come
  * out in the same order, the picked ones as they were handed in. Null when a picked edge is not one of the solid's.
+ * With `onward`, an edge that turns back beside the one before it at their common end is no continuation: a rounded inner
+ * corner ends on the wall behind it in an arc that touches the wall's edge and comes back, and the kernel leaves it alone.
  */
-export function smoothlyContinuedEdgesIndexed(cad: OcctKernel, solid: ShapeHandle, edges: ShapeHandle[], bodyEdges: ShapeHandle[], owned: ShapeHandle[]) {
+export function smoothlyContinuedEdgesIndexed(cad: OcctKernel, solid: ShapeHandle, edges: ShapeHandle[], bodyEdges: ShapeHandle[], owned: ShapeHandle[], onward = false) {
   const picked = edgeIndicesIn(cad, solid, edges);
   if (!picked) return null;
   const vertexEdges = cad.ancestorsIndexed(solid, "vertex", "edge");
@@ -107,11 +116,18 @@ export function smoothlyContinuedEdgesIndexed(cad: OcctKernel, solid: ShapeHandl
       const position = cad.vertexPosition(vertex);
       const own = tangentAtEnd(cad, edge, position);
       if (!own) return;
+      const ownStarts = onward ? startsAt(cad, edge, position) : null;
       for (let entry = vertexEdges.offsets[vertexIndex]; entry < vertexEdges.offsets[vertexIndex + 1]; entry += 1) {
         const other = vertexEdges.values[entry];
         if (isReached.has(other)) continue;
         const tangent = tangentAtEnd(cad, bodyEdges[other], position);
-        if (tangent && Math.abs(own.x * tangent.x + own.y * tangent.y + own.z * tangent.z) >= limit) reach(other);
+        if (!tangent) continue;
+        const along = own.x * tangent.x + own.y * tangent.y + own.z * tangent.z;
+        if (Math.abs(along) < limit) continue;
+        // Both starting here, or both ending here, their directions are opposite where one runs on into the other.
+        const otherStarts = ownStarts === null ? null : startsAt(cad, bodyEdges[other], position);
+        if (otherStarts !== null && along > 0 === (ownStarts === otherStarts)) continue;
+        reach(other);
       }
     });
   }

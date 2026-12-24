@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { withNewName } from "@/lib/shapeCatalog";
 import { loadedManifoldRuntime } from "@/lib/manifoldHandle";
 import { normalizeSketchStroke, SKETCH_STROKE_JOINS } from "@/lib/sketchStroke";
 import { DEFAULT_FLUSH_DEPTH, flushDepthFor, MAX_FLUSH_DEPTH, MIN_FLUSH_DEPTH } from "@/lib/flushLayers";
@@ -457,9 +458,8 @@ export function textLayerShapes(source: WorkplaneShape, layers: readonly TextLay
     const rise = layerFlush && index < layers.length - 1 ? layers[layers.length - 1].height - layerFlush.depth : below;
     const place = placedOnFoot(letters, foot.clone().addScaledVector(up, rise), height);
     let shape: WorkplaneShape = {
-      ...letters,
+      ...(layers.length > 1 ? withNewName(letters, `${letters.name} ${index + 1}`) : letters),
       id: ids[index] ?? `${letters.id}-layer-${index + 1}`,
-      name: layers.length > 1 ? `${letters.name} ${index + 1}` : letters.name,
       color: layer.color,
       hole: false,
       height,

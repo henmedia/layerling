@@ -9,6 +9,7 @@ import { numberLocale, t, tPlural } from "@/lib/i18n";
 import { localizedErrorDetail } from "@/lib/userErrors";
 import { createLocalId } from "@/lib/localIds";
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
+import { displayShapeName } from "@/lib/shapeCatalog";
 import { canonicalizeShape, isNonSolidShape } from "@/lib/workplaneShapes";
 import { formatLengthWithUnit } from "@/lib/measurementUnits";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
@@ -3049,7 +3050,7 @@ export async function moldForShapes(targets: readonly WorkplaneShape[], given: M
         const offset = mesh.triVerts[index] * mesh.numProp;
         positions.push(mesh.vertProperties[offset], mesh.vertProperties[offset + 1], mesh.vertProperties[offset + 2]);
       }
-      const shape = splitShapeFromWorldPositions(source, positions, createLocalId(`${source.id}-mold-${part.role}${part.number ?? ""}${part.piece ? `-${part.piece}` : ""}`), moldPartName(part.role, source.name, part.number, part.piece));
+      const shape = splitShapeFromWorldPositions(source, positions, createLocalId(`${source.id}-mold-${part.role}${part.number ?? ""}${part.piece ? `-${part.piece}` : ""}`), moldPartName(part.role, displayShapeName(source), part.number, part.piece));
       if (!shape) return { parts: null, error: moldErrorMessage("empty") };
       // Each part knows its master and the settings, so "Make the mold again" can open the tool with them (one group id
       // for the parts of one mold, so all of them are replaced).

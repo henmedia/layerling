@@ -29,7 +29,7 @@ export function sectionMeasureShapesChanged(prev: readonly unknown[], next: read
 }
 
 /** What does not change a body's cut: its colour, name or lock (the cut lines stay the same; a hidden body leaves the cut). */
-const CUT_NEUTRAL_KEYS = new Set(["color", "name", "locked"]);
+const CUT_NEUTRAL_KEYS = new Set(["color", "name", "nameTyped", "defaultNameOf", "locked"]);
 
 function sameCutValue(a: unknown, b: unknown, depth = 0): boolean {
   if (Object.is(a, b)) return true;

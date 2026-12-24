@@ -55,7 +55,7 @@ Hold musen over en knap for at se dens navn. Er du i tvivl om, hvad en knap gør
 
 ### Omdøb design
 
-{{ui:editor.renameProject}}: blyanten ved siden af navnet helt øverst. Skriv det nye navn og tryk [[Enter]].
+{{ui:editor.renameProject}}: blyanten ved siden af navnet helt øverst. Skriv det nye navn og tryk [[Enter]]. Knappen ved siden af, {{ui:dashboard.nameAndDescription}}, åbner ét vindue til begge dele, navnet og beskrivelsen.
 
 ### Designnavn
 

@@ -37,14 +37,14 @@ describe("selection order consistency (audit gp10-08)", () => {
     expect(block).not.toContain("ids.map((id) => findShape(id))");
 
     // 2. When group: true, must name the group via nameForNewGroup(sources, result.group.name) like UI applyArrayTool.
-    expect(block).toContain("name: nameForNewGroup(sources, result.group.name)");
+    expect(block).toContain("...nameForNewGroup(sources, result.group.name)");
   });
 
   it("nameForNewGroup is order-independent across A+B and B+A", () => {
     const named = makeBox("a", "Bracket", "#ef4444");
     const plain = makeBox("b", "Box", "#3b82f6");
-    expect(nameForNewGroup([named, plain], "Group")).toBe("Bracket");
-    expect(nameForNewGroup([plain, named], "Group")).toBe("Bracket");
+    expect(nameForNewGroup([named, plain], "Group").name).toBe("Bracket");
+    expect(nameForNewGroup([plain, named], "Group").name).toBe("Bracket");
   });
 
   it("objectListClickSelection Shift-range always follows list display order", () => {

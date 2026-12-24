@@ -273,6 +273,8 @@ export function scaleShapesByPercentKeepingZones(
   mode: ScaleByPercentMode,
   maxSize: (shape: WorkplaneShape) => number,
   scene: readonly WorkplaneShape[],
+  /** Where bodies really end below, see scaleShapesByPercent. */
+  bottomOf?: (shapes: readonly WorkplaneShape[]) => number,
 ): KeepZonesScaleResult {
   if (!Number.isFinite(percent) || percent < SCALE_PERCENT_MIN || percent > SCALE_PERCENT_MAX) return { ok: false, reason: "percent" };
   const factor = percent / 100;
@@ -284,7 +286,7 @@ export function scaleShapesByPercentKeepingZones(
   const canCut = (shape: WorkplaneShape) => canKeepSizeScale(shape) && !keepsSize(shape);
   // 100 % changes nothing: no body is to become a mesh for it (the window does not offer it, the MCP tool may).
   if (shapes.every(isKeepShapeZone) || !scene.some(isKeepShapeZone) || Math.abs(factor - 1) < 1e-12) {
-    const plain = scaleShapesByPercent(shapes, percent, mode, maxSize, undefined, keepsSize);
+    const plain = scaleShapesByPercent(shapes, percent, mode, maxSize, undefined, keepsSize, bottomOf);
     return plain.ok ? { ...plain, zones: 0 } : plain;
   }
   const bodies = shapes.filter((shape) => !isKeepShapeZone(shape));
@@ -423,7 +425,7 @@ export function scaleShapesByPercentKeepingZones(
     const around = all
       ? new THREE.Box3(new THREE.Vector3(all.minX, all.minY, all.minZ), new THREE.Vector3(all.maxX, all.maxY, all.maxZ))
       : undefined;
-    const plain = scaleShapesByPercent(rest, percent, mode, maxSize, around, keepsSize);
+    const plain = scaleShapesByPercent(rest, percent, mode, maxSize, around, keepsSize, bottomOf);
     if (!plain.ok) return plain;
     patches.push(...plain.patches);
   }

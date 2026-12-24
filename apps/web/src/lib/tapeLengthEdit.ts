@@ -75,7 +75,7 @@ export type TapeMeasurementsRequest = {
 export type TapeMeasurementsAnswer = {
   visible: boolean;
   dimensions: boolean;
-  measurements: Array<{ id: string; length: number; moves?: string }>;
+  measurements: Array<{ id: string; length: number; diameter?: number; radius?: number; moves?: string }>;
   moved?: { id: string; name: string; distance: number };
 };
 

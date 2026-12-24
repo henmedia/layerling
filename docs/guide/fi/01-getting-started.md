@@ -54,7 +54,7 @@ Aivan ylhäällä oleva {{ui:common.theme}} määrittää, miltä layerling näy
 
 ### Nimeä suunnitelma uudelleen
 
-{{ui:editor.renameProject}}: kynäkuvake nimen vieressä aivan ylhäällä. Kirjoita uusi nimi ja paina [[Enter]].
+{{ui:editor.renameProject}}: kynäkuvake nimen vieressä aivan ylhäällä. Kirjoita uusi nimi ja paina [[Enter]]. Sen vieressä oleva painike {{ui:dashboard.nameAndDescription}} avaa yhden ikkunan, jossa ovat molemmat, nimi ja kuvaus.
 
 ### Suunnitelman nimi
 

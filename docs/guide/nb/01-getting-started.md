@@ -54,7 +54,7 @@ Hold musen over en knapp for å se navnet på den. Hvis du er usikker på hva en
 
 ### Gi designet nytt navn
 
-{{ui:editor.renameProject}}: blyanten ved siden av navnet helt øverst. Skriv inn det nye navnet og trykk [[Enter]].
+{{ui:editor.renameProject}}: blyanten ved siden av navnet helt øverst. Skriv inn det nye navnet og trykk [[Enter]]. Knappen ved siden av, {{ui:dashboard.nameAndDescription}}, åpner ett vindu for begge deler, navnet og beskrivelsen.
 
 ### Designnavn
 

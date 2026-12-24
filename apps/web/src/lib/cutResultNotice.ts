@@ -30,3 +30,9 @@ export function cutResultNotice(done: string, result: CutResultNews) {
   if (!result.group) return t("status.groupedHoleConsumed");
   return cutResultWarning(result) ?? withClosedHolesNote(done, result.closedHoles);
 }
+
+/** The same for an answer over the AI bridge: what is wrong with the body, and how many small holes were closed. */
+export function cutResultAnswer(result: CutResultNews): { warning?: string; closedHoles?: number } {
+  const warning = cutResultWarning(result);
+  return { ...(warning ? { warning } : {}), ...(result.closedHoles ? { closedHoles: result.closedHoles } : {}) };
+}

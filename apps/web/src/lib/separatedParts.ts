@@ -3,6 +3,7 @@ import { boundsForPositions, cleanModelDimension, meshForShape, MIN_SHAPE_DIMENS
 import { t } from "@/lib/i18n";
 import { createLocalId } from "@/lib/localIds";
 import { meshFaceComponents, withCavitiesJoined } from "@/lib/meshPartCount";
+import { displayShapeName, keepDefaultName } from "@/lib/shapeCatalog";
 import { canonicalizeShape, cleanNearZero } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -36,9 +37,9 @@ export function meshComponentShape(source: WorkplaneShape, mesh: MeshData, faceI
     return value - centerZ;
   });
 
-  return canonicalizeShape({
+  return keepDefaultName(source, canonicalizeShape({
     id: createLocalId(`${source.id}-part`),
-    name: totalParts > 1 ? t("inspector.separatedPartName", { name: source.name, index: partIndex + 1 }) : source.name,
+    name: totalParts > 1 ? t("inspector.separatedPartName", { name: displayShapeName(source), index: partIndex + 1 }) : source.name,
     kind: "mesh",
     color,
     // Drawn as the body was, as a split's halves are: a see-through or wood-look part came out plain (GP34-80).
@@ -65,7 +66,7 @@ export function meshComponentShape(source: WorkplaneShape, mesh: MeshData, faceI
     },
     locked: false,
     hidden: source.hidden,
-  });
+  }));
 }
 
 /**

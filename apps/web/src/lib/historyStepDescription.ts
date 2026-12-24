@@ -17,7 +17,7 @@ export type HistoryStepDescription = {
   detail?: HistoryStepDetail;
 };
 
-export type HistoryStepShapeName = Pick<WorkplaneShape, "name" | "kind" | "polygonRoof" | "archPartModel" | "washer">;
+export type HistoryStepShapeName = Pick<WorkplaneShape, "name" | "kind" | "polygonRoof" | "archPartModel" | "washer" | "defaultNameOf" | "nameTyped">;
 
 /**
  * The shapes behind the named placeholders (`name`, `newName`) of a step, kept off the plain object
@@ -37,6 +37,8 @@ function shapeNameInfo(shape: WorkplaneShape): HistoryStepShapeName {
     ...(shape.polygonRoof ? { polygonRoof: shape.polygonRoof } : {}),
     ...(shape.archPartModel ? { archPartModel: shape.archPartModel } : {}),
     ...(shape.washer ? { washer: shape.washer } : {}),
+    ...(shape.defaultNameOf ? { defaultNameOf: shape.defaultNameOf } : {}),
+    ...(shape.nameTyped ? { nameTyped: true } : {}),
   };
 }
 
@@ -73,7 +75,7 @@ const SIZE_FIELDS = new Set(["size", "width", "depth", "height", "groupedBaseWid
 const MIRROR_FIELDS = new Set(["mirrorX", "mirrorY", "mirrorZ"]);
 const EDGE_FIELDS = new Set(["edgeTreatments", "edgeTreatmentHistory", "cadDisplayEdges", "cadDisplayEdgesVersion", "cadBrep", "cadBrepFrame", "sketchPose", "cadMeshDeflection"]);
 /** Fields that follow from another change and say nothing of their own. */
-export const DERIVED_FIELDS = new Set(["formulas"]);
+export const DERIVED_FIELDS = new Set(["formulas", "defaultNameOf"]);
 
 /**
  * Whether two values hold the same data, stopping at the first difference. It used to compare them as JSON
@@ -125,7 +127,7 @@ function changeKind(before: WorkplaneShape, after: WorkplaneShape, fields: Set<s
   const treatments = after.edgeTreatments ?? [];
   if (treatments.length === (before.edgeTreatments?.length ?? 0) + 1) return FEATURE_KINDS[treatments[treatments.length - 1].kind] ?? "edges";
   const only = (group: Set<string>) => meaningful.every((field) => group.has(field));
-  if (only(new Set(["name"]))) return "renamed";
+  if (only(new Set(["name", "nameTyped"]))) return "renamed";
   // Paint (paint.ts) colours parts of the body: a step of it reads as a change of colour.
   if (only(new Set(["color", "paint"]))) return "color";
   if (only(new Set(["hole"]))) return after.hole ? "hole" : "solid";
