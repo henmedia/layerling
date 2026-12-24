@@ -9,6 +9,7 @@ import { pictureFrameAcrossSamples, pictureFrameCrossSection } from "@/lib/pictu
 import { normalizePictureFrameSettings, pictureFrameDims } from "@/lib/pictureFrame/frameSettings";
 import { pattiesCanHollow } from "@/lib/pattiesSolid";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
+import { cleanSection, mirroredSection, roundBody, sectionEdges } from "@/lib/cadRoundProfile";
 
 // Hollowing ("shell") for the CAD modifier worker. It lives outside the worker
 // so the end-to-end tests can run it against the real OCCT kernel.
@@ -39,6 +40,16 @@ function mustSurface(error: unknown) {
   // A fault thrown as a bare string ("Aborted(...)") counts too, as everywhere else (Antigravity round 38).
   if (isKernelMemoryFault(error)) return true;
   return error instanceof Error && /is not a function/.test(error.message);
+}
+
+/** What `find` finds, or null where the kernel gives up on it: the way goes on without. */
+function orNull<T>(find: () => T | null): T | null {
+  try {
+    return find();
+  } catch (error) {
+    if (mustSurface(error)) throw error;
+    return null;
+  }
 }
 
 function releaseAll(cad: OcctKernel, handles: ShapeHandle[]) {
@@ -525,8 +536,10 @@ function shellByRevolution(cad: OcctKernel, solid: ShapeHandle, thickness: numbe
   const depth = box.zmax - box.zmin;
   const height = box.ymax - box.ymin;
   if (!(width > 0 && height > 0) || Math.abs(width - depth) > Math.max(1e-6, width * 1e-6)) return null;
-  const cx = (box.xmin + box.xmax) / 2;
-  const cz = (box.zmin + box.zmax) / 2;
+  // Proven round by its faces, the body is turned about their axis: the middle of its box lies a hair off it.
+  const middle = { x: (box.xmin + box.xmax) / 2, y: (box.ymin + box.ymax) / 2, z: (box.zmin + box.zmax) / 2 };
+  const round = orNull(() => roundBody(cad, solid, middle, height));
+  const { x: cx, z: cz } = round?.axis ?? middle;
   const kept: ShapeHandle[] = [];
   const keep = (handle: ShapeHandle) => {
     kept.push(handle);
@@ -534,9 +547,10 @@ function shellByRevolution(cad: OcctKernel, solid: ShapeHandle, thickness: numbe
   };
   try {
     const section = keep(cad.sectionPlane(solid, { x: cx, y: 0, z: cz }, { x: 0, y: 0, z: 1 }));
-    const edges = cad.getSubShapes(section, "edge").map(keep);
-    if (edges.length === 0) return null;
-    const outline = keep(cad.makeWire(edges));
+    const cutEdges = cad.getSubShapes(section, "edge").map(keep);
+    if (cutEdges.length === 0) return null;
+    const clean = round ? orNull(() => cleanSection(cad, round, cutEdges)) : null;
+    const outline = keep(cad.makeWire(round && clean ? sectionEdges(cad, round.axis, clean, keep) : cutEdges));
     const whole = keep(cad.makeFace(outline));
     const slab = Math.max(width, height) * 4;
     const rightHalf = keep(cad.translate(keep(cad.makeBox(slab, slab, slab)), cx, box.ymin - slab / 2 + height / 2, cz - slab / 2));
@@ -548,8 +562,9 @@ function shellByRevolution(cad: OcctKernel, solid: ShapeHandle, thickness: numbe
     const near = (a: number) => Math.abs(a - volume) <= Math.max(1e-6, volume * 1e-4);
     if (!near(cad.getVolume(again))) return null;
     // The same volume is no proof: a body that merely trades a boss for a pocket, or lies on its side, matches it. Its
-    // overlap with the turned section must be all of it.
-    if (!near(cad.getVolume(keep(cad.common(solid, again))))) return null;
+    // overlap with the turned section must be all of it. Its faces are proof enough, and spare the kernel the overlap:
+    // two bodies a ten-millionth of a millimetre apart took it a minute.
+    if (!round && !near(cad.getVolume(keep(cad.common(solid, again))))) return null;
     // For open top/bottom, mirror the section across each open plane so the 2D inward offset continues cleanly
     // through the open end with the exact perpendicular wall thickness right up to the opening.
     let offsetWire = outline;
@@ -570,6 +585,16 @@ function shellByRevolution(cad: OcctKernel, solid: ShapeHandle, thickness: numbe
     // The section's own curves first; where the kernel's 2D offset gives up on them (an ellipse bending tighter than
     // the wall is thick), the section as a fine run of straight pieces.
     let inner = movedOutlineFaces(cad, offsetWire, -thickness, joinTypes, keep);
+    if (!inner && round?.splined && clean && openSides.length > 0) {
+      // With a spline rounding the kernel can lose a part of the body fused with its mirror image. The clean section is
+      // mirrored without it. Other bodies go on to the ways they always took from here.
+      const heights = clean.flatMap(({ from, to }) => [from.y, to.y]);
+      const onward = mirroredSection(clean, openSides.map((side) => (side === "top" ? Math.max(...heights) : Math.min(...heights))));
+      if (onward) {
+        offsetWire = keep(cad.makeWire(sectionEdges(cad, round.axis, onward, keep)));
+        inner = movedOutlineFaces(cad, offsetWire, -thickness, joinTypes, keep);
+      }
+    }
     if (!inner) {
       // Fine enough for the wall, and no finer than the body needs: every straight piece is a cone to cut.
       const deflection = Math.max(1e-3, Math.min(thickness * 0.1, Math.max(thickness * 0.02, Math.max(width, height) * 2e-4)));
