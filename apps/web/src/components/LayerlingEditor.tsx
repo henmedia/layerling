@@ -338,7 +338,7 @@ import { latchBox, latchPartSwitch, latchPlan, normalizeLatchPart } from "@/lib/
 import { pipeClampPlan } from "@/lib/pipeClamp";
 import { isLocalHostname } from "@/lib/layerlingMcpLocalRequest";
 import { mcpCheckLidWords } from "@/lib/mcpLidWords";
-import { MCP_GRIDFINITY_SPLIT_NEEDS, mcpArrowStyleChange, mcpFinishingWasherPatch, mcpGearHirthPatch, mcpGridfinityOutlinePatch, mcpGridfinityOverhangPatch, mcpGridfinityLabelWedgePatch, mcpHingeUpdatePatch, mcpKeyholeSettingsPatch, mcpLoftCreatePatch, mcpLoftPatch, mcpGridfinityPatch, mcpFootprintSizePatch, mcpPolygonTrapezohedronPatch, mcpPortClearancePatch, mcpPulleySizePatch, mcpGridfinityPaddingPatch, mcpGridfinitySplitCheck, mcpRibStylePatch, mcpScrewBossPatch, mcpScrewHoleSlotPatch, mcpSkadisSnapLockPatch, mcpSkadisUpdatePatch, mcpSnapFitPatch, mcpSpringFormPatch, mcpThreadSizeParams } from "@/lib/mcpShapeSettings";
+import { MCP_GRIDFINITY_SPLIT_NEEDS, MCP_ROUND_DEPTH_NOT_TAKEN, mcpArrowStyleChange, mcpFinishingWasherPatch, mcpGearHirthPatch, mcpGridfinityOutlinePatch, mcpGridfinityOverhangPatch, mcpGridfinityLabelWedgePatch, mcpHingeUpdatePatch, mcpKeyholeSettingsPatch, mcpLoftCreatePatch, mcpLoftPatch, mcpGridfinityPatch, mcpFootprintSizePatch, mcpPolygonTrapezohedronPatch, mcpPortClearancePatch, mcpPulleySizePatch, mcpRoundSizePatch, mcpGridfinityPaddingPatch, mcpGridfinitySplitCheck, mcpRibStylePatch, mcpScrewBossPatch, mcpScrewHoleSlotPatch, mcpSkadisSnapLockPatch, mcpSkadisUpdatePatch, mcpSnapFitPatch, mcpSpringFormPatch, mcpThreadSizeParams } from "@/lib/mcpShapeSettings";
 import { pyramidSidesPatch } from "@/lib/pyramidGeometry";
 import { createNoteId, guideLines, isConstructionNote, normalizeNotes, NOTE_COUNT_LIMIT, NOTE_TEXT_LIMIT, referencePoints } from "@/lib/workplaneNotes";
 import { activePlateSpan, GUIDE_LINE_EDGES, guideLinesForBox, type GuideLineEdge, type GuideLineSegment } from "@/lib/guideLines";
@@ -22667,6 +22667,7 @@ export function LayerlingEditor({
         const sizedTubeProfile = (kind === "tube" || kind === "ring") && params.width === undefined && params.depth === undefined && mcpOptionalNumber(params.size) !== undefined
           ? tubeProfilesOf({ bentTubeProfile: params.bentTubeProfile as WorkplaneShape["bentTubeProfile"] }).profile : undefined;
         const sizedTubeBox = sizedTubeProfile ? tubeProfileFootprint(sizedTubeProfile, mcpOptionalNumber(params.size)!) : undefined;
+        let depthNotTaken = false;
         const requestedWidth = sizedTubeBox?.width ?? mcpOptionalNumber(params.width ?? params.size) ?? portPreset?.width ?? sizePreset?.width;
         const requestedDepth = sizedTubeBox?.depth ?? mcpOptionalNumber(params.depth ?? params.size) ?? (rawKind === "cube" ? requestedWidth : undefined) ?? sizePreset?.depth;
         const requestedHeight = mcpOptionalNumber(params.height ?? params.size) ?? (rawKind === "cube" ? requestedWidth : undefined) ?? portPreset?.height ?? sizePreset?.height;
@@ -22757,6 +22758,10 @@ export function LayerlingEditor({
             // Ein Gewindeloch ist zum Abziehen da, eine Anschlussoeffnung auch, alles andere ist Material.
             hole: typeof params.hole === "boolean" ? params.hole : shape.threadRole === "bore" || Boolean(asset.hole),
           };
+          // A screw hole, a sector and a curved arrow have one diameter, as in update_object.
+          const roundSize = mcpRoundSizePatch(null, shape, { width: mcpOptionalNumber(params.width ?? params.size), depth: mcpOptionalNumber(params.depth ?? params.size) });
+          shape = { ...shape, ...roundSize.patch };
+          depthNotTaken = roundSize.depthNotTaken;
           // Two settings the shape defaults do not carry, so they fell away here without a word.
           if (shape.kind === "slot" && params.slotEndRatio !== undefined) shape = { ...shape, slotEndRatio: mcpSlotEndRatio(params.slotEndRatio) };
           // The Slot Back's slot shape is checked like update_object does: another value is refused, not turned into round.
@@ -22941,7 +22946,7 @@ export function LayerlingEditor({
           const notPossible = [...[keys, clips, labels].flatMap((made) => (made && !made.ok ? [made.message] : [])), ...(labels?.ok && labels.leftOut ? [labels.leftOut] : [])];
           return { object: mcpShapeSummary(committedShape), parts: parts.map(mcpShapeSummary), ...(notPossible.length ? { notPossible } : {}) };
         }
-        return { object: mcpShapeSummary(committedShape) };
+        return { object: mcpShapeSummary(committedShape), ...(depthNotTaken ? { notPossible: [MCP_ROUND_DEPTH_NOT_TAKEN] } : {}) };
       }
 
       if (command.action === "import_mesh") {
@@ -23612,6 +23617,12 @@ export function LayerlingEditor({
         // A hinge given all three sizes in one proportion takes its pin and leaf along (#2845).
         Object.assign(patch, hingeScaledPatch(target, patch));
         if (target.kind === "hinge") Object.assign(patch, mcpHingeUpdatePatch(target, patch, params));
+        // A screw hole, a sector and a curved arrow have one diameter.
+        const roundSize = mcpRoundSizePatch(target, { ...target, ...patch } as WorkplaneShape, {
+          width: params.width !== undefined || params.size !== undefined ? patch.width : undefined,
+          depth: params.depth !== undefined || params.size !== undefined ? patch.depth : undefined,
+        });
+        Object.assign(patch, roundSize.patch);
         // A cone's radii, a pyramid's top, a lean and a taper follow a new width or depth, as a typed measure moves them.
         Object.assign(patch, mcpFootprintSizePatch(target, patch, params));
         const pivotRequest = mcpPivotRequest(params.rotationPivot);
@@ -23829,7 +23840,8 @@ export function LayerlingEditor({
           const notPossible = [...(followed && !labels?.ok ? [followed] : []), ...[keys, clips, labels].flatMap((made) => (made && !made.ok ? [made.message] : [])), ...(labels?.ok && labels.leftOut ? [labels.leftOut] : [])];
           return { object: mcpShapeSummary(updated), parts: parts.map(mcpShapeSummary), ...(notPossible.length ? { notPossible } : {}) };
         }
-        return { object: mcpShapeSummary(updated), ...(followed ? { notPossible: [followed] } : {}) };
+        const notTaken = [...(followed ? [followed] : []), ...(roundSize.depthNotTaken ? [MCP_ROUND_DEPTH_NOT_TAKEN] : [])];
+        return { object: mcpShapeSummary(updated), ...(notTaken.length ? { notPossible: notTaken } : {}) };
       }
 
       if (command.action === "open_group") {

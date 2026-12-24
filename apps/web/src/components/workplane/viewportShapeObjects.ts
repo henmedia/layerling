@@ -96,7 +96,7 @@ import {
 import { paintedBodyMesh } from "@/lib/paintMesh";
 import { shapeHasAlongDeform, slopePositions } from "@/lib/slopeAlong";
 import { DEFAULT_EDGE_LINE_COLOR } from "@/lib/workplaneGrid";
-import { isNonSolidShape, keepsRoundFootprint, deformsAboutOrigin, extrudeTwistPivot, mirroredAxisCount, mirrorSign, preservesEdgeTreatmentSize, resizedImportedCoordinates, resizedImportedMeshPositions, shapeDepth, shapeExtrudeDeformAt, shapeHasExtrudeDeform, shapeHasShapeDeform, shapeHasTaper, shapeSupportsTaper, shapeTaperDimensions, shapeTaperScaleAt, shapeWidth } from "@/lib/workplaneShapes";
+import { isNonSolidShape, staysRoundWhenSized, deformsAboutOrigin, extrudeTwistPivot, mirroredAxisCount, mirrorSign, preservesEdgeTreatmentSize, resizedImportedCoordinates, resizedImportedMeshPositions, shapeDepth, shapeExtrudeDeformAt, shapeHasExtrudeDeform, shapeHasShapeDeform, shapeHasTaper, shapeSupportsTaper, shapeTaperDimensions, shapeTaperScaleAt, shapeWidth } from "@/lib/workplaneShapes";
 import { flushDepthRanks, partDepthRanks } from "@/lib/flushOrder";
 import { sphereTessellation } from "@/lib/sphereTessellation";
 import { torusTessellation } from "@/lib/torusTessellation";
@@ -2265,7 +2265,7 @@ export function syncShapeObjectAppearance(
  */
 export function rulerMarkSizePatch(shape: WorkplaneShape, field: "width" | "depth" | "height", nextValue: number): Partial<WorkplaneShape> {
   if (field === "height") return pulleySizedPatch(shape, { height: nextValue, ...boxFrameHeightFollowerPatch(shape, nextValue) });
-  const round = keepsRoundFootprint(shape);
+  const round = staysRoundWhenSized(shape);
   const scaleX = field === "width" || round ? nextValue / Math.max(MIN_SHAPE_SIZE, shapeWidth(shape)) : 1;
   const scaleZ = field === "depth" || round ? nextValue / Math.max(MIN_SHAPE_SIZE, shapeDepth(shape)) : 1;
   // As the size marks on the body do it for a tapered body (dimensionSizePatchFor in WorkplaneViewport.tsx).

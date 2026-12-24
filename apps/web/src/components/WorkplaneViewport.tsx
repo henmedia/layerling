@@ -128,7 +128,7 @@ import { canBeginShapeDrag, handleDimensionLimit, heightHandleLimit, typedDimens
 import { brickFitChanges, brickFitMessage, saveBrickFitForNewDesigns, withBrickFit } from "@/lib/brickFit";
 import { withShapeDefaults } from "@/lib/shapeDefaults";
 import { WORKPLANE_LINE_ELEVATION } from "@/lib/workplaneGrid";
-import { hasFixedSize, cleanNearZero, cleanRotationDegrees, isNonSolidShape, keepsRoundFootprint, resizedShapeSize, shapeDepth, shapeHasTaper, shapeWidth, shapeWithParametricSource } from "@/lib/workplaneShapes";
+import { hasFixedSize, cleanNearZero, cleanRotationDegrees, isNonSolidShape, isOvalFootprint, resizedShapeSize, shapeDepth, shapeHasTaper, shapeWidth, shapeWithParametricSource, staysRoundWhenSized } from "@/lib/workplaneShapes";
 import type { LayerlingMcpViewFace } from "@/lib/layerlingMcpProtocol";
 import { ownHeightSidePressed, ownSideForMark } from "@/lib/dimensionSides";
 import { SelectionCounter } from "@/components/workplane/SelectionCounter";
@@ -7454,7 +7454,7 @@ export function WorkplaneViewport({
             : null;
           const patches = kept ?? transform.items.map((item) => ({
             id: item.id,
-            patch: resizeShapeAlongFrameNormal(item.startShape, transform.selectionFrame, nextFrameHeight, resizingFromBottom),
+            patch: resizeShapeAlongFrameNormal(item.startShape, transform.selectionFrame, nextFrameHeight, resizingFromBottom, transform.items.length === 1),
           }));
           const finalPatches = centred ? heightPatchesKeepingCenter(transform.items, transform.selectionFrame, patches, placementWorkplaneRef.current) : patches;
           transform.lastHeightLandedFace = transform.heightResizeSnap && workspaceRef.current.objectSnap && !proportionLockRef.current
@@ -8052,6 +8052,8 @@ export function WorkplaneViewport({
     const isCornerRulerMidpoint = rulerCountsToMiddle(markAxis);
     const customLimit = workspaceRef.current.shapeCustomizations[shape.kind]?.maxDimension;
     const nextValue = Math.min(customLimit ?? Number.POSITIVE_INFINITY, Math.max(MIN_SHAPE_SIZE, value));
+    // One diameter: width and depth both take the value. An oval one keeps its proportions where those are asked for.
+    const round = staysRoundWhenSized(shape) && !(keepProportions && isOvalFootprint(shape));
     const rememberedAnchor = isCornerRulerMidpoint ? null : lastResizeAnchorRef.current;
     // The held edge was pressed in the workplane's frame; the patch below reads it in the shape's own.
     const convertedAnchor = rememberedAnchor && ownSide && rememberedAnchor.shapeId === shape.id
@@ -8071,9 +8073,8 @@ export function WorkplaneViewport({
           ? resizeCenterFromAnchor(frame, resizeAnchorPointForFrame(frame, signs), signs, nextValue, frame.depth)
           : frame.center.clone();
         // A tapered round body stays round: its depth and its taper's depths follow the width.
-        const round = keepsRoundFootprint(shape);
         return {
-          ...scaledHorizontalShapePatch(shape, scaleX, round ? scaleX : 1),
+          ...scaledHorizontalShapePatch(shape, scaleX, round ? (isOvalFootprint(shape) ? nextValue / Math.max(MIN_SHAPE_SIZE, frame.depth) : scaleX) : 1),
           x: cleanNearZero(nextCenter.x, 0.0005),
           z: cleanNearZero(nextCenter.z, 0.0005),
           elevation: cleanNearZero(nextCenter.y - shape.height / 2, 0.0005),
@@ -8081,7 +8082,7 @@ export function WorkplaneViewport({
       } else {
         // A cylinder is always circular - the diameter mark writes both
         // fields, the same as the inspector's diameter field does.
-        const patch: Partial<WorkplaneShape> = keepsRoundFootprint(shape)
+        const patch: Partial<WorkplaneShape> = round
           ? { width: nextValue, depth: nextValue, size: nextValue }
           : { width: nextValue, size: resizedShapeSize(nextValue, shapeDepth(shape)) };
         // A cone's top radius, a pyramid's top face and a lean stretch with the footprint, as with the handles.
@@ -8102,9 +8103,8 @@ export function WorkplaneViewport({
         const nextCenter = signs.z
           ? resizeCenterFromAnchor(frame, resizeAnchorPointForFrame(frame, signs), signs, frame.width, nextValue)
           : frame.center.clone();
-        const round = keepsRoundFootprint(shape);
         return {
-          ...scaledHorizontalShapePatch(shape, round ? scaleZ : 1, scaleZ),
+          ...scaledHorizontalShapePatch(shape, round ? (isOvalFootprint(shape) ? nextValue / Math.max(MIN_SHAPE_SIZE, frame.width) : scaleZ) : 1, scaleZ),
           x: cleanNearZero(nextCenter.x, 0.0005),
           z: cleanNearZero(nextCenter.z, 0.0005),
           elevation: cleanNearZero(nextCenter.y - shape.height / 2, 0.0005),
@@ -8113,7 +8113,7 @@ export function WorkplaneViewport({
         // Defense in depth: the cylinder's dimension mark never offers this
         // axis (see makeFootprintDimensionMark above), but keep it circular
         // regardless of how the patch got here.
-        const patch: Partial<WorkplaneShape> = keepsRoundFootprint(shape)
+        const patch: Partial<WorkplaneShape> = round
           ? { width: nextValue, depth: nextValue, size: nextValue }
           : { depth: nextValue, size: resizedShapeSize(shapeWidth(shape), nextValue) };
         Object.assign(patch, footprintFollowerPatch(shape, patch.width === undefined ? 1 : nextValue / Math.max(MIN_SHAPE_SIZE, shapeWidth(shape)), nextValue / Math.max(MIN_SHAPE_SIZE, shapeDepth(shape))));
@@ -8352,13 +8352,15 @@ export function WorkplaneViewport({
     let merged: Partial<WorkplaneShape> = {};
     edit.entries.forEach((entry) => {
       if (entry.value.trim() === entry.original) return;
+      // Both typed on an oval screw hole, sector or curved arrow standing up: it has one diameter from now on, and the width gives it.
+      if (merged.width !== undefined && merged.depth !== undefined && staysRoundWhenSized(shape) && ownAxisForMark(shape, "width") !== "height" && ownAxisForMark(shape, "depth") !== "height") return;
       const patch = dimensionPatchFor(working, entry.axis, entry.value);
       if (!patch) return;
       working = { ...working, ...patch };
       merged = { ...merged, ...patch };
     });
     if (Object.keys(merged).length > 0) onUpdateShape(shape.id, aroundCenter ? patchKeepingWorldCenter(shape, merged) : merged);
-  }, [applyTypedSelectionSize, dimensionPatchFor, editingCorner, onUpdateShape]);
+  }, [applyTypedSelectionSize, dimensionPatchFor, editingCorner, onUpdateShape, ownAxisForMark]);
 
   // The 3D view keeps focus on pointer down, so a click beside the boxes never
   // blurs them; any press outside the pair applies it, as leaving a field would.

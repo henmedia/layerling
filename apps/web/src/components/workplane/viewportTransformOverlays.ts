@@ -30,7 +30,7 @@ import { aimPickRay, firstShapeHit, RENDER_LAYER_SHAPES, worldTrianglePositions 
 import { type ThreeState, type RotationHandleSide, type RotationHandleSides, syncTransformGuideWorldLines, formatMeasure, findShapeObject, disposeChildren } from "@/components/workplane/ViewportOverlays";
 import { MIN_SHAPE_SIZE, RENDER_LAYER_PREVIEWS, clamp, selectionFrameForShapes, shapeResourceId } from "./viewportShapeObjects";
 import { boxTakesFirstRounding } from "@/lib/cornerRelief";
-import { keepsRoundFootprint } from "@/lib/workplaneShapes";
+import { isOvalFootprint, staysRoundWhenSized } from "@/lib/workplaneShapes";
 import { groupHasPinnedParts, livePinnedSelections, pinShiftPx, pinnableBoreDiameter, pinnedSizesOf, selectionPinnedAxes, type PinnedSizeAxis } from "@/lib/pinnedSizes";
 import { restoreGroupedChildren } from "@/lib/editorBooleans";
 
@@ -726,7 +726,8 @@ export function syncTransformOverlay(
   // (which used to appear together at a corner handle, and independently
   // editable at all, letting the two drift apart).
   // Lying on its side (Discussion #1838) such a body shows its length and its diameter, two marks again.
-  const isCircularFootprint = !frame.lying && Boolean(frame.singleShape && keepsRoundFootprint(frame.singleShape));
+  // A screw hole, a sector or a curved arrow stored as an oval shows both its measures.
+  const isCircularFootprint = !frame.lying && Boolean(frame.singleShape && staysRoundWhenSized(frame.singleShape) && !isOvalFootprint(frame.singleShape));
   const footprintDimensionMarks = Object.fromEntries(
     footprintHandleKeys.map((handleKey) => {
       if (isCircularFootprint) {
@@ -1200,7 +1201,7 @@ export function computePinnedSizeOverlay(
     // A part inside a group is mostly inside its body, a hole all the way: its width and depth stand on the face the
     // camera sees, top or bottom, where its outline shows, not on the plate deep down (Discussion #2464).
     const footprintY = owner.partPath ? (cameraView.dot(frame.yAxis.clone().normalize()) >= 0 ? frame.max.y : frame.min.y) : workplaneFootprintY(frame, workplane);
-    const circular = !frame.lying && Boolean(frame.singleShape && keepsRoundFootprint(frame.singleShape));
+    const circular = !frame.lying && Boolean(frame.singleShape && staysRoundWhenSized(frame.singleShape) && !isOvalFootprint(frame.singleShape));
     const quarterTurned = frameQuarterTurned(frame, workplane);
     const add = (pinAxis: Exclude<PinnedSizeAxis, "inner">, label: number, from: THREE.Vector3, to: THREE.Vector3, outward: THREE.Vector3) => {
       const mark = makeDimensionMark(`${key}-${pinAxis}`, `pinned-${pinAxis}`, pinAxis, formatMeasure(label, accuracy), from, to, outward, project);
