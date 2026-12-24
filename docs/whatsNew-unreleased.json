@@ -15,6 +15,11 @@
       "de": "Die Formenbibliothek hat eine neue Form, Ei. Zuerst ist es ein massives Ei. Unter Teile wählst du stattdessen zwei hohle Hälften, die sich schrauben, stecken oder zusammenklicken lassen, etwa um zu Ostern Süßes darin zu verstecken. Die Hälften stehen druckfertig nebeneinander.\n\nOder du gibst dem Ei eine gezackte Bruchkante, als Rille rundherum oder aufgebrochen in zwei Schalen, die zusammenpassen. Wie viele Zacken es sind, wie hoch sie sind und wo die Bruchkante verläuft, stellst du ein.\n\nDas Ei bekommt auf Wunsch auch einen flachen Boden zum Hinstellen und ein Loch für einen Faden zum Aufhängen.",
       "da": "Formbiblioteket har en ny form, Æg. Først er det ét massivt æg. Under Dele vælger du i stedet to hule halvdele, som skrues, stikkes eller klikkes sammen, for eksempel til at gemme slik i til påske. Halvdelene står side om side, klar til print.\n\nEller giv ægget en takket revne, som en rille rundt om eller knækket i to skaller, der passer sammen. Du bestemmer, hvor mange takker der er, hvor høje de er, og hvor revnen går.\n\nÆgget kan også få en flad bund at stå på og et hul til en snor, så det kan hænges op."
     },
+    "image": {
+      "file": "egg-crack.jpg",
+      "width": 1200,
+      "height": 729
+    },
     "guide": {
       "section": "addShape"
     }
