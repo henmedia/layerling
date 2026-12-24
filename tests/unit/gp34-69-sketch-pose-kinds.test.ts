@@ -4,9 +4,12 @@ import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { cadBrepTransformForShape, cadTransformToMatrix } from "@/lib/cadBakeMetadata";
 import { shapeFromCadMesh } from "@/lib/editorSketchCad";
+import { editorHistoryEntry } from "@/lib/editorHistory";
 import { quaternionForShape } from "@/lib/geometryRotation";
+import { exportLylProject, importLylProject } from "@/lib/lylProject";
 import { sketchPartAxes } from "@/lib/sketchOutlineParts";
 import { bakedSketchPose, movedWithEditedOutline, placedLikeExisting, sketchBodyAnchor, sketchPoseOf } from "@/lib/sketchPlacement";
+import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import { mirrorSign } from "@/lib/workplaneShapes";
 import type { SketchProfile, WorkplaneShape } from "@/types/layerling";
 
@@ -97,6 +100,23 @@ describe("a sketch body baked by an edge treatment stands where it stood once it
     const { sketchPose: _pose, ...old } = bake(body({ sketchOperation: "sweep", rotation: 35 }));
     expect(bakedSketchPose(old as WorkplaneShape)).toBeUndefined();
     expect(sketchPoseOf(old as WorkplaneShape)).toBe(old);
+  });
+
+  it("keeps its sketch's place, the mirror included, in a design saved and opened again", async () => {
+    const shapes = [{ sketchOperation: "extrude", mirrorX: true, rotation: 200 }, { sketchOperation: "sweep", rotationX: 90, rotation: 20 }, { ...revolve, rotationZ: -90 }]
+      .map((patch, index) => ({ ...bake(body(patch as Partial<WorkplaneShape>)), id: `b${index}` }));
+    const bytes = await exportLylProject({
+      projectName: "Poses", createdAt: 1_700_000_000_000, modifiedAt: 1_700_000_100_000, shapes, history: [editorHistoryEntry(shapes, [])], historyIndex: 0,
+      assets: [], workspace: DEFAULT_WORKPLANE_WORKSPACE, snapGrid: DEFAULT_SNAP_GRID, placementElevation: 0,
+    });
+    const opened = await importLylProject(bytes);
+    expect(opened.shapes).toHaveLength(3);
+    opened.shapes.forEach((shape, index) => {
+      expect(shape.sketchPose).toBeDefined();
+      expect(shape.sketchPose).toEqual(JSON.parse(JSON.stringify(shapes[index].sketchPose)));
+      expectSamePlaces(world(finished(shape)), world(finished(shapes[index])));
+    });
+    expect(sketchPoseOf(opened.shapes[0]).mirrorX).toBe(true);
   });
 
   it("a fill, a revolve's settings and an outline sent by the AI build the body in its sketch's place too", () => {
