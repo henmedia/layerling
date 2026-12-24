@@ -38,7 +38,7 @@ import { shapeFlare } from "@/lib/shapeFlare";
 import { shapeCornerReliefDiameter } from "@/lib/cornerRelief";
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { exactMeshFreeformShare, exactSolidFromMesh } from "@/lib/cadMeshExact";
-import { flatMeshSolid } from "@/lib/cadPlanarMesh";
+import { flatMeshSolid, hasFlatSolid } from "@/lib/cadPlanarMesh";
 import { fromBrepSafe } from "@/lib/cadBrepSafety";
 import { poleFaceBudget, repairedPoleFacesBrep, type PoleFaceBudget } from "@/lib/stepPoleFaces";
 import { checkedFuse, checkedHoleCut, cutHoldsWhatItShould, joinHoldsAll, quickToShare } from "@/lib/cadFuzzyCut";
@@ -561,6 +561,8 @@ function exactOrFlatSolid(kernel: OcctKernel, positions: Float64Array, corners: 
     if (left <= 0) return null;
     return exactSolidFromMesh(kernel, positions, corners, { budgetMs: left, refuseFreeform: true, freeNumbers: true, maxTriangles: EXACT_EXPORT_TRIANGLE_LIMIT, flatElsewhere })?.solid ?? null;
   };
+  // Asked before, so that a mesh with no such way is looked at once, with all its time.
+  if (!hasFlatSolid(positions, corners)) return exactly(false);
   let failure: unknown = null;
   try {
     const exact = exactly(true);
@@ -573,14 +575,14 @@ function exactOrFlatSolid(kernel: OcctKernel, positions: Float64Array, corners: 
   const flat = performance.now() < until ? flatMeshSolid(kernel, positions, corners) : null;
   if (flat !== null) return flat;
   if (failure !== null) throw failure;
-  // Not that way either: face by face from its triangles, as long as the time lasts.
+  // The flat faces did not close: from its triangles, as long as the time lasts.
   return exactly(false);
 }
 
 /**
  * An imported mesh (STL, OBJ, 3MF, the mesh of a cut) made exact for the file, as Make exact does in the editor: its
- * planes, cylinders, cones, spheres and tori become real faces (lib/cadMeshExact.ts). A mesh that is mostly free-form
- * stays out, as does one that does not close into a solid or would take longer than the export has left.
+ * planes, cylinders, cones, spheres and tori become real faces (lib/cadMeshExact.ts), or a solid of its flat faces where
+ * that fails. A mesh that is mostly free-form stays out, as does one that closes neither way or takes too long.
  */
 function buildMeshMadeExact(brep: Brep, shape: WorkplaneShape, budget: ExactExportBudget): BuildOutcome {
   const kernel = occtKernel();

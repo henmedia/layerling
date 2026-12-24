@@ -4,7 +4,7 @@ import manifoldModule from "manifold-3d";
 import { OcctKernel } from "occt-wasm";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { exactSolidFromMesh } from "@/lib/cadMeshExact";
-import { flatMeshSolid } from "@/lib/cadPlanarMesh";
+import { flatMeshSolid, hasFlatSolid } from "@/lib/cadPlanarMesh";
 import { meshForShape, type MeshData } from "@/lib/editorMeshCore";
 import { exportShapesToStep, StepExportEmptyError } from "@/lib/stepExport";
 import { packValue, unpackValue } from "@/lib/geometryTransfer";
@@ -169,9 +169,12 @@ describe("STEP export of a mesh that does not come out exact", () => {
     expect(Math.abs(cad.getVolume(solids[0]) - volume)).toBeLessThan(volume * 1e-3);
   }, 180_000);
 
-  it("the flat solid is refused for a mesh of single triangles and for an open one", () => {
-    const ball = arrays(imported(man.Manifold.sphere(10, 32).scale([1.5, 1, 0.8])));
-    expect(flatMeshSolid(cad, ball.positions, ball.indices)).toBeNull();
+  it("asks for the flat solid only where it has fewer faces than the mesh, and takes a closed one", () => {
+    const worth = (body: WorkplaneShape) => { const { positions, indices } = arrays(body); return hasFlatSolid(positions, indices); };
+    expect(worth(raisedLetters())).toBe(true);
+    expect(worth(imported(man.Manifold.sphere(10, 32).scale([1.5, 1, 0.8])))).toBe(false);
+    // A plate cut into more than 6,000 triangles, all of them on its six sides.
+    expect(worth(imported(plate().refine(24)))).toBe(false);
     const box = arrays(imported(plate()));
     expect(flatMeshSolid(cad, box.positions, box.indices.slice(0, 33))).toBeNull();
     const whole = flatMeshSolid(cad, box.positions, box.indices)!;

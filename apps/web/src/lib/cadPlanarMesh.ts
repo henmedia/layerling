@@ -271,14 +271,22 @@ export function planarMeshFaces(cad: OcctKernel, positions: ArrayLike<number>, i
 }
 
 /**
+ * Whether flatMeshSolid is worth asking: not too many triangles, and at least two to a flat face. Otherwise the solid
+ * would be the mesh over again. Counted, without the kernel.
+ */
+export function hasFlatSolid(positions: ArrayLike<number>, indices: ArrayLike<number>): boolean {
+  const triangles = indices.length / 3;
+  if (triangles > FLAT_SOLID_TRIANGLES) return false;
+  const mesh = analyse(positions, indices);
+  return mesh !== null && mesh.clusters.length * 2 <= triangles;
+}
+
+/**
  * A closed mesh whose round parts could not be made exact (raised letters: hundreds of narrow strips), as a solid of
  * its flat faces, each round part in the strips the mesh has there. For the STEP export, which otherwise leaves the
- * body out. Null where that would be the mesh over again, a face for every triangle or two, where it does not close,
- * or where it is not the mesh's own size.
+ * body out; only for a mesh that hasFlatSolid. Null where it does not close or is not the mesh's own size.
  */
 export function flatMeshSolid(cad: OcctKernel, positions: ArrayLike<number>, indices: ArrayLike<number>): ShapeHandle | null {
-  const triangles = indices.length / 3;
-  if (triangles > FLAT_SOLID_TRIANGLES) return null;
   const letGo = (handles: ShapeHandle[]) => {
     for (const handle of handles) {
       try {
@@ -296,7 +304,6 @@ export function flatMeshSolid(cad: OcctKernel, positions: ArrayLike<number>, ind
   const flat = planarMeshFaces(cad, positions, indices);
   if (!flat) return null;
   try {
-    if (flat.faceCount * 2 > triangles) return null;
     for (const tolerance of [1e-6, 1e-5, 1e-4]) {
       const made: ShapeHandle[] = [];
       let taken: ShapeHandle | null = null;
