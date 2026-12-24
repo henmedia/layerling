@@ -503,3 +503,14 @@ Rammen følger innstillingene. Drar du i rammen eller skriver inn en størrelse,
 
 - En rett pil peker langs lengden; {{ui:prop.arrowHeadWidth}} er bredden. En buet pil går med klokken rundt en sirkel: {{ui:prop.diameter}} er ytterkanten på spissen, {{ui:prop.arrowAngle}} er hvor langt den går.
 - {{ui:prop.arrowShaft}} og {{ui:prop.arrowHead}} bestemmer formen, {{ui:prop.arrowDouble}} legger til en spiss til, og {{ui:prop.arrowReverse}} snur retningen på en buet pil.
+
+## Egg
+
+{{ui:shape.egg}} under {{ui:library.section.basic}} er først et massivt egg. Under {{ui:prop.eggParts}} velger du i stedet to hule halvdeler, for eksempel til å gjemme godteri i til påske, eller en takkete sprekk.
+
+- {{ui:prop.width}} og {{ui:prop.height}} er alltid målene på det lukkede egget; to deler side ved side tar mer plass. {{ui:prop.eggWidest}} bestemmer hvor høyt over bunnen egget er bredest. {{ui:prop.eggBase}} får det til å stå støtt; uten den berører et egg i ett stykke nesten ikke byggeplaten. {{ui:prop.eggHole}} er et hull for en snor gjennom spissen, i et egg i ett stykke tvers gjennom til bunnen.
+- De to halvdelene deles ved det bredeste punktet. {{ui:eggParts.screw}}: en gjenge holder dem sammen ({{ui:prop.pitch}} bestemmer hvor grov den er). {{ui:eggParts.slip}}: friksjon holder dem. {{ui:eggParts.click}}: en vulst klikker inn i et spor. Et slikt egg er minst 20 mm bredt og 30 mm høyt; et mindre egg forstørres til den størrelsen.
+- {{ui:prop.eggNeck}} er hvor langt den nedre halvdelen går inn i den øvre; en lengre hals holder bedre. {{ui:prop.bearingClearance}} er rommet mellom dem på hver side: mer hvis halvdelene sitter for stramt, mindre hvis de sitter for løst. I et nytt egg starter den fra skriverens spillerom når du har målt det med pasningstesten (i kapittelet om utskrift), ellers fra 0,2 mm.
+- {{ui:eggParts.crack}}: et spor går i sikksakk rundt egget; {{ui:prop.eggCrackWidth}} og {{ui:prop.eggCrackDepth}} bestemmer det. {{ui:eggParts.broken}}: to hule skall med takkete kanter som passer inn i hverandre, uten en skjøt som holder dem. {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}} og {{ui:prop.eggCrackAt}} former sprekken i begge tilfeller.
+
+Halvdeler og skall står side ved side, klare for utskrift; {{ui:inspector.separateParts}} gjør dem til to objekter. De er allerede hule, og {{ui:prop.bentTubeWall}} bestemmer hvor tykke de er. I alle sine former er egget et eksakt legeme, og STEP-eksporten skriver det slik. Et egg i ett stykke huler du ut med {{ui:editor.tool.hollow}}; har det en sprekk, blir det samtidig til et nett av trekanter.

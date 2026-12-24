@@ -503,3 +503,14 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 
 - 直線の矢印は長さの方向を指し、{{ui:prop.arrowHeadWidth}}が幅になります。曲線の矢印は円に沿って時計回りに進みます。{{ui:prop.diameter}}は矢先の外縁、{{ui:prop.arrowAngle}}はどこまで回るかです。
 - {{ui:prop.arrowShaft}}と{{ui:prop.arrowHead}}で形を決め、{{ui:prop.arrowDouble}}で矢先を両端に付け、{{ui:prop.arrowReverse}}で曲線の矢印の向きを逆にします。
+
+## 卵
+
+{{ui:library.section.basic}}にある{{ui:shape.egg}}は、最初は中身の詰まった卵です。{{ui:prop.eggParts}}では、代わりに中空の 2 つの半分（たとえばイースターにお菓子を隠すため）や、ギザギザのひびを選べます。
+
+- {{ui:prop.width}}と{{ui:prop.height}}は、いつも閉じた卵の寸法です。2 つのパーツを横に並べると、もっと場所を取ります。{{ui:prop.eggWidest}}は、底からどの高さで卵が最も太くなるかを決めます。{{ui:prop.eggBase}}があると安定して立ちます。ないと、一体の卵はビルドプレートにほとんど触れません。{{ui:prop.eggHole}}は先端を通るひも用の穴で、一体の卵では下まで貫通します。
+- 2 つの半分は最も太い位置で分かれます。{{ui:eggParts.screw}}：ねじで留まります（{{ui:prop.pitch}}でねじ山の粗さが決まります）。{{ui:eggParts.slip}}：摩擦で留まります。{{ui:eggParts.click}}：突起が溝にパチンとはまります。このような卵は幅 20 mm 以上、高さ 30 mm 以上で、それより小さい卵はこの大きさまで拡大されます。
+- {{ui:prop.eggNeck}}は下半分が上半分に入る深さで、首が長いほどしっかり留まります。{{ui:prop.bearingClearance}}は両者の片側のすき間です。きつければ大きく、ゆるければ小さくします。新しい卵では、はめあいテスト（3D プリントの準備の章にあります）でプリンターの誤差を測ってあるときはその値から始まり、測っていなければ 0.2 mm から始まります。
+- {{ui:eggParts.crack}}：溝が卵のまわりをジグザグに一周します。{{ui:prop.eggCrackWidth}}と{{ui:prop.eggCrackDepth}}で調整します。{{ui:eggParts.broken}}：ギザギザの縁が互いにかみ合う、中空の 2 つの殻です。殻どうしを留める仕組みはありません。どちらの場合も、{{ui:prop.eggTeeth}}、{{ui:prop.eggToothHeight}}、{{ui:prop.eggCrackAt}}でひびの形が決まります。
+
+半分や殻は、すぐ印刷できるように横に並びます。{{ui:inspector.separateParts}}で 2 つのオブジェクトになります。どちらもすでに中空で、厚さは{{ui:prop.bentTubeWall}}で決まります。どの形でも卵は正確なボディで、STEP エクスポートでもそのように書き出されます。一体の卵は{{ui:editor.tool.hollow}}で中空にします。ひびがある卵は、そのとき三角形のメッシュになります。

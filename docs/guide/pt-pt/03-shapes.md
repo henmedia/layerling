@@ -503,3 +503,14 @@ A caixa segue as definições. Arrastar a caixa ou escrever um tamanho escolhe o
 
 - Uma seta reta aponta ao longo do comprimento; {{ui:prop.arrowHeadWidth}} é a sua largura. Uma curva roda no sentido dos ponteiros do relógio em torno de um círculo: {{ui:prop.diameter}} é o bordo exterior da ponta, {{ui:prop.arrowAngle}} é quanto percorre.
 - {{ui:prop.arrowShaft}} e {{ui:prop.arrowHead}} definem a forma, {{ui:prop.arrowDouble}} acrescenta uma segunda ponta e {{ui:prop.arrowReverse}} inverte o sentido de uma seta curva.
+
+## Ovo
+
+{{ui:shape.egg}}, em {{ui:library.section.basic}}, é no início um ovo maciço. Em {{ui:prop.eggParts}} escolha, em vez disso, duas metades ocas, por exemplo para esconder doces na Páscoa, ou uma fenda serrilhada.
+
+- {{ui:prop.width}} e {{ui:prop.height}} são sempre as do ovo fechado; duas partes lado a lado ocupam mais espaço. {{ui:prop.eggWidest}} define a que altura da base o ovo é mais largo. {{ui:prop.eggBase}} faz com que fique de pé com firmeza; sem ela, um ovo de uma peça mal toca na base de impressão. {{ui:prop.eggHole}} é um furo para um fio pela ponta, que num ovo de uma peça atravessa até ao fundo.
+- As duas metades separam-se no ponto mais largo. {{ui:eggParts.screw}}: uma rosca mantém-nas juntas ({{ui:prop.pitch}} define se é mais fina ou mais grossa). {{ui:eggParts.slip}}: o atrito segura-as. {{ui:eggParts.click}}: um ressalto encaixa com um clique num sulco. Um ovo assim tem pelo menos 20 mm de largura e 30 mm de altura; um mais pequeno é aumentado até esse tamanho.
+- {{ui:prop.eggNeck}} é quanto a metade de baixo entra na de cima; um gargalo mais comprido segura melhor. {{ui:prop.bearingClearance}} é o espaço entre as duas de cada lado: mais se as metades estiverem demasiado apertadas, menos se estiverem soltas. Num ovo novo, parte da folga da sua impressora depois de a medir com o teste de ajuste (no capítulo sobre impressão); caso contrário, de 0,2 mm.
+- {{ui:eggParts.crack}}: um sulco contorna o ovo em ziguezague; {{ui:prop.eggCrackWidth}} e {{ui:prop.eggCrackDepth}} definem-no. {{ui:eggParts.broken}}: duas cascas ocas cujos bordos serrilhados encaixam um no outro, sem uma união que as segure. {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}} e {{ui:prop.eggCrackAt}} dão forma à fenda nos dois casos.
+
+Metades e cascas ficam lado a lado, prontas a imprimir; {{ui:inspector.separateParts}} faz delas dois objetos. Já são ocas, e {{ui:prop.bentTubeWall}} define a sua grossura. Em todas as suas formas o ovo é um corpo exato, e a exportação STEP guarda-o assim. Para tornar oco um ovo de uma peça, use {{ui:editor.tool.hollow}}; se tiver uma fenda, passa então a ser uma malha de triângulos.

@@ -503,3 +503,14 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 
 - 직선 화살표는 길이 방향을 가리키며 {{ui:prop.arrowHeadWidth}}가 너비입니다. 곡선 화살표는 원을 따라 시계 방향으로 돕니다. {{ui:prop.diameter}}는 머리의 바깥 가장자리, {{ui:prop.arrowAngle}}는 얼마나 도는지입니다.
 - {{ui:prop.arrowShaft}}와 {{ui:prop.arrowHead}}로 모양을 정하고, {{ui:prop.arrowDouble}}로 머리를 하나 더 붙이며, {{ui:prop.arrowReverse}}로 곡선 화살표의 방향을 바꿉니다.
+
+## 달걀
+
+{{ui:library.section.basic}}에 있는 {{ui:shape.egg}}은 처음에는 속이 찬 달걀입니다. {{ui:prop.eggParts}}에서 그 대신 속이 빈 두 반쪽(예를 들어 부활절에 사탕을 숨길 때)이나 들쭉날쭉한 금을 고를 수 있습니다.
+
+- {{ui:prop.width}}와 {{ui:prop.height}}는 언제나 닫힌 달걀의 크기이며, 두 부분이 나란히 놓이면 자리를 더 차지합니다. {{ui:prop.eggWidest}}은 달걀의 가장 넓은 부분이 바닥에서 얼마나 높은지 정합니다. {{ui:prop.eggBase}}이 있으면 안정되게 서고, 없으면 한 조각 달걀은 출력 베드에 거의 닿지 않습니다. {{ui:prop.eggHole}}은 달걀 끝을 지나며, 한 조각 달걀에서는 바닥까지 뚫립니다.
+- 두 반쪽은 가장 넓은 곳에서 나뉩니다. {{ui:eggParts.screw}}: 나사산이 둘을 잡아 줍니다({{ui:prop.pitch}}로 나사산이 얼마나 굵은지 정합니다). {{ui:eggParts.slip}}: 마찰이 둘을 잡아 줍니다. {{ui:eggParts.click}}: 돌기가 홈에 딸깍 걸립니다. 이런 달걀은 너비가 20 mm 이상, 높이가 30 mm 이상이며, 더 작은 달걀은 이 크기로 커집니다.
+- {{ui:prop.eggNeck}}는 아래 반쪽이 위 반쪽에 들어가는 깊이이며, 목이 길수록 더 잘 잡아 줍니다. {{ui:prop.bearingClearance}}은 둘 사이의 한쪽 간격입니다. 너무 빡빡하면 늘리고 너무 헐거우면 줄이세요. 새 달걀에서는 (출력 장에서 설명하는) 끼워맞춤 테스트로 프린터의 유격을 측정한 적이 있으면 그 값에서 시작하고, 그렇지 않으면 0.2 mm로 시작합니다.
+- {{ui:eggParts.crack}}: 홈이 달걀 둘레를 지그재그로 돕니다. {{ui:prop.eggCrackWidth}}와 {{ui:prop.eggCrackDepth}}로 정합니다. {{ui:eggParts.broken}}: 들쭉날쭉한 가장자리가 서로 맞물리는 속 빈 껍데기 두 개이며, 둘을 잡아 주는 이음은 없습니다. 두 경우 모두 {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}}, {{ui:prop.eggCrackAt}}로 금의 모양을 정합니다.
+
+반쪽과 껍데기는 바로 출력할 수 있게 나란히 놓이며, {{ui:inspector.separateParts}}로 두 개의 객체가 됩니다. 이미 속이 비어 있고, 두께는 {{ui:prop.bentTubeWall}}로 정합니다. 어떤 형태든 달걀은 정밀 바디이며, STEP 내보내기에서도 그대로 저장됩니다. 한 조각 달걀은 {{ui:editor.tool.hollow}}로 속을 비웁니다. 금이 있는 달걀은 이때 삼각형 메시가 됩니다.

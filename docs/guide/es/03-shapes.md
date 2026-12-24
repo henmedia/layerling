@@ -503,3 +503,14 @@ El recuadro sigue los ajustes. Arrastrar el recuadro o escribir un tamaño toma 
 
 - Una flecha recta apunta a lo largo de su longitud; {{ui:prop.arrowHeadWidth}} es su ancho. Una curva gira en sentido horario alrededor de un círculo: {{ui:prop.diameter}} es el borde exterior de la punta y {{ui:prop.arrowAngle}} indica cuánto recorre.
 - {{ui:prop.arrowShaft}} y {{ui:prop.arrowHead}} definen su forma, {{ui:prop.arrowDouble}} añade una segunda punta y {{ui:prop.arrowReverse}} invierte el sentido de una flecha curva.
+
+## Huevo
+
+El {{ui:shape.egg}} de {{ui:library.section.basic}} es al principio un huevo macizo. En {{ui:prop.eggParts}} eliges en su lugar dos mitades huecas, por ejemplo para esconder dulces en Pascua, o una grieta dentada.
+
+- {{ui:prop.width}} y {{ui:prop.height}} son siempre las del huevo cerrado; dos partes una junto a otra ocupan más sitio. {{ui:prop.eggWidest}} fija a qué altura sobre la base el huevo es más ancho. {{ui:prop.eggBase}} hace que se tenga en pie con firmeza; sin ella, un huevo de una pieza apenas toca la cama de impresión. {{ui:prop.eggHole}} es un agujero para un hilo por la punta, que en un huevo de una pieza lo atraviesa hasta abajo.
+- Las dos mitades se separan en el punto más ancho. {{ui:eggParts.screw}}: una rosca las mantiene unidas ({{ui:prop.pitch}} fija lo gruesa que es). {{ui:eggParts.slip}}: las sujeta el rozamiento. {{ui:eggParts.click}}: un reborde encaja a presión en una ranura. Un huevo así mide al menos 20 mm de ancho y 30 mm de alto; uno más pequeño se agranda hasta ese tamaño.
+- {{ui:prop.eggNeck}} es cuánto entra la mitad inferior en la superior; un cuello más largo sujeta mejor. {{ui:prop.bearingClearance}} es el espacio entre las dos a cada lado: más si las mitades van muy justas, menos si quedan flojas. En un huevo nuevo empieza con la holgura de tu impresora cuando la hayas medido con la prueba de ajuste (en el capítulo sobre la impresión); si no, con 0,2 mm.
+- {{ui:eggParts.crack}}: una ranura rodea el huevo en zigzag; {{ui:prop.eggCrackWidth}} y {{ui:prop.eggCrackDepth}} la definen. {{ui:eggParts.broken}}: dos cáscaras huecas cuyos bordes dentados encajan entre sí, sin una unión que las sujete. {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}} y {{ui:prop.eggCrackAt}} dan forma a la grieta en ambos casos.
+
+Las mitades y las cáscaras están una junto a otra, listas para imprimir; {{ui:inspector.separateParts}} hace de ellas dos objetos. Ya son huecas, y {{ui:prop.bentTubeWall}} fija lo gruesas que son. En todas sus formas el huevo es un cuerpo exacto, y la exportación STEP lo escribe así. Un huevo de una pieza lo vacías con {{ui:editor.tool.hollow}}; si tiene una grieta, se convierte entonces en una malla de triángulos.

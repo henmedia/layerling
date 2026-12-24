@@ -503,3 +503,14 @@ Le cadre suit les réglages. Tirer sur le cadre ou saisir une taille prend les t
 
 - Une flèche droite pointe dans le sens de sa longueur ; {{ui:prop.arrowHeadWidth}} est sa largeur. Une flèche courbe tourne dans le sens horaire autour d’un cercle : {{ui:prop.diameter}} est le bord extérieur de la pointe, {{ui:prop.arrowAngle}} indique jusqu’où elle va.
 - {{ui:prop.arrowShaft}} et {{ui:prop.arrowHead}} fixent sa forme, {{ui:prop.arrowDouble}} ajoute une seconde pointe et {{ui:prop.arrowReverse}} inverse le sens d’une flèche courbe.
+
+## Œuf
+
+{{ui:shape.egg}}, sous {{ui:library.section.basic}}, est d'abord un œuf plein. Sous {{ui:prop.eggParts}}, vous choisissez à la place deux moitiés creuses, par exemple pour y cacher des friandises à Pâques, ou une fissure en dents de scie.
+
+- {{ui:prop.width}} et {{ui:prop.height}} sont toujours celles de l'œuf fermé ; deux parties côte à côte prennent plus de place. {{ui:prop.eggWidest}} fixe à quelle hauteur au-dessus du bas l'œuf est le plus large. {{ui:prop.eggBase}} lui donne une assise stable ; sans elle, un œuf d'une pièce touche à peine le plateau. {{ui:prop.eggHole}} est un trou pour une ficelle dans la pointe, qui traverse un œuf d'une pièce jusqu'en bas.
+- Les deux moitiés se séparent au point le plus large. {{ui:eggParts.screw}} : un filetage les tient ensemble ({{ui:prop.pitch}} fixe s'il est fin ou grossier). {{ui:eggParts.slip}} : le frottement les tient. {{ui:eggParts.click}} : un bourrelet s'enclenche dans une rainure. Un tel œuf mesure au moins 20 mm de large et 30 mm de haut ; un œuf plus petit est agrandi à cette taille.
+- {{ui:prop.eggNeck}} indique jusqu'où la moitié basse entre dans la moitié haute ; un col plus long tient mieux. {{ui:prop.bearingClearance}} est l'espace entre les deux de chaque côté : plus si les moitiés serrent trop, moins si elles sont trop lâches. Dans un nouvel œuf, il part du jeu de votre imprimante une fois que vous l'avez mesuré avec le test d'ajustement (dans le chapitre sur l'impression), sinon de 0,2 mm.
+- {{ui:eggParts.crack}} : une rainure fait le tour de l'œuf en zigzag ; {{ui:prop.eggCrackWidth}} et {{ui:prop.eggCrackDepth}} la règlent. {{ui:eggParts.broken}} : deux coquilles creuses dont les bords dentelés s'emboîtent, sans assemblage qui les tienne. {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}} et {{ui:prop.eggCrackAt}} façonnent la fissure dans les deux cas.
+
+Moitiés et coquilles sont posées côte à côte, prêtes à imprimer ; {{ui:inspector.separateParts}} en fait deux objets. Elles sont déjà creuses, et {{ui:prop.bentTubeWall}} fixe leur épaisseur. Sous toutes ses formes, l'œuf est un corps exact, et l'export STEP l'écrit ainsi. Vous évidez un œuf d'une pièce avec {{ui:editor.tool.hollow}} ; s'il est fissuré, il devient alors un maillage de triangles.

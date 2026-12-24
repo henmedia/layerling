@@ -503,3 +503,14 @@ Kotak mengikut tetapan. Menyeret kotak atau menaip saiz mengambil bilangan bulat
 
 - Anak panah lurus menunjuk mengikut panjangnya; {{ui:prop.arrowHeadWidth}} ialah lebarnya. Yang melengkung mengikut arah jam mengelilingi bulatan: {{ui:prop.diameter}} ialah tepi luar matanya, {{ui:prop.arrowAngle}} sejauh mana ia berpusing.
 - {{ui:prop.arrowShaft}} dan {{ui:prop.arrowHead}} menentukan bentuknya, {{ui:prop.arrowDouble}} menambah mata kedua dan {{ui:prop.arrowReverse}} membalikkan arah anak panah melengkung.
+
+## Telur
+
+{{ui:shape.egg}} di bawah {{ui:library.section.basic}} pada mulanya ialah telur padat. Di bawah {{ui:prop.eggParts}} anda boleh memilih dua belahan berongga sebagai ganti, contohnya untuk menyembunyikan gula-gula di dalamnya semasa Hari Easter, atau retakan bergerigi.
+
+- {{ui:prop.width}} dan {{ui:prop.height}} sentiasa merujuk kepada telur yang tertutup; dua bahagian yang bersebelahan memerlukan lebih ruang. {{ui:prop.eggWidest}} menetapkan setinggi mana dari bawah telur paling lebar. {{ui:prop.eggBase}} membuatnya berdiri teguh; tanpanya, telur satu keping hampir tidak menyentuh katil cetak. {{ui:prop.eggHole}} ialah lubang untuk tali melalui hujungnya, tembus terus hingga ke bawah bagi telur satu keping.
+- Kedua-dua belahan berpisah di titik terlebar. {{ui:eggParts.screw}}: ulir menyatukannya ({{ui:prop.pitch}} menetapkan sekasar mana ulir itu). {{ui:eggParts.slip}}: geseran memegangnya. {{ui:eggParts.click}}: satu rabung masuk ke dalam alur dengan bunyi klik. Telur sebegini sekurang-kurangnya 20 mm lebar dan 30 mm tinggi; yang lebih kecil dibesarkan kepada saiz itu.
+- {{ui:prop.eggNeck}} ialah sejauh mana belahan bawah masuk ke belahan atas; leher yang lebih panjang memegang lebih baik. {{ui:prop.bearingClearance}} ialah ruang antara kedua-duanya pada setiap sisi: lebih jika belahan terlalu ketat, kurang jika terlalu longgar. Bagi telur baharu, ia bermula daripada kelegaan pencetak anda setelah anda mengukurnya dengan ujian padanan (dalam bab mengenai pencetakan), jika tidak daripada 0.2 mm.
+- {{ui:eggParts.crack}}: satu alur mengelilingi telur secara zigzag; {{ui:prop.eggCrackWidth}} dan {{ui:prop.eggCrackDepth}} menetapkannya. {{ui:eggParts.broken}}: dua cangkerang berongga yang tepi bergeriginya sepadan antara satu sama lain, tanpa sambungan yang memegangnya. {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}} dan {{ui:prop.eggCrackAt}} membentuk retakan dalam kedua-dua kes.
+
+Belahan dan cangkerang terletak bersebelahan, sedia dicetak; {{ui:inspector.separateParts}} menjadikannya dua objek. Kedua-duanya sudah berongga, dan {{ui:prop.bentTubeWall}} menetapkan setebal mana ia. Dalam semua bentuknya telur ialah jasad tepat, dan eksport STEP menulisnya begitu. Telur satu keping dironggakkan dengan {{ui:editor.tool.hollow}}; jika ada retakan padanya, ia menjadi mesh segi tiga apabila dironggakkan.

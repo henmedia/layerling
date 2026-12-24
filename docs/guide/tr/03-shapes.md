@@ -503,3 +503,14 @@ Zaten sahip olduğunuz yapı taşlarının çıkıntılarına uyar.
 
 - Düz ok uzunluğu boyunca gösterir; {{ui:prop.arrowHeadWidth}} genişliğidir. Kavisli ok bir daire çevresinde saat yönünde ilerler: {{ui:prop.diameter}} ok başının dış kenarıdır, {{ui:prop.arrowAngle}} ne kadar döndüğünü belirler.
 - {{ui:prop.arrowShaft}} ve {{ui:prop.arrowHead}} biçimi belirler, {{ui:prop.arrowDouble}} ikinci bir uç ekler, {{ui:prop.arrowReverse}} ise kavisli okun yönünü tersine çevirir.
+
+## Yumurta
+
+{{ui:library.section.basic}} altındaki {{ui:shape.egg}} başta dolu bir yumurtadır. {{ui:prop.eggParts}} altında bunun yerine, örneğin Paskalya'da içine şeker saklamak için içi boş iki yarım ya da tırtıklı bir çatlak seçebilirsiniz.
+
+- {{ui:prop.width}} ve {{ui:prop.height}} her zaman kapalı yumurtanındır; yan yana duran iki parça daha çok yer kaplar. {{ui:prop.eggWidest}}, yumurtanın tabandan ne kadar yukarıda en geniş olduğunu belirler. {{ui:prop.eggBase}} onun sağlam durmasını sağlar; o olmadan tek parça bir yumurta baskı tablasına neredeyse hiç değmez. {{ui:prop.eggHole}}, uçtan geçen bir ip deliğidir; tek parça yumurtada boydan boya tabana kadar iner.
+- İki yarım en geniş yerden ayrılır. {{ui:eggParts.screw}}: onları bir vida dişi bir arada tutar ({{ui:prop.pitch}}, dişin ne kadar kaba olduğunu belirler). {{ui:eggParts.slip}}: onları sürtünme tutar. {{ui:eggParts.click}}: bir çıkıntı tık diye bir oluğa oturur. Böyle bir yumurta en az 20 mm geniş ve 30 mm yüksektir; daha küçük olanı bu boyuta büyütülür.
+- {{ui:prop.eggNeck}}, alt yarımın üst yarıma ne kadar girdiğidir; daha uzun boyun daha iyi tutar. {{ui:prop.bearingClearance}}, her yanda ikisinin arasındaki paydır: yarımlar çok sıkıysa artırın, çok gevşekse azaltın. Yeni bir yumurtada, yazdırma bölümündeki uyum testiyle ölçtükten sonra yazıcınızın oynama payından, aksi hâlde 0,2 mm'den başlar.
+- {{ui:eggParts.crack}}: bir oluk yumurtanın çevresini zikzak çizerek dolaşır; onu {{ui:prop.eggCrackWidth}} ve {{ui:prop.eggCrackDepth}} belirler. {{ui:eggParts.broken}}: tırtıklı kenarları birbirine oturan, içi boş iki kabuk; onları tutan bir bağlantı yoktur. {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}} ve {{ui:prop.eggCrackAt}} her iki durumda da çatlağa biçim verir.
+
+Yarımlar ve kabuklar yazdırılmaya hazır yan yana durur; {{ui:inspector.separateParts}} onları iki nesne yapar. İçleri zaten boştur ve ne kadar kalın olduklarını {{ui:prop.bentTubeWall}} belirler. Yumurta her biçimiyle tam gövdedir ve STEP dışa aktarımı onu öyle yazar. Tek parça bir yumurtanın içini {{ui:editor.tool.hollow}} ile oyarsınız; çatlağı varsa bu sırada üçgen ağına dönüşür.

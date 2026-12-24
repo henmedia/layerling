@@ -502,3 +502,14 @@ The box follows the settings. Dragging the box or typing a size takes the neares
 
 - A straight arrow points along its length; {{ui:prop.arrowHeadWidth}} is its width. A curved one runs clockwise round a circle: {{ui:prop.diameter}} is the outer edge of its head, {{ui:prop.arrowAngle}} how far round it goes.
 - {{ui:prop.arrowShaft}} and {{ui:prop.arrowHead}} set the shape of the arrow, {{ui:prop.arrowDouble}} adds a second head and {{ui:prop.arrowReverse}} turns a curved arrow the other way.
+
+## Egg
+
+{{ui:shape.egg}} under {{ui:library.section.basic}} is a solid egg to begin with. Under {{ui:prop.eggParts}} you can choose two hollow halves instead, for example to hide sweets in at Easter, or a jagged crack.
+
+- {{ui:prop.width}} and {{ui:prop.height}} are always those of the closed egg; two parts side by side take more room. {{ui:prop.eggWidest}} sets how high above the bottom the egg is widest. {{ui:prop.eggBase}} lets it stand firmly; without one, an egg in one piece hardly touches the print bed. {{ui:prop.eggHole}} is a hole for a string through the tip, in an egg in one piece right through to the bottom.
+- The two halves part at the widest point. {{ui:eggParts.screw}}: a thread holds them together ({{ui:prop.pitch}} sets how coarse it is). {{ui:eggParts.slip}}: friction holds them. {{ui:eggParts.click}}: a ridge snaps into a groove. Such an egg is at least 20 mm wide and 30 mm high; a smaller one is enlarged to that size.
+- {{ui:prop.eggNeck}} is how far the lower half reaches into the upper one; a longer neck holds better. {{ui:prop.bearingClearance}} is the room between the two on each side: more if the halves are too tight, less if they are too loose. In a new egg it starts from your printer's play once you have measured that with the fit test (in the chapter on printing), otherwise from 0.2 mm.
+- {{ui:eggParts.crack}}: a groove runs round the egg in a zigzag; {{ui:prop.eggCrackWidth}} and {{ui:prop.eggCrackDepth}} set it. {{ui:eggParts.broken}}: two hollow shells whose jagged edges fit into each other, without a joint that holds them. {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}} and {{ui:prop.eggCrackAt}} shape the crack in both cases.
+
+Halves and shells stand side by side, ready to print; {{ui:inspector.separateParts}} makes two objects of them. They are hollow already, and {{ui:prop.bentTubeWall}} sets how thick they are. In all its forms the egg is an exact body, and the STEP export writes it as one. An egg in one piece you hollow with {{ui:editor.tool.hollow}}; if it has a crack, it becomes a mesh of triangles when you do.

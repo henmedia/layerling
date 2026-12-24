@@ -503,3 +503,14 @@ Okvir sledi nastavitvam. Vlečenje okvirja ali vpis velikosti vzame najbližje c
 
 - Ravna puščica kaže vzdolž svoje dolžine; {{ui:prop.arrowHeadWidth}} je njena širina. Ukrivljena teče po krogu v smeri urnega kazalca: {{ui:prop.diameter}} je zunanji rob konice, {{ui:prop.arrowAngle}} pa pove, kako daleč sega.
 - {{ui:prop.arrowShaft}} in {{ui:prop.arrowHead}} določata obliko, {{ui:prop.arrowDouble}} doda drugo konico, {{ui:prop.arrowReverse}} pa obrne smer ukrivljene puščice.
+
+## Jajce
+
+{{ui:shape.egg}} v razdelku {{ui:library.section.basic}} je na začetku polno jajce. V nastavitvi {{ui:prop.eggParts}} namesto tega izbereš dve votli polovici, na primer da vanju za veliko noč skriješ sladkarije, ali nazobčano razpoko.
+
+- {{ui:prop.width}} in {{ui:prop.height}} sta vedno meri zaprtega jajca; dva dela drug ob drugem zavzameta več prostora. {{ui:prop.eggWidest}} določa, kako visoko nad dnom je jajce najširše. {{ui:prop.eggBase}} mu da trdno oporo; brez njega se jajce iz enega kosa tiskalne plošče komaj dotika. {{ui:prop.eggHole}} je luknja za vrvico skozi konico, pri jajcu iz enega kosa vse do dna.
+- Polovici se ločita na najširšem mestu. {{ui:eggParts.screw}}: skupaj ju drži navoj ({{ui:prop.pitch}} določa, kako grob je). {{ui:eggParts.slip}}: drži ju trenje. {{ui:eggParts.click}}: izboklina se zaskoči v žleb. Takšno jajce je široko vsaj 20 mm in visoko vsaj 30 mm; manjše se poveča na to velikost.
+- {{ui:prop.eggNeck}} pove, kako daleč spodnja polovica sega v zgornjo; daljši vrat drži bolje. {{ui:prop.bearingClearance}} je prostor med njima na vsaki strani: več, če sta polovici pretesni, manj, če sta preohlapni. Pri novem jajcu se začne z zračnostjo tvojega tiskalnika, ko jo izmeriš s preizkusom ujemanja (v poglavju o tiskanju), sicer z 0,2 mm.
+- {{ui:eggParts.crack}}: okoli jajca v cikcaku teče žleb; določata ga {{ui:prop.eggCrackWidth}} in {{ui:prop.eggCrackDepth}}. {{ui:eggParts.broken}}: dve votli lupini, katerih nazobčana robova se prilegata drug drugemu, brez spoja, ki bi ju držal. {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}} in {{ui:prop.eggCrackAt}} oblikujejo razpoko v obeh primerih.
+
+Polovici ali lupini stojita druga ob drugi, pripravljeni za tisk; {{ui:inspector.separateParts}} naredi iz njiju dva predmeta. Votli sta že, {{ui:prop.bentTubeWall}} pa določa, kako debeli sta. V vseh svojih oblikah je jajce natančno telo in izvoz STEP ga tako tudi zapiše. Jajce iz enega kosa izdolbeš z orodjem {{ui:editor.tool.hollow}}; če ima razpoko, pri tem postane mreža trikotnikov.

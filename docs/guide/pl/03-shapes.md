@@ -503,3 +503,14 @@ Ramka podąża za ustawieniami. Przeciąganie ramki lub wpisanie rozmiaru wybier
 
 - Prosta strzałka wskazuje wzdłuż swojej długości; {{ui:prop.arrowHeadWidth}} to jej szerokość. Zakrzywiona biegnie zgodnie z ruchem wskazówek zegara po okręgu: {{ui:prop.diameter}} to zewnętrzna krawędź grotu, a {{ui:prop.arrowAngle}} — jak daleko sięga.
 - {{ui:prop.arrowShaft}} i {{ui:prop.arrowHead}} określają kształt, {{ui:prop.arrowDouble}} dodaje drugi grot, a {{ui:prop.arrowReverse}} odwraca kierunek zakrzywionej strzałki.
+
+## Jajko
+
+{{ui:shape.egg}} w sekcji {{ui:library.section.basic}} to na początku pełne jajko. W ustawieniu {{ui:prop.eggParts}} wybierasz zamiast tego dwie puste połówki, na przykład żeby ukryć w nich słodycze na Wielkanoc, albo ząbkowane pęknięcie.
+
+- {{ui:prop.width}} i {{ui:prop.height}} to zawsze wymiary zamkniętego jajka; dwie części obok siebie zajmują więcej miejsca. {{ui:prop.eggWidest}} określa, jak wysoko nad dołem jajko jest najszersze. {{ui:prop.eggBase}} sprawia, że stoi stabilnie; bez niej jajko z jednej części ledwo dotyka stołu drukarki. {{ui:prop.eggHole}} to otwór na sznurek w czubku, w jajku z jednej części na wylot aż do dołu.
+- Obie połówki rozdzielają się w najszerszym miejscu. {{ui:eggParts.screw}}: trzyma je razem gwint ({{ui:prop.pitch}} określa, jak jest gruby). {{ui:eggParts.slip}}: trzyma je tarcie. {{ui:eggParts.click}}: wypustka zatrzaskuje się w rowku. Takie jajko ma co najmniej 20 mm szerokości i 30 mm wysokości; mniejsze zostaje powiększone do tego rozmiaru.
+- {{ui:prop.eggNeck}} określa, jak głęboko dolna połówka wchodzi w górną; dłuższa szyjka trzyma lepiej. {{ui:prop.bearingClearance}} to miejsce między nimi z każdej strony: więcej, gdy połówki są za ciasne, mniej, gdy są za luźne. W nowym jajku zaczyna się od luzu twojej drukarki, gdy zmierzysz go testem pasowania (w rozdziale o drukowaniu), w przeciwnym razie od 0,2 mm.
+- {{ui:eggParts.crack}}: rowek biegnie zygzakiem dookoła jajka; określają go {{ui:prop.eggCrackWidth}} i {{ui:prop.eggCrackDepth}}. {{ui:eggParts.broken}}: dwie puste skorupki, których ząbkowane krawędzie pasują do siebie, bez połączenia, które by je trzymało. {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}} i {{ui:prop.eggCrackAt}} kształtują pęknięcie w obu przypadkach.
+
+Połówki i skorupki stoją obok siebie, gotowe do druku; {{ui:inspector.separateParts}} robi z nich dwa obiekty. Są już puste w środku, a {{ui:prop.bentTubeWall}} określa, jak są grube. W każdej postaci jajko jest bryłą dokładną i tak zapisuje je eksport STEP. Jajko z jednej części wydrążysz narzędziem {{ui:editor.tool.hollow}}; jeśli ma pęknięcie, staje się przy tym siatką trójkątów.

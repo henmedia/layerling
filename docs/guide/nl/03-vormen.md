@@ -502,3 +502,14 @@ Het kader volgt de instellingen. Aan het kader trekken of een getypte maat neemt
 
 - Een rechte pijl wijst in zijn lengterichting; {{ui:prop.arrowHeadWidth}} is zijn breedte. Een gebogen pijl loopt met de klok mee rond een cirkel: {{ui:prop.diameter}} is de buitenrand van de punt, {{ui:prop.arrowAngle}} hoe ver hij rondloopt.
 - {{ui:prop.arrowShaft}} en {{ui:prop.arrowHead}} bepalen de vorm, {{ui:prop.arrowDouble}} voegt een tweede punt toe en {{ui:prop.arrowReverse}} draait de richting van een gebogen pijl om.
+
+## Ei
+
+Het {{ui:shape.egg}} onder {{ui:library.section.basic}} is eerst een massief ei. Onder {{ui:prop.eggParts}} kies je in plaats daarvan twee holle helften, bijvoorbeeld om er met Pasen snoep in te verstoppen, of een gekartelde barst.
+
+- {{ui:prop.width}} en {{ui:prop.height}} zijn altijd die van het gesloten ei; twee delen naast elkaar nemen meer ruimte in. {{ui:prop.eggWidest}} bepaalt hoe hoog boven de onderkant het ei het breedst is. {{ui:prop.eggBase}} laat het stevig staan; zonder raakt een ei uit één stuk het printbed nauwelijks. {{ui:prop.eggHole}} is een gat voor een touwtje door de punt, bij een ei uit één stuk helemaal door tot onderaan.
+- De twee helften splitsen bij het breedste punt. {{ui:eggParts.screw}}: een schroefdraad houdt ze bij elkaar ({{ui:prop.pitch}} bepaalt hoe grof die is). {{ui:eggParts.slip}}: wrijving houdt ze vast. {{ui:eggParts.click}}: een ribbel klikt in een groef. Zo'n ei is minstens 20 mm breed en 30 mm hoog; een kleiner ei wordt tot die maat vergroot.
+- {{ui:prop.eggNeck}} is hoe ver de onderste helft in de bovenste steekt; een langere hals houdt beter. {{ui:prop.bearingClearance}} is de ruimte tussen de twee aan elke kant: meer als de helften te strak zitten, minder als ze te los zitten. Bij een nieuw ei begint die met de speling van je printer als je die met de pastest hebt gemeten (in het hoofdstuk over printen), anders met 0,2 mm.
+- {{ui:eggParts.crack}}: een groef loopt in zigzag om het ei; {{ui:prop.eggCrackWidth}} en {{ui:prop.eggCrackDepth}} bepalen die. {{ui:eggParts.broken}}: twee holle schalen waarvan de gekartelde randen in elkaar passen, zonder verbinding die ze bij elkaar houdt. {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}} en {{ui:prop.eggCrackAt}} geven de barst in beide gevallen vorm.
+
+Helften en schalen staan naast elkaar, klaar om te printen; {{ui:inspector.separateParts}} maakt er twee objecten van. Ze zijn al hol, en {{ui:prop.bentTubeWall}} bepaalt hoe dik ze zijn. In al zijn vormen is het ei een exact lichaam, en de STEP-export schrijft het ook zo. Een ei uit één stuk hol je uit met {{ui:editor.tool.hollow}}; heeft het een barst, dan wordt het daarbij een net van driehoeken.

@@ -503,3 +503,14 @@ A {{ui:shape.arrow}} lapos nyíl, amely irányt mutat, például hogy merre foro
 
 - Az egyenes nyíl a hossza mentén mutat; a {{ui:prop.arrowHeadWidth}} a szélessége. Az ívelt nyíl az óramutató járásával megegyezően fut egy körön: a {{ui:prop.diameter}} a hegy külső széle, a {{ui:prop.arrowAngle}} azt adja meg, meddig ér.
 - A {{ui:prop.arrowShaft}} és a {{ui:prop.arrowHead}} az alakot határozza meg, a {{ui:prop.arrowDouble}} második hegyet ad, a {{ui:prop.arrowReverse}} pedig megfordítja az ívelt nyíl irányát.
+
+## Tojás
+
+A {{ui:shape.egg}} az {{ui:library.section.basic}} között eleinte tömör tojás. A {{ui:prop.eggParts}} beállításnál helyette két üreges felet választhatsz, például hogy húsvétkor édességet rejts beléjük, vagy egy csipkés repedést.
+
+- A {{ui:prop.width}} és a {{ui:prop.height}} mindig a zárt tojásé; két rész egymás mellett több helyet foglal. A {{ui:prop.eggWidest}} azt adja meg, milyen magasan van az aljától a tojás legszélesebb része. A {{ui:prop.eggBase}} biztosan állóvá teszi; nélküle az egy darabos tojás alig ér a nyomtatóasztalhoz. A {{ui:prop.eggHole}} egy zsinórnak való lyuk a csúcson át, egy darabos tojásnál végig, egészen az aljáig.
+- A két fél a legszélesebb ponton válik szét. {{ui:eggParts.screw}}: menet tartja össze őket (a {{ui:prop.pitch}} adja meg, milyen durva). {{ui:eggParts.slip}}: a súrlódás tartja őket. {{ui:eggParts.click}}: egy perem pattan be egy horonyba. Az ilyen tojás legalább 20 mm széles és 30 mm magas; a kisebb erre a méretre nő.
+- A {{ui:prop.eggNeck}} azt adja meg, milyen mélyen ér az alsó fél a felsőbe; a hosszabb nyak jobban tart. A {{ui:prop.bearingClearance}} a kettő közötti hely minden oldalon: több, ha a felek túl szorosak, kevesebb, ha túl lazák. Új tojásnál a nyomtatód hézagából indul, ha már megmérted az illesztési próbával (a nyomtatásról szóló fejezetben), különben 0,2 mm-ről.
+- {{ui:eggParts.crack}}: egy horony fut cikcakkban a tojás körül; a {{ui:prop.eggCrackWidth}} és a {{ui:prop.eggCrackDepth}} adja meg. {{ui:eggParts.broken}}: két üreges héj, amelyek csipkés pereme egymásba illik, összetartó kötés nélkül. {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}} és {{ui:prop.eggCrackAt}}: ezek adják meg a repedés alakját mindkét esetben.
+
+A felek és a héjak egymás mellett állnak, nyomtatásra készen; a {{ui:inspector.separateParts}} két objektumot csinál belőlük. Már üregesek, és a {{ui:prop.bentTubeWall}} adja meg, milyen vastagok. A tojás minden formájában pontos test, és a STEP-export is így írja ki. Az egy darabos tojást a {{ui:editor.tool.hollow}} eszközzel üregeled ki; ha repedés van rajta, közben háromszöghálóvá válik.
