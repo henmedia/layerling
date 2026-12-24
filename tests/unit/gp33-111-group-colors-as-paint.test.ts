@@ -4,8 +4,8 @@ import { pathToFileURL } from "node:url";
 import manifoldModule from "manifold-3d";
 import * as THREE from "three";
 import { beforeAll, describe, expect, it } from "vitest";
-import { coloredGroupAsPaintedBody, isColoredCutGroup, largeFaceColors, lostItsColors, partsByMatrix, withGroupColorsAsPaint } from "@/components/workplane/groupColorsAsPaint";
-import { buildPartColoredMeshGeometry } from "@/components/workplane/viewportShapeObjects";
+import { coloredGroupAsPaintedBody, isColoredCutGroup, largeFaceColors, lostItsColors, partsByMatrix, withColorsBuiltAgain, withGroupColorsAsPaint } from "@/components/workplane/groupColorsAsPaint";
+import { addMesh, buildPartColoredMeshGeometry, getPartColoredMeshGeometry } from "@/components/workplane/viewportShapeObjects";
 import { colorSplitSource, splitShapesByColors } from "@/lib/colorSplitShapes";
 import { buildGroupedShapeFromSelection, exportColorOrder, exportFaceColors, groupedShape, multicolorExportSolids, splitShapeIfCrossed, splitShapesByPlane } from "@/lib/editorBooleans";
 import { meshForShape, setManifoldAssetBase } from "@/lib/editorMeshCore";
@@ -13,6 +13,7 @@ import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { simplifyTrianglePositions } from "@/lib/meshSimplify";
 import type { PaintStroke } from "@/lib/paint";
 import { paintedWorldMesh } from "@/lib/paintMesh";
+import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
 import { meshIsClosed } from "@/lib/punchTool";
 import { simplifiedMeshShape } from "@/lib/simplifiedMeshShape";
 import { SHAPE_FINISHES } from "@/lib/shapeFinish";
@@ -205,6 +206,85 @@ describe("a Multicolor cut group as one painted body (gp33-111)", () => {
     expect(Math.abs(result.parts.reduce((sum, part) => sum + volume(part), 0)) / Math.abs(volume(body))).toBeCloseTo(1, 2);
   });
 
+  /** What the file writer makes of a twisted group: the colours its bands have. */
+  const inFile = (shape: WorkplaneShape) => {
+    const mesh = meshForShape(shape);
+    const out: Record<string, number> = {};
+    exportFaceColors(mesh, multicolorExportSolids(shape)!, shape.color).forEach((color, face) => {
+      const [a, b, c] = mesh.faces[face].map((corner) => new THREE.Vector3(...mesh.vertices[corner]));
+      add(out, color, new THREE.Triangle(a, b, c).getArea());
+    });
+    return out;
+  };
+
+  it("twisted, it is a twisted body in the same colours, closed, and Split by colours takes it", async () => {
+    // The hole in the way of a face two parts share, and one with a taper too.
+    for (const over of [{ extrudeTwist: 45 }, { extrudeTwist: -120, taperTopWidth: 25, taperTopDepth: 12, rotation: 30 }]) {
+      const twisted = await halves(over);
+      const body = coloredGroupAsPaintedBody(twisted);
+      expect(body.groupedShapes).toBeUndefined();
+      expect(body.extrudeTwist).toBe(over.extrudeTwist);
+      expect(exportColorOrder([body]).sort()).toEqual([BLUE, RED].sort());
+      expect(closed(body)).toBe(true);
+      const [mine, file] = [painted(body), inFile(twisted)];
+      for (const color of [RED, BLUE]) expect(Math.abs(mine[color] / file[color] - 1), color).toBeLessThan(0.03);
+      const source = colorSplitSource([body]);
+      expect("refusal" in source ? source.refusal : null).toBeNull();
+    }
+  });
+
+  it("twisted, its colours go over to a body made of it, and stay through Simplify", async () => {
+    const twisted = await halves({ extrudeTwist: 45 });
+    const mesh = meshForShape(twisted);
+    const baked = splitShapeFromWorldPositions(twisted, mesh.faces.flatMap((face) => face.flatMap((corner) => mesh.vertices[corner])), "made", "made")!;
+    const file = inFile(twisted);
+    for (const newSurface of [true, false]) {
+      const made = painted(withGroupColorsAsPaint(twisted, baked, { newSurface }));
+      for (const color of [RED, BLUE]) expect(Math.abs(made[color] / file[color] - 1), color).toBeLessThan(0.03);
+    }
+    const fine = await group([box("red", RED, -10), box("blue", BLUE, 10), box("ball", GREEN, 0, { kind: "sphere", elevation: 10 }), hole(10)], { extrudeTwist: 45 });
+    const body = coloredGroupAsPaintedBody(fine);
+    const { positions } = await simplifyTrianglePositions(fine.importedMesh!.positions, Math.round(fine.importedMesh!.triangleCount * 0.6));
+    const simplified = simplifiedMeshShape(body, Array.from(positions))!;
+    expect(simplified.extrudeTwist).toBe(45);
+    expect(exportColorOrder([simplified]).sort()).toEqual([BLUE, GREEN, RED].sort());
+    const [before, after] = [painted(body), painted(simplified)];
+    for (const color of [RED, BLUE, GREEN]) expect(Math.abs(after[color] / before[color] - 1), color).toBeLessThan(0.1);
+  });
+
+  it("twisted, the view draws it in its parts' colours as the file has them", async () => {
+    const twisted = await halves({ extrudeTwist: 45 });
+    const into = new THREE.Group();
+    addMesh(into, getPartColoredMeshGeometry(twisted)!, new THREE.MeshStandardMaterial(), twisted);
+    const geometry = (into.children[0] as THREE.Mesh).geometry;
+    const [position, color] = [geometry.getAttribute("position"), geometry.getAttribute("color")];
+    expect(color?.count).toBe(position.count);
+    const out: Record<string, number> = {};
+    const [a, b, c] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+    for (let at = 0; at < position.count; at += 3) {
+      a.fromBufferAttribute(position, at); b.fromBufferAttribute(position, at + 1); c.fromBufferAttribute(position, at + 2);
+      add(out, `#${new THREE.Color(color.getX(at), color.getY(at), color.getZ(at)).getHexString()}`, new THREE.Triangle(a, b, c).getArea());
+    }
+    const file = inFile(twisted);
+    for (const key of [RED, BLUE]) expect(Math.abs(out[key] / file[key] - 1), key).toBeLessThan(0.03);
+  });
+
+  it("a hollow built again has its colours fresh, also when another colour now covers the most", async () => {
+    // The group's own colour shows nowhere: the body made of it takes the one that covers the most.
+    const made = async (red: number, blue: number) => coloredGroupAsPaintedBody(await group([box("red", RED, -red / 2, { width: red }), box("blue", BLUE, blue / 2, { width: blue }), hole(0, { width: 2, depth: 2, size: 2 })], { color: "#F2C200" }));
+    const [stale, fresh] = [await made(21, 20), await made(20, 21)];
+    expect([stale.color, fresh.color].map((color) => color.toUpperCase())).toEqual([RED, BLUE]);
+    expect(withColorsBuiltAgain(stale, fresh)).toEqual(fresh);
+    // What was painted since goes on top once, however often the hollow is built again; rubbed out, the body's colour of then stays.
+    const dot = (color?: string): PaintStroke => ({ mode: "circle", ...(color ? { color } : {}), size: [stale.width!, stale.height, stale.depth!], point: [-10, 20, 8], normal: [0, 1, 0], diameter: 3 }) as PaintStroke;
+    const again = withColorsBuiltAgain({ ...stale, paint: [...stale.paint!, dot(GREEN), dot()] }, { ...fresh, paint: [...fresh.paint!, dot(GREEN)] })!;
+    expect(again.paint!.filter((stroke) => stroke.mode !== "faces").map((stroke) => stroke.color?.toUpperCase())).toEqual([GREEN, RED]);
+    // A colour changed since is the user's: the paint as it is now goes over.
+    expect(withColorsBuiltAgain({ ...stale, color: GREEN }, fresh)).toBeNull();
+    expect(withColorsBuiltAgain({ ...stale, color: BLUE }, fresh)).toBeNull();
+    expect(withColorsBuiltAgain({ ...stale, paint: stale.paint!.map((stroke) => ({ ...stroke, color: GREEN })) }, fresh)).toBeNull();
+  });
+
   it("says when a step took the colours off", async () => {
     const body = await halves();
     const bare = canonicalizeShape({ ...withGroupColorsAsPaint(body, { ...body }), paint: undefined });
@@ -236,11 +316,16 @@ describe("the editor's steps on a Multicolor cut group (gp33-111)", () => {
 
   it("offset and surface texture say when they took the colours off", () => {
     expect(times("lostItsColors(")).toBe(4);
+    // Laid again on a textured body, against the body as it stands, not against the one under the texture.
+    expect(times('lostItsColors(current, textured) ? t("status.paintCleared")')).toBe(1);
+    expect(times("lostItsColors(target, textured) ? { paintRemoved: true }")).toBe(1);
   });
 
   it("a Voronoi wall keeps the paint, a hollow built again its fresh colours, a group brought back its own colour", () => {
     expect(editor).toContain("return hollowed.paint?.length && canPaintShape(opened) ? withRebasedPaint(hollowed, opened) : opened;");
     expect(editor).toContain("groupShowsPartColors(entry.before) ? withColorsBuiltAgain(stale, placed) : null;\n    if (fresh) return fresh;");
+    // Both ways a hollow is built again: straight, and under a fillet laid on the body turned since.
+    expect(times("withColorsBuiltAgain(stale, placed)")).toBe(2);
     expect(times("withGroupColorBack(")).toBe(3);
   });
 

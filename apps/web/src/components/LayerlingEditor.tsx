@@ -15069,6 +15069,9 @@ export function LayerlingEditor({
       const under = await rehollowedShapeRef.current?.(restoreShapeBeforeEdgeTreatment(shapeInHollowingPose(stale, newest.appliedFrame), newest), watched, replace);
       if (!under) return null;
       const placed = canonicalizeShape(rebuiltInPoseOf(await relaidAfterShell(under, newest, replace !== undefined), stale, newest.appliedFrame));
+      // As below: a group's colours fresh from its parts, on the new walls too.
+      const fresh = stale.paint?.length && groupShowsPartColors(entry.before) ? withColorsBuiltAgain(stale, placed) : null;
+      if (fresh) return fresh;
       return stale.paint?.length && canPaintShape(placed) ? withRebasedPaint(stale, placed) : { ...placed, paint: undefined };
     }
     const { amount, openings, shellEdges } = replace ? { amount: replace.amount, openings: replace.openings, shellEdges: replace.edges } : entry.feature;
@@ -20566,7 +20569,7 @@ export function LayerlingEditor({
       stats.image?.torn ? t("status.surfaceImageTorn") : "",
       stats.limited ? t("status.surfaceCoarser") : "",
       stats.tooDeep ? t("status.surfaceTooDeep") : "",
-      lostItsColors(source, textured) ? t("status.paintCleared") : "",
+      lostItsColors(current, textured) ? t("status.paintCleared") : "",
     ].filter(Boolean);
     // The first sentence ends without a full stop when it stands alone.
     const message = notes.length ? `${done}. ${notes.join(" ")}` : done;
@@ -26346,7 +26349,7 @@ export function LayerlingEditor({
           settings: shown,
           layers: layerSettings.map((layer) => ({ pattern: layer.pattern, faces: layer.faces.length, ...(layer.region ? { region: layer.region } : {}) })),
           masks: masks.length,
-          ...(lostItsColors(source, textured) ? { paintRemoved: true } : {}),
+          ...(lostItsColors(target, textured) ? { paintRemoved: true } : {}),
           texture: { triangles, projection, around, spacing, limited, tooDeep, bedClamped, ...(cracks ? { cracks } : {}), ...(text ? { text } : {}), ...(bricks ? { bricks } : {}), ...(tiles ? { tiles } : {}), ...(timber ? { timber } : {}) },
         };
       }

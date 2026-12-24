@@ -12,6 +12,7 @@ import { DirectedEdgeTable } from "@/lib/edgeTable";
 import { exportColorOrder, exportFaceColors, multicolorExportSolids, resolvedExportColor, type PartColorSolid } from "@/lib/editorBooleans";
 import { getManifoldRuntime, meshForShape, shapePlacementOf, type MeshData } from "@/lib/editorMeshCore";
 import { exportColorKey } from "@/lib/exportColors";
+import { twistBandCount } from "@/lib/heightSlices";
 import { cutAlongSolids, PAINT_CUT_TIME, type SolidsOnFace } from "@/lib/facePaintCut";
 import { splitShapesByPlaneOffThread } from "@/lib/geometryWorker";
 import { groupShowsPartColors } from "@/lib/groupColors";
@@ -23,7 +24,7 @@ import type { PaintStroke, PaintVec3 } from "@/lib/paint";
 import { dividedImportedMesh, paintBaseMesh, paintBodyMatrix, rebasePaintStrokes, withRebasedPaint } from "@/lib/paintMesh";
 import { withFaceColors } from "@/lib/pieceOfPaintedBody";
 import { paintFaceRuns } from "@/lib/slicerPaint";
-import { canonicalizeShape, preservesEdgeTreatmentSize, shapeDepth, shapeHasShapeDeform, shapeWidth } from "@/lib/workplaneShapes";
+import { canonicalizeShape, preservesEdgeTreatmentSize, shapeDepth, shapeHasExtrudeDeform, shapeHasShapeDeform, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /** Whether a group is one cut body showing its parts' colours: those are lost with its parts. */
@@ -101,7 +102,21 @@ export function largeFaceColors(group: WorkplaneShape): string[] | null {
 
 let lastLarge: { mesh: NonNullable<WorkplaneShape["importedMesh"]>; parts: WorkplaneShape[]; geometry: THREE.BufferGeometry | null } | null = null;
 
+/** Whether a group's mesh is cut into bands for its twist: its colours are found on the mesh itself, and go over to the bands. */
+const isTwisted = (group: WorkplaneShape) => Boolean(group.importedMesh) && shapeHasExtrudeDeform(group) && twistBandCount(group.extrudeTwist ?? 0) > 1;
+
+/** `straight`, the painted body of a group without its twist, twisted as the group is. */
+function twistedAs(group: WorkplaneShape, straight: WorkplaneShape): WorkplaneShape {
+  const colors = faceColorsOf(straight);
+  const own = straight.color;
+  return { ...withFaceColors({ ...straight, extrudeTwist: group.extrudeTwist, paint: undefined, color: "" }, colors.map((color) => color ?? own)), color: own };
+}
+
 function groupLook(group: WorkplaneShape): GroupLook | null {
+  if (isTwisted(group)) {
+    const look = groupLook({ ...group, extrudeTwist: undefined });
+    return look && { ...look, body: twistedAs(group, look.body) };
+  }
   if (group.hole || group.groupOperation === "bundle" || !groupShowsPartColors(group)) return null;
   if (!group.importedMesh) return uncutGroupLook(group);
   const mesh = group.importedMesh;
@@ -645,6 +660,13 @@ export function coloredGroupAsPaintedBody(shape: WorkplaneShape): WorkplaneShape
   if (!isColoredCutGroup(shape)) return shape;
   const kept = paintedBodies.get(shape);
   if (kept) return kept;
+  if (isTwisted(shape)) {
+    const straight = coloredGroupAsPaintedBody({ ...shape, extrudeTwist: undefined });
+    if (straight.groupedShapes?.length) return shape;
+    const twisted = withFaceColors({ ...straight, extrudeTwist: shape.extrudeTwist, paint: undefined }, faceColorsOf(straight).map((color) => color ?? straight.color));
+    if (loadedManifoldRuntime()) paintedBodies.set(shape, twisted);
+    return twisted;
+  }
   const look = groupLook(shape);
   if (!look) return shape;
   const plain: WorkplaneShape = { ...withoutParts(shape), kind: "mesh", color: look.color };
@@ -685,12 +707,16 @@ export function withGroupColorBack(restored: WorkplaneShape, before: WorkplaneSh
 /**
  * The paint of a body made of such a group when it is hollowed again: `made` has the colours fresh from the parts, on
  * its new walls too, and what was painted on `stale` since goes on top. Null where the colours were changed on `stale`:
- * then its paint goes over as any body's does.
+ * then its paint goes over as any body's does. Which of them is the body's own and which are paint can change with the
+ * size where the group shows its own colour nowhere (groupLook).
  */
 export function withColorsBuiltAgain(stale: WorkplaneShape, made: WorkplaneShape): WorkplaneShape | null {
   const fromParts = (shape: WorkplaneShape) => (shape.paint ?? []).filter((stroke) => stroke.mode === "faces");
-  const colorsOf = (shape: WorkplaneShape) => [...new Set(fromParts(shape).map((stroke) => exportColorKey(stroke.color)))].sort().join();
-  if (!fromParts(made).length || colorsOf(stale) !== colorsOf(made) || exportColorKey(stale.color) !== exportColorKey(made.color)) return null;
-  const since = (stale.paint ?? []).filter((stroke) => stroke.mode !== "faces");
-  return since.length ? { ...made, paint: [...(made.paint ?? []), ...rebasePaintStrokes(since, stale, made)] } : made;
+  const colorsOf = (shape: WorkplaneShape) => [...new Set([shape.color, ...fromParts(shape).map((stroke) => stroke.color)].map((color) => exportColorKey(color)))].sort().join();
+  if (!fromParts(made).length || colorsOf(stale) !== colorsOf(made)) return null;
+  const sameOwn = exportColorKey(stale.color) === exportColorKey(made.color);
+  // Rubbed out, a place has the body's own colour: that of `stale`, also where `made` has another one.
+  const since = (stale.paint ?? []).filter((stroke) => stroke.mode !== "faces").map((stroke) => (sameOwn || stroke.color || stroke.mode === "gaps" ? stroke : { ...stroke, color: stale.color }));
+  // `made` can have some of them already, from a fillet's picture of the body.
+  return { ...made, paint: [...fromParts(made), ...rebasePaintStrokes(since, stale, made)] };
 }

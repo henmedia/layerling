@@ -260,6 +260,27 @@ describe("a Multicolor cut group worked on by the kernel keeps its colours (gp33
     expect(withColorsBuiltAgain({ ...stale, paint: stale.paint.map((entry) => ({ ...entry, color: GREEN })) }, placed)).toBeNull();
   });
 
+  it("hollowed, turned, rounded and given another wall, the new inside has each part's colour", async () => {
+    // As the editor does it (rehollowedShape): the rounding laid on the turned body comes off, the group is hollowed again, the rounding goes on again.
+    const body = await halves({ rotation: 90 });
+    const open = { shellOpenings: "top" };
+    const upright = edgeWhere((x, _y, z) => Math.abs(x) > 9.9 && Math.abs(z) > 19.9);
+    const roundedWith = async (wall: number) => {
+      const hollowed = await worked(body, "shell", wall, none, open);
+      return withRebasedPaint(hollowed, { ...(await worked(hollowed, "fillet", 1, upright)), paint: undefined });
+    };
+    const [stale, placed] = [await roundedWith(1.5), await roundedWith(3.5)];
+    const again = withColorsBuiltAgain(stale, placed)!;
+    const inside = ({ middle }: Face) => middle.y > 3.6 && middle.y < 19.9 && Math.abs(middle.x) < 6.6 && Math.abs(middle.z) < 16.6;
+    // The group turned by 90 degrees: its red part lies at one end of z, the blue one at the other.
+    const [red, blue] = [RED, BLUE].map((color) => areaOf(facesOf(again), color, inside));
+    expect(red).toBeGreaterThan(2 * 16.5 * 16 * 0.98);
+    expect(blue).toBeGreaterThan(2 * 16.5 * 16 * 0.98);
+    // Laid over from the body as it was, the walls that moved had no colour of their own.
+    const moved = facesOf(withRebasedPaint(stale, placed));
+    expect(Math.min(areaOf(moved, RED, inside) / red, areaOf(moved, BLUE, inside) / blue)).toBeLessThan(0.7);
+  });
+
   it("a group that is not cut, two solids into each other with Multicolor on, a hidden part in it or not", async () => {
     for (const more of [[], [box("ghost", GREEN, 0, { hidden: true, height: 8 })]]) {
       const plain = { ...groupedShape([box("red", RED, -8), box("blue", BLUE, 8, { height: 14 }), ...more])!, multicolor: true, x: 5, elevation: 2, rotation: 25 } as WorkplaneShape;
