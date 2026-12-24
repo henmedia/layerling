@@ -28,6 +28,7 @@ import { offsetTorusRadii, torusSolid } from "@/lib/cadTorus";
 import { boxFrameSolid } from "@/lib/cadBoxFrame";
 import { CANNOT_HOLLOW_MESSAGE, CANNOT_OFFSET_MESSAGE, offsetPartsJoined, offsetSolid, offsetSolidSideways, orientedFaceNormal, pulleyShellPlanOf, shellFrame, shellLoftByCavity, shellSolid, shellSolidOutward, shellThreadByCore, threadShellCoreOf, type PulleyShellPlan, type ThreadShellCore } from "@/lib/cadShell";
 import { chamfilletSolid } from "@/lib/cadChamfillet";
+import { hasRimAgainstCone, withConeRimsTurned } from "@/lib/cadConeRims";
 import { chamferDistAngleFromSharedFaces } from "@/lib/cadChamferReference";
 import { outwardEdgeSolid } from "@/lib/cadOutwardEdge";
 import { isBundleScopeKey } from "@/lib/cadModifierGroups";
@@ -127,6 +128,7 @@ function releaseSession(cad: OcctKernel) {
   edgeHandles = [];
   edgeOwners = [];
   edgeInfos = [];
+  turnedRims = undefined;
   faceHandles = [];
   faceOwners = [];
 }
@@ -1794,7 +1796,7 @@ let prepareBuildMs = 0;
 /** A body that took longer than this is not built a second time for a refused treatment: the page waits 30 s for the answer. */
 const EXACT_EDGES_MAX_BUILD_MS = 5_000;
 /** The refusal, the second build and a second try as long as the first are to stay below this, well within the page's 30 s (90 s for the largest size). */
-const EXACT_EDGES_MAX_ANSWER_MS = { preview: 20_000, largest: 60_000 };
+const SECOND_TRY_MAX_ANSWER_MS = { preview: 20_000, largest: 60_000 };
 /** How far the volume of the body with exact edges may be from the held one's: on 16 sides its rims cut 2.2 % off the round end faces. */
 const EXACT_EDGES_VOLUME_SHARE = 0.03;
 
@@ -1858,11 +1860,11 @@ async function withExactEdgeSession<R extends Extract<CadModifierWorkerRequest, 
   if (request.endAmount !== undefined) return null;
   const prepared = lastPrepare;
   if (!halter.cad || !prepared || prepared.exact || baseShape === null || exactReports.length === 0 || prepareBuildMs > EXACT_EDGES_MAX_BUILD_MS) return null;
-  if (2 * refusalMs + prepareBuildMs > EXACT_EDGES_MAX_ANSWER_MS[request.type]) return null;
-  let there: ExactEdgesBody | null = null;
-  try {
+  if (2 * refusalMs + prepareBuildMs > SECOND_TRY_MAX_ANSWER_MS[request.type]) return null;
+  return withListedBodyAfter(halter, prepared, async () => {
+    let there: ExactEdgesBody | null = null;
     try {
-      there = enterExactEdges(halter.cad, prepared.parts, request.edgeIds);
+      there = enterExactEdges(halter.cad!, prepared.parts, request.edgeIds);
       if (!there) return null;
       const { edgeIds, listed } = there;
       return await use({ ...request, edgeIds }, listed, (fresh) => {
@@ -1873,9 +1875,15 @@ async function withExactEdgeSession<R extends Extract<CadModifierWorkerRequest, 
     } finally {
       if (there && halter.cad === there.cad) there.leave();
     }
+  });
+}
+
+/** A second try at a refused treatment on another body. Should the kernel crash over it, the listed body is prepared again on a fresh one, and its refusal stands: null. */
+async function withListedBodyAfter<T>(halter: { cad: OcctKernel | null }, prepared: Extract<CadModifierWorkerRequest, { type: "prepare" }>, attempt: () => Promise<T | null>): Promise<T | null> {
+  try {
+    return await attempt();
   } catch (error) {
     if (!isFatalKernelFault(error)) throw error;
-    // The kernel crashed over this second try alone: the listed body is prepared again on a fresh one, and its refusal stands.
     verwirfKernel(halter.cad);
     halter.cad = null;
     try {
@@ -1888,6 +1896,52 @@ async function withExactEdgeSession<R extends Extract<CadModifierWorkerRequest, 
       throw error;
     }
   }
+}
+
+/** The held body with its rims turned to run round their cones' way (lib/cadConeRims.ts), kept with it once it was asked for; null where there is none. */
+let turnedRims: { baseShape: ShapeHandle; baseSolids: ShapeHandle[]; edgeHandles: ShapeHandle[] } | null | undefined;
+
+/** Holds that body in the place of the listed one, if one of the picked edges is such a rim. Its edges have the same numbers. */
+function enterTurnedRims(cad: OcctKernel, picked: readonly number[]): { cad: OcctKernel; leave: () => void } | null {
+  if (baseShape === null || turnedRims === null) return null;
+  try {
+    if (!hasRimAgainstCone(cad, baseShape, edgeHandles, picked)) return null;
+    if (turnedRims === undefined) {
+      const turned = withConeRimsTurned(cad, baseShape);
+      turnedRims = turned === null ? null : { baseShape: turned, baseSolids: cad.isSolid(turned) ? [turned] : cad.getSubShapes(turned, "solid"), edgeHandles: cad.getSubShapes(turned, "edge") };
+    }
+  } catch (error) {
+    if (isFatalKernelFault(error)) throw error;
+    turnedRims = null;
+  }
+  if (turnedRims === null) return null;
+  const listed = { baseShape, baseSolids, edgeHandles };
+  ({ baseShape, baseSolids, edgeHandles } = turnedRims);
+  return { cad, leave: () => { ({ baseShape, baseSolids, edgeHandles } = listed); } };
+}
+
+/** What the held body refuses, asked of the same body with its rims turned: the kernel chamfers no round rim that runs against its cone. */
+async function withTurnedRimsSession<T>(
+  halter: { cad: OcctKernel | null },
+  request: Extract<CadModifierWorkerRequest, { type: "preview" | "largest" }>,
+  /** How long the held body took to refuse. */
+  refusalMs: number,
+  use: (putBack: (fresh: OcctKernel) => void) => Promise<T | null> | T | null,
+): Promise<T | null> {
+  const prepared = lastPrepare;
+  if ((request.kind !== "chamfer" && request.kind !== "chamfillet") || !halter.cad || !prepared || 2 * refusalMs > SECOND_TRY_MAX_ANSWER_MS[request.type]) return null;
+  return withListedBodyAfter(halter, prepared, async () => {
+    let there = enterTurnedRims(halter.cad!, request.edgeIds);
+    if (!there) return null;
+    try {
+      return await use((fresh) => {
+        there = enterTurnedRims(fresh, request.edgeIds);
+        if (!there) throw new Error("The body came back with other edges");
+      });
+    } finally {
+      if (there && halter.cad === there.cad) there.leave();
+    }
+  });
 }
 
 type ExactEdgesBody = {
@@ -2042,6 +2096,7 @@ async function bearbeiteAnfrage(request: CadModifierWorkerRequest, halter: { cad
   if (request.type === "largest") {
     if (request.edgeIds.every((id) => edgeHandles[id] === undefined)) throw new Error("Select at least one highlighted edge");
     const found = await largestWorkingAmount(request, halter)
+      ?? await withTurnedRimsSession(halter, request, performance.now() - asked, (putBack) => largestWorkingAmount(request, halter, putBack))
       ?? await withExactEdgeSession(halter, request, performance.now() - asked, (exact, _listed, putBack) => largestWorkingAmount(exact, halter, putBack));
     post({ type: "largest", requestId: request.requestId, amount: found?.amount ?? null, ...(found?.endAmount !== undefined ? { endAmount: found.endAmount } : {}) });
     return;
@@ -2050,15 +2105,17 @@ async function bearbeiteAnfrage(request: CadModifierWorkerRequest, halter: { cad
     answerPreview(activeCad, request);
   } catch (error) {
     if (isFatalKernelFault(error)) throw error;
-    const answered = await withExactEdgeSession(halter, request, performance.now() - asked, (exact, listed) => {
+    const tried = (exact: EdgePreviewRequest, listed?: (ids: number[]) => number[]) => {
       try {
-        answerPreview(activeCad, exact, listed);
+        answerPreview(halter.cad!, exact, listed);
         return true;
       } catch (again) {
         if (isFatalKernelFault(again)) throw again;
         return null;
       }
-    });
+    };
+    const answered = await withTurnedRimsSession(halter, request, performance.now() - asked, () => tried(request))
+      ?? await withExactEdgeSession(halter, request, performance.now() - asked, tried);
     if (!answered) throw error;
   }
 }
