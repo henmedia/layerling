@@ -1,5 +1,5 @@
 import { meshForShape } from "@/lib/editorMeshCore";
-import type { PlacementWorkplane } from "@/lib/placementWorkplane";
+import { placementWorkplaneIsBase, type PlacementWorkplane } from "@/lib/placementWorkplaneFrame";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /**
@@ -43,6 +43,21 @@ export function pasteCenteringShift(shapes: WorkplaneShape[], workplane: Placeme
   };
 }
 
+/**
+ * The move of "Paste here" and Ctrl+Shift+V (Discussion #2203): as `pasteCenteringShift`, to the spot under the pointer.
+ * On the plate with a snap grid set (`gridStep` in millimetres, 0 for off) the parts move by whole steps of it, so the
+ * copy of a part that lies on the grid lies on it too, whatever its size (Discussion #3034): with its middle on the
+ * grid instead, the sides of a 15 mm part would lie between the lines. On any other workplane the spot itself has been
+ * set on the grid already (`pasteWorkplaneAt`).
+ */
+export function pasteAtShift(shapes: WorkplaneShape[], at: PlacementWorkplane, gridStep = 0) {
+  const shift = pasteCenteringShift(shapes, at);
+  const onPlate = Math.abs(at.origin.y) < 1e-6 && placementWorkplaneIsBase({ ...at, origin: { x: 0, y: 0, z: 0 } });
+  if (!shift || !(gridStep > 0) || !onPlate) return shift;
+  const wholeSteps = (move: number) => Number((Math.round(move / gridStep) * gridStep).toFixed(6));
+  return { ...shift, x: wholeSteps(shift.x), z: wholeSteps(shift.z) };
+}
+
 /** How far a plain paste sets the copies from the originals, along x and z, at most. */
 export const PASTE_NUDGE = 12;
 /** The least a plain paste moves the copies, so a copy never lies exactly on its original. */
@@ -52,8 +67,11 @@ export const PASTE_NUDGE_MIN = 1;
  * How far a plain paste moves the copies (Discussion #1764): half the larger side of what was copied, seen from above,
  * between 1 and 12 mm. A fixed 12 mm set the copy of a 3 mm part far out of view while zoomed in on it; large parts still
  * move the full 12 mm.
+ *
+ * With a snap grid set (`gridStep` in millimetres, 0 for off) the move is the nearest whole number of its steps, at
+ * least one, so the copy of a part that lies on the grid lies on it too (Discussion #3034).
  */
-export function pasteNudgeFor(parts: { x: number; z: number; width?: number; depth?: number }[]) {
+export function pasteNudgeFor(parts: { x: number; z: number; width?: number; depth?: number }[], gridStep = 0) {
   let minX = Infinity;
   let maxX = -Infinity;
   let minZ = Infinity;
@@ -67,11 +85,14 @@ export function pasteNudgeFor(parts: { x: number; z: number; width?: number; dep
     maxZ = Math.max(maxZ, part.z + halfDepth);
   });
   const side = Math.max(maxX - minX, maxZ - minZ);
-  if (!Number.isFinite(side) || side <= 0) return PASTE_NUDGE;
-  return Math.round(Math.min(PASTE_NUDGE, Math.max(PASTE_NUDGE_MIN, side / 2)) * 10) / 10;
+  const nudge = !Number.isFinite(side) || side <= 0
+    ? PASTE_NUDGE
+    : Math.round(Math.min(PASTE_NUDGE, Math.max(PASTE_NUDGE_MIN, side / 2)) * 10) / 10;
+  if (!(gridStep > 0)) return nudge;
+  return Number((Math.max(1, Math.round(nudge / gridStep)) * gridStep).toFixed(6));
 }
 
-export function pasteNudged<T extends { x: number; z: number; width?: number; depth?: number }>(copies: T[], originals: { x: number; z: number }[]): T[] {
-  const nudge = pasteNudgeFor(copies);
+export function pasteNudged<T extends { x: number; z: number; width?: number; depth?: number }>(copies: T[], originals: { x: number; z: number }[], gridStep = 0): T[] {
+  const nudge = pasteNudgeFor(copies, gridStep);
   return copies.map((copy, index) => ({ ...copy, x: (originals[index] ?? copy).x + nudge, z: (originals[index] ?? copy).z + nudge }));
 }

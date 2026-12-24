@@ -3024,7 +3024,7 @@ export function WorkplaneViewport({
     host.addEventListener("pointerleave", leave);
     pasteAtPointer.current = () => {
       const state = threeRef.current;
-      return state && pointer ? pasteWorkplaneAt(state, pointer.x, pointer.y, drawnWorkplane()) : null;
+      return state && pointer ? pasteWorkplaneAt(state, pointer.x, pointer.y, drawnWorkplane(), snapStep(snapRef.current)) : null;
     };
     return () => {
       host.removeEventListener("pointermove", move);
@@ -8678,7 +8678,7 @@ export function WorkplaneViewport({
     const facePoint = shapeId ? pickFaceCentre(state, clientX, clientY) : null;
     const settings = workspaceRef.current;
     const centre = viewCentreAt(state, clientX, clientY, drawnWorkplane(), settings.width, settings.depth);
-    const pasteAt = pasteWorkplaneAt(state, clientX, clientY, drawnWorkplane());
+    const pasteAt = pasteWorkplaneAt(state, clientX, clientY, drawnWorkplane(), snapStep(snapRef.current));
     return {
       ...(facePoint ? { facePoint } : {}),
       ...(pasteAt ? { pasteAt } : {}),
