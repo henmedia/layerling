@@ -89,13 +89,18 @@ export function facesOfPaintedBodies(own: ArrayLike<number>, colours: ArrayLike<
     crowded.push(one);
   }
 
-  /** Joins the sides at an edge in pairs, one each way: where bodies touch, a face goes on to the one across the material. Those left over are open. */
-  const joinSides = (parents: Int32Array, sides: readonly number[], openAt: number[]) => {
+  /**
+   * Joins the sides at an edge in pairs, one each way: where bodies touch, a face goes on to the one across the material.
+   * Those left over are open. `doubtful` is asked about each pair, and one it takes is not joined.
+   */
+  const joinSides = (parents: Int32Array, sides: readonly number[], openAt: number[], doubtful?: (one: number, other: number) => boolean) => {
     if (sides.length === 1) {
       openAt.push(faceOf(sides[0]));
       return;
     }
-    const join = (one: number, other: number) => { parents[rootIn(parents, faceOf(one))] = rootIn(parents, faceOf(other)); };
+    const join = (one: number, other: number) => {
+      if (!doubtful?.(one, other)) parents[rootIn(parents, faceOf(one))] = rootIn(parents, faceOf(other));
+    };
     const start = ids[sides[0]];
     const there = sides.filter((side) => ids[side] === start), back = sides.filter((side) => ids[side] !== start);
     if (sides.length > MAX_PAIRED) {
@@ -124,6 +129,18 @@ export function facesOfPaintedBodies(own: ArrayLike<number>, colours: ArrayLike<
     const parents = parent.slice();
     const torn = new Uint8Array(faceCount);
     const tornAt: number[] = [];
+    // Two bodies that lie on each other with sides in one colour: these two close at the edge too, though each has a side of
+    // another colour nearer, that of its own body. Such a pair is of one body only where that hangs together elsewhere.
+    const inDoubt: number[] = [];
+    const nearer = (one: number, other: number) => {
+      const angle = turnThrough(own, one, other) - 1e-5;
+      return sides.some((side) => ids[side] !== ids[one] && colours[faceOf(side)] !== colours[faceOf(one)] && turnThrough(own, one, side) < angle);
+    };
+    const doubtful = (one: number, other: number) => {
+      if (rootIn(parents, faceOf(one)) === rootIn(parents, faceOf(other)) || !(nearer(one, other) || nearer(other, one))) return false;
+      inDoubt.push(faceOf(one), faceOf(other));
+      return true;
+    };
     for (const last of crowded) {
       if (before[last] < 0) {
         torn[faceOf(last)] = 1;
@@ -135,9 +152,12 @@ export function facesOfPaintedBodies(own: ArrayLike<number>, colours: ArrayLike<
       sides.sort((a, b) => colours[faceOf(a)] - colours[faceOf(b)]);
       for (let from = 0, to = 1; to <= sides.length; to += 1) {
         if (to < sides.length && colours[faceOf(sides[to])] === colours[faceOf(sides[from])]) continue;
-        joinSides(parents, sides.slice(from, to), tornAt);
+        joinSides(parents, sides.slice(from, to), tornAt, to - from < sides.length && sides.length <= MAX_PAIRED ? doubtful : undefined);
         from = to;
       }
+    }
+    for (let at = 0; at < inDoubt.length; at += 2) {
+      if (rootIn(parents, inDoubt[at]) !== rootIn(parents, inDoubt[at + 1])) tornAt.push(inDoubt[at], inDoubt[at + 1]);
     }
     for (const face of tornAt) torn[face] = 1;
     for (const one of borders) torn[faceOf(one)] = torn[faceOf(before[one])] = 1;

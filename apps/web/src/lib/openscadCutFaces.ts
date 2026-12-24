@@ -44,10 +44,14 @@ const next = (side: number) => (side % 3 === 2 ? side - 2 : side + 1);
 
 /** How far the face of side `other` is turned from that of `side` about the edge they share, through the material behind `side`. `own`: the corners, three per face. */
 export function turnThrough(own: ArrayLike<number>, side: number, other: number) {
-  const [ox, oy, oz] = [own[side * 3], own[side * 3 + 1], own[side * 3 + 2]];
-  const [ex, ey, ez, ax, ay, az, bx, by, bz] = [next(side), next(next(side)), next(next(other))].flatMap((corner) => [own[corner * 3] - ox, own[corner * 3 + 1] - oy, own[corner * 3 + 2] - oz]);
-  const [nx, ny, nz] = [ey * az - ez * ay, ez * ax - ex * az, ex * ay - ey * ax];
-  const [mx, my, mz] = [ey * bz - ez * by, ez * bx - ex * bz, ex * by - ey * bx];
+  // Without lists: asked for millions of times where many bodies touch.
+  const to = next(side) * 3, third = next(next(side)) * 3, far = next(next(other)) * 3;
+  const ox = own[side * 3], oy = own[side * 3 + 1], oz = own[side * 3 + 2];
+  const ex = own[to] - ox, ey = own[to + 1] - oy, ez = own[to + 2] - oz;
+  const ax = own[third] - ox, ay = own[third + 1] - oy, az = own[third + 2] - oz;
+  const bx = own[far] - ox, by = own[far + 1] - oy, bz = own[far + 2] - oz;
+  const nx = ey * az - ez * ay, ny = ez * ax - ex * az, nz = ex * ay - ey * ax;
+  const mx = ey * bz - ez * by, my = ez * bx - ex * bz, mz = ex * by - ey * bx;
   const angle = Math.atan2(-(nx * bx + ny * by + nz * bz) * Math.hypot(ex, ey, ez), nx * mx + ny * my + nz * mz);
   // A face lying on this one is that of the body on the other side: all the way round.
   return angle > 1e-6 ? angle : angle + 2 * Math.PI;

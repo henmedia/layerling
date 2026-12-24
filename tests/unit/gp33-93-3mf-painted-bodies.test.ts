@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { editorHistoryEntry } from "@/lib/editorHistory";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
 import { importModelFiles } from "@/lib/modelImport";
-import { PAINTED_OBJECT_MAX_TRIANGLES, paintColouredBodies } from "@/lib/paintedColourBodies";
+import { facesOfPaintedBodies, PAINTED_OBJECT_MAX_TRIANGLES, paintColouredBodies } from "@/lib/paintedColourBodies";
 import { clearPaintedMeshCache, paintedWorldMesh } from "@/lib/paintMesh";
 import { exportMeshesTo3mf } from "@/lib/threemfExport";
 import { importedShapeFrom3mf, importedShapesFrom3mf } from "@/lib/threemfImport";
@@ -201,6 +201,48 @@ describe("3MF: a closed body in several colours is one painted body", () => {
       const whole = looks([[closed, torn]]).filter((body) => body.paint.length);
       expect(whole).toEqual([{ color: RED, paint: [BLUE], areas: { [RED]: 500, [BLUE]: 100 }, volume: 1000, open: 0 }]);
     }
+  });
+
+  it("painted bodies that lie on each other with sides of one colour keep them", () => {
+    const below = (colour: string) => box([0, 0, 0], 10, [colour, RED, colour, colour, colour, colour]);
+    const above = (colour: string, x = 0) => box([x, 0, 10], 10, [RED, colour, colour, colour, colour, colour]);
+    expect(looks([[below(BLUE), above(BLUE)]])).toEqual([{ color: BLUE, paint: [RED], areas: { [BLUE]: 1000, [RED]: 200 }, volume: 2000, open: 0 }]);
+    expect(looks([[below(BLUE), above(GREEN)]])).toEqual([{ color: BLUE, paint: [RED, GREEN], areas: { [BLUE]: 500, [GREEN]: 500, [RED]: 200 }, volume: 2000, open: 0 }]);
+    // Four in a square, red where they meet: at the edge in the middle eight red sides meet.
+    const four = [box([0, 0, 0], 10, [BLUE, BLUE, BLUE, RED, BLUE, RED]), box([10, 0, 0], 10, [GREEN, GREEN, GREEN, RED, RED, GREEN]), box([0, 10, 0], 10, [GREEN, GREEN, RED, GREEN, GREEN, RED]), box([10, 10, 0], 10, [BLUE, BLUE, RED, BLUE, RED, BLUE])];
+    expect(looks([four])).toEqual([{ color: BLUE, paint: [RED, GREEN], areas: { [BLUE]: 800, [GREEN]: 800, [RED]: 800 }, volume: 4000, open: 0 }]);
+    // A body in the colour of the side it lies on stays one of its own.
+    expect(looks([[below(BLUE), box([0, 0, 10], 10, RED)]])).toEqual([{ color: BLUE, paint: [RED], areas: { [BLUE]: 500, [RED]: 100 }, volume: 1000, open: 0 }, plain(RED, 1000)]);
+  });
+
+  it("in any stack of boxes that touch, the painted ones stay whole and those in one colour their own", () => {
+    let seed = 7;
+    const random = () => ((seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff) >>> 8) / 0x7fffff;
+    const wrong: string[] = [];
+    for (let run = 0; run < 3000; run += 1) {
+      const boxes: { at: Point; sides: number[] }[] = [];
+      for (let place = 0; place < 8; place += 1) {
+        if (random() < 0.4) continue;
+        const own = Math.floor(random() * 3), one = random() < 0.4;
+        boxes.push({ at: [place & 1, (place >> 1) & 1, place >> 2], sides: Array.from({ length: 6 }, () => (one || random() < 0.6 ? own : Math.floor(random() * 3))) });
+      }
+      const found = facesOfPaintedBodies(boxes.flatMap(({ at }) => box(at, 1, RED).corners), boxes.flatMap(({ sides }) => sides.flatMap((colour) => [colour, colour])));
+      const right = boxes.every(({ sides }, index) => Array.from({ length: 12 }, (_, face) => Boolean(found?.[index * 12 + face])).every((painted) => painted === new Set(sides).size > 1));
+      if (!right) wrong.push(boxes.map(({ at, sides }) => `${at.join("")}:${sides.join("")}`).join(" "));
+    }
+    expect(wrong).toEqual([]);
+  });
+
+  it("painted bodies that meet along the rim of sides in one colour, with room between them or one reaching into the other", () => {
+    const rim: Point[] = [[0, 0, 10], [10, 0, 10], [10, 10, 10], [0, 10, 10]];
+    const cap = (z: number, down: boolean): Part => ({ corners: rim.flatMap((point, at) => (down ? [rim[(at + 1) % 4], point] : [point, rim[(at + 1) % 4]]).concat([[5, 5, z]]).flat()), colours: Array(4).fill(RED) });
+    const both = (part: Part, more: Part): Part => ({ corners: [...part.corners, ...more.corners], colours: [...part.colours, ...more.colours] });
+    const bodies = (top: number, bottom: number) => [both(without(box([0, 0, 0], 10, BLUE), 2, 3), cap(top, false)), both(without(box([0, 0, 10], 10, GREEN), 0, 1), cap(bottom, true))];
+    const seen = (top: number, bottom: number) => looks([bodies(top, bottom)]).map((body) => [body.color, body.paint.sort(), body.volume, body.open]);
+    expect(seen(11, 13)).toEqual([[BLUE, [GREEN, RED], 1933.33, 0]]);
+    expect(seen(12, 12)).toEqual([[BLUE, [GREEN, RED], 2000, 0]]);
+    // Reaching into each other they are, triangle for triangle, a painted box with a red body in it.
+    expect(seen(13, 11)).toEqual([[BLUE, [GREEN], 2000, 0], [RED, [], 66.67, 0]]);
   });
 
   it("a body in one colour that lies in a painted one along an edge stays a body", () => {
