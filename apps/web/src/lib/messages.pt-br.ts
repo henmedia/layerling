@@ -1621,6 +1621,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "shell.errorTooThick": "As paredes não podem ser tão grossas neste sólido. Escolha uma parede mais fina.",
   "shell.errorRoundedEdges": "Esta caixa tem as arestas de cima e de baixo arredondadas, e a parede precisa ser bem mais fina que esse arredondamento. Escolha uma parede mais fina, ou zere o arredondamento das arestas de cima e de baixo antes de vazar. Se ainda falhar, \"Relatar erro\" no rodapé salva o projeto para um relato.",
   "shell.errorCannotHollow": "Este sólido não pode ser vazado, nem com uma parede muito fina. Provavelmente o contorno dele não está limpo o bastante para o núcleo CAD; um recorte que encosta na borda externa, como uma porta cortada até a borda de baixo de uma forma importada, pode causar isso.",
+  "shell.errorHalvesHollow": "As metades deste ovo já são ocas. Para deixar a parede mais grossa ou mais fina, feche esta ferramenta e ajuste “{field}” nas configurações do ovo.",
   "shell.errorHollowGrid": "O núcleo CAD não consegue esvaziar este corpo. Como malha ele só recebe paredes simples para dentro, com arestas internas arredondadas. Desative primeiro: {settings}",
   "shell.errorNoFlatTop": "Este sólido não tem uma face superior plana para deixar aberta. Esferas e formas livres não podem ser vazadas assim.",
   "shell.errorNoFlatBottom": "Este sólido não tem uma face inferior plana para deixar aberta.",

@@ -1583,6 +1583,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "shell.errorTooThick": "此实体的壁不能这么厚。请选择更薄的壁。",
   "shell.errorRoundedEdges": "此长方体的上下边带圆角，壁必须明显薄于该圆角。请选择更薄的壁，或先把上下边的圆角设为 0 再抽壳。若仍失败，可用页脚的“错误报告”保存设计以便反馈。",
   "shell.errorCannotHollow": "此实体无法抽壳，即使壁很薄也不行。它的轮廓对 CAD 内核来说可能不够干净；与外缘相连的挖空，例如一直切到导入形状底边的开口，也可能导致此问题。",
+  "shell.errorHalvesHollow": "这个蛋形的两半已经是空心的。若要让壁更厚或更薄，请关闭此工具，然后在蛋形的设置中调整“{field}”。",
   "shell.errorHollowGrid": "CAD 内核无法抽空这个实体。作为网格，它只能得到向内的普通壁，内侧边缘为圆角。请先关闭：{settings}",
   "shell.errorNoFlatTop": "此实体没有可敞开的平顶面。球体和自由形状无法用这种方式抽壳。",
   "shell.errorNoFlatBottom": "此实体没有可敞开的平底面。",

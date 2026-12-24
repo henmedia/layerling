@@ -1615,6 +1615,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "shell.errorTooThick": "Dinding tidak boleh setebal ini untuk badan ini. Pilih dinding yang lebih nipis.",
   "shell.errorRoundedEdges": "Kotak ini mempunyai tepi atas dan bawah yang membulat, dan dinding perlu jauh lebih nipis daripada pembulatan tersebut. Pilih dinding yang lebih nipis, atau tetapkan pembulatan tepi atas dan bawah kepada 0 sebelum mengosongkannya. Jika masih gagal, gunakan «Lapor pepijat» di bahagian bawah untuk menyimpan reka bentuk bagi laporan.",
   "shell.errorCannotHollow": "Badan ini tidak dapat dikosongkan, walaupun dengan dinding yang sangat nipis. Garis bentuknya mungkin tidak cukup kemas untuk enjin CAD; potongan yang menyentuh tepi luar, seperti bukaan pintu hingga ke tepi bawah bentuk yang diimport, boleh menyebabkan masalah ini.",
+  "shell.errorHalvesHollow": "Belahan telur ini sudah berongga. Untuk menebalkan atau menipiskan dindingnya, tutup alat ini dan tetapkan “{field}” dalam tetapan telur.",
   "shell.errorHollowGrid": "Kernel CAD tidak dapat mengorek badan ini. Sebagai jejaring ia hanya mendapat dinding biasa ke dalam, dengan tepi dalam yang dibundarkan. Matikan dahulu: {settings}",
   "shell.errorNoFlatTop": "Badan ini tidak mempunyai permukaan atas rata untuk dibiarkan terbuka. Sfera dan bentuk bebas tidak boleh dikosongkan dengan cara ini.",
   "shell.errorNoFlatBottom": "Badan ini tidak mempunyai permukaan bawah rata untuk dibiarkan terbuka.",

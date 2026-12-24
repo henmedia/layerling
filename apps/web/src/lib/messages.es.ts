@@ -1707,6 +1707,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "shell.errorTooThick": "Las paredes no pueden ser tan gruesas en este cuerpo. Elige una pared más fina.",
   "shell.errorRoundedEdges": "Esta caja tiene redondeadas las aristas superiores e inferiores, y la pared tiene que ser bastante más fina que ese redondeo. Elige una pared más fina o pon a 0 el redondeo de las aristas superiores e inferiores antes de vaciarla. Si aun así falla, «Informe de error», en el pie de página, guarda el diseño para que puedas enviar un informe.",
   "shell.errorCannotHollow": "Este cuerpo no se puede vaciar, ni siquiera con una pared muy fina. Probablemente su contorno no está lo bastante limpio para el núcleo CAD; puede deberse a un orificio que llega hasta el borde exterior, como una puerta recortada hasta la arista inferior de una forma importada.",
+  "shell.errorHalvesHollow": "Las mitades de este huevo ya son huecas. Para que su pared sea más gruesa o más fina, cierra esta herramienta y ajusta «{field}» en los ajustes del huevo.",
   "shell.errorHollowGrid": "El núcleo CAD no puede vaciar este cuerpo. Como malla solo recibe paredes simples hacia dentro, con aristas interiores redondeadas. Desactiva primero: {settings}",
   "shell.errorNoFlatTop": "Este cuerpo no tiene arriba ninguna cara plana que se pueda dejar abierta. Las esferas y las formas libres no se pueden vaciar de esta manera.",
   "shell.errorNoFlatBottom": "Este cuerpo no tiene abajo ninguna cara plana que se pueda dejar abierta.",

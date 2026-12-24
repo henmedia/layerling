@@ -1615,6 +1615,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "shell.errorTooThick": "Veggene kan ikke være så tykke for dette legemet. Velg en tynnere vegg.",
   "shell.errorRoundedEdges": "Denne boksen har avrundede topp- og bunnkanter, og veggen må være tydelig tynnere enn denne avrundingen. Velg en tynnere vegg, eller sett avrundingen av topp- og bunnkantene til 0 før du huler den ut. Hvis det fortsatt mislykkes, kan du bruke «Feilrapport» i bunnteksten for å lagre designet til en rapport.",
   "shell.errorCannotHollow": "Dette legemet kan ikke hules ut, ikke engang med en svært tynn vegg. Omrisset er sannsynligvis ikke rent nok for CAD-kjernen; en utskjæring som berører ytterkanten, som en dør skåret helt ned til bunnkanten av en importert form, kan forårsake dette.",
+  "shell.errorHalvesHollow": "Halvdelene av dette egget er allerede hule. Lukk verktøyet og still inn «{field}» i eggets innstillinger for å gjøre veggen tykkere eller tynnere.",
   "shell.errorHollowGrid": "CAD-kjernen kan ikke hule ut dette legemet. Som nett får det bare vanlige vegger innover, med avrundede innvendige kanter. Slå først av: {settings}",
   "shell.errorNoFlatTop": "Dette legemet har ingen flat toppflate å la stå åpen. Kuler og frie former kan ikke hules ut på denne måten.",
   "shell.errorNoFlatBottom": "Dette legemet har ingen flat bunnflate å la stå åpen.",

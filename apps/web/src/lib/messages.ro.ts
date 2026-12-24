@@ -1643,6 +1643,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shell.errorTooThick": "Pereții nu pot fi atât de groși pentru acest corp. Alege un perete mai subțire.",
   "shell.errorRoundedEdges": "Această cutie are muchiile de sus și de jos rotunjite, iar peretele trebuie să fie clar mai subțire decât rotunjirea. Alege un perete mai subțire sau setează rotunjirea muchiilor de sus și de jos la 0 înainte de a scobi. Dacă tot nu merge, „Raport de eroare” din subsol salvează proiectul pentru un raport.",
   "shell.errorCannotHollow": "Acest corp nu poate fi scobit, nici măcar cu un perete foarte subțire. Conturul lui probabil nu este destul de curat pentru nucleul CAD; o decupare care atinge muchia exterioară, cum ar fi o ușă tăiată până la muchia de jos a unei forme importate, poate cauza asta.",
+  "shell.errorHalvesHollow": "Jumătățile acestui ou sunt deja goale. Pentru un perete mai gros sau mai subțire, închide această unealtă și reglează „{field}” în setările oului.",
   "shell.errorHollowGrid": "Nucleul CAD nu poate goli acest corp. Ca plasă primește doar pereți simpli spre interior, cu muchii interioare rotunjite. Dezactivează mai întâi: {settings}",
   "shell.errorNoFlatTop": "Acest corp nu are o față de sus plană pe care s-o lase deschisă. Sferele și formele libere nu pot fi scobite așa.",
   "shell.errorNoFlatBottom": "Acest corp nu are o față de jos plană pe care s-o lase deschisă.",

@@ -8752,6 +8752,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "sketch.starInner": "Notranja velikost zvezde",
   "footer.trademark": "Tinkercad je blagovna znamka podjetja Autodesk, Inc. layerling je neodvisen projekt in ni povezan z Autodeskom, ga ne podpira in ga ne sponzorira.",
   "shell.errorCannotHollow": "Tega telesa ni mogoče izdolbiti, niti z zelo tanko steno. Njegov obris verjetno ni dovolj čist za CAD-jedro; vzrok je lahko izrez, ki se dotika zunanjega roba, na primer vrata, izrezana do spodnjega roba uvožene oblike.",
+  "shell.errorHalvesHollow": "Polovici tega jajca sta že votli. Če želiš debelejšo ali tanjšo steno, zapri to orodje in v nastavitvah jajca nastavi »{field}«.",
   "shell.errorHollowGrid": "Jedro CAD tega telesa ne more izdolbsti. Kot mreža dobi samo navadne stene navznoter z zaobljenimi notranjimi robovi. Najprej izklopi: {settings}",
   "status.sketchLinesCurved": "Ukrivljenih črt: {count}",
   "status.sketchLinesCurved.one": "Ukrivljena {count} črta",

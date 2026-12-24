@@ -1697,6 +1697,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "shell.errorTooThick": "Lo spessore delle pareti è eccessivo per questo corpo. Scegli uno spessore inferiore.",
   "shell.errorRoundedEdges": "Questa scatola ha i bordi superiore e inferiore arrotondati e la parete deve essere nettamente più sottile di tale arrotondamento. Scegli una parete più sottile oppure imposta a 0 l'arrotondamento dei bordi superiore e inferiore prima di svuotarla. Se il problema persiste, usa «Segnala un bug» nel piè di pagina per salvare il progetto per la segnalazione.",
   "shell.errorCannotHollow": "Non è possibile svuotare questo corpo, nemmeno con pareti molto sottili. Il contorno probabilmente non è abbastanza pulito per il motore CAD; può causare questo problema un'apertura che raggiunge il bordo esterno, ad esempio una porta ricavata in una forma importata fino al bordo inferiore.",
+  "shell.errorHalvesHollow": "Le metà di questo uovo sono già cave. Per rendere la parete più spessa o più sottile, chiudi questo strumento e regola «{field}» nelle impostazioni dell'uovo.",
   "shell.errorHollowGrid": "Il kernel CAD non può svuotare questo corpo. Come mesh riceve solo pareti semplici verso l’interno, con spigoli interni arrotondati. Disattiva prima: {settings}",
   "shell.errorNoFlatTop": "Questo corpo non ha una faccia superiore piana da lasciare aperta. Sfere e forme libere non possono essere svuotate in questo modo.",
   "shell.errorNoFlatBottom": "Questo corpo non ha una faccia inferiore piana da lasciare aperta.",

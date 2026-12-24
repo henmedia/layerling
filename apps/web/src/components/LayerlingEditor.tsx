@@ -202,6 +202,7 @@ import { RAILS_NEED_SIDE_MESSAGE, SHELL_RAIL_KINDS, clampShellRailSize, shellRai
 import { DEFAULT_SHELL_SHELF_HEIGHT, DEFAULT_SHELL_SHELF_SPACING, clampShellShelfCount, clampShellShelfHeight, clampShellShelfSpacing, clampShellShelfWidth, shellShelfEntry } from "@/lib/shellShelfLimits";
 import { loftShellCavity } from "@/lib/loftShellCavity";
 import { CANNOT_HOLLOW_MESSAGE, TOO_THICK_MESSAGE, MAX_SHELL_OUTWARD_WALL, SHELL_SIDES, shellInwardThickness, shellMaxThickness, shellOpeningsFor, shellOpenSides } from "@/lib/shellLimits";
+import { hollowedAlreadyRefusal } from "@/lib/hollowRoom";
 import { createLatestJobRunner, shellPreviewKey } from "@/lib/shellPreview";
 import { arrayCirclePivot, arrayFitGap, arrayFitShift, arrayFollowingPivot, arrayGridSize, arrayGroupsCopies, arrayLayerLifts, arrayPatched, arrayRings, arrayWithFit, arrayWithGap, arrayWithRingRadius, ringStepDegrees, clampArrayCount, gapStep, gridOffsets, moveAlongRadius, rotateAroundVertical, rowOffset, singleAxisSpacing, type ArraySettings } from "@/lib/shapeArray";
 import { keepDismissedOverhangs, overhangIdsToMoveBack, printerPresetById, shapeBedFootprint, type BedOverhang } from "@/lib/printBed";
@@ -12544,6 +12545,9 @@ export function LayerlingEditor({
   const shellShape = useCallback(async (...args: Parameters<typeof shellShapeExact>): Promise<WorkplaneShape> => {
     const [shape, thickness, openings, edges = "round", watched = shape, offset, extras = {}] = args;
     if (offset || bodyLocked(shape) || isNonSolidShape(shape) || !offersMeshHollow(shape)) return shellShapeExact(...args);
+    // The halves of an egg have walls already: the kernel looked for minutes for room inside them.
+    const hollowAlready = extras.outward ? null : hollowedAlreadyRefusal(shape, thickness, openings);
+    if (hollowAlready) throw new Error(hollowAlready);
     // Taken before the kernel tries: it may be at it for a minute.
     const standing = hollowTargetStanding(watched);
     try {

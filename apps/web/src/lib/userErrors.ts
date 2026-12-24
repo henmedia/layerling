@@ -258,6 +258,7 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /as a mesh it only gets plain walls inward/i, key: "shell.errorHollowGrid", values: (m) => ({ settings: hollowGridSettings(m.input ?? "") }) },
   { pattern: /The walls cannot be this thick for this body|Choose a thinner wall/i, key: "shell.errorTooThick" },
   { pattern: /This body cannot be hollowed with any wall thickness/i, key: "shell.errorCannotHollow" },
+  { pattern: /The halves of this egg are hollow already/i, key: "shell.errorHalvesHollow", values: () => ({ field: t("prop.bentTubeWall") }) },
   { pattern: /The wall cannot be built outward on this body/i, key: "shell.errorOutward" },
   { pattern: /The finger scoops could not be built on this body/i, key: "shell.errorScoopsFailed" },
   { pattern: /Drawer rails need a body hollowed with one side open/i, key: "shell.errorRailsNeedSide" },

@@ -159,6 +159,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "workspace.classicLook": "Klasický vzhled",
   "workspace.classicLookHint": "Bílý podklad, světle modrá mřížka s tmavší čárou po centimetru, černé hrany a osvětlení shora s jemnými stíny. Všechna nastavení lze později změnit.",
   "shell.errorCannotHollow": "Toto těleso nelze vytvořit jako duté ani s velmi tenkou stěnou. Jeho obrys pravděpodobně není pro CAD jádro dostatečně čistý. Příčinou může být výřez dotýkající se vnějšího okraje, například dveřní otvor sahající ke spodní hraně importovaného tělesa.",
+  "shell.errorHalvesHollow": "Poloviny tohoto vejce už jsou duté. Chcete-li jejich stěnu zesílit nebo ztenčit, zavřete tento nástroj a v nastavení vejce změňte „{field}“.",
   "shell.errorHollowGrid": "Jádro CAD toto těleso vydlabat neumí. Jako síť dostane jen obyčejné stěny dovnitř se zaoblenými vnitřními hranami. Nejprve vypněte: {settings}",
   "shortcuts.transparent": "Zprůhlednit výběr nebo jej znovu zobrazit neprůhledně",
   "shortcuts.sketchZoom": "Přiblížit nebo oddálit náčrt",

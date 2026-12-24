@@ -2565,6 +2565,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "shell.cancel": "Annullér udhuling",
   "shell.errorTooThick": "Væggene kan ikke være så tykke for denne form. Vælg en tyndere væg.",
   "shell.errorCannotHollow": "Denne form kan ikke udhules, ikke engang med en meget tynd væg. Dens omrids er sandsynligvis ikke rent nok til CAD-kernen; en udskæring der rører yderkanten, som f.eks. en dør der er skåret ned til bundkanten af en importeret form, kan forårsage dette.",
+  "shell.errorHalvesHollow": "Halvdelene af dette æg er allerede hule. Luk værktøjet, og indstil “{field}” i æggets indstillinger for at gøre væggen tykkere eller tyndere.",
   "shell.errorHollowGrid": "CAD-kernen kan ikke udhule dette legeme. Som trekantsnet får det kun almindelige vægge indad med afrundede indvendige kanter. Slå først dette fra: {settings}",
   "shell.errorNoFlatTop": "Denne form har ingen flad topflade at lade stå åben. Kugler og frie former kan ikke udhules på denne måde.",
   "shell.errorNoFlatBottom": "Denne form har ingen flad bundflade at lade stå åben.",

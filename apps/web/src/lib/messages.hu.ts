@@ -1621,6 +1621,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "shell.errorTooThick": "Ennél a testnél a falak nem lehetnek ilyen vastagok. Válassz vékonyabb falat.",
   "shell.errorRoundedEdges": "Ennek a doboznak le vannak kerekítve a felső és alsó élei, és a falnak jóval vékonyabbnak kell lennie ennél a lekerekítésnél. Válassz vékonyabb falat, vagy a kiüregelés előtt állítsd 0-ra a felső és alsó élek lekerekítését. Ha így sem sikerül, a lábléc „Hibajelentés” pontja elmenti a tervet a jelentéshez.",
   "shell.errorCannotHollow": "Ez a test nem üregelhető ki, még nagyon vékony fallal sem. A körvonala valószínűleg nem elég tiszta a CAD-kernelnek; ezt okozhatja egy külső élig érő kivágás, például egy importált alakzat aljáig levágott ajtónyílás.",
+  "shell.errorHalvesHollow": "Ennek a tojásnak a felei már üregesek. Ha vastagabb vagy vékonyabb falat szeretnél, zárd be ezt az eszközt, és állítsd be a tojás beállításainál ezt: „{field}”.",
   "shell.errorHollowGrid": "A CAD-mag nem tudja kiüríteni ezt a testet. Hálóként csak sima, befelé növő falakat kap, lekerekített belső élekkel. Előbb kapcsold ki: {settings}",
   "shell.errorNoFlatTop": "Ennek a testnek nincs sík felső lapja, amely nyitva maradhatna. A gömbök és a szabad formák így nem üregelhetők ki.",
   "shell.errorNoFlatBottom": "Ennek a testnek nincs sík alsó lapja, amely nyitva maradhatna.",

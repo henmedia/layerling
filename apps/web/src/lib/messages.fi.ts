@@ -1615,6 +1615,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "shell.errorTooThick": "Seinämät eivät voi olla näin paksut tälle kappaleelle. Valitse ohuempi seinämä.",
   "shell.errorRoundedEdges": "Tässä laatikossa on pyöristetyt ylä- ja alasärmät, ja seinämän on oltava selvästi tuota pyöristystä ohuempi. Valitse ohuempi seinämä tai aseta ylä- ja alasärmien pyöristys arvoon 0 ennen ontoksi tekemistä. Jos se epäonnistuu edelleen, alatunnisteen ”Vikailmoitus” tallentaa suunnitelman raportointia varten.",
   "shell.errorCannotHollow": "Tätä kappaletta ei voida kovertaa ontoksi edes hyvin ohuella seinämällä. Sen ääriviiva ei todennäköisesti ole riittävän puhdas CAD-ytimelle; tämän voi aiheuttaa ulkosärmään osuva aukko, kuten tuodun muodon alasärmään asti leikattu ovi.",
+  "shell.errorHalvesHollow": "Tämän munan puolikkaat ovat jo onttoja. Jos haluat paksumman tai ohuemman seinämän, sulje tämä työkalu ja säädä munan asetuksista ”{field}”.",
   "shell.errorHollowGrid": "CAD-ydin ei pysty kovertamaan tätä kappaletta. Verkkona se saa vain tavalliset sisäänpäin kasvavat seinämät, joiden sisäreunat ovat pyöristetyt. Poista ensin käytöstä: {settings}",
   "shell.errorNoFlatTop": "Tässä kappaleessa ei ole tasaista yläpintaa avattavaksi. Palloja ja vapaita muotoja ei voi kovertaa ontoksi tällä tavalla.",
   "shell.errorNoFlatBottom": "Tässä kappaleessa ei ole tasaista alapintaa avattavaksi.",

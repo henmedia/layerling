@@ -1633,6 +1633,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "shell.errorTooThick": "Ścianki tej bryły nie mogą być tak grube. Wybierz cieńszą ściankę.",
   "shell.errorRoundedEdges": "Ten prostopadłościan ma zaokrąglone górne i dolne krawędzie, a ścianka musi być wyraźnie cieńsza niż to zaokrąglenie. Wybierz cieńszą ściankę albo przed wydrążeniem ustaw zaokrąglenie górnych i dolnych krawędzi na 0. Jeśli nadal się nie uda, „Zgłoś błąd” w stopce zapisze projekt do zgłoszenia.",
   "shell.errorCannotHollow": "Tej bryły nie da się wydrążyć, nawet z bardzo cienką ścianką. Jej kontur prawdopodobnie nie jest dość czysty dla jądra CAD. Może to powodować wycięcie dotykające zewnętrznej krawędzi, np. drzwi wycięte aż do dolnej krawędzi zaimportowanego kształtu.",
+  "shell.errorHalvesHollow": "Połówki tego jajka są już puste w środku. Aby pogrubić lub zmniejszyć ich ściankę, zamknij to narzędzie i ustaw „{field}” w ustawieniach jajka.",
   "shell.errorHollowGrid": "Jądro CAD nie może wydrążyć tej bryły. Jako siatka dostaje tylko zwykłe ścianki do wewnątrz, z zaokrąglonymi krawędziami wewnętrznymi. Najpierw wyłącz: {settings}",
   "shell.errorNoFlatTop": "Ta bryła nie ma płaskiej górnej ściany, którą można zostawić otwartą. Kul i dowolnych kształtów nie da się wydrążyć w ten sposób.",
   "shell.errorNoFlatBottom": "Ta bryła nie ma płaskiej dolnej ściany, którą można zostawić otwartą.",

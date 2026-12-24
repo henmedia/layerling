@@ -33,4 +33,10 @@ describe("Hollow: meshes the CAD kernel cannot hollow", () => {
     expect(body).toContain("if (!offset && !outward && offersMeshHollow(shape) && (refused || meshHollowRoute(shape)");
     expect(source).toContain("kernelRefusalsRef.current.add(shape, thickness, openings)");
   });
+
+  it("are not asked of the kernel where the halves of an egg have no room for walls (gp33-94)", () => {
+    const way = source.slice(source.indexOf("const shellShape = "), source.indexOf("const shellShape = ") + 3500);
+    expect(way.indexOf("hollowedAlreadyRefusal(shape, thickness, openings)")).toBeGreaterThan(0);
+    expect(way.indexOf("hollowedAlreadyRefusal(shape, thickness, openings)")).toBeLessThan(way.indexOf("await shellShapeExact(...args)"));
+  });
 });

@@ -1,0 +1,102 @@
+import * as THREE from "three";
+import { MeshBVH } from "three-mesh-bvh";
+import { eggHasHalves, isParametricEgg } from "@/lib/eggPlan";
+import { meshForShape } from "@/lib/editorMeshCore";
+import { HALVES_HOLLOW_MESSAGE, shellOpenSides } from "@/lib/shellLimits";
+import type { ShellOpenings, ShellSide, WorkplaneShape } from "@/types/layerling";
+
+/**
+ * Whether walls fit into a body that is a shell already. An egg in halves has walls of its own, and the CAD kernel looked
+ * for a cavity in them for half a minute to four minutes before it refused. That no point of the body lies deeper than
+ * the wall is known within about a second.
+ */
+
+const SIDES: Record<ShellSide, readonly [0 | 1 | 2, 1 | -1]> = { top: [1, 1], bottom: [1, -1], front: [2, 1], back: [2, -1], right: [0, 1], left: [0, -1] };
+/** As the kernel and the grid take a sloped face for an open side: up to 60 degrees. */
+const SLANTED_MIN_COSINE = 0.5;
+/** Half the thickness in mm a cavity has to have to be called room: under 0.2 mm it is thinner than half a line of a usual nozzle. */
+const LEAST_ROOM = 0.1;
+const MAX_CELLS = 200_000;
+
+/**
+ * Whether some point of the body lies deeper than `wall` under every side that stays closed. Cells of space are halved
+ * until each is either too near to the surface as a whole or has such a point in its middle. In doubt the answer is yes:
+ * every face that could be meant by an open side counts as open.
+ */
+export function hasRoomForWalls(shape: WorkplaneShape, wall: number, openings: ShellOpenings | undefined): boolean {
+  const { vertices, faces } = meshForShape(shape);
+  if (faces.length < 4 || !(wall > 0)) return true;
+  const least = wall + LEAST_ROOM;
+  const box = new THREE.Box3();
+  const point = new THREE.Vector3();
+  const position = new Float32Array(vertices.length * 3);
+  vertices.forEach((vertex, i) => {
+    position.set(vertex, i * 3);
+    box.expandByPoint(point.set(...vertex));
+  });
+  const size = box.getSize(new THREE.Vector3());
+  const open = shellOpenSides(openings).map((side) => {
+    const [axis, sign] = SIDES[side];
+    return { axis, sign, edge: (sign > 0 ? box.max : box.min).getComponent(axis) * sign - Math.max(1e-3, size.getComponent(axis) * 1e-3) };
+  });
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+  const staysClosed = (face: readonly number[]) => {
+    if (!open.length) return true;
+    const normal = b.set(...vertices[face[1]]).sub(a.set(...vertices[face[0]])).cross(c.set(...vertices[face[2]]).sub(a)).normalize();
+    return !open.some(({ axis, sign, edge }) => normal.getComponent(axis) * sign >= SLANTED_MIN_COSINE && face.some((v) => vertices[v][axis] * sign >= edge));
+  };
+  const bvhOf = (kept: readonly (readonly number[])[]) => {
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.BufferAttribute(position, 3));
+    geometry.setIndex(kept.flat());
+    return new MeshBVH(geometry);
+  };
+  const closed = open.length ? faces.filter(staysClosed) : faces;
+  if (!closed.length) return true;
+  const whole = bvhOf(faces);
+  const walls = closed.length === faces.length ? whole : bvhOf(closed);
+  const ray = new THREE.Ray();
+  // A little off any straight direction, so the ray runs along no face and hits no edge exactly.
+  ray.direction.set(0.0137, 1, 0.0271).normalize();
+  const inside = (p: THREE.Vector3) => {
+    ray.origin.copy(p);
+    const at = whole.raycast(ray, THREE.DoubleSide).map((hit) => hit.distance).sort((p1, p2) => p1 - p2);
+    return at.filter((d, n) => n === 0 || d - at[n - 1] > 1e-6).length % 2 === 1;
+  };
+  const hit = { point: new THREE.Vector3(), distance: 0, faceIndex: 0 };
+  const middle = box.getCenter(new THREE.Vector3());
+  // Size by size, so room that is there is found before a doubtful corner elsewhere is taken apart.
+  let cells: number[] = [middle.x, middle.y, middle.z];
+  let looked = 0;
+  for (let h = Math.max(size.x, size.y, size.z) / 2; cells.length; h /= 2) {
+    const reach = h * Math.sqrt(3), q = h / 2;
+    looked += cells.length / 3;
+    // As near to the wall as this counts as room, and so does what would take too long to tell.
+    if (reach < wall * 0.005 || looked > MAX_CELLS) return true;
+    const next: number[] = [];
+    for (let i = 0; i < cells.length; i += 3) {
+      const x = cells[i], y = cells[i + 1], z = cells[i + 2];
+      point.set(x, y, z);
+      // No point of the cell is further from the closed sides than its middle and the way there. How near they are below
+      // that, or how far beyond the wall, makes no difference: the search may stop there.
+      const depth = walls.closestPointToPoint(point, hit, Math.max(0, least - reach), least + reach)?.distance ?? Infinity;
+      if (depth + reach <= least) continue;
+      const surface = whole === walls ? depth : whole.closestPointToPoint(point, hit, 0, reach)?.distance ?? Infinity;
+      const clear = surface > reach;
+      if (clear || depth > least) {
+        if (inside(point)) {
+          if (depth > least) return true;
+        } else if (clear) continue;
+      }
+      for (const dx of [-q, q]) for (const dy of [-q, q]) for (const dz of [-q, q]) next.push(x + dx, y + dy, z + dz);
+    }
+    cells = next;
+  }
+  return false;
+}
+
+/** The refusal for a body whose own walls leave no room for a hollowing inward; null where it is to be tried. */
+export function hollowedAlreadyRefusal(shape: WorkplaneShape, wall: number, openings: ShellOpenings | undefined): string | null {
+  if (!isParametricEgg(shape) || !eggHasHalves(shape)) return null;
+  return hasRoomForWalls(shape, wall, openings) ? null : HALVES_HOLLOW_MESSAGE;
+}

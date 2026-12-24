@@ -1699,6 +1699,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "shell.errorTooThick": "Väggarna kan inte vara så här tjocka för den här kroppen. Välj en tunnare vägg.",
   "shell.errorRoundedEdges": "Den här lådan har avrundade över- och underkanter, och väggen måste vara tydligt tunnare än den avrundningen. Välj en tunnare vägg, eller sätt avrundningen av över- och underkanterna till 0 innan du gröper ur den. Om det ändå misslyckas sparar ”Felrapport” i sidfoten designen för en rapport.",
   "shell.errorCannotHollow": "Den här kroppen kan inte gröpas ur, inte ens med en mycket tunn vägg. Dess kontur är troligen inte tillräckligt ren för CAD-kärnan; en utskärning som nuddar ytterkanten, till exempel en dörr skuren ända ner till underkanten på en importerad form, kan orsaka detta.",
+  "shell.errorHalvesHollow": "Halvorna av det här ägget är redan ihåliga. Stäng verktyget och ställ in ”{field}” i äggets inställningar för att göra väggen tjockare eller tunnare.",
   "shell.errorHollowGrid": "CAD-kärnan kan inte urholka den här kroppen. Som nät får den bara vanliga väggar inåt, med rundade innerkanter. Stäng först av: {settings}",
   "shell.errorNoFlatTop": "Den här kroppen har ingen plan ovansida att lämna öppen. Sfärer och fria former kan inte gröpas ur på det här sättet.",
   "shell.errorNoFlatBottom": "Den här kroppen har ingen plan undersida att lämna öppen.",
