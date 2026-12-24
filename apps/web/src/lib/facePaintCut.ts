@@ -337,6 +337,49 @@ class FlatTriangle {
   }
 }
 
+/** Outlines in a plane, sorted into rows by height: says which of them a point lies in, without going over all of them. */
+class FlatOutlines {
+  private readonly rows: { x: number; y: number; toX: number; toY: number; owner: number }[][];
+  private readonly from: number;
+  private readonly perRow: number;
+  constructor(outlines: readonly (readonly Point2[])[]) {
+    let sides = 0;
+    let from = Infinity;
+    let to = -Infinity;
+    for (const outline of outlines) {
+      sides += outline.length;
+      for (const [, y] of outline) {
+        from = Math.min(from, y);
+        to = Math.max(to, y);
+      }
+    }
+    this.rows = Array.from({ length: Math.max(1, Math.min(1024, Math.ceil(Math.sqrt(sides)))) }, () => []);
+    this.from = from;
+    this.perRow = this.rows.length / Math.max(to - from, 1e-9);
+  }
+  private row(y: number) {
+    return Math.max(0, Math.min(this.rows.length - 1, Math.floor((y - this.from) * this.perRow)));
+  }
+  add(outlines: readonly (readonly Point2[])[], owner: number) {
+    for (const outline of outlines) {
+      outline.forEach(([x, y], index) => {
+        const [toX, toY] = outline[(index + 1) % outline.length];
+        for (let row = this.row(Math.min(y, toY)); row <= this.row(Math.max(y, toY)); row += 1) this.rows[row].push({ x, y, toX, toY, owner });
+      });
+    }
+  }
+  /** The owner of the outlines the point lies in, or -1. */
+  at(px: number, py: number): number {
+    const inside = new Set<number>();
+    for (const { x, y, toX, toY, owner } of this.rows[this.row(py)]) {
+      if (y > py === toY > py || px >= x + ((py - y) / (toY - y)) * (toX - x)) continue;
+      if (!inside.delete(owner)) inside.add(owner);
+    }
+    for (const owner of inside) return owner;
+    return -1;
+  }
+}
+
 /** The pieces of a triangle by colour (null: none), as outlines turned the way it faces; or the one colour all of it has. */
 function piecesOf(runtime: ManifoldToplevel, flat: FlatTriangle, painted: ReadonlyMap<string, Point2[][]>): Piece[] {
   const made: Array<{ delete(): void }> = [];
@@ -358,43 +401,54 @@ function piecesOf(runtime: ManifoldToplevel, flat: FlatTriangle, painted: Readon
     });
     if (!rest.isEmpty()) regions.push({ color: null, region: rest });
     // Pieces too narrow go to the one they lie longest against.
-    const wide: { color: string | null; parts: CrossSection[]; area: number }[] = [];
-    const narrow: CrossSection[] = [];
+    const wide: { color: string | null; parts: CrossSection[]; outlines: Point2[][] }[] = [];
+    const narrow: { part: CrossSection; outlines: Point2[][] }[] = [];
     let largest: { color: string | null; area: number } = { color: null, area: -1 };
     for (const { color, region } of regions) {
       const parts: CrossSection[] = [];
-      let area = 0;
+      const outlines: Point2[][] = [];
       // A hole that touches the outline round it now and then comes as a part of its own, of less than no area, or not at
       // all: then the region stays in one.
       const apart = region.decompose().map(keep);
       const total = apart.reduce((sum, part) => sum + Math.abs(part.area()), 0);
       for (const part of Math.abs(total - region.area()) <= 1e-4 * total ? apart : [region]) {
-        const size = measure(part.toPolygons());
+        const own = part.toPolygons() as Point2[][];
+        const size = measure(own);
         if (size.area > largest.area) largest = { color, area: size.area };
         if ((2 * size.area) / size.length < MIN_PIECE) {
-          narrow.push(part);
+          narrow.push({ part, outlines: own });
         } else {
           parts.push(part);
-          area += size.area;
+          for (const outline of own) outlines.push(outline);
         }
       }
-      if (parts.length) wide.push({ color, parts, area });
+      if (parts.length) wide.push({ color, parts, outlines });
     }
     if (wide.length === 0) return [{ color: largest.color, polygons: [] }];
     if (wide.length === 1) return [{ color: wide[0].color, polygons: [] }];
-    for (const part of narrow) {
-      const grown = keep(part.offset(1e-3, "Miter"));
-      let best = wide[0];
-      let most = -1;
-      for (const entry of wide) {
-        let shared = 0;
-        for (const other of entry.parts) shared += keep(grown.intersect(other)).area();
-        if (shared > most) {
-          most = shared;
-          best = entry;
+    if (narrow.length) {
+      // Looked up just outside each side of a narrow piece, not cut with the wide ones: there can be hundreds of both.
+      const known = new FlatOutlines([...wide, ...narrow].flatMap(({ outlines }) => outlines));
+      wide.forEach(({ outlines }, owner) => known.add(outlines, owner));
+      for (const { part, outlines } of narrow) {
+        const shared = wide.map(() => 0);
+        for (const outline of outlines) {
+          outline.forEach(([x, y], index) => {
+            const [toX, toY] = outline[(index + 1) % outline.length];
+            const length = Math.hypot(toX - x, toY - y);
+            if (!(length > 0)) return;
+            const steps = Math.min(32, Math.ceil(length / 0.25));
+            for (let step = 0; step < steps; step += 1) {
+              const along = (step + 0.5) / steps;
+              const owner = known.at(x + (toX - x) * along + ((toY - y) / length) * 1e-3, y + (toY - y) * along - ((toX - x) / length) * 1e-3);
+              if (owner >= 0) shared[owner] += length / steps;
+            }
+          });
         }
+        const best = shared.indexOf(Math.max(...shared));
+        wide[best].parts.push(part);
+        known.add(outlines, best);
       }
-      best.parts.push(part);
     }
     return wide.map(({ color, parts }) => ({ color, polygons: (parts.length === 1 ? parts[0] : keep(runtime.CrossSection.union(parts))).toPolygons() as Point2[][] }));
   } finally {

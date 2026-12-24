@@ -2,10 +2,10 @@
 import Module from "manifold-3d";
 import { readFileSync } from "node:fs";
 import * as THREE from "three";
-import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { editorHistoryEntry } from "@/lib/editorHistory";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
-import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
+import { loadedManifoldRuntime, rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { closeSeams } from "@/lib/meshSeams";
 import type { PaintStroke } from "@/lib/paint";
 import { clearPaintedMeshCache, paintBaseMesh, paintedBodyMesh, paintedWorldMesh, rebasePaintStrokes, withPaintFinished, withRebasedPaint } from "@/lib/paintMesh";
@@ -289,5 +289,37 @@ describe("paint per face on a mesh built coarser", () => {
     expect(editor).toContain("message.brep, message.deflection, true) : null");
     expect(editor).toContain("...withPaintFinished(base, edgeModifier.preview),");
     expect(editor).toContain("...withPaintFinished(sourceParts[owner] ?? sourceParts[0], component.shape),");
+  });
+
+  it("does not cut every narrow patch with every wide one", () => {
+    // 1,024 patches of 0.3 mm on the top of the box and as many of 0.015 mm, too narrow to keep.
+    const triangles: Point[][] = [];
+    const colours: (string | null)[] = [];
+    const square = (u: number, v: number, size: number, colour: string) => {
+      const at = (x: number, z: number): Point => [x, 20, -z];
+      triangles.push([at(u, v), at(u + size, v), at(u + size, v + size)], [at(u, v), at(u + size, v + size), at(u, v + size)]);
+      colours.push(colour, colour);
+    };
+    for (let i = 0; i < 32; i += 1) {
+      for (let j = 0; j < 32; j += 1) {
+        square(-9.875 + i * 0.625, -9.875 + j * 0.625, 0.3, RED);
+        square(-9.47 + i * 0.625, -9.47 + j * 0.625, 0.015, GREEN);
+      }
+    }
+    // Counted, not timed: the calls to Manifold are what took ten times as long as reckoned.
+    const sample = loadedManifoldRuntime()!.CrossSection.square(1);
+    let methods: { intersect: unknown } = sample;
+    while (!Object.hasOwn(methods, "intersect")) methods = Object.getPrototypeOf(methods);
+    const intersect = vi.spyOn(methods as { intersect: () => unknown }, "intersect");
+    sample.intersect(sample).delete();
+    expect(intersect).toHaveBeenCalledTimes(1);
+    const { colours: kept, closed } = look(withRebasedPaint(meshBody(triangles, colours), plain(), true));
+    const calls = intersect.mock.calls.length;
+    intersect.mockRestore();
+    sample.delete();
+    expect(calls).toBeLessThan(100);
+    expect(kept[RED].area).toBeCloseTo(1024 * 0.09, 2);
+    expect(kept[GREEN]).toBeUndefined();
+    expect(closed).toBe(true);
   });
 });
