@@ -6,6 +6,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- Sketch: a bar drawn across a U no longer counts as a hole. Its corners lie in the two arms, but its middle reaches out of the U, so it is a body of its own, as any outline pushed over another. Before, only the bar was left when the sketch was finished, or the sketch could not be built. True holes stay holes, also where they touch the outline. A body made earlier keeps its shape when a design is opened, resized or its sketch is closed without a change; once its sketch is changed, both parts are built.
+
+- SVG import: a drawing with such a bar comes in as a sketch body with fill settings and Make layers, not as a mesh, and imported into the sketch the bar is no hole either.
+
 - **The numbers in the 3D view follow the language everywhere**: since the last version the tape measure writes a comma where the language does; the corner ruler, the sizes on a selected body, the angle while turning, the height while lifting, the way a body was moved, the distances from the middle of the plate, pinned sizes and the sizes at a ruler still had a point beside it. They now all read alike. A number typed is read with a comma or a point, as before.
 
 - **The pivot of several bodies as numbers**: with several bodies selected and a pivot set for them, the panel on the right shows its X, Y and Z, as it does for one body, so the point can be typed or nudged and not only dragged in the view.
