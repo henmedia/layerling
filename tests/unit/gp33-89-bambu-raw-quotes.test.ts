@@ -32,7 +32,7 @@ function project(inFirst: string, inName = "touching.stl", ofSecond: number | nu
     "Metadata/custom_gcode_per_layer.xml": strToU8('<?xml version="1.0" encoding="utf-8"?><custom_gcodes_per_layer><plate><plate_info id="1"/><layer top_z="4" type="2" extruder="1" color="#FF0000" extra="" gcode="tool_change"/></plate></custom_gcodes_per_layer>'),
     "Metadata/model_settings.config": strToU8(`<?xml version="1.0" encoding="UTF-8"?>
 <config>
-${object(4, inName, 2, inFirst)}
+${object(4, inName, inFirst.includes('key="extruder"') ? null : 2, inFirst)}
 ${object(2, "below &amp; beyond.stl", ofSecond, "")}
   <plate>
     <metadata key="plater_id" value="1"/>
@@ -81,5 +81,13 @@ describe("a Bambu Studio project with raw quotes in its settings (package 89)", 
 
   it("still brings the bodies in when the settings are beyond help", () => {
     expect(read(project("</object>")).bodies).toHaveLength(2);
+  });
+
+  it("puts right only the value itself: attributes after it and closing tags stay", () => {
+    const more = '<metadata key="a" value="1"></metadata>\n<metadata value="2" key="extruder"/>';
+    expect(read(project(`${RAW}\n${more}`, undefined, 1)).bodies).toEqual(EXPECTED.bodies);
+    // Raw quotes in the value of such a line as well, and nothing but these lines names the filament.
+    const bytes = project(`<metadata value=""x";"y"" key="notes"/>\n<metadata key="b" value=""x"" ></metadata>\n${more}`, undefined, null);
+    expect(read(bytes).bodies).toEqual(EXPECTED.bodies);
   });
 });

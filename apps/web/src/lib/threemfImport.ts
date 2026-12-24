@@ -575,7 +575,8 @@ function parseModelSettings(bytes: Uint8Array) {
     const xml = new TextDecoder("utf-8").decode(bytes);
     // Forwards only, each value from its start to the next end: as one expression, values without an end cost their number times the length.
     const starts = /<metadata\b[^<>]*?\svalue="/g;
-    const ends = /"\s*\/>/g;
+    // The end of the tag, its closing tag or another attribute.
+    const ends = /"(?=\s*(?:\/>|>\s*<\/metadata|\s[\w:.-]+="))/g;
     let mended = "";
     let done = 0;
     for (let start = starts.exec(xml); start; start = starts.exec(xml)) {
