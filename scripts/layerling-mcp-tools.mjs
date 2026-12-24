@@ -836,7 +836,7 @@ export const tools = [
   },
   {
     name: "layerling_list_objects",
-    description: "List all current objects available in the editor with exact dimensions, position, rotation, and object ids.",
+    description: "List all current objects available in the editor with exact dimensions, position, rotation, and object ids. Of a group with many parts the last childrenInBrief children give only id, name, kind and hole; layerling_open_group gives them in full (unlock a locked group first).",
     inputSchema: {
       ...editorTargetSchema,
       properties: {

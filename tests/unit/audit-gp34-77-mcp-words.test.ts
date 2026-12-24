@@ -33,6 +33,17 @@ describe("the settings of a shape, as the MCP server hands them on", () => {
     expect(() => update({ id: "a", arrowDouble: "yes" })).toThrow('arrowDouble must be true or false, not "yes". Nothing was changed.');
   });
 
+  it("leave the side count out that only follows the size, also where the yes came as text", () => {
+    for (const sidesFollowSize of [true, "true", " True "]) {
+      expect(update({ id: "a", settings: { sides: 32, sidesFollowSize } })).toEqual({ id: "a", sidesFollowSize: true });
+      expect(update({ id: "a", sides: 8, settings: { sides: 32, sidesFollowSize } })).toEqual({ id: "a", sides: 8 });
+    }
+    expect(update({ id: "a", settings: { sides: 32, sidesFollowSize: "false" } })).toEqual({ id: "a", sides: 32, sidesFollowSize: false });
+    // What is left out is not looked at: a side count given directly, a setting that is only read.
+    expect(update({ id: "a", sides: 8, settings: { sides: "many", sidesFollowSize: "glue" } })).toEqual({ id: "a", sides: 8 });
+    expect(update({ id: "a", settings: { pictureFrameTurnButtons: "glue", vesaSpacing: "100" } })).toEqual({ id: "a", vesaSpacing: 100 });
+  });
+
   it("stay as they are where nothing is to be read", () => {
     const args = { id: "a", eggParts: "whole", topRadius: 5, arrowDouble: false, name: "5", brickType: null, gearProfile: "", threadSize: "M6 fine" };
     expect(update(args)).toBe(args);
