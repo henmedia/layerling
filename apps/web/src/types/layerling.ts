@@ -65,6 +65,7 @@ export type ShapeKind =
   | "pipeClamp"
   | "cagedLadder"
   | "entryStairs"
+  | "houseRoof"
   | "gratingPlatform"
   | "brick"
   | "braille"
@@ -485,6 +486,14 @@ export type ShapeCustomization = {
   ladderHoopThickness?: number;
   ladderCageBars?: number;
   ladderBarThickness?: number;
+  /** House roof (lib/houseRoof.ts, Discussion #2924): its type, the pitch and a broken roof's lower pitch in degrees, how far the lower part reaches in and how much of the gable a half-hip takes in percent, the overhang and the upright edge at the eaves in mm. */
+  houseRoofType?: "gable" | "hip" | "halfHip" | "gambrel" | "mansard" | "shed";
+  houseRoofPitch?: number;
+  houseRoofLowerPitch?: number;
+  houseRoofBreak?: number;
+  houseRoofHip?: number;
+  houseRoofOverhang?: number;
+  houseRoofEdge?: number;
   /** Entry stairs (lib/entryStairs.ts, Discussion #2602): the rise to the threshold, the risers, the clear width, the tread and landing depths, the style, the wood's planks and stringers and the handrails, in mm. */
   stairsRise?: number;
   stairsRisers?: number;
@@ -2113,6 +2122,14 @@ export type WorkplaneShape = {
   ladderHoopThickness?: number;
   ladderCageBars?: number;
   ladderBarThickness?: number;
+  /** House roof (lib/houseRoof.ts, Discussion #2924): its type, the pitch and a broken roof's lower pitch in degrees, how far the lower part reaches in and how much of the gable a half-hip takes in percent, the overhang and the upright edge at the eaves in mm. */
+  houseRoofType?: "gable" | "hip" | "halfHip" | "gambrel" | "mansard" | "shed";
+  houseRoofPitch?: number;
+  houseRoofLowerPitch?: number;
+  houseRoofBreak?: number;
+  houseRoofHip?: number;
+  houseRoofOverhang?: number;
+  houseRoofEdge?: number;
   /** Entry stairs (lib/entryStairs.ts, Discussion #2602): the rise to the threshold, the risers, the clear width, the tread and landing depths, the style, the wood's planks and stringers and the handrails, in mm. */
   stairsRise?: number;
   stairsRisers?: number;

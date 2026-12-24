@@ -32,7 +32,7 @@ Mitä kirjasto tarjoaa:
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, myös ympyrän kaarta tai omaa käyrää pitkin, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} ja {{ui:shape.qrCode}}. Lisää aiheesta luvussa [Teksti](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} pitopinnoille, {{ui:shape.patties}}, kuvioitu levy sapluunoita ja leimasimia varten, sekä {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, joka on vain mittaustyökalu eikä koskaan tule mukaan vientiin.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (yhdeksässä tyylissä ikkunoille, oville, katoille ja kylteille), {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} ja {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (yhdeksässä tyylissä ikkunoille, oville, katoille ja kylteille), {{ui:shape.houseRoof}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} ja {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** rakennuspalikoita tavallisella nuppivälillä kaikissa kooissa: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, kattopalikat, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.pinHole}} sekä isot ja mini-palikat.
 
 Kolmion saa kahdella tavalla: kolmesivuinen {{ui:shape.polygon}} on tasakylkinen kolmio, Tinkercadin ”Roof”-muoto, ja {{ui:shape.wedge}} on suorakulmainen kolmio. Molemmat ovat aitoja kolmioprismoja. Kolmionmuotoista reikää varten kopioi muoto, pienennä kopiota, merkitse se reiäksi ja kohdista se työkalulla {{ui:editor.tool.centerOnWorkplane}} tai {{ui:editor.tool.align}}. {{ui:editor.tool.align}} keskittää kolmesivuisen {{ui:shape.polygon}}-muodon sen omaan geometriseen keskipisteeseen rajaavan laatikon sijaan, kun taas {{ui:editor.tool.centerOnWorkplane}} ja {{ui:shape.wedge}} käyttävät rajaavaa laatikkoa – siis pienintä muodon sulkevaa laatikkoa –, joten puolitettu neliö lasketaan edelleen kokonaiseksi neliöksi. Komentohaku ([[Ctrl]]+[[K]]) löytää molemmat muodot myös hakusanalla ”kolmio” ja monikulmion hakusanalla ”katto”. Kiilan ominaisuuksissa näkyy myös {{ui:prop.wedgeAngle}}, eli sen luiskan kulma tulostusalustaan nähden. Kirjoita kulma, niin korkeus muuttuu vastaavasti samalla leveydellä – tämä on kätevää, kun haluat asettaa pintatyötason tiettyyn kulmaan.
@@ -411,6 +411,14 @@ Aseta osat ensin ja anna sitten seinälle sen pintakuviointi: tiilet, kivet, lau
 4. Jos haluat valon talon sisälle, aseta {{ui:archPart.wall}} seinän paksuiseksi (tässä 4 mm) ja napsauta {{ui:archPart.addCutout}}. Valitse seinä ja aukko ja napsauta {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): nyt seinässä on aukko ikkunalasien takana.
 5. Valitse seinä, avaa {{ui:inspector.surfaceTexture}} ja valitse {{ui:surfaceTexture.bricks}}. Tiilet päättyvät ikkunan ympärille, ja ikkunalle jää sileä alusta, johon se liimataan.
 6. Tulosta ikkuna selällään, niin kuin uusi osa makaa, ja liimaa se alustalleen. Tai tulosta se seinän kanssa niin, että seinä makaa selällään: viistot ikkunalaudat eivät tarvitse tukia.
+
+### Talon katto
+
+{{ui:shape.houseRoof}} on valmis katto pienoistaloon. Löydät sen kohdasta {{ui:library.section.architecture}}. Se lepää tasaisella alapinnallaan, joten se tulostuu ilman tukia, ja asetat sen seinien päälle. {{ui:houseRoof.type}} tarjoaa vaihtoehdot {{ui:houseRoof.type.gable}}, {{ui:houseRoof.type.hip}} (neliömäisen talon päällä pyramidi), {{ui:houseRoof.type.halfHip}}, {{ui:houseRoof.type.gambrel}} ja {{ui:houseRoof.type.mansard}}, joissa on jyrkkä alaosa, sekä {{ui:houseRoof.type.shed}}.
+
+Kirjoita talon koko seinien ulkopinnasta mitattuna kenttiin {{ui:houseRoof.length}} ja {{ui:houseRoof.width}}: {{ui:houseRoof.overhang}} lisätään joka puolelle, ja {{ui:houseRoof.pitch}} määrää korkeuden. Kokoa voi muuttaa myös kahvoista, jolloin kaltevuus seuraa mukana.
+
+Katto on umpinainen. Jos haluat valon sisälle, käytä työkalua {{ui:editor.tool.hollow}} alapuoli avoinna. {{ui:inspector.surfaceTexture}} ja kuvio {{ui:surfaceTexture.roof}} päällystävät sen paanuilla tai tiilillä, ja kattolyhdyt ja savupiiput asettuvat sen lappeille.
 
 ### Ikkunankehys
 

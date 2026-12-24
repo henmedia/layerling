@@ -32,7 +32,7 @@ O que a biblioteca oferece:
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, também ao longo de um arco circular ou de uma curva sua, {{ui:shape.braille}}, a {{ui:shape.nameTag}}, a {{ui:shape.iconTag}} e o {{ui:shape.qrCode}}. Mais em [Texto](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, o {{ui:shape.knurl}} para empunhaduras, {{ui:shape.patties}}, uma placa com um padrão para estênceis e carimbos, e o {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** a {{ui:shape.ruler}}, que é apenas uma ferramenta de medição e nunca aparece em uma exportação.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (em nove estilos para janelas, portas, telhados e placas), {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} e {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (em nove estilos para janelas, portas, telhados e placas), {{ui:shape.houseRoof}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} e {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** blocos de encaixe com o passo de pinos comum em todos os tamanhos: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, inclinados, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.pinHole}} e blocos grandes e mini.
 
 Você consegue um triângulo de duas maneiras: o {{ui:shape.polygon}} com três lados é um triângulo isósceles, o "Telhado" do Tinkercad, e a {{ui:shape.wedge}} é um triângulo retângulo. Ambos são prismas triangulares de verdade. Para um furo triangular, copie a forma, deixe a cópia menor, marque-a como buraco e alinhe-a com {{ui:editor.tool.centerOnWorkplane}} ou {{ui:editor.tool.align}}. {{ui:editor.tool.align}} centraliza um {{ui:shape.polygon}} de três lados em seu próprio centro geométrico em vez da caixa envolvente, enquanto {{ui:editor.tool.centerOnWorkplane}} e {{ui:shape.wedge}} usam a caixa envolvente, a menor caixa que contém a forma, então um quadrado cortado ao meio ainda conta como um quadrado inteiro. A busca de comandos ([[Ctrl]]+[[K]]) também encontra as duas formas por "triângulo", e o polígono por "telhado". As propriedades da rampa também mostram {{ui:prop.wedgeAngle}}, o ângulo da inclinação dela em relação à mesa. Digite um ângulo e a altura muda para acompanhar com a mesma largura, o que é prático para posicionar um plano de trabalho sobre uma face inclinada.
@@ -411,6 +411,14 @@ Posicione as peças primeiro e depois dê à parede sua textura de superfície: 
 4. Para uma luz dentro da casa, ajuste {{ui:archPart.wall}} para a espessura da parede (aqui 4 mm) e clique em {{ui:archPart.addCutout}}. Selecione a parede e o recorte e clique em {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): agora a parede tem a abertura atrás dos vidros.
 5. Selecione a parede, abra {{ui:inspector.surfaceTexture}} e escolha {{ui:surfaceTexture.bricks}}. Os tijolos param em volta da janela, e ela mantém um leito liso para ser colada.
 6. Imprima a janela deitada de costas, como fica uma peça nova, e cole-a sobre o seu leito. Ou imprima-a junto com a parede, com a parede deitada de costas: os peitoris inclinados não precisam de suportes.
+
+### Um telhado de casa
+
+{{ui:shape.houseRoof}} é um telhado pronto para uma casa em miniatura. Ele fica em {{ui:library.section.architecture}}. Apoia-se na face inferior plana, então imprime sem suportes, e vai em cima das paredes. {{ui:houseRoof.type}} oferece {{ui:houseRoof.type.gable}}, {{ui:houseRoof.type.hip}} (uma pirâmide sobre uma casa quadrada), {{ui:houseRoof.type.halfHip}}, {{ui:houseRoof.type.gambrel}} e {{ui:houseRoof.type.mansard}} com a parte de baixo íngreme, e {{ui:houseRoof.type.shed}}.
+
+Digite o tamanho da casa, medido por fora das paredes, em {{ui:houseRoof.length}} e {{ui:houseRoof.width}}: {{ui:houseRoof.overhang}} é somado em toda a volta e {{ui:houseRoof.pitch}} define a altura. As alças também mudam o tamanho, e a inclinação acompanha.
+
+O telhado é maciço. Para uma luz dentro, use {{ui:editor.tool.hollow}} com a face inferior aberta. {{ui:inspector.surfaceTexture}} com {{ui:surfaceTexture.roof}} o cobre de telhas ou tabuinhas, e lucarnas e chaminés pousam nas águas do telhado.
 
 ### Um caixilho de janela
 

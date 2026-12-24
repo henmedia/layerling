@@ -32,7 +32,7 @@ Apa yang ditawarkan oleh pustaka:
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, juga sepanjang lengkok bulatan atau lengkung anda sendiri, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} dan {{ui:shape.qrCode}}. Lanjut dalam [Teks](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} untuk cengkaman, {{ui:shape.patties}}, iaitu plat bercorak untuk stensil dan cop, serta {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, yang hanya merupakan alat pengukur dan tidak pernah muncul dalam eksport.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (dalam sembilan gaya untuk tingkap, pintu, bumbung dan papan tanda), {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} dan {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (dalam sembilan gaya untuk tingkap, pintu, bumbung dan papan tanda), {{ui:shape.houseRoof}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} dan {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** blok sambung dengan jarak tonjolan lazim dalam setiap saiz: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, cerun, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.pinHole}} serta blok besar dan mini.
 
 Anda boleh mendapatkan segi tiga melalui dua cara: {{ui:shape.polygon}} dengan tiga sisi ialah segi tiga sama kaki, iaitu "Roof" dalam Tinkercad, manakala {{ui:shape.wedge}} ialah segi tiga bersudut tegak. Kedua-duanya ialah prisma segi tiga sebenar. Untuk lubang segi tiga, salin bentuk tersebut, kecilkan salinannya, tandakannya sebagai lubang dan jajarkannya dengan {{ui:editor.tool.centerOnWorkplane}} atau {{ui:editor.tool.align}}. {{ui:editor.tool.align}} memusatkan {{ui:shape.polygon}} tiga sisi pada pusat geometrinya sendiri dan bukan kotak sempadannya, manakala {{ui:editor.tool.centerOnWorkplane}} dan {{ui:shape.wedge}} menggunakan kotak sempadan, iaitu kotak terkecil yang merangkumi bentuk itu, maka segi empat sama yang dibelah dua masih dikira sebagai segi empat sama penuh. Carian arahan ([[Ctrl]]+[[K]]) juga menemui kedua-dua bentuk ini di bawah "triangle", dan poligon di bawah "roof". Sifat baji turut memaparkan {{ui:prop.wedgeAngle}}, iaitu sudut kecondongannya terhadap plat. Taip suatu sudut dan ketinggiannya berubah mengikut kelebaran yang sama, yang sangat berguna untuk menetapkan satah kerja permukaan pada sudut tertentu.
@@ -411,6 +411,14 @@ Letakkan bahagian dahulu, kemudian berikan dinding tekstur permukaannya: bata, b
 4. Untuk lampu di dalam rumah, tetapkan {{ui:archPart.wall}} kepada ketebalan dinding (4 mm di sini) dan klik {{ui:archPart.addCutout}}. Pilih dinding dan potongan itu, kemudian klik {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): kini dinding mempunyai bukaan di belakang kaca tingkap.
 5. Pilih dinding, buka {{ui:inspector.surfaceTexture}} dan pilih {{ui:surfaceTexture.bricks}}. Bata berhenti di sekeliling tingkap, dan tingkap kekal dengan alas licin untuk dilekatkan.
 6. Cetak tingkap dalam keadaan terbaring di atas belakangnya, seperti bahagian baharu terletak, dan lekatkan pada alasnya. Atau cetak ia bersama dinding, dengan dinding terbaring di atas belakangnya: ambang tingkap yang condong tidak memerlukan penyokong.
+
+### Bumbung rumah
+
+{{ui:shape.houseRoof}} ialah bumbung siap untuk rumah model. Anda menemuinya di bawah {{ui:library.section.architecture}}. Ia terletak pada bahagian bawahnya yang rata, jadi dicetak tanpa sokongan, dan diletakkan di atas dinding. {{ui:houseRoof.type}} menawarkan {{ui:houseRoof.type.gable}}, {{ui:houseRoof.type.hip}} (piramid di atas rumah segi empat sama), {{ui:houseRoof.type.halfHip}}, {{ui:houseRoof.type.gambrel}} dan {{ui:houseRoof.type.mansard}} dengan bahagian bawah yang curam, serta {{ui:houseRoof.type.shed}}.
+
+Taip saiz rumah anda, diukur di luar dinding, dalam {{ui:houseRoof.length}} dan {{ui:houseRoof.width}}: {{ui:houseRoof.overhang}} ditambah di sekelilingnya, dan {{ui:houseRoof.pitch}} menetapkan ketinggian. Pemegang juga mengubah saiz, dan kecerunan mengikutinya.
+
+Bumbung ini padat. Untuk lampu di dalam, gunakan {{ui:editor.tool.hollow}} dengan bahagian bawah terbuka. {{ui:inspector.surfaceTexture}} dengan {{ui:surfaceTexture.roof}} menutupnya dengan sirap atau genting, dan tingkap bumbung serta cerobong duduk pada cerunnya.
 
 ### Bingkai tingkap
 

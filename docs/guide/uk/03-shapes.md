@@ -32,7 +32,7 @@ summary: Бібліотека фігур, розміри числом і мар�
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, також уздовж дуги кола або вашої власної кривої, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} і {{ui:shape.qrCode}}. Докладніше в розділі [Текст і вигнуті написи](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} для ручок, {{ui:shape.patties}} – пластина з візерунком для трафаретів і штампів – і {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, яка є лише вимірювальним інструментом і ніколи не потрапляє в експорт.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (дев’ять стилів для вікон, дверей, дахів і вивісок), {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} і {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (дев’ять стилів для вікон, дверей, дахів і вивісок), {{ui:shape.houseRoof}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} і {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** цеглинки поширеної системи із шипами, що зчіплюються між собою, будь-якого розміру: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, схили, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.pinHole}}, а також великі й міні-цеглинки.
 
 Трикутник можна отримати двома способами: {{ui:shape.polygon}} із трьома сторонами – це рівнобедрений трикутник, «Roof» із Tinkercad, а {{ui:shape.wedge}} – прямокутний трикутник. Обидва є справжніми тригранними призмами. Щоб зробити трикутний отвір, скопіюйте фігуру, зменште копію, позначте її як отвір і вирівняйте інструментом {{ui:editor.tool.centerOnWorkplane}} або {{ui:editor.tool.align}}. Інструмент {{ui:editor.tool.align}} центрує тристоронню фігуру {{ui:shape.polygon}} за її власним геометричним центром, а не за габаритною рамкою, тоді як для інструмента {{ui:editor.tool.centerOnWorkplane}} і для фігури {{ui:shape.wedge}} береться габаритна рамка – найменший паралелепіпед, що охоплює фігуру, – тому розрізаний навпіл квадрат і далі вважається цілим квадратом. Пошук команд ([[Ctrl]]+[[K]]) також знаходить обидві фігури за словом «трикутник», а багатокутник – за словом «дах». У властивостях клина є також {{ui:prop.wedgeAngle}} – кут його схилу до пластини. Введіть кут, і висота зміниться відповідно до нього за тієї самої ширини; це зручно, коли потрібно встановити робочу площину на грань під певним кутом.
@@ -411,6 +411,14 @@ summary: Бібліотека фігур, розміри числом і мар�
 4. Для світла всередині будинку задайте для параметра {{ui:archPart.wall}} товщину стіни (тут 4 mm) і натисніть {{ui:archPart.addCutout}}. Виберіть стіну й виріз і натисніть {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): тепер стіна має отвір за шибками.
 5. Виберіть стіну, відкрийте картку {{ui:inspector.surfaceTexture}} і виберіть {{ui:surfaceTexture.bricks}}. Цегла закінчується навколо вікна, і під ним лишається гладке місце для приклеювання.
 6. Надрукуйте вікно на задньому боці, як лежить нова деталь, і приклейте його на місце. Або надрукуйте його на стіні, поклавши її на задній бік: скошеним підвіконням підтримки не потрібні.
+
+### Дах будинку
+
+{{ui:shape.houseRoof}} — готовий дах для макета будинку. Він у розділі {{ui:library.section.architecture}}. Дах лежить на пласкому низі, тому друкується без підтримок, і ставиться зверху на стіни. {{ui:houseRoof.type}} пропонує варіанти: {{ui:houseRoof.type.gable}}, {{ui:houseRoof.type.hip}} (над квадратним будинком це піраміда), {{ui:houseRoof.type.halfHip}}, {{ui:houseRoof.type.gambrel}} і {{ui:houseRoof.type.mansard}} з крутою нижньою частиною, {{ui:houseRoof.type.shed}}.
+
+Введіть розмір будинку ззовні стін у поля {{ui:houseRoof.length}} та {{ui:houseRoof.width}}: {{ui:houseRoof.overhang}} додається з усіх боків, а {{ui:houseRoof.pitch}} задає висоту. Розмір можна змінювати й ручками, тоді нахил підлаштується.
+
+Дах суцільний. Для світла всередині скористайтеся {{ui:editor.tool.hollow}} з відкритим низом. {{ui:inspector.surfaceTexture}} з візерунком {{ui:surfaceTexture.roof}} вкриває його ґонтом або черепицею, а мансардні вікна й димарі стають на його схили.
 
 ### Віконна рама
 

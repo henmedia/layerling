@@ -32,7 +32,7 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 - **{{ui:library.section.lettering}}：** {{ui:shape.text}}，也可沿圆弧或自绘曲线排列，以及 {{ui:shape.braille}}、{{ui:shape.nameTag}}、{{ui:shape.iconTag}} 和 {{ui:shape.qrCode}}。更多见[文字](chapter:text)。
 - **{{ui:library.section.decorative}}：** {{ui:shape.star}}、{{ui:shape.heart}}、{{ui:shape.crescent}}、用于握持的 {{ui:shape.knurl}}、{{ui:shape.patties}}（一块用于镂空模板和印章的图案板），以及 {{ui:shape.pictureFrame}}。
 - **{{ui:library.section.helpers}}：** {{ui:shape.ruler}}，它只是测量工具，永远不会出现在导出文件中。
-- **{{ui:library.section.architecture}}：** {{ui:shape.archPart}}（提供九种风格，用于窗户、门、屋顶和招牌）、{{ui:shape.windowFrame}}、{{ui:shape.cagedLadder}}、{{ui:shape.entryStairs}} 和 {{ui:shape.gratingPlatform}}。
+- **{{ui:library.section.architecture}}：** {{ui:shape.archPart}}（提供九种风格，用于窗户、门、屋顶和招牌）、{{ui:shape.houseRoof}}、{{ui:shape.windowFrame}}、{{ui:shape.cagedLadder}}、{{ui:shape.entryStairs}} 和 {{ui:shape.gratingPlatform}}。
 - **{{ui:library.section.bricks}}：** 采用常见凸点间距的扣合积木，各种尺寸都有： {{ui:brick.entry.plate}}、{{ui:brick.entry.tile}}、{{ui:brick.entry.jumper}}、{{ui:brick.entry.corner}}、{{ui:brick.entry.baseplate}}、{{ui:shape.brick}}、斜坡、{{ui:brick.entry.ridge}}、{{ui:brick.entry.round}}、{{ui:brick.entry.cone}}、{{ui:brick.entry.arch}}、{{ui:brick.entry.pinHole}}，以及大号和迷你积木。
 
 有两种方式可以得到三角形：三边的 {{ui:shape.polygon}} 是等腰三角形，也就是 Tinkercad 的“Roof”；{{ui:shape.wedge}} 是直角三角形。两者都是真正的三棱柱。要挖出三角形孔，复制该形状，把副本缩小，标记为孔，然后用 {{ui:editor.tool.centerOnWorkplane}} 或 {{ui:editor.tool.align}} 对齐。{{ui:editor.tool.align}} 会按三边 {{ui:shape.polygon}} 自身的几何中心而不是边界框来居中，而 {{ui:editor.tool.centerOnWorkplane}} 和 {{ui:shape.wedge}} 则使用边界框，也就是包围形状的最小方框，所以被切掉一半的正方形仍按完整正方形计算。命令搜索（[[Ctrl]]+[[K]]）在“triangle”下也能找到这两种形状，在“roof”下则能找到多边形。楔形的属性里还有{{ui:prop.wedgeAngle}}，即其斜面与平台的夹角。输入一个角度，高度会在宽度不变的情况下随之改变，便于把面上的工作平面设成一定的倾角。
@@ -411,6 +411,14 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 4. 若要在房屋里装灯，把 {{ui:archPart.wall}} 设为墙的厚度（这里是 4 mm），然后点击 {{ui:archPart.addCutout}}。选中墙和开孔，点击 {{ui:editor.tool.group}}（[[Ctrl]]+[[G]]）：现在墙上就有了玻璃后面的开口。
 5. 选中墙，打开 {{ui:inspector.surfaceTexture}}，选择 {{ui:surfaceTexture.bricks}}。砖块会在窗户周围停下，窗户保留一块平滑的底面用于粘贴。
 6. 让窗户背面朝下打印，就像新部件躺着的样子，然后把它粘到底面上。也可以让墙背面朝下，把窗户和墙一起打印：倾斜的窗台不需要支撑。
+
+### 房屋屋顶
+
+{{ui:shape.houseRoof}}是给模型房屋用的现成屋顶，位于{{ui:library.section.architecture}}。它以平整的底面着地，打印时不需要支撑，放到墙上即可。{{ui:houseRoof.type}}可选{{ui:houseRoof.type.gable}}、{{ui:houseRoof.type.hip}}（方形房屋上就是金字塔形）、{{ui:houseRoof.type.halfHip}}、下部较陡的{{ui:houseRoof.type.gambrel}}和{{ui:houseRoof.type.mansard}}，以及{{ui:houseRoof.type.shed}}。
+
+在{{ui:houseRoof.length}}和{{ui:houseRoof.width}}中输入从墙外侧量得的房屋尺寸：{{ui:houseRoof.overhang}}会加在四周，{{ui:houseRoof.pitch}}决定高度。也可以用控制柄改变大小，坡度会随之变化。
+
+屋顶是实心的。要在里面装灯，请使用{{ui:editor.tool.hollow}}并打开底面。{{ui:inspector.surfaceTexture}}中的{{ui:surfaceTexture.roof}}可以铺上木瓦或瓦片，老虎窗和烟囱可以放在斜面上。
 
 ### 窗框
 

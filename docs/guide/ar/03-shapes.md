@@ -32,7 +32,7 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}، وأيضًا على طول قوس دائري أو منحنى خاص بك، و{{ui:shape.braille}} و{{ui:shape.nameTag}} و{{ui:shape.iconTag}} و{{ui:shape.qrCode}}. المزيد في [النص](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}} و{{ui:shape.heart}} و{{ui:shape.crescent}} و{{ui:shape.knurl}} للمقابض و{{ui:shape.patties}}، وهو لوح بنقش للاستنسل والأختام، و{{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}، وهي أداة قياس فقط ولا تظهر أبدًا في التصدير.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (بتسعة طُرُز للنوافذ والأبواب والأسقف واللافتات)، و{{ui:shape.windowFrame}} و{{ui:shape.cagedLadder}} و{{ui:shape.entryStairs}} و{{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (بتسعة طُرُز للنوافذ والأبواب والأسقف واللافتات)، و{{ui:shape.houseRoof}} و{{ui:shape.windowFrame}} و{{ui:shape.cagedLadder}} و{{ui:shape.entryStairs}} و{{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** قطع بناء تثبت على نتوءات النظام المعتاد بكل المقاسات: {{ui:brick.entry.plate}}، {{ui:brick.entry.tile}}، {{ui:brick.entry.jumper}}، {{ui:brick.entry.corner}}، {{ui:brick.entry.baseplate}}، {{ui:shape.brick}}، قطع مائلة، {{ui:brick.entry.ridge}}، {{ui:brick.entry.round}}، {{ui:brick.entry.cone}}، {{ui:brick.entry.arch}}، {{ui:brick.entry.pinHole}}، وقطع كبيرة وصغيرة (ميني).
 
 تحصل على مثلث بطريقتين: {{ui:shape.polygon}} بثلاثة أضلاع هو مثلث متساوي الساقين، وهو "Roof" في Tinkercad، و{{ui:shape.wedge}} هو مثلث قائم الزاوية. كلاهما منشورات ثلاثية حقيقية. لثقب مثلث، انسخ الشكل، واجعل النسخة أصغر، وعلمها كثقب وقم بمحاذاتها مع {{ui:editor.tool.centerOnWorkplane}} أو {{ui:editor.tool.align}}. يوسّط {{ui:editor.tool.align}} شكل {{ui:shape.polygon}} ثلاثي الأضلاع حول مركزه الهندسي بدلًا من مربع الإحاطة، بينما يعمل {{ui:editor.tool.centerOnWorkplane}} و{{ui:shape.wedge}} مع مربع الإحاطة، وهو أصغر صندوق يحيط بالشكل، لذا فإن المربع المنصف يظل محسوبًا كمربع كامل. البحث عن الأوامر ([[Ctrl]]+[[K]]) يجد كلا الشكلين أيضًا تحت "مثلث"، والمضلع تحت "سقف". تعرض خصائص الإسفين أيضًا {{ui:prop.wedgeAngle}}، أي زاوية ميله بالنسبة إلى اللوحة. اكتب زاوية فيتغير الارتفاع ليناسبها بالعرض نفسه، وهذا مفيد لإمالة سطح عمل على وجه.
@@ -411,6 +411,14 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 4. لمصباح داخل البيت، اضبط {{ui:archPart.wall}} على سماكة الجدار (هنا 4 مم) وانقر على {{ui:archPart.addCutout}}. حدّد الجدار والفتحة وانقر على {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): صار في الجدار الآن الفتحة التي خلف الزجاج.
 5. حدّد الجدار، وافتح {{ui:inspector.surfaceTexture}} واختر {{ui:surfaceTexture.bricks}}. يتوقف الطوب حول النافذة، وتبقى لها قاعدة ملساء تُلصق عليها.
 6. اطبع النافذة على ظهرها، كما يستلقي الجزء الجديد، ثم ألصقها على قاعدتها. أو اطبعها مع الجدار، والجدار مستلقٍ على ظهره: حواف النوافذ المائلة لا تحتاج إلى دعامات.
+
+### سقف منزل
+
+{{ui:shape.houseRoof}} سقف جاهز لمنزل مجسّم. تجده تحت {{ui:library.section.architecture}}. يستقر على سطحه السفلي المستوي، لذلك يُطبع بلا دعامات، وتضعه فوق الجدران. يوفّر {{ui:houseRoof.type}} الأنواع: {{ui:houseRoof.type.gable}} و{{ui:houseRoof.type.hip}} (هرم فوق منزل مربع) و{{ui:houseRoof.type.halfHip}} و{{ui:houseRoof.type.gambrel}} و{{ui:houseRoof.type.mansard}} بجزء سفلي حاد و{{ui:houseRoof.type.shed}}.
+
+اكتب مقاس منزلك من خارج الجدران في {{ui:houseRoof.length}} و{{ui:houseRoof.width}}: يُضاف {{ui:houseRoof.overhang}} من كل الجهات، ويحدد {{ui:houseRoof.pitch}} الارتفاع. يمكنك أيضًا تغيير الحجم بالمقابض، وعندها يتبعه الميل.
+
+السقف مصمت. لوضع ضوء في الداخل استخدم {{ui:editor.tool.hollow}} مع فتح السطح السفلي. يغطيه {{ui:inspector.surfaceTexture}} مع {{ui:surfaceTexture.roof}} بالألواح أو القرميد، وتستقر النوافذ السقفية والمداخن على أسطحه المائلة.
 
 ### إطار نافذة
 

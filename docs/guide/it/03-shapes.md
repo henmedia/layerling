@@ -32,7 +32,7 @@ La libreria contiene:
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, anche disposto lungo un arco circolare o una curva propria, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} e {{ui:shape.qrCode}}. Altre informazioni in [Testo](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} per le impugnature, {{ui:shape.patties}}, una piastra a motivo per stencil e timbri, e la {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, che è solo uno strumento di misura e non compare mai nelle esportazioni.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (in nove stili per finestre, porte, tetti e insegne), {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} e {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (in nove stili per finestre, porte, tetti e insegne), {{ui:shape.houseRoof}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} e {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** mattoncini a incastro con il passo dei bottoncini più comune, in ogni misura: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, spioventi, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.pinHole}} e mattoncini grandi e mini.
 
 Puoi ottenere un triangolo in due modi: {{ui:shape.polygon}} con tre lati crea un triangolo isoscele, il “Tetto” di Tinkercad; {{ui:shape.wedge}} crea invece un triangolo rettangolo. Entrambi sono veri prismi triangolari. Per creare un foro triangolare, duplica la forma, rimpicciolisci la copia, impostala come foro e allineala con {{ui:editor.tool.centerOnWorkplane}} o {{ui:editor.tool.align}}. {{ui:editor.tool.align}} centra un {{ui:shape.polygon}} a tre lati sul suo centro geometrico anziché sul riquadro d’ingombro, mentre {{ui:editor.tool.centerOnWorkplane}} e {{ui:shape.wedge}} usano il riquadro d’ingombro, cioè il più piccolo parallelepipedo che contiene la forma; perciò anche un quadrato tagliato a metà viene considerato un quadrato intero. La ricerca dei comandi ([[Ctrl]]+[[K]]) trova entrambe le forme anche cercando “triangolo”, e il poligono cercando “tetto”. Le proprietà del cuneo mostrano anche {{ui:prop.wedgeAngle}}, l'angolo della sua pendenza rispetto al piatto. Digita un angolo e l'altezza cambia di conseguenza a parità di larghezza, utile per inclinare un piano di lavoro su una faccia.
@@ -411,6 +411,14 @@ Posiziona prima gli elementi, poi dai al muro la sua trama di superficie: matton
 4. Per una luce dentro la casa, imposta {{ui:archPart.wall}} sullo spessore del muro (qui 4 mm) e fai clic su {{ui:archPart.addCutout}}. Seleziona il muro e l'apertura e fai clic su {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): ora il muro ha l'apertura dietro i vetri.
 5. Seleziona il muro, apri {{ui:inspector.surfaceTexture}} e scegli {{ui:surfaceTexture.bricks}}. I mattoni si fermano attorno alla finestra, che mantiene un letto liscio su cui incollarla.
 6. Stampa la finestra sdraiata sul dorso, come si trova un elemento nuovo, e incollala sul suo letto. Oppure stampala insieme al muro, con il muro sdraiato sul dorso: i davanzali inclinati non hanno bisogno di supporti.
+
+### Un tetto di casa
+
+{{ui:shape.houseRoof}} è un tetto già pronto per una casa in miniatura. Si trova in {{ui:library.section.architecture}}. Poggia sul lato inferiore piano, quindi si stampa senza supporti, e va messo sopra i muri. {{ui:houseRoof.type}} offre {{ui:houseRoof.type.gable}}, {{ui:houseRoof.type.hip}} (una piramide su una casa quadrata), {{ui:houseRoof.type.halfHip}}, {{ui:houseRoof.type.gambrel}} e {{ui:houseRoof.type.mansard}} con una parte bassa ripida, e {{ui:houseRoof.type.shed}}.
+
+Scrivi la dimensione della casa, misurata all'esterno dei muri, in {{ui:houseRoof.length}} e {{ui:houseRoof.width}}: {{ui:houseRoof.overhang}} si aggiunge tutto intorno e {{ui:houseRoof.pitch}} stabilisce l'altezza. Anche le maniglie cambiano la dimensione, e la pendenza si adegua.
+
+Il tetto è pieno. Per una luce all'interno usa {{ui:editor.tool.hollow}} con il lato inferiore aperto. {{ui:inspector.surfaceTexture}} con {{ui:surfaceTexture.roof}} lo copre di scandole o tegole, e abbaini e camini si posano sulle sue falde.
 
 ### Un telaio di finestra
 

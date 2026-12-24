@@ -32,7 +32,7 @@ Ce oferă biblioteca:
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, și de-a lungul unui arc de cerc sau al unei curbe proprii, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} și {{ui:shape.qrCode}}. Mai multe în [Text](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} pentru prindere, {{ui:shape.patties}}, o placă cu model pentru șabloane și ștampile, și {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, care este doar o unealtă de măsurare și nu apare niciodată într-un export.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (în nouă stiluri pentru ferestre, uși, acoperișuri și firme), {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} și {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (în nouă stiluri pentru ferestre, uși, acoperișuri și firme), {{ui:shape.houseRoof}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} și {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** cărămizi de îmbinat cu pasul obișnuit al nopilor, în orice mărime: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, pante, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.pinHole}} și cărămizi mari și mini.
 
 Un triunghi se obține în două feluri: {{ui:shape.polygon}} cu trei laturi este un triunghi isoscel, „Roof” din Tinkercad, iar {{ui:shape.wedge}} este un triunghi dreptunghic. Ambele sunt prisme triunghiulare adevărate. Pentru o gaură triunghiulară, copiază forma, fă copia mai mică, marchează-o ca gaură și aliniază-o cu {{ui:editor.tool.centerOnWorkplane}} sau {{ui:editor.tool.align}}. {{ui:editor.tool.align}} centrează un {{ui:shape.polygon}} cu trei laturi pe propriul centru geometric, nu pe caseta de încadrare, în timp ce {{ui:editor.tool.centerOnWorkplane}} și {{ui:shape.wedge}} folosesc caseta de încadrare, cea mai mică casetă care cuprinde forma, așa că un pătrat înjumătățit contează tot ca pătrat întreg. Căutarea de comenzi ([[Ctrl]]+[[K]]) găsește ambele forme și sub „triangle”, iar poligonul sub „roof”. Proprietățile penei arată și {{ui:prop.wedgeAngle}}, unghiul pantei ei față de platformă. Scrie un unghi și înălțimea se schimbă potrivit, la aceeași lățime, ceea ce este util pentru a așeza un plan de lucru pe o față, în unghi.
@@ -411,6 +411,14 @@ Așază întâi elementele, apoi dă-i peretelui textura de suprafață: cărăm
 4. Pentru o lumină în casă, setează {{ui:archPart.wall}} la grosimea peretelui (aici 4 mm) și fă clic pe {{ui:archPart.addCutout}}. Selectează peretele și decupajul și fă clic pe {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): acum peretele are deschiderea din spatele geamurilor.
 5. Selectează peretele, deschide {{ui:inspector.surfaceTexture}} și alege {{ui:surfaceTexture.bricks}}. Cărămizile se opresc în jurul ferestrei, iar ea păstrează un pat neted pe care să fie lipită.
 6. Printează fereastra culcată pe spate, așa cum stă un element nou, și lipește-o pe patul ei. Sau printeaz-o împreună cu peretele, cu peretele culcat pe spate: glafurile înclinate nu au nevoie de suporturi.
+
+### Un acoperiș de casă
+
+{{ui:shape.houseRoof}} este un acoperiș gata făcut pentru o casă în miniatură. Îl găsești la {{ui:library.section.architecture}}. Stă pe partea de jos plată, deci se printează fără suporturi, și se așază pe pereți. {{ui:houseRoof.type}} oferă {{ui:houseRoof.type.gable}}, {{ui:houseRoof.type.hip}} (o piramidă peste o casă pătrată), {{ui:houseRoof.type.halfHip}}, {{ui:houseRoof.type.gambrel}} și {{ui:houseRoof.type.mansard}} cu partea de jos abruptă, și {{ui:houseRoof.type.shed}}.
+
+Scrie mărimea casei, măsurată la exteriorul pereților, în {{ui:houseRoof.length}} și {{ui:houseRoof.width}}: {{ui:houseRoof.overhang}} se adaugă de jur împrejur, iar {{ui:houseRoof.pitch}} stabilește înălțimea. Și mânerele schimbă mărimea, iar panta se adaptează.
+
+Acoperișul este plin. Pentru o lumină înăuntru folosește {{ui:editor.tool.hollow}} cu partea de jos deschisă. {{ui:inspector.surfaceTexture}} cu {{ui:surfaceTexture.roof}} îl acoperă cu șindrilă sau țigle, iar lucarnele și coșurile se așază pe pantele lui.
 
 ### O ramă de fereastră
 

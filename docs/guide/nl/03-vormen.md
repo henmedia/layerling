@@ -32,7 +32,7 @@ Wat de bibliotheek te bieden heeft:
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, ook langs een cirkelboog of een eigen curve, {{ui:shape.braille}}, het {{ui:shape.nameTag}}, het {{ui:shape.iconTag}} en de {{ui:shape.qrCode}}. Meer in [Tekst](chapter:tekst).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, de {{ui:shape.knurl}} voor handgrepen, {{ui:shape.patties}}, een plaat met een patroon voor sjablonen en stempels, en de {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** de {{ui:shape.ruler}}, die alleen een meetinstrument is en nooit in een export terechtkomt.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (in negen stijlen voor ramen, deuren, daken en uithangborden), {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} en {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (in negen stijlen voor ramen, deuren, daken en uithangborden), {{ui:shape.houseRoof}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} en {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** klembouwstenen met de gangbare noppenmaat in elke grootte: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, dakpannen, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.pinHole}}, en grote en ministenen.
 
 Een driehoek krijg je op twee manieren: de {{ui:shape.polygon}} met drie zijden is een gelijkbenige driehoek, het "Roof" van Tinkercad, en de {{ui:shape.wedge}} is een rechthoekige driehoek. Beide zijn echte driehoekige prisma's. Voor een driehoekig gat kopieer je de vorm, maak je de kopie kleiner, markeer je hem als gat en lijn je hem uit met {{ui:editor.tool.centerOnWorkplane}} of {{ui:editor.tool.align}}. {{ui:editor.tool.align}} centreert een driezijdige {{ui:shape.polygon}} op zijn eigen geometrische middelpunt in plaats van de omhullende doos, terwijl {{ui:editor.tool.centerOnWorkplane}} en {{ui:shape.wedge}} de omhullende doos gebruiken, de kleinste doos waar de vorm in past, dus een gehalveerd vierkant telt nog steeds als een heel vierkant. Opdrachten zoeken ([[Ctrl]]+[[K]]) vindt beide vormen ook onder "driehoek", en de veelhoek onder "dak". In de eigenschappen van de wig staat ook {{ui:prop.wedgeAngle}}, de hoek van de schuine kant ten opzichte van de plaat. Typ een hoek en de hoogte past zich aan bij dezelfde breedte, handig om een werkvlak op een vlak schuin te zetten.
@@ -411,6 +411,14 @@ Zet eerst de bouwdelen, geef dan de muur zijn oppervlak: bakstenen, stenen, plan
 4. Voor een lampje in het huis zet je {{ui:archPart.wall}} op de dikte van de muur (hier 4 mm) en klik je op {{ui:archPart.addCutout}}. Selecteer de muur en de uitsparing en klik op {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): nu heeft de muur de opening achter de ruiten.
 5. Selecteer de muur, open {{ui:inspector.surfaceTexture}} en kies {{ui:surfaceTexture.bricks}}. De bakstenen houden op rond het raam, en het raam houdt een glad bed om op te lijmen.
 6. Print het raam op zijn rug, zoals een nieuw bouwdeel ligt, en lijm het op zijn bed. Of print het samen met de muur, die dan op zijn rug ligt: de schuine vensterbanken hebben geen steun nodig.
+
+### Een huisdak
+
+{{ui:shape.houseRoof}} is een kant-en-klaar dak voor een modelhuis. Je vindt het onder {{ui:library.section.architecture}}. Het ligt op zijn vlakke onderkant, print dus zonder ondersteuning, en je zet het op de muren. {{ui:houseRoof.type}} biedt {{ui:houseRoof.type.gable}}, {{ui:houseRoof.type.hip}} (een piramide op een vierkant huis), {{ui:houseRoof.type.halfHip}}, {{ui:houseRoof.type.gambrel}} en {{ui:houseRoof.type.mansard}} met een steil onderste deel, en {{ui:houseRoof.type.shed}}.
+
+Vul bij {{ui:houseRoof.length}} en {{ui:houseRoof.width}} de maat van je huis in, gemeten aan de buitenkant van de muren: {{ui:houseRoof.overhang}} komt er rondom bij, en {{ui:houseRoof.pitch}} bepaalt de hoogte. Ook met de grepen verander je de maat, de helling volgt dan.
+
+Het dak is massief. Voor een lampje binnenin gebruik je {{ui:editor.tool.hollow}} met een open onderkant. {{ui:inspector.surfaceTexture}} met {{ui:surfaceTexture.roof}} bedekt het met shingles of pannen, en dakkapellen en schoorstenen landen op de schuine vlakken.
 
 ### Een raamkozijn
 

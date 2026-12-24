@@ -32,7 +32,7 @@ Vad biblioteket erbjuder:
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, även längs en cirkelbåge eller en egen kurva, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} och {{ui:shape.qrCode}}. Mer i [Text](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} för grepp, {{ui:shape.patties}}, en platta med mönster för schabloner och stämplar, och {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, som bara är ett mätverktyg och aldrig kommer med i en export.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (i nio stilar för fönster, dörrar, tak och skyltar), {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} och {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (i nio stilar för fönster, dörrar, tak och skyltar), {{ui:shape.houseRoof}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} och {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** byggklossar med vanligt knoppavstånd i alla storlekar: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, takpannor, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.pinHole}} samt stora klossar och miniklossar.
 
 En triangel får du på två sätt: {{ui:shape.polygon}} med tre sidor är en likbent triangel – Tinkercads ”Roof” – och {{ui:shape.wedge}} är en rätvinklig triangel. Båda är riktiga triangulära prismor. För ett triangulärt hål kopierar du formen, gör kopian mindre, gör den till ett hål och riktar in den med {{ui:editor.tool.centerOnWorkplane}} eller {{ui:editor.tool.align}}. {{ui:editor.tool.align}} centrerar en tresidig {{ui:shape.polygon}} på sin egen geometriska mittpunkt i stället för den omslutande lådan, medan {{ui:editor.tool.centerOnWorkplane}} och {{ui:shape.wedge}} använder den omslutande lådan, den minsta box som omsluter formen, så en halverad kvadrat räknas fortfarande som en hel kvadrat. Kommandosökningen ([[Ctrl]]+[[K]]) hittar också båda formerna under ”triangle”, och polygonen under ”roof”. Kilens egenskaper visar också {{ui:prop.wedgeAngle}}, vinkeln på dess sluttning mot plattan. Skriv en vinkel så ändras höjden så att den passar vid samma bredd, praktiskt för att ställa en arbetsyta på en yta snett.
@@ -411,6 +411,14 @@ Placera delarna först och ge sedan väggen dess ytmönster: tegel, sten, brädo
 4. För en lampa inne i huset ställer du {{ui:archPart.wall}} på väggens tjocklek (här 4 mm) och klickar på {{ui:archPart.addCutout}}. Markera väggen och urtaget och klicka på {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): nu har väggen öppningen bakom rutorna.
 5. Markera väggen, öppna {{ui:inspector.surfaceTexture}} och välj {{ui:surfaceTexture.bricks}}. Teglet slutar runt fönstret, och fönstret behåller en slät bädd att limmas fast på.
 6. Skriv ut fönstret på rygg, så som en ny del ligger, och limma fast det på sin bädd. Eller skriv ut det tillsammans med väggen, som då ligger på rygg: de sneda fönsterbänkarna behöver inget stöd.
+
+### Ett hustak
+
+{{ui:shape.houseRoof}} är ett färdigt tak till ett modellhus. Du hittar det under {{ui:library.section.architecture}}. Det ligger på sin platta undersida, skrivs alltså ut utan stöd, och ställs ovanpå väggarna. {{ui:houseRoof.type}} har {{ui:houseRoof.type.gable}}, {{ui:houseRoof.type.hip}} (en pyramid över ett kvadratiskt hus), {{ui:houseRoof.type.halfHip}}, {{ui:houseRoof.type.gambrel}} och {{ui:houseRoof.type.mansard}} med en brant nedre del, och {{ui:houseRoof.type.shed}}.
+
+Skriv in husets storlek, mätt utanpå väggarna, i {{ui:houseRoof.length}} och {{ui:houseRoof.width}}: {{ui:houseRoof.overhang}} läggs till runt om, och {{ui:houseRoof.pitch}} bestämmer höjden. Du kan också ändra storleken med handtagen, då följer lutningen med.
+
+Taket är massivt. För ett ljus inuti använder du {{ui:editor.tool.hollow}} med öppen undersida. {{ui:inspector.surfaceTexture}} med {{ui:surfaceTexture.roof}} täcker det med spån eller tegel, och takkupor och skorstenar landar på dess lutningar.
 
 ### En fönsterram
 
