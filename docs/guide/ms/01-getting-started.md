@@ -54,7 +54,7 @@ Tudingkan tetikus pada butang untuk melihat namanya. Jika anda tidak pasti fungs
 
 ### Namakan semula reka bentuk
 
-{{ui:editor.renameProject}}: ikon pensel di sebelah nama di bahagian paling atas. Taip nama baharu dan tekan [[Enter]].
+{{ui:editor.renameProject}}: ikon pensel di sebelah nama di bahagian paling atas. Taip nama baharu dan tekan [[Enter]]. Butang di sebelahnya, {{ui:dashboard.nameAndDescription}}, membuka satu tetingkap untuk kedua-duanya, nama dan keterangan.
 
 ### Nama reka bentuk
 

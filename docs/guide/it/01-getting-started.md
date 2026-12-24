@@ -54,7 +54,7 @@ Passa il puntatore su un pulsante per vederne il nome. Se non sai a cosa serve, 
 
 ### Rinominare il progetto
 
-{{ui:editor.renameProject}} è la matita accanto al nome in cima alla finestra. Digita il nuovo nome e premi [[Enter]].
+{{ui:editor.renameProject}} è la matita accanto al nome in cima alla finestra. Digita il nuovo nome e premi [[Enter]]. Il pulsante accanto, {{ui:dashboard.nameAndDescription}}, apre un'unica finestra per entrambi, il nome e la descrizione.
 
 ### Nome del progetto
 

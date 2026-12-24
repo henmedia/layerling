@@ -54,7 +54,7 @@ layerling 是一款直接在瀏覽器中執行的 3D 列印設計程式。你用
 
 ### 重新命名設計
 
-{{ui:editor.renameProject}}：最上方名稱旁邊的鉛筆圖示。輸入新名稱並按 [[Enter]]。
+{{ui:editor.renameProject}}：最上方名稱旁邊的鉛筆圖示。輸入新名稱並按 [[Enter]]。旁邊的{{ui:dashboard.nameAndDescription}}按鈕會開啟一個視窗，名稱和說明都在其中。
 
 ### 設計名稱
 

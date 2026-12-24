@@ -54,7 +54,7 @@ Håll muspekaren över en knapp för att se dess namn. Om du är osäker på vad
 
 ### Byt namn på design
 
-{{ui:editor.renameProject}}: pennan bredvid namnet längst upp. Skriv det nya namnet och tryck [[Enter]].
+{{ui:editor.renameProject}}: pennan bredvid namnet längst upp. Skriv det nya namnet och tryck [[Enter]]. Knappen bredvid, {{ui:dashboard.nameAndDescription}}, öppnar ett enda fönster för båda, namnet och beskrivningen.
 
 ### Designnamn
 

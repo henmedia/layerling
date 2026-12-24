@@ -167,7 +167,7 @@ function rebuild(cad: OcctKernel, positions: ArrayLike<number>, indices: ArrayLi
     }
     options.debug?.("not built with its slight cones: as without them");
   }
-  if (freeform && options.refuseFreeform) {
+  if (freeform && options.refuseFreeform && !isSmallPolyhedron(seg, welded.triangles.length)) {
     if (searchCut) throw new Error(EXACT_MESH_TIME_MESSAGE);
     throw new Error(`${EXACT_MESH_FREEFORM_MESSAGE} (${Math.floor(100 * (1 - doubtful))} %)`);
   }
@@ -336,6 +336,17 @@ function outOfTime(options: ExactMeshOptions): null {
   options.onTimeUp?.();
   if (options.refuseFreeform) throw new Error(EXACT_MESH_TIME_MESSAGE);
   return null;
+}
+
+/** Up to this many triangles a mesh of flat faces alone is a polyhedron, even if most of its faces are single triangles. */
+const POLYHEDRON_TRIANGLES = 100;
+
+/**
+ * A pyramid or a tetrahedron: every side is one triangle, which on a figure is a sign of a free-form surface. With so
+ * few triangles they are taken for the body's own sides, on a coarse ball too: 80 flat faces are quick and valid (o2gp-91).
+ */
+function isSmallPolyhedron(seg: MeshSegmentation, triangles: number) {
+  return triangles <= POLYHEDRON_TRIANGLES && seg.regions.every((region) => region.surface.kind === "plane" && !region.facet);
 }
 
 /**

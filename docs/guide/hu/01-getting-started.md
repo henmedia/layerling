@@ -54,7 +54,7 @@ Vidd az egeret egy gomb fölé, és látod a nevét. Ha nem vagy biztos benne, m
 
 ### Terv átnevezése
 
-{{ui:editor.renameProject}}: a ceruza a név mellett egészen fent. Írd be az új nevet, és nyomd meg az [[Enter]] billentyűt.
+{{ui:editor.renameProject}}: a ceruza a név mellett egészen fent. Írd be az új nevet, és nyomd meg az [[Enter]] billentyűt. A mellette lévő gomb, a {{ui:dashboard.nameAndDescription}}, egyetlen ablakot nyit mindkettőhöz, a névhez és a leíráshoz.
 
 ### A terv neve
 

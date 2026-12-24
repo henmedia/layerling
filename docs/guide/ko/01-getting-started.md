@@ -54,7 +54,7 @@ layerling은 브라우저에서 바로 실행되는 3D 프린팅용 디자인 �
 
 ### 디자인 이름 바꾸기
 
-{{ui:editor.renameProject}} 버튼은 맨 위 디자인 이름 옆의 연필 아이콘입니다. 새 이름을 입력하고 [[Enter]] 키를 누르세요.
+{{ui:editor.renameProject}} 버튼은 맨 위 디자인 이름 옆의 연필 아이콘입니다. 새 이름을 입력하고 [[Enter]] 키를 누르세요. 그 옆의 {{ui:dashboard.nameAndDescription}} 버튼을 누르면 이름과 설명을 함께 적는 창이 열립니다.
 
 ### 디자인 이름
 
