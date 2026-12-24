@@ -4089,7 +4089,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "surfaceTexture.fine": "Тонкая",
   "inspector.surfaceMask": "Маска текстуры",
   "inspector.surfaceMaskHint": "Помощник для текстуры поверхности другого тела: там, где это тело в него входит, текстуры не будет — или она будет только там. Учитывается, когда другое тело получает текстуру, даже если это скрыто. Перед печатью скройте или удалите его.",
-  "inspector.surfaceMaskTip": "Чтобы часть осталась гладкой, поставьте туда параллелепипед, цилиндр или сферу и сделайте его маской текстуры в его настройках.",
+  "inspector.surfaceMaskTip": "Чтобы часть осталась гладкой, поставьте туда куб, цилиндр или сферу и сделайте его маской текстуры в его настройках.",
   "inspector.surfaceFacesAll": "Узор наносится на все грани.",
   "inspector.surfaceFacesSome": "Выбрано граней: {count}. Узор получают только они.",
   "inspector.surfaceFacesPick": "Выбрать грани",

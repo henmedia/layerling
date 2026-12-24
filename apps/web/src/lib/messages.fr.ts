@@ -3674,7 +3674,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "surfaceTexture.fine": "Fine",
   "inspector.surfaceMask": "Masque de texture",
   "inspector.surfaceMaskHint": "Une aide pour la texture de surface d'un autre corps : là où ce corps y pénètre, la texture reste à l'écart, ou ne va que là. Il compte quand l'autre corps reçoit sa texture, même masqué. Masquez-le ou supprimez-le avant l'impression.",
-  "inspector.surfaceMaskTip": "Pour garder une partie lisse, placez-y un cube, un cylindre ou une sphère et faites-en un masque de texture dans ses réglages.",
+  "inspector.surfaceMaskTip": "Pour garder une partie lisse, placez-y une boîte, un cylindre ou une sphère et faites-en un masque de texture dans ses réglages.",
   "inspector.surfaceFacesAll": "Le motif va sur toutes les faces.",
   "inspector.surfaceFacesSome": "Faces choisies : {count}. Elles seules reçoivent le motif.",
   "inspector.surfaceFacesPick": "Choisir les faces",

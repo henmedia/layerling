@@ -3639,7 +3639,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "surfaceTexture.fine": "细",
   "inspector.surfaceMask": "纹理遮罩",
   "inspector.surfaceMaskHint": "供另一个实体的表面纹理使用的辅助对象：这个实体伸入它的地方，纹理会让开，或者只出现在那里。那个实体生成纹理时会计入它，即使这个对象被隐藏。打印前请把它隐藏或删除。",
-  "inspector.surfaceMaskTip": "要让某个零件保持平滑，可以在那里放一个盒子、圆柱或球体，并在它自己的设置里设为纹理遮罩。",
+  "inspector.surfaceMaskTip": "要让某个零件保持平滑，可以在那里放一个长方体、圆柱或球体，并在它自己的设置里设为纹理遮罩。",
   "inspector.surfaceFacesAll": "图案会加到每个面上。",
   "inspector.surfaceFacesSome": "已选中的面：{count} 个。只有它们会加上图案。",
   "inspector.surfaceFacesPick": "选择面",

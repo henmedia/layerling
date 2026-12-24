@@ -398,6 +398,7 @@ const FORMER_HEADING_IDS = {
   "verktygsfaelt-storlek-och-knappar": ["utseende-knappar-i-verktygsfaeltet"],
   "styrning-markera-och-flytta": ["utseende-markera-och-flytta"],
   "utseende-tema-och-vykub": ["utseende-tema-verktygsfaelt-och-vykub"],
+  "wie-runde-ich-die-ecken-eines-quaders-oder-einer-platte-ab": ["wie-runde-ich-die-ecken-einer-box-oder-platte-ab"],
 };
 
 export function renderBlocks(markdown, context) {
