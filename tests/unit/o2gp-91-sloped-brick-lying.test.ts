@@ -20,6 +20,14 @@ const frameOf = (shape: WorkplaneShape) => selectionFrameForShapes([shape], [sha
 /** The middle of the brick's own base: where it would sit on the brick below. */
 const base = (shape: WorkplaneShape) => shapeCenter(shape).add(new THREE.Vector3(0, ((shape.mirrorY ? 1 : -1) * shape.height) / 2, 0).applyQuaternion(quaternionForShape(shape)));
 
+function pullNear(start: WorkplaneShape, by: number) {
+  const frame = frameOf(start);
+  const signs = resizeSignsForHandle("near-mid");
+  const from = frame.center.clone().addScaledVector(frame.zAxis, (signs.z * frame.depth) / 2);
+  const transform = { startShape: start, items: [{ id: "s", startShape: start, startCenter: shapeCenter(start), startQuaternion: new THREE.Quaternion() }], selectionFrame: frame, scaleStartPoint: from, scaleSigns: signs, scaleAnchorPoint: resizeAnchorPointForFrame(frame, signs) };
+  return canonicalizeShape({ ...start, ...resizeShapeFromFrameHandle(transform as never, from.clone().addScaledVector(frame.zAxis, signs.z * by), "near-mid", false, false, 0, 1000) } as WorkplaneShape);
+}
+
 describe("a sloped brick lying on its side keeps its place when its row of studs comes or goes", () => {
   for (const [brickType, by] of [["slope", -6], ["ridge", 25.4]] as const) {
     for (const mirrorY of [false, true]) {
@@ -36,11 +44,7 @@ describe("a sloped brick lying on its side keeps its place when its row of studs
 
     it(`${brickType}: a side handle of a slanting one`, () => {
       const start = brick({ brickType, rotationX: 30, rotation: 20, rotationZ: 10 });
-      const frame = frameOf(start);
-      const signs = resizeSignsForHandle("near-mid");
-      const from = frame.center.clone().addScaledVector(frame.zAxis, (signs.z * frame.depth) / 2);
-      const transform = { startShape: start, items: [{ id: "s", startShape: start, startCenter: shapeCenter(start), startQuaternion: new THREE.Quaternion() }], selectionFrame: frame, scaleStartPoint: from, scaleSigns: signs, scaleAnchorPoint: resizeAnchorPointForFrame(frame, signs) };
-      const next = canonicalizeShape({ ...start, ...resizeShapeFromFrameHandle(transform as never, from.clone().addScaledVector(frame.zAxis, signs.z * by), "near-mid", false, false, 0, 1000) } as WorkplaneShape);
+      const next = pullNear(start, by);
       expect(Math.abs(next.height - start.height)).toBeCloseTo(1.8, 6);
       const moved = base(next).sub(base(start));
       const across = new THREE.Vector3(0, 0, 1).applyQuaternion(quaternionForShape(start));
@@ -48,6 +52,17 @@ describe("a sloped brick lying on its side keeps its place when its row of studs
       expect(moved.clone().addScaledVector(across, -moved.dot(across)).length()).toBeLessThan(0.002);
       expect(Math.abs(moved.dot(across))).toBeCloseTo(Math.abs((next.depth ?? 0) - (start.depth ?? 0)) / 2, 2);
     });
+  }
+
+  for (const [brickType, by] of [["slope", -6], ["ridge", 25.4]] as const) {
+    for (const [how, patch] of [["upright", {}], ["mirrored upside down", { mirrorY: true }], ["turned upside down", { rotationX: 180 }]] as const) {
+      it(`${brickType}, ${how}: a side handle leaves it standing where it stood`, () => {
+        const start = brick({ brickType, ...patch });
+        const next = pullNear(start, by);
+        expect(Math.abs(next.height - start.height)).toBeCloseTo(1.8, 6);
+        expect(worldBoxOfShapes([next]).min.y).toBeCloseTo(0, 3);
+      });
+    }
   }
 
   it("a plain brick and an upright sloped one stay as they were", () => {

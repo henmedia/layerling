@@ -625,8 +625,8 @@ export function patchWithUniformHeightScale(
 
 /**
  * A sloped brick one row deep has no studs, so its height changes when its length alone is pulled. The box patch was
- * placed for the old height: the middle goes half the difference along the brick's own upright, so its base stays where
- * it is. Lying on its side, the brick sank 0.9 mm under the plate or rose above it (o2gp-91).
+ * placed for the old height: the middle goes half the difference along the brick's own upright, so its base (upside
+ * down its top) stays where it is. Lying on its side, the brick sank 0.9 mm under the plate or rose above it (o2gp-91).
  */
 function sizedPatchKeepingBase(shape: WorkplaneShape, box: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
   const sized = pulleySizedPatch(shape, box);
@@ -634,7 +634,9 @@ function sizedPatchKeepingBase(shape: WorkplaneShape, box: Partial<WorkplaneShap
   if (box.height !== undefined && Math.abs(box.height - shape.height) > 1e-6) return sized;
   const grown = sized.height - shape.height;
   if (Math.abs(grown) < 1e-6) return sized;
-  const middle = new THREE.Vector3(0, (mirrorSign(shape.mirrorY) * grown) / 2, 0).applyQuaternion(quaternionForShape(shape));
+  const up = new THREE.Vector3(0, mirrorSign(shape.mirrorY), 0).applyQuaternion(quaternionForShape(shape));
+  // Upside down the base is on top: there the face it stands on stays.
+  const middle = up.multiplyScalar(((up.y < -1e-3 ? -1 : 1) * grown) / 2);
   return {
     ...sized,
     x: cleanNearZero((box.x ?? shape.x) + middle.x, 0.0005),
