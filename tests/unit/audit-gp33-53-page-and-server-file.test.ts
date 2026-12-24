@@ -209,7 +209,7 @@ async function openStartPage(ready = ".project-card", strict = false) {
   document.body.appendChild(host);
   root = createRoot(host);
   await act(async () => root!.render(strict ? createElement(StrictMode, null, createElement(Home)) : createElement(Home)));
-  await until(() => host!.querySelector(ready), "the page");
+  await until(() => host!.querySelector(ready) && (ready === ".project-card" || seen.view), "the page");
 }
 /** The page is loaded again: what is only in memory is gone, and so is every wait. */
 async function reload(address = "/", strict = false) {
@@ -231,7 +231,8 @@ async function tab(label: "dashboard.tabServer" | "dashboard.tabBrowser") {
 }
 async function openCard() {
   await act(async () => document.querySelector<HTMLButtonElement>(".shared-project-card .project-card-open")!.click());
-  await until(() => document.querySelector(".editor-stage.active") && !document.querySelector(".shared-project-card.is-opening"), "the editor");
+  // The 3D view is a module of its own: on a slow machine it comes after the editor.
+  await until(() => document.querySelector(".editor-stage.active") && !document.querySelector(".shared-project-card.is-opening") && seen.view, "the editor");
   await pass(1500);
 }
 async function home() {
