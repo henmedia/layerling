@@ -1,5 +1,6 @@
 import { changesLockedOutline } from "@/lib/sketchLock";
 import { addLineIntersectionPoints } from "@/lib/sketchPointRefinement";
+import { removeSketchSegments } from "@/lib/sketchSegmentCurve";
 import type { SketchImage, SketchPoint, SketchProfile, SketchSegment } from "@/types/layerling";
 
 /*
@@ -32,8 +33,21 @@ type Bounds = { minX: number; maxX: number; minZ: number; maxZ: number };
 /**
  * The selected geometry as a self-contained piece: a selected line brings its
  * end points along, and a line is only taken when both of its ends are.
+ * Copied points keep no handle that only a side left behind used, as when that side is deleted: a piece out of a chain
+ * of curves came with a handle at each end that bent nothing (audit gp34-71).
  */
 export function copySketchSelection(profile: SketchProfile, selection: SketchClipboardSelection): SketchClipboard | null {
+  const copied = copySketchPartsAsTheyAre(profile, selection);
+  if (!copied) return null;
+  const pointIds = new Set(copied.points.map((point) => point.id));
+  const leftBehind = profile.segments.filter((segment) => pointIds.has(segment.startId) !== pointIds.has(segment.endId));
+  if (!leftBehind.length) return copied;
+  const { points, segments } = removeSketchSegments({ points: copied.points, segments: [...copied.segments, ...leftBehind] }, leftBehind.map((segment) => segment.id));
+  return { ...copied, points, segments };
+}
+
+/** The same with every handle the points have: Mirror joins its copy to the points on the axis, where the sides left behind still bend by them. */
+export function copySketchPartsAsTheyAre(profile: SketchProfile, selection: SketchClipboardSelection): SketchClipboard | null {
   if (!selection) return null;
   const selectedPointIds = selection.kind === "point" ? [selection.id] : selection.kind === "multiple" ? selection.pointIds : [];
   const selectedSegmentIds = new Set(selection.kind === "segment" ? [selection.id] : selection.kind === "multiple" ? selection.segmentIds : []);

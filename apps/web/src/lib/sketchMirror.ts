@@ -1,4 +1,4 @@
-import { copySketchSelection, type SketchClipboardSelection } from "@/lib/sketchClipboard";
+import { copySketchPartsAsTheyAre, type SketchClipboardSelection } from "@/lib/sketchClipboard";
 import { addLineIntersectionPoints } from "@/lib/sketchPointRefinement";
 import type { SketchPoint, SketchProfile, SketchSegment } from "@/types/layerling";
 
@@ -71,7 +71,7 @@ export function mirrorSketchSelection(
   axis: SketchMirrorAxis,
   createId: (prefix: string) => string,
 ) {
-  const copied = copySketchSelection(profile, selection);
+  const copied = copySketchPartsAsTheyAre(profile, selection);
   if (!copied || copied.points.length === 0) return null;
 
   // On the axis a point is its own image; the copy reuses it instead of laying a second point on it.
