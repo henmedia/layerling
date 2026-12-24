@@ -17,7 +17,7 @@ function stlHeader(buffer: ArrayBuffer) {
 }
 
 /** The first line of layerling's own old text exports: "layerling" or "layerling_design" and nothing behind it (a UTF-8 byte order mark reads as three signs here). */
-const LAYERLING_STL_HEADER = /^(?:\u00ef\u00bb\u00bf)?\s*solid[ \t]+layerling(?:_design)?(?:[ \t]+facet\b|[ \t]*(?:[\r\n]|$))/;
+const LAYERLING_STL_HEADER = /^(?:\u00ef\u00bb\u00bf)?\s*solid[ \t]+layerling(?:_design)?(?:[ \t]+facet[ \t]+normal\b|[ \t]*(?:[\r\n]|$))/;
 
 /**
  * Whether an STL is already in layerling's own Y-up frame: only our own ASCII exports, known by their header. Every

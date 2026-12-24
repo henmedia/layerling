@@ -41,29 +41,42 @@ const stemOf = (name: string) => name.normalize("NFC").toLowerCase().replace(/\.
 
 /** The .mtl files an OBJ names (`mtllib`), as programs write them mostly at its beginning: one a line, its name may hold blanks, or several. */
 function namedMtlFiles(objSource: string) {
-  const first = objSource.indexOf("mtllib");
-  return first < 0 ? [] : [...objSource.slice(Math.max(0, objSource.lastIndexOf("\n", first)), first + 65_536).matchAll(/^[ \t]*mtllib[ \t]+(.+)$/gm)].flatMap((match) => match[1].trim().split(/(?<=\.mtl)\s+/i));
+  const names: string[] = [];
+  // Line by line only where the word stands: a file can have a hundred megabytes of corners.
+  for (let at = objSource.indexOf("mtllib"); at >= 0; at = objSource.indexOf("mtllib", at + 6)) {
+    let from = at;
+    while (from > 0 && (objSource[from - 1] === " " || objSource[from - 1] === "\t")) from -= 1;
+    if (from > 0 && objSource[from - 1] !== "\n" && objSource[from - 1] !== "\r") continue;
+    const line = /^mtllib[ \t]+([^\r\n]+)/.exec(objSource.slice(at, at + 4096));
+    if (line) names.push(...line[1].trim().split(/(?<=\.mtl)\s+/i));
+  }
+  return names;
 }
 
 /**
  * The .mtl texts for one OBJ, its own last: of two files that give a material of the same name, the later one counts.
  * Blender calls the material of every new model "Material", and with two models in one import both took the colours of
  * the .mtl read last. Its own is the file it names, first at that very place (in a ZIP), then the one of that name, then one
- * called like the OBJ, then any out of its own folder or ZIP, each rather out of its own folder. The others stay as they came, for a material its own does not know.
+ * called like the OBJ, then any out of its own folder or ZIP, each rather out of its own folder, then its own ZIP. The others stay as they came, for a material its own does not know.
  */
 function mtlSourcesFor(objSource: string, objName: string, at: FilePlace | undefined, mtl: readonly MtlSource[]): string[] {
   if (mtl.length < 2) return mtl.map(({ source }) => source);
   const named = namedMtlFiles(objSource).map(pathParts).filter((parts) => parts.length);
   const folder = pathParts(at?.path ?? objName).slice(0, -1);
-  const places = new Set(named.map((parts) => parts.reduce<string[]>((path, part) => (part === ".." ? path.slice(0, -1) : [...path, part]), folder).join("/")));
+  const places = new Set(named.map((parts) => {
+    const path = [...folder];
+    // A way up out of the ZIP leads to none of its files.
+    for (const part of parts) if (part !== "..") path.push(part); else if (path.pop() === undefined) return null;
+    return path.join("/");
+  }));
   const names = new Set(named.map((parts) => parts[parts.length - 1]));
   const rank = ({ place, path }: MtlSource) => {
     const parts = pathParts(path);
     const name = parts[parts.length - 1] ?? "";
     const samePlace = place === (at?.place ?? "");
-    if (samePlace && places.has(parts.join("/"))) return 7;
-    const near = samePlace && parts.slice(0, -1).join("/") === folder.join("/") ? 1 : 0;
-    return names.has(name) ? 5 + near : stemOf(name) === stemOf(objName) ? 3 + near : samePlace ? 1 + near : 0;
+    if (samePlace && places.has(parts.join("/"))) return 9;
+    const near = !samePlace ? 0 : parts.slice(0, -1).join("/") === folder.join("/") ? 2 : 1;
+    return names.has(name) ? 6 + near : stemOf(name) === stemOf(objName) ? 3 + near : near;
   };
   return mtl.map((entry) => ({ entry, rank: rank(entry) })).sort((a, b) => a.rank - b.rank).map(({ entry }) => entry.source);
 }

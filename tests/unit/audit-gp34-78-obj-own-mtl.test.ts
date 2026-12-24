@@ -51,7 +51,7 @@ describe("OBJ files brought in together, each with its own .mtl (audit gp34-78)"
       "models/a/part.obj": strToU8(obj("../shared/mat.mtl")), "models/shared/mat.mtl": strToU8(mtl(RED)), "other/mat.mtl": strToU8(mtl(BLUE)),
     });
     expect(await colours([new File([up as BlobPart], "up.zip")])).toEqual([["part", "#ff0000"]]);
-    const late = `${"v 1.000000 2.000000 3.000000\n".repeat(3000)}mtllib one_mat.mtl\n${obj(null).replace("f 1 3 2\nf 1 2 4\nf 2 3 4\nf 3 1 4", "f -4 -2 -3\nf -4 -3 -1\nf -3 -2 -1\nf -2 -4 -1")}`;
+    const late = `${"v 1.000000 2.000000 3.000000\n".repeat(3000)}usemtl mtllib\n# mtllib two_mat.mtl\n${"vn 0 0 1\n".repeat(9000)}mtllib one_mat.mtl\n${obj(null).replace("f 1 3 2\nf 1 2 4\nf 2 3 4\nf 3 1 4", "f -4 -2 -3\nf -4 -3 -1\nf -3 -2 -1\nf -2 -4 -1")}`;
     expect((await colours([
       new File([late], "one.obj"), new File([mtl(RED)], "one_mat.mtl"), new File([obj("two_mat.mtl")], "two.obj"), new File([mtl(BLUE)], "two_mat.mtl"),
     ])).map(([, colour]) => colour)).toEqual(["#ff0000", "#0000ff"]);
@@ -59,6 +59,10 @@ describe("OBJ files brought in together, each with its own .mtl (audit gp34-78)"
       "a/model.obj": strToU8(obj(null)), "a/obj.mtl": strToU8(mtl(RED)), "b/model.obj": strToU8(obj(null)), "b/obj.mtl": strToU8(mtl(BLUE)),
     });
     expect((await colours([new File([folders as BlobPart], "folders.zip")])).map(([, colour]) => colour)).toEqual(["#ff0000", "#0000ff"]);
+    const beside = (kd: string) => zipSync({ "mesh/part.obj": strToU8(obj("mat.mtl")), "materials/mat.mtl": strToU8(mtl(kd)) });
+    expect((await colours([new File([beside(RED) as BlobPart], "one.zip"), new File([beside(BLUE) as BlobPart], "two.zip")])).map(([, colour]) => colour)).toEqual(["#ff0000", "#0000ff"]);
+    const above = zipSync({ "a/part.obj": strToU8(obj("../../mat.mtl")), "a/mat.mtl": strToU8(mtl(RED)), "mat.mtl": strToU8(mtl(BLUE)) });
+    expect(await colours([new File([above as BlobPart], "above.zip")])).toEqual([["part", "#ff0000"]]);
     const one = (kd: string) => zipSync({ "model.obj": strToU8(obj(null)), "obj.mtl": strToU8(mtl(kd)) });
     expect((await colours([new File([one(RED) as BlobPart], "one.zip"), new File([one(BLUE) as BlobPart], "two.zip")])).map(([, colour]) => colour)).toEqual(["#ff0000", "#0000ff"]);
   });

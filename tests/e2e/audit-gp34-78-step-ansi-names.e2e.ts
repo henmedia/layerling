@@ -58,6 +58,10 @@ describe("part names of a STEP file (audit gp34-78)", () => {
     for (let at = 0; at < marked.length; at += 1) if (marked[at] === 0x7e) marked[at] = 0xc3;
     expect((await parts(marked))[1]).toEqual(["Lid", "#0098c7"]);
     expect((await parts(new TextEncoder().encode(named("Part \uFFFD 1", "Lid"))))[0]).toEqual(["Part \uFFFD 1", "#ff0000"]);
+    // A Hebrew name with its last letter cut in half.
+    const hebrew = new TextEncoder().encode(named("\u05de\u05db\u05e1\u05d4~", "Lid"));
+    for (let at = 0; at < hebrew.length; at += 1) if (hebrew[at] === 0x7e) hebrew[at] = 0xd7;
+    expect((await parts(hebrew))[0][0]).toBe("\u05de\u05db\u05e1\u05d4\uFFFD");
   });
 
   it("in UTF-8 or escaped stay as they were, also beside a letter cut in half", async () => {
