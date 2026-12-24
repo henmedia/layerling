@@ -8,16 +8,19 @@
 import * as THREE from "three";
 import { acceleratedRaycast, computeBoundsTree, disposeBoundsTree, type MeshBVH } from "three-mesh-bvh";
 import { buildPartColoredMeshGeometry, getPartColoredMeshGeometry, lowestY, PART_COLOR_TRIANGLE_LIMIT } from "@/components/workplane/viewportShapeObjects";
+import { DirectedEdgeTable } from "@/lib/edgeTable";
 import { exportColorOrder, exportFaceColors, multicolorExportSolids, resolvedExportColor, type PartColorSolid } from "@/lib/editorBooleans";
 import { getManifoldRuntime, meshForShape, shapePlacementOf, type MeshData } from "@/lib/editorMeshCore";
 import { exportColorKey } from "@/lib/exportColors";
+import { cutAlongSolids, PAINT_CUT_TIME, type SolidsOnFace } from "@/lib/facePaintCut";
 import { splitShapesByPlaneOffThread } from "@/lib/geometryWorker";
 import { groupShowsPartColors } from "@/lib/groupColors";
+import { weldFlatOnGrid } from "@/lib/gridWeld";
 import { gridfinityLabelColor } from "@/lib/gridfinityLetterColor";
 import { loadedManifoldRuntime } from "@/lib/manifoldHandle";
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
 import type { PaintStroke, PaintVec3 } from "@/lib/paint";
-import { rebasePaintStrokes, withRebasedPaint } from "@/lib/paintMesh";
+import { dividedImportedMesh, paintBaseMesh, paintBodyMatrix, rebasePaintStrokes, withRebasedPaint } from "@/lib/paintMesh";
 import { withFaceColors } from "@/lib/pieceOfPaintedBody";
 import { paintFaceRuns } from "@/lib/slicerPaint";
 import { canonicalizeShape, preservesEdgeTreatmentSize, shapeDepth, shapeHasShapeDeform, shapeWidth } from "@/lib/workplaneShapes";
@@ -60,13 +63,15 @@ function mostOf(colors: readonly string[]): string {
   return [...counts].reduce((best, next) => (next[1] > best[1] ? next : best))[0];
 }
 
+/** Whether a part that shows, or one in it, has paint of its own. */
+const hasPaintedPart = (part: WorkplaneShape): boolean => !part.hidden && !part.hole && Boolean(part.paint?.length || part.groupedShapes?.some(hasPaintedPart));
+
 /**
  * The colours of a large group's faces as the file has them, whole triangles where two parts share a face: a face that
  * lies in the box of one part alone is that part's, the writer's rays decide the others. Null with a painted part in it.
  */
 export function largeFaceColors(group: WorkplaneShape): string[] | null {
-  const paintedPart = (part: WorkplaneShape): boolean => !part.hidden && !part.hole && Boolean(part.paint?.length || part.groupedShapes?.some(paintedPart));
-  const solids = group.groupedShapes!.some(paintedPart) ? null : partsByMatrix(group);
+  const solids = group.groupedShapes!.some(hasPaintedPart) ? null : partsByMatrix(group);
   if (!solids) return null;
   try {
     const mesh = meshForShape({ ...withoutParts(group), kind: "mesh" });
@@ -250,20 +255,80 @@ function scaleOf(shape: WorkplaneShape): THREE.Matrix4 {
 
 /** How far below a new face (mm) its part is looked for, as the file writer does (exportFaceColors). */
 const BELOW_FACE = 0.02;
+/** A part's surface running through a new face for less than this (mm) is no border to see. */
+const BORDER = 0.002;
+/** What looking for a face's borders takes, in milliseconds on a normal PC: for each face, and each side of the parts' outlines. */
+const BORDER_TIME = 0.2;
+const OUTLINE_TIME = 0.002;
+/** At how many depths the parts are looked for below a face outside them all. */
+const DEPTHS = 9;
 const PROBE = new THREE.Vector3(0.5773, 0.5774, 0.5775).normalize();
 
-/**
- * Colours the faces the group did not have, a fillet's or the inside of a hollow, as the parts they were made in: the
- * colour of the part a point just below the face lies in, or of the nearest one. A part's paint does not go onto new
- * surface, as on a single body. Where one face reaches over several parts (a long fillet's strips do), it and those like
- * it beside it take one colour together, the one most of them lies in, not one each in a zigzag.
- */
-function colorNewFaces(mesh: MeshData, colors: (string | undefined)[], solids: PartColorSolid[]) {
-  const first = solids[0].color;
-  if (solids.every((solid) => exportColorKey(solid.color) === exportColorKey(first))) {
-    colors.forEach((color, face) => { if (color === undefined) colors[face] = first; });
-    return;
+/** Where a solid's surface meets the plane at `offset` along `normal`: closed outlines of points, or null where it is open there. */
+function outlinesInPlane(tree: MeshBVH, normal: THREE.Vector3, offset: number): THREE.Vector3[][] | null {
+  const corners = [0, 1, 2].map(() => new THREE.Vector3());
+  const heights = [0, 0, 0];
+  const points = new Map<number, THREE.Vector3>();
+  const next = new Map<number, number[]>();
+  // In the plane two coordinates say which point it is: not the one along the normal.
+  const steep = [normal.x, normal.y, normal.z].map(Math.abs);
+  const [across, up] = steep[0] >= Math.max(steep[1], steep[2]) ? [1, 2] : steep[1] >= steep[2] ? [0, 2] : [0, 1];
+  // The same place whichever of its two faces the edge is met from.
+  const crossing = (one: number, two: number) => {
+    const [above, below] = heights[one] >= 0 ? [one, two] : [two, one];
+    const point = new THREE.Vector3().lerpVectors(corners[above], corners[below], heights[above] / (heights[above] - heights[below]));
+    const key = Math.round(point.getComponent(across) * 1e4) * 0x4000000 + Math.round(point.getComponent(up) * 1e4);
+    if (!points.has(key)) points.set(key, point);
+    return key;
+  };
+  tree.shapecast({
+    intersectsBounds: (box) => {
+      const middle = (box.min.x + box.max.x) * normal.x + (box.min.y + box.max.y) * normal.y + (box.min.z + box.max.z) * normal.z;
+      const reach = (box.max.x - box.min.x) * Math.abs(normal.x) + (box.max.y - box.min.y) * Math.abs(normal.y) + (box.max.z - box.min.z) * Math.abs(normal.z);
+      return Math.abs(middle - 2 * offset) <= reach + 1e-6;
+    },
+    intersectsRange: (first, count) => {
+      for (let face = first; face < first + count; face += 1) {
+        for (let side = 0; side < 3; side += 1) {
+          const at = tree.geometry.index ? tree.geometry.index.getX(face * 3 + side) : face * 3 + side;
+          heights[side] = corners[side].fromBufferAttribute(tree.geometry.getAttribute("position"), at).dot(normal) - offset;
+        }
+        // A corner in the plane counts as above it, for every face it belongs to: so the outlines close there too.
+        if (heights[0] >= 0 === heights[1] >= 0 && heights[1] >= 0 === heights[2] >= 0) continue;
+        let from = 0;
+        let to = 0;
+        for (let side = 0; side < 3; side += 1) {
+          const after = (side + 1) % 3;
+          if (heights[side] >= 0 && heights[after] < 0) from = crossing(side, after);
+          else if (heights[side] < 0 && heights[after] >= 0) to = crossing(side, after);
+        }
+        if (from === to) continue;
+        const list = next.get(from);
+        if (list) list.push(to);
+        else next.set(from, [to]);
+      }
+      return false;
+    },
+  });
+  const loops: THREE.Vector3[][] = [];
+  for (const [start, list] of next) {
+    while (list.length) {
+      const loop = [points.get(start)!];
+      let at = list.pop()!;
+      while (at !== start) {
+        loop.push(points.get(at)!);
+        const onward = next.get(at)?.pop();
+        if (onward === undefined) return null;
+        at = onward;
+      }
+      if (loop.length > 2) loops.push(loop);
+    }
   }
+  return loops;
+}
+
+/** Which part a point of a body lies in: `solids` in the body's frame, the first that holds it. */
+function partFinder(solids: PartColorSolid[]) {
   const raycaster = new THREE.Raycaster();
   const hits: THREE.Intersection[] = [];
   const hit = { point: new THREE.Vector3(), distance: 0, faceIndex: 0 };
@@ -272,25 +337,222 @@ function colorNewFaces(mesh: MeshData, colors: (string | undefined)[], solids: P
     if (!solid.probe.geometry.boundsTree) computeBoundsTree.call(solid.probe.geometry, { targetLeafSize: 12 });
     return solid.probe.geometry.boundsTree as MeshBVH;
   };
-  const partAt = (point: THREE.Vector3) => {
+  const apart = solids.reduce((box, solid) => box.union(solid.box), new THREE.Box3()).getSize(new THREE.Vector3()).length() / 10;
+  const cast = (solid: PartColorSolid) => {
+    treeOf(solid);
+    hits.length = 0;
+    solid.probe.raycast(raycaster, hits);
+    return hits;
+  };
+  /** The colour of the part, of the nearest where the point lies in none, and how far that one is. */
+  const partAt = (point: THREE.Vector3): { color: string; away: number } => {
     const around = solids.filter((solid) => solid.box.containsPoint(point));
-    // The point lies in the body, so in one of its parts: the only one that reaches there, or any where all share a colour.
-    if (around.length && around.every((solid) => solid.color === around[0].color)) return around[0].color;
+    // Where no other colour is near, the only one that reaches there has it: no tree is built for that. Near another it
+    // can be new ground between the two, in an inner corner filled up.
+    if (around.length && !solids.some((solid) => solid.color !== around[0].color && solid.box.distanceToPoint(point) < apart)) return { color: around[0].color, away: 0 };
     for (const solid of around) {
-      treeOf(solid);
       raycaster.set(point, PROBE);
-      hits.length = 0;
-      solid.probe.raycast(raycaster, hits);
-      if (hits.length % 2 === 1) return solid.color;
+      if (cast(solid).length % 2 === 1) return { color: solid.color, away: 0 };
     }
-    let [nearest, distance] = [first, Number.POSITIVE_INFINITY];
+    let [nearest, distance] = [solids[0].color, Number.POSITIVE_INFINITY];
     for (const solid of solids) {
       if (solid.box.distanceToPoint(point) >= distance) continue;
       const away = treeOf(solid).closestPointToPoint(point, hit, 0, distance)?.distance ?? Number.POSITIVE_INFINITY;
       if (away < distance) [nearest, distance] = [solid.color, away];
     }
-    return nearest;
+    return { color: nearest, away: distance };
   };
+  /** How far a part lies from a point outside them all along `down`, up to `most`; 0 for none. */
+  const depthBelow = (point: THREE.Vector3, down: THREE.Vector3, most: number) => {
+    let depth = Number.POSITIVE_INFINITY;
+    for (const solid of solids) {
+      if (solid.box.distanceToPoint(point) > most) continue;
+      raycaster.set(point, down);
+      for (const { distance } of cast(solid)) depth = Math.min(depth, distance);
+    }
+    return depth <= most ? depth : 0;
+  };
+  return { treeOf, partAt, depthBelow };
+}
+
+/** Whether a solid's surface runs through a triangle, further than `within` (mm) inside its sides. */
+function surfaceCrosses(tree: MeshBVH, triangle: THREE.Triangle, normal: THREE.Vector3, within: number): boolean {
+  const corners = [triangle.a, triangle.b, triangle.c];
+  const box = new THREE.Box3().setFromPoints(corners);
+  const sides = corners.map((corner, at) => {
+    const inward = new THREE.Vector3().crossVectors(normal, corners[(at + 1) % 3].clone().sub(corner)).normalize();
+    return { inward, offset: inward.dot(corner) + within };
+  });
+  const offset = normal.dot(triangle.a);
+  return tree.shapecast({
+    intersectsBounds: (bounds) => bounds.intersectsBox(box),
+    intersectsTriangle: (face) => {
+      const heights = [face.a, face.b, face.c].map((corner) => corner.dot(normal) - offset);
+      if (heights.every((height) => height >= 0) || heights.every((height) => height < 0)) return false;
+      const [from, to] = [0, 1, 2].flatMap((side) => {
+        const [one, two] = [heights[side], heights[(side + 1) % 3]];
+        if (one >= 0 === two >= 0) return [];
+        const ends = [face.a, face.b, face.c];
+        return [new THREE.Vector3().lerpVectors(ends[side], ends[(side + 1) % 3], one / (one - two))];
+      });
+      let [start, end] = [0, 1];
+      for (const { inward, offset: least } of sides) {
+        const [one, two] = [inward.dot(from) - least, inward.dot(to) - least];
+        if (one <= 0 && two <= 0) return false;
+        if (one < 0) start = Math.max(start, one / (one - two));
+        else if (two < 0) end = Math.min(end, one / (one - two));
+      }
+      return start < end;
+    },
+  });
+}
+
+/** The faces across the three sides of a face. */
+function facesBeside(mesh: MeshData): (face: number) => number[] {
+  const { ids } = weldFlatOnGrid(Float64Array.from(mesh.faces.flatMap((face) => face.flatMap((corner) => mesh.vertices[corner]))), 1e-4);
+  const next = (side: number) => (side % 3 === 2 ? side - 2 : side + 1);
+  const table = new DirectedEdgeTable(ids.length);
+  const faceAt = new Int32Array(table.capacity);
+  for (let side = 0; side < ids.length; side += 1) faceAt[table.slot(ids[side], ids[next(side)])] = Math.floor(side / 3);
+  return (face) => [0, 1, 2].flatMap((corner) => {
+    const slot = table.find(ids[next(face * 3 + corner)], ids[face * 3 + corner]);
+    return slot < 0 ? [] : [faceAt[slot]];
+  });
+}
+
+/**
+ * Colours the faces the group did not have, a fillet's or the inside of a hollow, as the parts they were made in: the
+ * colour of the part a point just below the face lies in, or of the nearest one. A part's paint does not go onto new
+ * surface, as on a single body. A face that reaches over several parts (a long fillet's strips do, and a hollow's floor)
+ * is divided where they meet (cutAlongSolids): the parts are cut by a plane beside the face, just below it, or as far
+ * below as the next part lies where the new surface was added outside them all, in an inner corner. Where that does not
+ * work out or takes too long, colorTornFaces has them. Gives back the body, divided or as it was, and its faces' colours.
+ */
+function colorNewFaces(body: WorkplaneShape, colors: (string | undefined)[], solids: PartColorSolid[], painted: boolean): { body: WorkplaneShape; colors: (string | undefined)[] } {
+  const first = solids[0].color;
+  if (solids.every((solid) => exportColorKey(solid.color) === exportColorKey(first))) return { body, colors: colors.map((color) => color ?? first) };
+  // In the body's own frame, the one its mesh can be divided in.
+  const mesh = paintBaseMesh(body);
+  const inBody = paintBodyMatrix(body).invert();
+  solids.forEach((solid) => {
+    solid.probe.geometry.applyMatrix4(inBody);
+    solid.probe.geometry.computeBoundingBox();
+    solid.box = solid.probe.geometry.boundingBox!;
+  });
+  const parts = partFinder(solids);
+  const triangle = new THREE.Triangle();
+  const corners = [triangle.a, triangle.b, triangle.c];
+  const [middle, normal, down, point] = [0, 1, 2, 3].map(() => new THREE.Vector3());
+  const box = new THREE.Box3();
+  const setTriangle = (face: number) => {
+    corners.forEach((corner, at) => corner.fromArray(mesh.vertices[mesh.faces[face][at]]));
+    triangle.getMidpoint(middle);
+    triangle.getNormal(normal);
+    down.copy(normal).negate();
+  };
+  // The faces a border can run through, by the plane they lie in: a flat side's, or the two of a strip's facet, are cut
+  // alike. `near` and `far`: how far below it the parts begin.
+  type Plane = { normal: THREE.Vector3; offset: number; near: number; far: number; faces: { face: number; color: string }[] };
+  const planes = new Map<string, Plane>();
+  const look = (index: number) => {
+    setTriangle(index);
+    // A thin triangle can have gone to the colour beside it (piecesOf): it is asked for again.
+    const thin = triangle.getArea() * 2 < BELOW_FACE * (triangle.a.distanceTo(triangle.b) + triangle.b.distanceTo(triangle.c) + triangle.c.distanceTo(triangle.a));
+    const known = thin ? undefined : colors[index];
+    const { color, away } = known === undefined ? parts.partAt(point.copy(middle).addScaledVector(down, BELOW_FACE)) : { color: known, away: 0 };
+    let [near, far] = [0, 0];
+    if (away > 0) {
+      const depths = [middle, ...corners.map((corner) => corner.clone().lerp(middle, 0.02))].map((at) => parts.depthBelow(at, down, 4 * away + BELOW_FACE));
+      near = Math.min(...depths);
+      far = Math.max(...depths);
+    }
+    box.setFromPoints(corners).expandByPoint(point.copy(triangle.a).addScaledVector(down, 2 * far + BELOW_FACE)).expandByScalar(BELOW_FACE);
+    if (!solids.some((solid) => solid.color !== color && solid.box.intersectsBox(box))) {
+      colors[index] = color;
+      return;
+    }
+    const offset = middle.dot(normal);
+    const key = `${[normal.x, normal.y, normal.z].map((value) => Math.round(value * 1e4)).join()},${Math.round(offset * 1e3)},${away > 0}`;
+    const plane = planes.get(key);
+    if (plane) {
+      plane.faces.push({ face: index, color });
+      plane.near = Math.min(plane.near, near);
+      plane.far = Math.max(plane.far, far);
+    } else planes.set(key, { normal: normal.clone(), offset, near, far, faces: [{ face: index, color }] });
+  };
+  const fresh = mesh.faces.flatMap((_, index) => (colors[index] === undefined ? [index] : []));
+  fresh.forEach(look);
+  const on = new Map<number, SolidsOnFace>();
+  let time = 0;
+  const runtime = body.kind === "mesh" && body.importedMesh?.positions.length === mesh.faces.length * 9 ? loadedManifoldRuntime() : null;
+  const divide = ({ normal: up, offset, near, far, faces }: Plane) => {
+    // Where the parts begin at different depths below a face (an inner corner filled up), the first one met there has it.
+    const depths = far > near ? Array.from({ length: DEPTHS }, (_, at) => near + ((2 * far - near - near) * at) / (DEPTHS - 1) + BELOW_FACE) : [far + BELOW_FACE];
+    const outlines = new Map<number, { color: string; loops: { loop: THREE.Vector3[]; box: THREE.Box3 }[] }[] | null>();
+    for (const { face, color } of faces) {
+      setTriangle(face);
+      const crossed = depths.some((depth, at) => {
+        corners.forEach((corner) => corner.addScaledVector(up, (at ? depths[at - 1] : 0) - depth));
+        box.setFromPoints(corners);
+        return solids.some((solid) => solid.box.intersectsBox(box) && surfaceCrosses(parts.treeOf(solid), triangle, up, colors[face] === undefined ? BORDER : BELOW_FACE));
+      });
+      if (!crossed) {
+        colors[face] = color;
+        continue;
+      }
+      if (!runtime || time > PAINT_CUT_TIME) continue;
+      const covers: { color: string; loops: THREE.Vector3[][] }[] = [];
+      for (const depth of depths) {
+        let cuts = outlines.get(depth);
+        if (cuts === undefined) {
+          const made = solids.map((solid) => ({ color: solid.color, loops: outlinesInPlane(parts.treeOf(solid), up, offset - depth) }));
+          // A part that is open there cannot say what it covers.
+          cuts = made.some(({ loops }) => !loops) ? null : made.map(({ color: own, loops }) => ({ color: own, loops: loops!.map((loop) => ({ loop, box: new THREE.Box3().setFromPoints(loop) })) }));
+          outlines.set(depth, cuts);
+          time += (cuts ?? []).reduce((sum, { loops }) => loops.reduce((count, { loop }) => count + loop.length, sum), 0) * OUTLINE_TIME;
+        }
+        if (!cuts) return;
+        setTriangle(face);
+        box.setFromPoints(corners.map((corner) => corner.addScaledVector(up, -depth))).expandByScalar(BORDER);
+        for (const { color: own, loops } of cuts) {
+          const reaching = loops.filter((entry) => entry.box.intersectsBox(box)).map(({ loop }) => loop);
+          if (reaching.length) covers.push({ color: own, loops: reaching });
+        }
+      }
+      if (covers.length) on.set(face, covers);
+      time += BORDER_TIME;
+    }
+  };
+  planes.forEach(divide);
+  // The first strip of a fillet lies so close to the old face that its triangles took a colour from there, each a whole
+  // one: they are divided as well, going on from the new faces, a few rows beside them and further where one is divided.
+  // Not in a group with paint of a part's own.
+  if (on.size && !painted) {
+    const beside = facesBeside(mesh);
+    const seen = new Set(fresh);
+    for (let ring = fresh, row = 0; ring.length; row += 1) {
+      const next = [...new Set(ring.flatMap(beside))].filter((face) => !seen.has(face) && colors[face] !== undefined);
+      planes.clear();
+      next.forEach((face) => { seen.add(face); look(face); });
+      planes.forEach(divide);
+      ring = next.filter((face) => row < 3 || on.has(face));
+    }
+  }
+  const cut = runtime && on.size && time <= PAINT_CUT_TIME ? cutAlongSolids(runtime, mesh, on) : null;
+  if (cut && cut !== "tooLong") {
+    cut.whole.forEach((color, face) => { colors[face] ??= color; });
+    const divided = cut.mesh;
+    if (divided) {
+      body = { ...body, importedMesh: dividedImportedMesh(body.importedMesh!, mesh, divided) };
+      colors = divided.source.map((face, at) => divided.colors[at] ?? colors[face]);
+    }
+  }
+  if (colors.includes(undefined)) colorTornFaces(paintBaseMesh(body), colors, parts.partAt);
+  return { body, colors };
+}
+
+/** The new faces that could not be divided: those that reach over several parts and share a side take one colour together, the one most of them lies in, not one each in a zigzag. */
+function colorTornFaces(mesh: MeshData, colors: (string | undefined)[], partAt: (point: THREE.Vector3) => { color: string }) {
   const corners = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
   const triangle = new THREE.Triangle(...(corners as [THREE.Vector3, THREE.Vector3, THREE.Vector3]));
   const [middle, normal, point] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
@@ -300,9 +562,9 @@ function colorNewFaces(mesh: MeshData, colors: (string | undefined)[], solids: P
     corners.forEach((corner, at) => corner.fromArray(mesh.vertices[face[at]]));
     triangle.getMidpoint(middle);
     triangle.getNormal(normal);
-    const color = partAt(point.copy(middle).addScaledVector(normal, -BELOW_FACE));
+    const { color } = partAt(point.copy(middle).addScaledVector(normal, -BELOW_FACE));
     // Just inside its corners, so that a face ending where a part ends is not taken to reach into the next.
-    if (corners.every((corner) => partAt(point.copy(corner).lerp(middle, 0.02).addScaledVector(normal, -BELOW_FACE)) === color)) colors[index] = color;
+    if (corners.every((corner) => partAt(point.copy(corner).lerp(middle, 0.02).addScaledVector(normal, -BELOW_FACE)).color === color)) colors[index] = color;
     else torn.set(index, { color, area: triangle.getArea() });
   });
   if (!torn.size) return;
@@ -350,13 +612,13 @@ export function withGroupColorsAsPaint(group: WorkplaneShape, made: WorkplaneSha
   const look = groupLook(group);
   if (!look) return canonicalizeShape(plain);
   plain.color = look.color;
-  const laid = withRebasedPaint(look.body, plain);
-  const colors = faceColorsOf(laid);
+  let laid = withRebasedPaint(look.body, plain);
+  let colors = faceColorsOf(laid);
   if (newSurface && colors.includes(undefined)) {
     const solids = partsByMatrix(group) ?? multicolorExportSolids(group, false);
     if (solids) {
       try {
-        colorNewFaces(meshForShape({ ...laid, paint: undefined }), colors, solids);
+        ({ body: laid, colors } = colorNewFaces({ ...laid, paint: undefined }, colors, solids, group.groupedShapes.some(hasPaintedPart)));
       } finally {
         freeSolids(solids);
       }

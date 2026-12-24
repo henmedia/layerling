@@ -440,7 +440,7 @@ function facetsOnWall(mesh: MeshData, old: FacetRises, bvh: MeshBVH) {
  * of its own to each face): every new corner lies in the mesh's own frame and size where it lies in its face, one corner
  * at one place for all the faces it belongs to, and the normals run on across a face.
  */
-function dividedImportedMesh(mesh: ImportedMesh, target: MeshData, cut: PaintCutMesh): ImportedMesh {
+export function dividedImportedMesh(mesh: ImportedMesh, target: MeshData, cut: PaintCutMesh): ImportedMesh {
   const cornerCount = cut.positions.length / 3;
   const placed = new Float64Array(cornerCount * 3);
   const done = new Uint8Array(cornerCount);
