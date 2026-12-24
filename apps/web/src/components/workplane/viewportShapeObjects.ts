@@ -67,6 +67,7 @@ import { createVesaPlateGeometry } from "@/lib/vesaPlate";
 import { createPipeClampGeometry, pipeClampNeedsKernel } from "@/lib/pipeClamp";
 import { createCagedLadderGeometry } from "@/lib/cagedLadderGeometry";
 import { createEntryStairsGeometry } from "@/lib/entryStairsGeometry";
+import { createHouseRoofGeometry } from "@/lib/houseRoofGeometry";
 import { createGratingPlatformGeometry } from "@/lib/gratingPlatformGeometry";
 import { createBrickGeometry } from "@/lib/brickGeometry";
 import { createBrailleGeometry } from "@/lib/brailleGeometry";
@@ -639,6 +640,13 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     ladderCageBars: shape.ladderCageBars,
     ladderBarThickness: shape.ladderBarThickness,
     ladderKernel: shape.kind === "cagedLadder" ? manifoldRevision() : undefined,
+    houseRoofType: shape.houseRoofType,
+    houseRoofPitch: shape.houseRoofPitch,
+    houseRoofLowerPitch: shape.houseRoofLowerPitch,
+    houseRoofBreak: shape.houseRoofBreak,
+    houseRoofHip: shape.houseRoofHip,
+    houseRoofOverhang: shape.houseRoofOverhang,
+    houseRoofEdge: shape.houseRoofEdge,
     stairsRise: shape.stairsRise,
     stairsRisers: shape.stairsRisers,
     stairsWidth: shape.stairsWidth,
@@ -1473,6 +1481,13 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     ladderCageBars: shape.ladderCageBars,
     ladderBarThickness: shape.ladderBarThickness,
     ladderKernel: shape.kind === "cagedLadder" ? manifoldRevision() : undefined,
+    houseRoofType: shape.houseRoofType,
+    houseRoofPitch: shape.houseRoofPitch,
+    houseRoofLowerPitch: shape.houseRoofLowerPitch,
+    houseRoofBreak: shape.houseRoofBreak,
+    houseRoofHip: shape.houseRoofHip,
+    houseRoofOverhang: shape.houseRoofOverhang,
+    houseRoofEdge: shape.houseRoofEdge,
     stairsRise: shape.stairsRise,
     stairsRisers: shape.stairsRisers,
     stairsWidth: shape.stairsWidth,
@@ -4417,6 +4432,9 @@ export function createShapeObject(
     case "cagedLadder":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createCagedLadderGeometry({ ...shape, width, depth, height })), material, shape);
       break;
+    case "houseRoof":
+      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createHouseRoofGeometry({ ...shape, width, depth, height })), material, shape);
+      break;
     case "entryStairs":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createEntryStairsGeometry({ ...shape, width, depth, height })), material, shape);
       break;
@@ -5008,7 +5026,7 @@ export function addShapeEdgeDecorations(group: THREE.Group, mesh: THREE.Mesh, pr
   const complexEdges =
     shape.kind === "mesh" ||
     Boolean(shape.importedMesh) ||
-    ["cone", "pyramid", "trapezohedron", "roof", "roundRoof", "halfSphere", "paraboloid", "curvedCone", "head", "egg", "torus", "tube", "ring", "star", "gear", "hirth", "pulley", "bearing", "wedge", "cove", "archPart", "pictureFrame", "windowFrame", "cagedLadder", "entryStairs", "gratingPlatform", "brick", "braille", "pipeClamp", "polygon", "heart", "crescent", "sector", "slot", "dovetail", "vesaPlate", "skadis", "screwBoss", "snapFit", "latch", "rib", "hinge", "gridfinity", "knurl", "teardrop", "keyhole", "arrow", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "honeycomb", "patties", "loft"].includes(shape.kind);
+    ["cone", "pyramid", "trapezohedron", "roof", "roundRoof", "halfSphere", "paraboloid", "curvedCone", "head", "egg", "torus", "tube", "ring", "star", "gear", "hirth", "pulley", "bearing", "wedge", "cove", "archPart", "pictureFrame", "windowFrame", "cagedLadder", "entryStairs", "houseRoof", "gratingPlatform", "brick", "braille", "pipeClamp", "polygon", "heart", "crescent", "sector", "slot", "dovetail", "vesaPlate", "skadis", "screwBoss", "snapFit", "latch", "rib", "hinge", "gridfinity", "knurl", "teardrop", "keyhole", "arrow", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "honeycomb", "patties", "loft"].includes(shape.kind);
   const importedTriangleCount = shape.importedMesh?.triangleCount ?? 0;
   // A vase's relief has an edge at every rib: drawn like a heavy imported mesh, without the lines.
   const frameTriangleCount = shape.kind === "pictureFrame" ? (prepared.index ? prepared.index.count : (prepared.getAttribute("position")?.count ?? 0)) / 3 : 0;
@@ -5043,7 +5061,8 @@ export function addShapeEdgeDecorations(group: THREE.Group, mesh: THREE.Mesh, pr
       // A part-coloured group's surface can carry extra corners for its colour boundaries; its lines follow the plain mesh.
       const edgeSource = (prepared.userData.edgesSource as THREE.BufferGeometry | undefined) ?? prepared;
       // Every kite of a trapezohedron is planar, so a 1° threshold shows all kite-to-kite creases even at 24 sides without showing diagonal splits.
-      const sharpPolyhedronEdges = shape.kind === "trapezohedron" && !twisted && !shape.importedMesh;
+      // So are a house roof's faces: the ridge of a flat pitch folds by a few degrees only.
+      const sharpPolyhedronEdges = (shape.kind === "trapezohedron" || shape.kind === "houseRoof") && !twisted && !shape.importedMesh;
       const edgesGeometry = sharpPolyhedronEdges
         ? getEdgesGeometry(shape, edgeSource, 1)
         : !selectedOutline && allEdgeLines

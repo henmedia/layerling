@@ -251,6 +251,7 @@ import { pictureFrameNaturalSize } from "@/lib/pictureFrameShape";
 import { DEFAULT_VESA_CORNER, DEFAULT_VESA_HOLE, DEFAULT_VESA_THICKNESS, normalizeVesaHole, normalizeVesaSpacing, vesaDefaultSize, normalizeVesaCorner } from "@/lib/vesaPlate";
 import { cagedLadderNaturalSize, cagedLadderSettings, DEFAULT_CAGED_LADDER_HEIGHT } from "@/lib/cagedLadder";
 import { entryStairsNaturalSize, entryStairsSettings } from "@/lib/entryStairs";
+import { houseRoofSettings, houseRoofStartSize } from "@/lib/houseRoof";
 import { gratingPlatformNaturalSize, gratingPlatformSettings } from "@/lib/gratingPlatform";
 import { BRICK_LIBRARY_ENTRIES, brickEntrySettings, brickNaturalSize } from "@/lib/brick";
 import { brailleNaturalSize, brailleSettings, translateGrade2SyncIfLoaded } from "@/lib/braille";
@@ -338,6 +339,7 @@ const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   pipeClamp: "shape.pipeClamp",
   cagedLadder: "shape.cagedLadder",
   entryStairs: "shape.entryStairs",
+  houseRoof: "shape.houseRoof",
   gratingPlatform: "shape.gratingPlatform",
   // Building bricks (brick.ts): the kind's own entry is the 2 x 4 brick, every other entry is named after its type.
   brick: "shape.brick",
@@ -507,6 +509,7 @@ export const toolbarShapeAssets: ToolbarShapeAsset[] = [
   { id: "gratingPlatform", name: "Grating platform", src: "assets/editor/shape-icons-gray/gratingPlatform.png", menuIcon: "assets/editor/shape-icons-gray/gratingPlatform.png", kind: "gratingPlatform", color: "#8f969c" },
   { id: "vesaPlate75", name: "VESA plate", src: "assets/editor/shape-icons-gray/vesaPlate.png", menuIcon: "assets/editor/shape-icons-gray/vesaPlate.png", kind: "vesaPlate", color: "#7d8a96" },
   { id: "brick", name: "Building brick", src: "assets/editor/shape-icons-gray/brick.png", menuIcon: "assets/editor/shape-icons-gray/brick.png", kind: "brick", color: "#c9302c" },
+  { id: "houseRoof", name: "House roof", src: "assets/editor/shape-icons-gray/houseRoof.png", menuIcon: "assets/editor/shape-icons-gray/houseRoof.png", kind: "houseRoof", color: "#a65a42" },
   { id: "ruler", name: "Ruler", src: "assets/editor/shape-icons-gray/ruler.png", menuIcon: "assets/editor/shape-icons-gray/ruler.png", kind: "ruler", color: "#f2e4b8" },
 ];
 /**
@@ -1018,6 +1021,10 @@ export function shapeAssetDefaultDimensions(kind: ShapeKind) {
   if (kind === "cagedLadder") {
     // The N-scale silo ladder of Discussion #2571: 45 mm high, its width and depth those its settings give.
     return { ...cagedLadderNaturalSize({}), height: DEFAULT_CAGED_LADDER_HEIGHT };
+  }
+  if (kind === "houseRoof") {
+    // Discussion #2924: over a house of 80 x 56 mm, as high as its pitch makes it.
+    return houseRoofStartSize({});
   }
   if (kind === "entryStairs") {
     // The N-scale stairs of Discussion #2602: the box is what the settings give, handrails included.
@@ -1645,6 +1652,13 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     ladderHoopThickness: shape.ladderHoopThickness,
     ladderCageBars: shape.ladderCageBars,
     ladderBarThickness: shape.ladderBarThickness,
+    houseRoofType: shape.houseRoofType,
+    houseRoofPitch: shape.houseRoofPitch,
+    houseRoofLowerPitch: shape.houseRoofLowerPitch,
+    houseRoofBreak: shape.houseRoofBreak,
+    houseRoofHip: shape.houseRoofHip,
+    houseRoofOverhang: shape.houseRoofOverhang,
+    houseRoofEdge: shape.houseRoofEdge,
     stairsRise: shape.stairsRise,
     stairsRisers: shape.stairsRisers,
     stairsWidth: shape.stairsWidth,
@@ -2022,7 +2036,7 @@ const KNOWN_SHAPE_KINDS: Record<ShapeKind, true> = {
   star: true, heart: true, crescent: true, sector: true, gear: true, hirth: true, pulley: true, bearing: true, patties: true, honeycomb: true, hinge: true,
   knurl: true, dovetail: true, skadis: true, screwBoss: true, snapFit: true, latch: true, rib: true, counterbore: true, countersink: true,
   doubleCountersink: true, finishingWasher: true, teardrop: true, keyhole: true, arrow: true, port: true, loft: true, vase: true, thread: true, spring: true,
-  gridfinity: true, ring: true, wedge: true, cove: true, archPart: true, pictureFrame: true, windowFrame: true, vesaPlate: true, pipeClamp: true, cagedLadder: true, entryStairs: true, gratingPlatform: true, brick: true, braille: true,
+  gridfinity: true, ring: true, wedge: true, cove: true, archPart: true, pictureFrame: true, windowFrame: true, vesaPlate: true, pipeClamp: true, cagedLadder: true, entryStairs: true, houseRoof: true, gratingPlatform: true, brick: true, braille: true,
   polygon: true, icosahedron: true, ruler: true, mesh: true,
 };
 
@@ -2087,6 +2101,8 @@ export function makeShapeFromAsset(
           : asset.kind === "vesaPlate" ? { ...vesaDefaultSize(vesaAssetSpacing(asset, customization)), height: DEFAULT_VESA_THICKNESS }
           // A caged ladder starts as wide and deep as its settings make it.
           : asset.kind === "cagedLadder" ? { ...cagedLadderNaturalSize(customization), height: DEFAULT_CAGED_LADDER_HEIGHT }
+          // A house roof starts as high as its pitch makes it over the ground plan asked for.
+          : asset.kind === "houseRoof" ? houseRoofStartSize(customization)
           // Entry stairs start as large as their settings make them.
           : asset.kind === "entryStairs" ? entryStairsNaturalSize(customization)
           // So does a grating platform.
@@ -2610,6 +2626,8 @@ export function makeShapeFromAsset(
     pipeClampScrewRows: asset.kind === "pipeClamp" ? normalizePipeClampScrewRows(customization.pipeClampScrewRows) : undefined,
     // A caged ladder starts with every setting written down, so the panel, the file and MCP all see them.
     ...(asset.kind === "cagedLadder" ? cagedLadderSettings(customization) : {}),
+    // So does a house roof.
+    ...(asset.kind === "houseRoof" ? houseRoofSettings(customization) : {}),
     // So do entry stairs.
     ...(asset.kind === "entryStairs" ? entryStairsSettings(customization) : {}),
     // And a grating platform.

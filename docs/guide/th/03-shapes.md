@@ -32,7 +32,7 @@ summary: คลังรูปทรง การกำหนดขนาดด�
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}} รวมถึงแบบโค้งตามส่วนโค้งวงกลมหรือเส้นโค้งของคุณเอง, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} และ {{ui:shape.qrCode}} อ่านเพิ่มเติมได้ใน [ข้อความ](chapter:text)
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} สำหรับทำลวดลายกันลื่นที่ด้ามจับ {{ui:shape.patties}} แผ่นที่มีลวดลายสำหรับทำแผ่นฉลุลายและตราปั๊ม และ {{ui:shape.pictureFrame}}
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}} ซึ่งเป็นเครื่องมือวัดเพียงอย่างเดียวและจะไม่ปรากฏในการส่งออกไฟล์
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (ในเก้าสไตล์สำหรับหน้าต่าง ประตู หลังคา และป้าย), {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} และ {{ui:shape.gratingPlatform}}
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (ในเก้าสไตล์สำหรับหน้าต่าง ประตู หลังคา และป้าย), {{ui:shape.houseRoof}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} และ {{ui:shape.gratingPlatform}}
 - **{{ui:library.section.bricks}}:** ตัวต่อแบบสวมเข้ากันที่ใช้ระยะปุ่มทั่วไป ในทุกขนาด: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, ตัวต่อลาด, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.pinHole}} รวมถึงตัวต่อขนาดใหญ่และขนาดมินิ
 
 คุณสามารถสร้างรูปสามเหลี่ยมได้ 2 วิธี: {{ui:shape.polygon}} ที่มี 3 ด้านจะเป็นสามเหลี่ยมหน้าจั่วเหมือน "Roof" ใน Tinkercad และ {{ui:shape.wedge}} จะเป็นสามเหลี่ยมมุมฉาก ทั้งสองแบบเป็นปริซึมสามเหลี่ยมจริง หากต้องการทำรูสามเหลี่ยม ให้คัดลอกรูปทรง ปรับขนาดตัวสำเนาให้เล็กลง กำหนดให้เป็นรูเจาะ แล้วจัดแนวด้วย {{ui:editor.tool.centerOnWorkplane}} หรือ {{ui:editor.tool.align}} {{ui:editor.tool.align}} จะจัดกึ่งกลาง {{ui:shape.polygon}} แบบ 3 ด้านตามจุดศูนย์กลางทางเรขาคณิตของตัวมันเอง ไม่ใช่ตามกล่องขอบเขต ขณะที่ {{ui:editor.tool.centerOnWorkplane}} และ {{ui:shape.wedge}} จะใช้กล่องขอบเขต ซึ่งเป็นกล่องที่เล็กที่สุดที่ครอบรูปทรงนั้นไว้ ดังนั้นสี่เหลี่ยมจัตุรัสที่ถูกผ่าครึ่งก็ยังคงนับเป็นสี่เหลี่ยมจัตุรัสเต็มรูป การค้นหาคำสั่ง ([[Ctrl]]+[[K]]) ก็สามารถค้นหารูปทรงทั้งสองนี้ได้ด้วยคำว่า "triangle" และค้นหารูปหลายเหลี่ยมได้ด้วยคำว่า "roof" เช่นกัน ในคุณสมบัติของรูปลิ่มยังแสดงค่า {{ui:prop.wedgeAngle}} ซึ่งเป็นมุมเอียงเทียบกับฐานพิมพ์ เมื่อพิมพ์ค่ามุมลงไป ความสูงจะปรับตามให้สอดคล้องกันโดยใช้ความกว้างเดิม ซึ่งสะดวกมากสำหรับการตั้งค่าระนาบทำงานบนพื้นผิวตามมุมที่ต้องการ
@@ -411,6 +411,14 @@ summary: คลังรูปทรง การกำหนดขนาดด�
 4. หากต้องการใส่ไฟในบ้าน ให้ตั้ง {{ui:archPart.wall}} เท่ากับความหนาของผนัง (ในที่นี้คือ 4 mm) แล้วคลิก {{ui:archPart.addCutout}} เลือกผนังและช่องเจาะ แล้วคลิก {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): ตอนนี้ผนังมีช่องเปิดอยู่หลังกระจกแล้ว
 5. เลือกผนัง เปิด {{ui:inspector.surfaceTexture}} แล้วเลือก {{ui:surfaceTexture.bricks}} อิฐจะหยุดรอบหน้าต่าง และหน้าต่างยังคงมีฐานเรียบไว้สำหรับติดกาว
 6. พิมพ์หน้าต่างในท่านอนหงายเหมือนชิ้นส่วนใหม่ แล้วติดกาวลงบนฐานของมัน หรือจะพิมพ์พร้อมกับผนังโดยวางผนังนอนหงายก็ได้: ขอบหน้าต่างที่ลาดเอียงไม่ต้องใช้ซัพพอร์ต
+
+### หลังคาบ้าน
+
+{{ui:shape.houseRoof}} คือหลังคาสำเร็จรูปสำหรับบ้านจำลอง อยู่ใน {{ui:library.section.architecture}} หลังคาวางบนด้านล่างที่เรียบ จึงพิมพ์ได้โดยไม่ต้องมีส่วนรองรับ แล้ววางไว้บนผนัง {{ui:houseRoof.type}} มีให้เลือก {{ui:houseRoof.type.gable}}, {{ui:houseRoof.type.hip}} (บนบ้านสี่เหลี่ยมจัตุรัสจะเป็นพีระมิด), {{ui:houseRoof.type.halfHip}}, {{ui:houseRoof.type.gambrel}} และ {{ui:houseRoof.type.mansard}} ที่ส่วนล่างชัน และ {{ui:houseRoof.type.shed}}
+
+พิมพ์ขนาดบ้านที่วัดจากด้านนอกผนังใน {{ui:houseRoof.length}} และ {{ui:houseRoof.width}}: {{ui:houseRoof.overhang}} จะเพิ่มรอบทุกด้าน และ {{ui:houseRoof.pitch}} กำหนดความสูง จุดจับก็เปลี่ยนขนาดได้ แล้วความชันจะเปลี่ยนตาม
+
+หลังคาเป็นชิ้นตัน ถ้าต้องการใส่ไฟข้างใน ให้ใช้ {{ui:editor.tool.hollow}} โดยเปิดด้านล่าง {{ui:inspector.surfaceTexture}} กับลาย {{ui:surfaceTexture.roof}} ปูหลังคาด้วยแผ่นไม้หรือกระเบื้อง ส่วนหน้าต่างหลังคาและปล่องไฟวางบนด้านลาดได้
 
 ### กรอบหน้าต่าง
 

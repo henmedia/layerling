@@ -32,7 +32,7 @@ Amit a tár kínál:
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, körív vagy saját görbe mentén is, a(z) {{ui:shape.braille}}, a(z) {{ui:shape.nameTag}}, a(z) {{ui:shape.iconTag}} és a(z) {{ui:shape.qrCode}}. Bővebben a [Szöveg](chapter:text) fejezetben.
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, a fogantyúkhoz való {{ui:shape.knurl}}, a {{ui:shape.patties}}, egy mintás lap sablonokhoz és bélyegzőkhöz, valamint a {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** a(z) {{ui:shape.ruler}}, amely csak mérőeszköz, és sosem kerül bele egy exportba.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (kilenc stílusban ablakokhoz, ajtókhoz, tetőkhöz és cégérekhez), {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} és {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (kilenc stílusban ablakokhoz, ajtókhoz, tetőkhöz és cégérekhez), {{ui:shape.houseRoof}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} és {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** a szokásos bütyökkiosztású összekapcsolható kockák minden méretben: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, tetőelemek, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.pinHole}} valamint nagy és mini kockák.
 
 Háromszöget kétféleképpen kapsz: a háromoldalú {{ui:shape.polygon}} egyenlő szárú háromszög, a Tinkercad „Roof” (tető) alakzata, az {{ui:shape.wedge}} pedig derékszögű háromszög. Mindkettő valódi háromszög alapú hasáb. Háromszög alakú lyukhoz másold le az alakzatot, kisebbítsd a másolatot, jelöld lyuknak, és igazítsd a {{ui:editor.tool.centerOnWorkplane}} vagy az {{ui:editor.tool.align}} paranccsal. Az {{ui:editor.tool.align}} a háromoldalú {{ui:shape.polygon}} alakzatot a saját geometriai középpontjára igazítja a befoglaló doboza helyett, míg a {{ui:editor.tool.centerOnWorkplane}} és az {{ui:shape.wedge}} a befoglaló dobozt használja, vagyis az alakzatot körülvevő legkisebb dobozt, így egy félbevágott négyzet is egész négyzetnek számít. A parancskereső ([[Ctrl]]+[[K]]) mindkét alakzatot megtalálja a „háromszög” szóra, a sokszöget pedig a „tető” szóra is. Az ék tulajdonságai a {{ui:prop.wedgeAngle}} értéket is mutatják, a lejtő szögét a tálcához képest. Írj be egy szöget, és a magasság ugyanakkora szélesség mellett hozzáigazodik; ez jól jön, ha egy felületen lévő munkasíkot ferdére akarsz állítani.
@@ -411,6 +411,14 @@ A {{ui:archPart.addCutout}} lyukként a helyére teszi azt a nyílást, amely az
 4. Ha lámpát szeretnél a házba, állítsd a {{ui:archPart.wall}} értékét a fal vastagságára (itt 4 mm), és kattints a {{ui:archPart.addCutout}} gombra. Jelöld ki a falat és a kivágást, és kattints a {{ui:editor.tool.group}} gombra ([[Ctrl]]+[[G]]): a falban most ott a nyílás az üvegek mögött.
 5. Jelöld ki a falat, nyisd meg a {{ui:inspector.surfaceTexture}} kártyát, és válaszd a {{ui:surfaceTexture.bricks}} mintát. A téglák az ablak körül véget érnek, és az ablak megtart egy sima ágyat, amelyre felragaszthatod.
 6. Nyomtasd ki az ablakot a hátán fekve, ahogy egy új elem fekszik, és ragaszd fel az ágyára. Vagy nyomtasd ki a fallal együtt, a falat a hátára fektetve: a ferde ablakpárkányokhoz nem kell támasz.
+
+### Egy háztető
+
+A {{ui:shape.houseRoof}} kész tető egy makettházhoz. A {{ui:library.section.architecture}} alatt találod. Lapos alján fekszik, így támasz nélkül nyomtatható, és a falak tetejére teszed. A {{ui:houseRoof.type}} választéka: {{ui:houseRoof.type.gable}}, {{ui:houseRoof.type.hip}} (négyzetes ház fölött gúla), {{ui:houseRoof.type.halfHip}}, {{ui:houseRoof.type.gambrel}} és {{ui:houseRoof.type.mansard}} meredek alsó résszel, valamint {{ui:houseRoof.type.shed}}.
+
+Írd be a ház falain kívül mért méretét a {{ui:houseRoof.length}} és {{ui:houseRoof.width}} mezőbe: a {{ui:houseRoof.overhang}} körben hozzáadódik, a {{ui:houseRoof.pitch}} pedig a magasságot adja. A fogantyúkkal is méretezheted, ekkor a dőlésszög követi.
+
+A tető tömör. Belső fényhez használd a {{ui:editor.tool.hollow}} eszközt nyitott aljjal. A {{ui:inspector.surfaceTexture}} a {{ui:surfaceTexture.roof}} mintával zsindellyel vagy cseréppel fedi, a tetőablakok és kémények pedig a ferde felületeire illeszkednek.
 
 ### Ablakkeret
 

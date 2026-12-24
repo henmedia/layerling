@@ -80,6 +80,7 @@ export const MCP_SHAPE_SETTING_KEYS = [
   "vase",
   "pictureFrame",
   "ladderWidth", "ladderRail", "ladderRung", "ladderRungSpacing", "ladderFirstRung", "ladderBrackets", "ladderBracketSetback", "ladderBracketThickness", "ladderBracketBottom", "ladderBracketTop", "ladderCage", "ladderCageStart", "ladderCageEnd", "ladderCageWidth", "ladderCageDepth", "ladderHoopSpacing", "ladderHoopThickness", "ladderCageBars", "ladderBarThickness",
+  "houseRoofType", "houseRoofPitch", "houseRoofLowerPitch", "houseRoofBreak", "houseRoofHip", "houseRoofOverhang", "houseRoofEdge",
   "stairsRise", "stairsRisers", "stairsWidth", "stairsTread", "stairsLanding", "stairsStyle", "stairsPlank", "stairsStringer", "stairsRailing", "stairsRailHeight", "stairsRailThickness",
   "platformLength", "platformWidth", "platformThickness", "platformFrame", "platformGrating", "platformBarsAlong", "platformBar", "platformGap", "platformCrossBar", "platformCrossSpacing", "platformReliefDepth", "platformMinimum", "platformRailFront", "platformRailBack", "platformRailLeft", "platformRailRight", "platformRailHeight", "platformRailThickness", "platformPostSpacing", "platformMidrail", "platformToePlate", "platformToeHeight", "platformOpening", "platformOpeningWidth", "platformOpeningOffset",
   "brickType", "brickLength", "brickWidth", "brickPlates", "brickStuds", "brickHollow", "brickScale", "brickPlay", "brickArm",

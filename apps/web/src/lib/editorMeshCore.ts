@@ -28,6 +28,7 @@ import { createVesaPlateGeometry } from "@/lib/vesaPlate";
 import { createPipeClampGeometry, pipeClampNeedsKernel } from "@/lib/pipeClamp";
 import { createCagedLadderGeometry } from "@/lib/cagedLadderGeometry";
 import { createEntryStairsGeometry } from "@/lib/entryStairsGeometry";
+import { createHouseRoofGeometry } from "@/lib/houseRoofGeometry";
 import { createGratingPlatformGeometry } from "@/lib/gratingPlatformGeometry";
 import { createBrickGeometry } from "@/lib/brickGeometry";
 import { createBrailleGeometry } from "@/lib/brailleGeometry";
@@ -1041,6 +1042,9 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
       break;
     case "cagedLadder":
       geometry = createCagedLadderGeometry({ ...shape, width, depth, height });
+      break;
+    case "houseRoof":
+      geometry = createHouseRoofGeometry({ ...shape, width, depth, height });
       break;
     case "entryStairs":
       geometry = createEntryStairsGeometry({ ...shape, width, depth, height });

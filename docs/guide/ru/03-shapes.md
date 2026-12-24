@@ -32,7 +32,7 @@ summary: Библиотека фигур, размеры числами и ма�
 - {{ui:library.section.lettering}}: {{ui:shape.text}}, в том числе по дуге окружности или по своей кривой, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} и {{ui:shape.qrCode}}. Подробнее в разделе [Текст](chapter:text).
 - {{ui:library.section.decorative}}: {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} для захвата, {{ui:shape.patties}} — пластина с узором для трафаретов и штампов, а также {{ui:shape.pictureFrame}}.
 - {{ui:library.section.helpers}}: {{ui:shape.ruler}}, которая служит только для измерений и никогда не попадает в экспорт.
-- {{ui:library.section.architecture}}: {{ui:shape.archPart}} (в девяти стилях для окон, дверей, крыш и вывесок), {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} и {{ui:shape.gratingPlatform}}.
+- {{ui:library.section.architecture}}: {{ui:shape.archPart}} (в девяти стилях для окон, дверей, крыш и вывесок), {{ui:shape.houseRoof}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} и {{ui:shape.gratingPlatform}}.
 - {{ui:library.section.bricks}}: детали конструктора с привычным шагом шипов любого размера: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, скосы, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.pinHole}}, а также большие и мини-кирпичики.
 
 Треугольник получается двумя способами: {{ui:shape.polygon}} с тремя сторонами — это равнобедренный треугольник, «крыша» из Tinkercad, а {{ui:shape.wedge}} — прямоугольный. Оба — настоящие треугольные призмы. Для треугольного отверстия скопируйте фигуру, сделайте копию меньше, пометьте её как отверстие и выровняйте через {{ui:editor.tool.centerOnWorkplane}} или {{ui:editor.tool.align}}. {{ui:editor.tool.align}} центрирует трёхсторонний {{ui:shape.polygon}} по его собственному геометрическому центру, а не по габаритной коробке, тогда как {{ui:editor.tool.centerOnWorkplane}} и {{ui:shape.wedge}} используют габаритную коробку — наименьшую, в которую вписывается фигура, — поэтому урезанный вдвое квадрат всё равно считается целым. Поиск команд ([[Ctrl]]+[[K]]) тоже находит обе фигуры по слову «треугольник», а многоугольник — по слову «крыша». В свойствах клина есть и {{ui:prop.wedgeAngle}} — угол его скоса к столу. Введите угол, и высота подстроится при той же ширине; это удобно, чтобы наклонить рабочую плоскость на грани.
@@ -411,6 +411,14 @@ summary: Библиотека фигур, размеры числами и ма�
 4. Для подсветки внутри дома установите {{ui:archPart.wall}} равной толщине стены (здесь 4 мм) и нажмите {{ui:archPart.addCutout}}. Выделите стену и вырез и нажмите {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): теперь в стене есть проём за стёклами.
 5. Выделите стену, откройте {{ui:inspector.surfaceTexture}} и выберите {{ui:surfaceTexture.bricks}}. Кирпичи заканчиваются вокруг окна, и у него остаётся гладкое основание для приклеивания.
 6. Напечатайте окно, положив его на спину, как лежит новая деталь, и приклейте его на основание. Или напечатайте его вместе со стеной, положив стену на спину: скошенным подоконникам не нужны поддержки.
+
+### Крыша дома
+
+{{ui:shape.houseRoof}} — готовая крыша для модели дома. Она находится в разделе {{ui:library.section.architecture}}. Крыша лежит на плоской нижней стороне, поэтому печатается без поддержек, и ставится сверху на стены. {{ui:houseRoof.type}} предлагает варианты: {{ui:houseRoof.type.gable}}, {{ui:houseRoof.type.hip}} (над квадратным домом это пирамида), {{ui:houseRoof.type.halfHip}}, {{ui:houseRoof.type.gambrel}} и {{ui:houseRoof.type.mansard}} с крутой нижней частью, {{ui:houseRoof.type.shed}}.
+
+Введите размер дома снаружи стен в поля {{ui:houseRoof.length}} и {{ui:houseRoof.width}}: {{ui:houseRoof.overhang}} добавляется со всех сторон, а {{ui:houseRoof.pitch}} задаёт высоту. Размер можно менять и ручками, уклон тогда подстроится.
+
+Крыша сплошная. Для света внутри используйте {{ui:editor.tool.hollow}} с открытой нижней стороной. {{ui:inspector.surfaceTexture}} с узором {{ui:surfaceTexture.roof}} покрывает её гонтом или черепицей, а слуховые окна и трубы встают на её скаты.
 
 ### Оконная рама
 

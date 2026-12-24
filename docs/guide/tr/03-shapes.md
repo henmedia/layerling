@@ -32,7 +32,7 @@ Kütüphanenin sundukları:
 - **{{ui:library.section.lettering}}:** dairesel bir yay ya da kendi eğriniz boyunca da yerleştirilebilen {{ui:shape.text}}, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} ve {{ui:shape.qrCode}}. Ayrıntılar için bkz. [Metin](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, tutamak yüzeyleri için {{ui:shape.knurl}}, şablonlar ile damgalar için desenli bir plaka olan {{ui:shape.patties}} ve {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** yalnızca bir ölçüm aracı olan ve dışa aktarımlarda asla yer almayan {{ui:shape.ruler}}.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (pencereler, kapılar, çatılar ve tabelalar için dokuz üslupta), {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} ve {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (pencereler, kapılar, çatılar ve tabelalar için dokuz üslupta), {{ui:shape.houseRoof}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} ve {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** olağan çıkıntı aralığındaki geçmeli bloklar, her boyutta: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, eğimli bloklar, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.pinHole}} ile büyük ve mini bloklar.
 
 Üçgen elde etmenin iki yolu vardır: üç kenarlı {{ui:shape.polygon}} bir ikizkenar üçgendir — Tinkercad'deki "Roof" gibi — ve {{ui:shape.wedge}} bir dik üçgendir. İkisi de gerçek üçgen prizmadır. Üçgen bir delik için şekli kopyalayın, kopyayı küçültün, delik olarak işaretleyin ve {{ui:editor.tool.centerOnWorkplane}} veya {{ui:editor.tool.align}} ile hizalayın. {{ui:editor.tool.align}}, üç kenarlı bir {{ui:shape.polygon}} şeklini sınır kutusu yerine kendi geometrik merkezine göre ortalar; {{ui:editor.tool.centerOnWorkplane}} ve {{ui:shape.wedge}} ise şeklin sınır kutusunu — yani onu çevreleyen en küçük kutuyu — kullanır, bu nedenle ikiye bölünmüş bir kare hâlâ tam bir kare olarak hesaplanır. Komut araması ([[Ctrl]]+[[K]]) da her iki şekli "üçgen" ("triangle"), çokgeni ise "çatı" ("roof") aramalarında bulur. Takozun özelliklerinde eğimin plakaya göre açısı olan {{ui:prop.wedgeAngle}} da yer alır. Bir açı girdiğinizde genişlik aynı kalarak yükseklik buna uyacak biçimde değişir; bu da eğimli bir yüzey çalışma düzlemi ayarlamak için kullanışlıdır.
@@ -411,6 +411,14 @@ Yeni bir parça sırtüstü, yapıştırılan yüzü üzerinde yatar: en iyi yaz
 4. Evin içinde bir ışık için {{ui:archPart.wall}} değerini duvarın kalınlığına (burada 4 mm) ayarlayın ve {{ui:archPart.addCutout}} öğesine tıklayın. Duvarı ve kesimi seçip {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]) öğesine tıklayın: duvarda artık camların arkasındaki açıklık var.
 5. Duvarı seçin, {{ui:inspector.surfaceTexture}} kartını açın ve {{ui:surfaceTexture.bricks}} seçeneğini seçin. Tuğlalar pencerenin çevresinde durur ve pencerenin yapıştırılacağı pürüzsüz bir yatak kalır.
 6. Pencereyi, yeni bir parçanın yattığı gibi sırtüstü yazdırın ve yatağına yapıştırın. Ya da duvar sırtüstü yatarken onu duvarla birlikte yazdırın: eğimli denizlikler destek gerektirmez.
+
+### Bir ev çatısı
+
+{{ui:shape.houseRoof}}, maket ev için hazır bir çatıdır. {{ui:library.section.architecture}} altında bulursun. Düz alt yüzünün üzerinde durur, bu yüzden desteksiz basılır ve duvarların üstüne konur. {{ui:houseRoof.type}} şunları sunar: {{ui:houseRoof.type.gable}}, {{ui:houseRoof.type.hip}} (kare bir evin üstünde piramit), {{ui:houseRoof.type.halfHip}}, alt bölümü dik {{ui:houseRoof.type.gambrel}} ve {{ui:houseRoof.type.mansard}}, ayrıca {{ui:houseRoof.type.shed}}.
+
+Evin duvarların dışından ölçülen boyutunu {{ui:houseRoof.length}} ve {{ui:houseRoof.width}} alanlarına yaz: {{ui:houseRoof.overhang}} her yönde eklenir, {{ui:houseRoof.pitch}} ise yüksekliği belirler. Tutamaçlar da boyutu değiştirir, eğim buna uyar.
+
+Çatı doludur. İçine ışık koymak için alt yüzü açık olarak {{ui:editor.tool.hollow}} kullan. {{ui:inspector.surfaceTexture}} içindeki {{ui:surfaceTexture.roof}} onu padavra veya kiremitle kaplar; çatı pencereleri ve bacalar eğimli yüzlerine oturur.
 
 ### Bir pencere çerçevesi
 

@@ -398,6 +398,8 @@ import { BRAILLE_KEYS, normalizeBrailleGrade } from "@/lib/braille";
 import { brailleCreatePatch, brailleUpdatePatch, fillMissingGrade2BrailleCells, hasMissingGrade2BrailleCells, missingGrade2BrailleKey } from "@/lib/brailleEdit";
 import { isLiblouisLoaded, loadLiblouis, onLiblouisReady } from "@/lib/brailleLiblouis";
 import { ENTRY_STAIRS_KEYS } from "@/lib/entryStairs";
+import { HOUSE_ROOF_KEYS } from "@/lib/houseRoof";
+import { houseRoofUpdatePatch } from "@/lib/houseRoofEdit";
 import { entryStairsUpdatePatch } from "@/lib/entryStairsEdit";
 import { GRATING_PLATFORM_KEYS } from "@/lib/gratingPlatform";
 import { gratingPlatformUpdatePatch } from "@/lib/gratingPlatformEdit";
@@ -23328,6 +23330,10 @@ export function LayerlingEditor({
         if (target.kind === "cagedLadder" && CAGED_LADDER_KEYS.some((key) => params[key] !== undefined)) {
           // Discussion #2571: the ladder's box follows its settings, as in the panel, unless a size is asked for as well.
           Object.assign(patch, cagedLadderUpdatePatch(target, patch));
+        }
+        if (target.kind === "houseRoof" && !target.importedMesh && !target.cadBrep && !target.groupedShapes?.length && HOUSE_ROOF_KEYS.some((key) => params[key] !== undefined)) {
+          // Discussion #2924: the roof's box follows its settings, as in the panel; a size asked for as well stays as asked.
+          Object.assign(patch, houseRoofUpdatePatch(target, patch));
         }
         if (target.kind === "entryStairs" && ENTRY_STAIRS_KEYS.some((key) => params[key] !== undefined)) {
           // Discussion #2602: the stairs' box follows their settings, as in the panel, unless a size is asked for as well.

@@ -2,6 +2,7 @@ import { arrowScaledPatch } from "@/lib/arrowShape";
 import * as THREE from "three";
 import { CAGED_LADDER_KEYS, CAGED_LADDER_LIMITS, cagedLadderNaturalSize, cagedLadderSettings } from "@/lib/cagedLadder";
 import { scaledSlopePatch } from "@/lib/edgeTreatmentHistory";
+import { HOUSE_ROOF_LIMITS, houseRoofSettings } from "@/lib/houseRoof";
 import { quaternionForShape } from "@/lib/geometryRotation";
 import { normalizePipeClampDiameter, normalizePipeClampDiameter2, normalizePipeClampParts, normalizePipeClampSlotDepth, normalizePipeClampSlotPitch, normalizePipeClampSlots, normalizePipeClampSlotWidth, normalizePipeClampSpacer, normalizePipeClampSpacerThickness, normalizePipeClampWall, pipeClampPlan } from "@/lib/pipeClampPlan";
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
@@ -99,6 +100,15 @@ function cagedLadderScaledPatch(shape: WorkplaneShape, factor: number): Partial<
   const width = after.width * ratio(shapeWidth(shape), before.width);
   const depth = after.depth * ratio(shapeDepth(shape), before.depth);
   return { ...patch, width, depth, size: resizedShapeSize(width, depth) };
+}
+
+/** The measures a house roof keeps in millimetres beside its box: its overhang and the upright edge at its eaves. */
+function houseRoofScaledPatch(shape: WorkplaneShape, factor: number): Partial<WorkplaneShape> {
+  const settings = houseRoofSettings(shape);
+  return {
+    houseRoofOverhang: Math.min(HOUSE_ROOF_LIMITS.houseRoofOverhang.max, settings.houseRoofOverhang * factor),
+    houseRoofEdge: Math.min(HOUSE_ROOF_LIMITS.houseRoofEdge.max, settings.houseRoofEdge * factor),
+  };
 }
 
 /**
@@ -236,6 +246,8 @@ export function scaleShapesByPercent(
       ...scaledHorizontalShapePatch(shape, factor, factor),
       ...((shape.kind === "box" || shape.kind === "roundedBox") && shape.boxFrame && shape.boxFrameZ ? { boxFrameZ: shape.boxFrameZ * factor } : {}),
       ...(scaledSlopePatch(shape, { x: factor, z: factor, height: factor }) ?? {}),
+      // A house roof's overhang and edge grow with it, so it keeps its pitch (Discussion #2924).
+      ...(shape.kind === "houseRoof" ? houseRoofScaledPatch(shape, factor) : {}),
       ...(shape.kind === "arrow" ? arrowScaledPatch(shape, factor, factor) : {}),
       height,
       x: cleanNearZero(next.x, 0.0005),

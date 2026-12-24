@@ -32,7 +32,7 @@ Knihovna nabízí:
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, i po oblouku nebo po vlastní křivce, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} a {{ui:shape.qrCode}}, viz [Text](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} pro úchopy, {{ui:shape.patties}}, deska se vzorem pro šablony a razítka, a {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, které pouze měří a neexportuje se.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (v devíti stylech pro okna, dveře, střechy a štíty), {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} a {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (v devíti stylech pro okna, dveře, střechy a štíty), {{ui:shape.houseRoof}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} a {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** stavebnicové kostky v obvyklém rozměru výstupků v každé velikosti: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, střechy, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.pinHole}} a velké a mini kostky.
 
 Trojúhelník získáte dvěma způsoby. {{ui:shape.polygon}} se třemi stranami tvoří rovnoramenný trojúhelník, obdobu střechy v Tinkercadu. {{ui:shape.wedge}} má pravoúhlý trojúhelník. Oba jsou skutečné trojboké hranoly. Pro trojúhelníkový otvor tvar zkopírujte, zmenšete, přepněte na výřez a zarovnejte přes {{ui:editor.tool.centerOnWorkplane}} nebo {{ui:editor.tool.align}}. {{ui:editor.tool.align}} centruje trojstranný {{ui:shape.polygon}} na jeho vlastní geometrický střed, nikoli podle ohraničujícího kvádru, zatímco {{ui:editor.tool.centerOnWorkplane}} a {{ui:shape.wedge}} používají ohraničující kvádr — nejmenší kvádr obklopující tvar, takže i polovina čtverce má stejné krajní rozměry jako celý čtverec. Vyhledávání [[Ctrl]]+[[K]] najde oba tvary i pod názvem „triangle“ a mnohoúhelník pod názvem „roof“. Vlastnosti klínu ukazují také {{ui:prop.wedgeAngle}}, úhel jeho šikmé plochy vůči podložce. Zadejte úhel a výška se při stejné šířce přizpůsobí, což se hodí k naklonění pracovní roviny na ploše.
@@ -411,6 +411,14 @@ Nejdřív rozmístěte díly, potom dejte stěně texturu povrchu: cihly, kameny
 4. Pro světlo uvnitř domu nastavte {{ui:archPart.wall}} na tloušťku stěny (tady 4 mm) a klikněte na {{ui:archPart.addCutout}}. Vyberte stěnu a výřez a klikněte na {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): stěna teď má otvor za skly.
 5. Vyberte stěnu, otevřete {{ui:inspector.surfaceTexture}} a zvolte {{ui:surfaceTexture.bricks}}. Cihly končí kolem okna a okno si ponechá hladké lůžko k přilepení.
 6. Vytiskněte okno na zádech, tak jak leží nový díl, a přilepte ho na jeho lůžko. Nebo ho vytiskněte se stěnou, která přitom leží na zádech: šikmé parapety nepotřebují podpory.
+
+### Střecha domu
+
+{{ui:shape.houseRoof}} je hotová střecha pro model domu. Najdete ji v části {{ui:library.section.architecture}}. Leží na rovné spodní straně, tiskne se tedy bez podpěr, a položíte ji na stěny. {{ui:houseRoof.type}} nabízí {{ui:houseRoof.type.gable}}, {{ui:houseRoof.type.hip}} (nad čtvercovým domem jehlan), {{ui:houseRoof.type.halfHip}}, {{ui:houseRoof.type.gambrel}} a {{ui:houseRoof.type.mansard}} se strmou spodní částí a {{ui:houseRoof.type.shed}}.
+
+Do {{ui:houseRoof.length}} a {{ui:houseRoof.width}} zadejte velikost domu měřenou zvenku přes stěny: {{ui:houseRoof.overhang}} se přidá po celém obvodu a {{ui:houseRoof.pitch}} určuje výšku. Velikost změníte i úchyty, sklon se pak přizpůsobí.
+
+Střecha je plná. Pro světlo uvnitř použijte {{ui:editor.tool.hollow}} s otevřenou spodní stranou. {{ui:inspector.surfaceTexture}} se vzorem {{ui:surfaceTexture.roof}} ji pokryje šindelem nebo taškami a vikýře a komíny dosednou na její šikmé plochy.
 
 ### Okenní rám
 

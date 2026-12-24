@@ -8,6 +8,7 @@ import { latchPlan } from "@/lib/latchShape";
 import { GRATING_PLATFORM_KEYS } from "@/lib/gratingPlatform";
 import { CAGED_LADDER_EXACT_MAX_PIECES, GRATING_EXACT_MAX_CELLS, cagedLadderPieceCount, gratingPlatformCellCount, type CagedLadderSolidFields, type GratingPlatformSolidFields } from "@/lib/modelPartSolid";
 import { ENTRY_STAIRS_KEYS } from "@/lib/entryStairs";
+import { houseRoofFaces } from "@/lib/houseRoof";
 import { CAGED_LADDER_KEYS } from "@/lib/cagedLadder";
 import { brickNaturalSize, brickSettings } from "@/lib/brick";
 import { BRICK_EXACT_MAX_PIECES, brickPieceCount } from "@/lib/brickSolid";
@@ -87,7 +88,7 @@ type Point = { x: number; z: number };
 type Arc = { cx: number; cz: number; rx: number; rz: number; start: number; end: number };
 type Corner = { start: Point; end: Point; arc?: Arc };
 
-export const CAD_PROFILE_SHAPE_KINDS = new Set<WorkplaneShape["kind"]>(["polygon", "star", "heart", "crescent", "sector", "slot", "honeycomb", "windowFrame", "vesaPlate", "gear", "pulley", "bearing", "knurl", "dovetail", "teardrop", "keyhole", "arrow", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "ellipse", "cylinder", "tube", "ring", "halfSphere", "paraboloid", "curvedCone", "egg", "head", "sphere", "cone", "pyramid", "trapezohedron", "wedge", "roof", "cove", "roundRoof", "roundedBox", "text", "bentTube", "loft", "spring", "vase"]);
+export const CAD_PROFILE_SHAPE_KINDS = new Set<WorkplaneShape["kind"]>(["polygon", "star", "heart", "crescent", "sector", "slot", "honeycomb", "windowFrame", "vesaPlate", "gear", "pulley", "bearing", "knurl", "dovetail", "teardrop", "keyhole", "arrow", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "ellipse", "cylinder", "tube", "ring", "halfSphere", "paraboloid", "curvedCone", "egg", "head", "sphere", "cone", "pyramid", "trapezohedron", "houseRoof", "wedge", "roof", "cove", "roundRoof", "roundedBox", "text", "bentTube", "loft", "spring", "vase"]);
 
 function shortestAngleDelta(from: number, to: number) {
   let delta = to - from;
@@ -877,6 +878,21 @@ function trapezohedronProfile(shape: WorkplaneShape, width: number, depth: numbe
     kind: "polyhedron",
     loops: [],
     faces: trapezohedronFaces(Math.max(0.01, width), Math.max(0.01, shape.height), Math.max(0.01, depth), shape.sides),
+    height: shape.height,
+    transform: profileTransformForShape(shape),
+  };
+  validateCadProfile(part);
+  return part;
+}
+
+/**
+ * A house roof (houseRoof.ts, Discussion #2924): its slopes, gables, edges and underside, each an exact plane face.
+ */
+function houseRoofProfile(shape: WorkplaneShape, width: number, depth: number): CadModifierProfilePart {
+  const part: CadModifierProfilePart = {
+    kind: "polyhedron",
+    loops: [],
+    faces: houseRoofFaces(shape, { width, depth, height: shape.height }),
     height: shape.height,
     transform: profileTransformForShape(shape),
   };
@@ -2130,6 +2146,7 @@ export function cadModifierProfileForShape(shape: WorkplaneShape, options: { des
     if (shape.kind === "loft") return loftShapeProfile(shape);
     if (shape.kind === "pyramid") return pyramidProfile(shape, width, depth);
     if (shape.kind === "trapezohedron") return trapezohedronProfile(shape, width, depth);
+    if (shape.kind === "houseRoof") return houseRoofProfile(shape, width, depth);
     if (shape.kind === "pulley") return pulleyProfile(shape);
     if (shape.kind === "bearing") return bearingProfile(shape);
     if (shape.kind === "keyhole") return keyholeProfile(shape, width, depth, options.designedRound);

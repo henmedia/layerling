@@ -32,7 +32,7 @@ Co oferuje biblioteka:
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, także wzdłuż łuku okręgu lub własnej krzywej, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} i {{ui:shape.qrCode}}. Więcej w rozdziale [Tekst](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} na uchwyty, {{ui:shape.patties}}, płytka ze wzorem na szablony i stemple, oraz {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, która jest tylko narzędziem pomiarowym i nigdy nie trafia do eksportu.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (w dziewięciu stylach do okien, drzwi, dachów i szyldów), {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} oraz {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (w dziewięciu stylach do okien, drzwi, dachów i szyldów), {{ui:shape.houseRoof}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} oraz {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** klocki łączone na zwykłych wypustkach w każdym rozmiarze: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, skosy, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.pinHole}} oraz duże i mini klocki.
 
 Trójkąt dostaniesz na dwa sposoby: {{ui:shape.polygon}} z trzema bokami to trójkąt równoramienny, „Dach” z Tinkercada, a {{ui:shape.wedge}} to trójkąt prostokątny. Oba są prawdziwymi graniastosłupami trójkątnymi. Aby zrobić trójkątny otwór, skopiuj kształt, zmniejsz kopię, oznacz ją jako otwór i wyrównaj przyciskiem {{ui:editor.tool.centerOnWorkplane}} albo {{ui:editor.tool.align}}. {{ui:editor.tool.align}} wyśrodkowuje trzyboczny {{ui:shape.polygon}} względem jego własnego środka geometrycznego, a nie prostopadłościanu otaczającego, natomiast {{ui:editor.tool.centerOnWorkplane}} i {{ui:shape.wedge}} korzystają z prostopadłościanu otaczającego, czyli najmniejszego pudełka mieszczącego kształt, więc przepołowiony kwadrat nadal liczy się jak cały kwadrat. Wyszukiwanie poleceń ([[Ctrl]]+[[K]]) znajduje oba kształty także pod hasłem „trójkąt”, a wielokąt pod hasłem „dach”. Właściwości klina pokazują też {{ui:prop.wedgeAngle}}, kąt jego skosu względem stołu. Wpisz kąt, a wysokość dopasuje się przy tej samej szerokości; przydaje się to do ustawienia płaszczyzny roboczej na ścianie pod kątem.
@@ -411,6 +411,14 @@ Najpierw rozmieść elementy, potem nadaj ścianie fakturę powierzchni: cegły,
 4. Aby w domu było światło, ustaw {{ui:archPart.wall}} na grubość ściany (tu 4 mm) i kliknij {{ui:archPart.addCutout}}. Zaznacz ścianę i wycięcie, a potem kliknij {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): teraz ściana ma otwór za szybami.
 5. Zaznacz ścianę, otwórz {{ui:inspector.surfaceTexture}} i wybierz {{ui:surfaceTexture.bricks}}. Cegły kończą się wokół okna, a okno zachowuje gładkie podłoże do przyklejenia.
 6. Wydrukuj okno leżące na plecach, tak jak leży nowy element, i przyklej je na jego podłoże. Albo wydrukuj je razem ze ścianą, która leży wtedy na plecach: skośne parapety nie potrzebują podpór.
+
+### Dach domu
+
+{{ui:shape.houseRoof}} to gotowy dach do modelu domu. Znajdziesz go w sekcji {{ui:library.section.architecture}}. Leży na płaskim spodzie, więc drukuje się bez podpór, i stawiasz go na ścianach. {{ui:houseRoof.type}} daje do wyboru: {{ui:houseRoof.type.gable}}, {{ui:houseRoof.type.hip}} (nad kwadratowym domem to ostrosłup), {{ui:houseRoof.type.halfHip}}, {{ui:houseRoof.type.gambrel}} i {{ui:houseRoof.type.mansard}} ze stromą dolną częścią oraz {{ui:houseRoof.type.shed}}.
+
+W polach {{ui:houseRoof.length}} i {{ui:houseRoof.width}} wpisz rozmiar domu mierzony po zewnętrznej stronie ścian: {{ui:houseRoof.overhang}} jest dodawany dookoła, a {{ui:houseRoof.pitch}} ustala wysokość. Rozmiar zmienisz też uchwytami, wtedy nachylenie się dopasuje.
+
+Dach jest pełny. Aby zmieścić światło w środku, użyj {{ui:editor.tool.hollow}} z otwartym spodem. {{ui:inspector.surfaceTexture}} ze wzorem {{ui:surfaceTexture.roof}} pokrywa go gontem lub dachówką, a lukarny i kominy siadają na jego połaciach.
 
 ### Rama okienna
 

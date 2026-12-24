@@ -32,7 +32,7 @@ Was die Bibliothek bietet:
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, auch auf einem Kreisbogen oder einer eigenen Kurve, {{ui:shape.braille}}, das {{ui:shape.nameTag}}, das {{ui:shape.iconTag}} und der {{ui:shape.qrCode}}. Mehr im Kapitel [Text](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, die {{ui:shape.knurl}} für Griffe, {{ui:shape.patties}}, eine Platte mit Muster für Schablonen und Stempel, und der {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** das {{ui:shape.ruler}}, das nur ein Messwerkzeug ist und in keinem Export auftaucht.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (in neun Stilen für Fenster, Türen, Dächer und Schilder), {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} und {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (in neun Stilen für Fenster, Türen, Dächer und Schilder), {{ui:shape.houseRoof}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} und {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** Klemmbausteine im üblichen Noppenmaß in jeder Größe: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, Dachsteine, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.pinHole}} sowie große und Mini-Steine.
 
 Ein Dreieck bekommst du auf zwei Wegen: Der {{ui:shape.polygon}} mit drei Seiten ist ein gleichschenkliges Dreieck, das „Dach“ aus Tinkercad, der {{ui:shape.wedge}} ein rechtwinkliges. Beide sind echte Dreiecksprismen. Für ein dreieckiges Loch kopierst du die Form, machst die Kopie kleiner, markierst sie als Aussparung und richtest sie mit {{ui:editor.tool.centerOnWorkplane}} oder {{ui:editor.tool.align}} aus. {{ui:editor.tool.align}} zentriert ein dreiseitiges {{ui:shape.polygon}} auf seinen eigenen geometrischen Mittelpunkt statt auf den Umgrenzungskasten, während {{ui:editor.tool.centerOnWorkplane}} und der {{ui:shape.wedge}} den Umgrenzungskasten nutzen, also den kleinsten Quader, der die Form umschließt; ein halbiertes Quadrat gilt deshalb weiter als ganzes Quadrat. Mit der Befehlssuche ([[Strg]]+[[K]]) findest du beide Formen auch unter „Dreieck“ und das Vieleck unter „Dach“. In den Eigenschaften des Keils steht außerdem {{ui:prop.wedgeAngle}}, der Winkel seiner Schräge zur Platte. Tippst du einen Winkel ein, ändert sich die Höhe passend bei gleicher Breite. Das hilft, wenn du eine Arbeitsebene auf einer Fläche schräg stellen willst.
@@ -411,6 +411,14 @@ Setz zuerst die Bauteile, dann gib der Wand ihre Oberfläche: Ziegel, Steine, Br
 4. Für ein Licht im Haus stellst du {{ui:archPart.wall}} auf die Dicke der Wand (hier 4 mm) und klickst {{ui:archPart.addCutout}}. Wähl die Wand und die Aussparung aus und klick {{ui:editor.tool.group}} ([[Strg]]+[[G]]): Jetzt hat die Wand die Öffnung hinter den Scheiben.
 5. Wähl die Wand aus, öffne {{ui:inspector.surfaceTexture}} und nimm {{ui:surfaceTexture.bricks}}. Die Ziegel hören um das Fenster herum auf, und es behält ein glattes Bett zum Ankleben.
 6. Druck das Fenster auf dem Rücken, so wie ein neues Teil liegt, und kleb es auf sein Bett. Oder druck es mit der Wand, die dabei auf dem Rücken liegt: Die schrägen Fensterbänke brauchen keine Stützen.
+
+### Ein Hausdach
+
+{{ui:shape.houseRoof}} ist ein fertiges Dach für ein Modellhaus. Du findest es unter {{ui:library.section.architecture}}. Es liegt auf seiner flachen Unterseite, druckt also ohne Stützen, und du setzt es oben auf die Wände. Unter {{ui:houseRoof.type}} gibt es {{ui:houseRoof.type.gable}}, {{ui:houseRoof.type.hip}} (über einem quadratischen Haus eine Pyramide), {{ui:houseRoof.type.halfHip}}, {{ui:houseRoof.type.gambrel}} und {{ui:houseRoof.type.mansard}} mit steilem unterem Teil sowie {{ui:houseRoof.type.shed}}.
+
+Trage bei {{ui:houseRoof.length}} und {{ui:houseRoof.width}} die Größe deines Hauses ein, außen an den Wänden gemessen: {{ui:houseRoof.overhang}} kommt ringsum dazu, und {{ui:houseRoof.pitch}} bestimmt die Höhe. Auch mit den Griffen änderst du die Größe, die Neigung folgt dann.
+
+Das Dach ist massiv. Für ein Licht im Haus nimmst du {{ui:editor.tool.hollow}} mit offener Unterseite. {{ui:inspector.surfaceTexture}} mit {{ui:surfaceTexture.roof}} deckt es mit Schindeln oder Ziegeln, und Gauben und Schornsteine landen auf seinen Schrägen.
 
 ### Ein Fensterrahmen
 

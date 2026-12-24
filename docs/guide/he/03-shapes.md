@@ -32,7 +32,7 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, גם לאורך קשת מעגלית או עקומה משלכם, {{ui:shape.braille}}, ה-{{ui:shape.nameTag}}, ה-{{ui:shape.iconTag}} וה-{{ui:shape.qrCode}}. עוד ב-[טקסט](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, ה-{{ui:shape.knurl}} לאחיזה, {{ui:shape.patties}}, לוח עם דגם לסטנסילים ולחותמות, ו-{{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** ה-{{ui:shape.ruler}}, שהוא כלי מדידה בלבד ואינו מופיע לעולם בייצוא.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (בתשעה סגנונות לחלונות, דלתות, גגות ושלטים), {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} ו-{{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (בתשעה סגנונות לחלונות, דלתות, גגות ושלטים), {{ui:shape.houseRoof}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} ו-{{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** לבני הרכבה בפסיעת הבליטות המקובלת בכל גודל: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, שיפועים, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.pinHole}} וכן לבנים גדולות ומיני.
 
 אפשר לקבל משולש בשתי דרכים: ה-{{ui:shape.polygon}} עם שלוש צלעות הוא משולש שווה שוקיים, ה-«Roof» של Tinkercad, וה-{{ui:shape.wedge}} הוא משולש ישר זווית. שניהם מנסרות משולשות אמיתיות. לחור משולש, שכפלו את הצורה, הקטינו את העותק, סמנו אותו כחור ויישרו אותו עם {{ui:editor.tool.centerOnWorkplane}} או {{ui:editor.tool.align}}. {{ui:editor.tool.align}} ממרכז {{ui:shape.polygon}} תלת-צלעי על המרכז הגאומטרי שלו ולא על תיבת התוחמת, בעוד {{ui:editor.tool.centerOnWorkplane}} ו-{{ui:shape.wedge}} משתמשים בתיבת התוחמת, התיבה הקטנה ביותר שמקיפה את הצורה, ולכן ריבוע שחצוי עדיין נחשב לריבוע שלם. חיפוש הפקודות ([[Ctrl]]+[[K]]) מוצא את שתי הצורות גם תחת «triangle», ואת המצולע תחת «roof». מאפייני הטריז מציגים גם את {{ui:prop.wedgeAngle}}, זווית השיפוע שלו ביחס למשטח. הקלידו זווית והגובה משתנה בהתאם באותו רוחב, וזה שימושי להגדרת מישור עבודה של פאה בזווית.
@@ -411,6 +411,14 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 4. בשביל תאורה בתוך הבית, קבעו את {{ui:archPart.wall}} לעובי הקיר (כאן 4 מ"מ) ולחצו על {{ui:archPart.addCutout}}. בחרו את הקיר ואת הפתח ולחצו על {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): עכשיו יש בקיר פתח מאחורי הזגוגיות.
 5. בחרו את הקיר, פתחו את {{ui:inspector.surfaceTexture}} ובחרו {{ui:surfaceTexture.bricks}}. הלבנים נעצרות סביב החלון, ונשאר לו מצע חלק להדבקה.
 6. הדפיסו את החלון על הגב, כמו שרכיב חדש שוכב, והדביקו אותו על המצע שלו. או הדפיסו אותו יחד עם הקיר, כשהקיר שוכב על הגב: אדני החלונות המשופעים לא צריכים תמיכות.
+
+### גג לבית
+
+{{ui:shape.houseRoof}} הוא גג מוכן לבית דגם. תמצאו אותו תחת {{ui:library.section.architecture}}. הוא מונח על תחתיתו השטוחה, ולכן מודפס בלי תמיכות, ומניחים אותו על הקירות. {{ui:houseRoof.type}} מציע {{ui:houseRoof.type.gable}}, {{ui:houseRoof.type.hip}} (פירמידה מעל בית ריבועי), {{ui:houseRoof.type.halfHip}}, {{ui:houseRoof.type.gambrel}} ו{{ui:houseRoof.type.mansard}} עם חלק תחתון תלול, ו{{ui:houseRoof.type.shed}}.
+
+הקלידו את מידות הבית, כפי שנמדדו מחוץ לקירות, בשדות {{ui:houseRoof.length}} ו{{ui:houseRoof.width}}: {{ui:houseRoof.overhang}} מתווסף מכל הצדדים, ו{{ui:houseRoof.pitch}} קובע את הגובה. אפשר לשנות את הגודל גם בידיות, והשיפוע משתנה בהתאם.
+
+הגג מלא. כדי לשים אור בפנים, השתמשו ב{{ui:editor.tool.hollow}} עם תחתית פתוחה. {{ui:inspector.surfaceTexture}} עם {{ui:surfaceTexture.roof}} מכסה אותו ברעפים, וגגונים וארובות מונחים על המשטחים המשופעים שלו.
 
 ### מסגרת חלון
 

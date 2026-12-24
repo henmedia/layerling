@@ -45,6 +45,7 @@ import { createWindowFrameGeometry } from "@/lib/windowFrameGeometry";
 import { createVesaPlateGeometry } from "@/lib/vesaPlate";
 import { createPipeClampGeometry } from "@/lib/pipeClamp";
 import { createCagedLadderGeometry } from "@/lib/cagedLadderGeometry";
+import { createHouseRoofGeometry } from "@/lib/houseRoofGeometry";
 import { createEntryStairsGeometry } from "@/lib/entryStairsGeometry";
 import { createGratingPlatformGeometry } from "@/lib/gratingPlatformGeometry";
 import { BRICK_LIBRARY_ENTRIES, brickEntrySettings } from "@/lib/brick";
@@ -1409,6 +1410,20 @@ describe("palette icon of the caged ladder", () => {
       azimuth: 35,
       elevation: 20,
       build: () => flat,
+    });
+  });
+});
+
+describe("palette icon of the house roof", () => {
+  it("renders a hip roof with a thick edge at its eaves, its long side and one hipped end towards the viewer", () => {
+    const roof = { width: 30, depth: 21, height: 13, houseRoofType: "hip" as const, houseRoofEdge: 2 };
+    render({
+      name: "apps/web/public/assets/editor/shape-icons-gray/houseRoof.png",
+      height: roof.height,
+      lay: false,
+      azimuth: 35,
+      elevation: 24,
+      build: () => createHouseRoofGeometry(roof),
     });
   });
 });

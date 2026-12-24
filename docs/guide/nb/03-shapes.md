@@ -32,7 +32,7 @@ Dette tilbyr biblioteket:
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, også langs en sirkelbue eller din egen kurve, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} og {{ui:shape.qrCode}}. Mer i [Tekst](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} for grep, {{ui:shape.patties}}, en plate med mønster til sjablonger og stempler, og {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, som bare er et måleverktøy og aldri kommer med i en eksport.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (i ni stiler for vinduer, dører, tak og skilt), {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} og {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (i ni stiler for vinduer, dører, tak og skilt), {{ui:shape.houseRoof}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} og {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** byggeklosser med de vanlige knottene i alle størrelser: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, takstein, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.pinHole}} samt store og mini-klosser.
 
 Du får en trekant på to måter: {{ui:shape.polygon}} med tre sider er en likebeint trekant, Tinkercads «Roof», og {{ui:shape.wedge}} er en rettvinklet trekant. Begge er ekte trekantede prismer. For å lage et trekantet hull kopierer du formen, gjør kopien mindre, merker den som et hull og justerer den med {{ui:editor.tool.centerOnWorkplane}} eller {{ui:editor.tool.align}}. {{ui:editor.tool.align}} sentrerer et tresidet {{ui:shape.polygon}} på sitt eget geometriske sentrum i stedet for den omsluttende boksen, mens {{ui:editor.tool.centerOnWorkplane}} og {{ui:shape.wedge}} bruker den omsluttende boksen, den minste boksen som omslutter formen, slik at et halvert kvadrat fortsatt teller som et helt kvadrat. Kommandosøket ([[Ctrl]]+[[K]]) finner også begge formene under «triangle», og polygonet under «roof». Egenskapene til kilen viser også {{ui:prop.wedgeAngle}}, vinkelen skråflaten danner mot platen. Skriv inn en vinkel, så endrer høyden seg til å passe ved samme bredde, noe som er praktisk når du vil sette et flatearbeidsplan i en bestemt vinkel.
@@ -411,6 +411,14 @@ Plasser delene først, og gi så veggen overflatestrukturen sin: murstein, stein
 4. For en lampe inne i huset setter du {{ui:archPart.wall}} til veggens tykkelse (her 4 mm) og klikker på {{ui:archPart.addCutout}}. Velg veggen og utskjæringen, og klikk på {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): nå har veggen åpningen bak rutene.
 5. Velg veggen, åpne {{ui:inspector.surfaceTexture}} og velg {{ui:surfaceTexture.bricks}}. Mursteinene stopper rundt vinduet, og det beholder et glatt leie å limes på.
 6. Skriv ut vinduet på ryggen, slik en ny del ligger, og lim det på leiet sitt. Eller skriv det ut sammen med veggen, mens veggen ligger på ryggen: de skrå vinduskarmene trenger ingen støtte.
+
+### Et hustak
+
+{{ui:shape.houseRoof}} er et ferdig tak til et modellhus. Du finner det under {{ui:library.section.architecture}}. Det ligger på den flate undersiden, skrives altså ut uten støtter, og settes oppå veggene. {{ui:houseRoof.type}} gir {{ui:houseRoof.type.gable}}, {{ui:houseRoof.type.hip}} (en pyramide over et kvadratisk hus), {{ui:houseRoof.type.halfHip}}, {{ui:houseRoof.type.gambrel}} og {{ui:houseRoof.type.mansard}} med en bratt nedre del, og {{ui:houseRoof.type.shed}}.
+
+Skriv inn størrelsen på huset, målt utenpå veggene, i {{ui:houseRoof.length}} og {{ui:houseRoof.width}}: {{ui:houseRoof.overhang}} legges til hele veien rundt, og {{ui:houseRoof.pitch}} bestemmer høyden. Du kan også endre størrelsen med håndtakene, da følger takvinkelen med.
+
+Taket er massivt. For et lys inni bruker du {{ui:editor.tool.hollow}} med åpen underside. {{ui:inspector.surfaceTexture}} med {{ui:surfaceTexture.roof}} dekker det med spon eller takstein, og takvinduer og skorsteiner lander på de skrå flatene.
 
 ### En vindusramme
 

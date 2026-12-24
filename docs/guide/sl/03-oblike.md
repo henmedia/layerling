@@ -32,7 +32,7 @@ Kaj ponuja knjižnica:
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, tudi na krožnem loku ali lastni krivulji, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} in {{ui:shape.qrCode}}. Več v poglavju [Besedilo](chapter:besedilo).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} za ročaje, {{ui:shape.patties}}, plošča z vzorcem za šablone in žige, ter {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, ki je samo merilno orodje in se v nobenem izvozu ne pojavi.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (v devetih slogih za okna, vrata, strehe in izveske), {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} in {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (v devetih slogih za okna, vrata, strehe in izveske), {{ui:shape.houseRoof}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} in {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** gradniki z običajnimi čepki v vseh velikostih: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, strešniki, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.pinHole}} ter veliki in mini gradniki.
 
 Trikotnik dobiš na dva načina: {{ui:shape.polygon}} s tremi stranicami je enakokraki trikotnik, »streha« iz Tinkercada, {{ui:shape.wedge}} pa pravokotni. Oba sta prava trikotna prizma. Za trikotno luknjo oblike kopiraš, kopijo narediš manjšo, jo označiš kot luknjo in jo poravnaš z {{ui:editor.tool.centerOnWorkplane}} ali {{ui:editor.tool.align}}. {{ui:editor.tool.align}} centrira tristrani {{ui:shape.polygon}} na njegovo lastno geometrijsko središče namesto na obdajajočo škatlo, medtem ko {{ui:editor.tool.centerOnWorkplane}} in {{ui:shape.wedge}} uporabljata obdajajočo škatlo, torej najmanjši kvader, ki obdaja obliko; razpolovljen kvadrat zato še vedno velja kot cel kvadrat. Z iskanjem ukazov ([[Ctrl]]+[[K]]) najdeš obe obliki tudi pod »trikotnik«, mnogokotnik pa pod »streha«. Lastnosti klina kažejo tudi {{ui:prop.wedgeAngle}}, kot njegove poševnine glede na ploščo. Vpiši kot in višina se pri enaki širini ustrezno spremeni, kar je priročno za nagib delovne ravnine na ploskvi.
@@ -411,6 +411,14 @@ Najprej postavi dele, nato steni daj površinski vzorec: opeke, kamni, deske in 
 4. Za luč v hiši nastavi {{ui:archPart.wall}} na debelino stene (tukaj 4 mm) in klikni {{ui:archPart.addCutout}}. Izberi steno in izrez ter klikni {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): zdaj ima stena odprtino za stekli.
 5. Izberi steno, odpri {{ui:inspector.surfaceTexture}} in izberi {{ui:surfaceTexture.bricks}}. Opeke se končajo okoli okna, ki obdrži gladko podlago za lepljenje.
 6. Natisni okno na hrbtu, tako kot leži nov del, in ga prilepi na njegovo podlago. Ali pa ga natisni skupaj s steno, ki pri tem leži na hrbtu: poševne okenske police ne potrebujejo podpor.
+
+### Streha hiše
+
+{{ui:shape.houseRoof}} je gotova streha za model hiše. Najdeš jo pod {{ui:library.section.architecture}}. Leži na ravni spodnji strani, zato se natisne brez podpor, in jo postaviš na stene. {{ui:houseRoof.type}} ponuja {{ui:houseRoof.type.gable}}, {{ui:houseRoof.type.hip}} (nad kvadratno hišo je to piramida), {{ui:houseRoof.type.halfHip}}, {{ui:houseRoof.type.gambrel}} in {{ui:houseRoof.type.mansard}} s strmim spodnjim delom ter {{ui:houseRoof.type.shed}}.
+
+V {{ui:houseRoof.length}} in {{ui:houseRoof.width}} vpiši velikost hiše, merjeno po zunanji strani sten: {{ui:houseRoof.overhang}} se doda z vseh strani, {{ui:houseRoof.pitch}} pa določa višino. Velikost spremeniš tudi z ročicami, naklon se takrat prilagodi.
+
+Streha je polna. Za luč v hiši uporabi {{ui:editor.tool.hollow}} z odprto spodnjo stranjo. {{ui:inspector.surfaceTexture}} z vzorcem {{ui:surfaceTexture.roof}} jo prekrije s skodlami ali strešniki, frčade in dimniki pa pristanejo na njenih poševninah.
 
 ### Okenski okvir
 

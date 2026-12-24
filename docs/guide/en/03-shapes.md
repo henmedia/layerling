@@ -32,7 +32,7 @@ What the library offers:
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, also along a circular arc or a curve of your own, {{ui:shape.braille}}, the {{ui:shape.nameTag}}, the {{ui:shape.iconTag}} and the {{ui:shape.qrCode}}. More in [Text](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, the {{ui:shape.knurl}} for grips, {{ui:shape.patties}}, a plate with a pattern for stencils and stamps, and the {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** the {{ui:shape.ruler}}, which is only a measuring tool and never shows up in an export.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (in nine styles for windows, doors, roofs and signs), {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} and {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (in nine styles for windows, doors, roofs and signs), {{ui:shape.houseRoof}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} and {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** clamping bricks of the common stud system in every size: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, slopes, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.pinHole}}, and large and mini bricks.
 
 You get a triangle in two ways: the {{ui:shape.polygon}} with three sides is an isosceles triangle, the "Roof" of Tinkercad, and the {{ui:shape.wedge}} is a right triangle. Both are true triangular prisms. For a triangular hole, copy the shape, make the copy smaller, mark it as a hole and line it up with {{ui:editor.tool.centerOnWorkplane}} or {{ui:editor.tool.align}}. {{ui:editor.tool.align}} centres a three-sided {{ui:shape.polygon}} on its own geometric centre rather than its bounding box, while {{ui:editor.tool.centerOnWorkplane}} and {{ui:shape.wedge}} use the bounding box, the smallest box that encloses the shape, so a halved square still counts as a whole square. The command search ([[Ctrl]]+[[K]]) also finds both shapes under "triangle", and the polygon under "roof". The wedge's properties also show {{ui:prop.wedgeAngle}}, the angle of its slope to the plate. Type an angle and the height changes to match at the same width, which is handy for setting a face workplane at an angle.
@@ -411,6 +411,14 @@ Place the parts first, then give the wall its surface texture: bricks, stones, b
 4. For a light inside the house, set {{ui:archPart.wall}} to the wall's thickness (4 mm here) and click {{ui:archPart.addCutout}}. Select the wall and the cutout and click {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): the wall now has the opening behind the panes.
 5. Select the wall, open {{ui:inspector.surfaceTexture}} and choose {{ui:surfaceTexture.bricks}}. The bricks stop round the window, and it keeps a smooth bed to be glued on.
 6. Print the window on its back, as a new part lies, and glue it onto its bed. Or print it on the wall, with the wall lying on its back: the sloped sills need no supports.
+
+### A house roof
+
+{{ui:shape.houseRoof}} is a finished roof for a model house. You find it under {{ui:library.section.architecture}}. It lies on its flat underside, so it prints without supports, and you set it on top of the walls. {{ui:houseRoof.type}} offers {{ui:houseRoof.type.gable}}, {{ui:houseRoof.type.hip}} (a pyramid over a square house), {{ui:houseRoof.type.halfHip}}, {{ui:houseRoof.type.gambrel}} and {{ui:houseRoof.type.mansard}} with a steep lower part, and {{ui:houseRoof.type.shed}}.
+
+Type the size of your house, measured outside the walls, into {{ui:houseRoof.length}} and {{ui:houseRoof.width}}: {{ui:houseRoof.overhang}} is added all round, and {{ui:houseRoof.pitch}} sets the height. Pulling at the handles changes the roof's size as well, and the pitch follows.
+
+The roof is solid. For a light inside, use {{ui:editor.tool.hollow}} with the underside open. {{ui:inspector.surfaceTexture}} with {{ui:surfaceTexture.roof}} covers it with shingles or tiles, and dormers and chimneys land on its slopes.
 
 ### A window frame
 

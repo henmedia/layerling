@@ -2,6 +2,7 @@ import { MIN_SKADIS_JOINER, MIN_SKADIS_JOINER_PLATE, normalizeSkadisBoard, norma
 import { brailleNaturalSize } from "@/lib/braille";
 import { brickSettings } from "@/lib/brick";
 import { pipeClampPlan } from "@/lib/pipeClampPlan";
+import { houseRoofFittedPitches } from "@/lib/houseRoof";
 import { createLocalId, localIdBase } from "@/lib/localIds";
 import { repairClampedMeshBase } from "@/lib/importedMeshBase";
 import { fieldFormulasEqual } from "@/lib/fieldFormulas";
@@ -288,7 +289,7 @@ export function shapeTaperDimensions(shape: WorkplaneShape) {
  * in festen Massen. Die Liste steht hier, damit das Merkmalsfeld, die
  * Vorschau und die MCP-Bruecke nicht je ihre eigene fuehren.
  */
-const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["egg", "gear", "hirth", "pulley", "bearing", "thread", "spring", "pyramid", "trapezohedron", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "arrow", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "pipeClamp", "patties", "skadis", "vesaPlate", "cagedLadder", "entryStairs", "gratingPlatform", "brick", "braille"]);
+const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["egg", "gear", "hirth", "pulley", "bearing", "thread", "spring", "pyramid", "trapezohedron", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "arrow", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "pipeClamp", "patties", "skadis", "vesaPlate", "cagedLadder", "entryStairs", "houseRoof", "gratingPlatform", "brick", "braille"]);
 
 export function shapeSupportsTaper(kind: WorkplaneShape["kind"]) {
   return !SHAPES_WITHOUT_TAPER.has(kind);
@@ -942,6 +943,10 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
     const size = eggSize(next);
     Object.assign(next, box, { size: Math.max(box.width, box.depth), eggWidth: size.width, eggHeight: size.height });
   }
+  // A house roof (Discussion #2924) fills its box: after a handle or a typed size its pitches are what the box gives.
+  if (shape.kind === "houseRoof" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length) {
+    Object.assign(next, houseRoofFittedPitches(next, { width: shapeWidth(next), depth: shapeDepth(next), height: next.height }));
+  }
   // A pipe clamp (Discussion #2523): its box is always the clamp's own width, depth and minimum-clamped height.
   if (shape.kind === "pipeClamp" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length) {
     const clamp = pipeClampPlan(next);
@@ -1522,6 +1527,13 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.ladderHoopThickness === b.ladderHoopThickness &&
     a.ladderCageBars === b.ladderCageBars &&
     a.ladderBarThickness === b.ladderBarThickness &&
+    a.houseRoofType === b.houseRoofType &&
+    a.houseRoofPitch === b.houseRoofPitch &&
+    a.houseRoofLowerPitch === b.houseRoofLowerPitch &&
+    a.houseRoofBreak === b.houseRoofBreak &&
+    a.houseRoofHip === b.houseRoofHip &&
+    a.houseRoofOverhang === b.houseRoofOverhang &&
+    a.houseRoofEdge === b.houseRoofEdge &&
     a.stairsRise === b.stairsRise &&
     a.stairsRisers === b.stairsRisers &&
     a.stairsWidth === b.stairsWidth &&

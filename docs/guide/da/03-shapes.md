@@ -32,7 +32,7 @@ Hvad biblioteket tilbyder:
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, også langs en cirkelbue eller din egen kurve, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} og {{ui:shape.qrCode}}. Mere i [Tekst](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, {{ui:shape.knurl}} til greb, {{ui:shape.patties}}, en plade med mønster til skabeloner og stempler, og {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** {{ui:shape.ruler}}, som kun er et måleværktøj og aldrig vises i en eksport.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (i ni stilarter til vinduer, døre, tage og skilte), {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} og {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}} (i ni stilarter til vinduer, døre, tage og skilte), {{ui:shape.houseRoof}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} og {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** byggeklodser med de almindelige knopper i alle størrelser: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, taghældninger, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.pinHole}} samt store og mini-klodser.
 
 Du får en trekant på to måder: {{ui:shape.polygon}} med tre sider er en ligebenet trekant, Tinkercads "Roof", og {{ui:shape.wedge}} er en retvinklet trekant. Begge er ægte trekantede prismer. For et trekantet hul, kopier formen, gør kopien mindre, markér den som et hul og justér den med {{ui:editor.tool.centerOnWorkplane}} eller {{ui:editor.tool.align}}. {{ui:editor.tool.align}} centrerer et tresidet {{ui:shape.polygon}} omkring dets eget geometriske centrum i stedet for begrænsningsboksen, mens {{ui:editor.tool.centerOnWorkplane}} og {{ui:shape.wedge}} bruger begrænsningsboksen, den mindste kasse der omslutter formen, så en halveret firkant stadig tæller som en hel firkant. Kommandosøgningen ([[Ctrl]]+[[K]]) finder også begge former under "triangle", og polygonet under "roof". Kilens egenskaber viser også {{ui:prop.wedgeAngle}}, vinklen på dens skrå side i forhold til pladen. Skriv en vinkel, så ændres højden til at passe ved samme bredde; det er praktisk, når et arbejdsplan på en flade skal stå skråt.
@@ -413,6 +413,14 @@ Placér delene først, og giv så væggen dens overflademønster: mursten, sten,
 4. Til en lampe inde i huset sætter du {{ui:archPart.wall}} til væggens tykkelse (her 4 mm) og klikker på {{ui:archPart.addCutout}}. Vælg væggen og udsparingen, og klik på {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): nu har væggen åbningen bag ruderne.
 5. Vælg væggen, åbn {{ui:inspector.surfaceTexture}}, og vælg {{ui:surfaceTexture.bricks}}. Murstenene stopper rundt om vinduet, og det beholder et glat leje at blive limet på.
 6. Print vinduet på ryggen, sådan som en ny del ligger, og lim det på dets leje. Eller print det sammen med væggen, mens væggen ligger på ryggen: de skrå vindueskarme behøver ingen støtte.
+
+### Et hustag
+
+{{ui:shape.houseRoof}} er et færdigt tag til et modelhus. Du finder det under {{ui:library.section.architecture}}. Det ligger på sin flade underside, printer altså uden støtter, og sættes oven på væggene. {{ui:houseRoof.type}} giver {{ui:houseRoof.type.gable}}, {{ui:houseRoof.type.hip}} (en pyramide over et kvadratisk hus), {{ui:houseRoof.type.halfHip}}, {{ui:houseRoof.type.gambrel}} og {{ui:houseRoof.type.mansard}} med en stejl nederste del samt {{ui:houseRoof.type.shed}}.
+
+Skriv husets størrelse, målt uden på væggene, i {{ui:houseRoof.length}} og {{ui:houseRoof.width}}: {{ui:houseRoof.overhang}} lægges til hele vejen rundt, og {{ui:houseRoof.pitch}} bestemmer højden. Du kan også ændre størrelsen med håndtagene, så følger hældningen med.
+
+Taget er massivt. Til et lys indeni bruger du {{ui:editor.tool.hollow}} med åben underside. {{ui:inspector.surfaceTexture}} med {{ui:surfaceTexture.roof}} dækker det med spån eller tegl, og kviste og skorstene lander på de skrå flader.
 
 ### En vinduesramme
 
