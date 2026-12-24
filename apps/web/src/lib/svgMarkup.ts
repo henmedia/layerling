@@ -38,21 +38,42 @@ const PERCENT_LENGTHS: Record<string, Record<string, "across" | "down" | "diagon
   circle: { cx: "across", cy: "down", r: "diagonal" },
   ellipse: { cx: "across", cy: "down", rx: "across", ry: "down" },
   line: { x1: "across", y1: "down", x2: "across", y2: "down" },
-  use: { x: "across", y: "down" },
+  use: { x: "across", y: "down", width: "across", height: "down" },
 };
+
+/** What is drawn elsewhere, on the page of whatever takes it, or not at all: a percentage in it is not one of the page round it. */
+const TEMPLATE_HOLDERS = new Set(["defs", "symbol", "clipPath", "mask", "pattern", "marker", "foreignObject"]);
 
 const SVG_PERCENT_ATTRIBUTE = /\s(?:x|y|width|height|rx|ry|cx|cy|r|x1|y1|x2|y2)\s*=\s*(["'])\s*[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?\s*%\s*\1/i;
 
 /**
  * Percentages of the drawn elements written as plain lengths, each of the viewport it refers to. SVGLoader reads "100%"
  * as 100: a background of width="100%" came in 100 wide whatever the page, a corner of rx="50%" as a loop.
+ * Percentages in a template stay as they are, and so do those of a drawn element a <use> takes where the drawing has
+ * pages in it: which page such a one is of shows only where it is used.
  */
 export function resolveSvgPercentLengths(root: Element): boolean {
   let changed = false;
   const known = new Map<Element, SvgViewport | null>();
-  for (const element of Array.from(root.getElementsByTagName("*"))) {
+  const elements = Array.from(root.getElementsByTagName("*"));
+  const taken = new Set<string>();
+  if (elements.some((element) => element.localName === "svg" || element.localName === "symbol")) {
+    for (const element of elements) {
+      if (element.localName !== "use") continue;
+      for (const { localName, value } of Array.from(element.attributes)) {
+        if (localName.endsWith("href") && value.trim().startsWith("#")) taken.add(value.trim().slice(1));
+      }
+    }
+  }
+  const inTemplate = (element: Element) => {
+    for (let holder: Element | null = element; holder && holder !== root; holder = holder.parentElement) {
+      if (TEMPLATE_HOLDERS.has(holder.localName) || (taken.size > 0 && taken.has(holder.getAttribute("id") ?? ""))) return true;
+    }
+    return false;
+  };
+  for (const element of elements) {
     const lengths = Object.hasOwn(PERCENT_LENGTHS, element.localName) ? PERCENT_LENGTHS[element.localName] : null;
-    if (!lengths) continue;
+    if (!lengths || !Object.keys(lengths).some((name) => element.getAttribute(name)?.includes("%")) || inTemplate(element)) continue;
     for (const [name, way] of Object.entries(lengths)) {
       const share = /^\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*%\s*$/i.exec(element.getAttribute(name) ?? "");
       if (!share) continue;
@@ -135,7 +156,9 @@ function attributeIn(source: string, name: string, unread: (value: string) => bo
 export function withReadableSvgMarkup(source: string): { source: string; changed: boolean } {
   const same = { source, changed: false };
   if (typeof DOMParser === "undefined" || typeof XMLSerializer === "undefined") return same;
-  const needed = SVG_PERCENT_ATTRIBUTE.test(source)
+  // A character reference (&#10; for a line end, as some writers put it) shows only when parsed what it stands for.
+  const needed = source.includes("&#")
+    || SVG_PERCENT_ATTRIBUTE.test(source)
     || attributeIn(source, "points", (value) => readableSvgPoints(value) !== null)
     || attributeIn(source, "transform", (value) => readableSvgTransform(value) !== null)
     || attributeIn(source, "d", drawsNothing);

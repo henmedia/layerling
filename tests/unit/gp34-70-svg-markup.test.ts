@@ -61,6 +61,14 @@ describe("gp34-70: valid SVG markup that was refused, scrambled or left unread",
     expect(size(svg(`${empty}<rect width="10" height="8"/>`))).toEqual([10, 8]);
   });
 
+  it("reads the same written with character references", () => {
+    expect(size(svg('<polygon points="0, 0&#10;20, 0&#10;20, 10&#x0A;0, 10"/>'))).toEqual([20, 10]);
+    expect(size(svg('<rect width="10" height="10" transform="translate(10,0)&#44;scale(3)"/>'))).toEqual([30, 30]);
+    expect(size(svg('<rect width="100&#37;" height="100&#37;"/>', 'viewBox="0 0 20 10"'))).toEqual([20, 10]);
+    const plain = svg('<rect id="a&#38;b" width="20" height="10"/>');
+    expect(withReadableSvgMarkup(plain)).toEqual({ source: plain, changed: false });
+  });
+
   it("gives markup the loader reads right back letter by letter", () => {
     const source = svg('<g transform="translate(10,0) scale(3)"><polygon points="0,0 20,0 20,10"/><polyline points="0 0 1e1 0 5 5"/><path d=""/><path d="m0 0h5v5z"/></g>', 'width="100%" height="100%" viewBox="0 0 200 200"');
     expect(withReadableSvgMarkup(source)).toEqual({ source, changed: false });
@@ -75,6 +83,31 @@ describe("gp34-70: percentages and the page's size", () => {
     expect(size(svg('<circle cx="50%" cy="50%" r="50%"/>', 'viewBox="0 0 20 20"'))[0]).toBeCloseTo(20, 3);
     // Of the nested page where the element lies in one.
     expect(size(svg('<svg width="40" height="40" viewBox="0 0 10 10"><rect width="100%" height="50%"/></svg>'))).toEqual([40, 20]);
+  });
+
+  it("leaves a percentage in a template alone: which page it is of shows only where the template is used", () => {
+    const rect = '<rect id="r" width="100%" height="100%"/>';
+    const nested = (inside: string) => `<svg width="100" height="100" viewBox="0 0 100 100">${inside}</svg>`;
+    const small = 'viewBox="0 0 20 20"';
+    expect(size(svg(`<defs>${rect}</defs>${nested('<use href="#r"/>')}`, small))).toEqual([100, 100]);
+    expect(size(svg(`<symbol id="s" viewBox="0 0 100 100"><use href="#r"/></symbol><defs>${rect}</defs><use href="#s" width="100" height="100"/>`, small))).toEqual([100, 100]);
+    expect(size(svg(`<symbol id="s" viewBox="0 0 100 100">${rect}</symbol><use href="#s" width="100" height="100"/>`, small))).toEqual([100, 100]);
+    // A drawn element taken as a template on another page as well.
+    expect(size(svg(`<g display="none">${rect}</g>${nested('<use href="#r"/>')}`, small))).toEqual([100, 100]);
+    // A size typed for the import goes the same way.
+    expect(size(scaleSvgText(svg(`<defs>${rect}</defs>${nested('<use href="#r"/>')}`, small), 1, true))).toEqual([100, 100]);
+  });
+
+  it.each(["clipPath", "mask", "pattern", "marker"])("does not count a percentage in a %s as another reading", (holder) => {
+    for (const source of [
+      svg(`<defs><${holder} id="c"><rect width="100%" height="100%"/></${holder}></defs><rect width="20" height="10"/>`),
+      svg(`<${holder} id="c"><rect width="100%" height="100%"/></${holder}><rect width="20" height="10"/>`),
+    ]) expect(withReadableSvgMarkup(source)).toEqual({ source, changed: false });
+  });
+
+  it("takes the size of a <use> in percent of its page", () => {
+    const symbol = '<symbol id="s" viewBox="0 0 10 10"><rect width="10" height="10"/></symbol>';
+    expect(size(svg(`${symbol}<use href="#s" width="50%" height="50%"/>`, 'viewBox="0 0 40 40"'))).toEqual([20, 20]);
   });
 
   it("keeps the percentage's size when the drawing is scaled, by its page or by a typed width", async () => {
