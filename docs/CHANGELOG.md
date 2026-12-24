@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- Hollow: an imported round body with a rounded rim is hollowed in about a second instead of up to two minutes, and its walls come out as thick as set. Hollow: an imported cone that is open at the bottom gets walls of the thickness set; they came out too thick before.
+
 - Edge tool: the round rims of a cone from a STEP file, or of a hole countersunk in one, take a chamfer; before, every size was refused.
 
 - Edge tool: an imported mesh with raised letters or a thread opens faster. STEP export: a plate with raised letters from an STL goes into the file, and when nothing can be written, the message names the bodies and why.
