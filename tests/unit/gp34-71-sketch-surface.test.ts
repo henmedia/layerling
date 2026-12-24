@@ -196,3 +196,23 @@ describe("one point selected as a selection of several", () => {
     expect(host.querySelectorAll(".sketch-point-actions")).toHaveLength(1);
   });
 });
+
+describe("Escape with the corner window open", () => {
+  const corner = { points: [{ id: "a", x: 0, z: 0 }, { id: "b", x: 10, z: 0 }, { id: "c", x: 10, z: 10 }], segments: [{ id: "s1", startId: "a", endId: "b" }, { id: "s2", startId: "b", endId: "c" }] } as unknown as SketchProfile;
+  const escape = (target: EventTarget) => {
+    const event = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
+    act(() => { target.dispatchEvent(event); });
+    return event;
+  };
+  it("stays with a field elsewhere that is being typed in, and closes the window from its own field", () => {
+    const { host, onCornerDialogChange } = mount(corner, { selected: { kind: "point", id: "b" }, cornerDialog: "fillet" });
+    onCornerDialogChange.mockClear();
+    const field = document.createElement("input");
+    host.appendChild(field);
+    const event = escape(field);
+    expect(onCornerDialogChange).not.toHaveBeenCalled();
+    expect(escapeWasHandled(event)).toBe(true);
+    escape(host.querySelector(".sketch-corner-input")!);
+    expect(onCornerDialogChange).toHaveBeenCalledWith(null);
+  });
+});

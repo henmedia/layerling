@@ -1545,6 +1545,11 @@ export function SketchWorkspace({
       // The interactive help takes the keys while it is open (Antigravity, round 28).
       if (document.body.classList.contains("help-mode")) return;
       if (event.key !== "Escape" || editorKeysHeld()) return;
+      // A field elsewhere being typed in takes its own Escape, as with Trace open (audit gp34-71).
+      if (typingInField(event.target) && !(event.target as Element).closest(".sketch-corner-dialog")) {
+        markEscapeHandled(event);
+        return;
+      }
       event.preventDefault();
       markEscapeHandled(event);
       setCornerDialog(null);
