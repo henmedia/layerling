@@ -22,7 +22,12 @@ describe("audit gp34-68: narrow windows and the dark theme", () => {
     expect(contrast(colour!, "#2a2015")).toBeGreaterThan(4.5);
   });
   it("in focus mode the settings window begins below the bar that reaches the panels", () => {
-    expect(css("focusMode.css")).toMatch(/html\[data-focus-bar="over-panels"\] \.workspace-modal \{\n {2}padding-top: 56px;/);
+    expect(css("focusMode.css")).toMatch(/html\[data-focus-bar="over-panels"\] \.workplane-stage > \.workspace-modal \{\n {2}padding-top: 56px;/);
+  });
+  it("the name and description can be opened from the command search in a sketch too, as a phone hides their button in focus mode", () => {
+    const source = readFileSync(resolve(process.cwd(), "apps/web/src/components/workplane/SecondaryToolbar.tsx"), "utf8");
+    expect(source.match(/\.\.\.detailsCommand,/g)).toHaveLength(3);
+    expect(css("focusMode.css")).toContain(`.focus-mode-bar:has([aria-haspopup="dialog"]) .toolbar-project-details.action-icon-button {`);
   });
   it("the message of a sketch from a face or an outline reads right with one outline too", () => {
     for (const key of ["status.faceSketchStarted", "status.outlineSketchStarted"] as const) expect(en[key]).not.toMatch(/\{count\} outlines/);

@@ -7055,7 +7055,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "status.faceSketchStarted": "从面创建的草图：{count} 个轮廓，正好位于面上。修改或继续绘制，然后完成。",
   "status.outlineSketchSelect": "请选择要将轮廓转为草图的对象。",
   "status.outlineSketchNothing": "所选内容没有轮廓。请选择一个可见的实体对象。",
-  "status.outlineSketchStarted": "从轮廓创建的草图：工作平面上有 {count} 个轮廓。修改它们或继续绘制，然后完成。",
+  "status.outlineSketchStarted": "从轮廓创建的草图：工作平面上有 {count} 个轮廓。修改或继续绘制，然后完成。",
   "sketch.boxWidth": "选中项的宽度",
   "sketch.boxDepth": "选中项的高度",
   "sketch.stroke": "描边",

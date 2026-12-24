@@ -18970,6 +18970,19 @@ html[data-theme="dark"] .theme-check {
   .outliner-title-wrap {
     gap: 4px;
     min-width: 0;
+    overflow: hidden;
+  }
+
+  .outliner-title-wrap > strong {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .outliner-title-wrap > :not(strong),
+  .outliner-header-actions {
+    flex-shrink: 0;
   }
 
   .outliner-header-icon {
