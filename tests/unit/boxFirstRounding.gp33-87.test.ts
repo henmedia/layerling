@@ -31,9 +31,11 @@ function panel(start: WorkplaneShape) {
   root = createRoot(host);
   const holds: boolean[] = [];
   const onUpdate = vi.fn((patch: Partial<WorkplaneShape>) => { shape = { ...shape, ...patch }; });
+  // One function for every drawing, as the editor's: the panel lets go of the editor when it gets another.
+  const onInteractionActiveChange = (active: boolean) => { holds.push(active); };
   const draw = () => act(() => root!.render(createElement(ShapeInspector, {
     shape, snap: 1, snapOpen: false, workspace: DEFAULT_WORKPLANE_WORKSPACE, onUpdate: onUpdate as never, onSnapChange: vi.fn(), onSnapOpenChange: vi.fn(),
-    onInteractionActiveChange: (active: boolean) => { holds.push(active); },
+    onInteractionActiveChange,
   })));
   draw();
   const row = (id: string) => host!.querySelector<HTMLElement>(`[data-property="${id}"]`);
@@ -96,11 +98,17 @@ describe("a Box has its corner and its edge rounding as numbers", () => {
         if ([...entry.addedNodes, ...entry.removedNodes].some((node) => node.contains(slider))) moved += 1;
       }));
       observer.observe(host!, { childList: true, subtree: true });
+      view.holds.length = 0;
+      act(() => { slider.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, button: 0 })); });
       view.set(slider, "1");
       view.draw();
       expect(view.shape()).toMatchObject({ kind: "roundedBox", [id]: 1 });
       view.set(slider, "2");
       view.draw();
+      // Held from the press to the release, the body's change of kind within it: the editor makes one step to undo of it.
+      expect(view.holds).toEqual([true]);
+      act(() => { slider.dispatchEvent(new MouseEvent("pointerup", { bubbles: true, button: 0 })); });
+      expect(view.holds).toEqual([true, false]);
       observer.takeRecords().forEach((entry) => {
         if ([...entry.addedNodes, ...entry.removedNodes].some((node) => node.contains(slider))) moved += 1;
       });

@@ -15582,7 +15582,7 @@ function GridfinityCompartmentsCard({
         if (!limits) return;
         properties.push({
           id: `gridfinityPartPosition${axis === "x" ? "X" : "Z"}-${index}`,
-          label: t(axis === "x" ? "gridfinity.dividerGripAcross" : "gridfinity.dividerGripDeep", { number: index + 1 }),
+          label: t(axis === "x" ? "gridfinity.partGripAcross" : "gridfinity.partGripDeep", { number: index + 1 }),
           value: clamp(position, limits.min, limits.max),
           min: limits.min,
           max: limits.max,

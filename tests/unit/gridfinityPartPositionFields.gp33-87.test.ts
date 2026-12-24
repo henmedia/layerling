@@ -68,8 +68,8 @@ describe("the dividers between the parts of a split compartment have fields", ()
   it("offers one for each divider, and none in a compartment that is not split", () => {
     const view = panel(bin({ gridfinityCompartmentSplits: [{ column: 0, row: 0, x: 3, z: 2 }] }));
     expect(view.ids()).toEqual(["gridfinityPartPositionX-0", "gridfinityPartPositionX-1", "gridfinityPartPositionZ-0"]);
-    expect(view.row("gridfinityPartPositionX-1")!.textContent).toContain("Divider 2 from the left");
-    expect(view.row("gridfinityPartPositionZ-0")!.textContent).toContain("Divider 1 from the back");
+    expect(view.row("gridfinityPartPositionX-1")!.textContent).toContain("Divider 2 from the left in the split compartment");
+    expect(view.row("gridfinityPartPositionZ-0")!.textContent).toContain("Divider 1 from the back in the split compartment");
     view.choose("Column", "1");
     expect(view.ids()).toEqual([]);
   });
