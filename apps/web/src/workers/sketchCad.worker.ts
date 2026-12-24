@@ -6,7 +6,7 @@ import { announceKernel } from "@/lib/cadKernelGate";
 import { assertCadKernelRunnable } from "@/lib/wasmSupport";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
 import { sketchCadDeflection, sketchRevolveCadDeflection } from "@/lib/sketchCadDeflection";
-import { cadSketchRegions, stepsInside } from "@/lib/sketchCadProfile";
+import { cadSketchRegions } from "@/lib/sketchCadProfile";
 import { buildExtrudedSketchSolid } from "@/lib/cadSketchExtrude";
 import { buildRevolvedSketchSolid } from "@/lib/cadSketchRevolve";
 import { buildStrokedSketchSolid, chamferTopEdges } from "@/lib/cadSketchStroke";
@@ -90,7 +90,7 @@ async function handleRequest(event: MessageEvent<SketchCadBuildRequest>) {
     } else {
       const regions = cadSketchRegions(request.profile);
       if (regions.length === 0) throw new Error("No closed profile found. Draw at least one closed loop and ensure it has no degenerate (zero-area) geometry.");
-      result = buildExtrudedSketchSolid(cad, regions, request.height, stepsInside);
+      result = buildExtrudedSketchSolid(cad, regions, request.height);
     }
     if (request.topChamfer && !request.revolve && !request.sweep && !request.loft) {
       const chamfered = chamferTopEdges(cad, result, request.height, request.topChamfer);

@@ -441,6 +441,31 @@ export function stepsInside(inner: readonly OrderedCadSketchStep[], outer: reado
   return polygonInside(sampledPath({ steps: inner }), sampledPath({ steps: outer }));
 }
 
+/**
+ * A closed walk that passes corners twice, as the outline it is and the holes that share one corner each with it: the
+ * largest ring, and every other one inside it. Null for a plain ring, and where a ring lies outside the largest (a
+ * figure eight).
+ */
+export function holesInCorners(steps: readonly OrderedCadSketchStep[]): { outer: OrderedCadSketchStep[]; holes: OrderedCadSketchStep[][] } | null {
+  const rings: OrderedCadSketchStep[][] = [];
+  const open: OrderedCadSketchStep[] = [];
+  const at = new Map<string, number>();
+  for (const step of steps) {
+    at.set(step.from.id, open.length);
+    open.push(step);
+    const from = at.get(step.to.id);
+    if (from === undefined) continue;
+    const ring = open.splice(from);
+    ring.forEach((own) => at.delete(own.from.id));
+    rings.push(ring);
+  }
+  if (open.length > 0 || rings.length < 2) return null;
+  const areas = rings.map((ring) => Math.abs(signedArea(sampledPath({ steps: ring }))));
+  const largest = areas.indexOf(Math.max(...areas));
+  const holes = rings.filter((_, index) => index !== largest);
+  return holes.every((hole) => stepsInside(hole, rings[largest])) ? { outer: rings[largest], holes } : null;
+}
+
 function sampledPath(path: { steps: readonly OrderedCadSketchStep[] }) {
   const samples: Array<{ x: number; z: number }> = [];
   path.steps.forEach(({ segment, from, to }, stepIndex) => {
@@ -512,6 +537,8 @@ export function silhouetteSketchProfile(profile: SketchProfile): SketchProfile {
     const held = closed.some((other, otherIndex) => other !== record && other.area > record.area
       && boxWithin(box, boxes[otherIndex]) && polygonInside(record.polygon, other.polygon));
     if (held) record.path.steps.forEach((step) => dropped.add(step.segment.id));
+    // A hole that shares a corner with its outline is walked with it, by the order of the lines.
+    else holesInCorners(record.path.steps)?.holes.forEach((hole) => hole.forEach((step) => dropped.add(step.segment.id)));
   });
   if (!dropped.size) return profile;
   const segments = profile.segments.filter((segment) => !dropped.has(segment.id));

@@ -48,6 +48,13 @@ describe("an SVG hole that shares a corner with its outline (gp33-83)", () => {
     expect(read(`<path d="M0 0H40V10H0Z M0 0L12 2L10 6Z"/>`).area).toBeCloseTo(400, 0);
   });
 
+  it("a filled path of its own inside another is read as the same path free in it", () => {
+    // Every outline inside another is a hole of it, whatever path it is in; the corner makes no difference any more.
+    expect(read(`<path d="M0 0H40V10H0Z"/><path d="M1 1L13 3L11 7Z"/>`).area).toBeCloseTo(374, 0);
+    expect(read(`<path d="M0 0H40V10H0Z"/><path d="M0 0L12 2L10 6Z"/>`).area).toBeCloseTo(374, 0);
+    expect(read(`<path d="M0 0H40V10H0Z"/><path d="M0 0L12 2L10 6Z"/>`, { legacyMarkup: true }).area).toBeCloseTo(400, 0);
+  });
+
   it("outlines beside each other, along a side and in two corners are read as before", () => {
     for (const [body, area] of [
       [`<path d="M0 0H20V5H0Z M20 5H40V10H20Z"/>`, 200],
