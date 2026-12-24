@@ -733,7 +733,8 @@ function cuboidsOverlap(a: Cuboid, b: Cuboid) {
   );
 }
 
-function hasSolidHoleOverlap(solids: WorkplaneShape[], holes: WorkplaneShape[]) {
+/** Whether the box round a hole reaches into the box round a solid: a quick no for bodies that stand apart or only touch. */
+export function hasSolidHoleOverlap(solids: WorkplaneShape[], holes: WorkplaneShape[]) {
   const solidBounds = solids.map(meshAabb);
   const holeBounds = holes.map((hole) => meshAabb(paddedCutterShape(hole)));
   return solidBounds.some((solid) => holeBounds.some((hole) => cuboidsOverlap(solid, hole)));
