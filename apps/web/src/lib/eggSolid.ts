@@ -1,11 +1,14 @@
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
 import { withSolidHandles, type OwnShape } from "@/lib/cadSolidHandles";
+import { eggCrackCorners, eggCrackHeight, eggCrackSlope, eggInset, eggRoundRadius, eggRoundTop, type EggCrack } from "@/lib/eggCrack";
 import { profileExtrusionSolid, type ProfileSolidOptions } from "@/lib/cadProfileSolid";
-import { EGG_RUNOUT, eggLoop, eggLowerOutline, eggPlan, eggScrewSections, eggThreadProfile, eggUpperOutline, type EggFields, type EggOutline, type EggPlan } from "@/lib/eggPlan";
+import { EGG_RUNOUT, eggHasHalves, eggLoop, eggLowerOutline, eggPlan, eggRound, eggScrewSections, eggThreadProfile, eggUpperOutline, eggWholeOutline, type EggArc, type EggFields, type EggOutline, type EggPiece, type EggPlan } from "@/lib/eggPlan";
+import { facetedSolid } from "@/lib/facetedSolid";
 import { threadPartSolid } from "@/lib/threadSolid";
 
 /*
- * The two halves of an egg (Discussion #3018) as exact bodies, side by side as eggPlan.ts lays them out. Slipped and
+ * The two halves of an egg (Discussion #3018) as exact bodies, side by side as eggPlan.ts lays them out, and the egg in
+ * one piece with a crack in it. A crack is cut with one body of flat faces (eggCrack.ts), in a single step each. Slipped and
  * clicked halves are turned from one section each. Screwed ones are turned with a plain cone
  * where the thread goes; the threaded wall is built on its own (threadSolid.ts) and sewn in instead of the cone. Fused
  * and cut in, the thread would be checked against the egg's outside and hollow, which it never touches: that took the
@@ -54,8 +57,112 @@ function withWall(cad: OcctKernel, own: OwnShape, body: ShapeHandle, threaded: S
   return cad.getVolume(solid) > 0 ? solid : own(cad.makeSolid(own(cad.reverseShape(shell))));
 }
 
+/**
+ * What lies between the zigzag moved by `above` and either the same moved by `below`, or, without that, a floor far
+ * under the egg. It reaches well past the egg all round.
+ */
+function zigzagSolid(cad: OcctKernel, own: OwnShape, plan: EggPlan, crack: EggCrack, above: number, below?: number) {
+  const corners = eggCrackCorners(crack);
+  const reach = 2.5 * plan.radius;
+  const floor = Math.min(0, crack.middle + 2.5 * plan.radius * 2 * crack.notchSlope) - plan.eggHeight;
+  const positions: number[] = [];
+  const point = (x: number, y: number, z: number) => positions.push(x, y, z) / 3 - 1;
+  const rim = (lift: number | undefined) => corners.map((angle) => point(reach * Math.cos(angle), reach * Math.sin(angle), lift === undefined ? floor : crack.middle + lift + reach * eggCrackSlope(crack, angle)));
+  const [top, bottom] = [rim(above), rim(below)];
+  const [peak, foot] = [point(0, 0, crack.middle + above), point(0, 0, below === undefined ? floor : crack.middle + below)];
+  const indices: number[] = [];
+  corners.forEach((_, index) => {
+    const next = (index + 1) % corners.length;
+    indices.push(peak, top[index], top[next], foot, bottom[next], bottom[index], bottom[index], bottom[next], top[next], bottom[index], top[next], top[index]);
+  });
+  return own(facetedSolid(cad, positions, indices));
+}
+
+/** `outline` turned, with the line its surface closes on in the middle of a flank rather than on a tooth's edge. */
+function turnedAside(cad: OcctKernel, own: OwnShape, outline: EggOutline, crack: EggCrack, options?: ProfileSolidOptions) {
+  const angle = Math.PI / (2 * crack.teeth);
+  const [c, s] = [Math.cos(angle), Math.sin(angle)];
+  return own(cad.transform(turned(cad, own, outline, options), [c, -s, 0, 0, s, c, 0, 0, 0, 0, 1, 0]));
+}
+
+/** The round from one height to another, as arcs. */
+function arcsBetween(plan: EggPlan, by: number, from: number, to: number): EggArc[] {
+  const round = eggInset(eggRound(plan), by);
+  const angleOf = (axis: number, z: number) => Math.asin(Math.min(1, Math.max(-1, (z - round.seam) / axis)));
+  const arc = (rz: number, start: number, end: number): EggArc => ({ kind: "arc", rx: round.radius, rz, cz: round.seam, start, end });
+  const { seam, lowerAxis, upperAxis } = round;
+  if (Math.min(from, to) >= seam) return [arc(upperAxis, angleOf(upperAxis, from), angleOf(upperAxis, to))];
+  if (Math.max(from, to) <= seam) return [arc(lowerAxis, angleOf(lowerAxis, from), angleOf(lowerAxis, to))];
+  return from < to
+    ? [arc(lowerAxis, angleOf(lowerAxis, from), 0), arc(upperAxis, 0, angleOf(upperAxis, to))]
+    : [arc(upperAxis, angleOf(upperAxis, from), 0), arc(lowerAxis, 0, angleOf(lowerAxis, to))];
+}
+
+const lineTo = (x: number, z: number): EggPiece => ({ kind: "line", x, z });
+
+/** How high and how low the crack, moved by `lift` both ways, runs on the round `by` inside the egg's outside. */
+function crackSpan(plan: EggPlan, crack: EggCrack, by: number, lift: number) {
+  const round = eggInset(eggRound(plan), by);
+  return { top: eggCrackHeight(round, crack.middle + lift, crack.tipSlope), bottom: eggCrackHeight(round, crack.middle - lift, crack.notchSlope) };
+}
+
+/** One solid out of what a boolean left. */
+function oneBody(cad: OcctKernel, own: OwnShape, shape: ShapeHandle, what: string) {
+  const solids = cad.isSolid(shape) ? [shape] : cad.getSubShapes(shape, "solid").map(own);
+  if (solids.length !== 1) throw new Error(`The egg's ${what} came out as ${solids.length} solids`);
+  return solids[0];
+}
+
+/** The egg in one piece with the groove of its crack, z up from its bottom. */
+function groovedEgg(cad: OcctKernel, own: OwnShape, plan: EggPlan, options?: ProfileSolidOptions) {
+  const crack = plan.crack!;
+  const { depth, lift } = crack.groove!;
+  const round = eggInset(eggRound(plan), depth);
+  // Everything outside the groove's bottom, in a band a little higher than the crack, and of that the zigzag.
+  const span = crackSpan(plan, crack, depth, lift);
+  const high = (span.top + round.seam + round.upperAxis) / 2;
+  const low = (span.bottom + round.seam - round.lowerAxis) / 2;
+  const out = 1.5 * plan.radius;
+  const band = turnedAside(cad, own, {
+    start: { x: eggRoundRadius(round, low), z: low },
+    pieces: [lineTo(out, low), lineTo(out, high), lineTo(eggRoundRadius(round, high), high), ...arcsBetween(plan, depth, high, low)],
+  }, crack);
+  const groove = own(cad.common(band, zigzagSolid(cad, own, plan, crack, lift, -lift)));
+  return oneBody(cad, own, own(cad.cut(turnedAside(cad, own, eggWholeOutline(plan), crack, options), groove)), "cracked body");
+}
+
+/** The two broken shells in the closed egg's place: each turned a little longer than it is, and cut along the crack. */
+function brokenShells(cad: OcctKernel, own: OwnShape, plan: EggPlan, options?: ProfileSolidOptions) {
+  const crack = plan.crack!;
+  const { wall, eggHeight, holeRadius, baseRadius, seam } = plan;
+  const outside = eggRound(plan);
+  const inside = eggInset(outside, wall);
+  const span = crackSpan(plan, crack, 0, 0);
+  const innerTop = holeRadius > 1e-9 ? eggRoundTop(inside, holeRadius) : seam + inside.upperAxis;
+  const high = (span.top + innerTop) / 2;
+  const low = (span.bottom + wall) / 2;
+  const floor = eggRoundRadius(inside, wall);
+  const lower = turnedAside(cad, own, {
+    start: { x: 0, z: 0 },
+    pieces: [
+      ...(baseRadius > 1e-9 ? [lineTo(baseRadius, 0)] : []), ...arcsBetween(plan, 0, 0, high), lineTo(eggRoundRadius(inside, high), high),
+      ...arcsBetween(plan, wall, high, wall), ...(floor > 1e-6 ? [lineTo(0, wall)] : []), lineTo(0, 0),
+    ],
+  }, crack, options);
+  const upper = turnedAside(cad, own, {
+    start: { x: eggRoundRadius(inside, low), z: low },
+    pieces: [
+      lineTo(eggRoundRadius(outside, low), low), ...arcsBetween(plan, 0, low, eggHeight),
+      ...(holeRadius > 1e-9 ? [lineTo(holeRadius, innerTop)] : [lineTo(0, innerTop)]), ...arcsBetween(plan, wall, innerTop, low),
+    ],
+  }, crack, options);
+  const below = zigzagSolid(cad, own, plan, crack, 0);
+  return { lower: oneBody(cad, own, own(cad.common(lower, below)), "lower shell"), upper: oneBody(cad, own, own(cad.cut(upper, below)), "upper shell") };
+}
+
 /** Both halves in the closed egg's place, z up from its bottom. */
 function closedHalves(cad: OcctKernel, own: OwnShape, plan: EggPlan, options?: ProfileSolidOptions) {
+  if (plan.crack) return brokenShells(cad, own, plan, options);
   const joint = plan.joint!;
   if (joint.kind !== "screw") return { lower: turned(cad, own, eggLowerOutline(plan), options), upper: turned(cad, own, eggUpperOutline(plan), options) };
   const sections = eggScrewSections(plan, 0.4);
@@ -67,17 +174,25 @@ function closedHalves(cad: OcctKernel, own: OwnShape, plan: EggPlan, options?: P
   return { lower, upper };
 }
 
+/** The egg wherever it is more than a turned body: cracked in one piece, or in halves. In the shape's own frame (y up, the bottom at y = 0). */
+export function eggBodySolid(cad: OcctKernel, fields: EggFields, options?: ProfileSolidOptions): ShapeHandle {
+  if (eggHasHalves(fields)) return eggHalvesSolid(cad, fields, options);
+  const plan = eggPlan(fields);
+  if (!plan.crack) throw new Error("A whole egg is a turned profile");
+  return withSolidHandles(cad, (own) => own(cad.transform(groovedEgg(cad, own, plan, options), Z_TO_Y_UP)));
+}
+
 /** The halves of an egg, each standing on its seam side, in the shape's own frame (y up, the bottom at y = 0). */
 export function eggHalvesSolid(cad: OcctKernel, fields: EggFields, options?: ProfileSolidOptions): ShapeHandle {
   const plan = eggPlan(fields);
-  if (!plan.joint) throw new Error("A whole egg has no halves");
+  if (!eggHasHalves(fields)) throw new Error("An egg in one piece has no halves");
   return withSolidHandles(cad, (own) => {
     const { lower, upper } = closedHalves(cad, own, plan, options);
     for (const half of [lower, upper]) if (!cad.isValid(half) || !(cad.getVolume(half) > 0)) throw new Error("A half of the egg is not a valid solid");
     // The lower half is turned over (half a turn about x), so it stands on its neck.
     return own(cad.makeCompound([
-      own(cad.transform(lower, [1, 0, 0, plan.lowerX, 0, 0, -1, plan.seam + plan.joint!.neck, 0, 1, 0, 0])),
-      own(cad.transform(own(cad.transform(upper, Z_TO_Y_UP)), [1, 0, 0, plan.upperX, 0, 1, 0, -plan.seam, 0, 0, 1, 0])),
+      own(cad.transform(lower, [1, 0, 0, plan.lowerX, 0, 0, -1, plan.lowerFoot, 0, 1, 0, 0])),
+      own(cad.transform(own(cad.transform(upper, Z_TO_Y_UP)), [1, 0, 0, plan.upperX, 0, 1, 0, -plan.upperFoot, 0, 0, 1, 0])),
     ]));
   });
 }

@@ -18,7 +18,7 @@ const update = (args: object) => flattenShapeSettings(args, { schema: lookupSett
 describe("the settings of a shape, as the MCP server hands them on", () => {
   it("refuse a word that is not in the list, given either way", () => {
     for (const args of [{ id: "a", eggParts: "halves" }, { id: "a", settings: { eggParts: "halves" } }]) {
-      expect(() => update(args)).toThrow('eggParts must be one of whole, screw, slip, click, not "halves". Nothing was changed.');
+      expect(() => update(args)).toThrow('eggParts must be one of whole, crack, broken, screw, slip, click, not "halves". Nothing was changed.');
     }
   });
 

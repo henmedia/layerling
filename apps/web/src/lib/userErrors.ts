@@ -64,7 +64,7 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /The (screw boss|snap-fit|latch|rib|pipe clamp|wall hook, slot back, slot peg or snap peg|building brick|egg|braille) is not a valid solid|The (screw boss|rib|gusset|pipe clamp|latch)[\w' -]{0,40} came out as \d+ solids|The snap-fit has neither hook nor catch/i, key: "error.solidNotValid" },
   // Energy chain exact pieces (energyChainSolid.ts)
   { pattern: /An energy chain layer has no height/i, key: "error.primitiveDimensions" },
-  { pattern: /The egg's [\w' -]{1,40} (came out as \d+ shells|has no single cone for its thread)|A half of the egg is not a valid solid/i, key: "error.solidNotValid" },
+  { pattern: /The egg's [\w' -]{1,40} (came out as \d+ (?:shells|solids)|has no single cone for its thread)|A half of the egg is not a valid solid/i, key: "error.solidNotValid" },
   { pattern: /The energy chain piece (came out as \d+ solids|is not a valid solid)/i, key: "error.solidNotValid" },
   { pattern: /The (thread|gear|ring gear|spring|Hirth joint)'s .* (came out as|sewed into|did not close|did not sweep)/i, key: "error.solidNotValid" },
   { pattern: /The (thread|gear|rack|spring|Hirth joint|pulley)'s measures are out of range|The worm wheel's throat measures are out of range|The ring gear's rim does not reach round its teeth/i, key: "error.measuresOutOfRange" },
