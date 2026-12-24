@@ -16579,11 +16579,20 @@ export function RangeProperty({
           onPointerMove={(event) => {
             const scrub = scrubRef.current;
             if (!scrub || scrub.pointerId !== event.pointerId) return;
+            const name = event.currentTarget;
             const dx = event.clientX - scrub.x;
             if (!scrub.moved) {
               if (Math.abs(dx) < SCRUB_START_PX) return;
+              // A number typed in another row can take this row away or grey it out, as at the slider: no drag then.
+              leaveFieldForDrag(name.closest(".range-property"));
+            }
+            if (!name.isConnected || numberInputRef.current?.disabled) {
+              scrubRef.current = null;
+              if (scrub.moved) holdInteraction(false, "scrub");
+              return;
+            }
+            if (!scrub.moved) {
               scrub.moved = true;
-              leaveFieldForDrag(event.currentTarget.closest(".range-property"));
               holdInteraction(true, "scrub");
             }
             const base = wheelBaseStep(controlMin, controlMax, controlStep, unit === "in");

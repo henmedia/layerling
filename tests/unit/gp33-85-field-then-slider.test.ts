@@ -259,6 +259,50 @@ describe("A number typed, then at once the slider of another field pulled (packa
   });
 });
 
+describe("A value dragged by its name that the typed number takes away or greys out", () => {
+  it.each(["taken away", "greyed out", "greyed out in the middle of its drag"])("%s: nothing is held and nothing changes", async (what) => {
+    const { RangeProperty } = await import("@/components/workplane/ShapeInspector");
+    const { DEFAULT_WORKPLANE_WORKSPACE } = await import("@/lib/workplaneSettings");
+    const held: boolean[] = [];
+    const changes: number[] = [];
+    let greyOut = () => {};
+    const { useState } = await import("react");
+    function Rows() {
+      const [typed, setTyped] = useState(20);
+      const [grey, setGrey] = useState(false);
+      greyOut = () => setGrey(true);
+      const common = { min: 1, max: 100, workspace: DEFAULT_WORKPLANE_WORKSPACE, onInteractionActiveChange: (active: boolean) => { held.push(active); } };
+      const gone = typed === 50 && what === "taken away";
+      return createElement("div", null,
+        createElement(RangeProperty, { ...common, id: "a", label: "A", value: typed, onChange: setTyped }),
+        gone ? null : createElement(RangeProperty, { ...common, id: "b", label: "B", value: 20, disabled: grey || (typed === 50 && what === "greyed out"), onChange: (value: number) => { changes.push(value); } }));
+    }
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+    act(() => root!.render(createElement(Rows)));
+    const name = container.querySelector<HTMLElement>('[data-property="b"] .range-property-name')!;
+    const at = (type: string, clientX: number) => act(() => {
+      const event = new MouseEvent(type, { bubbles: true, cancelable: true, clientX });
+      Object.defineProperty(event, "pointerId", { value: 1 });
+      name.dispatchEvent(event);
+    });
+    act(() => field("a").focus());
+    if (what !== "greyed out in the middle of its drag") act(() => write(field("a"), "50"));
+    at("pointerdown", 0);
+    at("pointermove", 12);
+    if (what === "greyed out in the middle of its drag") {
+      expect(held.at(-1)).toBe(true);
+      act(() => greyOut());
+      changes.length = 0;
+    }
+    at("pointermove", 40);
+    at("pointerup", 40);
+    expect(changes).toEqual([]);
+    expect(held.at(-1)).toBe(false);
+  });
+});
+
 describe("A number of a vase typed, then a slider of its size (package 85)", () => {
   it("two steps to undo", async () => {
     const { normalizeVaseSettings } = await import("@/lib/vaseSettings");
