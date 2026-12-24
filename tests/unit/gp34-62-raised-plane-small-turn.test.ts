@@ -82,6 +82,30 @@ describe("the handles of a body turned a little against the workplane it stands 
     }
   });
 
+  it("do not stand along a plane that is turned by two hundredths of a degree against the body", () => {
+    const angle = THREE.MathUtils.degToRad(30.02);
+    const plane = placementWorkplaneFromSurface(new THREE.Vector3(), new THREE.Vector3(Math.sin(angle), 0, Math.cos(angle)), new THREE.Vector3(Math.cos(angle), 0, -Math.sin(angle)), false, true);
+    const frame = selectionFrameForShapes([box(30)], ["body"], plane)!;
+    expect(Math.abs(frame.yAxis.y)).toBeCloseTo(1, 6);
+  });
+
+  it("keep to a small side face of a mesh, whose corners are only as exact as a file holds them", () => {
+    // The normal of a triangle of 0.1 x 0.2 mm far from the middle is off by up to 0.01 degrees, and the turn of the box
+    // on it is stored to hundredths: 0.015 together (Antigravity, round 1).
+    for (let step = 0; step < 1000; step += 1) {
+      const turn = (step * 47.31717) % 360;
+      if (box(turn).rotation === 0) continue;
+      const angle = THREE.MathUtils.degToRad(turn);
+      const along = new THREE.Vector3(Math.cos(angle), 0, -Math.sin(angle));
+      const start = new THREE.Vector3(200, 49.9, -180).addScaledVector(along, -0.05);
+      const [a, b, c] = [start, start.clone().addScaledVector(along, 0.1), start.clone().add(new THREE.Vector3(0, 0.2, 0))].map((corner) => new THREE.Vector3(...new Float32Array(corner.toArray())));
+      const normal = b.clone().sub(a).cross(c.clone().sub(a)).normalize();
+      const plane = placementWorkplaneFromSurface(a, normal, b.clone().sub(a).normalize(), false, true);
+      const frame = selectionFrameForShapes([box(turn)], ["body"], plane)!;
+      expect(Math.abs(frame.yAxis.dot(new THREE.Vector3(plane.normal.x, plane.normal.y, plane.normal.z))), `${turn}`).toBeGreaterThan(0.999);
+    }
+  });
+
   it("still stand along the workplane for a body that stands along it", () => {
     // Discussion #1351: the plane on a side face gives a box its axes, so the height handle pulls out of the face.
     const frame = selectionFrameForShapes([box(0)], ["body"], sideFace)!;

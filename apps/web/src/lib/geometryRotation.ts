@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { pressedKey } from "@/lib/keyPressed";
 import type { PlacementWorkplane } from "@/lib/placementWorkplane";
-import { cleanNearZero, cleanRotationDegrees } from "@/lib/workplaneShapes";
+import { cleanNearZero, cleanRotationDegrees, meshYawDegrees } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 export const GEOMETRY_ROTATION_STEP_DEGREES = 45;
@@ -144,12 +144,20 @@ export function rotationPatchFromQuaternion(quaternion: THREE.Quaternion) {
 
 /**
  * A body with the same turn in the angles a person would write, where its own are the odd set: a part turned by 120
- * degrees came out of its group as X 180, 60, 180. The body itself when its angles are the readable ones already.
+ * degrees came out of its group as X 180, 60, 180. The body itself when its angles are the readable ones already, or
+ * when its mesh would leave the yaw of the readable ones out: a standing cylinder or cone, whose facets would turn
+ * (meshYawDegrees), keeps the odd set. The set is counted over, not taken from the turn anew, so nothing is rounded;
+ * where an angle of it would count as straight (179.97 as 0) the body keeps its own too.
  */
-export function withReadableAngles<Shape extends ShapeRotation>(shape: Shape): Shape {
-  const readable = rotationPatchFromQuaternion(quaternionForShape(shape));
+export function withReadableAngles(shape: WorkplaneShape): WorkplaneShape {
+  const other = [(shape.rotationX ?? 0) + 180, 180 - shape.rotation, (shape.rotationZ ?? 0) + 180];
+  const [rotationX, rotation, rotationZ] = other.map((angle) => cleanRotationDegrees(angle));
+  if ([rotationX, rotation, rotationZ].some((angle, index) => Math.abs(signedDegrees(angle - other[index])) > 1e-6)) return shape;
+  const readable = { rotationX, rotation, rotationZ };
   const tilt = (turn: ShapeRotation) => Math.abs(signedDegrees(turn.rotationX ?? 0)) + Math.abs(signedDegrees(turn.rotationZ ?? 0));
-  return tilt(readable) < tilt(shape) - 0.05 ? { ...shape, ...readable } : shape;
+  if (tilt(readable) >= tilt(shape) - 0.05) return shape;
+  const next = { ...shape, ...readable };
+  return meshYawDegrees(next) === next.rotation ? next : shape;
 }
 
 export function rotatedGeometryShapePatch(

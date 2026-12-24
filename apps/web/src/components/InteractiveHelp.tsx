@@ -5,7 +5,7 @@ import { X } from "lucide-react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { guideHref } from "@/lib/guideLinks";
 import { comboFromKeyPress, commandForCombo, readCustomShortcuts, takenKeys, type KeyOwner } from "@/lib/customShortcuts";
-import { isTypingTarget, modalHoldsKeys } from "@/lib/editorKeyTargets";
+import { isNonTextControl, isTypingTarget, modalHoldsKeys } from "@/lib/editorKeyTargets";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { loadGuideIndex, lookupHelp, resolveHelpTarget, type HelpResult } from "@/lib/guideHelp";
 import { getLanguage, t } from "@/lib/i18n";
@@ -48,7 +48,7 @@ export function helpKeyAction(event: Pick<KeyboardEvent, "key" | "code" | "ctrlK
   if (!modified) return { action: "hold", quiet: false };
   const combo = comboFromKeyPress(event);
   if (combo && FREE_COMBOS.has(combo)) return { action: "pass", quiet: false };
-  return { action: "hold", quiet: Boolean(combo && editorTakesCombo(combo)) && !isTypingTarget(event.target) };
+  return { action: "hold", quiet: Boolean(combo && editorTakesCombo(combo)) && (!isTypingTarget(event.target) || isNonTextControl(event.target)) };
 }
 
 type Asked =

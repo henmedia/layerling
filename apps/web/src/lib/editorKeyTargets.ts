@@ -113,6 +113,23 @@ export function spaceMouseHeld() {
   return typeof document !== "undefined" && document.querySelector('[aria-modal="true"]:not([data-allow-spacemouse="true"])') !== null;
 }
 
+function goesAPageBackOrForward(event: KeyboardEvent) {
+  return event.altKey && !event.ctrlKey && !event.metaKey && (event.key === "ArrowLeft" || event.key === "ArrowRight");
+}
+
+/** What stops its keys without being a dialog: the interactive help's window, the pattern and font lists, a grip in the object list. */
+const KEEPS_ITS_KEYS = "[data-help-window], .pattern-picker, .font-picker-button, .font-picker-list, .outliner-drag-handle";
+
+/**
+ * Alt with the left or right arrow in a part that keeps its keys from the page: a dialog, or one of `KEEPS_ITS_KEYS`.
+ * They stop the key before `keepAltFromBrowser` on the window sees it, so this one listens before them
+ * (capture). Everywhere else it leaves the key alone: the view's and the tools' own Alt+arrow asks whether it was taken.
+ */
+export function keepAltArrowInWindows(event: KeyboardEvent) {
+  if (!goesAPageBackOrForward(event)) return;
+  if (modalHoldsKeys() || (event.target instanceof Element && event.target.closest(KEEPS_ITS_KEYS))) keepAltFromBrowser(event);
+}
+
 /**
  * Alt on its own belongs to the editor: it copies while dragging and lets a drag go free of snapping. Firefox
  * opens its menu bar when Alt is let go, and Chrome on Windows moves the focus to its menu, so the editor lost the
@@ -121,9 +138,10 @@ export function spaceMouseHeld() {
 export function keepAltFromBrowser(event: KeyboardEvent) {
   // Alt with the left or right arrow goes a page back or forward in the browser. In the editor it turns the view or
   // moves finely, and where there is nothing to turn or move it must not leave the design either (after #2996) - nor
-  // while a slider or a tick still has the focus from the last click.
-  if (event.altKey && !event.ctrlKey && !event.metaKey && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
-    if (!editorKeysHeld() && (!isTypingTarget(event.target) || isNonTextControl(event.target))) event.preventDefault();
+  // while a slider or a tick still has the focus from the last click, or a window of the editor is open. On the start
+  // page the key stays the browser's.
+  if (goesAPageBackOrForward(event)) {
+    if (editorStageActive() && (!isTypingTarget(event.target) || isNonTextControl(event.target))) event.preventDefault();
     return;
   }
   if (event.key !== "Alt" || isTypingTarget(event.target)) return;

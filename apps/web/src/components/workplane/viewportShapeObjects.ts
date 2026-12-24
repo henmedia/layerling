@@ -1817,11 +1817,12 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
 
 
 /**
- * How close an own side has to run to a workplane's axis for the handles to stand on that axis: about a hundredth of a
- * degree, as exact as an angle is kept. The box round a body turned further than that against the axes is larger than the
- * body, and a pull on one size wrote the others larger too (2 degrees made a 10 mm wide bar 13.5 mm wide).
+ * How close an own side has to run to a workplane's axis for the handles to stand on that axis: under two hundredths of
+ * a degree. An angle is kept to hundredths, and the normal of a tiny face of an import is off by as much again. The box
+ * round a body turned further than that against the axes is larger than the body, and a pull on one size wrote the others
+ * larger too (2 degrees made a 10 mm wide bar 13.5 mm wide).
  */
-const ALONG_WORKPLANE = 1 - 2e-8;
+const ALONG_WORKPLANE = 1 - 5e-8;
 
 /** The dimension of a box (its own width, height or depth) that runs along each axis of a frame. */
 export type BoxFrameDimensions = { x: "width" | "height" | "depth"; y: "width" | "height" | "depth"; z: "width" | "height" | "depth" };

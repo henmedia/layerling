@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from "vitest";
 import { helpKeyAction } from "@/components/InteractiveHelp";
-import { keepAltFromBrowser } from "@/lib/editorKeyTargets";
+import { keepAltArrowInWindows, keepAltFromBrowser } from "@/lib/editorKeyTargets";
 
 /*
  * Audit gp34-62: Alt+arrow turns the view by one degree (#2996) and moves a selection finely. Where the editor had
@@ -10,8 +10,12 @@ import { keepAltFromBrowser } from "@/lib/editorKeyTargets";
  */
 function press(key: string, init: KeyboardEventInit = {}, target: HTMLElement = document.body) {
   const event = new KeyboardEvent("keydown", { key, altKey: true, bubbles: true, cancelable: true, ...init });
-  target.addEventListener("keydown", (seen) => keepAltFromBrowser(seen as KeyboardEvent), { once: true });
+  // As the editor listens: on the window, once before anything in the page gets the key and once after.
+  window.addEventListener("keydown", keepAltArrowInWindows, true);
+  window.addEventListener("keydown", keepAltFromBrowser);
   target.dispatchEvent(event);
+  window.removeEventListener("keydown", keepAltArrowInWindows, true);
+  window.removeEventListener("keydown", keepAltFromBrowser);
   return event.defaultPrevented;
 }
 
@@ -55,6 +59,51 @@ describe("Alt with an arrow key never leaves the page", () => {
     expect(press("ArrowLeft")).toBe(false);
     document.body.innerHTML = '<div class="editor-stage active"></div>';
     expect(press("ArrowLeft")).toBe(true);
+  });
+
+  it("is kept in an open window of the editor, which stops its keys before the page gets them", () => {
+    document.body.innerHTML = '<div class="editor-stage active"><div aria-modal="true"><button></button><input type="range"><input class="text"></div></div>';
+    document.querySelector('[aria-modal="true"]')!.addEventListener("keydown", (event) => event.stopPropagation());
+    expect(press("ArrowLeft", {}, document.querySelector("button")!)).toBe(true);
+    expect(press("x", {}, document.querySelector("button")!)).toBe(false);
+    expect(press("ArrowRight", {}, document.querySelector<HTMLElement>('input[type="range"]')!)).toBe(true);
+    // Beside the window, after a click on the dimmed page.
+    expect(press("ArrowLeft")).toBe(true);
+    expect(press("ArrowLeft", {}, document.querySelector<HTMLElement>("input.text")!)).toBe(false);
+  });
+
+  for (const part of ['<aside data-help-window><button></button></aside>', '<div class="pattern-picker"><button></button></div>', '<button class="font-picker-button"></button>', '<div class="font-picker-list"><button></button></div>', '<button class="outliner-drag-handle"></button>']) {
+    it(`is kept where a part of the editor stops its keys without being a dialog: ${part}`, () => {
+      document.body.innerHTML = `<div class="editor-stage active">${part}</div>`;
+      document.querySelector(".editor-stage")!.firstElementChild!.addEventListener("keydown", (event) => event.stopPropagation());
+      expect(press("ArrowLeft", {}, document.querySelector("button")!)).toBe(true);
+      expect(press("x", {}, document.querySelector("button")!)).toBe(false);
+      document.querySelector(".editor-stage")!.classList.remove("active");
+      expect(press("ArrowLeft", {}, document.querySelector("button")!)).toBe(false);
+    });
+  }
+
+  it("stays the browser's in a window of the start page, with one of the editor's left open behind it", () => {
+    document.body.innerHTML = '<div class="editor-stage"><div aria-modal="true"></div></div><div aria-modal="true" id="start"><button></button></div>';
+    expect(press("ArrowLeft", {}, document.querySelector<HTMLElement>("#start button")!)).toBe(false);
+    expect(press("ArrowLeft")).toBe(false);
+  });
+
+  it("goes on to the editor untouched where no window is open: its own Alt+arrow asks whether the key was taken", () => {
+    let taken: boolean | null = null;
+    document.body.addEventListener("keydown", (event) => { taken = event.defaultPrevented; }, { once: true });
+    expect(press("ArrowLeft")).toBe(true);
+    expect(taken).toBe(false);
+  });
+
+  it("is kept in the interactive help with a slider or a tick in focus", () => {
+    for (const type of ["range", "checkbox"]) {
+      const control = document.createElement("input");
+      control.type = type;
+      expect(helpKeyAction({ key: "ArrowLeft", code: "ArrowLeft", ctrlKey: false, metaKey: false, altKey: true, shiftKey: false, target: control }), type).toEqual({ action: "hold", quiet: true });
+      // As in the editor, a combo it answers itself does not reach the browser either (Ctrl+D, a bookmark).
+      expect(helpKeyAction({ key: "d", code: "KeyD", ctrlKey: true, metaKey: false, altKey: false, shiftKey: false, target: control }).quiet, type).toBe(true);
+    }
   });
 
   it("waits quietly in the interactive help", () => {

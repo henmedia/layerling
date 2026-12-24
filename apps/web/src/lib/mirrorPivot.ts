@@ -3,8 +3,9 @@ import { alignNaturalCenter } from "@/lib/alignCenter";
 import { ALIGN_EPSILON } from "@/lib/alignMiddleOnSide";
 import { roundedAlignedValue } from "@/lib/alignRounding";
 import { alignBounds } from "@/lib/alignSize";
+import { rotationFromQuaternion } from "@/lib/editorBooleans";
 import { boundsForShapes } from "@/lib/editorMeshCore";
-import { quaternionForShape, rotationPatchFromQuaternion } from "@/lib/geometryRotation";
+import { quaternionForShape, withReadableAngles } from "@/lib/geometryRotation";
 import { mirrorHidesReferenceImage } from "@/lib/referenceImage";
 import { bodyLocked } from "@/lib/shapeLock";
 import { cleanNearZero } from "@/lib/workplaneShapes";
@@ -71,7 +72,7 @@ export function mirroredShapePatch(shape: WorkplaneShape, axis: AlignAxis, pivot
   const currentRotation = new THREE.Matrix4().makeRotationFromQuaternion(quaternionForShape(shape));
   const nextRotationMatrix = worldReflection.multiply(currentRotation).multiply(localReflection);
   const nextQuaternion = new THREE.Quaternion().setFromRotationMatrix(nextRotationMatrix);
-  const rotationPatch = rotationPatchFromQuaternion(nextQuaternion);
+  const rotationPatch = rotationFromQuaternion(nextQuaternion);
   const positionPatch =
     axis === "x"
       ? { x: cleanNearZero(roundedAlignedValue(nextCenter), ALIGN_EPSILON) }
@@ -79,12 +80,12 @@ export function mirroredShapePatch(shape: WorkplaneShape, axis: AlignAxis, pivot
         ? { z: cleanNearZero(roundedAlignedValue(nextCenter), ALIGN_EPSILON) }
         : { elevation: cleanNearZero(roundedAlignedValue(nextCenter - shape.height / 2), ALIGN_EPSILON) };
 
-  return {
+  return withReadableAngles({
     ...shape,
     ...positionPatch,
     ...rotationPatch,
     ...mirrorFlagPatch(shape, axis),
-  };
+  });
 }
 
 export function mirroredShapesForSelection(
