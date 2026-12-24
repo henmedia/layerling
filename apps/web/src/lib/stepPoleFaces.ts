@@ -19,8 +19,8 @@ const IDENTITY = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0];
  * finer one of a turned face takes seconds. The faces with a pole have been asked by then, and a broken one costs far more.
  */
 const VOLUME_SHARE = 0.03;
-/** A solid of more faces goes out as it is: each repair writes, reads and meshes all of it. */
-const REPAIR_FACE_LIMIT = 2000;
+/** A solid of more faces goes out as it is: a repair converts, reads and meshes all of it, 6 s for 300 faces and 33 s for 900. */
+const REPAIR_FACE_LIMIT = 300;
 
 /** All questions and repairs of one export share this time; once it is used up, the rest goes out as it is. */
 export type PoleFaceBudget = { leftMs: number };
