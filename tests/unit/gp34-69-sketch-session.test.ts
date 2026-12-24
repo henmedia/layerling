@@ -41,6 +41,9 @@ describe("a sketch left while its body is built (gp34-69)", () => {
     for (const [start, wait] of [["const addSketchImageFile = useCallback", "await prepareImportedImage(file)"], ["const importSketchSvgFile = useCallback", "await file.arrayBuffer()"]]) {
       const read = from(wait, from(start));
       expect(editor.slice(read, from("const latest = sketchHistoryRef.current", read))).toContain(LEFT);
+      // Nor what went wrong with it.
+      const failed = from("} catch (error) {", read);
+      expect(editor.slice(failed, from("setNotice(", failed))).toContain(LEFT);
     }
   });
 });

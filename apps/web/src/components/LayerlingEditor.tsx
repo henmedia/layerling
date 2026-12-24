@@ -8434,6 +8434,8 @@ export function LayerlingEditor({
       setSketchSelection({ kind: "image", id: image.id });
       setSketchActivePointId(null);
     } catch (error) {
+      // Left meanwhile: nothing of it is said in the next sketch.
+      if (sketchSessionRef.current !== session) return;
       setNotice(error instanceof Error ? localizedError(error.message) : t("status.imageNotAdded"));
     }
   }, [commitSketchProfile, sketchActive, sketchProfile, sketchTool]);
@@ -8583,6 +8585,7 @@ export function LayerlingEditor({
       setSketchCruisePrimitive(null);
       setSketchTool("select");
     } catch (error) {
+      if (sketchSessionRef.current !== session) return;
       if (error instanceof SvgSketchImportError) {
         if (error.code === "too-complex") {
           setNotice(t("status.sketchSvgTooComplex", { limit: error.limit ?? MAX_SVG_SKETCH_SEGMENTS }));
@@ -8969,7 +8972,7 @@ export function LayerlingEditor({
           return;
         }
         const notesBefore = notesRef.current;
-        notesRef.current = notesWithSketchNotes(notesBefore, editedBody.id, editedBody, sketchNotes ?? [], openedSketchRef.current.noteFrame());
+        notesRef.current = notesWithSketchNotes(notesBefore, editedBody.id, editedBody, sketchNotes ?? [], openedSketchRef.current.noteFrame(editedBody));
         const earlierRefusal = commitRefusalRef.current;
         commitRefusalRef.current = null;
         commitShapes(shapesRef.current, editedBody.id);

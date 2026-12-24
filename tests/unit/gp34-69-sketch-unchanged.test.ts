@@ -62,6 +62,9 @@ describe("a body's sketch finished without a change (gp34-69)", () => {
     // Undone to an earlier outline, or changed by the AI: Finish means the drawing on the screen.
     const earlier = { ...hollowed, sketchProfile: { ...square, points: square.points.map((point, index) => (index ? point : { ...point, x: point.x - 3 })) } };
     expect(sketchEditChange(opened, earlier, now(shown))).toBe("sketch");
+    // Made another kind of body from the same sketch.
+    expect(sketchEditChange(opened, { ...hollowed, sketchOperation: "sweep" }, now(shown))).toBe("sketch");
+    expect(sketchEditChange(opened, { ...hollowed, sketchOperation: undefined }, now(shown))).toBe("none");
     // Only moved, or the same sketch in another object, as undo and redo leave it.
     expect(sketchEditChange(opened, { ...hollowed, x: 50, sketchProfile: cloneSketchProfile(square) }, now(shown))).toBe("none");
     const revolve = { ...hollowed, sketchOperation: "revolve", sketchRevolve: { startAngle: 0, sweepAngle: 360, sides: 64, quality: 5 } } as WorkplaneShape;
@@ -83,7 +86,7 @@ describe("a body's sketch finished without a change (gp34-69)", () => {
     const { opened, shown } = open();
     const written = { ...shown, notes: [{ ...shown.notes![0], text: "other text" }, { id: "n2", text: "new", x: 12.3, z: -7.7 }] };
     expect(sketchEditChange(opened, hollowed, now(written))).toBe("notes");
-    const after = notesWithSketchNotes(notes, "body", hollowed, turnedSketchProfile(written, turn, "toBody").notes!, opened.noteFrame());
+    const after = notesWithSketchNotes(notes, "body", hollowed, turnedSketchProfile(written, turn, "toBody").notes!, opened.noteFrame(hollowed));
     expect(after.map((note) => note.text)).toEqual(["other text", "new"]);
     after[0].anchor!.normalized!.forEach((value, index) => expect(value).toBeCloseTo([0.25, 0.5, -0.3][index], 9));
   });
