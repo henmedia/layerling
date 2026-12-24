@@ -287,6 +287,7 @@ import { addLineIntersectionPoints, onlyMovesPoints, splitSketchSegment } from "
 import { addedPrimitiveSelection } from "@/lib/sketchPrimitiveSelection";
 import { sketchFinishProblems } from "@/lib/sketchCadProfile";
 import { sketchEdgesRenumbered } from "@/lib/sketchHoleFilled";
+import { assertSketchReadAsBuilt } from "@/lib/sketchReadAsBuilt";
 import { joinOpenEnds, openEndPoints } from "@/lib/sketchPointJoin";
 import { mirrorSketchSelection, SKETCH_MIRROR_HORIZONTAL, SKETCH_MIRROR_VERTICAL, sketchMirrorAxisThroughSegment } from "@/lib/sketchMirror";
 import { relateSketchLine, type SketchLineRelation } from "@/lib/sketchLineRelation";
@@ -15293,7 +15294,9 @@ export function LayerlingEditor({
       const fingerprint = projectShapesFingerprint([stale]);
       if (stretch && stale.sketchProfile) {
         sketchRebuildBusyRef.current = true;
-        void cadShapeFromSketchProfile(stretchedSketchProfile(stale.sketchProfile, stretch.x, stretch.z), stretch.height, stale)
+        const stretched = stretchedSketchProfile(stale.sketchProfile, stretch.x, stretch.z);
+        void assertSketchReadAsBuilt(stale)
+          .then(() => cadShapeFromSketchProfile(stretched, stretch.height, stale))
           .then((extrusion) => {
             replaceRebuiltShape(stale.id, fingerprint, placeSketchShape(extrusion, placementWorkplaneRef.current, stale));
           })
@@ -15311,7 +15314,8 @@ export function LayerlingEditor({
       if (revolveStretch?.kind !== "round" || !stale.sketchProfile) return;
       const sourceProfile = stale.sketchProfile;
       sketchRebuildBusyRef.current = true;
-      void getManifoldRuntime()
+      void assertSketchReadAsBuilt(stale)
+        .then(getManifoldRuntime)
         .then((runtime) => {
           let anchorZ: number | undefined;
           try {

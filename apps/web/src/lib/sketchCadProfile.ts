@@ -1,5 +1,5 @@
 import { isConstructionSegment } from "@/lib/sketchConstruction";
-import { nestOutlines, polygonInside } from "@/lib/sketchContainment";
+import { NESTING_SAGITTA, nestOutlines, outlineContainers, polygonInside, reachesOut, type PlanePoint } from "@/lib/sketchContainment";
 import { walkClosesRing } from "@/lib/sketchRingClosed";
 import type { SketchPoint, SketchProfile, SketchSegment } from "@/types/layerling";
 
@@ -315,10 +315,12 @@ function splitNonNestedPinchedPaths(profile: SketchProfile, plain: OrderedCadSke
     if (rings.length < 2 || !rings.every((ring) => ring.closed)) return [path];
     const ringPolys = rings.map(pathPoly);
     if (ringPolys.some((entry) => entry.polygon.length < 3 || entry.area <= 1e-8)) return [path];
-    // Keep nested touching loops (e.g. a hole touching its outline at a vertex) as one pinched wire.
+    // Keep nested touching loops (e.g. a hole touching its outline at a vertex) as one pinched wire; a bar across a U that
+    // shares a corner with it is no hole and splits off.
     for (let outerIndex = 0; outerIndex < ringPolys.length; outerIndex += 1) {
       for (let innerIndex = 0; innerIndex < ringPolys.length; innerIndex += 1) {
-        if (outerIndex !== innerIndex && polyContains(ringPolys[outerIndex], ringPolys[innerIndex])) return [path];
+        if (outerIndex !== innerIndex && polyContains(ringPolys[outerIndex], ringPolys[innerIndex])
+          && !reachesOut(finelySampledPath(rings[innerIndex]), finelySampledPath(rings[outerIndex]))) return [path];
       }
     }
     // Keep a pinched walk intact when it lies inside another outline (hole) or another path forms a
@@ -478,6 +480,29 @@ export function ringsTheWrongWay(region: CadSketchRegion): CornerRing[] {
   return rings.filter((ring) => (area(ring) * area(rings[0]) > 0) !== (ring.depth % 2 === 0));
 }
 
+/**
+ * The outline of a closed path read within NESTING_SAGITTA of its curves, to tell whether it reaches out of another. In 16
+ * steps, as sampledPath reads it, a large circle lies almost half a millimetre inside itself.
+ */
+export function finelySampledPath(path: { steps: readonly OrderedCadSketchStep[] }): PlanePoint[] {
+  return path.steps.flatMap(({ segment, from, to }) => {
+    const forward = segment.startId === from.id;
+    const first = forward ? from.handleOut : from.handleIn;
+    const second = forward ? to.handleIn : to.handleOut;
+    if ((segment.kind ?? "line") === "line" || !first || !second) return [{ x: from.x, z: from.z }];
+    const sagitta = 0.75 * Math.max(Math.hypot(from.x - 2 * first.x + second.x, from.z - 2 * first.z + second.z), Math.hypot(first.x - 2 * second.x + to.x, first.z - 2 * second.z + to.z));
+    const count = Math.min(128, Math.max(16, Math.ceil(Math.sqrt(sagitta / NESTING_SAGITTA)) || 16));
+    return Array.from({ length: count }, (_, index) => {
+      const t = index / count;
+      const u = 1 - t;
+      return {
+        x: u ** 3 * from.x + 3 * u ** 2 * t * first.x + 3 * u * t ** 2 * second.x + t ** 3 * to.x,
+        z: u ** 3 * from.z + 3 * u ** 2 * t * first.z + 3 * u * t ** 2 * second.z + t ** 3 * to.z,
+      };
+    });
+  });
+}
+
 export function sampledPath(path: { steps: readonly OrderedCadSketchStep[] }) {
   const samples: Array<{ x: number; z: number }> = [];
   path.steps.forEach(({ segment, from, to }, stepIndex) => {
@@ -537,18 +562,13 @@ export function silhouetteSketchProfile(profile: SketchProfile): SketchProfile {
     .filter((path) => path.closed)
     .map((path) => {
       const polygon = sampledPath(path);
-      return { path, polygon, area: Math.abs(signedArea(polygon)) };
+      return { path, polygon, area: Math.abs(signedArea(polygon)), fine: () => finelySampledPath(path) };
     })
     .filter((record) => record.polygon.length >= 3 && record.area > 1e-8);
   const dropped = new Set<string>();
-  // An outline reaching past another's box by more than the touching tolerance (1e-5) is not inside it: the boxes tell it at
-  // once, as in nestOutlines; an SVG with many holes asked every pair corner by corner (Antigravity, round 34).
-  const boxes = closed.map((record) => outlineBox(record.polygon));
+  const containers = outlineContainers(closed);
   closed.forEach((record, index) => {
-    const box = boxes[index];
-    const held = closed.some((other, otherIndex) => other !== record && other.area > record.area
-      && boxWithin(box, boxes[otherIndex]) && polygonInside(record.polygon, other.polygon));
-    if (held) record.path.steps.forEach((step) => dropped.add(step.segment.id));
+    if (containers[index].length > 0) record.path.steps.forEach((step) => dropped.add(step.segment.id));
     // A hole that shares a corner with its outline is walked with it, by the order of the lines.
     else ringsInCorners(record.path.steps)?.slice(1).forEach((ring) => ring.steps.forEach((step) => dropped.add(step.segment.id)));
   });
@@ -558,7 +578,8 @@ export function silhouetteSketchProfile(profile: SketchProfile): SketchProfile {
   return { ...profile, points: profile.points.filter((point) => used.has(point.id)), segments };
 }
 
-export function cadSketchRegions(profile: SketchProfile): CadSketchRegion[] {
+/** The bodies of a sketch with their holes. `across` gets an entry for every outline that lies across another, as a bar over a U. */
+export function cadSketchRegions(profile: SketchProfile, across?: Array<{ inner: number; outer: number }>): CadSketchRegion[] {
   const allPaths = orderedCadSketchPaths(profile);
   // A ring of two sides, left where a third had no length, is no outline, but it has no open end either.
   const openCount = allPaths.filter((path) => !path.closed && path.steps[path.steps.length - 1]?.to.id !== path.points[0]?.id).length;
@@ -566,12 +587,12 @@ export function cadSketchRegions(profile: SketchProfile): CadSketchRegion[] {
     .filter((path) => path.closed)
     .map((path) => {
       const polygon = sampledPath(path);
-      return { item: path, polygon, area: Math.abs(signedArea(polygon)) };
+      return { item: path, polygon, area: Math.abs(signedArea(polygon)), fine: () => finelySampledPath(path) };
     })
     .filter((record) => record.polygon.length >= 3 && record.area > 1e-8);
 
   // Even depth = solid (outer boundary), odd depth = hole; outlines that only overlap are all solids.
-  const regions: CadSketchRegion[] = nestOutlines(records);
+  const regions: CadSketchRegion[] = nestOutlines(records, across);
 
   if (regions.length === 0 && openCount > 0 && allPaths.length > 0) {
     throw new Error("All profile paths are open. Close at least one loop before finishing the sketch. Or switch on \"Build as a stroke\" to build the open line itself with a width.");

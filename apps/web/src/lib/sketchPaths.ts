@@ -1,6 +1,6 @@
-import { polygonsTouchOrCross, sketchJunctions } from "@/lib/sketchCadProfile";
+import { finelySampledPath, polygonsTouchOrCross, sketchJunctions } from "@/lib/sketchCadProfile";
 import { isConstructionSegment } from "@/lib/sketchConstruction";
-import { nestOutlines, polygonInside } from "@/lib/sketchContainment";
+import { nestOutlines, polygonInside, reachesOut } from "@/lib/sketchContainment";
 import { walkClosesRing } from "@/lib/sketchRingClosed";
 import type { SketchPoint, SketchProfile, SketchSegment } from "@/types/layerling";
 
@@ -133,7 +133,8 @@ export function orderedPaths(profile: SketchProfile): DisplayPath[] {
     if (ringPolys.some((entry) => entry.polygon.length < 3 || entry.area <= 1e-8)) return [path];
     for (let outerIndex = 0; outerIndex < ringPolys.length; outerIndex += 1) {
       for (let innerIndex = 0; innerIndex < ringPolys.length; innerIndex += 1) {
-        if (outerIndex !== innerIndex && displayPolyContains(ringPolys[outerIndex], ringPolys[innerIndex])) return [path];
+        if (outerIndex !== innerIndex && displayPolyContains(ringPolys[outerIndex], ringPolys[innerIndex])
+          && !reachesOut(finelySampledPath(rings[innerIndex]), finelySampledPath(rings[outerIndex]))) return [path];
       }
     }
     if (plain.length > 1) {
@@ -216,7 +217,7 @@ export function closedPathRegions(paths: DisplayPath[]): DisplayRegion[] {
         const next = polygon[(index + 1) % polygon.length];
         return sum + point.x * next.z - next.x * point.z;
       }, 0)) / 2;
-      return { item: path, polygon, area };
+      return { item: path, polygon, area, fine: () => finelySampledPath(path) };
     })
     .filter((record) => record.polygon.length >= 3 && record.area > 1e-8);
   return nestOutlines(records);
