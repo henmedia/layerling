@@ -129,7 +129,7 @@ import { DEFAULT_GRIDFINITY_TRAY_SIZE, normalizeGridfinityType } from "@/lib/gri
 import { selectWholeValue } from "@/lib/numberField";
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { SOLID_COLORS } from "@/lib/solidColors";
-import { capturePointer } from "@/lib/pointerCapture";
+import { capturePointer, dragHeldByAnotherPointer } from "@/lib/pointerCapture";
 import {
   DEFAULT_PULLEY_BELT_WIDTH,
   DEFAULT_PULLEY_BORE,
@@ -2848,7 +2848,7 @@ function CustomSnapGridList({
   const [sizeDrafts, setSizeDrafts] = useState<Record<number, string>>({});
   const [nameDrafts, setNameDrafts] = useState<Record<number, string>>({});
   // The row being dragged and where it would land; the rows show that order until the grip is let go.
-  const [drag, setDrag] = useState<{ from: number; to: number } | null>(null);
+  const [drag, setDrag] = useState<{ from: number; to: number; pointerId: number } | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   // A measure moved with the arrow keys keeps the focus on its grip, so the next press moves it further.
   const gripToFocus = useRef<number | null>(null);
@@ -2913,23 +2913,23 @@ function CustomSnapGridList({
                 aria-label={t("workspace.customSnapGridMove")}
                 title={t("workspace.customSnapGridMove")}
                 onPointerDown={(event) => {
-                  if (event.button !== 0) return;
+                  if (event.button !== 0 || dragHeldByAnotherPointer(drag, event.pointerId)) return;
                   capturePointer(event.currentTarget, event.pointerId);
-                  setDrag({ from: index, to: index });
+                  setDrag({ from: index, to: index, pointerId: event.pointerId });
                 }}
                 onPointerMove={(event) => {
-                  if (drag?.from !== index) return;
+                  if (drag?.from !== index || drag.pointerId !== event.pointerId) return;
                   scrollNearEdge(event.clientY);
                   const to = dropIndexAt(event.clientY, index);
-                  if (to !== drag.to) setDrag({ from: index, to });
+                  if (to !== drag.to) setDrag({ ...drag, to });
                 }}
                 onPointerUp={(event) => {
-                  if (drag?.from !== index) return;
+                  if (drag?.from !== index || drag.pointerId !== event.pointerId) return;
                   setDrag(null);
                   move(index, dropIndexAt(event.clientY, index));
                 }}
-                onPointerCancel={() => setDrag(null)}
-                onLostPointerCapture={() => setDrag(null)}
+                onPointerCancel={(event) => { if (drag?.pointerId === event.pointerId) setDrag(null); }}
+                onLostPointerCapture={(event) => { if (drag?.pointerId === event.pointerId) setDrag(null); }}
                 onKeyDown={(event) => {
                   if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
                   event.preventDefault();

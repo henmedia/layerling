@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type CSSProperties, type PointerEvent as ReactPointerEvent, type WheelEvent as ReactWheelEvent } from "react";
-import { capturePointer } from "@/lib/pointerCapture";
+import { capturePointer, dragHeldByAnotherPointer } from "@/lib/pointerCapture";
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from "lucide-react";
 import { t } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
@@ -57,7 +57,25 @@ export function SketchScrollbars({ pan, board, shown, viewPx, onSlide }: SketchS
     if (repeat.current.interval !== null) window.clearInterval(repeat.current.interval);
     repeat.current = { timer: null, interval: null };
   };
-  useEffect(() => stopRepeat, []);
+  /** Ends a drag whose pointer is gone; the bar it lit goes dark. */
+  const dropDrag = () => {
+    if (!drag.current) return;
+    drag.current = null;
+    trackX.current?.classList.remove("dragging");
+    trackZ.current?.classList.remove("dragging");
+  };
+  useEffect(() => {
+    // The release never comes when the window loses the focus: an arrow slid on until the sketch was closed.
+    const clearOnBlur = () => {
+      stopRepeat();
+      dropDrag();
+    };
+    window.addEventListener("blur", clearOnBlur);
+    return () => {
+      window.removeEventListener("blur", clearOnBlur);
+      stopRepeat();
+    };
+  }, []);
 
   const slide = (axis: Axis, distance: number) => {
     if (!Number.isFinite(distance) || distance === 0) return;
@@ -79,7 +97,8 @@ export function SketchScrollbars({ pan, board, shown, viewPx, onSlide }: SketchS
   };
 
   const onTrackDown = (axis: Axis) => (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (event.button !== 0) return;
+    if (event.button !== 0 || dragHeldByAnotherPointer(drag.current, event.pointerId)) return;
+    dropDrag();
     event.preventDefault();
     const track = (axis === "x" ? trackX : trackZ).current;
     if (!track) return;

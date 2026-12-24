@@ -3,7 +3,7 @@
 import { SOLID_COLORS } from "@/lib/solidColors";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import { displayY, displayYTurn, insideZ, insideZTurn } from "@/lib/displayAxes";
-import { capturePointer } from "@/lib/pointerCapture";
+import { capturePointer, dragHeldByAnotherPointer } from "@/lib/pointerCapture";
 import { editorKeysHeld } from "@/lib/editorKeyTargets";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
@@ -16544,6 +16544,9 @@ export function RangeProperty({
           title={scrubbable ? t("editor.property.dragToChange") : undefined}
           onPointerDown={(event) => {
             if (!scrubbable || event.button !== 0 || (event.target as HTMLElement).closest("button")) return;
+            if (dragHeldByAnotherPointer(scrubRef.current, event.pointerId)) return;
+            // The end of the last drag never came: what it held is let go before the new one begins.
+            if (scrubRef.current?.moved) holdInteraction(false, "scrub");
             capturePointer(event.currentTarget, event.pointerId);
             scrubRef.current = { pointerId: event.pointerId, x: event.clientX, start: controlValue, moved: false };
           }}
@@ -16648,7 +16651,8 @@ export function RangeProperty({
           disabled={disabled}
           onFocus={() => holdInteraction(true, "slider")}
           onBlur={() => holdInteraction(false, "slider")}
-          onPointerDown={() => {
+          onPointerDown={(event) => {
+            const pointerId = event.pointerId;
             window.clearTimeout(sliderReleaseTimerRef.current);
             sliderReleaseListenerRef.current?.();
             draggingSliderRef.current = true;
@@ -16660,7 +16664,9 @@ export function RangeProperty({
               window.removeEventListener("pointercancel", letGo, true);
               if (sliderReleaseListenerRef.current === remove) sliderReleaseListenerRef.current = null;
             };
-            const letGo = () => {
+            // Another finger lifted elsewhere is none of the slider's business.
+            const letGo = (released: PointerEvent) => {
+              if (released.pointerId !== pointerId) return;
               remove();
               endSliderDrag();
               holdInteraction(false, "slider");
@@ -16668,14 +16674,6 @@ export function RangeProperty({
             sliderReleaseListenerRef.current = remove;
             window.addEventListener("pointerup", letGo, true);
             window.addEventListener("pointercancel", letGo, true);
-          }}
-          onPointerUp={() => {
-            endSliderDrag();
-            holdInteraction(false, "slider");
-          }}
-          onPointerCancel={() => {
-            endSliderDrag();
-            holdInteraction(false, "slider");
           }}
           onChange={(event) => handleSliderChange(Number(event.currentTarget.value))}
           onDoubleClick={() => onDefault?.()}

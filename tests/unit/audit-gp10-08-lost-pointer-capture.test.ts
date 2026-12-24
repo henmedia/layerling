@@ -168,8 +168,8 @@ describe("lostpointercapture cleanup (audit gp10-08, C04)", () => {
     expect(menu.slice(handleUpIdx, handleUpIdx + 180)).toContain("onLostPointerCapture={onHandleUp}");
 
     const wsModal = read("apps/web/src/components/workplane/WorkspaceSettingsModal.tsx");
-    const gripCancelIdx = wsModal.indexOf("onPointerCancel={() => setDrag(null)}");
+    const gripCancelIdx = wsModal.indexOf("onPointerCancel={(event) => { if (drag?.pointerId === event.pointerId) setDrag(null); }}");
     expect(gripCancelIdx).toBeGreaterThan(-1);
-    expect(wsModal.slice(gripCancelIdx, gripCancelIdx + 140)).toContain("onLostPointerCapture={() => setDrag(null)}");
+    expect(wsModal.slice(gripCancelIdx, gripCancelIdx + 220)).toContain("onLostPointerCapture={(event) => { if (drag?.pointerId === event.pointerId) setDrag(null); }}");
   });
 });

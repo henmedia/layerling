@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
 import { clampPanelPosition, isNearDock, PANEL_GRAB_HEIGHT, parsePanelPosition, type PanelPosition } from "@/lib/panelPosition";
-import { capturePointer } from "@/lib/pointerCapture";
+import { capturePointer, dragHeldByAnotherPointer } from "@/lib/pointerCapture";
 
 /** Controls inside the title bar keep their own clicks; only the bar itself moves the panel. */
 const NOT_A_HANDLE = "button, a, input, select, textarea";
@@ -310,7 +310,7 @@ export function useMovablePanel<T extends HTMLElement = HTMLDivElement>(storageK
 
   const onPointerDown = useCallback((event: PointerEvent<HTMLElement>) => {
     const measured = measure();
-    if (event.button !== 0 || !measured) return;
+    if (event.button !== 0 || !measured || dragHeldByAnotherPointer(dragRef.current, event.pointerId)) return;
     if (event.target instanceof Element && event.target.closest(handleIgnores)) return;
     event.preventDefault();
     capturePointer(event.currentTarget, event.pointerId);

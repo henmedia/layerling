@@ -2,7 +2,7 @@
 
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { NOTE_CARD_REACH, NoteOverlay, type NoteOverlayState } from "@/components/workplane/ViewportOverlays";
-import { capturePointer } from "@/lib/pointerCapture";
+import { capturePointer, dragHeldByAnotherPointer } from "@/lib/pointerCapture";
 import type { SketchNote, WorkplaneWorkspaceSettings } from "@/types/layerling";
 
 type SketchSpot = { x: number; z: number };
@@ -69,7 +69,9 @@ export function SketchNotes({
 
   const pointerDown = (event: ReactPointerEvent<HTMLButtonElement>, id: string) => {
     event.stopPropagation();
-    if (event.button !== 0) return;
+    if (event.button !== 0 || dragHeldByAnotherPointer(dragRef.current, event.pointerId)) return;
+    // A note whose finger was lost stands where its text says again.
+    setDragged(null);
     dragRef.current = { id, pointerId: event.pointerId, startX: event.clientX, startY: event.clientY };
     capturePointer(event.currentTarget, event.pointerId);
   };

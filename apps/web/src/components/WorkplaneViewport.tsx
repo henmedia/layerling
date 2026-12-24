@@ -97,7 +97,7 @@ import { computeCornerRulerRelativeCoordinates, cornerRulerArmLength, cornerRule
 import { createMoveDimensionOverlay, type MoveDimensionAxis, type MoveDimensionOverlayData, typedMoveDelta } from "@/lib/moveDimensionLines";
 import { computeOriginAxisDistance, createOriginDimensionOverlay, type OriginDimensionOverlayData } from "@/lib/originDimensionLines";
 import { EDGE_ON_WORKPLANE_SINE, edgeOnWorkplanePoint, horizontalPlacementWorkplane, placementPatchForNewShape, placementWorkplaneCoordinates, placementWorkplaneFromSurface, placementWorkplaneIsBase, placementWorkplanePoint, snapPlacementWorkplaneOrigin, type PlacementPoint, type PlacementWorkplane } from "@/lib/placementWorkplane";
-import { capturePointer } from "@/lib/pointerCapture";
+import { capturePointer, dragHeldByAnotherPointer } from "@/lib/pointerCapture";
 import { useMiddleClick } from "@/lib/middleClick";
 import { printerPresetById } from "@/lib/printBed";
 import { clampToPlates, isPointOnAnyPlate, plateCount, plateName, platesBounds, platesExtentX, platesExtentZ, type PlateWorkspace } from "@/lib/buildPlates";
@@ -8374,6 +8374,7 @@ export function WorkplaneViewport({
   const handleRulerDuplicatePointerDown = useCallback((event: ReactPointerEvent<HTMLButtonElement>, item: RulerDimensionOverlayItem) => {
     event.stopPropagation();
     if (event.button !== 0) return;
+    if (dragHeldByAnotherPointer(rulerDuplicateDragRef.current, event.pointerId)) return;
     const shape = shapesRef.current.find((entry) => entry.id === item.shapeId);
     const ruler = shapesRef.current.find((entry) => entry.id === item.rulerId);
     if (!shape || !ruler) return;
@@ -8937,6 +8938,7 @@ export function WorkplaneViewport({
       onMatePointPickRef.current?.({ shapeId: null, point: { x: pinned.x, y: pinned.y, z: pinned.z } });
       return;
     }
+    if (dragHeldByAnotherPointer(noteDragRef.current, event.pointerId)) return;
     noteDragRef.current = { noteId, pointerId: event.pointerId, moved: false };
     capturePointer(event.currentTarget, event.pointerId);
   }, [onPivotPick, selectTapeCandidate]);
@@ -9536,6 +9538,7 @@ export function WorkplaneViewport({
     if (event.button !== 0) return;
     event.preventDefault();
     event.stopPropagation();
+    if (dragHeldByAnotherPointer(cornerRulerDragRef.current, event.pointerId)) return;
     cornerRulerDragRef.current = { id, pointerId: event.pointerId, moved: false };
     capturePointer(event.currentTarget, event.pointerId);
   }, []);
@@ -9569,6 +9572,7 @@ export function WorkplaneViewport({
     if (event.button !== 0) return;
     event.preventDefault();
     event.stopPropagation();
+    if (dragHeldByAnotherPointer(cornerRulerArmDragRef.current, event.pointerId)) return;
     cornerRulerArmDragRef.current = { id, arm, pointerId: event.pointerId };
     capturePointer(event.currentTarget, event.pointerId);
   }, []);
@@ -12367,6 +12371,7 @@ export function WorkplaneViewport({
       if (tapeMoveModeRef.current) {
         event.preventDefault();
         event.stopPropagation();
+        if (dragHeldByAnotherPointer(tapePointDragRef.current, event.pointerId)) return;
         const dragged = tapeModelRef.current.points.find((candidate) => candidate.id === pointId);
         if (!dragged) return;
         const state = threeRef.current;

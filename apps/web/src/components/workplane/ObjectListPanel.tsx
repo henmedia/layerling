@@ -3,7 +3,7 @@
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { blurActiveTextField } from "@/lib/blurActiveTextField";
 import { markEscapeHandled } from "@/lib/escapeHandled";
-import { capturePointer } from "@/lib/pointerCapture";
+import { capturePointer, dragHeldByAnotherPointer } from "@/lib/pointerCapture";
 import { SelectionSetsSection } from "@/components/workplane/SelectionSetsSection";
 import type { SelectionSet } from "@/lib/selectionSets";
 import { useMemo, useState, useRef, useEffect, useLayoutEffect, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactElement } from "react";
@@ -673,6 +673,7 @@ export function ObjectListPanel({
   const startDrag = (id: string, e: PointerEvent<HTMLElement>, fromGroup?: string, folder?: string) => {
     if (e.button !== 0) return;
     e.stopPropagation();
+    if (dragHeldByAnotherPointer(draggedRef.current, e.pointerId)) return;
     capturePointer(e.currentTarget, e.pointerId);
     draggedRef.current = { id, pointerId: e.pointerId, fromGroup, folder };
     setDraggedId(id);
