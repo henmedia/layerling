@@ -1,1 +1,17 @@
-[]
+[
+  {
+    "title": {
+      "en": "Pasted copies stay on the snap grid",
+      "de": "Eingefügte Kopien bleiben auf dem Raster",
+      "da": "Indsatte kopier bliver på gitteret"
+    },
+    "body": {
+      "en": "Ctrl+V and \"Paste here\" now move the copy by whole steps of the snap grid you have set. If the original lies on the grid, so does the copy, whatever its size. Until now it could land between the lines, for example with a 15 mm cube.\n\nWith the grid off, nothing changes.",
+      "de": "Strg+V und „Hier einfügen“ versetzen die Kopie jetzt um ganze Schritte des eingestellten Rasters. Liegt das Original auf dem Raster, liegt auch die Kopie darauf, egal wie groß sie ist. Bisher konnte sie zwischen den Linien landen, zum Beispiel bei einem 15-mm-Würfel.\n\nBei ausgeschaltetem Raster bleibt alles wie gehabt.",
+      "da": "Ctrl+V og “Indsæt her” flytter nu kopien i hele trin af det snapgitter, du har valgt. Ligger originalen på gitteret, gør kopien det også, uanset størrelse. Før kunne den lande mellem linjerne, for eksempel med en terning på 15 mm.\n\nNår gitteret er slået fra, er alt som før."
+    },
+    "guide": {
+      "chapter": "start"
+    }
+  }
+]

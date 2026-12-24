@@ -3,8 +3,9 @@ import { useEffect, useRef, type RefObject } from "react";
 import type { ThreeState } from "@/components/workplane/ViewportOverlays";
 import { cameraMaxDistanceOf, panCameraTo } from "@/components/workplane/cameraRig";
 import { aimPickRay, firstShapeHit, pickShapeIdAt, RENDER_LAYER_SHAPES } from "@/components/workplane/viewportPicking";
+import { snapValue } from "@/components/workplane/viewportResize";
 import { bodyLocked } from "@/lib/shapeLock";
-import { horizontalPlacementWorkplane, placementWorkplaneCoordinates, placementWorkplaneIsBase, type PlacementWorkplane } from "@/lib/placementWorkplane";
+import { horizontalPlacementWorkplane, placementWorkplaneCoordinates, placementWorkplaneIsBase, placementWorkplanePoint, type PlacementWorkplane } from "@/lib/placementWorkplane";
 import type { WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 
 /**
@@ -74,13 +75,17 @@ export function viewCentreAt(state: ThreeState, clientX: number, clientY: number
 /**
  * Where "Paste here" and Ctrl+Shift+V set the pasted parts (Discussion #2203): the drawn workplane, moved so its
  * origin is the spot under the pointer - beside the plate too, as on the other plates. Null where the ray runs along
- * the plane or meets it out of reach.
+ * the plane or meets it out of reach. On a workplane of its own with a snap grid set (`gridStep` in millimetres, 0 for off)
+ * the spot is the nearest one of the grid, as for a new shape set down there; on the plate the parts themselves move by
+ * whole steps instead (`pasteAtShift`, Discussion #3034).
  */
-export function pasteWorkplaneAt(state: ThreeState, clientX: number, clientY: number, drawn: PlacementWorkplane): PlacementWorkplane | null {
+export function pasteWorkplaneAt(state: ThreeState, clientX: number, clientY: number, drawn: PlacementWorkplane, gridStep = 0): PlacementWorkplane | null {
   aimPickRay(state, clientX, clientY);
   const point = workplanePointOnRay(state.raycaster.ray, drawn);
   if (!point || point.distanceTo(state.controls.target) > cameraMaxDistanceOf(state)) return null;
-  return { ...drawn, origin: { x: point.x, y: point.y, z: point.z } };
+  if (!(gridStep > 0) || placementWorkplaneIsBase(drawn)) return { ...drawn, origin: { x: point.x, y: point.y, z: point.z } };
+  const local = placementWorkplaneCoordinates(drawn, point);
+  return { ...drawn, origin: placementWorkplanePoint(drawn, snapValue(local.x, gridStep), snapValue(local.z, gridStep)) };
 }
 
 /**

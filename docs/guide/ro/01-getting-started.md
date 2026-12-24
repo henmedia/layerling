@@ -34,7 +34,7 @@ Toate proiectele tale apar mai târziu pe pagina de start, cu o imagine de previ
 
 ### Lipire
 
-{{ui:editor.tool.paste}} ([[Ctrl]]+[[V]]) adaugă la proiect ceea ce ai copiat cu {{ui:editor.tool.copy}}. {{ui:common.duplicate}} copiază și lipește dintr-un singur pas. O lipire așază fiecare piesă puțin lângă locul unde se afla. Piesele care vin din alt program pot ateriza departe de platformă, iar pentru ele există {{ui:workspace.pasteCentered}} în setări, sub {{ui:workspace.controls}}: o lipire adună atunci piesele la mijlocul planului de lucru și le așază pe el. Ca să lipești într-un anumit loc, fă clic dreapta acolo și alege {{ui:contextMenu.pasteHere}}, sau arată locul și apasă [[Ctrl]]+[[Shift]]+[[V]]. Piesele ajung atunci cu mijlocul lor în acel loc și stau pe planul de lucru.
+{{ui:editor.tool.paste}} ([[Ctrl]]+[[V]]) adaugă la proiect ceea ce ai copiat cu {{ui:editor.tool.copy}}. {{ui:common.duplicate}} copiază și lipește dintr-un singur pas. O lipire așază fiecare piesă puțin lângă locul unde se afla. Piesele care vin din alt program pot ateriza departe de platformă, iar pentru ele există {{ui:workspace.pasteCentered}} în setări, sub {{ui:workspace.controls}}: o lipire adună atunci piesele la mijlocul planului de lucru și le așază pe el. Ca să lipești într-un anumit loc, fă clic dreapta acolo și alege {{ui:contextMenu.pasteHere}}, sau arată locul și apasă [[Ctrl]]+[[Shift]]+[[V]]. Piesele ajung atunci cu mijlocul lor în acel loc și stau pe planul de lucru. Cu {{ui:inspector.snapGrid}} activată, ambele îi respectă pașii: copia unei piese aflate pe grilă stă și ea pe grilă.
 
 ### Ștergere
 
