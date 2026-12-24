@@ -414,11 +414,11 @@ Yeni bir parça sırtüstü, yapıştırılan yüzü üzerinde yatar: en iyi yaz
 
 ### Bir ev çatısı
 
-{{ui:shape.houseRoof}}, maket ev için hazır bir çatıdır. {{ui:library.section.architecture}} altında bulursun. Düz alt yüzünün üzerinde durur, bu yüzden desteksiz basılır ve duvarların üstüne konur. {{ui:houseRoof.type}} şunları sunar: {{ui:houseRoof.type.gable}}, {{ui:houseRoof.type.hip}} (kare bir evin üstünde piramit), {{ui:houseRoof.type.halfHip}}, alt bölümü dik {{ui:houseRoof.type.gambrel}} ve {{ui:houseRoof.type.mansard}}, ayrıca {{ui:houseRoof.type.shed}}.
+{{ui:shape.houseRoof}}, maket ev için hazır bir çatıdır. {{ui:library.section.architecture}} altında bulursunuz. Düz alt yüzünün üzerinde durur, bu yüzden desteksiz basılır ve duvarların üstüne konur. {{ui:houseRoof.type}} şunları sunar: {{ui:houseRoof.type.gable}}, {{ui:houseRoof.type.hip}} (kare bir evin üstünde piramit), {{ui:houseRoof.type.halfHip}}, alt bölümü dik {{ui:houseRoof.type.gambrel}} ve {{ui:houseRoof.type.mansard}}, ayrıca {{ui:houseRoof.type.shed}}.
 
-Evin duvarların dışından ölçülen boyutunu {{ui:houseRoof.length}} ve {{ui:houseRoof.width}} alanlarına yaz: {{ui:houseRoof.overhang}} her yönde eklenir, {{ui:houseRoof.pitch}} ise yüksekliği belirler. Tutamaçlar da boyutu değiştirir, eğim buna uyar.
+Evin duvarların dışından ölçülen boyutunu {{ui:houseRoof.length}} ve {{ui:houseRoof.width}} alanlarına yazın: {{ui:houseRoof.overhang}} her yönde eklenir, {{ui:houseRoof.pitch}} ise yüksekliği belirler. Tutamaçlar da boyutu değiştirir, eğim buna uyar.
 
-Çatı doludur. İçine ışık koymak için alt yüzü açık olarak {{ui:editor.tool.hollow}} kullan. {{ui:inspector.surfaceTexture}} içindeki {{ui:surfaceTexture.roof}} onu padavra veya kiremitle kaplar; çatı pencereleri ve bacalar eğimli yüzlerine oturur.
+Çatı doludur. İçine ışık koymak için alt yüzü açık olarak {{ui:editor.tool.hollow}} kullanın. {{ui:inspector.surfaceTexture}} içindeki {{ui:surfaceTexture.roof}} onu padavra veya kiremitle kaplar; çatı pencereleri ve bacalar eğimli yüzlerine oturur.
 
 ### Bir pencere çerçevesi
 

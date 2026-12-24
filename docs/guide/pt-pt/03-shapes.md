@@ -414,11 +414,11 @@ Coloca primeiro as peças e depois dá à parede a sua textura de superfície: t
 
 ### Um telhado de casa
 
-{{ui:shape.houseRoof}} é um telhado pronto para uma casa em miniatura. Encontra-o em {{ui:library.section.architecture}}. Assenta na face inferior plana, por isso imprime sem suportes, e coloca-se em cima das paredes. {{ui:houseRoof.type}} oferece {{ui:houseRoof.type.gable}}, {{ui:houseRoof.type.hip}} (uma pirâmide sobre uma casa quadrada), {{ui:houseRoof.type.halfHip}}, {{ui:houseRoof.type.gambrel}} e {{ui:houseRoof.type.mansard}} com a parte de baixo íngreme, e {{ui:houseRoof.type.shed}}.
+{{ui:shape.houseRoof}} é um telhado pronto para uma casa em miniatura. Encontra-lo em {{ui:library.section.architecture}}. Assenta na face inferior plana, por isso imprime sem suportes, e coloca-se em cima das paredes. {{ui:houseRoof.type}} oferece {{ui:houseRoof.type.gable}}, {{ui:houseRoof.type.hip}} (uma pirâmide sobre uma casa quadrada), {{ui:houseRoof.type.halfHip}}, {{ui:houseRoof.type.gambrel}} e {{ui:houseRoof.type.mansard}} com a parte de baixo íngreme, e {{ui:houseRoof.type.shed}}.
 
-Escreva o tamanho da casa, medido por fora das paredes, em {{ui:houseRoof.length}} e {{ui:houseRoof.width}}: {{ui:houseRoof.overhang}} é somado a toda a volta e {{ui:houseRoof.pitch}} define a altura. As pegas também alteram o tamanho, e a inclinação acompanha.
+Escreve o tamanho da casa, medido por fora das paredes, em {{ui:houseRoof.length}} e {{ui:houseRoof.width}}: {{ui:houseRoof.overhang}} é somado a toda a volta e {{ui:houseRoof.pitch}} define a altura. As pegas também alteram o tamanho, e a inclinação acompanha.
 
-O telhado é maciço. Para uma luz no interior, use {{ui:editor.tool.hollow}} com a face inferior aberta. {{ui:inspector.surfaceTexture}} com {{ui:surfaceTexture.roof}} cobre-o de telhas ou ripas, e as lucarnas e chaminés assentam nas águas do telhado.
+O telhado é maciço. Para uma luz no interior, usa {{ui:editor.tool.hollow}} com a face inferior aberta. {{ui:inspector.surfaceTexture}} com {{ui:surfaceTexture.roof}} cobre-o de telhas ou ripas, e as lucarnas e chaminés assentam nas águas do telhado.
 
 ### Um caixilho de janela
 

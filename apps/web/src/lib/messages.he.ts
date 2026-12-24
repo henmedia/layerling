@@ -4282,7 +4282,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "brick.type.gutter": "מרזב",
   "brick.type.steps": "מדרגות",
   "brick.warning.axleHoleTooSmall": "חורי הציר נמצאים במקום שבו נפגשות ארבע בליטות, ולכן צריך לפחות 2 × 2 בליטות; בחלק זה אין חורים.",
-  "library.section.bricksAdapter": "לבנים: לצורות משלך",
+  "library.section.bricksAdapter": "לבנים: לצורות משלכם",
   "brick.type.studHoles": "חורים לבליטות",
   "brick.type.undersideHole": "חלל תחתון",
   "brick.type.looseStuds": "בליטות בלבד",

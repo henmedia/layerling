@@ -4014,7 +4014,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "houseRoof.hip": "Kalkandaki kırma (%)",
   "houseRoof.edge": "Saçak kenarı",
   "houseRoof.houseHint": "Ev, duvarların dışından ölçülür. Saçak her yönde eklenir.",
-  "houseRoof.pitchHint": "Yeni bir eğim yüksekliği değiştirir. Boyutu tutamaçlarla değiştirirsen eğim buna uyar.",
+  "houseRoof.pitchHint": "Yeni bir eğim yüksekliği değiştirir. Boyutu tutamaçlarla değiştirirseniz eğim buna uyar.",
   "houseRoof.edgeHint": "Çevredeki dik kenar. 0 olduğunda çatı, kötü basılan keskin bir kenarla biter.",
   "shape.entryStairs": "Giriş merdiveni",
   "entryStairs.rise": "Eşiğe kadar yükseklik",
