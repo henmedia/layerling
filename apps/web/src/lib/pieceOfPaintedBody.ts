@@ -147,11 +147,13 @@ export function withFaceColors(piece: WorkplaneShape, colors: readonly string[] 
   return { ...piece, paint };
 }
 
-/** How much of a patch (part of its area) may be lost or run over its edge before it no longer fits the new mesh. */
+/** How much of a patch (part of its area) may be lost, added or run over its edge before it no longer fits the new mesh. */
 const PATCH_CHANGE = 0.1;
-/** Points looked at on a patch, about, and at most in all on faces larger than that needs one for. */
+/** Points looked at on a patch, about, and at most in all beside the four that every face has. */
 const PATCH_SAMPLES = 40;
 const MAX_SAMPLES = 200_000;
+/** How far from a new face, as part of the body's size, the old one it stands for may lie: farther away is another side. */
+const COARSE_REACH = 1 / 20;
 /** New faces a simplified mesh may be divided into along its paint, or half as many again as it has. */
 const MAX_EXTRA_FACES = 2000;
 /** How often a simplified mesh is divided along its paint, one of more faces than that only once. */
@@ -161,10 +163,10 @@ const MAX_FACES_FOR_MORE_GOES = 50_000;
 /**
  * A body given a mesh of other, coarser faces lying where the old one lay (Simplify), with the paint it can keep. Strokes
  * made in layerling lie anywhere and stay as they are. Faces read from a file name the faces of the old mesh: each new
- * face takes the colour of the old one nearest to its middle. That is checked patch by patch: one that lies within a flat
- * side has no edges there any more, and would come out in slivers or run over the side. Then the new faces are divided
- * along the paint (withRebasedPaint), as long as that adds few enough of them. What still does not fit takes the colour
- * round it, the others stay (coarserFaceColors).
+ * face takes the colour of the patch most of it lies on. That is checked patch by patch: one that lies within a flat side
+ * has no edges there any more, and would come out in slivers or run over the side. Then the new faces are divided along
+ * the paint (withRebasedPaint), as long as that adds few enough of them. A patch that still does not fit is left out, the
+ * others stay (coarserFaceColors).
  */
 export function withPaintOnCoarserMesh(before: WorkplaneShape, after: WorkplaneShape): WorkplaneShape {
   if (!before.paint?.length) return after;
@@ -177,7 +179,7 @@ export function withPaintOnCoarserMesh(before: WorkplaneShape, after: WorkplaneS
   const painted = paintedWorldMesh({ ...before, paint: fromFile });
   if (!painted) return left;
   let bare: WorkplaneShape = { ...left, paint: undefined };
-  let found = coarserFaceColors(meshForShape(bare), painted.mesh, painted.faceColors);
+  let found = coarserFaceColors(meshForShape(bare), painted.mesh, painted.faceColors, before.color);
   if (found.lost && bare.importedMesh) {
     const count = bare.importedMesh.triangleCount;
     const most = Math.min((before.importedMesh?.triangleCount ?? 0) - 1, count + Math.max(MAX_EXTRA_FACES, count / 2));
@@ -187,7 +189,7 @@ export function withPaintOnCoarserMesh(before: WorkplaneShape, after: WorkplaneS
       const next: WorkplaneShape = { ...withRebasedPaint({ ...before, paint: fromFile }, divided), paint: undefined };
       if (!next.importedMesh || next.importedMesh === divided.importedMesh || next.importedMesh.triangleCount > most) break;
       divided = next;
-      const again = coarserFaceColors(meshForShape(divided), painted.mesh, painted.faceColors);
+      const again = coarserFaceColors(meshForShape(divided), painted.mesh, painted.faceColors, before.color);
       if (again.lost < found.lost) [bare, found] = [divided, again];
     }
   }
@@ -253,38 +255,23 @@ function faceArea(mesh: MeshData, [a, b, c]: readonly [number, number, number] |
 }
 
 /**
- * The colour of every face of `mesh`, taken from the painted mesh it was made from, without the patches it has no edges
- * for; `lost` is how many those are.
+ * The colour of every face of `mesh`, taken from the painted mesh it was made from, without the patches that do not fit
+ * it; `lost` is how many those are. In doubt a patch goes, so that paint never spreads: each one shown covers what it
+ * covered, within PATCH_CHANGE of its area. One that does not gives way to the body's own colour (`ownColor`) beside it,
+ * or to the paint round it. A place in the body's own colour gives way only to paint that still fits with it.
  */
-function coarserFaceColors(mesh: MeshData, painted: MeshData, faceColors: readonly string[]): { colors: string[]; lost: number } {
-  const { patchOf, areas, colorOf, neighbours } = colorPatches(painted, faceColors.map((color) => exportColorKey(color) ?? color));
+function coarserFaceColors(mesh: MeshData, painted: MeshData, faceColors: readonly string[], ownColor: string): { colors: string[]; lost: number } {
+  const keyOf = (color: string) => exportColorKey(color) ?? color;
+  const { patchOf, areas, colorOf, neighbours } = colorPatches(painted, faceColors.map(keyOf));
   if (areas.length < 2) return { colors: mesh.faces.map(() => faceColors[0]), lost: 0 };
-  const faceAreas = mesh.faces.map((face) => faceArea(mesh, face));
-  // Which patch lies under the middle of each new face, and under points spread over the larger ones.
-  const step = Math.max(Math.min(...areas) / PATCH_SAMPLES, (faceAreas.reduce((sum, area) => sum + area, 0) * 2) / MAX_SAMPLES);
-  const patches = new Int32Array(mesh.faces.length);
-  // Only for a face larger than that: how much of it lies on each patch.
-  const spread = new Map<number, Map<number, number>>();
-  onSurface(painted, (nearest) => {
-    const [a, b, c, point] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
-    const patchAt = (u: number, v: number) => patchOf[nearest(point.copy(a).multiplyScalar(1 - u - v).addScaledVector(b, u).addScaledVector(c, v)) ?? 0];
-    mesh.faces.forEach((face, index) => {
-      a.fromArray(mesh.vertices[face[0]]);
-      b.fromArray(mesh.vertices[face[1]]);
-      c.fromArray(mesh.vertices[face[2]]);
-      patches[index] = patchAt(1 / 3, 1 / 3);
-      const n = Math.ceil(Math.sqrt(faceAreas[index] / step));
-      if (n <= 1) return;
-      const under = new Map<number, number>();
-      for (let i = 0; i < n; i += 1) for (let j = 0; j < n - i; j += 1) for (const third of i + j < n - 1 ? [1 / 3, 2 / 3] : [1 / 3]) {
-        const found = patchAt((i + third) / n, (j + third) / n);
-        under.set(found, (under.get(found) ?? 0) + faceAreas[index] / (n * n));
-      }
-      spread.set(index, under);
-    });
-  });
-  // The patch each one goes with: itself, or the one round it that took it over.
-  const taken = Int32Array.from(areas, (_, patch) => patch);
+  const own = keyOf(ownColor);
+  // One more, without a place on the body: the own colour for paint that has none beside it.
+  const bare = areas.length;
+  colorOf.push(own);
+  const spread = patchesUnder(mesh, painted, patchOf, areas.reduce((least, area) => Math.min(least, area)));
+  const shown = Int32Array.from(spread, (under) => [...under].reduce((most, entry) => (entry[1] > most[1] ? entry : most))[0]);
+  // The patch each one goes with: itself, or the one that took it over.
+  const taken = Int32Array.from({ length: bare + 1 }, (_, patch) => patch);
   const into = (patch: number) => {
     while (taken[patch] !== patch) {
       taken[patch] = taken[taken[patch]];
@@ -292,29 +279,44 @@ function coarserFaceColors(mesh: MeshData, painted: MeshData, faceColors: readon
     }
     return patch;
   };
+  const longest = (borders: [number, number][]) => borders.reduce<[number, number] | null>((best, entry) => (best && best[1] >= entry[1] ? best : entry), null)?.[0];
+  const patches = Array.from(areas, (_, patch) => patch);
   let lost = 0;
   for (;;) {
-    const [kept, over] = [new Float64Array(areas.length), new Float64Array(areas.length)];
-    const count = (shown: number, at: number, area: number) => {
-      if (colorOf[at] === colorOf[shown]) kept[at] += area;
-      else over[shown] += area;
-    };
-    patches.forEach((patch, face) => {
-      const under = spread.get(face);
-      if (under) under.forEach((area, lying) => count(into(patch), into(lying), area));
-      else count(into(patch), into(patch), faceAreas[face]);
+    const [kept, over] = [new Float64Array(bare + 1), new Float64Array(bare + 1)];
+    spread.forEach((under, face) => {
+      const as = into(shown[face]);
+      under.forEach((area, patch) => {
+        const at = into(patch);
+        if (colorOf[at] === colorOf[as]) kept[at] += area;
+        else over[as] += area;
+      });
     });
-    const fits = (patch: number) => Math.max(0, areas[patch] - kept[patch]) + over[patch] <= areas[patch] * PATCH_CHANGE;
-    const misfits = new Set<number>();
-    areas.forEach((_, patch) => { if (into(patch) === patch && neighbours[patch].size && !fits(patch)) misfits.add(patch); });
+    // More than its area is as wrong as less: a wall close behind it, or a shell beside it, was taken for the patch. One
+    // that covers a shell all round only shrinks with it.
+    const wrong = (patch: number) => (neighbours[patch].size ? Math.abs(areas[patch] - kept[patch]) : Math.max(0, kept[patch] - areas[patch])) + over[patch];
+    const misfits = new Set(patches.filter((patch) => into(patch) === patch && wrong(patch) > areas[patch] * PATCH_CHANGE));
+    const paint = [...misfits].filter((patch) => colorOf[patch] !== own);
+    if (!paint.length) {
+      misfits.forEach((patch) => {
+        lost += 1;
+        const host = longest([...neighbours[patch]].filter(([other]) => wrong(other) + areas[patch] <= areas[other] * PATCH_CHANGE));
+        if (host === undefined) return;
+        // Counted as run over, so that many small places do not add up to more than the paint may grow by.
+        over[host] += areas[patch];
+        taken[patch] = host;
+      });
+      break;
+    }
     // The smaller of two that touch goes first: the larger one may fit once it is gone.
     const smaller = (one: number, other: number) => areas[one] < areas[other] || (areas[one] === areas[other] && one < other);
-    const going = [...misfits].filter((patch) => [...neighbours[patch].keys()].every((other) => !misfits.has(other) || smaller(patch, other)));
-    if (!going.length) break;
+    const going = paint.filter((patch) => [...neighbours[patch].keys()].every((other) => colorOf[other] === own || !misfits.has(other) || smaller(patch, other)));
     lost += going.length;
     for (const patch of going) {
-      const host = [...neighbours[patch]].reduce((best, entry) => (entry[1] > best[1] ? entry : best))[0];
+      const beside = [...neighbours[patch]];
+      const host = longest(beside.filter(([other]) => colorOf[other] === own)) ?? longest(beside) ?? bare;
       taken[patch] = host;
+      if (host === bare) continue;
       areas[host] += areas[patch];
       neighbours[patch].forEach((length, other) => {
         neighbours[other].delete(patch);
@@ -325,11 +327,67 @@ function coarserFaceColors(mesh: MeshData, painted: MeshData, faceColors: readon
       neighbours[patch].clear();
     }
   }
-  return { colors: Array.from(patches, (patch) => colorOf[into(patch)]), lost };
+  return { colors: Array.from(shown, (patch) => colorOf[into(patch)]), lost };
 }
 
-/** Runs `use` with a way to find the face of a mesh nearest to a point. */
-function onSurface(mesh: MeshData, use: (nearest: (point: THREE.Vector3) => number | undefined) => void) {
+/**
+ * How much of each face of `mesh` lies on which patch of the painted mesh it was made from. Every face is looked at in
+ * four places at least, and in more the larger and the longer it is; `smallest` is the area of the smallest patch.
+ */
+function patchesUnder(mesh: MeshData, painted: MeshData, patchOf: Int32Array, smallest: number): Map<number, number>[] {
+  const faceAreas = mesh.faces.map((face) => faceArea(mesh, face));
+  const step = Math.max(smallest / PATCH_SAMPLES, (faceAreas.reduce((sum, area) => sum + area, 0) * 2) / MAX_SAMPLES);
+  const side = (from: number, to: number) => {
+    const [p, q] = [mesh.vertices[from], mesh.vertices[to]];
+    return Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]);
+  };
+  const lengths = mesh.faces.reduce((sum, [a, b, c]) => sum + Math.max(side(a, b), side(b, c), side(c, a)), 0);
+  const reach = Math.max(Math.sqrt(8 * step), lengths / MAX_SAMPLES);
+  const nearest = nearestFace(painted);
+  try {
+    const [a, b, c, normal, point] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+    return mesh.faces.map((face, index) => {
+      [a, b, c].forEach((corner, at) => corner.fromArray(mesh.vertices[face[at]]));
+      THREE.Triangle.getNormal(a, b, c, normal);
+      const under = new Map<number, number>();
+      // Halved across its longest side, so a long narrow face is looked at all along it.
+      const look = (ax: number, ay: number, az: number, bx: number, by: number, bz: number, cx: number, cy: number, cz: number, area: number, halved: number) => {
+        const ab = (bx - ax) ** 2 + (by - ay) ** 2 + (bz - az) ** 2;
+        const bc = (cx - bx) ** 2 + (cy - by) ** 2 + (cz - bz) ** 2;
+        const ca = (ax - cx) ** 2 + (ay - cy) ** 2 + (az - cz) ** 2;
+        const most = Math.max(ab, bc, ca);
+        if (halved >= 2 && area <= step && most <= reach * reach) {
+          const patch = patchOf[nearest.at(point.set((ax + bx + cx) / 3, (ay + by + cy) / 3, (az + bz + cz) / 3), normal)];
+          under.set(patch, (under.get(patch) ?? 0) + area);
+          return;
+        }
+        if (most === ab) {
+          const [mx, my, mz] = [(ax + bx) / 2, (ay + by) / 2, (az + bz) / 2];
+          look(ax, ay, az, mx, my, mz, cx, cy, cz, area / 2, halved + 1);
+          look(mx, my, mz, bx, by, bz, cx, cy, cz, area / 2, halved + 1);
+        } else if (most === bc) {
+          const [mx, my, mz] = [(bx + cx) / 2, (by + cy) / 2, (bz + cz) / 2];
+          look(ax, ay, az, bx, by, bz, mx, my, mz, area / 2, halved + 1);
+          look(ax, ay, az, mx, my, mz, cx, cy, cz, area / 2, halved + 1);
+        } else {
+          const [mx, my, mz] = [(ax + cx) / 2, (ay + cy) / 2, (az + cz) / 2];
+          look(ax, ay, az, bx, by, bz, mx, my, mz, area / 2, halved + 1);
+          look(mx, my, mz, bx, by, bz, cx, cy, cz, area / 2, halved + 1);
+        }
+      };
+      look(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z, faceAreas[index], 0);
+      return under;
+    });
+  } finally {
+    nearest.dispose();
+  }
+}
+
+/**
+ * Finds the face of a mesh nearest to a point of those turned the way of `normal`, so that a thin wall does not take the
+ * colour of its other side. The nearest one at all where none such is near: a mesh with single faces the wrong way round.
+ */
+function nearestFace(mesh: MeshData) {
   const positions = new Float32Array(mesh.vertices.length * 3);
   mesh.vertices.forEach((vertex, index) => positions.set(vertex, index * 3));
   const index = new Uint32Array(mesh.faces.length * 3);
@@ -337,11 +395,36 @@ function onSurface(mesh: MeshData, use: (nearest: (point: THREE.Vector3) => numb
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
   geometry.setIndex(new THREE.BufferAttribute(index, 1));
-  try {
-    // Indirect, so a hit's face is the mesh's own.
-    const bvh = new MeshBVH(geometry, { indirect: true });
-    use((point) => bvh.closestPointToPoint(point)?.faceIndex);
-  } finally {
-    geometry.dispose();
-  }
+  geometry.computeBoundingBox();
+  const reach = geometry.boundingBox!.getSize(new THREE.Vector3()).length() * COARSE_REACH;
+  // Indirect, so a hit's face is the mesh's own.
+  const bvh = new MeshBVH(geometry, { indirect: true });
+  const normals = new Float32Array(mesh.faces.length * 3);
+  const [a, b, c, faceNormal, on] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  mesh.faces.forEach((face, at) => {
+    [a, b, c].forEach((corner, place) => corner.fromArray(mesh.vertices[face[place]]));
+    THREE.Triangle.getNormal(a, b, c, faceNormal).toArray(normals, at * 3);
+  });
+  const sameWay = (face: number, normal: THREE.Vector3) => normals[face * 3] * normal.x + normals[face * 3 + 1] * normal.y + normals[face * 3 + 2] * normal.z > 0.1;
+  const hit = { point: new THREE.Vector3(), distance: 0, faceIndex: 0 };
+  return {
+    at(point: THREE.Vector3, normal: THREE.Vector3): number {
+      const any = bvh.closestPointToPoint(point, hit)?.faceIndex ?? 0;
+      // A face without area has no side.
+      if (sameWay(any, normal) || !normal.lengthSq()) return any;
+      let [found, distance] = [any, reach];
+      bvh.shapecast({
+        boundsTraverseOrder: (box) => box.distanceToPoint(point),
+        intersectsBounds: (_box, _leaf, score) => score! < distance,
+        intersectsTriangle: (triangle, face) => {
+          if (!sameWay(face, normal)) return false;
+          const away = triangle.closestPointToPoint(point, on).distanceTo(point);
+          if (away < distance) [found, distance] = [face, away];
+          return false;
+        },
+      });
+      return found;
+    },
+    dispose: () => geometry.dispose(),
+  };
 }
