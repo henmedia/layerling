@@ -120,6 +120,14 @@ describe("a round rim cut into other pieces on the other body (gp33-107)", () =>
     expect(find(circles, [4], arcs, along, ids(arcs).filter((id) => id !== 11))).toBeNull();
   });
 
+  it.each(both)("half a rim, the bow of a D-shaped hole or a quarter never stands for a whole circle, nor the other way round (along: %s)", (along) => {
+    for (const [radius, to] of [[10, 180], [10, 240], [5, 90], [2, 180]]) {
+      const [from, part] = [[...plate, round(4, radius, 20)], [...plate, round(20, radius, 20, 0, to)]];
+      expect(find(from, [4], part, along), `${radius} mm, ${to} degrees`).toBeNull();
+      expect(find(part, [20], from, along), `${to} degrees of ${radius} mm`).toBeNull();
+    }
+  });
+
   it.each(both)("a rim cut by a notch: all that is left of it, or nothing (along: %s)", (along) => {
     const notched = [...plate, round(20, 10, 20, 5, 180), round(21, 10, 20, 180, 355), line(22, [9.96, 20, 0.87], [9.96, 20, -0.87]), round(23, 10, 0)];
     expect(find(circles, [4], notched, along)).toEqual([20, 21]);

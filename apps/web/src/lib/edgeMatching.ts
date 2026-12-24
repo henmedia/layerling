@@ -174,11 +174,13 @@ const RIM_REACH = 0.05;
 const ARC_SHARE = 0.025;
 /** How far the circles of two arcs of one rim may differ, as a share of the radius: halves of a rim of 16 sides differ by 0.5 %, while a thin wall has two rims close by. */
 const SAME_SHARE = 0.01;
+/** How much of its circle a line of arcs has to go round to be a whole rim, one narrow notch in it at most: half a rim lies close to its circle on a large plate, and so does the bow of a D-shaped hole. */
+const WHOLE_SHARE = 0.85;
 /** Two ends of edges that meet, in mm. */
 const TOUCHING = 2e-3;
 
-/** Edges that make up one round line: a circle, an arc, or arcs of one circle that run on into each other. `onCircle`: how many edges lie on that circle in all, apart from it as well. */
-type RoundLine = { ids: number[]; line: Point[]; onCircle: number; circle: boolean };
+/** Edges that make up one round line: a circle, an arc, or arcs of one circle that run on into each other. `onCircle`: how many edges lie on that circle in all, apart from it as well. `share`: how much of the circle it goes round. */
+type RoundLine = { ids: number[]; line: Point[]; onCircle: number; circle: boolean; share: number };
 type Arc = { id: number; line: Point[]; center: Point; normal: Point; radius: number; closed: boolean };
 
 const minus = (a: Point, b: Point): Point => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -243,7 +245,7 @@ function roundLines(edges: readonly CadModifierEdge[]): RoundLine[] {
       && ends(other.line).some(({ at, into }) => meets(at, end.at) && dot(into, end.into) < -0.5 * length(into) * length(end.into)));
     return going.length === 1 ? going[0] : null;
   };
-  const found: RoundLine[] = arcs.filter((arc) => arc.closed).map((arc) => ({ ids: [arc.id], line: arc.line, onCircle: onCircle(arc), circle: true }));
+  const found: RoundLine[] = arcs.filter((arc) => arc.closed).map((arc) => ({ ids: [arc.id], line: arc.line, onCircle: onCircle(arc), circle: true, share: 1 }));
   const used = new Set<Arc>();
   for (const first of open) {
     if (used.has(first)) continue;
@@ -264,7 +266,8 @@ function roundLines(edges: readonly CadModifierEdge[]): RoundLine[] {
       }
       line = [...line].reverse();
     }
-    found.push({ ids, line, onCircle: onCircle(first), circle: false });
+    const run = line.reduce((sum, point, index) => sum + (index ? length(minus(point, line[index - 1])) : 0), 0);
+    found.push({ ids, line, onCircle: onCircle(first), circle: false, share: run / (2 * Math.PI * first.radius) });
   }
   return found;
 }
@@ -460,7 +463,7 @@ export function matchingEdgeIds(
     const between = (a: RoundLine, b: RoundLine) => meanToLine(walked(a.line), b.line) + meanToLine(walked(b.line), a.line);
     for (const rim of before) {
       // A rim parted by notches lies in lines that do not touch: which of them are one rim is not told.
-      if (rim.onCircle > rim.ids.length || !rim.ids.every((id) => pickedIds.includes(id))) continue;
+      if (rim.share < WHOLE_SHARE || rim.onCircle > rim.ids.length || !rim.ids.every((id) => pickedIds.includes(id))) continue;
       let best: { line: RoundLine; distance: number } | null = null;
       for (const line of now) {
         const distance = between(rim, line);
@@ -469,7 +472,7 @@ export function matchingEdgeIds(
       if (!best || best.distance > RIM_REACH || best.line.circle === rim.circle) continue;
       // Every piece can be picked, and the rim is no other old one's.
       const { line, distance } = best;
-      if (line.onCircle > line.ids.length || !line.ids.every((id) => candidateIds.includes(id)) || before.some((other) => other !== rim && between(other, line) <= distance + 1e-9)) continue;
+      if (line.share < WHOLE_SHARE || line.onCircle > line.ids.length || !line.ids.every((id) => candidateIds.includes(id)) || before.some((other) => other !== rim && between(other, line) <= distance + 1e-9)) continue;
       rim.ids.forEach((id, index) => whole.set(id, index === 0 ? line.ids : []));
     }
   }
