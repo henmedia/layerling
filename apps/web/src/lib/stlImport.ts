@@ -16,13 +16,22 @@ function stlHeader(buffer: ArrayBuffer) {
   return new TextDecoder("ascii").decode(new Uint8Array(buffer, 0, Math.min(80, buffer.byteLength))).toLowerCase();
 }
 
+/** The first line of layerling's own old text exports: that name and nothing behind it (a UTF-8 byte order mark reads as three signs here). */
+const LAYERLING_STL_HEADER = /^(?:\u00ef\u00bb\u00bf)?\s*solid[ \t]+layerling[ \t]*(?:[\r\n]|facet\b|$)/;
+
 /**
  * Whether an STL is already in layerling's own Y-up frame: only our own ASCII exports, known by their header. Every
  * other STL is Z-up, as every slicer reads it, and keeps the orientation it was made in. A guess from the proportions
  * (thin in Y means Y-up) laid upright flat parts down: a knife standing on its back, 306 × 30 × 70 mm, came in lying
- * flat (Discussion #1450).
+ * flat (Discussion #1450). So did a text STL whose name only holds the word: an unnamed design is exported as
+ * "layerling design", and FreeCAD writes that name into the first line of the file it saves.
  */
 function stlUsesLayerlingYUp(buffer: ArrayBuffer) {
+  return LAYERLING_STL_HEADER.test(stlHeader(buffer));
+}
+
+/** The rule before: any text STL with the word in its first 80 signs. A file kept in a saved design is still read by it. */
+function stlNamesLayerling(buffer: ArrayBuffer) {
   return stlHeader(buffer).includes("layerling");
 }
 
@@ -387,8 +396,12 @@ export function importedShapeFromStl(fileName: string, buffer: ArrayBuffer, opti
   }
   // Layerling's binary STL exports have always been Z-up; only its ASCII exports used Y-up.
   let rawPositions = readBinaryStlPositions(buffer, options.yUp === true);
+  // Read otherwise than a design reads its kept file: the body then carries its mesh itself.
+  let carriesMesh = false;
   if (rawPositions === null) {
-    const usesLayerlingYUp = options.yUp === true || stlUsesLayerlingYUp(buffer);
+    const namesLayerling = stlNamesLayerling(buffer);
+    const usesLayerlingYUp = options.yUp === true || (options.saved ? namesLayerling : stlUsesLayerlingYUp(buffer));
+    carriesMesh = !options.saved && !usesLayerlingYUp && namesLayerling;
     if (buffer.byteLength < STL_BINARY_HEADER_BYTES) {
       throw new Error("STL geometry is empty");
     }
@@ -438,7 +451,7 @@ export function importedShapeFromStl(fileName: string, buffer: ArrayBuffer, opti
 
   // The file's facet normals are left out: many programs write 0 0 0 or stale ones, and the
   // triangles' own order gives the same direction for a sound file (#988), as Tinkercad and Cura do.
-  return importedShapeFromTriangleSoup(fileName, rawPositions, undefined, "stl", { keepPosition: options.keepPosition, color: options.color });
+  return importedShapeFromTriangleSoup(fileName, rawPositions, undefined, carriesMesh ? "json" : "stl", { keepPosition: options.keepPosition, color: options.color });
 }
 
 type StlMeshSize = { baseWidth: number; baseDepth: number; baseHeight: number };
