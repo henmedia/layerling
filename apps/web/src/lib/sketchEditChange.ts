@@ -71,5 +71,5 @@ export function sketchEditChange(
   // Pinned to a treated body as it is, the notes need the place of its sketch: not known where it was treated by an older
   // version or stretched since, and another one where it was treated, or that taken back, while the sketch was open.
   const posed = sketchPosed(body);
-  return posed === opened.body.posed && (posed || !body.edgeTreatments?.length) ? "notes" : "sketch";
+  return posed === opened.body.posed && (posed || !(body.edgeTreatments?.length || body.sketchPose)) ? "notes" : "sketch";
 }

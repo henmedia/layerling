@@ -91,6 +91,15 @@ describe("a body's sketch finished without a change (gp34-69)", () => {
     after[0].anchor!.normalized!.forEach((value, index) => expect(value).toBeCloseTo([0.25, 0.5, -0.3][index], 9));
   });
 
+  it("builds the body again for notes when the place of its sketch is baked into it and no longer known", () => {
+    // Made exact while it was turned, then mirrored once: no edge treatment, but its own frame is not the sketch's either.
+    const exact = { ...hollowed, rotation: 0, sketchPose: { anchor: { x: 0, z: 0 }, height: 8, transform: { position: [0, 0, 0], rotation: [0, 0.785, 0], scale: [1, 1, 1] } }, mirrorX: true } as unknown as WorkplaneShape;
+    const opened = { ...open().opened, body: { ...open().opened.body, posed: false } };
+    const { shown } = open();
+    expect(sketchEditChange(opened, exact, now(shown))).toBe("none");
+    expect(sketchEditChange(opened, exact, now({ ...shown, notes: [{ id: "n2", text: "new", x: 0, z: 0 }] }))).toBe("sketch");
+  });
+
   it("is asked by Finish before anything is built, and never for a sketch that came back after a reload", () => {
     const editor = readFileSync(path.resolve("apps/web/src/components/LayerlingEditor.tsx"), "utf8");
     const finish = editor.indexOf("const finishSketch = useCallback");
