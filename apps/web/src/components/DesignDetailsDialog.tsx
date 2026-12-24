@@ -13,6 +13,8 @@ import { useMovablePanel } from "@/lib/useMovablePanel";
  * A design's name and its description in one window (Discussion #2998): they were two entries of the card's menu with a
  * window each, so naming a design and noting what it is took two rounds. Opened from the menu of a card on the start page
  * and from the button beside the name in the editor. Mounted only while it is open; an empty name is not taken.
+ * A name longer than `nameLimit` (an imported file's, a server design's) that was left as it is goes to `onSave` empty,
+ * which leaves it alone: cut to the limit, the design and its file on the server got another name with a new description.
  */
 export function DesignDetailsDialog({ name, nameLimit, description, onSave, onClose }: {
   name: string;
@@ -30,7 +32,7 @@ export function DesignDetailsDialog({ name, nameLimit, description, onSave, onCl
   const dialogRef = useRef<HTMLElement>(null);
   useModalDialog(dialogRef, { onEscape: onClose, focusOnOpen: movable.panelRef });
   const save = () => {
-    if (nameDraft.trim()) onSave(nameDraft, descriptionDraft);
+    if (nameDraft.trim()) onSave(nameDraft === name && name.length > nameLimit ? "" : nameDraft, descriptionDraft);
   };
   return (
     <section ref={dialogRef} className="dashboard-confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="design-details-title">
