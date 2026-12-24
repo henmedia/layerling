@@ -3760,6 +3760,11 @@ function bayonetSolids(runtime: ManifoldToplevel, plan: BayonetPlan, options: Li
 type SlideBumpColumn = { x: number; front: number; back: number; walls: [number, number][] };
 /** Lines for a slide-in lid's bumps are looked at every this many mm out from the middle. */
 const SLIDE_COLUMN_STEP = 1;
+/**
+ * How wide the bands are, in mm, that the walls inside the box are cut into before the lines are looked at: a line then
+ * meets only the walls of its band, not those of the whole box, which took seconds over a tray with hundreds of pockets.
+ */
+const SLIDE_COLUMN_BAND = 16;
 /** A wall's edge no further than this from the opening's front or back, in mm, is that wall's own, not a divider's. */
 const SLIDE_COLUMN_EDGE = 0.2;
 
@@ -3776,21 +3781,33 @@ function slideBumpColumns(runtime: ManifoldToplevel, plan: SlidePlan, middle: nu
   const [left, front, right, back] = boundsOf([plan.opening]);
   // Turned over front to back, so that its back is found as its front is.
   const turned = [plan.opening.map(([x, y]): Point => [x, -y])];
+  const across = (from: number, to: number) => keep(created, keep(created, runtime.CrossSection.square([to - from, back - front + 2])).translate([from, front - 1]));
+  // A band reaches past its lines' bumps on both sides, so its own cuts never touch one.
+  const bands = new Map<number, CrossSection>();
+  const wallsNear = (x: number) => {
+    const index = Math.floor((x - left) / SLIDE_COLUMN_BAND);
+    let band = bands.get(index);
+    if (!band) {
+      const from = left + index * SLIDE_COLUMN_BAND;
+      band = keep(created, solid.intersect(across(from - foot - 1, from + SLIDE_COLUMN_BAND + foot + 1)));
+      bands.set(index, band);
+    }
+    return band;
+  };
   const columns: SlideBumpColumn[] = [];
   const reach = (right - left) / 2 - foot - gap;
   for (let step = 0; step * SLIDE_COLUMN_STEP <= reach + 1e-6; step += 1) {
     for (const x of step ? [middle - step * SLIDE_COLUMN_STEP, middle + step * SLIDE_COLUMN_STEP] : [middle]) {
-      const strip = keep(created, keep(created, runtime.CrossSection.square([2 * foot, back - front + 2])).translate([x - foot, front - 1]));
-      const spans = keep(created, solid.intersect(strip)).decompose().map((piece) => keep(created, piece)).filter((piece) => !piece.isEmpty()).map((piece): [number, number] => {
+      const spans = keep(created, wallsNear(x).intersect(across(x - foot, x + foot))).decompose().map((piece) => keep(created, piece)).filter((piece) => !piece.isEmpty()).map((piece): [number, number] => {
         const { min, max } = piece.bounds();
         return [min[1], max[1]];
       }).sort((a, b) => a[0] - b[0]);
       // As far as the bump is wide, so it stays clear of round corners too.
-      const across = [x - foot, x, x + foot];
+      const under = [x - foot, x, x + foot];
       const column: SlideBumpColumn = {
         x,
-        front: Math.max(...across.map((at) => frontAt([plan.opening], at) ?? front)),
-        back: -Math.max(...across.map((at) => frontAt(turned, at) ?? -back)),
+        front: Math.max(...under.map((at) => frontAt([plan.opening], at) ?? front)),
+        back: -Math.max(...under.map((at) => frontAt(turned, at) ?? -back)),
         walls: [],
       };
       const [first, last] = [column.front + SLIDE_COLUMN_EDGE, column.back - SLIDE_COLUMN_EDGE];
