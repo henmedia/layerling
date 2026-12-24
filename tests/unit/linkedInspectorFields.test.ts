@@ -26,7 +26,9 @@ describe("linked inspector fields", () => {
     expect(linkedFieldsForHandle("scale", "right-mid", "edge dark axis-x")).toEqual(["width"]);
     expect(linkedFieldsForHandle("scale", "far-mid", "edge dark axis-y")).toEqual(["length"]);
     expect(linkedFieldsForHandle("height", "height-top", "height-top axis-z")).toEqual(["height"]);
-    expect(linkedFieldsForHandle("height", "slope-end", "height-top slope-end")).toEqual([]);
+    // The dots have the value they set (gp33-87); a handle nobody knows has none.
+    expect(linkedFieldsForHandle("height", "slope-end", "height-top slope-end")).toEqual(["slopeEnd"]);
+    expect(linkedFieldsForHandle("height", "other", "height-top slope-end")).toEqual([]);
     expect(linkedFieldsForHandle("lift", "lift", "height-lift")).toEqual(["positionZ"]);
     expect(linkedFieldsForHandle("rotate", "rotate-right", "screen-right axis-y")).toEqual(["rotateY"]);
     expect(linkedFieldsForHandle("slide", "slide-x", "axis-x")).toEqual(["positionX"]);

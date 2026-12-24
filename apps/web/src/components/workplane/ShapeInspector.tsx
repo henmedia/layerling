@@ -11385,6 +11385,7 @@ export function ShapeInspector({
           <button
             className="property-card-header"
             type="button"
+            data-linked-card="slope"
             aria-expanded={slopeOpen}
             aria-controls={`slope-${shape.id}`}
             onClick={() => setSlopeOpen((open) => !open)}
@@ -11405,6 +11406,7 @@ export function ShapeInspector({
           <button
             className="property-card-header"
             type="button"
+            data-linked-card="narrow"
             aria-expanded={narrowOpen}
             aria-controls={`narrow-${shape.id}`}
             onClick={() => setNarrowOpen((open) => !open)}

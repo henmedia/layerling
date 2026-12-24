@@ -10,7 +10,22 @@
 import { PLAIN_SIZE_FIELDS, type FrameSizeFields } from "@/lib/frameDirections";
 
 /** The panel's fields: a size by the direction of the scene it runs in (length is along Y), the others by their ids in ShapeInspector. */
-export type LinkedFieldId = "length" | "width" | "height" | "positionX" | "positionY" | "positionZ" | "rotateX" | "rotateY" | "rotateZ";
+export type LinkedFieldId = "length" | "width" | "height" | "positionX" | "positionY" | "positionZ" | "rotateX" | "rotateY" | "rotateZ" | DotFieldId;
+
+/** The fields of the dots on a body: its slope, its narrowing, its corner radii and the rounding of its top edges. */
+type DotFieldId = "slopeEnd" | "narrowEnd" | "cornerFillet" | "cornerFillet-backLeft" | "cornerFillet-backRight" | "cornerFillet-frontRight" | "cornerFillet-frontLeft" | "topBottomFillet" | "topFillet";
+
+/** By the dot's key. The top's rounding is a row of its own once the bottom has another: only one of the two is there. */
+const DOT_FIELDS: Readonly<Record<string, readonly DotFieldId[]>> = {
+  "slope-end": ["slopeEnd"],
+  "narrow-end": ["narrowEnd"],
+  "corner-radius": ["cornerFillet"],
+  "corner-radius-0": ["cornerFillet-backLeft"],
+  "corner-radius-1": ["cornerFillet-backRight"],
+  "corner-radius-2": ["cornerFillet-frontRight"],
+  "corner-radius-3": ["cornerFillet-frontLeft"],
+  "end-radius": ["topBottomFillet", "topFillet"],
+};
 
 /** The user's axis in a handle's class (axis-x, axis-y, axis-z), if it has one. */
 function userAxisOf(className: string): "x" | "y" | "z" | null {
@@ -20,8 +35,8 @@ function userAxisOf(className: string): "x" | "y" | "z" | null {
 
 /**
  * The fields a handle changes: a corner both sizes on the plate, an edge one of them, the top the height, the lift
- * arrow the height above the plate, a turn arrow its turn, an X or Y arrow its position. The slope, narrowing and
- * corner-radius grips have no field of these. A size handle is known by its key, which names the side of the body's own
+ * arrow the height above the plate, a turn arrow its turn, an X or Y arrow its position, a dot the value it
+ * sets. A size handle is known by its key, which names the side of the body's own
  * box it stands on; its colour says the direction in the scene. `sizes` leads from the box to the fields.
  */
 export function linkedFieldsForHandle(kind: string, key: string, className: string, sizes: FrameSizeFields = PLAIN_SIZE_FIELDS): LinkedFieldId[] {
@@ -30,7 +45,7 @@ export function linkedFieldsForHandle(kind: string, key: string, className: stri
     if (className.split(/\s+/).includes("corner")) return [sizes.depth, sizes.width];
     return key === "left-mid" || key === "right-mid" ? [sizes.width] : key === "near-mid" || key === "far-mid" ? [sizes.depth] : [];
   }
-  if (kind === "height") return axis === "z" ? [sizes.height] : [];
+  if (kind === "height") return DOT_FIELDS[key] ? [...DOT_FIELDS[key]] : axis === "z" ? [sizes.height] : [];
   if (kind === "lift") return ["positionZ"];
   if (kind === "rotate") return linkedFieldsForRotateHandle(key, className);
   if (kind === "slide") return axis === "x" ? ["positionX"] : axis === "y" ? ["positionY"] : [];
@@ -58,7 +73,9 @@ export function linkedFieldsShown(): LinkedFieldId[] {
 }
 
 /** The card a field sits in: its header is framed instead while the card is folded up. */
-export function linkedCardOf(id: LinkedFieldId): "properties" | "position" | "rotation" {
+export function linkedCardOf(id: LinkedFieldId): "properties" | "position" | "rotation" | "slope" | "narrow" {
+  if (id === "slopeEnd") return "slope";
+  if (id === "narrowEnd") return "narrow";
   return id.startsWith("position") ? "position" : id.startsWith("rotate") ? "rotation" : "properties";
 }
 
