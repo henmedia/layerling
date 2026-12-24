@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { describe, expect, it } from "vitest";
+import { recolourOpenscadCutFaces } from "@/lib/openscadCutFaces";
 import { importedShapeFrom3mf, importedShapesFrom3mf } from "@/lib/threemfImport";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -75,4 +76,86 @@ describe("3MF files of OpenSCAD: the colour of cut faces (package 89)", () => {
     parts["3D/3dmodel.model"] = strToU8(strFromU8(parts["3D/3dmodel.model"]).replace(/OpenSCAD \(https[^<]*/, "Another program"));
     expect(read(zipSync(parts)).map((shape) => shape.color)).toEqual(["#ff0000", "#9dcb51"]);
   });
+
+  it("without its metadata a file counts as OpenSCAD's by the exact name of its object only", () => {
+    const named = (name: string) => {
+      const parts = unzipSync(file("openscad-cutred.3mf"));
+      const model = strFromU8(parts["3D/3dmodel.model"]).replace(/<metadata name="Application">[^<]*<\/metadata>/, "").replace(/(<object\b[^>]*\bname=")[^"]*/g, `$1${name}`);
+      expect(model).toContain(`name="${name}"`);
+      expect(model).not.toContain("Application");
+      return read(zipSync({ ...parts, "3D/3dmodel.model": strToU8(model) })).map((shape) => shape.color);
+    };
+    expect(named("OpenSCAD Model")).toEqual(["#ff0000"]);
+    expect(named("OpenSCAD Model 1")).toEqual(["#ff0000"]);
+    expect(named("OpenSCAD mount")).toEqual(["#ff0000", "#9dcb51"]);
+  });
+});
+
+/** The twelve triangles of a box, two per side in the order bottom, top, front, back, left, right; `inwards` turned round. */
+function box(min: [number, number, number], size: number, inwards = false) {
+  const at = (n: number) => [min[0] + (n & 1) * size, min[1] + ((n >> 1) & 1) * size, min[2] + ((n >> 2) & 1) * size];
+  return [[0, 2, 3], [0, 3, 1], [4, 5, 7], [4, 7, 6], [0, 1, 5], [0, 5, 4], [2, 6, 7], [2, 7, 3], [0, 4, 6], [0, 6, 2], [1, 3, 7], [1, 7, 5]]
+    .flatMap(([a, b, c]) => (inwards ? [a, c, b] : [a, b, c]).flatMap(at));
+}
+
+/** The keys after the change, one string per part when all its faces agree. Each part: its triangles, its key or one per triangle. */
+function recoloured(...parts: [number[], string | string[]][]) {
+  const positions: number[] = [];
+  const keys: string[] = [];
+  parts.forEach(([mesh, key]) => {
+    for (const value of mesh) positions.push(value);
+    for (let face = 0; face < mesh.length / 9; face += 1) keys.push(typeof key === "string" ? key : key[face]);
+  });
+  recolourOpenscadCutFaces(positions, keys.map((_, index) => index), keys, "cut");
+  let from = 0;
+  return parts.map(([mesh]) => [...new Set(keys.slice(from, (from += mesh.length / 9)))].join("+"));
+}
+/** A box's keys with the sides named in the cut colour. */
+const cutAt = (key: string, ...sides: number[]) => Array.from({ length: 12 }, (_, face) => (sides.includes(face >> 1) ? "cut" : key));
+
+describe("OpenSCAD's cut faces: which body they belong to (package 89, cross-read)", () => {
+  it("the hollow of a body that keeps the cut colour stays with it", () => {
+    expect(recoloured([box([0, 0, 0], 10), "red"], [box([20, 0, 0], 10), "cut"], [box([23, 3, 3], 4, true), "cut"])).toEqual(["red", "cut", "cut"]);
+  });
+
+  it("a hollow belongs to the body round it, not to one that stands in the hollow beside it", () => {
+    // From the first hollow every way up and outwards leads through the second, tall and wide, with the blue body in it.
+    const parts: [number[], string][] = [[box([0, 0, 0], 100), "red"], [box([10, 10, 2], 2, true), "cut"], [box([2, 2, 10], 80, true), "cut"], [box([4, 4, 12], 76), "blue"], [box([20, 20, 30], 5, true), "cut"]];
+    expect(recoloured(...parts)).toEqual(["red", "red", "red", "blue", "blue"]);
+  });
+
+  it("two bodies that touch along an edge keep their cut faces apart, whichever sides are cut", () => {
+    for (let one = 0; one < 6; one += 1) {
+      for (let other = 0; other < 6; other += 1) {
+        expect(recoloured([box([0, 0, 0], 10), cutAt("red", one)], [box([10, 10, 0], 10), cutAt("blue", other)])).toEqual(["red", "blue"]);
+        // Also where they touch with a whole side.
+        expect(recoloured([box([0, 0, 0], 10), cutAt("red", one)], [box([10, 0, 0], 10), cutAt("blue", other)])).toEqual(["red", "blue"]);
+      }
+    }
+    // One its author coloured so stays, too.
+    expect(recoloured([box([0, 0, 0], 10), cutAt("red", 1)], [box([10, 10, 0], 10), "cut"])).toEqual(["red", "cut"]);
+  });
+
+  it("a small hollow far from the origin is still a hollow", () => {
+    for (let at = 1; at < 9; at += 1) {
+      expect(recoloured([box([1e6, 1e6, 1e6], 10), "red"], [box([1e6 + at, 1e6 + at, 1e6 + at], 0.01, true), "cut"])).toEqual(["red", "red"]);
+    }
+  });
+
+  it("many hollows in a fine mesh beside another body are all found in time", () => {
+    // A box of 10,000 squares a side: 120,000 triangles round 1,000 hollows, 120 million pairs.
+    const n = 100;
+    const fine: number[] = [];
+    const whole = box([0, 0, 0], 100);
+    for (let face = 0; face < 12; face += 2) {
+      const a = whole.slice(face * 9, face * 9 + 3), b = whole.slice(face * 9 + 3, face * 9 + 6), d = whole.slice(face * 9 + 15, face * 9 + 18);
+      const at = (i: number, j: number) => a.map((value, axis) => value + ((b[axis] - value) * i + (d[axis] - value) * j) / n);
+      for (let i = 0; i < n; i += 1) for (let j = 0; j < n; j += 1) for (const [p, q] of [[i, j], [i + 1, j], [i + 1, j + 1], [i, j], [i + 1, j + 1], [i, j + 1]]) fine.push(...at(p, q));
+    }
+    const hollows = Array.from({ length: 1000 }, (_, at): [number[], string] => [box([5 + (at % 10) * 9, 5 + (Math.floor(at / 10) % 10) * 9, 5 + Math.floor(at / 100) * 9], 1, true), "cut"]);
+    const started = performance.now();
+    const keys = recoloured([box([200, 0, 0], 10), "red"], [fine, "blue"], ...hollows);
+    expect(performance.now() - started).toBeLessThan(10_000);
+    expect(new Set(keys.slice(1))).toEqual(new Set(["blue"]));
+  }, 300_000);
 });

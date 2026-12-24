@@ -617,11 +617,12 @@ function parseModelPart(bytes: Uint8Array, options: ThreeMfReadOptions): ModelPa
   };
 }
 
-/** OpenSCAD names itself in the metadata, and where those are switched off its objects "OpenSCAD Model". */
+/** OpenSCAD names itself in the metadata, and where those are switched off its objects "OpenSCAD Model" or, several, "OpenSCAD Model 1". */
 function writtenByOpenscad(doc: Document) {
-  const isIts = (text: string | null | undefined) => /^\s*openscad\b/i.test(text ?? "");
   const application = [...(doc.documentElement?.children ?? [])].find((child) => localName(child) === "metadata" && child.getAttribute("name") === "Application");
-  return application ? isIts(application.textContent) : isIts(doc.querySelector("object")?.getAttribute("name"));
+  return application
+    ? /^\s*openscad\b/i.test(application.textContent ?? "")
+    : /^OpenSCAD Model( \d+)?$/.test(doc.querySelector("object")?.getAttribute("name") ?? "");
 }
 
 /** Normalizes a ZIP entry or 3MF internal path to forward slashes without leading slashes, lowercase. */

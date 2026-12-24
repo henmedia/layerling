@@ -28,36 +28,49 @@ export function openscadCutColour(own: string | undefined) {
   return own ? CUT_COLOURS.get(own.toLowerCase()) : undefined;
 }
 
-/** Faces looked at in all for the shells round the hollows of one object (about a second); past that a hollow takes the object's first colour. */
-const MAX_LOOKED_AT = 50_000_000;
+/** Hollows compared with faces in all for one object, about a second; past that its hollows take its first colour. */
+const MAX_COMPARED = 100_000_000;
 
-/** Any direction that no face or edge of a drawn model is likely to run along. */
-const OUTWARDS = [0.8017837257372732, 0.3581, 0.4783] as const;
-
-/** How far along `OUTWARDS` from `from` the triangle at `offset` is met, or Infinity. */
-function hitDistance(positions: ArrayLike<number>, offset: number, from: readonly [number, number, number]) {
-  const [dx, dy, dz] = OUTWARDS;
-  const ax = positions[offset], ay = positions[offset + 1], az = positions[offset + 2];
-  const e1x = positions[offset + 3] - ax, e1y = positions[offset + 4] - ay, e1z = positions[offset + 5] - az;
-  const e2x = positions[offset + 6] - ax, e2y = positions[offset + 7] - ay, e2z = positions[offset + 8] - az;
-  const px = dy * e2z - dz * e2y, py = dz * e2x - dx * e2z, pz = dx * e2y - dy * e2x;
-  const det = e1x * px + e1y * py + e1z * pz;
-  if (det === 0) return Infinity;
-  const tx = from[0] - ax, ty = from[1] - ay, tz = from[2] - az;
-  const u = (tx * px + ty * py + tz * pz) / det;
-  if (u < 0 || u > 1) return Infinity;
-  const qx = ty * e1z - tz * e1y, qy = tz * e1x - tx * e1z, qz = tx * e1y - ty * e1x;
-  const v = (dx * qx + dy * qy + dz * qz) / det;
-  if (v < 0 || u + v > 1) return Infinity;
-  const distance = (e2x * qx + e2y * qy + e2z * qz) / det;
-  return distance > 0 ? distance : Infinity;
+/**
+ * By side of a triangle (three per face, `own` holds the corners) the face it joins, or -1. Where bodies touch, more than
+ * two faces meet at an edge: there it is the one across the material, the first met on the way round through the inside.
+ */
+function facesAcross(own: Float64Array) {
+  const { ids, count } = weldFlatOnGrid(own, 1e-6);
+  const next = (side: number) => (side % 3 === 2 ? side - 2 : side + 1);
+  // The sides at each edge, as a list linked through the sides: `last` names the one met last, `before` the one before it.
+  const last = new Map<number, number>();
+  const before = new Int32Array(ids.length).fill(-1);
+  const edges = Float64Array.from(ids, (from, side) => Math.min(from, ids[next(side)]) * count + Math.max(from, ids[next(side)]));
+  edges.forEach((edge, side) => {
+    before[side] = last.get(edge) ?? -1;
+    last.set(edge, side);
+  });
+  /** How far face `other` is turned from face `side` about the edge they share, through the material behind `side`. */
+  const turn = (side: number, other: number) => {
+    const [from, to, tip, far] = [side, next(side), next(next(side)), next(next(other))].map((corner) => own.subarray(corner * 3, corner * 3 + 3));
+    const [ex, ey, ez, ax, ay, az, bx, by, bz] = [to, tip, far].flatMap((corner) => [corner[0] - from[0], corner[1] - from[1], corner[2] - from[2]]);
+    const [nx, ny, nz] = [ey * az - ez * ay, ez * ax - ex * az, ex * ay - ey * ax];
+    const [mx, my, mz] = [ey * bz - ez * by, ez * bx - ex * bz, ex * by - ey * bx];
+    const angle = Math.atan2(-(nx * bx + ny * by + nz * bz) * Math.hypot(ex, ey, ez), nx * mx + ny * my + nz * mz);
+    // A face lying on this one is that of the body on the other side: all the way round.
+    return angle > 1e-6 ? angle : angle + 2 * Math.PI;
+  };
+  return Int32Array.from(edges, (edge, side) => {
+    let best = -1;
+    for (let other = last.get(edge)!; other >= 0; other = before[other]) {
+      if (other === side || ids[other] !== ids[next(side)]) continue;
+      if (best < 0 || turn(side, other) < turn(side, best)) best = other;
+    }
+    return best < 0 ? -1 : Math.floor(best / 3);
+  });
 }
 
 /**
  * The colour keys of one object's triangles (`triangles`, their numbers in `positions`) with those of the cut faces
- * replaced, in place: a cut face takes the key of the nearest faces it hangs together with, a hollow inside that touches
- * no other face that of the shell around it. A body of its own in just that colour, closed and turned outwards, was
- * coloured so by its author and stays.
+ * replaced, in place: a cut face takes the key of the nearest faces it hangs together with, a hollow that touches no
+ * other face that of the body closest round it. A body of its own in just that colour, closed and turned outwards, was
+ * coloured so by its author and stays, with its hollows.
  */
 export function recolourOpenscadCutFaces(positions: ArrayLike<number>, triangles: readonly number[], keys: string[], cutKey: string) {
   if (!triangles.some((triangle) => keys[triangle] === cutKey) || triangles.every((triangle) => keys[triangle] === cutKey)) return;
@@ -65,72 +78,82 @@ export function recolourOpenscadCutFaces(positions: ArrayLike<number>, triangles
   triangles.forEach((triangle, index) => {
     for (let at = 0; at < 9; at += 1) own[index * 9 + at] = positions[triangle * 9 + at];
   });
-  const { ids, count } = weldFlatOnGrid(own, 1e-6);
-  // The triangles at each edge, as a list linked through the sides: `last` names the side met last, `before` the one before it.
-  const last = new Map<number, number>();
-  const before = new Int32Array(triangles.length * 3).fill(-1);
-  const edgeOf = (side: number) => {
-    const from = ids[side];
-    const to = ids[side % 3 === 2 ? side - 2 : side + 1];
-    return Math.min(from, to) * count + Math.max(from, to);
-  };
-  for (let side = 0; side < before.length; side += 1) {
-    const edge = edgeOf(side);
-    before[side] = last.get(edge) ?? -1;
-    last.set(edge, side);
-  }
-  const open = triangles.map((triangle) => keys[triangle] === cutKey);
-  /** The cut faces that hang together with `queue`, one ring after the other; `reached` is told each with the face it was reached from. */
-  const spread = (queue: number[], reached: (face: number, from: number) => void) => {
-    for (let next = 0; next < queue.length; next += 1) {
-      for (let corner = 0; corner < 3; corner += 1) {
-        for (let side = last.get(edgeOf(queue[next] * 3 + corner)) ?? -1; side >= 0; side = before[side]) {
-          const face = Math.floor(side / 3);
-          if (!open[face]) continue;
-          open[face] = false;
-          reached(face, queue[next]);
-          queue.push(face);
-        }
+  const across = facesAcross(own);
+  /** The faces of `queue` with all that hang together with them and are not `done`, one ring after the other. */
+  const spread = (queue: number[], done: Uint8Array, reached?: (face: number, from: number) => void) => {
+    for (const face of queue) done[face] = 1;
+    for (let at = 0; at < queue.length; at += 1) {
+      for (let side = queue[at] * 3; side < queue[at] * 3 + 3; side += 1) {
+        const face = across[side];
+        if (face < 0 || done[face]) continue;
+        done[face] = 1;
+        reached?.(face, queue[at]);
+        queue.push(face);
       }
     }
     return queue;
   };
-  const coloured = spread(triangles.map((_, index) => index).filter((index) => !open[index]), (face, from) => { keys[triangles[face]] = keys[triangles[from]]; });
-  // What is left touches no face of another colour. Mostly the object has one other colour, and nothing is to be found out.
+  const coloured = triangles.map((_, face) => face).filter((face) => keys[triangles[face]] !== cutKey);
   const first = keys[triangles[coloured[0]]];
-  const several = coloured.some((face) => keys[triangles[face]] !== first);
-  let looked = 0;
+  spread(coloured, new Uint8Array(triangles.length), (face, from) => { keys[triangles[face]] = keys[triangles[from]]; });
+
+  // Cut faces left now touch no face of another colour: bodies of their own (turned outwards) or hollows (inwards).
+  const bodies: number[][] = [];
+  const hollows: { shell: number[]; x: number; y: number; z: number; distance: number; key: string }[] = [];
+  const done = new Uint8Array(triangles.length);
+  // Everything is looked at along one slanted line, any that no face or edge of a drawn model is likely to run along: x and y are where it meets the ground.
+  const slanted = (corner: number) => [own[corner] - 0.3581 * own[corner + 2], own[corner + 1] - 0.4783 * own[corner + 2], own[corner + 2]];
   for (let start = 0; start < triangles.length; start += 1) {
-    if (!open[start]) continue;
-    open[start] = false;
-    const shell = spread([start], () => {});
+    if (done[start]) continue;
+    const shell = spread([start], done);
     let volume = 0;
-    let far = -Infinity;
-    let from: [number, number, number] = [0, 0, 0];
+    // From a corner of the shell itself: far from the origin a small one would be lost in the rounding.
+    const [ox, oy, oz] = own.subarray(start * 9, start * 9 + 3);
     for (const face of shell) {
       const at = face * 9;
-      volume += own[at] * (own[at + 4] * own[at + 8] - own[at + 5] * own[at + 7])
-        - own[at + 1] * (own[at + 3] * own[at + 8] - own[at + 5] * own[at + 6])
-        + own[at + 2] * (own[at + 3] * own[at + 7] - own[at + 4] * own[at + 6]);
-      for (let corner = at; corner < at + 9; corner += 3) {
-        const along = own[corner] * OUTWARDS[0] + own[corner + 1] * OUTWARDS[1] + own[corner + 2] * OUTWARDS[2];
-        if (along > far) {
-          far = along;
-          from = [own[corner], own[corner + 1], own[corner + 2]];
+      const ax = own[at] - ox, ay = own[at + 1] - oy, az = own[at + 2] - oz;
+      const bx = own[at + 3] - ox, by = own[at + 4] - oy, bz = own[at + 5] - oz;
+      const cx = own[at + 6] - ox, cy = own[at + 7] - oy, cz = own[at + 8] - oz;
+      volume += ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx);
+    }
+    if (volume > 0) bodies.push(shell);
+    else if (keys[triangles[start]] === cutKey) {
+      const corners = [0, 3, 6].map((corner) => slanted(start * 9 + corner));
+      const [x, y, z] = [0, 1, 2].map((axis) => (corners[0][axis] + corners[1][axis] + corners[2][axis]) / 3);
+      hollows.push({ shell, x, y, z, distance: Infinity, key: first });
+    }
+  }
+  // Mostly there is one colour, and nothing to find out.
+  if (hollows.length && bodies.some((shell) => shell.some((face) => keys[triangles[face]] !== first))) {
+    hollows.sort((a, b) => a.x - b.x);
+    let compared = 0;
+    for (const shell of bodies) {
+      // Round a hollow is what the line up from it leaves once more than it enters; closest is what it leaves first.
+      const met = new Map<(typeof hollows)[number], { times: number; distance: number; key: string }>();
+      for (const face of shell) {
+        const [[ax, ay, az], [bx, by, bz], [cx, cy, cz]] = [slanted(face * 9), slanted(face * 9 + 3), slanted(face * 9 + 6)];
+        const [left, right] = [Math.min(ax, bx, cx), Math.max(ax, bx, cx)];
+        let low = 0;
+        for (let high = hollows.length; low < high;) {
+          const middle = (low + high) >> 1;
+          if (hollows[middle].x < left) low = middle + 1; else high = middle;
+        }
+        for (; low < hollows.length && hollows[low].x <= right; low += 1) {
+          if ((compared += 1) > MAX_COMPARED) break;
+          const { x, y, z } = hollows[low];
+          const a = (bx - x) * (cy - y) - (by - y) * (cx - x), b = (cx - x) * (ay - y) - (cy - y) * (ax - x), c = (ax - x) * (by - y) - (ay - y) * (bx - x);
+          if (!((a >= 0 && b >= 0 && c >= 0) || (a <= 0 && b <= 0 && c <= 0)) || a + b + c === 0) continue;
+          const distance = (a * az + b * bz + c * cz) / (a + b + c) - z;
+          if (distance <= 0) continue;
+          const so = met.get(hollows[low]) ?? { times: 0, distance: Infinity, key: first };
+          met.set(hollows[low], { times: so.times + 1, ...(distance < so.distance ? { distance, key: keys[triangles[face]] } : { distance: so.distance, key: so.key }) });
         }
       }
+      met.forEach(({ times, distance, key }, hollow) => {
+        if (times % 2 && distance < hollow.distance) Object.assign(hollow, { distance, key });
+      });
     }
-    if (volume >= 0) continue;
-    let nearest = Infinity;
-    let key = first;
-    looked += coloured.length;
-    if (several && looked <= MAX_LOOKED_AT) for (const face of coloured) {
-      const distance = hitDistance(own, face * 9, from);
-      if (distance < nearest) {
-        nearest = distance;
-        key = keys[triangles[face]];
-      }
-    }
-    for (const face of shell) keys[triangles[face]] = key;
+    if (compared > MAX_COMPARED) for (const hollow of hollows) hollow.key = first;
   }
+  for (const { shell, key } of hollows) for (const face of shell) keys[triangles[face]] = key;
 }
