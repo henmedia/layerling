@@ -89,7 +89,9 @@ function FavoriteSlots({ items, vertical }: { items: FavoriteItem[]; vertical: b
   };
   const onTouchDown = (event: ReactPointerEvent<HTMLDivElement>, id: string) => {
     if (event.pointerType !== "touch") return;
-    // Another finger's favourite is let go, with its timer: left running, it lifted that one with nobody to put it down.
+    // One being moved by another finger goes on; one only held is let go, with its timer: left running, it lifted that
+    // one with nobody to put it down.
+    if (dragHeldByAnotherPointer(touchRef.current, event.pointerId)) return;
     if (touchRef.current) endTouch();
     // A move moves the slot in the page, and then the browser often sends no click at all: a new touch starts clean.
     swallowClickRef.current = false;
@@ -150,7 +152,7 @@ function FavoriteSlots({ items, vertical }: { items: FavoriteItem[]; vertical: b
           }}
           onPointerMove={onTouchMove}
           onPointerUp={onTouchUp}
-          onPointerCancel={endTouch}
+          onPointerCancel={(event) => { if (touchRef.current?.pointerId === event.pointerId) endTouch(); }}
           onClickCapture={(event) => {
             // The tap that ends a move on a touch screen is not a click on the button.
             if (!swallowClickRef.current) return;

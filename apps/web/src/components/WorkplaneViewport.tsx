@@ -7110,6 +7110,7 @@ export function WorkplaneViewport({
   }, []);
 
   const pivotDragCleanupRef = useRef<(() => void) | null>(null);
+  const pivotDragPointerRef = useRef<{ pointerId: number } | null>(null);
   useEffect(() => () => {
     pivotDragCleanupRef.current?.();
   }, []);
@@ -7122,7 +7123,9 @@ export function WorkplaneViewport({
     if (!state || !start) return;
     event.preventDefault();
     event.stopPropagation();
+    if (pivotDragCleanupRef.current && dragHeldByAnotherPointer(pivotDragPointerRef.current, event.pointerId)) return;
     pivotDragCleanupRef.current?.();
+    pivotDragPointerRef.current = { pointerId: event.pointerId };
     const marker = event.currentTarget;
     const view = marker.ownerDocument.defaultView ?? window;
     const expectedButtonBit = dragButtonBit(event);

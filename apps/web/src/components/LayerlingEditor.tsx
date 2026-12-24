@@ -5115,7 +5115,8 @@ export function LayerlingEditor({
         // The panel's body was replaced in the worker by another tool's prepare: nothing was computed, and nothing is said.
         if (message.staleSession) {
           cadPreviewQueueRef.current.settle(message.requestId);
-          setEdgeModifier((current) => current?.busy ? { ...current, busy: false } : current);
+          // An older preview still shown is not the one of this size: nothing to apply until a change asks again.
+          setEdgeModifier((current) => current?.busy ? { ...current, busy: false, preview: null } : current);
           return;
         }
         if (message.resetSession) {

@@ -7,13 +7,14 @@ import * as THREE from "three";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SketchNotes } from "@/components/SketchNotes";
 import { SketchScrollbars } from "@/components/SketchScrollbars";
+import { CameraBarHandle } from "@/components/workplane/CameraBarHandle";
 import { FavoritesRibbonGroup, TOUCH_HOLD_MS } from "@/components/workplane/FavoritesBar";
 import { ObjectListPanel } from "@/components/workplane/ObjectListPanel";
 import { RangeProperty } from "@/components/workplane/ShapeInspector";
 import { ShellWallsPlan } from "@/components/workplane/ShellWallsPlan";
 import { ViewScrollbars } from "@/components/workplane/ViewScrollbars";
 import type { ThreeState } from "@/components/workplane/ViewportOverlays";
-import { forgetFavoriteToolsCache, readFavoriteTools, setFavoritesFloating } from "@/lib/favoriteTools";
+import { forgetFavoriteToolsCache, readFavoriteTools, setFavoriteTool, setFavoritesFloating } from "@/lib/favoriteTools";
 import { capturePointer, dragHeldByAnotherPointer } from "@/lib/pointerCapture";
 import { useMovablePanel } from "@/lib/useMovablePanel";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
@@ -116,6 +117,26 @@ describe("a value in the properties panel", () => {
     pointer(window, "pointerup", 1);
     expect(interactions).toEqual([true, false]);
   });
+
+  it("held by its slider stays held when a second finger taps the same slider", () => {
+    const { interactions, slider } = mount();
+    // The browser captures a finger for what it landed on by itself.
+    held.set(1, slider);
+    pointer(slider, "pointerdown", 1);
+    held.set(2, slider);
+    pointer(slider, "pointerdown", 2);
+    pointer(slider, "pointerup", 2);
+    expect(interactions).toEqual([true]);
+    pointer(slider, "pointerup", 1);
+    expect(interactions).toEqual([true, false]);
+    // Lost without an end, the slider is anybody's again.
+    held.set(3, slider);
+    pointer(slider, "pointerdown", 3);
+    held.delete(3);
+    pointer(slider, "pointerdown", 4);
+    pointer(slider, "pointerup", 4);
+    expect(interactions.at(-1)).toBe(false);
+  });
 });
 
 describe("the dividers of Hollow drawn from above", () => {
@@ -161,6 +182,29 @@ describe("a panel dragged by its title", () => {
     pointer(title, "pointerup", 1, 310, 160);
     expect(held.size).toBe(0);
     expect(JSON.parse(window.localStorage.getItem("gp34-67.panel")!)).toMatchObject({ left: 300, top: 150 });
+  });
+});
+
+describe("the handle of a bar", () => {
+  it("dragged by one finger does not fold the bar because a second one came down where it ends", () => {
+    const toggled = vi.fn();
+    function Bar() {
+      const move = useMovablePanel<HTMLDivElement>("gp34-67.bar", { area: (panel) => panel.closest<HTMLElement>(".layerling-editor"), handleIgnores: "input" });
+      return createElement("div", { ref: move.panelRef, style: move.style }, createElement(CameraBarHandle, { move, collapsed: false, onToggle: toggled, name: "Bar", showLabel: "show", hideLabel: "hide" }));
+    }
+    show(createElement(Bar));
+    const handle = host.querySelector(".camera-controls-handle")!;
+    pointer(handle, "pointerdown", 1, 10, 10);
+    pointer(handle, "pointermove", 1, 100, 10);
+    pointer(handle, "pointerdown", 2, 101, 10);
+    pointer(handle, "pointerup", 2, 101, 10);
+    pointer(handle, "pointerup", 1, 100, 10);
+    act(() => { handle.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1, clientX: 100, clientY: 10 })); });
+    expect(toggled).not.toHaveBeenCalled();
+    pointer(handle, "pointerdown", 1, 100, 10);
+    pointer(handle, "pointerup", 1, 100, 10);
+    act(() => { handle.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1, clientX: 100, clientY: 10 })); });
+    expect(toggled).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -260,12 +304,12 @@ describe("a row of the object list", () => {
 });
 
 describe("the favourites in the ribbon", () => {
-  const mount = () => {
+  const mount = (ids = ["one", "two"]) => {
     const stage = document.createElement("div");
     stage.className = "workplane-stage";
     host.before(stage);
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({ left: 0, top: 100, width: 800, height: 600, right: 800, bottom: 700, x: 0, y: 100, toJSON: () => ({}) } as DOMRect);
-    show(createElement(FavoritesRibbonGroup, { items: ["one", "two"].map((id) => ({ id, label: id, node: createElement("button", null, id) })), foldBox: null, sectionProps: {} }));
+    show(createElement(FavoritesRibbonGroup, { items: ids.map((id) => ({ id, label: id, node: createElement("button", null, id) })), foldBox: null, sectionProps: {} }));
     return stage;
   };
 
@@ -280,6 +324,35 @@ describe("the favourites in the ribbon", () => {
     pointer(title, "pointerup", 1, 300, 300);
     expect(readFavoriteTools().floating).toBe(true);
     setFavoritesFloating(false);
+    stage.remove();
+  });
+
+  it("one moved by the first finger is put down where that finger lets go, whatever a second one touches", () => {
+    vi.useFakeTimers();
+    forgetFavoriteToolsCache();
+    for (const id of readFavoriteTools().ids) setFavoriteTool(id, false);
+    for (const id of ["one", "two", "three"]) setFavoriteTool(id, true);
+    expect(readFavoriteTools().ids).toEqual(["one", "two", "three"]);
+    const stage = mount(["one", "two", "three"]);
+    const [one, two, three] = Array.from(host.querySelectorAll<HTMLElement>(".favorite-slot"));
+    const touch = (target: Element, type: string, pointerId: number, clientX: number) => {
+      const event = new MouseEvent(type, { bubbles: true, button: 0, clientX });
+      Object.defineProperty(event, "pointerId", { value: pointerId });
+      Object.defineProperty(event, "pointerType", { value: "touch" });
+      act(() => { target.dispatchEvent(event); });
+    };
+    document.elementFromPoint = () => three;
+    try {
+      touch(one, "pointerdown", 1, 10);
+      act(() => { vi.advanceTimersByTime(TOUCH_HOLD_MS + 1); });
+      touch(one, "pointermove", 1, 700);
+      touch(two, "pointerdown", 2, 40);
+      touch(two, "pointercancel", 2, 40);
+      touch(one, "pointerup", 1, 700);
+    } finally {
+      delete (document as Partial<Document>).elementFromPoint;
+    }
+    expect(readFavoriteTools().ids).toEqual(["two", "three", "one"]);
     stage.remove();
   });
 
@@ -308,7 +381,7 @@ describe("the favourites in the ribbon", () => {
  */
 describe("every place that begins a drag", () => {
   it.each([
-    ["components/WorkplaneViewport.tsx", ["rulerDuplicateDragRef", "noteDragRef", "cornerRulerDragRef", "cornerRulerArmDragRef", "tapePointDragRef"]],
+    ["components/WorkplaneViewport.tsx", ["rulerDuplicateDragRef", "noteDragRef", "cornerRulerDragRef", "cornerRulerArmDragRef", "tapePointDragRef", "pivotDragPointerRef"]],
     ["components/workplane/ViewportOverlays.tsx", ["pointCardDrag"]],
     ["components/workplane/ShapeMenuPanel.tsx", ["dragRef"]],
     ["components/workplane/FavoritesBar.tsx", ["resizeRef"]],

@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, GripHorizontal } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import { t } from "@/lib/i18n";
+import { dragHeldByAnotherPointer } from "@/lib/pointerCapture";
 import type { MovablePanelOptions, useMovablePanel } from "@/lib/useMovablePanel";
 
 /**
@@ -114,7 +115,7 @@ export function CameraBarHandle({ move, collapsed, onToggle, name, showLabel, hi
   /** The name is shown; a bar opened by hovering has its arrow as if folded, but no name. */
   showName?: boolean;
 }) {
-  const pressRef = useRef<{ x: number; y: number } | null>(null);
+  const pressRef = useRef<{ pointerId: number; x: number; y: number } | null>(null);
   return (
     <div
       className="camera-controls-handle"
@@ -122,10 +123,10 @@ export function CameraBarHandle({ move, collapsed, onToggle, name, showLabel, hi
       title={`${name}: ${collapsed ? t("camera.showShort") : t("camera.hideShort")} - ${t("camera.moveHint")}`}
       {...move.handleProps}
       onPointerDownCapture={(event) => {
-        if (event.button !== 0) return;
-        pressRef.current = { x: event.clientX, y: event.clientY };
+        if (event.button !== 0 || dragHeldByAnotherPointer(pressRef.current, event.pointerId)) return;
+        pressRef.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
       }}
-      onPointerCancelCapture={() => { pressRef.current = null; }}
+      onPointerCancelCapture={(event) => { if (pressRef.current?.pointerId === event.pointerId) pressRef.current = null; }}
       onClick={(event) => {
         const press = pressRef.current;
         pressRef.current = null;

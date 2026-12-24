@@ -16306,6 +16306,7 @@ export function RangeProperty({
   // Firefox sends one last value after the pointer is up, so a drag ends a moment later than the pointer does.
   const sliderReleaseTimerRef = useRef<number | undefined>(undefined);
   const sliderReleaseListenerRef = useRef<(() => void) | null>(null);
+  const sliderPointerRef = useRef<number | null>(null);
   const wheelFollowCleanupRef = useRef<(() => void) | null>(null);
   const endSliderDrag = () => {
     window.clearTimeout(sliderReleaseTimerRef.current);
@@ -16653,8 +16654,12 @@ export function RangeProperty({
           onBlur={() => holdInteraction(false, "slider")}
           onPointerDown={(event) => {
             const pointerId = event.pointerId;
+            // A second finger on the slider the first one still drags: the first one's end is the drag's end.
+            const pressed = sliderPointerRef.current;
+            if (pressed !== null && pressed !== pointerId && event.currentTarget.hasPointerCapture?.(pressed)) return;
             window.clearTimeout(sliderReleaseTimerRef.current);
             sliderReleaseListenerRef.current?.();
+            sliderPointerRef.current = pointerId;
             draggingSliderRef.current = true;
             sliderFromRef.current = controlValue;
             holdInteraction(true, "slider");
@@ -16662,7 +16667,9 @@ export function RangeProperty({
             const remove = () => {
               window.removeEventListener("pointerup", letGo, true);
               window.removeEventListener("pointercancel", letGo, true);
-              if (sliderReleaseListenerRef.current === remove) sliderReleaseListenerRef.current = null;
+              if (sliderReleaseListenerRef.current !== remove) return;
+              sliderReleaseListenerRef.current = null;
+              sliderPointerRef.current = null;
             };
             // Another finger lifted elsewhere is none of the slider's business.
             const letGo = (released: PointerEvent) => {

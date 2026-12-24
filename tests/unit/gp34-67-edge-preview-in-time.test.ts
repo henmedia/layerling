@@ -75,6 +75,9 @@ describe("the edge tool's preview", () => {
     const editor = readFileSync(resolve(process.cwd(), "apps/web/src/components/LayerlingEditor.tsx"), "utf8");
     expect(editor).toContain("...cadPreviewSettings(edgeModifier),");
     expect(editor).toContain("busy: !cadPreviewStillWanted(asked, current),");
+    // Refused because another tool took the worker: an older preview still shown does not become the new size's.
+    const refused = editor.slice(editor.indexOf("if (message.staleSession) {"));
+    expect(refused.slice(0, refused.indexOf("return;"))).toContain("busy: false, preview: null");
     expect(editor).not.toMatch(/preview,\s+componentPreviews,\s+busy: false,/);
   });
 });
