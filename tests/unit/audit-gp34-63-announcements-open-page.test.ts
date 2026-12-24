@@ -92,3 +92,26 @@ it("keeps what another tab has hidden", async () => {
   await act(async () => second.latest.close());
   expect((await tab()).latest.shown).toBeNull();
 });
+
+it("opened again from the footer, only that one comes back, not the next one hidden before", async () => {
+  list = [entry("greeting", "22", "30"), entry("break", "23", "25")];
+  const page = await tab();
+  await act(async () => page.latest.close());
+  await act(async () => page.latest.close());
+  await act(async () => page.latest.reopen());
+  expect([page.latest.shown?.id, page.latest.reopened]).toEqual(["break", true]);
+  await pass(13);
+  expect([page.latest.shown, page.latest.reopened, page.latest.closedButActive]).toEqual([null, false, true]);
+});
+
+it("runs no timer while the address holds the time still", async () => {
+  list = [entry("christmas", "22", "28")];
+  window.history.replaceState(null, "", "/?announcementAt=2026-12-27T23:59:59.500%2B01:00");
+  try {
+    await tab();
+    await pass(0.01);
+    expect(vi.getTimerCount()).toBe(0);
+  } finally {
+    window.history.replaceState(null, "", "/");
+  }
+});

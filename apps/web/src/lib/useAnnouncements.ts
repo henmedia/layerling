@@ -51,7 +51,8 @@ function rememberClosed(ids: string[]) {
 export function useAnnouncements() {
   const [list, setList] = useState<Announcement[]>([]);
   const [closed, setClosed] = useState<string[]>([]);
-  const [reopened, setReopened] = useState(false);
+  // Which one was opened again from the footer: another that comes up meanwhile was not.
+  const [reopenedId, setReopenedId] = useState<string | null>(null);
   const [now, setNow] = useState<number | null>(null);
 
   useEffect(() => {
@@ -104,11 +105,13 @@ export function useAnnouncements() {
     const standing = (at: number) => activeAnnouncements(list, at).map((entry) => `${entry.id} ${isDismissibleAt(entry, at)}`).join("\n");
     const moments = list.flatMap((entry) => [entry.from, entry.until, entry.dismissibleFrom ?? ""]).map((moment) => Date.parse(moment));
     const look = () => {
-      const at = announcementClock(window.location.search, Date.now());
+      const real = Date.now();
+      const at = announcementClock(window.location.search, real);
       setNow((seen) => (seen !== null && standing(seen) === standing(at) ? seen : at));
       clearTimeout(timer);
       const next = Math.min(...moments.filter((moment) => moment > at));
-      if (next - at <= LOOK_AHEAD_MS) timer = setTimeout(look, Math.max(1000, Math.min(next - at, LOOK_AGAIN_MS)));
+      // A time in the address (?announcementAt=) stands still: nothing comes nearer.
+      if (at === real && next - at <= LOOK_AHEAD_MS) timer = setTimeout(look, Math.max(1000, Math.min(next - at, LOOK_AGAIN_MS)));
     };
     look();
     document.addEventListener("visibilitychange", look);
@@ -123,10 +126,11 @@ export function useAnnouncements() {
   const current = running.find((entry) => !(isDismissibleAt(entry, now ?? 0) && closed.includes(entry.id))) ?? running[0] ?? null;
   const dismissible = current !== null && now !== null && isDismissibleAt(current, now);
   const isClosed = current && dismissible ? closed.includes(current.id) : false;
+  const reopened = current !== null && reopenedId === current.id;
 
   const close = useCallback(() => {
     if (!current || !dismissible) return;
-    setReopened(false);
+    setReopenedId(null);
     if (closed.includes(current.id)) return;
     // With what another tab has hidden since this page was opened.
     const next = [...new Set([...readClosed(), ...closed, current.id])];
@@ -134,7 +138,8 @@ export function useAnnouncements() {
     rememberClosed(next);
   }, [closed, current, dismissible]);
 
-  const reopen = useCallback(() => setReopened(true), []);
+  const currentId = current?.id ?? null;
+  const reopen = useCallback(() => setReopenedId(currentId), [currentId]);
 
   return {
     /** The announcement to show now, or null. */
