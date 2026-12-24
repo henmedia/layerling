@@ -1,5 +1,6 @@
 import { pointInPolygon } from "@/lib/sketchContainment";
 import { cadSketchRegions, ringsInCorners, ringsTheWrongWay, sampledPath } from "@/lib/sketchCadProfile";
+import { regionsWithHolesInCorners } from "@/lib/sketchCornerHoles";
 import type { WorkplaneShape } from "@/types/layerling";
 
 type Point = { x: number; z: number };
@@ -34,6 +35,34 @@ function pointsWithin(outline: readonly Point[], others: ReadonlyArray<readonly 
   return found.filter((point) => point.room >= most / 2);
 }
 
+/** The regions a sketch body is extruded from; none for one built another way. */
+function extrudedRegions({ sketchProfile: profile, sketchOperation }: WorkplaneShape) {
+  // A line, an outline set in and the others are built from outlines of their own.
+  if (!profile || profile.stroke || profile.inset || profile.silhouette || profile.keyring || profile.flush || profile.back) return [];
+  return sketchOperation && sketchOperation !== "extrude" ? [] : cadSketchRegions(profile);
+}
+
+/**
+ * The order a sketch with a hole in a corner of its outline goes to the kernel in, both ways it may be built; null for
+ * a sketch without one. The kernel numbers the edges in this order.
+ */
+function cornerHoleOrder(shape: WorkplaneShape): string | null {
+  const regions = extrudedRegions(shape);
+  const inCorners = regionsWithHolesInCorners(regions);
+  if (!inCorners && regions.every((region) => ringsInCorners(region.outer.steps) === null)) return null;
+  const order = (from: typeof regions) => from.map(({ outer, holes }) => [outer, ...holes].map(({ steps }) => steps.map(({ segment, from: first }) => [segment.id, segment.startId === first.id])));
+  return JSON.stringify([regions.some((region) => ringsTheWrongWay(region).length > 0), order(regions), inCorners && order(inCorners)]);
+}
+
+/**
+ * Whether the edges of a body built again from its sketch may have other numbers than those of the body before, though
+ * they are as many: a hole in a corner of the outline that was filled and is cut now, or one whose points were dragged
+ * so that it is walked the other way round or after another hole. Never for a sketch without such a hole.
+ */
+export function sketchEdgesRenumbered(before: WorkplaneShape, now: WorkplaneShape): boolean {
+  return sketchHoleFilled(before) || cornerHoleOrder(before) !== cornerHoleOrder(now);
+}
+
 /**
  * Whether this extruded sketch body has a hole filled that shares a corner with its outline, as versions up to 1.212.0
  * built it where the drawing ran the same way round both. Built again from its sketch the hole is cut: as many edges,
@@ -41,11 +70,7 @@ function pointsWithin(outline: readonly Point[], others: ReadonlyArray<readonly 
  * of the body's mesh; a body without one is taken for such a one, as its edges are then found by their places.
  */
 export function sketchHoleFilled(shape: WorkplaneShape): boolean {
-  const profile = shape.sketchProfile;
-  // A line, an outline set in and the others are built from outlines of their own.
-  if (!profile || profile.stroke || profile.inset || profile.silhouette || profile.keyring || profile.flush || profile.back) return false;
-  if (shape.sketchOperation && shape.sketchOperation !== "extrude") return false;
-  const regions = cadSketchRegions(profile);
+  const regions = extrudedRegions(shape);
   const wrong = regions.map(ringsTheWrongWay);
   if (wrong.every((rings) => rings.length === 0)) return false;
   const positions = shape.importedMesh?.positions;

@@ -284,7 +284,7 @@ import { searchCustomShapes } from "@/lib/customShapeSearch";
 import { addLineIntersectionPoints, onlyMovesPoints, splitSketchSegment } from "@/lib/sketchPointRefinement";
 import { addedPrimitiveSelection } from "@/lib/sketchPrimitiveSelection";
 import { sketchFinishProblems } from "@/lib/sketchCadProfile";
-import { sketchHoleFilled } from "@/lib/sketchHoleFilled";
+import { sketchEdgesRenumbered } from "@/lib/sketchHoleFilled";
 import { joinOpenEnds, openEndPoints } from "@/lib/sketchPointJoin";
 import { mirrorSketchSelection, SKETCH_MIRROR_HORIZONTAL, SKETCH_MIRROR_VERTICAL, sketchMirrorAxisThroughSegment } from "@/lib/sketchMirror";
 import { relateSketchLine, type SketchLineRelation } from "@/lib/sketchLineRelation";
@@ -12302,7 +12302,7 @@ export function LayerlingEditor({
   // `sameEdges`: the body was built anew from a changed sketch. Only when it has as many edges as the old one had is
   // it the same body moved and stretched; with a corner more or less, an edge found "where the old one lay" may be
   // another one, and a rim would come out rounded on some of its sides only.
-  // `renumbered`: as many edges, but not in their old order (sketchHoleFilled): found by where they lie alone.
+  // `renumbered`: as many edges, but not in their old order (sketchEdgesRenumbered): found by where they lie alone.
   const relaidEdgeTreatment = useCallback(async (shape: WorkplaneShape, entry: NonNullable<WorkplaneShape["edgeTreatmentHistory"]>[number], along = false, sameEdges = false, poseTarget?: WorkplaneShape, renumbered = false) => {
     const { feature } = entry;
     // The edges are found again by where they lie, not by their numbers, which a stretched body changes.
@@ -15416,7 +15416,7 @@ export function LayerlingEditor({
     let rebuilt = built;
     let laid = 0;
     // The first treatment was laid on the body as its sketch was built.
-    const renumbered = sketchHoleFilled(entries[0].before);
+    const renumbered = sketchEdgesRenumbered(entries[0].before, built);
     for (const entry of entries) {
       try {
         rebuilt = await relaidEdgeTreatment(rebuilt, entry, true, true, undefined, renumbered);

@@ -9,7 +9,7 @@ import { shapeFromCadMesh } from "@/lib/editorSketchCad";
 import { matchingEdgeIds, sameNumberedEdgeIds } from "@/lib/edgeMatching";
 import { cadSketchRegions } from "@/lib/sketchCadProfile";
 import { pathWire } from "@/lib/sketchCadWire";
-import { sketchHoleFilled } from "@/lib/sketchHoleFilled";
+import { sketchEdgesRenumbered, sketchHoleFilled } from "@/lib/sketchHoleFilled";
 import type { SketchPoint, SketchProfile, WorkplaneShape } from "@/types/layerling";
 
 /*
@@ -94,7 +94,7 @@ const pick = (edges: CadModifierEdge[]) => edges.filter((edge) => edge.selectabl
 /** Where an edge picked on `old` is laid again on `now`, as the editor does after Finish sketch. */
 async function relaid(old: WorkplaneShape, now: WorkplaneShape) {
   const [before, after] = [await edgesOf(old), await edgesOf(now)];
-  const renumbered = sketchHoleFilled(old);
+  const renumbered = sketchEdgesRenumbered(old, now);
   return {
     before, after, renumbered,
     find: (id: number) => (renumbered ? null : sameNumberedEdgeIds(before, [id], after, pick(after), pick(before))) ?? matchingEdgeIds(before, [id], after, pick(after), true),
@@ -131,6 +131,40 @@ describe("an edge treatment on a body whose corner hole was added, sketch finish
     const away = await relaid(old, far);
     expect(away.find(at(away.before, 12, 2))).toBeNull();
     expect(away.find(at(away.before, 40, 10))).toEqual([at(away.after, 40, 10)]);
+  });
+
+  it.each<[string, boolean, Corners[], Corners[]]>([
+    ["a hole cut in 1.212.0, a point dragged past the other", true, [square, [[0, 0], [10, 6], [12, 2]]], [square, [[0, 0], [14, 1], [12, 2]]]],
+    ["the same hole, built now", false, [square, [[0, 0], [10, 6], [12, 2]]], [square, [[0, 0], [14, 1], [12, 2]]]],
+    ["a hole cut now, a point dragged past the other", false, [square, triangle], [square, [[0, 0], [4, 8], [10, 6]]]],
+    ["two holes in one corner, one dragged across the other", false, [square, [[0, 0], [20, 1], [20, 3]], [[0, 0], [4, 6], [2, 7]]], [square, [[0, 0], [1.5, 9], [0.5, 9]], [[0, 0], [4, 6], [2, 7]]]],
+    ["a hole dragged into another as an island", false, [square, [[0, 0], [30, 1], [30, 8]], [[0, 0], [4, 7], [1, 8]]], [square, [[0, 0], [30, 1], [30, 8]], [[0, 0], [20, 2], [20, 4]]]],
+  ])("%s: on the edge that went along, or on none", async (_name, before1212, drawn, edited) => {
+    const wrong: string[] = [];
+    let laid = 0;
+    for (let start = 0; start < drawn.flat().length; start += 1) {
+      const [profile, next] = [sketch(drawn, start), sketch(edited, start)];
+      const regions = cadSketchRegions(profile);
+      // What 1.212.0 gave no body for has none to be laid again on.
+      if (before1212 && !cad.isValid(cad.makeCompound(regions.map((region) => cad.extrude(region.holes.length ? cad.addHolesInFace(cad.makeFace(pathWire(cad, region.outer)), region.holes.map((hole) => pathWire(cad, hole))) : cad.makeFace(pathWire(cad, region.outer)), 0, HEIGHT, 0))))) continue;
+      const { before, after, find } = await relaid(shapeOf(profile, before1212), shapeOf(next, false));
+      const round = (value: number) => Math.round(value * 100) / 100 + 0;
+      const wentTo = (edge: CadModifierEdge) => [edge.points.slice(0, 3), edge.points.slice(-3)].map(([x, y, z]) => {
+        const point = profile.points.find((other) => Math.abs(other.x - x) < 1e-3 && Math.abs(other.z - z) < 1e-3)!;
+        const now = next.points.find((other) => other.id === point.id)!;
+        return [now.x, y, now.z].map(round).join(",");
+      }).sort().join(" to ");
+      for (const id of pick(before)) {
+        const old = before.find((edge) => edge.id === id)!;
+        for (const other of find(id) ?? []) {
+          const at = ends(after.find((edge) => edge.id === other)!);
+          laid += 1;
+          if (at !== wentTo(old)) wrong.push(`from line ${start}, edge ${id}: ${ends(old)} laid on ${at} instead of ${wentTo(old)}`);
+        }
+      }
+    }
+    expect(wrong).toEqual([]);
+    expect(laid).toBeGreaterThan(40);
   });
 
   it("a body whose hole is cut keeps its numbers, so an edge dragged far takes its treatment along as before", async () => {
@@ -199,7 +233,7 @@ describe("an edge treatment on a body whose corner hole was added, sketch finish
   it("the editor asks for it on the body the first treatment was laid on, and leaves the numbers alone then", () => {
     const source = readFileSync(resolve(process.cwd(), "apps/web/src/components/LayerlingEditor.tsx"), "utf8");
     const relay = source.slice(source.indexOf("const relaySketchEdgeTreatments = useCallback("), source.indexOf("sketchEdgeRelayRef.current = (shapeId, entries)"));
-    expect(relay).toContain("const renumbered = sketchHoleFilled(entries[0].before);");
+    expect(relay).toContain("const renumbered = sketchEdgesRenumbered(entries[0].before, built);");
     expect(relay).toContain("relaidEdgeTreatment(rebuilt, entry, true, true, undefined, renumbered)");
     expect(source).toContain("(sameEdges && !renumbered ? sameNumberedEdgeIds(");
   });

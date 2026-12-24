@@ -464,8 +464,8 @@ export function ringsInCorners(steps: readonly OrderedCadSketchStep[]): CornerRi
   if (open.length > 0 || rings.length < 2) return null;
   const areas = new Map(rings.map((ring) => [ring, Math.abs(signedArea(sampledPath({ steps: ring })))]));
   rings.sort((a, b) => areas.get(b)! - areas.get(a)!);
-  const found = rings.map((ring, index) => ({ steps: ring, depth: rings.slice(0, index).filter((larger) => stepsInside(ring, larger)).length }));
-  return found.slice(1).every(({ steps: ring }) => stepsInside(ring, rings[0])) ? found : null;
+  if (!rings.slice(1).every((ring) => stepsInside(ring, rings[0]))) return null;
+  return rings.map((ring, index) => ({ steps: ring, depth: index === 0 ? 0 : 1 + rings.slice(1, index).filter((larger) => stepsInside(ring, larger)).length }));
 }
 
 /**
