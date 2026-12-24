@@ -1797,10 +1797,14 @@ function shapesOfTriangles(fileName: string, triangles: ReturnType<typeof readPa
     const label = `${item}|${partLabels[index]}`;
     labelsOf.set(label, (labelsOf.get(label) ?? 0) + 1);
   });
-  /** The part's name; parts of one name in an object are numbered. */
-  const partLabel = (index: number, nth: number) => {
+  /** The part's name; parts of one name in an object are numbered. Asked for once per part, in their order. */
+  const labelsSeen = new Map<string, number>();
+  const partLabel = (index: number) => {
     const name = partLabels[index];
-    return name && labelsOf.get(`${keptParts[index].item}|${name}`)! > 1 ? `${name} ${nth}` : name;
+    const label = `${keptParts[index].item}|${name}`;
+    if (!name || labelsOf.get(label)! < 2) return name;
+    labelsSeen.set(label, (labelsSeen.get(label) ?? 0) + 1);
+    return `${name} ${labelsSeen.get(label)}`;
   };
   const shapes = placeColoredParts(
     baseName,
@@ -1810,7 +1814,7 @@ function shapesOfTriangles(fileName: string, triangles: ReturnType<typeof readPa
       seenIn.set(item, nth);
       // Mehrere Objekte: der Name des Objekts, bei mehreren Farben darin dazu der Name des Teils, sonst
       // die Farbe - oder, wenn sie keinen Namen hat (ein Filament), ihre Nummer.
-      const part = (partCounts.get(item) ?? 0) > 1 ? partLabel(index, nth) : undefined;
+      const part = (partCounts.get(item) ?? 0) > 1 ? partLabel(index) : undefined;
       const label = keptObjects > 1
         ? [itemLabel(triangles.itemNames[item]), (partCounts.get(item) ?? 0) > 1 ? part || found?.label || String(nth) : undefined].filter(Boolean).join(" ") || undefined
         : part || found?.label;

@@ -55,6 +55,12 @@ describe("3MF of Bambu Studio: parts keep their own names", () => {
     expect(names(base, lid)).toEqual(["box base foot 1", "box base foot 2", "box base top", "box lid"]);
   });
 
+  it("counts the parts of one name, not all parts before them", () => {
+    const base = { name: "base", parts: [{ name: "top", filament: 1 }, { name: "foot", filament: 2 }, { name: "foot", filament: 3 }] };
+    expect(names(base)).toEqual(["box top", "box foot 1", "box foot 2"]);
+    expect(names(base, { ...base, name: "other" })).toEqual(["box base top", "box base foot 1", "box base foot 2", "box other top", "box other foot 1", "box other foot 2"]);
+  });
+
   it("does not say the object's name twice, nor that of the file", () => {
     const base = { name: "base.stl", parts: [{ name: "base", filament: 1 }, { name: "base", filament: 2 }] };
     expect(names(base, lid)).toEqual(["box base 1", "box base 2", "box lid"]);
