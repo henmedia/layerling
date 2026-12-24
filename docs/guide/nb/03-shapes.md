@@ -298,7 +298,7 @@ For en utskrift i flere farger lar {{ui:paint.title}} deg fargelegge deler av et
 
 Kantene til en sirkel eller en lasso skjæres inn i legemets nett, så en sirkel på flaten til en boks er rund, ikke bare noen få trekanter, og legemet forblir lukket. Malingen hører til legemet: den flytter og dreier seg med det, strekker seg med det når du endrer størrelse, og et strøk som ikke treffer noe lenger etter en endring blir utelatt. En 3MF-eksport lagrer malingen som malte flater, som OrcaSlicer, Bambu Studio og PrusaSlicer skriver ut med filamentene sine (se [Filer og lagring](chapter:files-and-saving)); en OBJ beholder fargene også, mens en STL forblir ensfarget. Omvendt tar en 3MF som er malt i en av disse slicerne, med seg de malte flatene sine som maling på legemet, og du kan endre den som din egen.
 
-En gruppe som er kuttet til ett legeme, for eksempel en boks med hullene sine, males som ett legeme: mal den etter at hullene er kuttet, så blir malingen værende når du endrer gruppen i en åpen gruppe. Delene i en bunt males én etter én. Et malt legeme som du grupperer med andre, beholder malingen sin som en del og viser den igjen når du deler opp gruppen. Et importert nett som ikke er lukket, males på sine egne trekanter.
+En gruppe som er kuttet til ett legeme, for eksempel en boks med hullene sine, males som ett legeme: mal den etter at hullene er kuttet, så blir malingen værende når du endrer gruppen i en åpen gruppe. Delene i en bunt males én etter én. Et malt legeme som du grupperer med andre eller kutter et hull i, beholder malingen sin: gruppen starter med {{ui:inspector.multicolor}} slått på. Når {{ui:inspector.multicolor}} er slått av, vises gruppen i én farge. Et importert nett som ikke er lukket, males på sine egne trekanter.
 
 ## En vase
 
