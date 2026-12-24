@@ -215,6 +215,23 @@ describe("3MF: a closed body in several colours is one painted body", () => {
     expect(looks([[below(BLUE), box([0, 0, 10], 10, RED)]])).toEqual([{ color: BLUE, paint: [RED], areas: { [BLUE]: 500, [RED]: 100 }, volume: 1000, open: 0 }, plain(RED, 1000)]);
   });
 
+  it("they keep it too where a fan of many bodies meets them at an edge", () => {
+    // Sixteen wedges beside the boxes, all with one edge on that between them: 36 faces there.
+    const spoke = (n: number): Point[] => [0, 10].map((y): Point => [10 * Math.cos((95 + n * 10) * (Math.PI / 180)), y, 10 + 10 * Math.sin((95 + n * 10) * (Math.PI / 180))]);
+    const fan = Array.from({ length: 16 }, (_, n): Part => {
+      const [a, b]: Point[] = [[0, 0, 10], [0, 10, 10]], [c, d] = spoke(n), [e, f] = spoke(n + 1);
+      return { corners: [a, c, e, b, f, d, a, b, d, a, d, c, a, e, f, a, f, b, c, d, f, c, f, e].flat(), colours: Array(8).fill(BLACK) };
+    });
+    const boxes = (above: string) => [box([0, 0, 0], 10, [BLUE, RED, BLUE, BLUE, BLUE, BLUE]), box([0, 0, 10], 10, [RED, above, above, above, above, above])];
+    for (const above of [BLUE, GREEN]) {
+      const [body, ...others] = looks([[...boxes(above), ...fan]]);
+      expect(body).toMatchObject({ color: BLUE, volume: 2000, open: 0 });
+      expect(body.areas[RED]).toBe(200);
+      expect(others.map((other) => [other.color, other.paint, other.open])).toEqual([[BLACK, [], 0]]);
+      expect(others[0].volume).toBeGreaterThan(0);
+    }
+  });
+
   it("in any stack of boxes that touch, the painted ones stay whole and those in one colour their own", () => {
     let seed = 7;
     const random = () => ((seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff) >>> 8) / 0x7fffff;

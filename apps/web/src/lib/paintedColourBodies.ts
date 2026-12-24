@@ -136,8 +136,9 @@ export function facesOfPaintedBodies(own: ArrayLike<number>, colours: ArrayLike<
       const angle = turnThrough(own, one, other) - 1e-5;
       return sides.some((side) => ids[side] !== ids[one] && colours[faceOf(side)] !== colours[faceOf(one)] && turnThrough(own, one, side) < angle);
     };
+    // Among very many faces nobody looks for the nearer one: every pair there has to hang together elsewhere.
     const doubtful = (one: number, other: number) => {
-      if (rootIn(parents, faceOf(one)) === rootIn(parents, faceOf(other)) || !(nearer(one, other) || nearer(other, one))) return false;
+      if (rootIn(parents, faceOf(one)) === rootIn(parents, faceOf(other)) || !(sides.length > MAX_PAIRED || nearer(one, other) || nearer(other, one))) return false;
       inDoubt.push(faceOf(one), faceOf(other));
       return true;
     };
@@ -152,7 +153,7 @@ export function facesOfPaintedBodies(own: ArrayLike<number>, colours: ArrayLike<
       sides.sort((a, b) => colours[faceOf(a)] - colours[faceOf(b)]);
       for (let from = 0, to = 1; to <= sides.length; to += 1) {
         if (to < sides.length && colours[faceOf(sides[to])] === colours[faceOf(sides[from])]) continue;
-        joinSides(parents, sides.slice(from, to), tornAt, to - from < sides.length && sides.length <= MAX_PAIRED ? doubtful : undefined);
+        joinSides(parents, sides.slice(from, to), tornAt, to - from < sides.length && to - from <= MAX_PAIRED ? doubtful : undefined);
         from = to;
       }
     }
