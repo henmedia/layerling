@@ -4589,6 +4589,14 @@ export function LayerlingEditor({
         if (!event.repeat) setTurntable((on) => !on);
         return;
       }
+      // In the "Save" menu the arrow keys go through its entries (Discussion #3031), and the view stays as it is.
+      if (viewModeRef.current === "presentation" && event.key.startsWith("Arrow") && event.target instanceof Element && event.target.closest(".view-mode-save-menu")) {
+        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+        return;
+      }
       // The arrow keys turn and slide the view here as well, whatever is selected: the presentation hides the selection
       // and moves nothing. Left to the browser, Alt+left would go back a page (Antigravity, #2996).
       if (viewModeRef.current === "presentation" && !sketchActiveRef.current && !isTypingTarget(event.target) && handleViewArrowKey(event, false)) {
@@ -27705,6 +27713,8 @@ export function LayerlingEditor({
         if (save === undefined || mode !== "presentation") return { mode: mode ?? "off", turntable: turning };
         // The workplane and the selection go with the presentation's own drawing: a moment for it.
         if (asked !== undefined) await new Promise((resolve) => window.setTimeout(resolve, 100));
+        // Left meanwhile, by hand or by another call.
+        if (viewModeRef.current !== "presentation" || sketchActiveRef.current) throw new Error(t("viewMode.saveCancelled"));
         return { mode, turntable: turning, saved: await turnSaving.save(save) };
       }
 
