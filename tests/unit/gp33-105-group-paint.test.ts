@@ -1,13 +1,19 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import manifoldModule from "manifold-3d";
+import * as THREE from "three";
 import { beforeAll, describe, expect, it } from "vitest";
+import { createShapeObject, flushGroupDisplayMerges } from "@/components/workplane/viewportShapeObjects";
 import { buildGroupedShapeFromSelection, groupedShape, restoreGroupedChildren } from "@/lib/editorBooleans";
+import { setManifoldAssetBase } from "@/lib/editorMeshCore";
 import { multicolorOfRebuiltGroup } from "@/lib/groupPaint";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
+import { meshExportFile } from "@/lib/meshExportFile";
 import type { WorkplaneShape } from "@/types/layerling";
 
 beforeAll(async () => {
+  setManifoldAssetBase(pathToFileURL(path.resolve("node_modules/manifold-3d") + path.sep).href);
   const runtime = await manifoldModule();
   runtime.setup();
   rememberManifoldRuntime(runtime);
@@ -78,5 +84,86 @@ describe("package 105: a part painted in an opened group shows its colours after
     expect(editor.slice(start, start + 6000)).toContain("multicolor: samePaint ? original.multicolor : multicolorOfRebuiltGroup(original, parts),");
     // A split or a stretch puts the paint on new meshes: no new paint.
     expect(editor).toContain("const rebuilt = await rebuildGroupFromParts(group, parts, true);");
+  });
+});
+
+/** The area each colour covers of a body as the 3D view draws it, in mm², and of how many meshes. */
+function drawn(shape: WorkplaneShape) {
+  const object = createShapeObject(shape);
+  object.updateMatrixWorld(true);
+  const areas: Record<string, number> = {};
+  let meshes = 0;
+  object.traverse((node) => {
+    const mesh = node as THREE.Mesh;
+    if (!mesh.isMesh || !mesh.userData.shapeSurface) return;
+    meshes += 1;
+    const geometry = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry;
+    const position = geometry.getAttribute("position");
+    const colors = geometry.getAttribute("color");
+    const materials = (Array.isArray(mesh.material) ? mesh.material : [mesh.material]) as THREE.MeshStandardMaterial[];
+    for (let at = 0; at + 2 < position.count; at += 3) {
+      const corners = [0, 1, 2].map((corner) => new THREE.Vector3().fromBufferAttribute(position, at + corner).applyMatrix4(mesh.matrixWorld));
+      const run = Array.isArray(mesh.material) ? geometry.groups.find((entry) => at >= entry.start && at < entry.start + entry.count) : null;
+      const material = materials[run?.materialIndex ?? 0];
+      const color = material.vertexColors && colors ? new THREE.Color(colors.getX(at), colors.getY(at), colors.getZ(at)) : material.color;
+      const key = `#${color.getHexString()}`;
+      areas[key] = (areas[key] ?? 0) + new THREE.Triangle(corners[0], corners[1], corners[2]).getArea();
+    }
+  });
+  return { meshes, red: Math.round(areas[RED] ?? 0), blue: Math.round(areas[BLUE.toLowerCase()] ?? 0) };
+}
+
+describe("package 105: a painted body of the library grouped with another keeps its paint", () => {
+  const circle = [{ mode: "circle", size: [20, 10, 20], point: [-3, 10, 4], normal: [0, 1, 0], diameter: 8, color: RED }] as unknown as NonNullable<WorkplaneShape["paint"]>;
+  const disc = Math.round(Math.PI * 16);
+
+  it("in the view, before the parts are drawn as one body and after, and the switch says so", async () => {
+    const made = await group([box("a", GREEN, 0, { paint: circle }), box("b", BLUE, 15)]);
+    expect(made.multicolor).toBe(true);
+    const apart = drawn(made);
+    expect(apart).toMatchObject({ meshes: 2, red: disc, blue: 1600 });
+    flushGroupDisplayMerges();
+    const merged = drawn(made);
+    expect(merged.meshes).toBe(1);
+    expect(Math.abs(merged.red - disc)).toBeLessThanOrEqual(1);
+    expect(merged.blue).toBeGreaterThan(1000);
+    // Switched off: one colour. On again: the paint is back.
+    expect(drawn({ ...made, id: "off", multicolor: false }).red).toBe(0);
+  });
+
+  it("in a 3MF and an OBJ", async () => {
+    const made = await group([box("a", GREEN, 0, { paint: circle }), box("b", BLUE, 15)]);
+    const threemf = await meshExportFile([made], "3mf", "test");
+    expect([...threemf.filamentColors!].map((color) => color?.toLowerCase()).sort()).toEqual([GREEN, BLUE, RED].map((color) => color.toLowerCase()).sort());
+    const plain = await meshExportFile([{ ...made, multicolor: false }], "3mf", "test");
+    expect(plain.filamentColors).toHaveLength(1);
+    const obj = new TextDecoder().decode((await meshExportFile([made], "obj", "test")).bytes);
+    const flat = await meshExportFile([{ ...made, multicolor: false }], "obj", "test");
+    expect(obj).not.toBe(new TextDecoder().decode(flat.bytes));
+  });
+
+  it("beside a body that cannot be drawn as one with it, and with a finish they share", async () => {
+    const nested = await group([await group([box("a", GREEN, 0, { paint: circle }), box("b", GREEN, 15)]), box("c", BLUE, 60, { taperTopScale: 0.5 } as Partial<WorkplaneShape>)]);
+    expect(nested.multicolor).toBe(true);
+    expect(drawn(nested).red).toBe(disc);
+    const wood = await group([box("a", GREEN, 0, { paint: circle, finish: "wood" } as Partial<WorkplaneShape>), box("b", BLUE, 15, { finish: "wood" } as Partial<WorkplaneShape>)]);
+    expect(wood).toMatchObject({ multicolor: true, finish: "wood" });
+  });
+
+  it("a group without paint that shows starts as before", async () => {
+    expect((await group([box("a", GREEN, 0), box("b", BLUE, 15)])).multicolor).toBe(false);
+    expect((await group([box("a", GREEN, 0, { paint: top(undefined) }), box("b", BLUE, 15)])).multicolor).toBe(false);
+    expect((await group([box("a", GREEN, 0, { paint: top(GREEN) }), box("b", BLUE, 15)])).multicolor).toBe(false);
+    expect((await group([box("a", GREEN, 0, { paint: circle, hidden: true }), box("b", BLUE, 15), box("c", BLUE, 30)])).multicolor).toBeUndefined();
+    const bundle = { ...groupedShape([box("a", GREEN, 0), box("b", BLUE, 40)])!, groupOperation: "bundle" } as WorkplaneShape;
+    expect((await group([bundle, box("c", RED, 80)])).multicolor).toBeUndefined();
+    const holes = await group([box("a", GREEN, 0, { paint: circle, hole: true }), box("b", BLUE, 15, { hole: true })]);
+    expect(holes.multicolor).not.toBe(true);
+  });
+
+  it("a group saved without the choice is drawn as it was, without the paint of its parts", () => {
+    const saved = { ...groupedShape([box("a", GREEN, 0, { paint: circle }), box("b", BLUE, 40)])!, id: "saved" };
+    expect(saved.multicolor).toBeUndefined();
+    expect(drawn(saved)).toMatchObject({ meshes: 2, red: 0, blue: 1600 });
   });
 });

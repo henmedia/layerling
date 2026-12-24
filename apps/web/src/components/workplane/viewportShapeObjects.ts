@@ -5,6 +5,7 @@ import { canPreviewColorOnShapes, shapeWithPreviewColor, type ColorPreview } fro
 import { ownerCoveringTriangle } from "@/lib/partColorCover";
 import { acceleratedRaycast, computeBoundsTree, disposeBoundsTree, type MeshBVH } from "three-mesh-bvh";
 import { groupDisplayMergeable, groupShowsPartColors } from "@/lib/groupColors";
+import { groupShowsPartPaint } from "@/lib/groupPaint";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { LineSegments2 } from "three/examples/jsm/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/examples/jsm/lines/LineSegmentsGeometry.js";
@@ -3473,8 +3474,9 @@ export function groupChildAppearance(group: WorkplaneShape, child: WorkplaneShap
 function groupChildLook(group: WorkplaneShape, child: WorkplaneShape): WorkplaneShape {
   if (group.hole) return { ...child, hole: true, color: "#b8c2cc" };
   // One colour for the whole group, nested groups included.
-  // A part's paint shows where the part stays a body of its own, in a bundle; a group's own paint is the group's (paint.ts).
-  const ownPaint = group.groupOperation === "bundle" ? child.paint : undefined;
+  // A part's paint shows in a bundle and in a group set to Multicolor, as its export has it; a group's own paint is the
+  // group's (paint.ts).
+  const ownPaint = groupShowsPartPaint(group) ? child.paint : undefined;
   const showsParts = groupShowsPartColors(group);
   const finish = showsParts ? child.finish ?? group.finish : group.finish;
   const tinted = showsParts

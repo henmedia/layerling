@@ -5823,13 +5823,16 @@ export function rebuiltGroupFinish(
 /**
  * A group the person makes of plain solids is drawn as one body, so it starts in one colour; Multicolor brings
  * the parts' colours back. Groups saved before keep showing their parts' colours (#1029), and so do the groups
- * the editor makes itself (a name tag's plate and letters).
+ * the editor makes itself (a name tag's plate and letters). A painted body among them brings its colours along, so the
+ * group starts with Multicolor on, as one with a hole cut into it does.
  */
 function newPlainGroup(selection: WorkplaneShape[]): WorkplaneShape | null {
   const group = groupedShape(selection);
-  if (!group || !groupDisplayMergeable({ ...group, multicolor: false })) return group;
+  if (!group) return null;
+  const painted = !group.hole && selection.some((shape) => !shape.locked && showsForeignPaint(shape));
+  if (!groupDisplayMergeable({ ...group, multicolor: false })) return painted ? { ...group, multicolor: true } : group;
   const finish = sharedSolidFinish(selection);
-  return { ...group, multicolor: false, ...(finish ? { finish } : {}) };
+  return { ...group, multicolor: painted, ...(finish ? { finish } : {}) };
 }
 
 export function groupedShape(selection: WorkplaneShape[]): WorkplaneShape | null {
@@ -6615,7 +6618,7 @@ export async function buildGroupedShapeFromSelection(selected: WorkplaneShape[],
       exactImportedGroup ??
       (hasImportedMesh ? null : manifoldCutGroup ?? fallbackCutGroup)
     : hasImportedMesh
-      ? bakedImportedMerge ?? groupedShape(groupable)
+      ? bakedImportedMerge ?? newPlainGroup(groupable)
       : newPlainGroup(groupable);
   const roomy = built ? withRoomForHiddenParts(built, selected) : null;
   const inheritedFinish = roomy && !roomy.finish && (hasHole || built === bakedImportedMerge || built?.multicolor === false)
