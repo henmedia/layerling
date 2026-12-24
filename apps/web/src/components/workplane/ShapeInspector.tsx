@@ -16573,6 +16573,8 @@ export function RangeProperty({
             if (dragHeldByAnotherPointer(scrubRef.current, event.pointerId)) return;
             // The end of the last drag never came: what it held is let go before the new one begins.
             if (scrubRef.current?.moved) holdInteraction(false, "scrub");
+            // Nor did a click have to follow it: this press is a new one, and its click goes into the field.
+            scrubbedRef.current = false;
             capturePointer(event.currentTarget, event.pointerId);
             scrubRef.current = { pointerId: event.pointerId, heldBy: event.currentTarget, x: event.clientX, start: controlValue, moved: false };
           }}

@@ -259,6 +259,29 @@ describe("A number typed, then at once the slider of another field pulled (packa
   });
 });
 
+describe("A click on the name after a drag by it", () => {
+  it("is taken as the drag's own once, and not at the next press when the drag was broken off", async () => {
+    await open("box");
+    const name = container.querySelector<HTMLElement>('[data-property="width"] .range-property-name')!;
+    const at = (type: string, clientX: number) => {
+      const event = new MouseEvent(type, { bubbles: true, cancelable: true, clientX });
+      Object.defineProperty(event, "pointerId", { value: 1 });
+      act(() => { name.dispatchEvent(event); });
+      return event.defaultPrevented;
+    };
+    at("pointerdown", 0);
+    at("pointermove", 20);
+    at("pointerup", 20);
+    expect(at("click", 20)).toBe(true);
+    at("pointerdown", 0);
+    at("pointermove", 20);
+    at("pointercancel", 20);
+    at("pointerdown", 0);
+    at("pointerup", 0);
+    expect(at("click", 0)).toBe(false);
+  });
+});
+
 describe("A value dragged by its name that the typed number takes away or greys out", () => {
   it.each(["taken away", "greyed out", "greyed out in the middle of its drag"])("%s: nothing is held and nothing changes", async (what) => {
     const { RangeProperty } = await import("@/components/workplane/ShapeInspector");
