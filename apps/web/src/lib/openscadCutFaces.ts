@@ -91,22 +91,40 @@ function facesAcross(own: Float64Array) {
  * faces. False when there was too much to compare, and what was found is not all.
  */
 export function bodiesRound(own: ArrayLike<number>, bodies: readonly ArrayLike<number>[], points: ReadonlyArray<{ x: number; y: number; z: number }>, found: (body: number, point: number, distance: number, face: number) => void) {
-  const order = points.map((_, index) => index).sort((a, b) => points[a].x - points[b].x);
+  const sorted = points.map((_, index) => index).sort((a, b) => points[a].x - points[b].x);
+  /** The first of `list`, points in the order of x, that is not left of x. */
+  const from = (list: readonly number[], x: number) => {
+    let low = 0;
+    for (let high = list.length; low < high;) {
+      const middle = (low + high) >> 1;
+      if (points[list[middle]].x < x) low = middle + 1; else high = middle;
+    }
+    return low;
+  };
   let compared = 0;
   for (let body = 0; body < bodies.length; body += 1) {
     // Round a point is what the line up from it leaves once more than it enters.
     const met = new Map<number, { times: number; distance: number; face: number }>();
     const shell = bodies[body];
+    // Only points within the body's own bounds are compared with its faces.
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, maxZ = -Infinity;
+    for (let index = 0; index < shell.length; index += 1) {
+      for (let at = shell[index] * 9, corner = 0; corner < 3; corner += 1, at += 3) {
+        const [x, y, z] = slanted(own[at], own[at + 1], own[at + 2]);
+        minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y); maxZ = Math.max(maxZ, z);
+      }
+    }
+    const order: number[] = [];
+    for (let at = from(sorted, minX); at < sorted.length && points[sorted[at]].x <= maxX; at += 1) {
+      const { y, z } = points[sorted[at]];
+      if (y >= minY && y <= maxY && z <= maxZ) order.push(sorted[at]);
+    }
+    if (!order.length) continue;
     for (let index = 0; index < shell.length; index += 1) {
       const face = shell[index], at = face * 9;
       const [[ax, ay, az], [bx, by, bz], [cx, cy, cz]] = [slanted(own[at], own[at + 1], own[at + 2]), slanted(own[at + 3], own[at + 4], own[at + 5]), slanted(own[at + 6], own[at + 7], own[at + 8])];
       const [left, right] = [Math.min(ax, bx, cx), Math.max(ax, bx, cx)];
-      let low = 0;
-      for (let high = order.length; low < high;) {
-        const middle = (low + high) >> 1;
-        if (points[order[middle]].x < left) low = middle + 1; else high = middle;
-      }
-      for (; low < order.length && points[order[low]].x <= right; low += 1) {
+      for (let low = from(order, left); low < order.length && points[order[low]].x <= right; low += 1) {
         if ((compared += 1) > MAX_COMPARED) return false;
         const { x, y, z } = points[order[low]];
         if (passes(ax, ay, bx, by, x, y) !== (passes(bx, by, cx, cy, x, y) === passes(cx, cy, ax, ay, x, y))) continue;

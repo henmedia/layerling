@@ -183,6 +183,93 @@ describe("3MF: a closed body in several colours is one painted body", () => {
     }
   });
 
+  it("a body in one colour at an edge of two painted bodies that have it too stays a body", () => {
+    // At the edge x = z = 10 the box meets one side of each painted body in its own colour, one each way.
+    const found: unknown[] = [];
+    for (const one of [4, 1]) for (const two of [0, 5]) {
+      const sides = (red: number, colour: string) => Array.from({ length: 6 }, (_, side) => (side === red ? RED : colour));
+      const parts = [box([0, 0, 0], 10, RED), box([10, 0, 0], 10, sides(one, BLUE)), box([0, 0, 10], 10, sides(two, GREEN))];
+      found.push(looks([parts]).map((body) => [body.volume, body.open]).sort());
+    }
+    expect(found).toEqual(Array(4).fill([[1000, 0], [2000, 0]]));
+  });
+
+  it("a closed painted body stays whole at the edge of one that is not closed", () => {
+    for (let side = 0; side < 12; side += 1) {
+      const closed = box([0, 0, 0], 10, [RED, RED, RED, RED, RED, BLUE]);
+      const torn = without(box([10, 0, 10], 10, [BLUE, RED, RED, RED, RED, RED]), side);
+      const whole = looks([[closed, torn]]).filter((body) => body.paint.length);
+      expect(whole).toEqual([{ color: RED, paint: [BLUE], areas: { [RED]: 500, [BLUE]: 100 }, volume: 1000, open: 0 }]);
+    }
+  });
+
+  it("a body in one colour that lies in a painted one along an edge stays a body", () => {
+    // A wedge along the lower front edge of the box, half as steep as its front, and the box round it.
+    const wedge: Part = {
+      corners: [[0, 0, 0], [0, 8, 0], [10, 8, 0], [0, 0, 0], [10, 8, 0], [10, 0, 0], [0, 0, 0], [10, 0, 0], [10, 8, 8], [0, 0, 0], [10, 8, 8], [0, 8, 8],
+        [0, 8, 0], [0, 8, 8], [10, 8, 8], [0, 8, 0], [10, 8, 8], [10, 8, 0], [0, 0, 0], [0, 8, 8], [0, 8, 0], [10, 0, 0], [10, 8, 0], [10, 8, 8]].flat(),
+      colours: Array(8).fill(GREEN),
+    };
+    for (const colours of [[RED, RED, BLUE, RED, RED, RED], [BLUE, RED, RED, RED, RED, RED]]) {
+      expect(looks([[wedge, box([0, 0, 0], 10, colours)]]).map((body) => [body.color, body.volume, body.open])).toEqual([[GREEN, 320, 0], [RED, 1000, 0]]);
+      expect(looks([[box([0, 0, 0], 10, colours), wedge]]).map((body) => [body.color, body.volume, body.open])).toEqual([[RED, 1000, 0], [GREEN, 320, 0]]);
+    }
+    // The painted one is the wedge, in a box in one colour: which face goes with which cannot be told from the edge alone.
+    for (const [bottom, slope] of [[RED, BLUE], [BLUE, RED]]) {
+      const painted: Part = { ...wedge, colours: [bottom, bottom, slope, slope, RED, RED, RED, RED] };
+      for (const parts of [[painted, box([0, 0, 0], 10, GREEN)], [box([0, 0, 0], 10, GREEN), painted]]) {
+        expect(looks([parts]).map((body) => [body.volume, body.open, body.paint.length]).sort()).toEqual([[1000, 0, 0], [320, 0, 1]]);
+      }
+    }
+  });
+
+  it("a hollow goes with the body whose material is round it, in bodies one inside the other too", () => {
+    const nested = (outer: string | string[], outerHollow: string, inner: string, hollow: string | string[]) =>
+      looks([[box([0, 0, 0], 20, outer), box([2, 2, 2], 16, outerHollow, true), box([4, 4, 4], 12, inner), box([6, 6, 6], 8, hollow, true)]]).map((body) => [body.color, body.volume, body.open]);
+    // 20^3 - 16^3 and 12^3 - 8^3, whichever colours the hollows have.
+    expect(nested(BLUE, BLUE, RED, BLUE)).toEqual([[BLUE, 3904, 0], [RED, 1216, 0]]);
+    expect(nested(BLUE, BLUE, RED, RED)).toEqual([[BLUE, 3904, 0], [RED, 1216, 0]]);
+    // The inner one painted by its hollow, the outer one by its sides: of one object they are one body, nothing solid.
+    expect(nested([RED, BLUE, RED, RED, RED, RED], RED, GREEN, [RED, BLUE, RED, RED, RED, RED])).toEqual([[RED, 5120, 0]]);
+    expect(nested([RED, BLUE, RED, RED, RED, RED], RED, GREEN, GREEN)).toEqual([[RED, 3904, 0], [GREEN, 1216, 0]]);
+    expect(nested([RED, BLUE, RED, RED, RED, RED], RED, GREEN, BLUE)).toEqual([[RED, 5120, 0]]);
+    // A body set into the full material of another one, over a hollow of that one: the hollow is not its own.
+    expect(looks([[box([0, 0, 0], 20, RED), box([8, 8, 8], 4, RED, true), box([6, 6, 6], 8, GREEN)]]).map((body) => [body.color, body.volume, body.paint.length])).toEqual([[RED, 7936, 0], [GREEN, 512, 0]]);
+  });
+
+  it("many hollow bodies beside a painted one keep their hollows", () => {
+    const parts = [box([-20, 0, 0], 10, [RED, BLUE, RED, RED, RED, RED])];
+    // In one row, so many of them lie in the way of each hollow.
+    for (let at = 0; at < 4000; at += 1) {
+      const place: Point = [0, at * 12, 0];
+      parts.push(box(place, 10, GREEN));
+      if (at < 3500) parts.push(box([place[0] + 3, place[1] + 3, place[2] + 3], 4, GREEN, true));
+    }
+    const started = performance.now();
+    expect(looks([parts]).map((body) => [body.color, body.volume, body.open])).toEqual([[RED, 1000, 0], [GREEN, 4_000_000 - 3500 * 64, 0]]);
+    expect(performance.now() - started).toBeLessThan(30_000);
+  }, 60_000);
+
+  it("where there are too many hollows to look through, each stays with its colour as long as a body has it", () => {
+    // A bar with ten thousand sides, all of them along the way of every hollow in it.
+    const sides = 10_000, ends: Point[][] = [-1, 400].map((x) => Array.from({ length: sides }, (_, at): Point => [x, Math.cos((2 * Math.PI * at) / sides) * 50, -Math.sin((2 * Math.PI * at) / sides) * 50]));
+    const corners: number[] = [];
+    for (let at = 0; at < sides; at += 1) {
+      const [a, b, c, d] = [ends[0][at], ends[1][at], ends[1][(at + 1) % sides], ends[0][(at + 1) % sides]];
+      corners.push(...a, ...b, ...c, ...a, ...c, ...d);
+      if (at > 1) corners.push(...ends[0][0], ...ends[0][at - 1], ...ends[0][at], ...ends[1][0], ...ends[1][at], ...ends[1][at - 1]);
+    }
+    const bar: Part = { corners, colours: Array(corners.length / 9).fill(GREEN) };
+    const hollows = (colour: string) => Array.from({ length: 4000 }, (_, at) => box([(at % 100) * 4, Math.floor(at / 100) - 20, 0], 0.5, colour, true));
+    const painted = box([0, 100, 0], 10, [RED, BLUE, RED, RED, RED, RED]);
+    const own = looks([[painted, bar, ...hollows(GREEN)]]);
+    expect(own.map((body) => [body.color, body.open])).toEqual([[RED, 0], [GREEN, 0]]);
+    expect(own[0].volume).toBe(1000);
+    // No body in the hollows' colour: they go with the painted one instead of standing alone inside out.
+    const other = looks([[painted, bar, ...hollows(BLACK)]]);
+    expect(other.map((body) => [body.paint.length, body.volume, body.open])).toEqual([[2, 500, 0], [0, expect.any(Number), 0]]);
+  }, 60_000);
+
   it("faces without a colour take one no other has; the body's own is the one of the import window", () => {
     const some = [null, BLUE, null, null, null, null];
     const uncoloured = importedShapesFrom3mf("part.3mf", file([[box([0, 0, 0], 10, some)]]), { color: "#123456" }).shapes.map(look);

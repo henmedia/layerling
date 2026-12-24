@@ -36,7 +36,7 @@ export const PAINTED_OBJECT_MAX_TRIANGLES = 1_000_000;
  * `colours` numbers the colour of each face. A body is a closed shell: every edge used as often one way as the other. It
  * is of several colours where one of them does not close by itself, or where a hollow in it has another colour.
  */
-export function facesOfPaintedBodies(own: ArrayLike<number>, colours: ArrayLike<number>, colourCount: number): Uint8Array | null {
+export function facesOfPaintedBodies(own: ArrayLike<number>, colours: ArrayLike<number>): Uint8Array | null {
   const faceCount = colours.length;
   const { ids } = weldFlatOnGrid(own, 1e-6);
   const next = (side: number) => (side % 3 === 2 ? side - 2 : side + 1);
@@ -66,63 +66,81 @@ export function facesOfPaintedBodies(own: ArrayLike<number>, colours: ArrayLike<
   // The faces that hang together, each shell known by one of its faces.
   const parent = new Int32Array(faceCount);
   for (let face = 0; face < faceCount; face += 1) parent[face] = face;
-  const shellOf = (face: number) => {
+  const rootIn = (parents: Int32Array, face: number) => {
     let root = face;
-    while (parent[root] !== root) root = parent[root] = parent[parent[root]];
+    while (parents[root] !== root) root = parents[root] = parents[parents[root]];
     return root;
   };
-  const join = (one: number, other: number) => { parent[shellOf(one)] = shellOf(other); };
-  const openAt: number[] = [];
-  /** Joins the sides at an edge that belong together, as many one way as the other. */
-  const joinSides = (sides: readonly number[]) => {
-    const [first] = sides;
-    if (sides.length === 2 || sides.length > MAX_PAIRED) {
-      for (const side of sides) join((side / 3) | 0, (first / 3) | 0);
-      return;
-    }
-    // Where bodies touch, a face goes on to the one across the material.
-    for (const side of sides) {
-      let best = -1, least = Infinity;
-      for (const other of sides) {
-        if (ids[other] === ids[side]) continue;
-        const angle = turnThrough(own, side, other);
-        if (best < 0 || angle < least) [best, least] = [other, angle];
-      }
-      join((side / 3) | 0, (best / 3) | 0);
-    }
-  };
-  const net = new Int32Array(colourCount);
-  for (let at = 0; at < faceCount * 3; at += 1) {
+  const shellOf = (face: number) => rootIn(parent, face);
+  const faceOf = (side: number) => (side / 3) | 0;
+  // Nearly every edge has two faces, turned alike: of one colour they hang together, of two they are kept for below.
+  const borders: number[] = [];
+  const crowded: number[][] = [];
+  for (let one = 0; one < faceCount * 3; one += 1) {
     // Each edge once, by its last side: in the order of the faces, whose shells lie close together.
-    if (flat[(at / 3) | 0] || !lastSide[at]) continue;
-    const one = at;
+    if (flat[faceOf(one)] || !lastSide[one]) continue;
     const two = before[one];
-    // Nearly every edge: two faces, turned alike.
     if (two >= 0 && before[two] < 0 && ids[one] !== ids[two]) {
-      join((one / 3) | 0, (two / 3) | 0);
+      if (colours[faceOf(one)] === colours[faceOf(two)]) parent[shellOf(faceOf(one))] = shellOf(faceOf(two));
+      else borders.push(one);
       continue;
     }
     const sides: number[] = [];
     for (let side = one; side >= 0; side = before[side]) sides.push(side);
-    let sum = 0;
-    for (const side of sides) {
-      const way = ids[side] < ids[next(side)] ? 1 : -1;
-      net[colours[(side / 3) | 0]] += way;
-      sum += way;
+    crowded.push(sides);
+  }
+
+  /** Joins the sides at an edge in pairs, one each way: where bodies touch, a face goes on to the one across the material. Those left over are open. */
+  const joinSides = (parents: Int32Array, sides: readonly number[], openAt: number[]) => {
+    const join = (one: number, other: number) => { parents[rootIn(parents, faceOf(one))] = rootIn(parents, faceOf(other)); };
+    const start = ids[sides[0]];
+    const there = sides.filter((side) => ids[side] === start), back = sides.filter((side) => ids[side] !== start);
+    if (sides.length > MAX_PAIRED) {
+      for (const side of sides) join(side, sides[0]);
+      if (there.length !== back.length) openAt.push(faceOf(sides[0]));
+      return;
     }
-    const closed = new Map<number, number[]>();
-    const others: number[] = [];
-    for (const side of sides) {
-      const colour = colours[(side / 3) | 0];
-      if (net[colour] !== 0) others.push(side);
-      else if (closed.has(colour)) closed.get(colour)!.push(side);
-      else closed.set(colour, [side]);
+    if (there.length === 1 && back.length === 1) return join(there[0], back[0]);
+    // The smallest turn first, of two alike the one within a colour.
+    const turns = there.flatMap((one) => back.map((other) => ({ one, other, angle: Math.round(turnThrough(own, one, other) * 1e5), mixed: Number(colours[faceOf(one)] !== colours[faceOf(other)]) })));
+    turns.sort((a, b) => a.angle - b.angle || a.mixed - b.mixed);
+    const left = new Set(sides);
+    for (const { one, other } of turns) {
+      if (!left.has(one) || !left.has(other)) continue;
+      left.delete(one);
+      left.delete(other);
+      join(one, other);
     }
-    for (const side of sides) net[colours[(side / 3) | 0]] = 0;
-    // A colour that closes at the edge by itself has nothing to do with the others there.
-    closed.forEach(joinSides);
-    if (sum === 0 && others.length) joinSides(others);
-    else for (const side of others) openAt.push((side / 3) | 0);
+    for (const side of left) openAt.push(faceOf(side));
+  };
+  const byColour = (sides: readonly number[]) => {
+    const lists = new Map<number, number[]>();
+    for (const side of sides) {
+      const colour = colours[faceOf(side)];
+      const list = lists.get(colour);
+      if (list) list.push(side); else lists.set(colour, [side]);
+    }
+    return [...lists.values()];
+  };
+  // A colour that closes by itself all over is a body of its own, whatever touches it or lies in it. Only where more than
+  // two faces meet can such a one hang together with others.
+  let alone: Uint8Array | null = null;
+  if (crowded.length) {
+    const parents = parent.slice();
+    const openAt: number[] = [];
+    for (const one of borders) openAt.push(faceOf(one), faceOf(before[one]));
+    for (const sides of crowded) for (const list of byColour(sides)) joinSides(parents, list, openAt);
+    const torn = new Uint8Array(faceCount);
+    for (const face of openAt) torn[rootIn(parents, face)] = 1;
+    alone = new Uint8Array(faceCount);
+    for (let face = 0; face < faceCount; face += 1) alone[face] = torn[rootIn(parents, face)] ? 0 : 1;
+  }
+  for (const one of borders) parent[shellOf(faceOf(one))] = shellOf(faceOf(before[one]));
+  const openAt: number[] = [];
+  for (const sides of crowded) {
+    for (const list of byColour(sides.filter((side) => alone![faceOf(side)]))) joinSides(parent, list, openAt);
+    const others = sides.filter((side) => !alone![faceOf(side)]);
+    if (others.length) joinSides(parent, others, openAt);
   }
 
   // By shell: whether it is closed, its colour (-2 for several) and its volume, from a corner of its own.
@@ -181,18 +199,38 @@ export function facesOfPaintedBodies(own: ArrayLike<number>, colours: ArrayLike<
       const [x, y, z] = slanted(point[0], point[1], point[2]);
       return { x, y, z };
     });
-    // The closest body round it, before all one that has the hollow's colour.
-    const has = (body: number, colour: number) => colourOf[body] === colour || (colourOf[body] === -2 && facesIn.get(body)!.some((face) => colours[face] === colour));
-    const round = hollows.map(() => ({ body: -1, distance: Infinity, own: false }));
-    const all = bodiesRound(own, bodies.map((shell) => facesIn.get(shell)!), points, (index, hollow, distance) => {
-      const best = round[hollow];
-      const same = has(bodies[index], colourOf[hollows[hollow]]);
-      if (same === best.own ? distance < best.distance : same) Object.assign(best, { body: bodies[index], distance, own: same });
+    // What is round each hollow: bodies, by how close they are, and other hollows.
+    const bodiesAt = hollows.map((): { body: number; distance: number }[] => []);
+    const hollowsAt = hollows.map((): number[] => []);
+    const all = bodiesRound(own, [...bodies, ...hollows].map((shell) => facesIn.get(shell)!), points, (index, hollow, distance) => {
+      if (index < bodies.length) bodiesAt[hollow].push({ body: bodies[index], distance });
+      else if (index - bodies.length !== hollow) hollowsAt[hollow].push(index - bodies.length);
     });
     if (!all) {
-      // Too many to look through: with a painted body they go to it, else everything stays as it is.
-      if (several) for (const hollow of hollows) painted[hollow] = 1;
+      // Too many to look through: a hollow stays with its colour, or goes to the painted body where that has no other.
+      const plain = new Set(bodies.filter((shell) => !painted[shell]).map((shell) => colourOf[shell]));
+      if (several) for (const hollow of hollows) if (!plain.has(colourOf[hollow])) painted[hollow] = 1;
       return false;
+    }
+    const coloursIn = new Map<number, Set<number>>();
+    const has = (body: number, colour: number) => {
+      if (colourOf[body] !== -2) return colourOf[body] === colour;
+      let own = coloursIn.get(body);
+      if (!own) {
+        coloursIn.set(body, (own = new Set()));
+        for (const face of facesIn.get(body)!) own.add(colours[face]);
+      }
+      return own.has(colour);
+    };
+    // From the largest to the smallest. A hollow is in the material of a body: not where another hollow of that body is
+    // round it, as in a body one inside the other. Of several (one set into another) it is in the one that has its
+    // colour, else in the closest.
+    const round = hollows.map(() => ({ body: -1 }));
+    const order = hollows.map((_, index) => index).sort((a, b) => volume[hollows[a]] - volume[hollows[b]]);
+    for (const hollow of order) {
+      const taken = new Set(hollowsAt[hollow].map((other) => round[other].body));
+      const near = bodiesAt[hollow].filter(({ body }) => !taken.has(body)).sort((a, b) => a.distance - b.distance);
+      round[hollow].body = (near.find(({ body }) => has(body, colourOf[hollows[hollow]])) ?? near[0])?.body ?? -1;
     }
     let found = false;
     round.forEach(({ body }, index) => {
@@ -270,11 +308,11 @@ export function paintColouredBodies(triangles: ReadTriangles, { maxColours, oneB
       sealed.faces.forEach((corner, at) => {
         for (let axis = 0; axis < 3; axis += 1) corners[at * 3 + axis] = sealed.positions[corner * 3 + axis];
       });
-      const found = facesOfPaintedBodies(corners, Int32Array.from(sealed.source, (face) => colourOf[face]), numbers.size);
+      const found = facesOfPaintedBodies(corners, Int32Array.from(sealed.source, (face) => colourOf[face]));
       painted = found && new Uint8Array(faces.length).fill(1);
       if (found) sealed.source.forEach((face, at) => { painted![face] = found[at]; });
     } else {
-      painted = facesOfPaintedBodies(own, colourOf, numbers.size);
+      painted = facesOfPaintedBodies(own, colourOf);
     }
     if (!painted) return;
     any = true;
