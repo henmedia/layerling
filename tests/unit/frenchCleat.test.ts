@@ -22,6 +22,7 @@ import {
 import { groupMarksOf } from "@/lib/groupMarks";
 import { exportLylProject, importLylProject, type LylProjectDocumentV1 } from "@/lib/lylProject";
 import { frenchCleatAsset, libraryShapeAssets } from "@/lib/shapeCatalog";
+import { simplifiedMeshShape } from "@/lib/simplifiedMeshShape";
 import { SHAPE_LIBRARY_SECTIONS } from "@/lib/shapeLibrarySections";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import type { FrenchCleatSettings, WorkplaneShape } from "@/types/layerling";
@@ -154,6 +155,16 @@ describe("French cleat shape (Discussion #1625)", () => {
     expect(next.z).toBeCloseTo(-12, 6);
     expect(next.elevation).toBeCloseTo(5, 6);
     expect(next.width).toBeCloseTo(180, 3);
+  });
+
+  it("keeps the face a scaled, mirrored cleat lies on, and loses its card when simplified", async () => {
+    const built = await frenchCleatShape(FRENCH_CLEAT_DEFAULTS);
+    // Scaled to twice its height and mirrored in Y: the large face is on top, and has to stay there.
+    const old: WorkplaneShape = { ...built, height: built.height * 2, elevation: 5, mirrorY: true };
+    const next = await regeneratedFrenchCleatShape(old, { ...FRENCH_CLEAT_DEFAULTS, thickness: 20 });
+    expect((next.elevation ?? 0) + next.height).toBeCloseTo(5 + old.height, 6);
+    const positions = new Array(36).fill(0).map((_, index) => (index % 7) - 3);
+    expect(simplifiedMeshShape(built, positions)!.frenchCleat).toBeUndefined();
   });
 
   it("is in the shape library with the wall systems, with an MCP tool whose limits are the shape's", () => {

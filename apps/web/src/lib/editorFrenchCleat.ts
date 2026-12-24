@@ -79,7 +79,8 @@ export async function regeneratedFrenchCleatShape(old: WorkplaneShape, settings:
   const ownName = old.name !== frenchCleatName();
   let place = { x: old.x, z: old.z, elevation: old.elevation ?? 0 };
   if (previous) {
-    const before = frenchCleatPlan(previous).top;
+    // Its height as it stands: the person may have scaled it, and it turns about the middle of that.
+    const before = Number.isFinite(old.height) ? old.height : frenchCleatPlan(previous).top;
     const after = frenchCleatPlan(settings).top;
     // A shape turns about its middle, which moves away from the face by half of what the body grows.
     const shift = new THREE.Vector3(0, ((after - before) / 2) * mirrorSign(old.mirrorY), 0).applyEuler(new THREE.Euler(
