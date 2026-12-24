@@ -1,0 +1,117 @@
+// @vitest-environment jsdom
+import { act, createElement as h } from "react";
+import { createRoot } from "react-dom/client";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { SketchWorkspace } from "@/components/SketchWorkspace";
+import type { SketchProfile } from "@/types/layerling";
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+beforeAll(() => {
+  const g = globalThis as unknown as Record<string, unknown>;
+  g.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} };
+  g.PointerEvent ??= class extends MouseEvent {
+    pointerId: number;
+    pointerType: string;
+    isPrimary: boolean;
+    constructor(type: string, init: PointerEventInit = {}) {
+      super(type, init);
+      this.pointerId = init.pointerId ?? 1;
+      this.pointerType = init.pointerType ?? "mouse";
+      this.isPrimary = init.isPrimary ?? true;
+    }
+  };
+  const matrix = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0, inverse() { return matrix; } };
+  const element = Element.prototype as unknown as Record<string, unknown>;
+  element.hasPointerCapture ??= () => false;
+  element.setPointerCapture ??= () => undefined;
+  element.releasePointerCapture ??= () => undefined;
+  const proto = SVGElement.prototype as unknown as Record<string, unknown>;
+  proto.getScreenCTM ??= () => matrix;
+  proto.createSVGPoint ??= () => ({ x: 0, y: 0, matrixTransform(this: { x: number; y: number }) { return { x: this.x, y: this.y }; } });
+  window.matchMedia ??= ((query: string) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, onchange: null, dispatchEvent: () => false })) as typeof window.matchMedia;
+});
+
+let cleanup: (() => void) | null = null;
+afterEach(() => {
+  cleanup?.();
+  cleanup = null;
+});
+
+function mount(profile: SketchProfile, more: Record<string, unknown> = {}) {
+  const host = document.createElement("div");
+  document.body.appendChild(host);
+  const root = createRoot(host);
+  const calls = {
+    onPlanePoint: vi.fn(), onAddArc: vi.fn(), onPointPress: vi.fn(), onSelectSegment: vi.fn(), onSelectMany: vi.fn(), onEraseMany: vi.fn(),
+    onToggleSelect: vi.fn(), onDeletePoint: vi.fn(), onDeleteSegment: vi.fn(), onMovePoint: vi.fn(), onCornerDialogChange: vi.fn(),
+  };
+  let props: Record<string, unknown> = {
+    profile, referenceShapes: [], tool: "select", activePointId: null, selected: null, measurement: null, pendingMeasurementStart: null, initialSnap: 1,
+    onAddPrimitive: vi.fn(), onSelectImage: vi.fn(), onUpdateImage: vi.fn(), onDeleteImage: vi.fn(), onTransformPoints: vi.fn(), onMoveHandle: vi.fn(),
+    onInsertPoint: vi.fn(), onSetPointMode: vi.fn(), onClearMeasurement: vi.fn(), onMeasureTool: vi.fn(), ...calls, ...more,
+  };
+  const render = (next: Record<string, unknown> = {}) => {
+    props = { ...props, ...next };
+    act(() => root.render(h(SketchWorkspace, props as never)));
+  };
+  render();
+  cleanup = () => {
+    act(() => root.unmount());
+    host.remove();
+  };
+  const svg = host.querySelector("svg.sketch-plate")!;
+  const line = (id: string) => host.querySelector(`[data-segment-id="${id}"]`)!;
+  const point = (id: string) => host.querySelector(`[data-sketch-entity="point"][data-point-id="${id}"]`)!;
+  return { host, svg, line, point, render, ...calls };
+}
+
+const fire = (target: EventTarget, type: string, x: number, y: number, init: PointerEventInit = {}) => act(() => {
+  target.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, button: 0, buttons: type === "pointerup" ? 0 : 1, pointerType: "mouse", pointerId: 1, isPrimary: true, clientX: x, clientY: y, ...init }));
+});
+const click = (target: EventTarget, svg: Element, x: number, y: number, init: PointerEventInit = {}) => {
+  fire(target, "pointerdown", x, y, init);
+  fire(svg, "pointerup", x, y, init);
+};
+
+/** A bow from (0,0) to (40,0): its middle lies at (20,-30), its chord's middle at (20,0) in empty air. */
+const bow = {
+  points: [
+    { id: "p1", x: 0, z: 0, mode: "corner", handleOut: { x: 0, z: -40 } },
+    { id: "p2", x: 40, z: 0, mode: "corner", handleIn: { x: 40, z: -40 } },
+  ],
+  segments: [{ id: "s0", startId: "p1", endId: "p2", kind: "bezier" }],
+} as unknown as SketchProfile;
+const straight = {
+  points: [{ id: "p1", x: 0, z: 0, mode: "corner" }, { id: "p2", x: 40, z: 0, mode: "corner" }],
+  segments: [{ id: "s0", startId: "p1", endId: "p2", kind: "line" }],
+} as unknown as SketchProfile;
+
+describe("a frame drawn with Select or Erase and a curve", () => {
+  const frame = (svg: Element, from: [number, number], to: [number, number]) => {
+    fire(svg, "pointerdown", ...from);
+    fire(svg, "pointermove", ...to);
+    fire(svg, "pointerup", ...to);
+  };
+  it.each(["select", "erase"] as const)("takes the curve by its own middle, not by the middle of the straight way between its ends (%s)", (tool) => {
+    const { svg, onSelectMany, onEraseMany } = mount(bow, { tool });
+    const taken = () => tool === "erase" ? onEraseMany.mock.calls.at(-1)?.slice(0, 2) : onSelectMany.mock.calls.at(-1)?.slice(0, 2);
+    frame(svg, [12, -36], [28, -24]);
+    expect(taken()).toEqual([[], ["s0"]]);
+    frame(svg, [12, -6], [28, 6]);
+    expect(taken()).toEqual([[], []]);
+    // By an end, as before.
+    frame(svg, [-5, -5], [5, 5]);
+    expect(taken()).toEqual([["p1"], ["s0"]]);
+  });
+  it.each(["select", "erase"] as const)("takes a straight line by its ends and its middle, as before (%s)", (tool) => {
+    const { svg, onSelectMany, onEraseMany } = mount(straight, { tool });
+    const taken = () => tool === "erase" ? onEraseMany.mock.calls.at(-1)?.slice(0, 2) : onSelectMany.mock.calls.at(-1)?.slice(0, 2);
+    frame(svg, [15, -5], [25, 5]);
+    expect(taken()).toEqual([[], ["s0"]]);
+    frame(svg, [5, -5], [15, 5]);
+    expect(taken()).toEqual([[], []]);
+    frame(svg, [35, -5], [45, 5]);
+    expect(taken()).toEqual([["p2"], ["s0"]]);
+  });
+});

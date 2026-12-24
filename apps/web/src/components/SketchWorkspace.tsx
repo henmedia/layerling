@@ -49,6 +49,7 @@ import { applyCornerAngle, sketchCornerAt, type CornerTurn, type SketchCorner } 
 import { isSegmentCurved } from "@/lib/sketchSegmentCurve";
 import { BEND_PICK_PX, BEND_POINT_PRIORITY_PX, bendPointOnSegment, bendSketchSegment, canBendSketchSegment, pickBendSegment } from "@/lib/sketchSegmentBend";
 import { DEFAULT_SKETCH_BACKGROUND, DEFAULT_SKETCH_GRID_COLOR, DEFAULT_SKETCH_PLATE_COLOR, sketchZeroLineStyle, workplaneGridLayout } from "@/lib/workplaneGrid";
+import { sketchPartsInFrame } from "@/lib/sketchFrameParts";
 import { closestPointOnSketchSegment, type SketchSegmentPlacement } from "@/lib/sketchPointRefinement";
 import { isChainDrawingTool, isSketchPanGesture, rightClickEndsChain, SKETCH_MANUAL_MAX_ZOOM, SKETCH_MAX_ZOOM, SKETCH_WHEEL_ZOOM_BOOST, SKETCH_MIN_ZOOM, sketchPinchZoomFactor, sketchWheelZoomFactor, zoomSketchViewAt, type SketchView } from "@/lib/sketchPointerControls";
 import { pickTouchTarget, type TouchCandidate } from "@/lib/sketchTouch";
@@ -2563,15 +2564,8 @@ export function SketchWorkspace({
         // The Erase tool takes away what its window holds; a click on the empty plane does nothing.
         setPointerAction(null);
         if (clicked || !onEraseMany) return;
-        const eraseContains = (point: { x: number; z: number }) => point.x >= Math.min(action.origin.x, action.current.x) && point.x <= Math.max(action.origin.x, action.current.x) && point.z >= Math.min(action.origin.z, action.current.z) && point.z <= Math.max(action.origin.z, action.current.z);
-        onEraseMany(
-          profile.points.filter(eraseContains).map((point) => point.id),
-          profile.segments.filter((segment) => {
-            const start = pointById.get(segment.startId);
-            const end = pointById.get(segment.endId);
-            return Boolean(start && end && (eraseContains(start) || eraseContains(end) || eraseContains({ x: (start.x + end.x) / 2, z: (start.z + end.z) / 2 })));
-          }).map((segment) => segment.id),
-        );
+        const erased = sketchPartsInFrame(profile, action.origin, action.current);
+        onEraseMany(erased.pointIds, erased.segmentIds);
         return;
       }
       const clickPoint = clicked ? unsnappedPointFromEvent(event) : null;
@@ -2591,17 +2585,7 @@ export function SketchWorkspace({
         setPointerAction(null);
         return;
       }
-      const minX = Math.min(action.origin.x, action.current.x);
-      const maxX = Math.max(action.origin.x, action.current.x);
-      const minZ = Math.min(action.origin.z, action.current.z);
-      const maxZ = Math.max(action.origin.z, action.current.z);
-      const contains = (point: { x: number; z: number }) => point.x >= minX && point.x <= maxX && point.z >= minZ && point.z <= maxZ;
-      const pointIds = profile.points.filter(contains).map((point) => point.id);
-      const segmentIds = profile.segments.filter((segment) => {
-        const start = pointById.get(segment.startId);
-        const end = pointById.get(segment.endId);
-        return Boolean(start && end && (contains(start) || contains(end) || contains({ x: (start.x + end.x) / 2, z: (start.z + end.z) / 2 })));
-      }).map((segment) => segment.id);
+      const { pointIds, segmentIds } = sketchPartsInFrame(profile, action.origin, action.current);
       if (event.shiftKey && onSetSelection) {
         onSetSelection(addSketchSelectionGroup(selected, pointIds, segmentIds));
       } else {
