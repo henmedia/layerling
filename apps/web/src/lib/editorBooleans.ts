@@ -6480,13 +6480,14 @@ function carriesImportedMesh(shape: WorkplaneShape): boolean {
  * come out in one colour, as the outer group only knew the inner group as one body. A group of one colour, a hole,
  * a bundle and a group that does not show its parts in their colours stay as they are.
  */
-/** Whether the solids among these show two colours or more and a bundle (or a group set to Multicolor) is among them. */
+/** Whether the solids among these show two colours or more and a bundle, a group set to Multicolor or a painted body is among them. */
 function showsSeveralColors(shapes: WorkplaneShape[]): boolean {
   const colors = new Map<string, string>();
   const solids = shapes.filter((shape) => !shape.hole && !shape.locked && !shape.hidden);
   // Only a bundle, or a group that was told to, keeps its colours through a cut: a plain group of several colours shows
-  // one colour when cut, until Multicolor is switched on for it.
-  if (!solids.some((shape) => showsOwnPartColors(shape) && (shape.groupOperation === "bundle" || shape.multicolor === true))) return false;
+  // one colour when cut, until Multicolor is switched on for it. A body with colours painted on keeps them too: a coloured
+  // 3MF or OBJ comes in as one, and came out in one colour once a hole was cut into it.
+  if (!solids.some((shape) => Boolean(shape.paint?.length) || (showsOwnPartColors(shape) && (shape.groupOperation === "bundle" || shape.multicolor === true)))) return false;
   // A locked or hidden part is no part of it, #d41721 is #D41721, and a colour painted on is a colour too.
   collectPartColors({ groupedShapes: solids } as WorkplaneShape, colors, true);
   return colors.size >= 2;
