@@ -533,8 +533,11 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
      * that state in the editor its saves may go again; with any other they would go over what that tab took.
      */
     shows() {
-      const here = own.stopped && base && shown.length > 0 ? inEditor() : null;
-      if (here && alike(shown[0]!, here.contents)) own.stopped = false;
+      const here = base && shown.length > 0 ? inEditor() : null;
+      if (!here || !alike(shown[0]!, here.contents)) return;
+      own.stopped = false;
+      // Back at the one before, by Undo: that is a change made here.
+      shown = [shown[0]!];
     },
     /** The state the open editor holds right now, with everything not handed on yet; null while no editor has the design. */
     holds: null as (() => HeldDesignState) | null,
@@ -607,8 +610,8 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
       const wasRefused = refused;
       refused = Boolean(kept?.refused) || (refused && (!kept?.base || refusedAt === null || kept.base.revision === refusedAt));
       const editor = own.ofAnotherTab() ? inEditor() : null;
-      // With nothing known of the file so far nobody can tell whether the editor has a change of its own: it may.
-      const clean = base !== null && editor?.owes === false;
+      // With nothing known of the file so far the editor may have a change of its own, unless it has what it was opened with.
+      const clean = Boolean(editor && (base ? !editor.owes : shown.some((one) => alike(one, editor.contents))));
       if (editor && wasRefused && !refused) own.stopped = true;
       know(null, null);
       const before = kept?.base && { attachments: new Map(kept.base.files), notes: new Map(kept.base.notes), bodies: kept.base.bodies, sides: kept.base.sides && new Map(kept.base.sides) };
@@ -675,8 +678,9 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
       const copy = here && !arrived && base ? copies.get(here.at) : undefined;
       if (here && copy && !copy.holds && (!copy.same || here.bodies === base?.bodies)) copy.holds = contentsOf(here.mine, here.bodies);
       own.stopped = Boolean(here && !arrived && !base && unsure && !own.elsewhere);
+      // Left to another tab that was sending it: shown only.
+      shown = own.elsewhere && here ? [contentsOf(here.mine, here.bodies)] : [];
       own.elsewhere = goneOwes = false;
-      shown = [];
       own.owes = Boolean(here && !arrived && !own.full && own.unsent(here.mine, here.bodies));
       if (here && !arrived && base) latest = newOpening();
       return latest;
@@ -688,8 +692,8 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
      * waits it lacks that one, and the record goes back to the state before; the copy the page stored then has more.
      */
     handedOn(at: number, bodies: string, mine: DesignParts) {
-      if (!base) return;
       shown = [];
+      if (!base) return;
       if (arrivedFile && !copies.has(arrivedFile.storedAt)) copies.set(arrivedFile.storedAt, { turn: ++turn, same: arrivedFile.copyBodies === base.bodies });
       copies.set(at, { turn: ++turn, same: false, holds: contentsOf(mine, bodies) });
       // Nothing gets stored, and every change adds one: the first is the one that is there.

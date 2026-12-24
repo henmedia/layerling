@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { editorHistoryEntry } from "@/lib/editorHistory";
 import { mergedDesign, withWorkplanePlaced } from "@/lib/serverDesignMerge";
-import { designPartsOf, designSidesOf, joinedSides, sameNotes, serverDesignParts, type DesignSides, type HeldDesignState, type OpenedServerFile, type PackedDesignParts, type ServerOpening } from "@/lib/serverDesignParts";
+import { designPartsOf, designSidesOf, joinedSides, sameNotes, serverDesignParts, THIS_TAB, type DesignSides, type HeldDesignState, type OpenedServerFile, type PackedDesignParts, type ServerOpening } from "@/lib/serverDesignParts";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import type { SavedTape } from "@/lib/tapeStore";
 import { NOTE_COUNT_LIMIT } from "@/lib/workplaneNotes";
@@ -350,12 +350,48 @@ describe("the record a browser keeps of a server file", () => {
     }
   });
 
+  it("back at what the other tab stored before, by Undo here: that is a change of this tab", () => {
+    const it = opened();
+    const { holder } = it;
+    let shows = stateOf("x");
+    holder.holds = () => shows;
+    fromOtherTab(it, 20, stateOf("y"));
+    shows = stateOf("y");
+    holder.shows();
+    fromOtherTab(it, 30, stateOf("z"));
+    expect(holder.onlyShows()).toBe(true);
+    shows = stateOf("z");
+    holder.shows();
+    shows = stateOf("y");
+    expect([holder.busy(), holder.onlyShows()]).toEqual([true, false]);
+  });
+
+  it("opened while another tab was sending: shown only, until it is changed here", () => {
+    const open = () => {
+      const it = opened();
+      const holder = it.again();
+      holder.leaveToOtherTab();
+      holder.start({ at: 10, mine: designPartsOf(stateOf("y")), bodies: "y" });
+      return { ...it, holder };
+    };
+    const clean = open();
+    clean.holder.holds = () => stateOf("y");
+    fromOtherTab(clean, 20, stateOf("z"));
+    expect([clean.holder.busy(), clean.holder.onlyShows()]).toEqual([false, true]);
+    // Changed, handed on, and back again: its own.
+    const changed = open();
+    changed.holder.holds = () => stateOf("y");
+    changed.holder.handedOn(15, "own", designPartsOf(stateOf("own")));
+    fromOtherTab(changed, 20, stateOf("z"));
+    expect([changed.holder.busy(), changed.holder.onlyShows()]).toEqual([true, false]);
+  });
+
   it("a tab that knew nothing of the file has its change for its own, also once another tab's copy tells what the file held", () => {
     const it = opened();
     const holder = it.again();
     holder.leaveToOtherTab();
+    holder.start({ at: 10, mine: designPartsOf(stateOf("y")), bodies: "y" });
     let shows = stateOf("own");
-    holder.start({ at: 10, mine: designPartsOf(shows), bodies: "own" });
     holder.holds = () => shows;
     fromOtherTab({ storage: it.storage, holder }, 20, stateOf("z"));
     expect([holder.busy(), holder.onlyShows()]).toEqual([true, false]);
@@ -478,7 +514,7 @@ const REFUSED = new Error("the browser refused");
 function simulate(seed: number, options: Options = {}) {
   const random = rolls(seed);
   const found: string[] = [];
-  const did = { uploads: 0, copies: 0, reloads: 0, unsentAfterReload: 0, merges: 0, renames: 0, handedOnWaiting: 0, byHand: 0, crashes: 0, refusals: 0, unsure: 0, limits: 0, otherTabBusy: 0, stopLifted: 0 };
+  const did = { uploads: 0, copies: 0, reloads: 0, unsentAfterReload: 0, merges: 0, renames: 0, handedOnWaiting: 0, byHand: 0, crashes: 0, refusals: 0, unsure: 0, limits: 0, otherTabBusy: 0, stopLifted: 0, leftToOther: 0 };
   /** Which body each was made from. */
   const from = new Map<string, string | null>([["x", null]]);
   /** What a browser's storage or the server had once. The rest goes with the page, whatever the rules are. */
@@ -530,16 +566,12 @@ function simulate(seed: number, options: Options = {}) {
 
   function page(on: Browser) {
     const { name, fate, write } = on;
-    /** This tab's id in the record. The module has one for all of them, so the storage puts each tab's own in its place. */
+    /** This tab's id in the record. The module has one for all of them, so the storage puts each tab's own in its place; that of another tab stays. */
     let id = `${name}${++tabsMade}`;
-    let ofModule = "";
     const storage = {
       ...on.storage,
-      getItem: (key: string) => on.storage.getItem(key)?.replace(`"tab":"${id}"`, `"tab":"${ofModule}"`) ?? null,
-      setItem: (key: string, value: string) => on.storage.setItem(key, value.replace(/"tab":"([^"]*)"/, (_, tab: string) => {
-        ofModule = tab;
-        return `"tab":"${id}"`;
-      })),
+      getItem: (key: string) => on.storage.getItem(key)?.replace(`"tab":"${id}"`, `"tab":"${THIS_TAB}"`) ?? null,
+      setItem: (key: string, value: string) => on.storage.setItem(key, value.replace(`"tab":"${THIS_TAB}"`, `"tab":"${id}"`)),
     };
     let holder = serverDesignParts(name, storage);
     /** The page's own: the design as it has it, the file it is tied to, what is still to be stored. */
@@ -596,13 +628,16 @@ function simulate(seed: number, options: Options = {}) {
         return false;
       }
     };
-    const unsentHere = (): { state: HeldDesignState; unsure: boolean } | null => {
+    const unsentHere = (): { state: HeldDesignState; unsure: boolean; leftTo?: boolean } | null => {
       if (options.fault === "main") return null;
       if (open) {
         if (holder.unsure()) return { state: open.mine, unsure: true };
         const unsent = holder.unsent(designPartsOf(open.mine), open.mine.bodies);
         if (unsent && !holder.onlyShows()) return { state: open.mine, unsure: false };
-        if (!cached || on.list.at <= cached.at) return unsent ? { state: open.mine, unsure: otherIsBusy() } : null;
+        if (!cached || (on.list.at <= cached.at && !(holder.ofAnotherTab() && on.copy.at > cached.at))) {
+          const leftTo = unsent && holder.ofAnotherTab() && otherIsBusy();
+          return unsent ? { state: open.mine, unsure: leftTo, leftTo } : null;
+        }
         const { at, state } = on.copy;
         const look = serverDesignParts(name, storage);
         return look.recorded() && (!look.restore(at, designPartsOf(state), state.bodies) || look.unsent(designPartsOf(state), state.bodies)) ? { state, unsure: true } : null;
@@ -785,6 +820,11 @@ function simulate(seed: number, options: Options = {}) {
           return;
         }
         const sameFile = options.fault === "main" ? false : holder.standsOn(revision);
+        // Nothing to take over: the file is the one the change was made in, and the other tab sends it.
+        if (open && here?.leftTo && sameFile) {
+          did.leftToOther += 1;
+          return;
+        }
         const joined = here ? mergedDesign(holder, here.state, theirs, { sameFile, unsure: here.unsure }) : null;
         if (joined) did.merges += 1;
         const known = options.fault === "main" ? null : holder.knownSides();
@@ -1027,7 +1067,7 @@ describe("two computers and a server in any order: bodies, notes and what stands
       for (const [key, count] of Object.entries(run.did)) did[key] = (did[key] ?? 0) + count;
     }
     expect(failed.slice(0, 12), `${failed.length} of ${runs}`).toEqual([]);
-    const onlyWith: Record<string, boolean | undefined> = { crashes: options.crashes, refusals: options.refusals, unsure: options.crashes, limits: options.limits, otherTabBusy: options.tabs, stopLifted: options.tabs && options.limits, handedOnWaiting: !options.tabs };
+    const onlyWith: Record<string, boolean | undefined> = { crashes: options.crashes, refusals: options.refusals, unsure: options.crashes, limits: options.limits, otherTabBusy: options.tabs, stopLifted: options.tabs && options.limits, leftToOther: options.tabs, handedOnWaiting: !options.tabs };
     for (const [key, count] of Object.entries(did)) if (onlyWith[key] ?? !(key in onlyWith)) expect(count, key).toBeGreaterThan(runs / 40);
   };
   const faults = (fault: Fault, options: Options = {}, runs = 60) => new Set(Array.from({ length: runs }, (_, seed) => simulate(seed, { ...options, fault }).found).flat());
