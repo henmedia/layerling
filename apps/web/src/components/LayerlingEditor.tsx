@@ -186,7 +186,6 @@ import { printCheckOverhangs, type PrintCheckOverhangs } from "@/lib/printCheckO
 import type { PrintCheckLine, PrintCheckSettings, PrintCheckToolState } from "./workplane/PrintCheckPanel";
 import { normalizePrintCheckOptions, printCheckFloating, printCheckSmallContacts, printCheckTopLevelId, printCheckWarnings, PRINT_CHECK_NOZZLE_LIMITS, readPrintCheckSettings, writePrintCheckSettings } from "@/lib/printCheck";
 import { deformKeepingZones, hasZoneDeform, keepShapeZonesForDeform, keepShapeZonesReaching, offersKeepShapeZone, scaleShapesByPercentKeepingZones, stretchPlaneClearOfZones } from "@/lib/keepShapeZone";
-import { worldBoxOfShapes } from "@/lib/scaleByPercent";
 import { MODEL_SCALE_RATIO_MAX, MODEL_SCALE_RATIO_MIN, modelScalePercent, type ModelScaleAxis } from "@/lib/modelScale";
 import { isSameSize, resizedCopy, SAME_SIZE, shapeSize, sizeFactorsBetween, type ShapeSize, type SizeFactors } from "@/lib/duplicateResize";
 import { canToggleGroupColors, colorForParts, groupShowsPartColors } from "@/lib/groupColors";
@@ -230,7 +229,7 @@ import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds, cloneWorkplaneS
 import { normalizeRibStyle, ribFootSwitch, ribGussetWallKeepingPlace, ribLengthKeepingPatch, ribThicknessOnFootPatch } from "@/lib/rib";
 import { pasteCenteringShift, pasteNudged } from "@/lib/pasteCentering";
 import { faceWorkplaneCenteringShift, workplaneCenteringOffset, workplaneFootprintBounds } from "@/lib/workplaneCentering";
-import { pruneUnusedSharedViewportResources } from "@/components/workplane/ViewportOverlays";
+import { measuredShapesExtent, pruneUnusedSharedViewportResources } from "@/components/workplane/ViewportOverlays";
 import { bakeCadMetadataForShapeTransform, cadBrepTransformForShape, cadModifierPrimitiveForAnalyticShape, cadModifierPrimitiveForBakedShape, importedStepPartForShape } from "@/lib/cadBakeMetadata";
 import { hasOneToOneCadComponentMapping } from "@/lib/cadModifierGroups";
 import { EXACT_SINCE_MESH_NUMBERED, cadGridfinitySegmentCount, cadModifierEnclosureForShape, hasExactSinceMeshNumberedPart, meshNumberedEdgeEntry, cadModifierGridfinityForShape, cadModifierHelicalGearForShape, cadModifierHirthForShape, cadModifierEnergyChainForShape, cadModifierProfileForShape, cadModifierSpringForShape, cadModifierThreadForShape, cadProfileExpectation, cadProfileSegmentCount, textGlyphProfiles, withinExactProfileLimit } from "@/lib/cadProfileExtrusion";
@@ -2712,6 +2711,12 @@ function spreadStatus(selection: WorkplaneShape[], anchorId: string | null, axis
     gapDisabled,
     gapTitle: gapDisabled && typed ? spreadProblemMessage(typed) : t("align.spreadGap", { label }),
   };
+}
+
+/** How large bodies are together in the world, as the frame round them says: what a model scale starts from. */
+function worldSizeOfShapes(shapes: readonly WorkplaneShape[]) {
+  const { min, max } = measuredShapesExtent(shapes, new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3());
+  return max.sub(min);
 }
 
 function alignmentStatuses(selection: WorkplaneShape[], anchorId: string | null, axes: AlignAxes | null = null, scene: readonly WorkplaneShape[] = selection): AlignHandleStatus[] {
@@ -5317,7 +5322,7 @@ export function LayerlingEditor({
   // The box the selection takes up, for the model scale in Scale by percent (only while the window is open).
   const scalePercentSelectionSize = useMemo(() => {
     if (!scalePercentOpen || selectedShapes.length === 0) return { width: 0, depth: 0, height: 0 };
-    const size = worldBoxOfShapes(selectedShapes).getSize(new THREE.Vector3());
+    const size = worldSizeOfShapes(selectedShapes);
     return { width: size.x, depth: size.z, height: size.y };
   }, [scalePercentOpen, selectedShapes]);
   // The keep-shape zones that reach into the selection, for the window to say they take part (keepShapeZone.ts).
@@ -23844,7 +23849,7 @@ export function LayerlingEditor({
         if (ratio !== null) {
           const realSize = typeof params.realSize === "number" ? params.realSize : null;
           const axis: ModelScaleAxis = params.realSizeAxis === "length" ? "length" : "height";
-          const size = worldBoxOfShapes(currentShapes().filter((shape) => ids.includes(shape.id))).getSize(new THREE.Vector3());
+          const size = worldSizeOfShapes(currentShapes().filter((shape) => ids.includes(shape.id)));
           percent = modelScalePercent(ratio, realSize, { width: size.x, depth: size.z, height: size.y }, axis);
           if (!Number.isFinite(percent)) throw new Error(`scale must be between ${MODEL_SCALE_RATIO_MIN} and ${MODEL_SCALE_RATIO_MAX}, realSize a size in mm above 0`);
         }

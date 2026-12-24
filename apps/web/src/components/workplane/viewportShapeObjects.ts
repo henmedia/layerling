@@ -125,7 +125,7 @@ import { fastCalmEdgesGeometry, fastEdgesGeometry } from "@/lib/fastEdgesGeometr
 import { createFlaredShapeGeometry } from "@/lib/flaredShapeGeometry";
 import { shapeFlare } from "@/lib/shapeFlare";
 import { buildImportedMeshGeometry, computeImportedBoundsTree, putGeometryOnBase, takePreparedImportedMeshGeometry } from "@/lib/importedMeshDisplay";
-import { RENDER_LAYER_HELPERS, sharedOverlayLineMaterial, sharedShapeGeometryCache, sharedEdgesGeometryCache, sharedShapeMaterialCache, type ThreeState, quaternionForShape, shapeCenter, measuredShapesExtent, projectShapeExtent, setObjectRenderLayer, freezeStaticObjectMatrices, trimSharedShapeGeometryCache, releaseSharedShapeGeometry, trimSharedShapeMaterialCache, releaseSharedShapeMaterials, disposeMaterialResource, disposeChildren, disposeObject } from "@/components/workplane/ViewportOverlays";
+import { RENDER_LAYER_HELPERS, sharedOverlayLineMaterial, sharedShapeGeometryCache, sharedEdgesGeometryCache, sharedShapeMaterialCache, type ThreeState, quaternionForShape, shapeCenter, measuredShapeExtent, measuredShapesExtent, projectShapeExtent, setObjectRenderLayer, freezeStaticObjectMatrices, trimSharedShapeGeometryCache, releaseSharedShapeGeometry, trimSharedShapeMaterialCache, releaseSharedShapeMaterials, disposeMaterialResource, disposeChildren, disposeObject } from "@/components/workplane/ViewportOverlays";
 
 export const MIN_SHAPE_SIZE = 0.01;
 export const RENDER_LAYER_MODIFIERS = 3;
@@ -1963,7 +1963,9 @@ export function selectionFrameForShapes(
   }
 
   selected.forEach((shape) => {
-    const { min, max } = projectShapeExtent(shape, xAxis, yAxis, zAxis, origin);
+    // One body's frame is its own box, whose sides its handles set. Round several bodies it lies where they really end:
+    // beside a post turned 45 degrees about its own axis it stood 4 mm off, and its figures were not the selection's.
+    const { min, max } = (singleShape ? projectShapeExtent : measuredShapeExtent)(shape, xAxis, yAxis, zAxis, origin);
     localMin.min(min);
     localMax.max(max);
   });

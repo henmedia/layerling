@@ -26,7 +26,7 @@ import { canonicalizeShape, cleanNearZero, keepsRoundFootprint, mirroredAxisCoun
 import { type DimensionMark, type RotationAxis, type RotationPlaneView, type RotationWheelView, type TransformHandleKind } from "@/components/workplane/TransformOverlay";
 import type { WorkplaneShape } from "@/types/layerling";
 import { directionIsOwnShapeAxis } from "@/lib/geometryRotation";
-import { projectShapeExtent, quaternionForShape, shapeCenter } from "@/components/workplane/ViewportOverlays";
+import { measuredShapeExtent, projectShapeExtent, quaternionForShape, shapeCenter } from "@/components/workplane/ViewportOverlays";
 import { MIN_SHAPE_SIZE, boxDimensionsAlongAxes, clamp, selectionFrameForShapes } from "./viewportShapeObjects";
 import { framePoint, frameLocalPoint, selectionFrameCorners } from "./viewportTransformOverlays";
 
@@ -276,7 +276,8 @@ export function heightResizeLandedFaceY(
   for (const item of items) {
     const patch = patches.find((entry) => entry.id === item.id)?.patch;
     const after = canonicalizeShape(patch ? { ...item.startShape, ...patch } : item.startShape);
-    const { min, max } = projectShapeExtent(after, WORLD_X_AXIS, WORLD_Y_AXIS, WORLD_Z_AXIS, WORLD_ORIGIN);
+    // As selectionFrameForShapes measures: one body by its box, several where they really end.
+    const { min, max } = (items.length === 1 ? projectShapeExtent : measuredShapeExtent)(after, WORLD_X_AXIS, WORLD_Y_AXIS, WORLD_Z_AXIS, WORLD_ORIGIN);
     if (min.y < minY) minY = min.y;
     if (max.y > maxY) maxY = max.y;
   }

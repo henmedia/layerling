@@ -1690,16 +1690,19 @@ export function measuredHeightBox(shape: WorkplaneShape): HeightSnapBox {
 /**
  * The heights the lift arrow snaps to (forum, Kanal-Nautiker): the bottom, middle and top of the other visible bodies
  * against those of the lifted selection, as the arrows on the plate snap to edges and middles. Null with no body to snap to.
+ * The others count where they really end. The moved ones too, but for a single body at the height handle, which resizes the
+ * box round it (`boxOf` left out).
  */
 export function liftHeightSnapFor(
   shapes: WorkplaneShape[],
   ids: readonly string[],
   movingShapes?: readonly WorkplaneShape[],
-  boxOf: (shape: WorkplaneShape) => HeightSnapBox = worldHeightBox,
+  boxOf?: (shape: WorkplaneShape) => HeightSnapBox,
 ): { moving: HeightSnapBox; targets: HeightSnapBox[] } | null {
   const moved = new Set(ids);
-  const boxes = (movingShapes ?? shapes.filter((entry) => moved.has(entry.id))).map(boxOf);
-  const targets = shapes.filter((entry) => !moved.has(entry.id) && !entry.hidden && !entry.previewOnly).map(boxOf);
+  const lifted = movingShapes ?? shapes.filter((entry) => moved.has(entry.id));
+  const boxes = lifted.map(boxOf ?? (lifted.length === 1 ? worldHeightBox : measuredHeightBox));
+  const targets = shapes.filter((entry) => !moved.has(entry.id) && !entry.hidden && !entry.previewOnly).map(measuredHeightBox);
   if (boxes.length === 0 || targets.length === 0) return null;
   const moving = boxes.reduce((all, box) => ({
     minY: Math.min(all.minY, box.minY), maxY: Math.max(all.maxY, box.maxY),

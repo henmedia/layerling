@@ -1,7 +1,9 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
-import { moveSnapTargets, shapeFrameSnap, shapeSnapBox, unionSnapBox } from "@/components/WorkplaneViewport";
-import { projectShapeExtent } from "@/components/workplane/ViewportOverlays";
+import { liftHeightSnapFor, moveSnapTargets, shapeFrameSnap, shapeSnapBox, unionSnapBox } from "@/components/WorkplaneViewport";
+import { projectShapeExtent, quaternionForShape, shapeCenter } from "@/components/workplane/ViewportOverlays";
+import { heightResizeLandedFaceY, resizeSelectionFromHandle, resizeShapeAlongFrameNormal, resizeSignsForHandle, selectionWorldYBounds, type TransformDragState } from "@/components/workplane/viewportResize";
+import { selectionFrameForShapes } from "@/components/workplane/viewportShapeObjects";
 import { boundsForShapes, meshAabb } from "@/lib/editorMeshCore";
 import { boxEdgeTargets, objectSnapOffset, shiftSnapBox } from "@/lib/objectSnap";
 import { horizontalPlacementWorkplane, type PlacementWorkplane } from "@/lib/placementWorkplane";
@@ -127,5 +129,92 @@ describe("centring on a face", () => {
       expect((box.minY + box.maxY) / 2).toBeCloseTo(5, 6);
       expect(middleOn(laid, face)).toEqual([expect.closeTo(0, 6), expect.closeTo(0, 6)]);
     }
+  });
+});
+
+describe("the frame round several bodies", () => {
+  const post = body("post", { rotation: 45 });
+  const box = body("box", { kind: "box", x: 40, z: 10 });
+  const both = [post, box];
+  const drag = (shapes: WorkplaneShape[], handle: string, point: THREE.Vector3) => {
+    const selectionFrame = selectionFrameForShapes(shapes, shapes.map((shape) => shape.id), plate)!;
+    const items = shapes.map((shape) => ({ id: shape.id, startShape: shape, startCenter: shapeCenter(shape), startQuaternion: quaternionForShape(shape) }));
+    return { selectionFrame, items, scaleStartPoint: new THREE.Vector3(), scaleSigns: resizeSignsForHandle(handle), point } as unknown as TransformDragState & { point: THREE.Vector3 };
+  };
+  const applied = (shapes: WorkplaneShape[], patches: { id: string; patch: Partial<WorkplaneShape> }[]) =>
+    shapes.map((shape) => canonicalizeShape({ ...shape, ...patches.find((entry) => entry.id === shape.id)?.patch } as WorkplaneShape));
+
+  it("lies on the bodies, as their size together says, not 4 mm beside a turned post", () => {
+    const frame = selectionFrameForShapes(both, ["post", "box"], plate)!;
+    const real = boundsForShapes(both);
+    expect(frame.width).toBeCloseTo(real.maxX - real.minX, 6);
+    expect(frame.depth).toBeCloseTo(real.maxZ - real.minZ, 6);
+    expect(frame.center.x).toBeCloseTo((real.minX + real.maxX) / 2, 6);
+    expect(frame.width).toBeCloseTo(60, 2);
+  });
+
+  it("stays the body's own box round one body, whose sides the handles set", () => {
+    for (const shape of [post, body("tilted", { rotationX: 30, rotation: 45 }), body("star", { kind: "star", rotation: 20 }), body("lean", { kind: "box", extrudeTopOffsetX: 5 })]) {
+      const frame = selectionFrameForShapes([shape], [shape.id], plate)!;
+      const { min, max } = projectShapeExtent(shape, frame.xAxis, frame.yAxis, frame.zAxis, shapeCenter(shape));
+      expect(frame.width).toBeCloseTo(max.x - min.x, 9);
+      expect(frame.height).toBeCloseTo(max.y - min.y, 9);
+      expect(frame.depth).toBeCloseTo(max.z - min.z, 9);
+    }
+  });
+
+  it("scales to the size asked for with Shift on a corner, the corner across and the plate held", () => {
+    const tilted = body("tilted", { rotationX: 30, rotation: 45 });
+    const standing = { ...tilted, elevation: (tilted.elevation ?? 0) - meshAabb(tilted).minY };
+    for (const shapes of [both, [standing, box]]) {
+      const transform = drag(shapes, "corner-right-far", new THREE.Vector3());
+      const { selectionFrame: frame } = transform;
+      const [sx, sz] = [transform.scaleSigns!.x, transform.scaleSigns!.z];
+      const pull = new THREE.Vector3(sx * frame.width * 0.5, 0, sz * frame.depth * 0.5);
+      const before = boundsForShapes(shapes);
+      const after = boundsForShapes(applied(shapes, resizeSelectionFromHandle(transform, pull, "corner-right-far", true, false, 0, 1000)));
+      expect(after.maxX - after.minX).toBeCloseTo((before.maxX - before.minX) * 1.5, 2);
+      expect(after.maxZ - after.minZ).toBeCloseTo((before.maxZ - before.minZ) * 1.5, 2);
+      expect(sx > 0 ? after.minX : after.maxX).toBeCloseTo(sx > 0 ? before.minX : before.maxX, 2);
+      expect(sz > 0 ? after.minZ : after.maxZ).toBeCloseTo(sz > 0 ? before.minZ : before.maxZ, 2);
+      expect(after.minY).toBeCloseTo(before.minY, 2);
+    }
+  });
+
+  it("holds the side across better than the boxes did when one side is pulled", () => {
+    const tilted = body("tilted", { rotationX: 30, rotation: 45 });
+    for (const shapes of [both, [tilted, box]]) {
+      for (const [handle, x, z] of [["right-mid", 12, 0], ["left-mid", -12, 0], ["near-mid", 0, 12], ["far-mid", 0, -12]] as const) {
+        const transform = drag(shapes, handle, new THREE.Vector3());
+        const before = boundsForShapes(shapes);
+        const after = boundsForShapes(applied(shapes, resizeSelectionFromHandle(transform, new THREE.Vector3(x, 0, z), handle, false, false, 0, 1000)));
+        const [held, was, moved, start] = x
+          ? x > 0 ? [after.minX, before.minX, after.maxX, before.maxX] : [after.maxX, before.maxX, after.minX, before.minX]
+          : z > 0 ? [after.minZ, before.minZ, after.maxZ, before.maxZ] : [after.maxZ, before.maxZ, after.minZ, before.minZ];
+        // A turned body cannot be stretched askew, so what is left over shows on its own side: by the boxes up to 1.67 mm in
+        // width and 3.97 mm in depth. Where the box standing straight is the side held or pulled, that side is exact.
+        const off = Math.abs(held - was) + Math.abs(moved - start - x - z);
+        expect(off).toBeLessThan(x ? 1 : shapes[0] === post ? 1.9 : 3.2);
+      }
+    }
+  });
+
+  it("lands the height handle on a neighbour and says so, with a tilted body in the selection", () => {
+    const tilted = body("tilted", { rotationX: 30, rotation: 45 });
+    const tall = body("tall", { kind: "box", x: 60, height: 40 });
+    const shapes = [tilted, tall];
+    const ball = body("ball", { kind: "sphere", x: -50, rotationX: 30, rotation: 45, elevation: 30 });
+    const snap = liftHeightSnapFor([...shapes, ball], ["tilted", "tall"], shapes)!;
+    const frame = selectionFrameForShapes(shapes, ["tilted", "tall"], plate)!;
+    expect(snap.moving.minY).toBeCloseTo(selectionWorldYBounds(frame).min, 6);
+    expect(snap.moving.maxY).toBeCloseTo(selectionWorldYBounds(frame).max, 6);
+    // The ball's own top, 50 mm up, not its box's.
+    expect(Math.abs(snap.targets[0].maxY - 50)).toBeLessThan(0.03);
+    const items = shapes.map((shape) => ({ id: shape.id, startShape: shape, startCenter: shapeCenter(shape), startQuaternion: quaternionForShape(shape) }));
+    const height = 50 - selectionWorldYBounds(frame).min;
+    const patches = items.map((item) => ({ id: item.id, patch: resizeShapeAlongFrameNormal(item.startShape, frame, height, false) }));
+    const landed = heightResizeLandedFaceY(items, patches, height, false)!;
+    expect(landed).toBeCloseTo(boundsForShapes(applied(shapes, patches)).maxY, 2);
+    expect(landed).toBeCloseTo(50, 2);
   });
 });
