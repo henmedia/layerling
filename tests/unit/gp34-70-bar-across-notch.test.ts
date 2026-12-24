@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { cadSketchRegions, silhouetteSketchProfile } from "@/lib/sketchCadProfile";
-import { polygonInside } from "@/lib/sketchContainment";
+import { outlineWithin } from "@/lib/sketchContainment";
 import type { SketchProfile } from "@/types/layerling";
 
 const ring = (id: string, corners: number[][]): SketchProfile => ({
@@ -12,10 +12,11 @@ const holes = (profile: SketchProfile) => cadSketchRegions(profile).map((region)
 const U = ring("u", [[0, 0], [30, 0], [30, 30], [20, 30], [20, 10], [10, 10], [10, 30], [0, 30]]);
 
 describe("gp34-70: an outline laid across the opening of another", () => {
-  it("is a body of its own, not a hole, and stays in the silhouette", () => {
+  it("is a body of its own, not a hole", () => {
     const bar = ring("b", [[5, 15], [25, 15], [25, 20], [5, 20]]);
     expect(holes(both(U, bar))).toEqual([0, 0]);
-    expect(silhouetteSketchProfile(both(U, bar)).segments).toHaveLength(12);
+    // The silhouette leaves it out as before: that body was sound, and saved sketches are built from it.
+    expect(silhouetteSketchProfile(both(U, bar)).segments).toHaveLength(8);
   });
 
   it("is a hole as before where it stays in, touches, or is crossed by a hair only", () => {
@@ -36,7 +37,7 @@ describe("gp34-70: an outline laid across the opening of another", () => {
       const at = (radius: number, amount: number) => ({ x: radius * Math.cos(margin + amount * (Math.PI - 2 * margin)), z: radius * Math.sin(margin + amount * (Math.PI - 2 * margin)) });
       return [...Array.from({ length: steps + 1 }, (_, i) => at(outer, i / steps)), ...Array.from({ length: steps + 1 }, (_, i) => at(inner, 1 - i / steps))];
     };
-    expect(polygonInside(sector(103, 110, 32, 0.1), sector(100, 120, 32, 0))).toBe(true);
-    expect(polygonInside(circle(99, 64, 0.5), circle(100, 64, 0))).toBe(true);
+    expect(outlineWithin(sector(103, 110, 32, 0.1), sector(100, 120, 32, 0))).toBe(true);
+    expect(outlineWithin(circle(99, 64, 0.5), circle(100, 64, 0))).toBe(true);
   });
 });

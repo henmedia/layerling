@@ -1,5 +1,5 @@
 import { circularArcCenter } from "@/lib/sketchCircularArc";
-import { pointInPolygon, polygonInside, type PlanePoint } from "@/lib/sketchContainment";
+import { outlineWithin, pointInPolygon, type PlanePoint } from "@/lib/sketchContainment";
 import type { SketchPoint, SketchProfile, SketchSegment } from "@/types/layerling";
 
 /**
@@ -952,11 +952,11 @@ function dxfParts(
   const boxWithin = (inner: number, outer: number, slack: number) => boxes[inner].minX >= boxes[outer].minX - slack && boxes[inner].maxX <= boxes[outer].maxX + slack
     && boxes[inner].minZ >= boxes[outer].minZ - slack && boxes[inner].maxZ <= boxes[outer].maxZ + slack;
   const polygonWithin = (inner: number, outer: number) => {
-    if (boxWithin(inner, outer, BOX_SLACK) && polygonInside(polygons[inner], polygons[outer])) return true;
+    if (boxWithin(inner, outer, BOX_SLACK) && outlineWithin(polygons[inner], polygons[outer])) return true;
     const reach = reaches[outer];
     if (!(reach > NESTING_SAGITTA) || !boxWithin(inner, outer, reach)) return false;
     return polygons[inner].every((point) => pointInPolygon(point, polygons[outer]) || nearPolygon(point, polygons[outer], reach))
-      && polygonInside(finePolygon(inner), finePolygon(outer));
+      && outlineWithin(finePolygon(inner), finePolygon(outer));
   };
   const inside = (inner: number, outer: number) => inner !== outer && areas[outer] > areas[inner] && polygonWithin(inner, outer);
   const containers = rings.map((_, index) => rings.map((__, other) => other).filter((other) => inside(index, other)));

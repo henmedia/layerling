@@ -87,7 +87,7 @@ function sideRunsOutside(inner: readonly PlanePoint[], outer: readonly PlanePoin
  * outlines cross, a corner of one can sit exactly on the other, and two squares pushed over each
  * other have corners in each other. So every corner counts, and the ones that touch the outline
  * (a point the two share) are left out; the outline is inside when none is outside and at least
- * one is clearly in, and no side leaves it between two corners.
+ * one is clearly in.
  */
 export function polygonInside(inner: readonly PlanePoint[], outer: readonly PlanePoint[]) {
   let inside = 0;
@@ -96,7 +96,16 @@ export function polygonInside(inner: readonly PlanePoint[], outer: readonly Plan
     if (!pointInPolygon(point, outer)) return false;
     inside += 1;
   }
-  return inside > 0 && !sideRunsOutside(inner, outer);
+  return inside > 0;
+}
+
+/**
+ * Is `inner` a hole of `outer`, or an outline in one? As {@link polygonInside}, but not where one of its sides runs
+ * clearly outside between two corners: a bar across the opening of a U is a body of its own. The silhouette goes on by
+ * the corners alone, as sketches saved with it were built.
+ */
+export function outlineWithin(inner: readonly PlanePoint[], outer: readonly PlanePoint[]) {
+  return polygonInside(inner, outer) && !sideRunsOutside(inner, outer);
 }
 
 export type NestedRecord<T> = { item: T; polygon: readonly PlanePoint[]; area: number };
@@ -132,7 +141,7 @@ export function nestOutlines<T>(records: ReadonlyArray<NestedRecord<T>>): Array<
     const inner = boxes[innerIndex];
     const answer = inner.minX >= outer.minX - BOX_SLACK && inner.maxX <= outer.maxX + BOX_SLACK
       && inner.minZ >= outer.minZ - BOX_SLACK && inner.maxZ <= outer.maxZ + BOX_SLACK
-      && polygonInside(sorted[innerIndex].polygon, sorted[outerIndex].polygon);
+      && outlineWithin(sorted[innerIndex].polygon, sorted[outerIndex].polygon);
     known.set(key, answer);
     return answer;
   };
