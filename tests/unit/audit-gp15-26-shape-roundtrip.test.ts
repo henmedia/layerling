@@ -83,7 +83,7 @@ function randomCustomizationForKind(kind: ShapeKind, rng: () => number): Record<
     c.sides = maybe(rng, () => randNum(rng, 3, 96, true));
   }
   if (kind === "egg") {
-    c.eggParts = maybe(rng, () => pick(rng, ["whole", "screw", "slip", "click"]));
+    c.eggParts = maybe(rng, () => pick(rng, ["whole", "crack", "broken", "screw", "slip", "click"]));
     c.eggWidth = maybe(rng, () => randNum(rng, 5, 200));
     c.eggHeight = maybe(rng, () => randNum(rng, 5, 200));
     c.eggWidest = maybe(rng, () => randNum(rng, 0.2, 0.7));
@@ -93,6 +93,11 @@ function randomCustomizationForKind(kind: ShapeKind, rng: () => number): Record<
     c.eggGap = maybe(rng, () => randNum(rng, 0, 0.7));
     c.eggNeck = maybe(rng, () => randNum(rng, 2, 50));
     c.eggPitch = maybe(rng, () => randNum(rng, 1, 9));
+    c.eggTeeth = maybe(rng, () => randNum(rng, 1, 30));
+    c.eggToothHeight = maybe(rng, () => randNum(rng, 0, 0.8));
+    c.eggCrackAt = maybe(rng, () => randNum(rng, 0, 1));
+    c.eggCrackWidth = maybe(rng, () => randNum(rng, 0, 12));
+    c.eggCrackDepth = maybe(rng, () => randNum(rng, 0, 12));
   }
   if (kind === "pyramid" || kind === "polygon" || kind === "trapezohedron") {
     c.sides = maybe(rng, () => randNum(rng, 3, 24, true));

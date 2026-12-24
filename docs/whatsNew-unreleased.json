@@ -11,9 +11,9 @@
       "da": "Et æg, du kan åbne og fylde"
     },
     "body": {
-      "en": "The shape library has a new shape, Egg. As it comes it is one solid egg. Under Parts you choose two hollow halves instead, which screw, slip or click together, for example to hide sweets in at Easter. The halves stand side by side ready to print.\n\nThe egg can also have a flat base to stand on and a hole for a string to hang it up.",
-      "de": "Die Formenbibliothek hat eine neue Form, Ei. Zuerst ist es ein massives Ei. Unter Teile wählst du stattdessen zwei hohle Hälften, die sich schrauben, stecken oder zusammenklicken lassen, etwa um zu Ostern Süßes darin zu verstecken. Die Hälften stehen druckfertig nebeneinander.\n\nDas Ei bekommt auf Wunsch auch einen flachen Boden zum Hinstellen und ein Loch für einen Faden zum Aufhängen.",
-      "da": "Formbiblioteket har en ny form, Æg. Først er det ét massivt æg. Under Dele vælger du i stedet to hule halvdele, som skrues, stikkes eller klikkes sammen, for eksempel til at gemme slik i til påske. Halvdelene står side om side, klar til print.\n\nÆgget kan også få en flad bund at stå på og et hul til en snor, så det kan hænges op."
+      "en": "The shape library has a new shape, Egg. As it comes it is one solid egg. Under Parts you choose two hollow halves instead, which screw, slip or click together, for example to hide sweets in at Easter. The halves stand side by side ready to print.\n\nOr give the egg a jagged crack, as a groove round it or broken into two shells that fit together. You set how many teeth it has, how high they are and where the crack runs.\n\nThe egg can also have a flat base to stand on and a hole for a string to hang it up.",
+      "de": "Die Formenbibliothek hat eine neue Form, Ei. Zuerst ist es ein massives Ei. Unter Teile wählst du stattdessen zwei hohle Hälften, die sich schrauben, stecken oder zusammenklicken lassen, etwa um zu Ostern Süßes darin zu verstecken. Die Hälften stehen druckfertig nebeneinander.\n\nOder du gibst dem Ei eine gezackte Bruchkante, als Rille rundherum oder aufgebrochen in zwei Schalen, die zusammenpassen. Wie viele Zacken es sind, wie hoch sie sind und wo die Bruchkante verläuft, stellst du ein.\n\nDas Ei bekommt auf Wunsch auch einen flachen Boden zum Hinstellen und ein Loch für einen Faden zum Aufhängen.",
+      "da": "Formbiblioteket har en ny form, Æg. Først er det ét massivt æg. Under Dele vælger du i stedet to hule halvdele, som skrues, stikkes eller klikkes sammen, for eksempel til at gemme slik i til påske. Halvdelene står side om side, klar til print.\n\nEller giv ægget en takket revne, som en rille rundt om eller knækket i to skaller, der passer sammen. Du bestemmer, hvor mange takker der er, hvor høje de er, og hvor revnen går.\n\nÆgget kan også få en flad bund at stå på og et hul til en snor, så det kan hænges op."
     },
     "guide": {
       "section": "addShape"
@@ -91,6 +91,26 @@
     "body": {
       "en": "The shape library has a French cleat under the wall systems: two rails that hook into each other by their slopes. One is screwed to the wall, the other sits on the back of what you hang up, and you can lift it off again at any time.\n\nLength, height, thickness, angle, play and screw holes can be set, also later. Both rails print without supports.",
       "de": "Die Formenbibliothek hat bei den Wandsystemen einen French Cleat: zwei Leisten, die mit ihren Schrägen ineinandergreifen. Eine wird an die Wand geschraubt, die andere sitzt auf der Rückseite dessen, was du aufhängst, und du kannst es jederzeit wieder abheben.\n\nLänge, Höhe, Dicke, Winkel, Spiel und Schraubenlöcher lassen sich einstellen, auch später noch. Beide Leisten lassen sich ohne Stützen drucken."
+    }
+  },
+  {
+    "topic": {
+      "en": "Handling",
+      "de": "Bedienung",
+      "da": "Betjening"
+    },
+    "title": {
+      "en": "Move a group by the space between its parts",
+      "de": "Gruppen am Zwischenraum verschieben",
+      "da": "Flyt en gruppe i mellemrummet"
+    },
+    "body": {
+      "en": "Small parts far apart in one group were hard to grab. Once the group is selected, you can now drag it anywhere within its frame, also where there is nothing between the parts.\n\nA click there still clears the selection. To draw a selection box there, hold Shift.",
+      "de": "Kleine Teile, die in einer Gruppe weit auseinander liegen, waren schwer zu greifen. Ist die Gruppe ausgewählt, ziehst du sie jetzt überall innerhalb ihres Rahmens, auch dort, wo zwischen den Teilen nichts ist.\n\nEin Klick dort hebt die Auswahl weiterhin auf. Für einen Auswahlrahmen an dieser Stelle hältst du Umschalt.",
+      "da": "Små dele langt fra hinanden i en gruppe var svære at gribe. Når gruppen er valgt, kan du nu trække den overalt inden for dens ramme, også hvor der ikke er noget mellem delene.\n\nEt klik der rydder stadig markeringen. Hold Shift nede for at trække en markeringsramme der."
+    },
+    "guide": {
+      "chapter": "select"
     }
   },
   {
@@ -313,9 +333,9 @@
       "da": "Små ting rettet"
     },
     "body": {
-      "en": "– A dormer on a roof no longer loses a corner when you group it.\n– The plate of a new loose insert in a hollowed box is always 0.8 mm thick; often it was only 0.4 mm.\n– In a group in several colours, a part standing on a floor no longer colours the floor around it.\n– The mirror buttons in a sketch show the right signs again.\n– OBJ files with a # in the names of their materials keep their parts and colours apart.\n• Knurling set to rise out of a body now raises its diamonds; before, it was turned inside out.\n• The hatching on flush faces stays fine when everything is selected.\n• On a turned body, a size handle now marks the field whose value it changes.",
-      "de": "– Eine Gaube auf einem Dach verliert beim Gruppieren keine Ecke mehr.\n– Die Platte eines neuen losen Einsatzes in einer ausgehöhlten Box ist immer 0,8 mm dick; oft waren es nur 0,4 mm.\n– In einer mehrfarbigen Gruppe färbt ein Teil, das auf einem Boden steht, den Boden um sich herum nicht mehr mit.\n– Die Spiegeln-Knöpfe in der Skizze zeigen wieder die richtigen Zeichen.\n– Bei OBJ-Dateien mit einem # in den Materialnamen bleiben Teile und Farben getrennt.\n• Eine Rändelung, die aus dem Körper heraus stehen soll, hebt jetzt ihre Rauten an; vorher war sie umgestülpt.\n• Die Schraffur auf bündigen Flächen bleibt fein, auch wenn alles ausgewählt ist.\n• An einem gedrehten Körper zeigt ein Größengriff jetzt das Feld an, dessen Wert er ändert.",
-      "da": "– En kvist på et tag mister ikke længere et hjørne, når du grupperer den.\n– Pladen i en ny løs indsats i en udhulet kasse er altid 0,8 mm tyk; ofte var den kun 0,4 mm.\n– I en flerfarvet gruppe farver en del, der står på en bund, ikke længere bunden omkring sig.\n– Spejlknapperne i en skitse viser igen de rigtige tegn.\n– OBJ-filer med et # i materialenavnene holder deres dele og farver adskilt.\n• En rifling, der skal stå ud af legemet, løfter nu sine romber; før var den vendt på vrangen.\n• Skraveringen på flugtende flader forbliver fin, også når alt er valgt.\n• På et drejet legeme viser et størrelsesgreb nu det felt, hvis værdi det ændrer."
+      "en": "– A dormer on a roof no longer loses a corner when you group it.\n– The plate of a new loose insert in a hollowed box is always 0.8 mm thick; often it was only 0.4 mm.\n– In a group in several colours, a part standing on a floor no longer colours the floor around it.\n– The mirror buttons in a sketch show the right signs again.\n– OBJ files with a # in the names of their materials keep their parts and colours apart.\n– Grouping the coloured parts of an imported STEP file, such as a circuit board, keeps their colours.\n• Knurling set to rise out of a body now raises its diamonds; before, it was turned inside out.\n• The hatching on flush faces stays fine when everything is selected.\n• On a turned body, a size handle now marks the field whose value it changes.",
+      "de": "– Eine Gaube auf einem Dach verliert beim Gruppieren keine Ecke mehr.\n– Die Platte eines neuen losen Einsatzes in einer ausgehöhlten Box ist immer 0,8 mm dick; oft waren es nur 0,4 mm.\n– In einer mehrfarbigen Gruppe färbt ein Teil, das auf einem Boden steht, den Boden um sich herum nicht mehr mit.\n– Die Spiegeln-Knöpfe in der Skizze zeigen wieder die richtigen Zeichen.\n– Bei OBJ-Dateien mit einem # in den Materialnamen bleiben Teile und Farben getrennt.\n– Beim Gruppieren der farbigen Teile einer importierten STEP-Datei, etwa einer Platine, bleiben die Farben erhalten.\n• Eine Rändelung, die aus dem Körper heraus stehen soll, hebt jetzt ihre Rauten an; vorher war sie umgestülpt.\n• Die Schraffur auf bündigen Flächen bleibt fein, auch wenn alles ausgewählt ist.\n• An einem gedrehten Körper zeigt ein Größengriff jetzt das Feld an, dessen Wert er ändert.",
+      "da": "– En kvist på et tag mister ikke længere et hjørne, når du grupperer den.\n– Pladen i en ny løs indsats i en udhulet kasse er altid 0,8 mm tyk; ofte var den kun 0,4 mm.\n– I en flerfarvet gruppe farver en del, der står på en bund, ikke længere bunden omkring sig.\n– Spejlknapperne i en skitse viser igen de rigtige tegn.\n– OBJ-filer med et # i materialenavnene holder deres dele og farver adskilt.\n– Når du grupperer de farvede dele af en importeret STEP-fil, fx et printkort, bevares farverne.\n• En rifling, der skal stå ud af legemet, løfter nu sine romber; før var den vendt på vrangen.\n• Skraveringen på flugtende flader forbliver fin, også når alt er valgt.\n• På et drejet legeme viser et størrelsesgreb nu det felt, hvis værdi det ændrer."
     }
   }
 ]

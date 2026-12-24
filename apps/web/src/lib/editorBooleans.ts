@@ -6483,12 +6483,12 @@ function carriesImportedMesh(shape: WorkplaneShape): boolean {
 /** Whether the solids among these show two colours or more and a bundle (or a group set to Multicolor) is among them. */
 function showsSeveralColors(shapes: WorkplaneShape[]): boolean {
   const colors = new Map<string, string>();
-  const solids = shapes.filter((shape) => !shape.hole && !shape.locked);
+  const solids = shapes.filter((shape) => !shape.hole && !shape.locked && !shape.hidden);
   // Only a bundle, or a group that was told to, keeps its colours through a cut: a plain group of several colours shows
   // one colour when cut, until Multicolor is switched on for it.
   if (!solids.some((shape) => showsOwnPartColors(shape) && (shape.groupOperation === "bundle" || shape.multicolor === true))) return false;
-  // A locked part is no part of the cut, and #d41721 is #D41721.
-  collectPartColors({ groupedShapes: solids } as WorkplaneShape, colors);
+  // A locked or hidden part is no part of it, #d41721 is #D41721, and a colour painted on is a colour too.
+  collectPartColors({ groupedShapes: solids } as WorkplaneShape, colors, true);
   return colors.size >= 2;
 }
 
@@ -6583,8 +6583,9 @@ export async function buildGroupedShapeFromSelection(selected: WorkplaneShape[],
   const finished = roomy && inheritedFinish ? { ...roomy, finish: inheritedFinish } : roomy;
   // A cut makes one mesh, which shows one colour unless told otherwise. A name tag (a bundle of plate, letters and logo)
   // with a magnet pocket or a thread insert in it came out in the colour of its letters (Discussion #2604): when the
-  // solids cut show two colours or more, the result keeps showing them.
-  const coloured = finished && finished.multicolor === undefined && hasSolid && hasHole && showsSeveralColors(selected) ? { ...finished, multicolor: true } : finished;
+  // solids cut show two colours or more, the result keeps showing them. So does a group without holes that becomes one
+  // mesh, as with imported bodies: a coloured board grouped to one object came out in one colour (Discussion #2959).
+  const coloured = finished && finished.multicolor === undefined && hasSolid && (hasHole || finished.importedMesh) && showsSeveralColors(selected) ? { ...finished, multicolor: true } : finished;
   // A see-through body stays so with a hole in it, and so does a group of see-through bodies only.
   const group = coloured && withSharedSeeThrough(coloured, selected);
   const consumed = !group && hasSolid && hasHole && cutFullyConsumesSolids(booleanSelection);

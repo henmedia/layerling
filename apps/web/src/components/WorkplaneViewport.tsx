@@ -116,6 +116,7 @@ import { planarFaceCentre } from "@/lib/faceCentre";
 import { footprintFollowerPatch, scaledHorizontalShapePatch } from "@/lib/scaleByPercent";
 import { boxFrameHeightFollowerPatch } from "@/lib/boxFrame";
 import { displayYTurn, insideZ } from "@/lib/displayAxes";
+import { groupDraggedByFrame, rayLeavesFrame } from "@/lib/frameGrab";
 import { boundsInsideRect, marqueeMode } from "@/lib/marqueeSelection";
 import { dragButtonBit, dragButtonReleased, slicerLeftTurn } from "@/lib/cameraMouseButtons";
 import { noteForwardedWheel } from "@/lib/wheelZoom";
@@ -798,6 +799,8 @@ type DragState = {
   items: DragItem[];
   /** Shift was held on a selected shape: if nothing moves, this was a click that takes it out of the selection. */
   toggleOnClick?: boolean;
+  /** Held between the parts of a selected group (Discussion #3027): if nothing moves, this was a click on empty space. */
+  onEmptySpace?: boolean;
   /** Where the pointer went down, in screen pixels: the shape stays put until it has really travelled (#150). */
   startClient: { x: number; y: number };
   started?: boolean;
@@ -1419,14 +1422,19 @@ const worldSnapBox = (shape: WorkplaneShape): SnapBox => shapeSnapBox(shape);
  * point where the pointer took hold of the body, so that point stays under the
  * pointer. On the workplane itself, a press high up on a tall or tilted body
  * met the plate far behind it, and the move ran into the drag limit (#673).
+ * `heldAt` is that point where the pointer holds a group between its parts, with no body under it (Discussion #3027).
  */
-function dragWorkplaneAtGrab(state: ThreeState, clientX: number, clientY: number, shapeId: string, workplane: PlacementWorkplane): PlacementWorkplane {
-  aimPickRay(state, clientX, clientY, RENDER_LAYER_SHAPES);
-  const hit = firstShapeHit(state);
-  if (!hit || hit.object.userData.shapeId !== shapeId) return workplane;
+function dragWorkplaneAtGrab(state: ThreeState, clientX: number, clientY: number, shapeId: string, workplane: PlacementWorkplane, heldAt: THREE.Vector3 | null = null): PlacementWorkplane {
+  let point = heldAt;
+  if (!point) {
+    aimPickRay(state, clientX, clientY, RENDER_LAYER_SHAPES);
+    const hit = firstShapeHit(state);
+    if (!hit || hit.object.userData.shapeId !== shapeId) return workplane;
+    point = hit.point;
+  }
   const normal = new THREE.Vector3(workplane.normal.x, workplane.normal.y, workplane.normal.z);
   const origin = new THREE.Vector3(workplane.origin.x, workplane.origin.y, workplane.origin.z);
-  const lift = normal.dot(hit.point.clone().sub(origin));
+  const lift = normal.dot(point.clone().sub(origin));
   if (!(Math.abs(lift) > 1e-6)) return workplane;
   origin.addScaledVector(normal, lift);
   return { ...workplane, origin: { x: origin.x, y: origin.y, z: origin.z } };
@@ -1445,9 +1453,10 @@ function shapeDragFrameAtGrab(
   axisShape: WorkplaneShape,
   workplane: PlacementWorkplane,
   toRawPlanePoint: (clientX: number, clientY: number, plane: THREE.Plane) => THREE.Vector3 | null,
+  heldAt: THREE.Vector3 | null = null,
 ): PlacementWorkplane | null {
   const center = shapeCenter(axisShape);
-  const through = dragWorkplaneAtGrab(state, clientX, clientY, grabbedId, shapeMoveWorkplane(axisShape, workplane, { x: center.x, y: center.y, z: center.z }));
+  const through = dragWorkplaneAtGrab(state, clientX, clientY, grabbedId, shapeMoveWorkplane(axisShape, workplane, { x: center.x, y: center.y, z: center.z }), heldAt);
   const normal = new THREE.Vector3(through.normal.x, through.normal.y, through.normal.z);
   const origin = new THREE.Vector3(through.origin.x, through.origin.y, through.origin.z);
   const start = toRawPlanePoint(clientX, clientY, new THREE.Plane(normal, -normal.dot(origin)));
@@ -8647,6 +8656,18 @@ export function WorkplaneViewport({
     const corners = runs.flat();
     return corners.length >= 3 && pointInsideOutline({ x: clientX - rect.left, y: clientY - rect.top }, corners, SELECTION_FRAME_MENU_MARGIN_PX);
   }, []);
+  // A drag on empty space between the parts of the selected group moves the group (Discussion #3027).
+  const groupHeldBetweenParts = useCallback((clientX: number, clientY: number) => {
+    const state = threeRef.current;
+    // Align and Mirror give a press on empty space a meaning of their own, or a body its role there.
+    if (!state || alignModeRef.current || mirrorModeRef.current || !touchModeMovesBody(touchHandleModeRef.current)) return null;
+    const group = groupDraggedByFrame(shapesRef.current, selectedIdsRef.current);
+    const frame = group ? selectionFrameForShapes(shapesRef.current, [group.id], placementWorkplaneRef.current) : null;
+    if (!group || !frame) return null;
+    aimPickRay(state, clientX, clientY);
+    const at = rayLeavesFrame(frame, state.raycaster.ray, activeClippingPlanes(state));
+    return at ? { id: group.id, at } : null;
+  }, []);
   // The right-click menu offers a reference point in the middle of the flat face it lands on (#881), and
   // "Centre the view here" on the spot under the pointer, a body's surface or the workplane (Discussion #2198).
   const onViewCentredAtRef = useRef(onViewCentredAt);
@@ -10422,7 +10443,7 @@ export function WorkplaneViewport({
         return;
       }
 
-      const id = pickShape(event.clientX, event.clientY, event.pointerType);
+      let id = pickShape(event.clientX, event.clientY, event.pointerType);
       // A finger on a body shows the round Select multiple button; empty space takes it away,
       // unless Select multiple is locked.
       updateTouchMultiSelectVisible(
@@ -10449,6 +10470,12 @@ export function WorkplaneViewport({
         slicerEmptyPressRef.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
         state.turnWithLeftButton(event.nativeEvent);
         return;
+      }
+      // With Shift the press draws the selection box as everywhere else. A finger never comes this far: it turns the view.
+      const held = !id && !additive ? groupHeldBetweenParts(event.clientX, event.clientY) : null;
+      if (held) {
+        id = held.id;
+        emptyPressRef.current = { x: event.clientX, y: event.clientY };
       }
       if (!id) {
         const startX = event.clientX - rect.left;
@@ -10487,7 +10514,7 @@ export function WorkplaneViewport({
       }
       const dragPlaneY = shape ? shape.elevation ?? 0 : 0;
       const activeWorkplane = placementWorkplaneRef.current;
-      const grabWorkplane = dragWorkplaneAtGrab(state, event.clientX, event.clientY, id, activeWorkplane);
+      const grabWorkplane = dragWorkplaneAtGrab(state, event.clientX, event.clientY, id, activeWorkplane, held?.at);
       const point = toPlacementWorkplanePoint(event.clientX, event.clientY, grabWorkplane);
       if (!shape) {
         return;
@@ -10560,7 +10587,7 @@ export function WorkplaneViewport({
       const axisShape = movesAlongShapeAxes(workspaceRef.current.moveAlongShapeAxes, shapeAxisKeyHeld())
         ? shapeGivingAxes(dragIds, shapesRef.current)
         : null;
-      const shapeFrame = axisShape ? shapeDragFrameAtGrab(state, event.clientX, event.clientY, id, axisShape, activeWorkplane, toRawPlanePoint) : null;
+      const shapeFrame = axisShape ? shapeDragFrameAtGrab(state, event.clientX, event.clientY, id, axisShape, activeWorkplane, toRawPlanePoint, held?.at) : null;
       setSegmentPaused(true);
       dragButtonBitsRef.current.set(event.pointerId, dragButtonBit(event));
       dragRef.current = {
@@ -10577,6 +10604,7 @@ export function WorkplaneViewport({
         primaryStartZ: shape.z,
         items,
         toggleOnClick,
+        onEmptySpace: Boolean(held),
         startClient: { x: event.clientX, y: event.clientY },
         duplicate: event.altKey && onDuplicateShapesMoved
           ? {
@@ -10662,6 +10690,7 @@ export function WorkplaneViewport({
       onSetPlacementWorkplane,
       onWorkplaneModeChange,
       pickPlacementSurface,
+      groupHeldBetweenParts,
       pickModifierEdge,
       pickShape,
       pickTransformHandle,
@@ -11612,6 +11641,8 @@ export function WorkplaneViewport({
       });
 
       if (!movedShape && drag.toggleOnClick) onSelectShape(drag.primaryId, "toggle");
+      // A click between the parts of a group clears the selection, as on empty space anywhere.
+      if (drag.onEmptySpace && !drag.started) onSelectShape(null);
 
       const moveDimensionSession = moveDimensionSessionRef.current;
       // The distance moved is shown at the shape that moved; after a copy there is none.
