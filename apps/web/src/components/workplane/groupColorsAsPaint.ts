@@ -6,20 +6,21 @@
  * runs in the workers, which draw nothing.
  */
 import * as THREE from "three";
-import { computeBoundsTree, disposeBoundsTree, type MeshBVH } from "three-mesh-bvh";
+import { acceleratedRaycast, computeBoundsTree, disposeBoundsTree, type MeshBVH } from "three-mesh-bvh";
 import { buildPartColoredMeshGeometry, getPartColoredMeshGeometry, lowestY, PART_COLOR_TRIANGLE_LIMIT } from "@/components/workplane/viewportShapeObjects";
-import { exportColorOrder, multicolorExportSolids, resolvedExportColor, type PartColorSolid } from "@/lib/editorBooleans";
-import { meshForShape, type MeshData } from "@/lib/editorMeshCore";
+import { exportColorOrder, exportFaceColors, multicolorExportSolids, resolvedExportColor, type PartColorSolid } from "@/lib/editorBooleans";
+import { meshForShape, shapePlacementOf, type MeshData } from "@/lib/editorMeshCore";
 import { exportColorKey } from "@/lib/exportColors";
 import { splitShapesByPlaneOffThread } from "@/lib/geometryWorker";
 import { groupShowsPartColors } from "@/lib/groupColors";
+import { gridfinityLabelColor } from "@/lib/gridfinityLetterColor";
 import { loadedManifoldRuntime } from "@/lib/manifoldHandle";
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
 import type { PaintStroke, PaintVec3 } from "@/lib/paint";
 import { rebasePaintStrokes, withRebasedPaint } from "@/lib/paintMesh";
 import { withFaceColors } from "@/lib/pieceOfPaintedBody";
 import { paintFaceRuns } from "@/lib/slicerPaint";
-import { canonicalizeShape, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
+import { canonicalizeShape, preservesEdgeTreatmentSize, shapeDepth, shapeHasShapeDeform, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /** Whether a group is one cut body showing its parts' colours: those are lost with its parts. */
@@ -50,6 +51,49 @@ function withoutParts(shape: WorkplaneShape): WorkplaneShape {
  */
 type GroupLook = { body: WorkplaneShape; cut: boolean; color: string };
 
+const largeLooks = new WeakMap<object, { parts: WorkplaneShape[]; colors: string[] }>();
+
+/** The colour most of the faces have. */
+function mostOf(colors: readonly string[]): string {
+  const counts = new Map<string, number>();
+  colors.forEach((color) => counts.set(color, (counts.get(color) ?? 0) + 1));
+  return [...counts].reduce((best, next) => (next[1] > best[1] ? next : best))[0];
+}
+
+/**
+ * The colours of a large group's faces as the file has them, whole triangles where two parts share a face: a face that
+ * lies in the box of one part alone is that part's, the writer's rays decide the others. Null with a painted part in it.
+ */
+export function largeFaceColors(group: WorkplaneShape): string[] | null {
+  const paintedPart = (part: WorkplaneShape): boolean => !part.hidden && !part.hole && Boolean(part.paint?.length || part.groupedShapes?.some(paintedPart));
+  const solids = group.groupedShapes!.some(paintedPart) ? null : partsByMatrix(group);
+  if (!solids) return null;
+  try {
+    const mesh = meshForShape({ ...withoutParts(group), kind: "mesh" });
+    const point = new THREE.Vector3();
+    const unsure: number[] = [];
+    const colors = mesh.faces.map((face, index) => {
+      let only: PartColorSolid | null = null;
+      for (const solid of solids) {
+        if (!face.some((corner) => solid.box.distanceToPoint(point.fromArray(mesh.vertices[corner])) < BELOW_FACE)) continue;
+        if (only) {
+          unsure.push(index);
+          return only.color;
+        }
+        only = solid;
+      }
+      return only?.color ?? group.color;
+    });
+    if (unsure.length) {
+      solids.forEach(({ probe }) => computeBoundsTree.call(probe.geometry, { targetLeafSize: 12 }));
+      exportFaceColors({ ...mesh, faces: unsure.map((index) => mesh.faces[index]) }, solids, group.color).forEach((color, at) => { colors[unsure[at]] = color; });
+    }
+    return colors;
+  } finally {
+    freeSolids(solids);
+  }
+}
+
 let lastLarge: { mesh: NonNullable<WorkplaneShape["importedMesh"]>; parts: WorkplaneShape[]; geometry: THREE.BufferGeometry | null } | null = null;
 
 function groupLook(group: WorkplaneShape): GroupLook | null {
@@ -60,6 +104,14 @@ function groupLook(group: WorkplaneShape): GroupLook | null {
   // Above its limit the view shows one colour, the file still all of them. The view keeps no geometry then: the last one
   // is kept here, for the next step on the same group.
   const large = mesh.triangleCount > PART_COLOR_TRIANGLE_LIMIT;
+  if (large) {
+    const quick = largeLooks.get(mesh)?.parts === group.groupedShapes ? largeLooks.get(mesh)!.colors : largeFaceColors(group);
+    if (quick) {
+      largeLooks.set(mesh, { parts: group.groupedShapes, colors: quick });
+      const color = quick.some((entry) => exportColorKey(entry) === exportColorKey(group.color)) ? group.color : mostOf(quick);
+      return { body: { ...withFaceColors({ ...withoutParts(group), kind: "mesh", color: "" }, quick), color }, cut: false, color };
+    }
+  }
   if (large && (lastLarge?.mesh !== mesh || lastLarge.parts !== group.groupedShapes)) {
     lastLarge?.geometry?.dispose();
     lastLarge = { mesh, parts: group.groupedShapes, geometry: buildPartColoredMeshGeometry(mesh, group.groupedShapes) };
@@ -134,6 +186,58 @@ function faceColorsOf(shape: WorkplaneShape): (string | undefined)[] {
     for (let at = 0; at + 1 < stroke.faces.length; at += 2) colors.fill(stroke.color, stroke.faces[at], stroke.faces[at] + stroke.faces[at + 1]);
   }
   return colors;
+}
+
+/**
+ * The parts of a cut group as solids without their bounds trees, as multicolorExportSolids places them, each in its own
+ * colour: imported parts by one matrix, straight from their triangles, which takes a tenth of the time on a large body.
+ * Null where no matrix places a part (a taper, a fillet that kept its size), or a bin has letters in a colour.
+ */
+export function partsByMatrix(group: WorkplaneShape, outer = new THREE.Matrix4()): PartColorSolid[] | null {
+  const mesh = group.importedMesh;
+  if (!mesh || shapeHasShapeDeform(group) || preservesEdgeTreatmentSize(group)) return null;
+  const inGroup = outer.clone().multiply(matrixOf(group)).multiply(new THREE.Matrix4().makeTranslation(0, -lowestY(mesh.positions) * (group.height / Math.max(0.001, mesh.baseHeight)), 0)).multiply(scaleOf(group));
+  const solids: PartColorSolid[] = [];
+  for (const part of group.groupedShapes ?? []) {
+    if (part.hole || part.hidden) continue;
+    if (gridfinityLabelColor(part)) return null;
+    if (part.groupedShapes?.length && groupShowsPartColors(part)) {
+      const inner = partsByMatrix(part, inGroup);
+      if (!inner) return null;
+      solids.push(...inner);
+      continue;
+    }
+    let positions: Float32Array;
+    let place = inGroup;
+    if (part.kind === "mesh" && part.importedMesh && !shapeHasShapeDeform(part) && !preservesEdgeTreatmentSize(part)) {
+      positions = Float32Array.from(part.importedMesh.positions);
+      place = inGroup.clone().multiply(matrixOf(part)).multiply(scaleOf(part));
+    } else {
+      const { vertices, faces } = meshForShape(part);
+      positions = new Float32Array(faces.length * 9);
+      faces.forEach((face, index) => face.forEach((corner, at) => positions.set(vertices[corner], index * 9 + at * 3)));
+    }
+    if (!positions.length) continue;
+    const geometry = new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(positions, 3)).applyMatrix4(place);
+    geometry.computeBoundingBox();
+    const probe = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
+    probe.raycast = acceleratedRaycast;
+    solids.push({ probe, box: geometry.boundingBox!, color: part.color });
+  }
+  return solids.length ? solids : null;
+}
+
+/** shapePlacementOf as a matrix. */
+function matrixOf(shape: WorkplaneShape): THREE.Matrix4 {
+  const { place } = shapePlacementOf(shape);
+  const [origin, x, y, z] = ([[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]] as const).map((at) => new THREE.Vector3(...place(at)));
+  return new THREE.Matrix4().makeBasis(x.sub(origin), y.sub(origin), z.sub(origin)).setPosition(origin);
+}
+
+/** The stretch of an imported mesh to its body's size, as resizedImportedCoordinates has it. */
+function scaleOf(shape: WorkplaneShape): THREE.Matrix4 {
+  const mesh = shape.importedMesh!;
+  return new THREE.Matrix4().makeScale(shapeWidth(shape) / Math.max(0.001, mesh.baseWidth), shape.height / Math.max(0.001, mesh.baseHeight), shapeDepth(shape) / Math.max(0.001, mesh.baseDepth));
 }
 
 /** How far below a new face (mm) its part is looked for, as the file writer does (exportFaceColors). */
@@ -241,7 +345,7 @@ export function withGroupColorsAsPaint(group: WorkplaneShape, made: WorkplaneSha
   const laid = withRebasedPaint(look.body, plain);
   const colors = faceColorsOf(laid);
   if (newSurface && colors.includes(undefined)) {
-    const solids = multicolorExportSolids(group, false);
+    const solids = partsByMatrix(group) ?? multicolorExportSolids(group, false);
     if (solids) {
       try {
         colorNewFaces(meshForShape({ ...laid, paint: undefined }), colors, solids);

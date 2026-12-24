@@ -4,10 +4,10 @@ import { pathToFileURL } from "node:url";
 import manifoldModule from "manifold-3d";
 import * as THREE from "three";
 import { beforeAll, describe, expect, it } from "vitest";
-import { coloredGroupAsPaintedBody, isColoredCutGroup, lostItsColors, withGroupColorsAsPaint } from "@/components/workplane/groupColorsAsPaint";
+import { coloredGroupAsPaintedBody, isColoredCutGroup, largeFaceColors, lostItsColors, partsByMatrix, withGroupColorsAsPaint } from "@/components/workplane/groupColorsAsPaint";
 import { buildPartColoredMeshGeometry } from "@/components/workplane/viewportShapeObjects";
 import { colorSplitSource, splitShapesByColors } from "@/lib/colorSplitShapes";
-import { buildGroupedShapeFromSelection, groupedShape, splitShapeIfCrossed, splitShapesByPlane } from "@/lib/editorBooleans";
+import { buildGroupedShapeFromSelection, exportFaceColors, groupedShape, multicolorExportSolids, splitShapeIfCrossed, splitShapesByPlane } from "@/lib/editorBooleans";
 import { meshForShape, setManifoldAssetBase } from "@/lib/editorMeshCore";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { simplifyTrianglePositions } from "@/lib/meshSimplify";
@@ -91,6 +91,36 @@ describe("a Multicolor cut group as one painted body (gp33-111)", () => {
     const body = await halves({ paint: [{ mode: "fill", size: [40, 20, 20], point: [-10, 20, 0], normal: [0, 1, 0], angle: 30, color: GREEN } as PaintStroke] });
     expect(Object.keys(painted(coloredGroupAsPaintedBody(body)))).not.toContain(GREEN);
     expect(Object.keys(painted(withGroupColorsAsPaint(body, { ...body })))).not.toContain(GREEN);
+  });
+
+  it("places the parts by a matrix where the file writer places them", async () => {
+    const mesh = async (id: string, color: string, x: number, over: Partial<WorkplaneShape> = {}) => ({ ...(await group([box(`${id}a`, color, x), hole(x)])), id, color, groupedShapes: undefined, groupOperation: undefined, multicolor: undefined, ...over }) as WorkplaneShape;
+    const inner = { ...(await group([await mesh("in", BLUE, 12), box("by", GREEN, 30), hole(30)])), id: "inner" } as WorkplaneShape;
+    // The hole takes the foot off the group, so that its mesh does not stand on its parts' lowest point.
+    const foot = hole(5, { width: 200, depth: 200, size: 200, height: 9, elevation: -5 });
+    const parts = [await mesh("m", RED, -10, { rotation: 20, mirrorX: true, width: 26 }), inner, box("ghost", GREEN, 0, { hidden: true }), foot];
+    for (const over of [{}, { rotation: 35, rotationX: 15, elevation: 6, x: -9, mirrorZ: true }]) {
+      const plain = await group(parts, over);
+      const body = { ...plain, width: plain.width! * 1.4, height: plain.height * 0.8 };
+      const [quick, writer] = [partsByMatrix(body)!, multicolorExportSolids(body, false)!];
+      expect(quick.map(({ color }) => color)).toEqual(writer.map(({ color }) => color));
+      expect(quick).toHaveLength(3);
+      quick.forEach(({ probe, box: around }, index) => {
+        const [one, other] = [probe, writer[index].probe].map((entry) => entry.geometry.getAttribute("position").array);
+        expect(one.length).toBe(other.length);
+        expect(around.min.distanceTo(writer[index].box.min) + around.max.distanceTo(writer[index].box.max)).toBeLessThan(0.001);
+      });
+    }
+    expect(partsByMatrix(await group([box("red", RED, -10), box("blue", BLUE, 10), hole(10)], { extrudeTwist: 40 }))).toBeNull();
+  });
+
+  it("a large group's faces have the colours the file writer gives them", async () => {
+    for (const body of [await halves({ rotation: 25, x: 4 }), await group([box("red", RED, -6), box("blue", BLUE, 8, { height: 14 }), hole(8)]), await group([box("red", RED, -30, { kind: "sphere" }), box("blue", BLUE, 30), hole(30)])]) {
+      const solids = multicolorExportSolids(body)!;
+      expect(largeFaceColors(body)).toEqual(exportFaceColors(meshForShape(body), solids, body.color));
+    }
+    const patch = { mode: "circle", size: [20, 20, 20], point: [-5, 20, 0], normal: [0, 1, 0], diameter: 6, color: RED } as PaintStroke;
+    expect(largeFaceColors(await group([box("part", GREEN, 0, { paint: [patch] }), hole(5)]))).toBeNull();
   });
 
   it("a group left in one colour keeps the paint the step laid, and no Multicolor flag without parts", async () => {
