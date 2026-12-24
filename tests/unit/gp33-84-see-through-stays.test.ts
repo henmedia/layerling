@@ -109,6 +109,20 @@ describe("gp33-84: a see-through body stays see-through", () => {
     expect(rebuiltGroupTransparency(switchedOff, both)).toBe(false);
   });
 
+  it("gp33-84 a group seen through by its parts alone stays so with a hole added inside", async () => {
+    const bundle = canonicalizeShape({ ...groupedShape([body("b", 15, clear), body("c", 40, clear)])!, groupOperation: "bundle" });
+    const withBundle = await group([body("a", 0, clear), bundle]);
+    const savedPlain = { ...(await group([body("a", 0, clear), body("b", 15, clear)])), transparent: undefined };
+    for (const original of [withBundle, savedPlain]) {
+      expect([original.transparent, original.importedMesh]).toEqual([undefined, undefined]);
+      const rebuilt = await group([...original.groupedShapes!, hole("h", 0)]);
+      expect(rebuilt.transparent).toBe(true);
+      expect(rebuiltGroupTransparency(original, rebuilt)).toBe(true);
+      expect(rebuiltGroupTransparency({ ...original, transparent: false }, rebuilt)).toBe(false);
+      expect(rebuiltGroupTransparency(original, await group([...original.groupedShapes!, body("d", 80)]))).toBeUndefined();
+    }
+  });
+
   it("gp33-84 a group of see-through parts can be switched opaque, and stays so once saved and opened", async () => {
     const both = await group([body("a", 0, clear), body("b", 15, clear)]);
     expect(nextSelectionTransparency([both])).toBe(false);

@@ -49,7 +49,9 @@ export function withSharedSeeThrough(made: WorkplaneShape, sources: readonly Wor
 export function rebuiltGroupTransparency(original: WorkplaneShape, rebuilt: WorkplaneShape): boolean | undefined {
   if (original.hole || original.groupOperation === "bundle") return original.transparent;
   const fromParts = solidsAllSeeThrough((original.groupedShapes ?? []).map((part) => ({ ...part, locked: false })));
-  return Boolean(original.transparent) === fromParts ? rebuilt.transparent : original.transparent;
+  // Without a setting it may be seen through all the same, drawn by its parts; one cut body saved opaque is not.
+  const seenThrough = original.transparent !== false && solidSeenThrough(original);
+  return seenThrough === fromParts ? rebuilt.transparent : original.transparent;
 }
 
 /**
