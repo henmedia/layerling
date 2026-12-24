@@ -1812,9 +1812,9 @@ export default function Home() {
    */
   const unsentHere = async (project: DashboardProject): Promise<{ state: HeldDesignState; unsure: boolean; beside?: boolean } | null> => {
     const open = serverPartsOf(project.id).holds?.();
+    const unsent = open !== undefined && serverPartsOf(project.id).unsent(designPartsOf(open), open.bodies);
     if (open) {
       const unsure = serverPartsOf(project.id).unsure();
-      const unsent = serverPartsOf(project.id).unsent(designPartsOf(open), open.bodies);
       if (unsure || (unsent && !serverPartsOf(project.id).onlyShows())) {
         await keepStoredByOtherTab(project, open);
         return { state: open, unsure };
@@ -1849,6 +1849,8 @@ export default function Home() {
     if (!parts.recorded()) return parts.unsent(mine, here.bodies) ? { state: here, unsure: entry !== cached && entry.revision !== newestRequestedRevision.get(project.id) } : null;
     const sure = parts.restore(entry.revision, mine, here.bodies);
     if (sure && !parts.unsent(mine, here.bodies)) return null;
+    // Stored once more there, and just what the editor shows here.
+    if (open && unsent && sameDesignState(open, here)) return { state: open, unsure: false };
     // Another tab that will send it: the file's bodies then, and those of here stay beside them all the same.
     return { state: here, beside: Boolean(open), unsure: !sure || Boolean(open) || (parts.ofAnotherTab() && await openInAnotherTab(project.id)) };
   };

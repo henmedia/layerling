@@ -692,7 +692,9 @@ function simulate(seed: number, options: Options = {}) {
         if (!cached || (on.list.at <= cached.at && !(holder.ofAnotherTab() && on.copy.at > cached.at))) return unsent ? { state: open.mine, unsure: false } : null;
         const { at, state } = on.copy;
         const look = serverDesignParts(name, storage);
-        return look.recorded() && (!look.restore(at, designPartsOf(state), state.bodies) || look.unsent(designPartsOf(state), state.bodies)) ? { state, unsure: true } : null;
+        if (!look.recorded() || (look.restore(at, designPartsOf(state), state.bodies) && !look.unsent(designPartsOf(state), state.bodies))) return null;
+        if (unsent && state.bodies === open.mine.bodies && sameNotes(designPartsOf(state).notes, designPartsOf(open.mine).notes)) return { state: open.mine, unsure: false };
+        return { state, unsure: true };
       }
       if (!holder.recorded() && !holder.unnoted) return null;
       if (cached && cached.at < on.copy.at) keepOnlyHere(on.copy.state);

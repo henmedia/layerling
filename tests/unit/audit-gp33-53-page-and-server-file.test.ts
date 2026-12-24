@@ -785,6 +785,36 @@ describe("Audit gp33-53: a design no editor has open any more", () => {
     expect([here(), await storedCopy(design.id), server.uploads, await onServer(), await keptVersions()]).toEqual([shown, shown, [shown], shown, []]);
   });
 
+  it.each([
+    ["the bodies", "a30 [] []", moved],
+    ["a note", "a20 [n1] []", (held: Held) => { held.notes.push(note("n1")); }],
+  ])("this tab shows what another one stored, that one has just stored the same once more, and the card of the unchanged file is opened here: it goes up, without a copy (%s)", async (_, shown, change) => {
+    await openStartPage();
+    await openCard();
+    if (shown.startsWith("a20")) await otherTabStores(moved);
+    await otherTabStores(change);
+    expect(here()).toBe(shown);
+    await otherTabStores(change, false, false);
+    await home();
+    const answers = otherTabSends();
+    await openCard();
+    await finish();
+    answers.close();
+    expect([here(), server.uploads, await keptVersions()]).toEqual([shown, [shown], []]);
+  });
+
+  it("the same, but the file was changed on another computer: one copy", async () => {
+    await openStartPage();
+    await openCard();
+    await otherTabStores(moved);
+    await otherTabStores(moved, false, false);
+    await elsewhere((held) => { held.shapes[0] = { ...held.shapes[0], width: 50 }; });
+    await home();
+    await openCard();
+    await finish();
+    expect([here(), server.uploads, await keptVersions()]).toEqual(["a50 [] []", [], [`${COPY}: a30 [] []`]]);
+  });
+
   it("the same after a refusal at a limit: the card is opened, and saving goes on", async () => {
     await openStartPage();
     await openCard();
