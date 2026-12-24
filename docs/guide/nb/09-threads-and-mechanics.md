@@ -346,6 +346,14 @@ Det er enklere med {{ui:prop.tClipSeatHole}} i setets egenskaper: sett {{ui:prop
 
 {{ui:shape.skadisSnapPeg}} er en enkelt pinne til å henge ting på, som klikker fast i en spalte. Da blir den sittende i platen når du tar noe av den. Skriv den ut liggende, slik den settes inn; den trenger ingen støtte. Trykk den inn i spalten med nesen ned til den klikker: den tynne fjæren øverst presser pinnen ned, og nesen faller ned bak platen. Ta den av ved å løfte den bestemt mot fjæren og trekke den ut. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} og {{ui:prop.skadisTip}} bestemmer armen. Mål platen din for {{ui:prop.skadisBoard}}, og gjør {{ui:prop.skadisClearance}} mindre hvis pinnen vakler, større hvis den er tung å trykke inn.
 
+### French cleat
+
+{{ui:shape.frenchCleat}} under {{ui:library.section.wallSystem}} henger ting på veggen slik at de kan løftes av igjen: to lister med hver sin skrå kant. Den ene skrus fast på veggen med den skrå kanten opp og hellende inn mot veggen, den andre sitter med den skrå kanten ned på baksiden av det som henger der. Vekten trekker de skrå kantene sammen og gjenstanden inn mot veggen.
+
+{{ui:frenchCleat.part}} lager begge listene side om side, eller bare én: {{ui:frenchCleat.part.wall}} eller {{ui:frenchCleat.part.hanger}}. Begge ligger på den store flaten sin og skrives derfor ut uten støtte. På vegglisten vender den store flaten med skruehodene ut i rommet, på den andre vender den mot veggen. Vil du føye den andre sammen med et legeme, snur du den, setter den lille flaten på baksiden av legemet og grupperer de to; sett da {{ui:frenchCleat.screws}} til 0.
+
+{{ui:frenchCleat.angle}} er vinkelen mellom den skrå kanten og den store flaten: en mindre griper dypere inn. Alle lister som skal passe sammen, må ha samme vinkel og samme tykkelse. {{ui:frenchCleat.play}} gjør listen til gjenstanden litt tykkere, slik at gjenstanden ikke skraper mot vegglisten. {{ui:frenchCleat.railHeight}} kan ikke bli lavere enn det den skrå kanten trenger, og det settes bare inn så mange skruer som det er plass til. Hvor mye vekt listene tåler, avhenger av materiale, utskriftsinnstillinger, skruer og vegg, så prøv det ut før du henger opp noe tungt.
+
 ## VESA-plate
 
 {{ui:shape.vesaPlate}} (formbiblioteket, under {{ui:library.section.systems}}) er en flat plate med de fire hullene i VESA MIS-D (FDMI)-festemønsteret som skjermer har på baksiden: 75 × 75 mm eller 100 × 100 mm, målt fra senter til senter, for M4-skruer. En ny plate starter med 75 mm-mønsteret; {{ui:vesaPlate.pattern}} i innstillingene bytter til 100, og platen vokser eller krymper med forskjellen slik at kanten rundt hullene beholdes. Platen ligger flatt, slik den skrives ut.

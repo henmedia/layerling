@@ -346,6 +346,14 @@ Lebih mudah dengan {{ui:prop.tClipSeatHole}} dalam sifat tapak: tetapkan {{ui:pr
 
 {{ui:shape.skadisSnapPeg}} ialah sebatang pasak untuk menggantung barang yang mengunci dengan klik ke dalam slot, jadi ia kekal pada papan apabila anda mengambil sesuatu daripadanya. Cetak berbaring, seperti ia dimasukkan; ia tidak memerlukan sokongan. Tolak ke dalam slot dengan hidungnya ke bawah hingga berbunyi klik: spring nipis di atas menekan pasak ke bawah, dan hidungnya turun di belakang papan. Untuk menanggalkannya, angkat dengan kuat melawan spring dan tarik keluar. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} dan {{ui:prop.skadisTip}} menentukan lengan. Ukur papan anda untuk {{ui:prop.skadisBoard}}, dan kecilkan {{ui:prop.skadisClearance}} jika pasak goyang, besarkan jika sukar ditolak masuk.
 
+### Penyangkut French cleat
+
+{{ui:shape.frenchCleat}} di bawah {{ui:library.section.wallSystem}} menggantung barang pada dinding supaya ia boleh diangkat semula: dua bilah dengan satu tepi bercerun setiap satu. Satu diskru pada dinding dengan cerunnya ke atas dan condong ke arah dinding, satu lagi terletak di belakang barang yang digantung dengan cerunnya ke bawah. Beratnya menarik kedua-dua cerun rapat dan merapatkan barang ke dinding.
+
+{{ui:frenchCleat.part}} membina kedua-dua bilah bersebelahan, atau satu sahaja: {{ui:frenchCleat.part.wall}} atau {{ui:frenchCleat.part.hanger}}. Kedua-duanya berbaring pada muka besarnya, jadi ia dicetak tanpa sokongan. Pada bilah dinding, muka besar dengan kepala skru menghadap ke bilik; pada bilah yang satu lagi, ia menghadap ke dinding. Untuk mencantumkan bilah itu dengan jasad, terbalikkannya, letakkan muka kecilnya pada belakang jasad dan gabungkan kedua-duanya; untuk itu, tetapkan {{ui:frenchCleat.screws}} kepada 0.
+
+{{ui:frenchCleat.angle}} ialah sudut antara cerun dengan muka besar: sudut yang lebih kecil mencangkuk lebih dalam. Semua bilah yang perlu sepadan memerlukan sudut dan ketebalan yang sama. {{ui:frenchCleat.play}} menjadikan bilah untuk barang sedikit lebih tebal, supaya barang tidak bergesel pada bilah dinding. {{ui:frenchCleat.railHeight}} tidak boleh kurang daripada yang diperlukan oleh cerun, dan hanya seberapa banyak skru yang muat akan diletakkan. Berapa berat yang dapat ditahan oleh bilah bergantung pada bahan, tetapan cetakan, skru dan dinding, jadi cuba dahulu sebelum anda menggantung sesuatu yang berat.
+
 ## Plat VESA
 
 {{ui:shape.vesaPlate}} (pustaka bentuk, di bawah {{ui:library.section.systems}}) ialah plat rata dengan empat lubang mengikut corak pemasangan VESA MIS-D (FDMI) di belakang monitor dan paparan: 75 × 75 mm atau 100 × 100 mm, diukur dari pusat ke pusat, untuk skru M4. Plat baharu bermula dengan corak 75 mm; {{ui:vesaPlate.pattern}} dalam tetapan menukarnya kepada 100, dan plat membesar atau mengecil mengikut perbezaannya supaya jidar di sekeliling lubang kekal. Plat terletak rata seperti mana ia dicetak.

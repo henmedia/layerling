@@ -346,6 +346,14 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 {{ui:shape.skadisSnapPeg}} 是一个单独的挂钉，可卡入槽孔，因此从上面取下东西时它仍留在板上。按插入时的样子平放打印，无需支撑。让凸钩朝下推入槽孔，直到咔哒一声：上方的细弹片把挂钉向下压，凸钩便落到板后。取下时，顶着弹片用力向上抬，再拔出。{{ui:prop.skadisArm}}、{{ui:prop.skadisArmThickness}} 和 {{ui:prop.skadisTip}} 决定挂臂。请按你的洞洞板测量 {{ui:prop.skadisBoard}}；挂钉晃动就把 {{ui:prop.skadisClearance}} 调小，难推进去就调大。
 
+### 法式挂条
+
+{{ui:library.section.wallSystem}} 下的 {{ui:shape.frenchCleat}} 用来把东西挂在墙上，并且可以随时取下：它由两根挂条组成，每根都有一条斜边。一根斜面朝上并向墙倾斜，用螺丝固定在墙上；另一根斜面朝下，装在所挂物品的背面。重量使两个斜面互相拉紧，并把物品压向墙面。
+
+{{ui:frenchCleat.part}} 可以并排生成两根挂条，也可以只生成一根：{{ui:frenchCleat.part.wall}} 或 {{ui:frenchCleat.part.hanger}}。两根都以大面平放，因此无需支撑即可打印。墙面挂条带螺丝头的大面朝向房间；另一根的大面朝向墙。要把后者与实体连在一起，请把它翻过来，让小面贴在实体背面，再把两者编组；此时请将 {{ui:frenchCleat.screws}} 设为 0。
+
+{{ui:frenchCleat.angle}} 是斜面与大面之间的角度：角度越小，扣得越深。需要互相配合的挂条，角度和厚度都必须相同。{{ui:frenchCleat.play}} 让物品挂条稍厚一些，使物品不会蹭到墙面挂条。{{ui:frenchCleat.railHeight}} 不能低于斜面所需的高度，螺丝孔也只会放入能容纳的数量。挂条能承受多大重量取决于材料、打印设置、螺丝和墙体，因此挂重物之前请先试一试。
+
 ## VESA 板
 
 {{ui:shape.vesaPlate}}（形状库中位于 {{ui:library.section.systems}} 下）是一块带四个孔的平板，对应显示器背面常见的 VESA MIS-D（FDMI）安装孔距：75 × 75 mm 或 100 × 100 mm（中心到中心），适用于 M4 螺丝。新建板默认采用 75 mm 孔距；在设置中通过 {{ui:vesaPlate.pattern}} 切换为 100 时，板会按差值放大或缩小，使孔周围的边距保持不变。板平放着，与打印时的摆放方式一致。

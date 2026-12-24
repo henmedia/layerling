@@ -346,6 +346,14 @@ Makkelijker gaat het met {{ui:prop.tClipSeatHole}} in de eigenschappen van de zi
 
 De {{ui:shape.skadisSnapPeg}} is een losse pen om iets aan op te hangen, die in een sleuf vastklikt. Zo blijft hij in het bord zitten als je er iets van afhaalt. Print hem liggend, zoals hij wordt ingevoegd; hij heeft geen steunen nodig. Druk hem met de neus omlaag in de sleuf tot hij klikt: de dunne veer bovenaan duwt de pen omlaag en de neus zakt achter het bord. Om hem eraf te halen til je hem stevig op tegen de veer in en trek je hem eruit. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} en {{ui:prop.skadisTip}} bepalen de arm. Meet je bord voor {{ui:prop.skadisBoard}}, en maak {{ui:prop.skadisClearance}} kleiner als de pen wiebelt, groter als hij moeilijk in gaat.
 
+### French cleat
+
+De {{ui:shape.frenchCleat}} onder {{ui:library.section.wallSystem}} hangt dingen zo aan de muur dat je ze er weer af kunt tillen: twee latten met elk één schuine kant. De ene wordt aan de muur geschroefd met de schuine kant omhoog en naar de muur hellend, de andere zit met de schuine kant omlaag op de achterkant van wat er hangt. Het gewicht trekt de schuine kanten naar elkaar toe en het voorwerp tegen de muur.
+
+{{ui:frenchCleat.part}} maakt beide latten naast elkaar, of maar één: {{ui:frenchCleat.part.wall}} of {{ui:frenchCleat.part.hanger}}. Beide liggen op hun grote vlak en worden zo zonder steunen geprint. Bij de muurlat wijst het grote vlak met de schroefkoppen de kamer in, bij de andere naar de muur. Wil je die andere met een lichaam verbinden, draai hem dan om, zet het kleine vlak op de achterkant van het lichaam en groepeer de twee; zet {{ui:frenchCleat.screws}} daarvoor op 0.
+
+{{ui:frenchCleat.angle}} is de hoek tussen de schuine kant en het grote vlak: een kleinere haakt dieper in. Alle latten die bij elkaar moeten passen, hebben dezelfde hoek en dezelfde dikte nodig. {{ui:frenchCleat.play}} maakt de lat voor het voorwerp iets dikker, zodat het voorwerp niet langs de muurlat schuurt. {{ui:frenchCleat.railHeight}} kan niet lager worden dan wat de schuine kant nodig heeft, en er komen maar zoveel schroeven in als er passen. Hoeveel gewicht de latten dragen, hangt af van materiaal, printinstellingen, schroeven en muur, dus probeer het uit voordat je iets zwaars ophangt.
+
 ## VESA-plaat
 
 De {{ui:shape.vesaPlate}} (vormenbibliotheek, onder {{ui:library.section.systems}}) is een platte plaat met de vier gaten van het VESA MIS-D (FDMI) bevestigingspatroon dat monitoren en schermen aan de achterkant hebben: 75 × 75 mm of 100 × 100 mm hart op hart, voor M4-schroeven. Een nieuwe plaat begint met het patroon van 75 mm; {{ui:vesaPlate.pattern}} in de instellingen schakelt naar 100 en de plaat wordt met het verschil groter of kleiner, zodat de rand rond de gaten blijft. De plaat ligt plat, zoals ze wordt geprint.

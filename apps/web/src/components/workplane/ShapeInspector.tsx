@@ -475,6 +475,7 @@ import { ENERGY_CHAIN_SIZES, energyChainLength, energyChainSpec, linksForLength,
 import type { EnergyChainSettings, EnergyChainSize } from "@/types/layerling";
 import type { ToolInsertSettings } from "@/lib/toolInsert";
 import { FOLDING_HANDLE_LIMITS, FOLDING_HANDLE_MOUNTS, foldingHandleMaxPin, foldingHandleMinReach, foldingHandleSize, normalizeFoldingHandleSettings, type FoldingHandleSettings } from "@/lib/foldingHandle";
+import { FRENCH_CLEAT_LIMITS, FRENCH_CLEAT_PARTS, frenchCleatMaxHead, frenchCleatMaxScrews, frenchCleatMinHeight, frenchCleatSize, normalizeFrenchCleatSettings, type FrenchCleatSettings } from "@/lib/frenchCleat";
 import { FAN_LABEL_KEYS, FAN_ORDER, FANS, MAX_FAN_CLEARANCE, MAX_FAN_REACH, normalizeFanSettings, type FanSettings, type FanType } from "@/lib/fans";
 import { PATTIES_MIN_HEIGHT, pattiesBaseThickness, pattiesPlanOfShape, pattiesSettingsOfShape } from "@/lib/pattiesGeometry";
 import { PattiesMotifLoader } from "@/components/workplane/PattiesMotifLoader";
@@ -1313,7 +1314,7 @@ function formatPropertyNumber(value: number, accuracy: MeasurementAccuracy, step
 }
 
 const RELATIVE_SIZE_PROPERTY_IDS = new Set(["width", "height", "length", "diameter", "starOuterSize", "eggWidth", "eggHeight"]);
-const ROTATION_PROPERTY_IDS = new Set(["rotateX", "rotateY", "rotateZ", "sectorAngle", "arrowAngle", "torusAngle", "torusRingAngle", "cylinderAngle", "pulleyGrooveAngle", "boreRotation", "vasePot.drainStartAngle", "vaseFloor.drainStartAngle", "vaseFloor.rubberFootStartAngle"]);
+const ROTATION_PROPERTY_IDS = new Set(["rotateX", "rotateY", "rotateZ", "sectorAngle", "arrowAngle", "torusAngle", "torusRingAngle", "cylinderAngle", "pulleyGrooveAngle", "boreRotation", "frenchCleatAngle", "vasePot.drainStartAngle", "vaseFloor.drainStartAngle", "vaseFloor.rubberFootStartAngle"]);
 /** How long after the last turn of the wheel a field is kept under the pointer. */
 const WHEEL_ANCHOR_MS = 600;
 
@@ -9691,6 +9692,7 @@ export function ShapeInspector({
   sbcBoard,
   fan,
   foldingHandle,
+  frenchCleat,
   energyChain,
   toolInsert,
   referenceImage,
@@ -9819,6 +9821,7 @@ export function ShapeInspector({
   fan?: FanControls | null;
   /** The folding handle card's wiring (Discussion #1897), for a folding handle; null for anything else. */
   foldingHandle?: FoldingHandleControls | null;
+  frenchCleat?: FrenchCleatControls | null;
   /** The energy chain card's wiring, for an energy chain; null for anything else. */
   energyChain?: EnergyChainControls | null;
   /** The tool insert card's wiring (Discussion #2427), for a tool insert; null for anything else. */
@@ -9852,7 +9855,7 @@ export function ShapeInspector({
   // here (a cut group shows one mesh, so only groups whose parts stay apart). Up to a dozen, so the card stays short.
   // A name tag's or an icon tag's layers have their colours in the tag's own card (#215): not shown twice. A fan's
   // parts are its openings and screw holes drawn on it, coloured to show them: nothing to pick there (Discussion #1962).
-  const partColors = !shape.hole && !shape.layeredText && !shape.layeredIcon && !shape.fan && !shape.foldingHandle && !shape.energyChain && groupShowsPartColors(shape) && (shape.groupOperation === "bundle" || !shape.importedMesh)
+  const partColors = !shape.hole && !shape.layeredText && !shape.layeredIcon && !shape.fan && !shape.foldingHandle && !shape.frenchCleat && !shape.energyChain && groupShowsPartColors(shape) && (shape.groupOperation === "bundle" || !shape.importedMesh)
     ? (shape.groupedShapes ?? [])
         .filter((part) => !part.hole && !isNonSolidShape(part))
         .slice(0, PART_COLOR_LIMIT + 1)
@@ -10632,6 +10635,7 @@ export function ShapeInspector({
       {energyChain ? <EnergyChainCard key={`energy-chain-${shape.id}`} shapeId={shape.id} controls={energyChain} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} /> : null}
       {toolInsert ? <ToolInsertCard key={`tool-insert-${shape.id}`} shapeId={shape.id} controls={toolInsert} workspace={workspace} disabled={frozen} /> : null}
       {foldingHandle ? <FoldingHandleCard key={`folding-handle-${shape.id}`} shapeId={shape.id} controls={foldingHandle} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} /> : null}
+      {frenchCleat ? <FrenchCleatCard key={`french-cleat-${shape.id}`} shapeId={shape.id} controls={frenchCleat} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} /> : null}
       {shape.kind === "archPart" ? <ArchPartCard key={`arch-part-${shape.id}`} shape={shape} disabled={frozen} onUpdate={onUpdate} onAddCutout={onArchPartCutout} /> : null}
       {fan ? <FanCard key={`fan-${shape.id}`} shapeId={shape.id} controls={fan} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} /> : null}
       {sbcBoard ? <SbcBoardCard key={`sbc-board-${shape.id}`} shapeId={shape.id} controls={sbcBoard} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} /> : null}
@@ -13346,6 +13350,104 @@ function ToolInsertCard({ shapeId, controls, workspace, disabled }: { shapeId: s
             <SlidersHorizontal size={17} strokeWidth={2.5} />
             <span>{t("toolInsert.edit")}</span>
           </button>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+export type FrenchCleatControls = {
+  settings: FrenchCleatSettings;
+  onRegenerate: (settings: FrenchCleatSettings) => Promise<void>;
+};
+
+/**
+ * The French cleat card (Discussion #1625), open and first: which rails, their measures, the slope, the play and the
+ * screws. Any change makes the cleat again where it lies.
+ */
+function FrenchCleatCard({ shapeId, controls, workspace, disabled, onInteractionActiveChange }: {
+  shapeId: string;
+  controls: FrenchCleatControls;
+  workspace: WorkplaneWorkspaceSettings;
+  disabled: boolean;
+  onInteractionActiveChange?: (active: boolean) => void;
+}) {
+  const [open, setOpen] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const settings = controls.settings;
+  const regenerate = (patch: Partial<FrenchCleatSettings>) => {
+    const next = normalizeFrenchCleatSettings({ ...settings, ...patch });
+    if (busy || disabled || !next || JSON.stringify(next) === JSON.stringify(settings)) return;
+    setBusy(true);
+    setError("");
+    controls.onRegenerate(next)
+      .catch((reason) => setError(reason instanceof Error ? localizedError(reason.message) : String(reason)))
+      .finally(() => setBusy(false));
+  };
+  const unit = lengthDisplayUnit(workspace).label;
+  const limits = {
+    ...FRENCH_CLEAT_LIMITS,
+    railHeight: { ...FRENCH_CLEAT_LIMITS.railHeight, min: frenchCleatMinHeight(settings.thickness, settings.angle, settings.play) },
+    screwHead: { ...FRENCH_CLEAT_LIMITS.screwHead, max: frenchCleatMaxHead(settings) },
+  };
+  const field = (key: Exclude<keyof typeof FRENCH_CLEAT_LIMITS, "angle" | "screws">, label: MessageKey) => (
+    <label className={`select-property french-cleat-${key}`}>
+      <span>{t(label)} ({unit})</span>
+      <CompactMeasureField
+        label={t(label)}
+        value={settings[key]}
+        min={limits[key].min}
+        max={limits[key].max}
+        workspace={workspace}
+        disabled={disabled || busy}
+        onChange={(value) => regenerate({ [key]: value })}
+        onInteractionActiveChange={onInteractionActiveChange}
+      />
+    </label>
+  );
+  const size = frenchCleatSize(settings);
+  const unitSuffix = ` ${unit}`;
+  const lengthNum = (value: number) => {
+    const text = formatLengthWithUnit(value, workspace);
+    return text.endsWith(unitSuffix) ? text.slice(0, -unitSuffix.length) : text;
+  };
+  return (
+    <div className={`property-card name-tag-card french-cleat-card ${open ? "" : "collapsed"}`}>
+      <button className="property-card-header" type="button" aria-expanded={open} aria-controls={`french-cleat-${shapeId}`} onClick={() => setOpen((current) => !current)}>
+        <span>{t("shape.frenchCleat")}</span>
+        <ChevronUp className={open ? "" : "collapsed"} size={25} strokeWidth={2.8} />
+      </button>
+      {open ? <p className="name-tag-hint">{t("frenchCleat.cardHint")}</p> : null}
+      {open ? (
+        <div className="property-list name-tag-body" id={`french-cleat-${shapeId}`} data-testid="french-cleat-card">
+          <SelectProperty
+            type="select"
+            label={t("frenchCleat.part")}
+            value={settings.part}
+            options={FRENCH_CLEAT_PARTS.map((part) => ({ value: part, label: t(`frenchCleat.part.${part}`) }))}
+            disabled={disabled || busy}
+            onChange={(value) => regenerate({ part: value as FrenchCleatSettings["part"] })}
+          />
+          <p className="name-tag-hint">{t(`frenchCleat.partHint.${settings.part}`)} {t("frenchCleat.size", { width: lengthNum(size.width), depth: lengthNum(size.depth), height: formatLengthWithUnit(size.height, workspace) })}</p>
+          {field("length", "frenchCleat.length")}
+          {field("railHeight", "frenchCleat.railHeight")}
+          {field("thickness", "frenchCleat.thickness")}
+          <RangeProperty id="frenchCleatAngle" label={t("frenchCleat.angle")} value={settings.angle} min={limits.angle.min} max={limits.angle.max} step={1} workspace={workspace} disabled={disabled || busy} onChange={(angle) => regenerate({ angle })} onInteractionActiveChange={onInteractionActiveChange} />
+          {field("play", "frenchCleat.play")}
+          <p className="name-tag-hint">{t("frenchCleat.playHint")}</p>
+          <SelectProperty
+            type="select"
+            label={t("frenchCleat.screws")}
+            value={String(settings.screws)}
+            options={Array.from({ length: frenchCleatMaxScrews(settings.length, settings.screwHead) + 1 }, (_, count) => ({ value: String(count), label: String(count) }))}
+            disabled={disabled || busy}
+            onChange={(value) => regenerate({ screws: Number(value) })}
+          />
+          {settings.screws > 0 ? field("screwShaft", "frenchCleat.screwShaft") : null}
+          {settings.screws > 0 ? field("screwHead", "frenchCleat.screwHead") : null}
+          {busy ? <p className="name-tag-hint">{t("frenchCleat.building")}</p> : null}
+          {error ? <p className="name-tag-hint icon-tag-card-error" role="alert">{error}</p> : null}
         </div>
       ) : null}
     </div>

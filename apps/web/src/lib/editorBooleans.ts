@@ -6510,6 +6510,7 @@ function withMulticolorGroupsOpened(selection: WorkplaneShape[]): WorkplaneShape
       || shape.qrCode
       || shape.fan
       || shape.foldingHandle
+      || shape.frenchCleat
       || shape.energyChain
       || shape.toolInsert
       || shape.lidFor
