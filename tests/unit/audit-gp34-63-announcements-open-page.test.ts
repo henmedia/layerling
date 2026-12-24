@@ -1,0 +1,69 @@
+// @vitest-environment jsdom
+import { act, createElement } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import * as announcements from "@/lib/announcements";
+import { useAnnouncements } from "@/lib/useAnnouncements";
+
+/* The start page stays open for days, in several tabs, and two announcements can run at once. */
+
+const entry = (id: string, from: string, until: string, more: Partial<announcements.Announcement> = {}): announcements.Announcement =>
+  ({ id, from: `2026-12-${from}T00:00:00+01:00`, until: `2026-12-${until}T00:00:00+01:00`, title: { en: id }, text: { en: "Text" }, ...more });
+
+let roots: Root[] = [];
+let list: announcements.Announcement[] = [];
+
+/** Another tab with the start page, opened now. */
+async function tab() {
+  const page = { latest: null as unknown as ReturnType<typeof useAnnouncements>, drawn: 0 };
+  const root = createRoot(document.createElement("div"));
+  roots.push(root);
+  const StartPage = () => {
+    page.latest = useAnnouncements();
+    page.drawn += 1;
+    return null;
+  };
+  await act(async () => root.render(createElement(StartPage)));
+  return page;
+}
+const pass = (hours: number) => act(async () => { await vi.advanceTimersByTimeAsync(hours * 60 * 60 * 1000); });
+
+beforeEach(() => {
+  (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date("2026-12-24T12:00:00+01:00"));
+  window.localStorage.clear();
+  vi.spyOn(announcements, "bundledAnnouncementList").mockImplementation(async () => list);
+  vi.spyOn(announcements, "fetchAnnouncements").mockResolvedValue(null);
+});
+afterEach(async () => {
+  await act(async () => roots.forEach((root) => root.unmount()));
+  roots = [];
+  vi.restoreAllMocks();
+  vi.useRealTimers();
+});
+
+it("comes, can be hidden and goes on its day while the page stays open", async () => {
+  list = [entry("new year", "30", "31"), entry("christmas", "22", "28", { dismissible: false, dismissibleFrom: "2026-12-26T00:00:00+01:00" })];
+  const page = await tab();
+  expect([page.latest.shown?.id, page.latest.dismissible]).toEqual(["christmas", false]);
+  const drawn = page.drawn;
+  await pass(35);
+  // Looked at every hour, but the page is not drawn anew for it (React may ask once before it sees that).
+  expect(page.drawn - drawn).toBeLessThanOrEqual(1);
+  expect(page.latest.dismissible).toBe(false);
+  await pass(1.1);
+  expect([page.latest.shown?.id, page.latest.dismissible]).toEqual(["christmas", true]);
+  await pass(48);
+  expect(page.latest.shown).toBeNull();
+  await pass(48);
+  expect(page.latest.shown?.id).toBe("new year");
+});
+
+it("is looked at again when a computer that slept shows the page", async () => {
+  list = [entry("christmas", "22", "28")];
+  const page = await tab();
+  vi.setSystemTime(new Date("2026-12-29T08:00:00+01:00"));
+  await act(async () => { document.dispatchEvent(new Event("visibilitychange")); });
+  expect(page.latest.shown).toBeNull();
+});

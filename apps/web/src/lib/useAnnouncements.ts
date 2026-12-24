@@ -15,6 +15,12 @@ const CLOSED_KEY = "layerling.announcementsClosed";
 /** The built-in list did not load: asked for again after this long, or, without a connection, only when that is back. */
 const BUILT_IN_RETRY_MS = 30_000;
 
+/** The windows are looked at again after an hour at the latest: a timer can sleep along with the computer. */
+const LOOK_AGAIN_MS = 60 * 60 * 1000;
+
+/** Nothing changes for longer than this: no timer runs for it, the page is looked at again when it is next shown. */
+const LOOK_AHEAD_MS = 21 * 24 * LOOK_AGAIN_MS;
+
 /** NEXT_PUBLIC_ANNOUNCEMENTS=off: whoever runs an installation can keep the announcements away. */
 const SWITCHED_OFF = process.env.NEXT_PUBLIC_ANNOUNCEMENTS?.trim().toLowerCase() === "off";
 
@@ -89,6 +95,28 @@ export function useAnnouncements() {
       askNoMore();
     };
   }, []);
+
+  // The page can stay open for days, a design being edited in it: a window that opens or ends meanwhile, or the day from
+  // which a greeting can be hidden, counts then too. Only such a change draws the page anew.
+  useEffect(() => {
+    if (list.length === 0) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const standing = (at: number) => activeAnnouncements(list, at).map((entry) => `${entry.id} ${isDismissibleAt(entry, at)}`).join("\n");
+    const moments = list.flatMap((entry) => [entry.from, entry.until, entry.dismissibleFrom ?? ""]).map((moment) => Date.parse(moment));
+    const look = () => {
+      const at = announcementClock(window.location.search, Date.now());
+      setNow((seen) => (seen !== null && standing(seen) === standing(at) ? seen : at));
+      clearTimeout(timer);
+      const next = Math.min(...moments.filter((moment) => moment > at));
+      if (next - at <= LOOK_AHEAD_MS) timer = setTimeout(look, Math.max(1000, Math.min(next - at, LOOK_AGAIN_MS)));
+    };
+    look();
+    document.addEventListener("visibilitychange", look);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", look);
+    };
+  }, [list]);
 
   const current = now === null ? null : activeAnnouncements(list, now)[0] ?? null;
   const dismissible = current !== null && now !== null && isDismissibleAt(current, now);
