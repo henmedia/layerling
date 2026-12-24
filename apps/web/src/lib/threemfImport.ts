@@ -562,6 +562,22 @@ function parseXml(bytes: Uint8Array, what: string) {
   return parseXmlString(new TextDecoder("utf-8").decode(bytes), what);
 }
 
+/**
+ * Bambu Studio's model_settings.config. It writes some settings of an object as they are, quotes and all
+ * (`value=""Bambu Lab X1 Carbon 0.4 nozzle";"Bambu Lab X1 0.4 nozzle""`), which is no XML: with that one line the names,
+ * filaments and plates of every object were lost. Only a file that cannot be read has its values put right and is read again.
+ */
+function parseModelSettings(bytes: Uint8Array) {
+  const what = "model_settings.config";
+  try {
+    return parseXml(bytes, what);
+  } catch {
+    return parseXmlString(new TextDecoder("utf-8").decode(bytes).replace(/(<metadata\b[^<>]*?\svalue=")([\s\S]*?)(?="\s*\/>)/g, (_, start: string, value: string) => (
+      start + value.replace(/&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[\da-f]+);)/gi, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;")
+    )), what);
+  }
+}
+
 function parseModelPart(bytes: Uint8Array, options: ThreeMfReadOptions): ModelPart {
   const saved = options.saved === true;
   const rawXml = new TextDecoder("utf-8").decode(bytes);
@@ -702,7 +718,7 @@ function readSlicerFilaments(files: Record<string, Uint8Array>): SlicerFilaments
   const bambuModel = fileByName(files, "Metadata/model_settings.config");
   if (bambuModel) {
     try {
-      const doc = parseXml(bambuModel, "model_settings.config");
+      const doc = parseModelSettings(bambuModel);
       elementsByLocalName(doc, "object").forEach((object) => {
         const id = object.getAttribute("id");
         if (!id) return;
@@ -822,7 +838,7 @@ function readHeightColourChanges(files: Record<string, Uint8Array>, objectIds: r
       const objectsOn = new Map<string, Set<string>>();
       const settings = fileByName(files, "Metadata/model_settings.config");
       if (settings) {
-        elementsByLocalName(parseXml(settings, "model_settings.config"), "plate").forEach((plate) => {
+        elementsByLocalName(parseModelSettings(settings), "plate").forEach((plate) => {
           const id = metadataOf(plate, "plater_id");
           if (!id) return;
           const ids = new Set([...plate.children].filter((child) => localName(child) === "model_instance").map((instance) => metadataOf(instance, "object_id")).filter((value): value is string => Boolean(value)));
