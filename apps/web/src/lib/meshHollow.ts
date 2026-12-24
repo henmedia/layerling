@@ -5,6 +5,7 @@ import { CAD_MODIFIER_PREPARE_TRIANGLE_LIMIT } from "@/lib/cadModifierRuntime";
 import { cadModifierPrimitiveForBakedShape, importedStepPartForShape } from "@/lib/cadBakeMetadata";
 import { cadModifierEnergyChainForShape, cadModifierProfileForShape, cadProfileExpectation } from "@/lib/cadProfileExtrusion";
 import { disposeManifold, manifoldFromMeshData, manifoldMeshToPositions } from "@/lib/editorBooleans";
+import { isParametricEgg, normalizeEggParts } from "@/lib/eggPlan";
 import { projectShapesFingerprint } from "@/lib/editorHistory";
 import { getManifoldRuntime, meshForShape, type MeshData, type Vec3 } from "@/lib/editorMeshCore";
 import { unionSplitManifoldComponents } from "@/lib/manifoldSplit";
@@ -213,7 +214,7 @@ export function exactBehindMesh(shape: WorkplaneShape) {
 /**
  * Who hollows a body first: "kernel" for all it may be able to do; the mesh takes over when it gives up. "mesh" only where
  * the kernel is sure to refuse walls inward, after up to 16 seconds: a surface texture, and a cylinder tapered unevenly and
- * cut at a slope.
+ * cut at a slope; after half a minute to five, an egg with a crack round it.
  */
 export function meshHollowRoute(shape: WorkplaneShape): "kernel" | "mesh" {
   if (!offersMeshHollow(shape) || shape.cadBrep || shape.groupedShapes?.length || exactBehindMesh(shape)) return "kernel";
@@ -224,6 +225,7 @@ export function meshHollowRoute(shape: WorkplaneShape): "kernel" | "mesh" {
     const flats = flatFaces(mesh);
     return flats.length <= KERNEL_MESH_FACES || isPrism(flats) ? "kernel" : "mesh";
   }
+  if (isParametricEgg(shape) && normalizeEggParts(shape.eggParts) === "crack" && !shapeHasShapeDeform(shape)) return "mesh";
   // Tapered and sloped at once has no exact profile and goes to the kernel as its mesh. In a cylinder that narrows evenly
   // it finds the cone; narrowed unevenly it gives up after 15 s. It is asked for every other deformed body: a cone narrowed
   // or twisted a little and a leaning round roof come out exact.

@@ -2,31 +2,32 @@ import * as THREE from "three";
 import { MeshBVH } from "three-mesh-bvh";
 import { eggHasHalves, isParametricEgg } from "@/lib/eggPlan";
 import { meshForShape } from "@/lib/editorMeshCore";
-import { HALVES_HOLLOW_MESSAGE, shellOpenSides } from "@/lib/shellLimits";
+import { HALVES_HOLLOW_MESSAGE, shellOpenSides, TOO_THICK_MESSAGE } from "@/lib/shellLimits";
 import type { ShellOpenings, ShellSide, WorkplaneShape } from "@/types/layerling";
 
 /**
- * Whether walls fit into a body that is a shell already. An egg in halves has walls of its own, and the CAD kernel looked
- * for a cavity in them for half a minute to four minutes before it refused. That no point of the body lies deeper than
+ * Whether walls fit into a body that is a shell already. An egg in halves and a transition with a wall have walls of their
+ * own, and the CAD kernel looked for a cavity in them for half a minute to four minutes before it refused. That no point of the body lies deeper than
  * the wall is known within about a second.
  */
 
 const SIDES: Record<ShellSide, readonly [0 | 1 | 2, 1 | -1]> = { top: [1, 1], bottom: [1, -1], front: [2, 1], back: [2, -1], right: [0, 1], left: [0, -1] };
 /** As the kernel and the grid take a sloped face for an open side: up to 60 degrees. */
 const SLANTED_MIN_COSINE = 0.5;
-/** Half the thickness in mm a cavity has to have to be called room: under 0.2 mm it is thinner than half a line of a usual nozzle. */
-const LEAST_ROOM = 0.1;
+/** Half the thickness in mm a cavity in an egg has to have: under 0.2 mm it is thinner than half a line of a usual nozzle. */
+const LEAST_ROOM_IN_EGG = 0.1;
+/** The mesh of a round wall may be this share thinner than the wall itself. */
+const MESH_SHARE = 0.02;
 const MAX_CELLS = 200_000;
 
 /**
- * Whether some point of the body lies deeper than `wall` under every side that stays closed. Cells of space are halved
+ * Whether some point of the body lies `least` or deeper under every side that stays closed. Cells of space are halved
  * until each is either too near to the surface as a whole or has such a point in its middle. In doubt the answer is yes:
  * every face that could be meant by an open side counts as open.
  */
-export function hasRoomForWalls(shape: WorkplaneShape, wall: number, openings: ShellOpenings | undefined): boolean {
+export function hasRoomForWalls(shape: WorkplaneShape, least: number, openings: ShellOpenings | undefined): boolean {
   const { vertices, faces } = meshForShape(shape);
-  if (faces.length < 4 || !(wall > 0)) return true;
-  const least = wall + LEAST_ROOM;
+  if (faces.length < 4 || !(least > 0)) return true;
   const box = new THREE.Box3();
   const point = new THREE.Vector3();
   const position = new Float32Array(vertices.length * 3);
@@ -72,7 +73,7 @@ export function hasRoomForWalls(shape: WorkplaneShape, wall: number, openings: S
     const reach = h * Math.sqrt(3), q = h / 2;
     looked += cells.length / 3;
     // As near to the wall as this counts as room, and so does what would take too long to tell.
-    if (reach < wall * 0.005 || looked > MAX_CELLS) return true;
+    if (reach < least * 0.005 || looked > MAX_CELLS) return true;
     const next: number[] = [];
     for (let i = 0; i < cells.length; i += 3) {
       const x = cells[i], y = cells[i + 1], z = cells[i + 2];
@@ -97,6 +98,7 @@ export function hasRoomForWalls(shape: WorkplaneShape, wall: number, openings: S
 
 /** The refusal for a body whose own walls leave no room for a hollowing inward; null where it is to be tried. */
 export function hollowedAlreadyRefusal(shape: WorkplaneShape, wall: number, openings: ShellOpenings | undefined): string | null {
-  if (!isParametricEgg(shape) || !eggHasHalves(shape)) return null;
-  return hasRoomForWalls(shape, wall, openings) ? null : HALVES_HOLLOW_MESSAGE;
+  if (isParametricEgg(shape) && eggHasHalves(shape)) return hasRoomForWalls(shape, wall + LEAST_ROOM_IN_EGG, openings) ? null : HALVES_HOLLOW_MESSAGE;
+  if (shape.kind === "loft" && !shape.importedMesh && (shape.loftWall ?? 0) > 0) return hasRoomForWalls(shape, wall * (1 - MESH_SHARE), openings) ? null : TOO_THICK_MESSAGE;
+  return null;
 }
