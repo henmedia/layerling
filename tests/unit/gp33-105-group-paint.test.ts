@@ -4,7 +4,7 @@ import { pathToFileURL } from "node:url";
 import manifoldModule from "manifold-3d";
 import * as THREE from "three";
 import { beforeAll, describe, expect, it } from "vitest";
-import { createShapeObject, flushGroupDisplayMerges } from "@/components/workplane/viewportShapeObjects";
+import { createShapeObject, flushGroupDisplayMerges, shapeGeometrySignature } from "@/components/workplane/viewportShapeObjects";
 import { buildGroupedShapeFromSelection, groupedShape, restoreGroupedChildren } from "@/lib/editorBooleans";
 import { setManifoldAssetBase } from "@/lib/editorMeshCore";
 import { multicolorOfRebuiltGroup } from "@/lib/groupPaint";
@@ -66,6 +66,14 @@ describe("package 105: a part painted in an opened group shows its colours after
     const cut = { ...await group([box("a", GREEN, 0, { paint: top(RED) }), hole(0)]), multicolor: undefined };
     expect(multicolorOfRebuiltGroup(cut, restoreGroupedChildren(cut))).toBeUndefined();
     expect(multicolorOfRebuiltGroup(cut, restoreGroupedChildren({ ...cut, width: 40 }))).toBeUndefined();
+    // Moved over to the part's new body by a fillet, or partly erased: no new paint either.
+    const edited = (paint: NonNullable<WorkplaneShape["paint"]>) => restoreGroupedChildren(cut).map((part) => (part.name === "a" ? { ...part, paint } : part));
+    expect(multicolorOfRebuiltGroup(cut, edited(top(RED).map((stroke) => ({ ...stroke, point: [6, 10, 6] })) as never))).toBeUndefined();
+    expect(multicolorOfRebuiltGroup(cut, edited([...top(RED), ...top(undefined)]))).toBeUndefined();
+    expect(multicolorOfRebuiltGroup(cut, edited([...top(RED), ...top(BLUE)]))).toBe(true);
+    // A second body painted just like the first one is.
+    const two = { ...await group([box("a", GREEN, 0, { paint: top(RED) }), box("b", GREEN, 40), hole(0)]), multicolor: undefined };
+    expect(multicolorOfRebuiltGroup(two, paintedInside(two, "b", RED))).toBe(true);
   });
 
   it("a painted body added to a group shows its paint, a bundle and a group with paint of its own stay as they are", async () => {
@@ -165,5 +173,9 @@ describe("package 105: a painted body of the library grouped with another keeps 
     const saved = { ...groupedShape([box("a", GREEN, 0, { paint: circle }), box("b", BLUE, 40)])!, id: "saved" };
     expect(saved.multicolor).toBeUndefined();
     expect(drawn(saved)).toMatchObject({ meshes: 2, red: 0, blue: 1600 });
+    // Switched on, it is drawn again, now with it.
+    const on = { ...saved, multicolor: true };
+    expect(shapeGeometrySignature(on)).not.toBe(shapeGeometrySignature(saved));
+    expect(drawn(on).red).toBe(disc);
   });
 });

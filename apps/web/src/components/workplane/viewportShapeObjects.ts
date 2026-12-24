@@ -1163,6 +1163,8 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
       displayMerge: groupDisplayMergeable(shape) ? [manifoldRevision(), groupDisplayRoundOf(shape)] : 0,
       // Changing Multicolor changes whether the merged mesh needs vertex colours, so the viewport object must be rebuilt.
       partColors: groupShowsPartColors(shape) ? partsResourceKey(shape.groupedShapes) : 0,
+      // Without the choice made, a group shows its parts' colours but not their paint (groupChildLook).
+      partPaint: groupShowsPartPaint(shape) || undefined,
       taper,
       deform,
     }) + nestedSignatures(

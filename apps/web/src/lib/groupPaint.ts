@@ -27,9 +27,12 @@ export function groupShowsPartPaint(group: WorkplaneShape): boolean {
   return !group.hole && groupShowsPartColors(group) && (group.groupOperation === "bundle" || group.multicolor === true);
 }
 
-/** The paint a part carries, down through the groups inside it, as one text to compare. */
+/**
+ * The colours a part was painted in, stroke by stroke and down through the groups inside it, as one text to compare.
+ * Without where a stroke lies: a fillet or another edit moves the strokes over to the new body, which is no new paint.
+ */
 function paintText(shape: WorkplaneShape): string {
-  return JSON.stringify([shape.paint ?? [], (shape.groupedShapes ?? []).map(paintText)]);
+  return JSON.stringify([(shape.paint ?? []).flatMap((stroke) => (stroke.color ? [exportColorKey(stroke.color)] : [])), (shape.groupedShapes ?? []).map(paintText)]);
 }
 
 /** Whether a group is in one colour whatever the switch says: each part that shows has the group's own colour and no paint. */
@@ -54,8 +57,13 @@ export function multicolorOfRebuiltGroup(original: WorkplaneShape, parts: readon
   // Paint of the group's own lies on its one body and would not show with Multicolor on.
   if (original.paint?.length) return before;
   if (before === false && !looksAlikeEitherWay(original)) return before;
-  // Told by the paint itself: a part taken out of its group and put back has another id.
-  const old = new Set((original.groupedShapes ?? []).map(paintText));
-  const added = parts.some((part) => showsForeignPaint(part) && !old.has(paintText(part)));
+  // Told by the paint itself, each old part once: a part taken out of its group and put back has another id.
+  const old = (original.groupedShapes ?? []).map(paintText);
+  const added = parts.some((part) => {
+    if (!showsForeignPaint(part)) return false;
+    const known = old.indexOf(paintText(part));
+    if (known >= 0) old.splice(known, 1);
+    return known < 0;
+  });
   return added ? true : before;
 }
