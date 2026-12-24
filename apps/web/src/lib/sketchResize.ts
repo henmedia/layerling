@@ -14,19 +14,15 @@ import type { SketchProfile, SketchRevolveSettings, SketchStroke, WorkplaneShape
  * sketch keeps the size the body has, for the next time it is edited.
  */
 
-/**
- * How much wider and deeper the sketch's outlines reach than the body that was built from them. A sketch built as a line
- * reaches less far than its body, by what the line stands out: below 0. Its open lines are built too.
- */
+/** How much wider and deeper the sketch's closed outlines reach than the body that was built from them. */
 function sketchMargin(profile: SketchProfile, frame: { width: number; depth: number }) {
-  const stroked = Boolean(profile.stroke) && !profile.inset;
   const paths = orderedCadSketchPaths(profile);
   let minX = Infinity;
   let maxX = -Infinity;
   let minZ = Infinity;
   let maxZ = -Infinity;
   for (const path of paths) {
-    if (!path.closed && !stroked) continue;
+    if (!path.closed) continue;
     for (const point of sampledPath(path)) {
       if (point.x < minX) minX = point.x;
       if (point.x > maxX) maxX = point.x;
@@ -35,13 +31,10 @@ function sketchMargin(profile: SketchProfile, frame: { width: number; depth: num
     }
   }
   if (!Number.isFinite(minX)) return { x: 0, z: 0 };
-  const beyond = (outline: number, body: number) => {
-    const margin = outline - body;
-    if (margin >= 0 || !stroked) return Math.max(0, margin);
-    // A round side's facets fall short by a hair: that is no line standing out. Along a line without length nothing stretches.
-    return margin > -0.01 || outline < 0.001 ? 0 : margin;
+  return {
+    x: Math.max(0, maxX - minX - frame.width),
+    z: Math.max(0, maxZ - minZ - frame.depth),
   };
-  return { x: beyond(maxX - minX, frame.width), z: beyond(maxZ - minZ, frame.depth) };
 }
 
 /** How much the body was stretched since its exact body was built, or null when it was not. */
@@ -57,17 +50,10 @@ export function sketchBodyStretch(shape: WorkplaneShape) {
   if (!changed) return null;
   // A body set in from its sketch (the face tool) is narrower than the sketch by what the inset took off,
   // which depends on its corners: the sketch stretches so that the body, set in again, takes the new size.
-  // A sketch built as a line keeps the line's width: only what lies between stretches, or a 20 mm body with a line of
-  // 5 mm all round came out 30 mm wide where 40 were asked for (GP34).
-  // Not an area widened all round ("grow"): the layers of an icon or a text are the same area, each wider by its own
-  // amount, and pulled together they lie over each other only while all stretch alike.
-  const { inset, stroke } = shape.sketchProfile;
-  const margin = inset || (stroke && stroke.align !== "grow") ? sketchMargin(shape.sketchProfile, frame) : { x: 0, z: 0 };
-  // Asked for less than the line itself takes, there is nothing left to stretch: as a plain outline then.
-  const share = (size: number, built: number, beyond: number) => (size + beyond > 0.001 ? (size + beyond) / Math.max(0.001, built + beyond) : size / Math.max(0.001, built));
+  const margin = shape.sketchProfile.inset ? sketchMargin(shape.sketchProfile, frame) : { x: 0, z: 0 };
   return {
-    x: share(width, frame.width, margin.x),
-    z: share(depth, frame.depth, margin.z),
+    x: (width + margin.x) / Math.max(0.001, frame.width + margin.x),
+    z: (depth + margin.z) / Math.max(0.001, frame.depth + margin.z),
     height: shape.height,
   };
 }
