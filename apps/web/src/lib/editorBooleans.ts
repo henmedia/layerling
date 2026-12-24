@@ -2137,16 +2137,16 @@ export async function splitShapeByPlane(shape: WorkplaneShape, plane: SplitPlane
         shape,
         manifoldMeshToPositions(positiveMesh),
         createLocalId(`${shape.id}-split-positive`),
-        `${shape.name} (${label}+)`,
+        `${displayShapeName(shape)} (${label}+)`,
       );
       const negativeShape = splitShapeFromWorldPositions(
         shape,
         manifoldMeshToPositions(negativeMesh),
         createLocalId(`${shape.id}-split-negative`),
-        `${shape.name} (${label}-)`,
+        `${displayShapeName(shape)} (${label}-)`,
       );
       const pinsShape = pinsMesh
-        ? splitShapeFromWorldPositions(shape, manifoldMeshToPositions(pinsMesh), createLocalId(`${shape.id}-split-dowels`), t("split.dowelsName", { name: shape.name }))
+        ? splitShapeFromWorldPositions(shape, manifoldMeshToPositions(pinsMesh), createLocalId(`${shape.id}-split-dowels`), t("split.dowelsName", { name: displayShapeName(shape) }))
         : null;
       if (!positiveShape || !negativeShape || (pinsMesh && !pinsShape)) {
         return { parts: null, error: t("split.error.store") };
@@ -2855,8 +2855,8 @@ async function splitGroupByParts(
   const holds = (side: WorkplaneShape[]) => side.some((part) => !part.hidden && (!holesCut || !part.hole));
   if (!holds(positive) || !holds(negative)) return null;
   const label = splitAxisLabel(plane.axis);
-  const first = await splitGroupHalf(group, positive, rebuildGroup, "positive", `${group.name} (${label}+)`);
-  const second = first && await splitGroupHalf(group, negative, rebuildGroup, "negative", `${group.name} (${label}-)`);
+  const first = await splitGroupHalf(group, positive, rebuildGroup, "positive", `${displayShapeName(group)} (${label}+)`);
+  const second = first && await splitGroupHalf(group, negative, rebuildGroup, "negative", `${displayShapeName(group)} (${label}-)`);
   return first && second ? { parts: [first, second], closedHoles } : null;
 }
 
@@ -3008,14 +3008,14 @@ async function cutIntoPieces(
     const below = pieces.get(source.id);
     if (!below) return;
     const all = [...below, shape];
-    const named = all.map((piece, index) => ({ ...piece, name: `${source.name} (${index + 1}/${all.length})` }));
+    const named = all.map((piece, index) => ({ ...piece, name: `${displayShapeName(source)} (${index + 1}/${all.length})` }));
     // Each cut lays its dowels beside the piece it cut, on that piece's floor, all in the same spot: the later sets go
     // down to the first one's floor and stand in a row in front of it, 3 mm apart.
     const looseParts = loose.get(source.id) ?? [];
     const floor = Math.min(...looseParts.map((part) => part.elevation ?? 0));
     let shift = 0;
     const dowels = looseParts.map((part) => {
-      const moved = { ...part, name: t("split.dowelsName", { name: source.name }), elevation: floor, z: part.z + shift };
+      const moved = { ...part, name: t("split.dowelsName", { name: displayShapeName(source) }), elevation: floor, z: part.z + shift };
       shift += part.depth + 3;
       return moved;
     });
@@ -3092,7 +3092,7 @@ export async function splitShapesIntoGrid(
     const floor = Math.min(...named.map((piece) => piece.elevation ?? 0));
     let shift = DOWEL_ROW_GAP;
     const dowels = looseParts.map((part) => {
-      const moved = { ...part, name: t("split.dowelsName", { name: target.name }), elevation: floor, z: front + shift + part.depth / 2 };
+      const moved = { ...part, name: t("split.dowelsName", { name: displayShapeName(target) }), elevation: floor, z: front + shift + part.depth / 2 };
       shift += part.depth + DOWEL_ROW_GAP;
       return moved;
     });
@@ -3131,7 +3131,7 @@ export function splitFitPlaneGroups(planes: readonly ModelSplitPlane[], clear: n
  * dowels after the pieces, named `split.dowelsName`), `scene` the shapes before it.
  */
 export function withLooseDowelsClear(replacements: Map<string, WorkplaneShape[]>, scene: readonly WorkplaneShape[], workspace?: PlateWorkspace) {
-  const sourceName = new Map(scene.map((shape) => [shape.id, shape.name] as const));
+  const sourceName = new Map(scene.map((shape) => [shape.id, displayShapeName(shape)] as const));
   const isDowel = (sourceId: string, part: WorkplaneShape) => part.name === t("split.dowelsName", { name: sourceName.get(sourceId) ?? "" });
   // Reference images and rulers lie under or beside the work and are no obstacle.
   const bodies: WorkplaneShape[] = scene.filter((shape) => !replacements.has(shape.id) && !shape.hidden && !isNonSolidShape(shape));

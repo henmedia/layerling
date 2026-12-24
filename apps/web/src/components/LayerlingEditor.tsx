@@ -12860,7 +12860,7 @@ export function LayerlingEditor({
       );
       if (shared.empty) throw new Error(t("cutOut.noPiece"));
       if (!shared.group) throw new Error(shared.failureNotice);
-      piece = canonicalizeShape({ ...shared.group, name: t("cutOut.pieceName", { name: host.name }), color: host.color, finish: host.finish, transparent: host.transparent, groupOperation: "intersection" });
+      piece = canonicalizeShape({ ...shared.group, name: t("cutOut.pieceName", { name: displayShapeName(host) }), color: host.color, finish: host.finish, transparent: host.transparent, groupOperation: "intersection" });
     }
     // A plain text grows by the clearance through its letters' outlines ("Wider"), at once: the kernel's offset of a
     // script lettering ran past the CAD worker's time limit (Facebook group, 01.12.2026).
@@ -13141,7 +13141,8 @@ export function LayerlingEditor({
     }
     const group = groupedShape(result.links);
     if (!group) return fail(t("flexi.error.empty", { link: 1 }));
-    const body = withSelectionPivot(canonicalizeShape({ ...group, name: t("flexi.name", { name: targets.find((shape) => !shape.hole)?.name ?? "" }), groupOperation: "bundle" }), activeRotationPivot);
+    const flexiBody = targets.find((shape) => !shape.hole);
+    const body = withSelectionPivot(canonicalizeShape({ ...group, name: t("flexi.name", { name: flexiBody ? displayShapeName(flexiBody) : "" }), groupOperation: "bundle" }), activeRotationPivot);
     const consumed = new Set(targets.map((shape) => shape.id));
     commitShapes([...shapesRef.current.filter((shape) => !consumed.has(shape.id)), body], body.id, t(result.bend === "fold" ? "status.flexiFolded" : "status.flexiMade", { joints: result.joints, links: result.links.length, swing: result.swing }));
     return { ok: true as const, id: body.id, joints: result.joints, links: result.links.length, swing: result.swing, axis: result.axis, bend: result.bend };
@@ -13642,7 +13643,8 @@ export function LayerlingEditor({
     if (changed()) return fail(t("lid.error.changed"));
     if (!grouped.group) return fail(grouped.failureNotice || t(screw ? "lid.error.screwKernel" : bayonet ? "lid.error.bayonetKernel" : slide ? "lid.error.slideKernel" : hinge ? "lid.error.hingeKernel" : result.magnets ? "lid.error.magnetsKernel" : "lid.error.cutsKernel"));
     const boxSource = targets.find((shape) => !shape.hole);
-    const rawBody: WorkplaneShape = { ...grouped.group, groupOperation: "group", name: boxSource?.name ?? grouped.group.name };
+    const namedBody: WorkplaneShape = { ...grouped.group, groupOperation: "group", name: boxSource?.name ?? grouped.group.name };
+    const rawBody = boxSource ? keepDefaultName(boxSource, namedBody) : namedBody;
     const body = canonicalizeShape(targets.length === 1 && !targets[0].hole ? lidGroupWithBoxMetadata(targets[0], rawBody) : rawBody);
     const consumed = new Set(targets.map((shape) => shape.id));
     const remaining = shapesRef.current.filter((shape) => !consumed.has(shape.id));
