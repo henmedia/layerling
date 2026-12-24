@@ -1,7 +1,8 @@
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { describe, expect, it, vi } from "vitest";
-import { OcctKernel } from "occt-wasm";
+import { OcctKernel, type ShapeHandle } from "occt-wasm";
+import { cadTreatmentInvertsFace } from "@/lib/cadInvertedFaces";
 import type { CadModifierWorkerRequest, CadModifierWorkerResponse } from "@/lib/cadModifierTypes";
 
 /*
@@ -63,5 +64,42 @@ describe("a fillet or chamfer wider than half the face between its edges", () =>
     }
     // One picked edge takes the whole outline along, since it runs on smoothly.
     expect((await ask({ type: "preview", kind: "fillet", edgeIds: edgeIds.slice(0, 1), amount: radius * 1.6, quality: "draft", chamferAngle: 45 })).type).toBe("error");
+  }, 110_000);
+
+  it("is told on the body itself: one closed edge, a flat chamfer angle, and an edge nobody treated beside it", async () => {
+    const cad = await OcctKernel.init({ wasm: join(occtDir, "occt-wasm.wasm") });
+    const at = (x: number, y: number) => ({ x, y, z: 0 });
+    const topEdges = (body: ShapeHandle, height: number) => cad.getSubShapes(body, "edge").filter((edge) => {
+      const { first, last } = cad.curveParameters(edge);
+      return [first, (first + last) / 2, last].every((param) => Math.abs(cad.curvePointAtParam(edge, param).z - height) < 1e-6);
+    });
+    // The flat face takes the length of the chamfer, as in the edge tool.
+    const topFace = (body: ShapeHandle, edge: ShapeHandle) => cad.getSubShapes(body, "face").find((face) => cad.surfaceType(face) === "plane" && cad.subShapesIndexed(face, edge, "edge")[0] >= 0 && Math.abs(cad.surfaceNormal(face, 0, 0).z) > 0.99)!;
+    const treat = (body: ShapeHandle, edges: ShapeHandle[], kind: "fillet" | "chamfer", amount: number, chamferAngle = 45) => {
+      const result = kind === "fillet" ? cad.fillet(body, edges, amount) : chamferAngle === 45 ? cad.chamfer(body, edges, amount) : cad.chamferDistAngle(body, edges, amount, chamferAngle, edges.map(() => topFace(body, edges[0])));
+      return cadTreatmentInvertsFace(cad, body, edges, result, { kind, amount, chamferAngle });
+    };
+
+    const ellipse = cad.extrude(cad.makeFace(cad.makeWire([cad.makeEllipseEdge(at(0, 0), { x: 0, y: 0, z: 1 }, 8.8, 3.1)])), 0, 0, 8);
+    expect(treat(ellipse, topEdges(ellipse, 8), "chamfer", 1)).toBe(false);
+    expect(treat(ellipse, topEdges(ellipse, 8), "chamfer", 4)).toBe(true);
+
+    let capsule = cad.translate(cad.makeBox(6.2, 11.4, 8), -3.1, -5.7, 0);
+    for (const y of [-5.7, 5.7]) capsule = cad.fuse(capsule, cad.translate(cad.makeCylinder(3.1, 8), 0, y, 0));
+    capsule = cad.getSubShapes(cad.unifySameDomain(capsule), "solid")[0];
+    expect(treat(capsule, topEdges(capsule, 8), "chamfer", 2.9, 20)).toBe(false);
+    expect(treat(capsule, topEdges(capsule, 8), "chamfer", 4.5, 20)).toBe(true);
+
+    // Two slots with a rib 0.2 mm wide between them: its edge lies 1 mm from the outer edge of the first slot.
+    let plate = cad.translate(cad.makeBox(20, 20, 10), -10, -10, 0);
+    for (const x of [-0.9, 0.1]) plate = cad.cut(plate, cad.translate(cad.makeBox(0.8, 10, 10), x, -5, 0));
+    plate = cad.getSubShapes(plate, "solid")[0];
+    const outer = topEdges(plate, 10).filter((edge) => {
+      const { first, last } = cad.curveParameters(edge);
+      const [from, to] = [cad.curvePointAtParam(edge, first), cad.curvePointAtParam(edge, last)];
+      return Math.abs(Math.abs(from.x) - 0.9) < 1e-6 && Math.abs(from.x - to.x) < 1e-6;
+    });
+    expect(outer.length).toBe(2);
+    expect(treat(plate, outer, "fillet", 1)).toBe(false);
   }, 110_000);
 });
