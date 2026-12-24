@@ -27,7 +27,7 @@ import type { CrossSection, Manifold, ManifoldToplevel } from "manifold-3d";
 import { MeshBVH } from "three-mesh-bvh";
 import { meshForShape, sameShapeApartFromPlacement, type MeshData, type Vec3 } from "@/lib/editorMeshCore";
 import { DirectedEdgeTable } from "@/lib/edgeTable";
-import { cutAlongFacePaint, facetRises, PAINT_CUT_PREVIEW_TIME, PAINT_CUT_TIME, type PaintCutMesh } from "@/lib/facePaintCut";
+import { cutAlongFacePaint, facetRises, PAINT_CUT_PREVIEW_TIME, PAINT_CUT_TIME, type FacetRises, type PaintCutMesh } from "@/lib/facePaintCut";
 import { closeSeams } from "@/lib/meshSeams";
 import { loadedManifoldRuntime, manifoldRevision, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import { canPaintShape, normalizePaintStroke, paintStrokeCuts, pressureDiameter, type PaintStroke, type PaintToolSettings, type PaintVec3 } from "@/lib/paint";
@@ -362,16 +362,18 @@ function rebasedFaceStrokes(strokes: readonly PaintStroke[], from: WorkplaneShap
     faces: old.faces.map(([a, b, c]) => (flipped ? [a, c, b] : [a, b, c]) as [number, number, number]),
   };
   const target = paintBaseMesh(to);
-  // A round wall built anew by the kernel, or going back from there to the mesh it was made of, has facets of its own, up
-  // to the rise of an arc over a facet from the old ones.
-  const rises = to.cadBrep || from.cadBrep ? { mesh: facetRises(target), painted: facetRises(placed) } : null;
-  const steepest = rises ? rises.painted.reduce((most, rise) => Math.max(most, rise), 0) : 0;
-  const reachOf = (face: number, oldFace: number | null) => {
-    const rise = rises?.mesh[face] ?? 0;
-    const other = oldFace === null ? steepest : rises?.painted[oldFace] ?? 0;
-    return PAINT_TRANSFER_REACH + (rise > 0 && other > 0 ? Math.min(PAINT_ROUND_REACH, Math.max(rise, other)) : 0);
-  };
   const tree = paintedFaceTree(placed);
+  // A round wall built anew by the kernel, or going back from there to the mesh it was made of, has facets of its own, up
+  // to the rises of the arc over both facets from the old ones.
+  const rises = to.cadBrep || from.cadBrep ? { mesh: facetRises(target), painted: facetRises(placed) } : null;
+  const steepest = rises ? rises.painted.rise.reduce((most, rise) => Math.max(most, rise), 0) : 0;
+  // Going back to a mesh without an exact body there is no new surface to tell apart.
+  const onWall = rises && to.cadBrep ? facetsOnWall(target, rises.painted, tree.bvh) : null;
+  const reachOf = (face: number, oldFace: number | null) => {
+    const rise = rises?.mesh.rise[face] ?? 0;
+    const other = oldFace === null ? steepest : rises?.painted.rise[oldFace] ?? 0;
+    return PAINT_TRANSFER_REACH + (rise > 0 && other > 0 && (!onWall || onWall(face)) ? Math.min(PAINT_ROUND_REACH, rise + other) : 0);
+  };
   let found: (string | null | undefined)[];
   let cut: PaintCutMesh | null = null;
   let tooLong = false;
@@ -408,6 +410,29 @@ function rebasedFaceStrokes(strokes: readonly PaintStroke[], from: WorkplaneShap
     return stroke ? [stroke] : [];
   });
   return { strokes: made, importedMesh, tooLong };
+}
+
+/**
+ * Whether a face of `mesh` can be a facet of the old round wall and not of a new surface beside it, a fillet: a wall round
+ * one way only, a cylinder's or a cone's, never leans along the direction it does not bend in, a fillet on its end does.
+ */
+function facetsOnWall(mesh: MeshData, old: FacetRises, bvh: MeshBVH) {
+  const known = new Int8Array(mesh.faces.length);
+  const triangle = new THREE.Triangle();
+  const middle = new THREE.Vector3();
+  const normal = new THREE.Vector3();
+  const hit = { point: new THREE.Vector3(), distance: 0, faceIndex: 0 };
+  return (face: number) => {
+    if (!known[face]) {
+      const [a, b, c] = mesh.faces[face];
+      triangle.a.fromArray(mesh.vertices[a]);
+      triangle.b.fromArray(mesh.vertices[b]);
+      triangle.c.fromArray(mesh.vertices[c]);
+      const axis = bvh.closestPointToPoint(triangle.getMidpoint(middle), hit, 0, PAINT_TRANSFER_REACH + PAINT_ROUND_REACH) ? old.axis[hit.faceIndex] : null;
+      known[face] = axis && Math.abs(triangle.getNormal(normal).dot(axis)) > WALL_LEAN ? -1 : 1;
+    }
+    return known[face] > 0;
+  };
 }
 
 /**
@@ -1803,6 +1828,9 @@ function facesInsideBody(mesh: MeshData, body: MeshData): number[] {
 const PAINT_TRANSFER_REACH = 0.02;
 /** ... and on a round wall, whose facets the kernel laid anew, at most this much further (mm): see facetRises. */
 const PAINT_ROUND_REACH = 0.25;
+/** How far (sine) a facet of a round wall may lean along the direction the wall does not bend in: a cone's slanted
+ * facets lean by up to 2 degrees, the first strip of a fillet by 3 or more. */
+const WALL_LEAN = 0.045;
 
 /**
  * The colour of every face of an exported body that came from a painted one, or null when it did not.

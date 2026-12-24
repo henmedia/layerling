@@ -861,13 +861,17 @@ function openFaces(faces: readonly number[], crowded: boolean): number[] {
   return open;
 }
 
+/** What facetRises says of each face. */
+export type FacetRises = { rise: Float32Array; axis: (THREE.Vector3 | null)[] };
+
 /**
  * How far (mm) each face of a mesh of a round surface may lie from the surface it stands for: the rise of an arc over a
  * facet, by how far the facet beside it is turned (up to 40°, beyond that it is an edge) and how wide the narrower of the
  * two is. One much wider than those beside it is a flat side next to a fillet: 0, as for any flat side. Faces in one plane are one facet: a
- * facet divided along paint is as wide as before.
+ * facet divided along paint is as wide as before. Round both ways, as on a ball, the two rises add up; round one
+ * way only, as on a cylinder or a cone, `axis` is the direction it does not bend in.
  */
-export function facetRises(mesh: MeshData): Float32Array {
+export function facetRises(mesh: MeshData): FacetRises {
   const count = mesh.faces.length;
   const loose = new Float64Array(count * 9);
   const normals = mesh.faces.map(([a, b, c], face) => {
@@ -919,7 +923,9 @@ export function facetRises(mesh: MeshData): Float32Array {
       if (length > known.longest) Object.assign(known, { side, longest: length, turn });
     }
   }
-  const rises = new Float32Array(count);
+  const rise = new Float32Array(count);
+  const axis: (THREE.Vector3 | null)[] = new Array(count).fill(null);
+  const found: { own: number; rise: number; along: THREE.Vector3 }[] = [];
   for (const { side, longest, total, turn, facets } of between.values()) {
     if (!(longest > 1e-9)) continue;
     from.fromArray(loose, side * 3);
@@ -934,9 +940,24 @@ export function facetRises(mesh: MeshData): Float32Array {
       }, 0);
     });
     const narrow = Math.min(...widths);
-    const rise = (narrow / 2) * Math.tan(turn / 4);
-    facets.forEach((own, index) => { if (widths[index] <= 4 * narrow) rises[own] = Math.max(rises[own], rise); });
+    facets.forEach((own, index) => {
+      if (widths[index] <= 4 * narrow) found.push({ own, rise: (narrow / 2) * Math.tan(turn / 4), along: along.clone() });
+    });
   }
-  for (let face = 0; face < count; face += 1) rises[face] = rises[facetOf(face)];
-  return rises;
+  // The largest rise of each facet, and the largest across it.
+  found.sort((left, right) => right.rise - left.rise);
+  const second = new Set<number>();
+  for (const { own, rise: height, along: edge } of found) {
+    const known = axis[own];
+    if (!known) axis[own] = edge;
+    else if (second.has(own) || Math.abs(known.dot(edge)) > 0.7) continue;
+    else second.add(own);
+    rise[own] += height;
+  }
+  for (const own of second) axis[own] = null;
+  for (let face = 0; face < count; face += 1) {
+    rise[face] = rise[facetOf(face)];
+    axis[face] = axis[facetOf(face)];
+  }
+  return { rise, axis };
 }

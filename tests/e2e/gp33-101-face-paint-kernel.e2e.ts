@@ -128,6 +128,36 @@ function look(shape: WorkplaneShape) {
   return { red: area[RED] ?? 0, green: area[GREEN] ?? 0, closed: closeSeams(mesh.vertices.flat(), mesh.faces.flat(), 1e-6).closed, triangles: mesh.faces.length };
 }
 
+/** A body turned about its axis from a profile of [radius, height], in `sides` sides. */
+function turnedBody(profile: [number, number][], sides: number, colour: (middle: THREE.Vector3) => string | null) {
+  const at = (index: number, [radius, y]: [number, number]): Point => [radius * Math.cos((index * 2 * Math.PI) / sides), y, -radius * Math.sin((index * 2 * Math.PI) / sides)];
+  const triangles: Point[][] = [];
+  for (let index = 0; index < sides; index += 1) {
+    for (let step = 0; step + 1 < profile.length; step += 1) {
+      const [low, high] = [profile[step], profile[step + 1]];
+      if (low[0] > 0) triangles.push([at(index, low), at(index + 1, low), at(high[0] > 0 ? index + 1 : index, high)]);
+      if (high[0] > 0) triangles.push([at(index, low), at(index + 1, high), at(index, high)]);
+    }
+  }
+  return meshBody(triangles, [20, 20, 20], colour);
+}
+const onSide = (middle: THREE.Vector3) => (middle.y > 0.001 && middle.y < 19.999 ? RED : null);
+const cylinder = (sides: number) => turnedBody([[0, 0], [10, 0], [10, 20], [0, 20]], sides, onSide);
+const cone = (sides: number) => turnedBody([[0, 0], [10, 0], [6, 20], [0, 20]], sides, onSide);
+
+/** The red area up to a height and above it, and the area of the body's own round or slanted side up to there. */
+function redAbout(shape: WorkplaneShape, height: number, lean: number) {
+  const world = paintedWorldMesh(shape)!;
+  const area = { below: 0, above: 0, side: 0 };
+  world.mesh.faces.forEach((face, index) => {
+    const triangle = new THREE.Triangle(...(face.map((corner) => new THREE.Vector3(...world.mesh.vertices[corner])) as [THREE.Vector3, THREE.Vector3, THREE.Vector3]));
+    const below = Math.max(triangle.a.y, triangle.b.y, triangle.c.y) < height + 0.01;
+    if (below && Math.abs(triangle.getNormal(new THREE.Vector3()).y - lean) < 0.05) area.side += triangle.getArea();
+    if (world.faceColors[index] === RED) area[below ? "below" : "above"] += triangle.getArea();
+  });
+  return area;
+}
+
 describe("paint of a file on a body the kernel builds anew (gp33-101)", () => {
   it.each([["fillet", 1.5, topEdges, {}], ["chamfer", 1.5, topEdges, {}], ["shell", 1.5, () => false, { shellOpenings: "bottom" }]] as const)("keeps two small patches through a %s", async (kind, amount, pick, over) => {
     const box = patchedBox();
@@ -191,5 +221,26 @@ describe("paint of a file on a body the kernel builds anew (gp33-101)", () => {
     expect(look(right).red - 17 * 20).toBeLessThan(0.53 * 10);
     expect(look(both).red - 14 * 20).toBeLessThan(0.53 * 20 + 0.1);
     expect(look(both).red).toBeGreaterThan(14 * 20 - 0.01);
+  });
+
+  // The rim of the cylinder, 63 mm long, times the first 0.35 mm of a 3 mm fillet, which lie within 0.02 mm of the wall.
+  it.each([24, 48, 96].flatMap((sides) => [[sides, "fillet", 22], [sides, "chamfer", 0.01]] as const))("keeps the paint of a cylinder of %i sides on its wall and off a new %s", async (sides, kind, most) => {
+    const body = cylinder(sides);
+    const made = withRebasedPaint(body, await worked(body, kind, 3, topEdges));
+    const red = redAbout(made, 17, 0);
+    expect(red.side).toBeGreaterThan(1060);
+    expect(red.below).toBeCloseTo(red.side, 1);
+    expect(red.above).toBeLessThan(most);
+    expect(look(made).closed).toBe(true);
+  });
+
+  it.each([24, 48, 96])("keeps the paint of a cone of %i sides on its wall and off a new fillet", async (sides) => {
+    const body = cone(sides);
+    const made = withRebasedPaint(body, await worked(body, "fillet", 2, topEdges));
+    const red = redAbout(made, 18.4, 0.196);
+    expect(red.side).toBeGreaterThan(955);
+    expect(red.below).toBeCloseTo(red.side, 1);
+    expect(red.above).toBeLessThan(15);
+    expect(look(made).closed).toBe(true);
   });
 });

@@ -95,6 +95,26 @@ function look(shape: WorkplaneShape) {
 }
 const near = (values: number[], wanted: number[], digits = 3) => values.forEach((value, index) => expect(value).toBeCloseTo(wanted[index], digits));
 
+/** A body turned about its axis from a profile of [radius, height], in `sides` sides. */
+function turnedBody(profile: [number, number][], sides: number, colour: (middle: THREE.Vector3) => string | null) {
+  const at = (index: number, [radius, y]: [number, number]): Point => [radius * Math.cos((index * 2 * Math.PI) / sides), y, -radius * Math.sin((index * 2 * Math.PI) / sides)];
+  const triangles: Point[][] = [];
+  for (let index = 0; index < sides; index += 1) {
+    for (let step = 0; step + 1 < profile.length; step += 1) {
+      const [low, high] = [profile[step], profile[step + 1]];
+      if (low[0] > 0) triangles.push([at(index, low), at(index + 1, low), at(high[0] > 0 ? index + 1 : index, high)]);
+      if (high[0] > 0) triangles.push([at(index, low), at(index + 1, high), at(index, high)]);
+    }
+  }
+  const middle = new THREE.Vector3();
+  const colours = triangles.map(([a, b, c]) => colour(new THREE.Triangle(new THREE.Vector3(...a), new THREE.Vector3(...b), new THREE.Vector3(...c)).getMidpoint(middle)));
+  return meshBody(triangles, colours);
+}
+const onSide = (middle: THREE.Vector3) => (middle.y > 0.001 && middle.y < 19.999 ? RED : null);
+const cylinder = (sides: number) => turnedBody([[0, 0], [10, 0], [10, 20], [0, 20]], sides, onSide);
+const cone = (sides: number) => turnedBody([[0, 0], [10, 0], [6, 20], [0, 20]], sides, onSide);
+const ball = (sides: number) => turnedBody(Array.from({ length: sides / 2 + 1 }, (_, step): [number, number] => [step % (sides / 2) ? 10 * Math.sin((2 * Math.PI * step) / sides) : 0, 10 - 10 * Math.cos((2 * Math.PI * step) / sides)]), sides, (middle) => (middle.y > 10 ? RED : null));
+
 describe("paint per face on a mesh built coarser", () => {
   it("keeps a small patch in the middle of a side of two triangles, where it was and as large", () => {
     const made = withRebasedPaint(painted([-10, -2, 2, 10], patch), plain());
@@ -289,6 +309,17 @@ describe("paint per face on a mesh built coarser", () => {
     expect(editor).toContain("message.brep, message.deflection, true) : null");
     expect(editor).toContain("...withPaintFinished(base, edgeModifier.preview),");
     expect(editor).toContain("...withPaintFinished(sourceParts[owner] ?? sourceParts[0], component.shape),");
+  });
+
+  it.each([["cylinder", cylinder], ["cone", cone], ["ball", ball]] as const)("keeps all the paint of a %s that got more or fewer sides from the kernel", (_, body) => {
+    for (const sides of [24, 48, 96]) {
+      for (const other of [24, 48, 96]) {
+        const target = body(other);
+        const { colours, closed } = look(withRebasedPaint(body(sides), { ...target, paint: undefined, cadBrep: "exact" } as WorkplaneShape));
+        expect(colours[RED].area / look(target).colours[RED].area).toBeCloseTo(1, 4);
+        expect(closed).toBe(true);
+      }
+    }
   });
 
   it("does not cut every narrow patch with every wide one", () => {
