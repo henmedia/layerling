@@ -7053,7 +7053,7 @@ export function WorkplaneViewport({
         setRotationReadout({
           x: event.clientX - renderRect.left + 18,
           y: event.clientY - renderRect.top - 18,
-          text: `${workspaceRef.current.rotationArrowsOnPlate ? 0 : Math.round(rotationValueForAxis(shape, rotationAxis))}°`,
+          text: turnReadout(workspaceRef.current.rotationArrowsOnPlate ? 0 : rotationValueForAxis(shape, rotationAxis)),
           angle: 0,
           // The needle starts on the zero, wherever the arrow was grabbed (#1672).
           pointerAngle: rotationNeedleAngle(0),
@@ -10343,7 +10343,7 @@ export function WorkplaneViewport({
           setRotationReadout({
             x: event.clientX - rect.left + 18,
             y: event.clientY - rect.top - 18,
-            text: `${workspaceRef.current.rotationArrowsOnPlate ? 0 : Math.round(rotationValueForAxis(shape, rotationAxis))}°`,
+            text: turnReadout(workspaceRef.current.rotationArrowsOnPlate ? 0 : rotationValueForAxis(shape, rotationAxis)),
             angle: 0,
             // The needle starts on the zero, wherever the arrow was grabbed (#1672).
           pointerAngle: rotationNeedleAngle(0),
