@@ -22,6 +22,17 @@ vi.mock("@/lib/geometryWorker", async (original) => ({
     ...cut.news,
   }),
 }));
+// A frame round the holes where a border is asked for, without the kernel that would cut the holes off at it.
+vi.mock("@/lib/holePatternShapes", async (original) => {
+  const real = await original<typeof import("@/lib/holePatternShapes")>();
+  return {
+    ...real,
+    holePatternShapes: (...given: Parameters<typeof real.holePatternShapes>) => {
+      const plan = real.holePatternShapes(...given);
+      return given[1].edgeBorder ? { ...plan, frame: { ...plan.holes[0], id: "frame", hole: false } } : plan;
+    },
+  };
+});
 // The pocket's own body: one hole, without the kernel that would build it.
 vi.mock("@/lib/faceToolBody", async (original) => ({
   ...(await original<object>()),
@@ -92,6 +103,8 @@ const commands: [string, object, number][] = [
   // The pocket goes into two bodies: both are counted.
   ["magnet_pocket", { targetId: "box" }, 2],
   ["perforate_face", { targetId: "box", targetFace: "front", size: 4 }, 1],
+  // With a frame laid round the holes: two cuts, both counted.
+  ["perforate_face", { targetId: "box", targetFace: "front", size: 6, border: 3 }, 2],
   ["push_face", { targetId: "box", targetFace: "front", direction: "in", depth: 2 }, 1],
   ["array_objects", { ids: ["box", "hole"], count: 2, offsetX: 60, group: true }, 1],
   ["make_cable_channel", { id: "box", entry: { x: -20, y: 10, z: 0 }, exit: { x: 20, y: 10, z: 0 }, diameter: 4 }, 1],

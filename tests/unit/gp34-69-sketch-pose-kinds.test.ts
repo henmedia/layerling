@@ -123,12 +123,12 @@ describe("a sketch body baked by an edge treatment stands where it stood once it
     const editor = readFileSync(path.resolve("apps/web/src/components/LayerlingEditor.tsx"), "utf8");
     const block = (start: string) => editor.slice(editor.indexOf(start), editor.indexOf("\n  }, []);", editor.indexOf(start)));
     const fill = block("const rebuildSketchBodyFill = useCallback");
-    expect(fill).toContain("cadShapeFromSketchProfile(source, pose.height, pose)");
+    expect(fill).toContain("cadShapeFromSketchProfile(source, height ?? pose.height, pose)");
     expect(fill).toContain("placeSketchShape(extrusion, placementWorkplaneRef.current, pose)");
     const settings = block("const revolvedShapeWithSettings = useCallback");
     expect(settings).toContain("rotationZ: pose.rotationZ");
     expect(settings).not.toContain("current.rotation");
-    expect(editor).toContain("params.height === undefined ? 10 : poseSource.height;");
+    expect(editor).toContain("heightBuilt ?? (switchingToExtrude && params.height === undefined ? 10 : poseSource.height);");
     // What those take from the pose: a chamfered 8 mm body on a side wall reaches 20 mm up.
     const baked = bake(body({ sketchOperation: "extrude", rotationZ: 90 }));
     expect([baked.height, baked.rotationZ]).toEqual([20, 0]);

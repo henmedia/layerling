@@ -77,6 +77,10 @@ describe("gp33-84: a setting without effect is named in the answer", () => {
     expect(without.error).toBeUndefined();
     expect(without.data!.note).toMatch(/^skadisDividerInsert had no effect/);
     await act(async () => root?.unmount());
+    // Asked for, but the box is too small for them: not said to be missing.
+    const crowded = await ask("create_shape", { ...box, width: 24, skadisDividersX: 10 });
+    expect(crowded.data!.note).toMatch(/has none, or no room for them\.$/);
+    await act(async () => root?.unmount());
     const having = await ask("create_shape", { ...box, skadisDividersX: 2 });
     expect(having.error).toBeUndefined();
     expect(having.data).not.toHaveProperty("note");

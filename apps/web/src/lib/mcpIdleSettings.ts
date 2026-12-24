@@ -24,7 +24,7 @@ export function idleSettingNote(action: string, params: Record<string, unknown>,
   if ((action === "create_shape" || action === "update_object") && params.skadisDividerInsert === true) {
     const shape = shapes.find((candidate) => candidate.id === object?.id);
     if (shape?.kind === "skadis" && !skadisDividerPlan(shape)) {
-      return "skadisDividerInsert had no effect: the insert is made of the dividers of a Nordic Box (skadisPart bin with skadisDividersX or skadisDividersZ), and there are none.";
+      return "skadisDividerInsert had no effect: the insert is made of the dividers of a Nordic Box (skadisPart bin with skadisDividersX or skadisDividersZ), and this one has none, or no room for them.";
     }
   }
   return null;
