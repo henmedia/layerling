@@ -5,11 +5,12 @@ import { CAD_MODIFIER_PREPARE_TRIANGLE_LIMIT } from "@/lib/cadModifierRuntime";
 import { cadModifierPrimitiveForBakedShape, importedStepPartForShape } from "@/lib/cadBakeMetadata";
 import { cadModifierEnergyChainForShape, cadModifierProfileForShape } from "@/lib/cadProfileExtrusion";
 import { disposeManifold, manifoldFromMeshData, manifoldMeshToPositions } from "@/lib/editorBooleans";
+import { projectShapesFingerprint } from "@/lib/editorHistory";
 import { getManifoldRuntime, meshForShape, type MeshData, type Vec3 } from "@/lib/editorMeshCore";
 import { unionSplitManifoldComponents } from "@/lib/manifoldSplit";
 import { sectionShellPositions } from "@/lib/sectionShell";
 import { shapeDepth, shapeHasExtrudeDeform, shapeHasShapeDeform, shapeTaperDimensions, shapeWidth } from "@/lib/workplaneShapes";
-import type { ShellEdges, ShellSide, WorkplaneShape } from "@/types/layerling";
+import type { ShellEdges, ShellOpenings, ShellSide, WorkplaneShape } from "@/types/layerling";
 
 /**
  * Hollow on the mesh, for a body the CAD kernel finds no walls for: the counterpart of the mesh offset (Issue #1562). The
@@ -220,6 +221,32 @@ export function meshHollowRoute(shape: WorkplaneShape): "kernel" | "mesh" {
   const top = shapeTaperDimensions(shape);
   const same = (a: number, b: number) => Math.abs(a - b) < 1e-3;
   return shapeHasExtrudeDeform(shape) || !same(shapeWidth(shape), shapeDepth(shape)) || !same(top.topWidth, top.topDepth) ? "mesh" : "kernel";
+}
+
+/**
+ * What the kernel refused to hollow, so that it is not asked for that again: this body as it stands, with these sides open.
+ * Another side or another turn may still come out exact. "At no wall" was tried with a thin wall only on a mesh of few
+ * faces; one of many is refused for this wall alone.
+ */
+export class KernelRefusals {
+  private readonly known = new WeakMap<object, Set<string>>();
+
+  private keyOf(shape: WorkplaneShape, wall: number, openings: ShellOpenings) {
+    const eachWall = flatFaces(meshForShape(shape)).length > KERNEL_MESH_FACES;
+    return JSON.stringify([projectShapesFingerprint([{ ...shape, x: 0, z: 0, elevation: 0 }]), openings, eachWall ? wall : null]);
+  }
+
+  add(shape: WorkplaneShape, wall: number, openings: ShellOpenings) {
+    if (!shape.importedMesh) return;
+    const kept = this.known.get(shape.importedMesh) ?? new Set<string>();
+    kept.add(this.keyOf(shape, wall, openings));
+    this.known.set(shape.importedMesh, kept);
+  }
+
+  has(shape: WorkplaneShape, wall: number, openings: ShellOpenings) {
+    const kept = shape.importedMesh && this.known.get(shape.importedMesh);
+    return kept ? kept.has(this.keyOf(shape, wall, openings)) : false;
+  }
 }
 
 /** The kernel's refusals after which the mesh can take over. A wall too thick or a missing flat side is a real answer. */

@@ -438,7 +438,7 @@ import { colorSplitRefusalText, colorSplitSource, fitColorPieces } from "@/lib/c
 import { COLOR_SPLIT_DEPTH_MAX } from "@/lib/colorSplit";
 import { DEFAULT_SHELL_OPEN_WALL, SHELL_OPEN_WALL_MAX_CELLS, normalizeShellOpenWall, type ShellOpenWall } from "@/lib/shellOpenWall";
 import { HOLLOW_GRID_PLAIN_ONLY, notOnGrid } from "@/lib/hollowGridLimits";
-import { exactBehindMesh, hollowedAsMesh, kernelGaveUpHollowing, meshHollowRoute, offersMeshHollow, type MeshHollowHow } from "@/lib/meshHollow";
+import { exactBehindMesh, hollowedAsMesh, KernelRefusals, kernelGaveUpHollowing, meshHollowRoute, offersMeshHollow, type MeshHollowHow } from "@/lib/meshHollow";
 import { MESH_OFFSET_MAX_TRIANGLES, offersMeshFallback, offersMeshOffset } from "@/lib/meshOffset";
 import { adapterForShapesOffThread, buildGroupedShapeOffThread, exportSolidVolumeOffThread, callOffFaceRead, faceReadInWorker, createFaceReadKeeper, faceReadPositionsOffThread, simplifyTrianglePositionsOffThread, splitShapesByPlaneOffThread, previewSplitConnectorsOffThread, previewStretchOffThread, articulateShapesOffThread, lidForShapesOffThread, lidPreviewOffThread, meshExportFileOffThread, lidTopOffThread, lidRoomsOffThread, checkClearanceOffThread, checkPrintOffThread, moldForShapesOffThread, analyseMoldOffThread, forgetMoldMasterOffThread, checkLayersOffThread, subscribeGeometryBusy, warmGeometryWorker } from "@/lib/geometryWorker";
 import { buildSketchLoftFromSelection, canSketchLoft } from "@/lib/sketchLoft";
@@ -12349,8 +12349,8 @@ export function LayerlingEditor({
 
   /** Meshes the kernel gave up hollowing, which are hollowed level by level at once from then on. */
   const kernelCannotHollowRef = useRef(new WeakSet<object>());
-  /** Meshes the kernel cannot hollow at any wall. A wall too thick is not among them: a thinner one may still come out exact. */
-  const kernelNeverHollowsRef = useRef(new WeakSet<object>());
+  /** What the kernel cannot hollow at any wall. A wall too thick is not among it: a thinner one may still come out exact. */
+  const kernelRefusalsRef = useRef(new KernelRefusals());
 
   /** The body a hollowing replaces, as it stands in the design now: another answer later means it was changed meanwhile. */
   const hollowTargetStanding = useCallback((watched: WorkplaneShape | null) => {
@@ -12434,7 +12434,7 @@ export function LayerlingEditor({
       if (hollow) return hollow;
     }
     // Refused by the kernel before, or sure to be, after up to 16 seconds: it is not asked at all.
-    const refused = shape.importedMesh ? kernelNeverHollowsRef.current.has(shape.importedMesh) : false;
+    const refused = !outward && kernelRefusalsRef.current.has(shape, thickness, openings);
     if (!offset && offersMeshHollow(shape) && (refused || meshHollowRoute(shape) === "mesh")) return hollowedOnMesh(shape, thickness, openings, edges, watched, extras, hollowTargetStanding(watched), { levels: byLevels });
     const { response, sourceParts, prepareTimeoutMs } = await prepareCadModifierForMcp(shape, 25);
     const loftCavity = offset || outward ? null : loftShellCavity(shape, thickness);
@@ -12534,7 +12534,7 @@ export function LayerlingEditor({
         return null;
       });
       if (!hollow) throw error;
-      if (shape.importedMesh && error instanceof Error && error.message.includes(CANNOT_HOLLOW_MESSAGE)) kernelNeverHollowsRef.current.add(shape.importedMesh);
+      if (error instanceof Error && error.message.includes(CANNOT_HOLLOW_MESSAGE)) kernelRefusalsRef.current.add(shape, thickness, openings);
       return hollow;
     }
   }, [hollowTargetStanding, hollowedOnMesh, shellShapeExact]);

@@ -20,4 +20,9 @@ describe("Hollow: meshes the CAD kernel cannot hollow", () => {
     for (const message of ["CANNOT_HOLLOW_MESSAGE", "TOO_THICK_MESSAGE"]) expect(after).toContain(message);
     expect(after).toContain("if (!hollow) throw error;");
   });
+
+  it("are not asked of the kernel again only for the sides and the turn it refused, and never when the wall grows outward (o2gp-95)", () => {
+    expect(body).toContain("const refused = !outward && kernelRefusalsRef.current.has(shape, thickness, openings);");
+    expect(source).toContain("kernelRefusalsRef.current.add(shape, thickness, openings)");
+  });
 });
