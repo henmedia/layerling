@@ -221,6 +221,19 @@ describe("the egg as an exact body", () => {
     }
   });
 
+  it("moves no wall for a pitch or a gap beyond what its joint takes", () => {
+    for (const eggParts of ["screw", "click"] as const) for (const [eggWidth, eggHeight, eggWidest, eggNeck] of [[20, 30, 0.6, 4], [45, 60, 0.42, 8], [80, 30, 0.42, 40]]) {
+      const fields = { eggParts, eggWidth, eggHeight, eggWidest, eggNeck, eggWall: 2 };
+      const { pitchLimit } = eggPlan({ ...fields, eggPitch: 8 }).joint!;
+      const most = eggPlan({ ...fields, eggPitch: pitchLimit }).joint!;
+      const beyond = eggPlan({ ...fields, eggPitch: 8 }).joint!;
+      for (const key of ["outer", "mouth", "bore", "depth", "gap"] as const) expect(beyond[key]).toBeCloseTo(most[key], 6);
+      const wide = eggPlan({ ...fields, eggGap: 0.6 }).joint!;
+      const widest = eggPlan({ ...fields, eggGap: wide.gapLimit }).joint!;
+      for (const key of ["outer", "mouth", "bore"] as const) expect(wide[key]).toBeCloseTo(widest[key], 6);
+    }
+  });
+
   it("takes an egg turned into a body of its own as it is, and a kind of halves nobody knows as whole", () => {
     const body = canonicalizeShape({ ...egg(), cadBrep: "x", width: 60, depth: 45 } as WorkplaneShape);
     expect([body.width, body.depth]).toEqual([60, 45]);

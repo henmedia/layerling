@@ -311,7 +311,10 @@ export function eggPlan(fields: EggFields): EggPlan {
   const beadSize = parts === "click" ? Math.min(askedGap, beadGap) + bite : 0;
   // Skin and neck are as thick as the shell where that leaves half of the width there open, and never thinner than they need.
   const neckWall = parts === "screw" ? SCREW_NECK_WALL : PLAIN_NECK_WALL;
-  const room = Math.max(0, narrowest / 2 - SKIN * slant - neckWall - beadSize - askedGap - depthOf(askedPitch)) / (1 + slant);
+  // Counted with the pitch and the gap that fit under the longest shoulder: what is asked for beyond that moves no wall.
+  const sureDepth = depthOf(Math.min(askedPitch, pitchAt(longest)));
+  const sureGap = parts === "screw" ? Math.min(askedGap, sureDepth / 2) : parts === "click" ? beadSize - bite : askedGap;
+  const room = Math.max(0, narrowest / 2 - SKIN * slant - neckWall - beadSize - sureGap - sureDepth) / (1 + slant);
   const skin = (SKIN + Math.min(room, Math.max(0, plan.wall - SKIN))) * slant;
   const outer = narrowest - skin - beadSize;
   // On a wide, flat egg the shoulder would eat up the neck: there the ring the halves meet on gets wider instead.
