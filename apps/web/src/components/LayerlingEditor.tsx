@@ -21933,7 +21933,10 @@ export function LayerlingEditor({
     return meshes.flatMap((mesh) => sliceMeshContours(sectionMeshInFrame(mesh, frame), axis, offset));
   }, [sectionMeshes]);
 
+  const sectionSvgRunningRef = useRef(false);
   const exportSectionSvg = useCallback(async (axis: SectionPlaneAxis, offset: number, frame: SectionFrame | null = null) => {
+    if (sectionSvgRunningRef.current) return;
+    sectionSvgRunningRef.current = true;
     setNotice(t("status.buildingSectionSvg"), true);
     try {
       const { result, hiddenNote, unionFailed } = await buildSectionSvg(axis, offset, frame);
@@ -21946,6 +21949,8 @@ export function LayerlingEditor({
       setNotice(parts.join(" ") + hiddenNote, result.openCount > 0 || unionFailed);
     } catch (error) {
       setNotice(error instanceof Error ? localizedError(error.message) : t("status.sectionSvgFailed"), true);
+    } finally {
+      sectionSvgRunningRef.current = false;
     }
   }, [buildSectionSvg]);
 
@@ -28612,7 +28617,9 @@ export function LayerlingEditor({
   }, [embedHost]);
 
   /** The view as a picture, from the viewport's own clean capture. */
+  const imageExportRunningRef = useRef(false);
   const exportViewImage = useCallback(async (exportName: string, options: ViewImageOptions, destination: ExportDestination = "download") => {
+    if (imageExportRunningRef.current) return;
     const dataUrl = window.layerlingCaptureImage?.(options) ?? "";
     const comma = dataUrl.indexOf(",");
     if (!dataUrl.startsWith("data:image/png") || comma < 0) {
@@ -28622,9 +28629,12 @@ export function LayerlingEditor({
     const binary = atob(dataUrl.slice(comma + 1));
     const bytes = new Uint8Array(binary.length);
     for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+    imageExportRunningRef.current = true;
     const savedOn = await deliverExportFile(projectExportFileName(exportName, "png"), new Blob([bytes], { type: "image/png" }), "image/png", destination).catch((error: unknown) => {
       setNotice(error instanceof Error ? localizedError(error.message) : t("status.imageFailed"), true);
       return undefined;
+    }).finally(() => {
+      imageExportRunningRef.current = false;
     });
     if (savedOn === undefined) return;
     setTopPanel(null);
@@ -28979,9 +28989,11 @@ export function LayerlingEditor({
     return { drawing: generateDrawing(meshes, title, drawingLabelsInLanguage(), drawingInfoFor(projectInfoRef.current.projectId, info), new Date(), printPaper), hiddenNote };
   }, []);
 
+  const drawingExportRunningRef = useRef(false);
   const exportDrawingDesign = useCallback(async (exportName: string, format: "svg" | "pdf", destination: ExportDestination = "download", info: Partial<DrawingInfo> = {}, printPaper: DrawingPrintPaper = "A4") => {
-    if (drawingExporting) return;
+    if (drawingExporting || drawingExportRunningRef.current) return;
     const source = exportSource();
+    drawingExportRunningRef.current = true;
     setDrawingExporting(true);
     setNotice(t("status.buildingDrawing"), true);
     try {
@@ -29005,6 +29017,7 @@ export function LayerlingEditor({
     } catch (error) {
       setNotice(error instanceof Error ? localizedError(error.message) : t("status.drawingFailed"), true);
     } finally {
+      drawingExportRunningRef.current = false;
       setDrawingExporting(false);
     }
   }, [buildDrawing, deliverExportFile, drawingExporting, exportSource, projectName]);
@@ -29025,29 +29038,31 @@ export function LayerlingEditor({
     if (stepExporting || stepExportRunningRef.current) {
       return;
     }
-    const { visible: rawSourceShapes, hiddenNote } = visibleExportShapes(exportSource().shapes);
-    let sourceShapes = rawSourceShapes;
-    if (hasMissingGrade2BrailleCells(sourceShapes)) {
-      try {
-        await loadLiblouis();
-        sourceShapes = fillMissingGrade2BrailleCells(sourceShapes);
-      } catch {
-        setNotice(t("braille.grade2LoadError"), true);
+    // Taken before anything is waited for: with braille in the design the table was loaded first, and a second click
+    // in that time started a second export.
+    stepExportRunningRef.current = true;
+    try {
+      const { visible: rawSourceShapes, hiddenNote } = visibleExportShapes(exportSource().shapes);
+      let sourceShapes = rawSourceShapes;
+      if (hasMissingGrade2BrailleCells(sourceShapes)) {
+        try {
+          await loadLiblouis();
+          sourceShapes = fillMissingGrade2BrailleCells(sourceShapes);
+        } catch {
+          setNotice(t("braille.grade2LoadError"), true);
+          return;
+        }
+      }
+      if (sourceShapes.length === 0 && hiddenNote) {
+        setNotice(t("status.exportOnlyHidden"));
         return;
       }
-    }
-    if (sourceShapes.length === 0 && hiddenNote) {
-      setNotice(t("status.exportOnlyHidden"));
-      return;
-    }
-    if (sourceShapes.some((shape) => shape.hole) && !sourceShapes.some((shape) => !shape.hole)) {
-      setNotice(t("status.selectSolidForStep"));
-      return;
-    }
-    stepExportRunningRef.current = true;
-    setStepExporting(true);
-    setNotice(t("status.buildingBrep"), true);
-    try {
+      if (sourceShapes.some((shape) => shape.hole) && !sourceShapes.some((shape) => !shape.hole)) {
+        setNotice(t("status.selectSolidForStep"));
+        return;
+      }
+      setStepExporting(true);
+      setNotice(t("status.buildingBrep"), true);
       const { exportShapesToStepOffThread } = await import("@/lib/geometryWorker");
       const { blob, exportedCount, skipped } = await exportShapesToStepOffThread(sourceShapes, geometryAbortRef.current?.signal);
       const text = await blob.text();
