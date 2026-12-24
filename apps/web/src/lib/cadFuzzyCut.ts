@@ -743,6 +743,12 @@ export function checkedHoleCut(
     else letGo(cad, candidate);
     return false;
   };
+  /** The cut that took nothing, given to the caller; whatever else ends this function lets it go. */
+  const handedOut = () => {
+    const given = untouched as unknown as ShapeHandle;
+    untouched = null;
+    return given;
+  };
   // The cut with its faces merged, or as it was where the merge spoilt it; null, and both let go, where neither is right.
   const settled = (cut: ShapeHandle): ShapeHandle | null => {
     // Once a merge had to be taken back, the holes after it are not merged at all: the same faces would open the mesh
@@ -801,30 +807,23 @@ export function checkedHoleCut(
         continue;
       }
       const right = settled(cut);
-      if (right !== null && taken(right)) {
-        if (untouched !== null) letGo(cad, untouched);
-        return whole(right);
-      }
+      if (right !== null && taken(right)) return whole(right);
     }
     // No way took anything away: the hole may well lie beside the body. The caller sees that nothing was cut, and asks once
     // more with fuzzyOnCopy; then a hole that does reach into the body is found, and cut or refused.
-    if (untouched !== null && !fuzzyOnCopy) return untouched;
+    if (untouched !== null && !fuzzyOnCopy) return handedOut();
     if (fuzzyOnCopy && cachedRef) {
       const { cut, reach } = nudgedHoleCut(cad, body, hole, cachedRef.bodyVolume, cachedRef.holeVolume, isValid, settled);
-      if (cut !== null) {
-        letGo(cad, untouched);
-        return cut;
-      }
+      if (cut !== null) return cut;
       const missed = typeof reach === "object" && reach.depth > REFUSED_DEPTH;
-      if (untouched !== null && !missed) return untouched;
+      if (untouched !== null && !missed) return handedOut();
       // Every way of cutting it broke the body, as with a ball that fits its bore: a hole that takes nothing, or too little to
       // be seen, need not be cut.
       if (untouched === null && !missed && reach !== "unclear") return cad.copy(body);
-      letGo(cad, untouched);
     }
     throw new Error(HOLE_CUT_FAILED_MESSAGE);
   } finally {
-    letGo(cad, fresh);
+    letGo(cad, fresh, untouched);
   }
 }
 

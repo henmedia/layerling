@@ -9490,6 +9490,8 @@ export function LayerlingEditor({
       // The fill's rebuild waits on a timer too (Antigravity round 38).
       sketchFillUpdateTimerRef.current.forEach((timer) => window.clearTimeout(timer));
       sketchFillUpdateTimerRef.current.clear();
+      // A mold being worked out is called off: nobody waits for it, and it kept the next design's bodies waiting.
+      moldApplyAbortRef.current?.abort();
     };
   }, []);
 
@@ -9727,7 +9729,11 @@ export function LayerlingEditor({
           }
         });
     };
-    const updateIn = (delay: number) => sketchFillUpdateTimerRef.current.set(id, window.setTimeout(update, delay));
+    const updateIn = (delay: number) => {
+      // The editor closed while the body was worked out: nobody would end the waiting any more.
+      if (editorClosedRef.current) return;
+      sketchFillUpdateTimerRef.current.set(id, window.setTimeout(update, delay));
+    };
     updateIn(250);
   }, [commitShapes, rebuildSketchBodyFill, rebuiltBodyMayLand]);
 
@@ -9826,7 +9832,10 @@ export function LayerlingEditor({
           }
         });
     };
-    const updateIn = (delay: number) => sketchRevolveUpdateTimerRef.current.set(id, window.setTimeout(update, delay));
+    const updateIn = (delay: number) => {
+      if (editorClosedRef.current) return;
+      sketchRevolveUpdateTimerRef.current.set(id, window.setTimeout(update, delay));
+    };
     updateIn(120);
   }, [commitShapes, revolvedShapeWithSettings, rebuiltBodyMayLand]);
 

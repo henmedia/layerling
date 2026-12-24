@@ -1102,7 +1102,7 @@ function textBackPrisms(brep: Brep, shape: WorkplaneShape, host: CadModifierProf
     const solids: BrepSolid[] = [];
     for (const piece of region.decompose().map(keep)) {
       // The piece's outline and its holes; points that fall together make no edge.
-      const loops = piece.simplify(1e-4).toPolygons()
+      const loops = keep(piece.simplify(1e-4)).toPolygons()
         .filter((ring) => ring.length > 2)
         .map((ring) => {
           const points = ring.map(([x, z]) => ({ x, z }));

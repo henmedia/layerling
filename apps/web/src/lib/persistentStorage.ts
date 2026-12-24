@@ -22,7 +22,13 @@ export async function requestPersistentStorage() {
     const asksThePerson = /firefox/i.test(navigator.userAgent);
     if (asksThePerson && window.localStorage.getItem(ASKED_KEY)) return;
     if (await navigator.storage.persisted()) return;
-    if (asksThePerson) window.localStorage.setItem(ASKED_KEY, "1");
+    if (asksThePerson) {
+      try {
+        window.localStorage.setItem(ASKED_KEY, "1");
+      } catch {
+        // Full: just then the designs are the first to go, so it is asked, and again on the next visit.
+      }
+    }
     await navigator.storage.persist();
   } catch {
     // Storage that cannot be asked is no reason to stop.

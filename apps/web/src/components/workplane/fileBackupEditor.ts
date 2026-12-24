@@ -63,6 +63,9 @@ function firstUse(now: number) {
   return now;
 }
 
+/** The day the reminder came last where the browser would not keep it (full storage): it came with every look before. */
+let shownDayNotKept: string | null = null;
+
 /**
  * Whether the editor reminds of "Back up all" now, and how many days it has been; the day is noted, so the reminder
  * comes once a day at most.
@@ -71,6 +74,7 @@ export function takeEditorBackupReminder(now = Date.now()): { days: number; neve
   const settings = readFileBackupSettings();
   const lastFullBackup = readLastFullBackup();
   const since = firstUse(now);
+  if (shownDayNotKept === localDay(now)) return null;
   let lastShownDay: string | null = null;
   try {
     lastShownDay = window.localStorage.getItem(LAST_SHOWN_KEY);
@@ -82,7 +86,8 @@ export function takeEditorBackupReminder(now = Date.now()): { days: number; neve
   try {
     window.localStorage.setItem(LAST_SHOWN_KEY, localDay(now));
   } catch {
-    // Without storage it may come again tomorrow too, which is what it does anyway.
+    // Without storage it comes once more when the editor is opened again, but not with every change.
+    shownDayNotKept = localDay(now);
   }
   const from = lastFullBackup ?? since;
   return { days: Math.max(1, Math.floor((now - from) / (24 * 60 * 60 * 1000))), never: lastFullBackup === null };
