@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import * as THREE from "three";
 import { MeshBVH } from "three-mesh-bvh";
 import { manifoldFromMeshData, manifoldMeshToPositions } from "@/lib/editorBooleans";
-import { meshHollowPositions } from "@/lib/meshHollow";
+import { KernelRefusals, meshHollowPositions } from "@/lib/meshHollow";
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 
@@ -35,6 +35,8 @@ async function thinnest(solid: Manifold, wall: number, bottom: boolean) {
   const p = new THREE.Vector3();
   for (let t = 0; t < cavity.length; t += 9) for (const [u, v] of [[0, 0], [1, 0], [0, 1], [0.5, 0.5], [0.5, 0], [0, 0.5], [1 / 3, 1 / 3]]) {
     p.fromArray(cavity, t).multiplyScalar(1 - u - v).addScaledVector(new THREE.Vector3().fromArray(cavity, t + 3), u).addScaledVector(new THREE.Vector3().fromArray(cavity, t + 6), v);
+    // In the open face itself lies a film of rounding under the walls.
+    if (bottom && p.y < 1e-4) continue;
     least = Math.min(least, walls.closestPointToPoint(p)!.distance);
   }
   return { least: least / wall, taken: 1 - hollow.volume() / solid.volume() };
@@ -58,5 +60,45 @@ describe("a large body with thin walls on the grid (o2gp-95)", { timeout: 60_000
     const { least, taken } = await thinnest(cube(40, 40, 40, [0, 0, 0]).add(cube(12, 60, 20, [14, 0, 0])), 0.4, false);
     expect(least).toBeGreaterThan(0.9);
     expect(taken).toBeGreaterThan(0.85);
+  });
+
+  it("keeps its walls beside a shallow slot at the open side", async () => {
+    const { least } = await thinnest(cube(40, 40, 40, [0, 0, 0]).subtract(cube(0.1, 0.8, 24, [0.4, 0, 0])), 0.4, true);
+    expect(least).toBeGreaterThan(0.9);
+  });
+
+  // The cavity of 760,000 triangles took most of its time; it is made finer only as far as a limit now.
+  it("does not make the cavity finer without end between many slots", async () => {
+    const slots = Array.from({ length: 10 }, (_, i) => cube(0.08, 32, 28.8, [-18 + 4 * i, 8, 0]));
+    const refined: number[] = [];
+    const proto = Object.getPrototypeOf(slots[0]) as Manifold;
+    const refine = proto.refine;
+    proto.refine = function (this: Manifold, n: number) {
+      refined.push(this.numTri() * n * n);
+      return refine.call(this, n);
+    };
+    try {
+      const { least } = await thinnest(slots.reduce((solid, slot) => solid.subtract(slot), cube(40, 40, 40, [0, 0, 0])), 0.4, true);
+      expect(least).toBeGreaterThan(0.9);
+    } finally {
+      proto.refine = refine;
+    }
+    expect(refined.length).toBeGreaterThan(0);
+    expect(Math.max(...refined)).toBeLessThanOrEqual(1_000_000);
+  });
+});
+
+describe("what the kernel refused is remembered (o2gp-95)", () => {
+  it("for the body as it stands, whatever it is called or painted and however the sides are written", () => {
+    const ball = body(runtime.Manifold.sphere(10, 32));
+    const known = new KernelRefusals();
+    expect(known.has(ball, 1, "top-bottom")).toBe(false);
+    known.add(ball, 1, "top-bottom");
+    expect(known.has(ball, 1, ["bottom", "top"])).toBe(true);
+    expect(known.has({ ...ball, id: "other", name: "Other", color: "#123456", locked: true, x: 30 }, 1, "top-bottom")).toBe(true);
+    // Of many faces the kernel refuses one wall at a time.
+    expect(known.has(ball, 0.5, "top-bottom")).toBe(false);
+    expect(known.has(ball, 1, "top")).toBe(false);
+    expect(known.has({ ...ball, rotation: (ball.rotation ?? 0) + 30 }, 1, "top-bottom")).toBe(false);
   });
 });

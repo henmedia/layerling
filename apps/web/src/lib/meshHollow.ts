@@ -9,6 +9,7 @@ import { projectShapesFingerprint } from "@/lib/editorHistory";
 import { getManifoldRuntime, meshForShape, type MeshData, type Vec3 } from "@/lib/editorMeshCore";
 import { unionSplitManifoldComponents } from "@/lib/manifoldSplit";
 import { sectionShellPositions } from "@/lib/sectionShell";
+import { shellOpenSides } from "@/lib/shellLimits";
 import { shapeDepth, shapeHasExtrudeDeform, shapeHasShapeDeform, shapeTaperDimensions, shapeWidth } from "@/lib/workplaneShapes";
 import type { ShellEdges, ShellOpenings, ShellSide, WorkplaneShape } from "@/types/layerling";
 
@@ -25,6 +26,8 @@ export const MESH_HOLLOW_MAX_TRIANGLES = 500_000;
 /** Grid cells along the longest side. The points go onto the wall thickness afterwards, so finer mostly means more triangles. */
 const CELLS = 90;
 const MAX_GRID_POINTS = 3_000_000;
+/** With cells larger than the wall the cavity is made finer only up to so many triangles: a large body with twenty slots took over 15 minutes. */
+const MAX_REFINED_TRIANGLES = 1_000_000;
 /** So often, and round so many triangles at once, the walls the grid was too coarse for are put right. */
 const WALL_ROUNDS = 4;
 const MAX_WALLS_KEPT = 2_000;
@@ -230,6 +233,9 @@ export function meshHollowRoute(shape: WorkplaneShape): "kernel" | "mesh" {
   return shapeHasExtrudeDeform(shape) || !same(shapeWidth(shape), shapeDepth(shape)) || !same(top.topWidth, top.topDepth) ? "mesh" : "kernel";
 }
 
+/** So many refusals are remembered for one mesh; each costs no more than being asked once again. */
+const MAX_REFUSALS_KEPT = 64;
+
 /**
  * What the kernel refused to hollow, so that it is not asked for that again: this body as it stands, with these sides open.
  * Another side or another turn may still come out exact. "At no wall" was tried with a thin wall only on a mesh of few
@@ -238,14 +244,22 @@ export function meshHollowRoute(shape: WorkplaneShape): "kernel" | "mesh" {
 export class KernelRefusals {
   private readonly known = new WeakMap<object, Set<string>>();
 
+  /** Whether "at no wall" was said of this wall alone, by mesh: counting the faces of a large one takes long. */
+  private readonly eachWall = new WeakMap<object, boolean>();
+
   private keyOf(shape: WorkplaneShape, wall: number, openings: ShellOpenings) {
-    const eachWall = flatFaces(meshForShape(shape)).length > KERNEL_MESH_FACES;
-    return JSON.stringify([projectShapesFingerprint([{ ...shape, x: 0, z: 0, elevation: 0 }]), openings, eachWall ? wall : null]);
+    const mesh = shape.importedMesh!;
+    // To the kernel an exact body behind its drawing is no mesh, and a thin wall was tried.
+    if (!this.eachWall.has(mesh)) this.eachWall.set(mesh, !exactBehindMesh(shape) && flatFaces(meshForShape(shape)).length > KERNEL_MESH_FACES);
+    // Where it stands, what it is called and how it is painted make no difference to the kernel.
+    const body = { ...shape, x: 0, z: 0, elevation: 0, id: "", name: "", color: "", description: undefined, transparent: undefined, paintRegions: undefined, locked: undefined, hidden: undefined, plateIndex: undefined };
+    return JSON.stringify([projectShapesFingerprint([body]), shellOpenSides(openings), this.eachWall.get(mesh) ? wall : null]);
   }
 
   add(shape: WorkplaneShape, wall: number, openings: ShellOpenings) {
     if (!shape.importedMesh) return;
     const kept = this.known.get(shape.importedMesh) ?? new Set<string>();
+    if (kept.size >= MAX_REFUSALS_KEPT) kept.clear();
     kept.add(this.keyOf(shape, wall, openings));
     this.known.set(shape.importedMesh, kept);
   }
@@ -412,7 +426,8 @@ function hollowedMesh(runtime: ManifoldToplevel, asked: MeshData, wall: number, 
       }
       vertex[0] = point.x; vertex[1] = point.y; vertex[2] = point.z;
     }));
-    const measurable = (p: THREE.Vector3) => open.every(({ normal, offset }) => normal.dot(p) < offset - cell);
+    // Outside an open face the cavity goes on, and there is no wall to measure.
+    const measurable = (p: THREE.Vector3) => open.every(({ normal, offset }) => normal.dot(p) < offset - cell * 1e-3);
     /** The triangles of the closed sides the cavity comes too near to or runs through, and the thinnest wall as a share. */
     const breached = (cavity: Manifold) => {
       const room = meshDataOf(cavity);
@@ -431,7 +446,7 @@ function hollowedMesh(runtime: ManifoldToplevel, asked: MeshData, wall: number, 
       }
       const roomSides = bvhOf(room);
       // Counted upward: below an open bottom the cavity begins under the rays.
-      const inRoom = (p: THREE.Vector3) => measurable(p) && crossings(roomSides, p.x, p.z).filter((y) => y > p.y).length % 2 === 1;
+      const inRoom = (p: THREE.Vector3) => crossings(roomSides, p.x, p.z).filter((y) => y > p.y).length % 2 === 1;
       for (let face = 0; face < index!.count / 3; face++) {
         const corners = cornersOf(face);
         const [a, b, c] = corners;
@@ -458,13 +473,14 @@ function hollowedMesh(runtime: ManifoldToplevel, asked: MeshData, wall: number, 
         cavity = keep(cavity.subtract(keep(runtime.Manifold.union(thick))));
         ({ near, thinnest } = breached(cavity));
       }
-      return near.length ? asLaid : cavity;
+      return near.length && thinnest < 0.5 ? asLaid : cavity;
     };
     // Round an inward edge (a groove) the cavity bends with the wall as its radius. A flat triangle cuts that bend short and
     // leaves the wall thinner: 0.76 mm where 0.8 was asked for. So the triangles are made small enough first; the last
     // simplifying takes them away again where it is flat.
     const coarse = onWall(keep(raw.simplify(Math.min(cell, wall) * 0.02)));
-    const finer = THREE.MathUtils.clamp(Math.ceil(cell / (wall * 0.2)), 1, 4);
+    const most = cell > wall ? Math.max(1, Math.floor(Math.sqrt(MAX_REFINED_TRIANGLES / Math.max(1, coarse.numTri())))) : 4;
+    const finer = THREE.MathUtils.clamp(Math.ceil(cell / (wall * 0.2)), 1, Math.min(most, 4));
     const onGrid = keep((finer > 1 ? onWall(keep(coarse.refine(finer))) : coarse).simplify(wall * 0.005));
     const exact = cell > wall ? withWallsKept(onGrid) : onGrid;
     if (!exact) return { failed: true };
