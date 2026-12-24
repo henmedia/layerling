@@ -3767,6 +3767,8 @@ const SLIDE_COLUMN_STEP = 1;
 const SLIDE_COLUMN_BAND = 16;
 /** A wall's edge no further than this from the opening's front or back, in mm, is that wall's own, not a divider's. */
 const SLIDE_COLUMN_EDGE = 0.2;
+/** The least room, in mm, a line's mirror image must leave the bumps placed by the line itself, for bumps on it as well. */
+const SLIDE_MIRROR_ROOM = 0.01;
 
 /**
  * The lines along a slide-in lid's way for its bumps, the middle first, then ever further out to both sides, as far as a
@@ -3830,13 +3832,38 @@ function slideBumpColumns(runtime: ManifoldToplevel, plan: SlidePlan, middle: nu
   return columns;
 }
 
-/** The line, and its mirror image across the middle if the same walls cross both, so the lid is pushed on evenly. */
-function slideColumnPair(columns: readonly SlideBumpColumn[], column: SlideBumpColumn, middle: number): SlideBumpColumn[] {
+/**
+ * The line, and its mirror image across the middle if the same walls cross both, so the lid is pushed on evenly. The walls
+ * there may stand a little otherwise: `room` says how much room some lines leave the bumps together, and the mirror image
+ * is left out where they would touch a wall for it.
+ */
+function slideColumnPair(columns: readonly SlideBumpColumn[], column: SlideBumpColumn, middle: number, room: (lines: readonly SlideBumpColumn[]) => number): SlideBumpColumn[] {
   const mirror = column.x === middle ? undefined : columns.find((other) => other !== column && Math.abs(other.x + column.x - 2 * middle) < 1e-6);
   const same = mirror && Math.abs(mirror.front - column.front) < SLIDE_COLUMN_EDGE && Math.abs(mirror.back - column.back) < SLIDE_COLUMN_EDGE
     && mirror.walls.length === column.walls.length
     && mirror.walls.every((wall, index) => wall.every((value, end) => Math.abs(value - column.walls[index][end]) < SLIDE_COLUMN_EDGE));
-  return mirror && same ? [column, mirror] : [column];
+  return mirror && same && room([column, mirror]) >= Math.min(SLIDE_MIRROR_ROOM, room([column])) - 1e-6 ? [column, mirror] : [column];
+}
+
+/** The least room, in mm, the two bumps of a lid's stops have on all these lines at once: shut, and at every wall it stops at. */
+function slideStopRoom(plan: SlidePlan, lines: readonly SlideBumpColumn[], [near, far]: readonly [number, number], foot: number, touch: number): number {
+  let room = Infinity;
+  // How far the lid is out while the bumps are free: at the wall it is slid in through (-1), at each inside, and shut last.
+  for (let stop = -1; stop <= lines[0].walls.length; stop += 1) {
+    let [least, most] = [-Infinity, Infinity];
+    for (const { x, front, back, walls } of lines) {
+      const all: [number, number][] = [[frontAt(plan.outline, x) ?? front, front], ...walls];
+      const before = all[stop];
+      const at = all[stop + 1];
+      const behind = all[stop + 2]?.[0];
+      if (before) most = Math.min(most, near - before[1] - touch);
+      least = Math.max(least, far - (behind === undefined ? back - foot : behind - touch), at ? near - at[0] + touch : -Infinity);
+      if (at) most = Math.min(most, far - at[1] - touch);
+    }
+    // Shut, the lid cannot be moved to where they are free: both ends count from there.
+    room = Math.min(room, stop < lines[0].walls.length ? most - least : Math.min(most, -least));
+  }
+  return room;
 }
 
 /**
@@ -3855,7 +3882,7 @@ type SlideStopPlan = { columns: SlideBumpColumn[]; places: [number, number]; sto
  * bumps, or the lid would rest on one of them where it stops. Round pockets and corners leave some lines shorter than
  * others, so one line too short does not speak for the rest.
  */
-function slideStopPlan(plan: SlidePlan, columns: readonly SlideBumpColumn[], gap: number, foot: number, clear: number): SlideStopPlan | { error: LidError } {
+function slideStopPlan(plan: SlidePlan, columns: readonly SlideBumpColumn[], gap: number, foot: number, clear: number, touch: number): SlideStopPlan | { error: LidError } {
   const [left, , right] = boundsOf([plan.opening]);
   const open = columns.filter((column) => column.walls.length > 0);
   if (!open.length) return { error: { code: "slideStopsNoDivider" } };
@@ -3874,7 +3901,8 @@ function slideStopPlan(plan: SlidePlan, columns: readonly SlideBumpColumn[], gap
       continue;
     }
     const last = back - gap - foot;
-    return { columns: slideColumnPair(columns, column, (left + right) / 2), places: [last - apart, last], stops: walls.length };
+    const places: [number, number] = [last - apart, last];
+    return { columns: slideColumnPair(columns, column, (left + right) / 2, (lines) => slideStopRoom(plan, lines, places, foot, touch)), places, stops: walls.length };
   }
   return { error: { code: "slideStopsShort", length: Math.ceil(shortest * 10 - 1e-6) / 10 } };
 }
@@ -3988,6 +4016,8 @@ function slideSolids(runtime: ManifoldToplevel, plan: SlidePlan, options: LidOpt
     const foot = Math.sqrt(Math.max(0, radius ** 2 - (radius - gap - height) ** 2));
     // How far a bump's middle stays from a wall's top edge, so that the ball is the gap away from it.
     const clear = Math.sqrt((radius + gap) ** 2 - (radius - height) ** 2);
+    // And how far it is when the ball just touches that edge.
+    const touch = Math.sqrt(Math.max(0, radius ** 2 - (radius - height) ** 2));
     const addBump = (x: number, y: number) => {
       const centre: [number, number, number] = [x, y, underside + radius - gap - height];
       const ball = keep(created, keep(created, runtime.Manifold.sphere(radius, BUMP_SIDES)).translate(centre));
@@ -3998,7 +4028,7 @@ function slideSolids(runtime: ManifoldToplevel, plan: SlidePlan, options: LidOpt
     const columns = slideBumpColumns(runtime, plan, middle, foot, gap, created);
     let stopPlan: SlideStopPlan | null = null;
     if (options.slideStops && plan.rooms.length > 1) {
-      const planned = slideStopPlan(plan, columns, gap, foot, clear);
+      const planned = slideStopPlan(plan, columns, gap, foot, clear, touch);
       if ("error" in planned) return { error: planned.error };
       stopPlan = planned;
     }
@@ -4009,7 +4039,8 @@ function slideSolids(runtime: ManifoldToplevel, plan: SlidePlan, options: LidOpt
     const nearest = Math.min(...columns.map((column) => column.front));
     const beside = [columns[0], stopPlan?.columns[0], ...free].find((column) => column && free.includes(column) && column.front <= nearest + SLIDE_COLUMN_EDGE);
     // A box too short for it anywhere gets none, a bump that would reach into the walls.
-    for (const { x, front: inner } of beside ? slideColumnPair(columns, beside, middle) : []) {
+    const frontRoom = (lines: readonly SlideBumpColumn[]) => Math.min(...lines.map(({ front: inner, back, walls }) => (walls.length ? walls[0][0] - touch : back - foot) - inner - clear));
+    for (const { x, front: inner } of beside ? slideColumnPair(columns, beside, middle, frontRoom) : []) {
       addBump(x, inner + clear);
       bumps += 1;
       bumpsTo = Math.max(bumpsTo, inner + clear + foot);
