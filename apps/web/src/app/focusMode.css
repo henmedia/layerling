@@ -261,6 +261,43 @@ html[data-theme="dark"] .focus-mode-bar .action-icon-button:hover:not(:disabled)
   }
 }
 
+/* The narrowest phones: beside two tabs with long names the settings still lay under the way out. Everything is a little
+   closer, and the name takes what is left; where that is too little to read it, it goes. The command search and the
+   button for the name and description still change it. */
+@media (max-width: 400px) {
+  .focus-mode-bar {
+    width: 100%;
+    gap: 1px;
+  }
+
+  .focus-mode-bar .focus-mode-bar-grip {
+    width: 14px;
+  }
+
+  .focus-mode-bar .action-icon-button,
+  .focus-mode-bar .guide-help-link {
+    width: 30px;
+  }
+
+  .focus-mode-bar .focus-mode-bar-tabs button {
+    padding: 0 4px;
+  }
+
+  .focus-mode-bar .focus-mode-bar-name {
+    min-width: 0;
+    margin: 0;
+    flex-basis: 0;
+    flex-shrink: 1;
+    container-type: inline-size;
+  }
+
+  @container (max-width: 56px) {
+    .focus-mode-bar .focus-mode-bar-name > * {
+      display: none;
+    }
+  }
+}
+
 /* Preview and presentation (Discussion #2858). The bars leave the editor and give their heights to the view: the
    ribbon writes its measured height on the page's root itself, so the variables are set here with !important. */
 html[data-view-mode] {
