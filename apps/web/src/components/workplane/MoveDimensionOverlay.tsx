@@ -5,7 +5,7 @@ import { moveDimensionAxisName, type MoveDimensionAxis, type MoveDimensionOverla
 import { sceneDimensionAxis } from "@/lib/dimensionAxisColors";
 import { selectWholeValue } from "@/lib/numberField";
 import { markEscapeHandled } from "@/lib/escapeHandled";
-import { t } from "@/lib/i18n";
+import { shownNumber, t } from "@/lib/i18n";
 import { useTouchSecondTap } from "@/lib/touchSecondTap";
 
 export function MoveDimensionOverlay({
@@ -109,7 +109,7 @@ export function MoveDimensionOverlay({
             data-axis={sceneDimensionAxis(line.axis)}
             style={styleForLine(line)}
           >
-            {line.label}
+            {shownNumber(line.label)}
           </span>
         ) : (
           <button
@@ -126,7 +126,7 @@ export function MoveDimensionOverlay({
               event.stopPropagation();
             }}
           >
-            {line.label}
+            {shownNumber(line.label)}
           </button>
         );
       })}

@@ -3,7 +3,7 @@
 import type { CSSProperties } from "react";
 import type { OriginDimensionOverlayData } from "@/lib/originDimensionLines";
 import { sceneDimensionAxis } from "@/lib/dimensionAxisColors";
-import { t } from "@/lib/i18n";
+import { shownNumber, t } from "@/lib/i18n";
 
 /** Rein ablesbare Anzeige - das Eintippen ist bewusst ein spaeterer Schritt, siehe layerling-lineal.md. */
 export function OriginDimensionOverlay({ overlay }: { overlay: OriginDimensionOverlayData }) {
@@ -21,7 +21,7 @@ export function OriginDimensionOverlay({ overlay }: { overlay: OriginDimensionOv
           data-axis={sceneDimensionAxis(line.axis)}
           style={styleForLine(line)}
         >
-          {line.label}
+          {shownNumber(line.label)}
         </span>
       ))}
     </div>

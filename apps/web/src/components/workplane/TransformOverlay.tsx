@@ -1,6 +1,6 @@
 import { useEffect, useRef, type CSSProperties } from "react";
 import { Lock } from "lucide-react";
-import { t } from "@/lib/i18n";
+import { shownNumber, t } from "@/lib/i18n";
 import * as THREE from "three";
 import {
   measureKeyForHandle,
@@ -488,7 +488,7 @@ export function TransformOverlay({
           onPointerLeave={() => setLinkedFields("hover", [])}
           onClick={() => { if (mark.handleKey !== "inner-bore" && accept(mark.key)) onBeginDimensionEdit(mark); }}
         >
-          {mark.label}
+          {shownNumber(mark.label)}
         </button>
       ))}
       {onTogglePin ? visibleMarks.filter((mark) => mark.axis === "width" || mark.axis === "depth" || mark.axis === "height").map((mark) => {
@@ -755,12 +755,12 @@ export function TransformOverlay({
           className="rotation-angle-badge"
           style={{ "--overlay-x": `${badgePoint.x}px`, "--overlay-y": `${badgePoint.y}px` } as CSSProperties}
         >
-          {angleBadge}
+          {shownNumber(angleBadge)}
         </div>
       ) : null}
       {!hideDimensionMarks && rotationReadout ? (
         <div className="rotation-readout" style={{ "--overlay-x": `${rotationReadout.x}px`, "--overlay-y": `${rotationReadout.y}px` } as CSSProperties}>
-          {rotationReadout.text}
+          {shownNumber(rotationReadout.text)}
         </div>
       ) : null}
     </div>

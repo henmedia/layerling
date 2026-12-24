@@ -13910,7 +13910,7 @@ export function WorkplaneViewport({
           ) : null}
           {!workplaneMode && !splitActive && rulerDuplicatePreview ? (
             <span className="ruler-duplicate-preview" style={{ left: rulerDuplicatePreview.x, top: rulerDuplicatePreview.y }}>
-              {rulerDuplicatePreview.label}
+              {shownNumber(rulerDuplicatePreview.label)}
             </span>
           ) : null}
         </div>
