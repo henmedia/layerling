@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { PER_DESIGN_STORAGE_PREFIXES, removeDesignStorage } from "@/lib/designStorageCleanup";
+import { designStorageValues, PER_DESIGN_STORAGE_PREFIXES, removeDesignStorage, writeDesignStorageValues } from "@/lib/designStorageCleanup";
 
 // Deleting a design left its view, saved views, named selections and measurements in the browser for good.
 describe("removeDesignStorage", () => {
@@ -22,6 +22,31 @@ describe("removeDesignStorage", () => {
       },
     });
     expect(calls).toBe(PER_DESIGN_STORAGE_PREFIXES.length);
+  });
+
+  it("puts back what stood beside a design in a full storage: first what makes room, and what is refused holds up nothing", () => {
+    const held = new Map<string, string>();
+    let room = Infinity;
+    const storage = {
+      getItem: (key: string) => held.get(key) ?? null,
+      setItem: (key: string, value: string) => {
+        const used = [...held].reduce((sum, [name, text]) => sum + (name === key ? 0 : text.length), 0);
+        if (key.includes("savedViews") || used + value.length > room) throw new DOMException("full", "QuotaExceededError");
+        held.set(key, value);
+      },
+      removeItem: (key: string) => void held.delete(key),
+    };
+    held.set("layerling.designView.a", "a long view of the design");
+    held.set("layerling.savedViews.a", "views");
+    held.set("layerling.selectionSets.a", "sets");
+    const before = designStorageValues("a", storage);
+    held.set("layerling.designView.a", "");
+    held.set("layerling.savedViews.a", "other");
+    held.delete("layerling.selectionSets.a");
+    held.set("layerling.tapeMeasurements.a", "a long tape that was not there before");
+    room = [...held.values()].join("").length;
+    writeDesignStorageValues(before, { written: designStorageValues("a", storage) }, storage);
+    expect(Object.fromEntries(held)).toEqual({ "layerling.designView.a": "a long view of the design", "layerling.savedViews.a": "other", "layerling.selectionSets.a": "sets" });
   });
 
   // A new store that keeps something beside a design must be added to the list, or its leftovers stay.

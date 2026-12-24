@@ -308,6 +308,42 @@ describe("Audit gp33-53: what stands beside the bodies, in the open editor", () 
     expect(told).toHaveLength(1);
   });
 
+  /** The server file comes during a second drag, begun before the first one had reached the page. */
+  async function during(file: object | undefined) {
+    const it = await openPage();
+    const hold = (active: boolean) => act(() => view().onInteractionActiveChange(active));
+    hold(true);
+    it.width(25);
+    hold(false);
+    hold(true);
+    it.page.entry = it.stateOf([box("a")]);
+    it.server.came(it.page.entry, file as never);
+    it.render();
+    it.width(30);
+    hold(false);
+    await finish();
+    return [view().shapes[0]!.width, it.sent()] as const;
+  }
+  it("not sure whose bodies count: those of the file are open, also when the page gave the same ones before", async () => {
+    const { projectShapesFingerprint, canonicalShapeList } = await import("@/lib/editorHistory");
+    const bodies = projectShapesFingerprint(canonicalShapeList([box("a")]));
+    const [width, sent] = await during({ revision: "r1", bodies, copyBodies: bodies, storedAt: 5, unsure: true });
+    // Nor do those of here go over them; the file's own state may be sent back once, as after any drag that ends in one.
+    expect([width, sent.filter((entry) => entry !== "Part.lyl 20")]).toEqual([20, []]);
+  });
+  it("a state that changes nothing leaves the drag held through it, and one nothing is known of as well", async () => {
+    const it = await openPage();
+    act(() => view().onInteractionActiveChange(true));
+    it.width(30);
+    it.comes(it.stateOf([box("a")]));
+    act(() => view().onInteractionActiveChange(false));
+    await finish();
+    expect(view().shapes[0]!.width).toBe(30);
+    await act(async () => root?.unmount());
+    container?.remove();
+    expect((await during(undefined))[0]).toBe(30);
+  });
+
   it("measurements the view has just read stay in the memory a sketch gives them back from", async () => {
     await openPage();
     const { DESIGN_SIDES_EVENT } = await import("@/lib/serverDesignParts");

@@ -642,6 +642,47 @@ describe("Audit gp33-53: a design no editor has open any more", () => {
     expect(await onServer()).toBe("a31 [mine,t0,t1,t2] []");
   });
 
+  it("both together hold too much and the browser's small storage is full: nothing goes all the same", async () => {
+    const { NOTE_COUNT_LIMIT } = await import("@/lib/workplaneNotes");
+    await elsewhere((held) => { held.notes.push(note("n")); });
+    await unsentAndReloaded(() => act(async () => view().onNoteUpdate("n", { text: "mine" })));
+    await elsewhere((held) => { held.notes.splice(0, 1, ...Array.from({ length: NOTE_COUNT_LIMIT }, (_, index) => note(`t${index}`))); });
+    const before = server.tried;
+    const full = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new DOMException("full", "QuotaExceededError"); });
+    try {
+      await openCard();
+      await finish();
+      expect([server.tried - before, said().includes(t("status.serverSaveStopped"))]).toEqual([0, true]);
+    } finally {
+      full.mockRestore();
+    }
+  });
+
+  it("another tab stored a change while a drag is held here, and the card is opened: that change is kept beside the file's", async () => {
+    await openStartPage();
+    await openCard();
+    await act(async () => (view() as unknown as { onInteractionActiveChange: (active: boolean) => void }).onInteractionActiveChange(true));
+    const [design] = designs();
+    // What the other tab writes: the copy, the record that names it, the list.
+    const [bytes, revision] = [server.bytes, server.revision];
+    await elsewhere((held) => { held.shapes[0] = { ...held.shapes[0], width: 30 }; });
+    const at = Date.now() + 1000;
+    seen.stored.set(design.id, { ...seen.stored.get(design.id)!, id: design.id, revision: at, lylPackage: server.bytes });
+    Object.assign(server, { bytes, revision });
+    const key = `layerling.serverBase.${design.id}`;
+    localStorage.setItem(key, JSON.stringify({ ...JSON.parse(localStorage.getItem(key)!), tab: "other", copies: [[at, false]] }));
+    const list = JSON.stringify(designs().map((entry) => ({ ...entry, revision: at, updatedAt: at })));
+    localStorage.setItem("layerling.projects", list);
+    await act(async () => void window.dispatchEvent(new StorageEvent("storage", { key: "layerling.projects", newValue: list })));
+    await pass(1000);
+    expect(here()).toBe("a20 [] []");
+    await home();
+    await openCard();
+    await act(async () => (view() as unknown as { onInteractionActiveChange: (active: boolean) => void }).onInteractionActiveChange(false));
+    await finish();
+    expect([server.uploads, await keptVersions()]).toEqual([[], [`${COPY}: a30 [] []`]]);
+  });
+
   it("the stored copy is not one the record names, as after a crash: the file opens, the one of here is kept beside it", async () => {
     await unsentAndReloaded();
     const key = `layerling.serverBase.${designs()[0].id}`;
@@ -698,6 +739,18 @@ describe("Audit gp33-53: a server design taken into the browser", () => {
     else await home();
     await take();
     expect([designs().map((design) => [design.name, design.sharedProject]), await storedCopy(designs()[0].id)]).toEqual([[["Part", undefined]], "a30 [] []"]);
+  });
+
+  it("with its editor behind the start page: nothing is kept of the file any more, whatever is changed then", async () => {
+    await openStartPage();
+    await openCard();
+    await home();
+    await take();
+    const kept = () => Object.keys(localStorage).filter((key) => key.startsWith("layerling.serverBase."));
+    expect(kept()).toEqual([]);
+    await width(30);
+    await finish();
+    expect([here(), kept()]).toEqual(["a30 [] []", []]);
   });
 
   it.each([true, false])("with bodies changed on both sides: the file's, and those of here beside them (page loaded again: %s)", async (loadedAgain) => {

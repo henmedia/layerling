@@ -9313,8 +9313,9 @@ export function LayerlingEditor({
     const incoming = canonicalShapeList(from.shapes);
     const incomingSerialized = projectShapesFingerprint(incoming);
     // The parent echoes shapes after a local save; rehydrating that echo can reset active transform state.
-    // Those of here also stay where the file has the ones they were changed from (whoseBodies).
-    if (!projectChanged && (merged?.bodies === "mine" || (lastProjectShapesEchoRef.current !== null && incomingSerialized === lastProjectShapesEchoRef.current))) {
+    // Those of here also stay where the file has the ones they were changed from (whoseBodies). Where something is known of
+    // the file that alone decides, not whether the page gave the same ones before.
+    if (!projectChanged && (merged?.bodies === "mine" || (!merged?.known && lastProjectShapesEchoRef.current !== null && incomingSerialized === lastProjectShapesEchoRef.current))) {
       lastProjectShapesSyncRef.current = incomingSerialized;
       if (merged) takeMergedParts(merged, incomingSerialized, superseded);
       return;

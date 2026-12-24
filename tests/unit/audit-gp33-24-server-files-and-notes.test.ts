@@ -602,7 +602,7 @@ describe("two tabs of one browser stay as they were", () => {
       "takeMergedParts(merged, \"\", superseded);",
       expect.stringContaining("const from = arrived ?? { shapes: initialShapes,"),
       // The bodies as they were before a drag are the module's to tell (heldStart).
-      "if (!projectChanged && (merged?.bodies === \"mine\" || (lastProjectShapesEchoRef.current !== null && incomingSerialized === lastProjectShapesEchoRef.current))) {",
+      "if (!projectChanged && (merged?.bodies === \"mine\" || (!merged?.known && lastProjectShapesEchoRef.current !== null && incomingSerialized === lastProjectShapesEchoRef.current))) {",
       "if (merged) takeMergedParts(merged, incomingSerialized, superseded);",
       "if (merged) takeMergedParts(merged, incomingSerialized, superseded);",
       "if (merged) takeMergedParts(merged, incomingSerialized, superseded);",

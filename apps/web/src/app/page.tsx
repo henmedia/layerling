@@ -155,7 +155,7 @@ import { deleteDesignThumbnail, loadDesignThumbnails, saveDesignThumbnail } from
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE, normalizeSnapGrid, normalizeWorkspaceSettings, readWorkspaceDefault, workplaneSettingsFingerprint } from "@/lib/workplaneSettings";
 import type { GridSize, ProjectAsset, ProjectAttachment, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { attachmentsFingerprint } from "@/lib/projectAttachments";
-import { DESIGN_SIDES_EVENT, designPartsOf, designSidesOf, joinedSides, serverDesignParts, serverFilesChanged, serverPartsLimitText, sidesContents, sidesUnsent, type DesignSides, type HeldDesignState, type PackedDesignParts, type ServerDesignParts } from "@/lib/serverDesignParts";
+import { DESIGN_SIDES_EVENT, designPartsOf, designSidesOf, joinedSides, sameNotes, serverDesignParts, serverFilesChanged, serverPartsLimitText, sidesContents, sidesUnsent, type DesignSides, type HeldDesignState, type PackedDesignParts, type ServerDesignParts } from "@/lib/serverDesignParts";
 import { answerForOpenDesigns, openInAnotherTab } from "@/lib/serverDesignTabs";
 import { useHeightColoursQuestion } from "@/components/HeightColoursQuestion";
 
@@ -1791,8 +1791,12 @@ export default function Home() {
     if (open) {
       if (serverPartsOf(project.id).unsure()) return { state: open, unsure: true };
       if (serverPartsOf(project.id).unsent(designPartsOf(open), open.bodies)) return { state: open, unsure: false };
-      // Nothing of this tab. Another one can have stored something this one does not show yet: a drag held here.
-      if ((project.revision ?? 0) <= (projectShapesByIdRef.current[project.id]?.revision ?? 0)) return null;
+      // Nothing of this tab. Another one can have stored something the editor does not show yet, as a drag is held here;
+      // the page may have read it already.
+      const inPage = projectShapesByIdRef.current[project.id];
+      const shows = !inPage || (bodiesFingerprint(inPage.shapes) === open.bodies && attachmentsFingerprint(inPage.attachments ?? []) === attachmentsFingerprint(open.attachments ?? [])
+        && sameNotes(designPartsOf(inPage).notes, designPartsOf(open).notes));
+      if (shows && (project.revision ?? 0) <= (inPage?.revision ?? 0)) return null;
     }
     // For the copy of another tab a look of its own: the editor here goes on with what it stands on.
     const parts = open ? serverDesignParts(project.id) : serverPartsOf(project.id);
@@ -3733,8 +3737,12 @@ export default function Home() {
       putBack = null;
       clearUnsavedProject(project.id, writeRevision);
       if (project.id === activeProjectIdRef.current) serverPartsOf(project.id).came(merged ? theirs : entry, { ...opened, revision, storedAt: writeRevision, shownHistory: entry.history });
-      else serverPartsOf(project.id).untied();
       showJoinedSides(project.id);
+      // It has no server file any more; where the editor has yet to take the state, as soon as it did.
+      const parts = serverPartsOf(project.id);
+      const show = parts.onTaken;
+      if (parts.waiting()) parts.onTaken = () => { show?.(); parts.untied(); };
+      else parts.untied();
       setProjectShapesById((current) => ({ ...current, [project.id]: entry }));
       updateProjectsNow((current) => current.some((candidate) => candidate.id === project.id)
         ? current.map((candidate) => (candidate.id === project.id ? project : candidate))

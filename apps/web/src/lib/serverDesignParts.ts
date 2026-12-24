@@ -471,6 +471,8 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
     refuse() {
       refused = true;
       keep();
+      // No room for it: the refusal alone takes the record's place. What is here then counts as unsure, no more.
+      if (!readKept(storage, key)?.refused) write({ tab: THIS_TAB, refused, copies: [] });
     },
     /** The bodies as they were before the drag a waiting state came into (their fingerprint): with the same ones there, the drag stays. */
     heldStart: null as string | null,
@@ -536,7 +538,7 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
       arrived = null;
       arrivedFile = null;
       latest = newOpening();
-      refused = false;
+      refused = own.stopped = false;
       know(contentsOf(theirs, file.bodies, file.sides), file.revision, new Map([[file.storedAt, { turn: ++turn, same: file.copyBodies === file.bodies }]]));
       keep();
     },
@@ -578,8 +580,9 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
      */
     restore(at: number, mine: DesignParts, bodies: string) {
       const kept = readKept(storage, key);
+      // Refused here, and the storage did not take that: so it stays, unless another tab wrote a record of another file since.
+      refused = Boolean(kept?.refused) || (refused && (revision === null || !kept?.base || kept.base.revision === revision));
       know(null, null);
-      refused = Boolean(kept?.refused);
       const before = kept?.base && { attachments: new Map(kept.base.files), notes: new Map(kept.base.notes), bodies: kept.base.bodies, sides: kept.base.sides && new Map(kept.base.sides) };
       // Not named, but nothing else than what the file held: that is as good.
       const named = kept?.copies.find(([copy]) => copy === at) ?? (before && alike(before, contentsOf(mine, bodies)) ? [at, true] as const : undefined);
@@ -608,6 +611,7 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
       if (base && base.bodies === kept.base.bodies && alike(base, { attachments: new Map(kept.base.files), notes: new Map(kept.base.notes), bodies: base.bodies })) {
         if (revision !== null) goesOnAs.set(revision, { to, turn: ++turn });
         revision = to;
+        base.sides = kept.base.sides && new Map(kept.base.sides);
       } else if (here && kept.copies.some(([at]) => at === here.at)) own.restore(here.at, here.mine, here.bodies);
     },
     /** The design is no longer tied to a file. */
@@ -720,7 +724,7 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
     outdated: (packed: { opening: ServerOpening | null }) => own.full || arrived !== null || packed.opening !== latest,
     /**
      * An upload went through: the file holds exactly what was packed, at `file`. Of the browser's copies only those go back
-     * to it that were handed on after it was packed, or hold the same; `copy`: it was packed from the one stored there. A
+     * to it that were handed on after it was packed, or hold the same, or went back to a file that held it; `copy`: it was packed from the one stored there. A
      * state that waits is of an older file, and is merged as one nothing is known of.
      */
     sent(packed: { parts: DesignPartsList; opening?: ServerOpening | null; bodies?: string; sides?: DesignSides; turn?: number; over?: string | null; copy?: number }, file?: string) {
@@ -734,7 +738,8 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
         return know(null, null);
       }
       const holds = contentsOf(packed.parts, packed.bodies, packed.sides);
-      const later = [...copies].filter(([, copy]) => (packed.turn !== undefined && copy.turn > packed.turn) || (copy.holds && alike(copy.holds, holds)));
+      const asBefore = base !== null && alike(base, holds);
+      const later = [...copies].filter(([, copy]) => (packed.turn !== undefined && copy.turn > packed.turn) || (copy.holds ? alike(copy.holds, holds) : copy.same && asBefore));
       know(holds, file ?? null, new Map(packed.copy === undefined ? later : [[packed.copy, { turn: ++turn, same: true }]]));
       // The editor stopped at a limit stands on the opening before that one, and goes on with the file it has now.
       if (packed.opening && wasFull) latest = packed.opening;

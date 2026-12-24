@@ -175,6 +175,67 @@ describe("the record a browser keeps of a server file", () => {
     expect([later.full, again().restore(40, designPartsOf(stateOf("z")), "z"), again().full]).toEqual([false, true, false]);
   });
 
+  it("a refusal a full storage does not take: it stays in this page, and in place of the record after a reload", () => {
+    const { storage, holder, again } = opened();
+    holder.handedOn(20, "y", designPartsOf(stateOf("y")));
+    const { setItem } = storage;
+    const look = (parts: typeof holder) => {
+      parts.restore(20, designPartsOf(stateOf("y")), "y");
+      parts.start({ at: 20, mine: designPartsOf(stateOf("y")), bodies: "y" });
+      return [parts.full, parts.owes];
+    };
+    // Nothing goes in at all.
+    storage.setItem = () => { throw new Error("full"); };
+    holder.refuse();
+    expect(look(holder)).toEqual([true, false]);
+    // Not longer than what is there, as in a browser.
+    storage.setItem = (key, value) => {
+      if (value.length > (storage.getItem(key)?.length ?? 0)) throw new Error("full");
+      setItem.call(storage, key, value);
+    };
+    holder.refuse();
+    expect([look(holder), look(again())]).toEqual([[true, false], [true, false]]);
+    storage.setItem = setItem;
+    // Another tab took the state that was refused here: the record is of that file now.
+    const { holder: second, storage: shared } = opened();
+    const room = shared.setItem;
+    shared.setItem = () => { throw new Error("full"); };
+    second.refuse();
+    shared.setItem = room;
+    const other = serverDesignParts("p", shared);
+    other.opened(designPartsOf(stateOf("z")), file({ revision: "r2", bodies: "z", storedAt: 40, copyBodies: "z" }));
+    second.restore(40, designPartsOf(stateOf("z")), "z");
+    expect(second.full).toBe(false);
+  });
+
+  it("saved by hand with nothing changed: the copy that was opened or taken stays named, also when its bodies read differently", () => {
+    const { storage, holder, again } = opened();
+    const copies = () => JSON.parse(storage.getItem("layerling.serverBase.p")!).copies;
+    holder.sent(holder.packing(designPartsOf(stateOf("x")), null, "x", beside({ drawingInfo: { number: "N2" } })), "r2");
+    expect(copies()).toEqual([[10, true]]);
+    holder.came(stateOf("z"), file({ revision: "r3", bodies: "z", storedAt: 20, copyBodies: "z" }));
+    holder.take(designPartsOf(stateOf("x")), { mine: "x", theirs: "z" });
+    holder.sent(holder.packing(designPartsOf(stateOf("z")), null, "z"), "r4");
+    expect([copies(), found(again(), 20, stateOf("read again"))]).toEqual([[[20, true]], [true, false, false]]);
+    // Another content was sent: that copy does not go back to it.
+    holder.sent(holder.packing(designPartsOf(stateOf("y")), null, "y"), "r5");
+    expect(copies()).toEqual([]);
+  });
+
+  it("opened from the server a design is not stopped any more; what another tab saved beside the bodies is known here", () => {
+    const { storage, holder, again } = opened();
+    const later = again();
+    later.start({ at: 99, mine: designPartsOf(stateOf("y")), bodies: "y" });
+    expect(later.full).toBe(true);
+    later.opened(designPartsOf(stateOf("x")), file({ storedAt: 50 }));
+    expect(later.full).toBe(false);
+    const other = serverDesignParts("p", storage);
+    other.restore(50, designPartsOf(stateOf("x")), "x");
+    other.sent(other.packing(designPartsOf(stateOf("x")), null, "x", beside({ drawingInfo: { number: "N2" } })), "r2");
+    holder.wroteElsewhere("r2");
+    expect([holder.standsOn("r2"), holder.knownSides()?.sides.get("number")]).toEqual([true, "\"N2\""]);
+  });
+
   it("while a state waits for a drag to end, what stands beside the scene is compared with that one: the page has it already", () => {
     const { holder } = opened();
     holder.came(stateOf("z"), file({ revision: "r2", bodies: "z", sides: beside({ drawingInfo: { number: "N2" } }) }));
