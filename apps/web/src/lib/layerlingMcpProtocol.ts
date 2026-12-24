@@ -123,8 +123,12 @@ export type LayerlingMcpShapeSummary = {
   cornerFillets?: number[];
   /** A name tag's logo: where it stands, its size, and whether it is drawn with the letters or alone. */
   textLogo?: { place: string; size: number; draw: string };
-  children?: LayerlingMcpShapeSummary[];
+  /** A group's parts. Of a group with many, the last `childrenInBrief` only say what names them. */
+  children?: (LayerlingMcpShapeSummary | LayerlingMcpPartInBrief)[];
+  childrenInBrief?: number;
 };
+
+export type LayerlingMcpPartInBrief = Pick<LayerlingMcpShapeSummary, "id" | "name" | "kind" | "hole"> & { groupedCount?: number };
 
 export type LayerlingMcpSceneSummary = {
   projectId: string | null;

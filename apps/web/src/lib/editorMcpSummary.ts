@@ -190,7 +190,28 @@ export function mcpPushFaceTargets(params: Record<string, unknown>): Array<strin
   });
 }
 
+/** How many parts of one object an answer describes in full, over all its levels; a perforated plate has hundreds. */
+const MCP_PARTS_IN_FULL = 30;
+
+/** The parts of a group: the first ones in full, each further one with what names it (audit gp34-77). */
+function mcpGroupParts(parts: WorkplaneShape[], left: { parts: number }): Pick<LayerlingMcpShapeSummary, "children" | "childrenInBrief"> {
+  const inFull = Math.min(left.parts, parts.length);
+  left.parts -= inFull;
+  const children = parts.map((part, index) => (index < inFull ? shapeSummary(part, left) : {
+    id: part.id,
+    name: part.name,
+    kind: part.kind,
+    hole: Boolean(part.hole),
+    ...(part.groupedShapes?.length ? { groupedCount: part.groupedShapes.length } : {}),
+  }));
+  return { ...(inFull < parts.length ? { childrenInBrief: parts.length - inFull } : {}), children };
+}
+
 export function mcpShapeSummary(shape: WorkplaneShape): LayerlingMcpShapeSummary {
+  return shapeSummary(shape, { parts: MCP_PARTS_IN_FULL });
+}
+
+function shapeSummary(shape: WorkplaneShape, left: { parts: number }): LayerlingMcpShapeSummary {
   return {
     id: shape.id,
     name: shape.name,
@@ -273,7 +294,7 @@ export function mcpShapeSummary(shape: WorkplaneShape): LayerlingMcpShapeSummary
     ...(shape.surfaceTextureLayers?.length ? { surfaceTextureLayers: shape.surfaceTextureLayers.map((layer) => ({ pattern: layer.pattern, faces: layer.faces.length, ...(layer.region ? { region: layer.region.points.length } : {}) })) } : {}),
     // Paint (paint.ts): how many strokes the body carries and the colours they show.
     ...(shape.paint?.length ? { paint: { strokes: shape.paint.length, colors: paintColors(shape) } } : {}),
-    children: shape.groupedShapes?.map(mcpShapeSummary),
+    ...(shape.groupedShapes ? mcpGroupParts(shape.groupedShapes, left) : {}),
   };
 }
 
