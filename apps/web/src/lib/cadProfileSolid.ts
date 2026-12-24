@@ -371,8 +371,12 @@ function ellipseArcEdge(cad: OcctKernel, from: Point, arc: ProfileArc, tolerance
   const majorAlongZ = arc.rz >= arc.rx;
   const first = majorAlongZ ? Math.PI / 2 - arc.start : -arc.start;
   const last = majorAlongZ ? Math.PI / 2 - arc.end : -arc.end;
+  // The lower outer quarter of an ellipse wider than high, turned around the axis, comes back from a STEP file as a
+  // broken surface (measured on occt-wasm 5.28.0); drawn from the other side, the same arc comes back whole.
+  const lowerQuarter = !majorAlongZ && Math.min(first, last) >= -1e-9 && Math.max(first, last) <= Math.PI / 2 + 1e-9;
   const raw = majorAlongZ
     ? cad.makeEllipseArc(ORIGIN, UP, arc.rz, arc.rx, Math.min(first, last), Math.max(first, last))
+    : lowerQuarter ? cad.makeEllipseArc(ORIGIN, { x: 0, y: -1, z: 0 }, arc.rx, arc.rz, Math.PI - Math.max(first, last), Math.PI - Math.min(first, last))
     : cad.makeEllipseArc(ORIGIN, UP, arc.rx, arc.rz, Math.min(first, last), Math.max(first, last));
   const placement = majorAlongZ
     ? [1, 0, 0, arc.cx, 0, 1, 0, 0, 0, 0, 1, arc.cz]
