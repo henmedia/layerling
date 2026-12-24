@@ -552,11 +552,13 @@ describe("the next step on a body that was a Multicolor group (gp33-113)", () =>
     const up = facesOf(single).flatMap(({ normal }, face) => (normal.y > 0.99 ? [face] : []));
     const painted = { ...single, paint: [{ mode: "faces", color: BLUE, size: [20, 20, 20], faceCount: 12, faces: paintFaceRuns(up) }] } as WorkplaneShape;
     const stale = await step(painted, "shell", 3, none, TOP);
-    const wider = withPaintSince(stale, await step(painted, "shell", 4, none, TOP));
-    expect(areaOf(facesOf(wider), BLUE)).toBeCloseTo(400 - 144, 1);
-    expect(areaOf(facesOf(wider), RED, ({ middle }) => middle.y > 19.99)).toBeCloseTo(0, 2);
-    // The inside is no painted face: it has the body's own colour.
-    expect(areaOf(facesOf(wider), BLUE, ({ middle }) => middle.y < 19.9)).toBe(0);
+    for (const [from, wall] of [[stale, 4], [await step(painted, "shell", 1, none, TOP), 7]] as const) {
+      const wider = withPaintSince(from, await step(painted, "shell", wall, none, TOP));
+      expect(areaOf(facesOf(wider), BLUE)).toBeCloseTo(400 - (20 - 2 * wall) ** 2, 1);
+      expect(areaOf(facesOf(wider), RED, ({ middle }) => middle.y > 19.99)).toBeCloseTo(0, 2);
+      // The inside is no painted face: it has the body's own colour.
+      expect(areaOf(facesOf(wider), BLUE, ({ middle }) => middle.y < 19.9)).toBe(0);
+    }
     expect(areaOf(facesOf(takenOff(stale, 0)), BLUE)).toBeCloseTo(400, 1);
   });
 });
