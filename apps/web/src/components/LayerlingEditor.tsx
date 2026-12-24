@@ -8985,7 +8985,7 @@ export function LayerlingEditor({
       }
       setSketchOpenEnds(null);
       cancelSketch();
-      if (change === "notes") setNotice(t("status.sketchUpdated"));
+      setNotice(t(change === "notes" ? "status.sketchUpdated" : "status.sketchUnchanged"));
       return;
     }
     // A text's own curve (Discussion #1853): the text takes the one line that is drawn, and stays the text it is.
