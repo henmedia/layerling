@@ -15,6 +15,21 @@ export const PER_DESIGN_STORAGE_PREFIXES = [
   "layerling.serverBase.",
 ] as const;
 
+/** What stands beside a design, by its key; not what is known of its server file. */
+export function designStorageValues(projectId: string, storage: Pick<Storage, "getItem"> = window.localStorage) {
+  return new Map(PER_DESIGN_STORAGE_PREFIXES.filter((prefix) => prefix !== "layerling.serverBase.").map((prefix): [string, string | null] => [prefix + projectId, storage.getItem(prefix + projectId)]));
+}
+
+/** Puts back what stood there `before`, where it is still what was `written` over it. `as`: beside this design instead. */
+export function writeDesignStorageValues(before: Map<string, string | null>, { written, from, as }: { written?: Map<string, string | null>; from?: string; as?: string }, storage: Pick<Storage, "getItem" | "setItem" | "removeItem"> = window.localStorage) {
+  for (const [name, value] of before) {
+    const key = from && as ? name.slice(0, name.length - from.length) + as : name;
+    if (written && (written.get(name) === value || storage.getItem(key) !== written.get(name))) continue;
+    if (value === null) storage.removeItem(key);
+    else storage.setItem(key, value);
+  }
+}
+
 /** Designs deleted in this tab: their unmounting viewport must not re-write localStorage after cleanup. */
 const suppressedDesignViews = new Set<string>();
 

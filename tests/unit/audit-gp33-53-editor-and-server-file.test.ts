@@ -293,3 +293,29 @@ describe("Audit gp33-53: a file or note changed while something is held", () => 
     expect(it.page.stored.length).toBe(count);
   });
 });
+
+describe("Audit gp33-53: what stands beside the bodies, in the open editor", () => {
+  it("the page is told that a state was taken only once the editor has its bodies", async () => {
+    const it = await openPage();
+    const told: string[] = [];
+    it.server.onTaken = () => told.push(it.server.holds!().shapes.map((shape) => shape.id).join());
+    it.comes(it.stateOf([box("a"), box("b")]));
+    await settle(100);
+    expect(told).toEqual(["a,b"]);
+    // Once for each.
+    it.render();
+    await settle(100);
+    expect(told).toHaveLength(1);
+  });
+
+  it("measurements the view has just read stay in the memory a sketch gives them back from", async () => {
+    await openPage();
+    const { DESIGN_SIDES_EVENT } = await import("@/lib/serverDesignParts");
+    const { toolMemory } = seen.view as { toolMemory: { current: object } };
+    // As the view does on this event, before the editor hears of it.
+    const read = { tapeModel: "as the design keeps it" };
+    toolMemory.current = read;
+    act(() => void window.dispatchEvent(new CustomEvent(DESIGN_SIDES_EVENT, { detail: "p1" })));
+    expect(toolMemory.current).toBe(read);
+  });
+});

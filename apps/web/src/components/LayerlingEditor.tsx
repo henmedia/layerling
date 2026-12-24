@@ -4462,9 +4462,10 @@ export function LayerlingEditor({
   const viewportToolMemoryRef = useRef<ViewportToolMemory>({});
   useEffect(() => {
     viewportToolMemoryRef.current = {};
-    // Those of the server file were put to them while the view was away: it reads what the design keeps now.
+    // Those of the server file were put to them while the view was away: it reads what the design keeps now. A view that
+    // is there has done so, and written them in here.
     const changed = (event: Event) => {
-      if ((event as CustomEvent).detail === projectId) viewportToolMemoryRef.current = {};
+      if ((event as CustomEvent).detail === projectId && sketchActiveRef.current) viewportToolMemoryRef.current = {};
     };
     window.addEventListener(DESIGN_SIDES_EVENT, changed);
     return () => window.removeEventListener(DESIGN_SIDES_EVENT, changed);
@@ -9249,6 +9250,12 @@ export function LayerlingEditor({
    * bodies of the file back over those of here.
    */
   const takeIncomingState = (drawn = false) => {
+    const waiting = serverParts?.waiting();
+    takeIncoming(drawn);
+    // What stands beside the bodies is shown with them, not before.
+    if (waiting && !serverParts!.waiting()) serverParts!.tookOver();
+  };
+  const takeIncoming = (drawn: boolean) => {
     if (!projectId) {
       if (!drawn) return;
       lastProjectIdRef.current = null;
@@ -9389,7 +9396,7 @@ export function LayerlingEditor({
       serverSaveFailuresRef.current = 0;
       serverSavePendingRef.current = true;
       scheduleServerSaveRetry(SERVER_SAVE_IDLE_MS);
-    }
+    } else if (projectChanged && serverParts?.full && serverFileName) setNotice(t("status.serverSaveStopped"), "stay");
     // Anders, was man nicht sieht: A design that is opened with hidden shapes says so once, with a button to show them (#489).
     // After a reload the shapes arrive a moment after the design is chosen, so it is the first batch of
     // shapes of a design that counts, not the change of design.
@@ -29616,6 +29623,7 @@ export function LayerlingEditor({
         // Somebody else changed the file. Carrying on would overwrite their work.
         serverSaveStoppedRef.current = true;
         serverSavePendingRef.current = true;
+        serverParts?.gaveUp();
         setNotice(t("status.serverSaveStopped"), true);
       } else if ((error as Error & { outdated?: boolean }).outdated) {
         // Opened from the server again while this was packed: taking that state over has decided what is still to send.

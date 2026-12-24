@@ -31,8 +31,8 @@ function memory() {
 /** What a file holding `base` is known to have had, as the page asks for it. */
 function known(base: DesignSides) {
   const holder = serverDesignParts();
-  holder.opened(designPartsOf(stateOf("x")), { revision: "r1", bodies: "x", sides: base, storedAt: 1, alike: true });
-  return holder.knownSides("r1")!;
+  holder.opened(designPartsOf(stateOf("x")), { revision: "r1", bodies: "x", sides: base, storedAt: 1, copyBodies: "x" });
+  return holder.knownSides()!;
 }
 const join = (base: DesignSides, mine: DesignSides, theirs: DesignSides, bodies: "mine" | "theirs" | "both" = "mine") => joinedSides(known(base), mine, theirs, bodies);
 
@@ -82,6 +82,13 @@ describe("what stands beside the scene, put together", () => {
     expect(pick(join(base, mine, base, "both"))[0]).toBe(base.workspace.width);
   });
 
+  it("a workplane placed on both sides goes with the bodies that stand on it", () => {
+    const placed = (y: number) => beside({ placementWorkplane: plane(y), placementElevation: y });
+    expect((["mine", "theirs", "both"] as const).map((bodies) => join(placed(0), placed(5), placed(9), bodies).workplane.origin.y)).toEqual([5, 9, 9]);
+    // Placed on one side only, that one, whose bodies ever it are.
+    expect([join(placed(0), placed(5), placed(0), "theirs").workplane.origin.y, join(placed(0), placed(0), placed(9), "mine").workplane.origin.y]).toEqual([5, 9]);
+  });
+
   it("a setting that came with a newer version of the program counts as nobody's change", () => {
     const before = known(beside());
     before.sides.delete("set:edgeColor");
@@ -90,65 +97,132 @@ describe("what stands beside the scene, put together", () => {
   });
 });
 
-describe("what is kept in the browser of a server file", () => {
-  const file = (more: Partial<OpenedServerFile> = {}): OpenedServerFile => ({ revision: "r1", bodies: "x", sides: beside(), storedAt: 10, alike: true, ...more });
+describe("the record a browser keeps of a server file", () => {
+  const file = (more: Partial<OpenedServerFile> = {}): OpenedServerFile => ({ revision: "r1", bodies: "x", sides: beside(), storedAt: 10, copyBodies: "x", ...more });
   const opened = () => {
     const storage = memory();
     const holder = serverDesignParts("p", storage);
     holder.opened(designPartsOf(stateOf("x")), file());
     return { storage, holder, again: () => serverDesignParts("p", storage) };
   };
+  /** What a page loaded again finds: whether the stored copy goes back to the record, and whether something of it is unsent. */
+  const found = (holder: ReturnType<typeof serverDesignParts>, at: number, state: HeldDesignState) => [holder.restore(at, designPartsOf(state), state.bodies), holder.unsent(designPartsOf(state), state.bodies), holder.unsure()];
 
-  it("knows after a reload what never went, and nothing where the file is another one or the record is broken", () => {
+  it("knows after a reload what never went, and says where it cannot know", () => {
     const { storage, holder, again } = opened();
-    expect(again().keptFor("r1", 10)).toBeNull();
-    holder.handedOn(20, "y");
-    expect([again().keptFor("r1", 20), again().keptFor("r2", 20), again().keptFor(undefined, 20)]).toEqual([{ otherTab: false }, null, null]);
-    const later = again();
-    expect([later.restore("r1", 20, designPartsOf(stateOf("y")), "y"), later.unsent(designPartsOf(stateOf("y")), "y")]).toEqual([true, true]);
-    holder.sent(holder.packing(designPartsOf(stateOf("y")), null, "y", beside()), "r2");
-    expect([again().keptFor("r2", 20), again().knownSides("r2")?.bodies]).toEqual([null, "y"]);
-    for (const broken of ["{", "null", "{\"revision\":1}", "{\"revision\":\"r2\",\"sentUpTo\":0,\"files\":[],\"notes\":[[1]]}", "{\"revision\":\"r2\",\"sentUpTo\":0,\"files\":[],\"notes\":[],\"sides\":7}"]) {
+    expect(found(again(), 10, stateOf("x"))).toEqual([true, false, false]);
+    holder.handedOn(20, "y", designPartsOf(stateOf("y")));
+    // Handed on and stored, or the page went before it was.
+    expect([found(again(), 20, stateOf("y")), found(again(), 10, stateOf("x"))]).toEqual([[true, true, false], [true, false, false]]);
+    // Stored by nobody the record knows.
+    expect(found(again(), 30, stateOf("z"))).toEqual([false, false, true]);
+    // But one that holds just what the file held is known all the same.
+    expect(found(again(), 30, stateOf("x"))).toEqual([true, false, false]);
+    storage.held.clear();
+    expect(found(again(), 20, stateOf("y"))).toEqual([false, false, false]);
+    for (const broken of ["{", "null", "{\"base\":1,\"copies\":[]}", "{\"copies\":[[1]]}", "{\"base\":{\"revision\":\"r2\",\"files\":[],\"notes\":[[1]]},\"copies\":[]}", "{\"base\":{\"revision\":\"r2\",\"files\":[],\"notes\":[],\"sides\":7},\"copies\":[]}"]) {
       storage.held.set("layerling.serverBase.p", broken);
-      expect([again().keptFor("r2", 30), again().knownSides("r2")]).toEqual([null, null]);
+      expect([found(again(), 30, stateOf("x")), again().knownSides()]).toEqual([[false, false, false], null]);
     }
   });
 
-  it("a browser's copy older than what the file has: nothing it lacks counts as removed", () => {
+  it("a state sent before the browser had stored it: the older copy is not taken for a change of it", () => {
     const { holder, again } = opened();
-    holder.handedOn(20, "y");
-    holder.sent(holder.packing(designPartsOf(stateOf("y", [note("n")])), null, "y"), "r2");
+    holder.handedOn(20, "a30", designPartsOf(stateOf("a30")));
+    holder.stored(20);
+    // Packed before the change was handed on, and sent.
+    const packed = holder.packing(designPartsOf(stateOf("a40")), null, "a40", beside());
+    holder.sent(packed, "r2");
     const later = again();
-    later.restore("r2", 10, designPartsOf(stateOf("x")), "x");
-    expect(later.unsent(designPartsOf(stateOf("x")), "x")).toBe(false);
+    expect(found(later, 20, stateOf("a30"))).toEqual([false, false, true]);
+    expect(later.merged(designPartsOf(stateOf("a30")), designPartsOf(stateOf("a40")), { mine: "a30", theirs: "a40", unsure: true }).bodies).toBe("both");
+    // Handed on after it was packed: that one goes back to it.
+    holder.handedOn(30, "a40", designPartsOf(stateOf("a40")));
+    expect(found(again(), 30, stateOf("a40"))).toEqual([true, false, false]);
   });
 
-  it("a state refused at a limit: the file it was of is not the one the design stands on, whatever the page says", () => {
-    const { holder } = opened();
-    expect([holder.standsOn("r1"), holder.standsOn("r2")]).toEqual([true, false]);
+  it("a save by hand after a state was taken: nothing is unsent, and the copy stored after it is known", () => {
+    const { holder, again } = opened();
+    holder.came(stateOf("z"), file({ revision: "r2", bodies: "z", storedAt: 20, copyBodies: "z" }));
+    holder.take(designPartsOf(stateOf("x")), { mine: "x", theirs: "z" });
+    holder.sent(holder.packing(designPartsOf(stateOf("z")), null, "z", beside()), "r3");
+    expect(found(again(), 20, stateOf("z"))).toEqual([true, false, false]);
+  });
+
+  it("a hand-over while a state waits: both copies stay known, against the state before", () => {
+    const { holder, again } = opened();
+    holder.came(stateOf("z"), file({ revision: "r2", bodies: "z", storedAt: 20, copyBodies: "z" }));
+    holder.handedOn(30, "y", designPartsOf(stateOf("y")));
+    expect([found(again(), 30, stateOf("y")), found(again(), 20, stateOf("z"))]).toEqual([[true, true, false], [true, true, false]]);
+    const later = again();
+    later.restore(30, designPartsOf(stateOf("y")), "y");
+    expect([later.standsOn("r1"), later.standsOn("r2")]).toEqual([true, false]);
+  });
+
+  it("a state refused at a limit: nothing goes, after a reload as well, until one is taken or sent", () => {
+    const { holder, again } = opened();
     const many = Array.from({ length: NOTE_COUNT_LIMIT }, (_, index) => note(`n${index}`));
-    holder.came(stateOf("z", many), file({ revision: "r2", bodies: "z" }));
-    holder.followed("r1", "r2");
-    expect(holder.standsOn("r2")).toBe(false);
+    holder.came(stateOf("z", many), file({ revision: "r2", bodies: "z", storedAt: 20, copyBodies: "z" }));
     expect(holder.take(designPartsOf(stateOf("y", [note("mine")])), { mine: "y", theirs: "z" })?.limit).toBe("notes");
-    expect(holder.standsOn("r2")).toBe(false);
+    expect([holder.full, holder.standsOn("r2"), holder.savesOver("r2")]).toEqual([true, false, "r1"]);
+    holder.handedOn(30, "y", designPartsOf(stateOf("y")));
+    const later = again();
+    const opening = later.start({ at: 30, mine: designPartsOf(stateOf("y")), bodies: "y" });
+    expect([later.full, later.owes, later.mayGo({ owed: true, stopped: false, opening, running: false, held: false, gone: false })]).toEqual([true, false, "no"]);
     // Read again at that revision: changed here and there, so the version of here is kept.
-    expect(holder.merged(designPartsOf(stateOf("y")), designPartsOf(stateOf("z")), { mine: "y", theirs: "z", sameFile: holder.standsOn("r2") }).bodies).toBe("both");
+    expect(later.merged(designPartsOf(stateOf("y")), designPartsOf(stateOf("z")), { mine: "y", theirs: "z", sameFile: later.standsOn("r2") }).bodies).toBe("both");
+    later.opened(designPartsOf(stateOf("z")), file({ revision: "r2", bodies: "z", storedAt: 40, copyBodies: "z" }));
+    expect([later.full, again().restore(40, designPartsOf(stateOf("z")), "z"), again().full]).toEqual([false, true, false]);
   });
 
   it("while a state waits for a drag to end, what stands beside the scene is compared with that one: the page has it already", () => {
     const { holder } = opened();
     holder.came(stateOf("z"), file({ revision: "r2", bodies: "z", sides: beside({ drawingInfo: { number: "N2" } }) }));
-    holder.followed("r1", "r2");
-    expect([holder.knownSides("r2")?.sides.get("number"), holder.knownSides("r2")?.bodies, holder.knownSides("r1")]).toEqual(["\"N2\"", "z", null]);
+    expect([holder.knownSides()?.sides.get("number"), holder.knownSides()?.bodies]).toEqual(["\"N2\"", "z"]);
   });
 
-  it("a storage that is full keeps nothing rather than something old", () => {
+  it("a storage that is full keeps the record before, which does not name what was stored since", () => {
     const { storage, holder, again } = opened();
+    const { setItem } = storage;
     storage.setItem = () => { throw new Error("full"); };
-    holder.handedOn(20, "y");
-    expect(storage.held.size).toBe(0);
-    expect(again().keptFor("r1", 20)).toBeNull();
+    holder.handedOn(20, "y", designPartsOf(stateOf("y")));
+    storage.setItem = setItem;
+    expect([found(again(), 20, stateOf("y")), found(again(), 10, stateOf("x"))]).toEqual([[false, false, true], [true, false, false]]);
+  });
+
+  it("another tab wrote the file: a new name of it is followed, its content only with the copy that tab stored", () => {
+    const { storage, holder } = opened();
+    const other = serverDesignParts("p", storage);
+    other.restore(10, designPartsOf(stateOf("x")), "x");
+    other.followed("r1", "r2");
+    const packed = holder.packing(designPartsOf(stateOf("x")), null, "x");
+    holder.wroteElsewhere("r2");
+    expect([holder.standsOn("r2"), holder.savesOver("r2", packed)]).toEqual([true, "r2"]);
+    other.handedOn(20, "y", designPartsOf(stateOf("y")));
+    other.sent(other.packing(designPartsOf(stateOf("y")), null, "y"), "r3");
+    holder.wroteElsewhere("r3", { at: 10, mine: designPartsOf(stateOf("x")), bodies: "x" });
+    expect([holder.standsOn("r2"), holder.savesOver("r3")]).toEqual([true, "r2"]);
+    holder.wroteElsewhere("r3", { at: 20, mine: designPartsOf(stateOf("y")), bodies: "y" });
+    expect([holder.standsOn("r3"), holder.unsent(designPartsOf(stateOf("y")), "y")]).toEqual([true, false]);
+  });
+
+  it("another tab leaves it to this one only while this one has something to send", () => {
+    const { holder } = opened();
+    holder.holds = () => stateOf("x");
+    expect(holder.busy()).toBe(false);
+    holder.holds = () => stateOf("y");
+    expect(holder.busy()).toBe(true);
+    // The editor is gone, its save on its way or tried again later.
+    holder.holds = null;
+    const ended = holder.begin();
+    expect(holder.busy()).toBe(true);
+    ended();
+    expect(holder.busy()).toBe(false);
+    const opening = holder.start({ at: 10, mine: designPartsOf(stateOf("x")), bodies: "x" });
+    holder.mayGo({ owed: true, stopped: false, opening, running: true, held: false, gone: true });
+    expect(holder.busy()).toBe(true);
+    holder.gaveUp();
+    expect(holder.busy()).toBe(false);
   });
 });
 
@@ -162,14 +236,31 @@ function rolls(seed: number) {
 }
 
 type Design = { state: HeldDesignState; sides: DesignSides };
-type Fault = "main" | "no copy" | "no reload";
+/** Ways to do it that lose something. The last four are what the first version of the record did. */
+type Fault = "main" | "no copy" | "no reload" | "trusts any copy" | "refusal forgotten" | "an open tab has it" | "over the page's revision";
+type Options = {
+  answersLost?: boolean;
+  /** The page goes between any two of its writes. */
+  crashes?: boolean;
+  /** One write of the browser's storage is refused, any of them. */
+  refusals?: boolean;
+  /** Computer a has the design in two tabs. */
+  tabs?: boolean;
+  /** Both sides together hold too much, now and then. */
+  limits?: boolean;
+  fault?: Fault;
+};
+const REFUSED = new Error("the browser refused");
 
-function simulate(seed: number, options: { answersLost?: boolean; fault?: Fault } = {}) {
+function simulate(seed: number, options: Options = {}) {
   const random = rolls(seed);
   const found: string[] = [];
-  const did = { uploads: 0, copies: 0, reloads: 0, unsentAfterReload: 0, merges: 0, renames: 0, refusedCopies: 0 };
+  const did = { uploads: 0, copies: 0, reloads: 0, unsentAfterReload: 0, merges: 0, renames: 0, handedOnWaiting: 0, byHand: 0, crashes: 0, refusals: 0, unsure: 0, limits: 0, otherTabBusy: 0 };
   /** Which body each was made from. */
   const from = new Map<string, string | null>([["x", null]]);
+  /** What a browser's storage or the server had once. The rest goes with the page, whatever the rules are. */
+  const safe = new Set(["x"]);
+  const excused = new Set<string>();
   const notes = new Map<string, boolean>();
   /** The last value the one computer that changes it has given. */
   const last = { number: "", revision: "", gridColor: "", edgeColor: "" };
@@ -177,154 +268,316 @@ function simulate(seed: number, options: { answersLost?: boolean; fault?: Fault 
   const copies: string[] = [];
   let made = 0;
   let clock = 0;
+  let calm = false;
   const server = { revision: 1, held: { state: stateOf("x"), sides: beside() } as Design };
   const rev = () => `r${server.revision}`;
+  const given = (sides: DesignSides) => ({ tapeMeasurements: sides.tape, cornerRulers: sides.rulers, drawingInfo: sides.drawing, workspace: sides.workspace, snapGrid: sides.snapGrid, placementWorkplane: sides.workplane, placementElevation: sides.placementElevation });
+  type Copy = { at: number; state: HeldDesignState };
 
-  const computer = (name: "a" | "b") => {
-    const storage = memory();
+  /** What the tabs of one browser share: its storage, the stored copy, the list of designs, what stands beside the scene. */
+  const browser = (name: "a" | "b") => {
+    const held = memory();
+    /** How many writes from now the page goes, or one is refused; 0: neither. `dead`: the page is gone, nothing of it is written any more. */
+    const fate = { crashIn: 0, refuseIn: 0, dead: false };
+    const write = (run: () => void) => {
+      if (fate.dead) return;
+      if (fate.crashIn > 0 && --fate.crashIn === 0) {
+        fate.dead = true;
+        return;
+      }
+      if (fate.refuseIn > 0 && --fate.refuseIn === 0) {
+        did.refusals += 1;
+        throw REFUSED;
+      }
+      run();
+    };
+    const storage = {
+      getItem: held.getItem,
+      setItem: (key: string, value: string) => write(() => held.setItem(key, value)),
+      removeItem: (key: string) => write(() => held.removeItem(key)),
+    };
+    const tabs: ReturnType<typeof page>[] = [];
+    /** The tabs that have not heard yet that the list is another one: they do once the tab that wrote it is done. */
+    const news: ReturnType<typeof page>[] = [];
+    const tell = () => { for (const tab of new Set(news.splice(0))) if (!fate.dead) tab.heard(); };
+    return { name, held, fate, write, storage, tabs, news, tell, copy: { at: 0, state: stateOf("x") } as Copy, list: { file: "", at: 0 }, sides: beside(), highest: 0, refused: false };
+  };
+  type Browser = ReturnType<typeof browser>;
+
+  function page(on: Browser) {
+    const { name, storage, fate, write } = on;
     let holder = serverDesignParts(name, storage);
-    let file = "";
-    let copy = { at: 0, state: stateOf("x") };
-    let sides = beside();
-    let highest = 0;
+    /** The page's own: the design as it has it, the file it is tied to, what is still to be stored. */
+    let cached: Copy | null = null;
+    let file = on.list.file;
+    let toStore: Copy | null = null;
+    let behind = false;
     let fetched: { held: Design; revision: string } | null = null;
     type Editor = { mine: HeldDesignState; opening: ServerOpening | null; pending: boolean; stopped: boolean; gone: boolean; held: string | null; running: boolean };
     let open: Editor | null = null;
     const gone: Editor[] = [];
-    let queue: { by: Editor; packed: PackedDesignParts; held: Design }[] = [];
+    let queue: { by: Editor; packed: PackedDesignParts; held: Design; byHand?: boolean }[] = [];
+    /** Puts right in the record what the faulty rule would have in it. */
+    const asTheFaultHasIt = () => {
+      const key = `layerling.serverBase.${name}`;
+      const kept = JSON.parse(on.held.getItem(key) ?? "null");
+      if (options.fault === "no reload") on.held.held.clear();
+      if (!kept) return;
+      if (options.fault === "trusts any copy") on.held.setItem(key, JSON.stringify({ ...kept, copies: [...kept.copies, [on.copy.at, false]] }));
+      if (options.fault === "refusal forgotten") on.held.setItem(key, JSON.stringify({ ...kept, refused: undefined }));
+    };
+    const others = () => on.tabs.filter((tab) => tab !== own);
+    const otherIsBusy = () => {
+      const busy = others().some((tab) => tab.busy());
+      if (busy) did.otherTabBusy += 1;
+      return busy;
+    };
+    /** The list of designs is written: the other tabs hear of it. */
+    const list = (change: Partial<Browser["list"]>) => {
+      write(() => { on.list = { ...on.list, ...change }; });
+      if (!fate.dead) on.news.push(...others());
+    };
+    const store = (copy: Copy) => write(() => {
+      if (copy.at < on.copy.at) return;
+      on.copy = copy;
+      safe.add(copy.state.bodies);
+    });
+    /** A version of here becomes a design of its own: stored, then its card. False: nothing of it is left. */
     const keepCopy = (state: HeldDesignState) => {
-      copies.push(state.bodies);
-      did.copies += 1;
+      try {
+        write(() => undefined);
+        write(() => {
+          copies.push(state.bodies);
+          did.copies += 1;
+        });
+        return true;
+      } catch {
+        return false;
+      }
+    };
+    const unsentHere = (): { state: HeldDesignState; unsure: boolean } | null => {
+      if (options.fault === "main") return null;
+      if (open) {
+        if (holder.unsure()) return { state: open.mine, unsure: true };
+        if (holder.unsent(designPartsOf(open.mine), open.mine.bodies)) return { state: open.mine, unsure: false };
+        if (!cached || on.list.at <= cached.at) return null;
+        const { at, state } = on.copy;
+        const look = serverDesignParts(name, storage);
+        return look.recorded() && (!look.restore(at, designPartsOf(state), state.bodies) || look.unsent(designPartsOf(state), state.bodies)) ? { state, unsure: true } : null;
+      }
+      if (!holder.recorded()) return null;
+      const entry = cached && cached.at >= on.copy.at ? cached : on.copy;
+      const sure = holder.restore(entry.at, designPartsOf(entry.state), entry.state.bodies);
+      if (sure && !holder.unsent(designPartsOf(entry.state), entry.state.bodies)) return null;
+      if (sure && options.fault === "an open tab has it" && others().some((tab) => tab.open)) return null;
+      return { state: entry.state, unsure: !sure || (random(8) !== 0 && otherIsBusy()) };
     };
     const own = {
       name,
       get open() { return open; },
-      get sides() { return sides; },
+      get dead() { return fate.dead; },
+      busy: () => holder.busy(),
+      /** Another tab wrote the list: the file is another revision, or its copy a newer one, which this one shows then. */
+      heard() {
+        if (file !== on.list.file) {
+          file = on.list.file;
+          holder.wroteElsewhere(file, cached && { at: cached.at, mine: designPartsOf(cached.state), bodies: cached.state.bodies });
+        }
+        if (cached && on.list.at > cached.at) behind = true;
+        own.follow();
+      },
+      follow() {
+        if (!behind || !cached || on.copy.at <= cached.at || toStore || open?.held || holder.waiting()) return;
+        behind = false;
+        cached = on.copy;
+        if (options.fault !== "main") holder.restore(cached.at, designPartsOf(cached.state), cached.state.bodies);
+        if (open) Object.assign(open, { mine: cached.state, pending: false, stopped: false });
+      },
       mount() {
-        const here = { at: copy.at, mine: designPartsOf(copy.state), bodies: copy.state.bodies };
-        open = { mine: copy.state, opening: null, pending: false, stopped: false, gone: false, held: null, running: false };
+        const { at, state } = cached!;
+        open = { mine: state, opening: null, pending: false, stopped: false, gone: false, held: null, running: false };
         const waited = holder.waiting();
-        open.opening = holder.start(here);
+        open.opening = holder.start({ at, mine: designPartsOf(state), bodies: state.bodies });
+        const me = open;
+        holder.holds = () => me.mine;
         // Left with a drag in hand the page has this editor's later state, and the one from the server still waits.
         if (waited) own.effect();
         else if (holder.owes) open.pending = true;
-        holder.holds = () => open!.mine;
       },
-      hand() {
-        if (!open || open.held !== null) return;
-        copy = { at: ++clock, state: open.mine };
-        holder.handedOn(copy.at, open.mine.bodies);
+      /** The editor gives its state to the page. `mid`: a drag held for longer than two seconds. */
+      hand(mid = false, taken = false) {
+        if (!open || (open.held !== null && !mid)) return;
+        // Nothing changed, nothing handed over.
+        if (!taken && cached && cached.state.bodies === open.mine.bodies && sameNotes(designPartsOf(cached.state).notes, designPartsOf(open.mine).notes)) return;
+        cached = toStore = { at: ++clock, state: open.mine };
+        holder.handedOn(cached.at, open.mine.bodies, designPartsOf(open.mine));
+        // The other tab shows it once it is stored. A change made there in the same moment goes over it, as it always did.
+        if (on.tabs.length > 1) own.store();
+      },
+      /** The browser's database takes it a moment later, or refuses. */
+      store() {
+        if (!toStore) return;
+        const copy = toStore;
+        try {
+          store(copy);
+        } catch {
+          return;
+        }
+        toStore = null;
+        if (fate.dead) return;
+        holder.stored(copy.at);
+        try {
+          list({ at: copy.at });
+        } catch { /* The list before stays. */ }
       },
       edit() {
-        if (!open) return;
+        // Two tabs that change the design at once go over each other's copy, as they always did: one at a time here.
+        if (!open || (on.tabs.length > 1 && (open.mine.bodies !== on.copy.state.bodies || others().some((tab) => tab.busy() || tab.dragging || tab.owing)))) return;
         const what = random(9);
         const id = `${name}${++made}`;
-        const list = designPartsOf(open.mine).notes;
+        const have = designPartsOf(open.mine).notes;
+        const { sides } = on;
         const drawing = sides.drawing ?? { number: "", revision: "" };
         if (what < 3) {
           from.set(id, open.mine.bodies);
-          open.mine = { ...stateOf(id, list) };
+          open.mine = { ...stateOf(id, have) };
         } else if (what === 3) {
           notes.set(id, true);
-          open.mine = stateOf(open.mine.bodies, [...list, note(id)]);
+          open.mine = stateOf(open.mine.bodies, [...have, note(id)]);
         } else if (what === 4) {
-          const [gone] = list;
-          if (gone) {
-            notes.set(gone.id, false);
-            open.mine = stateOf(open.mine.bodies, list.slice(1));
+          const [first] = have;
+          if (first) {
+            notes.set(first.id, false);
+            open.mine = stateOf(open.mine.bodies, have.slice(1));
           }
         } else {
           // Beside the scene: noted at once, sent with the next save.
           if (what === 5) {
             last[name === "a" ? "number" : "revision"] = id;
-            sides = { ...sides, drawing: { ...drawing, [name === "a" ? "number" : "revision"]: id } };
+            on.sides = { ...sides, drawing: { ...drawing, [name === "a" ? "number" : "revision"]: id } };
           } else if (what === 6) {
             const color = `#${String(made).padStart(6, "0")}`;
             last[name === "a" ? "gridColor" : "edgeColor"] = color;
-            sides = beside({ ...given(sides), workspace: { ...sides.workspace, [name === "a" ? "gridColor" : "edgeColor"]: color } });
+            on.sides = beside({ ...given(sides), workspace: { ...sides.workspace, [name === "a" ? "gridColor" : "edgeColor"]: color } });
           } else if (what === 7) {
             // A number is not given twice here. The tape measure does after the last one was removed and the design opened
             // again; two computers that both do that to one measurement keep the new one of whoever opens it later.
-            highest = 3 + Math.max(highest, ...(sides.tape ? [...sides.tape.points, ...sides.tape.segments] : []).map((entry) => Number(/\d+$/.exec(entry.id)![0])));
+            on.highest = 3 + Math.max(on.highest, ...(sides.tape ? [...sides.tape.points, ...sides.tape.segments] : []).map((entry) => Number(/\d+$/.exec(entry.id)![0])));
             tapes.set(made, true);
-            const more = tape([highest - 2, highest - 1, highest, made, made + 0.5]);
-            sides = { ...sides, tape: { points: [...(sides.tape?.points ?? []), ...more.points], segments: [...(sides.tape?.segments ?? []), ...more.segments] } };
+            const more = tape([on.highest - 2, on.highest - 1, on.highest, made, made + 0.5]);
+            on.sides = { ...sides, tape: { points: [...(sides.tape?.points ?? []), ...more.points], segments: [...(sides.tape?.segments ?? []), ...more.segments] } };
           } else if (sides.tape?.segments.length) {
             const [first, ...rest] = sides.tape.segments;
             tapes.set(sides.tape.points.find((entry) => entry.id === first!.startId)!.x, false);
-            sides = { ...sides, tape: rest.length ? { points: sides.tape.points.filter((entry) => rest.some((segment) => segment.startId === entry.id || segment.endId === entry.id)), segments: rest } : null };
+            on.sides = { ...sides, tape: rest.length ? { points: sides.tape.points.filter((entry) => rest.some((segment) => segment.startId === entry.id || segment.endId === entry.id)), segments: rest } : null };
           }
           return;
         }
         open.pending = true;
-        own.hand();
+        // The editor gathers changes for a moment.
+        if (on.tabs.length > 1 || random(4)) own.hand();
       },
       pack() {
         for (const me of [...(open ? [open] : []), ...gone]) {
           if (me.running || holder.mayGo({ owed: me.pending, stopped: me.stopped, opening: me.opening, running: me.running, held: me.held !== null, gone: me.gone }) !== "now") continue;
           me.pending = false;
           me.running = true;
-          queue.push({ by: me, packed: holder.packing(designPartsOf(me.mine), me.opening, me.mine.bodies, sides), held: { state: me.mine, sides } });
+          queue.push({ by: me, packed: holder.packing(designPartsOf(me.mine), me.opening, me.mine.bodies, on.sides), held: { state: me.mine, sides: on.sides } });
         }
       },
-      send(fate: "sent" | "failed" | "answer lost") {
+      /** Whoever has it open saves it to the server by hand. */
+      byHand() {
+        if (!open || open.held !== null) return;
+        queue.push({ by: open, byHand: true, packed: holder.packing(designPartsOf(open.mine), open.opening, open.mine.bodies, on.sides), held: { state: open.mine, sides: on.sides } });
+      },
+      send(how: "sent" | "failed" | "answer lost") {
         if (fetched) return;
         const job = queue.shift();
         if (!job) return;
-        job.by.running = false;
-        if (holder.outdated(job.packed)) {
-          if (holder.waiting()) job.by.pending = true;
-        } else if (fate === "failed") job.by.pending = true;
-        else if (file !== rev()) job.by.stopped = job.by.pending = true;
-        else {
+        const { by, packed, byHand } = job;
+        if (!byHand) by.running = false;
+        if (holder.outdated(packed)) {
+          if (!byHand && holder.waiting()) by.pending = true;
+        } else if (how === "failed") by.pending ||= !byHand;
+        else if ((options.fault === "main" || options.fault === "over the page's revision" ? file : holder.savesOver(file, packed)) !== rev()) {
+          if (byHand) return;
+          by.stopped = by.pending = true;
+          holder.gaveUp();
+        } else {
           did.uploads += 1;
+          if (byHand) did.byHand += 1;
+          if (on.refused && !options.tabs && !options.refusals) found.push("sent after a refusal");
           server.revision += 1;
           server.held = job.held;
-          if (fate === "answer lost") job.by.pending = true;
+          safe.add(job.held.state.bodies);
+          if (how === "answer lost") by.pending ||= !byHand;
           else {
             file = rev();
-            holder.sent(job.packed, file);
+            holder.sent(packed, file);
+            try {
+              list({ file });
+            } catch { /* The list before stays. */ }
+            if (byHand && by === open) Object.assign(by, { stopped: false, pending: by.mine !== job.held.state });
           }
         }
       },
       /** The page reads the server file, in the queue of its saves. */
       fetch() { fetched ??= { held: server.held, revision: rev() }; },
-      /** ... and takes it over (openLylProjectFromFile). `stores`: whether the browser takes a version of here. */
-      came(stores = true) {
+      /** ... and takes it over (openLylProjectFromFile). */
+      came() {
         if (!fetched) return;
         const { held, revision } = fetched;
         fetched = null;
-        // Asked once it is known what is here, as the page does.
-        const same = file !== "" && revision === file;
-        let here: HeldDesignState | null = null;
-        if (options.fault !== "main" && file) {
-          if (open) here = holder.unsent(designPartsOf(open.mine), open.mine.bodies) ? open.mine : null;
-          else if (holder.keptFor(file, copy.at) && holder.restore(file, copy.at, designPartsOf(copy.state), copy.state.bodies) && holder.unsent(designPartsOf(copy.state), copy.state.bodies)) here = copy.state;
-        }
+        own.store();
+        if (fate.dead) return;
+        const here = unsentHere();
+        if (here?.unsure) did.unsure += 1;
         const theirs = held.state;
-        const sameFile = same && holder.standsOn(file);
-        const joined = here ? mergedDesign(holder, here, theirs, sameFile) : null;
-        if (joined) did.merges += 1;
-        if (joined?.bodies === "both") {
-          if (!stores) {
-            did.refusedCopies += 1;
-            return;
-          }
-          if (theirs.bodies === here!.bodies) found.push("a copy of what the file holds");
-          if (options.fault !== "no copy") keepCopy(here!);
+        if (options.limits && !calm && file && random(8) === 0) {
+          did.limits += 1;
+          holder.refuse();
+          on.refused = !fate.dead;
+          cached ??= on.copy;
+          if (!open) own.mount();
+          return;
         }
-        const knownHere = options.fault === "main" ? null : file ? holder.knownSides(file) : null;
-        const mineBeside = sides;
-        if (knownHere) sides = joinedSides(knownHere, sides, held.sides, joined?.bodies ?? (knownHere.bodies === theirs.bodies ? "mine" : "theirs"));
-        else if (!same) sides = held.sides;
-        const beforeStep = (joined?.bodies === "mine" ? mineBeside : held.sides).workplane.origin.y;
-        let state: HeldDesignState = joined ? { ...joined.state, bodies: joined.bodies === "mine" ? here!.bodies : theirs.bodies } : theirs;
+        const sameFile = options.fault === "main" ? false : holder.standsOn(revision);
+        const joined = here ? mergedDesign(holder, here.state, theirs, { sameFile, unsure: here.unsure }) : null;
+        if (joined) did.merges += 1;
+        const known = options.fault === "main" ? null : holder.knownSides();
+        const before = on.sides;
+        let sides = before;
+        if (known) sides = joinedSides(known, before, held.sides, joined?.bodies ?? (known.bodies === theirs.bodies ? "mine" : "theirs"));
+        else if (revision !== file) sides = held.sides;
+        const beforeStep = (joined?.bodies === "mine" ? before : held.sides).workplane.origin.y;
+        let state: HeldDesignState = joined ? { ...joined.state, bodies: joined.bodies === "mine" ? here!.state.bodies : theirs.bodies } : theirs;
         if (sides.workplane.origin.y !== beforeStep) state = withWorkplanePlaced(state, sides.workplane);
+        const kept = joined?.bodies === "both" ? here!.state : null;
+        if (kept && theirs.bodies === kept.bodies) found.push("a copy of what the file holds");
+        if (kept && options.fault !== "no copy" && !keepCopy(kept)) return;
+        const copy = { at: ++clock, state };
+        try {
+          write(() => { on.sides = sides; });
+          store(copy);
+        } catch {
+          // As it was before, the version of here included.
+          if (!fate.dead) on.sides = before;
+          if (kept && options.fault !== "no copy" && !fate.dead) copies.splice(copies.lastIndexOf(kept.bodies), 1);
+          return;
+        }
+        if (fate.dead) return;
+        cached = copy;
         file = revision;
-        copy = { at: ++clock, state };
-        const info: OpenedServerFile = { revision, bodies: theirs.bodies, sides: held.sides, storedAt: copy.at, alike: joined?.alike ?? true, sameFile, keptBodies: joined?.bodies === "both" ? here!.bodies : undefined };
+        let listed = true;
+        try {
+          list({ file, at: copy.at });
+        } catch {
+          listed = false;
+        }
+        const info: OpenedServerFile = { revision, bodies: theirs.bodies, sides: listed ? held.sides : undefined, storedAt: copy.at, copyBodies: state.bodies, sameFile, unsure: here?.unsure, keptBodies: kept?.bodies };
         if (joined && !open) holder.opened(designPartsOf(theirs), info);
         else holder.came(joined ? theirs : state, info);
+        if (!holder.full && !fate.dead) on.refused = false;
         if (!open) own.mount();
         // Its render: nothing gets in between, but a drag held right now makes it wait (effect).
         else own.effect();
@@ -340,21 +593,37 @@ function simulate(seed: number, options: { answersLost?: boolean; fault?: Fault 
         const body = (theirs as HeldDesignState).bodies;
         const mine = open.mine;
         const merged = holder.take(designPartsOf(mine), { mine: mine.bodies, theirs: body })!;
+        on.refused = false;
         open.opening = merged.opening;
-        if (merged.bodies === "both" && merged.keptBodies !== mine.bodies && options.fault !== "no copy") keepCopy(mine);
+        // It has no way back any more: a version that cannot be stored stays in the page.
+        if (merged.bodies === "both" && merged.keptBodies !== mine.bodies && options.fault !== "no copy" && !keepCopy(mine)) copies.push(mine.bodies);
         const bodies = merged.bodies === "mine" ? mine.bodies : body;
         const unsent = bodies !== body || merged.notesDiffer;
         open.mine = stateOf(bodies, merged.notes);
         open.stopped = false;
         open.pending = unsent && (merged.known || open.pending);
-        if (unsent) own.hand();
+        if (unsent) own.hand(false, true);
       },
+      get owing() { return toStore !== null || gone.some((me) => me.pending || me.running); },
+      get dragging() { return open?.held != null; },
       grab() { if (open) open.held ??= open.mine.bodies; },
+      /** Held for longer than two seconds: what is in hand goes to the page as it is. */
+      hold() {
+        if (!open || open.held === null || on.tabs.length > 1) return;
+        const id = `${name}${++made}`;
+        from.set(id, open.mine.bodies);
+        open.mine = stateOf(id, designPartsOf(open.mine).notes);
+        open.pending = true;
+        if (holder.waiting()) did.handedOnWaiting += 1;
+        own.hand(true);
+      },
       drop() {
         if (!open || open.held === null) return;
         open.held = null;
         own.effect();
         own.hand();
+        own.store();
+        own.follow();
       },
       leave() {
         if (!open) return;
@@ -368,22 +637,39 @@ function simulate(seed: number, options: { answersLost?: boolean; fault?: Fault 
       /** The design again from the browser's copy, by its address or as the last edited one. */
       latest() {
         if (open || fetched || !file) return;
-        if (!holder.waiting() && options.fault !== "main") holder.restore(file, copy.at, designPartsOf(copy.state), copy.state.bodies);
+        if (!holder.waiting() && (!cached || cached.at < on.copy.at)) {
+          cached = on.copy;
+          const mine = designPartsOf(cached.state);
+          if (options.fault !== "main" && holder.recorded()) {
+            holder.restore(cached.at, mine, cached.state.bodies);
+            if (holder.unsent(mine, cached.state.bodies) && otherIsBusy()) holder.leaveToOtherTab();
+          }
+        }
         own.mount();
       },
-      reload() {
-        own.drop();
-        own.effect();
+      /** The page is loaded again. `crashed`: it went without a word, with what it had not stored. */
+      reload(crashed = false) {
+        if (!crashed) {
+          own.drop();
+          own.effect();
+          own.hand();
+          own.store();
+          // What was on its way when the page went may have arrived.
+          while (queue.length && options.answersLost && random(2)) own.send("answer lost");
+        }
         did.reloads += 1;
-        // What was on its way when the page went may have arrived.
-        while (queue.length && options.answersLost && random(2)) own.send("answer lost");
+        for (const body of from.keys()) if (!safe.has(body) && body.startsWith(name)) excused.add(body);
+        Object.assign(fate, { crashIn: 0, refuseIn: 0, dead: false });
         queue = [];
         gone.length = 0;
-        fetched = null;
-        open = null;
-        if (options.fault === "no reload") storage.held.clear();
+        fetched = open = toStore = cached = null;
+        behind = false;
+        asTheFaultHasIt();
+        if (options.fault === "refusal forgotten" || options.fault === "no reload") { /* `on.refused` stays: it was refused. */ }
         holder = serverDesignParts(name, storage);
-        if (holder.keptFor(file, copy.at)) did.unsentAfterReload += 1;
+        file = on.list.file;
+        const again = serverDesignParts(name, storage);
+        if (again.restore(on.copy.at, designPartsOf(on.copy.state), on.copy.state.bodies) && again.unsent(designPartsOf(on.copy.state), on.copy.state.bodies)) did.unsentAfterReload += 1;
       },
       rename() {
         if (fetched || file !== rev()) return;
@@ -391,79 +677,103 @@ function simulate(seed: number, options: { answersLost?: boolean; fault?: Fault 
         server.revision += 1;
         holder.followed(file, rev());
         file = rev();
+        try {
+          list({ file });
+        } catch { /* The list before stays. */ }
       },
       rest() {
         own.drop();
+        own.hand();
+        own.store();
         own.fetch();
         own.came();
         own.effect();
+        own.store();
         for (let tries = 0; tries < 6; tries += 1) {
           own.pack();
           own.send("sent");
         }
+        own.store();
       },
     };
+    return own;
+  }
+
+  const browsers = [browser("a"), browser("b")];
+  for (const on of browsers) for (let tab = 0; tab < (options.tabs && on.name === "a" ? 2 : 1); tab += 1) {
+    const own = page(on);
+    on.tabs.push(own);
     own.fetch();
     own.came();
-    return own;
-  };
-  const given = (sides: DesignSides) => ({ tapeMeasurements: sides.tape, cornerRulers: sides.rulers, drawingInfo: sides.drawing, workspace: sides.workspace, snapGrid: sides.snapGrid, placementWorkplane: sides.workplane, placementElevation: sides.placementElevation });
-
-  const computers = [computer("a"), computer("b")];
-  for (let step = 0; step < 140; step += 1) {
-    const own = computers[random(2)]!;
-    const what = random(100);
-    if (what < 26) own.edit();
-    else if (what < 42) own.pack();
-    else if (what < 58) own.send(random(4) === 0 ? "failed" : options.answersLost && random(5) === 0 ? "answer lost" : "sent");
-    else if (what < 67) own.fetch();
-    else if (what < 76) own.came(random(8) !== 0);
-    else if (what < 83) own.effect();
-    else if (what < 86) own.grab();
-    else if (what < 91) own.drop();
-    else if (what < 94) own.leave();
-    else if (what < 96) own.latest();
-    else if (what < 98) own.reload();
-    else own.rename();
+    on.tell();
   }
-  for (let round = 0; round < 5; round += 1) for (const own of computers) own.rest();
+  for (let step = 0; step < 160; step += 1) {
+    const on = browsers[random(2)]!;
+    const own = on.tabs[random(on.tabs.length)]!;
+    if (options.crashes && random(25) === 0) on.fate.crashIn = 1 + random(5);
+    if (options.refusals && random(20) === 0) on.fate.refuseIn = 1 + random(5);
+    const what = random(100);
+    if (what < 24) own.edit();
+    else if (what < 38) own.pack();
+    else if (what < 53) own.send(random(4) === 0 ? "failed" : options.answersLost && random(5) === 0 ? "answer lost" : "sent");
+    else if (what < 61) own.fetch();
+    else if (what < 69) own.came();
+    else if (what < 76) own.store();
+    else if (what < 82) own.effect();
+    else if (what < 85) own.grab();
+    else if (what < 87) own.hold();
+    else if (what < 91) own.drop();
+    else if (what < 93) own.byHand();
+    else if (what < 95) own.leave();
+    else if (what < 97) own.latest();
+    else if (what < 98) own.reload();
+    else if (what < 99) own.rename();
+    else own.hand();
+    on.tell();
+    if (on.fate.dead) {
+      did.crashes += 1;
+      // The other tabs of a browser that crashes go with it.
+      for (const tab of on.tabs) tab.reload(true);
+    }
+  }
+  calm = true;
+  for (const on of browsers) Object.assign(on.fate, { crashIn: 0, refuseIn: 0 });
+  for (let round = 0; round < 6; round += 1) for (const on of browsers) for (const own of on.tabs) {
+    own.rest();
+    on.tell();
+  }
 
   const { state } = server.held;
-  for (const own of computers) {
+  const rough = options.crashes || options.refusals || options.tabs || options.limits;
+  for (const on of browsers) for (const own of on.tabs) {
     if (own.open!.mine.bodies !== state.bodies || !sameNotes(designPartsOf(own.open!.mine).notes, designPartsOf(state).notes)) found.push("not the same in the end");
     if (own.open!.pending || own.open!.stopped) found.push("not at rest in the end");
   }
   // Every body somebody made is in the design or in a version that was kept, or something was made from it that is.
   const reached = new Set<string>();
   for (const end of [state.bodies, ...copies]) for (let body: string | null | undefined = end; body && !reached.has(body); body = from.get(body)) reached.add(body);
-  for (const body of from.keys()) if (!reached.has(body)) found.push("bodies lost");
+  for (const body of from.keys()) if (!reached.has(body) && !excused.has(body)) found.push("bodies lost");
+  if (rough) return { found, did };
+
   const there = new Set(designPartsOf(state).notes.map((entry) => entry.id));
   for (const [id, stays] of notes) {
     if (stays && !there.has(id)) found.push("a note lost");
     if (!stays && there.has(id) && !options.answersLost) found.push("a removed note back");
   }
   // What stands beside the scene goes with the next save; the last save of each computer had it.
-  for (const own of computers) {
-    const all = own.sides;
-    const other = computers.find((entry) => entry !== own)!.sides;
-    if (own.name === "a") {
-      if ((all.drawing?.number ?? "") !== last.number) found.push("the number lost");
-      if (last.gridColor && all.workspace.gridColor !== last.gridColor) found.push("the grid colour lost");
-    } else {
-      if ((all.drawing?.revision ?? "") !== last.revision) found.push("the revision lost");
-      if (last.edgeColor && all.workspace.edgeColor !== last.edgeColor) found.push("the edge colour lost");
-    }
-    for (const [x, stays] of tapes) {
-      const has = (kept: DesignSides) => Boolean(kept.tape?.points.some((entry) => entry.x === x));
-      if (stays && !has(all) && !has(other)) found.push("a measurement lost");
-    }
-    if (all.tape && new Set(all.tape.segments.map((entry) => entry.id)).size !== all.tape.segments.length) found.push("two measurements of one id");
-  }
+  const [a, b] = browsers.map((on) => on.sides) as [DesignSides, DesignSides];
+  if ((a.drawing?.number ?? "") !== last.number) found.push("the number lost");
+  if (last.gridColor && a.workspace.gridColor !== last.gridColor) found.push("the grid colour lost");
+  if ((b.drawing?.revision ?? "") !== last.revision) found.push("the revision lost");
+  if (last.edgeColor && b.workspace.edgeColor !== last.edgeColor) found.push("the edge colour lost");
+  const has = (kept: DesignSides, x: number) => Boolean(kept.tape?.points.some((entry) => entry.x === x));
+  for (const [x, stays] of tapes) if (stays && !has(a, x) && !has(b, x)) found.push("a measurement lost");
+  for (const { tape: kept } of [a, b]) if (kept && new Set(kept.segments.map((entry) => entry.id)).size !== kept.segments.length) found.push("two measurements of one id");
   return { found, did };
 }
 
 describe("two computers and a server in any order: bodies, notes and what stands beside them", () => {
-  const all = (runs: number, options?: Parameters<typeof simulate>[1]) => {
+  const all = (runs: number, options: Options = {}) => {
     const did: Record<string, number> = {};
     const failed: string[] = [];
     for (let seed = 0; seed < runs; seed += 1) {
@@ -472,15 +782,31 @@ describe("two computers and a server in any order: bodies, notes and what stands
       for (const [key, count] of Object.entries(run.did)) did[key] = (did[key] ?? 0) + count;
     }
     expect(failed.slice(0, 12), `${failed.length} of ${runs}`).toEqual([]);
-    for (const [key, count] of Object.entries(did)) expect(count, key).toBeGreaterThan(runs / 40);
+    const onlyWith: Record<string, boolean | undefined> = { crashes: options.crashes, refusals: options.refusals, unsure: options.crashes, limits: options.limits, otherTabBusy: options.tabs, handedOnWaiting: !options.tabs };
+    for (const [key, count] of Object.entries(did)) if (onlyWith[key] ?? !(key in onlyWith)) expect(count, key).toBeGreaterThan(runs / 40);
   };
-  const faults = (fault: Fault) => new Set(Array.from({ length: 60 }, (_, seed) => simulate(seed, { fault }).found).flat());
+  const faults = (fault: Fault, options: Options = {}, runs = 60) => new Set(Array.from({ length: runs }, (_, seed) => simulate(seed, { ...options, fault }).found).flat());
 
-  it("nothing vanishes and nothing comes back", () => all(700), 120_000);
+  it("nothing vanishes and nothing comes back", () => all(600), 120_000);
   it("nothing vanishes when the server took an upload whose answer never came", () => all(400, { answersLost: true }), 120_000);
+  it("no body vanishes when the page goes between any two writes", () => all(600, { crashes: true, answersLost: true }), 120_000);
+  it("no body vanishes when the browser refuses any single write", () => all(600, { refusals: true }), 120_000);
+  it("no body vanishes with the design open in two tabs", () => all(600, { tabs: true }), 120_000);
+  it("a refusal at a limit holds over a reload, and no body vanishes", () => all(600, { limits: true }), 120_000);
+  // Not two tabs with a storage that refuses: a change the one cannot store is in its memory only, and the other goes over the copy.
+  it("nor with all of it together", () => {
+    all(600, { crashes: true, refusals: true, limits: true, answersLost: true });
+    all(600, { crashes: true, tabs: true, limits: true, answersLost: true });
+  }, 120_000);
   it("the same model sees what main lost, a version that is not kept, and a reload that knows nothing", () => {
     expect([...faults("main")]).toEqual(expect.arrayContaining(["bodies lost", "a note lost", "the number lost", "a measurement lost"]));
     expect([...faults("no copy")]).toContain("bodies lost");
     expect([...faults("no reload")]).toContain("bodies lost");
+  });
+  it("and what the first version of the record lost", () => {
+    expect([...faults("trusts any copy", { crashes: true, answersLost: true }, 300)]).toContain("bodies lost");
+    expect([...faults("refusal forgotten", { limits: true }, 300)]).toContain("sent after a refusal");
+    expect([...faults("an open tab has it", { tabs: true }, 300)]).toContain("bodies lost");
+    expect([...faults("over the page's revision", { tabs: true, limits: true }, 300)]).toContain("bodies lost");
   });
 });

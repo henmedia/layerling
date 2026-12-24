@@ -5,10 +5,10 @@ import type { PlacementWorkplane } from "@/lib/placementWorkplaneFrame";
 /**
  * What is here and what the server file holds as one design, for the browser's copy (lib/serverDesignParts.ts): the
  * bodies of one side with their history, the files and notes of both. Notes the taken side did not have are one step more
- * to undo, as in the editor. `bodies` says whose were taken; `alike`, that it is the server's state and nothing else.
+ * to undo, as in the editor. `bodies` says whose were taken, `copyBodies` is their fingerprint.
  */
-export function mergedDesign(parts: ServerDesignParts, mine: HeldDesignState, theirs: HeldDesignState, sameFile: boolean) {
-  const { attachments, notes, bodies, filesDiffer, notesDiffer } = parts.merged(designPartsOf(mine), designPartsOf(theirs), { mine: mine.bodies, theirs: theirs.bodies, sameFile });
+export function mergedDesign(parts: ServerDesignParts, mine: HeldDesignState, theirs: HeldDesignState, how: { sameFile: boolean; unsure?: boolean }) {
+  const { attachments, notes, bodies } = parts.merged(designPartsOf(mine), designPartsOf(theirs), { mine: mine.bodies, theirs: theirs.bodies, ...how });
   const from = bodies === "mine" ? mine : theirs;
   let { history, historyIndex } = from;
   if (!sameNotes(notes, designPartsOf(from).notes)) {
@@ -16,7 +16,7 @@ export function mergedDesign(parts: ServerDesignParts, mine: HeldDesignState, th
     historyIndex = history.length - 1;
   }
   const state = { shapes: from.shapes, history, historyIndex, assets: from.assets, attachments };
-  return { state, bodies, alike: from.bodies === theirs.bodies && !filesDiffer && !notesDiffer };
+  return { state, bodies, copyBodies: from.bodies };
 }
 
 /** The state with this workplane placed, one step more to undo, as the editor does it when one is placed. */

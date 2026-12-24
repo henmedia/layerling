@@ -157,7 +157,7 @@ describe("what the server file is known to hold", () => {
     expect(room.attachments).toHaveLength(23);
     expect(holder.mayGo({ ...asks, opening: room.opening })).toBe("now");
     // The page finds the limit before it hands anything on: stopped just the same.
-    holder.full = true;
+    holder.refuse();
     expect(holder.mayGo({ ...asks, opening: room.opening })).toBe("no");
     // Nor does a save go over the server file that was packed before the stop, or by hand under the same name.
     expect(holder.outdated(holder.packing(room, room.opening))).toBe(true);
@@ -587,8 +587,8 @@ describe("two tabs of one browser stay as they were", () => {
     expect(page.match(/\.came\(/g)).toHaveLength(2);
     expect(after(page, "const openLylProjectFromFile = useCallback(", 9000)).toContain("else serverPartsOf(project.id).came(merged ? theirs : entry, { ...file, shownHistory: entry.history });");
     expect(after(page, "const takeSharedProjectIntoBrowser = useCallback(", 7000)).toContain("if (project.id === activeProjectIdRef.current) serverPartsOf(project.id).came(merged ? theirs : entry, {");
-    const event = after(page, "if (event.key !== PROJECTS_STORAGE_KEY) return;", 1500);
-    expect(event.slice(0, event.indexOf("window.addEventListener")).match(/serverPartsOf\(id\)\.\w+\(/g)).toEqual(["serverPartsOf(id).forget("]);
+    const event = after(page, "if (event.key !== PROJECTS_STORAGE_KEY) return;", 2200);
+    expect(event.slice(0, event.indexOf("window.addEventListener")).match(/serverPartsOf\(id\)\.\w+\(/g)).toEqual(["serverPartsOf(id).recorded(", "serverPartsOf(id).wroteElsewhere("]);
   });
 
   it("the editor takes an equal state for an echo, as before, unless it came from the server file", () => {
@@ -608,6 +608,7 @@ describe("two tabs of one browser stay as they were", () => {
       "if (merged) takeMergedParts(merged, incomingSerialized, superseded);",
       "else if (arrived) serverParts?.take({ attachments: projectAttachmentsRef.current, notes: incomingNotes }, { mine: incomingSerialized, theirs: incomingSerialized });",
       "else if (projectChanged && serverParts?.owes && serverFileName) {",
+      "} else if (projectChanged && serverParts?.full && serverFileName) setNotice(t(\"status.serverSaveStopped\"), \"stay\");",
     ]);
     inOrder(effect, "if (projectInteractionActiveRef.current) {", "return;", "const arrived = projectChanged && superseded ? null : waiting;", "if (projectChanged && superseded) setServerTakeRound(", "const merged = arrived && !projectChanged ? mergeServerParts() : null;");
   });
@@ -618,17 +619,17 @@ describe("where the page and the editor use it", () => {
     inOrder(after(page, "const settledSharedCard = async (", 1200), "if (alsoOwed) await serverPartsOf(working.id).settled();", "sharedSavesRef.current[working.id]");
     inOrder(after(page, "const readSharedInTurn = async (", 1200), "await settledSharedCard(sharedProject, true)", "queueSharedStep(workingId, async () => {", "await read(");
     // Written to the list at once: the save queued behind it reads the revision before the next render.
-    inOrder(after(page, "const openLylProjectFromFile = useCallback(", 9000), "serverPartsOf(project.id).came(", "setProjectShapesById(", "updateProjectsNow(");
+    inOrder(after(page, "const openLylProjectFromFile = useCallback(", 9000), "updateProjectsNow(", "serverPartsOf(project.id).came(", "setProjectShapesById(");
   });
 
   it("asks for the limit before it stores the design or removes the server file", () => {
-    inOrder(after(page, "const openLylProjectFromFile = useCallback(", 9000), "await joinedWithHere(existing, restored, ", "serverPartsOf(existing.id).full = true;", "return { ok: false, message };", "claimStoredWriteRevision(existing.id, now)");
+    inOrder(after(page, "const openLylProjectFromFile = useCallback(", 9000), "await joinedWithHere(existing, restored, ", "serverPartsOf(existing.id).refuse();", "return { ok: false, message };", "claimStoredWriteRevision(existing.id, now)");
     inOrder(after(page, "const takeSharedProjectIntoBrowser = useCallback(", 9000), "await joinedWithHere(existing, restored, ", "claimStoredWriteRevision(existing.id, now)", "method: \"DELETE\"");
   });
 
   it("sends no save packed before the last opening, and notes what one held once it went through", () => {
     const save = after(page, "const saveActiveProjectToShared = useCallback(", 6500);
-    inOrder(save, "await queueSharedStep(projectId, async () => {", "if (saveBackToSource && outdated) {", "{ method: \"POST\"", "if (!response.ok", "if (!detached) setSharedBindingNow(", "if (!detached && packedParts) serverPartsOf(projectId).sent(packedParts, saved.revision);");
+    inOrder(save, "await queueSharedStep(projectId, async () => {", "if (saveBackToSource && outdated) {", "{ method: \"POST\"", "if (!response.ok", "if (!detached) {", "setSharedBindingNow(", "if (packedParts) serverPartsOf(projectId).sent(packedParts, saved.revision);", "storeProjectListNow();");
     inOrder(after(page, "const putProjectOnServer = useCallback(", 4500), "await packagedDesignParts(packed.bytes)", "if (!response.ok", "serverPartsOf(project.id).sent({ parts: holds, ");
     // Taken together with what is packed, nothing awaited in between.
     const packing = [...editor.matchAll(/const packed(?:Parts)? = serverParts\?\.packing\(/g)].map((found) => found.index);

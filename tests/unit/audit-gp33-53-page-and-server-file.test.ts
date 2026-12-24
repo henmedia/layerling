@@ -19,6 +19,8 @@ const seen = vi.hoisted(() => ({
   /** The browser's database: what is stored, and whether it takes writes. */
   stored: new Map<string, { id: string; revision: number; lylPackage: Uint8Array }>(),
   refuses: false,
+  /** How many it still takes before it refuses one. */
+  refusesAfter: Infinity,
 }));
 const view = () => seen.view as ViewProps;
 
@@ -70,7 +72,7 @@ vi.mock("@/lib/projectShapesDb", async (original) => {
           openCursor: () => run(() => null),
           index: () => ({ openCursor: () => run(() => null), getAllKeys: () => run(() => []) }),
           put: (record: { id: string; revision: number; lylPackage: Uint8Array }) => {
-            if (seen.refuses) {
+            if (seen.refuses || seen.refusesAfter-- <= 0) {
               transaction.error = new DOMException("full", "QuotaExceededError");
               open += 1;
               void Promise.resolve().then(() => (transaction.onabort as (() => void) | undefined)?.());
@@ -266,7 +268,7 @@ beforeEach(async () => {
   window.history.replaceState(null, "", "/");
   (window as unknown as { layerlingCaptureCanvasAsync: () => Promise<string> }).layerlingCaptureCanvasAsync = async () => PICTURE;
   Object.assign(server, { bytes: new Uint8Array(), revision: 1, fileName: "Part.lyl", uploads: [], refuse: null, etag: true });
-  Object.assign(seen, { view: null, panel: null, refuses: false });
+  Object.assign(seen, { view: null, panel: null, refuses: false, refusesAfter: Infinity });
   seen.stored.clear();
   await elsewhere(() => {});
 });
@@ -382,6 +384,48 @@ describe("Audit gp33-53: bodies that never reached the server, the editor still 
     expect([document.querySelector(".editor-stage.active"), designs().length]).toEqual([null, 1]);
     seen.refuses = false;
     expect(await storedCopy(designs()[0].id)).toBe("a30 [] []");
+  });
+
+  it("the version of here is stored, the file's state then not: nothing of either is left, and trying again keeps one", async () => {
+    await openStartPage();
+    await openCard();
+    server.refuse = offline;
+    await width(30);
+    await finish();
+    await home();
+    await elsewhere((held) => { held.shapes[0] = { ...held.shapes[0], width: 50 }; }, { drawingInfo: { number: "N9", revision: "" } });
+    seen.refusesAfter = 1;
+    await act(async () => document.querySelector<HTMLButtonElement>(".shared-project-card .project-card-open")!.click());
+    await until(() => !document.querySelector(".shared-project-card.is-opening"), "the answer");
+    await pass(5000);
+    const { readDesignDrawingInfo } = await import("@/lib/drawingInfo");
+    const [design] = designs();
+    expect([document.querySelector(".editor-stage.active"), designs().length, [...seen.stored.keys()], await storedCopy(design.id), readDesignDrawingInfo(design.id)?.number ?? ""]).toEqual([null, 1, [design.id], "a30 [] []", ""]);
+    seen.refusesAfter = Infinity;
+    await openCard();
+    await finish();
+    expect([here(), await keptVersions(), readDesignDrawingInfo(design.id)?.number]).toEqual(["a50 [] []", [`${COPY}: a30 [] []`], "N9"]);
+  });
+
+  it("changed once more until the editor takes the file's bodies: the version kept has what stood beside it then", async () => {
+    await openStartPage();
+    await openCard();
+    const { readDesignDrawingInfo, writeDesignDrawingInfo } = await import("@/lib/drawingInfo");
+    const [design] = designs();
+    writeDesignDrawingInfo(design.id, { number: "N1", revision: "" });
+    await home();
+    await elsewhere((held) => { held.shapes[0] = { ...held.shapes[0], width: 50 }; }, { drawingInfo: { number: "", revision: "B" } });
+    server.refuse = offline;
+    // Nothing is unsent as the page asks; what waits for a drag to end is changed until then.
+    await act(async () => (view() as unknown as { onInteractionActiveChange: (active: boolean) => void }).onInteractionActiveChange(true));
+    await openCard();
+    await width(30);
+    await act(async () => (view() as unknown as { onInteractionActiveChange: (active: boolean) => void }).onInteractionActiveChange(false));
+    await finish();
+    const [copy] = designs().filter((entry) => !entry.sharedProject);
+    expect([here(), await keptVersions(), readDesignDrawingInfo(copy.id), readDesignDrawingInfo(design.id)]).toEqual([
+      "a50 [] []", [`${COPY}: a30 [] []`], { number: "N1", revision: "" }, { number: "N1", revision: "B" },
+    ]);
   });
 });
 
@@ -502,7 +546,7 @@ describe("Audit gp33-53: a design no editor has open any more", () => {
     expect([here(), server.uploads, await keptVersions()]).toEqual(["a20 [] []", [], []]);
   });
 
-  it("another tab has it open: the server's state, as before, and that tab sends its change itself", async () => {
+  it("another tab sends it itself: the server's state, and the one of here beside it", async () => {
     await unsentAndReloaded();
     const [design] = designs();
     const key = `layerling.serverBase.${design.id}`;
@@ -512,7 +556,57 @@ describe("Audit gp33-53: a design no editor has open any more", () => {
     await openCard();
     await finish();
     channel.close();
-    expect([here(), server.uploads]).toEqual(["a20 [] []", []]);
+    expect([here(), server.uploads, await keptVersions()]).toEqual(["a20 [] []", [], [`${COPY}: a30 [] []`]]);
+  });
+
+  it("asked by another tab, this one has it only while something of it is unsent", async () => {
+    await openStartPage();
+    await openCard();
+    const [design] = designs();
+    let answers = 0;
+    const channel = new BroadcastChannel("layerling-server-designs");
+    channel.onmessage = ({ data }) => { if (data.kind === "open") answers += 1; };
+    const ask = async () => {
+      channel.postMessage({ kind: "ask", projectId: design.id, tab: "other" });
+      await pass(300);
+      return answers;
+    };
+    expect(await ask()).toBe(0);
+    server.refuse = offline;
+    await width(30);
+    await finish();
+    expect(await ask()).toBe(1);
+    // The editor is gone and goes on trying.
+    await act(async () => root!.unmount());
+    channel.close();
+  });
+
+  it("both together hold too much: nothing goes, whatever is changed, until the card is opened and they fit", async () => {
+    const { NOTE_COUNT_LIMIT } = await import("@/lib/workplaneNotes");
+    server.bytes = new Uint8Array();
+    await elsewhere((held) => { held.notes.push(note("n")); });
+    await unsentAndReloaded(() => act(async () => view().onNoteUpdate("n", { text: "mine" })));
+    await elsewhere((held) => { held.notes.splice(0, 1, ...Array.from({ length: NOTE_COUNT_LIMIT }, (_, index) => note(`t${index}`))); });
+    await openCard();
+    expect(said()).toContain(t("status.serverSaveStopped"));
+    await width(31);
+    await finish();
+    await home();
+    expect([server.uploads.length, (await unpack(server.bytes)).notes.length]).toEqual([0, NOTE_COUNT_LIMIT]);
+    await reload();
+    await elsewhere((held) => { held.notes.length = 3; });
+    await openCard();
+    await finish();
+    expect(await onServer()).toBe("a31 [mine,t0,t1,t2] []");
+  });
+
+  it("the stored copy is not one the record names, as after a crash: the file opens, the one of here is kept beside it", async () => {
+    await unsentAndReloaded();
+    const key = `layerling.serverBase.${designs()[0].id}`;
+    localStorage.setItem(key, JSON.stringify({ ...JSON.parse(localStorage.getItem(key)!), copies: [] }));
+    await openCard();
+    await finish();
+    expect([here(), server.uploads, await keptVersions()]).toEqual(["a20 [] []", [], [`${COPY}: a30 [] []`]]);
   });
 
   it("nothing is unsent: no other tab is asked, and nothing waits for its answer", async () => {
@@ -709,11 +803,12 @@ describe("Audit gp33-53: rulers, tape, title block and workplane settings of a s
     await home();
     await elsewhere(() => undefined, { cornerRulers: [ruler(3)] });
     const told: unknown[] = [];
-    const listener = (event: Event) => told.push([(event as CustomEvent).detail, stores.rulers.readCornerRulers(card().id)[0].corner.x]);
+    // Once the editor has the bodies: a ruler or measurement on one still missing would count as one whose body is gone.
+    const listener = (event: Event) => told.push([(event as CustomEvent).detail, stores.rulers.readCornerRulers(card().id)[0].corner.x, designs()[0].sharedProject!.revision === etag()]);
     window.addEventListener("layerling:design-sides", listener);
     await openCard();
     window.removeEventListener("layerling:design-sides", listener);
-    expect(told).toEqual([[card().id, 3]]);
+    expect(told).toEqual([[card().id, 3, true]]);
   });
 
   it.each([false, true])("a workplane placed here only stays, one placed there comes, each a step to undo (page loaded again: %s)", async (loadedAgain) => {
