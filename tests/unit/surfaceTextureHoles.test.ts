@@ -1,0 +1,153 @@
+import { describe, expect, it } from "vitest";
+import {
+  applySurfaceTexture,
+  createSurfaceTextureSession,
+  insideToScreenPositions,
+  normalizeSurfaceTexture,
+  surfaceTextureAsMade,
+  surfaceTextureToChange,
+  type SurfaceTextureResult,
+  type SurfaceTextureSettings,
+} from "@/lib/surfaceTexture";
+import { holeInsideFaces } from "@/lib/surfaceTextureHoles";
+import { prepareSurfaceBase, surfaceMeshReport } from "@/lib/surfaceTextureMesh";
+
+type Vec3 = [number, number, number];
+const SMALL = { maxTriangles: 200_000 };
+const HOLE = 4, THICK = 32, WIDE = 24;
+
+/**
+ * An upright block (inside frame, y up), THICK along x, with a round hole through it along x: `mouth` makes it wider at the
+ * front, over 2 mm (a countersink), `floor` ends it that far behind the front.
+ */
+function slabWithHole({ mouth = HOLE, floor = 0, n = 48 } = {}): number[] {
+  const out: number[] = [];
+  const put = (x: number, a: number, r: number): Vec3 => [x, WIDE / 2 + r * Math.cos(a), r * Math.sin(a)];
+  const quad = (a: Vec3, b: Vec3, c: Vec3, d: Vec3) => out.push(...a, ...b, ...c, ...a, ...c, ...d);
+  const angle = (k: number) => (2 * Math.PI * k) / n;
+  const rim = (x: number, k: number) => put(x, angle(k), WIDE / 2 / Math.max(Math.abs(Math.cos(angle(k))), Math.abs(Math.sin(angle(k)))));
+  const ring = (x: number, r: number, k: number) => put(x, angle(k), r);
+  const deep = floor ? THICK - floor : 0;
+  for (let k = 0; k < n; k += 1) {
+    quad(ring(THICK, mouth, k), rim(THICK, k), rim(THICK, k + 1), ring(THICK, mouth, k + 1));
+    quad(rim(THICK, k), rim(0, k), rim(0, k + 1), rim(THICK, k + 1));
+    quad(ring(THICK, mouth, k + 1), ring(THICK - 2, HOLE, k + 1), ring(THICK - 2, HOLE, k), ring(THICK, mouth, k));
+    quad(ring(THICK - 2, HOLE, k + 1), ring(deep, HOLE, k + 1), ring(deep, HOLE, k), ring(THICK - 2, HOLE, k));
+    if (floor) {
+      out.push(...put(deep, 0, 0), ...ring(deep, HOLE, k), ...ring(deep, HOLE, k + 1));
+      out.push(...put(0, 0, 0), ...rim(0, k + 1), ...rim(0, k));
+    } else quad(ring(0, HOLE, k), ring(0, HOLE, k + 1), rim(0, k + 1), rim(0, k));
+  }
+  return out;
+}
+
+function expectClosed(result: SurfaceTextureResult) {
+  expect(surfaceMeshReport(result.indices, result.vertices.length / 3)).toMatchObject({ openEdges: 0, nonManifoldEdges: 0 });
+}
+
+/** How far the points well inside the block leave the hole's own side, mm at most (its sides are 48 flats). */
+function offTheHole(result: SurfaceTextureResult) {
+  let most = 0;
+  for (const i of new Set(result.indices)) {
+    const [x, y, z] = [0, 1, 2].map((k) => result.vertices[i * 3 + k]);
+    const r = Math.hypot(y - WIDE / 2, z);
+    if (x > 1 && x < THICK - 1 && r < HOLE + 1.5) most = Math.max(most, r - HOLE, HOLE * Math.cos(Math.PI / 48) - r);
+  }
+  return most;
+}
+const spread = (result: SurfaceTextureResult) => Math.max(...Array.from(new Set(result.indices), (i) => result.vertices[i * 3])) - THICK;
+
+describe("a raised pattern leaves the inside faces of a hole smooth", () => {
+  it("in a wall thicker than twice the run-out, where it bulged into the hole", () => {
+    const session = createSurfaceTextureSession(slabWithHole());
+    for (const pattern of ["knurl", "honeycomb", "cells", "bricks", "hammered", "knit"] as const) for (const direction of ["outward", "both"] as const) {
+      const settings: Partial<SurfaceTextureSettings> = { pattern, direction };
+      const result = session.apply(settings, SMALL);
+      expectClosed(result);
+      expect(offTheHole(result), `${pattern} ${direction}`).toBeLessThan(1e-3);
+      expect(spread(result), `${pattern} ${direction}`).toBeGreaterThan(0.15);
+      expect(offTheHole(session.apply({ ...settings, asIn1213: true }, SMALL)), `${pattern} ${direction} as it was`).toBeGreaterThan(0.1);
+    }
+  }, 120_000);
+
+  it("but not where the pattern was asked for: the inner walls, all round, picked faces", () => {
+    const session = createSurfaceTextureSession(slabWithHole());
+    const raised: Partial<SurfaceTextureSettings> = { pattern: "knurl", direction: "outward" };
+    // The bore's own face, picked by a point on its floor (inside frame, y up).
+    const bore = { at: [0.9, (WIDE / 2 - HOLE) / WIDE, 0.5] as Vec3, normal: [0, 1, 0] as Vec3 };
+    for (const settings of [{ inside: true }, { projection: "allRound" as const }, { faces: [bore] }]) {
+      const result = session.apply({ ...raised, ...settings }, SMALL);
+      expectClosed(result);
+      expect(offTheHole(result), JSON.stringify(settings)).toBeGreaterThan(0.2);
+      const before = session.apply({ ...raised, ...settings, asIn1213: true }, SMALL);
+      expect(Buffer.from(result.vertices.buffer).equals(Buffer.from(before.vertices.buffer))).toBe(true);
+    }
+  }, 60_000);
+
+  it("keeps it there where the texture of a design saved before is laid on again unasked", () => {
+    const body = slabWithHole();
+    const saved = { ...normalizeSurfaceTexture({ pattern: "knurl", direction: "outward" }) } as Partial<SurfaceTextureSettings>;
+    delete saved.asIn1213;
+    const again = surfaceTextureAsMade(saved as SurfaceTextureSettings);
+    // Saved with 1.213.0: the slope at the edge is there already.
+    expect([again.knurlLines, again.easedRunOut, again.asIn1213]).toEqual([false, false, true]);
+    // As many triangles as it had, and the points where they were.
+    const result = applySurfaceTexture(body, normalizeSurfaceTexture(again), SMALL);
+    expect([result.indices.length / 3, Math.round(result.vertices.reduce((sum, x) => sum + Math.abs(x), 0))]).toEqual([13198, 859925]);
+    expect(surfaceTextureAsMade(normalizeSurfaceTexture({ pattern: "knurl" })).asIn1213).toBe(false);
+    expect(surfaceTextureToChange(again).asIn1213).toBe(false);
+  }, 60_000);
+});
+
+describe("the inside faces of a hole", () => {
+  /** The faces found, as how many there are for each stretch along x and each way they look. */
+  const found = (body: number[]) => {
+    const inside = holeInsideFaces(prepare(body), 30);
+    if (!inside) return null;
+    const base = prepare(body);
+    const at: Vec3[] = [];
+    inside.forEach((yes, f) => {
+      if (yes) at.push([0, 1, 2].map((k) => [0, 1, 2].reduce((sum, c) => sum + base.vertices[base.indices[f * 3 + c] * 3 + k] / 3, 0)) as Vec3);
+    });
+    return at;
+  };
+  const prepare = (body: number[]) => prepareSurfaceBase(insideToScreenPositions(body));
+
+  it("are its sides with the countersink, without its floor", () => {
+    expect(found(slabWithHole())!.length).toBe(4 * 48);
+    const sunk = found(slabWithHole({ mouth: 7 }))!;
+    expect(sunk.filter(([x]) => x > THICK - 2).length).toBe(2 * 48);
+    expect(sunk.length).toBe(4 * 48);
+    const blind = found(slabWithHole({ floor: 6 }))!;
+    expect(blind.length).toBe(4 * 48);
+    expect(blind.every(([x]) => x > THICK - 6 + 0.5)).toBe(true);
+  });
+
+  it("are not a flat top on a slope, a boss on a wall or a notch open at one side", () => {
+    // A cone's stump with a gentle slope; a disc with a stud on it; a block with a slot from front to back in its top.
+    const turned = (profile: [number, number][], n = 48) => {
+      const out: number[] = [];
+      const at = ([r, y]: [number, number], k: number): Vec3 => [r * Math.cos((2 * Math.PI * k) / n), y, r * Math.sin((2 * Math.PI * k) / n)];
+      for (let k = 0; k < n; k += 1) for (let i = 0; i + 1 < profile.length; i += 1) {
+        const [a, b] = [profile[i], profile[i + 1]];
+        if (a[0] > 0) out.push(...at(a, k), ...at(b, k), ...at(a, k + 1));
+        if (b[0] > 0) out.push(...at(b, k), ...at(b, k + 1), ...at(a, k + 1));
+      }
+      return out;
+    };
+    expect(found(turned([[0, 0], [20, 0], [8, 6], [0, 6]]))).toBeNull();
+    expect(found(turned([[0, 0], [20, 0], [20, 5], [8, 5], [8, 12], [0, 12]]))).toBeNull();
+    const outline: [number, number][] = [[0, 0], [20, 0], [20, 10], [14, 10], [14, 4], [6, 4], [6, 10], [0, 10]];
+    const notch: number[] = [];
+    const faces: [number, number, number][] = [[0, 1, 5], [1, 4, 5], [1, 2, 4], [2, 3, 4], [0, 5, 6], [0, 6, 7]];
+    for (const [a, b, c] of faces) {
+      notch.push(...outline[a], 8, ...outline[b], 8, ...outline[c], 8);
+      notch.push(...outline[a], 0, ...outline[c], 0, ...outline[b], 0);
+    }
+    outline.forEach(([x, y], k) => {
+      const [u, w] = outline[(k + 1) % outline.length];
+      notch.push(x, y, 0, u, w, 0, u, w, 8, x, y, 0, u, w, 8, x, y, 8);
+    });
+    expect(found(notch)).toBeNull();
+  });
+});

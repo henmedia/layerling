@@ -99,6 +99,7 @@ import { SURFACE_IMAGE_OUTLINE_UNITS } from "@/lib/surfaceImageOutline";
 import { nearestSurfacePoint, unfoldSurface } from "@/lib/surfaceTextureUnfold";
 import { ROOF_KINDS, roofFit, roofValue } from "@/lib/surfaceTextureRoof";
 import { BARK_KINDS, BARK_STARTS, BARK_WOOD, barkValue, WOOD_CUTS, WOOD_KINDS, WOOD_RINGS, woodFrame, woodValue, type WoodFrame } from "@/lib/surfaceTextureWood";
+import { holeInsideFaces } from "@/lib/surfaceTextureHoles";
 import { nearestOnOutline, outlineAngle, outlineRing, prismOutline, type SurfaceOutline } from "@/lib/surfaceTextureOutline";
 import { nearestSite, SITES_FACING, SITES_NEAR, SITES_NEAR_D2, sitesNear, surfaceSites, type SurfaceSites } from "@/lib/surfaceTextureSites";
 import {
@@ -459,6 +460,11 @@ export type SurfaceTextureSettings = {
    * their height eased down over the fade, not cut by a slope (see endsInSlope). Carried and dropped as `knurlLines` is.
    */
   easedRunOut: boolean;
+  /**
+   * A pattern out of the body or centred as it was made in 1.213.0: it goes on into the inside faces of a hole (see
+   * holesStaySmooth). Carried and dropped as `knurlLines` is.
+   */
+  asIn1213: boolean;
   projection: SurfaceTextureProjection;
   axis: SurfaceTextureAxis;
   /** Faces pointing down within this many degrees stay smooth (0 = the bottom gets the pattern too). */
@@ -663,6 +669,7 @@ export const SURFACE_TEXTURE_DEFAULTS: Readonly<SurfaceTextureSettings> = Object
   direction: "inward",
   knurlLines: false,
   easedRunOut: false,
+  asIn1213: false,
   projection: "auto",
   axis: "z",
   bottomFree: 30,
@@ -1077,15 +1084,15 @@ export const SURFACE_TEXTURE_STARTERS: Partial<Record<SurfaceTexturePattern, Par
  * made again): a design saved before knurling out of the body raised its diamonds (issue #3019) keeps the look it has.
  */
 export function surfaceTextureAsMade(stored: SurfaceTextureSettings): SurfaceTextureSettings {
-  const { knurlLines, easedRunOut } = stored as Partial<SurfaceTextureSettings>;
-  if (knurlLines !== undefined && easedRunOut !== undefined) return stored;
-  // Each by itself: a design saved between the two changes has the first of them only.
-  return { ...stored, knurlLines: knurlLines ?? true, easedRunOut: easedRunOut ?? true };
+  const { knurlLines, easedRunOut, asIn1213 } = stored as Partial<SurfaceTextureSettings>;
+  if (knurlLines !== undefined && easedRunOut !== undefined && asIn1213 !== undefined) return stored;
+  // Each by itself: a design saved between two of the changes has the first of them only.
+  return { ...stored, knurlLines: knurlLines ?? true, easedRunOut: easedRunOut ?? true, asIn1213: asIn1213 ?? true };
 }
 
 /** The settings of a body already textured, for changing its texture or taking it to another body: as a new one is made. */
 export function surfaceTextureToChange(stored: unknown): SurfaceTextureSettings {
-  return normalizeSurfaceTexture({ ...(stored && typeof stored === "object" ? stored : {}), knurlLines: false, easedRunOut: false });
+  return normalizeSurfaceTexture({ ...(stored && typeof stored === "object" ? stored : {}), knurlLines: false, easedRunOut: false, asIn1213: false });
 }
 
 /** A fitting tile width for an image, mm (one's own: 40). */
@@ -2534,6 +2541,8 @@ export type SurfaceTextureLayout = {
   rims?: SurfaceRim[];
   /** Every patterned top's or bottom's rim round a patterned side, whatever capEdge says: a pattern cut in meets in a mitre there (see edgeRounding). */
   inRims?: SurfaceRim[];
+  /** Per input triangle whether it is on the inside of a hole that stays smooth (set by the session, see holesStaySmooth). */
+  holes?: Uint8Array | null;
 };
 
 /**
@@ -4187,6 +4196,20 @@ function endsInWall(s: SurfaceTextureSettings) {
  */
 function endsInSlope(s: SurfaceTextureSettings) {
   return standsOut(s) && !s.easedRunOut && (((s.pattern === "grooves" || s.pattern === "knurl") && stripesAreCut(s)) || (s.pattern === "honeycomb" && cellsAreCut(s)));
+}
+
+/** A texture as it was made up to 1.213.0, laid on again by itself (see surfaceTextureAsMade). */
+function asOnce(s: SurfaceTextureSettings) {
+  return s.asIn1213 || s.easedRunOut;
+}
+
+/**
+ * Whether the inside faces of a hole stay smooth (see holeInsideFaces): under a pattern out of the body or centred, which
+ * bulged into the hole there in small crumpled pieces. Not where they were asked for: faces picked, the inner walls, or
+ * all round chosen as the placement (`asked`, not as "auto" decided it).
+ */
+function holesStaySmooth(s: SurfaceTextureSettings, asked: SurfaceTextureProjection) {
+  return s.direction !== "inward" && !asOnce(s) && !s.inside && asked !== "allRound" && !placePicked(s) && !stuckOn(s) && s.pattern !== "cracks";
 }
 
 /** How far a pattern under that slope moves for a depth of 1; `room`: how high the slope is there, 0 to 1. */
@@ -8354,7 +8377,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       let smooth = false;
       // Picked faces go before the top and bottom kept smooth and the walls; faces another layer takes stay smooth.
       if (chosen) smooth = !chosen[t / 3];
-      else if (except?.[t / 3]) smooth = true;
+      else if (except?.[t / 3] || layout.holes?.[t / 3]) smooth = true;
       else if (s.bottomFree > 0 && -fn[2] >= cosBottom) smooth = true;
       else if (s.topFree > 0 && fn[2] >= cosTop) smooth = true;
       else if ((!s.outside || !s.inside) && Math.hypot(fn[i1], fn[i2]) >= 0.5) {
@@ -8420,7 +8443,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
    * edges are kept. 0 for every other point, and for one on a face that neither is the bed nor gets the pattern.
    */
   function bedRimPoints(mesh: SurfaceMesh, s: SurfaceTextureSettings, layout: SurfaceTextureLayout) {
-    const key = JSON.stringify([s.faces, s.region, s.exceptFaces, s.bottomFree, s.topFree, s.outside, s.inside, s.edgeAngle, layout.center]);
+    const key = JSON.stringify([s.faces, s.region, s.exceptFaces, s.bottomFree, s.topFree, s.outside, s.inside, s.edgeAngle, layout.center, Boolean(layout.holes)]);
     if (bedCache?.mesh === mesh && bedCache.key === key) return bedCache.bed;
     const bv = base.vertices, BI = base.indices;
     const chosen = chosenFaces(s);
@@ -8536,7 +8559,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
         : JSON.stringify([s.pattern, s.spacing, s.width, s.profile, s.projection, s.axis, layout.cell, layout.period, layout.angle, layout.radius, layout.center, s.faceTurn, Boolean(layout.flatCaps), s.capStyle, layout.capEdge ?? null, layout.rims ?? null, patternExtras(s, layout)]);
     // A raised pattern round an outline's corners is cut along arcs as deep as the pattern stands out (cornerCuts).
     const cornerReach = s.projection === "cylinder" && layout.outline?.corners.length && standsOut(s) ? Math.max(1, s.depth) : 0;
-    const key = `${edge.toFixed(5)}|${smoothKey}|${JSON.stringify([s.faces, s.region])}|${JSON.stringify(s.exceptFaces)}|${maxTriangles}|${s.edgeAngle}|${s.detail}|${scale}|${cornerReach}|${layoutKey}`;
+    const key = `${layout.holes ? "holes|" : ""}${edge.toFixed(5)}|${smoothKey}|${JSON.stringify([s.faces, s.region])}|${JSON.stringify(s.exceptFaces)}|${maxTriangles}|${s.edgeAngle}|${s.detail}|${scale}|${cornerReach}|${layoutKey}`;
     if (cache?.key === key) {
       // An image softened to the grid made before (see below).
       if (s.pattern === "image" && !once) layout.image = textureImage(s, cache.edge, layout.cell);
@@ -9390,6 +9413,8 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
   const roundness = new Map<SurfaceTextureAxis, { round: boolean; domed: boolean }>();
   // An angular body's outline round each axis (see SurfaceTextureLayout.outline), by axis and edge angle.
   const outlines = new Map<string, SurfaceOutline | null>();
+  // The inside faces of the body's holes, by edge angle.
+  const holes = new Map<number, Uint8Array | null>();
   function apply(input: unknown, options: SurfaceTextureOptions = {}): SurfaceTextureResult {
     const asked = normalizeSurfaceTexture(input);
     const roundAxis = asked.projection === "auto" || asked.projection === "cylinder";
@@ -9411,6 +9436,10 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       for (let i = 0; i < baseSkip.length; i += 1) baseSkip[i] = maskFree(base.vertices[i * 3], base.vertices[i * 3 + 1], base.vertices[i * 3 + 2]) ? 1 : 0;
     }
     const layout = makeSurfaceTextureLayout(base, s, baseSkip, s.projection === "cylinder" ? outline : null, laidRoundSites(s) ? sitesFor(s) : null);
+    if (holesStaySmooth(s, asked.projection)) {
+      if (!holes.has(s.edgeAngle)) holes.set(s.edgeAngle, holeInsideFaces(base, s.edgeAngle));
+      layout.holes = holes.get(s.edgeAngle);
+    }
     // Squares and triangles centred on, or starting at the bottom of, the faces that get them - picked ones too, not the
     // whole body (see fitTiles).
     if (tilePattern(s)) {
@@ -9466,16 +9495,16 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       const [i1, i2] = acrossAxes(s.axis);
       // Picked faces: a point on any face not picked stays smooth, so the pattern ends at the faces' edges.
       const chosen = placed ? null : chosenFaces(s);
-      // Faces another layer takes end the pattern the same way.
+      // Faces another layer takes end the pattern the same way, and so do the inside faces of a hole (see holesStaySmooth).
       const except = placed || chosen ? null : exceptedFaces(s);
       // Regions end it at their outlines: outside its own, inside the later layers' (see regionFreePoints).
       const regionFree = regionFreePoints(mesh, s);
       let notChosen: Uint8Array | null = null;
-      if (chosen || except) {
+      if (chosen || except || layout.holes) {
         notChosen = new Uint8Array(n);
         const I = mesh.indices;
         for (let f = 0; f < I.length / 3; f += 1) {
-          if (chosen ? chosen[mesh.parents[f]] : !except![mesh.parents[f]]) continue;
+          if (chosen ? chosen[mesh.parents[f]] : !except?.[mesh.parents[f]] && !layout.holes?.[mesh.parents[f]]) continue;
           notChosen[I[f * 3]] = 1;
           notChosen[I[f * 3 + 1]] = 1;
           notChosen[I[f * 3 + 2]] = 1;
