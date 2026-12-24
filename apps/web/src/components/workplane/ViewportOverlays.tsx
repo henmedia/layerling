@@ -34,6 +34,9 @@ import { tapeLengthMover, type TapeLengthMover, type TapeLengthRefusal } from "@
 import { displayShapeName } from "@/lib/shapeCatalog";
 import { setPickRayFromCamera } from "@/lib/cameraRay";
 import { unselectedShapePivots } from "@/lib/rotationPivot";
+import { framingMeshForShape } from "@/lib/editorMeshCore";
+import { manifoldRevision } from "@/lib/manifoldHandle";
+import { fontChangeCount } from "@/lib/textFonts";
 
 /** Light-blue chrome for origin-distance lines, matching `.origin-dimension-value`. */
 const ORIGIN_DIMENSION_LINE_COLOR = { light: "#6ec4e8", dark: "#8fd4f0" } as const;
@@ -2311,7 +2314,7 @@ export function syncCornerRulerToolOverlay(
 
       let selectedCoordinate: CornerRulerOverlayItem["selectedCoordinate"] = null;
       if (selectedShapes.length) {
-        const bounds = projectShapesExtent(selectedShapes, xAxis, yAxis, zAxis, corner);
+        const bounds = measuredShapesExtent(selectedShapes, xAxis, yAxis, zAxis, corner);
         const coords = computeCornerRulerRelativeCoordinates({
           rulerCorner: ruler.corner,
           rulerRotation: 0,
@@ -3204,6 +3207,60 @@ export function projectShapesExtent(
   const max = new THREE.Vector3(Number.NEGATIVE_INFINITY, Number.NEGATIVE_INFINITY, Number.NEGATIVE_INFINITY);
   shapes.forEach((shape) => {
     const extent = projectShapeExtent(shape, xAxis, yAxis, zAxis, origin);
+    min.min(extent.min);
+    max.max(extent.max);
+  });
+  return { min, max };
+}
+
+/** The meshes' reach from the bodies' middles measured last, newest last; a moved body keeps its own (see measuredShapeExtent). */
+const measuredReaches: Array<{ shape: WorkplaneShape; key: string; min: THREE.Vector3; max: THREE.Vector3 }> = [];
+const MAX_MEASURED_REACHES = 64;
+
+/**
+ * How far a body reaches, for a distance that is read or typed: projectShapeExtent goes by the box round a body, turned
+ * with it, and a post turned 45 degrees about its own axis, as in a ring of copies, read 4 mm too near at 20 mm across.
+ * Turned off the axes measured along, a body is measured by its mesh, as Align and a group do. At quarter turns its size
+ * is its reach, and an import (or a body round a cylinder) is measured by projectShapeExtent already.
+ */
+export function measuredShapeExtent(shape: WorkplaneShape, xAxis: THREE.Vector3, yAxis: THREE.Vector3, zAxis: THREE.Vector3, origin: THREE.Vector3): { min: THREE.Vector3; max: THREE.Vector3 } {
+  if (shape.importedMesh?.positions.length || shape.cylinderWrap || isNonSolidShape(shape)) return projectShapeExtent(shape, xAxis, yAxis, zAxis, origin);
+  const back = quaternionForShape(shape).invert();
+  const alongOwnAxis = (axis: THREE.Vector3) => {
+    const own = axis.clone().applyQuaternion(back);
+    return Math.max(Math.abs(own.x), Math.abs(own.y), Math.abs(own.z)) > 1 - 1e-9;
+  };
+  if (alongOwnAxis(xAxis) && alongOwnAxis(yAxis) && alongOwnAxis(zAxis)) return projectShapeExtent(shape, xAxis, yAxis, zAxis, origin);
+  // A text's mesh changes when its font arrives, a building part's when the kernel does, with no new shape.
+  const key = [...xAxis.toArray(), ...yAxis.toArray(), ...zAxis.toArray(), manifoldRevision(), fontChangeCount()].join(":");
+  const center = shapeCenter(shape);
+  let known = measuredReaches.find((entry) => entry.key === key && sameShapeApartFromPosition(entry.shape, shape));
+  if (!known) {
+    const min = new THREE.Vector3(Infinity, Infinity, Infinity);
+    const max = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
+    const reach = new THREE.Vector3();
+    for (const [x, y, z] of framingMeshForShape(shape).vertices) {
+      const [dx, dy, dz] = [x - center.x, y - center.y, z - center.z];
+      reach.set(dx * xAxis.x + dy * xAxis.y + dz * xAxis.z, dx * yAxis.x + dy * yAxis.y + dz * yAxis.z, dx * zAxis.x + dy * zAxis.y + dz * zAxis.z);
+      min.min(reach);
+      max.max(reach);
+    }
+    if (![...min.toArray(), ...max.toArray()].every(Number.isFinite)) return projectShapeExtent(shape, xAxis, yAxis, zAxis, origin);
+    known = { shape, key, min, max };
+    measuredReaches.push(known);
+    if (measuredReaches.length > MAX_MEASURED_REACHES) measuredReaches.shift();
+  }
+  const from = center.sub(origin);
+  const middle = new THREE.Vector3(from.dot(xAxis), from.dot(yAxis), from.dot(zAxis));
+  return { min: known.min.clone().add(middle), max: known.max.clone().add(middle) };
+}
+
+/** measuredShapeExtent of several bodies, which measure as one. */
+export function measuredShapesExtent(shapes: readonly WorkplaneShape[], xAxis: THREE.Vector3, yAxis: THREE.Vector3, zAxis: THREE.Vector3, origin: THREE.Vector3): { min: THREE.Vector3; max: THREE.Vector3 } {
+  const min = new THREE.Vector3(Infinity, Infinity, Infinity);
+  const max = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
+  shapes.forEach((shape) => {
+    const extent = measuredShapeExtent(shape, xAxis, yAxis, zAxis, origin);
     min.min(extent.min);
     max.max(extent.max);
   });
