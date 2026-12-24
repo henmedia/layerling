@@ -513,4 +513,4 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 - {{ui:prop.eggNeck}}는 아래 반쪽이 위 반쪽에 들어가는 깊이이며, 목이 길수록 더 잘 잡아 줍니다. {{ui:prop.bearingClearance}}은 둘 사이의 한쪽 간격입니다. 너무 빡빡하면 늘리고 너무 헐거우면 줄이세요. 새 달걀에서는 (출력 장에서 설명하는) 끼워맞춤 테스트로 프린터의 유격을 측정한 적이 있으면 그 값에서 시작하고, 그렇지 않으면 0.2 mm로 시작합니다.
 - {{ui:eggParts.crack}}: 홈이 달걀 둘레를 지그재그로 돕니다. {{ui:prop.eggCrackWidth}}와 {{ui:prop.eggCrackDepth}}로 정합니다. {{ui:eggParts.broken}}: 들쭉날쭉한 가장자리가 서로 맞물리는 속 빈 껍데기 두 개이며, 둘을 잡아 주는 이음은 없습니다. 두 경우 모두 {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}}, {{ui:prop.eggCrackAt}}로 금의 모양을 정합니다.
 
-반쪽과 껍데기는 바로 출력할 수 있게 나란히 놓이며, {{ui:inspector.separateParts}}로 두 개의 객체가 됩니다. 이미 속이 비어 있고, 두께는 {{ui:prop.bentTubeWall}}로 정합니다. 어떤 형태든 달걀은 정밀 바디이며, STEP 내보내기에서도 그대로 저장됩니다. 한 조각 달걀은 {{ui:editor.tool.hollow}}로 속을 비웁니다. 금이 있는 달걀은 이때 삼각형 메시가 됩니다.
+반쪽과 껍데기는 바로 출력할 수 있게 나란히 놓이며, {{ui:inspector.separateParts}}로 두 개의 객체가 됩니다. 이미 속이 비어 있고, 두께는 {{ui:prop.bentTubeWall}}로 정합니다. 어떤 형태든 달걀은 정밀 바디이며, STEP 내보내기에서도 그대로 저장됩니다. 한 조각 달걀은 {{ui:editor.tool.hollow}}로 속을 비웁니다. 금이 있는 달걀은 벽이 {{ui:shell.direction.inward}} 두꺼워지면 삼각형 메시가 됩니다.
