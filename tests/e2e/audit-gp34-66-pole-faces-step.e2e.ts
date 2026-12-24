@@ -55,8 +55,10 @@ describe("round faces with poles in a STEP file (audit gp34-66)", () => {
   });
 
   // A ball cut or filleted with the edge tool keeps its exact body in the design (cadBrep), and that goes into the file.
-  it.each([[30, 10], [20, 30], [50, 2.5]])("edited ball of half axes %s and %s with a hole beside its middle", { timeout: 240000 }, async (rx, rz) => {
-    const body = cad.cut(turnedBall(rx, rz), cad.translate(cad.makeCylinder(3, 200), 10, 5, -100));
+  it.each([[30, 30, 10], [30, 20, 10], [20, 20, 30], [50, 50, 2.5]])("edited ball of half axes %s, %s and %s with a hole beside its middle", { timeout: 240000 }, async (rx, ry, rz) => {
+    const round = turnedBall(rx, rz);
+    // Stretched one way it is no longer turned: the kernel makes a B-spline of it.
+    const body = cad.cut(rx === ry ? round : cad.generalTransform(round, [1, 0, 0, 0, 0, ry / rx, 0, 0, 0, 0, 1, 0]), cad.translate(cad.makeCylinder(3, 200), 10, 5, -100));
     const box = cad.getBoundingBox(body);
     const [width, height, depth] = [box.xmax - box.xmin, box.ymax - box.ymin, box.zmax - box.zmin];
     const mesh = cad.tessellate(body, { linearDeflection: 0.05, angularDeflection: 0.2 });

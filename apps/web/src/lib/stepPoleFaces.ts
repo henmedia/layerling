@@ -12,12 +12,14 @@ const IDENTITY = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0];
 /** How far the volume may be off after reading back: both meshes are a little inside the round body. */
 const VOLUME_SHARE = 0.003;
 
-/** The poles of every freely shaped face that has any: edges of no length. Spheres and cones come back whole. */
+/** The faces that can have a pole and break there. Spheres and cones come back whole. */
+const isFreelyShaped = (kernel: OcctKernel, face: ShapeHandle) => ["revolution", "bspline"].includes(kernel.surfaceType(face));
+
+/** The poles of every freely shaped face that has any: edges of no length. */
 function facePoles(kernel: OcctKernel, shape: ShapeHandle): Vec3[][] {
   const found: Vec3[][] = [];
   for (const face of kernel.getSubShapes(shape, "face")) {
-    const surface = kernel.surfaceType(face);
-    if (surface !== "revolution" && surface !== "bspline") continue;
+    if (!isFreelyShaped(kernel, face)) continue;
     // An edge without a curve in space is reported as "other": it stands on one point.
     const poles = kernel.getSubShapes(face, "edge")
       .filter((edge) => kernel.curveType(edge) === "other")
@@ -102,6 +104,11 @@ function withWholePoleFaces(kernel: OcctKernel, shape: ShapeHandle): ShapeHandle
 
 /** The repaired body as BREP text, or null where `shape` goes into the file as it is. Leaves nothing in the kernel. */
 export function repairedPoleFacesBrep(kernel: OcctKernel, shape: ShapeHandle): string | null {
+  // Most bodies have none, and nothing else is done with them.
+  const faces = kernel.getSubShapes(shape, "face");
+  const free = faces.some((face) => isFreelyShaped(kernel, face));
+  for (const face of faces) kernel.release(face);
+  if (!free) return null;
   const mark = kernel.checkpoint();
   try {
     const body = withWholePoleFaces(kernel, shape);
