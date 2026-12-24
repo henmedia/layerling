@@ -6063,7 +6063,7 @@ function getShapePropertiesWithAppLimits(
     );
     if (plan.gussets > 0) {
       properties.push(
-        { id: "screwBossReach", label: t("prop.screwBossReach"), value: width, min: outer + 1, max: 300, step: 0.5, onChange: (value) => onUpdate({ width: value, depth: value }) },
+        { id: "screwBossReach", label: t("prop.screwBossReach"), measures: ["width"], value: width, min: outer + 1, max: 300, step: 0.5, onChange: (value) => onUpdate({ width: value, depth: value }) },
         { id: "screwBossGussetHeight", label: t("prop.screwBossGussetHeight"), value: plan.gussetHeight, min: 0.5, max: Math.max(0.5, shape.height - 0.4), step: 0.1, onChange: (value) => onUpdate({ screwBossGussetHeight: value }) },
         { id: "screwBossGussetThickness", label: t("prop.screwBossGussetThickness"), value: plan.gussetHalf * 2, min: 0.4, max: Math.max(0.4, outer * 0.45), step: 0.1, onChange: (value) => onUpdate({ screwBossGussetThickness: value }) },
       );
