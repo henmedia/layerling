@@ -125,6 +125,7 @@ Umetna inteligenca dela z istimi funkcijami kot ti, teče po isti poti kot tvoje
 | `layerling_boolean_cut` | reže telesa z luknjami |
 | `layerling_intersect_objects` | obdrži samo to, kar imajo objekti skupnega (presek) |
 | `layerling_hull_objects` | ovije objekte v eno izbočeno telo, kot bi jih skrčili v folijo (ovojnica) |
+| `layerling_blend_objects` | poskrbi, da predmeti mehko prehajajo drug v drugega, z zaobljenim polnilom (Zlij) |
 | `layerling_make_adapter` | ustvari adapter med dvema telesoma: novo telo od konca enega do konca drugega, polno ali s prehodom (Adapter) |
 | `layerling_cookie_cutter` | iz predmetov naredi modelček za piškote: steno z rezilnim robom in rob okoli zrcaljenega obrisa (Modelček) |
 | `layerling_flexi_joints` | razreže plosko telo na člene z zgibi, natisnjenimi na mestu, ki se gibljejo vstran ali zlagajo gor in dol (Flexi zgibi) |

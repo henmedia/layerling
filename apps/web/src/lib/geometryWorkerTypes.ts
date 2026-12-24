@@ -3,7 +3,7 @@ import type { PreparedImportedMeshDisplay } from "@/lib/importedMeshDisplay";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /** What the page asks the geometry worker (workers/geometry.worker.ts) to work out. */
-export type GeometryTask = "group" | "split" | "splitConnectors" | "stl" | "obj" | "step" | "stepExport" | "meshExport" | "estimate" | "simplify" | "simplifyForget" | "meshOffset" | "meshHollow" | "sectionShell" | "openWall" | "face" | "flexi" | "adapter" | "lid" | "lidTop" | "lidRooms" | "boltSplit" | "colorSplit" | "heightBands" | "mold" | "moldCheck" | "moldCheckForget" | "clearance" | "printCheck" | "layerCheck" | "overhangFigures" | "warm";
+export type GeometryTask = "group" | "split" | "splitConnectors" | "stl" | "obj" | "step" | "stepExport" | "meshExport" | "estimate" | "simplify" | "simplifyForget" | "meshOffset" | "meshHollow" | "sectionShell" | "openWall" | "face" | "flexi" | "adapter" | "blend" | "lid" | "lidTop" | "lidRooms" | "boltSplit" | "colorSplit" | "heightBands" | "mold" | "moldCheck" | "moldCheckForget" | "clearance" | "printCheck" | "layerCheck" | "overhangFigures" | "warm";
 
 export interface GeometryWorkerRequest {
   requestId: number;
@@ -35,7 +35,7 @@ type ImportedMesh = NonNullable<WorkplaneShape["importedMesh"]>;
 /** The meshes a task's result brings into the view: the new group, the two halves of a split and its dowels, the links of a flexi body, a lid (and the posts for its magnets), an import. */
 export function resultMeshes(task: GeometryTask, result: unknown): Array<ImportedMesh | undefined> {
   if (!result || typeof result !== "object") return [];
-  if (task === "group") return [(result as { group?: WorkplaneShape | null }).group?.importedMesh];
+  if (task === "group" || task === "blend") return [(result as { group?: WorkplaneShape | null }).group?.importedMesh];
   if (task === "split") return ((result as { parts?: WorkplaneShape[] | null }).parts ?? []).map((part) => part.importedMesh);
   if (task === "flexi") return ((result as { links?: WorkplaneShape[] | null }).links ?? []).map((link) => link.importedMesh);
   if (task === "adapter") return [(result as { adapter?: WorkplaneShape | null }).adapter?.importedMesh];

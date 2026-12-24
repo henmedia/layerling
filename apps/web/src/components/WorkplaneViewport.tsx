@@ -138,7 +138,7 @@ import { cornerRadiusDragPatch, endRadiusDragPatch } from "@/lib/roundedBoxGeome
 import { narrowCrossWidth, narrowEndWidth, normalizeSlopeSide, SLOPE_MIN_END, slopeAlongWidth, slopeEndHeight } from "@/lib/slopeAlong";
 import { TransformOverlay, captureLostMidDrag, pointerOwnsDrag, useHeldPointers, continuousSnappedWheelRotation, rotationNeedleAngle, getElevationMeasureKey, measureKeyForHandle, ROTATION_WHEEL_SHIFT_SNAP_DEGREES, ROTATION_WHEEL_SNAP_DEGREES, snappedRotationDelta, snappedWheelRotation, type DimensionMark, type EditingCorner, type EditingDimension, type EditingRotation, type PinnedRotationWheelView, type RotationAxis, type RotationPlaneView, type RotationReadout, type TransformHandleKind, type TransformOverlayState } from "@/components/workplane/TransformOverlay";
 import { type AlignAxes, type FrameCuboid } from "@/lib/alignFrame";
-import type { AlignAxis, AlignHandleStatus, AlignSpread, AlignTarget, GridSize, MeasurementAccuracy, ShapeAsset, WorkplaneNote, WorkplaneNoteAnchor, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
+import type { AlignAxis, AlignHandleStatus, AlignSpread, AlignTarget, BlendDetail, GridSize, MeasurementAccuracy, ShapeAsset, WorkplaneNote, WorkplaneNoteAnchor, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { guideLines, referencePoints } from "@/lib/workplaneNotes";
 import { guideLineAxisTargets, guideLineIntersections, noteToGuideLine, type GuideLineSegment } from "@/lib/guideLines";
 import { pivotHeightRange, pivotPlateReach } from "@/lib/zoomPivot";
@@ -347,6 +347,8 @@ type WorkplaneViewportProps = {
   onCentreTextOnCircle?: () => void;
   /** A hull built again with its parts' holes kept open or filled (Discussion #1440). */
   onHullKeepHolesChange?: (id: string, keepHoles: boolean) => void;
+  /** A blend built again over another width or more or less finely (Discussion #2166). */
+  onBlendChange?: (id: string, options: { radius?: number; detail?: BlendDetail }) => void;
   onGroupHoleDiameters?: (id: string, change: GroupHoleChange) => void;
   canSeparateParts?: boolean;
   onSeparateParts?: () => void;
@@ -2599,6 +2601,7 @@ export function WorkplaneViewport({
   boxActions,
   onCentreTextOnCircle,
   onHullKeepHolesChange,
+  onBlendChange,
   onGroupHoleDiameters,
   canSeparateParts = false,
   onSeparateParts,
@@ -13956,6 +13959,7 @@ export function WorkplaneViewport({
           onOpenGroup={selectedShape.groupedShapes?.length && onOpenGroup ? () => onOpenGroup(selectedShape.id) : undefined}
           boxActions={boxActions}
           onCentreTextOnCircle={onCentreTextOnCircle}
+          onBlendChange={selectedShape.groupOperation === "blend" && onBlendChange ? (options) => onBlendChange(selectedShape.id, options) : undefined}
           onHullKeepHolesChange={selectedShape.groupOperation === "hull" && onHullKeepHolesChange ? (keepHoles) => onHullKeepHolesChange(selectedShape.id, keepHoles) : undefined}
           onGroupHoleDiameters={selectedShape.groupedShapes?.length && onGroupHoleDiameters ? (change) => onGroupHoleDiameters(selectedShape.id, change) : undefined}
           canSeparateParts={canSeparateParts}

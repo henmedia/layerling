@@ -20,7 +20,7 @@ const isShownSolid = (shape: WorkplaneShape) => !shape.hole && !shape.hidden && 
 function solidSeenThrough(shape: WorkplaneShape): boolean {
   if (shape.transparent) return true;
   // One mesh of its own (a cut, a hull, a loft) or one merged body told to be opaque says itself what it is.
-  if (!shape.groupedShapes?.length || shape.importedMesh || shape.groupOperation === "hull" || shape.groupOperation === "loft") return false;
+  if (!shape.groupedShapes?.length || shape.importedMesh || shape.groupOperation === "hull" || shape.groupOperation === "blend" || shape.groupOperation === "loft") return false;
   if (shape.transparent === false && groupDisplayMergeable(shape)) return false;
   return allSeenThrough(shape.groupedShapes.filter(isShownSolid));
 }

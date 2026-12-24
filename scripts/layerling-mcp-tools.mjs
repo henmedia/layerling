@@ -1535,6 +1535,20 @@ export const tools = [
     },
   },
   {
+    name: "layerling_blend_objects",
+    description: "Let the given objects flow smoothly into each other, like the editor's Blend button (a smooth union): a head with a nose, a knob on a lid, a branch on a trunk. Pass two solids or more; faces closer together than radius are joined by a rounded fill, and everything else keeps its flat faces and sharp edges. Objects further apart than that stay apart. With solids among them, the holes among them are cut out afterwards; holes only make a hole. The result replaces them and opens like a group, so the parts stay editable; the blend itself is a mesh, without exact faces for a fillet or STEP. Pass the id of one blend with radius or detail to build that blend again; the summary of a blend says blendRadius and blendDetail. Takes one to five seconds.",
+    inputSchema: {
+      ...editorTargetSchema,
+      required: ["ids"],
+      properties: {
+        ...editorTargetSchema.properties,
+        ids: { type: "array", items: { type: "string" } },
+        radius: { type: "number", description: "How close faces have to be, in mm, to flow into each other: 0.5 to 100. Default a quarter of the smallest object." },
+        detail: { type: "string", enum: ["coarse", "medium", "fine"], description: "How finely the fill is worked out; fine takes the longest. Default medium." },
+      },
+    },
+  },
+  {
     name: "layerling_cookie_cutter",
     description: "Make a cookie cutter from the given objects, like the editor's Cookie cutter button: a wall and a flat rim round the outline, as two sketch bodies in one bundle that replaces the objects. One extruded sketch body gives its own outline; anything else (shapes built in layerling, an imported mesh, several parts) gives what it stands on, the outlines the workplane cuts through it - holes inside get walls of their own (see inner). The wall and the rim are lines outside the outline in the sketch fill modes, so change them under Properties afterwards. The wall's top runs in to a cutting edge, and the outline is mirrored left to right, because the cutter is printed on its rim and turned over to cut: a text or logo comes out the right way round. All sizes in mm: wall (thickness, default 1.2), height (default 15), rim (how far the rim reaches beyond the wall, default 4), rimHeight (default 2), edge (the cutting edge's width on top of the wall, default 0.4, 0 for a flat top; if the outline has steps too short for it, the wall gets a flat top and the answer has a note); mirror (default true; false for an outline that should stay as drawn); inner (default true: holes in the outline, the inside of an e or an a, get walls of their own, a sketch body \"Inner walls\" of its own, held to the outer wall by bridges at the rim; false leaves them open as before), imprint (how much lower the inner walls are than the outer one, default 0 so they cut through; with dough 5 mm thick, imprint 3 on a 15 mm cutter presses the inside 2 mm deep instead of cutting it out; inner walls lower than the outer one have a flat top), innerEdge (default false; true gives lower inner walls the cutting edge too - inner walls that cut through always have it), bridgeCount (bridges per inner wall, spread round it, default 2, 1 to 8), bridge (the bridges' width, default 4) and bridgeHeight (default 3). A text lying flat gives its letters' own curves; images are not traced. Each bridge sits with its whole width on the walls, in the middle of a side that runs along the outline round it, never across another piece; several are spread round the piece. plate (mm, default 0): a plate that thick fills the whole outline on the side the hand presses instead of the bridges - steadier, better on the print bed, but the dough cannot be pushed out from behind. fillet (mm, default 1, 0 for none): 45 degree fillets in fine steps where the walls stand on the rim, the bridges or the plate, so thin parts such as the dot of an i do not break off; they are one mesh body, Fillets, in the bundle.",
     inputSchema: {

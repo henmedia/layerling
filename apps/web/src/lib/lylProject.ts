@@ -1,3 +1,4 @@
+import { BLEND_DETAILS } from "@/lib/blendLimits";
 import { normalizeTagCable } from "@/lib/tagCable";
 import { CAGED_LADDER_KEYS } from "@/lib/cagedLadder";
 import { ENTRY_STAIRS_KEYS, ENTRY_STAIRS_RAILINGS, ENTRY_STAIRS_STYLES } from "@/lib/entryStairs";
@@ -1325,7 +1326,7 @@ function nodeGroupOperation(node: LylShapeNodeV1, nodeById: Map<string, LylShape
   if (node.definition.groupOperation === "intersection") return "boolean-intersection";
   if (node.definition.groupOperation === "bundle") return "group";
   // A hull keeps its parts as a group does; the operation itself travels in the definition (#863).
-  if (node.definition.groupOperation === "hull" || node.definition.groupOperation === "loft") return "group";
+  if (node.definition.groupOperation === "hull" || node.definition.groupOperation === "blend" || node.definition.groupOperation === "loft") return "group";
   const children = (node.groupedShapeNodeIds ?? []).map((id) => nodeById.get(id)).filter(Boolean) as LylShapeNodeV1[];
   const hasHole = children.some((child) => child.definition.hole === true);
   const hasSolid = children.some((child) => child.definition.hole !== true);
@@ -2146,6 +2147,9 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   for (const field of ["breakawayBase", "stencilBridge", "hullKeepHoles", "multicolor", "shapeLocked"] as const) {
     if (definition[field] !== undefined && typeof definition[field] !== "boolean") throw new Error(`${label}.${field} must be true or false`);
   }
+  // A blend's width and fineness (lib/blendShapes.ts).
+  if (definition.blendRadius !== undefined && !(typeof definition.blendRadius === "number" && Number.isFinite(definition.blendRadius) && definition.blendRadius > 0)) throw new Error(`${label}.blendRadius must be a positive number`);
+  if (definition.blendDetail !== undefined && !(BLEND_DETAILS as readonly unknown[]).includes(definition.blendDetail)) throw new Error(`${label}.blendDetail must be one of ${BLEND_DETAILS.join(", ")}`);
   // The folder of the object list it lies in (lib/listFolders).
   if (definition.listFolder !== undefined && typeof definition.listFolder !== "string") throw new Error(`${label}.listFolder must be a name`);
   if (definition.supportRibFor !== undefined && typeof definition.supportRibFor !== "string") throw new Error(`${label}.supportRibFor must be an id`);

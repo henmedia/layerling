@@ -125,6 +125,7 @@ AI는 사용자가 에디터에서 조작하는 것과 동일한 경로와 기�
 | `layerling_boolean_cut` | 구멍 개체로 솔리드 개체를 잘라냅니다 |
 | `layerling_intersect_objects` | 개체들이 서로 겹치는 부분만 남깁니다(교집합) |
 | `layerling_hull_objects` | 개체들을 수축 포장한 것처럼 하나의 볼록한 바디로 감쌉니다(볼록 껍질) |
+| `layerling_blend_objects` | 개체들을 둥근 채움으로 부드럽게 이어 줍니다(블렌드) |
 | `layerling_make_adapter` | 두 바디 사이에 어댑터를 만듭니다: 한쪽 끝에서 다른 쪽 끝까지의 새 바디, 속이 찬 것 또는 통로가 있는 것(어댑터) |
 | `layerling_cookie_cutter` | 개체 모양으로 쿠키 커터를 만듭니다. 반전된 윤곽선을 따라 절단 날이 있는 벽과 테두리를 생성합니다(쿠키 커터) |
 | `layerling_flexi_joints` | 납작한 바디를 좌우로 흔들리거나 위아래로 접히는 일체형 출력 관절이 달린 여러 마디로 분할합니다(플렉시 관절) |

@@ -125,6 +125,7 @@ L’IA usa le stesse funzioni che hai a disposizione, attraverso lo stesso perco
 | `layerling_boolean_cut` | Sottrae i fori dai solidi. |
 | `layerling_intersect_objects` | Conserva solo la parte comune agli oggetti (intersezione). |
 | `layerling_hull_objects` | Avvolge gli oggetti in un unico corpo convesso, come con la pellicola termoretraibile (involucro). |
+| `layerling_blend_objects` | fa scorrere dolcemente gli oggetti l’uno nell’altro, con un riempimento arrotondato (Fondi) |
 | `layerling_make_adapter` | crea un adattatore tra due corpi: un nuovo corpo dall’estremità dell’uno all’estremità dell’altro, pieno o con un passaggio (Adattatore) |
 | `layerling_cookie_cutter` | crea uno stampino per biscotti dagli oggetti: una parete con tagliente e un bordo attorno al contorno specchiato (Stampino per biscotti) |
 | `layerling_flexi_joints` | taglia un corpo piatto in maglie con giunti stampati in posizione che oscillano di lato o si piegano su e giù (Giunti flexi) |

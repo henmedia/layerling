@@ -251,6 +251,8 @@ function shapeSummary(shape: WorkplaneShape, left: { parts: number }): Layerling
     ...(offersGroupResize(shape) ? { groupResize: shape.groupResize ?? "stretch" } : {}),
     // A hull: whether its parts' own holes stay open (Discussion #1440).
     ...(shape.groupOperation === "hull" ? { keepHoles: Boolean(shape.hullKeepHoles) } : {}),
+    // A blend: how its parts flow into each other (Discussion #2166).
+    ...(shape.groupOperation === "blend" ? { blendRadius: shape.blendRadius, blendDetail: shape.blendDetail ?? "medium" } : {}),
     importedTriangles: shape.importedMesh?.triangleCount ?? 0,
     cadDisplayEdgeCount: shape.cadDisplayEdges?.length ?? null,
     sketchPointCount: shape.sketchProfile?.points.length ?? 0,

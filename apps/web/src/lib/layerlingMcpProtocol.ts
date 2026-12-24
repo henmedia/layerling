@@ -2,7 +2,7 @@ import { MAGNET_POCKET_SHAPES } from "@/lib/magnetPocket";
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { colorWithoutName } from "@/lib/cssColorNames";
 import type { PlacementWorkplane } from "@/lib/placementWorkplane";
-import type { GridSize, GroupResizeMode, ShapeKind, TagBack, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
+import type { BlendDetail, GridSize, GroupResizeMode, ShapeKind, TagBack, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 export type {
   LayerlingMcpSketchCircleInput,
   LayerlingMcpSketchPointInput,
@@ -69,6 +69,9 @@ export type LayerlingMcpShapeSummary = {
   groupResize?: GroupResizeMode;
   /** A hull: whether the holes and hollows of its parts stay open (Discussion #1440). */
   keepHoles?: boolean;
+  /** A blend: over how many mm its parts flow into each other, and how finely (Discussion #2166). */
+  blendRadius?: number;
+  blendDetail?: BlendDetail;
   importedTriangles: number;
   cadDisplayEdgeCount: number | null;
   sketchPointCount: number;
@@ -198,6 +201,7 @@ export type LayerlingMcpCommandName =
   | "ungroup_objects"
   | "intersect_objects"
   | "hull_objects"
+  | "blend_objects"
   | "cookie_cutter"
   | "make_adapter"
   | "flexi_joints"

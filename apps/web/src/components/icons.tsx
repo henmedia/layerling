@@ -104,6 +104,17 @@ export function ToolbarHullIcon(props: IconProps) {
   );
 }
 
+// Blend (Discussion #2166): the same two parts, with a waist that runs smoothly from one into the other.
+export function ToolbarBlendIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 48 48" aria-hidden="true" className="toolbar-vector-art-icon" {...props}>
+      <path d="M12.6 18.2C17 17.6 18.6 19.4 21.4 16.6A12.5 12.5 0 1 1 22.4 31.4C19.6 29.2 17.6 32.2 13.4 31.9A6.9 6.9 0 0 1 12.6 18.2Z" fill="currentColor" opacity="0.22" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round" />
+      <circle cx="13.5" cy="25" r="5" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="3 2.5" />
+      <circle cx="32" cy="24" r="10.5" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="3 2.5" />
+    </svg>
+  );
+}
+
 // Loft between two sketches: a small outline above a large one, joined by the walls between them.
 export function ToolbarLoftSketchesIcon(props: IconProps) {
   return (

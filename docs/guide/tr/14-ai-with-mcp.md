@@ -125,6 +125,7 @@ Yapay zekâ, düzenleyicideki kendi kullanımınızla aynı yol üzerinden sizin
 | `layerling_boolean_cut` | katıları deliklerle keser |
 | `layerling_intersect_objects` | yalnızca nesnelerin ortak olan kısımlarını korur (Kesişim) |
 | `layerling_hull_objects` | nesneleri sanki vakumlu ambalajla sarılmış gibi tek bir dışbükey gövde içinde sarar (Dış zarf) |
+| `layerling_blend_objects` | nesnelerin yuvarlatılmış bir dolguyla yumuşakça birbirine geçmesini sağlar (Kaynaştır) |
 | `layerling_make_adapter` | iki gövde arasında adaptör oluşturur: birinin ucundan diğerinin ucuna yeni bir gövde, dolu ya da geçişli (Adaptör) |
 | `layerling_cookie_cutter` | nesnelerden bir kurabiye kalıbı yapar: kesici kenarlı bir duvar ve aynalanmış dış hat etrafında bir kenarlık (Kurabiye kalıbı) |
 | `layerling_flexi_joints` | düz bir gövdeyi yanlara doğru sallanan veya yukarı aşağı katlanan, yerinde basılan eklemlere sahip parçalara böler (Esnek eklemler) |

@@ -125,6 +125,7 @@ L'IA fonctionne avec les mêmes fonctions que vous, via le même chemin que votr
 | `layerling_boolean_cut` | coupe les solides avec des trous |
 | `layerling_intersect_objects` | ne garde que ce que les objets ont en commun (Intersection) |
 | `layerling_hull_objects` | enveloppe les objets dans un seul corps convexe, comme sous film rétractable (Enveloppe) |
+| `layerling_blend_objects` | fait passer les objets en douceur de l’un à l’autre, avec un remplissage arrondi (Fondre) |
 | `layerling_make_adapter` | crée un adaptateur entre deux corps : un nouveau corps de l’extrémité de l’un à l’extrémité de l’autre, plein ou avec un passage (Adaptateur) |
 | `layerling_cookie_cutter` | crée un emporte-pièce à partir des objets : une paroi avec un tranchant et un rebord autour du contour inversé (Emporte-pièce) |
 | `layerling_flexi_joints` | découpe un corps plat en maillons avec des articulations imprimées en place qui pivotent sur les côtés ou se plient de haut en bas (Articulations flexi) |

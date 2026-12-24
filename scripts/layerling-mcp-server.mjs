@@ -217,6 +217,8 @@ async function callTool(name, args) {
       return bridgeCommand("group_objects", args, 30000);
     case "layerling_intersect_objects":
       return bridgeCommand("intersect_objects", args, 30000);
+    case "layerling_blend_objects":
+      return bridgeCommand("blend_objects", args, 120000);
     case "layerling_hull_objects":
       return bridgeCommand("hull_objects", args, 30000);
     case "layerling_cookie_cutter":

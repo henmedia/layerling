@@ -14,7 +14,7 @@ import { checkPrint, type PrintCheckOptions } from "@/lib/printCheck";
 import { overhangFigures } from "@/lib/overhangFigures";
 import { checkLayers, type LayerCheckOptions } from "@/lib/layerCheck";
 import { splitShapesByColors } from "@/lib/colorSplitShapes";
-import { buildGroupedShapeFromSelection, exportSolidVolume, faceReadPositions, previewSplitConnectors, splitShapeIfCrossed, splitShapeIntoHeightBands } from "@/lib/editorBooleans";
+import { buildBlendShapeFromSelection, buildGroupedShapeFromSelection, type BlendBuildOptions, exportSolidVolume, faceReadPositions, previewSplitConnectors, splitShapeIfCrossed, splitShapeIntoHeightBands } from "@/lib/editorBooleans";
 import { getManifoldRuntime, setManifoldAssetBase } from "@/lib/editorMeshCore";
 import { packValue, packedTransfer, unpackValue, viewTransfer } from "@/lib/geometryTransfer";
 import { resultMeshes, type GeometryWorkerRequest, type GeometryWorkerResponse } from "@/lib/geometryWorkerTypes";
@@ -89,6 +89,9 @@ async function handleRequest(event: MessageEvent<GeometryWorkerRequest>) {
     } else if (request.task === "sectionShell") {
       const { shape, thickness, open, edges, floor } = args as { shape: WorkplaneShape; thickness: number; open: ShellSide[]; edges: ShellEdges; floor: number | null };
       result = await sectionShellPositions(shape, thickness, open, edges, floor);
+    } else if (request.task === "blend") {
+      const { selected, triangleLimit, options } = args as { selected: WorkplaneShape[]; triangleLimit: number; options: BlendBuildOptions };
+      result = await buildBlendShapeFromSelection(selected, triangleLimit, options);
     } else if (request.task === "adapter") {
       const { targets, options } = args as { targets: WorkplaneShape[]; options: AdapterOptions };
       result = await adapterForShapes(targets, options);

@@ -125,6 +125,7 @@ AI pracuje tymi samymi funkcjami co Ty, tą samą drogą co Twoja praca w edytor
 | `layerling_boolean_cut` | wycina otworami materiał z brył |
 | `layerling_intersect_objects` | zostawia tylko to, co obiekty mają wspólnego (część wspólna) |
 | `layerling_hull_objects` | owija obiekty jedną wypukłą bryłą, jak folią termokurczliwą (otoczka) |
+| `layerling_blend_objects` | sprawia, że obiekty łagodnie przechodzą jeden w drugi, z zaokrąglonym wypełnieniem (Stapianie) |
 | `layerling_make_adapter` | tworzy adapter między dwiema bryłami: nową bryłę od końca jednej do końca drugiej, pełną albo z przelotem (Adapter) |
 | `layerling_cookie_cutter` | robi z obiektów foremkę do ciastek: ściankę z ostrzem i kołnierz wokół odbitego konturu (Foremka do ciastek) |
 | `layerling_flexi_joints` | tnie płaską bryłę na ogniwa z przegubami drukowanymi w miejscu, które wychylają się na boki lub składają w górę i w dół (Przeguby flexi) |

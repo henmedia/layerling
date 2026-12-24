@@ -439,12 +439,13 @@ import { COLOR_SPLIT_DEPTH_MAX } from "@/lib/colorSplit";
 import { DEFAULT_SHELL_OPEN_WALL, SHELL_OPEN_WALL_MAX_CELLS, normalizeShellOpenWall, type ShellOpenWall } from "@/lib/shellOpenWall";
 import { HOLLOW_GRID_PLAIN_ONLY, notOnGrid } from "@/lib/hollowGridLimits";
 import { exactBehindMesh, hollowedAsMesh, kernelGaveUpHollowing, meshHollowRoute, offersMeshHollow, type MeshHollowHow } from "@/lib/meshHollow";
+import { BLEND_DETAILS, BLEND_RADIUS } from "@/lib/blendLimits";
 import { MESH_OFFSET_MAX_TRIANGLES, offersMeshFallback, offersMeshOffset } from "@/lib/meshOffset";
-import { adapterForShapesOffThread, buildGroupedShapeOffThread, exportSolidVolumeOffThread, callOffFaceRead, faceReadInWorker, createFaceReadKeeper, faceReadPositionsOffThread, simplifyTrianglePositionsOffThread, splitShapesByPlaneOffThread, previewSplitConnectorsOffThread, previewStretchOffThread, articulateShapesOffThread, lidForShapesOffThread, lidPreviewOffThread, meshExportFileOffThread, lidTopOffThread, lidRoomsOffThread, checkClearanceOffThread, checkPrintOffThread, moldForShapesOffThread, analyseMoldOffThread, forgetMoldMasterOffThread, checkLayersOffThread, subscribeGeometryBusy, warmGeometryWorker } from "@/lib/geometryWorker";
+import { adapterForShapesOffThread, buildBlendShapeOffThread, buildGroupedShapeOffThread, exportSolidVolumeOffThread, callOffFaceRead, faceReadInWorker, createFaceReadKeeper, faceReadPositionsOffThread, simplifyTrianglePositionsOffThread, splitShapesByPlaneOffThread, previewSplitConnectorsOffThread, previewStretchOffThread, articulateShapesOffThread, lidForShapesOffThread, lidPreviewOffThread, meshExportFileOffThread, lidTopOffThread, lidRoomsOffThread, checkClearanceOffThread, checkPrintOffThread, moldForShapesOffThread, analyseMoldOffThread, forgetMoldMasterOffThread, checkLayersOffThread, subscribeGeometryBusy, warmGeometryWorker } from "@/lib/geometryWorker";
 import { buildSketchLoftFromSelection, canSketchLoft } from "@/lib/sketchLoft";
 import { alignBounds, sizeAlignmentState, sizedShapesForSelection } from "@/lib/alignSize";
 import { ALIGN_PLATE_ID, alignPlateShape, distributedShapesForSelection, distributionState, type DistributeProblem, type DistributeResult } from "@/lib/alignDistribute";
-import { clearMergedPlainGroupContentCache, cutterReachesBody, expandBundles, exportBundleScopeOf, cloneAsGroupChild, closedMeshSolid, shapeToManifoldSolid, splitShapesIntoPieces, splitShapesIntoGrid, withLooseDowelsClear, splitFitPlaneGroups, splitFitNotice, splitFitPiecesOverBed, splitFitRefusal, withSplitConnectorRooms, mergeSplitConnectorPreviews, withClosedHolesNote, withConnectorsNote, stretchNotice, stretchLengthLabel, type RebuildStretchedGroup, MAX_STRETCH_LENGTH, DEFAULT_STRETCH_LENGTH, exportBodiesWithLooseHoles, formatSectionOffset, SECTION_SEEN_FROM_KEYS, visibleExportShapes, colorSeparatedExportMeshes, exportColorOrder, disposeManifold, canIntersectShapes, buildIntersectionShapeFromSelection, canHullShapes, buildHullShapeFromSelection, groupedShape, rebuiltGroupFinish, quaternionForShape, rotationFromQuaternion, cleanShapePatch, restoreGroupedChildren, restoreGroupedChildrenForEdges, groupOpensAsDrawn, openEdgesAddedByEdgeTreatment, resolvedExportColor, unionOverlappingExportMeshes } from "@/lib/editorBooleans";
+import { clearMergedPlainGroupContentCache, cutterReachesBody, expandBundles, exportBundleScopeOf, cloneAsGroupChild, closedMeshSolid, shapeToManifoldSolid, splitShapesIntoPieces, splitShapesIntoGrid, withLooseDowelsClear, splitFitPlaneGroups, splitFitNotice, splitFitPiecesOverBed, splitFitRefusal, withSplitConnectorRooms, mergeSplitConnectorPreviews, withClosedHolesNote, withConnectorsNote, stretchNotice, stretchLengthLabel, type RebuildStretchedGroup, MAX_STRETCH_LENGTH, DEFAULT_STRETCH_LENGTH, exportBodiesWithLooseHoles, formatSectionOffset, SECTION_SEEN_FROM_KEYS, visibleExportShapes, colorSeparatedExportMeshes, exportColorOrder, disposeManifold, canIntersectShapes, buildIntersectionShapeFromSelection, canBlendShapes, type BlendBuildOptions, canHullShapes, buildHullShapeFromSelection, groupedShape, rebuiltGroupFinish, quaternionForShape, rotationFromQuaternion, cleanShapePatch, restoreGroupedChildren, restoreGroupedChildrenForEdges, groupOpensAsDrawn, openEdgesAddedByEdgeTreatment, resolvedExportColor, unionOverlappingExportMeshes } from "@/lib/editorBooleans";
 import { boundsOverlap, meshBounds } from "@/lib/exportUnion";
 import { handleViewArrowKey } from "@/lib/viewArrowKeys";
 import { createKeyRepeatBatch } from "@/lib/keyRepeatBatch";
@@ -19165,6 +19166,31 @@ export function LayerlingEditor({
     commitShapes([...shapesRef.current.filter((shape) => !operandIds.has(shape.id)), hull], hull.id, tPlural(groupable.length, "status.hulledMany", "status.hulledMany"));
   }, [refuseLockedSelection, commitShapes, selectedShapes, activeRotationPivot]);
 
+  /** Blend: the selected shapes flowing smoothly into each other, kept as a group to open again (Discussion #2166). */
+  const blendShapes = useCallback(async (groupable: WorkplaneShape[], options: BlendBuildOptions = {}, pivot: PivotPoint | null = null): Promise<{ ok: true; blend: WorkplaneShape } | { ok: false; message: string }> => {
+    if (!canBlendShapes(groupable)) return { ok: false, message: t("status.blendNeedsShapes") };
+    const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
+    const sourceProjectId = projectInfoRef.current.projectId;
+    setNotice(t("status.blending"), true);
+    const result = await buildBlendShapeOffThread(groupable, workspaceSettingsRef.current.booleanTriangleLimit, options);
+    if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) {
+      return { ok: false, message: t("status.blendChanged") };
+    }
+    if (!result.group) return { ok: false, message: localizedError(result.failureNotice) };
+    const operandIds = new Set(groupable.map((shape) => shape.id));
+    const blend = withSelectionPivot(canonicalizeShape(result.group), pivot);
+    if (!commitShapes([...shapesRef.current.filter((shape) => !operandIds.has(shape.id)), blend], blend.id, t("status.blendedMany", { count: groupable.length }))) {
+      return { ok: false, message: commitRefusalRef.current ?? t("status.blendChanged") };
+    }
+    return { ok: true, blend };
+  }, [commitShapes]);
+
+  const blendSelected = useCallback(async () => {
+    if (refuseLockedSelection()) return;
+    const made = await blendShapes(selectedShapes.filter((shape) => !isNonSolidShape(shape) && !shape.hidden), {}, activeRotationPivot);
+    if (!made.ok) setNotice(made.message, true);
+  }, [activeRotationPivot, blendShapes, refuseLockedSelection, selectedShapes]);
+
   /** Loft between two sketches: two sketch or SVG bodies become one body from the outline of one to the other, kept as a group. */
   const loftSketches = useCallback(async (only?: readonly WorkplaneShape[]) => {
     const fail = (message: string) => {
@@ -19633,13 +19659,15 @@ export function LayerlingEditor({
    * It also keeps what it does with its parts when it is resized (Discussion #526).
    */
   const rebuildGroupFromParts = useCallback(async (original: WorkplaneShape, parts: WorkplaneShape[]): Promise<{ group: WorkplaneShape; mergeWarning: string } | { group: null; failure: string }> => {
-    const operation = original.groupOperation === "intersection" || original.groupOperation === "hull" || original.groupOperation === "bundle" || original.groupOperation === "loft" ? original.groupOperation : "group";
+    const operation = original.groupOperation === "intersection" || original.groupOperation === "hull" || original.groupOperation === "blend" || original.groupOperation === "bundle" || original.groupOperation === "loft" ? original.groupOperation : "group";
     let result: { group: WorkplaneShape | null; failureNotice?: string; mergeWarning?: string };
     try {
       result = operation === "intersection"
         ? await buildIntersectionShapeFromSelection(parts, workspaceSettingsRef.current.booleanTriangleLimit)
         : operation === "hull"
           ? await buildHullShapeFromSelection(parts, workspaceSettingsRef.current.booleanTriangleLimit, { keepHoles: Boolean(original.hullKeepHoles) })
+          : operation === "blend"
+          ? await buildBlendShapeOffThread(parts, workspaceSettingsRef.current.booleanTriangleLimit, { radius: original.blendRadius, detail: original.blendDetail })
           : operation === "loft"
           // A loft that is a hole gives its sketches back as holes, which make no loft: its Done was refused (GP34).
           ? await buildSketchLoftFromSelection(original.hole ? parts.map((part) => withHoleMode(part, false)) : parts)
@@ -19974,6 +20002,29 @@ export function LayerlingEditor({
       return { ok: false, message: commitRefusalRef.current ?? t("status.hullChanged") };
     }
     return { ok: true, hull: rebuilt };
+  }, [commitShapes, rebuildGroupFromParts]);
+
+  /** A blend built again over another width, or more or less finely, as one step. */
+  const setBlend = useCallback(async (blendId: string, options: BlendBuildOptions): Promise<{ ok: true; blend: WorkplaneShape } | { ok: false; message: string }> => {
+    const fail = (message: string) => {
+      setNotice(message, true);
+      return { ok: false as const, message };
+    };
+    const blend = shapesRef.current.find((shape) => shape.id === blendId);
+    if (!blend || blend.groupOperation !== "blend" || !blend.groupedShapes?.length) return fail(t("status.blendNeedsShapes"));
+    if (bodyLocked(blend)) return fail(bodyLockRefusalMessage([blend]));
+    const asked = canonicalizeShape({ ...blend, blendRadius: options.radius ?? blend.blendRadius, blendDetail: options.detail ?? blend.blendDetail });
+    const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
+    const sourceProjectId = projectInfoRef.current.projectId;
+    setNotice(t("status.blending"), true);
+    const result = await rebuildGroupFromParts(asked, restoreGroupedChildren(blend.hidden ? { ...blend, hidden: false } : blend));
+    if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) return fail(t("status.blendChanged"));
+    if (!result.group) return fail(result.failure);
+    const rebuilt = result.group;
+    if (!commitShapes(shapesRef.current.map((shape) => (shape.id === blendId ? rebuilt : shape)), blendId, t("status.blendSet", { size: statusLength(rebuilt.blendRadius ?? 0, workspaceSettingsRef.current) }))) {
+      return fail(commitRefusalRef.current ?? t("status.blendChanged"));
+    }
+    return { ok: true, blend: rebuilt };
   }, [commitShapes, rebuildGroupFromParts]);
 
   /**
@@ -25543,6 +25594,27 @@ export function LayerlingEditor({
         const hull = canonicalizeShape({ ...result.group, groupOperation: "hull" });
         commitShapes([...currentShapes().filter((shape) => !ids.has(shape.id)), hull], hull.id, tPlural(groupable.length, "status.hulledMany", "status.hulledMany"));
         return { object: committedSummary(hull) };
+      }
+
+      if (command.action === "blend_objects") {
+        const ids = new Set(mcpObjectIds(params.ids));
+        const groupable = currentShapes().filter((shape) => ids.has(shape.id));
+        if (params.radius !== undefined && !(typeof params.radius === "number" && params.radius >= BLEND_RADIUS.min && params.radius <= BLEND_RADIUS.max)) throw new Error(`radius must be a number from ${BLEND_RADIUS.min} to ${BLEND_RADIUS.max} (mm)`);
+        const detail = BLEND_DETAILS.find((name) => name === params.detail);
+        if (params.detail !== undefined && !detail) throw new Error(`detail must be one of ${BLEND_DETAILS.join(", ")}`);
+        const options = { radius: params.radius as number | undefined, detail };
+        // One blend and a setting: that blend built again.
+        if (groupable.length === 1 && groupable[0].groupOperation === "blend" && (options.radius !== undefined || detail)) {
+          const changed = await setBlend(groupable[0].id, options);
+          if (!changed.ok) throw new Error(changed.message);
+          return { object: committedSummary(changed.blend) };
+        }
+        if (groupable.some((shape) => shape.locked)) throw new Error("Unlock every selected object before blending");
+        if (groupable.some((shape) => isNonSolidShape(shape))) throw new Error("A ruler isn't a solid and can't be part of a blend");
+        if (!canBlendShapes(groupable)) throw new Error("Pass two solids or more, or two holes or more, to blend");
+        const made = await blendShapes(groupable, options);
+        if (!made.ok) throw new Error(made.message);
+        return { object: committedSummary(made.blend) };
       }
 
       if (command.action === "cookie_cutter") {
@@ -31532,6 +31604,7 @@ export function LayerlingEditor({
         onHistoryView={historyViewIndex === null ? openHistoryView : closeHistoryView}
         canGroup={!selectionLocked && selectedShapes.length > 1 && selectedShapes.every((shape) => !isNonSolidShape(shape))}
         canIntersect={!selectionLocked && canIntersectShapes(selectedShapes.filter((shape) => !isNonSolidShape(shape) && !shape.hidden))}
+        canBlend={!selectionLocked && canBlendShapes(selectedShapes.filter((shape) => !isNonSolidShape(shape) && !shape.hidden))}
         canHull={!selectionLocked && canHullShapes(selectedShapes.filter((shape) => !isNonSolidShape(shape) && !shape.hidden))}
         canAdapter={adapterTargets(selectedShapes).length === 2}
         adapterActive={Boolean(adapterTool)}
@@ -31656,6 +31729,7 @@ export function LayerlingEditor({
         onGroup={groupSelected}
         onBundle={bundleSelected}
         onIntersect={intersectFromToolbar}
+        onBlend={() => void blendSelected()}
         onHull={hullSelected}
         onCookieCutter={startCookieCutterTool}
         onAdapter={startAdapterTool}
@@ -32069,6 +32143,7 @@ export function LayerlingEditor({
           onUpdatePins={updatePins}
           boxActions={boxActions}
           onCentreTextOnCircle={centreCurvedTextOnBody}
+          onBlendChange={(id, options) => void setBlend(id, options)}
           onHullKeepHolesChange={(id, keepHoles) => void setHullKeepHoles(id, keepHoles)}
           onGroupHoleDiameters={(id, change) => void setGroupHoleDiameters(id, change)}
           canSeparateParts={canSeparateSelectedParts || selectedIsSingleBundle}

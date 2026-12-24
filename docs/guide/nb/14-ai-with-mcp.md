@@ -125,6 +125,7 @@ KI-en arbeider med de samme funksjonene som deg, gjennom den samme veien som nå
 | `layerling_boolean_cut` | skjærer massive former med hull |
 | `layerling_intersect_objects` | beholder bare det objektene har felles (Skjæring) |
 | `layerling_hull_objects` | pakker objektene inn i ett konvekst legeme, som med krympeplast (Konveks innhylling) |
+| `layerling_blend_objects` | lar objektene gå mykt over i hverandre, med en rund utfylling mellom (Smelt sammen) |
 | `layerling_make_adapter` | lager en adapter mellom to legemer: et nytt legeme fra enden av det ene til enden av det andre, massivt eller med gjennomgang (Adapter) |
 | `layerling_cookie_cutter` | lager en pepperkakeform av objektene: en vegg med skjærekant og en kant rundt det speilvendte omrisset (Pepperkakeform) |
 | `layerling_flexi_joints` | deler et flatt legeme inn i deler med ledd som skrives ut ferdig på plass og svinger til sidene eller brettes opp og ned (Flexi-ledd) |

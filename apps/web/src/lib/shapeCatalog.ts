@@ -2884,6 +2884,7 @@ const GENERATED_NAME_KEYS: Record<string, MessageKey> = {
   Bundle: "shape.bundle",
   Intersection: "shape.intersection",
   Hull: "editor.tool.hull",
+  Blend: "editor.tool.blend",
   "Sketch extrusion": "shape.sketchExtrusion",
   "Sketch revolve": "shape.sketchRevolve",
   Cube: "shape.box",
