@@ -39,6 +39,18 @@ export function releaseNonTextControl(view: Element, pressed: EventTarget | null
   return true;
 }
 
+/**
+ * For a press that begins a drag of its own in a panel (a slider, the name of a value): a field of another row still being
+ * typed in is left first, and drawn. Its number is then a step to undo by itself and the drag the next one. The browser
+ * moves the focus only after the press, which ended the drag's hold instead, and every step of the drag became a step to
+ * undo; Safari and a finger on a slider do not move it at all. `row`: the drag's own row, whose field goes on.
+ */
+export function leaveFieldForDrag(row: Element | null) {
+  const active = row?.ownerDocument.activeElement;
+  if (!row || !active || row.contains(active)) return;
+  flushSync(() => { blurActiveTextField(); });
+}
+
 /** What belongs to a field in the view: a press there goes on with the typing, or the browser moves the focus itself. */
 const FIELD_SURROUNDINGS = [".tape-length-field", ".note-card", "label"];
 
