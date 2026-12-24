@@ -223,6 +223,15 @@ describe("a raised pattern ends cleanly at the rim of a hole", () => {
     expect(strip.filter((p) => Math.abs(p.y - 0.6) < 0.01 && p.r - R > 0.32).length).toBeGreaterThan(5);
   }, 60_000);
 
+  it("stays closed with a smooth margin, also where a bridge is narrower than that", () => {
+    for (const bridge of [0.3, 1.2, 2.5]) {
+      const body = tubeWithWindow(R, 9.9, bridge * 10, (degrees, y) => (degrees < 20 || degrees > 340) && y > bridge && y < bridge * 9, 72, 10);
+      for (const direction of ["outward", "both"] as const) for (const pattern of ["knurl", "grooves", "honeycomb"] as const) for (const margin of [0, 0.5]) {
+        expectClosed(applySurfaceTexture(body, { pattern, direction, margin, fade: 1, topFree: 0 }, SMALL));
+      }
+    }
+  }, 120_000);
+
   it("comes out the same whatever was laid on the body before", () => {
     const body = tubeWithWindow(R, 9.9, H, window(4));
     const session = createSurfaceTextureSession(body);

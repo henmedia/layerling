@@ -9226,11 +9226,14 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
 
   /**
    * The line where a pattern meets the slope it ends under (see endsInSlope), cut into the triangles: the pattern below
-   * it, the slope above, each flat over a triangle. `w`: the slope's height per point (0 to 1), given back for the points
+   * it, the slope above, each flat over a triangle. `weights`: the slope's height per point (0 to 1), given back for the points
    * added as well.
    */
-  function cutUnderSlope(state: RefinedState, s: SurfaceTextureSettings, layout: SurfaceTextureLayout, w: Float32Array<ArrayBuffer>, nearest: NearestFree, maxTriangles: number) {
+  function cutUnderSlope(state: RefinedState, s: SurfaceTextureSettings, layout: SurfaceTextureLayout, weights: Float32Array<ArrayBuffer>, nearest: NearestFree, maxTriangles: number) {
     const { mesh, directions } = state;
+    // Where the smooth margin ends, rounding left a hair's height: such a point counted as under the slope, and the
+    // triangles on its two sides were cut differently.
+    const w = weights.map((h) => (h < 1e-6 ? 0 : h));
     const all = mesh.indices;
     // Only the triangles under the slope: along the edges they share with others it lies at 0 or 1, and no line crosses.
     const under: number[] = [], rest: number[] = [], underParents: number[] = [], restParents: number[] = [];
@@ -9240,7 +9243,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       (inside ? under : rest).push(a, b, c);
       (inside ? underParents : restParents).push(mesh.parents[f]);
     }
-    let { cut, height } = cutSlopeRidges({ vertices: mesh.vertices, indices: Uint32Array.from(under), parents: Uint32Array.from(underParents) }, s, w, nearest);
+    let { cut, height } = cutSlopeRidges({ vertices: mesh.vertices, indices: Uint32Array.from(under), parents: Uint32Array.from(underParents) }, rest, s, w, nearest);
     // Centred, the pattern meets the slope above the surface and the one below it.
     for (const side of s.direction === "outward" ? [0] : [1, -1]) {
       const v = cut.vertices, I = cut.indices;
@@ -9282,16 +9285,28 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
   /**
    * Where two edges are closer than the slopes from both are wide (a slot next to a chamfer), the slopes meet in a ridge:
    * a triangle's edge reaching from the one to the other is split there. It lay low from end to end, and the ridge came
-   * out in single spikes.
+   * out in single spikes. `rest`: the triangles not under a slope, three point numbers each; they are not split, so an
+   * edge of theirs is not either.
    */
-  function cutSlopeRidges(part: SurfaceMesh, s: SurfaceTextureSettings, w: Float32Array<ArrayBuffer>, { src, toBorder }: NearestFree) {
+  function cutSlopeRidges(part: SurfaceMesh, rest: number[], s: SurfaceTextureSettings, w: Float32Array<ArrayBuffer>, { src, toBorder }: NearestFree) {
     const v = part.vertices, I = part.indices;
     const fade = borderFade(s);
     const added: number[] = [], heights: number[] = [];
     const splits = new Map<number, number>();
+    const keyOf = (i: number, j: number) => Math.min(i, j) * 67108864 + Math.max(i, j);
+    // A triangle with all its corners on edges counts as smooth. What it shares with the others goes from edge to edge.
+    const low = new Set<number>();
+    for (let k = 0; k < I.length; k += 1) {
+      const i = I[k], j = I[k % 3 === 2 ? k - 2 : k + 1];
+      if (w[i] === 0 && w[j] === 0) low.add(keyOf(i, j));
+    }
+    for (let k = 0; low.size && k < rest.length; k += 1) {
+      const i = rest[k], j = rest[k % 3 === 2 ? k - 2 : k + 1];
+      if (w[i] === 0 && w[j] === 0 && low.has(keyOf(i, j))) splits.set(keyOf(i, j), -1);
+    }
     const splitOf = (i: number, j: number) => {
       const [p, q] = i < j ? [i, j] : [j, i];
-      const key = p * 67108864 + q;
+      const key = keyOf(p, q);
       const known = splits.get(key);
       if (known !== undefined) return known;
       let point = -1;
