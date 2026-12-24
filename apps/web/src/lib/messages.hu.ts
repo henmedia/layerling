@@ -5698,7 +5698,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "prop.gridfinityCompartmentSplitX": "Felosztás keresztben",
   "prop.gridfinityCompartmentSplitZ": "Felosztás mélységben",
   "gridfinity.compartmentSplitHint": "A kiválasztott fakkot ennyi egyenlő részre osztja, a többihez hasonló válaszfalakkal.",
-  "gridfinity.partDragHint": "A részek közötti válaszfalakat a fogantyújuknál mozgathatod a nézetben.",
+  "gridfinity.partPositionHint": "A fakk bal vagy hátsó oldalától a válaszfal közepéig.",
   "gridfinity.fromLeft": "{number}. balról",
   "gridfinity.fromBack": "{number}. hátulról",
   "prop.gridfinityCompartmentLabel": "Címkepolc",

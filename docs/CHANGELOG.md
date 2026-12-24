@@ -8,6 +8,18 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Hollow for textured bodies, free forms and more (Discussion #3024; PR #3026 by @yoerin):** Bodies that neither the CAD kernel nor hollowing level by level can do are now hollowed on a grid (`lib/meshHollow.ts`), such as a cylinder with grooves and its top open, a free-form mesh, or a round body tapered unevenly and sloped. Until now they were refused, often only after about 16 seconds; small bodies now take a few seconds. Where the kernel is sure to refuse, it is no longer asked first. Whatever comes out as an exact body stays one. On the grid there are plain walls inward with rounded inner edges, and the result is a mesh: the message says so, and `layerling_hollow_object` answers `asMesh: true`. Dividers, a ledge, a floor of its own, stacking, a Gridfinity floor, walls outward and sharp inner edges are refused by name there. A body hollowed this way is hollowed again at a new size, also after saving and loading. Bodies that lie in each other in one mesh are hollowed as one, and a cavity a body had already keeps its walls. A large body with a very thin wall can take a minute or more, and its mesh gets large.
 
+- **Gridfinity: numbers for the dividers in a split compartment:** the dividers between the parts of a split compartment could only be moved by their grips in the view. Now each one has its own field under the split count, in millimetres or inches, measured from the left or back side of the compartment.
+
+- **Box: corner and edge rounding as numbers:** the two dots on a box that round its corners and its top and bottom edges now have their fields in the properties too. The first value makes a rounded box of it, as pulling the dot does; at 0 it stays a box.
+
+- **Handles show their field on more shapes:** on the star, arrow, keyhole, egg, threads, bearing, pulley, Gridfinity, transition and Braille plate, a size handle now frames the field whose number it changes, and a click on it puts the cursor there. The dots for a slope, a narrowing, a corner radius and the rounding of the top edges do the same.
+
+- **3MF from OpenSCAD:** a model with a hole or a hollow, saved by a development version of OpenSCAD, comes in as one closed body again. The program gives cut faces a colour of their own, and layerling made a second, open body of them. With several coloured bodies each hollow goes to the body it is in.
+
+- **3MF from Bambu Studio:** some projects lost the names and filament colours of all their objects on import, because of quotes in a single setting. They are read now, with the colour changes by height.
+
+- **3MF from Bambu Studio:** an object that names no filament comes in in the colour of the first one, as the slicer prints it.
+
 - **DXF import: US survey feet, inches, yards and miles, decametres and hectometres (PR #3025, Hainlein4711):** A DXF drawn in US survey feet, as land surveyors in the United States use them, was read as millimetres: the part came in about 305 times too small, with the note that the file states no unit. The same went for US survey inches, yards and miles and for decametres and hectometres. All six are now converted to millimetres, and the note names the unit.
 
 - **A typed number and then another slider are two steps to undo:** typing a number and pulling the slider of another value right after it wrote one step for every move of the slider. Now the number is one step and the pull the next. A value greyed out while it is dragged also no longer keeps Undo and saving waiting.

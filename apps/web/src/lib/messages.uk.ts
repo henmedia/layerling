@@ -6131,7 +6131,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.gridfinityCompartmentSplitX": "Поділити за шириною",
   "prop.gridfinityCompartmentSplitZ": "Поділити за глибиною",
   "gridfinity.compartmentSplitHint": "Ділить вибране відділення на стільки рівних частин такими самими перегородками, як інші.",
-  "gridfinity.partDragHint": "Перегородки між частинами переміщуються за їхні маркери у 3D-вигляді.",
+  "gridfinity.partPositionHint": "Від лівого або заднього боку відділення до середини перегородки.",
   "gridfinity.fromLeft": "{number} зліва",
   "gridfinity.fromBack": "{number} ззаду",
   "prop.gridfinityCompartmentLabel": "Поличка для етикетки",

@@ -6208,7 +6208,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.gridfinityCompartmentSplitX": "تقسيم بالعرض",
   "prop.gridfinityCompartmentSplitZ": "تقسيم بالعمق",
   "gridfinity.compartmentSplitHint": "يقسم الحجرة المختارة إلى هذا العدد من الأجزاء المتساوية، بفواصل مثل الأخرى.",
-  "gridfinity.partDragHint": "تُحرَّك الفواصل بين الأجزاء من مقابضها في العرض.",
+  "gridfinity.partPositionHint": "من الجانب الأيسر أو الخلفي للحجرة حتى منتصف الفاصل.",
   "gridfinity.fromLeft": "رقم {number} من اليسار",
   "gridfinity.fromBack": "رقم {number} من الخلف",
   "prop.gridfinityCompartmentLabel": "رف الملصق",

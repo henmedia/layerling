@@ -3870,6 +3870,15 @@ export function gridfinityPartPositions(shape: GridfinityShapeFields, column: nu
 }
 
 /**
+ * How far one wall between a compartment's parts can be moved with the others where they are, for its slider, as
+ * gridfinityDividerLimits gives it for a divider of the bin; null for a wall the compartment does not have.
+ */
+export function gridfinityPartLimits(shape: GridfinityShapeFields, column: number, row: number, axis: GridfinityAxis, index: number) {
+  const walls = compartmentWalls(shape, column, row, axis);
+  return walls && positionLimits(walls.positions, index, walls.length, walls.thickness);
+}
+
+/**
  * What moving one wall between a compartment's parts writes (#1799): its axis's whole list, the others where they are
  * built and this one within the room they leave it, as gridfinityDividerPositionPatch does for the bin's dividers; the
  * other compartments' splits as they are. Nothing for a wall the compartment does not have.

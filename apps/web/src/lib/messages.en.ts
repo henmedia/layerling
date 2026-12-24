@@ -5709,7 +5709,7 @@ export const MESSAGES_EN = {
   "prop.gridfinityCompartmentSplitX": "Split across",
   "prop.gridfinityCompartmentSplitZ": "Split deep",
   "gridfinity.compartmentSplitHint": "Splits the chosen compartment into this many equal parts, with dividers like the others.",
-  "gridfinity.partDragHint": "The dividers between the parts are moved by their grips in the view.",
+  "gridfinity.partPositionHint": "From the left or back side of the compartment to the middle of the divider.",
   "gridfinity.fromLeft": "{number} from the left",
   "gridfinity.fromBack": "{number} from the back",
   "prop.gridfinityCompartmentLabel": "Label shelf",

@@ -5700,7 +5700,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "prop.gridfinityCompartmentSplitX": "横に分割",
   "prop.gridfinityCompartmentSplitZ": "奥行きに分割",
   "gridfinity.compartmentSplitHint": "選んだ区画を、ほかと同じ仕切りで、この数の等しい部分に分けます。",
-  "gridfinity.partDragHint": "各部分の間の仕切りは、ビュー上のハンドルで動かせます。",
+  "gridfinity.partPositionHint": "区画の左端または奥の端から、仕切りのまん中までの長さです。",
   "gridfinity.fromLeft": "左から{number}",
   "gridfinity.fromBack": "奥から{number}",
   "prop.gridfinityCompartmentLabel": "ラベル棚",

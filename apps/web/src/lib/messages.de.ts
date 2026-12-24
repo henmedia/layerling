@@ -5708,7 +5708,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "prop.gridfinityCompartmentSplitX": "Teilen quer",
   "prop.gridfinityCompartmentSplitZ": "Teilen tief",
   "gridfinity.compartmentSplitHint": "Teilt das gewählte Fach in so viele gleiche Teile, mit Trennwänden wie die anderen.",
-  "gridfinity.partDragHint": "Die Trennwände zwischen den Teilen verschiebst du an ihren Griffen in der Ansicht.",
+  "gridfinity.partPositionHint": "Von der linken oder hinteren Seite des Fachs bis zur Mitte der Trennwand.",
   "gridfinity.fromLeft": "{number}. von links",
   "gridfinity.fromBack": "{number}. von hinten",
   "prop.gridfinityCompartmentLabel": "Leiste",

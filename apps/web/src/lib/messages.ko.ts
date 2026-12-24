@@ -5692,7 +5692,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "prop.gridfinityCompartmentSplitX": "가로 분할",
   "prop.gridfinityCompartmentSplitZ": "세로 분할",
   "gridfinity.compartmentSplitHint": "선택한 칸을 지정한 수만큼 같은 크기로 나누며, 다른 칸막이와 동일한 칸막이가 생성됩니다.",
-  "gridfinity.partDragHint": "나뉜 부분 사이의 칸막이는 뷰에서 핸들을 드래그해 옮길 수 있습니다.",
+  "gridfinity.partPositionHint": "칸의 왼쪽 또는 뒤쪽 면에서 칸막이 중심까지의 거리입니다.",
   "gridfinity.fromLeft": "왼쪽에서 {number}번째",
   "gridfinity.fromBack": "뒤쪽에서 {number}번째",
   "prop.gridfinityCompartmentLabel": "라벨 선반",

@@ -5692,7 +5692,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "prop.gridfinityCompartmentSplitX": "แบ่งตามขวาง",
   "prop.gridfinityCompartmentSplitZ": "แบ่งตามลึก",
   "gridfinity.compartmentSplitHint": "แบ่งช่องที่เลือกเป็นส่วนเท่าๆ กันตามจำนวนนี้ ด้วยแผ่นกั้นแบบเดียวกับช่องอื่น",
-  "gridfinity.partDragHint": "แผ่นกั้นระหว่างส่วนต่างๆ ย้ายได้ด้วยที่จับในมุมมอง",
+  "gridfinity.partPositionHint": "จากด้านซ้ายหรือด้านหลังของช่องถึงกึ่งกลางแผ่นกั้น",
   "gridfinity.fromLeft": "{number} จากซ้าย",
   "gridfinity.fromBack": "{number} จากด้านหลัง",
   "prop.gridfinityCompartmentLabel": "ชั้นป้าย",

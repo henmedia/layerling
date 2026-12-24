@@ -5709,7 +5709,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "prop.gridfinityCompartmentSplitX": "Verdelen in breedte",
   "prop.gridfinityCompartmentSplitZ": "Verdelen in diepte",
   "gridfinity.compartmentSplitHint": "Verdeelt het gekozen compartiment in zoveel gelijke delen, met tussenschotten zoals de andere.",
-  "gridfinity.partDragHint": "De tussenschotten tussen de delen verschuif je aan hun grepen in de weergave.",
+  "gridfinity.partPositionHint": "Van de linker- of achterkant van het compartiment tot het midden van het tussenschot.",
   "gridfinity.fromLeft": "{number}e van links",
   "gridfinity.fromBack": "{number}e van achteren",
   "prop.gridfinityCompartmentLabel": "Labelplank",

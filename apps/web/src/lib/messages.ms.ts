@@ -5692,7 +5692,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "prop.gridfinityCompartmentSplitX": "Bahagi melintang",
   "prop.gridfinityCompartmentSplitZ": "Bahagi memanjang",
   "gridfinity.compartmentSplitHint": "Bahagikan ruang yang dipilih kepada bilangan bahagian sama ini, dengan pembahagi seperti yang lain.",
-  "gridfinity.partDragHint": "Pembahagi antara bahagian digerakkan menggunakan pemegangnya dalam paparan.",
+  "gridfinity.partPositionHint": "Dari sisi kiri atau belakang ruang hingga ke tengah pembahagi.",
   "gridfinity.fromLeft": "{number} dari kiri",
   "gridfinity.fromBack": "{number} dari belakang",
   "prop.gridfinityCompartmentLabel": "Rak label",

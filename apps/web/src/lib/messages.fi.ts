@@ -5692,7 +5692,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "prop.gridfinityCompartmentSplitX": "Jaa leveyssuunnassa",
   "prop.gridfinityCompartmentSplitZ": "Jaa syvyyssuunnassa",
   "gridfinity.compartmentSplitHint": "Jakaa valitun lokeron näin moneen yhtä suureen osaan samanlaisilla väliseinillä.",
-  "gridfinity.partDragHint": "Osien välisiä väliseiniä siirretään niiden kahvoista näkymässä.",
+  "gridfinity.partPositionHint": "Lokeron vasemmasta tai takareunasta väliseinän keskikohtaan.",
   "gridfinity.fromLeft": "Nro {number} vasemmalta",
   "gridfinity.fromBack": "Nro {number} takaa",
   "prop.gridfinityCompartmentLabel": "Nimikehylly",
