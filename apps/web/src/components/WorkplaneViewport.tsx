@@ -2419,6 +2419,8 @@ function resizeSelectionToSizes(
 const TAPE_PANEL: MovablePanelOptions = {
   floatingStyle: { animation: "none" },
   area: (panel) => panel.closest<HTMLElement>(".workplane-stage"),
+  // It hangs in the view bar, whose buttons stand in two columns once the view gets lower.
+  watchSize: true,
 };
 
 function MovableTapePanel({ children }: { children: ReactNode }) {
