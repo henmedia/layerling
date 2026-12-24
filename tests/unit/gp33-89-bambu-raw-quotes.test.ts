@@ -16,11 +16,11 @@ const RAW = [
 
 const tetra = (x: number) => `<mesh><vertices><vertex x="${x}" y="0" z="0"/><vertex x="${x + 10}" y="0" z="0"/><vertex x="${x}" y="10" z="0"/><vertex x="${x}" y="0" z="10"/></vertices><triangles><triangle v1="0" v2="2" v3="1"/><triangle v1="0" v2="1" v3="3"/><triangle v1="1" v2="2" v3="3"/><triangle v1="0" v2="3" v3="2"/></triangles></mesh>`;
 
-function project(inFirst: string, inName = "touching.stl") {
-  const object = (id: number, name: string, extruder: number, more: string) => `  <object id="${id}">
+function project(inFirst: string, inName = "touching.stl", ofSecond: number | null = 1) {
+  const object = (id: number, name: string, extruder: number | null, more: string) => `  <object id="${id}">
     <metadata key="name" value="${name}"/>
     ${more}
-    <metadata key="extruder" value="${extruder}"/>
+    ${extruder === null ? "" : `<metadata key="extruder" value="${extruder}"/>`}
     <metadata face_count="4"/>
     <part id="1" subtype="normal_part">
       <metadata key="name" value="${name}"/>
@@ -33,7 +33,7 @@ function project(inFirst: string, inName = "touching.stl") {
     "Metadata/model_settings.config": strToU8(`<?xml version="1.0" encoding="UTF-8"?>
 <config>
 ${object(4, inName, 2, inFirst)}
-${object(2, "below &amp; beyond.stl", 1, "")}
+${object(2, "below &amp; beyond.stl", ofSecond, "")}
   <plate>
     <metadata key="plater_id" value="1"/>
     <model_instance>
@@ -65,6 +65,11 @@ describe("a Bambu Studio project with raw quotes in its settings (package 89)", 
   it("copes with a raw & and < too, and leaves what is written right as it is", () => {
     const { bodies } = read(project('<metadata key="notes" value="a "b" & c &lt; d < e"/>', "R&amp;D &#8211; 1"));
     expect(bodies).toEqual([["project below & beyond", "#ff0000"], ["project R&D – 1", "#0000ff"]]);
+  });
+
+  it("gives an object that names no filament the first one, as the slicer prints it", () => {
+    // --orient leaves the filament out (the same version).
+    expect(read(project("", undefined, null))).toEqual(EXPECTED);
   });
 
   it("still brings the bodies in when the settings are beyond help", () => {

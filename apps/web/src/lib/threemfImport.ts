@@ -723,7 +723,8 @@ function readSlicerFilaments(files: Record<string, Uint8Array>): SlicerFilaments
         const id = object.getAttribute("id");
         if (!id) return;
         found = true;
-        result.objectExtruder.set(id, extruderOf(object));
+        // An object without one prints in the first filament: so Bambu Studio writes it when it has turned the object itself.
+        result.objectExtruder.set(id, extruderOf(object) || 1);
         const name = metadataOf(object, "name");
         if (name) result.objectNames.set(id, name);
         [...object.children].filter((child) => localName(child) === "part").forEach((part) => {
