@@ -173,13 +173,32 @@ describe("round faces with poles in a STEP file (audit gp34-66)", () => {
     }
   });
 
+  // A sketch curve that reaches past the turning axis is cut off there; its face comes back counted anew from 0 to 1.
+  it("leaves a turned curve that was cut off at the axis as it is, and repairs it with a hole in its side", { timeout: 120000 }, () => {
+    const at = (x: number, y: number) => ({ x, y, z: 0 });
+    const face = cad.makeFace(cad.makeWire([
+      cad.makeBezierEdge([at(-4, -14), at(30, -20), at(30, 20), at(-4, 14)]),
+      cad.makeLineEdge(at(-4, 14), at(-4, -14)),
+    ]));
+    const [half] = cad.getSubShapes(cad.common(face, cad.translate(cad.makeRectangle(60, 80), 0, -40, 0)), "face");
+    const whole = cad.revolve(half, { point: at(0, 0), direction: { x: 0, y: 1, z: 0 } }, 2 * Math.PI);
+    const back = (body: ShapeHandle) => cad.importStep(cad.exportStep(body));
+    expect(share(back(whole), meshVolume(whole))).toBeLessThan(0.001);
+    expect(repairedPoleFacesBrep(cad, whole)).toBeNull();
+    const holed = cad.cut(whole, cad.translate(cad.makeCylinder(2, 100), 0, 3, -50));
+    expect(share(back(holed), meshVolume(holed))).toBeGreaterThan(0.9);
+    const repaired = back(cad.fromBREP(repairedPoleFacesBrep(cad, holed)!));
+    expect(cad.isValid(repaired)).toBe(true);
+    expect(share(repaired, meshVolume(holed))).toBeLessThan(0.002);
+  });
+
   it("does not try to repair a solid of very many faces", { timeout: 120000 }, () => {
     const rows = Array.from({ length: 300 }, (_, index) => cad.translate(cad.makeBox(1, 1, 40), -100 + (index % 30) * 2, -40 + Math.floor(index / 30) * 2, 0));
     const plate = cad.cutAll(cad.translate(cad.makeBox(180, 100, 6), -110, -50, -3), rows);
     const large = watched();
     expect(repairedPoleFacesBrep(large.kernel, cad.fuse(plate, cad.translate(brokenBall(), 30, 0, 0)))).toBeNull();
-    // Its two round faces, above and below the plate, are asked; nothing is done with the whole.
-    expect(new Set(large.calls.filter((call) => /exportStep|generalTransform|split|tessellate/.test(call)))).toEqual(new Set(["exportStep face"]));
+    // Nothing would come of the answer, so its two round faces, above and below the plate, are not asked either.
+    expect(large.calls.filter((call) => /exportStep|generalTransform|split|tessellate/.test(call))).toEqual([]);
   });
 
   it("leaves the body as it is once the export's time for it is used up", () => {

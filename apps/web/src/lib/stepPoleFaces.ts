@@ -19,6 +19,8 @@ const IDENTITY = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0];
  * finer one of a turned face takes seconds. The faces with a pole have been asked by then, and a broken one costs far more.
  */
 const VOLUME_SHARE = 0.03;
+/** The same for a body read back as it was: where the coarse meshes differ by more, two finer ones decide. */
+const UNCHANGED_SHARE = 0.003;
 /** A solid of more faces goes out as it is: a repair converts, reads and meshes all of it, 6 s for 300 faces and 33 s for 900. */
 const REPAIR_FACE_LIMIT = 300;
 
@@ -82,8 +84,8 @@ function boxDiagonal(kernel: OcctKernel, shape: ShapeHandle) {
 }
 
 /** The volume of the body's mesh: the kernel's own figure is off for some ellipses read back. */
-function meshVolume(kernel: OcctKernel, shape: ShapeHandle, size: number) {
-  const { positions: p, indices } = kernel.tessellate(shape, { linearDeflection: size * 0.004, angularDeflection: 0.3 });
+function meshVolume(kernel: OcctKernel, shape: ShapeHandle, size: number, fine = false) {
+  const { positions: p, indices } = kernel.tessellate(shape, fine ? { linearDeflection: size * 0.0005, angularDeflection: 0.1 } : { linearDeflection: size * 0.004, angularDeflection: 0.3 });
   let six = 0;
   for (let index = 0; index < indices.length; index += 3) {
     const [a, b, c] = [indices[index] * 3, indices[index + 1] * 3, indices[index + 2] * 3];
@@ -141,29 +143,34 @@ const readBack = (kernel: OcctKernel, shape: ShapeHandle) => kernel.importStep(k
 /**
  * Whether the face alone comes back from a STEP file as it went in: a broken one has lost its seam or its poles, or has
  * another stretch of its surface inside its edges. Its area would tell too, but takes up to some seconds to work out.
+ * A turned curve that was cut short comes back whole but counted anew from 0 to 1, so where the volume is asked as well
+ * (`alongToo` false) only the way round is compared.
  */
-function faceComesBack(kernel: OcctKernel, face: ShapeHandle) {
+function faceComesBack(kernel: OcctKernel, face: ShapeHandle, alongToo = true) {
   return attempt(() => {
     const back = readBack(kernel, face);
     if ((["face", "wire", "edge"] as const).some((kind) => kernel.subShapeCount(back, kind) !== kernel.subShapeCount(face, kind)) || !kernel.isValid(back)) return false;
     const [went, came] = [face, kernel.getSubShapes(back, "face")[0]].map((each) => kernel.uvBounds(each));
-    return Math.abs(went.uMax - went.uMin - came.uMax + came.uMin) < 0.01 && Math.abs(went.vMax - went.vMin - came.vMax + came.vMin) < 0.01;
+    return Math.abs(went.uMax - went.uMin - came.uMax + came.uMin) < 0.01 && (!alongToo || Math.abs(went.vMax - went.vMin - came.vMax + came.vMin) < 0.01);
   }, false);
 }
 
 /** A copy of the solid that comes back whole from a STEP file, or null where none does. */
 function repairedSolid(kernel: OcctKernel, solid: ShapeHandle, hasTime: () => boolean): ShapeHandle | null {
-  if (kernel.subShapeCount(solid, "face") > REPAIR_FACE_LIMIT) return null;
   const size = boxDiagonal(kernel, solid);
   let volume: number | null = null;
   const comesBackWhole = (body: ShapeHandle) => {
     // The quick question first: meshing a turned face that broke can take a second or two.
-    if (!poleFaces(kernel, body).every(({ face }) => faceComesBack(kernel, face))) return false;
+    if (!poleFaces(kernel, body).every(({ face }) => faceComesBack(kernel, face, false))) return false;
     const back = readBack(kernel, body);
     if (!kernel.isValid(back) || kernel.subShapeCount(back, "solid") !== 1) return false;
     volume ??= meshVolume(kernel, solid, size);
-    return volume > 0 && Math.abs(meshVolume(kernel, back, size) / volume - 1) <= VOLUME_SHARE;
+    const off = volume > 0 ? Math.abs(meshVolume(kernel, back, size) / volume - 1) : Infinity;
+    if (off > VOLUME_SHARE || body !== solid || off <= UNCHANGED_SHARE) return off <= VOLUME_SHARE;
+    return Math.abs(meshVolume(kernel, back, size, true) / meshVolume(kernel, solid, size, true) - 1) <= UNCHANGED_SHARE;
   };
+  // The face was only counted anew: the body goes out with its own faces.
+  if (attempt(() => comesBackWhole(solid), false)) return null;
   // The least change first: an extra edge between the poles, then the same faces as B-splines, then both.
   const splines = () => kernel.generalTransform(solid, IDENTITY);
   for (const repair of [() => dividedBetweenPoles(kernel, solid, size), splines, () => dividedBetweenPoles(kernel, splines(), size)]) {
@@ -190,7 +197,7 @@ export function repairedPoleFacesBrep(kernel: OcctKernel, shape: ShapeHandle, bu
     const solids = kernel.isSolid(shape) ? [shape] : kernel.getSubShapes(shape, "solid");
     if (solids[0] !== shape) held.push(...solids);
     const asked = solids.map((solid) => {
-      const faces = hasTime() ? poleFaces(kernel, solid) : [];
+      const faces = hasTime() && kernel.subShapeCount(solid, "face") <= REPAIR_FACE_LIMIT ? poleFaces(kernel, solid) : [];
       held.push(...faces.map(({ face }) => face));
       return faces;
     });
