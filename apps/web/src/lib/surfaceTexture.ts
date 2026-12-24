@@ -4232,15 +4232,27 @@ function sliceNear(mesh: SurfaceMesh, field: Float64Array, levels: number[], sli
   const near = new Uint8Array(mesh.vertices.length / 3);
   for (let t = 0; t < I.length; t += 1) if (sliced[(t - (t % 3)) / 3]) near[I[t]] = 1;
   // An edge that is cut has both its ends there.
-  const takes = Uint8Array.from(sliced, (yes, f) => (yes || near[I[f * 3]] + near[I[f * 3 + 1]] + near[I[f * 3 + 2]] > 1 ? 1 : 0));
-  const pick = (which: number) => {
-    const faces: number[] = [];
-    for (let f = 0; f < takes.length; f += 1) if (takes[f] === which) faces.push(f);
-    const indices = new Uint32Array(faces.length * 3);
-    faces.forEach((f, k) => indices.set(I.subarray(f * 3, f * 3 + 3), k * 3));
-    return { faces, indices, parents: Uint32Array.from(faces, (f) => mesh.parents[f]) };
+  const takes = new Uint8Array(sliced.length);
+  let taken = 0;
+  for (let f = 0; f < takes.length; f += 1) if (sliced[f] || near[I[f * 3]] + near[I[f * 3 + 1]] + near[I[f * 3 + 2]] > 1) {
+    takes[f] = 1;
+    taken += 1;
+  }
+  const pick = (which: number, count: number) => {
+    const faces = new Uint32Array(count), indices = new Uint32Array(count * 3), parents = new Uint32Array(count);
+    let k = 0;
+    for (let f = 0; f < takes.length; f += 1) {
+      if (takes[f] !== which) continue;
+      faces[k] = f;
+      parents[k] = mesh.parents[f];
+      indices[k * 3] = I[f * 3];
+      indices[k * 3 + 1] = I[f * 3 + 1];
+      indices[k * 3 + 2] = I[f * 3 + 2];
+      k += 1;
+    }
+    return { faces, indices, parents };
   };
-  const band = pick(1), rest = pick(0);
+  const band = pick(1, taken), rest = pick(0, takes.length - taken);
   const cut = sliceByField({ vertices: mesh.vertices, indices: band.indices, parents: band.parents }, field, (i, j) => field[j] - field[i], 1e6, levels, Uint8Array.from(band.faces, (f) => sliced[f]));
   const indices = new Uint32Array(rest.indices.length + cut.indices.length), parents = new Uint32Array(rest.parents.length + cut.parents.length);
   indices.set(rest.indices);
@@ -4269,31 +4281,20 @@ function splitTriangles(part: SurfaceMesh, pointOn: (i: number, j: number, f: nu
   const I = part.indices;
   const indices: number[] = [], parents: number[] = [];
   for (let f = 0; f < part.parents.length; f += 1) {
-    const c = [I[f * 3], I[f * 3 + 1], I[f * 3 + 2]];
-    const m = [0, 1, 2].map((k) => pointOn(c[k], c[(k + 1) % 3], f));
-    const count = m.filter((point) => point >= 0).length;
-    const put = (...points: number[]) => {
-      indices.push(...points);
-      parents.push(part.parents[f]);
-    };
-    if (count === 0) put(c[0], c[1], c[2]);
-    else if (count === 3) {
-      put(m[0], m[1], m[2]);
-      for (let k = 0; k < 3; k += 1) put(c[k], m[k], m[(k + 2) % 3]);
-    } else {
+    const a = I[f * 3], b = I[f * 3 + 1], c = I[f * 3 + 2], parent = part.parents[f];
+    const ab = pointOn(a, b, f), bc = pointOn(b, c, f), ca = pointOn(c, a, f);
+    const count = (ab >= 0 ? 1 : 0) + (bc >= 0 ? 1 : 0) + (ca >= 0 ? 1 : 0);
+    if (count === 0) indices.push(a, b, c);
+    else if (count === 3) indices.push(ab, bc, ca, a, ab, ca, b, bc, ab, c, ca, bc);
+    else {
       // Turned so that the only split edge is the first, or the only whole one the last.
-      const k = count === 1 ? m.findIndex((point) => point >= 0) : (m.findIndex((point) => point < 0) + 1) % 3;
-      const [p, q, r] = [c[k], c[(k + 1) % 3], c[(k + 2) % 3]];
-      const pq = m[k], qr = m[(k + 1) % 3];
-      if (count === 1) {
-        put(p, pq, r);
-        put(pq, q, r);
-      } else {
-        put(pq, q, qr);
-        put(p, pq, qr);
-        put(p, qr, r);
-      }
+      const k = count === 1 ? (ab >= 0 ? 0 : bc >= 0 ? 1 : 2) : ab < 0 ? 1 : bc < 0 ? 2 : 0;
+      const p = k === 0 ? a : k === 1 ? b : c, q = k === 0 ? b : k === 1 ? c : a, r = k === 0 ? c : k === 1 ? a : b;
+      const pq = k === 0 ? ab : k === 1 ? bc : ca, qr = k === 0 ? bc : k === 1 ? ca : ab;
+      if (count === 1) indices.push(p, pq, r, pq, q, r);
+      else indices.push(pq, q, qr, p, pq, qr, p, qr, r);
     }
+    for (let k = 0; k <= count; k += 1) parents.push(parent);
   }
   return { indices, parents };
 }
@@ -6275,6 +6276,8 @@ function carryHeights(before: SurfaceMesh, n0: number, heightAt: (i: number, f: 
     else waiting.set(k, [j]);
   }
   const bv = before.vertices, I = before.indices;
+  const low = (a: number, b: number, c: number, k: number) => cell(Math.min(bv[a * 3 + k], bv[b * 3 + k], bv[c * 3 + k]) - 1e-6);
+  const high = (a: number, b: number, c: number, k: number) => cell(Math.max(bv[a * 3 + k], bv[b * 3 + k], bv[c * 3 + k]) + 1e-6);
   for (let f = 0; f < I.length / 3 && waiting.size; f += 1) {
     const a = I[f * 3], b = I[f * 3 + 1], c = I[f * 3 + 2];
     if (away(a) && away(b) && away(c)) continue;
@@ -6286,11 +6289,11 @@ function carryHeights(before: SurfaceMesh, n0: number, heightAt: (i: number, f: 
     const denom = d00 * d11 - d01 * d01;
     if (!(denom > 0)) continue;
     const size = Math.sqrt(Math.max(d00, d11));
-    const lo = [0, 1, 2].map((k) => cell(Math.min(bv[a * 3 + k], bv[b * 3 + k], bv[c * 3 + k]) - 1e-6));
-    const hi = [0, 1, 2].map((k) => cell(Math.max(bv[a * 3 + k], bv[b * 3 + k], bv[c * 3 + k]) + 1e-6));
-    for (let x = lo[0]; x <= hi[0]; x += 1) {
-      for (let y = lo[1]; y <= hi[1]; y += 1) {
-        for (let z = lo[2]; z <= hi[2]; z += 1) {
+    const loX = low(a, b, c, 0), loY = low(a, b, c, 1), loZ = low(a, b, c, 2);
+    const hiX = high(a, b, c, 0), hiY = high(a, b, c, 1), hiZ = high(a, b, c, 2);
+    for (let x = loX; x <= hiX; x += 1) {
+      for (let y = loY; y <= hiY; y += 1) {
+        for (let z = loZ; z <= hiZ; z += 1) {
           const k = key(x, y, z);
           const list = waiting.get(k);
           if (!list) continue;
@@ -9408,29 +9411,29 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
    * out in single spikes. `rest`: the triangles not under a slope, three point numbers each; they are not split, so an
    * edge of theirs is not either.
    */
-  function cutSlopeRidges(part: SurfaceMesh, rest: number[], s: SurfaceTextureSettings, w: Float32Array<ArrayBuffer>, { src, toBorder }: NearestFree) {
+  function cutSlopeRidges(part: SurfaceMesh, rest: ArrayLike<number>, s: SurfaceTextureSettings, w: Float32Array<ArrayBuffer>, { src, toBorder }: NearestFree) {
     const v = part.vertices, I = part.indices;
     const fade = borderFade(s);
     const added: number[] = [], heights: number[] = [];
     // Each point added: the input triangle it lies on.
     const on: number[] = [];
-    const splits = new Map<number, number>();
-    const keyOf = (i: number, j: number) => Math.min(i, j) * 67108864 + Math.max(i, j);
+    const splits = new EdgeTable(I.length);
     // A triangle with all its corners on edges counts as smooth. What it shares with the others goes from edge to edge.
-    const low = new Set<number>();
+    const low = new EdgeTable(1024);
     for (let k = 0; k < I.length; k += 1) {
       const i = I[k], j = I[k % 3 === 2 ? k - 2 : k + 1];
-      if (w[i] === 0 && w[j] === 0) low.add(keyOf(i, j));
+      if (w[i] === 0 && w[j] === 0) low.set(i, j, 1);
     }
     for (let k = 0; low.size && k < rest.length; k += 1) {
-      const i = rest[k], j = rest[k % 3 === 2 ? k - 2 : k + 1];
-      if (w[i] === 0 && w[j] === 0 && low.has(keyOf(i, j))) splits.set(keyOf(i, j), -1);
+      const i = rest[k];
+      if (w[i] !== 0) continue;
+      const j = rest[k % 3 === 2 ? k - 2 : k + 1];
+      if (w[j] === 0 && low.has(i, j)) splits.set(i, j, -1);
     }
     const splitOf = (i: number, j: number, f: number) => {
-      const [p, q] = i < j ? [i, j] : [j, i];
-      const key = keyOf(p, q);
-      const known = splits.get(key);
-      if (known !== undefined) return known;
+      const known = splits.get(i, j, -2);
+      if (known !== -2) return known;
+      const p = Math.min(i, j), q = Math.max(i, j);
       let point = -1;
       const a = src[p], b = src[q];
       if (a >= 0 && b >= 0 && a !== b) {
@@ -9455,7 +9458,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
           }
         }
       }
-      splits.set(key, point);
+      splits.set(p, q, point);
       return point;
     };
     const { indices, parents } = splitTriangles(part, splitOf);
@@ -9465,7 +9468,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     vertices.set(added, v.length);
     height.set(w);
     height.set(heights, w.length);
-    return { cut: { vertices, indices: Uint32Array.from(indices), parents: Uint32Array.from(parents) }, height, on };
+    return { cut: { vertices, indices: new Uint32Array(indices), parents: new Uint32Array(parents) }, height, on };
   }
 
   /**
@@ -9479,40 +9482,54 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     const { mesh } = state;
     const w = weights.map((h) => (h < 1e-6 ? 0 : h));
     const all = mesh.indices;
-    const under: number[] = [], rest: number[] = [], underParents: number[] = [], restParents: number[] = [];
-    for (let f = 0; f < mesh.parents.length; f += 1) {
-      const a = all[f * 3], b = all[f * 3 + 1], c = all[f * 3 + 2];
-      const inside = Math.max(w[a], w[b], w[c]) > 0 && Math.min(w[a], w[b], w[c]) < 1;
-      (inside ? under : rest).push(a, b, c);
-      (inside ? underParents : restParents).push(mesh.parents[f]);
+    const isUnder = new Uint8Array(mesh.parents.length);
+    let count = 0;
+    for (let f = 0; f < isUnder.length; f += 1) {
+      const a = w[all[f * 3]], b = w[all[f * 3 + 1]], c = w[all[f * 3 + 2]];
+      if (!(Math.max(a, b, c) > 0 && Math.min(a, b, c) < 1)) continue;
+      isUnder[f] = 1;
+      count += 1;
     }
-    const ridged = cutSlopeRidges({ vertices: mesh.vertices, indices: Uint32Array.from(under), parents: Uint32Array.from(underParents) }, rest, s, w, nearest);
+    const under = new Uint32Array(count * 3), underParents = new Uint32Array(count);
+    const rest = new Uint32Array(all.length - under.length), restParents = new Uint32Array(isUnder.length - count);
+    for (let f = 0, u = 0, o = 0; f < isUnder.length; f += 1) {
+      const [to, parentsTo, k] = isUnder[f] ? [under, underParents, u++] : [rest, restParents, o++];
+      to[k * 3] = all[f * 3];
+      to[k * 3 + 1] = all[f * 3 + 1];
+      to[k * 3 + 2] = all[f * 3 + 2];
+      parentsTo[k] = mesh.parents[f];
+    }
+    const ridged = cutSlopeRidges({ vertices: mesh.vertices, indices: under, parents: underParents }, rest, s, w, nearest);
     let part = ridged.cut;
-    const height = Array.from(ridged.height), value = Array.from(values);
+    // Per point, those added behind the others.
+    const height: number[] = new Array(ridged.height.length), value: number[] = new Array(values.length);
+    for (let i = 0; i < height.length; i += 1) height[i] = ridged.height[i];
+    for (let i = 0; i < value.length; i += 1) value[i] = values[i];
     const facingAt = (v: Float64Array, i: number, face: number) => facing(v[i * 3], v[i * 3 + 1], v[i * 3 + 2], triangleNormal(face));
     ridged.on.forEach((face, k) => value.push(facingAt(part.vertices, w.length + k, face)));
     // Centred, the pattern meets the slope above the surface and the one below it.
     for (const side of s.direction === "outward" ? [0] : [1, -1]) {
-      const v = part.vertices, count = height.length;
+      const v = part.vertices, before = height.length;
       const over = (value: number, i: number) => (side === 0 ? value : side * (2 * value - 1)) - height[i];
       const added: number[] = [];
       const points = new EdgeTable(1024);
       const splitOf = (i: number, j: number, f: number) => {
-        const [p, q] = i < j ? [i, j] : [j, i];
-        const known = points.get(p, q, -2);
+        const known = points.get(i, j, -2);
         if (known !== -2) return known;
+        const p = Math.min(i, j), q = Math.max(i, j);
         let point = -1;
         // Along the edge itself, and where the slope has reached its full height, the triangles beyond are not split.
         const split = (height[p] > 0 || height[q] > 0) && (height[p] < 1 || height[q] < 1);
-        const [vp, vq] = split ? [p, q].map((k) => (height[k] === 0 ? facingAt(v, k, part.parents[f]) : value[k])) : [0, 0];
+        const vp = !split ? 0 : height[p] === 0 ? facingAt(v, p, part.parents[f]) : value[p];
+        const vq = !split ? 0 : height[q] === 0 ? facingAt(v, q, part.parents[f]) : value[q];
         const a = split ? over(vp, p) : 0, b = split ? over(vq, q) : 0;
         if ((a > SLOPE_MEETS && b < -SLOPE_MEETS) || (a < -SLOPE_MEETS && b > SLOPE_MEETS)) {
           const t = a / (a - b);
-          const d = [0, 1, 2].map((k) => v[q * 3 + k] - v[p * 3 + k]);
-          const length = Math.hypot(d[0], d[1], d[2]);
+          const dx = v[q * 3] - v[p * 3], dy = v[q * 3 + 1] - v[p * 3 + 1], dz = v[q * 3 + 2] - v[p * 3 + 2];
+          const length = Math.hypot(dx, dy, dz);
           if (Math.min(t, 1 - t) * length > SURFACE_MIN_EDGE / 2) {
             point = height.length;
-            added.push(v[p * 3] + t * d[0], v[p * 3 + 1] + t * d[1], v[p * 3 + 2] + t * d[2]);
+            added.push(v[p * 3] + t * dx, v[p * 3 + 1] + t * dy, v[p * 3 + 2] + t * dz);
             height.push(height[p] + t * (height[q] - height[p]));
             value.push(vp + t * (vq - vp));
           }
@@ -9521,14 +9538,15 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
         return point;
       };
       const { indices, parents } = splitTriangles(part, splitOf);
-      if (height.length === count) continue;
+      if (height.length === before) continue;
       const vertices = new Float64Array(v.length + added.length);
       vertices.set(v);
       vertices.set(added, v.length);
-      part = { vertices, indices: Uint32Array.from(indices), parents: Uint32Array.from(parents) };
+      part = { vertices, indices: new Uint32Array(indices), parents: new Uint32Array(parents) };
     }
     const foot = SLOPE_FOOT / borderFade(s);
-    const slope = Float32Array.from(height, (h) => (h < foot ? 0 : h));
+    const slope = new Float32Array(height.length);
+    for (let i = 0; i < slope.length; i += 1) slope[i] = height[i] < foot ? 0 : height[i];
     const indices = new Uint32Array(rest.length + part.indices.length), parents = new Uint32Array(restParents.length + part.parents.length);
     indices.set(rest);
     indices.set(part.indices, rest.length);
@@ -9537,7 +9555,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     // Its points only move from here on, slope and values known: their directions and moves are all that is worked out anew.
     const cut: SurfaceMesh = { vertices: part.vertices, indices, parents };
     const directions = interpolatedNormals(base, cut, s.edgeAngle);
-    return { state: { ...state, mesh: cut, directions, moves: creaseMoves(base, cut, directions, s.edgeAngle), limited: state.limited || parents.length > maxTriangles }, slope, values: Float32Array.from(value) };
+    return { state: { ...state, mesh: cut, directions, moves: creaseMoves(base, cut, directions, s.edgeAngle), limited: state.limited || parents.length > maxTriangles }, slope, values: new Float32Array(value) };
   }
 
   const triangleNormal = (t: number): [number, number, number] => {
