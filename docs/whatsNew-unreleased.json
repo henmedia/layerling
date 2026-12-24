@@ -81,6 +81,46 @@
   },
   {
     "topic": {
+      "en": "Shapes",
+      "de": "Formen",
+      "da": "Former"
+    },
+    "title": {
+      "en": "Handles and numbers belong together",
+      "de": "Griffe und Zahlen gehören zusammen",
+      "da": "Greb og tal hører sammen"
+    },
+    "body": {
+      "en": "Take a handle on a star, an egg, a thread or a Gridfinity bin, for example, and the field whose number it changes is framed in the properties. A click on the handle puts the cursor there, so you can type the exact number.\n\nA box now has fields for rounding its corners and its top and bottom edges. In a Gridfinity bin with a split compartment, each divider between the parts has a field for its place.",
+      "de": "Fasst du einen Griff an, etwa an einem Stern, einem Ei, einem Gewinde oder einer Gridfinity-Box, wird in den Eigenschaften das Feld eingerahmt, dessen Zahl er ändert. Ein Klick auf den Griff setzt den Cursor dort hinein, und du tippst den genauen Wert.\n\nEin Quader hat jetzt Felder für die Rundung seiner Ecken und seiner Kanten oben und unten. In einer Gridfinity-Box mit unterteiltem Fach hat jede Trennwand zwischen den Teilen ein Feld für ihren Platz.",
+      "da": "Tager du fat i et greb, for eksempel på en stjerne, et æg, et gevind eller en Gridfinity-kasse, bliver feltet, hvis tal det ændrer, indrammet i egenskaberne. Et klik på grebet sætter markøren der, så du kan skrive det præcise tal.\n\nEn kasse har nu felter til afrunding af hjørnerne og af kanterne foroven og forneden. I en Gridfinity-kasse med et opdelt rum har hver skillevæg mellem delene et felt til sin plads."
+    },
+    "guide": {
+      "chapter": "shapes"
+    }
+  },
+  {
+    "topic": {
+      "en": "Shapes",
+      "de": "Formen",
+      "da": "Former"
+    },
+    "title": {
+      "en": "Knurling ends cleanly at holes and edges",
+      "de": "Rändel enden sauber an Löchern und Kanten",
+      "da": "Rifling slutter rent ved huller og kanter"
+    },
+    "body": {
+      "en": "Raised knurling, grooves and honeycomb now end under an even slope at a hole, a slot or a chamfer. Before, the last millimetre was frayed into small splinters. With the placement \"All round\" they end as before.\n\nA design you saved keeps the pattern it has. Change its texture to get the new edge.",
+      "de": "Erhabene Rändel, Rillen und Waben enden an einem Loch, einem Schlitz oder einer Fase jetzt unter einer gleichmäßigen Schräge. Vorher war der letzte Millimeter in kleine Splitter ausgefranst. Bei der Platzierung „Rundum“ enden sie wie bisher.\n\nEin gespeicherter Entwurf behält sein Muster. Ändere die Oberflächenstruktur, dann bekommt es den neuen Rand.",
+      "da": "Hævet rifling, riller og bikuber slutter nu under en jævn skråning ved et hul, en slids eller en affasning. Før var den sidste millimeter flosset i små splinter. Med placeringen \"Hele vejen rundt\" slutter den som før.\n\nEt gemt design beholder det mønster, det har. Ændr overfladestrukturen for at få den nye kant."
+    },
+    "guide": {
+      "section": "surfaceTexture"
+    }
+  },
+  {
+    "topic": {
       "en": "Handling",
       "de": "Bedienung",
       "da": "Betjening"
@@ -131,9 +171,9 @@
       "da": "Skitser: åbn dem trygt, importér mere"
     },
     "body": {
-      "en": "– Edit sketch and then Finish without a change: the body stays as it is, with its hollowing and its size.\n– The selection frame and the Erase window go by the curve itself, so they no longer miss the top of a bow.\n– A click on an existing line while you draw sets the next point there.\n– More SVG and DXF files come in right, for example with sizes in percent or a hole in a thin large ring.",
-      "de": "– „Skizze bearbeiten“ und dann ohne Änderung abschließen: Der Körper bleibt, wie er ist, mit Aushöhlung und Größe.\n– Auswahlrahmen und Radierfenster richten sich nach der Kurve selbst und verfehlen den Scheitel eines Bogens nicht mehr.\n– Ein Klick auf eine vorhandene Linie setzt beim Zeichnen dort den nächsten Punkt.\n– Mehr SVG- und DXF-Dateien kommen richtig an, etwa mit Größen in Prozent oder dem Loch in einem dünnen, großen Ring.",
-      "da": "– Redigér skitse og derefter afslut uden at ændre noget: formen bliver, som den er, med udhuling og størrelse.\n– Markeringsrammen og sletterammen følger selve kurven og rammer nu også toppen af en bue.\n– Et klik på en eksisterende linje, mens du tegner, sætter det næste punkt der.\n– Flere SVG- og DXF-filer kommer rigtigt ind, for eksempel med størrelser i procent eller med hullet i en tynd, stor ring."
+      "en": "– Edit sketch and then Finish without a change: the body stays as it is, with its hollowing and its size.\n– The selection frame and the Erase window go by the curve itself, so they no longer miss the top of a bow.\n– A click on an existing line while you draw sets the next point there.\n– More SVG and DXF files come in right, for example with sizes in percent or a hole in a thin large ring.\n– A hole that shares a corner with its outline is now cut out.\n– A filled SVG shape whose line was left open comes in closed, as browsers show it.",
+      "de": "– „Skizze bearbeiten“ und dann ohne Änderung abschließen: Der Körper bleibt, wie er ist, mit Aushöhlung und Größe.\n– Auswahlrahmen und Radierfenster richten sich nach der Kurve selbst und verfehlen den Scheitel eines Bogens nicht mehr.\n– Ein Klick auf eine vorhandene Linie setzt beim Zeichnen dort den nächsten Punkt.\n– Mehr SVG- und DXF-Dateien kommen richtig an, etwa mit Größen in Prozent oder dem Loch in einem dünnen, großen Ring.\n– Ein Loch, das eine Ecke mit seinem Umriss teilt, wird jetzt ausgeschnitten.\n– Eine gefüllte SVG-Form mit offener Linie kommt geschlossen an, so wie Browser sie zeigen.",
+      "da": "– Redigér skitse og derefter afslut uden at ændre noget: formen bliver, som den er, med udhuling og størrelse.\n– Markeringsrammen og sletterammen følger selve kurven og rammer nu også toppen af en bue.\n– Et klik på en eksisterende linje, mens du tegner, sætter det næste punkt der.\n– Flere SVG- og DXF-filer kommer rigtigt ind, for eksempel med størrelser i procent eller med hullet i en tynd, stor ring.\n– Et hul, der deler et hjørne med sin kontur, bliver nu skåret ud.\n– En udfyldt SVG-form med en åben linje kommer lukket ind, som browsere viser den."
     },
     "guide": {
       "chapter": "sketches"
@@ -282,12 +322,32 @@
       "da": "Egen server: ét design på to computere"
     },
     "body": {
-      "en": "If a design on your own server was changed on two computers, layerling puts files, notes and measurements from both together when you open it again. If the bodies were changed on both, the version on the server opens and yours is kept as a design of its own.\n\nA change that never reached the server, because the connection was gone say, is no longer lost.",
-      "de": "Wurde ein Entwurf auf deinem eigenen Server an zwei Rechnern geändert, führt layerling Dateien, Notizen und Messungen von beiden zusammen, wenn du ihn wieder öffnest. Wurden die Körper an beiden geändert, öffnet sich die Fassung vom Server, und deine bleibt als eigener Entwurf erhalten.\n\nEine Änderung, die den Server nie erreicht hat, etwa weil die Verbindung weg war, geht nicht mehr verloren.",
-      "da": "Er et design på din egen server ændret på to computere, lægger layerling filer, noter og målinger fra begge sammen, når du åbner det igen. Er formerne ændret på begge, åbnes versionen fra serveren, og din beholdes som et selvstændigt design.\n\nEn ændring, der aldrig nåede serveren, for eksempel fordi forbindelsen var væk, går ikke længere tabt."
+      "en": "If a design on your own server was changed on two computers, layerling puts files, notes and measurements from both together when you open it again. If the bodies were changed on both, the version on the server opens and yours is kept as a design of its own.\n\nA change that never reached the server, because the connection was gone say, is no longer lost. Nor is one your browser had no room to store while another tab saved the same design: it is kept as a design of its own.",
+      "de": "Wurde ein Entwurf auf deinem eigenen Server an zwei Rechnern geändert, führt layerling Dateien, Notizen und Messungen von beiden zusammen, wenn du ihn wieder öffnest. Wurden die Körper an beiden geändert, öffnet sich die Fassung vom Server, und deine bleibt als eigener Entwurf erhalten.\n\nEine Änderung, die den Server nie erreicht hat, etwa weil die Verbindung weg war, geht nicht mehr verloren. Auch nicht eine, für die der Browser keinen Platz mehr hatte, während ein anderer Tab denselben Entwurf gespeichert hat: Sie bleibt als eigener Entwurf erhalten.",
+      "da": "Er et design på din egen server ændret på to computere, lægger layerling filer, noter og målinger fra begge sammen, når du åbner det igen. Er formerne ændret på begge, åbnes versionen fra serveren, og din beholdes som et selvstændigt design.\n\nEn ændring, der aldrig nåede serveren, for eksempel fordi forbindelsen var væk, går ikke længere tabt. Heller ikke en, som browseren ikke havde plads til, mens en anden fane gemte det samme design: den beholdes som et selvstændigt design."
     },
     "guide": {
       "chapter": "files"
+    }
+  },
+  {
+    "topic": {
+      "en": "Files, import and export",
+      "de": "Dateien, Import und Export",
+      "da": "Filer, import og eksport"
+    },
+    "title": {
+      "en": "3MF files from OpenSCAD and Bambu Studio come in right",
+      "de": "3MF-Dateien aus OpenSCAD und Bambu Studio kommen richtig an",
+      "da": "3MF-filer fra OpenSCAD og Bambu Studio kommer rigtigt ind"
+    },
+    "body": {
+      "en": "– A model with a hole or a hollow from a development version of OpenSCAD is one closed body again.\n– Bambu Studio projects that lost their names and filament colours on import now keep them.\n– If a 3MF refers to parts it does not hold, the message says how many were left out.",
+      "de": "– Ein Modell mit Loch oder Hohlraum aus einer Entwicklungsversion von OpenSCAD ist wieder ein geschlossener Körper.\n– Projekte aus Bambu Studio, die beim Einlesen Namen und Filamentfarben verloren, behalten sie jetzt.\n– Verweist eine 3MF auf Teile, die nicht darin sind, sagt die Meldung, wie viele fehlen.",
+      "da": "– En model med et hul eller et hulrum fra en udviklingsversion af OpenSCAD er igen ét lukket objekt.\n– Projekter fra Bambu Studio, som mistede navne og filamentfarver ved import, beholder dem nu.\n– Henviser en 3MF til dele, den ikke indeholder, siger meddelelsen, hvor mange der blev udeladt."
+    },
+    "guide": {
+      "section": "importing"
     }
   },
   {
@@ -319,9 +379,9 @@
       "da": "Små ting rettet"
     },
     "body": {
-      "en": "– A dormer on a roof no longer loses a corner when you group it.\n– The plate of a new loose insert in a hollowed box is always 0.8 mm thick; often it was only 0.4 mm.\n– In a group in several colours, a part standing on a floor no longer colours the floor around it.\n– The mirror buttons in a sketch show the right signs again.\n– OBJ files with a # in the names of their materials keep their parts and colours apart.\n– Grouping the coloured parts of an imported STEP file, such as a circuit board, keeps their colours.\n• Knurling set to rise out of a body now raises its diamonds; before, it was turned inside out.\n• The hatching on flush faces stays fine when everything is selected.\n• On a turned body, a size handle now marks the field whose value it changes.",
-      "de": "– Eine Gaube auf einem Dach verliert beim Gruppieren keine Ecke mehr.\n– Die Platte eines neuen losen Einsatzes in einer ausgehöhlten Box ist immer 0,8 mm dick; oft waren es nur 0,4 mm.\n– In einer mehrfarbigen Gruppe färbt ein Teil, das auf einem Boden steht, den Boden um sich herum nicht mehr mit.\n– Die Spiegeln-Knöpfe in der Skizze zeigen wieder die richtigen Zeichen.\n– Bei OBJ-Dateien mit einem # in den Materialnamen bleiben Teile und Farben getrennt.\n– Beim Gruppieren der farbigen Teile einer importierten STEP-Datei, etwa einer Platine, bleiben die Farben erhalten.\n• Eine Rändelung, die aus dem Körper heraus stehen soll, hebt jetzt ihre Rauten an; vorher war sie umgestülpt.\n• Die Schraffur auf bündigen Flächen bleibt fein, auch wenn alles ausgewählt ist.\n• An einem gedrehten Körper zeigt ein Größengriff jetzt das Feld an, dessen Wert er ändert.",
-      "da": "– En kvist på et tag mister ikke længere et hjørne, når du grupperer den.\n– Pladen i en ny løs indsats i en udhulet kasse er altid 0,8 mm tyk; ofte var den kun 0,4 mm.\n– I en flerfarvet gruppe farver en del, der står på en bund, ikke længere bunden omkring sig.\n– Spejlknapperne i en skitse viser igen de rigtige tegn.\n– OBJ-filer med et # i materialenavnene holder deres dele og farver adskilt.\n– Når du grupperer de farvede dele af en importeret STEP-fil, fx et printkort, bevares farverne.\n• En rifling, der skal stå ud af legemet, løfter nu sine romber; før var den vendt på vrangen.\n• Skraveringen på flugtende flader forbliver fin, også når alt er valgt.\n• På et drejet legeme viser et størrelsesgreb nu det felt, hvis værdi det ændrer."
+      "en": "– A dormer on a roof no longer loses a corner when you group it.\n– The plate of a new loose insert in a hollowed box is always 0.8 mm thick; often it was only 0.4 mm.\n– In a group in several colours, a part standing on a floor no longer colours the floor around it.\n– The mirror buttons in a sketch show the right signs again.\n– OBJ files with a # in the names of their materials keep their parts and colours apart.\n– Grouping the coloured parts of an imported STEP file, such as a circuit board, keeps their colours.\n– Knurling set to rise out of a body now raises its diamonds; before, it was turned inside out.\n– The hatching on flush faces stays fine when everything is selected.\n– On a turned body, a size handle now marks the field whose value it changes.\n– See-through bodies stay see-through when you group them or cut a hole into them.\n– Windows and bars stay within reach when the view gets lower, and a view bar unfolded at the lower edge shows all its buttons.\n– The tape measure writes a decimal comma where your language has one.",
+      "de": "– Eine Gaube auf einem Dach verliert beim Gruppieren keine Ecke mehr.\n– Die Platte eines neuen losen Einsatzes in einer ausgehöhlten Box ist immer 0,8 mm dick; oft waren es nur 0,4 mm.\n– In einer mehrfarbigen Gruppe färbt ein Teil, das auf einem Boden steht, den Boden um sich herum nicht mehr mit.\n– Die Spiegeln-Knöpfe in der Skizze zeigen wieder die richtigen Zeichen.\n– Bei OBJ-Dateien mit einem # in den Materialnamen bleiben Teile und Farben getrennt.\n– Beim Gruppieren der farbigen Teile einer importierten STEP-Datei, etwa einer Platine, bleiben die Farben erhalten.\n– Eine Rändelung, die aus dem Körper heraus stehen soll, hebt jetzt ihre Rauten an; vorher war sie umgestülpt.\n– Die Schraffur auf bündigen Flächen bleibt fein, auch wenn alles ausgewählt ist.\n– An einem gedrehten Körper zeigt ein Größengriff jetzt das Feld an, dessen Wert er ändert.\n– Durchsichtige Körper bleiben durchsichtig, wenn du sie gruppierst oder ein Loch hineinschneidest.\n– Fenster und Leisten bleiben erreichbar, wenn die Ansicht niedriger wird, und eine am unteren Rand aufgeklappte Ansichtsleiste zeigt alle Knöpfe.\n– Das Maßband schreibt ein Dezimalkomma, wo deine Sprache eines hat.",
+      "da": "– En kvist på et tag mister ikke længere et hjørne, når du grupperer den.\n– Pladen i en ny løs indsats i en udhulet kasse er altid 0,8 mm tyk; ofte var den kun 0,4 mm.\n– I en flerfarvet gruppe farver en del, der står på en bund, ikke længere bunden omkring sig.\n– Spejlknapperne i en skitse viser igen de rigtige tegn.\n– OBJ-filer med et # i materialenavnene holder deres dele og farver adskilt.\n– Når du grupperer de farvede dele af en importeret STEP-fil, fx et printkort, bevares farverne.\n– En rifling, der skal stå ud af legemet, løfter nu sine romber; før var den vendt på vrangen.\n– Skraveringen på flugtende flader forbliver fin, også når alt er valgt.\n– På et drejet legeme viser et størrelsesgreb nu det felt, hvis værdi det ændrer.\n– Gennemsigtige objekter forbliver gennemsigtige, når du grupperer dem eller skærer et hul i dem.\n– Vinduer og bjælker forbliver inden for rækkevidde, når visningen bliver lavere, og en visningsbjælke, der foldes ud ved den nederste kant, viser alle sine knapper.\n– Målebåndet skriver decimalkomma, hvor dit sprog har det."
     }
   }
 ]

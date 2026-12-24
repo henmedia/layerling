@@ -6,6 +6,14 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Two tabs and a full browser storage:** when the browser has no room for a change to a design from your server and another tab saves the same design, the change is now kept as a copy of its own. Before, the other tab's version took its place and the change was gone. If there is no room for the copy either, it stays open in this tab, and the browser asks before you close it.
+
+- **Server designs in two tabs:** opening the card while another tab has just saved the very same change once more now sends the change. Before, it made a copy nobody needed and sent nothing.
+
+- **Server designs in two tabs:** when you open a card while another tab is still sending that design, layerling waits a few seconds for it to finish. Before, this could leave you with a copy you did not need.
+
+- **Surface patterns:** raised or centred knurling, grooves and honeycomb now end cleanly at a hole, a slot or a chamfer. They stop under an even slope that rises from the edge, like the chamfer on a turned knurl. With the placement "All round" they end as before. Before, the last millimetre was frayed into small splinters. A design you saved keeps the pattern it has; change its texture to get the new edge.
+
 - **Drag a group by the space between its parts (Discussion #3027, uninteressant2026):** A selected group or bundle can be dragged anywhere within its frame, also where there is nothing between its parts (`lib/frameGrab.ts`). Until now you had to hit a part, which is hard when they are small and far apart. Snapping, **Alt** for a copy and **Esc** work as in any drag. A click there still clears the selection, and **Shift** still draws a selection box. Several loose bodies selected together are not dragged this way, a finger still turns the view there, and so does the left button with the mouse set like Bambu Studio and OrcaSlicer.
 
 - **Grouping keeps the colours of imported bodies (Discussion #2959):** grouping a bundle in several colours (or a group with Multicolor on) together with imported bodies, without a hole, showed one colour. The group now starts with Multicolor on, as it already did when a hole was among them.
