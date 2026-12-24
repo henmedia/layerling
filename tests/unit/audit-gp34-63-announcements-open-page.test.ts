@@ -67,3 +67,19 @@ it("is looked at again when a computer that slept shows the page", async () => {
   await act(async () => { document.dispatchEvent(new Event("visibilitychange")); });
   expect(page.latest.shown).toBeNull();
 });
+
+it("shows the older of two once the newest is hidden, and the footer brings the newest back", async () => {
+  list = [entry("greeting", "22", "30", { dismissible: false }), entry("break", "23", "28")];
+  const page = await tab();
+  expect(page.latest.shown?.id).toBe("break");
+  await act(async () => page.latest.close());
+  expect([page.latest.shown?.id, page.latest.dismissible]).toEqual(["greeting", false]);
+
+  list = [entry("greeting", "22", "30"), entry("break", "23", "28")];
+  const other = await tab();
+  expect(other.latest.shown?.id).toBe("greeting");
+  await act(async () => other.latest.close());
+  expect([other.latest.shown, other.latest.closedButActive]).toEqual([null, true]);
+  await act(async () => other.latest.reopen());
+  expect(other.latest.shown?.id).toBe("break");
+});

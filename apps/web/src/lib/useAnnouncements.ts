@@ -118,7 +118,9 @@ export function useAnnouncements() {
     };
   }, [list]);
 
-  const current = now === null ? null : activeAnnouncements(list, now)[0] ?? null;
+  const running = now === null ? [] : activeAnnouncements(list, now);
+  // Of two that run at once the older one comes up when the newest has been hidden.
+  const current = running.find((entry) => !(isDismissibleAt(entry, now ?? 0) && closed.includes(entry.id))) ?? running[0] ?? null;
   const dismissible = current !== null && now !== null && isDismissibleAt(current, now);
   const isClosed = current && dismissible ? closed.includes(current.id) : false;
 
