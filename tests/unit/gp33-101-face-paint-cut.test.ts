@@ -344,7 +344,7 @@ describe("paint per face on a mesh built coarser", () => {
     const intersect = vi.spyOn(methods as { intersect: () => unknown }, "intersect");
     sample.intersect(sample).delete();
     expect(intersect).toHaveBeenCalledTimes(1);
-    const { colours: kept, closed } = look(withRebasedPaint(meshBody(triangles, colours), plain(), true));
+    const { colours: kept, closed } = look(withRebasedPaint(meshBody(triangles, colours), plain()));
     const calls = intersect.mock.calls.length;
     intersect.mockRestore();
     sample.delete();
@@ -352,5 +352,66 @@ describe("paint per face on a mesh built coarser", () => {
     expect(kept[RED].area).toBeCloseTo(1024 * 0.09, 2);
     expect(kept[GREEN]).toBeUndefined();
     expect(closed).toBe(true);
+  });
+
+  it.each([["along", 0, 480, 9.8], ["across", 90, 480, 9.8], ["aslant", 45, 330, 6.8]] as const)("takes no longer for long stripes %s the triangle", (_, degrees, count, half) => {
+    // Stripes of 0.025 mm with one of 0.015 mm, too narrow to keep, between each two: all of it one red patch.
+    const turn = THREE.MathUtils.degToRad(degrees);
+    const triangles: Point[][] = [];
+    const colours: string[] = [];
+    const stripe = (low: number, high: number, colour: string) => {
+      const [a, b, c, d] = ([[-half, low], [half, low], [half, high], [-half, high]] as const)
+        .map(([x, y]): Point => [x * Math.cos(turn) - y * Math.sin(turn), 20, -(x * Math.sin(turn) + y * Math.cos(turn))]);
+      triangles.push([a, b, c], [a, c, d]);
+      colours.push(colour, colour);
+    };
+    for (let index = 0; index < count; index += 1) {
+      const low = (index - count / 2) * 0.04;
+      stripe(low, low + 0.025, RED);
+      stripe(low + 0.025, low + 0.04, GREEN);
+    }
+    const body = meshBody(triangles, colours);
+    // Counted, not timed: the cut looks at the clock once in 256 steps, however long a step takes.
+    const clock = vi.spyOn(performance, "now").mockReturnValue(0);
+    const made = withRebasedPaint(body, plain());
+    const steps = clock.mock.calls.length * 256;
+    clock.mockRestore();
+    expect(steps).toBeGreaterThan(count);
+    expect(steps).toBeLessThan(count * 12000);
+    const { colours: kept, closed } = look(made);
+    expect(Math.abs(kept[RED].area - 2 * half * count * 0.04)).toBeLessThan(0.5);
+    expect(kept[GREEN]).toBeUndefined();
+    expect(closed).toBe(true);
+  });
+
+  it("stops by the clock wherever it is, and leaves whole triangles then", () => {
+    const body = chequered(8);
+    const target = plain();
+    const whole = rebasePaintStrokes(body.paint!, body, target);
+    let stopped = 0;
+    let made = target;
+    // The time runs out at the first look at the clock, then at a later one each time, until it is through.
+    for (let looks = 1; made.importedMesh === target.importedMesh && looks < 100000; looks = Math.ceil(looks * 1.2)) {
+      let left = looks;
+      const clock = vi.spyOn(performance, "now").mockImplementation(() => ((left -= 1) >= 0 ? 0 : 1e6));
+      try {
+        made = withRebasedPaint(body, target);
+      } finally {
+        clock.mockRestore();
+      }
+      if (made.importedMesh !== target.importedMesh) continue;
+      stopped += 1;
+      expect(made.paint).toEqual(whole);
+    }
+    expect(stopped).toBeGreaterThan(10);
+    expect(look(made).colours[RED].area).toBeCloseTo(1200, 1);
+    expect(look(made).closed).toBe(true);
+    // A preview stopped so is cut when it is applied.
+    let first = true;
+    const clock = vi.spyOn(performance, "now").mockImplementation(() => (first ? ((first = false), 0) : 1e6));
+    const preview = withRebasedPaint(body, target, true);
+    clock.mockRestore();
+    expect(preview.importedMesh).toBe(target.importedMesh);
+    expect(look(withPaintFinished(body, preview)).colours[RED].area).toBeCloseTo(1200, 1);
   });
 });

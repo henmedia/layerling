@@ -27,7 +27,8 @@ const ON_SIDE = 1e-5;
 const SAME_FACING = 0.9;
 /**
  * What a cut takes, in milliseconds on a normal PC: for each painted face, each edge of a colour and each triangle an edge
- * runs through. Counted, not timed, so the same body always comes out the same.
+ * runs through. Counted first, not timed, so the same body comes out the same; the clock (Clock) only stops what takes
+ * longer than reckoned.
  */
 const FACE_TIME = 0.0025;
 const EDGE_TIME = 0.035;
@@ -36,6 +37,8 @@ const TRIANGLE_TIME = 0.2;
 export const PAINT_CUT_TIME = 3000;
 /** ... and for the preview of a fillet, made again at every size: it has to follow the hand. */
 export const PAINT_CUT_PREVIEW_TIME = 300;
+/** How far beyond its limit a cut may be reckoned, or run by the clock, once it has begun. */
+const TIME_SLACK = 1.2;
 /** Sides looked at to say how many edges the colours have before anything is worked out. */
 const SAMPLES = 6000;
 /** Cells along each side of the grid roomBeside looks in. */
@@ -55,8 +58,28 @@ type Piece = { color: string | null; polygons: Point2[][] };
 type FlatPiece = { color: string | null; corners: [number, number, number] };
 type Edges = { from: Int32Array; to: Int32Array };
 
+/** Thrown out of a cut that takes longer than it may. */
+class OutOfTime extends Error {}
+/** Looked at in every loop that grows with the paint: ends the cut (OutOfTime) when its time is over. */
+class Clock {
+  private readonly end: number;
+  private steps = 0;
+  constructor(time: number) {
+    this.end = performance.now() + time;
+  }
+  /** Where a step can take long, as one of the kernel's does. */
+  look() {
+    if (performance.now() > this.end) throw new OutOfTime();
+  }
+  /** For many short steps: looks at every 256th. */
+  tick() {
+    this.steps += 1;
+    if ((this.steps & 255) === 0) this.look();
+  }
+}
+
 /** The edges round the painted faces of each colour, by corner of `ids`: those with no face of the same colour across. */
-function colourEdges(faces: readonly number[], corner: (at: number) => number, colourOf: (face: number) => string): Edges {
+function colourEdges(faces: readonly number[], corner: (at: number) => number, colourOf: (face: number) => string, clock: Clock): Edges {
   const byColour = new Map<string, number[]>();
   faces.forEach((face, at) => {
     const colour = colourOf(face);
@@ -72,6 +95,7 @@ function colourEdges(faces: readonly number[], corner: (at: number) => number, c
     const count = new Int32Array(table.capacity);
     const each = (visit: (a: number, b: number) => void) => {
       for (const at of list) {
+        clock.tick();
         for (let side = 0; side < 3; side += 1) {
           const a = corner(at * 3 + side), b = corner(at * 3 + ((side + 1) % 3));
           if (a !== b) visit(a, b);
@@ -100,7 +124,7 @@ function colourEdges(faces: readonly number[], corner: (at: number) => number, c
  * Edges running as often into a corner as out of it, joined into closed outlines of corners. `at`: where a corner lies;
  * where outlines meet in a corner, each goes on along the edge furthest to its left, so none crosses another.
  */
-function outlines(edges: ReadonlyArray<readonly [number, number]>, at?: (corner: number) => Point2): number[][] {
+function outlines(edges: ReadonlyArray<readonly [number, number]>, clock: Clock, at?: (corner: number) => Point2): number[][] {
   const next = new Map<number, number[]>();
   for (const [a, b] of edges) {
     const list = next.get(a);
@@ -135,6 +159,7 @@ function outlines(edges: ReadonlyArray<readonly [number, number]>, at?: (corner:
       let before = start;
       let to = list.pop()!;
       while (to !== start) {
+        clock.tick();
         way.push(to);
         const after = onward(before, to);
         if (after === undefined) return loops;
@@ -179,7 +204,7 @@ function measure(polygons: ReadonlyArray<ReadonlyArray<readonly [number, number]
  * Whether a triangle, its box `reach` wider, comes near any of the edges in `ends` (nine numbers each): a quick look in a
  * grid of the room, asked for every face of the new mesh, most of which are near none. True for one too large to say.
  */
-function roomBeside(ends: ArrayLike<number>) {
+function roomBeside(ends: ArrayLike<number>, clock: Clock) {
   const low = [Infinity, Infinity, Infinity];
   const high = [-Infinity, -Infinity, -Infinity];
   for (let index = 0; index < ends.length; index += 1) {
@@ -192,6 +217,7 @@ function roomBeside(ends: ArrayLike<number>) {
   const from = [0, 0, 0];
   const to = [0, 0, 0];
   for (let at = 0; at < ends.length; at += 9) {
+    clock.tick();
     // Piece by piece, each about a cell long: the box of a long slanting edge is most of the room.
     const pieces = Math.max(1, Math.ceil(Math.hypot(ends[at + 3] - ends[at], ends[at + 4] - ends[at + 1], ends[at + 5] - ends[at + 2]) / size));
     for (let piece = 0; piece < pieces; piece += 1) {
@@ -337,51 +363,75 @@ class FlatTriangle {
   }
 }
 
-/** Outlines in a plane, sorted into rows by height: says which of them a point lies in, without going over all of them. */
-class FlatOutlines {
-  private readonly rows: { x: number; y: number; toX: number; toY: number; owner: number }[][];
-  private readonly from: number;
-  private readonly perRow: number;
-  constructor(outlines: readonly (readonly Point2[])[]) {
-    let sides = 0;
-    let from = Infinity;
-    let to = -Infinity;
-    for (const outline of outlines) {
-      sides += outline.length;
-      for (const [, y] of outline) {
-        from = Math.min(from, y);
-        to = Math.max(to, y);
-      }
-    }
-    this.rows = Array.from({ length: Math.max(1, Math.min(1024, Math.ceil(Math.sqrt(sides)))) }, () => []);
-    this.from = from;
-    this.perRow = this.rows.length / Math.max(to - from, 1e-9);
+/** What lies beside an outline is asked for this far (mm) outside it. */
+const OUTSIDE = 1e-3;
+/** A side is looked for this close (mm) to such a point: the one along the outline lies OUTSIDE away. */
+const BESIDE = 1.5 * OUTSIDE;
+
+/** The sides of outlines in a grid of the plane: says inside whose outline, close to its edge, a point lies. */
+class FlatSides {
+  private readonly cells = new Map<number, number[]>();
+  /** From, to and owner of each side, five numbers. */
+  private readonly sides: number[] = [];
+  private readonly size: number;
+  constructor(outlines: readonly (readonly Point2[])[], private readonly clock: Clock) {
+    // Cells so large that a side lies in about eight on average, however long the sides are and whichever way they run.
+    const count = outlines.reduce((sum, outline) => sum + outline.length, 0);
+    this.size = Math.max(measure(outlines).length / (count * 8 + 200), BESIDE * 2);
   }
-  private row(y: number) {
-    return Math.max(0, Math.min(this.rows.length - 1, Math.floor((y - this.from) * this.perRow)));
+  private cell(x: number, y: number) {
+    return Math.floor(x / this.size) * 0x4000000 + Math.floor(y / this.size);
   }
   add(outlines: readonly (readonly Point2[])[], owner: number) {
     for (const outline of outlines) {
       outline.forEach(([x, y], index) => {
         const [toX, toY] = outline[(index + 1) % outline.length];
-        for (let row = this.row(Math.min(y, toY)); row <= this.row(Math.max(y, toY)); row += 1) this.rows[row].push({ x, y, toX, toY, owner });
+        const side = this.sides.length;
+        this.sides.push(x, y, toX, toY, owner);
+        const steps = Math.max(1, Math.ceil(Math.hypot(toX - x, toY - y) / this.size));
+        // Step by step, each at most a cell long: the box round it lies in four cells at most, BESIDE wider in nine.
+        for (let step = 0; step < steps; step += 1) {
+          this.clock.tick();
+          const x1 = x + ((toX - x) * step) / steps, x2 = x + ((toX - x) * (step + 1)) / steps;
+          const y1 = y + ((toY - y) * step) / steps, y2 = y + ((toY - y) * (step + 1)) / steps;
+          const endX = Math.floor((Math.max(x1, x2) + BESIDE) / this.size), endY = Math.floor((Math.max(y1, y2) + BESIDE) / this.size);
+          for (let cx = Math.floor((Math.min(x1, x2) - BESIDE) / this.size); cx <= endX; cx += 1) {
+            for (let cy = Math.floor((Math.min(y1, y2) - BESIDE) / this.size); cy <= endY; cy += 1) {
+              const key = cx * 0x4000000 + cy;
+              const list = this.cells.get(key);
+              if (!list) this.cells.set(key, [side]);
+              else if (list[list.length - 1] !== side) list.push(side);
+            }
+          }
+        }
       });
     }
   }
-  /** The owner of the outlines the point lies in, or -1. */
-  at(px: number, py: number): number {
-    const inside = new Set<number>();
-    for (const { x, y, toX, toY, owner } of this.rows[this.row(py)]) {
-      if (y > py === toY > py || px >= x + ((py - y) / (toY - y)) * (toX - x)) continue;
-      if (!inside.delete(owner)) inside.add(owner);
+  /** The owner of the nearest side within BESIDE of a point, if it has the point on its left, the inside; or -1. */
+  inside(px: number, py: number): number {
+    const { sides } = this;
+    let owner = -1;
+    let least = BESIDE;
+    for (const side of this.cells.get(this.cell(px, py)) ?? []) {
+      this.clock.tick();
+      const x = sides[side], y = sides[side + 1], runX = sides[side + 2] - x, runY = sides[side + 3] - y;
+      const length = Math.hypot(runX, runY);
+      const distance = (runX * (py - y) - runY * (px - x)) / length;
+      const along = (runX * (px - x) + runY * (py - y)) / length;
+      // Beside the side itself: beyond its end the line it lies on says nothing.
+      if (along < 0 || along > length) continue;
+      // Where two outlines meet, both have a side here: the one the point is inside of counts.
+      const nearer = Math.abs(distance) < least - 1e-6;
+      if (!nearer && !(distance > 0 && distance < least + 1e-6)) continue;
+      least = Math.min(least, Math.abs(distance));
+      owner = distance > 0 ? sides[side + 4] : -1;
     }
-    for (const owner of inside) return owner;
-    return -1;
+    return owner;
   }
 }
 
 /** The pieces of a triangle by colour (null: none), as outlines turned the way it faces; or the one colour all of it has. */
-function piecesOf(runtime: ManifoldToplevel, flat: FlatTriangle, painted: ReadonlyMap<string, Point2[][]>): Piece[] {
+function piecesOf(runtime: ManifoldToplevel, flat: FlatTriangle, painted: ReadonlyMap<string, Point2[][]>, clock: Clock): Piece[] {
   const made: Array<{ delete(): void }> = [];
   const keep = <T extends { delete(): void }>(entry: T) => {
     made.push(entry);
@@ -392,6 +442,7 @@ function piecesOf(runtime: ManifoldToplevel, flat: FlatTriangle, painted: Readon
     let rest = whole;
     const regions: { color: string | null; region: CrossSection }[] = [];
     painted.forEach((loops, color) => {
+      clock.look();
       // Corners in a straight line, left of the old mesh's triangles, go first.
       const outline = keep(keep(new runtime.CrossSection(loops, "Positive")).simplify(1e-5));
       const region = keep(outline.intersect(rest));
@@ -405,6 +456,7 @@ function piecesOf(runtime: ManifoldToplevel, flat: FlatTriangle, painted: Readon
     const narrow: { part: CrossSection; outlines: Point2[][] }[] = [];
     let largest: { color: string | null; area: number } = { color: null, area: -1 };
     for (const { color, region } of regions) {
+      clock.look();
       const parts: CrossSection[] = [];
       const outlines: Point2[][] = [];
       // A hole that touches the outline round it now and then comes as a part of its own, of less than no area, or not at
@@ -412,6 +464,7 @@ function piecesOf(runtime: ManifoldToplevel, flat: FlatTriangle, painted: Readon
       const apart = region.decompose().map(keep);
       const total = apart.reduce((sum, part) => sum + Math.abs(part.area()), 0);
       for (const part of Math.abs(total - region.area()) <= 1e-4 * total ? apart : [region]) {
+        clock.tick();
         const own = part.toPolygons() as Point2[][];
         const size = measure(own);
         if (size.area > largest.area) largest = { color, area: size.area };
@@ -427,8 +480,8 @@ function piecesOf(runtime: ManifoldToplevel, flat: FlatTriangle, painted: Readon
     if (wide.length === 0) return [{ color: largest.color, polygons: [] }];
     if (wide.length === 1) return [{ color: wide[0].color, polygons: [] }];
     if (narrow.length) {
-      // Looked up just outside each side of a narrow piece, not cut with the wide ones: there can be hundreds of both.
-      const known = new FlatOutlines([...wide, ...narrow].flatMap(({ outlines }) => outlines));
+      // Looked up just outside each side of a narrow piece, not cut with the wide ones: there can be thousands of both.
+      const known = new FlatSides([...wide, ...narrow].flatMap(({ outlines }) => outlines), clock);
       wide.forEach(({ outlines }, owner) => known.add(outlines, owner));
       for (const { part, outlines } of narrow) {
         const shared = wide.map(() => 0);
@@ -440,7 +493,7 @@ function piecesOf(runtime: ManifoldToplevel, flat: FlatTriangle, painted: Readon
             const steps = Math.min(32, Math.ceil(length / 0.25));
             for (let step = 0; step < steps; step += 1) {
               const along = (step + 0.5) / steps;
-              const owner = known.at(x + (toX - x) * along + ((toY - y) / length) * 1e-3, y + (toY - y) * along - ((toX - x) / length) * 1e-3);
+              const owner = known.inside(x + (toX - x) * along + ((toY - y) / length) * OUTSIDE, y + (toY - y) * along - ((toX - x) / length) * OUTSIDE);
               if (owner >= 0) shared[owner] += length / steps;
             }
           });
@@ -450,6 +503,7 @@ function piecesOf(runtime: ManifoldToplevel, flat: FlatTriangle, painted: Readon
         known.add(outlines, best);
       }
     }
+    clock.look();
     return wide.map(({ color, parts }) => ({ color, polygons: (parts.length === 1 ? parts[0] : keep(runtime.CrossSection.union(parts))).toPolygons() as Point2[][] }));
   } finally {
     made.forEach((entry) => entry.delete());
@@ -511,16 +565,32 @@ class FlatNodes {
  * The pieces of one triangle as triangles that meet corner to corner: the corners the pieces have between them, those
  * hardly apart made one, stand on every outline they touch. Null when they do not fill the triangle.
  */
-function trianglesOf(runtime: ManifoldToplevel, flat: FlatTriangle, pieces: readonly Piece[]): { points: Point2[]; triangles: FlatPiece[] } | null {
+function trianglesOf(runtime: ManifoldToplevel, flat: FlatTriangle, pieces: readonly Piece[], clock: Clock): { points: Point2[]; triangles: FlatPiece[] } | null {
   const nodes = new FlatNodes(flat);
   const every = pieces.flatMap(({ polygons }) => polygons.flat());
-  const along = every.map((point) => ({ point, node: nodes.of(point) })).sort((left, right) => left.point[0] - right.point[0]);
-  const firstFrom = (x: number) => {
+  // Sorted along the axis the sides run along less, so few corners lie between the ends of one.
+  let sumX = 0;
+  let sumY = 0;
+  for (const { polygons } of pieces) {
+    for (const polygon of polygons) {
+      polygon.forEach(([x, y], index) => {
+        const [toX, toY] = polygon[(index + 1) % polygon.length];
+        sumX += Math.abs(toX - x);
+        sumY += Math.abs(toY - y);
+      });
+    }
+  }
+  const axis = sumX <= sumY ? 0 : 1;
+  const along = every.map((point) => {
+    clock.tick();
+    return { point, node: nodes.of(point) };
+  }).sort((left, right) => left.point[axis] - right.point[axis]);
+  const firstFrom = (value: number) => {
     let low = 0;
     let high = along.length;
     while (low < high) {
       const middle = (low + high) >> 1;
-      if (along[middle].point[0] < x) low = middle + 1;
+      if (along[middle].point[axis] < value) low = middle + 1;
       else high = middle;
     }
     return low;
@@ -543,8 +613,9 @@ function trianglesOf(runtime: ManifoldToplevel, flat: FlatTriangle, pieces: read
         const length = Math.hypot(dx, dy);
         const between: [number, number][] = [];
         if (length > 0) {
-          const end = Math.max(from[0], to[0]) + ON_SIDE;
-          for (let at = firstFrom(Math.min(from[0], to[0]) - ON_SIDE); at < along.length && along[at].point[0] <= end; at += 1) {
+          const end = Math.max(from[axis], to[axis]) + ON_SIDE;
+          for (let at = firstFrom(Math.min(from[axis], to[axis]) - ON_SIDE); at < along.length && along[at].point[axis] <= end; at += 1) {
+            clock.tick();
             const { point: [x, y], node } = along[at];
             const run = ((x - from[0]) * dx + (y - from[1]) * dy) / length;
             if (run > 0 && run < length && Math.abs((x - from[0]) * dy - (y - from[1]) * dx) / length < ON_SIDE) between.push([run, node]);
@@ -559,9 +630,10 @@ function trianglesOf(runtime: ManifoldToplevel, flat: FlatTriangle, pieces: read
         side(last, nodes.of(to));
       });
     }
-    const loops = outlines([...sides.values()].flat(), (node) => nodes.points[node]);
+    const loops = outlines([...sides.values()].flat(), clock, (node) => nodes.points[node]);
     if (!loops.length) continue;
     const corners = loops.flat();
+    clock.look();
     for (const triangle of runtime.triangulate(loops.map((loop) => loop.map((node) => nodes.points[node])), SNAP / 10)) {
       const own = triangle.map((index) => corners[index]) as [number, number, number];
       // Where an outline touches itself or another, a triangle can run from a corner and back to it: nothing.
@@ -573,14 +645,14 @@ function trianglesOf(runtime: ManifoldToplevel, flat: FlatTriangle, pieces: read
     }
   }
   const whole = measure([flat.corners]).area;
-  return Math.abs(area - whole) > 1e-3 * whole + SNAP * SNAP ? null : { points: nodes.points, triangles: withoutLines(nodes.points, triangles) };
+  return Math.abs(area - whole) > 1e-3 * whole + SNAP * SNAP ? null : { points: nodes.points, triangles: withoutLines(nodes.points, triangles, clock) };
 }
 
 /**
  * The triangles without those drawn out to a line (three corners along a side): the one across the long side of such a
  * triangle is divided at its third corner instead; at the edge of them all the face beyond is, by closeSeams.
  */
-function withoutLines(points: readonly Point2[], triangles: readonly FlatPiece[]): FlatPiece[] {
+function withoutLines(points: readonly Point2[], triangles: readonly FlatPiece[], clock: Clock): FlatPiece[] {
   const all: (FlatPiece | null)[] = [...triangles];
   const beside = new Map<string, number>();
   const take = (index: number) => all[index]!.corners.forEach((corner, side) => beside.set(`${corner},${all[index]!.corners[(side + 1) % 3]}`, index));
@@ -604,6 +676,7 @@ function withoutLines(points: readonly Point2[], triangles: readonly FlatPiece[]
   const waiting = all.map((_, index) => index);
   // Each step takes one such triangle away; the pieces it leaves can be another, so there is an end to it.
   for (let steps = triangles.length * 4; waiting.length && steps > 0; steps -= 1) {
+    clock.tick();
     const index = waiting.pop()!;
     const piece = all[index];
     const side = piece ? lineSide(piece.corners) : -1;
@@ -641,12 +714,13 @@ function sameFace(mesh: MeshData, face: readonly number[], other: MeshData, othe
 }
 
 /** About how many edges the colours have, from some sides of the painted faces: whether the face beyond has their colour. */
-function colourEdgeGuess(painted: MeshData, colors: readonly (string | null)[], old: readonly number[], tree: MeshBVH) {
+function colourEdgeGuess(painted: MeshData, colors: readonly (string | null)[], old: readonly number[], tree: MeshBVH, clock: Clock) {
   const [a, b, c, out] = [0, 1, 2, 3].map(() => new THREE.Vector3());
   const hit = { point: new THREE.Vector3(), distance: 0, faceIndex: 0 };
   const samples = Math.min(SAMPLES, old.length * 3);
   let edges = 0;
   for (let sample = 0; sample < samples; sample += 1) {
+    clock.tick();
     const side = Math.floor((sample * old.length * 3) / samples);
     const face = old[Math.floor(side / 3)];
     const corners = painted.faces[face];
@@ -667,7 +741,7 @@ function colourEdgeGuess(painted: MeshData, colors: readonly (string | null)[], 
  * each painted face, null for none; `tree`: the painted mesh's, its faces in their order), and the colour of each face:
  * for one left whole that of the painted face `below` its middle. `reachOf` says how far (mm) from a face of `mesh` and of
  * `painted` the other may lie and still be the same surface. Null when no edge of a colour runs through a face, or when the
- * mesh would not stay closed; "tooLong" when it would take longer than `time` (PAINT_CUT_TIME).
+ * mesh would not stay closed; "tooLong" when it would take longer than `time` (PAINT_CUT_TIME), or does.
  */
 export function cutAlongFacePaint(
   runtime: ManifoldToplevel,
@@ -679,10 +753,30 @@ export function cutAlongFacePaint(
   reachOf: (face: number, old: number | null) => number,
   time = PAINT_CUT_TIME,
 ): PaintCutMesh | null | "tooLong" {
+  try {
+    return cutInTime(runtime, mesh, painted, colors, below, tree, reachOf, time);
+  } catch (error) {
+    if (error instanceof OutOfTime) return "tooLong";
+    throw error;
+  }
+}
+
+function cutInTime(
+  runtime: ManifoldToplevel,
+  mesh: MeshData,
+  painted: MeshData,
+  colors: readonly (string | null)[],
+  below: readonly (number | undefined)[],
+  tree: MeshBVH,
+  reachOf: (face: number, old: number | null) => number,
+  time: number,
+): PaintCutMesh | null | "tooLong" {
+  const clock = new Clock(time * TIME_SLACK);
   // A face of the old mesh still there as it was has one colour: only the others are looked at, and in a mesh that did
   // not change there are none.
   const changed: number[] = [];
   for (let face = 0; face < mesh.faces.length; face += 1) {
+    clock.tick();
     const under = below[face];
     if (under === undefined || !sameFace(mesh, mesh.faces[face], painted, painted.faces[under])) changed.push(face);
   }
@@ -690,11 +784,12 @@ export function cutAlongFacePaint(
   const old: number[] = [];
   colors.forEach((color, face) => { if (color) old.push(face); });
   if (!old.length) return null;
-  if (old.length * FACE_TIME > time || old.length * FACE_TIME + colourEdgeGuess(painted, colors, old, tree) * EDGE_TIME > time) return "tooLong";
+  if (old.length * FACE_TIME > time || old.length * FACE_TIME + colourEdgeGuess(painted, colors, old, tree, clock) * EDGE_TIME > time) return "tooLong";
   const rank = new Int32Array(colors.length);
   // The painted faces' corners, those at one place with one number.
   const loose = new Float64Array(old.length * 9);
   for (let at = 0; at < old.length; at += 1) {
+    clock.tick();
     rank[old[at]] = at;
     for (let side = 0; side < 3; side += 1) {
       const vertex = painted.vertices[painted.faces[old[at]][side]];
@@ -703,7 +798,7 @@ export function cutAlongFacePaint(
   }
   const welded = weldFlatOnGrid(loose, 1e-6);
   const place = (corner: number, target: THREE.Vector3) => target.fromArray(loose, welded.first[corner] * 3);
-  const edges = colourEdges(old, (at) => welded.ids[at], (face) => colors[face]!);
+  const edges = colourEdges(old, (at) => welded.ids[at], (face) => colors[face]!, clock);
   const edgeCount = edges.from.length;
   if (!edgeCount) return null;
   const found = below.map((face) => (face === undefined ? null : colors[face]));
@@ -718,8 +813,9 @@ export function cutAlongFacePaint(
     two.toArray(ends, edge * 9 + 6);
   }
   lines.setAttribute("position", new THREE.BufferAttribute(ends, 3));
+  clock.look();
   const lineTree = new MeshBVH(lines, { indirect: true });
-  const beside = roomBeside(ends);
+  const beside = roomBeside(ends, clock);
   const flat = new FlatTriangle();
   const setFlat = (face: number, reach: number) => {
     const [a, b, c] = mesh.faces[face];
@@ -736,15 +832,20 @@ export function cutAlongFacePaint(
   };
   try {
     const crossed = changed.filter((face) => {
+      clock.tick();
       const reach = reachOf(face, null);
       return beside(mesh.vertices, mesh.faces[face], reach) && setFlat(face, reach) && lineTree.shapecast({
         intersectsBounds: (box) => box.intersectsBox(flat.box),
-        intersectsTriangle: (_, edge) => flat.crossedBy(place(edges.from[edge], one), place(edges.to[edge], two), reach),
+        intersectsTriangle: (_, edge) => {
+          clock.tick();
+          return flat.crossedBy(place(edges.from[edge], one), place(edges.to[edge], two), reach);
+        },
       });
     });
     // Up to here it was quick; what is left is the kernel's work.
-    if (old.length * FACE_TIME + edgeCount * EDGE_TIME + crossed.length * TRIANGLE_TIME > time * 1.2) return "tooLong";
+    if (old.length * FACE_TIME + edgeCount * EDGE_TIME + crossed.length * TRIANGLE_TIME > time * TIME_SLACK) return "tooLong";
     for (const face of crossed) {
+      clock.look();
       const reach = reachOf(face, null);
       setFlat(face, reach);
       // The painted old faces lying on it, each colour's edges among them alone.
@@ -754,6 +855,7 @@ export function cutAlongFacePaint(
       tree.shapecast({
         intersectsBounds: (box) => flat.near(box, reach),
         intersectsTriangle: (_, index) => {
+          clock.tick();
           if (!colors[index]) return false;
           painted.faces[index].forEach((corner, side) => points[side].fromArray(painted.vertices[corner]));
           across.subVectors(two, one).cross(along.subVectors(three, one));
@@ -770,23 +872,23 @@ export function cutAlongFacePaint(
       const loops = new Map<string, Point2[][]>();
       byColour.forEach((list, color) => {
         const corners = (at: number) => welded.ids[rank[list[Math.floor(at / 3)]] * 3 + (at % 3)];
-        const around = colourEdges(list, corners, () => color);
+        const around = colourEdges(list, corners, () => color, clock);
         const pairs = Array.from(around.from, (from, edge): [number, number] => [from, around.to[edge]]);
-        loops.set(color, outlines(pairs).map((loop) => loop.map((corner) => flat.flat(place(corner, one)))));
+        loops.set(color, outlines(pairs, clock).map((loop) => loop.map((corner) => flat.flat(place(corner, one)))));
       });
-      cut.set(face, piecesOf(runtime, flat, loops));
+      cut.set(face, piecesOf(runtime, flat, loops, clock));
     }
   } finally {
     lines.dispose();
   }
   const made = new Map<number, ReturnType<typeof trianglesOf>>();
   const trianglesIn = (face: number, pieces: readonly Piece[]) => {
-    if (!made.has(face)) made.set(face, setFlat(face, 0) ? trianglesOf(runtime, flat, pieces) : null);
+    if (!made.has(face)) made.set(face, setFlat(face, 0) ? trianglesOf(runtime, flat, pieces, clock) : null);
     return made.get(face)!;
   };
   // A face whose pieces do not work out, or beside which the mesh would stay open, is left whole, its colour that of its middle.
   for (let round = 0; round < MAX_ROUNDS && [...cut.values()].some((pieces) => pieces.length > 1); round += 1) {
-    const divided = dividedMesh(mesh, found, cut, trianglesIn, (face) => (setFlat(face, 0) ? flat : null), crowded);
+    const divided = dividedMesh(mesh, found, cut, trianglesIn, (face) => (setFlat(face, 0) ? flat : null), crowded, clock);
     if (!divided.open.length) return divided.mesh;
     let left = 0;
     for (const face of divided.open) if (cut.delete(face)) left += 1;
@@ -796,13 +898,14 @@ export function cutAlongFacePaint(
 }
 
 /** One go at dividing `mesh` as `cut` has it, and the faces beside which it stayed open. */
-function dividedMesh(mesh: MeshData, found: readonly (string | null)[], cut: Map<number, Piece[]>, trianglesIn: (face: number, pieces: readonly Piece[]) => ReturnType<typeof trianglesOf>, laidFlat: (face: number) => FlatTriangle | null, crowded: () => boolean): { mesh: PaintCutMesh; open: number[] } {
+function dividedMesh(mesh: MeshData, found: readonly (string | null)[], cut: Map<number, Piece[]>, trianglesIn: (face: number, pieces: readonly Piece[]) => ReturnType<typeof trianglesOf>, laidFlat: (face: number) => FlatTriangle | null, crowded: () => boolean, clock: Clock): { mesh: PaintCutMesh; open: number[] } {
   const positions: number[] = [];
   mesh.vertices.forEach(([x, y, z]) => positions.push(x, y, z));
   const faces: number[] = [];
   const from: number[] = [];
   const colors: (string | null)[] = [];
   for (let face = 0; face < mesh.faces.length; face += 1) {
+    clock.tick();
     const pieces = cut.get(face);
     const flat = pieces && pieces.length > 1 ? laidFlat(face) : null;
     const made = flat && trianglesIn(face, pieces!);
@@ -826,7 +929,9 @@ function dividedMesh(mesh: MeshData, found: readonly (string | null)[], cut: Map
       colors.push(color);
     }
   }
+  clock.look();
   const closed = closeSeams(positions, faces);
+  clock.look();
   const open = closed.closed ? [] : openFaces(closed.faces, crowded()).map((face) => from[closed.source[face]]);
   // Which of the mesh's own corners each corner is, where it is one (they come first, so a corner welded to one lies on it).
   const own = new Map<string, number>();
