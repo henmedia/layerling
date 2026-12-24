@@ -7,7 +7,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { createShapeObject, flushGroupDisplayMerges, shapeGeometrySignature } from "@/components/workplane/viewportShapeObjects";
 import { buildGroupedShapeFromSelection, groupedShape, restoreGroupedChildren } from "@/lib/editorBooleans";
 import { setManifoldAssetBase } from "@/lib/editorMeshCore";
-import { levelsWithNewPaint, multicolorOfRebuiltGroup, withPaintedColors } from "@/lib/groupPaint";
+import { levelsWithNewPaint, multicolorOfRebuiltGroup, withPaintOfClosedGroup } from "@/lib/groupPaint";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { meshExportFile } from "@/lib/meshExportFile";
 import { trackOpenGroupLevels, type OpenGroupLevel } from "@/lib/openGroupParts";
@@ -87,6 +87,8 @@ describe("package 105: a part painted in an opened group shows its colours after
     expect(new OpenGroup(off).paint("a", RED).undo().done).toBe(false);
     expect(new OpenGroup(off).paint("a", RED).change("a", (part) => ({ ...part, paint: undefined })).done).toBe(false);
     expect(new OpenGroup(off).paint("a", RED).change("a", (part) => ({ ...part, color: RED })).done).toBe(false);
+    expect(new OpenGroup(off).paint("a", RED).paint("a", undefined).done).toBe(false);
+    expect(new OpenGroup(off).paint("a", RED).paint("a", undefined).paint("a", BLUE).done).toBe(true);
   });
 
   it("paint a part had before is no new paint, not when a fillet moves it and not when the part is split", async () => {
@@ -109,11 +111,63 @@ describe("package 105: a part painted in an opened group shows its colours after
     expect(open.done).toBe(true);
     const closed = { ...open.now.levels[0].original, multicolor: true, groupedShapes: open.parts };
     const parts = outer.parts.map((part) => (part.name === "inner" ? closed : part));
-    expect(multicolorOfRebuiltGroup(outer.now.levels[0].original, parts, withPaintedColors(outer.now.levels[0], open.painted).painted)).toBe(true);
+    expect(multicolorOfRebuiltGroup(outer.now.levels[0].original, parts, withPaintOfClosedGroup(outer.now.levels[0], closed.id, closed, open.parts, open.painted).painted)).toBe(true);
     expect(multicolorOfRebuiltGroup(outer.now.levels[0].original, parts, [])).toBe(false);
     const beside = new OpenGroup(inner);
     beside.steps[0].shapes.push(box("beside", GREEN, 90));
     expect(beside.paint("beside", RED).done).toBeUndefined();
+  });
+
+  it("counts only paint that is still on the part it was laid on, not the same colour another part had before", async () => {
+    const saved = { ...await group([box("a", GREEN, 0), box("b", GREEN, 40, { paint: top(RED) }), hole(0)]), multicolor: false };
+    const clear = (part: WorkplaneShape) => ({ ...part, paint: undefined });
+    const without = (open: OpenGroup, name: string) => open.commit(open.now.shapes.filter((part) => part.name !== name));
+    expect(new OpenGroup(saved).paint("a", RED).done).toBe(true);
+    expect(new OpenGroup(saved).paint("a", RED).change("a", clear).done).toBe(false);
+    expect(without(new OpenGroup(saved).paint("a", RED), "a").done).toBe(false);
+    // More of it on the part that had it: all of it cleared, then painted anew.
+    const again = new OpenGroup(saved).paint("b", RED).change("b", clear);
+    expect(again.done).toBe(false);
+    expect(again.paint("b", RED).done).toBe(true);
+    expect(new OpenGroup(saved).change("b", clear).paint("b", RED).done).toBe(true);
+    // A stretch makes the strokes of one colour one, a move gives them another place.
+    expect(new OpenGroup(saved).paint("b", RED).change("b", (part) => ({ ...part, paint: top(RED) })).done).toBe(true);
+    // The part with the new paint split, beside another replaced in a step of its own.
+    const replaced = (open: OpenGroup, name: string) => open.commit(open.now.shapes.map((part) => (part.name === name ? { ...part, id: `${part.id}-new` } : part)));
+    expect(replaced(new OpenGroup(saved).paint("a", RED), "b").change("a", clear).done).toBe(false);
+    expect(replaced(new OpenGroup(saved).paint("a", RED), "a").done).toBe(true);
+    expect(replaced(new OpenGroup(saved).paint("a", RED), "a").change("a", clear).done).toBe(false);
+  });
+
+  it("the same through a group inside, closed and opened again, and with one part of it left", async () => {
+    const inner = { ...await group([box("a", GREEN, 0), box("old", GREEN, 40, { paint: top(RED) }), hole(0)]), id: "inner", name: "inner" };
+    const outer = new OpenGroup({ ...await group([inner, box("b", BLUE, 80), { ...hole(80), id: "hole-2" }]), multicolor: false });
+    const started = outer.now.levels[0];
+    const innerId = outer.now.shapes.find((part) => part.name === "inner")!.id;
+    const close = (open: OpenGroup) => ({ ...open.now.levels[0].original, id: innerId, multicolor: true, groupedShapes: open.parts }) as WorkplaneShape;
+    const doneOuter = (level: OpenGroupLevel, body: WorkplaneShape) => multicolorOfRebuiltGroup(level.original, [body, ...outer.parts.filter((part) => part.name !== "inner")], level.painted ?? []);
+    const first = new OpenGroup(inner).paint("a", RED);
+    const closed = close(first);
+    const level = withPaintOfClosedGroup(started, innerId, closed, first.parts, first.painted);
+    expect(doneOuter(level, closed)).toBe(true);
+    // Opened again and nothing done: still new. The new paint cleared: the old red beside it does not count.
+    const second = new OpenGroup(closed);
+    expect(doneOuter(withPaintOfClosedGroup(level, innerId, close(second), second.parts, second.painted), close(second))).toBe(true);
+    second.change("a", (part) => ({ ...part, paint: undefined }));
+    expect(doneOuter(withPaintOfClosedGroup(level, innerId, close(second), second.parts, second.painted), close(second))).toBe(false);
+    // Only one part left: it takes the group's place, with its own new paint or with none.
+    for (const [name, on] of [["a", true], ["old", false]] as const) {
+      const left = first.parts.find((part) => part.name === name)!;
+      expect(doneOuter(withPaintOfClosedGroup(started, innerId, left, [left], first.painted), left)).toBe(on);
+    }
+  });
+
+  it("a group whose own paint the eraser took, or is not seen, takes the paint of its parts", async () => {
+    const cut = await group([box("a", GREEN, 0), hole(0)]);
+    expect(new OpenGroup({ ...cut, paint: top(undefined) }).paint("a", RED).done).toBe(true);
+    expect(new OpenGroup({ ...cut, paint: top(GREEN) }).paint("a", RED).done).toBe(true);
+    expect(new OpenGroup({ ...cut, paint: [...top(BLUE), ...top(undefined)] }).paint("a", RED).done).toBe(true);
+    expect(new OpenGroup({ ...cut, paint: [...top(undefined), ...top(BLUE)] }).paint("a", RED).done).toBeUndefined();
   });
 
   it("a painted body added to a group in the list shows its paint unless Multicolor was switched off", async () => {
@@ -146,7 +200,8 @@ describe("package 105: a part painted in an opened group shows its colours after
     expect(body("const rebuildGroupFromParts = useCallback", 6000)).toContain("multicolor: multicolorOfRebuiltGroup(original, parts, paintedInside),");
     const finish = body("const finishOpenGroup = useCallback", 7000);
     expect(finish).toContain("parts, session.painted ?? []);");
-    expect(finish).toContain("withPaintedColors(level, session.painted)");
+    expect(finish).toContain("withPaintOfClosedGroup(level, original.id, regrouped, parts, session.painted)");
+    expect(finish).toContain("}, original.id, parts[0], parts, session.painted);");
     // A split or a stretch puts the paint on new meshes: no new paint.
     expect(editor).toContain("const rebuilt = await rebuildGroupFromParts(group, parts, []);");
   });

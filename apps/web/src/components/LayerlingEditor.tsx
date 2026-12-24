@@ -192,7 +192,7 @@ import { MODEL_SCALE_RATIO_MAX, MODEL_SCALE_RATIO_MIN, modelScalePercent, type M
 import { isSameSize, resizedCopy, SAME_SIZE, shapeSize, sizeFactorsBetween, type ShapeSize, type SizeFactors } from "@/lib/duplicateResize";
 import { canToggleGroupColors, colorForParts, groupShowsPartColors } from "@/lib/groupColors";
 import { rememberGroupMulticolor, withRememberedMulticolor } from "@/lib/groupColorsMemory";
-import { levelsWithNewPaint, multicolorOfRebuiltGroup, withPaintedColors } from "@/lib/groupPaint";
+import { levelsWithNewPaint, multicolorOfRebuiltGroup, withPaintOfClosedGroup, type NewPartPaint } from "@/lib/groupPaint";
 import { clampShellStackHeight, normalizeShellStackFoot, shellStackFloor, type ShellStackFoot } from "@/lib/shellStackLimits";
 import { normalizeShellFloor, shellFloorApplies, shellMaxFloor } from "@/lib/shellFloor";
 import { GRIDFINITY_GRID } from "@/lib/gridfinityGeometry";
@@ -19697,7 +19697,7 @@ export function LayerlingEditor({
    * hidden, solid or hole, its own colour and its pivot (#807). Adding to or taking from it in the list does the same (#1338).
    * It also keeps what it does with its parts when it is resized (Discussion #526).
    */
-  const rebuildGroupFromParts = useCallback(async (original: WorkplaneShape, parts: WorkplaneShape[], paintedInside?: readonly string[]): Promise<{ group: WorkplaneShape; mergeWarning: string } | { group: null; failure: string }> => {
+  const rebuildGroupFromParts = useCallback(async (original: WorkplaneShape, parts: WorkplaneShape[], paintedInside?: readonly NewPartPaint[]): Promise<{ group: WorkplaneShape; mergeWarning: string } | { group: null; failure: string }> => {
     const operation = original.groupOperation === "intersection" || original.groupOperation === "hull" || original.groupOperation === "bundle" || original.groupOperation === "loft" ? original.groupOperation : "group";
     let result: { group: WorkplaneShape | null; failureNotice?: string; mergeWarning?: string };
     try {
@@ -19779,7 +19779,7 @@ export function LayerlingEditor({
       const parent = outer.at(-1);
       if (parent && parts.length) {
         const at = parent.childIds.indexOf(original.id) + 1;
-        outer[outer.length - 1] = { ...parent, childIds: [...parent.childIds.slice(0, at), parts[0].id, ...parent.childIds.slice(at)] };
+        outer[outer.length - 1] = withPaintOfClosedGroup({ ...parent, childIds: [...parent.childIds.slice(0, at), parts[0].id, ...parent.childIds.slice(at)] }, original.id, parts[0], parts, session.painted);
       }
       const linked = parts.length ? withGroupLinksOnPart(byId.get(parts[0].id) ?? parts[0], original) : null;
       const linkedChanged = Boolean(linked && linked !== byId.get(parts[0].id));
@@ -19836,7 +19836,7 @@ export function LayerlingEditor({
       const partIds = new Set(parts.map((shape) => shape.id));
       const message = result.mergeWarning || t("status.groupClosed", { name: displayShapeName(regrouped) });
       commitOpenGroupTransition(
-        openGroupsRef.current.slice(0, -1).map((level, index, outer) => (index === outer.length - 1 ? withPaintedColors(level, session.painted) : level)),
+        openGroupsRef.current.slice(0, -1).map((level, index, outer) => (index === outer.length - 1 ? withPaintOfClosedGroup(level, original.id, regrouped, parts, session.painted) : level)),
         [...shapesRef.current.filter((shape) => !partIds.has(shape.id)), regrouped],
         regrouped.id,
         message,

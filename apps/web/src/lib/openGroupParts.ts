@@ -1,3 +1,4 @@
+import type { NewPartPaint } from "@/lib/groupPaint";
 import { displayShapeName } from "@/lib/shapeCatalog";
 import type { WorkplaneNote, WorkplaneShape } from "@/types/layerling";
 
@@ -11,8 +12,8 @@ export type OpenGroupLevel = {
   childIds: string[];
   /** The loose part ids created when the group was opened (before any replacements). */
   openedIds?: readonly string[];
-  /** The colours painted on its parts since it was opened (levelsWithNewPaint). */
-  painted?: readonly string[];
+  /** What was painted on its parts since it was opened (levelsWithNewPaint). */
+  painted?: readonly NewPartPaint[];
   notes: WorkplaneNote[];
 };
 
