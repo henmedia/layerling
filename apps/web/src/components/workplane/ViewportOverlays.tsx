@@ -120,6 +120,8 @@ export type ThreeState = {
    * the camera pivot took its reach from it, held to 120 mm above the plate (#2234).
    */
   officialShapes?: readonly WorkplaneShape[];
+  /** The bodies with no record in shapeRecords, by id: the hidden ones, and all while officialShapeLayerActive. */
+  undrawnShapes?: ReadonlyMap<string, WorkplaneShape>;
   raycaster: THREE.Raycaster;
   pointer: THREE.Vector2;
   dragPlane: THREE.Plane;
@@ -674,8 +676,33 @@ export function tapeShapeDimensions(object: THREE.Object3D) {
   return dimensions ?? [1, 1, 1];
 }
 
+const undrawnShapeFrames = new WeakMap<WorkplaneShape, THREE.Object3D>();
+
+/**
+ * What a measurement hangs on: the drawn body, or for one that is not drawn (hidden, or while the edge tools show the
+ * bodies their own way) an empty object standing, turned and mirrored as the body is. Without it a measurement fell
+ * back to where the body stood when it was measured, and read a wrong length once the body had been moved.
+ */
+export function measuredShapeObject(state: ThreeState, id: string): THREE.Object3D | null {
+  const drawn = findShapeObject(state, id);
+  if (drawn) return drawn;
+  const shape = state.undrawnShapes?.get(id);
+  if (!shape) return null;
+  let frame = undrawnShapeFrames.get(shape);
+  if (!frame) {
+    frame = new THREE.Object3D();
+    frame.userData.tapeDimensions = [shapeWidth(shape), shape.height, shapeDepth(shape)] satisfies [number, number, number];
+    frame.position.copy(shapeCenter(shape));
+    frame.quaternion.copy(quaternionForShape(shape));
+    frame.scale.set(mirrorSign(shape.mirrorX), mirrorSign(shape.mirrorY), mirrorSign(shape.mirrorZ));
+    frame.updateMatrixWorld(true);
+    undrawnShapeFrames.set(shape, frame);
+  }
+  return frame;
+}
+
 function tapeAttachmentWorld(state: ThreeState, attachment: TapeAttachment) {
-  const object = findShapeObject(state, attachment.shapeId);
+  const object = measuredShapeObject(state, attachment.shapeId);
   if (!object) return null;
   const dimensions = tapeShapeDimensions(object);
   return object.localToWorld(new THREE.Vector3(

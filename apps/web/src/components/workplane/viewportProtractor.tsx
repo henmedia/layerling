@@ -3,7 +3,7 @@ import type { Dispatch, MutableRefObject, SetStateAction } from "react";
 import { outwardFaceNormal } from "@/lib/layFlat";
 import { angleAtVertex, angleBetweenFaces, anglesAgainstAxes, facetOfCurvedSurface, formatAxisAngles, formatFaceAngles, formatProtractorAngle, pointAsSeen, straightViewAxis, type ProtractorView } from "@/lib/protractor";
 import { planarFaceTriangles } from "@/lib/rotationPivot";
-import { findShapeObject, opaqueShapeSurfaces, projectSegmentToScreen, projectToScreenInFront, tapePointWorld, tapeShapeDimensions, viewScreenSize, worldPointHidden, type TapePoint, type ThreeState } from "./ViewportOverlays";
+import { findShapeObject, measuredShapeObject, opaqueShapeSurfaces, projectSegmentToScreen, projectToScreenInFront, tapePointWorld, tapeShapeDimensions, viewScreenSize, worldPointHidden, type TapePoint, type ThreeState } from "./ViewportOverlays";
 import { mmPerScreenPixel } from "@/lib/workplaneGrid";
 import { aimPickRay, firstShapeHit, RENDER_LAYER_SHAPES, worldTrianglePositions } from "./viewportPicking";
 import { tapeAttachmentFromWorld } from "./viewportTape";
@@ -166,7 +166,7 @@ const stretchBack = (then: number, now: number) => (then > 0 && now > 0 && Numbe
 
 /** A face's normal in the world, turned with its body; falls back to its stored world normal if the body is gone. */
 export function protractorFaceNormalWorld(state: ThreeState, face: ProtractorFace) {
-  const object = face.point.attachment ? findShapeObject(state, face.point.attachment.shapeId) : null;
+  const object = face.point.attachment ? measuredShapeObject(state, face.point.attachment.shapeId) : null;
   if (!object) return vectorOf(face.worldNormal ?? face.normal).normalize();
   const normal = vectorOf(face.normal);
   // Stretched along its sides since the click, a face turns as the inverse of the stretch (as normals do).

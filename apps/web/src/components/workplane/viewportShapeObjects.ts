@@ -2820,6 +2820,8 @@ export function rebuildShapes(
   const selected = new Set(selectedIds);
   const visibleShapes = shapes.filter((shape) => !shape.hidden);
   const shapeRank = flushDepthRanks(shapes, selected, UNSELECTED_DEPTH_BIAS_LEVELS);
+  // Measurements hang on bodies that are not drawn, too.
+  state.undrawnShapes = new Map((useOfficialModifierRendering ? shapes : shapes.filter((shape) => shape.hidden)).map((shape) => [shape.id, shape]));
 
   if (useOfficialModifierRendering) {
     activeColorPreview.delete(state);
