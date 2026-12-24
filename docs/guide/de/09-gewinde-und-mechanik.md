@@ -121,6 +121,8 @@ Zahnrad, Hirth-Verzahnung und Riemenscheibe passen auf eine Motorwelle mit Abfla
 
 {{ui:shape.bearing}} unter {{ui:library.section.mechanics}} erzeugt ein in einem Stück druckbares Gleitlager aus zwei getrennten konzentrischen Ringen – Innenring und Außenring –, die flach auf dem Druckbett liegen und ohne Stützen gedruckt werden. Es startet im gängigen Maß 608 (8 mm {{ui:prop.bearingBore}}, 22 mm {{ui:prop.bearingOuterDiameter}}, 7 mm {{ui:prop.bearingWidth}}), bietet über {{ui:prop.bearingPreset}} Standardgrößen und lässt alle Maße frei ändern. Ein umlaufender 45°-V-Wulst am Innenring greift in eine passende V-Nut im Außenring ({{ui:prop.bearingRidgeDepth}}), sodass beide Ringe axial zusammenhalten und sich frei gegeneinander drehen; {{ui:prop.bearingClearance}} stellt das radiale Spiel ein (Vorgabe aus dem Druckerspiel des Arbeitsbereichs, sonst 0,4 mm). Beide Ringe bleiben im exakten CAD-Körper, im STEP-Export und im Abstandstest ({{ui:clearance.splitParts}}) getrennte Teile.
 
+![Ein Lager aus zwei getrennten Ringen, die in einem Stück gedruckt werden, mit Größenvorgabe, Bohrung, Außendurchmesser und Breite in den Einstellungen.](shot:bearing)
+
 ## Federn
 
 Die {{ui:shape.spring}} hat {{ui:prop.turns}} und eine {{ui:prop.wire}}. Zusammen mit der Höhe bestimmen sie, wie weich die Feder wird. Unter {{ui:prop.springHand}} wählst du, wie herum der Draht läuft: {{ui:spring.right}} wie bei einer üblichen Druckfeder, oder {{ui:spring.left}}.
@@ -346,9 +348,13 @@ Einfacher geht es mit {{ui:prop.tClipSeatHole}} in den Eigenschaften des Sitzes:
 
 Der {{ui:shape.skadisSnapPeg}} ist ein einzelner Stift zum Aufhängen, der in einen Schlitz einrastet. So bleibt er in der Lochwand, wenn du etwas von ihm abnimmst. Drucke ihn liegend, so wie er eingefügt wird; er braucht keine Stützen. Drücke ihn mit der Nase nach unten in den Schlitz, bis es klickt: Die dünne Feder oben drückt den Stift nach unten, und die Nase rutscht hinter die Lochwand. Zum Abnehmen hebst du ihn kräftig gegen die Feder an und ziehst ihn heraus. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} und {{ui:prop.skadisTip}} bestimmen den Arm. Miss deine Lochwand für {{ui:prop.skadisBoard}} und mache {{ui:prop.skadisClearance}} kleiner, wenn der Stift wackelt, größer, wenn er schwer hineingeht.
 
+![Die Form Nordic Hook mit dem Teil Snap Peg und ihre Einstellungen: Armlänge, Armdicke und Spitzenhöhe.](shot:skadis-snap-peg)
+
 ### French Cleat
 
 Der {{ui:shape.frenchCleat}} unter {{ui:library.section.wallSystem}} hängt Dinge so an die Wand, dass du sie wieder abheben kannst: zwei Leisten mit je einer schrägen Kante. Eine wird mit der Schräge nach oben und zur Wand geneigt angeschraubt, die andere sitzt mit der Schräge nach unten auf der Rückseite dessen, was dort hängt. Das Gewicht zieht die Schrägen zusammen und den Gegenstand an die Wand.
+
+![Eine Französische Leiste (French cleat): zwei Schienen, deren Schrägen ineinander haken, und die Karte mit Schienen, Länge, Schienenhöhe, Dicke, Winkel und Spiel.](shot:french-cleat)
 
 {{ui:frenchCleat.part}} baut beide Leisten nebeneinander oder nur eine: {{ui:frenchCleat.part.wall}} oder {{ui:frenchCleat.part.hanger}}. Beide liegen auf ihrer großen Fläche und lassen sich so ohne Stützen drucken. Bei der Wandleiste zeigt die große Fläche mit den Schraubenköpfen in den Raum, bei der anderen zur Wand. Um diese mit einem Körper zu verbinden, drehe sie um, setze die kleine Fläche auf dessen Rückseite und gruppiere beide; stelle {{ui:frenchCleat.screws}} dafür auf 0.
 
@@ -398,6 +404,8 @@ Unter {{ui:foldingHandle.mount}} setzt {{ui:foldingHandle.mount.external}} die L
 ## Energiekette
 
 Die {{ui:shape.energyChain}} unter {{ui:library.section.systems}} ist eine Kabelkette, in einem Stück gedruckt, auf der Seite liegend in einer Spirale; ihre Glieder drehen sich von der ersten Schicht an auf ihren Bolzen. Ein Schnabel an der unteren Innenlasche jedes Glieds liegt auf dem Boden des nächsten: Er hält die Kette gerade, ein wenig über gerade hinaus, damit sie nie in die andere Richtung durchhängt, und lässt sie nur in eine Richtung biegen, bis zum kleinsten Radius (R18 bei 10 × 15, R27 bei 15 × 20). Die 15 × 20 ist die skalierte 10 × 15: alles von der Seite gesehen 1,5-fach, alles in der Breite 20/15-fach.
+
+![Eine Energiekette, spiralförmig liegend mit ihren beiden Endstücken, und ihre Karte mit Größe, Länge und Bolzenspiel.](shot:energy-chain)
 
 Auf ihrer Karte wählst du {{ui:energyChain.size}} und {{ui:energyChain.length}}: Der Schieberegler fügt jeweils ein Glied hinzu oder nimmt eines weg, das Feld nimmt eine Länge in der gewählten Einheit, aus ganzen Gliedern. Darunter steht, wie viele Glieder das sind und wie lang die Kette ist, mit {{ui:energyChain.ends}} von Außenkante zu Außenkante der Endstücke, ohne sie von Ende zu Ende; höchstens 1500 mm. {{ui:energyChain.pinPlay}} ist der Spalt um jeden Bolzen in seinem Loch: Das Loch bleibt, der Bolzen wird dünner oder dicker, und der gerade Anschlag folgt, sodass die Kette bei jedem Spiel gerade bleibt. {{ui:energyChain.windows}} schneidet Fenster in die Seitenwände des Kanals, für eine leichtere Kette. Mit {{ui:energyChain.ends}} bekommt jedes Ende der Spirale ein Endstück, einen U-Halter mit vier Senkbohrungen (M3, bei 15 × 20 M4), und ihre beiden Schiebetüren stehen neben der Kette. Passen sie dort nicht hin, kommen sie in freie Ecken der Druckplatte; passt die ganze Kette nicht auf die Platte, sagt es die Karte.
 

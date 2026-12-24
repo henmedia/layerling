@@ -121,6 +121,8 @@ Kugghjul, Hirth-koppling och remskiva passar på en motoraxel med flat sida: und
 
 {{ui:shape.bearing}} under {{ui:library.section.mechanics}} skapar ett glidlager som skrivs ut i ett stycke av två separata koncentriska ringar, liggande plant på byggplattan utan stöd. Det börjar i standardstorlek 608 (8 mm {{ui:prop.bearingBore}}, 22 mm {{ui:prop.bearingOuterDiameter}}, 7 mm {{ui:prop.bearingWidth}}), har {{ui:prop.bearingPreset}} och låter alla mått ändras fritt. En 45° V-vulst på innerringen griper in i ett spår i ytterringen ({{ui:prop.bearingRidgeDepth}}) med radiellt spel ({{ui:prop.bearingClearance}}, från skrivarens spel eller 0,4 mm). Båda ringarna förblir separata delar i den exakta CAD-kroppen, vid STEP-export och i spelkontrollen ({{ui:clearance.splitParts}}).
 
+![Ett lager av två separata ringar som skrivs ut i ett stycke, med storleksval, borrning, ytterdiameter och bredd i inställningarna.](shot:bearing)
+
 ## Fjädrar
 
 {{ui:shape.spring}} har {{ui:prop.turns}} och {{ui:prop.wire}}. Tillsammans med höjden avgör de hur mjuk fjädern blir. {{ui:prop.springHand}} ställer in vilket håll tråden löper åt: {{ui:spring.right}} som en vanlig tryckfjäder, eller {{ui:spring.left}}.
@@ -346,9 +348,13 @@ Enklare är det med {{ui:prop.tClipSeatHole}} i sätets egenskaper: ställ in {{
 
 {{ui:shape.skadisSnapPeg}} är en enskild pinne att hänga saker på som klickar fast i en slits. Därför sitter den kvar i tavlan när du tar något från den. Skriv ut den liggande, som den infogas; den behöver inget stöd. Tryck in den i slitsen med näsan nedåt tills den klickar: den tunna fjädern upptill pressar pinnen nedåt, och näsan faller ner bakom tavlan. Ta loss den genom att lyfta den bestämt mot fjädern och dra ut den. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} och {{ui:prop.skadisTip}} bestämmer armen. Mät din tavla för {{ui:prop.skadisBoard}}, och gör {{ui:prop.skadisClearance}} mindre om pinnen vickar, större om den är svår att trycka in.
 
+![Formen Nordic Hook med delen inställd på Snap peg och dess inställningar: armlängd, armtjocklek och spetshöjd.](shot:skadis-snap-peg)
+
 ### French cleat
 
 {{ui:shape.frenchCleat}} under {{ui:library.section.wallSystem}} hänger saker på väggen så att de går att lyfta av igen: två lister med varsin sned kant. Den ena skruvas fast på väggen med den sneda kanten uppåt och lutande in mot väggen, den andra sitter med den sneda kanten nedåt på baksidan av det som hänger där. Tyngden drar ihop de sneda kanterna och drar föremålet mot väggen.
+
+![En fransk list (French cleat): två skenor vars lutningar hakar i varandra, och kortet med skenor, längd, skenhöjd, tjocklek, vinkel och spel.](shot:french-cleat)
 
 {{ui:frenchCleat.part}} skapar båda listerna sida vid sida, eller bara en: {{ui:frenchCleat.part.wall}} eller {{ui:frenchCleat.part.hanger}}. Båda ligger på sin stora yta och skrivs därför ut utan stöd. På vägglisten är den stora ytan med skruvskallarna vänd ut i rummet, på den andra är den vänd mot väggen. Om du vill foga ihop den andra med en kropp vänder du på den, sätter den lilla ytan på kroppens baksida och grupperar de två; ställ då {{ui:frenchCleat.screws}} på 0.
 
@@ -399,6 +405,8 @@ Under {{ui:foldingHandle.mount}} ställer {{ui:foldingHandle.mount.external}} f�
 ## Kabelkedja
 
 {{ui:shape.energyChain}} under {{ui:library.section.systems}} är en kabelkedja utskriven i ett stycke, liggande på sidan i en spiral; länkarna vrider sig på sina tappar redan från första lagret. En näbb på varje länks nedre innerplatta vilar på nästa länks botten: den håller kedjan rak, lite förbi rak så att den aldrig hänger åt andra hållet, och låter den bara böja åt ett håll, ner till minsta radien (R18 på 10 × 15, R27 på 15 × 20). 15 × 20 är 10 × 15 uppskalad: allt sett från sidan 1,5 gånger, allt på bredden 20/15 gånger.
+
+![En kabelkedja liggande i spiral med sina två ändstycken och dess kort med storlek, längd och tappspel.](shot:energy-chain)
 
 På kortet väljer du {{ui:energyChain.size}} och {{ui:energyChain.length}}: reglaget lägger till eller tar bort en länk i taget, och fältet tar en längd i den valda enheten, av hela länkar. Under står hur många länkar det blir och hur lång kedjan är, med {{ui:energyChain.ends}} från ena ändstyckets ytterkant till det andras, utan dem från ände till ände; högst 1500 mm. {{ui:energyChain.pinPlay}} är spelet runt varje tapp i sitt hål: hålet är kvar, tappen blir tunnare eller tjockare och det raka stoppet följer med, så kedjan blir rak vid varje spel. {{ui:energyChain.windows}} skär fönster i kanalens sidoväggar för en lättare kedja. Med {{ui:energyChain.ends}} får varje ände av spiralen ett ändstycke, ett U-fäste med fyra försänkta skruvhål (M3, M4 på 15 × 20), och deras två skjutluckor står bredvid kedjan. Får de inte plats där hamnar de i lediga hörn av byggplattan; kortet säger till när hela kedjan inte får plats på plattan.
 

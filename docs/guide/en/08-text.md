@@ -230,6 +230,8 @@ The line stays where it is when you change the words or the letter size. It show
 
 {{ui:shape.braille}} turns text into raised English braille domes that follow ISO 17049. Choose {{ui:braille.grade1}} (default, letter by letter) or {{ui:braille.grade2}} (English UEB contractions, loaded on demand) in {{ui:braille.grade}}. Type one or more lines in {{ui:braille.text}}; capital signs, number signs, letter signs after digits and punctuation are added automatically. You can also paste 6-dot Unicode braille characters (`U+2800`–`U+283F`, with `U+2800` as a blank cell) directly in every mode, alone or mixed with ordinary text. 8-dot patterns (`U+2840`–`U+28FF`) and other unsupported characters are omitted and named right under the field. Text that is already braille in ASCII form (BRF), as a braille translation program or a braille font writes it, goes in with {{ui:braille.gradeAscii}}: each character becomes one cell and nothing is translated.
 
+![A braille plate: the text turned into dots on a backing plate, with the text, the grade and the backing plate in the settings.](shot:braille)
+
 The dot settings start at the ISO 17049 defaults: 1.5 mm {{ui:braille.dotDiameter}}, 0.5 mm {{ui:braille.dotHeight}}, 2.5 mm {{ui:braille.dotSpacing}}, 6.0 mm {{ui:braille.cellSpacing}} and 10.0 mm {{ui:braille.lineSpacing}}. Changing a value outside the ISO 17049 range shows a quiet hint without blocking you, and {{ui:braille.resetIso}} brings all five back to the standard.
 
 With {{ui:braille.plate}} on (the default), the domes sit on a flat plate (2 mm thick with a 3 mm margin) that you can place onto a model as a last step. Switch {{ui:braille.plate}} off to get only the dots standing on the workplane, ready to drop onto a surface and group with it.
