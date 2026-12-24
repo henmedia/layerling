@@ -35,8 +35,9 @@ const IMPORT_ZIP_UNPACKED_BYTES = 1024 * 1024 * 1024;
 type FilePlace = { place: string; path: string };
 type MtlSource = FilePlace & { source: string };
 
-const pathParts = (path: string) => path.toLowerCase().split(/[\\/]/).filter((part) => part && part !== ".");
-const stemOf = (name: string) => name.toLowerCase().replace(/\.[^.]+$/, "");
+// A Mac writes the letter and its accent apart in the name of a file, a program inside the file as one letter.
+const pathParts = (path: string) => path.normalize("NFC").toLowerCase().split(/[\\/]/).filter((part) => part && part !== ".");
+const stemOf = (name: string) => name.normalize("NFC").toLowerCase().replace(/\.[^.]+$/, "");
 
 /** The .mtl files an OBJ names (`mtllib`), as programs write them at its beginning: one a line, its name may hold blanks, or several. */
 function namedMtlFiles(objSource: string) {
@@ -79,6 +80,7 @@ async function prepareImportFiles(files: readonly File[]) {
       const entries = unzipBoundedEntries(new Uint8Array(await file.arrayBuffer()), {
         filter: (entry) => !(/[\\/]$/.test(entry.name) || !/\.(obj|mtl|stl|3mf|svg|step|stp|dxf)$/i.test(entry.name) || /(^|[\\/])__MACOSX[\\/]/.test(entry.name)),
         maxTotalBytes: IMPORT_ZIP_UNPACKED_BYTES,
+        unmarkedNames: true,
         onTooLarge: () => new Error("ZIP unpacks to more than 1 GB"),
       });
       const inside = Object.entries(entries).map(([name, bytes]) => {
