@@ -203,7 +203,8 @@ export function exactBehindMesh(shape: WorkplaneShape) {
 
 /**
  * Who hollows a body first: "kernel" for all it may be able to do; the mesh takes over when it gives up. "mesh" only where
- * the kernel is sure to refuse, after up to 16 seconds: a surface texture, and a body with no exact profile.
+ * the kernel is sure to refuse walls inward, after up to 16 seconds: a surface texture, and a cylinder tapered unevenly and
+ * cut at a slope.
  */
 export function meshHollowRoute(shape: WorkplaneShape): "kernel" | "mesh" {
   if (!offersMeshHollow(shape) || shape.cadBrep || shape.groupedShapes?.length || exactBehindMesh(shape)) return "kernel";
@@ -214,9 +215,10 @@ export function meshHollowRoute(shape: WorkplaneShape): "kernel" | "mesh" {
     const flats = flatFaces(mesh);
     return flats.length <= KERNEL_MESH_FACES || isPrism(flats) ? "kernel" : "mesh";
   }
-  // Tapered and sloped at once has no exact profile and goes to the kernel as its mesh. In a round body that narrows
-  // evenly the kernel finds the cone; narrowed unevenly it gives up after 15 s.
-  if (shape.kind === "text" || !shapeHasShapeDeform(shape) || cadModifierProfileForShape(shape)) return "kernel";
+  // Tapered and sloped at once has no exact profile and goes to the kernel as its mesh. In a cylinder that narrows evenly
+  // it finds the cone; narrowed unevenly it gives up after 15 s. It is asked for every other deformed body: a cone narrowed
+  // or twisted a little and a leaning round roof come out exact.
+  if (shape.kind !== "cylinder" || shape.slopeEnd === undefined || !shapeHasShapeDeform(shape) || cadModifierProfileForShape(shape)) return "kernel";
   if (flatFaces(meshForShape(shape)).length <= KERNEL_MESH_FACES) return "kernel";
   const top = shapeTaperDimensions(shape);
   const same = (a: number, b: number) => Math.abs(a - b) < 1e-3;

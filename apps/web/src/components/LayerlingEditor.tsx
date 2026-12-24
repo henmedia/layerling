@@ -12434,8 +12434,9 @@ export function LayerlingEditor({
       if (hollow) return hollow;
     }
     // Refused by the kernel before, or sure to be, after up to 16 seconds: it is not asked at all.
-    const refused = !outward && kernelRefusalsRef.current.has(shape, thickness, openings);
-    if (!offset && offersMeshHollow(shape) && (refused || meshHollowRoute(shape) === "mesh")) return hollowedOnMesh(shape, thickness, openings, edges, watched, extras, hollowTargetStanding(watched), { levels: byLevels });
+    // Walls outward are the kernel's alone, and it may build them on such a body.
+    const refused = kernelRefusalsRef.current.has(shape, thickness, openings);
+    if (!offset && !outward && offersMeshHollow(shape) && (refused || meshHollowRoute(shape) === "mesh")) return hollowedOnMesh(shape, thickness, openings, edges, watched, extras, hollowTargetStanding(watched), { levels: byLevels });
     const { response, sourceParts, prepareTimeoutMs } = await prepareCadModifierForMcp(shape, 25);
     const loftCavity = offset || outward ? null : loftShellCavity(shape, thickness);
     const asked = postCadModifierRequestAsync({

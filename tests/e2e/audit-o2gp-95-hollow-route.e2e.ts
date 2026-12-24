@@ -1,19 +1,15 @@
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import manifoldModule, { type ManifoldToplevel } from "manifold-3d";
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import { importedStepPartForShape } from "@/lib/cadBakeMetadata";
 import type { CadModifierWorkerRequest, CadModifierWorkerResponse } from "@/lib/cadModifierTypes";
 import { meshForShape } from "@/lib/editorMeshCore";
 import { KernelRefusals, meshHollowPositions, meshHollowRoute } from "@/lib/meshHollow";
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
-import { sectionShellPositions } from "@/lib/sectionShell";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /*
- * What the kernel hollowed before PR #3026 is still hollowed by it: a STEP import with many display triangles, whose exact
- * body the kernel gets, and a mesh that was refused once with other open sides.
+ * What the kernel hollowed before PR #3026 is still hollowed by it: a mesh that was refused once with other open sides, and
+ * deformed bodies the grid took at once.
  */
 
 vi.mock("@/lib/cadModifierRuntime", async (importOriginal) => {
@@ -33,23 +29,6 @@ vi.mock("occt-wasm", async (importOriginal) => {
   original.OcctKernel.init = ((options: object) => init({ ...options, wasm: join(dir, "occt-wasm.wasm") })) as typeof original.OcctKernel.init;
   return original;
 });
-vi.mock("@/lib/brepKernel", async () => {
-  const brep = await import("brepjs");
-  const { OcctKernel } = await import("occt-wasm");
-  const wasm = join(dirname(fileURLToPath(import.meta.resolve("occt-wasm"))), "occt-wasm.wasm");
-  let ready: Promise<typeof brep> | null = null;
-  let raw: Awaited<ReturnType<typeof OcctKernel.init>> | null = null;
-  return {
-    occtKernel: () => raw,
-    loadBrepWithOcct: () => (ready ??= (async () => {
-      const kernel = await OcctKernel.init({ wasm });
-      raw = kernel;
-      brep.registerKernel("occt-wasm", brep.OcctWasmAdapter.fromKernel(kernel));
-      return brep;
-    })()),
-  };
-});
-
 let runtime: ManifoldToplevel;
 beforeAll(async () => {
   runtime = await manifoldModule();
@@ -95,6 +74,8 @@ const asPart = (shape: WorkplaneShape) => {
   return { positions: new Float32Array(mesh.vertices.flat()), indices: new Uint32Array(mesh.faces.flat()) };
 };
 
+const catalog = (kind: string) => ({ ...makeShapeFromAsset(toolbarShapeAssets.find((asset) => asset.kind === kind)!), hole: false }) as WorkplaneShape;
+
 describe("hollowing keeps the kernel where it did it before (o2gp-95)", () => {
   it("asks the kernel again when other sides are open, or the body stands another way", async () => {
     const shape = wavyWithFlatFront();
@@ -112,5 +93,13 @@ describe("hollowing keeps the kernel where it did it before (o2gp-95)", () => {
     expect(await kernelHollows(asPart(tipped), 1.5, "top")).toHaveProperty("refused");
     refusals.add(tipped, 1.5, "top");
     expect(refusals.has(shape, 1.5, "top")).toBe(false);
+  });
+
+  it("leaves a cone narrowed unevenly and a leaning round roof to the kernel, which hollows both", async () => {
+    const cone = catalog("cone"), roof = catalog("roundRoof");
+    for (const shape of [{ ...cone, taperTopWidth: (cone.width ?? cone.size) * 0.75, taperTopDepth: (cone.depth ?? cone.size) * 0.95 }, { ...roof, extrudeTopOffsetX: 4 }] as WorkplaneShape[]) {
+      expect(await kernelHollows(asPart(shape), 1, "bottom")).toHaveProperty("brep");
+      expect(meshHollowRoute(shape)).toBe("kernel");
+    }
   });
 });

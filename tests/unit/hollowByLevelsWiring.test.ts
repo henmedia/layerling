@@ -22,7 +22,8 @@ describe("Hollow: meshes the CAD kernel cannot hollow", () => {
   });
 
   it("are not asked of the kernel again only for the sides and the turn it refused, and never when the wall grows outward (o2gp-95)", () => {
-    expect(body).toContain("const refused = !outward && kernelRefusalsRef.current.has(shape, thickness, openings);");
+    expect(body).toContain("const refused = kernelRefusalsRef.current.has(shape, thickness, openings);");
+    expect(body).toContain("if (!offset && !outward && offersMeshHollow(shape) && (refused || meshHollowRoute(shape)");
     expect(source).toContain("kernelRefusalsRef.current.add(shape, thickness, openings)");
   });
 });
