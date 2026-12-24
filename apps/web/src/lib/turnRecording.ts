@@ -88,8 +88,23 @@ export type TurnRecordingOptions = {
 };
 export type TurnRecording = { blob: Blob; extension: TurnVideoKind | "gif"; width: number; height: number; seconds: number };
 
-/** Lets the page answer (Cancel, the progress) between two pictures; not tied to the screen's own drawing. */
-const breathe = () => new Promise<void>((resolve) => { setTimeout(resolve, 0); });
+/**
+ * Lets the page answer (Cancel, the progress) between two pictures; not tied to the screen's own drawing. By a message
+ * and not a timer: in a window that is covered or a tab left for another, browsers let a timer run once a second and
+ * later once a minute, and a film of some 20 seconds took over six minutes.
+ */
+const breathe = () => new Promise<void>((resolve) => {
+  if (typeof MessageChannel === "undefined") {
+    setTimeout(resolve, 0);
+    return;
+  }
+  const { port1, port2 } = new MessageChannel();
+  port1.onmessage = () => {
+    port1.close();
+    resolve();
+  };
+  port2.postMessage(null);
+});
 
 async function recordGif({ open, signal, onProgress }: TurnRecordingOptions): Promise<TurnRecording> {
   const count = Math.round((TURN_GIF.seconds * 100) / TURN_GIF.delay);
