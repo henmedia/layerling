@@ -107,7 +107,8 @@ function keptLooks(keep: Partial<Pick<WorkplaneShape, "finish" | "transparent" |
 export function layeredTextShape(source: WorkplaneShape, layers: readonly TextLayer[], ids: (string | undefined)[], keepId: string, keep: Pick<WorkplaneShape, "locked" | "hidden" | "name" | "pinnedSizes" | "pinnedSelections"> & Partial<Pick<WorkplaneShape, "finish" | "transparent" | "listFolder">>, previousText?: string, keyring: NameTagKeyring | null = null, flush: TagFlush | null = null, back: TagBack | null = null, keyring2: NameTagKeyring | null = null): WorkplaneShape {
   const words = (source.text ?? "TEXT").trim() || "Text";
   // The stack is named after its words unless somebody gave it a name of its own.
-  const name = !keep.name || keep.name === "Bundle" || keep.name === "Text" || keep.name === previousText ? words : keep.name;
+  const theirs = (keep as WorkplaneShape).nameTyped === true;
+  const name = !theirs && (!keep.name || keep.name === "Bundle" || keep.name === "Text" || keep.name === previousText) ? words : keep.name;
   const parts = textLayerShapes({ ...source, hidden: false, locked: false }, layers, ids, keyring, flush, back, keyring2);
   const preserve = (rebuilt: WorkplaneShape) => canonicalizeShape(carryPreservedShapeMetadata(keep as WorkplaneShape, rebuilt));
   if (parts.length === 1) return preserve({ ...parts[0], id: keepId, name, locked: keep.locked, hidden: keep.hidden, pinnedSizes: keep.pinnedSizes, pinnedSelections: keep.pinnedSelections, ...keptLooks(keep) });

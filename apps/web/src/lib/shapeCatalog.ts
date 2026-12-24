@@ -3086,6 +3086,21 @@ export function keepDefaultName(before: WorkplaneShape, after: WorkplaneShape): 
   };
 }
 
+/** `made` under a name of its own: what said where the old name came from goes with that name. */
+export function withNewName(made: WorkplaneShape, name: string): WorkplaneShape {
+  const { nameTyped: _typed, defaultNameOf: _first, ...rest } = made;
+  return { ...rest, name };
+}
+
+/**
+ * `made` called like `source`, whatever it was called before, with what says where that name comes from. A name handed
+ * from one body to another goes through here: `name: source.name` alone shows a typed "Box" as "Quader" on a box, and
+ * the "Box" of a mesh made of one in English.
+ */
+export function withNameOf(source: WorkplaneShape, made: WorkplaneShape): WorkplaneShape {
+  return keepDefaultName(source, withNewName(made, source.name));
+}
+
 /** keepDefaultName for every body of a step that is another one now, found by its id, parts of groups included. */
 export function keepDefaultNames(before: readonly WorkplaneShape[], after: WorkplaneShape[]): WorkplaneShape[] {
   const same = new Set(before);

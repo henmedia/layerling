@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { groupedShape, quaternionForShape, restoreGroupedChildren } from "@/lib/editorBooleans";
 import { createLocalId } from "@/lib/localIds";
 import { normalizePortClearance, PORT_SCREW_HOLE_GROUP_NAMES, portPresetFor, portScrewHoles } from "@/lib/portGeometry";
-import { hasOwnShapeName, makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { hasOwnShapeName, makeShapeFromAsset, toolbarShapeAssets, withNameOf, withNewName } from "@/lib/shapeCatalog";
 import { canonicalizeShape, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -78,7 +78,7 @@ export function portWithScrewHolesGroup(port: WorkplaneShape): WorkplaneShape | 
   const defaultName = (preset && PORT_SCREW_HOLE_GROUP_NAMES[preset]) ?? "D-Sub 9";
   const customName = hasOwnShapeName(port) && !Object.values(PORT_SCREW_HOLE_GROUP_NAMES).includes(port.name);
   const formulas = nonPortFormulas(port.formulas);
-  return canonicalizeShape({ ...group, hidden: port.hidden, name: customName ? port.name : defaultName, ...(formulas ? { formulas } : {}) });
+  return canonicalizeShape({ ...(customName ? withNameOf(port, group) : withNewName(group, defaultName)), hidden: port.hidden, ...(formulas ? { formulas } : {}) });
 }
 
 /**
@@ -117,12 +117,12 @@ export function changedPortOfScrewHoleGroup(group: WorkplaneShape, patch: Partia
   const nextPreset = portPresetOf(next).preset;
   const named = group.name !== (oldPreset ? PORT_SCREW_HOLE_GROUP_NAMES[oldPreset] : undefined);
   const defaultNextName = regrouped ? ((nextPreset && PORT_SCREW_HOLE_GROUP_NAMES[nextPreset]) ?? "D-Sub 9") : next.name;
+  const made = regrouped ?? next;
   return canonicalizeShape({
-    ...(regrouped ?? next),
+    ...(named ? withNameOf(group, made) : withNewName(made, defaultNextName)),
     id: group.id,
     color: group.color,
     hidden: group.hidden,
-    name: named ? group.name : defaultNextName,
     formulas: nonPortFormulas(group.formulas),
   });
 }

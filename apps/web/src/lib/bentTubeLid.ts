@@ -8,6 +8,7 @@ import {
   type BentTubeShapeFields,
 } from "@/lib/bentTubeGeometry";
 import { createLocalId, localIdBase } from "@/lib/localIds";
+import { withNameOf } from "@/lib/shapeCatalog";
 import { bodyLocked } from "@/lib/shapeLock";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -109,7 +110,7 @@ export function newUChannelLid(channel: WorkplaneShape, play: number): Workplane
   // In front of the channel as it is turned: straight along z, the lid of a turned channel would lie across it.
   const turn = ((channel.rotation ?? 0) * Math.PI) / 180;
   const away = channel.depth / 2 + 5 + size.depth / 2;
-  return {
+  return withNameOf(channel, {
     ...fields,
     ...size,
     id: createLocalId("u-channel-lid"),
@@ -124,7 +125,7 @@ export function newUChannelLid(channel: WorkplaneShape, play: number): Workplane
     ...(channel.finish !== undefined ? { finish: channel.finish } : {}),
     ...(channel.transparent !== undefined ? { transparent: channel.transparent } : {}),
     ...(channel.listFolder !== undefined ? { listFolder: channel.listFolder } : {}),
-  };
+  });
 }
 
 /** How far a shape's box reaches below its middle as it is turned: a tilted lid stays on the plate by it. */

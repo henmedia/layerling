@@ -3,7 +3,7 @@ import { quaternionForShape } from "@/lib/geometryRotation";
 import { rectangleOutline, normalizeHolePattern } from "@/lib/holePattern";
 import { holePatternShapes } from "@/lib/holePatternShapes";
 import { createLocalId } from "@/lib/localIds";
-import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { makeShapeFromAsset, toolbarShapeAssets, withNameOf } from "@/lib/shapeCatalog";
 import { shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import { DEFAULT_HONEYCOMB_CELL_SIZE, DEFAULT_HONEYCOMB_FRAME_WIDTH, DEFAULT_HONEYCOMB_WALL_THICKNESS } from "@/lib/honeycombGeometry";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -65,9 +65,8 @@ export function honeycombReplacementParts(shape: WorkplaneShape): { body: Workpl
 
   const made = makeShapeFromAsset(boxAsset, { x: shape.x, z: shape.z, elevation: shape.elevation ?? 0 }, { width, depth, height });
   const body: WorkplaneShape = {
-    ...made,
+    ...withNameOf(shape, made),
     id: createLocalId("box"),
-    name: shape.name,
     color: shape.color,
     rotation: shape.rotation,
     rotationX: shape.rotationX,

@@ -15,7 +15,7 @@ import * as THREE from "three";
 import { ownerCoveringTriangle } from "@/lib/partColorCover";
 import { numberLocale, shownNumber, t, tPlural } from "@/lib/i18n";
 import { localizedErrorDetail } from "@/lib/userErrors";
-import { displayShapeName, keepDefaultName } from "@/lib/shapeCatalog";
+import { displayShapeName, keepDefaultName, withNewName } from "@/lib/shapeCatalog";
 import { currentLengthUnitLabel, formatLengthMm, formatLengthWithUnit } from "@/lib/measurementUnits";
 import { sphereTessellation } from "@/lib/sphereTessellation";
 import { roundSideCount } from "@/lib/roundSideCount";
@@ -2766,9 +2766,8 @@ async function splitGroupHalf(group: WorkplaneShape, parts: WorkplaneShape[], re
       ? { color: group.color, multicolor: false, gridfinityLabelColor: undefined, paint: undefined }
       : group.groupOperation === "bundle" ? {} : { paint: undefined };
     const only = {
-      ...part,
+      ...withNewName(part, name),
       id,
-      name,
       hidden: group.hidden,
       ...(group.transparent ? { transparent: true } : {}),
       finish,
@@ -2780,9 +2779,8 @@ async function splitGroupHalf(group: WorkplaneShape, parts: WorkplaneShape[], re
   if ("error" in rebuilt) return null;
   // The pivot and single-owner links belonged to the whole group; each new half turns round its own middle without claiming the whole group's links.
   return canonicalizeShape({
-    ...rebuilt,
+    ...withNewName(rebuilt, name),
     id,
-    name,
     rotationPivot: undefined,
     pinnedSizes: undefined,
     pinnedSelections: undefined,
@@ -3008,7 +3006,7 @@ async function cutIntoPieces(
     const below = pieces.get(source.id);
     if (!below) return;
     const all = [...below, shape];
-    const named = all.map((piece, index) => ({ ...piece, name: `${displayShapeName(source)} (${index + 1}/${all.length})` }));
+    const named = all.map((piece, index) => withNewName(piece, `${displayShapeName(source)} (${index + 1}/${all.length})`));
     // Each cut lays its dowels beside the piece it cut, on that piece's floor, all in the same spot: the later sets go
     // down to the first one's floor and stand in a row in front of it, 3 mm apart.
     const looseParts = loose.get(source.id) ?? [];
@@ -3086,7 +3084,7 @@ export async function splitShapesIntoGrid(
         for (let index = 0; index < a.cell.length; index += 1) if (a.cell[index] !== b.cell[index]) return a.cell[index] - b.cell[index];
         return 0;
       })
-      .map(({ shape, cell }) => ({ ...shape, name: splitFitPieceName(displayShapeName(target), cell, axes) }));
+      .map(({ shape, cell }) => withNewName(shape, splitFitPieceName(displayShapeName(target), cell, axes)));
     const looseParts = loose.get(target.id) ?? [];
     const front = Math.max(...named.map((piece) => shapeBedFootprint(piece).maxZ));
     const floor = Math.min(...named.map((piece) => piece.elevation ?? 0));

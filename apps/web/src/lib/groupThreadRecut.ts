@@ -8,6 +8,7 @@ import { withListFolder } from "@/lib/listFolders";
 import { canPaintShape } from "@/lib/paint";
 import { rebasePaintStrokes } from "@/lib/paintMesh";
 import { carryShapePivot } from "@/lib/rotationPivot";
+import { withNameOf } from "@/lib/shapeCatalog";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import { mirrorSign, shapeHasShapeDeform } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -104,9 +105,8 @@ export function placeRecutGroup(recut: WorkplaneShape, original: WorkplaneShape)
     (recut.z - original.z) * mirrorSign(original.mirrorZ),
   ).applyQuaternion(quaternionForShape(original));
   const placed: WorkplaneShape = {
-    ...recut,
+    ...withNameOf(original, recut),
     id: original.id,
-    name: original.name,
     color: original.color,
     hole: original.hole,
     transparent: original.transparent,

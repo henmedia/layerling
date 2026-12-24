@@ -73,7 +73,7 @@ describe("a default name through the tools (GP33-88)", () => {
     for (const name of ["Box", "Quader"]) {
       const mesh = committed({ ...makeShapeFromAsset(box), name });
       expect(hasOwnShapeName(mesh)).toBe(false);
-      expect(nameForNewGroup([mesh], "Group")).toBe("Group");
+      expect(nameForNewGroup([mesh], "Group").name).toBe("Group");
       expect(withCopyName(mesh, [name], copyNamePatterns()).name).toBe(name);
     }
   });
