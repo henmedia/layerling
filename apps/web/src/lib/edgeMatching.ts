@@ -168,6 +168,28 @@ function meanToLine(points: readonly Point[], line: readonly Point[]) {
   }, 0) / points.length;
 }
 
+/** How far a rim in one piece and the same rim in several may lie apart, both ways together: they are one line, only cut otherwise. */
+const RIM_REACH = 0.05;
+/** Two ends of edges that meet. */
+const TOUCHING = 1e-4;
+type Piece = { id: number; line: Point[] };
+const meets = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) <= TOUCHING;
+const isClosed = (line: readonly Point[]) => line.length > 2 && meets(line[0], line[line.length - 1]);
+
+/** `first` with the pieces that run on from it, the earlier ones in the list before the later, until it closes to a rim; null when it does not. */
+function closedRim(first: Piece, pieces: readonly Piece[]): { ids: number[]; line: Point[] } | null {
+  const ids = [first.id];
+  const line = [...first.line];
+  while (!isClosed(line)) {
+    const end = line[line.length - 1];
+    const next = pieces.find((piece) => !ids.includes(piece.id) && (meets(piece.line[0], end) || meets(piece.line[piece.line.length - 1], end)));
+    if (!next) return null;
+    ids.push(next.id);
+    line.push(...(meets(next.line[0], end) ? next.line : [...next.line].reverse()).slice(1));
+  }
+  return { ids, line };
+}
+
 /** What keeps its thickness at the ends of one axis when a hollow body gets another size, in mm: at its start and its end. */
 type HollowBand = { old: readonly [number, number]; fresh: readonly [number, number] };
 /** One way a hollow body's inside may have moved: a band for each axis, x, y (up) and z. */
@@ -333,6 +355,10 @@ function matchingHollowEdgeIds(oldEdges: readonly CadModifierEdge[], pickedIds: 
  * nearer to it than the one that asks, or a neighbour would stand in for an edge that is gone.
  *
  * `hollow`: the bands of a hollow body (`hollowWallBands`), whose walls stay as thick as they are while the rest stretches.
+ *
+ * A round rim is one circle on one body and two arcs on the other where only one of them was built with exact edges
+ * (withExactEdgeSession in the CAD worker). It is found as a whole, all its pieces for the circle and the circle for all
+ * its pieces, or with `along` not at all: never a half of it.
  */
 export function matchingEdgeIds(
   oldEdges: readonly CadModifierEdge[],
@@ -364,7 +390,20 @@ export function matchingEdgeIds(
   };
   const taken = new Set<number>();
   const matched: number[] = [];
+  // The old and new edges as lines, only where a rim is asked for.
+  let lines: { old: Piece[]; fresh: Piece[] } | null = null;
+  const free = (id: number) => candidateSet.has(id) && !taken.has(id);
+  const linesOf = () => (lines ??= {
+    old: oldEdges.map((edge) => ({ id: edge.id, line: edgePoints(edge).map(oldPlace) })),
+    fresh: newEdges.map((edge) => ({ id: edge.id, line: edgePoints(edge).map(newPlace) })),
+  });
+  const between = (a: Point[], b: Point[]) => meanToLine(walked(a), b) + meanToLine(walked(b), a);
+  const liesOn = (piece: Point[], line: Point[]) => meanToLine(walked(piece), line);
+  /** Whether an old edge other than these lies nearer to the rim found: then the rim is that one's. */
+  const othersRim = (ids: readonly number[], line: Point[], distance: number) => linesOf().old.some((other) => !ids.includes(other.id) && between(other.line, line) < distance - 1e-9);
+  const found = new Set<number>();
   for (const id of pickedIds) {
+    if (found.has(id)) continue;
     const old = oldById.get(id);
     if (!old) return null;
     const own = placedOld(old);
@@ -373,6 +412,40 @@ export function matchingEdgeIds(
       if (taken.has(candidate.id)) continue;
       const distance = apart(own, candidate) + apart(candidate, own);
       if (!best || distance < best.distance) best = { id: candidate.id, distance };
+    }
+    const ownLine = edgePoints(old).map(oldPlace);
+    const bestLine = best && best.distance <= (along ? ALONG_REACH : GONE_REACH) ? linesOf().fresh.find((piece) => piece.id === best!.id)!.line : null;
+    if (isClosed(ownLine) && !(bestLine && isClosed(bestLine) && best!.distance < 1e-6)) {
+      // One circle before: the pieces that make it up now.
+      const pieces = linesOf().fresh
+        .filter((piece) => !isClosed(piece.line))
+        .map((piece) => ({ ...piece, off: liesOn(piece.line, ownLine) }))
+        .filter((piece) => piece.off <= RIM_REACH / 2)
+        .sort((a, b) => a.off - b.off);
+      const loose = pieces.filter((piece) => free(piece.id));
+      const rim = loose.length > 1 ? closedRim(loose[0], loose) : null;
+      const distance = rim ? between(ownLine, rim.line) : Infinity;
+      if (rim && distance <= RIM_REACH && !(bestLine && isClosed(bestLine) && between(ownLine, bestLine) <= distance) && !othersRim([id], rim.line, distance)) {
+        rim.ids.forEach((piece) => taken.add(piece));
+        matched.push(...rim.ids);
+        continue;
+      }
+      if (along && bestLine && !isClosed(bestLine) && pieces.some((piece) => piece.id !== best!.id && piece.off <= liesOn(bestLine, ownLine) + 1e-3)) return null;
+    } else if (!isClosed(ownLine) && (!bestLine || isClosed(bestLine))) {
+      // Pieces before, one circle now: all of them have to be picked.
+      const picked = linesOf().old.filter((piece) => pickedIds.includes(piece.id) && !found.has(piece.id) && !isClosed(piece.line));
+      const rim = picked.length > 1 ? closedRim({ id, line: ownLine }, picked) : null;
+      const nearest = rim ? linesOf().fresh
+        .filter((piece) => free(piece.id) && isClosed(piece.line))
+        .map((piece) => ({ ...piece, off: between(rim.line, piece.line) }))
+        .sort((a, b) => a.off - b.off)[0] : undefined;
+      if (rim && nearest && nearest.off <= RIM_REACH && !othersRim(rim.ids, nearest.line, nearest.off)) {
+        rim.ids.forEach((piece) => found.add(piece));
+        taken.add(nearest.id);
+        matched.push(nearest.id);
+        continue;
+      }
+      if (along && bestLine && linesOf().old.some((other) => other.id !== id && !isClosed(other.line) && liesOn(other.line, bestLine) <= liesOn(ownLine, bestLine) + 1e-3)) return null;
     }
     if (!best || best.distance > (along ? ALONG_REACH : GONE_REACH)) return null;
     if (along) {

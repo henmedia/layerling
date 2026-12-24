@@ -85,6 +85,36 @@ describe("finding the edges again after an older fillet got another size (Discus
   });
 });
 
+describe("a round rim that is one circle on one body and two arcs on the other (gp33-107)", () => {
+  const edge = (id: number, points: number[]): CadModifierEdge => ({ id, points, display: true, selectable: true, angle: 90, boundary: false, manifold: true });
+  /** Part of a circle round the upright axis, from one angle to another in degrees. */
+  const round = (id: number, radius: number, y: number, from = 0, to = 360) => edge(id, Array.from({ length: 25 }, (_, i) => {
+    const angle = ((from + ((to - from) * i) / 24) * Math.PI) / 180;
+    return [radius * Math.cos(angle), y, radius * Math.sin(angle)];
+  }).flat());
+  const plate = [edge(0, [-50, 0, -40, 50, 0, -40]), edge(1, [-50, 0, 40, 50, 0, 40]), edge(2, [-50, 20, -40, 50, 20, -40]), edge(3, [-50, 20, 40, 50, 20, 40])];
+  const circles = [...plate, round(4, 10, 20), round(5, 10, 0), round(6, 14, 20)];
+  const arcs = [...plate, round(10, 10, 20, 0, 180), round(11, 10, 20, 360, 180), round(12, 10, 0, 0, 180), round(13, 10, 0, 180, 360), round(14, 14, 20, 0, 180), round(15, 14, 20, 180, 360)];
+  const ids = (edges: CadModifierEdge[]) => edges.map((item) => item.id);
+
+  it.each([true, false])("finds all arcs for the circle, and the circle for all its arcs (along: %s)", (along) => {
+    expect(matchingEdgeIds(circles, [4], arcs, ids(arcs), along)?.sort()).toEqual([10, 11]);
+    expect(matchingEdgeIds(circles, [6, 5], arcs, ids(arcs), along)?.sort()).toEqual([12, 13, 14, 15]);
+    expect(matchingEdgeIds(arcs, [11, 10], circles, ids(circles), along)).toEqual([4]);
+    expect(matchingEdgeIds(arcs, [14, 12, 15, 13, 0], circles, ids(circles), along)).toEqual([6, 5, 0]);
+    // Cut alike on both bodies, each piece is found as ever.
+    expect(matchingEdgeIds(arcs, [10, 13], arcs, ids(arcs), along)).toEqual([10, 13]);
+  });
+
+  it("finds nothing rather than a half", () => {
+    // One arc alone is no whole rim, and a rim whose other arc is not to be had is not found.
+    expect(matchingEdgeIds(arcs, [10], circles, ids(circles), true)).toBeNull();
+    expect(matchingEdgeIds(circles, [4], arcs, ids(arcs).filter((id) => id !== 11), true)).toBeNull();
+    const three = [...arcs.filter(({ id }) => id !== 11), round(16, 10, 20, 180, 270), round(17, 10, 20, 280, 360)];
+    expect(matchingEdgeIds(circles, [4], three, ids(three), true)).toBeNull();
+  });
+});
+
 describe("the edges of a body built anew from its changed sketch, by their numbers (#1804)", () => {
   const edge = (id: number, points: number[], selectable = true): CadModifierEdge => ({ id, points, display: true, selectable, angle: 90, boundary: false, manifold: true });
   const arc = (id: number) => edge(id, [0, 0, 0, 1, 0, 1, 2, 0, 1.5, 3, 0, 1]);

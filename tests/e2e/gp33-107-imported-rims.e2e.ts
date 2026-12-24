@@ -3,9 +3,10 @@ import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { JSDOM } from "jsdom";
 import manifoldModule from "manifold-3d";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { OcctKernel, type ShapeHandle } from "occt-wasm";
 import type { CadModifierEdge, CadModifierMeshPart, CadModifierWorkerRequest, CadModifierWorkerResponse } from "@/lib/cadModifierTypes";
+import { matchingEdgeIds } from "@/lib/edgeMatching";
 import { meshForShape } from "@/lib/editorMeshCore";
 import { exportMeshesToStl } from "@/lib/stlExport";
 import { importedShapeFromStl } from "@/lib/stlImport";
@@ -147,6 +148,10 @@ function rimVolume(kind: "fillet" | "chamfer", radius: number, size: number, out
 }
 
 describe("gp33-107: the round rims of an imported body", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it.each([
     ["a cylinder of 48 sides from a 3MF", () => imported(turned(CYLINDER, 48), "3mf"), 20, Math.PI * 400 * 24, true],
     ["a cylinder of 128 sides, turned", () => imported(moved(turned(CYLINDER, 128), [0, 0, 0], 17), "3mf"), 20, Math.PI * 400 * 24, true],
@@ -226,5 +231,93 @@ describe("gp33-107: the round rims of an imported body", () => {
     expect(ready.edges).toHaveLength(3);
     const preview = await treated("fillet", rim(ready.edges, 20), 3);
     expect(cad.getVolume(cad.fromBREP(preview.brep))).toBeCloseTo(Math.PI * 400 * 24 - rimVolume("fillet", 20, 3, true), 0);
+  });
+
+  it.each([
+    ["boss", 48, "top"],
+    ["hole", 48, "top"],
+    ["hole", 16, "bottom"],
+  ] as const)("a later rounding keeps the whole rim of a %s of %i sides when the body changes between one circle and two arcs", async (what, sides, end) => {
+    const part = imported(plateWith(what, sides), "3mf");
+    const arcs = (await prepare([part])).edges;
+    await prepare([part], true);
+    const made = await ask({ type: "preview", kind: "exact", edgeIds: [], amount: 1, quality: "standard", chamferAngle: 45 });
+    if (made.type !== "preview") throw new Error("no preview");
+    const circles = (await prepare([{ brep: made.brep, hole: false }])).edges;
+    const all = (edges: CadModifierEdge[]) => edges.map(({ id }) => id);
+    const [two, one] = [rim(arcs, 10, end), rim(circles, 10, end)];
+    expect([two.length, one.length]).toEqual([2, 1]);
+    for (const along of [true, false]) {
+      expect(matchingEdgeIds(circles, one, arcs, all(arcs), along)?.sort()).toEqual([...two].sort());
+      expect(matchingEdgeIds(arcs, two, circles, all(circles), along)).toEqual(one);
+    }
+  });
+
+  describe("when the kernel crashes over the exact edges", () => {
+    const crash = () => new WebAssembly.RuntimeError("memory access out of bounds");
+    /** The next `times` fillets over one whole circle crash: only the body with exact edges has one. */
+    const crashOnCircles = (times: number) => {
+      const fillet = OcctKernel.prototype.fillet;
+      let left = times;
+      return vi.spyOn(OcctKernel.prototype, "fillet").mockImplementation(function (this: OcctKernel, ...args) {
+        const { first, last } = this.curveParameters(args[1][0]);
+        if (left > 0 && args[1].length === 1 && last - first > 6.28) {
+          left -= 1;
+          throw crash();
+        }
+        return fillet.apply(this, args);
+      });
+    };
+
+    it("goes on looking for the largest size on the same body", async () => {
+      const ready = await prepare([imported(turned(CYLINDER, 48), "3mf")]);
+      const picked = rim(ready.edges, 20);
+      const largest = async () => {
+        const found = await ask({ type: "largest", kind: "fillet", edgeIds: picked, amount: 30, chamferAngle: 45 });
+        return found.type === "largest" ? found.amount : null;
+      };
+      const wanted = await largest();
+      expect(wanted).toBeGreaterThan(15);
+      const spy = crashOnCircles(1);
+      const found = await largest();
+      spy.mockRestore();
+      expect(found).not.toBeNull();
+      // The size that crashed counts as one that does not fit.
+      expect(found).toBeGreaterThan(10);
+      expect(found).toBeLessThanOrEqual(wanted!);
+      await treated("fillet", picked, 3);
+    });
+
+    it("refuses as the listed body did, and the tool stays ready", async () => {
+      const ready = await prepare([imported(turned(CYLINDER, 48), "3mf")]);
+      const picked = rim(ready.edges, 20);
+      const spy = crashOnCircles(1);
+      await expect(treated("fillet", picked, 3)).rejects.toThrow("cannot be filleted together");
+      spy.mockRestore();
+      await treated("fillet", picked, 3);
+    });
+  });
+
+  it("does not build a body a second time that took long to build, also when it was kept from before", async () => {
+    // A size of its own: no other test has it kept.
+    const part = imported(turned([[0, 0], [20, 0], [20, 25], [0, 25]], 48), "3mf");
+    const now = performance.now.bind(performance);
+    let late = 0;
+    const clock = vi.spyOn(performance, "now").mockImplementation(() => now() + late);
+    const unify = OcctKernel.prototype.unifySameDomain;
+    const slow = vi.spyOn(OcctKernel.prototype, "unifySameDomain").mockImplementation(function (this: OcctKernel, ...args) {
+      late += 6_000;
+      return unify.apply(this, args);
+    });
+    try {
+      await prepare([part]);
+      expect(late).toBeGreaterThan(0);
+      slow.mockRestore();
+      const again = await prepare([part]);
+      await expect(treated("fillet", rim(again.edges, 20), 3)).rejects.toThrow("cannot be filleted together");
+    } finally {
+      slow.mockRestore();
+      clock.mockRestore();
+    }
   });
 });
