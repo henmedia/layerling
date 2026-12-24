@@ -202,6 +202,22 @@ describe("a body 1.213.0 built with the bar as a hole (gp33-92)", () => {
     expect(rebuild.indexOf("await assertSketchReadAsBuilt(source)")).toBeLessThan(rebuild.indexOf("await shapeFromRevolvedSketchProfile("));
   });
 
+  it("a chamfer on it is not taken for another sketch: the body before it is compared, new or old", async () => {
+    const settings = { sketchOperation: "revolve" as const, sketchRevolve: { sweepAngle: 270 } };
+    const chamfered = (before: WorkplaneShape): WorkplaneShape => {
+      const cut = cad.getSubShapes(cad.fromBREP(before.cadBrep!), "solid").map((solid) => cad.chamfer(solid, cad.getSubShapes(solid, "edge").filter((edge) => cad.curveType(edge) === "circle"), 2));
+      const treated = stored(cad.makeCompound(cut), before.sketchProfile!, settings);
+      const feature = { id: "c", kind: "chamfer" as const, amount: 2, segments: 1, edgeCount: 1 };
+      return { ...treated, edgeTreatments: [feature], edgeTreatmentHistory: [{ id: "c", createdAt: 0, feature, before }] } as WorkplaneShape;
+    };
+    const now = await shapeFromRevolvedSketchProfile(sketch([u, bar], -60), settings.sketchRevolve);
+    const treated = chamfered(now);
+    expect(exact(treated)).toBeLessThan(0.985 * exact(now));
+    await expect(assertSketchReadAsBuilt(treated)).resolves.toBeUndefined();
+    const holed = await shapeFromRevolvedSketchProfile(sketch([u], -60), settings.sketchRevolve);
+    await expect(assertSketchReadAsBuilt(chamfered({ ...holed, sketchProfile: sketch([u, bar], -60) }))).rejects.toThrow();
+  });
+
   it("stays when its sketch is opened and finished without a change", () => {
     for (const old of olds()) {
       const profile = old.sketchProfile!;

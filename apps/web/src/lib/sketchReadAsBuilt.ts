@@ -29,6 +29,7 @@ export async function assertSketchReadAsBuilt(shape: WorkplaneShape) {
   const now = (shape.sketchOperation ?? (shape.sketchRevolve ? "revolve" : "extrude")) === "revolve"
     ? await shapeFromRevolvedSketchProfile(profile, shape.sketchRevolve ?? {})
     : await cadShapeFromSketchProfile(profile, shape.cadBrepFrame?.height ?? shape.height);
-  const [was, is] = [filledShare(shape), filledShare(now)];
+  // A chamfer or a hollowing takes some of the body away, which says nothing about its sketch: as it was before the first.
+  const [was, is] = [filledShare(shape.edgeTreatmentHistory?.[0]?.before ?? shape), filledShare(now)];
   if (was === null || is === null || Math.abs(was - is) > 0.01 * is) throw new Error("The sketch is read otherwise than when this body was built");
 }
