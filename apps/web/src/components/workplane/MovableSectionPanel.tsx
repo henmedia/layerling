@@ -11,6 +11,8 @@ import { useTitleInView } from "@/lib/useTitleInView";
  * Objektliste und Einstellungen. Ein Doppelklick auf die Titelleiste oder das
  * Ablegen am Knopf bringt es zurueck. Eigene Komponente, weil das Fenster nur
  * offen da ist - so liest es den gemerkten Platz bei jedem Oeffnen.
+ * Die Titelleiste mit dem Fragezeichen (GuideHelpLink, Abschnitt sectionView)
+ * kommt als children aus WorkplaneViewport.
  */
 const sectionPanelArea = (panel: HTMLElement) => panel.closest<HTMLElement>(".workplane-stage");
 const SECTION_PANEL: MovablePanelOptions = {
