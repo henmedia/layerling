@@ -1180,6 +1180,11 @@ type RangePropertyConfig = {
   after?: (disabled: boolean) => ReactNode;
   /** Which of several things on the body the row is about (a bin's compartment, a divider): a number typed for one never goes to the next one shown here. */
   target?: string;
+  /**
+   * Takes back that the row made another kind of body: the first press of a double click on the slider has done so
+   * already, and the reset would be the other kind's.
+   */
+  takeBack?: () => void;
   onChange: (value: number) => void;
   /**
    * Its own reset, set only while the value is the part's own: back to a value worked out by itself (a building part's
@@ -1647,9 +1652,10 @@ function firstRoundingProperties(shape: WorkplaneShape, width: number, depth: nu
     if (cornerFillet > 0 || topBottomFillet > 0) onUpdate({ kind: "roundedBox", cornerFillet, topBottomFillet });
   };
   const side = Math.min(width, depth) / 2;
+  const takeBack = () => onUpdate({ kind: "box", cornerFillet: shape.cornerFillet, topBottomFillet: shape.topBottomFillet });
   return [
-    { id: "cornerFillet", label: t("prop.cornerFillet"), value: 0, min: 0, max: Math.max(1, side), step: 0.05, onChange: (value) => round(normalizeCornerFillet(value, side), 0) },
-    { id: "topBottomFillet", label: t("prop.topBottomFillet"), value: 0, min: 0, max: Math.max(1, shape.height / 2), step: 0.05, onChange: (value) => round(0, normalizeTopBottomFillet(value, shape.height / 2)) },
+    { id: "cornerFillet", label: t("prop.cornerFillet"), value: 0, min: 0, max: Math.max(1, side), step: 0.05, takeBack, onChange: (value) => round(normalizeCornerFillet(value, side), 0) },
+    { id: "topBottomFillet", label: t("prop.topBottomFillet"), value: 0, min: 0, max: Math.max(1, shape.height / 2), step: 0.05, takeBack, onChange: (value) => round(0, normalizeTopBottomFillet(value, shape.height / 2)) },
   ];
 }
 
@@ -16230,6 +16236,8 @@ function HexColorField({ color, placeholder, disabled, onCommit, onInteractionAc
 /** How far the name of a value is dragged before it changes the value, and how many pixels make one step of the wheel. */
 const SCRUB_START_PX = 3;
 const SCRUB_PX_PER_STEP = 4;
+/** No first press of a double click is older than this. */
+const DOUBLE_CLICK_MS = 2000;
 
 /**
  * The round holes of a group in its panel: one slider sets every hole's diameter, each keeping its middle and depth;
@@ -16384,6 +16392,7 @@ export function RangeProperty({
   mixed = false,
   onPercent,
   target,
+  takeBack,
 }: RangePropertyConfig & { workspace: WorkplaneWorkspaceSettings; disabled?: boolean; onReset?: () => void; onDefault?: () => void; formula?: string; onFormula?: (text: string | null | undefined) => void; onInteractionActiveChange?: (active: boolean) => void;
   /** Several parts with different values (#2293): the field stays empty, and only a value typed or set by the slider changes them. */
   mixed?: boolean;
@@ -16402,6 +16411,8 @@ export function RangeProperty({
   const sliderReleaseTimerRef = useRef<number | undefined>(undefined);
   const sliderReleaseListenerRef = useRef<(() => void) | null>(null);
   const sliderPointerRef = useRef<number | null>(null);
+  // The last two presses on the slider, which make a double click, and what each would have taken back.
+  const sliderPressesRef = useRef<Array<{ at: number; targetId: string | null; takeBack?: () => void }>>([]);
   const wheelFollowCleanupRef = useRef<(() => void) | null>(null);
   const endSliderDrag = () => {
     window.clearTimeout(sliderReleaseTimerRef.current);
@@ -16774,6 +16785,7 @@ export function RangeProperty({
             sliderPointerRef.current = pointerId;
             draggingSliderRef.current = true;
             sliderFromRef.current = controlValue;
+            sliderPressesRef.current = [...sliderPressesRef.current.slice(-1), { at: Date.now(), targetId, takeBack }];
             holdInteraction(true, "slider");
             // In Safari a slider takes no focus: this row's own field would go on holding the value once the slider is let go.
             const field = numberInputRef.current;
@@ -16803,7 +16815,13 @@ export function RangeProperty({
             window.addEventListener("blur", finish);
           }}
           onChange={(event) => handleSliderChange(Number(event.currentTarget.value))}
-          onDoubleClick={() => onDefault?.()}
+          onDoubleClick={() => {
+            // A finger's taps beside the knob make a double click without a press here (lib/rangeTouch.ts): an old press is none of its.
+            const [first, second] = sliderPressesRef.current;
+            const madeOther = !takeBack && second && first.targetId === targetId && Date.now() - first.at < DOUBLE_CLICK_MS ? first.takeBack : undefined;
+            sliderPressesRef.current = [];
+            (madeOther ?? onDefault)?.();
+          }}
         />
       </div>
     </label>

@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { SelectionInspector, ShapeInspector } from "@/components/workplane/ShapeInspector";
 import { cornerRadiusDragPatch, endRadiusDragPatch } from "@/lib/roundedBoxGeometry";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
+import { canonicalizeShape } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 // A Box has the corner dot and the edge dot in the view, and had no number for either in the panel (gp33-87).
@@ -118,6 +119,72 @@ describe("a Box has its corner and its edge rounding as numbers", () => {
       expect(view.shape()).toMatchObject({ [id]: 2 });
     });
   }
+
+  /** A double click on the slider as the browser sends it: the first press moves the value, the second one nothing. */
+  function doubleClick(view: ReturnType<typeof panel>, id: string, value: string) {
+    view.holds.length = 0;
+    view.onUpdate.mockClear();
+    const send = (type: string, detail = 0) => act(() => { view.slider(id).dispatchEvent(new MouseEvent(type, { bubbles: true, button: 0, detail })); });
+    for (const press of [1, 2]) {
+      send("pointerdown");
+      send("mousedown", press);
+      if (press === 1) view.set(view.slider(id), value);
+      view.draw();
+      send("pointerup");
+      send("mouseup", press);
+      send("click", press);
+    }
+    send("dblclick", 2);
+    view.draw();
+    return { holds: [...view.holds], changes: view.onUpdate.mock.calls.length };
+  }
+
+  for (const id of ["cornerFillet", "topBottomFillet"] as const) {
+    it(`${id}: a double click on the slider ends as the Box it was, in as many steps as on another slider`, () => {
+      const view = panel(box());
+      const other = doubleClick(view, "height", "15");
+      const start = view.shape();
+      expect(doubleClick(view, id, "4")).toEqual(other);
+      expect(view.onUpdate.mock.calls[0][0]).toMatchObject({ kind: "roundedBox", [id]: 4 });
+      expect(canonicalizeShape(view.shape())).toEqual(canonicalizeShape(start));
+      expect(Number(view.slider(id).value)).toBe(0);
+      // A Rounded box that was one before the double click goes to its own default, as ever.
+      view.type(id, "3");
+      doubleClick(view, id, "4");
+      expect(view.shape().kind).toBe("roundedBox");
+    });
+  }
+
+  it("a double tap beside the knob, which sends no press here, does not go by an older press", () => {
+    const now = vi.spyOn(Date, "now");
+    try {
+      const view = panel(box());
+      const press = () => {
+        act(() => { view.slider("cornerFillet").dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, button: 0 })); });
+        act(() => { view.slider("cornerFillet").dispatchEvent(new MouseEvent("pointerup", { bubbles: true, button: 0 })); });
+      };
+      now.mockReturnValue(100_000);
+      press();
+      view.set(view.slider("cornerFillet"), "4");
+      view.draw();
+      press();
+      now.mockReturnValue(160_000);
+      act(() => { view.slider("cornerFillet").dispatchEvent(new MouseEvent("dblclick", { bubbles: true })); });
+      view.draw();
+      expect(view.shape().kind).toBe("roundedBox");
+    } finally {
+      now.mockRestore();
+    }
+  });
+
+  it("back from the first rounding nothing of the Box is lost, held to the editor's form at each step", () => {
+    const variants: Array<Partial<WorkplaneShape>> = [{}, { hole: true }, { rotation: 30, rotationX: 20 }, { cornerFillet: 2, topBottomFillet: 1 }, { height: 0.5 }, { boxFrame: true, boxFrameX: 5 }, { flareBottom: 2 }];
+    for (const variant of variants) {
+      const start = canonicalizeShape(box(variant));
+      const rounded = canonicalizeShape({ ...start, kind: "roundedBox", cornerFillet: 4, topBottomFillet: 0 });
+      expect(canonicalizeShape({ ...rounded, kind: "box", cornerFillet: start.cornerFillet, topBottomFillet: start.topBottomFillet }), JSON.stringify(variant)).toEqual(start);
+    }
+  });
 
   it("only where the dots are: not on an image plate, a hole with corner relief or a box rounded the old way", () => {
     for (const patch of [{ hole: true, cornerRelief: 3 }, { imagePlate: {} }, { radius: 2 }] as unknown as Partial<WorkplaneShape>[]) {
