@@ -37,6 +37,9 @@ export function shellInwardThickness(thickness: number, max: number) {
 export const TOO_THICK_MESSAGE = "The walls cannot be this thick for this body. Choose a thinner wall.";
 export const CANNOT_HOLLOW_MESSAGE = "This body cannot be hollowed with any wall thickness.";
 
+/** What Hollow answers for the halves of an egg whose own walls leave no room; the editor words it for the person (cadModifierRuntime). */
+export const HALVES_HOLLOW_MESSAGE = "The halves of this egg are hollow already, and walls this thick do not fit inside their own. Set the wall thickness of the halves in the egg's settings (eggWall).";
+
 /** The raw message of a wall that cannot be built outward; the editor words it for the person (cadModifierRuntime). */
 export const CANNOT_HOLLOW_OUTWARD_MESSAGE = "The wall cannot be built outward on this body.";
 

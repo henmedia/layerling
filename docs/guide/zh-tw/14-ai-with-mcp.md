@@ -98,7 +98,7 @@ AI 使用的是與你相同的功能，走的也是你在編輯器中操作時�
 | `layerling_move_object` | 把物件移到物件清單中的另一個位置 |
 | `layerling_shape_settings` | 提供一種或多種形狀的設定項目及其單位和限制；AI 在設定之前先查詢 |
 | `layerling_create_shape` | 建立形狀：方塊、圓柱、文字（也能彎曲）、螺紋、齒輪、草圖實體，以及其他所有形狀 |
-| `layerling_import_file` | 像匯入視窗一樣匯入檔案：彩色 OBJ 或 3MF 會依顏色各成一個實體，含多個物件的 3MF 則依物件各成一個實體 |
+| `layerling_import_file` | 像匯入視窗一樣匯入檔案：彩色 OBJ 或 3MF 會依顏色各成一個實體，含多個物件的 3MF 則依物件各成一個實體，只有所有顏色合在一起才封閉的實體則成為一個上了色的實體 |
 | `layerling_add_font` | 為文字新增自訂字型，支援 TrueType、OpenType 或 WOFF 檔案；字型會留在瀏覽器中，設計只保留 A 到 Z、a 到 z 以及其他用到的字母 |
 | `layerling_list_fonts` | 列出內建字型與自訂字型，含 id 與名稱 |
 | `layerling_import_mesh` | 把三角網格帶入設計 |
@@ -153,6 +153,7 @@ AI 使用的是與你相同的功能，走的也是你在編輯器中操作時�
 | `layerling_create_sbc_board` | 放置按實際尺寸的 SBC 主機板，就像形狀庫中的 {{ui:shape.sbcBoard}}——27 款主機板，包括 Raspberry Pi、Pico、Arduino、ESP32 和 BIGTREETECH Pi，帶孔和接頭，可設定邊緣接頭的間隙與位置，也可作為孔來切割外殼 |
 | `layerling_create_fan` | 放置按實際尺寸的風扇，就像形狀庫中的 {{ui:shape.fan}}——16 款離心鼓風機和軸流風扇（如 5015 鼓風機或 30 x 10 軸流風扇）；進風口、出風口和螺絲孔可以向外延伸以切穿牆壁 |
 | `layerling_create_folding_handle` | 放置一個折疊提把，就像形狀庫中的 {{ui:shape.foldingHandle}}：連同支座和銷軸一次列印組裝完成，可放在面上或嵌入自帶的托槽 |
+| `layerling_create_french_cleat` | 放置法式掛條，就像形狀庫中的 {{ui:shape.frenchCleat}}：牆面用一根、物品用一根，或兩根都要，帶斜面和沉頭螺絲孔 |
 | `layerling_create_energy_chain` | 放置拖鏈,如形狀庫中的 {{ui:shape.energyChain}}:鏈環呈螺旋一體列印,10 × 15 或 15 × 20,可選附端件和門 |
 | `layerling_reference_image` | 像 {{ui:import.referenceImage}} 一樣從圖片新增參考圖片，或移動、旋轉、校準（圖片上的兩個點及其實際距離）、淡化或鎖定參考圖片——這是一種永遠不會被匯出或列印的輔助參考；`trace` 將其暗部或亮部變為立在其上的草圖實體 |
 | `layerling_measure_section` | 在兩點之間的剖切平面上量測，兩點會吸附到輪廓——壁厚、間隙、配合 |

@@ -98,7 +98,7 @@ AI používá stejné funkce a stejné zpracování příkazů jako ruční ovl�
 | `layerling_move_object` | přesune objekt na jiné místo v seznamu objektů |
 | `layerling_shape_settings` | vrátí nastavení jednoho nebo více druhů tvarů s jednotkami a mezemi; AI se na ně zeptá, než je nastaví |
 | `layerling_create_shape` | vytvoří kvádr, válec, text i po oblouku, závit, ozubené kolo, těleso z náčrtu a další tvary |
-| `layerling_import_file` | importuje soubor stejně jako okno importu; barevné OBJ či 3MF po barvách, víceobjektové 3MF po objektech |
+| `layerling_import_file` | importuje soubor stejně jako okno importu; barevné OBJ či 3MF po barvách, víceobjektové 3MF po objektech; těleso uzavřené teprve se všemi barvami dohromady jako jedno pomalované těleso |
 | `layerling_add_font` | přidá vlastní písmo TrueType, OpenType nebo WOFF; zůstane v prohlížeči, projekt uchová jen A až Z, a až z a ostatní použité znaky |
 | `layerling_list_fonts` | vypíše vestavěná i vlastní písma s názvy a identifikátory |
 | `layerling_import_mesh` | vloží trojúhelníkovou síť |
@@ -153,6 +153,7 @@ AI používá stejné funkce a stejné zpracování příkazů jako ruční ovl�
 | `layerling_create_sbc_board` | vloží desku SBC ve skutečné velikosti jako {{ui:shape.sbcBoard}} v knihovně tvarů – 27 desek včetně Raspberry Pi, Pico, Arduino, ESP32 a BIGTREETECH Pi, s otvory a konektory, vůlí kolem okrajových konektorů, polohou a jako výřez pro krabičku |
 | `layerling_create_fan` | vloží ventilátor ve skutečné velikosti jako {{ui:shape.fan}} v knihovně tvarů – 16 radiálních dmychadel a axiálních ventilátorů (například radiální 5015 nebo axiální 30 x 10); sání, výfuk a otvory pro šrouby mohou vyčnívat a prořezat stěnu |
 | `layerling_create_folding_handle` | vloží sklopné držadlo, jako {{ui:shape.foldingHandle}} v knihovně tvarů: vytištěné rovnou smontované s držáky a čepy, na ploše nebo zapuštěné ve vlastní misce |
+| `layerling_create_french_cleat` | vloží French cleat, jako {{ui:shape.frenchCleat}} v knihovně tvarů: lištu na zeď, lištu na předmět nebo obě, se šikminou a zahloubenými otvory pro šrouby |
 | `layerling_create_energy_chain` | vloží energetický řetěz, jako {{ui:shape.energyChain}} v knihovně tvarů: články ve spirále tištěné v jednom kuse, 10 × 15 nebo 15 × 20, na přání s koncovými díly a dvířky |
 | `layerling_reference_image` | přidá referenční obrázek z obrázku jako {{ui:import.referenceImage}}, nebo jeden posune, otočí, kalibruje (dva body obrázku a jejich skutečná vzdálenost), zprůhlední nebo zamkne - pomůcka, která se nikdy neexportuje ani netiskne; `trace` udělá z tmavé nebo světlé části těleso náčrtu, které na něm stojí |
 | `layerling_measure_section` | změří tloušťku stěny, mezeru či vůli v řezu mezi body přichycenými k obrysu |

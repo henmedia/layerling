@@ -5,6 +5,7 @@ import { shellFloorSolid } from "@/lib/cadShellFloor";
 import { normalizeShellFloor } from "@/lib/shellFloor";
 import { cadHasSolidBody } from "@/lib/cadSolidBody";
 import { withSolidHandles } from "@/lib/cadSolidHandles";
+import { cadTreatmentFoldsSkin } from "@/lib/cadFoldedSkin";
 import { cadTreatmentInvertsFace } from "@/lib/cadInvertedFaces";
 import { cadTreatmentLostFaces, cadTreatmentReach, TREATMENT_LOST_FACES_MESSAGE } from "@/lib/cadLostFaces";
 import { cadFaultyEdgeIds } from "@/lib/cadFaultyEdges";
@@ -1631,11 +1632,18 @@ function isPlainTreatment(request: { kind: string; concave?: boolean; outward?: 
 
 type EdgePreviewRequest = Extract<CadModifierWorkerRequest, { type: "preview" }>;
 
-/** Whether the kernel's "valid" result has faces that run through each other, or a flat face turned inside out (#3017). */
+/** Whether the kernel's "valid" result has faces that run through each other, a flat face turned inside out (#3017), or skin folded over itself. */
 function treatmentFoldsBody(cad: OcctKernel, solid: ShapeHandle, edges: ShapeHandle[], component: ShapeHandle, request: EdgePreviewRequest) {
   const { kind, amount, endAmount, chamferAngle } = request;
-  return cadTreatmentInvertsFace(cad, solid, edges, component, { kind, amount, endAmount, chamferAngle }, isFatalKernelFault)
-    || cadTreatmentCrossesFaces(cad, solid, component, isFatalKernelFault);
+  if (cadTreatmentInvertsFace(cad, solid, edges, component, { kind, amount, endAmount, chamferAngle }, isFatalKernelFault)) return true;
+  // One coarse mesh for both, on a copy: the body keeps the triangulation it carries.
+  const copy = cad.copy(component);
+  try {
+    return cadTreatmentCrossesFaces(cad, solid, component, isFatalKernelFault, copy)
+      || cadTreatmentFoldsSkin(cad, solid, component, isFatalKernelFault, copy);
+  } finally {
+    releaseHandles(cad, [copy]);
+  }
 }
 
 /*

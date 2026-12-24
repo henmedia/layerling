@@ -98,7 +98,7 @@ IA lucrează cu aceleași funcții ca tine, pe aceeași cale ca operarea ta în 
 | `layerling_move_object` | mută un obiect în alt loc din lista de obiecte |
 | `layerling_shape_settings` | dă setările unuia sau mai multor tipuri de formă, cu unități și limite; IA le consultă înainte să le seteze |
 | `layerling_create_shape` | creează o formă: cutie, cilindru, text (și curbat), filet, roată dințată, corp din schiță și toate celelalte |
-| `layerling_import_file` | importă un fișier ca fereastra de import, un OBJ sau 3MF colorat ca un corp pentru fiecare culoare, un 3MF cu mai multe obiecte ca un corp pentru fiecare obiect |
+| `layerling_import_file` | importă un fișier ca fereastra de import, un OBJ sau 3MF colorat ca un corp pentru fiecare culoare, un 3MF cu mai multe obiecte ca un corp pentru fiecare obiect, un corp închis abia cu toate culorile lui împreună ca un singur corp pictat |
 | `layerling_add_font` | adaugă pentru text un font propriu dintr-un fișier TrueType, OpenType sau WOFF; rămâne în browser, iar un proiect păstrează doar literele pe care le folosește |
 | `layerling_list_fonts` | listează fonturile încorporate și fonturile proprii, cu id și nume |
 | `layerling_import_mesh` | aduce o plasă de triunghiuri în proiect |
@@ -153,6 +153,7 @@ IA lucrează cu aceleași funcții ca tine, pe aceeași cale ca operarea ta în 
 | `layerling_create_sbc_board` | plasează o placă SBC la dimensiunea reală, ca {{ui:shape.sbcBoard}} din biblioteca de forme - 27 de plăci inclusiv Raspberry Pi, Pico, Arduino, ESP32 și BIGTREETECH Pi, cu găurile și conectorii ei, jocul din jurul conectorilor de margine, poziția și ca gaură pentru a decupa o carcasă |
 | `layerling_create_fan` | plasează un ventilator la dimensiunea reală, ca {{ui:shape.fan}} din biblioteca de forme - 16 suflante radiale și ventilatoare axiale (cum ar fi suflanta 5015 sau ventilatorul axial 30 × 10); orificiul lui de admisie, cel de evacuare și găurile de șurub pot ieși în afară ca să străpungă un perete |
 | `layerling_create_folding_handle` | plasează un mâner de transport pliabil, ca {{ui:shape.foldingHandle}} din biblioteca de forme: printat pe loc, cu urechile și bolțurile lui, pe o față sau încastrat într-o tavă proprie |
+| `layerling_create_french_cleat` | plasează un French cleat, ca {{ui:shape.frenchCleat}} din biblioteca de forme: o șipcă pentru perete, una pentru obiect sau ambele, cu muchie înclinată și găuri de șurub cu lărgire conică |
 | `layerling_create_energy_chain` | așază un lanț portcablu, ca {{ui:shape.energyChain}} din biblioteca de forme: zalele în spirală tipărite dintr-o bucată, 10 × 15 sau 15 × 20, la cerere cu capete și uși |
 | `layerling_reference_image` | adaugă o imagine de referință dintr-o poză, ca {{ui:import.referenceImage}}, sau o mută, o rotește, o calibrează (două puncte ale pozei și distanța lor reală), o estompează sau o blochează - un ghid care nu este niciodată exportat sau printat; `trace` transformă partea ei întunecată sau luminoasă într-un corp din schiță așezat pe ea |
 | `layerling_measure_section` | măsoară pe un plan de secțiune între două puncte care se fixează pe contur - grosimea peretelui, spații, potriviri |

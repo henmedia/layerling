@@ -642,7 +642,21 @@ export function subdivide(
  * back for every point too (a field that does not wrap round): a point on a level has that level.
  */
 export function sliceByField(mesh: SurfaceMesh, field: Float64Array, diff: FieldDiff, P: number, offsets: number[], sliced: Uint8Array, ydiff: FieldDiff | null = null, withField = false, keepEdge: ((p: number, q: number) => boolean) | null = null): SurfaceMesh & { field?: Float64Array } {
-  const verts = Array.from(mesh.vertices);
+  // The points, with room for those added.
+  let verts = new Float64Array(mesh.vertices.length + 3072), used = mesh.vertices.length;
+  verts.set(mesh.vertices);
+  const addPoint = (x: number, y: number, z: number) => {
+    if (used + 3 > verts.length) {
+      const more = new Float64Array(verts.length * 2);
+      more.set(verts);
+      verts = more;
+    }
+    verts[used] = x;
+    verts[used + 1] = y;
+    verts[used + 2] = z;
+    used += 3;
+    return used / 3 - 1;
+  };
   const fieldAll = withField ? Array.from(field) : null;
   const I = mesh.indices;
   const parents = mesh.parents;
@@ -715,8 +729,7 @@ export function sliceByField(mesh: SurfaceMesh, field: Float64Array, diff: Field
           // at it, so the mesh stays closed, and no triangles without area are made that slicers tear open when they merge.
           if (g <= lo + eps || g >= hi - eps) continue;
           const t = (g - x0) / d;
-          const id = verts.length / 3;
-          verts.push(verts[p * 3] + t * (verts[q * 3] - verts[p * 3]), verts[p * 3 + 1] + t * (verts[q * 3 + 1] - verts[p * 3 + 1]), verts[p * 3 + 2] + t * (verts[q * 3 + 2] - verts[p * 3 + 2]));
+          const id = addPoint(verts[p * 3] + t * (verts[q * 3] - verts[p * 3]), verts[p * 3 + 1] + t * (verts[q * 3 + 1] - verts[p * 3 + 1]), verts[p * 3 + 2] + t * (verts[q * 3 + 2] - verts[p * 3 + 2]));
           fieldAll?.push(g);
           list.push({ t, id });
         }
@@ -822,14 +835,14 @@ export function sliceByField(mesh: SurfaceMesh, field: Float64Array, diff: Field
       const onAB = isActive(A, B) ? pts(A, 0, B, 0).map((e) => e.id) : [];
       const onBC = isActive(B, C) ? pts(B, 0, C, 0).map((e) => e.id) : [];
       const onCA = isActive(C, A) ? pts(C, 0, A, 0).map((e) => e.id) : [];
-      const used = (onAB.length ? 1 : 0) + (onBC.length ? 1 : 0) + (onCA.length ? 1 : 0);
-      if (used === 0) {
+      const cuts = (onAB.length ? 1 : 0) + (onBC.length ? 1 : 0) + (onCA.length ? 1 : 0);
+      if (cuts === 0) {
         out.push(A, B, C);
         outParents.push(parent);
         continue;
       }
       const ring = [A, ...onAB, B, ...onBC, C, ...onCA];
-      if (used === 1) {
+      if (cuts === 1) {
         // A fan from the corner opposite the edge with points: no triangle lies on a line.
         const apex = onAB.length ? 2 + onAB.length : onBC.length ? 0 : 1 + onAB.length;
         const m = ring.length;
@@ -839,8 +852,7 @@ export function sliceByField(mesh: SurfaceMesh, field: Float64Array, diff: Field
         }
       } else {
         // Two or three edges with points: a point in the middle, fanned all round.
-        const g = verts.length / 3;
-        verts.push((verts[A * 3] + verts[B * 3] + verts[C * 3]) / 3, (verts[A * 3 + 1] + verts[B * 3 + 1] + verts[C * 3 + 1]) / 3, (verts[A * 3 + 2] + verts[B * 3 + 2] + verts[C * 3 + 2]) / 3);
+        const g = addPoint((verts[A * 3] + verts[B * 3] + verts[C * 3]) / 3, (verts[A * 3 + 1] + verts[B * 3 + 1] + verts[C * 3 + 1]) / 3, (verts[A * 3 + 2] + verts[B * 3 + 2] + verts[C * 3 + 2]) / 3);
         fieldAll?.push((field[A] + field[B] + field[C]) / 3);
         for (let k = 0; k < ring.length; k += 1) {
           out.push(g, ring[k], ring[(k + 1) % ring.length]);
@@ -852,7 +864,7 @@ export function sliceByField(mesh: SurfaceMesh, field: Float64Array, diff: Field
     const [nx, ny, nz] = faceCross(verts, A, B, C);
     sweep([A, B, C], [0, diff(A, B), diff(A, C)], nx, ny, nz, parent);
   }
-  return { vertices: Float64Array.from(verts), indices: Uint32Array.from(out), parents: Uint32Array.from(outParents), limited: false, ...(fieldAll ? { field: Float64Array.from(fieldAll) } : {}) };
+  return { vertices: verts.slice(0, used), indices: new Uint32Array(out), parents: new Uint32Array(outParents), limited: false, ...(fieldAll ? { field: Float64Array.from(fieldAll) } : {}) };
 }
 
 /**
@@ -1078,7 +1090,12 @@ function smoothstep(edge0: number, edge1: number, x: number) {
 
 /** Distance from point p to the segment a-b (a point when a = b). */
 function segmentDistance(v: ArrayLike<number>, p: number, a: number, b: number) {
-  const px = v[p * 3] - v[a * 3], py = v[p * 3 + 1] - v[a * 3 + 1], pz = v[p * 3 + 2] - v[a * 3 + 2];
+  return segmentDistanceAt(v, v[p * 3], v[p * 3 + 1], v[p * 3 + 2], a, b);
+}
+
+/** The same from a place. */
+function segmentDistanceAt(v: ArrayLike<number>, x: number, y: number, z: number, a: number, b: number) {
+  const px = x - v[a * 3], py = y - v[a * 3 + 1], pz = z - v[a * 3 + 2];
   const dx = v[b * 3] - v[a * 3], dy = v[b * 3 + 1] - v[a * 3 + 1], dz = v[b * 3 + 2] - v[a * 3 + 2];
   const l2 = dx * dx + dy * dy + dz * dz;
   const t = l2 > 0 ? Math.min(1, Math.max(0, (px * dx + py * dy + pz * dz) / l2)) : 0;
@@ -1195,6 +1212,14 @@ export function nearBorder(v: ArrayLike<number>, border: { segA: number[]; segB:
  * long slanted triangles (grooves on a box's face), and the pattern faded out in teeth along the edge.
  */
 export function freeDistance(v: ArrayLike<number>, indices: Uint32Array, adj: Adjacency, w0: Uint8Array, limit: number) {
+  return nearestFree(v, indices, adj, w0, limit).dist;
+}
+
+/**
+ * As `freeDistance`, with the border segment each point measures to: `src`, its number (-1: none). `toBorder`: how far a
+ * place is from such a segment and the ones next to it along the border.
+ */
+function nearestFree(v: ArrayLike<number>, indices: Uint32Array, adj: Adjacency, w0: Uint8Array, limit: number) {
   const n = w0.length;
   const dist = new Float64Array(n).fill(Infinity);
   const { segA, segB } = freeBorder(indices, w0);
@@ -1285,7 +1310,12 @@ export function freeDistance(v: ArrayLike<number>, indices: Uint32Array, adj: Ad
       }
     }
   }
-  return dist;
+  const toBorder = (x: number, y: number, z: number, sg: number) => {
+    let best = Infinity;
+    for (const end of [segA[sg], segB[sg]]) for (let k = start[end]; k < start[end + 1]; k += 1) best = Math.min(best, segmentDistanceAt(v, x, y, z, segA[at[k]], segB[at[k]]));
+    return best;
+  };
+  return { dist, src, toBorder };
 }
 
 /**
@@ -1298,11 +1328,12 @@ export function fadeWeights(v: Float64Array, indices: Uint32Array, adj: Adjacenc
   const reach = fade + margin;
   if (reach <= 0) {
     for (let i = 0; i < n; i += 1) w[i] = w0[i];
-    return { weights: w, distance: null };
+    return { weights: w, distance: null, nearest: null };
   }
-  const dist = freeDistance(v, indices, adj, w0, reach + beyond);
+  const nearest = nearestFree(v, indices, adj, w0, reach + beyond);
+  const { dist } = nearest;
   for (let i = 0; i < n; i += 1) w[i] = w0[i] === 0 || dist[i] <= margin ? 0 : dist[i] >= reach ? 1 : smoothstep(margin, reach, dist[i]);
-  return { weights: w, distance: dist };
+  return { weights: w, distance: dist, nearest };
 }
 
 /**
@@ -1339,15 +1370,9 @@ export function collapseShortEdges(vertices: ArrayLike<number>, indices: Uint32A
   const fill = count.slice(0, n);
   const incident = new Int32Array(indices.length);
   for (let t = 0; t < indices.length; t += 1) incident[fill[indices[t]]++] = (t - (t % 3)) / 3;
-  const neighbors = (i: number) => {
-    const set = new Set<number>();
-    for (let e = count[i]; e < count[i + 1]; e += 1) {
-      const f = incident[e] * 3;
-      for (let k = 0; k < 3; k += 1) set.add(find(indices[f + k]));
-    }
-    set.delete(find(i));
-    return set;
-  };
+  // Which points the triangles round one have: marked with a number of its own for each time asked, no Set each.
+  const mark = new Int32Array(n);
+  let stamp = 0;
   let merged = 0;
   // Per pass only points away from every merge so far: then the neighbourhood from the input triangles holds. The next pass takes the rest.
   const used = new Uint8Array(n);
@@ -1357,11 +1382,16 @@ export function collapseShortEdges(vertices: ArrayLike<number>, indices: Uint32A
     const ra = find(a), rb = find(b);
     if (ra === rb) continue;
     // Link condition: the shared neighbours are exactly the tips of the triangles at the edge - otherwise an edge would get more than two faces.
-    const na = neighbors(a), nb = neighbors(b);
+    stamp += 2;
+    for (let q = count[a] * 3; q < count[a + 1] * 3; q += 1) mark[find(indices[incident[(q - (q % 3)) / 3] * 3 + (q % 3)])] = stamp - 1;
+    mark[ra] = 0;
     let common = 0;
-    na.forEach((x) => {
-      if (nb.has(x)) common += 1;
-    });
+    for (let q = count[b] * 3; q < count[b + 1] * 3; q += 1) {
+      const x = find(indices[incident[(q - (q % 3)) / 3] * 3 + (q % 3)]);
+      if (mark[x] !== stamp - 1 || x === rb) continue;
+      mark[x] = stamp;
+      common += 1;
+    }
     let apex = 0;
     for (let q = count[a]; q < count[a + 1]; q += 1) {
       const f = incident[q] * 3;
@@ -1378,9 +1408,8 @@ export function collapseShortEdges(vertices: ArrayLike<number>, indices: Uint32A
       const f = incident[q] * 3;
       const r0 = find(indices[f]), r1 = find(indices[f + 1]), r2 = find(indices[f + 2]);
       if (r0 === ra || r1 === ra || r2 === ra) continue;
-      const ids = [r0, r1, r2].map((r) => (r === rb ? ra : r));
       const [x0, y0, z0] = faceCross(vertices, r0, r1, r2);
-      const [x, y, z] = faceCross(vertices, ids[0], ids[1], ids[2]);
+      const [x, y, z] = faceCross(vertices, r0 === rb ? ra : r0, r1 === rb ? ra : r1, r2 === rb ? ra : r2);
       const l = Math.hypot(x, y, z);
       if (l / 2 < 1e-6 || x0 * x + y0 * y + z0 * z <= 0.5 * Math.hypot(x0, y0, z0) * l) flat = true;
     }
@@ -1409,7 +1438,9 @@ export function collapseShortEdges(vertices: ArrayLike<number>, indices: Uint32A
   const out = new Int32Array(indices.length);
   const from = new Int32Array(indices.length / 3);
   let m = 0;
-  const seen = new Map<string, number>();
+  // Triangles at merged points by their two lowest points: the last such one, then the one before it (`earlier`).
+  const seen = new EdgeTable(1024);
+  const highest: number[] = [], place: number[] = [], earlier: number[] = [];
   for (let t = 0; t < indices.length; t += 3) {
     const a = find(indices[t]), b = find(indices[t + 1]), c = find(indices[t + 2]);
     if (a === b || b === c || a === c) continue;
@@ -1419,17 +1450,24 @@ export function collapseShortEdges(vertices: ArrayLike<number>, indices: Uint32A
     from[m / 3] = t / 3;
     m += 3;
     if (touched[a] || touched[b] || touched[c]) {
-      const key = [a, b, c].sort((x, y) => x - y).join(",");
-      const prev = seen.get(key);
-      if (prev === undefined) seen.set(key, m - 3);
-      else if (prev >= 0) {
+      const lo = Math.min(a, b, c), hi = Math.max(a, b, c), mid = a + b + c - lo - hi;
+      const last = seen.get(lo, mid);
+      let known = last;
+      while (known >= 0 && highest[known] !== hi) known = earlier[known];
+      const prev = known >= 0 ? place[known] : -1;
+      if (known < 0) {
+        seen.set(lo, mid, highest.length);
+        highest.push(hi);
+        place.push(m - 3);
+        earlier.push(last);
+      } else if (prev >= 0) {
         // A second triangle on the same points: of opposite winding both cancel, of the same winding one stays.
         const p = out[prev], q = out[prev + 1];
         const same = (p === a && q === b) || (p === b && q === c) || (p === c && q === a);
         out[m - 3] = -1;
         if (!same) {
           out[prev] = -1;
-          seen.set(key, -1);
+          place[known] = -1;
         }
       } else out[m - 3] = -1;
     }
@@ -1554,8 +1592,23 @@ export function mergeFlatPoints(vertices: ArrayLike<number>, indices: Uint32Arra
   const T = indices.length / 3;
   const tris = Uint32Array.from(indices);
   const alive = new Uint8Array(T).fill(1);
-  const stars: number[][] = Array.from({ length: n }, () => []);
-  for (let t = 0; t < T; t += 1) for (let k = 0; k < 3; k += 1) stars[tris[t * 3 + k]].push(t);
+  // The triangles round each point: its own in one flat list, those a merge brings it in a chain behind them (no list each).
+  const starAt = new Uint32Array(n + 1);
+  for (let t = 0; t < T * 3; t += 1) starAt[tris[t] + 1] += 1;
+  for (let i = 0; i < n; i += 1) starAt[i + 1] += starAt[i];
+  const starEnd = starAt.slice(0, n);
+  const own = new Uint32Array(T * 3);
+  for (let t = 0; t < T; t += 1) for (let k = 0; k < 3; k += 1) own[starEnd[tris[t * 3 + k]]++] = t;
+  const chainHead = new Int32Array(n).fill(-1), chainTail = new Int32Array(n).fill(-1);
+  const chained: number[] = [], chainNext: number[] = [];
+  /** The triangles still there round a point, into `into`; how many. */
+  const starOf = (p: number, into: number[]) => {
+    let count = 0;
+    for (let i = starAt[p]; i < starEnd[p]; i += 1) if (alive[own[i]]) into[count++] = own[i];
+    for (let i = chainHead[p]; i >= 0; i = chainNext[i]) if (alive[chained[i]]) into[count++] = chained[i];
+    return count;
+  };
+  const star: number[] = [], beyond: number[] = [];
   const has = (t: number, p: number) => tris[t * 3] === p || tris[t * 3 + 1] === p || tris[t * 3 + 2] === p;
   const dist2 = (a: number, b: number) =>
     (vertices[a * 3] - vertices[b * 3]) ** 2 + (vertices[a * 3 + 1] - vertices[b * 3 + 1]) ** 2 + (vertices[a * 3 + 2] - vertices[b * 3 + 2]) ** 2;
@@ -1572,10 +1625,7 @@ export function mergeFlatPoints(vertices: ArrayLike<number>, indices: Uint32Arra
   for (let pass = 0; pass < 4; pass += 1) {
     let changed = 0;
     for (let v = 0; v < n; v += 1) {
-      const star = stars[v];
-      let kept = 0;
-      for (let i = 0; i < star.length; i += 1) if (alive[star[i]]) star[kept++] = star[i];
-      star.length = kept;
+      const kept = starOf(v, star);
       if (kept < 3) continue;
       // The planes round the point: one (inside a flat piece) or two meeting along a straight line through it (a crease
       // between two flat pieces, as between a cylinder's facets). Triangles within FLAT_COS of a plane's normal lie in it.
@@ -1656,8 +1706,9 @@ export function mergeFlatPoints(vertices: ArrayLike<number>, indices: Uint32Arra
         if (atEdge !== 2) continue;
         let common = 0;
         seenStamp += 1;
-        for (const t of stars[u]) {
-          if (!alive[t]) continue;
+        const around = starOf(u, beyond);
+        for (let i = 0; i < around; i += 1) {
+          const t = beyond[i];
           for (let k = 0; k < 3; k += 1) {
             const x = tris[t * 3 + k];
             if (x === u || x === v || seenMark[x] === seenStamp) continue;
@@ -1694,9 +1745,15 @@ export function mergeFlatPoints(vertices: ArrayLike<number>, indices: Uint32Arra
             continue;
           }
           for (let k = 0; k < 3; k += 1) if (tris[t * 3 + k] === v) tris[t * 3 + k] = u;
-          stars[u].push(t);
+          if (chainTail[u] < 0) chainHead[u] = chained.length;
+          else chainNext[chainTail[u]] = chained.length;
+          chainTail[u] = chained.length;
+          chained.push(t);
+          chainNext.push(-1);
         }
-        stars[v] = [];
+        starEnd[v] = starAt[v];
+        chainHead[v] = -1;
+        chainTail[v] = -1;
         changed += 1;
         break;
       }

@@ -98,7 +98,7 @@ A IA trabalha com as mesmas funções que você, pelo mesmo caminho da sua opera
 | `layerling_move_object` | move um objeto para outro lugar na lista de objetos |
 | `layerling_shape_settings` | informa as configurações de um ou mais tipos de forma, com unidades e limites; a IA as consulta antes de defini-las |
 | `layerling_create_shape` | cria uma forma: caixa, cilindro, texto (também curvado), rosca, engrenagem, sólido de esboço e todas as outras |
-| `layerling_import_file` | importa um arquivo como faz a janela de importação: um OBJ ou 3MF colorido como um corpo por cor, um 3MF com vários objetos como um corpo por objeto |
+| `layerling_import_file` | importa um arquivo como faz a janela de importação: um OBJ ou 3MF colorido como um corpo por cor, um 3MF com vários objetos como um corpo por objeto, um corpo que só fica fechado com todas as suas cores juntas como um único corpo pintado |
 | `layerling_add_font` | adiciona uma fonte própria para texto a partir de um arquivo TrueType, OpenType ou WOFF; ela fica no navegador, e um projeto guarda apenas as letras que usa |
 | `layerling_list_fonts` | lista as fontes embutidas e as suas próprias fontes, com id e nome |
 | `layerling_import_mesh` | traz uma malha de triângulos para o projeto |
@@ -153,6 +153,7 @@ A IA trabalha com as mesmas funções que você, pelo mesmo caminho da sua opera
 | `layerling_create_sbc_board` | coloca uma placa SBC em tamanho real, como {{ui:shape.sbcBoard}} na biblioteca de formas – 27 placas incluindo Raspberry Pi, Pico, Arduino, ESP32 e BIGTREETECH Pi, com os furos e conectores, a folga ao redor dos conectores da borda, a posição e como buraco para recortar uma carcaça |
 | `layerling_create_fan` | coloca um ventilador em tamanho real, como {{ui:shape.fan}} na biblioteca de formas – 16 sopradores radiais e ventiladores axiais (como o soprador 5015 ou o ventilador axial 30 × 10); a entrada, a saída e os furos de parafuso podem se estender para atravessar uma parede |
 | `layerling_create_folding_handle` | coloca uma alça de transporte dobrável, como {{ui:shape.foldingHandle}} na biblioteca de formas: impressa no lugar com suas orelhas e pinos, sobre uma face ou embutida em uma bandeja própria |
+| `layerling_create_french_cleat` | coloca um French cleat, como {{ui:shape.frenchCleat}} na biblioteca de formas: uma ripa para a parede, uma para o objeto ou as duas, com bisel e furos de parafuso escareados |
 | `layerling_create_energy_chain` | coloca uma esteira porta-cabos, como {{ui:shape.energyChain}} na biblioteca de formas: os elos em espiral impressos numa peça só, 10 × 15 ou 15 × 20, com terminais e portas se quiser |
 | `layerling_reference_image` | adiciona uma imagem de referência a partir de uma figura, como faz {{ui:import.referenceImage}}, ou a move, gira, calibra (dois pontos da imagem e a distância real entre eles), esmaece ou bloqueia – um guia que nunca é exportado nem impresso; `trace` transforma a parte escura ou clara dela em um sólido de esboço apoiado nela |
 | `layerling_measure_section` | mede em um plano de corte entre dois pontos que se encaixam no contorno – espessura de parede, folgas, encaixes |

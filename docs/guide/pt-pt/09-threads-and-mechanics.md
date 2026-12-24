@@ -121,6 +121,8 @@ A engrenagem, o acoplamento Hirth e a polia encaixam num veio de motor com plano
 
 {{ui:shape.bearing}} em {{ui:library.section.mechanics}} cria um rolamento deslizante impresso numa só peça com dois anéis concêntricos separados, assentes planos na mesa sem suportes. Começa no padrão 608 (8 mm {{ui:prop.bearingBore}}, 22 mm {{ui:prop.bearingOuterDiameter}}, 7 mm {{ui:prop.bearingWidth}}), inclui {{ui:prop.bearingPreset}} e permite ajustar livremente todas as medidas. Um ressalto em V de 45° no anel interior encaixa na ranhura do anel exterior ({{ui:prop.bearingRidgeDepth}}) com folga radial ({{ui:prop.bearingClearance}}, da folga da impressora ou 0,4 mm). Ambos os anéis mantêm-se sólidos separados no corpo CAD exato, na exportação STEP e na verificação de folgas ({{ui:clearance.splitParts}}).
 
+![Um rolamento de dois anéis separados impressos numa só peça, com o tamanho predefinido, furo, diâmetro exterior e largura nas definições.](shot:bearing)
+
 ## Molas
 
 A {{ui:shape.spring}} tem {{ui:prop.turns}} e um {{ui:prop.wire}}. Juntamente com a altura, determinam quão flexível é a mola. {{ui:prop.springHand}} define o sentido em que o arame enrola: {{ui:spring.right}}, como numa mola de compressão habitual, ou {{ui:spring.left}}.
@@ -346,6 +348,18 @@ O {{ui:shape.skadisTClip}} e o {{ui:shape.skadisTClipSeat}} prendem uma peça ao
 
 O {{ui:shape.skadisSnapPeg}} é um pino avulso para pendurar coisas que encaixa com um clique numa ranhura, por isso fica no painel quando tira algo dele. Imprima-o deitado, tal como é inserido; não precisa de suportes. Empurre-o na ranhura com o ressalto para baixo até ouvir o clique: a mola fina em cima pressiona o pino para baixo, e o ressalto desce atrás do painel. Para o tirar, levante-o com firmeza contra a mola e puxe. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} e {{ui:prop.skadisTip}} definem o braço. Meça o seu painel para {{ui:prop.skadisBoard}}, e diminua {{ui:prop.skadisClearance}} se o pino abanar ou aumente se for difícil encaixar.
 
+![A forma Nordic Hook com a peça em Snap peg e as suas definições: comprimento do braço, espessura do braço e altura da ponta.](shot:skadis-snap-peg)
+
+### French cleat
+
+O {{ui:shape.frenchCleat}}, em {{ui:library.section.wallSystem}}, pendura coisas na parede de forma a poderes voltar a tirá-las: duas ripas, cada uma com um bordo em bisel. Uma é aparafusada à parede com o bisel para cima e inclinado para a parede; a outra fica na traseira do que está pendurado, com o bisel para baixo. O peso aperta os biséis um contra o outro e o objeto contra a parede.
+
+![Um French cleat: dois carris cujas inclinações se encaixam, e o cartão com carris, comprimento, altura do carril, espessura, ângulo e folga.](shot:french-cleat)
+
+{{ui:frenchCleat.part}} cria as duas ripas lado a lado, ou só uma: {{ui:frenchCleat.part.wall}} ou {{ui:frenchCleat.part.hanger}}. Ambas assentam na face grande, pelo que se imprimem sem suportes. Na ripa da parede, a face grande com as cabeças dos parafusos fica virada para a divisão; na outra, fica virada para a parede. Para unir esta última a um corpo, vira-a, encosta a face pequena à traseira do corpo e agrupa os dois; para isso, define {{ui:frenchCleat.screws}} como 0.
+
+{{ui:frenchCleat.angle}} é o ângulo entre o bisel e a face grande: quanto menor, mais fundo é o encaixe. Todas as ripas que devam encaixar entre si precisam do mesmo ângulo e da mesma espessura. {{ui:frenchCleat.play}} torna a ripa do objeto um pouco mais espessa, para que o objeto não roce na ripa da parede. {{ui:frenchCleat.railHeight}} não desce abaixo do que o bisel precisa, e só são colocados os parafusos que cabem. O peso que as ripas aguentam depende do material, das definições de impressão, dos parafusos e da parede, por isso faz um teste antes de pendurares algo pesado.
+
 ## Placa VESA
 
 A {{ui:shape.vesaPlate}} (biblioteca de formas, em {{ui:library.section.systems}}) é uma placa plana com os quatro furos do padrão de montagem VESA MIS-D (FDMI) que os monitores e ecrãs têm na traseira: 75 × 75 mm ou 100 × 100 mm, medidos de centro a centro, para parafusos M4. Uma placa nova começa com o padrão de 75 mm; {{ui:vesaPlate.pattern}} nas definições muda para 100, e a placa cresce ou encolhe pela diferença para manter a margem à volta dos furos. A placa fica deitada, tal como é impressa.
@@ -391,6 +405,8 @@ Em {{ui:foldingHandle.mount}}, {{ui:foldingHandle.mount.external}} coloca os apo
 ## Calha porta-cabos
 
 A {{ui:shape.energyChain}} em {{ui:library.section.systems}} é uma calha porta-cabos impressa numa só peça, deitada de lado em espiral; os seus elos rodam nos pinos desde a primeira camada. Um bico na placa interior inferior de cada elo apoia no fundo do seguinte: mantém a calha direita, um pouco além de direita para que nunca ceda para o outro lado, e só a deixa dobrar para um lado, até ao raio mínimo (R18 no 10 × 15, R27 no 15 × 20). A 15 × 20 é a 10 × 15 à escala: tudo o que se vê de lado 1,5 vezes, tudo na largura 20/15 vezes.
+
+![Uma corrente porta-cabos em espiral com as suas duas peças de ponta, e o seu cartão com tamanho, comprimento e folga dos pinos.](shot:energy-chain)
 
 No cartão escolhe {{ui:energyChain.size}} e {{ui:energyChain.length}}: o cursor acrescenta ou tira um elo de cada vez, e o campo aceita um comprimento na unidade escolhida, feito de elos inteiros. Por baixo, o cartão diz quantos elos são e o comprimento da calha, com {{ui:energyChain.ends}} do bordo exterior de um terminal ao do outro, sem eles de ponta a ponta; no máximo 1500 mm. {{ui:energyChain.pinPlay}} é a folga de cada pino no seu furo: o furo fica, o pino afina ou engrossa e o batente direito acompanha, assim a calha fica direita com qualquer folga. {{ui:energyChain.windows}} abre janelas nas paredes laterais do canal para uma calha mais leve. Com {{ui:energyChain.ends}} cada ponta da espiral recebe um terminal, um suporte em U com quatro furos escareados (M3, M4 no 15 × 20), e as suas duas portas deslizantes ficam ao lado da calha. Se aí não couberem, vão para cantos livres da base; o cartão avisa quando a calha inteira não cabe na base.
 

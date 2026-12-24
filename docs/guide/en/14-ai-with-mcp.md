@@ -98,7 +98,7 @@ The AI works with the same functions as you, through the same path as your opera
 | `layerling_move_object` | moves an object to another place in the object list |
 | `layerling_shape_settings` | gives the settings of one or more kinds of shape, with units and limits; the AI looks them up before it sets them |
 | `layerling_create_shape` | creates a shape: box, cylinder, text (also curved), thread, gear, sketch body and all the others |
-| `layerling_import_file` | imports a file as the import window does, a coloured OBJ or 3MF as one body per colour, a 3MF with several objects as one body per object |
+| `layerling_import_file` | imports a file as the import window does, a coloured OBJ or 3MF as one body per colour, a 3MF with several objects as one body per object, a body closed only with all its colours together as one painted body |
 | `layerling_add_font` | adds a font of one's own for text from a TrueType, OpenType or WOFF file; it stays in the browser, a design keeps only A to Z, a to z and the other letters it uses |
 | `layerling_list_fonts` | lists the built-in fonts and the fonts of one's own, with id and name |
 | `layerling_import_mesh` | brings a triangle mesh into the design |
@@ -153,6 +153,7 @@ The AI works with the same functions as you, through the same path as your opera
 | `layerling_create_sbc_board` | places an SBC board true to size, like {{ui:shape.sbcBoard}} in the shape library - 27 boards including Raspberry Pi, Pico, Arduino, ESP32 and BIGTREETECH Pi, with their holes and connectors, the clearance round the edge connectors, the position and as a hole to cut a case |
 | `layerling_create_fan` | places a fan true to size, like {{ui:shape.fan}} in the shape library - 16 radial blowers and axial fans (such as the 5015 blower or 30 x 10 axial fan); its inlet, outlet and screw holes can reach out to cut through a wall |
 | `layerling_create_folding_handle` | places a folding carry handle, like {{ui:shape.foldingHandle}} in the shape library: printed in place with its lugs and pins, on a face or recessed in a tray of its own |
+| `layerling_create_french_cleat` | places a French cleat, like {{ui:shape.frenchCleat}} in the shape library: a rail for the wall, one for the object, or both, with a slope and countersunk screw holes |
 | `layerling_create_energy_chain` | places an energy chain, like {{ui:shape.energyChain}} in the shape library: its links in a spiral printed in one piece, 10 × 15 or 15 × 20, with end pieces and doors if wanted |
 | `layerling_reference_image` | adds a reference image from a picture, as {{ui:import.referenceImage}} does, or moves, turns, calibrates (two points of the picture and their real distance), fades or locks one - a guide that is never exported or printed; `trace` turns its dark or light part into a sketch body standing on it |
 | `layerling_measure_section` | measures on a cutting plane between two points that snap to the outline - wall thickness, gaps, fits |

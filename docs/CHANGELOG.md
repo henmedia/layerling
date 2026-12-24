@@ -6,27 +6,135 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- Fillet and Chamfer: a size at which the surface folds over itself or comes out inside out in one place (it happened at single sizes, for instance on a cross, on a tapered box, or around an end face beside an inner corner) is now refused as too large, with "Find the largest size that fits" beside it, like a size too large for its face. Designs saved with such a body open unchanged.
+
+- OBJ import: a closed body in several colours comes in as one body, the colour that covers most of it as its own and the others as paint that you can change like your own, as with 3MF. Before, each colour came in as a body of its own that was open where the colours met. Colours that are closed bodies of their own still come in as a body each. An object of more than a million triangles or more than 64 materials comes in as before. Designs you have saved stay as they are.
+
+- OBJ export: a painted body that you export as OBJ and import again into layerling is the same body with the same colours. Before, the colour of a painted side could be missing from the file. In files you exported earlier it still is.
+
+- 3MF import: the parts of one object from Bambu Studio or OrcaSlicer keep the names they have in the file. Before, parts in different filaments were called after the object with a number, "Name 1", "Name 2".
+
+- 3MF import: a body in several colours comes in as one body, the colour that covers most of it as its own and the others as paint that you can change like your own. Before, each colour came in as a body of its own that was open where the colours met, also from a 3MF that layerling had written for a painted body, and from OpenSCAD models with coloured parts joined or cut. Colours that are closed bodies of their own still come in as a body each. An object of more than a million triangles still comes in as a body per colour, and one of more than 64 colours as one body without them. Designs you have saved stay as they are.
+
+- **A raised surface texture leaves the inside of a hole smooth**: in a thick wall the pattern ran on into the inside faces of a round hole, a slot or a countersink and looked crumpled there. It now ends at the hole's edge. A wall you pick yourself keeps its pattern: with picked faces, with the inner walls switched on, or with "All round" chosen.
+
+- **Every raised surface texture ends cleanly at an edge**: grooves, knurling and honeycomb already stop under an even slope at an edge or a hole; now cells, bricks, tiles, half-timbering, stones, roofs, siding, knitting, rope, basket weave, carbon, bark, wood, images and the others do too, also all round a body that is not round. Before, they ended in frayed spikes there. How wide the slope is, the fade sets as before.
+
+- **Bricks out of the body stand out**: with the direction out of the body, or both ways, the joints were raised and the bricks lay low. Now the bricks stand and the joints are low, as they are when the pattern goes into the body. With the pattern as a part of its own, the bricks take the second colour and the joints that of the body.
+
+- A design saved before keeps the texture it has. It takes the new look when you change its texture.
+
+- **Hollow on an egg in halves answers at once**: the halves have a wall of their own already, and where a second one finds no room in it, the panel now says so within about a second and tells where their wall thickness is set. Before, it tried for half a minute, on some eggs for up to four minutes, and then only said that the walls were too thick. A transition with a wall of its own gets its answer at once too where no second wall fits, and an egg with a crack round it is hollowed in seconds instead of after half a minute or more. What the exact way refused once for a body is remembered for every shape, not only for imported meshes, so asking for the same walls again answers right away.
+
+- **Hollowing stops when nobody waits for it any more**: closing the Hollow panel, choosing another wall, undoing or leaving the design now ends a long hollowing on the mesh at once. Before, it ran on for up to three minutes, and joining, cutting or exporting something else waited behind it.
+
+- **Hollow on an imported mesh tries the exact way again for other walls and sides**: once a mesh had been refused with one wall and one side open, every other wall and side was hollowed as a mesh as well. Now a refusal counts only for the walls and the open sides it was given for, so a thinner wall or another open side can still come out exact; where it cannot, that takes a few seconds longer than before.
+
+- **The green turn arrow counts like the panel**: a number typed at the green arrow (Y) stood in the panel with the opposite sign, 0.37 as -0.37. The number at the arrow, the angle shown while you drag and the mouse wheel now count the way Rotate Y in the panel does, also for mirrored bodies, several bodies, groups and on a turned workplane, and the field opens with the panel's number (-45, not 315). So a number typed at the green arrow turns the other way than before, and so does a notch of the wheel there. Dragging turns a body as ever, and the red and blue arrows turn the same way as before.
+
+- **The bar in the sketch no longer covers "Extrusion sketch"**: with a line, a point or a picture selected, the bar with its actions lay on the green field that picks what the sketch becomes. It now stands just below it.
+
+- **Screw boss with ribs**: hold or point at the width handle and the panel frames Reach, the number it changes.
+
+- **Aligning by size keeps round shapes round**: with Alt held while aligning, a screw hole, a sector or a curved arrow was stretched to an oval along one axis. It now keeps one diameter, as with the handles. One that a design already holds as an oval stays as it is until it is given a size. A curved arrow now also reaches the chosen size exactly, it stopped a little beside it.
+
+- **Numbers in the sketch follow the language**: lengths, corner angles, the size of a selection or a picture, the tape measure and the line you are drawing are written with a comma where the language does so. A number typed is read with a comma or a point, as before.
+
+- Sketch: a bar drawn across a U no longer counts as a hole. Its corners lie in the two arms, but its middle reaches out of the U, so it is a body of its own, as any outline pushed over another. Before, only the bar was left when the sketch was finished, or the sketch could not be built. True holes stay holes, also where they touch the outline. A body made earlier keeps its shape when a design is opened, resized or its sketch is closed without a change; once its sketch is changed, both parts are built.
+
+- SVG import: a drawing with such a bar comes in as a sketch body with fill settings and Make layers, not as a mesh, and imported into the sketch the bar is no hole either.
+
+- **The numbers in the 3D view follow the language everywhere**: since the last version the tape measure writes a comma where the language does; the corner ruler, the sizes on a selected body, the angle while turning, the height while lifting, the way a body was moved, the distances from the middle of the plate, pinned sizes and the sizes at a ruler still had a point beside it. They now all read alike. A number typed is read with a comma or a point, as before.
+
+- **The pivot of several bodies as numbers**: with several bodies selected and a pivot set for them, the panel on the right shows its X, Y and Z, as it does for one body, so the point can be typed or nudged and not only dragged in the view.
+
+- **Screw holes, sectors and curved arrows stay round**: pulled at one side or typed at a size mark they became an oval, while the panel showed one diameter. Width and depth now change together, as on a cylinder; a slotted screw hole still takes a length of its own. A design that already holds an oval one opens as it was, and only the next size given to it makes it round. Several bodies or a group stretched together change as before. The AI bridge follows the same rule and says when a depth was not taken.
+
+### Moving and turning
+
+- **A pasted copy keeps to the snap grid (Discussion #3034, uninteressant2026):** Ctrl+V set the copy half the part's larger side away from the original, between 1 and 12 mm, whatever the snap grid was. The copy of a 20 mm cube came out on a 1 mm grid, that of a 15 mm cube 7.5 mm away between its lines, and on a 5 mm grid even large parts missed it with their 12 mm. The distance is now a whole number of grid steps, at least one, so the copy of a part that lies on the grid lies on it too. **Paste here** and Ctrl+Shift+V bring the parts to the pointer by whole steps as well; on a workplane set on a face the spot itself snaps, as for a new shape. In a sketch, a pasted or duplicated copy keeps to brick, inch and custom grids too, which its fixed 10 mm did not fit. With the grid off, all are as before. (`pasteNudgeFor` and `pasteAtShift` in `lib/pasteCentering.ts`, `pasteWorkplaneAt`; guide chapter 1 in every language.)
+
+### Hollowing
+
+- **A hollowed body with rounded edges keeps its walls when you resize it (found in a design of nwicklein, issue #2768):** Made much lower, narrower or larger, a body hollowed first and rounded or chamfered after said "The hollowing could not be recalculated at this size", and its walls and floor were squashed or stretched along. The editor looked for the rounded edges where a stretched body would have them, but walls stay as thick as they are. It now finds them, and no longer takes an outer edge for the inner one next to it when only the inner edges are rounded.
+
+## 1.213.0
+
+### Shapes
+
+- **French cleat (Discussion #1625, frankyvee; PR #3028, Hainlein4711):** A new shape in the wall systems, to hang things on a wall and lift them off again: two rails with one sloped edge each, one for the wall and one for the back of the object, both side by side or one alone. Length, height, thickness, angle (30 to 60°), play and the countersunk screw holes can be set, and stay settable after saving. Both rails lie on their large face and print without supports; each goes out to STEP as one exact body. Also as `create_french_cleat` for AI assistants.
+
+- **Egg: whole, or as two halves that screw, slip or click together (Discussion #3018, 3d-Zbaric):** A new shape in Basic shapes. Its outline is two quarter ellipses that meet at the widest point; width, height, **Widest point**, a **Flat base** to stand on and a **String hole** through the tip shape it. **Parts** makes two hollow halves of it, to fill with sweets: with a thread, plain to slip together, or with a bead that clicks into a groove. They stand side by side ready to print, both on their seam, with every step of the joint a cone; only the ceiling inside the round tips overhangs. **Separate Parts** makes two objects of them. Wall, neck length, thread pitch and clearance can be set; the clearance starts from the printer's play when it is measured. The size set is the closed egg's, at least 20 x 30 mm in halves with a joint, and switching between whole and halves keeps it. Two more choices under **Parts** give the egg a jagged crack like a hatching Easter egg: **One piece, cracked** cuts it as a groove round the egg, **Broken in two** makes two hollow shells of it whose rims fit into each other, standing side by side on the level tips of their teeth, for **Separate Parts** to take apart. Number of teeth (3 to 24), tooth height and the height of the crack can be set, and the groove's width and depth. Whole, cracked and in halves it is an exact CAD body, so it can be cut, hollowed out and filleted and goes to STEP. Also in the shape defaults and in the MCP server (`egg`, with `eggParts`, `eggWidth`, `eggHeight`, `eggWidest`, `eggBase`, `eggHole`, `eggWall`, `eggGap`, `eggNeck`, `eggPitch`, `eggTeeth`, `eggToothHeight`, `eggCrackAt`, `eggCrackWidth`, `eggCrackDepth`).
+
+- **Hollow for textured bodies, free forms and more (Discussion #3024; PR #3026 by @yoerin):** Bodies that neither the CAD kernel nor hollowing level by level can do are now hollowed on a grid (`lib/meshHollow.ts`), such as a cylinder with grooves and its top open, a free-form mesh, or a round body tapered unevenly and sloped. Until now they were refused, often only after about 16 seconds; small bodies now take a few seconds. Where the kernel is sure to refuse, it is no longer asked first. Whatever comes out as an exact body stays one. On the grid there are plain walls inward with rounded inner edges, and the result is a mesh: the message says so, and `layerling_hollow_object` answers `asMesh: true`. Dividers, a ledge, a floor of its own, stacking, a Gridfinity floor, walls outward and sharp inner edges are refused by name there. A body hollowed this way is hollowed again at a new size, also after saving and loading. Bodies that lie in each other in one mesh are hollowed as one, and a cavity a body had already keeps its walls. An imported STEP body drawn with more than 4,000 triangles goes to the kernel again and stays exact; since 1.212.0 it could come out as a mesh. What the kernel made before it still makes: walls outward, a cone tapered unevenly, a leaning round roof, and a mesh it refused with one side open but not with another. A large body with a very thin wall can take a minute or more, and its mesh gets large. Its walls keep their thickness beside very narrow slots too.
+
+- **Make lid: a slide-in lid clicks at every divider (Discussion #3000, WindChildL; PR #3008 by @marcus040473):** With **Click bumps** on, **Click at every divider** adds two bumps under the lid's far end that take each divider across its way between them, so the lid stops there and one compartment opens at a time, as on a pillbox. Each compartment must be about 8 mm long or more along the way. Where a divider runs along the middle of the way, the click bump sits beside it instead of on it. The grooves of the finger notch start further back, so the thumb does not press on the click bump. Also as `slideStops` in the AI's `make_lid`.
+
+- **Building bricks: one fit for all bricks (Discussion #2995, willi1955; PR #3009 by @marcus040473):** **Use this fit for all bricks** under **Fit (mm)** gives every brick in the design the fit you found for your printer, in one undo step, and new bricks start with it, in new designs too. Locked bricks and bricks in groups keep theirs.
+
+- **Building bricks: the cross hole of a gear can be turned (Discussion #2891, GeeqNL; PR #3010 by @marcus040473):** **Rotate axle hole** turns it in degrees without moving the teeth, and the button beside it turns it by half a tooth, as on the other gears.
+
+- **Surface patterns:** raised or centred knurling, grooves and honeycomb now end cleanly at a hole, a slot or a chamfer. They stop under an even slope that rises from the edge, like the chamfer on a turned knurl. With the placement "All round" they end as before. Before, the last millimetre was frayed into small splinters. A design you saved keeps the pattern it has; change its texture to get the new edge.
+
+- **Surface texture: knurling out of the body raises its diamonds, and a hole in the side leaves the inside smooth (#3019, #3020, ddemtlapps):** With **Direction** at **Out of the body** or **Both, centred**, knurling raised the crossing lines and left the diamonds as pits, a knurl turned inside out. The diamonds now stand out whichever way it goes. On a hollow body with a hole in its side, a pattern on the outside also came out on the inner wall right across from the hole; an inner wall now counts as one as a whole, so it stays smooth there. Choosing **Knurling** after **Bumps** starts pointed again instead of keeping the bumps' half round profile. A body textured before keeps its look until you press **Change texture**.
+
+- **Handles show their field on more shapes:** on the star, arrow, keyhole, egg, threads, bearing, pulley, Gridfinity, transition and Braille plate, a size handle now frames the field whose number it changes, and a click on it puts the cursor there. The dots for a slope, a narrowing, a corner radius and the rounding of the top edges do the same.
+
+- **Box: corner and edge rounding as numbers:** the two dots on a box that round its corners and its top and bottom edges now have their fields in the properties too. The first value makes a rounded box of it, as pulling the dot does; at 0 it stays a box.
+
+- **Gridfinity: numbers for the dividers in a split compartment:** the dividers between the parts of a split compartment could only be moved by their grips in the view. Now each one has its own field under the split count, in millimetres or inches, measured from the left or back side of the compartment.
+
+- **Grouping keeps the colours of imported bodies (Discussion #2959):** grouping a bundle in several colours (or a group with Multicolor on) together with imported bodies, without a hole, showed one colour. The group now starts with Multicolor on, as it already did when a hole was among them.
+
 - A see-through body stays see-through when a tool cuts a hole into it, and so does a group, a hull, an intersection or a loft made only of see-through bodies. Designs saved before look as they did.
 
 - Bodies that touch in one mesh, such as two boxes side by side in a turned bundle after an Intersection, no longer lose part of their volume when they are wrapped round a cylinder, or part of their outline in an SVG, a DXF or an outline from above. The next tool also keeps the volume where such bodies touch over part of a face. Very rare cases remain.
 
-- Over the AI bridge, thread inserts, magnet pockets, cutting, grouping, cable channels, hole patterns, pushing a face in and a grouped pattern now say when the cut left the body open, and how many small holes were closed. Before, the answer did not mention an open body, and most of these commands did not mention closed holes.
-
 - The panels of the hole pattern and of pushing a face say so on the screen too when the cut left the body open, and how many small holes were closed.
+
+- **Vase:** a second finger on the outline of your own leaf no longer ends the first finger's drag or counts it twice, and the purpose (vase, pot, lamp) chosen right after typing a number keeps the number.
+
+- **Part colours: a part standing on a floor no longer colours the floor around it (comment on PR #2758, Tournesol01):** In a group whose parts keep their own colours, a part standing on a floor inside it, a support in a pocket for example, could give its colour to a whole strip of that floor. The floor keeps its own colour now.
+
+- **Picture frame: the three sizes on top say that they only stretch the frame (PR #3011, marcus040473, Discussion #2980):** It was not clear what Length, Width and Height at the top of a picture frame's properties are for: changing them stretches the finished frame, while **Picture width** and **Picture height** build it anew. Each of the three now says so behind its **i**, and once the frame is stretched the line is shown openly under the first stretched size. How the sizes work is unchanged.
+
+### Moving and turning
+
+- **Drag a group by the space between its parts (Discussion #3027, uninteressant2026):** A selected group or bundle can be dragged anywhere within its frame, also where there is nothing between its parts (`lib/frameGrab.ts`). Until now you had to hit a part, which is hard when they are small and far apart. Snapping, **Alt** for a copy and **Esc** work as in any drag. A click there still clears the selection, and **Shift** still draws a selection box. Several loose bodies selected together are not dragged this way, a finger still turns the view there, and so does the left button with the mouse set like Bambu Studio and OrcaSlicer.
+
+- **Turned bodies snap where they really end:** A post turned about its own axis snapped by an invisible box turned with it and stopped up to 4 mm beside its neighbour. Dragging, the arrows, the side and height handles and centring on a face now go by the body itself. The frame round several bodies and the sizes it shows lie on the bodies too. Turned bundles still go by their box.
+
+- **Turning by a fraction of a degree works (Discussion #3012, thelarsensmandk-creator):** A shape turned by less than half a degree went back to 0°, whether the angle was typed or the turn arrow was held and the mouse wheel turned (0.1° a notch, 0.01° with Ctrl). Every angle from 0.05° is kept now. While turning, the angle is shown to the hundredth, in a sketch to the thousandth, where it was rounded to a tenth. The guide and the shortcut list name the wheel while turning, which was only mentioned in passing in the chapter on sketches.
 
 - Hull and Intersection keep the rotation pivot that was set for the selected bodies, as Group does.
 
-- When a cut, a group or an intersection cannot be calculated, the reason is now in the chosen language. It was an English sentence.
-
-- AI bridge: the answer says when a setting had no effect: click steps at the dividers without click bumps, the settings of a loose insert that was not asked for, and a loose insert in a Nordic Box without dividers.
-
-- AI bridge: a measured round edge is listed with its diameter, an arc with its radius, as the label in the view shows them.
-
-- AI bridge: a sketch body on a side wall whose edges were treated keeps standing out of the wall when it is built again from its sketch and given a height in the same call. It lay flat before.
-
 - A body the AI locks while you drag it goes back to where it was when you press Esc, and stays locked. The lid of a U channel locked at that moment no longer keeps the wrong size.
 
-- A shape made by an assistant without a name now keeps its translated name when a tool turns it into something else. In German a hollowed or textured box stays "Quader" instead of turning into "Box", and halves, pieces cut to fit the plate, dowels, lids, joints and separated parts of it are named after it the same way, in every language. A name you typed yourself stays exactly as typed, also when it is an English word such as "Box". Saved designs keep the names they were saved with.
+- **Size handles frame the right field on a turned body (Discussion #3013, grmonsey):** On a body turned by 90° about the upright, pointing at a handle or a number framed the wrong field in the properties: the 20 mm side framed Width, which was 6 mm. A click on the handle put the cursor there too, so a typed number changed the other side. The same happened between width and height on a body lying on its side and turned at an angle. The frame and the cursor now go to the field whose value the handle changes, however the body is turned. On a countersink or counterbore every side handle leads to the head diameter, or to the slot length along a slot, and on a finishing washer to the diameter; some framed nothing or the wrong one. A flat spring's length and width no longer change places there, turned as well. The side handles and their numbers also take the colour of the direction they pull in, red for X and green for Y, like the arrows beside them.
+
+### Sketch
+
+- **Sketch: a standing reference image shows its picture in a sketch on a wall (Discussion #2993, wished by Richard6360):** A sketch on the plate already showed a reference image lying there, so it could be drawn over; a picture stood upright, such as the photo of a house front, gave only its outline in a sketch on the wall behind it. It now shows there too, at its place, size and turn and with its see-through setting, whenever the sketch plane is parallel to it, so one calibrated picture serves the 3D view and the sketch. That also goes for a lying picture in a sketch on top of a body. In a revolve sketch a standing picture is seen from the front, with the other parts; before, it was drawn as if it lay on the plate. In the sketch of a mirrored body the picture is mirrored along with the parts around it. Seen at an angle or from behind it keeps its outline. Test: `sketchReferencePictureOnFace.test.ts`. Guide chapter 10 in all languages.
+
+- **Holes in a corner:** a hole that shares a corner with its outline is now cut out, also where several meet in one corner. Before, the sketch gave no body or the hole was filled, depending on the order the lines were drawn in. The same goes for DXF and SVG files you import. A design you saved opens as it was.
+
+- **SVG into a sketch:** a filled path without a closing command comes in closed, as a browser shows it. Strokes without a fill stay open, and so does everything you import as construction lines.
+
+- **Notes stay where you pinned them:** on a turned or mirrored sketch body a note no longer jumps when you take a chamfer, a fillet or a hollowing back, edit it, or change the sketch, the fill or the revolve settings under it.
+
+- **DXF:** a bar across the opening of a U comes in as a part of its own, not as a hole in the U.
+
+- **Sketch: the bar over a selection fits into small windows:** With a whole sketch selected, the bar with Fillet, Chamfer, Mirror and the position ran out of the window on both sides, on a tablet for example, and its icons shrank to dots. It now goes on in a second row and the icons keep their size. On a phone it shows the icons alone.
+
+- **Mirror: the signs on the buttons are the right way round again (Discussion #3005, sundifaerber-lang):** In a sketch "Left-right" showed the sign for top and bottom and "Top-bottom" the one for left and right, since the update of the icon library in 1.208.0. The same for the two mirror buttons for the walls of a hollow box. What the buttons do was right all along.
+
+### View and interface
+
+- **Alt and the arrow keys turn the view in fine steps (Discussion #2996, sonofachuck):** With nothing selected the arrow keys turned the view by 15° a press, or 90° with Shift, and there was no finer step. **Alt** with an arrow key now turns it by 1°, in the second view window too; held down, it keeps turning. It fits the fine step Alt already gives when the arrow keys move a shape. In the presentation the arrow keys did nothing, and Alt with the left arrow went back a page in the browser; they turn and slide the view there now, also with the turntable on. In the shortcut list and the guide in every language.
+
+- **Flush faces: the hatching looks the same with everything selected (Discussion #2406, uggyuggy):** The width of the stripes followed the distance between all the hatched spots, so with **Ctrl+A** in a larger design only two or three coarse stripes were left on a small face. Now it follows the size of each spot.
+
+- When a cut, a group or an intersection cannot be calculated, the reason is now in the chosen language. It was an English sentence.
 
 - German: the app, the guide and the FAQ now call the basic shape "Quader" everywhere; "Box" is left for containers such as a box with a lid or a Gridfinity box. In eleven other languages a few texts named the shape differently from the shape library and now use its word. Links to the renamed FAQ question still work.
 
@@ -34,39 +142,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **View bar low in the view:** a folded view bar dragged to the lower edge now comes up when you unfold it, so that all its buttons are in the view, and goes back down when you fold it. It ran past the edge before. The favourites bar, the measure bar and the bar of a sketch do the same.
 
-- **Hollow for textured bodies, free forms and more (Discussion #3024; PR #3026 by @yoerin):** Bodies that neither the CAD kernel nor hollowing level by level can do are now hollowed on a grid (`lib/meshHollow.ts`), such as a cylinder with grooves and its top open, a free-form mesh, or a round body tapered unevenly and sloped. Until now they were refused, often only after about 16 seconds; small bodies now take a few seconds. Where the kernel is sure to refuse, it is no longer asked first. Whatever comes out as an exact body stays one. On the grid there are plain walls inward with rounded inner edges, and the result is a mesh: the message says so, and `layerling_hollow_object` answers `asMesh: true`. Dividers, a ledge, a floor of its own, stacking, a Gridfinity floor, walls outward and sharp inner edges are refused by name there. A body hollowed this way is hollowed again at a new size, also after saving and loading. Bodies that lie in each other in one mesh are hollowed as one, and a cavity a body had already keeps its walls. An imported STEP body drawn with more than 4,000 triangles goes to the kernel again and stays exact; since 1.212.0 it could come out as a mesh. A large body with a very thin wall can take a minute or more, and its mesh gets large.
-
-- **Notes stay where you pinned them:** on a turned or mirrored sketch body a note no longer jumps when you take a chamfer, a fillet or a hollowing back, edit it, or change the sketch, the fill or the revolve settings under it.
-
-- **SVG into a sketch:** a filled path without a closing command comes in closed, as a browser shows it. Strokes without a fill stay open, and so does everything you import as construction lines.
-
-- **Holes in a corner:** a hole that shares a corner with its outline is now cut out, also where several meet in one corner. Before, the sketch gave no body or the hole was filled, depending on the order the lines were drawn in. The same goes for DXF and SVG files you import. A design you saved opens as it was.
-
-- **DXF:** a bar across the opening of a U comes in as a part of its own, not as a hole in the U.
-
-- **3MF:** when a file refers to parts it does not contain, the message after the import now says how many were left out.
-
-- **Export:** a double click on an export button makes one file, not two.
-
-- **STEP export:** an icosahedron goes into the file as an exact body, also a tapered or leaning one. Before, it was left out.
-
-- **Gridfinity: numbers for the dividers in a split compartment:** the dividers between the parts of a split compartment could only be moved by their grips in the view. Now each one has its own field under the split count, in millimetres or inches, measured from the left or back side of the compartment.
-
-- **Box: corner and edge rounding as numbers:** the two dots on a box that round its corners and its top and bottom edges now have their fields in the properties too. The first value makes a rounded box of it, as pulling the dot does; at 0 it stays a box.
-
-- **Handles show their field on more shapes:** on the star, arrow, keyhole, egg, threads, bearing, pulley, Gridfinity, transition and Braille plate, a size handle now frames the field whose number it changes, and a click on it puts the cursor there. The dots for a slope, a narrowing, a corner radius and the rounding of the top edges do the same.
-
-- **3MF from OpenSCAD:** a model with a hole or a hollow, saved by a development version of OpenSCAD, comes in as one closed body again. The program gives cut faces a colour of their own, and layerling made a second, open body of them. With several coloured bodies each hollow goes to the body it is in.
-
-- **3MF from Bambu Studio:** some projects lost the names and filament colours of all their objects on import, because of quotes in a single setting. They are read now, with the colour changes by height.
-
-- **3MF from Bambu Studio:** an object that names no filament comes in in the colour of the first one, as the slicer prints it.
-
-- **DXF import: US survey feet, inches, yards and miles, decametres and hectometres (PR #3025, Hainlein4711):** A DXF drawn in US survey feet, as land surveyors in the United States use them, was read as millimetres: the part came in about 305 times too small, with the note that the file states no unit. The same went for US survey inches, yards and miles and for decametres and hectometres. All six are now converted to millimetres, and the note names the unit.
-
 - **A typed number and then another slider are two steps to undo:** typing a number and pulling the slider of another value right after it wrote one step for every move of the slider. Now the number is one step and the pull the next. A value greyed out while it is dragged also no longer keeps Undo and saving waiting.
-
-- **Vase:** a second finger on the outline of your own leaf no longer ends the first finger's drag or counts it twice, and the purpose (vase, pot, lamp) chosen right after typing a number keeps the number.
 
 - **Movable windows stay within reach:** a tool's window, the object list, the view bar and all other movable windows come back into the view when the view gets lower while the browser window keeps its size, for example when the ribbon unfolds or focus mode ends. Before, they could end up below the edge.
 
@@ -78,21 +154,69 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Measurements in your language's numbers:** the labels of the tape measure, the protractor and the section view's measure write 12,50 where your language has a comma. Both 12,50 and 12.50 can still be typed.
 
-- **Turned bodies snap where they really end:** A post turned about its own axis snapped by an invisible box turned with it and stopped up to 4 mm beside its neighbour. Dragging, the arrows, the side and height handles and centring on a face now go by the body itself. The frame round several bodies and the sizes it shows lie on the bodies too. Turned bundles still go by their box.
+- **Dutch: the button that takes the chosen faces of a texture back reads clearly (Discussion #3002, Richard6360):** Under Surface texture the button said "Weer alle vlakken", which is no proper Dutch. It is "Alle vlakken deselecteren" now, in the wording Richard6360 suggested: the chosen faces are deselected, and the pattern is on the whole body again.
 
-- **Surface texture: knurling out of the body raises its diamonds, and a hole in the side leaves the inside smooth (#3019, #3020, ddemtlapps):** With **Direction** at **Out of the body** or **Both, centred**, knurling raised the crossing lines and left the diamonds as pits, a knurl turned inside out. The diamonds now stand out whichever way it goes. On a hollow body with a hole in its side, a pattern on the outside also came out on the inner wall right across from the hole; an inner wall now counts as one as a whole, so it stays smooth there. Choosing **Knurling** after **Bumps** starts pointed again instead of keeping the bumps' half round profile. A body textured before keeps its look until you press **Change texture**.
+- **Size lines stay straight close up (comment on PR #2758, Tournesol01):** Zoomed in close, the dimension line of a selected part and the two short lines at its ends stood slightly askew, as if the part were turned by a small angle, and came right again when zooming out. Close up the lines were laid out in pixels, all in one direction (since #989). They are now drawn in space at a shorter distance, so they run along the part's edges close up as well.
 
-- **Egg: whole, or as two halves that screw, slip or click together (Discussion #3018, 3d-Zbaric):** A new shape in Basic shapes. Its outline is two quarter ellipses that meet at the widest point; width, height, **Widest point**, a **Flat base** to stand on and a **String hole** through the tip shape it. **Parts** makes two hollow halves of it, to fill with sweets: with a thread, plain to slip together, or with a bead that clicks into a groove. They stand side by side ready to print, both on their seam, with every step of the joint a cone; only the ceiling inside the round tips overhangs. **Separate Parts** makes two objects of them. Wall, neck length, thread pitch and clearance can be set; the clearance starts from the printer's play when it is measured. The size set is the closed egg's, at least 20 x 30 mm in halves, and switching between whole and halves keeps it. Whole and in halves it is an exact CAD body, so it can be cut, hollowed out and filleted and goes to STEP. Also in the shape defaults and in the MCP server (`egg`, with `eggParts`, `eggWidth`, `eggHeight`, `eggWidest`, `eggBase`, `eggHole`, `eggWall`, `eggGap`, `eggNeck`, `eggPitch`).
+### Edges
 
-- **Make lid: a slide-in lid clicks at every divider (Discussion #3000, WindChildL; PR #3008 by @marcus040473):** With **Click bumps** on, **Click at every divider** adds two bumps under the lid's far end that take each divider across its way between them, so the lid stops there and one compartment opens at a time, as on a pillbox. Each compartment must be about 8 mm long or more along the way. Where a divider runs along the middle of the way, the click bump sits beside it instead of on it. The grooves of the finger notch start further back, so the thumb does not press on the click bump. Also as `slideStops` in the AI's `make_lid`.
+- **Fillet and chamfer: a size wider than the face is refused instead of making a broken shape (Issue #3017, ddemtlapps):** On a capsule 6.2 mm wide the top has room for a fillet of 3.1 mm. With 5 mm the shape came out twisted all the same, with the top standing out over it as a lid, because the CAD kernel called that body valid. The same happened with chamfers and on narrow legs of other shapes. Such a size is now refused, and the button **Find the largest size that fits** finds the 3.1 mm; before, that search could end at a broken size as well.
 
-- **Building bricks: one fit for all bricks (Discussion #2995, willi1955; PR #3009 by @marcus040473):** **Use this fit for all bricks** under **Fit (mm)** gives every brick in the design the fit you found for your printer, in one undo step, and new bricks start with it, in new designs too. Locked bricks and bricks in groups keep theirs.
+### Files, import and export
 
-- **Building bricks: the cross hole of a gear can be turned (Discussion #2891, GeeqNL; PR #3010 by @marcus040473):** **Rotate axle hole** turns it in degrees without moving the teeth, and the button beside it turns it by half a tooth, as on the other gears.
+- **3MF from OpenSCAD:** a model with a hole or a hollow, saved by a development version of OpenSCAD, comes in as one closed body again. The program gives cut faces a colour of their own, and layerling made a second, open body of them. With several coloured bodies each hollow goes to the body it is in.
 
-- **Part colours: a part standing on a floor no longer colours the floor around it (comment on PR #2758, Tournesol01):** In a group whose parts keep their own colours, a part standing on a floor inside it, a support in a pocket for example, could give its colour to a whole strip of that floor. The floor keeps its own colour now.
+- **3MF from Bambu Studio:** some projects lost the names and filament colours of all their objects on import, because of quotes in a single setting. They are read now, with the colour changes by height.
 
-- **Whole-project check, everything new since 1.212.0 looked at once more:** **Scale by percent** keeps a tilted round body where it stands: a cylinder, cone or ball standing tilted on the plate floated above it when made larger and sank into it when made smaller, by 2.7 mm for a 20 x 40 mm post at 45 degrees halved. This was already so in version 1.212.0.
+- **3MF from Bambu Studio:** an object that names no filament comes in in the colour of the first one, as the slicer prints it.
+
+- **3MF:** when a file refers to parts it does not contain, the message after the import now says how many were left out.
+
+- **DXF import: US survey feet, inches, yards and miles, decametres and hectometres (PR #3025, Hainlein4711):** A DXF drawn in US survey feet, as land surveyors in the United States use them, was read as millimetres: the part came in about 305 times too small, with the note that the file states no unit. The same went for US survey inches, yards and miles and for decametres and hectometres. All six are now converted to millimetres, and the note names the unit.
+
+- **OBJ import: a # in a name stays (PR #3016, Hainlein4711):** The import took every # for the start of a comment, also inside a name. Materials called `Material #1` and `Material #2` both became `Material`, and their parts came in as one body in the colour of the last one; a body named `Bolt #1` came back from layerling's own OBJ export as `Bolt`. The names now stay whole. Behind a material name, only a # standing alone between spaces still starts a comment.
+
+- **STEP export:** an icosahedron goes into the file as an exact body, also a tapered or leaning one. Before, it was left out.
+
+- **Two tabs and a full browser storage:** when the browser has no room for a change to a design from your server and another tab saves the same design, the change is now kept as a copy of its own. Before, the other tab's version took its place and the change was gone. If there is no room for the copy either, it stays open in this tab, and the browser asks before you close it.
+
+- **Server designs in two tabs:** opening the card while another tab has just saved the very same change once more now sends the change. Before, it made a copy nobody needed and sent nothing.
+
+- **Server designs in two tabs:** when you open a card while another tab is still sending that design, layerling waits a few seconds for it to finish. Before, this could leave you with a copy you did not need.
+
+- **Export:** a double click on an export button makes one file, not two.
+
+- **Folders on your own server.** Removing, renaming or moving a folder while somebody saves, renames or moves a design in it no longer loses that design, and no longer answers with an error although it worked. The folder stays as it is while somebody is at work in it, with a message, and a save that comes while the folder is being changed waits for up to two seconds. A folder that was just removed or renamed no longer comes back empty, and when the picture or the description of a design cannot follow it to another folder, they stay in the old one instead of being deleted. Downloading a design while it is being saved gives one whole version of it. Copying a design under its own name says that the name is taken also where a Mac's disk takes two spellings of an umlaut for one; before, it said that somebody else was changing the design. What a server that was stopped in the middle of a save leaves behind in the folder goes with a later save of that design, once it is a day old. The Node server and the PHP one do all of this alike.
+
+- **Server designs: files and notes added on another computer stay.** With a design from the server left open behind the start page, opening its card again took over changed bodies from another computer, but not its attached files and notes. The next automatic save then wrote the older list over the newer one on the server, without a word. Now both sides are put together: what was added, changed or removed there shows here, and what was changed here and has not reached the server yet stays and is sent afterwards. When both computers gave a file different contents, both files stay. Newer notes that come in this way are one step to undo. If both sides together hold more files or notes than a design can, nothing is taken over or written over, and the message says so. A change made while a design is saved to the server for the first time now follows by itself. Test: `audit-gp33-24-server-files-and-notes.test.ts`.
+
+### Start page and backups
+
+- **Announcements: Hide, and a day from which a greeting can be hidden:** The button under a notice from the author on the start page is called **Hide** instead of "Got it", and so is the cross; the footer still brings the notice back while it runs. A notice that cannot be closed (`dismissible: false` in `announcements.json`) can now name a day from which it can (`dismissibleFrom`): the Christmas greeting from December 26, the New Year greeting from January 2. Versions before this one know no such day and keep it until its end.
+
+- **Name and description of a design in one window (Discussion #2998, PabloJonesUK):** On the start page a design's menu had **Rename** and **Description**, each with a window of its own. **Name and description** now opens one window with both fields. In the editor a new button beside the design's name, also in the bar of focus mode and in the command search, opens the same window, so a description can be written while designing. For a design from the server the description goes into its file there at once.
+
+- **Backups: all names in the same form, sorted by time (Discussion #2992, PabloJonesUK):** The hourly backup was called `layerling backup 2026-12-23 11-13-38.zip`, one made by hand with **Back up all** `layerling-backup-2026-12-23-1133.zip`, so in one folder they did not sort by time. By hand it is now `layerling backup 2026-12-23 11-33-20 manual.zip`; "manual" also keeps it apart from the hourly ones, of which only the last three stay. Backups of a folder, one design, the server's designs and My shapes carry the time in the same form. The guide says what the time in the name is: when the backup began, while the file's own date is when it was finished.
+
+- **Copying a design: an emoji in a long name stays whole (PR #3004, Hainlein4711):** The name of a copy is shortened to make room for " (copy)", and the cut could fall inside an emoji and leave a broken sign. On the server the next copy of the same design could then be refused, because its name was taken without being recognised. The name is now cut before the emoji. The same for every other name that is cut at its limit: designs, folders, My shapes, build plates, fonts and backup files.
+
+- **Folders: a long name keeps its number after moving (PR #3007, Hainlein4711):** A folder on the start page that lands beside one of the same name gets a number, as in "Shelf 2". With a name of 80 characters or nearly so, the number went past the limit and was cut off again on the next load, which left two folders with the same name. This happened when moving a folder, and when deleting one whose subfolders move a level up. The name is now shortened before the number.
+
+### AI bridge
+
+- Over the AI bridge, thread inserts, magnet pockets, cutting, grouping, cable channels, hole patterns, pushing a face in and a grouped pattern now say when the cut left the body open, and how many small holes were closed. Before, the answer did not mention an open body, and most of these commands did not mention closed holes.
+
+- AI bridge: the answer says when a setting had no effect: click steps at the dividers without click bumps, the settings of a loose insert that was not asked for, and a loose insert in a Nordic Box without dividers.
+
+- AI bridge: a measured round edge is listed with its diameter, an arc with its radius, as the label in the view shows them.
+
+- AI bridge: a sketch body on a side wall whose edges were treated keeps standing out of the wall when it is built again from its sketch and given a height in the same call. It lay flat before.
+
+- A shape made by an assistant without a name now keeps its translated name when a tool turns it into something else. In German a hollowed or textured box stays "Quader" instead of turning into "Box", and halves, pieces cut to fit the plate, dowels, lids, joints and separated parts of it are named after it the same way, in every language. A name you typed yourself stays exactly as typed, also when it is an English word such as "Box". Saved designs keep the names they were saved with.
+
+### Whole-project check
+
+- **Whole-project check of what is new since 1.212.0:** **Scale by percent** keeps a tilted round body where it stands: a cylinder, cone or ball standing tilted on the plate floated above it when made larger and sank into it when made smaller, by 2.7 mm for a 20 x 40 mm post at 45 degrees halved. This was already so in version 1.212.0.
 **Make exact** and the STEP export take an imported pyramid, tetrahedron or other small body of flat triangles; it was refused as "mostly free-form", in 1.212.0 too.
 A sloped or ridged building brick lying on its side stays on the plate when a handle makes it one row deep, or deeper again; it sank 0.9 mm in or rose above it.
 Several eggs selected together share their width and height in the properties, `+5` and `-5` work there, and a height above 400 mm can be typed.
@@ -156,52 +280,6 @@ When an Intersection, a thread insert or a magnet pocket failed, the reason coul
 - **Whole-project check, thirty-third pass, part 56 (pictures of the guide):** The user guide has five new pictures: the report for a problem with the 3D mouse in the settings, the arrow, several shapes wrapped round one cylinder, the cable channel in the underside of a name tag, and a U channel with its lid. Pictures that had fallen behind the program show today's buttons again, among them the section view, the pattern, the shapes panel, the fillet window, the tape measure and the labelled overview of the editor. In English, and in the languages that use the English pictures, the QR code picture showed an empty editor; it now shows the QR code window.
 
 - **Whole-project check, thirty-third pass, part 43 (one form of address in five languages):** Form of address: French, Czech, Russian, Slovenian and Turkish now speak to you in one form throughout, in the interface, the guide and the questions and answers: French vous, Czech vy, Russian вы and Turkish siz, Slovenian ti. Until now it could change from one sentence to the next, in about 1500 interface texts and 600 lines of the guide. Three German sentences that still said Sie now say du. In Ukrainian, the forms of holes and magnet pockets, the thread profiles and the thread direction now agree with their labels.
-
-- **Sketch: a standing reference image shows its picture in a sketch on a wall (Discussion #2993, wished by Richard6360):** A sketch on the plate already showed a reference image lying there, so it could be drawn over; a picture stood upright, such as the photo of a house front, gave only its outline in a sketch on the wall behind it. It now shows there too, at its place, size and turn and with its see-through setting, whenever the sketch plane is parallel to it, so one calibrated picture serves the 3D view and the sketch. That also goes for a lying picture in a sketch on top of a body. In a revolve sketch a standing picture is seen from the front, with the other parts; before, it was drawn as if it lay on the plate. In the sketch of a mirrored body the picture is mirrored along with the parts around it. Seen at an angle or from behind it keeps its outline. Test: `sketchReferencePictureOnFace.test.ts`. Guide chapter 10 in all languages.
-
-### Start page and backups
-
-- **Announcements: Hide, and a day from which a greeting can be hidden:** The button under a notice from the author on the start page is called **Hide** instead of "Got it", and so is the cross; the footer still brings the notice back while it runs. A notice that cannot be closed (`dismissible: false` in `announcements.json`) can now name a day from which it can (`dismissibleFrom`): the Christmas greeting from December 26, the New Year greeting from January 2. Versions before this one know no such day and keep it until its end.
-
-- **Name and description of a design in one window (Discussion #2998, PabloJonesUK):** On the start page a design's menu had **Rename** and **Description**, each with a window of its own. **Name and description** now opens one window with both fields. In the editor a new button beside the design's name, also in the bar of focus mode and in the command search, opens the same window, so a description can be written while designing. For a design from the server the description goes into its file there at once.
-
-- **Backups: all names in the same form, sorted by time (Discussion #2992, PabloJonesUK):** The hourly backup was called `layerling backup 2026-12-23 11-13-38.zip`, one made by hand with **Back up all** `layerling-backup-2026-12-23-1133.zip`, so in one folder they did not sort by time. By hand it is now `layerling backup 2026-12-23 11-33-20 manual.zip`; "manual" also keeps it apart from the hourly ones, of which only the last three stay. Backups of a folder, one design, the server's designs and My shapes carry the time in the same form. The guide says what the time in the name is: when the backup began, while the file's own date is when it was finished.
-
-- **Copying a design: an emoji in a long name stays whole (PR #3004, Hainlein4711):** The name of a copy is shortened to make room for " (copy)", and the cut could fall inside an emoji and leave a broken sign. On the server the next copy of the same design could then be refused, because its name was taken without being recognised. The name is now cut before the emoji. The same for every other name that is cut at its limit: designs, folders, My shapes, build plates, fonts and backup files.
-
-- **Folders: a long name keeps its number after moving (PR #3007, Hainlein4711):** A folder on the start page that lands beside one of the same name gets a number, as in "Shelf 2". With a name of 80 characters or nearly so, the number went past the limit and was cut off again on the next load, which left two folders with the same name. This happened when moving a folder, and when deleting one whose subfolders move a level up. The name is now shortened before the number.
-
-### View and interface
-
-- **Picture frame: the three sizes on top say that they only stretch the frame (PR #3011, marcus040473, Discussion #2980):** It was not clear what Length, Width and Height at the top of a picture frame's properties are for: changing them stretches the finished frame, while **Picture width** and **Picture height** build it anew. Each of the three now says so behind its **i**, and once the frame is stretched the line is shown openly under the first stretched size. How the sizes work is unchanged.
-
-- **Turning by a fraction of a degree works (Discussion #3012, thelarsensmandk-creator):** A shape turned by less than half a degree went back to 0°, whether the angle was typed or the turn arrow was held and the mouse wheel turned (0.1° a notch, 0.01° with Ctrl). Every angle from 0.05° is kept now. While turning, the angle is shown to the hundredth, in a sketch to the thousandth, where it was rounded to a tenth. The guide and the shortcut list name the wheel while turning, which was only mentioned in passing in the chapter on sketches.
-
-- **Size handles frame the right field on a turned body (Discussion #3013, grmonsey):** On a body turned by 90° about the upright, pointing at a handle or a number framed the wrong field in the properties: the 20 mm side framed Width, which was 6 mm. A click on the handle put the cursor there too, so a typed number changed the other side. The same happened between width and height on a body lying on its side and turned at an angle. The frame and the cursor now go to the field whose value the handle changes, however the body is turned. On a countersink or counterbore every side handle leads to the head diameter, or to the slot length along a slot, and on a finishing washer to the diameter; some framed nothing or the wrong one. A flat spring's length and width no longer change places there, turned as well. The side handles and their numbers also take the colour of the direction they pull in, red for X and green for Y, like the arrows beside them.
-
-- **Flush faces: the hatching looks the same with everything selected (Discussion #2406, uggyuggy):** The width of the stripes followed the distance between all the hatched spots, so with **Ctrl+A** in a larger design only two or three coarse stripes were left on a small face. Now it follows the size of each spot.
-
-- **Sketch: the bar over a selection fits into small windows:** With a whole sketch selected, the bar with Fillet, Chamfer, Mirror and the position ran out of the window on both sides, on a tablet for example, and its icons shrank to dots. It now goes on in a second row and the icons keep their size. On a phone it shows the icons alone.
-
-- **Mirror: the signs on the buttons are the right way round again (Discussion #3005, sundifaerber-lang):** In a sketch "Left-right" showed the sign for top and bottom and "Top-bottom" the one for left and right, since the update of the icon library in 1.208.0. The same for the two mirror buttons for the walls of a hollow box. What the buttons do was right all along.
-
-- **Dutch: the button that takes the chosen faces of a texture back reads clearly (Discussion #3002, Richard6360):** Under Surface texture the button said "Weer alle vlakken", which is no proper Dutch. It is "Alle vlakken deselecteren" now, in the wording Richard6360 suggested: the chosen faces are deselected, and the pattern is on the whole body again.
-
-- **Alt and the arrow keys turn the view in fine steps (Discussion #2996, sonofachuck):** With nothing selected the arrow keys turned the view by 15° a press, or 90° with Shift, and there was no finer step. **Alt** with an arrow key now turns it by 1°, in the second view window too; held down, it keeps turning. It fits the fine step Alt already gives when the arrow keys move a shape. In the presentation the arrow keys did nothing, and Alt with the left arrow went back a page in the browser; they turn and slide the view there now, also with the turntable on. In the shortcut list and the guide in every language.
-
-- **Size lines stay straight close up (comment on PR #2758, Tournesol01):** Zoomed in close, the dimension line of a selected part and the two short lines at its ends stood slightly askew, as if the part were turned by a small angle, and came right again when zooming out. Close up the lines were laid out in pixels, all in one direction (since #989). They are now drawn in space at a shorter distance, so they run along the part's edges close up as well.
-
-### Edges
-
-- **Fillet and chamfer: a size wider than the face is refused instead of making a broken shape (Issue #3017, ddemtlapps):** On a capsule 6.2 mm wide the top has room for a fillet of 3.1 mm. With 5 mm the shape came out twisted all the same, with the top standing out over it as a lid, because the CAD kernel called that body valid. The same happened with chamfers and on narrow legs of other shapes. Such a size is now refused, and the button **Find the largest size that fits** finds the 3.1 mm; before, that search could end at a broken size as well.
-
-### Files and saving
-
-- **Folders on your own server.** Removing, renaming or moving a folder while somebody saves, renames or moves a design in it no longer loses that design, and no longer answers with an error although it worked. The folder stays as it is while somebody is at work in it, with a message, and a save that comes while the folder is being changed waits for up to two seconds. A folder that was just removed or renamed no longer comes back empty, and when the picture or the description of a design cannot follow it to another folder, they stay in the old one instead of being deleted. Downloading a design while it is being saved gives one whole version of it. Copying a design under its own name says that the name is taken also where a Mac's disk takes two spellings of an umlaut for one; before, it said that somebody else was changing the design. What a server that was stopped in the middle of a save leaves behind in the folder goes with a later save of that design, once it is a day old. The Node server and the PHP one do all of this alike.
-
-- **Server designs: files and notes added on another computer stay.** With a design from the server left open behind the start page, opening its card again took over changed bodies from another computer, but not its attached files and notes. The next automatic save then wrote the older list over the newer one on the server, without a word. Now both sides are put together: what was added, changed or removed there shows here, and what was changed here and has not reached the server yet stays and is sent afterwards. When both computers gave a file different contents, both files stay. Newer notes that come in this way are one step to undo. If both sides together hold more files or notes than a design can, nothing is taken over or written over, and the message says so. A change made while a design is saved to the server for the first time now follows by itself. Test: `audit-gp33-24-server-files-and-notes.test.ts`.
-
-- **OBJ import: a # in a name stays (PR #3016, Hainlein4711):** The import took every # for the start of a comment, also inside a name. Materials called `Material #1` and `Material #2` both became `Material`, and their parts came in as one body in the colour of the last one; a body named `Bolt #1` came back from layerling's own OBJ export as `Bolt`. The names now stay whole. Behind a material name, only a # standing alone between spaces still starts a comment.
 
 ## 1.212.0
 

@@ -98,7 +98,7 @@ Yapay zekâ, düzenleyicideki kendi kullanımınızla aynı yol üzerinden sizin
 | `layerling_move_object` | bir nesneyi nesne listesinde başka bir yere taşır |
 | `layerling_shape_settings` | bir veya daha fazla şekil türünün ayarlarını birimleri ve sınırlarıyla birlikte verir; yapay zekâ, ayarlamadan önce bunlara bakar |
 | `layerling_create_shape` | bir şekil oluşturur: kutu, silindir, metin (kavisli dahil), vida dişi, dişli, taslak gövdesi ve diğer tüm şekiller |
-| `layerling_import_file` | içe aktarma penceresinin yaptığı gibi bir dosyayı içe aktarır; renkli bir OBJ veya 3MF dosyasını renk başına bir gövde, birden fazla nesne içeren bir 3MF dosyasını ise nesne başına bir gövde olarak alır |
+| `layerling_import_file` | içe aktarma penceresinin yaptığı gibi bir dosyayı içe aktarır; renkli bir OBJ veya 3MF dosyasını renk başına bir gövde, birden fazla nesne içeren bir 3MF dosyasını ise nesne başına bir gövde olarak alır; ancak bütün renkleriyle birlikte kapalı olan bir gövdeyi tek boyalı gövde olarak alır |
 | `layerling_add_font` | bir TrueType, OpenType veya WOFF dosyasından metinler için kendi yazı tipinizi ekler; tarayıcıda kalır, tasarım yalnızca A'dan Z'ye, a'dan z'ye ve kullandığı diğer harfleri saklar |
 | `layerling_list_fonts` | yerleşik yazı tiplerini ve kendi eklediğiniz yazı tiplerini kimlik ve adlarıyla listeler |
 | `layerling_import_mesh` | tasarıma bir üçgen ağ getirir |
@@ -153,6 +153,7 @@ Yapay zekâ, düzenleyicideki kendi kullanımınızla aynı yol üzerinden sizin
 | `layerling_create_sbc_board` | şekil kitaplığındaki {{ui:shape.sbcBoard}} gibi gerçek boyutunda bir SBC kartı yerleştirir - Raspberry Pi, Pico, Arduino, ESP32 ve BIGTREETECH Pi dahil 27 kart; delikleri ve konnektörleri, kenar konnektörlerinin etrafındaki boşluk payı, konumu ve bir kasayı kesmek için delik olarak kullanımıyla birlikte |
 | `layerling_create_fan` | şekil kitaplığındaki {{ui:shape.fan}} gibi gerçek boyutunda bir fan yerleştirir - 16 radyal üfleyici ve eksenel fan (5015 salyangoz fan veya 30 x 10 eksenel fan gibi); girişi, çıkışı ve vida delikleri bir duvarı kesip geçecek şekilde dışarı uzanabilir |
 | `layerling_create_folding_handle` | şekil kitaplığındaki {{ui:shape.foldingHandle}} gibi katlanır bir taşıma kulpu yerleştirir: kulakçıkları ve pimleriyle yerinde basılır, bir yüzeyin üzerinde veya kendi tepsisine gömülü olarak |
+| `layerling_create_french_cleat` | şekil kitaplığındaki {{ui:shape.frenchCleat}} gibi bir French cleat yerleştirir: duvar için bir çıta, nesne için bir çıta ya da ikisi birden, eğimli kenar ve havşalı vida delikleriyle |
 | `layerling_create_energy_chain` | şekil kitaplığındaki {{ui:shape.energyChain}} gibi bir kablo zinciri yerleştirir: baklalar spiral halinde tek parça basılır, 10 × 15 ya da 15 × 20, istenirse uç parçalar ve kapaklarla |
 | `layerling_reference_image` | {{ui:import.referenceImage}} aracının yaptığı gibi bir resimden referans görseli ekler ya da bir görseli taşır, döndürür, kalibre eder (resmin iki noktası ve gerçek mesafeleri), soldurur veya kilitler - hiçbir zaman dışa aktarılmayan veya basılmayan bir kılavuzdur; `trace` koyu veya açık renkli kısmını üzerinde duran bir taslak gövdesine dönüştürür |
 | `layerling_measure_section` | kesme düzlemi üzerinde dış hatta yapışan iki nokta arasında ölçüm yapar - duvar kalınlığı, aralıklar, geçme payları |

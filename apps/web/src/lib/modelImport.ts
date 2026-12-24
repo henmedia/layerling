@@ -332,7 +332,8 @@ export async function importModelFiles(
           result.shapes.push(...colored.shapes);
           result.importedFileNames.push(file.name);
           const objects = "objects" in colored ? colored.objects : 1;
-          result.notes.push(t(objects > 1 ? "status.importObjectParts" : "status.importColoredParts", { name: file.name, count: colored.shapes.length, objects }));
+          // Bodies and colours are counted as one: not where a body has several colours.
+          if (objects > 1 || !("joinedColors" in colored && colored.joinedColors)) result.notes.push(t(objects > 1 ? "status.importObjectParts" : "status.importColoredParts", { name: file.name, count: colored.shapes.length, objects }));
           continue;
         }
         shape = colored.shapes[0];

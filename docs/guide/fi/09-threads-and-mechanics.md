@@ -121,6 +121,8 @@ Hammaspyörä, Hirth-liitos ja hihnapyörä sopivat tasopinnalliselle moottorin 
 
 {{ui:shape.bearing}} osiossa {{ui:library.section.mechanics}} luo yhdellä kertaa tulostettavan liukulaakerin kahdesta erillisestä samankeskisestä renkaasta, jotka tulostuvat lappeellaan ilman tukia. Se alkaa vakiokoosta 608 (8 mm {{ui:prop.bearingBore}}, 22 mm {{ui:prop.bearingOuterDiameter}}, 7 mm {{ui:prop.bearingWidth}}), tarjoaa {{ui:prop.bearingPreset}}-valinnan ja kaikki mitat ovat vapaasti muokattavissa. Sisärenkaan 45° V-harjanne lukittuu ulkorenkaan uraan ({{ui:prop.bearingRidgeDepth}}) asetetulla säteittäisellä välyksellä ({{ui:prop.bearingClearance}}, tulostimen välys tai 0,4 mm). Molemmat renkaat pysyvät erillisinä osina tarkassa CAD-kappaleessa, STEP-viennissä ja välystarkistuksessa ({{ui:clearance.splitParts}}).
 
+![Laakeri kahdesta erillisestä renkaasta, jotka tulostuvat yhtenä kappaleena, asetuksissa kokovalinta, reikä, ulkohalkaisija ja leveys.](shot:bearing)
+
 ## Jouset
 
 Muodolla {{ui:shape.spring}} on asetukset {{ui:prop.turns}} ja {{ui:prop.wire}}. Yhdessä korkeuden kanssa ne määräävät, kuinka pehmeä jousi on. {{ui:prop.springHand}} määrää langan kiertosuunnan: {{ui:spring.right}} kuten tavallisessa puristusjousessa, tai {{ui:spring.left}}.
@@ -346,6 +348,18 @@ Helpommin onnistuu istukan ominaisuuksien kohdalla {{ui:prop.tClipSeatHole}}: as
 
 {{ui:shape.skadisSnapPeg}} on yksittäinen ripustustappi, joka napsahtaa rakoon. Siksi se pysyy levyssä, kun otat siitä jotain pois. Tulosta se makaavana, niin kuin se lisätään; se ei tarvitse tukia. Työnnä se rakoon nokka alaspäin, kunnes se napsahtaa: ylhäällä oleva ohut jousi painaa tappia alas, ja nokka putoaa levyn taakse. Irrota se nostamalla napakasti jousta vasten ja vetämällä ulos. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} ja {{ui:prop.skadisTip}} määräävät varren. Mittaa levysi kohtaan {{ui:prop.skadisBoard}} ja pienennä arvoa {{ui:prop.skadisClearance}}, jos tappi heiluu, tai suurenna, jos se menee vaikeasti sisään.
 
+![Nordic Hook -muoto, jonka osaksi on valittu Snap peg, ja sen asetukset: käsivarren pituus ja paksuus sekä kärjen korkeus.](shot:skadis-snap-peg)
+
+### French cleat
+
+{{ui:shape.frenchCleat}} kohdassa {{ui:library.section.wallSystem}} ripustaa esineet seinälle niin, että ne voi nostaa taas pois: kaksi listaa, joissa kummassakin on yksi vino reuna. Toinen ruuvataan seinään vino reuna ylöspäin ja seinään päin kallistuen, toinen on ripustettavan esineen takana vino reuna alaspäin. Paino vetää vinot reunat yhteen ja esineen seinää vasten.
+
+![Ranskalainen listaus (French cleat): kaksi kiskoa, joiden kaltevat pinnat tarttuvat toisiinsa, ja kortti: kiskot, pituus, kiskon korkeus, paksuus, kulma ja väljyys.](shot:french-cleat)
+
+{{ui:frenchCleat.part}} luo molemmat listat vierekkäin tai vain toisen: {{ui:frenchCleat.part.wall}} tai {{ui:frenchCleat.part.hanger}}. Molemmat lepäävät suurella pinnallaan, joten ne tulostuvat ilman tukia. Seinälistassa suuri pinta, jossa ruuvinkannat ovat, osoittaa huoneeseen, toisessa se osoittaa seinään. Jos haluat liittää jälkimmäisen kappaleeseen, käännä se ympäri, aseta pieni pinta kappaleen takapintaa vasten ja ryhmitä ne; aseta silloin {{ui:frenchCleat.screws}} arvoon 0.
+
+{{ui:frenchCleat.angle}} on vinon reunan ja suuren pinnan välinen kulma: pienempi tarttuu syvemmälle. Kaikissa listoissa, joiden on sovittava yhteen, on oltava sama kulma ja sama paksuus. {{ui:frenchCleat.play}} tekee esineeseen tulevasta listasta hieman paksumman, jotta esine ei hankaa seinälistaa. {{ui:frenchCleat.railHeight}} ei voi olla pienempi kuin vino reuna vaatii, ja ruuveja lisätään vain niin monta kuin mahtuu. Se, kuinka paljon painoa listat kantavat, riippuu materiaalista, tulostusasetuksista, ruuveista ja seinästä, joten kokeile ennen kuin ripustat mitään painavaa.
+
 ## VESA-levy
 
 {{ui:shape.vesaPlate}} (muotokirjasto, kohdassa {{ui:library.section.systems}}) on litteä levy, jossa on näyttöjen takapuolella käytettävän VESA MIS-D (FDMI) -kiinnityksen neljä reikää: 75 × 75 mm tai 100 × 100 mm keskipisteestä keskipisteeseen M4-ruuveille. Uusi levy alkaa 75 mm:n kuviolla; asetusten {{ui:vesaPlate.pattern}} vaihtaa sen 100:aan, ja levy kasvaa tai kutistuu erotuksen verran, jotta reuna reikien ympärillä säilyy. Levy makaa litteänä niin kuin se tulostetaan.
@@ -391,6 +405,8 @@ Kohdassa {{ui:foldingHandle.mount}} valinta {{ui:foldingHandle.mount.external}} 
 ## Kaapeliketju
 
 {{ui:shape.energyChain}} kohdassa {{ui:library.section.systems}} on yhtenä kappaleena tulostettu kaapeliketju, kyljellään spiraalissa; sen lenkit kääntyvät tapeillaan ensimmäisestä kerroksesta alkaen. Jokaisen lenkin alemman sisälevyn nokka lepää seuraavan lenkin pohjalla: se pitää ketjun suorana, hieman suoran yli, jottei se koskaan notkahda toiseen suuntaan, ja antaa sen taipua vain yhteen suuntaan, pienimpään säteeseen asti (R18 koossa 10 × 15, R27 koossa 15 × 20). 15 × 20 on skaalattu 10 × 15: kaikki sivulta nähtävä 1,5-kertaisena, kaikki leveyssuunnassa 20/15-kertaisena.
+
+![Spiraalina makaava johtoketju kahdella päätykappaleellaan ja sen kortti: koko, pituus ja tapin väljyys.](shot:energy-chain)
 
 Kortilla valitset {{ui:energyChain.size}} ja {{ui:energyChain.length}}: liukusäädin lisää tai poistaa lenkin kerrallaan, ja kenttään voi kirjoittaa pituuden valitussa yksikössä, kokonaisista lenkeistä. Sen alla kortti kertoo, montako lenkkiä se on ja kuinka pitkä ketju on, valinnalla {{ui:energyChain.ends}} päätekappaleen ulkoreunasta toisen ulkoreunaan, ilman niitä päästä päähän; enintään 1500 mm. {{ui:energyChain.pinPlay}} on rako tapin ympärillä reiässään: reikä pysyy, tappi ohenee tai paksunee, ja suora vaste seuraa, joten ketju pysyy suorana millä tahansa välyksellä. {{ui:energyChain.windows}} leikkaa ikkunat kanavan sivuseiniin kevyempää ketjua varten. Valinnalla {{ui:energyChain.ends}} spiraalin kumpikin pää saa päätekappaleen, U-kiinnikkeen neljällä upotetulla ruuvinreiällä (M3, koossa 15 × 20 M4), ja niiden kaksi liukuluukkua seisoo ketjun vieressä. Jos ne eivät mahdu sinne, ne menevät tulostusalustan vapaisiin kulmiin; kortti kertoo, kun koko ketju ei mahdu alustalle.
 

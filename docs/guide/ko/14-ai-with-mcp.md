@@ -98,7 +98,7 @@ AI는 사용자가 에디터에서 조작하는 것과 동일한 경로와 기�
 | `layerling_move_object` | 개체 목록에서 개체의 순서를 다른 위치로 이동합니다 |
 | `layerling_shape_settings` | 하나 이상의 도형 종류에 대한 설정, 단위 및 제한 범위를 조회합니다. AI가 값을 설정하기 전에 먼저 확인하는 용도입니다 |
 | `layerling_create_shape` | 상자, 원통, 텍스트(곡선 포함), 나사산, 기어, 스케치 바디 등 모든 도형을 생성합니다 |
-| `layerling_import_file` | 가져오기 창과 동일하게 파일을 가져옵니다. 색상이 포함된 OBJ 또는 3MF는 색상별 바디로, 여러 개체가 담긴 3MF는 개체별 바디로 가져옵니다 |
+| `layerling_import_file` | 가져오기 창과 동일하게 파일을 가져옵니다. 색상이 포함된 OBJ 또는 3MF는 색상별 바디로, 여러 개체가 담긴 3MF는 개체별 바디로 가져옵니다. 모든 색상을 합쳐야만 닫히는 바디는 칠해진 바디 하나로 가져옵니다 |
 | `layerling_add_font` | TrueType, OpenType 또는 WOFF 파일에서 텍스트용 사용자 글꼴을 추가합니다. 글꼴은 브라우저에 저장되며 디자인에는 사용된 글자만 포함됩니다 |
 | `layerling_list_fonts` | 기본 제공 글꼴과 사용자 글꼴 목록을 ID 및 이름과 함께 조회합니다 |
 | `layerling_import_mesh` | 삼각형 메시를 디자인으로 가져옵니다 |
@@ -153,6 +153,7 @@ AI는 사용자가 에디터에서 조작하는 것과 동일한 경로와 기�
 | `layerling_create_sbc_board` | 도형 라이브러리의 {{ui:shape.sbcBoard}} 도형처럼 실제 크기의 SBC 보드를 배치합니다. Raspberry Pi, Pico, Arduino, ESP32, BIGTREETECH Pi 등 27종의 보드를 지원하며 나사 구멍과 커넥터, 측면 커넥터 주변 유격, 위치 설정 및 케이스 절단용 구멍 변환을 제공합니다 |
 | `layerling_create_fan` | 도형 라이브러리의 {{ui:shape.fan}} 도형처럼 16종의 블로워 팬과 축류 팬(예: 5015 블로워 또는 30 × 10 축류 팬)을 실제 크기로 배치합니다. 흡입구, 배출구 및 나사 구멍을 길게 빼내어 벽을 관통 절단할 수도 있습니다 |
 | `layerling_create_folding_handle` | 도형 라이브러리의 {{ui:shape.foldingHandle}} 도형처럼 러그와 핀이 일체형으로 출력되는 접이식 운반 손잡이를 면 위나 전용 매립 트레이 안에 배치합니다 |
+| `layerling_create_french_cleat` | 도형 라이브러리의 {{ui:shape.frenchCleat}} 도형처럼 프렌치 클리트를 배치합니다: 벽용 레일, 물건용 레일 또는 둘 다이며, 경사면과 접시머리 나사 구멍이 있습니다 |
 | `layerling_create_energy_chain` | 도형 라이브러리의 {{ui:shape.energyChain}}처럼 케이블 체인을 놓습니다: 링크를 나선형으로 한 번에 출력하며, 10 × 15 또는 15 × 20, 원하면 끝 부품과 문을 포함합니다 |
 | `layerling_reference_image` | {{ui:import.referenceImage}} 기능처럼 사진에서 참조 이미지를 추가하거나, 이동, 회전, 보정(그림의 두 점과 실제 거리 지정), 투명도 조절 및 잠금을 수행합니다. 참조 이미지는 내보내기나 출력에 포함되지 않는 가이드입니다. `trace` 옵션은 이미지의 어둡거나 밝은 영역을 따라 그 위에 서 있는 스케치 바디를 생성합니다 |
 | `layerling_measure_section` | 절단 평면 위에서 윤곽선에 스냅되는 두 점 사이의 거리(벽 두께, 틈, 결합 유격 등)를 측정합니다 |

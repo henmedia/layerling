@@ -121,6 +121,8 @@ Gear, sambungan Hirth dan takal boleh dipasang pada aci motor yang mempunyai bah
 
 {{ui:shape.bearing}} di bawah {{ui:library.section.mechanics}} membina galas gelongsor cetak-di-tempat daripada dua gelang sepusat berasingan yang diletakkan rata di atas plat tanpa sokongan. Ia bermula pada saiz piawai 608 (8 mm {{ui:prop.bearingBore}}, 22 mm {{ui:prop.bearingOuterDiameter}}, 7 mm {{ui:prop.bearingWidth}}) dengan {{ui:prop.bearingPreset}} dan semua ukuran boleh diubah bebas. Rabung V 45° pada gelang dalam masuk ke dalam alur gelang luar ({{ui:prop.bearingRidgeDepth}}) dengan kelegaan jejarian ({{ui:prop.bearingClearance}}, daripada kelegaan pencetak atau 0.4 mm). Kedua-dua gelang kekal sebagai bahagian berasingan dalam badan CAD tepat, eksport STEP dan semakan kelegaan ({{ui:clearance.splitParts}}).
 
+![Sebuah galas daripada dua cincin berasingan yang dicetak dalam satu bahagian, dengan pratetap saiz, lubang, garis pusat luar dan lebar dalam tetapan.](shot:bearing)
+
 ## Spring
 
 {{ui:shape.spring}} mempunyai {{ui:prop.turns}} dan {{ui:prop.wire}}. Bersama ketinggian, kedua-duanya menentukan kelembutan spring. {{ui:prop.springHand}} menetapkan arah lilitan dawai: {{ui:spring.right}} seperti spring mampatan biasa, atau {{ui:spring.left}}.
@@ -346,6 +348,18 @@ Lebih mudah dengan {{ui:prop.tClipSeatHole}} dalam sifat tapak: tetapkan {{ui:pr
 
 {{ui:shape.skadisSnapPeg}} ialah sebatang pasak untuk menggantung barang yang mengunci dengan klik ke dalam slot, jadi ia kekal pada papan apabila anda mengambil sesuatu daripadanya. Cetak berbaring, seperti ia dimasukkan; ia tidak memerlukan sokongan. Tolak ke dalam slot dengan hidungnya ke bawah hingga berbunyi klik: spring nipis di atas menekan pasak ke bawah, dan hidungnya turun di belakang papan. Untuk menanggalkannya, angkat dengan kuat melawan spring dan tarik keluar. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} dan {{ui:prop.skadisTip}} menentukan lengan. Ukur papan anda untuk {{ui:prop.skadisBoard}}, dan kecilkan {{ui:prop.skadisClearance}} jika pasak goyang, besarkan jika sukar ditolak masuk.
 
+![Bentuk Nordic Hook dengan bahagian ditetapkan kepada Snap peg dan tetapannya: panjang lengan, ketebalan lengan dan ketinggian hujung.](shot:skadis-snap-peg)
+
+### Penyangkut French cleat
+
+{{ui:shape.frenchCleat}} di bawah {{ui:library.section.wallSystem}} menggantung barang pada dinding supaya ia boleh diangkat semula: dua bilah dengan satu tepi bercerun setiap satu. Satu diskru pada dinding dengan cerunnya ke atas dan condong ke arah dinding, satu lagi terletak di belakang barang yang digantung dengan cerunnya ke bawah. Beratnya menarik kedua-dua cerun rapat dan merapatkan barang ke dinding.
+
+![French cleat: dua rel yang cerunnya saling mengait, dan kad dengan rel, panjang, ketinggian rel, ketebalan, sudut dan kelonggaran.](shot:french-cleat)
+
+{{ui:frenchCleat.part}} membina kedua-dua bilah bersebelahan, atau satu sahaja: {{ui:frenchCleat.part.wall}} atau {{ui:frenchCleat.part.hanger}}. Kedua-duanya berbaring pada muka besarnya, jadi ia dicetak tanpa sokongan. Pada bilah dinding, muka besar dengan kepala skru menghadap ke bilik; pada bilah yang satu lagi, ia menghadap ke dinding. Untuk mencantumkan bilah itu dengan jasad, terbalikkannya, letakkan muka kecilnya pada belakang jasad dan gabungkan kedua-duanya; untuk itu, tetapkan {{ui:frenchCleat.screws}} kepada 0.
+
+{{ui:frenchCleat.angle}} ialah sudut antara cerun dengan muka besar: sudut yang lebih kecil mencangkuk lebih dalam. Semua bilah yang perlu sepadan memerlukan sudut dan ketebalan yang sama. {{ui:frenchCleat.play}} menjadikan bilah untuk barang sedikit lebih tebal, supaya barang tidak bergesel pada bilah dinding. {{ui:frenchCleat.railHeight}} tidak boleh kurang daripada yang diperlukan oleh cerun, dan hanya seberapa banyak skru yang muat akan diletakkan. Berapa berat yang dapat ditahan oleh bilah bergantung pada bahan, tetapan cetakan, skru dan dinding, jadi cuba dahulu sebelum anda menggantung sesuatu yang berat.
+
 ## Plat VESA
 
 {{ui:shape.vesaPlate}} (pustaka bentuk, di bawah {{ui:library.section.systems}}) ialah plat rata dengan empat lubang mengikut corak pemasangan VESA MIS-D (FDMI) di belakang monitor dan paparan: 75 × 75 mm atau 100 × 100 mm, diukur dari pusat ke pusat, untuk skru M4. Plat baharu bermula dengan corak 75 mm; {{ui:vesaPlate.pattern}} dalam tetapan menukarnya kepada 100, dan plat membesar atau mengecil mengikut perbezaannya supaya jidar di sekeliling lubang kekal. Plat terletak rata seperti mana ia dicetak.
@@ -391,6 +405,8 @@ Di bawah {{ui:foldingHandle.mount}}, {{ui:foldingHandle.mount.external}} meletak
 ## Rantai kabel
 
 {{ui:shape.energyChain}} di bawah {{ui:library.section.systems}} ialah rantai kabel yang dicetak sekeping, terbaring di sisinya dalam pilin; mata rantainya berputar pada pin sejak lapisan pertama. Paruh pada plat dalam bawah setiap mata rantai berehat pada lantai mata rantai seterusnya: ia memastikan rantai lurus, sedikit melepasi lurus supaya tidak pernah melendut ke arah lain, dan hanya membenarkannya bengkok ke satu arah, hingga jejari terkecil (R18 pada 10 × 15, R27 pada 15 × 20). 15 × 20 ialah 10 × 15 yang diskalakan: semua yang dilihat dari sisi 1.5 kali, semua pada lebar 20/15 kali.
+
+![Rantai tenaga yang terbaring berpusar dengan dua bahagian hujungnya, dan kadnya dengan saiz, panjang dan kelonggaran pin.](shot:energy-chain)
 
 Pada kadnya anda memilih {{ui:energyChain.size}} dan {{ui:energyChain.length}}: peluncur menambah atau membuang satu mata rantai pada satu masa, dan medan menerima panjang dalam unit yang dipilih, daripada mata rantai penuh. Di bawahnya kad menyatakan berapa mata rantai dan berapa panjang rantai itu, dengan {{ui:energyChain.ends}} dari tepi luar satu kepingan hujung ke yang lain, tanpanya dari hujung ke hujung; paling banyak 1500 mm. {{ui:energyChain.pinPlay}} ialah ruang di sekeliling setiap pin dalam lubangnya: lubang kekal, pin menjadi lebih nipis atau tebal, dan penahan lurus mengikutinya, jadi rantai kekal lurus pada setiap kelegaan. {{ui:energyChain.windows}} memotong tingkap di dinding sisi saluran untuk rantai yang lebih ringan. Dengan {{ui:energyChain.ends}} setiap hujung pilin mendapat kepingan hujung, pendakap U dengan empat lubang skru benam (M3, M4 pada 15 × 20), dan dua pintu gelongsornya berdiri di sebelah rantai. Jika tidak muat di situ, ia pergi ke sudut kosong plat binaan; kad memberitahu apabila seluruh rantai tidak muat pada plat.
 

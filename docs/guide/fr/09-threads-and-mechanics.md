@@ -121,6 +121,8 @@ L'engrenage, le joint Hirth et la poulie s'adaptent à un arbre moteur à mépla
 
 {{ui:shape.bearing}} dans {{ui:library.section.mechanics}} crée un palier imprimé en place composé de deux bagues concentriques séparées, posées à plat sur le plateau sans supports. Il démarre au format standard 608 (8 mm {{ui:prop.bearingBore}}, 22 mm {{ui:prop.bearingOuterDiameter}}, 7 mm {{ui:prop.bearingWidth}}), propose {{ui:prop.bearingPreset}} et laisse chaque cote librement modifiable. Une nervure en V à 45° sur la bague intérieure s'engage dans une gorge de la bague extérieure ({{ui:prop.bearingRidgeDepth}}) avec un jeu radial ({{ui:prop.bearingClearance}}, issu du jeu de l'imprimante ou 0,4 mm). Les deux bagues restent deux solides distincts dans le corps CAD exact, l'export STEP et le contrôle de jeu ({{ui:clearance.splitParts}}).
 
+![Un roulement de deux bagues séparées imprimées d'une pièce, avec dans les réglages le format prédéfini, l'alésage, le diamètre extérieur et la largeur.](shot:bearing)
+
 ## Ressorts
 
 Le {{ui:shape.spring}} a {{ui:prop.turns}} et un {{ui:prop.wire}}. En fonction de la hauteur, ils déterminent la douceur du ressort. {{ui:prop.springHand}} définit le sens dans lequel passe le fil : {{ui:spring.right}} comme un ressort de compression habituel, ou {{ui:spring.left}}.
@@ -346,6 +348,18 @@ C'est plus simple avec {{ui:prop.tClipSeatHole}} dans les propriétés du siège
 
 Le {{ui:shape.skadisSnapPeg}} est un crochet simple qui s'enclenche dans une fente : il reste dans le panneau quand vous en décrochez quelque chose. Imprimez-le à plat, comme il est inséré ; il n'a pas besoin de supports. Enfoncez-le dans la fente, l'ergot vers le bas, jusqu'au clic : le fin ressort du haut pousse le crochet vers le bas et l'ergot descend derrière le panneau. Pour le retirer, soulevez-le fermement contre le ressort et tirez. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} et {{ui:prop.skadisTip}} règlent le bras. Mesurez votre panneau pour {{ui:prop.skadisBoard}}, et réduisez {{ui:prop.skadisClearance}} si le crochet a du jeu, augmentez-le s'il entre difficilement.
 
+![La forme Nordic Hook avec la pièce réglée sur Snap peg, et ses réglages : longueur du bras, épaisseur du bras et hauteur de la pointe.](shot:skadis-snap-peg)
+
+### French cleat
+
+Le {{ui:shape.frenchCleat}}, sous {{ui:library.section.wallSystem}}, accroche des objets au mur de façon à pouvoir les décrocher : deux tasseaux avec chacun un bord en biseau. L'un se visse au mur, le biseau vers le haut et incliné vers le mur ; l'autre se place au dos de ce qui y est accroché, le biseau vers le bas. Le poids serre les biseaux l'un contre l'autre et plaque l'objet contre le mur.
+
+![Une équerre à tasseaux (French cleat) : deux rails dont les pentes s'accrochent l'une à l'autre, et la carte avec rails, longueur, hauteur de rail, épaisseur, angle et jeu.](shot:french-cleat)
+
+{{ui:frenchCleat.part}} crée les deux tasseaux côte à côte, ou un seul : {{ui:frenchCleat.part.wall}} ou {{ui:frenchCleat.part.hanger}}. Les deux reposent sur leur grande face et s'impriment donc sans supports. Sur le tasseau mural, la grande face avec les têtes de vis est tournée vers la pièce ; sur l'autre, elle est tournée vers le mur. Pour unir ce dernier à un corps, retournez-le, posez sa petite face contre le dos du corps et groupez les deux ; réglez pour cela {{ui:frenchCleat.screws}} sur 0.
+
+{{ui:frenchCleat.angle}} est l'angle entre le biseau et la grande face : plus il est petit, plus l'accroche est profonde. Tous les tasseaux qui doivent aller ensemble ont besoin du même angle et de la même épaisseur. {{ui:frenchCleat.play}} rend le tasseau de l'objet un peu plus épais, pour que l'objet ne frotte pas contre le tasseau mural. {{ui:frenchCleat.railHeight}} ne descend pas en dessous de ce qu'il faut pour le biseau, et seules les vis qui ont la place sont posées. Le poids que les tasseaux supportent dépend du matériau, des réglages d'impression, des vis et du mur : faites un essai avant d'accrocher quelque chose de lourd.
+
 ## Plaque VESA
 
 La {{ui:shape.vesaPlate}} (bibliothèque de formes, sous {{ui:library.section.systems}}) est une plaque plate avec les quatre trous de la fixation VESA MIS-D (FDMI) que portent les moniteurs et écrans à l'arrière : 75 × 75 mm ou 100 × 100 mm d'axe en axe, pour des vis M4. Une nouvelle plaque commence avec l'entraxe de 75 mm ; {{ui:vesaPlate.pattern}} dans les réglages passe à 100 et la plaque s'agrandit ou rétrécit de la différence, de sorte que la marge autour des trous reste. La plaque est à plat, comme elle s'imprime.
@@ -390,6 +404,8 @@ Sous {{ui:foldingHandle.mount}}, {{ui:foldingHandle.mount.external}} pose les ch
 ## Chaîne porte-câbles
 
 La {{ui:shape.energyChain}} de {{ui:library.section.systems}} est une chaîne porte-câbles imprimée d'une seule pièce, couchée sur le côté en spirale ; ses maillons tournent sur leurs axes dès la première couche. Un bec sur la flasque intérieure inférieure de chaque maillon repose sur le fond du suivant : il tient la chaîne droite, un peu au-delà du droit pour qu'elle ne fléchisse jamais dans l'autre sens, et ne la laisse plier que dans un sens, jusqu'à son plus petit rayon (R18 en 10 × 15, R27 en 15 × 20). La 15 × 20 est la 10 × 15 mise à l'échelle : tout ce qui se voit de côté 1,5 fois, tout ce qui est en largeur 20/15 fois.
+
+![Une chaîne porte-câbles couchée en spirale avec ses deux embouts, et sa carte avec la taille, la longueur et le jeu des axes.](shot:energy-chain)
 
 Sur sa carte, vous choisissez {{ui:energyChain.size}} et {{ui:energyChain.length}} : le curseur ajoute ou retire un maillon à la fois, et le champ prend une longueur dans l'unité choisie, faite de maillons entiers. En dessous, la carte indique combien de maillons cela fait et la longueur de la chaîne, avec {{ui:energyChain.ends}} d'un bord extérieur d'embout à l'autre, sans eux d'un bout à l'autre ; 1500 mm au plus. {{ui:energyChain.pinPlay}} est l'espace autour de chaque axe dans son trou : le trou reste, l'axe s'amincit ou s'épaissit, et la butée droite suit, pour que la chaîne reste droite à chaque jeu. {{ui:energyChain.windows}} découpe des fenêtres dans les parois latérales du canal pour une chaîne plus légère. Avec {{ui:energyChain.ends}}, chaque bout de la spirale reçoit un embout, un support en U avec quatre trous fraisés (M3, M4 en 15 × 20), et leurs deux portes coulissantes se tiennent à côté de la chaîne. Quand elles n'y tiennent pas, elles vont dans des coins libres du plateau ; la carte prévient quand la chaîne entière ne tient pas sur le plateau.
 

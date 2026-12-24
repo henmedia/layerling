@@ -121,6 +121,8 @@ Koło zębate, sprzęgło Hirtha i koło pasowe pasują na wałek silnika ze śc
 
 {{ui:shape.bearing}} w sekcji {{ui:library.section.mechanics}} tworzy łożysko ślizgowe do druku w jednym kawałku z dwóch oddzielnych koncentrycznych pierścieni leżących płasko na stole bez podpór. Domyślnie ma rozmiar 608 (8 mm {{ui:prop.bearingBore}}, 22 mm {{ui:prop.bearingOuterDiameter}}, 7 mm {{ui:prop.bearingWidth}}), oferuje {{ui:prop.bearingPreset}} i pozwala dowolnie zmieniać wszystkie wymiary. Występ V 45° na pierścieniu wewnętrznym wchodzi w rowek zewnętrznego ({{ui:prop.bearingRidgeDepth}}) z luzem promieniowym ({{ui:prop.bearingClearance}}, z luzu drukarki lub 0,4 mm). Oba pierścienie pozostają osobnymi bryłami w dokładnym modelu CAD, w eksporcie STEP i w kontroli luzu ({{ui:clearance.splitParts}}).
 
+![Łożysko z dwóch oddzielnych pierścieni drukowanych w jednym kawałku, w ustawieniach wybór rozmiaru, otwór, średnica zewnętrzna i szerokość.](shot:bearing)
+
 ## Sprężyny
 
 {{ui:shape.spring}} ma {{ui:prop.turns}} i {{ui:prop.wire}}. Razem z wysokością decydują, jak miękka jest sprężyna. {{ui:prop.springHand}} ustawia, w którą stronę biegnie drut: {{ui:spring.right}}, jak zwykła sprężyna naciskowa, albo {{ui:spring.left}}.
@@ -346,6 +348,18 @@ Prościej z {{ui:prop.tClipSeatHole}} we właściwościach gniazda: ustaw {{ui:p
 
 {{ui:shape.skadisSnapPeg}} to pojedynczy kołek do wieszania rzeczy, który zatrzaskuje się w szczelinie. Dzięki temu zostaje w tablicy, gdy coś z niego zdejmujesz. Drukuj go na leżąco, tak jak jest wstawiany; nie potrzebuje podpór. Wciśnij go w szczelinę noskiem w dół, aż kliknie: cienka sprężyna u góry dociska kołek w dół, a nosek opada za tablicę. Aby go zdjąć, mocno go unieś, pokonując sprężynę, i wyciągnij. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} i {{ui:prop.skadisTip}} określają ramię. Zmierz tablicę dla pola {{ui:prop.skadisBoard}}, a {{ui:prop.skadisClearance}} zmniejsz, gdy kołek się chwieje, lub zwiększ, gdy trudno go wcisnąć.
 
+![Kształt Nordic Hook z częścią ustawioną na Snap peg i jego ustawienia: długość ramienia, grubość ramienia i wysokość końcówki.](shot:skadis-snap-peg)
+
+### French cleat
+
+{{ui:shape.frenchCleat}} w {{ui:library.section.wallSystem}} wiesza rzeczy na ścianie tak, że można je znowu zdjąć: to dwie listwy, każda z jedną skośną krawędzią. Jedną przykręca się do ściany skosem do góry, pochylonym ku ścianie, druga jest skosem w dół z tyłu tego, co tam wisi. Ciężar dociska skosy do siebie, a przedmiot do ściany.
+
+![Francuski zawieszacz (French cleat): dwie szyny, których skosy zaczepiają się o siebie, i karta z szynami, długością, wysokością szyny, grubością, kątem i luzem.](shot:french-cleat)
+
+{{ui:frenchCleat.part}} tworzy obie listwy obok siebie albo tylko jedną: {{ui:frenchCleat.part.wall}} lub {{ui:frenchCleat.part.hanger}}. Obie leżą na swojej dużej powierzchni, więc drukują się bez podpór. W listwie ściennej duża powierzchnia z łbami śrub jest zwrócona do pokoju, w drugiej do ściany. Aby połączyć tę drugą z bryłą, odwróć ją, przyłóż małą powierzchnią do tyłu bryły i zgrupuj obie; ustaw do tego {{ui:frenchCleat.screws}} na 0.
+
+{{ui:frenchCleat.angle}} to kąt między skosem a dużą powierzchnią: przy mniejszym listwy zaczepiają się głębiej. Wszystkie listwy, które mają do siebie pasować, potrzebują tego samego kąta i tej samej grubości. {{ui:frenchCleat.play}} sprawia, że listwa do przedmiotu jest trochę grubsza, żeby przedmiot nie ocierał się o listwę ścienną. {{ui:frenchCleat.railHeight}} nie może być mniejsza, niż wymaga skos, a śrub jest tylko tyle, ile się zmieści. To, ile listwy utrzymają, zależy od materiału, ustawień druku, śrub i ściany, więc wypróbuj je, zanim powiesisz coś ciężkiego.
+
 ## Płytka VESA
 
 {{ui:shape.vesaPlate}} (biblioteka kształtów, w {{ui:library.section.systems}}) to płaska płytka z czterema otworami w układzie montażowym VESA MIS-D (FDMI), który mają z tyłu monitory i wyświetlacze: 75 × 75 mm lub 100 × 100 mm, mierzone od środka do środka, pod śruby M4. Nowa płytka zaczyna od układu 75 mm; {{ui:vesaPlate.pattern}} w ustawieniach przełącza na 100, a płytka rośnie lub kurczy się o tę różnicę, aby margines wokół otworów pozostał taki sam. Płytka leży płasko, tak jak jest drukowana.
@@ -391,6 +405,8 @@ W {{ui:foldingHandle.mount}} opcja {{ui:foldingHandle.mount.external}} stawia uc
 ## Prowadnik kabli
 
 {{ui:shape.energyChain}} w {{ui:library.section.systems}} to prowadnik kabli drukowany w jednym kawałku, leżący na boku w spirali; jego ogniwa obracają się na sworzniach od pierwszej warstwy. Dziób na dolnej płytce wewnętrznej każdego ogniwa opiera się o dno następnego: trzyma prowadnik prosto, trochę poza prostą, żeby nigdy nie opadał w drugą stronę, i pozwala zginać go tylko w jedną stronę, do najmniejszego promienia (R18 w 10 × 15, R27 w 15 × 20). 15 × 20 to przeskalowany 10 × 15: wszystko widziane z boku 1,5 raza, wszystko w szerokości 20/15 raza.
+
+![Łańcuch prowadzący kable leżący spiralnie z dwoma końcówkami i jego karta z rozmiarem, długością i luzem sworzni.](shot:energy-chain)
 
 Na jego karcie wybierasz {{ui:energyChain.size}} i {{ui:energyChain.length}}: suwak dodaje lub zabiera po jednym ogniwie, a pole przyjmuje długość w wybranej jednostce, z całych ogniw. Pod spodem karta podaje, ile to ogniw i jak długi jest prowadnik, z {{ui:energyChain.ends}} od zewnętrznej krawędzi jednej końcówki do drugiej, bez nich od końca do końca; najwyżej 1500 mm. {{ui:energyChain.pinPlay}} to szczelina wokół sworznia w otworze: otwór zostaje, sworzeń cienieje lub grubieje, a prosty ogranicznik się dopasowuje, więc prowadnik zostaje prosty przy każdym luzie. {{ui:energyChain.windows}} wycina okna w ściankach bocznych kanału dla lżejszego prowadnika. Z {{ui:energyChain.ends}} każdy koniec spirali dostaje końcówkę, uchwyt U z czterema otworami pod łby stożkowe (M3, w 15 × 20 M4), a ich dwoje przesuwnych drzwiczek stoi obok prowadnika. Gdy się tam nie mieszczą, trafiają do wolnych narożników stołu; karta mówi, gdy cały prowadnik nie mieści się na stole.
 

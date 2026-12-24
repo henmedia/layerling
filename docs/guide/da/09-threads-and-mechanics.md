@@ -121,6 +121,8 @@ Tandhjul, Hirth-kobling og remskive passer på en motoraksel med flade: under {{
 
 {{ui:shape.bearing}} under {{ui:library.section.mechanics}} bygger et print-in-place glideleje af to adskilte koncentriske ringe, der ligger fladt på byggepladen uden støtte. Det starter i standardstørrelsen 608 (8 mm {{ui:prop.bearingBore}}, 22 mm {{ui:prop.bearingOuterDiameter}}, 7 mm {{ui:prop.bearingWidth}}) med {{ui:prop.bearingPreset}} og frit redigerbare mål. En 45° V-vulst på inderringen griber ind i en rille i yderringen ({{ui:prop.bearingRidgeDepth}}) med det valgte radiale spillerum ({{ui:prop.bearingClearance}}, fra printerens spillerum eller 0,4 mm). Begge ringe forbliver adskilte dele i den eksakte CAD-krop, i STEP-eksport og i afstandstesten ({{ui:clearance.splitParts}}).
 
+![Et leje af to adskilte ringe, der printes i ét stykke, med størrelsesforvalg, boring, udvendig diameter og bredde i indstillingerne.](shot:bearing)
+
 ## Fjedre
 
 {{ui:shape.spring}} har {{ui:prop.turns}} og en {{ui:prop.wire}}. Sammen med højden bestemmer de hvor blød fjederen er. {{ui:prop.springHand}} sætter hvilken vej wiren løber: {{ui:spring.right}} som en almindelig trykfjeder, eller {{ui:spring.left}}.
@@ -346,6 +348,18 @@ Det er nemmere med {{ui:prop.tClipSeatHole}} i sædets egenskaber: sæt {{ui:pro
 
 {{ui:shape.skadisSnapPeg}} er en enkelt pind til at hænge ting på, som klikker fast i en slids. Så bliver den siddende i pladen, når du tager noget af den. Print den liggende, som den sættes ind; den behøver ingen support. Tryk den ind i slidsen med næsen nedad, til den klikker: den tynde fjeder øverst presser pinden nedad, og næsen falder ned bag pladen. Tag den af ved at løfte den fast mod fjederen og trække den ud. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} og {{ui:prop.skadisTip}} bestemmer armen. Mål din plade til {{ui:prop.skadisBoard}}, og gør {{ui:prop.skadisClearance}} mindre hvis pinden vakler, større hvis den er svær at trykke ind.
 
+![Formen Nordic Hook med delen sat til Snap peg og dens indstillinger: armlængde, armtykkelse og spidshøjde.](shot:skadis-snap-peg)
+
+### French cleat
+
+{{ui:shape.frenchCleat}} under {{ui:library.section.wallSystem}} hænger ting på væggen, så de kan løftes af igen: to lister med hver sin skrå kant. Den ene skrues på væggen med den skrå kant opad og hældende ind mod væggen, den anden sidder med den skrå kant nedad på bagsiden af det, der hænger der. Vægten trækker de skrå kanter sammen og genstanden ind mod væggen.
+
+![En fransk liste (French cleat): to skinner, hvis skråninger hager sig i hinanden, og kortet med skinner, længde, skinnehøjde, tykkelse, vinkel og spillerum.](shot:french-cleat)
+
+{{ui:frenchCleat.part}} laver begge lister ved siden af hinanden eller kun en: {{ui:frenchCleat.part.wall}} eller {{ui:frenchCleat.part.hanger}}. Begge ligger på deres store flade og kan derfor printes uden støtte. På væglisten vender den store flade med skruehovederne ud i rummet, på den anden vender den mod væggen. Vil du forbinde den anden med et legeme, så vend den om, sæt den lille flade på legemets bagside, og gruppér de to; sæt {{ui:frenchCleat.screws}} til 0 til det.
+
+{{ui:frenchCleat.angle}} er vinklen mellem den skrå kant og den store flade: en mindre griber dybere ind. Alle lister, der skal passe sammen, skal have samme vinkel og samme tykkelse. {{ui:frenchCleat.play}} gør listen til genstanden lidt tykkere, så genstanden ikke skraber mod væglisten. {{ui:frenchCleat.railHeight}} kan ikke komme under det, den skrå kant kræver, og der sættes kun så mange skruer i, som der er plads til. Hvor meget vægt listerne kan bære, afhænger af materiale, printindstillinger, skruer og væg, så prøv det af, før du hænger noget tungt op.
+
 ## VESA-plade
 
 {{ui:shape.vesaPlate}} (formbiblioteket, under {{ui:library.section.systems}}) er en flad plade med de fire huller i VESA MIS-D (FDMI)-hulmønsteret, som skærme har på bagsiden: 75 × 75 mm eller 100 × 100 mm, målt fra midte til midte, til M4-skruer. En ny plade starter med 75 mm-mønsteret; {{ui:vesaPlate.pattern}} i indstillingerne skifter til 100, og pladen vokser eller krymper med forskellen, så kanten omkring hullerne bevares. Pladen ligger fladt, ligesom den printes.
@@ -391,6 +405,8 @@ Under {{ui:foldingHandle.mount}} sætter {{ui:foldingHandle.mount.external}} bes
 ## Kabelkæde
 
 {{ui:shape.energyChain}} under {{ui:library.section.systems}} er en kabelkæde printet i ét stykke, liggende på siden i en spiral; leddene drejer på deres tappe fra første lag. Et næb på hvert leds nederste inderplade hviler på bunden af det næste: det holder kæden lige, lidt forbi lige så den aldrig hænger den anden vej, og lader den kun bøje én vej, ned til mindste radius (R18 på 10 × 15, R27 på 15 × 20). 15 × 20 er 10 × 15 skaleret: alt set fra siden 1,5 gange, alt i bredden 20/15 gange.
+
+![En kabelkæde liggende i en spiral med sine to endestykker og dens kort med størrelse, længde og tapspil.](shot:energy-chain)
 
 På kortet vælger du {{ui:energyChain.size}} og {{ui:energyChain.length}}: skyderen lægger ét led til eller tager ét væk ad gangen, og feltet tager en længde i den valgte enhed, af hele led. Nedenunder står, hvor mange led det er, og hvor lang kæden er, med {{ui:energyChain.ends}} fra det ene endestykkes yderkant til det andets, uden dem fra ende til ende; højst 1500 mm. {{ui:energyChain.pinPlay}} er spillet rundt om hver tap i sit hul: hullet bliver, tappen bliver tyndere eller tykkere, og det lige stop følger med, så kæden er lige ved ethvert spil. {{ui:energyChain.windows}} skærer vinduer i kanalens sidevægge for en lettere kæde. Med {{ui:energyChain.ends}} får hver ende af spiralen et endestykke, et U-beslag med fire undersænkede skruehuller (M3, M4 på 15 × 20), og deres to skydelåger står ved siden af kæden. Er der ikke plads der, kommer de i ledige hjørner af byggepladen; kortet siger til, når hele kæden ikke kan være på pladen.
 

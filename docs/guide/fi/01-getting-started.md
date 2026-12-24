@@ -34,7 +34,7 @@ Vie osoitin painikkeen päälle nähdäksesi sen nimen. Jos et ole varma, mitä 
 
 ### Liitä
 
-{{ui:editor.tool.paste}} ([[Ctrl]]+[[V]]) lisää suunnitelmaan sen, minkä kopioit toiminnolla {{ui:editor.tool.copy}}. {{ui:common.duplicate}} kopioi ja liittää yhdessä vaiheessa. Liittäminen asettaa jokaisen osan hieman sivuun sen aiemmasta paikasta. Toisesta ohjelmasta tuodut osat voivat päätyä kauas tulostusalustasta, ja niitä varten asetuksissa kohdassa {{ui:workspace.controls}} on valinta {{ui:workspace.pasteCentered}}: tällöin liittäminen tuo osat yhdessä työtason keskelle ja pudottaa ne sille. Jos haluat liittää tiettyyn kohtaan, napsauta sitä hiiren oikealla painikkeella ja valitse {{ui:contextMenu.pasteHere}}, tai osoita kohtaa ja paina [[Ctrl]]+[[Shift]]+[[V]]. Osat asettuvat silloin yhdessä keskipisteellään kyseiseen kohtaan ja seisovat työtasolla.
+{{ui:editor.tool.paste}} ([[Ctrl]]+[[V]]) lisää suunnitelmaan sen, minkä kopioit toiminnolla {{ui:editor.tool.copy}}. {{ui:common.duplicate}} kopioi ja liittää yhdessä vaiheessa. Liittäminen asettaa jokaisen osan hieman sivuun sen aiemmasta paikasta. Toisesta ohjelmasta tuodut osat voivat päätyä kauas tulostusalustasta, ja niitä varten asetuksissa kohdassa {{ui:workspace.controls}} on valinta {{ui:workspace.pasteCentered}}: tällöin liittäminen tuo osat yhdessä työtason keskelle ja pudottaa ne sille. Jos haluat liittää tiettyyn kohtaan, napsauta sitä hiiren oikealla painikkeella ja valitse {{ui:contextMenu.pasteHere}}, tai osoita kohtaa ja paina [[Ctrl]]+[[Shift]]+[[V]]. Osat asettuvat silloin yhdessä keskipisteellään kyseiseen kohtaan ja seisovat työtasolla. Kun {{ui:inspector.snapGrid}} on käytössä, molemmat noudattavat sen askelia: ruudukolla olevan osan kopio on myös ruudukolla.
 
 ### Poista
 

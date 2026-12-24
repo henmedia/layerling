@@ -121,6 +121,8 @@ Tannhjul, Hirth-kobling og reimskive passer på en motoraksel med flate: under {
 
 {{ui:shape.bearing}} under {{ui:library.section.mechanics}} lager et glidelager som skrives ut i ett stykke av to adskilte konsentriske ringer, liggende flatt på byggeplaten uten støtter. Det starter i standardstørrelse 608 (8 mm {{ui:prop.bearingBore}}, 22 mm {{ui:prop.bearingOuterDiameter}}, 7 mm {{ui:prop.bearingWidth}}), har {{ui:prop.bearingPreset}} og lar alle mål endres fritt. En 45° V-vulst på innerringen griper inn i et spor i ytterringen ({{ui:prop.bearingRidgeDepth}}) med radiell klaring ({{ui:prop.bearingClearance}}, fra skriverens klaring eller 0,4 mm). Begge ringene forblir adskilte deler i den eksakte CAD-kroppen, i STEP-eksport og i klaringskontrollen ({{ui:clearance.splitParts}}).
 
+![Et lager av to adskilte ringer som skrives ut i ett stykke, med størrelsesvalg, boring, ytre diameter og bredde i innstillingene.](shot:bearing)
+
 ## Fjærer
 
 Formen {{ui:shape.spring}} har {{ui:prop.turns}} og en {{ui:prop.wire}}. Sammen med høyden bestemmer de hvor myk fjæren er. {{ui:prop.springHand}} angir hvilken vei tråden løper: {{ui:spring.right}} som en vanlig trykkfjær, eller {{ui:spring.left}}.
@@ -346,6 +348,18 @@ Det er enklere med {{ui:prop.tClipSeatHole}} i setets egenskaper: sett {{ui:prop
 
 {{ui:shape.skadisSnapPeg}} er en enkelt pinne til å henge ting på, som klikker fast i en spalte. Da blir den sittende i platen når du tar noe av den. Skriv den ut liggende, slik den settes inn; den trenger ingen støtte. Trykk den inn i spalten med nesen ned til den klikker: den tynne fjæren øverst presser pinnen ned, og nesen faller ned bak platen. Ta den av ved å løfte den bestemt mot fjæren og trekke den ut. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} og {{ui:prop.skadisTip}} bestemmer armen. Mål platen din for {{ui:prop.skadisBoard}}, og gjør {{ui:prop.skadisClearance}} mindre hvis pinnen vakler, større hvis den er tung å trykke inn.
 
+![Formen Nordic Hook med delen satt til Snap peg og innstillingene: armlengde, armtykkelse og spisshøyde.](shot:skadis-snap-peg)
+
+### French cleat
+
+{{ui:shape.frenchCleat}} under {{ui:library.section.wallSystem}} henger ting på veggen slik at de kan løftes av igjen: to lister med hver sin skrå kant. Den ene skrus fast på veggen med den skrå kanten opp og hellende inn mot veggen, den andre sitter med den skrå kanten ned på baksiden av det som henger der. Vekten trekker de skrå kantene sammen og gjenstanden inn mot veggen.
+
+![En fransk list (French cleat): to skinner hvis skråninger hekter seg i hverandre, og kortet med skinner, lengde, skinnehøyde, tykkelse, vinkel og klaring.](shot:french-cleat)
+
+{{ui:frenchCleat.part}} lager begge listene side om side, eller bare én: {{ui:frenchCleat.part.wall}} eller {{ui:frenchCleat.part.hanger}}. Begge ligger på den store flaten sin og skrives derfor ut uten støtte. På vegglisten vender den store flaten med skruehodene ut i rommet, på den andre vender den mot veggen. Vil du føye den andre sammen med et legeme, snur du den, setter den lille flaten på baksiden av legemet og grupperer de to; sett da {{ui:frenchCleat.screws}} til 0.
+
+{{ui:frenchCleat.angle}} er vinkelen mellom den skrå kanten og den store flaten: en mindre griper dypere inn. Alle lister som skal passe sammen, må ha samme vinkel og samme tykkelse. {{ui:frenchCleat.play}} gjør listen til gjenstanden litt tykkere, slik at gjenstanden ikke skraper mot vegglisten. {{ui:frenchCleat.railHeight}} kan ikke bli lavere enn det den skrå kanten trenger, og det settes bare inn så mange skruer som det er plass til. Hvor mye vekt listene tåler, avhenger av materiale, utskriftsinnstillinger, skruer og vegg, så prøv det ut før du henger opp noe tungt.
+
 ## VESA-plate
 
 {{ui:shape.vesaPlate}} (formbiblioteket, under {{ui:library.section.systems}}) er en flat plate med de fire hullene i VESA MIS-D (FDMI)-festemønsteret som skjermer har på baksiden: 75 × 75 mm eller 100 × 100 mm, målt fra senter til senter, for M4-skruer. En ny plate starter med 75 mm-mønsteret; {{ui:vesaPlate.pattern}} i innstillingene bytter til 100, og platen vokser eller krymper med forskjellen slik at kanten rundt hullene beholdes. Platen ligger flatt, slik den skrives ut.
@@ -391,6 +405,8 @@ Under {{ui:foldingHandle.mount}} setter {{ui:foldingHandle.mount.external}} fest
 ## Kabelkjede
 
 {{ui:shape.energyChain}} under {{ui:library.section.systems}} er en kabelkjede skrevet ut i ett stykke, liggende på siden i en spiral; leddene dreier på tappene sine fra første lag. Et nebb på hvert ledds nederste innerplate hviler på bunnen av det neste: det holder kjeden rett, litt forbi rett så den aldri henger den andre veien, og lar den bare bøye én vei, ned til minste radius (R18 på 10 × 15, R27 på 15 × 20). 15 × 20 er 10 × 15 skalert: alt sett fra siden 1,5 ganger, alt i bredden 20/15 ganger.
+
+![En kjede for kabler liggende i en spiral med sine to endestykker, og kortet med størrelse, lengde og tappspill.](shot:energy-chain)
 
 På kortet velger du {{ui:energyChain.size}} og {{ui:energyChain.length}}: glidebryteren legger til eller tar bort ett ledd om gangen, og feltet tar en lengde i den valgte enheten, av hele ledd. Under står det hvor mange ledd det blir og hvor lang kjeden er, med {{ui:energyChain.ends}} fra det ene endestykkets ytterkant til det andres, uten dem fra ende til ende; høyst 1500 mm. {{ui:energyChain.pinPlay}} er klaringen rundt hver tapp i hullet: hullet blir, tappen blir tynnere eller tykkere, og det rette stoppet følger med, så kjeden er rett ved enhver klaring. {{ui:energyChain.windows}} skjærer vinduer i kanalens sidevegger for en lettere kjede. Med {{ui:energyChain.ends}} får hver ende av spiralen et endestykke, en U-brakett med fire forsenkede skruehull (M3, M4 på 15 × 20), og de to skyvelukene deres står ved siden av kjeden. Er det ikke plass der, havner de i ledige hjørner av byggeplaten; kortet sier fra når hele kjeden ikke får plass på platen.
 

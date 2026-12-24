@@ -121,6 +121,8 @@ A fogaskerék, a Hirth-fogazás és a szíjtárcsa lapolt motortengelyre is ille
 
 A {{ui:library.section.mechanics}} részben található {{ui:shape.bearing}} egyetlen darabban, támaszok nélkül nyomtatható siklócsapágyat készít két különálló, koncentrikus gyűrűből, amelyek laposan fekszenek a tárgyasztalon. Alapértelmezése a 608-as méret (8 mm {{ui:prop.bearingBore}}, 22 mm {{ui:prop.bearingOuterDiameter}}, 7 mm {{ui:prop.bearingWidth}}), elérhető {{ui:prop.bearingPreset}} és minden méret szabadon állítható. A belső gyűrű 45°-os V-pereme a külső gyűrű hornyába illeszkedik ({{ui:prop.bearingRidgeDepth}}) a megadott radiális hézaggal ({{ui:prop.bearingClearance}}, a nyomtató hézagából vagy 0,4 mm). A két gyűrű külön test marad a pontos CAD-modellben, a STEP-exportban és a hézagellenőrzésben ({{ui:clearance.splitParts}}).
 
+![Két különálló gyűrűből álló, egy darabban nyomtatott csapágy, a beállításokban a méretválasztó, furat, külső átmérő és szélesség.](shot:bearing)
+
 ## Rugók
 
 A {{ui:shape.spring}} alakzatnak {{ui:prop.turns}} és {{ui:prop.wire}} értéke van. A magassággal együtt ezek döntik el, milyen puha a rugó. A {{ui:prop.springHand}} adja meg, merre fut a huzal: {{ui:spring.right}}, mint egy szokásos nyomórugó, vagy {{ui:spring.left}}.
@@ -346,6 +348,18 @@ Egyszerűbb az ülék tulajdonságaiban a(z) {{ui:prop.tClipSeatHole}} kapcsoló
 
 A {{ui:shape.skadisSnapPeg}} egyetlen akasztó, amely bepattan egy résbe, így a táblában marad, amikor leveszel róla valamit. Fektetve nyomtasd, ahogy bekerül a tervbe; nem kell hozzá támasz. Az orrával lefelé nyomd a résbe, amíg kattan: a felső vékony rugó lefelé nyomja az akasztót, és az orr a tábla mögé csúszik. Levételhez emeld meg erősen a rugó ellenében, és húzd ki. A kart a következők adják meg: {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} és {{ui:prop.skadisTip}}. Mérd meg a tábládat ehhez: {{ui:prop.skadisBoard}}. Ha az akasztó lötyög, legyen kisebb a {{ui:prop.skadisClearance}}, ha nehezen megy be, nagyobb.
 
+![A Nordic Hook forma Snap peg alkatrésszel és a beállításai: karhossz, karvastagság és csúcsmagasság.](shot:skadis-snap-peg)
+
+### French cleat
+
+A {{ui:library.section.wallSystem}} alatti {{ui:shape.frenchCleat}} úgy akaszt dolgokat a falra, hogy újra le tudd emelni őket: két léc, mindkettőn egy ferde éllel. Az egyiket ferde élével felfelé, a fal felé dőlve csavarozod fel, a másik ferde élével lefelé annak a hátoldalán ül, ami ott lóg. A súly összehúzza a ferde éleket, a tárgyat pedig a falhoz húzza.
+
+![Francia lécfogadó (French cleat): két sín, amelyek lejtői egymásba kapaszkodnak, és a kártya sínekkel, hosszal, sínmagassággal, vastagsággal, szöggel és játékkal.](shot:french-cleat)
+
+A {{ui:frenchCleat.part}} alatt elkészítheted mindkét lécet egymás mellett, vagy csak az egyiket: {{ui:frenchCleat.part.wall}} vagy {{ui:frenchCleat.part.hanger}}. Mindkettő a nagy felületén fekszik, így támasz nélkül nyomtatható. A fali lécnél a nagy felület a csavarfejekkel a szoba felé néz, a másiknál a fal felé. Ha ezt a másikat egy testtel szeretnéd összekötni, fordítsd meg, a kis felületét tedd a test hátoldalára, és csoportosítsd a kettőt; ehhez állítsd 0-ra ezt: {{ui:frenchCleat.screws}}.
+
+A {{ui:frenchCleat.angle}} a ferde él és a nagy felület közötti szög: a kisebb mélyebben akad be. Minden lécnek, amelynek össze kell illenie, ugyanaz a szög és ugyanaz a vastagság kell. A {{ui:frenchCleat.play}} kicsit vastagabbá teszi a tárgyra való lécet, hogy a tárgy ne súrlódjon a fali lécen. A {{ui:frenchCleat.railHeight}} nem lehet kisebb annál, amennyi a ferde élhez kell, és csak annyi csavar kerül bele, amennyi elfér. Hogy a lécek mekkora súlyt bírnak el, az anyagtól, a nyomtatási beállításoktól, a csavaroktól és a faltól függ, ezért próbáld ki őket, mielőtt valami nehezet akasztasz fel.
+
 ## VESA-lap
 
 A {{ui:shape.vesaPlate}} (alakzatkönyvtár, {{ui:library.section.systems}} alatt) egy lapos lemez a monitorok és kijelzők hátulján található VESA MIS-D (FDMI) rögzítési minta négy furatával: 75 × 75 mm vagy 100 × 100 mm, középponttól középpontig mérve, M4-es csavarokhoz. Egy új lap a 75 mm-es mintával indul; a beállításokban a {{ui:vesaPlate.pattern}} 100-ra vált, és a lap a különbséggel nő vagy csökken, hogy a furatok körüli perem megmaradjon. A lap laposan fekszik, úgy, ahogy kinyomtatod.
@@ -391,6 +405,8 @@ A {{ui:foldingHandle.mount}} alatt a {{ui:foldingHandle.mount.external}} a füle
 ## Energialánc
 
 A {{ui:library.section.systems}} alatti {{ui:shape.energyChain}} egyben nyomtatott kábellánc, az oldalán fekve, spirálban; a szemek az első rétegtől a csapjukon fordulnak. Minden szem alsó belső lapján egy csőr fekszik a következő szem alján: egyenesben megtartja a láncot, kicsit az egyenesen túl, hogy soha ne nyekljen át a másik irányba, és csak egy irányba engedi hajlani, a legkisebb sugárig (10 × 15-nél R18, 15 × 20-nál R27). A 15 × 20 a 10 × 15 nagyítása: oldalnézetben minden 1,5-szeres, keresztben 20/15-szörös.
+
+![Spirálban fekvő energialánc két végdarabjával és a kártyája mérettel, hosszal és csapjátékkal.](shot:energy-chain)
 
 A kártyáján választod ki a {{ui:energyChain.size}} és a {{ui:energyChain.length}} értékét: a csúszka szemenként lép, a mezőbe a választott egységben írhatsz hosszt, amit egész szemekre kerekít. Alatta a kártya kiírja, hány szem ez, és milyen hosszú a lánc: {{ui:energyChain.ends}} esetén a két végelem külső szélétől, nélkülük a lánc két végétől; legfeljebb 1500 mm. A {{ui:energyChain.pinPlay}} a csap körüli rés a furatban: a furat marad, a csap vékonyabb vagy vastagabb lesz, és az egyenes ütköző ehhez igazodik, így a lánc minden értéknél egyenes marad. Az {{ui:energyChain.windows}} ablakot vág a csatorna oldalfalaiba, könnyebb láncért. A {{ui:energyChain.ends}} bekapcsolva a spirál két végére egy-egy végelem kerül, U tartó négy süllyesztett csavarfurattal (M3, 15 × 20-nál M4), a két tolóajtójuk pedig a lánc mellett áll. Ha a lánc mellett nincs hely, az ajtók a tálca szabad sarkaiba kerülnek; ha az egész lánc nem fér a tálcára, a kártya szól.
 

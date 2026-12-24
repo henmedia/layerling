@@ -121,6 +121,8 @@ El engranaje, la unión Hirth y la polea encajan en un eje de motor con plano: b
 
 {{ui:shape.bearing}} en {{ui:library.section.mechanics}} crea un rodamiento de fricción de impresión en una sola pieza formado por dos anillos concéntricos separados que se apoyan planos sobre la cama sin soportes. Empieza con la medida estándar 608 (8 mm {{ui:prop.bearingBore}}, 22 mm {{ui:prop.bearingOuterDiameter}}, 7 mm {{ui:prop.bearingWidth}}), incluye {{ui:prop.bearingPreset}} y permite cambiar todas las medidas. Un reborde en V de 45° en el anillo interior encaja en una ranura del exterior ({{ui:prop.bearingRidgeDepth}}) con holgura radial ({{ui:prop.bearingClearance}}, tomada del juego de la impresora o 0,4 mm). Ambos anillos permanecen como cuerpos separados en el sólido CAD exacto, en la exportación STEP y en la comprobación de holguras ({{ui:clearance.splitParts}}).
 
+![Un rodamiento de dos anillos separados que se imprimen en una pieza, con el tamaño predefinido, el agujero, el diámetro exterior y el ancho en los ajustes.](shot:bearing)
+
 ## Muelles
 
 El {{ui:shape.spring}} tiene los ajustes {{ui:prop.turns}} y {{ui:prop.wire}}. Junto con la altura, deciden lo blando que es el muelle. {{ui:prop.springHand}} fija en qué sentido va el alambre: {{ui:spring.right}}, como un muelle de compresión normal, o {{ui:spring.left}}.
@@ -346,6 +348,18 @@ Es más fácil con {{ui:prop.tClipSeatHole}} en las propiedades del asiento: aju
 
 El {{ui:shape.skadisSnapPeg}} es un gancho suelto para colgar cosas que encaja con un clic en una ranura, así que se queda en el tablero cuando descuelgas algo. Imprímelo tumbado, tal como se inserta; no necesita soportes. Empújalo en la ranura con el saliente hacia abajo hasta que haga clic: el resorte fino de arriba empuja el gancho hacia abajo y el saliente baja detrás del tablero. Para quitarlo, levántalo con fuerza contra el resorte y tira de él. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} y {{ui:prop.skadisTip}} definen el brazo. Mide tu tablero para {{ui:prop.skadisBoard}}, y reduce {{ui:prop.skadisClearance}} si el gancho baila o auméntalo si cuesta meterlo.
 
+![La forma Nordic Hook con la pieza en Snap peg y sus ajustes: longitud del brazo, grosor del brazo y altura de la punta.](shot:skadis-snap-peg)
+
+### French cleat
+
+El {{ui:shape.frenchCleat}}, en {{ui:library.section.wallSystem}}, cuelga cosas en la pared de modo que se puedan volver a descolgar: dos listones con un borde biselado cada uno. Uno se atornilla a la pared con el bisel hacia arriba e inclinado hacia la pared; el otro va en la parte trasera de lo que cuelga allí, con el bisel hacia abajo. El peso aprieta los biseles entre sí y el objeto contra la pared.
+
+![Un cleat francés (French cleat): dos rieles cuyas pendientes encajan una en otra, y la tarjeta con rieles, longitud, altura del riel, grosor, ángulo y holgura.](shot:french-cleat)
+
+{{ui:frenchCleat.part}} crea los dos listones uno al lado del otro, o uno solo: {{ui:frenchCleat.part.wall}} o {{ui:frenchCleat.part.hanger}}. Ambos descansan sobre su cara grande, así que se imprimen sin soportes. En el listón de pared, la cara grande con las cabezas de los tornillos mira hacia la habitación; en el otro, mira hacia la pared. Para unir este último a un cuerpo, dale la vuelta, pon su cara pequeña contra la parte trasera del cuerpo y agrupa los dos; para eso, pon {{ui:frenchCleat.screws}} a 0.
+
+{{ui:frenchCleat.angle}} es el ángulo entre el bisel y la cara grande: cuanto menor es, más profundo engancha. Todos los listones que deban encajar entre sí necesitan el mismo ángulo y el mismo grosor. {{ui:frenchCleat.play}} hace el listón del objeto un poco más grueso, para que el objeto no roce con el listón de pared. {{ui:frenchCleat.railHeight}} no baja de lo que necesita el bisel, y solo se ponen los tornillos que caben. Cuánto peso aguantan los listones depende del material, los ajustes de impresión, los tornillos y la pared, así que haz una prueba antes de colgar algo pesado.
+
 ## Placa VESA
 
 La {{ui:shape.vesaPlate}} (biblioteca de formas, en {{ui:library.section.systems}}) es una placa plana con los cuatro agujeros del patrón de montaje VESA MIS-D (FDMI) que llevan detrás los monitores y pantallas: 75 × 75 mm o 100 × 100 mm, medidos de centro a centro, para tornillos M4. Una placa nueva empieza con el patrón de 75 mm; {{ui:vesaPlate.pattern}} en los ajustes cambia a 100, y la placa crece o encoge esa diferencia para mantener el margen alrededor de los agujeros. La placa queda tumbada, tal como se imprime.
@@ -391,6 +405,8 @@ En {{ui:foldingHandle.mount}}, {{ui:foldingHandle.mount.external}} pone los sopo
 ## Cadena portacables
 
 La {{ui:shape.energyChain}} de {{ui:library.section.systems}} es una cadena portacables impresa de una pieza, tumbada de lado en espiral; sus eslabones giran sobre sus pasadores desde la primera capa. Un pico en la placa interior inferior de cada eslabón se apoya en el fondo del siguiente: mantiene la cadena recta, un poco más allá de recta para que nunca ceda hacia el otro lado, y solo la deja doblarse en un sentido, hasta su radio mínimo (R18 en 10 × 15, R27 en 15 × 20). La 15 × 20 es la 10 × 15 a escala: todo lo que se ve de lado 1,5 veces, todo lo que va a lo ancho 20/15 veces.
+
+![Una cadena portacables en espiral con sus dos piezas finales, y su tarjeta con tamaño, longitud y holgura de los pasadores.](shot:energy-chain)
 
 En su tarjeta eliges {{ui:energyChain.size}} y {{ui:energyChain.length}}: el deslizador añade o quita un eslabón cada vez, y el campo admite una longitud en la unidad elegida, hecha de eslabones enteros. Debajo, la tarjeta dice cuántos eslabones son y cuánto mide la cadena, con {{ui:energyChain.ends}} del borde exterior de un terminal al del otro, sin ellos de extremo a extremo; como mucho 1500 mm. {{ui:energyChain.pinPlay}} es la holgura de cada pasador en su agujero: el agujero se queda, el pasador adelgaza o engorda y el tope recto lo sigue, así la cadena queda recta con cualquier holgura. {{ui:energyChain.windows}} corta ventanas en las paredes laterales del canal para una cadena más ligera. Con {{ui:energyChain.ends}} cada extremo de la espiral lleva un terminal, un soporte en U con cuatro agujeros avellanados (M3, M4 en 15 × 20), y sus dos puertas correderas quedan al lado de la cadena. Si ahí no caben, van a esquinas libres de la placa; la tarjeta avisa cuando la cadena entera no cabe en la placa.
 

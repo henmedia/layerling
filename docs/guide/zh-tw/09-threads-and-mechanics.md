@@ -121,6 +121,8 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 {{ui:library.section.mechanics}} 下的 {{ui:shape.bearing}} 會建立由獨立內環與外環組成的一體列印滑動軸承，平放在列印平台上無需支撐即可列印。預設為常見的 608 規格（{{ui:prop.bearingBore}} 8 mm、{{ui:prop.bearingOuterDiameter}} 22 mm、{{ui:prop.bearingWidth}} 7 mm），支援 {{ui:prop.bearingPreset}} 並可自由調整各項尺寸。內環上的 45° V形凸脊扣入外環凹槽（{{ui:prop.bearingRidgeDepth}}），以設定的徑向{{ui:prop.bearingClearance}}（依印表機間隙，未設定時為 0.4 mm）在軸向互不脫落且自由轉動。兩環在精確 CAD 實體、STEP 匯出與間隙檢查（{{ui:clearance.splitParts}}）中皆維持為兩個獨立零件。
 
+![由兩個分開的環一體列印的軸承，設定中有尺寸預設、內孔、外徑與寬度。](shot:bearing)
+
 ## 彈簧
 
 {{ui:shape.spring}} 有 {{ui:prop.turns}} 與 {{ui:prop.wire}}。它們連同高度一起決定彈簧的軟硬。{{ui:prop.springHand}} 決定線材的旋向：{{ui:spring.right}} 就像常見的壓縮彈簧，或 {{ui:spring.left}}。
@@ -346,6 +348,18 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 {{ui:shape.skadisSnapPeg}} 是一個單獨的掛釘，可卡入槽孔，因此從上面取下東西時它仍留在板上。按插入時的樣子平放列印，無需支撐。讓凸鉤朝下推入槽孔，直到喀嗒一聲：上方的細彈片把掛釘向下壓，凸鉤便落到板後。取下時，頂著彈片用力向上抬，再拔出。{{ui:prop.skadisArm}}、{{ui:prop.skadisArmThickness}} 和 {{ui:prop.skadisTip}} 決定掛臂。請依你的洞洞板測量 {{ui:prop.skadisBoard}}；掛釘晃動就把 {{ui:prop.skadisClearance}} 調小，難推進去就調大。
 
+![零件設為 Snap peg 的 Nordic Hook 形狀及其設定：臂長、臂厚與尖端高度。](shot:skadis-snap-peg)
+
+### 法式掛條
+
+{{ui:library.section.wallSystem}} 下的 {{ui:shape.frenchCleat}} 用來把東西掛在牆上，並且可以隨時取下：它由兩根掛條組成，每根都有一條斜邊。一根斜面朝上並向牆傾斜，用螺絲固定在牆上；另一根斜面朝下，裝在所掛物品的背面。重量使兩個斜面互相拉緊，並把物品壓向牆面。
+
+![法式掛條（French cleat）：兩根斜面互相鉤住的導軌，卡片中有導軌、長度、導軌高度、厚度、角度與間隙。](shot:french-cleat)
+
+{{ui:frenchCleat.part}} 可以並排產生兩根掛條，也可以只產生一根：{{ui:frenchCleat.part.wall}} 或 {{ui:frenchCleat.part.hanger}}。兩根都以大面平放，因此無需支撐即可列印。牆面掛條帶螺絲頭的大面朝向房間；另一根的大面朝向牆。要把後者與實體連在一起，請把它翻過來，讓小面貼在實體背面，再把兩者群組；此時請將 {{ui:frenchCleat.screws}} 設為 0。
+
+{{ui:frenchCleat.angle}} 是斜面與大面之間的角度：角度越小，扣得越深。需要互相配合的掛條，角度和厚度都必須相同。{{ui:frenchCleat.play}} 讓物品掛條稍厚一些，使物品不會磨到牆面掛條。{{ui:frenchCleat.railHeight}} 不能低於斜面所需的高度，螺絲孔也只會放入容納得下的數量。掛條能承受多大重量取決於材料、列印設定、螺絲和牆體，因此掛重物之前請先試一試。
+
 ## VESA 板
 
 {{ui:shape.vesaPlate}}（形狀庫中位於 {{ui:library.section.systems}} 下）是一塊帶四個孔的平板，對應螢幕背面常見的 VESA MIS-D（FDMI）安裝孔距：75 × 75 mm 或 100 × 100 mm（中心到中心），適用於 M4 螺絲。新建板預設採用 75 mm 孔距；在設定中透過 {{ui:vesaPlate.pattern}} 切換為 100 時，板會依差值放大或縮小，讓孔周圍的邊距保持不變。板平放著，與列印時的擺放方式一致。
@@ -391,6 +405,8 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 ## 拖鏈
 
 {{ui:library.section.systems}} 中的 {{ui:shape.energyChain}} 是一體列印的拖鏈,側躺成螺旋形,鏈環從第一層起就在銷軸上轉動。每節鏈環下側內板上的鳥嘴搭在下一節的底面上:它讓拖鏈保持筆直,略微超過筆直,這樣永遠不會往另一側下垂,而且只能往一個方向彎曲,直到最小半徑(10 × 15 為 R18,15 × 20 為 R27)。15 × 20 是放大的 10 × 15:側面看到的尺寸全部 1.5 倍,寬度方向 20/15 倍。
+
+![呈螺旋狀躺放的拖鏈及其兩個端件，卡片中有尺寸、長度與銷間隙。](shot:energy-chain)
 
 在它的卡片上選擇 {{ui:energyChain.size}} 和 {{ui:energyChain.length}}:滑桿每次增加或減少一節,輸入框接受所選單位的長度,依整節取整。下方卡片顯示共幾節以及拖鏈長度:開啟 {{ui:energyChain.ends}} 時從一個端件外緣量到另一個,關閉時首尾之間;最多 1500 mm。{{ui:energyChain.pinPlay}} 是每根銷軸在孔中的間隙:孔不變,銷軸變細或變粗,直線止擋隨之調整,因此任何間隙下拖鏈都保持筆直。{{ui:energyChain.windows}} 在通道側壁上開窗,讓拖鏈更輕。開啟 {{ui:energyChain.ends}} 時,螺旋兩端各有一個端件——帶四個沉頭螺絲孔的 U 形支架(M3,15 × 20 為 M4),兩扇滑門立在拖鏈旁邊。那裡放不下時,會放到列印板的空角上;整條拖鏈放不下列印板時,卡片會提示。
 

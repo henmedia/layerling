@@ -4,6 +4,7 @@
 // transform without small lists per vertex; the 3MF writer looks up each face colour once. Results stay the same.
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { describe, expect, it } from "vitest";
+import { paintedWorldMesh } from "@/lib/paintMesh";
 import { exportMeshesTo3mf, type ThreeMfExportMesh } from "@/lib/threemfExport";
 import { importedShapesFrom3mf } from "@/lib/threemfImport";
 
@@ -48,11 +49,14 @@ describe("round 40 fork A: 3MF reader", () => {
       + `<volume firstid="3" lastid="11"><metadata type="volume" key="extruder" value="3"/></volume>`
       + `<volume firstid="10" lastid="40"><metadata type="volume" key="modifier" value="1"/></volume>`,
     ));
-    const byColor = new Map(result.shapes.map((shape) => [shape.color?.toLowerCase(), triangles(shape)]));
+    // The halves of the cube are closed only together: one body, the second volume's colour its paint.
+    expect(result.shapes).toHaveLength(1);
+    const byColor = new Map<string, number>();
+    for (const color of paintedWorldMesh(result.shapes[0])!.faceColors) byColor.set(color, (byColor.get(color) ?? 0) + 1);
     // 0..5 are the first volume's (green), 6..9 the second's (blue); 10 and 11 sit in the second volume first.
     expect(byColor.get("#00ff00")).toBe(6);
     expect(byColor.get("#0000ff")).toBe(6);
-    expect(result.shapes).toHaveLength(2);
+    expect(triangles(result.shapes[0])).toBe(12);
   });
 
   it("places the cube by the item's transform, turned to Y up", () => {

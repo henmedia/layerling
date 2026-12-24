@@ -828,6 +828,25 @@ export function keepsRoundFootprint(shape: Pick<WorkplaneShape, "kind" | "gearTy
   return shape.kind === "cylinder" || shape.kind === "star" || shape.kind === "knurl" || shape.kind === "hirth" || shape.kind === "pulley" || shape.kind === "bearing" || shape.kind === "finishingWasher";
 }
 
+/**
+ * Bodies a size typed or pulled keeps round: those above, and the ones that are a circle with one diameter in their panel
+ * but may be stored as an oval - a screw hole without its slot, a sector and a curved arrow. A stored oval opens as it is
+ * and only the next size given to it alone makes it round, so this is asked where one body is sized and never in
+ * canonicalizeShape. A mesh or exact body made of such a kind keeps the box it was given, unless it is round.
+ */
+export function staysRoundWhenSized(shape: WorkplaneShape): boolean {
+  if (keepsRoundFootprint(shape)) return true;
+  if (shape.groupedShapes?.length) return false;
+  const screwHole = shape.kind === "counterbore" || shape.kind === "countersink" || shape.kind === "doubleCountersink";
+  const circle = (screwHole && !shape.screwHoleSlot) || shape.kind === "sector" || (shape.kind === "arrow" && shape.arrowStyle === "curved");
+  return circle && ((!shape.importedMesh && !shape.cadBrep) || !isOvalFootprint(shape));
+}
+
+/** Whether a body's width and depth differ, though it may be of a kind that is round. */
+export function isOvalFootprint(shape: Pick<WorkplaneShape, "width" | "depth" | "size">) {
+  return Math.abs((shape.width ?? shape.size) - (shape.depth ?? shape.size)) > 1e-6;
+}
+
 /** A part whose size its geometry sets alone: no size handles, and another size does not stick. */
 export function hasFixedSize(shape: Pick<WorkplaneShape, "kind" | "skadisPart" | "braillePlate" | "importedMesh" | "cadBrep" | "groupedShapes"> | null | undefined) {
   if (shape?.kind === "braille" && shape.braillePlate === false && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length) return true;
@@ -1116,6 +1135,11 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.eggGap === b.eggGap &&
     a.eggNeck === b.eggNeck &&
     a.eggPitch === b.eggPitch &&
+    a.eggTeeth === b.eggTeeth &&
+    a.eggToothHeight === b.eggToothHeight &&
+    a.eggCrackAt === b.eggCrackAt &&
+    a.eggCrackWidth === b.eggCrackWidth &&
+    a.eggCrackDepth === b.eggCrackDepth &&
     a.screwBossFastener === b.screwBossFastener &&
     a.screwBossSize === b.screwBossSize &&
     a.screwBossHole === b.screwBossHole &&
@@ -1690,6 +1714,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     (a.sbcBoard?.buttonReach ?? 0) === (b.sbcBoard?.buttonReach ?? 0) &&
     JSON.stringify(a.fan ?? null) === JSON.stringify(b.fan ?? null) &&
     JSON.stringify(a.foldingHandle ?? null) === JSON.stringify(b.foldingHandle ?? null) &&
+    JSON.stringify(a.frenchCleat ?? null) === JSON.stringify(b.frenchCleat ?? null) &&
     JSON.stringify(a.energyChain ?? null) === JSON.stringify(b.energyChain ?? null) &&
     JSON.stringify(a.energyChainPart ?? null) === JSON.stringify(b.energyChainPart ?? null) &&
     JSON.stringify(a.toolInsert ?? null) === JSON.stringify(b.toolInsert ?? null) &&

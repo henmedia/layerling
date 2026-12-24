@@ -28,8 +28,8 @@ const VOLUME_TOLERANCE = 0.003;
 const MAX_FACES = 400;
 const PLAIN_SURFACES = new Set(["plane", "cylinder", "cone", "sphere", "torus"]);
 
-/** Whether the fillet or chamfer of `before` came out as a body with faces that cross. A body too large to ask, or that cannot be meshed, is not judged. */
-export function cadTreatmentCrossesFaces(cad: OcctKernel, before: ShapeHandle, body: ShapeHandle, isFatal: (error: unknown) => boolean) {
+/** Whether the fillet or chamfer of `before` came out as a body with faces that cross. A body too large to ask, or that cannot be meshed, is not judged. `unmeshed` is a fresh copy of the body for the first mesh, if the caller wants to go on with it. */
+export function cadTreatmentCrossesFaces(cad: OcctKernel, before: ShapeHandle, body: ShapeHandle, isFatal: (error: unknown) => boolean, unmeshed?: ShapeHandle) {
   const own: ShapeHandle[] = [];
   const freshOf = (shape: ShapeHandle) => {
     const copy = cad.copy(shape);
@@ -42,7 +42,7 @@ export function cadTreatmentCrossesFaces(cad: OcctKernel, before: ShapeHandle, b
     const faces = cad.getSubShapes(before, "face");
     own.push(...faces);
     if (faces.some((face) => !PLAIN_SURFACES.has(cad.surfaceType(face)))) return false;
-    const coarse = openMeshEdges(cad, fresh(), COARSE);
+    const coarse = openMeshEdges(cad, unmeshed ?? fresh(), COARSE);
     if (coarse <= MAX_LOOSE_EDGES) return false;
     // A body that is open in its mesh before the treatment (faceted holes and countersinks of a grouped mesh boolean, 139
     // and 337 open edges in the two meshes, #2646) says nothing with it: only what the treatment adds counts.

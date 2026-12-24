@@ -11,6 +11,7 @@ import {
   whatsNewBefore,
   whatsNewBlocks,
   whatsNewGuideLinks,
+  whatsNewImageSrc,
   whatsNewSince,
   whatsNewTopics,
   parseWhatsNewEntries,
@@ -170,6 +171,23 @@ describe("topics", () => {
       for (const item of withTopic) expect(item.topic?.de?.trim() && item.topic.en.trim(), item.title.en).toBeTruthy();
       const topics = whatsNewTopics(items).map((group) => group.topic?.en);
       expect(new Set(topics).size, topics.join(", ")).toBe(topics.length);
+    }
+  });
+});
+
+describe("a card's picture", () => {
+  it("is taken from the network only as a file name with a size, never as an address", () => {
+    const read = (image: unknown) => parseWhatsNewEntries([{ version: "1.0.0", items: [{ title: { en: "T" }, body: { en: "B" }, image }] }])[0].items[0].image;
+    expect(read({ file: "egg-crack.jpg", width: 1200, height: 729, href: "x" })).toEqual({ file: "egg-crack.jpg", width: 1200, height: 729 });
+    for (const file of ["https://example.com/a.jpg", "../a.jpg", "//example.com/a.png", "a.svg", "a", 5]) expect(read({ file, width: 10, height: 10 }), String(file)).toBeUndefined();
+    for (const size of [0, -1, 1.5, 9000, "10"]) expect(read({ file: "a.jpg", width: size, height: 10 }), String(size)).toBeUndefined();
+    expect(read("a.jpg")).toBeUndefined();
+  });
+
+  it("is there for every card that names one, released or waiting, and not a heavy file", () => {
+    const waiting = JSON.parse(readFileSync("docs/whatsNew-unreleased.json", "utf8")) as WhatsNewItem[];
+    for (const { image, title } of [...WHATS_NEW.flatMap((entryItem) => entryItem.items), ...waiting]) {
+      if (image) expect(readFileSync(`apps/web/public${whatsNewImageSrc(image)}`).length, title.en).toBeLessThan(200_000);
     }
   });
 });
