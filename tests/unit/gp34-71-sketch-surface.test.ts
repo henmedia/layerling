@@ -3,6 +3,7 @@ import { act, createElement as h } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { SketchWorkspace } from "@/components/SketchWorkspace";
+import { escapeWasHandled } from "@/lib/escapeHandled";
 import type { SketchProfile } from "@/types/layerling";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -181,5 +182,17 @@ describe("the three-point arc and a change of the sketch in between", () => {
     render({ profile: { ...straight, points: straight.points.map((entry) => ({ ...entry })), stroke: { width: 2 } } as unknown as SketchProfile });
     click(svg, svg, 20, -12);
     expect(onAddArc).toHaveBeenCalledWith({ x: 0, z: 0, pointId: "p1" }, { x: 20, z: -12 }, { x: 40, z: 0, pointId: "p2" });
+  });
+});
+
+describe("one point selected as a selection of several", () => {
+  it("gets one bar, not two over each other", () => {
+    const { host, render } = mount(straight, { selected: { kind: "multiple", pointIds: ["p1"], segmentIds: [] }, onMirror: vi.fn(), onSetPointsMode: vi.fn(), onCurveThroughPoints: vi.fn(), onToggleOutlineLock: vi.fn() });
+    expect(host.querySelectorAll(".sketch-point-actions")).toHaveLength(1);
+    const bar = host.querySelector(".sketch-point-actions")!.innerHTML;
+    render({ selected: { kind: "point", id: "p1" } });
+    expect(host.querySelector(".sketch-point-actions")!.innerHTML).toBe(bar);
+    render({ selected: { kind: "multiple", pointIds: ["p1", "p2"], segmentIds: ["s0"] } });
+    expect(host.querySelectorAll(".sketch-point-actions")).toHaveLength(1);
   });
 });
