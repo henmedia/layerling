@@ -3176,6 +3176,7 @@ function getShapePropertiesWithAppLimits(
       },
       {
         id: "starOuterSize",
+        measures: ["width", "length"],
         label: t("prop.starOuterSize"),
         value: width,
         min: Math.max(MIN_SHAPE_SIZE, starInnerSize + 0.1),
@@ -3994,6 +3995,7 @@ function getShapePropertiesWithAppLimits(
         ? [
             {
               id: "braillePlateThickness",
+              measures: ["height"],
               label: t("braille.plateThickness"),
               value: settings.braillePlateThickness,
               min: BRAILLE_LIMITS.braillePlateThickness.min,
@@ -4673,7 +4675,7 @@ function getShapePropertiesWithAppLimits(
       return [
         style,
         { id: "width", label: t("prop.length"), value: width, min: MIN_SHAPE_SIZE, max: 200, onChange: setWidth },
-        { id: "arrowHeadWidth", label: t("prop.arrowHeadWidth"), value: depth, min: MIN_SHAPE_SIZE, max: 200, onChange: setDepth },
+        { id: "arrowHeadWidth", measures: ["length"], label: t("prop.arrowHeadWidth"), value: depth, min: MIN_SHAPE_SIZE, max: 200, onChange: setDepth },
         height,
         shaft,
         head,
@@ -4707,8 +4709,8 @@ function getShapePropertiesWithAppLimits(
       onUpdate({ height, keyholeLip: normalizeKeyholeLip(measures.lip, height) }, { resizeAxis: "height" });
     };
     return [
-      { id: "keyholeHead", label: t("prop.keyholeHead"), value: width, min: MIN_SHAPE_SIZE, max: 100, onChange: setHead },
-      { id: "keyholeLength", label: t("prop.keyholeLength"), value: depth, min: width, max: 300, onChange: setDepth },
+      { id: "keyholeHead", measures: ["width"], label: t("prop.keyholeHead"), value: width, min: MIN_SHAPE_SIZE, max: 100, onChange: setHead },
+      { id: "keyholeLength", measures: ["length"], label: t("prop.keyholeLength"), value: depth, min: width, max: 300, onChange: setDepth },
       {
         id: "keyholeShank",
         label: t("prop.keyholeShank"),
@@ -4726,7 +4728,7 @@ function getShapePropertiesWithAppLimits(
         max: Math.max(MIN_KEYHOLE_LIP, shape.height - MIN_KEYHOLE_MARGIN),
         onChange: (value) => onUpdate({ keyholeLip: normalizeKeyholeLip(value, shape.height) }),
       },
-      { id: "keyholeDepth", label: t("prop.keyholeDepth"), value: shape.height, min: MIN_SHAPE_SIZE, max: 100, onChange: setPocketDepth },
+      { id: "keyholeDepth", measures: ["height"], label: t("prop.keyholeDepth"), value: shape.height, min: MIN_SHAPE_SIZE, max: 100, onChange: setPocketDepth },
       ...roundSideProperties(shape, width, width, onUpdate),
     ];
   }
@@ -5232,8 +5234,8 @@ function getShapePropertiesWithAppLimits(
       const maxUnits = Math.max(gridfinityMaxUnits(shape, view.bed), plan.type === "bin" ? Math.max(plan.count.x, plan.count.z) : 0);
       const bedHint = plan.type === "bin" ? t("gridfinity.bedLimitHint", { size: lenText(gridfinityBedReach(view.bed)) }) : undefined;
       properties.push(
-        { id: "gridfinityUnitsX", label: t("prop.gridfinityUnitsX"), value: plan.count.x, min: MIN_GRIDFINITY_UNITS, max: maxUnits, step: 1, hint: plan.halfGrid ? t("gridfinity.halfGridHint") : plan.largePlate ? t("gridfinity.largePlateHint") : undefined, onChange: (value) => apply({ x: Math.round(value) }) },
-        { id: "gridfinityUnitsZ", label: t("prop.gridfinityUnitsZ"), value: plan.count.z, min: MIN_GRIDFINITY_UNITS, max: maxUnits, step: 1, hint: bedHint, onChange: (value) => apply({ z: Math.round(value) }) },
+        { id: "gridfinityUnitsX", measures: ["width"], label: t("prop.gridfinityUnitsX"), value: plan.count.x, min: MIN_GRIDFINITY_UNITS, max: maxUnits, step: 1, hint: plan.halfGrid ? t("gridfinity.halfGridHint") : plan.largePlate ? t("gridfinity.largePlateHint") : undefined, onChange: (value) => apply({ x: Math.round(value) }) },
+        { id: "gridfinityUnitsZ", measures: ["length"], label: t("prop.gridfinityUnitsZ"), value: plan.count.z, min: MIN_GRIDFINITY_UNITS, max: maxUnits, step: 1, hint: bedHint, onChange: (value) => apply({ z: Math.round(value) }) },
       );
     }
     if (plan.type === "baseplate" && !plan.outline && !plan.strip) {
@@ -5321,7 +5323,7 @@ function getShapePropertiesWithAppLimits(
       // Lip stoppers switched on where every unit line is left out build no stop: a note under the switch says so, as Half cells' does.
       const noStoppers = shape.gridfinityLipStoppers === true && plan.lip && !plan.filled && plan.cells.length >= 2 && gridfinityLipStoppers({ ...shape, depth }) === null;
       properties.push(
-        { id: "gridfinityUnitsY", label: t("prop.gridfinityUnitsY"), value: plan.count.y, min: MIN_GRIDFINITY_UNITS, max: MAX_GRIDFINITY_HEIGHT_UNITS, step: 1, hint: unitsHint, showHint: true, onChange: (value) => apply({ y: Math.round(value) }) },
+        { id: "gridfinityUnitsY", measures: ["height"], label: t("prop.gridfinityUnitsY"), value: plan.count.y, min: MIN_GRIDFINITY_UNITS, max: MAX_GRIDFINITY_HEIGHT_UNITS, step: 1, hint: unitsHint, showHint: true, onChange: (value) => apply({ y: Math.round(value) }) },
         { type: "toggle", id: "gridfinityLip", label: t("prop.gridfinityLip"), value: plan.lip, onChange: (value) => apply({ lip: value }) },
         // A stop on the lip at every unit line (Discussion #2724), on a bin's lip only: a tray of its size would not seat on a rim
         // with them. A bin of one cell has no unit line, so no row; its setting is kept.
@@ -5813,6 +5815,8 @@ function getShapePropertiesWithAppLimits(
       const endWidth = bottom ? m.bottomWidth : m.topWidth;
       const endDepth = bottom ? m.bottomDepth : m.topDepth;
       const name = bottom ? "Bottom" : "Top";
+      // The end that is as wide as the body holds the number its handle changes, the bottom where both are.
+      const widest = (side: "Width" | "Depth", across: number) => Math.abs((bottom ? m[`bottom${side}`] : m[`top${side}`]) - across) < 0.01 && (bottom || Math.abs(m[`bottom${side}`] - across) >= 0.01);
       const properties: ShapePropertyConfig[] = [
         {
           type: "select",
@@ -5822,8 +5826,8 @@ function getShapePropertiesWithAppLimits(
           options: outlines,
           onChange: (value) => change(bottom ? { bottomOutline: normalizeLoftOutline(value) } : { topOutline: normalizeLoftOutline(value) }),
         },
-        { id: `loft${name}Width`, label: t(bottom ? "prop.loftBottomWidth" : "prop.loftTopWidth"), value: endWidth, min: MIN_LOFT_SIZE, max: 300, onChange: (value) => change(bottom ? { bottomWidth: value } : { topWidth: value }) },
-        { id: `loft${name}Depth`, label: t(bottom ? "prop.loftBottomDepth" : "prop.loftTopDepth"), value: endDepth, min: MIN_LOFT_SIZE, max: 300, typedMax: POSITION_TYPED_LIMIT, onChange: (value) => change(bottom ? { bottomDepth: value } : { topDepth: value }) },
+        { id: `loft${name}Width`, measures: widest("Width", width) ? ["width"] : undefined, label: t(bottom ? "prop.loftBottomWidth" : "prop.loftTopWidth"), value: endWidth, min: MIN_LOFT_SIZE, max: 300, onChange: (value) => change(bottom ? { bottomWidth: value } : { topWidth: value }) },
+        { id: `loft${name}Depth`, measures: widest("Depth", depth) ? ["length"] : undefined, label: t(bottom ? "prop.loftBottomDepth" : "prop.loftTopDepth"), value: endDepth, min: MIN_LOFT_SIZE, max: 300, typedMax: POSITION_TYPED_LIMIT, onChange: (value) => change(bottom ? { bottomDepth: value } : { topDepth: value }) },
       ];
       if (outline === "rectangle") {
         properties.push({
@@ -6548,8 +6552,8 @@ function getShapePropertiesWithAppLimits(
     const plan = eggPlan(shape);
     const { joint } = plan;
     return [
-      { id: "eggWidth", label: t("prop.width"), value: plan.eggWidth, min: joint ? MIN_EGG_HALVES_WIDTH : MIN_EGG_SIZE, max: 300, ...(joint ? { hint: t("prop.eggSizeHint") } : {}), onChange: (value) => applyEgg({ eggWidth: value }) },
-      { id: "eggHeight", label: t("prop.height"), value: plan.eggHeight, min: joint ? MIN_EGG_HALVES_HEIGHT : MIN_EGG_SIZE, max: 400, ...(joint ? { hint: t("prop.eggSizeHint") } : {}), onChange: (value) => applyEgg({ eggHeight: value }) },
+      { id: "eggWidth", measures: ["width", "length"], label: t("prop.width"), value: plan.eggWidth, min: joint ? MIN_EGG_HALVES_WIDTH : MIN_EGG_SIZE, max: 300, ...(joint ? { hint: t("prop.eggSizeHint") } : {}), onChange: (value) => applyEgg({ eggWidth: value }) },
+      { id: "eggHeight", measures: ["height"], label: t("prop.height"), value: plan.eggHeight, min: joint ? MIN_EGG_HALVES_HEIGHT : MIN_EGG_SIZE, max: 400, ...(joint ? { hint: t("prop.eggSizeHint") } : {}), onChange: (value) => applyEgg({ eggHeight: value }) },
       {
         type: "select",
         id: "eggParts",
@@ -7664,6 +7668,7 @@ function getShapePropertiesWithAppLimits(
       },
       {
         id: "threadLength",
+        measures: ["height"],
         // Eine Mutter hat keine Gewindelaenge, sie hat eine Hoehe.
         label: settings.role === "nut" ? t("prop.height") : t("prop.length"),
         value: threadLength,
@@ -8037,6 +8042,7 @@ function getShapePropertiesWithAppLimits(
       pulleyProperties.push(
         {
           id: "teeth",
+          measures: ["width", "length"],
           label: t("prop.teeth"),
           value: measures.teeth,
           min: MIN_PULLEY_TEETH,
@@ -8047,6 +8053,7 @@ function getShapePropertiesWithAppLimits(
         },
         {
           id: "pulleyBeltWidth",
+          measures: ["height"],
           label: t("prop.pulleyBeltWidth"),
           value: measures.beltWidth,
           min: MIN_PULLEY_BELT_WIDTH,
@@ -8061,6 +8068,7 @@ function getShapePropertiesWithAppLimits(
       pulleyProperties.push(
         {
           id: "pulleyDiameter",
+          measures: ["width", "length"],
           label: t("prop.pulleyDiameter"),
           value: measures.grooveDiameter,
           min: MIN_PULLEY_DIAMETER,
@@ -8091,6 +8099,7 @@ function getShapePropertiesWithAppLimits(
         },
         {
           id: "pulleyGrooveWidth",
+          measures: ["height"],
           label: t("prop.pulleyGrooveWidth"),
           value: measures.grooveWidth,
           min: MIN_PULLEY_GROOVE_WIDTH,
@@ -8105,6 +8114,7 @@ function getShapePropertiesWithAppLimits(
       pulleyProperties.push(
         {
           id: "pulleyDiameter",
+          measures: ["width", "length"],
           label: t("prop.pulleyDiameter"),
           value: measures.grooveDiameter,
           min: MIN_PULLEY_DIAMETER,
@@ -8115,6 +8125,7 @@ function getShapePropertiesWithAppLimits(
         },
         {
           id: "pulleyRopeDiameter",
+          measures: ["height"],
           label: t("prop.pulleyRopeDiameter"),
           value: measures.ropeDiameter,
           min: MIN_PULLEY_ROPE_DIAMETER,
@@ -8327,6 +8338,7 @@ function getShapePropertiesWithAppLimits(
       },
       {
         id: "bearingOuterDiameter",
+        measures: ["width", "length"],
         label: t("prop.bearingOuterDiameter"),
         value: measures.outerDiameter,
         min: MIN_BEARING_OUTER_DIAMETER,
@@ -8337,6 +8349,7 @@ function getShapePropertiesWithAppLimits(
       },
       {
         id: "bearingWidth",
+        measures: ["height"],
         label: t("prop.bearingWidth"),
         value: measures.width,
         min: MIN_BEARING_WIDTH,
