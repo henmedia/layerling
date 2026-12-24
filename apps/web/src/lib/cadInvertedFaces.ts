@@ -124,11 +124,12 @@ export function cadTreatmentInvertsFace(cad: OcctKernel, before: ShapeHandle, ed
       const plane = flatFace(cad, face);
       return plane ? [{ face, plane }] : [];
     });
+    const keptBefore = new Set(kept);
     for (const face of flat) {
       const plane = planeOf(face)!;
       if (!resultPlanes.some((left) => facesAcross(plane, left.plane))) continue;
-      // A body can have had a face looking the other way at that height already.
-      if (!beforeFaces.some((_, index) => index !== face && planeOf(index) && facesAcross(plane, planeOf(index)!))) return true;
+      // A body can have had a face looking the other way at that height already, and the treatment changed that one.
+      if (!beforeFaces.some((_, index) => index !== face && !keptBefore.has(index) && planeOf(index) && facesAcross(plane, planeOf(index)!))) return true;
     }
     if (size.endAmount !== undefined || treated.indices.length < 2) return false;
     for (const index of treated.indices) {

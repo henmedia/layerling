@@ -84,6 +84,14 @@ describe("a fillet or chamfer wider than half the face between its edges", () =>
     expect(treat(ellipse, topEdges(ellipse, 8), "chamfer", 1)).toBe(false);
     expect(treat(ellipse, topEdges(ellipse, 8), "chamfer", 4)).toBe(true);
 
+    // The same on a body with an overhang whose underside lies at that height and is left alone.
+    const wall = cad.fuse(cad.translate(cad.makeBox(20, 4, 20), -10, 10, 0), cad.translate(cad.makeBox(20, 4, 4), -10, 6.5, 8));
+    const block = cad.getSubShapes(cad.fuse(cad.fuse(wall, cad.translate(cad.makeBox(24, 20, 4), -12, -6, 0)), cad.translate(ellipse, 0, 0, 0)), "solid")[0];
+    const rim = topEdges(block, 8).filter((edge) => cad.curveType(edge) === "ellipse");
+    expect(rim.length).toBe(1);
+    expect(treat(block, rim, "chamfer", 1)).toBe(false);
+    expect(treat(block, rim, "chamfer", 3.8)).toBe(true);
+
     let capsule = cad.translate(cad.makeBox(6.2, 11.4, 8), -3.1, -5.7, 0);
     for (const y of [-5.7, 5.7]) capsule = cad.fuse(capsule, cad.translate(cad.makeCylinder(3.1, 8), 0, y, 0));
     capsule = cad.getSubShapes(cad.unifySameDomain(capsule), "solid")[0];
