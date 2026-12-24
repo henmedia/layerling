@@ -1,0 +1,68 @@
+import * as THREE from "three";
+import { describe, expect, it } from "vitest";
+import { selectionFrameForShapes } from "@/components/workplane/viewportShapeObjects";
+import { resizeAnchorPointForFrame, resizeShapeFromFrameHandle, resizeSignsForHandle, type TransformDragState } from "@/components/workplane/viewportResize";
+import { shapeCenter } from "@/components/workplane/ViewportOverlays";
+import { quaternionForShape } from "@/lib/geometryRotation";
+import { horizontalPlacementWorkplane, placementWorkplaneFromSurface, type PlacementWorkplane } from "@/lib/placementWorkplane";
+import { canonicalizeShape } from "@/lib/workplaneShapes";
+import type { WorkplaneShape } from "@/types/layerling";
+
+/*
+ * Audit gp34-62: on a raised workplane, or one on a side face, the handles took the workplane's axes for a body turned
+ * by up to 2.5 degrees against it. The box round it is then larger than the body: a 100 x 10 mm box turned by 2 degrees
+ * showed 13.48 mm, and a pull on its length made it that wide. Since Discussion #3012 small turns are common.
+ */
+const raised = horizontalPlacementWorkplane(20);
+const sideFace = placementWorkplaneFromSurface(new THREE.Vector3(0, 20, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0), false, true);
+
+const box = (rotation: number) => canonicalizeShape({
+  id: "body", name: "Body", kind: "box", color: "#d11", x: 0, z: 0, elevation: 20, size: 100, width: 100, depth: 10, height: 6, rotation,
+} as WorkplaneShape);
+const measures = (shape: WorkplaneShape) => [shape.width!, shape.depth!, shape.height];
+
+function pulled(shape: WorkplaneShape, plane: PlacementWorkplane, key: string) {
+  const frame = selectionFrameForShapes([shape], ["body"], plane)!;
+  const signs = resizeSignsForHandle(key);
+  const start = frame.center.clone().addScaledVector(frame.xAxis, (signs.x * frame.width) / 2).addScaledVector(frame.zAxis, (signs.z * frame.depth) / 2);
+  const by = signs.x ? frame.xAxis.clone().multiplyScalar(5 * signs.x) : frame.zAxis.clone().multiplyScalar(5 * signs.z);
+  const transform = {
+    startShape: shape, selectionFrame: frame, scaleStartPoint: start, scaleSigns: signs, scaleAnchorPoint: resizeAnchorPointForFrame(frame, signs),
+    items: [{ id: "body", startShape: shape, startCenter: shapeCenter(shape), startQuaternion: quaternionForShape(shape) }],
+  } as unknown as TransformDragState;
+  return canonicalizeShape({ ...shape, ...resizeShapeFromFrameHandle(transform, start.clone().add(by), key, false, false, 0, 1000) } as WorkplaneShape);
+}
+
+describe("the handles of a body turned a little against the workplane it stands on", () => {
+  for (const [name, plane] of [["raised", raised], ["on a side face", sideFace]] as const) {
+    it(`show its own sizes on a workplane ${name}`, () => {
+      for (const turn of [0, 0.1, 0.3, 1, 2, 2.5, 3, 88, 89.7, 359.7]) {
+        const frame = selectionFrameForShapes([box(turn)], ["body"], plane)!;
+        const shown = [frame.width, frame.depth, frame.height].sort((a, b) => a - b);
+        [6, 10, 100].forEach((size, index) => expect(shown[index], `${turn}`).toBeCloseTo(size, 3));
+      }
+    });
+
+    it(`change only the size they pull on a workplane ${name}`, () => {
+      for (const turn of [0, 0.1, 0.3, 1, 2, 3, 89.7]) for (const key of ["right-mid", "near-mid"]) {
+        const before = measures(box(turn));
+        const after = measures(pulled(box(turn), plane, key));
+        const changed = after.map((size, index) => size - before[index]).filter((by) => Math.abs(by) > 1e-3);
+        expect(changed, `${turn} ${key}`).toHaveLength(1);
+        expect(changed[0], `${turn} ${key}`).toBeCloseTo(5, 3);
+      }
+    });
+  }
+
+  it("still stand along the workplane for a body that stands along it", () => {
+    // Discussion #1351: the plane on a side face gives a box its axes, so the height handle pulls out of the face.
+    const frame = selectionFrameForShapes([box(0)], ["body"], sideFace)!;
+    expect(Math.abs(frame.yAxis.z)).toBeCloseTo(1, 6);
+    // A face at an angle that no field holds exactly: the body stands on it to a hundredth of a degree.
+    const slanted = THREE.MathUtils.degToRad(33.3333);
+    const plane = placementWorkplaneFromSurface(new THREE.Vector3(), new THREE.Vector3(Math.sin(slanted), 0, Math.cos(slanted)), new THREE.Vector3(Math.cos(slanted), 0, -Math.sin(slanted)), false, true);
+    const turned = selectionFrameForShapes([box(33.3333)], ["body"], plane)!;
+    expect(turned.yAxis.dot(new THREE.Vector3(plane.normal.x, plane.normal.y, plane.normal.z))).toBeCloseTo(1, 6);
+    expect(turned.height).toBeCloseTo(10, 1);
+  });
+});
