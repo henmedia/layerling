@@ -1,3 +1,4 @@
+import { canPaintShape } from "@/lib/paint";
 import { canonicalizeShape, preservesEdgeTreatmentSize, resizedImportedMeshPositions, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import { withPaintOnCoarserMesh } from "@/lib/pieceOfPaintedBody";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -10,6 +11,11 @@ import type { WorkplaneShape } from "@/types/layerling";
 export function meshSimplifySourcePositions(shape: WorkplaneShape): number[] | undefined {
   if (!shape.importedMesh) return undefined;
   return preservesEdgeTreatmentSize(shape) ? resizedImportedMeshPositions(shape) : shape.importedMesh.positions;
+}
+
+/** Whether a body simplified has nothing left of the paint it showed before (withPaintOnCoarserMesh): the message says so. */
+export function simplifiedWithoutItsPaint(before: WorkplaneShape, simplified: WorkplaneShape): boolean {
+  return Boolean(before.paint?.length) && !simplified.paint?.length && canPaintShape(before);
 }
 
 /**

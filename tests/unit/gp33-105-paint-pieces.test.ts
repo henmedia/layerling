@@ -10,7 +10,7 @@ import { paintedWorldMesh } from "@/lib/paintMesh";
 import { meshIsClosed } from "@/lib/punchTool";
 import { separateMeshParts } from "@/lib/separatedParts";
 import { simplifyTrianglePositions } from "@/lib/meshSimplify";
-import { simplifiedMeshShape } from "@/lib/simplifiedMeshShape";
+import { simplifiedMeshShape, simplifiedWithoutItsPaint } from "@/lib/simplifiedMeshShape";
 import { SPLIT_CONNECTOR_DEFAULTS } from "@/lib/splitConnectors";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -187,7 +187,12 @@ describe("package 105: loose parts and a coarser mesh", () => {
     expect(red(simple)).toBeCloseTo(400, 1);
     // A patch in the middle of a side that is two triangles now: no paint instead of a red side.
     const patch = painted(cells(10), (tri) => middle(tri)[1] > 9.99 && Math.hypot(middle(tri)[0], middle(tri)[2]) < 5);
-    expect(simplifiedMeshShape(patch, cells(1).flat(2))!.paint).toBeUndefined();
+    const bare = simplifiedMeshShape(patch, cells(1).flat(2))!;
+    expect(bare.paint).toBeUndefined();
+    // Then the message says so; not where paint stays, and not for a body that had none.
+    expect(simplifiedWithoutItsPaint(patch, bare)).toBe(true);
+    expect(simplifiedWithoutItsPaint(body, simple)).toBe(false);
+    expect(simplifiedWithoutItsPaint({ ...patch, paint: undefined }, bare)).toBe(false);
   });
 
   it("Simplify checks each patch by itself: a small one it would tear takes the colour round it, a large one stays", async () => {
