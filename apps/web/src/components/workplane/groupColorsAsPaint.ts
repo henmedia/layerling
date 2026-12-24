@@ -8,12 +8,13 @@
 import * as THREE from "three";
 import { computeBoundsTree, disposeBoundsTree, type MeshBVH } from "three-mesh-bvh";
 import { buildPartColoredMeshGeometry, getPartColoredMeshGeometry, lowestY, PART_COLOR_TRIANGLE_LIMIT } from "@/components/workplane/viewportShapeObjects";
-import { buildGroupDisplayMesh, exportColorOrder, multicolorExportSolids, type PartColorSolid } from "@/lib/editorBooleans";
+import { exportColorOrder, multicolorExportSolids, resolvedExportColor, type PartColorSolid } from "@/lib/editorBooleans";
 import { meshForShape, type MeshData } from "@/lib/editorMeshCore";
 import { exportColorKey } from "@/lib/exportColors";
 import { splitShapesByPlaneOffThread } from "@/lib/geometryWorker";
 import { groupShowsPartColors } from "@/lib/groupColors";
 import { loadedManifoldRuntime } from "@/lib/manifoldHandle";
+import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
 import type { PaintStroke, PaintVec3 } from "@/lib/paint";
 import { rebasePaintStrokes, withRebasedPaint } from "@/lib/paintMesh";
 import { withFaceColors } from "@/lib/pieceOfPaintedBody";
@@ -53,9 +54,9 @@ let lastLarge: { mesh: NonNullable<WorkplaneShape["importedMesh"]>; parts: Workp
 
 function groupLook(group: WorkplaneShape): GroupLook | null {
   if (group.hole || group.groupOperation === "bundle" || !groupShowsPartColors(group)) return null;
-  // A group of solids without a hole is drawn from a mesh of its own, which is not kept with it.
-  const mesh = group.importedMesh ?? buildGroupDisplayMesh(group);
-  if (!mesh || !group.groupedShapes?.length) return null;
+  if (!group.importedMesh) return uncutGroupLook(group);
+  const mesh = group.importedMesh;
+  if (!group.groupedShapes?.length) return null;
   // Above its limit the view shows one colour, the file still all of them. The view keeps no geometry then: the last one
   // is kept here, for the next step on the same group.
   const large = mesh.triangleCount > PART_COLOR_TRIANGLE_LIMIT;
@@ -102,6 +103,27 @@ function groupLook(group: WorkplaneShape): GroupLook | null {
     cut,
     color: [...facesOf.keys()].some((key) => exportColorKey(key) === own) ? group.color : most,
   };
+}
+
+/** A group that is not cut, one of solids alone, has no mesh: its parts side by side, each in its colours. */
+function uncutGroupLook(group: WorkplaneShape): GroupLook | null {
+  const only = resolvedExportColor(group);
+  const solids = multicolorExportSolids(group, false);
+  if (!solids) return only ? { body: { ...withoutParts(group), color: only }, cut: false, color: only } : null;
+  const positions: number[] = [];
+  const colors: string[] = [];
+  for (const { probe, color, faceColors } of solids) {
+    const { array } = probe.geometry.getAttribute("position");
+    for (let at = 0; at < array.length; at += 1) positions.push(array[at]);
+    for (let face = 0; face * 9 < array.length; face += 1) colors.push(faceColors?.[face] ?? color);
+  }
+  freeSolids(solids);
+  const body = splitShapeFromWorldPositions(group, positions, group.id, group.name);
+  if (!body || body.importedMesh?.triangleCount !== colors.length) return null;
+  const own = exportColorKey(group.color);
+  const color = colors.some((entry) => exportColorKey(entry) === own) ? group.color : colors[0];
+  // Every colour a stroke, the body's own too: withFaceColors leaves out the one the body has.
+  return { body: { ...withFaceColors({ ...withoutParts(body), color: "" }, colors), color }, cut: false, color };
 }
 
 /** The colour of each face of a body painted with strokes of faces alone, undefined where none of them lies. */

@@ -6,13 +6,15 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { withColorsBuiltAgain, withGroupColorBack, withGroupColorsAsPaint } from "@/components/workplane/groupColorsAsPaint";
 import type { CadModifierEdge, CadModifierWorkerRequest, CadModifierWorkerResponse } from "@/lib/cadModifierTypes";
 import { restoreShapeBeforeEdgeTreatment, edgeTreatmentAppliedFrame } from "@/lib/edgeTreatmentHistory";
-import { buildGroupedShapeFromSelection } from "@/lib/editorBooleans";
+import { buildGroupedShapeFromSelection, groupedShape } from "@/lib/editorBooleans";
 import { meshForShape, setManifoldAssetBase } from "@/lib/editorMeshCore";
 import { shapeFromCadMesh } from "@/lib/editorSketchCad";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { closeSeams } from "@/lib/meshSeams";
 import type { PaintStroke } from "@/lib/paint";
-import { paintedWorldMesh } from "@/lib/paintMesh";
+import { paintedWorldMesh, withRebasedPaint } from "@/lib/paintMesh";
+import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
+import { openWallPositions } from "@/lib/shellOpenWall";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /*
@@ -210,6 +212,39 @@ describe("a Multicolor cut group worked on by the kernel keeps its colours (gp33
     expect(areaOf(faces, GREEN)).toBeGreaterThan(38);
     // Colours changed on the hollowed body stay changed: then its own paint goes over instead.
     expect(withColorsBuiltAgain({ ...stale, paint: stale.paint.map((entry) => ({ ...entry, color: GREEN })) }, placed)).toBeNull();
+  });
+
+  it("a group that is not cut, two solids into each other with Multicolor on, a hidden part in it or not", async () => {
+    for (const more of [[], [box("ghost", GREEN, 0, { hidden: true, height: 8 })]]) {
+      const plain = { ...groupedShape([box("red", RED, -8), box("blue", BLUE, 8, { height: 14 }), ...more])!, multicolor: true, x: 5, elevation: 2, rotation: 25 } as WorkplaneShape;
+      expect(plain.importedMesh).toBeUndefined();
+      const fused = (await buildGroupedShapeFromSelection([box("red", RED, -8), box("blue", BLUE, 8, { height: 14 }), hole(8, { x: 8 })], 250_000)).group!;
+      const whole = { ...fused, x: 5, elevation: 2, rotation: 25, groupedShapes: undefined, multicolor: undefined } as WorkplaneShape;
+      const made = withGroupColorsAsPaint(plain, whole);
+      expectSingleBody(made);
+      const faces = facesOf(made);
+      expect(areaOf(faces, GREEN)).toBe(0);
+      const top = (y: number) => ({ normal, middle }: Face) => normal.y > 0.99 && Math.abs(middle.y - y) < 0.01;
+      expect(areaOf(faces, RED, top(22))).toBeCloseTo(400, 1);
+      expect(areaOf(faces, BLUE, top(22))).toBeCloseTo(0, 3);
+      expect(areaOf(faces, BLUE, top(16))).toBeCloseTo(16 * 20 - 36, 1);
+    }
+  });
+
+  it("a Voronoi wall cut into the hollowed body leaves the colours on what stands", async () => {
+    const body = await halves();
+    const hollowed = await worked(body, "shell", 2, none, { shellOpenings: "top" });
+    const cut = await openWallPositions(body, hollowed, { cell: 10, web: 2.5, seed: 1 }, 2, ["top"]);
+    if (!("positions" in cut)) throw new Error(JSON.stringify(cut));
+    // As withOpenWall in the editor lays it in.
+    const opened = withRebasedPaint(hollowed, splitShapeFromWorldPositions(hollowed, cut.positions, hollowed.id, hollowed.name)!);
+    expect(isClosed(opened)).toBe(true);
+    const faces = facesOf(opened);
+    const outside = ({ normal, middle }: Face) => Math.abs(normal.z) > 0.99 && Math.abs(middle.z) > 9.99;
+    expect(areaOf(faces, RED, outside)).toBeGreaterThan(150);
+    expect(areaOf(faces, BLUE, outside)).toBeGreaterThan(150);
+    expect(areaOf(faces, BLUE, (face) => outside(face) && face.middle.x < -0.01)).toBeCloseTo(0, 2);
+    expect(areaOf(faces, RED, (face) => outside(face) && face.middle.x > 0.01)).toBeCloseTo(0, 2);
   });
 
   it("an offset moves every face: no colour lands in the wrong place", async () => {
