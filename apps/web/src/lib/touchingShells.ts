@@ -20,12 +20,15 @@ export function drawnMeshVolume({ vertices, faces }: Pick<MeshData, "vertices" |
   return sum / 6;
 }
 
+/** How far off (mm) a corner of a drawn face may lie; the angle of a face at an edge is as sure as this is small beside its height. */
+const POINT_NOISE = 1e-4;
 /**
- * Two directions round an edge this close (radians, about half a degree) are one: the faces of two bodies lying on each
- * other. Beside a needle-thin triangle, as a cut leaves them, the angle is no surer than that; read to the last digit it
- * put the two bodies back together.
+ * From this doubt (radians, about half a degree) on, beside a needle-thin triangle as a cut leaves them, an angle says
+ * little. Two faces of different bodies this close to each other lie on each other: no material is between them.
  */
-const SAME_DIRECTION = 1e-2;
+const UNSURE = 1e-2;
+/** Faces of one body may enclose a wedge narrower than that, down to this (radians). */
+const NARROWEST_WEDGE = 1e-4;
 
 /** One face along an edge: `corner` is where the edge starts in it, `forward` whether it runs from the lower point number. */
 type EdgeUse = { corner: number; forward: boolean; angle: number };
@@ -48,9 +51,10 @@ function unionFind(count: number) {
  * side share edges, and at such an edge four faces meet. Joined by the place of their points alone, the kernel pairs
  * those faces as they come, across the two bodies, and then folds away what looks like a flap: up to a tenth of the
  * volume was gone (GP34-80). Here the faces at an edge are paired as the material lies between them, and a point is
- * one only for the faces that hang together through such pairs.
+ * one only for the faces that hang together through such pairs. Where the angle is not sure, faces already known to be of
+ * one body go together first; with `shellsFirst` they do so at every edge.
  */
-export function meshWithShellsApart(mesh: MeshData): MeshData | null {
+export function meshWithShellsApart(mesh: MeshData, shellsFirst = false): MeshData | null {
   const ids = new Map<string, number>();
   const points: Point[] = [];
   // As the kernel stores them: points one 32-bit number apart are two, points that round to the same are one.
@@ -118,13 +122,16 @@ export function meshWithShellsApart(mesh: MeshData): MeshData | null {
   }
 
   shared.sort((a, b) => b.sureness - a.sureness);
-  for (const { starts, ends } of shared) {
+  for (const { starts, ends, sureness } of shared) {
+    const doubt = POINT_NOISE / sureness;
+    const unsure = shellsFirst || doubt > UNSURE;
     // Seen along the edge the material lies on from a backward face up to the next forward one.
     const pairs = starts.flatMap((start) => ends.map((end) => {
       const turn = 2 * Math.PI;
       const open = (((end.angle - start.angle) % turn) + turn) % turn;
-      return { start, end, own: shells.root(faceOf(start.corner)) === shells.root(faceOf(end.corner)), open: open < SAME_DIRECTION ? open + turn : open };
-    })).sort((a, b) => Number(b.own) - Number(a.own) || a.open - b.open);
+      const own = shells.root(faceOf(start.corner)) === shells.root(faceOf(end.corner));
+      return { start, end, own, open: open < (own && !unsure ? Math.max(doubt, NARROWEST_WEDGE) : UNSURE) ? open + turn : open };
+    })).sort((a, b) => (unsure ? Number(b.own) - Number(a.own) : 0) || a.open - b.open);
     const taken = new Set<EdgeUse>();
     for (const { start, end } of pairs) {
       if (taken.has(start) || taken.has(end)) continue;

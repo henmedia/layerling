@@ -427,7 +427,7 @@ import { workplaneOutlineLoops } from "@/lib/outlineSketch";
 import { FOOTPRINT_CUT_HEIGHT, footprintCutOffset, projectSectionPoint, SECTION_VIEW_FACE, sectionSvgDocument, sliceMeshContours } from "@/lib/sectionSvg";
 import type { AlignAxis, AlignHandleStatus, AlignSpread, AlignTarget, EdgeTreatmentFeature, EdgeTreatmentHistoryEntry, GridSize, MeasurementAccuracy, ParametricSource, ProjectAsset, ProjectAttachment, ShapeAsset, ShapeCustomization, ShapeKind, SketchImage, SketchOperation, SketchPoint, SketchProfile, SketchRevolveSettings, SketchSegment, ShellEdges, ShellOpenings, ShellSide, SweepAnchor, WorkplaneNote, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { type MeshData, type ShapeUpdatePatch, type ManifoldSolid, MIN_SHAPE_DIMENSION, resetManifoldRuntime, cleanModelDimension, getManifoldRuntime, meshForShape, clearUnplacedMeshCache, importedMeshDeformFrame, importedPieceMesh, forEachShapeWorldPoint, importedMeshWorldPositions, meshReachAlong, formatTriangleCount, boundsForShapes, boundsForCuboids, meshAabb, sameShapeApartFromPlacement } from "@/lib/editorMeshCore";
-import { cutResultNotice, cutResultWarning } from "@/lib/cutResultNotice";
+import { cutResultNotice, cutResultWarning, joinedCutNews } from "@/lib/cutResultNotice";
 import { meshComponentShape, SEPARATE_PARTS_VERTEX_TOLERANCE, separateMeshParts } from "@/lib/separatedParts";
 import { meshFaceComponents as meshFaceComponentsOnGrid, meshPartCount, meshPartCountOfPositions, withCavitiesJoined } from "@/lib/meshPartCount";
 import { weldOnGrid } from "@/lib/gridWeld";
@@ -441,7 +441,7 @@ import { adapterForShapesOffThread, buildGroupedShapeOffThread, exportSolidVolum
 import { buildSketchLoftFromSelection, canSketchLoft } from "@/lib/sketchLoft";
 import { alignBounds, sizeAlignmentState, sizedShapesForSelection } from "@/lib/alignSize";
 import { ALIGN_PLATE_ID, alignPlateShape, distributedShapesForSelection, distributionState, type DistributeProblem, type DistributeResult } from "@/lib/alignDistribute";
-import { clearMergedPlainGroupContentCache, hasSolidHoleOverlap, expandBundles, exportBundleScopeOf, cloneAsGroupChild, meshDataToManifoldMesh, shapeToManifoldSolid, splitShapesIntoPieces, splitShapesIntoGrid, withLooseDowelsClear, splitFitPlaneGroups, splitFitNotice, splitFitPiecesOverBed, splitFitRefusal, withSplitConnectorRooms, mergeSplitConnectorPreviews, withClosedHolesNote, withConnectorsNote, stretchNotice, stretchLengthLabel, type RebuildStretchedGroup, MAX_STRETCH_LENGTH, DEFAULT_STRETCH_LENGTH, exportBodiesWithLooseHoles, formatSectionOffset, SECTION_SEEN_FROM_KEYS, visibleExportShapes, colorSeparatedExportMeshes, exportColorOrder, disposeManifold, canIntersectShapes, buildIntersectionShapeFromSelection, canHullShapes, buildHullShapeFromSelection, groupedShape, rebuiltGroupFinish, quaternionForShape, rotationFromQuaternion, cleanShapePatch, restoreGroupedChildren, restoreGroupedChildrenForEdges, groupOpensAsDrawn, openEdgesAddedByEdgeTreatment, resolvedExportColor, unionOverlappingExportMeshes } from "@/lib/editorBooleans";
+import { clearMergedPlainGroupContentCache, cutterReachesBody, expandBundles, exportBundleScopeOf, cloneAsGroupChild, meshDataToManifoldMesh, shapeToManifoldSolid, splitShapesIntoPieces, splitShapesIntoGrid, withLooseDowelsClear, splitFitPlaneGroups, splitFitNotice, splitFitPiecesOverBed, splitFitRefusal, withSplitConnectorRooms, mergeSplitConnectorPreviews, withClosedHolesNote, withConnectorsNote, stretchNotice, stretchLengthLabel, type RebuildStretchedGroup, MAX_STRETCH_LENGTH, DEFAULT_STRETCH_LENGTH, exportBodiesWithLooseHoles, formatSectionOffset, SECTION_SEEN_FROM_KEYS, visibleExportShapes, colorSeparatedExportMeshes, exportColorOrder, disposeManifold, canIntersectShapes, buildIntersectionShapeFromSelection, canHullShapes, buildHullShapeFromSelection, groupedShape, rebuiltGroupFinish, quaternionForShape, rotationFromQuaternion, cleanShapePatch, restoreGroupedChildren, restoreGroupedChildrenForEdges, groupOpensAsDrawn, openEdgesAddedByEdgeTreatment, resolvedExportColor, unionOverlappingExportMeshes } from "@/lib/editorBooleans";
 import { boundsOverlap, meshBounds } from "@/lib/exportUnion";
 import { handleViewArrowKey } from "@/lib/viewArrowKeys";
 import { createKeyRepeatBatch } from "@/lib/keyRepeatBatch";
@@ -12791,7 +12791,7 @@ export function LayerlingEditor({
         })).shape
       : withHoleMode(cloneWorkplaneShapeTreeWithFreshIds(part, "cutout"), true);
     // A part beside the body made it a group with a hole that cuts nothing, and the message said it was cut (GP34-80).
-    if (!hasSolidHoleOverlap([host], [hole])) throw new Error(t("status.intersectPreviewEmpty"));
+    if (!cutterReachesBody(host, hole)) throw new Error(t("status.intersectPreviewEmpty"));
     const result = await buildGroupedShapeOffThread([host, hole], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
     if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) {
       throw new Error(t("status.cutOutChanged"));
@@ -12874,7 +12874,7 @@ export function LayerlingEditor({
         const message = piece
           ? clearance > 0.0001 ? t("status.cutOutKeptBothClearance", { part: displayShapeName(part), host: displayShapeName(host), size }) : t("status.cutOutKeptBoth", { part: displayShapeName(part), host: displayShapeName(host) })
           : clearance > 0.0001 ? t("status.cutOutDoneClearance", { part: displayShapeName(part), host: displayShapeName(host), size }) : t("status.cutOutDone", { part: displayShapeName(part), host: displayShapeName(host) });
-        commitShapes([...remaining, ...(group ? [filedAs(group, host.listFolder)] : []), ...(piece ? [filedAs(piece, host.listFolder)] : [])], group ? group.id : piece ? piece.id : part.id, cutResultNotice(message, { group: group ?? piece, ...news }));
+        commitShapes([...remaining, ...(group ? [filedAs(group, host.listFolder)] : []), ...(piece ? [filedAs(piece, host.listFolder)] : [])], group ? group.id : piece ? piece.id : part.id, cutResultNotice(message, { group, ...news }));
         setCutOutTool(null);
       })
       .catch((error: unknown) => {
@@ -16619,11 +16619,11 @@ export function LayerlingEditor({
       commitShapes(
         shapesRef.current.map((shape) => replaced.get(shape.id) ?? shape),
         group.id,
-        (builtPartner?.group && cutResultWarning(builtPartner)) || cutResultNotice(partnerGroup
+        cutResultNotice(partnerGroup
           ? t("magnetPocket.status.createdBoth", { size, partner: displayShapeName(partner!.live) })
           : asked
             ? t("magnetPocket.status.createdPartnerSkipped", { size })
-            : t(threadInsertFourCorners ? "magnetPocket.status.createdCorners" : "magnetPocket.status.created", { size }), built),
+            : t(threadInsertFourCorners ? "magnetPocket.status.createdCorners" : "magnetPocket.status.created", { size }), joinedCutNews(built, builtPartner)),
       );
     } catch (error) {
       if (threadInsertRunRef.current !== run) return;
@@ -26766,7 +26766,7 @@ export function LayerlingEditor({
         const { closedHoles } = news;
         const warning = cutResultWarning({ group, ...news });
         const remaining = shapesRef.current.filter((shape) => shape.id !== host.id && !(piece && shape.id === part.id));
-        commitShapes([...remaining, ...(group ? [filedAs(group, host.listFolder)] : []), ...(piece ? [filedAs(piece, host.listFolder)] : [])], group ? group.id : piece ? piece.id : part.id, cutResultNotice(t("status.cutOutMcp", { part: displayShapeName(part), host: displayShapeName(host) }), { group: group ?? piece, ...news }));
+        commitShapes([...remaining, ...(group ? [filedAs(group, host.listFolder)] : []), ...(piece ? [filedAs(piece, host.listFolder)] : [])], group ? group.id : piece ? piece.id : part.id, cutResultNotice(t("status.cutOutMcp", { part: displayShapeName(part), host: displayShapeName(host) }), { group, ...news }));
         if (piece) return { ...(group ? { object: committedSummary(group) } : { consumed: true }), piece: committedSummary(piece), cutterRemoved: true, clearance, ...(warning ? { warning } : {}), ...(closedHoles ? { closedHoles } : {}) };
         return group ? { object: committedSummary(group), part: committedSummary(part), clearance, ...(warning ? { warning } : {}), ...(closedHoles ? { closedHoles } : {}) } : { consumed: true, part: committedSummary(part), clearance };
       }

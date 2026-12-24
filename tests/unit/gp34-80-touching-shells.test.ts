@@ -111,4 +111,28 @@ describe("gp34-80: bodies that touch in one mesh", () => {
     expect(readVolume(mesh)).toBeCloseTo(places.length * 1000, 1);
     expect(meshWithShellsApart({ ...mesh, faces: mesh.faces.slice(1) })).toBeNull();
   });
+
+  it("gp34-80 keeps to the angle where it is sure: a thin frame round a body, and very narrow fins of one body", () => {
+    const { Manifold } = kernel.runtime;
+    const data = (solids: InstanceType<typeof Manifold>[]): MeshData => {
+      const mesh: MeshData = { name: "solids", vertices: [], faces: [] };
+      for (const solid of solids) {
+        const own = solid.getMesh();
+        const start = mesh.vertices.length;
+        for (let at = 0; at < own.numVert; at += 1) mesh.vertices.push([own.vertProperties[at * own.numProp], own.vertProperties[at * own.numProp + 1], own.vertProperties[at * own.numProp + 2]]);
+        for (let at = 0; at < own.numTri; at += 1) mesh.faces.push([own.triVerts[at * 3] + start, own.triVerts[at * 3 + 1] + start, own.triVerts[at * 3 + 2] + start]);
+      }
+      return mesh;
+    };
+    const atOrigin = (mesh: MeshData) => mesh.vertices.filter(([x, y]) => Math.abs(x) < 1e-6 && Math.abs(y) < 1e-6).length;
+    // The frame's two ends and the body in it meet in one upright edge: three corners, so three points above and below.
+    for (const height of [2, 10]) {
+      const frame = Manifold.extrude([[[0, -5], [15, -5], [15, 15], [-5, 15], [-5, 0], [0, 0], [0, 10], [10, 10], [10, 0], [0, 0]]], height);
+      expect(atOrigin(meshWithShellsApart(data([frame, Manifold.cube([10, 10, height])]))!), `height ${height}`).toBe(6);
+    }
+    // Two fins of a third of a degree, joined at their far ends, meet in one edge: two corners.
+    const fins = Manifold.extrude([[[0, 0], [20, 0], [20, 0.12]], [[0, 0], [-20, 0], [-20, -0.12]]], 10);
+    const yoke = Manifold.extrude([[[18, -10], [25, -10], [25, 5], [18, 5]], [[-25, -10], [-18, -10], [-18, 5], [-25, 5]], [[-19, -10], [19, -10], [19, -8], [-19, -8]]], 10);
+    expect(atOrigin(meshWithShellsApart(data([fins.add(yoke)]))!)).toBe(4);
+  });
 });

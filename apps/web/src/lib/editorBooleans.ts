@@ -733,8 +733,20 @@ function cuboidsOverlap(a: Cuboid, b: Cuboid) {
   );
 }
 
-/** Whether the box round a hole reaches into the box round a solid: a quick no for bodies that stand apart or only touch. */
-export function hasSolidHoleOverlap(solids: WorkplaneShape[], holes: WorkplaneShape[]) {
+/**
+ * Whether the box round a cutter reaches into the box round a body: a quick no for bodies that stand apart or only touch.
+ * Unlike hasSolidHoleOverlap it lets a layer thinner than 0.01 mm count, which a cut does take away.
+ */
+export function cutterReachesBody(body: WorkplaneShape, cutter: WorkplaneShape) {
+  const a = meshAabb(body);
+  const b = meshAabb(cutter);
+  const reach = 1e-4;
+  return Math.min(a.maxX, b.maxX) - Math.max(a.minX, b.minX) > reach
+    && Math.min(a.maxY, b.maxY) - Math.max(a.minY, b.minY) > reach
+    && Math.min(a.maxZ, b.maxZ) - Math.max(a.minZ, b.minZ) > reach;
+}
+
+function hasSolidHoleOverlap(solids: WorkplaneShape[], holes: WorkplaneShape[]) {
   const solidBounds = solids.map(meshAabb);
   const holeBounds = holes.map((hole) => meshAabb(paddedCutterShape(hole)));
   return solidBounds.some((solid) => holeBounds.some((hole) => cuboidsOverlap(solid, hole)));
@@ -1336,31 +1348,44 @@ const READ_VOLUME_LOSS = 1e-4;
 /** Telling the bodies of a mesh apart takes half a second and 200 MB at this many triangles, six seconds and 900 MB at a million. */
 const MAX_SHELL_FACES = 250_000;
 
-/** The solid of a mesh whose bodies touch along an edge, when the kernel lost volume pairing the faces there; or `solid` as it was. */
+/**
+ * The solid of a mesh whose bodies touch along an edge, when the kernel lost volume pairing the faces there; or `solid` as
+ * it was. The faces are paired by their angle, and when volume is still missing by the bodies they are known to belong to:
+ * each finds some the other does not. The reading nearest to the drawing is taken, when it halves the loss at least.
+ */
 function withTouchingShellsWhole(runtime: ManifoldToplevel, data: MeshData, solid: ManifoldSolid): ManifoldSolid {
   if (data.faces.length > MAX_SHELL_FACES) return solid;
   const drawn = drawnMeshVolume(data);
+  const enough = Math.max(0.05, Math.abs(drawn) * READ_VOLUME_LOSS);
   const lost = Math.abs(solid.volume() - drawn);
-  if (!(lost > Math.max(0.05, Math.abs(drawn) * READ_VOLUME_LOSS))) return solid;
-  const apart = meshWithShellsApart(data);
-  if (!apart) return solid;
-  let mesh: ReturnType<typeof meshDataToManifoldMesh> | null = null;
-  let whole: ManifoldSolid | null = null;
-  try {
-    // Not merged: the points say by their number which faces hang together.
-    mesh = meshDataToManifoldMesh(runtime, apart, false);
-    whole = runtime.Manifold.ofMesh(mesh);
-    if (whole.status() === "NoError" && Math.abs(whole.volume() - drawn) < lost / 2) {
-      disposeManifold(solid);
-      return whole;
+  if (!(lost > enough)) return solid;
+  let best = solid;
+  let bestLost = lost / 2;
+  for (const shellsFirst of [false, true]) {
+    const apart = meshWithShellsApart(data, shellsFirst);
+    if (!apart) return best;
+    let mesh: ReturnType<typeof meshDataToManifoldMesh> | null = null;
+    let read: ManifoldSolid | null = null;
+    try {
+      // Not merged: the points say by their number which faces hang together.
+      mesh = meshDataToManifoldMesh(runtime, apart, false);
+      read = runtime.Manifold.ofMesh(mesh);
+      const readLost = read.status() === "NoError" ? Math.abs(read.volume() - drawn) : Infinity;
+      if (readLost < bestLost) {
+        disposeManifold(best);
+        best = read;
+        read = null;
+        bestLost = readLost;
+      }
+    } catch {
+      // The kernel refuses it: the best reading so far stands.
+    } finally {
+      disposeManifold(mesh);
+      disposeManifold(read);
     }
-  } catch {
-    // The kernel refuses it: the first reading stands.
-  } finally {
-    disposeManifold(mesh);
+    if (best !== solid && bestLost <= enough) break;
   }
-  disposeManifold(whole);
-  return solid;
+  return best;
 }
 
 /**

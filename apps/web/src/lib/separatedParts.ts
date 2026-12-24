@@ -75,10 +75,10 @@ export function meshComponentShape(source: WorkplaneShape, mesh: MeshData, faceI
 function pieceColor(mesh: MeshData, faceIndices: readonly number[], solids: PartColorSolid[] | null) {
   if (!solids?.length) return null;
   const piece: MeshData = { name: mesh.name, vertices: mesh.vertices, faces: faceIndices.flatMap((index) => (mesh.faces[index] ? [mesh.faces[index]] : [])) };
-  const seen = new Set(exportFaceColors(piece, solids, ""));
   // A face no part lies behind (a sliver on a cut edge) says nothing about the piece.
-  seen.delete("");
-  return seen.size === 1 ? [...seen][0] : null;
+  const seen = exportFaceColors(piece, solids, "").filter(Boolean);
+  // #d41721 is #D41721.
+  return seen.length && seen.every((color) => color.toLowerCase() === seen[0].toLowerCase()) ? seen[0] : null;
 }
 
 /** The loose pieces of a body as bodies of their own, or none when it hangs together. */

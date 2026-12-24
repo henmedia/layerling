@@ -10,6 +10,17 @@ export function cutResultWarning({ group, openGapEdges, mergeWarning }: CutResul
   return openGapEdges ? t("status.cutLeftOpen", { count: openGapEdges }) : mergeWarning;
 }
 
+/** Two bodies cut in one step, as one result: gaps and closed holes counted together, the first one's warning before the second's. */
+export function joinedCutNews(first: CutResultNews, second: CutResultNews | null): CutResultNews {
+  if (!second) return first;
+  return {
+    group: first.group,
+    openGapEdges: (first.openGapEdges ?? 0) + (second.openGapEdges ?? 0),
+    mergeWarning: first.mergeWarning ?? second.mergeWarning,
+    closedHoles: (first.closedHoles ?? 0) + (second.closedHoles ?? 0),
+  };
+}
+
 /**
  * The status message of a tool that cuts holes into a body (Cut out, Punch, a cable channel, magnet pockets, thread
  * inserts). `done` is what it says when the cut is clean. These tools said just that too when the cut left the body
