@@ -380,7 +380,7 @@ import { tightBendShown } from "@/lib/cadTightBends";
 import { angleAtVertex, angleBetweenFaces, anglesAgainstAxes, formatAxisAngles, formatFaceAngles, formatProtractorAngle } from "@/lib/protractor";
 import { joinWrapBounds, meshWrapBounds, type CylinderWrapBounds, type CylinderWrapError } from "@/lib/cylinderWrap";
 import { wrapMeshWithKernel } from "@/lib/cylinderWrapSolid";
-import { canTakeAnyRotationAsZero, canTakeGroupRotationAsZero, frameAlignedToFace, groupAlignedToFrame, groupPartsForAlignedFrame, groupPartsForRotationAsZero, groupTakenAsZero, notesOnNewFrame, rotationTakenAsZero, shapeAlignedToFrame, type AlignedFrame } from "@/lib/rotationZero";
+import { canTakeAnyRotationAsZero, canTakeGroupRotationAsZero, frameAlignedToFace, groupAlignedToFrame, groupPartsForAlignedFrame, groupPartsForRotationAsZero, groupTakenAsZero, notesOnNewFrame, notesOnRebuiltBody, rotationTakenAsZero, shapeAlignedToFrame, type AlignedFrame } from "@/lib/rotationZero";
 import { normalizeSurfaceTexture, surfaceTextureAsMade, surfaceTextureToChange, SURFACE_TEXTURE_AXES, SURFACE_TEXTURE_CAP_EDGES, SURFACE_TEXTURE_CAP_STYLES, SURFACE_TEXTURE_CARBON_WEAVES, SURFACE_TEXTURE_BARK_TYPES, SURFACE_TEXTURE_BRICK_BONDS, SURFACE_TEXTURE_SIDING_BOARDS, SURFACE_TEXTURE_ROOF_TYPES, SURFACE_TEXTURE_TIMBER_BRACINGS, SURFACE_TEXTURE_BUMP_GRIDS, SURFACE_TEXTURE_TOPO_STYLES, SURFACE_TEXTURE_CRACK_STARTS, SURFACE_TEXTURE_CRACK_STYLES, SURFACE_TEXTURE_DETAILS, SURFACE_TEXTURE_DIRECTIONS, SURFACE_TEXTURE_IMAGES, SURFACE_TEXTURE_LIMITS, SURFACE_TEXTURE_PATTERNS, SURFACE_TEXTURE_PROFILES, SURFACE_TEXTURE_PROJECTIONS, SURFACE_TEXTURE_TILINGS, SURFACE_TEXTURE_FACE_NAMES, normalizeSurfaceTextureFaces, normalizeSurfaceTextureRegion, SURFACE_TEXTURE_MAX_REGION_POINTS, surfaceTextureFacePick, surfaceTexturePickedFaceIds, surfaceTextureRegionFromLasso, toggleSurfaceTexturePickedFace, type SurfaceTextureFace, type SurfaceTextureFacePick, type SurfaceTextureRegion, SURFACE_TEXTURE_WOOD_CUTS, SURFACE_TEXTURE_WOOD_TYPES, type SurfaceTextureMask, type SurfaceTextureSettings } from "@/lib/surfaceTexture";
 import { normalizeSurfaceTextureOwnImage, SURFACE_TEXTURE_OWN_IMAGE_SIZE } from "@/lib/surfaceTextureImages";
 import { SURFACE_TEXT_FONTS, surfaceTextOutline } from "@/lib/surfaceTextOutline";
@@ -7402,6 +7402,8 @@ export function LayerlingEditor({
     const liveEdgeModifier = edgeModifierRef.current;
     const openTool = liveEdgeModifier ? { kind: liveEdgeModifier.kind, amount: liveEdgeModifier.amount, chamferAngle: liveEdgeModifier.chamferAngle, endAmount: liveEdgeModifier.endAmount ?? null, concave: liveEdgeModifier.concave === true, outward: liveEdgeModifier.outward === true } : null;
     invalidateCadModifierSession();
+    // The turn the treatment had baked in comes back: notes pinned to the body stay where they stood.
+    notesRef.current = notesOnRebuiltBody(notesRef.current, currentTarget, restored.shape);
     if (!commitShapes(
       shapesRef.current.map((shape) => shape.id === selectedShape.id ? restored.shape : shape),
       restored.shape.id,
@@ -7482,6 +7484,8 @@ export function LayerlingEditor({
       return;
     }
     invalidateCadModifierSession();
+    // The turn the treatment had baked in comes back: notes pinned to the body stay where they stood.
+    notesRef.current = notesOnRebuiltBody(notesRef.current, currentTarget, restored.shape);
     if (!commitShapes(
       shapesRef.current.map((shape) => shape.id === selectedShape.id ? restored.shape : shape),
       restored.shape.id,
@@ -9787,6 +9791,7 @@ export function LayerlingEditor({
             return;
           }
           const dropped = Boolean(sourceTarget && sketchRebuildDropsTreatments(sourceTarget) && !rebuilt.edgeTreatments?.length);
+          if (sourceTarget) notesRef.current = notesOnRebuiltBody(notesRef.current, sourceTarget, rebuilt);
           commitShapes(shapesRef.current.map((shape) => shape.id === id ? rebuilt : shape), selectedIdsRef.current, t(dropped ? "status.sketchUpdatedEdgesLost" : "status.sketchUpdated"));
           if (dropped) setNotice(t("status.sketchUpdatedEdgesLost"), true);
         })
@@ -9893,6 +9898,8 @@ export function LayerlingEditor({
           }
           if (sketchOf() !== sourceSketch || !rebuiltBodyMayLand(id, sourceProjectId)) return;
           const dropped = Boolean(sketchRebuildDropsTreatments(source) && !updated.edgeTreatments?.length);
+          const standing = shapesRef.current.find((shape) => shape.id === id);
+          if (standing) notesRef.current = notesOnRebuiltBody(notesRef.current, standing, updated);
           commitShapes(shapesRef.current.map((shape) => shape.id === id ? updated : shape), selectedIdsRef.current, t(dropped ? "status.sketchUpdatedEdgesLost" : "status.revolveUpdated"));
           if (dropped) setNotice(t("status.sketchUpdatedEdgesLost"), true);
         })
@@ -14836,10 +14843,18 @@ export function LayerlingEditor({
       ];
     }
     const scene = editorHistoryEntry(current, selectedIdsRef.current, notesRef.current, placementWorkplaneRef.current);
-    const entryNow = editorHistoryEntry(next, selectedIdsRef.current, notesRef.current, placementWorkplaneRef.current);
+    // Edges laid again on a turned body bake its turn in: its notes stay where they stood.
+    const notesNow = notesOnRebuiltBody(notesRef.current, current.find((shape) => shape.id === staleId)!, next.find((shape) => shape.id === staleId) ?? rebuilt);
+    const entryNow = editorHistoryEntry(next, selectedIdsRef.current, notesNow, placementWorkplaneRef.current);
     const index = historyIndexRef.current;
     shapesRef.current = next;
     setShapes(next);
+    if (notesNow !== notesRef.current) {
+      // A note typed right now is stored from this list when the hand rests.
+      if (pendingNoteValueRef.current?.current) pendingNoteValueRef.current.current = notesNow;
+      notesRef.current = notesNow;
+      setNotes(notesNow);
+    }
     const existing = historyRef.current[index];
     if (existing?.fingerprint === scene.fingerprint) {
       const replaced = withHistoryPlateChange(
@@ -15325,6 +15340,7 @@ export function LayerlingEditor({
     if (projectInfoRef.current.projectId !== projectId || !currentTarget || projectShapesFingerprint([currentTarget]) !== fingerprint) {
       throw new Error("The target object or project changed while the edge treatment was changed; try again");
     }
+    if (!historyViewStateRef.current) notesRef.current = notesOnRebuiltBody(notesRef.current, currentTarget, changed);
     commitShapes(
       shapesRef.current.map((candidate) => candidate.id === target.id ? changed : candidate),
       changed.id,
@@ -23501,6 +23517,8 @@ export function LayerlingEditor({
         // or failed kernel build never half-applies the update or pollutes undo history.
         let sketchProfileReplaced = false;
         let sketchProfileDroppedEdges = false;
+        // The sketch body before and after each rebuild below, for the notes pinned to it.
+        const sketchRebuilds: Array<[before: WorkplaneShape, after: WorkplaneShape]> = [];
         if (params.sketchProfile !== undefined) {
           if (!target.sketchProfile) throw new Error("sketchProfile can only be updated on a sketch body");
           const operationParam = params.sketchOperation;
@@ -23543,6 +23561,7 @@ export function LayerlingEditor({
           if (!rebuilt) throw new Error(t("status.closeProfile"));
           assertTargetAsRead();
           sketchProfileDroppedEdges = sketchRebuildDropsTreatments(updated) && !rebuilt.edgeTreatments?.length;
+          sketchRebuilds.push([updated, rebuilt]);
           updated = { ...rebuilt, ...locksOf(updated) };
           sketchProfileReplaced = true;
         }
@@ -23579,6 +23598,7 @@ export function LayerlingEditor({
           assertTargetAsRead();
           sketchEdgesLost ||= sketchRebuildDropsTreatments(updated) && !rebuilt.edgeTreatments?.length;
           sketchMessage = message;
+          sketchRebuilds.push([updated, rebuilt]);
           updated = rebuilt;
         };
         // The fill of an extruded sketch (#197): built again from its sketch, as the inspector does.
@@ -23618,6 +23638,7 @@ export function LayerlingEditor({
         const labelled = gridfinityLabelsToFollow(new Map(currentShapes().map((shape) => [shape.id, shape])), committedNextShapes);
         const historyFingerprintBefore = historyRef.current[historyIndexRef.current]?.fingerprint;
         const syncStepAdded = () => historyRef.current[historyIndexRef.current]?.fingerprint !== historyFingerprintBefore;
+        if (!historyViewStateRef.current) for (const [before, after] of sketchRebuilds) notesRef.current = notesOnRebuiltBody(notesRef.current, before, after);
         commitShapes(
           committedNextShapes,
           target.id,

@@ -552,3 +552,14 @@ export function notesOnNewFrame(notes: WorkplaneNote[], before: WorkplaneShape, 
     ? { ...note, anchor: { shapeId: after.id, normalized: noteAnchorFromWorld(after, noteAnchorWorld(before, note.anchor.normalized)) } }
     : note);
 }
+
+/**
+ * The notes of a body built anew under its own id. Where the rebuild gave it another turn or mirror - an edge treatment
+ * taken back gives a body its turn back, one laid again bakes the turn in - its own directions change under the pins, so
+ * they are pinned again where they stood. With the same turn a pin stays the share of the body's size it was.
+ */
+export function notesOnRebuiltBody(notes: WorkplaneNote[], before: WorkplaneShape, after: WorkplaneShape): WorkplaneNote[] {
+  const mirrored = (["mirrorX", "mirrorY", "mirrorZ"] as const).some((axis) => Boolean(before[axis]) !== Boolean(after[axis]));
+  if (!mirrored && quaternionForShape(before).angleTo(quaternionForShape(after)) < 1e-6) return notes;
+  return notesOnNewFrame(notes, before, after);
+}

@@ -27,7 +27,7 @@ describe("audit gp-06: editor core history and guards", () => {
   });
 
   it("preserves timestamp and plateChange when replaceRebuiltShape replaces the current history entry", () => {
-    const body = section("const replaceRebuiltShape = useCallback(", 2200);
+    const body = section("const replaceRebuiltShape = useCallback(", 3200);
     expect(body).toContain("withHistoryPlateChange(");
     expect(body).toContain("existing.at");
     expect(body).toContain("existing.plateChange");
