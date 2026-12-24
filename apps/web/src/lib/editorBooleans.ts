@@ -1363,8 +1363,9 @@ const MAX_FACES_ASKED = 2_000;
 function turnedArea(solid: ManifoldSolid): number {
   if (solid.numTri() > MAX_FACES_ASKED) return 0;
   const asked = solid.calculateNormals(0, 0);
-  const mesh = asked.getMesh();
+  let mesh: ReturnType<ManifoldSolid["getMesh"]> | null = null;
   try {
+    mesh = asked.getMesh();
     const { numProp, triVerts, vertProperties } = mesh;
     const [a, b, c, held, side, other, normal] = Array.from({ length: 7 }, () => new THREE.Vector3());
     let area = 0;
@@ -1440,7 +1441,11 @@ function withTouchingShellsWhole(runtime: ManifoldToplevel, data: MeshData, soli
           bestWrong = readWrong;
         }
       } catch (error) {
-        if (isKernelMemoryFault(error)) throw error;
+        if (isKernelMemoryFault(error)) {
+          // The caller frees `solid`; of a better reading it does not know.
+          if (best !== solid) disposeManifold(best);
+          throw error;
+        }
         // The kernel refuses it: the best reading so far stands.
       } finally {
         disposeManifold(mesh);
