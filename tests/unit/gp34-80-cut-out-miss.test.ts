@@ -24,6 +24,24 @@ describe("gp34-80: Cut out with a part beside the body", () => {
     expect(cutterReachesBody(body, withHoleMode(box(20, 20, 45), true))).toBe(true);
   });
 
+  it("gp34-80 goes by a body wrapped round a cylinder itself, not by the cylinder's box", () => {
+    // A strip round the front half of a cylinder of 40 mm, stretched to an oval of 60 x 20 mm and turned by a quarter.
+    const at = (index: number) => [20 * Math.cos((Math.PI * index) / 24), 20 * Math.sin((Math.PI * index) / 24)];
+    const positions = Array.from({ length: 24 }, (_, index) => {
+      const [[ax, az], [bx, bz]] = [at(index), at(index + 1)];
+      return [ax, 0, az, bx, 0, bz, bx, 10, bz, ax, 0, az, bx, 10, bz, ax, 10, az];
+    }).flat();
+    const strip = (width: number, depth: number, rotation: number) => canonicalizeShape({
+      ...box(0, 20), kind: "mesh", width, depth, height: 10, rotation, cylinderWrap: { diameter: 40 },
+      importedMesh: { positions, baseWidth: 40, baseDepth: 40, baseHeight: 10, triangleCount: 48, sourceFormat: "json" },
+    });
+    const cutter = (x: number, z: number) => withHoleMode({ ...box(x, 6), z }, true);
+    expect(cutterReachesBody(strip(40, 40, 0), cutter(0, 18))).toBe(true);
+    expect(cutterReachesBody(strip(40, 40, 0), cutter(0, -15))).toBe(false);
+    expect(cutterReachesBody(strip(60, 20, 90), cutter(0, 27))).toBe(true);
+    expect(cutterReachesBody(strip(60, 20, 90), cutter(27, 0))).toBe(false);
+  });
+
   it("gp34-80 Cut out asks before it cuts, with the hole as it was grown", () => {
     const source = readFileSync(path.join(process.cwd(), "apps/web/src/components/LayerlingEditor.tsx"), "utf8");
     const start = source.indexOf("const cutOutShape = useCallback(async (");

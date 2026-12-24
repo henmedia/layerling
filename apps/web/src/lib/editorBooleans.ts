@@ -738,8 +738,10 @@ function cuboidsOverlap(a: Cuboid, b: Cuboid) {
  * Unlike hasSolidHoleOverlap it lets a layer thinner than 0.01 mm count, which a cut does take away.
  */
 export function cutterReachesBody(body: WorkplaneShape, cutter: WorkplaneShape) {
-  const a = meshAabb(body);
-  const b = meshAabb(cutter);
+  // A body wrapped round a cylinder has the whole cylinder's box, unturned: a part behind an arc counted, one at a turned oval did not.
+  const boxOf = (shape: WorkplaneShape) => (shape.cylinderWrap ? boundsForShapesOfVertices([shape]) : meshAabb(shape));
+  const a = boxOf(body);
+  const b = boxOf(cutter);
   const reach = 1e-4;
   return Math.min(a.maxX, b.maxX) - Math.max(a.minX, b.minX) > reach
     && Math.min(a.maxY, b.maxY) - Math.max(a.minY, b.minY) > reach
