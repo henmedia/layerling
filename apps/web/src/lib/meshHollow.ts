@@ -47,8 +47,8 @@ export type MeshHollowHow = {
   floor?: number | null;
 };
 
-/** `soft`: the cosine of the gentlest bend at its border; near 1 it is a facet of something round. */
-type OpenFace = { normal: THREE.Vector3; offset: number; triangles: Set<number>; area: number; soft: number };
+/** `border`: the triangles next to it, each with the cosine of the bend towards it. */
+type OpenFace = { normal: THREE.Vector3; offset: number; triangles: Set<number>; area: number; border: Map<number, number> };
 
 /** The triangles of every flat face of the mesh: touching each other and in one plane. */
 export function flatFaces({ vertices, faces }: MeshData): OpenFace[] {
@@ -83,7 +83,7 @@ export function flatFaces({ vertices, faces }: MeshData): OpenFace[] {
     const triangles = new Set([seed]);
     done[seed] = 1;
     let area = 0;
-    let soft = -1;
+    const border = new Map<number, number>();
     const stack = [seed];
     while (stack.length) {
       const t = stack.pop()!;
@@ -94,7 +94,7 @@ export function flatFaces({ vertices, faces }: MeshData): OpenFace[] {
           if (triangles.has(next)) continue;
           const bend = normals[next] ? normals[next]!.dot(normal) : -1;
           if (done[next] || (normals[next] && bend < 0.999) || faces[next].some((v) => Math.abs(normal.dot(a.set(...vertices[v])) - offset) > tolerance)) {
-            soft = Math.max(soft, bend);
+            border.set(next, bend);
             continue;
           }
           done[next] = 1;
@@ -103,9 +103,38 @@ export function flatFaces({ vertices, faces }: MeshData): OpenFace[] {
         }
       }
     }
-    found.push({ normal, offset, triangles, area, soft });
+    found.push({ normal, offset, triangles, area, border });
   }
   return found;
+}
+
+/**
+ * The faces whose border bends sharply all round. Faces that touch each other count as one: a mouth that is not quite
+ * even in the mesh falls into several, with hardly a bend between them. A facet of something round has a gentle border.
+ */
+function sharplyBordered(candidates: OpenFace[]) {
+  const owner = new Map<number, OpenFace>();
+  for (const flat of candidates) for (const t of flat.triangles) owner.set(t, flat);
+  const seen = new Set<OpenFace>();
+  const sharp = new Set<OpenFace>();
+  for (const first of candidates) {
+    if (seen.has(first)) continue;
+    seen.add(first);
+    const group = [first];
+    let gentlest = -1;
+    for (const flat of group) {
+      for (const [next, bend] of flat.border) {
+        const sibling = owner.get(next);
+        if (!sibling) gentlest = Math.max(gentlest, bend);
+        else if (!seen.has(sibling)) {
+          seen.add(sibling);
+          group.push(sibling);
+        }
+      }
+    }
+    if (gentlest < SHARP_BORDER_COSINE) group.forEach((flat) => sharp.add(flat));
+  }
+  return sharp;
 }
 
 /** The flat faces that open a side: every face square to it at the edge of the body, or else the largest sloped one. */
@@ -117,9 +146,10 @@ function openFacesOf(mesh: MeshData, flats: OpenFace[], side: ShellSide, box: TH
   // A facet of a ball or a free form is no face to leave open. A small face square to the side with a sharp border is one,
   // such as the mouth of a bottle or a chimney.
   const least = (size.x * size.y * size.z / size.getComponent(axis)) * 0.02;
-  const facing = flats.filter(({ normal, triangles, area, soft }) => (area >= least || (soft < SHARP_BORDER_COSINE && normal.getComponent(axis) * sign >= 0.999))
-    && normal.getComponent(axis) * sign >= SLANTED_MIN_COSINE
+  const reaching = flats.filter(({ normal, triangles }) => normal.getComponent(axis) * sign >= SLANTED_MIN_COSINE
     && [...triangles].some((t) => mesh.faces[t].some((v) => mesh.vertices[v][axis] * sign >= extreme - tolerance)));
+  const sharp = sharplyBordered(reaching.filter(({ normal }) => normal.getComponent(axis) * sign >= 0.999));
+  const facing = reaching.filter((flat) => flat.area >= least || sharp.has(flat));
   const straight = facing.filter(({ normal }) => normal.getComponent(axis) * sign >= 0.999);
   if (straight.length) return straight;
   return facing.sort((x, y) => y.area - x.area).slice(0, 1);
