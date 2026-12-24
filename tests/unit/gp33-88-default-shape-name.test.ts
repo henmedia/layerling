@@ -42,7 +42,8 @@ describe("a default name through the tools (GP33-88)", () => {
         expect(hasOwnShapeName(mesh), `${language} ${assets[index].id}`).toBe(hasOwnShapeName(shapes[index]));
       });
     }
-  });
+    // Loads all the languages one after the other; on a busy machine more than the usual five seconds.
+  }, 60_000);
 
   it("keeps the box's name with the surface texture, and in the parts of a group", async () => {
     await setLanguage("de", false);
