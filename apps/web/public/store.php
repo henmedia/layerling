@@ -1476,16 +1476,21 @@ function fold_typed(string $text): string
  */
 function search_store(string $root, string $term): void
 {
-    $needle = fold_typed(function_exists('mb_strtolower') ? mb_strtolower($term) : strtolower($term));
+    // As designSearch.ts: small letters, an umlaut or accent always one sign where PHP has the extension for it.
+    $plain = static function (string $text): string {
+        $lower = function_exists('mb_strtolower') ? mb_strtolower($text) : strtolower($text);
+        $composed = class_exists('Normalizer') ? Normalizer::normalize($lower, Normalizer::FORM_C) : false;
+        return fold_typed($composed === false ? $lower : $composed);
+    };
+    $needle = $plain($term);
     $projects = [];
     $folders = [];
     $truncated = false;
     $visited = 0;
     $thumbnailListings = [];
 
-    $contains = static function (string $haystack) use ($needle): bool {
-        $lower = fold_typed(function_exists('mb_strtolower') ? mb_strtolower($haystack) : strtolower($haystack));
-        return $needle === '' || strpos($lower, $needle) !== false;
+    $contains = static function (string $haystack) use ($needle, $plain): bool {
+        return $needle === '' || strpos($plain($haystack), $needle) !== false;
     };
 
     $walk = static function (string $folder, int $depth) use (&$walk, $root, $contains, &$projects, &$folders, &$truncated, &$visited, &$thumbnailListings): void {
