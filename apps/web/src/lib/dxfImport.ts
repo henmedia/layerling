@@ -890,6 +890,28 @@ function curveSagitta({ start, c1, c2, end }: Piece) {
 }
 
 /**
+ * Whether a side of the one outline goes through a side of the other, by more than the touching tolerance (1e-5). A bar
+ * laid across a narrow slot in a disc's rim has all its corners in the disc and still reaches out of it.
+ */
+function outlinesCross(one: readonly PlanePoint[], other: readonly PlanePoint[]) {
+  /** On which side of a line from a to b a point lies, 0 when it touches it. */
+  const sideOf = (a: PlanePoint, b: PlanePoint, point: PlanePoint) => {
+    const area = (b.x - a.x) * (point.z - a.z) - (b.z - a.z) * (point.x - a.x);
+    return Math.abs(area) > 1e-5 * Math.hypot(b.x - a.x, b.z - a.z) ? Math.sign(area) : 0;
+  };
+  return one.some((a, index) => {
+    const b = one[(index + 1) % one.length];
+    const [minX, maxX, minZ, maxZ] = [Math.min(a.x, b.x), Math.max(a.x, b.x), Math.min(a.z, b.z), Math.max(a.z, b.z)];
+    for (let next = 0, last = other.length - 1; next < other.length; last = next, next += 1) {
+      const [c, d] = [other[last], other[next]];
+      if ((c.x < minX && d.x < minX) || (c.x > maxX && d.x > maxX) || (c.z < minZ && d.z < minZ) || (c.z > maxZ && d.z > maxZ)) continue;
+      if (sideOf(a, b, c) * sideOf(a, b, d) < 0 && sideOf(c, d, a) * sideOf(c, d, b) < 0) return true;
+    }
+    return false;
+  });
+}
+
+/**
  * The outlines as solids and loose holes. An outline inside an odd number of others is a hole of the nearest
  * solid round it, as the sketch builds it. Such a hole goes beside its solid as a hole of its own, a cylinder
  * when it is a whole circle. A hole with an outline inside it (a part lying in a cut-out) stays in its solid's
@@ -960,7 +982,7 @@ function dxfParts(
   }));
   // All of them or none, so that the answer does not hang on the order the drawing lists its curves in.
   if (cost <= NESTING_BUDGET) {
-    for (const { inner, outer } of open) if (polygonInside(finePolygon(inner), finePolygon(outer))) containers[inner].push(outer);
+    for (const { inner, outer } of open) if (polygonInside(finePolygon(inner), finePolygon(outer)) && !outlinesCross(finePolygon(inner), finePolygon(outer))) containers[inner].push(outer);
   }
   const depth = containers.map((list) => list.length);
   const hasInside = rings.map(() => false);

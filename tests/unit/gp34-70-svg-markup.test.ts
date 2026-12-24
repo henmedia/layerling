@@ -94,6 +94,8 @@ describe("gp34-70: percentages and the page's size", () => {
     expect(size(svg(`<symbol id="s" viewBox="0 0 100 100">${rect}</symbol><use href="#s" width="100" height="100"/>`, small))).toEqual([100, 100]);
     // A drawn element taken as a template on another page as well.
     expect(size(svg(`<g display="none">${rect}</g>${nested('<use href="#r"/>')}`, small))).toEqual([100, 100]);
+    // A <use> of nothing takes nothing.
+    expect(size(svg('<symbol id="s" viewBox="0 0 10 10"/><use href="#"/><rect width="100%" height="50%"/>', small))).toEqual([20, 10]);
     // A size typed for the import goes the same way.
     expect(size(scaleSvgText(svg(`<defs>${rect}</defs>${nested('<use href="#r"/>')}`, small), 1, true))).toEqual([100, 100]);
   });

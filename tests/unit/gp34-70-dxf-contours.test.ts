@@ -49,6 +49,22 @@ describe("gp34-70: DXF contours that were lost", () => {
     expect([parts.solids.length, parts.holes.length]).toEqual([2, 0]);
   });
 
+  it("does not take a bar or a circle across a narrow slot in a disc's rim for a hole", () => {
+    // The slot is narrower than one step of what lies across it: every corner of that is in the disc, one side goes through the slot.
+    const at = (radius: number, angle: number) => [radius * Math.cos((angle * Math.PI) / 180), radius * Math.sin((angle * Math.PI) / 180)];
+    const line = (a: number[], b: number[]): Pair[] => [[0, "LINE"], [8, "0"], [10, a[0]], [20, a[1]], [11, b[0]], [21, b[1]]];
+    const arc = (radius: number, from: number, to: number): Pair[] => [[0, "ARC"], [8, "0"], [10, 0], [20, 0], [40, radius], [50, from], [51, to]];
+    const disc = (from: number, to: number, depth: number) => [...arc(200, to, from), ...line(at(200, from), at(200 - depth, from)),
+      ...line(at(200 - depth, from), at(200 - depth, to)), ...line(at(200 - depth, to), at(200, to))];
+    const [low, high] = [at(199.7, 348), at(199.7, 15)];
+    const bar = [...line(low, high), ...line(high, [high[0] - 10, high[1]]), ...line([high[0] - 10, high[1]], [low[0] - 10, low[1]]), ...line([low[0] - 10, low[1]], low)];
+    const across = sketchProfileFromDxf(dxf(section("ENTITIES", [...disc(359, 1, 100), ...bar]))).parts;
+    expect([across.solids.length, across.holes.length]).toEqual([2, 0]);
+    const circle = [...arc(199.5, 5.625, 185.625), ...arc(199.5, 185.625, 5.625)];
+    const round = sketchProfileFromDxf(dxf(section("ENTITIES", [...disc(0.2, 0.9, 80), ...circle]))).parts;
+    expect([round.solids.length, round.roundHoles.length]).toEqual([2, 0]);
+  });
+
   it("does not take much longer over many rings close to each other", () => {
     const circles = (turned: boolean) => Array.from({ length: 100 }, (_, index) => {
       const from = turned ? (index * 37) % 90 : 0;

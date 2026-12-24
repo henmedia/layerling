@@ -61,7 +61,7 @@ export function resolveSvgPercentLengths(root: Element): boolean {
     for (const element of elements) {
       if (element.localName !== "use") continue;
       for (const { localName, value } of Array.from(element.attributes)) {
-        if (localName.endsWith("href") && value.trim().startsWith("#")) taken.add(value.trim().slice(1));
+        if (localName.endsWith("href") && /^#./.test(value.trim())) taken.add(value.trim().slice(1));
       }
     }
   }
