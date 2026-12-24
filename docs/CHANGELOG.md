@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **French cleat (Discussion #1625, frankyvee):** A new shape in the wall systems, to hang things on a wall and lift them off again: two rails with one sloped edge each, one for the wall and one for the back of the object, both side by side or one alone. Length, height, thickness, angle (30 to 60°), play and the countersunk screw holes can be set, and stay settable after saving. Both rails lie on their large face and print without supports; each goes out to STEP as one exact body. Also as `create_french_cleat` for AI assistants.
+
 - A see-through body stays see-through when a tool cuts a hole into it, and so does a group, a hull, an intersection or a loft made only of see-through bodies. Designs saved before look as they did.
 
 - Bodies that touch in one mesh, such as two boxes side by side in a turned bundle after an Intersection, no longer lose part of their volume when they are wrapped round a cylinder, or part of their outline in an SVG, a DXF or an outline from above. The next tool also keeps the volume where such bodies touch over part of a face. Very rare cases remain.

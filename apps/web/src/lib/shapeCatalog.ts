@@ -390,6 +390,7 @@ const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   sbcBoard: "shape.sbcBoard",
   fan: "shape.fan",
   foldingHandle: "shape.foldingHandle",
+  frenchCleat: "shape.frenchCleat",
   energyChain: "shape.energyChain",
   roof: "shape.roof",
   "round-roof": "shape.roundRoof",
@@ -600,6 +601,19 @@ export const foldingHandleAsset: ToolbarShapeAsset = {
   menuIcon: "assets/editor/shape-icons-gray/foldingHandle.png",
   kind: "box",
   color: "#3d7fbf",
+};
+
+/**
+ * The French cleat (Discussion #1625): a rail for the wall and one for what hangs on it, hooked together by their
+ * bevels. The library entry places the default pair; the kind only names its picture.
+ */
+export const frenchCleatAsset: ToolbarShapeAsset = {
+  id: "frenchCleat",
+  name: "French cleat",
+  src: "assets/editor/shape-icons-gray/frenchCleat.png",
+  menuIcon: "assets/editor/shape-icons-gray/frenchCleat.png",
+  kind: "box",
+  color: "#b07a45",
 };
 
 /**
@@ -925,7 +939,7 @@ export const brickLibraryAssets: ToolbarShapeAsset[] = BRICK_LIBRARY_ENTRIES.fil
   color: entry.color,
 }));
 
-export const libraryShapeAssets: ToolbarShapeAsset[] = [threadInsertLibraryAsset, magnetPocketLibraryAsset, ...toolbarShapeAssets.flatMap((asset) => (asset.id === "text" ? [asset, nameTagAsset, iconTagAsset, qrCodeAsset] : asset.id === "gridfinity" ? [asset, toolInsertAsset] : asset.id === "port" ? [asset, sbcBoardAsset, fanAsset, energyChainAsset] : asset.id === "hinge" ? [asset, foldingHandleAsset] : asset.id === "finishingWasher" ? [washerAsset, asset] : asset.id === "gear" ? [asset, wormGearSetAsset] : asset.id === "pulley" ? [asset, ropePulleyAsset] : asset.id === "vase" ? [asset, planterAsset, lampshadeAsset] : asset.id === "skadis" ? [asset, skadisBinAsset, skadisCupAsset, skadisBoardAsset, skadisRailAsset, skadisRailPegAsset, skadisOpenGridAsset, skadisOpenGridSnapAsset, skadisOpenGridConnectorAsset, skadisTClipAsset, skadisTClipSeatAsset, skadisJoinerAsset, skadisEdgeJoinerAsset, skadisSnapPegAsset] : asset.id === "round-roof" ? [roofAsset, asset] : asset.id === "archPart" ? [asset, ...archPartLibraryAssets] : asset.id === "brick" ? [asset, ...brickLibraryAssets] : asset.id === "doubleCountersink" ? [] : [asset]))];
+export const libraryShapeAssets: ToolbarShapeAsset[] = [threadInsertLibraryAsset, magnetPocketLibraryAsset, ...toolbarShapeAssets.flatMap((asset) => (asset.id === "text" ? [asset, nameTagAsset, iconTagAsset, qrCodeAsset] : asset.id === "gridfinity" ? [asset, toolInsertAsset] : asset.id === "port" ? [asset, sbcBoardAsset, fanAsset, energyChainAsset] : asset.id === "hinge" ? [asset, foldingHandleAsset] : asset.id === "finishingWasher" ? [washerAsset, asset] : asset.id === "gear" ? [asset, wormGearSetAsset] : asset.id === "pulley" ? [asset, ropePulleyAsset] : asset.id === "vase" ? [asset, planterAsset, lampshadeAsset] : asset.id === "skadis" ? [asset, skadisBinAsset, skadisCupAsset, skadisBoardAsset, skadisRailAsset, skadisRailPegAsset, skadisOpenGridAsset, skadisOpenGridSnapAsset, skadisOpenGridConnectorAsset, skadisTClipAsset, skadisTClipSeatAsset, skadisJoinerAsset, skadisEdgeJoinerAsset, skadisSnapPegAsset, frenchCleatAsset] : asset.id === "round-roof" ? [roofAsset, asset] : asset.id === "archPart" ? [asset, ...archPartLibraryAssets] : asset.id === "brick" ? [asset, ...brickLibraryAssets] : asset.id === "doubleCountersink" ? [] : [asset]))];
 
 /**
  * The colour a new shape of this asset starts with: the asset's own, unless the shape
@@ -2906,13 +2920,14 @@ const GENERATED_NAME_KEYS: Record<string, MessageKey> = {
   "Name tag": "shape.nameTag",
   Fan: "shape.fan",
   "Folding handle": "shape.foldingHandle",
+  "French cleat": "shape.frenchCleat",
   "SBC board": "sbcBoard.title",
   "Thread insert": "threadInsert.title",
   "Magnet pocket": "magnetPocket.title",
 };
 
 /**
- * The parts inside a fan, a folding handle, an SBC board and a name tag, seen once such a group is opened. Everyday
+ * The parts inside a fan, a folding handle, a French cleat, an SBC board and a name tag, seen once such a group is opened. Everyday
  * words, so they are only shown in the language: a part someone called "Plate" or "Body" still counts as named by
  * hand, and a group goes on being called after it.
  */
@@ -2927,6 +2942,9 @@ const PART_NAME_KEYS: Record<string, MessageKey> = {
   Pin: "foldingHandle.part.pin",
   Bar: "foldingHandle.part.bar",
   Tray: "foldingHandle.part.tray",
+  Rail: "frenchCleat.part.rail",
+  Bevel: "frenchCleat.part.bevel",
+  "Screw hole": "frenchCleat.part.screwHole",
   Plate: "cookieCutter.part.plate",
   Corner: "sketch.corner",
   Hole: "outliner.hole",

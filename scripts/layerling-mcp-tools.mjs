@@ -2748,6 +2748,28 @@ export const tools = [
     },
   },
   {
+    name: "layerling_create_french_cleat",
+    description: "A French cleat, like French cleat in the editor's shape library (Discussion #1625): two rails that hook into each other by one sloped edge each, to hang things on a wall. The wall rail is screwed to the wall with its slope up, the hanger sits on the back of what hangs there, its slope down. It is a group of exact bodies (boxes, a wedge) with countersunk screw holes. Each rail lies on its large face, the length along x, the slope towards +z, so it prints without supports; the large face holds the screw heads and looks into the room on the wall rail, to the wall on the hanger - to join a hanger to a body, turn it over (rotationX 180) and put its small face on the body's back. `part` pair (default) lays both side by side, wall first, 5 mm apart; wall or hanger makes one. Measures in mm, each optional: `length` (20 to 1000, default 100), `railHeight` (15 to 200, default 40, held high enough for the slope and 8 mm below it), `thickness` (5 to 40, default 12) of the wall rail, `angle` (30 to 60 degrees, default 45) between the slope and the large face, smaller hooks deeper, `play` (0 to 2; default the printer's measured play, else 0.2) by which the hanger is thicker so the object clears the wall rail, `screws` (0 to 20, default 2) per rail, as many as fit, `screwShaft` (2 to 10, default 4.5) and `screwHead` (4 to 20, default 9), a 90 degree countersink held small enough for the rail. Rails that are to fit together need the same angle and thickness. `x` and `z` move its middle (mm). The settings used come back as `settings`, stay on the body (summary `frenchCleat`), and its properties card makes it again. One undo step.",
+    inputSchema: {
+      ...editorTargetSchema,
+      properties: {
+        ...editorTargetSchema.properties,
+        part: { type: "string", enum: ["pair", "wall", "hanger"], description: "Both rails side by side (pair, default), the wall rail, or the one for the object (hanger)." },
+        length: { type: "number", minimum: 20, maximum: 1000, description: "Along the rail, in mm (default 100)." },
+        railHeight: { type: "number", minimum: 15, maximum: 200, description: "From the square edge to the slope's tip, in mm (default 40)." },
+        thickness: { type: "number", minimum: 5, maximum: 40, description: "The wall rail's thickness, in mm (default 12)." },
+        angle: { type: "number", minimum: 30, maximum: 60, description: "Between the slope and the large face, in degrees (default 45)." },
+        play: { type: "number", minimum: 0, maximum: 2, description: "How much thicker the hanger is, in mm (default the printer's play, else 0.2)." },
+        screws: { type: "integer", minimum: 0, maximum: 20, description: "Countersunk screw holes in each rail (default 2)." },
+        screwShaft: { type: "number", minimum: 2, maximum: 10, description: "The screw holes' diameter, in mm (default 4.5)." },
+        screwHead: { type: "number", minimum: 4, maximum: 20, description: "The countersunk head's diameter, in mm (default 9)." },
+        x: { type: "number", description: "Move its middle to this x (mm)." },
+        z: { type: "number", description: "Move its middle to this z (mm)." },
+        name: { type: "string", description: "The object's name (default: French cleat)." },
+      },
+    },
+  },
+  {
     name: "layerling_create_energy_chain",
     description: "An energy chain (cable chain), like Energy chain in the editor's shape library: closed links printed in one piece, lying on their side in a spiral (the links print without supports; the end pieces — or without them, the last link — need painted supports), a beak stop on each link that holds it straight (2.1 degrees past straight) and lets it bend one way only, to R18 (10x15) or R27 (15x20). `size` 10x15 (default) or 15x20 (the 10x15 scaled). `lengthMm` the length, from one end piece's outer edge to the other's (without end pieces from end to end), made of whole links, at most 1500 mm. `windows` true cuts windows in the channel walls (lighter). `ends` (default true) adds the two end pieces, a U bracket with four countersunk screw holes (M3, M4 on 15x20) each, printed with the chain, and their two sliding doors beside it. `x` and `z` move its middle (mm). The settings stay on the group (summary `energyChain`) and its properties card makes it again. One undo step.",
     inputSchema: {

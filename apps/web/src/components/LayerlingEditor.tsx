@@ -114,6 +114,8 @@ import { qrCodeOf, qrCodeShape, regeneratedQrCodeShape } from "@/lib/editorQrCod
 import { regeneratedSbcBoardShape, sbcBoardOf, sbcBoardShape } from "@/lib/editorSbcBoard";
 import { fanOf, fanShape, regeneratedFanShape } from "@/lib/editorFan";
 import { foldingHandleOf, foldingHandleShape, regeneratedFoldingHandleShape } from "@/lib/editorFoldingHandle";
+import { frenchCleatOf, frenchCleatShape, regeneratedFrenchCleatShape } from "@/lib/editorFrenchCleat";
+import { FRENCH_CLEAT_DEFAULTS, FRENCH_CLEAT_LIMITS, FRENCH_CLEAT_PARTS, normalizeFrenchCleatSettings, type FrenchCleatSettings } from "@/lib/frenchCleat";
 import { energyChainFootprint, energyChainOf, energyChainShape, regeneratedEnergyChainShape } from "@/lib/editorEnergyChain";
 import { chainPinPlay, DEFAULT_ENERGY_CHAIN, ENERGY_CHAIN_SIZES, energyChainLength, energyChainSpec, linksForLength, MAX_CHAIN_PIN_PLAY, MAX_CHAIN_TOTAL_MM, MIN_CHAIN_PIN_PLAY, normalizeEnergyChain } from "@/lib/energyChain";
 import type { EnergyChainSettings } from "@/types/layerling";
@@ -311,7 +313,7 @@ import { maxOf } from "@/lib/meshSurfaceFit";
 import { normalizeVesaCorner, normalizeVesaHole, normalizeVesaSpacing, requestedVesaSpacing, vesaMinSize, DEFAULT_VESA_HOLE } from "@/lib/vesaPlate";
 import { normalizeSkadisBoardPattern, skadisBoardPatternSetting } from "@/lib/skadisBoardPattern";
 import { normalizeSkadisBoard, normalizeSkadisHookStyle, normalizeSkadisPart, skadisArmReach, skadisHookMarksSetting, skadisDepthForPlate, skadisEdgeJoinerDepth, skadisEdgeJoinerPlate, skadisJoinerPlate, skadisPlateThickness, skadisRailSlotSetting } from "@/lib/skadisGeometry";
-import { vesaPlate100Asset, clipboardShape, displayShapeName, hasOwnShapeName, keepDefaultName, keepDefaultNames, typedNamePatch, withNameOf, withNewName, iconTagAsset, qrCodeAsset, toolInsertAsset, makeShapeFromAsset, nameTagAsset, libraryAssetCustomization, libraryAssetTurnX, roofAsset, sbcBoardAsset, fanAsset, foldingHandleAsset, energyChainAsset, wormGearSetAsset, shapeAssetLabel, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { vesaPlate100Asset, clipboardShape, displayShapeName, hasOwnShapeName, keepDefaultName, keepDefaultNames, typedNamePatch, withNameOf, withNewName, iconTagAsset, qrCodeAsset, toolInsertAsset, makeShapeFromAsset, nameTagAsset, libraryAssetCustomization, libraryAssetTurnX, roofAsset, sbcBoardAsset, fanAsset, foldingHandleAsset, frenchCleatAsset, energyChainAsset, wormGearSetAsset, shapeAssetLabel, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { DEFAULT_GEAR_BACKLASH, wormGearPairPlacement } from "@/lib/gearGeometry";
 import { storeRecentShape } from "@/lib/shapeLibrarySections";
 import { PORT_PRESET_ORDER, PORT_PRESETS, portPresetSize, type PortPreset } from "@/lib/portGeometry";
@@ -4457,6 +4459,7 @@ export function LayerlingEditor({
   const placeFanRef = useRef<((point?: PlacementPoint, onFace?: PlacementWorkplane) => Promise<void>) | null>(null);
   /** Builds a folding handle from the library (Discussion #1897), as the fan is built. */
   const placeFoldingHandleRef = useRef<((point?: PlacementPoint, onFace?: PlacementWorkplane) => void) | null>(null);
+  const placeFrenchCleatRef = useRef<((point?: PlacementPoint, onFace?: PlacementWorkplane) => void) | null>(null);
   /** Builds the energy chain from the library, lying on the plate as it is printed. */
   const placeEnergyChainRef = useRef<((point?: PlacementPoint) => Promise<void>) | null>(null);
   const notesRef = useRef(notes);
@@ -5468,7 +5471,7 @@ export function LayerlingEditor({
     brailleCruiseReqRef.current += 1;
     const brailleCruiseReq = brailleCruiseReqRef.current;
     // The icon tag, the QR code and the SBC board are not carried, so this is where they are put in (#1170).
-    if (asset.id === iconTagAsset.id || asset.id === qrCodeAsset.id || asset.id === toolInsertAsset.id || asset.id === sbcBoardAsset.id || asset.id === fanAsset.id || asset.id === foldingHandleAsset.id || asset.id === energyChainAsset.id) storeRecentShape(asset.id);
+    if (asset.id === iconTagAsset.id || asset.id === qrCodeAsset.id || asset.id === toolInsertAsset.id || asset.id === sbcBoardAsset.id || asset.id === fanAsset.id || asset.id === foldingHandleAsset.id || asset.id === frenchCleatAsset.id || asset.id === energyChainAsset.id) storeRecentShape(asset.id);
     // The icon tag has no shape to carry: it starts from an SVG file, in its own window.
     if (asset.id === iconTagAsset.id) {
       setQrCodePanelOpen(false);
@@ -5504,6 +5507,11 @@ export function LayerlingEditor({
     // The folding handle (Discussion #1897) too.
     if (asset.id === foldingHandleAsset.id) {
       placeFoldingHandleRef.current?.();
+      return;
+    }
+    // The French cleat (Discussion #1625) too.
+    if (asset.id === frenchCleatAsset.id) {
+      placeFrenchCleatRef.current?.();
       return;
     }
     // The energy chain too, lying on the plate as it is printed.
@@ -9608,6 +9616,10 @@ export function LayerlingEditor({
       }
       if (asset.id === foldingHandleAsset.id) {
         placeFoldingHandleRef.current?.(point, onFace);
+        return;
+      }
+      if (asset.id === frenchCleatAsset.id) {
+        placeFrenchCleatRef.current?.(point, onFace);
         return;
       }
       if (asset.id === energyChainAsset.id) {
@@ -21401,6 +21413,26 @@ export function LayerlingEditor({
   placeFoldingHandleRef.current = placeFoldingHandle;
 
   /**
+   * The French cleat from the library (Discussion #1625): the default pair, with the printer's play where one is known,
+   * lying on the face it was dropped on or on the workplane at the point, selected.
+   */
+  const placeFrenchCleat = useCallback(async (point?: PlacementPoint, onFace?: PlacementWorkplane) => {
+    const sourceProjectId = projectInfoRef.current.projectId;
+    setNotice(t("frenchCleat.building"), true);
+    try {
+      const play = getPrinterPlay();
+      const built = await frenchCleatShape({ ...FRENCH_CLEAT_DEFAULTS, ...(play === null ? {} : { play }) });
+      if (projectInfoRef.current.projectId !== sourceProjectId) return;
+      const workplane = onFace ?? placementWorkplaneRef.current;
+      const shape = canonicalizeShape({ ...built, ...placementPatchForNewShape(built, workplane, point ?? newShapeOrigin(workplane)) });
+      commitShapes([...shapesRef.current, shape], [shape.id], t("status.frenchCleatAdded", { name: displayShapeName(shape) }));
+    } catch (error) {
+      setNotice(error instanceof Error ? localizedError(error.message) : t("frenchCleat.failed"), true);
+    }
+  }, [commitShapes, newShapeOrigin, setNotice]);
+  placeFrenchCleatRef.current = placeFrenchCleat;
+
+  /**
    * The energy chain from the library: the default chain, its links lying in the spiral they are printed in, on the
    * plate (never on a face: it is printed as it lies), selected.
    */
@@ -21494,6 +21526,21 @@ export function LayerlingEditor({
     commitShapes(shapesRef.current.map((shape) => (shape.id === current.id ? next : shape)), [next.id], t("status.foldingHandleRegenerated", { name: displayShapeName(next) }));
   }, [commitShapes, selectedShape, selectedShapes.length]);
 
+  /** The French cleat card: other rails, measures or screws, made again where the cleat lies. */
+  const regenerateSelectedFrenchCleat = useCallback(async (settings: FrenchCleatSettings) => {
+    const current = selectedShapes.length === 1 ? selectedShape : null;
+    if (!current || !frenchCleatOf(current)) return;
+    const sourceFingerprint = projectShapesFingerprint([current]);
+    const sourceProjectId = projectInfoRef.current.projectId;
+    const next = await regeneratedFrenchCleatShape(current, settings);
+    const currentTarget = shapesRef.current.find((shape) => shape.id === current.id);
+    if (projectInfoRef.current.projectId !== sourceProjectId || !currentTarget || projectShapesFingerprint([currentTarget]) !== sourceFingerprint) {
+      setNotice(t("status.frenchCleatChanged"));
+      return;
+    }
+    commitShapes(shapesRef.current.map((shape) => (shape.id === current.id ? next : shape)), [next.id], t("status.frenchCleatRegenerated", { name: displayShapeName(next) }));
+  }, [commitShapes, selectedShape, selectedShapes.length]);
+
   /** The energy chain card: another size, length, windows or ends, made again where the selected chain lies. */
   const regenerateSelectedEnergyChain = useCallback(async (settings: EnergyChainSettings) => {
     // By id from the newest shapes: a change waiting for the one before it calls with a selection from before that commit.
@@ -21518,6 +21565,11 @@ export function LayerlingEditor({
     const settings = selectedShapes.length === 1 && !bodyLocked(selectedShape) ? foldingHandleOf(selectedShape) : null;
     return settings ? { settings, onRegenerate: regenerateSelectedFoldingHandle } : null;
   }, [regenerateSelectedFoldingHandle, selectedShape, selectedShapes.length]);
+
+  const frenchCleatControls = useMemo(() => {
+    const settings = selectedShapes.length === 1 && !bodyLocked(selectedShape) ? frenchCleatOf(selectedShape) : null;
+    return settings ? { settings, onRegenerate: regenerateSelectedFrenchCleat } : null;
+  }, [regenerateSelectedFrenchCleat, selectedShape, selectedShapes.length]);
 
   /** Lays the selected building part's cutout beside it, as a hole that stands where it goes (archPartCutoutShape). */
   const addArchPartCutout = useCallback(() => {
@@ -25327,6 +25379,41 @@ export function LayerlingEditor({
           ...(typeof params.name === "string" && params.name.trim() ? { name: sliceStartSafe(params.name.trim(), 60) } : {}),
         });
         commitShapes([...currentShapes(), shape], shape.id, t("status.foldingHandleAdded", { name: displayShapeName(shape) }));
+        return { object: mcpShapeSummary(shape), settings };
+      }
+
+      if (command.action === "create_french_cleat") {
+        // A French cleat (Discussion #1625) as the library places it: every setting optional, each within its limits.
+        const input: Partial<FrenchCleatSettings> = {};
+        if (params.part !== undefined) {
+          if (typeof params.part !== "string" || !FRENCH_CLEAT_PARTS.includes(params.part as FrenchCleatSettings["part"])) throw new Error(`part must be one of ${FRENCH_CLEAT_PARTS.join(", ")}`);
+          input.part = params.part as FrenchCleatSettings["part"];
+        }
+        for (const key of Object.keys(FRENCH_CLEAT_LIMITS) as Array<keyof typeof FRENCH_CLEAT_LIMITS>) {
+          const value = params[key];
+          if (value === undefined) continue;
+          const limits = FRENCH_CLEAT_LIMITS[key];
+          const unit = key === "angle" ? " degrees" : key === "screws" ? "" : " mm";
+          if (typeof value !== "number" || !Number.isFinite(value) || value < limits.min || value > limits.max) throw new Error(`${key} must be ${limits.min} to ${limits.max}${unit}`);
+          if (key === "screws" && !Number.isInteger(value)) throw new Error("screws must be a whole number");
+          input[key] = value;
+        }
+        for (const axis of ["x", "z"] as const) {
+          if (params[axis] !== undefined && (typeof params[axis] !== "number" || !Number.isFinite(params[axis]))) throw new Error(`${axis} must be a number`);
+        }
+        mcpCheckRange([["x", params.x], ["z", params.z]], MCP_MAX_POSITION, true);
+        const play = input.play ?? getPrinterPlay();
+        const settings = normalizeFrenchCleatSettings({ ...FRENCH_CLEAT_DEFAULTS, ...(play === null ? {} : { play }), ...input }) ?? FRENCH_CLEAT_DEFAULTS;
+        const sourceProjectId = projectInfoRef.current.projectId;
+        const built = await frenchCleatShape(settings);
+        if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while creating the French cleat");
+        const shape = canonicalizeShape({
+          ...built,
+          ...(typeof params.x === "number" ? { x: params.x } : {}),
+          ...(typeof params.z === "number" ? { z: params.z } : {}),
+          ...(typeof params.name === "string" && params.name.trim() ? { name: sliceStartSafe(params.name.trim(), 60) } : {}),
+        });
+        commitShapes([...currentShapes(), shape], shape.id, t("status.frenchCleatAdded", { name: displayShapeName(shape) }));
         return { object: mcpShapeSummary(shape), settings };
       }
 
@@ -32125,6 +32212,7 @@ export function LayerlingEditor({
           sbcBoard={historyViewState ? null : sbcBoardControls}
           fan={historyViewState ? null : fanControls}
           foldingHandle={historyViewState ? null : foldingHandleControls}
+          frenchCleat={historyViewState ? null : frenchCleatControls}
           energyChain={historyViewState ? null : energyChainControls}
           toolInsert={historyViewState ? null : toolInsertControls}
           referenceImage={referenceImageControls}
