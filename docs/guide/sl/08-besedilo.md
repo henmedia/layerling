@@ -230,6 +230,8 @@ Naj napis namesto krogu sledi valu ali obrisu dela? V nastavitvah besedila vklop
 
 {{ui:shape.braille}} pretvori besedilo v izbočene pike angleške Braillove pisave po standardu ISO 17049. V polju {{ui:braille.grade}} izberi {{ui:braille.grade1}} (privzeto, črko po črko) ali {{ui:braille.grade2}} (angleški kratkopis UEB, naloži se po potrebi). Vnesi eno ali več vrstic v {{ui:braille.text}}: znaki za velike črke, številke, črke za števkami in ločila se dodajo samodejno. Pri vsaki izbiri lahko neposredno prilepiš tudi 6-točkovne znake Unicode Braille (`U+2800`–`U+283F`, pri čemer je `U+2800` prazna celica), samostojno ali pomešane z običajnim besedilom. 8-točkovni vzorci (`U+2840`–`U+28FF`) in drugi nepodprti znaki se izpustijo in navedejo tik pod poljem. Besedilo, ki je že brajica v obliki ASCII (BRF), kot ga zapiše program za prepis ali brajična pisava, vneseš z izbiro {{ui:braille.gradeAscii}}: vsak znak postane ena celica in nič se ne prevaja.
 
+![Plošča z brajico: besedilo kot pike na podlagi, v nastavitvah besedilo, stopnja in podlaga.](shot:braille)
+
 Privzete mere sledijo standardu ISO 17049: 1,5 mm {{ui:braille.dotDiameter}}, 0,5 mm {{ui:braille.dotHeight}}, 2,5 mm {{ui:braille.dotSpacing}}, 6,0 mm {{ui:braille.cellSpacing}} in 10,0 mm {{ui:braille.lineSpacing}}. Vrednost zunaj območja ISO 17049 prikaže tih namig brez blokiranja, gumb {{ui:braille.resetIso}} pa vse pet vrednosti povrne na standard.
 
 Z vključeno možnostjo {{ui:braille.plate}} (privzeto) pike sedijo na ravni ploščici (debelina 2 mm, rob 3 mm), ki jo kot zadnji korak položiš na model. Izklopi {{ui:braille.plate}}, če želiš le pike na delovni ravnini, pripravljene za združitev s površino.

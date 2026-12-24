@@ -98,7 +98,7 @@ A IA trabalha com as mesmas funções que tu, pelo mesmo caminho que a tua opera
 | `layerling_move_object` | move um objeto para outro lugar na lista de objetos |
 | `layerling_shape_settings` | indica as definições de um ou mais tipos de forma, com unidades e limites; a IA consulta-as antes de as definir |
 | `layerling_create_shape` | cria uma forma: caixa, cilindro, texto (também curvo), rosca, engrenagem, corpo de esboço e todas as outras |
-| `layerling_import_file` | importa um ficheiro tal como a janela de importação faz: um OBJ ou 3MF colorido como um corpo por cor, um 3MF com vários objetos como um corpo por objeto |
+| `layerling_import_file` | importa um ficheiro tal como a janela de importação faz: um OBJ ou 3MF colorido como um corpo por cor, um 3MF com vários objetos como um corpo por objeto, um corpo que só fica fechado com todas as suas cores juntas como um único corpo pintado |
 | `layerling_add_font` | adiciona um tipo de letra próprio para texto a partir de um ficheiro TrueType, OpenType ou WOFF; fica no navegador e um desenho guarda apenas de A a Z, de a a z e as restantes letras que utiliza |
 | `layerling_list_fonts` | lista os tipos de letra integrados e os tipos de letra próprios, com id e nome |
 | `layerling_import_mesh` | traz uma malha de triângulos para o desenho |

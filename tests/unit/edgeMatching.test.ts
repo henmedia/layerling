@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { matchingEdgeIds, sameNumberedEdgeIds } from "@/lib/edgeMatching";
+import { hollowWallBands, matchingEdgeIds, sameNumberedEdgeIds } from "@/lib/edgeMatching";
 import type { CadModifierEdge } from "@/lib/cadModifierTypes";
+import { shellGridFloor } from "@/lib/shellGridLimits";
+import { shellStackFloor, shellStackRoom } from "@/lib/shellStackLimits";
+import type { EdgeTreatmentFeature, WorkplaneShape } from "@/types/layerling";
 
 const ring = (id: number, rx: number, rz: number, y: number, start = 0): CadModifierEdge => ({
   id,
@@ -107,5 +110,123 @@ describe("the edges of a body built anew from its changed sketch, by their numbe
   it("passes over an edge that could not be picked on the old body either, and has nothing to give when none is left", () => {
     expect(sameNumberedEdgeIds(before, [1, 3], after, ids(after), [1])).toEqual([1]);
     expect(sameNumberedEdgeIds(before, [3], after, ids(after), [1])).toBeNull();
+  });
+});
+
+describe("finding the edges of a hollow body again after a resize (issue #2768)", () => {
+  type Named = CadModifierEdge & { name: string };
+  /** A channel along x, hollowed with its top and both ends open, its edges as the kernel gives them: straight, two points each. */
+  const channel = (height: number, depth: number, wall: number, { floor = wall, length = 10, firstId = 0 } = {}): Named[] => {
+    const x = length / 2, out = depth / 2, inner = out - wall;
+    const lines: Array<[string, number[]]> = [];
+    for (const s of [-1, 1]) {
+      lines.push([`outside bottom ${s}`, [-x, 0, s * out, x, 0, s * out]], [`outside top ${s}`, [-x, height, s * out, x, height, s * out]]);
+      lines.push([`inside top ${s}`, [-x, height, s * inner, x, height, s * inner]], [`inside bottom ${s}`, [-x, floor, s * inner, x, floor, s * inner]]);
+      for (const e of [-1, 1]) {
+        lines.push([`end outside ${s} ${e}`, [e * x, 0, s * out, e * x, height, s * out]], [`end inside ${s} ${e}`, [e * x, floor, s * inner, e * x, height, s * inner]]);
+        lines.push([`end rim ${s} ${e}`, [e * x, height, s * out, e * x, height, s * inner]]);
+      }
+    }
+    for (const e of [-1, 1]) lines.push([`end bottom ${e}`, [e * x, 0, -out, e * x, 0, out]], [`end floor ${e}`, [e * x, floor, -inner, e * x, floor, inner]]);
+    return lines.map(([name, points], index) => ({ id: firstId + index, name, points, display: true, selectable: true, angle: 90, boundary: false, manifold: true }));
+  };
+  const hollow = (wall: number, more: Partial<EdgeTreatmentFeature> = {}, shape: Partial<WorkplaneShape> = {}) => ({
+    rotation: 0, rotationX: 0, rotationZ: 0, edgeTreatments: [{ kind: "shell", amount: wall, edgeCount: 0, ...more }], ...shape,
+  }) as unknown as WorkplaneShape;
+  /** The names of the edges found for the picked ones, or null. */
+  const found = (old: Named[], fresh: Named[], pick: (name: string) => boolean, bands = hollowWallBands(hollow(1), hollow(1))) => {
+    const ids = matchingEdgeIds(old, old.filter((edge) => pick(edge.name)).map((edge) => edge.id), fresh, fresh.map((edge) => edge.id), false, bands);
+    return ids?.map((id) => fresh.find((edge) => edge.id === id)!.name) ?? null;
+  };
+  const names = (edges: Named[], pick: (name: string) => boolean) => edges.map((edge) => edge.name).filter(pick);
+  const every = () => true;
+  const inside = (name: string) => name.includes("inside");
+
+  it("finds every edge of a channel 6 mm high with a floor of 1 mm made 4.5, 3 or 12 mm high", () => {
+    const old = channel(6, 10, 1);
+    for (const height of [4.5, 3, 12, 40]) {
+      const fresh = channel(height, 10, 1, { firstId: 50 });
+      expect(found(old, fresh, every)).toEqual(names(old, every));
+    }
+    // Without the walls' thickness the floor counted as gone, and the body kept its squashed walls.
+    expect(matchingEdgeIds(old, old.map((edge) => edge.id), channel(4.5, 10, 1), old.map((edge) => edge.id))).toBeNull();
+  });
+
+  it("takes the inner edges of a channel made half as deep, not the outer ones they now lie next to", () => {
+    const old = channel(40, 60, 2, { length: 80 });
+    const fresh = channel(40, 30, 2, { length: 80 });
+    const bands = hollowWallBands(hollow(2), hollow(2));
+    expect(found(old, fresh, inside, bands)).toEqual(names(old, inside));
+    expect(found(old, fresh, inside, null)).not.toEqual(names(old, inside));
+  });
+
+  it("knows a floor thicker than half the body, and walls hollowed again with another thickness", () => {
+    const thick = hollowWallBands(hollow(1, { shellFloor: 4 }), hollow(1, { shellFloor: 4 }));
+    const old = channel(6, 10, 1, { floor: 4 });
+    expect(found(old, channel(9, 10, 1, { floor: 4 }), every, thick)).toEqual(names(old, every));
+    const thin = channel(20, 20, 1);
+    expect(found(thin, channel(20, 20, 4), every, hollowWallBands(hollow(1), hollow(4)))).toEqual(names(thin, every));
+  });
+
+  it("finds the edges over a floor that reaches almost up to the open top", () => {
+    const deep = hollowWallBands(hollow(2, { shellFloor: 4, openings: "top" }), hollow(2, { shellFloor: 4, openings: "top" }));
+    const old = channel(6, 20, 2, { floor: 4 });
+    expect(found(old, channel(12, 20, 2, { floor: 4 }), every, deep)).toEqual(names(old, every));
+    const closed = hollowWallBands(hollow(2, { shellFloor: 4 }), hollow(2, { shellFloor: 4 }));
+    expect(closed?.[0][1].old).toEqual([4, 2]);
+    expect(hollowWallBands(hollow(2, { openings: "bottom" }), hollow(2, { openings: "bottom" }))?.[0][1].old).toEqual([0, 2]);
+  });
+
+  it("takes the floor as thick as the kernel makes it with sockets in it or a foot to stack on", () => {
+    const floor = (more: Partial<EdgeTreatmentFeature>) => hollowWallBands(hollow(2, { openings: "top", ...more }), hollow(2, { openings: "top", ...more }))![0][1].old[0];
+    expect(floor({ shellGrid: { cells: 1 } })).toBeCloseTo(shellGridFloor(null), 6);
+    expect(floor({ shellGrid: { cells: 1, magnets: true } })).toBeCloseTo(shellGridFloor({ magnets: true }), 6);
+    expect(floor({ shellStack: 3 })).toBeCloseTo(shellStackFloor(3, 2), 6);
+    // The floor of a hollow foot is a wall thick, but the foot round it widens up to where a solid one ends.
+    expect(floor({ shellStack: 3, shellStackFoot: { hollow: true } })).toBeCloseTo(shellStackFloor(3, 2), 6);
+    const top = (more: Partial<EdgeTreatmentFeature>) => hollowWallBands(hollow(2, { openings: "top", ...more }), hollow(2, { openings: "top", ...more }))![0][1].old[1];
+    expect(top({ shellStack: 3 })).toBe(0);
+    expect(top({ shellStack: 3, shellDividers: { x: 1, z: 0 } })).toBeCloseTo(shellStackRoom(3), 6);
+    expect(top({ shellStack: 3, shellDividers: { x: 1, z: 0 }, shellGrid: { cells: 1 } })).toBe(0);
+    expect(floor({ shellStack: 3, shellGrid: { cells: 1 } })).toBeCloseTo(shellStackFloor(3, 2) - 1.2 + shellGridFloor(null), 6);
+    // Socket steps at 4.05 mm and socket rims at 6.2 mm, in a box made twice as high: taken for a floor of 2 mm, the steps were found at the rims.
+    const sockets = (height: number) => [ring(0, 25, 25, 0), ring(1, 25, 25, height), ring(2, 19, 19, 4.05), ring(3, 20, 20, 6.2)];
+    const bands = hollowWallBands(hollow(2, { openings: "top", shellGrid: { cells: 1 } }), hollow(2, { openings: "top", shellGrid: { cells: 1 } }));
+    for (const [from, to] of [[20, 40], [40, 20]]) {
+      for (const id of [2, 3]) expect(matchingEdgeIds(sockets(from), [id], sockets(to), [0, 1, 2, 3], false, bands)).toEqual([id]);
+    }
+  });
+
+  it("tells the two rims of a tube apart when it is made a third as wide", () => {
+    const tube = (radius: number) => [ring(0, radius, radius, 30), ring(1, radius - 2, radius - 2, 30), ring(2, radius - 2, radius - 2, 2), ring(3, radius, radius, 0)];
+    const bands = hollowWallBands(hollow(2), hollow(2));
+    for (const [from, to] of [[60, 20], [20, 60], [30, 10], [20, 21]]) {
+      for (const id of [0, 1, 2, 3]) expect(matchingEdgeIds(tube(from), [id], tube(to), [0, 1, 2, 3], false, bands)).toEqual([id]);
+    }
+  });
+
+  it("gives nothing rather than the edge of the other side of the wall", () => {
+    const old = channel(40, 60, 2, { length: 80 });
+    const fresh = channel(40, 60, 2, { length: 80 }).filter((edge) => !inside(edge.name));
+    expect(found(old, fresh, (name) => name === "inside top 1", hollowWallBands(hollow(2), hollow(2)))).toBeNull();
+    // Turned by 45 degrees nothing is known of where the walls lie: still no wrong edge.
+    expect(found(old, fresh, (name) => name === "inside top 1", [])).toBeNull();
+  });
+
+  it("knows the walls only of a body hollowed as it stands, straight along the axes", () => {
+    expect(hollowWallBands(hollow(1), hollow(1))).toHaveLength(1);
+    expect(hollowWallBands(hollow(1, {}, { rotation: 90 }), hollow(1, {}, { rotation: 90 }))).toHaveLength(1);
+    expect(hollowWallBands(hollow(1, {}, { rotation: 45 }), hollow(1, {}, { rotation: 45 }))).toEqual([]);
+    expect(hollowWallBands(hollow(1, {}, { rotationX: 90 }), hollow(1, {}, { rotationX: 90 }))).toEqual([]);
+    const baked = hollow(1, {}, { edgeTreatmentHistory: [{ id: "a", createdAt: 0, feature: { kind: "shell", amount: 1, edgeCount: 0 }, before: { rotation: 30 } }] } as unknown as Partial<WorkplaneShape>);
+    expect(hollowWallBands(hollow(1), baked)).toEqual([]);
+    // A body that is not hollow is looked at as before.
+    expect(hollowWallBands({ edgeTreatments: [] } as unknown as WorkplaneShape, hollow(1))).toBeNull();
+    // An edge rounded after the hollowing puts the next one its radius further in.
+    const twice = hollow(1, {}, { edgeTreatments: [{ kind: "shell", amount: 1, edgeCount: 0 }, { kind: "fillet", amount: 2, edgeCount: 4 }] } as Partial<WorkplaneShape>);
+    expect(hollowWallBands(twice, twice)?.map((bands) => bands[0].old[0])).toEqual([1, 3]);
+    // Several of them, side by side or on top of each other, and one that grows along its edge.
+    const thrice = hollow(1, {}, { edgeTreatments: [{ kind: "shell", amount: 1, edgeCount: 0 }, { kind: "chamfer", amount: 2, edgeCount: 4 }, { kind: "fillet", amount: 0.5, endAmount: 3, edgeCount: 1 }] } as Partial<WorkplaneShape>);
+    expect(hollowWallBands(thrice, thrice)?.map((bands) => bands[0].old[0])).toEqual([1, 4, 6]);
   });
 });

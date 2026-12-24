@@ -121,6 +121,8 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 {{ui:library.section.mechanics}} 下的 {{ui:shape.bearing}} 生成一个由独立内环与外环组成的一体打印滑动轴承，平放在打印平台上无需支撑即可打印。默认采用常用的 608 规格（{{ui:prop.bearingBore}} 8 mm、{{ui:prop.bearingOuterDiameter}} 22 mm、{{ui:prop.bearingWidth}} 7 mm），支持 {{ui:prop.bearingPreset}} 并可自由修改所有尺寸。内环上的 45° V形凸脊卡入外环对应凹槽（{{ui:prop.bearingRidgeDepth}}），以设定的径向{{ui:prop.bearingClearance}}（读取打印机间隙，未设置时为 0.4 mm）在轴向互不脱落且自由转动。两个环在精确 CAD 实体、STEP 导出及间隙检查（{{ui:clearance.splitParts}}）中始终保持为两个独立零件。
 
+![由两个分开的环一体打印的轴承，设置中有尺寸预设、内孔、外径和宽度。](shot:bearing)
+
 ## 弹簧
 
 {{ui:shape.spring}} 有 {{ui:prop.turns}} 和 {{ui:prop.wire}}。它们与高度一起决定弹簧的软硬。{{ui:prop.springHand}} 决定线材的走向：{{ui:spring.right}} 像常见的压簧，或 {{ui:spring.left}}。
@@ -346,9 +348,13 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 {{ui:shape.skadisSnapPeg}} 是一个单独的挂钉，可卡入槽孔，因此从上面取下东西时它仍留在板上。按插入时的样子平放打印，无需支撑。让凸钩朝下推入槽孔，直到咔哒一声：上方的细弹片把挂钉向下压，凸钩便落到板后。取下时，顶着弹片用力向上抬，再拔出。{{ui:prop.skadisArm}}、{{ui:prop.skadisArmThickness}} 和 {{ui:prop.skadisTip}} 决定挂臂。请按你的洞洞板测量 {{ui:prop.skadisBoard}}；挂钉晃动就把 {{ui:prop.skadisClearance}} 调小，难推进去就调大。
 
+![部件设为 Snap peg 的 Nordic Hook 形状及其设置：臂长、臂厚和尖端高度。](shot:skadis-snap-peg)
+
 ### 法式挂条
 
 {{ui:library.section.wallSystem}} 下的 {{ui:shape.frenchCleat}} 用来把东西挂在墙上，并且可以随时取下：它由两根挂条组成，每根都有一条斜边。一根斜面朝上并向墙倾斜，用螺丝固定在墙上；另一根斜面朝下，装在所挂物品的背面。重量使两个斜面互相拉紧，并把物品压向墙面。
+
+![法式挂条（French cleat）：两根斜面互相钩住的导轨，卡片中有导轨、长度、导轨高度、厚度、角度和间隙。](shot:french-cleat)
 
 {{ui:frenchCleat.part}} 可以并排生成两根挂条，也可以只生成一根：{{ui:frenchCleat.part.wall}} 或 {{ui:frenchCleat.part.hanger}}。两根都以大面平放，因此无需支撑即可打印。墙面挂条带螺丝头的大面朝向房间；另一根的大面朝向墙。要把后者与实体连在一起，请把它翻过来，让小面贴在实体背面，再把两者编组；此时请将 {{ui:frenchCleat.screws}} 设为 0。
 
@@ -399,6 +405,8 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 ## 拖链
 
 {{ui:library.section.systems}} 中的 {{ui:shape.energyChain}} 是一体打印的拖链,侧躺成螺旋形,链环从第一层起就在销轴上转动。每节链环下侧内板上的鸟嘴搭在下一节的底面上:它让拖链保持笔直,略微超过笔直,这样永远不会向另一侧下垂,并且只能向一个方向弯曲,直到最小半径(10 × 15 为 R18,15 × 20 为 R27)。15 × 20 是放大的 10 × 15:侧面看到的尺寸全部 1.5 倍,宽度方向 20/15 倍。
+
+![呈螺旋状躺放的拖链及其两个端件，卡片中有尺寸、长度和销间隙。](shot:energy-chain)
 
 在它的卡片上选择 {{ui:energyChain.size}} 和 {{ui:energyChain.length}}:滑块每次增加或减少一节,输入框接受所选单位的长度,按整节取整。下方卡片显示共几节以及拖链长度:开启 {{ui:energyChain.ends}} 时从一个端件外缘量到另一个,关闭时首尾之间;最多 1500 mm。{{ui:energyChain.pinPlay}} 是每根销轴在孔中的间隙:孔不变,销轴变细或变粗,直线止挡随之调整,因此任何间隙下拖链都保持笔直。{{ui:energyChain.windows}} 在通道侧壁上开窗,使拖链更轻。开启 {{ui:energyChain.ends}} 时,螺旋两端各有一个端件——带四个沉头螺丝孔的 U 形支架(M3,15 × 20 为 M4),两扇滑门立在拖链旁边。那里放不下时,它们会放到打印板的空角上;整条拖链放不下打印板时,卡片会提示。
 

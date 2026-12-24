@@ -34,7 +34,7 @@ Hold musen over en knapp for å se navnet på den. Hvis du er usikker på hva en
 
 ### Lim inn
 
-{{ui:editor.tool.paste}} ([[Ctrl]]+[[V]]) legger til det du kopierte med {{ui:editor.tool.copy}} i designet. {{ui:common.duplicate}} kopierer og limer inn i ett trinn. Når du limer inn, plasseres hver del litt ved siden av der den var. Deler som kommer fra et annet program kan havne langt unna utskriftsplaten, og for dem finnes {{ui:workspace.pasteCentered}} i innstillingene, under {{ui:workspace.controls}}: da settes delene samlet midt på arbeidsplanet og slippes ned på det. Vil du lime inn på et bestemt sted, høyreklikker du der og velger {{ui:contextMenu.pasteHere}}, eller peker på stedet og trykker [[Ctrl]]+[[Shift]]+[[V]]. Delene kommer da samlet med midten sin til det stedet og blir stående på arbeidsplanet.
+{{ui:editor.tool.paste}} ([[Ctrl]]+[[V]]) legger til det du kopierte med {{ui:editor.tool.copy}} i designet. {{ui:common.duplicate}} kopierer og limer inn i ett trinn. Når du limer inn, plasseres hver del litt ved siden av der den var. Deler som kommer fra et annet program kan havne langt unna utskriftsplaten, og for dem finnes {{ui:workspace.pasteCentered}} i innstillingene, under {{ui:workspace.controls}}: da settes delene samlet midt på arbeidsplanet og slippes ned på det. Vil du lime inn på et bestemt sted, høyreklikker du der og velger {{ui:contextMenu.pasteHere}}, eller peker på stedet og trykker [[Ctrl]]+[[Shift]]+[[V]]. Delene kommer da samlet med midten sin til det stedet og blir stående på arbeidsplanet. Når {{ui:inspector.snapGrid}} er slått på, følger begge rutenettet: Kopien av en del som ligger på rutenettet, ligger også på det.
 
 ### Slett
 

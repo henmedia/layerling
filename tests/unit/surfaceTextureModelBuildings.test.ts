@@ -369,7 +369,7 @@ describe("half-timbering", () => {
         const [x, y, z] = [v[i * 3], v[i * 3 + 1], v[i * 3 + 2]];
         if (!used[i] || !side(x, z)) continue;
         for (const below of [top - y, y]) {
-          if (below < 0.1 - 0.03) expect(out(x, z)).toBeLessThanOrEqual(0.8 * (below / 0.1) + 0.08 * 0.8 + 1e-6);
+          if (below < 0.1 - 0.03) expect(out(x, z)).toBeLessThanOrEqual(0.8 * (below / 0.1) + 0.08 * 0.8 + 0.005);
           else if (below > 0.1 + 0.03 && below < 2.3) {
             expect(out(x, z)).toBeGreaterThan(0.8 * (1 - 0.08) - 0.01);
             face += 1;

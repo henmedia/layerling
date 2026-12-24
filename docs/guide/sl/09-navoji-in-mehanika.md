@@ -121,6 +121,8 @@ Zobnik, Hirthova sklopka in jermenica se prilegajo na gred motorja s ploskvijo: 
 
 {{ui:shape.bearing}} v razdelku {{ui:library.section.mechanics}} ustvari drsni ležaj za tisk v enem kosu iz dveh ločenih koncentričnih obročev, ki ležita plosko na plošči brez podpor. Začne pri standardni velikosti 608 (8 mm {{ui:prop.bearingBore}}, 22 mm {{ui:prop.bearingOuterDiameter}}, 7 mm {{ui:prop.bearingWidth}}), ponuja {{ui:prop.bearingPreset}} in omogoča poljubno spreminjanje mer. 45° V-greben notranjega obroča se prilega utoru zunanjega ({{ui:prop.bearingRidgeDepth}}) z nastavljeno radialno zračnostjo ({{ui:prop.bearingClearance}}, iz zračnosti tiskalnika ali 0,4 mm). Oba obroča ostaneta ločena dela v natančnem CAD-telesu, izvozu STEP in preverjanju zračnosti ({{ui:clearance.splitParts}}).
 
+![Ležaj iz dveh ločenih obročev, natisnjenih v enem kosu, v nastavitvah prednastavitev velikosti, izvrtina, zunanji premer in širina.](shot:bearing)
+
 ## Vzmeti
 
 {{ui:shape.spring}} ima {{ui:prop.turns}} in {{ui:prop.wire}}. Skupaj z višino določajo, kako mehka postane vzmet. Pod {{ui:prop.springHand}} izbereš, v katero smer teče žica: {{ui:spring.right}} kot pri običajni tlačni vzmeti ali {{ui:spring.left}}.
@@ -346,9 +348,13 @@ Preprosteje je z {{ui:prop.tClipSeatHole}} v lastnostih sedeža: nastavi {{ui:pr
 
 {{ui:shape.skadisSnapPeg}} je posamezen zatič za obešanje stvari, ki se zaskoči v režo. Tako ostane v plošči, ko z njega kaj snameš. Natisni ga leže, tako kot se vstavi; podpor ne potrebuje. Potisni ga v režo z noskom navzdol, da klikne: tanka vzmet zgoraj potisne zatič navzdol in nosek zdrsne za ploščo. Snameš ga tako, da ga močno dvigneš proti vzmeti in izvlečeš. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} in {{ui:prop.skadisTip}} določajo roko. Za {{ui:prop.skadisBoard}} izmeri svojo ploščo, {{ui:prop.skadisClearance}} pa zmanjšaj, če se zatič maje, in povečaj, če gre težko noter.
 
+![Oblika Nordic Hook z delom, nastavljenim na Snap peg, in njene nastavitve: dolžina kraka, debelina kraka in višina konice.](shot:skadis-snap-peg)
+
 ### French cleat
 
 {{ui:shape.frenchCleat}} pod {{ui:library.section.wallSystem}} obesi stvari na steno tako, da jih lahko spet snameš: to sta letvi, vsaka z enim poševnim robom. Eno privijačiš na steno s poševnino navzgor in nagnjeno proti steni, druga je s poševnino navzdol na hrbtni strani tistega, kar tam visi. Teža potegne poševnini skupaj in predmet k steni.
+
+![Francoski nosilec (French cleat): dve tirnici, katerih poševnini se zatakneta, in kartica s tirnicami, dolžino, višino tirnice, debelino, kotom in zračnostjo.](shot:french-cleat)
 
 {{ui:frenchCleat.part}} naredi obe letvi drugo ob drugi ali samo eno: {{ui:frenchCleat.part.wall}} ali {{ui:frenchCleat.part.hanger}}. Obe ležita na svoji veliki ploskvi, zato se natisneta brez podpor. Pri stenski letvi velika ploskev z glavami vijakov gleda v prostor, pri drugi proti steni. Da to drugo združiš s telesom, jo obrni, z malo ploskvijo položi na hrbtno stran telesa in oboje združi v skupino; za to nastavi {{ui:frenchCleat.screws}} na 0.
 
@@ -398,6 +404,8 @@ Pod {{ui:foldingHandle.mount}} postavi {{ui:foldingHandle.mount.external}} nosil
 ## Energijska veriga
 
 {{ui:shape.energyChain}} v {{ui:library.section.systems}} je kabelska veriga, natisnjena v enem kosu, ležeča na boku v spirali; njeni členi se na zatičih vrtijo že od prve plasti. Kljun na spodnji notranji ploščici vsakega člena leži na dnu naslednjega: verigo drži ravno, malo čez ravno, da se nikoli ne povesi na drugo stran, in jo pusti upogniti le v eno smer, do najmanjšega polmera (R18 pri 10 × 15, R27 pri 15 × 20). 15 × 20 je povečana 10 × 15: vse, kar se vidi s strani, 1,5-krat, vse po širini 20/15-krat.
+
+![Verižni vodnik za kable v spirali z dvema končnima kosoma in njegova kartica z velikostjo, dolžino in zračnostjo čepov.](shot:energy-chain)
 
 Na kartici izbereš {{ui:energyChain.size}} in {{ui:energyChain.length}}: drsnik doda ali odvzame po en člen, polje pa sprejme dolžino v izbrani enoti, iz celih členov. Pod njim kartica pove, koliko členov je to in kako dolga je veriga, z {{ui:energyChain.ends}} od zunanjega roba enega končnika do drugega, brez njih od konca do konca; največ 1500 mm. {{ui:energyChain.pinPlay}} je reža okoli zatiča v luknji: luknja ostane, zatič se stanjša ali odebeli in ravni omejevalnik mu sledi, zato veriga ostane ravna pri vsaki zračnosti. {{ui:energyChain.windows}} izreže okna v stranske stene kanala za lažjo verigo. Z {{ui:energyChain.ends}} vsak konec spirale dobi končnik, nosilec U s štirimi poglobljenimi luknjami (M3, pri 15 × 20 M4), njuna dvoje drsnih vratc pa stojita ob verigi. Če tam ni prostora, gresta v proste kote plošče; kartica pove, ko cela veriga ne gre na ploščo.
 

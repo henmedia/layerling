@@ -51,6 +51,32 @@ function extrudedRegions({ sketchProfile: profile, sketchOperation }: WorkplaneS
   return sketchOperation && sketchOperation !== "extrude" ? [] : cadSketchRegions(profile);
 }
 
+/** The lines of the outlines in the order they go to the kernel, which numbers the edges in it, and which way each is walked. */
+const lineOrder = (regions: ReturnType<typeof extrudedRegions>) =>
+  regions.map(({ outer, holes }) => [outer, ...holes].map(({ steps }) => steps.map(({ segment, from: first }) => [segment.id, segment.startId === first.id])));
+
+/**
+ * Whether an outline lies across another in one of the two sketches, as a bar over a U, and the other one takes the outlines
+ * as other bodies and holes: a bar pulled back into an arm is a hole there, with as many edges, but its own in another order.
+ */
+function acrossOtherwise(before: WorkplaneShape, now: WorkplaneShape) {
+  let bars = 0;
+  const [was, is] = [before, now].map(({ sketchProfile }) => {
+    const across: Array<{ inner: number; outer: number }> = [];
+    try {
+      const order = sketchProfile ? JSON.stringify(lineOrder(cadSketchRegions(sketchProfile, across))) : null;
+      bars += across.length;
+      return order;
+    } catch {
+      // Open lines alone, built as a line: nothing lies across anything.
+      return null;
+    }
+  });
+  if (bars === 0) return false;
+  // A line round the outlines, one set in and the others: how the bar was cut there before cannot be told from the sketch.
+  return was !== is || [before, now].some((shape) => extrudedRegions(shape).length === 0);
+}
+
 /**
  * The order a sketch with a hole in a corner of its outline goes to the kernel in, both ways it may be built; null for
  * a sketch without one. The kernel numbers the edges in this order.
@@ -59,17 +85,17 @@ function cornerHoleOrder(shape: WorkplaneShape): string | null {
   const regions = extrudedRegions(shape);
   const inCorners = regionsWithHolesInCorners(regions);
   if (!inCorners && regions.every((region) => ringsInCorners(region.outer.steps) === null)) return null;
-  const order = (from: typeof regions) => from.map(({ outer, holes }) => [outer, ...holes].map(({ steps }) => steps.map(({ segment, from: first }) => [segment.id, segment.startId === first.id])));
-  return JSON.stringify([regions.some((region) => ringsTheWrongWay(region).length > 0), order(regions), inCorners && order(inCorners)]);
+  return JSON.stringify([regions.some((region) => ringsTheWrongWay(region).length > 0), lineOrder(regions), inCorners && lineOrder(inCorners)]);
 }
 
 /**
  * Whether the edges of a body built again from its sketch may have other numbers than those of the body before, though
  * they are as many: a hole in a corner of the outline that was filled and is cut now, or one whose points were dragged
- * so that it is walked the other way round or after another hole. Never for a sketch without such a hole.
+ * so that it is walked the other way round or after another hole. Or a bar across a U that is a hole in the other sketch.
+ * Never for a sketch without either.
  */
 export function sketchEdgesRenumbered(before: WorkplaneShape, now: WorkplaneShape): boolean {
-  return sketchHoleFilled(before) || cornerHoleOrder(before) !== cornerHoleOrder(now);
+  return sketchHoleFilled(before) || cornerHoleOrder(before) !== cornerHoleOrder(now) || acrossOtherwise(before, now);
 }
 
 /**

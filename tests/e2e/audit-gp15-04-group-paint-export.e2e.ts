@@ -11,7 +11,7 @@ import { meshForShape, type MeshData } from "@/lib/editorMeshCore";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { meshExportFile } from "@/lib/meshExportFile";
 import { DEFAULT_PAINT_TOOL, type PaintToolSettings } from "@/lib/paint";
-import { clearPaintedMeshCache, meshIsClosed, paintStrokeAt } from "@/lib/paintMesh";
+import { clearPaintedMeshCache, meshIsClosed, paintedWorldMesh, paintStrokeAt } from "@/lib/paintMesh";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { importedShapesFrom3mf } from "@/lib/threemfImport";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
@@ -83,8 +83,11 @@ async function export3mfColorAreas(shapes: WorkplaneShape[]) {
   );
   const areas = new Map<string, number>();
   for (const s of imp.shapes) {
-    const col = s.color.toLowerCase();
-    areas.set(col, (areas.get(col) ?? 0) + meshArea(meshForShape(s)));
+    // A closed body in several colours comes in painted: the faces of each colour on their own.
+    const { mesh, faceColors } = paintedWorldMesh(s) ?? { mesh: meshForShape(s), faceColors: null };
+    for (const col of new Set(faceColors ?? [s.color])) {
+      areas.set(col.toLowerCase(), (areas.get(col.toLowerCase()) ?? 0) + meshArea({ ...mesh, faces: mesh.faces.filter((_, face) => !faceColors || faceColors[face] === col) }));
+    }
   }
   return { exp, areas };
 }

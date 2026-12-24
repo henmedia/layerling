@@ -1,5 +1,5 @@
 import { circularArcCenter } from "@/lib/sketchCircularArc";
-import { polygonInside, type PlanePoint } from "@/lib/sketchContainment";
+import { NESTING_SAGITTA, polygonInside, REACH_BUDGET, REACH_ROWS, reachesOut, type PlanePoint } from "@/lib/sketchContainment";
 import type { SketchPoint, SketchProfile, SketchSegment } from "@/types/layerling";
 
 /**
@@ -936,8 +936,6 @@ function pieceAt(piece: Piece, t: number): DxfImportPoint {
 
 /** Steps a curve is read in to tell what lies in what. */
 const NESTING_STEPS = 8;
-/** How far finer steps may lie off a curve, in mm, where eight leave it open which outline lies in which. */
-const NESTING_SAGITTA = 0.01;
 /** How many pairs of a corner and a side the finer look may cost in a drawing; what costs more is answered in eight steps. */
 const NESTING_BUDGET = 1_000_000;
 
@@ -967,50 +965,6 @@ function outlinesCross(one: readonly PlanePoint[], other: readonly PlanePoint[])
     }
     return false;
   });
-}
-
-/** Rows the look at what reaches out is taken in. */
-const REACH_ROWS = 128;
-/** From this share of its area outside the other on, an outline is no hole of it but lies across it. */
-const REACH_SHARE = 0.02;
-/** How many sides over all rows that look may cost in a drawing; past it every pair keeps the answer of its corners. */
-const REACH_BUDGET = 8_000_000;
-
-/**
- * Whether a good part of `inner` lies outside `outer`, though all its corners lie in it: a bar laid across the opening of a
- * U. Asked by the area, row by row: a sound hole whose curve runs close over a corner of its outline crosses it in
- * straight steps too, but only by a hair.
- */
-function reachesOut(inner: readonly PlanePoint[], outer: readonly PlanePoint[]) {
-  let minZ = Infinity, maxZ = -Infinity, round = 0;
-  inner.forEach((point, index) => {
-    const next = inner[(index + 1) % inner.length];
-    minZ = Math.min(minZ, point.z);
-    maxZ = Math.max(maxZ, point.z);
-    round += Math.hypot(next.x - point.x, next.z - point.z);
-  });
-  const row = (maxZ - minZ) / REACH_ROWS;
-  const crossings = (polygon: readonly PlanePoint[], z: number) => {
-    const at: number[] = [];
-    for (let index = 0, last = polygon.length - 1; index < polygon.length; last = index, index += 1) {
-      const [a, b] = [polygon[last], polygon[index]];
-      if ((a.z > z) !== (b.z > z)) at.push(a.x + ((z - a.z) / (b.z - a.z)) * (b.x - a.x));
-    }
-    return at.sort((one, other) => one - other);
-  };
-  let whole = 0;
-  let within = 0;
-  for (let index = 0; index < REACH_ROWS; index += 1) {
-    const z = minZ + (index + 0.5) * row;
-    const mine = crossings(inner, z);
-    const theirs = crossings(outer, z);
-    for (let at = 0; at + 1 < mine.length; at += 2) {
-      whole += mine[at + 1] - mine[at];
-      for (let other = 0; other + 1 < theirs.length; other += 2) within += Math.max(0, Math.min(mine[at + 1], theirs[other + 1]) - Math.max(mine[at], theirs[other]));
-    }
-  }
-  const outside = (whole - within) * row;
-  return outside > REACH_SHARE * whole * row && outside > 2 * NESTING_SAGITTA * round;
 }
 
 /**

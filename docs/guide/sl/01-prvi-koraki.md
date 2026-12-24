@@ -34,7 +34,7 @@ Z miško se ustavi nad gumbom in videl boš njegovo ime. Če nisi prepričan, ka
 
 ### Prilepi
 
-{{ui:editor.tool.paste}} ([[Ctrl]]+[[V]]) doda v načrt to, kar si kopiral z {{ui:editor.tool.copy}}. {{ui:common.duplicate}} kopira in prilepi v enem koraku. Lepljenje postavi vsak del malo ob mesto, kjer je bil. Deli iz drugega programa lahko pristanejo daleč od plošče; zanje je v nastavitvah, pod {{ui:workspace.controls}}, {{ui:workspace.pasteCentered}}: lepljenje potem dele skupaj postavi na sredino delovne ravnine in jih spusti nanjo. Če želiš prilepiti na določeno mesto, tam klikni z desno tipko in izberi {{ui:contextMenu.pasteHere}} ali pokaži na mesto in pritisni [[Ctrl]]+[[Shift]]+[[V]]. Deli pridejo skupaj s svojo sredino na to mesto in stojijo na delovni ravnini.
+{{ui:editor.tool.paste}} ([[Ctrl]]+[[V]]) doda v načrt to, kar si kopiral z {{ui:editor.tool.copy}}. {{ui:common.duplicate}} kopira in prilepi v enem koraku. Lepljenje postavi vsak del malo ob mesto, kjer je bil. Deli iz drugega programa lahko pristanejo daleč od plošče; zanje je v nastavitvah, pod {{ui:workspace.controls}}, {{ui:workspace.pasteCentered}}: lepljenje potem dele skupaj postavi na sredino delovne ravnine in jih spusti nanjo. Če želiš prilepiti na določeno mesto, tam klikni z desno tipko in izberi {{ui:contextMenu.pasteHere}} ali pokaži na mesto in pritisni [[Ctrl]]+[[Shift]]+[[V]]. Deli pridejo skupaj s svojo sredino na to mesto in stojijo na delovni ravnini. Ko je vklopljena {{ui:inspector.snapGrid}}, se oboje drži njenih korakov: kopija dela, ki leži na mreži, prav tako leži na mreži.
 
 ### Izbriši
 

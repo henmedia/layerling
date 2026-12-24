@@ -6,6 +6,58 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- Fillet and Chamfer: a size at which the surface folds over itself or comes out inside out in one place (it happened at single sizes, for instance on a cross, on a tapered box, or around an end face beside an inner corner) is now refused as too large, with "Find the largest size that fits" beside it, like a size too large for its face. Designs saved with such a body open unchanged.
+
+- OBJ import: a closed body in several colours comes in as one body, the colour that covers most of it as its own and the others as paint that you can change like your own, as with 3MF. Before, each colour came in as a body of its own that was open where the colours met. Colours that are closed bodies of their own still come in as a body each. An object of more than a million triangles or more than 64 materials comes in as before. Designs you have saved stay as they are.
+
+- OBJ export: a painted body that you export as OBJ and import again into layerling is the same body with the same colours. Before, the colour of a painted side could be missing from the file. In files you exported earlier it still is.
+
+- 3MF import: the parts of one object from Bambu Studio or OrcaSlicer keep the names they have in the file. Before, parts in different filaments were called after the object with a number, "Name 1", "Name 2".
+
+- 3MF import: a body in several colours comes in as one body, the colour that covers most of it as its own and the others as paint that you can change like your own. Before, each colour came in as a body of its own that was open where the colours met, also from a 3MF that layerling had written for a painted body, and from OpenSCAD models with coloured parts joined or cut. Colours that are closed bodies of their own still come in as a body each. An object of more than a million triangles still comes in as a body per colour, and one of more than 64 colours as one body without them. Designs you have saved stay as they are.
+
+- **A raised surface texture leaves the inside of a hole smooth**: in a thick wall the pattern ran on into the inside faces of a round hole, a slot or a countersink and looked crumpled there. It now ends at the hole's edge. A wall you pick yourself keeps its pattern: with picked faces, with the inner walls switched on, or with "All round" chosen.
+
+- **Every raised surface texture ends cleanly at an edge**: grooves, knurling and honeycomb already stop under an even slope at an edge or a hole; now cells, bricks, tiles, half-timbering, stones, roofs, siding, knitting, rope, basket weave, carbon, bark, wood, images and the others do too, also all round a body that is not round. Before, they ended in frayed spikes there. How wide the slope is, the fade sets as before.
+
+- **Bricks out of the body stand out**: with the direction out of the body, or both ways, the joints were raised and the bricks lay low. Now the bricks stand and the joints are low, as they are when the pattern goes into the body. With the pattern as a part of its own, the bricks take the second colour and the joints that of the body.
+
+- A design saved before keeps the texture it has. It takes the new look when you change its texture.
+
+- **Hollow on an egg in halves answers at once**: the halves have a wall of their own already, and where a second one finds no room in it, the panel now says so within about a second and tells where their wall thickness is set. Before, it tried for half a minute, on some eggs for up to four minutes, and then only said that the walls were too thick. A transition with a wall of its own gets its answer at once too where no second wall fits, and an egg with a crack round it is hollowed in seconds instead of after half a minute or more. What the exact way refused once for a body is remembered for every shape, not only for imported meshes, so asking for the same walls again answers right away.
+
+- **Hollowing stops when nobody waits for it any more**: closing the Hollow panel, choosing another wall, undoing or leaving the design now ends a long hollowing on the mesh at once. Before, it ran on for up to three minutes, and joining, cutting or exporting something else waited behind it.
+
+- **Hollow on an imported mesh tries the exact way again for other walls and sides**: once a mesh had been refused with one wall and one side open, every other wall and side was hollowed as a mesh as well. Now a refusal counts only for the walls and the open sides it was given for, so a thinner wall or another open side can still come out exact; where it cannot, that takes a few seconds longer than before.
+
+- **The green turn arrow counts like the panel**: a number typed at the green arrow (Y) stood in the panel with the opposite sign, 0.37 as -0.37. The number at the arrow, the angle shown while you drag and the mouse wheel now count the way Rotate Y in the panel does, also for mirrored bodies, several bodies, groups and on a turned workplane, and the field opens with the panel's number (-45, not 315). So a number typed at the green arrow turns the other way than before, and so does a notch of the wheel there. Dragging turns a body as ever, and the red and blue arrows turn the same way as before.
+
+- **The bar in the sketch no longer covers "Extrusion sketch"**: with a line, a point or a picture selected, the bar with its actions lay on the green field that picks what the sketch becomes. It now stands just below it.
+
+- **Screw boss with ribs**: hold or point at the width handle and the panel frames Reach, the number it changes.
+
+- **Aligning by size keeps round shapes round**: with Alt held while aligning, a screw hole, a sector or a curved arrow was stretched to an oval along one axis. It now keeps one diameter, as with the handles. One that a design already holds as an oval stays as it is until it is given a size. A curved arrow now also reaches the chosen size exactly, it stopped a little beside it.
+
+- **Numbers in the sketch follow the language**: lengths, corner angles, the size of a selection or a picture, the tape measure and the line you are drawing are written with a comma where the language does so. A number typed is read with a comma or a point, as before.
+
+- Sketch: a bar drawn across a U no longer counts as a hole. Its corners lie in the two arms, but its middle reaches out of the U, so it is a body of its own, as any outline pushed over another. Before, only the bar was left when the sketch was finished, or the sketch could not be built. True holes stay holes, also where they touch the outline. A body made earlier keeps its shape when a design is opened, resized or its sketch is closed without a change; once its sketch is changed, both parts are built.
+
+- SVG import: a drawing with such a bar comes in as a sketch body with fill settings and Make layers, not as a mesh, and imported into the sketch the bar is no hole either.
+
+- **The numbers in the 3D view follow the language everywhere**: since the last version the tape measure writes a comma where the language does; the corner ruler, the sizes on a selected body, the angle while turning, the height while lifting, the way a body was moved, the distances from the middle of the plate, pinned sizes and the sizes at a ruler still had a point beside it. They now all read alike. A number typed is read with a comma or a point, as before.
+
+- **The pivot of several bodies as numbers**: with several bodies selected and a pivot set for them, the panel on the right shows its X, Y and Z, as it does for one body, so the point can be typed or nudged and not only dragged in the view.
+
+- **Screw holes, sectors and curved arrows stay round**: pulled at one side or typed at a size mark they became an oval, while the panel showed one diameter. Width and depth now change together, as on a cylinder; a slotted screw hole still takes a length of its own. A design that already holds an oval one opens as it was, and only the next size given to it makes it round. Several bodies or a group stretched together change as before. The AI bridge follows the same rule and says when a depth was not taken.
+
+### Moving and turning
+
+- **A pasted copy keeps to the snap grid (Discussion #3034, uninteressant2026):** Ctrl+V set the copy half the part's larger side away from the original, between 1 and 12 mm, whatever the snap grid was. The copy of a 20 mm cube came out on a 1 mm grid, that of a 15 mm cube 7.5 mm away between its lines, and on a 5 mm grid even large parts missed it with their 12 mm. The distance is now a whole number of grid steps, at least one, so the copy of a part that lies on the grid lies on it too. **Paste here** and Ctrl+Shift+V bring the parts to the pointer by whole steps as well; on a workplane set on a face the spot itself snaps, as for a new shape. In a sketch, a pasted or duplicated copy keeps to brick, inch and custom grids too, which its fixed 10 mm did not fit. With the grid off, all are as before. (`pasteNudgeFor` and `pasteAtShift` in `lib/pasteCentering.ts`, `pasteWorkplaneAt`; guide chapter 1 in every language.)
+
+### Hollowing
+
+- **A hollowed body with rounded edges keeps its walls when you resize it (found in a design of nwicklein, issue #2768):** Made much lower, narrower or larger, a body hollowed first and rounded or chamfered after said "The hollowing could not be recalculated at this size", and its walls and floor were squashed or stretched along. The editor looked for the rounded edges where a stretched body would have them, but walls stay as thick as they are. It now finds them, and no longer takes an outer edge for the inner one next to it when only the inner edges are rounded.
+
 ## 1.213.0
 
 ### Shapes
@@ -164,7 +216,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Whole-project check
 
-- **Whole-project check, everything new since 1.212.0 looked at once more:** **Scale by percent** keeps a tilted round body where it stands: a cylinder, cone or ball standing tilted on the plate floated above it when made larger and sank into it when made smaller, by 2.7 mm for a 20 x 40 mm post at 45 degrees halved. This was already so in version 1.212.0.
+- **Whole-project check of what is new since 1.212.0:** **Scale by percent** keeps a tilted round body where it stands: a cylinder, cone or ball standing tilted on the plate floated above it when made larger and sank into it when made smaller, by 2.7 mm for a 20 x 40 mm post at 45 degrees halved. This was already so in version 1.212.0.
 **Make exact** and the STEP export take an imported pyramid, tetrahedron or other small body of flat triangles; it was refused as "mostly free-form", in 1.212.0 too.
 A sloped or ridged building brick lying on its side stays on the plate when a handle makes it one row deep, or deeper again; it sank 0.9 mm in or rose above it.
 Several eggs selected together share their width and height in the properties, `+5` and `-5` work there, and a height above 400 mm can be typed.

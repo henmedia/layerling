@@ -1,1 +1,122 @@
-[]
+[
+  {
+    "topic": {
+      "en": "Surface textures",
+      "de": "Oberflächenmuster",
+      "da": "Overflademønstre"
+    },
+    "title": {
+      "en": "Clean edges and smooth holes for raised textures",
+      "de": "Saubere Kanten und glatte Löcher bei erhabenen Mustern",
+      "da": "Rene kanter og glatte huller ved hævede mønstre"
+    },
+    "body": {
+      "en": "A raised surface texture now ends under an even slope at every edge and around every hole, with nearly all patterns. Before, many of them ended in frayed spikes there. \"Fade in over\" still sets how wide the slope is.\n\nThe inside of a hole stays smooth, so a screw or a pin fits. With picked faces or \"Inner walls\" switched on, a hole gets the pattern as before.\n\nBricks out of the body now stand out, and the joints between them lie low.\n\nDesigns you have saved keep their texture. They take the new look when you change it.",
+      "de": "Ein erhabenes Oberflächenmuster läuft jetzt an jeder Kante und an jedem Loch in einer gleichmäßigen Schräge aus, und zwar bei fast allen Mustern. Bisher endeten viele dort in ausgefransten Zacken. Wie breit die Schräge wird, stellst du weiter mit „Einblenden über“ ein.\n\nDas Innere eines Lochs bleibt glatt, damit eine Schraube oder ein Stift hineinpasst. Mit ausgewählten Flächen oder eingeschalteten „Innenwänden“ bekommt es das Muster wie bisher.\n\nZiegel, die aus dem Körper herausstehen, stehen jetzt wirklich vor, und die Fugen dazwischen liegen tief.\n\nGespeicherte Entwürfe behalten ihr Muster. Sie bekommen das neue Aussehen, sobald du es änderst.",
+      "da": "Et hævet overflademønster slutter nu i en jævn skråning ved alle kanter og omkring alle huller, og det gælder næsten alle mønstre. Før endte mange af dem i flossede takker. Skråningens bredde indstilles stadig med “Ton ind over”.\n\nIndersiden af et hul forbliver glat, så en skrue eller en stift passer. Med valgte flader eller “Indre vægge” slået til får hullet mønsteret som før.\n\nMursten, der stikker ud af figuren, står nu frem, og fugerne mellem dem ligger dybt.\n\nGemte designs beholder deres mønster. De får det nye udseende, når du ændrer det."
+    },
+    "guide": {
+      "chapter": "shapes"
+    }
+  },
+  {
+    "topic": {
+      "en": "Files",
+      "de": "Dateien",
+      "da": "Filer"
+    },
+    "title": {
+      "en": "Colourful 3MF and OBJ files come in as one body",
+      "de": "Bunte 3MF- und OBJ-Dateien kommen als ein Körper herein",
+      "da": "Farvede 3MF- og OBJ-filer kommer ind som én figur"
+    },
+    "body": {
+      "en": "A closed body in several colours is now one body after the import: its main colour is its own, the others are paint that you can change like your own. Before, each colour came in as a body of its own that was open where the colours met.\n\nThe parts of one object from Bambu Studio or OrcaSlicer keep their names. And a painted body that you export as OBJ comes back with all its colours.",
+      "de": "Ein geschlossener Körper in mehreren Farben ist nach dem Import jetzt ein einziger Körper: Seine Hauptfarbe ist die eigene, die übrigen sind Bemalung, die du ändern kannst wie deine eigene. Bisher kam jede Farbe als eigener Körper herein, der dort offen war, wo die Farben aneinanderstoßen.\n\nDie Teile eines Objekts aus Bambu Studio oder OrcaSlicer behalten ihre Namen. Und ein bemalter Körper, den du als OBJ ausgibst, kommt mit allen Farben zurück.",
+      "da": "En lukket figur i flere farver er nu én figur efter importen: hovedfarven er dens egen, og de andre er maling, som du kan ændre ligesom din egen. Før kom hver farve ind som en figur for sig, der var åben, hvor farverne mødtes.\n\nDelene i et objekt fra Bambu Studio eller OrcaSlicer beholder deres navne. Og en malet figur, som du eksporterer som OBJ, kommer tilbage med alle farver."
+    },
+    "guide": {
+      "chapter": "files"
+    }
+  },
+  {
+    "topic": {
+      "en": "Hollowing",
+      "de": "Aushöhlen",
+      "da": "Udhuling"
+    },
+    "title": {
+      "en": "Hollowing: quicker answers, and it stops when you want",
+      "de": "Aushöhlen: schnellere Antworten, und es hört auf Wunsch auf",
+      "da": "Udhuling: hurtigere svar, og den stopper, når du vil"
+    },
+    "body": {
+      "en": "Closing the hollowing panel, choosing another wall or undoing now ends a long hollowing on a mesh at once. Before, it could run on for up to three minutes and hold up other steps.\n\nAn egg in two halves has a wall already: if a second one finds no room, the panel says so within about a second, not after half a minute or more.\n\nAn imported mesh gets another try at an exact result for every other wall and open side.\n\nA hollowed body with rounded edges keeps its walls when you make it much smaller or larger.",
+      "de": "Wenn du das Fenster „Körper aushöhlen“ schließt, eine andere Wand wählst oder rückgängig machst, endet ein langes Aushöhlen am Netz jetzt sofort. Bisher konnte es bis zu drei Minuten weiterlaufen und andere Schritte aufhalten.\n\nEin Ei in zwei Hälften hat schon eine Wand: Findet eine zweite keinen Platz, sagt das Fenster das nach etwa einer Sekunde und nicht erst nach einer halben Minute oder mehr.\n\nEin importiertes Netz bekommt für jede andere Wand und jede andere offene Seite einen neuen Versuch für ein exaktes Ergebnis.\n\nEin ausgehöhlter Körper mit runden Kanten behält seine Wände, wenn du ihn viel kleiner oder größer machst.",
+      "da": "Når du lukker vinduet “Hul form”, vælger en anden væg eller fortryder, stopper en lang udhuling af et net nu med det samme. Før kunne den køre videre i op til tre minutter og holde andre trin tilbage.\n\nEt æg i to halvdele har allerede en væg: Er der ikke plads til en til, siger vinduet det efter cirka et sekund og ikke først efter et halvt minut eller mere.\n\nEt importeret net får et nyt forsøg på et eksakt resultat for hver anden væg og åben side.\n\nEn udhulet figur med runde kanter beholder sine vægge, når du gør den meget mindre eller større."
+    },
+    "guide": {
+      "chapter": "solids"
+    }
+  },
+  {
+    "topic": {
+      "en": "Moving and turning",
+      "de": "Bewegen und Drehen",
+      "da": "Flytte og dreje"
+    },
+    "title": {
+      "en": "The green turn arrow counts like the panel",
+      "de": "Der grüne Drehpfeil zählt wie das Bedienfeld",
+      "da": "Den grønne drejepil tæller som panelet"
+    },
+    "body": {
+      "en": "A number typed at the green arrow now means the same as About Y in the panel. Before, its sign was the other way round. The mouse wheel there follows too; dragging feels as before.\n\nWith several bodies selected, their pivot can now be typed as X, Y and Z.\n\nScrew holes, sectors and curved arrows stay round when you pull them at one side.\n\nAll sizes drawn in the 3D view and in the sketch are now written in your language's number format.",
+      "de": "Eine Zahl, die du am grünen Pfeil eintippst, bedeutet jetzt dasselbe wie „Um Y“ im Bedienfeld. Bisher war das Vorzeichen umgekehrt. Das Mausrad dreht dort nun ebenfalls so herum; beim Ziehen bleibt alles wie gewohnt.\n\nSind mehrere Körper ausgewählt, lässt sich ihr Drehpunkt jetzt als X, Y und Z eintippen.\n\nSchraubenlöcher, Kreisausschnitte und gebogene Pfeile bleiben rund, wenn du an einer Seite ziehst.\n\nAlle Maße, die in der 3D-Ansicht und in der Skizze gezeichnet sind, haben jetzt ein Komma.",
+      "da": "Et tal, du skriver ved den grønne pil, betyder nu det samme som Omkring Y i panelet. Før var fortegnet omvendt. Musehjulet følger også med; at trække føles som før.\n\nMed flere figurer valgt kan deres rotationspunkt nu skrives som X, Y og Z.\n\nSkruehuller, cirkeludsnit og buede pile forbliver runde, når du trækker i en side.\n\nAlle mål i 3D-visningen og i skitsen skrives nu med komma."
+    },
+    "guide": {
+      "chapter": "select"
+    }
+  },
+  {
+    "topic": {
+      "en": "Moving and turning",
+      "de": "Bewegen und Drehen",
+      "da": "Flytte og dreje"
+    },
+    "title": {
+      "en": "Pasted copies stay on the snap grid",
+      "de": "Eingefügte Kopien bleiben auf dem Raster",
+      "da": "Indsatte kopier bliver på gitteret"
+    },
+    "body": {
+      "en": "Ctrl+V and \"Paste here\" now move the copy by whole steps of the snap grid you have set. If the original lies on the grid, so does the copy, whatever its size. Until now it could land between the lines, for example with a 15 mm cube.\n\nWith the grid off, nothing changes.",
+      "de": "Strg+V und „Hier einfügen“ versetzen die Kopie jetzt um ganze Schritte des eingestellten Rasters. Liegt das Original auf dem Raster, liegt auch die Kopie darauf, egal wie groß sie ist. Bisher konnte sie zwischen den Linien landen, zum Beispiel bei einem 15-mm-Würfel.\n\nBei ausgeschaltetem Raster bleibt alles wie gehabt.",
+      "da": "Ctrl+V og “Indsæt her” flytter nu kopien i hele trin af det snapgitter, du har valgt. Ligger originalen på gitteret, gør kopien det også, uanset størrelse. Før kunne den lande mellem linjerne, for eksempel med en terning på 15 mm.\n\nNår gitteret er slået fra, er alt som før."
+    },
+    "guide": {
+      "chapter": "start"
+    }
+  },
+  {
+    "topic": {
+      "en": "Sketch",
+      "de": "Skizze",
+      "da": "Skitse"
+    },
+    "title": {
+      "en": "Sketch: a bar across a U is no longer a hole",
+      "de": "Skizze: Ein Balken quer über einem U ist kein Loch mehr",
+      "da": "Skitse: en bjælke hen over et U er ikke længere et hul"
+    },
+    "body": {
+      "en": "A bar drawn across the two arms of a U is now a body of its own, joined with the U. Before, only the bar was left, or the sketch could not be built. Imported SVG drawings with such a bar come in as a sketch you can edit. True holes stay holes.",
+      "de": "Ein Balken, der quer über die beiden Arme eines U gezeichnet ist, ist jetzt ein eigener Körper und mit dem U verbunden. Bisher blieb nur der Balken übrig, oder die Skizze ließ sich nicht bauen. Importierte SVG-Zeichnungen mit so einem Balken kommen als bearbeitbare Skizze herein. Echte Löcher bleiben Löcher.",
+      "da": "En bjælke, der er tegnet hen over de to arme på et U, er nu en figur for sig, der hænger sammen med U'et. Før var kun bjælken tilbage, eller skitsen kunne ikke bygges. Importerede SVG-tegninger med sådan en bjælke kommer ind som en skitse, du kan redigere. Rigtige huller forbliver huller."
+    },
+    "guide": {
+      "chapter": "sketches"
+    }
+  }
+]

@@ -233,12 +233,22 @@ describe("the pattern as a part of its own", () => {
     // The bricks lie deeper in the body: body and part together are less than the plain roof, by the bricks' sinking.
     const sunk = plainRoof - volume(surfaceTexturePositions(uneven)) - filling;
     expect(sunk).toBeGreaterThan(0.2 * joints);
-    // Raised, the same: the part is the joints standing out, not a skin over the bricks.
-    const raisedEven = applySurfaceTexture(roof, { ...laid, direction: "outward" });
-    const raisedUneven = applySurfaceTexture(roof, { ...laid, direction: "outward", brickVary: 0.45 });
+    // Raised in a design made up to 1.213.0, the same: the part is the joints standing out, not a skin over the bricks.
+    const raisedEven = applySurfaceTexture(roof, { ...laid, direction: "outward", asIn1213: true });
+    const raisedUneven = applySurfaceTexture(roof, { ...laid, direction: "outward", brickVary: 0.45, asIn1213: true });
     expectClosedManifold(raisedUneven.part!);
     const raisedJoints = volume(surfaceTexturePositions(raisedEven.part!));
     expect(Math.abs(volume(surfaceTexturePositions(raisedUneven.part!)) - raisedJoints)).toBeLessThan(0.15 * raisedJoints);
+    // Since then the bricks stand out and are the part, each a little lower when laid unevenly; the joints are the body.
+    const bricks = applySurfaceTexture(roof, { ...laid, direction: "outward" });
+    const unevenBricks = applySurfaceTexture(roof, { ...laid, direction: "outward", brickVary: 0.45 });
+    expectClosedManifold(bricks.part!);
+    expectClosedManifold(unevenBricks.part!);
+    const standing = volume(surfaceTexturePositions(bricks.part!));
+    expect(standing).toBeGreaterThan(1.5 * raisedJoints);
+    const lower = volume(surfaceTexturePositions(unevenBricks.part!)) / standing;
+    expect(lower).toBeGreaterThan(0.7);
+    expect(lower).toBeLessThan(0.97);
   }, 120_000);
 
   it("starts in a colour that stands out against the body", () => {
