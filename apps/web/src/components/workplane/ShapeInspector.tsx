@@ -16815,10 +16815,10 @@ export function RangeProperty({
             window.addEventListener("blur", finish);
           }}
           onChange={(event) => handleSliderChange(Number(event.currentTarget.value))}
-          onDoubleClick={() => {
-            // A finger's taps beside the knob make a double click without a press here (lib/rangeTouch.ts): an old press is none of its.
+          onDoubleClick={(event) => {
+            // A finger's taps beside the knob make a double click without a press here (lib/rangeTouch.ts): an old press is none of its. That one counts no clicks.
             const [first, second] = sliderPressesRef.current;
-            const madeOther = !takeBack && second && first.targetId === targetId && Date.now() - first.at < DOUBLE_CLICK_MS ? first.takeBack : undefined;
+            const madeOther = !takeBack && event.detail > 0 && second && first.targetId === targetId && Date.now() - first.at < DOUBLE_CLICK_MS ? first.takeBack : undefined;
             sliderPressesRef.current = [];
             (madeOther ?? onDefault)?.();
           }}

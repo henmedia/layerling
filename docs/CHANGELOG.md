@@ -6,6 +6,12 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Gridfinity: numbers for the dividers in a split compartment:** the dividers between the parts of a split compartment could only be moved by their grips in the view. Now each one has its own field under the split count, in millimetres or inches, measured from the left or back side of the compartment.
+
+- **Box: corner and edge rounding as numbers:** the two dots on a box that round its corners and its top and bottom edges now have their fields in the properties too. The first value makes a rounded box of it, as pulling the dot does; at 0 it stays a box.
+
+- **Handles show their field on more shapes:** on the star, arrow, keyhole, egg, threads, bearing, pulley, Gridfinity, transition and Braille plate, a size handle now frames the field whose number it changes, and a click on it puts the cursor there. The dots for a slope, a narrowing, a corner radius and the rounding of the top edges do the same.
+
 - **3MF from OpenSCAD:** a model with a hole or a hollow, saved by a development version of OpenSCAD, comes in as one closed body again. The program gives cut faces a colour of their own, and layerling made a second, open body of them. With several coloured bodies each hollow goes to the body it is in.
 
 - **3MF from Bambu Studio:** some projects lost the names and filament colours of all their objects on import, because of quotes in a single setting. They are read now, with the colour changes by height.

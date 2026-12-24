@@ -168,10 +168,13 @@ describe("a Box has its corner and its edge rounding as numbers", () => {
       view.set(view.slider("cornerFillet"), "4");
       view.draw();
       press();
-      now.mockReturnValue(160_000);
-      act(() => { view.slider("cornerFillet").dispatchEvent(new MouseEvent("dblclick", { bubbles: true })); });
-      view.draw();
-      expect(view.shape().kind).toBe("roundedBox");
+      // Soon after the presses as well as long after them: the taps count no clicks.
+      for (const later of [101_400, 160_000]) {
+        now.mockReturnValue(later);
+        act(() => { view.slider("cornerFillet").dispatchEvent(new MouseEvent("dblclick", { bubbles: true })); });
+        view.draw();
+        expect(view.shape().kind).toBe("roundedBox");
+      }
     } finally {
       now.mockRestore();
     }
