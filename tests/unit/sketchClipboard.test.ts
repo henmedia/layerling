@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { copySketchSelection, freeSketchPasteOffset, pasteSketchClipboard } from "@/lib/sketchClipboard";
+import { copySketchSelection, freeSketchPasteOffset, pasteSketchClipboard, sketchPasteGap } from "@/lib/sketchClipboard";
 import type { SketchProfile } from "@/types/layerling";
 
 const square = (prefix: string, x: number, z: number, size: number): SketchProfile => ({
@@ -128,5 +128,14 @@ describe("sketch clipboard", () => {
       const offset = freeSketchPasteOffset(profile, copySketchSelection(profile, whole())!, plate);
       expect(offset).toEqual({ x: -30, z: 0 });
     });
+  });
+});
+
+describe("a copy in the sketch keeps to the snap grid (Discussion #3034)", () => {
+  it("takes the 10 mm where they fit the grid, else the next whole number of steps", () => {
+    for (const step of [0, 0.1, 0.25, 1, 2, 5, 10]) expect(sketchPasteGap(step)).toBe(10);
+    expect(sketchPasteGap(8)).toBe(16);
+    expect(sketchPasteGap(42)).toBe(42);
+    expect(sketchPasteGap(25.4 / 4)).toBeCloseTo(12.7, 6);
   });
 });

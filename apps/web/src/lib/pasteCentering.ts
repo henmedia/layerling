@@ -1,5 +1,5 @@
 import { meshForShape } from "@/lib/editorMeshCore";
-import { placementWorkplaneIsBase, type PlacementWorkplane } from "@/lib/placementWorkplaneFrame";
+import type { PlacementWorkplane } from "@/lib/placementWorkplaneFrame";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /**
@@ -43,19 +43,22 @@ export function pasteCenteringShift(shapes: WorkplaneShape[], workplane: Placeme
   };
 }
 
+/** The spot "Paste here" and Ctrl+Shift+V set the parts at: a workplane with its origin there; `onPlate` when it is the plate itself. */
+export type PasteSpot = PlacementWorkplane & { onPlate?: boolean };
+
 /**
  * The move of "Paste here" and Ctrl+Shift+V (Discussion #2203): as `pasteCenteringShift`, to the spot under the pointer.
  * On the plate with a snap grid set (`gridStep` in millimetres, 0 for off) the parts move by whole steps of it, so the
  * copy of a part that lies on the grid lies on it too, whatever its size (Discussion #3034): with its middle on the
- * grid instead, the sides of a 15 mm part would lie between the lines. On any other workplane the spot itself has been
- * set on the grid already (`pasteWorkplaneAt`).
+ * grid instead, the sides of a 15 mm part would lie between the lines. The copy is kept as if on the first plate and each
+ * plate's grid counts from its own middle, so the steps count from the middle of the plate pasted on (`plateMiddle`).
+ * On any other workplane the spot itself has been set on the grid already (`pasteWorkplaneAt`).
  */
-export function pasteAtShift(shapes: WorkplaneShape[], at: PlacementWorkplane, gridStep = 0) {
+export function pasteAtShift(shapes: WorkplaneShape[], at: PasteSpot, gridStep = 0, plateMiddle = { x: 0, z: 0 }) {
   const shift = pasteCenteringShift(shapes, at);
-  const onPlate = Math.abs(at.origin.y) < 1e-6 && placementWorkplaneIsBase({ ...at, origin: { x: 0, y: 0, z: 0 } });
-  if (!shift || !(gridStep > 0) || !onPlate) return shift;
-  const wholeSteps = (move: number) => Number((Math.round(move / gridStep) * gridStep).toFixed(6));
-  return { ...shift, x: wholeSteps(shift.x), z: wholeSteps(shift.z) };
+  if (!shift || !(gridStep > 0) || !at.onPlate) return shift;
+  const wholeSteps = (move: number, from: number) => Number((from + Math.round((move - from) / gridStep) * gridStep).toFixed(6));
+  return { ...shift, x: wholeSteps(shift.x, plateMiddle.x), z: wholeSteps(shift.z, plateMiddle.z) };
 }
 
 /** How far a plain paste sets the copies from the originals, along x and z, at most. */

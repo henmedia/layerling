@@ -229,7 +229,7 @@ import { shapesBeforeDragWithStep } from "@/lib/dragCancelWithStep";
 import { shapesWithPatchesInTurn } from "@/lib/shapePatchesInTurn";
 import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds, cloneWorkplaneShapesWithFreshIds, normalizeGroupResize, cleanNearZero, cleanRotationDegrees, isNonSolidShape, meshYawDegrees, preservesEdgeTreatmentSize, serializeShapesForSync, shapeDepth, shapeExtrudeDeformPatch, shapeHasShapeDeform, shapeHasTaper, shapeHasExtrudeDeform, shapeTaperPatch, resizedShapeSize, shapeTransformShouldRemainEditable, shapeWidth, shapeWithParametricSource, patchTouchesBodyParameters, withHoleMode, workplaneShapesEqual, shellNeedingRebuild, shellRebuildEntry, shellSizingBody, hollowStretchSincePicture, shellRebuildReference, edgeTreatmentsAfterShell } from "@/lib/workplaneShapes";
 import { normalizeRibStyle, ribFootSwitch, ribGussetWallKeepingPlace, ribLengthKeepingPatch, ribThicknessOnFootPatch } from "@/lib/rib";
-import { pasteAtShift, pasteCenteringShift, pasteNudged } from "@/lib/pasteCentering";
+import { pasteAtShift, pasteCenteringShift, pasteNudged, type PasteSpot } from "@/lib/pasteCentering";
 import { faceWorkplaneCenteringShift, workplaneCenteringOffset, workplaneFootprintBounds } from "@/lib/workplaneCentering";
 import { measuredShapesExtent, pruneUnusedSharedViewportResources } from "@/components/workplane/ViewportOverlays";
 import { bakeCadMetadataForShapeTransform, cadBrepTransformForShape, cadModifierPrimitiveForAnalyticShape, cadModifierPrimitiveForBakedShape, importedStepPartForShape } from "@/lib/cadBakeMetadata";
@@ -290,7 +290,7 @@ import { sketchEdgesRenumbered } from "@/lib/sketchHoleFilled";
 import { joinOpenEnds, openEndPoints } from "@/lib/sketchPointJoin";
 import { mirrorSketchSelection, SKETCH_MIRROR_HORIZONTAL, SKETCH_MIRROR_VERTICAL, sketchMirrorAxisThroughSegment } from "@/lib/sketchMirror";
 import { relateSketchLine, type SketchLineRelation } from "@/lib/sketchLineRelation";
-import { copySketchSelection, freeSketchPasteOffset, pasteSketchClipboard, type SketchClipboard } from "@/lib/sketchClipboard";
+import { copySketchSelection, freeSketchPasteOffset, pasteSketchClipboard, sketchPasteGap, type SketchClipboard } from "@/lib/sketchClipboard";
 import { sketchSelectedPointIds, sketchSelectionCount, toggleSketchSelection } from "@/lib/sketchSelection";
 import { applySketchCorners } from "@/lib/sketchFilletChamfer";
 import { rememberSketchCornerSize } from "@/lib/sketchCornerMemory";
@@ -3917,10 +3917,10 @@ export function LayerlingEditor({
   // Ctrl+V waits for the browser's paste event (#1548): the press it belongs to, and the one still waiting for it.
   const pasteKeyPressRef = useRef(0);
   const pasteKeyPendingRef = useRef(0);
-  const pasteShapeRef = useRef<(systemText?: string, at?: PlacementWorkplane | null) => Promise<void>>(async () => {});
+  const pasteShapeRef = useRef<(systemText?: string, at?: PasteSpot | null) => Promise<void>>(async () => {});
   // Ctrl+Shift+V: the view hands over the spot under the pointer to paste at (Discussion #2203).
-  const pasteAtPointerRef = useRef<(() => PlacementWorkplane | null) | null>(null);
-  const pasteKeyAtRef = useRef<PlacementWorkplane | null>(null);
+  const pasteAtPointerRef = useRef<(() => PasteSpot | null) | null>(null);
+  const pasteKeyAtRef = useRef<PasteSpot | null>(null);
   const [systemClipboardSupported, setSystemClipboardSupported] = useState(false);
   const [history, setHistory] = useState<EditorHistoryEntry[]>(() => (initialHistoryStateRef.current as EditorHistoryState).entries);
   const [historyIndex, setHistoryIndex] = useState(() => (initialHistoryStateRef.current as EditorHistoryState).index);
@@ -8656,7 +8656,7 @@ export function LayerlingEditor({
   const insertSketchCopy = useCallback((source: SketchClipboard, message: string, at?: { x: number; z: number }) => {
     const { width, depth } = workspaceSettingsRef.current;
     const plate = { minX: -width / 2, maxX: width / 2, minZ: -depth / 2, maxZ: depth / 2 };
-    const offset = at ?? freeSketchPasteOffset(sketchProfile, source, plate);
+    const offset = at ?? freeSketchPasteOffset(sketchProfile, source, plate, sketchPasteGap(snapGridStep(snapGridRef.current)));
     const pasted = pasteSketchClipboard(sketchProfile, source, offset, createLocalId);
     // Turned away: nothing was added, so nothing new is selected (Antigravity round 38).
     if (!commitSketchProfile(pasted.profile, message)) return;
@@ -10445,7 +10445,7 @@ export function LayerlingEditor({
    * menu of its own (#1548). `at`: "Paste here" and Ctrl+Shift+V set the parts there, standing on the workplane
    * (Discussion #2203).
    */
-  const pasteShape = useCallback(async (systemText?: string, at?: PlacementWorkplane | null) => {
+  const pasteShape = useCallback(async (systemText?: string, at?: PasteSpot | null) => {
     const sourceProjectId = projectInfoRef.current.projectId;
     // The newest copy wins, wherever it landed: this tab, another tab (local
     // storage) or another browser (system clipboard).
@@ -10474,8 +10474,10 @@ export function LayerlingEditor({
     // With "Paste in the middle and drop" the parts come together to the middle of the workplane and stand on it,
     // wherever the other program had them (#876); else each is moved a little from where it was. Both
     // this and "Paste here" move by whole steps of the snap grid (Discussion #3034).
+    const plates = workspaceSettingsRef.current;
+    const plate = at ? plateIndexAt(plates, at.origin.x, at.origin.z) : 0;
     const centering = at
-      ? pasteAtShift(copies, at, snapGridStep(snapGridRef.current))
+      ? pasteAtShift(copies, at, snapGridStep(snapGridRef.current), { x: plateCenterX(plates, plate), z: plateCenterZ(plates, plate) })
       : workspaceSettings.pasteCentered ? pasteCenteringShift(copies, placementWorkplaneRef.current) : null;
     const placed = centering
       ? copies.map((shape) => ({
@@ -31263,13 +31265,13 @@ export function LayerlingEditor({
    * Auswahl - der Viewport hat den angeklickten Koerper schon ausgewaehlt.
    */
   // `stack`: every body under the pointer, front to back; `listing`: the menu shows them for "Select other" (#804).
-  const [shapeContextMenu, setShapeContextMenu] = useState<{ x: number; y: number; onShape: boolean; stack: string[]; listing?: boolean; plateListing?: boolean; facePoint?: { x: number; y: number; z: number }; centreView?: () => void; pasteAt?: PlacementWorkplane } | null>(null);
+  const [shapeContextMenu, setShapeContextMenu] = useState<{ x: number; y: number; onShape: boolean; stack: string[]; listing?: boolean; plateListing?: boolean; facePoint?: { x: number; y: number; z: number }; centreView?: () => void; pasteAt?: PasteSpot } | null>(null);
   const [menuHighlightIds, setMenuHighlightIds] = useState<string[]>([]);
   const closeShapeContextMenu = useCallback(() => {
     setShapeContextMenu(null);
     setMenuHighlightIds([]);
   }, []);
-  const openShapeContextMenu = useCallback((request: { shapeId: string | null; clientX: number; clientY: number; stackIds: string[]; inSelection?: boolean; facePoint?: { x: number; y: number; z: number }; centreView?: () => void; pasteAt?: PlacementWorkplane }) => {
+  const openShapeContextMenu = useCallback((request: { shapeId: string | null; clientX: number; clientY: number; stackIds: string[]; inSelection?: boolean; facePoint?: { x: number; y: number; z: number }; centreView?: () => void; pasteAt?: PasteSpot }) => {
     // Empty space inside the selection frame counts as the selection, so it gets the full menu too (#1282).
     setShapeContextMenu({ x: request.clientX, y: request.clientY, onShape: Boolean(request.shapeId) || Boolean(request.inSelection), stack: request.stackIds, facePoint: request.facePoint, centreView: request.centreView, pasteAt: request.pasteAt });
     setMenuHighlightIds([]);

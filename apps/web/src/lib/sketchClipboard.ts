@@ -19,6 +19,11 @@ export type SketchClipboardSelection =
 /** Space left between a pasted copy and its source; also the step offsets are rounded to, so a copy stays on the grid. */
 export const SKETCH_PASTE_GAP = 10;
 
+/** That space in whole steps of the snap grid (0 for off), for the grids 10 mm does not fit: bricks, inches, custom ones (Discussion #3034). */
+export function sketchPasteGap(gridStep: number): number {
+  return gridStep > 0 ? Number((Math.ceil(SKETCH_PASTE_GAP / gridStep - 1e-6) * gridStep).toFixed(6)) : SKETCH_PASTE_GAP;
+}
+
 /** How close a pasted outline may come to an existing one before it counts as touching. */
 const PASTE_CLEARANCE = 1;
 /** How many steps out the search for a free spot goes before giving up. */

@@ -4,6 +4,7 @@ import type { ThreeState } from "@/components/workplane/ViewportOverlays";
 import { cameraMaxDistanceOf, panCameraTo } from "@/components/workplane/cameraRig";
 import { aimPickRay, firstShapeHit, pickShapeIdAt, RENDER_LAYER_SHAPES } from "@/components/workplane/viewportPicking";
 import { snapValue } from "@/components/workplane/viewportResize";
+import type { PasteSpot } from "@/lib/pasteCentering";
 import { bodyLocked } from "@/lib/shapeLock";
 import { horizontalPlacementWorkplane, placementWorkplaneCoordinates, placementWorkplaneIsBase, placementWorkplanePoint, type PlacementWorkplane } from "@/lib/placementWorkplane";
 import type { WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
@@ -79,11 +80,12 @@ export function viewCentreAt(state: ThreeState, clientX: number, clientY: number
  * the spot is the nearest one of the grid, as for a new shape set down there; on the plate the parts themselves move by
  * whole steps instead (`pasteAtShift`, Discussion #3034).
  */
-export function pasteWorkplaneAt(state: ThreeState, clientX: number, clientY: number, drawn: PlacementWorkplane, gridStep = 0): PlacementWorkplane | null {
+export function pasteWorkplaneAt(state: ThreeState, clientX: number, clientY: number, drawn: PlacementWorkplane, gridStep = 0): PasteSpot | null {
   aimPickRay(state, clientX, clientY);
   const point = workplanePointOnRay(state.raycaster.ray, drawn);
   if (!point || point.distanceTo(state.controls.target) > cameraMaxDistanceOf(state)) return null;
-  if (!(gridStep > 0) || placementWorkplaneIsBase(drawn)) return { ...drawn, origin: { x: point.x, y: point.y, z: point.z } };
+  const onPlate = placementWorkplaneIsBase(drawn);
+  if (!(gridStep > 0) || onPlate) return { ...drawn, origin: { x: point.x, y: point.y, z: point.z }, onPlate };
   const local = placementWorkplaneCoordinates(drawn, point);
   return { ...drawn, origin: placementWorkplanePoint(drawn, snapValue(local.x, gridStep), snapValue(local.z, gridStep)) };
 }

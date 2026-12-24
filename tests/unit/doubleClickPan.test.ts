@@ -155,9 +155,11 @@ describe("Centre the view here, from the right-click menu (Discussion #2198)", (
     const onPlate = pasteWorkplaneAt(state, at.x, at.y, flat, 5)!;
     expect(onPlate.origin.x).toBeCloseTo(31.7, 6);
     expect(onPlate.origin.z).toBeCloseTo(12.2, 6);
+    expect(onPlate.onPlate).toBe(true);
     const moved = pasteWorkplaneAt(state, at.x, at.y, { ...flat, origin: { x: 1, y: 0, z: 1 } }, 5)!;
     expect(moved.origin.x).toBeCloseTo(31, 6);
     expect(moved.origin.z).toBeCloseTo(11, 6);
+    expect(moved.onPlate).toBeFalsy();
     const free = pasteWorkplaneAt(state, at.x, at.y, flat)!;
     expect(free.origin.x).toBeCloseTo(31.7, 6);
   });
