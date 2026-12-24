@@ -2728,6 +2728,11 @@ function worldSizeOfShapes(shapes: readonly WorkplaneShape[]) {
   return max.sub(min);
 }
 
+/** Where bodies really end below, in the world: Scale by percent grows them from there. */
+function bottomOfShapes(shapes: readonly WorkplaneShape[]) {
+  return measuredShapesExtent(shapes, new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3()).min.y;
+}
+
 function alignmentStatuses(selection: WorkplaneShape[], anchorId: string | null, axes: AlignAxes | null = null, scene: readonly WorkplaneShape[] = selection): AlignHandleStatus[] {
   if (selection.length < 2) {
     return [];
@@ -10195,7 +10200,7 @@ export function LayerlingEditor({
       const picked = shapesRef.current.filter((shape) => ids.includes(shape.id));
       return { ok: false as const, message: picked.some(bodyLocked) ? bodyLockRefusalMessage(picked) : t("status.selectShapeFirst") };
     }
-    const result = scaleShapesByPercentKeepingZones(targets, percent, mode, (shape) => shapeDimensionLimit(workspaceSettingsRef.current, shape.kind, 1000), shapesRef.current);
+    const result = scaleShapesByPercentKeepingZones(targets, percent, mode, (shape) => shapeDimensionLimit(workspaceSettingsRef.current, shape.kind, 1000), shapesRef.current, bottomOfShapes);
     if (!result.ok) {
       const message = result.reason === "percent"
         ? t("scalePercent.errorPercent")
@@ -30464,7 +30469,7 @@ export function LayerlingEditor({
       return canonicalizeShape(bakeShapeTransformIntoMesh(rotated));
     });
 
-    const angleLabel = Number(angleDegrees.toFixed(1));
+    const angleLabel = Number(angleDegrees.toFixed(2));
     commitShapes(
       nextShapes,
       selectedIds,

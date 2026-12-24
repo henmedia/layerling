@@ -195,10 +195,13 @@ export function scaleShapesByPercent(
   aroundBox?: THREE.Box3,
   /** Further bodies whose size is not theirs to scale (a lid that follows its channel): only moved, like one of a fixed size. */
   keepsSize: (shape: WorkplaneShape) => boolean = () => false,
+  /** Where bodies really end below. The box turned with a tilted round one reaches deeper: grown from there, it left the plate. */
+  bottomOf: (shapes: readonly WorkplaneShape[]) => number = (bodies) => worldBoxOfShapes(bodies).min.y,
 ): ScaleByPercentResult {
   if (!Number.isFinite(percent) || percent < SCALE_PERCENT_MIN || percent > SCALE_PERCENT_MAX) return { ok: false, reason: "percent" };
   const factor = percent / 100;
   const together = aroundBox ?? worldBoxOfShapes(shapes);
+  if (!aroundBox && mode === "together" && shapes.length) together.min.y = bottomOf(shapes);
   const patches: Array<{ id: string; patch: Partial<WorkplaneShape> }> = [];
   for (const shape of shapes) {
     // A part of one size (the Slot Peg) is not scaled: on its own it stays, in a layout it moves with it, its underside
@@ -206,7 +209,7 @@ export function scaleShapesByPercent(
     if (hasFixedSize(shape) || keepsSize(shape)) {
       if (mode === "each" || (shapes.length === 1 && !aroundBox)) continue;
       const middle = together.getCenter(new THREE.Vector3());
-      const bottom = worldBoxOfShapes([shape]).min.y;
+      const bottom = bottomOf([shape]);
       patches.push({
         id: shape.id,
         patch: {
@@ -223,7 +226,7 @@ export function scaleShapesByPercent(
     const own = mode === "each" ? worldBoxOfShapes([shape]) : together;
     const middle = own.getCenter(new THREE.Vector3());
     // The point it grows from: the middle of the box, at its bottom.
-    const from = new THREE.Vector3(middle.x, own.min.y, middle.z);
+    const from = new THREE.Vector3(middle.x, mode === "each" ? bottomOf([shape]) : own.min.y, middle.z);
     const centre = new THREE.Vector3(shape.x, (shape.elevation ?? 0) + shape.height / 2, shape.z);
     const next = from.clone().add(centre.sub(from).multiplyScalar(factor));
     const height = shape.height * factor;
