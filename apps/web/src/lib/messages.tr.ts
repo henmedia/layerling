@@ -1615,7 +1615,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "shell.errorTooThick": "Bu gövde için duvarlar bu kadar kalın olamaz. Daha ince bir duvar seçin.",
   "shell.errorRoundedEdges": "Bu kutunun üst ve alt kenarları yuvarlatılmış ve duvar bu yuvarlatmadan belirgin şekilde ince olmalı. Daha ince bir duvar seçin veya içini boşaltmadan önce üst ve alt kenarların yuvarlatmasını 0 yapın. Yine olmazsa alt bilgideki \"Hata raporu\" tasarımı bir rapor için kaydeder.",
   "shell.errorCannotHollow": "Bu gövdenin içi, çok ince bir duvarla bile boşaltılamıyor. Dış hattı muhtemelen CAD çekirdeği için yeterince temiz değil; dış kenara değen bir oyuk, örneğin içe aktarılmış bir şeklin alt kenarına kadar inen bir kapı kesiği buna neden olabilir.",
-  "shell.errorHalvesHollow": "Bu yumurtanın yarımlarının içi zaten boş. Duvarını kalınlaştırmak veya inceltmek için bu aracı kapat ve yumurtanın ayarlarında “{field}” değerini değiştir.",
+  "shell.errorHalvesHollow": "Bu yumurtanın yarımlarının içi zaten boş. Duvarını kalınlaştırmak veya inceltmek için bu aracı kapatın ve yumurtanın ayarlarında “{field}” değerini değiştirin.",
   "shell.errorHollowGrid": "CAD çekirdeği bu gövdeyi oyamıyor. Ağ olarak yalnızca içe doğru düz duvarlar alır, iç kenarları yuvarlatılmış olur. Önce şunu kapatın: {settings}",
   "shell.errorNoFlatTop": "Bu gövdenin açık bırakılacak düz bir üst yüzeyi yok. Küreler ve serbest şekillerin içi bu şekilde boşaltılamaz.",
   "shell.errorNoFlatBottom": "Bu gövdenin açık bırakılacak düz bir alt yüzeyi yok.",

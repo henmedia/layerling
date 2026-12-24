@@ -121,7 +121,7 @@ Tandwiel, Hirth-koppeling en poelie passen op een motoras met afvlakking: onder 
 
 {{ui:shape.bearing}} onder {{ui:library.section.mechanics}} maakt een print-in-place glijlager van twee losse concentrische ringen die plat op het printbed liggen en zonder steunen worden geprint. Het start in de gangbare maat 608 (8 mm {{ui:prop.bearingBore}}, 22 mm {{ui:prop.bearingOuterDiameter}}, 7 mm {{ui:prop.bearingWidth}}), biedt {{ui:prop.bearingPreset}} en laat alle maten vrij aanpassen. Een 45° V-rand op de binnenring valt in een groef in de buitenring ({{ui:prop.bearingRidgeDepth}}) met de ingestelde radiale speling ({{ui:prop.bearingClearance}}, uit de printerspeling of 0,4 mm). Beide ringen blijven afzonderlijke delen in het exacte CAD-lichaam, bij STEP-export en in de spelingscontrole ({{ui:clearance.splitParts}}).
 
-![Een lager van twee losse ringen die in één stuk worden geprint, met in de instellingen de maatvoorinstelling, boring, buitendiameter en breedte.](shot:bearing)
+![Een lager van twee losse ringen die in één stuk worden geprint, met in de instellingen de standaardmaat, boring, buitendiameter en breedte.](shot:bearing)
 
 ## Veren
 
@@ -348,13 +348,13 @@ Makkelijker gaat het met {{ui:prop.tClipSeatHole}} in de eigenschappen van de zi
 
 De {{ui:shape.skadisSnapPeg}} is een losse pen om iets aan op te hangen, die in een sleuf vastklikt. Zo blijft hij in het bord zitten als je er iets van afhaalt. Print hem liggend, zoals hij wordt ingevoegd; hij heeft geen steunen nodig. Druk hem met de neus omlaag in de sleuf tot hij klikt: de dunne veer bovenaan duwt de pen omlaag en de neus zakt achter het bord. Om hem eraf te halen til je hem stevig op tegen de veer in en trek je hem eruit. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} en {{ui:prop.skadisTip}} bepalen de arm. Meet je bord voor {{ui:prop.skadisBoard}}, en maak {{ui:prop.skadisClearance}} kleiner als de pen wiebelt, groter als hij moeilijk in gaat.
 
-![De vorm Nordic Hook met het onderdeel op Snap peg en de instellingen: armlengte, armdikte en tiphoogte.](shot:skadis-snap-peg)
+![De vorm Nordic Hook met het onderdeel op Klikpen en de instellingen: armlengte, armdikte en hoogte van de punt.](shot:skadis-snap-peg)
 
 ### French cleat
 
 De {{ui:shape.frenchCleat}} onder {{ui:library.section.wallSystem}} hangt dingen zo aan de muur dat je ze er weer af kunt tillen: twee latten met elk één schuine kant. De ene wordt aan de muur geschroefd met de schuine kant omhoog en naar de muur hellend, de andere zit met de schuine kant omlaag op de achterkant van wat er hangt. Het gewicht trekt de schuine kanten naar elkaar toe en het voorwerp tegen de muur.
 
-![Een Franse lijst (French cleat): twee rails waarvan de hellingen in elkaar haken, en de kaart met rails, lengte, railhoogte, dikte, hoek en speling.](shot:french-cleat)
+![Een French cleat: twee latten waarvan de schuine kanten in elkaar haken, en de kaart met latten, lengte, lathoogte, dikte, hoek en speling.](shot:french-cleat)
 
 {{ui:frenchCleat.part}} maakt beide latten naast elkaar, of maar één: {{ui:frenchCleat.part.wall}} of {{ui:frenchCleat.part.hanger}}. Beide liggen op hun grote vlak en worden zo zonder steunen geprint. Bij de muurlat wijst het grote vlak met de schroefkoppen de kamer in, bij de andere naar de muur. Wil je die andere met een lichaam verbinden, draai hem dan om, zet het kleine vlak op de achterkant van het lichaam en groepeer de twee; zet {{ui:frenchCleat.screws}} daarvoor op 0.
 
@@ -405,7 +405,7 @@ Onder {{ui:foldingHandle.mount}} zet {{ui:foldingHandle.mount.external}} de lage
 
 De {{ui:shape.energyChain}} onder {{ui:library.section.systems}} is een kabelrups uit één stuk geprint, op zijn zij in een spiraal; de schakels draaien vanaf de eerste laag op hun pennen. Een snavel aan de onderste binnenplaat van elke schakel rust op de bodem van de volgende: hij houdt de rups recht, iets voorbij recht zodat hij nooit de andere kant op doorzakt, en laat hem maar één kant op buigen, tot de kleinste straal (R18 bij 10 × 15, R27 bij 15 × 20). De 15 × 20 is de geschaalde 10 × 15: alles wat je van opzij ziet 1,5 keer, alles in de breedte 20/15 keer.
 
-![Een kabelketting in een spiraal met zijn twee eindstukken, en zijn kaart met maat, lengte en speling van de pennen.](shot:energy-chain)
+![Een kabelrups in een spiraal met zijn twee eindstukken, en zijn kaart met maat, lengte en penspeling.](shot:energy-chain)
 
 Op de kaart kies je {{ui:energyChain.size}} en {{ui:energyChain.length}}: de schuifregelaar voegt telkens één schakel toe of neemt er een weg, en het veld neemt een lengte in de gekozen eenheid, uit hele schakels. Eronder staat hoeveel schakels dat zijn en hoe lang de rups is, met {{ui:energyChain.ends}} van buitenrand tot buitenrand van de eindstukken, zonder van eind tot eind; hoogstens 1500 mm. {{ui:energyChain.pinPlay}} is de ruimte rond elke pen in zijn gat: het gat blijft, de pen wordt dunner of dikker en de rechte aanslag volgt, zodat de rups bij elke speling recht blijft. {{ui:energyChain.windows}} snijdt vensters in de zijwanden van het kanaal voor een lichtere rups. Met {{ui:energyChain.ends}} krijgt elk eind van de spiraal een eindstuk, een U-beugel met vier verzonken schroefgaten (M3, bij 15 × 20 M4), en hun twee schuifdeurtjes staan naast de rups. Passen ze daar niet, dan gaan ze naar vrije hoeken van de bouwplaat; de kaart zegt het als de hele rups niet op de plaat past.
 

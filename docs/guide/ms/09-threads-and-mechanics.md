@@ -121,7 +121,7 @@ Gear, sambungan Hirth dan takal boleh dipasang pada aci motor yang mempunyai bah
 
 {{ui:shape.bearing}} di bawah {{ui:library.section.mechanics}} membina galas gelongsor cetak-di-tempat daripada dua gelang sepusat berasingan yang diletakkan rata di atas plat tanpa sokongan. Ia bermula pada saiz piawai 608 (8 mm {{ui:prop.bearingBore}}, 22 mm {{ui:prop.bearingOuterDiameter}}, 7 mm {{ui:prop.bearingWidth}}) dengan {{ui:prop.bearingPreset}} dan semua ukuran boleh diubah bebas. Rabung V 45° pada gelang dalam masuk ke dalam alur gelang luar ({{ui:prop.bearingRidgeDepth}}) dengan kelegaan jejarian ({{ui:prop.bearingClearance}}, daripada kelegaan pencetak atau 0.4 mm). Kedua-dua gelang kekal sebagai bahagian berasingan dalam badan CAD tepat, eksport STEP dan semakan kelegaan ({{ui:clearance.splitParts}}).
 
-![Sebuah galas daripada dua cincin berasingan yang dicetak dalam satu bahagian, dengan pratetap saiz, lubang, garis pusat luar dan lebar dalam tetapan.](shot:bearing)
+![Sebuah galas daripada dua cincin berasingan yang dicetak dalam satu bahagian, dengan saiz piawai, lubang dalam, diameter luar dan lebar dalam tetapan.](shot:bearing)
 
 ## Spring
 
@@ -348,13 +348,13 @@ Lebih mudah dengan {{ui:prop.tClipSeatHole}} dalam sifat tapak: tetapkan {{ui:pr
 
 {{ui:shape.skadisSnapPeg}} ialah sebatang pasak untuk menggantung barang yang mengunci dengan klik ke dalam slot, jadi ia kekal pada papan apabila anda mengambil sesuatu daripadanya. Cetak berbaring, seperti ia dimasukkan; ia tidak memerlukan sokongan. Tolak ke dalam slot dengan hidungnya ke bawah hingga berbunyi klik: spring nipis di atas menekan pasak ke bawah, dan hidungnya turun di belakang papan. Untuk menanggalkannya, angkat dengan kuat melawan spring dan tarik keluar. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} dan {{ui:prop.skadisTip}} menentukan lengan. Ukur papan anda untuk {{ui:prop.skadisBoard}}, dan kecilkan {{ui:prop.skadisClearance}} jika pasak goyang, besarkan jika sukar ditolak masuk.
 
-![Bentuk Nordic Hook dengan bahagian ditetapkan kepada Snap peg dan tetapannya: panjang lengan, ketebalan lengan dan ketinggian hujung.](shot:skadis-snap-peg)
+![Bentuk Nordic Hook dengan bahagian ditetapkan kepada Pasak klik dan tetapannya: panjang lengan, ketebalan lengan dan tinggi hujung.](shot:skadis-snap-peg)
 
 ### Penyangkut French cleat
 
 {{ui:shape.frenchCleat}} di bawah {{ui:library.section.wallSystem}} menggantung barang pada dinding supaya ia boleh diangkat semula: dua bilah dengan satu tepi bercerun setiap satu. Satu diskru pada dinding dengan cerunnya ke atas dan condong ke arah dinding, satu lagi terletak di belakang barang yang digantung dengan cerunnya ke bawah. Beratnya menarik kedua-dua cerun rapat dan merapatkan barang ke dinding.
 
-![French cleat: dua rel yang cerunnya saling mengait, dan kad dengan rel, panjang, ketinggian rel, ketebalan, sudut dan kelonggaran.](shot:french-cleat)
+![Penyangkut French cleat: dua bilah yang cerunnya saling mengait, dan kad dengan bilah, panjang, tinggi bilah, ketebalan, sudut dan kelegaan.](shot:french-cleat)
 
 {{ui:frenchCleat.part}} membina kedua-dua bilah bersebelahan, atau satu sahaja: {{ui:frenchCleat.part.wall}} atau {{ui:frenchCleat.part.hanger}}. Kedua-duanya berbaring pada muka besarnya, jadi ia dicetak tanpa sokongan. Pada bilah dinding, muka besar dengan kepala skru menghadap ke bilik; pada bilah yang satu lagi, ia menghadap ke dinding. Untuk mencantumkan bilah itu dengan jasad, terbalikkannya, letakkan muka kecilnya pada belakang jasad dan gabungkan kedua-duanya; untuk itu, tetapkan {{ui:frenchCleat.screws}} kepada 0.
 
@@ -406,7 +406,7 @@ Di bawah {{ui:foldingHandle.mount}}, {{ui:foldingHandle.mount.external}} meletak
 
 {{ui:shape.energyChain}} di bawah {{ui:library.section.systems}} ialah rantai kabel yang dicetak sekeping, terbaring di sisinya dalam pilin; mata rantainya berputar pada pin sejak lapisan pertama. Paruh pada plat dalam bawah setiap mata rantai berehat pada lantai mata rantai seterusnya: ia memastikan rantai lurus, sedikit melepasi lurus supaya tidak pernah melendut ke arah lain, dan hanya membenarkannya bengkok ke satu arah, hingga jejari terkecil (R18 pada 10 × 15, R27 pada 15 × 20). 15 × 20 ialah 10 × 15 yang diskalakan: semua yang dilihat dari sisi 1.5 kali, semua pada lebar 20/15 kali.
 
-![Rantai tenaga yang terbaring berpusar dengan dua bahagian hujungnya, dan kadnya dengan saiz, panjang dan kelonggaran pin.](shot:energy-chain)
+![Rantai kabel yang terbaring berpusar dengan dua kepingan hujungnya, dan kadnya dengan saiz, panjang dan kelegaan pin.](shot:energy-chain)
 
 Pada kadnya anda memilih {{ui:energyChain.size}} dan {{ui:energyChain.length}}: peluncur menambah atau membuang satu mata rantai pada satu masa, dan medan menerima panjang dalam unit yang dipilih, daripada mata rantai penuh. Di bawahnya kad menyatakan berapa mata rantai dan berapa panjang rantai itu, dengan {{ui:energyChain.ends}} dari tepi luar satu kepingan hujung ke yang lain, tanpanya dari hujung ke hujung; paling banyak 1500 mm. {{ui:energyChain.pinPlay}} ialah ruang di sekeliling setiap pin dalam lubangnya: lubang kekal, pin menjadi lebih nipis atau tebal, dan penahan lurus mengikutinya, jadi rantai kekal lurus pada setiap kelegaan. {{ui:energyChain.windows}} memotong tingkap di dinding sisi saluran untuk rantai yang lebih ringan. Dengan {{ui:energyChain.ends}} setiap hujung pilin mendapat kepingan hujung, pendakap U dengan empat lubang skru benam (M3, M4 pada 15 × 20), dan dua pintu gelongsornya berdiri di sebelah rantai. Jika tidak muat di situ, ia pergi ke sudut kosong plat binaan; kad memberitahu apabila seluruh rantai tidak muat pada plat.
 

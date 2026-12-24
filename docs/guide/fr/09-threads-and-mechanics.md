@@ -121,7 +121,7 @@ L'engrenage, le joint Hirth et la poulie s'adaptent à un arbre moteur à mépla
 
 {{ui:shape.bearing}} dans {{ui:library.section.mechanics}} crée un palier imprimé en place composé de deux bagues concentriques séparées, posées à plat sur le plateau sans supports. Il démarre au format standard 608 (8 mm {{ui:prop.bearingBore}}, 22 mm {{ui:prop.bearingOuterDiameter}}, 7 mm {{ui:prop.bearingWidth}}), propose {{ui:prop.bearingPreset}} et laisse chaque cote librement modifiable. Une nervure en V à 45° sur la bague intérieure s'engage dans une gorge de la bague extérieure ({{ui:prop.bearingRidgeDepth}}) avec un jeu radial ({{ui:prop.bearingClearance}}, issu du jeu de l'imprimante ou 0,4 mm). Les deux bagues restent deux solides distincts dans le corps CAD exact, l'export STEP et le contrôle de jeu ({{ui:clearance.splitParts}}).
 
-![Un roulement de deux bagues séparées imprimées d'une pièce, avec dans les réglages le format prédéfini, l'alésage, le diamètre extérieur et la largeur.](shot:bearing)
+![Un roulement de deux bagues séparées imprimées d'une pièce, avec dans les réglages la taille standard, l'alésage, le diamètre extérieur et la largeur.](shot:bearing)
 
 ## Ressorts
 
@@ -348,13 +348,13 @@ C'est plus simple avec {{ui:prop.tClipSeatHole}} dans les propriétés du siège
 
 Le {{ui:shape.skadisSnapPeg}} est un crochet simple qui s'enclenche dans une fente : il reste dans le panneau quand vous en décrochez quelque chose. Imprimez-le à plat, comme il est inséré ; il n'a pas besoin de supports. Enfoncez-le dans la fente, l'ergot vers le bas, jusqu'au clic : le fin ressort du haut pousse le crochet vers le bas et l'ergot descend derrière le panneau. Pour le retirer, soulevez-le fermement contre le ressort et tirez. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} et {{ui:prop.skadisTip}} règlent le bras. Mesurez votre panneau pour {{ui:prop.skadisBoard}}, et réduisez {{ui:prop.skadisClearance}} si le crochet a du jeu, augmentez-le s'il entre difficilement.
 
-![La forme Nordic Hook avec la pièce réglée sur Snap peg, et ses réglages : longueur du bras, épaisseur du bras et hauteur de la pointe.](shot:skadis-snap-peg)
+![La forme Nordic Hook avec la pièce réglée sur Crochet à clip, et ses réglages : longueur du bras, épaisseur du bras et hauteur de la pointe.](shot:skadis-snap-peg)
 
 ### French cleat
 
 Le {{ui:shape.frenchCleat}}, sous {{ui:library.section.wallSystem}}, accroche des objets au mur de façon à pouvoir les décrocher : deux tasseaux avec chacun un bord en biseau. L'un se visse au mur, le biseau vers le haut et incliné vers le mur ; l'autre se place au dos de ce qui y est accroché, le biseau vers le bas. Le poids serre les biseaux l'un contre l'autre et plaque l'objet contre le mur.
 
-![Une équerre à tasseaux (French cleat) : deux rails dont les pentes s'accrochent l'une à l'autre, et la carte avec rails, longueur, hauteur de rail, épaisseur, angle et jeu.](shot:french-cleat)
+![Un French cleat : deux tasseaux dont les biseaux s'accrochent l'un à l'autre, et la carte avec tasseaux, longueur, hauteur du tasseau, épaisseur, angle et jeu.](shot:french-cleat)
 
 {{ui:frenchCleat.part}} crée les deux tasseaux côte à côte, ou un seul : {{ui:frenchCleat.part.wall}} ou {{ui:frenchCleat.part.hanger}}. Les deux reposent sur leur grande face et s'impriment donc sans supports. Sur le tasseau mural, la grande face avec les têtes de vis est tournée vers la pièce ; sur l'autre, elle est tournée vers le mur. Pour unir ce dernier à un corps, retournez-le, posez sa petite face contre le dos du corps et groupez les deux ; réglez pour cela {{ui:frenchCleat.screws}} sur 0.
 

@@ -121,7 +121,7 @@ Tandhjul, Hirth-kobling og remskive passer på en motoraksel med flade: under {{
 
 {{ui:shape.bearing}} under {{ui:library.section.mechanics}} bygger et print-in-place glideleje af to adskilte koncentriske ringe, der ligger fladt på byggepladen uden støtte. Det starter i standardstørrelsen 608 (8 mm {{ui:prop.bearingBore}}, 22 mm {{ui:prop.bearingOuterDiameter}}, 7 mm {{ui:prop.bearingWidth}}) med {{ui:prop.bearingPreset}} og frit redigerbare mål. En 45° V-vulst på inderringen griber ind i en rille i yderringen ({{ui:prop.bearingRidgeDepth}}) med det valgte radiale spillerum ({{ui:prop.bearingClearance}}, fra printerens spillerum eller 0,4 mm). Begge ringe forbliver adskilte dele i den eksakte CAD-krop, i STEP-eksport og i afstandstesten ({{ui:clearance.splitParts}}).
 
-![Et leje af to adskilte ringe, der printes i ét stykke, med størrelsesforvalg, boring, udvendig diameter og bredde i indstillingerne.](shot:bearing)
+![Et leje af to adskilte ringe, der printes i ét stykke, med standardstørrelse, boring, ydre diameter og bredde i indstillingerne.](shot:bearing)
 
 ## Fjedre
 
@@ -348,13 +348,13 @@ Det er nemmere med {{ui:prop.tClipSeatHole}} i sædets egenskaber: sæt {{ui:pro
 
 {{ui:shape.skadisSnapPeg}} er en enkelt pind til at hænge ting på, som klikker fast i en slids. Så bliver den siddende i pladen, når du tager noget af den. Print den liggende, som den sættes ind; den behøver ingen support. Tryk den ind i slidsen med næsen nedad, til den klikker: den tynde fjeder øverst presser pinden nedad, og næsen falder ned bag pladen. Tag den af ved at løfte den fast mod fjederen og trække den ud. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} og {{ui:prop.skadisTip}} bestemmer armen. Mål din plade til {{ui:prop.skadisBoard}}, og gør {{ui:prop.skadisClearance}} mindre hvis pinden vakler, større hvis den er svær at trykke ind.
 
-![Formen Nordic Hook med delen sat til Snap peg og dens indstillinger: armlængde, armtykkelse og spidshøjde.](shot:skadis-snap-peg)
+![Formen Nordic Hook med delen sat til Klikpind og dens indstillinger: armlængde, armtykkelse og spidsens højde.](shot:skadis-snap-peg)
 
 ### French cleat
 
 {{ui:shape.frenchCleat}} under {{ui:library.section.wallSystem}} hænger ting på væggen, så de kan løftes af igen: to lister med hver sin skrå kant. Den ene skrues på væggen med den skrå kant opad og hældende ind mod væggen, den anden sidder med den skrå kant nedad på bagsiden af det, der hænger der. Vægten trækker de skrå kanter sammen og genstanden ind mod væggen.
 
-![En fransk liste (French cleat): to skinner, hvis skråninger hager sig i hinanden, og kortet med skinner, længde, skinnehøjde, tykkelse, vinkel og spillerum.](shot:french-cleat)
+![En French cleat: to lister, hvis skrå kanter hager sig i hinanden, og kortet med lister, længde, listehøjde, tykkelse, vinkel og spil.](shot:french-cleat)
 
 {{ui:frenchCleat.part}} laver begge lister ved siden af hinanden eller kun en: {{ui:frenchCleat.part.wall}} eller {{ui:frenchCleat.part.hanger}}. Begge ligger på deres store flade og kan derfor printes uden støtte. På væglisten vender den store flade med skruehovederne ud i rummet, på den anden vender den mod væggen. Vil du forbinde den anden med et legeme, så vend den om, sæt den lille flade på legemets bagside, og gruppér de to; sæt {{ui:frenchCleat.screws}} til 0 til det.
 
