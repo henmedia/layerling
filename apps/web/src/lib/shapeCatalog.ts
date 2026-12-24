@@ -2409,7 +2409,8 @@ export function makeShapeFromAsset(
     name: asset.name,
     kind: asset.kind,
     color: shapeAssetColor(asset, customization),
-    hole: asset.hole,
+    // A saved default can make another type of a brick than the entry's: a hole goes by the type that comes out.
+    hole: asset.kind === "brick" ? brickIsCutter(brickEntrySettings(asset.id, customization).brickType) || undefined : asset.hole,
     x: point?.x ?? 0,
     z: point?.z ?? 0,
     elevation: point?.elevation ?? 0,

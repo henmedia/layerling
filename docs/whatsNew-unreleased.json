@@ -1,6 +1,81 @@
 [
   {
     "topic": {
+      "en": "New shapes",
+      "de": "Neue Formen",
+      "da": "Nye former"
+    },
+    "title": {
+      "en": "House roof in six types",
+      "de": "Hausdach in sechs Arten",
+      "da": "Hustag i seks typer"
+    },
+    "body": {
+      "en": "The new shape House roof makes a finished roof for a model house: gable, hip, half-hip, gambrel, mansard or shed. You type the length and width of the house and the overhang, and the pitch sets the height.\n\nPull a handle instead, and the panel shows the pitch the roof then has. It lies flat on its underside, so it prints without supports.",
+      "de": "Die neue Form Hausdach macht ein fertiges Dach für ein Modellhaus: Satteldach, Walmdach, Krüppelwalmdach, Mansarddach mit Giebeln, Mansardwalmdach oder Pultdach. Du gibst Länge und Breite des Hauses und den Überstand ein, die Neigung bestimmt die Höhe.\n\nZiehst du stattdessen an einem Griff, zeigt das Feld die Neigung, die das Dach dann hat. Es liegt flach auf seiner Unterseite und druckt ohne Stützen.",
+      "da": "Den nye form Hustag laver et færdigt tag til et modelhus: sadeltag, valmtag, halvvalmtag, mansardtag med gavle, valmet mansardtag eller ensidigt tag. Du skriver husets længde og bredde og udhænget, og hældningen bestemmer højden.\n\nTrækker du i et håndtag i stedet, viser panelet den hældning, taget så har. Det ligger fladt på sin underside og printes uden støtter."
+    },
+    "guide": {
+      "chapter": "shapes"
+    },
+    "image": {
+      "file": "house-roof.jpg",
+      "width": 1200,
+      "height": 700
+    }
+  },
+  {
+    "topic": {
+      "en": "New shapes",
+      "de": "Neue Formen",
+      "da": "Nye former"
+    },
+    "title": {
+      "en": "Your own shapes on building bricks",
+      "de": "Eigene Formen auf Bausteine setzen",
+      "da": "Dine egne former på byggeklodser"
+    },
+    "body": {
+      "en": "Three new brick types make your own shape fit on bricks. Stud holes and Underside hollow are cut into its flat underside, so it sits on the studs below. Studs only go on a flat top, so bricks click on there.\n\nThe picture shows the same round base twice: with studs on top, and turned over with the hollow and its tubes.",
+      "de": "Mit drei neuen Bausteinarten passt eine eigene Form auf Bausteine. Noppenlöcher und Hohlraum unten schneidest du in ihre flache Unterseite, dann sitzt sie auf den Noppen darunter. Nur Noppen setzt du auf eine flache Oberseite, dann lassen sich dort Steine aufstecken.\n\nDas Bild zeigt denselben runden Sockel zweimal: mit Noppen oben und umgedreht mit dem Hohlraum und seinen Röhren.",
+      "da": "Tre nye klodstyper får din egen form til at passe på klodser. Huller til knopper og Hulrum forneden skæres ud i dens flade underside, så den sidder på knopperne under den. Kun knopper sættes på en flad overside, så klodser kan klikkes på.\n\nBilledet viser den samme runde sokkel to gange: med knopper ovenpå og vendt om med hulrummet og dets rør."
+    },
+    "guide": {
+      "chapter": "shapes"
+    },
+    "image": {
+      "file": "brick-adapters.jpg",
+      "width": 1200,
+      "height": 700
+    }
+  },
+  {
+    "topic": {
+      "en": "Shapes",
+      "de": "Formen",
+      "da": "Former"
+    },
+    "title": {
+      "en": "Picture frame that closes like a book",
+      "de": "Bilderrahmen, der sich schließt wie ein Buch",
+      "da": "Billedramme, der lukker som en bog"
+    },
+    "body": {
+      "en": "The hinge between two pictures now sits just above the face, so the two frames fold until they lie face to face. Closes flat under Pictures switches it off. Frames you saved before keep their hinge until you turn it on.\n\nThe snap lock of the Nordic Hook, Box and Cup is stronger too: its tongue is almost four times as stiff, with a bevel for the fingernail.",
+      "de": "Das Scharnier zwischen zwei Bildern sitzt jetzt knapp über der Vorderseite, so klappen beide Rahmen zu, bis sie aufeinanderliegen. Mit „Geht ganz zu“ unter „Bilder“ schaltest du das ab. Früher gespeicherte Rahmen behalten ihr Scharnier, bis du es einschaltest.\n\nAuch das Einrasten von Nordic Hook, Box und Cup hält besser: Die Zunge ist fast viermal so steif und hat eine Schräge für den Fingernagel.",
+      "da": "Hængslet mellem to billeder sidder nu lige over forsiden, så de to rammer klapper sammen, til de ligger mod hinanden. Lukker helt under Billeder slår det fra. Rammer, du har gemt før, beholder deres hængsel, indtil du slår det til.\n\nOgså kliklåsen på Nordic Hook, Box og Cup holder bedre: Tungen er næsten fire gange så stiv og har en skråkant til fingerneglen."
+    },
+    "guide": {
+      "chapter": "shapes"
+    },
+    "image": {
+      "file": "frame-closes-flat.jpg",
+      "width": 1200,
+      "height": 700
+    }
+  },
+  {
+    "topic": {
       "en": "Surface textures",
       "de": "Oberflächenmuster",
       "da": "Overflademønstre"

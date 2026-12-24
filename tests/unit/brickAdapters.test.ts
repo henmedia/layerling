@@ -134,6 +134,16 @@ describe("brick adapters (Discussion #1865)", () => {
     expect(brickWarnings({ brickType: "undersideHole", brickScale: "mini" })).toEqual(["miniThin"]);
   });
 
+  it("are a hole or solid by the type that comes out, also where a saved default changes the entry's type", () => {
+    const placed = (id: string, brickType: BrickFields["brickType"]) => {
+      const { brickType: type, hole } = makeShapeFromAsset(libraryShapeAssets.find((asset) => asset.id === id)!, { x: 0, z: 0 }, { brickType });
+      return { type, hole: Boolean(hole) };
+    };
+    expect(placed("brick", "studHoles")).toEqual({ type: "studHoles", hole: true });
+    expect(placed("brick-studHoles", "block")).toEqual({ type: "block", hole: false });
+    expect(placed("brick-undersideHole", undefined)).toEqual({ type: "undersideHole", hole: true });
+  });
+
   it("come back from a saved design as they were", async () => {
     const shapes = ["brick-studHoles", "brick-undersideHole", "brick-looseStuds"].map((id) => entry(id, { brickLength: 3, brickPlay: 0.1 }));
     const file = await exportLylProject({
