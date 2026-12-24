@@ -370,6 +370,9 @@ function ensure_store_guard(string $root): void
     }
 }
 
+/** The longest name of a design, without its ending. */
+const STEM_LENGTH = 115;
+
 /** The same sanitising the Node route applies, so both write identical names. */
 function project_stem(string $requested, bool $wideSpaces = true): string
 {
@@ -380,7 +383,9 @@ function project_stem(string $requested, bool $wideSpaces = true): string
     $stem = $wideSpaces ? js_collapse_whitespace($stem) : preg_replace('/\s+/', ' ', $stem);
     // No dot in front, as in an export's name: a ".plan.lyl" is written but shown in no list.
     $stem = ltrim($wideSpaces ? js_trim($stem) : trim($stem), '. ');
-    $stem = first_characters($stem, 115);
+    // No blank at the end of the cut: read back it would be trimmed, and the design could not be opened under its name.
+    $stem = first_characters($stem, STEM_LENGTH);
+    $stem = $wideSpaces ? js_trim($stem) : trim($stem);
     return $stem === '' ? 'Untitled project' : $stem;
 }
 
@@ -474,6 +479,12 @@ function existing_project_file_name(string $requested): string
     $asWritten = project_stem($requested, false) . $extension;
     if ($asWritten === $requested) {
         return $asWritten;
+    }
+    // Up to 1.212.0 a name cut right behind a blank kept the blank: such a file is listed and must open as well.
+    $stem = substr($requested, 0, -strlen($extension));
+    if (substr($requested, -strlen($extension)) === $extension && substr($stem, -1) === ' ' && first_characters($stem, STEM_LENGTH) === $stem && first_characters($stem, STEM_LENGTH - 1) !== $stem
+        && substr($stem, 0, -1) . $extension === $asWritten) {
+        return $requested;
     }
     return project_stem($requested) . $extension;
 }

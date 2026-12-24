@@ -219,6 +219,9 @@ function trimAsciiWhitespace(value: string) {
   return value.replace(ASCII_WHITESPACE_EDGE, "");
 }
 
+/** The longest name of a design, without its ending. */
+const SHARED_STEM_LENGTH = 115;
+
 function sharedProjectStem(requestedName: string, wideSpaces = true) {
   const base = path.basename(requestedName.replace(/\.(lyl|skf)$/i, ""))
     .replace(/[<>:"/\\|?*\u0000-\u001f]/g, "_");
@@ -226,7 +229,9 @@ function sharedProjectStem(requestedName: string, wideSpaces = true) {
   const collapsed = wideSpaces ? base.replace(/\s+/g, " ").trim() : trimAsciiWhitespace(base.replace(/[ \t\r\n\v\f]+/g, " "));
   // No dot in front, as in an export's name: a ".plan.lyl" is written but shown in no list.
   const withoutLeadingDots = wideSpaces ? collapsed.replace(/^[.\s]+/, "") : collapsed.replace(/^[. ]+/, "");
-  return firstCharacters(withoutLeadingDots, 115) || "Untitled project";
+  // No blank at the end of the cut: read back it would be trimmed, and the design could not be opened under its name.
+  const cut = firstCharacters(withoutLeadingDots, SHARED_STEM_LENGTH);
+  return (wideSpaces ? cut.trimEnd() : trimAsciiWhitespace(cut)) || "Untitled project";
 }
 
 /**
@@ -273,6 +278,9 @@ function existingProjectFileName(requestedName: string) {
   // it is listed, so it must still open, move, be renamed and deleted under the name it has (as in store.php).
   const asWritten = `${sharedProjectStem(requestedName, false)}${extension}`;
   if (asWritten === requestedName) return asWritten;
+  // Up to 1.212.0 a name cut right behind a blank kept the blank: such a file is listed and must open as well.
+  const stem = requestedName.slice(0, -extension.length);
+  if (requestedName.endsWith(extension) && stem.endsWith(" ") && Array.from(stem).length === SHARED_STEM_LENGTH && `${stem.slice(0, -1)}${extension}` === asWritten) return requestedName;
   return `${sharedProjectStem(requestedName)}${extension}`;
 }
 
