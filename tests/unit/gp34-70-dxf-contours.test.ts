@@ -1,0 +1,54 @@
+import { describe, expect, it } from "vitest";
+import { sketchProfileFromDxf } from "@/lib/dxfImport";
+
+type Pair = [number, string | number];
+const section = (name: string, pairs: Pair[]): Pair[] => [[0, "SECTION"], [2, name], ...pairs, [0, "ENDSEC"]];
+const dxf = (...sections: Pair[][]) => [...sections.flat(), [0, "EOF"] as Pair].flatMap(([code, value]) => [String(code), String(value)]).join("\n");
+const square = (layer: string, side = 20): Pair[] => [
+  [0, "LWPOLYLINE"], [8, layer], [90, 4], [70, 1], [10, 0], [20, 0], [10, side], [20, 0], [10, side], [20, side], [10, 0], [20, side],
+];
+const spline = (points: number[][]): Pair[] => [
+  [0, "SPLINE"], [8, "0"], [70, 0], [71, 3], ...[0, 0, 0, 0, 1, 1, 1, 1].map((knot): Pair => [40, knot]),
+  ...points.flatMap(([x, y]): Pair[] => [[10, x], [20, y]]),
+];
+
+describe("gp34-70: DXF contours that were lost", () => {
+  it("keeps both sides of a leaf whose curves have their handles swapped, and one of a curve drawn twice", () => {
+    const one = [[0, 0], [10, 30], [30, -10], [40, 0]];
+    const other = [[0, 0], [30, -10], [10, 30], [40, 0]];
+    expect(sketchProfileFromDxf(dxf(section("ENTITIES", [...spline(one), ...spline(other)]))).outlines).toBe(1);
+    // The same curve a second time, from its other end, is still dropped.
+    const twice = sketchProfileFromDxf(dxf(section("ENTITIES", [...spline(one), ...spline([...one].reverse()), ...spline(other)])));
+    expect([twice.outlines, twice.openLeftOut, twice.profile.segments.length]).toEqual([1, 0, 3]);
+  });
+
+  it("reads a hole that leaves a thin rim in a large disc as its hole, wherever its circle begins", () => {
+    // A circle as two arcs that begin at an angle of their own.
+    const circle = (radius: number, from: number): Pair[] => [from, from + 180].flatMap((start): Pair[] => [
+      [0, "ARC"], [8, "0"], [10, 0], [20, 0], [40, radius], [50, start], [51, start + 180],
+    ]);
+    for (const [outer, inner] of [[0, 5.625], [5.625, 0], [5.625, 5.625], [3, 40]]) {
+      const { parts } = sketchProfileFromDxf(dxf(section("ENTITIES", [...circle(200, outer), ...circle(199.2, inner)])));
+      expect([parts.solids.length, parts.roundHoles.length], `${outer}, ${inner}`).toEqual([1, 1]);
+      expect(parts.roundHoles[0].diameter).toBeCloseTo(398.4, 6);
+    }
+    // Two circles that cross stay two bodies.
+    const crossing = [...circle(200, 0), [0, "CIRCLE"], [8, "0"], [10, 1], [20, 0], [40, 199.2]] as Pair[];
+    expect(sketchProfileFromDxf(dxf(section("ENTITIES", crossing))).parts.solids).toHaveLength(2);
+  });
+
+  it("shows what a block holds on layer 0 on the layer it is inserted on", () => {
+    const off = (name: string): Pair[] => [[0, "LAYER"], [2, name], [70, 0], [62, -7]];
+    const block = (name: string, content: Pair[]): Pair[] => [[0, "BLOCK"], [8, "0"], [2, name], [10, 0], [20, 0], ...content, [0, "ENDBLK"]];
+    const insert = (name: string, layer: string): Pair[] => [[0, "INSERT"], [8, layer], [2, name], [10, 0], [20, 0]];
+    const drawing = (layers: Pair[], blocks: Pair[], entities: Pair[]) => dxf(section("TABLES", layers), section("BLOCKS", blocks), section("ENTITIES", entities));
+    expect(sketchProfileFromDxf(drawing(off("0"), block("B", square("0")), insert("B", "CUT"))).width).toBeCloseTo(20, 6);
+    // Also through a block in a block.
+    expect(sketchProfileFromDxf(drawing(off("0"), [...block("B", square("0")), ...block("A", insert("B", "0"))], insert("A", "CUT"))).width).toBeCloseTo(20, 6);
+    // What lies on a layer of its own, or on layer 0 itself, stays hidden with it.
+    const mixed = [...square("0"), ...square("NOTES", 50)];
+    expect(sketchProfileFromDxf(drawing([...off("0"), ...off("NOTES")], block("B", mixed), insert("B", "CUT"))).width).toBeCloseTo(20, 6);
+    expect(() => sketchProfileFromDxf(drawing(off("0"), block("B", square("0")), insert("B", "0")))).toThrow("no closed outline");
+    expect(() => sketchProfileFromDxf(drawing(off("CUT"), block("B", square("0")), insert("B", "CUT")))).toThrow("no closed outline");
+  });
+});
