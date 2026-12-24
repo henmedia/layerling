@@ -128,7 +128,8 @@ export function useAnnouncements() {
     if (!current || !dismissible) return;
     setReopened(false);
     if (closed.includes(current.id)) return;
-    const next = [...closed, current.id];
+    // With what another tab has hidden since this page was opened.
+    const next = [...new Set([...readClosed(), ...closed, current.id])];
     setClosed(next);
     rememberClosed(next);
   }, [closed, current, dismissible]);

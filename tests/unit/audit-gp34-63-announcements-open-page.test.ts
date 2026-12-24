@@ -83,3 +83,12 @@ it("shows the older of two once the newest is hidden, and the footer brings the 
   await act(async () => other.latest.reopen());
   expect(other.latest.shown?.id).toBe("break");
 });
+
+it("keeps what another tab has hidden", async () => {
+  list = [entry("greeting", "22", "30"), entry("break", "23", "28")];
+  const [first, second] = [await tab(), await tab()];
+  await act(async () => first.latest.close());
+  await act(async () => first.latest.close());
+  await act(async () => second.latest.close());
+  expect((await tab()).latest.shown).toBeNull();
+});
