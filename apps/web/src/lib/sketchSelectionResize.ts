@@ -8,7 +8,7 @@ export type SelectionBounds = { minX: number; maxX: number; minZ: number; maxZ: 
  * corner (#168), or the switch "Keep proportions" (#653) - both sides take the same stretch: a
  * corner from the opposite corner, a side from the opposite side, the other direction about the
  * middle. With `fromCenter` - Alt while dragging (#2526) - the frame grows or shrinks equally on
- * both sides about its centre, combinable with `proportional`.
+ * both sides about its centre, combinable with `proportional`. No side is made smaller than `least` (or than it is).
  */
 export function resizeSketchPoints(
   points: SketchPoint[],
@@ -17,6 +17,7 @@ export function resizeSketchPoints(
   current: { x: number; z: number },
   proportional = false,
   fromCenter = false,
+  least = 0.5,
 ) {
   const minimum = 0.5;
   const FLAT = 1e-9;
@@ -26,8 +27,8 @@ export function resizeSketchPoints(
   const TINY = 1e-3;
   const spanX = bounds.width >= TINY ? bounds.width : minimum;
   const spanZ = bounds.depth >= TINY ? bounds.depth : minimum;
-  const leastX = Math.min(minimum, spanX);
-  const leastZ = Math.min(minimum, spanZ);
+  const leastX = Math.min(least, spanX);
+  const leastZ = Math.min(least, spanZ);
   const width = spanX;
   const depth = spanZ;
   // A direction under TINY is measured against the least size and can only grow (its stretch is at least 1), so with
@@ -120,13 +121,16 @@ export function resizeSketchPoints(
   }));
 }
 
+/** A typed size holds down to this, in mm: the floor of half a millimetre is for the hand that drags a handle too far. */
+const LEAST_TYPED_SIZE = 1e-3;
+
 /** A width or height typed into the frame: along that axis only, or both alike while the proportions are kept. */
 export function resizeSketchPointsToSize(points: SketchPoint[], bounds: SelectionBounds, axis: "x" | "z", size: number, proportional = false) {
   if (proportional) {
     const span = axis === "x" ? bounds.width : bounds.depth;
     const scale = size / (span >= 1e-3 ? span : 0.5);
-    return resizeSketchPoints(points, bounds, "se", { x: bounds.minX + bounds.width * scale, z: bounds.minZ + bounds.depth * scale }, true);
+    return resizeSketchPoints(points, bounds, "se", { x: bounds.minX + bounds.width * scale, z: bounds.minZ + bounds.depth * scale }, true, false, LEAST_TYPED_SIZE);
   }
   const target = axis === "x" ? { x: bounds.minX + size, z: bounds.maxZ } : { x: bounds.maxX, z: bounds.minZ + size };
-  return resizeSketchPoints(points, bounds, axis === "x" ? "e" : "s", target);
+  return resizeSketchPoints(points, bounds, axis === "x" ? "e" : "s", target, false, false, LEAST_TYPED_SIZE);
 }
