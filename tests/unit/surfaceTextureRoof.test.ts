@@ -228,4 +228,13 @@ describe("roof", () => {
     expectClosed(tower);
     expect(volume(surfaceTexturePositions(tower))).toBeGreaterThan(volume(cone(12, 16, 64)));
   }, 120_000);
+
+  it("does not cut S-shaped tiles that are too small, or more of them than the triangles allow", () => {
+    const small = applySurfaceTexture(gable(10, 8, 4), { pattern: "roof", roofType: "sTile", spacing: 2.5, roofWidth: 0.1, detail: "coarse" }, { maxTriangles: 20_000 });
+    expectClosed(small);
+    expect(small.indices.length / 3).toBeLessThan(22_000);
+    const many = applySurfaceTexture(gable(40, 30, 15), { pattern: "roof", roofType: "sTile", spacing: 1, detail: "medium" }, { maxTriangles: 10_000 });
+    expectClosed(many);
+    expect(many.indices.length / 3).toBeLessThan(12_000);
+  }, 60_000);
 });
