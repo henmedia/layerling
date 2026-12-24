@@ -6141,7 +6141,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.gridfinityCompartmentSplitX": "Разделить поперёк",
   "prop.gridfinityCompartmentSplitZ": "Разделить вглубь",
   "gridfinity.compartmentSplitHint": "Делит выбранную ячейку на столько равных частей, с перегородками, как у остальных.",
-  "gridfinity.partDragHint": "Перегородки между частями перемещаются за ручки в окне просмотра.",
+  "gridfinity.partPositionHint": "От левой или задней стороны ячейки до середины перегородки.",
   "gridfinity.fromLeft": "№ {number} слева",
   "gridfinity.fromBack": "№ {number} сзади",
   "prop.gridfinityCompartmentLabel": "Полка для этикетки",

@@ -5690,7 +5690,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "prop.gridfinityCompartmentSplitX": "Dividir na largura",
   "prop.gridfinityCompartmentSplitZ": "Dividir na profundidade",
   "gridfinity.compartmentSplitHint": "Divide o compartimento escolhido em tantas partes iguais, com divisórias como as outras.",
-  "gridfinity.partDragHint": "As divisórias entre as partes movem-se pelas suas pegas na vista.",
+  "gridfinity.partPositionHint": "Do lado esquerdo ou traseiro do compartimento até ao meio da divisória.",
   "gridfinity.fromLeft": "{number} a contar da esquerda",
   "gridfinity.fromBack": "{number} a contar de trás",
   "prop.gridfinityCompartmentLabel": "Suporte de etiqueta",

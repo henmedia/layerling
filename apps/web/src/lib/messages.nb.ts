@@ -5690,7 +5690,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "prop.gridfinityCompartmentSplitX": "Del i bredden",
   "prop.gridfinityCompartmentSplitZ": "Del i dybden",
   "gridfinity.compartmentSplitHint": "Deler det valgte rommet inn i så mange like deler, med samme type skillevegger som de andre.",
-  "gridfinity.partDragHint": "Skilleveggene mellom delene flyttes med håndtakene sine i visningen.",
+  "gridfinity.partPositionHint": "Fra venstre side eller baksiden av rommet til midten av skilleveggen.",
   "gridfinity.fromLeft": "{number} fra venstre",
   "gridfinity.fromBack": "{number} bakfra",
   "prop.gridfinityCompartmentLabel": "Etiketthylle",

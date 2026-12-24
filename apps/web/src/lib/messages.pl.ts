@@ -5958,7 +5958,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.gridfinityCompartmentSplitX": "Podziel wszerz",
   "prop.gridfinityCompartmentSplitZ": "Podziel w głąb",
   "gridfinity.compartmentSplitHint": "Dzieli wybraną przegródkę na tyle równych części, z przegrodami jak pozostałe.",
-  "gridfinity.partDragHint": "Przegrody między częściami przesuwa się za ich uchwyty w widoku.",
+  "gridfinity.partPositionHint": "Od lewego lub tylnego boku przegródki do środka przegrody.",
   "gridfinity.fromLeft": "{number}. od lewej",
   "gridfinity.fromBack": "{number}. od tyłu",
   "prop.gridfinityCompartmentLabel": "Półka na etykietę",

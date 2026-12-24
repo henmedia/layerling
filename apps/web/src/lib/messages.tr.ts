@@ -5690,7 +5690,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "prop.gridfinityCompartmentSplitX": "Enine böl",
   "prop.gridfinityCompartmentSplitZ": "Derinliğine böl",
   "gridfinity.compartmentSplitHint": "Seçilen bölmeyi, diğerleri gibi ara duvarlarla bu kadar eşit parçaya böler.",
-  "gridfinity.partDragHint": "Parçalar arasındaki ara duvarlar görünümdeki tutamaklarından taşınır.",
+  "gridfinity.partPositionHint": "Bölmenin sol ya da arka kenarından ara duvarın ortasına kadar.",
   "gridfinity.fromLeft": "Soldan {number}.",
   "gridfinity.fromBack": "Arkadan {number}.",
   "prop.gridfinityCompartmentLabel": "Etiket rafı",

@@ -5643,7 +5643,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "prop.gridfinityCompartmentSplitX": "横向拆分",
   "prop.gridfinityCompartmentSplitZ": "纵深拆分",
   "gridfinity.compartmentSplitHint": "把所选隔间分成这么多等份，隔板与其他隔板相同。",
-  "gridfinity.partDragHint": "各部分之间的隔板可在视图中拖动其控制点来移动。",
+  "gridfinity.partPositionHint": "从隔间的左侧或后侧量到隔板中线。",
   "gridfinity.fromLeft": "左起第 {number} 个",
   "gridfinity.fromBack": "后起第 {number} 个",
   "prop.gridfinityCompartmentLabel": "标签台",

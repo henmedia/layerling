@@ -5693,7 +5693,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "prop.gridfinityCompartmentSplitX": "Diviser en largeur",
   "prop.gridfinityCompartmentSplitZ": "Diviser en profondeur",
   "gridfinity.compartmentSplitHint": "Divise le compartiment choisi en autant de parties égales, avec des cloisons comme les autres.",
-  "gridfinity.partDragHint": "Les cloisons entre les parties se déplacent par leurs poignées dans la vue.",
+  "gridfinity.partPositionHint": "Du côté gauche ou arrière de la case jusqu'au milieu de la cloison.",
   "gridfinity.fromLeft": "N° {number} depuis la gauche",
   "gridfinity.fromBack": "N° {number} depuis l'arrière",
   "prop.gridfinityCompartmentLabel": "Tablette d'étiquette",

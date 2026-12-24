@@ -4547,7 +4547,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.gridfinityCompartmentSplitX": "Razdeli počez",
   "prop.gridfinityCompartmentSplitZ": "Razdeli v globino",
   "gridfinity.compartmentSplitHint": "Izbrani predal razdeli na toliko enakih delov, s pregradami kot ostali.",
-  "gridfinity.partDragHint": "Pregrade med deli premikaš za njihove ročaje v pogledu.",
+  "gridfinity.partPositionHint": "Od leve ali zadnje strani predala do sredine pregrade.",
   "gridfinity.fromLeft": "{number}. z leve",
   "gridfinity.fromBack": "{number}. od zadaj",
   "prop.gridfinityCompartmentLabel": "Polička za nalepko",

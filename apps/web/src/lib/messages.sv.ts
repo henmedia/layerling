@@ -5779,7 +5779,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "prop.gridfinityCompartmentSplitX": "Dela på bredden",
   "prop.gridfinityCompartmentSplitZ": "Dela på djupet",
   "gridfinity.compartmentSplitHint": "Delar det valda facket i så många lika delar, med mellanväggar som de andra.",
-  "gridfinity.partDragHint": "Mellanväggarna mellan delarna flyttas i sina grepp i vyn.",
+  "gridfinity.partPositionHint": "Från fackets vänstra eller bakre sida till mitten av mellanväggen.",
   "gridfinity.fromLeft": "{number} från vänster",
   "gridfinity.fromBack": "{number} bakifrån",
   "prop.gridfinityCompartmentLabel": "Etiketthylla",

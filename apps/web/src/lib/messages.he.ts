@@ -5853,7 +5853,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.gridfinityCompartmentSplitX": "פיצול לרוחב",
   "prop.gridfinityCompartmentSplitZ": "פיצול לעומק",
   "gridfinity.compartmentSplitHint": "מפצל את התא שנבחר למספר הזה של חלקים שווים, עם מחיצות כמו האחרות.",
-  "gridfinity.partDragHint": "את המחיצות שבין החלקים מזיזים בידיות שלהן בתצוגה.",
+  "gridfinity.partPositionHint": "מהצד השמאלי או האחורי של התא עד אמצע המחיצה.",
   "gridfinity.fromLeft": "{number} משמאל",
   "gridfinity.fromBack": "{number} מאחור",
   "prop.gridfinityCompartmentLabel": "מדף תווית",

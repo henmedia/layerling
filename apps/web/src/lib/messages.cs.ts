@@ -5943,7 +5943,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "prop.gridfinityCompartmentSplitX": "Rozdělit napříč",
   "prop.gridfinityCompartmentSplitZ": "Rozdělit do hloubky",
   "gridfinity.compartmentSplitHint": "Rozdělí vybranou přihrádku na tolik stejných dílů, s přepážkami jako ostatní.",
-  "gridfinity.partDragHint": "Přepážky mezi díly se posouvají za své úchyty v pohledu.",
+  "gridfinity.partPositionHint": "Od levé nebo zadní strany přihrádky ke středu přepážky.",
   "gridfinity.fromLeft": "{number}. zleva",
   "gridfinity.fromBack": "{number}. zezadu",
   "prop.gridfinityCompartmentLabel": "Polička na štítek",

@@ -5772,7 +5772,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "prop.gridfinityCompartmentSplitX": "Dividi in larghezza",
   "prop.gridfinityCompartmentSplitZ": "Dividi in profondità",
   "gridfinity.compartmentSplitHint": "Divide lo scomparto scelto in tante parti uguali, con divisori come gli altri.",
-  "gridfinity.partDragHint": "I divisori tra le parti si spostano con le loro maniglie nella vista.",
+  "gridfinity.partPositionHint": "Dal lato sinistro o posteriore dello scomparto al centro del divisorio.",
   "gridfinity.fromLeft": "N. {number} da sinistra",
   "gridfinity.fromBack": "N. {number} da dietro",
   "prop.gridfinityCompartmentLabel": "Ripiano per etichetta",

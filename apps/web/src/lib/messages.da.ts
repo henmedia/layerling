@@ -6126,7 +6126,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "prop.gridfinityCompartmentSplitX": "Del på tværs",
   "prop.gridfinityCompartmentSplitZ": "Del i dybden",
   "gridfinity.compartmentSplitHint": "Deler det valgte rum i så mange lige store dele, med skillevægge som de andre.",
-  "gridfinity.partDragHint": "Skillevæggene mellem delene flyttes i sine greb i visningen.",
+  "gridfinity.partPositionHint": "Fra rummets venstre eller bageste side til midten af skillevæggen.",
   "gridfinity.fromLeft": "{number}. fra venstre",
   "gridfinity.fromBack": "{number}. bagfra",
   "prop.gridfinityCompartmentLabel": "Etiketliste",

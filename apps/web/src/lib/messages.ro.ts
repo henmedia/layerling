@@ -5868,7 +5868,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.gridfinityCompartmentSplitX": "Împarte pe lățime",
   "prop.gridfinityCompartmentSplitZ": "Împarte pe adâncime",
   "gridfinity.compartmentSplitHint": "Împarte compartimentul ales în atâtea părți egale, cu separatoare ca ale celorlalte.",
-  "gridfinity.partDragHint": "Separatoarele dintre părți se mută de mânerele lor în vedere.",
+  "gridfinity.partPositionHint": "De la latura stângă sau din spate a compartimentului până la mijlocul separatorului.",
   "gridfinity.fromLeft": "{number} din stânga",
   "gridfinity.fromBack": "{number} din spate",
   "prop.gridfinityCompartmentLabel": "Raft pentru etichetă",
