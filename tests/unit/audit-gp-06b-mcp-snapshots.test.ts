@@ -14,11 +14,14 @@ function sliceBetween(startMarker: string, endMarker: string) {
 
 describe("Group D MCP commands and snapshot/autosave async guards", () => {
   it("MCP update_object keeps sketch/revolve rebuilds in one Undo step and guards target/project after await", () => {
-    const block = sliceBetween("const assertUpdateTargetAlive = () => {", 'if (updated.kind === "vase" &&');
-    expect(block).toContain("projectInfoRef.current.projectId !== sourceProjectId");
-    expect(block).toContain("if (!live || bodyLocked(live))");
-    const amendCommits = block.match(/commitShapes\([^\n]+, undefined, stepAdded\)/g) ?? [];
-    expect(amendCommits).toHaveLength(3);
+    const guard = sliceBetween("const assertTargetAsRead = () => {", "// Replacing a sketch body's outline (#2802)");
+    expect(guard).toContain("projectInfoRef.current.projectId !== sourceProjectId");
+    expect(guard).toContain("if (!live || projectShapesFingerprint([live]) !== targetRead)");
+    // Every rebuild ends in the guard, and all of them come before the one commit (audit gp34-77).
+    const rebuilds = sliceBetween("const sketchRebuilt = (rebuilt: WorkplaneShape", "const labelled = gridfinityLabelsToFollow(");
+    expect(rebuilds.indexOf("assertTargetAsRead();")).toBeGreaterThan(-1);
+    expect(rebuilds.match(/ sketchRebuilt\(/g)).toHaveLength(3);
+    expect(rebuilds).not.toContain("commitShapes(");
   });
 
   it("MCP layer_text guards target/project after await and passes looks to nameTagsFor", () => {

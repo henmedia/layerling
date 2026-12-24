@@ -9760,8 +9760,8 @@ export function LayerlingEditor({
    */
   const sketchFillUpdateRequestRef = useRef(new Map<string, number>());
   const sketchFillUpdateTimerRef = useRef(new Map<string, number>());
-  const rebuildSketchBodyFill = useCallback(async (id: string, profile: SketchProfile) => {
-    const current = shapesRef.current.find((shape) => shape.id === id);
+  const rebuildSketchBodyFill = useCallback(async (id: string, profile: SketchProfile, given?: WorkplaneShape) => {
+    const current = given ?? shapesRef.current.find((shape) => shape.id === id);
     if (!current?.sketchProfile || current.sketchOperation === "revolve" || current.sketchOperation === "sweep") throw new Error(t("status.selectSketchShape"));
     const stretch = sketchBodyStretch(current);
     const source = stretch ? stretchedSketchProfile(profile, stretch.x, stretch.z) : profile;
@@ -9844,12 +9844,12 @@ export function LayerlingEditor({
    * A revolved sketch body built again with other settings, where it stands and as large as it is; null when it is gone,
    * no longer a revolve, or `stillWanted` says a newer change came in meanwhile. The panel's fields and the AI bridge use it.
    */
-  const revolvedShapeWithSettings = useCallback(async (id: string, settings: SketchRevolveSettings, stillWanted: () => boolean = () => true) => {
-    const source = shapesRef.current.find((shape) => shape.id === id);
+  const revolvedShapeWithSettings = useCallback(async (id: string, settings: SketchRevolveSettings, stillWanted: () => boolean = () => true, given?: WorkplaneShape) => {
+    const source = given ?? shapesRef.current.find((shape) => shape.id === id);
     if (!source?.sketchProfile || source.sketchOperation !== "revolve") return null;
     const generated = await shapeFromRevolvedSketchProfile(source.sketchProfile, settings, source);
     if (!stillWanted()) return null;
-    const current = shapesRef.current.find((shape) => shape.id === id);
+    const current = given ?? shapesRef.current.find((shape) => shape.id === id);
     if (!current?.importedMesh || current.sketchOperation !== "revolve") return null;
     const widthScale = current.width / Math.max(0.001, current.importedMesh.baseWidth);
     const depthScale = current.depth / Math.max(0.001, current.importedMesh.baseDepth);
@@ -23516,6 +23516,15 @@ export function LayerlingEditor({
         if (params.gridfinityClips === true && !(updated.kind === "gridfinity" && gridfinityPlan({ ...updated, depth: shapeDepth(updated) }).clipNotches)) throw new Error(MCP_GRIDFINITY_CLIPS_NEEDS);
         if (params.gridfinityLabels === true && !(updated.kind === "gridfinity" && gridfinitySwapLabels({ ...updated, depth: shapeDepth(updated) }).length)) throw new Error(MCP_GRIDFINITY_LABELS_NEEDS);
         const sourceProjectId = projectInfoRef.current.projectId;
+        // The scene as this call read it. A sketch body built again waits for the kernel: one changed, locked or deleted
+        // meanwhile is not written over.
+        const sceneRead = currentShapes();
+        const targetRead = projectShapesFingerprint([gefunden]);
+        const assertTargetAsRead = () => {
+          if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while updating the object");
+          const live = findShape(target.id);
+          if (!live || projectShapesFingerprint([live]) !== targetRead) throw new Error("The object changed while updating; run the command again");
+        };
         // Replacing a sketch body's outline (#2802): validate and rebuild before committing so a bad outline
         // or failed kernel build never half-applies the update or pollutes undo history.
         let sketchProfileReplaced = false;
@@ -23560,9 +23569,7 @@ export function LayerlingEditor({
             rebuilt = await sketchBodyAsOperation(poseSource, nextProfile, "sweep");
           }
           if (!rebuilt) throw new Error(t("status.closeProfile"));
-          if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while updating the object");
-          const live = findShape(target.id);
-          if (!live || bodyLocked(live)) throw new Error("The object changed while updating");
+          assertTargetAsRead();
           sketchProfileDroppedEdges = sketchRebuildDropsTreatments(updated) && !rebuilt.edgeTreatments?.length;
           updated = rebuilt;
           sketchProfileReplaced = true;
@@ -23585,19 +23592,63 @@ export function LayerlingEditor({
           smoothnessRequest = rawSmoothnessRequest;
         }
         // A box whose drawer must fit it is hollowed again first: where that is refused, nothing is changed.
-        const committedNextShapes = sketchProfileReplaced
+        let committedNextShapes = sketchProfileReplaced
           ? currentShapes().map((shape) => (shape.id === target.id ? updated : shape))
           : await resizedLikeAsked(withUChannelLidsFollowing(currentShapes(), nextShapes));
         // A U channel's lid follows it, and one changed itself goes back to its channel's measure (Discussion #2929).
         updated = committedNextShapes.find((shape) => shape.id === target.id) ?? updated;
+        // Whatever else is asked of a sketch body is worked out before anything is laid in: one step for the call, and
+        // none where the sketch cannot give the body asked for.
+        let sketchMessage: "status.sketchUpdated" | "status.revolveUpdated" | null = null;
+        let sketchEdgesLost = false;
+        const sketchRebuilt = (rebuilt: WorkplaneShape, message: "status.sketchUpdated" | "status.revolveUpdated") => {
+          assertTargetAsRead();
+          sketchEdgesLost ||= sketchRebuildDropsTreatments(updated) && !rebuilt.edgeTreatments?.length;
+          sketchMessage = message;
+          updated = rebuilt;
+        };
+        // The fill of an extruded sketch (#197): built again from its sketch, as the inspector does.
+        const fillProfile = updated.sketchProfile && !sketchProfileReplaced && updated.sketchOperation !== "revolve" && updated.sketchOperation !== "sweep"
+          ? mcpSketchFillProfile(updated.sketchProfile, params)
+          : null;
+        if (fillProfile) sketchRebuilt(await rebuildSketchBodyFill(target.id, fillProfile, updated), "status.sketchUpdated");
+        // Another kind of body from the same sketch (#655), as the sketch's badge makes it.
+        if (!sketchProfileReplaced && operationRequest !== undefined && sketchBodyOperation(updated) !== operationRequest) {
+          const stretch = sketchBodyOperation(updated) === "extrude" ? sketchBodyStretch(updated) : null;
+          const profile = stretch ? stretchedSketchProfile(updated.sketchProfile!, stretch.x, stretch.z) : updated.sketchProfile!;
+          // A body baked by an edge treatment is built again where its sketch lay, as Finish sketch does (Antigravity round 28).
+          const rebuilt = await sketchBodyAsOperation(sketchPoseOf(updated), profile, operationRequest);
+          if (!rebuilt) throw new Error(t("status.closeProfile"));
+          // A height given with it is the new extrusion's: the old body's went with the old body.
+          const height = operationRequest === "extrude" ? patch.height : undefined;
+          sketchRebuilt(height === undefined ? rebuilt : canonicalizeShape({ ...rebuilt, ...heightPatchKeepingBase(rebuilt, { height }) }), "status.sketchUpdated");
+        }
+        // How finely an exact revolved body is cut into facets (Discussion #1426), as its Smoothness field sets it.
+        if (smoothnessRequest !== undefined) {
+          if (updated.sketchOperation !== "revolve" || !updated.cadBrep) throw new Error("revolveSmoothness is for an exact revolved sketch body; a helix or an older mesh revolve takes sides instead");
+          const settings = normalizeSketchRevolveSettings({ ...updated.sketchRevolve, smoothness: smoothnessRequest === "standard" ? undefined : smoothnessRequest });
+          if ((settings.smoothness ?? "standard") !== (updated.sketchRevolve?.smoothness ?? "standard")) {
+            const rebuilt = await revolvedShapeWithSettings(target.id, settings, undefined, updated);
+            if (!rebuilt) throw new Error(t("status.revolveSettingsFailed"));
+            sketchRebuilt(rebuilt, "status.revolveUpdated");
+          }
+        }
+        if (sketchMessage) {
+          // Other bodies the person changed meanwhile stay as they are now; only a resize that also made other bodies
+          // anew (a drawer, a lid) needs the scene it was made for.
+          const onlyTarget = sketchProfileReplaced || committedNextShapes.length === sceneRead.length && committedNextShapes.every((shape, index) => shape.id === target.id || shape === sceneRead[index]);
+          if (!onlyTarget && projectShapesFingerprint(currentShapes()) !== projectShapesFingerprint(sceneRead)) throw new Error("The scene changed while updating; run the command again");
+          committedNextShapes = (onlyTarget ? currentShapes() : committedNextShapes).map((shape) => (shape.id === target.id ? updated : shape));
+          sketchProfileDroppedEdges ||= sketchEdgesLost;
+        }
         const labelled = gridfinityLabelsToFollow(new Map(currentShapes().map((shape) => [shape.id, shape])), committedNextShapes);
         const historyFingerprintBefore = historyRef.current[historyIndexRef.current]?.fingerprint;
         const syncStepAdded = () => historyRef.current[historyIndexRef.current]?.fingerprint !== historyFingerprintBefore;
         commitShapes(
           committedNextShapes,
           target.id,
-          sketchProfileReplaced
-            ? t(sketchProfileDroppedEdges ? "status.sketchUpdatedEdgesLost" : "status.sketchUpdated")
+          sketchProfileReplaced || sketchMessage
+            ? t(sketchProfileDroppedEdges ? "status.sketchUpdatedEdgesLost" : sketchMessage ?? "status.sketchUpdated")
             : t("status.shapeUpdatedMcp", { name: displayShapeName(updated) }),
         );
         let stepAdded = syncStepAdded();
@@ -23609,57 +23660,6 @@ export function LayerlingEditor({
         if (keepingParts.length) {
           await rebuildKeepingParts(keepingParts);
           updated = findShape(target.id) ?? updated;
-        }
-        const assertUpdateTargetAlive = () => {
-          if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while updating the object");
-          const live = findShape(target.id);
-          if (!live || bodyLocked(live)) throw new Error("The object changed while updating");
-        };
-        // The fill of an extruded sketch (#197): built again from its sketch, as the inspector does.
-        const fillProfile = updated.sketchProfile && !sketchProfileReplaced && updated.sketchOperation !== "revolve" && updated.sketchOperation !== "sweep"
-          ? mcpSketchFillProfile(updated.sketchProfile, params)
-          : null;
-        if (fillProfile) {
-          const beforeFill = updated;
-          updated = await rebuildSketchBodyFill(target.id, fillProfile);
-          assertUpdateTargetAlive();
-          const dropped = sketchRebuildDropsTreatments(beforeFill) && !updated.edgeTreatments?.length;
-          commitShapes(currentShapes().map((shape) => shape.id === target.id ? updated : shape), target.id, t(dropped ? "status.sketchUpdatedEdgesLost" : "status.sketchUpdated"), undefined, stepAdded);
-          stepAdded ||= syncStepAdded();
-          if (dropped) setNotice(t("status.sketchUpdatedEdgesLost"), true);
-        }
-        // Another kind of body from the same sketch (#655), as the sketch's badge makes it.
-        if (!sketchProfileReplaced && operationRequest !== undefined) {
-          if (sketchBodyOperation(updated) !== operationRequest) {
-            const beforeOp = updated;
-            const stretch = sketchBodyOperation(updated) === "extrude" ? sketchBodyStretch(updated) : null;
-            const profile = stretch ? stretchedSketchProfile(updated.sketchProfile!, stretch.x, stretch.z) : updated.sketchProfile!;
-            // A body baked by an edge treatment is built again where its sketch lay, as Finish sketch does (Antigravity round 28).
-            const rebuilt = await sketchBodyAsOperation(sketchPoseOf(updated), profile, operationRequest);
-            if (!rebuilt) throw new Error(t("status.closeProfile"));
-            assertUpdateTargetAlive();
-            updated = rebuilt;
-            const dropped = sketchRebuildDropsTreatments(beforeOp) && !rebuilt.edgeTreatments?.length;
-            commitShapes(currentShapes().map((shape) => shape.id === target.id ? rebuilt : shape), target.id, t(dropped ? "status.sketchUpdatedEdgesLost" : "status.sketchUpdated"), undefined, stepAdded);
-            stepAdded ||= syncStepAdded();
-            if (dropped) setNotice(t("status.sketchUpdatedEdgesLost"), true);
-          }
-        }
-        // How finely an exact revolved body is cut into facets (Discussion #1426), as its Smoothness field sets it.
-        if (smoothnessRequest !== undefined) {
-          if (updated.sketchOperation !== "revolve" || !updated.cadBrep) throw new Error("revolveSmoothness is for an exact revolved sketch body; a helix or an older mesh revolve takes sides instead");
-          const settings = normalizeSketchRevolveSettings({ ...updated.sketchRevolve, smoothness: smoothnessRequest === "standard" ? undefined : smoothnessRequest });
-          if ((settings.smoothness ?? "standard") !== (updated.sketchRevolve?.smoothness ?? "standard")) {
-            const beforeSmooth = updated;
-            const rebuilt = await revolvedShapeWithSettings(target.id, settings);
-            if (!rebuilt) throw new Error(t("status.revolveSettingsFailed"));
-            assertUpdateTargetAlive();
-            updated = rebuilt;
-            const dropped = sketchRebuildDropsTreatments(beforeSmooth) && !rebuilt.edgeTreatments?.length;
-            commitShapes(currentShapes().map((shape) => shape.id === target.id ? rebuilt : shape), target.id, t(dropped ? "status.sketchUpdatedEdgesLost" : "status.revolveUpdated"), undefined, stepAdded);
-            stepAdded ||= syncStepAdded();
-            if (dropped) setNotice(t("status.sketchUpdatedEdgesLost"), true);
-          }
         }
         if (updated.kind === "vase" && (params.vaseParts === true || params.vaseAssembled === true)) {
           const { parts, missing, collisions } = layOutVaseAccessories(updated.id, params.vaseAssembled === true, stepAdded);
