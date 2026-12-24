@@ -34,7 +34,7 @@ type Bounds = { minX: number; maxX: number; minZ: number; maxZ: number };
  * The selected geometry as a self-contained piece: a selected line brings its
  * end points along, and a line is only taken when both of its ends are.
  * Copied points keep no handle that only a side left behind used, as when that side is deleted: a piece out of a chain
- * of curves came with a handle at each end that bent nothing (audit gp34-71).
+ * of curves came with a handle at each end that bent nothing (audit gp34-71). A lock does not come along, as at the paste.
  */
 export function copySketchSelection(profile: SketchProfile, selection: SketchClipboardSelection): SketchClipboard | null {
   const copied = copySketchPartsAsTheyAre(profile, selection);
@@ -42,7 +42,7 @@ export function copySketchSelection(profile: SketchProfile, selection: SketchCli
   const pointIds = new Set(copied.points.map((point) => point.id));
   const leftBehind = profile.segments.filter((segment) => pointIds.has(segment.startId) !== pointIds.has(segment.endId));
   if (!leftBehind.length) return copied;
-  const { points, segments } = removeSketchSegments({ points: copied.points, segments: [...copied.segments, ...leftBehind] }, leftBehind.map((segment) => segment.id));
+  const { points, segments } = removeSketchSegments({ points: copied.points.map(({ locked: _locked, ...point }) => point), segments: [...copied.segments, ...leftBehind] }, leftBehind.map((segment) => segment.id));
   return { ...copied, points, segments };
 }
 
@@ -406,7 +406,7 @@ export function freeSketchPasteOffset(profile: SketchProfile, clipboard: SketchC
   }
   const beside = { x: stepX, z: 0 };
   // Too large for a second place on the plate: each further copy of a picture lies a gap further along both ways.
-  while (!pastedEdges.length && hidesPicture(beside)) {
+  for (let left = (profile.images?.length ?? 0) * clipboard.images.length; left > 0 && !pastedEdges.length && hidesPicture(beside); left -= 1) {
     beside.x += gap;
     beside.z += gap;
   }

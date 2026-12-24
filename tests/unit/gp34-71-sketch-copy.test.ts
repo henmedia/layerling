@@ -29,6 +29,14 @@ describe("a copied piece of a chain of curves", () => {
     expect([c.handleIn, c.handleOut, c.mode]).toEqual([{ x: 35, z: 5 }, undefined, "split"]);
     expect(copied.segments).toHaveLength(1);
   });
+  // Left smooth, the next smooth line drawn anywhere bent the pasted copy anew.
+  it("of a locked smooth outline too", () => {
+    const profile = chain("smooth");
+    const locked = { ...profile, points: profile.points.map((point) => ({ ...point, locked: true })) };
+    const selection = { kind: "segment", id: "bc" } as const;
+    expect(copySketchSelection(locked, selection)!.segments).toEqual(copySketchSelection(profile, selection)!.segments);
+    expect(copySketchSelection(locked, selection)!.points).toEqual(copySketchSelection(profile, selection)!.points);
+  });
   it("keeps everything when no side is left behind, the free handle at the end of the chain too", () => {
     const profile = chain();
     expect(copySketchSelection(profile, { kind: "multiple", pointIds: ["a", "b", "c", "d"], segmentIds: ["ab", "bc", "cd"] })).toEqual({ ...profile, images: [] });
