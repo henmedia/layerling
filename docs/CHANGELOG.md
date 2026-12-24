@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- Fillet and Chamfer: a size at which the surface folds over itself or comes out inside out in one place (it happened at single sizes, for instance on a cross, on a tapered box, or around an end face beside an inner corner) is now refused as too large, with "Find the largest size that fits" beside it, like a size too large for its face. Designs saved with such a body open unchanged.
+
 - OBJ import: a closed body in several colours comes in as one body, the colour that covers most of it as its own and the others as paint that you can change like your own, as with 3MF. Before, each colour came in as a body of its own that was open where the colours met. Colours that are closed bodies of their own still come in as a body each. An object of more than a million triangles or more than 64 materials comes in as before. Designs you have saved stay as they are.
 
 - OBJ export: a painted body that you export as OBJ and import again into layerling is the same body with the same colours. Before, the colour of a painted side could be missing from the file. In files you exported earlier it still is.
