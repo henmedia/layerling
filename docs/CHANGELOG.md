@@ -6,6 +6,14 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **House roof (Discussion #2924; PR #3044 by @marcus040473):** A new shape for model houses: gable, hip, half-hip, gambrel, mansard or shed roof. You type the length and width of the house, the overhang and the pitch, and the roof fits on its walls. Pull a handle instead, and the panel shows the pitch the roof then has.
+
+- **Nordic Box, Cup and Hook: a stronger snap lock (Discussion #2921; PR #3045 by @marcus040473):** The springy tongue is thicker towards its root and almost four times as stiff, the catch has steeper faces, and a bevel at the top gives the fingernail a hold. Saved designs with the lock get the new tongue when they are opened.
+
+- **Picture frame: the hinge between two pictures closes flat (Discussion #2883; PR #3046 by @marcus040473):** The two frames now fold until they lie face to face, like a book. **Closes flat** under **Pictures** switches it off. Frames saved before keep their hinge until you turn it on.
+
+- **Bricks for your own shapes (Discussion #1865; PR #3047 by @marcus040473):** Three new types: **Stud holes** and an **Underside hollow** to cut into the flat underside of a shape, so it sits on bricks, and **Studs only** to set on its top, so bricks click on there.
+
 - Hollow: an imported round body with a rounded rim is hollowed in about a second instead of up to two minutes, and its walls come out as thick as set. Hollow: an imported cone that is open at the bottom gets walls of the thickness set; they came out too thick before.
 
 - Edge tool: the round rims of a cone from a STEP file, or of a hole countersunk in one, take a chamfer; before, every size was refused.
