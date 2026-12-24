@@ -346,6 +346,14 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 {{ui:shape.skadisSnapPeg}} 是一個單獨的掛釘，可卡入槽孔，因此從上面取下東西時它仍留在板上。按插入時的樣子平放列印，無需支撐。讓凸鉤朝下推入槽孔，直到喀嗒一聲：上方的細彈片把掛釘向下壓，凸鉤便落到板後。取下時，頂著彈片用力向上抬，再拔出。{{ui:prop.skadisArm}}、{{ui:prop.skadisArmThickness}} 和 {{ui:prop.skadisTip}} 決定掛臂。請依你的洞洞板測量 {{ui:prop.skadisBoard}}；掛釘晃動就把 {{ui:prop.skadisClearance}} 調小，難推進去就調大。
 
+### 法式掛條
+
+{{ui:library.section.wallSystem}} 下的 {{ui:shape.frenchCleat}} 用來把東西掛在牆上，並且可以隨時取下：它由兩根掛條組成，每根都有一條斜邊。一根斜面朝上並向牆傾斜，用螺絲固定在牆上；另一根斜面朝下，裝在所掛物品的背面。重量使兩個斜面互相拉緊，並把物品壓向牆面。
+
+{{ui:frenchCleat.part}} 可以並排產生兩根掛條，也可以只產生一根：{{ui:frenchCleat.part.wall}} 或 {{ui:frenchCleat.part.hanger}}。兩根都以大面平放，因此無需支撐即可列印。牆面掛條帶螺絲頭的大面朝向房間；另一根的大面朝向牆。要把後者與實體連在一起，請把它翻過來，讓小面貼在實體背面，再把兩者群組；此時請將 {{ui:frenchCleat.screws}} 設為 0。
+
+{{ui:frenchCleat.angle}} 是斜面與大面之間的角度：角度越小，扣得越深。需要互相配合的掛條，角度和厚度都必須相同。{{ui:frenchCleat.play}} 讓物品掛條稍厚一些，使物品不會磨到牆面掛條。{{ui:frenchCleat.railHeight}} 不能低於斜面所需的高度，螺絲孔也只會放入容納得下的數量。掛條能承受多大重量取決於材料、列印設定、螺絲和牆體，因此掛重物之前請先試一試。
+
 ## VESA 板
 
 {{ui:shape.vesaPlate}}（形狀庫中位於 {{ui:library.section.systems}} 下）是一塊帶四個孔的平板，對應螢幕背面常見的 VESA MIS-D（FDMI）安裝孔距：75 × 75 mm 或 100 × 100 mm（中心到中心），適用於 M4 螺絲。新建板預設採用 75 mm 孔距；在設定中透過 {{ui:vesaPlate.pattern}} 切換為 100 時，板會依差值放大或縮小，讓孔周圍的邊距保持不變。板平放著，與列印時的擺放方式一致。

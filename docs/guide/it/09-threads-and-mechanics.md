@@ -347,6 +347,14 @@ Il {{ui:shape.skadisTClip}} e la {{ui:shape.skadisTClipSeat}} tengono un pezzo s
 
 Il {{ui:shape.skadisSnapPeg}} è un singolo piolo per appendere oggetti che scatta in una fessura, così resta nel pannello quando ne stacchi qualcosa. Stampalo sdraiato, così come viene inserito; non servono supporti. Spingilo nella fessura con il nasello in basso finché scatta: la molla sottile in alto preme il piolo verso il basso e il nasello scende dietro il pannello. Per toglierlo, sollevalo con forza contro la molla e sfilalo. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} e {{ui:prop.skadisTip}} definiscono il braccio. Misura il tuo pannello per {{ui:prop.skadisBoard}}, e riduci {{ui:prop.skadisClearance}} se il piolo balla o aumentalo se entra a fatica.
 
+### French cleat
+
+Il {{ui:shape.frenchCleat}}, sotto {{ui:library.section.wallSystem}}, appende oggetti alla parete in modo da poterli staccare di nuovo: due listelli, ciascuno con un bordo inclinato. Uno si avvita alla parete con il bordo inclinato in alto e rivolto verso la parete; l'altro va sul retro di ciò che vi è appeso, con il bordo inclinato in basso. Il peso stringe i bordi inclinati l'uno contro l'altro e l'oggetto contro la parete.
+
+{{ui:frenchCleat.part}} crea entrambi i listelli affiancati, oppure uno solo: {{ui:frenchCleat.part.wall}} o {{ui:frenchCleat.part.hanger}}. Entrambi poggiano sulla faccia grande, quindi si stampano senza supporti. Nel listello da parete la faccia grande con le teste delle viti guarda verso la stanza; nell'altro guarda verso la parete. Per unire quest'ultimo a un corpo, giralo, metti la faccia piccola contro il retro del corpo e raggruppa i due; per questo imposta {{ui:frenchCleat.screws}} su 0.
+
+{{ui:frenchCleat.angle}} è l'angolo tra il bordo inclinato e la faccia grande: più è piccolo, più l'aggancio è profondo. Tutti i listelli che devono combaciare hanno bisogno dello stesso angolo e dello stesso spessore. {{ui:frenchCleat.play}} rende il listello per l'oggetto un po' più spesso, così l'oggetto non striscia sul listello da parete. {{ui:frenchCleat.railHeight}} non scende sotto quanto serve al bordo inclinato, e vengono messe solo le viti che ci stanno. Quanto peso reggono i listelli dipende da materiale, impostazioni di stampa, viti e parete: fai una prova prima di appendere qualcosa di pesante.
+
 ## Piastra VESA
 
 La {{ui:shape.vesaPlate}} (libreria delle forme, sotto {{ui:library.section.systems}}) è una piastra piatta con i quattro fori dello schema di montaggio VESA MIS-D (FDMI) presente sul retro di monitor e schermi: 75 × 75 mm o 100 × 100 mm, misurati da centro a centro, per viti M4. Una nuova piastra parte dallo schema 75 mm; {{ui:vesaPlate.pattern}} nelle impostazioni passa a 100, e la piastra si ingrandisce o si rimpicciolisce della differenza così da mantenere il margine intorno ai fori. La piastra giace piatta, così come si stampa.

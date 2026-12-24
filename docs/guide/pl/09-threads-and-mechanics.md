@@ -346,6 +346,14 @@ Prościej z {{ui:prop.tClipSeatHole}} we właściwościach gniazda: ustaw {{ui:p
 
 {{ui:shape.skadisSnapPeg}} to pojedynczy kołek do wieszania rzeczy, który zatrzaskuje się w szczelinie. Dzięki temu zostaje w tablicy, gdy coś z niego zdejmujesz. Drukuj go na leżąco, tak jak jest wstawiany; nie potrzebuje podpór. Wciśnij go w szczelinę noskiem w dół, aż kliknie: cienka sprężyna u góry dociska kołek w dół, a nosek opada za tablicę. Aby go zdjąć, mocno go unieś, pokonując sprężynę, i wyciągnij. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} i {{ui:prop.skadisTip}} określają ramię. Zmierz tablicę dla pola {{ui:prop.skadisBoard}}, a {{ui:prop.skadisClearance}} zmniejsz, gdy kołek się chwieje, lub zwiększ, gdy trudno go wcisnąć.
 
+### French cleat
+
+{{ui:shape.frenchCleat}} w {{ui:library.section.wallSystem}} wiesza rzeczy na ścianie tak, że można je znowu zdjąć: to dwie listwy, każda z jedną skośną krawędzią. Jedną przykręca się do ściany skosem do góry, pochylonym ku ścianie, druga jest skosem w dół z tyłu tego, co tam wisi. Ciężar dociska skosy do siebie, a przedmiot do ściany.
+
+{{ui:frenchCleat.part}} tworzy obie listwy obok siebie albo tylko jedną: {{ui:frenchCleat.part.wall}} lub {{ui:frenchCleat.part.hanger}}. Obie leżą na swojej dużej powierzchni, więc drukują się bez podpór. W listwie ściennej duża powierzchnia z łbami śrub jest zwrócona do pokoju, w drugiej do ściany. Aby połączyć tę drugą z bryłą, odwróć ją, przyłóż małą powierzchnią do tyłu bryły i zgrupuj obie; ustaw do tego {{ui:frenchCleat.screws}} na 0.
+
+{{ui:frenchCleat.angle}} to kąt między skosem a dużą powierzchnią: przy mniejszym listwy zaczepiają się głębiej. Wszystkie listwy, które mają do siebie pasować, potrzebują tego samego kąta i tej samej grubości. {{ui:frenchCleat.play}} sprawia, że listwa do przedmiotu jest trochę grubsza, żeby przedmiot nie ocierał się o listwę ścienną. {{ui:frenchCleat.railHeight}} nie może być mniejsza, niż wymaga skos, a śrub jest tylko tyle, ile się zmieści. To, ile listwy utrzymają, zależy od materiału, ustawień druku, śrub i ściany, więc wypróbuj je, zanim powiesisz coś ciężkiego.
+
 ## Płytka VESA
 
 {{ui:shape.vesaPlate}} (biblioteka kształtów, w {{ui:library.section.systems}}) to płaska płytka z czterema otworami w układzie montażowym VESA MIS-D (FDMI), który mają z tyłu monitory i wyświetlacze: 75 × 75 mm lub 100 × 100 mm, mierzone od środka do środka, pod śruby M4. Nowa płytka zaczyna od układu 75 mm; {{ui:vesaPlate.pattern}} w ustawieniach przełącza na 100, a płytka rośnie lub kurczy się o tę różnicę, aby margines wokół otworów pozostał taki sam. Płytka leży płasko, tak jak jest drukowana.

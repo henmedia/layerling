@@ -346,6 +346,14 @@ Yuvanın özelliklerindeki {{ui:prop.tClipSeatHole}} ile daha kolay: {{ui:prop.t
 
 {{ui:shape.skadisSnapPeg}}, eşya asmak için tek bir askıdır ve yuvaya tık diye oturur; böylece üzerinden bir şey aldığınızda panoda kalır. Eklendiği gibi yatık olarak basın; destek gerekmez. Çıkıntısı aşağıda olacak şekilde tık sesi gelene kadar yuvaya itin: üstteki ince yay askıyı aşağı bastırır ve çıkıntı panonun arkasına iner. Çıkarmak için yaya karşı kuvvetlice kaldırıp çekin. Kolu {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} ve {{ui:prop.skadisTip}} belirler. {{ui:prop.skadisBoard}} için panonuzu ölçün; askı sallanıyorsa {{ui:prop.skadisClearance}} değerini küçültün, zor giriyorsa büyütün.
 
+### French cleat
+
+{{ui:library.section.wallSystem}} altındaki {{ui:shape.frenchCleat}}, eşyaları duvara yeniden kaldırıp alınabilecek şekilde asar: her birinin bir kenarı eğimli olan iki çıtadan oluşur. Biri, eğimi yukarı bakacak ve duvara doğru yatacak şekilde duvara vidalanır; diğeri, eğimi aşağı bakacak şekilde orada asılı duran şeyin arkasında yer alır. Ağırlık eğimleri birbirine, nesneyi de duvara çeker.
+
+{{ui:frenchCleat.part}}, iki çıtayı yan yana ya da yalnızca birini oluşturur: {{ui:frenchCleat.part.wall}} veya {{ui:frenchCleat.part.hanger}}. İkisi de büyük yüzeyinin üzerinde yatar, bu yüzden desteksiz basılır. Duvar çıtasında vida başlarının bulunduğu büyük yüzey odaya, diğerinde ise duvara bakar. Bu ikinci çıtayı bir gövdeyle birleştirmek için ters çevirin, küçük yüzeyini gövdenin arkasına yerleştirin ve ikisini gruplayın; bunun için {{ui:frenchCleat.screws}} değerini 0 yapın.
+
+{{ui:frenchCleat.angle}}, eğim ile büyük yüzey arasındaki açıdır: daha küçük bir açı daha derin kavrar. Birbirine uyması gereken tüm çıtalar aynı açıya ve aynı kalınlığa ihtiyaç duyar. {{ui:frenchCleat.play}}, nesne duvar çıtasına sürtmesin diye nesne için olan çıtayı biraz daha kalın yapar. {{ui:frenchCleat.railHeight}}, eğimin gerektirdiğinden küçük olamaz ve yalnızca sığdığı kadar vida deliği yerleştirilir. Çıtaların ne kadar ağırlık taşıyacağı malzemeye, baskı ayarlarına, vidalara ve duvara bağlıdır; bu yüzden ağır bir şey asmadan önce deneyin.
+
 ## VESA plakası
 
 {{ui:shape.vesaPlate}} (şekil kütüphanesi, {{ui:library.section.systems}} altında), monitörlerin ve ekranların arkasında bulunan VESA MIS-D (FDMI) montaj deseninin dört deliğine sahip düz bir plakadır: M4 vidalar için merkezden merkeze 75 × 75 mm veya 100 × 100 mm. Yeni bir plaka 75 mm deseniyle başlar; ayarlardaki {{ui:vesaPlate.pattern}} bunu 100'e geçirir ve deliklerin etrafındaki kenar payı korunacak şekilde plaka aradaki fark kadar büyür veya küçülür. Plaka, basılacağı gibi düz durur.

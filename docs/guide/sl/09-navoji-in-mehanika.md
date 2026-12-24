@@ -346,6 +346,14 @@ Preprosteje je z {{ui:prop.tClipSeatHole}} v lastnostih sedeža: nastavi {{ui:pr
 
 {{ui:shape.skadisSnapPeg}} je posamezen zatič za obešanje stvari, ki se zaskoči v režo. Tako ostane v plošči, ko z njega kaj snameš. Natisni ga leže, tako kot se vstavi; podpor ne potrebuje. Potisni ga v režo z noskom navzdol, da klikne: tanka vzmet zgoraj potisne zatič navzdol in nosek zdrsne za ploščo. Snameš ga tako, da ga močno dvigneš proti vzmeti in izvlečeš. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} in {{ui:prop.skadisTip}} določajo roko. Za {{ui:prop.skadisBoard}} izmeri svojo ploščo, {{ui:prop.skadisClearance}} pa zmanjšaj, če se zatič maje, in povečaj, če gre težko noter.
 
+### French cleat
+
+{{ui:shape.frenchCleat}} pod {{ui:library.section.wallSystem}} obesi stvari na steno tako, da jih lahko spet snameš: to sta letvi, vsaka z enim poševnim robom. Eno privijačiš na steno s poševnino navzgor in nagnjeno proti steni, druga je s poševnino navzdol na hrbtni strani tistega, kar tam visi. Teža potegne poševnini skupaj in predmet k steni.
+
+{{ui:frenchCleat.part}} naredi obe letvi drugo ob drugi ali samo eno: {{ui:frenchCleat.part.wall}} ali {{ui:frenchCleat.part.hanger}}. Obe ležita na svoji veliki ploskvi, zato se natisneta brez podpor. Pri stenski letvi velika ploskev z glavami vijakov gleda v prostor, pri drugi proti steni. Da to drugo združiš s telesom, jo obrni, z malo ploskvijo položi na hrbtno stran telesa in oboje združi v skupino; za to nastavi {{ui:frenchCleat.screws}} na 0.
+
+{{ui:frenchCleat.angle}} je kot med poševnino in veliko ploskvijo: pri manjšem se letvi zatakneta globlje. Vse letve, ki naj se ujemajo, potrebujejo enak kot in enako debelino. {{ui:frenchCleat.play}} naredi letev za predmet malo debelejšo, da predmet ne drsa ob stensko letev. {{ui:frenchCleat.railHeight}} ne more biti manjša, kot jo potrebuje poševnina, vijakov pa je le toliko, kolikor jih gre na letev. Koliko teže letvi držita, je odvisno od materiala, nastavitev tiska, vijakov in stene, zato ju preizkusi, preden obesiš kaj težkega.
+
 ## Plošča VESA
 
 {{ui:shape.vesaPlate}} (knjižnica oblik, pod {{ui:library.section.systems}}) je ploščata plošča s štirimi luknjami pritrditve VESA MIS-D (FDMI), ki jo imajo monitorji in zasloni zadaj: 75 × 75 mm ali 100 × 100 mm od središča do središča, za vijake M4. Nova plošča se začne z razmikom 75 mm; {{ui:vesaPlate.pattern}} v nastavitvah preklopi na 100, plošča pa se poveča ali zmanjša za razliko, tako da rob okoli lukenj ostane. Plošča leži ravno, kot se tiska.
