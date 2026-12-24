@@ -195,7 +195,8 @@ function startWorker(): Promise<Worker | null> {
       const error = new Error(response.message);
       error.name = response.name;
       // Out of memory in the kernel: what it holds is not to be trusted any more, so the next task gets a fresh worker.
-      if (isKernelMemoryFault(error)) dropWorker(false);
+      // By name too: a loading that was "aborted" leaves the kernels sound.
+      if (/^(?:WebAssembly\.)?RuntimeError$|^OcctError$/.test(error.name) && isKernelMemoryFault(error)) dropWorker(false);
       entry.reject(error);
     };
     const crash = () => {

@@ -144,8 +144,8 @@ describe("Audit gp16-05: geometryWorker fault injection", () => {
     const w1 = FakeWorker.instances[0];
     w1.hello();
     await flush();
-    w1.onmessage!({ data: { requestId: w1.posted[0].requestId, ok: false, message: "Nothing to simplify", name: "Error" } });
-    await expect(refused).rejects.toThrow("Nothing to simplify");
+    w1.onmessage!({ data: { requestId: w1.posted[0].requestId, ok: false, message: "The operation was aborted.", name: "AbortError" } });
+    await expect(refused).rejects.toThrow("The operation was aborted.");
     expect(w1.terminated).toBe(false);
 
     const failed = simplifyTrianglePositionsOffThread(positions, 1);
