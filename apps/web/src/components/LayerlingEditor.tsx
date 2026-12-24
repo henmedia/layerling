@@ -360,7 +360,7 @@ import { bottomCadModifierEdgeIds, horizontalCadModifierEdgeIds, topCadModifierE
 import { tangentCadEdgeChain } from "@/lib/cadEdgeChain";
 import { pickFaceEdgesSelection } from "@/lib/cadFaceEdges";
 import { revolveEditVerticalTurn, sketchEditTurn, sketchEditTurnOnPlate, turnedSketchProfile, type SketchEditTurn } from "@/lib/sketchEditTurn";
-import { movedWithEditedOutline, placedLikeExisting, placeSketchShape, sketchBodyAnchor, sketchPoseOf, type SketchAnchor } from "@/lib/sketchPlacement";
+import { movedWithEditedOutline, placedLikeExisting, placeKeepingBase, placeSketchShape, sketchBodyAnchor, sketchPoseOf, type SketchAnchor } from "@/lib/sketchPlacement";
 import { openedSketch, sketchEditChange, type OpenedSketch } from "@/lib/sketchEditChange";
 import { notesWithSketchNotes, resolvedInitialSketchNotes, sketchNoteFrame } from "@/lib/sketchNotes";
 import { useSketchNotes } from "@/lib/useSketchNotes";
@@ -9814,6 +9814,7 @@ export function LayerlingEditor({
     const turned = revolveBuildProfile(runtime, source.sketchProfile);
     // Baked by an edge treatment, it stands turned as its sketch lay, as when its sketch is finished (GP34).
     const pose = sketchPoseOf(current);
+    const base = placeKeepingBase(pose, height);
     const shift = revolveAxisShift(
       pose,
       { profile: turned, settings: current.sketchRevolve ?? {} },
@@ -9827,9 +9828,9 @@ export function LayerlingEditor({
       name: current.name,
       color: current.color,
       hole: current.hole,
-      x: pose.x + shift.x,
-      z: pose.z + shift.z,
-      elevation: (pose.elevation ?? 0) + shift.y,
+      x: base.x + shift.x,
+      z: base.z + shift.z,
+      elevation: base.elevation + shift.y,
       width,
       depth,
       height,

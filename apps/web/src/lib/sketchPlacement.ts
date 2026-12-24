@@ -31,17 +31,9 @@ export function placeSketchShape(
  * Where a body rebuilt at another height stands so that its base stays where the old one's was. A body turns about its
  * middle, so on a tilted one (a sketch on a side wall) the same x, z and elevation would slide the base along the body's
  * own up axis by half the change (Antigravity round 27): the middle is moved along that axis instead, as the height
- * slider does (heightPatchKeepingBase). An upright body, one only turned about the vertical, and a revolve, whose edit
- * puts its axis back itself, keep x, z and elevation as they are.
- */
-export function placeKeepingSketchBase(existing: WorkplaneShape, height: number): { x: number; z: number; elevation: number } {
-  if (existing.sketchRevolve || existing.sketchOperation === "revolve") return { x: existing.x, z: existing.z, elevation: existing.elevation ?? 0 };
-  return placeKeepingBase(existing, height);
-}
-
-/**
- * placeKeepingSketchBase for any body, a revolve included: the middle of its base - the foot its sketch's workplane lies
- * on, for an extrusion, a sweep and a revolve alike - stays where it was at the new height.
+ * slider does (heightPatchKeepingBase). An upright body and one only turned about the vertical keep x, z and elevation as
+ * they are. The middle of the base is the foot the sketch's workplane lies on, for an extrusion, a sweep and a revolve
+ * alike; a revolve's edit puts its axis back sideways only (revolveAxisShift), not for its height (GP34).
  */
 export function placeKeepingBase(existing: WorkplaneShape, height: number): { x: number; z: number; elevation: number } {
   const kept = { x: existing.x, z: existing.z, elevation: existing.elevation ?? 0 };
@@ -56,10 +48,9 @@ export function placeKeepingBase(existing: WorkplaneShape, height: number): { x:
 
 /** A rebuilt sketch body put where the body it replaces stands, turned and mirrored as that one, its base kept. */
 export function placedLikeExisting(shape: WorkplaneShape, existing: WorkplaneShape) {
-  const revolve = shape.sketchRevolve || shape.sketchOperation === "revolve";
   return canonicalizeShape({
     ...shape,
-    ...(revolve ? { x: existing.x, z: existing.z, elevation: existing.elevation ?? 0 } : placeKeepingSketchBase(existing, shape.height)),
+    ...placeKeepingBase(existing, shape.height),
     rotation: existing.rotation,
     rotationX: existing.rotationX ?? 0,
     rotationZ: existing.rotationZ ?? 0,

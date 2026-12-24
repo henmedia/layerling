@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { iconTagCopies } from "@/lib/editorTextTags";
 import { switchedSketchBodyPlace } from "@/lib/editorSketchCad";
 import { quaternionForShape } from "@/lib/geometryRotation";
-import { movedWithEditedOutline, placedLikeExisting, placeKeepingSketchBase } from "@/lib/sketchPlacement";
+import { movedWithEditedOutline, placedLikeExisting, placeKeepingBase } from "@/lib/sketchPlacement";
 import { shapeBedFootprint } from "@/lib/printBed";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -85,11 +85,11 @@ describe("#17 a sketch body rebuilt at another height keeps its base", () => {
     }
   });
 
-  it("at the same height or for a revolve: nothing moves", () => {
+  it("at the same height: nothing moves", () => {
     const existing = body({ x: 20, z: 5, elevation: 7, rotationX: 90 });
-    expect(placeKeepingSketchBase(existing, existing.height)).toEqual({ x: 20, z: 5, elevation: 7 });
+    expect(placeKeepingBase(existing, existing.height)).toEqual({ x: 20, z: 5, elevation: 7 });
     const revolve = body({ x: 20, z: 5, elevation: 7, rotationX: 90, sketchOperation: "revolve" });
-    const rebuilt = placedLikeExisting(body({ height: 4, sketchOperation: "revolve" }), revolve);
+    const rebuilt = placedLikeExisting(body({ sketchOperation: "revolve" }), revolve);
     expect([rebuilt.x, rebuilt.z, rebuilt.elevation]).toEqual([20, 5, 7]);
   });
 
