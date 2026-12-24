@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
+import { CubicBezierCurve, QuadraticBezierCurve } from "three";
+import { Font } from "three/examples/jsm/loaders/FontLoader.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import manifoldModule, { type ManifoldToplevel } from "manifold-3d";
 import { sketchProfileFromDxf } from "@/lib/dxfImport";
@@ -150,6 +152,45 @@ function nestedByCorners<T>(records: ReadonlyArray<NestedRecord<T>>) {
   });
   return regions;
 }
+
+/** The outlines of a letter as a sketch, curves as curves. */
+function letterOutlines(font: Font, letter: string, size: number): { outlines: Outline[]; counters: number } {
+  const shapes = font.generateShapes(letter, size);
+  const outlines = shapes.flatMap((shape) => [shape, ...shape.holes]).map((path) => {
+    const curves = path.curves.filter((curve) => curve.getPoint(0).distanceTo(curve.getPoint(1)) > 1e-6);
+    // Straight sides get handles on themselves, so that a curve beside one stays a curve.
+    const cubic = curves.map((curve) => {
+      const [from, to] = [curve.getPoint(0), curve.getPoint(1)];
+      if (curve instanceof CubicBezierCurve) return [from, curve.v1, curve.v2, to];
+      const middle = curve instanceof QuadraticBezierCurve ? curve.v1 : from.clone().lerp(to, 0.5);
+      return [from, from.clone().lerp(middle, 2 / 3), to.clone().lerp(middle, 2 / 3), to];
+    });
+    const at = (point: { x: number; y: number }) => ({ x: point.x, z: point.y });
+    return cubic.map(([from, out], index) => ({ ...at(from), handleOut: at(out), handleIn: at(cubic.at(index - 1)![2]) }));
+  });
+  return { outlines, counters: shapes.reduce((sum, shape) => sum + shape.holes.length, 0) };
+}
+
+describe("letters with counters (gp33-92)", () => {
+  const files = readdirSync("apps/web/src/fonts/three", { recursive: true, encoding: "utf8" }).filter((file) => file.endsWith(".typeface.json"));
+
+  it("every counter stays a hole, in every font, small and large", () => {
+    let counters = 0;
+    for (const file of files) {
+      const font = new Font(JSON.parse(readFileSync(`apps/web/src/fonts/three/${file}`, "utf8")));
+      for (const letter of "ABDOPQRabdegopq04689@&%") {
+        for (const size of [4, 200]) {
+          const letterShape = letterOutlines(font, letter, size);
+          const profile = sketch(letterShape.outlines);
+          expect(body(profile).reduce((sum, holes) => sum + holes, 0), `${file} ${letter} ${size}`).toBe(letterShape.counters);
+          expect(board(profile), `${file} ${letter} ${size}`).toEqual(body(profile));
+          counters += letterShape.counters;
+        }
+      }
+    }
+    expect(counters).toBeGreaterThan(files.length * 40);
+  });
+});
 
 describe("against the reading of 1.213.0 (gp33-92)", () => {
   let runtime: ManifoldToplevel;

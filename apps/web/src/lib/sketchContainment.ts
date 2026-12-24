@@ -95,21 +95,47 @@ export function reachesOut(inner: readonly PlanePoint[], outer: readonly PlanePo
 }
 
 /**
- * Whether a side of `outer` touches `inner` or runs through it. Where none does, an outline with a corner in the other lies in
- * it whole, and the look at its area can be saved: that is every ordinary hole.
+ * Whether a side of `outer` touches a side of `inner` or crosses it. Where none does, an outline with a corner in the other
+ * lies in it whole, and the look at its area can be saved: that is every ordinary hole. The sides of `inner` are listed by
+ * rows, so that two detailed outlines close to each other are not asked side by side.
  */
-function sideTouches(inner: readonly PlanePoint[], outer: readonly PlanePoint[], box: { minX: number; maxX: number; minZ: number; maxZ: number }) {
+function sidesTouch(inner: readonly PlanePoint[], outer: readonly PlanePoint[], box: { minX: number; maxX: number; minZ: number; maxZ: number }) {
   const turn = (a: PlanePoint, b: PlanePoint, point: PlanePoint) => (b.x - a.x) * (point.z - a.z) - (b.z - a.z) * (point.x - a.x);
+  const rowCount = Math.min(1024, inner.length);
+  const row = (z: number) => Math.min(rowCount - 1, Math.max(0, Math.floor(((z - box.minZ) / (box.maxZ - box.minZ)) * rowCount) || 0));
+  let rows: number[][] | null = null;
   for (let index = 0, last = outer.length - 1; index < outer.length; last = index, index += 1) {
     const [a, b] = [outer[last], outer[index]];
-    if (Math.max(a.x, b.x) < box.minX || Math.min(a.x, b.x) > box.maxX || Math.max(a.z, b.z) < box.minZ || Math.min(a.z, b.z) > box.maxZ) continue;
-    if (pointInPolygon(a, inner)) return true;
-    for (let at = 0, before = inner.length - 1; at < inner.length; before = at, at += 1) {
-      const [c, d] = [inner[before], inner[at]];
-      if (turn(a, b, c) * turn(a, b, d) <= 0 && turn(c, d, a) * turn(c, d, b) <= 0) return true;
+    const [minX, maxX, minZ, maxZ] = [Math.min(a.x, b.x), Math.max(a.x, b.x), Math.min(a.z, b.z), Math.max(a.z, b.z)];
+    if (maxX < box.minX || minX > box.maxX || maxZ < box.minZ || minZ > box.maxZ) continue;
+    if (!rows) {
+      rows = Array.from({ length: rowCount }, () => []);
+      for (let at = 0, before = inner.length - 1; at < inner.length; before = at, at += 1) {
+        const to = row(Math.max(inner[before].z, inner[at].z));
+        for (let r = row(Math.min(inner[before].z, inner[at].z)); r <= to; r += 1) rows[r].push(at);
+      }
+    }
+    const to = row(maxZ);
+    for (let r = row(minZ); r <= to; r += 1) {
+      for (const at of rows[r]) {
+        const [c, d] = [inner[at === 0 ? inner.length - 1 : at - 1], inner[at]];
+        if (Math.max(c.x, d.x) < minX || Math.min(c.x, d.x) > maxX || Math.max(c.z, d.z) < minZ || Math.min(c.z, d.z) > maxZ) continue;
+        if (turn(a, b, c) * turn(a, b, d) <= 0 && turn(c, d, a) * turn(c, d, b) <= 0) return true;
+      }
     }
   }
   return false;
+}
+
+function outlineBox(polygon: readonly PlanePoint[]) {
+  let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  for (const point of polygon) {
+    if (point.x < minX) minX = point.x;
+    if (point.x > maxX) maxX = point.x;
+    if (point.z < minZ) minZ = point.z;
+    if (point.z > maxZ) maxZ = point.z;
+  }
+  return { minX, maxX, minZ, maxZ };
 }
 
 /** `fine`: the outline read within NESTING_SAGITTA of its curves; without it the polygon is taken as it is. */
@@ -123,16 +149,7 @@ export type NestedRecord<T> = { item: T; polygon: readonly PlanePoint[]; area: n
 export function outlineContainers(records: ReadonlyArray<Omit<NestedRecord<unknown>, "item">>, across?: Array<{ inner: number; outer: number }>): number[][] {
   // An outline reaching past another's box by more than the touching tolerance has a corner that is neither on it nor
   // in it, which polygonInside would find point by point: the boxes tell it at once (Antigravity, 04.12.2026).
-  const boxes = records.map(({ polygon }) => {
-    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
-    for (const point of polygon) {
-      if (point.x < minX) minX = point.x;
-      if (point.x > maxX) maxX = point.x;
-      if (point.z < minZ) minZ = point.z;
-      if (point.z > maxZ) maxZ = point.z;
-    }
-    return { minX, maxX, minZ, maxZ };
-  });
+  const boxes = records.map(({ polygon }) => outlineBox(polygon));
   const BOX_SLACK = 1e-4;
   const read = new Map<number, readonly PlanePoint[]>();
   const fine = (index: number) => {
@@ -150,7 +167,7 @@ export function outlineContainers(records: ReadonlyArray<Omit<NestedRecord<unkno
       if (!(a.minX >= b.minX - BOX_SLACK && a.maxX <= b.maxX + BOX_SLACK && a.minZ >= b.minZ - BOX_SLACK && a.maxZ <= b.maxZ + BOX_SLACK
         && polygonInside(records[inner].polygon, records[outer].polygon))) continue;
       containers[inner].push(outer);
-      if (cost <= REACH_BUDGET && sideTouches(fine(inner), fine(outer), boxes[inner])) {
+      if (cost <= REACH_BUDGET && sidesTouch(fine(inner), fine(outer), outlineBox(fine(inner)))) {
         cost += (fine(inner).length + fine(outer).length) * REACH_ROWS;
         near.push({ inner, outer });
       }

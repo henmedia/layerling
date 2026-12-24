@@ -60,16 +60,19 @@ const lineOrder = (regions: ReturnType<typeof extrudedRegions>) =>
  * as other bodies and holes: a bar pulled back into an arm is a hole there, with as many edges, but its own in another order.
  */
 function acrossOtherwise(before: WorkplaneShape, now: WorkplaneShape) {
-  const across: Array<{ inner: number; outer: number }> = [];
+  let bars = 0;
   const [was, is] = [before, now].map(({ sketchProfile }) => {
+    const across: Array<{ inner: number; outer: number }> = [];
     try {
-      return sketchProfile ? JSON.stringify(lineOrder(cadSketchRegions(sketchProfile, across))) : null;
+      const order = sketchProfile ? JSON.stringify(lineOrder(cadSketchRegions(sketchProfile, across))) : null;
+      bars += across.length;
+      return order;
     } catch {
       // Open lines alone, built as a line: nothing lies across anything.
       return null;
     }
   });
-  if (across.length === 0) return false;
+  if (bars === 0) return false;
   // A line round the outlines, one set in and the others: how the bar was cut there before cannot be told from the sketch.
   return was !== is || [before, now].some((shape) => extrudedRegions(shape).length === 0);
 }
