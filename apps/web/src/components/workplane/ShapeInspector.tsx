@@ -266,7 +266,7 @@ import { SURFACE_TEXTURE_OWN_IMAGE_SIZE, surfaceTextureOwnImage } from "@/lib/su
 import { ownImageOutline, SURFACE_IMAGE_OUTLINE_RASTER } from "@/lib/surfaceImageOutline";
 import { BARK_STARTS, WOOD_RINGS } from "@/lib/surfaceTextureWood";
 import { hasZoneDeform, offersKeepShapeZone } from "@/lib/keepShapeZone";
-import { offersSurfaceTextureMask, SURFACE_TEXTURE_LABELS, surfacePatternColor, surfacePatternLabel, surfacePatternPartOf, surfacePatternPartWay, shapeUnderSurfaceTexture, surfaceTextureEntry, surfaceTextureLayerPlaced } from "@/lib/surfaceTextureShape";
+import { laysLooseBricks, offersSurfaceTextureMask, SURFACE_TEXTURE_LABELS, surfacePatternColor, surfacePatternLabel, surfacePatternPartOf, surfacePatternPartWay, shapeUnderSurfaceTexture, surfaceTextureEntry, surfaceTextureLayerPlaced } from "@/lib/surfaceTextureShape";
 import { LIMITS as VASE_LIMITS, MATERIALS as VASE_MATERIALS, floorLayout, isPicturePattern as isVasePicturePattern, isReliefPattern as isVaseReliefPattern, lidSafeZoneTo, type VaseChoiceKey, type VaseNumberKey } from "@/lib/vase/vase-geometry.mjs";
 import { isComputedPattern } from "@/lib/vase/vase-computed-patterns.mjs";
 import { OWN_TEXT_LENGTH, normalizeOwnPicture } from "@/lib/vase/vase-own-picture.mjs";
@@ -14495,6 +14495,7 @@ export function SurfaceTextureCard({
   // chosen, else the one the pattern part has, the one chosen last, or one that stands out against the body.
   const patternPart = layers[0].patternPart;
   const patternWay = surfacePatternPartWay(layers[0], layers.slice(1));
+  const looseBricks = laysLooseBricks(layers[0], layers.slice(1));
   const patternColor = layers[0].patternColor || surfacePatternPartOf(shape)?.color || surfacePatternColor(layers[0], shape.color);
   const percent = (id: string, label: string, value: number, onChange: (value: number) => void) => range(id, label, Math.round(value * 100), [0, 100], 1, (share) => onChange(share / 100));
   const apply = async () => {
@@ -15028,9 +15029,13 @@ export function SurfaceTextureCard({
                       <span>{patternColor.toUpperCase()}</span>
                     </span>
                   </label>
+                  {bricks && layers.length === 1 ? (
+                    <ToggleProperty label={t("inspector.surfaceBrickLoose")} value={looseBricks} disabled={disabled || busy} onChange={(brickLoose) => setFirst({ brickLoose })} />
+                  ) : null}
                   <p className="cylinder-wrap-hint">
-                    {t(patternWay === "outward" ? "inspector.surfacePatternRaisedHint" : patternWay === "inward" ? "inspector.surfacePatternCutHint" : "inspector.surfacePatternWayHint")}
+                    {t(looseBricks ? "inspector.surfaceBrickLooseHint" : patternWay === "outward" ? "inspector.surfacePatternRaisedHint" : patternWay === "inward" ? "inspector.surfacePatternCutHint" : "inspector.surfacePatternWayHint")}
                   </p>
+                  {looseBricks ? percent("surfaceBrickSizes", t("inspector.surfaceBrickSizes"), settings.brickSizes, (brickSizes) => set({ brickSizes })) : null}
                 </>
               ) : null}
               {/* Where it goes: every face, or only the faces clicked in the view (a text goes where it is put). An image
@@ -15186,7 +15191,7 @@ export function SurfaceTextureCard({
                   ) : bricks ? (
                     <>
                       {percent("surfaceBrickVary", t("inspector.surfaceBrickVary"), settings.brickVary, (brickVary) => set({ brickVary }))}
-                      {settings.brickVary > 0 ? (
+                      {settings.brickVary > 0 || (looseBricks && settings.brickSizes > 0) ? (
                         <>
                           {range("surfaceSeed", t("inspector.surfaceSeed"), settings.seed, [SURFACE_TEXTURE_LIMITS.seed[0], SURFACE_TEXTURE_LIMITS.seed[1]], 1, (seed) => set({ seed }))}
                           <p className="cylinder-wrap-hint">{t("inspector.surfaceBrickVaryHint")}</p>

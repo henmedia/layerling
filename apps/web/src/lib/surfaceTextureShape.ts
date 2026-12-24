@@ -50,8 +50,11 @@ import {
   type SurfaceTextureCapEdge,
   type SurfaceTextureCapStyle,
 } from "@/lib/surfaceTexture";
-import { groupedShape, mergedPlainGroupMesh, needsPlainGroupMerge } from "@/lib/editorBooleans";
-import { canonicalizeShape, cleanNearZero, isNonSolidShape, shapeHasExtrudeDeform, shapeHasTaper } from "@/lib/workplaneShapes";
+import * as THREE from "three";
+import type { LooseBrick } from "@/lib/surfaceTextureLooseBricks";
+import { quaternionForShape, rotationPatchFromQuaternion } from "@/lib/geometryRotation";
+import { groupedShape, mergedPlainGroupMesh, needsPlainGroupMerge, restoreGroupedChildren } from "@/lib/editorBooleans";
+import { canonicalizeShape, cleanNearZero, isNonSolidShape, shapeDepth, shapeHasExtrudeDeform, shapeHasTaper, shapeWidth } from "@/lib/workplaneShapes";
 import { keepDefaultName } from "@/lib/shapeCatalog";
 import { holdsShapeLock } from "@/lib/shapeLock";
 import { shapeBoxFrame } from "@/lib/boxFrame";
@@ -138,6 +141,14 @@ export function surfacePatternPartWay(first: SurfaceTextureSettings, more: reado
 /** A body with its pattern as a part of its own: a bundle carrying the texture (see surfacePatternBundle). */
 export function isSurfacePatternBundle(shape: WorkplaneShape | null | undefined) {
   return Boolean(shape?.surfaceTexture && shape.groupOperation === "bundle" && shape.groupedShapes?.length);
+}
+
+/**
+ * Whether a texture lays its bricks as bodies of their own (SurfaceTextureSettings.brickLoose, see
+ * surfaceTextureLooseBricks.ts): bricks as a part of their own, the only layer.
+ */
+export function laysLooseBricks(first: SurfaceTextureSettings | undefined, more: readonly SurfaceTextureSettings[] = []) {
+  return Boolean(first && first.pattern === "bricks" && first.patternPart && first.brickLoose && !more.some(surfaceTextureLayerPlaced));
 }
 
 /** The words for every choice, as the panel and the status line show them. */
@@ -313,7 +324,49 @@ export function canChangeSurfaceTexture(shape: WorkplaneShape | null | undefined
 /** The body under a texture, where and how large the textured body stands now: what Remove gives back, and what Change textures again. */
 export function shapeUnderSurfaceTexture(shape: WorkplaneShape): WorkplaneShape | null {
   const entry = surfaceTextureEntry(shape);
-  return entry ? restoreShapeBeforeEdgeTreatment(shape, entry) : null;
+  if (!entry) return null;
+  // Under loose bricks the body stands as a part of the bundle: that very part comes back. The bundle's box does not say
+  // where it stands once a brick at its edge was moved or taken away.
+  const part = entry.feature.looseParts ? looseBricksBody(shape, entry) : -1;
+  if (part < 0) return restoreShapeBeforeEdgeTreatment(shape, entry);
+  const { id, name, nameTyped, locked, hidden, pinnedSizes, pinnedSelections, listFolder } = shape;
+  return carryPreservedShapeMetadata(shape, canonicalizeShape(carryShapePivot(shape, {
+    ...restoreGroupedChildren(shape)[part], id, name, nameTyped, locked, hidden, pinnedSizes, pinnedSelections, listFolder,
+  })));
+}
+
+/** Which part of a bundle with loose bricks is the body they lie on; -1 when it was taken out or made another. */
+function looseBricksBody(bundle: WorkplaneShape, entry: EdgeTreatmentHistoryEntry) {
+  return (bundle.groupedShapes ?? []).findIndex((part) => part.kind === entry.before.kind && part.name === entry.before.name);
+}
+
+/** Where a brick lies on its body, mm: its middle and one corner as seen from the body, so a brick moved, turned or resized shows. */
+function brickPlace(body: WorkplaneShape, brick: WorkplaneShape) {
+  const middle = (part: WorkplaneShape) => new THREE.Vector3(part.x, (part.elevation ?? 0) + part.height / 2, part.z);
+  const back = quaternionForShape(body).invert();
+  const center = middle(brick).sub(middle(body));
+  const corner = new THREE.Vector3(shapeWidth(brick), brick.height, shapeDepth(brick)).multiplyScalar(0.5).applyQuaternion(quaternionForShape(brick)).add(center);
+  return [...center.applyQuaternion(back).toArray(), ...corner.applyQuaternion(back).toArray()].map((value) => Math.round(value * 1000) / 1000);
+}
+
+/**
+ * Whether someone worked on the loose bricks since they were laid: moved, resized, coloured, filleted, hid, added or took
+ * away one. Changing the texture lays them all anew, so the editor asks first (Discussion #3023). One colour given to all
+ * of them is no such work: the new bricks take it over.
+ */
+export function looseBricksChanged(bundle: WorkplaneShape | null | undefined) {
+  const entry = surfaceTextureEntry(bundle);
+  const made = entry?.feature.looseParts;
+  if (!bundle || !entry || !made) return false;
+  const at = looseBricksBody(bundle, entry);
+  const parts = bundle.groupedShapes ?? [];
+  const bricks = parts.filter((_, index) => index !== at);
+  if (at < 0 || bricks.length * 6 !== made.length) return true;
+  return bricks.some((brick, index) => (
+    brick.color !== bricks[0].color
+    || Boolean(brick.hidden || brick.hole || brick.paint?.length || brick.edgeTreatments?.length || brick.edgeTreatmentHistory?.length || brick.surfaceTexture || brick.groupedShapes?.length)
+    || brickPlace(parts[at], brick).some((value, k) => Math.abs(value - made[index * 6 + k]) > 0.02)
+  ));
 }
 
 /**
@@ -705,18 +758,28 @@ export function surfacePatternBundle(
   if (!way || shape.hole || positions.length < 9 || part.length < 9) return null;
   // The body: raised, the very body as it was (still a box, still its own settings); cut in, the textured mesh.
   const body = way === "outward"
-    ? canonicalizeShape({
-      ...shape,
-      id: createLocalId(shape.kind),
-      locked: false,
-      hidden: false,
-      pinnedSizes: undefined,
-      pinnedSelections: undefined,
-      ...(shape.rotationPivot !== undefined ? { rotationPivot: undefined } : {}),
-    })
+    ? bodyAsPart(shape)
     : keepDefaultName(shape, canonicalizeShape({ id: createLocalId("mesh"), name: shape.name, kind: "mesh", color: shape.color, rotation: 0, rotationX: 0, rotationZ: 0, ...placedMesh(positions), locked: false, hidden: false }));
   const pattern = canonicalizeShape({ id: createLocalId("mesh"), name: look.patternName, kind: "mesh", color: look.color, rotation: 0, rotationX: 0, rotationZ: 0, ...placedMesh(part), locked: false, hidden: false });
-  const group = groupedShape([body, pattern]);
+  return texturedBundle(shape, [body, pattern], normalized, more, createdAt);
+}
+
+/** The body a pattern part lies on, as it is, as the first part of their bundle. */
+function bodyAsPart(shape: WorkplaneShape) {
+  return canonicalizeShape({
+    ...shape,
+    id: createLocalId(shape.kind),
+    locked: false,
+    hidden: false,
+    pinnedSizes: undefined,
+    pinnedSelections: undefined,
+    ...(shape.rotationPivot !== undefined ? { rotationPivot: undefined } : {}),
+  });
+}
+
+/** `parts` (the body first) as the bundle that carries the texture, under the body's id, with the body under it in its history. */
+function texturedBundle(shape: WorkplaneShape, parts: WorkplaneShape[], normalized: SurfaceTextureSettings, more: SurfaceTextureSettings[], createdAt: number, loose = false): WorkplaneShape | null {
+  const group = groupedShape(parts);
   if (!group) return null;
   const bundle = canonicalizeShape({
     ...group,
@@ -738,12 +801,49 @@ export function surfacePatternBundle(
       {
         id: createLocalId("edge-history"),
         createdAt,
-        feature: { kind: "surfaceTexture", amount: normalized.depth, edgeCount: 0, surfaceTexture: normalized },
+        feature: {
+          kind: "surfaceTexture",
+          amount: normalized.depth,
+          edgeCount: 0,
+          surfaceTexture: normalized,
+          ...(loose ? { looseParts: parts.slice(1).flatMap((brick) => brickPlace(parts[0], brick)) } : {}),
+        },
         before: cloneWorkplaneShapeSnapshot(shape),
         appliedFrame: edgeTreatmentAppliedFrame(bundle),
       },
     ],
   })));
+}
+
+/**
+ * A body with every brick a body of its own (Discussion #3023): a bundle of the body as it was and one exact block per
+ * brick, carrying the texture as surfacePatternBundle's does. A brick cut to another shape than a rectangle is built by
+ * `extrude`: outlines [x, z] pulled up along y. `look` is every brick's. Null without bricks, or for a hole.
+ */
+export async function looseBricksBundle(
+  shape: WorkplaneShape,
+  bricks: readonly LooseBrick[],
+  settings: SurfaceTextureSettings,
+  look: { color: string; name: string },
+  extrude: (outline: [number, number][][], height: number) => Promise<WorkplaneShape>,
+  createdAt = Date.now(),
+): Promise<WorkplaneShape | null> {
+  if (!bricks.length || shape.hole) return null;
+  const parts = [bodyAsPart(shape)];
+  const turned = (x: readonly number[], y: readonly number[], z: readonly number[]) => rotationPatchFromQuaternion(new THREE.Quaternion().setFromRotationMatrix(
+    new THREE.Matrix4().makeBasis(new THREE.Vector3(...x), new THREE.Vector3(...y), new THREE.Vector3(...z)),
+  ));
+  for (const { center: [x, y, z], u, v, n, size: [width, height, depth], outline } of bricks) {
+    const own = { ...look, x, z, locked: false, hidden: false };
+    if (outline) {
+      // Pulled up its own y, which looks out of the wall; its z then runs down the wall.
+      const built = await extrude(outline.map((ring) => ring.map(([a, b]): [number, number] => [a, -b])), depth);
+      parts.push(canonicalizeShape({ ...built, ...own, id: createLocalId("mesh"), elevation: y - built.height / 2, ...turned(u, n, v.map((value) => -value)) }));
+    } else {
+      parts.push(canonicalizeShape({ ...own, id: createLocalId("box"), kind: "box", size: Math.max(width, depth), width, height, depth, elevation: y - height / 2, ...turned(u, v, n) }));
+    }
+  }
+  return texturedBundle(shape, parts, normalizeSurfaceTexture({ ...settings, exceptFaces: [], exceptRegions: [] }), [], createdAt, true);
 }
 
 /** The pattern part of such a bundle (its second part), or null. */

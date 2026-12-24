@@ -406,7 +406,9 @@ import { numberedOnFormerArchPart } from "@/lib/archPartEdgeNumbers";
 import { archPartPieceCount, archPartPieces } from "@/lib/archPartShape";
 import { archPartCutoutShape, mcpArchPartPatch, mcpNamesArchPartFields, withArchPartRegions } from "@/lib/archPartWall";
 import { copiedSurfaceTexture, rememberSurfaceTexture, surfaceTextureClipboardKey, surfaceTexturePasteLayers } from "@/lib/surfaceTextureMemory";
-import { canChangeSurfaceTexture, canTextureSurface, isSurfacePatternBundle, offersSurfaceTexture, offersSurfaceTextureMask, rememberPatternColor, sceneWithSurfaceBody, shapeUnderSurfaceTexture, surfaceTextureEntry, surfaceTextureGoldShape, surfacePatternLabel, surfacePatternPartOf, surfacePatternPartWay, surfaceTextureResultShape, surfaceTextureInput, surfaceTextureInputAsync, surfaceTextureInputReady, surfaceTextureMaskOf, surfaceTextureMasksFor, surfaceTextureLayersToMake, surfaceTextureLayerPlaced, mergedSurfaceTextureOutcome, releaseIdleSurfaceTextureWorker, textureSurfaceOffThread } from "@/lib/surfaceTextureShape";
+import { bodyWithLooseBricks } from "@/lib/editorLooseBricks";
+import { LOOSE_BRICKS_MAX } from "@/lib/surfaceTextureLooseBricks";
+import { canChangeSurfaceTexture, canTextureSurface, isSurfacePatternBundle, laysLooseBricks, looseBricksChanged, offersSurfaceTexture, offersSurfaceTextureMask, rememberPatternColor, sceneWithSurfaceBody, shapeUnderSurfaceTexture, surfaceTextureEntry, surfaceTextureGoldShape, surfacePatternLabel, surfacePatternPartOf, surfacePatternPartWay, surfaceTextureResultShape, surfaceTextureInput, surfaceTextureInputAsync, surfaceTextureInputReady, surfaceTextureMaskOf, surfaceTextureMasksFor, surfaceTextureLayersToMake, surfaceTextureLayerPlaced, mergedSurfaceTextureOutcome, releaseIdleSurfaceTextureWorker, textureSurfaceOffThread } from "@/lib/surfaceTextureShape";
 import { vaseSettingsFromRequest } from "@/lib/vaseRelief";
 import { normalizeVaseSettings, parseVaseSettingsInput } from "@/lib/vaseSettings";
 import { normalizePatties, pattiesEvenSize, pattiesFan, pattiesSettingsInput, pattiesShapePatch, pattiesSvg, type PattiesSettings } from "@/lib/pattiesPattern";
@@ -622,6 +624,8 @@ function shellDividerFullHeight(body: Pick<WorkplaneShape, "height">, tool: Shel
 type SurfaceTextureMade = { textured: WorkplaneShape; gold: WorkplaneShape | null; message: string };
 type LidMade = { body: WorkplaneShape | null; lid: WorkplaneShape; loose: WorkplaneShape[]; onBox: string[]; message: string };
 type LidLooseRole = "hinge-pin" | "hinge-plugs" | "latch" | "tether" | "gasket";
+/** Asks before a texture changed or taken off throws away what someone did to its loose bricks (Discussion #3023). */
+const mayLayBricksAnew = (bodies: readonly WorkplaneShape[]) => !bodies.some(looseBricksChanged) || window.confirm(t("status.looseBricksAsk"));
 const LID_LOOSE_ROLE_RE = /-(hinge-pin|hinge-plugs|latch|tether|gasket)(?=-|$)/g;
 
 /** Which loose part of a lid an id names, from the suffixes `lidShapes` gives them; null for custom or older ids. */
@@ -15069,7 +15073,8 @@ export function LayerlingEditor({
   useEffect(() => {
     if (historyViewState || projectInteractionActive || edgeModifier || shellTool || deleteFaceTool || shellRebuildBusyRef.current || textureRebuildBusyRef.current) return;
     const stale = shapes.find((shape) => {
-      if (bodyLocked(shape) || !shape.surfaceTexture || !canChangeSurfaceTexture(shape)) return false;
+      // Loose bricks someone worked on are not laid anew unasked: the bundle stretches instead.
+      if (bodyLocked(shape) || !shape.surfaceTexture || !canChangeSurfaceTexture(shape) || looseBricksChanged(shape)) return false;
       const under = shapeUnderSurfaceTexture(shape);
       return Boolean(under && shellNeedingRebuild(under)) && !bodyIsLeft(rebuildLeftRef.current, shape, shapes);
     });
@@ -20404,6 +20409,22 @@ export function LayerlingEditor({
     // is loaded first, so a group as a mask is its parts joined into one body, its holes cut out.
     await getManifoldRuntime().catch(() => null);
     const masks = surfaceTextureMasksFor(source, shapesRef.current);
+    // Every brick a body of its own: straight blocks on the body as it is, no relief.
+    if (laysLooseBricks(settings, layers) && !source.hole) {
+      let laid: Awaited<ReturnType<typeof bodyWithLooseBricks>>;
+      try {
+        laid = await bodyWithLooseBricks(source, current, { ...settings, masks }, shapesRef.current);
+      } catch (error) {
+        return t("status.surfaceFailed", { error: localizedErrorDetail(error instanceof Error ? error.message : String(error)) });
+      }
+      if (projectInfoRef.current.projectId !== sourceProjectId) return null;
+      if (shapesRef.current.find((shape) => shape.id === current.id) !== current) return t("status.surfaceOutdated");
+      if (laid.tooMany) return t("status.looseBricksTooMany", { max: LOOSE_BRICKS_MAX });
+      if (!laid.made) return t(laid.curved ? "status.looseBricksCurved" : "status.surfaceNothing");
+      if (settings.patternColor) rememberPatternColor(settings.patternColor);
+      const said = t("status.looseBricksLaid", { count: laid.count });
+      return { textured: laid.made, gold: null, message: laid.curved ? `${said} ${t("status.looseBricksCurved")}` : said };
+    }
     let outcome: Awaited<ReturnType<typeof textureSurfaceOffThread>>;
     let used: SurfaceTextureSettings;
     let usedLayers: SurfaceTextureSettings[] = [];
@@ -20491,6 +20512,7 @@ export function LayerlingEditor({
       return;
     }
     const current = selectedShape;
+    if (!mayLayBricksAnew([current])) return;
     const made = await makeSurfaceTexture(current, settings, layers);
     if (!made) return;
     if (typeof made === "string") {
@@ -20531,6 +20553,7 @@ export function LayerlingEditor({
       setNotice(selectedShapes.some(bodyLocked) ? bodyLockRefusalMessage(selectedShapes) : t("status.surfacePasteNoBody"));
       return;
     }
+    if (!mayLayBricksAnew(targets)) return;
     const sourceProjectId = projectInfoRef.current.projectId;
     const before = shapesRef.current;
     let scene = before;
@@ -20579,6 +20602,7 @@ export function LayerlingEditor({
       setNotice(t("status.surfaceRemoveNeedsTexture"));
       return;
     }
+    if (!mayLayBricksAnew(textured)) return;
     let scene = shapesRef.current;
     const back = new Map<string, string>();
     const locked: WorkplaneShape[] = [];
@@ -26029,6 +26053,8 @@ export function LayerlingEditor({
         const under = target.surfaceTexture ? shapeUnderSurfaceTexture(target) : null;
         if (target.surfaceTexture && !under) throw new Error("This object's texture keeps no body under it (other steps came after it, or it was made by an older version): undo it first, then texture the plain body again");
         if (params.remove !== undefined && typeof params.remove !== "boolean") throw new Error("remove must be true or false");
+        // The editor asks its user; an assistant has to say that it knows.
+        if (looseBricksChanged(target) && params.discardBrickChanges !== true) throw new Error("Someone worked on this object's loose bricks (moved, coloured, changed or took away some): changing or removing the texture lays them all anew and loses that. Ask the user, then pass discardBrickChanges: true");
         if (params.remove === true) {
           if (!under || !target.surfaceTexture) throw new Error("This object has no surface texture to remove");
           commitShapes(
@@ -26053,7 +26079,7 @@ export function LayerlingEditor({
           if (key === "timberGrain" && typeof params[key] === "boolean") return;
           if (params[key] !== undefined && !Number.isFinite(mcpNumber(params[key], Number.NaN))) throw new Error(`${key} must be a number`);
         });
-        ["keepEdges", "outside", "inside", "crackGold", "imageInvert", "tileFromBottom", "patternPart"].forEach((key) => {
+        ["keepEdges", "outside", "inside", "crackGold", "imageInvert", "tileFromBottom", "patternPart", "brickLoose", "discardBrickChanges"].forEach((key) => {
           if (params[key] !== undefined && typeof params[key] !== "boolean") throw new Error(`${key} must be true or false`);
         });
         if (params.patternColor !== undefined && !(typeof params.patternColor === "string" && /^#[0-9a-f]{6}$/i.test(params.patternColor))) throw new Error("patternColor must be a colour as #rrggbb");
@@ -26126,6 +26152,19 @@ export function LayerlingEditor({
           }));
         } else if (under) {
           layerSettings = (target.surfaceTextureLayers ?? []).map((layer) => ({ ...surfaceTextureToChange(layer), masks }));
+        }
+        if (settings.brickLoose && settings.pattern === "bricks") {
+          if (!settings.patternPart) throw new Error("brickLoose needs patternPart true");
+          if (!laysLooseBricks(settings, layerSettings)) throw new Error("brickLoose needs the bricks to be the only layer");
+          if (source.hole) throw new Error("A hole cannot get loose bricks");
+          const { made, count, curved, tooMany } = await bodyWithLooseBricks(source, target, settings, currentShapes());
+          if (findShape(target.id) !== target) throw new Error("The object changed while the bricks were computed; texture it again");
+          if (tooMany) throw new Error(`These would be more than ${LOOSE_BRICKS_MAX} loose bricks: make spacing and brickHeight larger, or pick fewer faces`);
+          if (!made) throw new Error(curved ? "Loose bricks lie on flat faces only, and every face that would get them is round" : "No part of this body gets the pattern: check faces, outside and inside, bottomFree and topFree, and zoneFrom and zoneTo");
+          if (settings.patternColor) rememberPatternColor(settings.patternColor);
+          commitShapes(sceneWithSurfaceBody(currentShapes(), target.id, made, null), [made.id], t("status.looseBricksLaid", { count }));
+          const { masks: _planes, textOutline: _outline, imageOwn: _image, ...shown } = settings;
+          return { object: committedSummary(made), changed: Boolean(under), settings: shown, layers: [], masks: masks.length, looseBricks: { count, roundFacesLeftPlain: curved } };
         }
         // The pattern as a part of its own: raised or cut in, the same on every layer - else there would be no body under it.
         if (settings.patternPart && !surfacePatternPartWay(settings, layerSettings)) throw new Error("patternPart needs the pattern raised (direction outward) or cut in (inward), the same on every layer");
@@ -33420,6 +33459,9 @@ async function surfaceTexturedAgain(rebuilt: WorkplaneShape, stale: WorkplaneSha
   if (!stale.surfaceTexture) return rebuilt;
   const settings = surfaceTextureAsMade(stale.surfaceTexture);
   const layers = (stale.surfaceTextureLayers ?? []).map(surfaceTextureAsMade);
+  // Bricks someone worked on are not laid anew unasked.
+  if (looseBricksChanged(stale)) return null;
+  if (laysLooseBricks(settings, layers) && !rebuilt.hole) return (await bodyWithLooseBricks(rebuilt, stale, settings, shapes)).made;
   const outcomes: Awaited<ReturnType<typeof textureSurfaceOffThread>>[] = [];
   let positions: Float64Array = await surfaceTextureInputAsync(rebuilt);
   for (const layer of surfaceTextureLayersToMake(settings, layers)) {

@@ -5,7 +5,9 @@ import { colorSeparatedExportMeshes, exportBodiesWithLooseHoles, unionOverlappin
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { normalizeSurfaceTexture, surfaceTexturePositions, applySurfaceTexture } from "@/lib/surfaceTexture";
-import { surfaceTextureInput, surfaceTextureResultShape, textureSurfacePositions } from "@/lib/surfaceTextureShape";
+import { looseBricks } from "@/lib/surfaceTextureLooseBricks";
+import { looseBricksBundle, surfaceTextureInput, surfaceTextureResultShape, textureSurfacePositions } from "@/lib/surfaceTextureShape";
+import { analyzeTriangleSoup } from "@/lib/svgImport";
 import { exportMeshesTo3mf } from "@/lib/threemfExport";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 
@@ -71,5 +73,36 @@ describe.each([
     const joined = await unionOverlappingExportMeshes(solids, meshes, cut);
     expect(joined.meshes).toHaveLength(1);
     expect(Math.abs(volumeOf(joined.meshes[0]) - textured)).toBeLessThan(2e-4 * textured);
+  }, 60_000);
+});
+
+describe("a box with loose bricks (Discussion #3023), exported", () => {
+  const lay = async () => {
+    const settings = normalizeSurfaceTexture({ pattern: "bricks", patternPart: true, brickLoose: true });
+    const { bricks } = looseBricks((await kernel.runtime) as never, surfaceTextureInput(box), settings);
+    return { bricks, bundle: (await looseBricksBundle(box, bricks, settings, { color: "#ffffff", name: "Brick" }, () => { throw new Error("no brick of a box is cut"); }))! };
+  };
+
+  it("goes into an STL as one closed body, the bricks joined to the wall", async () => {
+    const { bricks, bundle } = await lay();
+    const { visible } = visibleExportShapes([bundle]);
+    expect(visible).toHaveLength(bricks.length + 1);
+    const { solids, meshes, cut } = await exportBodiesWithLooseHoles(visible);
+    const joined = await unionOverlappingExportMeshes(solids, meshes, cut);
+    expect(joined.meshes).toHaveLength(1);
+    const { vertices, faces } = joined.meshes[0];
+    const soup = analyzeTriangleSoup(faces.flatMap((face) => face.flatMap((index) => vertices[index])));
+    expect({ open: soup.boundaryEdges, nonManifold: soup.nonManifoldEdges }).toEqual({ open: 0, nonManifold: 0 });
+    // More than the box, by no more than the bricks.
+    const plain = soupVolume(surfaceTextureInput(box));
+    expect(volumeOf(joined.meshes[0])).toBeGreaterThan(plain);
+    expect(volumeOf(joined.meshes[0])).toBeLessThan(plain + bricks.reduce((sum, { size }) => sum + size[0] * size[1] * size[2], 0));
+  }, 60_000);
+
+  it("goes into a 3MF in the wall's and the bricks' colours", async () => {
+    const { visible } = visibleExportShapes([(await lay()).bundle]);
+    const { solids, meshes, cut } = await exportBodiesWithLooseHoles(visible);
+    const separated = await colorSeparatedExportMeshes(solids, meshes, cut);
+    expect(new Set(separated.quellen.map((index) => solids[index].color))).toEqual(new Set(["#d41721", "#ffffff"]));
   }, 60_000);
 });

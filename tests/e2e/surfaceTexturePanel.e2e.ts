@@ -623,6 +623,19 @@ describe("the surface texture card in a shape's settings", () => {
     expect(check(panel, "Pattern as its own part")?.checked).toBe(false);
   });
 
+  it("offers every brick as a body of its own, with bricks as their own part on one layer (Discussion #3023)", async () => {
+    const { panel, calls } = mount(cylinder);
+    act(() => check(panel, "Pattern as its own part")!.click());
+    expect(check(panel, "Loose bricks")).toBeFalsy();
+    choosePattern(panel, "Bricks");
+    expect(card(panel).textContent).not.toContain("Uneven sizes");
+    act(() => check(panel, "Loose bricks")!.click());
+    expect(card(panel).textContent).toContain("Every brick becomes a body of its own");
+    expect(card(panel).textContent).toContain("Uneven sizes (%)");
+    await act(async () => button(panel, "Apply texture")!.click());
+    expect(calls.applied[0]).toMatchObject({ pattern: "bricks", patternPart: true, brickLoose: true, brickSizes: 0 });
+  });
+
   it("shows a body with its pattern part as it was made, to change or to remove", async () => {
     const settings = normalizeSurfaceTexture({ pattern: "grooves", spacing: 4, depth: 0.5, direction: "outward", patternPart: true, patternColor: "#111111" });
     const bundle = surfaceTextureResultShape(cylinder, null, textureSurfacePositions(surfaceTextureInput(cylinder), settings, 150_000), settings, [], "Cylinder – Pattern")!;
