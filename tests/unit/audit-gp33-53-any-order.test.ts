@@ -317,6 +317,39 @@ describe("the record a browser keeps of a server file", () => {
     expect(holder.full).toBe(false);
   });
 
+  it("refused at a limit: a tab still on the file before, or that file under another name, does not lift it", () => {
+    const { storage, holder, again } = opened();
+    let shows = stateOf("x");
+    holder.holds = () => shows;
+    const other = again();
+    other.restore(10, designPartsOf(stateOf("x")), "x");
+    holder.refuse();
+    other.handedOn(20, "y", designPartsOf(stateOf("y")));
+    storage.setItem("layerling.serverBase.p", JSON.stringify({ ...JSON.parse(storage.getItem("layerling.serverBase.p")!), tab: "other" }));
+    holder.restore(20, designPartsOf(stateOf("y")), "y");
+    shows = stateOf("y");
+    holder.shows();
+    expect(holder.full).toBe(true);
+    // One tab, its storage full: the record before stays, and is renamed.
+    for (const twice of [false, true]) for (const renamedBy of ["this tab", "another"]) {
+      const tight = opened();
+      const { setItem } = tight.storage;
+      tight.storage.setItem = (key, value) => {
+        if (value.length > (tight.storage.getItem(key)?.length ?? 0)) throw new Error("full");
+        setItem(key, value);
+      };
+      tight.holder.refuse();
+      if (twice) tight.holder.refuse();
+      if (renamedBy === "this tab") tight.holder.followed("r1", "r2");
+      else {
+        tight.again().followed("r1", "r2");
+        tight.holder.wroteElsewhere("r2");
+      }
+      tight.holder.restore(10, designPartsOf(stateOf("x")), "x");
+      expect([twice, renamedBy, tight.holder.full]).toEqual([twice, renamedBy, true]);
+    }
+  });
+
   it("a tab that knew nothing of the file has its change for its own, also once another tab's copy tells what the file held", () => {
     const it = opened();
     const holder = it.again();

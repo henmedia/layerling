@@ -405,8 +405,8 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
   /** The file `base` is about. Without a revision nothing is kept. */
   let revision: string | null = null;
   let refused = false;
-  /** Where the storage did not take the refusal: the file the design stood on then, as far as that is known. */
-  let refusedAt: string | null | undefined;
+  /** The file the design stood on when it was refused, as far as that is known: a tab still on that one lifts nothing. */
+  let refusedAt: string | null = null;
   /** There is a record, and what is here is not known to go back to it. */
   let unsure = false;
   /** Counts the states packed and handed on, for their order within this page. */
@@ -482,12 +482,11 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
     stopped: false,
     /** Both sides together went past a limit: nothing is taken, and nothing sent until a state was. */
     refuse() {
+      refusedAt = revision ?? readKept(storage, key)?.base?.revision ?? (refused ? refusedAt : null);
       refused = true;
-      const at = revision ?? readKept(storage, key)?.base?.revision ?? null;
       keep();
       // No room for it: the refusal alone takes the record's place. What is here then counts as unsure, no more.
       if (!readKept(storage, key)?.refused) write({ tab: THIS_TAB, refused, copies: [] });
-      refusedAt = readKept(storage, key)?.refused ? undefined : at;
     },
     /** The bodies as they were before the drag a waiting state came into (their fingerprint): with the same ones there, the drag stays. */
     heldStart: null as string | null,
@@ -641,6 +640,7 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
       if (arrived || kept.base.revision !== to) return;
       if (base && base.bodies === kept.base.bodies && alike(base, { attachments: new Map(kept.base.files), notes: new Map(kept.base.notes), bodies: base.bodies })) {
         if (revision !== null) goesOnAs.set(revision, { to, turn: ++turn });
+        if (refusedAt === revision) refusedAt = to;
         revision = to;
         base.sides = kept.base.sides && new Map(kept.base.sides);
       } else if (here && kept.copies.some(([at]) => at === here.at)) own.restore(here.at, here.mine, here.bodies);
@@ -708,6 +708,7 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
     followed(from: string, to: string) {
       goesOnAs.set(from, { to, turn: ++turn });
       if (revision === from) revision = to;
+      if (refusedAt === from) refusedAt = to;
       if (arrivedFile?.revision === from) arrivedFile = { ...arrivedFile, revision: to };
       const kept = readKept(storage, key);
       if (kept?.base?.revision === from) write({ ...kept, base: { ...kept.base, revision: to } });
