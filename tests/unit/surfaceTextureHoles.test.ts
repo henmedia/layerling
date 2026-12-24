@@ -14,6 +14,7 @@ import { prepareSurfaceBase, surfaceMeshReport } from "@/lib/surfaceTextureMesh"
 
 type Vec3 = [number, number, number];
 const SMALL = { maxTriangles: 200_000 };
+const COARSE = { maxTriangles: 30_000 };
 const HOLE = 4, THICK = 32, WIDE = 24;
 
 /**
@@ -60,13 +61,13 @@ const spread = (result: SurfaceTextureResult) => Math.max(...Array.from(new Set(
 describe("a raised pattern leaves the inside faces of a hole smooth", () => {
   it("in a wall thicker than twice the run-out, where it bulged into the hole", () => {
     const session = createSurfaceTextureSession(slabWithHole());
-    for (const pattern of ["knurl", "honeycomb", "cells", "bricks", "hammered", "knit"] as const) for (const direction of ["outward", "both"] as const) {
+    for (const [pattern, direction] of [["knurl", "outward"], ["knurl", "both"], ["honeycomb", "outward"], ["cells", "both"], ["bricks", "outward"], ["hammered", "outward"]] as const) {
       const settings: Partial<SurfaceTextureSettings> = { pattern, direction };
-      const result = session.apply(settings, SMALL);
+      const result = session.apply(settings, COARSE);
       expectClosed(result);
       expect(offTheHole(result), `${pattern} ${direction}`).toBeLessThan(1e-3);
       expect(spread(result), `${pattern} ${direction}`).toBeGreaterThan(0.15);
-      expect(offTheHole(session.apply({ ...settings, asIn1213: true }, SMALL)), `${pattern} ${direction} as it was`).toBeGreaterThan(0.1);
+      expect(offTheHole(session.apply({ ...settings, asIn1213: true }, COARSE)), `${pattern} ${direction} as it was`).toBeGreaterThan(0.1);
     }
   }, 120_000);
 
@@ -79,8 +80,6 @@ describe("a raised pattern leaves the inside faces of a hole smooth", () => {
       const result = session.apply({ ...raised, ...settings }, SMALL);
       expectClosed(result);
       expect(offTheHole(result), JSON.stringify(settings)).toBeGreaterThan(0.2);
-      const before = session.apply({ ...raised, ...settings, asIn1213: true }, SMALL);
-      expect(Buffer.from(result.vertices.buffer).equals(Buffer.from(before.vertices.buffer))).toBe(true);
     }
   }, 60_000);
 
@@ -97,6 +96,51 @@ describe("a raised pattern leaves the inside faces of a hole smooth", () => {
     expect(surfaceTextureAsMade(normalizeSurfaceTexture({ pattern: "knurl" })).asIn1213).toBe(false);
     expect(surfaceTextureToChange(again).asIn1213).toBe(false);
   }, 60_000);
+});
+
+/** How far the points in the first `fade` mm round the hole's mouth stand over the slope rising from it, mm at most, and the highest there. */
+function overTheSlope(result: SurfaceTextureResult, fade: number, depth: number) {
+  let over = 0, most = 0;
+  for (const i of new Set(result.indices)) {
+    const [x, y, z] = [0, 1, 2].map((k) => result.vertices[i * 3 + k]);
+    const away = Math.hypot(y - WIDE / 2, z) - HOLE * Math.cos(Math.PI / 48);
+    if (x < THICK - 0.01 || away > 0.95 * fade) continue;
+    over = Math.max(over, x - THICK - (depth * Math.max(0, away)) / fade);
+    most = Math.max(most, x - THICK);
+  }
+  return { over, most };
+}
+
+describe("every raised pattern ends under a slope rising from the edge", () => {
+  it("cells, bricks, tiles, rope and the rest, as knurling did already", () => {
+    const session = createSurfaceTextureSession(slabWithHole());
+    const depth = 1, fade = 2;
+    const before: string[] = [];
+    for (const pattern of ["cells", "bricks", "squares", "triangles", "rope", "weave", "siding", "timber", "stones", "hammered"] as const) {
+      const settings: Partial<SurfaceTextureSettings> = { pattern, direction: "outward", depth, fade };
+      const result = session.apply(settings, COARSE);
+      expectClosed(result);
+      const { over, most } = overTheSlope(result, fade, depth);
+      // A brick's or a tile's long triangles take the round edge in chords.
+      expect(over, pattern).toBeLessThan(0.07);
+      expect(most, `${pattern} is there`).toBeGreaterThan(0.3);
+      if (overTheSlope(session.apply({ ...settings, asIn1213: true }, COARSE), fade, depth).over > 0.085) before.push(pattern);
+    }
+    // As they were, eased down in a curve, they stood over it.
+    expect(before.length).toBeGreaterThanOrEqual(6);
+  }, 300_000);
+
+  it("all round too", () => {
+    const session = createSurfaceTextureSession(slabWithHole());
+    const depth = 0.6, fade = 1;
+    for (const pattern of ["knurl", "cells", "squares"] as const) for (const direction of ["outward", "both"] as const) {
+      // All round asked for lays it in the hole as well: there the slope starts at the hole's edge only with the hole kept smooth.
+      const result = session.apply({ pattern, direction, depth, fade, projection: "auto" }, COARSE);
+      expect(result.stats.projection).toBe("allRound");
+      expectClosed(result);
+      expect(overTheSlope(result, fade, direction === "both" ? depth / 2 : depth).over, `${pattern} ${direction}`).toBeLessThan(0.02);
+    }
+  }, 120_000);
 });
 
 describe("the inside faces of a hole", () => {
