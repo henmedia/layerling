@@ -111,7 +111,7 @@ export async function splitShapesByColors(targets: readonly WorkplaneShape[], de
         positions.push(mesh.vertProperties[offset], mesh.vertProperties[offset + 1], mesh.vertProperties[offset + 2]);
       }
       const number = numbers.get(piece.color) ?? parts.length + 1;
-      const shape = splitShapeFromWorldPositions(first, positions, createLocalId(`${first.id}-colour-${number}`), t("split.colorPieceName", { name: first.name, number }));
+      const shape = splitShapeFromWorldPositions(first, positions, createLocalId(`${first.id}-colour-${number}`), t("split.colorPieceName", { name: displayShapeName(first), number }));
       if (!shape) return { parts: null, error: t("split.error.store") };
       parts.push(canonicalizeShape({ ...shape, color: piece.color }));
     }

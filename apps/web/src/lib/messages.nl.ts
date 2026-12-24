@@ -3688,7 +3688,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "surfaceTexture.fine": "Fijn",
   "inspector.surfaceMask": "Patroonmasker",
   "inspector.surfaceMaskHint": "Een hulp voor de oppervlaktestructuur van een ander lichaam: waar dit lichaam erin reikt, blijft de structuur weg, of komt ze alleen daar. Het telt mee wanneer dat lichaam zijn structuur krijgt, ook als dit verborgen is. Verberg of verwijder het voor het printen.",
-  "inspector.surfaceMaskTip": "Moet een deel glad blijven, zet er dan een kubus, cilinder of bol neer en maak die in zijn instellingen een patroonmasker.",
+  "inspector.surfaceMaskTip": "Moet een deel glad blijven, zet er dan een blok, cilinder of bol neer en maak die in zijn instellingen een patroonmasker.",
   "inspector.surfaceFacesAll": "Het patroon komt op alle vlakken.",
   "inspector.surfaceFacesSome": "Gekozen vlakken: {count}. Alleen zij krijgen het patroon.",
   "inspector.surfaceFacesPick": "Vlakken aanklikken",

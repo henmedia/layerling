@@ -136,7 +136,7 @@ describe("picking, keys and plates (20, 21)", () => {
   });
 
   it("a grouped pattern is named as the Group button names it", () => {
-    expect(bodyOf("const applyArrayTool = useCallback(", 4000)).toContain("name: nameForNewGroup(selectedShapes, group.name)");
+    expect(bodyOf("const applyArrayTool = useCallback(", 4000)).toContain("...nameForNewGroup(selectedShapes, group.name)");
   });
 
   it("the plate commit says whether it was taken", () => {

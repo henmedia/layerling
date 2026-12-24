@@ -1730,6 +1730,9 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.finish === b.finish &&
     // Antigravity round 35: a change of only one of these was taken for no change and dropped.
     a.listFolder === b.listFolder &&
+    // "Box" typed over the "Box" the editor gave: only the mark changes, and with it what is shown.
+    Boolean(a.nameTyped) === Boolean(b.nameTyped) &&
+    JSON.stringify(a.defaultNameOf ?? null) === JSON.stringify(b.defaultNameOf ?? null) &&
     JSON.stringify(a.moldOf ?? null) === JSON.stringify(b.moldOf ?? null) &&
     Boolean(a.layeredText) === Boolean(b.layeredText) &&
     Boolean(a.layeredIcon) === Boolean(b.layeredIcon) &&

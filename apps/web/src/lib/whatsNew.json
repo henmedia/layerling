@@ -3999,7 +3999,7 @@
         "body": {
           "en": "A tube, a ring, a group of parts or a box frame can now be a texture mask, not only a box or a cylinder. A hollow body keeps its hollow: the mask follows the body's own surface, so only the outside of a hollow cylinder gets the texture and its wall keeps its exact size.",
           "da": "Et rør, en ring, en gruppe dele eller en kasseramme kan nu være en strukturmaske, ikke kun en kasse eller en cylinder. Et hult legeme beholder sit hulrum: masken følger legemets egen overflade, så kun ydersiden af en hul cylinder får strukturen, og dens vægtykkelse beholder sin præcise størrelse.",
-          "de": "Ein Rohr, ein Ring, eine Gruppe von Teilen oder ein Boxrahmen kann jetzt Texturmaske sein, nicht nur Quader oder Zylinder. Ein hohler Körper bleibt hohl: Die Maske folgt der eigenen Oberfläche des Körpers, sodass nur die Außenseite eines Hohlzylinders die Textur bekommt und seine Wand genau so dick bleibt.",
+          "de": "Ein Rohr, ein Ring, eine Gruppe von Teilen oder ein Quaderrahmen kann jetzt Texturmaske sein, nicht nur Quader oder Zylinder. Ein hohler Körper bleibt hohl: Die Maske folgt der eigenen Oberfläche des Körpers, sodass nur die Außenseite eines Hohlzylinders die Textur bekommt und seine Wand genau so dick bleibt.",
           "ar": "يمكن الآن لأنبوب أو حلقة أو مجموعة أجزاء أو إطار صندوق أن يكون قناع نسيج، لا الصندوق والأسطوانة فقط. ويحتفظ الجسم المجوف بتجويفه: يتبع القناع سطح الجسم نفسه، فلا يحصل على النسيج إلا الوجه الخارجي لأسطوانة مجوفة، ويبقى جدارها بقياسه الدقيق."
         }
       },
@@ -7122,13 +7122,13 @@
         },
         "title": {
           "ar": "الصندوق كإطار مفتوح",
-          "de": "Box als offener Rahmen",
+          "de": "Quader als offener Rahmen",
           "en": "Box as an open frame",
           "da": "Kasse som en åben ramme"
         },
         "body": {
           "ar": "المفتاح «إطار مفتوح» يحوّل الصندوق إلى إطار من الحواف بخطوة واحدة. تنفذ الفتحة (X وY وZ) في الاتجاهات الثلاثة، ولا تبقى إلا قضبان الحواف (2 مم افتراضيًا). وفي الصناديق المائلة أو المضيّقة أو المستدقة يظهر المفتاح باهتًا.",
-          "de": "Mit dem Schalter „Offener Rahmen“ wird aus einer Box in einem Schritt ein Kantenrahmen. Die Öffnung (X, Y und Z) geht in allen drei Richtungen durch, nur die Kantenstege (standardmäßig 2 mm) bleiben stehen. Bei schrägen, verschmälerten oder verjüngten Boxen ist der Schalter grau.",
+          "de": "Mit dem Schalter „Offener Rahmen“ wird aus einem Quader in einem Schritt ein Kantenrahmen. Die Öffnung (X, Y und Z) geht in allen drei Richtungen durch, nur die Kantenstege (standardmäßig 2 mm) bleiben stehen. Bei schrägen, verschmälerten oder verjüngten Quadern ist der Schalter grau.",
           "en": "The switch \"Open frame\" turns a box into an edge frame in one step. The opening (X, Y and Z) goes through in all three directions, and only the edge bars (2 mm by default) stay. On sloped, narrowed or tapered boxes the switch is greyed out.",
           "da": "Kontakten \"Åben ramme\" gør en kasse til en kantramme i ét trin. Åbningen (X, Y og Z) går igennem i alle tre retninger, og kun kantstængerne (2 mm som standard) bliver tilbage. På kasser med hældning, indsnævring eller tilspidsning er kontakten grå."
         },
@@ -9690,7 +9690,7 @@
         },
         "body": {
           "ar": "على صندوق مستدير مقطوع إلى نصفين، والجانب المستدير إلى الأعلى، كانت «الفواصل» تقول أحيانًا إن الأعلى وحده يجوز أن يكون مفتوحًا مع أنه كان كذلك. صار الجسم يُفرَّغ الآن بالطريقة نفسها في كل مرة.",
-          "de": "Bei einer halbierten, abgerundeten Box mit der Rundung oben meldeten die Trennwände manchmal, nur die Oberseite dürfe offen sein, obwohl sie offen war. Der Körper wird jetzt jedes Mal gleich ausgehöhlt.",
+          "de": "Bei einem halbierten, abgerundeten Quader mit der Rundung oben meldeten die Trennwände manchmal, nur die Oberseite dürfe offen sein, obwohl sie offen war. Der Körper wird jetzt jedes Mal gleich ausgehöhlt.",
           "en": "On a rounded box cut in two, with the rounded side up, Dividers sometimes said that only the top may be open although it was. The body is now hollowed the same way every time.",
           "da": "På en rundet kasse, der er delt i to, med den rundede side opad, sagde skillevæggene nogle gange, at kun toppen måtte være åben, selv om den var åben. Legemet udhules nu på samme måde hver gang."
         },
@@ -14417,7 +14417,7 @@
           "ar": "مضلع بزوايا مستديرة"
         },
         "body": {
-          "de": "Ein Mehrkant hat jetzt unter „Seiten“ einen Regler „Eckenverrundung“ und einen Ziehpunkt am Modell, wie bei der Box mit runden Ecken. Ein Radius für alle Ecken, bei jeder Seitenzahl.\n\nDer Radius gilt in mm, ein gestreckter Mehrkant behält also runde Ecken. Der größte Wert ist dort, wo sich benachbarte Rundungen treffen. 0 ist der einfache Mehrkant, genau wie bisher.",
+          "de": "Ein Mehrkant hat jetzt unter „Seiten“ einen Regler „Eckenverrundung“ und einen Ziehpunkt am Modell, wie beim Quader mit runden Ecken. Ein Radius für alle Ecken, bei jeder Seitenzahl.\n\nDer Radius gilt in mm, ein gestreckter Mehrkant behält also runde Ecken. Der größte Wert ist dort, wo sich benachbarte Rundungen treffen. 0 ist der einfache Mehrkant, genau wie bisher.",
           "en": "A polygon now has a \"Corner fillet\" slider under \"Sides\" and a drag dot on the model, like the Rounded box. One radius for every corner, for any number of sides.\n\nThe radius is in mm, so a stretched polygon keeps round corners. The largest value is where neighbouring roundings meet. 0 is the plain polygon, exactly as before.",
           "da": "En polygon har nu skyderen \"Hjørnerunding\" under \"Sider\" og et trækpunkt på modellen, ligesom den rundede kasse. Én radius gælder for alle hjørner, uanset antal sider.\n\nDen angives i millimeter, så en strakt polygon beholder runde hjørner. Den største værdi er der, hvor nabohjørnernes rundinger mødes. 0 er den almindelige polygon, præcis som før.",
           "ar": "صار للمضلع شريط تمرير «تنعيم الزاوية» تحت «الأضلاع» ونقطة سحب على النموذج، كما في «صندوق مستدير». نصف قطر واحد لكل الزوايا، لأي عدد من الأضلاع.\n\nنصف القطر بالمليمتر، فيحتفظ المضلع الممطوط بزوايا مستديرة. وأكبر قيمة هي حيث يلتقي تنعيم الزوايا المتجاورة. و0 هو المضلع العادي، تمامًا كما كان."
@@ -19405,7 +19405,7 @@
           "ar": "الشطف والتنعيم يُبقيان ثقب الحزمة مفتوحًا"
         },
         "body": {
-          "de": "Ein Bündel aus einem Stift und einem größeren Loch, mit einer Box gruppiert, schneidet die Box, aber nicht den eigenen Stift. Bei Fase und Rundung kam die Nut um den Stift zugefüllt zurück. Jetzt bleibt sie.",
+          "de": "Ein Bündel aus einem Stift und einem größeren Loch, mit einem Quader gruppiert, schneidet den Quader, aber nicht den eigenen Stift. Bei Fase und Rundung kam die Nut um den Stift zugefüllt zurück. Jetzt bleibt sie.",
           "en": "A bundle of a peg and a bigger hole, grouped with a box, cuts the box but not its own peg. With a chamfer or fillet the groove round the peg came back filled in. Now it stays.",
           "ar": "حزمة من وتد وثقب أكبر، مجمّعة مع صندوق، تقطع الصندوق لكن ليس وتدها. ومع الشطف أو التنعيم كان المجرى حول الوتد يعود مملوءًا. الآن يبقى."
         }
@@ -19441,7 +19441,7 @@
           "ar": "التنعيم المقعّر: حفر الحواف بدلًا من تدويرها"
         },
         "body": {
-          "de": "Im Verrundungsfenster schneidet „Konkav (ausschneiden)“ eine Viertelkreis-Mulde aus jeder gewählten geraden Kante, wie die ausgehöhlten Ecken einer Box. Vorher ging das nur mit einem Zylinder als Loch von Hand.",
+          "de": "Im Verrundungsfenster schneidet „Konkav (ausschneiden)“ eine Viertelkreis-Mulde aus jeder gewählten geraden Kante, wie die ausgehöhlten Ecken eines Quaders. Vorher ging das nur mit einem Zylinder als Loch von Hand.",
           "en": "In the fillet window, “Concave (scoop out)” cuts a quarter-round scoop out of each picked straight edge, like the notched corners of a box. Before, that took a cylinder turned into a hole and lined up by hand.",
           "ar": "في نافذة التنعيم، «مقعّر (حفر للداخل)» يقطع تجويفًا بشكل ربع دائرة من كل حافة مستقيمة مختارة، مثل زوايا الصندوق المجوّفة. سابقًا كان ذلك يتطلب أسطوانة محوّلة إلى ثقب ومحاذاة يدوية."
         }
@@ -20363,7 +20363,7 @@
           "ar": "«تراجع» يقول ما الذي يسترجعه"
         },
         "body": {
-          "de": "Zeigst du auf Rückgängig oder Wiederholen, nennt der Tooltip den Schritt samt Maß, etwa „Kanten von Box gerundet (5 mm)“, und die Meldung nach Strg+Z sagt, was zurückgenommen wurde.",
+          "de": "Zeigst du auf Rückgängig oder Wiederholen, nennt der Tooltip den Schritt samt Maß, etwa „Kanten von Quader gerundet (5 mm)“, und die Meldung nach Strg+Z sagt, was zurückgenommen wurde.",
           "en": "Point at Undo or Redo and the tooltip names the step with its measure, such as \"Rounded the edges of Box (5 mm)\", and the message after Ctrl+Z says what was undone.",
           "ar": "أشِر إلى «تراجع» أو «إعادة» فيسمّي تلميح الأداة الخطوة مع مقاسها، مثل \"تنعيم حواف Box ‏(5 مم)\"، وتقول الرسالة بعد Ctrl+Z ما الذي تم التراجع عنه."
         }
@@ -22730,12 +22730,12 @@
     "items": [
       {
         "title": {
-          "de": "Eckenradius der abgerundeten Box auf 0,01 mm genau",
+          "de": "Eckenradius des abgerundeten Quaders auf 0,01 mm genau",
           "en": "Rounded box corner radius to 0.01 mm",
           "ar": "نصف قطر زوايا الصندوق المدوّر حتى 0.01 مم"
         },
         "body": {
-          "de": "Bei der abgerundeten Box rundete das Feld Eckenradius auf Zehntel: aus 0,25 mm wurde 0,3 mm. Jetzt bleiben zwei Nachkommastellen erhalten, auch beim Radius oben und unten.",
+          "de": "Beim abgerundeten Quader rundete das Feld Eckenradius auf Zehntel: aus 0,25 mm wurde 0,3 mm. Jetzt bleiben zwei Nachkommastellen erhalten, auch beim Radius oben und unten.",
           "en": "The corner radius field of the rounded box rounded to tenths, so 0.25 mm came back as 0.3 mm. Now two decimals are kept, for the radius at the top and bottom too.",
           "ar": "كان حقل نصف قطر الزوايا في الصندوق المدوّر يقرّب إلى الأعشار، فيعود 0.25 مم على شكل 0.3 مم. أما الآن فيُحتفظ بخانتين عشريتين، وكذلك لنصف القطر في الأعلى والأسفل."
         }
@@ -23649,12 +23649,12 @@
     "items": [
       {
         "title": {
-          "de": "Fase an einer verjüngten Rounded Box bleibt gerade",
+          "de": "Fase an einem verjüngten abgerundeten Quader bleibt gerade",
           "en": "A chamfer on a tapered rounded box stays straight",
           "ar": "الشطف على صندوق مدوّر مستدق يبقى مستقيمًا"
         },
         "body": {
-          "de": "Eine Rounded Box, die nach oben schmaler wird, hatte nach einer Fase an den unteren Kanten sichtbar gekrümmte Linien an den geraden Seiten. Die geraden Seiten sind jetzt echte Ebenen, die Ecken bleiben gerundet, und die Fase läuft gerade an ihnen entlang.",
+          "de": "Ein abgerundeter Quader, der nach oben schmaler wird, hatte nach einer Fase an den unteren Kanten sichtbar gekrümmte Linien an den geraden Seiten. Die geraden Seiten sind jetzt echte Ebenen, die Ecken bleiben gerundet, und die Fase läuft gerade an ihnen entlang.",
           "en": "A rounded box that gets narrower towards the top showed visibly curved lines along its straight sides after a chamfer on the bottom edges. The straight sides are now true planes, the corners stay rounded, and the chamfer runs straight along them.",
           "ar": "الصندوق المدوّر الذي يضيق نحو الأعلى كان يُظهر خطوطًا منحنية بوضوح على امتداد جوانبه المستقيمة بعد شطف الحواف السفلى. أما الآن فالجوانب المستقيمة مستويات حقيقية، وتبقى الزوايا مدوّرة، ويمتد الشطف مستقيمًا على طولها."
         }
@@ -24159,7 +24159,7 @@
           "ar": "عرض السجل يذكر ما تتراجع عنه الأسهم وما تعيده"
         },
         "body": {
-          "de": "Unter dem Regler der Verlaufsansicht steht jetzt, welchen Schritt der linke Pfeil zurücknehmen würde („Letzter Schritt: Box verschoben“) und welchen der rechte wiederholen würde („Nächster Schritt: 2 Objekte zu Gruppe gruppiert“). Am ältesten und am neuesten Stand steht „keiner“. Das klappt auch bei Entwürfen, die schon früher gespeichert wurden.",
+          "de": "Unter dem Regler der Verlaufsansicht steht jetzt, welchen Schritt der linke Pfeil zurücknehmen würde („Letzter Schritt: Quader verschoben“) und welchen der rechte wiederholen würde („Nächster Schritt: 2 Objekte zu Gruppe gruppiert“). Am ältesten und am neuesten Stand steht „keiner“. Das klappt auch bei Entwürfen, die schon früher gespeichert wurden.",
           "en": "Under the slider of the History view, a row now names the step the left arrow would undo (\"Last step: Moved Box\") and the one the right arrow would redo (\"Next step: Grouped 2 objects into Group\"), with \"none\" at the oldest and the newest state. It also works for designs saved before.",
           "ar": "تحت شريط التمرير في عرض «السجل» يذكر صف الآن الخطوة التي سيتراجع عنها السهم الأيسر («الخطوة السابقة: تم نقل: Box») والخطوة التي سيعيدها السهم الأيمن («الخطوة التالية: تم التجميع في Group (الأجسام: 2)»)، مع «لا شيء» عند أقدم حالة وأحدثها. ويعمل ذلك أيضًا مع التصاميم المحفوظة من قبل."
         }
@@ -25266,7 +25266,7 @@
           "ar": "إعادة الأجسام من السجل"
         },
         "body": {
-          "de": "In der Verlaufsansicht klickst du ein Objekt an (mit Umschalt mehrere) und drückst „In den Entwurf holen“: Es kommt als Kopie zurück, so und dort, wie es in diesem Stand war, und heißt zum Beispiel „Box (12:32)“. Das ist ein Schritt, den Rückgängig wieder zurücknimmt.",
+          "de": "In der Verlaufsansicht klickst du ein Objekt an (mit Umschalt mehrere) und drückst „In den Entwurf holen“: Es kommt als Kopie zurück, so und dort, wie es in diesem Stand war, und heißt zum Beispiel „Quader (12:32)“. Das ist ein Schritt, den Rückgängig wieder zurücknimmt.",
           "en": "In the History view you click an object (with Shift several) and press Bring into design: it comes back as a copy, as it was and where it was in that state, named for example Box (12:32). It is one step that Undo takes back.",
           "ar": "في عرض «السجل» تنقر على جسم (ومع Shift على عدة أجسام) وتضغط «إعادة إلى التصميم»: فيعود كنسخة، كما كان وحيث كان في تلك الحالة، باسم مثل Box (12:32). وهي خطوة واحدة يتراجع عنها «تراجع»."
         }
@@ -25788,7 +25788,7 @@
           "ar": "التفريغ: الرسالة تذكر السبب"
         },
         "body": {
-          "de": "Eine abgerundete Box, deren Ober- und Unterkanten ebenfalls gerundet sind, lässt sich nur mit einer deutlich dünneren Wand aushöhlen. Früher stand dort nur, dass die Wände nicht so dick sein können. Jetzt sagt das Fenster, woran es liegt und was du tun kannst: eine dünnere Wand wählen oder die Rundung vorher auf 0 setzen. Es verweist auch auf „Fehlerbericht“ in der Fußzeile.",
+          "de": "Ein abgerundeter Quader, dessen Ober- und Unterkanten ebenfalls gerundet sind, lässt sich nur mit einer deutlich dünneren Wand aushöhlen. Früher stand dort nur, dass die Wände nicht so dick sein können. Jetzt sagt das Fenster, woran es liegt und was du tun kannst: eine dünnere Wand wählen oder die Rundung vorher auf 0 setzen. Es verweist auch auf „Fehlerbericht“ in der Fußzeile.",
           "en": "A rounded box whose top and bottom edges are rounded as well can only be hollowed with a much thinner wall. The panel used to say only that the walls cannot be this thick. Now it says why and what to do: choose a thinner wall or set the rounding to 0 first. It also points to the Bug report button in the footer.",
           "ar": "الصندوق المدوّر الذي حوافه العليا والسفلى مدوّرة أيضًا لا يمكن تفريغه إلا بجدار أرق بكثير. وكانت اللوحة تقول فقط إن الجدران لا يمكن أن تكون بهذا السُمك. أما الآن فتقول السبب وما يجب فعله: اختر جدارًا أرق أو اضبط التدوير على 0 أولًا. كما تشير إلى زر «تقرير عن خطأ» في التذييل."
         }

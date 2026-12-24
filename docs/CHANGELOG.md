@@ -6,6 +6,12 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- A shape made by an assistant without a name now keeps its translated name when a tool turns it into something else. In German a hollowed or textured box stays "Quader" instead of turning into "Box", and halves, pieces cut to fit the plate, dowels, lids, joints and separated parts of it are named after it the same way, in every language. A name you typed yourself stays exactly as typed, also when it is an English word such as "Box". Saved designs keep the names they were saved with.
+
+- German: the app, the guide and the FAQ now call the basic shape "Quader" everywhere; "Box" is left for containers such as a box with a lid or a Gridfinity box. In eleven other languages a few texts named the shape differently from the shape library and now use its word. Links to the renamed FAQ question still work.
+
+- Turkish: the 3D mouse is called "3D fare" in all messages, the guide and the FAQ.
+
 - **View bar low in the view:** a folded view bar dragged to the lower edge now comes up when you unfold it, so that all its buttons are in the view, and goes back down when you fold it. It ran past the edge before. The favourites bar, the measure bar and the bar of a sketch do the same.
 
 - **Hollow for textured bodies, free forms and more (Discussion #3024; PR #3026 by @yoerin):** Bodies that neither the CAD kernel nor hollowing level by level can do are now hollowed on a grid (`lib/meshHollow.ts`), such as a cylinder with grooves and its top open, a free-form mesh, or a round body tapered unevenly and sloped. Until now they were refused, often only after about 16 seconds; small bodies now take a few seconds. Where the kernel is sure to refuse, it is no longer asked first. Whatever comes out as an exact body stays one. On the grid there are plain walls inward with rounded inner edges, and the result is a mesh: the message says so, and `layerling_hollow_object` answers `asMesh: true`. Dividers, a ledge, a floor of its own, stacking, a Gridfinity floor, walls outward and sharp inner edges are refused by name there. A body hollowed this way is hollowed again at a new size, also after saving and loading. Bodies that lie in each other in one mesh are hollowed as one, and a cavity a body had already keeps its walls. An imported STEP body drawn with more than 4,000 triangles goes to the kernel again and stays exact; since 1.212.0 it could come out as a mesh. A large body with a very thin wall can take a minute or more, and its mesh gets large.

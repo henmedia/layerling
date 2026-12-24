@@ -52,6 +52,7 @@ import {
 } from "@/lib/surfaceTexture";
 import { groupedShape, mergedPlainGroupMesh, needsPlainGroupMerge } from "@/lib/editorBooleans";
 import { canonicalizeShape, cleanNearZero, isNonSolidShape, shapeHasExtrudeDeform, shapeHasTaper } from "@/lib/workplaneShapes";
+import { keepDefaultName } from "@/lib/shapeCatalog";
 import { holdsShapeLock } from "@/lib/shapeLock";
 import { shapeBoxFrame } from "@/lib/boxFrame";
 import { shapeCylinderSlice } from "@/lib/cylinderAngle";
@@ -713,7 +714,7 @@ export function surfacePatternBundle(
       pinnedSelections: undefined,
       ...(shape.rotationPivot !== undefined ? { rotationPivot: undefined } : {}),
     })
-    : canonicalizeShape({ id: createLocalId("mesh"), name: shape.name, kind: "mesh", color: shape.color, rotation: 0, rotationX: 0, rotationZ: 0, ...placedMesh(positions), locked: false, hidden: false });
+    : keepDefaultName(shape, canonicalizeShape({ id: createLocalId("mesh"), name: shape.name, kind: "mesh", color: shape.color, rotation: 0, rotationX: 0, rotationZ: 0, ...placedMesh(positions), locked: false, hidden: false }));
   const pattern = canonicalizeShape({ id: createLocalId("mesh"), name: look.patternName, kind: "mesh", color: look.color, rotation: 0, rotationX: 0, rotationZ: 0, ...placedMesh(part), locked: false, hidden: false });
   const group = groupedShape([body, pattern]);
   if (!group) return null;

@@ -7,6 +7,7 @@ import { localizedErrorDetail } from "@/lib/userErrors";
 import { HINGE_PIN_GRIP, HINGE_PIN_GRIP_SHARE } from "@/lib/lidTool";
 import { createLocalId } from "@/lib/localIds";
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
+import { displayShapeName } from "@/lib/shapeCatalog";
 import { threadDriveRadius, threadSettings } from "@/lib/threadGeometry";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 import type { MeasurementAccuracy, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
@@ -455,7 +456,7 @@ export async function splitBoltForShape(shape: WorkplaneShape, given?: Partial<B
       }
     }
     const split = splitBoltSolid(runtime, body, { cx, cz }, chosen, options, created);
-    const name = shape.name;
+    const name = displayShapeName(shape);
     const named: Array<[ManifoldSolid, string, string]> = [
       [split.halves[0], t("boltSplit.halfName", { name, number: 1 }), "half-1"],
       [split.halves[1], t("boltSplit.halfName", { name, number: 2 }), "half-2"],

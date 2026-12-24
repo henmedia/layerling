@@ -1,6 +1,6 @@
 import { duplicateName, type DuplicateNamePatterns } from "@/lib/duplicateName";
 import { t } from "@/lib/i18n";
-import { hasOwnShapeName } from "@/lib/shapeCatalog";
+import { hasOwnShapeName, withNewName } from "@/lib/shapeCatalog";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /** The two patterns of a copy's name, in the language of the interface. */
@@ -35,5 +35,5 @@ export function withCopyName(
   }
   const named = duplicateName(name, taken, patterns);
   taken.push(named);
-  return { ...copy, name: named };
+  return withNewName(copy, named);
 }
