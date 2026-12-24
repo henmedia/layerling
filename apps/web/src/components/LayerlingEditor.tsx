@@ -17076,9 +17076,9 @@ export function LayerlingEditor({
     commitShapes(
       [...shapesRef.current.filter((shape) => shape.id !== source.id), editableGroup],
       editableGroup.id,
-      custom && !custom.hole
+      cutResultNotice(custom && !custom.hole
           ? tPlural(plan.holes.length, "status.holePatternCreatedPieces", "status.holePatternCreatedPieces")
-          : tPlural(plan.holes.length, "status.holePatternCreated", "status.holePatternCreated"),
+          : tPlural(plan.holes.length, "status.holePatternCreated", "status.holePatternCreated"), result),
     );
   }, [commitShapes, holePatternGroup, holePatternTool]);
   const holePatternToolOpen = Boolean(holePatternTool);
@@ -17525,7 +17525,7 @@ export function LayerlingEditor({
     commitShapes(
       [...shapesRef.current.filter((shape) => shape.id !== source.id), editableGroup],
       editableGroup.id,
-      createdMessage,
+      cutResultNotice(createdMessage, result),
     );
   }, [commitShapes, faceTool]);
   const faceToolOpen = Boolean(faceTool);
