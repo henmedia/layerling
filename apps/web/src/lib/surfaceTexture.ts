@@ -97,7 +97,7 @@ import {
 import { crackEdgeNear, crackFillBody, crackNetwork, crackValue, surfaceFillBody, surfaceIndex, type CrackNetwork, type CrackSurfaceIndex } from "@/lib/surfaceTextureCracks";
 import { SURFACE_IMAGE_OUTLINE_UNITS } from "@/lib/surfaceImageOutline";
 import { nearestSurfacePoint, unfoldSurface } from "@/lib/surfaceTextureUnfold";
-import { ROOF_KINDS, roofFit, roofValue } from "@/lib/surfaceTextureRoof";
+import { ROOF_KINDS, roofFit, roofValue, sTilePlaces } from "@/lib/surfaceTextureRoof";
 import { BARK_KINDS, BARK_STARTS, BARK_WOOD, barkValue, WOOD_CUTS, WOOD_KINDS, WOOD_RINGS, woodFrame, woodValue, type WoodFrame } from "@/lib/surfaceTextureWood";
 import { holeInsideFaces } from "@/lib/surfaceTextureHoles";
 import { nearestOnOutline, outlineAngle, outlineRing, prismOutline, type SurfaceOutline } from "@/lib/surfaceTextureOutline";
@@ -3294,6 +3294,8 @@ const WALL_ALONE = Math.cos((40 * Math.PI) / 180);
 
 /** Faces whose normal leans less than this from straight up or down (about 11 degrees) are level: their courses run along x. */
 const ROOF_LEVEL = 0.2;
+/** How high the line lies where two slopes of S-shaped tiles meet, as a share of the depth: about the middle of their profile. */
+const RIDGE_HEIGHT = 0.5;
 
 /**
  * A roof at a point with its normal: courses from the eave (the body's lowest point) up the slope of the face, level
@@ -7920,7 +7922,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     if (mesh !== state.mesh) {
       if (mesh.indices.length / 3 > maxTriangles) mesh.limited = true;
       // A stone wall's points added by the cut take its heights from the triangles they were put in (see carryStoneHeights).
-      const fixed = s.pattern === "stones" && state.fixed ? carryStoneHeights(state.mesh, state.fixed, mesh) : state.fixed;
+      const fixed = (s.pattern === "stones" || s.pattern === "roof") && state.fixed ? carryStoneHeights(state.mesh, state.fixed, mesh) : state.fixed;
       next = { ...withNormals(key, mesh, state.edge, state.crossMax, state.limited || Boolean(mesh.limited), state.slice, s.edgeAngle), fixed, straightAxis: state.straightAxis };
     }
     regionCutCache = { key, state: next };
@@ -8201,6 +8203,133 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     const cut = sliceByField(mesh, F, (i, j) => F[j] - F[i], 1e6, levels, sliced, null, true);
     if (cut.indices.length / 3 > maxTriangles || badEdges(cut.indices) > badEdges(mesh.indices)) return { mesh, values: null };
     return { mesh: cut, values: Float32Array.from(cut.field!) };
+  }
+
+  /**
+   * The faces S-shaped tiles are cut on (see roofTileCuts), by input triangle, with the normal their courses follow: flat
+   * slopes, and round the axis a cone. Null when there are none. Not on a side that bends on softly (a dome, a round
+   * barn's roof), where every facet would lay its courses a little differently: that is refined as the other coverings.
+   */
+  function roofTileFaces(s: SurfaceTextureSettings, smoothFace: Uint8Array) {
+    if (s.pattern !== "roof" || s.roofType !== "sTile") return null;
+    const v = base.vertices, I = base.indices, count = I.length / 3;
+    const round = s.projection === "cylinder" && s.axis === "z";
+    const normal = new Float64Array(count * 3), across = new Float64Array(count);
+    const byEdge = new Map<number, number>();
+    const neighbours = Array.from({ length: count }, () => [] as number[]);
+    for (let f = 0; f < count; f += 1) {
+      const n = faceCross(v, I[f * 3], I[f * 3 + 1], I[f * 3 + 2]);
+      const l = Math.hypot(n[0], n[1], n[2]) || 1;
+      for (let k = 0; k < 3; k += 1) {
+        normal[f * 3 + k] = n[k] / l;
+        const p = I[f * 3 + k], q = I[f * 3 + ((k + 1) % 3)];
+        const key = Math.min(p, q) * 67108864 + Math.max(p, q);
+        const other = byEdge.get(key);
+        if (other === undefined) byEdge.set(key, f);
+        else {
+          neighbours[f].push(other);
+          neighbours[other].push(f);
+        }
+      }
+      across[f] = Math.hypot(normal[f * 3], normal[f * 3 + 1]);
+    }
+    const cosine = (f: number, g: number) => normal[f * 3] * normal[g * 3] + normal[f * 3 + 1] * normal[g * 3 + 1] + normal[f * 3 + 2] * normal[g * 3 + 2];
+    const same = (f: number, g: number) => (round ? Math.abs(across[f] - across[g]) < 1e-3 && normal[f * 3 + 2] * normal[g * 3 + 2] >= 0 : cosine(f, g) > 1 - 1e-7);
+    const softly = Math.cos((s.edgeAngle * Math.PI) / 180);
+    const group = new Int32Array(count).fill(-1);
+    const groups: { normal: readonly [number, number, number]; across: number; soft: boolean }[] = [];
+    for (let seed = 0; seed < count; seed += 1) {
+      if (group[seed] >= 0 || smoothFace[seed] || across[seed] < ROOF_LEVEL) continue;
+      const made = { normal: [normal[seed * 3], normal[seed * 3 + 1], normal[seed * 3 + 2]] as const, across: across[seed], soft: false };
+      const id = groups.push(made) - 1;
+      const stack = [seed];
+      group[seed] = id;
+      while (stack.length) {
+        const f = stack.pop()!;
+        for (const g of neighbours[f]) {
+          if (same(seed, g)) {
+            if (group[g] < 0 && !smoothFace[g]) {
+              group[g] = id;
+              stack.push(g);
+            }
+          } else if (cosine(f, g) > softly) made.soft = true;
+        }
+      }
+    }
+    let any = false, all = true;
+    for (let f = 0; f < count; f += 1) {
+      if (group[f] >= 0 && groups[group[f]].soft) group[f] = -1;
+      if (group[f] >= 0) any = true;
+      else if (!smoothFace[f]) all = false;
+    }
+    return any ? { group, groups, all, round } : null;
+  }
+
+  /**
+   * S-shaped tiles cut instead of refined, as bricks are along their joints: level at both sides of every course's butt,
+   * and up the slope at both sides of every tile's edge and at the places of its profile (see sTilePlaces). Every triangle
+   * then lies within one strip of one tile, where the height is linear, so the edges come out straight at every detail. The
+   * points' heights come back with it (NaN off these faces), told by the face they lie on: a point's own normal is bent by
+   * the faces round it, and lays the courses a little higher or lower.
+   */
+  function roofTileCuts(mesh: SurfaceMesh, s: SurfaceTextureSettings, layout: SurfaceTextureLayout, faces: NonNullable<ReturnType<typeof roofTileFaces>>) {
+    const eave = layout.roofEave ?? { z: 0, y: 0 };
+    const P = s.spacing, turn = 2 * Math.PI * layout.radius;
+    const { W, count } = roofFit(s.roofType, P, s.roofWidth, faces.round ? turn : null);
+    const placed = (m: SurfaceMesh, id: number) => {
+      const { normal: [nx, ny], across } = faces.groups[id];
+      const v = m.vertices, n = v.length / 3;
+      const U = new Float64Array(n), V = new Float64Array(n);
+      for (let i = 0; i < n; i += 1) {
+        const x = v[i * 3], y = v[i * 3 + 1];
+        U[i] = faces.round ? aroundAngle(layout, x, y) * layout.radius : (-ny * x + nx * y) / across;
+        V[i] = (v[i * 3 + 2] - eave.z) / across;
+      }
+      const du = (i: number, j: number) => {
+        const d = U[j] - U[i];
+        return faces.round ? d - turn * Math.round(d / turn) : d;
+      };
+      return { U, V, du, dv: (i: number, j: number) => V[j] - V[i] };
+    };
+    // At the axis there is no angle: the triangles at a cone's tip are cut level only.
+    const atAxis = (m: SurfaceMesh, i: number) => faces.round && Math.hypot(m.vertices[i * 3] - layout.center[0], m.vertices[i * 3 + 1] - layout.center[1]) < 1e-6;
+    const on = (m: SurfaceMesh, id: number, tip: boolean) => Uint8Array.from({ length: m.indices.length / 3 }, (_, f) => (faces.group[m.parents[f]] === id && (tip || ![0, 1, 2].some((k) => atAxis(m, m.indices[f * 3 + k]))) ? 1 : 0));
+    const wall = SURFACE_MIN_EDGE * 1.25;
+    const places = [wall, W - wall];
+    for (const t of sTilePlaces(CROSS_STEPS[s.detail])) if (places.every((place) => Math.abs(t * W - place) > 2 * wall)) places.push(t * W);
+    places.sort((a, b) => a - b);
+    const ids = faces.groups.flatMap(({ soft }, id) => (soft ? [] : [id]));
+    let out = mesh;
+    for (const id of ids) {
+      let F = placed(out, id);
+      out = sliceByField(out, F.V, F.dv, P, [wall, P - wall], on(out, id, true), F.du);
+      F = placed(out, id);
+      const V = F.V;
+      out = sliceByField(out, F.U, F.du, W, places, on(out, id, false), F.dv, false, (p, q) => Math.abs(V[p] - V[q]) < 1e-9);
+    }
+    const sum = new Float64Array(out.vertices.length / 3), met = new Uint8Array(sum.length);
+    for (const id of ids) {
+      const F = placed(out, id);
+      const seen = new Uint8Array(sum.length);
+      for (let f = 0; f < out.indices.length / 3; f += 1) {
+        if (faces.group[out.parents[f]] !== id) continue;
+        for (let k = 0; k < 3; k += 1) {
+          const i = out.indices[f * 3 + k];
+          if (seen[i] || atAxis(out, i)) continue;
+          seen[i] = 1;
+          met[i] += 1;
+          sum[i] += roofValue(s.roofType, F.U[i], F.V[i], P, W, 0, count, s.seed);
+        }
+      }
+    }
+    // Where two slopes meet, one height all along: a straight ridge. Each side's tiles end there at places of their own, and
+    // with the heights of either the ridge came out as a comb.
+    const values = Float32Array.from(sum, (value, i) => {
+      if (!met[i]) return NaN;
+      const height = met[i] > 1 ? RIDGE_HEIGHT : value;
+      return s.direction === "inward" ? 1 - height : height;
+    });
+    return { mesh: out, values };
   }
 
   /**
@@ -8613,6 +8742,8 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     // Each axis' straight faces as flat ones: turned (faceTurn) only on those seen along the body's axis.
     const axisSettings = (k: number): SurfaceTextureSettings => ({ ...s, projection: "flat", axis: SURFACE_TEXTURE_AXES[k], faceTurn: k === AXIS_INDEX[s.axis] ? s.faceTurn : 0 });
     const notOnAxis = (k: number) => Uint8Array.from(smooth.faces, (sm, f) => (sm || straight![f] !== k ? 1 : 0));
+    // S-shaped tiles are cut on their slopes, which stay as coarse as bricks' faces until then (see roofTileCuts).
+    const tileFaces = roofTileFaces(s, smooth.faces);
     let edge: number;
     // Grooves: the finest step across, for refining where the pattern fades in (see refineTransitions).
     let crossMax = 0;
@@ -8639,7 +8770,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       crossMax = (layout.period * clamp(s.width, 0.2, 1)) / CROSS_STEPS[s.detail];
       edge = 6 * scale;
     } else {
-      edge = Math.min(targetEdge(s), 10) * scale;
+      edge = Math.min(tileFaces?.all ? 10 : targetEdge(s), 10) * scale;
       // Estimate first and rather get coarser than stop at the budget. Smooth faces stay coarse and do not count.
       const minEdge = Math.sqrt(texturableArea(smooth.points) / (0.15 * maxTriangles));
       raised = edge < minEdge;
@@ -9087,7 +9218,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     if (layout.capEdge === "bead" && !mesh.limited && !cracks && !stuckOn(s)) mesh = beadCuts(mesh, s, layout, maxTriangles, smooth.faces);
     // Not refined at the flanks: faces cut exactly already, and faces that stay smooth (the top of a box: its grid only
     // went finer and finer along the pattern's lines, and no point there moves).
-    const cutFaces = straight ? Uint8Array.from(straight, (k, f) => (k === 255 && !smooth.faces[f] ? 0 : 1)) : smooth.faces;
+    const cutFaces = straight ? Uint8Array.from(straight, (k, f) => (k === 255 && !smooth.faces[f] ? 0 : 1)) : tileFaces ? Uint8Array.from(smooth.faces, (sm, f) => (sm || tileFaces.group[f] >= 0 ? 1 : 0)) : smooth.faces;
     if (s.pattern === "weave" && s.projection === "cylinder" && !mesh.limited) mesh = weaveCuts(mesh, s, layout, maxTriangles, smooth.faces);
     if (s.pattern === "carbon" && s.projection === "cylinder" && !mesh.limited) mesh = carbonCuts(mesh, s, layout, maxTriangles, smooth.faces);
     if (s.projection === "cylinder" && layout.outline?.corners.length && standsOut(s) && !mesh.limited) mesh = cornerCuts(mesh, s, layout, maxTriangles, smooth.faces);
@@ -9099,6 +9230,11 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       fixed = cut.fixed;
       mesh = { ...cut.mesh, limited: cut.mesh.indices.length / 3 > maxTriangles };
     }
+    if (tileFaces && !mesh.limited) {
+      const cut = roofTileCuts(mesh, s, layout, tileFaces);
+      fixed = cut.values;
+      mesh = { ...cut.mesh, limited: cut.mesh.indices.length / 3 > maxTriangles };
+    }
     // Cut even where the budget stopped refining (a long log): as long as the cuts still fit in (see barkLevelCuts).
     if (s.pattern === "bark") {
       const cut = barkLevelCuts(mesh, s, layout, BARK_BLUR * edge, maxTriangles, cutFaces);
@@ -9106,7 +9242,8 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       fixed = cut.values;
     }
     // Only when they were cut: over the budget they were not.
-    const straightAxis = straightCut ? straight : null;
+    // S-shaped tiles' slopes are cut along their border too, not halved at it (see refineTransitions).
+    const straightAxis = straightCut ? straight : tileFaces && fixed ? Uint8Array.from(tileFaces.group, (id) => (id >= 0 ? 0 : 255)) : null;
     cache = { ...withNormals(key, mesh, edge, crossMax, raised || Boolean(mesh.limited), slice ? { smoothFace: smooth.faces } : null, s.edgeAngle), text: unrolledText, fixed, straightAxis };
     return cache;
   }
@@ -9245,7 +9382,8 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
         }
       }
       const bv = base.vertices;
-      for (const { axis, plane, a, b, from, to } of borderLines(s, layout, axisOf)) {
+      // A roof's slopes lie along no axis, and the distance alone does for their eaves.
+      for (const { axis, plane, a, b, from, to } of s.pattern === "roof" ? [] : borderLines(s, layout, axisOf)) {
         const ax = AXIS_INDEX[SURFACE_TEXTURE_AXES[axis]];
         const v = cutMesh.vertices, I = cutMesh.indices;
         const n0 = v.length / 3;
@@ -9340,7 +9478,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     if (fine.indices.length === mesh.indices.length) return state;
     // Splitting and cutting add points behind the others: the bumps' values keep their numbers.
     // A stone wall's points added here take its heights from the cuts' triangles they were put in (see carryStoneHeights).
-    const fixed = s.pattern === "stones" && state.fixed ? carryStoneHeights(mesh, state.fixed, fine) : state.fixed;
+    const fixed = (s.pattern === "stones" || s.pattern === "roof") && state.fixed ? carryStoneHeights(mesh, state.fixed, fine) : state.fixed;
     return { ...withNormals(state.key, fine, state.edge, state.crossMax, state.limited || Boolean(fine.limited), state.slice, s.edgeAngle, endsInSlope(s) && !slopedIn1213(s)), fixed, straightAxis: state.straightAxis };
   }
 
