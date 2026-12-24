@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Painted bodies:** a coloured 3MF or OBJ, or a body you painted yourself, keeps its colours when you cut a hole into it, group it with another body, split it, stretch it with the split tool, simplify its mesh or take its parts apart. In a group, Multicolor is switched on for it, also when you paint a part in the opened group, and you can switch it off as before.
+
 - A body with colours from a 3MF or OBJ file keeps them as they were when you round or chamfer its edges, hollow it or make it exact, and when you resize a hollowed body. Before, a small patch on a flat side could disappear or spread over half the side. The same goes for groups that are built again. Designs you have saved stay as they are; paint already lost does not come back. Colours that change nearly everywhere on a very large body are still taken over triangle by triangle.
 
 - Guide: the shape Egg has a section of its own in the chapter on shapes, in every language. It explains the size, the three ways the halves hold together, neck and clearance, the crack and the broken shells, and hollowing. The question mark in the egg's settings and the What's new card on the egg lead there.
