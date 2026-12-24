@@ -116,7 +116,82 @@ describe("holes that share a corner with their outline (gp33-83)", () => {
     expect(cad.getVolume(body(silhouetteSketchProfile({ ...sketch([square, beside], true), silhouette: true })))).toBeCloseTo(5000, 3);
   });
 
-  it("where one way fails in the kernel the other is still built, and a broken kernel is reported", () => {
+  /** Outlines whose first corners are one point where they lie in one place, as cadSketchRegions sees them from any line on. */
+  const joinedSketch = (outlines: Corner[][], start: number): SketchProfile => {
+    const points: SketchPoint[] = [];
+    const segments = outlines.flatMap((corners, outline) => {
+      const ids = corners.map((corner, index) => {
+        const there = points.find((point) => point.x === corner.x && point.z === corner.z);
+        if (!there) points.push({ ...corner, id: `${outline}-${index}` });
+        return there?.id ?? `${outline}-${index}`;
+      });
+      return ids.map((id, index) => ({ id: `s${outline}-${index}`, startId: id, endId: ids[(index + 1) % ids.length], kind: "line" as const }));
+    });
+    return { points, segments: [...segments.slice(start), ...segments.slice(0, start)] };
+  };
+  const otherWay = (corners: Corner[]) => [corners[0], ...corners.slice(1).reverse()];
+  const area = (corners: Corner[]) => Math.abs(corners.reduce((sum, corner, index) => {
+    const next = corners[(index + 1) % corners.length];
+    return sum + corner.x * next.z - next.x * corner.z;
+  }, 0)) / 2;
+
+  it("two and three holes in one corner are all cut, in every order and way of drawing them", () => {
+    const low: Corner[] = [{ x: 0, z: 0 }, { x: 20, z: 1 }, { x: 20, z: 3 }];
+    const middle: Corner[] = [{ x: 0, z: 0 }, { x: 14, z: 4 }, { x: 10, z: 5 }];
+    const steep: Corner[] = [{ x: 0, z: 0 }, { x: 4, z: 6 }, { x: 1, z: 8 }];
+    for (const outline of [square, otherWay(square)]) {
+      for (const holes of [[low, steep], [steep, low], [middle, low, steep], [low, otherWay(steep), otherWay(middle)]]) {
+        const outlines = [outline, ...holes];
+        const left = (area(square) - holes.reduce((sum, hole) => sum + area(hole), 0)) * HEIGHT;
+        for (const build of [(start: number) => joinedSketch(outlines, start), (start: number) => sketch(outlines, false, start)]) {
+          for (let start = 0; start < 4 + 3 * holes.length; start += 1) {
+            const solid = body(build(start));
+            expect(cad.isValid(solid), `${holes.length} holes from line ${start}`).toBe(true);
+            expect(cad.getVolume(solid), `${holes.length} holes from line ${start}`).toBeCloseTo(left, 3);
+          }
+        }
+      }
+    }
+  });
+
+  it("a hole in every corner of the outline", () => {
+    const outline: Corner[] = [{ x: 0, z: 0 }, { x: 40, z: 0 }, { x: 0, z: 40 }];
+    const holes: Corner[][] = [
+      [{ x: 0, z: 0 }, { x: 6, z: 2 }, { x: 2, z: 6 }],
+      [{ x: 40, z: 0 }, { x: 30, z: 2 }, { x: 30, z: 6 }],
+      [{ x: 0, z: 40 }, { x: 2, z: 30 }, { x: 6, z: 30 }],
+    ];
+    const left = (area(outline) - holes.reduce((sum, hole) => sum + area(hole), 0)) * HEIGHT;
+    for (const drawn of [holes, holes.map(otherWay)]) {
+      for (let start = 0; start < 12; start += 1) {
+        for (const profile of [joinedSketch([outline, ...drawn], start), sketch([outline, ...drawn], false, start)]) {
+          const solid = body(profile);
+          expect(cad.isValid(solid), `from line ${start}`).toBe(true);
+          expect(cad.getVolume(solid), `from line ${start}`).toBeCloseTo(left, 3);
+        }
+      }
+    }
+  });
+
+  it("an island in a hole, all three in one corner, stays standing", () => {
+    const hole: Corner[] = [{ x: 0, z: 0 }, { x: 30, z: 1 }, { x: 30, z: 8 }];
+    const island: Corner[] = [{ x: 0, z: 0 }, { x: 20, z: 2 }, { x: 20, z: 4 }];
+    const free: Corner[] = [{ x: 15, z: 2.2 }, { x: 18, z: 2.2 }, { x: 18, z: 3 }];
+    const left = (area(square) - area(hole) + area(island)) * HEIGHT;
+    for (const [h, i] of [[hole, island], [otherWay(hole), island], [hole, otherWay(island)], [otherWay(hole), otherWay(island)]]) {
+      for (let start = 0; start < 10; start += 1) {
+        const solid = body(joinedSketch([square, h, i], start));
+        expect(cad.isValid(solid), `from line ${start}`).toBe(true);
+        expect(cad.getVolume(solid), `from line ${start}`).toBeCloseTo(left, 3);
+        // A hole of its own in the island is the island's.
+        expect(cad.getVolume(body(joinedSketch([square, h, i, free], start))), `with a hole, from line ${start}`).toBeCloseTo(left - area(free) * HEIGHT, 3);
+        const silhouette = body(silhouetteSketchProfile({ ...joinedSketch([square, h, i], start), silhouette: true }));
+        expect(cad.getVolume(silhouette), `silhouette, from line ${start}`).toBeCloseTo(4000, 3);
+      }
+    }
+  });
+
+  it("where one way fails in the kernel the other is still built, but never one with the hole added, and a broken kernel is reported", () => {
     const failing = (failures: number, message: string) => {
       let left = failures;
       return new Proxy(cad, { get: (target, name) => {
@@ -128,9 +203,9 @@ describe("holes that share a corner with their outline (gp33-83)", () => {
         return typeof value === "function" ? value.bind(target) : value;
       } }) as OcctKernel;
     };
-    // The hole added in 1.212.0: the corner way comes first, the plain one after it.
+    // The hole added in 1.212.0: rather no body, said as any sketch is that gives none.
     const added = cadSketchRegions(sketch([square, triangle], true, 1));
-    expect(cad.getVolume(buildExtrudedSketchSolid(failing(1, "makeFace failed"), added, HEIGHT))).toBeCloseTo(4260, 3);
+    expect(() => buildExtrudedSketchSolid(failing(1, "makeFace failed"), added, HEIGHT)).toThrow("OpenCascade produced invalid sketch topology");
     const apart = cadSketchRegions(sketch([square, triangle], false));
     expect(cad.getVolume(buildExtrudedSketchSolid(failing(1, "makeFace failed"), apart, HEIGHT))).toBeCloseTo(3740, 3);
     expect(() => buildExtrudedSketchSolid(failing(9, "makeFace failed"), apart, HEIGHT)).toThrow("makeFace failed");

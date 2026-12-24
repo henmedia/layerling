@@ -1,0 +1,96 @@
+import { pointInPolygon } from "@/lib/sketchContainment";
+import { cadSketchRegions, ringsInCorners, ringsTheWrongWay, sampledPath } from "@/lib/sketchCadProfile";
+import type { WorkplaneShape } from "@/types/layerling";
+
+type Point = { x: number; z: number };
+
+const GRID = 12;
+
+function toLine(point: Point, line: readonly Point[]) {
+  let nearest = Infinity;
+  line.forEach((a, index) => {
+    const b = line[(index + 1) % line.length];
+    const dx = b.x - a.x, dz = b.z - a.z;
+    const square = dx * dx + dz * dz;
+    const share = square > 0 ? Math.min(1, Math.max(0, ((point.x - a.x) * dx + (point.z - a.z) * dz) / square)) : 0;
+    nearest = Math.min(nearest, Math.hypot(point.x - a.x - dx * share, point.z - a.z - dz * share));
+  });
+  return nearest;
+}
+
+/** Points well inside an outline and in none of the others, the ones furthest from every line. */
+function pointsWithin(outline: readonly Point[], others: ReadonlyArray<readonly Point[]>): Point[] {
+  const xs = outline.map((point) => point.x), zs = outline.map((point) => point.z);
+  const minX = Math.min(...xs), maxX = Math.max(...xs), minZ = Math.min(...zs), maxZ = Math.max(...zs);
+  const found: Array<Point & { room: number }> = [];
+  for (let i = 0; i < GRID; i += 1) {
+    for (let j = 0; j < GRID; j += 1) {
+      const point = { x: minX + ((i + 0.5) / GRID) * (maxX - minX), z: minZ + ((j + 0.5) / GRID) * (maxZ - minZ) };
+      if (!pointInPolygon(point, outline) || others.some((other) => pointInPolygon(point, other))) continue;
+      found.push({ ...point, room: Math.min(...[outline, ...others].map((line) => toLine(point, line))) });
+    }
+  }
+  const most = Math.max(0, ...found.map((point) => point.room));
+  return found.filter((point) => point.room >= most / 2);
+}
+
+/**
+ * Whether this extruded sketch body has a hole filled that shares a corner with its outline, as versions up to 1.212.0
+ * built it where the drawing ran the same way round both. Built again from its sketch the hole is cut: as many edges,
+ * but the hole's own in another order, so none of the old body's numbers may be used on the new one. Read off the top
+ * of the body's mesh; a body without one is taken for such a one, as its edges are then found by their places.
+ */
+export function sketchHoleFilled(shape: WorkplaneShape): boolean {
+  const profile = shape.sketchProfile;
+  // A line, an outline set in and the others are built from outlines of their own.
+  if (!profile || profile.stroke || profile.inset || profile.silhouette || profile.keyring || profile.flush || profile.back) return false;
+  if (shape.sketchOperation && shape.sketchOperation !== "extrude") return false;
+  const regions = cadSketchRegions(profile);
+  const wrong = regions.map(ringsTheWrongWay);
+  if (wrong.every((rings) => rings.length === 0)) return false;
+  const positions = shape.importedMesh?.positions;
+  if (!positions?.length) return true;
+  const outers = regions.map((region) => sampledPath(region.outer));
+  const drawn = box(outers.flat());
+  const meshed = { minX: Infinity, maxX: -Infinity, minZ: Infinity, maxZ: -Infinity };
+  let top = -Infinity, foot = Infinity;
+  for (let index = 0; index + 2 < positions.length; index += 3) {
+    meshed.minX = Math.min(meshed.minX, positions[index]);
+    meshed.maxX = Math.max(meshed.maxX, positions[index]);
+    top = Math.max(top, positions[index + 1]);
+    foot = Math.min(foot, positions[index + 1]);
+    meshed.minZ = Math.min(meshed.minZ, positions[index + 2]);
+    meshed.maxZ = Math.max(meshed.maxZ, positions[index + 2]);
+  }
+  const flat = (top - foot) * 1e-4;
+  const cap: Point[][] = [];
+  for (let index = 0; index + 8 < positions.length; index += 9) {
+    if ([1, 4, 7].some((height) => positions[index + height] < top - flat)) continue;
+    cap.push([0, 3, 6].map((corner) => ({
+      x: drawn.minX + ((positions[index + corner] - meshed.minX) / (meshed.maxX - meshed.minX)) * (drawn.maxX - drawn.minX),
+      z: drawn.minZ + ((positions[index + corner + 2] - meshed.minZ) / (meshed.maxZ - meshed.minZ)) * (drawn.maxZ - drawn.minZ),
+    })));
+  }
+  const covered = (point: Point) => cap.some((triangle) => pointInPolygon(point, triangle));
+  return wrong.some((rings, at) => {
+    const all = (ringsInCorners(regions[at].outer.steps) ?? []).map((ring) => ({ ring, line: sampledPath(ring) }));
+    return rings.some(({ steps, depth }) => {
+      const own = all.find(({ ring }) => ring.steps[0] === steps[0])!;
+      const inner = all.filter((other) => other !== own && other.ring.depth > depth).map(({ line }) => line);
+      const free = regions.flatMap((region, index) => (index === at ? region.holes.map((hole) => sampledPath(hole)) : [outers[index]]));
+      const points = pointsWithin(own.line, [...inner, ...free.filter((line) => line.every((point) => pointInPolygon(point, own.line)))]);
+      return depth % 2 === 1 ? points.some(covered) : !points.every(covered);
+    });
+  });
+}
+
+function box(points: readonly Point[]) {
+  const result = { minX: Infinity, maxX: -Infinity, minZ: Infinity, maxZ: -Infinity };
+  for (const { x, z } of points) {
+    result.minX = Math.min(result.minX, x);
+    result.maxX = Math.max(result.maxX, x);
+    result.minZ = Math.min(result.minZ, z);
+    result.maxZ = Math.max(result.maxZ, z);
+  }
+  return result;
+}

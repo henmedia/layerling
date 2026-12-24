@@ -82,6 +82,27 @@ describe("the icosahedron in the STEP export (gp33-83)", () => {
     for (const axis of ["x", "y", "z"] as const) step[axis].forEach((value, end) => expect(value, `${axis} ${end}`).toBeCloseTo(mesh[axis][end], 3));
   });
 
+  it.each<[string, Partial<WorkplaneShape>]>([
+    ["tapered", { taperTopScale: 0.5 }],
+    ["tapered to a point", { taperTopWidth: 0.01, taperTopDepth: 0.01 }],
+    ["wider on top one way only, turned and mirrored", { taperTopWidth: 45, rotation: 25, rotationX: 40, mirrorX: true, x: 6 }],
+    ["leaning", { extrudeTopOffsetX: 8, extrudeTopOffsetZ: -5 }],
+    ["tapered and leaning, tilted", { taperTopScale: 0.6, extrudeTopOffsetX: 6, rotationZ: 30 }],
+  ])("%s: as it is drawn, not left out", async (_name, extra) => {
+    const shape = icosahedron(extra);
+    const mesh = drawn(shape);
+    const step = await written([shape]);
+    expect(step).toMatchObject({ exportedCount: 1, valid: true, solids: 1, faces: 80 });
+    expect(step.volume / mesh.volume).toBeCloseTo(1, 5);
+    for (const axis of ["x", "y", "z"] as const) step[axis].forEach((value, end) => expect(value, `${axis} ${end}`).toBeCloseTo(mesh[axis][end], 3));
+  });
+
+  it("a twisted one is left out as before: its thousands of triangles would hold the export up for minutes", async () => {
+    const { stepSourceForShape } = await import("@/lib/stepExport");
+    expect(stepSourceForShape(icosahedron({ extrudeTwist: 60 }))).toBe("unsupported");
+    expect(stepSourceForShape(icosahedron({ taperTopScale: 0.5, cadBrep: "stored" }))).toBe("unsupported");
+  });
+
   it("as a hole it is cut out of a box", async () => {
     const box = icosahedron({ id: "b", name: "Box", kind: "box", width: 40, depth: 40, height: 40, size: 40 });
     const hole = icosahedron({ elevation: 10, hole: true });

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { shapeFromCadMesh } from "@/lib/editorSketchCad";
-import { noteAnchorWorld } from "@/lib/noteAnchoring";
+import { noteAnchorFromWorld, noteAnchorWorld } from "@/lib/noteAnchoring";
 import * as rotationZero from "@/lib/rotationZero";
 import { sketchPoseOf } from "@/lib/sketchPlacement";
 import type { SketchProfile, WorkplaneNote, WorkplaneShape } from "@/types/layerling";
@@ -64,6 +64,22 @@ describe("notes on a sketch body whose turn is baked in or given back (gp33-83)"
     expect(off(back, given, spot)).toBeLessThan(1e-3);
     const [again] = rotationZero.notesOnRebuiltBody([given], back, treated(back));
     expect(off(treated(back), again, spot)).toBeLessThan(1e-3);
+  });
+
+  // update_object with a turn and a changed sketch in one call: the pin turns with the body first, as it does with a turn
+  // alone, so the rebuild starts from the turned body. Taken from the body before the call it stayed where it hung.
+  it.each(cases)("%s: turned and built again in one call, the note goes along to its corner", (_name, patch) => {
+    const before = body(patch);
+    for (const [standing, note] of [[before, pinned(before, corner)], [treated(before), pinned(treated(before), noteAnchorFromWorld(treated(before), noteAnchorWorld(before, corner)))]] as const) {
+      const turned = { ...standing, rotation: standing.rotation + 30 };
+      const spot = noteAnchorWorld(turned, note.anchor!.normalized);
+      const rebuilt = builtAgain(turned, before);
+      const [kept] = rotationZero.notesOnRebuiltBody([note], turned, rebuilt);
+      expect(off(rebuilt, kept, spot)).toBeLessThan(1e-3);
+      kept.anchor!.normalized.forEach((share, axis) => expect(share).toBeCloseTo(corner[axis], 4));
+      const [fromBefore] = rotationZero.notesOnRebuiltBody([note], standing, rebuilt);
+      expect(off(rebuilt, fromBefore, spot)).toBeGreaterThan(5);
+    }
   });
 
   it("a body built again with the turn it had keeps its pins as they are, also at another size", () => {

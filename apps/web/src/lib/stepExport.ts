@@ -33,6 +33,7 @@ import { groupShowsPartColors } from "@/lib/groupColors";
 import { groupIsResized, localGroupBounds, meshForShape, type MeshData } from "@/lib/editorMeshCore";
 import { groupedContentScale } from "@/lib/groupScale";
 import { shapeDrillPointAngle, shapeDrillPointLength } from "@/lib/drillPoint";
+import { shapeHasAlongDeform } from "@/lib/slopeAlong";
 import { shapeFlare } from "@/lib/shapeFlare";
 import { shapeCornerReliefDiameter } from "@/lib/cornerRelief";
 import { normalizeHexColor } from "@/lib/coloredImport";
@@ -203,6 +204,9 @@ export function stepSourceForShape(shape: WorkplaneShape): StepSource {
   // and the B-Rep would go out as it was before (#1237).
   if (shapeHasShapeDeform(shape)) {
     if (shape.cadBrep || shape.importedMesh) return "unsupported";
+    // Sewn from the triangles it is drawn with. A twisted one is drawn in bands, thousands of triangles the kernel sews
+    // for minutes.
+    if (shape.kind === "icosahedron" && !shape.extrudeTwist && !shapeHasAlongDeform(shape)) return "icosahedron";
     return hasExactProfile(shape) ? "profile" : "unsupported";
   }
   if (shape.kind === "mesh" && shape.importedMesh?.brepStep) return "imported";
