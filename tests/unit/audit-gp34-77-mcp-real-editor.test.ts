@@ -43,12 +43,12 @@ vi.mock("@/lib/editorSketchCad", async (original) => {
     ...(await original<object>()),
     sketchBodyAsOperation: async (body: WorkplaneShape, sketchProfile: SketchProfile, sketchOperation: "extrude" | "revolve" | "sweep") => {
       await kernel();
-      return seen.fails ? null : { ...body, sketchProfile, sketchOperation: sketchOperation === "extrude" ? undefined : sketchOperation, height: sketchOperation === "extrude" ? 10 : 30 };
+      return seen.fails ? null : { ...body, edgeTreatments: undefined, sketchProfile, sketchOperation: sketchOperation === "extrude" ? undefined : sketchOperation, height: sketchOperation === "extrude" ? 10 : 30 };
     },
     cadShapeFromSketchProfile: async (sketchProfile: SketchProfile, height: number, body: WorkplaneShape) => {
       await kernel();
       if (seen.fails) throw new Error("All profile paths are open");
-      return { ...body, sketchProfile, height };
+      return { ...body, edgeTreatments: undefined, sketchProfile, height };
     },
   };
 });
@@ -159,6 +159,20 @@ describe.each(asks)("update_object on a sketch body: %s", (_name, ask) => {
     expect(editor.find("sketch")).toMatchObject({ name: "New", x: 5 });
     expect(editor.find("sketch").locked).toBeFalsy();
     expect(await editor.states()).toBe(2);
+  });
+});
+
+describe("update_object says that a sketch body's edge treatments went with the rebuild", () => {
+  it.each(asks)("for %s", async (_name, ask) => {
+    const { t } = await import("@/lib/i18n");
+    const treated = await openEditor({ edgeTreatments: [{ kind: "fillet", amount: 1, edgeIds: [0] }] });
+    expect(treated.find("sketch").edgeTreatments).toHaveLength(1);
+    expect(await treated.run("update_object", { id: "sketch", ...ask })).toMatchObject({ ok: true });
+    expect(container!.textContent).toContain(t("status.sketchUpdatedEdgesLost"));
+    await act(async () => root?.unmount());
+    const plain = await openEditor();
+    expect(await plain.run("update_object", { id: "sketch", ...ask })).toMatchObject({ ok: true });
+    expect(container!.textContent).not.toContain(t("status.sketchUpdatedEdgesLost"));
   });
 });
 
