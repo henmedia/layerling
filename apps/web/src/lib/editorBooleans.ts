@@ -25,6 +25,7 @@ import { groupDisplayMergeable, groupShowsPartColors } from "@/lib/groupColors";
 import { withSharedSeeThrough } from "@/lib/selectionTransparency";
 import { shapeFinish, type ShapeFinish } from "@/lib/shapeFinish";
 import { exportColorKey } from "@/lib/exportColors";
+import { showsForeignPaint } from "@/lib/groupPaint";
 import { gridfinityBuiltLabelColor, gridfinityLabelColor, gridfinityLetterMeshes } from "@/lib/gridfinityLetterColor";
 import { acceleratedRaycast, computeBoundsTree } from "three-mesh-bvh";
 import { findPatternPeriod, patternCopies, PATTERN_PERIOD_MIN, type StretchFill, type StretchOptions } from "@/lib/stretchPattern";
@@ -6485,9 +6486,9 @@ function showsSeveralColors(shapes: WorkplaneShape[]): boolean {
   const colors = new Map<string, string>();
   const solids = shapes.filter((shape) => !shape.hole && !shape.locked && !shape.hidden);
   // Only a bundle, or a group that was told to, keeps its colours through a cut: a plain group of several colours shows
-  // one colour when cut, until Multicolor is switched on for it. A body with colours painted on keeps them too: a coloured
+  // one colour when cut, until Multicolor is switched on for it. A body with another colour painted on keeps it too: a coloured
   // 3MF or OBJ comes in as one, and came out in one colour once a hole was cut into it.
-  if (!solids.some((shape) => Boolean(shape.paint?.length) || (showsOwnPartColors(shape) && (shape.groupOperation === "bundle" || shape.multicolor === true)))) return false;
+  if (!solids.some((shape) => showsForeignPaint(shape) || (showsOwnPartColors(shape) && (shape.groupOperation === "bundle" || shape.multicolor === true)))) return false;
   // A locked or hidden part is no part of it, #d41721 is #D41721, and a colour painted on is a colour too.
   collectPartColors({ groupedShapes: solids } as WorkplaneShape, colors, true);
   return colors.size >= 2;

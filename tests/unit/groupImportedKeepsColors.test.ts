@@ -67,6 +67,20 @@ describe("grouping imported bodies keeps their colours (Discussion #2959)", () =
     expect((await buildGroupedShapeFromSelection([await imported("p", "#16A34A", 0), hole], 250_000)).group!.multicolor).toBeUndefined();
   });
 
+  it("paint in the body's own colour or eraser strokes alone do not switch Multicolor on beside a body of another colour", async () => {
+    const hole = box("h", "#888888", 0, { hole: true, width: 4, depth: 4, size: 4, height: 30 });
+    const blue = box("b", "#2563EB", 40);
+    const erased = { ...box("e", "#16A34A", 0, painted("#D41721", 7)) };
+    erased.paint = erased.paint!.map((stroke) => ({ ...stroke, color: undefined }));
+    for (const body of [box("own", "#16A34A", 0, painted("#16a34a", 7)), erased]) {
+      expect((await buildGroupedShapeFromSelection([body, blue, hole], 250_000)).group!.multicolor, body.id).toBeUndefined();
+      const mesh = { ...await imported("m", "#16A34A", 0), paint: body.paint } as WorkplaneShape;
+      expect((await buildGroupedShapeFromSelection([mesh, blue], 250_000)).group!.multicolor, `${body.id} imported`).toBeUndefined();
+    }
+    // Another colour on it still does.
+    expect((await buildGroupedShapeFromSelection([box("a", "#16A34A", 0, painted("#D41721", 7)), blue, hole], 250_000)).group!.multicolor).toBe(true);
+  });
+
   it("a hidden bundle beside plain imported bodies does not switch Multicolor on", async () => {
     const hidden = { ...bundleOf(box("a", "#D41721", -30), box("b", "#16A34A", 0)), hidden: true };
     const result = await buildGroupedShapeFromSelection([hidden, await imported("p", "#D41721", 30), await imported("q", "#16A34A", 70)], 250_000);
