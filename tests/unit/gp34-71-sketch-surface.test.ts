@@ -143,9 +143,10 @@ describe("a click on a line while something is being drawn", () => {
   });
   it("sets one point when a finger lands beside the line", () => {
     const { svg, onPlanePoint, onSelectSegment } = mount(drawing, { tool: "line", activePointId: "a" });
-    click(svg, svg, 10, 2, { pointerType: "touch" });
+    // Away from (0,0), where jsdom places the points of the sketch for a finger.
+    click(svg, svg, 30, 2, { pointerType: "touch" });
     expect(onSelectSegment).not.toHaveBeenCalled();
-    expect(onPlanePoint).toHaveBeenCalledTimes(1);
+    expect(onPlanePoint.mock.calls).toEqual([[{ x: 30, z: 2 }]]);
   });
   it("still selects the line with nothing being drawn, and moves the view with the middle button", () => {
     const { svg, line, render, onPlanePoint, onSelectSegment } = mount(drawing, { tool: "line" });
