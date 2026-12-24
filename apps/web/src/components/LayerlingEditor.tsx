@@ -427,6 +427,7 @@ import { workplaneOutlineLoops } from "@/lib/outlineSketch";
 import { FOOTPRINT_CUT_HEIGHT, footprintCutOffset, projectSectionPoint, SECTION_VIEW_FACE, sectionSvgDocument, sliceMeshContours } from "@/lib/sectionSvg";
 import type { AlignAxis, AlignHandleStatus, AlignSpread, AlignTarget, EdgeTreatmentFeature, EdgeTreatmentHistoryEntry, GridSize, MeasurementAccuracy, ParametricSource, ProjectAsset, ProjectAttachment, ShapeAsset, ShapeCustomization, ShapeKind, SketchImage, SketchOperation, SketchPoint, SketchProfile, SketchRevolveSettings, SketchSegment, ShellEdges, ShellOpenings, ShellSide, SweepAnchor, WorkplaneNote, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { type MeshData, type ShapeUpdatePatch, type ManifoldSolid, MIN_SHAPE_DIMENSION, resetManifoldRuntime, cleanModelDimension, getManifoldRuntime, meshForShape, clearUnplacedMeshCache, importedMeshDeformFrame, importedPieceMesh, forEachShapeWorldPoint, importedMeshWorldPositions, meshReachAlong, formatTriangleCount, boundsForShapes, boundsForCuboids, meshAabb, sameShapeApartFromPlacement } from "@/lib/editorMeshCore";
+import { cutResultNotice, cutResultWarning } from "@/lib/cutResultNotice";
 import { meshComponentShape, SEPARATE_PARTS_VERTEX_TOLERANCE, separateMeshParts } from "@/lib/separatedParts";
 import { meshFaceComponents as meshFaceComponentsOnGrid, meshPartCount, meshPartCountOfPositions, withCavitiesJoined } from "@/lib/meshPartCount";
 import { weldOnGrid } from "@/lib/gridWeld";
@@ -12776,7 +12777,7 @@ export function LayerlingEditor({
       );
       if (shared.empty) throw new Error(t("cutOut.noPiece"));
       if (!shared.group) throw new Error(shared.failureNotice);
-      piece = canonicalizeShape({ ...shared.group, name: t("cutOut.pieceName", { name: host.name }), color: host.color, groupOperation: "intersection" });
+      piece = canonicalizeShape({ ...shared.group, name: t("cutOut.pieceName", { name: host.name }), color: host.color, finish: host.finish, transparent: host.transparent, groupOperation: "intersection" });
     }
     // A plain text grows by the clearance through its letters' outlines ("Wider"), at once: the kernel's offset of a
     // script lettering ran past the CAD worker's time limit (Facebook group, 01.12.2026).
@@ -12797,6 +12798,8 @@ export function LayerlingEditor({
     return {
       group: result.group ? canonicalizeShape({ ...result.group, name: nameForNewGroup([host], result.group.name), groupOperation: "group" }) : null,
       piece,
+      openGapEdges: result.openGapEdges,
+      mergeWarning: result.mergeWarning,
       closedHoles: result.closedHoles,
     };
   }, [offsetShape]);
@@ -12861,7 +12864,7 @@ export function LayerlingEditor({
     const run = ++cutOutRunRef.current;
     setCutOutTool((current) => current ? { ...current, busy: true, error: null } : current);
     void cutOutShape(part, host, clearance, keepBoth)
-      .then(({ group, piece, closedHoles }) => {
+      .then(({ group, piece, ...news }) => {
         if (cutOutRunRef.current !== run) return;
         // Keep both pieces: the cutting shape has done its work and goes.
         const remaining = shapesRef.current.filter((shape) => shape.id !== host.id && !(piece && shape.id === part.id));
@@ -12869,7 +12872,7 @@ export function LayerlingEditor({
         const message = piece
           ? clearance > 0.0001 ? t("status.cutOutKeptBothClearance", { part: displayShapeName(part), host: displayShapeName(host), size }) : t("status.cutOutKeptBoth", { part: displayShapeName(part), host: displayShapeName(host) })
           : clearance > 0.0001 ? t("status.cutOutDoneClearance", { part: displayShapeName(part), host: displayShapeName(host), size }) : t("status.cutOutDone", { part: displayShapeName(part), host: displayShapeName(host) });
-        commitShapes([...remaining, ...(group ? [filedAs(group, host.listFolder)] : []), ...(piece ? [filedAs(piece, host.listFolder)] : [])], group ? group.id : piece ? piece.id : part.id, withClosedHolesNote(message, closedHoles));
+        commitShapes([...remaining, ...(group ? [filedAs(group, host.listFolder)] : []), ...(piece ? [filedAs(piece, host.listFolder)] : [])], group ? group.id : piece ? piece.id : part.id, cutResultNotice(message, { group: group ?? piece, ...news }));
         setCutOutTool(null);
       })
       .catch((error: unknown) => {
@@ -12922,6 +12925,8 @@ export function LayerlingEditor({
     if (!result.group && !result.consumed) throw new Error(result.failureNotice);
     return {
       group: result.group ? canonicalizeShape({ ...result.group, name: nameForNewGroup([target], result.group.name), groupOperation: "group" }) : null,
+      openGapEdges: result.openGapEdges,
+      mergeWarning: result.mergeWarning,
       closedHoles: result.closedHoles,
     };
   }, []);
@@ -12998,10 +13003,10 @@ export function LayerlingEditor({
     const run = ++punchRunRef.current;
     setPunchTool((current) => current ? { ...current, busy: true, error: null } : current);
     void punchShape(punch, target, axis, clearance)
-      .then(({ group, closedHoles }) => {
+      .then(({ group, ...news }) => {
         if (punchRunRef.current !== run) return;
         const remaining = shapesRef.current.filter((shape) => shape.id !== target.id);
-        commitShapes(group ? [...remaining, group] : remaining, group ? group.id : punch.id, withClosedHolesNote(t("status.punchDone", { punch: displayShapeName(punch), target: displayShapeName(target) }), closedHoles));
+        commitShapes(group ? [...remaining, group] : remaining, group ? group.id : punch.id, cutResultNotice(t("status.punchDone", { punch: displayShapeName(punch), target: displayShapeName(target) }), { group, ...news }));
         setPunchTool(null);
       })
       .catch((error: unknown) => {
@@ -14243,7 +14248,7 @@ export function LayerlingEditor({
     commitShapes(
       [...shapesRef.current.filter((shape) => shape.id !== target.id), group],
       group.id,
-      path.tight ? t("status.cableMadeTight", { length, name, bend: statusLength(path.minBend, workspaceSettingsRef.current, 1) }) : t("status.cableMade", { length, name }),
+      cutResultNotice(path.tight ? t("status.cableMadeTight", { length, name, bend: statusLength(path.minBend, workspaceSettingsRef.current, 1) }) : t("status.cableMade", { length, name }), result),
     );
     return { group, hole };
   }, [commitShapes]);
@@ -16600,7 +16605,7 @@ export function LayerlingEditor({
       const failed = !built.group ? built : builtPartner && !builtPartner.group ? builtPartner : null;
       if (failed) {
         setThreadInsertTool((current) => (current ? { ...current, busy: false } : current));
-        setNotice(failed.failureNotice);
+        setNotice(localizedError(failed.failureNotice));
         return;
       }
       const group = canonicalizeShape({ ...built.group!, name: nameForNewGroup([live], built.group!.name), groupOperation: "group" });
@@ -16612,11 +16617,11 @@ export function LayerlingEditor({
       commitShapes(
         shapesRef.current.map((shape) => replaced.get(shape.id) ?? shape),
         group.id,
-        partnerGroup
+        (builtPartner?.group && cutResultWarning(builtPartner)) || cutResultNotice(partnerGroup
           ? t("magnetPocket.status.createdBoth", { size, partner: displayShapeName(partner!.live) })
           : asked
             ? t("magnetPocket.status.createdPartnerSkipped", { size })
-            : t(threadInsertFourCorners ? "magnetPocket.status.createdCorners" : "magnetPocket.status.created", { size }),
+            : t(threadInsertFourCorners ? "magnetPocket.status.createdCorners" : "magnetPocket.status.created", { size }), built),
       );
     } catch (error) {
       if (threadInsertRunRef.current !== run) return;
@@ -16668,7 +16673,7 @@ export function LayerlingEditor({
       }
       if (!built.group) {
         setThreadInsertTool((current) => (current ? { ...current, busy: false } : current));
-        setNotice(built.failureNotice);
+        setNotice(localizedError(built.failureNotice));
         return;
       }
       const group = canonicalizeShape({ ...built.group, name: nameForNewGroup([live], built.group.name), groupOperation: "group" });
@@ -16677,7 +16682,7 @@ export function LayerlingEditor({
       commitShapes(
         [...shapesRef.current.filter((shape) => shape.id !== live.id), group],
         group.id,
-        t(holes.length > 1 ? "threadInsert.status.createdCorners" : "threadInsert.status.created", { size: spec.name === CUSTOM_THREAD_INSERT ? `Ø${formatLengthWithUnit(spec.d3, insertWs)}` : spec.name, diameter: formatLengthWithUnit(spec.d3, insertWs), depth: formatLengthWithUnit(spec.L, insertWs) }),
+        cutResultNotice(t(holes.length > 1 ? "threadInsert.status.createdCorners" : "threadInsert.status.created", { size: spec.name === CUSTOM_THREAD_INSERT ? `Ø${formatLengthWithUnit(spec.d3, insertWs)}` : spec.name, diameter: formatLengthWithUnit(spec.d3, insertWs), depth: formatLengthWithUnit(spec.L, insertWs) }), built),
       );
     } catch (error) {
       if (threadInsertRunRef.current !== run) return;
@@ -16967,7 +16972,7 @@ export function LayerlingEditor({
     }
     if (!result.group) {
       setHolePatternTool((current) => (current ? { ...current, busy: false } : current));
-      setNotice(result.failureNotice);
+      setNotice(localizedError(result.failureNotice));
       return;
     }
     const editableGroup = canonicalizeShape({ ...result.group, name: nameForNewGroup([source], result.group.name), groupOperation: result.group.groupOperation === "bundle" ? "bundle" : "group" });
@@ -17416,7 +17421,7 @@ export function LayerlingEditor({
     }
     if (!result.group) {
       setFaceTool((current) => (current ? { ...current, busy: false } : current));
-      setNotice(result.failureNotice);
+      setNotice(localizedError(result.failureNotice));
       return;
     }
     const editableGroup = canonicalizeShape({ ...result.group, name: nameForNewGroup([source], result.group.name), groupOperation: "group" });
@@ -18993,7 +18998,7 @@ export function LayerlingEditor({
       return;
     }
     if (!result.group && !result.empty) {
-      setNotice(result.failureNotice);
+      setNotice(localizedError(result.failureNotice));
       return;
     }
 
@@ -19056,7 +19061,7 @@ export function LayerlingEditor({
       return;
     }
     if (!result.group) {
-      setNotice(result.failureNotice);
+      setNotice(localizedError(result.failureNotice));
       return;
     }
     const operandIds = new Set(groupable.map((shape) => shape.id));
@@ -20162,7 +20167,7 @@ export function LayerlingEditor({
       return null;
     }
     if (!result.group) {
-      setNotice(result.failureNotice);
+      setNotice(localizedError(result.failureNotice));
       return null;
     }
     const straight = groupTakenAsZero(target, canonicalizeShape(result.group));
@@ -20201,7 +20206,7 @@ export function LayerlingEditor({
       return null;
     }
     if (!result.group) {
-      setNotice(result.failureNotice);
+      setNotice(localizedError(result.failureNotice));
       return null;
     }
     const aligned = groupAlignedToFrame(target, canonicalizeShape(result.group), plan.frame, plan.pivot);
@@ -26755,11 +26760,13 @@ export function LayerlingEditor({
         if (!part || !host) throw new Error("Object not found: pass partId and hostId of two solids");
         const clearance = Math.min(10, Math.max(0, mcpNumber(params.clearance, 0)));
         const keepBoth = params.keepBoth === true;
-        const { group, piece, closedHoles } = await cutOutShape(part, host, clearance, keepBoth);
+        const { group, piece, ...news } = await cutOutShape(part, host, clearance, keepBoth);
+        const { closedHoles } = news;
+        const warning = cutResultWarning({ group, ...news });
         const remaining = shapesRef.current.filter((shape) => shape.id !== host.id && !(piece && shape.id === part.id));
-        commitShapes([...remaining, ...(group ? [filedAs(group, host.listFolder)] : []), ...(piece ? [filedAs(piece, host.listFolder)] : [])], group ? group.id : piece ? piece.id : part.id, withClosedHolesNote(t("status.cutOutMcp", { part: displayShapeName(part), host: displayShapeName(host) }), closedHoles));
-        if (piece) return { ...(group ? { object: committedSummary(group) } : { consumed: true }), piece: committedSummary(piece), cutterRemoved: true, clearance, ...(closedHoles ? { closedHoles } : {}) };
-        return group ? { object: committedSummary(group), part: committedSummary(part), clearance, ...(closedHoles ? { closedHoles } : {}) } : { consumed: true, part: committedSummary(part), clearance };
+        commitShapes([...remaining, ...(group ? [filedAs(group, host.listFolder)] : []), ...(piece ? [filedAs(piece, host.listFolder)] : [])], group ? group.id : piece ? piece.id : part.id, cutResultNotice(t("status.cutOutMcp", { part: displayShapeName(part), host: displayShapeName(host) }), { group: group ?? piece, ...news }));
+        if (piece) return { ...(group ? { object: committedSummary(group) } : { consumed: true }), piece: committedSummary(piece), cutterRemoved: true, clearance, ...(warning ? { warning } : {}), ...(closedHoles ? { closedHoles } : {}) };
+        return group ? { object: committedSummary(group), part: committedSummary(part), clearance, ...(warning ? { warning } : {}), ...(closedHoles ? { closedHoles } : {}) } : { consumed: true, part: committedSummary(part), clearance };
       }
 
       if (command.action === "punch") {
@@ -26770,11 +26777,13 @@ export function LayerlingEditor({
         const given = typeof params.direction === "string" ? params.direction.toLowerCase() : "";
         const axis: SectionPlaneAxis = given === "x" ? "x" : given === "y" ? "z" : given === "z" ? "y" : punchAxisBetween(meshForShape(punch), meshForShape(target));
         const clearance = Math.min(MAX_PUNCH_CLEARANCE, Math.max(0, mcpNumber(params.clearance, 0)));
-        const { group, closedHoles } = await punchShape(punch, target, axis, clearance);
+        const { group, ...news } = await punchShape(punch, target, axis, clearance);
+        const { closedHoles } = news;
+        const warning = cutResultWarning({ group, ...news });
         const remaining = shapesRef.current.filter((shape) => shape.id !== target.id);
-        commitShapes(group ? [...remaining, group] : remaining, group ? group.id : punch.id, withClosedHolesNote(t("status.punchMcp", { punch: displayShapeName(punch), target: displayShapeName(target) }), closedHoles));
+        commitShapes(group ? [...remaining, group] : remaining, group ? group.id : punch.id, cutResultNotice(t("status.punchMcp", { punch: displayShapeName(punch), target: displayShapeName(target) }), { group, ...news }));
         const direction = axis === "x" ? "x" : axis === "z" ? "y" : "z";
-        return group ? { object: committedSummary(group), punch: committedSummary(punch), direction, clearance, ...(closedHoles ? { closedHoles } : {}) } : { consumed: true, punch: committedSummary(punch), direction, clearance };
+        return group ? { object: committedSummary(group), punch: committedSummary(punch), direction, clearance, ...(warning ? { warning } : {}), ...(closedHoles ? { closedHoles } : {}) } : { consumed: true, punch: committedSummary(punch), direction, clearance };
       }
 
       if (command.action === "array_objects") {

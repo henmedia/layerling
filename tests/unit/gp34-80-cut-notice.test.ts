@@ -1,0 +1,67 @@
+// @vitest-environment node
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { beforeAll, describe, expect, it, vi } from "vitest";
+import type { ManifoldToplevel } from "manifold-3d";
+import { cutResultNotice, cutResultWarning } from "@/lib/cutResultNotice";
+import { buildGroupedShapeFromSelection } from "@/lib/editorBooleans";
+import { meshForShape } from "@/lib/editorMeshCore";
+import { t } from "@/lib/i18n";
+import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { canonicalizeShape, withHoleMode } from "@/lib/workplaneShapes";
+import type { WorkplaneShape } from "@/types/layerling";
+
+const kernel = vi.hoisted(() => ({ runtime: null as unknown as ManifoldToplevel }));
+vi.mock("@/lib/editorMeshCore", async (original) => ({
+  ...(await original<typeof import("@/lib/editorMeshCore")>()),
+  getManifoldRuntime: async () => kernel.runtime,
+}));
+beforeAll(async () => {
+  const { default: loadManifold } = await import("manifold-3d");
+  kernel.runtime = await loadManifold();
+  kernel.runtime.setup();
+});
+
+const LIMIT = 200_000;
+const boxAsset = toolbarShapeAssets.find((entry) => entry.kind === "box")!;
+const box = (size: number, more: Partial<WorkplaneShape> = {}) =>
+  canonicalizeShape({ ...makeShapeFromAsset(boxAsset, { x: 0, z: 0, elevation: 0 }, { width: size, depth: size, height: size }), id: `box${size}`, ...more });
+
+/** A box as an imported mesh, without the triangles `drop` names. */
+function openBox(size: number, drop: number[]) {
+  const mesh = meshForShape(box(size));
+  const positions = mesh.faces.filter((_, index) => !drop.includes(index)).flatMap((face) => face.flatMap((index) => mesh.vertices[index]));
+  return canonicalizeShape({
+    ...box(size), id: "import", kind: "mesh",
+    importedMesh: { positions, baseWidth: size, baseDepth: size, baseHeight: size, triangleCount: positions.length / 9, sourceFormat: "stl" },
+  } as WorkplaneShape);
+}
+
+describe("gp34-80: what the cutting tools say", () => {
+  it("gp34-80 a body the cut takes away whole is told to be gone, not to be cut", async () => {
+    const result = await buildGroupedShapeFromSelection([box(10, { elevation: 5 }), withHoleMode(box(30), true)], LIMIT);
+    expect(result.group).toBeNull();
+    expect(result.consumed).toBe(true);
+    expect(cutResultNotice("Cut A out of B", result)).toBe(t("status.groupedHoleConsumed"));
+    expect(cutResultWarning(result)).toBeUndefined();
+  });
+
+  it("gp34-80 a cut that leaves the body open says so", async () => {
+    const result = await buildGroupedShapeFromSelection([openBox(40, [0, 1, 4, 5]), withHoleMode(box(6, { height: 60, elevation: -10 }), true)], LIMIT);
+    expect(result.group).not.toBeNull();
+    expect(result.openGapEdges).toBeGreaterThan(0);
+    expect(cutResultNotice("Punched A through B", result)).toBe(t("status.cutLeftOpen", { count: result.openGapEdges }));
+    expect(cutResultWarning(result)).toBe(t("status.cutLeftOpen", { count: result.openGapEdges }));
+  });
+
+  it("gp34-80 a clean cut says what the tool did", async () => {
+    const result = await buildGroupedShapeFromSelection([box(40), withHoleMode(box(6, { height: 60, elevation: -10 }), true)], LIMIT);
+    expect(cutResultNotice("Cut A out of B", result)).toBe("Cut A out of B");
+    expect(cutResultWarning(result)).toBeUndefined();
+  });
+
+  it("gp34-80 no tool shows the kernel's reason for a failure without wording it", () => {
+    const source = readFileSync(path.join(process.cwd(), "apps/web/src/components/LayerlingEditor.tsx"), "utf8");
+    expect(source.match(/setNotice\(\w+\.failureNotice/g)).toBeNull();
+  });
+});
