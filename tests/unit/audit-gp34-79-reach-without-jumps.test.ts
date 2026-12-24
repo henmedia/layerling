@@ -56,6 +56,17 @@ const boxEnds = (shape: WorkplaneShape) => {
   return [...min.toArray(), ...max.toArray()];
 };
 
+/** One height for the lift arrow, its snap and the corner ruler, whichever way that one stands. */
+function heightProblemsOf(name: string, shape: WorkplaneShape) {
+  const lift = liftGeometryForFrame(selectionFrameForShapes([shape], [shape.id], plate)!, plate);
+  const snap = measuredHeightBox(shape);
+  return [0, 45].flatMap((turn) => {
+    const [x, z] = [X, Z].map((axis) => axis.clone().applyAxisAngle(Y, (turn * Math.PI) / 180));
+    const { min, max } = measuredShapeExtent(shape, x, Y, z, O);
+    return [lift.low - min.y, snap.minY - min.y, lift.high - max.y, snap.maxY - max.y].some((off) => Math.abs(off) > 1e-3) ? [`${name}, ruler at ${turn}: ${min.y} to ${max.y}, lift ${lift.low} to ${lift.high}`] : [];
+  });
+}
+
 /** What must hold for every body: no jump at the first tenth of a degree, one height everywhere. */
 function problemsOf(name: string, shape: WorkplaneShape) {
   const problems: string[] = [];
@@ -90,6 +101,8 @@ const special: Record<string, Partial<WorkplaneShape>> = {
   "quarter cylinder": { kind: "cylinder", cylinderAngle: 90 },
   "partial ring": { kind: "torus", torusRingAngle: 120 } as Partial<WorkplaneShape>,
   "tapered cone": { kind: "cylinder", taperTopWidth: 30, taperTopDepth: 30 },
+  ...Object.fromEntries((["cone", "roof", "paraboloid", "curvedCone", "cylinder"] as const).map((kind) => [`${kind} tapered wider at the top`, { kind, taperTopWidth: 30, taperTopDepth: 30 }])),
+  "cylinder tapered narrower at both ends": { kind: "cylinder", taperTopWidth: 10, taperTopDepth: 10, taperBottomWidth: 10, taperBottomDepth: 10 },
   ...Object.fromEntries((["cylinder", "cone", "tube", "ring", "torus", "sphere", "halfSphere", "polygon", "pyramid"] as const).flatMap((kind) => [3, 5, 7, 8].map((sides) => [`${kind} of ${sides} sides`, { kind, sides }]))),
 };
 
@@ -114,6 +127,18 @@ describe("figures of a body turned a little and more", () => {
 
   it.each(Object.entries(special))("join them for a %s", (name, more) => {
     expect(problemsOf(name, body(more))).toEqual([]);
+  });
+
+  it("say one height for a body lying on its side and turned on the plate", () => {
+    const lying = [{ rotationX: 90, rotation: 0, rotationZ: 0 }, { rotationX: 90, rotation: 0, rotationZ: -45 }, { rotationX: 0, rotation: 0, rotationZ: 90 }];
+    const library = [...toolbarShapeAssets, ...libraryShapeAssets].map((asset) => [asset.id, canonicalizeShape({ ...makeShapeFromAsset(asset, libraryAssetCustomization(asset)), id: asset.id, x: 40, z: 12, elevation: 5 } as WorkplaneShape)] as const);
+    const own = Object.entries(special).map(([name, more]) => [name, body(more)] as const);
+    expect([...library, ...own].flatMap(([name, shape]) => lying.flatMap((turn) => heightProblemsOf(`${name} ${Object.values(turn)}`, { ...shape, ...turn })))).toEqual([]);
+  }, 60_000);
+
+  it("are those of the body itself for a cylinder tapered to 30 mm at the top", () => {
+    const { min, max } = measuredShapeExtent(body({ kind: "cylinder", taperTopWidth: 30, taperTopDepth: 30, rotation: 45 }), X, Y, Z, O);
+    expect(max.x - min.x).toBeCloseTo(30, 1);
   });
 
   it("are the box's, as before, for a building part, a gear, a crescent and a flared, drilled or relieved body", () => {

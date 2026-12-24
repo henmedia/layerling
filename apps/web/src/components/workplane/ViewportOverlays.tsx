@@ -3280,7 +3280,8 @@ export function measuredShapeExtent(shape: WorkplaneShape, xAxis: THREE.Vector3,
       max.max(reach);
       ownSides.expandByPoint(reach.set(dx, dy, dz).applyQuaternion(back));
     }
-    const [halfWidth, halfHeight, halfDepth] = [shapeWidth(shape) / 2, shape.height / 2, shapeDepth(shape) / 2];
+    // The box with a taper's wider end, as projectShapeExtent takes it.
+    const { x: halfWidth, y: halfHeight, z: halfDepth } = shapeLocalExtents(shape);
     const ends = (low: number, high: number, half: number, slack: number) => Math.abs(low + half) <= slack && Math.abs(high - half) <= slack;
     if (fillsBox && !(ends(ownSides.min.x, ownSides.max.x, halfWidth, FILLS_SIDES_MM)
       && ends(ownSides.min.y, ownSides.max.y, halfHeight, FILLS_HEIGHT_MM)
@@ -3288,6 +3289,15 @@ export function measuredShapeExtent(shape: WorkplaneShape, xAxis: THREE.Vector3,
       const box = projectShapeExtent(shape, xAxis, yAxis, zAxis, center);
       min.copy(box.min);
       max.copy(box.max);
+    } else if (fillsBox) {
+      // Along a side of its own the body is as long as its size says, whichever way the other two axes run: the lift arrow
+      // asks for one axis, the corner ruler for three, and a knurl's facets end up to a tenth short of its size.
+      const sides = projectShapeExtent(shape, xAxis, yAxis, zAxis, center);
+      ([["x", xAxis], ["y", yAxis], ["z", zAxis]] as const).forEach(([name, axis]) => {
+        if (!standsAlongAxes(shape, [axis])) return;
+        min[name] = sides.min[name];
+        max[name] = sides.max[name];
+      });
     }
     if (![...min.toArray(), ...max.toArray()].every(Number.isFinite)) return projectShapeExtent(shape, xAxis, yAxis, zAxis, origin);
     known = { shape, key, min, max };
