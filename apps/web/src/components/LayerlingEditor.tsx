@@ -437,7 +437,7 @@ import { colorSplitRefusalText, colorSplitSource, fitColorPieces } from "@/lib/c
 import { COLOR_SPLIT_DEPTH_MAX } from "@/lib/colorSplit";
 import { DEFAULT_SHELL_OPEN_WALL, SHELL_OPEN_WALL_MAX_CELLS, normalizeShellOpenWall, type ShellOpenWall } from "@/lib/shellOpenWall";
 import { HOLLOW_GRID_PLAIN_ONLY, notOnGrid } from "@/lib/hollowGridLimits";
-import { hollowedAsMesh, kernelGaveUpHollowing, meshHollowRoute, offersMeshHollow, type MeshHollowHow } from "@/lib/meshHollow";
+import { exactBehindMesh, hollowedAsMesh, kernelGaveUpHollowing, meshHollowRoute, offersMeshHollow, type MeshHollowHow } from "@/lib/meshHollow";
 import { MESH_OFFSET_MAX_TRIANGLES, offersMeshFallback, offersMeshOffset } from "@/lib/meshOffset";
 import { adapterForShapesOffThread, buildGroupedShapeOffThread, exportSolidVolumeOffThread, callOffFaceRead, faceReadInWorker, createFaceReadKeeper, faceReadPositionsOffThread, simplifyTrianglePositionsOffThread, splitShapesByPlaneOffThread, previewSplitConnectorsOffThread, previewStretchOffThread, articulateShapesOffThread, lidForShapesOffThread, lidPreviewOffThread, meshExportFileOffThread, lidTopOffThread, lidRoomsOffThread, checkClearanceOffThread, checkPrintOffThread, moldForShapesOffThread, analyseMoldOffThread, forgetMoldMasterOffThread, checkLayersOffThread, subscribeGeometryBusy, warmGeometryWorker } from "@/lib/geometryWorker";
 import { buildSketchLoftFromSelection, canSketchLoft } from "@/lib/sketchLoft";
@@ -12362,6 +12362,8 @@ export function LayerlingEditor({
   /** The body hollowed on its mesh (lib/meshHollow.ts): level by level where asked, else on a grid. */
   const hollowedOnMesh = useCallback(async (shape: WorkplaneShape, thickness: number, openings: ShellOpenings, edges: ShellEdges, watched: WorkplaneShape | null, extras: Parameters<typeof notOnGrid>[1], standing: string, how: MeshHollowHow = {}): Promise<WorkplaneShape> => {
     const floor = normalizeShellFloor(extras.floor, thickness, openings);
+    // Walls outward are another body altogether: whether walls inward would fit says nothing about them.
+    if (extras.outward) throw new Error(`${HOLLOW_GRID_PLAIN_ONLY}: ${notOnGrid(edges, extras).join(", ")}`);
     const made = await meshHollowPositionsOffThread(shape, thickness, shellOpenSides(openings), { ...how, edges, floor });
     // Only where plain walls can be made at all: else leaving the rest out would be no help.
     const asked = "positions" in made && made.onGrid ? notOnGrid(edges, { ...extras, floor }) : [];
@@ -12426,8 +12428,9 @@ export function LayerlingEditor({
       return shapeWithEdgeTreatmentRecord(hollowMeshLaidIn(shape, meshed), shape, feature, true, Date.now());
     };
     // Tried once with the kernel, which takes seconds to give up; after that each wall and opening goes this way at once.
-    // A mesh too dense for the kernel (a curved adapter) goes this way straight off.
-    if (byLevels && shape.importedMesh && (kernelCannotHollowRef.current.has(shape.importedMesh) || meshForShape(shape).faces.length > CAD_MODIFIER_PREPARE_TRIANGLE_LIMIT)) {
+    // A mesh too dense for the kernel (a curved adapter) goes this way straight off, but not a body the kernel has exactly.
+    const exactBody = exactBehindMesh(shape);
+    if (byLevels && shape.importedMesh && (kernelCannotHollowRef.current.has(shape.importedMesh) || (!exactBody && meshForShape(shape).faces.length > CAD_MODIFIER_PREPARE_TRIANGLE_LIMIT))) {
       const hollow = await hollowByLevels();
       if (hollow) return hollow;
     }
@@ -12463,7 +12466,8 @@ export function LayerlingEditor({
     }, [], cadModifierShellTimeoutMs(prepareTimeoutMs));
     const previewResponse = await asked.catch(async (error: unknown) => {
       // "Too thick" too: on such a mesh the kernel often manages a hair-thin wall and nothing more.
-      const cannot = error instanceof Error && [CANNOT_HOLLOW_MESSAGE, TOO_THICK_MESSAGE, "Timed out waiting for the CAD worker"].some((message) => error.message.includes(message));
+      // For a body the kernel has exactly it is a real answer: a thinner wall comes out exact.
+      const cannot = error instanceof Error && [CANNOT_HOLLOW_MESSAGE, ...(exactBody ? [] : [TOO_THICK_MESSAGE]), "Timed out waiting for the CAD worker"].some((message) => error.message.includes(message));
       if (!cannot || !byLevels || !shape.importedMesh) throw error;
       const hollow = await hollowByLevels();
       if (!hollow) throw error;
@@ -12524,10 +12528,10 @@ export function LayerlingEditor({
     try {
       return await shellShapeExact(...args);
     } catch (error) {
-      if (!kernelGaveUpHollowing(error, Boolean(shape.importedMesh && !shape.cadBrep))) throw error;
+      if (!kernelGaveUpHollowing(error, Boolean(shape.importedMesh && !shape.cadBrep) && !exactBehindMesh(shape))) throw error;
       // Neither way: what the kernel said says the most.
       const hollow = await hollowedOnMesh(shape, thickness, openings, edges, watched, extras, standing).catch((reason: unknown) => {
-        if (reason instanceof Error && reason.message.startsWith(HOLLOW_GRID_PLAIN_ONLY)) throw reason;
+        if (reason instanceof Error && (reason.message.startsWith(HOLLOW_GRID_PLAIN_ONLY) || reason.message.includes("changed while it was being hollowed"))) throw reason;
         return null;
       });
       if (!hollow) throw error;
@@ -14777,10 +14781,11 @@ export function LayerlingEditor({
       if (refusal) throw new Error(refusal);
       // The turn baked in: notes pinned to the body stay where they were on it (Antigravity round 28).
       if (!historyViewStateRef.current) notesRef.current = notesOnNewFrame(notesRef.current, target, modifiedShape);
+      const done = t(shellOpenSides(tool.openings).length === 0 ? "status.shelledClosed" : "status.shelled", { size: statusLength(tool.thickness, workspaceSettingsRef.current) });
       commitShapes(
         next.shapes,
         selectedIdsRef.current,
-        partsRemadeNote(t(shellOpenSides(tool.openings).length === 0 ? "status.shelledClosed" : "status.shelled", { size: statusLength(tool.thickness, workspaceSettingsRef.current) }), next),
+        partsRemadeNote(!tool.openWall && hollowedAsMesh(modifiedShape) ? `${done}. ${t("status.shelledAsMesh")}` : done, next),
       );
       return true;
     } catch (error) {
