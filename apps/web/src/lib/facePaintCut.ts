@@ -974,7 +974,8 @@ export type FacetRises = { rise: Float32Array; axis: (THREE.Vector3 | null)[] };
  * facet, by how far the facet beside it is turned (up to 40°, beyond that it is an edge) and how wide the narrower of the
  * two is. One much wider than those beside it is a flat side next to a fillet: 0, as for any flat side. Faces in one plane are one facet: a
  * facet divided along paint is as wide as before. Round both ways, as on a ball, the two rises add up; round one
- * way only, as on a cylinder or a cone, `axis` is the direction it does not bend in.
+ * way only, as on a cylinder or a cone, `axis` is the direction it does not bend in, midway between the facet's sides: on a
+ * wide facet of a cone the two run well apart.
  */
 export function facetRises(mesh: MeshData): FacetRises {
   const count = mesh.faces.length;
@@ -1051,14 +1052,21 @@ export function facetRises(mesh: MeshData): FacetRises {
   }
   // The largest rise of each facet, and the largest across it.
   found.sort((left, right) => right.rise - left.rise);
+  const first = new Map<number, THREE.Vector3>();
   const second = new Set<number>();
   for (const { own, rise: height, along: edge } of found) {
-    const known = axis[own];
-    if (!known) axis[own] = edge;
-    else if (second.has(own) || Math.abs(known.dot(edge)) > 0.7) continue;
+    const known = first.get(own);
+    if (!known) {
+      first.set(own, edge);
+      axis[own] = edge.clone();
+    } else if (Math.abs(known.dot(edge)) > 0.7) {
+      axis[own]!.addScaledVector(edge, Math.sign(known.dot(edge)));
+      continue;
+    } else if (second.has(own)) continue;
     else second.add(own);
     rise[own] += height;
   }
+  first.forEach((_, own) => axis[own]!.normalize());
   for (const own of second) axis[own] = null;
   for (let face = 0; face < count; face += 1) {
     rise[face] = rise[facetOf(face)];

@@ -414,4 +414,23 @@ describe("paint per face on a mesh built coarser", () => {
     expect(preview.importedMesh).toBe(target.importedMesh);
     expect(look(withPaintFinished(body, preview)).colours[RED].area).toBeCloseTo(1200, 1);
   });
+
+  it("keeps the paint of a coarse, flat cone whose new facets lie between the old ones", () => {
+    const flatCone = (sides: number, shift: number) => {
+      const at = (index: number, radius: number, y: number): Point => [radius * Math.cos(((index + shift) * 2 * Math.PI) / sides), y, -radius * Math.sin(((index + shift) * 2 * Math.PI) / sides)];
+      const triangles = Array.from({ length: sides }, (_, i): Point[][] => [
+        [at(i, 7.5, 0), at(i + 1, 7.5, 0), at(i + 1, 2.5, 5)], [at(i, 7.5, 0), at(i + 1, 2.5, 5), at(i, 2.5, 5)],
+        [[0, 0, 0], at(i + 1, 7.5, 0), at(i, 7.5, 0)], [[0, 5, 0], at(i, 2.5, 5), at(i + 1, 2.5, 5)],
+      ]).flat();
+      return meshBody(triangles, triangles.map((_, index) => (index % 4 < 2 ? RED : null)), [15, 5, 15]);
+    };
+    for (const [sides, other] of [[12, 24], [12, 36]]) {
+      for (const shift of [0, 0.25, 0.5, 0.75]) {
+        const target = flatCone(other, shift);
+        const { colours } = look(withRebasedPaint(flatCone(sides, 0), { ...target, paint: undefined, cadBrep: "exact" } as WorkplaneShape));
+        // A line of up to 0.1 mm at the rim lies beyond the old one.
+        expect(colours[RED].area / look(target).colours[RED].area).toBeGreaterThan(0.975);
+      }
+    }
+  });
 });

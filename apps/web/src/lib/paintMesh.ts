@@ -1829,7 +1829,8 @@ const PAINT_TRANSFER_REACH = 0.02;
 /** ... and on a round wall, whose facets the kernel laid anew, at most this much further (mm): see facetRises. */
 const PAINT_ROUND_REACH = 0.25;
 /** How far (sine) a facet of a round wall may lean along the direction the wall does not bend in: a cone's slanted
- * facets lean by up to 2 degrees, the first strip of a fillet by 3 or more. */
+ * facets lean by up to 2 degrees, the first strip of most fillets by 3 or more. On fillets of 15 mm and more it can lean
+ * less, and is then taken for the wall. */
 const WALL_LEAN = 0.045;
 
 /**
