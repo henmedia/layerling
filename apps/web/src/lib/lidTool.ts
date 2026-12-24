@@ -18,7 +18,7 @@ import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
 import { magnetPocketWidest, normalizeMagnetPocketShape, type MagnetPocketShape } from "@/lib/magnetPocket";
 import { printerPlayStart } from "@/lib/printerPlay";
 import { DEFAULT_SHELL_STACK_HEIGHT, SHELL_STACK_FOOT_CHAMFER, SHELL_STACK_MIN_HEIGHT } from "@/lib/shellStackLimits";
-import { makeShapeFromAsset, sceneShape } from "@/lib/shapeCatalog";
+import { keepDefaultName, makeShapeFromAsset, sceneShape } from "@/lib/shapeCatalog";
 import { roundSideCount } from "@/lib/roundSideCount";
 import { tubeProfilesOf } from "@/lib/tubeProfile";
 import { screwBossSize } from "@/lib/screwBoss";
@@ -7864,7 +7864,9 @@ export async function groupedWithMagnets(targets: readonly WorkplaneShape[], mag
   if (targets.some((shape) => shape.hole)) {
     const inner = await build(body);
     if (!inner.group) return inner;
-    body = [canonicalizeShape({ ...inner.group, groupOperation: "group", name: targets.find((shape) => !shape.hole)?.name ?? inner.group.name })];
+    const solid = targets.find((shape) => !shape.hole);
+    const grouped = canonicalizeShape({ ...inner.group, groupOperation: "group", name: solid?.name ?? inner.group.name });
+    body = [solid ? keepDefaultName(solid, grouped) : grouped];
   }
   return build([...body, ...magnets.posts, ...magnets.pockets]);
 }

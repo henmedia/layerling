@@ -311,7 +311,7 @@ import { maxOf } from "@/lib/meshSurfaceFit";
 import { normalizeVesaCorner, normalizeVesaHole, normalizeVesaSpacing, requestedVesaSpacing, vesaMinSize, DEFAULT_VESA_HOLE } from "@/lib/vesaPlate";
 import { normalizeSkadisBoardPattern, skadisBoardPatternSetting } from "@/lib/skadisBoardPattern";
 import { normalizeSkadisBoard, normalizeSkadisHookStyle, normalizeSkadisPart, skadisArmReach, skadisHookMarksSetting, skadisDepthForPlate, skadisEdgeJoinerDepth, skadisEdgeJoinerPlate, skadisJoinerPlate, skadisPlateThickness, skadisRailSlotSetting } from "@/lib/skadisGeometry";
-import { vesaPlate100Asset, clipboardShape, displayShapeName, hasOwnShapeName, iconTagAsset, qrCodeAsset, toolInsertAsset, makeShapeFromAsset, nameTagAsset, libraryAssetCustomization, libraryAssetTurnX, roofAsset, sbcBoardAsset, fanAsset, foldingHandleAsset, energyChainAsset, wormGearSetAsset, shapeAssetLabel, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { vesaPlate100Asset, clipboardShape, displayShapeName, hasOwnShapeName, keepDefaultName, keepDefaultNames, typedNamePatch, iconTagAsset, qrCodeAsset, toolInsertAsset, makeShapeFromAsset, nameTagAsset, libraryAssetCustomization, libraryAssetTurnX, roofAsset, sbcBoardAsset, fanAsset, foldingHandleAsset, energyChainAsset, wormGearSetAsset, shapeAssetLabel, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { DEFAULT_GEAR_BACKLASH, wormGearPairPlacement } from "@/lib/gearGeometry";
 import { storeRecentShape } from "@/lib/shapeLibrarySections";
 import { PORT_PRESET_ORDER, PORT_PRESETS, portPresetSize, type PortPreset } from "@/lib/portGeometry";
@@ -1799,7 +1799,9 @@ function shapeWithInspectorPatch(shape: WorkplaneShape, cleanedPatch: Partial<Wo
   const neugebaut = patchTouchesBodyParameters(patch) ? rebuiltParametricShape(base, patch) : null;
   const patched = neugebaut ?? { ...base, ...textShrinkPatch(base, curvedTextPatch(base, heightPatchKeepingBase(base, patch))) };
   const canonicalBase = canonicalizeShape("hole" in patch ? withHoleMode(patched, Boolean(patch.hole), colorForParts(patched, patch.color)) : patched);
-  return bakeTransform ? canonicalizeShape(bakeShapeTransformIntoMesh(canonicalBase)) : canonicalBase;
+  const result = bakeTransform ? canonicalizeShape(bakeShapeTransformIntoMesh(canonicalBase)) : canonicalBase;
+  const named = keepDefaultName(shape, result);
+  return named === result ? result : canonicalizeShape(named);
 }
 
 function bakeShapeTransformIntoMesh(shape: WorkplaneShape): WorkplaneShape {
@@ -3614,7 +3616,7 @@ function readMcpEditorIdentity() {
 }
 
 /** What a locked shape still lets through updateShape: none of it changes the body. */
-const LOCKED_SHAPE_PATCH_KEYS = new Set(["locked", "shapeLocked", "hidden", "name", "pinnedSizes", "listFolder"]);
+const LOCKED_SHAPE_PATCH_KEYS = new Set(["locked", "shapeLocked", "hidden", "name", "nameTyped", "pinnedSizes", "listFolder"]);
 
 /** What update_object still takes for a part of locked shape, or a group holding one (#1277): where it is, how it turns, the locks, its look (finish, as SHAPE_LOCK_PATCH_KEYS and the tool description allow; round 32). */
 /** Round bodies whose side count follows their size when none is set (editorMcpSummary reports sidesFollowSize for them). */
@@ -7004,7 +7006,7 @@ export function LayerlingEditor({
     // A list of its own, as before, so the editor draws again even when the same list is committed twice.
     // A body that takes the place of others stays in their folder of the object list (lib/listFolders).
     // Opening and closing a group move parts that already carry their folder.
-    const canonicalNext = canonicalShapeList(openGroupTransitionRef.current ? next.slice() : keepListFolders(shapesRef.current, next.slice()));
+    const canonicalNext = canonicalShapeList(openGroupTransitionRef.current ? next.slice() : keepDefaultNames(shapesRef.current, keepListFolders(shapesRef.current, next.slice())));
     // Lock shape (#1277): whatever tool got this far, a part of locked shape keeps its size, name and parts.
     if (!openGroupTransitionRef.current) {
       const held = shapeLockBroken(shapesRef.current, canonicalNext);
@@ -14899,7 +14901,7 @@ export function LayerlingEditor({
     if (historyViewStateRef.current) return false;
     const current = shapesRef.current;
     if (!current.some((shape) => shape.id === staleId && projectShapesFingerprint([shape]) === fingerprint)) return false;
-    let next = current.map((shape) => shape.id === staleId ? canonicalizeShape(rebuilt) : shape);
+    let next = current.map((shape) => shape.id === staleId ? canonicalizeShape(keepDefaultName(shape, rebuilt)) : shape);
     // The body's lids made again for its new size (withLidsRemade): what that changed between `before` and `after` is
     // laid over the design as it is now, so nothing else that changed meanwhile is lost.
     if (lids) {
@@ -15911,7 +15913,8 @@ export function LayerlingEditor({
   }, [commitShapes, settleVases]);
 
   const renameShapeById = useCallback((id: string, name: string) => {
-    updateShape(id, { name });
+    const shape = shapesRef.current.find((candidate) => candidate.id === id);
+    updateShape(id, shape ? typedNamePatch(shape, name) : { name });
   }, [updateShape]);
 
   // The folders of the object list (Discussion #2311), each action one step to undo. See lib/listFolders.
@@ -17015,10 +17018,10 @@ export function LayerlingEditor({
     if (!cut) return { ...inner, group: null, failureNotice: t("status.intersectionEmpty") };
     const below = await buildGroupedShapeOffThread([source, withHoleMode(cut, true)], limit, geometryAbortRef.current?.signal);
     if (!below.group) return below;
-    const lower = canonicalizeShape({ ...below.group, name: source.name, color: source.color, groupOperation: "group" });
+    const lower = keepDefaultName(source, canonicalizeShape({ ...below.group, name: source.name, color: source.color, groupOperation: "group" }));
     const bundle = groupedShape([lower, upper]);
     if (!bundle) return { ...inner, group: null, failureNotice: t("status.intersectionEmpty") };
-    return { ...inner, group: canonicalizeShape({ ...bundle, name: source.name, groupOperation: "bundle" }) };
+    return { ...inner, group: keepDefaultName(source, canonicalizeShape({ ...bundle, name: source.name, groupOperation: "bundle" })) };
   }, []);
 
   const applyHolePattern = useCallback(async () => {
@@ -17737,7 +17740,7 @@ export function LayerlingEditor({
       // Bundled with the part: they move together and reach the slicer side by side, the bridges joining them there.
       const group = groupedShape([source, rib]);
       if (group) {
-        const bundle = canonicalizeShape({ ...group, name: source.name, groupOperation: "bundle" });
+        const bundle = keepDefaultName(source, canonicalizeShape({ ...group, name: source.name, groupOperation: "bundle" }));
         commitShapes([...shapesRef.current.filter((shape) => shape.id !== source.id), bundle], bundle.id, message);
         return;
       }
@@ -17881,7 +17884,7 @@ export function LayerlingEditor({
     }
     const outer = await buildGroupedShapeOffThread([plate, ...bridges], limit, geometryAbortRef.current?.signal);
     if (!outer.group) return { ok: false as const, reason: "failed" as const };
-    const made = canonicalizeShape({ ...outer.group, name: sources.length === 1 ? sources[0].name : plate.name, groupOperation: "group" });
+    const made = keepDefaultName(sources.length === 1 ? sources[0] : plate, canonicalizeShape({ ...outer.group, name: sources.length === 1 ? sources[0].name : plate.name, groupOperation: "group" }));
     // Run again on a group it made before: the group keeps what was set on it - its colour, the multicolour switch, how it
     // resizes, its pinned sizes, field calculations, pivot and links (Antigravity round 30). Its paint lay on the
     // triangles of the old mesh and is not carried over.
@@ -23051,7 +23054,11 @@ export function LayerlingEditor({
         mcpCheckRange((["x", "z", "elevation"] as const).map((key) => [key, patch[key]] as const), MCP_MAX_POSITION, true);
         if (typeof params.color === "string" && !params.color.trim()) throw new Error("color must not be empty");
         if (typeof params.color === "string") patch.color = params.color;
-        if (typeof params.name === "string") patch.name = params.name;
+        if (typeof params.name === "string") {
+          patch.name = params.name;
+          // Another name than the one somebody typed is not typed by them.
+          if (target.nameTyped && params.name !== target.name) patch.nameTyped = undefined;
+        }
         if (typeof params.hole === "boolean") patch.hole = params.hole;
         if (params.makeEllipse === true) {
           // A cylinder is round; as an ellipse it is the same body with a free length and width.
@@ -24638,7 +24645,7 @@ export function LayerlingEditor({
         writeSupportRibSettings(settings);
         const message = t("status.supportRibCreated", { count: built.plan.bridges.length });
         const group = settings.bundle ? groupedShape([target, rib]) : null;
-        const bundle = group ? canonicalizeShape({ ...group, name: target.name, groupOperation: "bundle" }) : null;
+        const bundle = group ? keepDefaultName(target, canonicalizeShape({ ...group, name: target.name, groupOperation: "bundle" })) : null;
         if (bundle) commitShapes([...currentShapes().filter((shape) => shape.id !== target.id), bundle], bundle.id, message);
         else commitShapes([...currentShapes(), rib], rib.id, message);
         const round = (value: number) => Number(value.toFixed(4));

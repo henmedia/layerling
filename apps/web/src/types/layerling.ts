@@ -1711,6 +1711,13 @@ export type GroupResizeMode = "stretch" | "keepParts";
 export type WorkplaneShape = {
   id: string;
   name: string;
+  /**
+   * What the body was while it got its name from the editor ("Box"), kept when a tool makes something else of it - a mesh
+   * by hollowing, say - so the name goes on being shown in the language (shapeCatalog.ts, keepDefaultName).
+   */
+  defaultNameOf?: { kind: ShapeKind; archPartModel?: string; polygonRoof?: boolean; washer?: boolean };
+  /** Somebody typed this name although the editor hands out the same one ("Box"): it is shown as typed, in every language. */
+  nameTyped?: boolean;
   kind: ShapeKind;
   color: string;
   hole?: boolean;

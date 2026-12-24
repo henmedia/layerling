@@ -15,7 +15,7 @@ import * as THREE from "three";
 import { ownerCoveringTriangle } from "@/lib/partColorCover";
 import { numberLocale, shownNumber, t, tPlural } from "@/lib/i18n";
 import { localizedErrorDetail } from "@/lib/userErrors";
-import { displayShapeName } from "@/lib/shapeCatalog";
+import { displayShapeName, keepDefaultName } from "@/lib/shapeCatalog";
 import { currentLengthUnitLabel, formatLengthMm, formatLengthWithUnit } from "@/lib/measurementUnits";
 import { sphereTessellation } from "@/lib/sphereTessellation";
 import { roundSideCount } from "@/lib/roundSideCount";
@@ -4731,6 +4731,8 @@ export function clearMergedPlainGroupContentCache() {
 const MERGED_GROUP_KEY_SKIP = new Set([
   "id",
   "name",
+  "nameTyped",
+  "defaultNameOf",
   "color",
   "multicolor",
   "locked",
@@ -6573,9 +6575,9 @@ export async function splitShapeIntoHeightBands(shape: WorkplaneShape, plan: Hei
     for (const [index, band] of bands.entries()) {
       const mesh = band.solid.getMesh();
       try {
-        const part = splitShapeFromWorldPositions(shape, manifoldMeshToPositions(mesh), createLocalId(`${shape.id}-band-${index + 1}`), bands.length > 1 ? `${shape.name} ${index + 1}` : shape.name);
+        const part = splitShapeFromWorldPositions(shape, manifoldMeshToPositions(mesh), createLocalId(`${shape.id}-band-${index + 1}`), bands.length > 1 ? `${displayShapeName(shape)} ${index + 1}` : shape.name);
         if (!part) return null;
-        parts.push(canonicalizeShape({ ...part, color: band.color }));
+        parts.push(canonicalizeShape(keepDefaultName(shape, { ...part, color: band.color })));
       } finally {
         disposeManifold(mesh);
       }

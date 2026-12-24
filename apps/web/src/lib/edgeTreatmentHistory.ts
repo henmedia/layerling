@@ -338,6 +338,8 @@ export function restoreShapeBeforeEdgeTreatment(shape: WorkplaneShape, entry: Ed
     ...paramsSized,
     id: shape.id,
     name: shape.name,
+    nameTyped: shape.nameTyped,
+    defaultNameOf: shape.defaultNameOf?.kind === before.kind ? undefined : shape.defaultNameOf,
     color: shape.color,
     hole: shape.hole || undefined,
     // How it is drawn and filed now, its locks, pins and links, not as they were when the step was laid: a body

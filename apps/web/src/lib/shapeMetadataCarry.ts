@@ -1,3 +1,4 @@
+import { keepDefaultName } from "@/lib/shapeCatalog";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /**
@@ -36,7 +37,8 @@ export const PRESERVED_SHAPE_METADATA_KEYS = [
 
 /**
  * `rebuilt` with the fields of PRESERVED_SHAPE_METADATA_KEYS that `before` has and `rebuilt` left out. What the
- * rebuild set itself stays, so a caller that deliberately changes one of them keeps its value.
+ * rebuild set itself stays, so a caller that deliberately changes one of them keeps its value. A name left as it was
+ * keeps where it comes from (keepDefaultName).
  */
 export function carryPreservedShapeMetadata(before: WorkplaneShape, rebuilt: WorkplaneShape): WorkplaneShape {
   let next = rebuilt;
@@ -47,5 +49,5 @@ export function carryPreservedShapeMetadata(before: WorkplaneShape, rebuilt: Wor
     if (next === rebuilt) next = { ...rebuilt };
     (next as Record<string, unknown>)[key] = before[key];
   }
-  return next;
+  return keepDefaultName(before, next);
 }

@@ -526,7 +526,7 @@ export function patchWithResizeAnchor(
   }
   // A new name, hiding or locking leaves the body as it is; an added elevation
   // would make a locked shape refuse the change.
-  if (Object.keys(patch).every((key) => key === "name" || key === "hidden" || key === "locked")) {
+  if (Object.keys(patch).every((key) => key === "name" || key === "nameTyped" || key === "defaultNameOf" || key === "hidden" || key === "locked")) {
     return patch;
   }
   if (axis === "height") {

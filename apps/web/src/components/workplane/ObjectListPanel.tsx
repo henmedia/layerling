@@ -333,7 +333,7 @@ export function ObjectListPanel({
   };
 
   const getShapeDisplayName = (shape: WorkplaneShape): string => {
-    if (shape.name?.trim()) return displayShapeName(shape);
+    if (shape.name?.trim() || shape.defaultNameOf) return displayShapeName(shape);
     if (shape.groupedShapes?.length) return t("shape.group");
     if (shape.importedMesh) return t("shape.importedMesh");
     if (shape.kind === "archPart" || (shape.kind === "polygon" && shape.polygonRoof) || ((shape.kind === "tube" || shape.kind === "ring") && shape.washer)) {
