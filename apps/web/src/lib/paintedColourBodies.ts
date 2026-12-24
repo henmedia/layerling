@@ -75,7 +75,8 @@ export function facesOfPaintedBodies(own: ArrayLike<number>, colours: ArrayLike<
   const faceOf = (side: number) => (side / 3) | 0;
   // Nearly every edge has two faces, turned alike: of one colour they hang together, of two they are kept for below.
   const borders: number[] = [];
-  const crowded: number[][] = [];
+  /** The last side at each edge with one face or more than two. */
+  const crowded: number[] = [];
   for (let one = 0; one < faceCount * 3; one += 1) {
     // Each edge once, by its last side: in the order of the faces, whose shells lie close together.
     if (flat[faceOf(one)] || !lastSide[one]) continue;
@@ -85,13 +86,15 @@ export function facesOfPaintedBodies(own: ArrayLike<number>, colours: ArrayLike<
       else borders.push(one);
       continue;
     }
-    const sides: number[] = [];
-    for (let side = one; side >= 0; side = before[side]) sides.push(side);
-    crowded.push(sides);
+    crowded.push(one);
   }
 
   /** Joins the sides at an edge in pairs, one each way: where bodies touch, a face goes on to the one across the material. Those left over are open. */
   const joinSides = (parents: Int32Array, sides: readonly number[], openAt: number[]) => {
+    if (sides.length === 1) {
+      openAt.push(faceOf(sides[0]));
+      return;
+    }
     const join = (one: number, other: number) => { parents[rootIn(parents, faceOf(one))] = rootIn(parents, faceOf(other)); };
     const start = ids[sides[0]];
     const there = sides.filter((side) => ids[side] === start), back = sides.filter((side) => ids[side] !== start);
@@ -113,35 +116,42 @@ export function facesOfPaintedBodies(own: ArrayLike<number>, colours: ArrayLike<
     }
     for (const side of left) openAt.push(faceOf(side));
   };
-  const byColour = (sides: readonly number[]) => {
-    const lists = new Map<number, number[]>();
-    for (const side of sides) {
-      const colour = colours[faceOf(side)];
-      const list = lists.get(colour);
-      if (list) list.push(side); else lists.set(colour, [side]);
-    }
-    return [...lists.values()];
-  };
   // A colour that closes by itself all over is a body of its own, whatever touches it or lies in it. Only where more than
   // two faces meet can such a one hang together with others.
-  let alone: Uint8Array | null = null;
+  const openAt: number[] = [];
+  const sides: number[] = [];
   if (crowded.length) {
     const parents = parent.slice();
-    const openAt: number[] = [];
-    for (const one of borders) openAt.push(faceOf(one), faceOf(before[one]));
-    for (const sides of crowded) for (const list of byColour(sides)) joinSides(parents, list, openAt);
     const torn = new Uint8Array(faceCount);
-    for (const face of openAt) torn[rootIn(parents, face)] = 1;
-    alone = new Uint8Array(faceCount);
-    for (let face = 0; face < faceCount; face += 1) alone[face] = torn[rootIn(parents, face)] ? 0 : 1;
+    const tornAt: number[] = [];
+    for (const last of crowded) {
+      if (before[last] < 0) {
+        torn[faceOf(last)] = 1;
+        continue;
+      }
+      // The sides of one colour after the other.
+      sides.length = 0;
+      for (let side = last; side >= 0; side = before[side]) sides.push(side);
+      sides.sort((a, b) => colours[faceOf(a)] - colours[faceOf(b)]);
+      for (let from = 0, to = 1; to <= sides.length; to += 1) {
+        if (to < sides.length && colours[faceOf(sides[to])] === colours[faceOf(sides[from])]) continue;
+        joinSides(parents, sides.slice(from, to), tornAt);
+        from = to;
+      }
+    }
+    for (const face of tornAt) torn[face] = 1;
+    for (const one of borders) torn[faceOf(one)] = torn[faceOf(before[one])] = 1;
+    for (let face = 0; face < faceCount; face += 1) if (torn[face]) torn[rootIn(parents, face)] = 1;
+    const alone = (face: number) => !torn[rootIn(parents, face)];
+    for (const last of crowded) {
+      sides.length = 0;
+      for (let side = last; side >= 0; side = before[side]) if (!alone(faceOf(side))) sides.push(side);
+      if (sides.length) joinSides(parent, sides, openAt);
+    }
+    // What closes by itself stays as it was joined.
+    for (let face = 0; face < faceCount; face += 1) if (alone(face)) parent[face] = rootIn(parents, face);
   }
   for (const one of borders) parent[shellOf(faceOf(one))] = shellOf(faceOf(before[one]));
-  const openAt: number[] = [];
-  for (const sides of crowded) {
-    for (const list of byColour(sides.filter((side) => alone![faceOf(side)]))) joinSides(parent, list, openAt);
-    const others = sides.filter((side) => !alone![faceOf(side)]);
-    if (others.length) joinSides(parent, others, openAt);
-  }
 
   // By shell: whether it is closed, its colour (-2 for several) and its volume, from a corner of its own.
   const open = new Uint8Array(faceCount);
