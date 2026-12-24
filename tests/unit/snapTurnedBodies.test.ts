@@ -118,6 +118,15 @@ describe("centring on a face", () => {
     expect(shift.y).toBeCloseTo(0, 9);
   });
 
+  it("counts a bundle's hole that sticks out, as the plate does, and centres a text whose font is not there yet by its box", () => {
+    const bundle = { ...body("bundle", { kind: "group" as WorkplaneShape["kind"], width: 40 }), groupOperation: "bundle", groupedShapes: [body("solid", { kind: "box", x: -10 }), body("hole", { kind: "box", x: 10, hole: true })] } as WorkplaneShape;
+    const shift = faceWorkplaneCenteringShift(workplaneFootprintBounds([bundle], faces[0]), faces[0].xAxis, faces[0].zAxis)!;
+    const onPlate = workplaneCenteringOffset(boundsForShapes([bundle]), { x: 12, z: -8 })!;
+    expect([shift.x, shift.z]).toEqual([expect.closeTo(onPlate.x, 6), expect.closeTo(onPlate.z, 6)]);
+    const text = body("text", { kind: "text", text: "Hi", rotation: 30, x: 5, z: 3 });
+    expect(middleOn([text], faces[0])).toEqual([expect.closeTo(5 - 12, 6), expect.closeTo(3 + 8, 6)]);
+  });
+
   it("does so on a face that stands, and for a turned group", () => {
     const group = canonicalizeShape({ ...body("group", { kind: "group" as WorkplaneShape["kind"], rotation: 25, rotationX: 15 }), groupedShapes: [body("a", { kind: "roof" }), body("b", { x: 15, height: 8 })], width: 35, depth: 20, height: 20 } as WorkplaneShape);
     for (const shapes of [[wedge], [post, wedge], [group]]) {

@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { cuboidAlongAxes, type AlignAxes } from "@/lib/alignFrame";
 import { roundedAlignedValue } from "@/lib/alignRounding";
-import { forEachImportedMeshWorldPoint, meshAabb, meshForShape, shapeAabb, type Cuboid } from "@/lib/editorMeshCore";
+import { forEachImportedMeshWorldPoint, meshAabb, framingMeshForShape, shapeAabb, type Cuboid } from "@/lib/editorMeshCore";
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { quaternionForShape } from "@/lib/geometryRotation";
 import { scaledHorizontalShapePatch } from "@/lib/scaleByPercent";
@@ -37,6 +37,15 @@ const WORLD_AXES: AlignAxes = {
   z: { x: 0, y: 0, z: 1 },
 };
 
+/** What meshAabb measures on the plate, a bundle with its holes; null for a text whose font is not there yet, which goes by its box. */
+function framingMesh(shape: WorkplaneShape) {
+  try {
+    return framingMeshForShape(shape);
+  } catch {
+    return null;
+  }
+}
+
 /** The box of a part along a workplane's axes, as the alignment measures it there (#232). */
 export function frameAabb(shape: WorkplaneShape, axes: AlignAxes): Cuboid {
   // An import is read corner by corner in place, as meshAabb reads it on the plate, without its mesh of a
@@ -64,7 +73,7 @@ export function frameAabb(shape: WorkplaneShape, axes: AlignAxes): Cuboid {
     });
     if (walked && any) return { minX, maxX, minY, maxY, minZ, maxZ };
   }
-  const mesh = shape.cylinderWrap && shape.importedMesh ? null : meshForShape(shape);
+  const mesh = shape.cylinderWrap && shape.importedMesh ? null : framingMesh(shape);
   const own = mesh && mesh.vertices.length > 0 ? cuboidAlongAxes(mesh.vertices, axes) : null;
   if (own) return own;
   const box = shapeAabb(shape);
