@@ -19,7 +19,9 @@ import { isKernelMemoryFault } from "@/lib/kernelFault";
 export type EdgeTreatmentSize = { kind: string; amount: number; endAmount?: number; chamferAngle?: number };
 
 type FlatFace = { normal: Vec3; at: number };
-type TreatedEdge = { points: Vec3[]; closed: boolean; slack: number; setbacks: number[] };
+type TreatedEdge = { points: Vec3[]; box: PointBox; closed: boolean; slack: number; setbacks: number[] };
+/** The space some points take, from the lowest corner to the highest. */
+export type PointBox = { min: Vec3; max: Vec3 };
 
 /** Segments an edge that is not straight is measured in; what they miss of the curve is taken off the comparison. */
 const CURVE_SEGMENTS = 32;
@@ -53,6 +55,30 @@ export function distanceToPolyline(point: Vec3, line: readonly Vec3[], closed: b
     along = closed || !((index === 0 && share <= 0) || (index + 2 === line.length && share >= 1));
   }
   return { distance: Math.sqrt(nearest), along };
+}
+
+export function boxOfPoints(points: readonly Vec3[]): PointBox {
+  const min = { x: Infinity, y: Infinity, z: Infinity };
+  const max = { x: -Infinity, y: -Infinity, z: -Infinity };
+  for (const { x, y, z } of points) {
+    min.x = Math.min(min.x, x); min.y = Math.min(min.y, y); min.z = Math.min(min.z, z);
+    max.x = Math.max(max.x, x); max.y = Math.max(max.y, y); max.z = Math.max(max.z, z);
+  }
+  return { min, max };
+}
+
+/** What a box has to be further away than the distance asked about: far more than the rounding of the two sums. */
+const BOX_MARGIN_MM = 1e-6;
+
+/**
+ * Whether every point in the box is further than `reach` from `point`, and with it the line drawn through them. On a plate
+ * with hundreds of holes nearly every treated edge is, and only a few are left to measure piece by piece.
+ */
+export function boxBeyond(point: Vec3, { min, max }: PointBox, reach: number) {
+  const dx = Math.max(min.x - point.x, point.x - max.x, 0);
+  const dy = Math.max(min.y - point.y, point.y - max.y, 0);
+  const dz = Math.max(min.z - point.z, point.z - max.z, 0);
+  return Math.sqrt(dx * dx + dy * dy + dz * dz) > Math.max(0, reach) + BOX_MARGIN_MM;
 }
 
 function flatFace(cad: OcctKernel, face: ShapeHandle): FlatFace | null {
@@ -152,7 +178,7 @@ export function cadTreatmentInvertsFace(cad: OcctKernel, before: ShapeHandle, ed
       });
       // Where the angle changes along the edge there is no one way to compare with.
       if (Math.max(...turns) - Math.min(...turns) > 0.01) continue;
-      const entry: TreatedEdge = { points, closed: !straight && cad.curveIsClosed(edge), slack, setbacks: treatmentSetbacks(size, turns[1]) };
+      const entry: TreatedEdge = { points, box: boxOfPoints(points), closed: !straight && cad.curveIsClosed(edge), slack, setbacks: treatmentSetbacks(size, turns[1]) };
       for (const face of faces) {
         if (!planeOf(face)) continue;
         const list = treatedOnFace.get(face);
@@ -182,10 +208,14 @@ export function cadTreatmentInvertsFace(cad: OcctKernel, before: ShapeHandle, ed
           if (comparisons > MAX_COMPARISONS) return false;
           const samples = edgePoints(cad, line, LINE_SAMPLES + 1, true);
           if (length(sub(samples[0], samples[samples.length - 1])) < 1e-6 && cad.curveLength(line) < 1e-6) continue;
-          const endsAt = (entry: TreatedEdge, setback: number) => samples.every((point) => {
-            const spot = distanceToPolyline(point, entry.points, entry.closed);
-            return spot.along && Math.abs(spot.distance - setback) <= setback * 0.002 + entry.slack + 1e-3;
-          });
+          const endsAt = (entry: TreatedEdge, setback: number) => {
+            const tolerance = setback * 0.002 + entry.slack + 1e-3;
+            return samples.every((point) => {
+              if (boxBeyond(point, entry.box, setback + tolerance)) return false;
+              const spot = distanceToPolyline(point, entry.points, entry.closed);
+              return spot.along && Math.abs(spot.distance - setback) <= tolerance;
+            });
+          };
           const end = list.find((entry) => entry.setbacks.some((setback) => endsAt(entry, setback)));
           if (!end) continue;
           const tooNear = list.some((entry) => {
@@ -193,6 +223,7 @@ export function cadTreatmentInvertsFace(cad: OcctKernel, before: ShapeHandle, ed
             const least = Math.min(...entry.setbacks) * 0.995 - entry.slack - 2e-3;
             let near = 0;
             for (const point of samples) {
+              if (boxBeyond(point, entry.box, least)) continue;
               const spot = distanceToPolyline(point, entry.points, entry.closed);
               if (spot.along && spot.distance < least) near += 1;
             }
