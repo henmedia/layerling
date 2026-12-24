@@ -219,6 +219,6 @@ Duas coisas tornam isso mais rápido: {{ui:dashboard.sendAllToServer}} na págin
 
 Os outros formatos de exportação (STL, 3MF, OBJ, STEP, SVG, DXF, PNG e o desenho) podem ir para a mesma pasta: na janela de exportação, {{ui:export.saveToShared}} grava o arquivo ao lado do seu projeto, ou na pasta aberta na página inicial para um projeto que não está no servidor. Um programa que compartilha a pasta, como um fatiador no Docker, pode abri-lo de lá. O arquivo não aparece na lista de projetos. Se um arquivo com esse nome já existir lá, a mensagem avisa, e pressionar o botão de novo o substitui.
 
-Isso não é edição simultânea: quem abre um arquivo trabalha em uma cópia própria. Se outra pessoa alterou o arquivo nesse meio-tempo, o layerling se recusa a sobrescrevê-lo.
+Isso não é edição simultânea: quem abre um arquivo trabalha em uma cópia própria. Se outra pessoa alterou o arquivo nesse meio-tempo, o layerling se recusa a sobrescrevê-lo. Abra então o projeto de novo pela página inicial: os arquivos, as notas e as medições dos dois lados são reunidos. Se os corpos também foram alterados dos dois lados, a versão do servidor é aberta, e a sua fica como um projeto próprio neste navegador; uma mensagem diz o nome dele.
 
 Em layerling.com essa função não está ativada. Como configurá-la no seu próprio servidor está descrito no [README no GitHub](https://github.com/henmedia/layerling/blob/main/README.md).

@@ -219,6 +219,6 @@ Two things make that quicker: {{ui:dashboard.sendAllToServer}} on the start page
 
 The other export formats (STL, 3MF, OBJ, STEP, SVG, DXF, PNG and the drawing) can go into the same folder: in the export window, {{ui:export.saveToShared}} writes the file next to your design, or into the folder you have open on the start page for a design that is not on the server. A program that shares the folder, such as a slicer in Docker, can open it from there. The file does not appear in the list of designs. If a file of that name is already there, the message says so, and pressing the button again replaces it.
 
-That is not simultaneous editing: whoever opens a file works on a copy of their own. If somebody else has changed the file in the meantime, layerling refuses to overwrite it.
+That is not simultaneous editing: whoever opens a file works on a copy of their own. If somebody else has changed the file in the meantime, layerling refuses to overwrite it. Open the design again from the start page then: files, notes and measurements from both sides are put together. If the bodies were changed on both sides too, the version from the server opens, and yours is kept as a design of its own in this browser; a message names it.
 
 On layerling.com this function is not switched on. How to set it up on your own server is described in the [README on GitHub](https://github.com/henmedia/layerling/blob/main/README.md).

@@ -219,6 +219,6 @@ Vlastní instalace může nabídnout společnou složku pro všechny uživatele.
 
 Ostatní exportní formáty (STL, 3MF, OBJ, STEP, SVG, DXF, PNG a výkres) mohou jít do stejné složky: v exportním okně {{ui:export.saveToShared}} zapíše soubor vedle vašeho projektu, nebo do složky, kterou máte otevřenou na úvodní stránce, u projektu, který na serveru není. Program, který složku sdílí, třeba slicer v Dockeru, ho tam může otevřít. Soubor se v seznamu projektů neobjeví. Je-li tam už soubor stejného názvu, zpráva to řekne a nové stisknutí tlačítka ho nahradí.
 
-Nejde o současnou editaci: každý pracuje s vlastní kopií souboru. Změnil-li jej mezitím někdo jiný, Layerling odmítne přepsání.
+Nejde o současnou editaci: každý pracuje s vlastní kopií souboru. Změnil-li jej mezitím někdo jiný, Layerling odmítne přepsání. Otevřete pak projekt znovu z úvodní stránky: soubory, poznámky a měření z obou stran se spojí. Pokud se na obou stranách změnila i tělesa, otevře se verze ze serveru a ta vaše zůstane v tomto prohlížeči jako samostatný projekt; zpráva uvede jeho název.
 
 Na layerling.com je tato funkce vypnutá. Nastavení vlastního serveru popisuje [README na GitHubu](https://github.com/henmedia/layerling/blob/main/README.md).

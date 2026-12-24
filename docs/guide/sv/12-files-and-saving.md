@@ -219,6 +219,6 @@ Två saker gör det snabbare: {{ui:dashboard.sendAllToServer}} på startsidan l�
 
 De andra exportformaten (STL, 3MF, OBJ, STEP, SVG, DXF, PNG och ritningen) kan hamna i samma mapp: i exportfönstret skriver {{ui:export.saveToShared}} filen bredvid din design, eller in i den mapp du har öppen på startsidan för en design som inte ligger på servern. Ett program som delar mappen, till exempel en slicer i Docker, kan öppna den därifrån. Filen syns inte i listan över designer. Om en fil med det namnet redan finns där säger meddelandet det, och att trycka på knappen en gång till ersätter den.
 
-Det här är inte samtidig redigering: den som öppnar en fil arbetar på en egen kopia. Om någon annan har ändrat filen under tiden vägrar layerling att skriva över den.
+Det här är inte samtidig redigering: den som öppnar en fil arbetar på en egen kopia. Om någon annan har ändrat filen under tiden vägrar layerling att skriva över den. Öppna då designen igen från startsidan: filer, anteckningar och mätningar från båda sidor läggs samman. Har även kropparna ändrats på båda sidor öppnas versionen från servern, och din finns kvar som en egen design i den här webbläsaren; ett meddelande säger vad den heter.
 
 På layerling.com är den här funktionen inte påslagen. Hur du ställer in den på din egen server beskrivs i [README på GitHub](https://github.com/henmedia/layerling/blob/main/README.sv.md#delade-designer-i-ett-nätverk).

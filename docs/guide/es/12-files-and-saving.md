@@ -219,6 +219,6 @@ Dos cosas lo agilizan: {{ui:dashboard.sendAllToServer}}, en la página de inicio
 
 Los demás formatos de exportación (STL, 3MF, OBJ, STEP, SVG, DXF, PNG y el plano) pueden ir a la misma carpeta: en la ventana de exportación, {{ui:export.saveToShared}} escribe el archivo junto a tu diseño o, si el diseño no está en el servidor, en la carpeta que tienes abierta en la página de inicio. Un programa que comparte la carpeta, como un laminador en Docker, puede abrirlo desde ahí. El archivo no aparece en la lista de diseños. Si ya hay un archivo con ese nombre, el mensaje lo indica, y si vuelves a pulsar el botón, lo sustituye.
 
-Esto no es edición simultánea: quien abre un archivo trabaja en su propia copia. Si otra persona ha cambiado el archivo mientras tanto, layerling se niega a sobrescribirlo.
+Esto no es edición simultánea: quien abre un archivo trabaja en su propia copia. Si otra persona ha cambiado el archivo mientras tanto, layerling se niega a sobrescribirlo. Abre entonces el diseño de nuevo desde la página de inicio: los archivos, las notas y las mediciones de ambos lados se reúnen. Si también se cambiaron los cuerpos en ambos lados, se abre la versión del servidor y la tuya se conserva como un diseño propio en este navegador; un mensaje dice su nombre.
 
 En layerling.com esta función no está activada. Cómo configurarla en tu propio servidor se explica en el [README de GitHub](https://github.com/henmedia/layerling/blob/main/README.es.md#diseños-compartidos-en-una-red).

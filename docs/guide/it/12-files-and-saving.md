@@ -219,6 +219,6 @@ Due funzioni rendono il trasferimento più rapido: {{ui:dashboard.sendAllToServe
 
 Anche gli altri formati di esportazione (STL, 3MF, OBJ, STEP, SVG, DXF, PNG e il disegno) possono andare nella stessa cartella: nella finestra di esportazione, {{ui:export.saveToShared}} scrive il file accanto al tuo progetto, oppure nella cartella aperta nella pagina iniziale per un progetto che non è sul server. Un programma che condivide la cartella, come uno slicer in Docker, può aprirlo da lì. Il file non compare nell'elenco dei progetti. Se c'è già un file con quel nome, il messaggio lo dice, e premendo di nuovo il pulsante lo sostituisci.
 
-Non si tratta di modifica simultanea: chi apre un file lavora su una propria copia. Se nel frattempo un’altra persona ha modificato il file, layerling rifiuta di sovrascriverlo.
+Non si tratta di modifica simultanea: chi apre un file lavora su una propria copia. Se nel frattempo un’altra persona ha modificato il file, layerling rifiuta di sovrascriverlo. In tal caso riapri il progetto dalla pagina iniziale: file, note e misure delle due parti vengono riuniti. Se anche i corpi sono stati modificati da entrambe le parti, si apre la versione del server e la tua resta come progetto a sé in questo browser; un messaggio ne dice il nome.
 
 Questa funzione non è attiva su layerling.com. Le istruzioni per configurarla sul tuo server sono nel [README su GitHub](https://github.com/henmedia/layerling/blob/main/README.md).

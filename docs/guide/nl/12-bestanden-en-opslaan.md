@@ -219,6 +219,6 @@ Twee dingen maken dat sneller: {{ui:dashboard.sendAllToServer}} op de startpagin
 
 De andere exportformaten (STL, 3MF, OBJ, STEP, SVG, DXF, PNG en de tekening) kunnen in dezelfde map: in het exportvenster schrijft {{ui:export.saveToShared}} het bestand naast je ontwerp, of in de map die je op de startpagina open hebt voor een ontwerp dat niet op de server staat. Een programma dat de map deelt, zoals een slicer in Docker, kan het daarvandaan openen. Het bestand verschijnt niet in de lijst met ontwerpen. Staat er al een bestand met die naam, dan zegt de melding dat, en nog een keer op de knop drukken vervangt het.
 
-Dat is geen gelijktijdig bewerken: wie een bestand opent, werkt aan een eigen kopie. Heeft iemand anders het bestand in de tussentijd gewijzigd, dan weigert layerling het te overschrijven.
+Dat is geen gelijktijdig bewerken: wie een bestand opent, werkt aan een eigen kopie. Heeft iemand anders het bestand in de tussentijd gewijzigd, dan weigert layerling het te overschrijven. Open het ontwerp dan opnieuw vanaf de startpagina: bestanden, notities en metingen van beide kanten worden samengevoegd. Zijn ook de lichamen aan beide kanten gewijzigd, dan opent de versie van de server en blijft de jouwe als eigen ontwerp in deze browser; een melding noemt de naam.
 
 Op layerling.com staat deze functie niet aan. Hoe je hem op je eigen server instelt, staat in de [README op GitHub](https://github.com/henmedia/layerling/blob/main/README.nl.md#gedeelde-ontwerpen-in-een-netwerk).

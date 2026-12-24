@@ -219,6 +219,6 @@ Deux nouveautés rendent cela plus rapide : {{ui:dashboard.sendAllToServer}} sur
 
 Les autres formats d'export (STL, 3MF, OBJ, STEP, SVG, DXF, PNG et le dessin) peuvent aller dans le même dossier : dans la fenêtre d'export, {{ui:export.saveToShared}} écrit le fichier à côté de votre conception, ou dans le dossier ouvert sur la page d'accueil pour une conception qui n'est pas sur le serveur. Un programme qui partage le dossier, comme un trancheur dans Docker, peut l'ouvrir de là. Le fichier n'apparaît pas dans la liste des conceptions. Si un fichier de ce nom s'y trouve déjà, le message le dit, et un nouvel appui sur le bouton le remplace.
 
-Il ne s'agit pas d'une édition simultanée : celui qui ouvre un fichier travaille sur sa propre copie. Si quelqu'un d'autre a modifié le fichier entre-temps, layerling refuse de l'écraser.
+Il ne s'agit pas d'une édition simultanée : celui qui ouvre un fichier travaille sur sa propre copie. Si quelqu'un d'autre a modifié le fichier entre-temps, layerling refuse de l'écraser. Ouvrez alors de nouveau la conception depuis la page d'accueil : les fichiers, les notes et les mesures des deux côtés sont réunis. Si les corps ont aussi été modifiés des deux côtés, la version du serveur s'ouvre et la vôtre est conservée comme conception à part dans ce navigateur ; un message donne son nom.
 
 Sur layerling.com, cette fonction n'est pas activée. Comment le configurer sur votre propre serveur est décrit dans le [README sur GitHub](https://github.com/henmedia/layerling/blob/main/README.md).

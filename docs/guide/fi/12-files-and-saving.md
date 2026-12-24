@@ -219,6 +219,6 @@ Kaksi asiaa nopeuttaa tätä: aloitussivun {{ui:dashboard.sendAllToServer}} siir
 
 Muut vientimuodot (STL, 3MF, OBJ, STEP, SVG, DXF, PNG ja piirustus) voivat mennä samaan kansioon: vienti-ikkunassa {{ui:export.saveToShared}} kirjoittaa tiedoston suunnitelmasi viereen – tai aloitussivulla avoinna olevaan kansioon, jos suunnitelma ei ole palvelimella. Ohjelma, joka jakaa saman kansion – esimerkiksi Dockerissa toimiva viipalointiohjelma –, voi avata sen sieltä. Tiedosto ei näy suunnitelmien luettelossa. Jos samanniminen tiedosto on jo olemassa, ilmoitus kertoo siitä, ja painikkeen painaminen uudelleen korvaa sen.
 
-Kyse ei ole samanaikaisesta muokkaamisesta: jokainen tiedoston avaava työskentelee oman kopionsa parissa. Jos joku muu on muuttanut tiedostoa sillä välin, layerling kieltäytyy kirjoittamasta sen päälle.
+Kyse ei ole samanaikaisesta muokkaamisesta: jokainen tiedoston avaava työskentelee oman kopionsa parissa. Jos joku muu on muuttanut tiedostoa sillä välin, layerling kieltäytyy kirjoittamasta sen päälle. Avaa suunnitelma silloin uudelleen aloitussivulta: molempien puolien tiedostot, muistiinpanot ja mittaukset yhdistetään. Jos myös kappaleita on muutettu molemmilla puolilla, palvelimen versio avautuu ja omasi säilyy omana suunnitelmanaan tässä selaimessa; ilmoitus kertoo sen nimen.
 
 Sivustolla layerling.com tämä toiminto ei ole käytössä. Oman palvelimen käyttöönotto on kuvattu [GitHubin README-tiedostossa](https://github.com/henmedia/layerling/blob/main/README.md).

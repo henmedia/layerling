@@ -219,6 +219,6 @@ Dve stvari to pospešita: {{ui:dashboard.sendAllToServer}} na začetni strani pr
 
 Drugi izvozni formati (STL, 3MF, OBJ, STEP, SVG, DXF, PNG in risba) lahko gredo v isto mapo: v oknu za izvoz {{ui:export.saveToShared}} zapiše datoteko ob tvoj načrt ali, pri načrtu, ki ni na strežniku, v mapo, ki jo imaš odprto na začetni strani. Program, ki si mapo deli, na primer rezalnik v Dockerju, jo lahko odpre od tam. Datoteka se ne pojavi na seznamu načrtov. Če je datoteka s tem imenom že tam, sporočilo to pove, ponoven pritisk gumba pa jo nadomesti.
 
-To ni hkratno urejanje: kdor odpre datoteko, dela na lastni kopiji. Če je medtem kdo drug datoteko spremenil, layerling prepiše zavrne.
+To ni hkratno urejanje: kdor odpre datoteko, dela na lastni kopiji. Če je medtem kdo drug datoteko spremenil, layerling prepis zavrne. Takrat načrt znova odpri z začetne strani: datoteke, opombe in meritve z obeh strani se združijo. Če so bila na obeh straneh spremenjena tudi telesa, se odpre različica s strežnika, tvoja pa ostane kot samostojen načrt v tem brskalniku; sporočilo pove njegovo ime.
 
 Na layerling.com ta funkcija ni vklopljena. Kako jo nastaviš na lastnem strežniku, piše v [README na GitHubu](https://github.com/henmedia/layerling/blob/main/README.de.md#gemeinsame-entwürfe-im-netz).

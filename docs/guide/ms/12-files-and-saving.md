@@ -219,6 +219,6 @@ Dua perkara menjadikannya lebih pantas: {{ui:dashboard.sendAllToServer}} pada ha
 
 Format eksport yang lain (STL, 3MF, OBJ, STEP, SVG, DXF, PNG dan lukisan) boleh masuk ke dalam folder yang sama: dalam tetingkap eksport, {{ui:export.saveToShared}} menulis fail tersebut bersebelahan reka bentuk anda, atau ke dalam folder yang sedang anda buka pada halaman mula bagi reka bentuk yang tiada pada pelayan. Program yang berkongsi folder tersebut, seperti penghiris dalam Docker, boleh membukanya dari situ. Fail itu tidak muncul dalam senarai reka bentuk. Jika fail dengan nama itu sudah ada di situ, mesej akan menyatakan hal tersebut, dan menekan butang itu sekali lagi akan menggantikannya.
 
-Ini bukan penyuntingan serentak: sesiapa yang membuka fail bekerja pada salinannya sendiri. Jika orang lain telah mengubah fail itu dalam masa yang sama, layerling enggan menimpanya.
+Ini bukan penyuntingan serentak: sesiapa yang membuka fail bekerja pada salinannya sendiri. Jika orang lain telah mengubah fail itu dalam masa yang sama, layerling enggan menimpanya. Buka semula reka bentuk itu dari halaman mula: fail, nota dan ukuran dari kedua-dua pihak digabungkan. Jika jasad juga diubah di kedua-dua pihak, versi dari pelayan dibuka, dan versi anda disimpan sebagai reka bentuk tersendiri dalam pelayar ini; satu mesej menyatakan namanya.
 
 Di layerling.com fungsi ini tidak dihidupkan. Cara menyediakannya pada pelayan anda sendiri diterangkan dalam [README di GitHub](https://github.com/henmedia/layerling/blob/main/README.md).

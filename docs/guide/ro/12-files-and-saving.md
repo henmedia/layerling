@@ -219,6 +219,6 @@ Două lucruri o fac mai rapidă: {{ui:dashboard.sendAllToServer}} de pe pagina d
 
 Celelalte formate de export (STL, 3MF, OBJ, STEP, SVG, DXF, PNG și desenul) pot ajunge în același dosar: în fereastra de export, {{ui:export.saveToShared}} scrie fișierul lângă proiectul tău, sau în dosarul pe care îl ai deschis pe pagina de start pentru un proiect care nu este pe server. Un program care partajează dosarul, cum ar fi un slicer în Docker, îl poate deschide de acolo. Fișierul nu apare în lista de proiecte. Dacă există deja un fișier cu acel nume, mesajul spune asta, iar apăsarea din nou a butonului îl înlocuiește.
 
-Aceasta nu este editare simultană: cine deschide un fișier lucrează pe o copie proprie. Dacă altcineva a modificat între timp fișierul, layerling refuză să îl suprascrie.
+Aceasta nu este editare simultană: cine deschide un fișier lucrează pe o copie proprie. Dacă altcineva a modificat între timp fișierul, layerling refuză să îl suprascrie. Deschide atunci proiectul din nou de pe pagina de start: fișierele, notele și măsurătorile din ambele părți sunt reunite. Dacă și corpurile au fost modificate în ambele părți, se deschide versiunea de pe server, iar a ta rămâne ca proiect separat în acest browser; un mesaj îi spune numele.
 
 Pe layerling.com această funcție nu este activată. Cum o configurezi pe propriul server este descris în [README de pe GitHub](https://github.com/henmedia/layerling/blob/main/README.md).

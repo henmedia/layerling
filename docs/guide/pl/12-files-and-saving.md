@@ -219,6 +219,6 @@ Dwie rzeczy przyspieszają pracę: {{ui:dashboard.sendAllToServer}} na stronie s
 
 Pozostałe formaty eksportu (STL, 3MF, OBJ, STEP, SVG, DXF, PNG i rysunek) mogą trafić do tego samego folderu: w oknie eksportu {{ui:export.saveToShared}} zapisuje plik obok projektu albo, dla projektu, który nie jest na serwerze, do folderu otwartego na stronie startowej. Program, który współdzieli ten folder, na przykład slicer w Dockerze, może go stamtąd otworzyć. Plik nie pojawia się na liście projektów. Jeśli plik o tej nazwie już tam jest, komunikat o tym mówi, a ponowne naciśnięcie przycisku go zastępuje.
 
-To nie jest jednoczesna edycja: kto otwiera plik, pracuje na własnej kopii. Jeśli w międzyczasie ktoś inny zmienił plik, layerling odmawia jego nadpisania.
+To nie jest jednoczesna edycja: kto otwiera plik, pracuje na własnej kopii. Jeśli w międzyczasie ktoś inny zmienił plik, layerling odmawia jego nadpisania. Otwórz wtedy projekt ponownie ze strony startowej: pliki, notatki i pomiary z obu stron zostaną połączone. Jeśli po obu stronach zmieniono też bryły, otworzy się wersja z serwera, a twoja pozostanie jako osobny projekt w tej przeglądarce; komunikat poda jego nazwę.
 
 Na layerling.com ta funkcja nie jest włączona. Jak ją skonfigurować na własnym serwerze, opisuje [README na GitHubie](https://github.com/henmedia/layerling/blob/main/README.md).

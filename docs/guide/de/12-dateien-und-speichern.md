@@ -219,6 +219,6 @@ Zwei Dinge machen das schneller: {{ui:dashboard.sendAllToServer}} auf der Starts
 
 Auch die anderen Exportformate (STL, 3MF, OBJ, STEP, SVG, DXF, PNG und die Zeichnung) können in denselben Ordner: Im Export-Fenster schreibt {{ui:export.saveToShared}} die Datei neben deinen Entwurf, oder in den Ordner, den du auf der Startseite geöffnet hast, wenn der Entwurf nicht auf dem Server liegt. Ein Programm, das den Ordner teilt, etwa ein Slicer in Docker, kann sie dort öffnen. In der Liste der Entwürfe erscheint die Datei nicht. Liegt eine Datei dieses Namens schon dort, sagt es die Meldung, und ein zweiter Druck auf den Knopf ersetzt sie.
 
-Das ist kein gleichzeitiges Bearbeiten: Wer eine Datei öffnet, arbeitet an einer eigenen Kopie. Hat inzwischen jemand anderes die Datei geändert, verweigert layerling das Überschreiben.
+Das ist kein gleichzeitiges Bearbeiten: Wer eine Datei öffnet, arbeitet an einer eigenen Kopie. Hat inzwischen jemand anderes die Datei geändert, verweigert layerling das Überschreiben. Öffne den Entwurf dann noch einmal von der Startseite: Dateien, Notizen und Messungen beider Seiten werden zusammengeführt. Wurden auch die Körper auf beiden Seiten geändert, öffnet sich die Fassung vom Server, und deine bleibt als eigener Entwurf in diesem Browser; eine Meldung nennt seinen Namen.
 
 Auf layerling.com ist diese Funktion nicht eingeschaltet. Wie du sie auf einem eigenen Server einrichtest, steht in der [README auf GitHub](https://github.com/henmedia/layerling/blob/main/README.de.md#gemeinsame-entwürfe-im-netz).

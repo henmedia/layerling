@@ -219,6 +219,6 @@ Két dolog gyorsítja ezt: a kezdőlapon a {{ui:dashboard.sendAllToServer}} egys
 
 A többi exportformátum (STL, 3MF, OBJ, STEP, SVG, DXF, PNG és a rajz) ugyanabba a mappába is kerülhet: az exportablakban a(z) {{ui:export.saveToShared}} a fájlt a terved mellé írja, vagy egy nem a szerveren lévő tervnél abba a mappába, amelyet a kezdőlapon nyitva tartasz. Egy program, amely osztozik a mappán, például egy Dockerben futó szeletelő, onnan megnyithatja. A fájl nem jelenik meg a tervek listájában. Ha már van ott ilyen nevű fájl, az üzenet jelzi, és a gomb újbóli megnyomása lecseréli.
 
-Ez nem egyidejű szerkesztés: aki megnyit egy fájlt, a saját másolatán dolgozik. Ha közben valaki más módosította a fájlt, a layerling megtagadja a felülírását.
+Ez nem egyidejű szerkesztés: aki megnyit egy fájlt, a saját másolatán dolgozik. Ha közben valaki más módosította a fájlt, a layerling megtagadja a felülírását. Ilyenkor nyisd meg újra a tervet a kezdőlapról: a két oldal fájljai, jegyzetei és mérései egyesülnek. Ha a testek is mindkét oldalon változtak, a szerveren lévő változat nyílik meg, a tiéd pedig külön tervként megmarad ebben a böngészőben; egy üzenet megmondja a nevét.
 
 A layerling.com-on ez a funkció nincs bekapcsolva. Hogy a saját szervereden hogyan állíthatod be, azt a [GitHubon lévő README](https://github.com/henmedia/layerling/blob/main/README.md) írja le.

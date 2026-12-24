@@ -287,7 +287,9 @@ the whole store; the last one saved in any browser wins. Delete the file to go b
 
 Opening a design from the server gives you a private local working copy. Saving back checks the revision on the server
 first; if someone else changed the file in the meantime, layerling refuses to overwrite it and asks you to reload or save
-under a different name. This is shared file storage, not simultaneous editing.
+under a different name. Opened again from the start page, the design has the files, notes and measurements of both sides.
+If the bodies were changed on both sides too, the version on the server opens, and yours is kept as a design of its own in
+the browser, with a message that names it. This is shared file storage, not simultaneous editing.
 
 Behind an authenticating reverse proxy (such as Authelia, oauth2-proxy, Cloudflare Access, or HTTP Basic Auth), set `LAYERLING_USER_HEADER` to the header your proxy sets (e.g. `LAYERLING_USER_HEADER=X-Forwarded-Email` or in Apache `SetEnv LAYERLING_USER_HEADER Remote-User`) to isolate each user's designs into `.users/<user>/`. This is only safe when layerling can be reached through the proxy alone, so nobody can send arbitrary headers directly to the server.
 

@@ -219,6 +219,6 @@ Bunu iki şey hızlandırır: başlangıç sayfasındaki {{ui:dashboard.sendAllT
 
 Diğer dışa aktarma biçimleri (STL, 3MF, OBJ, STEP, SVG, DXF, PNG ve teknik çizim) aynı klasöre gidebilir: dışa aktarma penceresinde {{ui:export.saveToShared}}, dosyayı tasarımınızın yanına veya sunucuda olmayan bir tasarım için başlangıç sayfasında açık olan klasöre yazar. Klasörü paylaşan bir program — örneğin Docker içindeki bir dilimleyici — dosyayı oradan açabilir. Dosya tasarımlar listesinde görünmez. Orada aynı adda bir dosya zaten varsa mesaj bunu bildirir ve düğmeye tekrar basmak dosyanın üzerine yazar.
 
-Bu eşzamanlı düzenleme değildir: bir dosyayı açan herkes kendi kopyası üzerinde çalışır. Bu arada başka biri dosyayı değiştirmişse layerling üzerine yazmayı reddeder.
+Bu eşzamanlı düzenleme değildir: bir dosyayı açan herkes kendi kopyası üzerinde çalışır. Bu arada başka biri dosyayı değiştirmişse layerling üzerine yazmayı reddeder. Bu durumda tasarımı başlangıç sayfasından yeniden açın: iki tarafın dosyaları, notları ve ölçümleri birleştirilir. Gövdeler de iki tarafta değiştirilmişse sunucudaki sürüm açılır, sizinki ise bu tarayıcıda ayrı bir tasarım olarak kalır; bir mesaj adını söyler.
 
 layerling.com üzerinde bu işlev açık değildir. Kendi sunucunuzda nasıl kurulacağı [GitHub üzerindeki README](https://github.com/henmedia/layerling/blob/main/README.md) içinde açıklanmıştır.
