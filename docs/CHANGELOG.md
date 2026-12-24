@@ -6,6 +6,12 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Hollow on an egg in halves answers at once**: the halves have a wall of their own already, and where a second one finds no room in it, the panel now says so within about a second and tells where their wall thickness is set. Before, it tried for half a minute, on some eggs for up to four minutes, and then only said that the walls were too thick. A transition with a wall of its own gets its answer at once too where no second wall fits, and an egg with a crack round it is hollowed in seconds instead of after half a minute or more. What the exact way refused once for a body is remembered for every shape, not only for imported meshes, so asking for the same walls again answers right away.
+
+- **Hollowing stops when nobody waits for it any more**: closing the Hollow panel, choosing another wall, undoing or leaving the design now ends a long hollowing on the mesh at once. Before, it ran on for up to three minutes, and joining, cutting or exporting something else waited behind it.
+
+- **Hollow on an imported mesh tries the exact way again for other walls and sides**: once a mesh had been refused with one wall and one side open, every other wall and side was hollowed as a mesh as well. Now a refusal counts only for the walls and the open sides it was given for, so a thinner wall or another open side can still come out exact; where it cannot, that takes a few seconds longer than before.
+
 - **The green turn arrow counts like the panel**: a number typed at the green arrow (Y) stood in the panel with the opposite sign, 0.37 as -0.37. The number at the arrow, the angle shown while you drag and the mouse wheel now count the way Rotate Y in the panel does, also for mirrored bodies, several bodies, groups and on a turned workplane, and the field opens with the panel's number (-45, not 315). So a number typed at the green arrow turns the other way than before, and so does a notch of the wheel there. Dragging turns a body as ever, and the red and blue arrows turn the same way as before.
 
 - **The bar in the sketch no longer covers "Extrusion sketch"**: with a line, a point or a picture selected, the bar with its actions lay on the green field that picks what the sketch becomes. It now stands just below it.
