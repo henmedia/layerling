@@ -436,7 +436,12 @@ function walkSketchPaths(profile: SketchProfile, segments: readonly SketchSegmen
   return paths;
 }
 
-function sampledPath(path: OrderedCadSketchPath) {
+/** Whether the ring of `inner` lies inside that of `outer`, asked as cadSketchRegions asks it. */
+export function stepsInside(inner: readonly OrderedCadSketchStep[], outer: readonly OrderedCadSketchStep[]) {
+  return polygonInside(sampledPath({ steps: inner }), sampledPath({ steps: outer }));
+}
+
+function sampledPath(path: { steps: readonly OrderedCadSketchStep[] }) {
   const samples: Array<{ x: number; z: number }> = [];
   path.steps.forEach(({ segment, from, to }, stepIndex) => {
     if (stepIndex === 0) samples.push({ x: from.x, z: from.z });

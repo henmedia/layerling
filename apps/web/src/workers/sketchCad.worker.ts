@@ -6,21 +6,18 @@ import { announceKernel } from "@/lib/cadKernelGate";
 import { assertCadKernelRunnable } from "@/lib/wasmSupport";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
 import { sketchCadDeflection, sketchRevolveCadDeflection } from "@/lib/sketchCadDeflection";
-import { cadSketchRegions } from "@/lib/sketchCadProfile";
+import { cadSketchRegions, stepsInside } from "@/lib/sketchCadProfile";
+import { buildExtrudedSketchSolid } from "@/lib/cadSketchExtrude";
 import { buildRevolvedSketchSolid } from "@/lib/cadSketchRevolve";
 import { buildStrokedSketchSolid, chamferTopEdges } from "@/lib/cadSketchStroke";
 import { buildSweptSketchSolid } from "@/lib/cadSketchSweep";
 import { buildSketchLoftSolid } from "@/lib/cadSketchLoft";
 import { buildInsetSketchSolid } from "@/lib/cadSketchInset";
-import { pathWire } from "@/lib/sketchCadWire";
 import { buildMessage } from "@/lib/buildStamp";
 import { meshTreatedBody } from "@/lib/cadMeshAccuracy";
 import { fromBrepSafe } from "@/lib/cadBrepSafety";
 import { tessellateCappingFlatGaps } from "@/lib/cadRuledStrips";
 import { SKETCH_EDGE_FAILED, SKETCH_INSET_UNSUPPORTED, SKETCH_STROKE_UNSUPPORTED, type SketchCadBuildRequest, type SketchCadBuildResponse } from "@/lib/sketchCadTypes";
-
-/** Past this many edges in a sketch's outlines the kernel's validity check is skipped (it takes seconds to minutes there). */
-const LARGE_SKETCH_EDGES = 1500;
 
 let kernelPromise: Promise<OcctKernel> | null = null;
 
@@ -93,17 +90,7 @@ async function handleRequest(event: MessageEvent<SketchCadBuildRequest>) {
     } else {
       const regions = cadSketchRegions(request.profile);
       if (regions.length === 0) throw new Error("No closed profile found. Draw at least one closed loop and ensure it has no degenerate (zero-area) geometry.");
-      const solids: ShapeHandle[] = regions.map((region) => {
-        let face = cad!.makeFace(pathWire(cad!, region.outer));
-        if (region.holes.length > 0) face = cad!.addHolesInFace(face, region.holes.map((hole) => pathWire(cad!, hole)));
-        return cad!.extrude(face, 0, request.height, 0);
-      });
-      result = solids.length === 1 ? solids[0] : cad.makeCompound(solids);
-      // The validity check grows steeply with the edges: a stroked traced drawing (7 000 straight pieces,
-      // a hole in it) took 51 s of a 56 s build (#461). A body that large is checked by its volume instead.
-      const edgeCount = regions.reduce((sum, region) => sum + region.outer.steps.length + region.holes.reduce((inner, hole) => inner + hole.steps.length, 0), 0);
-      const sound = edgeCount > LARGE_SKETCH_EDGES ? cad.getVolume(result) > 1e-9 : cad.isValid(result);
-      if (!sound) throw new Error("OpenCascade produced invalid sketch topology");
+      result = buildExtrudedSketchSolid(cad, regions, request.height, stepsInside);
     }
     if (request.topChamfer && !request.revolve && !request.sweep && !request.loft) {
       const chamfered = chamferTopEdges(cad, result, request.height, request.topChamfer);
