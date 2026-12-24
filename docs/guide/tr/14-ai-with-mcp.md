@@ -98,7 +98,7 @@ Yapay zekâ, düzenleyicideki kendi kullanımınızla aynı yol üzerinden sizin
 | `layerling_move_object` | bir nesneyi nesne listesinde başka bir yere taşır |
 | `layerling_shape_settings` | bir veya daha fazla şekil türünün ayarlarını birimleri ve sınırlarıyla birlikte verir; yapay zekâ, ayarlamadan önce bunlara bakar |
 | `layerling_create_shape` | bir şekil oluşturur: kutu, silindir, metin (kavisli dahil), vida dişi, dişli, taslak gövdesi ve diğer tüm şekiller |
-| `layerling_import_file` | içe aktarma penceresinin yaptığı gibi bir dosyayı içe aktarır; renkli bir OBJ veya 3MF dosyasını renk başına bir gövde, birden fazla nesne içeren bir 3MF dosyasını ise nesne başına bir gövde olarak alır |
+| `layerling_import_file` | içe aktarma penceresinin yaptığı gibi bir dosyayı içe aktarır; renkli bir OBJ veya 3MF dosyasını renk başına bir gövde, birden fazla nesne içeren bir 3MF dosyasını ise nesne başına bir gövde olarak alır; ancak bütün renkleriyle birlikte kapalı olan bir gövdeyi tek boyalı gövde olarak alır |
 | `layerling_add_font` | bir TrueType, OpenType veya WOFF dosyasından metinler için kendi yazı tipinizi ekler; tarayıcıda kalır, tasarım yalnızca A'dan Z'ye, a'dan z'ye ve kullandığı diğer harfleri saklar |
 | `layerling_list_fonts` | yerleşik yazı tiplerini ve kendi eklediğiniz yazı tiplerini kimlik ve adlarıyla listeler |
 | `layerling_import_mesh` | tasarıma bir üçgen ağ getirir |

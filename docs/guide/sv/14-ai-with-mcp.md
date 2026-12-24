@@ -98,7 +98,7 @@ AI:n arbetar med samma funktioner som du, via samma väg som din användning i r
 | `layerling_move_object` | flyttar ett objekt till en annan plats i objektlistan |
 | `layerling_shape_settings` | ger inställningarna för en eller flera sorters former, med enheter och gränser; AI:n slår upp dem innan den ställer in dem |
 | `layerling_create_shape` | skapar en form: låda, cylinder, text (även längs båge), gänga, kugghjul, skisskropp och alla de andra |
-| `layerling_import_file` | importerar en fil som importfönstret gör: en färgad OBJ eller 3MF som en kropp per färg, en 3MF med flera objekt som en kropp per objekt |
+| `layerling_import_file` | importerar en fil som importfönstret gör: en färgad OBJ eller 3MF som en kropp per färg, en 3MF med flera objekt som en kropp per objekt, en kropp som är sluten först med alla sina färger tillsammans som en målad kropp |
 | `layerling_add_font` | lägger till ett eget typsnitt för text från en TrueType-, OpenType- eller WOFF-fil; det stannar i webbläsaren och en design behåller bara A till Z, a till z och de andra bokstäver den använder |
 | `layerling_list_fonts` | listar de inbyggda typsnitten och dina egna typsnitt, med id och namn |
 | `layerling_import_mesh` | tar in ett triangelnät i designen |

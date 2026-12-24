@@ -1830,7 +1830,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "guide.files.project": "LYL 是 layerling 本身的設計格式：整份設計（含歷史記錄）都在同一個檔案裡。在「匯出」下可選擇檔名，以及要一併帶走幾步復原——最少可選「無」，以便共用不含歷史記錄的設計。在 Chrome 與 Edge 中可自行選擇資料夾，Ctrl+S 會再次儲存到該檔案；其他瀏覽器則會下載。較舊的 .skf 檔案仍可開啟。安裝應用程式後（Chrome 或 Edge），在檔案管理員中連按兩下 .lyl 檔案，即可在 layerling 中開啟它。",
   "guide.files.earlierVersions": "早期版本：在 Ctrl+S 覆寫 .lyl 檔案之前，會保留檔案原本的樣子，工作時每隔幾分鐘還會保留一次中間狀態；匯出 → LYL → 早期版本 可把每個版本作為新設計重新開啟。它們只在這台電腦上：請不時把所有設計備份到一個檔案，並存放在第二個位置——你的設計，你的備份。",
   "guide.files.export": "STL、3MF 與 OBJ 供切片軟體使用（3MF 與 OBJ 含顏色），STEP 供完整的 CAD 程式使用，SVG 用於平面輪廓。隱藏的零件不會包含在內。「材料」方塊會顯示以實體計算的體積、重量與線材長度（公尺）。PNG 會儲存視圖的圖片，可選擇使用透明背景。",
-  "guide.files.import": "可匯入 STL、OBJ、3MF、STEP 與 SVG 並在其周圍建模，PNG 或 JPG 圖片會被描摹成寬 50 mm 的輪廓。有顏色的 OBJ 或 3MF 會依顏色各自成為一個實體，含多個物件的 3MF 則依物件各自成為一個實體；匯入 OBJ 時，可同時選取其 .mtl 或 Tinkercad 的 ZIP。「修改」區域的「簡化網格」可讓三角形數量極多的網格更精簡，並提供前後對照視圖；切割與群組仍能處理多少三角形，可在工作區設定中調整。",
+  "guide.files.import": "可匯入 STL、OBJ、3MF、STEP 與 SVG 並在其周圍建模，PNG 或 JPG 圖片會被描摹成寬 50 mm 的輪廓。有顏色的 OBJ 或 3MF 會依顏色各自成為一個實體，含多個物件的 3MF 則依物件各自成為一個實體；匯入 OBJ 時，可同時選取其 .mtl 或 Tinkercad 的 ZIP。「修改」區域的「簡化網格」可讓三角形數量極多的網格更精簡，並提供前後對照視圖；切割與群組仍能處理多少三角形，可在工作區設定中調整。3MF 中只有所有顏色合在一起才封閉的實體（例如在 layerling 中上過色的實體）仍是一個實體，這些顏色會作為上色保留在上面。",
   "guide.files.bugReport": "底部頁尾的「錯誤回報」會儲存一個 ZIP，內含存成 .lyl 的設計，以及記錄版本、瀏覽器與最近訊息的文字檔，可附加於論壇或 GitHub。",
   "guide.files.storeOff": "在自己的伺服器上，於 index.html 旁建立名為 store 的資料夾，即可將設計除了瀏覽器之外也儲存在伺服器上。這需要 PHP。",
   "guide.files.storeOn": "此安裝也會將設計儲存在伺服器上。起始頁會在你的瀏覽器設計旁顯示該資料夾：把設計拖進去、建立子資料夾，或直接在該處建立新設計——它會自動儲存。自訂形狀也可以放進去，放在「Custom shapes」資料夾中。",

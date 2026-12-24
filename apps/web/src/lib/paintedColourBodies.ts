@@ -1,0 +1,306 @@
+import { FALLBACK_PART_COLORS } from "@/lib/coloredImport";
+import { EdgeTable } from "@/lib/edgeTable";
+import { weldFlatOnGrid } from "@/lib/gridWeld";
+import { closeSeams } from "@/lib/meshSeams";
+import { bodiesRound, slanted, turnThrough } from "@/lib/openscadCutFaces";
+
+/**
+ * A closed body in several colours, as a painted one is written to a 3MF, came in as one open shell per colour. Here
+ * the triangles of such a body are put under one key, that of its largest colour, and the other colours become its paint
+ * (withSlicerPaint in threemfImport.ts). Colours that are closed bodies of their own stay bodies.
+ */
+
+/** What of the triangles read from a 3MF is looked at and changed, one entry of `items`, `keys` and `paints` per triangle (threemfImport.ts). */
+type ReadTriangles = {
+  positions: ArrayLike<number>;
+  items: readonly number[];
+  keys: string[];
+  paints: string[] | null;
+  colors: Map<string, { color?: string; label?: string }>;
+  refined: ReadonlySet<number>;
+  partOf: Map<string, string | null>;
+  /** By object in the build, the key of its own colour. */
+  ownKeys: ReadonlyMap<number, string>;
+};
+
+/** Faces at one edge that are paired by the angle between them; more hang together all. */
+const MAX_PAIRED = 32;
+/**
+ * Triangles of an object at most: a body shown with paint takes far more memory than two without (2.5 GB instead of 1 GB
+ * for two million triangles), so an object of more comes in as one body per colour, as before.
+ */
+export const PAINTED_OBJECT_MAX_TRIANGLES = 1_000_000;
+
+/**
+ * The faces of `own` (nine numbers each) that belong to a body of several colours, 1 for each, or null when there is none.
+ * `colours` numbers the colour of each face. A body is a closed shell: every edge used as often one way as the other. It
+ * is of several colours where one of them does not close by itself, or where a hollow in it has another colour.
+ */
+export function facesOfPaintedBodies(own: ArrayLike<number>, colours: ArrayLike<number>, colourCount: number): Uint8Array | null {
+  const faceCount = colours.length;
+  const { ids } = weldFlatOnGrid(own, 1e-6);
+  const next = (side: number) => (side % 3 === 2 ? side - 2 : side + 1);
+  // The sides at each edge, as a list linked through the sides.
+  const table = new EdgeTable(faceCount * 3);
+  const last = new Int32Array(table.capacity).fill(-1);
+  const before = new Int32Array(faceCount * 3);
+  /** A face with two corners in one place: its sides cancel each other out. */
+  const flat = new Uint8Array(faceCount);
+  /** Whether a side is the last one at its edge. */
+  const lastSide = new Uint8Array(faceCount * 3);
+  for (let face = 0; face < faceCount; face += 1) {
+    const a = ids[face * 3], b = ids[face * 3 + 1], c = ids[face * 3 + 2];
+    if (a === b || b === c || c === a) {
+      flat[face] = 1;
+      continue;
+    }
+    for (let side = face * 3; side < face * 3 + 3; side += 1) {
+      const slot = table.slot(ids[side], ids[next(side)]);
+      before[side] = last[slot];
+      if (before[side] >= 0) lastSide[before[side]] = 0;
+      lastSide[side] = 1;
+      last[slot] = side;
+    }
+  }
+
+  // The faces that hang together, each shell known by one of its faces.
+  const parent = new Int32Array(faceCount);
+  for (let face = 0; face < faceCount; face += 1) parent[face] = face;
+  const shellOf = (face: number) => {
+    let root = face;
+    while (parent[root] !== root) root = parent[root] = parent[parent[root]];
+    return root;
+  };
+  const join = (one: number, other: number) => { parent[shellOf(one)] = shellOf(other); };
+  const openAt: number[] = [];
+  /** Joins the sides at an edge that belong together, as many one way as the other. */
+  const joinSides = (sides: readonly number[]) => {
+    const [first] = sides;
+    if (sides.length === 2 || sides.length > MAX_PAIRED) {
+      for (const side of sides) join((side / 3) | 0, (first / 3) | 0);
+      return;
+    }
+    // Where bodies touch, a face goes on to the one across the material.
+    for (const side of sides) {
+      let best = -1, least = Infinity;
+      for (const other of sides) {
+        if (ids[other] === ids[side]) continue;
+        const angle = turnThrough(own, side, other);
+        if (best < 0 || angle < least) [best, least] = [other, angle];
+      }
+      join((side / 3) | 0, (best / 3) | 0);
+    }
+  };
+  const net = new Int32Array(colourCount);
+  for (let at = 0; at < faceCount * 3; at += 1) {
+    // Each edge once, by its last side: in the order of the faces, whose shells lie close together.
+    if (flat[(at / 3) | 0] || !lastSide[at]) continue;
+    const one = at;
+    const two = before[one];
+    // Nearly every edge: two faces, turned alike.
+    if (two >= 0 && before[two] < 0 && ids[one] !== ids[two]) {
+      join((one / 3) | 0, (two / 3) | 0);
+      continue;
+    }
+    const sides: number[] = [];
+    for (let side = one; side >= 0; side = before[side]) sides.push(side);
+    let sum = 0;
+    for (const side of sides) {
+      const way = ids[side] < ids[next(side)] ? 1 : -1;
+      net[colours[(side / 3) | 0]] += way;
+      sum += way;
+    }
+    const closed = new Map<number, number[]>();
+    const others: number[] = [];
+    for (const side of sides) {
+      const colour = colours[(side / 3) | 0];
+      if (net[colour] !== 0) others.push(side);
+      else if (closed.has(colour)) closed.get(colour)!.push(side);
+      else closed.set(colour, [side]);
+    }
+    for (const side of sides) net[colours[(side / 3) | 0]] = 0;
+    // A colour that closes at the edge by itself has nothing to do with the others there.
+    closed.forEach(joinSides);
+    if (sum === 0 && others.length) joinSides(others);
+    else for (const side of others) openAt.push((side / 3) | 0);
+  }
+
+  // By shell: whether it is closed, its colour (-2 for several) and its volume, from a corner of its own.
+  const open = new Uint8Array(faceCount);
+  for (const face of openAt) open[shellOf(face)] = 1;
+  const colourOf = new Int32Array(faceCount).fill(-1);
+  const volume = new Float64Array(faceCount);
+  let several = false, inwards = false;
+  for (let face = 0; face < faceCount; face += 1) {
+    if (flat[face]) continue;
+    const shell = shellOf(face);
+    if (colourOf[shell] === -1) colourOf[shell] = colours[face];
+    else if (colourOf[shell] !== colours[face]) colourOf[shell] = -2;
+    const at = face * 9, from = shell * 9;
+    const ax = own[at] - own[from], ay = own[at + 1] - own[from + 1], az = own[at + 2] - own[from + 2];
+    const bx = own[at + 3] - own[from], by = own[at + 4] - own[from + 1], bz = own[at + 5] - own[from + 2];
+    const cx = own[at + 6] - own[from], cy = own[at + 7] - own[from + 1], cz = own[at + 8] - own[from + 2];
+    volume[shell] += ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx);
+  }
+  const painted = new Uint8Array(faceCount);
+  for (let shell = 0; shell < faceCount; shell += 1) {
+    if (parent[shell] !== shell || open[shell] || flat[shell]) continue;
+    if (colourOf[shell] === -2) several = Boolean((painted[shell] = 1));
+    if (volume[shell] < 0) inwards = true;
+  }
+  if (inwards && joinHollows()) several = true;
+  if (!several) return null;
+  const result = new Uint8Array(faceCount);
+  for (let face = 0; face < faceCount; face += 1) result[face] = flat[face] ? 1 : painted[shellOf(face)];
+  return result;
+
+  /** A closed shell turned inwards is a hollow, and belongs to the body round it. Whether that made a body one of several colours. */
+  function joinHollows() {
+    const facesIn = new Map<number, number[]>();
+    for (let face = 0; face < faceCount; face += 1) {
+      const shell = shellOf(face);
+      if (flat[face] || open[shell]) continue;
+      const list = facesIn.get(shell);
+      if (list) list.push(face); else facesIn.set(shell, [face]);
+    }
+    const shells = [...facesIn.keys()];
+    const bodies = shells.filter((shell) => volume[shell] > 0);
+    const hollows = shells.filter((shell) => volume[shell] < 0);
+    // Looked for from just behind the largest face of the hollow, in the material: what fills the hollow is not round it.
+    const points = hollows.map((shell) => {
+      let point = [0, 0, 0], most = -1;
+      for (const face of facesIn.get(shell)!) {
+        const [a, b, c] = [0, 3, 6].map((corner) => [0, 1, 2].map((axis) => own[face * 9 + corner + axis]));
+        const [u, v] = [b, c].map((corner) => corner.map((value, axis) => value - a[axis]));
+        const normal = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+        const area = Math.hypot(...normal);
+        if (!(area > most)) continue;
+        most = area;
+        const behind = area > 0 ? Math.min(1e-3, Math.sqrt(area) / 100) / area : 0;
+        point = [0, 1, 2].map((axis) => (a[axis] + b[axis] + c[axis]) / 3 - normal[axis] * behind);
+      }
+      const [x, y, z] = slanted(point[0], point[1], point[2]);
+      return { x, y, z };
+    });
+    // The closest body round it, before all one that has the hollow's colour.
+    const has = (body: number, colour: number) => colourOf[body] === colour || (colourOf[body] === -2 && facesIn.get(body)!.some((face) => colours[face] === colour));
+    const round = hollows.map(() => ({ body: -1, distance: Infinity, own: false }));
+    const all = bodiesRound(own, bodies.map((shell) => facesIn.get(shell)!), points, (index, hollow, distance) => {
+      const best = round[hollow];
+      const same = has(bodies[index], colourOf[hollows[hollow]]);
+      if (same === best.own ? distance < best.distance : same) Object.assign(best, { body: bodies[index], distance, own: same });
+    });
+    if (!all) {
+      // Too many to look through: with a painted body they go to it, else everything stays as it is.
+      if (several) for (const hollow of hollows) painted[hollow] = 1;
+      return false;
+    }
+    let found = false;
+    round.forEach(({ body }, index) => {
+      if (body >= 0 && !painted[body] && (colourOf[hollows[index]] === -2 || colourOf[hollows[index]] !== colourOf[body])) found = Boolean((painted[body] = 1));
+    });
+    round.forEach(({ body }, index) => {
+      if (body >= 0) painted[hollows[index]] = painted[body];
+    });
+    return found;
+  }
+}
+
+/** Twice the area of a triangle, its nine numbers from `at` on. */
+function doubleArea(positions: ArrayLike<number>, at: number) {
+  const [ux, uy, uz] = [positions[at + 3] - positions[at], positions[at + 4] - positions[at + 1], positions[at + 5] - positions[at + 2]];
+  const [vx, vy, vz] = [positions[at + 6] - positions[at], positions[at + 7] - positions[at + 1], positions[at + 8] - positions[at + 2]];
+  return Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx);
+}
+
+/**
+ * Puts the triangles of every closed body of several colours under one key, in place, with the colours as `paints`. The
+ * bodies of an object that are painted so become one. `maxColours`: an object of more is left alone. `oneBodyEach`: each
+ * object was one body where it was written (layerling's own files), so with a part of it painted all of it is one.
+ * `color`: that of faces the file gives none. Whether there was such a body.
+ */
+export function paintColouredBodies(triangles: ReadTriangles, { maxColours, oneBodyEach, color }: { maxColours: number; oneBodyEach: boolean; color?: string }) {
+  const { positions, items, keys, colors } = triangles;
+  // Mostly each object has one colour, and there is nothing to look at.
+  const coloursOf = new Map<number, Map<string, number>>();
+  for (let index = 0; index < keys.length; index += 1) {
+    if (index && items[index] === items[index - 1] && keys[index] === keys[index - 1]) continue;
+    let own = coloursOf.get(items[index]);
+    if (!own) coloursOf.set(items[index], (own = new Map()));
+    if (!own.has(keys[index])) own.set(keys[index], own.size);
+  }
+  const wanted = new Map<number, number[]>();
+  coloursOf.forEach((own, item) => {
+    if (own.size > 1 && own.size - (own.has("") ? 1 : 0) <= maxColours) wanted.set(item, []);
+  });
+  if (!wanted.size) return false;
+  for (let index = 0; index < items.length; index += 1) wanted.get(items[index])?.push(index);
+  wanted.forEach((faces, item) => { if (faces.length > PAINTED_OBJECT_MAX_TRIANGLES) wanted.delete(item); });
+
+  let any = false;
+  wanted.forEach((faces, item) => {
+    const numbers = coloursOf.get(item)!;
+    let own: ArrayLike<number> = positions;
+    if (faces.length < keys.length) {
+      const copy = new Float64Array(faces.length * 9);
+      faces.forEach((triangle, face) => {
+        for (let at = 0; at < 9; at += 1) copy[face * 9 + at] = positions[triangle * 9 + at];
+      });
+      own = copy;
+    }
+    let painted: Uint8Array | null;
+    if (triangles.refined.has(item)) {
+      // Triangles the slicer split meet others in the middle of their sides: looked at as the body will be closed there.
+      const sealed = closeSeams(own, Uint32Array.from({ length: faces.length * 3 }, (_, corner) => corner), 1e-6);
+      const corners = new Float64Array(sealed.faces.length * 3);
+      sealed.faces.forEach((corner, at) => {
+        for (let axis = 0; axis < 3; axis += 1) corners[at * 3 + axis] = sealed.positions[corner * 3 + axis];
+      });
+      const found = facesOfPaintedBodies(corners, Int32Array.from(sealed.source, (face) => numbers.get(keys[faces[face]])!), numbers.size);
+      painted = found && new Uint8Array(faces.length).fill(1);
+      if (found) sealed.source.forEach((face, at) => { painted![face] = found[at]; });
+    } else {
+      painted = facesOfPaintedBodies(own, Int32Array.from(faces, (triangle) => numbers.get(keys[triangle])!), numbers.size);
+    }
+    if (!painted) return;
+    any = true;
+    if (oneBodyEach) painted.fill(1);
+
+    // A colour for every key, those the file names none for one that no other has.
+    const used = new Set([...numbers.keys()].map((key) => colors.get(key)?.color?.toLowerCase()).filter((value) => value !== undefined));
+    const hexOf = new Map([...numbers.keys()].map((key): [string, string] => {
+      const known = colors.get(key)?.color?.toLowerCase();
+      if (known) return [key, known];
+      const filament = Number(/^filament:(\d+)$/.exec(key)?.[1] ?? 0);
+      const wishes = [filament ? FALLBACK_PART_COLORS[(filament - 1) % FALLBACK_PART_COLORS.length] : color?.toLowerCase() ?? FALLBACK_PART_COLORS[0], ...FALLBACK_PART_COLORS];
+      const free = wishes.find((wish) => !used.has(wish)) ?? wishes[0];
+      used.add(free);
+      return [key, free];
+    }));
+    // The body takes the colour that covers most of it; of two as large, the object's own, else the one that comes first.
+    const areas = new Map<string, number>();
+    faces.forEach((triangle, face) => {
+      if (painted[face]) areas.set(keys[triangle], (areas.get(keys[triangle]) ?? 0) + doubleArea(own, face * 9));
+    });
+    const most = Math.max(...areas.values());
+    const large = [...areas.keys()].filter((key) => areas.get(key)! >= most * (1 - 1e-6));
+    const base = large.find((key) => key === triangles.ownKeys.get(item)) ?? large[0];
+    const bodyKey = `painted:${hexOf.get(base)!}`;
+    const paintKeys = new Map([...hexOf].map(([key, hex]): [string, string] => [key, hex === hexOf.get(base) ? "" : `rgb:${hex}`]));
+    colors.set(bodyKey, { color: hexOf.get(base)!, label: colors.get(base)?.label });
+    paintKeys.forEach((key, from) => {
+      if (key && !colors.has(key)) colors.set(key, { color: hexOf.get(from)! });
+    });
+    const parts = new Set([...areas.keys()].map((key) => triangles.partOf.get(`${item}|${key}`)));
+    triangles.partOf.set(`${item}|${bodyKey}`, parts.size === 1 ? [...parts][0] ?? null : null);
+
+    const paints = (triangles.paints ??= new Array<string>(keys.length).fill(""));
+    faces.forEach((triangle, face) => {
+      if (!painted[face]) return;
+      const slicer = paints[triangle];
+      paints[triangle] = !slicer ? paintKeys.get(keys[triangle])! : colors.get(slicer)?.color?.toLowerCase() === hexOf.get(base) ? "" : slicer;
+      keys[triangle] = bodyKey;
+    });
+  });
+  return any;
+}

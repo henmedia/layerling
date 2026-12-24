@@ -5,6 +5,7 @@ import { FALLBACK_PART_COLORS, normalizeHexColor, placeColoredParts } from "@/li
 import type { PaintStroke, PaintVec3 } from "@/lib/paint";
 import { closeSeams } from "@/lib/meshSeams";
 import { openscadCutColour, recolourOpenscadCutFaces } from "@/lib/openscadCutFaces";
+import { paintColouredBodies } from "@/lib/paintedColourBodies";
 import { shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import { PAINT_MAX_FACE_COUNT, PAINT_MAX_STROKES, paintFaceRuns, SLICER_PAINT_MAX_PIECES, slicerPaintPieces } from "@/lib/slicerPaint";
 
@@ -617,11 +618,16 @@ function parseModelPart(bytes: Uint8Array, options: ThreeMfReadOptions): ModelPa
   };
 }
 
+/** The program the file names as the one that wrote it. */
+function applicationOf(doc: Document) {
+  return [...(doc.documentElement?.children ?? [])].find((child) => localName(child) === "metadata" && child.getAttribute("name") === "Application")?.textContent;
+}
+
 /** OpenSCAD names itself in the metadata, and where those are switched off its objects "OpenSCAD Model" or, several, "OpenSCAD Model 1". */
 function writtenByOpenscad(doc: Document) {
-  const application = [...(doc.documentElement?.children ?? [])].find((child) => localName(child) === "metadata" && child.getAttribute("name") === "Application");
-  return application
-    ? /^\s*openscad\b/i.test(application.textContent ?? "")
+  const application = applicationOf(doc);
+  return typeof application === "string"
+    ? /^\s*openscad\b/i.test(application)
     : /^OpenSCAD Model( \d+)?$/.test(doc.querySelector("object")?.getAttribute("name") ?? "");
 }
 
@@ -923,6 +929,8 @@ type ColoredTriangles = {
   partOf: Map<string, string | null>;
   /** By object in the build, the key of the colour OpenSCAD gave its cut faces. */
   cutKeys: Map<number, string>;
+  /** By object in the build, the key of its own colour. */
+  ownKeys: Map<number, string>;
   /** The parts the file refers to and does not hold, by path and id. */
   missing: Set<string>;
 };
@@ -1116,6 +1124,7 @@ function extractObjectMesh(
     ? [vertices[index * 3], vertices[index * 3 + 1], vertices[index * 3 + 2]]
     : transformVertexAt(index));
   const objectOwn = colorFor(objectPid, objectPindex);
+  if (objectOwn && !out.ownKeys.has(context.item)) out.ownKeys.set(context.item, objectOwn.key);
   const cutColour = part.openscad ? openscadCutColour(objectOwn?.color) : undefined;
   if (cutColour) out.cutKeys.set(context.item, `rgb:${cutColour}`);
   // A slicer often repeats one material on thousands of adjacent faces. Cache
@@ -1243,7 +1252,7 @@ function extractObjectMesh(
  * may nest.
  */
 function gatherMeshes(files: Record<string, Uint8Array>, mainKey: string, main: ModelPart, slicer: SlicerFilaments | null, options: ThreeMfReadOptions, curaAsParts = options.saved === true): ColoredTriangles {
-  const out: ColoredTriangles = { positions: [], items: [], itemNames: [], itemObjectIds: [], keys: [], colors: new Map(), painted: 0, paints: options.paint ? [] : null, refined: new Set(), paintSplitWork: 0, paintDiscardedWork: 0, paintNibbles: 0, leftOutCura: false, partOf: new Map(), cutKeys: new Map(), missing: new Set() };
+  const out: ColoredTriangles = { positions: [], items: [], itemNames: [], itemObjectIds: [], keys: [], colors: new Map(), painted: 0, paints: options.paint ? [] : null, refined: new Set(), paintSplitWork: 0, paintDiscardedWork: 0, paintNibbles: 0, leftOutCura: false, partOf: new Map(), cutKeys: new Map(), ownKeys: new Map(), missing: new Set() };
   const mainPath = normalizePackagePath(mainKey);
   const parts = new Map<string, ModelPart>([[mainPath, main]]);
   const keyByLowerCase = new Map(Object.keys(files).map((key) => [normalizePackagePath(key), key]));
@@ -1458,7 +1467,7 @@ function readPackage(buffer: ArrayBuffer, options: ThreeMfReadOptions = {}) {
   // 4. The slicer's colour changes by height, by object (Discussion #2108). The slicers keep them in millimetres,
   // whatever unit the model names.
   const heightChanges = readHeightColourChanges(files, [...new Set(triangles.itemObjectIds)], slicer?.colors ?? []);
-  return { ...triangles, heightChanges, partNames: slicer?.partNames ?? new Map<string, string>() };
+  return { ...triangles, heightChanges, byLayerling: applicationOf(main.doc)?.trim() === "layerling", partNames: slicer?.partNames ?? new Map<string, string>() };
 }
 
 /**
@@ -1485,9 +1494,13 @@ export type ThreeMfImportResult = {
    * measured from that shape's own bottom, upwards. Empty when the file has none.
    */
   heightChanges: Map<number, HeightColourPlan>;
+  /** A closed body in several colours came in as one painted body (paintColouredBodies): there may be fewer bodies than colours. */
+  joinedColors: boolean;
   /** Parts the file refers to and does not hold: left out, and the import says how many. */
   missingParts: number;
 };
+
+type ShapesOfFile = Omit<ThreeMfImportResult, "missingParts" | "joinedColors">;
 
 /** A body's colours by height: the colour at its bottom, if a change below it set one, and the changes inside it upwards. */
 export type HeightColourPlan = { startColor?: string; changes: HeightColourChange[] };
@@ -1518,7 +1531,7 @@ function changesFromBottom(changes: readonly HeightColourChange[], offset: numbe
  * The colour changes of each body that has some (see `heightChanges`): `groups` are the bodies' triangles, in the order
  * of the bodies, each with its object in the build and its colour.
  */
-function heightPlans(triangles: ReturnType<typeof readPackage>, groups: ReadonlyArray<{ item: number; positions: readonly number[]; color?: string }>) {
+function heightPlans(triangles: ReturnType<typeof readPackage>, groups: ReadonlyArray<{ item: number; positions: ArrayLike<number>; color?: string }>) {
   const plans = new Map<number, HeightColourPlan>();
   if (!triangles.heightChanges.size) return plans;
   const itemBottom = new Map<number, number>();
@@ -1540,7 +1553,7 @@ function heightPlans(triangles: ReturnType<typeof readPackage>, groups: Readonly
 }
 
 /** Whether a list of positions spans more than one point, as the mesh reader needs: a finite size above 0 along some axis. */
-function hasExtent(positions: readonly number[]) {
+function hasExtent(positions: ArrayLike<number>) {
   let minX = Infinity, minY = Infinity, minZ = Infinity, maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
   for (let index = 0; index < positions.length; index += 3) {
     const x = Math.fround(positions[index]), y = Math.fround(positions[index + 1]), z = Math.fround(positions[index + 2]);
@@ -1553,7 +1566,7 @@ function hasExtent(positions: readonly number[]) {
 }
 
 /** The lowest point (Layerling's y) of each object in the build, and of each list of positions. */
-function lowestY(positions: readonly number[]) {
+function lowestY(positions: ArrayLike<number>) {
   let low = Infinity;
   for (let index = 1; index < positions.length; index += 3) low = Math.min(low, positions[index]);
   return low;
@@ -1577,7 +1590,7 @@ function itemLabel(name: string | undefined) {
  * one of the neighbour's: the neighbour is split there too (closeSeams), so the mesh is closed again for the kernel, the
  * print check and the paint. Each face keeps the paint of the triangle it came from.
  */
-function sealedPaintedTriangles(positions: number[], paints: string[], refined: boolean): { positions: number[]; paints: string[] } {
+function sealedPaintedTriangles(positions: ArrayLike<number>, paints: string[], refined: boolean): { positions: ArrayLike<number>; paints: string[] } {
   if (!refined) return { positions, paints };
   const faces = new Uint32Array(positions.length / 3);
   for (let index = 0; index < faces.length; index += 1) faces[index] = index;
@@ -1635,7 +1648,8 @@ function withSlicerPaint(shape: WorkplaneShape, paints: readonly string[] | null
  * (`basematerials`, `m:colorgroup`, auch je Dreieck - so schreibt layerling)
  * oder aus dem Filament, das Bambu Studio, OrcaSlicer oder PrusaSlicer einem
  * Objekt oder Teil zugewiesen hat. Ein Objekt in einer Farbe bleibt ein
- * Koerper wie bisher. Faces painted in the slicer become paint on their body (withSlicerPaint): a body stays one body
+ * Koerper wie bisher. A closed body in several colours comes in as one painted body (paintedColourBodies.ts).
+ * Faces painted in the slicer become paint on their body (withSlicerPaint): a body stays one body
  * whatever is painted on it.
  */
 export function importedShapesFrom3mf(fileName: string, buffer: ArrayBuffer, placement: MeshPlacement = {}): ThreeMfImportResult {
@@ -1648,13 +1662,14 @@ export function importedShapesFrom3mf(fileName: string, buffer: ArrayBuffer, pla
     });
     triangles.cutKeys.forEach((cutKey, item) => recolourOpenscadCutFaces(triangles.positions, ofItem.get(item) ?? [], triangles.keys, cutKey));
   }
-  return { ...shapesOfTriangles(fileName, triangles, placement), missingParts: triangles.missing.size };
+  const joinedColors = paintColouredBodies(triangles, { maxColours: MAX_3MF_COLOR_PARTS, oneBodyEach: triangles.byLayerling, color: placement.color });
+  return { ...shapesOfTriangles(fileName, triangles, placement), joinedColors, missingParts: triangles.missing.size };
 }
 
-function shapesOfTriangles(fileName: string, triangles: ReturnType<typeof readPackage>, placement: MeshPlacement): Omit<ThreeMfImportResult, "missingParts"> {
+function shapesOfTriangles(fileName: string, triangles: ReturnType<typeof readPackage>, placement: MeshPlacement): ShapesOfFile {
   // The paint of each triangle, when any triangle has some.
   const paints = triangles.paints?.some(Boolean) ? triangles.paints : null;
-  const oneBody = (rawPositions: number[], rawPaints: string[] | null, item: number, key: string, leftOut: boolean, droppedColors: boolean, alreadySealed = false): Omit<ThreeMfImportResult, "missingParts"> => {
+  const oneBody = (rawPositions: ArrayLike<number>, rawPaints: string[] | null, item: number, key: string, leftOut: boolean, droppedColors: boolean, alreadySealed = false): ShapesOfFile => {
     // A mesh left out as no part would come back when a design reads the kept file again: the body carries its own mesh.
     const leftAlone = leftOut || triangles.leftOutCura;
     const { positions, paints: bodyPaints } = rawPaints && !alreadySealed
@@ -1688,36 +1703,46 @@ function shapesOfTriangles(fileName: string, triangles: ReturnType<typeof readPa
   const gradients = new Set([...keysIn].filter(([, keys]) => keys.size > MAX_3MF_COLOR_PARTS).map(([item]) => item));
   const droppedColors = gradients.size > 0;
   const order: Array<{ item: number; key: string }> = [];
-  const byGroup = new Map<string, number[]>();
-  const groupOf: number[][] = new Array(triangles.keys.length);
   // The group of each triangle by item and key, without a new "item|key" string for every triangle (a million
   // short strings for a large file; Antigravity, round 40). byGroup keeps the same names for the lookups below.
-  const groupsOfItem = new Map<number, Map<string, number[]>>();
+  const byGroup = new Map<string, Float64Array>();
+  const paintsOfGroup = new Map<ArrayLike<number>, string[]>();
+  const groupsOfItem = new Map<number, Map<string, number>>();
+  const groupOf = new Int32Array(triangles.keys.length);
+  const sizes: number[] = [];
   triangles.keys.forEach((ownKey, index) => {
     const item = triangles.items[index];
     const key = gradients.has(item) ? "" : ownKey;
     let ofItem = groupsOfItem.get(item);
     if (!ofItem) groupsOfItem.set(item, (ofItem = new Map()));
-    let positions = ofItem.get(key);
-    if (!positions) {
-      positions = [];
-      ofItem.set(key, positions);
-      byGroup.set(`${item}|${key}`, positions);
+    let group = ofItem.get(key);
+    if (group === undefined) {
+      group = order.length;
+      ofItem.set(key, group);
+      sizes.push(0);
       order.push({ item, key });
     }
-    groupOf[index] = positions;
+    groupOf[index] = group;
+    sizes[group] += 1;
   });
   // A file of one body in one colour is taken as it was read: its triangles are not copied into a group first
   // (36 MB for half a million triangles, thrown away at once). The paint of a group's triangles goes with them.
-  const paintsOfGroup = new Map<number[], string[]>();
   if (order.length > 1) {
-    groupOf.forEach((positions, index) => {
-      for (let offset = index * 9; offset < index * 9 + 9; offset += 1) positions.push(triangles.positions[offset]);
-      if (!paints) return;
-      let own = paintsOfGroup.get(positions);
-      if (!own) paintsOfGroup.set(positions, (own = []));
-      own.push(paints[index]);
+    // Each list made at its full length: one that grows as it is filled is copied over and over on the way.
+    const lists = sizes.map((size) => new Float64Array(size * 9));
+    const filled = new Int32Array(sizes.length);
+    const paintLists = sizes.map((): string[] => []);
+    order.forEach(({ item, key }, group) => {
+      byGroup.set(`${item}|${key}`, lists[group]);
+      if (paints) paintsOfGroup.set(lists[group], paintLists[group]);
     });
+    for (let index = 0; index < groupOf.length; index += 1) {
+      const group = groupOf[index];
+      const list = lists[group], to = filled[group];
+      for (let at = 0; at < 9; at += 1) list[to + at] = triangles.positions[index * 9 + at];
+      filled[group] = to + 9;
+      if (paints) paintLists[group].push(paints[index]);
+    }
   }
   // A part with no size (a marker whose triangles all fell onto one point or line) would stop the whole file with
   // "geometry is empty": it is left out while a part with a size is left (Antigravity, round 35).
@@ -1740,7 +1765,7 @@ function shapesOfTriangles(fileName: string, triangles: ReturnType<typeof readPa
   }
   // Each part's triangles, its painted ones sealed to their neighbours. A tiny split-painted part whose corners all
   // weld together in closeSeams is skipped here so it does not abort the whole import.
-  const keptParts: Array<{ item: number; key: string; positions: number[]; paints: string[] | null }> = [];
+  const keptParts: Array<{ item: number; key: string; positions: ArrayLike<number>; paints: string[] | null }> = [];
   for (const { item, key } of order) {
     const positions = byGroup.get(`${item}|${key}`)!;
     const own = paintsOfGroup.get(positions);

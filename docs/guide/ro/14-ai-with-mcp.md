@@ -98,7 +98,7 @@ IA lucrează cu aceleași funcții ca tine, pe aceeași cale ca operarea ta în 
 | `layerling_move_object` | mută un obiect în alt loc din lista de obiecte |
 | `layerling_shape_settings` | dă setările unuia sau mai multor tipuri de formă, cu unități și limite; IA le consultă înainte să le seteze |
 | `layerling_create_shape` | creează o formă: cutie, cilindru, text (și curbat), filet, roată dințată, corp din schiță și toate celelalte |
-| `layerling_import_file` | importă un fișier ca fereastra de import, un OBJ sau 3MF colorat ca un corp pentru fiecare culoare, un 3MF cu mai multe obiecte ca un corp pentru fiecare obiect |
+| `layerling_import_file` | importă un fișier ca fereastra de import, un OBJ sau 3MF colorat ca un corp pentru fiecare culoare, un 3MF cu mai multe obiecte ca un corp pentru fiecare obiect, un corp închis abia cu toate culorile lui împreună ca un singur corp pictat |
 | `layerling_add_font` | adaugă pentru text un font propriu dintr-un fișier TrueType, OpenType sau WOFF; rămâne în browser, iar un proiect păstrează doar literele pe care le folosește |
 | `layerling_list_fonts` | listează fonturile încorporate și fonturile proprii, cu id și nume |
 | `layerling_import_mesh` | aduce o plasă de triunghiuri în proiect |
