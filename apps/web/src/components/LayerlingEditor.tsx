@@ -44,7 +44,7 @@ import { gridfinityLabelLayout, gridfinityLabelSlot, gridfinityLabelWithText, gr
 import { shellWallsSource } from "@/components/workplane/ShellWallsOverlay";
 import { clearPendingHistoryMeshRelief } from "@/lib/historyMeshRelief";
 import { forgetGroupDisplayMeshes } from "@/components/workplane/viewportShapeObjects";
-import { coloredGroupAsPaintedBody, lostItsColors, splitShapesByPlaneInColors as splitShapesByPlaneOffThread, withColorsBuiltAgain, withGroupColorBack, withGroupColorsAsPaint } from "@/components/workplane/groupColorsAsPaint";
+import { coloredGroupAsPaintedBody, lostItsColors, readyForGroupColors, splitShapesByPlaneInColors as splitShapesByPlaneOffThread, withColorsBuiltAgain, withGroupColorBack, withGroupColorsAsPaint } from "@/components/workplane/groupColorsAsPaint";
 import { DEFAULT_THREAD_PROFILE, defaultThreadHeadHeight, normalizeThreadHeadHeight, threadHeadHeightAfter, type ThreadSettings, threadCollarFields, threadCollarSettings, threadGripFields, threadGripSettings, threadDriveFields, threadDriveSettings, threadDriveSizeAfter, threadNaturalFootprint, threadNaturalHeight, threadSettings, threadStandardSize } from "@/lib/threadGeometry";
 import { textOffsetAsFill } from "@/lib/textFillChoice";
 import { curvedTextCentredOn, curvedTextCircleCentre, curvedTextPatch, MAX_TEXT_LETTER_WIDTH, MAX_TEXT_SPACING, MIN_TEXT_LETTER_WIDTH, MIN_TEXT_SPACING, textPathAsDrawn, textPathMiddle } from "@/lib/textGeometry";
@@ -11575,6 +11575,7 @@ export function LayerlingEditor({
     try {
       // By colour: a piece per colour, then each piece too large for the plate cut to fit it, all in one undo step.
       if (session.mode === "colors") {
+        await readyForGroupColors(splitTargetShapes);
         const made = await splitShapesByColorsOffThread(splitTargetShapes.map(coloredGroupAsPaintedBody), session.colorDepth, splitAbort.signal);
         if (splitRunRef.current !== runId) return;
         if (!sourceContextIsCurrent()) return cancelledMeanwhile();
@@ -26368,6 +26369,7 @@ export function LayerlingEditor({
         const keepEdges = params.keepEdges !== false;
         const sourceProjectId = projectInfoRef.current.projectId;
         const result = await simplifyTrianglePositionsOffThread(meshSimplifySourcePositions(target) ?? source.positions, requested, undefined, { keepEdges });
+        await readyForGroupColors([target]);
         if (projectInfoRef.current.projectId !== sourceProjectId || findShape(target.id) !== target) {
           throw new Error("The object changed while simplifying; run the command again");
         }
@@ -26676,6 +26678,7 @@ export function LayerlingEditor({
           }
           const fitAfter = params.fitPrinter !== false;
           if (!fitAfter && connectorKind !== "none") throw new Error("The colour pieces take no connectors - they go with fitPrinter, for the cuts that make a piece fit the plate");
+          await readyForGroupColors(targets);
           const colored = targets.map(coloredGroupAsPaintedBody);
           const source = colorSplitSource(colored);
           if ("refusal" in source) throw new Error(colorSplitRefusalText(source.refusal));

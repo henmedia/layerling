@@ -9,7 +9,7 @@ import * as THREE from "three";
 import { acceleratedRaycast, computeBoundsTree, disposeBoundsTree, type MeshBVH } from "three-mesh-bvh";
 import { buildPartColoredMeshGeometry, getPartColoredMeshGeometry, lowestY, PART_COLOR_TRIANGLE_LIMIT } from "@/components/workplane/viewportShapeObjects";
 import { exportColorOrder, exportFaceColors, multicolorExportSolids, resolvedExportColor, type PartColorSolid } from "@/lib/editorBooleans";
-import { meshForShape, shapePlacementOf, type MeshData } from "@/lib/editorMeshCore";
+import { getManifoldRuntime, meshForShape, shapePlacementOf, type MeshData } from "@/lib/editorMeshCore";
 import { exportColorKey } from "@/lib/exportColors";
 import { splitShapesByPlaneOffThread } from "@/lib/geometryWorker";
 import { groupShowsPartColors } from "@/lib/groupColors";
@@ -164,11 +164,19 @@ function uncutGroupLook(group: WorkplaneShape): GroupLook | null {
   if (!solids) return only ? { body: { ...withoutParts(group), color: only }, cut: false, color: only } : null;
   const positions: number[] = [];
   const colors: string[] = [];
-  for (const { probe, color, faceColors } of solids) {
-    const { array } = probe.geometry.getAttribute("position");
-    for (let at = 0; at < array.length; at += 1) positions.push(array[at]);
-    for (let face = 0; face * 9 < array.length; face += 1) colors.push(faceColors?.[face] ?? color);
-  }
+  const triangle = new THREE.Triangle();
+  const normal = new THREE.Vector3();
+  solids.forEach(({ probe, color, faceColors }, order) => {
+    const position = probe.geometry.getAttribute("position");
+    // Ground two parts share is the one's higher in the list: the others lie a little below it, by less than paint reaches.
+    const below = (0.01 * order) / solids.length;
+    for (let face = 0; face * 3 < position.count; face += 1) {
+      triangle.setFromAttributeAndIndices(position, face * 3, face * 3 + 1, face * 3 + 2);
+      triangle.getNormal(normal);
+      for (const corner of [triangle.a, triangle.b, triangle.c]) positions.push(...corner.addScaledVector(normal, -below).toArray());
+      colors.push(faceColors?.[face] ?? color);
+    }
+  });
   freeSolids(solids);
   const body = splitShapeFromWorldPositions(group, positions, group.id, group.name);
   if (!body || body.importedMesh?.triangleCount !== colors.length) return null;
@@ -385,8 +393,15 @@ export function coloredGroupAsPaintedBody(shape: WorkplaneShape): WorkplaneShape
   return body;
 }
 
+/** Loads the kernel that divides a face two parts share, where one of the shapes needs it: it may still be on its way after a design was opened. */
+export async function readyForGroupColors(shapes: readonly WorkplaneShape[]): Promise<void> {
+  const needed = (shape: WorkplaneShape): boolean => isColoredCutGroup(shape) || Boolean(shape.groupedShapes?.some(needed));
+  if (!loadedManifoldRuntime() && shapes.some(needed)) await getManifoldRuntime().catch(() => null);
+}
+
 /** splitShapesByPlaneOffThread, a cut group showing its parts' colours that is cut as one body keeping them as paint. */
-export function splitShapesByPlaneInColors(...[targets, plane, stillCurrent, signal, connectors, stretch, rebuildGroup, stretchOptions]: Parameters<typeof splitShapesByPlaneOffThread>) {
+export async function splitShapesByPlaneInColors(...[targets, plane, stillCurrent, signal, connectors, stretch, rebuildGroup, stretchOptions]: Parameters<typeof splitShapesByPlaneOffThread>) {
+  await readyForGroupColors(targets);
   return splitShapesByPlaneOffThread(targets, plane, stillCurrent, signal, connectors, stretch, rebuildGroup, stretchOptions, coloredGroupAsPaintedBody);
 }
 

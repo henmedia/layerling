@@ -7,7 +7,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { coloredGroupAsPaintedBody, isColoredCutGroup, largeFaceColors, lostItsColors, partsByMatrix, withGroupColorsAsPaint } from "@/components/workplane/groupColorsAsPaint";
 import { buildPartColoredMeshGeometry } from "@/components/workplane/viewportShapeObjects";
 import { colorSplitSource, splitShapesByColors } from "@/lib/colorSplitShapes";
-import { buildGroupedShapeFromSelection, exportFaceColors, groupedShape, multicolorExportSolids, splitShapeIfCrossed, splitShapesByPlane } from "@/lib/editorBooleans";
+import { buildGroupedShapeFromSelection, exportColorOrder, exportFaceColors, groupedShape, multicolorExportSolids, splitShapeIfCrossed, splitShapesByPlane } from "@/lib/editorBooleans";
 import { meshForShape, setManifoldAssetBase } from "@/lib/editorMeshCore";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { simplifyTrianglePositions } from "@/lib/meshSimplify";
@@ -15,6 +15,7 @@ import type { PaintStroke } from "@/lib/paint";
 import { paintedWorldMesh } from "@/lib/paintMesh";
 import { meshIsClosed } from "@/lib/punchTool";
 import { simplifiedMeshShape } from "@/lib/simplifiedMeshShape";
+import { SHAPE_FINISHES } from "@/lib/shapeFinish";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -123,6 +124,32 @@ describe("a Multicolor cut group as one painted body (gp33-111)", () => {
     expect(largeFaceColors(await group([box("part", GREEN, 0, { paint: [patch] }), hole(5)]))).toBeNull();
   });
 
+  it("a material look and a see-through part do not change a colour", async () => {
+    for (const finish of SHAPE_FINISHES) {
+      const body = await group([box("red", RED, -10, { finish }), box("blue", BLUE, 10, { finish: "matte", transparent: true }), hole(10)]);
+      expect(Object.keys(painted(coloredGroupAsPaintedBody(body))).sort(), finish).toEqual(exportColorOrder([body]).sort());
+    }
+  });
+
+  it("where two parts of an uncut group share ground, the one higher in the list wins, as in the file", async () => {
+    for (const [first, second] of [[RED, BLUE], [BLUE, RED]]) {
+      const parts = [box("one", first, first === RED ? -8 : 8), box("two", second, second === RED ? -8 : 8)];
+      const plain = { ...groupedShape(parts)!, multicolor: true } as WorkplaneShape;
+      const fused = { ...(await group([...parts, hole(8)])), groupedShapes: undefined, multicolor: undefined } as WorkplaneShape;
+      const made = withGroupColorsAsPaint(plain, fused);
+      expect(closed(made)).toBe(true);
+      // The front, 36 mm wide: 4 mm of it are both parts'.
+      const world = paintedWorldMesh(made)!;
+      const front: Record<string, number> = {};
+      world.mesh.faces.forEach((face, index) => {
+        const triangle = new THREE.Triangle(...face.map((corner) => new THREE.Vector3(...world.mesh.vertices[corner])) as [THREE.Vector3, THREE.Vector3, THREE.Vector3]);
+        if (triangle.getNormal(new THREE.Vector3()).z > 0.99 && triangle.a.z > 9.99) add(front, world.faceColors[index] ?? made.color, triangle.getArea());
+      });
+      expect(front[first]).toBeCloseTo(400, 1);
+      expect(front[second]).toBeCloseTo(320, 1);
+    }
+  });
+
   it("a group left in one colour keeps the paint the step laid, and no Multicolor flag without parts", async () => {
     const body = await halves({ multicolor: false });
     const paint = [{ mode: "fill", size: [40, 20, 20], point: [-10, 20, 0], normal: [0, 1, 0], angle: 30, color: GREEN } as PaintStroke];
@@ -209,5 +236,15 @@ describe("the editor's steps on a Multicolor cut group (gp33-111)", () => {
 
   it("offset and surface texture say when they took the colours off", () => {
     expect(times("lostItsColors(")).toBe(4);
+  });
+
+  it("a Voronoi wall keeps the paint, a hollow built again its fresh colours, a group brought back its own colour", () => {
+    expect(editor).toContain("return hollowed.paint?.length && canPaintShape(opened) ? withRebasedPaint(hollowed, opened) : opened;");
+    expect(editor).toContain("groupShowsPartColors(entry.before) ? withColorsBuiltAgain(stale, placed) : null;\n    if (fresh) return fresh;");
+    expect(times("withGroupColorBack(")).toBe(3);
+  });
+
+  it("waits for the kernel that divides shared faces before it asks for the colours", () => {
+    expect(times("await readyForGroupColors(")).toBe(3);
   });
 });

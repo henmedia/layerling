@@ -194,6 +194,19 @@ describe("a Multicolor cut group worked on by the kernel keeps its colours (gp33
     expect(back.paint).toBeUndefined();
   });
 
+  it("the fillet changed to a larger one, from the group as it was, has its colours fresh", async () => {
+    const body = await halves();
+    const corner = edgeWhere((x, y) => x > 19.9 && y > 19.9);
+    const small = await worked(body, "fillet", 1, corner);
+    const entry = { id: "one", createdAt: 1, feature: { kind: "fillet" as const, amount: 1, edgeCount: 1 }, before: body, appliedFrame: edgeTreatmentAppliedFrame(small) };
+    const restored = withGroupColorBack(restoreShapeBeforeEdgeTreatment({ ...small, edgeTreatments: [entry.feature], edgeTreatmentHistory: [entry] }, entry), body);
+    const large = await worked(restored, "fillet", 4, corner);
+    expectSingleBody(large);
+    const faces = facesOf(large);
+    expect(areaOf(faces, RED)).toBeCloseTo(5 * 400, 1);
+    expect(areaOf(faces, RED, ({ middle }) => middle.x > 0.01)).toBeCloseTo(0, 3);
+  });
+
   it("hollowed again at another size it has its colours inside too, and paint laid on since", async () => {
     const body = await halves();
     const open = { shellOpenings: "top" };
