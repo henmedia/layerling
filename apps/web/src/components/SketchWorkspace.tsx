@@ -1109,14 +1109,18 @@ export function SketchWorkspace({
   const [refinePreview, setRefinePreview] = useState<{ segmentId: string; placement: SketchSegmentPlacement } | null>(null);
   const [altHeld, setAltHeld] = useState(false);
   const [bendHover, setBendHover] = useState<{ segmentId: string; point: { x: number; z: number }; amount: number } | null>(null);
-  const [pointerAction, setPointerAction] = useState<PointerAction | null>(null);
+  const [pointerAction, setPointerActionState] = useState<PointerAction | null>(null);
   const [axisLock, setAxisLock] = useState<AxisLock | null>(null);
+  // The drag as the last event left it. A move is drawn a moment later, and a release right behind it still saw the
+  // drag without that move: what was dragged stayed where it had been one step before (audit gp34-71).
   const pointerActionRef = useRef<PointerAction | null>(null);
-  pointerActionRef.current = pointerAction;
+  const setPointerAction = (next: SetStateAction<PointerAction | null>) => {
+    pointerActionRef.current = typeof next === "function" ? next(pointerActionRef.current) : next;
+    setPointerActionState(pointerActionRef.current);
+  };
   const pointerActionButtonBitRef = useRef<number>(0);
   const startPointerAction = (event: { button?: number; buttons?: number }, action: PointerAction) => {
     pointerActionButtonBitRef.current = dragButtonBit(event);
-    pointerActionRef.current = action;
     setPointerAction(action);
   };
   // A freehand stroke (#1280) in progress: its samples in a ref, not in state, so no move of a fast pen is lost
@@ -2147,7 +2151,6 @@ export function SketchWorkspace({
     rightPressRef.current = null;
     release(stroke?.pointerId);
     release(pointerActionRef.current?.pointerId);
-    pointerActionRef.current = null;
     setPointerAction(null);
     setSnapMenuAt(null);
     setSnapOpen(false);
@@ -2157,7 +2160,7 @@ export function SketchWorkspace({
     // A second finger or the pen while another pointer drags, pans or draws does nothing: it neither takes the drag
     // over nor starts one of its own (Antigravity, round 28).
     const held = (id: number) => pointersHeldRef.current.has(id);
-    if (!pointerOwnsDrag(pointerAction, event.pointerId, held) || !pointerOwnsDrag(freehandRef.current, event.pointerId, held)) {
+    if (!pointerOwnsDrag(pointerActionRef.current, event.pointerId, held) || !pointerOwnsDrag(freehandRef.current, event.pointerId, held)) {
       event.preventDefault();
       event.stopPropagation();
       return;
@@ -2330,7 +2333,8 @@ export function SketchWorkspace({
   /** One wheel notch for the drag or the line being drawn; false when the wheel is to zoom. */
   const turnWheelNudge = (event: ReactWheelEvent<SVGSVGElement>) => {
     if (presentation) return false;
-    const action = pointerAction && wheelNudgesDrag(pointerAction) ? pointerAction : null;
+    const dragged = pointerActionRef.current;
+    const action = dragged && wheelNudgesDrag(dragged) ? dragged : null;
     if (!wheelNudgesSketch({ dragging: Boolean(action), drawing: Boolean(drawingFrom), zHeld: zHeldRef.current })) return false;
     const turn = wheelTurn(event);
     if (turn === 0) return true;
@@ -2464,6 +2468,7 @@ export function SketchWorkspace({
   };
 
   const handlePointerMove = (event: ReactPointerEvent<SVGSVGElement>) => {
+    const pointerAction = pointerActionRef.current;
     const prevPointer = lastPointerRef.current;
     const pointerMoved = !prevPointer || prevPointer.clientX !== event.clientX || prevPointer.clientY !== event.clientY;
     lastPointerRef.current = { clientX: event.clientX, clientY: event.clientY, altKey: event.altKey, shiftKey: event.shiftKey };
@@ -2567,7 +2572,7 @@ export function SketchWorkspace({
   };
 
   const finishPointerAction = (event: ReactPointerEvent<SVGSVGElement>) => {
-    const action = pointerAction;
+    const action = pointerActionRef.current;
     if (!action || action.pointerId !== event.pointerId) return;
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
     if (action.kind === "pan") {
@@ -2962,11 +2967,9 @@ export function SketchWorkspace({
         if (svg?.hasPointerCapture?.(stroke.pointerId)) svg.releasePointerCapture(stroke.pointerId);
         freehandLineRef.current?.setAttribute("points", "");
       }
-      pointerActionRef.current = null;
-      setPointerAction((current) => {
-        if (current && svg?.hasPointerCapture?.(current.pointerId)) svg.releasePointerCapture(current.pointerId);
-        return null;
-      });
+      const dragged = pointerActionRef.current;
+      if (dragged && svg?.hasPointerCapture?.(dragged.pointerId)) svg.releasePointerCapture(dragged.pointerId);
+      setPointerAction(null);
     };
     const onBlur = () => {
       arrowKeysDownRef.current.clear();
@@ -3043,7 +3046,6 @@ export function SketchWorkspace({
     const active = pointerActionRef.current;
     if (active && active.kind !== "pan") {
       if (svg?.hasPointerCapture?.(active.pointerId)) svg.releasePointerCapture(active.pointerId);
-      pointerActionRef.current = null;
       setPointerAction(null);
     }
   }, [profile]);
@@ -3946,13 +3948,13 @@ export function SketchWorkspace({
           onPointerCancel={(event) => {
             endFreehand(event, false);
             // A cancelled drag is dropped, nothing written; another pointer's cancel leaves it alone (Antigravity, round 28).
-            if (pointerAction?.pointerId !== event.pointerId) return;
+            if (pointerActionRef.current?.pointerId !== event.pointerId) return;
             if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
             setPointerAction(null);
           }}
           onLostPointerCapture={(event) => {
             endFreehand(event, false);
-            if (pointerAction?.pointerId !== event.pointerId) return;
+            if (pointerActionRef.current?.pointerId !== event.pointerId) return;
             setPointerAction(null);
           }}
           onPointerLeave={() => {
