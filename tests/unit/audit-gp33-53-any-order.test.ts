@@ -206,6 +206,16 @@ describe("the record a browser keeps of a server file", () => {
     expect([holder.standsOn("r3"), holder.unsent(designPartsOf(stateOf("y")), "y")]).toEqual([true, false]);
   });
 
+  it("an older state of the file opened again after a save: the next one goes over that revision, not over the newer", () => {
+    const { holder } = opened();
+    const first = holder.packing(designPartsOf(stateOf("y")), null, "y");
+    holder.sent(holder.packing(designPartsOf(stateOf("y")), null, "y"), "r2");
+    holder.opened(designPartsOf(stateOf("x")), file({ revision: "r1", bodies: "x", storedAt: 30, copyBodies: "x" }));
+    const packed = holder.packing(designPartsOf(stateOf("x")), null, "x");
+    // One packed before that save follows it: nobody else wrote in between.
+    expect([holder.savesOver("r2", packed), holder.savesOver("r2", first)]).toEqual(["r1", "r2"]);
+  });
+
   it("another tab leaves it to this one only while this one has something to send", () => {
     const { holder } = opened();
     holder.holds = () => stateOf("x");

@@ -410,6 +410,25 @@ describe("Audit gp33-53: bodies that never reached the server, the editor still 
     expect([here(), await keptVersions(), readDesignDrawingInfo(design.id)?.number]).toEqual(["a50 [] []", [`${COPY}: a30 [] []`], "N9"]);
   });
 
+  it("changed until the editor takes the file's bodies, and the version of here cannot be stored: it says that, and the version stays in the page", async () => {
+    await openStartPage();
+    await openCard();
+    await home();
+    await elsewhere((held) => { held.shapes[0] = { ...held.shapes[0], width: 50 }; });
+    server.refuse = offline;
+    const drag = (active: boolean) => act(async () => (view() as unknown as { onInteractionActiveChange: (active: boolean) => void }).onInteractionActiveChange(active));
+    await drag(true);
+    await openCard();
+    await width(30);
+    seen.refuses = true;
+    await drag(false);
+    await pass(3000);
+    expect([said().includes(t("notice.projectShapesSaveFailed")), said().includes(t("notice.ownVersionKept", { name: "Part", copy: COPY }))]).toEqual([true, false]);
+    seen.refuses = false;
+    await finish();
+    expect([here(), designs().filter((entry) => !entry.sharedProject).length]).toEqual(["a50 [] []", 1]);
+  });
+
   it("changed once more until the editor takes the file's bodies: the version kept has what stood beside it then", async () => {
     await openStartPage();
     await openCard();

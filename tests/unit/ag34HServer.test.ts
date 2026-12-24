@@ -35,7 +35,7 @@ describe("34: saving and renaming a server design wait for each other", () => {
     const save = slice(page, "const saveActiveProjectToShared = useCallback(", "const saveExportFileToShared = useCallback(");
     expect(save).toContain("await queueSharedStep(projectId, async () => {");
     expect(save).toContain("const activeProject = projectsRef.current.find((project) => project.id === projectId);");
-    expect(save).toContain("if (!detached) setSharedBindingNow(");
+    expect(save).toMatch(/if \(!detached\) \{\s*setSharedBindingNow\(/);
   });
 
   it("the rename reads the binding the save before it left, and updates the search too", () => {
