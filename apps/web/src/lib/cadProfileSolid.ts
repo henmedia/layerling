@@ -23,6 +23,7 @@ type ProfileArc = Extract<CadModifierProfileSegment, { kind: "arc" }>;
 type Point = { x: number; z: number };
 
 const UP = { x: 0, y: 1, z: 0 };
+const DOWN = { x: 0, y: -1, z: 0 };
 const ORIGIN = { x: 0, y: 0, z: 0 };
 const TWO_PI = Math.PI * 2;
 
@@ -366,18 +367,23 @@ function vec(point: Point) {
  * and moved rigidly into place, which keeps it an analytic ellipse. The ends
  * are checked afterwards, so a kernel that lays the axes out differently is
  * caught here instead of producing a wrong body.
+ *
+ * `turnedForStep`: the arc is turned round the axis x = 0 for a STEP file. One of an ellipse wider than high whose later
+ * end is on the axis (the lower half of a wide egg) comes back from the file as a broken surface (measured on
+ * occt-wasm 5.28.0); drawn from the other side, the same arc comes back whole. Only for the file: the way an arc runs
+ * gives the order of a body's edges, which saved fillets name.
  */
-function ellipseArcEdge(cad: OcctKernel, from: Point, arc: ProfileArc, tolerance: number) {
+function ellipseArcEdge(cad: OcctKernel, from: Point, arc: ProfileArc, tolerance: number, turnedForStep: boolean) {
   const majorAlongZ = arc.rz >= arc.rx;
   const first = majorAlongZ ? Math.PI / 2 - arc.start : -arc.start;
   const last = majorAlongZ ? Math.PI / 2 - arc.end : -arc.end;
-  // The lower outer quarter of an ellipse wider than high, turned around the axis, comes back from a STEP file as a
-  // broken surface (measured on occt-wasm 5.28.0); drawn from the other side, the same arc comes back whole.
-  const lowerQuarter = !majorAlongZ && Math.min(first, last) >= -1e-9 && Math.max(first, last) <= Math.PI / 2 + 1e-9;
+  const [low, high] = [Math.min(first, last), Math.max(first, last)];
+  const onAxis = (parameter: number) => Math.abs(arc.cx + arc.rx * Math.cos(parameter)) <= tolerance;
   const raw = majorAlongZ
-    ? cad.makeEllipseArc(ORIGIN, UP, arc.rz, arc.rx, Math.min(first, last), Math.max(first, last))
-    : lowerQuarter ? cad.makeEllipseArc(ORIGIN, { x: 0, y: -1, z: 0 }, arc.rx, arc.rz, Math.PI - Math.max(first, last), Math.PI - Math.min(first, last))
-    : cad.makeEllipseArc(ORIGIN, UP, arc.rx, arc.rz, Math.min(first, last), Math.max(first, last));
+    ? cad.makeEllipseArc(ORIGIN, UP, arc.rz, arc.rx, low, high)
+    : turnedForStep && onAxis(high) && !onAxis(low)
+      ? cad.makeEllipseArc(ORIGIN, DOWN, arc.rx, arc.rz, Math.PI - high, Math.PI - low)
+      : cad.makeEllipseArc(ORIGIN, UP, arc.rx, arc.rz, low, high);
   const placement = majorAlongZ
     ? [1, 0, 0, arc.cx, 0, 1, 0, 0, 0, 0, 1, arc.cz]
     : [0, 0, 1, arc.cx, 0, 1, 0, 0, -1, 0, 0, arc.cz];
@@ -410,22 +416,23 @@ function wholeEllipseEdge(cad: OcctKernel, arc: ProfileArc) {
   return edge;
 }
 
-function segmentEdge(cad: OcctKernel, from: Point, segment: CadModifierProfileSegment, tolerance: number) {
+function segmentEdge(cad: OcctKernel, from: Point, segment: CadModifierProfileSegment, tolerance: number, turnedForStep = false) {
   if (segment.kind === "line") return cad.makeLineEdge(vec(from), vec(segment));
   if (segment.kind === "bezier") return cad.makeBezierEdge([vec(from), ...segment.controls.map(vec), vec(segment)]);
   if (isWholeEllipse(segment)) return wholeEllipseEdge(cad, segment);
   if (Math.abs(segment.rx - segment.rz) <= 1e-9 * Math.max(segment.rx, segment.rz)) {
     return cad.makeArcEdge(vec(from), vec(profileArcPoint(segment, (segment.start + segment.end) / 2)), vec(segment));
   }
-  return ellipseArcEdge(cad, from, segment, tolerance);
+  return ellipseArcEdge(cad, from, segment, tolerance, turnedForStep);
 }
 
-function loopWire(cad: OcctKernel, loop: CadModifierProfileLoop, tolerance: number) {
+/** `turnedForStep`: see ellipseArcEdge. */
+function loopWire(cad: OcctKernel, loop: CadModifierProfileLoop, tolerance: number, turnedForStep = false) {
   return withSolidHandles(cad, (own) => {
     const edges: ShapeHandle[] = [];
     let current: Point = loop;
     loop.segments.forEach((segment) => {
-      edges.push(own(segmentEdge(cad, current, segment, tolerance)));
+      edges.push(own(segmentEdge(cad, current, segment, tolerance, turnedForStep)));
       current = segment;
     });
     return own(cad.makeWire(edges));
@@ -1477,7 +1484,7 @@ export function profileExtrusionSolid(cad: OcctKernel, profile: CadModifierProfi
     return withSolidHandles(cad, (own) => {
       const parts: ShapeHandle[] = [];
       for (const loop of profile.loops) {
-        const face = own(cad.makeFace(own(loopWire(cad, loop, tolerance))));
+        const face = own(cad.makeFace(own(loopWire(cad, loop, tolerance, options.forStep))));
         const turned = own(cad.revolve(face, { point: ORIGIN, direction: { x: 0, y: 0, z: 1 } }, TWO_PI));
         const solids = cad.isSolid(turned) ? [turned] : cad.getSubShapes(turned, "solid").map(own);
         if (solids.length !== 1 || !cad.isValid(solids[0]) || !(cad.getVolume(solids[0]) > 0)) {
@@ -1490,7 +1497,7 @@ export function profileExtrusionSolid(cad: OcctKernel, profile: CadModifierProfi
   }
   return withSolidHandles(cad, (own) => {
     const [outer, ...holes] = profile.loops;
-    let face = own(cad.makeFace(own(loopWire(cad, outer, tolerance))));
+    let face = own(cad.makeFace(own(loopWire(cad, outer, tolerance, options.forStep && profile.kind === "revolution"))));
     if (holes.length > 0) face = own(cad.addHolesInFace(face, holes.map((hole) => own(loopWire(cad, hole, tolerance)))));
     // A revolution turns its half-section once around the Z axis; the result stands along Z.
     let solid = own(profile.kind === "revolution"

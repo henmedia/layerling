@@ -1,6 +1,6 @@
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
 import { withSolidHandles, type OwnShape } from "@/lib/cadSolidHandles";
-import { profileExtrusionSolid } from "@/lib/cadProfileSolid";
+import { profileExtrusionSolid, type ProfileSolidOptions } from "@/lib/cadProfileSolid";
 import { EGG_RUNOUT, eggLoop, eggLowerOutline, eggPlan, eggScrewSections, eggThreadProfile, eggUpperOutline, type EggFields, type EggOutline, type EggPlan } from "@/lib/eggPlan";
 import { threadPartSolid } from "@/lib/threadSolid";
 
@@ -18,8 +18,8 @@ const THREAD_START = 0.1;
 /** z up to y up. */
 const Z_TO_Y_UP = [1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0];
 
-function turned(cad: OcctKernel, own: OwnShape, outline: EggOutline) {
-  return own(profileExtrusionSolid(cad, { kind: "revolution", loops: [eggLoop(outline)], height: 1 }));
+function turned(cad: OcctKernel, own: OwnShape, outline: EggOutline, options?: ProfileSolidOptions) {
+  return own(profileExtrusionSolid(cad, { kind: "revolution", loops: [eggLoop(outline)], height: 1 }, options));
 }
 
 function oneShell(cad: OcctKernel, own: OwnShape, shape: ShapeHandle, what: string) {
@@ -55,24 +55,24 @@ function withWall(cad: OcctKernel, own: OwnShape, body: ShapeHandle, threaded: S
 }
 
 /** Both halves in the closed egg's place, z up from its bottom. */
-function closedHalves(cad: OcctKernel, own: OwnShape, plan: EggPlan) {
+function closedHalves(cad: OcctKernel, own: OwnShape, plan: EggPlan, options?: ProfileSolidOptions) {
   const joint = plan.joint!;
-  if (joint.kind !== "screw") return { lower: turned(cad, own, eggLowerOutline(plan)), upper: turned(cad, own, eggUpperOutline(plan)) };
+  if (joint.kind !== "screw") return { lower: turned(cad, own, eggLowerOutline(plan), options), upper: turned(cad, own, eggUpperOutline(plan), options) };
   const sections = eggScrewSections(plan, 0.4);
   const rod = own(cad.common(threadOnSeam(cad, own, plan, "rod", joint.outer - joint.gap, joint.neck + 1), turned(cad, own, sections.trim)));
   const neck = own(cad.fuse(turned(cad, own, sections.shoulder), rod));
   const socket = own(cad.fuse(turned(cad, own, sections.socket), threadOnSeam(cad, own, plan, "bore", joint.outer, joint.socket - EGG_RUNOUT / 2)));
-  const lower = withWall(cad, own, turned(cad, own, sections.lower), neck, plan.seam, plan.seam + joint.neck, "lower half");
-  const upper = withWall(cad, own, turned(cad, own, sections.upper), socket, plan.seam, plan.seam + joint.socket, "upper half");
+  const lower = withWall(cad, own, turned(cad, own, sections.lower, options), neck, plan.seam, plan.seam + joint.neck, "lower half");
+  const upper = withWall(cad, own, turned(cad, own, sections.upper, options), socket, plan.seam, plan.seam + joint.socket, "upper half");
   return { lower, upper };
 }
 
 /** The halves of an egg, each standing on its seam side, in the shape's own frame (y up, the bottom at y = 0). */
-export function eggHalvesSolid(cad: OcctKernel, fields: EggFields): ShapeHandle {
+export function eggHalvesSolid(cad: OcctKernel, fields: EggFields, options?: ProfileSolidOptions): ShapeHandle {
   const plan = eggPlan(fields);
   if (!plan.joint) throw new Error("A whole egg has no halves");
   return withSolidHandles(cad, (own) => {
-    const { lower, upper } = closedHalves(cad, own, plan);
+    const { lower, upper } = closedHalves(cad, own, plan, options);
     for (const half of [lower, upper]) if (!cad.isValid(half) || !(cad.getVolume(half) > 0)) throw new Error("A half of the egg is not a valid solid");
     // The lower half is turned over (half a turn about x), so it stands on its neck.
     return own(cad.makeCompound([
