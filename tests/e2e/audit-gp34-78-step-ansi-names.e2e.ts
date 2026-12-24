@@ -48,6 +48,18 @@ describe("part names of a STEP file (audit gp34-78)", () => {
     expect(await parts(singleBytes(named("Geh\u00e4use", "T\u00fcr \u0096 links")))).toEqual([["Gehäuse", "#ff0000"], ["Tür – links", "#0098c7"]]);
   });
 
+  it("also where two signs side by side look like one letter of UTF-8", async () => {
+    expect(await parts(singleBytes(named("Geh\u00e4use", "\u00d8\u00b10.1")))).toEqual([["Gehäuse", "#ff0000"], ["Ø±0.1", "#0098c7"]]);
+    expect((await parts(singleBytes(named("Geh\u00e4use", "Ma\u00df\u0096links"))))[1][0]).toBe("Maß–links");
+  });
+
+  it("stay UTF-8 with its mark at the beginning, and with the sign for an unreadable letter in them", async () => {
+    const marked = new TextEncoder().encode(`\uFEFF${named("Pin~", "Lid")}`);
+    for (let at = 0; at < marked.length; at += 1) if (marked[at] === 0x7e) marked[at] = 0xc3;
+    expect((await parts(marked))[1]).toEqual(["Lid", "#0098c7"]);
+    expect((await parts(new TextEncoder().encode(named("Part \uFFFD 1", "Lid"))))[0]).toEqual(["Part \uFFFD 1", "#ff0000"]);
+  });
+
   it("in UTF-8 or escaped stay as they were, also beside a letter cut in half", async () => {
     const utf8 = new TextEncoder();
     expect(await parts(utf8.encode(named("Gehäuse", "箱")))).toEqual([["Gehäuse", "#ff0000"], ["箱", "#0098c7"]]);

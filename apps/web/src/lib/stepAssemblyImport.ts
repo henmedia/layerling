@@ -154,12 +154,21 @@ export async function importedShapesFromStepAssembly(fileName: string, buffer: A
 /**
  * The text of a STEP file. Letters beyond ASCII belong in it as escapes, and programs that write them plainly mostly write
  * UTF-8; some write single bytes of the Windows code page, which as UTF-8 are no letters at all ("Geh\uFFFDuse"). A
- * file is read so only when it holds such bytes and nothing that is a letter in UTF-8.
+ * file is read so only when it is no sound UTF-8, does not begin with its mark, and holds nothing that is a letter in it.
+ * Two signs of the code page side by side can look like a Hebrew or Arabic letter ("Ø±", "Maß–"): few of those do not count.
  */
 function stepText(buffer: ArrayBuffer) {
   const text = new TextDecoder().decode(buffer);
-  if (!text.includes("\uFFFD") || /[\u0080-\uFFFC]/.test(text)) return text;
-  return new TextDecoder("windows-1252").decode(buffer);
+  const [first, second, third] = new Uint8Array(buffer, 0, Math.min(3, buffer.byteLength));
+  if (!text.includes("\uFFFD") || (first === 0xef && second === 0xbb && third === 0xbf) || /[\u0080-\u058F\u0800-\uFFFC]/.test(text)) return text;
+  const count = (signs: RegExp) => text.match(signs)?.length ?? 0;
+  if (count(/[\u0590-\u07FF]/g) > 4 * count(/\uFFFD/g)) return text;
+  try {
+    // The sign for an unreadable letter can stand in a sound file as well.
+    return new TextDecoder("utf-8", { fatal: true }).decode(buffer);
+  } catch {
+    return new TextDecoder("windows-1252").decode(buffer);
+  }
 }
 
 /**

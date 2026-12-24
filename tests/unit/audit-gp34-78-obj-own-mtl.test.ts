@@ -46,6 +46,23 @@ describe("OBJ files brought in together, each with its own .mtl (audit gp34-78)"
     expect((await colours([new File([one(RED) as BlobPart], "one.zip"), new File([one(BLUE) as BlobPart], "two.zip")])).map(([, colour]) => colour)).toEqual(["#ff0000", "#0000ff"]);
   });
 
+  it("found by a way up a folder, behind many corners, and in the own folder or ZIP where none is named", async () => {
+    const up = zipSync({
+      "models/a/part.obj": strToU8(obj("../shared/mat.mtl")), "models/shared/mat.mtl": strToU8(mtl(RED)), "other/mat.mtl": strToU8(mtl(BLUE)),
+    });
+    expect(await colours([new File([up as BlobPart], "up.zip")])).toEqual([["part", "#ff0000"]]);
+    const late = `${"v 1.000000 2.000000 3.000000\n".repeat(3000)}mtllib one_mat.mtl\n${obj(null).replace("f 1 3 2\nf 1 2 4\nf 2 3 4\nf 3 1 4", "f -4 -2 -3\nf -4 -3 -1\nf -3 -2 -1\nf -2 -4 -1")}`;
+    expect((await colours([
+      new File([late], "one.obj"), new File([mtl(RED)], "one_mat.mtl"), new File([obj("two_mat.mtl")], "two.obj"), new File([mtl(BLUE)], "two_mat.mtl"),
+    ])).map(([, colour]) => colour)).toEqual(["#ff0000", "#0000ff"]);
+    const folders = zipSync({
+      "a/model.obj": strToU8(obj(null)), "a/obj.mtl": strToU8(mtl(RED)), "b/model.obj": strToU8(obj(null)), "b/obj.mtl": strToU8(mtl(BLUE)),
+    });
+    expect((await colours([new File([folders as BlobPart], "folders.zip")])).map(([, colour]) => colour)).toEqual(["#ff0000", "#0000ff"]);
+    const one = (kd: string) => zipSync({ "model.obj": strToU8(obj(null)), "obj.mtl": strToU8(mtl(kd)) });
+    expect((await colours([new File([one(RED) as BlobPart], "one.zip"), new File([one(BLUE) as BlobPart], "two.zip")])).map(([, colour]) => colour)).toEqual(["#ff0000", "#0000ff"]);
+  });
+
   it("a .mtl no model names still gives its colours, the last one first as before", async () => {
     expect(await colours([
       new File([obj("gone.mtl")], "part.obj"), new File([mtl(RED)], "one.mtl"), new File([mtl(BLUE)], "two.mtl"),

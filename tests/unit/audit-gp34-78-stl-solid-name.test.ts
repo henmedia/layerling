@@ -28,7 +28,7 @@ function input(shapes: WorkplaneShape[], assets: LylProjectExportInput["assets"]
 }
 
 describe("a text STL whose name holds the word layerling (audit gp34-78)", () => {
-  it.each(["solid layerling design", "solid my_layerling_box", "solid Layerling-v2", "solid  exported from layerling.stl"])("%s stands as every other STL", (line) => {
+  it.each(["solid layerling design", "solid my_layerling_box", "solid Layerling-v2", "solid  exported from layerling.stl", "solid layerlingfacet"])("%s stands as every other STL", (line) => {
     expect(size(read(line))).toEqual([80, 60, 20]);
   });
 

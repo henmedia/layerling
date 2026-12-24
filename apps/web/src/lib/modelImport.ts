@@ -39,30 +39,31 @@ type MtlSource = FilePlace & { source: string };
 const pathParts = (path: string) => path.normalize("NFC").toLowerCase().split(/[\\/]/).filter((part) => part && part !== ".");
 const stemOf = (name: string) => name.normalize("NFC").toLowerCase().replace(/\.[^.]+$/, "");
 
-/** The .mtl files an OBJ names (`mtllib`), as programs write them at its beginning: one a line, its name may hold blanks, or several. */
+/** The .mtl files an OBJ names (`mtllib`), as programs write them mostly at its beginning: one a line, its name may hold blanks, or several. */
 function namedMtlFiles(objSource: string) {
-  return [...objSource.slice(0, 65_536).matchAll(/^[ \t]*mtllib[ \t]+(.+)$/gm)].flatMap((match) => match[1].trim().split(/(?<=\.mtl)\s+/i));
+  const first = objSource.indexOf("mtllib");
+  return first < 0 ? [] : [...objSource.slice(Math.max(0, objSource.lastIndexOf("\n", first)), first + 65_536).matchAll(/^[ \t]*mtllib[ \t]+(.+)$/gm)].flatMap((match) => match[1].trim().split(/(?<=\.mtl)\s+/i));
 }
 
 /**
  * The .mtl texts for one OBJ, its own last: of two files that give a material of the same name, the later one counts.
  * Blender calls the material of every new model "Material", and with two models in one import both took the colours of
  * the .mtl read last. Its own is the file it names, first at that very place (in a ZIP), then the one of that name, then one
- * called like the OBJ, each rather out of its own folder. The others stay as they came, for a material its own does not know.
+ * called like the OBJ, then any out of its own folder or ZIP, each rather out of its own folder. The others stay as they came, for a material its own does not know.
  */
 function mtlSourcesFor(objSource: string, objName: string, at: FilePlace | undefined, mtl: readonly MtlSource[]): string[] {
   if (mtl.length < 2) return mtl.map(({ source }) => source);
   const named = namedMtlFiles(objSource).map(pathParts).filter((parts) => parts.length);
   const folder = pathParts(at?.path ?? objName).slice(0, -1);
-  const places = new Set(named.map((parts) => [...folder, ...parts].join("/")));
+  const places = new Set(named.map((parts) => parts.reduce<string[]>((path, part) => (part === ".." ? path.slice(0, -1) : [...path, part]), folder).join("/")));
   const names = new Set(named.map((parts) => parts[parts.length - 1]));
   const rank = ({ place, path }: MtlSource) => {
     const parts = pathParts(path);
     const name = parts[parts.length - 1] ?? "";
     const samePlace = place === (at?.place ?? "");
-    if (samePlace && places.has(parts.join("/"))) return 6;
+    if (samePlace && places.has(parts.join("/"))) return 7;
     const near = samePlace && parts.slice(0, -1).join("/") === folder.join("/") ? 1 : 0;
-    return names.has(name) ? 4 + near : stemOf(name) === stemOf(objName) ? 2 + near : 0;
+    return names.has(name) ? 5 + near : stemOf(name) === stemOf(objName) ? 3 + near : samePlace ? 1 + near : 0;
   };
   return mtl.map((entry) => ({ entry, rank: rank(entry) })).sort((a, b) => a.rank - b.rank).map(({ entry }) => entry.source);
 }
