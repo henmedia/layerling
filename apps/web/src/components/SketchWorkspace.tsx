@@ -1063,6 +1063,14 @@ export function SketchWorkspace({
   useEffect(() => {
     setArcPicks([]);
   }, [tool]);
+  // An Undo in between can move or take away a point the arc was to join: that end goes, and what was clicked after it.
+  // The arc was laid through the old place and joined to the point at its new one (audit gp34-71).
+  useLayoutEffect(() => {
+    setArcPicks((picks) => {
+      const gone = picks.findIndex((pick) => pick.pointId !== undefined && !profile.points.some((point) => point.id === pick.pointId && point.x === pick.x && point.z === pick.z));
+      return gone < 0 ? picks : picks.slice(0, gone);
+    });
+  }, [profile.points]);
   useEffect(() => {
     if (arcPicks.length === 0) return;
     // Only the ends clicked so far go, ahead of the editor, which would otherwise put the tool down too (#664,

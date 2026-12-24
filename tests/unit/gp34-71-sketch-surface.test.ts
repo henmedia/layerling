@@ -159,3 +159,26 @@ describe("a click on a line while something is being drawn", () => {
     expect(onPlanePoint).not.toHaveBeenCalled();
   });
 });
+
+describe("the three-point arc and a change of the sketch in between", () => {
+  const moved = (at: { x: number; z: number }) => ({ ...straight, points: [straight.points[0], { ...straight.points[1], ...at }] }) as SketchProfile;
+  it("lets go the ends whose point an Undo moved or took away", () => {
+    const { svg, point, render, onAddArc } = mount(straight, { tool: "arc" });
+    click(svg, svg, 5, -20);
+    click(point("p2"), svg, 40, 0);
+    render({ profile: moved({ x: 50, z: 50 }) });
+    // The first end still stands: this click is the second end again, not the bend.
+    click(svg, svg, 30, -12);
+    expect(onAddArc).not.toHaveBeenCalled();
+    click(svg, svg, 20, -25);
+    expect(onAddArc).toHaveBeenCalledWith({ x: 5, z: -20 }, { x: 20, z: -25 }, { x: 30, z: -12 });
+  });
+  it("keeps both ends when something else of the sketch changed", () => {
+    const { svg, point, render, onAddArc } = mount(straight, { tool: "arc" });
+    click(point("p1"), svg, 0, 0);
+    click(point("p2"), svg, 40, 0);
+    render({ profile: { ...straight, points: straight.points.map((entry) => ({ ...entry })), stroke: { width: 2 } } as unknown as SketchProfile });
+    click(svg, svg, 20, -12);
+    expect(onAddArc).toHaveBeenCalledWith({ x: 0, z: 0, pointId: "p1" }, { x: 20, z: -12 }, { x: 40, z: 0, pointId: "p2" });
+  });
+});
