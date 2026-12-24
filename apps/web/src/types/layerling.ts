@@ -2878,6 +2878,11 @@ export type WorkplaneShape = {
    */
   foldingHandle?: FoldingHandleSettings;
   /**
+   * A French cleat (Discussion #1625): its rails, measures and screws, so the properties panel can make it again.
+   * On the group that holds the rails and their screw holes.
+   */
+  frenchCleat?: FrenchCleatSettings;
+  /**
    * An energy chain (cable chain): its size, links, windows and end pieces, so the properties panel can make it again.
    * On the group that holds its links laid out in a spiral for printing (lib/energyChain.ts).
    */
@@ -3310,6 +3315,29 @@ export type FoldingHandleSettings = {
   pin: number;
   /** The gap round each pin, beside each eye and under the folded handle. */
   play: number;
+};
+
+/** Which rails a French cleat has (Discussion #1625): the one on the wall, the one on what hangs there, or both side by side. */
+export type FrenchCleatPart = "pair" | "wall" | "hanger";
+
+/** A French cleat's measures in mm, its angle in degrees (frenchCleat.ts). */
+export type FrenchCleatSettings = {
+  part: FrenchCleatPart;
+  /** Along the rail. */
+  length: number;
+  /** From the rail's square edge to the tip of its slope. */
+  railHeight: number;
+  /** The wall rail, from its back to its front. */
+  thickness: number;
+  /** Between the slope and the rail's large face. */
+  angle: number;
+  /** How much thicker the hanger is, so what hangs on it clears the wall rail. */
+  play: number;
+  /** Countersunk screw holes in each rail. */
+  screws: number;
+  /** The holes' diameter, and that of the countersunk head. */
+  screwShaft: number;
+  screwHead: number;
 };
 
 export type FanSettings = {

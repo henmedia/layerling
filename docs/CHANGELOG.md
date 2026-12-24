@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **French cleat (Discussion #1625, frankyvee):** A new shape in the wall systems, to hang things on a wall and lift them off again: two rails with one sloped edge each, one for the wall and one for the back of the object, both side by side or one alone. Length, height, thickness, angle (30 to 60°), play and the countersunk screw holes can be set, and stay settable after saving. Both rails lie on their large face and print without supports; each goes out to STEP as one exact body. Also as `create_french_cleat` for AI assistants.
+
 - **Turned bodies snap where they really end:** A post turned about its own axis snapped by an invisible box turned with it and stopped up to 4 mm beside its neighbour. Dragging, the arrows, the side and height handles and centring on a face now go by the body itself. The frame round several bodies and the sizes it shows lie on the bodies too. Turned bundles still go by their box.
 
 - **Surface texture: knurling out of the body raises its diamonds, and a hole in the side leaves the inside smooth (#3019, #3020, ddemtlapps):** With **Direction** at **Out of the body** or **Both, centred**, knurling raised the crossing lines and left the diamonds as pits, a knurl turned inside out. The diamonds now stand out whichever way it goes. On a hollow body with a hole in its side, a pattern on the outside also came out on the inner wall right across from the hole; an inner wall now counts as one as a whole, so it stays smooth there. Choosing **Knurling** after **Bumps** starts pointed again instead of keeping the bumps' half round profile. A body textured before keeps its look until you press **Change texture**.

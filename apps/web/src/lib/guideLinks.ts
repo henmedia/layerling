@@ -229,6 +229,7 @@ type GuideShape = {
   imagePlate?: unknown;
   fan?: unknown;
   foldingHandle?: unknown;
+  frenchCleat?: unknown;
   energyChain?: unknown;
 };
 
@@ -247,6 +248,8 @@ export function guideSectionForShape(shape: GuideShape): GuideSection {
   if (shape.fan) return "addShape";
   // A folding handle (Discussion #1897) too.
   if (shape.foldingHandle) return "addShape";
+  // A French cleat (Discussion #1625) is explained with the other parts for a wall.
+  if (shape.frenchCleat) return "skadis";
   if (shape.energyChain) return "energyChain";
   if (shape.groupedShapes?.length) {
     if (shape.groupOperation === "bundle") return "bundling";
