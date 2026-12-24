@@ -4165,6 +4165,8 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "pictureFrame.pictures.hinge": "两张带铰链",
   "pictureFrame.joinedHint": "两张这个尺寸的照片共用中间一根边条。",
   "pictureFrame.hingeHint": "两个这个尺寸的相框，像打开的书一样立在架子上。把它们分离成零件，各自背面朝下打印，然后在每个铰链里穿入 {length} 长、直径 {pin} 的耗材丝作为销轴。",
+  "pictureFrame.hingeFlat": "完全合拢",
+  "pictureFrame.hingeFlatHint": "两个相框像书一样正面相对、平整合拢。为此铰链在正面凸出 {height}。关闭后没有凸出的部分，但相框只能合拢到大约一半。",
   "pictureFrame.hingeNoRoom": "这个外形没有可装铰链的直边，因此两张照片共用中间一根边条。",
   "pictureFrame.format": "图片尺寸",
   "pictureFrame.formatOwn": "自定义尺寸",

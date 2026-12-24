@@ -4197,6 +4197,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "pictureFrame.pictures.hinge": "Dua dengan engsel",
   "pictureFrame.joinedHint": "Dua gambar saiz ini berkongsi satu bar di tengah.",
   "pictureFrame.hingeHint": "Dua bingkai saiz ini yang berdiri di atas rak seperti buku terbuka. Pisahkan menjadi bahagian, cetak setiap satu di atas belakangnya, kemudian tolak {length} filamen {pin} melalui setiap engsel sebagai pin.",
+  "pictureFrame.hingeFlat": "Tertutup rapat",
+  "pictureFrame.hingeFlatHint": "Kedua-dua bingkai tertutup rata, muka bertemu muka, seperti buku. Untuk itu engsel menonjol {height} di hadapan. Jika dimatikan, tiada apa yang menonjol, tetapi bingkai hanya boleh dilipat kira-kira separuh.",
   "pictureFrame.hingeNoRoom": "Bentuk ini tiada sisi lurus untuk engsel, jadi kedua-dua gambar berkongsi satu bar di tengah.",
   "pictureFrame.format": "Saiz gambar",
   "pictureFrame.formatOwn": "Saiz sendiri",

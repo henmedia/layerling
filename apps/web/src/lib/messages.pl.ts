@@ -4450,6 +4450,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "pictureFrame.pictures.hinge": "Dwa z zawiasem",
   "pictureFrame.joinedHint": "Dwa zdjęcia tej wielkości mają wspólną listwę pośrodku.",
   "pictureFrame.hingeHint": "Dwie ramki tej wielkości, które stoją na półce jak otwarta książka. Rozdziel je na części, wydrukuj każdą na plecach, a potem wsuń w każdy zawias jako sworzeń {length} filamentu {pin}.",
+  "pictureFrame.hingeFlat": "Zamyka się całkiem",
+  "pictureFrame.hingeFlatHint": "Obie ramki zamykają się płasko, przodem do przodu, jak książka. Dlatego zawias wystaje z przodu o {height}. Po wyłączeniu nic nie wystaje, ale ramki składają się tylko mniej więcej do połowy.",
   "pictureFrame.hingeNoRoom": "Ten kształt nie ma prostego boku na zawias, więc oba zdjęcia mają wspólną listwę pośrodku.",
   "pictureFrame.format": "Rozmiar obrazka",
   "pictureFrame.formatOwn": "Własny rozmiar",

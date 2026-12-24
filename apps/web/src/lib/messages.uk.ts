@@ -4603,6 +4603,8 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "pictureFrame.pictures.hinge": "Дві із завісою",
   "pictureFrame.joinedHint": "Дві картини цього розміру мають спільну планку посередині.",
   "pictureFrame.hingeHint": "Дві рамки цього розміру, що стоять на полиці, як розгорнута книжка. Відокремте деталі, надрукуйте кожну задом донизу, а потім просуньте крізь кожну завісу {length} філаменту {pin} як вісь.",
+  "pictureFrame.hingeFlat": "Закривається повністю",
+  "pictureFrame.hingeFlatHint": "Дві рамки закриваються щільно, лицем до лиця, як книжка. Для цього завіса виступає спереду на {height}. Якщо вимкнути, нічого не виступає, але рамки складаються лише приблизно наполовину.",
   "pictureFrame.hingeNoRoom": "Ця форма не має прямого боку для завіси, тому обидві картини мають спільну планку посередині.",
   "pictureFrame.format": "Розмір картини",
   "pictureFrame.formatOwn": "Власний розмір",

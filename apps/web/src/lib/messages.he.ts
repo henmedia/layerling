@@ -4349,6 +4349,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "pictureFrame.pictures.hinge": "שתיים עם ציר",
   "pictureFrame.joinedHint": "שתי תמונות בגודל הזה חולקות סרגל אחד באמצע.",
   "pictureFrame.hingeHint": "שתי מסגרות בגודל הזה שעומדות על מדף כמו ספר פתוח. הפרידו אותן לחלקים, הדפיסו כל אחת על הגב, ואז השחילו {length} של פילמנט בעובי {pin} בכל ציר בתור פין.",
+  "pictureFrame.hingeFlat": "נסגר עד הסוף",
+  "pictureFrame.hingeFlatHint": "שתי המסגרות נסגרות שטוח, פנים אל פנים, כמו ספר. לשם כך הציר בולט {height} מלפנים. כשהאפשרות כבויה שום דבר לא בולט, אבל המסגרות מתקפלות רק בערך עד חצי הדרך.",
   "pictureFrame.hingeNoRoom": "לצורה הזו אין צד ישר לציר, ולכן שתי התמונות חולקות סרגל אחד באמצע.",
   "pictureFrame.format": "גודל התמונה",
   "pictureFrame.formatOwn": "גודל מותאם",

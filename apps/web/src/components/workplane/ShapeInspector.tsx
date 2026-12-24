@@ -2115,6 +2115,14 @@ function pictureFrameProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorU
       ].filter(Boolean).join(" ");
   return [
     select("pictures", t("pictureFrame.pictures"), PICTURE_FRAME_PICTURES, picturesHint),
+    ...(pair.hinge ? [{
+      type: "toggle" as const,
+      id: "pictureFrame.hingeFlat",
+      label: t("pictureFrame.hingeFlat"),
+      value: settings.hingeFlat,
+      hint: t("pictureFrame.hingeFlatHint", { height: formatInspectorLength(PICTURE_FRAME_PAIR.knuckle + PICTURE_FRAME_PAIR.closed, workspace) }),
+      onChange: (hingeFlat: boolean) => set({ hingeFlat }),
+    }] : []),
     {
       type: "select",
       id: "pictureFrame.format",

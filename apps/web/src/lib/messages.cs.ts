@@ -4468,6 +4468,8 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "pictureFrame.pictures.hinge": "Dva s pantem",
   "pictureFrame.joinedHint": "Dva obrázky této velikosti sdílejí jednu lištu uprostřed.",
   "pictureFrame.hingeHint": "Dva rámečky této velikosti, které stojí na polici jako otevřená kniha. Rozdělte je na části, každý vytiskněte na zádech a pak do každého pantu zasuňte jako čep {length} filamentu {pin}.",
+  "pictureFrame.hingeFlat": "Zavře se úplně",
+  "pictureFrame.hingeFlatHint": "Oba rámečky se zavřou naplocho, lícem k líci, jako kniha. Pant kvůli tomu vpředu vyčnívá o {height}. Po vypnutí nic nevyčnívá, ale rámečky se složí jen asi do poloviny.",
   "pictureFrame.hingeNoRoom": "Tento tvar nemá rovnou stranu pro pant, proto oba obrázky sdílejí jednu lištu uprostřed.",
   "pictureFrame.format": "Velikost obrázku",
   "pictureFrame.formatOwn": "Vlastní velikost",

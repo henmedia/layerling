@@ -4197,6 +4197,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "pictureFrame.pictures.hinge": "Menteşeli iki",
   "pictureFrame.joinedHint": "Bu boyutta iki resim ortadaki tek çıtayı paylaşır.",
   "pictureFrame.hingeHint": "Bu boyutta, rafta açık bir kitap gibi duran iki çerçeve. Parçalara ayırın, her birini sırtüstü basın, sonra pim olarak her menteşeden {length} uzunluğunda {pin} filament geçirin.",
+  "pictureFrame.hingeFlat": "Tamamen kapanır",
+  "pictureFrame.hingeFlatHint": "İki çerçeve kitap gibi yüz yüze, düz kapanır. Bunun için menteşe önde {height} dışarı çıkar. Kapalıyken hiçbir şey dışarı çıkmaz, ama çerçeveler yalnızca yaklaşık yarıya kadar katlanır.",
   "pictureFrame.hingeNoRoom": "Bu şekilde menteşe için düz bir kenar yok, bu yüzden iki resim ortadaki tek çıtayı paylaşır.",
   "pictureFrame.format": "Resim boyutu",
   "pictureFrame.formatOwn": "Özel boyut",

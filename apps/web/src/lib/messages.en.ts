@@ -4214,6 +4214,8 @@ export const MESSAGES_EN = {
   "pictureFrame.pictures.hinge": "Two with a hinge",
   "pictureFrame.joinedHint": "Two pictures of this size share one bar in the middle.",
   "pictureFrame.hingeHint": "Two frames of this size that stand on a shelf like an open book. Separate them into parts, print each on its back, then push {length} of {pin} filament through each hinge as its pin.",
+  "pictureFrame.hingeFlat": "Closes flat",
+  "pictureFrame.hingeFlatHint": "The two frames close flat, face to face, like a book. For that the hinge stands out {height} at the front. Off, nothing stands out, but the frames fold only about half way.",
   "pictureFrame.hingeNoRoom": "This shape has no straight side for a hinge, so both pictures share one bar in the middle.",
   "pictureFrame.format": "Picture size",
   "pictureFrame.formatOwn": "Own size",

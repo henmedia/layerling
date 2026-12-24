@@ -4197,6 +4197,8 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "pictureFrame.pictures.hinge": "Duas com dobradiça",
   "pictureFrame.joinedHint": "Duas imagens deste tamanho partilham uma barra no meio.",
   "pictureFrame.hingeHint": "Duas molduras deste tamanho que ficam de pé na prateleira como um livro aberto. Separe-as em partes, imprima cada uma com as costas para baixo e passe {length} de filamento de {pin} por cada dobradiça como pino.",
+  "pictureFrame.hingeFlat": "Fecha por completo",
+  "pictureFrame.hingeFlatHint": "As duas molduras fecham-se planas, frente com frente, como um livro. Para isso, a dobradiça sobressai {height} à frente. Desativado, nada sobressai, mas as molduras só se dobram mais ou menos até metade.",
   "pictureFrame.hingeNoRoom": "Esta forma não tem um lado reto para uma dobradiça, por isso as duas imagens partilham uma barra no meio.",
   "pictureFrame.format": "Tamanho da imagem",
   "pictureFrame.formatOwn": "Tamanho próprio",

@@ -1,5 +1,5 @@
 import { transformMesh } from "@/lib/editorMeshCore";
-import { normalizePictureFrameSettings, type PictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
+import { normalizePictureFrameSettings, type NormalizedPictureFrameSettings, type PictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
 import { pictureFrameNaturalSize } from "@/lib/pictureFrameShape";
 import { resizedShapeSize, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -55,6 +55,14 @@ function fittedPatch(shape: WorkplaneShape, change: PictureFrameSettings, swapSt
 }
 
 /**
+ * The settings of a new frame: what is asked for, laid over the defaults. Only a frame from a file can lack a setting that
+ * came later, so a new hinge closes flat unless it is asked not to.
+ */
+export function newPictureFrameSettings(requested: PictureFrameSettings): NormalizedPictureFrameSettings {
+  return normalizePictureFrameSettings({ ...normalizePictureFrameSettings(), ...requested });
+}
+
+/**
  * The frame settings of an MCP request: an object (or its JSON text) of the settings by their names in
  * frameSettings.ts. Null when the value is neither; unknown names are dropped and values brought within their limits
  * when the frame is built.
@@ -69,5 +77,8 @@ export function mcpPictureFrameSettings(value: unknown): PictureFrameSettings | 
     }
   }
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
-  return parsed as PictureFrameSettings;
+  const settings = { ...parsed } as PictureFrameSettings;
+  // Anything but true or false is no choice: the hinge stays as it is, or closes flat on a new frame.
+  if (typeof settings.hingeFlat !== "boolean") delete settings.hingeFlat;
+  return settings;
 }

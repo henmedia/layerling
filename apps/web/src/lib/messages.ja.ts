@@ -4205,6 +4205,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "pictureFrame.pictures.hinge": "2 枚を蝶番でつなぐ",
   "pictureFrame.joinedHint": "このサイズの写真 2 枚が、中央の枠を共有します。",
   "pictureFrame.hingeHint": "このサイズのフレーム 2 つが、開いた本のように棚に立ちます。パーツに分離して、それぞれ背面を下にして印刷し、各蝶番に太さ {pin} のフィラメントを {length} 差し込んで軸にします。",
+  "pictureFrame.hingeFlat": "ぴったり閉じる",
+  "pictureFrame.hingeFlatHint": "2 つのフレームが本のように、表面どうしを合わせて平らに閉じます。そのため蝶番が前面に {height} 出ます。オフにすると何も出ませんが、フレームは半分ほどしか折りたためません。",
   "pictureFrame.hingeNoRoom": "この形には蝶番を付けるまっすぐな辺がないため、2 枚の写真が中央の枠を共有します。",
   "pictureFrame.format": "写真のサイズ",
   "pictureFrame.formatOwn": "サイズを指定",

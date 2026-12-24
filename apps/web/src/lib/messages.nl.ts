@@ -4214,6 +4214,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "pictureFrame.pictures.hinge": "Twee met scharnier",
   "pictureFrame.joinedHint": "Twee foto's van dit formaat delen één lijst in het midden.",
   "pictureFrame.hingeHint": "Twee lijsten van dit formaat die als een open boek op een plank staan. Splits ze in delen, print elke lijst op zijn rug en schuif dan {length} filament van {pin} als pen door elk scharnier.",
+  "pictureFrame.hingeFlat": "Sluit helemaal",
+  "pictureFrame.hingeFlatHint": "De twee lijsten sluiten vlak, voorkant op voorkant, als een boek. Daarvoor steekt het scharnier aan de voorkant {height} uit. Uitgeschakeld steekt er niets uit, maar de lijsten klappen maar ongeveer half dicht.",
   "pictureFrame.hingeNoRoom": "Deze vorm heeft geen rechte zijde voor een scharnier, dus delen beide foto's één lijst in het midden.",
   "pictureFrame.format": "Afbeeldingsformaat",
   "pictureFrame.formatOwn": "Eigen formaat",

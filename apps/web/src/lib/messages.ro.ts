@@ -4356,6 +4356,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "pictureFrame.pictures.hinge": "Două cu balama",
   "pictureFrame.joinedHint": "Două imagini de această mărime împart o baghetă la mijloc.",
   "pictureFrame.hingeHint": "Două rame de această mărime care stau pe raft ca o carte deschisă. Separați-le în piese, imprimați fiecare pe spate, apoi împingeți {length} de filament de {pin} prin fiecare balama, ca ax.",
+  "pictureFrame.hingeFlat": "Se închide complet",
+  "pictureFrame.hingeFlatHint": "Cele două rame se închid plat, față în față, ca o carte. Pentru aceasta, balamaua iese în față cu {height}. Dezactivat, nu iese nimic în față, dar ramele se pliază doar cam până la jumătate.",
   "pictureFrame.hingeNoRoom": "Această formă nu are o latură dreaptă pentru o balama, așa că cele două imagini împart o baghetă la mijloc.",
   "pictureFrame.format": "Mărimea imaginii",
   "pictureFrame.formatOwn": "Mărime proprie",

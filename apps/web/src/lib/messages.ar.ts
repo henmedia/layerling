@@ -4707,6 +4707,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "pictureFrame.pictures.hinge": "صورتان بمفصلة",
   "pictureFrame.joinedHint": "صورتان بهذا المقاس تتشاركان ضلعًا واحدًا في الوسط.",
   "pictureFrame.hingeHint": "إطاران بهذا المقاس يقفان على الرف مثل كتاب مفتوح. افصلهما إلى أجزاء، واطبع كل إطار على ظهره، ثم أدخل {length} من خيط طباعة بقطر {pin} في كل مفصلة ليكون محورها.",
+  "pictureFrame.hingeFlat": "ينغلق تمامًا",
+  "pictureFrame.hingeFlatHint": "ينغلق الإطاران بشكل مسطح، وجهًا لوجه، مثل كتاب. ولهذا تبرز المفصلة {height} من الأمام. عند الإيقاف لا يبرز شيء، لكن الإطارين ينطويان إلى النصف تقريبًا فقط.",
   "pictureFrame.hingeNoRoom": "لا يوجد في هذا الشكل جانب مستقيم للمفصلة، لذلك تتشارك الصورتان ضلعًا واحدًا في الوسط.",
   "pictureFrame.format": "مقاس الصورة",
   "pictureFrame.formatOwn": "مقاس مخصص",
