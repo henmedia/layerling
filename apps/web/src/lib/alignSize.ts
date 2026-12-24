@@ -195,7 +195,8 @@ export function withOwnSizeScaled(shape: WorkplaneShape, size: OwnSize, factor: 
   if (size === "height") return canonicalizeShape({ ...shape, ...pulleySizedPatch(shape, { height: Math.max(MIN_SIZE, shape.height * factor) }) });
   // A round part scales both ways at once: one way only, a tapered cylinder came out round with an oval taper.
   const round = staysRoundWhenSized(shape);
-  const diameter = round && isOvalFootprint(shape) && Math.abs(factor - 1) > 1e-9 ? (size === "width" ? shapeWidth(shape) : shapeDepth(shape)) * factor : null;
+  const flat = Math.min(shapeWidth(shape), shapeDepth(shape)) <= 1e-9;
+  const diameter = round && !flat && isOvalFootprint(shape) && Math.abs(factor - 1) > 1e-9 ? (size === "width" ? shapeWidth(shape) : shapeDepth(shape)) * factor : null;
   const scaleX = diameter !== null ? diameter / shapeWidth(shape) : size === "width" || round ? factor : 1;
   const scaleZ = diameter !== null ? diameter / shapeDepth(shape) : size === "depth" || round ? factor : 1;
   const sized = canonicalizeShape({ ...shape, ...pulleySizedPatch(shape, scaledHorizontalShapePatch(shape, scaleX, scaleZ)) });

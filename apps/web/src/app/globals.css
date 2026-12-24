@@ -8618,7 +8618,8 @@ html[data-theme="dark"] .sketch-shape-options .unit {
   }
 
   /* Along a path the badge has three fields and goes on in a second row here. */
-  .sketch-mode-badge:has(.sketch-sweep-end-size) ~ .sketch-point-actions {
+  .sketch-mode-badge:has(.sketch-sweep-end-size) ~ .sketch-point-actions,
+  .sketch-workspace-stage .sketch-mode-badge:has(.sketch-sweep-end-size) ~ .axis-lock-badge {
     top: 112px;
   }
 }

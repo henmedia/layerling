@@ -21,7 +21,7 @@ describe("the bar over a selection in the sketch keeps clear of the badge", () =
   });
 
   it("on a phone also below its second row, which the three fields of a sweep need", () => {
-    const selector = "  .sketch-mode-badge:has(.sketch-sweep-end-size) ~ .sketch-point-actions";
+    const selector = "  .sketch-mode-badge:has(.sketch-sweep-end-size) ~ .sketch-point-actions,\n  .sketch-workspace-stage .sketch-mode-badge:has(.sketch-sweep-end-size) ~ .axis-lock-badge";
     const at = css.indexOf(`\n${selector} {`);
     expect(at).toBeGreaterThan(0);
     expect(css.slice(css.lastIndexOf("@media", at), at)).toMatch(/^@media \(max-width: 720px\)/);

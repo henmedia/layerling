@@ -28,6 +28,13 @@ const middle = (shape: WorkplaneShape) => {
 };
 
 describe("aligning the size of a shape with one diameter keeps it round", () => {
+  it("gives finite sizes where a side stored in a file is 0", () => {
+    for (const [width, depth] of [[0, 20], [20, 0]]) {
+      const flat = { ...made("sector"), width, depth };
+      for (const side of ["width", "depth"] as const) footprint(withOwnSizeScaled(flat, side, 2)).forEach((value) => expect(value).toBeGreaterThan(0));
+    }
+  });
+
   it.each(KINDS)("%s: along X and along Y", (kind, more) => {
     const part = made(kind, more);
     const wide = sized(part, "x");
