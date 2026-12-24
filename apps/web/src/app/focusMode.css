@@ -479,6 +479,23 @@ html[data-view-mode="presentation"] .sketch-plate.panning * {
   .view-mode-save {
     position: static;
   }
+
+  /* Three buttons in a language with long words take two rows. */
+  .view-mode-exit {
+    left: 10px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    pointer-events: none;
+  }
+
+  .view-mode-exit > * {
+    pointer-events: auto;
+  }
+
+  .view-mode-exit > button,
+  .view-mode-save > button {
+    white-space: nowrap;
+  }
 }
 
 .view-mode-save-note.failed {
