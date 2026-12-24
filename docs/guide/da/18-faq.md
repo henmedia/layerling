@@ -316,7 +316,7 @@ Mere: [Fasning og runding af kanter](chapter:edges-and-hollowing#fasning-og-rund
 
 ### Hvorfor er mine rundinger væk, efter at jeg har ændret skitsen?
 
-Efter {{ui:inspector.editSketch}} bygges legemet på ny og får nye kanter. layerling lægger rundinger og faser igen på de kanter, der ligger, hvor de gamle lå, så længe legemet har lige så mange kanter som før. Med et hjørne mere eller mindre udelades de, og beskeden siger hvor mange. Fortryd bringer det hele tilbage.
+Ændrer du skitsen med {{ui:inspector.editSketch}}, bygges legemet på ny og får nye kanter. layerling lægger rundinger og faser igen på de kanter, der ligger, hvor de gamle lå, så længe legemet har lige så mange kanter som før. Med et hjørne mere eller mindre udelades de, og beskeden siger hvor mange. Fortryd bringer det hele tilbage.
 
 Mere: [Lav en form af det](chapter:sketches#lav-en-form-af-det)
 

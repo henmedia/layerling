@@ -316,7 +316,7 @@ Daha fazla bilgi: [Kenarlara pah kırma ve yuvarlatma](chapter:edges-and-hollowi
 
 ### Eskizi değiştirdikten sonra yuvarlatmalarım neden kayboldu?
 
-{{ui:inspector.editSketch}} sonrasında gövde yeniden oluşturulur ve yeni kenarlara sahip olur. layerling, gövde eskisi kadar kenara sahip olduğu sürece yuvarlatmaları ve pahları yine eskilerin bulunduğu yerdeki kenarlara uygular. Bir köşe fazla veya eksik olduğunda bunlar atlanır ve mesaj kaç tanesinin atlandığını belirtir. Geri al her şeyi geri getirir.
+Eskizi {{ui:inspector.editSketch}} ile değiştirirseniz gövde yeniden oluşturulur ve yeni kenarlara sahip olur. layerling, gövde eskisi kadar kenara sahip olduğu sürece yuvarlatmaları ve pahları yine eskilerin bulunduğu yerdeki kenarlara uygular. Bir köşe fazla veya eksik olduğunda bunlar atlanır ve mesaj kaç tanesinin atlandığını belirtir. Geri al her şeyi geri getirir.
 
 Daha fazla bilgi: [Ondan gövde oluşturma](chapter:sketches#making-a-body-from-it)
 

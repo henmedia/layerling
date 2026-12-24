@@ -316,7 +316,7 @@ Více: [Zkosení a zaoblení hran](chapter:edges-and-hollowing#zkoseni-a-zaoblen
 
 ### Proč po změně náčrtu zmizela moje zaoblení?
 
-Po {{ui:inspector.editSketch}} se těleso postaví znovu a má nové hrany. layerling znovu použije zaoblení a zkosení na hrany, které leží tam, kde ležely ty staré, pokud má těleso stejný počet hran jako předtím. Je-li v něm o roh víc nebo méně, vynechají se a hlášení uvede, kolik jich je. Funkce Zpět všechno vrátí.
+Když náčrt přes {{ui:inspector.editSketch}} změníte, těleso se postaví znovu a má nové hrany. layerling znovu použije zaoblení a zkosení na hrany, které leží tam, kde ležely ty staré, pokud má těleso stejný počet hran jako předtím. Je-li v něm o roh víc nebo méně, vynechají se a hlášení uvede, kolik jich je. Funkce Zpět všechno vrátí.
 
 Více: [Vytvoření tělesa](chapter:sketches#vytvoreni-telesa)
 

@@ -316,7 +316,7 @@ Mai mult: [Teșirea și rotunjirea muchiilor](chapter:edges-and-hollowing#chamfe
 
 ### De ce au dispărut rotunjirile mele după ce am schimbat schița?
 
-După {{ui:inspector.editSketch}}, corpul este construit din nou și are muchii noi. layerling pune din nou rotunjirile și teșiturile pe muchiile care se află unde se aflau cele vechi, atâta timp cât corpul are tot atâtea muchii ca înainte. Cu un colț în plus sau în minus, ele sunt lăsate deoparte, iar mesajul spune câte. Anularea aduce totul înapoi.
+Dacă modifici schița cu {{ui:inspector.editSketch}}, corpul este construit din nou și are muchii noi. layerling pune din nou rotunjirile și teșiturile pe muchiile care se află unde se aflau cele vechi, atâta timp cât corpul are tot atâtea muchii ca înainte. Cu un colț în plus sau în minus, ele sunt lăsate deoparte, iar mesajul spune câte. Anularea aduce totul înapoi.
 
 Mai mult: [Transformarea ei în corp](chapter:sketches#making-a-body-from-it)
 

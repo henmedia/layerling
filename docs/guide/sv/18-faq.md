@@ -316,7 +316,7 @@ Mer: [Fasa och avrunda kanter](chapter:edges-and-hollowing#fasa-och-avrunda-kant
 
 ### Varför är mina avrundningar borta efter att jag ändrade skissen?
 
-Efter {{ui:inspector.editSketch}} byggs kroppen på nytt och får nya kanter. layerling lägger avrundningar och fasningar på nytt på de kanter som ligger där de gamla låg, så länge kroppen har lika många kanter som förut. Med ett hörn mer eller mindre utelämnas de, och meddelandet säger hur många. Ångra hämtar tillbaka allt.
+Om du ändrar skissen med {{ui:inspector.editSketch}} byggs kroppen på nytt och får nya kanter. layerling lägger avrundningar och fasningar på nytt på de kanter som ligger där de gamla låg, så länge kroppen har lika många kanter som förut. Med ett hörn mer eller mindre utelämnas de, och meddelandet säger hur många. Ångra hämtar tillbaka allt.
 
 Mer: [Göra en kropp av skissen](chapter:sketches#goera-en-kropp-av-skissen)
 

@@ -316,7 +316,7 @@ Mehr dazu: [Kanten fasen und verrunden](chapter:kanten-und-aushoehlen#kanten-fas
 
 ### Warum sind meine Verrundungen weg, nachdem ich die Skizze geändert habe?
 
-Nach {{ui:inspector.editSketch}} wird der Körper neu gebaut und hat neue Kanten. layerling legt Verrundungen und Fasen wieder auf die Kanten, die dort liegen, wo die alten lagen, solange der Körper so viele Kanten hat wie vorher. Mit einer Ecke mehr oder weniger bleiben sie weg, und die Meldung sagt, wie viele. Rückgängig holt alles zurück.
+Änderst du die Skizze mit {{ui:inspector.editSketch}}, wird der Körper neu gebaut und hat neue Kanten. layerling legt Verrundungen und Fasen wieder auf die Kanten, die dort liegen, wo die alten lagen, solange der Körper so viele Kanten hat wie vorher. Mit einer Ecke mehr oder weniger bleiben sie weg, und die Meldung sagt, wie viele. Rückgängig holt alles zurück.
 
 Mehr dazu: [Ein Körper daraus machen](chapter:skizzen#ein-koerper-daraus-machen)
 

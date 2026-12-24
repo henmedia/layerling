@@ -316,7 +316,7 @@ More: [Chamfering and filleting edges](chapter:edges-and-hollowing#chamfering-an
 
 ### Why are my fillets gone after I changed the sketch?
 
-After {{ui:inspector.editSketch}} the body is built anew and has new edges. layerling lays fillets and chamfers again on the edges that lie where the old ones lay, as long as the body has as many edges as before. With a corner more or fewer they are left out and the message says how many. Undo brings everything back.
+If you change the sketch with {{ui:inspector.editSketch}}, the body is built anew and has new edges. layerling lays fillets and chamfers again on the edges that lie where the old ones lay, as long as the body has as many edges as before. With a corner more or fewer they are left out and the message says how many. Undo brings everything back.
 
 More: [Making a body from it](chapter:sketches#making-a-body-from-it)
 

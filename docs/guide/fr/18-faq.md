@@ -316,7 +316,7 @@ Pour en savoir plus : [Chanfreinage et congés des bords](chapter:edges-and-holl
 
 ### Pourquoi mes congés ont-ils disparu après la modification de l'esquisse ?
 
-Après {{ui:inspector.editSketch}}, le corps est reconstruit et a de nouvelles arêtes. layerling replace les congés et chanfreins sur les arêtes situées là où se trouvaient les anciennes, tant que le corps a autant d'arêtes qu'avant. Avec un coin de plus ou de moins, ils sont laissés de côté, et le message dit combien. L'annulation ramène tout.
+Si vous changez l'esquisse avec {{ui:inspector.editSketch}}, le corps est reconstruit et a de nouvelles arêtes. layerling replace les congés et chanfreins sur les arêtes situées là où se trouvaient les anciennes, tant que le corps a autant d'arêtes qu'avant. Avec un coin de plus ou de moins, ils sont laissés de côté, et le message dit combien. L'annulation ramène tout.
 
 Pour en savoir plus : [En faire un corps](chapter:sketches#en-faire-un-corps)
 

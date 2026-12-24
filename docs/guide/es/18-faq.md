@@ -316,7 +316,7 @@ Más información: [Achaflanar y redondear aristas](chapter:edges-and-hollowing#
 
 ### ¿Por qué han desaparecido mis redondeos después de cambiar el boceto?
 
-Después de {{ui:inspector.editSketch}}, el cuerpo se construye de nuevo y tiene aristas nuevas. layerling vuelve a poner los redondeos y chaflanes en las aristas que están donde estaban las antiguas, siempre que el cuerpo tenga tantas aristas como antes. Con una esquina más o menos se dejan fuera, y el mensaje dice cuántos. Deshacer lo recupera todo.
+Si cambias el boceto con {{ui:inspector.editSketch}}, el cuerpo se construye de nuevo y tiene aristas nuevas. layerling vuelve a poner los redondeos y chaflanes en las aristas que están donde estaban las antiguas, siempre que el cuerpo tenga tantas aristas como antes. Con una esquina más o menos se dejan fuera, y el mensaje dice cuántos. Deshacer lo recupera todo.
 
 Más información: [Convertirlo en un cuerpo](chapter:sketches#convertirlo-en-un-cuerpo)
 

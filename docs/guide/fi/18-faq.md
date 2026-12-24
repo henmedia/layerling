@@ -316,7 +316,7 @@ Lisätietoja: [Särmien viistäminen ja pyöristäminen](chapter:edges-and-hollo
 
 ### Miksi pyöristykseni katosivat luonnoksen muokkauksen jälkeen?
 
-Toiminnon {{ui:inspector.editSketch}} jälkeen kappale rakennetaan uudelleen ja se saa uudet särmät. layerling asettaa pyöristykset ja viisteet uudelleen niille särmille, jotka sijaitsevat samoissa paikoissa kuin vanhat, kunhan kappaleessa on yhtä monta särmää kuin ennenkin. Jos kulmia on yksi enemmän tai vähemmän, ne jätetään pois ja ilmoitus kertoo kuinka monta. Kumoaminen tuo kaiken takaisin.
+Jos muutat luonnosta toiminnolla {{ui:inspector.editSketch}}, kappale rakennetaan uudelleen ja se saa uudet särmät. layerling asettaa pyöristykset ja viisteet uudelleen niille särmille, jotka sijaitsevat samoissa paikoissa kuin vanhat, kunhan kappaleessa on yhtä monta särmää kuin ennenkin. Jos kulmia on yksi enemmän tai vähemmän, ne jätetään pois ja ilmoitus kertoo kuinka monta. Kumoaminen tuo kaiken takaisin.
 
 Lisätietoja: [Kappaleen tekeminen luonnoksesta](chapter:sketches#making-a-body-from-it)
 

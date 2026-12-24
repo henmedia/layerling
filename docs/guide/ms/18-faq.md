@@ -316,7 +316,7 @@ Lagi: [Membuat chamfer dan fillet pada tepi](chapter:edges-and-hollowing#chamfer
 
 ### Mengapa fillet saya hilang selepas saya mengubah lakaran?
 
-Selepas {{ui:inspector.editSketch}}, badan dibina semula dan mempunyai tepi baharu. layerling meletakkan semula fillet dan chamfer pada tepi yang berada di kedudukan tepi lama, selagi badan itu mempunyai bilangan tepi yang sama seperti sebelumnya. Jika bucu bertambah atau berkurang, ciri itu ditinggalkan dan mesej menyatakan bilangannya. Buat asal mengembalikan semuanya.
+Jika anda mengubah lakaran dengan {{ui:inspector.editSketch}}, badan dibina semula dan mempunyai tepi baharu. layerling meletakkan semula fillet dan chamfer pada tepi yang berada di kedudukan tepi lama, selagi badan itu mempunyai bilangan tepi yang sama seperti sebelumnya. Jika bucu bertambah atau berkurang, ciri itu ditinggalkan dan mesej menyatakan bilangannya. Buat asal mengembalikan semuanya.
 
 Lagi: [Membina badan daripadanya](chapter:sketches#making-a-body-from-it)
 

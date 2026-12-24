@@ -316,7 +316,7 @@ Mer: [Fase og avrunde kanter](chapter:edges-and-hollowing#chamfering-and-filleti
 
 ### Hvorfor er avrundingene mine borte etter at jeg endret skissen?
 
-Etter {{ui:inspector.editSketch}} bygges legemet på nytt og har nye kanter. layerling legger avrundinger og faser på nytt på kantene som ligger der de gamle lå, så lenge legemet har like mange kanter som før. Med ett hjørne mer eller færre utelates de, og meldingen sier hvor mange. Angre henter alt tilbake.
+Endrer du skissen med {{ui:inspector.editSketch}}, bygges legemet på nytt og har nye kanter. layerling legger avrundinger og faser på nytt på kantene som ligger der de gamle lå, så lenge legemet har like mange kanter som før. Med ett hjørne mer eller færre utelates de, og meldingen sier hvor mange. Angre henter alt tilbake.
 
 Mer: [Lage et legeme av skissen](chapter:sketches#making-a-body-from-it)
 

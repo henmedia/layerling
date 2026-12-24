@@ -316,7 +316,7 @@ Meer: [Randen afschuinen en afronden](chapter:randen-en-uithollen#randen-afschui
 
 ### Waarom zijn mijn afrondingen weg nadat ik de schets heb gewijzigd?
 
-Na {{ui:inspector.editSketch}} wordt het lichaam opnieuw opgebouwd en heeft het nieuwe randen. layerling brengt afrondingen en afschuiningen opnieuw aan op de randen die liggen waar de oude lagen, zolang het lichaam evenveel randen heeft als daarvoor. Met een hoek meer of minder worden ze weggelaten, en de melding zegt hoeveel. Ongedaan maken brengt alles terug.
+Als je de schets met {{ui:inspector.editSketch}} wijzigt, wordt het lichaam opnieuw opgebouwd en heeft het nieuwe randen. layerling brengt afrondingen en afschuiningen opnieuw aan op de randen die liggen waar de oude lagen, zolang het lichaam evenveel randen heeft als daarvoor. Met een hoek meer of minder worden ze weggelaten, en de melding zegt hoeveel. Ongedaan maken brengt alles terug.
 
 Meer: [Er een lichaam van maken](chapter:schetsen#er-een-lichaam-van-maken)
 

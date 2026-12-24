@@ -316,7 +316,7 @@ Saiba mais: [Chanfrando e arredondando arestas](chapter:edges-and-hollowing#cham
 
 ### Por que os meus arredondamentos sumiram depois que alterei o esboço?
 
-Depois de {{ui:inspector.editSketch}}, o sólido é construído de novo e tem arestas novas. O layerling reaplica arredondamentos e chanfros nas arestas que ficam onde ficavam as antigas, desde que o sólido tenha a mesma quantidade de arestas de antes. Com um canto a mais ou a menos, eles ficam de fora, e a mensagem diz quantos. Desfazer traz tudo de volta.
+Se você alterar o esboço com {{ui:inspector.editSketch}}, o sólido é construído de novo e tem arestas novas. O layerling reaplica arredondamentos e chanfros nas arestas que ficam onde ficavam as antigas, desde que o sólido tenha a mesma quantidade de arestas de antes. Com um canto a mais ou a menos, eles ficam de fora, e a mensagem diz quantos. Desfazer traz tudo de volta.
 
 Saiba mais: [Criando um sólido a partir dele](chapter:sketches#making-a-body-from-it)
 

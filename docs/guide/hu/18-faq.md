@@ -316,7 +316,7 @@ Bővebben: [Élek letörése és lekerekítése](chapter:edges-and-hollowing#ele
 
 ### Miért tűntek el a lekerekítéseim, miután módosítottam a vázlatot?
 
-A {{ui:inspector.editSketch}} után a test újraépül, és új élei lesznek. A layerling a lekerekítéseket és letöréseket újra ráteszi azokra az élekre, amelyek ott vannak, ahol a régiek voltak, feltéve, hogy a testnek ugyanannyi éle van, mint korábban. Ha eggyel több vagy kevesebb a sarok, kimaradnak, és az üzenet megmondja, hány maradt ki. A visszavonás mindent visszahoz.
+Ha a {{ui:inspector.editSketch}} gombbal módosítod a vázlatot, a test újraépül, és új élei lesznek. A layerling a lekerekítéseket és letöréseket újra ráteszi azokra az élekre, amelyek ott vannak, ahol a régiek voltak, feltéve, hogy a testnek ugyanannyi éle van, mint korábban. Ha eggyel több vagy kevesebb a sarok, kimaradnak, és az üzenet megmondja, hány maradt ki. A visszavonás mindent visszahoz.
 
 Bővebben: [Test készítése belőle](chapter:sketches#test-keszitese-belole)
 

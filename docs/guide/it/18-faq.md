@@ -316,7 +316,7 @@ Per saperne di più: [Smussare e raccordare gli spigoli](chapter:edges-and-hollo
 
 ### Perché i miei raccordi sono spariti dopo che ho modificato lo schizzo?
 
-Dopo {{ui:inspector.editSketch}} il corpo viene ricostruito e ha spigoli nuovi. layerling rimette raccordi e smussi sugli spigoli che si trovano dove erano quelli vecchi, purché il corpo abbia lo stesso numero di spigoli di prima. Con un angolo in più o in meno vengono tralasciati, e il messaggio dice quanti. Annulla riporta tutto com’era.
+Se cambi lo schizzo con {{ui:inspector.editSketch}}, il corpo viene ricostruito e ha spigoli nuovi. layerling rimette raccordi e smussi sugli spigoli che si trovano dove erano quelli vecchi, purché il corpo abbia lo stesso numero di spigoli di prima. Con un angolo in più o in meno vengono tralasciati, e il messaggio dice quanti. Annulla riporta tutto com’era.
 
 Per saperne di più: [Trasformare lo schizzo in un corpo](chapter:sketches#trasformare-lo-schizzo-in-un-corpo)
 

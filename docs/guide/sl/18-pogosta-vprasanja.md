@@ -316,7 +316,7 @@ Več: [Posnetje in zaokrožitev robov](chapter:robovi-in-izdolbljenje#posnetje-i
 
 ### Zakaj so po spremembi skice moje zaokrožitve izginile?
 
-Po {{ui:inspector.editSketch}} se telo zgradi na novo in ima nove robove. layerling zaokrožitve in posnetja znova nanese na robove, ki ležijo tam, kjer so ležali stari, če ima telo toliko robov kot prej. Z enim vogalom več ali manj se izpustijo, sporočilo pa pove, koliko jih je. Razveljavitev vrne vse.
+Če skico z {{ui:inspector.editSketch}} spremeniš, se telo zgradi na novo in ima nove robove. layerling zaokrožitve in posnetja znova nanese na robove, ki ležijo tam, kjer so ležali stari, če ima telo toliko robov kot prej. Z enim vogalom več ali manj se izpustijo, sporočilo pa pove, koliko jih je. Razveljavitev vrne vse.
 
 Več: [Iz tega narediti telo](chapter:skice#iz-tega-narediti-telo)
 

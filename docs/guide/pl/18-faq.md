@@ -316,7 +316,7 @@ Więcej: [Fazowanie i zaokrąglanie krawędzi](chapter:edges-and-hollowing#fazow
 
 ### Dlaczego po zmianie szkicu zniknęły moje zaokrąglenia?
 
-Po {{ui:inspector.editSketch}} bryła jest budowana od nowa i ma nowe krawędzie. layerling nakłada zaokrąglenia i fazki ponownie na krawędzie leżące tam, gdzie leżały stare, o ile bryła ma tyle samo krawędzi co wcześniej. Gdy ma o jeden narożnik więcej lub mniej, są pomijane, a komunikat mówi, ile ich jest. Cofnięcie przywraca wszystko.
+Jeśli zmienisz szkic przez {{ui:inspector.editSketch}}, bryła jest budowana od nowa i ma nowe krawędzie. layerling nakłada zaokrąglenia i fazki ponownie na krawędzie leżące tam, gdzie leżały stare, o ile bryła ma tyle samo krawędzi co wcześniej. Gdy ma o jeden narożnik więcej lub mniej, są pomijane, a komunikat mówi, ile ich jest. Cofnięcie przywraca wszystko.
 
 Więcej: [Robienie z tego bryły](chapter:sketches#robienie-z-tego-bryly)
 
