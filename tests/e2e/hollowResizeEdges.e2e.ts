@@ -49,6 +49,9 @@ describe("the edges of a box hollowed again at another size, on the exact kernel
     ["a Gridfinity floor", [50, 20, 50], [[50, 40, 50]], feature(2, { shellGrid: { cells: 1, fit: false } })],
     ["a Gridfinity floor, made lower", [50, 40, 50], [[50, 20, 50]], feature(2, { shellGrid: { cells: 1, fit: false } })],
     ["a stacking foot", [40, 30, 40], [[40, 60, 40], [40, 20, 40]], feature(2, { shellStack: 3 })],
+    ["a hollow stacking foot", [40, 20, 40], [[40, 40, 40], [40, 15, 40]], feature(2, { shellStack: 3, shellStackFoot: { hollow: true } })],
+    ["a low box with a high stacking foot", [40, 18, 40], [[40, 30, 40]], feature(2, { shellStack: 10 })],
+    ["a stackable box with dividers", [40, 20, 40], [[40, 40, 40]], feature(2, { shellStack: 3, shellDividers: { x: 1, z: 1 } })],
     ["walls hollowed again thicker", [20, 20, 20], [[20, 20, 20]], feature(1), feature(4)],
   ];
 
@@ -66,6 +69,7 @@ describe("the edges of a box hollowed again at another size, on the exact kernel
       const hollowed = await ask({
         type: "preview", kind: "shell", edgeIds: [], amount: shell.amount, quality: "draft", chamferAngle: 45, sessionId: ready.requestId, shellOpenings: shell.openings,
         shellFloor: shell.shellFloor, shellGrid: shell.shellGrid, shellStack: shell.shellStack,
+        shellStackFoot: shell.shellStackFoot, shellDividers: shell.shellDividers,
       } as Parameters<typeof ask>[0]);
       if (hollowed.type !== "preview") throw new Error("not hollowed");
       const again = await ask({ type: "prepare", parts: [{ brep: hollowed.brep, hole: false }], sharpAngle: 25 } as Parameters<typeof ask>[0]);

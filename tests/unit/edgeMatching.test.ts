@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { hollowWallBands, matchingEdgeIds, sameNumberedEdgeIds } from "@/lib/edgeMatching";
 import type { CadModifierEdge } from "@/lib/cadModifierTypes";
 import { shellGridFloor } from "@/lib/shellGridLimits";
-import { shellStackFloor } from "@/lib/shellStackLimits";
+import { shellStackFloor, shellStackRoom } from "@/lib/shellStackLimits";
 import type { EdgeTreatmentFeature, WorkplaneShape } from "@/types/layerling";
 
 const ring = (id: number, rx: number, rz: number, y: number, start = 0): CadModifierEdge => ({
@@ -182,7 +182,12 @@ describe("finding the edges of a hollow body again after a resize (issue #2768)"
     expect(floor({ shellGrid: { cells: 1 } })).toBeCloseTo(shellGridFloor(null), 6);
     expect(floor({ shellGrid: { cells: 1, magnets: true } })).toBeCloseTo(shellGridFloor({ magnets: true }), 6);
     expect(floor({ shellStack: 3 })).toBeCloseTo(shellStackFloor(3, 2), 6);
-    expect(floor({ shellStack: 3, shellStackFoot: { hollow: true } })).toBe(2);
+    // The floor of a hollow foot is a wall thick, but the foot round it widens up to where a solid one ends.
+    expect(floor({ shellStack: 3, shellStackFoot: { hollow: true } })).toBeCloseTo(shellStackFloor(3, 2), 6);
+    const top = (more: Partial<EdgeTreatmentFeature>) => hollowWallBands(hollow(2, { openings: "top", ...more }), hollow(2, { openings: "top", ...more }))![0][1].old[1];
+    expect(top({ shellStack: 3 })).toBe(0);
+    expect(top({ shellStack: 3, shellDividers: { x: 1, z: 0 } })).toBeCloseTo(shellStackRoom(3), 6);
+    expect(top({ shellStack: 3, shellDividers: { x: 1, z: 0 }, shellGrid: { cells: 1 } })).toBe(0);
     expect(floor({ shellStack: 3, shellGrid: { cells: 1 } })).toBeCloseTo(shellStackFloor(3, 2) - 1.2 + shellGridFloor(null), 6);
     // Socket steps at 4.05 mm and socket rims at 6.2 mm, in a box made twice as high: taken for a floor of 2 mm, the steps were found at the rims.
     const sockets = (height: number) => [ring(0, 25, 25, 0), ring(1, 25, 25, height), ring(2, 19, 19, 4.05), ring(3, 20, 20, 6.2)];

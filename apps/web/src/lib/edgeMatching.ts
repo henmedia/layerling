@@ -3,7 +3,7 @@ import type { CadModifierEdge } from "@/lib/cadModifierTypes";
 import { GRIDFINITY_FLOOR } from "@/lib/gridfinityGeometry";
 import { shellGridFloor } from "@/lib/shellGridLimits";
 import { shellOpenSides } from "@/lib/shellLimits";
-import { shellStackFloor } from "@/lib/shellStackLimits";
+import { shellStackFloor, shellStackRoom } from "@/lib/shellStackLimits";
 import type { EdgeTreatmentFeature, WorkplaneShape } from "@/types/layerling";
 
 type Point = [number, number, number];
@@ -173,14 +173,17 @@ type HollowBand = { old: readonly [number, number]; fresh: readonly [number, num
 /** One way a hollow body's inside may have moved: a band for each axis, x, y (up) and z. */
 export type HollowBands = readonly [HollowBand, HollowBand, HollowBand];
 
-/** How thick the kernel makes the floor of a hollowed body (the shell branch of cadModifier.worker.ts), from its underside to its inside, in mm. */
-const shellFloorHeight = ({ amount: wall, openings, shellFloor, shellGrid, shellStack, shellStackFoot }: EdgeTreatmentFeature) => {
+/**
+ * How high the part at the bottom of a hollowed body is that stays as it is at every height, in mm: the floor as thick as
+ * the kernel makes it (the shell branch of cadModifier.worker.ts), and of a hollow stacking foot, whose floor is only a wall
+ * thick, the foot and its widening, which end where the floor of a solid one lies.
+ */
+const shellFootHeight = ({ amount: wall, openings, shellFloor, shellGrid, shellStack }: EdgeTreatmentFeature) => {
   if (shellOpenSides(openings).includes("bottom")) return 0;
   const raised = shellStack ? shellStackFloor(shellStack, wall) : 0;
   // A Gridfinity floor stands on a solid foot, whatever foot is asked for.
   if (shellGrid) return Math.max(0, raised - GRIDFINITY_FLOOR) + shellGridFloor(shellGrid);
-  if (shellStack) return shellStackFoot?.hollow ? wall : raised;
-  return shellFloor ?? wall;
+  return shellStack ? raised : shellFloor ?? wall;
 };
 const lastShell = (shape: WorkplaneShape) => {
   const features = shape.edgeTreatments ?? [];
@@ -189,9 +192,11 @@ const lastShell = (shape: WorkplaneShape) => {
   const shell = features[at];
   // Edges rounded after the hollowing lie their radius further in than the wall: one radius, or several on top of each other.
   const radii = features.slice(at + 1).map((feature) => Math.max(Math.abs(feature.amount), Math.abs(feature.endAmount ?? 0)));
-  // No wall lies across an open top, so a floor may reach almost up to it. A stacking collar there is as high as it is.
-  const top = shellOpenSides(shell.openings).includes("top") ? (shell.shellStack ? Math.max(shell.amount, shell.shellStack) : 0) : shell.amount;
-  return { wall: shell.amount, floor: shellFloorHeight(shell), top, deeper: [0, Math.max(0, ...radii), radii.reduce((sum, radius) => sum + radius, 0)] };
+  // No wall lies across an open top, so a floor may reach almost up to it. Only the dividers of a stackable box end below
+  // it, to leave the foot of the next one its room; a Gridfinity floor and a loose insert do without that.
+  const room = shell.shellStack && shell.shellDividers && !shell.shellDividers.insert && !shell.shellGrid ? shellStackRoom(shell.shellStack) : 0;
+  const top = shellOpenSides(shell.openings).includes("top") ? room : shell.amount;
+  return { wall: shell.amount, floor: shellFootHeight(shell), top, deeper: [0, Math.max(0, ...radii), radii.reduce((sum, radius) => sum + radius, 0)] };
 };
 const quarterTurned = (angle: number | undefined) => Math.abs((angle ?? 0) - Math.round((angle ?? 0) / 90) * 90) < 1e-3;
 const upright = (shape: WorkplaneShape) => Math.abs(shape.rotationX ?? 0) < 1e-3 && Math.abs(shape.rotationZ ?? 0) < 1e-3 && !shape.mirrorY;
