@@ -12320,6 +12320,7 @@ html[data-theme="dark"] .shell-walls-actions button:hover:not(:disabled) {
   margin: 2px 0 6px;
   touch-action: none;
   user-select: none;
+  outline: none;
 }
 
 .shell-walls-plan .shell-walls-plan-box {

@@ -22,6 +22,9 @@ export const SHELL_WALLS_PLAN_MIN_LENGTH = 2;
 const STEP = 0.5;
 const CATCH = 1.5;
 
+/** What moves a wall or takes it away. */
+const PLAN_KEYS = new Set(["Delete", "Backspace", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"]);
+
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 const stepped = (value: number, step: number) => Math.round(value / step) * step;
 
@@ -177,6 +180,8 @@ export function ShellWallsPlan({
     if (wallsLocked) return;
     if (event.key === "Delete" || event.key === "Backspace") {
       event.preventDefault();
+      // The wall goes and takes the focus with it: held by the plan, the next press does not reach the body in the scene.
+      svgRef.current?.focus();
       onWallRemove(index);
       return;
     }
@@ -186,6 +191,14 @@ export function ShellWallsPlan({
     if (!delta) return;
     event.preventDefault();
     onWallChange(index, shellWallDragged(walls[index], "move", delta[0], delta[1], room, [], STEP));
+  };
+
+  /** The keys that change a wall stay in the plan: at the editor's own listener Delete takes the body away and an arrow moves it. */
+  const keepKeys = (event: ReactKeyboardEvent<SVGSVGElement>) => {
+    if (!PLAN_KEYS.has(event.key)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    event.nativeEvent.stopPropagation();
   };
 
   const points = (outline: { x: number; z: number }[]) => outline.map((point) => `${point.x},${point.z}`).join(" ");
@@ -210,6 +223,8 @@ export function ShellWallsPlan({
       role="group"
       aria-label={label}
       data-testid="shell-walls-plan"
+      tabIndex={-1}
+      onKeyDown={keepKeys}
       onPointerDown={() => onPick(null)}
       onPointerMove={move}
       onPointerUp={end}

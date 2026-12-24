@@ -59,7 +59,12 @@ export function ThemeSwitch() {
   }, [isOpen]);
 
   return (
-    <div className="theme-switch" ref={containerRef} onKeyDown={(event) => { if (isOpen) moveMenuFocus(menuRef.current, event); }}>
+    <div className="theme-switch" ref={containerRef} onKeyDown={(event) => {
+      // An arrow that walks the list stays here, or the editor moved the selected body with it.
+      if (!isOpen || !moveMenuFocus(menuRef.current, event)) return;
+      event.stopPropagation();
+      event.nativeEvent.stopPropagation();
+    }}>
       <button
         ref={buttonRef}
         type="button"
