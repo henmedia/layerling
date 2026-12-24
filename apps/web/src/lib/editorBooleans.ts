@@ -5351,7 +5351,7 @@ export async function buildIntersectionShapeFromSelection(groupable: WorkplaneSh
   return {
     group: null,
     empty: false,
-    failureNotice: "Could not calculate this Intersection cleanly",
+    failureNotice: t("status.intersectionFailed"),
   };
 }
 
@@ -6615,7 +6615,7 @@ export async function buildGroupedShapeFromSelection(selected: WorkplaneShape[],
       ? t("status.holesTooLarge", { count: holes.open })
       : hasImportedMesh && hasSolid && hasHole
         ? importedCutFailureNotice(booleanSelection, Boolean(group) || consumed, triangleLimit)
-        : hasSolid && hasHole ? "Could not cut this selection" : "Could not group this selection",
+        : hasSolid && hasHole ? t("status.cutNotClean", { tool: t("printCheck.title") }) : t("status.groupFailed"),
   };
 }
 
