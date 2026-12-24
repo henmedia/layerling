@@ -11121,7 +11121,7 @@ export function ShapeInspector({
                 {(() => {
                   // What the tilted body measures in space, read only: its own measures cannot say how high it stands (#1730).
                   const box = alignBounds(shape);
-                  const size = (value: number) => formatPropertyNumber(millimetersToDisplay(value, workspace), workspace.accuracy, 0.1);
+                  const size = (value: number) => shownNumber(formatPropertyNumber(millimetersToDisplay(value, workspace), workspace.accuracy, 0.1));
                   return (
                     <p className="cylinder-wrap-hint">
                       {t("prop.tiltedOverall", { length: size(box.maxZ - box.minZ), width: size(box.maxX - box.minX), height: size(box.maxY - box.minY), unit: lengthDisplayUnit(workspace).label })}

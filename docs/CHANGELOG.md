@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Settings of a tilted body:** the line with its overall size in space writes its numbers with a comma where your language does, as the other notes do.
+
 - **Surface texture: S-shaped roof tiles (Discussion #3022; PR #3030, yoerin):** A seventh roof covering for model houses: a wide hollow and a narrow roll that lies over the next tile, with the rolls of all courses in one line up the roof, as marcus040473 suggested. The tiles are cut along their edges, so they come out clean at Coarse and Medium too and take fewer triangles than the other rounded tiles, and the ridge is a straight line. Tiles too small to be cut, or too many for the triangles allowed, are refined like the other coverings. Through the AI bridge it is `roofType: "sTile"`.
 
 - Fillet and Chamfer: a size at which the surface folds over itself or comes out inside out in one place (it happened at single sizes, for instance on a cross, on a tapered box, or around an end face beside an inner corner) is now refused as too large, with "Find the largest size that fits" beside it, like a size too large for its face. Designs saved with such a body open unchanged.

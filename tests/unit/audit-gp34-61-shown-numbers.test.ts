@@ -50,6 +50,14 @@ describe("audit gp34-61: numbers in messages", () => {
     expect(t("status.importingFile", { index: 1, total: 2, name: "Teil 1.5.stl", stepNote: "" })).toContain("Teil 1.5.stl");
   });
 
+  it("the size in space of a tilted body has a comma too", () => {
+    const source = readFileSync(join(process.cwd(), "apps/web/src/components/workplane/ShapeInspector.tsx"), "utf8");
+    const at = source.indexOf('t("prop.tiltedOverall"');
+    const size = source.lastIndexOf("const size = ", at);
+    expect(at - size).toBeLessThan(400);
+    expect(source.slice(size, at)).toContain("=> shownNumber(formatPropertyNumber(");
+  });
+
   it("no message is handed a number written with a fixed point", () => {
     const root = join(process.cwd(), "apps/web/src");
     const found: string[] = [];
