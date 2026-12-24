@@ -823,7 +823,7 @@ import {
   bearingMeasures,
 } from "@/lib/bearingGeometry";
 import {
-  EGG_HOLE_SHARE, EGG_PARTS, MAX_EGG_BASE, MAX_EGG_GAP, MAX_EGG_HOLE, MAX_EGG_NECK, MAX_EGG_WALL, MAX_EGG_WIDEST, MIN_EGG_GAP, MIN_EGG_HALVES_HEIGHT,
+  EGG_HOLE_SHARE, EGG_PARTS, MAX_EGG_BASE, MAX_EGG_HOLE, MAX_EGG_NECK, MAX_EGG_WALL, MAX_EGG_WIDEST, MIN_EGG_GAP, MIN_EGG_HALVES_HEIGHT,
   MIN_EGG_HALVES_WIDTH, MIN_EGG_NECK, MIN_EGG_PITCH, MIN_EGG_SIZE, MIN_EGG_WALL, MIN_EGG_WIDEST, eggFootprint, eggHasHalves, eggNeckLimit, eggPlan, eggSize, eggWallLimit,
   normalizeEggBase, normalizeEggGap, normalizeEggHole, normalizeEggNeck, normalizeEggParts, normalizeEggPitch, normalizeEggWall, normalizeEggWidest,
 } from "@/lib/eggPlan";
