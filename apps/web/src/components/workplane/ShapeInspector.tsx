@@ -12,6 +12,7 @@ import { hasBrickShape, UnitsSwitch } from "@/components/workplane/UnitsSwitch";
 import { guideChapterForShape, guideSectionForShape } from "@/lib/guideLinks";
 import { useInspectorCard } from "@/lib/inspectorCards";
 import { Info, Scissors, AlignCenter, Amphora, Boxes, ClipboardPaste, Cone, ChevronDown, ChevronUp, Copy, CopyCheck, Cylinder, Download, Eraser, Eye, EyeOff, FolderOpen, Grid3x3, ImageUp, Lamp, Lasso, Layers, Link2, Lock, Minus, Move3d, MousePointerClick, Pencil, Plus, RefreshCw, RotateCcw, Rotate3d, Ruler, Shield, ShieldCheck, Shrink, SlidersHorizontal, Spline, Split, Sprout, Tags, Trash2, TrendingDown, Unlock, Waves, X } from "lucide-react";
+import { transparencySetting } from "@/lib/selectionTransparency";
 import { firstInnerShapeLocked, groupHeld, holdsShapeLock } from "@/lib/shapeLock";
 import { allowsTypedAboveSliderMax, selectionSizeFields, selectionTakesSizes } from "@/lib/selectionSizes";
 import { createPortal } from "react-dom";
@@ -10658,7 +10659,7 @@ export function ShapeInspector({
           label={`${t("inspector.transparent")} (T)`}
           value={Boolean(shape.transparent) && !shape.hole}
           disabled={locked || Boolean(shape.hole)}
-          onChange={(transparent) => onUpdate({ transparent: transparent || undefined })}
+          onChange={(transparent) => onUpdate({ transparent: transparencySetting(shape, transparent) })}
         />
         {canToggleGroupColors(shape) && !shape.energyChain ? (
           <ToggleProperty
@@ -17372,7 +17373,7 @@ export function SelectionInspector({
               value={solids.every((shape) => Boolean(shape.transparent))}
               disabled={anyLocked}
               onChange={(transparent) => onUpdateShapes(
-                solids.map((shape) => ({ id: shape.id, patch: { transparent: transparent || undefined } })),
+                solids.map((shape) => ({ id: shape.id, patch: { transparent: transparencySetting(shape, transparent) } })),
                 transparent ? t("status.selectionTransparent") : t("status.selectionOpaque"),
               )}
             />

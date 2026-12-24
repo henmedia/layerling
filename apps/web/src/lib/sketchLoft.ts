@@ -9,6 +9,7 @@ import { createLocalId } from "@/lib/localIds";
 import { silhouetteSketchProfile } from "@/lib/sketchCadProfile";
 import { keyringSketchProfile, sketchOutlineBounds } from "@/lib/sketchKeyring";
 import { sketchPoseOf } from "@/lib/sketchPlacement";
+import { withSharedSeeThrough } from "@/lib/selectionTransparency";
 import { sketchBodyStretch, stretchedSketchProfile } from "@/lib/sketchResize";
 import { strokedSketchProfile } from "@/lib/sketchStroke";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
@@ -111,7 +112,7 @@ export async function buildSketchLoftFromSelection(shapes: readonly WorkplaneSha
       groupedBaseHeight: body.height,
       groupedShapes: [lower, upper].map((part) => cloneAsGroupChild(part, body.x, body.z, body.elevation ?? 0)),
     });
-    return { group };
+    return { group: withSharedSeeThrough(group, [lower, upper]) };
   } catch (error) {
     return { group: null, failureNotice: error instanceof Error && error.message ? error.message : t("status.loftFailed") };
   }

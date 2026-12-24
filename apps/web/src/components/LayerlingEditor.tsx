@@ -221,7 +221,7 @@ import { ShapeContextMenu, type ShapeContextMenuItem } from "./workplane/ShapeCo
 import { NewDesignFromSelectionDialog } from "./workplane/NewDesignFromSelectionDialog";
 import { buildDesignFromSelection, defaultSelectionDesignName } from "@/lib/newDesignFromSelection";
 import { renderMyShapeThumbnail } from "@/lib/myShapeThumbnail";
-import { nextSelectionTransparency } from "@/lib/selectionTransparency";
+import { nextSelectionTransparency, rebuiltGroupTransparency, transparencySetting } from "@/lib/selectionTransparency";
 import { applyOffsetResultsToShapes, finishOffsetCopy, resolveOffsetCopyRole, type OffsetCopyRole } from "@/lib/offsetCopy";
 import { shapesBeforeDragWithStep } from "@/lib/dragCancelWithStep";
 import { shapesWithPatchesInTurn } from "@/lib/shapePatchesInTurn";
@@ -1631,6 +1631,7 @@ async function restoreEdgeTreatmentInShape(shape: WorkplaneShape, path: number[]
       name: shape.name,
       color: shape.color,
       hole: shape.hole || rebuilt.group.hole,
+      transparent: shape.transparent,
       locked: shape.locked,
       hidden: shape.hidden,
       pinnedSizes: shape.pinnedSizes,
@@ -16027,7 +16028,7 @@ export function LayerlingEditor({
     const transparent = nextSelectionTransparency(shapes.filter(eligible));
     if (transparent === null) return;
     commitShapes(
-      shapes.map((shape) => (eligible(shape) && !shape.locked && !shape.hole ? { ...shape, transparent: transparent || undefined } : shape)),
+      shapes.map((shape) => (eligible(shape) && !shape.locked && !shape.hole ? { ...shape, transparent: transparencySetting(shape, transparent) } : shape)),
       selectedIds,
       transparent ? t("status.selectionTransparent") : t("status.selectionOpaque"),
     );
@@ -16999,7 +17000,7 @@ export function LayerlingEditor({
     if (!inner.group || (!plan.frame && !plan.topLayer)) return inner;
     let body = canonicalizeShape({ ...inner.group, groupOperation: "group" });
     if (plan.frame) {
-      const frame = { ...plan.frame, color: source.color, name: t("holePattern.frameName") };
+      const frame = { ...plan.frame, color: source.color, transparent: body.transparent, name: t("holePattern.frameName") };
       const outer = await buildGroupedShapeOffThread([body, frame], limit, geometryAbortRef.current?.signal);
       if (!outer.group) return outer;
       body = canonicalizeShape({ ...outer.group, name: body.name, groupOperation: "group" });
@@ -17010,7 +17011,7 @@ export function LayerlingEditor({
     // face is flat and both colours start on the first layers when it is printed face down (no bridges, no supports).
     // The two are bundled, so they move together and reach the slicer as two bodies in their own colours.
     const layerName = t("holePattern.topLayerName");
-    const slab = { ...plan.topLayer.slab, color: plan.topLayer.color, name: layerName };
+    const slab = { ...plan.topLayer.slab, color: plan.topLayer.color, transparent: body.transparent, name: layerName };
     const top = await buildIntersectionShapeFromSelection([body, slab], limit);
     if (!top.group) return { ...inner, group: null, failureNotice: top.failureNotice || t("status.intersectionEmpty") };
     const upper = canonicalizeShape({ ...top.group, name: layerName, color: plan.topLayer.color, groupOperation: "intersection" });
@@ -17507,7 +17508,7 @@ export function LayerlingEditor({
     }
     let result: Awaited<ReturnType<typeof buildGroupedShapeOffThread>>;
     try {
-      result = await buildGroupedShapeOffThread([source, ...parts], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
+      result = await buildGroupedShapeOffThread([source, ...parts.map((part) => ({ ...part, transparent: source.transparent }))], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
     } catch (error) {
       if (faceToolApplyRunRef.current !== run) return;
       setFaceTool((current) => (current ? { ...current, busy: false } : current));
@@ -17884,7 +17885,7 @@ export function LayerlingEditor({
       if (!inner.group) return { ok: false as const, reason: "failed" as const };
       plate = canonicalizeShape({ ...inner.group, ...nameForNewGroup(base, inner.group.name), groupOperation: "group" });
     }
-    const outer = await buildGroupedShapeOffThread([plate, ...bridges], limit, geometryAbortRef.current?.signal);
+    const outer = await buildGroupedShapeOffThread([plate, ...bridges.map((bridge) => ({ ...bridge, transparent: plate.transparent }))], limit, geometryAbortRef.current?.signal);
     if (!outer.group) return { ok: false as const, reason: "failed" as const };
     const made = keepDefaultName(sources.length === 1 ? sources[0] : plate, canonicalizeShape({ ...outer.group, name: sources.length === 1 ? sources[0].name : plate.name, groupOperation: "group" }));
     // Run again on a group it made before: the group keeps what was set on it - its colour, the multicolour switch, how it
@@ -19663,7 +19664,7 @@ export function LayerlingEditor({
       ...withNameOf(original, rebuilt),
       id: original.id,
       color: ownColour ? original.color : rebuilt.color,
-      transparent: original.transparent,
+      transparent: rebuiltGroupTransparency(original, rebuilt),
       hidden: original.hidden,
       groupResize: original.groupResize,
       // Its pinned sizes, and the overall sizes it shares with other bodies, stay too (Discussions #2458, #2464).
@@ -23072,7 +23073,7 @@ export function LayerlingEditor({
         if (typeof params.hidden === "boolean") patch.hidden = params.hidden;
         // The folder of the object list it lies in; an empty name takes it out (lib/listFolders).
         if (typeof params.folder === "string") patch.listFolder = normalizeListFolderName(params.folder) || undefined;
-        if (typeof params.transparent === "boolean") patch.transparent = params.transparent || undefined;
+        if (typeof params.transparent === "boolean") patch.transparent = transparencySetting(target, params.transparent);
         // A keep-shape zone for scaling (keepShapeZone.ts), see-through as in the properties unless asked otherwise.
         if (typeof params.keepShapeZone === "boolean") {
           if (params.keepShapeZone && !offersKeepShapeZone({ ...target, ...patch } as WorkplaneShape)) throw new Error("Only a plain box, cylinder, ellipse, sphere, half sphere, cone or pyramid can be a keep-shape zone: not a group, a mesh or a textured body");
@@ -24721,7 +24722,7 @@ export function LayerlingEditor({
           commitShapes([...currentShapes(), ...parts], parts.map((part) => part.id), pushedMessage);
           return { ...(targetFaces ? { objects: parts.map(committedSummary) } : { object: committedSummary(parts[0]) }), ...pushed };
         }
-        const result = await buildGroupedShapeOffThread([target, ...parts], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
+        const result = await buildGroupedShapeOffThread([target, ...parts.map((part) => ({ ...part, transparent: target.transparent }))], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
         if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(currentShapes()) !== sourceFingerprint) {
           throw new Error("The scene changed while pushing the face; run the command again");
         }

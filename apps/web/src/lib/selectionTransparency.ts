@@ -1,3 +1,5 @@
+import { groupDisplayMergeable } from "@/lib/groupColors";
+import { isNonSolidShape } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /**
@@ -10,4 +12,51 @@ export function nextSelectionTransparency(shapes: Array<Pick<WorkplaneShape, "ho
   const changeable = shapes.filter((shape) => !shape.locked && !shape.hole);
   if (!changeable.length) return null;
   return !changeable.some((shape) => Boolean(shape.transparent));
+}
+
+const isShownSolid = (shape: WorkplaneShape) => !shape.hole && !shape.hidden && !isNonSolidShape(shape);
+
+/** Whether a solid is seen through as it is drawn: by its own setting, or, where a group or bundle draws its parts, because every one of them is. */
+function solidSeenThrough(shape: WorkplaneShape): boolean {
+  if (shape.transparent) return true;
+  // One mesh of its own (a cut, a hull, a loft) or one merged body told to be opaque says itself what it is.
+  if (!shape.groupedShapes?.length || shape.importedMesh || shape.groupOperation === "hull" || shape.groupOperation === "loft") return false;
+  if (shape.transparent === false && groupDisplayMergeable(shape)) return false;
+  return allSeenThrough(shape.groupedShapes.filter(isShownSolid));
+}
+
+const allSeenThrough = (solids: readonly WorkplaneShape[]) => solids.length > 0 && solids.every(solidSeenThrough);
+
+/** Whether a body made of these is see-through: every solid that goes into it is. A hole's own look never counts. */
+export function solidsAllSeeThrough(shapes: readonly WorkplaneShape[]): boolean {
+  return allSeenThrough(shapes.filter((shape) => !shape.locked && isShownSolid(shape)));
+}
+
+/**
+ * A body newly made of `sources`, see-through when all their solids are. A group that draws its parts in their own
+ * looks is left as it is: they show through it anyway.
+ */
+export function withSharedSeeThrough(made: WorkplaneShape, sources: readonly WorkplaneShape[]): WorkplaneShape {
+  if (made.hole || made.transparent !== undefined) return made;
+  const drawnAsOne = Boolean(made.importedMesh) || made.multicolor === false || made.groupOperation === "loft";
+  return drawnAsOne && solidsAllSeeThrough(sources) ? { ...made, transparent: true } : made;
+}
+
+/**
+ * The see-through setting of a group built again from its parts: one it had from its parts follows them, one set on the
+ * group itself stays, and so does that of a group saved before it took its parts' look (opaque over see-through parts).
+ */
+export function rebuiltGroupTransparency(original: WorkplaneShape, rebuilt: WorkplaneShape): boolean | undefined {
+  if (original.hole || original.groupOperation === "bundle") return original.transparent;
+  const fromParts = solidsAllSeeThrough((original.groupedShapes ?? []).map((part) => ({ ...part, locked: false })));
+  return Boolean(original.transparent) === fromParts ? rebuilt.transparent : original.transparent;
+}
+
+/**
+ * What switching see-through on or off writes on a body. Off is said outright on a group whose parts are see-through:
+ * left out, a group drawn as one body takes their look again (mergedGroupLook) and could not be made opaque.
+ */
+export function transparencySetting(shape: WorkplaneShape, seeThrough: boolean): boolean | undefined {
+  if (seeThrough) return true;
+  return shape.groupedShapes?.length && !shape.hole && solidSeenThrough({ ...shape, transparent: undefined }) ? false : undefined;
 }
