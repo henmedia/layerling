@@ -5,6 +5,7 @@ import { buildGroupedShapeFromSelection, buildIntersectionShapeFromSelection, gr
 import { meshForShape } from "@/lib/editorMeshCore";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { canonicalizeShape, withHoleMode } from "@/lib/workplaneShapes";
+import { drawnMeshVolume, meshWithShellsApart } from "@/lib/touchingShells";
 import type { WorkplaneShape } from "@/types/layerling";
 
 type MeshData = ReturnType<typeof meshForShape>;
@@ -52,6 +53,18 @@ async function common(rotation: number) {
   return (await buildIntersectionShapeFromSelection([pair, other], LIMIT)).group!;
 }
 
+/** A mesh of cubes that share faces, edges and corners only, each cube with triangles of its own. */
+function cubes(places: [number, number, number][]): MeshData {
+  const cube = meshForShape(box("cube", 10, 10, 10));
+  const mesh: MeshData = { name: "cubes", vertices: [], faces: [] };
+  for (const [x, y, z] of places) {
+    const start = mesh.vertices.length;
+    mesh.vertices.push(...cube.vertices.map(([a, b, c]): [number, number, number] => [a + x * 10, b + y * 10, c + z * 10]));
+    mesh.faces.push(...cube.faces.map(([a, b, c]): [number, number, number] => [a + start, b + start, c + start]));
+  }
+  return mesh;
+}
+
 describe("gp34-80: bodies that touch in one mesh", () => {
   it("gp34-80 reads a mesh of two bodies standing side by side with all its volume, at any turn", async () => {
     const lost: string[] = [];
@@ -64,6 +77,21 @@ describe("gp34-80: bodies that touch in one mesh", () => {
     expect(lost).toEqual([]);
   }, 60_000);
 
+  it("gp34-80 also with a round hole along both", async () => {
+    const lost: string[] = [];
+    // At other angles the kernel had joined the two boxes, wholly or in part, before the mesh was drawn.
+    for (const rotation of [87, 99, 171]) {
+      const pair = canonicalizeShape({ ...groupedShape([box("a", 40, 40, 30), box("b", 20, 20, 30, { x: 30 })])!, groupOperation: "bundle", rotation, x: 12, z: -7 });
+      const rod = canonicalizeShape({ ...makeShapeFromAsset(toolbarShapeAssets.find((entry) => entry.kind === "cylinder")!, { x: 12, z: -7, elevation: 0 }, { width: 4, depth: 4, height: 120 }), id: "rod", rotation, rotationZ: 90, elevation: -45, hole: true });
+      const mesh = meshForShape((await buildGroupedShapeFromSelection([pair, rod], LIMIT)).group!);
+      const drawn = drawnVolume(mesh);
+      expect(drawn).toBeLessThan(60_000 - 300);
+      const read = readVolume(mesh);
+      if (Math.abs(read - drawn) > 3) lost.push(`${rotation}: ${read.toFixed(1)} of ${drawn.toFixed(1)}`);
+    }
+    expect(lost).toEqual([]);
+  }, 60_000);
+
   it("gp34-80 a hole through the result takes away the hole and nothing else", async () => {
     const body = await common(33);
     const hole = withHoleMode(box("h", 4, 4, 60, { x: body.x - 6, z: body.z, elevation: -10 }), true);
@@ -71,5 +99,16 @@ describe("gp34-80: bodies that touch in one mesh", () => {
     const removed = drawnVolume(meshForShape(body)) - drawnVolume(meshForShape(cut));
     expect(removed).toBeGreaterThan(0);
     expect(removed).toBeLessThanOrEqual(4 * 4 * 21 + 1);
+  });
+
+  it("gp34-80 tells cubes apart that meet at a face, an edge or a corner, and leaves an open mesh alone", () => {
+    const places: [number, number, number][] = [[0, 0, 0], [1, 0, 0], [1, 0, 1], [2, 1, 1], [0, 1, 1]];
+    const mesh = cubes(places);
+    const apart = meshWithShellsApart(mesh)!;
+    expect(apart.vertices).toHaveLength(places.length * 8);
+    expect(apart.faces).toHaveLength(mesh.faces.length);
+    expect(drawnMeshVolume(apart)).toBeCloseTo(places.length * 1000, 3);
+    expect(readVolume(mesh)).toBeCloseTo(places.length * 1000, 1);
+    expect(meshWithShellsApart({ ...mesh, faces: mesh.faces.slice(1) })).toBeNull();
   });
 });

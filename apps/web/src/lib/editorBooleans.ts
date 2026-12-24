@@ -1346,7 +1346,7 @@ function withTouchingShellsWhole(runtime: ManifoldToplevel, data: MeshData, soli
     // Not merged: the points say by their number which faces hang together.
     mesh = meshDataToManifoldMesh(runtime, apart, false);
     whole = runtime.Manifold.ofMesh(mesh);
-    if (whole.status() === "NoError" && Math.abs(whole.volume() - drawn) < lost / 10) {
+    if (whole.status() === "NoError" && Math.abs(whole.volume() - drawn) < lost / 2) {
       disposeManifold(solid);
       return whole;
     }

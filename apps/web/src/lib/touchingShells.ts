@@ -20,8 +20,28 @@ export function drawnMeshVolume({ vertices, faces }: Pick<MeshData, "vertices" |
   return sum / 6;
 }
 
-/** Two directions round an edge this close (radians) are one: the faces of two bodies lying on each other. */
-const SAME_DIRECTION = 1e-5;
+/**
+ * Two directions round an edge this close (radians, about half a degree) are one: the faces of two bodies lying on each
+ * other. Beside a needle-thin triangle, as a cut leaves them, the angle is no surer than that; read to the last digit it
+ * put the two bodies back together.
+ */
+const SAME_DIRECTION = 1e-2;
+
+/** One face along an edge: `corner` is where the edge starts in it, `forward` whether it runs from the lower point number. */
+type EdgeUse = { corner: number; forward: boolean; angle: number };
+
+function unionFind(count: number) {
+  const parent = Array.from({ length: count }, (_, index) => index);
+  const root = (index: number) => {
+    let at = index;
+    while (parent[at] !== at) {
+      parent[at] = parent[parent[at]];
+      at = parent[at];
+    }
+    return at;
+  };
+  return { root, join: (a: number, b: number) => { parent[root(a)] = root(b); } };
+}
 
 /**
  * The mesh with its points told apart where two bodies touch, or null when it is not closed. Two boxes standing side by
@@ -45,35 +65,31 @@ export function meshWithShellsApart(mesh: MeshData): MeshData | null {
   });
   const faces = mesh.faces.map((face) => face.map((index) => idOf[index])).filter(([a, b, c]) => a !== b && b !== c && c !== a);
 
-  // Each edge with the corners of the faces along it: `corner` is where the edge starts in its face.
-  const edges = new Map<number, { corner: number; forward: boolean }[]>();
+  const edges = new Map<number, EdgeUse[]>();
   faces.forEach((face, index) => {
     for (let side = 0; side < 3; side += 1) {
       const from = face[side];
       const to = face[(side + 1) % 3];
       const key = Math.min(from, to) * points.length + Math.max(from, to);
       const uses = edges.get(key) ?? [];
-      uses.push({ corner: index * 3 + side, forward: from < to });
+      uses.push({ corner: index * 3 + side, forward: from < to, angle: 0 });
       edges.set(key, uses);
     }
   });
 
-  const parent = Array.from({ length: faces.length * 3 }, (_, index) => index);
-  const root = (index: number) => {
-    let at = index;
-    while (parent[at] !== at) {
-      parent[at] = parent[parent[at]];
-      at = parent[at];
-    }
-    return at;
-  };
+  const corners = unionFind(faces.length * 3);
+  // Which faces already hang together, so that a body's own faces find each other where the angle is not sure.
+  const shells = unionFind(faces.length);
+  const faceOf = (corner: number) => Math.floor(corner / 3);
   const next = (corner: number) => (corner % 3 === 2 ? corner - 2 : corner + 1);
   const join = (a: number, b: number) => {
     // The two faces run along the edge in opposite directions: one's start is the other's end.
-    parent[root(a)] = root(next(b));
-    parent[root(next(a))] = root(b);
+    corners.join(a, next(b));
+    corners.join(next(a), b);
+    shells.join(faceOf(a), faceOf(b));
   };
 
+  const shared: { starts: EdgeUse[]; ends: EdgeUse[]; sureness: number }[] = [];
   for (const [key, uses] of edges) {
     const starts = uses.filter((use) => !use.forward);
     const ends = uses.filter((use) => use.forward);
@@ -84,21 +100,32 @@ export function meshWithShellsApart(mesh: MeshData): MeshData | null {
     }
     const low = points[Math.floor(key / points.length)];
     const along = minus(points[key % points.length], low);
-    const third = ({ corner }: { corner: number }) => minus(points[faces[Math.floor(corner / 3)][(corner + 2) % 3]], low);
+    const length = Math.sqrt(dot(along, along));
     // Two directions square to the edge to measure the faces' angles in; `up` is a quarter turn on from `side`.
-    const first = third(starts[0]);
-    const share = dot(first, along) / dot(along, along);
-    const side = minus(first, [along[0] * share, along[1] * share, along[2] * share]);
+    const axis = Math.abs(along[0]) < length * 0.6 ? [1, 0, 0] as const : [0, 1, 0] as const;
+    const side = cross(along, axis);
     const up = cross(along, side);
-    const scale = Math.sqrt(dot(along, along));
-    const angle = (use: { corner: number }) => Math.atan2(dot(third(use), up) / scale, dot(third(use), side));
+    let sureness = Infinity;
+    for (const use of uses) {
+      const third = minus(points[faces[faceOf(use.corner)][(use.corner + 2) % 3]], low);
+      const x = dot(third, side) * length;
+      const y = dot(third, up);
+      use.angle = Math.atan2(y, x);
+      // How far the face reaches from the edge: beside a needle the angle is only as sure as the last digit of a point.
+      sureness = Math.min(sureness, Math.hypot(x, y));
+    }
+    shared.push({ starts, ends, sureness: sureness / (dot(side, side) ** 0.5 * length || 1) });
+  }
+
+  shared.sort((a, b) => b.sureness - a.sureness);
+  for (const { starts, ends } of shared) {
     // Seen along the edge the material lies on from a backward face up to the next forward one.
     const pairs = starts.flatMap((start) => ends.map((end) => {
-      const turn = angle(end) - angle(start);
-      const open = ((turn % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
-      return { start, end, open: open < SAME_DIRECTION ? open + 2 * Math.PI : open };
-    })).sort((a, b) => a.open - b.open);
-    const taken = new Set<unknown>();
+      const turn = 2 * Math.PI;
+      const open = (((end.angle - start.angle) % turn) + turn) % turn;
+      return { start, end, own: shells.root(faceOf(start.corner)) === shells.root(faceOf(end.corner)), open: open < SAME_DIRECTION ? open + turn : open };
+    })).sort((a, b) => Number(b.own) - Number(a.own) || a.open - b.open);
+    const taken = new Set<EdgeUse>();
     for (const { start, end } of pairs) {
       if (taken.has(start) || taken.has(end)) continue;
       taken.add(start).add(end);
@@ -109,7 +136,7 @@ export function meshWithShellsApart(mesh: MeshData): MeshData | null {
   const vertices: MeshData["vertices"] = [];
   const numbered = new Map<number, number>();
   const apart = faces.map((face, index) => face.map((point, side) => {
-    const group = root(index * 3 + side);
+    const group = corners.root(index * 3 + side);
     let number = numbered.get(group);
     if (number === undefined) {
       number = vertices.length;
