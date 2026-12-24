@@ -23,6 +23,8 @@ describe("a drawer on rails ends its front below what the lid latches and swings
     frontRound: (width: number, high: number, deep: number) => bench.rounded(bench.block(width, high, deep), 6, (edge) => top(high)(edge) && Math.abs(edge.zmin - deep / 2) < 0.01),
     frontLeans: (width: number, high: number, deep: number) => bench.lofted(bench.rectangle(width, deep), [[-width / 2, deep / 2 - 8], [width / 2, deep / 2 - 8], [width / 2, -deep / 2], [-width / 2, -deep / 2]], high),
     allLean: (width: number, high: number, deep: number) => bench.lofted(bench.rectangle(width, deep), bench.rectangle(width - 10, deep - 10), high),
+    wider: (width: number, high: number, deep: number) => bench.lofted(bench.rectangle(width - 16, deep - 16), bench.rectangle(width, deep), high),
+    frontLeansOut: (width: number, high: number, deep: number) => bench.lofted([[-width / 2, deep / 2 - 8], [width / 2, deep / 2 - 8], [width / 2, -deep / 2], [-width / 2, -deep / 2]], bench.rectangle(width, deep), high),
   };
   /** `degrees` and `at`: turned and set down so on the plate after it was hollowed. */
   type Place = { degrees?: number; at?: [number, number]; high?: number; deep?: number; rails?: "none" };
@@ -158,6 +160,27 @@ describe("a drawer on rails ends its front below what the lid latches and swings
     });
     expect(wrong).toEqual([]);
     expect([seen, beside]).toEqual([16, 8]);
+  });
+  // The wall filled to the knuckles' depth joins them, two and two or all in one, and reaches far down behind the front.
+  it.each([["wider", 40, 0], ["frontLeansOut", 40, 3], ["frontLeansOut", 60, 0]] as const)("ends below the knuckles, not below the wall filled under them, turned or not: %s, %s mm wide, %s knuckles", (name, width, hingeKnuckles) => {
+    let over = 0;
+    let beside = 0;
+    const rows = [0, 45, 135, 225, 315].flatMap((degrees) => (["front", "right", "back", "left"] as const).map((hingeSide): Row => [name, width, { hinge: true, hingeSide, hingeStyle: "flush", hingeWallFill: true, hingeKnuckles }, { degrees, deep: 50 }]));
+    // 42 mm to the top of the lid, less the knuckles' 5.35 mm and the room below them.
+    const { wrong } = measured(rows, ({ front, hingeAt }) => {
+      if (hingeAt === "over") over += 1;
+      if (hingeAt === "beside") beside += 1;
+      return Math.abs(front - (hingeAt === "over" ? 35.65 : 40)) < 0.02;
+    });
+    expect(wrong).toEqual([]);
+    expect([over, beside]).toEqual([5, 10]);
+  });
+  it("makes no drawer where the wall filled under the knuckles closes the mouth down to the floor", () => {
+    for (const degrees of [0, 45, 135]) for (const hingeSide of ["front", "right"] as const) {
+      const got = run(["frontLeans", 60, { hinge: true, hingeSide, hingeStyle: "flush", hingeWallFill: true }, { degrees, deep: 50 }]);
+      if (typeof got === "string") expect(got).toMatch(/lipped|tooSmall/);
+      else expect(got).toMatchObject({ hingeAt: "beside", front: expect.closeTo(40, 2) });
+    }
   });
   it("stays where it was for a drawer of a saved design, made up to 1.212.0", () => {
     const front = { hinge: true, hingeSide: "front", hingeStyle: "flush" } as const;

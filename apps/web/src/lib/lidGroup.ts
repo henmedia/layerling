@@ -6,6 +6,7 @@ import { normalizeGridfinityType } from "@/lib/gridfinityGeometry";
 import { composedShapeRotation, quaternionForShape } from "@/lib/geometryRotation";
 import { shapeBedFootprint } from "@/lib/printBed";
 import { groupedContentScale } from "@/lib/groupScale";
+import { hingeKnuckleRadius } from "@/lib/lidTool";
 import { canChangeSurfaceTexture, shapeUnderSurfaceTexture } from "@/lib/surfaceTextureShape";
 import { carryShapePivot } from "@/lib/rotationPivot";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
@@ -71,8 +72,12 @@ export function lidPartsOnBox(standing: WorkplaneShape, shapes: readonly Workpla
 
 const OPPOSITE_SIDE: Partial<Record<string, ShellSide>> = { front: "back", back: "front", left: "right", right: "left" };
 
-/** What a drawer asks of the box's lids: posts in its corners, and the sides, as the box stands, with a hinge in the edge itself. */
-export function drawerLidFacts(lids: readonly { magnets?: unknown; cornerScrews?: unknown; hinge?: unknown; hingeSide?: unknown; hingeStyle?: unknown; split?: unknown }[]) {
+/**
+ * What a drawer asks of the box's lids: posts in its corners, the sides, as the box stands, with a hinge in the edge itself,
+ * and how thick that hinge's knuckles are where the wall under them is filled to their depth.
+ */
+export function drawerLidFacts(lids: readonly { magnets?: unknown; cornerScrews?: unknown; hinge?: unknown; hingeSide?: unknown; hingeStyle?: unknown; hingeWallFill?: unknown; hingePin?: number; hingePinPlay?: number; split?: unknown }[]) {
+  const filled = lids.flatMap((lid) => (lid.hinge === true && lid.hingeStyle === "flush" && lid.hingeWallFill === true && lid.hingePin ? [2 * hingeKnuckleRadius({ hingePin: lid.hingePin, hingePinPlay: lid.hingePinPlay })] : []));
   return {
     lidPosts: lids.some((lid) => lid.magnets === true || lid.cornerScrews === true),
     edgeHinges: lids.filter((lid) => lid.hinge === true && lid.hingeStyle === "flush").flatMap((lid) => {
@@ -80,6 +85,7 @@ export function drawerLidFacts(lids: readonly { magnets?: unknown; cornerScrews?
       // Two doors have a hinge on either side.
       return lid.split === "doors" ? [side, OPPOSITE_SIDE[side] ?? side] : [side];
     }),
+    ...(filled.length ? { filledHinge: Math.max(...filled) } : {}),
   };
 }
 

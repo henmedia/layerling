@@ -353,10 +353,11 @@ function drawerFront(runtime: ManifoldToplevel, keep: Keep, kind: ShellInsertFro
  * `rails` says which rails of `railSize` the box has for the tray, `front` which front stands before the box's face.
  * `hardware` is what a lid put onto the box (latches, a hinge, posts), without the box; unset it is what `also` has and
  * the box has not. A drawer on rails or with a front goes in below it. `lidPosts`: posts for magnets or screws are among
- * it; `edgeHinges`: the sides, as the box stands, with a lid's hinge in the edge itself. `rule` is `SHELL_INSERT_RULE` for
+ * it; `edgeHinges`: the sides, as the box stands, with a lid's hinge in the edge itself; `filledHinge`: how thick such a
+ * hinge's knuckles are where the wall under them is filled to their depth. `rule` is `SHELL_INSERT_RULE` for
  * a new insert, and what an insert made before keeps (none up to 1.212.0).
  */
-export function shellInsertForSolids(runtime: ManifoldToplevel, divided: ManifoldSolid, smooth: ManifoldSolid, options: { play?: number; plate?: number; also?: ManifoldSolid | null; hardware?: ManifoldSolid | null; lidPosts?: boolean; edgeHinges?: readonly ShellSide[]; wall?: number; lidRoom?: number; plain?: boolean; height?: number; seat?: number; knob?: ShellInsertKnobKind; knobSize?: number; rails?: ShellRailKind; railSize?: number; front?: ShellInsertFrontKind; rule?: number } = {}): ShellInsertResult {
+export function shellInsertForSolids(runtime: ManifoldToplevel, divided: ManifoldSolid, smooth: ManifoldSolid, options: { play?: number; plate?: number; also?: ManifoldSolid | null; hardware?: ManifoldSolid | null; lidPosts?: boolean; edgeHinges?: readonly ShellSide[]; filledHinge?: number; wall?: number; lidRoom?: number; plain?: boolean; height?: number; seat?: number; knob?: ShellInsertKnobKind; knobSize?: number; rails?: ShellRailKind; railSize?: number; front?: ShellInsertFrontKind; rule?: number } = {}): ShellInsertResult {
   const today = (options.rule ?? 0) >= 2;
   const play = Math.min(MAX_SHELL_INSERT_PLAY, Math.max(MIN_SHELL_INSERT_PLAY, options.play ?? SHELL_INSERT_PLAY));
   const plate = Math.max(0.4, options.plate ?? SHELL_INSERT_PLATE);
@@ -644,9 +645,16 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
           else if (hinged && min[1] < edge + HARDWARE_ASIDE && (today ? !post && max[2] > (floor + top) / 2 && alongEdge(min[0], max[0]) : min[2] > (floor + top) / 2)) inEdge.push({ min, max });
         }
         // A hinge in the front's own edge: its knuckles together run along that edge. Of one in the edge beside it only the
-        // knuckle in the corner is near.
+        // knuckle in the corner is near. A wall filled under them may join them to one piece, right across the mouth.
         const reaching = (axis: 0 | 1) => Math.max(...inEdge.map(({ max }) => max[axis])) - Math.min(...inEdge.map(({ min }) => min[axis]));
-        if (inEdge.length > (diagonal ? 1 : 0) && reaching(0) >= reaching(1)) frontTop = Math.min(frontTop, ...inEdge.map(({ min }) => min[2] - SHELL_INSERT_ROOF_ROOM));
+        const across = inEdge.some(({ min, max }) => min[0] <= reach.min[0] + HARDWARE_ASIDE && max[0] >= reach.max[0] - HARDWARE_ASIDE);
+        if (inEdge.length > (diagonal && !across ? 1 : 0) && reaching(0) >= reaching(1)) {
+          // That filling reaches far down, but stands behind the front: the knuckles hang from the lid's top. One down to the
+          // floor closes the mouth.
+          const lowest = Math.min(...inEdge.map(({ min }) => min[2]));
+          const knuckles = today && options.filledHinge && lowest > floor + 0.1 ? Math.max(...inEdge.map(({ max }) => max[2])) - options.filledHinge : lowest;
+          frontTop = Math.min(frontTop, Math.max(lowest, knuckles) - SHELL_INSERT_ROOF_ROOM);
+        }
         if (frontTop - floor < plate + MIN_INSERT_WALL_HEIGHT) return { error: "tooSmall" };
       }
     }
