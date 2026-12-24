@@ -20,11 +20,22 @@ export function damagedProgramFile(message: string, origin: string): string | nu
   }
 }
 
+/** Repairs under way, by path: two at once would each take the file out of the store the other one is filling. */
+const underWay = new Map<string, Promise<boolean>>();
+
 /** Replaces the damaged file an error names by the server's; true when the server had one. Never throws. */
-export async function repairProgramFile(error: unknown): Promise<boolean> {
-  if (typeof window === "undefined") return false;
-  const path = damagedProgramFile(String(error), window.location.origin);
-  if (!path) return false;
+export function repairProgramFile(error: unknown): Promise<boolean> {
+  const path = typeof window === "undefined" ? null : damagedProgramFile(String(error), window.location.origin);
+  if (!path) return Promise.resolve(false);
+  let repair = underWay.get(path);
+  if (!repair) {
+    repair = replaceFile(path).finally(() => underWay.delete(path));
+    underWay.set(path, repair);
+  }
+  return repair;
+}
+
+async function replaceFile(path: string): Promise<boolean> {
   const stores: Cache[] = [];
   try {
     if ("caches" in window) {

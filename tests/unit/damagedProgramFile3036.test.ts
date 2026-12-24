@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { contentHash, serviceWorkerSource } from "../../scripts/generate-service-worker.mjs";
+import { createCatalogueStore } from "@/lib/i18n";
 import { loadProgramPart } from "@/lib/lazyPanel";
 import { damagedProgramFile, repairProgramFile } from "@/lib/programFileRepair";
 
@@ -145,6 +146,30 @@ describe("a damaged program file is replaced when it is needed (#3036)", () => {
     const never = vi.fn(async () => Promise.reject(chunkError("missing")));
     await expect(loadProgramPart(never)).rejects.toThrow(/4184/);
     expect(never).toHaveBeenCalledTimes(3);
+  });
+
+  it("repairs a file once when two loads miss it at the same time", async () => {
+    const storage = cacheStorage({ "layerling-v1": { [CHUNK]: CUT } });
+    const fetchFile = vi.fn(async () => script(WHOLE));
+    vi.stubGlobal("caches", storage.caches);
+    vi.stubGlobal("fetch", fetchFile);
+    expect(await Promise.all([repairProgramFile(chunkError("missing")), repairProgramFile(chunkError("missing"))])).toEqual([true, true]);
+    expect(fetchFile).toHaveBeenCalledTimes(1);
+    expect(storage.text("layerling-v1")).toBe(WHOLE);
+  });
+
+  it("repairs a language's file too, so the language comes at once", async () => {
+    const storage = cacheStorage({ "layerling-v1": { [CHUNK]: CUT } });
+    vi.stubGlobal("caches", storage.caches);
+    vi.stubGlobal("fetch", async () => script(WHOLE));
+    const store = createCatalogueStore({}, {
+      xx: async () => {
+        if (storage.text("layerling-v1") !== WHOLE) throw chunkError("missing");
+        return {};
+      },
+    });
+    await store.load("xx");
+    expect(store.isLoaded("xx")).toBe(true);
   });
 
   it("stores no login page, and an unreachable server leaves the first error", async () => {

@@ -187,12 +187,16 @@ self.addEventListener("install", (event) => {
       // file the browser still had in its normal cache.
       let response = await fetch(new Request(path, { cache: "no-cache" }));
       // Not the file this version was built with: asked for once more, past the browser's own cache.
-      if (response.ok && !(await isIntact(path, response))) response = await fetch(new Request(path, { cache: "reload" }));
+      let intact = response.ok && (await isIntact(path, response));
+      if (response.ok && !intact) {
+        response = await fetch(new Request(path, { cache: "reload" }));
+        intact = response.ok && (await isIntact(path, response));
+      }
       // As cache.addAll did: one file missing and the new version does not take over.
       if (!response.ok) throw new Error("Could not store " + path + " for offline use: " + response.status);
       // Nor with a damaged file that would be served from here for good. The others come fresh from the server while
       // online, and a server in between may add to a page: those are kept as they come.
-      if (isImmutable(path) && !(await isIntact(path, response))) throw new Error("Could not store " + path + " for offline use: damaged");
+      if (isImmutable(path) && !intact) throw new Error("Could not store " + path + " for offline use: damaged");
       await target.put(key, response);
       if (trackGuide) addedGuideKeys.push(key);
     };
