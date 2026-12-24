@@ -27,6 +27,7 @@ import { DEFAULT_IMPORT_COLOR, readImportColor, readImportSvgSize, readKeepMeshP
 import { lylFileAccessSupported } from "@/lib/lylFileAccess";
 import { hostAcceptsFile, type EmbedHost } from "@/lib/embedHost";
 import { hasOwnShapeName } from "@/lib/shapeCatalog";
+import { isRepeatedClick } from "@/lib/repeatedClick";
 import type { ProjectAttachment, WorkplaneShape } from "@/types/layerling";
 import { type ExportSolidVolume, PRINT_MATERIAL_STORAGE_KEY, PRINT_INFILL_STORAGE_KEY, PRINT_WALLS_STORAGE_KEY, formatEstimateNumber } from "@/lib/editorBooleans";
 
@@ -673,7 +674,7 @@ export function TopActionPanel({
                     onClose();
                     return;
                   }
-                  if (event.key === "Enter" && (shapeCount > 0 || !exportsBodies) && !stepExporting && !lylExporting && !drawingExporting && !fileExporting) runSelectedExport();
+                  if (event.key === "Enter" && !event.repeat && (shapeCount > 0 || !exportsBodies) && !stepExporting && !lylExporting && !drawingExporting && !fileExporting) runSelectedExport();
                 }}
               />
               <span>.{exportFormat === "drawing" ? drawingFormat : exportFormat}</span>
@@ -1114,7 +1115,7 @@ export function TopActionPanel({
             ) : null}
             <div>
               {linkedSlicerFormat && linkedFileName ? (
-                <button className="export-shared-button" type="button" onClick={() => onExport(linkedSlicerFormat, exportName, true)} disabled={shapeCount === 0 || stepExporting || lylExporting || drawingExporting || fileExporting}>
+                <button className="export-shared-button" type="button" onClick={(event) => { if (!isRepeatedClick(event)) onExport(linkedSlicerFormat, exportName, true); }} disabled={shapeCount === 0 || stepExporting || lylExporting || drawingExporting || fileExporting}>
                   <span>{t("export.stlSaveAs")}</span>
                 </button>
               ) : null}
@@ -1128,7 +1129,7 @@ export function TopActionPanel({
                 <button
                   className="export-shared-button"
                   type="button"
-                  onClick={() => onExportLyl(exportName, lylHistoryLimit, "shared", lylSelectedOnly)}
+                  onClick={(event) => { if (!isRepeatedClick(event)) onExportLyl(exportName, lylHistoryLimit, "shared", lylSelectedOnly); }}
                   disabled={lylExporting || stepExporting || drawingExporting || fileExporting}
                 >
                   <CloudUpload />
@@ -1140,7 +1141,7 @@ export function TopActionPanel({
                   className="export-shared-button"
                   type="button"
                   title={t("export.saveFileToServerHint")}
-                  onClick={() => runSelectedExport("server")}
+                  onClick={(event) => { if (!isRepeatedClick(event)) runSelectedExport("server"); }}
                   disabled={(shapeCount === 0 && exportsBodies) || stepExporting || lylExporting || drawingExporting || fileExporting}
                 >
                   <CloudUpload />
@@ -1152,14 +1153,14 @@ export function TopActionPanel({
                   className="export-shared-button export-host-button"
                   type="button"
                   title={t("export.sendToHostHint", { name: sendTarget.name })}
-                  onClick={() => runSelectedExport("host")}
+                  onClick={(event) => { if (!isRepeatedClick(event)) runSelectedExport("host"); }}
                   disabled={(shapeCount === 0 && exportsBodies) || stepExporting || lylExporting || drawingExporting || fileExporting}
                 >
                   <Send />
                   <span>{t("export.sendToHost", { name: sendTarget.name })}</span>
                 </button>
               ) : null}
-              <button className="export-primary-button" onClick={() => runSelectedExport()} disabled={(shapeCount === 0 && exportsBodies) || stepExporting || lylExporting || drawingExporting || fileExporting}>
+              <button className="export-primary-button" onClick={(event) => { if (!isRepeatedClick(event)) runSelectedExport(); }} disabled={(shapeCount === 0 && exportsBodies) || stepExporting || lylExporting || drawingExporting || fileExporting}>
                 <Download />
                 {exportFormat === "lyl" ? (lylExporting ? t("export.savingProject") : t("export.saveProject")) : null}
                 <span hidden={exportFormat === "lyl"}>

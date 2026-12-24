@@ -5,6 +5,7 @@ import { BoxSelect, ChevronLeft, ChevronRight, Download, LayoutGrid, Maximize2, 
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { t } from "@/lib/i18n";
 import { MAX_BUILD_PLATES } from "@/lib/buildPlateNames";
+import { isRepeatedClick } from "@/lib/repeatedClick";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 
 export type PlateBarPlate = {
@@ -217,7 +218,7 @@ export function PlateBar({
           aria-label={t("plates.export")}
           title={t("plates.exportHint", { label: activePlate?.label ?? "" })}
           disabled={disabled || !activePlate || activePlate.bodies === 0}
-          onClick={(event) => onExport(event.shiftKey)}
+          onClick={(event) => { if (!isRepeatedClick(event)) onExport(event.shiftKey); }}
         >
           <Download size={16} strokeWidth={2.2} aria-hidden="true" />
         </button>

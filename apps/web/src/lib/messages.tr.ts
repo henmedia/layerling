@@ -2757,6 +2757,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "status.importDxfUnitless": "{name} birim belirtmiyor, bu yüzden milimetre olarak okundu. Boyutu kontrol edin.",
   "status.importDxfOpen": "{name}: kapanmayan konturlar dışarıda bırakıldı: {count}.",
   "status.importDxfSkipped": "{name}: kontur olmayan öğeler dışarıda bırakıldı ({kinds}): {count}.",
+  "status.import3mfMissingParts": "{name}: dosyanın başvurduğu ama içermediği parçalar dışarıda bırakıldı: {count}.",
   "status.importDxfBinary": "İkili (binary) DXF okunamıyor; ASCII DXF olarak kaydedin.",
   "status.importDxfEmpty": "DXF kapalı bir kontur içermiyor.",
   "status.importDxfTooComplex": "DXF, bir eskiz için çok fazla çizgi ve eğri içeriyor (en fazla 2500).",

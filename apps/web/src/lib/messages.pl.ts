@@ -2851,6 +2851,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.importDxfUnitless": "{name} nie podaje jednostki, więc odczytano go w milimetrach. Sprawdź rozmiar.",
   "status.importDxfOpen": "{name}: pominięto niezamknięte obrysy: {count}.",
   "status.importDxfSkipped": "{name}: pominięto elementy, które nie są obrysem ({kinds}): {count}.",
+  "status.import3mfMissingParts": "{name}: pominięto części, do których plik się odwołuje, ale ich nie zawiera: {count}.",
   "status.importDxfBinary": "Binarnego DXF nie da się odczytać; zapisz go jako ASCII DXF.",
   "status.importDxfEmpty": "DXF nie zawiera żadnego zamkniętego obrysu.",
   "status.importDxfTooComplex": "DXF ma zbyt wiele linii i krzywych na szkic (najwyżej 2500).",

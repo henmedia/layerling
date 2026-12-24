@@ -8,6 +8,20 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Hollow for textured bodies, free forms and more (Discussion #3024; PR #3026 by @yoerin):** Bodies that neither the CAD kernel nor hollowing level by level can do are now hollowed on a grid (`lib/meshHollow.ts`), such as a cylinder with grooves and its top open, a free-form mesh, or a round body tapered unevenly and sloped. Until now they were refused, often only after about 16 seconds; small bodies now take a few seconds. Where the kernel is sure to refuse, it is no longer asked first. Whatever comes out as an exact body stays one. On the grid there are plain walls inward with rounded inner edges, and the result is a mesh: the message says so, and `layerling_hollow_object` answers `asMesh: true`. Dividers, a ledge, a floor of its own, stacking, a Gridfinity floor, walls outward and sharp inner edges are refused by name there. A body hollowed this way is hollowed again at a new size, also after saving and loading. Bodies that lie in each other in one mesh are hollowed as one, and a cavity a body had already keeps its walls. A large body with a very thin wall can take a minute or more, and its mesh gets large.
 
+- **Notes stay where you pinned them:** on a turned or mirrored sketch body a note no longer jumps when you take a chamfer, a fillet or a hollowing back, edit it, or change the sketch, the fill or the revolve settings under it.
+
+- **SVG into a sketch:** a filled path without a closing command comes in closed, as a browser shows it. Strokes without a fill stay open, and so does everything you import as construction lines.
+
+- **Holes in a corner:** a hole that shares a corner with its outline is now cut out, also where several meet in one corner. Before, the sketch gave no body or the hole was filled, depending on the order the lines were drawn in. The same goes for DXF and SVG files you import. A design you saved opens as it was.
+
+- **DXF:** a bar across the opening of a U comes in as a part of its own, not as a hole in the U.
+
+- **3MF:** when a file refers to parts it does not contain, the message after the import now says how many were left out.
+
+- **Export:** a double click on an export button makes one file, not two.
+
+- **STEP export:** an icosahedron goes into the file as an exact body, also a tapered or leaning one. Before, it was left out.
+
 - **Gridfinity: numbers for the dividers in a split compartment:** the dividers between the parts of a split compartment could only be moved by their grips in the view. Now each one has its own field under the split count, in millimetres or inches, measured from the left or back side of the compartment.
 
 - **Box: corner and edge rounding as numbers:** the two dots on a box that round its corners and its top and bottom edges now have their fields in the properties too. The first value makes a rounded box of it, as pulling the dot does; at 0 it stays a box.

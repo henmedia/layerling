@@ -2759,6 +2759,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "status.importDxfUnitless": "{name} n'indique aucune unité, il a donc été lu en millimètres. Vérifiez la taille.",
   "status.importDxfOpen": "{name} : contours non fermés laissés de côté : {count}.",
   "status.importDxfSkipped": "{name} : éléments qui ne sont pas des contours laissés de côté ({kinds}) : {count}.",
+  "status.import3mfMissingParts": "{name} : pièces auxquelles le fichier renvoie mais qu'il ne contient pas, laissées de côté : {count}.",
   "status.importDxfBinary": "Un DXF binaire ne peut pas être lu ; enregistrez-le en DXF ASCII.",
   "status.importDxfEmpty": "Le DXF ne contient aucun contour fermé.",
   "status.importDxfTooComplex": "Le DXF a trop de lignes et de courbes pour une esquisse (2500 au plus).",

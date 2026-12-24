@@ -33,6 +33,7 @@ import { groupShowsPartColors } from "@/lib/groupColors";
 import { groupIsResized, localGroupBounds, meshForShape, type MeshData } from "@/lib/editorMeshCore";
 import { groupedContentScale } from "@/lib/groupScale";
 import { shapeDrillPointAngle, shapeDrillPointLength } from "@/lib/drillPoint";
+import { shapeHasAlongDeform } from "@/lib/slopeAlong";
 import { shapeFlare } from "@/lib/shapeFlare";
 import { shapeCornerReliefDiameter } from "@/lib/cornerRelief";
 import { normalizeHexColor } from "@/lib/coloredImport";
@@ -105,7 +106,7 @@ function unsupportedReason(): string {
  *   ist danach kein Quader mehr, sondern ein Netz, und ein Netz kann STEP
  *   nicht tragen - obwohl die exakte Form die ganze Zeit danebenlag.
  */
-export type StepSource = "primitive" | "imported" | "baked" | "profile" | "thread" | "spring" | "helicalGear" | "gridfinity" | "hirth" | "energyChain" | "enclosure" | "unsupported";
+export type StepSource = "primitive" | "imported" | "baked" | "profile" | "thread" | "spring" | "helicalGear" | "gridfinity" | "hirth" | "energyChain" | "enclosure" | "icosahedron" | "unsupported";
 
 function hasExactProfile(shape: WorkplaneShape) {
   try {
@@ -203,6 +204,9 @@ export function stepSourceForShape(shape: WorkplaneShape): StepSource {
   // and the B-Rep would go out as it was before (#1237).
   if (shapeHasShapeDeform(shape)) {
     if (shape.cadBrep || shape.importedMesh) return "unsupported";
+    // Sewn from the triangles it is drawn with. A twisted one is drawn in bands, thousands of triangles the kernel sews
+    // for minutes.
+    if (shape.kind === "icosahedron" && !shape.extrudeTwist && !shapeHasAlongDeform(shape)) return "icosahedron";
     return hasExactProfile(shape) ? "profile" : "unsupported";
   }
   if (shape.kind === "mesh" && shape.importedMesh?.brepStep) return "imported";
@@ -228,6 +232,7 @@ export function stepSourceForShape(shape: WorkplaneShape): StepSource {
   if (hasExactHirth(shape)) return "hirth";
   if (hasExactEnergyChain(shape)) return "energyChain";
   if (hasExactEnclosure(shape)) return "enclosure";
+  if (shape.kind === "icosahedron") return "icosahedron";
   // An oval cylinder or cone without a profile: the builder says why it is skipped.
   if (EXACT_KINDS.has(shape.kind) && !roundedLegacyBox && !sliced) return "primitive";
   return "unsupported";
@@ -828,6 +833,24 @@ function buildHirthBody(brep: Brep, shape: WorkplaneShape): BuildOutcome {
   return buildPlacedBody(brep, part, (kernel) => hirthPartSolid(kernel, part!));
 }
 
+/**
+ * An icosahedron: the flat triangles it is drawn and printed with, where they stand, sewn into one solid. Only here, not
+ * as a profile of the shape: the edge tool and the cuts would take it from there, and number the edges of saved bodies anew.
+ */
+function buildIcosahedronBody(brep: Brep, shape: WorkplaneShape): BuildOutcome {
+  const mesh = meshForShape(shape);
+  const part: CadModifierProfilePart | null = mesh && {
+    kind: "polyhedron",
+    loops: [],
+    height: shape.height,
+    faces: mesh.faces.map((face) => face.map((corner) => {
+      const [x, y, z] = mesh.vertices[corner];
+      return { x, y, z };
+    })),
+  };
+  return buildPlacedBody(brep, part, (kernel) => profileExtrusionSolid(kernel, part!));
+}
+
 /** A link, end piece or door of an energy chain as its exact body, built and placed as the CAD worker does. */
 function buildEnergyChainBody(brep: Brep, shape: WorkplaneShape, cache?: Map<string, CachedEnergyChainSolid | { skip: string }>): BuildOutcome {
   const part = cadModifierEnergyChainForShape(shape);
@@ -1383,6 +1406,7 @@ async function buildSourcedBody(brep: Brep, shape: WorkplaneShape, source: StepS
     case "hirth": return buildHirthBody(brep, shape);
     case "energyChain": return buildEnergyChainBody(brep, shape, budget.energyChainCache);
     case "enclosure": return buildEnclosureBody(brep, shape);
+    case "icosahedron": return buildIcosahedronBody(brep, shape);
     default: return null;
   }
 }

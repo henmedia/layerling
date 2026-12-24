@@ -3506,6 +3506,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "status.importDxfUnitless": "{name} angiver ingen enhed, så den blev læst som millimeter. Tjek størrelsen.",
   "status.importDxfOpen": "{name}: omrids der ikke blev lukket, er sprunget over: {count}.",
   "status.importDxfSkipped": "{name}: ting der ikke er omrids, er sprunget over ({kinds}): {count}.",
+  "status.import3mfMissingParts": "{name}: dele, som filen henviser til, men ikke indeholder, er sprunget over: {count}.",
   "status.importDxfBinary": "En binær DXF kan ikke læses; gem den som en ASCII-DXF.",
   "status.importDxfEmpty": "DXF’en indeholder intet lukket omrids.",
   "status.importDxfTooComplex": "DXF’en har for mange linjer og kurver til en skitse (højst 2500).",
