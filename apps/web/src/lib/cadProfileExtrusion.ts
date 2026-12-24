@@ -48,7 +48,7 @@ import { shapeDrillPointAngle, shapeDrillPointLength } from "@/lib/drillPoint";
 import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { cornerReliefArcs, shapeCornerReliefDiameter } from "@/lib/cornerRelief";
 import { curvedConeSection } from "@/lib/curvedCone";
-import { eggFields, eggHasHalves, eggLoop, eggPlan, eggWholeOutline } from "@/lib/eggPlan";
+import { eggFields, eggIsTurned, eggLoop, eggPlan, eggWholeOutline } from "@/lib/eggPlan";
 import { headLoftStations, headSection } from "@/lib/headShape";
 import { trapezohedronFaces } from "@/lib/trapezohedronShape";
 import { vaseExactSection } from "@/lib/vaseExact";
@@ -1487,8 +1487,8 @@ export function cadProfileForShapeKind(shape: WorkplaneShape, designedRound = fa
       return { loops: [{ x: 0, z: 0, segments }], frame: { kind: "revolution", height: shape.height, local: upright(depth / width) } };
     }
     case "egg": {
-      // The whole egg (eggPlan.ts): two quarter ellipses turned round the axis. Its halves are parts of their own.
-      if (eggHasHalves(shape)) return null;
+      // The whole egg (eggPlan.ts): two quarter ellipses turned round the axis. Cracked or in halves it is a part of its own.
+      if (!eggIsTurned(shape)) return null;
       const plan = eggPlan(shape);
       return { loops: [eggLoop(eggWholeOutline(plan))], frame: { kind: "revolution", height: plan.eggHeight, local: upright() } };
     }
@@ -2784,8 +2784,8 @@ export function cadModifierEnclosureForShape(shape: WorkplaneShape, { forStep = 
     return { kind: "pictureFrame", fields: { settings: shape.pictureFrame, width, depth, height }, transform };
   }
   if (shape.kind === "egg") {
-    // A whole egg is a turned profile (cadProfileForShapeKind); the halves are built at their own box, as their mesh is.
-    return eggHasHalves(shape) ? { kind: "egg", fields: eggFields(shape), transform } : null;
+    // A whole egg is a turned profile (cadProfileForShapeKind); a cracked one and the halves are built at their own box, as their mesh is.
+    return eggIsTurned(shape) ? null : { kind: "egg", fields: eggFields(shape), transform };
   }
   if (shape.kind === "patties") {
     const fields = { patties: shape.patties, width: Math.max(1,width), depth: Math.max(1,depth), height: Math.max(PATTIES_MIN_HEIGHT,height) };

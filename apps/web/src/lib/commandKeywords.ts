@@ -279,7 +279,7 @@ const OWN_SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   snapFit: ["snap", "snap fit", "snap-fit", "clip", "hook", "cantilever", "catch", "schnapphaken", "rasthaken", "schnappverbindung", "raste", "klipp", "klick", "einrasten"],
   latch: ["latch", "clip latch", "clasp", "toggle", "buckle", "lid clip", "battery box", "box latch", "riegel", "verschluss", "klammer", "spannverschluss", "kistenverschluss", "schnappverschluss"],
   rib: ["rib", "gusset", "stiffener", "web", "brace", "rippe", "versteifung", "knotenblech", "stützrippe", "stuetzrippe", "steg", "verstärkung", "verstaerkung"],
-  egg: ["easter", "oval", "container", "sweets", "candy", "screw egg", "ostern", "osterei", "eierform", "dose", "behälter", "pâques", "oeuf", "huevo", "pascua", "uovo", "pasqua", "ovo", "páscoa"],
+  egg: ["easter", "oval", "container", "sweets", "candy", "screw egg", "crack", "cracked", "eggshell", "ostern", "osterei", "eierform", "eierschale", "bruchkante", "dose", "behälter", "pâques", "oeuf", "huevo", "pascua", "uovo", "pasqua", "ovo", "páscoa"],
   head: ["helmet", "mannequin", "skull", "cosplay", "bust", "kopf", "helm", "schaufensterpuppe", "büste", "tête", "casque"],
   trapezohedron: ["dice", "die", "d10", "polyhedron", "bipyramid", "kite", "roller", "trapezoeder", "würfel", "wuerfel", "polyeder", "zehnseitig", "drachen"],
   ellipse: ["oval", "elliptic", "ovale", "elliptisch"],
