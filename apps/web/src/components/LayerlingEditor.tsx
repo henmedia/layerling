@@ -5471,7 +5471,7 @@ export function LayerlingEditor({
   // By colour (colorSplit.ts): the colours the selection's faces carry, the most area first, or why it has fewer than two.
   const splitColors = useMemo(() => {
     if (splitSession?.mode !== "colors") return null;
-    const source = colorSplitSource(splitTargetShapes);
+    const source = colorSplitSource(splitTargetShapes.map(coloredGroupAsPaintedBody));
     return "refusal" in source ? { colors: null, refusal: colorSplitRefusalText(source.refusal) } : { colors: source.colors.map((entry) => entry.color), refusal: null };
   }, [splitSession?.mode, splitTargetShapes]);
   // The split window counts the plane's position from the middle of the plate the parts stand on, as the inspector
@@ -11575,7 +11575,7 @@ export function LayerlingEditor({
     try {
       // By colour: a piece per colour, then each piece too large for the plate cut to fit it, all in one undo step.
       if (session.mode === "colors") {
-        const made = await splitShapesByColorsOffThread(splitTargetShapes, session.colorDepth, splitAbort.signal);
+        const made = await splitShapesByColorsOffThread(splitTargetShapes.map(coloredGroupAsPaintedBody), session.colorDepth, splitAbort.signal);
         if (splitRunRef.current !== runId) return;
         if (!sourceContextIsCurrent()) return cancelledMeanwhile();
         if (made.parts === null) {
@@ -26676,13 +26676,14 @@ export function LayerlingEditor({
           }
           const fitAfter = params.fitPrinter !== false;
           if (!fitAfter && connectorKind !== "none") throw new Error("The colour pieces take no connectors - they go with fitPrinter, for the cuts that make a piece fit the plate");
-          const source = colorSplitSource(targets);
+          const colored = targets.map(coloredGroupAsPaintedBody);
+          const source = colorSplitSource(colored);
           if ("refusal" in source) throw new Error(colorSplitRefusalText(source.refusal));
           const plate = fitAfter ? mcpFitBed() : null;
           const sourceFingerprint = projectShapesFingerprint(currentShapes());
           const sourceProjectId = projectInfoRef.current.projectId;
           const stillCurrent = () => projectInfoRef.current.projectId === sourceProjectId && projectShapesFingerprint(currentShapes()) === sourceFingerprint;
-          const made = await splitShapesByColorsOffThread(targets, params.colorDepth === undefined ? 0 : params.colorDepth as number, geometryAbortRef.current?.signal);
+          const made = await splitShapesByColorsOffThread(colored, params.colorDepth === undefined ? 0 : params.colorDepth as number, geometryAbortRef.current?.signal);
           if (made.parts === null) throw new Error(made.error);
           if (!stillCurrent()) throw new Error("The scene changed while splitting; run the command again");
           const fitted = plate

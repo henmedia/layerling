@@ -243,7 +243,7 @@ const paintedBodies = new WeakMap<WorkplaneShape, WorkplaneShape>();
 
 /**
  * A cut group showing its parts' colours as one painted body that looks the same and closes as the group's mesh does,
- * for what works on the colours of one body: Simplify, a split as one body. Any other shape as it is.
+ * for what works on the colours of one body: Simplify, a split as one body, Split by colours. Any other shape as it is.
  */
 export function coloredGroupAsPaintedBody(shape: WorkplaneShape): WorkplaneShape {
   if (!isColoredCutGroup(shape)) return shape;

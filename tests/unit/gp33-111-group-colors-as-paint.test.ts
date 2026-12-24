@@ -6,6 +6,7 @@ import * as THREE from "three";
 import { beforeAll, describe, expect, it } from "vitest";
 import { coloredGroupAsPaintedBody, isColoredCutGroup, lostItsColors, withGroupColorsAsPaint } from "@/components/workplane/groupColorsAsPaint";
 import { buildPartColoredMeshGeometry } from "@/components/workplane/viewportShapeObjects";
+import { colorSplitSource, splitShapesByColors } from "@/lib/colorSplitShapes";
 import { buildGroupedShapeFromSelection, groupedShape, splitShapeIfCrossed, splitShapesByPlane } from "@/lib/editorBooleans";
 import { meshForShape, setManifoldAssetBase } from "@/lib/editorMeshCore";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
@@ -127,6 +128,26 @@ describe("a Multicolor cut group as one painted body (gp33-111)", () => {
     }
   });
 
+  it("split by colours cuts the group as shown into a closed body per colour, the hole still in it", async () => {
+    const body = await halves();
+    expect(colorSplitSource([body])).toEqual({ refusal: "groupParts" });
+    const source = colorSplitSource([coloredGroupAsPaintedBody(body)]);
+    if ("refusal" in source) throw new Error(source.refusal);
+    expect(source.colors.map(({ color }) => color.toUpperCase()).sort()).toEqual([BLUE, RED].sort());
+    const result = await splitShapesByColors([coloredGroupAsPaintedBody(body)]);
+    if (!result.parts) throw new Error(result.error);
+    expect(result.parts.map((part) => part.color.toUpperCase()).sort()).toEqual([BLUE, RED].sort());
+    const volume = (shape: WorkplaneShape) => {
+      const mesh = meshForShape(shape);
+      return mesh.faces.reduce((sum, face) => {
+        const [a, b, c] = face.map((corner) => new THREE.Vector3(...mesh.vertices[corner]));
+        return sum + a.dot(b.cross(c)) / 6;
+      }, 0);
+    };
+    result.parts.forEach((part) => expect(closed(part)).toBe(true));
+    expect(Math.abs(result.parts.reduce((sum, part) => sum + volume(part), 0)) / Math.abs(volume(body))).toBeCloseTo(1, 2);
+  });
+
   it("says when a step took the colours off", async () => {
     const body = await halves();
     const bare = canonicalizeShape({ ...withGroupColorsAsPaint(body, { ...body }), paint: undefined });
@@ -149,8 +170,10 @@ describe("the editor's steps on a Multicolor cut group (gp33-111)", () => {
     expect(editor).toContain("return withGroupColorsAsPaint(source, offset, { newSurface: false });");
   });
 
-  it("Simplify and the split as one body take the group as a painted body", () => {
+  it("Simplify, the split as one body and Split by colours take the group as a painted body", () => {
     expect(times("coloredGroupAsPaintedBody(target)")).toBe(2);
+    expect(times(".map(coloredGroupAsPaintedBody)")).toBe(3);
+    expect(times("splitShapesByColorsOffThread(")).toBe(2);
     expect(editor).toContain("splitShapesByPlaneInColors as splitShapesByPlaneOffThread");
   });
 
