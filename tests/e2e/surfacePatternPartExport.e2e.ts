@@ -38,7 +38,9 @@ const soupVolume = (positions: ArrayLike<number>) => {
 };
 
 describe.each([
-  ["raised knurling", { pattern: "knurl", direction: "outward", depth: 0.8, detail: "coarse" }],
+  // Diamonds at 4 mm join into one body; where a join comes out with broken edges, the two stay closed shells beside each
+  // other (see unionOverlappingExportMeshesRaw).
+  ["raised knurling", { pattern: "knurl", direction: "outward", spacing: 4, depth: 0.6 }],
   ["bricks cut in", { pattern: "bricks", direction: "inward", depth: 0.8, detail: "coarse" }],
 ])("a box with %s as a part of its own, exported", (_name, given) => {
   const settings = normalizeSurfaceTexture({ ...given, patternPart: true, patternColor: "#ffffff" });

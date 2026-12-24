@@ -25999,7 +25999,7 @@ export function LayerlingEditor({
               throw new Error(`layers[${index}].faces must be a list of ${SURFACE_TEXTURE_FACE_NAMES.join(", ")}, or faces picked in the editor ({ at, normal })`);
             }
             regionError(given, `layers[${index}].`);
-            const layer = { ...normalizeSurfaceTexture(given), masks };
+            const layer = { ...surfaceTextureToChange(given), masks };
             if (!surfaceTextureLayerPlaced(layer)) throw new Error(`layers[${index}] needs faces of its own (by name or as picked), a region, or a text: without them it would cover the first layer`);
             if (layer.pattern === "text") {
               layer.textFont = mcpTextFont(layer.textFont) ?? layer.textFont;

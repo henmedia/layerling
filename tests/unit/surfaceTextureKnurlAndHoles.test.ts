@@ -92,6 +92,7 @@ describe("a pattern on the outside of a hollow body with a hole in its side (iss
     expect(9.9 - Math.min(...across)).toBeGreaterThan(0.4);
     const outside = points(result).filter((p) => p.r > 11 && p.y > 0.01 && p.y < 23.99).map((p) => p.r);
     expect(Math.min(...outside)).toBeGreaterThan(12 * Math.cos(Math.PI / 72) - 0.02);
+    expect(Math.max(...outside)).toBeLessThan(12.02);
   }, 60_000);
 
   it("still takes a half tube's hollow for an outside: nothing stands across from it", () => {
