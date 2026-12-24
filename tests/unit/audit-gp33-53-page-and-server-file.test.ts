@@ -661,8 +661,11 @@ describe("Audit gp33-53: a design no editor has open any more", () => {
     }
   });
 
-  /** What another tab writes: the copy, the record that names it, the list. `sent`: it is on the server as well. */
-  async function otherTabStores(change: (held: Held) => void, sent = false) {
+  /**
+   * What another tab writes: the copy, the record that names it, the list. `sent`: it is on the server as well. `listed`:
+   * false where that tab went before it wrote the list.
+   */
+  async function otherTabStores(change: (held: Held) => void, sent = false, listed = true) {
     const [design] = designs();
     const [bytes, revision] = [server.bytes, server.revision];
     await elsewhere(change);
@@ -680,10 +683,22 @@ describe("Audit gp33-53: a design no editor has open any more", () => {
       kept = JSON.parse(localStorage.getItem(key)!);
     } else Object.assign(server, { bytes, revision });
     localStorage.setItem(key, JSON.stringify({ ...kept, tab: "other", copies: [[at, sent]] }));
+    if (!listed) return;
     const list = JSON.stringify(designs().map((entry) => (entry.id === design.id ? { ...entry, revision: at, updatedAt: at, sharedProject: { ...entry.sharedProject, revision: etag() } } : entry)));
     localStorage.setItem("layerling.projects", list);
     await act(async () => void window.dispatchEvent(new StorageEvent("storage", { key: "layerling.projects", newValue: list })));
     await pass(1000);
+  }
+  /** Another tab answers that it has the design and will send it. */
+  function otherTabSends() {
+    const channel = new BroadcastChannel("layerling-server-designs");
+    const answers = { asked: 0, close: () => channel.close() };
+    channel.onmessage = ({ data }) => {
+      if (data.kind !== "ask") return;
+      answers.asked += 1;
+      channel.postMessage({ kind: "open", projectId: data.projectId, tab: "other" });
+    };
+    return answers;
   }
   const dragged = (active: boolean) => act(async () => (view() as unknown as { onInteractionActiveChange: (active: boolean) => void }).onInteractionActiveChange(active));
 
@@ -700,26 +715,81 @@ describe("Audit gp33-53: a design no editor has open any more", () => {
     expect(server.uploads.every((entry) => entry.startsWith("a20"))).toBe(true);
   });
 
-  it("this tab only shows what another one stored and still sends, and the card is opened here: it is not sent from here as well", async () => {
+  it("another tab stored a change and was gone before the list said so, and the card is opened here: that change is kept", async () => {
+    await openStartPage();
+    await openCard();
+    await otherTabStores((held) => { held.shapes[0] = { ...held.shapes[0], width: 40 }; }, false, false);
+    await home();
+    await openCard();
+    await finish();
+    expect([await onServer(), ...await keptVersions()]).toEqual(["a20 [] []", `${COPY}: a40 [] []`]);
+  });
+
+  it("another tab's note is in the file already, with one more: no copy is kept", async () => {
+    await openStartPage();
+    await openCard();
+    await otherTabStores((held) => { held.notes.push(note("n1")); });
+    await elsewhere((held) => { held.notes.push(note("n1"), note("n2")); });
+    await home();
+    await openCard();
+    await finish();
+    expect([here(), server.uploads, await keptVersions()]).toEqual(["a20 [n1,n2] []", [], []]);
+  });
+
+  it("opened here while another tab was sending, that one stores more during a drag here, and the card is opened: the newer one is kept", async () => {
+    await unsentAndReloaded();
+    const [design] = designs();
+    const key = `layerling.serverBase.${design.id}`;
+    localStorage.setItem(key, JSON.stringify({ ...JSON.parse(localStorage.getItem(key)!), tab: "other" }));
+    const channel = new BroadcastChannel("layerling-server-designs");
+    channel.onmessage = ({ data }) => { if (data.kind === "ask") channel.postMessage({ kind: "open", projectId: data.projectId, tab: "other" }); };
+    await reload(`/?editor=1&project=${design.id}`);
+    await pass(2000);
+    channel.close();
+    expect(here()).toBe("a30 [] []");
+    await dragged(true);
+    await otherTabStores((held) => { held.shapes[0] = { ...held.shapes[0], width: 40 }; });
+    await home();
+    await openCard();
+    await dragged(false);
+    await finish();
+    expect([await onServer(), ...await keptVersions()].join(" ")).toContain("a40");
+  });
+
+  it.each([
+    ["a box moved and a note", (held: Held) => { held.shapes[0] = { ...held.shapes[0], width: 30 }; held.notes.push(note("n1")); }, "a30 [n1] []"],
+    ["only a note", (held: Held) => { held.notes.push(note("n1")); }, "a20 [n1] []"],
+  ])("this tab only shows what another one stored and still sends, and opens the card of the unchanged file (%s): it stays as it is, and the other one sends", async (_, change, shown) => {
+    await openStartPage();
+    await openCard();
+    if (shown.startsWith("a20")) await otherTabStores((held) => { held.shapes[0] = { ...held.shapes[0], width: 30 }; });
+    await otherTabStores(change);
+    expect(here()).toBe(shown);
+    await home();
+    const answers = otherTabSends();
+    await openCard();
+    await finish();
+    answers.close();
+    const [design] = designs();
+    expect([answers.asked > 0, here(), await storedCopy(design.id), server.uploads, await keptVersions()]).toEqual([true, shown, shown, [], []]);
+    // The other one never did: opened once more, it goes from here.
+    await home();
+    await openCard();
+    await finish();
+    expect([here(), server.uploads, await keptVersions()]).toEqual([shown, [shown], []]);
+  });
+
+  it("the same, but the file was changed on another computer: that one counts, and the change is kept beside it", async () => {
     await openStartPage();
     await openCard();
     await otherTabStores((held) => { held.shapes[0] = { ...held.shapes[0], width: 30 }; });
-    expect(here()).toBe("a30 [] []");
+    await elsewhere((held) => { held.shapes[0] = { ...held.shapes[0], width: 50 }; });
     await home();
-    const asked: string[] = [];
-    const channel = new BroadcastChannel("layerling-server-designs");
-    channel.onmessage = ({ data }) => {
-      if (data.kind !== "ask") return;
-      asked.push(data.projectId);
-      channel.postMessage({ kind: "open", projectId: data.projectId, tab: "other" });
-    };
-    try {
-      await openCard();
-      await finish();
-    } finally {
-      channel.close();
-    }
-    expect([asked.length > 0, server.uploads, await keptVersions()]).toEqual([true, [], [`${COPY}: a30 [] []`]]);
+    const answers = otherTabSends();
+    await openCard();
+    await finish();
+    answers.close();
+    expect([here(), server.uploads, await keptVersions(), said()]).toEqual(["a50 [] []", [], [`${COPY}: a30 [] []`], expect.stringContaining(COPY)]);
   });
 
   it("this tab shows what another one stored, that one stores more while a drag is held here, and the card is opened: the newer one is kept", async () => {
