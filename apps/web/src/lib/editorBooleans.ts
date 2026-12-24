@@ -6618,7 +6618,7 @@ export async function buildGroupedShapeFromSelection(selected: WorkplaneShape[],
       exactImportedGroup ??
       (hasImportedMesh ? null : manifoldCutGroup ?? fallbackCutGroup)
     : hasImportedMesh
-      ? bakedImportedMerge ?? newPlainGroup(groupable)
+      ? bakedImportedMerge ?? (groupable.some(showsForeignPaint) ? newPlainGroup(groupable) : groupedShape(groupable))
       : newPlainGroup(groupable);
   const roomy = built ? withRoomForHiddenParts(built, selected) : null;
   const inheritedFinish = roomy && !roomy.finish && (hasHole || built === bakedImportedMerge || built?.multicolor === false)
