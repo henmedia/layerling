@@ -6,6 +6,14 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **A raised surface texture leaves the inside of a hole smooth**: in a thick wall the pattern ran on into the inside faces of a round hole, a slot or a countersink and looked crumpled there. It now ends at the hole's edge. A wall you pick yourself keeps its pattern: with picked faces, with the inner walls switched on, or with "All round" chosen.
+
+- **Every raised surface texture ends cleanly at an edge**: grooves, knurling and honeycomb already stop under an even slope at an edge or a hole; now cells, bricks, tiles, half-timbering, stones, roofs, siding, knitting, rope, basket weave, carbon, bark, wood, images and the others do too, also all round a body that is not round. Before, they ended in frayed spikes there. How wide the slope is, the fade sets as before.
+
+- **Bricks out of the body stand out**: with the direction out of the body, or both ways, the joints were raised and the bricks lay low. Now the bricks stand and the joints are low, as they are when the pattern goes into the body. With the pattern as a part of its own, the bricks take the second colour and the joints that of the body.
+
+- A design saved before keeps the texture it has. It takes the new look when you change its texture.
+
 - **Hollow on an egg in halves answers at once**: the halves have a wall of their own already, and where a second one finds no room in it, the panel now says so within about a second and tells where their wall thickness is set. Before, it tried for half a minute, on some eggs for up to four minutes, and then only said that the walls were too thick. A transition with a wall of its own gets its answer at once too where no second wall fits, and an egg with a crack round it is hollowed in seconds instead of after half a minute or more. What the exact way refused once for a body is remembered for every shape, not only for imported meshes, so asking for the same walls again answers right away.
 
 - **Hollowing stops when nobody waits for it any more**: closing the Hollow panel, choosing another wall, undoing or leaving the design now ends a long hollowing on the mesh at once. Before, it ran on for up to three minutes, and joining, cutting or exporting something else waited behind it.
