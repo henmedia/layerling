@@ -125,6 +125,8 @@ const server = {
   fileName: "Part.lyl",
   /** Uploads that went through, as what they held. */
   uploads: [] as string[],
+  /** Uploads that arrived, the refused ones too. */
+  tried: 0,
   /** What the next uploads are answered with instead of being taken. */
   refuse: null as null | (() => Response),
   etag: true,
@@ -163,6 +165,7 @@ async function answer(input: RequestInfo | URL, init: RequestInit = {}): Promise
     return json({ project: listed() });
   }
   if (server.refuse) return server.refuse();
+  server.tried += 1;
   if (headers.get("If-Match") !== `"${etag()}"`) return json({ error: "changed", currentRevision: etag() }, 412);
   const sent = (init.body as FormData).get("project") as Blob;
   server.bytes = new Uint8Array(await sent.arrayBuffer());
@@ -267,7 +270,7 @@ beforeEach(async () => {
   window.localStorage.setItem(LEGACY_PROJECT_SHAPES_MIGRATED_KEY, "1");
   window.history.replaceState(null, "", "/");
   (window as unknown as { layerlingCaptureCanvasAsync: () => Promise<string> }).layerlingCaptureCanvasAsync = async () => PICTURE;
-  Object.assign(server, { bytes: new Uint8Array(), revision: 1, fileName: "Part.lyl", uploads: [], refuse: null, etag: true });
+  Object.assign(server, { bytes: new Uint8Array(), revision: 1, fileName: "Part.lyl", uploads: [], tried: 0, refuse: null, etag: true });
   Object.assign(seen, { view: null, panel: null, refuses: false, refusesAfter: Infinity });
   seen.stored.clear();
   await elsewhere(() => {});
@@ -589,9 +592,12 @@ describe("Audit gp33-53: a design no editor has open any more", () => {
     await elsewhere((held) => { held.notes.splice(0, 1, ...Array.from({ length: NOTE_COUNT_LIMIT }, (_, index) => note(`t${index}`))); });
     await openCard();
     expect(said()).toContain(t("status.serverSaveStopped"));
+    // Not left to the server's refusal: none is sent from here.
+    const before = server.tried;
     await width(31);
     await finish();
     await home();
+    expect(server.tried - before).toBe(0);
     expect([server.uploads.length, (await unpack(server.bytes)).notes.length]).toEqual([0, NOTE_COUNT_LIMIT]);
     await reload();
     await elsewhere((held) => { held.notes.length = 3; });

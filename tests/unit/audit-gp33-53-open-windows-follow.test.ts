@@ -73,6 +73,6 @@ describe("Audit gp33-53: open windows follow what the server file brought", () =
 
   it("the sketch in its place: the view reads them anew when it comes back", () => {
     const effect = listener(source("LayerlingEditor.tsx"), 420);
-    expect(effect).toContain("if ((event as CustomEvent).detail === projectId) viewportToolMemoryRef.current = {};");
+    expect(effect).toContain("if ((event as CustomEvent).detail === projectId && sketchActiveRef.current) viewportToolMemoryRef.current = {};");
   });
 });
