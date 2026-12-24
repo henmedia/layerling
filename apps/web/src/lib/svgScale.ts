@@ -1,3 +1,5 @@
+import { resolveSvgPercentLengths } from "@/lib/svgMarkup";
+
 /** A width or height of the page scaled with the drawing; a share of the window (100 %) or anything else unread stays. */
 function scaledSvgLength(value: string | null, factor: number): string | null {
   const match = value === null ? null : /^\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*(px|mm|cm|in|pt|pc)?\s*$/i.exec(value);
@@ -23,6 +25,8 @@ export function scaleSvgText(source: string, factor: number, keepPageSize = fals
   }
   const root = document.documentElement;
   if (!root || root.localName !== "svg" || root.querySelector("parsererror")) return source;
+  // Percentages first: they refer to the page as it is drawn, and it grows below while the group scales what is on it.
+  resolveSvgPercentLengths(root);
   const viewBox = root.getAttribute("viewBox")?.trim().split(/[\s,]+/).map(Number);
   if (viewBox && viewBox.length === 4 && viewBox.every(Number.isFinite) && viewBox[2] > 0 && viewBox[3] > 0) {
     root.setAttribute("viewBox", viewBox.map((value) => Number((value * factor).toFixed(6))).join(" "));

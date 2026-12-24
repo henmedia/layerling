@@ -4,6 +4,7 @@ import { EdgeTable } from "@/lib/edgeTable";
 import { weldFlatOnGrid } from "@/lib/gridWeld";
 import { createLocalId } from "@/lib/localIds";
 import { loadedManifoldRuntime, manifoldLoaderKnown, onManifoldReady, requestManifoldRuntime } from "@/lib/manifoldHandle";
+import { svgLength, withReadableSvgMarkup } from "@/lib/svgMarkup";
 import { openingSvgTag, openingSvgTagAt } from "@/lib/svgScale";
 import type { ManifoldToplevel } from "manifold-3d";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -204,18 +205,6 @@ const XLINK_NAMESPACE = "http://www.w3.org/1999/xlink";
 const MAX_SVG_USE_DEPTH = 32;
 const USE_OWN_ATTRIBUTES = new Set(["href", "xlink:href", "x", "y", "width", "height", "transform"]);
 
-/** px per unit as SVGLoader reads a length (its default 90 dpi), so a use's offset lands where SVGLoader puts the rest. */
-const SVG_LOADER_DPI = 90;
-const PX_PER_UNIT: Record<string, number> = { mm: SVG_LOADER_DPI / 25.4, cm: SVG_LOADER_DPI / 2.54, in: SVG_LOADER_DPI, pt: SVG_LOADER_DPI / 72, pc: SVG_LOADER_DPI / 6, px: 1 };
-
-/** A length attribute in px, its unit taken into account; null when absent, a percentage or not a number. */
-function svgLength(value: string | null): number | null {
-  const match = value?.trim().match(/^([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*(mm|cm|in|pt|pc|px)?$/i);
-  if (!match) return null;
-  const length = Number(match[1]) * PX_PER_UNIT[(match[2] ?? "px").toLowerCase()];
-  return Number.isFinite(length) ? length : null;
-}
-
 /**
  * The transform that fits a symbol's viewBox into the box a use gives it (width and height of the use, else of the
  * symbol), as SVG does with preserveAspectRatio (default xMidYMid meet). Empty without a viewBox or a box.
@@ -268,7 +257,8 @@ function useTarget(use: Element) {
  * nested too deep or more elements than the import takes are refused as too complex. Returns the source unchanged
  * when it has no `<use>` or `<symbol>`, or is not well-formed XML (the parse then says so).
  */
-export type SvgReadOptions = { legacyNestedSvg?: boolean; legacyRotatedArcs?: boolean };
+/** The legacy flags read a file as an older version did, for designs saved then: they build their meshes from it again. */
+export type SvgReadOptions = { legacyNestedSvg?: boolean; legacyRotatedArcs?: boolean; legacyMarkup?: boolean };
 
 /** Whether the SVG contains a nested `<svg>` element outside XML comments. */
 export function svgHasNestedSvg(source: string) {
@@ -277,7 +267,7 @@ export function svgHasNestedSvg(source: string) {
   return openingSvgTagAt(source.slice(first.index + first.tag.length)) !== null;
 }
 
-function svgViewportGroup(element: Element, boxSource: Element, document: Document, ns: string | null, withOwnOffset: boolean) {
+function svgViewportGroup(element: Element, boxSource: Element, document: Document, ns: string | null, withOwnOffset: boolean, legacyMarkup: boolean) {
   const placed = document.createElementNS(ns, "g");
   for (const attribute of Array.from(element.attributes)) {
     if (!["viewBox", "preserveAspectRatio", "x", "y", "width", "height", "refX", "refY"].includes(attribute.name)) {
@@ -286,10 +276,14 @@ function svgViewportGroup(element: Element, boxSource: Element, document: Docume
   }
   const ownX = withOwnOffset ? (svgLength(element.getAttribute("x")) ?? 0) : 0;
   const ownY = withOwnOffset ? (svgLength(element.getAttribute("y")) ?? 0) : 0;
+  const own = placed.getAttribute("transform")?.trim();
+  // A nested <svg>'s own transform moves its whole box: it lies outside the offset and the viewBox, not in the viewBox's units.
+  const ownOutside = element.localName === "svg" && !legacyMarkup;
   const fitted = [
+    ownOutside ? own : "",
     ownX || ownY ? `translate(${ownX} ${ownY})` : "",
     symbolViewBoxTransform(element, boxSource),
-    placed.getAttribute("transform")?.trim(),
+    ownOutside ? "" : own,
   ].filter(Boolean).join(" ");
   if (fitted) placed.setAttribute("transform", fitted);
   while (element.firstChild) placed.appendChild(element.firstChild);
@@ -302,6 +296,7 @@ export function expandSvgUseElements(source: string, options: SvgReadOptions = {
 
 function expandSvgUseElementsInternal(source: string, options: SvgReadOptions = {}): { source: string; unwrappedNestedSvg: boolean } {
   const legacyNestedSvg = Boolean(options.legacyNestedSvg);
+  const legacyMarkup = Boolean(options.legacyMarkup);
   const hasNestedSvg = !legacyNestedSvg && svgHasNestedSvg(source);
   if ((!/(?:<(?:use|symbol)\b)/i.test(source) && !hasNestedSvg) || typeof DOMParser === "undefined" || typeof XMLSerializer === "undefined") {
     return { source, unwrappedNestedSvg: false };
@@ -356,7 +351,7 @@ function expandSvgUseElementsInternal(source: string, options: SvgReadOptions = 
       if (copy.localName === "symbol" || (!legacyNestedSvg && copy.localName === "svg")) {
         // A symbol or nested svg referenced by <use> is drawn as a group with its viewBox fitted into the use's box.
         if (copy.localName === "svg") unwrappedNestedSvg = true;
-        placed = svgViewportGroup(copy, use, document, root.namespaceURI, false);
+        placed = svgViewportGroup(copy, use, document, root.namespaceURI, false, legacyMarkup);
       }
       group.appendChild(placed);
       parent.replaceChild(group, use);
@@ -379,7 +374,7 @@ function expandSvgUseElementsInternal(source: string, options: SvgReadOptions = 
       .reverse();
     for (const nested of nestedSvgs) {
       if (!nested.parentNode) continue;
-      const group = svgViewportGroup(nested, nested, document, root.namespaceURI, true);
+      const group = svgViewportGroup(nested, nested, document, root.namespaceURI, true, legacyMarkup);
       nested.parentNode.replaceChild(group, nested);
       changed = true;
       unwrappedNestedSvg = true;
@@ -1712,7 +1707,9 @@ export function parseSvgForImport(raw: string, options: SvgReadOptions = {}) {
 function parseSvgForImportInternal(raw: string, options: SvgReadOptions = {}) {
   const source = resolveSvgTextEntities(raw);
   validateSvgSourcePreflight(source);
-  const expanded = expandSvgUseElementsInternal(normalizeSvgUseReferences(withSvgNamespace(normalizeSvgDocumentType(source))), options);
+  const plain = normalizeSvgUseReferences(withSvgNamespace(normalizeSvgDocumentType(source)));
+  const readable = options.legacyMarkup ? { source: plain, changed: false } : withReadableSvgMarkup(plain);
+  const expanded = expandSvgUseElementsInternal(readable.source, options);
   const resolved = resolveSvgStylesAndRectsInternal(expanded.source, options);
   let parsed: ReturnType<typeof svgLoader.parse>;
   try {
@@ -1725,7 +1722,7 @@ function parseSvgForImportInternal(raw: string, options: SvgReadOptions = {}) {
   if (root.localName !== "svg" || root.querySelector("parsererror")) {
     throw new Error("SVG is not valid XML");
   }
-  return { parsed, usedModernReading: expanded.unwrappedNestedSvg || resolved.convertedRotatedArc };
+  return { parsed, usedModernReading: readable.changed || expanded.unwrappedNestedSvg || resolved.convertedRotatedArc };
 }
 
 /**

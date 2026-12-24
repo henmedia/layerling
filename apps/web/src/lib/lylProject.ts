@@ -3785,6 +3785,7 @@ async function defaultSourceImporter(asset: ProjectAsset, options: { stl?: StlRe
     return importedShapeFromSvg(asset.name, decodeSvgBytes(asset.bytes), {
       legacyNestedSvg: true,
       legacyRotatedArcs: true,
+      legacyMarkup: true,
       ...options.svg,
     }).importedMesh as NonNullable<WorkplaneShape["importedMesh"]>;
   }
