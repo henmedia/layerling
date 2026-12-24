@@ -1,3 +1,4 @@
+import manifoldModule from "manifold-3d";
 import { describe, expect, it } from "vitest";
 import {
   applySurfaceTexture,
@@ -19,15 +20,19 @@ const HOLE = 4, THICK = 32, WIDE = 24;
 
 /**
  * An upright block (inside frame, y up), THICK along x, with a round hole through it along x: `mouth` makes it wider at the
- * front, over 2 mm (a countersink), `floor` ends it that far behind the front.
+ * front, over 2 mm (a countersink), `floor` ends it that far behind the front, `slant` shifts it up by that much on its way
+ * from the front to the back, straight at the middle.
  */
-function slabWithHole({ mouth = HOLE, floor = 0, n = 48 } = {}): number[] {
+function slabWithHole({ mouth = HOLE, floor = 0, slant = 0, n = 48 } = {}): number[] {
   const out: number[] = [];
   const put = (x: number, a: number, r: number): Vec3 => [x, WIDE / 2 + r * Math.cos(a), r * Math.sin(a)];
   const quad = (a: Vec3, b: Vec3, c: Vec3, d: Vec3) => out.push(...a, ...b, ...c, ...a, ...c, ...d);
   const angle = (k: number) => (2 * Math.PI * k) / n;
   const rim = (x: number, k: number) => put(x, angle(k), WIDE / 2 / Math.max(Math.abs(Math.cos(angle(k))), Math.abs(Math.sin(angle(k)))));
-  const ring = (x: number, r: number, k: number) => put(x, angle(k), r);
+  const ring = (x: number, r: number, k: number): Vec3 => {
+    const [at, y, z] = put(x, angle(k), r);
+    return [at, y + slant * (0.5 - x / THICK), z];
+  };
   const deep = floor ? THICK - floor : 0;
   for (let k = 0; k < n; k += 1) {
     quad(ring(THICK, mouth, k), rim(THICK, k), rim(THICK, k + 1), ring(THICK, mouth, k + 1));
@@ -47,11 +52,11 @@ function expectClosed(result: SurfaceTextureResult) {
 }
 
 /** How far the points well inside the block leave the hole's own side, mm at most (its sides are 48 flats). */
-function offTheHole(result: SurfaceTextureResult) {
+function offTheHole(result: SurfaceTextureResult, slant = 0) {
   let most = 0;
   for (const i of new Set(result.indices)) {
     const [x, y, z] = [0, 1, 2].map((k) => result.vertices[i * 3 + k]);
-    const r = Math.hypot(y - WIDE / 2, z);
+    const r = Math.hypot(y - slant * (0.5 - x / THICK) - WIDE / 2, z);
     if (x > 1 && x < THICK - 1 && r < HOLE + 1.5) most = Math.max(most, r - HOLE, HOLE * Math.cos(Math.PI / 48) - r);
   }
   return most;
@@ -68,6 +73,17 @@ describe("a raised pattern leaves the inside faces of a hole smooth", () => {
       expect(offTheHole(result), `${pattern} ${direction}`).toBeLessThan(1e-3);
       expect(spread(result), `${pattern} ${direction}`).toBeGreaterThan(0.15);
       expect(offTheHole(session.apply({ ...settings, asIn1213: true }, COARSE)), `${pattern} ${direction} as it was`).toBeGreaterThan(0.1);
+    }
+  }, 120_000);
+
+  it("in a slanted hole as well, all the way through", () => {
+    const slant = 8;
+    const session = createSurfaceTextureSession(slabWithHole({ slant }));
+    for (const [pattern, direction] of [["knurl", "outward"], ["cells", "both"], ["bricks", "outward"]] as const) {
+      const result = session.apply({ pattern, direction, projection: "auto" }, COARSE);
+      expectClosed(result);
+      expect(offTheHole(result, slant), `${pattern} ${direction}`).toBeLessThan(1e-3);
+      expect(spread(result), `${pattern} ${direction}`).toBeGreaterThan(0.15);
     }
   }, 120_000);
 
@@ -209,6 +225,88 @@ describe("the inside faces of a hole", () => {
     const blind = found(slabWithHole({ floor: 6 }))!;
     expect(blind.length).toBe(4 * 48);
     expect(blind.every(([x]) => x > THICK - 6 + 0.5)).toBe(true);
+  });
+
+  it("are the whole of it however far it is slanted, with a countersink or a floor", () => {
+    for (const slant of [1, 4, 8, 12, -12]) for (const shape of [{}, { mouth: 5 }, { floor: 26 }]) {
+      const sides = found(slabWithHole({ slant, ...shape }));
+      expect(sides?.length, `${slant} ${JSON.stringify(shape)}`).toBe(4 * 48);
+    }
+  });
+
+  it("are the slanted bore too where the mouth has a splinter leaning another way", () => {
+    for (const shape of [{ slant: 8 }, { slant: 12, floor: 26 }]) {
+      const body = slabWithHole(shape), on = (k: number) => body.slice(k, k + 3);
+      // The first side with two corners at the mouth: a point 5 thousandths of a millimetre behind its edge, a hair off its plane.
+      const at = [...Array(body.length / 9).keys()].map((t) => t * 9).find((t) => {
+        const front = [0, 3, 6].filter((k) => body[t + k] === THICK);
+        return front.length === 2 && front.every((k) => Math.hypot(body[t + k + 1] - WIDE / 2 + shape.slant / 2, body[t + k + 2]) < HOLE + 0.1);
+      })!;
+      const first = [0, 3, 6].find((k) => body[at + k] === THICK && body[at + ((k + 3) % 9)] === THICK)!;
+      const [p, q, r] = [0, 3, 6].map((k) => on(at + ((first + k) % 9)));
+      const middle = p.map((x, k) => (x + q[k]) / 2), off = Math.hypot(...r.map((x, k) => x - middle[k]));
+      const near = middle.map((x, k) => x + (0.005 * (r[k] - x)) / off + (k ? (3e-4 * ((k === 1 ? WIDE / 2 - shape.slant / 2 : 0) - x)) / HOLE : 0));
+      body.splice(at, 9, ...p, ...q, ...near, ...q, ...r, ...near, ...r, ...p, ...near);
+      expect(found(body)?.length, JSON.stringify(shape)).toBeGreaterThanOrEqual(4 * 48 + 1);
+    }
+  });
+
+  it("are a slanted bore out across an edge as well, but no face outside: a cup's wall, a groove it meets", async () => {
+    const kernel = await manifoldModule();
+    kernel.setup();
+    const cylinder = (height: number, low: number, high = low) => kernel.Manifold.cylinder(height, low, high, 48, true);
+    const block = kernel.Manifold.cube([60, 60, 30], true);
+    // Of the faces whose corners all lie where `at` says so: how many there are and how many are in a hole.
+    const where = (body: typeof block, at: (p: Vec3) => boolean) => {
+      const { numProp, triVerts, vertProperties } = body.getMesh();
+      const base = prepareSurfaceBase(Float64Array.from(Array.from(triVerts, (i) => [0, 1, 2].map((k) => vertProperties[i * numProp + k])).flat()));
+      const inside = holeInsideFaces(base, 30);
+      let all = 0, smooth = 0;
+      for (let f = 0; f * 3 < base.indices.length; f += 1) {
+        if (![0, 1, 2].every((c) => at([0, 1, 2].map((k) => base.vertices[base.indices[f * 3 + c] * 3 + k]) as Vec3))) continue;
+        all += 1;
+        if (inside?.[f]) smooth += 1;
+      }
+      return { all, smooth };
+    };
+    // `away` mm from an axis along `way` through `on`.
+    const round = (body: typeof block, on: Vec3, way: Vec3, away: number) => where(body, (p) => {
+      const d = on.map((o, k) => p[k] - o);
+      return Math.abs(Math.hypot(d[1] * way[2] - d[2] * way[1], d[2] * way[0] - d[0] * way[2], d[0] * way[1] - d[1] * way[0]) - away) < 1e-3;
+    });
+    // Slanted by 40 degrees: out where the back meets the side.
+    const turn = (40 * Math.PI) / 180;
+    const along: Vec3 = [Math.sin(turn), 0, Math.cos(turn)];
+    const across = round(block.subtract(cylinder(160, 4).rotate([0, 40, 0]).translate([-15, 0, 0])), [-15, 0, 0], along, 4);
+    expect(across.all).toBeGreaterThan(90);
+    expect(across.smooth).toBe(across.all);
+
+    // From a stud standing in a cup out across the cup's lower edge: the cup's edge parts the stud from the wall outside.
+    const cup = cylinder(30, 25).subtract(cylinder(10, 20).translate([0, 0, 10])).add(cylinder(10.5, 10).translate([0, 0, 9.75]));
+    const drilled = cup.subtract(cylinder(120, 3).rotate([0, 40, 0]).translate([-12.5, 0, 0]));
+    const bore = round(drilled, [-12.5, 0, 0], along, 3);
+    expect(bore.all).toBeGreaterThan(90);
+    expect(bore.smooth).toBe(bore.all);
+    const outer = round(drilled, [0, 0, 0], [0, 0, 1], 25);
+    expect(outer.all).toBeGreaterThan(90);
+    expect(outer.smooth).toBe(0);
+
+    // Down a slanted strut under a flange, a little wider than the strut one way: it breaks out through the strut's walls.
+    const strut = kernel.Manifold.cube([10.6, 9.5, 120], true).rotate([0, 40, 0]).trimByPlane([0, 0, 1], -15).trimByPlane([0, 0, -1], -9.5);
+    const flange = kernel.Manifold.cube([60, 40, 6], true).translate([0, 0, 12]).add(strut).subtract(cylinder(160, 5).rotate([0, 40, 0]));
+    for (const wall of [(p: Vec3) => Math.abs(Math.abs(p[1]) - 4.75) < 1e-3, (p: Vec3) => Math.abs(Math.abs(p[0] * along[2] - p[2] * along[0]) - 5.3) < 1e-3]) {
+      const outside = where(flange, wall);
+      expect(outside.all).toBeGreaterThan(3);
+      expect(outside.smooth).toBe(0);
+    }
+
+    // A groove in the top, open by less than half its width: the bore from below ends in it across its edge.
+    for (const height of [12, 15]) {
+      const grooved = block.subtract(cylinder(80, 8).rotate([90, 0, 0]).translate([0, 0, height])).subtract(cylinder(120, 4).rotate([0, 40, 0]));
+      const groove = round(grooved, [0, 0, height], [0, 1, 0], 8);
+      expect(groove.all).toBeGreaterThan(40);
+      expect(groove.smooth).toBe(0);
+    }
   });
 
   it("are not a flat top on a slope, a boss on a wall or a notch open at one side", () => {

@@ -348,13 +348,13 @@ Einfacher geht es mit {{ui:prop.tClipSeatHole}} in den Eigenschaften des Sitzes:
 
 Der {{ui:shape.skadisSnapPeg}} ist ein einzelner Stift zum Aufhängen, der in einen Schlitz einrastet. So bleibt er in der Lochwand, wenn du etwas von ihm abnimmst. Drucke ihn liegend, so wie er eingefügt wird; er braucht keine Stützen. Drücke ihn mit der Nase nach unten in den Schlitz, bis es klickt: Die dünne Feder oben drückt den Stift nach unten, und die Nase rutscht hinter die Lochwand. Zum Abnehmen hebst du ihn kräftig gegen die Feder an und ziehst ihn heraus. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} und {{ui:prop.skadisTip}} bestimmen den Arm. Miss deine Lochwand für {{ui:prop.skadisBoard}} und mache {{ui:prop.skadisClearance}} kleiner, wenn der Stift wackelt, größer, wenn er schwer hineingeht.
 
-![Die Form Nordic Hook mit dem Teil Snap Peg und ihre Einstellungen: Armlänge, Armdicke und Spitzenhöhe.](shot:skadis-snap-peg)
+![Die Form Nordic Hook mit dem Teil Einrast-Stift und ihre Einstellungen: Armlänge, Armdicke und Höhe der Spitze.](shot:skadis-snap-peg)
 
 ### French Cleat
 
 Der {{ui:shape.frenchCleat}} unter {{ui:library.section.wallSystem}} hängt Dinge so an die Wand, dass du sie wieder abheben kannst: zwei Leisten mit je einer schrägen Kante. Eine wird mit der Schräge nach oben und zur Wand geneigt angeschraubt, die andere sitzt mit der Schräge nach unten auf der Rückseite dessen, was dort hängt. Das Gewicht zieht die Schrägen zusammen und den Gegenstand an die Wand.
 
-![Eine Französische Leiste (French cleat): zwei Schienen, deren Schrägen ineinander haken, und die Karte mit Schienen, Länge, Schienenhöhe, Dicke, Winkel und Spiel.](shot:french-cleat)
+![Ein French Cleat: zwei Leisten, deren Schrägen ineinanderhaken, und die Karte mit Leisten, Länge, Leistenhöhe, Dicke, Winkel und Spiel.](shot:french-cleat)
 
 {{ui:frenchCleat.part}} baut beide Leisten nebeneinander oder nur eine: {{ui:frenchCleat.part.wall}} oder {{ui:frenchCleat.part.hanger}}. Beide liegen auf ihrer großen Fläche und lassen sich so ohne Stützen drucken. Bei der Wandleiste zeigt die große Fläche mit den Schraubenköpfen in den Raum, bei der anderen zur Wand. Um diese mit einem Körper zu verbinden, drehe sie um, setze die kleine Fläche auf dessen Rückseite und gruppiere beide; stelle {{ui:frenchCleat.screws}} dafür auf 0.
 

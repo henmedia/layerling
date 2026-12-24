@@ -1615,7 +1615,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "shell.errorTooThick": "이 바디에는 벽을 이만큼 두껍게 만들 수 없습니다. 더 얇은 벽을 선택하세요.",
   "shell.errorRoundedEdges": "이 상자는 위아래 모서리가 둥글게 처리되어 있으므로 벽 두께가 그 둥글기보다 확실히 얇아야 합니다. 더 얇은 벽을 선택하거나, 속 비우기 전에 위아래 모서리의 둥글기를 0으로 설정하세요. 그래도 실패하면 바닥글의 “버그 신고”를 통해 신고용 설계 파일을 저장할 수 있습니다.",
   "shell.errorCannotHollow": "아주 얇은 벽으로도 이 바디는 속 비우기를 할 수 없습니다. 가져온 도형의 바닥 모서리까지 닿는 문 모양 컷아웃처럼 바깥쪽 모서리에 닿는 절삭부가 있으면 CAD 커널에서 윤곽선을 깔끔하게 처리하지 못할 수 있습니다.",
-  "shell.errorHalvesHollow": "이 달걀의 반쪽은 이미 속이 비어 있습니다. 벽을 더 두껍거나 얇게 하려면 이 도구를 닫고 달걀 설정에서 '{field}'를 조절하세요.",
+  "shell.errorHalvesHollow": "이 달걀의 반쪽은 이미 속이 비어 있습니다. 벽을 더 두껍거나 얇게 하려면 이 도구를 닫고 달걀 설정에서 “{field}”를 조절하세요.",
   "shell.errorHollowGrid": "CAD 커널로는 이 바디의 속을 비울 수 없습니다. 메시로는 안쪽으로 자라는 단순한 벽과 둥근 안쪽 모서리만 만들 수 있습니다. 먼저 끄세요: {settings}",
   "shell.errorNoFlatTop": "열어 둘 평평한 윗면이 없는 바디입니다. 구나 자유 곡면 형태는 이 방식으로 속 비우기를 할 수 없습니다.",
   "shell.errorNoFlatBottom": "열어 둘 평평한 아랫면이 없는 바디입니다.",

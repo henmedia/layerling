@@ -216,7 +216,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Whole-project check
 
-- **Whole-project check, everything new since 1.212.0 looked at once more:** **Scale by percent** keeps a tilted round body where it stands: a cylinder, cone or ball standing tilted on the plate floated above it when made larger and sank into it when made smaller, by 2.7 mm for a 20 x 40 mm post at 45 degrees halved. This was already so in version 1.212.0.
+- **Whole-project check of what is new since 1.212.0:** **Scale by percent** keeps a tilted round body where it stands: a cylinder, cone or ball standing tilted on the plate floated above it when made larger and sank into it when made smaller, by 2.7 mm for a 20 x 40 mm post at 45 degrees halved. This was already so in version 1.212.0.
 **Make exact** and the STEP export take an imported pyramid, tetrahedron or other small body of flat triangles; it was refused as "mostly free-form", in 1.212.0 too.
 A sloped or ridged building brick lying on its side stays on the plate when a handle makes it one row deep, or deeper again; it sank 0.9 mm in or rose above it.
 Several eggs selected together share their width and height in the properties, `+5` and `-5` work there, and a height above 400 mm can be typed.

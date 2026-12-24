@@ -9845,6 +9845,8 @@ export function LayerlingEditor({
   const revolvedShapeWithSettings = useCallback(async (id: string, settings: SketchRevolveSettings, stillWanted: () => boolean = () => true, given?: WorkplaneShape) => {
     const source = given ?? shapesRef.current.find((shape) => shape.id === id);
     if (!source?.sketchProfile || source.sketchOperation !== "revolve") return null;
+    // Its sketch did not change: a bar across a U that was a hole of the body so far does not fill up by itself.
+    await assertSketchReadAsBuilt(source);
     const generated = await shapeFromRevolvedSketchProfile(source.sketchProfile, settings, source);
     if (!stillWanted()) return null;
     const current = given ?? shapesRef.current.find((shape) => shape.id === id);

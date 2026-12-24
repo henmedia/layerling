@@ -121,7 +121,7 @@ El engranaje, la unión Hirth y la polea encajan en un eje de motor con plano: b
 
 {{ui:shape.bearing}} en {{ui:library.section.mechanics}} crea un rodamiento de fricción de impresión en una sola pieza formado por dos anillos concéntricos separados que se apoyan planos sobre la cama sin soportes. Empieza con la medida estándar 608 (8 mm {{ui:prop.bearingBore}}, 22 mm {{ui:prop.bearingOuterDiameter}}, 7 mm {{ui:prop.bearingWidth}}), incluye {{ui:prop.bearingPreset}} y permite cambiar todas las medidas. Un reborde en V de 45° en el anillo interior encaja en una ranura del exterior ({{ui:prop.bearingRidgeDepth}}) con holgura radial ({{ui:prop.bearingClearance}}, tomada del juego de la impresora o 0,4 mm). Ambos anillos permanecen como cuerpos separados en el sólido CAD exacto, en la exportación STEP y en la comprobación de holguras ({{ui:clearance.splitParts}}).
 
-![Un rodamiento de dos anillos separados que se imprimen en una pieza, con el tamaño predefinido, el agujero, el diámetro exterior y el ancho en los ajustes.](shot:bearing)
+![Un rodamiento de dos anillos separados que se imprimen en una pieza, con el tamaño estándar, el diámetro interior, el diámetro exterior y el ancho en los ajustes.](shot:bearing)
 
 ## Muelles
 
@@ -348,13 +348,13 @@ Es más fácil con {{ui:prop.tClipSeatHole}} en las propiedades del asiento: aju
 
 El {{ui:shape.skadisSnapPeg}} es un gancho suelto para colgar cosas que encaja con un clic en una ranura, así que se queda en el tablero cuando descuelgas algo. Imprímelo tumbado, tal como se inserta; no necesita soportes. Empújalo en la ranura con el saliente hacia abajo hasta que haga clic: el resorte fino de arriba empuja el gancho hacia abajo y el saliente baja detrás del tablero. Para quitarlo, levántalo con fuerza contra el resorte y tira de él. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} y {{ui:prop.skadisTip}} definen el brazo. Mide tu tablero para {{ui:prop.skadisBoard}}, y reduce {{ui:prop.skadisClearance}} si el gancho baila o auméntalo si cuesta meterlo.
 
-![La forma Nordic Hook con la pieza en Snap peg y sus ajustes: longitud del brazo, grosor del brazo y altura de la punta.](shot:skadis-snap-peg)
+![La forma Nordic Hook con la pieza en Gancho a presión y sus ajustes: longitud del brazo, grosor del brazo y altura de la punta.](shot:skadis-snap-peg)
 
 ### French cleat
 
 El {{ui:shape.frenchCleat}}, en {{ui:library.section.wallSystem}}, cuelga cosas en la pared de modo que se puedan volver a descolgar: dos listones con un borde biselado cada uno. Uno se atornilla a la pared con el bisel hacia arriba e inclinado hacia la pared; el otro va en la parte trasera de lo que cuelga allí, con el bisel hacia abajo. El peso aprieta los biseles entre sí y el objeto contra la pared.
 
-![Un cleat francés (French cleat): dos rieles cuyas pendientes encajan una en otra, y la tarjeta con rieles, longitud, altura del riel, grosor, ángulo y holgura.](shot:french-cleat)
+![Un French cleat: dos listones cuyos biseles encajan uno en otro, y la tarjeta con listones, largo, altura del listón, grosor, ángulo y holgura.](shot:french-cleat)
 
 {{ui:frenchCleat.part}} crea los dos listones uno al lado del otro, o uno solo: {{ui:frenchCleat.part.wall}} o {{ui:frenchCleat.part.hanger}}. Ambos descansan sobre su cara grande, así que se imprimen sin soportes. En el listón de pared, la cara grande con las cabezas de los tornillos mira hacia la habitación; en el otro, mira hacia la pared. Para unir este último a un cuerpo, dale la vuelta, pon su cara pequeña contra la parte trasera del cuerpo y agrupa los dos; para eso, pon {{ui:frenchCleat.screws}} a 0.
 
@@ -406,7 +406,7 @@ En {{ui:foldingHandle.mount}}, {{ui:foldingHandle.mount.external}} pone los sopo
 
 La {{ui:shape.energyChain}} de {{ui:library.section.systems}} es una cadena portacables impresa de una pieza, tumbada de lado en espiral; sus eslabones giran sobre sus pasadores desde la primera capa. Un pico en la placa interior inferior de cada eslabón se apoya en el fondo del siguiente: mantiene la cadena recta, un poco más allá de recta para que nunca ceda hacia el otro lado, y solo la deja doblarse en un sentido, hasta su radio mínimo (R18 en 10 × 15, R27 en 15 × 20). La 15 × 20 es la 10 × 15 a escala: todo lo que se ve de lado 1,5 veces, todo lo que va a lo ancho 20/15 veces.
 
-![Una cadena portacables en espiral con sus dos piezas finales, y su tarjeta con tamaño, longitud y holgura de los pasadores.](shot:energy-chain)
+![Una cadena portacables en espiral con sus dos terminales, y su tarjeta con tamaño, longitud y holgura del pasador.](shot:energy-chain)
 
 En su tarjeta eliges {{ui:energyChain.size}} y {{ui:energyChain.length}}: el deslizador añade o quita un eslabón cada vez, y el campo admite una longitud en la unidad elegida, hecha de eslabones enteros. Debajo, la tarjeta dice cuántos eslabones son y cuánto mide la cadena, con {{ui:energyChain.ends}} del borde exterior de un terminal al del otro, sin ellos de extremo a extremo; como mucho 1500 mm. {{ui:energyChain.pinPlay}} es la holgura de cada pasador en su agujero: el agujero se queda, el pasador adelgaza o engorda y el tope recto lo sigue, así la cadena queda recta con cualquier holgura. {{ui:energyChain.windows}} corta ventanas en las paredes laterales del canal para una cadena más ligera. Con {{ui:energyChain.ends}} cada extremo de la espiral lleva un terminal, un soporte en U con cuatro agujeros avellanados (M3, M4 en 15 × 20), y sus dos puertas correderas quedan al lado de la cadena. Si ahí no caben, van a esquinas libres de la placa; la tarjeta avisa cuando la cadena entera no cabe en la placa.
 
