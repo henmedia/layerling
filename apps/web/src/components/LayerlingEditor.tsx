@@ -156,7 +156,7 @@ import { cornerSpotsApart, faceSpotsInCorners, faceWithSpotFromCorner, makeThrea
 import type { MagnetPartnerState } from "./workplane/MagnetPocketPanel";
 import { MAGNET_POCKET_DEFAULTS, MAGNET_POCKET_SHAPES, magnetPocketMeasures, magnetSizeLabel, magnetSizeName, normalizeMagnetPocketSpec, type MagnetPocketSpec } from "@/lib/magnetPocket";
 import { boxNearPoint, findMagnetPartnerSpot, groupMagnetPartner, magnetInsertSpec, makeMagnetPocketHoles } from "@/lib/magnetPocketGeometry";
-import { PAINT_VIEW_SIDES, clearPaintedMeshCache, paintBrushStroke, paintedBodyMesh, paintLassoStroke, paintSideLasso, paintStrokeAt, paintSurfaceNormalAt, rebasePaintStrokes, type PaintBrushSample, type PaintLassoView } from "@/lib/paintMesh";
+import { PAINT_VIEW_SIDES, clearPaintedMeshCache, paintBrushStroke, paintedBodyMesh, paintLassoStroke, paintSideLasso, paintStrokeAt, paintSurfaceNormalAt, rebasePaintStrokes, withRebasedPaint, type PaintBrushSample, type PaintLassoView } from "@/lib/paintMesh";
 import { canPaintShape, DEFAULT_PAINT_TOOL, designPaintColors, normalizePaintStroke, normalizePaintTool, paintColors, paintStartColor, paintStrokeCuts, PAINT_MAX_STROKES, type PaintStroke, type PaintToolSettings } from "@/lib/paint";
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { DEFAULT_FACE_TOOL, facesThickness, faceToolSettingsOn, normalizeFaceTool, sameFace, toggledFacePick, type FaceToolPick, type FaceToolSettings } from "@/lib/faceTool";
@@ -1253,7 +1253,7 @@ function cadModifiedShape(
 ) {
   const baked = shapeFromCadMesh(source, positions, normals, indices, brep, deflection);
   if (!baked) return baked;
-  const repainted = source.paint?.length && canPaintShape(baked) ? { ...baked, paint: rebasePaintStrokes(source.paint, source, baked) } : baked;
+  const repainted = source.paint?.length && canPaintShape(baked) ? withRebasedPaint(source, baked) : baked;
   return carryShapePivot(source, repainted);
 }
 
@@ -1324,7 +1324,7 @@ function bakedEdgeTreatmentPreview(shape: WorkplaneShape, base: WorkplaneShape) 
 /** A hollowed mesh as the body it was made of: it keeps how that looks, its paint and the point it turns about, as the kernel's way does. */
 function hollowMeshLaidIn(shape: WorkplaneShape, meshed: WorkplaneShape) {
   const plain = carryPreservedShapeMetadata(shape, canonicalizeShape(carryShapePivot(shape, meshed)));
-  return bakedEdgeTreatmentPreview(shape.paint?.length && canPaintShape(plain) ? { ...plain, paint: rebasePaintStrokes(shape.paint, shape, plain) } : plain, shape);
+  return bakedEdgeTreatmentPreview(shape.paint?.length && canPaintShape(plain) ? withRebasedPaint(shape, plain) : plain, shape);
 }
 
 type ShapeTransformSnapshot = {
@@ -1599,7 +1599,7 @@ function restoreOwnLastEdgeTreatment(shape: WorkplaneShape, entry: NonNullable<W
  */
 function withPaintCarried(source: WorkplaneShape, target: WorkplaneShape): WorkplaneShape {
   if (!source.paint?.length && !target.paint?.length) return target;
-  return { ...target, paint: source.paint?.length && canPaintShape(target) ? rebasePaintStrokes(source.paint, source, target) : undefined };
+  return source.paint?.length && canPaintShape(target) ? withRebasedPaint(source, target) : { ...target, paint: undefined };
 }
 
 async function restoreEdgeTreatmentInShape(shape: WorkplaneShape, path: number[], entryId: string, triangleLimit: number): Promise<{ shape: WorkplaneShape; label: string } | null> {
@@ -12669,7 +12669,7 @@ export function LayerlingEditor({
       if (!meshed) return null;
       const offset = carryPreservedShapeMetadata(source, canonicalizeShape(carryShapePivot(source, meshed)));
       // Its paint as well, laid on the grown surface as the kernel's way lays it.
-      return source.paint?.length && canPaintShape(offset) ? { ...offset, paint: rebasePaintStrokes(source.paint, source, offset) } : offset;
+      return source.paint?.length && canPaintShape(offset) ? withRebasedPaint(source, offset) : offset;
     };
     // A surface texture is a relief of triangles with no exact body behind it: the kernel spent 3 to 8 s on one of a few
     // hundred triangles before it gave up, so it goes the mesh way at once.
@@ -15045,7 +15045,7 @@ export function LayerlingEditor({
       const under = await rehollowedShapeRef.current?.(restoreShapeBeforeEdgeTreatment(shapeInHollowingPose(stale, newest.appliedFrame), newest), watched, replace);
       if (!under) return null;
       const placed = canonicalizeShape(rebuiltInPoseOf(await relaidAfterShell(under, newest, replace !== undefined), stale, newest.appliedFrame));
-      return { ...placed, paint: stale.paint?.length && canPaintShape(placed) ? rebasePaintStrokes(stale.paint, stale, placed) : undefined };
+      return stale.paint?.length && canPaintShape(placed) ? withRebasedPaint(stale, placed) : { ...placed, paint: undefined };
     }
     const { amount, openings, shellEdges } = replace ? { amount: replace.amount, openings: replace.openings, shellEdges: replace.edges } : entry.feature;
     // Measured from where the last fillet after the hollowing left the body, if there is one (forum, 621472).
@@ -15067,7 +15067,7 @@ export function LayerlingEditor({
     const placed = canonicalizeShape(rebuiltInPoseOf(rebuilt, stale, reference.appliedFrame));
     // The paint the body has now, where it lies on it: the picture before the hollowing has only the paint of that time,
     // so a painted box that was resized lost every stroke when its walls were built again (Antigravity round 39).
-    return { ...placed, paint: stale.paint?.length && canPaintShape(placed) ? rebasePaintStrokes(stale.paint, stale, placed) : undefined };
+    return stale.paint?.length && canPaintShape(placed) ? withRebasedPaint(stale, placed) : { ...placed, paint: undefined };
   }, [relaidAfterShell, shellShape]);
 
   rehollowedShapeRef.current = rehollowedShape;
@@ -19746,9 +19746,9 @@ export function LayerlingEditor({
     // The group stays in its folder of the object list, and parts that joined it come out of it into that folder.
     const filed = withListFolder(group, original.listFolder);
     // The group's own paint (paint.ts) goes over to the group built again, where it lay in the world.
-    if (original.paint?.length && canPaintShape(filed)) filed.paint = rebasePaintStrokes(original.paint, original, filed);
+    const painted = original.paint?.length && canPaintShape(filed) ? withRebasedPaint(original, filed) : filed;
     const mergeWarning = "mergeWarning" in result && typeof result.mergeWarning === "string" ? result.mergeWarning : "";
-    return { group: filed, mergeWarning };
+    return { group: painted, mergeWarning };
   }, []);
   rebuildStretchedGroupRef.current = async (group, parts) => {
     const rebuilt = await rebuildGroupFromParts(group, parts);
