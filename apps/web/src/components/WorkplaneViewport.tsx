@@ -486,6 +486,9 @@ type WorkplaneViewportProps = {
   pivotPickMode?: boolean;
   /** The pivot clicked or dragged to; a click also gives the face it hit, so a group's face can be read from its parts joined. */
   onPivotPick?: (point: PivotPoint | null, face?: LayFlatPick | null) => void;
+  /** The numbers of the pivot several bodies turn about, typed in their panel, and its button that removes it. */
+  onSelectionPivotChange?: (change: Partial<PivotPoint>) => void;
+  onSelectionPivotRemove?: () => void;
   /** A reference image being calibrated (#680): a click on it gives a point, through anything in front of it. */
   imageCalibrationId?: string | null;
   onImageCalibrationPoint?: (point: { x: number; y: number; z: number }) => void;
@@ -2675,6 +2678,8 @@ export function WorkplaneViewport({
   rotationPivot = null,
   pivotPickMode = false,
   onPivotPick,
+  onSelectionPivotChange,
+  onSelectionPivotRemove,
   imageCalibrationId = null,
   onImageCalibrationPoint,
   layFlatPickMode = false,
@@ -14052,6 +14057,9 @@ export function WorkplaneViewport({
           onSnapDockedChange={setSelectionSnapDocked}
           onWrapAroundCylinder={onWrapAroundCylinder}
           onWrapPreview={setCylinderWrapPreview}
+          pivot={rotationPivot}
+          onPivotChange={onSelectionPivotChange}
+          onPivotRemove={onSelectionPivotRemove}
         />
       ) : null}
 

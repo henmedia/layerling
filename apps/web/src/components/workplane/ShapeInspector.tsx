@@ -679,7 +679,7 @@ import { INSPECTOR_POSITION_KEY } from "@/components/workplane/viewCentre";
 import { useModalDialog } from "@/lib/useModalDialog";
 import { boundsForShapes, meshAabb } from "@/lib/editorMeshCore";
 import { undersideOffsetFromBox } from "@/lib/positionUnderside";
-import { MAX_BUILD_PLATES, plateOffsetOfShape, plateOffsetZOfShape } from "@/lib/buildPlates";
+import { MAX_BUILD_PLATES, plateMiddleOfShapes, plateOffsetOfShape, plateOffsetZOfShape } from "@/lib/buildPlates";
 import { isNonSolidShape, normalizeGroupResize, resizedShapeSize, shapeDepth, shapeHasTaper, shapeLocalOffset, shapeOverallFootprintDimensions, shapeSupportsTaper, shapeTaperDimensions, shapeWidth, shapeWithParametricSource } from "@/lib/workplaneShapes";
 import { shapeBeforeEdgeTreatments, tubeBeforeEdgeTreatments } from "@/lib/edgeTreatmentHistory";
 import { edgeHistoryLabel } from "@/lib/edgeHistoryLabel";
@@ -752,7 +752,7 @@ import { FinishRows } from "@/components/workplane/FinishRows";
 import { canToggleGroupColors, groupShowsPartColors } from "@/lib/groupColors";
 import { rememberGroupMulticolor } from "@/lib/groupColorsMemory";
 import { groupCanKeepParts, offersGroupResize } from "@/lib/groupScale";
-import { carryShapePivot, shapePivotFromWorld, shapePivotOrCentre, shapePivotWorld } from "@/lib/rotationPivot";
+import { carryShapePivot, shapePivotFromWorld, shapePivotOrCentre, shapePivotWorld, type PivotPoint } from "@/lib/rotationPivot";
 import { signedDegrees } from "@/lib/geometryRotation";
 import { isPlainMeasure, measureRuns, orientedMeasures, withOrientedMeasures, type MeasureField } from "@/lib/orientedMeasures";
 import { shapeIsTurned } from "@/lib/rotationPivot";
@@ -17329,6 +17329,43 @@ function SelectionSizesCard({
   );
 }
 
+/** The pivot several bodies turn about, as numbers: the rows one body has for its own (package 91). It belongs to the selection, not to a body. */
+function SelectionPivotCard({ shapes, pivot, workspace, disabled, onChange, onRemove, onInteractionActiveChange }: {
+  shapes: readonly WorkplaneShape[];
+  pivot: PivotPoint;
+  workspace: WorkplaneWorkspaceSettings;
+  disabled: boolean;
+  onChange: (change: Partial<PivotPoint>) => void;
+  onRemove?: () => void;
+  onInteractionActiveChange?: (active: boolean) => void;
+}) {
+  // Counted from the middle of the build plate the bodies stand on, as a pattern's centre is.
+  const middle = useMemo(() => plateMiddleOfShapes(workspace, shapes), [shapes, workspace]);
+  const reachX = workspace.width * 1.5;
+  const reachY = workspace.depth * 1.5;
+  const reachZ = positionReach(workspace, printerPresetById(workspace.printer)?.height);
+  const properties: ShapePropertyConfig[] = [
+    { id: "pivotX", label: t("prop.pivotX"), value: pivot.x - middle.x, min: -reachX, max: reachX, step: 0.5, onChange: (x) => onChange({ x: x + middle.x }) },
+    { id: "pivotY", label: t("prop.pivotY"), value: displayY(pivot.z - middle.z), min: -reachY, max: reachY, step: 0.5, onChange: (y) => onChange({ z: insideZ(y) + middle.z }) },
+    { id: "pivotZ", label: t("prop.pivotZ"), value: pivot.y, min: -Math.max(180, reachZ), max: reachZ, step: 0.5, onChange: (y) => onChange({ y }) },
+  ];
+  return (
+    <div className="property-card selection-pivot">
+      <div className="property-list cylinder-wrap-body">
+        <div className="property-subheading">
+          <span>{t("inspector.pivot")}</span>
+          {onRemove ? (
+            <button type="button" className="property-subheading-action" disabled={disabled} onClick={onRemove}>
+              {t("inspector.pivotRemove")}
+            </button>
+          ) : null}
+        </div>
+        <ShapePropertyRows properties={properties} workspace={workspace} disabled={disabled} onInteractionActiveChange={onInteractionActiveChange} />
+      </div>
+    </div>
+  );
+}
+
 export function SelectionInspector({
   shapes,
   onSetHole,
@@ -17351,8 +17388,15 @@ export function SelectionInspector({
   onSnapDockedChange,
   onWrapAroundCylinder,
   onWrapPreview,
+  pivot,
+  onPivotChange,
+  onPivotRemove,
 }: {
   shapes: readonly WorkplaneShape[];
+  /** The point the selection turns about, while one is set for it, and where its numbers go. */
+  pivot?: PivotPoint | null;
+  onPivotChange?: (change: Partial<PivotPoint>) => void;
+  onPivotRemove?: () => void;
   /** Wraps the selected bodies together around one cylinder (Discussion #2976). */
   onWrapAroundCylinder?: (diameter: number, inward: boolean, fullCircle: boolean, standing: boolean) => void;
   onWrapPreview?: (preview: CylinderWrapPreview | null) => void;
@@ -17566,6 +17610,11 @@ export function SelectionInspector({
       {onResizeParts ? (
         <SliderSnapContext.Provider value={snapGridStep(snap)}>
           <SelectionSizesCard shapes={shapes} workspace={workspace} disabled={anyLocked || shapes.some(holdsShapeLock)} onResizeParts={onResizeParts} onInteractionActiveChange={onInteractionActiveChange} />
+        </SliderSnapContext.Provider>
+      ) : null}
+      {pivot && onPivotChange ? (
+        <SliderSnapContext.Provider value={snapGridStep(snap)}>
+          <SelectionPivotCard shapes={shapes} pivot={pivot} workspace={workspace} disabled={anyLocked} onChange={onPivotChange} onRemove={onPivotRemove} onInteractionActiveChange={onInteractionActiveChange} />
         </SliderSnapContext.Provider>
       ) : null}
       {gearPair ? (

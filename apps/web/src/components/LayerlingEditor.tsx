@@ -6327,6 +6327,11 @@ export function LayerlingEditor({
     if (rotationPivot && rotationPivot.selectionKey !== selectionKey) setRotationPivot(null);
   }, [rotationPivot, selectionKey]);
 
+  /** Numbers for the pivot of several bodies. A field left late, once the selection has changed or the pivot is off, sets none. */
+  const moveSelectionPivot = useCallback((change: Partial<PivotPoint>) => {
+    setRotationPivot((current) => (current && current.selectionKey === selectionKey ? { ...current, point: { ...current.point, ...change } } : current));
+  }, [selectionKey]);
+
   const toggleRotationPivot = useCallback(() => {
     if (pivotPickMode) {
       setPivotPickMode(false);
@@ -32235,6 +32240,8 @@ export function LayerlingEditor({
           rotationPivot={activeRotationPivot}
           pivotPickMode={pivotPickMode}
           onPivotPick={(point, face) => void pickRotationPivot(point, face)}
+          onSelectionPivotChange={moveSelectionPivot}
+          onSelectionPivotRemove={toggleRotationPivot}
           imageCalibrationId={imageCalibration && imageCalibration.points.length < 2 ? imageCalibration.id : null}
           onImageCalibrationPoint={addImageCalibrationPoint}
           layFlatPickMode={layFlatPickMode || alignFramePickMode || Boolean(cableTool?.picking)}
