@@ -19103,13 +19103,15 @@ export function LayerlingEditor({
       return;
     }
 
-    const intersection = result.group ? canonicalizeShape({ ...result.group, groupOperation: "intersection" }) : null;
+    // The pivot set for these bodies stays with what they make, as with a group; not one of another selection.
+    const pivot = operands.length === selectedShapes.length && operands.every((shape) => selectedIds.includes(shape.id)) ? activeRotationPivot : null;
+    const intersection = result.group ? withSelectionPivot(canonicalizeShape({ ...result.group, groupOperation: "intersection" }), pivot) : null;
     if (!intersection) {
       return;
     }
     exitIntersectPreview();
     commitShapes([...remainingShapes, intersection], intersection.id, tPlural(groupable.length, "status.intersectedMany", "status.intersectedMany"));
-  }, [refuseLockedSelection, commitShapes, exitIntersectPreview, selectedShapes]);
+  }, [refuseLockedSelection, commitShapes, exitIntersectPreview, selectedIds, selectedShapes, activeRotationPivot]);
 
   /**
    * The Intersection button: the first click shows what the selected shapes share, and keeps showing it while they are moved
@@ -19155,9 +19157,9 @@ export function LayerlingEditor({
       return;
     }
     const operandIds = new Set(groupable.map((shape) => shape.id));
-    const hull = canonicalizeShape({ ...result.group, groupOperation: "hull" });
+    const hull = withSelectionPivot(canonicalizeShape({ ...result.group, groupOperation: "hull" }), activeRotationPivot);
     commitShapes([...shapesRef.current.filter((shape) => !operandIds.has(shape.id)), hull], hull.id, tPlural(groupable.length, "status.hulledMany", "status.hulledMany"));
-  }, [refuseLockedSelection, commitShapes, selectedShapes]);
+  }, [refuseLockedSelection, commitShapes, selectedShapes, activeRotationPivot]);
 
   /** Loft between two sketches: two sketch or SVG bodies become one body from the outline of one to the other, kept as a group. */
   const loftSketches = useCallback(async (only?: readonly WorkplaneShape[]) => {
