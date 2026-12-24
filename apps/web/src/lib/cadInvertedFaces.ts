@@ -29,8 +29,8 @@ const CURVE_SEGMENTS = 32;
 const LINE_SAMPLES = 7;
 const SAME_DIRECTION = 1 - 1e-7;
 const SAME_PLANE_MM = 1e-3;
-/** Below this angle between its two faces (about 5.7 degrees, measured) the kernel passes an edge over: nothing is taken off there. */
-const PASSED_OVER_TURN = Math.asin(0.1);
+/** Below this angle between its two faces (0.1 radians, 5.73 degrees, measured) the kernel passes an edge over: nothing is taken off there. */
+const PASSED_OVER_TURN = 0.1;
 /** Above this many comparisons of a point with a piece of an edge the check is left out. */
 const MAX_COMPARISONS = 20_000_000;
 
