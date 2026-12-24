@@ -9337,7 +9337,7 @@ export function WorkplaneViewport({
     }
     // Says what moved and how far, as the arrow keys do; a number that was right already moves nothing and says nothing.
     if (result.shift.lengthSq() === 0) return;
-    const distance = `${formatMeasure(result.shift.length(), workspaceRef.current.accuracy)} ${lengthDisplayUnit(workspaceRef.current).label}`;
+    const distance = `${shownNumber(formatMeasure(result.shift.length(), workspaceRef.current.accuracy))} ${lengthDisplayUnit(workspaceRef.current).label}`;
     const message = value.field === "length"
       ? t("status.tapeLengthMoved", { name: result.name, distance })
       : t("status.tapeAxisMoved", { name: result.name, distance, axis: value.field });

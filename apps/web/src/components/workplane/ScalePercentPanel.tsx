@@ -46,9 +46,9 @@ function realSizeUnit(workspace: WorkplaneWorkspaceSettings) {
     : { label: "m", millimetres: 1000, parseWorkspace: { units: "Metric (Default)", scale: "1:1000 (meters)" } as const };
 }
 
-/** 87, 22.5: no trailing zeros. */
+/** 87, 22.5 (22,5 in German): no trailing zeros. */
 function formatRatio(ratio: number) {
-  return String(Math.round(ratio * 100) / 100);
+  return shownNumber(Math.round(ratio * 100) / 100);
 }
 
 /**

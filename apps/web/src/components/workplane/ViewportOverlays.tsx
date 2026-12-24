@@ -2713,7 +2713,7 @@ export function CornerRulerToolOverlay({
                 onPointerCancel={(event) => onArmEndPointerUp(event, item.id, arm)}
                 onLostPointerCapture={(event) => onArmEndPointerUp(event, item.id, arm)}
               >
-                <title>{t("ruler.armEnd", { length: item.ends[arm].text })}</title>
+                <title>{t("ruler.armEnd", { length: shownNumber(item.ends[arm].text) })}</title>
               </circle>
             ))}
           </g>

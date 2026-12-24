@@ -7,6 +7,7 @@ import { historyStepDetailText } from "@/lib/historyStepText";
 import { ensureLanguageLoaded, numberLocale, setLanguage, shownNumber, t } from "@/lib/i18n";
 import { LANGUAGES } from "@/lib/languages";
 import { magnetHoleSizeName, magnetSizeLabel } from "@/lib/magnetPocket";
+import { formatFileSize } from "@/lib/formatFileSize";
 import { formatLengthMm } from "@/lib/measurementUnits";
 import { localizedError } from "@/lib/userErrors";
 
@@ -27,6 +28,7 @@ describe("audit gp34-61: numbers in messages", () => {
     expect(localizedError("The selected edges bend tighter than the fillet radius: the tightest bend has a radius of 2.35 mm.")).toContain("2,35 mm");
     expect(shownNumber("12.50 mm")).toBe("12,50 mm");
     expect(shownNumber("1⅝")).toBe("1⅝");
+    expect(formatFileSize(4608)).toBe("4,5 KB");
   });
 
   it("stay as they were where the language writes a point", () => {
