@@ -916,6 +916,8 @@ type ColoredTriangles = {
   leftOutCura: boolean;
   /** By object in the build, the key of the colour OpenSCAD gave its cut faces. */
   cutKeys: Map<number, string>;
+  /** The parts the file refers to and does not hold, by path and id. */
+  missing: Set<string>;
 };
 
 /** Woher ein Dreieck kommt: das Objekt im Bauraum und der Teil darin - fuer die Slicer-Angaben. */
@@ -1225,7 +1227,7 @@ function extractObjectMesh(
  * may nest.
  */
 function gatherMeshes(files: Record<string, Uint8Array>, mainKey: string, main: ModelPart, slicer: SlicerFilaments | null, options: ThreeMfReadOptions, curaAsParts = options.saved === true): ColoredTriangles {
-  const out: ColoredTriangles = { positions: [], items: [], itemNames: [], itemObjectIds: [], keys: [], colors: new Map(), painted: 0, paints: options.paint ? [] : null, refined: new Set(), paintSplitWork: 0, paintDiscardedWork: 0, paintNibbles: 0, leftOutCura: false, cutKeys: new Map() };
+  const out: ColoredTriangles = { positions: [], items: [], itemNames: [], itemObjectIds: [], keys: [], colors: new Map(), painted: 0, paints: options.paint ? [] : null, refined: new Set(), paintSplitWork: 0, paintDiscardedWork: 0, paintNibbles: 0, leftOutCura: false, cutKeys: new Map(), missing: new Set() };
   const mainPath = normalizePackagePath(mainKey);
   const parts = new Map<string, ModelPart>([[mainPath, main]]);
   const keyByLowerCase = new Map(Object.keys(files).map((key) => [normalizePackagePath(key), key]));
@@ -1247,6 +1249,9 @@ function gatherMeshes(files: Record<string, Uint8Array>, mainKey: string, main: 
     return false;
   };
 
+  /** A part the file refers to and does not hold, counted once however often it is placed. */
+  const noteMissing = (path: string, objectId: string) => out.missing.add(`${path}|${objectId}`);
+
   let visits = 0;
   const addObject = (part: ModelPart, partPath: string, objectEl: Element, transform: Matrix4x3, depth: number, context: ObjectContext) => {
     if (depth > MAX_COMPONENT_DEPTH) return;
@@ -1261,11 +1266,17 @@ function gatherMeshes(files: Record<string, Uint8Array>, mainKey: string, main: 
       if (!compId) return;
       const rawPath = rawComponentPath(comp);
       const externalPath = rawPath ? resolvePackagePath(rawPath, partPath, keyByLowerCase) : null;
-      if (rawPath && !externalPath) return;
+      if (rawPath && !externalPath) {
+        noteMissing(rawPath, compId);
+        return;
+      }
       const targetPath = externalPath ?? partPath;
       const targetPart = externalPath ? partFor(externalPath) : part;
       const compObj = targetPart?.objects.get(compId);
-      if (!targetPart || !compObj) return;
+      if (!targetPart || !compObj) {
+        noteMissing(targetPath, compId);
+        return;
+      }
       // Modifier, negative Volumen und Stuetzblocker sind keine Teile
       // (Bambu Studio und OrcaSlicer schreiben sie als type="other").
       if (!isPart(compObj)) return;
@@ -1306,11 +1317,17 @@ function gatherMeshes(files: Record<string, Uint8Array>, mainKey: string, main: 
 
     const rawPath = rawComponentPath(item);
     const externalPath = rawPath ? resolvePackagePath(rawPath, mainPath, keyByLowerCase) : null;
-    if (rawPath && !externalPath) continue;
+    if (rawPath && !externalPath) {
+      noteMissing(rawPath, objectId);
+      continue;
+    }
     const targetPath = externalPath ?? mainPath;
     const targetPart = externalPath ? partFor(externalPath) : main;
     const objectEl = targetPart?.objects.get(objectId);
-    if (!targetPart || !objectEl) continue;
+    if (!targetPart || !objectEl) {
+      noteMissing(targetPath, objectId);
+      continue;
+    }
 
     // Skip support / other structural types
     if (!isPart(objectEl)) continue;
@@ -1452,6 +1469,8 @@ export type ThreeMfImportResult = {
    * measured from that shape's own bottom, upwards. Empty when the file has none.
    */
   heightChanges: Map<number, HeightColourPlan>;
+  /** Parts the file refers to and does not hold: left out, and the import says how many. */
+  missingParts: number;
 };
 
 /** A body's colours by height: the colour at its bottom, if a change below it set one, and the changes inside it upwards. */
@@ -1613,9 +1632,13 @@ export function importedShapesFrom3mf(fileName: string, buffer: ArrayBuffer, pla
     });
     triangles.cutKeys.forEach((cutKey, item) => recolourOpenscadCutFaces(triangles.positions, ofItem.get(item) ?? [], triangles.keys, cutKey));
   }
+  return { ...shapesOfTriangles(fileName, triangles, placement), missingParts: triangles.missing.size };
+}
+
+function shapesOfTriangles(fileName: string, triangles: ReturnType<typeof readPackage>, placement: MeshPlacement): Omit<ThreeMfImportResult, "missingParts"> {
   // The paint of each triangle, when any triangle has some.
   const paints = triangles.paints?.some(Boolean) ? triangles.paints : null;
-  const oneBody = (rawPositions: number[], rawPaints: string[] | null, item: number, key: string, leftOut: boolean, droppedColors: boolean, alreadySealed = false): ThreeMfImportResult => {
+  const oneBody = (rawPositions: number[], rawPaints: string[] | null, item: number, key: string, leftOut: boolean, droppedColors: boolean, alreadySealed = false): Omit<ThreeMfImportResult, "missingParts"> => {
     // A mesh left out as no part would come back when a design reads the kept file again: the body carries its own mesh.
     const leftAlone = leftOut || triangles.leftOutCura;
     const { positions, paints: bodyPaints } = rawPaints && !alreadySealed

@@ -2841,6 +2841,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "status.importDxfUnitless": "{name} anger ingen enhet, så den lästes in som millimeter. Kontrollera storleken.",
   "status.importDxfOpen": "{name}: konturer som inte sluter sig utelämnades: {count}.",
   "status.importDxfSkipped": "{name}: objekt som inte är konturer utelämnades ({kinds}): {count}.",
+  "status.import3mfMissingParts": "{name}: delar som filen hänvisar till men inte innehåller utelämnades: {count}.",
   "status.importDxfBinary": "En binär DXF kan inte läsas; spara den som en ASCII-DXF.",
   "status.importDxfEmpty": "DXF-filen innehåller ingen sluten kontur.",
   "status.importDxfTooComplex": "DXF-filen har för många linjer och kurvor för en skiss (högst 2500).",

@@ -2763,6 +2763,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "status.importDxfUnitless": "{name}には単位が書かれていないので、ミリメートルとして読みました。大きさを確かめてください。",
   "status.importDxfOpen": "{name}には閉じていない輪郭が{count}個あったので、読みこみませんでした。",
   "status.importDxfSkipped": "{name}には輪郭ではないもの（{kinds}）が{count}個あったので、読みこみませんでした。",
+  "status.import3mfMissingParts": "{name}が参照しているのにファイルに入っていない部品が{count}個あったので、読みこみませんでした。",
   "status.importDxfBinary": "バイナリー形式のDXFは読めません。ASCII形式のDXFで保存し直してください。",
   "status.importDxfEmpty": "このDXFには閉じた輪郭がありません。",
   "status.importDxfTooComplex": "このDXFは線と曲線が多すぎて、スケッチにできません（2500個まで）。",

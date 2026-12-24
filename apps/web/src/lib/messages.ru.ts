@@ -2938,6 +2938,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.importDxfUnitless": "{name} не указывает единицы, поэтому прочитан в миллиметрах. Проверьте размер.",
   "status.importDxfOpen": "{name}: пропущены незамкнутые контуры: {count}.",
   "status.importDxfSkipped": "{name}: пропущены элементы, не являющиеся контуром ({kinds}): {count}.",
+  "status.import3mfMissingParts": "{name}: пропущены детали, на которые файл ссылается, но которых в нём нет: {count}.",
   "status.importDxfBinary": "Двоичный DXF прочитать нельзя; сохраните его как ASCII DXF.",
   "status.importDxfEmpty": "В DXF нет замкнутого контура.",
   "status.importDxfTooComplex": "В DXF слишком много отрезков и кривых для эскиза (не более 2500).",

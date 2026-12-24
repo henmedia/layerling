@@ -8670,6 +8670,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.importDxfUnitless": "{name} ne navaja enote, zato je prebran v milimetrih. Preveri velikost.",
   "status.importDxfOpen": "{name}: izpuščeni nesklenjeni obrisi: {count}.",
   "status.importDxfSkipped": "{name}: izpuščeni elementi, ki niso obris ({kinds}): {count}.",
+  "status.import3mfMissingParts": "{name}: izpuščeni deli, na katere se datoteka sklicuje, a jih ne vsebuje: {count}.",
   "status.importDxfBinary": "Binarnega DXF ni mogoče prebrati; shrani ga kot ASCII DXF.",
   "status.importDxfEmpty": "DXF ne vsebuje nobenega sklenjenega obrisa.",
   "status.importDxfTooComplex": "DXF ima preveč črt in krivulj za skico (največ 2500).",

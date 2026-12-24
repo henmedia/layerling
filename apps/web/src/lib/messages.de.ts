@@ -2768,6 +2768,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "status.importDxfUnitless": "{name} nennt keine Einheit und wurde als Millimeter gelesen. Prüfe die Größe.",
   "status.importDxfOpen": "{name}: nicht geschlossene Umrisse weggelassen: {count}.",
   "status.importDxfSkipped": "{name}: Elemente ohne Umriss weggelassen ({kinds}): {count}.",
+  "status.import3mfMissingParts": "{name}: Teile, auf die die Datei verweist, die aber darin fehlen, weggelassen: {count}.",
   "status.importDxfBinary": "Eine binäre DXF lässt sich nicht lesen; speichere sie als ASCII-DXF.",
   "status.importDxfEmpty": "Die DXF enthält keinen geschlossenen Umriss.",
   "status.importDxfTooComplex": "Die DXF hat zu viele Linien und Kurven für eine Skizze (höchstens 2500).",

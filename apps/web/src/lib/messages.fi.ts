@@ -2755,6 +2755,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "status.importDxfUnitless": "{name} ei ilmoita yksikköä, joten se luettiin millimetreinä. Tarkista koko.",
   "status.importDxfOpen": "{name}: sulkeutumattomia ääriviivoja jätettiin pois: {count}.",
   "status.importDxfSkipped": "{name}: kohteet, jotka eivät ole ääriviivoja, jätettiin pois ({kinds}): {count}.",
+  "status.import3mfMissingParts": "{name}: osat, joihin tiedosto viittaa mutta joita se ei sisällä, jätettiin pois: {count}.",
   "status.importDxfBinary": "Binääristä DXF-tiedostoa ei voi lukea; tallenna se ASCII DXF -muodossa.",
   "status.importDxfEmpty": "DXF-tiedosto ei sisällä yhtään suljettua ääriviivaa.",
   "status.importDxfTooComplex": "DXF-tiedostossa on liikaa viivoja ja kaaria luonnokseen (enintään 2 500).",

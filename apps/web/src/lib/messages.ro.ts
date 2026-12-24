@@ -2825,6 +2825,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.importDxfUnitless": "{name} nu indică nicio unitate, așa că a fost citit în milimetri. Verifică mărimea.",
   "status.importDxfOpen": "{name}: contururile care nu se închid au fost lăsate deoparte: {count}.",
   "status.importDxfSkipped": "{name}: elementele care nu sunt contur au fost lăsate deoparte ({kinds}): {count}.",
+  "status.import3mfMissingParts": "{name}: piesele la care fișierul face trimitere, dar pe care nu le conține, au fost lăsate deoparte: {count}.",
   "status.importDxfBinary": "Un DXF binar nu poate fi citit; salvează-l ca DXF ASCII.",
   "status.importDxfEmpty": "DXF-ul nu conține niciun contur închis.",
   "status.importDxfTooComplex": "DXF-ul are prea multe linii și curbe pentru o schiță (cel mult 2500).",

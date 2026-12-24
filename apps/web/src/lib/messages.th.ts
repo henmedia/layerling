@@ -2755,6 +2755,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "status.importDxfUnitless": "{name} ไม่ได้ระบุหน่วย จึงอ่านเป็นมิลลิเมตร ตรวจสอบขนาดอีกครั้ง",
   "status.importDxfOpen": "{name}: ข้ามเส้นขอบที่ไม่ปิด: {count}",
   "status.importDxfSkipped": "{name}: ข้ามรายการที่ไม่ใช่เส้นขอบ ({kinds}): {count}",
+  "status.import3mfMissingParts": "{name}: ข้ามชิ้นส่วนที่ไฟล์อ้างถึงแต่ไม่มีอยู่ในไฟล์: {count}",
   "status.importDxfBinary": "อ่าน DXF แบบไบนารีไม่ได้ ให้บันทึกเป็น DXF แบบ ASCII",
   "status.importDxfEmpty": "DXF ไม่มีเส้นขอบปิด",
   "status.importDxfTooComplex": "DXF มีเส้นและเส้นโค้งมากเกินไปสำหรับสเก็ตช์ (สูงสุด 2500)",

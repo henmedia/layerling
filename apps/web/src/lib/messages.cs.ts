@@ -172,6 +172,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "status.importDxfUnitless": "{name} neuvádí jednotku, a proto byl načten v milimetrech. Zkontrolujte velikost.",
   "status.importDxfOpen": "{name}: vynechané neuzavřené obrysy: {count}.",
   "status.importDxfSkipped": "{name}: vynechané prvky, které nejsou obrysem ({kinds}): {count}.",
+  "status.import3mfMissingParts": "{name}: vynechané díly, na které soubor odkazuje, ale neobsahuje je: {count}.",
   "status.importDxfBinary": "Binární DXF nelze načíst; uložte jej jako ASCII DXF.",
   "status.importDxfEmpty": "DXF neobsahuje žádný uzavřený obrys.",
   "status.importDxfTooComplex": "DXF má příliš mnoho úseček a křivek pro skicu (nejvýše 2500).",

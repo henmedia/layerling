@@ -2761,6 +2761,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "status.importDxfUnitless": "{name} nem ad meg mértékegységet, ezért milliméterként lett beolvasva. Ellenőrizd a méretet.",
   "status.importDxfOpen": "{name}: nem zárt, ezért kimaradt körvonalak: {count}.",
   "status.importDxfSkipped": "{name}: kimaradt, nem körvonal elemek ({kinds}): {count}.",
+  "status.import3mfMissingParts": "{name}: kimaradt alkatrészek, amelyekre a fájl hivatkozik, de nem tartalmazza őket: {count}.",
   "status.importDxfBinary": "Bináris DXF nem olvasható be; mentsd el ASCII DXF-ként.",
   "status.importDxfEmpty": "A DXF nem tartalmaz zárt körvonalat.",
   "status.importDxfTooComplex": "A DXF túl sok egyenest és görbét tartalmaz egy vázlathoz (legfeljebb 2500).",
