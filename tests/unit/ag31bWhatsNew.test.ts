@@ -46,7 +46,7 @@ describe("What's new cut per language (Antigravity round 31, point 3)", () => {
   });
 
   it("keeps the per-language files out of the offline copy, and every build writes them", () => {
-    expect(precachePaths(["whats-new/de.json", "index.html"])).toEqual(["/"]);
+    expect(precachePaths(["whats-new/de.json", "assets/whats-new/egg-crack.jpg", "index.html"])).toEqual(["/"]);
     const scripts = JSON.parse(readFileSync("package.json", "utf8")).scripts as Record<string, string>;
     expect(scripts.predev).toContain("npm run whatsnew");
     expect(scripts.prebuild).toContain("npm run whatsnew");

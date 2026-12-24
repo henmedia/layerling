@@ -4,6 +4,7 @@ import { settingKinds } from "../../scripts/layerling-mcp-shape-settings.mjs";
 import { shapeMeshFootprint } from "@/components/SketchWorkspace";
 import { cadModifierEnclosureForShape, cadModifierProfileForShape } from "@/lib/cadProfileExtrusion";
 import { createEggGeometry } from "@/lib/eggGeometry";
+import { eggInset, eggRoundRadius } from "@/lib/eggCrack";
 import { EGG_PARTS, EGG_SPACING, eggFootprint, eggPlainWall, eggPlan, type EggFields, type EggParts } from "@/lib/eggPlan";
 import { setLanguage } from "@/lib/i18n";
 import { mcpPulleySizePatch } from "@/lib/mcpShapeSettings";
@@ -190,6 +191,35 @@ describe("the egg's crack", () => {
       if (!(crack.toothHeight > 0) || crack.bottom < plan.wall || crack.top > plan.eggHeight - plan.wall * 0.5) wrong.push(`place ${said}`);
     }
     expect(wrong).toEqual([]);
+  });
+
+  // Its tips touched the plate with the wall's outer edge only, the inside half a millimetre above it (Antigravity review).
+  it("stands on level flats that go through the whole wall, on every tooth of both shells", () => {
+    for (const extra of [{}, { eggTeeth: 3 }, { eggTeeth: 24, eggToothHeight: 0.4 }, { eggWall: 6, eggToothHeight: 0.5 }, { eggWidth: 10, eggHeight: 12 }] as EggFields[]) {
+      const fields: EggFields = { ...extra, eggParts: "broken" };
+      const plan = eggPlan(fields);
+      const crack = plan.crack!;
+      const p = createEggGeometry(fields).getAttribute("position");
+      const area = [0, 0];
+      const near = [Infinity, Infinity];
+      for (let i = 0; i < p.count; i += 3) {
+        if ([0, 1, 2].some((k) => Math.abs(p.getY(i + k)) > 1e-5)) continue;
+        const upper = p.getX(i) + p.getX(i + 1) + p.getX(i + 2) > 0 ? 1 : 0;
+        const [ax, az, bx, bz] = [p.getX(i + 1) - p.getX(i), p.getZ(i + 1) - p.getZ(i), p.getX(i + 2) - p.getX(i), p.getZ(i + 2) - p.getZ(i)];
+        area[upper] += Math.abs(ax * bz - az * bx) / 2;
+        for (const k of [0, 1, 2]) near[upper] = Math.min(near[upper], Math.hypot(p.getX(i + k) - (upper ? plan.upperX : plan.lowerX), p.getZ(i + k)));
+      }
+      const outside = { radius: plan.radius, lowerAxis: plan.lowerAxis, upperAxis: plan.upperAxis, seam: plan.seam };
+      [crack.top, crack.bottom].forEach((z, upper) => {
+        const [out, inside] = [eggRoundRadius(outside, z), eggRoundRadius(eggInset(outside, plan.wall), z)];
+        const said = `${JSON.stringify(extra)} ${upper ? "upper" : "lower"}`;
+        // Where the wall is very thick for its radius, the flat narrows to a point within it.
+        expect(near[upper], said).toBeGreaterThan(inside - 0.01);
+        expect(near[upper], said).toBeLessThan(Math.max(inside, out / 1.5) + 0.01);
+        const narrow = 2 * Math.min(0.3, (0.12 * Math.PI * near[upper]) / crack.teeth);
+        expect(area[upper] / crack.teeth, said).toBeGreaterThan(narrow * (out - near[upper]) * 0.9);
+      });
+    }
   });
 
   it("has its teeth as high, as many and where they are asked for", () => {
