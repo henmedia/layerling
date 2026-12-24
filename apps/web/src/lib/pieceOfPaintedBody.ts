@@ -154,6 +154,9 @@ const PATCH_SAMPLES = 40;
 const MAX_SAMPLES = 200_000;
 /** New faces a simplified mesh may be divided into along its paint, or half as many again as it has. */
 const MAX_EXTRA_FACES = 2000;
+/** How often a simplified mesh is divided along its paint, one of more faces than that only once. */
+const MAX_GOES = 5;
+const MAX_FACES_FOR_MORE_GOES = 50_000;
 
 /**
  * A body given a mesh of other, coarser faces lying where the old one lay (Simplify), with the paint it can keep. Strokes
@@ -178,8 +181,12 @@ export function withPaintOnCoarserMesh(before: WorkplaneShape, after: WorkplaneS
   if (found.lost && bare.importedMesh) {
     const count = bare.importedMesh.triangleCount;
     const most = Math.min((before.importedMesh?.triangleCount ?? 0) - 1, count + Math.max(MAX_EXTRA_FACES, count / 2));
-    const divided = { ...withRebasedPaint({ ...before, paint: fromFile }, bare), paint: undefined };
-    if (divided.importedMesh && divided.importedMesh !== bare.importedMesh && divided.importedMesh.triangleCount <= most) {
+    // On a round wall some faces stay whole at first, as the mesh would not close beside them: another go divides those.
+    let divided = bare;
+    for (let go = 0; found.lost && go < (count > MAX_FACES_FOR_MORE_GOES ? 1 : MAX_GOES); go += 1) {
+      const next: WorkplaneShape = { ...withRebasedPaint({ ...before, paint: fromFile }, divided), paint: undefined };
+      if (!next.importedMesh || next.importedMesh === divided.importedMesh || next.importedMesh.triangleCount > most) break;
+      divided = next;
       const again = coarserFaceColors(meshForShape(divided), painted.mesh, painted.faceColors);
       if (again.lost < found.lost) [bare, found] = [divided, again];
     }

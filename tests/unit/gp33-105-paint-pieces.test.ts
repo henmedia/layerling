@@ -203,26 +203,50 @@ describe("package 105: loose parts and a coarser mesh", () => {
     expect(simplifiedWithoutItsPaint({ ...open, paint: undefined }, bare)).toBe(false);
   });
 
-  it("Simplify checks each patch by itself: a small one on a flat side stays whole beside a large one", async () => {
-    const YELLOW = "#FACC15";
-    const stroke = (mode: string, point: V, normal: V, color: string) => ({ mode, size: [40, 40, 40], point, normal, angle: 30, diameter: 9, color });
-    // As it comes back from a 3MF: a box with a yellow top and red circles on a side and on the top, cut into its mesh.
-    const box = { id: "box", name: "box", kind: "box", color: GREEN, x: 0, z: 0, elevation: 0, size: 40, width: 40, depth: 40, height: 40, rotation: 0, paint: [
-      stroke("fill", [0, 40, 0], [0, 1, 0], YELLOW), stroke("circle", [3, 18, 20], [0, 0, 1], RED), stroke("circle", [5, 40, 3], [0, 1, 0], RED),
-    ] } as unknown as WorkplaneShape;
-    const world = paintedWorldMesh(box)!;
+  /** A painted shape of the library as it comes back from a 3MF: its paint cut into its mesh. */
+  const YELLOW = "#FACC15";
+  const asImported = (shape: WorkplaneShape) => {
+    const world = paintedWorldMesh(shape)!;
     const positions = world.mesh.faces.flatMap((face) => face.flatMap((corner) => world.mesh.vertices[corner]));
     const kinds = world.faceColors.map((color) => color.toUpperCase());
-    const body = withSlicerPaint({ ...box, kind: "mesh", paint: undefined, importedMesh: { positions, baseWidth: 40, baseDepth: 40, baseHeight: 40, triangleCount: kinds.length, sourceFormat: "json" } } as WorkplaneShape,
-      kinds.map((color) => (color === GREEN ? "" : color)), new Map([[YELLOW, { color: YELLOW }], [RED.toUpperCase(), { color: RED }]]));
-    expect(red(body)).toBeGreaterThan(120);
+    return withSlicerPaint({ ...shape, kind: "mesh", paint: undefined, importedMesh: { positions, baseWidth: 40, baseDepth: 40, baseHeight: 40, triangleCount: kinds.length, sourceFormat: "json" } } as WorkplaneShape,
+      kinds.map((color) => (color === GREEN.toUpperCase() ? "" : color)), new Map([[YELLOW, { color: YELLOW }], [RED.toUpperCase(), { color: RED }]]));
+  };
+  const library = (kind: string, paint: unknown[]) => ({ id: kind, name: kind, kind, color: GREEN, x: 0, z: 0, elevation: 0, size: 40, width: 40, depth: 40, height: 40, rotation: 0, paint }) as unknown as WorkplaneShape;
+  const laid = (mode: string, point: V, normal: V, color: string) => ({ mode, size: [40, 40, 40], point, normal, angle: 30, diameter: 9, color });
+  const simplified = async (body: WorkplaneShape, share: number) => {
+    const mesh = await simplifyTrianglePositions(body.importedMesh!.positions, body.importedMesh!.triangleCount * share, { keepEdges: true });
+    return { fromKernel: mesh.triangleCount, shape: simplifiedMeshShape(body, mesh.positions)! };
+  };
+
+  it("Simplify keeps a small circle on a flat side whole, beside a large patch and within it", async () => {
+    const body = asImported(library("box", [laid("fill", [0, 40, 0], [0, 1, 0], YELLOW), laid("circle", [3, 18, 20], [0, 0, 1], RED), laid("circle", [5, 40, 3], [0, 1, 0], RED)]));
+    const circle = red(body) / 2;
+    expect(circle).toBeGreaterThan(60);
     for (const share of [0.8, 0.5, 0.2]) {
-      const simple = await simplifyTrianglePositions(positions, kinds.length * share, { keepEdges: true });
-      const result = areas(simplifiedMeshShape(body, simple.positions)!);
-      const circle = red(body) / 2;
+      const { shape } = await simplified(body, share);
+      const result = areas(shape);
       expect(Math.abs(result[RED.toUpperCase()] - 2 * circle)).toBeLessThan(circle * 0.1);
       expect(Math.abs(result[YELLOW] - (1600 - circle))).toBeLessThan(circle * 0.1);
-      expect(Math.abs(result[GREEN] - (8000 - circle))).toBeLessThan(circle * 0.1);
+      expect(Math.abs(result[GREEN.toUpperCase()] - (8000 - circle))).toBeLessThan(circle * 0.1);
+      expect(closed(shape)).toBe(true);
+      // The count it carries is that of the divided mesh, and still a reduction.
+      expect(shape.importedMesh!.positions.length).toBe(shape.importedMesh!.triangleCount * 9);
+      expect(shape.importedMesh!.triangleCount).toBeLessThan(body.importedMesh!.triangleCount);
+    }
+  });
+
+  it("Simplify keeps a circle on the round wall of a cylinder and its painted top", async () => {
+    const body = asImported(library("cylinder", [laid("fill", [0, 40, 0], [0, 1, 0], YELLOW), laid("circle", [0, 20, 20], [0, 0, 1], RED)]));
+    const before = areas(body);
+    expect(before[RED.toUpperCase()]).toBeGreaterThan(60);
+    for (const share of [0.8, 0.6, 0.5, 0.3]) {
+      const { shape } = await simplified(body, share);
+      const result = areas(shape);
+      expect(Math.abs((result[RED.toUpperCase()] ?? 0) - before[RED.toUpperCase()])).toBeLessThan(before[RED.toUpperCase()] * 0.1);
+      expect(Math.abs((result[YELLOW] ?? 0) - before[YELLOW])).toBeLessThan(before[YELLOW] * 0.05);
+      expect(closed(shape)).toBe(true);
+      expect(shape.importedMesh!.triangleCount).toBeLessThan(body.importedMesh!.triangleCount);
     }
   });
 
