@@ -3,13 +3,14 @@ import * as THREE from "three";
 import { MeshBVH } from "three-mesh-bvh";
 import { CAD_MODIFIER_PREPARE_TRIANGLE_LIMIT } from "@/lib/cadModifierRuntime";
 import { cadModifierPrimitiveForBakedShape, importedStepPartForShape } from "@/lib/cadBakeMetadata";
-import { cadModifierEnergyChainForShape, cadModifierProfileForShape } from "@/lib/cadProfileExtrusion";
+import { cadModifierEnergyChainForShape, cadModifierProfileForShape, cadProfileExpectation } from "@/lib/cadProfileExtrusion";
 import { disposeManifold, manifoldFromMeshData, manifoldMeshToPositions } from "@/lib/editorBooleans";
 import { projectShapesFingerprint } from "@/lib/editorHistory";
 import { getManifoldRuntime, meshForShape, type MeshData, type Vec3 } from "@/lib/editorMeshCore";
 import { unionSplitManifoldComponents } from "@/lib/manifoldSplit";
 import { sectionShellPositions } from "@/lib/sectionShell";
-import { shellOpenSides } from "@/lib/shellLimits";
+import { normalizeShellFloor } from "@/lib/shellFloor";
+import { CANNOT_HOLLOW_MESSAGE, shellOpenSides, TOO_THICK_MESSAGE } from "@/lib/shellLimits";
 import { shapeDepth, shapeHasExtrudeDeform, shapeHasShapeDeform, shapeTaperDimensions, shapeWidth } from "@/lib/workplaneShapes";
 import type { ShellEdges, ShellOpenings, ShellSide, WorkplaneShape } from "@/types/layerling";
 
@@ -233,40 +234,82 @@ export function meshHollowRoute(shape: WorkplaneShape): "kernel" | "mesh" {
   return shapeHasExtrudeDeform(shape) || !same(shapeWidth(shape), shapeDepth(shape)) || !same(top.topWidth, top.topDepth) ? "mesh" : "kernel";
 }
 
-/** So many refusals are remembered for one mesh; each costs no more than being asked once again. */
+/** So many refusals are remembered for one mesh, and for all parametric bodies together; each costs no more than being asked once again. */
 const MAX_REFUSALS_KEPT = 64;
 
+/** What a hollowing is asked for besides its wall and its open sides; `beyond`: a floor of its own, dividers and the like. */
+export type HollowAsk = { edges?: ShellEdges; beyond?: { floor?: number | null; stack?: number; stackFoot?: unknown; grid?: unknown; dividers?: unknown; shelf?: unknown } };
+
+/** The settings of a hollowing as KernelRefusals tells them apart. */
+export function hollowAskOf(wall: number, openings: ShellOpenings, edges: ShellEdges, extras: NonNullable<HollowAsk["beyond"]>): HollowAsk {
+  // A stacking foot or a Gridfinity floor sets the floor itself.
+  return { edges, beyond: { ...extras, floor: extras.stack || extras.grid ? null : normalizeShellFloor(extras.floor, wall, openings) } };
+}
+
+/** `from`, `to`: the walls it was said of. `meshToo`: the mesh was tried as well and gave no walls either. */
+export type KernelRefusal = { from: number; to: number; message: string; meshToo: boolean };
+
 /**
- * What the kernel refused to hollow, so that it is not asked for that again: this body as it stands, with these sides open.
- * Another side or another turn may still come out exact. "At no wall" was tried with a thin wall only on a mesh of few
- * faces; one of many is refused for this wall alone.
+ * What the kernel refused to hollow, so that it is not asked for that again: this body as it stands, with these sides open
+ * and these inner edges. Another side or another turn may still come out exact. Of a mesh of few faces "at no wall" was
+ * tried with a thin wall as well; all else counts for its own wall alone.
  */
 export class KernelRefusals {
-  private readonly known = new WeakMap<object, Set<string>>();
+  /** By mesh; those of parametric bodies, which have none to hang on, by this object. */
+  private readonly known = new WeakMap<object, Map<string, KernelRefusal[]>>();
 
   /** Whether "at no wall" was said of this wall alone, by mesh: counting the faces of a large one takes long. */
   private readonly eachWall = new WeakMap<object, boolean>();
 
-  private keyOf(shape: WorkplaneShape, wall: number, openings: ShellOpenings) {
-    const mesh = shape.importedMesh!;
+  private saidOfOneWall(shape: WorkplaneShape) {
+    const mesh = shape.importedMesh;
+    // Of a parametric body the kernel tries a thin wall only while there is time for it.
+    if (!mesh) return true;
     // To the kernel an exact body behind its drawing is no mesh, and a thin wall was tried.
     if (!this.eachWall.has(mesh)) this.eachWall.set(mesh, !exactBehindMesh(shape) && flatFaces(meshForShape(shape)).length > KERNEL_MESH_FACES);
+    return this.eachWall.get(mesh)!;
+  }
+
+  private bodyKey(shape: WorkplaneShape) {
     // Where it stands, what it is called and how it is painted make no difference to the kernel.
     const body = { ...shape, x: 0, z: 0, elevation: 0, id: "", name: "", color: "", description: undefined, transparent: undefined, paintRegions: undefined, locked: undefined, hidden: undefined, plateIndex: undefined };
-    return JSON.stringify([projectShapesFingerprint([body]), shellOpenSides(openings), this.eachWall.get(mesh) ? wall : null]);
+    const fingerprint = projectShapesFingerprint([body]);
+    if (shape.importedMesh) return fingerprint;
+    // The same settings are drawn otherwise once a font is there, or Manifold.
+    const { vertices, faces } = meshForShape(shape);
+    return `${fingerprint}|${faces.length}|${cadProfileExpectation(vertices, faces)?.volume.toPrecision(5)}`;
   }
 
-  add(shape: WorkplaneShape, wall: number, openings: ShellOpenings) {
-    if (!shape.importedMesh) return;
-    const kept = this.known.get(shape.importedMesh) ?? new Set<string>();
+  private keyOf(body: string, openings: ShellOpenings, edges: ShellEdges, beyond: HollowAsk["beyond"]) {
+    const { floor, stack, stackFoot, grid, dividers, shelf } = beyond ?? {};
+    return JSON.stringify([body, shellOpenSides(openings), edges, floor ?? null, stack || null, stackFoot ?? null, grid ?? null, dividers ?? null, shelf ?? null]);
+  }
+
+  /** `byLevels`: hollowed level by level instead (lib/sectionShell.ts), which goes on for walls the kernel would find thicker still, and for all of a body it did not finish. */
+  add(shape: WorkplaneShape, wall: number, openings: ShellOpenings, { edges = "round", beyond }: HollowAsk = {}, { message = CANNOT_HOLLOW_MESSAGE, meshToo = false, byLevels = false }: { message?: string; meshToo?: boolean; byLevels?: boolean } = {}) {
+    const holder = shape.importedMesh ?? this;
+    const kept = this.known.get(holder) ?? new Map<string, KernelRefusal[]>();
     if (kept.size >= MAX_REFUSALS_KEPT) kept.clear();
-    kept.add(this.keyOf(shape, wall, openings));
-    this.known.set(shape.importedMesh, kept);
+    const cannot = message.includes(CANNOT_HOLLOW_MESSAGE), tooThick = message.includes(TOO_THICK_MESSAGE);
+    const anyWall = !meshToo && (cannot ? !this.saidOfOneWall(shape) : byLevels && !tooThick);
+    const refusal = { from: anyWall ? 0 : wall, to: anyWall || (byLevels && tooThick) ? Infinity : wall, message, meshToo };
+    const key = this.keyOf(this.bodyKey(shape), openings, edges, beyond);
+    kept.set(key, [refusal, ...(kept.get(key) ?? []).filter(({ from, to }) => from !== refusal.from || to !== refusal.to)].slice(0, MAX_REFUSALS_KEPT));
+    this.known.set(holder, kept);
   }
 
-  has(shape: WorkplaneShape, wall: number, openings: ShellOpenings) {
-    const kept = shape.importedMesh && this.known.get(shape.importedMesh);
-    return kept ? kept.has(this.keyOf(shape, wall, openings)) : false;
+  /** The refusal that answers this; one without a floor or anything else beyond the walls answers for all of that too. */
+  find(shape: WorkplaneShape, wall: number, openings: ShellOpenings, { edges = "round", beyond }: HollowAsk = {}): KernelRefusal | null {
+    const kept = this.known.get(shape.importedMesh ?? this);
+    if (!kept) return null;
+    const body = this.bodyKey(shape);
+    const found = [this.keyOf(body, openings, edges, beyond), this.keyOf(body, openings, edges, undefined)]
+      .flatMap((key) => kept.get(key) ?? []).filter(({ from, to }) => wall >= from && wall <= to);
+    return found.find(({ meshToo }) => meshToo) ?? found[0] ?? null;
+  }
+
+  has(shape: WorkplaneShape, wall: number, openings: ShellOpenings, ask?: HollowAsk) {
+    return this.find(shape, wall, openings, ask) !== null;
   }
 }
 

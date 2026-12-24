@@ -443,7 +443,7 @@ import { colorSplitRefusalText, colorSplitSource, fitColorPieces } from "@/lib/c
 import { COLOR_SPLIT_DEPTH_MAX } from "@/lib/colorSplit";
 import { DEFAULT_SHELL_OPEN_WALL, SHELL_OPEN_WALL_MAX_CELLS, normalizeShellOpenWall, type ShellOpenWall } from "@/lib/shellOpenWall";
 import { HOLLOW_GRID_PLAIN_ONLY, HollowGridRefusal, notOnGrid } from "@/lib/hollowGridLimits";
-import { exactBehindMesh, hollowedAsMesh, KernelRefusals, kernelGaveUpHollowing, meshHollowRoute, offersMeshHollow, type MeshHollowHow } from "@/lib/meshHollow";
+import { exactBehindMesh, hollowAskOf, hollowedAsMesh, KernelRefusals, kernelGaveUpHollowing, meshHollowRoute, offersMeshHollow, type MeshHollowHow } from "@/lib/meshHollow";
 import { MESH_OFFSET_MAX_TRIANGLES, offersMeshFallback, offersMeshOffset } from "@/lib/meshOffset";
 import { adapterForShapesOffThread, buildGroupedShapeOffThread, exportSolidVolumeOffThread, callOffFaceRead, faceReadInWorker, createFaceReadKeeper, faceReadPositionsOffThread, simplifyTrianglePositionsOffThread, splitShapesByPlaneOffThread, previewSplitConnectorsOffThread, previewStretchOffThread, articulateShapesOffThread, lidForShapesOffThread, lidPreviewOffThread, meshExportFileOffThread, lidTopOffThread, lidRoomsOffThread, checkClearanceOffThread, checkPrintOffThread, moldForShapesOffThread, analyseMoldOffThread, forgetMoldMasterOffThread, checkLayersOffThread, subscribeGeometryBusy, warmGeometryWorker } from "@/lib/geometryWorker";
 import { buildSketchLoftFromSelection, canSketchLoft } from "@/lib/sketchLoft";
@@ -12370,9 +12370,7 @@ export function LayerlingEditor({
     return laid as WorkplaneShape;
   }, [edgeTreatedShape, prepareCadModifierForMcp]);
 
-  /** Meshes the kernel gave up hollowing, which are hollowed level by level at once from then on. */
-  const kernelCannotHollowRef = useRef(new WeakSet<object>());
-  /** What the kernel cannot hollow at any wall. A wall too thick is not among it: a thinner one may still come out exact. */
+  /** What the kernel refused to hollow and is not asked again; a mesh among it goes level by level or on the grid at once. */
   const kernelRefusalsRef = useRef(new KernelRefusals());
   /** The hollowings at work on a mesh, called off when their body changes or the design is left. */
   const hollowWatchRef = useRef(createHollowWatch(callOffGeometryTask));
@@ -12457,16 +12455,18 @@ export function LayerlingEditor({
       }
       return shapeWithEdgeTreatmentRecord(hollowMeshLaidIn(shape, meshed), shape, feature, true, Date.now());
     };
-    // Tried once with the kernel, which takes seconds to give up; after that each wall and opening goes this way at once.
     // A mesh too dense for the kernel (a curved adapter) goes this way straight off, but not a body the kernel has exactly.
     const exactBody = exactBehindMesh(shape);
-    if (byLevels && shape.importedMesh && (kernelCannotHollowRef.current.has(shape.importedMesh) || (!exactBody && meshForShape(shape).faces.length > CAD_MODIFIER_PREPARE_TRIANGLE_LIMIT))) {
+    if (byLevels && !exactBody && meshForShape(shape).faces.length > CAD_MODIFIER_PREPARE_TRIANGLE_LIMIT) {
       const hollow = await hollowByLevels();
       if (hollow) return hollow;
     }
     // Refused by the kernel before, or sure to be, after up to 16 seconds: it is not asked at all.
     // Walls outward are the kernel's alone, and it may build them on such a body.
-    const refused = kernelRefusalsRef.current.has(shape, thickness, openings);
+    const ask = hollowAskOf(thickness, openings, edges, extras);
+    const refused = offset || outward || !offersMeshHollow(shape) ? null : kernelRefusalsRef.current.find(shape, thickness, openings, ask);
+    // Said again as the kernel said it; for a parametric body shellShape goes on from there as it did the first time.
+    if (refused && (refused.meshToo || !shape.importedMesh)) throw new Error(refused.message);
     if (!offset && !outward && offersMeshHollow(shape) && (refused || meshHollowRoute(shape) === "mesh")) return hollowedOnMesh(shape, thickness, openings, edges, watched, extras, hollowTargetStanding(watched), { levels: byLevels });
     const { response, sourceParts, prepareTimeoutMs } = await prepareCadModifierForMcp(shape, 25);
     const loftCavity = offset || outward ? null : loftShellCavity(shape, thickness);
@@ -12500,9 +12500,12 @@ export function LayerlingEditor({
       // For a body the kernel has exactly it is a real answer: a thinner wall comes out exact.
       const cannot = error instanceof Error && [CANNOT_HOLLOW_MESSAGE, ...(exactBody ? [] : [TOO_THICK_MESSAGE]), "Timed out waiting for the CAD worker"].some((message) => error.message.includes(message));
       if (!cannot || !byLevels || !shape.importedMesh) throw error;
-      const hollow = await hollowByLevels();
+      const hollow = await hollowByLevels().catch((reason: unknown) => {
+        if (hollowCalledOff(reason)) kernelRefusalsRef.current.add(shape, thickness, openings, ask, { message: error.message });
+        throw reason;
+      });
       if (!hollow) throw error;
-      kernelCannotHollowRef.current.add(shape.importedMesh);
+      kernelRefusalsRef.current.add(shape, thickness, openings, ask, { message: error.message, byLevels: true });
       return hollow;
     });
     if ("kind" in previewResponse) return previewResponse;
@@ -12559,17 +12562,31 @@ export function LayerlingEditor({
     if (hollowAlready) throw new Error(hollowAlready);
     // Taken before the kernel tries: it may be at it for a minute.
     const standing = hollowTargetStanding(watched);
+    const refusals = kernelRefusalsRef.current;
+    const ask = hollowAskOf(thickness, openings, edges, extras);
     try {
       return await shellShapeExact(...args);
     } catch (error) {
-      if (error instanceof HollowGridRefusal || !kernelGaveUpHollowing(error, Boolean(shape.importedMesh && !shape.cadBrep) && !exactBehindMesh(shape))) throw error;
+      if (error instanceof HollowGridRefusal || !(error instanceof Error)) throw error;
+      const refusal = !extras.outward && [CANNOT_HOLLOW_MESSAGE, TOO_THICK_MESSAGE].some((message) => error.message.includes(message));
+      if (!kernelGaveUpHollowing(error, Boolean(shape.importedMesh && !shape.cadBrep) && !exactBehindMesh(shape))) {
+        // Too thick for a body the kernel has exactly: its answer, and the same one next time.
+        if (refusal && !shape.importedMesh) refusals.add(shape, thickness, openings, ask, { message: error.message });
+        throw error;
+      }
+      if (refusal && refusals.find(shape, thickness, openings, ask)?.meshToo) throw error;
+      let meshToo = false;
       // Neither way: what the kernel said says the most.
       const hollow = await hollowedOnMesh(shape, thickness, openings, edges, watched, extras, standing).catch((reason: unknown) => {
-        if (reason instanceof Error && (reason.message.startsWith(HOLLOW_GRID_PLAIN_ONLY) || hollowCalledOff(reason))) throw reason;
+        if (reason instanceof Error && (reason.message.startsWith(HOLLOW_GRID_PLAIN_ONLY) || hollowCalledOff(reason))) {
+          if (refusal) refusals.add(shape, thickness, openings, ask, { message: error.message });
+          throw reason;
+        }
+        meshToo = reason instanceof HollowGridRefusal;
         return null;
       });
+      if (refusal && (hollow || meshToo || !shape.importedMesh)) refusals.add(shape, thickness, openings, ask, { message: error.message, meshToo });
       if (!hollow) throw error;
-      if (error instanceof Error && error.message.includes(CANNOT_HOLLOW_MESSAGE)) kernelRefusalsRef.current.add(shape, thickness, openings);
       return hollow;
     }
   }, [hollowTargetStanding, hollowedOnMesh, shellShapeExact]);
