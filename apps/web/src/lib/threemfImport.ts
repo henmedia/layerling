@@ -868,6 +868,8 @@ type ColoredTriangles = {
   paintSplitWork: number;
   paintDiscardedWork: number;
   paintNibbles: number;
+  /** An object was left out because Cura says it is no part (curaNoPart). */
+  leftOutCura: boolean;
 };
 
 /** Woher ein Dreieck kommt: das Objekt im Bauraum und der Teil darin - fuer die Slicer-Angaben. */
@@ -1174,8 +1176,8 @@ function extractObjectMesh(
  * their projects - in another model file of the package (p:path). Components
  * may nest.
  */
-function gatherMeshes(files: Record<string, Uint8Array>, mainKey: string, main: ModelPart, slicer: SlicerFilaments | null, options: ThreeMfReadOptions): ColoredTriangles {
-  const out: ColoredTriangles = { positions: [], items: [], itemNames: [], itemObjectIds: [], keys: [], colors: new Map(), painted: 0, paints: options.paint ? [] : null, refined: new Set(), paintSplitWork: 0, paintDiscardedWork: 0, paintNibbles: 0 };
+function gatherMeshes(files: Record<string, Uint8Array>, mainKey: string, main: ModelPart, slicer: SlicerFilaments | null, options: ThreeMfReadOptions, curaAsParts = options.saved === true): ColoredTriangles {
+  const out: ColoredTriangles = { positions: [], items: [], itemNames: [], itemObjectIds: [], keys: [], colors: new Map(), painted: 0, paints: options.paint ? [] : null, refined: new Set(), paintSplitWork: 0, paintDiscardedWork: 0, paintNibbles: 0, leftOutCura: false };
   const mainPath = normalizePackagePath(mainKey);
   const parts = new Map<string, ModelPart>([[mainPath, main]]);
   const keyByLowerCase = new Map(Object.keys(files).map((key) => [normalizePackagePath(key), key]));
@@ -1187,6 +1189,14 @@ function gatherMeshes(files: Record<string, Uint8Array>, mainKey: string, main: 
     const part = parseModelPart(files[key], options);
     parts.set(path, part);
     return part;
+  };
+
+  /** Whether the object is a part of the print; one that Cura names as something else is left out and noted. */
+  const isPart = (objectEl: Element) => {
+    if (!printable(objectEl)) return false;
+    if (curaAsParts || !curaNoPart(objectEl)) return true;
+    out.leftOutCura = true;
+    return false;
   };
 
   let visits = 0;
@@ -1210,7 +1220,7 @@ function gatherMeshes(files: Record<string, Uint8Array>, mainKey: string, main: 
       if (!targetPart || !compObj) return;
       // Modifier, negative Volumen und Stuetzblocker sind keine Teile
       // (Bambu Studio und OrcaSlicer schreiben sie als type="other").
-      if (!printable(compObj)) return;
+      if (!isPart(compObj)) return;
       // Component first, then the transform of whatever contains it. The
       // first level of components are the slicer's parts of the object. The component's offset is in the unit of the
       // file it is written in, not of the file its object is in.
@@ -1234,7 +1244,7 @@ function gatherMeshes(files: Record<string, Uint8Array>, mainKey: string, main: 
     // that is only a component of another one comes in with that one.
     const referenced = new Set([...main.doc.querySelectorAll("component")].filter((comp) => !componentPath(comp)).map((comp) => comp.getAttribute("objectid")));
     main.objects.forEach((objectEl, id) => {
-      if (referenced.has(id) || !printable(objectEl)) return;
+      if (referenced.has(id) || !isPart(objectEl)) return;
       addObject(main, mainPath, objectEl, IDENTITY_M, 0, { buildObjectId: id, item: startItem(id, objectEl) });
     });
     return out;
@@ -1255,7 +1265,7 @@ function gatherMeshes(files: Record<string, Uint8Array>, mainKey: string, main: 
     if (!targetPart || !objectEl) continue;
 
     // Skip support / other structural types
-    if (!printable(objectEl)) continue;
+    if (!isPart(objectEl)) continue;
 
     addObject(targetPart, targetPath, objectEl, transform, 0, { buildObjectId: objectId, item: startItem(objectId, objectEl) });
   }
@@ -1267,6 +1277,25 @@ function gatherMeshes(files: Record<string, Uint8Array>, mainKey: string, main: 
 function printable(objectEl: Element) {
   const type = objectEl.getAttribute("type");
   return !type || type === "model";
+}
+
+/** Cura's settings that make a mesh something else than a part: a support blocker, a support, and the two kinds of modifier. */
+const CURA_NO_PART = new Set(["anti_overhang_mesh", "support_mesh", "infill_mesh", "cutting_mesh"]);
+
+/**
+ * Whether Cura marks the object as no part. It writes such a mesh with type="model" beside the part, as a component of one
+ * object, and says so only in the object's metadata (`cura:support_mesh`; older ones in `settings`): the block that
+ * keeps supports away was imported as one solid with the part.
+ */
+function curaNoPart(objectEl: Element) {
+  return [...objectEl.children].some((group) => {
+    const name = localName(group);
+    if (name !== "metadatagroup" && name !== "settings") return false;
+    return [...group.children].some((entry) => {
+      const key = entry.getAttribute(name === "settings" ? "key" : "name") ?? "";
+      return CURA_NO_PART.has(key.replace(/^cura:/, "")) && /^\s*true\s*$/i.test(entry.textContent ?? "");
+    });
+  });
 }
 
 /** Combine two 3×4 row-major transforms: result = outer(inner(v)). */
@@ -1340,7 +1369,10 @@ function readPackage(buffer: ArrayBuffer, options: ThreeMfReadOptions = {}) {
 
   // 3. Parse XML and gather all triangles with their colours
   const slicer = readSlicerFilaments(files);
-  const triangles = gatherMeshes(files, modelKey, parseModelPart(files[modelKey], options), slicer, options);
+  const main = parseModelPart(files[modelKey], options);
+  let triangles = gatherMeshes(files, modelKey, main, slicer, options);
+  // Nothing but such meshes in the file: then they are what the file is about, and they come in.
+  if (!triangles.positions.length && triangles.leftOutCura) triangles = gatherMeshes(files, modelKey, main, slicer, options, true);
   if (!triangles.positions.length) throw new Error("3MF file contains no readable geometry");
   // 4. The slicer's colour changes by height, by object (Discussion #2108). The slicers keep them in millimetres,
   // whatever unit the model names.
@@ -1527,7 +1559,9 @@ export function importedShapesFrom3mf(fileName: string, buffer: ArrayBuffer, pla
   const triangles = readPackage(buffer, { paint: true });
   // The paint of each triangle, when any triangle has some.
   const paints = triangles.paints?.some(Boolean) ? triangles.paints : null;
-  const oneBody = (rawPositions: number[], rawPaints: string[] | null, item: number, key: string, leftAlone: boolean, droppedColors: boolean, alreadySealed = false): ThreeMfImportResult => {
+  const oneBody = (rawPositions: number[], rawPaints: string[] | null, item: number, key: string, leftOut: boolean, droppedColors: boolean, alreadySealed = false): ThreeMfImportResult => {
+    // A mesh left out as no part would come back when a design reads the kept file again: the body carries its own mesh.
+    const leftAlone = leftOut || triangles.leftOutCura;
     const { positions, paints: bodyPaints } = rawPaints && !alreadySealed
       ? sealedPaintedTriangles(rawPositions, rawPaints, triangles.refined.has(item))
       : { positions: rawPositions, paints: rawPaints };
