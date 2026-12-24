@@ -32,7 +32,7 @@ describe("a text STL whose name holds the word layerling (audit gp34-78)", () =>
     expect(size(read(line))).toEqual([80, 60, 20]);
   });
 
-  it.each(["solid layerling", "solid layerling \r", "\uFEFFsolid layerling", "  solid layerling"])("layerling's own old header stays Y up (%j)", (line) => {
+  it.each(["solid layerling", "solid layerling_design", "solid layerling \r", "\uFEFFsolid layerling", "  solid layerling"])("layerling's own old header stays Y up (%j)", (line) => {
     expect(size(read(line))).toEqual([80, 20, 60]);
   });
 

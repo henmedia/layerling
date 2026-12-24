@@ -16,8 +16,8 @@ function stlHeader(buffer: ArrayBuffer) {
   return new TextDecoder("ascii").decode(new Uint8Array(buffer, 0, Math.min(80, buffer.byteLength))).toLowerCase();
 }
 
-/** The first line of layerling's own old text exports: that name and nothing behind it (a UTF-8 byte order mark reads as three signs here). */
-const LAYERLING_STL_HEADER = /^(?:\u00ef\u00bb\u00bf)?\s*solid[ \t]+layerling[ \t]*(?:[\r\n]|facet\b|$)/;
+/** The first line of layerling's own old text exports: "layerling" or "layerling_design" and nothing behind it (a UTF-8 byte order mark reads as three signs here). */
+const LAYERLING_STL_HEADER = /^(?:\u00ef\u00bb\u00bf)?\s*solid[ \t]+layerling(?:_design)?[ \t]*(?:[\r\n]|facet\b|$)/;
 
 /**
  * Whether an STL is already in layerling's own Y-up frame: only our own ASCII exports, known by their header. Every
