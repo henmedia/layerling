@@ -81,7 +81,7 @@ function onGable(settings: Record<string, unknown>) {
 describe("roof", () => {
   it("knows its settings, starts standing out at model-building sizes, and keeps them within their limits", () => {
     expect(SURFACE_TEXTURE_PATTERNS).toContain("roof");
-    expect(SURFACE_TEXTURE_ROOF_TYPES).toEqual(["shingles", "shakes", "slate", "tiles", "beaver", "metal"]);
+    expect(SURFACE_TEXTURE_ROOF_TYPES).toEqual(["shingles", "shakes", "slate", "tiles", "sTile", "beaver", "metal"]);
     expect(normalizeSurfaceTexture({ pattern: "roof" })).toMatchObject({ spacing: 2.5, depth: 0.5, direction: "outward", keepEdges: false, topFree: 10, roofType: "shingles", roofWidth: 0, roofGap: 0.3 });
     expect(normalizeSurfaceTexture({ pattern: "roof", roofType: "thatch", roofWidth: -1, roofGap: 9 })).toMatchObject({ roofType: "shingles", roofWidth: 0, roofGap: 5 });
     expect(normalizeSurfaceTexture({ pattern: "roof", roofType: "beaver", roofWidth: "4", topFree: 30 })).toMatchObject({ roofType: "beaver", roofWidth: 4, topFree: 30 });
@@ -138,6 +138,56 @@ describe("roof", () => {
     // The same all the way up.
     expect(roofValue("metal", 1, 0.5, P, 6, 0, 0, 1)).toBeCloseTo(metal(1), 9);
   });
+
+  it("shapes an S-tile with a wide hollow and a narrow roll over the next one, the rolls in line (Discussion #3022)", () => {
+    const P = 4;
+    const W = roofFit("sTile", P, 5, null).W;
+    const tile = (t: number, v: number) => roofValue("sTile", t * W, v, P, W, 0.3, 0, 1);
+    expect(tile(0.8, 1)).toBeGreaterThan(tile(0.3, 1) + 0.5);
+    // Its edge stands above the tile it lies on, and its butt above the course below.
+    expect(tile(0.999, 1)).toBeGreaterThan(tile(1.001, 1) + 0.15);
+    expect(tile(0.8, 0.001)).toBeCloseTo(1, 2);
+    expect(tile(0.8, 4.001)).toBeGreaterThan(tile(0.8, 3.999) + 0.3);
+    for (const t of [0.1, 0.5, 0.9]) expect(tile(t, 1)).toBeCloseTo(tile(t, 5), 9);
+  });
+
+  it.each(["coarse", "medium", "fine"])("cuts S-tiles along their edges, so they are clean at %s detail", (detail) => {
+    const [w, d, h] = [40, 30, 15];
+    const depth = 1.2, P = 4, W = 5;
+    const result = applySurfaceTexture(gable(w, d, h), { pattern: "roof", roofType: "sTile", spacing: P, roofWidth: W, depth, detail });
+    expectClosed(result);
+    // On the slope facing front every point stands as high as the tile there, away from the ridge, the eave and the ends.
+    const c = Math.SQRT1_2;
+    const { vertices: v } = result;
+    const used = new Set(result.indices);
+    let points = 0, butts = 0;
+    for (const i of used) {
+      const [x, y, z] = [v[i * 3], v[i * 3 + 1], v[i * 3 + 2]];
+      const out = (z - d / 2) * c + y * c;
+      const up = (d / 2 - z) * c + y * c;
+      if (z < 2 || Math.abs(x) > w / 2 - 3 || up < P || up > (d / 2) / c - P || out < -1e-6) continue;
+      points += 1;
+      // The slope's way along runs the other way round than x on one of the two sides.
+      const value = Math.min(...[x, -x].flatMap((u) => [-1e-4, 1e-4].flatMap((du) => [-1e-4, 1e-4].map((dv) => Math.abs(roofValue("sTile", u + du, up + dv, P, W, 0, 0, 1) - out / depth)))));
+      expect(value).toBeLessThan(0.01);
+      const share = up / P - Math.round(up / P);
+      if (Math.abs(share) < 0.01) butts += 1;
+    }
+    expect(points).toBeGreaterThan(300);
+    expect(butts).toBeGreaterThan(points / 3);
+  }, 60_000);
+
+  it("cuts S-tiles round a cone too, and on a hipped roof, with fewer triangles than a refined covering", () => {
+    const hip: Vec3[] = [[-20, 0, -14], [-20, 0, 14], [20, 0, 14], [20, 0, -14], [-8, 11, 0], [8, 11, 0]];
+    const hipped = [[0, 1, 4], [1, 2, 5], [1, 5, 4], [2, 3, 5], [3, 0, 4], [3, 4, 5], [0, 2, 1], [0, 3, 2]].flatMap((face) => face.flatMap((i) => hip[i]));
+    for (const input of [hipped, cone(12, 16, 64)]) {
+      const result = applySurfaceTexture(input, { pattern: "roof", roofType: "sTile", spacing: 3, depth: 0.8 });
+      expectClosed(result);
+      expect(volume(surfaceTexturePositions(result))).toBeGreaterThan(volume(input));
+      // Refined, a covering takes several times as many.
+      expect(result.indices.length / 3).toBeLessThan(applySurfaceTexture(input, { pattern: "roof", roofType: "beaver", spacing: 3, depth: 0.8 }).indices.length / 3);
+    }
+  }, 60_000);
 
   it("lays shakes and slates out anew with another seed, and the same with the same one", () => {
     const a = onGable({ spacing: 3, roofType: "shakes", seed: 1 }).at;
