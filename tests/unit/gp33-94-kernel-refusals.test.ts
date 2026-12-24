@@ -74,6 +74,8 @@ describe("what the kernel refused to hollow (gp33-94)", () => {
     refusals.add(body, 9, "none", {}, { meshToo: true });
     expect(refusals.find(body, 9, "none")?.meshToo).toBe(true);
     expect(refusals.find(body, 1, "none")).toBeNull();
+    // The kernel is not asked for a floor on top of those walls either, but the mesh is.
+    expect(refusals.find(body, 9, "none", hollowAskOf(9, "none", "round", { floor: 1 }))).toMatchObject({ message: CANNOT_HOLLOW_MESSAGE, meshToo: false });
     refusals.add(body, 1, "none", {}, { message: CANNOT_HOLLOW_MESSAGE });
     expect(refusals.find(body, 9, "none")?.meshToo).toBe(true);
     expect(refusals.find(body, 1, "none")?.meshToo).toBe(false);

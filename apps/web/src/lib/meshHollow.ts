@@ -300,14 +300,17 @@ export class KernelRefusals {
     this.known.set(holder, kept);
   }
 
-  /** The refusal that answers this; one without a floor or anything else beyond the walls answers for all of that too. */
+  /**
+   * The refusal that answers this. The kernel makes the plain walls before a floor of its own and all else, so where it
+   * refused them it refuses these too. Not so the mesh: level by level a thinner floor may fit where the wall's does not.
+   */
   find(shape: WorkplaneShape, wall: number, openings: ShellOpenings, { edges = "round", beyond }: HollowAsk = {}): KernelRefusal | null {
     const kept = this.known.get(shape.importedMesh ?? this);
     if (!kept) return null;
     const body = this.bodyKey(shape);
-    const found = [this.keyOf(body, openings, edges, beyond), this.keyOf(body, openings, edges, undefined)]
-      .flatMap((key) => kept.get(key) ?? []).filter(({ from, to }) => wall >= from && wall <= to);
-    return found.find(({ meshToo }) => meshToo) ?? found[0] ?? null;
+    const at = (what: HollowAsk["beyond"]) => (kept.get(this.keyOf(body, openings, edges, what)) ?? []).filter(({ from, to }) => wall >= from && wall <= to);
+    const asked = at(beyond), plain = at(undefined);
+    return asked.find(({ meshToo }) => meshToo) ?? asked[0] ?? (plain[0] ? { ...plain[0], meshToo: false } : null);
   }
 
   has(shape: WorkplaneShape, wall: number, openings: ShellOpenings, ask?: HollowAsk) {
