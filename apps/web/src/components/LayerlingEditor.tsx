@@ -7559,6 +7559,9 @@ export function LayerlingEditor({
   const sketchEditTurnRef = useRef<SketchEditTurn | null>(null);
   // A body's sketch as it was opened, so Finish leaves a body alone whose sketch was not changed (GP34).
   const openedSketchRef = useRef<OpenedSketch | null>(null);
+  // Counts the sketches opened and left, so work started in one (a body being built, a picture being read) does not land
+  // in the next: cancelled while its body was built, the first sketch closed the second, whose lines were gone (GP34).
+  const sketchSessionRef = useRef(0);
   /**
    * The edited body's own kind and workplane, once its sketch was switched to another kind of body (#655):
    * finishing then makes a new body of that kind in the old one's place, and switching back edits it as before.
@@ -7624,6 +7627,8 @@ export function LayerlingEditor({
         draftTurn: draftOptions?.draftTurn,
       }),
     };
+    sketchSessionRef.current += 1;
+    sketchFinishBusyRef.current = false;
     sketchEditTurnRef.current = turn ?? null;
     const initial = cloneSketchProfile(turn ? turnedSketchProfile(own, turn, "toPlate") : own);
     // Not for a sketch that came back after a reload: what was changed in it before is not known.
@@ -7837,6 +7842,7 @@ export function LayerlingEditor({
   }, [beginSketch, selectedShape, selectedShapes.length, setNotice]);
 
   const cancelSketch = useCallback(() => {
+    sketchSessionRef.current += 1;
     setSketchActive(false);
     setNoteMode(false);
     sketchEditAnchorRef.current = null;
@@ -7888,6 +7894,7 @@ export function LayerlingEditor({
       sketchDraftWriteRef.current?.();
       sketchDraftOpenForRef.current = null;
       sketchDraftWriteRef.current = null;
+      sketchSessionRef.current += 1;
       setSketchActive(false);
       setNoteMode(false);
       sketchEditAnchorRef.current = null;
@@ -8396,9 +8403,11 @@ export function LayerlingEditor({
       return;
     }
     const sourceProjectId = projectInfoRef.current.projectId;
+    const session = sketchSessionRef.current;
     try {
       const prepared = await prepareImportedImage(file);
       if (!sketchActiveRef.current || projectInfoRef.current.projectId !== sourceProjectId) return;
+      if (sketchSessionRef.current !== session) return;
       const dimensions = newImageSides(prepared.pixelWidth, prepared.pixelHeight);
       const image: SketchImage = {
         id: createLocalId("sketch-image"),
@@ -8530,9 +8539,11 @@ export function LayerlingEditor({
 
   const importSketchSvgFile = useCallback(async (file: File, construction: boolean) => {
     const sourceProjectId = projectInfoRef.current.projectId;
+    const session = sketchSessionRef.current;
     try {
       const bytes = new Uint8Array(await file.arrayBuffer());
       if (!sketchActiveRef.current || projectInfoRef.current.projectId !== sourceProjectId) return;
+      if (sketchSessionRef.current !== session) return;
       const source = decodeSvgBytes(bytes);
       const { points, segments } = sketchImportFromSvg(source, {
         construction,
@@ -9051,6 +9062,7 @@ export function LayerlingEditor({
       setNotice(ends.length ? `${message} ${t("status.sketchOpenEndsMarked", { count: ends.length })}` : message, ends.length > 0);
     };
     let resolved: WorkplaneShape | null;
+    const session = sketchSessionRef.current;
     sketchFinishBusyRef.current = true;
     try {
       if (switchedBody) {
@@ -9119,12 +9131,15 @@ export function LayerlingEditor({
         }
       }
     } catch (error) {
+      // Left meanwhile: its open ends are not marked in the next sketch.
+      if (sketchSessionRef.current !== session) return;
       markOpenEnds(error instanceof Error ? localizedError(error.message) : t(sketchOperation === "revolve" ? "status.sketchCannotRevolve" : sketchOperation === "sweep" ? "status.sketchCannotSweep" : "status.sketchCannotExtrude"));
       return;
     } finally {
-      sketchFinishBusyRef.current = false;
+      if (sketchSessionRef.current === session) sketchFinishBusyRef.current = false;
     }
     if (!sketchActiveRef.current || projectInfoRef.current.projectId !== sourceProjectId) return;
+    if (sketchSessionRef.current !== session) return;
     if (edited) {
       // Gone or locked meanwhile (an AI did it): the sketch stays open, and a locked body says so.
       const currentEdited = shapesRef.current.find((shape) => shape.id === edited.id);
