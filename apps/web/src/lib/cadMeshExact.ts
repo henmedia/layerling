@@ -343,7 +343,7 @@ const POLYHEDRON_TRIANGLES = 100;
 
 /**
  * A pyramid or a tetrahedron: every side is one triangle, which on a figure is a sign of a free-form surface. With so
- * few triangles, all of them flat faces between creases, the triangles are the body's own sides (o2gp-91).
+ * few triangles they are taken for the body's own sides, on a coarse ball too: 80 flat faces are quick and valid (o2gp-91).
  */
 function isSmallPolyhedron(seg: MeshSegmentation, triangles: number) {
   return triangles <= POLYHEDRON_TRIANGLES && seg.regions.every((region) => region.surface.kind === "plane" && !region.facet);
