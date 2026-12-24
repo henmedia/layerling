@@ -426,7 +426,8 @@ import { FACE_SKETCH_DEPTH, MAX_SECTION_SKETCH_SEGMENTS, outlineSketchProfile, s
 import { workplaneOutlineLoops } from "@/lib/outlineSketch";
 import { FOOTPRINT_CUT_HEIGHT, footprintCutOffset, projectSectionPoint, SECTION_VIEW_FACE, sectionSvgDocument, sliceMeshContours } from "@/lib/sectionSvg";
 import type { AlignAxis, AlignHandleStatus, AlignSpread, AlignTarget, EdgeTreatmentFeature, EdgeTreatmentHistoryEntry, GridSize, MeasurementAccuracy, ParametricSource, ProjectAsset, ProjectAttachment, ShapeAsset, ShapeCustomization, ShapeKind, SketchImage, SketchOperation, SketchPoint, SketchProfile, SketchRevolveSettings, SketchSegment, ShellEdges, ShellOpenings, ShellSide, SweepAnchor, WorkplaneNote, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
-import { type MeshData, type ShapeUpdatePatch, type ManifoldSolid, MIN_SHAPE_DIMENSION, resetManifoldRuntime, cleanModelDimension, getManifoldRuntime, meshForShape, clearUnplacedMeshCache, importedMeshDeformFrame, importedPieceMesh, forEachShapeWorldPoint, importedMeshWorldPositions, meshReachAlong, formatTriangleCount, boundsForShapes, boundsForCuboids, meshAabb, boundsForPositions, sameShapeApartFromPlacement } from "@/lib/editorMeshCore";
+import { type MeshData, type ShapeUpdatePatch, type ManifoldSolid, MIN_SHAPE_DIMENSION, resetManifoldRuntime, cleanModelDimension, getManifoldRuntime, meshForShape, clearUnplacedMeshCache, importedMeshDeformFrame, importedPieceMesh, forEachShapeWorldPoint, importedMeshWorldPositions, meshReachAlong, formatTriangleCount, boundsForShapes, boundsForCuboids, meshAabb, sameShapeApartFromPlacement } from "@/lib/editorMeshCore";
+import { meshComponentShape, SEPARATE_PARTS_VERTEX_TOLERANCE, separateMeshParts } from "@/lib/separatedParts";
 import { meshFaceComponents as meshFaceComponentsOnGrid, meshPartCount, meshPartCountOfPositions, withCavitiesJoined } from "@/lib/meshPartCount";
 import { weldOnGrid } from "@/lib/gridWeld";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
@@ -917,7 +918,6 @@ const MIN_EDGE_MODIFIER_AMOUNT = 0.001;
 // The worker gives up its search for the largest size after 15 s with the best one so far; a single heavy run of the
 // kernel can go past that, and a timeout here restarts the worker and closes the tool.
 const LARGEST_EDGE_AMOUNT_TIMEOUT_MS = 90_000;
-const SEPARATE_PARTS_VERTEX_TOLERANCE = 0.0005;
 
 
 function parseClipboardShapes(serialized: string): ClipboardPayload<WorkplaneShape> | null {
@@ -2786,62 +2786,6 @@ function meshFaceComponents(mesh: MeshData, tolerance = SEPARATE_PARTS_VERTEX_TO
   return meshFaceComponentsOnGrid(mesh, tolerance, weld);
 }
 
-function meshComponentShape(source: WorkplaneShape, mesh: MeshData, faceIndices: number[], partIndex: number, totalParts: number): WorkplaneShape | null {
-  const worldPositions: number[] = [];
-  faceIndices.forEach((faceIndex) => {
-    const face = mesh.faces[faceIndex];
-    if (!face) return;
-    face.forEach((vertexIndex) => {
-      const vertex = mesh.vertices[vertexIndex];
-      if (vertex) worldPositions.push(vertex[0], vertex[1], vertex[2]);
-    });
-  });
-
-  const bounds = boundsForPositions(worldPositions);
-  if (!bounds) return null;
-  const centerX = (bounds.minX + bounds.maxX) / 2;
-  const centerZ = (bounds.minZ + bounds.maxZ) / 2;
-  const rawWidth = Math.max(MIN_SHAPE_DIMENSION, bounds.maxX - bounds.minX);
-  const rawHeight = Math.max(MIN_SHAPE_DIMENSION, bounds.maxY - bounds.minY);
-  const rawDepth = Math.max(MIN_SHAPE_DIMENSION, bounds.maxZ - bounds.minZ);
-  const width = cleanModelDimension(rawWidth);
-  const height = cleanModelDimension(rawHeight);
-  const depth = cleanModelDimension(rawDepth);
-  const positions = worldPositions.map((value, index) => {
-    if (index % 3 === 0) return value - centerX;
-    if (index % 3 === 1) return value - bounds.minY;
-    return value - centerZ;
-  });
-
-  return canonicalizeShape({
-    id: createLocalId(`${source.id}-part`),
-    name: totalParts > 1 ? t("inspector.separatedPartName", { name: source.name, index: partIndex + 1 }) : source.name,
-    kind: "mesh",
-    color: source.color,
-    hole: source.hole || undefined,
-    x: cleanNearZero(centerX, 0.0005),
-    z: cleanNearZero(centerZ, 0.0005),
-    elevation: cleanNearZero(bounds.minY, 0.0005),
-    size: Math.max(width, depth),
-    width,
-    depth,
-    height,
-    rotation: 0,
-    rotationX: 0,
-    rotationZ: 0,
-    importedMesh: {
-      positions,
-      baseWidth: rawWidth,
-      baseDepth: rawDepth,
-      baseHeight: rawHeight,
-      triangleCount: Math.floor(positions.length / 9),
-      sourceFormat: "json",
-    },
-    locked: false,
-    hidden: source.hidden,
-  });
-}
-
 /**
  * The body a shape becomes when it is wrapped around a cylinder (#106), or
  * why it cannot be. What lies flat on the plate stands up on the wall; the
@@ -3016,16 +2960,6 @@ function makeExactSummary(report: CadModifierExactReport) {
 
 function offersMeshSimplify(shape: WorkplaneShape | null | undefined) {
   return Boolean(shape?.importedMesh && shape.groupOperation !== "bundle" && shape.importedMesh.triangleCount >= MESH_SIMPLIFY_MIN_TRIANGLES);
-}
-
-function separateMeshParts(shape: WorkplaneShape) {
-  const mesh = meshForShape(shape);
-  // A closed cavity stays with the shell around it: torn out it became a body turned inside out (Antigravity round 31).
-  const components = withCavitiesJoined(mesh, meshFaceComponents(mesh).filter((component) => component.length > 0), SEPARATE_PARTS_VERTEX_TOLERANCE);
-  if (components.length <= 1) return [];
-  return components
-    .map((component, index) => meshComponentShape(shape, mesh, component, index, components.length))
-    .filter((part): part is WorkplaneShape => Boolean(part));
 }
 
 /**
