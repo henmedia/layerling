@@ -225,7 +225,8 @@ function textOptions(shape: WorkplaneShape, size: number) {
     bevelSize: bevel * 0.16,
     // At most what the properties field offers (24): a saved design or an MCP call with more would make every letter's
     // rounding millions of triangles (round 40).
-    bevelSegments: Math.min(24, Math.max(1, Number.isFinite(shape.segments) ? shape.segments! : 0)),
+    // Whole steps, as those give (audit gp34-66): with a fraction three.js leaves corners without a place.
+    bevelSegments: Math.min(24, Math.max(1, Number.isFinite(shape.segments) ? Math.round(shape.segments!) : 0)),
   };
 }
 
