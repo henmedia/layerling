@@ -404,6 +404,8 @@ export function useMovablePanel<T extends HTMLElement = HTMLDivElement>(storageK
     /** True while a drag has really moved the panel. */
     dragMoved,
     currentPosition,
+    /** Puts a moved panel back inside its area, from the spot it was put at: for a panel that changed its size itself. */
+    placeAgain,
     moveTo,
     release,
     keepPosition,

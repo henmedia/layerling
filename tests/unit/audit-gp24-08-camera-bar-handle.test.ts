@@ -27,6 +27,7 @@ function mount(element: ReturnType<typeof createElement>) {
 
 const dummyMove = {
   handleProps: {},
+  placeAgain: () => {},
 } as unknown as ReturnType<typeof useMovablePanel>;
 
 function makePointerEvent(type: string, init: { button?: number; clientX?: number; clientY?: number }) {

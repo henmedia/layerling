@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronLeft, ChevronRight, GripHorizontal } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import { t } from "@/lib/i18n";
 import { dragHeldByAnotherPointer } from "@/lib/pointerCapture";
@@ -116,6 +116,16 @@ export function CameraBarHandle({ move, collapsed, onToggle, name, showLabel, hi
   showName?: boolean;
 }) {
   const pressRef = useRef<{ pointerId: number; heldBy: Element | null; x: number; y: number } | null>(null);
+  // Folded low in the view and opened there, the bar ran past the lower edge with most of its buttons. Opened by a click
+  // it comes up as far as it needs, and folded it goes back to where it was put. Not while it is only open for the mouse
+  // over its arrow (`collapsed` stays true then): it would move away from under the pointer.
+  const { placeAgain } = move;
+  useLayoutEffect(() => {
+    placeAgain();
+    // A bar that has too little height takes a second column a frame later and needs less room then.
+    const frame = window.requestAnimationFrame(() => window.requestAnimationFrame(placeAgain));
+    return () => window.cancelAnimationFrame(frame);
+  }, [collapsed, placeAgain]);
   return (
     <div
       className="camera-controls-handle"
