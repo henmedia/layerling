@@ -7121,6 +7121,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "camera.tapeLengthMoves": "הקלדת אורך: «{name}» זז לאורך הקו; אורך שלילי מעביר אותו מעבר לנקודה השנייה",
   "camera.tapeLengthAlong": "מרחק לאורך {axis}: הגוף זז לאורך {axis} בלבד",
   "camera.tapeLengthLocked": "«{name}» נעול, ולכן אורך מוקלד לא יכול להזיז אותו",
+  "camera.tapeLengthHidden": "«{name}» מוסתר, ולכן אורך מוקלד לא מזיז אותו. יש להציג אותו קודם.",
   "camera.tapeLengthSameBody": "שתי הנקודות על אותו גוף, ולכן לאורך מוקלד אין מה להזיז",
   "camera.tapeLengthNoBody": "אף נקודה לא נמצאת על גוף, ולכן לאורך מוקלד אין מה להזיז",
   "camera.tapeLengthEdge": "אי אפשר להקליד קצה נמדד: יש למדוד בין שתי נקודות כדי להזיז גוף",

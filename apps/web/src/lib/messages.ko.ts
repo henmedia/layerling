@@ -6955,6 +6955,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "camera.tapeLengthMoves": "길이 입력: “{name}” 바디가 선을 따라 이동합니다. 음수 길이를 입력하면 반대쪽 점 너머로 이동합니다",
   "camera.tapeLengthAlong": "{axis}축 거리: 바디가 {axis}축을 따라서만 이동합니다",
   "camera.tapeLengthLocked": "“{name}” 바디가 잠겨 있어 입력한 길이로 이동할 수 없습니다",
+  "camera.tapeLengthHidden": "“{name}” 바디가 숨겨져 있어 입력한 길이로 이동하지 않습니다. 먼저 표시하세요.",
   "camera.tapeLengthSameBody": "두 점이 모두 같은 바디 위에 있어 입력한 길이로 이동할 대상이 없습니다",
   "camera.tapeLengthNoBody": "두 점 모두 바디 위에 있지 않아 입력한 길이로 이동할 대상이 없습니다",
   "camera.tapeLengthEdge": "측정된 모서리는 길이를 직접 입력할 수 없습니다. 바디를 이동하려면 두 점 사이의 거리를 측정하세요",

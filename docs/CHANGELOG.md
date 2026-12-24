@@ -8,6 +8,22 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **French cleat (Discussion #1625, frankyvee):** A new shape in the wall systems, to hang things on a wall and lift them off again: two rails with one sloped edge each, one for the wall and one for the back of the object, both side by side or one alone. Length, height, thickness, angle (30 to 60°), play and the countersunk screw holes can be set, and stay settable after saving. Both rails lie on their large face and print without supports; each goes out to STEP as one exact body. Also as `create_french_cleat` for AI assistants.
 
+- **DXF import: US survey feet, inches, yards and miles, decametres and hectometres (PR #3025, Hainlein4711):** A DXF drawn in US survey feet, as land surveyors in the United States use them, was read as millimetres: the part came in about 305 times too small, with the note that the file states no unit. The same went for US survey inches, yards and miles and for decametres and hectometres. All six are now converted to millimetres, and the note names the unit.
+
+- **A typed number and then another slider are two steps to undo:** typing a number and pulling the slider of another value right after it wrote one step for every move of the slider. Now the number is one step and the pull the next. A value greyed out while it is dragged also no longer keeps Undo and saving waiting.
+
+- **Vase:** a second finger on the outline of your own leaf no longer ends the first finger's drag or counts it twice, and the purpose (vase, pot, lamp) chosen right after typing a number keeps the number.
+
+- **Movable windows stay within reach:** a tool's window, the object list, the view bar and all other movable windows come back into the view when the view gets lower while the browser window keeps its size, for example when the ribbon unfolds or focus mode ends. Before, they could end up below the edge.
+
+- **Narrow phones:** with several build plates the object list shows the count of bodies in full again, and in focus mode the settings button no longer lies under the button that leaves it.
+
+- **Layer view:** a design left while the layer view is open opens again where you looked before, not close up at a finding.
+
+- **A typed length no longer moves a hidden body:** the tape measure's label says that the body is hidden and has to be shown first.
+
+- **Measurements in your language's numbers:** the labels of the tape measure, the protractor and the section view's measure write 12,50 where your language has a comma. Both 12,50 and 12.50 can still be typed.
+
 - **Turned bodies snap where they really end:** A post turned about its own axis snapped by an invisible box turned with it and stopped up to 4 mm beside its neighbour. Dragging, the arrows, the side and height handles and centring on a face now go by the body itself. The frame round several bodies and the sizes it shows lie on the bodies too. Turned bundles still go by their box.
 
 - **Surface texture: knurling out of the body raises its diamonds, and a hole in the side leaves the inside smooth (#3019, #3020, ddemtlapps):** With **Direction** at **Out of the body** or **Both, centred**, knurling raised the crossing lines and left the diamonds as pits, a knurl turned inside out. The diamonds now stand out whichever way it goes. On a hollow body with a hole in its side, a pattern on the outside also came out on the inner wall right across from the hole; an inner wall now counts as one as a whole, so it stays smooth there. Choosing **Knurling** after **Bumps** starts pointed again instead of keeping the bumps' half round profile. A body textured before keeps its look until you press **Change texture**.

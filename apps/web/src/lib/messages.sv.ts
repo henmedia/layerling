@@ -7046,6 +7046,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "camera.tapeLengthMoves": "Ange en längd: “{name}” flyttas längs linjen; en negativ längd flyttar den förbi den andra punkten",
   "camera.tapeLengthAlong": "Avstånd längs {axis}: kroppen flyttas endast längs {axis}",
   "camera.tapeLengthLocked": "“{name}” är låst, så en angiven längd kan inte flytta den",
+  "camera.tapeLengthHidden": "“{name}” är dold, så en angiven längd flyttar den inte. Visa den först.",
   "camera.tapeLengthSameBody": "Båda punkterna ligger på samma kropp, så en angiven längd har inget att flytta",
   "camera.tapeLengthNoBody": "Ingen av punkterna ligger på en kropp, så en angiven längd har inget att flytta",
   "camera.tapeLengthEdge": "En uppmätt kant kan inte skrivas in: mät mellan två punkter för att flytta en kropp",

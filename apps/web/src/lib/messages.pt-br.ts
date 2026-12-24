@@ -6961,6 +6961,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "camera.tapeLengthMoves": "Digite um comprimento: “{name}” se move ao longo da linha; um comprimento negativo o leva além do outro ponto",
   "camera.tapeLengthAlong": "Distância ao longo de {axis}: o sólido se move apenas ao longo de {axis}",
   "camera.tapeLengthLocked": "“{name}” está bloqueado, então um comprimento digitado não pode movê-lo",
+  "camera.tapeLengthHidden": "“{name}” está oculto, então um comprimento digitado não o move. Mostre-o primeiro.",
   "camera.tapeLengthSameBody": "Os dois pontos ficam no mesmo sólido, então um comprimento digitado não tem o que mover",
   "camera.tapeLengthNoBody": "Nenhum dos dois pontos fica em um sólido, então um comprimento digitado não tem o que mover",
   "camera.tapeLengthEdge": "Uma aresta medida não pode ser digitada: meça entre dois pontos para mover um sólido",

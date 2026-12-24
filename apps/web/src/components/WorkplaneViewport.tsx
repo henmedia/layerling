@@ -1318,7 +1318,7 @@ function SectionMeasureOverlay({ overlay }: { overlay: SectionMeasureOverlayStat
             : <circle className={`section-measure-hover ${overlay.hover.kind}`} cx={overlay.hover.x} cy={overlay.hover.y} r="5" />
         ) : null}
       </svg>
-      {overlay.label ? <span className="tape-label section-measure-label" style={{ left: overlay.label.x, top: overlay.label.y }}>{overlay.label.text}</span> : null}
+      {overlay.label ? <span className="tape-label section-measure-label" style={{ left: overlay.label.x, top: overlay.label.y }}>{shownNumber(overlay.label.text)}</span> : null}
     </div>
   );
 }
@@ -2420,6 +2420,8 @@ function resizeSelectionToSizes(
 const TAPE_PANEL: MovablePanelOptions = {
   floatingStyle: { animation: "none" },
   area: (panel) => panel.closest<HTMLElement>(".workplane-stage"),
+  // It hangs in the view bar, whose buttons stand in two columns once the view gets lower.
+  watchSize: true,
 };
 
 function MovableTapePanel({ children }: { children: ReactNode }) {

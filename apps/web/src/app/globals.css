@@ -18990,6 +18990,19 @@ html[data-theme="dark"] .theme-check {
   }
 }
 
+/* The narrowest phones: with plates the title bar has six buttons, and the bodies on the plate and in the design
+   ("12/24") were cut off beside them. */
+@media (max-width: 400px) {
+  .outliner-header .outliner-close-button,
+  .outliner-header .outliner-help-link {
+    width: 22px;
+  }
+
+  .outliner-header .outliner-header-actions {
+    gap: 1px;
+  }
+}
+
 .outliner-count-badge {
   display: inline-flex;
   align-items: center;

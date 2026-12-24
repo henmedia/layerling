@@ -7001,6 +7001,7 @@ export const MESSAGES_EN = {
   "camera.tapeLengthMoves": "Type a length: “{name}” moves along the line; a negative length takes it past the other point",
   "camera.tapeLengthAlong": "Distance along {axis}: the body moves along {axis} only",
   "camera.tapeLengthLocked": "“{name}” is locked, so a typed length cannot move it",
+  "camera.tapeLengthHidden": "“{name}” is hidden, so a typed length does not move it. Show it first.",
   "camera.tapeLengthSameBody": "Both points lie on the same body, so a typed length has nothing to move",
   "camera.tapeLengthNoBody": "Neither point lies on a body, so a typed length has nothing to move",
   "camera.tapeLengthEdge": "A measured edge cannot be typed: measure between two points to move a body",

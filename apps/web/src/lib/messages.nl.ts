@@ -6974,6 +6974,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "camera.tapeLengthMoves": "Lengte typen: ‘{name}’ schuift langs de lijn; een negatieve lengte schuift het voorbij het andere punt",
   "camera.tapeLengthAlong": "Afstand langs {axis}: het lichaam schuift alleen langs {axis}",
   "camera.tapeLengthLocked": "‘{name}’ is vergrendeld, dus een getypte lengte kan het niet verschuiven",
+  "camera.tapeLengthHidden": "‘{name}’ is verborgen, dus een getypte lengte verschuift het niet. Toon het eerst.",
   "camera.tapeLengthSameBody": "Beide punten liggen op hetzelfde lichaam, dus een getypte lengte heeft niets te verschuiven",
   "camera.tapeLengthNoBody": "Geen van beide punten ligt op een lichaam, dus een getypte lengte heeft niets te verschuiven",
   "camera.tapeLengthEdge": "Een gemeten rand kan niet getypt worden: meet tussen twee punten om een lichaam te verschuiven",

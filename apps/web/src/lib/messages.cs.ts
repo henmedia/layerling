@@ -123,6 +123,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "camera.tapeLengthMoves": "Zadejte délku: „{name}“ se posune podél čáry; záporná délka ho posune za druhý bod",
   "camera.tapeLengthAlong": "Vzdálenost podél {axis}: těleso se posune jen podél {axis}",
   "camera.tapeLengthLocked": "Objekt „{name}“ je zamčen, zadaná délka s ním nepohne",
+  "camera.tapeLengthHidden": "Objekt „{name}“ je skrytý, zadaná délka s ním nepohne. Nejdřív jej zobrazte.",
   "camera.tapeLengthSameBody": "Oba body leží na stejném tělese, zadaná délka nemá čím posunout",
   "camera.tapeLengthNoBody": "Žádný z bodů neleží na tělese, zadaná délka nemá čím posunout",
   "camera.tapeLengthEdge": "Délku změřené hrany nelze zadat: změřte mezi dvěma body, abyste posunuli těleso",

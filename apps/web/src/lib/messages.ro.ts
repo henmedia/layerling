@@ -7136,6 +7136,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "camera.tapeLengthMoves": "Introdu o lungime: „{name}” se mută de-a lungul liniei; o lungime negativă îl duce dincolo de celălalt punct",
   "camera.tapeLengthAlong": "Distanță de-a lungul {axis}: corpul se mută numai de-a lungul {axis}",
   "camera.tapeLengthLocked": "„{name}” este blocat, deci o lungime introdusă nu îl poate muta",
+  "camera.tapeLengthHidden": "„{name}” este ascuns, deci o lungime introdusă nu îl mută. Arată-l mai întâi.",
   "camera.tapeLengthSameBody": "Ambele puncte se află pe același corp, deci o lungime introdusă nu are ce muta",
   "camera.tapeLengthNoBody": "Niciun punct nu se află pe un corp, deci o lungime introdusă nu are ce muta",
   "camera.tapeLengthEdge": "O muchie măsurată nu poate fi introdusă: măsoară între două puncte pentru a muta un corp",

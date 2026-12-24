@@ -6963,6 +6963,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "camera.tapeLengthMoves": "長さを入力すると、「{name}」が線に沿って動きます。マイナスの長さなら、もう一方の点をこえて動きます",
   "camera.tapeLengthAlong": "{axis}方向の距離：ボディは{axis}方向にだけ動きます",
   "camera.tapeLengthLocked": "「{name}」はロックされているので、入力した長さでは動きません",
+  "camera.tapeLengthHidden": "「{name}」は非表示なので、入力した長さでは動きません。先に表示してください。",
   "camera.tapeLengthSameBody": "両方の点が同じボディの上にあるので、入力した長さで動かすものがありません",
   "camera.tapeLengthNoBody": "どちらの点もボディの上にないので、入力した長さで動かすものがありません",
   "camera.tapeLengthEdge": "測ったエッジの長さは入力できません。ボディを動かすには、2つの点の間を測ってください",

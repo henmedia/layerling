@@ -57,10 +57,10 @@ export type MovablePanelOptions = {
    */
   keptHeight?: (panel: HTMLElement) => number;
   /**
-   * A moved panel is put back inside whenever its area or the panel itself changes size, not only the window: the
-   * favourites bar ran out of the view when the focus mode ended (the view grew shorter, the window did not), when the
-   * controls were made larger and when it unfolded near an edge (Discussion #2327). The same for the properties, moved
-   * on a phone held sideways and opened upright.
+   * A moved panel is put back inside also when the panel itself or what it hangs in changes size: the favourites bar
+   * ran out of the view when the controls were made larger and when it unfolded near an edge (Discussion #2327), and so
+   * did the properties, moved on a phone held sideways and opened upright. The area's own size is watched for every
+   * panel. Not for a panel with `keptHeight`, which would stay as low as its shortest content once let it.
    */
   watchSize?: boolean;
 };
@@ -217,17 +217,19 @@ export function useMovablePanel<T extends HTMLElement = HTMLDivElement>(storageK
     const current = placementRef.current;
     if (!current) return;
     const next = place(wantedRef.current ?? current.position);
-    // Out of sight there is nothing to measure (the editor behind the overview): a panel whose size is watched is placed
-    // again as soon as it shows, and stays where it was put until then.
-    if (!next && watchSize) return;
+    // Out of sight there is nothing to measure (the editor behind the overview): the panel is placed again as soon as
+    // its area shows, and stays where it was put until then.
+    if (!next) return;
     // A window dragged larger or smaller sends many of these; where nothing changed, the panel is not set again.
     if (
-      next && next.position.left === current.position.left && next.position.top === current.position.top &&
+      next.position.left === current.position.left && next.position.top === current.position.top &&
       next.origin.left === current.origin.left && next.origin.top === current.origin.top && next.scale === current.scale &&
       next.areaHeight === current.areaHeight && next.keptHeight === current.keptHeight
     ) return;
+    // Put back inside, a bar takes the panels that hang in it along: they are told, as after a drag.
+    if (next.position.left !== current.position.left || next.position.top !== current.position.top) announceRef.current = true;
     setPlacement(next);
-  }, [place, watchSize]);
+  }, [place]);
   // A remembered spot is measured while the stylesheet still docks the panel. Where the floating one is wider (the
   // properties on a phone), it is placed once more before the page is painted, or it stood out at the area's edge.
   const floats = placement !== null;
@@ -239,17 +241,19 @@ export function useMovablePanel<T extends HTMLElement = HTMLDivElement>(storageK
     const panel = panelRef.current;
     const bar = panel ? belowRef.current?.(panel) : null;
     const watched = bar ? [bar] : [];
+    // The view gets lower while the window keeps its size when the ribbon unfolds or grows, or the focus mode ends: every
+    // panel standing low in it lay below its edge then, its title bar out of reach.
+    const areaElement = panel ? areaRef.current?.(panel) ?? (panel.offsetParent instanceof HTMLElement ? panel.offsetParent : null) : null;
+    if (areaElement) watched.push(areaElement);
     if (watchSize && panel) {
-      const areaElement = areaRef.current?.(panel) ?? (panel.offsetParent instanceof HTMLElement ? panel.offsetParent : null);
       watched.push(panel);
-      if (areaElement) watched.push(areaElement);
       // And what it hangs in: the view bar takes a second column a frame after the view got lower, and its button, which
       // the panel's left and top count from, stands elsewhere then. The panel is out of their flow: it changes no size there.
       for (let element = panel.parentElement; element && element !== areaElement && areaElement?.contains(element); element = element.parentElement) watched.push(element);
     }
     // A drag down shortens the panel; that is no change to put it back for, at the spot from before the drag.
     const onSize = () => {
-      if (!watchSize || !dragRef.current) placeAgain();
+      if (!dragRef.current) placeAgain();
     };
     const observer = watched.length > 0 && typeof ResizeObserver !== "undefined" ? new ResizeObserver(onSize) : null;
     watched.forEach((element) => observer?.observe(element));

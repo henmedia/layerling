@@ -85,10 +85,14 @@ const MAX_DXF_JOIN_CHECKS = 4_000_000;
  */
 const MAX_DXF_SPLINE_STEPS = 16_000_000;
 
+/** The US survey foot in mm: 1200/3937 m, a hair longer than the foot of 304.8 mm. */
+const US_SURVEY_FOOT = 1_200_000 / 3937;
 /** $INSUNITS: millimetres per unit and the unit's name. 0 is "unitless". */
 const UNITS: Record<number, [number, string]> = {
   1: [25.4, "in"], 2: [304.8, "ft"], 3: [1609344, "mi"], 4: [1, "mm"], 5: [10, "cm"], 6: [1000, "m"], 7: [1e6, "km"],
   8: [25.4e-6, "µin"], 9: [0.0254, "mil"], 10: [914.4, "yd"], 13: [0.001, "µm"], 14: [100, "dm"],
+  15: [10_000, "dam"], 16: [100_000, "hm"],
+  21: [US_SURVEY_FOOT, "US survey ft"], 22: [US_SURVEY_FOOT / 12, "US survey in"], 23: [US_SURVEY_FOOT * 3, "US survey yd"], 24: [US_SURVEY_FOOT * 5280, "US survey mi"],
 };
 
 type Pair = readonly [number, string];

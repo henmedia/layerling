@@ -7286,6 +7286,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "camera.tapeLengthMoves": "Wpisz długość: „{name}” przesunie się wzdłuż linii, a ujemna długość przesunie go za drugi punkt",
   "camera.tapeLengthAlong": "Odległość wzdłuż {axis}: bryła przesunie się tylko wzdłuż {axis}",
   "camera.tapeLengthLocked": "Obiekt „{name}” jest zablokowany, więc wpisana długość go nie przesunie",
+  "camera.tapeLengthHidden": "Obiekt „{name}” jest ukryty, więc wpisana długość go nie przesunie. Najpierw go pokaż.",
   "camera.tapeLengthSameBody": "Oba punkty leżą na tej samej bryle, więc wpisana długość nie ma czego przesunąć",
   "camera.tapeLengthNoBody": "Żaden z punktów nie leży na bryle, więc wpisana długość nie ma czego przesunąć",
   "camera.tapeLengthEdge": "Długości zmierzonej krawędzi nie można wpisać: zmierz między dwoma punktami, aby przesunąć bryłę",

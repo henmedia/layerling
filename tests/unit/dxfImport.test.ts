@@ -69,6 +69,22 @@ describe("DXF import (#774): a part outline as a sketch", () => {
     expect(ellipseBox.maxZ - ellipseBox.minZ).toBeCloseTo(10, 6);
   });
 
+  it.each([
+    [15, "dam", 10_000],
+    [16, "hm", 100_000],
+    [21, "US survey ft", 1_200_000 / 3937],
+    [22, "US survey in", 100_000 / 3937],
+    [23, "US survey yd", 3_600_000 / 3937],
+    [24, "US survey mi", (5280 * 1_200_000) / 3937],
+  ])("converts $INSUNITS %i (%s) to millimetres", (code, unit, millimetres) => {
+    const text = ["0", "SECTION", "2", "HEADER", "9", "$INSUNITS", "70", String(code), "0", "ENDSEC", "0", "SECTION", "2", "ENTITIES",
+      "0", "CIRCLE", "8", "0", "10", "0", "20", "0", "40", "1", "0", "ENDSEC", "0", "EOF"].join("\n");
+    const result = sketchProfileFromDxf(text);
+    expect(result.unitless).toBe(false);
+    expect(result.unit).toBe(unit);
+    expect(result.width / (2 * millimetres)).toBeCloseTo(1, 9);
+  });
+
   it("converts inches to millimetres", () => {
     const result = sketchProfileFromDxf(fixture("inch-rectangle.dxf"));
     expect(result.unit).toBe("in");

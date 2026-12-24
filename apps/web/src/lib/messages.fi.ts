@@ -6955,6 +6955,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "camera.tapeLengthMoves": "Kirjoita pituus: kappale ”{name}” siirtyy viivaa pitkin; negatiivinen pituus vie sen toisen pisteen ohi",
   "camera.tapeLengthAlong": "Etäisyys akselilla {axis}: kappale siirtyy vain akselin {axis} suunnassa",
   "camera.tapeLengthLocked": "”{name}” on lukittu, joten kirjoitettu pituus ei voi siirtää sitä",
+  "camera.tapeLengthHidden": "”{name}” on piilotettu, joten kirjoitettu pituus ei siirrä sitä. Tuo se ensin näkyviin.",
   "camera.tapeLengthSameBody": "Molemmat pisteet ovat samassa kappaleessa, joten kirjoitetulla pituudella ei ole mitään siirrettävää",
   "camera.tapeLengthNoBody": "Kumpikaan piste ei ole kappaleessa, joten kirjoitetulla pituudella ei ole mitään siirrettävää",
   "camera.tapeLengthEdge": "Mitattua särmää ei voi syöttää lukuna: mittaa kahden pisteen väli siirtääksesi kappaletta",

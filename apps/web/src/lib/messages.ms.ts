@@ -6955,6 +6955,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "camera.tapeLengthMoves": "Masukkan panjang: “{name}” bergerak sepanjang garisan; nilai negatif menggerakkannya melepasi titik yang satu lagi",
   "camera.tapeLengthAlong": "Jarak sepanjang {axis}: badan hanya bergerak sepanjang {axis}",
   "camera.tapeLengthLocked": "“{name}” dikunci, jadi panjang yang dimasukkan tidak dapat menggerakkannya",
+  "camera.tapeLengthHidden": "“{name}” disembunyikan, jadi panjang yang dimasukkan tidak menggerakkannya. Paparkannya dahulu.",
   "camera.tapeLengthSameBody": "Kedua-dua titik berada pada badan yang sama, jadi panjang yang dimasukkan tidak menggerakkan apa-apa",
   "camera.tapeLengthNoBody": "Kedua-dua titik tidak berada pada badan, jadi panjang yang dimasukkan tidak menggerakkan apa-apa",
   "camera.tapeLengthEdge": "Tepi yang diukur tidak boleh ditetapkan melalui input: ukur antara dua titik untuk menggerakkan badan",

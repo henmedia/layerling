@@ -6963,6 +6963,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "camera.tapeLengthMoves": "输入长度：“{name}”沿线移动；负值会把它移过另一个点",
   "camera.tapeLengthAlong": "沿 {axis} 的距离：物体只沿 {axis} 移动",
   "camera.tapeLengthLocked": "“{name}”已锁定，输入的长度无法移动它",
+  "camera.tapeLengthHidden": "“{name}”已隐藏，输入的长度不会移动它。请先将其显示。",
   "camera.tapeLengthSameBody": "两个点在同一个物体上，输入的长度没有可移动的物体",
   "camera.tapeLengthNoBody": "两个点都不在物体上，输入的长度没有可移动的物体",
   "camera.tapeLengthEdge": "测量的整条边不能输入长度：请在两点之间测量以移动物体",

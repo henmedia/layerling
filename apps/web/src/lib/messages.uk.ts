@@ -7403,6 +7403,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "camera.tapeLengthMoves": "Введіть довжину: «{name}» переміститься вздовж лінії; від’ємна довжина заводить його за іншу точку",
   "camera.tapeLengthAlong": "Відстань уздовж {axis}: тіло переміщується лише вздовж {axis}",
   "camera.tapeLengthLocked": "«{name}» заблоковано, тому введена довжина не може його перемістити",
+  "camera.tapeLengthHidden": "«{name}» сховано, тому введена довжина його не перемістить. Спочатку покажіть його.",
   "camera.tapeLengthSameBody": "Обидві точки лежать на одному тілі, тому введеній довжині нічого переміщувати",
   "camera.tapeLengthNoBody": "Жодна з точок не лежить на тілі, тому введеній довжині нічого переміщувати",
   "camera.tapeLengthEdge": "Довжину виміряного ребра не можна ввести: щоб перемістити тіло, виміряйте відстань між двома точками",

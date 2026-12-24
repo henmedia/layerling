@@ -27,7 +27,7 @@ export function TapeLengthField({
 }: {
   x: number;
   y: number;
-  /** What the measurement reads, as the label shows it. */
+  /** What the measurement reads, to the label's places; written with a point, as in every field that is typed in. */
   length: string;
   /** The reach along each axis the label's tip lists, none when the measurement runs along one axis. */
   axes: ReadonlyArray<{ axis: TapeAxis; text: string }>;

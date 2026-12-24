@@ -15,6 +15,7 @@ import { Info, Scissors, AlignCenter, Amphora, Boxes, ClipboardPaste, Cone, Chev
 import { firstInnerShapeLocked, groupHeld, holdsShapeLock } from "@/lib/shapeLock";
 import { allowsTypedAboveSliderMax, selectionSizeFields, selectionTakesSizes } from "@/lib/selectionSizes";
 import { createPortal } from "react-dom";
+import { leaveFieldForDrag } from "@/lib/blurActiveTextField";
 import { boltPinDiameter, boltSplitFits } from "@/lib/boltSplit";
 import { Fragment, createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type PointerEvent as ReactPointerEvent, type Dispatch, type SetStateAction } from "react";
 import { DEFAULT_SKADIS_PATTERN_RIB, MAX_SKADIS_PATTERN_RIB, MIN_SKADIS_PATTERN_RIB, normalizeSkadisBoardPattern, normalizeSkadisPatternRib, SKADIS_BOARD_PATTERNS, skadisPatternRing, type SkadisBoardPattern } from "@/lib/skadisBoardPattern";
@@ -4824,12 +4825,13 @@ function getShapePropertiesWithAppLimits(
       properties.push({
         ...purpose,
         onChange: (value: string) => {
-          if (value === vase.purpose) return;
-          // The size it was asked for last, drawn on the board a moment ago, say.
-          const asked = vaseAsAsked({ id: shape.id, width, depth, height: shape.height, vase: shape.vase });
-          const { patch, size: start } = vasePurposeChoice(vase, value, asked);
+          // The vase it was asked for last, as in setVase: a number just typed, a size drawn on the board a moment ago.
+          const asked = vaseAsAsked({ id: shape.id, width, depth, height: shape.height, vase });
+          const askedVase = normalizeVaseSettings(asked.vase);
+          if (value === askedVase.purpose) return;
+          const { patch, size: start } = vasePurposeChoice(askedVase, value, asked);
           const frame = start ? { width: start.width, depth: start.width, height: start.height } : { width, depth, height: shape.height };
-          applyVaseChange({ id: shape.id, ...frame }, normalizeVaseSettings({ ...vase, ...patch }), (vasePatch) => onUpdate(vasePatch), Boolean(start));
+          applyVaseChange({ id: shape.id, ...frame }, normalizeVaseSettings({ ...askedVase, ...patch }), (vasePatch) => onUpdate(vasePatch), Boolean(start));
         },
       });
     }
@@ -11705,7 +11707,7 @@ export function CompactMeasureField({ label, value, min, max, workspace, disable
   const targetId = useContext(ShapeTargetContext);
   const inputRef = useRef<HTMLInputElement>(null);
   const editingTargetRef = useRef<string | null>(null);
-  const holdInteraction = useInteractionHold(onInteractionActiveChange);
+  const holdInteraction = useInteractionHold(onInteractionActiveChange, disabled);
   const step = displayStepFromMillimeters(0.1, workspace);
   const shown = formatPropertyNumber(millimetersToDisplay(value, workspace), workspace.accuracy, step);
   const [draft, setDraftState] = useState<string | null>(null);
@@ -11803,7 +11805,7 @@ export function NameListFields({ disabled, onTextTags, onInteractionActiveChange
   onTextTags: (names: string[], gap: number) => void;
   onInteractionActiveChange?: (active: boolean) => void;
 }) {
-  const holdInteraction = useInteractionHold(onInteractionActiveChange);
+  const holdInteraction = useInteractionHold(onInteractionActiveChange, disabled);
   const [names, setNames] = useState("");
   const nameList = namesFromList(names);
   return (
@@ -11842,7 +11844,7 @@ export function TextBlockCard({ shapeId, text, workspace, disabled, onTextBlock,
   onTextBlock: (lines: string[], options: TextBlockOptions) => void;
   onInteractionActiveChange?: (active: boolean) => void;
 }) {
-  const holdInteraction = useInteractionHold(onInteractionActiveChange);
+  const holdInteraction = useInteractionHold(onInteractionActiveChange, disabled);
   const [open, setOpen] = useState(false);
   useEffect(() => {
     if (!open) holdInteraction(false);
@@ -12013,7 +12015,7 @@ export function TagBackFields({ back, layers, flush, font, followsTag, workspace
   onChange: (back: TagBack | null) => void;
   onInteractionActiveChange?: (active: boolean) => void;
 }) {
-  const holdInteraction = useInteractionHold(onInteractionActiveChange);
+  const holdInteraction = useInteractionHold(onInteractionActiveChange, disabled);
   const [draft, setDraft] = useState(back?.text ?? "");
   // What the text, size, depth and fill are once the text is written, kept while the box is empty.
   const [kept, setKept] = useState({ size: back?.size ?? DEFAULT_BACK_SIZE, depth: back?.depth ?? DEFAULT_BACK_DEPTH, fill: back?.fill, ownFont: back?.ownFont });
@@ -16108,8 +16110,11 @@ export function SnapGridControl({
  * slider, the name to drag), each holding under its own name: the field's blur when the slider below it is pressed
  * released the slider's hold in the middle of its drag, and every step became a change of its own (Antigravity,
  * round 31). The editor hears only when the first takes hold and when the last lets go.
+ *
+ * `disabled`: a control that is greyed out while it is in use (its body is locked, or being built anew) loses the focus
+ * without a `blur` as well, so it lets go by itself.
  */
-function useInteractionHold(onInteractionActiveChange?: (active: boolean) => void) {
+function useInteractionHold(onInteractionActiveChange?: (active: boolean) => void, disabled = false) {
   const heldRef = useRef(new Set<string>());
   const callbackRef = useRef(onInteractionActiveChange);
   callbackRef.current = onInteractionActiveChange;
@@ -16118,6 +16123,11 @@ function useInteractionHold(onInteractionActiveChange?: (active: boolean) => voi
     heldRef.current.clear();
     callbackRef.current?.(false);
   }, []);
+  useEffect(() => {
+    if (!disabled || !heldRef.current.size) return;
+    heldRef.current.clear();
+    callbackRef.current?.(false);
+  }, [disabled]);
   return useCallback((active: boolean, source = "field") => {
     const held = heldRef.current;
     const wasHeld = held.size > 0;
@@ -16141,7 +16151,7 @@ function CustomColorInput({ color, ariaLabel, disabled, onCommit, onInteractionA
   onInteractionActiveChange?: (active: boolean) => void;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
-  const holdInteraction = useInteractionHold(onInteractionActiveChange);
+  const holdInteraction = useInteractionHold(onInteractionActiveChange, disabled);
   const commitRef = useRef(onCommit);
   commitRef.current = onCommit;
   useEffect(() => {
@@ -16190,7 +16200,7 @@ function HexColorField({ color, placeholder, disabled, onCommit, onInteractionAc
   const [draft, setDraft] = useState<string | null>(null);
   // The typed text, read at once: Esc blurs the field before React has the cleared draft.
   const draftRef = useRef<string | null>(null);
-  const holdInteraction = useInteractionHold(onInteractionActiveChange);
+  const holdInteraction = useInteractionHold(onInteractionActiveChange, disabled);
   const label = t("aria.colorHex", { name: t("inspector.color") });
   const setTyped = (value: string | null) => {
     draftRef.current = value;
@@ -16415,7 +16425,7 @@ export function RangeProperty({
   const [infoOpen, setInfoOpen] = useState(false);
   const targetId = useContext(ShapeTargetContext);
   const editingTargetRef = useRef<string | null>(null);
-  const holdInteraction = useInteractionHold(onInteractionActiveChange);
+  const holdInteraction = useInteractionHold(onInteractionActiveChange, disabled);
   const snapStepMm = useContext(SliderSnapContext);
   const draggingSliderRef = useRef(false);
   // Where a drag of the slider started, for the side a value inside the gap goes to.
@@ -16665,15 +16675,27 @@ export function RangeProperty({
             if (dragHeldByAnotherPointer(scrubRef.current, event.pointerId)) return;
             // The end of the last drag never came: what it held is let go before the new one begins.
             if (scrubRef.current?.moved) holdInteraction(false, "scrub");
+            // Nor did a click have to follow it: this press is a new one, and its click goes into the field.
+            scrubbedRef.current = false;
             capturePointer(event.currentTarget, event.pointerId);
             scrubRef.current = { pointerId: event.pointerId, heldBy: event.currentTarget, x: event.clientX, start: controlValue, moved: false };
           }}
           onPointerMove={(event) => {
             const scrub = scrubRef.current;
             if (!scrub || scrub.pointerId !== event.pointerId) return;
+            const name = event.currentTarget;
             const dx = event.clientX - scrub.x;
             if (!scrub.moved) {
               if (Math.abs(dx) < SCRUB_START_PX) return;
+              // A number typed in another row can take this row away or grey it out, as at the slider: no drag then.
+              leaveFieldForDrag(name.closest(".range-property"));
+            }
+            if (!name.isConnected || numberInputRef.current?.disabled) {
+              scrubRef.current = null;
+              if (scrub.moved) holdInteraction(false, "scrub");
+              return;
+            }
+            if (!scrub.moved) {
               scrub.moved = true;
               holdInteraction(true, "scrub");
             }
@@ -16771,10 +16793,14 @@ export function RangeProperty({
           onBlur={() => holdInteraction(false, "slider")}
           onPointerDown={(event) => {
             const pointerId = event.pointerId;
+            const pressedSlider = event.currentTarget;
             // A second finger on the slider the first one still drags: the first one's end is the drag's end. That is for a
             // slider the browser drives; the one a finger drives lib/rangeTouch.ts keeps from a second one.
             const pressed = sliderPointerRef.current;
-            if (pressed !== null && pressed !== pointerId && event.currentTarget.hasPointerCapture?.(pressed)) return;
+            if (pressed !== null && pressed !== pointerId && pressedSlider.hasPointerCapture?.(pressed)) return;
+            // A number typed in another row is a step of its own, before this drag. It can take this slider away or grey it out.
+            leaveFieldForDrag(pressedSlider.closest(".range-property"));
+            if (!pressedSlider.isConnected || pressedSlider.disabled) return;
             window.clearTimeout(sliderReleaseTimerRef.current);
             sliderReleaseListenerRef.current?.();
             sliderPointerRef.current = pointerId;
@@ -16836,7 +16862,7 @@ function TextProperty({ label, value, hint, showHint, warning, multiline, rows =
   const [infoOpen, setInfoOpen] = useState(false);
   const targetId = useContext(ShapeTargetContext);
   const editingTargetRef = useRef<string | null>(null);
-  const holdInteraction = useInteractionHold(onInteractionActiveChange);
+  const holdInteraction = useInteractionHold(onInteractionActiveChange, disabled);
   const field = useRef<HTMLInputElement | HTMLTextAreaElement>(null);
   const editing = useRef(false);
   const composing = useRef(false);

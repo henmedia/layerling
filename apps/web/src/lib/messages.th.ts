@@ -6955,6 +6955,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "camera.tapeLengthMoves": "พิมพ์ความยาว: “{name}” จะเคลื่อนไปตามเส้น ถ้าใส่ค่าติดลบจะเลยจุดอีกจุดไป",
   "camera.tapeLengthAlong": "ระยะตามแกน {axis}: ชิ้นงานจะเคลื่อนไปตามแกน {axis} เท่านั้น",
   "camera.tapeLengthLocked": "“{name}” ถูกล็อกอยู่ จึงย้ายด้วยความยาวที่พิมพ์ไม่ได้",
+  "camera.tapeLengthHidden": "“{name}” ถูกซ่อนอยู่ จึงไม่ย้ายตามความยาวที่พิมพ์ โปรดแสดงก่อน",
   "camera.tapeLengthSameBody": "ทั้งสองจุดอยู่บนชิ้นงานเดียวกัน ความยาวที่พิมพ์จึงไม่มีอะไรให้ย้าย",
   "camera.tapeLengthNoBody": "ไม่มีจุดใดอยู่บนชิ้นงาน ความยาวที่พิมพ์จึงไม่มีอะไรให้ย้าย",
   "camera.tapeLengthEdge": "พิมพ์ความยาวให้ขอบที่วัดไม่ได้ ให้วัดระหว่างสองจุดเพื่อย้ายชิ้นงาน",

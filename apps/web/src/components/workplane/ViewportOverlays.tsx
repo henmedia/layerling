@@ -747,8 +747,8 @@ export type TapeLengthBodies = { shapes: readonly WorkplaneShape[]; selectedIds:
 
 /**
  * The body a typed length moves: the one at the second point, as in Tinkercad, unless only the
- * body at the first point is selected. A whole edge, both ends on the same body or on none, or a
- * locked body moves nothing, and the answer says which (#823, Discussion #610). Null without the measurement.
+ * body at the first point is selected. A whole edge, both ends on the same body or on none, a
+ * locked or a hidden body moves nothing, and the answer says which (#823, Discussion #610). Null without the measurement.
  */
 export function tapeLengthMoverOf(model: TapeModel, segmentId: string, bodies: TapeLengthBodies): TapeLengthMover | null {
   const segment = model.segments.find((candidate) => candidate.id === segmentId);
@@ -767,6 +767,7 @@ export function tapeLengthMoverOf(model: TapeModel, segmentId: string, bodies: T
 /** Why a typed length moves nothing, as the label says it when pointed at and the notice when a typed one is refused. */
 export function tapeLengthRefusalText(refusal: TapeLengthRefusal, name: string) {
   if (refusal === "locked") return t("camera.tapeLengthLocked", { name });
+  if (refusal === "hidden") return t("camera.tapeLengthHidden", { name });
   if (refusal === "sameBody") return t("camera.tapeLengthSameBody");
   if (refusal === "noBody") return t("camera.tapeLengthNoBody");
   return t("camera.tapeLengthEdge");
@@ -1764,7 +1765,7 @@ function TapeTip({ className, x, top, children }: { className: string; x: number
 
 /** The centre hint, the thickness and the length of the second point, stacked above the pointer. */
 function TapeHoverReadouts({ hover }: { hover: NonNullable<TapeOverlayState["hover"]> }) {
-  const readout = hover.preview ?? (hover.thickness && !hover.centre
+  const readout = hover.preview !== undefined ? shownNumber(hover.preview) : (hover.thickness && !hover.centre
     ? t("camera.tapeThickness", { thickness: `${shownNumber(hover.thickness.text)} ${currentLengthUnitLabel()}` })
     : null);
   // On a centre the hint already sits there, so the length goes beyond it, on the same side.
@@ -1888,7 +1889,7 @@ export function TapeOverlay({
         const content = (
           <>
             {segment.axes ? <span className="tape-label-axes">{segment.axes}</span> : null}
-            {segment.label}
+            {shownNumber(segment.label)}
           </>
         );
         // What pointing at the label says: the body a typed length moves, or why it cannot be typed (Discussion #610).
@@ -1939,7 +1940,7 @@ export function TapeOverlay({
           x={hoveredSegment.labelX}
           top={hoveredSegment.labelY + (hoveredSegment.labelY <= hoveredSegment.midY ? -16 : 16)}
         >
-          {hoveredSegment.deltas}
+          {shownNumber(hoveredSegment.deltas)}
         </TapeTip>
       ) : null}
       {/* The readouts that follow the pointer. A dragged point shows its own coordinates there, so they keep quiet. */}
@@ -1948,7 +1949,7 @@ export function TapeOverlay({
         const place = tapeReadoutPlacement(hoveredPoint.screenY, 1);
         return (
           <TapeTip className={`tape-tip ${place.above ? "above" : ""}`} x={hoveredPoint.screenX} top={place.above ? hoveredPoint.screenY - 10 : place.top}>
-            {hoveredPoint.coordinates}
+            {shownNumber(hoveredPoint.coordinates)}
           </TapeTip>
         );
       })() : null}
