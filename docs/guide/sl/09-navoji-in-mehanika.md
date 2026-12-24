@@ -354,7 +354,7 @@ Preprosteje je z {{ui:prop.tClipSeatHole}} v lastnostih sedeža: nastavi {{ui:pr
 
 {{ui:shape.frenchCleat}} pod {{ui:library.section.wallSystem}} obesi stvari na steno tako, da jih lahko spet snameš: to sta letvi, vsaka z enim poševnim robom. Eno privijačiš na steno s poševnino navzgor in nagnjeno proti steni, druga je s poševnino navzdol na hrbtni strani tistega, kar tam visi. Teža potegne poševnini skupaj in predmet k steni.
 
-![Francoski nosilec (French cleat): dve tirnici, katerih poševnini se zataknete, in kartica s tirnicami, dolžino, višino tirnice, debelino, kotom in zračnostjo.](shot:french-cleat)
+![Francoski nosilec (French cleat): dve tirnici, katerih poševnini se zatakneta, in kartica s tirnicami, dolžino, višino tirnice, debelino, kotom in zračnostjo.](shot:french-cleat)
 
 {{ui:frenchCleat.part}} naredi obe letvi drugo ob drugi ali samo eno: {{ui:frenchCleat.part.wall}} ali {{ui:frenchCleat.part.hanger}}. Obe ležita na svoji veliki ploskvi, zato se natisneta brez podpor. Pri stenski letvi velika ploskev z glavami vijakov gleda v prostor, pri drugi proti steni. Da to drugo združiš s telesom, jo obrni, z malo ploskvijo položi na hrbtno stran telesa in oboje združi v skupino; za to nastavi {{ui:frenchCleat.screws}} na 0.
 
