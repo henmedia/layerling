@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { hollowWallBands, matchingEdgeIds, sameNumberedEdgeIds } from "@/lib/edgeMatching";
 import type { CadModifierEdge } from "@/lib/cadModifierTypes";
+import { shellGridFloor } from "@/lib/shellGridLimits";
+import { shellStackFloor } from "@/lib/shellStackLimits";
 import type { EdgeTreatmentFeature, WorkplaneShape } from "@/types/layerling";
 
 const ring = (id: number, rx: number, rz: number, y: number, start = 0): CadModifierEdge => ({
@@ -166,6 +168,30 @@ describe("finding the edges of a hollow body again after a resize (issue #2768)"
     expect(found(thin, channel(20, 20, 4), every, hollowWallBands(hollow(1), hollow(4)))).toEqual(names(thin, every));
   });
 
+  it("finds the edges over a floor that reaches almost up to the open top", () => {
+    const deep = hollowWallBands(hollow(2, { shellFloor: 4, openings: "top" }), hollow(2, { shellFloor: 4, openings: "top" }));
+    const old = channel(6, 20, 2, { floor: 4 });
+    expect(found(old, channel(12, 20, 2, { floor: 4 }), every, deep)).toEqual(names(old, every));
+    const closed = hollowWallBands(hollow(2, { shellFloor: 4 }), hollow(2, { shellFloor: 4 }));
+    expect(closed?.[0][1].old).toEqual([4, 2]);
+    expect(hollowWallBands(hollow(2, { openings: "bottom" }), hollow(2, { openings: "bottom" }))?.[0][1].old).toEqual([0, 2]);
+  });
+
+  it("takes the floor as thick as the kernel makes it with sockets in it or a foot to stack on", () => {
+    const floor = (more: Partial<EdgeTreatmentFeature>) => hollowWallBands(hollow(2, { openings: "top", ...more }), hollow(2, { openings: "top", ...more }))![0][1].old[0];
+    expect(floor({ shellGrid: { cells: 1 } })).toBeCloseTo(shellGridFloor(null), 6);
+    expect(floor({ shellGrid: { cells: 1, magnets: true } })).toBeCloseTo(shellGridFloor({ magnets: true }), 6);
+    expect(floor({ shellStack: 3 })).toBeCloseTo(shellStackFloor(3, 2), 6);
+    expect(floor({ shellStack: 3, shellStackFoot: { hollow: true } })).toBe(2);
+    expect(floor({ shellStack: 3, shellGrid: { cells: 1 } })).toBeCloseTo(shellStackFloor(3, 2) - 1.2 + shellGridFloor(null), 6);
+    // Socket steps at 4.05 mm and socket rims at 6.2 mm, in a box made twice as high: taken for a floor of 2 mm, the steps were found at the rims.
+    const sockets = (height: number) => [ring(0, 25, 25, 0), ring(1, 25, 25, height), ring(2, 19, 19, 4.05), ring(3, 20, 20, 6.2)];
+    const bands = hollowWallBands(hollow(2, { openings: "top", shellGrid: { cells: 1 } }), hollow(2, { openings: "top", shellGrid: { cells: 1 } }));
+    for (const [from, to] of [[20, 40], [40, 20]]) {
+      for (const id of [2, 3]) expect(matchingEdgeIds(sockets(from), [id], sockets(to), [0, 1, 2, 3], false, bands)).toEqual([id]);
+    }
+  });
+
   it("tells the two rims of a tube apart when it is made a third as wide", () => {
     const tube = (radius: number) => [ring(0, radius, radius, 30), ring(1, radius - 2, radius - 2, 30), ring(2, radius - 2, radius - 2, 2), ring(3, radius, radius, 0)];
     const bands = hollowWallBands(hollow(2), hollow(2));
@@ -194,5 +220,8 @@ describe("finding the edges of a hollow body again after a resize (issue #2768)"
     // An edge rounded after the hollowing puts the next one its radius further in.
     const twice = hollow(1, {}, { edgeTreatments: [{ kind: "shell", amount: 1, edgeCount: 0 }, { kind: "fillet", amount: 2, edgeCount: 4 }] } as Partial<WorkplaneShape>);
     expect(hollowWallBands(twice, twice)?.map((bands) => bands[0].old[0])).toEqual([1, 3]);
+    // Several of them, side by side or on top of each other, and one that grows along its edge.
+    const thrice = hollow(1, {}, { edgeTreatments: [{ kind: "shell", amount: 1, edgeCount: 0 }, { kind: "chamfer", amount: 2, edgeCount: 4 }, { kind: "fillet", amount: 0.5, endAmount: 3, edgeCount: 1 }] } as Partial<WorkplaneShape>);
+    expect(hollowWallBands(thrice, thrice)?.map((bands) => bands[0].old[0])).toEqual([1, 4, 6]);
   });
 });

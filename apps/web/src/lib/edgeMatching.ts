@@ -1,6 +1,10 @@
 import type * as THREE from "three";
 import type { CadModifierEdge } from "@/lib/cadModifierTypes";
-import type { WorkplaneShape } from "@/types/layerling";
+import { GRIDFINITY_FLOOR } from "@/lib/gridfinityGeometry";
+import { shellGridFloor } from "@/lib/shellGridLimits";
+import { shellOpenSides } from "@/lib/shellLimits";
+import { shellStackFloor } from "@/lib/shellStackLimits";
+import type { EdgeTreatmentFeature, WorkplaneShape } from "@/types/layerling";
 
 type Point = [number, number, number];
 
@@ -169,13 +173,25 @@ type HollowBand = { old: readonly [number, number]; fresh: readonly [number, num
 /** One way a hollow body's inside may have moved: a band for each axis, x, y (up) and z. */
 export type HollowBands = readonly [HollowBand, HollowBand, HollowBand];
 
+/** How thick the kernel makes the floor of a hollowed body (the shell branch of cadModifier.worker.ts), from its underside to its inside, in mm. */
+const shellFloorHeight = ({ amount: wall, openings, shellFloor, shellGrid, shellStack, shellStackFoot }: EdgeTreatmentFeature) => {
+  if (shellOpenSides(openings).includes("bottom")) return 0;
+  const raised = shellStack ? shellStackFloor(shellStack, wall) : 0;
+  // A Gridfinity floor stands on a solid foot, whatever foot is asked for.
+  if (shellGrid) return Math.max(0, raised - GRIDFINITY_FLOOR) + shellGridFloor(shellGrid);
+  if (shellStack) return shellStackFoot?.hollow ? wall : raised;
+  return shellFloor ?? wall;
+};
 const lastShell = (shape: WorkplaneShape) => {
   const features = shape.edgeTreatments ?? [];
   const at = features.map((feature) => feature.kind).lastIndexOf("shell");
   if (at < 0) return null;
-  // Edges rounded after the hollowing lie their radius further in than the wall.
-  const rounded = features.slice(at + 1).reduce((sum, feature) => sum + Math.abs(feature.amount), 0);
-  return { wall: features[at].amount, floor: features[at].shellFloor ?? features[at].amount, rounded };
+  const shell = features[at];
+  // Edges rounded after the hollowing lie their radius further in than the wall: one radius, or several on top of each other.
+  const radii = features.slice(at + 1).map((feature) => Math.max(Math.abs(feature.amount), Math.abs(feature.endAmount ?? 0)));
+  // No wall lies across an open top, so a floor may reach almost up to it. A stacking collar there is as high as it is.
+  const top = shellOpenSides(shell.openings).includes("top") ? (shell.shellStack ? Math.max(shell.amount, shell.shellStack) : 0) : shell.amount;
+  return { wall: shell.amount, floor: shellFloorHeight(shell), top, deeper: [0, Math.max(0, ...radii), radii.reduce((sum, radius) => sum + radius, 0)] };
 };
 const quarterTurned = (angle: number | undefined) => Math.abs((angle ?? 0) - Math.round((angle ?? 0) / 90) * 90) < 1e-3;
 const upright = (shape: WorkplaneShape) => Math.abs(shape.rotationX ?? 0) < 1e-3 && Math.abs(shape.rotationZ ?? 0) < 1e-3 && !shape.mirrorY;
@@ -198,9 +214,12 @@ export function hollowWallBands(old: WorkplaneShape, fresh: WorkplaneShape): Hol
   if (!along) return [];
   const bands = (deeper: number, deeperNow: number): HollowBands => {
     const side: HollowBand = { old: [was.wall + deeper, was.wall + deeper], fresh: [is.wall + deeperNow, is.wall + deeperNow] };
-    return [side, { old: [was.floor + deeper, was.wall + deeper], fresh: [is.floor + deeperNow, is.wall + deeperNow] }, side];
+    return [side, { old: [was.floor + deeper, was.top + deeper], fresh: [is.floor + deeperNow, is.top + deeperNow] }, side];
   };
-  return was.rounded || is.rounded ? [bands(0, 0), bands(was.rounded, is.rounded)] : [bands(0, 0)];
+  return was.deeper
+    .map((deeper, index) => [deeper, is.deeper[index]] as const)
+    .filter(([deeper, now], index, all) => all.findIndex(([other, otherNow]) => other === deeper && otherNow === now) === index)
+    .map(([deeper, now]) => bands(deeper, now));
 }
 
 const edgeBounds = (edges: readonly CadModifierEdge[]) => {
