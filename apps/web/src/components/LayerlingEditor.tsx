@@ -362,6 +362,7 @@ import { pickFaceEdgesSelection } from "@/lib/cadFaceEdges";
 import { revolveEditVerticalTurn, sketchEditTurn, sketchEditTurnOnPlate, turnedSketchProfile, type SketchEditTurn } from "@/lib/sketchEditTurn";
 import { movedWithEditedOutline, placedLikeExisting, placeKeepingBase, placeSketchShape, sketchBodyAnchor, sketchPoseOf, type SketchAnchor } from "@/lib/sketchPlacement";
 import { openedSketch, sketchEditChange, type OpenedSketch } from "@/lib/sketchEditChange";
+import { sketchNumbersUsable } from "@/lib/sketchNumbers";
 import { notesWithSketchNotes, resolvedInitialSketchNotes, sketchNoteFrame } from "@/lib/sketchNotes";
 import { useSketchNotes } from "@/lib/useSketchNotes";
 import { useEditorNotes } from "@/lib/useEditorNotes";
@@ -7532,6 +7533,8 @@ export function LayerlingEditor({
         setNotice(t("status.sketchOutlineLocked"));
         return false;
       }
+      // A size or an angle typed past every measure puts points nowhere (NaN): the sketch stays as it was (GP34).
+      if (!sketchNumbersUsable(snapshot) && (!latest || sketchNumbersUsable(latest))) return false;
       setSketchProfile(snapshot);
       if (latest && JSON.stringify(latest) === JSON.stringify(snapshot)) {
         return true;

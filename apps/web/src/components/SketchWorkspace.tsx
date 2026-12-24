@@ -3335,7 +3335,7 @@ export function SketchWorkspace({
     const typedAngle = typedLine.angle.trim() ? parseMeasurementInput(typedLine.angle) : pointerAngle;
     return Number.isFinite(typedAngle) ? sketchPolarPoint(activePoint, length, typedAngle) : null;
   })();
-  const typedLineOffPlate = Boolean(typedLineTarget && (Math.abs(typedLineTarget.x) > reach.halfWidth + 1e-6 || Math.abs(typedLineTarget.z) > reach.halfDepth + 1e-6));
+  const typedLineOffPlate = Boolean(typedLineTarget && !(Math.abs(typedLineTarget.x) <= reach.halfWidth + 1e-6 && Math.abs(typedLineTarget.z) <= reach.halfDepth + 1e-6));
   const commitTypedLine = () => {
     if (!typedLineTarget || typedLineOffPlate) return;
     setTypedLine(null);
