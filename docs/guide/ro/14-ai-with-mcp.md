@@ -188,7 +188,7 @@ IA lucrează cu aceleași funcții ca tine, pe aceeași cale ca operarea ta în 
 | `layerling_delete_custom_shape` | elimină o formă proprie; corpurile inserate rămân |
 | `layerling_show_workplane` | ascunde și arată platforma cu grila ei, de exemplu pentru o poză a părții de dedesubt (doar vizualizarea) |
 | `layerling_focus_mode` | pornește și oprește modul de concentrare: ascunde rândul de titlu și subsolul pentru mai mult spațiu (doar cadrul editorului) |
-| `layerling_view_mode` | pornește și oprește previzualizarea (bare și panouri ascunse, planul de lucru rămâne) sau prezentarea (doar modelul, ecran complet) |
+| `layerling_view_mode` | pornește și oprește previzualizarea (bare și panouri ascunse, planul de lucru rămâne) sau prezentarea (doar modelul, ecran complet); salvează o rotație ca video sau GIF animat |
 | `layerling_detail_level` | citește sau setează nivelul de detaliu al editorului sau al schiței: câte ajutoare sunt desenate în jurul modelului (doar vizualizarea) |
 | `layerling_set_section_view` | taie vizualizarea de-a lungul unui plan ca să privești înăuntru (doar vizualizarea, nu se taie nimic) |
 | `layerling_measurements` | arată sau ascunde măsurătorile ruletei și le listează cu lungimile lor, ascunde sau arată dimensiunile din jurul selecției ca [[Q]] și introduce o lungime pentru una dintre ele, ceea ce mută corpul de la capătul ei ca un clic pe numărul ei |

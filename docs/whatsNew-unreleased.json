@@ -13,5 +13,25 @@
     "guide": {
       "chapter": "start"
     }
+  },
+  {
+    "title": {
+      "en": "Your model turning, as a video or a GIF",
+      "de": "Dein Modell dreht sich, als Video oder GIF",
+      "da": "Din model drejer rundt, som video eller GIF"
+    },
+    "body": {
+      "en": "The presentation has a new button beside the turntable: Save makes a file of one whole turn round your model, to send to a customer or show in a forum.\n\nPick a video of 12 seconds, or an animated GIF that plays by itself in many emails and forums. It starts from the angle and zoom you see and shows nothing but the model. Everything is made in your browser, nothing is uploaded.",
+      "de": "In der Präsentation gibt es neben dem Drehteller einen neuen Knopf: Speichern macht aus einer ganzen Umdrehung um dein Modell eine Datei, zum Verschicken an einen Kunden oder Zeigen in einem Forum.\n\nZur Wahl stehen ein Video von 12 Sekunden und ein bewegtes GIF, das in vielen Mails und Foren von selbst läuft. Es beginnt mit dem Blickwinkel und Zoom, den du siehst, und zeigt nur das Modell. Alles entsteht in deinem Browser, nichts wird hochgeladen.",
+      "da": "Præsentationen har fået en ny knap ved siden af drejeskiven: Gem laver en fil af én hel omdrejning om din model, til at sende til en kunde eller vise i et forum.\n\nVælg en video på 12 sekunder eller en animeret GIF, der afspilles af sig selv i mange mails og fora. Den begynder med den vinkel og zoom, du ser, og viser kun modellen. Alt bliver lavet i din browser, intet bliver uploadet."
+    },
+    "topic": {
+      "en": "View",
+      "de": "Ansicht",
+      "da": "Visning"
+    },
+    "guide": {
+      "chapter": "start"
+    }
   }
 ]

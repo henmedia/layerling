@@ -469,6 +469,7 @@ import { offersTextLayers, textLayerStack, layeredTextShape, nameTagSource, name
 import { groupLinksOf, groupMarksOf } from "@/lib/groupMarks";
 import { blocksToolEnter, editorEditKeysHeld, editorKeysHeld, isNonTextControl, isTypingTarget, keepAltArrowInWindows, keepAltFromBrowser } from "@/lib/editorKeyTargets";
 import { isFocusModeKey, useFocusMode } from "@/lib/focusMode";
+import { useTurnRecording } from "@/lib/useTurnRecording";
 import { isTurntableKey, nextViewMode, useViewMode, viewModeForKey, viewModeSpace, viewPickOnly, type ViewMode } from "@/lib/viewMode";
 import { ViewModeExit } from "@/components/workplane/ViewModeExit";
 import { customShortcutRecording } from "@/lib/customShortcuts";
@@ -4560,6 +4561,7 @@ export function LayerlingEditor({
   // The presentation's turntable: the view turns slowly round the model until T, the button or the end of the presentation.
   const [turntable, setTurntable] = useState(false);
   const turntableRef = useRef(false);
+  const turnEscapeRef = useRef<() => boolean>(() => false);
   turntableRef.current = turntable;
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -4596,6 +4598,11 @@ export function LayerlingEditor({
         // the view only when nothing of that is left (the sketch's own escape below, Discussion #2954).
         if (sketchActiveRef.current && viewModeRef.current === "preview") return;
         event.preventDefault();
+        // The "Save" menu of the turntable closes first, and a film being made ends first (Discussion #3031).
+        if (turnEscapeRef.current()) {
+          event.stopPropagation();
+          return;
+        }
         // The sketch listens on the window as well: its crop, mirror or line stays for afterwards.
         if (sketchActiveRef.current) event.stopImmediatePropagation();
         else event.stopPropagation();
@@ -4628,6 +4635,13 @@ export function LayerlingEditor({
     if (viewMode.mode !== "presentation") setTurntable(false);
   }, [viewMode.mode]);
   const turntableIds = () => (buildPlates.count > 1 ? shapesOnPlate(workspaceSettingsRef.current, shapesRef.current, buildPlates.active).map((shape) => shape.id) : undefined);
+  const turnSaving = useTurnRecording({
+    allowed: viewMode.mode === "presentation" && !sketchActive,
+    projectName: () => projectInfoRef.current.projectName,
+    plateIds: turntableIds,
+    download: downloadBlobFile,
+  });
+  turnEscapeRef.current = turnSaving.escape;
   useEffect(() => {
     if (!turntable) return;
     // With several build plates the turn goes round the current one's parts, not all of them (#2974).
@@ -27613,6 +27627,9 @@ export function LayerlingEditor({
         const askedMode = asked === undefined ? viewModeRef.current : asked === "off" ? null : asked;
         if (params.turntable === true && sketchActiveRef.current) throw new Error("The turntable turns in the presentation of the 3D view only; a sketch is flat.");
         if (params.turntable === true && askedMode !== "presentation") throw new Error("The turntable turns in the presentation only: ask for mode presentation as well.");
+        const save = params.save;
+        if (save !== undefined && save !== "video" && save !== "gif") throw new Error('save must be "video" or "gif"');
+        if (save !== undefined && (sketchActiveRef.current || askedMode !== "presentation")) throw new Error("A turn is saved from the presentation of the 3D view only: ask for mode presentation as well.");
         const mode = asked === undefined ? viewModeRef.current : setViewModeRef.current(askedMode);
         let turning = mode === "presentation" && turntableRef.current;
         if (typeof params.turntable === "boolean" && mode === "presentation") {
@@ -27620,7 +27637,10 @@ export function LayerlingEditor({
           turntableRef.current = turning;
           setTurntable(turning);
         }
-        return { mode: mode ?? "off", turntable: turning };
+        if (save === undefined || mode !== "presentation") return { mode: mode ?? "off", turntable: turning };
+        // The workplane and the selection go with the presentation's own drawing: a moment for it.
+        if (asked !== undefined) await new Promise((resolve) => window.setTimeout(resolve, 100));
+        return { mode, turntable: turning, saved: await turnSaving.save(save) };
       }
 
       if (command.action === "focus_mode") {
@@ -32354,7 +32374,7 @@ export function LayerlingEditor({
           onClose={closeShapeContextMenu}
         />
       ) : null}
-      {viewMode.mode ? <ViewModeExit mode={viewMode.mode} onLeave={() => viewMode.set(null)} turntable={turntable} onTurntable={sketchActive ? undefined : () => setTurntable((on) => !on)} /> : null}
+      {viewMode.mode ? <ViewModeExit mode={viewMode.mode} onLeave={() => viewMode.set(null)} turntable={turntable} onTurntable={sketchActive ? undefined : () => setTurntable((on) => !on)} saving={turnSaving} /> : null}
       <AppFooter variant="editor" showHoverHints={workspaceSettings.showHoverHints || workspaceSettings.hoverHintsOffOnWorkplaneOnly} hoverHintsSkip={workspaceSettings.showHoverHints ? undefined : onTheWorkplane} version={LYL_CREATED_WITH_VERSION} onBugReport={() => void saveBugReport()} memoryMeter={meterInFooter ? memoryMeter : null} />
       {historyViewState && toolbarMode === "geometry" ? (
         <HistoryViewOverlay

@@ -10,6 +10,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **A pasted copy keeps to the snap grid (Discussion #3034, uninteressant2026):** Ctrl+V set the copy half the part's larger side away from the original, between 1 and 12 mm, whatever the snap grid was. The copy of a 20 mm cube came out on a 1 mm grid, that of a 15 mm cube 7.5 mm away between its lines, and on a 5 mm grid even large parts missed it with their 12 mm. The distance is now a whole number of grid steps, at least one, so the copy of a part that lies on the grid lies on it too. **Paste here** and Ctrl+Shift+V bring the parts to the pointer by whole steps as well; on a workplane set on a face the spot itself snaps, as for a new shape. With the grid off, both are as before. (`pasteNudgeFor` and `pasteAtShift` in `lib/pasteCentering.ts`, `pasteWorkplaneAt`; guide chapter 1 in every language.)
 
+### View
+
+- **Presentation: one turn of the turntable as a video or a GIF (Discussion #3031, HWKPARISTX):** **Save** beside **Turntable** makes a file of one whole turn, to send to a customer for example: a 12 second video (MP4, or WebM where the browser cannot write MP4) or an animated GIF of 8 seconds that plays without end. It starts from the angle and zoom of the view, shows nothing but the model and is named after the design. The pictures are drawn one by one (`turnPictures.ts`, `turnRecording.ts`), so the film runs evenly on a slow computer too, and the last picture leads into the first. The video is written in the browser by `mediabunny` (MPL-2.0, loaded with the presentation); it needs WebCodecs, so an https address or localhost, and without that the GIF is offered. The GIF writer is our own (`gifWriter.ts`). `layerling_view_mode` takes `save`.
+
 ## 1.213.0
 
 ### Shapes
