@@ -2,7 +2,7 @@ import * as THREE from "three";
 import type { CrossSection, Manifold, ManifoldToplevel } from "manifold-3d";
 import { toCreasedNormals } from "@/lib/creasedNormals";
 import { loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
-import { brickAxleHoleSpots, brickBarPlan, brickGutterGroove, brickStepHeights, brickHingePlan, brickHollowGroups, brickWheelGroove, brickArchOpening, brickCrossHoleOutline, brickCrossOutline, brickFencePlan, brickFrameOpening, brickGearOutline, brickIsMotionPart, brickBodyHeight, brickCells, brickGridX as gridX, brickGridZ as gridZ, brickMeasures, brickNaturalSize, brickPinHoles, brickPinSpots, brickRoundPlan, brickSettings, brickSlopeProfile, brickStudCentres, brickTubeSpots as tubeSpots, type BrickFields, type BrickMeasures, type BrickSettings } from "@/lib/brick";
+import { brickAdapterSpots, brickAxleHoleSpots, brickBarPlan, brickGutterGroove, brickStepHeights, brickHingePlan, brickHollowGroups, brickWheelGroove, brickArchOpening, brickCrossHoleOutline, brickCrossOutline, brickFencePlan, brickFrameOpening, brickGearOutline, brickIsAdapter, brickIsMotionPart, brickBodyHeight, brickCells, brickGridX as gridX, brickGridZ as gridZ, brickMeasures, brickNaturalSize, brickPinHoles, brickPinSpots, brickRoundPlan, brickSettings, brickSlopeProfile, brickStudCentres, brickTubeSpots as tubeSpots, type BrickFields, type BrickMeasures, type BrickSettings } from "@/lib/brick";
 
 /**
  * The building brick's body (brick.ts). It is built by the kernel (Manifold) from plain solids: the outline of the cells
@@ -211,6 +211,27 @@ function motionBody(rt: Runtime, settings: BrickSettings, m: BrickMeasures): Man
 }
 
 
+/** Holes for studs, loose studs, or the hollow under a part (its tubes and pins left out, a tube's bore taken along). */
+function adapterBody(rt: Runtime, settings: BrickSettings, m: BrickMeasures): Manifold {
+  const height = brickBodyHeight(settings);
+  const cells = brickCells(settings);
+  const spots = brickAdapterSpots(settings, m);
+  if (spots) {
+    const segments = spots.centres.length > MANY_ROUND_PIECES ? FEW_STUD_SEGMENTS : STUD_SEGMENTS;
+    return rt.Manifold.union(spots.centres.map(({ x, z }) => roundPiece(rt, x, z, spots.diameter / 2, 0, height, segments)));
+  }
+  const tubes = tubeSpots(settings, cells);
+  const pins = brickPinSpots(cells);
+  const segments = tubes.length + pins.length > MANY_ROUND_PIECES ? FEW_STUD_SEGMENTS : STUD_SEGMENTS;
+  const circles = (spotsOf: [number, number][], radius: number) =>
+    spotsOf.map(([gx, gz]) => rt.CrossSection.circle(radius, segments).translate([gridX(settings, m, gx), -gridZ(settings, m, gz)]));
+  let plan = cellFootprint(rt, settings, m, cells).offset(-m.wall, "Miter");
+  const grips = [...circles(tubes, m.tubeOuter / 2), ...circles(pins, m.pin / 2)];
+  if (grips.length) plan = plan.subtract(rt.CrossSection.union(grips));
+  if (tubes.length) plan = plan.add(rt.CrossSection.union(circles(tubes, m.tubeInner / 2)));
+  return raise(rt, plan, 0, height);
+}
+
 /** A slope, inverted slope or ridge: its profile drawn along the length, hollowed parallel to its faces, grips inside. */
 function slopeBody(rt: Runtime, settings: BrickSettings, m: BrickMeasures): Manifold {
   const length = settings.brickLength * m.pitch - 2 * m.gap;
@@ -308,6 +329,8 @@ function brickPiece(rt: Runtime, settings: BrickSettings): Manifold {
   const type = settings.brickType;
   const body = brickIsMotionPart(type)
     ? motionBody(rt, settings, m)
+    : brickIsAdapter(type)
+      ? adapterBody(rt, settings, m)
     : type === "fence"
       ? fenceBody(rt, settings, m)
       : type === "slope" || type === "invertedSlope" || type === "ridge"
