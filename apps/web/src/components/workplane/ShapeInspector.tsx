@@ -4824,12 +4824,13 @@ function getShapePropertiesWithAppLimits(
       properties.push({
         ...purpose,
         onChange: (value: string) => {
-          if (value === vase.purpose) return;
-          // The size it was asked for last, drawn on the board a moment ago, say.
-          const asked = vaseAsAsked({ id: shape.id, width, depth, height: shape.height, vase: shape.vase });
-          const { patch, size: start } = vasePurposeChoice(vase, value, asked);
+          // The vase it was asked for last, as in setVase: a number just typed, a size drawn on the board a moment ago.
+          const asked = vaseAsAsked({ id: shape.id, width, depth, height: shape.height, vase });
+          const askedVase = normalizeVaseSettings(asked.vase);
+          if (value === askedVase.purpose) return;
+          const { patch, size: start } = vasePurposeChoice(askedVase, value, asked);
           const frame = start ? { width: start.width, depth: start.width, height: start.height } : { width, depth, height: shape.height };
-          applyVaseChange({ id: shape.id, ...frame }, normalizeVaseSettings({ ...vase, ...patch }), (vasePatch) => onUpdate(vasePatch), Boolean(start));
+          applyVaseChange({ id: shape.id, ...frame }, normalizeVaseSettings({ ...askedVase, ...patch }), (vasePatch) => onUpdate(vasePatch), Boolean(start));
         },
       });
     }
