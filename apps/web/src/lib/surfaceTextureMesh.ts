@@ -1078,7 +1078,12 @@ function smoothstep(edge0: number, edge1: number, x: number) {
 
 /** Distance from point p to the segment a-b (a point when a = b). */
 function segmentDistance(v: ArrayLike<number>, p: number, a: number, b: number) {
-  const px = v[p * 3] - v[a * 3], py = v[p * 3 + 1] - v[a * 3 + 1], pz = v[p * 3 + 2] - v[a * 3 + 2];
+  return segmentDistanceAt(v, v[p * 3], v[p * 3 + 1], v[p * 3 + 2], a, b);
+}
+
+/** The same from a place. */
+function segmentDistanceAt(v: ArrayLike<number>, x: number, y: number, z: number, a: number, b: number) {
+  const px = x - v[a * 3], py = y - v[a * 3 + 1], pz = z - v[a * 3 + 2];
   const dx = v[b * 3] - v[a * 3], dy = v[b * 3 + 1] - v[a * 3 + 1], dz = v[b * 3 + 2] - v[a * 3 + 2];
   const l2 = dx * dx + dy * dy + dz * dz;
   const t = l2 > 0 ? Math.min(1, Math.max(0, (px * dx + py * dy + pz * dz) / l2)) : 0;
@@ -1195,6 +1200,14 @@ export function nearBorder(v: ArrayLike<number>, border: { segA: number[]; segB:
  * long slanted triangles (grooves on a box's face), and the pattern faded out in teeth along the edge.
  */
 export function freeDistance(v: ArrayLike<number>, indices: Uint32Array, adj: Adjacency, w0: Uint8Array, limit: number) {
+  return nearestFree(v, indices, adj, w0, limit).dist;
+}
+
+/**
+ * As `freeDistance`, with the border segment each point measures to: `src`, its number (-1: none). `toBorder`: how far a
+ * place is from such a segment and the ones next to it along the border.
+ */
+function nearestFree(v: ArrayLike<number>, indices: Uint32Array, adj: Adjacency, w0: Uint8Array, limit: number) {
   const n = w0.length;
   const dist = new Float64Array(n).fill(Infinity);
   const { segA, segB } = freeBorder(indices, w0);
@@ -1285,7 +1298,12 @@ export function freeDistance(v: ArrayLike<number>, indices: Uint32Array, adj: Ad
       }
     }
   }
-  return dist;
+  const toBorder = (x: number, y: number, z: number, sg: number) => {
+    let best = Infinity;
+    for (const end of [segA[sg], segB[sg]]) for (let k = start[end]; k < start[end + 1]; k += 1) best = Math.min(best, segmentDistanceAt(v, x, y, z, segA[at[k]], segB[at[k]]));
+    return best;
+  };
+  return { dist, src, toBorder };
 }
 
 /**
@@ -1298,11 +1316,12 @@ export function fadeWeights(v: Float64Array, indices: Uint32Array, adj: Adjacenc
   const reach = fade + margin;
   if (reach <= 0) {
     for (let i = 0; i < n; i += 1) w[i] = w0[i];
-    return { weights: w, distance: null };
+    return { weights: w, distance: null, nearest: null };
   }
-  const dist = freeDistance(v, indices, adj, w0, reach + beyond);
+  const nearest = nearestFree(v, indices, adj, w0, reach + beyond);
+  const { dist } = nearest;
   for (let i = 0; i < n; i += 1) w[i] = w0[i] === 0 || dist[i] <= margin ? 0 : dist[i] >= reach ? 1 : smoothstep(margin, reach, dist[i]);
-  return { weights: w, distance: dist };
+  return { weights: w, distance: dist, nearest };
 }
 
 /**

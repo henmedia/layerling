@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   applySurfaceTexture,
+  createSurfaceTextureSession,
   normalizeSurfaceTexture,
   surfaceTextureAsMade,
   surfaceTextureToChange,
@@ -152,4 +153,102 @@ describe("knurling raises its diamonds whichever way it goes (issue #3019)", () 
     expect(surfaceTextureToChange(old).knurlLines).toBe(false);
     expect(portableSurfaceTexture(old).knurlLines).toBe(false);
   });
+});
+
+describe("a raised pattern ends cleanly at the rim of a hole", () => {
+  const R = 12, H = 24, EDGE = (20 * Math.PI) / 180;
+  const window = (from: number) => (degrees: number, y: number) => (degrees < 20 || degrees > 340) && y > from && y < 20;
+  /**
+   * The outer wall within `reach` mm of the window's upright rim at 20 degrees: its points with their distance from that
+   * rim, and how much its triangles are folded against each other, mm of folds over 12 degrees.
+   */
+  const besideRim = (result: SurfaceTextureResult, reach = 0.95) => {
+    const v = result.vertices, I = result.indices;
+    const place = (i: number) => {
+      const [x, y, z] = [v[i * 3], v[i * 3 + 1], v[i * 3 + 2]];
+      return { r: Math.hypot(x, z), y, away: (Math.atan2(z, x) - EDGE) * R };
+    };
+    const inBand = (i: number) => {
+      const p = place(i);
+      return p.r > R - 0.02 && p.away > -1e-3 && p.away < reach && p.y > 6 && p.y < 18;
+    };
+    const normals = new Map<string, number[]>();
+    const seen = new Set<number>();
+    let folds = 0;
+    for (let t = 0; t < I.length; t += 3) {
+      const c = [I[t], I[t + 1], I[t + 2]];
+      if (!c.every(inBand)) continue;
+      c.forEach((i) => seen.add(i));
+      const [a, b, d] = c.map((i) => [v[i * 3], v[i * 3 + 1], v[i * 3 + 2]]);
+      const [e, f] = [b.map((x, k) => x - a[k]), d.map((x, k) => x - a[k])];
+      const n = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]];
+      const l = Math.hypot(...n);
+      for (let k = 0; k < 3; k += 1) {
+        const [p, q] = [c[k], c[(k + 1) % 3]];
+        const key = `${Math.min(p, q)},${Math.max(p, q)}`;
+        const other = normals.get(key);
+        if (!other) normals.set(key, n.map((x) => x / l));
+        else if (n.reduce((sum, x, m) => sum + (x / l) * other[m], 0) < Math.cos((12 * Math.PI) / 180)) folds += Math.hypot(...[0, 1, 2].map((m) => v[p * 3 + m] - v[q * 3 + m]));
+      }
+    }
+    return { points: Array.from(seen, place), folds };
+  };
+  const old = (settings: Partial<SurfaceTextureSettings>) => ({ ...settings, easedRunOut: true });
+
+  it("under a slope from the rim, its points on the rim's own line, without splinters", () => {
+    const body = tubeWithWindow(R, 9.9, H, window(4));
+    for (const settings of [{ pattern: "knurl", direction: "outward" }, { pattern: "knurl", direction: "both" }, { pattern: "grooves", direction: "outward", angle: 45 }, { pattern: "honeycomb", spacing: 5, direction: "outward" }] as const) {
+      const result = applySurfaceTexture(body, settings, SMALL);
+      expectClosed(result);
+      const { points: near, folds } = besideRim(result);
+      const depth = normalizeSurfaceTexture(settings).depth * (settings.direction === "both" ? 0.5 : 1);
+      const rim = near.filter((p) => p.away < 1e-3);
+      expect(rim.length).toBeGreaterThan(2);
+      for (const p of rim) expect(Math.abs(p.r - R)).toBeLessThan(1e-3);
+      // Nothing stands over the slope: as high as the pattern where the fade ends, 1 mm from the rim.
+      for (const p of near) expect(p.r - R).toBeLessThan(depth * p.away + 0.03);
+      expect(near.some((p) => p.r - R > 0.6 * depth)).toBe(true);
+      expect(folds).toBeLessThan(0.7 * besideRim(applySurfaceTexture(body, old(settings), SMALL)).folds);
+    }
+  }, 120_000);
+
+  it("meets the slope from the lower edge in an even ridge where the hole comes close to that", () => {
+    // 1.2 mm between the two: the slopes, 1 mm wide each, meet half way.
+    const body = tubeWithWindow(R, 9.9, 24, (degrees, y) => (degrees < 20 || degrees > 340) && y > 1.2 && y < 20, 72, 20);
+    const result = applySurfaceTexture(body, { pattern: "knurl", direction: "outward" }, SMALL);
+    expectClosed(result);
+    const strip = points(result).filter((p) => p.r > R - 0.02 && p.y > 0.01 && p.y < 1.19 && (p.degrees < 15 || p.degrees > 345));
+    for (const p of strip) expect(p.r - R).toBeLessThan(0.6 * Math.min(p.y, 1.2 - p.y) + 0.04);
+    // The ridge itself: points half way up, as high as the slopes are there.
+    expect(strip.filter((p) => Math.abs(p.y - 0.6) < 0.01 && p.r - R > 0.32).length).toBeGreaterThan(5);
+  }, 60_000);
+
+  it("comes out the same whatever was laid on the body before", () => {
+    const body = tubeWithWindow(R, 9.9, H, window(4));
+    const session = createSurfaceTextureSession(body);
+    const base: Partial<SurfaceTextureSettings> = { pattern: "knurl", direction: "outward" };
+    for (const settings of [base, { ...base, width: 0.4 }, { ...base, profile: "flat" }, { ...base, knurlLines: true }, { ...base, easedRunOut: true }, { ...base, depth: 0.3 }, { ...base, direction: "both" }, base] as Partial<SurfaceTextureSettings>[]) {
+      const after = session.apply(settings, SMALL), alone = applySurfaceTexture(body, settings, SMALL);
+      expect(Buffer.from(after.vertices.buffer).equals(Buffer.from(alone.vertices.buffer))).toBe(true);
+      expect(Array.from(after.indices)).toEqual(Array.from(alone.indices));
+    }
+  }, 60_000);
+
+  it("keeps its run-out where the texture of a design saved before is laid on again unasked", () => {
+    const body = tubeWithWindow(R, 9.9, H, window(4));
+    const saved = { ...normalizeSurfaceTexture({ pattern: "knurl", direction: "outward" }) } as Partial<SurfaceTextureSettings>;
+    delete saved.easedRunOut;
+    // Saved between the change to the diamonds and this one: only the run-out is as it was.
+    const again = surfaceTextureAsMade(saved as SurfaceTextureSettings);
+    expect([again.knurlLines, again.easedRunOut]).toEqual([false, true]);
+    // As many triangles as it had, and the points where they were.
+    const result = applySurfaceTexture(body, normalizeSurfaceTexture(again), SMALL);
+    expect([result.indices.length / 3, Math.round(result.vertices.reduce((sum, x) => sum + Math.abs(x), 0))]).toEqual([30288, 532841]);
+    delete saved.knurlLines;
+    expect([surfaceTextureAsMade(saved as SurfaceTextureSettings).knurlLines, surfaceTextureAsMade(saved as SurfaceTextureSettings).easedRunOut]).toEqual([true, true]);
+    expect(surfaceTextureAsMade(normalizeSurfaceTexture({ pattern: "knurl" })).easedRunOut).toBe(false);
+    // Changed, copied or kept as the default it ends as a new one does.
+    expect(surfaceTextureToChange(again).easedRunOut).toBe(false);
+    expect(portableSurfaceTexture(again).easedRunOut).toBe(false);
+  }, 60_000);
 });
