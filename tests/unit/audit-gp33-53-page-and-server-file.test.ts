@@ -287,7 +287,7 @@ afterEach(async () => {
 });
 
 /** The version of here that was kept as a design of its own, as its name and what is stored of it. */
-const keptVersions = async () => Promise.all(designs().filter((design) => !design.sharedProject).map(async (design) => `${design.name}: ${await storedCopy(design.id)}`));
+const keptVersions = async () => Promise.all(designs().filter((design) => !design.sharedProject && design.name !== "Local").map(async (design) => `${design.name}: ${await storedCopy(design.id)}`));
 const COPY = t("dashboard.copyOf", { name: "Part" });
 
 describe("Audit gp33-53: bodies that never reached the server, the editor still there", () => {
@@ -663,17 +663,17 @@ describe("Audit gp33-53: a design no editor has open any more", () => {
 
   /**
    * What another tab writes: the copy, the record that names it, the list. `sent`: it is on the server as well. `listed`:
-   * false where that tab went before it wrote the list.
+   * false where that tab went before it wrote the list. `noted`: false for a tab of 1.212.0, which knows no record.
    */
-  async function otherTabStores(change: (held: Held) => void, sent = false, listed = true) {
-    const [design] = designs();
+  async function otherTabStores(change: (held: Held) => void, sent = false, listed = true, noted = true) {
+    const design = designs().find((entry) => entry.sharedProject)!;
     const [bytes, revision] = [server.bytes, server.revision];
     await elsewhere(change);
     // Newer than what is stored, as a tab claims it, also where that is ahead of the clock.
     const at = Math.max(Date.now(), seen.stored.get(design.id)!.revision, (design as unknown as { revision?: number }).revision ?? 0) + 1000;
     seen.stored.set(design.id, { ...seen.stored.get(design.id)!, id: design.id, revision: at, lylPackage: server.bytes });
     const key = `layerling.serverBase.${design.id}`;
-    let kept = JSON.parse(localStorage.getItem(key)!);
+    let kept = JSON.parse(localStorage.getItem(key) ?? "null");
     if (sent) {
       const { serverDesignParts, designPartsOf } = await import("@/lib/serverDesignParts");
       const { canonicalShapeList, projectShapesFingerprint } = await import("@/lib/editorHistory");
@@ -682,7 +682,7 @@ describe("Audit gp33-53: a design no editor has open any more", () => {
       serverDesignParts(design.id).opened(designPartsOf(there), { revision: etag(), bodies, copyBodies: bodies, storedAt: at });
       kept = JSON.parse(localStorage.getItem(key)!);
     } else Object.assign(server, { bytes, revision });
-    localStorage.setItem(key, JSON.stringify({ ...kept, tab: "other", copies: [[at, sent]] }));
+    if (noted) localStorage.setItem(key, JSON.stringify({ ...kept, tab: "other", copies: [[at, sent]] }));
     if (!listed) return;
     const list = JSON.stringify(designs().map((entry) => (entry.id === design.id ? { ...entry, revision: at, updatedAt: at, sharedProject: { ...entry.sharedProject, revision: etag() } } : entry)));
     localStorage.setItem("layerling.projects", list);
@@ -842,6 +842,170 @@ describe("Audit gp33-53: a design no editor has open any more", () => {
     await finish();
     // Dragged from what was here before: it does not go over the other tab's.
     expect(server.uploads).toEqual(held ? [] : ["a60 [] []"]);
+  });
+
+  const widened = (value: number) => (held: Held) => { held.shapes[0] = { ...held.shapes[0], width: value }; };
+  const cards = () => [...document.querySelectorAll(".project-card:not(.shared-project-card)")].map((card) => card.textContent ?? "");
+  /** Opened here and changed without a server, while the browser's database takes nothing. */
+  async function changedAndRefused() {
+    await openStartPage();
+    await openCard();
+    server.refuse = offline;
+    seen.refuses = true;
+    await width(30);
+    await finish();
+  }
+
+  it.each([["", true], [", which is one of 1.212.0", false]])("the storage took nothing of a change made here, then another tab%s stores its own: both stay", async (_, noted) => {
+    await changedAndRefused();
+    seen.refuses = false;
+    await otherTabStores(widened(40), false, true, noted);
+    await pass(3000);
+    expect([here(), await keptVersions(), said()]).toEqual(["a40 [] []", [`${COPY}: a30 [] []`], expect.stringContaining(COPY)]);
+    const leaving = new Event("beforeunload", { cancelable: true });
+    window.dispatchEvent(leaving);
+    expect(leaving.defaultPrevented).toBe(false);
+    // Told of it once more, nothing is kept twice.
+    await otherTabStores(widened(41), false, true, noted);
+    await pass(3000);
+    expect([here(), await keptVersions()]).toEqual(["a41 [] []", [`${COPY}: a30 [] []`]]);
+  });
+
+  it("the same with a storage that stays full: it stays in the page, and the browser asks before that is closed", async () => {
+    await changedAndRefused();
+    await otherTabStores(widened(40));
+    await pass(3000);
+    expect(here()).toBe("a40 [] []");
+    const leaving = new Event("beforeunload", { cancelable: true });
+    window.dispatchEvent(leaving);
+    expect(leaving.defaultPrevented).toBe(true);
+    seen.refuses = false;
+    server.refuse = null;
+    await home();
+    await tab("dashboard.tabBrowser");
+    expect(cards()).toEqual([expect.stringContaining(COPY)]);
+    await act(async () => [...document.querySelectorAll<HTMLElement>(".project-card:not(.shared-project-card)")][0].querySelector<HTMLButtonElement>(".project-card-open")!.click());
+    await pass(3000);
+    expect(here()).toBe("a30 [] []");
+  });
+
+  it("the same, and the editor was left before the other tab stored: the card opened again keeps it as well", async () => {
+    localStorage.setItem("layerling.projects", JSON.stringify([{ id: "local", name: "Local", createdAt: 1, updatedAt: 1, revision: 1, shapes: 0, accent: "amber" }]));
+    await openStartPage();
+    await tab("dashboard.tabServer");
+    await openCard();
+    server.refuse = offline;
+    seen.refuses = true;
+    await width(30);
+    await finish();
+    await home();
+    await tab("dashboard.tabBrowser");
+    await act(async () => document.querySelector<HTMLButtonElement>(".project-card:not(.shared-project-card) .project-card-open")!.click());
+    await pass(3000);
+    seen.refuses = false;
+    const shared = designs().find((entry) => entry.sharedProject)!;
+    const list = localStorage.getItem("layerling.projects")!;
+    localStorage.setItem("layerling.projects", JSON.stringify([shared]));
+    await otherTabStores(widened(40), false, false);
+    localStorage.setItem("layerling.projects", list);
+    await act(async () => document.querySelector<HTMLButtonElement>(`button[aria-label="${t("editor.homeDashboard")}"]`)!.click());
+    await pass(500);
+    await tab("dashboard.tabServer");
+    await openCard();
+    await finish();
+    expect([here(), await onServer(), ...await keptVersions()].join(" ")).toMatch(/a30.*a40|a40.*a30/);
+  });
+
+  it("the small storage took no record of a change made here, and another tab put the file's state over it: the change stays beside it", async () => {
+    await openStartPage();
+    await openCard();
+    server.refuse = offline;
+    const [design] = designs();
+    const real = Storage.prototype.setItem;
+    const full = vi.spyOn(Storage.prototype, "setItem").mockImplementation(function (this: Storage, key: string, value: string) {
+      if (key.startsWith("layerling.serverBase.")) throw new DOMException("full", "QuotaExceededError");
+      real.call(this, key, value);
+    });
+    try {
+      await width(30);
+      await finish();
+      expect(await storedCopy(design.id)).toBe("a30 [] []");
+      full.mockRestore();
+      await otherTabStores(() => {}, true);
+      await pass(3000);
+      expect([here(), await keptVersions()]).toEqual(["a20 [] []", [`${COPY}: a30 [] []`]]);
+    } finally {
+      full.mockRestore();
+    }
+  });
+
+  it("refused once, and by the second try another tab has stored a newer one: the change made here is not taken for stored", async () => {
+    await openStartPage();
+    await openCard();
+    server.refuse = offline;
+    seen.refusesAfter = 0;
+    await width(30);
+    await until(() => seen.refusesAfter < 0, "the refusal");
+    seen.refusesAfter = Infinity;
+    await otherTabStores(widened(39), false, false);
+    await finish();
+    expect(here()).toBe("a30 [] []");
+    await otherTabStores(widened(40));
+    await pass(3000);
+    expect([here(), await keptVersions()]).toEqual(["a40 [] []", [`${COPY}: a30 [] []`]]);
+  });
+
+  it("the small storage takes no record at all, and the design is opened again in the same page: what is here stays and goes", async () => {
+    localStorage.setItem("layerling.projects", JSON.stringify([{ id: "local", name: "Local", createdAt: 1, updatedAt: 1, revision: 1, shapes: 0, accent: "amber" }]));
+    const real = Storage.prototype.setItem;
+    const full = vi.spyOn(Storage.prototype, "setItem").mockImplementation(function (this: Storage, key: string, value: string) {
+      if (key.startsWith("layerling.serverBase.")) throw new DOMException("full", "QuotaExceededError");
+      real.call(this, key, value);
+    });
+    try {
+      await openStartPage();
+      await tab("dashboard.tabServer");
+      await openCard();
+      server.refuse = offline;
+      await width(30);
+      await finish();
+      await home();
+      await tab("dashboard.tabBrowser");
+      await act(async () => document.querySelector<HTMLButtonElement>(".project-card:not(.shared-project-card) .project-card-open")!.click());
+      await pass(3000);
+      await act(async () => document.querySelector<HTMLButtonElement>(`button[aria-label="${t("editor.homeDashboard")}"]`)!.click());
+      await pass(500);
+      await tab("dashboard.tabServer");
+      await openCard();
+      expect(here()).toBe("a30 [] []");
+    } finally {
+      full.mockRestore();
+    }
+  });
+
+  it("a change made here, one of another tab nobody told this one of, and the card is opened: both stay", async () => {
+    await openStartPage();
+    await openCard();
+    server.refuse = offline;
+    await width(30);
+    await finish();
+    await otherTabStores(widened(40), false, false);
+    await home();
+    server.refuse = null;
+    await openCard();
+    await finish();
+    expect([here(), server.uploads, await keptVersions()]).toEqual(["a30 [] []", ["a30 [] []"], [`${COPY}: a40 [] []`]]);
+  });
+
+  it("everything was stored and noted: another tab's later state takes the place of the one here without a copy, as it always did", async () => {
+    await openStartPage();
+    await openCard();
+    server.refuse = offline;
+    await width(30);
+    await finish();
+    await otherTabStores(widened(40));
+    await pass(3000);
+    expect([here(), await keptVersions()]).toEqual(["a40 [] []", []]);
   });
 
   it("another tab stored a change while a drag is held here, and the card is opened: that change is kept beside the file's", async () => {
