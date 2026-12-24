@@ -437,7 +437,7 @@ import { meshHollowPositionsOffThread, meshOffsetPositionsOffThread, sectionShel
 import { colorSplitRefusalText, colorSplitSource, fitColorPieces } from "@/lib/colorSplitShapes";
 import { COLOR_SPLIT_DEPTH_MAX } from "@/lib/colorSplit";
 import { DEFAULT_SHELL_OPEN_WALL, SHELL_OPEN_WALL_MAX_CELLS, normalizeShellOpenWall, type ShellOpenWall } from "@/lib/shellOpenWall";
-import { HOLLOW_GRID_PLAIN_ONLY, notOnGrid } from "@/lib/hollowGridLimits";
+import { HOLLOW_GRID_PLAIN_ONLY, HollowGridRefusal, notOnGrid } from "@/lib/hollowGridLimits";
 import { exactBehindMesh, hollowedAsMesh, KernelRefusals, kernelGaveUpHollowing, meshHollowRoute, offersMeshHollow, type MeshHollowHow } from "@/lib/meshHollow";
 import { MESH_OFFSET_MAX_TRIANGLES, offersMeshFallback, offersMeshOffset } from "@/lib/meshOffset";
 import { adapterForShapesOffThread, buildGroupedShapeOffThread, exportSolidVolumeOffThread, callOffFaceRead, faceReadInWorker, createFaceReadKeeper, faceReadPositionsOffThread, simplifyTrianglePositionsOffThread, splitShapesByPlaneOffThread, previewSplitConnectorsOffThread, previewStretchOffThread, articulateShapesOffThread, lidForShapesOffThread, lidPreviewOffThread, meshExportFileOffThread, lidTopOffThread, lidRoomsOffThread, checkClearanceOffThread, checkPrintOffThread, moldForShapesOffThread, analyseMoldOffThread, forgetMoldMasterOffThread, checkLayersOffThread, subscribeGeometryBusy, warmGeometryWorker } from "@/lib/geometryWorker";
@@ -12368,10 +12368,10 @@ export function LayerlingEditor({
     const asked = "positions" in made && made.onGrid ? notOnGrid(edges, { ...extras, floor }) : [];
     if (asked.length) throw new Error(`${HOLLOW_GRID_PLAIN_ONLY}: ${asked.join(", ")}`);
     // The kernel's own words, which the panel translates (cadModifierUserErrorMessage).
-    if ("noFlatSide" in made) throw new Error(`This body has no flat ${made.noFlatSide} face to leave open`);
-    if ("tooThick" in made) throw new Error(TOO_THICK_MESSAGE);
+    if ("noFlatSide" in made) throw new HollowGridRefusal(`This body has no flat ${made.noFlatSide} face to leave open`);
+    if ("tooThick" in made) throw new HollowGridRefusal(TOO_THICK_MESSAGE);
     const meshed = "positions" in made ? splitShapeFromWorldPositions(shape, made.positions, shape.id, shape.name) : null;
-    if (!meshed) throw new Error(CANNOT_HOLLOW_MESSAGE);
+    if (!meshed) throw new HollowGridRefusal(CANNOT_HOLLOW_MESSAGE);
     if (hollowTargetStanding(watched) !== standing) throw new Error("The object or project changed while it was being hollowed; try again");
     const feature = { kind: "shell" as const, amount: thickness, edgeCount: 0, openings, ...(edges === "sharp" ? { shellEdges: edges } : {}), ...(floor !== null ? { shellFloor: floor } : {}) };
     return shapeWithEdgeTreatmentRecord(hollowMeshLaidIn(shape, meshed), shape, feature, true, Date.now());
@@ -12528,7 +12528,7 @@ export function LayerlingEditor({
     try {
       return await shellShapeExact(...args);
     } catch (error) {
-      if (!kernelGaveUpHollowing(error, Boolean(shape.importedMesh && !shape.cadBrep) && !exactBehindMesh(shape))) throw error;
+      if (error instanceof HollowGridRefusal || !kernelGaveUpHollowing(error, Boolean(shape.importedMesh && !shape.cadBrep) && !exactBehindMesh(shape))) throw error;
       // Neither way: what the kernel said says the most.
       const hollow = await hollowedOnMesh(shape, thickness, openings, edges, watched, extras, standing).catch((reason: unknown) => {
         if (reason instanceof Error && (reason.message.startsWith(HOLLOW_GRID_PLAIN_ONLY) || reason.message.includes("changed while it was being hollowed"))) throw reason;

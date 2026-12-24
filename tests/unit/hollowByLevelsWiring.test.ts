@@ -21,6 +21,13 @@ describe("Hollow: meshes the CAD kernel cannot hollow", () => {
     expect(after).toContain("if (!hollow) throw error;");
   });
 
+  it("are not laid on the grid a second time when the grid itself refused them (o2gp-95)", () => {
+    const grid = source.slice(source.indexOf("const hollowedOnMesh = "), source.indexOf("const shellShapeExact = "));
+    expect(grid).toContain("throw new HollowGridRefusal(TOO_THICK_MESSAGE)");
+    expect(grid).toContain("throw new HollowGridRefusal(CANNOT_HOLLOW_MESSAGE)");
+    expect(source).toContain("if (error instanceof HollowGridRefusal || !kernelGaveUpHollowing(error,");
+  });
+
   it("are not asked of the kernel again only for the sides and the turn it refused, and never when the wall grows outward (o2gp-95)", () => {
     expect(body).toContain("const refused = kernelRefusalsRef.current.has(shape, thickness, openings);");
     expect(body).toContain("if (!offset && !outward && offersMeshHollow(shape) && (refused || meshHollowRoute(shape)");
