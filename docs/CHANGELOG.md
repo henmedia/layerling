@@ -16,6 +16,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **A pasted copy keeps to the snap grid (Discussion #3034, uninteressant2026):** Ctrl+V set the copy half the part's larger side away from the original, between 1 and 12 mm, whatever the snap grid was. The copy of a 20 mm cube came out on a 1 mm grid, that of a 15 mm cube 7.5 mm away between its lines, and on a 5 mm grid even large parts missed it with their 12 mm. The distance is now a whole number of grid steps, at least one, so the copy of a part that lies on the grid lies on it too. **Paste here** and Ctrl+Shift+V bring the parts to the pointer by whole steps as well; on a workplane set on a face the spot itself snaps, as for a new shape. In a sketch, a pasted or duplicated copy keeps to brick, inch and custom grids too, which its fixed 10 mm did not fit. With the grid off, all are as before. (`pasteNudgeFor` and `pasteAtShift` in `lib/pasteCentering.ts`, `pasteWorkplaneAt`; guide chapter 1 in every language.)
 
+### Hollowing
+
+- **A hollowed body with rounded edges keeps its walls when you resize it (found in a design of issue #2768):** Made much lower, narrower or larger, a body hollowed first and rounded or chamfered after said "The hollowing could not be recalculated at this size", and its walls and floor were squashed or stretched along. The editor looked for the rounded edges where a stretched body would have them, but walls stay as thick as they are. It now finds them, and no longer takes an outer edge for the inner one next to it when only the inner edges are rounded.
+
 ## 1.213.0
 
 ### Shapes
