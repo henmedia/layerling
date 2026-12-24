@@ -144,12 +144,24 @@ describe("gp33-109: hollowing a round body rebuilt from a mesh", () => {
     const bored = single(cad.cut(own, cad.translate(cad.rotate(cad.makeCylinder(3, 60), { ...UP, direction: { x: 1, y: 0, z: 0 } }, -Math.PI / 2), 20, -20, -10)));
     const ground = single(cad.cut(own, cad.translate(cad.makeBox(80, 40, 80), -30, 23, -50)));
     const middle = { x: 10, y: 12, z: -10 };
-    expect(roundBody(cad, own, middle, 24)).not.toBeNull();
-    expect(roundBody(cad, ground, middle, 24)).not.toBeNull();
-    for (const solid of [flat, bored]) expect(roundBody(cad, solid, middle, 24)).toBeNull();
+    // The larger of height and width, as the hollowing gives it.
+    expect(roundBody(cad, own, middle, 40)).not.toBeNull();
+    expect(roundBody(cad, ground, middle, 40)).not.toBeNull();
+    for (const solid of [flat, bored]) expect(roundBody(cad, solid, middle, 40)).toBeNull();
     // Round, but about another axis than the one through its middle, or lying down.
-    expect(roundBody(cad, own, { ...middle, x: 10.001 }, 24)).toBeNull();
-    expect(roundBody(cad, cad.rotate(own, { ...UP, direction: { x: 1, y: 0, z: 0 } }, 0.3), middle, 24)).toBeNull();
+    expect(roundBody(cad, own, { ...middle, x: 10.001 }, 40)).toBeNull();
+    expect(roundBody(cad, cad.rotate(own, { ...UP, direction: { x: 1, y: 0, z: 0 } }, 0.3), middle, 40)).toBeNull();
+  });
+
+  it("looks at a flat disk across its whole width: a lean far too small for its height counts there", () => {
+    const disk = cad.makeCylinder(200, 1);
+    const lying = cad.rotate(disk, { ...UP, direction: { x: 1, y: 0, z: 0 } }, -Math.PI / 2);
+    const leaning = cad.rotate(lying, { ...UP, direction: { x: 1, y: 0, z: 0 } }, 8e-6);
+    const middle = { x: 0, y: 0.5, z: 0 };
+    expect(roundBody(cad, lying, middle, 400)).not.toBeNull();
+    expect(roundBody(cad, leaning, middle, 400)).toBeNull();
+    // Hollowed, it still comes out right, by the old way.
+    expect(Math.abs(cad.getVolume(hollowed(leaning, 0.3, "none").body) - cad.getVolume(hollowed(lying, 0.3, "none").body))).toBeLessThan(1);
   });
 
   it("goes through the edge tool: rounded, then hollowed", async () => {

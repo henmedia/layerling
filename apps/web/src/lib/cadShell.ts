@@ -538,7 +538,7 @@ function shellByRevolution(cad: OcctKernel, solid: ShapeHandle, thickness: numbe
   if (!(width > 0 && height > 0) || Math.abs(width - depth) > Math.max(1e-6, width * 1e-6)) return null;
   // Proven round by its faces, the body is turned about their axis: the middle of its box lies a hair off it.
   const middle = { x: (box.xmin + box.xmax) / 2, y: (box.ymin + box.ymax) / 2, z: (box.zmin + box.zmax) / 2 };
-  const round = orNull(() => roundBody(cad, solid, middle, height));
+  const round = orNull(() => roundBody(cad, solid, middle, Math.max(width, height)));
   const { x: cx, z: cz } = round?.axis ?? middle;
   const kept: ShapeHandle[] = [];
   const keep = (handle: ShapeHandle) => {

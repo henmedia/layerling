@@ -82,9 +82,9 @@ function sampledProfile(cad: OcctKernel, face: ShapeHandle, axis: { x: number; z
  * The axis and the outlines of the faces of a body of revolution about an upright axis near `middle`, or null when it is
  * not proven to be one. The proof: every face is a plane across one common axis, or a cylinder, cone, sphere or torus
  * round it, or runs round it at every point looked at (`sampledProfile`). Any two such faces meet in circles round that
- * axis only, so the body is the same all round.
+ * axis only, so the body is the same all round. `span`: the larger of its height and width, over which nothing may lean.
  */
-export function roundBody(cad: OcctKernel, solid: ShapeHandle, middle: { x: number; y: number; z: number }, height: number): RoundBody | null {
+export function roundBody(cad: OcctKernel, solid: ShapeHandle, middle: { x: number; y: number; z: number }, span: number): RoundBody | null {
   const faces = cad.getSubShapes(solid, "face");
   try {
     const surfaces: SurfaceData[] = [];
@@ -95,7 +95,7 @@ export function roundBody(cad: OcctKernel, solid: ShapeHandle, middle: { x: numb
       else others.push(face);
     }
     let axis: { x: number; z: number } | null = null;
-    const upright = (direction: Vec3) => Math.hypot(direction.x, direction.z) * height <= AXIS_REACH;
+    const upright = (direction: Vec3) => Math.hypot(direction.x, direction.z) * span <= AXIS_REACH;
     const onAxis = (point: { x: number; z: number }) => {
       axis ??= { x: point.x, z: point.z };
       return Math.hypot(point.x - axis.x, point.z - axis.z) <= AXIS_REACH;
