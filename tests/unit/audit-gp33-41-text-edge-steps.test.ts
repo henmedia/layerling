@@ -117,6 +117,25 @@ describe("the letter edge in steps, as the STEP file gets it", { timeout: 60000 
     }
   });
 
+  // The widened hair went back past the step below it where the two are closer than 0.025 mm: a slab of 0.0007 on one of 0.0005 mm².
+  it.each([["Rounded", 3.25, 11], ["Monospace", 3.25, 14], ["Script", 3.4, 2]])("lets no step stand out past the one below: %s", (font, width, part) => {
+    const shape = text({ kind: "round", size: 0.9 }, { text: "MMMMMMi.j:;8S", font, width, depth: width / 4, size: width });
+    for (const stepped of [false, true]) {
+      const [piece] = textEdgeExportPieces(runtime, shape, { stepped, part })!;
+      const at = levels(piece);
+      const [below, last] = [at.length - 3, at.length - 2].map((from) => solid(piece).rotate([90, 0, 0]).slice((at[from] + at[from + 1]) / 2));
+      expect(last.area()).toBeGreaterThan(0);
+      expect(last.subtract(below.offset(0.001, "Miter")).area()).toBeLessThan(1e-7);
+    }
+  });
+
+  // Too thin for the edge's first step where both ends meet without a wall: the view draws nothing there, the file had a crumb.
+  it.each([["Monospace", 7, 11], ["Rounded", 2, 5], ["Script", 5, 8]])("has as many pieces as drawn: %s", (font, width, count) => {
+    const { bodies, drawnBody } = compare(text({ kind: "chamfer", size: 0.25, side: "both" }, { text: "i.j:;,!", font, width, depth: width / 4, size: width, height: 0.5 }));
+    expect(drawnBody.decompose().length).toBe(count);
+    expect(bodies.length).toBe(count);
+  });
+
   // Hairs are taken off the stepped-in outlines only: a very sharp corner of the letter's own outline ended up to 0.13 mm short.
   it("keeps the very sharp corners of a squeezed letter", () => {
     const shape = text({ kind: "chamfer", size: 0.3, side: "both" }, { text: "<>*^~", width: 6, depth: 60, size: 6, height: 1, textStretch: true } as Partial<WorkplaneShape>);

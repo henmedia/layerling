@@ -1040,8 +1040,9 @@ function exportEdgeSlabMesh(runtime: ManifoldToplevel, keep: <T extends { delete
   insets.forEach(simplifiedAt);
   // The steps the letter has: those of the simplified outline, and at its end as many as are drawn.
   let reached = insets.filter((inset) => simplifiedAt(inset)).length;
-  while (reached > 1 && !drawnAt(insets[reached - 1])) reached -= 1;
+  while (reached > 0 && !drawnAt(insets[reached - 1])) reached -= 1;
   while (reached < insets.length && drawnAt(insets[reached])) reached += 1;
+  if (!reached) return null;
   const widest = insets[0];
   // The last simplifying joins points that fell together.
   const withoutHairs = (section: CrossSection) => {
@@ -1052,15 +1053,17 @@ function exportEdgeSlabMesh(runtime: ManifoldToplevel, keep: <T extends { delete
   const widened = (inset: number) => {
     if (widerAt.has(inset)) return widerAt.get(inset) ?? null;
     let wider: CrossSection | null = null;
+    // Not as far as the step below it, or it would stand out past that one.
+    const below = Math.max(...insets.filter((other) => other < inset));
     for (const room of EDGE_EXPORT_HAIR_ROOM) {
-      const section = inset - room > widest ? simplifiedAt(inset - room) : null;
+      const section = inset - room > below ? simplifiedAt(inset - room) : null;
       wider = section && withoutHairs(section);
       if (wider) break;
     }
     widerAt.set(inset, wider);
     return wider;
   };
-  const sectionAt = (inset: number) => (reached === 0 || inset > insets[reached - 1] ? null : simplifiedAt(inset) ?? widened(inset) ?? drawnAt(inset));
+  const sectionAt = (inset: number) => (inset > insets[reached - 1] ? null : simplifiedAt(inset) ?? drawnAt(inset));
   const area = (inset: number) => sectionAt(inset)?.area() ?? 0;
   const standing = drawn.filter((slab) => area(slab.inset) > 0);
   const volume = standing.reduce((sum, slab) => sum + area(slab.inset) * (slab.to - slab.from), 0);
