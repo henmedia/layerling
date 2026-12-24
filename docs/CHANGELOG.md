@@ -6,6 +6,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- 3MF import: the parts of one object from Bambu Studio or OrcaSlicer keep the names they have in the file. Before, parts in different filaments were called after the object with a number, "Name 1", "Name 2".
+
+- 3MF import: a body in several colours comes in as one body, the colour that covers most of it as its own and the others as paint that you can change like your own. Before, each colour came in as a body of its own that was open where the colours met, also from a 3MF that layerling had written for a painted body, and from OpenSCAD models with coloured parts joined or cut. Colours that are closed bodies of their own still come in as a body each. An object of more than a million triangles still comes in as a body per colour, and one of more than 64 colours as one body without them. Designs you have saved stay as they are.
+
 - **A raised surface texture leaves the inside of a hole smooth**: in a thick wall the pattern ran on into the inside faces of a round hole, a slot or a countersink and looked crumpled there. It now ends at the hole's edge. A wall you pick yourself keeps its pattern: with picked faces, with the inner walls switched on, or with "All round" chosen.
 
 - **Every raised surface texture ends cleanly at an edge**: grooves, knurling and honeycomb already stop under an even slope at an edge or a hole; now cells, bricks, tiles, half-timbering, stones, roofs, siding, knitting, rope, basket weave, carbon, bark, wood, images and the others do too, also all round a body that is not round. Before, they ended in frayed spikes there. How wide the slope is, the fade sets as before.
