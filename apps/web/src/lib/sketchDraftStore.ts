@@ -32,9 +32,9 @@ export type SketchDraft = {
   savedAt: number;
 };
 
-/** Whether a sketch holds anything worth bringing back: a line, a point or a picture. */
+/** Whether a sketch holds anything worth bringing back: a line, a point, a picture or a note. */
 export function sketchHasWork(profile: SketchProfile): boolean {
-  return profile.segments.length > 0 || profile.points.length > 0 || (profile.images?.length ?? 0) > 0;
+  return profile.segments.length > 0 || profile.points.length > 0 || (profile.images?.length ?? 0) > 0 || (profile.notes?.length ?? 0) > 0;
 }
 
 function openDatabase(): Promise<IDBDatabase> {
@@ -86,10 +86,26 @@ async function withStore<T>(mode: IDBTransactionMode, work: (store: IDBObjectSto
   }
 }
 
+/*
+ * Each write opens the database anew, and the connections need not open in the order they were asked for: the draft of a
+ * sketch cancelled a moment later could be written after it had been deleted, and came back with the next reload (GP34).
+ * A write that is no longer the newest for its design is left out; none waits for another, as the last one comes when
+ * the page is being left.
+ */
+const newestWrite = new Map<string, number>();
+let writes = 0;
+function writeForDesign(id: string, work: (store: IDBObjectStore) => void) {
+  const own = ++writes;
+  newestWrite.set(id, own);
+  return withStore("readwrite", (store) => {
+    if (newestWrite.get(id) === own) work(store);
+  });
+}
+
 /** Keeps the open sketch of a design, in place of the one kept before. Never fails: a draft that cannot be written is left out. */
 export async function saveSketchDraft(draft: SketchDraft): Promise<void> {
   try {
-    await withStore("readwrite", (store) => {
+    await writeForDesign(draft.id, (store) => {
       store.put(draft);
     });
   } catch {
@@ -111,7 +127,7 @@ export async function loadSketchDraft(id: string): Promise<SketchDraft | null> {
 
 export async function deleteSketchDraft(id: string): Promise<void> {
   try {
-    await withStore("readwrite", (store) => {
+    await writeForDesign(id, (store) => {
       store.delete(id);
     });
   } catch {
