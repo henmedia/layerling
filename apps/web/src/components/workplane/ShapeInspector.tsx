@@ -4,7 +4,7 @@ import { SOLID_COLORS } from "@/lib/solidColors";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import { displayY, displayYTurn, insideZ, insideZTurn } from "@/lib/displayAxes";
 import { capturePointer, dragHeldByAnotherPointer } from "@/lib/pointerCapture";
-import { editorKeysHeld } from "@/lib/editorKeyTargets";
+import { editorKeysHeld, isNonTextControl, isTypingTarget } from "@/lib/editorKeyTargets";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { SnapGridMenuItems } from "@/components/workplane/SnapGridMenu";
@@ -1178,6 +1178,8 @@ type RangePropertyConfig = {
   measures?: readonly MeasureField[];
   /** Something drawn under the row and its lines, such as a button that belongs to its note; told whether the panel is locked. */
   after?: (disabled: boolean) => ReactNode;
+  /** Which of several things on the body the row is about (a bin's compartment, a divider): a number typed for one never goes to the next one shown here. */
+  target?: string;
   onChange: (value: number) => void;
   /**
    * Its own reset, set only while the value is the part's own: back to a value worked out by itself (a building part's
@@ -1224,6 +1226,8 @@ type TextPropertyConfig = {
   rows?: number;
   /** A warning line shown immediately under the field (e.g. characters not in the Braille table). */
   warning?: string;
+  /** As a range row's: which of several things on the body the text belongs to. */
+  target?: string;
   onChange: (value: string) => void;
 };
 
@@ -9510,7 +9514,7 @@ function textFontProperty(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate,
  * A label in a wall's outside (Discussion #2509) takes its wall's text. A note under it says when its letters would come
  * out under 3 mm and are left out.
  */
-function gridfinityLabelTextProperty(fields: GridfinityShapeFields, shelf: GridfinityLabelTextPlace["shelf"], value: string | undefined, onChange: (text: string | undefined) => void, labels?: ReturnType<typeof gridfinitySwapLabels>): ShapePropertyConfig {
+function gridfinityLabelTextProperty(fields: GridfinityShapeFields, shelf: GridfinityLabelTextPlace["shelf"], value: string | undefined, onChange: (text: string | undefined) => void, labels?: ReturnType<typeof gridfinitySwapLabels>, target?: string): ShapePropertyConfig {
   return {
     type: "text",
     id: typeof shelf === "string" ? GRIDFINITY_LABEL_TEXT_KEYS[shelf] : gridfinityLabelOutsideSlot(shelf) ? GRIDFINITY_LABEL_TEXT_KEYS[shelf.outside] : "gridfinityCompartmentLabelText",
@@ -9518,6 +9522,7 @@ function gridfinityLabelTextProperty(fields: GridfinityShapeFields, shelf: Gridf
     value: value ?? "",
     hint: gridfinityLabelTextLeftOut(fields, shelf, labels) ? t(gridfinityLabelOutsideSlot(shelf) ? "gridfinity.labelOutsideTextTooSmallHint" : gridfinityShelfSwapLabel(fields, shelf, labels) ? "gridfinity.labelSwapTextTooSmallHint" : "gridfinity.labelTextTooSmallHint") : undefined,
     showHint: true,
+    target,
     onChange: (text) => onChange(text.slice(0, MAX_GRIDFINITY_LABEL_TEXT_LENGTH) || undefined),
   };
 }
@@ -9565,6 +9570,12 @@ function getShapeProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdat
 const SliderSnapContext = createContext(0);
 /** The selected body's id (or ids), so an open field drops its draft if the selection changes before blur. */
 export const ShapeTargetContext = createContext<string | null>(null);
+
+/** The same for a row that belongs to one of several things on the body, chosen in the panel: a bin's compartment, a divider. */
+function useRowTarget(target: string | undefined) {
+  const body = useContext(ShapeTargetContext);
+  return target === undefined ? body : `${body}:${target}`;
+}
 
 /** The most parts a group's card lists with their own colours; a bigger group is coloured in its own editing. */
 const PART_COLOR_LIMIT = 12;
@@ -15511,7 +15522,13 @@ function GridfinityCompartmentsCard({
   const fields = { ...shape, depth: shapeOverallFootprintDimensions(shape).depth };
   if (!gridfinityDividerFits(fields)) return null;
   const compartments = gridfinityCompartments(fields);
-  const choose = (changes: Partial<typeof chosen>) => setChosen((current) => ({ ...current, ...changes }));
+  const choose = (changes: Partial<typeof chosen>) => {
+    // Safari gives a list no focus: a number still in its field is taken over while the rows are its compartment's. The
+    // next one may have no such row at all.
+    const active = document.activeElement;
+    if (active instanceof HTMLElement && isTypingTarget(active) && !isNonTextControl(active)) active.blur();
+    setChosen((current) => ({ ...current, ...changes }));
+  };
   const counts = { x: gridfinityCompartmentCount(fields, "x"), z: gridfinityCompartmentCount(fields, "z") };
   // The reset arrow gives the divider height saved as the default, held to this bin's full height, or the full height when none is saved.
   const fullHeight = gridfinityDividerHeight({ ...fields, gridfinityDividerHeight: undefined });
@@ -15549,6 +15566,7 @@ function GridfinityCompartmentsCard({
       },
       {
         id: axis === "x" ? "gridfinityDividerPositionX" : "gridfinityDividerPositionZ",
+        target: `divider ${index}`,
         label: t("prop.gridfinityDividerPosition"),
         value: clamp(positions[index], limits.min, limits.max),
         min: limits.min,
@@ -15565,6 +15583,7 @@ function GridfinityCompartmentsCard({
   const columns = counts.x;
   const row = Math.min(chosen.row, rows - 1);
   const column = Math.min(chosen.column, columns - 1);
+  const target = `compartment ${column},${row}`;
   if (compartments) {
     const numbered = (count: number, key: MessageKey) => Array.from({ length: count }, (_entry, position) => ({ value: String(position), label: t(key, { number: position + 1 }) }));
     if (rows > 1) properties.push({ type: "select", id: "gridfinityCompartmentRow", label: t("prop.gridfinityCompartmentRow"), value: String(row), options: numbered(rows, "gridfinity.fromBack"), onChange: (value) => choose({ row: Number(value) }) });
@@ -15575,13 +15594,14 @@ function GridfinityCompartmentsCard({
       // A compartment too small to split is offered no row, unless it is split already that way.
       if (max < 2 && parts[axis] < 2) return;
       const hint = axis === "z" ? t("gridfinity.compartmentSplitHint") : undefined;
-      properties.push({ id, label: t(label), value: parts[axis], min: 1, max: Math.max(max, parts[axis]), step: 1, hint, onChange: (value) => onUpdate(gridfinityCompartmentSplitPatch(fields, column, row, axis, clamp(Math.round(value), 1, Math.max(max, parts[axis])))) });
+      properties.push({ id, target, label: t(label), value: parts[axis], min: 1, max: Math.max(max, parts[axis]), step: 1, hint, onChange: (value) => onUpdate(gridfinityCompartmentSplitPatch(fields, column, row, axis, clamp(Math.round(value), 1, Math.max(max, parts[axis])))) });
       // Under the count, the place of each divider between the parts, as its grip in the view sets it (#1799).
       gridfinityPartPositions(fields, column, row, axis).forEach((position, index) => {
         const limits = gridfinityPartLimits(fields, column, row, axis, index);
         if (!limits) return;
         properties.push({
           id: `gridfinityPartPosition${axis === "x" ? "X" : "Z"}-${index}`,
+          target,
           label: t(axis === "x" ? "gridfinity.partGripAcross" : "gridfinity.partGripDeep", { number: index + 1 }),
           value: clamp(position, limits.min, limits.max),
           min: limits.min,
@@ -15641,7 +15661,7 @@ function GridfinityCompartmentsCard({
         };
         // A shelf that comes out shorter than 4 mm is left out, which the row says rather than leave it unexplained.
         const tooShort = built.length < 100 && (built.length / 100) * 2 * (built.side === "back" || built.side === "front" ? builtCell.hx : builtCell.hz) < MIN_GRIDFINITY_COMPARTMENT_LABEL_MM;
-        properties.push({ id: "gridfinityCompartmentLabelLength", label: t("prop.gridfinityCompartmentLabelLength"), value: built.length, min: MIN_GRIDFINITY_COMPARTMENT_LABEL_LENGTH, max: 100, step: 1, showHint: tooShort, hint: t(tooShort ? "gridfinity.compartmentLabelTooShortHint" : "gridfinity.compartmentLabelLengthHint"), onChange: (value) => change({ length: clamp(value, MIN_GRIDFINITY_COMPARTMENT_LABEL_LENGTH, 100) }) });
+        properties.push({ id: "gridfinityCompartmentLabelLength", target, label: t("prop.gridfinityCompartmentLabelLength"), value: built.length, min: MIN_GRIDFINITY_COMPARTMENT_LABEL_LENGTH, max: 100, step: 1, showHint: tooShort, hint: t(tooShort ? "gridfinity.compartmentLabelTooShortHint" : "gridfinity.compartmentLabelLengthHint"), onChange: (value) => change({ length: clamp(value, MIN_GRIDFINITY_COMPARTMENT_LABEL_LENGTH, 100) }) });
         if (built.length < 100) {
           const options = GRIDFINITY_LABEL_ALIGN_OPTIONS[built.side === "back" || built.side === "front" ? "across" : "deep"];
           properties.push({
@@ -15654,8 +15674,8 @@ function GridfinityCompartmentsCard({
           });
         }
         const labelMaxWidth = Math.max(MIN_GRIDFINITY_LABEL_WIDTH, maxWidth);
-        properties.push({ id: "gridfinityCompartmentLabelWidth", label: t("prop.gridfinityLabelWidth"), value: built.width, min: MIN_GRIDFINITY_LABEL_WIDTH, max: labelMaxWidth, step: 0.5, onChange: (value) => change({ width: clamp(value, MIN_GRIDFINITY_LABEL_WIDTH, labelMaxWidth) }) });
-        properties.push(gridfinityLabelTextProperty(fields, { column, row }, stored.text, (text) => change({ text })));
+        properties.push({ id: "gridfinityCompartmentLabelWidth", target, label: t("prop.gridfinityLabelWidth"), value: built.width, min: MIN_GRIDFINITY_LABEL_WIDTH, max: labelMaxWidth, step: 0.5, onChange: (value) => change({ width: clamp(value, MIN_GRIDFINITY_LABEL_WIDTH, labelMaxWidth) }) });
+        properties.push(gridfinityLabelTextProperty(fields, { column, row }, stored.text, (text) => change({ text }), undefined, target));
       }
     }
   }
@@ -16363,6 +16383,7 @@ export function RangeProperty({
   onInteractionActiveChange,
   mixed = false,
   onPercent,
+  target,
 }: RangePropertyConfig & { workspace: WorkplaneWorkspaceSettings; disabled?: boolean; onReset?: () => void; onDefault?: () => void; formula?: string; onFormula?: (text: string | null | undefined) => void; onInteractionActiveChange?: (active: boolean) => void;
   /** Several parts with different values (#2293): the field stays empty, and only a value typed or set by the slider changes them. */
   mixed?: boolean;
@@ -16370,7 +16391,7 @@ export function RangeProperty({
   onPercent?: (percent: number) => void;
 }) {
   const [infoOpen, setInfoOpen] = useState(false);
-  const targetId = useContext(ShapeTargetContext);
+  const targetId = useRowTarget(target);
   const editingTargetRef = useRef<string | null>(null);
   const holdInteraction = useInteractionHold(onInteractionActiveChange, disabled);
   const snapStepMm = useContext(SliderSnapContext);
@@ -16805,9 +16826,9 @@ export function RangeProperty({
  * field is uncontrolled: the shape's text is written into it only while it is not being edited,
  * and a word being composed (Japanese, Chinese, Korean) is committed once, when it is done.
  */
-function TextProperty({ label, value, hint, showHint, warning, multiline, rows = 3, disabled, maxLength = 24, onChange, onInteractionActiveChange }: Omit<TextPropertyConfig, "id"> & { id?: string } & { disabled?: boolean; maxLength?: number; onInteractionActiveChange?: (active: boolean) => void }) {
+function TextProperty({ label, value, hint, showHint, warning, multiline, rows = 3, disabled, maxLength = 24, target, onChange, onInteractionActiveChange }: Omit<TextPropertyConfig, "id"> & { id?: string } & { disabled?: boolean; maxLength?: number; onInteractionActiveChange?: (active: boolean) => void }) {
   const [infoOpen, setInfoOpen] = useState(false);
-  const targetId = useContext(ShapeTargetContext);
+  const targetId = useRowTarget(target);
   const editingTargetRef = useRef<string | null>(null);
   const holdInteraction = useInteractionHold(onInteractionActiveChange, disabled);
   const field = useRef<HTMLInputElement | HTMLTextAreaElement>(null);

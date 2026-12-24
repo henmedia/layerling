@@ -3,7 +3,7 @@ import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ShapeInspector } from "@/components/workplane/ShapeInspector";
-import { gridfinityPartPositions } from "@/lib/gridfinityGeometry";
+import { gridfinityDividerPositions, gridfinityPartPositions } from "@/lib/gridfinityGeometry";
 import { DEFAULT_WORKPLANE_WORKSPACE, type WorkplaneWorkspaceSettings } from "@/lib/workplaneSettings";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -42,6 +42,11 @@ function panel(start: WorkplaneShape, workspace: WorkplaneWorkspaceSettings = DE
   return {
     onUpdate, row, input,
     shape: () => shape,
+    /** A change from elsewhere, such as an undo. */
+    change(patch: Partial<WorkplaneShape>) {
+      shape = { ...shape, ...patch };
+      draw();
+    },
     ids: () => [...host!.querySelectorAll<HTMLElement>('[data-property^="gridfinityPartPosition"]')].map((entry) => entry.dataset.property),
     type(id: string, text: string) {
       const field = input(id)!;
@@ -51,6 +56,19 @@ function panel(start: WorkplaneShape, workspace: WorkplaneWorkspaceSettings = DE
         field.dispatchEvent(new Event("input", { bubbles: true }));
       });
       act(() => field.blur());
+      draw();
+    },
+    /** Types without leaving the field, as before a list is used in Safari, which leaves the focus where it was. */
+    draft(id: string, text: string) {
+      const field = input(id)!;
+      act(() => {
+        field.focus();
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, text);
+        field.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+    },
+    leave() {
+      act(() => (document.activeElement as HTMLElement).blur());
       draw();
     },
     choose(label: string, value: string) {
@@ -112,5 +130,70 @@ describe("the dividers between the parts of a split compartment have fields", ()
     host!.remove();
     const locked = panel(bin({ locked: true, gridfinityCompartmentSplits: [{ column: 0, row: 0, x: 2 }] }));
     expect(locked.input("gridfinityPartPositionX-0")!.disabled).toBe(true);
+  });
+
+  it("a number typed and not left goes to the compartment it was typed for when another one is chosen", () => {
+    const view = panel(bin({ gridfinityCompartmentSplits: [{ column: 0, row: 0, x: 2 }, { column: 1, row: 0, x: 2, positionsX: [24] }] }));
+    view.draft("gridfinityPartPositionX-0", "15");
+    view.choose("Column", "1");
+    view.leave();
+    expect(gridfinityPartPositions(view.shape(), 0, 0, "x").map(round)).toEqual([15]);
+    expect(gridfinityPartPositions(view.shape(), 1, 0, "x").map(round)).toEqual([24]);
+    expect(Number(view.input("gridfinityPartPositionX-0")!.value)).toBe(24);
+    expect(view.onUpdate).toHaveBeenCalledTimes(1);
+  });
+
+  it("and so does one typed for a divider of the bin when another divider is chosen", () => {
+    const view = panel(bin({ gridfinityCompartmentsX: 3 }));
+    const before = gridfinityDividerPositions(view.shape(), "x");
+    view.draft("gridfinityDividerPositionX", "20");
+    view.choose("Between columns", "1");
+    view.leave();
+    expect(gridfinityDividerPositions(view.shape(), "x").map(round)).toEqual([20, round(before[1])]);
+    expect(Number(view.input("gridfinityDividerPositionX")!.value)).toBeCloseTo(before[1], 1);
+  });
+
+  it("choosing from the list with the keys leaves the list its focus", () => {
+    const view = panel(bin({ gridfinityCompartmentSplits: [{ column: 0, row: 0, x: 2 }] }));
+    const list = [...host!.querySelectorAll<HTMLElement>(".select-property")].find((entry) => entry.querySelector("span")!.textContent!.trim() === "Column")!.querySelector("select")!;
+    act(() => list.focus());
+    view.choose("Column", "1");
+    expect(document.activeElement).toBe(list);
+  });
+
+  it("also when the one chosen next is not split and has no such row", () => {
+    const view = panel(bin({ gridfinityCompartmentSplits: [{ column: 0, row: 0, x: 2 }] }));
+    view.draft("gridfinityPartPositionX-0", "15");
+    view.choose("Column", "1");
+    expect(view.input("gridfinityPartPositionX-0")).toBeNull();
+    expect(gridfinityPartPositions(view.shape(), 0, 0, "x").map(round)).toEqual([15]);
+  });
+
+  it("a number typed for a compartment or divider that is gone goes to no other one", () => {
+    const splits = [{ column: 0, row: 0, x: 2, positionsX: [24] }, { column: 1, row: 0, x: 2 }];
+    for (const [id, list] of [["gridfinityPartPositionX-0", "Column"], ["gridfinityDividerPositionX", "Between columns"]] as const) {
+      const view = panel(bin({ gridfinityCompartmentsX: 3, gridfinityCompartmentSplits: splits }));
+      view.choose(list, "1");
+      view.draft(id, "15");
+      // As an undo does, with the field still open.
+      view.change({ gridfinityCompartmentsX: list === "Column" ? 1 : 2 });
+      const left = view.shape();
+      if (document.activeElement instanceof HTMLInputElement) view.leave();
+      expect(view.onUpdate, id).not.toHaveBeenCalled();
+      expect(view.shape(), id).toEqual(left);
+      act(() => root!.unmount());
+      host!.remove();
+    }
+  });
+
+  it("the text of a compartment's label stays with it when typing goes on after another one is chosen", () => {
+    const view = panel(bin({ gridfinityCompartmentLabels: [{ column: 0, row: 0, side: "back", text: "M3" }, { column: 1, row: 0, side: "back", text: "M4" }] }));
+    const text = () => host!.querySelector<HTMLInputElement>(".text-property input")!;
+    act(() => text().focus());
+    view.choose("Column", "1");
+    expect(text().value).toBe("M4");
+    act(() => text().focus());
+    view.change({ gridfinityCompartmentsX: 1 });
+    expect(text().value).toBe("M3");
   });
 });
