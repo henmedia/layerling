@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { beforeAll, describe, expect, it, vi } from "vitest";
@@ -12,6 +13,8 @@ import { openedSketch, sketchEditChange } from "@/lib/sketchEditChange";
 import { sketchEdgesRenumbered } from "@/lib/sketchHoleFilled";
 import { assertSketchReadAsBuilt } from "@/lib/sketchReadAsBuilt";
 import { analyzeTriangleSoup, importedShapeFromSvgWithReport } from "@/lib/svgImport";
+import { localizedError } from "@/lib/userErrors";
+import { t } from "@/lib/i18n";
 import { sketchProfileFromSvg, svgBarOverlap, svgSketchIsClosed, svgSketchMatchesMesh } from "@/lib/svgSketch";
 import type { SketchPoint, SketchProfile, SketchStroke, WorkplaneShape } from "@/types/layerling";
 
@@ -185,6 +188,18 @@ describe("a body 1.213.0 built with the bar as a hole (gp33-92)", () => {
     const turned = await shapeFromRevolvedSketchProfile(sketch([u, bar], -60), { sweepAngle: 270 });
     await expect(assertSketchReadAsBuilt({ ...turned, height: 60 })).resolves.toBeUndefined();
     await expect(assertSketchReadAsBuilt(stored(prism(u), sketch([u, box(2, 2, 38, 8)])))).resolves.toBeUndefined();
+  });
+
+  it("turned round an axis it does not fill up when only its settings change", async () => {
+    const old = stored(prism(u), sketch([u, bar], -60), { sketchOperation: "revolve", sketchRevolve: { sweepAngle: 270 } });
+    const refused = await assertSketchReadAsBuilt(old).then(() => null, (error: Error) => error);
+    expect(refused).not.toBeNull();
+    expect(localizedError(refused!.message)).toBe(t("status.revolveSettingsFailed"));
+    // The panel's fields and the AI bridge build such a body in one place: asked there, before anything is built.
+    const editor = readFileSync("apps/web/src/components/LayerlingEditor.tsx", "utf8");
+    const rebuild = editor.slice(editor.indexOf("const revolvedShapeWithSettings = "));
+    expect(rebuild.indexOf("await assertSketchReadAsBuilt(source)")).toBeGreaterThan(0);
+    expect(rebuild.indexOf("await assertSketchReadAsBuilt(source)")).toBeLessThan(rebuild.indexOf("await shapeFromRevolvedSketchProfile("));
   });
 
   it("stays when its sketch is opened and finished without a change", () => {
