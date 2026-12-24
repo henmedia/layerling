@@ -1,0 +1,143 @@
+import { GifWriter, gifPaletteOf } from "@/lib/gifWriter";
+
+/**
+ * One turn round the model as a file to send (Discussion #3031): a video or an animated GIF. The pictures are drawn one
+ * by one at their exact angles, not filmed off the screen, so a slow computer gives the same smooth film, only later,
+ * and the last picture leads back into the first.
+ */
+
+export type TurnFormat = "video" | "gif";
+export type TurnVideoKind = "mp4" | "webm";
+
+/** Draws the turn: one picture for each angle, always the same size. From `layerlingTurnPictures` of the view. */
+export type TurnPictures = {
+  width: number;
+  height: number;
+  /** The view turned by this many degrees, on `canvas` and as its pixels. Throws once the view is gone. */
+  draw: (degrees: number) => ImageData;
+  canvas: HTMLCanvasElement;
+  close: () => void;
+};
+
+/** How long the film takes for the turn, how many pictures a second it shows, and how long its longer side is. */
+export const TURN_VIDEO = { seconds: 12, rate: 30, side: 1920, bitrate: 4_000_000 } as const;
+/** A GIF counts time in hundredths of a second: 8 is 12.5 pictures a second. */
+export const TURN_GIF = { seconds: 8, delay: 8, side: 640 } as const;
+
+/** The angles of one turn: the full 360 is left out, as it is the first picture again. The way the turntable turns. */
+export function turnAngles(count: number) {
+  return Array.from({ length: count }, (_, index) => (index === 0 ? 0 : (-360 * index) / count));
+}
+
+/** The view's proportions with the longer side at most `side`; even numbers, as video encoders need. */
+export function turnPictureSize(viewWidth: number, viewHeight: number, side: number) {
+  const width = Math.max(1, viewWidth);
+  const height = Math.max(1, viewHeight);
+  const factor = side / Math.max(width, height);
+  const even = (value: number) => Math.max(2, 2 * Math.round((value * factor) / 2));
+  return { width: even(width), height: even(height) };
+}
+
+export class TurnCancelledError extends Error {
+  constructor() {
+    super("cancelled");
+    this.name = "TurnCancelledError";
+  }
+}
+
+let videoKind: Promise<TurnVideoKind | null> | null = null;
+
+/** The kind of video this browser can write: MP4, else WebM, else none (an old browser, or a page without https). */
+export function turnVideoKind(): Promise<TurnVideoKind | null> {
+  videoKind ??= (async () => {
+    if (typeof VideoEncoder === "undefined") return null;
+    const { canEncodeVideo } = await import("mediabunny");
+    const size = { width: TURN_VIDEO.side, height: 1080, bitrate: TURN_VIDEO.bitrate };
+    if (await canEncodeVideo("avc", size)) return "mp4";
+    return (await canEncodeVideo("vp9", size)) || (await canEncodeVideo("vp8", size)) ? "webm" : null;
+  })().catch(() => {
+    // Not loaded (offline): asked again next time.
+    videoKind = null;
+    return null;
+  });
+  return videoKind;
+}
+
+export type TurnRecordingOptions = {
+  open: (side: number) => TurnPictures;
+  signal: AbortSignal;
+  /** 0 to 1. */
+  onProgress: (share: number) => void;
+};
+export type TurnRecording = { blob: Blob; extension: TurnVideoKind | "gif"; width: number; height: number; seconds: number };
+
+/** Lets the page answer (Cancel, the progress) between two pictures; not tied to the screen's own drawing. */
+const breathe = () => new Promise<void>((resolve) => { setTimeout(resolve, 0); });
+
+async function recordGif({ open, signal, onProgress }: TurnRecordingOptions): Promise<TurnRecording> {
+  const count = Math.round((TURN_GIF.seconds * 100) / TURN_GIF.delay);
+  const angles = turnAngles(count);
+  const pictures = open(TURN_GIF.side);
+  try {
+    // The palette comes from pictures all round the turn, so a side seen late has its colours too.
+    const samples: Uint8ClampedArray[] = [];
+    for (let index = 0; index < count; index += Math.max(1, Math.floor(count / 12))) {
+      if (signal.aborted) throw new TurnCancelledError();
+      samples.push(pictures.draw(angles[index]).data.slice());
+      await breathe();
+    }
+    const writer = new GifWriter(pictures.width, pictures.height, gifPaletteOf(samples), TURN_GIF.delay);
+    for (let index = 0; index < count; index += 1) {
+      if (signal.aborted) throw new TurnCancelledError();
+      writer.add(pictures.draw(angles[index]).data);
+      onProgress((index + 1) / count);
+      await breathe();
+    }
+    return { blob: new Blob([writer.finish()], { type: "image/gif" }), extension: "gif", width: pictures.width, height: pictures.height, seconds: TURN_GIF.seconds };
+  } finally {
+    pictures.close();
+  }
+}
+
+async function recordVideo({ open, signal, onProgress }: TurnRecordingOptions): Promise<TurnRecording> {
+  const { BufferTarget, CanvasSource, Mp4OutputFormat, Output, WebMOutputFormat, canEncodeVideo } = await import("mediabunny");
+  const count = TURN_VIDEO.seconds * TURN_VIDEO.rate;
+  const angles = turnAngles(count);
+  const pictures = open(TURN_VIDEO.side);
+  try {
+    // Asked for this very size: a tall window gives another one than the usual 16:9.
+    const size = { width: pictures.width, height: pictures.height, bitrate: TURN_VIDEO.bitrate };
+    const codec = (await canEncodeVideo("avc", size)) ? "avc" : (await canEncodeVideo("vp9", size)) ? "vp9" : (await canEncodeVideo("vp8", size)) ? "vp8" : null;
+    if (!codec) throw new Error("This browser cannot write a video");
+    const kind: TurnVideoKind = codec === "avc" ? "mp4" : "webm";
+    const target = new BufferTarget();
+    // The index of an MP4 goes to the front, so it starts at once where it is shown from the web.
+    const output = new Output({ format: kind === "mp4" ? new Mp4OutputFormat({ fastStart: "in-memory" }) : new WebMOutputFormat(), target });
+    const source = new CanvasSource(pictures.canvas, { codec, bitrate: TURN_VIDEO.bitrate });
+    output.addVideoTrack(source, { frameRate: TURN_VIDEO.rate });
+    try {
+      await output.start();
+      for (let index = 0; index < count; index += 1) {
+        if (signal.aborted) throw new TurnCancelledError();
+        pictures.draw(angles[index]);
+        // Waits while the encoder is behind.
+        await source.add(index / TURN_VIDEO.rate, 1 / TURN_VIDEO.rate);
+        onProgress((index + 1) / count);
+        await breathe();
+      }
+      await output.finalize();
+    } catch (error) {
+      await output.cancel().catch(() => undefined);
+      throw error;
+    }
+    if (signal.aborted) throw new TurnCancelledError();
+    if (!target.buffer) throw new Error("The video came out empty");
+    return { blob: new Blob([target.buffer], { type: `video/${kind}` }), extension: kind, width: pictures.width, height: pictures.height, seconds: TURN_VIDEO.seconds };
+  } finally {
+    pictures.close();
+  }
+}
+
+export function recordTurn(format: TurnFormat, options: TurnRecordingOptions) {
+  return format === "gif" ? recordGif(options) : recordVideo(options);
+}

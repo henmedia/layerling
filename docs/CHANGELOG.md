@@ -70,6 +70,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **A hollowed body with rounded edges keeps its walls when you resize it (found in a design of nwicklein, issue #2768):** Made much lower, narrower or larger, a body hollowed first and rounded or chamfered after said "The hollowing could not be recalculated at this size", and its walls and floor were squashed or stretched along. The editor looked for the rounded edges where a stretched body would have them, but walls stay as thick as they are. It now finds them, and no longer takes an outer edge for the inner one next to it when only the inner edges are rounded.
 
+### View
+
+- **Presentation: one turn of the turntable as a video or a GIF (Discussion #3031, HWKPARISTX):** **Save** beside **Turntable** makes a file of one whole turn, to send to a customer for example: a 12 second video (MP4, or WebM where the browser cannot write MP4) or an animated GIF of 8 seconds that plays without end. It starts from the angle and zoom of the view, shows nothing but the model and is named after the design. The pictures are drawn one by one (`turnPictures.ts`, `turnRecording.ts`), so the film runs evenly on a slow computer too, and the last picture leads into the first. The video is written in the browser by `mediabunny` (MPL-2.0, loaded with the presentation); it needs WebCodecs, so an https address or localhost, and without that the GIF is offered. The GIF writer is our own (`gifWriter.ts`). `layerling_view_mode` takes `save`.
+
 ## 1.213.0
 
 ### Shapes
