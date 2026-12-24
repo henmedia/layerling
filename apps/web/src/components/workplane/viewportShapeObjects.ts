@@ -4979,6 +4979,7 @@ export function addMesh(
   const prepared = taperGeometryForShape(based, shape, scale);
   const mesh = new THREE.Mesh(prepared, material);
   mesh.userData.shapeSurface = true;
+  mesh.userData.shapeKind = shape.kind;
   retainSharedShapeGeometry(mesh, prepared);
   retainSharedShapeMaterials(mesh, material);
   if (group.userData.acceleratedPicking !== false) {
@@ -5270,7 +5271,7 @@ export function buildPartColoredMeshGeometry(
         }
         // A painted body inside a bundle: its paint is on its own mesh, the bundle itself has none.
         const nodePainted = painted || Boolean(source.userData.paintColors);
-        const ranges = (part.kind === "gridfinity" || nodePainted) && Array.isArray(node.material) && source.groups.length > 0 ? source.groups : [null];
+        const ranges = (part.kind === "gridfinity" || node.userData.shapeKind === "gridfinity" || nodePainted) && Array.isArray(node.material) && source.groups.length > 0 ? source.groups : [null];
         const flat = ranges[0] && source.index ? source.toNonIndexed() : source;
         // An import may come wound inside out: its faces then look inwards, as a mirrored part's do.
         const insideOut = Boolean(part.importedMesh && !part.groupedShapes?.length) && signedVolume(source) < 0;

@@ -3,9 +3,12 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { buildPartColoredMeshGeometry } from "@/components/workplane/viewportShapeObjects";
 import { buildGroupedShapeFromSelection, groupedShape } from "@/lib/editorBooleans";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
+import { loadTextFonts } from "@/lib/textFonts";
+import { canonicalizeShape } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 beforeAll(async () => {
+  await loadTextFonts();
   const runtime = await manifoldModule();
   runtime.setup();
   rememberManifoldRuntime(runtime);
@@ -51,5 +54,15 @@ describe("grouping imported bodies keeps their colours (Discussion #2959)", () =
     const hidden = { ...bundleOf(box("a", "#D41721", -30), box("b", "#16A34A", 0)), hidden: true };
     const result = await buildGroupedShapeFromSelection([hidden, await imported("p", "#D41721", 30), await imported("q", "#16A34A", 70)], 250_000);
     expect(result.group!.multicolor).toBeUndefined();
+  });
+
+  it("shows the letters of a Gridfinity bin in a bundle in their own colour", async () => {
+    const labelled = canonicalizeShape({ id: "g", name: "bin", kind: "gridfinity", x: 0, z: 0, elevation: 0, size: 83.5, width: 83.5, depth: 41.5, height: 25.4, rotation: 0, color: "#4f7fa8", gridfinityType: "bin", gridfinityLabelBack: true, gridfinityLabelBackText: "AB", gridfinityLabelColor: "#f2c200" } as WorkplaneShape);
+    const bundle = bundleOf(labelled, box("b", "#4f7fa8", 80));
+    const result = await buildGroupedShapeFromSelection([bundle, await imported("part", "#4f7fa8", 130)], 250_000);
+    const attribute = buildPartColoredMeshGeometry(result.group!.importedMesh!, result.group!.groupedShapes!)!.getAttribute("color");
+    let yellow = 0;
+    for (let index = 0; index < attribute.count; index += 1) if (attribute.getX(index) > 0.5 && attribute.getY(index) > 0.3 && attribute.getZ(index) < 0.2) yellow += 1;
+    expect(yellow).toBeGreaterThan(0);
   });
 });
