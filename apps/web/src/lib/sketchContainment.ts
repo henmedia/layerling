@@ -21,7 +21,12 @@ function distanceToEdgeSquared(point: PlanePoint, a: PlanePoint, b: PlanePoint) 
 
 function onOutline(point: PlanePoint, polygon: readonly PlanePoint[]) {
   for (let index = 0, previous = polygon.length - 1; index < polygon.length; previous = index, index += 1) {
-    if (distanceToEdgeSquared(point, polygon[previous], polygon[index]) < 1e-10) return true;
+    const a = polygon[previous];
+    const b = polygon[index];
+    // An edge that begins and ends clearly above, below or beside the point cannot touch it: hardly any is left to measure.
+    if ((a.z > point.z + 2e-5 && b.z > point.z + 2e-5) || (a.z < point.z - 2e-5 && b.z < point.z - 2e-5)
+      || (a.x > point.x + 2e-5 && b.x > point.x + 2e-5) || (a.x < point.x - 2e-5 && b.x < point.x - 2e-5)) continue;
+    if (distanceToEdgeSquared(point, a, b) < 1e-10) return true;
   }
   return false;
 }
