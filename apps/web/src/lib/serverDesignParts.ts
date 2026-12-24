@@ -24,8 +24,9 @@ import type { GridSize, ProjectAsset, ProjectAttachment, WorkplaneNote, Workplan
  * in common. It names the copies in the browser's database that go back to that state, each by the revision it is stored at.
  * - Whether something here never reached the server, and whether the file was changed, is found by comparing contents with
  *   the record, never by comparing times.
- * - The record is written after what it speaks of: first the bodies are stored, then what stands beside them and the list
- *   of designs, then the record. After a crash in between the stored copy is one the record does not name.
+ * - The record is written after what it speaks of: first a version of here that is to be kept, then what stands beside the
+ *   bodies (the package stored takes it along), the bodies, the list of designs, and then the record. What fails on the way
+ *   is put back; after a crash in between the stored copy is one the record does not name.
  * - Where the comparison cannot be sure (a copy the record does not name, a part it does not know, another tab that may be
  *   sending) and the bodies differ from the file's, the file opens and the version of here is kept as a design of its own.
  *   One too many may be kept, none gets lost. Without any record the file counts, as before there was one.
