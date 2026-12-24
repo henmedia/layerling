@@ -80,7 +80,7 @@ describe("a box with loose bricks (Discussion #3023), exported", () => {
   const lay = async () => {
     const settings = normalizeSurfaceTexture({ pattern: "bricks", patternPart: true, brickLoose: true });
     const { bricks } = looseBricks((await kernel.runtime) as never, surfaceTextureInput(box), settings);
-    return { bricks, bundle: (await looseBricksBundle(box, bricks, settings, { color: "#ffffff", name: "Brick" }, () => { throw new Error("no brick of a box is cut"); }))! };
+    return { bricks, bundle: (await looseBricksBundle(box, bricks, settings, { color: "#ffffff", name: "Brick" }, null, () => { throw new Error("no brick of a box is cut"); }))! };
   };
 
   it("goes into an STL as one closed body, the bricks joined to the wall", async () => {
@@ -104,5 +104,19 @@ describe("a box with loose bricks (Discussion #3023), exported", () => {
     const { solids, meshes, cut } = await exportBodiesWithLooseHoles(visible);
     const separated = await colorSeparatedExportMeshes(solids, meshes, cut);
     expect(new Set(separated.quellen.map((index) => solids[index].color))).toEqual(new Set(["#d41721", "#ffffff"]));
+  }, 60_000);
+
+  it("goes out with plaster over the bricks as one closed STL, and as three colours that do not lie in each other", async () => {
+    const settings = normalizeSurfaceTexture({ pattern: "bricks", patternPart: true, brickLoose: true, brickPlaster: 0.6 });
+    const { bricks, plaster } = looseBricks((await kernel.runtime) as never, surfaceTextureInput(box), settings);
+    const bundle = (await looseBricksBundle(box, bricks, settings, { color: "#ffffff", name: "Brick" }, { positions: plaster!, color: "#33983d", name: "Plaster" }, () => { throw new Error("no brick of a box is cut"); }))!;
+    const { solids, meshes, cut } = await exportBodiesWithLooseHoles(visibleExportShapes([bundle]).visible);
+    const separated = await colorSeparatedExportMeshes(solids, meshes, cut);
+    expect(new Set(separated.quellen.map((index) => solids[index].color))).toEqual(new Set(["#d41721", "#ffffff", "#33983d"]));
+    const joined = await unionOverlappingExportMeshes(solids, meshes, cut);
+    expect(joined.meshes).toHaveLength(1);
+    const { vertices, faces } = joined.meshes[0];
+    const soup = analyzeTriangleSoup(faces.flatMap((face) => face.flatMap((index) => vertices[index])));
+    expect({ open: soup.boundaryEdges, nonManifold: soup.nonManifoldEdges }).toEqual({ open: 0, nonManifold: 0 });
   }, 60_000);
 });

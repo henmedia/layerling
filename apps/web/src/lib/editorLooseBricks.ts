@@ -4,7 +4,7 @@ import { cadShapeFromSketchProfile } from "@/lib/editorSketchCad";
 import { t } from "@/lib/i18n";
 import type { SurfaceTextureSettings } from "@/lib/surfaceTexture";
 import { looseBricks } from "@/lib/surfaceTextureLooseBricks";
-import { looseBricksBundle, surfacePatternColor, surfacePatternPartOf, surfaceTextureInputAsync } from "@/lib/surfaceTextureShape";
+import { looseBrickColors, looseBricksBundle, surfacePatternColor, surfaceTextureInputAsync } from "@/lib/surfaceTextureShape";
 import type { SketchProfile, WorkplaneShape } from "@/types/layerling";
 
 /** A brick cut along a gable or a window's round top, as the exact body a sketch of its outline makes. */
@@ -25,8 +25,11 @@ async function extrudedBrick(outline: [number, number][][], height: number) {
  */
 export async function bodyWithLooseBricks(source: WorkplaneShape, previous: WorkplaneShape, settings: SurfaceTextureSettings, shapes: readonly WorkplaneShape[]) {
   const positions = await surfaceTextureInputAsync(source);
-  const { bricks, curved, tooMany } = looseBricks(await getManifoldRuntime(), positions, withArchPartRegions(settings, previous, shapes, positions));
-  const color = settings.patternColor || surfacePatternPartOf(previous)?.color || surfacePatternColor(settings, source.color);
-  const made = await looseBricksBundle(source, bricks, settings, { color, name: t("surfaceTexture.brickPart") }, extrudedBrick);
+  const { bricks, curved, tooMany, plaster } = looseBricks(await getManifoldRuntime(), positions, withArchPartRegions(settings, previous, shapes, positions));
+  const before = looseBrickColors(previous);
+  const color = settings.patternColor || before.brick || surfacePatternColor(settings, source.color);
+  // The plaster starts in the wall's own colour, as the mortar.
+  const coat = plaster && { positions: plaster, color: before.plaster ?? source.color, name: t("surfaceTexture.plasterPart") };
+  const made = await looseBricksBundle(source, bricks, settings, { color, name: t("surfaceTexture.brickPart") }, coat, extrudedBrick);
   return { made, count: bricks.length, curved, tooMany };
 }

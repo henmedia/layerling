@@ -633,7 +633,10 @@ describe("the surface texture card in a shape's settings", () => {
     expect(card(panel).textContent).toContain("Every brick becomes a body of its own");
     expect(card(panel).textContent).toContain("Uneven sizes (%)");
     await act(async () => button(panel, "Apply texture")!.click());
-    expect(calls.applied[0]).toMatchObject({ pattern: "bricks", patternPart: true, brickLoose: true, brickSizes: 0 });
+    expect(calls.applied[0]).toMatchObject({ pattern: "bricks", patternPart: true, brickLoose: true, brickSizes: 0, brickPlaster: 0 });
+    expect(card(panel).textContent).toContain("Plaster over the bricks (%)");
+    // The rest of the plaster's settings come with the plaster.
+    expect(card(panel).textContent).not.toContain("Size of the bare patches");
   });
 
   it("shows a body with its pattern part as it was made, to change or to remove", async () => {
