@@ -144,6 +144,22 @@ describe("package 105, cross-read 2: paint on a simplified body does not run", (
     for (const share of [0.3, 0.2, 0.1]) keptOrGone(covered(await simplified(body, share), RED), before);
   });
 
+  it("over another colour, on a body painted all over and where many small patches lie in a large one", async () => {
+    const wall = turned(heights(0, 40, 17).map((y) => [20, y] as const), 48, true);
+    const body = painted(wall, (face) => (face.at[1] < 19 ? RED : BLUE));
+    for (const share of [0.3, 0.2, 0.1]) {
+      const shape = await simplified(body, share);
+      for (const color of [RED, BLUE]) keptOrGone(covered(shape, color), covered(body, color));
+    }
+    const open = (n: number) => plate(n, 5).filter((tri) => where(tri).facing[1] > -0.9);
+    const dots = (every: number) => painted(open(24), (face) => (face.facing[1] < 0.9 ? null
+      : Math.floor((face.at[0] + 20) * 0.6) % every === 1 && Math.floor((face.at[2] + 20) * 0.6) % every === 1 ? RED : BLUE));
+    for (const [every, stays] of [[4, true], [2, false]] as const) {
+      const side = dots(every);
+      expect(keptOrGone(covered(simplifiedMeshShape(side, open(2).flat(2))!, BLUE), covered(side, BLUE))).toBe(stays);
+    }
+  });
+
   it("from one shell to another close beside it that looks the same way", async () => {
     // A closed tube within a closed tube, 0.3 mm apart, the inner one red all over.
     const shells = (around: number, rows: number) => [...tube(20, 19.5, around, rows), ...tube(19.2, 18.7, around, rows)];

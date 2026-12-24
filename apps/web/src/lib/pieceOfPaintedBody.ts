@@ -281,6 +281,9 @@ function coarserFaceColors(mesh: MeshData, painted: MeshData, faceColors: readon
   };
   const longest = (borders: [number, number][]) => borders.reduce<[number, number] | null>((best, entry) => (best && best[1] >= entry[1] ? best : entry), null)?.[0];
   const patches = Array.from(areas, (_, patch) => patch);
+  // The area of each with those it took over. Only the own colour may cover that much: other paint that took a patch over
+  // still has to fit the area it had, or two colours that touch would spread over one another.
+  const whole = Float64Array.from(areas);
   let lost = 0;
   for (;;) {
     const [kept, over] = [new Float64Array(bare + 1), new Float64Array(bare + 1)];
@@ -317,7 +320,8 @@ function coarserFaceColors(mesh: MeshData, painted: MeshData, faceColors: readon
       const host = longest(beside.filter(([other]) => colorOf[other] === own)) ?? longest(beside) ?? bare;
       taken[patch] = host;
       if (host === bare) continue;
-      areas[host] += areas[patch];
+      whole[host] += whole[patch];
+      if (colorOf[host] === own) areas[host] = whole[host];
       neighbours[patch].forEach((length, other) => {
         neighbours[other].delete(patch);
         if (other === host) return;
