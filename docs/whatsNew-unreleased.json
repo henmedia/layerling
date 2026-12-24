@@ -56,12 +56,17 @@
       "da": "Farvede 3MF- og OBJ-filer kommer ind som én figur"
     },
     "body": {
-      "en": "A closed body in several colours is now one body after the import: its main colour is its own, the others are paint that you can change like your own. Before, each colour came in as a body of its own that was open where the colours met.\n\nThe parts of one object from Bambu Studio or OrcaSlicer keep their names. And a painted body that you export as OBJ comes back with all its colours.",
-      "de": "Ein geschlossener Körper in mehreren Farben ist nach dem Import jetzt ein einziger Körper: Seine Hauptfarbe ist die eigene, die übrigen sind Bemalung, die du ändern kannst wie deine eigene. Bisher kam jede Farbe als eigener Körper herein, der dort offen war, wo die Farben aneinanderstoßen.\n\nDie Teile eines Objekts aus Bambu Studio oder OrcaSlicer behalten ihre Namen. Und ein bemalter Körper, den du als OBJ ausgibst, kommt mit allen Farben zurück.",
-      "da": "En lukket figur i flere farver er nu én figur efter importen: hovedfarven er dens egen, og de andre er maling, som du kan ændre ligesom din egen. Før kom hver farve ind som en figur for sig, der var åben, hvor farverne mødtes.\n\nDelene i et objekt fra Bambu Studio eller OrcaSlicer beholder deres navne. Og en malet figur, som du eksporterer som OBJ, kommer tilbage med alle farver."
+      "en": "A closed body in several colours is now one body after the import: its main colour is its own, the others are paint that you can change like your own. Before, each colour came in as a body of its own that was open where the colours met.\n\nThe parts of one object from Bambu Studio or OrcaSlicer keep their names. And a painted body that you export as OBJ comes back with all its colours.\n\nThe colours also stay in place when you go on working: rounding, chamfering or hollowing the body no longer makes a small dot spread or vanish. The picture shows a rounded cylinder, before on the left and now on the right.",
+      "de": "Ein geschlossener Körper in mehreren Farben ist nach dem Import jetzt ein einziger Körper: Seine Hauptfarbe ist die eigene, die übrigen sind Bemalung, die du ändern kannst wie deine eigene. Bisher kam jede Farbe als eigener Körper herein, der dort offen war, wo die Farben aneinanderstoßen.\n\nDie Teile eines Objekts aus Bambu Studio oder OrcaSlicer behalten ihre Namen. Und ein bemalter Körper, den du als OBJ ausgibst, kommt mit allen Farben zurück.\n\nDie Farben bleiben auch beim Weiterarbeiten an ihrem Platz: Wenn du den Körper verrundest, fast oder aushöhlst, läuft ein kleiner Punkt nicht mehr auseinander und verschwindet nicht. Das Bild zeigt einen verrundeten Zylinder, links bisher und rechts jetzt.",
+      "da": "En lukket figur i flere farver er nu én figur efter importen: hovedfarven er dens egen, og de andre er maling, som du kan ændre ligesom din egen. Før kom hver farve ind som en figur for sig, der var åben, hvor farverne mødtes.\n\nDelene i et objekt fra Bambu Studio eller OrcaSlicer beholder deres navne. Og en malet figur, som du eksporterer som OBJ, kommer tilbage med alle farver.\n\nFarverne bliver også på plads, når du arbejder videre: Når du afrunder, affaser eller udhuler figuren, flyder en lille prik ikke længere ud, og den forsvinder ikke. Billedet viser en afrundet cylinder, før til venstre og nu til højre."
     },
     "guide": {
       "chapter": "files"
+    },
+    "image": {
+      "file": "paint-kept.jpg",
+      "width": 1200,
+      "height": 560
     }
   },
   {
