@@ -19,6 +19,9 @@
       "file": "french-cleat.jpg",
       "width": 1200,
       "height": 726
+    },
+    "guide": {
+      "section": "skadis"
     }
   },
   {
@@ -168,6 +171,43 @@
   },
   {
     "topic": {
+      "en": "Turning",
+      "de": "Drehen",
+      "da": "Drejning"
+    },
+    "title": {
+      "en": "Turned parts snap where they really end",
+      "de": "Gedrehte Teile rasten da ein, wo sie wirklich enden",
+      "da": "Drejede dele klikker på plads, hvor de faktisk slutter"
+    },
+    "body": {
+      "en": "A post turned about its own axis used to stop up to 4 mm beside its neighbour, because layerling went by an invisible box around it. Now the part itself counts when you drag it, move it with the arrows, pull a handle or centre it on a face.\n\nThe ruler, the corner ruler and the distances to the origin measure turned round parts by their real shape as well.",
+      "de": "Ein um die eigene Achse gedrehter Pfosten blieb bisher bis zu 4 mm neben seinem Nachbarn stehen, weil layerling nach einem unsichtbaren Kasten um ihn herum ging. Jetzt zählt das Teil selbst: beim Ziehen, beim Verschieben mit den Pfeilen, an den Griffen und beim Zentrieren auf einer Fläche.\n\nAuch Lineal, Ecklineal und die Abstände zum Nullpunkt messen gedrehte runde Teile jetzt an ihrer wirklichen Form.",
+      "da": "En stolpe drejet om sin egen akse stoppede før op til 4 mm ved siden af sin nabo, fordi layerling gik efter en usynlig kasse omkring den. Nu er det selve delen, der tæller, når du trækker den, flytter den med pilene, trækker i et greb eller centrerer den på en flade.\n\nLinealen, hjørnelinealen og afstandene til nulpunktet måler også drejede runde dele efter deres virkelige form."
+    },
+    "guide": {
+      "section": "gridAndSnapping"
+    }
+  },
+  {
+    "topic": {
+      "en": "Turning",
+      "de": "Drehen",
+      "da": "Drejning"
+    },
+    "title": {
+      "en": "Turn by a fraction of a degree",
+      "de": "Um Bruchteile eines Grads drehen",
+      "da": "Drej med brøkdele af en grad"
+    },
+    "body": {
+      "en": "A turn of less than half a degree used to jump back to 0. Now it stays, so a part can be lined up exactly.\n\nHold the turn arrow and turn the mouse wheel: 0.1° a notch, 0.01° with Ctrl. Or type the angle in the settings of the shape.",
+      "de": "Eine Drehung um weniger als ein halbes Grad sprang bisher auf 0 zurück. Jetzt bleibt sie stehen, so lässt sich ein Teil genau ausrichten.\n\nHalte den Drehpfeil fest und dreh am Mausrad: 0,1° je Raste, mit Strg 0,01°. Oder tippe den Winkel in den Einstellungen der Form ein.",
+      "da": "En drejning på under en halv grad sprang før tilbage til 0. Nu bliver den stående, så en del kan rettes helt præcist ind.\n\nHold fast i drejepilen, og drej musehjulet: 0,1° pr. hak, 0,01° med Ctrl. Eller skriv vinklen i formens indstillinger."
+    }
+  },
+  {
+    "topic": {
       "en": "Sketch",
       "de": "Skizze",
       "da": "Skitse"
@@ -198,52 +238,12 @@
       "da": "Skitser: åbn dem trygt, importér mere"
     },
     "body": {
-      "en": "– Edit sketch and then Finish without a change: the body stays as it is, with its hollowing and its size.\n– The selection frame and the Erase window go by the curve itself, so they no longer miss the top of a bow.\n– A click on an existing line while you draw sets the next point there.\n– More SVG and DXF files come in right, for example with sizes in percent or a hole in a thin large ring.\n– A hole that shares a corner with its outline is now cut out.\n– A filled SVG shape whose line was left open comes in closed, as browsers show it.",
-      "de": "– „Skizze bearbeiten“ und dann ohne Änderung abschließen: Der Körper bleibt, wie er ist, mit Aushöhlung und Größe.\n– Auswahlrahmen und Radierfenster richten sich nach der Kurve selbst und verfehlen den Scheitel eines Bogens nicht mehr.\n– Ein Klick auf eine vorhandene Linie setzt beim Zeichnen dort den nächsten Punkt.\n– Mehr SVG- und DXF-Dateien kommen richtig an, etwa mit Größen in Prozent oder dem Loch in einem dünnen, großen Ring.\n– Ein Loch, das eine Ecke mit seinem Umriss teilt, wird jetzt ausgeschnitten.\n– Eine gefüllte SVG-Form mit offener Linie kommt geschlossen an, so wie Browser sie zeigen.",
-      "da": "– Redigér skitse og derefter afslut uden at ændre noget: formen bliver, som den er, med udhuling og størrelse.\n– Markeringsrammen og sletterammen følger selve kurven og rammer nu også toppen af en bue.\n– Et klik på en eksisterende linje, mens du tegner, sætter det næste punkt der.\n– Flere SVG- og DXF-filer kommer rigtigt ind, for eksempel med størrelser i procent eller med hullet i en tynd, stor ring.\n– Et hul, der deler et hjørne med sin kontur, bliver nu skåret ud.\n– En udfyldt SVG-form med en åben linje kommer lukket ind, som browsere viser den."
+      "en": "– Edit sketch and then Finish without a change: the body stays as it is, with its hollowing and its size.\n– The selection frame and the Erase window go by the curve itself, so they no longer miss the top of a bow.\n– A click on an existing line while you draw sets the next point there.\n– More SVG and DXF files come in right, for example with sizes in percent or a hole in a thin large ring.\n– A hole that shares a corner with its outline is now cut out.\n– A filled SVG shape whose line was left open comes in closed, as browsers show it.\n– A DXF file drawn in US survey feet, inches, yards or miles comes in at its true size.",
+      "de": "– „Skizze bearbeiten“ und dann ohne Änderung abschließen: Der Körper bleibt, wie er ist, mit Aushöhlung und Größe.\n– Auswahlrahmen und Radierfenster richten sich nach der Kurve selbst und verfehlen den Scheitel eines Bogens nicht mehr.\n– Ein Klick auf eine vorhandene Linie setzt beim Zeichnen dort den nächsten Punkt.\n– Mehr SVG- und DXF-Dateien kommen richtig an, etwa mit Größen in Prozent oder dem Loch in einem dünnen, großen Ring.\n– Ein Loch, das eine Ecke mit seinem Umriss teilt, wird jetzt ausgeschnitten.\n– Eine gefüllte SVG-Form mit offener Linie kommt geschlossen an, so wie Browser sie zeigen.\n– Eine DXF-Datei in US-Vermessungsfuß, -zoll, -yard oder -meilen kommt in der richtigen Größe an.",
+      "da": "– Redigér skitse og derefter afslut uden at ændre noget: formen bliver, som den er, med udhuling og størrelse.\n– Markeringsrammen og sletterammen følger selve kurven og rammer nu også toppen af en bue.\n– Et klik på en eksisterende linje, mens du tegner, sætter det næste punkt der.\n– Flere SVG- og DXF-filer kommer rigtigt ind, for eksempel med størrelser i procent eller med hullet i en tynd, stor ring.\n– Et hul, der deler et hjørne med sin kontur, bliver nu skåret ud.\n– En udfyldt SVG-form med en åben linje kommer lukket ind, som browsere viser den.\n– En DXF-fil tegnet i amerikanske landmålerfod, -tommer, -yards eller -mil kommer ind i den rigtige størrelse."
     },
     "guide": {
       "chapter": "sketches"
-    }
-  },
-  {
-    "topic": {
-      "en": "Start page and backups",
-      "de": "Startseite und Sicherungen",
-      "da": "Startside og sikkerhedskopier"
-    },
-    "title": {
-      "en": "Name and description in one window",
-      "de": "Name und Beschreibung in einem Fenster",
-      "da": "Navn og beskrivelse i ét vindue"
-    },
-    "body": {
-      "en": "Name and description in a design's menu on the start page now opens one window for both, instead of two menu entries with a window each. In the editor the new button beside the design's name opens the same window, so you can note down what a design is while you work on it.",
-      "de": "Name und Beschreibung im Menü eines Entwurfs auf der Startseite öffnet jetzt ein Fenster für beides, statt zwei Menüpunkten mit je einem Fenster. Im Editor öffnet der neue Knopf neben dem Namen des Entwurfs dasselbe Fenster. So kannst du beim Arbeiten gleich notieren, was es mit dem Entwurf auf sich hat.",
-      "da": "Navn og beskrivelse i et designs menu på startsiden åbner nu ét vindue til begge dele i stedet for to menupunkter med hver sit vindue. I editoren åbner den nye knap ved siden af designets navn det samme vindue, så du kan notere, hvad et design er, mens du arbejder på det."
-    },
-    "guide": {
-      "section": "backingUp"
-    }
-  },
-  {
-    "topic": {
-      "en": "Start page and backups",
-      "de": "Startseite und Sicherungen",
-      "da": "Startside og sikkerhedskopier"
-    },
-    "title": {
-      "en": "Backups sort by time",
-      "de": "Sicherungen sortieren sich nach Zeit",
-      "da": "Sikkerhedskopier sorteres efter tid"
-    },
-    "body": {
-      "en": "The hourly backup and the one you make yourself with Back up all now have the same form of name, so they stand in the right order in a folder. Yours ends in \"manual\" and is never removed. The time in the name is when the backup began; the file's own date is when it was finished.",
-      "de": "Die stündliche Sicherung und die, die du selbst mit „Alle sichern“ machst, heißen jetzt nach demselben Muster und stehen im Ordner in der richtigen Reihenfolge. Deine endet auf „manual“ und wird nie gelöscht. Die Uhrzeit im Namen ist der Beginn der Sicherung, das Datum der Datei selbst ihr Ende.",
-      "da": "Den timelige sikkerhedskopi og den, du selv laver med Sikkerhedskopiér alle, har nu samme slags navn, så de står i den rigtige rækkefølge i en mappe. Din ender på \"manual\" og bliver aldrig slettet. Tidspunktet i navnet er, da sikkerhedskopien begyndte; filens egen dato er, da den var færdig."
-    },
-    "guide": {
-      "section": "backingUp"
     }
   },
   {
@@ -281,23 +281,6 @@
       "en": "Zoomed in close, the dimension lines of a selected part stood slightly askew, as if the part were turned. They now run along its edges close up as well.",
       "de": "Ganz nah herangezoomt standen die Maßlinien eines ausgewählten Teils leicht schräg, als wäre es gedreht. Jetzt laufen sie auch ganz nah an seinen Kanten entlang.",
       "da": "Når du zoomede helt tæt på, stod mållinjerne på en valgt del lidt skævt, som om delen var drejet. Nu følger de også dens kanter helt tæt på."
-    }
-  },
-  {
-    "topic": {
-      "en": "Turning",
-      "de": "Drehen",
-      "da": "Drejning"
-    },
-    "title": {
-      "en": "Turn by a fraction of a degree",
-      "de": "Um Bruchteile eines Grads drehen",
-      "da": "Drej med brøkdele af en grad"
-    },
-    "body": {
-      "en": "A turn of less than half a degree used to jump back to 0. Now it stays, so a part can be lined up exactly.\n\nHold the turn arrow and turn the mouse wheel: 0.1° a notch, 0.01° with Ctrl. Or type the angle in the settings of the shape.",
-      "de": "Eine Drehung um weniger als ein halbes Grad sprang bisher auf 0 zurück. Jetzt bleibt sie stehen, so lässt sich ein Teil genau ausrichten.\n\nHalte den Drehpfeil fest und dreh am Mausrad: 0,1° je Raste, mit Strg 0,01°. Oder tippe den Winkel in den Einstellungen der Form ein.",
-      "da": "En drejning på under en halv grad sprang før tilbage til 0. Nu bliver den stående, så en del kan rettes helt præcist ind.\n\nHold fast i drejepilen, og drej musehjulet: 0,1° pr. hak, 0,01° med Ctrl. Eller skriv vinklen i formens indstillinger."
     }
   },
   {
@@ -379,6 +362,46 @@
   },
   {
     "topic": {
+      "en": "Start page and backups",
+      "de": "Startseite und Sicherungen",
+      "da": "Startside og sikkerhedskopier"
+    },
+    "title": {
+      "en": "Name and description in one window",
+      "de": "Name und Beschreibung in einem Fenster",
+      "da": "Navn og beskrivelse i ét vindue"
+    },
+    "body": {
+      "en": "Name and description in a design's menu on the start page now opens one window for both, instead of two menu entries with a window each. In the editor the new button beside the design's name opens the same window, so you can note down what a design is while you work on it.",
+      "de": "Name und Beschreibung im Menü eines Entwurfs auf der Startseite öffnet jetzt ein Fenster für beides, statt zwei Menüpunkten mit je einem Fenster. Im Editor öffnet der neue Knopf neben dem Namen des Entwurfs dasselbe Fenster. So kannst du beim Arbeiten gleich notieren, was es mit dem Entwurf auf sich hat.",
+      "da": "Navn og beskrivelse i et designs menu på startsiden åbner nu ét vindue til begge dele i stedet for to menupunkter med hver sit vindue. I editoren åbner den nye knap ved siden af designets navn det samme vindue, så du kan notere, hvad et design er, mens du arbejder på det."
+    },
+    "guide": {
+      "section": "backingUp"
+    }
+  },
+  {
+    "topic": {
+      "en": "Start page and backups",
+      "de": "Startseite und Sicherungen",
+      "da": "Startside og sikkerhedskopier"
+    },
+    "title": {
+      "en": "Backups sort by time",
+      "de": "Sicherungen sortieren sich nach Zeit",
+      "da": "Sikkerhedskopier sorteres efter tid"
+    },
+    "body": {
+      "en": "The hourly backup and the one you make yourself with Back up all now have the same form of name, so they stand in the right order in a folder. Yours ends in \"manual\" and is never removed. The time in the name is when the backup began; the file's own date is when it was finished.",
+      "de": "Die stündliche Sicherung und die, die du selbst mit „Alle sichern“ machst, heißen jetzt nach demselben Muster und stehen im Ordner in der richtigen Reihenfolge. Deine endet auf „manual“ und wird nie gelöscht. Die Uhrzeit im Namen ist der Beginn der Sicherung, das Datum der Datei selbst ihr Ende.",
+      "da": "Den timelige sikkerhedskopi og den, du selv laver med Sikkerhedskopiér alle, har nu samme slags navn, så de står i den rigtige rækkefølge i en mappe. Din ender på \"manual\" og bliver aldrig slettet. Tidspunktet i navnet er, da sikkerhedskopien begyndte; filens egen dato er, da den var færdig."
+    },
+    "guide": {
+      "section": "backingUp"
+    }
+  },
+  {
+    "topic": {
       "en": "Speed",
       "de": "Tempo",
       "da": "Hastighed"
@@ -406,9 +429,9 @@
       "da": "Små ting rettet"
     },
     "body": {
-      "en": "– A dormer on a roof no longer loses a corner when you group it.\n– The plate of a new loose insert in a hollowed box is always 0.8 mm thick; often it was only 0.4 mm.\n– In a group in several colours, a part standing on a floor no longer colours the floor around it.\n– The mirror buttons in a sketch show the right signs again.\n– OBJ files with a # in the names of their materials keep their parts and colours apart.\n– Grouping the coloured parts of an imported STEP file, such as a circuit board, keeps their colours.\n– Knurling set to rise out of a body now raises its diamonds; before, it was turned inside out.\n– The hatching on flush faces stays fine when everything is selected.\n– On a turned body, a size handle now marks the field whose value it changes.\n– See-through bodies stay see-through when you group them or cut a hole into them.\n– Windows and bars stay within reach when the view gets lower, and a view bar unfolded at the lower edge shows all its buttons.\n– The tape measure writes a decimal comma where your language has one.",
-      "de": "– Eine Gaube auf einem Dach verliert beim Gruppieren keine Ecke mehr.\n– Die Platte eines neuen losen Einsatzes in einer ausgehöhlten Box ist immer 0,8 mm dick; oft waren es nur 0,4 mm.\n– In einer mehrfarbigen Gruppe färbt ein Teil, das auf einem Boden steht, den Boden um sich herum nicht mehr mit.\n– Die Spiegeln-Knöpfe in der Skizze zeigen wieder die richtigen Zeichen.\n– Bei OBJ-Dateien mit einem # in den Materialnamen bleiben Teile und Farben getrennt.\n– Beim Gruppieren der farbigen Teile einer importierten STEP-Datei, etwa einer Platine, bleiben die Farben erhalten.\n– Eine Rändelung, die aus dem Körper heraus stehen soll, hebt jetzt ihre Rauten an; vorher war sie umgestülpt.\n– Die Schraffur auf bündigen Flächen bleibt fein, auch wenn alles ausgewählt ist.\n– An einem gedrehten Körper zeigt ein Größengriff jetzt das Feld an, dessen Wert er ändert.\n– Durchsichtige Körper bleiben durchsichtig, wenn du sie gruppierst oder ein Loch hineinschneidest.\n– Fenster und Leisten bleiben erreichbar, wenn die Ansicht niedriger wird, und eine am unteren Rand aufgeklappte Ansichtsleiste zeigt alle Knöpfe.\n– Das Maßband schreibt ein Dezimalkomma, wo deine Sprache eines hat.",
-      "da": "– En kvist på et tag mister ikke længere et hjørne, når du grupperer den.\n– Pladen i en ny løs indsats i en udhulet kasse er altid 0,8 mm tyk; ofte var den kun 0,4 mm.\n– I en flerfarvet gruppe farver en del, der står på en bund, ikke længere bunden omkring sig.\n– Spejlknapperne i en skitse viser igen de rigtige tegn.\n– OBJ-filer med et # i materialenavnene holder deres dele og farver adskilt.\n– Når du grupperer de farvede dele af en importeret STEP-fil, fx et printkort, bevares farverne.\n– En rifling, der skal stå ud af legemet, løfter nu sine romber; før var den vendt på vrangen.\n– Skraveringen på flugtende flader forbliver fin, også når alt er valgt.\n– På et drejet legeme viser et størrelsesgreb nu det felt, hvis værdi det ændrer.\n– Gennemsigtige objekter forbliver gennemsigtige, når du grupperer dem eller skærer et hul i dem.\n– Vinduer og bjælker forbliver inden for rækkevidde, når visningen bliver lavere, og en visningsbjælke, der foldes ud ved den nederste kant, viser alle sine knapper.\n– Målebåndet skriver decimalkomma, hvor dit sprog har det."
+      "en": "– A dormer on a roof no longer loses a corner when you group it.\n– The plate of a new loose insert in a hollowed box is always 0.8 mm thick; often it was only 0.4 mm.\n– In a group in several colours, a part standing on a floor no longer colours the floor around it.\n– The mirror buttons in a sketch show the right signs again.\n– OBJ files with a # in the names of their materials keep their parts and colours apart.\n– Grouping the coloured parts of an imported STEP file, such as a circuit board, keeps their colours.\n– Knurling set to rise out of a body now raises its diamonds; before, it was turned inside out.\n– The hatching on flush faces stays fine when everything is selected.\n– On a turned body, a size handle now marks the field whose value it changes.\n– See-through bodies stay see-through when you group them or cut a hole into them.\n– Windows and bars stay within reach when the view gets lower, and a view bar unfolded at the lower edge shows all its buttons.\n– The tape measure writes a decimal comma where your language has one.\n– A change made to a vase while it is still being worked out is kept, and Undo takes back just that change.",
+      "de": "– Eine Gaube auf einem Dach verliert beim Gruppieren keine Ecke mehr.\n– Die Platte eines neuen losen Einsatzes in einer ausgehöhlten Box ist immer 0,8 mm dick; oft waren es nur 0,4 mm.\n– In einer mehrfarbigen Gruppe färbt ein Teil, das auf einem Boden steht, den Boden um sich herum nicht mehr mit.\n– Die Spiegeln-Knöpfe in der Skizze zeigen wieder die richtigen Zeichen.\n– Bei OBJ-Dateien mit einem # in den Materialnamen bleiben Teile und Farben getrennt.\n– Beim Gruppieren der farbigen Teile einer importierten STEP-Datei, etwa einer Platine, bleiben die Farben erhalten.\n– Eine Rändelung, die aus dem Körper heraus stehen soll, hebt jetzt ihre Rauten an; vorher war sie umgestülpt.\n– Die Schraffur auf bündigen Flächen bleibt fein, auch wenn alles ausgewählt ist.\n– An einem gedrehten Körper zeigt ein Größengriff jetzt das Feld an, dessen Wert er ändert.\n– Durchsichtige Körper bleiben durchsichtig, wenn du sie gruppierst oder ein Loch hineinschneidest.\n– Fenster und Leisten bleiben erreichbar, wenn die Ansicht niedriger wird, und eine am unteren Rand aufgeklappte Ansichtsleiste zeigt alle Knöpfe.\n– Das Maßband schreibt ein Dezimalkomma, wo deine Sprache eines hat.\n– Eine Änderung an einer Vase, die noch berechnet wird, bleibt erhalten, und Rückgängig nimmt genau diese Änderung zurück.",
+      "da": "– En kvist på et tag mister ikke længere et hjørne, når du grupperer den.\n– Pladen i en ny løs indsats i en udhulet kasse er altid 0,8 mm tyk; ofte var den kun 0,4 mm.\n– I en flerfarvet gruppe farver en del, der står på en bund, ikke længere bunden omkring sig.\n– Spejlknapperne i en skitse viser igen de rigtige tegn.\n– OBJ-filer med et # i materialenavnene holder deres dele og farver adskilt.\n– Når du grupperer de farvede dele af en importeret STEP-fil, fx et printkort, bevares farverne.\n– En rifling, der skal stå ud af legemet, løfter nu sine romber; før var den vendt på vrangen.\n– Skraveringen på flugtende flader forbliver fin, også når alt er valgt.\n– På et drejet legeme viser et størrelsesgreb nu det felt, hvis værdi det ændrer.\n– Gennemsigtige objekter forbliver gennemsigtige, når du grupperer dem eller skærer et hul i dem.\n– Vinduer og bjælker forbliver inden for rækkevidde, når visningen bliver lavere, og en visningsbjælke, der foldes ud ved den nederste kant, viser alle sine knapper.\n– Målebåndet skriver decimalkomma, hvor dit sprog har det.\n– En ændring af en vase, der stadig beregnes, bliver bevaret, og Fortryd tager netop den ændring tilbage."
     }
   }
 ]
