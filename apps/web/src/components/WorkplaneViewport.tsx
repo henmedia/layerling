@@ -13912,7 +13912,7 @@ export function WorkplaneViewport({
           deformZones={deformZones}
           onDeformKeepingZones={onDeformKeepingZones}
           onWrapPreview={setCylinderWrapPreview}
-          wrapBodyShape={selectedShape}
+          wrapBodyShape={shapeInDesign ?? selectedShape}
           onSurfaceTexture={onSurfaceTexture}
           onRemoveSurfaceTexture={onRemoveSurfaceTexture}
           surfaceTextureOpen={surfaceTextureOpen}

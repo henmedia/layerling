@@ -4782,8 +4782,9 @@ function getShapePropertiesWithAppLimits(
     const vase = normalizeVaseSettings(shape.vase);
     // A new choice can change the outline (a hexagon is narrower across its flats): the frame follows it.
     // The body is built on a worker, and the change comes once it is there; while a value is held (a slider dragged)
-    // the body is a coarse one, and the full one follows when it is let go (vaseDraft.ts).
-    const setVase = (patch: Partial<VaseSettings>) => applyVaseChange({ id: shape.id, width, depth, height: shape.height }, normalizeVaseSettings({ ...vase, ...patch }), (vasePatch) => onUpdate(vasePatch));
+    // the body is a coarse one, and the full one follows when it is let go (vaseDraft.ts). Laid over what was asked for
+    // last, not over this render's: a field left by the same press has just set its own value.
+    const setVase = (patch: Partial<VaseSettings>) => applyVaseChange({ id: shape.id, width, depth, height: shape.height }, normalizeVaseSettings({ ...normalizeVaseSettings(vaseAsAsked({ id: shape.id, width, depth, height: shape.height, vase }).vase), ...patch }), (vasePatch) => onUpdate(vasePatch));
     const limits = (key: VaseNumberKey): [number, number] => VASE_LIMITS[key] ?? [0, 100];
     const range = (key: VaseNumberKey, label: MessageKey, step: number, hint?: MessageKey): RangePropertyConfig => {
       const [min, max] = limits(key);
@@ -9624,7 +9625,7 @@ export function ShapeInspector({
   toolInsert,
   referenceImage,
   onArchPartCutout,
-  onInteractionActiveChange,
+  onInteractionActiveChange: reportInteraction,
   onSnapGridAwayChange,
   proportionLock = false,
   onProportionLockChange,
@@ -9931,21 +9932,22 @@ export function ShapeInspector({
   const shownShape = pendingVase ? { ...shape, ...pendingVaseSize, vase: pendingVase } : shape;
   // A vase's value taken hold of (a slider dragged, a number being typed): the vase is built coarse meanwhile and in
   // full when it is let go; the editor counts the hold as over once the full body is there, so it is one step to undo.
-  const reportHold = useRef(onInteractionActiveChange);
-  reportHold.current = onInteractionActiveChange;
+  const reportHold = useRef(reportInteraction);
+  reportHold.current = reportInteraction;
   // The panel has one hold, over when the last of its rows in use lets go: a slider is pressed before the field typed in ends.
   const vaseHold = useRef<VaseHold | null>(null);
   const vaseRowsInUse = useRef(0);
+  const { hold: onInteractionActiveChange, over: vaseHoldOver } = usePanelHold(reportInteraction, vaseRowsInUse);
   const holdVase = useCallback((active: boolean) => {
     vaseRowsInUse.current = Math.max(0, vaseRowsInUse.current + (active ? 1 : -1));
     if (active) {
-      vaseHold.current = beginVaseDraft(shape.id, () => reportHold.current?.(false));
+      vaseHold.current = beginVaseDraft(shape.id, vaseHoldOver);
       reportHold.current?.(true);
       // In Safari a slider takes no focus: the field typed in before would go on holding the vase once it is let go.
       const field = document.activeElement;
       if (vaseRowsInUse.current > 1 && field instanceof HTMLInputElement && field.type === "text") field.blur();
     } else if (!vaseRowsInUse.current) vaseHold.current?.end();
-  }, [shape.id]);
+  }, [shape.id, vaseHoldOver]);
   // Another vase selected keeps the rows, the one in use too: the hold was for the vase before.
   useEffect(() => () => vaseHold.current?.end(), [shape.id]);
   // A socket's group with its screw holes (D-Sub 9, Toslink) shows its opening's settings, as any opening does (#2950):
@@ -10441,7 +10443,7 @@ export function ShapeInspector({
     setNameDraft(null);
   };
 
-  useEffect(() => () => onInteractionActiveChange?.(false), [onInteractionActiveChange]);
+  useEffect(() => () => reportInteraction?.(false), [reportInteraction]);
   // The snap grid control belongs to the inspector only while it is docked and open.
   const snapGridAway = minimized || movable.moved;
   useEffect(() => {
@@ -14065,7 +14067,7 @@ export function VasePatternCard({
   const vase = normalizeVaseSettings(shape.vase);
   const width = shape.width ?? shape.size;
   const depth = shape.depth ?? shape.size;
-  const setVase = (patch: Partial<VaseSettings>) => applyVaseChange({ id: shape.id, width, depth, height: shape.height }, normalizeVaseSettings({ ...vase, ...patch }), (vasePatch) => onUpdate(vasePatch));
+  const setVase = (patch: Partial<VaseSettings>) => applyVaseChange({ id: shape.id, width, depth, height: shape.height }, normalizeVaseSettings({ ...normalizeVaseSettings(vaseAsAsked({ id: shape.id, width, depth, height: shape.height, vase }).vase), ...patch }), (vasePatch) => onUpdate(vasePatch));
   // One's own picture for the relief, from a file: drawn small and grey as a surface texture's own image is. It takes
   // the place of a text's picture, so the text goes.
   const loadPicture = async (file: File | undefined) => {
@@ -16024,6 +16026,28 @@ function useInteractionHold(onInteractionActiveChange?: (active: boolean) => voi
 }
 
 /**
+ * What the editor hears from a whole panel of such rows. Two rows overlap when a slider is pressed while a number is
+ * still being typed in another one: that field's blur comes after the press and ended the drag that had just begun, so
+ * every step of it became a change of its own to undo. A row that lets go while another one is held ends its own
+ * change, and the held one's begins there. `alsoHeld`: rows that report elsewhere; `over` tells the same for those.
+ */
+export function usePanelHold(report?: (active: boolean) => void, alsoHeld?: { readonly current: number }) {
+  const reportRef = useRef(report);
+  reportRef.current = report;
+  const rowsHeld = useRef(0);
+  const over = useCallback(() => {
+    reportRef.current?.(false);
+    if (rowsHeld.current > 0 || (alsoHeld?.current ?? 0) > 0) reportRef.current?.(true);
+  }, [alsoHeld]);
+  const hold = useCallback((active: boolean) => {
+    rowsHeld.current = Math.max(0, rowsHeld.current + (active ? 1 : -1));
+    if (active) reportRef.current?.(true);
+    else over();
+  }, [over]);
+  return { hold, over };
+}
+
+/**
  * Das Feld fuer eine eigene Farbe. Es bleibt dasselbe Element, wenn sich die
  * Farbe aendert - frueher wurde es dabei ausgetauscht, waehrend es noch den
  * Fokus hatte, und eine zweite eigene Farbe kam gar nicht mehr an.
@@ -16676,6 +16700,9 @@ export function RangeProperty({
             draggingSliderRef.current = true;
             sliderFromRef.current = controlValue;
             holdInteraction(true, "slider");
+            // In Safari a slider takes no focus: this row's own field would go on holding the value once the slider is let go.
+            const field = numberInputRef.current;
+            if (field && document.activeElement === field) field.blur();
             // A button let go outside the slider never reaches it: the window hears it, so the slider's hold cannot stay.
             const remove = () => {
               window.removeEventListener("pointerup", letGo, true);
@@ -17099,7 +17126,7 @@ export function SelectionInspector({
   onFitGridfinityOutline,
   onToggleLocked,
   onToggleHidden,
-  onInteractionActiveChange,
+  onInteractionActiveChange: reportInteraction,
   workspace,
   snap,
   snapOpen,
@@ -17143,6 +17170,7 @@ export function SelectionInspector({
   onSnapDockedChange?: (docked: boolean) => void;
 }) {
   useLanguage();
+  const { hold: onInteractionActiveChange } = usePanelHold(reportInteraction);
   const movable = useMovablePanel<HTMLElement>(INSPECTOR_POSITION_KEY, INSPECTOR_PANEL);
   useEffect(() => {
     onSnapDockedChange?.(!movable.moved);
