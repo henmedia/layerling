@@ -356,6 +356,12 @@ export function freeSketchPasteOffset(profile: SketchProfile, clipboard: SketchC
   const sortedPasted = [...pastedEdges].sort((a, b) => a.minX - b.minX);
   const existingEdges = outlineEdges(profile.points, profile.segments).sort((a, b) => a.minX - b.minX);
 
+  // A picture copied alone may lie over others, but not exactly on one of its size: the second paste lay on the first
+  // and looked as if nothing had happened (audit gp34-71).
+  const hidesPicture = (offset: Vec) => clipboard.images.some((image) => (profile.images ?? []).some((other) =>
+    Math.abs(image.x + offset.x - other.x) < 1e-6 && Math.abs(image.z + offset.z - other.z) < 1e-6
+    && Math.abs(image.width - other.width) < 1e-6 && Math.abs(image.depth - other.depth) < 1e-6));
+
   const fits = (offset: Vec) => {
     if (plate && (
       extent.minX + offset.x < plate.minX || extent.maxX + offset.x > plate.maxX ||
@@ -366,7 +372,7 @@ export function freeSketchPasteOffset(profile: SketchProfile, clipboard: SketchC
       { x: entry.to.x + offset.x, z: entry.to.z + offset.z },
     ));
     const movedBounds = edgeBounds(moved);
-    if (!movedBounds) return true;
+    if (!movedBounds) return !hidesPicture(offset);
     const nearby = existingEdges.filter((entry) =>
       entry.maxX + PASTE_CLEARANCE >= movedBounds.minX && entry.minX - PASTE_CLEARANCE <= movedBounds.maxX &&
       entry.maxZ + PASTE_CLEARANCE >= movedBounds.minZ && entry.minZ - PASTE_CLEARANCE <= movedBounds.maxZ);
@@ -398,5 +404,11 @@ export function freeSketchPasteOffset(profile: SketchProfile, clipboard: SketchC
     const free = candidates.find(fits);
     if (free) return free;
   }
-  return { x: stepX, z: 0 };
+  const beside = { x: stepX, z: 0 };
+  // Too large for a second place on the plate: each further copy of a picture lies a gap further along both ways.
+  while (!pastedEdges.length && hidesPicture(beside)) {
+    beside.x += gap;
+    beside.z += gap;
+  }
+  return beside;
 }

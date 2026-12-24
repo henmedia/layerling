@@ -35,3 +35,20 @@ describe("a copied piece of a chain of curves", () => {
     expect(copySketchSelection(profile, { kind: "segment", id: "cd" })!.points[1]).toEqual(profile.points[3]);
   });
 });
+
+describe("a picture pasted more than once", () => {
+  const picture = (size: number) => ({ id: "img", name: "ref", dataUrl: "data:", mimeType: "image/png", pixelWidth: 1, pixelHeight: 1, x: 0, z: 0, width: size, depth: size }) as SketchImage;
+  const plate = { minX: -100, maxX: 100, minZ: -100, maxZ: 100 };
+  it.each([40, 100, 180])("never lies exactly on the copy before it (%i mm wide)", (size) => {
+    let profile: SketchProfile = { points: [], segments: [], images: [picture(size)] };
+    const copied = copySketchSelection(profile, { kind: "image", id: "img" })!;
+    const first = freeSketchPasteOffset(profile, copied, plate);
+    // The first copy goes where it always went.
+    expect(first).toEqual({ x: size + 10, z: 0 });
+    let count = 0;
+    for (let turn = 0; turn < 12; turn += 1) {
+      profile = pasteSketchClipboard(profile, copied, freeSketchPasteOffset(profile, copied, plate), (prefix) => `${prefix}-${(count += 1)}`).profile;
+    }
+    expect(new Set(profile.images!.map((image) => `${image.x},${image.z}`)).size).toBe(13);
+  });
+});
