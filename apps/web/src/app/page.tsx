@@ -149,6 +149,7 @@ import { customShapesBackupEntries, restoreCustomShapesFromBackup } from "@/lib/
 import { SHARED_PROJECTS_ENDPOINT } from "@/lib/sharedProjectsEndpoint";
 import { createEmbedHostLink, fetchEmbedHostOrigins, type EmbedHost, type EmbedHostLink, type EmbedHostOpenRequest } from "@/lib/embedHost";
 import { sendSavedWorkspaceDefaultsToServer, syncWorkspaceDefaultWithServer } from "@/lib/serverWorkspaceDefault";
+import { deletedDesignIds, markDesignsDeleted, withDesignsOfOtherTabs } from "@/lib/designListAcrossTabs";
 import { designsToRecover, hiddenCopiesOf, isInlineThumbnail, LOST_DESIGNS_RECOVERED_KEY, orphanedProjectIds, projectListForLocalStorage, projectListsDiffer, validStoredProjectEntries, withStoredThumbnails, writeProjectList } from "@/lib/designListStorage";
 import { designStorageValues, removeDesignStorage, writeDesignStorageValues } from "@/lib/designStorageCleanup";
 import { deleteDesignThumbnail, loadDesignThumbnails, saveDesignThumbnail } from "@/lib/designThumbnailStore";
@@ -1340,7 +1341,9 @@ function projectForStorage(project: DashboardProject): DashboardProject {
 function mergeProjectsForStorage(projects: DashboardProject[]) {
   const storedProjects = readProjects();
   const storedById = new Map(storedProjects.map((project) => [project.id, project]));
-  return projects.map((project) => projectForStorage(mergeProjectForStorage(project, storedById.get(project.id))));
+  // Also the designs another tab has added and this one has not heard of yet (#3049).
+  return withDesignsOfOtherTabs(projects, storedProjects, deletedDesignIds(safeLocalStorage()))
+    .map((project) => projectForStorage(mergeProjectForStorage(project, storedById.get(project.id))));
 }
 
 function readDesignFolders(): DesignFolder[] {
@@ -2630,7 +2633,11 @@ export default function Home() {
     const onStorage = (event: StorageEvent) => {
       if (event.key !== PROJECTS_STORAGE_KEY) return;
       projectsJsonRef.current = event.newValue ?? "[]";
-      const next = withStoredThumbnails(readProjects(), knownDesignThumbnails);
+      const incoming = withStoredThumbnails(readProjects(), knownDesignThumbnails);
+      // The other tab may have written its list before it heard of a design of this one: that stays, and goes back into
+      // the stored list with the next render (#3049).
+      const deleted = deletedDesignIds(safeLocalStorage());
+      const next = withDesignsOfOtherTabs(incoming, projectsRef.current, deleted);
       // Another tab has written the server file, or tied the design to another one or to none: what it holds beside the bodies is not known here any more.
       for (const id of serverFilesChanged(projectsRef.current, next)) {
         const entry = projectShapesByIdRef.current[id];
@@ -2638,7 +2645,7 @@ export default function Home() {
         const sameFile = before && now && (before.fileName === now.fileName || serverPartsOf(id).recorded());
         serverPartsOf(id).wroteElsewhere(now ? (sameFile ? now.revision : undefined) : null, entry && editorHistoryLoaded ? { at: entry.revision, mine: designPartsOf(entry), bodies: bodiesFingerprint(entry.shapes) } : null);
       }
-      setProjects(next);
+      setProjects((current) => withDesignsOfOtherTabs(incoming, current, deleted));
       if (next.some((project) => !project.thumbnailUrl)) {
         void loadDesignThumbnails().then((thumbnails) => {
           thumbnails.forEach((dataUrl, projectId) => knownDesignThumbnails.set(projectId, dataUrl));
@@ -3567,6 +3574,7 @@ export default function Home() {
    */
   const forgetUnsavedDesigns = useCallback((projectIds: Iterable<string>) => {
     const ids = new Set(projectIds);
+    markDesignsDeleted(safeLocalStorage(), ids);
     ids.forEach((projectId) => {
       // Also for a save still on its way: failing after this, it does not mark the design unsaved again.
       deletedProjectIdsRef.current.add(projectId);
