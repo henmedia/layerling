@@ -6,6 +6,12 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **The numbers in the 3D view follow the language everywhere**: since the last version the tape measure writes a comma where the language does; the corner ruler, the sizes on a selected body, the angle while turning, the height while lifting, the way a body was moved, the distances from the middle of the plate, pinned sizes and the sizes at a ruler still had a point beside it. They now all read alike. A number typed is read with a comma or a point, as before.
+
+- **The pivot of several bodies as numbers**: with several bodies selected and a pivot set for them, the panel on the right shows its X, Y and Z, as it does for one body, so the point can be typed or nudged and not only dragged in the view.
+
+- **Screw holes, sectors and curved arrows stay round**: pulled at one side or typed at a size mark they became an oval, while the panel showed one diameter. Width and depth now change together, as on a cylinder; a slotted screw hole still takes a length of its own. A design that already holds an oval one opens as it was, and only the next size given to it makes it round. Several bodies or a group stretched together change as before. The AI bridge follows the same rule and says when a depth was not taken.
+
 ## 1.213.0
 
 ### Shapes
