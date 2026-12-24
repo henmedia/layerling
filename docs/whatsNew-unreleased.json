@@ -61,26 +61,6 @@
   },
   {
     "topic": {
-      "en": "Handling",
-      "de": "Bedienung",
-      "da": "Betjening"
-    },
-    "title": {
-      "en": "Move a group by the space between its parts",
-      "de": "Gruppen am Zwischenraum verschieben",
-      "da": "Flyt en gruppe i mellemrummet"
-    },
-    "body": {
-      "en": "Small parts far apart in one group were hard to grab. Once the group is selected, you can now drag it anywhere within its frame, also where there is nothing between the parts.\n\nA click there still clears the selection. To draw a selection box there, hold Shift.",
-      "de": "Kleine Teile, die in einer Gruppe weit auseinander liegen, waren schwer zu greifen. Ist die Gruppe ausgewählt, ziehst du sie jetzt überall innerhalb ihres Rahmens, auch dort, wo zwischen den Teilen nichts ist.\n\nEin Klick dort hebt die Auswahl weiterhin auf. Für einen Auswahlrahmen an dieser Stelle hältst du Umschalt.",
-      "da": "Små dele langt fra hinanden i en gruppe var svære at gribe. Når gruppen er valgt, kan du nu trække den overalt inden for dens ramme, også hvor der ikke er noget mellem delene.\n\nEt klik der rydder stadig markeringen. Hold Shift nede for at trække en markeringsramme der."
-    },
-    "guide": {
-      "chapter": "select"
-    }
-  },
-  {
-    "topic": {
       "en": "Shapes",
       "de": "Formen",
       "da": "Former"
@@ -97,6 +77,26 @@
     },
     "guide": {
       "section": "brick"
+    }
+  },
+  {
+    "topic": {
+      "en": "Handling",
+      "de": "Bedienung",
+      "da": "Betjening"
+    },
+    "title": {
+      "en": "Move a group by the space between its parts",
+      "de": "Gruppen am Zwischenraum verschieben",
+      "da": "Flyt en gruppe i mellemrummet"
+    },
+    "body": {
+      "en": "Small parts far apart in one group were hard to grab. Once the group is selected, you can now drag it anywhere within its frame, also where there is nothing between the parts.\n\nA click there still clears the selection. To draw a selection box there, hold Shift.",
+      "de": "Kleine Teile, die in einer Gruppe weit auseinander liegen, waren schwer zu greifen. Ist die Gruppe ausgewählt, ziehst du sie jetzt überall innerhalb ihres Rahmens, auch dort, wo zwischen den Teilen nichts ist.\n\nEin Klick dort hebt die Auswahl weiterhin auf. Für einen Auswahlrahmen an dieser Stelle hältst du Umschalt.",
+      "da": "Små dele langt fra hinanden i en gruppe var svære at gribe. Når gruppen er valgt, kan du nu trække den overalt inden for dens ramme, også hvor der ikke er noget mellem delene.\n\nEt klik der rydder stadig markeringen. Hold Shift nede for at trække en markeringsramme der."
+    },
+    "guide": {
+      "chapter": "select"
     }
   },
   {
