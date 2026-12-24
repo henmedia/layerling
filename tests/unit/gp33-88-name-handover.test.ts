@@ -107,5 +107,11 @@ describe("a name handed over by hand", () => {
     expect(tag).toMatchObject({ name: "Text", nameTyped: true });
     const plain = made("text");
     expect(layeredTextShape({ ...plain, text: "Anna" }, NAME_TAG_LAYERS, [], plain.id, plain).name).toBe("Anna");
+    // Renamed, and back to one layer: what said that "Text" was typed is gone with that name, so the name goes with the words.
+    const inner = tag.groupedShapes!.at(-1)!;
+    expect(tag.groupedShapes!.some((layer) => layer.nameTyped)).toBe(false);
+    const single = layeredTextShape({ ...inner, text: "Anna", nameTyped: true }, NAME_TAG_LAYERS.slice(0, 1), [], tag.id, { ...tag, name: "Anna", nameTyped: undefined });
+    expect([single.name, single.nameTyped]).toEqual(["Anna", undefined]);
+    expect(layeredTextShape({ ...single, text: "Bob" }, NAME_TAG_LAYERS.slice(0, 1), [], single.id, single, "Anna").name).toBe("Bob");
   });
 });
