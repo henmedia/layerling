@@ -84,7 +84,7 @@ Dokud je okno nástroje otevřené, těleso se už zobrazuje vydutě podle toho,
 
 Stěny vznikají směrem dovnitř. Vnější povrch zůstává zachovaný.
 
-Některá tělesa z trojúhelníků, například adaptér nebo obal kolem ozubeného kola, jsou na jádro CAD příliš. {{ui:editor.tool.hollow}} je pak vydlabe úroveň po úrovni: funguje to, pokud má těleso dva rovné konce a všude mezi nimi jeden obrys bez děr. Stěny nejsou nikde tenčí, než nastavíte, a o něco tlustší tam, kde jsou boky šikmé. Otevřené mohou zůstat jen tyto dva konce a tímto způsobem jdou jen obyčejné stěny směrem dovnitř.
+Některá tělesa z trojúhelníků, například adaptér nebo obal kolem ozubeného kola, jsou na jádro CAD příliš. {{ui:editor.tool.hollow}} je pak vydlabe úroveň po úrovni: funguje to, pokud má těleso dva rovné konce a všude mezi nimi jeden obrys bez děr. Stěny nejsou nikde tenčí, než nastavíte, a o něco tlustší tam, kde jsou boky šikmé. Otevřené mohou zůstat jen tyto dva konce a tímto způsobem jdou jen obyčejné stěny směrem dovnitř. Co nejde ani jedním z těchto způsobů, například síť volného tvaru nebo těleso s texturou povrchu a jednou otevřenou stranou, se vydlabe na mřížce. Vzniknou obyčejné stěny se zaoblenými vnitřními hranami a výsledkem je síť; otevřená strana potřebuje rovnou plochu.
 
 Volba {{ui:shell.edges}} se projeví pouze tam, kde se vnitřní stěny rozestupují, například u stupně nebo kolem otvoru. Rohy dutiny jednoduchého kvádru zůstávají v obou režimech ostré. Pro zaoblený vnitřek nejprve zaoblete vnější hrany a poté vytvořte dutinu. Vnitřní poloměr odpovídá vnějšímu poloměru zmenšenému o tloušťku stěny. Pokud takový vnitřek nelze sestavit, například u obrysu z mnoha krátkých úseček, vytvoří Layerling stejnou dutinu s ostrými rohy.
 

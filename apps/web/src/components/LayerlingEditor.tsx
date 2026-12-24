@@ -431,10 +431,12 @@ import { meshComponentShape, SEPARATE_PARTS_VERTEX_TOLERANCE, separateMeshParts 
 import { meshFaceComponents as meshFaceComponentsOnGrid, meshPartCount, meshPartCountOfPositions, withCavitiesJoined } from "@/lib/meshPartCount";
 import { weldOnGrid } from "@/lib/gridWeld";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
-import { meshOffsetPositionsOffThread, sectionShellPositionsOffThread, openWallPositionsOffThread, overhangFiguresOffThread, releaseIdleGeometryWorker, splitBoltOffThread, splitShapesByColorsOffThread } from "@/lib/geometryWorker";
+import { meshHollowPositionsOffThread, meshOffsetPositionsOffThread, sectionShellPositionsOffThread, openWallPositionsOffThread, overhangFiguresOffThread, releaseIdleGeometryWorker, splitBoltOffThread, splitShapesByColorsOffThread } from "@/lib/geometryWorker";
 import { colorSplitRefusalText, colorSplitSource, fitColorPieces } from "@/lib/colorSplitShapes";
 import { COLOR_SPLIT_DEPTH_MAX } from "@/lib/colorSplit";
 import { DEFAULT_SHELL_OPEN_WALL, SHELL_OPEN_WALL_MAX_CELLS, normalizeShellOpenWall, type ShellOpenWall } from "@/lib/shellOpenWall";
+import { HOLLOW_GRID_PLAIN_ONLY, notOnGrid } from "@/lib/hollowGridLimits";
+import { hollowedAsMesh, kernelGaveUpHollowing, meshHollowRoute, offersMeshHollow, type MeshHollowHow } from "@/lib/meshHollow";
 import { MESH_OFFSET_MAX_TRIANGLES, offersMeshFallback, offersMeshOffset } from "@/lib/meshOffset";
 import { adapterForShapesOffThread, buildGroupedShapeOffThread, exportSolidVolumeOffThread, callOffFaceRead, faceReadInWorker, createFaceReadKeeper, faceReadPositionsOffThread, simplifyTrianglePositionsOffThread, splitShapesByPlaneOffThread, previewSplitConnectorsOffThread, previewStretchOffThread, articulateShapesOffThread, lidForShapesOffThread, lidPreviewOffThread, meshExportFileOffThread, lidTopOffThread, lidRoomsOffThread, checkClearanceOffThread, checkPrintOffThread, moldForShapesOffThread, analyseMoldOffThread, forgetMoldMasterOffThread, checkLayersOffThread, subscribeGeometryBusy, warmGeometryWorker } from "@/lib/geometryWorker";
 import { buildSketchLoftFromSelection, canSketchLoft } from "@/lib/sketchLoft";
@@ -1310,6 +1312,12 @@ function bakedEdgeTreatmentPreview(shape: WorkplaneShape, base: WorkplaneShape) 
     groupedBaseDepth: undefined,
     groupedBaseHeight: undefined,
   });
+}
+
+/** A hollowed mesh as the body it was made of: it keeps how that looks, its paint and the point it turns about, as the kernel's way does. */
+function hollowMeshLaidIn(shape: WorkplaneShape, meshed: WorkplaneShape) {
+  const plain = carryPreservedShapeMetadata(shape, canonicalizeShape(carryShapePivot(shape, meshed)));
+  return bakedEdgeTreatmentPreview(shape.paint?.length && canPaintShape(plain) ? { ...plain, paint: rebasePaintStrokes(shape.paint, shape, plain) } : plain, shape);
 }
 
 type ShapeTransformSnapshot = {
@@ -12332,6 +12340,31 @@ export function LayerlingEditor({
 
   /** Meshes the kernel gave up hollowing, which are hollowed level by level at once from then on. */
   const kernelCannotHollowRef = useRef(new WeakSet<object>());
+  /** Meshes the kernel cannot hollow at any wall. A wall too thick is not among them: a thinner one may still come out exact. */
+  const kernelNeverHollowsRef = useRef(new WeakSet<object>());
+
+  /** The body a hollowing replaces, as it stands in the design now: another answer later means it was changed meanwhile. */
+  const hollowTargetStanding = useCallback((watched: WorkplaneShape | null) => {
+    const found = watched ? shapesRef.current.find((candidate) => candidate.id === watched.id) : undefined;
+    return `${projectInfoRef.current.projectId}|${found ? projectShapesFingerprint([found]) : ""}`;
+  }, []);
+
+  /** The body hollowed on its mesh (lib/meshHollow.ts): level by level where asked, else on a grid. */
+  const hollowedOnMesh = useCallback(async (shape: WorkplaneShape, thickness: number, openings: ShellOpenings, edges: ShellEdges, watched: WorkplaneShape | null, extras: Parameters<typeof notOnGrid>[1], standing: string, how: MeshHollowHow = {}): Promise<WorkplaneShape> => {
+    const floor = normalizeShellFloor(extras.floor, thickness, openings);
+    const made = await meshHollowPositionsOffThread(shape, thickness, shellOpenSides(openings), { ...how, edges, floor });
+    // Only where plain walls can be made at all: else leaving the rest out would be no help.
+    const asked = "positions" in made && made.onGrid ? notOnGrid(edges, { ...extras, floor }) : [];
+    if (asked.length) throw new Error(`${HOLLOW_GRID_PLAIN_ONLY}: ${asked.join(", ")}`);
+    // The kernel's own words, which the panel translates (cadModifierUserErrorMessage).
+    if ("noFlatSide" in made) throw new Error(`This body has no flat ${made.noFlatSide} face to leave open`);
+    if ("tooThick" in made) throw new Error(TOO_THICK_MESSAGE);
+    const meshed = "positions" in made ? splitShapeFromWorldPositions(shape, made.positions, shape.id, shape.name) : null;
+    if (!meshed) throw new Error(CANNOT_HOLLOW_MESSAGE);
+    if (hollowTargetStanding(watched) !== standing) throw new Error("The object or project changed while it was being hollowed; try again");
+    const feature = { kind: "shell" as const, amount: thickness, edgeCount: 0, openings, ...(edges === "sharp" ? { shellEdges: edges } : {}), ...(floor !== null ? { shellFloor: floor } : {}) };
+    return shapeWithEdgeTreatmentRecord(hollowMeshLaidIn(shape, meshed), shape, feature, true, Date.now());
+  }, [hollowTargetStanding]);
 
   /*
    * Aushoehlen laeuft ueber denselben Weg wie Fase und Rundung: der Koerper
@@ -12343,7 +12376,7 @@ export function LayerlingEditor({
    */
   // `watched` is the body in the scene the result replaces; it is the shape
   // itself, except when a resized hollow body is hollowed again from its state before.
-  const shellShape = useCallback(async (shape: WorkplaneShape, thickness: number, openings: ShellOpenings, edges: ShellEdges = "round", watched: WorkplaneShape | null = shape, offset?: { shrink: boolean; sideways?: boolean }, extras: { stack?: number; stackFoot?: ShellStackFoot | null; grid?: ShellGrid | null; dividers?: ShellDividers | null; shelf?: { width: number; height: number; slope?: boolean; count?: number; spacing?: number }; floor?: number | null; outward?: boolean } = {}) => {
+  const shellShapeExact = useCallback(async (shape: WorkplaneShape, thickness: number, openings: ShellOpenings, edges: ShellEdges = "round", watched: WorkplaneShape | null = shape, offset?: { shrink: boolean; sideways?: boolean }, extras: { stack?: number; stackFoot?: ShellStackFoot | null; grid?: ShellGrid | null; dividers?: ShellDividers | null; shelf?: { width: number; height: number; slope?: boolean; count?: number; spacing?: number }; floor?: number | null; outward?: boolean } = {}) => {
     // The wall outward (Discussion #2753): nothing of a box goes with it.
     const outward = !offset && extras.outward === true;
     const stack = outward ? 0 : extras.stack ?? 0;
@@ -12380,10 +12413,7 @@ export function LayerlingEditor({
       if (projectInfoRef.current.projectId !== sourceProjectId || (watched && (!current || projectShapesFingerprint([current]) !== sourceFingerprint))) {
         throw new Error("The object or project changed while it was being hollowed; try again");
       }
-      // The mesh keeps how the body looks, its paint and the point it turns about, as the kernel's way does.
-      const plain = carryPreservedShapeMetadata(shape, canonicalizeShape(carryShapePivot(shape, meshed)));
-      const hollow = shape.paint?.length && canPaintShape(plain) ? { ...plain, paint: rebasePaintStrokes(shape.paint, shape, plain) } : plain;
-      return shapeWithEdgeTreatmentRecord(bakedEdgeTreatmentPreview(hollow, shape), shape, feature, true, Date.now());
+      return shapeWithEdgeTreatmentRecord(hollowMeshLaidIn(shape, meshed), shape, feature, true, Date.now());
     };
     // Tried once with the kernel, which takes seconds to give up; after that each wall and opening goes this way at once.
     // A mesh too dense for the kernel (a curved adapter) goes this way straight off.
@@ -12391,6 +12421,9 @@ export function LayerlingEditor({
       const hollow = await hollowByLevels();
       if (hollow) return hollow;
     }
+    // Refused by the kernel before, or sure to be, after up to 16 seconds: it is not asked at all.
+    const refused = shape.importedMesh ? kernelNeverHollowsRef.current.has(shape.importedMesh) : false;
+    if (!offset && offersMeshHollow(shape) && (refused || meshHollowRoute(shape) === "mesh")) return hollowedOnMesh(shape, thickness, openings, edges, watched, extras, hollowTargetStanding(watched), { levels: byLevels });
     const { response, sourceParts, prepareTimeoutMs } = await prepareCadModifierForMcp(shape, 25);
     const loftCavity = offset || outward ? null : loftShellCavity(shape, thickness);
     const asked = postCadModifierRequestAsync({
@@ -12467,7 +12500,31 @@ export function LayerlingEditor({
       throw new Error("The object or project changed while it was being hollowed; try again");
     }
     return modifiedShape;
-  }, [invalidateCadModifierSession, prepareCadModifierForMcp, postCadModifierRequestAsync]);
+  }, [hollowTargetStanding, hollowedOnMesh, invalidateCadModifierSession, prepareCadModifierForMcp, postCadModifierRequestAsync]);
+
+  /**
+   * Hollow as above, and on the mesh what neither the kernel nor the levels can (lib/meshHollow.ts). What the mesh cannot
+   * give a body, such as dividers, is refused by name, never left out.
+   */
+  const shellShape = useCallback(async (...args: Parameters<typeof shellShapeExact>): Promise<WorkplaneShape> => {
+    const [shape, thickness, openings, edges = "round", watched = shape, offset, extras = {}] = args;
+    if (offset || bodyLocked(shape) || isNonSolidShape(shape) || !offersMeshHollow(shape)) return shellShapeExact(...args);
+    // Taken before the kernel tries: it may be at it for a minute.
+    const standing = hollowTargetStanding(watched);
+    try {
+      return await shellShapeExact(...args);
+    } catch (error) {
+      if (!kernelGaveUpHollowing(error, Boolean(shape.importedMesh && !shape.cadBrep))) throw error;
+      // Neither way: what the kernel said says the most.
+      const hollow = await hollowedOnMesh(shape, thickness, openings, edges, watched, extras, standing).catch((reason: unknown) => {
+        if (reason instanceof Error && reason.message.startsWith(HOLLOW_GRID_PLAIN_ONLY)) throw reason;
+        return null;
+      });
+      if (!hollow) throw error;
+      if (shape.importedMesh && error instanceof Error && error.message.includes(CANNOT_HOLLOW_MESSAGE)) kernelNeverHollowsRef.current.add(shape.importedMesh);
+      return hollow;
+    }
+  }, [hollowTargetStanding, hollowedOnMesh, shellShapeExact]);
 
   /**
    * Make exact: a mesh body (an STL from a CAD program, a group's or a split's mesh) rebuilt as the exact solid it
@@ -14594,11 +14651,12 @@ export function LayerlingEditor({
         if (refusal) throw new Error(refusal);
         // The turn baked in: notes pinned to the body stay where they were on it (Antigravity round 28).
         if (!historyViewStateRef.current) notesRef.current = notesOnNewFrame(notesRef.current, target, modifiedShape);
+        // A sealed cavity looks like nothing happened (#658), so say where it went.
+        const done = t(shellOpenSides(openings).length === 0 ? "status.shelledClosed" : "status.shelled", { size: statusLength(thickness, workspaceSettingsRef.current) });
         commitShapes(
           next.shapes,
           modifiedShape.id,
-          // A sealed cavity looks like nothing happened (#658), so say where it went.
-          partsRemadeNote(t(shellOpenSides(openings).length === 0 ? "status.shelledClosed" : "status.shelled", { size: statusLength(thickness, workspaceSettingsRef.current) }), next),
+          partsRemadeNote(!shellTool.openWall && hollowedAsMesh(modifiedShape) ? `${done}. ${t("status.shelledAsMesh")}` : done, next),
         );
         setShellTool(null);
       })
@@ -14950,7 +15008,7 @@ export function LayerlingEditor({
     remakeParts: (list, body) => withPartsRemade(list, body, { clear: true }),
     layIn: replaceRebuiltShape,
     notice: (message, lasting) => setNotice(message, lasting),
-    rebuiltNote: (body) => t("status.shellRebuilt", { size: statusLength(shellRebuildEntry(body)?.feature.amount ?? 0, workspaceSettingsRef.current) }),
+    rebuiltNote: (body) => `${t("status.shellRebuilt", { size: statusLength(shellRebuildEntry(body)?.feature.amount ?? 0, workspaceSettingsRef.current) })}${hollowedAsMesh(body) ? `. ${t("status.shelledAsMesh")}` : ""}`,
     left: rebuildLeftRef.current,
   };
   const [shellRebuildRound, setShellRebuildRound] = useState(0);
@@ -26718,12 +26776,12 @@ export function LayerlingEditor({
         commitShapes(
           lids.shapes,
           modifiedShape.id,
-          partsRemadeNote(t("status.shelledMcp", { size: statusLength(thickness, workspaceSettingsRef.current) }), lids),
+          partsRemadeNote(`${t("status.shelledMcp", { size: statusLength(thickness, workspaceSettingsRef.current) })}${hollowedAsMesh(closedShape) ? `. ${t("status.shelledAsMesh")}` : ""}`, lids),
         );
         const insertMade = lids.insert === "made" || lids.insert === "remade" ? lids.shapes.find((shape) => shape.insertFor?.body === modifiedShape.id) : undefined;
         // A box a lid's parts were grouped with stands in the design as that group again: the answer names what stands there.
         const standing = lids.shapes.find((shape) => shape.id === modifiedShape.id) ?? modifiedShape;
-        return { object: committedSummary(standing), ...(lids.remade ? { lidsRemade: lids.remade } : {}), ...(lids.failed !== null ? { lidNotRemade: lids.failed } : {}), ...(insertMade ? { insertId: insertMade.id } : {}), ...(lids.insert === "removed" ? { insertRemoved: true } : {}), ...(lids.insertFailed ? { insertNotMade: lids.insertFailed } : {}), thickness, openings, edges, ...(outward ? { outward: true } : {}), ...(stack > 0 ? { stack } : {}), ...(stackFoot?.hollow ? { stackHollow: true } : {}), ...(stackFoot?.grip ? { stackGrip: stackFoot.grip, stackGripDepth: stackFoot.gripDepth, stackGripSides: stackFoot.gripSides, ...(stackFoot.gripHeight !== undefined ? { stackGripHeight: stackFoot.gripHeight } : {}), ...(stackFoot.gripAt ? { stackGripAt: stackFoot.gripAt } : {}) } : {}), ...(grid ? { gridCells: grid.cells, gridFit: grid.fit, ...(grid.magnets ? { gridMagnets: true } : {}), ...(grid.screws ? { gridScrews: true } : {}) } : {}), ...(dividers ? { dividersX: dividers.x, dividersZ: dividers.z, ...(dividers.height !== undefined ? { dividerHeight: dividers.height } : {}), ...(dividers.thickness !== undefined ? { dividerThickness: dividers.thickness } : {}), ...(dividers.insertKnob ? { insertKnob: dividers.insertKnob } : {}), ...(dividers.insertRails ? { insertRails: dividers.insertRails, insertRailSize: clampShellRailSize(dividers.insertRailSize) } : {}), ...(dividers.insertFront ? { insertFront: dividers.insertFront } : {}) } : {}), ...(shelf ? { shelf: shelf.width, shelfHeight: shelf.height, ...(shelf.slope ? { shelfSlope: true } : {}), ...((shelf.count ?? 1) > 1 ? { shelfCount: shelf.count, shelfSpacing: shelf.spacing } : {}) } : {}), ...(floor !== null ? { floor } : {}) };
+        return { object: committedSummary(standing), ...(lids.remade ? { lidsRemade: lids.remade } : {}), ...(lids.failed !== null ? { lidNotRemade: lids.failed } : {}), ...(insertMade ? { insertId: insertMade.id } : {}), ...(lids.insert === "removed" ? { insertRemoved: true } : {}), ...(lids.insertFailed ? { insertNotMade: lids.insertFailed } : {}), thickness, openings, edges, ...(hollowedAsMesh(closedShape) ? { asMesh: true } : {}), ...(outward ? { outward: true } : {}), ...(stack > 0 ? { stack } : {}), ...(stackFoot?.hollow ? { stackHollow: true } : {}), ...(stackFoot?.grip ? { stackGrip: stackFoot.grip, stackGripDepth: stackFoot.gripDepth, stackGripSides: stackFoot.gripSides, ...(stackFoot.gripHeight !== undefined ? { stackGripHeight: stackFoot.gripHeight } : {}), ...(stackFoot.gripAt ? { stackGripAt: stackFoot.gripAt } : {}) } : {}), ...(grid ? { gridCells: grid.cells, gridFit: grid.fit, ...(grid.magnets ? { gridMagnets: true } : {}), ...(grid.screws ? { gridScrews: true } : {}) } : {}), ...(dividers ? { dividersX: dividers.x, dividersZ: dividers.z, ...(dividers.height !== undefined ? { dividerHeight: dividers.height } : {}), ...(dividers.thickness !== undefined ? { dividerThickness: dividers.thickness } : {}), ...(dividers.insertKnob ? { insertKnob: dividers.insertKnob } : {}), ...(dividers.insertRails ? { insertRails: dividers.insertRails, insertRailSize: clampShellRailSize(dividers.insertRailSize) } : {}), ...(dividers.insertFront ? { insertFront: dividers.insertFront } : {}) } : {}), ...(shelf ? { shelf: shelf.width, shelfHeight: shelf.height, ...(shelf.slope ? { shelfSlope: true } : {}), ...((shelf.count ?? 1) > 1 ? { shelfCount: shelf.count, shelfSpacing: shelf.spacing } : {}) } : {}), ...(floor !== null ? { floor } : {}) };
       }
 
       if (command.action === "offset_object") {
