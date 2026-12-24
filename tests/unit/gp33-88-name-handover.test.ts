@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { newUChannelLid } from "@/lib/bentTubeLid";
 import { cylinderToEllipsePatch } from "@/lib/cylinderToEllipse";
 import { groupedShape } from "@/lib/editorBooleans";
-import { portWithScrewHolesGroup } from "@/lib/editorPortScrewHoles";
+import { changedPortOfScrewHoleGroup, portWithScrewHolesGroup } from "@/lib/editorPortScrewHoles";
 import { layeredTextShape } from "@/lib/editorTextTags";
 import { nameForNewGroup } from "@/lib/groupName";
 import { placeRecutGroup } from "@/lib/groupThreadRecut";
@@ -30,6 +30,7 @@ describe("a name handed over by hand", () => {
     const mesh = { ...made("sphere"), kind: "mesh" as const, name: "Group" };
     expect(displayShapeName(withNameOf(made("box"), mesh))).toBe("Quader");
     expect(displayShapeName(withNameOf(hollowed(), mesh))).toBe("Quader");
+    expect(typedNamePatch(groupedShape([made("box"), made("port")])!, "D-Sub 9").nameTyped).toBeUndefined();
     expect(displayShapeName(withNameOf(typed(made("box"), "Box"), mesh))).toBe("Box");
     const stale = { ...mesh, name: "Sphere", nameTyped: true as const, defaultNameOf: { kind: "sphere" as const } };
     expect(displayShapeName(withNameOf(made("box"), stale))).toBe("Quader");
@@ -82,6 +83,20 @@ describe("a name handed over by hand", () => {
     await setLanguage("de", false);
     const port = typed(made("port", { width: 19.74, height: 11.18, cornerFillet: 0.5, portProfile: "dsub9", portClearance: 0 }), "Group");
     expect(displayShapeName(portWithScrewHolesGroup(port)!)).toBe("Group");
+  });
+
+  it("a socket switched to one without screw holes leaves the opening the name typed on it", async () => {
+    await setLanguage("de", false);
+    const size = { width: 19.74, height: 11.18, cornerFillet: 0.5, portProfile: "dsub9" as const, portClearance: 0 };
+    const group = portWithScrewHolesGroup(made("port", size))!;
+    const [opening, ...holes] = group.groupedShapes!;
+    const renamed = { ...group, groupedShapes: [typed(opening, opening.name), ...holes] };
+    expect(renamed.groupedShapes[0].nameTyped).toBe(true);
+    const alone = changedPortOfScrewHoleGroup(renamed, { width: 30 })!;
+    expect(alone.groupedShapes).toBeUndefined();
+    expect(alone).toMatchObject({ name: opening.name, nameTyped: true });
+    // A name typed on the group itself goes along with it.
+    expect(changedPortOfScrewHoleGroup({ ...group, name: "Group", nameTyped: true }, { width: 30 })).toMatchObject({ name: "Group", nameTyped: true });
   });
 
   it("a name tag keeps a typed Text", async () => {

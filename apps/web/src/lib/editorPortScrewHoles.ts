@@ -116,10 +116,11 @@ export function changedPortOfScrewHoleGroup(group: WorkplaneShape, patch: Partia
   const oldPreset = portPresetOf(port).preset;
   const nextPreset = portPresetOf(next).preset;
   const named = group.name !== (oldPreset ? PORT_SCREW_HOLE_GROUP_NAMES[oldPreset] : undefined);
-  const defaultNextName = regrouped ? ((nextPreset && PORT_SCREW_HOLE_GROUP_NAMES[nextPreset]) ?? "D-Sub 9") : next.name;
-  const made = regrouped ?? next;
+  const defaultNextName = (nextPreset && PORT_SCREW_HOLE_GROUP_NAMES[nextPreset]) ?? "D-Sub 9";
+  // The opening alone keeps the name it has, and what says where that comes from.
+  const made = regrouped ? withNewName(regrouped, defaultNextName) : next;
   return canonicalizeShape({
-    ...(named ? withNameOf(group, made) : withNewName(made, defaultNextName)),
+    ...(named ? withNameOf(group, made) : made),
     id: group.id,
     color: group.color,
     hidden: group.hidden,
