@@ -635,8 +635,10 @@ function reconstructMeshSolid(cad: OcctKernel, part: CadModifierMeshPart) {
  */
 const MESH_SOLID_KEPT = 4;
 const meshSolids = new Map<string, { brep: string; report?: CadModifierExactReport; timeUp?: boolean; buildMs: number }>();
-/** How long the solids taken from there took when they were built, added up over the body being prepared. */
+/** How long the solids taken from there took when they were built, added up over one try at the body. */
 let keptBuildMs = 0;
+/** How long the try at the body that was taken took (reconstructPartsOnce), its kept mesh solids with what they took when they were built. */
+let passBuildMs = 0;
 /** All kept BREP text together, in characters (two bytes each): four sewn meshes of a large import held hundreds of MB. */
 const MESH_SOLID_KEPT_CHARS = 32_000_000;
 
@@ -1133,7 +1135,7 @@ function reconstructParts(cad: OcctKernel, parts: CadModifierMeshPart[]): ShapeH
   const volume = Math.abs(cad.getVolume(body));
   // Nothing that was brought back may be missing, however small it is beside the whole group.
   const slack = Math.min(mended.least / 10, 1e-6 * volume + mended.skin);
-  const kept = { exactReports, facetedMeshSolids, meshRebuiltSolids, exactHoleMeshBuilt };
+  const kept = { exactReports, facetedMeshSolids, meshRebuiltSolids, exactHoleMeshBuilt, passBuildMs };
   const mark = cad.checkpoint();
   plainJoins = true;
   try {
@@ -1148,12 +1150,14 @@ function reconstructParts(cad: OcctKernel, parts: CadModifierMeshPart[]): ShapeH
     plainJoins = false;
   }
   releaseSince(cad, mark);
-  ({ exactReports, facetedMeshSolids, meshRebuiltSolids, exactHoleMeshBuilt } = kept);
+  ({ exactReports, facetedMeshSolids, meshRebuiltSolids, exactHoleMeshBuilt, passBuildMs } = kept);
   return body;
 }
 
 function reconstructPartsOnce(cad: OcctKernel, parts: CadModifierMeshPart[], guardedFuse = false): ShapeHandle {
   const mark = cad.checkpoint();
+  const started = performance.now();
+  keptBuildMs = 0;
   // Each try counts its own parts: a retry after releaseSession rebuilds them all again (Antigravity round 33).
   exactReports = [];
   facetedMeshSolids = 0;
@@ -1208,6 +1212,7 @@ function reconstructPartsOnce(cad: OcctKernel, parts: CadModifierMeshPart[], gua
     }
     throw new Error("The grouped solid could not be repaired into valid topology");
   }
+  passBuildMs = performance.now() - started + keptBuildMs;
   return result;
 }
 
@@ -1242,6 +1247,7 @@ function reconstructPartsWithFallback(cad: OcctKernel, parts: CadModifierMeshPar
   const keptReports = exactReports;
   const keptFaceted = facetedMeshSolids;
   const keptMeshRebuilt = meshRebuiltSolids;
+  const keptPassMs = passBuildMs;
   // The second try may clear the whole session (a group that needs its second way), so neither body is kept alive across
   // it: the first as its BREP, the one taken as its BREP again, and the session is cleared before the result is put back.
   // The first pass's handles go before the second try, so the kernel never holds both passes at once (Antigravity round 38).
@@ -1260,6 +1266,7 @@ function reconstructPartsWithFallback(cad: OcctKernel, parts: CadModifierMeshPar
     exactReports = keptReports;
     facetedMeshSolids = keptFaceted;
     meshRebuiltSolids = keptMeshRebuilt;
+    passBuildMs = keptPassMs;
   }
   releaseSession(cad);
   return cad.fromBREP(taken ?? firstBrep);
@@ -1782,7 +1789,7 @@ function componentOwners(cad: OcctKernel, shape: ShapeHandle, handles: ShapeHand
   });
 }
 
-/** How long the held body took to build, in ms; for a mesh solid kept from before, what it took then: with exact edges it is built anew. */
+/** How long the held body took to build, in ms (passBuildMs): with exact edges a kept mesh solid is built anew. */
 let prepareBuildMs = 0;
 /** A body that took longer than this is not built a second time for a refused treatment: the page waits 30 s for the answer. */
 const EXACT_EDGES_MAX_BUILD_MS = 5_000;
@@ -1949,14 +1956,12 @@ function prepareSession(activeCad: OcctKernel, request: Extract<CadModifierWorke
   timeUpMeshSolids = [];
   facetedMeshSolids = 0;
   meshRebuiltSolids = 0;
-  keptBuildMs = 0;
-  const started = performance.now();
   try {
     baseShape = reconstructPartsWithFallback(activeCad, request.parts);
   } finally {
     exactRequested = false;
   }
-  prepareBuildMs = performance.now() - started + keptBuildMs;
+  prepareBuildMs = passBuildMs;
   const exactReport = sumExactReports(exactReports);
   threadShellCore = threadShellCoreOf(request.parts);
   pulleyShellPlan = pulleyShellPlanOf(request.parts);

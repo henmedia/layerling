@@ -168,26 +168,105 @@ function meanToLine(points: readonly Point[], line: readonly Point[]) {
   }, 0) / points.length;
 }
 
-/** How far a rim in one piece and the same rim in several may lie apart, both ways together: they are one line, only cut otherwise. */
+/** How far a round rim and its counterpart cut into other pieces may lie apart, both ways together. */
 const RIM_REACH = 0.05;
-/** Two ends of edges that meet. */
-const TOUCHING = 1e-4;
-type Piece = { id: number; line: Point[] };
-const meets = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) <= TOUCHING;
-const isClosed = (line: readonly Point[]) => line.length > 2 && meets(line[0], line[line.length - 1]);
+/** How far the points of an arc may lie off its circle, as a share of the radius: the rim of a mesh of 16 sides is a wave 1.1 % off. */
+const ARC_SHARE = 0.025;
+/** How far the circles of two arcs of one rim may differ, as a share of the radius: halves of a rim of 16 sides differ by 0.5 %, while a thin wall has two rims close by. */
+const SAME_SHARE = 0.01;
+/** Two ends of edges that meet, in mm. */
+const TOUCHING = 2e-3;
 
-/** `first` with the pieces that run on from it, the earlier ones in the list before the later, until it closes to a rim; null when it does not. */
-function closedRim(first: Piece, pieces: readonly Piece[]): { ids: number[]; line: Point[] } | null {
-  const ids = [first.id];
-  const line = [...first.line];
-  while (!isClosed(line)) {
-    const end = line[line.length - 1];
-    const next = pieces.find((piece) => !ids.includes(piece.id) && (meets(piece.line[0], end) || meets(piece.line[piece.line.length - 1], end)));
-    if (!next) return null;
-    ids.push(next.id);
-    line.push(...(meets(next.line[0], end) ? next.line : [...next.line].reverse()).slice(1));
+/** Edges that make up one round line: a circle, an arc, or arcs of one circle that run on into each other. `onCircle`: how many edges lie on that circle in all, apart from it as well. */
+type RoundLine = { ids: number[]; line: Point[]; onCircle: number; circle: boolean };
+type Arc = { id: number; line: Point[]; center: Point; normal: Point; radius: number; closed: boolean };
+
+const minus = (a: Point, b: Point): Point => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const dot = (a: Point, b: Point) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a: Point, b: Point): Point => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const length = (a: Point) => Math.hypot(...a);
+const meets = (a: Point, b: Point) => length(minus(a, b)) <= TOUCHING;
+
+/** The circle an edge runs along, or null for one that is straight, bent otherwise or not flat. */
+function arcOf(edge: CadModifierEdge): Arc | null {
+  const line = edgePoints(edge);
+  if (line.length < 4) return null;
+  const closed = meets(line[0], line[line.length - 1]);
+  // Even steps, so that a stretch with many points does not pull the circle to itself.
+  const points = walked(line);
+  const a = points[0], b = points[Math.round(points.length / 3)], c = points[Math.round((points.length * 2) / 3)];
+  const across = cross(minus(b, a), minus(c, a));
+  const area = length(across);
+  const reach = Math.max(length(minus(b, a)), length(minus(c, a)), length(minus(c, b)));
+  if (!(area > 1e-3 * reach * reach)) return null;
+  const normal = across.map((value) => value / area) as Point;
+  const u = minus(b, a).map((value) => value / length(minus(b, a))) as Point;
+  const v = cross(normal, u);
+  // The circle through all points (Kasa): x² + y² = 2 p x + 2 q y + r.
+  const flat = points.slice(0, closed ? -1 : undefined).map((point) => [dot(minus(point, a), u), dot(minus(point, a), v)]);
+  const mean = [0, 1].map((axis) => flat.reduce((sum, point) => sum + point[axis], 0) / flat.length);
+  let xx = 0, xy = 0, yy = 0, xz = 0, yz = 0;
+  for (const point of flat) {
+    const x = point[0] - mean[0], y = point[1] - mean[1], z = x * x + y * y;
+    xx += x * x; xy += x * y; yy += y * y; xz += x * z; yz += y * z;
   }
-  return { ids, line };
+  const det = xx * yy - xy * xy;
+  if (!(Math.abs(det) > 1e-12 * xx * yy)) return null;
+  const p = (xz * yy - yz * xy) / (2 * det), q = (yz * xx - xz * xy) / (2 * det);
+  const radius = Math.sqrt(p * p + q * q + (xx + yy) / flat.length);
+  const center = a.map((value, axis) => value + (p + mean[0]) * u[axis] + (q + mean[1]) * v[axis]) as Point;
+  const slack = radius * ARC_SHARE;
+  if (!points.every((point) => Math.abs(length(minus(point, center)) - radius) <= slack && Math.abs(dot(minus(point, a), normal)) <= slack)) return null;
+  return { id: edge.id, line, center, normal, radius, closed };
+}
+
+/** Every circle and arc of a body, arcs in one plane with one centre and one radius that run on into each other as one line. */
+function roundLines(edges: readonly CadModifierEdge[]): RoundLine[] {
+  const arcs = edges.map(arcOf).filter((arc) => arc !== null);
+  const open = arcs.filter((arc) => !arc.closed);
+  const ends = (line: Point[]) => [
+    { at: line[0], into: minus(line[1], line[0]) },
+    { at: line[line.length - 1], into: minus(line[line.length - 2], line[line.length - 1]) },
+  ];
+  const sameCircle = (arc: Arc, other: Arc) => {
+    const slack = arc.radius * SAME_SHARE;
+    const between = minus(other.center, arc.center);
+    return Math.abs(other.radius - arc.radius) <= slack && length(between) <= slack
+      // Two rims a low step apart lie on two circles, however large they are.
+      && Math.abs(dot(between, arc.normal)) <= Math.max(TOUCHING, arc.radius * 1e-4)
+      && Math.abs(dot(other.normal, arc.normal)) >= 1 - 1e-3;
+  };
+  const onCircle = (arc: Arc) => arcs.filter((other) => sameCircle(arc, other)).length;
+  /** The one arc that goes on where this one ends; none, or several, and the line ends there. */
+  const next = (arc: Arc, end: { at: Point; into: Point }) => {
+    const going = open.filter((other) => other !== arc && sameCircle(arc, other)
+      && ends(other.line).some(({ at, into }) => meets(at, end.at) && dot(into, end.into) < -0.5 * length(into) * length(end.into)));
+    return going.length === 1 ? going[0] : null;
+  };
+  const found: RoundLine[] = arcs.filter((arc) => arc.closed).map((arc) => ({ ids: [arc.id], line: arc.line, onCircle: onCircle(arc), circle: true }));
+  const used = new Set<Arc>();
+  for (const first of open) {
+    if (used.has(first)) continue;
+    used.add(first);
+    const ids = [first.id];
+    let line = first.line;
+    // On from the last point, then, the line turned round, on from the first.
+    for (let turn = 0; turn < 2; turn += 1) {
+      let last = turn === 0 ? first : open.find((arc) => arc.id === ids[0])!;
+      for (;;) {
+        const going = next(last, ends(line)[1]);
+        if (!going || used.has(going)) break;
+        used.add(going);
+        ids.push(going.id);
+        const onward = meets(going.line[0], line[line.length - 1]) ? going.line : [...going.line].reverse();
+        line = [...line, ...onward.slice(1)];
+        last = going;
+      }
+      line = [...line].reverse();
+    }
+    found.push({ ids, line, onCircle: onCircle(first), circle: false });
+  }
+  return found;
 }
 
 /** What keeps its thickness at the ends of one axis when a hollow body gets another size, in mm: at its start and its end. */
@@ -356,9 +435,9 @@ function matchingHollowEdgeIds(oldEdges: readonly CadModifierEdge[], pickedIds: 
  *
  * `hollow`: the bands of a hollow body (`hollowWallBands`), whose walls stay as thick as they are while the rest stretches.
  *
- * A round rim is one circle on one body and two arcs on the other where only one of them was built with exact edges
- * (withExactEdgeSession in the CAD worker). It is found as a whole, all its pieces for the circle and the circle for all
- * its pieces, or with `along` not at all: never a half of it.
+ * A round rim can be one circle on one body and two arcs on the other: a mesh body built with exact edges has it whole
+ * (withExactEdgeSession in the CAD worker). Then it is found as a whole, all pieces for all pieces, or not at all: one
+ * piece for the other would leave half a rim sharp. Arcs for arcs and circles for circles are not touched by this.
  */
 export function matchingEdgeIds(
   oldEdges: readonly CadModifierEdge[],
@@ -367,6 +446,55 @@ export function matchingEdgeIds(
   candidateIds: readonly number[],
   along = false,
   hollow: readonly HollowBands[] | null = null,
+): number[] | null {
+  const oldLines = roundLines(oldEdges);
+  const newLines = roundLines(newEdges);
+  const meet = (one: RoundLine[], other: RoundLine[]) => one.some(({ circle }) => circle) && other.some(({ circle }) => !circle);
+  if (!meet(oldLines, newLines) && !meet(newLines, oldLines)) return matchingSingleEdgeIds(oldEdges, pickedIds, newEdges, candidateIds, along, hollow);
+  const lineOf = (lines: readonly RoundLine[], id: number) => lines.find(({ ids }) => ids.includes(id));
+  const whole = new Map<number, number[]>();
+  if (!hollow || along) {
+    const [oldPlace, newPlace] = [normalizer(oldEdges), normalizer(newEdges)];
+    const before = oldLines.map((line) => ({ ...line, line: line.line.map(oldPlace) }));
+    const now = newLines.map((line) => ({ ...line, line: line.line.map(newPlace) }));
+    const between = (a: RoundLine, b: RoundLine) => meanToLine(walked(a.line), b.line) + meanToLine(walked(b.line), a.line);
+    for (const rim of before) {
+      // A rim parted by notches lies in lines that do not touch: which of them are one rim is not told.
+      if (rim.onCircle > rim.ids.length || !rim.ids.every((id) => pickedIds.includes(id))) continue;
+      let best: { line: RoundLine; distance: number } | null = null;
+      for (const line of now) {
+        const distance = between(rim, line);
+        if (!best || distance < best.distance) best = { line, distance };
+      }
+      if (!best || best.distance > RIM_REACH || best.line.circle === rim.circle) continue;
+      // Every piece can be picked, and the rim is no other old one's.
+      const { line, distance } = best;
+      if (line.onCircle > line.ids.length || !line.ids.every((id) => candidateIds.includes(id)) || before.some((other) => other !== rim && between(other, line) <= distance + 1e-9)) continue;
+      rim.ids.forEach((id, index) => whole.set(id, index === 0 ? line.ids : []));
+    }
+  }
+  const taken = new Set([...whole.values()].flat());
+  const rest = pickedIds.filter((id) => !whole.has(id));
+  const single = rest.length ? matchingSingleEdgeIds(oldEdges, rest, newEdges, candidateIds.filter((id) => !taken.has(id)), along, hollow) : [];
+  if (!single) return null;
+  const cutOtherwise = rest.some((id, index) => {
+    const from = lineOf(oldLines, id);
+    const to = lineOf(newLines, single[index]);
+    return from && to && from.circle !== to.circle;
+  });
+  if (cutOtherwise) return null;
+  const singles = new Map(rest.map((id, index) => [id, single[index]]));
+  return pickedIds.flatMap((id) => whole.get(id) ?? [singles.get(id)!]);
+}
+
+/** `matchingEdgeIds` edge by edge, one new one for each old one. */
+function matchingSingleEdgeIds(
+  oldEdges: readonly CadModifierEdge[],
+  pickedIds: readonly number[],
+  newEdges: readonly CadModifierEdge[],
+  candidateIds: readonly number[],
+  along: boolean,
+  hollow: readonly HollowBands[] | null,
 ): number[] | null {
   if (hollow && !along) return matchingHollowEdgeIds(oldEdges, pickedIds, newEdges, candidateIds, hollow);
   const oldPlace = normalizer(oldEdges);
@@ -390,20 +518,7 @@ export function matchingEdgeIds(
   };
   const taken = new Set<number>();
   const matched: number[] = [];
-  // The old and new edges as lines, only where a rim is asked for.
-  let lines: { old: Piece[]; fresh: Piece[] } | null = null;
-  const free = (id: number) => candidateSet.has(id) && !taken.has(id);
-  const linesOf = () => (lines ??= {
-    old: oldEdges.map((edge) => ({ id: edge.id, line: edgePoints(edge).map(oldPlace) })),
-    fresh: newEdges.map((edge) => ({ id: edge.id, line: edgePoints(edge).map(newPlace) })),
-  });
-  const between = (a: Point[], b: Point[]) => meanToLine(walked(a), b) + meanToLine(walked(b), a);
-  const liesOn = (piece: Point[], line: Point[]) => meanToLine(walked(piece), line);
-  /** Whether an old edge other than these lies nearer to the rim found: then the rim is that one's. */
-  const othersRim = (ids: readonly number[], line: Point[], distance: number) => linesOf().old.some((other) => !ids.includes(other.id) && between(other.line, line) < distance - 1e-9);
-  const found = new Set<number>();
   for (const id of pickedIds) {
-    if (found.has(id)) continue;
     const old = oldById.get(id);
     if (!old) return null;
     const own = placedOld(old);
@@ -412,40 +527,6 @@ export function matchingEdgeIds(
       if (taken.has(candidate.id)) continue;
       const distance = apart(own, candidate) + apart(candidate, own);
       if (!best || distance < best.distance) best = { id: candidate.id, distance };
-    }
-    const ownLine = edgePoints(old).map(oldPlace);
-    const bestLine = best && best.distance <= (along ? ALONG_REACH : GONE_REACH) ? linesOf().fresh.find((piece) => piece.id === best!.id)!.line : null;
-    if (isClosed(ownLine) && !(bestLine && isClosed(bestLine) && best!.distance < 1e-6)) {
-      // One circle before: the pieces that make it up now.
-      const pieces = linesOf().fresh
-        .filter((piece) => !isClosed(piece.line))
-        .map((piece) => ({ ...piece, off: liesOn(piece.line, ownLine) }))
-        .filter((piece) => piece.off <= RIM_REACH / 2)
-        .sort((a, b) => a.off - b.off);
-      const loose = pieces.filter((piece) => free(piece.id));
-      const rim = loose.length > 1 ? closedRim(loose[0], loose) : null;
-      const distance = rim ? between(ownLine, rim.line) : Infinity;
-      if (rim && distance <= RIM_REACH && !(bestLine && isClosed(bestLine) && between(ownLine, bestLine) <= distance) && !othersRim([id], rim.line, distance)) {
-        rim.ids.forEach((piece) => taken.add(piece));
-        matched.push(...rim.ids);
-        continue;
-      }
-      if (along && bestLine && !isClosed(bestLine) && pieces.some((piece) => piece.id !== best!.id && piece.off <= liesOn(bestLine, ownLine) + 1e-3)) return null;
-    } else if (!isClosed(ownLine) && (!bestLine || isClosed(bestLine))) {
-      // Pieces before, one circle now: all of them have to be picked.
-      const picked = linesOf().old.filter((piece) => pickedIds.includes(piece.id) && !found.has(piece.id) && !isClosed(piece.line));
-      const rim = picked.length > 1 ? closedRim({ id, line: ownLine }, picked) : null;
-      const nearest = rim ? linesOf().fresh
-        .filter((piece) => free(piece.id) && isClosed(piece.line))
-        .map((piece) => ({ ...piece, off: between(rim.line, piece.line) }))
-        .sort((a, b) => a.off - b.off)[0] : undefined;
-      if (rim && nearest && nearest.off <= RIM_REACH && !othersRim(rim.ids, nearest.line, nearest.off)) {
-        rim.ids.forEach((piece) => found.add(piece));
-        taken.add(nearest.id);
-        matched.push(nearest.id);
-        continue;
-      }
-      if (along && bestLine && linesOf().old.some((other) => other.id !== id && !isClosed(other.line) && liesOn(other.line, bestLine) <= liesOn(ownLine, bestLine) + 1e-3)) return null;
     }
     if (!best || best.distance > (along ? ALONG_REACH : GONE_REACH)) return null;
     if (along) {

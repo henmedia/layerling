@@ -29,6 +29,20 @@ vi.mock("@/lib/cadModifierRuntime", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/cadModifierRuntime")>()),
   CAD_MODIFIER_RUNTIME_BASE: pathToFileURL(occtDirectory()).href,
 }));
+/** Set, the next body looked at counts as one whose faces do not mesh to meet: the group is then built a second time with its holes as facets. */
+const meshing = vi.hoisted(() => ({ openOnce: false, looked: 0 }));
+vi.mock("@/lib/cadInnerCorners", async (importOriginal) => {
+  const original = await importOriginal<typeof import("@/lib/cadInnerCorners")>();
+  return {
+    ...original,
+    openMeshEdges: (...args: Parameters<typeof original.openMeshEdges>) => {
+      meshing.looked += 1;
+      if (!meshing.openOnce) return original.openMeshEdges(...args);
+      meshing.openOnce = false;
+      return 9;
+    },
+  };
+});
 vi.mock("occt-wasm", async (importOriginal) => {
   const original = await importOriginal<typeof import("occt-wasm")>();
   const init = original.OcctKernel.init.bind(original.OcctKernel);
@@ -318,6 +332,31 @@ describe("gp33-107: the round rims of an imported body", () => {
     } finally {
       slow.mockRestore();
       clock.mockRestore();
+    }
+  });
+
+  it("counts the time of the try that is taken, not of both, where a group is built twice", async () => {
+    const part = imported(turned([[0, 0], [20, 0], [20, 26], [0, 26]], 48), "3mf");
+    const bore = { ...imported(moved(turned([[0, 0], [5, 0], [5, 40], [0, 40]], 48), [0, 0, 0], 0), "3mf"), hole: true };
+    // Through the body, not level with its ends.
+    bore.positions = bore.positions!.map((value, index) => (index % 3 === 1 ? value - 5 : value));
+    const now = performance.now.bind(performance);
+    let late = 0;
+    vi.spyOn(performance, "now").mockImplementation(() => now() + late);
+    const sew = OcctKernel.prototype.sewAndSolidify;
+    // The first solid built is the cylinder's: 3 s, which leaves room for a second build, twice that does not.
+    vi.spyOn(OcctKernel.prototype, "sewAndSolidify").mockImplementation(function (this: OcctKernel, ...args) {
+      if (late === 0) late = 3_000;
+      return sew.apply(this, args);
+    });
+    for (let round = 0; round < 2; round += 1) {
+      meshing.openOnce = true;
+      meshing.looked = 0;
+      const ready = await prepare([part, bore]);
+      expect(late).toBe(3_000);
+      expect(meshing.looked).toBeGreaterThan(1);
+      const preview = await treated("fillet", rim(ready.edges, 20), 3);
+      expect(cad.getVolume(cad.fromBREP(preview.brep))).toBeCloseTo(Math.PI * (400 - 25) * 26 - rimVolume("fillet", 20, 3, true), -1);
     }
   });
 });
