@@ -349,8 +349,9 @@ function rebasedFaceStrokes(strokes: readonly PaintStroke[], from: WorkplaneShap
     faces: old.faces.map(([a, b, c]) => (flipped ? [a, c, b] : [a, b, c]) as [number, number, number]),
   };
   const target = paintBaseMesh(to);
-  // A round wall built anew by the kernel has facets of its own, up to the rise of an arc over a facet from the old ones.
-  const rises = to.cadBrep ? { mesh: facetRises(target), painted: facetRises(placed) } : null;
+  // A round wall built anew by the kernel, or going back from there to the mesh it was made of, has facets of its own, up
+  // to the rise of an arc over a facet from the old ones.
+  const rises = to.cadBrep || from.cadBrep ? { mesh: facetRises(target), painted: facetRises(placed) } : null;
   const steepest = rises ? rises.painted.reduce((most, rise) => Math.max(most, rise), 0) : 0;
   const reachOf = (face: number, oldFace: number | null) => {
     const rise = rises?.mesh[face] ?? 0;

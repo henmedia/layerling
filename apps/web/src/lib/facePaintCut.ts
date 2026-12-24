@@ -34,6 +34,8 @@ const MAX_LOOKED_AT = 3_000_000;
 const MAX_FACES = 1_500_000;
 /** Cells along each side of the grid roomBeside looks in. */
 const ROOM_CELLS = 128;
+/** A facet of more corners than this is measured by its area: a wall divided along much paint, or a flat side. */
+const FACET_CORNERS = 192;
 /** Times faces beside which the mesh stayed open are left whole and it is tried again. */
 const MAX_ROUNDS = 4;
 
@@ -746,32 +748,81 @@ function openFaces(faces: readonly number[], crowded: boolean): number[] {
 }
 
 /**
- * How far (mm) each face of a mesh of a round surface may lie from the surface it stands for: the rise of an arc over the
- * face, by how far the faces beside it are turned (up to 40°, beyond that it is an edge). 0 for a flat side's faces.
+ * How far (mm) each face of a mesh of a round surface may lie from the surface it stands for: the rise of an arc over a
+ * facet, by how far the facet beside it is turned (up to 40°, beyond that it is an edge) and how wide the narrower of the
+ * two is. One much wider than those beside it is a flat side next to a fillet: 0, as for any flat side. Faces in one plane are one facet: a
+ * facet divided along paint is as wide as before.
  */
 export function facetRises(mesh: MeshData): Float32Array {
-  const loose = new Float64Array(mesh.faces.length * 9);
+  const count = mesh.faces.length;
+  const loose = new Float64Array(count * 9);
   const normals = mesh.faces.map(([a, b, c], face) => {
     const [p, q, r] = [a, b, c].map((corner) => new THREE.Vector3().fromArray(mesh.vertices[corner]));
     [p, q, r].forEach((point, side) => point.toArray(loose, face * 9 + side * 3));
     return q.sub(p).cross(r.sub(p));
   });
   const { ids } = weldFlatOnGrid(loose, 1e-4);
-  const table = new DirectedEdgeTable(mesh.faces.length * 3);
+  const next = (side: number) => (side % 3 === 2 ? side - 2 : side + 1);
+  const table = new DirectedEdgeTable(count * 3);
   const faceAt = new Int32Array(table.capacity);
-  for (let side = 0; side < ids.length; side += 1) faceAt[table.slot(ids[side], ids[side % 3 === 2 ? side - 2 : side + 1])] = Math.floor(side / 3);
-  const rises = new Float32Array(mesh.faces.length);
+  for (let side = 0; side < ids.length; side += 1) faceAt[table.slot(ids[side], ids[next(side)])] = Math.floor(side / 3);
+  // The faces across each side, and the facets: faces hardly turned against each other.
+  const facet = Int32Array.from({ length: count }, (_, face) => face);
+  const facetOf = (face: number) => {
+    let top = face;
+    while (facet[top] !== top) top = facet[top] = facet[facet[top]];
+    return top;
+  };
+  const turned: { side: number; across: number; turn: number }[] = [];
   for (let side = 0; side < ids.length; side += 1) {
-    const next = side % 3 === 2 ? side - 2 : side + 1;
-    const slot = table.find(ids[next], ids[side]);
-    if (slot < 0) continue;
+    const slot = table.find(ids[next(side)], ids[side]);
     const face = Math.floor(side / 3);
+    if (slot < 0 || faceAt[slot] <= face) continue;
     const turn = normals[face].angleTo(normals[faceAt[slot]]);
-    if (!(turn > 1e-4 && turn < THREE.MathUtils.degToRad(40))) continue;
-    const length = Math.hypot(loose[side * 3] - loose[next * 3], loose[side * 3 + 1] - loose[next * 3 + 1], loose[side * 3 + 2] - loose[next * 3 + 2]);
-    // The face reaches this far across from the edge: the chord of an arc of the turn.
-    const chord = normals[face].length() / Math.max(1e-9, length);
-    rises[face] = Math.max(rises[face], (chord / 2) * Math.tan(turn / 4));
+    if (turn <= 1e-3) facet[facetOf(face)] = facetOf(faceAt[slot]);
+    else if (turn < THREE.MathUtils.degToRad(40)) turned.push({ side, across: faceAt[slot], turn });
   }
+  const corners = new Map<number, number[]>();
+  const areas = new Float64Array(count);
+  for (let face = 0; face < count; face += 1) {
+    const own = facetOf(face);
+    areas[own] += normals[face].length() / 2;
+    const list = corners.get(own) ?? corners.set(own, []).get(own)!;
+    if (list.length <= FACET_CORNERS) list.push(face * 3, face * 3 + 1, face * 3 + 2);
+  }
+  // The longest edge between each two facets, and how long they run beside each other.
+  const between = new Map<number, { side: number; longest: number; total: number; turn: number; facets: [number, number] }>();
+  const from = new THREE.Vector3(), along = new THREE.Vector3(), point = new THREE.Vector3();
+  for (const { side, across, turn } of turned) {
+    const facets: [number, number] = [facetOf(Math.floor(side / 3)), facetOf(across)];
+    if (facets[0] === facets[1]) continue;
+    const length = along.fromArray(loose, next(side) * 3).distanceTo(from.fromArray(loose, side * 3));
+    const key = Math.min(...facets) * count + Math.max(...facets);
+    const known = between.get(key);
+    if (!known) between.set(key, { side, longest: length, total: length, turn, facets });
+    else {
+      known.total += length;
+      if (length > known.longest) Object.assign(known, { side, longest: length, turn });
+    }
+  }
+  const rises = new Float32Array(count);
+  for (const { side, longest, total, turn, facets } of between.values()) {
+    if (!(longest > 1e-9)) continue;
+    from.fromArray(loose, side * 3);
+    along.fromArray(loose, next(side) * 3).sub(from).divideScalar(longest);
+    // How far a facet reaches across from the edge: the chord of an arc of the turn.
+    const widths = facets.map((own) => {
+      const list = corners.get(own)!;
+      if (list.length > FACET_CORNERS) return areas[own] / total;
+      return list.reduce((far, corner) => {
+        point.fromArray(loose, corner * 3).sub(from);
+        return Math.max(far, point.addScaledVector(along, -point.dot(along)).length());
+      }, 0);
+    });
+    const narrow = Math.min(...widths);
+    const rise = (narrow / 2) * Math.tan(turn / 4);
+    facets.forEach((own, index) => { if (widths[index] <= 4 * narrow) rises[own] = Math.max(rises[own], rise); });
+  }
+  for (let face = 0; face < count; face += 1) rises[face] = rises[facetOf(face)];
   return rises;
 }

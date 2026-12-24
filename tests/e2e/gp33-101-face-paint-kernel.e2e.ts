@@ -103,9 +103,9 @@ const asPart = (shape: WorkplaneShape) => {
   return { positions: new Float32Array(mesh.vertices.flat()), indices: new Uint32Array(mesh.faces.flat()) };
 };
 /** What the kernel makes of the body, laid in as the editor does (cadModifiedShape), without its paint. */
-async function worked(shape: WorkplaneShape, kind: string, amount: number, pick: (edge: CadModifierEdge) => boolean, over: object = {}) {
+async function worked(shape: WorkplaneShape, kind: string, amount: number, pick: (edge: CadModifierEdge) => boolean, over: object = {}, prepare: object = {}) {
   await import("@/workers/cadModifier.worker");
-  const ready = await ask({ type: "prepare", parts: [asPart(shape)], sharpAngle: 25 });
+  const ready = await ask({ type: "prepare", parts: [asPart(shape)], sharpAngle: 25, ...prepare });
   if (ready.type !== "ready") throw new Error(JSON.stringify(ready));
   const edgeIds = ready.edges.filter((edge) => edge.selectable && pick(edge)).map((edge) => edge.id);
   const made = await ask({ type: "preview", kind, edgeIds, amount, quality: "draft", chamferAngle: 45, ...over });
@@ -157,13 +157,39 @@ describe("paint of a file on a body the kernel builds anew (gp33-101)", () => {
     expect(kept.closed).toBe(true);
   });
 
-  it("keeps a patch on a round wall when the body is made exact and its edge rounded", async () => {
+  it.each([["rounded", "fillet", 1.5, topEdges, {}], ["made exact", "exact", 1, () => false, { exact: true }]] as const)("keeps a patch on a round wall when the body is %s, and when that is taken back", async (_, kind, amount, pick, prepare) => {
     const cylinder = patchedCylinder();
-    const before = look(cylinder).red;
-    const made = await worked(cylinder, "fillet", 1.5, topEdges);
-    const kept = look(withRebasedPaint(cylinder, made));
-    expect(kept.red / before).toBeGreaterThan(0.95);
-    expect(kept.red / before).toBeLessThan(1.05);
-    expect(kept.closed).toBe(true);
+    const before = look(cylinder);
+    const painted = withRebasedPaint(cylinder, await worked(cylinder, kind, amount, pick, {}, prepare));
+    const back = withRebasedPaint(painted, { ...cylinder, paint: undefined });
+    for (const kept of [look(painted), look(back)]) {
+      expect(kept.red / before.red).toBeGreaterThan(0.95);
+      expect(kept.red / before.red).toBeLessThan(1.05);
+      expect(kept.closed).toBe(true);
+    }
+  });
+
+  it("keeps it on a round body worked on twice", async () => {
+    const bottomEdges = (edge: CadModifierEdge) => edge.points.every((value, at) => at % 3 !== 1 || value < 0.1);
+    const cylinder = patchedCylinder();
+    const once = withRebasedPaint(cylinder, await worked(cylinder, "fillet", 1.5, topEdges));
+    const twice = look(withRebasedPaint(once, await worked(once, "chamfer", 1, bottomEdges)));
+    expect(twice.red / look(cylinder).red).toBeGreaterThan(0.95);
+    expect(twice.red / look(cylinder).red).toBeLessThan(1.05);
+    expect(twice.closed).toBe(true);
+  });
+
+  it("gives none to a new fillet beside a painted side", async () => {
+    // A box all red on top: with the edge at the right rounded, then the one at the left, what is left of the flat top.
+    const box = patchedBox();
+    const middles = Array.from({ length: box.importedMesh!.triangleCount }, (_, face) => face).filter((face) => [1, 4, 7].every((at) => box.importedMesh!.positions[face * 9 + at] > 19.99));
+    box.paint = [{ ...box.paint![0], mode: "faces", color: RED, faces: paintFaceRuns(middles) } as PaintStroke];
+    const topAt = (x: number) => (edge: CadModifierEdge) => topEdges(edge) && edge.points.every((value, at) => at % 3 !== 0 || Math.abs(value - x) < 0.1);
+    const right = withRebasedPaint(box, await worked(box, "fillet", 3, topAt(10)));
+    const both = withRebasedPaint(right, await worked(right, "fillet", 3, topAt(-10)));
+    // The first strip of a fillet, 0.52 mm wide, lies within the 0.02 mm the paint reaches at half its triangles, as ever.
+    expect(look(right).red - 17 * 20).toBeLessThan(0.53 * 10);
+    expect(look(both).red - 14 * 20).toBeLessThan(0.53 * 20 + 0.1);
+    expect(look(both).red).toBeGreaterThan(14 * 20 - 0.01);
   });
 });
