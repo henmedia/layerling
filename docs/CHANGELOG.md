@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Surface texture: S-shaped roof tiles (Discussion #3022; PR #3030, yoerin):** A seventh roof covering for model houses: a wide hollow and a narrow roll that lies over the next tile, with the rolls of all courses in one line up the roof, as marcus040473 suggested. The tiles are cut along their edges, so they come out clean at Coarse and Medium too and take fewer triangles than the other rounded tiles, and the ridge is a straight line. Tiles too small to be cut, or too many for the triangles allowed, are refined like the other coverings. Through the AI bridge it is `roofType: "sTile"`.
+
 - Fillet and Chamfer: a size at which the surface folds over itself or comes out inside out in one place (it happened at single sizes, for instance on a cross, on a tapered box, or around an end face beside an inner corner) is now refused as too large, with "Find the largest size that fits" beside it, like a size too large for its face. Designs saved with such a body open unchanged.
 
 - OBJ import: a closed body in several colours comes in as one body, the colour that covers most of it as its own and the others as paint that you can change like your own, as with 3MF. Before, each colour came in as a body of its own that was open where the colours met. Colours that are closed bodies of their own still come in as a body each. An object of more than a million triangles or more than 64 materials comes in as before. Designs you have saved stay as they are.

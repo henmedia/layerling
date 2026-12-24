@@ -6,6 +6,31 @@
       "da": "Overflademønstre"
     },
     "title": {
+      "en": "A new roof for model houses: S-tiles",
+      "de": "Ein neues Dach für Modellhäuser: Hohlpfannen",
+      "da": "Et nyt tag til modelhuse: S-tagsten"
+    },
+    "body": {
+      "en": "The surface texture Roof has a seventh covering, S-tiles: a wide hollow and a narrow roll that lies over the next tile. The rolls of all rows run in one line up the roof, and the ridge is straight.\n\nThe edges come out clean at the coarse and medium detail too, and the file stays smaller than with beaver tails.",
+      "de": "Das Oberflächenmuster Dach hat eine siebte Deckung, Hohlpfannen: eine breite Mulde und ein schmaler Wulst, der über der nächsten Pfanne liegt. Die Wülste aller Reihen laufen in einer Linie das Dach hinauf, und der First ist gerade.\n\nDie Kanten werden auch bei grober und mittlerer Feinheit sauber, und die Datei bleibt kleiner als mit Biberschwänzen.",
+      "da": "Overflademønsteret Tag har fået en syvende belægning, S-tagsten: en bred fordybning og en smal vulst, der ligger over den næste tagsten. Vulsterne i alle rækker løber i én linje op ad taget, og rygningen er lige.\n\nKanterne bliver også rene ved grov og mellem detaljegrad, og filen bliver mindre end med bæverhaler."
+    },
+    "image": {
+      "file": "s-tiles.jpg",
+      "width": 1200,
+      "height": 760
+    },
+    "guide": {
+      "chapter": "shapes"
+    }
+  },
+  {
+    "topic": {
+      "en": "Surface textures",
+      "de": "Oberflächenmuster",
+      "da": "Overflademønstre"
+    },
+    "title": {
       "en": "Clean edges and smooth holes for raised textures",
       "de": "Saubere Kanten und glatte Löcher bei erhabenen Mustern",
       "da": "Rene kanter og glatte huller ved hævede mønstre"
