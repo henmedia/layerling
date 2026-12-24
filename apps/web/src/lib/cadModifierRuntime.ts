@@ -231,6 +231,34 @@ export function cadModifierPreviewKey(session: { kind: string; selectedEdgeIds: 
   return JSON.stringify([session.kind, session.selectedEdgeIds, session.amount, session.quality, session.chamferAngle, session.endAmount ?? null, session.concave === true, session.outward === true]);
 }
 
+type CadPreviewSession<Kind extends string, Quality extends string> = { kind: Kind; selectedEdgeIds: number[]; amount: number; quality: Quality; chamferAngle: number; endAmount?: number | null; concave?: boolean; outward?: boolean };
+
+/** What the edge tool's settings ask a preview for: only what the worker computes with, so nothing left over from the other kind. */
+export function cadPreviewSettings<Kind extends string, Quality extends string>(session: CadPreviewSession<Kind, Quality>) {
+  return {
+    kind: session.kind,
+    edgeIds: session.selectedEdgeIds,
+    amount: session.amount,
+    quality: session.quality,
+    chamferAngle: session.chamferAngle,
+    ...(session.kind === "fillet" && session.endAmount != null ? { endAmount: session.endAmount } : {}),
+    ...(session.kind === "fillet" && session.concave ? { concave: true } : {}),
+    ...((session.kind === "fillet" || session.kind === "chamfer") && session.outward ? { outward: true } : {}),
+  };
+}
+
+/**
+ * Whether the answer to `sent` is a preview of what the edge tool is set to now. A new size waits a moment before it is
+ * asked for; an answer to the one before it that comes in that moment may be shown, but not applied as the new one.
+ */
+export function cadPreviewStillWanted(sent: ReturnType<typeof cadPreviewSettings> | null, session: CadPreviewSession<string, string>) {
+  if (!sent) return false;
+  const { kind, edgeIds, amount, quality, chamferAngle, endAmount, concave, outward } = sent;
+  const wanted = cadPreviewSettings(session);
+  return JSON.stringify([kind, edgeIds, amount, quality, chamferAngle, endAmount ?? null, concave === true, outward === true])
+    === JSON.stringify([wanted.kind, wanted.edgeIds, wanted.amount, wanted.quality, wanted.chamferAngle, wanted.endAmount ?? null, wanted.concave === true, wanted.outward === true]);
+}
+
 export function defaultCadModifierTangentChain(appliedFeatureCount: number) {
   return appliedFeatureCount === 0;
 }

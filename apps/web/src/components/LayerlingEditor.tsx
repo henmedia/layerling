@@ -244,7 +244,7 @@ import { simpleModeKeepsTool } from "@/lib/simpleMode";
 import { useSimpleMode } from "@/lib/useSimpleMode";
 import { useFooterRoom } from "@/lib/useFooterRoom";
 import { meshSimplifySourcePositions, simplifiedMeshShape } from "@/lib/simplifiedMeshShape";
-import { CAD_MODIFIER_MAX_SHARP_ANGLE, CAD_WORKER_RESTARTED_MESSAGE, CAD_MODIFIER_REQUEST_TIMEOUT_MS, CAD_MODIFIER_PREPARE_TRIANGLE_LIMIT, cadModifierPrepareTimeoutMs, cadModifierShellTimeoutMs, cadModifierTimeoutMessage, cadModifierSizeRefusal, cadModifierUserErrorMessage, cadModifierWorkerFailureMessage, cadModifierCandidateEdge, cadModifierPresetValues, cadModifierPreviewKey, defaultCadModifierTangentChain, rescueSharpAngleForEdges, selectableCadModifierEdge, type CadModifierRequestPhase } from "@/lib/cadModifierRuntime";
+import { CAD_MODIFIER_MAX_SHARP_ANGLE, CAD_WORKER_RESTARTED_MESSAGE, CAD_MODIFIER_REQUEST_TIMEOUT_MS, CAD_MODIFIER_PREPARE_TRIANGLE_LIMIT, cadModifierPrepareTimeoutMs, cadModifierShellTimeoutMs, cadModifierTimeoutMessage, cadModifierSizeRefusal, cadModifierUserErrorMessage, cadModifierWorkerFailureMessage, cadModifierCandidateEdge, cadModifierPresetValues, cadModifierPreviewKey, cadPreviewSettings, cadPreviewStillWanted, defaultCadModifierTangentChain, rescueSharpAngleForEdges, selectableCadModifierEdge, type CadModifierRequestPhase } from "@/lib/cadModifierRuntime";
 import { cadFaceWall, toggledFaces } from "@/lib/cadFaceWall";
 import { isThinFace, thinFacesWith } from "@/lib/cadThinFaces";
 import { createCadPreviewQueue } from "@/lib/cadPreviewQueue";
@@ -4862,6 +4862,8 @@ export function LayerlingEditor({
   // The edge worker's kernel: its time limits count only once it is loaded (lib/cadKernelGate.ts, #1612).
   const cadModifierKernelGateRef = useRef<KernelGate | null>(null);
   const cadPreviewSendRef = useRef<(payload: CadPreviewPayload) => number | null>(() => null);
+  /** The preview sent last: its answer may be applied only while the tool is still set to it. */
+  const cadPreviewSentRef = useRef<CadPreviewPayload | null>(null);
   const cadPreviewQueueRef = useRef(createCadPreviewQueue<CadPreviewPayload>((payload) => cadPreviewSendRef.current(payload)));
   const cadModifierWorkerRestartRef = useRef<() => Worker | null>(() => null);
   const lastMcpErrorRef = useRef<string | null>(null);
@@ -5078,6 +5080,8 @@ export function LayerlingEditor({
         const componentPreviews = cadModifierComponentPreviews(sourceParts, message.components, message.deflection, base ? { source: base, shape: preview } : undefined);
         // The short corner edges the worker took along join the picked ones, drawn and kept with them (#1178).
         const cornerEdgeIds = preview ? message.cornerEdgeIds ?? [] : [];
+        const asked = cadPreviewSentRef.current;
+        const stillWanted = Boolean(edgeModifierRef.current && cadPreviewStillWanted(asked, edgeModifierRef.current));
         setEdgeModifier((current) => {
           if (!current) return current;
           // Edges cannot be toggled while a preview runs, so this is the selection it was made with.
@@ -5087,7 +5091,8 @@ export function LayerlingEditor({
             selectedEdgeIds,
             preview,
             componentPreviews,
-            busy: false,
+            // A size set since is asked for in a moment: until its own answer is here there is nothing to apply.
+            busy: !cadPreviewStillWanted(asked, current),
             error: preview ? null : t("edge.emptyResult"),
             workingEdgeIds: preview ? selectedEdgeIds : current.workingEdgeIds,
             failedEdgeIds: [],
@@ -5099,7 +5104,7 @@ export function LayerlingEditor({
         const innerCorners = preview ? message.innerCorners : undefined;
         if (preview && innerCorners) setNotice(innerCornersNotice(innerCorners, edgeModifierRef.current?.kind, workspaceSettingsRef.current), true);
         else if (preview && cornerEdgeIds.length) setNotice(tPlural(cornerEdgeIds.length, "status.edgeCornerEdgeAdded", "status.edgeCornerEdgesAdded"), true);
-        else if (preview && nachgeschoben.status !== "sent") setNotice(t("status.edgePreviewReady"));
+        else if (preview && stillWanted && nachgeschoben.status !== "sent") setNotice(t("status.edgePreviewReady"));
         return;
       }
       if (message.type === "error") {
@@ -15513,6 +15518,7 @@ export function LayerlingEditor({
       return null;
     }
     cadModifierLatestPreviewRef.current = requestId;
+    cadPreviewSentRef.current = payload;
     armCadModifierWatchdog(requestId, "preview");
     setEdgeModifier((current) => current ? { ...current, busy: true, error: null } : current);
     return requestId;
@@ -15558,14 +15564,7 @@ export function LayerlingEditor({
       const addedEdgeIds = edgeModifierRef.current ? edgesAddedSinceWorking(edgeModifierRef.current) : [];
       cadPreviewQueueRef.current.request({
         type: "preview",
-        kind: edgeModifier.kind,
-        edgeIds: edgeModifier.selectedEdgeIds,
-        amount: edgeModifier.amount,
-        quality: edgeModifier.quality,
-        chamferAngle: edgeModifier.chamferAngle,
-        ...(edgeModifier.kind === "fillet" && edgeModifier.endAmount != null ? { endAmount: edgeModifier.endAmount } : {}),
-        ...(edgeModifier.kind === "fillet" && edgeModifier.concave ? { concave: true } : {}),
-        ...((edgeModifier.kind === "fillet" || edgeModifier.kind === "chamfer") && edgeModifier.outward ? { outward: true } : {}),
+        ...cadPreviewSettings(edgeModifier),
         minDeflection: cadModifierBaseShapeRef.current?.cadMeshDeflection,
         ...(addedEdgeIds.length ? { addedEdgeIds } : {}),
       });
