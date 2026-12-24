@@ -81,7 +81,7 @@ const image = { id: "image", name: "Picture", src: "data:image/png;base64,AA==",
 
 const CASES: Array<[string, Record<string, unknown>, string[]]> = [
   ["the length of a line", { selected: { kind: "segment", id: "s0" } }, ["12,50"]],
-  ["the corner at a point", { selected: { kind: "point", id: "b" } }, ["12,50", "40°"]],
+  ["the corner at a point", { selected: { kind: "point", id: "c" } }, ["72,8°"]],
   ["the size of a selection", { selected: several }, ["12,50", "7,75"]],
   ["the tape measure", { measurement: { start: { x: 0, z: 0 }, end: { x: 4.25, z: 0 } } }, ["4,25"]],
   ["a picture", { profile: { ...triangle, images: [image] }, selected: { kind: "image", id: "image" } }, ["17,25", "9,75"]],
