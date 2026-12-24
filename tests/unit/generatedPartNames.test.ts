@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { FAN_ORDER, fanSolids } from "@/lib/fans";
 import { FOLDING_HANDLE_DEFAULTS, FOLDING_HANDLE_MOUNTS, foldingHandlePlan } from "@/lib/foldingHandle";
+import { FRENCH_CLEAT_DEFAULTS, frenchCleatPlan } from "@/lib/frenchCleat";
 import { getLanguage, setLanguage, t } from "@/lib/i18n";
 import { displayShapeName, hasOwnShapeName } from "@/lib/shapeCatalog";
 
@@ -34,6 +35,12 @@ describe("names of the parts inside a fan, a folding handle, a board and a name 
     expect(shown("Lug 3a")).toBe("Lug 3a");
     expect(shown("constructor")).toBe("constructor");
     expect(hasOwnShapeName({ name: "constructor", kind: "box" })).toBe(true);
+  });
+
+  it("knows the names of a French cleat's parts", async () => {
+    await setLanguage("de", false);
+    const names = [...new Set(frenchCleatPlan(FRENCH_CLEAT_DEFAULTS).pieces.map((piece) => piece.name))];
+    expect(names.map(shown)).toEqual(["Leiste", "Schräge", "Schraubenloch"]);
   });
 
   it("knows every name a fan and a folding handle hand out", async () => {

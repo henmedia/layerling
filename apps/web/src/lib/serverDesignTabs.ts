@@ -21,6 +21,13 @@ const openChannel = () => {
   }
 };
 
+/** Whether this browser lets the tabs talk to each other: some have the channel and refuse to open it. */
+export function canAskOtherTabs() {
+  const channel = openChannel();
+  channel?.close();
+  return channel !== null;
+}
+
 /** Answers the other tabs for the designs an editor of this one has. Gives back how to stop. */
 export function answerForOpenDesigns(isOpen: (projectId: string) => boolean) {
   const channel = openChannel();

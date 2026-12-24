@@ -7,6 +7,9 @@ import type { ShellEdges } from "@/types/layerling";
 /** Followed by what was asked for and the grid cannot make, by the names of notOnGrid. */
 export const HOLLOW_GRID_PLAIN_ONLY = "The CAD kernel cannot hollow this body, and as a mesh it only gets plain walls inward with rounded inner edges; leave out";
 
+/** The grid's own refusal, in the kernel's words: it was tried already, and trying it again takes as long for the same answer. */
+export class HollowGridRefusal extends Error {}
+
 /** What was asked for that a hollowing on the grid does not make, as the MCP tool names it. */
 export function notOnGrid(edges: ShellEdges, extras: { stack?: number; grid?: unknown; dividers?: unknown; shelf?: { width: number }; floor?: number | null; outward?: boolean }) {
   return [

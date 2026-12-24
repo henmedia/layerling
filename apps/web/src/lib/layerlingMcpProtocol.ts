@@ -114,6 +114,7 @@ export type LayerlingMcpShapeSummary = {
   fan?: WorkplaneShape["fan"];
   energyChain?: WorkplaneShape["energyChain"];
   foldingHandle?: WorkplaneShape["foldingHandle"];
+  frenchCleat?: WorkplaneShape["frenchCleat"];
   /** A tool insert (Discussion #2427): the settings it was made with, and how many pockets it has. */
   toolInsert?: { settings: NonNullable<WorkplaneShape["toolInsert"]>["settings"]; pockets: number };
   /** A surface texture: its settings, the masks as a count, and whether it can still be changed. */
@@ -261,6 +262,7 @@ export type LayerlingMcpCommandName =
   | "create_fan"
   | "create_energy_chain"
   | "create_folding_handle"
+  | "create_french_cleat"
   | "reference_image"
   | "set_section_view"
   | "set_history_view"

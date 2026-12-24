@@ -1333,6 +1333,35 @@ describe("palette icons of the Nordic Hook and the tools beside the shapes", () 
   });
 });
 
+describe("palette icon of the French cleat", () => {
+  it("renders the two rails from the end at a slant, the hanger hooked over the wall rail", async () => {
+    const runtime = await manifoldModule();
+    runtime.setup();
+    const { Manifold, CrossSection } = runtime;
+    const { FRENCH_CLEAT_DEFAULTS, frenchCleatSection } = await import("@/lib/frenchCleat");
+    const { angle, thickness, play } = FRENCH_CLEAT_DEFAULTS;
+    // Lower than the default, so that the slopes are large enough to be read in an icon.
+    const railHeight = 24;
+    const length = 40;
+    const cot = 1 / Math.tan((angle * Math.PI) / 180);
+    // As they hang on the wall, seen from the room at a slant: [off the wall, up], the slopes a little apart.
+    const wall = frenchCleatSection({ angle, railHeight }, thickness).map(([z, y]): [number, number] => [thickness - y, z]);
+    const seat = 2 * railHeight - (thickness - 2) * cot + 7;
+    const hanger = frenchCleatSection({ angle, railHeight }, thickness + play).map(([z, y]): [number, number] => [y, seat - z]);
+    const solids = [wall, hanger].map((corners) => Manifold.extrude(new CrossSection([corners], "NonZero"), length).rotate([90, 0, 90]));
+    const geometry = await kernelGeometry(Manifold.union(solids));
+    geometry.computeBoundingBox();
+    render({
+      name: "apps/web/public/assets/editor/shape-icons-gray/frenchCleat.png",
+      height: geometry.boundingBox!.max.y,
+      lay: false,
+      azimuth: 55,
+      elevation: 24,
+      build: () => geometry,
+    });
+  });
+});
+
 describe("palette icon of the picture frame", () => {
   it("renders the frame upright, its face towards the viewer", () => {
     const natural = pictureFrameNaturalSize({});

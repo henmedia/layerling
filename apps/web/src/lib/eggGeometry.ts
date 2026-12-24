@@ -1,8 +1,8 @@
 import * as THREE from "three";
 import { toCreasedNormals } from "@/lib/creasedNormals";
-import { eggCrackCorners, eggCrackHeight, eggCrackSlope, eggInset, eggRoundRadius, eggRoundTop, type EggRound } from "@/lib/eggCrack";
+import { eggCrackCorners, eggCrackOn, eggCrackSlope, eggInset, eggRoundRadius, eggRoundTop, type EggRound } from "@/lib/eggCrack";
 import {
-  EGG_CONE_SLOPE, EGG_RUNOUT, EGG_TIP_INSET, eggArcPoint, eggHasHalves, eggLowerHollow, eggLowerOutline, eggPlan, eggRound, eggScrewSections, eggSegments, eggThreadProfile, eggUpperOutline, eggWholeOutline,
+  EGG_CONE_SLOPE, EGG_RUNOUT, EGG_TIP_INSET, eggArcPoint, eggHasHalves, eggLowerOutline, eggPlan, eggRound, eggScrewSections, eggSegments, eggThreadProfile, eggUpperOutline, eggWholeOutline,
   type EggFields, type EggOutline, type EggPlan,
 } from "@/lib/eggPlan";
 import { capRing, ring, threadWall, wall, type Builder } from "@/lib/threadGeometry";
@@ -99,12 +99,12 @@ function crackAngles(plan: EggPlan, segments: number) {
   const turn = Math.PI * 2;
   const step = turn / segments;
   const crack = plan.crack!;
-  const corners = eggCrackCorners(crack);
+  const outside = eggRound(plan);
+  const corners = eggCrackCorners(crack, [outside, eggInset(outside, plan.wall)]);
   const pieces = Math.min(MAX_FLANK_COLUMNS, Math.max(1, Math.ceil(crack.toothHeight / (3 * step * plan.radius))));
-  const flanks = corners.flatMap((from, index) => {
-    const to = index + 1 < corners.length ? corners[index + 1] : corners[0] + turn;
-    // Between the two corners of a flat tip there is nothing to divide.
-    return to - from <= 2 * crack.flat + 1e-9 ? [from] : Array.from({ length: pieces }, (_, piece) => from + ((to - from) * piece) / pieces);
+  const flanks = corners.flatMap(({ angle: from, flank }, index) => {
+    const to = index + 1 < corners.length ? corners[index + 1].angle : corners[0].angle + turn;
+    return !flank ? [from] : Array.from({ length: pieces }, (_, piece) => from + ((to - from) * piece) / pieces);
   });
   const own = flanks.map((angle) => ((angle % turn) + turn) % turn);
   const angles = [...own];
@@ -160,11 +160,10 @@ class CrackRun {
 function crackedEgg(builder: Builder, plan: EggPlan, segments: number) {
   const crack = plan.crack!;
   const angles = crackAngles(plan, segments);
-  const slopes = angles.map((angle) => eggCrackSlope(crack, angle));
   const outside = eggRound(plan);
   const inside = eggInset(outside, crack.groove ? crack.groove.depth : plan.wall);
   /** Where the crack, moved up by `lift`, meets the round at each column. */
-  const line = (round: EggRound, lift: number) => slopes.map((slope) => eggCrackHeight(round, crack.middle + lift, slope));
+  const line = (round: EggRound, lift: number) => angles.map((angle) => eggCrackOn(round, crack, angle, lift));
   /** Over the round from one height to another, in level rings that end where a column has arrived. */
   const over = (run: CrackRun, round: EggRound, from: readonly number[], to: readonly number[]) => {
     const angleOf = (z: number) => {
@@ -205,14 +204,26 @@ function crackedEgg(builder: Builder, plan: EggPlan, segments: number) {
     return builder.positions.length;
   }
   const { wall: shell } = plan;
+  const [outer, inner] = [line(outside, 0), line(inside, 0)];
+  /** The rim's point at each column where a level flat ends and the flank begins, so that every face of the rim is flat. */
+  const flatEnd = (index: number): Point => {
+    const z = outer[index];
+    const level = z === crack.top || z === crack.bottom;
+    if (!level) return { x: eggRoundRadius(outside, z), z };
+    if (inner[index] === z) return { x: eggRoundRadius(inside, z), z };
+    const [near, far] = [eggRoundRadius(inside, inner[index]), eggRoundRadius(outside, z)];
+    return { x: Math.min(far, Math.max(near, (z - crack.middle) / eggCrackSlope(crack, angles[index]))), z };
+  };
   run.to(() => ({ x: 0, z: 0 }));
-  over(run, outside, flat(0), line(outside, 0));
-  over(run, inside, line(inside, 0), flat(shell));
+  over(run, outside, flat(0), outer);
+  run.to(flatEnd);
+  over(run, inside, inner, flat(shell));
   if (eggRoundRadius(inside, shell) > 1e-6) run.to(() => ({ x: 0, z: shell }));
   const lowerEnd = builder.positions.length;
   const above = new CrackRun(builder, angles);
-  over(above, outside, line(outside, 0), flat(eggHeight));
-  over(above, inside, flat(holeRadius > 1e-9 ? eggRoundTop(inside, holeRadius) : inside.seam + inside.upperAxis), line(inside, 0));
+  over(above, outside, outer, flat(eggHeight));
+  over(above, inside, flat(holeRadius > 1e-9 ? eggRoundTop(inside, holeRadius) : inside.seam + inside.upperAxis), inner);
+  above.to(flatEnd);
   above.close();
   return lowerEnd;
 }

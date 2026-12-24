@@ -524,7 +524,7 @@ function rolls(seed: number) {
 
 type Design = { state: HeldDesignState; sides: DesignSides };
 /** Ways to do it that lose something. The last four are what the first version of the record did. */
-type Fault = "main" | "no copy" | "no reload" | "trusts any copy" | "refusal forgotten" | "an open tab has it" | "over the page's revision";
+type Fault = "main" | "no copy" | "no reload" | "trusts any copy" | "refusal forgotten" | "an open tab has it" | "over the page's revision" | "not kept";
 type Options = {
   answersLost?: boolean;
   /** The page goes between any two of its writes. */
@@ -542,7 +542,7 @@ const REFUSED = new Error("the browser refused");
 function simulate(seed: number, options: Options = {}) {
   const random = rolls(seed);
   const found: string[] = [];
-  const did = { uploads: 0, copies: 0, reloads: 0, unsentAfterReload: 0, merges: 0, renames: 0, handedOnWaiting: 0, byHand: 0, crashes: 0, refusals: 0, unsure: 0, limits: 0, otherTabBusy: 0, stopLifted: 0 };
+  const did = { uploads: 0, copies: 0, reloads: 0, unsentAfterReload: 0, merges: 0, renames: 0, handedOnWaiting: 0, byHand: 0, crashes: 0, refusals: 0, unsure: 0, keptUnstored: 0, keptStored: 0, limits: 0, otherTabBusy: 0, stopLifted: 0 };
   /** Which body each was made from. */
   const from = new Map<string, string | null>([["x", null]]);
   /** What a browser's storage or the server had once. The rest goes with the page, whatever the rules are. */
@@ -560,7 +560,8 @@ function simulate(seed: number, options: Options = {}) {
   const server = { revision: 1, held: { state: stateOf("x"), sides: beside() } as Design };
   const rev = () => `r${server.revision}`;
   const given = (sides: DesignSides) => ({ tapeMeasurements: sides.tape, cornerRulers: sides.rulers, drawingInfo: sides.drawing, workspace: sides.workspace, snapGrid: sides.snapGrid, placementWorkplane: sides.workplane, placementElevation: sides.placementElevation });
-  type Copy = { at: number; state: HeldDesignState };
+  /** `had`: whether the storage has had these bodies and notes, shared by the states that follow each other with the same ones. */
+  type Copy = { at: number; state: HeldDesignState; had?: { stored: boolean } };
 
   /** What the tabs of one browser share: its storage, the stored copy, the list of designs, what stands beside the scene. */
   const browser = (name: "a" | "b") => {
@@ -606,7 +607,11 @@ function simulate(seed: number, options: Options = {}) {
     let cached: Copy | null = null;
     let file = on.list.file;
     let toStore: Copy | null = null;
+    /** What the storage refused of this page, or has not taken yet, or what it could not note for the other tabs (page.tsx, `onlyHere`). */
+    let onlyHere = false;
     let behind = false;
+    /** The copy as it was read from the storage, where the page has that one. */
+    let read: Copy | null = null;
     let fetched: { held: Design; revision: string } | null = null;
     type Editor = { mine: HeldDesignState; opening: ServerOpening | null; pending: boolean; stopped: boolean; gone: boolean; held: string | null; running: boolean };
     let open: Editor | null = null;
@@ -656,19 +661,47 @@ function simulate(seed: number, options: Options = {}) {
         return false;
       }
     };
+    /** Another tab's copy takes the place of a state that is in this page only: a design of its own first (page.tsx, `keepOnlyHere`). */
+    const keepOnlyHere = (theirs: HeldDesignState) => {
+      const mine = open?.mine ?? cached?.state;
+      const somethingNew = toStore !== null && !(toStore.had?.stored && mine?.bodies === toStore.state.bodies && sameNotes(designPartsOf(mine).notes, designPartsOf(toStore.state).notes));
+      if (!mine || !(onlyHere || somethingNew || holder.unnoted) || options.fault === "main" || options.fault === "not kept") return;
+      if ((mine.bodies === theirs.bodies && sameNotes(designPartsOf(mine).notes, designPartsOf(theirs).notes)) || holder.wasInFile(designPartsOf(mine), mine.bodies)) return;
+      if (cached === read && mine === read?.state) return;
+      did.keptUnstored += 1;
+      // Refused once more it stays in the page, as a design the browser asks about before the page goes.
+      if (!keepCopy(mine) && !fate.dead) copies.push(mine.bodies);
+      onlyHere = false;
+      toStore = null;
+    };
+    /** What is here goes over the stored copy: a newer one of another tab, which this one did not hear of, is kept first (page.tsx). */
+    const keepStoredByOther = (mine: HeldDesignState) => {
+      const { at, state } = on.copy;
+      if (options.fault === "not kept" || options.fault === "over the page's revision" || !cached || at <= cached.at || (mine.bodies === state.bodies && sameNotes(designPartsOf(mine).notes, designPartsOf(state).notes))) return;
+      const look = serverDesignParts(name, storage);
+      if (look.restore(at, designPartsOf(state), state.bodies) && !look.unsent(designPartsOf(state), state.bodies)) return;
+      did.keptStored += 1;
+      if (!keepCopy(state) && !fate.dead) copies.push(state.bodies);
+    };
     const unsentHere = (): { state: HeldDesignState; unsure: boolean } | null => {
       if (options.fault === "main") return null;
       if (open) {
-        if (holder.unsure()) return { state: open.mine, unsure: true };
         const unsent = holder.unsent(designPartsOf(open.mine), open.mine.bodies);
-        if (unsent && !holder.onlyShows()) return { state: open.mine, unsure: false };
+        if (holder.unsure() || (unsent && !holder.onlyShows())) {
+          keepStoredByOther(open.mine);
+          return { state: open.mine, unsure: holder.unsure() };
+        }
         if (!cached || (on.list.at <= cached.at && !(holder.ofAnotherTab() && on.copy.at > cached.at))) return unsent ? { state: open.mine, unsure: false } : null;
         const { at, state } = on.copy;
         const look = serverDesignParts(name, storage);
-        return look.recorded() && (!look.restore(at, designPartsOf(state), state.bodies) || look.unsent(designPartsOf(state), state.bodies)) ? { state, unsure: true } : null;
+        if (!look.recorded() || (look.restore(at, designPartsOf(state), state.bodies) && !look.unsent(designPartsOf(state), state.bodies))) return null;
+        if (unsent && state.bodies === open.mine.bodies && sameNotes(designPartsOf(state).notes, designPartsOf(open.mine).notes)) return { state: open.mine, unsure: false };
+        return { state, unsure: true };
       }
-      if (!holder.recorded()) return null;
+      if (!holder.recorded() && !holder.unnoted) return null;
+      if (cached && cached.at < on.copy.at) keepOnlyHere(on.copy.state);
       const entry = cached && cached.at >= on.copy.at ? cached : on.copy;
+      if (!holder.recorded()) return holder.unsent(designPartsOf(entry.state), entry.state.bodies) ? { state: entry.state, unsure: entry !== cached } : null;
       const sure = holder.restore(entry.at, designPartsOf(entry.state), entry.state.bodies);
       if (sure && !holder.unsent(designPartsOf(entry.state), entry.state.bodies)) return null;
       if (sure && options.fault === "an open tab has it" && others().some((tab) => tab.open)) return null;
@@ -689,9 +722,11 @@ function simulate(seed: number, options: Options = {}) {
         own.follow();
       },
       follow() {
-        if (!behind || !cached || on.copy.at <= cached.at || toStore || open?.held || holder.waiting()) return;
+        if (!behind || !cached || on.copy.at <= cached.at || open?.held || holder.waiting()) return;
         behind = false;
-        cached = on.copy;
+        keepOnlyHere(on.copy.state);
+        if (fate.dead) return;
+        cached = read = on.copy;
         if (options.fault !== "main") holder.restore(cached.at, designPartsOf(cached.state), cached.state.bodies);
         if (open) Object.assign(open, { mine: cached.state, pending: false, stopped: false });
         shows();
@@ -711,8 +746,9 @@ function simulate(seed: number, options: Options = {}) {
       hand(mid = false, taken = false) {
         if (!open || (open.held !== null && !mid)) return;
         // Nothing changed, nothing handed over.
-        if (!taken && cached && cached.state.bodies === open.mine.bodies && sameNotes(designPartsOf(cached.state).notes, designPartsOf(open.mine).notes)) return;
-        cached = toStore = { at: ++clock, state: open.mine };
+        const same = cached !== null && cached.state.bodies === open.mine.bodies && sameNotes(designPartsOf(cached.state).notes, designPartsOf(open.mine).notes);
+        if (!taken && same) return;
+        cached = toStore = { at: ++clock, state: open.mine, had: same && cached ? cached.had ?? { stored: cached === read } : { stored: false } };
         holder.handedOn(cached.at, open.mine.bodies, designPartsOf(open.mine));
         // The other tab shows it once it is stored. A change made there in the same moment goes over it, as it always did.
         if (on.tabs.length > 1) own.store();
@@ -721,17 +757,29 @@ function simulate(seed: number, options: Options = {}) {
       store() {
         if (!toStore) return;
         const copy = toStore;
+        // Refused before, and another tab's newer one is there by now: not taken, though nothing says so.
+        if (copy.at < on.copy.at && options.fault !== "main") {
+          toStore = null;
+          onlyHere = true;
+          return;
+        }
         try {
           store(copy);
         } catch {
+          onlyHere = true;
           return;
         }
         toStore = null;
         if (fate.dead) return;
+        onlyHere = false;
+        if (copy.had && on.copy === copy) copy.had.stored = true;
         holder.stored(copy.at);
         try {
           list({ at: copy.at });
-        } catch { /* The list before stays. */ }
+        } catch {
+          // The list before stays: no other tab hears of it.
+          onlyHere = true;
+        }
       },
       edit() {
         // Two tabs that change the design at once go over each other's copy, as they always did: one at a time here.
@@ -942,7 +990,8 @@ function simulate(seed: number, options: Options = {}) {
       latest() {
         if (open || fetched || !file) return;
         if (!holder.waiting() && (!cached || cached.at < on.copy.at)) {
-          cached = on.copy;
+          if (cached) keepOnlyHere(on.copy.state);
+          cached = read = on.copy;
           const mine = designPartsOf(cached.state);
           if (options.fault !== "main" && holder.recorded()) {
             holder.restore(cached.at, mine, cached.state.bodies);
@@ -967,7 +1016,7 @@ function simulate(seed: number, options: Options = {}) {
         queue = [];
         gone.length = 0;
         fetched = open = toStore = cached = null;
-        behind = false;
+        behind = onlyHere = false;
         asTheFaultHasIt();
         if (options.fault === "refusal forgotten" || options.fault === "no reload") { /* `on.refused` stays: it was refused. */ }
         id = `${name}${++tabsMade}`;
@@ -1087,7 +1136,7 @@ describe("two computers and a server in any order: bodies, notes and what stands
       for (const [key, count] of Object.entries(run.did)) did[key] = (did[key] ?? 0) + count;
     }
     expect(failed.slice(0, 12), `${failed.length} of ${runs}`).toEqual([]);
-    const onlyWith: Record<string, boolean | undefined> = { crashes: options.crashes, refusals: options.refusals, unsure: options.crashes, limits: options.limits, otherTabBusy: options.tabs, stopLifted: options.tabs && options.limits, handedOnWaiting: !options.tabs };
+    const onlyWith: Record<string, boolean | undefined> = { crashes: options.crashes, refusals: options.refusals, unsure: options.crashes, limits: options.limits, keptUnstored: options.tabs && options.refusals, keptStored: false, otherTabBusy: options.tabs, stopLifted: options.tabs && options.limits, handedOnWaiting: !options.tabs };
     for (const [key, count] of Object.entries(did)) if (onlyWith[key] ?? !(key in onlyWith)) expect(count, key).toBeGreaterThan(runs / 40);
   };
   const faults = (fault: Fault, options: Options = {}, runs = 60) => new Set(Array.from({ length: runs }, (_, seed) => simulate(seed, { ...options, fault }).found).flat());
@@ -1098,10 +1147,15 @@ describe("two computers and a server in any order: bodies, notes and what stands
   it("no body vanishes when the browser refuses any single write", () => all(300, { refusals: true }), 120_000);
   it("no body vanishes with the design open in two tabs", () => all(300, { tabs: true }), 120_000);
   it("a refusal at a limit holds over a reload, and no body vanishes", () => all(300, { limits: true }), 120_000);
-  // Not two tabs with a storage that refuses: a change the one cannot store is in its memory only, and the other goes over the copy.
+  it("no body vanishes with two tabs and a storage that refuses any single write", () => {
+    all(300, { tabs: true, refusals: true });
+    // A change the one could not store is in its memory only, and the other goes over the copy.
+    expect([...faults("not kept", { tabs: true, refusals: true }, 300)]).toContain("bodies lost");
+  }, 120_000);
   it("nor with all of it together", () => {
     all(300, { crashes: true, refusals: true, limits: true, answersLost: true });
     all(300, { crashes: true, tabs: true, limits: true, answersLost: true });
+    all(300, { crashes: true, tabs: true, refusals: true, limits: true, answersLost: true });
   }, 120_000);
   it("the same model sees what main lost, a version that is not kept, and a reload that knows nothing", () => {
     expect([...faults("main")]).toEqual(expect.arrayContaining(["bodies lost", "a note lost", "the number lost", "a measurement lost"]));

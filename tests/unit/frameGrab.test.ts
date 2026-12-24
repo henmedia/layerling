@@ -72,6 +72,10 @@ describe("a selected group held between its parts (Discussion #3027)", () => {
     const low = new THREE.Plane(new THREE.Vector3(0, -1, 0), 4);
     expect(rayLeavesFrame(frame, down(10), [low])!.distanceTo(spot(10, -5, 0))).toBeLessThan(1e-6);
     expect(rayLeavesFrame(frame, new THREE.Ray(spot(0, 2, 100), frame.zAxis.clone().negate()), [low])).toBeNull();
+    // From where the box is cut away, close to it, what is left is held; from inside what is left, nothing is.
+    expect(rayLeavesFrame(frame, new THREE.Ray(spot(-10, 0, 0), frame.xAxis.clone()), [kept])!.distanceTo(spot(30, 0, 0))).toBeLessThan(1e-6);
+    expect(rayLeavesFrame(frame, new THREE.Ray(spot(-10, 0, 0), frame.xAxis.clone().negate()), [kept])).toBeNull();
+    expect(rayLeavesFrame(frame, new THREE.Ray(spot(10, 0, 0), frame.xAxis.clone()), [kept])).toBeNull();
     // Both at once, as in the layer view: a slab of the group is left.
     expect(rayLeavesFrame(frame, down(10), [kept, low])).not.toBeNull();
     expect(rayLeavesFrame(frame, down(-10), [low, kept])).toBeNull();

@@ -38,6 +38,7 @@ import { normalizeQrSettings } from "@/lib/qrCode";
 import { normalizeToolInsertRecord } from "@/lib/toolInsert";
 import { FAN_ORDER, MAX_FAN_CLEARANCE, MAX_FAN_REACH } from "@/lib/fans";
 import { FOLDING_HANDLE_LIMITS, FOLDING_HANDLE_MOUNTS } from "@/lib/foldingHandle";
+import { FRENCH_CLEAT_LIMITS, FRENCH_CLEAT_PARTS } from "@/lib/frenchCleat";
 import { pattiesSettingsProblem } from "@/lib/pattiesPattern";
 import { MAX_SBC_BUTTON_REACH, MAX_SBC_CLEARANCE, MAX_SBC_REACH, MAX_SBC_UP_REACH, MIN_SBC_UP_REACH, SBC_BOARD_ORDER } from "@/lib/sbcBoards";
 import { importedShapeFromStl, stlReadBeforeZUp, type StlReadOptions } from "@/lib/stlImport";
@@ -2332,6 +2333,19 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
       const value = handle[key];
       if (typeof value !== "number" || !Number.isFinite(value) || value < limits.min || value > limits.max) {
         throw new Error(`${label}.foldingHandle.${key} is outside the supported range`);
+      }
+    }
+  }
+  // A French cleat's settings (Discussion #1625): known rails, every measure within its limits, whole screws. Old projects have none.
+  if (definition.frenchCleat !== undefined) {
+    const cleat = definition.frenchCleat as Record<string, unknown> | null;
+    if (!cleat || typeof cleat !== "object" || !FRENCH_CLEAT_PARTS.includes(cleat.part as never)) {
+      throw new Error(`${label}.frenchCleat.part must be one of ${FRENCH_CLEAT_PARTS.join(", ")}`);
+    }
+    for (const [key, limits] of Object.entries(FRENCH_CLEAT_LIMITS)) {
+      const value = cleat[key];
+      if (typeof value !== "number" || !Number.isFinite(value) || value < limits.min || value > limits.max || (key === "screws" && !Number.isInteger(value))) {
+        throw new Error(`${label}.frenchCleat.${key} is outside the supported range`);
       }
     }
   }

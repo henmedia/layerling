@@ -346,6 +346,14 @@ It is easier with {{ui:prop.tClipSeatHole}} in the seat's properties: set {{ui:p
 
 The {{ui:shape.skadisSnapPeg}} is a single peg to hang things on that clicks into a slot, so it stays in the board when you lift something off it. Print it lying flat, as it comes in; it needs no supports. Push it into the slot with the nose down until it clicks: the thin spring at the top presses the peg down, and the nose drops behind the board. To take it off, lift it firmly against the spring and pull it out. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} and {{ui:prop.skadisTip}} set the arm. Measure your board for {{ui:prop.skadisBoard}}, and make {{ui:prop.skadisClearance}} smaller if the peg wobbles, larger if it is hard to push in.
 
+### French cleat
+
+The {{ui:shape.frenchCleat}} under {{ui:library.section.wallSystem}} hangs things on a wall so that they can be lifted off again: two rails with one sloped edge each. One is screwed to the wall with its slope up and leaning to the wall, the other sits on the back of what hangs there with its slope down. The weight pulls the slopes together and the object against the wall.
+
+{{ui:frenchCleat.part}} makes both rails side by side, or one alone: {{ui:frenchCleat.part.wall}} or {{ui:frenchCleat.part.hanger}}. Both lie on their large face, so they print without supports. On the wall rail the large face with the screw heads looks into the room; on the other it looks to the wall. To join that one to a body, turn it over, put its small face on the body's back and group the two; for that, set {{ui:frenchCleat.screws}} to 0.
+
+{{ui:frenchCleat.angle}} is the angle between the slope and the large face: a smaller one hooks in deeper. All rails that are to fit together need the same angle and the same thickness. {{ui:frenchCleat.play}} makes the rail for the object a little thicker, so that the object does not rub on the wall rail. {{ui:frenchCleat.railHeight}} cannot go below what the slope needs, and only as many screws are put in as fit. How much weight the rails hold depends on material, print settings, screws and wall, so try it out before you hang something heavy.
+
 ## VESA plate
 
 The {{ui:shape.vesaPlate}} (shape library, under {{ui:library.section.systems}}) is a flat plate with the four holes of the VESA MIS-D (FDMI) mounting pattern that monitors and displays carry on their back: 75 × 75 mm or 100 × 100 mm, measured from centre to centre, for M4 screws. A new plate starts with the 75 mm pattern; {{ui:vesaPlate.pattern}} in the settings switches to 100, and the plate grows or shrinks by the difference so the margin round the holes stays. The plate lies flat as it prints.

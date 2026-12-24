@@ -1,3 +1,4 @@
+import { isKernelMemoryFault } from "@/lib/kernelFault";
 import type { StretchOptions } from "@/lib/stretchPattern";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { splitBoltForShape, type BoltSplitOptions, type BoltSplitShapeResult } from "@/lib/boltSplit";
@@ -193,6 +194,9 @@ function startWorker(): Promise<Worker | null> {
       }
       const error = new Error(response.message);
       error.name = response.name;
+      // Out of memory in the kernel: what it holds is not to be trusted any more, so the next task gets a fresh worker.
+      // By name too: a loading that was "aborted" leaves the kernels sound.
+      if (/^(?:WebAssembly\.)?RuntimeError$|^OcctError$/.test(error.name) && isKernelMemoryFault(error)) dropWorker(false);
       entry.reject(error);
     };
     const crash = () => {

@@ -156,7 +156,7 @@ import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE, normalizeSnapGrid, norm
 import type { GridSize, ProjectAsset, ProjectAttachment, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { attachmentsFingerprint } from "@/lib/projectAttachments";
 import { DESIGN_SIDES_EVENT, designPartsOf, designSidesOf, joinedSides, sameFiles, sameNotes, serverDesignParts, serverFilesChanged, serverPartsLimitText, sidesContents, sidesUnsent, type DesignSides, type HeldDesignState, type PackedDesignParts, type ServerDesignParts } from "@/lib/serverDesignParts";
-import { answerForOpenDesigns, openInAnotherTab } from "@/lib/serverDesignTabs";
+import { answerForOpenDesigns, canAskOtherTabs, openInAnotherTab } from "@/lib/serverDesignTabs";
 import { useHeightColoursQuestion } from "@/components/HeightColoursQuestion";
 
 type AppView = "dashboard" | "editor";
@@ -959,7 +959,8 @@ async function loadProjectPackage(projectId: string): Promise<Uint8Array | null>
 
 /** What a save did besides saving: the stored copy keeps a part of the history only, because the whole one was too big (#475). */
 /** `skipped`: not written, because a newer state of the same design was already waiting to be saved. */
-type ProjectShapesSaveResult = { historyTrimmed?: { kept: number; total: number }; skipped?: true };
+/** `overtaken`: refused at first, and once there was room another tab had stored a newer state: that one stands there, this one does not. */
+type ProjectShapesSaveResult = { historyTrimmed?: { kept: number; total: number }; skipped?: true; overtaken?: true };
 
 async function saveProjectShapes(
   projectId: string,
@@ -970,8 +971,12 @@ async function saveProjectShapes(
   // Too big with the whole history, out of memory packing it (#1652), or refused by the browser (#1728): the newest
   // steps that fit are kept, so the design is saved all the same.
   const superseded = options?.superseded;
-  const write = (bytes: Uint8Array) => writeProjectPackage(projectId, entry.revision, bytes);
-  return saveWithLessHistoryIfNeeded(
+  let refused = false;
+  const write = (bytes: Uint8Array) => writeProjectPackage(projectId, entry.revision, bytes).catch((error: unknown) => {
+    refused = true;
+    throw error;
+  });
+  const saved: ProjectShapesSaveResult = await saveWithLessHistoryIfNeeded(
     entry.history,
     entry.historyIndex,
     (history, historyIndex) => packProjectEntry(projectId, entry, context, history, historyIndex),
@@ -985,6 +990,23 @@ async function saveProjectShapes(
         ),
     superseded,
   );
+  return refused && !saved.skipped && await newerProjectShapesStored(projectId, entry.revision).catch(() => false) ? { ...saved, overtaken: true } : saved;
+}
+
+/** Whether the browser's storage holds a newer state of the design than this one. */
+async function newerProjectShapesStored(projectId: string, revision: number): Promise<boolean> {
+  const database = await openProjectShapesDb();
+  try {
+    return await new Promise<boolean>((resolve, reject) => {
+      const transaction = database.transaction(PROJECT_SHAPES_STORE_NAME, "readonly");
+      const failed = () => reject(transaction.error ?? new Error("Could not load project shapes"));
+      findNewerRevision(transaction.objectStore(PROJECT_SHAPES_STORE_NAME), projectId, revision, resolve, failed);
+      transaction.onerror = failed;
+      transaction.onabort = failed;
+    });
+  } finally {
+    database.close();
+  }
 }
 
 async function writeProjectPackage(projectId: string, revision: number, lylPackage: Awaited<ReturnType<typeof import("@/lib/lylProject").exportLylProject>>): Promise<void> {
@@ -1354,6 +1376,10 @@ function projectNameFromFileName(fileName: string) {
   return fileName.replace(/\.[^.]+$/, "").trim() || "Imported design";
 }
 
+/** An editor sends five seconds after the last change, and the save itself takes a while. */
+const OTHER_TAB_SAVE_WAIT_MS = 8000;
+const OTHER_TAB_ASK_AGAIN_MS = 400;
+
 export default function Home() {
   useLanguage();
   const [mounted, setMounted] = useState(false);
@@ -1691,7 +1717,7 @@ export default function Home() {
    * the mark it stayed until the tab was closed, unless it was edited (Antigravity round 40).
    */
   const markEntryStored = (entry: ProjectShapeCacheEntry, saved: ProjectShapesSaveResult | void) => {
-    if (saved && !saved.historyTrimmed && !saved.skipped) storedShapeEntriesRef.current.add(entry);
+    if (saved && !saved.historyTrimmed && !saved.skipped && !saved.overtaken) storedShapeEntriesRef.current.add(entry);
   };
   // Designs whose card counts shapes but whose content the browser no longer holds, already said so this visit (#2411).
   const contentMissingShownRef = useRef(new Set<string>());
@@ -1763,7 +1789,8 @@ export default function Home() {
    * goes first. `read` gets the name and revision the file has when it is its turn.
    */
   const readSharedInTurn = async (sharedProject: SharedProject, read: (live: SharedProject, workingId: string | null) => Promise<void>) => {
-    const { live, workingId } = await settledSharedCard(sharedProject, true);
+    let { live, workingId } = await settledSharedCard(sharedProject, true);
+    if (workingId && await settledInOtherTab(workingId)) ({ live, workingId } = await settledSharedCard(sharedProject, true));
     if (!workingId) return read(live, null);
     const reading: { step?: unknown } = {};
     const turn = queueSharedStep(workingId, async () => {
@@ -1779,6 +1806,26 @@ export default function Home() {
     reading.step = sharedSavesRef.current[workingId];
     await turn;
   };
+  /**
+   * The stored copy has something another tab says it is sending: that save is waited for, a while, and the file read after
+   * it holds the change. Whatever comes of it, what is unsent is looked at afterwards as without the wait (`unsentHere`).
+   * True where there was something to wait for.
+   */
+  const settledInOtherTab = async (projectId: string) => {
+    const look = serverDesignParts(projectId);
+    // Nobody can be asked where the browser opens no channel: no wait for an answer that cannot come.
+    if (!look.ofAnotherTab() || !canAskOtherTabs() || serverPartsOf(projectId).busy()) return false;
+    const stored = await loadProjectShapes(projectId).catch(() => null);
+    if (!stored) return false;
+    const state = heldDesignState(projectShapeCacheEntry(stored.revision, stored.shapes, stored.history, stored.historyIndex, stored.assets, stored.attachments));
+    const mine = designPartsOf(state);
+    if (look.restore(stored.revision, mine, state.bodies) && !look.unsent(mine, state.bodies)) return false;
+    let waited = false;
+    for (const until = Date.now() + OTHER_TAB_SAVE_WAIT_MS; Date.now() < until && await openInAnotherTab(projectId); waited = true) {
+      await new Promise((resolve) => window.setTimeout(resolve, OTHER_TAB_ASK_AGAIN_MS));
+    }
+    return waited;
+  };
   // Another tab asks before it sends what one of them has unsent.
   useEffect(() => answerForOpenDesigns((projectId) => serverPartsOf(projectId).busy()), [serverPartsOf]);
   /**
@@ -1790,10 +1837,13 @@ export default function Home() {
    */
   const unsentHere = async (project: DashboardProject): Promise<{ state: HeldDesignState; unsure: boolean; beside?: boolean } | null> => {
     const open = serverPartsOf(project.id).holds?.();
+    const unsent = open !== undefined && serverPartsOf(project.id).unsent(designPartsOf(open), open.bodies);
     if (open) {
-      if (serverPartsOf(project.id).unsure()) return { state: open, unsure: true };
-      const unsent = serverPartsOf(project.id).unsent(designPartsOf(open), open.bodies);
-      if (unsent && !serverPartsOf(project.id).onlyShows()) return { state: open, unsure: false };
+      const unsure = serverPartsOf(project.id).unsure();
+      if (unsure || (unsent && !serverPartsOf(project.id).onlyShows())) {
+        await keepStoredByOtherTab(project, open);
+        return { state: open, unsure };
+      }
       // Nothing of this tab. Another one can have stored something the editor does not show yet, as a drag is held here;
       // the page may have read it already.
       const inPage = projectShapesByIdRef.current[project.id];
@@ -1807,8 +1857,10 @@ export default function Home() {
     }
     // For the copy of another tab a look of its own: the editor here goes on with what it stands on.
     const parts = open ? serverDesignParts(project.id) : serverPartsOf(project.id);
+    const mayBeOnlyHere = isOnlyHere(project.id);
     await settledProjectSaves(projectShapeSaveQueuesRef.current, project.id);
-    if (!parts.recorded()) return null;
+    // Without a record only this page can know, where the storage did not take one.
+    if (!parts.recorded() && !parts.unnoted) return null;
     const cached = projectShapesByIdRef.current[project.id];
     // Not to be read: the server's state heals it, as it always did.
     const stored = await loadProjectShapes(project.id).catch(() => null);
@@ -1817,12 +1869,79 @@ export default function Home() {
       : stored && projectShapeCacheEntry(stored.revision, stored.shapes, stored.history, stored.historyIndex, stored.assets, stored.attachments);
     if (!entry) return null;
     const here = heldDesignState(entry);
+    if (mayBeOnlyHere && cached && cached !== entry) await keepOnlyHere(project, here);
     const mine = designPartsOf(here);
+    if (!parts.recorded()) return parts.unsent(mine, here.bodies) ? { state: here, unsure: entry !== cached && entry.revision !== newestRequestedRevision.get(project.id) } : null;
     const sure = parts.restore(entry.revision, mine, here.bodies);
     if (sure && !parts.unsent(mine, here.bodies)) return null;
+    // Stored once more there, and just what the editor shows here.
+    if (open && unsent && sameDesignState(open, here)) return { state: open, unsure: false };
     // Another tab that will send it: the file's bodies then, and those of here stay beside them all the same.
     return { state: here, beside: Boolean(open), unsure: !sure || Boolean(open) || (parts.ofAnotherTab() && await openInAnotherTab(project.id)) };
   };
+  /** The states of designs as they were read from the browser's storage, nothing changed in them here. */
+  const readShapeEntriesRef = useRef(new WeakSet<ProjectShapeCacheEntry>());
+  /** Server designs whose stored state the list of designs could not tell the other tabs of. */
+  const unlistedProjectsRef = useRef(new Set<string>());
+  /**
+   * The bodies, notes and files of a server design's states as the editor handed them on. Those that follow each other
+   * with the same ones share one, and `stored` says whether the browser's storage has had them.
+   */
+  const handedOnRef = useRef(new WeakMap<ProjectShapeCacheEntry, { bodies: string; parts: ReturnType<typeof designPartsOf>; stored: boolean }>());
+  /** A save is under way that brings the storage something new; not one for a setting or a shorter history. */
+  const storesSomethingNew = (projectId: string) => {
+    if (!(projectId in projectShapeSaveQueuesRef.current)) return false;
+    const cached = projectShapesByIdRef.current[projectId];
+    if (!cached || !editorHistoryLoaded || !(handedOnRef.current.get(cached)?.stored ?? storedShapeEntriesRef.current.has(cached))) return true;
+    const open = serverPartsOf(projectId).holds?.();
+    return open !== undefined && !sameDesignState(open, heldDesignState(cached));
+  };
+  /** The browser's storage did not take the state of here, has not taken it yet, or could not note what another tab has to know of it. */
+  const isOnlyHere = (projectId: string) => unsavedProjectsRef.current.has(projectId) || storesSomethingNew(projectId)
+    || unlistedProjectsRef.current.has(projectId) || serverPartsOf(projectId).unnoted;
+  const sameDesignState = (first: HeldDesignState, second: HeldDesignState) => first.bodies === second.bodies
+    && sameNotes(designPartsOf(first).notes, designPartsOf(second).notes) && sameFiles(first.attachments, second.attachments);
+  /** What was last kept by `keepOnlyHere` of a design, and when that is done. */
+  const keptOnlyHereRef = useRef(new Map<string, { state: HeldDesignState; done: Promise<void> }>());
+  /**
+   * The copy another tab stored (`theirs`) is about to take the place of what this page has of a server design. That one
+   * was made from it as a rule, and nothing is lost. Not where the storage was full (`isOnlyHere`): the other tab could not
+   * know of the change made here, and nothing else has it. It becomes a design of its own first; where that cannot be
+   * stored either, one that is in this page only, and the browser asks before the page is closed.
+   */
+  const keepOnlyHere = (project: DashboardProject, theirs: HeldDesignState): Promise<void> => {
+    const parts = serverPartsOf(project.id);
+    const cached = projectShapesByIdRef.current[project.id];
+    const here = parts.holds?.() ?? (cached && heldDesignState(cached));
+    if (!project.sharedProject || !cached || !here || parts.waiting() || sameDesignState(here, theirs)) return Promise.resolve();
+    if (parts.wasInFile(designPartsOf(here), here.bodies) || (readShapeEntriesRef.current.has(cached) && sameDesignState(here, heldDesignState(cached)))) return Promise.resolve();
+    const before = keptOnlyHereRef.current.get(project.id);
+    // The list changes with the version kept, and what asked for it runs once more.
+    if (before && sameDesignState(before.state, here)) return before.done;
+    const done = keepBeside(project, here);
+    keptOnlyHereRef.current.set(project.id, { state: here, done });
+    return done;
+  };
+  /** The other way round: what is here goes over the stored copy, and that is a newer one of a tab this one has not heard of. */
+  const keepStoredByOtherTab = async (project: DashboardProject, here: HeldDesignState) => {
+    const known = Math.max(projectShapesByIdRef.current[project.id]?.revision ?? 0, newestRequestedRevision.get(project.id) ?? 0);
+    if (((await loadProjectShapeRecord(project.id).catch(() => null))?.revision ?? 0) <= known) return;
+    const stored = await loadProjectShapes(project.id).catch(() => null);
+    if (!stored) return;
+    const theirs = heldDesignState(projectShapeCacheEntry(stored.revision, stored.shapes, stored.history, stored.historyIndex, stored.assets, stored.attachments));
+    const mine = designPartsOf(theirs);
+    const look = serverDesignParts(project.id);
+    if (sameDesignState(theirs, here) || (look.restore(stored.revision, mine, theirs.bodies) && !look.unsent(mine, theirs.bodies))) return;
+    await keepBeside(project, theirs);
+  };
+  const keepBeside = (project: DashboardProject, state: HeldDesignState) => keepOwnVersion(project, state, { whatever: true }).then(
+    (copy) => ownVersionText(project, copy),
+    () => t("notice.projectShapesSaveFailed"),
+  ).then((text) => {
+    // Nothing else is to be written into it.
+    ownVersionsRef.current.delete(project.id);
+    setOpenedMessage({ projectId: project.id, text, wrong: true });
+  });
   /**
    * The state of a server file as this browser takes it over: with what its working copy never got to the server put
    * into it (lib/serverDesignMerge.ts). Bodies changed on both sides: the file's are taken and the version of here becomes
@@ -1988,6 +2107,9 @@ export default function Home() {
     await removeWorkingCopies([copy.id]).catch(() => undefined);
     storeProjectListNow();
   };
+  const listNotStored = () => {
+    for (const { id, sharedProject } of projectsRef.current) if (sharedProject && projectShapesByIdRef.current[id]) unlistedProjectsRef.current.add(id);
+  };
   /** Writes the list of designs now instead of after the next render, for what is written after it. False where it cannot be. */
   const storeProjectListNow = () => {
     const pendingLegacy = legacyShapesPendingRef.current;
@@ -1995,8 +2117,12 @@ export default function Home() {
       pendingLegacy[project.id] ? { ...project, designShapes: pendingLegacy[project.id].shapes } : project
     )));
     if (projectsJsonRef.current === serialized) return true;
-    if (!writeProjectList(window.localStorage, PROJECTS_STORAGE_KEY, serialized)) return false;
+    if (!writeProjectList(window.localStorage, PROJECTS_STORAGE_KEY, serialized)) {
+      listNotStored();
+      return false;
+    }
     projectsJsonRef.current = serialized;
+    unlistedProjectsRef.current.clear();
     return true;
   };
   const ownVersionText = (source: DashboardProject, copy: DashboardProject) => t("notice.ownVersionKept", { name: source.name, copy: copy.name });
@@ -2456,10 +2582,12 @@ export default function Home() {
     // A list that does not fit leaves the one before it in place (#656). The browser's own text
     // ("QuotaExceededError ... exceeded the quota") helps nobody.
     if (!writeProjectList(window.localStorage, PROJECTS_STORAGE_KEY, serialized)) {
+      listNotStored();
       setDashboardNotice(t("notice.projectListSaveFailed"));
       return;
     }
     projectsJsonRef.current = serialized;
+    unlistedProjectsRef.current.clear();
     if (projectListsDiffer(storageProjects, projects)) {
       setProjects(storageProjects);
     }
@@ -2575,9 +2703,16 @@ export default function Home() {
     markDesignOpening(window.localStorage, activeProjectId);
     const serverParts = serverPartsOf(activeProjectId);
     const known = activeProject.sharedProject !== undefined && serverParts.recorded();
+    const mayBeOnlyHere = cached !== undefined && activeProject.sharedProject !== undefined && isOnlyHere(activeProjectId);
     void Promise.all([loadProjectShapes(activeProjectId), loadEditorHistory()])
       .then(async ([record]) => {
         const read = record ? projectShapeCacheEntry(Math.max(record.revision, 1), record.shapes ?? [], record.history, record.historyIndex, record.assets, record.attachments) : null;
+        const replaced = () => reconcileLoadedProjectShapeCacheEntry(projectShapesByIdRef.current[activeProjectId], read!, read!.revision) === read;
+        if (!canceled && mayBeOnlyHere && read && !serverParts.waiting() && replaced()) {
+          await keepOnlyHere(activeProject, heldDesignState(read));
+          // Kept, sent before, or the same: nothing of here is unsaved any more.
+          if (!canceled && replaced()) clearUnsavedProject(activeProjectId, read.revision);
+        }
         if (canceled || !known || !read || serverParts.waiting()) return { record, read };
         // Read back after a reload, or stored by another tab: what of it never reached the server file is still known
         // (lib/serverDesignParts.ts). An editor that has newer changes keeps them, and what is known of those.
@@ -2638,6 +2773,8 @@ export default function Home() {
         const loadedEntry = read ?? projectShapeCacheEntry(1, []);
         const entry = loadedEntry.revision === revision ? loadedEntry : { ...loadedEntry, revision };
         storedShapeEntriesRef.current.add(entry);
+        readShapeEntriesRef.current.add(entry);
+        keptOnlyHereRef.current.delete(activeProjectId);
         setProjectShapesById((current) => {
           // IndexedDB reads are asynchronous. A local edit/import can update the live
           // cache while this older read is still in flight; never let that stale read
@@ -2923,7 +3060,7 @@ export default function Home() {
       const idle = idleStoredProjectIds(Object.keys(current), {
         active: activeProjectIdRef.current,
         saving: (id) => id in projectShapeSaveQueuesRef.current,
-        unsaved: (id) => unsavedProjectsRef.current.has(id),
+        unsaved: (id) => unsavedProjectsRef.current.has(id) || unlistedProjectsRef.current.has(id),
         stored: (id) => storedShapeEntriesRef.current.has(current[id]),
       });
       if (idle.length === 0) return current;
@@ -2966,7 +3103,19 @@ export default function Home() {
     nextProjectRevisionRef.current = revision;
     newestRequestedRevision.set(snapshot.projectId, revision);
     const entry = projectShapeCacheEntryFromEditor(revision, snapshot.shapes, snapshot.history, snapshot.historyIndex, snapshot.assets, snapshot.attachments);
-    if (editorHistoryLoaded) serverPartsOf(snapshot.projectId).handedOn(revision, bodiesFingerprint(snapshot.shapes), designPartsOf(entry));
+    const isServerDesign = () => projectsRef.current.some((project) => project.id === snapshot.projectId && project.sharedProject);
+    if (editorHistoryLoaded) {
+      const bodies = bodiesFingerprint(snapshot.shapes);
+      const parts = designPartsOf(entry);
+      serverPartsOf(snapshot.projectId).handedOn(revision, bodies, parts);
+      if (isServerDesign()) {
+        const last = projectShapesByIdRef.current[snapshot.projectId];
+        const before = last && (handedOnRef.current.get(last)
+          ?? { bodies: bodiesFingerprint(last.shapes), parts: designPartsOf(last), stored: storedShapeEntriesRef.current.has(last) });
+        const same = before && before.bodies === bodies && sameNotes(before.parts.notes, parts.notes) && sameFiles(before.parts.attachments, parts.attachments);
+        handedOnRef.current.set(entry, same ? before : { bodies, parts, stored: false });
+      }
+    }
     setProjectShapesById((current) => {
       const existing = current[snapshot.projectId];
       if (existing && existing.revision > revision) {
@@ -2991,11 +3140,23 @@ export default function Home() {
     const queuedSave = previousSave.catch(() => undefined).then(() => saveProjectShapesWhenIdle(snapshot.projectId, entry, saveContext));
     projectShapeSaveQueuesRef.current[snapshot.projectId] = queuedSave;
 
+    /** The page has a newer state by now, another tab's too: this one is no longer what is here (`keepOnlyHere`). */
+    const tookNewer = () => (projectShapesByIdRef.current[snapshot.projectId]?.revision ?? 0) > revision;
     void queuedSave
       .then((result) => {
         // Skipped for a newer state: nothing was written, so nothing is known to be saved yet. The newer save says it.
         if (result?.skipped) return;
+        if (result?.overtaken && isServerDesign()) {
+          // Not stored after all. Where the newer one was not taken over yet, this page alone has it.
+          if (!tookNewer()) unsavedProjectsRef.current.set(snapshot.projectId, revision);
+          return;
+        }
         serverPartsOf(snapshot.projectId).stored(revision);
+        // A save that finds a newer state of another tab writes nothing and does not say so: looked at once more.
+        const handedOn = handedOnRef.current.get(entry);
+        if (handedOn && !handedOn.stored) {
+          void newerProjectShapesStored(snapshot.projectId, revision).then((newer) => { if (!newer) handedOn.stored = true; }).catch(() => undefined);
+        }
         setProjectSaveFailure(null);
         // Stored with the whole history only: a copy stored with fewer steps is not what memory holds.
         if (!result?.historyTrimmed) storedShapeEntriesRef.current.add(entry);
@@ -3017,7 +3178,7 @@ export default function Home() {
       })
       .catch((error) => {
         // A design deleted meanwhile has nothing left to save.
-        if (projectShapeSaveQueuesRef.current[snapshot.projectId] === queuedSave && !deletedProjectIdsRef.current.has(snapshot.projectId)) {
+        if (projectShapeSaveQueuesRef.current[snapshot.projectId] === queuedSave && !deletedProjectIdsRef.current.has(snapshot.projectId) && !(isServerDesign() && tookNewer())) {
           // The dashboard is not on screen while someone works; the editor has to say it too.
           // With the reason when it is one a person can act on: too big for the project file, or no room left (#475).
           // An error of such a kind may come without any text (#1639); the reason is then the kind's own sentence.

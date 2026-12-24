@@ -346,6 +346,14 @@ Mai simplu este cu {{ui:prop.tClipSeatHole}} în proprietățile scaunului: sete
 
 {{ui:shape.skadisSnapPeg}} este un cârlig de sine stătător pentru agățat lucruri, care se fixează cu un clic într-o fantă, așa că rămâne în panou când iei ceva de pe el. Imprimă-l culcat, așa cum este inserat; nu are nevoie de suporturi. Împinge-l în fantă cu ciocul în jos până face clic: arcul subțire de sus apasă cârligul în jos, iar ciocul coboară în spatele panoului. Ca să-l scoți, ridică-l ferm împotriva arcului și trage-l afară. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} și {{ui:prop.skadisTip}} stabilesc brațul. Măsoară-ți panoul pentru {{ui:prop.skadisBoard}} și micșorează {{ui:prop.skadisClearance}} dacă se clatină sau mărește dacă intră greu.
 
+### French cleat
+
+{{ui:shape.frenchCleat}}, sub {{ui:library.section.wallSystem}}, agață lucruri pe perete astfel încât să le poți lua din nou jos: două șipci cu câte o muchie înclinată. Una se înșurubează în perete cu muchia înclinată în sus și aplecată spre perete, cealaltă stă pe spatele obiectului agățat, cu muchia înclinată în jos. Greutatea strânge muchiile înclinate una în alta și obiectul la perete.
+
+{{ui:frenchCleat.part}} face ambele șipci una lângă alta sau doar una: {{ui:frenchCleat.part.wall}} sau {{ui:frenchCleat.part.hanger}}. Ambele stau pe fața mare, așa că se printează fără suporturi. La șipca de perete, fața mare cu capetele șuruburilor este spre cameră; la cealaltă, este spre perete. Ca s-o unești pe aceasta din urmă cu un corp, întoarce-o, pune fața mică pe spatele corpului și grupează-le; pentru asta, setează {{ui:frenchCleat.screws}} la 0.
+
+{{ui:frenchCleat.angle}} este unghiul dintre muchia înclinată și fața mare: cu cât e mai mic, cu atât se agață mai adânc. Toate șipcile care trebuie să se potrivească între ele au nevoie de același unghi și de aceeași grosime. {{ui:frenchCleat.play}} face șipca pentru obiect puțin mai groasă, ca obiectul să nu se frece de șipca de perete. {{ui:frenchCleat.railHeight}} nu coboară sub cât îi trebuie muchiei înclinate și se pun doar atâtea șuruburi câte încap. Câtă greutate țin șipcile depinde de material, de setările de printare, de șuruburi și de perete, așa că fă o probă înainte să agăți ceva greu.
+
 ## Placă VESA
 
 {{ui:shape.vesaPlate}} (biblioteca de forme, sub {{ui:library.section.systems}}) este o placă plată cu cele patru găuri ale modelului de montare VESA MIS-D (FDMI) de pe spatele monitoarelor și ecranelor: 75 × 75 mm sau 100 × 100 mm, măsurate din centru în centru, pentru șuruburi M4. O placă nouă începe cu modelul de 75 mm; {{ui:vesaPlate.pattern}} din setări comută la 100, iar placa crește sau se micșorează cu diferența, astfel încât marginea din jurul găurilor rămâne aceeași. Placa stă întinsă, așa cum se printează.

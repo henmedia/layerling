@@ -346,6 +346,14 @@ Enklare är det med {{ui:prop.tClipSeatHole}} i sätets egenskaper: ställ in {{
 
 {{ui:shape.skadisSnapPeg}} är en enskild pinne att hänga saker på som klickar fast i en slits. Därför sitter den kvar i tavlan när du tar något från den. Skriv ut den liggande, som den infogas; den behöver inget stöd. Tryck in den i slitsen med näsan nedåt tills den klickar: den tunna fjädern upptill pressar pinnen nedåt, och näsan faller ner bakom tavlan. Ta loss den genom att lyfta den bestämt mot fjädern och dra ut den. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} och {{ui:prop.skadisTip}} bestämmer armen. Mät din tavla för {{ui:prop.skadisBoard}}, och gör {{ui:prop.skadisClearance}} mindre om pinnen vickar, större om den är svår att trycka in.
 
+### French cleat
+
+{{ui:shape.frenchCleat}} under {{ui:library.section.wallSystem}} hänger saker på väggen så att de går att lyfta av igen: två lister med varsin sned kant. Den ena skruvas fast på väggen med den sneda kanten uppåt och lutande in mot väggen, den andra sitter med den sneda kanten nedåt på baksidan av det som hänger där. Tyngden drar ihop de sneda kanterna och drar föremålet mot väggen.
+
+{{ui:frenchCleat.part}} skapar båda listerna sida vid sida, eller bara en: {{ui:frenchCleat.part.wall}} eller {{ui:frenchCleat.part.hanger}}. Båda ligger på sin stora yta och skrivs därför ut utan stöd. På vägglisten är den stora ytan med skruvskallarna vänd ut i rummet, på den andra är den vänd mot väggen. Om du vill foga ihop den andra med en kropp vänder du på den, sätter den lilla ytan på kroppens baksida och grupperar de två; ställ då {{ui:frenchCleat.screws}} på 0.
+
+{{ui:frenchCleat.angle}} är vinkeln mellan den sneda kanten och den stora ytan: en mindre hakar i djupare. Alla lister som ska passa ihop behöver samma vinkel och samma tjocklek. {{ui:frenchCleat.play}} gör listen för föremålet lite tjockare, så att föremålet inte skaver mot vägglisten. {{ui:frenchCleat.railHeight}} kan inte bli lägre än vad den sneda kanten kräver, och det sätts bara in så många skruvar som får plats. Hur mycket listerna bär beror på material, utskriftsinställningar, skruvar och vägg, så prova innan du hänger upp något tungt.
+
 ## VESA-platta
 
 {{ui:shape.vesaPlate}} (formbiblioteket, under {{ui:library.section.systems}}) är en platt platta med de fyra hålen i VESA MIS-D-fästet (FDMI) som bildskärmar har på baksidan: 75 × 75 mm eller 100 × 100 mm från mitt till mitt, för M4-skruvar. En ny platta börjar med mönstret 75 mm; {{ui:vesaPlate.pattern}} i inställningarna växlar till 100 och plattan blir större eller mindre med skillnaden, så att kanten runt hålen bevaras. Plattan ligger platt, som den skrivs ut.

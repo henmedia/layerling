@@ -346,6 +346,14 @@ Snazší je {{ui:prop.tClipSeatHole}} ve vlastnostech sedla: nastavte {{ui:prop.
 
 {{ui:shape.skadisSnapPeg}} je samostatný kolík na zavěšení věcí, který zacvakne do štěrbiny. Zůstane tak v desce, i když z něj něco sundáte. Tiskněte ho naležato, tak jak se vloží; podpěry nepotřebuje. Zatlačte ho nosem dolů do štěrbiny, až cvakne: tenká pružina nahoře tlačí kolík dolů a nos zapadne za desku. Sundáte ho tak, že ho pevně nadzvednete proti pružině a vytáhnete. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} a {{ui:prop.skadisTip}} určují rameno. Pro {{ui:prop.skadisBoard}} změřte svou desku a {{ui:prop.skadisClearance}} zmenšete, pokud se kolík viklá, nebo zvětšete, pokud jde ztěžka dovnitř.
 
+### French cleat
+
+{{ui:shape.frenchCleat}} v sekci {{ui:library.section.wallSystem}} zavěsí věci na zeď tak, že je můžete zase sundat: dvě lišty, každá s jednou šikmou hranou. Jedna se přišroubuje na zeď šikminou nahoru a skloněnou ke zdi, druhá sedí šikminou dolů na zadní straně toho, co tam visí. Hmotnost stahuje šikminy k sobě a přitahuje předmět ke zdi.
+
+{{ui:frenchCleat.part}} vytvoří obě lišty vedle sebe, nebo jen jednu: {{ui:frenchCleat.part.wall}} nebo {{ui:frenchCleat.part.hanger}}. Obě leží na své velké ploše, takže se tisknou bez podpěr. U lišty na zeď míří velká plocha s hlavami šroubů do místnosti, u druhé ke zdi. Chcete-li tu druhou spojit s tělesem, otočte ji, přiložte malou plochou na jeho zadní stranu a obě seskupte; {{ui:frenchCleat.screws}} k tomu nastavte na 0.
+
+{{ui:frenchCleat.angle}} je úhel mezi šikminou a velkou plochou: menší zapadne hlouběji. Všechny lišty, které k sobě mají pasovat, potřebují stejný úhel a stejnou tloušťku. {{ui:frenchCleat.play}} udělá lištu na předmět o něco tlustší, aby předmět nedřel o lištu na zdi. {{ui:frenchCleat.railHeight}} nemůže klesnout pod to, co potřebuje šikmina, a šroubů se vloží jen tolik, kolik se vejde. Kolik lišty unesou, závisí na materiálu, nastavení tisku, šroubech a zdi, proto to vyzkoušejte, než zavěsíte něco těžkého.
+
 ## Deska VESA
 
 {{ui:shape.vesaPlate}} (knihovna tvarů, sekce {{ui:library.section.systems}}) je plochá deska se čtyřmi otvory upevňovacího vzoru VESA MIS-D (FDMI), který mají monitory a displeje na zadní straně: 75 × 75 mm nebo 100 × 100 mm od středu ke středu, pro šrouby M4. Nová deska začíná se vzorem 75 mm; {{ui:vesaPlate.pattern}} v nastavení přepne na 100 a deska se zvětší či zmenší o rozdíl, takže okraj kolem otvorů zůstane. Deska leží naplocho, tak jak se tiskne.

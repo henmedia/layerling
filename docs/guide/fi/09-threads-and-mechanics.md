@@ -346,6 +346,14 @@ Helpommin onnistuu istukan ominaisuuksien kohdalla {{ui:prop.tClipSeatHole}}: as
 
 {{ui:shape.skadisSnapPeg}} on yksittäinen ripustustappi, joka napsahtaa rakoon. Siksi se pysyy levyssä, kun otat siitä jotain pois. Tulosta se makaavana, niin kuin se lisätään; se ei tarvitse tukia. Työnnä se rakoon nokka alaspäin, kunnes se napsahtaa: ylhäällä oleva ohut jousi painaa tappia alas, ja nokka putoaa levyn taakse. Irrota se nostamalla napakasti jousta vasten ja vetämällä ulos. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} ja {{ui:prop.skadisTip}} määräävät varren. Mittaa levysi kohtaan {{ui:prop.skadisBoard}} ja pienennä arvoa {{ui:prop.skadisClearance}}, jos tappi heiluu, tai suurenna, jos se menee vaikeasti sisään.
 
+### French cleat
+
+{{ui:shape.frenchCleat}} kohdassa {{ui:library.section.wallSystem}} ripustaa esineet seinälle niin, että ne voi nostaa taas pois: kaksi listaa, joissa kummassakin on yksi vino reuna. Toinen ruuvataan seinään vino reuna ylöspäin ja seinään päin kallistuen, toinen on ripustettavan esineen takana vino reuna alaspäin. Paino vetää vinot reunat yhteen ja esineen seinää vasten.
+
+{{ui:frenchCleat.part}} luo molemmat listat vierekkäin tai vain toisen: {{ui:frenchCleat.part.wall}} tai {{ui:frenchCleat.part.hanger}}. Molemmat lepäävät suurella pinnallaan, joten ne tulostuvat ilman tukia. Seinälistassa suuri pinta, jossa ruuvinkannat ovat, osoittaa huoneeseen, toisessa se osoittaa seinään. Jos haluat liittää jälkimmäisen kappaleeseen, käännä se ympäri, aseta pieni pinta kappaleen takapintaa vasten ja ryhmitä ne; aseta silloin {{ui:frenchCleat.screws}} arvoon 0.
+
+{{ui:frenchCleat.angle}} on vinon reunan ja suuren pinnan välinen kulma: pienempi tarttuu syvemmälle. Kaikissa listoissa, joiden on sovittava yhteen, on oltava sama kulma ja sama paksuus. {{ui:frenchCleat.play}} tekee esineeseen tulevasta listasta hieman paksumman, jotta esine ei hankaa seinälistaa. {{ui:frenchCleat.railHeight}} ei voi olla pienempi kuin vino reuna vaatii, ja ruuveja lisätään vain niin monta kuin mahtuu. Se, kuinka paljon painoa listat kantavat, riippuu materiaalista, tulostusasetuksista, ruuveista ja seinästä, joten kokeile ennen kuin ripustat mitään painavaa.
+
 ## VESA-levy
 
 {{ui:shape.vesaPlate}} (muotokirjasto, kohdassa {{ui:library.section.systems}}) on litteä levy, jossa on näyttöjen takapuolella käytettävän VESA MIS-D (FDMI) -kiinnityksen neljä reikää: 75 × 75 mm tai 100 × 100 mm keskipisteestä keskipisteeseen M4-ruuveille. Uusi levy alkaa 75 mm:n kuviolla; asetusten {{ui:vesaPlate.pattern}} vaihtaa sen 100:aan, ja levy kasvaa tai kutistuu erotuksen verran, jotta reuna reikien ympärillä säilyy. Levy makaa litteänä niin kuin se tulostetaan.
