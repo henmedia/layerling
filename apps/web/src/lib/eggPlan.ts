@@ -67,13 +67,17 @@ export const EGG_SPACING = 6;
 export const MIN_EGG_SIZE = 1;
 export const MAX_EGG_SIZE = 1000;
 
-/** The plastic left outside the socket where it is thinnest. */
+/** The plastic left outside the socket where it is thinnest, on a thin shell. */
 const SKIN = 1.2;
-/** The neck's own wall under its thread, and the plain neck's. */
+/** The neck's own wall under its thread, and the plain neck's, on a thin shell. */
 const SCREW_NECK_WALL = 1.2;
 const PLAIN_NECK_WALL = 1.6;
-/** The flat ring the halves meet on, seen as the seam. */
+/** The flat ring the halves meet on, seen as the seam; on wide, flat eggs it gets wider. */
 const LAND = 0.5;
+/** The most of the neck its shoulder may take. */
+const SHOULDER_SHARE = 0.4;
+/** How far below a plain neck's tip its lead-in chamfer starts. */
+const PLAIN_TIP = 0.5;
 /** How much deeper the socket is than the neck is long. */
 const SOCKET_ROOM = 0.4;
 /** The thread's depth, as a screw lid's (lidThread). */
@@ -218,6 +222,8 @@ export type EggJoint = {
   /** The socket's depth from the seam. */
   socket: number;
   gap: number;
+  /** The widest gap this joint takes. */
+  gapLimit: number;
   /** The radius of the opening at the seam, inside the flat ring. */
   mouth: number;
   /** The socket's radius: at the bottom of the thread's grooves, or of its plain wall. */
@@ -291,24 +297,38 @@ export function eggPlan(fields: EggFields): EggPlan {
   const neck = neckLength(eggHeight, fields);
   const socket = neck + SOCKET_ROOM;
   const narrowest = ellipseRadius(radius, upperAxis, socket);
+  // How far the egg runs in there for each mm up: a skin seen across a slanted shell is thinner than along the radius.
+  const slant = Math.hypot(1, (radius / upperAxis) * (socket / upperAxis) / Math.sqrt(1 - (socket / upperAxis) ** 2));
+  const longest = neck * SHOULDER_SHARE;
+  const bite = Math.min(CLICK_BITE, narrowest * CLICK_BITE_SHARE);
   // The neck's straight piece above the shoulder holds a turn and a half of the thread at least.
-  const pitchLimit = clamp((neck - (Math.max(radius - LAND, narrowest - SKIN) - narrowest + SKIN) / EGG_CONE_SLOPE) / 1.5, 1, MAX_EGG_PITCH);
-  const pitch = Math.min(normalizeEggPitch(fields.eggPitch), pitchLimit);
-  const depth = parts === "screw" ? Math.min(MAX_THREAD_DEPTH, THREAD_DEPTH_SHARE * pitch) : 0;
-  // Threads must overlap by at least as much as they keep apart.
-  const gap = parts === "screw" ? Math.min(normalizeEggGap(fields.eggGap), depth / 2) : normalizeEggGap(fields.eggGap);
-  const beadSize = parts === "click" ? gap + Math.min(CLICK_BITE, narrowest * CLICK_BITE_SHARE) : 0;
-  const outer = narrowest - SKIN - beadSize;
-  const bore = outer - gap - depth - (parts === "screw" ? SCREW_NECK_WALL : PLAIN_NECK_WALL);
-  const mouth = Math.max(radius - LAND, outer + 0.2);
+  const pitchAt = (shoulder: number) => clamp((neck - shoulder) / 1.5, 1, MAX_EGG_PITCH);
+  const askedPitch = normalizeEggPitch(fields.eggPitch);
+  const askedGap = normalizeEggGap(fields.eggGap);
+  const depthOf = (pitch: number) => (parts === "screw" ? Math.min(MAX_THREAD_DEPTH, THREAD_DEPTH_SHARE * pitch) : 0);
+  // A bead needs its height and the gap twice over on the straight piece, so a very short neck takes only a small gap.
+  const beadGap = Math.max(MIN_EGG_GAP, ((neck - longest - PLAIN_TIP) / 2 - bite - 0.15) / 2);
+  const beadSize = parts === "click" ? Math.min(askedGap, beadGap) + bite : 0;
+  // Skin and neck are as thick as the shell where that leaves half of the width there open, and never thinner than they need.
+  const neckWall = parts === "screw" ? SCREW_NECK_WALL : PLAIN_NECK_WALL;
+  const room = Math.max(0, narrowest / 2 - SKIN * slant - neckWall - beadSize - askedGap - depthOf(askedPitch)) / (1 + slant);
+  const skin = (SKIN + Math.min(room, Math.max(0, plan.wall - SKIN))) * slant;
+  const outer = narrowest - skin - beadSize;
+  // On a wide, flat egg the shoulder would eat up the neck: there the ring the halves meet on gets wider instead.
+  const mouth = Math.min(Math.max(radius - LAND, outer + 0.2), outer + longest * EGG_CONE_SLOPE);
   const shoulder = (mouth - outer) / EGG_CONE_SLOPE;
-  // On a very short neck the bead gets lower, so it still fits between the shoulder and the tip.
-  const tip = parts === "screw" ? (depth + EGG_TIP_INSET) / EGG_CONE_SLOPE : 0.5;
+  const pitchLimit = pitchAt(shoulder);
+  const pitch = Math.min(askedPitch, pitchLimit);
+  const depth = depthOf(pitch);
+  // Threads must overlap by at least as much as they keep apart.
+  const gapLimit = Math.min(MAX_EGG_GAP, parts === "screw" ? depth / 2 : parts === "click" ? beadGap : MAX_EGG_GAP);
+  const gap = Math.min(askedGap, gapLimit);
+  const bore = outer - gap - depth - neckWall - Math.min(room, Math.max(0, plan.wall - neckWall));
+  const tip = parts === "screw" ? (depth + EGG_TIP_INSET) / EGG_CONE_SLOPE : PLAIN_TIP;
   const straight = neck - tip - shoulder;
-  const beadHalf = Math.min(beadSize + 0.3, straight / 2 - gap - 0.05);
   plan.joint = {
-    kind: parts, neck, socket, gap, mouth, outer, depth, pitch, pitchLimit, bore, tip,
-    bead: beadSize > 0 && beadHalf > 0.2 ? { size: Math.min(beadSize, beadHalf - 0.1), at: shoulder + straight / 2, half: beadHalf } : null,
+    kind: parts, neck, socket, gap, gapLimit, mouth, outer, depth, pitch, pitchLimit, bore, tip,
+    bead: parts === "click" ? { size: beadSize, at: shoulder + straight / 2, half: Math.min(beadSize + 0.3, straight / 2 - gap - 0.05) } : null,
   };
   return plan;
 }

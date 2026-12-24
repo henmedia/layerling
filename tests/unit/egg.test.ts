@@ -4,7 +4,7 @@ import { settingKinds } from "../../scripts/layerling-mcp-shape-settings.mjs";
 import { shapeMeshFootprint } from "@/components/SketchWorkspace";
 import { cadModifierEnclosureForShape, cadModifierProfileForShape } from "@/lib/cadProfileExtrusion";
 import { createEggGeometry } from "@/lib/eggGeometry";
-import { EGG_PARTS, EGG_SPACING, eggFootprint, eggPlan, type EggParts } from "@/lib/eggPlan";
+import { EGG_PARTS, EGG_SPACING, eggFootprint, eggPlainWall, eggPlan, type EggParts } from "@/lib/eggPlan";
 import { setLanguage } from "@/lib/i18n";
 import { mcpPulleySizePatch } from "@/lib/mcpShapeSettings";
 import { MESSAGES_DE } from "@/lib/messages.de";
@@ -183,6 +183,48 @@ describe("the egg as an exact body", () => {
     expect(keepsRoundFootprint(halves("slip"))).toBe(false);
     expect(shapeMeshFootprint(egg())).toBeNull();
     expect(shapeMeshFootprint(halves("slip"))).not.toBeNull();
+  });
+
+  it("finds room for its joint on every egg: no wall folds back, the bead is there, and no wall is thinner than its least", () => {
+    for (const eggParts of ["screw", "slip", "click"] as const) for (const eggWidth of [20, 45, 80, 160, 1000]) for (const eggHeight of [30, 40, 60, 200, 1000])
+      for (const eggWidest of [0.3, 0.42, 0.6]) for (const eggNeck of [4, 8, 40]) for (const eggWall of [0.8, 2, 10]) for (const eggGap of [0.05, 0.2, 0.6]) for (const eggPitch of eggParts === "screw" ? [1.5, 3, 8] : [3]) {
+        const fields = { eggParts, eggWidth, eggHeight, eggWidest, eggNeck, eggWall, eggGap, eggPitch, eggHole: 4 };
+        const said = JSON.stringify(fields);
+        const plan = eggPlan(fields);
+        const joint = plan.joint!;
+        const shoulder = (joint.mouth - joint.outer) / 0.7;
+        expect(joint.neck - joint.tip - shoulder, said).toBeGreaterThan(1.1);
+        expect(joint.mouth, said).toBeLessThanOrEqual(plan.radius - 0.5 + 1e-9);
+        expect(joint.bore, said).toBeGreaterThan(1);
+        expect(joint.outer - joint.gap - joint.depth - joint.bore, said).toBeGreaterThan(1.2 - 1e-9);
+        // The skin outside the socket's far corner, measured across the shell.
+        const [bead, z] = [joint.bead?.size ?? 0, joint.socket];
+        const corner = joint.outer + bead;
+        let across = Infinity;
+        for (let a = 0; a <= 2000; a += 1) {
+          const angle = (a / 2000) * Math.PI / 2;
+          across = Math.min(across, Math.hypot(plan.radius * Math.cos(angle) - corner, plan.upperAxis * Math.sin(angle) - z));
+        }
+        expect(across, said).toBeGreaterThan(1);
+        for (const [length, inset] of [[joint.neck, joint.gap], [joint.socket, 0]]) {
+          const wall = eggPlainWall(joint, length, inset);
+          wall.slice(1).forEach((point, i) => expect(point.z, said).toBeGreaterThan(wall[i].z));
+        }
+        if (eggParts === "click") expect(joint.bead!.size - joint.gap, said).toBeGreaterThan(0.1);
+      }
+  });
+
+  it("makes neck and socket as thick as the shell asked for, where there is room", () => {
+    for (const eggParts of ["screw", "slip", "click"] as const) {
+      const joint = eggPlan({ eggParts, eggWidth: 100, eggHeight: 130, eggWall: 4 }).joint!;
+      expect(joint.outer - joint.gap - joint.depth - joint.bore).toBeCloseTo(4, 6);
+    }
+  });
+
+  it("takes an egg turned into a body of its own as it is, and a kind of halves nobody knows as whole", () => {
+    const body = canonicalizeShape({ ...egg(), cadBrep: "x", width: 60, depth: 45 } as WorkplaneShape);
+    expect([body.width, body.depth]).toEqual([60, 45]);
+    expect(keepsRoundFootprint({ ...egg(), eggParts: "bogus" as EggParts })).toBe(true);
   });
 
   it("tells every failure of its body in the user's language", () => {

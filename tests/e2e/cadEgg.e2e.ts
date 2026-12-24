@@ -86,6 +86,11 @@ describe("the egg as an exact body", () => {
       [`${eggParts}: large`, halves(150, 200, { eggParts, eggNeck: 25, eggPitch: 6, eggWall: 4 })],
       [`${eggParts}: large with a fine joint`, halves(150, 200, { eggParts, eggNeck: 4, eggPitch: 1.5, eggWall: 0.8 })],
       [`${eggParts}: flat and wide`, halves(80, 40, { eggParts })],
+      [`${eggParts}: very flat, short neck`, halves(80, 30, { eggParts, eggWidest: 0.6, eggNeck: 4 })],
+      [`${eggParts}: very flat, long neck`, halves(80, 30, { eggParts, eggNeck: 40 })],
+      [`${eggParts}: four times as wide as high`, halves(160, 40, { eggParts, eggWidest: 0.5 })],
+      [`${eggParts}: small, wide gap, short neck`, halves(20, 30, { eggParts, eggWidest: 0.6, eggGap: 0.6, eggNeck: 4 })],
+      [`${eggParts}: thick wall`, halves(90, 120, { eggParts, eggWall: 6 })],
       [`${eggParts}: tall and slim`, halves(30, 120, { eggParts, eggNeck: 40 })],
     );
   }
@@ -122,8 +127,8 @@ describe("the egg as an exact body", () => {
       const climbs = [1, -1].map((side) => shared(side * Math.PI / 2, joint.pitch / 4));
       expect(Math.min(...climbs)).toBeLessThan(1e-3);
       expect(shared(0, joint.pitch / 2)).toBeGreaterThan(0.5);
-    } else if (joint.kind === "click" && joint.bead) {
-      expect(shared(0, joint.bead.half * 2)).toBeGreaterThan(0.05);
+    } else if (joint.kind === "click") {
+      expect(shared(0, joint.bead!.half * 2)).toBeGreaterThan(0.05);
     }
   });
 });
