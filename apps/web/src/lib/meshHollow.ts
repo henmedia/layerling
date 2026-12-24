@@ -4,7 +4,8 @@ import { MeshBVH } from "three-mesh-bvh";
 import { CAD_MODIFIER_PREPARE_TRIANGLE_LIMIT } from "@/lib/cadModifierRuntime";
 import { cadModifierProfileForShape } from "@/lib/cadProfileExtrusion";
 import { disposeManifold, manifoldFromMeshData, manifoldMeshToPositions } from "@/lib/editorBooleans";
-import { getManifoldRuntime, meshForShape, type MeshData } from "@/lib/editorMeshCore";
+import { getManifoldRuntime, meshForShape, type MeshData, type Vec3 } from "@/lib/editorMeshCore";
+import { unionSplitManifoldComponents } from "@/lib/manifoldSplit";
 import { sectionShellPositions } from "@/lib/sectionShell";
 import { shapeDepth, shapeHasExtrudeDeform, shapeHasShapeDeform, shapeTaperDimensions, shapeWidth } from "@/lib/workplaneShapes";
 import type { ShellEdges, ShellSide, WorkplaneShape } from "@/types/layerling";
@@ -122,6 +123,16 @@ function bvhOf(mesh: MeshData, skip?: Set<number>) {
   return new MeshBVH(geometry);
 }
 
+/** The mesh of a body as `meshForShape` gives it. */
+function meshDataOf(solid: Manifold): MeshData {
+  const { vertProperties, triVerts, numProp } = solid.getMesh();
+  const vertices: Vec3[] = [];
+  for (let i = 0; i < vertProperties.length; i += numProp) vertices.push([vertProperties[i], vertProperties[i + 1], vertProperties[i + 2]]);
+  const faces: Vec3[] = [];
+  for (let i = 0; i < triVerts.length; i += 3) faces.push([triVerts[i], triVerts[i + 1], triVerts[i + 2]]);
+  return { name: "", vertices, faces };
+}
+
 /** Whether every side stands straight along one axis: the kernel draws such an outline in exactly, however many sides it has. */
 function isPrism(flats: OpenFace[]) {
   return ([0, 1, 2] as const).some((axis) => flats.every(({ normal }) => {
@@ -187,16 +198,22 @@ export async function meshHollowPositions(shape: WorkplaneShape, wall: number, o
   return hollowedMesh(runtime ?? await getManifoldRuntime(), mesh, wall, openSides);
 }
 
-function hollowedMesh(runtime: ManifoldToplevel, mesh: MeshData, wall: number, openSides: readonly ShellSide[]): MeshHollowResult {
-  if (!Number.isFinite(wall) || wall <= 0 || mesh.faces.length < 4 || mesh.faces.length > MESH_HOLLOW_MAX_TRIANGLES) return { failed: true };
+function hollowedMesh(runtime: ManifoldToplevel, asked: MeshData, wall: number, openSides: readonly ShellSide[]): MeshHollowResult {
+  if (!Number.isFinite(wall) || wall <= 0 || asked.faces.length < 4 || asked.faces.length > MESH_HOLLOW_MAX_TRIANGLES) return { failed: true };
   const made: Manifold[] = [];
   const keep = (solid: Manifold) => {
     made.push(solid);
     return solid;
   };
   try {
-    const body = keep(manifoldFromMeshData(runtime, mesh) as Manifold);
-    if (body.status() !== "NoError" || body.isEmpty()) return { failed: true };
+    const read = keep(manifoldFromMeshData(runtime, asked) as Manifold);
+    if (read.status() !== "NoError" || read.isEmpty()) return { failed: true };
+    // Bodies that lie in each other, as in many an STL, count as one: the faces inside would be walls of their own, and
+    // what two bodies share would stay solid.
+    const united = unionSplitManifoldComponents(runtime, read);
+    united.created.forEach((solid) => made.push(solid as Manifold));
+    const body = (united.solid ?? read) as Manifold;
+    const mesh = body === read ? asked : meshDataOf(body);
     const box = new THREE.Box3().setFromPoints(mesh.vertices.map((v) => new THREE.Vector3(...v)));
     const flats = openSides.length ? flatFaces(mesh) : [];
     const open: OpenFace[] = [];
@@ -303,7 +320,8 @@ function hollowedMesh(runtime: ManifoldToplevel, mesh: MeshData, wall: number, o
     const exact = keep((finer > 1 ? onWall(keep(coarse.refine(finer))) : coarse).simplify(wall * 0.005));
     // Bubbles smaller than a wall are noise of the grid, no cavity.
     const crumb = Math.min(wall, cell * 2) ** 3;
-    const rooms = exact.decompose().map(keep).filter((room) => room.volume() > crumb);
+    const found = exact.decompose().map(keep);
+    const rooms = found.filter((room) => room.volume() > crumb);
     if (!rooms.length) return { tooThick: true };
     // A side asked for open that no room reaches (a solid neck, thinner than two walls) would stay shut without a word.
     const reached = rooms.map((room) => room.getMesh()).map(({ vertProperties, numProp }) => ({ vertProperties, numProp }));
@@ -312,7 +330,10 @@ function hollowedMesh(runtime: ManifoldToplevel, mesh: MeshData, wall: number, o
       return false;
     });
     if (openSides.some((side) => !openFacesOf(mesh, flats, side, box).some(opens))) return { tooThick: true };
-    let result = keep(body.subtract(rooms.length === 1 ? rooms[0] : keep(runtime.Manifold.union(rooms))));
+    // A room that goes round a cavity the body had already is empty in its middle: that is a piece of its own, with a
+    // negative volume. Without it the walls of that cavity would go, and whatever stands in it.
+    const kept = found.filter((room) => Math.abs(room.volume()) > crumb);
+    let result = keep(body.subtract(kept.length === found.length ? exact : keep(runtime.Manifold.compose(kept))));
     // A splinter come loose at the open face. A closed cavity is a piece of its own too, with a negative volume; it stays.
     const pieces = result.decompose().map(keep);
     const real = pieces.filter((piece) => piece.volume() < 0 || piece.volume() > crumb);
@@ -321,6 +342,6 @@ function hollowedMesh(runtime: ManifoldToplevel, mesh: MeshData, wall: number, o
     if (result.status() !== "NoError" || result.isEmpty() || !(volume > 0 && volume < body.volume())) return { failed: true };
     return { positions: manifoldMeshToPositions(result.getMesh()), onGrid: true };
   } finally {
-    made.forEach(disposeManifold);
+    new Set(made).forEach(disposeManifold);
   }
 }

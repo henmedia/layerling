@@ -120,6 +120,25 @@ describe("hollowing a body on its mesh", { timeout: 60_000 }, () => {
     expect(await meshHollowPositions(stone, 19, [], {}, runtime)).toEqual({ tooThick: true });
   });
 
+  it("hollows bodies that lie in each other as one, and keeps what lies loose in a cavity", async () => {
+    const at = (kind: string, x: number, size: number, elevation = 0) => {
+      const mesh = meshForShape(catalog(kind, { x, width: size, depth: size, height: size, size, elevation }));
+      return mesh.faces.flatMap((face) => face.flatMap((v) => mesh.vertices[v]));
+    };
+    // Two boxes of 30 mm, 20 mm apart: 50 x 30 x 30 together, so the cavity is 46 x 26 x 26 without a web between them.
+    const pair = meshBody([...at("box", -10, 30), ...at("box", 10, 30)]);
+    const positions = await hollowed(pair, 2, []);
+    expect(Math.abs((50 * 30 * 30 - volumeOf(meshOf(positions))) / (46 * 26 * 26) - 1)).toBeLessThan(0.01);
+    // A hollow box with a smaller box standing free inside: both get walls, the space between them stays empty.
+    const inner = at("box", 0, 34, 3);
+    for (let i = 0; i < inner.length; i += 9) for (let k = 0; k < 3; k++) [inner[i + 3 + k], inner[i + 6 + k]] = [inner[i + 6 + k], inner[i + 3 + k]];
+    const nested = meshBody([...at("box", 0, 40), ...inner, ...at("box", 0, 20, 10)]);
+    const before = 40 ** 3 - 34 ** 3 + 20 ** 3;
+    expect(volumeOf(meshForShape(nested)) / before).toBeCloseTo(1, 3);
+    const cavities = before - volumeOf(meshOf(await hollowed(nested, 1, [])));
+    expect(Math.abs(cavities / (18 ** 3 + 38 ** 3 - 36 ** 3) - 1)).toBeLessThan(0.05);
+  });
+
   it("refuses a wall that is no number", async () => {
     for (const wall of [0, -1, Number.NaN, Number.POSITIVE_INFINITY]) expect(await meshHollowPositions(leg(), wall, [], {}, runtime)).toEqual({ failed: true });
   });
