@@ -44,20 +44,6 @@
   {
     "topic": {
       "en": "Shapes",
-      "de": "Formen"
-    },
-    "title": {
-      "en": "French cleats for the wall",
-      "de": "French Cleats für die Wand"
-    },
-    "body": {
-      "en": "The shape library has a French cleat under the wall systems: two rails that hook into each other by their slopes. One is screwed to the wall, the other sits on the back of what you hang up, and you can lift it off again at any time.\n\nLength, height, thickness, angle, play and screw holes can be set, also later. Both rails print without supports.",
-      "de": "Die Formenbibliothek hat bei den Wandsystemen einen French Cleat: zwei Leisten, die mit ihren Schrägen ineinandergreifen. Eine wird an die Wand geschraubt, die andere sitzt auf der Rückseite dessen, was du aufhängst, und du kannst es jederzeit wieder abheben.\n\nLänge, Höhe, Dicke, Winkel, Spiel und Schraubenlöcher lassen sich einstellen, auch später noch. Beide Leisten lassen sich ohne Stützen drucken."
-    }
-  },
-  {
-    "topic": {
-      "en": "Shapes",
       "de": "Formen",
       "da": "Former"
     },
