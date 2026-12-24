@@ -608,7 +608,7 @@ describe("two tabs of one browser stay as they were", () => {
       "if (merged) takeMergedParts(merged, incomingSerialized, superseded);",
       "else if (arrived) serverParts?.take({ attachments: projectAttachmentsRef.current, notes: incomingNotes }, { mine: incomingSerialized, theirs: incomingSerialized });",
       "else if (projectChanged && serverParts?.owes && serverFileName) {",
-      "} else if (projectChanged && serverParts?.full && serverFileName) setNotice(t(\"status.serverSaveStopped\"), \"stay\");",
+      "} else if (projectChanged && serverParts?.full && serverFileName) serverStoppedSaidRef.current = \"\";",
     ]);
     inOrder(effect, "if (projectInteractionActiveRef.current) {", "return;", "const arrived = projectChanged && superseded ? null : waiting;", "if (projectChanged && superseded) setServerTakeRound(", "const merged = arrived && !projectChanged ? mergeServerParts() : null;");
   });
