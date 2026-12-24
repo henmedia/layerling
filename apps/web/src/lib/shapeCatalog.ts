@@ -429,6 +429,7 @@ const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   port: "shape.port",
   loft: "shape.loft",
   vase: "shape.vase",
+  egg: "shape.egg",
   counterbore: "shape.counterbore",
   countersink: "shape.countersink",
   doubleCountersink: "shape.doubleCountersink",

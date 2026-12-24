@@ -4398,7 +4398,7 @@ html[data-theme="dark"] .lid-preview {
   font-weight: 700;
 }
 
-html[data-theme="dark"] :is(.edge-modifier-field, .edge-modifier-check) {
+html[data-theme="dark"] :is(.edge-modifier-field, .edge-modifier-check, .shape-state-card button:not(.active)) {
   color: #d8c8b2;
 }
 
