@@ -38,6 +38,7 @@ import { ProtractorIcon } from "@/components/ProtractorIcon";
 import { GridEyeIcon } from "@/components/GridEyeIcon";
 import { ToolbarNoteIcon } from "@/components/toolbarIcons";
 import { CAMERA_BAR_PANEL, CameraBarHandle, useCameraBarPeek } from "@/components/workplane/CameraBarHandle";
+import { MovableSectionPanel } from "@/components/workplane/MovableSectionPanel";
 import { DetailLevelControl } from "@/components/workplane/DetailLevelControl";
 import { detailShows, setDetail, type DetailFlags, type EditorDetail } from "@/lib/detailLevel";
 import { useDetailLevel, useDetailPeekKey } from "@/lib/useDetailLevel";
@@ -2450,41 +2451,6 @@ function MovableProtractorPanel({ children }: { children: ReactNode }) {
 /** What the protractor asks for next, said when it opens and when its kind changes. */
 function protractorHint(kind: ProtractorKind) {
   return t(kind === "faces" ? "status.protractorFaces" : kind === "axes" ? "status.protractorAxes" : "status.protractorPoints");
-}
-
-/**
- * Das Schnittfenster haengt an seinem Knopf in der Kameraleiste und laesst
- * sich an seiner Titelleiste frei ueber die Arbeitsflaeche ziehen, wie
- * Objektliste und Einstellungen. Ein Doppelklick auf die Titelleiste oder das
- * Ablegen am Knopf bringt es zurueck. Eigene Komponente, weil das Fenster nur
- * offen da ist - so liest es den gemerkten Platz bei jedem Oeffnen.
- */
-const SECTION_PANEL: MovablePanelOptions = {
-  floatingStyle: { bottom: "auto", animation: "none" },
-  area: (panel) => panel.closest<HTMLElement>(".workplane-stage"),
-};
-
-function MovableSectionPanel({ children }: { children: (handleProps: ReturnType<typeof useMovablePanel>["handleProps"]) => ReactNode }) {
-  const movable = useMovablePanel<HTMLDivElement>("layerling.editor.sectionPanelPosition", SECTION_PANEL);
-  const { currentPosition, moveTo, moved } = movable;
-  // The panel grows upwards from its button; with the bar moved up its title bar, and the close button with it,
-  // would lie above the work area. Then it opens lower down, for this time only (#1101).
-  useLayoutEffect(() => {
-    if (moved) return;
-    const at = currentPosition();
-    if (at && at.top < 0) moveTo({ left: at.left, top: 8 });
-  }, [currentPosition, moveTo, moved]);
-  return (
-    <div
-      id="section-tool-popover"
-      ref={movable.panelRef}
-      className={`section-tool-popover ${movable.moved ? "floating" : ""} ${movable.dragging ? "moving" : ""}`}
-      style={movable.style}
-      aria-label={t("camera.sectionView")}
-    >
-      {children(movable.handleProps)}
-    </div>
-  );
 }
 
 /** How wide a brush line is in the view, in pixels, where it lies at `point`: its width there in mm, as many pixels as the view shows it. */

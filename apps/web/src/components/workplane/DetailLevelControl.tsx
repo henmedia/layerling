@@ -1,20 +1,23 @@
 "use client";
 
 import { SlidersVertical, X } from "lucide-react";
-import { useLayoutEffect, useState } from "react";
+import { useState } from "react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { DETAIL_LEVELS, detailItems, detailShows, isOwnDetail, setDetail, setDetailLevel, type DetailItem, type DetailLevel, type DetailView } from "@/lib/detailLevel";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { t, type MessageKey } from "@/lib/i18n";
 import { useDetailLevel } from "@/lib/useDetailLevel";
 import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel";
+import { useTitleInView } from "@/lib/useTitleInView";
 
 /** An aid that a setting or another switch can have off as well: ticking it here turns that on too. */
 export type DetailSource = { on: boolean; turnOn: () => void };
 
+const panelArea = (panel: HTMLElement) => panel.closest<HTMLElement>(".workplane-stage, .sketch-workspace-stage");
 const PANEL: MovablePanelOptions = {
   floatingStyle: { bottom: "auto", animation: "none" },
-  area: (panel) => panel.closest<HTMLElement>(".workplane-stage, .sketch-workspace-stage"),
+  area: panelArea,
+  watchSize: true,
 };
 
 const ITEM_LABELS: Record<DetailItem, MessageKey> = {
@@ -69,13 +72,8 @@ export function DetailLevelControl({ view, sources }: { view: DetailView; source
 
 function DetailPanel({ view, sources, onClose }: { view: DetailView; sources: Partial<Record<DetailItem, DetailSource>>; onClose: () => void }) {
   const movable = useMovablePanel<HTMLDivElement>("layerling.editor.detailPanelPosition", PANEL);
-  const { currentPosition, moveTo, moved } = movable;
-  // It grows upwards from its button: with the bar moved up its title bar would lie above the work area.
-  useLayoutEffect(() => {
-    if (moved) return;
-    const at = currentPosition();
-    if (at && at.top < 0) moveTo({ left: at.left, top: 8 });
-  }, [currentPosition, moveTo, moved]);
+  // It grows upwards from its button.
+  useTitleInView(movable, panelArea);
   const { state } = useDetailLevel(view as "editor");
   const name = isOwnDetail(state) ? t("detail.own") : detailLevelName(view, state.level);
   return (

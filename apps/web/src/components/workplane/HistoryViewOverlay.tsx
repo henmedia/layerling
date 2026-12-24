@@ -14,15 +14,18 @@ import { HISTORY_PLAY_DELAYS, historyKeyTarget, historyPlayNext, historyPlayStar
 import { numberLocale, t, tPlural } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
 import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel";
+import { useTitleInView } from "@/lib/useTitleInView";
 
 /**
  * Die Leiste sitzt unten in der Mitte und laesst sich an der Kopfzeile ueber die
  * Arbeitsflaeche ziehen, wenn sie etwas verdeckt; ein Doppelklick darauf holt
  * sie zurueck.
  */
+const historyBarArea = (panel: HTMLElement) => panel.ownerDocument.querySelector<HTMLElement>(".workplane-stage");
 const HISTORY_BAR: MovablePanelOptions = {
   floatingStyle: { right: "auto", bottom: "auto", margin: 0 },
-  area: (panel) => panel.ownerDocument.querySelector<HTMLElement>(".workplane-stage"),
+  area: historyBarArea,
+  watchSize: true,
 };
 
 export { requestHistoryStepList, formatHistoryStateTime, historyStateNameSuffix } from "@/components/workplane/historyViewNames";
@@ -135,6 +138,8 @@ export function HistoryViewOverlay({
 }) {
   const language = useLanguage();
   const movable = useMovablePanel<HTMLElement>("layerling.editor.historyViewPosition", HISTORY_BAR);
+  // It grows upwards from the foot of the view: with the list and a question open it is higher than a low window's view.
+  useTitleInView(movable, historyBarArea);
   const sliderRef = useRef<HTMLInputElement>(null);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   // Single steps to delete, with what they free together, while the question is open.
