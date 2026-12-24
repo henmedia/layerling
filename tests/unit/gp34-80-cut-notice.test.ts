@@ -65,3 +65,21 @@ describe("gp34-80: what the cutting tools say", () => {
     expect(source.match(/setNotice\(\w+\.failureNotice/g)).toBeNull();
   });
 });
+
+describe("gp34-80: the tools that cut", () => {
+  const source = readFileSync(path.join(process.cwd(), "apps/web/src/components/LayerlingEditor.tsx"), "utf8");
+  /** A callback's own text, up to the next one. */
+  const callback = (name: string) => {
+    const start = source.indexOf(`const ${name} = useCallback(`);
+    expect(start, name).toBeGreaterThan(-1);
+    return source.slice(start, source.indexOf("= useCallback(", start + name.length + 25));
+  };
+
+  it.each(["applyCutOutTool", "applyPunchTool", "makeCableChannel", "applyMagnetPocket", "applyThreadInsert"])("gp34-80 %s words its message by what the cut came to", (name) => {
+    expect(callback(name)).toContain("cutResultNotice(");
+  });
+
+  it("gp34-80 the piece kept by Cut out looks like the body it came from", () => {
+    expect(callback("cutOutShape")).toContain("color: host.color, finish: host.finish, transparent: host.transparent");
+  });
+});
