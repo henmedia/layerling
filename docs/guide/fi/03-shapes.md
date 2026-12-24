@@ -515,4 +515,4 @@ Kehys seuraa asetuksia. Kehyksen vetäminen tai koon kirjoittaminen ottaa lähim
 
 Puolikkaat ja kuoret seisovat vierekkäin valmiina tulostettaviksi; {{ui:inspector.separateParts}} tekee niistä kaksi kohdetta. Ne ovat jo onttoja, ja {{ui:prop.bentTubeWall}} määrää, kuinka paksuja ne ovat. Kaikissa muodoissaan muna on tarkka kappale, ja STEP-vienti kirjoittaa sen sellaisena. Yhtenäisen munan koverrat työkalulla {{ui:editor.tool.hollow}}; jos siinä on halkeama ja seinämät kasvavat {{ui:shell.direction.inward}}, siitä tulee samalla kolmioverkko.
 
-![Edessä muna kahtena puolikkaana, jotka kierretään yhteen, sen takana yhtenäinen muna, jossa on sahalaitainen halkeama, ja vieressä asetukset, joissa ovat leveys, korkeus, osat ja levein kohta.](shot:egg)
+![Edessä muna kahtena puolikkaana, jotka kierretään yhteen, sen takana yhtenäinen muna, jossa on sahalaitainen halkeama, ja vieressä asetukset, joissa on leveys, korkeus, osat ja levein kohta.](shot:egg)
