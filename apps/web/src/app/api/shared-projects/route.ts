@@ -10,6 +10,7 @@ import { CUSTOM_SHAPES_FOLDER } from "@/lib/customShapesServer";
 import { storeFolderNameProblem } from "@/lib/storeFolderName";
 import { normalizeDesignDescription } from "@/lib/designDescription";
 import { acquireStoreLock, folderIsHeld, folderPlace, freshLocksIn, insist, isStoreLockName, releaseStoreLocks, STALE_LOCK_MS, type HeldStoreLock } from "@/lib/storeLock";
+import { temporaryName, temporaryStarts } from "@/lib/storeTemporary";
 import { EMBED_HOST_ORIGINS_ENV, parseHostOrigins } from "@/lib/embedHost";
 
 export const runtime = "nodejs";
@@ -798,12 +799,13 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
  * Removes what a request that died has left of this design: the hidden file of half a save or half a copy, by either
- * server (`.Box.lyl.<id>.tmp`), once it is older than a day. Under the design's lock, so that nobody is writing it.
+ * server (temporaryStarts), once it is older than a day. Under the design's lock, so that nobody is writing it.
  */
 async function removeDeadUploads(folder: string, fileName: string) {
-  const start = `.${fileName}.`;
+  const starts = temporaryStarts(fileName);
   for (const name of await fs.readdir(folder).catch(() => [])) {
-    if (!name.startsWith(start) || !/^(?:[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}|[0-9a-f]{16})\.tmp$/.test(name.slice(start.length))) continue;
+    const start = starts.find((entry) => name.startsWith(entry));
+    if (start === undefined || !/^(?:[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}|[0-9a-f]{16})\.tmp$/.test(name.slice(start.length))) continue;
     const stat = await regularFileStat(path.join(folder, name)).catch(() => null);
     if (stat && Date.now() - stat.mtimeMs > DAY_MS) await fs.unlink(path.join(folder, name)).catch(() => undefined);
   }
@@ -1363,7 +1365,7 @@ async function copyProject(root: string, folder: string, requestedName: string, 
     // Copied beside it under a hidden name and put in place in one step, as an upload is: a list read while a large
     // design is being copied does not show half of it. The name is held by the lock; a file of that name made from
     // outside meanwhile is still not overwritten (link fails on it, where rename would replace it).
-    const copyTemporary = path.join(folder, `.${copyFileName}.${randomUUID()}.tmp`);
+    const copyTemporary = path.join(folder, temporaryName(copyFileName));
     try {
       await fs.copyFile(filePath, copyTemporary, fsConstants.COPYFILE_EXCL);
       await fs.link(copyTemporary, copyPath).catch(async (error: unknown) => {
@@ -1500,7 +1502,7 @@ async function saveExportFile(root: string, folder: string, requestedName: strin
   }
 
   const filePath = path.join(folder, fileName);
-  const temporaryPath = path.join(folder, `.${fileName}.${randomUUID()}.tmp`);
+  const temporaryPath = path.join(folder, temporaryName(fileName));
   const lock = await acquireLock(root, filePath);
   try {
     const currentStat = await regularFileStat(filePath);
@@ -1686,7 +1688,7 @@ export async function POST(request: Request) {
     const requestedFileName = requestUrl.searchParams.get("fileName") ?? summary.projectName;
     const fileName = safeProjectFileName(requestedFileName);
     const filePath = path.join(folder, fileName);
-    temporaryPath = path.join(folder, `.${fileName}.${randomUUID()}.tmp`);
+    temporaryPath = path.join(folder, temporaryName(fileName));
 
     lock = await acquireLock(root, filePath);
 
@@ -1745,7 +1747,7 @@ export async function POST(request: Request) {
     let thumbnailPending = false;
     if (thumbnailBytes) {
       const thumbnailsRoot = path.join(folder, SHARED_THUMBNAILS_DIR);
-      temporaryThumbnailPath = path.join(thumbnailsRoot, `.${fileName}.${randomUUID()}.tmp`);
+      temporaryThumbnailPath = path.join(thumbnailsRoot, temporaryName(fileName));
       thumbnailPending = await makePictureFolder(folder)
         .then(() => writeNewFile(temporaryThumbnailPath, thumbnailBytes))
         .then(() => true, () => false);

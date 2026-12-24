@@ -1317,13 +1317,33 @@ function is_the_locked_file(string $lockPath, string $otherPath): bool
 }
 
 /**
+ * How the hidden files begin that this one is written to before it is put in its place (`.Box.lyl.<id>.tmp`), the one
+ * to write under first. A disk of Linux takes 255 bytes for a name, and a Chinese, Japanese or Thai character is three:
+ * where the name would get too long, a short sum of it stands for it. What lies there under the full name is still this
+ * one's. The Node route (lib/storeTemporary.ts) makes the same, and counts with its longer id here as well.
+ */
+function temporary_starts(string $fileName): array
+{
+    $full = '.' . $fileName . '.';
+    $short = '.' . substr(hash('sha256', $fileName), 0, 32) . '.';
+    return strlen($fileName) + 1 + 1 + 36 + 4 <= 255 ? [$full, $short] : [$short, $full];
+}
+
+/** A hidden name of its own for each call, so two requests at once never write into one file. */
+function temporary_name(string $fileName): string
+{
+    return temporary_starts($fileName)[0] . bin2hex(random_bytes(8)) . '.tmp';
+}
+
+/**
  * Removes what a request that died has left of this design: the hidden file of half a save or half a copy, by either
- * server (`.Box.lyl.<id>.tmp`), once it is older than a day. Under the design's lock, so that nobody is writing it.
+ * server (temporary_starts), once it is older than a day. Under the design's lock, so that nobody is writing it.
  */
 function remove_dead_uploads(string $folder, string $fileName): void
 {
-    $start = '.' . $fileName . '.';
+    $starts = temporary_starts($fileName);
     foreach (@scandir($folder, SCANDIR_SORT_NONE) ?: [] as $name) {
+        $start = strncmp($name, $starts[0], strlen($starts[0])) === 0 ? $starts[0] : $starts[1];
         if (strncmp($name, $start, strlen($start)) !== 0 || preg_match('/^(?:[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}|[0-9a-f]{16})\.tmp$/D', substr($name, strlen($start))) !== 1) {
             continue;
         }
@@ -2072,7 +2092,7 @@ function handle_save(string $root, string $folder): void
         }
     }
 
-    $temporaryPath = $folder . DIRECTORY_SEPARATOR . '.' . $fileName . '.' . bin2hex(random_bytes(8)) . '.tmp';
+    $temporaryPath = $folder . DIRECTORY_SEPARATOR . temporary_name($fileName);
     cleanup_later($temporaryPath);
     if (!move_received_file($receivedPath, $temporaryPath, $uploaded)) {
         fail('The store folder is not writable by the web server', 500);
@@ -2083,11 +2103,10 @@ function handle_save(string $root, string $folder): void
     $thumbnailWritten = false;
     if ($thumbnailBytes !== null) {
         make_picture_folder($folder);
-        $pendingThumbnail = thumbnail_path($folder, $fileName, $savedRevision);
         // Written beside its place first and moved there only once the project is: written straight onto its name,
         // a failed move in the same second at the same size took away the picture the project already had
         // (Antigravity round 33). Removed again unless the project below makes it into place.
-        $temporaryThumbnail = $pendingThumbnail . '.' . bin2hex(random_bytes(4)) . '.tmp';
+        $temporaryThumbnail = $folder . DIRECTORY_SEPARATOR . THUMBNAILS_DIRECTORY . DIRECTORY_SEPARATOR . temporary_name($fileName);
         cleanup_later($temporaryThumbnail);
         // A picture that could not be written (the folder belongs to someone else) is not announced below:
         // the design is saved without one instead of showing a broken picture.
@@ -2269,7 +2288,7 @@ function handle_save_export(string $root, string $folder, string $requested): vo
     if ($exists && ($_GET['overwrite'] ?? '') !== '1') {
         fail($fileName . ' is already in that folder', 409, ['exists' => true, 'fileName' => $fileName]);
     }
-    $temporaryPath = $folder . DIRECTORY_SEPARATOR . '.' . $fileName . '.' . bin2hex(random_bytes(8)) . '.tmp';
+    $temporaryPath = $folder . DIRECTORY_SEPARATOR . temporary_name($fileName);
     cleanup_later($temporaryPath);
     if (!move_received_file($receivedPath, $temporaryPath, false)) {
         fail('The store folder is not writable by the web server', 500);
@@ -2627,7 +2646,7 @@ function handle_copy(string $root, string $folder, string $requestedName): void
     }
     // Copied beside it under a hidden name and put in place in one step, as a save is: a list read while a large
     // design is being copied does not show half of it, and a copy that breaks off (a full disk) leaves nothing behind.
-    $copyTemporary = $folder . DIRECTORY_SEPARATOR . '.' . $copyFileName . '.' . bin2hex(random_bytes(8)) . '.tmp';
+    $copyTemporary = $folder . DIRECTORY_SEPARATOR . temporary_name($copyFileName);
     // A copy cut off by the time limit is taken away when the request ends, as a half-written upload is.
     cleanup_later($copyTemporary);
     $copied = @copy($filePath, $copyTemporary);
