@@ -4203,6 +4203,8 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "pictureFrame.pictures.hinge": "兩張帶鉸鏈",
   "pictureFrame.joinedHint": "兩張這個尺寸的照片共用中間一根邊條。",
   "pictureFrame.hingeHint": "兩個這個尺寸的相框，像打開的書一樣立在架子上。把它們分離成零件，各自背面朝下列印，然後在每個鉸鏈裡穿入 {length} 長、直徑 {pin} 的線材作為銷軸。",
+  "pictureFrame.hingeFlat": "完全闔上",
+  "pictureFrame.hingeFlatHint": "兩個相框像書一樣正面相對、平整闔上。為此鉸鏈在正面凸出 {height}。關閉後沒有凸出的部分，但相框只能闔到大約一半。",
   "pictureFrame.hingeNoRoom": "這個外形沒有可裝鉸鏈的直邊，因此兩張照片共用中間一根邊條。",
   "pictureFrame.format": "圖片尺寸",
   "pictureFrame.formatOwn": "自訂尺寸",

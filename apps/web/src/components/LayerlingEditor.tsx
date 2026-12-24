@@ -393,7 +393,7 @@ import { surfaceTextureAsMade, surfaceTextureToChange, SURFACE_TEXTURE_AXES, SUR
 import { normalizeSurfaceTextureOwnImage, SURFACE_TEXTURE_OWN_IMAGE_SIZE } from "@/lib/surfaceTextureImages";
 import { SURFACE_TEXT_FONTS, surfaceTextOutline } from "@/lib/surfaceTextOutline";
 import { surfaceTextureCardStaysOpen } from "@/lib/inspectorCards";
-import { mcpPictureFrameSettings, pictureFrameSettingsPatch } from "@/lib/pictureFrameEdit";
+import { mcpPictureFrameSettings, newPictureFrameSettings, pictureFrameSettingsPatch } from "@/lib/pictureFrameEdit";
 import { pictureFrameNaturalSize } from "@/lib/pictureFrameShape";
 import { CAGED_LADDER_KEYS } from "@/lib/cagedLadder";
 import { cagedLadderUpdatePatch } from "@/lib/cagedLadderEdit";
@@ -410,7 +410,6 @@ import { houseRoofUpdatePatch } from "@/lib/houseRoofEdit";
 import { entryStairsUpdatePatch } from "@/lib/entryStairsEdit";
 import { GRATING_PLATFORM_KEYS } from "@/lib/gratingPlatform";
 import { gratingPlatformUpdatePatch } from "@/lib/gratingPlatformEdit";
-import { normalizePictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
 import { numberedOnFormerArchPart } from "@/lib/archPartEdgeNumbers";
 import { archPartPieceCount, archPartPieces } from "@/lib/archPartShape";
 import { archPartCutoutShape, mcpArchPartPatch, mcpNamesArchPartFields, withArchPartRegions } from "@/lib/archPartWall";
@@ -22921,7 +22920,7 @@ export function LayerlingEditor({
           if (shape.kind === "pictureFrame") {
             const requested = params.pictureFrame === undefined ? {} : mcpPictureFrameSettings(params.pictureFrame);
             if (!requested) throw new Error("pictureFrame must be an object of picture frame settings, or its JSON text");
-            const pictureFrame = normalizePictureFrameSettings(requested);
+            const pictureFrame = newPictureFrameSettings(requested);
             const natural = pictureFrameNaturalSize(pictureFrame);
             const width = requestedWidth ?? natural.width;
             const depth = requestedDepth ?? natural.depth;

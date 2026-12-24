@@ -4332,6 +4332,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "pictureFrame.pictures.hinge": "Dos con bisagra",
   "pictureFrame.joinedHint": "Dos imágenes de este tamaño comparten una barra en el centro.",
   "pictureFrame.hingeHint": "Dos marcos de este tamaño que se sostienen en un estante como un libro abierto. Sepáralos en piezas, imprime cada uno sobre su parte trasera y pasa {length} de filamento de {pin} por cada bisagra como eje.",
+  "pictureFrame.hingeFlat": "Se cierra del todo",
+  "pictureFrame.hingeFlatHint": "Los dos marcos se cierran planos, cara contra cara, como un libro. Para ello la bisagra sobresale {height} por delante. Desactivado no sobresale nada, pero los marcos solo se pliegan más o menos hasta la mitad.",
   "pictureFrame.hingeNoRoom": "Esta forma no tiene un lado recto para una bisagra, así que las dos imágenes comparten una barra en el centro.",
   "pictureFrame.format": "Tamaño de la imagen",
   "pictureFrame.formatOwn": "Tamaño propio",

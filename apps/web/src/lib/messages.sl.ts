@@ -3522,6 +3522,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "pictureFrame.pictures.hinge": "Dve s tečajem",
   "pictureFrame.joinedHint": "Dve sliki te velikosti si delita eno letvico na sredini.",
   "pictureFrame.hingeHint": "Dva okvirja te velikosti, ki stojita na polici kot odprta knjiga. Loči ju na dela, vsakega natisni na hrbtu, nato v vsak tečaj kot zatič potisni {length} filamenta {pin}.",
+  "pictureFrame.hingeFlat": "Zapre se do konca",
+  "pictureFrame.hingeFlatHint": "Okvirja se zapreta plosko, s sprednjima stranema skupaj, kot knjiga. Zato tečaj spredaj štrli {height}. Ko je izklopljeno, nič ne štrli, vendar se okvirja zložita le približno do polovice.",
   "pictureFrame.hingeNoRoom": "Ta oblika nima ravne stranice za tečaj, zato si sliki delita eno letvico na sredini.",
   "pictureFrame.format": "Velikost slike",
   "pictureFrame.formatOwn": "Lastna velikost",

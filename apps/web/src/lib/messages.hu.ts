@@ -4241,6 +4241,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "pictureFrame.pictures.hinge": "Kettő zsanérral",
   "pictureFrame.joinedHint": "Két ekkora kép középen egy közös lécen osztozik.",
   "pictureFrame.hingeHint": "Két ekkora keret, amelyek nyitott könyvként állnak a polcon. Válassza szét őket részekre, nyomtassa mindkettőt a hátán, majd toljon mindegyik zsanérba tengelynek {length} hosszú, {pin} vastag filamentet.",
+  "pictureFrame.hingeFlat": "Teljesen becsukható",
+  "pictureFrame.hingeFlatHint": "A két keret laposan, előlappal egymás felé csukódik, mint egy könyv. Ehhez a zsanér elöl {height} távolságra kiáll. Kikapcsolva semmi sem áll ki, de a keretek csak körülbelül félig hajthatók össze.",
   "pictureFrame.hingeNoRoom": "Ennek az alaknak nincs egyenes oldala a zsanérhoz, ezért a két kép középen egy közös lécen osztozik.",
   "pictureFrame.format": "Képméret",
   "pictureFrame.formatOwn": "Saját méret",

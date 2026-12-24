@@ -4235,6 +4235,8 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "pictureFrame.pictures.hinge": "To med hengsel",
   "pictureFrame.joinedHint": "To bilder i denne størrelsen deler én list i midten.",
   "pictureFrame.hingeHint": "To rammer i denne størrelsen som står på en hylle som en åpen bok. Skill dem i deler, skriv ut hver på ryggen, og skyv så {length} filament på {pin} gjennom hvert hengsel som pinne.",
+  "pictureFrame.hingeFlat": "Lukkes helt",
+  "pictureFrame.hingeFlatHint": "De to rammene lukkes flatt, forside mot forside, som en bok. Derfor stikker hengselet {height} frem foran. Slått av stikker ingenting frem, men rammene kan bare foldes omtrent halvveis.",
   "pictureFrame.hingeNoRoom": "Denne formen har ingen rett side til et hengsel, så de to bildene deler én list i midten.",
   "pictureFrame.format": "Bildestørrelse",
   "pictureFrame.formatOwn": "Egen størrelse",

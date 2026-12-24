@@ -4235,6 +4235,8 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "pictureFrame.pictures.hinge": "สองรูปมีบานพับ",
   "pictureFrame.joinedHint": "รูปขนาดนี้สองรูปใช้ขอบกลางร่วมกัน",
   "pictureFrame.hingeHint": "กรอบขนาดนี้สองกรอบที่ตั้งบนชั้นได้เหมือนหนังสือที่เปิดอยู่ แยกเป็นชิ้นส่วน พิมพ์แต่ละกรอบโดยวางด้านหลังลง แล้วสอดเส้นพลาสติกหนา {pin} ยาว {length} ผ่านบานพับแต่ละอันเป็นสลัก",
+  "pictureFrame.hingeFlat": "ปิดได้สนิท",
+  "pictureFrame.hingeFlatHint": "กรอบทั้งสองปิดราบ หันหน้าเข้าหากันเหมือนหนังสือ บานพับจึงยื่นออกมาด้านหน้า {height} เมื่อปิดตัวเลือกนี้จะไม่มีอะไรยื่นออกมา แต่กรอบจะพับได้เพียงประมาณครึ่งทาง",
   "pictureFrame.hingeNoRoom": "รูปทรงนี้ไม่มีด้านตรงสำหรับบานพับ รูปทั้งสองจึงใช้ขอบกลางร่วมกัน",
   "pictureFrame.format": "ขนาดภาพ",
   "pictureFrame.formatOwn": "ขนาดกำหนดเอง",

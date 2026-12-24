@@ -4235,6 +4235,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "pictureFrame.pictures.hinge": "Kaksi saranalla",
   "pictureFrame.joinedHint": "Kaksi tämän kokoista kuvaa jakaa yhden listan keskellä.",
   "pictureFrame.hingeHint": "Kaksi tämän kokoista kehystä, jotka seisovat hyllyllä kuin avoin kirja. Erota ne osiin, tulosta kumpikin selällään ja työnnä sitten jokaiseen saranaan tapiksi {length} filamenttia, jonka paksuus on {pin}.",
+  "pictureFrame.hingeFlat": "Sulkeutuu kokonaan",
+  "pictureFrame.hingeFlatHint": "Kehykset sulkeutuvat tasaisesti etupuolet vastakkain kuin kirja. Siksi sarana on edessä koholla {height}. Pois päältä mikään ei ole koholla, mutta kehykset taittuvat vain noin puoliväliin.",
   "pictureFrame.hingeNoRoom": "Tässä muodossa ei ole suoraa sivua saranalle, joten kuvat jakavat yhden listan keskellä.",
   "pictureFrame.format": "Kuvan koko",
   "pictureFrame.formatOwn": "Oma koko",

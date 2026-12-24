@@ -4317,6 +4317,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "pictureFrame.pictures.hinge": "Due con cerniera",
   "pictureFrame.joinedHint": "Due immagini di questa misura condividono un listello al centro.",
   "pictureFrame.hingeHint": "Due cornici di questa misura che stanno in piedi su uno scaffale come un libro aperto. Separale in parti, stampa ognuna sul dorso, poi infila {length} di filamento da {pin} in ogni cerniera come perno.",
+  "pictureFrame.hingeFlat": "Si chiude del tutto",
+  "pictureFrame.hingeFlatHint": "Le due cornici si chiudono piatte, faccia contro faccia, come un libro. Per questo la cerniera sporge di {height} sul davanti. Se disattivato non sporge nulla, ma le cornici si piegano solo circa a metà.",
   "pictureFrame.hingeNoRoom": "Questa forma non ha un lato dritto per una cerniera, quindi le due immagini condividono un listello al centro.",
   "pictureFrame.format": "Formato dell'immagine",
   "pictureFrame.formatOwn": "Formato libero",

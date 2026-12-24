@@ -4251,6 +4251,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "pictureFrame.pictures.hinge": "Zwei mit Scharnier",
   "pictureFrame.joinedHint": "Zwei Bilder dieser Größe teilen sich eine Leiste in der Mitte.",
   "pictureFrame.hingeHint": "Zwei Rahmen dieser Größe, die im Regal stehen wie ein offenes Buch. In Teile trennen, jeden auf dem Rücken drucken, dann als Stift {length} Filament mit {pin} durch jedes Scharnier schieben.",
+  "pictureFrame.hingeFlat": "Geht ganz zu",
+  "pictureFrame.hingeFlatHint": "Die beiden Rahmen lassen sich flach schließen, Vorderseite auf Vorderseite, wie ein Buch. Dafür steht das Scharnier vorn {height} vor. Ausgeschaltet steht nichts vor, aber die Rahmen klappen nur etwa halb zu.",
   "pictureFrame.hingeNoRoom": "Diese Form hat keine gerade Seite für ein Scharnier, deshalb teilen sich beide Bilder eine Leiste in der Mitte.",
   "pictureFrame.format": "Bildgröße",
   "pictureFrame.formatOwn": "Eigene Größe",

@@ -4235,6 +4235,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "pictureFrame.pictures.hinge": "두 장, 경첩 연결",
   "pictureFrame.joinedHint": "이 크기의 사진 두 장이 가운데 틀 하나를 함께 씁니다.",
   "pictureFrame.hingeHint": "펼친 책처럼 선반에 세우는 이 크기의 액자 두 개입니다. 부품으로 분리해 각각 뒷면을 아래로 출력한 다음, 각 경첩에 굵기 {pin} 필라멘트를 {length} 길이로 끼워 핀으로 쓰세요.",
+  "pictureFrame.hingeFlat": "완전히 닫힘",
+  "pictureFrame.hingeFlatHint": "두 액자가 책처럼 앞면끼리 맞닿아 평평하게 닫힙니다. 그래서 경첩이 앞쪽으로 {height} 튀어나옵니다. 끄면 튀어나오는 부분이 없지만 액자가 절반 정도만 접힙니다.",
   "pictureFrame.hingeNoRoom": "이 모양에는 경첩을 달 곧은 변이 없어서 두 사진이 가운데 틀 하나를 함께 씁니다.",
   "pictureFrame.format": "사진 크기",
   "pictureFrame.formatOwn": "직접 지정",

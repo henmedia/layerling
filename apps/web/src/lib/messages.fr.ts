@@ -4238,6 +4238,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "pictureFrame.pictures.hinge": "Deux avec charnière",
   "pictureFrame.joinedHint": "Deux images de cette taille partagent une barre au milieu.",
   "pictureFrame.hingeHint": "Deux cadres de cette taille qui tiennent debout sur une étagère comme un livre ouvert. Séparez-les en pièces, imprimez chacun sur le dos, puis glissez {length} de filament de {pin} dans chaque charnière en guise d'axe.",
+  "pictureFrame.hingeFlat": "Se ferme à plat",
+  "pictureFrame.hingeFlatHint": "Les deux cadres se ferment à plat, face contre face, comme un livre. Pour cela, la charnière dépasse de {height} à l'avant. Désactivé, rien ne dépasse, mais les cadres ne se replient qu'à moitié environ.",
   "pictureFrame.hingeNoRoom": "Cette forme n'a pas de côté droit pour une charnière : les deux images partagent donc une barre au milieu.",
   "pictureFrame.format": "Format de l'image",
   "pictureFrame.formatOwn": "Taille libre",

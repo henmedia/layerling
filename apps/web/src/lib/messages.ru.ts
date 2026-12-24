@@ -4653,6 +4653,8 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "pictureFrame.pictures.hinge": "Две на петлях",
   "pictureFrame.joinedHint": "Две картинки этого размера делят одну планку посередине.",
   "pictureFrame.hingeHint": "Две рамки этого размера, которые стоят на полке как раскрытая книга. Разделите их на части, напечатайте каждую задней стороной вниз, затем вставьте в каждую петлю как ось {length} филамента {pin}.",
+  "pictureFrame.hingeFlat": "Закрывается полностью",
+  "pictureFrame.hingeFlatHint": "Две рамки закрываются плотно, лицом к лицу, как книга. Для этого петля выступает спереди на {height}. Если выключить, ничего не выступает, но рамки складываются только примерно наполовину.",
   "pictureFrame.hingeNoRoom": "У этой формы нет прямой стороны для петли, поэтому обе картинки делят одну планку посередине.",
   "pictureFrame.format": "Размер картинки",
   "pictureFrame.formatOwn": "Свой размер",

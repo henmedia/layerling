@@ -4789,6 +4789,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "pictureFrame.pictures.hinge": "To med hængsel",
   "pictureFrame.joinedHint": "To billeder i denne størrelse deler én liste i midten.",
   "pictureFrame.hingeHint": "To rammer i denne størrelse, der står på en hylde som en åben bog. Del dem i dele, print hver på ryggen, og skub så {length} filament på {pin} gennem hvert hængsel som stift.",
+  "pictureFrame.hingeFlat": "Lukker helt",
+  "pictureFrame.hingeFlatHint": "De to rammer lukker fladt, forside mod forside, som en bog. Derfor stikker hængslet {height} frem foran. Slået fra stikker intet frem, men rammerne kan kun foldes cirka halvt sammen.",
   "pictureFrame.hingeNoRoom": "Denne form har ingen lige side til et hængsel, så de to billeder deler én liste i midten.",
   "pictureFrame.format": "Billedstørrelse",
   "pictureFrame.formatOwn": "Egen størrelse",

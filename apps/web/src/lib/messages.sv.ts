@@ -4324,6 +4324,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "pictureFrame.pictures.hinge": "Två med gångjärn",
   "pictureFrame.joinedHint": "Två bilder i den här storleken delar en list i mitten.",
   "pictureFrame.hingeHint": "Två ramar i den här storleken som står på en hylla som en öppen bok. Dela upp dem i delar, skriv ut var och en på ryggen och skjut sedan {length} filament på {pin} genom varje gångjärn som sprint.",
+  "pictureFrame.hingeFlat": "Stängs helt",
+  "pictureFrame.hingeFlatHint": "De två ramarna stängs platt, framsida mot framsida, som en bok. Därför sticker gångjärnet ut {height} framtill. Avstängt sticker inget ut, men ramarna går bara att fälla ihop ungefär halvvägs.",
   "pictureFrame.hingeNoRoom": "Den här formen har ingen rak sida för ett gångjärn, så de två bilderna delar en list i mitten.",
   "pictureFrame.format": "Bildstorlek",
   "pictureFrame.formatOwn": "Egen storlek",
