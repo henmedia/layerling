@@ -6,6 +6,26 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- A see-through body stays see-through when a tool cuts a hole into it, and so does a group, a hull, an intersection or a loft made only of see-through bodies. Designs saved before look as they did.
+
+- Bodies that touch in one mesh, such as two boxes side by side in a turned bundle after an Intersection, no longer lose part of their volume when they are wrapped round a cylinder, or part of their outline in an SVG, a DXF or an outline from above. The next tool also keeps the volume where such bodies touch over part of a face. Very rare cases remain.
+
+- Over the AI bridge, thread inserts, magnet pockets, cutting, grouping, cable channels, hole patterns, pushing a face in and a grouped pattern now say when the cut left the body open, and how many small holes were closed. Before, the answer did not mention an open body, and most of these commands did not mention closed holes.
+
+- The panels of the hole pattern and of pushing a face say so on the screen too when the cut left the body open, and how many small holes were closed.
+
+- Hull and Intersection keep the rotation pivot that was set for the selected bodies, as Group does.
+
+- When a cut, a group or an intersection cannot be calculated, the reason is now in the chosen language. It was an English sentence.
+
+- AI bridge: the answer says when a setting had no effect: click steps at the dividers without click bumps, the settings of a loose insert that was not asked for, and a loose insert in a Nordic Box without dividers.
+
+- AI bridge: a measured round edge is listed with its diameter, an arc with its radius, as the label in the view shows them.
+
+- AI bridge: a sketch body on a side wall whose edges were treated keeps standing out of the wall when it is built again from its sketch and given a height in the same call. It lay flat before.
+
+- A body the AI locks while you drag it goes back to where it was when you press Esc, and stays locked. The lid of a U channel locked at that moment no longer keeps the wrong size.
+
 - A shape made by an assistant without a name now keeps its translated name when a tool turns it into something else. In German a hollowed or textured box stays "Quader" instead of turning into "Box", and halves, pieces cut to fit the plate, dowels, lids, joints and separated parts of it are named after it the same way, in every language. A name you typed yourself stays exactly as typed, also when it is an English word such as "Box". Saved designs keep the names they were saved with.
 
 - German: the app, the guide and the FAQ now call the basic shape "Quader" everywhere; "Box" is left for containers such as a box with a lid or a Gridfinity box. In eleven other languages a few texts named the shape differently from the shape library and now use its word. Links to the renamed FAQ question still work.
