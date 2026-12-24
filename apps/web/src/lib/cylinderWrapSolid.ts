@@ -1,6 +1,6 @@
 import type { ManifoldToplevel } from "manifold-3d";
 import { cutAcrossArc, cutAcrossArcByStrips, wrapMeshAroundCylinder, type CylinderWrapBender, type CylinderWrapVec3 } from "@/lib/cylinderWrap";
-import { disposeManifold, meshDataToManifoldMesh } from "@/lib/editorBooleans";
+import { closedMeshSolid, disposeManifold } from "@/lib/editorBooleans";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
 import { unionSplitManifoldComponents } from "@/lib/manifoldSplit";
 
@@ -263,10 +263,8 @@ export function solidWrapBender(runtime: ManifoldToplevel): CylinderWrapBender {
     };
     let memoryFault = false;
     try {
-      const source = keep(meshDataToManifoldMesh(runtime, { name: "wrapped", vertices, faces }));
       // The helper's own tolerance is meant for booleans; on a small radius it would join the strips themselves.
-      source.tolerance = 0;
-      const raw = keep(runtime.Manifold.ofMesh(source));
+      const raw = keep(closedMeshSolid(runtime, { name: "wrapped", vertices, faces }, 0));
       if (raw.status() !== "NoError" || raw.isEmpty()) return null;
       // A plain group of overlapping or face-touching solids holds several shells: bent as they are, an overlap counts
       // twice and touching faces leave an internal double skin. Only take the union when volume shrinks or surface area
