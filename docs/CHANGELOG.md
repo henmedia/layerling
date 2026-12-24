@@ -8,6 +8,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Drag a group by the space between its parts (Discussion #3027, uninteressant2026):** A selected group or bundle can be dragged anywhere within its frame, also where there is nothing between its parts (`lib/frameGrab.ts`). Until now you had to hit a part, which is hard when they are small and far apart. Snapping, **Alt** for a copy and **Esc** work as in any drag. A click there still clears the selection, and **Shift** still draws a selection box. Several loose bodies selected together are not dragged this way, a finger still turns the view there, and so does the left button with the mouse set like Bambu Studio and OrcaSlicer.
 
+- **Grouping keeps the colours of imported bodies (Discussion #2959):** grouping a bundle in several colours (or a group with Multicolor on) together with imported bodies, without a hole, showed one colour. The group now starts with Multicolor on, as it already did when a hole was among them.
+
 - A see-through body stays see-through when a tool cuts a hole into it, and so does a group, a hull, an intersection or a loft made only of see-through bodies. Designs saved before look as they did.
 
 - Bodies that touch in one mesh, such as two boxes side by side in a turned bundle after an Intersection, no longer lose part of their volume when they are wrapped round a cylinder, or part of their outline in an SVG, a DXF or an outline from above. The next tool also keeps the volume where such bodies touch over part of a face. Very rare cases remain.
