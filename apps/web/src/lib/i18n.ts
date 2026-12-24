@@ -293,11 +293,34 @@ export function pluralCategory(language: Language, count: number): PluralCategor
   return rules.select(count);
 }
 
-function interpolate(template: string, values?: Record<string, string | number>): string {
+/** Whether a language writes a comma before the decimals; asked for every number in a message, so it is kept. */
+const commaLanguages = new Map<Language, boolean>();
+function writesDecimalComma(language: Language): boolean {
+  let comma = commaLanguages.get(language);
+  if (comma === undefined) {
+    comma = new Intl.NumberFormat(numberLocale(language)).formatToParts(1.5).some((part) => part.type === "decimal" && part.value === ",");
+    commaLanguages.set(language, comma);
+  }
+  return comma;
+}
+
+/**
+ * A number, or a measure written with a point ("12.50 mm"), as people read it in this language: with a comma where it
+ * writes one, its digits as they are. For notices, hints and buttons only: a field that is typed in, a file, a stored name
+ * and the MCP bridge keep the point. Numbers handed to `t` as numbers are written this way by themselves.
+ */
+export function shownNumber(value: number | string, language: Language = current): string {
+  const text = String(value);
+  return writesDecimalComma(language) ? text.replace(/(\d)\.(?=\d)/g, "$1,") : text;
+}
+
+function interpolate(template: string, language: Language, values?: Record<string, string | number>): string {
   if (!values) return template;
-  return template.replace(/\{(\w+)\}/g, (match, name: string) =>
-    Object.prototype.hasOwnProperty.call(values, name) ? String(values[name]) : match,
-  );
+  return template.replace(/\{(\w+)\}/g, (match, name: string) => {
+    if (!Object.prototype.hasOwnProperty.call(values, name)) return match;
+    const value = values[name];
+    return typeof value === "number" ? shownNumber(value, language) : String(value);
+  });
 }
 
 export function translate(
@@ -305,7 +328,7 @@ export function translate(
   key: MessageKey,
   values?: Record<string, string | number>,
 ): string {
-  return interpolate(catalogues.text(language, key), values);
+  return interpolate(catalogues.text(language, key), language, values);
 }
 
 /**
@@ -326,7 +349,7 @@ export function translatePlural(
   const category = pluralCategory(language, count);
   if (category !== "other") {
     const variant = catalogues.ownText(language, `${otherKey}.${category}`);
-    if (variant !== undefined) return interpolate(variant, merged);
+    if (variant !== undefined) return interpolate(variant, language, merged);
   }
   return translate(language, otherKey, merged);
 }

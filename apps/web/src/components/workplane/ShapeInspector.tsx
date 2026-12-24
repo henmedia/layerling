@@ -250,7 +250,7 @@ import { alignBounds } from "@/lib/alignSize";
 import { fullCircleWrapDiameter } from "@/lib/cylinderWrap";
 import type { CylinderWrapPreview } from "@/components/workplane/CylinderWrapPreviewOverlay";
 import { displayStepFromMillimeters, formatLengthShort, formatLengthWithUnit, formatFractionalInches, formatLengthMm, showsInchFractions, displayToMillimeters, formatMeasurementNumber, lengthDisplayUnit, measurementOptionLabel, millimetersToDisplay, parseMeasurementInput, resolveMeasurementInput, percentInput, endsInPercent, parseLengthInput, lengthInputText } from "@/lib/measurementUnits";
-import { getLanguage, numberLocale, t, tPlural, type MessageKey } from "@/lib/i18n";
+import { getLanguage, numberLocale, shownNumber, t, tPlural, type MessageKey } from "@/lib/i18n";
 import { portOfScrewHoleGroup } from "@/lib/editorPortScrewHoles";
 import { comboLabel } from "@/lib/keyNames";
 import { localizedError, localizedErrorDetail } from "@/lib/userErrors";
@@ -1286,7 +1286,7 @@ function clamp(value: number, min: number, max: number) {
 
 /** A measure in a sentence: at most two decimals, none when it is whole (24 mm, module 1.5). */
 function plainNumber(value: number) {
-  return String(Math.round(value * 100) / 100);
+  return shownNumber(Math.round(value * 100) / 100);
 }
 
 function formatPropertyNumber(value: number, accuracy: MeasurementAccuracy, step: number) {
@@ -13859,7 +13859,7 @@ function CylinderWrapCard({
           <ToggleProperty label={t("inspector.wrapFullCircle")} value={fullCircle} disabled={disabled} onChange={setFullCircle} />
           {fullCircle ? (
             <p className="cylinder-wrap-hint">
-              {t("inspector.wrapFullCircleHint", { diameter: `${formatLengthMm(fullCircleWrapDiameter(fullCircleLength), workspace.accuracy, workspace)} ${lengthDisplayUnit(workspace).label}` })}
+              {t("inspector.wrapFullCircleHint", { diameter: `${shownNumber(formatLengthMm(fullCircleWrapDiameter(fullCircleLength), workspace.accuracy, workspace))} ${lengthDisplayUnit(workspace).label}` })}
             </p>
           ) : (
             <RangeProperty

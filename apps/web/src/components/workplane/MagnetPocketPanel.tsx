@@ -5,7 +5,7 @@ import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { Check, X } from "lucide-react";
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { markEscapeHandled } from "@/lib/escapeHandled";
-import { numberLocale, t } from "@/lib/i18n";
+import { numberLocale, shownNumber, t } from "@/lib/i18n";
 import {
   CUSTOM_MAGNET_SIZE,
   MAGNET_POCKET_SHAPES,
@@ -265,7 +265,7 @@ export function MagnetPocketPanel({
           }}
         >
           {MAGNET_POCKET_SIZES.map((size) => (
-            <option key={`${size.diameter}x${size.height}`} value={`${size.diameter}x${size.height}`}>{t("magnetPocket.sizeOption", { size: magnetSizeName(size) })}</option>
+            <option key={`${size.diameter}x${size.height}`} value={`${size.diameter}x${size.height}`}>{t("magnetPocket.sizeOption", { size: shownNumber(magnetSizeName(size)) })}</option>
           ))}
           <option value={CUSTOM_MAGNET_SIZE}>{t("magnetPocket.custom")}</option>
         </select>

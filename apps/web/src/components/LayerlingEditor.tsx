@@ -26,7 +26,7 @@ import * as THREE from "three";
 import type { AppThemePreference, ResolvedAppTheme } from "@/lib/appTheme";
 import { detailFlags, detailItems, detailSnapshot, isDetailLevel, isOwnDetail, setDetail, setDetailLevel, type DetailItem } from "@/lib/detailLevel";
 import { ADAPTER_DEFAULTS, adapterOptionsRefusal, adapterTargets, normalizeAdapterOptions, type AdapterOptions, type AdapterSide } from "@/lib/adapterOptions";
-import { getLanguage, numberLocale, t, tPlural, type MessageKey } from "@/lib/i18n";
+import { getLanguage, numberLocale, shownNumber, t, tPlural, type MessageKey } from "@/lib/i18n";
 import { guideHref } from "@/lib/guideLinks";
 import { largeMeshWarningTriangles, largestMeshToSimplify } from "@/lib/largeMeshes";
 import { exactOfferFitsOffThread, exactResultIsLighter, inExactOfferRange } from "@/lib/makeExactOffer";
@@ -698,12 +698,12 @@ type CadModifierWorkerPayload = WithoutRequestId<CadModifierWorkerRequest>;
 type CadPreviewPayload = Extract<CadModifierWorkerPayload, { type: "preview" }>;
 /** A fillet refused at a curve bending tighter than its radius (lib/cadTightBends.ts, #1473), in the user's unit. */
 function tightBendError(bend: number, workspace: WorkplaneWorkspaceSettings) {
-  return t("edge.errorTightBend", { bend: `${formatLengthMm(tightBendShown(bend), workspace.accuracy, workspace)} ${lengthDisplayUnit(workspace).label}` });
+  return t("edge.errorTightBend", { bend: `${shownNumber(formatLengthMm(tightBendShown(bend), workspace.accuracy, workspace))} ${lengthDisplayUnit(workspace).label}` });
 }
 
 /** What the status line says when the sharp inner corners at the picked edges were treated first (lib/cadInnerCorners.ts). */
 function innerCornersNotice(corners: { count: number; amount: number }, kind: CadModifierKind | undefined, workspace: WorkplaneWorkspaceSettings) {
-  const size = `${formatLengthMm(corners.amount, workspace.accuracy, workspace)} ${lengthDisplayUnit(workspace).label}`;
+  const size = `${shownNumber(formatLengthMm(corners.amount, workspace.accuracy, workspace))} ${lengthDisplayUnit(workspace).label}`;
   return t(kind === "chamfer" ? "status.edgeInnerCornersChamfered" : "status.edgeInnerCornersRounded", { count: corners.count, size });
 }
 
@@ -2687,7 +2687,7 @@ function spreadMessage(result: DistributeResult, axis: AlignAxis, workspace: Wor
   if (result.moved === 0) return t("status.spreadAlready");
   const label = mirrorAxisLabel(axis);
   if (result.gaps.length > 1) return t("status.spreadRows", { label, count: result.gaps.length });
-  return t("status.spreadOne", { label, gap: `${formatLengthMm(result.gaps[0] ?? 0, workspace.accuracy, workspace)} ${lengthDisplayUnit(workspace).label}` });
+  return t("status.spreadOne", { label, gap: `${shownNumber(formatLengthMm(result.gaps[0] ?? 0, workspace.accuracy, workspace))} ${lengthDisplayUnit(workspace).label}` });
 }
 
 /** The equal-gaps dot beside an axis' line: what a click does, and what Alt on it does. */
@@ -8202,7 +8202,7 @@ export function LayerlingEditor({
         setNotice(t("status.sketchArcStraight"));
         return;
       }
-      const radius = `${formatLengthMm(result.radius, workspaceSettings.accuracy, workspaceSettings)} ${lengthDisplayUnit(workspaceSettings).label}`;
+      const radius = `${shownNumber(formatLengthMm(result.radius, workspaceSettings.accuracy, workspaceSettings))} ${lengthDisplayUnit(workspaceSettings).label}`;
       commitSketchProfile(result.profile, t("status.sketchArcAdded", { radius }));
       setSketchActivePointId(null);
       setSketchSelection(null);
@@ -9093,7 +9093,7 @@ export function LayerlingEditor({
         ? t("status.revolveCreated")
         : sketchOperation === "sweep"
           ? t("status.sweepCreated")
-          : t("status.exactSketchCreated", { height: `${formatLengthMm(resolved.height, workspaceSettings.accuracy, workspaceSettings)} ${lengthDisplayUnit(workspaceSettings).label}` });
+          : t("status.exactSketchCreated", { height: `${shownNumber(formatLengthMm(resolved.height, workspaceSettings.accuracy, workspaceSettings))} ${lengthDisplayUnit(workspaceSettings).label}` });
     const earlierRefusal = commitRefusalRef.current;
     commitRefusalRef.current = null;
     commitShapes(nextShapes, resolved.id, built);
@@ -15363,7 +15363,7 @@ export function LayerlingEditor({
       sizeRefusedError: null,
     } : latest);
     const workspace = workspaceSettingsRef.current;
-    setNotice(t("status.edgeLargestFound", { size: `${session.outward ? "-" : ""}${formatLengthMm(amount, workspace.accuracy, workspace)} ${lengthDisplayUnit(workspace).label}` }), true);
+    setNotice(t("status.edgeLargestFound", { size: `${session.outward ? "-" : ""}${shownNumber(formatLengthMm(amount, workspace.accuracy, workspace))} ${lengthDisplayUnit(workspace).label}` }), true);
   }, [edgeModifierMaxAmount, keepEdgeSetting, postCadModifierRequestAsync]);
 
   useEffect(() => {
@@ -15836,7 +15836,7 @@ export function LayerlingEditor({
       commitShapes(
         next,
         selectedIds,
-        t(delta > 0 ? "status.selectionRaisedBy" : "status.selectionLoweredBy", { distance: `${formatLengthMm(Math.abs(delta), workspaceSettingsRef.current.accuracy, workspaceSettingsRef.current)} ${lengthDisplayUnit(workspaceSettingsRef.current).label}` }),
+        t(delta > 0 ? "status.selectionRaisedBy" : "status.selectionLoweredBy", { distance: `${shownNumber(formatLengthMm(Math.abs(delta), workspaceSettingsRef.current.accuracy, workspaceSettingsRef.current))} ${lengthDisplayUnit(workspaceSettingsRef.current).label}` }),
         `move:${selectedIds.join(",")}`,
       );
     },
@@ -19870,7 +19870,7 @@ export function LayerlingEditor({
   /** Why a wrap failed, in the units the editor shows. */
   const cylinderWrapErrorText = useCallback((error: CylinderWrapError, bodies: readonly WorkplaneShape[], diameter: number) => {
     const workspace = workspaceSettingsRef.current;
-    const length = (value: number) => `${formatLengthMm(value, workspace.accuracy, workspace)} ${lengthDisplayUnit(workspace).label}`;
+    const length = (value: number) => `${shownNumber(formatLengthMm(value, workspace.accuracy, workspace))} ${lengthDisplayUnit(workspace).label}`;
     if (error === "tooWide") {
       const flat = boundsForShapes([...bodies]);
       const width = flat.maxX - flat.minX;
@@ -19943,7 +19943,7 @@ export function LayerlingEditor({
     commitShapes(
       shapesRef.current.map((shape) => wrappedById.get(shape.id) ?? shape),
       wrapped.map((shape) => shape.id),
-      t(inward ? "status.wrappedInward" : "status.wrappedAround", { diameter: `${formatLengthMm(usedDiameter, workspace.accuracy, workspace)} ${lengthDisplayUnit(workspace).label}` }),
+      t(inward ? "status.wrappedInward" : "status.wrappedAround", { diameter: `${shownNumber(formatLengthMm(usedDiameter, workspace.accuracy, workspace))} ${lengthDisplayUnit(workspace).label}` }),
     );
   }, [commitShapes, cylinderWrapErrorText, dismissNotice, selectedShapes]);
 
@@ -27552,7 +27552,7 @@ export function LayerlingEditor({
           ...(typeof params.color === "string" && params.color.trim() ? { color: params.color.trim() } : {}),
         };
         const placed = placeSketchShape(named, made.workplane, null);
-        commitShapes([...currentShapes(), placed], placed.id, t("status.exactSketchCreated", { height: `${formatLengthMm(placed.height, workspaceSettingsRef.current.accuracy, workspaceSettingsRef.current)} ${lengthDisplayUnit(workspaceSettingsRef.current).label}` }));
+        commitShapes([...currentShapes(), placed], placed.id, t("status.exactSketchCreated", { height: `${shownNumber(formatLengthMm(placed.height, workspaceSettingsRef.current.accuracy, workspaceSettingsRef.current))} ${lengthDisplayUnit(workspaceSettingsRef.current).label}` }));
         return { ...counts, object: mcpShapeSummary(placed) };
       }
 
@@ -27592,7 +27592,7 @@ export function LayerlingEditor({
           ...(typeof params.color === "string" && params.color.trim() ? { color: params.color.trim() } : {}),
         };
         const placed = placeSketchShape(named, made.workplane, null);
-        commitShapes([...currentShapes(), placed], placed.id, t("status.exactSketchCreated", { height: `${formatLengthMm(placed.height, workspaceSettingsRef.current.accuracy, workspaceSettingsRef.current)} ${lengthDisplayUnit(workspaceSettingsRef.current).label}` }));
+        commitShapes([...currentShapes(), placed], placed.id, t("status.exactSketchCreated", { height: `${shownNumber(formatLengthMm(placed.height, workspaceSettingsRef.current.accuracy, workspaceSettingsRef.current))} ${lengthDisplayUnit(workspaceSettingsRef.current).label}` }));
         return { ...counts, object: mcpShapeSummary(placed) };
       }
 
@@ -27637,7 +27637,7 @@ export function LayerlingEditor({
           ...(typeof params.color === "string" && params.color.trim() ? { color: params.color.trim() } : {}),
         };
         const placed = placeSketchShape(named, made.workplane, null);
-        commitShapes([...currentShapes(), placed], placed.id, t("status.exactSketchCreated", { height: `${formatLengthMm(placed.height, workspaceSettingsRef.current.accuracy, workspaceSettingsRef.current)} ${lengthDisplayUnit(workspaceSettingsRef.current).label}` }));
+        commitShapes([...currentShapes(), placed], placed.id, t("status.exactSketchCreated", { height: `${shownNumber(formatLengthMm(placed.height, workspaceSettingsRef.current.accuracy, workspaceSettingsRef.current))} ${lengthDisplayUnit(workspaceSettingsRef.current).label}` }));
         return { ...counts, object: mcpShapeSummary(placed) };
       }
 
@@ -29962,7 +29962,7 @@ export function LayerlingEditor({
       const selected = new Set(selectedIds);
       // J held (or the setting): the shape's own axes stand in for the workplane's, also for a tilted shape.
       const frame = moveFrame(placementWorkplane, alongShape, selectedIds, shapesRef.current);
-      const distance = `${formatLengthMm(Math.abs(deltaX) + Math.abs(deltaZ), workspaceSettingsRef.current.accuracy, workspaceSettingsRef.current)} ${lengthDisplayUnit(workspaceSettingsRef.current).label}`;
+      const distance = `${shownNumber(formatLengthMm(Math.abs(deltaX) + Math.abs(deltaZ), workspaceSettingsRef.current.accuracy, workspaceSettingsRef.current))} ${lengthDisplayUnit(workspaceSettingsRef.current).label}`;
       // Right and up on the keys mean right and away on the screen: each picks
       // the workplane axis that points that way most, so after turning the
       // view the keys still go where the arrows point (as in similar tools).

@@ -13,7 +13,7 @@ import { loadedManifoldRuntime } from "@/lib/manifoldHandle";
 import { ADDITION, Brush, Evaluator, HOLLOW_INTERSECTION, HOLLOW_SUBTRACTION, INTERSECTION, SUBTRACTION, type CSGOperation } from "three-bvh-csg";
 import * as THREE from "three";
 import { ownerCoveringTriangle } from "@/lib/partColorCover";
-import { numberLocale, t, tPlural } from "@/lib/i18n";
+import { numberLocale, shownNumber, t, tPlural } from "@/lib/i18n";
 import { localizedErrorDetail } from "@/lib/userErrors";
 import { displayShapeName } from "@/lib/shapeCatalog";
 import { currentLengthUnitLabel, formatLengthMm, formatLengthWithUnit } from "@/lib/measurementUnits";
@@ -2129,7 +2129,7 @@ export const DEFAULT_STRETCH_LENGTH = 10;
 /** A stretch's length for the status line, in the workspace's unit, without trailing zeros: "20 mm", "12.5 mm", "1⅝ in". */
 export function stretchLengthLabel(length: number) {
   const shown = formatLengthMm(Math.abs(length), 2);
-  return `${/^\d+\.\d+$/.test(shown) ? String(Number(shown)) : shown} ${currentLengthUnitLabel()}`;
+  return `${shownNumber(/^\d+\.\d+$/.test(shown) ? Number(shown) : shown)} ${currentLengthUnitLabel()}`;
 }
 
 /** The status line after a stretch: how many objects got how much longer or shorter. */

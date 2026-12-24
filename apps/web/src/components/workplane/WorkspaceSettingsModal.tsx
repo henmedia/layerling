@@ -106,7 +106,7 @@ import {
   MIN_BENT_TUBE_SIZE,
   MIN_BENT_TUBE_WALL,
 } from "@/lib/bentTubeGeometry";
-import { numberLocale, t, type MessageKey } from "@/lib/i18n";
+import { numberLocale, shownNumber, t, type MessageKey } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
 import {
   readStartCornerRulerPlace,
@@ -2135,7 +2135,7 @@ export function WorkspaceSettingsModal({
                               if (event.key === "Enter") event.currentTarget.blur();
                             }}
                           />
-                          <small>{t("workspace.appDefault", { value: `${selectedShapeAppDefaults[key]} mm` })}</small>
+                          <small>{t("workspace.appDefault", { value: `${shownNumber(selectedShapeAppDefaults[key])} mm` })}</small>
                         </label>
                       ))}
                     </div>
@@ -2199,7 +2199,7 @@ export function WorkspaceSettingsModal({
                                   }}
                                 />
                                 <small>{t(selectedShapePlayStart[field.key] !== undefined ? "workspace.fitTestDefault" : "workspace.appDefault", {
-                                    value: `${field.step === 1 ? Math.round(field.defaultValue) : Number(field.defaultValue.toFixed(workspace.accuracy))}${field.unit ? ` ${field.unit}` : ""}`,
+                                    value: `${field.step === 1 ? Math.round(field.defaultValue) : shownNumber(Number(field.defaultValue.toFixed(workspace.accuracy)))}${field.unit ? ` ${field.unit}` : ""}`,
                                   })}</small>
                               </label>
                             );
@@ -2995,7 +2995,7 @@ function CustomSnapGridList({
             <span>mm</span>
           </label>
           <span className="workspace-custom-snap-steps" aria-hidden="true">
-            {customSnapGridDivisors(grid).map((divisor) => Number((grid.size / divisor).toFixed(4))).join(" · ")}
+            {customSnapGridDivisors(grid).map((divisor) => shownNumber(Number((grid.size / divisor).toFixed(4)))).join(" · ")}
           </span>
           <label className="workspace-custom-snap-parts">
             <input

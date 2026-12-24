@@ -11,7 +11,7 @@ import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
 import { LineSegments2 } from "three/examples/jsm/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/examples/jsm/lines/LineSegmentsGeometry.js";
 import { type AppThemePalette, type ResolvedAppTheme } from "@/lib/appTheme";
-import { t, type MessageKey } from "@/lib/i18n";
+import { shownNumber, t, type MessageKey } from "@/lib/i18n";
 import { currentLengthUnitLabel, currentZeroThresholdMm, displayToMillimeters, formatLengthMm, formatMeasurementNumber, lengthDisplayUnit, millimetersToDisplay, parseLengthInput } from "@/lib/measurementUnits";
 import { cornerRulerArmCursor, CORNER_RULER_DEFAULT_ARM_ELEVATION, computeCornerRulerRelativeCoordinates, cornerRulerArmsShown, cornerRulerAxisModes, cornerRulerElevationFieldBesideBody, cornerRulerDimensionMatchesFromCorner, cornerRulerFlatRotation, cornerRulerTicks, pointAlongRuler, rulerDimensionMatch, rulerLiesFlat, spreadCornerRulerFields, thinCornerRulerLabels, worldAxisNameOfDirection, type CornerRulerAxis, type CornerRulerAxisModes, type CornerRulerFrame, type CornerRulerMode, type RulerDimensionField, type RulerDimensionMatch, type RulerPose } from "@/lib/rulerDimensions";
 import { type PlacementPoint, type PlacementWorkplane } from "@/lib/placementWorkplane";
@@ -1533,7 +1533,7 @@ export function NoteOverlay({
               const offset = pointCardOffsets[note.id] ?? pointCardOffset;
               const alongX = typeof note.z2 === "number" && Math.abs(note.z2 - note.z) < 1e-4;
               const alongZ = typeof note.x2 === "number" && Math.abs(note.x2 - note.x) < 1e-4;
-              const fmt = (value: number) => formatLengthMm(value, workspace.accuracy, workspace);
+              const fmt = (value: number) => shownNumber(formatLengthMm(value, workspace.accuracy, workspace));
               return (
               <div
                 className="note-card point-card guide-line-card"
@@ -1730,7 +1730,7 @@ function TapeTip({ className, x, top, children }: { className: string; x: number
 /** The centre hint, the thickness and the length of the second point, stacked above the pointer. */
 function TapeHoverReadouts({ hover }: { hover: NonNullable<TapeOverlayState["hover"]> }) {
   const readout = hover.preview ?? (hover.thickness && !hover.centre
-    ? t("camera.tapeThickness", { thickness: `${hover.thickness.text} ${currentLengthUnitLabel()}` })
+    ? t("camera.tapeThickness", { thickness: `${shownNumber(hover.thickness.text)} ${currentLengthUnitLabel()}` })
     : null);
   // On a centre the hint already sits there, so the length goes beyond it, on the same side.
   const { centre, readout: place } = tapeReadoutStack(hover.screenY, Boolean(hover.centre), readout ? readout.split("\n").length : 0);
@@ -1867,7 +1867,7 @@ export function TapeOverlay({
             className={`tape-label editable ${hoverClass(segment)}`}
             style={{ left: segment.labelX, top: segment.labelY }}
             title={hint}
-            aria-label={t("camera.tapeDistance", { length: `${segment.label} ${currentLengthUnitLabel()}` })}
+            aria-label={t("camera.tapeDistance", { length: `${shownNumber(segment.label)} ${currentLengthUnitLabel()}` })}
             onPointerDown={(event) => {
               // Shift or Ctrl/Cmd held in Add measurement deletes the measurement here as on its line (#1613).
               if (quickDelete) {

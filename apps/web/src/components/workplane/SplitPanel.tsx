@@ -9,7 +9,7 @@ import { MAX_SPLIT_PIECES, SPLIT_AXIS_DISPLAY_ORDER, clampSplitPieces, splitAxis
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
-import { numberLocale, t, tPlural } from "@/lib/i18n";
+import { numberLocale, shownNumber, t, tPlural } from "@/lib/i18n";
 import { fromPrinterPlay } from "@/lib/printerPlay";
 import { SNAP_FIT_STRAIN_PLA, SNAP_FIT_STRAIN_TOUGH } from "@/lib/snapFit";
 import { CUSTOM_MAGNET_SIZE, MAGNET_POCKET_SIZES, magnetPocketSummary, magnetSizeFromId, magnetSizeId, magnetSizeName, MAX_MAGNET_POCKET_DIAMETER, MAX_MAGNET_POCKET_HEIGHT, MIN_MAGNET_POCKET_DIAMETER, MIN_MAGNET_POCKET_HEIGHT } from "@/lib/magnetPocket";
@@ -1009,7 +1009,7 @@ export function SplitPanel({
                 if (size) onConnectorsChange({ magnetDiameter: size.diameter, magnetHeight: size.height });
               }}
             >
-              {MAGNET_POCKET_SIZES.map((size) => <option key={`${size.diameter}x${size.height}`} value={`${size.diameter}x${size.height}`}>{t("magnetPocket.sizeOption", { size: magnetSizeName(size) })}</option>)}
+              {MAGNET_POCKET_SIZES.map((size) => <option key={`${size.diameter}x${size.height}`} value={`${size.diameter}x${size.height}`}>{t("magnetPocket.sizeOption", { size: shownNumber(magnetSizeName(size)) })}</option>)}
               <option value={CUSTOM_MAGNET_SIZE}>{t("magnetPocket.custom")}</option>
             </select>
           </label>
@@ -1221,7 +1221,7 @@ function SplitFitSection({ bed, source, margin, plan, overhang, refusal, workspa
   onMarginChange: (margin: number) => void;
 }) {
   const unit = lengthDisplayUnit(workspace).label;
-  const shown = (value: number) => formatMeasurementNumber(millimetersToDisplay(value, workspace), workspace.accuracy, displayStepFromMillimeters(0.1, workspace));
+  const shown = (value: number) => shownNumber(formatMeasurementNumber(millimetersToDisplay(value, workspace), workspace.accuracy, displayStepFromMillimeters(0.1, workspace)));
   const ready = plan && plan.status === "ready" ? plan : null;
   const count = (axis: AlignAxis) => ready?.axes.find((entry) => entry.axis === axis)?.count ?? 1;
   return (

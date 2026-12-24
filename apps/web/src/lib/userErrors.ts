@@ -1,4 +1,4 @@
-import { getLanguage, isInterfaceSentence, t } from "@/lib/i18n";
+import { getLanguage, isInterfaceSentence, shownNumber, t } from "@/lib/i18n";
 import type { MessageKey } from "@/lib/messages.en";
 
 /*
@@ -118,7 +118,7 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /The CAD worker could not start|The CAD worker was closed|The CAD worker is not ready|The CAD worker rejected the request|CAD worker could not start/i, key: "edge.errorWorkerFailed" },
   { pattern: /The surface texture took too long/i, key: "status.computeTimedOut" },
   { pattern: /The surface texture worker stopped/i, key: "edge.errorWorkerRestarted" },
-  { pattern: /^The selected edges bend tighter than the fillet radius:.*radius of ([\d.]+) mm/, key: "edge.errorTightBend", values: (m) => ({ bend: `${Number(m[1])} mm` }) },
+  { pattern: /^The selected edges bend tighter than the fillet radius:.*radius of ([\d.]+) mm/, key: "edge.errorTightBend", values: (m) => ({ bend: `${shownNumber(Number(m[1]))} mm` }) },
   { pattern: /cannot be filleted together/i, key: "edge.errorFilletTogether" },
   { pattern: /cannot be chamfered together/i, key: "edge.errorChamferTogether" },
   { pattern: /The CAD kernel could not complete this edge treatment/i, key: "edge.errorKernelFailed" },
@@ -153,7 +153,7 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /All profile paths are open/i, key: "error.sketchOpenPaths" },
   // SVG import and export
   { pattern: /SVG file is empty/i, key: "error.svgEmpty" },
-  { pattern: /SVG is too large\. The maximum supported size is ([\d.]+) MB/i, key: "error.svgTooLarge", values: (m) => ({ size: m[1] }) },
+  { pattern: /SVG is too large\. The maximum supported size is ([\d.]+) MB/i, key: "error.svgTooLarge", values: (m) => ({ size: shownNumber(m[1]) }) },
   { pattern: /SVG entities are not supported|plain SVG document type/i, key: "error.svgEntities" },
   { pattern: /SVG contains invalid NaN geometry/i, key: "error.svgNaN" },
   { pattern: /SVG is too complex|SVG has too many/i, key: "error.svgTooComplex" },

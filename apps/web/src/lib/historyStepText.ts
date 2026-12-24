@@ -1,4 +1,4 @@
-import { getLanguage, translate, translatePlural, type MessageKey } from "@/lib/i18n";
+import { getLanguage, translate, translatePlural, shownNumber, type MessageKey } from "@/lib/i18n";
 import type { Language } from "@/lib/languages";
 import { historyStepShapeNames, type HistoryStepDescription, type HistoryStepDetail } from "@/lib/historyStepDescription";
 import { currentLengthUnitLabel, formatLengthMm } from "@/lib/measurementUnits";
@@ -17,9 +17,12 @@ function trimmed(value: string) {
 
 /** The measure in the workspace's unit, or in millimetres with `millimetres` (for the AI tools). */
 export function historyStepDetailText(detail: HistoryStepDetail, accuracy: number, millimetres = false): string {
-  const length = (mm: number) => (millimetres ? trimmed(mm.toFixed(accuracy)) : trimmed(formatLengthMm(mm, accuracy)));
+  const length = (mm: number) => (millimetres ? trimmed(mm.toFixed(accuracy)) : shownNumber(trimmed(formatLengthMm(mm, accuracy))));
   const unit = millimetres ? "mm" : currentLengthUnitLabel();
-  if (detail.kind === "angle") return `${trimmed(detail.degrees.toFixed(Math.min(accuracy, 2)))}°`;
+  if (detail.kind === "angle") {
+    const degrees = trimmed(detail.degrees.toFixed(Math.min(accuracy, 2)));
+    return `${millimetres ? degrees : shownNumber(degrees)}°`;
+  }
   if (detail.kind === "length") return `${length(detail.mm)} ${unit}`;
   return `${detail.mm.map(length).join(" × ")} ${unit}`;
 }

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
-import { t } from "@/lib/i18n";
+import { shownNumber, t } from "@/lib/i18n";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { useModalDialog } from "@/lib/useModalDialog";
@@ -49,7 +49,7 @@ function HeightColoursDialog({ question, onAnswer }: { question: HeightColourQue
   const movable = useMovablePanel<HTMLDivElement>("layerling.heightColoursPosition");
   const dialogRef = useRef<HTMLElement>(null);
   useModalDialog(dialogRef, { onEscape: () => onAnswer(false), ownEscapeInside: true });
-  const heights = question.heights.map((height) => `${formatLengthMm(height, 2).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "")} ${currentLengthUnitLabel()}`).join(", ");
+  const heights = question.heights.map((height) => `${shownNumber(formatLengthMm(height, 2).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, ""))} ${currentLengthUnitLabel()}`).join(", ");
   return (
     <section
       ref={dialogRef}
