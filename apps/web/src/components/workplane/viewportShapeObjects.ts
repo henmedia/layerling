@@ -440,6 +440,11 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     eggGap: shape.eggGap,
     eggNeck: shape.eggNeck,
     eggPitch: shape.eggPitch,
+    eggTeeth: shape.eggTeeth,
+    eggToothHeight: shape.eggToothHeight,
+    eggCrackAt: shape.eggCrackAt,
+    eggCrackWidth: shape.eggCrackWidth,
+    eggCrackDepth: shape.eggCrackDepth,
     screwBossFastener: shape.screwBossFastener,
     // A boss grouped as a hole is drawn as its hole alone (see screwBossCavityMesh).
     screwBossAsHole: shape.kind === "screwBoss" && shape.hole ? true : undefined,
@@ -1274,6 +1279,11 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     eggGap: shape.eggGap,
     eggNeck: shape.eggNeck,
     eggPitch: shape.eggPitch,
+    eggTeeth: shape.eggTeeth,
+    eggToothHeight: shape.eggToothHeight,
+    eggCrackAt: shape.eggCrackAt,
+    eggCrackWidth: shape.eggCrackWidth,
+    eggCrackDepth: shape.eggCrackDepth,
     screwBossFastener: shape.screwBossFastener,
     // A boss grouped as a hole is drawn as its hole alone (see screwBossCavityMesh).
     screwBossAsHole: shape.kind === "screwBoss" && shape.hole ? true : undefined,

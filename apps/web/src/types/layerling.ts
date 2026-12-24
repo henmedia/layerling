@@ -209,8 +209,8 @@ export type ShapeCustomization = {
    * below the jaw past the opening.
    */
   headNeckStraight?: boolean;
-  /** Egg (Discussion #3018): one body, or two halves that screw, slip or click together. */
-  eggParts?: "whole" | "screw" | "slip" | "click";
+  /** Egg (Discussion #3018): one body, plain or with a jagged crack round it; broken along that crack into two shells; or two halves that screw, slip or click together. */
+  eggParts?: "whole" | "crack" | "broken" | "screw" | "slip" | "click";
   /** Egg: the closed egg's width and height, mm; its box follows from them. */
   eggWidth?: number;
   eggHeight?: number;
@@ -225,6 +225,13 @@ export type ShapeCustomization = {
   eggGap?: number;
   eggNeck?: number;
   eggPitch?: number;
+  /** Egg with a crack: how many teeth it has round the egg, how high they are and how high its middle lies, both as shares of the height. */
+  eggTeeth?: number;
+  eggToothHeight?: number;
+  eggCrackAt?: number;
+  /** Egg in one piece with a crack: the groove's width and depth, mm. */
+  eggCrackWidth?: number;
+  eggCrackDepth?: number;
   /** Screw boss: what goes into its hole - a heat-set insert, a self-tapping screw, or a hole of one's own. */
   screwBossFastener?: "insert" | "selfTapping" | "custom";
   /** Screw boss: the size from its list (M3, #4-40, ST2.9 ...); the hole follows it unless typed in. */
@@ -1780,8 +1787,8 @@ export type WorkplaneShape = {
    * below the jaw past the opening.
    */
   headNeckStraight?: boolean;
-  /** Egg (Discussion #3018): one body, or two halves that screw, slip or click together. */
-  eggParts?: "whole" | "screw" | "slip" | "click";
+  /** Egg (Discussion #3018): one body, plain or with a jagged crack round it; broken along that crack into two shells; or two halves that screw, slip or click together. */
+  eggParts?: "whole" | "crack" | "broken" | "screw" | "slip" | "click";
   /** Egg: the closed egg's width and height, mm; its box follows from them. */
   eggWidth?: number;
   eggHeight?: number;
@@ -1796,6 +1803,13 @@ export type WorkplaneShape = {
   eggGap?: number;
   eggNeck?: number;
   eggPitch?: number;
+  /** Egg with a crack: how many teeth it has round the egg, how high they are and how high its middle lies, both as shares of the height. */
+  eggTeeth?: number;
+  eggToothHeight?: number;
+  eggCrackAt?: number;
+  /** Egg in one piece with a crack: the groove's width and depth, mm. */
+  eggCrackWidth?: number;
+  eggCrackDepth?: number;
   /** Screw boss: what goes into its hole - a heat-set insert, a self-tapping screw, or a hole of one's own. */
   screwBossFastener?: "insert" | "selfTapping" | "custom";
   /** Screw boss: the size from its list (M3, #4-40, ST2.9 ...); the hole follows it unless typed in. */

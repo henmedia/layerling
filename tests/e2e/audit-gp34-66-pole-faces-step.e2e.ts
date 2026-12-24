@@ -42,7 +42,7 @@ const profileEdges = (profile: Parameters<typeof profileExtrusionSolid>[1], forS
   cad.getSubShapes(profileExtrusionSolid(cad, profile, { forStep }), "edge").map((edge) => cad.getBoundingBox(edge));
 
 describe("round faces with poles in a STEP file (audit gp34-66)", () => {
-  it.each(["whole", "slip", "click", "screw"] as EggParts[])("egg, %s: comes back whole", { timeout: 240000 }, async (eggParts) => {
+  it.each(["whole", "crack", "broken", "slip", "click", "screw"] as EggParts[])("egg, %s: comes back whole", { timeout: 240000 }, async (eggParts) => {
     for (const [eggWidth, eggHeight] of [[45, 60], [57, 60], [90, 60], [120, 60]]) {
       const fields = { eggParts, eggWidth, eggHeight, eggWidest: 0.42 };
       const egg = canonicalizeShape({ ...makeShapeFromAsset(shapeDefaultsAsset("egg")!, { x: 0, z: 0, elevation: 0 }), id: "egg", ...fields, ...eggFootprint(fields) } as WorkplaneShape);
@@ -51,7 +51,7 @@ describe("round faces with poles in a STEP file (audit gp34-66)", () => {
       const what = `${eggWidth} x ${eggHeight}`;
       expect(cad.isValid(back), what).toBe(true);
       expect(share(back, meshVolume(own)), what).toBeLessThan(0.002);
-      expect(cad.getSubShapes(back, "solid").length, what).toBe(eggParts === "whole" ? 1 : 2);
+      expect(cad.getSubShapes(back, "solid").length, what).toBe(eggParts === "whole" || eggParts === "crack" ? 1 : 2);
     }
   });
 
