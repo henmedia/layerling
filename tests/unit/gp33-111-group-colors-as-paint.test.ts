@@ -9,7 +9,7 @@ import { addMesh, buildPartColoredMeshGeometry, getPartColoredMeshGeometry } fro
 import { colorSplitSource, splitShapesByColors } from "@/lib/colorSplitShapes";
 import { buildGroupedShapeFromSelection, exportColorOrder, exportFaceColors, groupedShape, multicolorExportSolids, splitShapeIfCrossed, splitShapesByPlane } from "@/lib/editorBooleans";
 import { meshForShape, setManifoldAssetBase } from "@/lib/editorMeshCore";
-import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
+import { forgetManifoldRuntime, loadedManifoldRuntime, rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { simplifyTrianglePositions } from "@/lib/meshSimplify";
 import type { PaintStroke } from "@/lib/paint";
 import { paintedWorldMesh } from "@/lib/paintMesh";
@@ -217,6 +217,33 @@ describe("a Multicolor cut group as one painted body (gp33-111)", () => {
     return out;
   };
 
+  it("a new face over two parts is divided where they meet; without the kernel it has one colour, and the body its triangles", async () => {
+    const source = await halves();
+    const lower = meshForShape(box("lower", "#888888", 0, { width: 40, height: 18 }));
+    const made = splitShapeFromWorldPositions(source, lower.faces.flatMap((face) => face.flatMap((corner) => lower.vertices[corner])), "made", "made")!;
+    const top = (shape: WorkplaneShape) => {
+      const { mesh, faceColors } = paintedWorldMesh(shape)!;
+      const out: Record<string, number> = {};
+      mesh.faces.forEach((face, index) => {
+        const [a, b, c] = face.map((corner) => new THREE.Vector3(...mesh.vertices[corner]));
+        if (Math.min(a.y, b.y, c.y) > 17.99) add(out, faceColors[index] ?? shape.color, new THREE.Triangle(a, b, c).getArea());
+      });
+      return out;
+    };
+    const divided = withGroupColorsAsPaint(source, made);
+    expect(closed(divided)).toBe(true);
+    expectSameAreas(top(divided), { [RED]: 400, [BLUE]: 400 });
+    const runtime = loadedManifoldRuntime()!;
+    forgetManifoldRuntime();
+    try {
+      const whole = withGroupColorsAsPaint(source, made);
+      expect(whole.importedMesh!.triangleCount).toBe(made.importedMesh!.triangleCount);
+      expect(Object.values(top(whole))).toEqual([800]);
+    } finally {
+      rememberManifoldRuntime(runtime);
+    }
+  });
+
   it("twisted, it is a twisted body in the same colours, closed, and Split by colours takes it", async () => {
     // The hole in the way of a face two parts share, and one with a taper too.
     for (const over of [{ extrudeTwist: 45 }, { extrudeTwist: -120, taperTopWidth: 25, taperTopDepth: 12, rotation: 30 }]) {
@@ -283,6 +310,18 @@ describe("a Multicolor cut group as one painted body (gp33-111)", () => {
     expect(withColorsBuiltAgain({ ...stale, color: GREEN }, fresh)).toBeNull();
     expect(withColorsBuiltAgain({ ...stale, color: BLUE }, fresh)).toBeNull();
     expect(withColorsBuiltAgain({ ...stale, paint: stale.paint!.map((stroke) => ({ ...stroke, color: GREEN })) }, fresh)).toBeNull();
+  });
+
+  it("a pattern that is a part of its own is no paint: laid again in another colour, or without the part, nothing is lost", () => {
+    const patch = { mode: "circle", size: [20, 20, 20], point: [0, 20, 0], normal: [0, 1, 0], diameter: 6, color: GREEN } as PaintStroke;
+    const bundle = (body: WorkplaneShape, color: string) => ({ ...box("bundle", body.color, 0), groupOperation: "bundle", surfaceTexture: { pattern: "bricks" }, groupedShapes: [body, box("pattern", color, 0)] }) as unknown as WorkplaneShape;
+    const [plain, mesh] = [box("body", RED, 0, { paint: [patch] }), box("body", RED, 0)];
+    expect(lostItsColors(bundle(mesh, BLUE), bundle(mesh, GREEN))).toBe(false);
+    expect(lostItsColors(bundle(mesh, BLUE), mesh)).toBe(false);
+    // The raised pattern leaves the body its paint; a texture without the part takes it, whatever colour the pattern has.
+    expect(lostItsColors(bundle(plain, BLUE), bundle(plain, BLUE))).toBe(false);
+    expect(lostItsColors(bundle(plain, BLUE), mesh)).toBe(true);
+    expect(lostItsColors(plain, bundle(mesh, GREEN))).toBe(true);
   });
 
   it("says when a step took the colours off", async () => {

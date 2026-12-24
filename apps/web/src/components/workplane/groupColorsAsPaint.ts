@@ -24,6 +24,7 @@ import type { PaintStroke, PaintVec3 } from "@/lib/paint";
 import { dividedImportedMesh, paintBaseMesh, paintBodyMatrix, rebasePaintStrokes, withRebasedPaint } from "@/lib/paintMesh";
 import { withFaceColors } from "@/lib/pieceOfPaintedBody";
 import { paintFaceRuns } from "@/lib/slicerPaint";
+import { isSurfacePatternBundle } from "@/lib/surfaceTextureShape";
 import { canonicalizeShape, preservesEdgeTreatmentSize, shapeDepth, shapeHasExtrudeDeform, shapeHasShapeDeform, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -689,12 +690,16 @@ export async function splitShapesByPlaneInColors(...[targets, plane, stillCurren
   return splitShapesByPlaneOffThread(targets, plane, stillCurrent, signal, connectors, stretch, rebuildGroup, stretchOptions, coloredGroupAsPaintedBody);
 }
 
+/** The body of a texture whose pattern is a part of its own, any other shape itself: the pattern's colour is no paint. */
+const withoutPatternPart = (shape: WorkplaneShape) => (isSurfacePatternBundle(shape) ? shape.groupedShapes![0] : shape);
+
 /** Whether a step took all colours but its own off a body: the message then says so. */
 export function lostItsColors(before: WorkplaneShape, after: WorkplaneShape): boolean {
-  const own = exportColorKey(after.color);
-  const had = exportColorOrder([before]);
+  const body = withoutPatternPart(after);
+  const own = exportColorKey(body.color);
+  const had = exportColorOrder([withoutPatternPart(before)]);
   if (had.length < 2) return false;
-  const has = exportColorOrder([after]);
+  const has = exportColorOrder([body]);
   return !had.some((color) => color !== own && has.includes(color));
 }
 
