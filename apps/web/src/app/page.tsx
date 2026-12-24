@@ -156,7 +156,7 @@ import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE, normalizeSnapGrid, norm
 import type { GridSize, ProjectAsset, ProjectAttachment, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { attachmentsFingerprint } from "@/lib/projectAttachments";
 import { DESIGN_SIDES_EVENT, designPartsOf, designSidesOf, joinedSides, sameFiles, sameNotes, serverDesignParts, serverFilesChanged, serverPartsLimitText, sidesContents, sidesUnsent, type DesignSides, type HeldDesignState, type PackedDesignParts, type ServerDesignParts } from "@/lib/serverDesignParts";
-import { answerForOpenDesigns, openInAnotherTab } from "@/lib/serverDesignTabs";
+import { answerForOpenDesigns, canAskOtherTabs, openInAnotherTab } from "@/lib/serverDesignTabs";
 import { useHeightColoursQuestion } from "@/components/HeightColoursQuestion";
 
 type AppView = "dashboard" | "editor";
@@ -1813,8 +1813,8 @@ export default function Home() {
    */
   const settledInOtherTab = async (projectId: string) => {
     const look = serverDesignParts(projectId);
-    // Nobody can be asked where the browser has no channel: no wait for an answer that cannot come.
-    if (!look.ofAnotherTab() || typeof BroadcastChannel === "undefined" || serverPartsOf(projectId).busy()) return false;
+    // Nobody can be asked where the browser opens no channel: no wait for an answer that cannot come.
+    if (!look.ofAnotherTab() || !canAskOtherTabs() || serverPartsOf(projectId).busy()) return false;
     const stored = await loadProjectShapes(projectId).catch(() => null);
     if (!stored) return false;
     const state = heldDesignState(projectShapeCacheEntry(stored.revision, stored.shapes, stored.history, stored.historyIndex, stored.assets, stored.attachments));
@@ -1883,8 +1883,21 @@ export default function Home() {
   const readShapeEntriesRef = useRef(new WeakSet<ProjectShapeCacheEntry>());
   /** Server designs whose stored state the list of designs could not tell the other tabs of. */
   const unlistedProjectsRef = useRef(new Set<string>());
+  /**
+   * The bodies, notes and files of a server design's states as the editor handed them on. Those that follow each other
+   * with the same ones share one, and `stored` says whether the browser's storage has had them.
+   */
+  const handedOnRef = useRef(new WeakMap<ProjectShapeCacheEntry, { bodies: string; parts: ReturnType<typeof designPartsOf>; stored: boolean }>());
+  /** A save is under way that brings the storage something new; not one for a setting or a shorter history. */
+  const storesSomethingNew = (projectId: string) => {
+    if (!(projectId in projectShapeSaveQueuesRef.current)) return false;
+    const cached = projectShapesByIdRef.current[projectId];
+    if (!cached || !editorHistoryLoaded || !(handedOnRef.current.get(cached)?.stored ?? storedShapeEntriesRef.current.has(cached))) return true;
+    const open = serverPartsOf(projectId).holds?.();
+    return open !== undefined && !sameDesignState(open, heldDesignState(cached));
+  };
   /** The browser's storage did not take the state of here, has not taken it yet, or could not note what another tab has to know of it. */
-  const isOnlyHere = (projectId: string) => unsavedProjectsRef.current.has(projectId) || projectId in projectShapeSaveQueuesRef.current
+  const isOnlyHere = (projectId: string) => unsavedProjectsRef.current.has(projectId) || storesSomethingNew(projectId)
     || unlistedProjectsRef.current.has(projectId) || serverPartsOf(projectId).unnoted;
   const sameDesignState = (first: HeldDesignState, second: HeldDesignState) => first.bodies === second.bodies
     && sameNotes(designPartsOf(first).notes, designPartsOf(second).notes) && sameFiles(first.attachments, second.attachments);
@@ -3090,7 +3103,19 @@ export default function Home() {
     nextProjectRevisionRef.current = revision;
     newestRequestedRevision.set(snapshot.projectId, revision);
     const entry = projectShapeCacheEntryFromEditor(revision, snapshot.shapes, snapshot.history, snapshot.historyIndex, snapshot.assets, snapshot.attachments);
-    if (editorHistoryLoaded) serverPartsOf(snapshot.projectId).handedOn(revision, bodiesFingerprint(snapshot.shapes), designPartsOf(entry));
+    const isServerDesign = () => projectsRef.current.some((project) => project.id === snapshot.projectId && project.sharedProject);
+    if (editorHistoryLoaded) {
+      const bodies = bodiesFingerprint(snapshot.shapes);
+      const parts = designPartsOf(entry);
+      serverPartsOf(snapshot.projectId).handedOn(revision, bodies, parts);
+      if (isServerDesign()) {
+        const last = projectShapesByIdRef.current[snapshot.projectId];
+        const before = last && (handedOnRef.current.get(last)
+          ?? { bodies: bodiesFingerprint(last.shapes), parts: designPartsOf(last), stored: storedShapeEntriesRef.current.has(last) });
+        const same = before && before.bodies === bodies && sameNotes(before.parts.notes, parts.notes) && sameFiles(before.parts.attachments, parts.attachments);
+        handedOnRef.current.set(entry, same ? before : { bodies, parts, stored: false });
+      }
+    }
     setProjectShapesById((current) => {
       const existing = current[snapshot.projectId];
       if (existing && existing.revision > revision) {
@@ -3115,7 +3140,6 @@ export default function Home() {
     const queuedSave = previousSave.catch(() => undefined).then(() => saveProjectShapesWhenIdle(snapshot.projectId, entry, saveContext));
     projectShapeSaveQueuesRef.current[snapshot.projectId] = queuedSave;
 
-    const isServerDesign = () => projectsRef.current.some((project) => project.id === snapshot.projectId && project.sharedProject);
     /** The page has a newer state by now, another tab's too: this one is no longer what is here (`keepOnlyHere`). */
     const tookNewer = () => (projectShapesByIdRef.current[snapshot.projectId]?.revision ?? 0) > revision;
     void queuedSave
@@ -3128,6 +3152,11 @@ export default function Home() {
           return;
         }
         serverPartsOf(snapshot.projectId).stored(revision);
+        // A save that finds a newer state of another tab writes nothing and does not say so: looked at once more.
+        const handedOn = handedOnRef.current.get(entry);
+        if (handedOn && !handedOn.stored) {
+          void newerProjectShapesStored(snapshot.projectId, revision).then((newer) => { if (!newer) handedOn.stored = true; }).catch(() => undefined);
+        }
         setProjectSaveFailure(null);
         // Stored with the whole history only: a copy stored with fewer steps is not what memory holds.
         if (!result?.historyTrimmed) storedShapeEntriesRef.current.add(entry);

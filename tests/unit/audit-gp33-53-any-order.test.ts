@@ -560,7 +560,8 @@ function simulate(seed: number, options: Options = {}) {
   const server = { revision: 1, held: { state: stateOf("x"), sides: beside() } as Design };
   const rev = () => `r${server.revision}`;
   const given = (sides: DesignSides) => ({ tapeMeasurements: sides.tape, cornerRulers: sides.rulers, drawingInfo: sides.drawing, workspace: sides.workspace, snapGrid: sides.snapGrid, placementWorkplane: sides.workplane, placementElevation: sides.placementElevation });
-  type Copy = { at: number; state: HeldDesignState };
+  /** `had`: whether the storage has had these bodies and notes, shared by the states that follow each other with the same ones. */
+  type Copy = { at: number; state: HeldDesignState; had?: { stored: boolean } };
 
   /** What the tabs of one browser share: its storage, the stored copy, the list of designs, what stands beside the scene. */
   const browser = (name: "a" | "b") => {
@@ -663,7 +664,8 @@ function simulate(seed: number, options: Options = {}) {
     /** Another tab's copy takes the place of a state that is in this page only: a design of its own first (page.tsx, `keepOnlyHere`). */
     const keepOnlyHere = (theirs: HeldDesignState) => {
       const mine = open?.mine ?? cached?.state;
-      if (!mine || !(onlyHere || toStore || holder.unnoted) || options.fault === "main" || options.fault === "not kept") return;
+      const somethingNew = toStore !== null && !(toStore.had?.stored && mine?.bodies === toStore.state.bodies && sameNotes(designPartsOf(mine).notes, designPartsOf(toStore.state).notes));
+      if (!mine || !(onlyHere || somethingNew || holder.unnoted) || options.fault === "main" || options.fault === "not kept") return;
       if ((mine.bodies === theirs.bodies && sameNotes(designPartsOf(mine).notes, designPartsOf(theirs).notes)) || holder.wasInFile(designPartsOf(mine), mine.bodies)) return;
       if (cached === read && mine === read?.state) return;
       did.keptUnstored += 1;
@@ -744,8 +746,9 @@ function simulate(seed: number, options: Options = {}) {
       hand(mid = false, taken = false) {
         if (!open || (open.held !== null && !mid)) return;
         // Nothing changed, nothing handed over.
-        if (!taken && cached && cached.state.bodies === open.mine.bodies && sameNotes(designPartsOf(cached.state).notes, designPartsOf(open.mine).notes)) return;
-        cached = toStore = { at: ++clock, state: open.mine };
+        const same = cached !== null && cached.state.bodies === open.mine.bodies && sameNotes(designPartsOf(cached.state).notes, designPartsOf(open.mine).notes);
+        if (!taken && same) return;
+        cached = toStore = { at: ++clock, state: open.mine, had: same && cached ? cached.had ?? { stored: cached === read } : { stored: false } };
         holder.handedOn(cached.at, open.mine.bodies, designPartsOf(open.mine));
         // The other tab shows it once it is stored. A change made there in the same moment goes over it, as it always did.
         if (on.tabs.length > 1) own.store();
@@ -769,6 +772,7 @@ function simulate(seed: number, options: Options = {}) {
         toStore = null;
         if (fate.dead) return;
         onlyHere = false;
+        if (copy.had && on.copy === copy) copy.had.stored = true;
         holder.stored(copy.at);
         try {
           list({ at: copy.at });

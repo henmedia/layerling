@@ -89,6 +89,7 @@ vi.mock("@/lib/projectShapesDb", async (original) => {
 
 import Home from "@/app/page";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import { LEGACY_PROJECT_SHAPES_MIGRATED_KEY } from "@/lib/storageMigration";
 
 const PICTURE = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
@@ -840,6 +841,21 @@ describe("Audit gp33-53: a design no editor has open any more", () => {
     expect([here(), await onServer(), server.uploads, await keptVersions()]).toEqual(["a30 [] []", "a30 [] []", [], []]);
   });
 
+  it("the browser opens no channel to other tabs: the card waits for no answer, and the change is kept", async () => {
+    await unsentInOtherTab();
+    vi.stubGlobal("BroadcastChannel", class { constructor() { throw new DOMException("not here", "SecurityError"); } });
+    try {
+      const since = Date.now();
+      await clickCard();
+      await until(() => document.querySelector(".editor-stage.active") && !document.querySelector(".shared-project-card.is-opening") && seen.view, "the editor");
+      expect(Date.now() - since).toBeLessThan(6000);
+      await finish();
+      expect([here(), server.uploads, await keptVersions()].join(" ")).toContain("a30");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("the same, but that tab is closed before it sends: the change stays and goes up from here", async () => {
     await unsentInOtherTab();
     let busy = true;
@@ -1074,6 +1090,63 @@ describe("Audit gp33-53: a design no editor has open any more", () => {
     await otherTabStores(widened(40));
     await pass(3000);
     expect([here(), await keptVersions()]).toEqual(["a40 [] []", []]);
+  });
+
+  type Clock = { stop: () => void; runOn: () => void };
+  /** How many steps the history keeps: stored once more, with nothing changed in the design itself. That save is still held back when this comes back. */
+  const settingChanged = async (clock: Clock) => {
+    clock.stop();
+    const before = seen.stored.get(designs()[0].id)!.revision;
+    await act(async () => (seen.view as { onWorkspaceSettingsChange: (settings: object) => void }).onWorkspaceSettingsChange({ workspace: { ...DEFAULT_WORKPLANE_WORKSPACE, historyLimit: 50 }, snap: "0.5 mm" }));
+    // Handed on to the page by then. Whoever goes on working holds the save back, here until the clock runs again.
+    await act(async () => void window.dispatchEvent(new Event("pointerdown")));
+    await pass(500);
+    expect(seen.stored.get(designs()[0].id)!.revision).toBe(before);
+  };
+  it.each<[string, string[], (clock: Clock) => Promise<void>]>([
+    ["a setting only", [], settingChanged],
+    ["a change", [`${COPY}: a35 [] []`], async (clock) => { await width(35); await settingChanged(clock); }],
+    ["a change taken back", [`${COPY}: a30 [] []`], async (clock) => {
+      await width(35);
+      await finish();
+      await width(30);
+      await settingChanged(clock);
+    }],
+    ["a setting only, after the storage refused the change", [`${COPY}: a35 [] []`], async (clock) => {
+      seen.refuses = true;
+      await width(35);
+      await finish();
+      await settingChanged(clock);
+      seen.refuses = false;
+    }],
+    ["a setting only, after the change found a newer state of the other tab and was not written", [`${COPY}: a35 [] []`], async (clock) => {
+      clock.stop();
+      await act(async () => void window.dispatchEvent(new Event("pointerdown")));
+      await width(35);
+      await pass(500);
+      await otherTabStores(widened(39), false, false);
+      clock.runOn();
+      await pass(3000);
+      expect(await storedCopy(designs()[0].id)).toBe("a39 [] []");
+      await settingChanged(clock);
+    }],
+  ])("a change stored here, a save of %s held back, and another tab stores its own: kept is what the storage never had", async (_, kept, change) => {
+    await openStartPage();
+    await openCard();
+    server.refuse = offline;
+    await width(30);
+    await finish();
+    const [design] = designs();
+    expect(await storedCopy(design.id)).toBe("a30 [] []");
+    const clock = vi.spyOn(performance, "now");
+    try {
+      await change({ stop: () => void clock.mockReturnValue(1), runOn: () => void clock.mockReturnValue(1e9) });
+      await otherTabStores(widened(40));
+    } finally {
+      clock.mockRestore();
+    }
+    await pass(3000);
+    expect([here(), await keptVersions()]).toEqual(["a40 [] []", kept]);
   });
 
   it("another tab stored a change while a drag is held here, and the card is opened: that change is kept beside the file's", async () => {
