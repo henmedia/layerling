@@ -463,7 +463,7 @@ export type SurfaceTextureSettings = {
   /**
    * A pattern out of the body or centred as it was made in 1.213.0: it goes on into the inside faces of a hole (see
    * holesStaySmooth), and only grooves, knurling and honeycomb end under a slope (see slopedIn1213), all others with
-   * their height eased down. Carried and dropped as `knurlLines` is.
+   * their height eased down; bricks have their joints raised, not the bricks (see bricksStand). Carried and dropped as `knurlLines` is.
    */
   asIn1213: boolean;
   projection: SurfaceTextureProjection;
@@ -1795,6 +1795,11 @@ function brickValue(u: number, v: number, s: SurfaceTextureSettings, layout: Sur
   return sunk + (1 - sunk) * joint;
 }
 
+/** Whether the bricks are what is raised: out of the body or centred, but where it is laid again as made up to 1.213.0 (the joints were). */
+function bricksStand(s: SurfaceTextureSettings) {
+  return s.direction !== "inward" && !asOnce(s);
+}
+
 /* Half-timbering and a natural stone wall, for model buildings. */
 
 /** What a field of half-timbering holds (see timberStyle): nothing, a brace rising to the right or to the left, a cross, knee braces. */
@@ -2991,7 +2996,8 @@ function patternValue(u: number, v: number, s: SurfaceTextureSettings, layout: S
     case "topographic":
       return topographicValue(u, v, layout.cell, layout.around, s.seed, s.width, s.profile, s.topoStyle);
     case "bricks":
-      return brickValue(u, v, s, layout, axis, face);
+      // As knurling: the bricks stand and the joints lie low, whichever way it goes.
+      return bricksStand(s) ? 1 - brickValue(u, v, s, layout, axis, face) : brickValue(u, v, s, layout, axis, face);
     case "siding":
       return sidingValue(u, v - sidingOrigin(layout, axis), layout.angle, layout.period, s);
     case "timber":
@@ -9940,10 +9946,10 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     // The bed's rim under squares and triangles from the bottom edge (see bedRimPoints): the side moves, the bottom stays
     // on the bed - moved along both faces' normals the point went below it, and the bed held it back where it was.
     const bed = fromBed ? bedRimPoints(mesh, s, layout) : null;
-    // Bricks laid unevenly with the pattern as a part of its own: per point the share of its move that is the joint's,
+    // Bricks laid unevenly with the pattern as a part of its own (where the joints are the pattern, not the bricks): per point the share of its move that is the joint's,
     // not the brick's own sinking (see brickValue). The part is the joints alone; a brick lying deeper stays in the
     // body's colour (Discussion #2683: with every brick a little deeper, the part was a skin over the whole roof).
-    const jointShare = s.patternPart && !gold && s.pattern === "bricks" && s.brickVary > 0 && !textValue && !smoothed ? new Float64Array(n).fill(1) : null;
+    const jointShare = s.patternPart && !gold && s.pattern === "bricks" && !bricksStand(s) && s.brickVary > 0 && !textValue && !smoothed ? new Float64Array(n).fill(1) : null;
     const evenBricks = jointShare ? { ...s, brickVary: 0 } : s;
     const inwardDepth = s.direction === "inward" ? s.depth : s.direction === "both" ? s.depth / 2 : 0;
     const smallest = Math.min(...base.size.filter((size) => size > 0));

@@ -143,6 +143,50 @@ describe("every raised pattern ends under a slope rising from the edge", () => {
   }, 120_000);
 });
 
+describe("bricks out of the body", () => {
+  /** How much of the front's area lies at the top and how much at the bottom of the relief (each within a tenth of its depth), away from its edges. */
+  const levels = (result: SurfaceTextureResult, [low, high]: [number, number]) => {
+    const { vertices: v, indices } = result;
+    let top = 0, bottom = 0, all = 0;
+    for (let t = 0; t < indices.length; t += 3) {
+      const [a, b, c] = [0, 1, 2].map((k) => [0, 1, 2].map((d) => v[indices[t + k] * 3 + d]));
+      const middle = [0, 1, 2].map((d) => (a[d] + b[d] + c[d]) / 3);
+      if (middle[0] < THICK - 1 || Math.abs(middle[2]) > 9 || Math.abs(middle[1] - WIDE / 2) > 9 || Math.hypot(middle[1] - WIDE / 2, middle[2]) < HOLE + 2) continue;
+      const area = Math.abs((b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1])) / 2;
+      const at = (middle[0] - THICK - low) / (high - low);
+      all += area;
+      if (at > 0.9) top += area;
+      if (at < 0.1) bottom += area;
+    }
+    return { top: top / all, bottom: bottom / all };
+  };
+
+  it("stand out, the joints low, as they do cut into it", () => {
+    const session = createSurfaceTextureSession(slabWithHole());
+    const laid: Partial<SurfaceTextureSettings> = { pattern: "bricks", depth: 0.6, spacing: 8, brickHeight: 3, brickJoint: 0.6 };
+    const spans = { inward: [-0.6, 0], outward: [0, 0.6], both: [-0.3, 0.3] } as const;
+    for (const direction of ["inward", "outward", "both"] as const) {
+      const result = session.apply({ ...laid, direction }, SMALL);
+      expectClosed(result);
+      const { top, bottom } = levels(result, [...spans[direction]]);
+      expect(top, direction).toBeGreaterThan(0.6);
+      expect(bottom, direction).toBeLessThan(0.25);
+      // A design saved before keeps the joints it raised; cut in nothing was to turn over.
+      const saved = levels(session.apply({ ...laid, direction, asIn1213: true }, SMALL), [...spans[direction]]);
+      if (direction === "inward") expect(saved).toEqual({ top, bottom });
+      else expect(saved.bottom, direction).toBeGreaterThan(0.6);
+    }
+  }, 60_000);
+
+  it("laid unevenly, each stand a little less high by its own amount", () => {
+    const result = applySurfaceTexture(slabWithHole(), { pattern: "bricks", direction: "outward", depth: 0.6, spacing: 8, brickHeight: 3, brickJoint: 0.6, brickVary: 1 }, SMALL);
+    expectClosed(result);
+    const { top, bottom } = levels(result, [0, 0.6]);
+    expect(top).toBeLessThan(0.4);
+    expect(bottom).toBeLessThan(0.25);
+  }, 60_000);
+});
+
 describe("the inside faces of a hole", () => {
   /** The faces found, as how many there are for each stretch along x and each way they look. */
   const found = (body: number[]) => {
