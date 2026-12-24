@@ -4,7 +4,7 @@ import { settingKinds } from "../../scripts/layerling-mcp-shape-settings.mjs";
 import { shapeMeshFootprint } from "@/components/SketchWorkspace";
 import { cadModifierEnclosureForShape, cadModifierProfileForShape } from "@/lib/cadProfileExtrusion";
 import { createEggGeometry } from "@/lib/eggGeometry";
-import { EGG_PARTS, EGG_SPACING, eggFootprint, eggPlainWall, eggPlan, type EggParts } from "@/lib/eggPlan";
+import { EGG_PARTS, EGG_SPACING, eggFootprint, eggPlainWall, eggPlan, type EggFields, type EggParts } from "@/lib/eggPlan";
 import { setLanguage } from "@/lib/i18n";
 import { mcpPulleySizePatch } from "@/lib/mcpShapeSettings";
 import { MESSAGES_DE } from "@/lib/messages.de";
@@ -145,6 +145,79 @@ describe("resizing the egg", () => {
   });
 });
 
+/** The volume, and the edges that do not have a face on both sides. */
+function meshFacts(fields: EggFields) {
+  const p = createEggGeometry(fields).getAttribute("position");
+  const ids = new Map<string, number>();
+  const id = (i: number) => {
+    const key = [p.getX(i), p.getY(i), p.getZ(i)].map((value) => Math.round(value * 1e4)).join();
+    if (!ids.has(key)) ids.set(key, ids.size);
+    return ids.get(key)!;
+  };
+  const edges = new Map<string, number>();
+  let volume = 0;
+  const [a, b, c] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  for (let i = 0; i < p.count; i += 3) {
+    [a, b, c].forEach((corner, k) => corner.fromBufferAttribute(p, i + k));
+    volume += a.dot(b.clone().cross(c)) / 6;
+    const t = [id(i), id(i + 1), id(i + 2)];
+    if (new Set(t).size < 3) continue;
+    t.forEach((from, k) => {
+      const to = t[(k + 1) % 3];
+      const key = from < to ? `${from}_${to}` : `${to}_${from}`;
+      edges.set(key, (edges.get(key) ?? 0) + (from < to ? 1 : -1));
+    });
+  }
+  return { volume, open: [...edges.values()].filter((count) => count !== 0).length };
+}
+
+describe("the egg's crack", () => {
+  const everywhere = [3, 4, 9, 24].flatMap((eggTeeth) => [0.02, 0.18, 0.6].flatMap((eggToothHeight) => [0.1, 0.42, 0.52, 0.9].flatMap((eggCrackAt) =>
+    [[45, 60], [2, 3], [120, 40]].flatMap(([eggWidth, eggHeight]) => [{}, { eggBase: 0.7, eggHole: 20, eggWall: 10, eggCrackDepth: 10, eggCrackWidth: 10 }].map((extra) => ({ eggTeeth, eggToothHeight, eggCrackAt, eggWidth, eggHeight, ...extra }))))));
+
+  // Every seventh of them, which meets every value of each setting; EGG_FIT=all takes them all.
+  it("closes everywhere, clear of the floor, the tip and the string hole, and takes away little", { timeout: 120000 }, () => {
+    const wrong: string[] = [];
+    for (const fields of everywhere.filter((_, index) => index % 7 === 0 || process.env.EGG_FIT === "all")) {
+      const said = JSON.stringify(fields);
+      const whole = meshFacts({ ...fields, eggParts: "whole" }).volume;
+      const cracked = meshFacts({ ...fields, eggParts: "crack" });
+      if (cracked.open || !(cracked.volume < whole) || cracked.volume < 0.6 * whole) wrong.push(`crack ${said} open ${cracked.open} ${cracked.volume / whole}`);
+      const plan = eggPlan({ ...fields, eggParts: "broken" });
+      const broken = meshFacts({ ...fields, eggParts: "broken" });
+      if (broken.open || !(broken.volume > 0) || !(broken.volume < whole)) wrong.push(`broken ${said} open ${broken.open} ${broken.volume / whole}`);
+      const crack = plan.crack!;
+      if (!(crack.toothHeight > 0) || crack.bottom < plan.wall || crack.top > plan.eggHeight - plan.wall * 0.5) wrong.push(`place ${said}`);
+    }
+    expect(wrong).toEqual([]);
+  });
+
+  it("has its teeth as high, as many and where they are asked for", () => {
+    const { crack } = eggPlan({ eggParts: "crack", eggTeeth: 7, eggToothHeight: 0.2, eggCrackAt: 0.55, eggCrackWidth: 1.5, eggCrackDepth: 1 });
+    expect(crack).toMatchObject({ teeth: 7, groove: { width: 1.5, depth: 1 } });
+    expect(crack!.middle).toBeCloseTo(33, 9);
+    expect(crack!.top - crack!.bottom).toBeCloseTo(12, 9);
+    expect(eggPlan({ eggParts: "broken" }).crack!.groove).toBeNull();
+    expect(eggPlan({}).crack).toBeNull();
+    expect(eggPlan({ eggParts: "screw", eggTeeth: 5 }).crack).toBeNull();
+  });
+
+  it("keeps the egg's own size, however small, and one body with its box", () => {
+    expect(box(egg({ eggParts: "crack", eggWidth: 3, eggHeight: 4 }))).toEqual([3, 3, 4]);
+    expect(eggPlan(egg({ eggParts: "broken", eggWidth: 10, eggHeight: 12 }))).toMatchObject({ eggWidth: 10, eggHeight: 12 });
+    expect(keepsRoundFootprint(egg({ eggParts: "crack" }))).toBe(true);
+    expect(keepsRoundFootprint(egg({ eggParts: "broken" }))).toBe(false);
+  });
+
+  it("goes to the kernel as a part of its own, with its settings", () => {
+    for (const eggParts of ["crack", "broken"] as const) {
+      const shape = egg({ eggParts, eggTeeth: 5, eggCrackAt: 0.6 });
+      expect(cadModifierProfileForShape(shape)).toBeNull();
+      expect(cadModifierEnclosureForShape(shape)).toMatchObject({ kind: "egg", fields: { eggParts, eggTeeth: 5, eggCrackAt: 0.6 } });
+    }
+  });
+});
+
 describe("the egg from outside", () => {
   it("takes a width or height given to a new one as the closed egg's", () => {
     const made = makeShapeFromAsset(shapeDefaultsAsset("egg")!, undefined, { eggParts: "slip", width: 60, height: 80 });
@@ -157,7 +230,7 @@ describe("the egg from outside", () => {
     expect(mcpPulleySizePatch(shape, { eggWidth: 50, width: 10 })).toMatchObject({ width: 50, eggWidth: 50 });
     expect(mcpPulleySizePatch(shape, { x: 5 })).toEqual({});
     const mine = Object.entries(settingKinds as Record<string, string[]>).filter(([key]) => key.startsWith("egg"));
-    expect(mine).toHaveLength(10);
+    expect(mine).toHaveLength(15);
     expect(mine.every(([, kinds]) => kinds.join() === "egg")).toBe(true);
   });
 
@@ -243,7 +316,7 @@ describe("the egg as an exact body", () => {
   it("tells every failure of its body in the user's language", () => {
     setLanguage("de");
     try {
-      for (const text of ["The egg's lower half came out as 2 shells", "The egg's upper half has no single cone for its thread", "A half of the egg is not a valid solid"]) {
+      for (const text of ["The egg's lower half came out as 2 shells", "The egg's upper half has no single cone for its thread", "The egg's lower shell came out as 2 solids", "The egg's cracked body came out as 0 solids", "A half of the egg is not a valid solid"]) {
         expect(localizedError(text), text).toBe(MESSAGES_DE["error.solidNotValid"]);
       }
     } finally {
