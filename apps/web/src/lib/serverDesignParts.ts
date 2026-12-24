@@ -609,6 +609,8 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
       // Refused here, and the storage did not take that: so it stays, unless another tab wrote a record of another file since.
       const wasRefused = refused;
       refused = Boolean(kept?.refused) || (refused && (!kept?.base || refusedAt === null || kept.base.revision === refusedAt));
+      if (kept?.refused) refusedAt = kept.base?.revision ?? (wasRefused ? refusedAt : null);
+      else if (!refused) refusedAt = null;
       const editor = own.ofAnotherTab() ? inEditor() : null;
       // With nothing known of the file so far the editor may have a change of its own, unless it has what it was opened with.
       const clean = Boolean(editor && (base ? !editor.owes : shown.some((one) => alike(one, editor.contents))));

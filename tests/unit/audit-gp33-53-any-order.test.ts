@@ -350,6 +350,34 @@ describe("the record a browser keeps of a server file", () => {
     }
   });
 
+  it("a refusal read from the record is about the file named there: a newer one lifts it, also after a reload, the same one does not", () => {
+    const reloaded = opened();
+    reloaded.holder.refuse();
+    const later = reloaded.again();
+    later.restore(10, designPartsOf(stateOf("x")), "x");
+    expect(later.full).toBe(true);
+    later.holds = () => stateOf("z");
+    const onNewer = { state: stateOf("z"), file: file({ revision: "r2", bodies: "z", storedAt: 40, copyBodies: "z" }) };
+    fromOtherTab({ storage: reloaded.storage, holder: later }, 40, stateOf("z"), onNewer);
+    later.shows();
+    expect(later.full).toBe(false);
+    // Refused once and opened anew; then another tab is refused on the newer file, and a third one still on that writes.
+    const { storage, holder } = opened();
+    holder.refuse();
+    holder.opened(designPartsOf(stateOf("z")), onNewer.file);
+    let shows = stateOf("z");
+    holder.holds = () => shows;
+    const key = "layerling.serverBase.p";
+    const record = { ...JSON.parse(storage.getItem(key)!), tab: "other" };
+    storage.setItem(key, JSON.stringify({ ...record, refused: true }));
+    holder.restore(40, designPartsOf(shows), "z");
+    storage.setItem(key, JSON.stringify({ ...record, copies: [[50, false]] }));
+    shows = stateOf("w");
+    holder.restore(50, designPartsOf(shows), "w");
+    holder.shows();
+    expect(holder.full).toBe(true);
+  });
+
   it("back at what the other tab stored before, by Undo here: that is a change of this tab", () => {
     const it = opened();
     const { holder } = it;

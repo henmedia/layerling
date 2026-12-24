@@ -1841,7 +1841,8 @@ export default function Home() {
     const here = found?.state ?? null;
     const sameFile = Boolean(parts?.standsOn(revision));
     // The file is the one the change was made in: nothing to take over, and what is here goes up from the other tab.
-    const asItIs = sameFile && Boolean(found?.leftTo);
+    // Not where saving has stopped: opening the file again is what lifts that.
+    const asItIs = sameFile && Boolean(found?.leftTo) && !parts?.full;
     const unsure = Boolean(found?.unsure) && !asItIs;
     const mine = here ?? (existing && existing.id === activeProjectIdRef.current ? projectShapesByIdRef.current[existing.id] : undefined);
     const limit = parts && mine ? parts.limitWith(designPartsOf(mine), designPartsOf(theirs)) : null;

@@ -779,6 +779,22 @@ describe("Audit gp33-53: a design no editor has open any more", () => {
     expect([here(), server.uploads, await keptVersions()]).toEqual([shown, [shown], []]);
   });
 
+  it("the same after a refusal at a limit: opening the card takes the file, and saving goes on", async () => {
+    await openStartPage();
+    await openCard();
+    const key = `layerling.serverBase.${designs()[0].id}`;
+    localStorage.setItem(key, JSON.stringify({ ...JSON.parse(localStorage.getItem(key)!), refused: true }));
+    await otherTabStores((held) => { held.shapes[0] = { ...held.shapes[0], width: 30 }; });
+    await home();
+    const answers = otherTabSends();
+    await openCard();
+    await finish();
+    answers.close();
+    await width(60);
+    await finish();
+    expect([server.uploads, await keptVersions()]).toEqual([["a60 [] []"], [`${COPY}: a30 [] []`]]);
+  });
+
   it("the same, but the file was changed on another computer: that one counts, and the change is kept beside it", async () => {
     await openStartPage();
     await openCard();
