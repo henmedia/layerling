@@ -695,6 +695,8 @@ type SlicerFilaments = {
   volumes: Map<string, Array<{ first: number; last: number; extruder: number; skip: boolean }>>;
   /** Wie der Slicer ein Objekt nennt. */
   objectNames: Map<string, string>;
+  /** What Bambu Studio and OrcaSlicer call a part, by `object/part` as `partExtruder`. */
+  partNames: Map<string, string>;
 };
 
 function fileByName(files: Record<string, Uint8Array>, name: string) {
@@ -728,7 +730,7 @@ function prusaVolumeSkipped(volume: Element) {
 }
 
 function readSlicerFilaments(files: Record<string, Uint8Array>): SlicerFilaments | null {
-  const result: SlicerFilaments = { colors: [], objectExtruder: new Map(), partExtruder: new Map(), volumes: new Map(), objectNames: new Map() };
+  const result: SlicerFilaments = { colors: [], objectExtruder: new Map(), partExtruder: new Map(), volumes: new Map(), objectNames: new Map(), partNames: new Map() };
   let found = false;
 
   const bambuModel = fileByName(files, "Metadata/model_settings.config");
@@ -745,7 +747,10 @@ function readSlicerFilaments(files: Record<string, Uint8Array>): SlicerFilaments
         if (name) result.objectNames.set(id, name);
         [...object.children].filter((child) => localName(child) === "part").forEach((part) => {
           const partId = part.getAttribute("id");
-          if (partId) result.partExtruder.set(`${id}/${partId}`, extruderOf(part));
+          if (!partId) return;
+          result.partExtruder.set(`${id}/${partId}`, extruderOf(part));
+          const partName = metadataOf(part, "name");
+          if (partName) result.partNames.set(`${id}/${partId}`, partName);
         });
       });
     } catch {
@@ -914,6 +919,8 @@ type ColoredTriangles = {
   paintNibbles: number;
   /** An object was left out because Cura says it is no part (curaNoPart). */
   leftOutCura: boolean;
+  /** The slicer's part (as `partNames` names it) the triangles of an object and colour come from, by `item|key`; null for several. */
+  partOf: Map<string, string | null>;
   /** By object in the build, the key of the colour OpenSCAD gave its cut faces. */
   cutKeys: Map<number, string>;
   /** The parts the file refers to and does not hold, by path and id. */
@@ -1116,6 +1123,8 @@ function extractObjectMesh(
   let previousPid: string | null = null;
   let previousP1: string | null = null;
   let own = objectOwn;
+  const slicerPart = context.partId ? `${context.buildObjectId}/${context.partId}` : "";
+  let notedKey: string | null = null;
   for (let i = 0; i < triangleCount; i++) {
     let v1: number, second: number, third: number;
     let trianglePid: string | null;
@@ -1161,6 +1170,13 @@ function extractObjectMesh(
     const found = own ?? extruderFor(volume);
     const key = found?.key ?? "";
     if (found && !out.colors.has(key)) out.colors.set(key, { color: found.color, label: found.label });
+    if (key !== notedKey) {
+      notedKey = key;
+      const group = `${context.item}|${key}`;
+      const known = out.partOf.get(group);
+      if (known === undefined) out.partOf.set(group, slicerPart);
+      else if (known !== slicerPart) out.partOf.set(group, null);
+    }
     // Bemalt zaehlt nur, wo das Dreieck keine eigene Farbe traegt: layerling schreibt zur Farbe auch die Bemalung (#1308).
     const painted = Boolean(paintText) && !(trianglePid && own);
     if (painted) out.painted += 1;
@@ -1227,7 +1243,7 @@ function extractObjectMesh(
  * may nest.
  */
 function gatherMeshes(files: Record<string, Uint8Array>, mainKey: string, main: ModelPart, slicer: SlicerFilaments | null, options: ThreeMfReadOptions, curaAsParts = options.saved === true): ColoredTriangles {
-  const out: ColoredTriangles = { positions: [], items: [], itemNames: [], itemObjectIds: [], keys: [], colors: new Map(), painted: 0, paints: options.paint ? [] : null, refined: new Set(), paintSplitWork: 0, paintDiscardedWork: 0, paintNibbles: 0, leftOutCura: false, cutKeys: new Map(), missing: new Set() };
+  const out: ColoredTriangles = { positions: [], items: [], itemNames: [], itemObjectIds: [], keys: [], colors: new Map(), painted: 0, paints: options.paint ? [] : null, refined: new Set(), paintSplitWork: 0, paintDiscardedWork: 0, paintNibbles: 0, leftOutCura: false, partOf: new Map(), cutKeys: new Map(), missing: new Set() };
   const mainPath = normalizePackagePath(mainKey);
   const parts = new Map<string, ModelPart>([[mainPath, main]]);
   const keyByLowerCase = new Map(Object.keys(files).map((key) => [normalizePackagePath(key), key]));
@@ -1442,7 +1458,7 @@ function readPackage(buffer: ArrayBuffer, options: ThreeMfReadOptions = {}) {
   // 4. The slicer's colour changes by height, by object (Discussion #2108). The slicers keep them in millimetres,
   // whatever unit the model names.
   const heightChanges = readHeightColourChanges(files, [...new Set(triangles.itemObjectIds)], slicer?.colors ?? []);
-  return { ...triangles, heightChanges };
+  return { ...triangles, heightChanges, partNames: slicer?.partNames ?? new Map<string, string>() };
 }
 
 /**
@@ -1745,17 +1761,34 @@ function shapesOfTriangles(fileName: string, triangles: ReturnType<typeof readPa
   const keptObjects = partCounts.size;
   const seenIn = new Map<number, number>();
   // The parts are named after the file as one body would be; that body itself is not built.
+  const baseName = importedMeshName(fileName, "3mf");
+  // The name the slicer gives the part a body is, unless it says nothing the body's name does not say already.
+  const partLabels = keptParts.map(({ item, key }) => {
+    const name = itemLabel(triangles.partNames.get(triangles.partOf.get(`${item}|${key}`) ?? ""));
+    return name === (keptObjects > 1 ? itemLabel(triangles.itemNames[item]) ?? baseName : baseName) ? undefined : name;
+  });
+  const labelsOf = new Map<string, number>();
+  keptParts.forEach(({ item }, index) => {
+    const label = `${item}|${partLabels[index]}`;
+    labelsOf.set(label, (labelsOf.get(label) ?? 0) + 1);
+  });
+  /** The part's name; parts of one name in an object are numbered. */
+  const partLabel = (index: number, nth: number) => {
+    const name = partLabels[index];
+    return name && labelsOf.get(`${keptParts[index].item}|${name}`)! > 1 ? `${name} ${nth}` : name;
+  };
   const shapes = placeColoredParts(
-    importedMeshName(fileName, "3mf"),
-    keptParts.map(({ item, key, positions }) => {
+    baseName,
+    keptParts.map(({ item, key, positions }, index) => {
       const found = triangles.colors.get(key);
       const nth = (seenIn.get(item) ?? 0) + 1;
       seenIn.set(item, nth);
-      // Mehrere Objekte: der Name des Objekts, bei mehreren Farben darin dazu
+      // Mehrere Objekte: der Name des Objekts, bei mehreren Farben darin dazu der Name des Teils, sonst
       // die Farbe - oder, wenn sie keinen Namen hat (ein Filament), ihre Nummer.
+      const part = (partCounts.get(item) ?? 0) > 1 ? partLabel(index, nth) : undefined;
       const label = keptObjects > 1
-        ? [itemLabel(triangles.itemNames[item]), (partCounts.get(item) ?? 0) > 1 ? found?.label || String(nth) : undefined].filter(Boolean).join(" ") || undefined
-        : found?.label;
+        ? [itemLabel(triangles.itemNames[item]), (partCounts.get(item) ?? 0) > 1 ? part || found?.label || String(nth) : undefined].filter(Boolean).join(" ") || undefined
+        : part || found?.label;
       return { color: found?.color, label, positions };
     }),
     (positions) => importedShapeFromTriangleSoup(fileName, positions, undefined, "3mf"),
