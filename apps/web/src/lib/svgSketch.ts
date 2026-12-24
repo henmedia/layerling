@@ -370,7 +370,9 @@ function subPathChain(path: THREE.Path, closed: boolean, tolerance: number): Svg
  * Imports an SVG into the sketch editor (Discussion #2650): supports both closed outlines and open
  * strokes (e.g. a sweep path), keeps the same mm sizing convention as the 3D SVG import, drops
  * zero-length / sub-0.01 mm pieces, merges near-coincident consecutive endpoints into one connected
- * chain, and optionally marks every imported segment as a construction line.
+ * chain, and optionally marks every imported segment as a construction line. A filled path without a
+ * closing command is closed, as browsers show it; as construction lines, which fill nothing, it stays
+ * the open path it is drawn as.
  */
 export function sketchImportFromSvg(
   source: string,
@@ -393,7 +395,7 @@ export function sketchImportFromSvg(
     throw new SvgSketchImportError("invalid", message);
   }
 
-  const subPaths = svgSketchPaths(parsed.paths);
+  const subPaths = svgSketchPaths(parsed.paths, { closeFilled: !options.construction });
   if (!subPaths.length) {
     throw new SvgSketchImportError("empty", "SVG has no drawable paths");
   }

@@ -1568,19 +1568,21 @@ export function svgProfilePaths(paths: readonly THREE.ShapePath[]) {
 }
 
 export type SvgSketchSubPath = { subPath: THREE.Path; closed: boolean };
+/** A chain of open strokes joined where their ends meet, with the strokes it is made of. */
+type JoinedStrokes = SvgSketchSubPath & { strokes: readonly THREE.Path[] };
 
 /**
  * Joins open strokes whose ends meet uniquely within tolerance into connected chains (open or closed).
  * Used by sketch SVG import so a path split into several open pieces (e.g. from Affinity or multiple
  * touching `<line>`/`<path>` elements) comes in as one connected chain.
  */
-function joinedOpenSubPaths(open: readonly THREE.Path[]): SvgSketchSubPath[] {
+function joinedOpenSubPaths(open: readonly THREE.Path[]): JoinedStrokes[] {
   const strokes = open.filter((path) => path.curves.length > 0).map((path) => ({
     path,
     ends: [path.curves[0].getPoint(0), path.curves[path.curves.length - 1].getPoint(1)] as const,
   }));
   if (strokes.length === 0) return [];
-  if (strokes.length === 1) return [{ subPath: strokes[0].path, closed: false }];
+  if (strokes.length === 1) return [{ subPath: strokes[0].path, closed: false, strokes: [strokes[0].path] }];
 
   let extent = 1;
   strokes.forEach(({ ends }) => ends.forEach((end) => { extent = Math.max(extent, Math.abs(end.x), Math.abs(end.y)); }));
@@ -1625,19 +1627,19 @@ function joinedOpenSubPaths(open: readonly THREE.Path[]): SvgSketchSubPath[] {
   };
 
   const used = new Set<number>();
-  const result: SvgSketchSubPath[] = [];
-  const buildChain = (run: Array<{ stroke: number; reversed: boolean }>, closed: boolean): SvgSketchSubPath[] => {
+  const result: JoinedStrokes[] = [];
+  const buildChain = (run: Array<{ stroke: number; reversed: boolean }>, closed: boolean): JoinedStrokes[] => {
     const curves = run.flatMap(({ stroke, reversed }) => {
       const own = strokes[stroke].path.curves as THREE.Curve<THREE.Vector2>[];
       return reversed ? [...own].reverse().map(reversedCurve) : own;
     });
     if (curves.some((curve) => !curve)) {
-      return run.map(({ stroke }) => ({ subPath: strokes[stroke].path, closed: false }));
+      return run.map(({ stroke }) => ({ subPath: strokes[stroke].path, closed: false, strokes: [strokes[stroke].path] }));
     }
     const joined = new THREE.Path();
     joined.curves.push(...(curves as THREE.Curve<THREE.Vector2>[]));
     joined.autoClose = closed;
-    return [{ subPath: joined, closed }];
+    return [{ subPath: joined, closed, strokes: run.map(({ stroke }) => strokes[stroke].path) }];
   };
 
   // First follow open chains starting from any free end (no unique partner on that end).
@@ -1680,23 +1682,55 @@ function joinedOpenSubPaths(open: readonly THREE.Path[]): SvgSketchSubPath[] {
   return result;
 }
 
+/** Whether a sub-path left open has an area to fill: a straight line has none, although it inherits the black fill too. */
+function openSubPathHasArea(path: THREE.Path) {
+  const points = path.getPoints(SVG_CURVE_SEGMENTS);
+  const [start] = points;
+  let far = start;
+  for (const point of points) if (point.distanceToSquared(start) > far.distanceToSquared(start)) far = point;
+  const length = far.distanceTo(start);
+  if (!(length > 0)) return false;
+  const across = (far.x - start.x) / length;
+  const down = (far.y - start.y) / length;
+  // A hundredth of a millimetre to the side of the line, the least the sketch import keeps at all.
+  return points.some((point) => Math.abs((point.x - start.x) * down - (point.y - start.y) * across) > 0.01);
+}
+
 /**
- * The visible sub-paths of a drawing for importing into the sketch editor (Discussion #2650):
- * includes both closed outlines and open strokes (with or without fill), unlike {@link svgProfilePaths}
- * which keeps only closed profiles for 3D extrusion.
+ * The visible sub-paths of a drawing for importing into the sketch editor (Discussion #2650): closed outlines and open
+ * strokes, unlike {@link svgProfilePaths} which keeps only closed profiles for 3D extrusion.
+ *
+ * With `closeFilled`, a sub-path without a closing command whose path is filled is closed from its end to its start, as
+ * every browser fills it; a path that says nothing of a fill is filled black. Open pieces that make one closed outline
+ * together stay that outline: each closed on its own would leave the middle out. Strokes without a fill stay open.
  */
-export function svgSketchPaths(paths: readonly THREE.ShapePath[]): SvgSketchSubPath[] {
+export function svgSketchPaths(paths: readonly THREE.ShapePath[], options: { closeFilled?: boolean } = {}): SvgSketchSubPath[] {
   const closed: SvgSketchSubPath[] = [];
   const open: THREE.Path[] = [];
+  const filled = new Set<THREE.Path>();
   for (const path of paths) {
-    if (!pathHasVisibleFill(path) && !pathHasVisibleStroke(path)) continue;
+    const hasFill = pathHasVisibleFill(path);
+    if (!hasFill && !pathHasVisibleStroke(path)) continue;
     for (const subPath of path.subPaths) {
       if (!subPath.curves.length) continue;
       if (subPathIsClosed(subPath)) closed.push({ subPath, closed: true });
-      else open.push(subPath);
+      else {
+        open.push(subPath);
+        if (options.closeFilled && hasFill && openSubPathHasArea(subPath)) filled.add(subPath);
+      }
     }
   }
-  return [...closed, ...joinedOpenSubPaths(open)];
+  const joined = joinedOpenSubPaths(open);
+  if (!filled.size) return [...closed, ...joined];
+  const strokes: THREE.Path[] = [];
+  for (const chain of joined) {
+    if (chain.closed) closed.push(chain);
+    else for (const stroke of chain.strokes) {
+      if (filled.has(stroke)) closed.push({ subPath: stroke, closed: true });
+      else strokes.push(stroke);
+    }
+  }
+  return [...closed, ...joinedOpenSubPaths(strokes)];
 }
 
 /** The checked and parsed drawing, as both the mesh and the sketch import read it. */
