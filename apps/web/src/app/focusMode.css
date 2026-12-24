@@ -475,7 +475,7 @@ html[data-view-mode="presentation"] .sketch-plate.panning * {
 }
 
 /* On a phone the menu and the note hang from the whole row, so their left side stays on the screen. */
-@media (max-width: 560px) {
+@media (max-width: 600px) {
   .view-mode-save {
     position: static;
   }
