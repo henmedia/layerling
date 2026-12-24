@@ -37,6 +37,10 @@ import { unselectedShapePivots } from "@/lib/rotationPivot";
 import { framingMeshForShape } from "@/lib/editorMeshCore";
 import { shapeHasAlongDeform } from "@/lib/slopeAlong";
 import { manifoldRevision } from "@/lib/manifoldHandle";
+import { isLiblouisLoaded } from "@/lib/brailleLiblouis";
+import { shapeCornerReliefDiameter } from "@/lib/cornerRelief";
+import { shapeDrillPointLength } from "@/lib/drillPoint";
+import { shapeFlare } from "@/lib/shapeFlare";
 import { fontChangeCount } from "@/lib/textFonts";
 
 /** Light-blue chrome for origin-distance lines, matching `.origin-dimension-value`. */
@@ -3234,18 +3238,32 @@ function standsAlongAxes(shape: WorkplaneShape, axes: readonly THREE.Vector3[]) 
 }
 
 /**
+ * Bodies that go by their box at every angle: a group or bundle without a mesh of its own would have to be built anew
+ * for each step of a drag, and a flare, a drill point, a corner relief or a roof's overhang lies outside the box its
+ * size names, so the figures would jump as soon as the body is turned.
+ */
+function measuresByBox(shape: WorkplaneShape) {
+  return Boolean(shape.groupedShapes?.length) || shape.kind === "archPart" || Boolean(shapeFlare(shape)) || shapeDrillPointLength(shape) > 0 || shapeCornerReliefDiameter(shape) > 0;
+}
+
+/** How far a mesh may end from the sides of its box and still count as filling it: facets do, a gear's teeth or a crescent do not. */
+const FILLS_SIDES_MM = 0.1;
+const FILLS_HEIGHT_MM = 0.001;
+
+/**
  * How far a body reaches, for a distance that is read or typed: projectShapeExtent goes by the box round a body, turned
  * with it, and a post turned 45 degrees about its own axis, as in a ring of copies, read 4 mm too near at 20 mm across.
  * Turned off the axes measured along, a body is measured by its mesh, as Align and a group do. At quarter turns its size
  * is its reach unless its shape says otherwise, and an import (or a body round a cylinder) is measured by projectShapeExtent already.
+ * A body whose mesh does not fill its box goes by the box turned as well, so that nothing jumps at the first tenth of a degree.
  */
 export function measuredShapeExtent(shape: WorkplaneShape, xAxis: THREE.Vector3, yAxis: THREE.Vector3, zAxis: THREE.Vector3, origin: THREE.Vector3): { min: THREE.Vector3; max: THREE.Vector3 } {
-  if (shape.importedMesh?.positions.length || shape.cylinderWrap || isNonSolidShape(shape)) return projectShapeExtent(shape, xAxis, yAxis, zAxis, origin);
+  if (shape.importedMesh?.positions.length || shape.cylinderWrap || isNonSolidShape(shape) || measuresByBox(shape)) return projectShapeExtent(shape, xAxis, yAxis, zAxis, origin);
   // Leaning, twisted or sloped, and as a slice, a sector or a star, a body does not reach its box even standing straight.
   const fillsBox = !shapeHasExtrudeDeform(shape) && !shapeHasAlongDeform(shape) && !deformsAboutOrigin(shape);
   if (fillsBox && standsAlongAxes(shape, [xAxis, yAxis, zAxis])) return projectShapeExtent(shape, xAxis, yAxis, zAxis, origin);
-  // A text's mesh changes when its font arrives, a building part's when the kernel does, with no new shape.
-  const key = [...xAxis.toArray(), ...yAxis.toArray(), ...zAxis.toArray(), manifoldRevision(), fontChangeCount()].join(":");
+  // A text's mesh changes when its font arrives, contracted Braille when its tables do, others when the kernel does, with no new shape.
+  const key = [...xAxis.toArray(), ...yAxis.toArray(), ...zAxis.toArray(), manifoldRevision(), fontChangeCount(), isLiblouisLoaded()].join(":");
   const center = shapeCenter(shape);
   let own = measuredReachOf.get(shape);
   let known = own?.get(key) ?? measuredReaches.find((entry) => entry.key === key && sameShapeApartFromPosition(entry.shape, shape));
@@ -3253,11 +3271,23 @@ export function measuredShapeExtent(shape: WorkplaneShape, xAxis: THREE.Vector3,
     const min = new THREE.Vector3(Infinity, Infinity, Infinity);
     const max = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
     const reach = new THREE.Vector3();
+    const back = quaternionForShape(shape).invert();
+    const ownSides = new THREE.Box3();
     for (const [x, y, z] of framingMeshForShape(shape).vertices) {
       const [dx, dy, dz] = [x - center.x, y - center.y, z - center.z];
       reach.set(dx * xAxis.x + dy * xAxis.y + dz * xAxis.z, dx * yAxis.x + dy * yAxis.y + dz * yAxis.z, dx * zAxis.x + dy * zAxis.y + dz * zAxis.z);
       min.min(reach);
       max.max(reach);
+      ownSides.expandByPoint(reach.set(dx, dy, dz).applyQuaternion(back));
+    }
+    const [halfWidth, halfHeight, halfDepth] = [shapeWidth(shape) / 2, shape.height / 2, shapeDepth(shape) / 2];
+    const ends = (low: number, high: number, half: number, slack: number) => Math.abs(low + half) <= slack && Math.abs(high - half) <= slack;
+    if (fillsBox && !(ends(ownSides.min.x, ownSides.max.x, halfWidth, FILLS_SIDES_MM)
+      && ends(ownSides.min.y, ownSides.max.y, halfHeight, FILLS_HEIGHT_MM)
+      && ends(ownSides.min.z, ownSides.max.z, halfDepth, FILLS_SIDES_MM))) {
+      const box = projectShapeExtent(shape, xAxis, yAxis, zAxis, center);
+      min.copy(box.min);
+      max.copy(box.max);
     }
     if (![...min.toArray(), ...max.toArray()].every(Number.isFinite)) return projectShapeExtent(shape, xAxis, yAxis, zAxis, origin);
     known = { shape, key, min, max };
@@ -3291,7 +3321,8 @@ export function measuredShapesExtent(shapes: readonly WorkplaneShape[], xAxis: T
  * and beside a post of 20 mm turned 45 degrees about its own axis the ruler said 28.28.
  */
 export function measuredRulerMatch<Match extends RulerDimensionMatch | null>(match: Match, ruler: Pick<RulerPose, "x" | "y" | "z" | "rotation" | "rotationX" | "rotationZ">, shape: WorkplaneShape): Match {
-  if (!match) return match;
+  // Where the figure opens the field of a side, it is that side's size, up to the two degrees the field allows.
+  if (!match || match.alignedField) return match;
   const turn = quaternionForShape({ rotation: ruler.rotation, rotationX: ruler.rotationX, rotationZ: ruler.rotationZ } as WorkplaneShape);
   const [along, up, across] = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1)].map((axis) => axis.applyQuaternion(turn));
   if (standsAlongAxes(shape, [along, up, across])) return match;
