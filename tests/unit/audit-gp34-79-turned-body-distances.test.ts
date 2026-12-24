@@ -81,11 +81,26 @@ describe("the distance to a turned round body", () => {
     expect(read.z).toBeCloseTo(Math.min(...corners.map(([, , z]) => z)), 4);
   });
 
+  it("reaches to where a leaning, a twisted and a sliced body end, not to their boxes", () => {
+    // Leaning 10 mm towards the ruler at the top, a box of 20 mm at 40 mm begins at 20; leaning away it begins at 30.
+    expect(cornerReads([body("lean", { kind: "box", extrudeTopOffsetX: -10 })]).x).toBeCloseTo(20, 6);
+    expect(cornerReads([body("away", { kind: "box", extrudeTopOffsetX: 10 })]).x).toBeCloseTo(30, 6);
+    // Twisted by 45 degrees over its height, its top corners lie on the diagonal.
+    expect(cornerReads([body("twist", { kind: "box", extrudeTwist: 45 })]).x).toBeCloseTo(40 - 10 * Math.SQRT2, 6);
+    // A quarter of a cylinder lies on one side of the circle's middle in each direction.
+    const quarter = body("quarter", { cylinderAngle: 90 });
+    const corners = meshForShape(quarter).vertices;
+    const span = Math.max(...corners.map(([x]) => x)) - Math.min(...corners.map(([x]) => x));
+    expect(span).toBeCloseTo(10, 1);
+    expect(cornerReads([quarter]).x).toBeCloseTo(Math.min(...corners.map(([x]) => x)), 6);
+    expect(cornerReads([quarter]).z).toBeCloseTo(Math.min(...corners.map(([, , z]) => z)), 6);
+  });
+
   it("leaves every figure that was right as it was", () => {
     // A turned box really reaches to its corners.
     expect(cornerReads([body("box", { kind: "box", rotation: 45 })]).x).toBeCloseTo(40 - 10 * Math.SQRT2, 6);
     // Standing straight or at a quarter turn a body measures to its size, whatever its facets leave of it.
-    for (const kind of ["torus", "tube", "cylinder", "sphere", "star"] as const) {
+    for (const kind of ["torus", "tube", "cylinder", "sphere", "cone", "gear"] as const) {
       for (const turn of [{}, { rotation: 90 }, { rotationX: 90 }, { rotation: 180, rotationZ: 270 }]) {
         const shape = body(kind, { kind, ...turn });
         const box = projectShapesExtent([shape], new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3());

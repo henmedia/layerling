@@ -20,7 +20,7 @@ import { keepTypingOnPress } from "@/lib/blurActiveTextField";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { displayY, insideZ } from "@/lib/displayAxes";
-import { extrudeTwistPivot, isNonSolidShape, mirrorSign, preservesEdgeTreatmentSize, resizedImportedMeshPositions, shapeDepth, shapeExtrudeDeformAt, shapeHasExtrudeDeform, shapeHasTaper, shapeOverallFootprintDimensions, shapeTaperScaleAt, shapeWidth } from "@/lib/workplaneShapes";
+import { deformsAboutOrigin, extrudeTwistPivot, isNonSolidShape, mirrorSign, preservesEdgeTreatmentSize, resizedImportedMeshPositions, shapeDepth, shapeExtrudeDeformAt, shapeHasExtrudeDeform, shapeHasTaper, shapeOverallFootprintDimensions, shapeTaperScaleAt, shapeWidth } from "@/lib/workplaneShapes";
 import { type RotationAxis } from "@/components/workplane/TransformOverlay";
 import { type AlignAxes, type FrameCuboid } from "@/lib/alignFrame";
 import type { MeasurementAccuracy, MouseScheme, WorkplaneNote, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
@@ -35,6 +35,7 @@ import { displayShapeName } from "@/lib/shapeCatalog";
 import { setPickRayFromCamera } from "@/lib/cameraRay";
 import { unselectedShapePivots } from "@/lib/rotationPivot";
 import { framingMeshForShape } from "@/lib/editorMeshCore";
+import { shapeHasAlongDeform } from "@/lib/slopeAlong";
 import { manifoldRevision } from "@/lib/manifoldHandle";
 import { fontChangeCount } from "@/lib/textFonts";
 
@@ -3232,11 +3233,13 @@ function standsAlongAxes(shape: WorkplaneShape, axes: readonly THREE.Vector3[]) 
  * How far a body reaches, for a distance that is read or typed: projectShapeExtent goes by the box round a body, turned
  * with it, and a post turned 45 degrees about its own axis, as in a ring of copies, read 4 mm too near at 20 mm across.
  * Turned off the axes measured along, a body is measured by its mesh, as Align and a group do. At quarter turns its size
- * is its reach, and an import (or a body round a cylinder) is measured by projectShapeExtent already.
+ * is its reach unless its shape says otherwise, and an import (or a body round a cylinder) is measured by projectShapeExtent already.
  */
 export function measuredShapeExtent(shape: WorkplaneShape, xAxis: THREE.Vector3, yAxis: THREE.Vector3, zAxis: THREE.Vector3, origin: THREE.Vector3): { min: THREE.Vector3; max: THREE.Vector3 } {
   if (shape.importedMesh?.positions.length || shape.cylinderWrap || isNonSolidShape(shape)) return projectShapeExtent(shape, xAxis, yAxis, zAxis, origin);
-  if (standsAlongAxes(shape, [xAxis, yAxis, zAxis])) return projectShapeExtent(shape, xAxis, yAxis, zAxis, origin);
+  // Leaning, twisted or sloped, and as a slice, a sector or a star, a body does not reach its box even standing straight.
+  const fillsBox = !shapeHasExtrudeDeform(shape) && !shapeHasAlongDeform(shape) && !deformsAboutOrigin(shape);
+  if (fillsBox && standsAlongAxes(shape, [xAxis, yAxis, zAxis])) return projectShapeExtent(shape, xAxis, yAxis, zAxis, origin);
   // A text's mesh changes when its font arrives, a building part's when the kernel does, with no new shape.
   const key = [...xAxis.toArray(), ...yAxis.toArray(), ...zAxis.toArray(), manifoldRevision(), fontChangeCount()].join(":");
   const center = shapeCenter(shape);
