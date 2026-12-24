@@ -254,7 +254,7 @@ import { cagedLadderNaturalSize, cagedLadderSettings, DEFAULT_CAGED_LADDER_HEIGH
 import { entryStairsNaturalSize, entryStairsSettings } from "@/lib/entryStairs";
 import { houseRoofSettings, houseRoofStartSize } from "@/lib/houseRoof";
 import { gratingPlatformNaturalSize, gratingPlatformSettings } from "@/lib/gratingPlatform";
-import { BRICK_LIBRARY_ENTRIES, brickEntrySettings, brickNaturalSize } from "@/lib/brick";
+import { BRICK_LIBRARY_ENTRIES, brickEntrySettings, brickIsCutter, brickNaturalSize } from "@/lib/brick";
 import { brailleNaturalSize, brailleSettings, translateGrade2SyncIfLoaded } from "@/lib/braille";
 
 function brailleInitialSettings(customization?: ShapeCustomization) {
@@ -375,6 +375,9 @@ const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   "brick-axleHole": "brick.entry.axleHole",
   "brick-gutter": "brick.entry.gutter",
   "brick-steps": "brick.entry.steps",
+  "brick-studHoles": "brick.type.studHoles",
+  "brick-undersideHole": "brick.type.undersideHole",
+  "brick-looseStuds": "brick.type.looseStuds",
   // Building parts (archPartShape.ts): one entry per style of the catalogue, named after the style.
   archPart: "archPart.cat.klassisch",
   "archPart-cottage": "archPart.cat.cottage",
@@ -931,6 +934,7 @@ const BRICK_ENTRY_NAMES: Record<string, string> = {
   "brick-hinge": "Hinge plate", "brick-hingeWide": "Wide hinge plate",
   "brick-axleHole": "Plate with axle hole",
   "brick-gutter": "Gutter", "brick-steps": "Steps",
+  "brick-studHoles": "Stud holes", "brick-undersideHole": "Underside hollow", "brick-looseStuds": "Studs only",
 };
 
 /** The building bricks (brick.ts) in the library: an entry per type in a common size; the panel makes any size of it. */
@@ -941,6 +945,8 @@ export const brickLibraryAssets: ToolbarShapeAsset[] = BRICK_LIBRARY_ENTRIES.fil
   menuIcon: `assets/editor/shape-icons-gray/${entry.id}.png`,
   kind: "brick",
   color: entry.color,
+  // The adapters that are taken out of a shape start as holes.
+  ...(brickIsCutter(brickEntrySettings(entry.id).brickType) ? { hole: true } : {}),
 }));
 
 export const libraryShapeAssets: ToolbarShapeAsset[] = [threadInsertLibraryAsset, magnetPocketLibraryAsset, ...toolbarShapeAssets.flatMap((asset) => (asset.id === "text" ? [asset, nameTagAsset, iconTagAsset, qrCodeAsset] : asset.id === "gridfinity" ? [asset, toolInsertAsset] : asset.id === "port" ? [asset, sbcBoardAsset, fanAsset, energyChainAsset] : asset.id === "hinge" ? [asset, foldingHandleAsset] : asset.id === "finishingWasher" ? [washerAsset, asset] : asset.id === "gear" ? [asset, wormGearSetAsset] : asset.id === "pulley" ? [asset, ropePulleyAsset] : asset.id === "vase" ? [asset, planterAsset, lampshadeAsset] : asset.id === "skadis" ? [asset, skadisBinAsset, skadisCupAsset, skadisBoardAsset, skadisRailAsset, skadisRailPegAsset, skadisOpenGridAsset, skadisOpenGridSnapAsset, skadisOpenGridConnectorAsset, skadisTClipAsset, skadisTClipSeatAsset, skadisJoinerAsset, skadisEdgeJoinerAsset, skadisSnapPegAsset, frenchCleatAsset] : asset.id === "round-roof" ? [roofAsset, asset] : asset.id === "archPart" ? [asset, ...archPartLibraryAssets] : asset.id === "brick" ? [asset, ...brickLibraryAssets] : asset.id === "doubleCountersink" ? [] : [asset]))];

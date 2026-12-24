@@ -2,7 +2,7 @@ import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import manifoldModule from "manifold-3d";
 import { beforeAll, describe, expect, it } from "vitest";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
-import { BRICK_LIBRARY_ENTRIES, BRICK_LIMITS, BRICK_TYPES, brickAxleHoleSpots, brickGridX, brickGridZ, brickGutterGroove, brickStepHeights, brickHingePlan, brickFencePlan, brickFrameOpening, brickGearPlan, brickEntrySettings, brickMeasures, brickNaturalSize, brickSettings, brickSlopeAngle, brickStudCentres, brickWarnings, normalizeBrickNumber, brickPinHoles } from "@/lib/brick";
+import { BRICK_LIBRARY_ENTRIES, BRICK_LIMITS, BRICK_TYPES, brickAxleHoleSpots, brickGridX, brickGridZ, brickGutterGroove, brickStepHeights, brickHingePlan, brickFencePlan, brickFrameOpening, brickGearPlan, brickEntrySettings, brickIsAdapter, brickMeasures, brickNaturalSize, brickSettings, brickSlopeAngle, brickStudCentres, brickWarnings, normalizeBrickNumber, brickPinHoles } from "@/lib/brick";
 import { brickManifold, brickTriangles } from "@/lib/brickGeometry";
 import { BRICK_EXACT_MAX_PIECES, brickPieceCount } from "@/lib/brickSolid";
 import { brickCreatePatch, brickSettingsPatch, brickUpdatePatch } from "@/lib/brickEdit";
@@ -73,13 +73,15 @@ describe("building bricks", () => {
     expect(brickStudCentres(brickSettings({}))).toHaveLength(8);
   });
 
-  it("builds every library entry as one closed body that fills its box", () => {
+  it("builds every library entry as one closed body that fills its box (an adapter as its holes or studs)", () => {
     for (const entry of BRICK_LIBRARY_ENTRIES) {
       const settings = brickEntrySettings(entry.id);
       const body = brickManifold(runtime, settings);
       expect(body.status(), entry.id).toBe("NoError");
       expect(body.isEmpty(), entry.id).toBe(false);
-      expect(body.decompose().length, entry.id).toBe(1);
+      // Stud holes and loose studs are 8 pieces, the hollow under a 2 × 4 plate itself and the bores of its 3 tubes.
+      const pieces = settings.brickType === "studHoles" || settings.brickType === "looseStuds" ? 8 : settings.brickType === "undersideHole" ? 4 : 1;
+      expect(body.decompose().length, entry.id).toBe(pieces);
       const size = brickNaturalSize(settings);
       const box = bounds(brickTriangles(settings));
       expect(box.max[0] - box.min[0], entry.id).toBeCloseTo(size.width, 3);
@@ -145,7 +147,7 @@ describe("building bricks", () => {
   });
 
   it("puts the one middle stud on the flat top of every type, never over a slope or a cut-away corner", () => {
-    for (const brickType of TYPES) {
+    for (const brickType of TYPES.filter((type) => !brickIsAdapter(type))) {
       for (const [brickLength, brickWidth] of [[1, 1], [2, 2], [3, 3], [4, 2], [2, 4], [4, 4]]) {
         for (const brickArm of [1, 2]) {
           expectWhole({ brickType, brickLength, brickWidth, brickArm, brickStuds: "center" }, `${brickType} ${brickLength}x${brickWidth} arm ${brickArm}`);

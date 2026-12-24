@@ -85,7 +85,7 @@ describe("the building brick in the settings panel", () => {
     expect(hint(panel, "Height (plates)")).toBe("31.8 × 15.8 mm, 11.4 mm high with the studs. One plate is a third of a brick. Fits the studs of toy bricks you already have.");
     expect(selectNamed(panel, "Common size")!.value).toBe("4x2");
     expect([...selectNamed(panel, "Studs on top")!.options].map((option) => option.textContent)).toEqual(["All", "None (smooth tile)", "One in the middle"]);
-    expect(selectNamed(panel, "Type")!.options).toHaveLength(18);
+    expect(selectNamed(panel, "Type")!.options).toHaveLength(21);
   });
 
   it("shows the slope's angle, a diameter for round parts and the arm of a corner", () => {
@@ -97,6 +97,30 @@ describe("the building brick in the settings panel", () => {
     expect(selectNamed(round, "Common size")).toBeUndefined();
     act(() => root?.unmount());
     expect(rowNamed(mount("brick-corner").panel, "Arm width (studs)")).toBeTruthy();
+  });
+
+  it("says how an adapter is used and shows only what it takes (Discussion #1865)", () => {
+    const holes = mount("brick-studHoles").panel;
+    expect(hint(holes, "Length (studs)")).toContain("Stand the holes level with the flat underside of your shape");
+    for (const name of ["Height (plates)"]) expect(rowNamed(holes, name)).toBeUndefined();
+    expect(selectNamed(holes, "Studs on top")).toBeUndefined();
+    expect(holes.textContent).not.toContain("Hollow underneath with tubes");
+    act(() => root?.unmount());
+    const hollow = mount("brick-undersideHole").panel;
+    expect(hint(hollow, "Height (plates)")).toContain("the shape needs at least 31.8 × 15.8 mm there");
+    act(() => root?.unmount());
+    expect(hint(mount("brick-looseStuds").panel, "Length (studs)")).toContain("bricks then click onto it");
+  });
+
+  it("makes a brick a hole when it becomes an adapter that is cut out, and solid again", () => {
+    const patches: Partial<WorkplaneShape>[] = [];
+    choose(selectNamed(mount("brick", {}, (patch) => patches.push(patch)).panel, "Type")!, "studHoles");
+    expect(patches.at(-1)).toMatchObject({ brickType: "studHoles", hole: true });
+    act(() => root?.unmount());
+    choose(selectNamed(mount("brick-studHoles", {}, (patch) => patches.push(patch)).panel, "Type")!, "undersideHole");
+    expect(patches.at(-1)).not.toHaveProperty("hole");
+    choose(selectNamed(container!, "Type")!, "looseStuds");
+    expect(patches.at(-1)).toMatchObject({ brickType: "looseStuds", hole: false });
   });
 
   it("warns about an arch too short for its opening", () => {
