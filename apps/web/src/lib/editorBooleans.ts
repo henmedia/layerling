@@ -6,6 +6,7 @@ import { bentTubeParameterPatch, bentTubeProfileRadii, bentTubeSettings } from "
 import { tubeProfileFootprint, tubeProfileInnerSize, tubeProfileScale, tubeProfilesOf, tubeUsesProfiledGeometry } from "@/lib/tubeProfile";
 import { BUNDLE_SCOPE_BASE, isBundleScopeKey } from "@/lib/cadModifierGroups";
 import { removeLooseSplinters, type DrawnMesh } from "@/lib/meshSplinters";
+import { isKernelMemoryFault } from "@/lib/kernelFault";
 import { closeSmallMeshHoles } from "@/lib/meshHoleFill";
 import { meshConvexContainsBoxCenter } from "@/lib/meshConvexity";
 import type { ManifoldToplevel } from "manifold-3d";
@@ -21,6 +22,7 @@ import { sphereTessellation } from "@/lib/sphereTessellation";
 import { roundSideCount } from "@/lib/roundSideCount";
 import { regularPolygonFootprintScale } from "@/lib/regularPolygonFootprint";
 import { groupDisplayMergeable, groupShowsPartColors } from "@/lib/groupColors";
+import { withSharedSeeThrough } from "@/lib/selectionTransparency";
 import { shapeFinish, type ShapeFinish } from "@/lib/shapeFinish";
 import { exportColorKey } from "@/lib/exportColors";
 import { gridfinityBuiltLabelColor, gridfinityLabelColor, gridfinityLetterMeshes } from "@/lib/gridfinityLetterColor";
@@ -28,7 +30,7 @@ import { acceleratedRaycast, computeBoundsTree } from "three-mesh-bvh";
 import { findPatternPeriod, patternCopies, PATTERN_PERIOD_MIN, type StretchFill, type StretchOptions } from "@/lib/stretchPattern";
 import { groupCanKeepParts, groupedContentScale, groupedPartSizeScale, scaleGroupedVertices, type GroupPartPlacement } from "@/lib/groupScale";
 import { hasThickness } from "@/lib/manifoldSkin";
-import { drawnMeshVolume, meshWithShellsApart } from "@/lib/touchingShells";
+import { drawnMeshVolume, meshWithShellsApart, shakenMesh, SHAKES } from "@/lib/touchingShells";
 import { applySplitConnectors, dovetailSizeOf, dropSplitSlivers, lipOutlines, planSplitConnectors, splitByPlaneClearOfFaces, splitConnectorRoom, unionSplitManifoldComponents, type SplitConnectorRoom } from "@/lib/manifoldSplit";
 import { cutMeshAlongPaint, paintedWorldMesh } from "@/lib/paintMesh";
 import { addConnectorTallies, filamentDowelLength, filamentDowels, NO_CONNECTORS, splitFramePoint, teethRibbon, tongueOutlines, snapOutlines, type SplitConnectorKind, type SplitConnectorOptions, type SplitConnectorTally, type SplitTeethRibbon, type SplitTongueOutline } from "@/lib/splitConnectors";
@@ -1336,8 +1338,9 @@ function noteHoleFill(data: MeshData, closed: number, open: number) {
   holeFillTally.set(`${data.faces.length}|${data.vertices.length}|${data.vertices[0]?.join(",") ?? ""}`, { closed, open });
 }
 
-function manifoldOfMeshData(runtime: ManifoldToplevel, data: MeshData) {
+function manifoldOfMeshData(runtime: ManifoldToplevel, data: MeshData, tolerance?: number) {
   const mesh = meshDataToManifoldMesh(runtime, data);
+  if (tolerance !== undefined) mesh.tolerance = tolerance;
   try {
     return runtime.Manifold.ofMesh(mesh);
   } finally {
@@ -1350,44 +1353,127 @@ const READ_VOLUME_LOSS = 1e-4;
 /** Telling the bodies of a mesh apart takes half a second and 200 MB at this many triangles, six seconds and 900 MB at a million. */
 const MAX_SHELL_FACES = 250_000;
 
+/** Asking the kernel which way it holds each face takes 10 ms at this many triangles, 160 at 8,000 and two minutes at 126,000. */
+const MAX_FACES_ASKED = 2_000;
+
+/**
+ * The area of the faces the kernel holds for turned over: they look one way by their corners and the other way by the
+ * kernel. It swaps their edges as soon as it can, and seen from above they are left out of the outline.
+ */
+function turnedArea(solid: ManifoldSolid): number {
+  if (solid.numTri() > MAX_FACES_ASKED) return 0;
+  const asked = solid.calculateNormals(0, 0);
+  let mesh: ReturnType<ManifoldSolid["getMesh"]> | null = null;
+  try {
+    mesh = asked.getMesh();
+    const { numProp, triVerts, vertProperties } = mesh;
+    const [a, b, c, held, side, other, normal] = Array.from({ length: 7 }, () => new THREE.Vector3());
+    let area = 0;
+    for (let at = 0; at < triVerts.length; at += 3) {
+      a.fromArray(vertProperties, triVerts[at] * numProp);
+      b.fromArray(vertProperties, triVerts[at + 1] * numProp);
+      c.fromArray(vertProperties, triVerts[at + 2] * numProp);
+      held.fromArray(vertProperties, triVerts[at] * numProp + 3);
+      normal.crossVectors(side.subVectors(b, a), other.subVectors(c, a));
+      if (normal.dot(held) < 0) area += normal.length() / 2;
+    }
+    return area;
+  } finally {
+    disposeManifold(mesh);
+    disposeManifold(asked);
+  }
+}
+
+/** Above this many triangles a mesh is not read again shaken: six readings more, for a fault met on small results. */
+const MAX_SHAKEN_FACES = 50_000;
+
+/** How large (square mm) the faces held for turned over may be in all; below it they are needles, whose direction is chance. */
+const TURNED_AREA = 0.01;
+
 /**
  * The solid of a mesh whose bodies touch along an edge, when the kernel lost volume pairing the faces there; or `solid` as
  * it was. The faces are paired by their angle, and when volume is still missing by the bodies they are known to belong to:
- * each finds some the other does not. The reading nearest to the drawing is taken, when it halves the loss at least.
+ * each finds some the other does not. What is missing then went where the mesh folds back on itself without thickness, as
+ * it does where two bodies touch over part of a face: the kernel takes the two sides of the fold for one flat face, holds
+ * the side that looks the other way for turned over, and swaps its edges. With every point moved by less than half the
+ * kernel's own tolerance the sides are two faces. The reading nearest to the drawing is taken, when it halves the loss at
+ * least. With `facesToo` a mesh read with all its volume is read again as well when faces of it are held for turned over.
  */
-function withTouchingShellsWhole(runtime: ManifoldToplevel, data: MeshData, solid: ManifoldSolid): ManifoldSolid {
+function withTouchingShellsWhole(runtime: ManifoldToplevel, data: MeshData, solid: ManifoldSolid, tolerance?: number, facesToo = false): ManifoldSolid {
   if (data.faces.length > MAX_SHELL_FACES) return solid;
   const drawn = drawnMeshVolume(data);
   const enough = Math.max(0.05, Math.abs(drawn) * READ_VOLUME_LOSS);
-  const lost = Math.abs(solid.volume() - drawn);
-  if (!(lost > enough)) return solid;
+  /** What is wrong with a reading: the volume it misses, or as much as may be missing when only faces are turned over. */
+  const wrongWith = (read: ManifoldSolid, askFaces: boolean) => {
+    const lost = Math.abs(read.volume() - drawn);
+    if (!(lost <= enough)) return lost;
+    return askFaces && turnedArea(read) > TURNED_AREA ? enough : 0;
+  };
+  const wrong = wrongWith(solid, facesToo);
+  if (!wrong) return solid;
   let best = solid;
-  let bestLost = lost / 2;
-  for (const shellsFirst of [false, true]) {
-    const apart = meshWithShellsApart(data, shellsFirst);
-    if (!apart) return best;
-    let mesh: ReturnType<typeof meshDataToManifoldMesh> | null = null;
-    let read: ManifoldSolid | null = null;
-    try {
-      // Not merged: the points say by their number which faces hang together.
-      mesh = meshDataToManifoldMesh(runtime, apart, false);
-      read = runtime.Manifold.ofMesh(mesh);
-      const readLost = read.status() === "NoError" ? Math.abs(read.volume() - drawn) : Infinity;
-      if (readLost < bestLost) {
-        disposeManifold(best);
-        best = read;
-        read = null;
-        bestLost = readLost;
+  let bestWrong = wrong > enough ? wrong / 2 : wrong;
+  const readings: MeshData[] = [];
+  for (const shake of data.faces.length > MAX_SHAKEN_FACES ? [0] : [0, ...SHAKES]) {
+    for (const at of [0, 1]) {
+      const told = readings[at] ?? meshWithShellsApart(data, at === 1);
+      if (!told) return best;
+      readings[at] = told;
+      const shaken = shake ? shakenMesh(told, shake) : null;
+      let mesh: ReturnType<typeof meshDataToManifoldMesh> | null = null;
+      let read: ManifoldSolid | null = null;
+      try {
+        // Not merged: the points say by their number which faces hang together.
+        mesh = meshDataToManifoldMesh(runtime, shaken?.mesh ?? told, false);
+        if (shaken) mesh.tolerance = 0;
+        else if (tolerance !== undefined) mesh.tolerance = tolerance;
+        read = runtime.Manifold.ofMesh(mesh);
+        if (shaken && read.status() === "NoError") {
+          const inPlace = read.translate(shaken.middle);
+          disposeManifold(read);
+          read = inPlace;
+        }
+        const readWrong = read.status() === "NoError" ? wrongWith(read, true) : Infinity;
+        if (readWrong < bestWrong) {
+          if (best !== solid) disposeManifold(best);
+          best = read;
+          read = null;
+          bestWrong = readWrong;
+        }
+      } catch (error) {
+        if (isKernelMemoryFault(error)) {
+          // The caller frees `solid`; of a better reading it does not know.
+          if (best !== solid) disposeManifold(best);
+          throw error;
+        }
+        // The kernel refuses it: the best reading so far stands.
+      } finally {
+        disposeManifold(mesh);
+        disposeManifold(read);
       }
-    } catch {
-      // The kernel refuses it: the best reading so far stands.
-    } finally {
-      disposeManifold(mesh);
-      disposeManifold(read);
+      if (best !== solid && !bestWrong) {
+        disposeManifold(solid);
+        return best;
+      }
     }
-    if (best !== solid && bestLost <= enough) break;
   }
+  if (best !== solid) disposeManifold(solid);
   return best;
+}
+
+/**
+ * The solid of a mesh taken to be closed, its openings not capped: as the kernel reads it, refusal and all, but whole
+ * where bodies in it touch.
+ */
+export function closedMeshSolid(runtime: ManifoldToplevel, data: MeshData, tolerance?: number): ManifoldSolid {
+  const solid = manifoldOfMeshData(runtime, data, tolerance);
+  if (solid.status() !== "NoError") return solid;
+  try {
+    return withTouchingShellsWhole(runtime, data, solid, tolerance, true);
+  } catch (error) {
+    disposeManifold(solid);
+    throw error;
+  }
 }
 
 /**
@@ -5244,7 +5330,7 @@ export async function buildIntersectionShapeFromSelection(groupable: WorkplaneSh
 
   const manifoldAttempt = await manifoldIntersectionMeshShape(plan, triangleLimit);
   if (manifoldAttempt.status === "success") {
-    return { group: manifoldAttempt.group, empty: false, failureNotice: "" };
+    return { group: withSharedSeeThrough(manifoldAttempt.group, groupable), empty: false, failureNotice: "" };
   }
   if (manifoldAttempt.status === "empty") {
     return { group: null, empty: true, failureNotice: "" };
@@ -5252,7 +5338,7 @@ export async function buildIntersectionShapeFromSelection(groupable: WorkplaneSh
 
   const exactAttempt = bvhIntersectionMeshShape(plan, INTERSECTION, "grouped-intersection");
   if (exactAttempt.status === "success") {
-    return { group: exactAttempt.group, empty: false, failureNotice: "" };
+    return { group: withSharedSeeThrough(exactAttempt.group, groupable), empty: false, failureNotice: "" };
   }
   const hasImportedMesh = plan.children.some((shape) => Boolean(shape.importedMesh));
   if (exactAttempt.status === "empty" && !hasImportedMesh) {
@@ -5261,7 +5347,7 @@ export async function buildIntersectionShapeFromSelection(groupable: WorkplaneSh
 
   const hollowAttempt = bvhIntersectionMeshShape(plan, HOLLOW_INTERSECTION, "grouped-hollow-intersection");
   if (hollowAttempt.status === "success") {
-    return { group: hollowAttempt.group, empty: false, failureNotice: "" };
+    return { group: withSharedSeeThrough(hollowAttempt.group, groupable), empty: false, failureNotice: "" };
   }
   if (hollowAttempt.status === "empty" || exactAttempt.status === "empty") {
     return { group: null, empty: true, failureNotice: "" };
@@ -5270,7 +5356,7 @@ export async function buildIntersectionShapeFromSelection(groupable: WorkplaneSh
   return {
     group: null,
     empty: false,
-    failureNotice: "Could not calculate this Intersection cleanly",
+    failureNotice: t("status.intersectionFailed"),
   };
 }
 
@@ -5353,7 +5439,7 @@ export async function buildHullShapeFromSelection(groupable: WorkplaneShape[], t
     if (result.status() !== "NoError" || result.numTri() < 1) return { group: null, failureNotice: t("status.hullFailed") };
     const group = meshPositionsToGroupShape(shapes, solids, manifoldMeshToPositions(result.getMesh()), "grouped-hull", children);
     return group
-      ? { group: { ...group, name: "Hull", hole: holesOnly, ...(keepHoles ? { hullKeepHoles: true } : {}) }, failureNotice: "" }
+      ? { group: withSharedSeeThrough({ ...group, name: "Hull", hole: holesOnly, ...(keepHoles ? { hullKeepHoles: true } : {}) }, children), failureNotice: "" }
       : { group: null, failureNotice: t("status.hullFailed") };
   } catch {
     return { group: null, failureNotice: t("status.hullFailed") };
@@ -6397,12 +6483,12 @@ function carriesImportedMesh(shape: WorkplaneShape): boolean {
 /** Whether the solids among these show two colours or more and a bundle (or a group set to Multicolor) is among them. */
 function showsSeveralColors(shapes: WorkplaneShape[]): boolean {
   const colors = new Map<string, string>();
-  const solids = shapes.filter((shape) => !shape.hole && !shape.locked);
+  const solids = shapes.filter((shape) => !shape.hole && !shape.locked && !shape.hidden);
   // Only a bundle, or a group that was told to, keeps its colours through a cut: a plain group of several colours shows
   // one colour when cut, until Multicolor is switched on for it.
   if (!solids.some((shape) => showsOwnPartColors(shape) && (shape.groupOperation === "bundle" || shape.multicolor === true))) return false;
-  // A locked part is no part of the cut, and #d41721 is #D41721.
-  collectPartColors({ groupedShapes: solids } as WorkplaneShape, colors);
+  // A locked or hidden part is no part of it, #d41721 is #D41721, and a colour painted on is a colour too.
+  collectPartColors({ groupedShapes: solids } as WorkplaneShape, colors, true);
   return colors.size >= 2;
 }
 
@@ -6424,6 +6510,7 @@ function withMulticolorGroupsOpened(selection: WorkplaneShape[]): WorkplaneShape
       || shape.qrCode
       || shape.fan
       || shape.foldingHandle
+      || shape.frenchCleat
       || shape.energyChain
       || shape.toolInsert
       || shape.lidFor
@@ -6440,9 +6527,12 @@ function withMulticolorGroupsOpened(selection: WorkplaneShape[]): WorkplaneShape
     const parts = shape.groupedShapes.filter((part) => !part.hole && !part.hidden);
     if (new Set(parts.map((part) => exportColorKey(part.color) ?? part.color)).size < 2) return [shape];
     const restored = restoreGroupedChildren(shape);
-    return shape.finish !== undefined
-      ? restored.map((part) => (part.finish === undefined ? { ...part, finish: shape.finish } : part))
-      : restored;
+    if (shape.finish === undefined && !shape.transparent) return restored;
+    return restored.map((part) => ({
+      ...part,
+      ...(shape.finish !== undefined && part.finish === undefined ? { finish: shape.finish } : {}),
+      ...(shape.transparent ? { transparent: true } : {}),
+    }));
   });
 }
 
@@ -6493,8 +6583,11 @@ export async function buildGroupedShapeFromSelection(selected: WorkplaneShape[],
   const finished = roomy && inheritedFinish ? { ...roomy, finish: inheritedFinish } : roomy;
   // A cut makes one mesh, which shows one colour unless told otherwise. A name tag (a bundle of plate, letters and logo)
   // with a magnet pocket or a thread insert in it came out in the colour of its letters (Discussion #2604): when the
-  // solids cut show two colours or more, the result keeps showing them.
-  const group = finished && finished.multicolor === undefined && hasSolid && hasHole && showsSeveralColors(selected) ? { ...finished, multicolor: true } : finished;
+  // solids cut show two colours or more, the result keeps showing them. So does a group without holes that becomes one
+  // mesh, as with imported bodies: a coloured board grouped to one object came out in one colour (Discussion #2959).
+  const coloured = finished && finished.multicolor === undefined && hasSolid && (hasHole || finished.importedMesh) && showsSeveralColors(selected) ? { ...finished, multicolor: true } : finished;
+  // A see-through body stays so with a hole in it, and so does a group of see-through bodies only.
+  const group = coloured && withSharedSeeThrough(coloured, selected);
   const consumed = !group && hasSolid && hasHole && cutFullyConsumesSolids(booleanSelection);
   // The cut was made, but the fallback left its face open: say so when the cause is gaps in the surface (#346).
   const openGapEdges = group && hasImportedMesh && hasSolid && hasHole && OPEN_CUT_ID.test(group.id)
@@ -6529,7 +6622,7 @@ export async function buildGroupedShapeFromSelection(selected: WorkplaneShape[],
       ? t("status.holesTooLarge", { count: holes.open })
       : hasImportedMesh && hasSolid && hasHole
         ? importedCutFailureNotice(booleanSelection, Boolean(group) || consumed, triangleLimit)
-        : hasSolid && hasHole ? "Could not cut this selection" : "Could not group this selection",
+        : hasSolid && hasHole ? t("status.cutNotClean", { tool: t("printCheck.title") }) : t("status.groupFailed"),
   };
 }
 

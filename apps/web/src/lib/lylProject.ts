@@ -38,6 +38,7 @@ import { normalizeQrSettings } from "@/lib/qrCode";
 import { normalizeToolInsertRecord } from "@/lib/toolInsert";
 import { FAN_ORDER, MAX_FAN_CLEARANCE, MAX_FAN_REACH } from "@/lib/fans";
 import { FOLDING_HANDLE_LIMITS, FOLDING_HANDLE_MOUNTS } from "@/lib/foldingHandle";
+import { FRENCH_CLEAT_LIMITS, FRENCH_CLEAT_PARTS } from "@/lib/frenchCleat";
 import { pattiesSettingsProblem } from "@/lib/pattiesPattern";
 import { MAX_SBC_BUTTON_REACH, MAX_SBC_CLEARANCE, MAX_SBC_REACH, MAX_SBC_UP_REACH, MIN_SBC_UP_REACH, SBC_BOARD_ORDER } from "@/lib/sbcBoards";
 import { importedShapeFromStl, stlReadBeforeZUp, type StlReadOptions } from "@/lib/stlImport";
@@ -2332,6 +2333,19 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
       }
     }
   }
+  // A French cleat's settings (Discussion #1625): known rails, every measure within its limits, whole screws. Old projects have none.
+  if (definition.frenchCleat !== undefined) {
+    const cleat = definition.frenchCleat as Record<string, unknown> | null;
+    if (!cleat || typeof cleat !== "object" || !FRENCH_CLEAT_PARTS.includes(cleat.part as never)) {
+      throw new Error(`${label}.frenchCleat.part must be one of ${FRENCH_CLEAT_PARTS.join(", ")}`);
+    }
+    for (const [key, limits] of Object.entries(FRENCH_CLEAT_LIMITS)) {
+      const value = cleat[key];
+      if (typeof value !== "number" || !Number.isFinite(value) || value < limits.min || value > limits.max || (key === "screws" && !Number.isInteger(value))) {
+        throw new Error(`${label}.frenchCleat.${key} is outside the supported range`);
+      }
+    }
+  }
   // An energy chain's settings: a known size, a whole number of links, and two switches.
   if (definition.energyChain !== undefined) {
     const chain = definition.energyChain as { size?: unknown; links?: unknown; windows?: unknown; ends?: unknown } | null;
@@ -3004,7 +3018,7 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   }
   if (kind === "egg") {
     // Lenient on purpose: eggPlan clamps the values itself, and an unknown kind of halves reads as a whole egg; only nonsense is refused.
-    for (const key of ["eggWidth", "eggHeight", "eggWidest", "eggBase", "eggHole", "eggWall", "eggGap", "eggNeck", "eggPitch"] as const) {
+    for (const key of ["eggWidth", "eggHeight", "eggWidest", "eggBase", "eggHole", "eggWall", "eggGap", "eggNeck", "eggPitch", "eggTeeth", "eggToothHeight", "eggCrackAt", "eggCrackWidth", "eggCrackDepth"] as const) {
       if (definition[key] !== undefined && definition[key] !== null) finiteNumber(definition[key], `${label}.${key}`);
     }
     if (definition.eggParts !== undefined && definition.eggParts !== null && typeof definition.eggParts !== "string") throw new Error(`${label}.eggParts must be a name`);

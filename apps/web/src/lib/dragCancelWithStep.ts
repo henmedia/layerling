@@ -1,3 +1,4 @@
+import { bodyLocked } from "@/lib/shapeLock";
 import { workplaneShapesEqual } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -12,6 +13,22 @@ export function shapesBeforeDragWithStep(start: readonly WorkplaneShape[], befor
   return after.map((shape) => {
     const first = began.get(shape.id);
     const last = was.get(shape.id);
-    return first && last && (last === shape || workplaneShapesEqual(last, shape)) ? first : shape;
+    if (!first || !last) return shape;
+    if (last === shape || workplaneShapesEqual(last, shape)) return first;
+    // Locked by the step, nothing brings it back to a size that fits any more, as a U channel does its lid (GP33-84).
+    return bodyLocked(shape) && !bodyLocked(last) ? withChangesOf(first, last, shape) : shape;
   });
+}
+
+/** `first` with what changed from `last` to `shape`. */
+function withChangesOf(first: WorkplaneShape, last: WorkplaneShape, shape: WorkplaneShape): WorkplaneShape {
+  const next = { ...first } as Record<string, unknown>;
+  const from = last as unknown as Record<string, unknown>;
+  const to = shape as unknown as Record<string, unknown>;
+  for (const key of new Set([...Object.keys(from), ...Object.keys(to)])) {
+    if (from[key] === to[key] || JSON.stringify(from[key]) === JSON.stringify(to[key])) continue;
+    if (to[key] === undefined) delete next[key];
+    else next[key] = to[key];
+  }
+  return next as unknown as WorkplaneShape;
 }

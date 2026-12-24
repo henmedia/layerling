@@ -7,7 +7,7 @@ import { releaseNotesUrl } from "@/lib/appUpdate";
 import { localizedText, t } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
 import { useWhatsNewEntries, type WhatsNewView } from "@/lib/useWhatsNew";
-import { whatsNewBefore, whatsNewBlocks, whatsNewGuideLinks, whatsNewTopics, type WhatsNewEntry } from "@/lib/whatsNew";
+import { whatsNewBefore, whatsNewBlocks, whatsNewGuideLinks, whatsNewImageSrc, whatsNewTopics, type WhatsNewEntry, type WhatsNewImage } from "@/lib/whatsNew";
 
 /** The cards are a selection: smaller changes and fixes are only in the release notes on GitHub. */
 export function WhatsNewNote() {
@@ -37,6 +37,17 @@ function WhatsNewBody({ text }: { text: string }) {
   );
 }
 
+/**
+ * A card's picture. It goes away where the file cannot be had: offline, or in the preview of an update, whose pictures
+ * this version does not have yet.
+ */
+function WhatsNewPicture({ image }: { image: WhatsNewImage }) {
+  const [missing, setMissing] = useState(false);
+  if (missing) return null;
+  // eslint-disable-next-line @next/next/no-img-element -- a small picture from the site's own folder, no optimising needed
+  return <img className="whats-new-picture" src={whatsNewImageSrc(image)} alt="" width={image.width} height={image.height} loading="lazy" decoding="async" onError={() => setMissing(true)} />;
+}
+
 /** The versions with their highlights, in the interface language, with a link to the guide where a card has one. */
 export function WhatsNewList({ entries }: { entries: readonly WhatsNewEntry[] }) {
   const language = useLanguage();
@@ -52,6 +63,7 @@ export function WhatsNewList({ entries }: { entries: readonly WhatsNewEntry[] })
                 {group.items.map((item) => (
                   <li key={item.title.en}>
                     <strong>{localizedText(item.title, language)}</strong>
+                    {item.image ? <WhatsNewPicture image={item.image} /> : null}
                     <WhatsNewBody text={localizedText(item.body, language)} />
                     {whatsNewGuideLinks(item, language).map((link) => (
                       <a className="whats-new-guide-link" key={link.href} href={link.href} target="_blank" rel="noreferrer">

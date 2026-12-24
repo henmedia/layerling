@@ -8,6 +8,7 @@ import { normalizePyramidTop, pyramidDefaultDimensions } from "@/lib/pyramidGeom
 import { DEFAULT_TRAPEZOHEDRON_SIDES, normalizeTrapezohedronSides, trapezohedronDefaultDimensions } from "@/lib/trapezohedronShape";
 import { createLocalId } from "@/lib/localIds";
 import { DEFAULT_CURVED_CONE_BEND, DEFAULT_CURVED_CONE_TOP, normalizeCurvedConeBend, normalizeCurvedConeTop } from "@/lib/curvedCone";
+import { DEFAULT_EGG_CRACK_AT, DEFAULT_EGG_CRACK_DEPTH, DEFAULT_EGG_CRACK_WIDTH, DEFAULT_EGG_TEETH, DEFAULT_EGG_TOOTH_HEIGHT } from "@/lib/eggCrack";
 import { DEFAULT_EGG_BASE, DEFAULT_EGG_GAP, DEFAULT_EGG_HEIGHT, DEFAULT_EGG_HOLE, DEFAULT_EGG_NECK, DEFAULT_EGG_PARTS, DEFAULT_EGG_PITCH, DEFAULT_EGG_WALL, DEFAULT_EGG_WIDEST, DEFAULT_EGG_WIDTH, eggFootprint, eggSettings } from "@/lib/eggPlan";
 import { DEFAULT_HEAD_CROWN, DEFAULT_HEAD_JAW, DEFAULT_HEAD_NECK, DEFAULT_HEAD_TOP, normalizeHeadCrown, normalizeHeadJaw, normalizeHeadNeck, normalizeHeadTop } from "@/lib/headShape";
 import { DEFAULT_SCREW_BOSS_FASTENER, DEFAULT_SCREW_BOSS_SIZE, normalizeScrewBossFastener } from "@/lib/screwBoss";
@@ -392,6 +393,7 @@ const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   sbcBoard: "shape.sbcBoard",
   fan: "shape.fan",
   foldingHandle: "shape.foldingHandle",
+  frenchCleat: "shape.frenchCleat",
   energyChain: "shape.energyChain",
   roof: "shape.roof",
   "round-roof": "shape.roundRoof",
@@ -603,6 +605,19 @@ export const foldingHandleAsset: ToolbarShapeAsset = {
   menuIcon: "assets/editor/shape-icons-gray/foldingHandle.png",
   kind: "box",
   color: "#3d7fbf",
+};
+
+/**
+ * The French cleat (Discussion #1625): a rail for the wall and one for what hangs on it, hooked together by their
+ * bevels. The library entry places the default pair; the kind only names its picture.
+ */
+export const frenchCleatAsset: ToolbarShapeAsset = {
+  id: "frenchCleat",
+  name: "French cleat",
+  src: "assets/editor/shape-icons-gray/frenchCleat.png",
+  menuIcon: "assets/editor/shape-icons-gray/frenchCleat.png",
+  kind: "box",
+  color: "#b07a45",
 };
 
 /**
@@ -928,7 +943,7 @@ export const brickLibraryAssets: ToolbarShapeAsset[] = BRICK_LIBRARY_ENTRIES.fil
   color: entry.color,
 }));
 
-export const libraryShapeAssets: ToolbarShapeAsset[] = [threadInsertLibraryAsset, magnetPocketLibraryAsset, ...toolbarShapeAssets.flatMap((asset) => (asset.id === "text" ? [asset, nameTagAsset, iconTagAsset, qrCodeAsset] : asset.id === "gridfinity" ? [asset, toolInsertAsset] : asset.id === "port" ? [asset, sbcBoardAsset, fanAsset, energyChainAsset] : asset.id === "hinge" ? [asset, foldingHandleAsset] : asset.id === "finishingWasher" ? [washerAsset, asset] : asset.id === "gear" ? [asset, wormGearSetAsset] : asset.id === "pulley" ? [asset, ropePulleyAsset] : asset.id === "vase" ? [asset, planterAsset, lampshadeAsset] : asset.id === "skadis" ? [asset, skadisBinAsset, skadisCupAsset, skadisBoardAsset, skadisRailAsset, skadisRailPegAsset, skadisOpenGridAsset, skadisOpenGridSnapAsset, skadisOpenGridConnectorAsset, skadisTClipAsset, skadisTClipSeatAsset, skadisJoinerAsset, skadisEdgeJoinerAsset, skadisSnapPegAsset] : asset.id === "round-roof" ? [roofAsset, asset] : asset.id === "archPart" ? [asset, ...archPartLibraryAssets] : asset.id === "brick" ? [asset, ...brickLibraryAssets] : asset.id === "doubleCountersink" ? [] : [asset]))];
+export const libraryShapeAssets: ToolbarShapeAsset[] = [threadInsertLibraryAsset, magnetPocketLibraryAsset, ...toolbarShapeAssets.flatMap((asset) => (asset.id === "text" ? [asset, nameTagAsset, iconTagAsset, qrCodeAsset] : asset.id === "gridfinity" ? [asset, toolInsertAsset] : asset.id === "port" ? [asset, sbcBoardAsset, fanAsset, energyChainAsset] : asset.id === "hinge" ? [asset, foldingHandleAsset] : asset.id === "finishingWasher" ? [washerAsset, asset] : asset.id === "gear" ? [asset, wormGearSetAsset] : asset.id === "pulley" ? [asset, ropePulleyAsset] : asset.id === "vase" ? [asset, planterAsset, lampshadeAsset] : asset.id === "skadis" ? [asset, skadisBinAsset, skadisCupAsset, skadisBoardAsset, skadisRailAsset, skadisRailPegAsset, skadisOpenGridAsset, skadisOpenGridSnapAsset, skadisOpenGridConnectorAsset, skadisTClipAsset, skadisTClipSeatAsset, skadisJoinerAsset, skadisEdgeJoinerAsset, skadisSnapPegAsset, frenchCleatAsset] : asset.id === "round-roof" ? [roofAsset, asset] : asset.id === "archPart" ? [asset, ...archPartLibraryAssets] : asset.id === "brick" ? [asset, ...brickLibraryAssets] : asset.id === "doubleCountersink" ? [] : [asset]))];
 
 /**
  * The colour a new shape of this asset starts with: the asset's own, unless the shape
@@ -1196,6 +1211,7 @@ export function shapeAssetSpecialDefaults(kind: ShapeKind, dimensions = shapeAss
     return {
       eggParts: DEFAULT_EGG_PARTS, eggWidth: DEFAULT_EGG_WIDTH, eggHeight: DEFAULT_EGG_HEIGHT, eggWidest: DEFAULT_EGG_WIDEST, eggBase: DEFAULT_EGG_BASE,
       eggHole: DEFAULT_EGG_HOLE, eggWall: DEFAULT_EGG_WALL, eggGap: DEFAULT_EGG_GAP, eggNeck: DEFAULT_EGG_NECK, eggPitch: DEFAULT_EGG_PITCH,
+      eggTeeth: DEFAULT_EGG_TEETH, eggToothHeight: DEFAULT_EGG_TOOTH_HEIGHT, eggCrackAt: DEFAULT_EGG_CRACK_AT, eggCrackWidth: DEFAULT_EGG_CRACK_WIDTH, eggCrackDepth: DEFAULT_EGG_CRACK_DEPTH,
     };
   }
   if (kind === "head") return { headCrown: DEFAULT_HEAD_CROWN, headJaw: DEFAULT_HEAD_JAW, headNeck: DEFAULT_HEAD_NECK, headTop: DEFAULT_HEAD_TOP };
@@ -1468,6 +1484,11 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     eggGap: shape.eggGap,
     eggNeck: shape.eggNeck,
     eggPitch: shape.eggPitch,
+    eggTeeth: shape.eggTeeth,
+    eggToothHeight: shape.eggToothHeight,
+    eggCrackAt: shape.eggCrackAt,
+    eggCrackWidth: shape.eggCrackWidth,
+    eggCrackDepth: shape.eggCrackDepth,
     headJaw: shape.headJaw,
     headNeck: shape.headNeck,
     headTop: shape.headTop,
@@ -2468,6 +2489,11 @@ export function makeShapeFromAsset(
     eggGap: eggPatch?.eggGap,
     eggNeck: eggPatch?.eggNeck,
     eggPitch: eggPatch?.eggPitch,
+    eggTeeth: eggPatch?.eggTeeth,
+    eggToothHeight: eggPatch?.eggToothHeight,
+    eggCrackAt: eggPatch?.eggCrackAt,
+    eggCrackWidth: eggPatch?.eggCrackWidth,
+    eggCrackDepth: eggPatch?.eggCrackDepth,
     headCrown: asset.kind === "head" ? normalizeHeadCrown(customization.headCrown) : undefined,
     headJaw: asset.kind === "head" ? normalizeHeadJaw(customization.headJaw) : undefined,
     headNeck: asset.kind === "head" ? normalizeHeadNeck(customization.headNeck) : undefined,
@@ -2924,13 +2950,14 @@ const GENERATED_NAME_KEYS: Record<string, MessageKey> = {
   "Name tag": "shape.nameTag",
   Fan: "shape.fan",
   "Folding handle": "shape.foldingHandle",
+  "French cleat": "shape.frenchCleat",
   "SBC board": "sbcBoard.title",
   "Thread insert": "threadInsert.title",
   "Magnet pocket": "magnetPocket.title",
 };
 
 /**
- * The parts inside a fan, a folding handle, an SBC board and a name tag, seen once such a group is opened. Everyday
+ * The parts inside a fan, a folding handle, a French cleat, an SBC board and a name tag, seen once such a group is opened. Everyday
  * words, so they are only shown in the language: a part someone called "Plate" or "Body" still counts as named by
  * hand, and a group goes on being called after it.
  */
@@ -2945,6 +2972,9 @@ const PART_NAME_KEYS: Record<string, MessageKey> = {
   Pin: "foldingHandle.part.pin",
   Bar: "foldingHandle.part.bar",
   Tray: "foldingHandle.part.tray",
+  Rail: "frenchCleat.part.rail",
+  Bevel: "frenchCleat.part.bevel",
+  "Screw hole": "frenchCleat.part.screwHole",
   Plate: "cookieCutter.part.plate",
   Corner: "sketch.corner",
   Hole: "outliner.hole",

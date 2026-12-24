@@ -346,6 +346,14 @@ Es más fácil con {{ui:prop.tClipSeatHole}} en las propiedades del asiento: aju
 
 El {{ui:shape.skadisSnapPeg}} es un gancho suelto para colgar cosas que encaja con un clic en una ranura, así que se queda en el tablero cuando descuelgas algo. Imprímelo tumbado, tal como se inserta; no necesita soportes. Empújalo en la ranura con el saliente hacia abajo hasta que haga clic: el resorte fino de arriba empuja el gancho hacia abajo y el saliente baja detrás del tablero. Para quitarlo, levántalo con fuerza contra el resorte y tira de él. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} y {{ui:prop.skadisTip}} definen el brazo. Mide tu tablero para {{ui:prop.skadisBoard}}, y reduce {{ui:prop.skadisClearance}} si el gancho baila o auméntalo si cuesta meterlo.
 
+### French cleat
+
+El {{ui:shape.frenchCleat}}, en {{ui:library.section.wallSystem}}, cuelga cosas en la pared de modo que se puedan volver a descolgar: dos listones con un borde biselado cada uno. Uno se atornilla a la pared con el bisel hacia arriba e inclinado hacia la pared; el otro va en la parte trasera de lo que cuelga allí, con el bisel hacia abajo. El peso aprieta los biseles entre sí y el objeto contra la pared.
+
+{{ui:frenchCleat.part}} crea los dos listones uno al lado del otro, o uno solo: {{ui:frenchCleat.part.wall}} o {{ui:frenchCleat.part.hanger}}. Ambos descansan sobre su cara grande, así que se imprimen sin soportes. En el listón de pared, la cara grande con las cabezas de los tornillos mira hacia la habitación; en el otro, mira hacia la pared. Para unir este último a un cuerpo, dale la vuelta, pon su cara pequeña contra la parte trasera del cuerpo y agrupa los dos; para eso, pon {{ui:frenchCleat.screws}} a 0.
+
+{{ui:frenchCleat.angle}} es el ángulo entre el bisel y la cara grande: cuanto menor es, más profundo engancha. Todos los listones que deban encajar entre sí necesitan el mismo ángulo y el mismo grosor. {{ui:frenchCleat.play}} hace el listón del objeto un poco más grueso, para que el objeto no roce con el listón de pared. {{ui:frenchCleat.railHeight}} no baja de lo que necesita el bisel, y solo se ponen los tornillos que caben. Cuánto peso aguantan los listones depende del material, los ajustes de impresión, los tornillos y la pared, así que haz una prueba antes de colgar algo pesado.
+
 ## Placa VESA
 
 La {{ui:shape.vesaPlate}} (biblioteca de formas, en {{ui:library.section.systems}}) es una placa plana con los cuatro agujeros del patrón de montaje VESA MIS-D (FDMI) que llevan detrás los monitores y pantallas: 75 × 75 mm o 100 × 100 mm, medidos de centro a centro, para tornillos M4. Una placa nueva empieza con el patrón de 75 mm; {{ui:vesaPlate.pattern}} en los ajustes cambia a 100, y la placa crece o encoge esa diferencia para mantener el margen alrededor de los agujeros. La placa queda tumbada, tal como se imprime.

@@ -423,11 +423,15 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
   let arrived: ServerDesignState | null = null;
   let arrivedFile: OpenedServerFile | null = null;
   let latest = newOpening();
+  /** The storage refused what was last to be written into the record. */
+  let refusedRecord = false;
   const write = (kept: Kept) => {
     if (!projectId || !storage) return;
     try {
       storage.setItem(key, JSON.stringify(kept));
+      refusedRecord = false;
     } catch {
+      refusedRecord = true;
       // Full, or refused. The one before stays: it does not name the copies stored since. Where there is none, a short one may fit.
       try {
         if (storage.getItem(key) === null) storage.setItem(key, JSON.stringify({ tab: THIS_TAB, copies: [] } satisfies Kept));
@@ -456,8 +460,11 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
    * only; packed later on the older revision, the design was opened from it again and knows nothing of what came after.
    */
   const goesOnAs = new Map<string, { to: string; turn: number }>();
+  /** What `base` was last, also once that is not known any more. */
+  let inFile: Contents | null = null;
   const know = (contents: Contents | null, file: string | null, named: Map<number, Copy> = new Map()) => {
     base = contents;
+    inFile = contents ?? inFile;
     revision = contents && file;
     copies = named;
     unsure = false;
@@ -545,6 +552,10 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
     unsent: (mine: DesignParts, bodies: string) => base !== null && (
       (base.bodies !== undefined && bodies !== base.bodies) || !holdsExactly(base.attachments, mine.attachments, fileContent) || !holdsExactly(base.notes, mine.notes, noteContent)
     ),
+    /** Whether the server file held just this when this page last knew what it holds. Not known: no. */
+    wasInFile: (mine: DesignParts, bodies: string) => inFile !== null && inFile.bodies !== undefined && alike(inFile, contentsOf(mine, bodies)),
+    /** The storage did not take what this page had to say in the record: another tab cannot know what is unsent here. */
+    get unnoted() { return refusedRecord; },
     /** The limit the two would go past together, asked before anything is changed. */
     limitWith: (mine: DesignParts, theirs: DesignParts) => mergeParts(base, mine, theirs).limit,
     /** The two put together, as `take` does it, for a design no editor has open. Changes nothing here. */

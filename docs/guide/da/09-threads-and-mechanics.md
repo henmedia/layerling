@@ -346,6 +346,14 @@ Det er nemmere med {{ui:prop.tClipSeatHole}} i sædets egenskaber: sæt {{ui:pro
 
 {{ui:shape.skadisSnapPeg}} er en enkelt pind til at hænge ting på, som klikker fast i en slids. Så bliver den siddende i pladen, når du tager noget af den. Print den liggende, som den sættes ind; den behøver ingen support. Tryk den ind i slidsen med næsen nedad, til den klikker: den tynde fjeder øverst presser pinden nedad, og næsen falder ned bag pladen. Tag den af ved at løfte den fast mod fjederen og trække den ud. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} og {{ui:prop.skadisTip}} bestemmer armen. Mål din plade til {{ui:prop.skadisBoard}}, og gør {{ui:prop.skadisClearance}} mindre hvis pinden vakler, større hvis den er svær at trykke ind.
 
+### French cleat
+
+{{ui:shape.frenchCleat}} under {{ui:library.section.wallSystem}} hænger ting på væggen, så de kan løftes af igen: to lister med hver sin skrå kant. Den ene skrues på væggen med den skrå kant opad og hældende ind mod væggen, den anden sidder med den skrå kant nedad på bagsiden af det, der hænger der. Vægten trækker de skrå kanter sammen og genstanden ind mod væggen.
+
+{{ui:frenchCleat.part}} laver begge lister ved siden af hinanden eller kun en: {{ui:frenchCleat.part.wall}} eller {{ui:frenchCleat.part.hanger}}. Begge ligger på deres store flade og kan derfor printes uden støtte. På væglisten vender den store flade med skruehovederne ud i rummet, på den anden vender den mod væggen. Vil du forbinde den anden med et legeme, så vend den om, sæt den lille flade på legemets bagside, og gruppér de to; sæt {{ui:frenchCleat.screws}} til 0 til det.
+
+{{ui:frenchCleat.angle}} er vinklen mellem den skrå kant og den store flade: en mindre griber dybere ind. Alle lister, der skal passe sammen, skal have samme vinkel og samme tykkelse. {{ui:frenchCleat.play}} gør listen til genstanden lidt tykkere, så genstanden ikke skraber mod væglisten. {{ui:frenchCleat.railHeight}} kan ikke komme under det, den skrå kant kræver, og der sættes kun så mange skruer i, som der er plads til. Hvor meget vægt listerne kan bære, afhænger af materiale, printindstillinger, skruer og væg, så prøv det af, før du hænger noget tungt op.
+
 ## VESA-plade
 
 {{ui:shape.vesaPlate}} (formbiblioteket, under {{ui:library.section.systems}}) er en flad plade med de fire huller i VESA MIS-D (FDMI)-hulmønsteret, som skærme har på bagsiden: 75 × 75 mm eller 100 × 100 mm, målt fra midte til midte, til M4-skruer. En ny plade starter med 75 mm-mønsteret; {{ui:vesaPlate.pattern}} i indstillingerne skifter til 100, og pladen vokser eller krymper med forskellen, så kanten omkring hullerne bevares. Pladen ligger fladt, ligesom den printes.

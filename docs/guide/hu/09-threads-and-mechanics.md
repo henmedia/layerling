@@ -346,6 +346,14 @@ Egyszerűbb az ülék tulajdonságaiban a(z) {{ui:prop.tClipSeatHole}} kapcsoló
 
 A {{ui:shape.skadisSnapPeg}} egyetlen akasztó, amely bepattan egy résbe, így a táblában marad, amikor leveszel róla valamit. Fektetve nyomtasd, ahogy bekerül a tervbe; nem kell hozzá támasz. Az orrával lefelé nyomd a résbe, amíg kattan: a felső vékony rugó lefelé nyomja az akasztót, és az orr a tábla mögé csúszik. Levételhez emeld meg erősen a rugó ellenében, és húzd ki. A kart a következők adják meg: {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} és {{ui:prop.skadisTip}}. Mérd meg a tábládat ehhez: {{ui:prop.skadisBoard}}. Ha az akasztó lötyög, legyen kisebb a {{ui:prop.skadisClearance}}, ha nehezen megy be, nagyobb.
 
+### French cleat
+
+A {{ui:library.section.wallSystem}} alatti {{ui:shape.frenchCleat}} úgy akaszt dolgokat a falra, hogy újra le tudd emelni őket: két léc, mindkettőn egy ferde éllel. Az egyiket ferde élével felfelé, a fal felé dőlve csavarozod fel, a másik ferde élével lefelé annak a hátoldalán ül, ami ott lóg. A súly összehúzza a ferde éleket, a tárgyat pedig a falhoz húzza.
+
+A {{ui:frenchCleat.part}} alatt elkészítheted mindkét lécet egymás mellett, vagy csak az egyiket: {{ui:frenchCleat.part.wall}} vagy {{ui:frenchCleat.part.hanger}}. Mindkettő a nagy felületén fekszik, így támasz nélkül nyomtatható. A fali lécnél a nagy felület a csavarfejekkel a szoba felé néz, a másiknál a fal felé. Ha ezt a másikat egy testtel szeretnéd összekötni, fordítsd meg, a kis felületét tedd a test hátoldalára, és csoportosítsd a kettőt; ehhez állítsd 0-ra ezt: {{ui:frenchCleat.screws}}.
+
+A {{ui:frenchCleat.angle}} a ferde él és a nagy felület közötti szög: a kisebb mélyebben akad be. Minden lécnek, amelynek össze kell illenie, ugyanaz a szög és ugyanaz a vastagság kell. A {{ui:frenchCleat.play}} kicsit vastagabbá teszi a tárgyra való lécet, hogy a tárgy ne súrlódjon a fali lécen. A {{ui:frenchCleat.railHeight}} nem lehet kisebb annál, amennyi a ferde élhez kell, és csak annyi csavar kerül bele, amennyi elfér. Hogy a lécek mekkora súlyt bírnak el, az anyagtól, a nyomtatási beállításoktól, a csavaroktól és a faltól függ, ezért próbáld ki őket, mielőtt valami nehezet akasztasz fel.
+
 ## VESA-lap
 
 A {{ui:shape.vesaPlate}} (alakzatkönyvtár, {{ui:library.section.systems}} alatt) egy lapos lemez a monitorok és kijelzők hátulján található VESA MIS-D (FDMI) rögzítési minta négy furatával: 75 × 75 mm vagy 100 × 100 mm, középponttól középpontig mérve, M4-es csavarokhoz. Egy új lap a 75 mm-es mintával indul; a beállításokban a {{ui:vesaPlate.pattern}} 100-ra vált, és a lap a különbséggel nő vagy csökken, hogy a furatok körüli perem megmaradjon. A lap laposan fekszik, úgy, ahogy kinyomtatod.

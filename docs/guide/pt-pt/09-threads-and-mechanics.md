@@ -346,6 +346,14 @@ O {{ui:shape.skadisTClip}} e o {{ui:shape.skadisTClipSeat}} prendem uma peça ao
 
 O {{ui:shape.skadisSnapPeg}} é um pino avulso para pendurar coisas que encaixa com um clique numa ranhura, por isso fica no painel quando tira algo dele. Imprima-o deitado, tal como é inserido; não precisa de suportes. Empurre-o na ranhura com o ressalto para baixo até ouvir o clique: a mola fina em cima pressiona o pino para baixo, e o ressalto desce atrás do painel. Para o tirar, levante-o com firmeza contra a mola e puxe. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} e {{ui:prop.skadisTip}} definem o braço. Meça o seu painel para {{ui:prop.skadisBoard}}, e diminua {{ui:prop.skadisClearance}} se o pino abanar ou aumente se for difícil encaixar.
 
+### French cleat
+
+O {{ui:shape.frenchCleat}}, em {{ui:library.section.wallSystem}}, pendura coisas na parede de forma a poderes voltar a tirá-las: duas ripas, cada uma com um bordo em bisel. Uma é aparafusada à parede com o bisel para cima e inclinado para a parede; a outra fica na traseira do que está pendurado, com o bisel para baixo. O peso aperta os biséis um contra o outro e o objeto contra a parede.
+
+{{ui:frenchCleat.part}} cria as duas ripas lado a lado, ou só uma: {{ui:frenchCleat.part.wall}} ou {{ui:frenchCleat.part.hanger}}. Ambas assentam na face grande, pelo que se imprimem sem suportes. Na ripa da parede, a face grande com as cabeças dos parafusos fica virada para a divisão; na outra, fica virada para a parede. Para unir esta última a um corpo, vira-a, encosta a face pequena à traseira do corpo e agrupa os dois; para isso, define {{ui:frenchCleat.screws}} como 0.
+
+{{ui:frenchCleat.angle}} é o ângulo entre o bisel e a face grande: quanto menor, mais fundo é o encaixe. Todas as ripas que devam encaixar entre si precisam do mesmo ângulo e da mesma espessura. {{ui:frenchCleat.play}} torna a ripa do objeto um pouco mais espessa, para que o objeto não roce na ripa da parede. {{ui:frenchCleat.railHeight}} não desce abaixo do que o bisel precisa, e só são colocados os parafusos que cabem. O peso que as ripas aguentam depende do material, das definições de impressão, dos parafusos e da parede, por isso faz um teste antes de pendurares algo pesado.
+
 ## Placa VESA
 
 A {{ui:shape.vesaPlate}} (biblioteca de formas, em {{ui:library.section.systems}}) é uma placa plana com os quatro furos do padrão de montagem VESA MIS-D (FDMI) que os monitores e ecrãs têm na traseira: 75 × 75 mm ou 100 × 100 mm, medidos de centro a centro, para parafusos M4. Uma placa nova começa com o padrão de 75 mm; {{ui:vesaPlate.pattern}} nas definições muda para 100, e a placa cresce ou encolhe pela diferença para manter a margem à volta dos furos. A placa fica deitada, tal como é impressa.

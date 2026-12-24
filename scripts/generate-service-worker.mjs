@@ -60,6 +60,8 @@ export function precachePaths(relativeFiles) {
     // "What's new" in one language each (scripts/split-whats-new.mjs), about 15 MB for all 27: fetched from the network
     // when the list opens; offline the program falls back on all languages in one, which is in its own files.
     if (path.startsWith("/whats-new/")) continue;
+    // The pictures on its cards add up over the versions; offline a card stands without its picture.
+    if (path.startsWith("/assets/whats-new/")) continue;
     // The guide's pages are small text and worth having offline; its pictures
     // are not, and would triple the download for a page few people open. Every
     // language has its own folder (guideDir in languages.ts), so any top folder

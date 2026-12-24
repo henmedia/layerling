@@ -1,5 +1,6 @@
 import type { ManifoldToplevel } from "manifold-3d";
-import type { Vec3 } from "@/lib/editorMeshCore";
+import type { MeshData, Vec3 } from "@/lib/editorMeshCore";
+import { closedMeshSolid } from "@/lib/editorBooleans";
 import { closeSmallMeshHoles } from "@/lib/meshHoleFill";
 
 /** One closed loop of an outline seen from above, in the plate's x and z. */
@@ -17,14 +18,15 @@ const SILHOUETTE_SIMPLIFY = 0.005;
 export function meshTopSilhouette(runtime: ManifoldToplevel, positions: ArrayLike<number>): SilhouetteLoop[] | null {
   const count = positions.length - (positions.length % 9);
   if (count < 9) return null;
-  const vertProperties = new Float32Array(count);
-  for (let index = 0; index < count; index += 1) vertProperties[index] = positions[index];
-  const triVerts = new Uint32Array(count / 3);
-  for (let index = 0; index < triVerts.length; index += 1) triVerts[index] = index;
+  const vertices: Vec3[] = [];
+  const faces: [number, number, number][] = [];
+  for (let index = 0; index < count; index += 3) vertices.push([positions[index], positions[index + 1], positions[index + 2]]);
+  for (let index = 0; index < count / 3; index += 3) faces.push([index, index + 1, index + 2]);
   const owned: Array<{ delete(): void }> = [];
-  const solidFromMesh = (mesh: InstanceType<ManifoldToplevel["Mesh"]>) => {
+  const solidFromMesh = (mesh: MeshData) => {
     try {
-      const candidate = runtime.Manifold.ofMesh(mesh);
+      // Bodies that touch lost some of their volume here, and with it a strip of the outline.
+      const candidate = closedMeshSolid(runtime, mesh);
       owned.push(candidate);
       return candidate.status() === "NoError" && candidate.numTri() >= 1 ? candidate : null;
     } catch {
@@ -32,27 +34,13 @@ export function meshTopSilhouette(runtime: ManifoldToplevel, positions: ArrayLik
     }
   };
   try {
-    const mesh = new runtime.Mesh({ numProp: 3, vertProperties, triVerts, tolerance: 0.0001 });
-    owned.push(mesh as unknown as { delete(): void });
-    mesh.merge();
-    let solid = solidFromMesh(mesh);
+    const input = { name: "silhouette", vertices, faces };
+    let solid = solidFromMesh(input);
     if (!solid) {
       // A closed body with a small opening (#791) is capped once before giving up on its outline.
-      const vertices: Vec3[] = [];
-      const faces: [number, number, number][] = [];
-      for (let index = 0; index < count; index += 3) vertices.push([positions[index], positions[index + 1], positions[index + 2]]);
-      for (let index = 0; index < count / 3; index += 3) faces.push([index, index + 1, index + 2]);
-      const input = { name: "silhouette", vertices, faces };
       const repair = closeSmallMeshHoles(input);
       if (repair.closed > 0 || repair.mesh !== input) {
-        const cappedVerts = new Float32Array(repair.mesh.vertices.length * 3);
-        repair.mesh.vertices.forEach((vertex, at) => cappedVerts.set(vertex, at * 3));
-        const cappedTris = new Uint32Array(repair.mesh.faces.length * 3);
-        repair.mesh.faces.forEach((face, at) => cappedTris.set(face, at * 3));
-        const cappedMesh = new runtime.Mesh({ numProp: 3, vertProperties: cappedVerts, triVerts: cappedTris, tolerance: 0.0001 });
-        owned.push(cappedMesh as unknown as { delete(): void });
-        cappedMesh.merge();
-        solid = solidFromMesh(cappedMesh);
+        solid = solidFromMesh(repair.mesh);
       }
     }
     if (!solid) return null;
