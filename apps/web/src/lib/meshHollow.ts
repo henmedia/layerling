@@ -302,6 +302,12 @@ function hollowedMesh(runtime: ManifoldToplevel, asked: MeshData, wall: number, 
     made.push(solid);
     return solid;
   };
+  /** A step in between, given back at once: a large body has millions of triangles in each, and all together ran out of memory. */
+  const over = (step: Manifold, next: Manifold) => {
+    made.splice(made.indexOf(step), 1);
+    disposeManifold(step);
+    return next;
+  };
   try {
     const read = keep(manifoldFromMeshData(runtime, asked) as Manifold);
     if (read.status() !== "NoError" || read.isEmpty()) return { failed: true };
@@ -478,10 +484,13 @@ function hollowedMesh(runtime: ManifoldToplevel, asked: MeshData, wall: number, 
     // Round an inward edge (a groove) the cavity bends with the wall as its radius. A flat triangle cuts that bend short and
     // leaves the wall thinner: 0.76 mm where 0.8 was asked for. So the triangles are made small enough first; the last
     // simplifying takes them away again where it is flat.
-    const coarse = onWall(keep(raw.simplify(Math.min(cell, wall) * 0.02)));
+    const even = over(raw, keep(raw.simplify(Math.min(cell, wall) * 0.02)));
+    const coarse = over(even, onWall(even));
     const most = cell > wall ? Math.max(1, Math.floor(Math.sqrt(MAX_REFINED_TRIANGLES / Math.max(1, coarse.numTri())))) : 4;
     const finer = THREE.MathUtils.clamp(Math.ceil(cell / (wall * 0.2)), 1, Math.min(most, 4));
-    const onGrid = keep((finer > 1 ? onWall(keep(coarse.refine(finer))) : coarse).simplify(wall * 0.005));
+    const refined = finer > 1 ? over(coarse, keep(coarse.refine(finer))) : null;
+    const laid = refined ? over(refined, onWall(refined)) : coarse;
+    const onGrid = over(laid, keep(laid.simplify(wall * 0.005)));
     const exact = cell > wall ? withWallsKept(onGrid) : onGrid;
     if (!exact) return { failed: true };
     // Bubbles smaller than a wall are noise of the grid, no cavity.
