@@ -239,4 +239,9 @@ describe("the editor (gp33-92)", () => {
     expect(editor).toMatch(/void assertSketchReadAsBuilt\(stale\)\s*\.then\(\(\) => cadShapeFromSketchProfile\(stretched/);
     expect(editor).toMatch(/void assertSketchReadAsBuilt\(stale\)\s*\.then\(getManifoldRuntime\)/);
   });
+
+  it("holds an SVG's sketch body to the mesh with their overlap taken off", () => {
+    expect(editor).toContain("svgBarOverlap(await getManifoldRuntime(), cleaned ?? profile)");
+    expect(editor).toContain("svgSketchMatchesMesh(built, mesh, area, overlap)");
+  });
 });

@@ -6,6 +6,7 @@ import {
   svgSketchPaths,
 } from "@/lib/svgImport";
 import { physicalSvgFactor, scaleSvgText } from "@/lib/svgScale";
+import { cadSketchRegions, finelySampledPath } from "@/lib/sketchCadProfile";
 import type { ManifoldToplevel } from "manifold-3d";
 import type { SketchPoint, SketchProfile, SketchSegment, WorkplaneShape } from "@/types/layerling";
 
@@ -499,14 +500,15 @@ export function sketchImportFromSvg(
 /**
  * Whether the sketch body came out as the mesh import would have: the same footprint and area. `area` holds the body
  * to an area of its own instead of the mesh's: an untangled sketch's, which the mesh does not fill alike (Discussion #2210).
+ * `overlap`: how much of the sketch's area lies in two of its bodies (svgBarOverlap); the mesh has it once.
  */
-export function svgSketchMatchesMesh(sketch: WorkplaneShape, mesh: WorkplaneShape, area?: number) {
+export function svgSketchMatchesMesh(sketch: WorkplaneShape, mesh: WorkplaneShape, area?: number, overlap = 0) {
   const sketchPositions = sketch.importedMesh?.positions;
   const meshPositions = mesh.importedMesh?.positions;
   if (!sketchPositions?.length || !meshPositions?.length) return false;
   const close = (a: number, b: number) => Math.abs(a - b) <= Math.max(0.05, Math.max(a, b) * 0.01);
   if (!close(sketch.width, mesh.width) || !close(sketch.depth, mesh.depth)) return false;
-  const sketchArea = extrudedArea(sketchPositions, sketch.height);
+  const sketchArea = extrudedArea(sketchPositions, sketch.height) - overlap;
   const meshArea = area ?? extrudedArea(meshPositions, mesh.height);
   return Math.abs(sketchArea - meshArea) <= Math.max(meshArea * 0.03, 0.01);
 }
@@ -524,6 +526,28 @@ export function svgSketchHasCrossingOutlines(sketch: WorkplaneShape, mesh: Workp
   const meshPositions = mesh.importedMesh?.positions;
   if (!sketchPositions?.length || !meshPositions?.length) return false;
   return Math.abs(extrudedArea(sketchPositions, sketch.height) - extrudedArea(meshPositions, mesh.height)) > crossingArea / 2;
+}
+
+/**
+ * How much area the bodies of a sketch have in common, where one lies across another as a bar over a U: the sketch body has
+ * it in both, the mesh joins them. 0 for any other sketch - one whose outlines merely cross stays the mesh it always was.
+ */
+export function svgBarOverlap(runtime: ManifoldToplevel, profile: SketchProfile): number {
+  const across: Array<{ inner: number; outer: number }> = [];
+  const regions = cadSketchRegions(profile, across);
+  if (across.length === 0) return 0;
+  const sections: Array<InstanceType<ManifoldToplevel["CrossSection"]>> = [];
+  try {
+    for (const { outer, holes } of regions) {
+      sections.push(new runtime.CrossSection([outer, ...holes].map((path) => finelySampledPath(path).map(({ x, z }) => [x, z] as [number, number])), "EvenOdd"));
+    }
+    const added = sections.reduce((sum, section) => sum + section.area(), 0);
+    const joined = runtime.CrossSection.union(sections);
+    sections.push(joined);
+    return added - joined.area();
+  } finally {
+    sections.forEach((section) => section.delete());
+  }
 }
 
 /** Whether the sketch body's mesh is closed. A body with gaps is refused by every cut and by the SVG export as "Not manifold" (#2045). */

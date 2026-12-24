@@ -356,7 +356,7 @@ import { cylinderToEllipsePatch } from "@/lib/cylinderToEllipse";
 import { revolveBodyStretch, scaledRevolveSketchProfile, scaledRevolveSettings, sketchBodyStretch, stretchedSketchProfile } from "@/lib/sketchResize";
 import { waitWhile, type WaitWhileOutcome } from "@/lib/waitWhile";
 import { silhouetteSketchProfile } from "@/lib/sketchCadProfile";
-import { MAX_SVG_SKETCH_SEGMENTS, sketchImportFromSvg, SvgSketchImportError, svgSketchIsClosed, svgSketchMatchesMesh, untangledSketchProfile, withoutSliverRings } from "@/lib/svgSketch";
+import { MAX_SVG_SKETCH_SEGMENTS, sketchImportFromSvg, svgBarOverlap, SvgSketchImportError, svgSketchIsClosed, svgSketchMatchesMesh, untangledSketchProfile, withoutSliverRings } from "@/lib/svgSketch";
 import { imageTraceProfile, sketchGeometryFromTrace, type TracedSize } from "@/lib/sketchImageTrace";
 import type { PictureTrace } from "@/lib/pictureTrace";
 import type { RasterPart } from "@/lib/rasterTrace";
@@ -30235,6 +30235,8 @@ export function LayerlingEditor({
         // A sliver left over in the drawing leaves the body open (#2045): without it.
         const cleaned = built ? null : withoutSliverRings(profile);
         if (cleaned) built = await closedBody(cleaned);
+        // A bar across a U is a body beside it: where the two overlap the sketch has both, the mesh one.
+        const overlap = built ? svgBarOverlap(await getManifoldRuntime(), cleaned ?? profile) : 0;
         let area: number | undefined;
         if (!built) {
           // Outlines that cross one another, as a traced picture can bring, the kernel refuses (Discussion #2210): untangled,
@@ -30246,7 +30248,7 @@ export function LayerlingEditor({
           }
         }
         // Or else the mesh stays.
-        if (!built || !svgSketchMatchesMesh(built, mesh, area)) return null;
+        if (!built || !svgSketchMatchesMesh(built, mesh, area, overlap)) return null;
         return canonicalizeShape({ ...built, name: mesh.name, color: mesh.color, x: mesh.x, z: mesh.z });
       },
       // A STEP file can keep the kernel busy for minutes: its message stays until the import ends (#286).

@@ -11,7 +11,8 @@ import { pathWire } from "@/lib/sketchCadWire";
 import { openedSketch, sketchEditChange } from "@/lib/sketchEditChange";
 import { sketchEdgesRenumbered } from "@/lib/sketchHoleFilled";
 import { assertSketchReadAsBuilt } from "@/lib/sketchReadAsBuilt";
-import { analyzeTriangleSoup } from "@/lib/svgImport";
+import { analyzeTriangleSoup, importedShapeFromSvgWithReport } from "@/lib/svgImport";
+import { sketchProfileFromSvg, svgBarOverlap, svgSketchIsClosed, svgSketchMatchesMesh } from "@/lib/svgSketch";
 import type { SketchPoint, SketchProfile, SketchStroke, WorkplaneShape } from "@/types/layerling";
 
 /*
@@ -122,6 +123,44 @@ describe("a bar across a U as a body (gp33-92)", () => {
     expect(await refused([u, box(2, 2, 38, 8)])).toBe("built");
     expect(await refused([u, bar])).toBe(await refused([u, box(-2, 20, 42, 25)]));
     expect(await refused([u, bar])).not.toBe("built");
+  });
+});
+
+describe("a bar across a U in an SVG (gp33-92)", () => {
+  const read = async (content: string) => {
+    const source = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 30" width="40mm" height="30mm">${content}</svg>`;
+    const mesh = { ...importedShapeFromSvgWithReport("a.svg", source).shape, mirrorZ: true };
+    // As the import does it (svgAsSketch in LayerlingEditor.tsx).
+    const profile = sketchProfileFromSvg(source)!;
+    const sketched = await cadShapeFromSketchProfile(profile, mesh.height);
+    const overlap = svgBarOverlap(await getManifoldRuntime(), profile);
+    const joined = Math.abs(analyzeTriangleSoup(mesh.importedMesh!.positions).volume) / mesh.height;
+    return { taken: svgSketchIsClosed(sketched) && svgSketchMatchesMesh(sketched, mesh, undefined, overlap), area: exact(sketched) / mesh.height, overlap, joined };
+  };
+  it.each([
+    ["two paths", `<path d="M0 0H40V30H30V10H10V30H0Z"/><path d="M2 20H38V25H2Z"/>`],
+    ["a path and a rect", `<path d="M0 0H40V30H30V10H10V30H0Z"/><rect x="2" y="20" width="36" height="5"/>`],
+    ["one path", `<path d="M0 0H40V30H30V10H10V30H0Z M2 20H38V25H2Z"/>`],
+  ])("%s: comes in as a sketch body of 980 mm2", async (_name, content) => {
+    const { taken, area, overlap, joined } = await read(content);
+    expect(area).toBeCloseTo(980, 3);
+    expect([overlap, joined].map(Math.round)).toEqual([80, 900]);
+    expect(taken).toBe(true);
+  });
+  it("curved arms and a bar with round ends", async () => {
+    const { taken, overlap } = await read(`<path d="M0 0H40V25A5 5 0 0 1 30 25V15A10 10 0 0 0 10 15V25A5 5 0 0 1 0 25Z"/><path d="M5 18H35A2.5 2.5 0 0 1 35 23H5A2.5 2.5 0 0 1 5 18Z"/>`);
+    expect(overlap).toBeGreaterThan(50);
+    expect(taken).toBe(true);
+  });
+  it("outlines that merely cross stay the mesh they were", async () => {
+    const { taken, area, overlap } = await read(`<path d="M0 0H20V20H0Z"/><path d="M12 8H32V28H12Z"/>`);
+    expect([Math.round(area), overlap, taken]).toEqual([800, 0, false]);
+  });
+  it("a U with a true hole comes in as before", async () => {
+    const { taken, area, overlap } = await read(`<path fill-rule="evenodd" d="M0 0H40V30H30V10H10V30H0Z M2 2H38V8H2Z"/>`);
+    expect(area).toBeCloseTo(800 - 216, 3);
+    expect(overlap).toBe(0);
+    expect(taken).toBe(true);
   });
 });
 
