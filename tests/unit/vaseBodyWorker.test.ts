@@ -114,17 +114,39 @@ describe("vaseDrawingPatchOffThread", () => {
     expect(applied.mock.calls[0][0]).toEqual(vaseDrawingPatch(round, drawing));
   });
 
-  it("still hands the patch on when a newer change of the vase overtakes its wait", async () => {
+  it("is not handed on after 8 s when a newer change of the vase took its place", async () => {
     vi.useFakeTimers();
     try {
       vi.stubGlobal("Worker", FakeWorker);
       vi.stubGlobal("window", globalThis);
-      const { vaseDrawingPatch, vaseDrawingPatchOffThread, vaseShapePatchOffThread } = await import("@/lib/vaseShape");
+      const { vaseDrawingPatchOffThread, vaseShapePatchOffThread } = await import("@/lib/vaseShape");
       const drawing = { ...normalizeVaseSettings(shape.vase), height: 90, diameter: 60 };
       const applied = vi.fn();
       vaseDrawingPatchOffThread(shape, drawing, applied);
-      // The vase's panel changes it before the worker answered: only that change is handed on by the worker.
+      // The vase's panel changes it before the worker answered.
       vaseShapePatchOffThread({ id: shape.id, width: 50, depth: 50, height: 90 }, normalizeVaseSettings({ quality: "entwurf" }), () => {});
+      await vi.advanceTimersByTimeAsync(16000);
+      expect(applied).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("still hands the patch on after 8 s when the worker stalls without a newer change", async () => {
+    vi.useFakeTimers();
+    try {
+      class SilentWorker {
+        onmessage: ((event: { data: unknown }) => void) | null = null;
+        onerror: (() => void) | null = null;
+        postMessage() {}
+        terminate() {}
+      }
+      vi.stubGlobal("Worker", SilentWorker);
+      vi.stubGlobal("window", globalThis);
+      const { vaseDrawingPatch, vaseDrawingPatchOffThread } = await import("@/lib/vaseShape");
+      const drawing = { ...normalizeVaseSettings(shape.vase), height: 90, diameter: 60 };
+      const applied = vi.fn();
+      vaseDrawingPatchOffThread(shape, drawing, applied);
       await vi.advanceTimersByTimeAsync(100);
       expect(applied).not.toHaveBeenCalled();
       await vi.advanceTimersByTimeAsync(8000);

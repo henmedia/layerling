@@ -55,6 +55,6 @@ describe("A press on a handle of the 3D view", () => {
 
   it("is wired to the container that holds the canvas and every handle", () => {
     const source = readFileSync(resolve("apps/web/src/components/WorkplaneViewport.tsx"), "utf8");
-    expect(source).toContain('<div className="workplane-plane" onPointerDownCapture={(event) => releaseControlForView(event.currentTarget, event.target)}>');
+    expect(source).toContain('<div className="workplane-plane" onPointerDownCapture={(event) => { if (releaseControlForView(event.currentTarget, event.target)');
   });
 });

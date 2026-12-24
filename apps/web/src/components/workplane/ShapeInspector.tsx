@@ -269,7 +269,7 @@ import { LIMITS as VASE_LIMITS, MATERIALS as VASE_MATERIALS, floorLayout, isPict
 import { isComputedPattern } from "@/lib/vase/vase-computed-patterns.mjs";
 import { OWN_TEXT_LENGTH, normalizeOwnPicture } from "@/lib/vase/vase-own-picture.mjs";
 import { VASE_PURPOSE_PROFILES, normalizeVaseSettings, vaseFeetCountPatch, vasePurposeChoice, vaseSettingsInFrame, type VaseSettings } from "@/lib/vaseSettings";
-import { applyVaseChange, beginVaseDraft, endVaseDraft, usePendingVase } from "@/lib/vaseDraft";
+import { applyVaseChange, beginVaseDraft, usePendingVase, usePendingVaseSize, vaseAsAsked, type VaseHold } from "@/lib/vaseDraft";
 import { vaseSettingsWithTextPicture } from "@/lib/vaseRelief";
 import { IconOptionSelector } from "@/components/workplane/IconOptionSelector";
 import { LeafEditor, PatternPicture } from "@/components/workplane/VasePatternParts";
@@ -4823,9 +4823,11 @@ function getShapePropertiesWithAppLimits(
         ...purpose,
         onChange: (value: string) => {
           if (value === vase.purpose) return;
-          const { patch, size: start } = vasePurposeChoice(vase, value, { width, depth, height: shape.height });
-          const frame = start ? { id: shape.id, width: start.width, depth: start.width, height: start.height } : { id: shape.id, width, depth, height: shape.height };
-          applyVaseChange(frame, normalizeVaseSettings({ ...vase, ...patch }), (vasePatch) => onUpdate(start ? { ...vasePatch, height: start.height } : vasePatch));
+          // The size it was asked for last, drawn on the board a moment ago, say.
+          const asked = vaseAsAsked({ id: shape.id, width, depth, height: shape.height, vase: shape.vase });
+          const { patch, size: start } = vasePurposeChoice(vase, value, asked);
+          const frame = start ? { width: start.width, depth: start.width, height: start.height } : { width, depth, height: shape.height };
+          applyVaseChange({ id: shape.id, ...frame }, normalizeVaseSettings({ ...vase, ...patch }), (vasePatch) => onUpdate(vasePatch), Boolean(start));
         },
       });
     }
@@ -9925,17 +9927,27 @@ export function ShapeInspector({
   // A vase's panel shows what was asked for last while its body is still on the way (vaseDraft.ts), so a dragged
   // slider follows the hand; the rows are built from that, and a change is laid over it.
   const pendingVase = usePendingVase(shape.kind === "vase" ? shape.id : undefined);
-  const shownShape = pendingVase ? { ...shape, vase: pendingVase } : shape;
+  const pendingVaseSize = usePendingVaseSize(shape.kind === "vase" ? shape.id : undefined);
+  const shownShape = pendingVase ? { ...shape, ...pendingVaseSize, vase: pendingVase } : shape;
   // A vase's value taken hold of (a slider dragged, a number being typed): the vase is built coarse meanwhile and in
   // full when it is let go; the editor counts the hold as over once the full body is there, so it is one step to undo.
   const reportHold = useRef(onInteractionActiveChange);
   reportHold.current = onInteractionActiveChange;
+  // The panel has one hold, over when the last of its rows in use lets go: a slider is pressed before the field typed in ends.
+  const vaseHold = useRef<VaseHold | null>(null);
+  const vaseRowsInUse = useRef(0);
   const holdVase = useCallback((active: boolean) => {
+    vaseRowsInUse.current = Math.max(0, vaseRowsInUse.current + (active ? 1 : -1));
     if (active) {
-      beginVaseDraft(shape.id);
+      vaseHold.current = beginVaseDraft(shape.id, () => reportHold.current?.(false));
       reportHold.current?.(true);
-    } else endVaseDraft(() => reportHold.current?.(false));
+      // In Safari a slider takes no focus: the field typed in before would go on holding the vase once it is let go.
+      const field = document.activeElement;
+      if (vaseRowsInUse.current > 1 && field instanceof HTMLInputElement && field.type === "text") field.blur();
+    } else if (!vaseRowsInUse.current) vaseHold.current?.end();
   }, [shape.id]);
+  // Another vase selected keeps the rows, the one in use too: the hold was for the vase before.
+  useEffect(() => () => vaseHold.current?.end(), [shape.id]);
   // A socket's group with its screw holes (D-Sub 9, Toslink) shows its opening's settings, as any opening does (#2950):
   // every change builds the group again, with the new socket's screw holes or as the opening alone.
   const portInGroup = onPortPresetWithScrewHoles ? portOfScrewHoleGroup(shape) : null;

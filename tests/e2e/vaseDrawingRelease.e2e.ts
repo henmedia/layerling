@@ -5,6 +5,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { VaseDrawingWindow } from "@/components/workplane/VaseDrawingWindow";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { buildVaseBody, type VaseBodyWorkerRequest } from "@/lib/vaseBody";
+import { useVaseSteps } from "@/lib/vaseDraft";
+import { vaseDraftBuild } from "@/lib/vaseSettings";
 import type { WorkplaneShape } from "@/types/layerling";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -12,8 +14,8 @@ import type { WorkplaneShape } from "@/types/layerling";
 
 /**
  * The end of a drag in the vase drawing window (Discussion #2232): the vase in its own detail is built on the worker,
- * not on the thread the editor runs on, and the drag counts as over (one step of undo) only once that body is on the
- * vase - also when the window was closed in the meantime.
+ * not on the thread the editor runs on, and the drag counts as over only once that body is there - said right before it is
+ * handed on, so the editor takes both as one step of undo -, also when the window was closed in the meantime.
  */
 class FakeWorker {
   static requests: VaseBodyWorkerRequest[] = [];
@@ -49,11 +51,16 @@ function mount(events: string[]) {
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
-  // The drag's steps are built coarse (Draft detail), its end in the vase's own detail.
-  const onUpdate = (patch: { vase?: { quality?: string } }) => events.push(patch.vase?.quality === "entwurf" ? "step" : "end");
+  // The drag's steps are built coarse, for the 3D view alone, its end in the vase's own detail: the one update. The
+  // settings never say Draft.
+  const onUpdate = (patch: { vase?: { quality?: string } }) => events.push(patch.vase?.quality !== shape.vase!.quality ? "Draft in the settings" : vaseDraftBuild(shape.id) ? "coarse in the design" : "end");
+  const View = () => {
+    if (useVaseSteps().has(shape.id)) events.push("step");
+    return null;
+  };
   const onInteractionActiveChange = (active: boolean) => events.push(active ? "hold" : "let go");
   act(() => {
-    root!.render(createElement(VaseDrawingWindow, { shape, disabled: false, onUpdate, onInteractionActiveChange, onClose: () => {} } as never));
+    root!.render(createElement("div", null, createElement(View), createElement(VaseDrawingWindow, { shape, disabled: false, onUpdate, onInteractionActiveChange, onClose: () => {} } as never)));
   });
   return document.querySelector<HTMLElement>(".vase-drawing-window")!;
 }
@@ -94,7 +101,7 @@ describe("letting go of a drag in the vase drawing window (Discussion #2232)", (
     expect(events.every((event) => event === "hold" || event === "step")).toBe(true);
     expect(FakeWorker.requests).not.toHaveLength(0);
     await answerWorker();
-    expect(events.slice(-2)).toEqual(["end", "let go"]);
+    expect(events.slice(-2)).toEqual(["let go", "end"]);
     expect(events.filter((event) => event === "let go")).toHaveLength(1);
   });
 
@@ -107,7 +114,7 @@ describe("letting go of a drag in the vase drawing window (Discussion #2232)", (
     root = null;
     expect(events).not.toContain("let go");
     await answerWorker();
-    expect(events.slice(-2)).toEqual(["end", "let go"]);
+    expect(events.slice(-2)).toEqual(["let go", "end"]);
     expect(events.filter((event) => event === "let go")).toHaveLength(1);
   });
 });

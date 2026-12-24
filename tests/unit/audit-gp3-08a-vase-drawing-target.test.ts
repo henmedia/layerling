@@ -19,6 +19,10 @@ vi.mock("@/lib/vase/vase-editors.mjs", () => ({
 }));
 
 vi.mock("@/lib/vaseShape", () => ({
+  cancelVaseOffThread: vi.fn(),
+  vaseShapePatch: vi.fn(),
+  vaseShapePatchOffThread: vi.fn(),
+  vaseDrawingVase: (_shape: WorkplaneShape, settings: Record<string, unknown>) => settings,
   vaseDrawingSettings: (shape: WorkplaneShape) => ({ quality: "normal", ...(shape.vase as Record<string, unknown> | undefined) }),
   vaseDrawingPatch: (_shape: WorkplaneShape, settings: Record<string, unknown>) => ({ vase: settings as WorkplaneShape["vase"] }),
   vaseDrawingPatchOffThread: (shape: WorkplaneShape, settings: Record<string, unknown>, done: (patch: Partial<WorkplaneShape>) => void) => {

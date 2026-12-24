@@ -410,6 +410,8 @@ import { normalizeVaseSettings, parseVaseSettingsInput } from "@/lib/vaseSetting
 import { normalizePatties, pattiesEvenSize, pattiesFan, pattiesSettingsInput, pattiesShapePatch, pattiesSvg, type PattiesSettings } from "@/lib/pattiesPattern";
 import { pattiesPlanOfShape } from "@/lib/pattiesGeometry";
 import { pattiesMotifFromSvg } from "@/lib/pattiesMotif";
+import { dropVases, finishVases, forgetVases, useVaseSteps, vaseBeingDragged } from "@/lib/vaseDraft";
+import { useVasesSettledFirst } from "@/lib/vaseSettling";
 import { releaseIdleVaseWorker, sceneWithVaseAccessories, vaseAccessoryKindName, vaseAccessoryName, vaseShapePatch } from "@/lib/vaseShape";
 import { moveFrame, movesAlongShapeAxes, screenAlignedNudge } from "@/lib/keyboardNudge";
 import { LAYERLING_MCP_HEARTBEAT_MS, LAYERLING_MCP_POLL_RETRY_MS, LAYERLING_MCP_ROUTE, mcpCheckEnum, mcpCheckFiniteNumbers, mcpCheckPositiveNumbers, mcpEdgeTreatmentUnchanged, mcpExplicitIds, mcpLiveProjectSaveFields, mcpResolveObjectIds, mcpResolveTargetShape, mcpShapeParams, mcpValidateCheckLayersParams, mcpValidateMakeLidParams, type LayerlingMcpCommand, type LayerlingMcpSceneSummary, type LayerlingMcpViewFace } from "@/lib/layerlingMcpProtocol";
@@ -5300,7 +5302,6 @@ export function LayerlingEditor({
     releaseIdleGeometryWorker();
     releaseIdleSketchCadWorker();
     releaseIdleSurfaceTextureWorker();
-    releaseIdleVaseWorker();
     builtPartCounts.length = 0;
     // After the viewport below has let go of its shared geometries (React cleans this effect up first).
     window.setTimeout(() => pruneUnusedSharedViewportResources(), 0);
@@ -6071,8 +6072,16 @@ export function LayerlingEditor({
     mark(result?.ok ? result.exit : cableTool.exit, "cable-channel-exit", "#c83c32");
     return preview;
   }, [cableSearch?.result, cableTool]);
+  const vaseSteps = useVaseSteps();
   const viewportShapes = useMemo(() => {
     let shown = baseViewportShapes;
+    // A vase whose value is held is shown at a coarse step; the scene has it once its own body is there (vaseDraft.ts).
+    if (vaseSteps.size) {
+      shown = shown.map((shape) => {
+        const step = vaseSteps.get(shape.id);
+        return step ? shapeWithInspectorPatch(shape, cleanShapePatch(step), false) : shape;
+      });
+    }
     if (cablePreviewShapes.length && cableTool) {
       shown = [...shown.map((shape) => (shape.id === cableTool.targetId ? { ...shape, transparent: true } : shape)), ...cablePreviewShapes];
     }
@@ -6089,7 +6098,7 @@ export function LayerlingEditor({
       shown = [...shown.map((shape) => (clearanceGhostIds.has(shape.id) ? { ...shape, transparent: true } : shape)), ...clearanceOverlapShapes];
     }
     return shown;
-  }, [baseViewportShapes, cablePreviewShapes, cableTool, clearanceGhostIds, clearanceOverlapShapes, clearanceStale, intersectPreviewIds, intersectPreviewShape, splitSeeThrough, splitTargetKey]);
+  }, [baseViewportShapes, cablePreviewShapes, cableTool, clearanceGhostIds, clearanceOverlapShapes, clearanceStale, intersectPreviewIds, intersectPreviewShape, splitSeeThrough, splitTargetKey, vaseSteps]);
   // A revolve sketch on the base plate is a side view: the bodies are shown from the front, as the profile is drawn (#525).
   // Opened again to edit a body that stands upright, it is the same side view: that body stands at its height, not on the plate's workplane.
   const editedRevolveBody = sketchActive && sketchOperation === "revolve" && editingSketchShapeId ? shapes.find((shape) => shape.id === editingSketchShapeId) : undefined;
@@ -6666,6 +6675,8 @@ export function LayerlingEditor({
   const interactionHistoryFlushRef = useRef<() => void>(() => undefined);
 
   const saveProjectShapesNow = useCallback(() => {
+    // A vase's value in use, or let go of a moment ago, counts: its body is built here.
+    finishVases(undefined, true);
     flushLiveKeyRunRef.current();
     interactionHistoryFlushRef.current();
     flushPendingNoteCommitRef.current();
@@ -6696,6 +6707,20 @@ export function LayerlingEditor({
       window.removeEventListener("layerling:save-now", saveNow);
     };
   }, [onProjectShapesChange, projectId, saveProjectShapesNow]);
+
+  const saveProjectShapesNowRef = useRef(saveProjectShapesNow);
+  saveProjectShapesNowRef.current = saveProjectShapesNow;
+  // The editor closed: a vase's value in use, or whose body is still on its way, is kept with the design.
+  // A layout clean-up: ahead of the picture for the server and of what sends the design there.
+  useLayoutEffect(() => () => {
+    if (!finishVases(undefined, true)) return;
+    saveProjectShapesNowRef.current();
+    serverSavePendingRef.current = true;
+  }, []);
+  useEffect(() => () => {
+    forgetVases();
+    releaseIdleVaseWorker();
+  }, []);
 
   useEffect(() => {
     const limitChanged = historyLimitRef.current !== workspaceSettings.historyLimit;
@@ -6847,6 +6872,7 @@ export function LayerlingEditor({
     syncProjectShapes(start);
     // Nothing happened as far as the history is concerned: no step for a drag that was taken back.
     interactionHistoryChangedRef.current = false;
+    dropVases();
     setNotice(t("status.dragCancelled"));
   }, [syncProjectShapes]);
 
@@ -6858,6 +6884,15 @@ export function LayerlingEditor({
     }
   }, [finalizeInteractionHistory]);
   interactionHistoryFlushRef.current = flushPendingInteractionHistory;
+
+  /**
+   * The vases let go of a moment ago get their last body now, before anything else changes (vaseDraft.ts), and that is a
+   * step of its own: written here, or the next change would take it into its own step. `but`: one vase left out.
+   */
+  const settleVases = useCallback((but?: string, letGo = false) => {
+    if (finishVases(but, letGo)) flushPendingInteractionHistory();
+  }, [flushPendingInteractionHistory]);
+  const settleVasesDrawn = useVasesSettledFirst(settleVases, selectedIdsRef);
 
   /**
    * A commit right after a drag (the rotation baked in when the wheel is let go) already holds what the drag did:
@@ -6874,6 +6909,7 @@ export function LayerlingEditor({
   const updateProjectInteractionActive = useCallback(
     (active: boolean) => {
       if (active) {
+        settleVases();
         flushPendingInteractionHistory();
         if (!projectInteractionActiveRef.current) {
           interactionHistoryStartRef.current = projectSceneFingerprint(shapesRef.current, notesRef.current, placementWorkplaneRef.current);
@@ -6899,7 +6935,7 @@ export function LayerlingEditor({
         finalizeInteractionHistory();
       }, 0);
     },
-    [finalizeInteractionHistory, flushPendingInteractionHistory],
+    [finalizeInteractionHistory, flushPendingInteractionHistory, settleVases],
   );
 
   const updateProjectWorkspaceSettings = useCallback(
@@ -9235,6 +9271,8 @@ export function LayerlingEditor({
   const mergeServerParts = () => {
     const theirs = serverParts?.waiting();
     if (!serverParts || !theirs) return null;
+    // A vase whose body is still being built is a change made here.
+    settleVases();
     // A drag let go a moment ago is a step of its own, before the one with the newer notes.
     interactionHistoryFlushRef.current();
     flushPendingNoteCommitRef.current();
@@ -9412,6 +9450,8 @@ export function LayerlingEditor({
     // Another design opened: the merged group bodies of the one before go, those of groups it has as well are kept.
     // Here, before the new shapes are drawn, so no merge asked for by them is dropped.
     if (projectChanged) forgetGroupDisplayMeshes(incoming);
+    // A vase still being built or held was one of the design before.
+    dropVases(true);
     if (!projectChanged) {
       // The same design came in anew (a server design opened again from the start page or a backup restored, Antigravity round 39):
       // reset open-group levels, History View, workplane and any server-save conflict stop from the superseded copy.
@@ -9906,6 +9946,7 @@ export function LayerlingEditor({
 
   const updateShape = useCallback(
     (id: string, patch: ShapeUpdatePatch) => {
+      settleVases();
       // A locked shape takes only locking, hiding and its name - or a change that unlocks it too.
       const patchTarget = shapesRef.current.find((shape) => shape.id === id);
       if (patchTarget?.locked && patch.locked !== false && Object.keys(patch).some((key) => !LOCKED_SHAPE_PATCH_KEYS.has(key))) {
@@ -9971,7 +10012,7 @@ export function LayerlingEditor({
         commitShapes(next, selectedIdsRef.current);
       }
     },
-    [commitShapes, scheduleRevolveShapeUpdate, scheduleSketchFillUpdate, setNotice],
+    [commitShapes, scheduleRevolveShapeUpdate, scheduleSketchFillUpdate, setNotice, settleVases],
   );
   writeOwnPivotRef.current = (shapeId, value) => updateShape(shapeId, { rotationPivot: value });
 
@@ -9984,6 +10025,7 @@ export function LayerlingEditor({
    */
   const updateShapeBatch = useCallback(
     (changes: readonly { id: string; patch: ShapeUpdatePatch }[]) => {
+      settleVases();
       if (changes.some(({ patch }) => patch.sketchRevolve || patch.sketchProfile)) {
         changes.forEach(({ id, patch }) => updateShape(id, patch));
         return;
@@ -10030,12 +10072,13 @@ export function LayerlingEditor({
         return next;
       });
     },
-    [commitShapes, setNotice, updateShape],
+    [commitShapes, setNotice, settleVases, updateShape],
   );
 
   /** Changes to several shapes in one undo step, from the panel of a selection - "Fit module" for two gears (#645). */
   const updateShapesTogether = useCallback(
     (changes: readonly { id: string; patch: ShapeUpdatePatch }[], message?: string) => {
+      settleVases();
       // Each body as updateShape takes it (Antigravity round 38): a body of locked shape still takes what only shows
       // (see-through, T), as the field offered and the key did; a locked one only its locks, name and visibility.
       for (const { id, patch } of changes) {
@@ -10079,7 +10122,7 @@ export function LayerlingEditor({
       const { changed, next } = applyPatches(shapesRef.current);
       if (changed) commitShapes(next, selectedIdsRef.current, message);
     },
-    [commitShapes],
+    [commitShapes, settleVases],
   );
 
   // Pinned sizes (Discussions #2458, #2464) are display only: a locked body takes them too, and several bodies, or a
@@ -10502,6 +10545,7 @@ export function LayerlingEditor({
 
   const undo = useCallback(() => {
     previewShapeColor(null);
+    settleVases();
     if (historyViewStateRef.current) {
       setNotice(t("status.historyViewBlocksEdits"));
       return;
@@ -10528,10 +10572,11 @@ export function LayerlingEditor({
       ? t("status.edgeCancelledUndo")
       : applied.workplaneChanged ? t(placementWorkplaneIsBase(applied.resolved.placementWorkplane) ? "status.undoWorkplaneBase" : "status.undoWorkplaneFace")
         : undoneStep ? t("status.undoneStep", { step: historyStepText(undoneStep, workspaceSettingsRef.current.accuracy) }) : t("status.undo"));
-  }, [applyHistoryIndex, flushPendingInteractionHistory, invalidateCadModifierSession, openGroupCount]);
+  }, [applyHistoryIndex, flushPendingInteractionHistory, invalidateCadModifierSession, openGroupCount, settleVases]);
 
   const redo = useCallback(() => {
     previewShapeColor(null);
+    settleVases();
     if (historyViewStateRef.current) {
       setNotice(t("status.historyViewBlocksEdits"));
       return;
@@ -10558,9 +10603,10 @@ export function LayerlingEditor({
       ? t("status.edgeCancelledRedo")
       : applied.workplaneChanged ? t(placementWorkplaneIsBase(applied.resolved.placementWorkplane) ? "status.redoWorkplaneBase" : "status.redoWorkplaneFace")
         : redoneStep ? t("status.redoneStep", { step: historyStepText(redoneStep, workspaceSettingsRef.current.accuracy) }) : t("status.redo"));
-  }, [applyHistoryIndex, flushPendingInteractionHistory, invalidateCadModifierSession, openGroupCount]);
+  }, [applyHistoryIndex, flushPendingInteractionHistory, invalidateCadModifierSession, openGroupCount, settleVases]);
 
   const goToHistoryState = useCallback((requestedIndex: number) => {
+    settleVases();
     if (projectInteractionActiveRef.current || sketchActiveRef.current) {
       setNotice(t("status.finishBeforeHistory"));
       return false;
@@ -10582,7 +10628,7 @@ export function LayerlingEditor({
     const step = historyStepText(targetStep, workspaceSettingsRef.current.accuracy);
     setNotice(t(jump.direction < 0 ? "status.wentBackToStep" : "status.wentForwardToStep", { step }));
     return true;
-  }, [applyHistoryIndex, flushPendingInteractionHistory, invalidateCadModifierSession, openGroupCount]);
+  }, [applyHistoryIndex, flushPendingInteractionHistory, invalidateCadModifierSession, openGroupCount, settleVases]);
 
   /**
    * Der Verlaufsblick oeffnet beim aktuellen Stand; von dort fuehrt der Schieber
@@ -10590,6 +10636,7 @@ export function LayerlingEditor({
    * abgelegt - sie wuerden sonst auf einem Stand arbeiten, der nur gezeigt wird.
    */
   const openHistoryView = useCallback(() => {
+    settleVases();
     if (projectInteractionActiveRef.current || sketchActiveRef.current) {
       setNotice(t("status.finishBeforeHistory"));
       return false;
@@ -10676,7 +10723,7 @@ export function LayerlingEditor({
     setHistoryViewIndex(historyIndexRef.current);
     setNotice(t("status.historyViewOpened"), true);
     return true;
-  }, [closeSplit, flushPendingInteractionHistory, invalidateCadModifierSession]);
+  }, [closeSplit, flushPendingInteractionHistory, invalidateCadModifierSession, settleVases]);
   openHistoryStepListRef.current = () => {
     if (openHistoryView()) requestHistoryStepList();
   };
@@ -15792,6 +15839,8 @@ export function LayerlingEditor({
 
   /** The object list's handle (#1233): a shape put in front of another one, or last, in the design's own order. */
   const moveShapeInList = useCallback((id: string, beforeId: string | null) => {
+    // Dragged in the list: the press comes before the field typed in hands its value on, and no click follows.
+    settleVases(undefined, true);
     // From the refs, so a move that follows another command at once (the AI bridge) sees its result.
     const current = shapesRef.current;
     const target = current.find((shape) => shape.id === id);
@@ -15799,7 +15848,7 @@ export function LayerlingEditor({
     const moved = moveShapeBefore(current, id, beforeId);
     if (moved === current) return;
     commitShapes([...moved], selectedIdsRef.current, t("status.shapeMoved", { name: displayShapeName(target) }));
-  }, [commitShapes]);
+  }, [commitShapes, settleVases]);
 
   const renameShapeById = useCallback((id: string, name: string) => {
     updateShape(id, { name });
@@ -15821,12 +15870,13 @@ export function LayerlingEditor({
 
   /** Shapes dragged to another place in the list, into a folder or out of one. */
   const arrangeShapesInList = useCallback((ids: string[], beforeId: string | null, folder: string | undefined, joinPreviousStep = false) => {
+    settleVases(undefined, true);
     const current = shapesRef.current;
     const next = arrangeInList(current, ids, beforeId, folder);
     if (next === current) return;
     const first = ids.length === 1 ? next.find((shape) => shape.id === ids[0]) : undefined;
     commitShapes([...next], selectedIdsRef.current, ids.length === 1 && first ? t("status.shapeMoved", { name: displayShapeName(first) }) : undefined, undefined, joinPreviousStep);
-  }, [commitShapes]);
+  }, [commitShapes, settleVases]);
 
   const changeInListFolder = useCallback((folder: string, change: (shape: WorkplaneShape) => WorkplaneShape, message: string, selection: (ids: string[], members: Set<string>) => string[] = (ids) => ids) => {
     const current = shapesRef.current;
@@ -19698,6 +19748,7 @@ export function LayerlingEditor({
    * again with them, as Done builds an opened one, so it keeps its id, name and pivot, and the parts keep theirs.
    */
   const addShapesToGroup = useCallback(async (shapeIds: string[], groupId: string, amendNewest = false): Promise<OpenGroupOutcome> => {
+    settleVases(undefined, true);
     const refused = groupPartsStepRefused();
     if (refused) return refuseOpenGroupStep(refused);
     const group = shapesRef.current.find((shape) => shape.id === groupId);
@@ -19738,13 +19789,14 @@ export function LayerlingEditor({
       openGroupBusyRef.current = false;
       setOpenGroupBusy(false);
     }
-  }, [commitGroupPartsStep, groupPartsStepRefused, rebuildGroupFromParts, refuseOpenGroupStep]);
+  }, [commitGroupPartsStep, groupPartsStepRefused, rebuildGroupFromParts, refuseOpenGroupStep, settleVases]);
 
   /**
    * One part dragged out of an expanded group in the object list (Discussion #1338) lies loose again where it was,
    * in front of `beforeId` (null: last); the group is built again without it. A group left with one part is that part.
    */
   const takePartOutOfGroup = useCallback(async (groupId: string, partId: string, beforeId: string | null): Promise<OpenGroupOutcome> => {
+    settleVases(undefined, true);
     const refused = groupPartsStepRefused();
     if (refused) return refuseOpenGroupStep(refused);
     const group = shapesRef.current.find((shape) => shape.id === groupId);
@@ -19786,7 +19838,7 @@ export function LayerlingEditor({
       openGroupBusyRef.current = false;
       setOpenGroupBusy(false);
     }
-  }, [commitGroupPartsStep, groupPartsStepRefused, rebuildGroupFromParts, refuseOpenGroupStep]);
+  }, [commitGroupPartsStep, groupPartsStepRefused, rebuildGroupFromParts, refuseOpenGroupStep, settleVases]);
 
   /**
    * A group set to keep its holes and small parts (Discussion #526) is built again from its parts once it has been
@@ -20797,6 +20849,8 @@ export function LayerlingEditor({
    */
   const [vaseAssemblyReport, setVaseAssemblyReport] = useState<{ vaseId: string; lines: string[] } | null>(null);
   const layOutVaseAccessories = useCallback((vaseId: string, assembled = false, amend = false) => {
+    // Its buttons are on the vase's own cards, and in Safari take no focus: a field may still hold the vase.
+    settleVases(undefined, true);
     const before = shapesRef.current;
     const vaseBody = before.find((shape) => shape.id === vaseId);
     if (vaseBody?.locked || before.some((shape) => shape.vasePartOf === vaseId && bodyLocked(shape))) {
@@ -20821,7 +20875,7 @@ export function LayerlingEditor({
     if (assembled) commitShapes(shapes, vaseId, [t("status.vaseAssembled", { count: parts.length }), collisionLines.length ? collisionLines.join(" ") : t("vase.assemblyFits"), missingText].filter(Boolean).join(" "), undefined, amend);
     else commitShapes(shapes, parts.map((part) => part.id), [t("status.vaseAccessoriesMade", { count: parts.length }), missingText].filter(Boolean).join(" "), undefined, amend);
     return { parts, missing, ...(assembled ? { collisions: (collisions ?? []).map(({ a, b, mm }) => ({ a: a ? vaseAccessoryName(a) : vaseName, b: b ? vaseAccessoryName(b) : vaseName, overlapMm: mm })) } : {}) };
-  }, [commitShapes]);
+  }, [commitShapes, settleVases]);
 
   /** The selected name tag as its panel shows it: words, font and layers read from its layers as they stand (#215). */
   const selectedNameTag = useMemo(
@@ -22236,6 +22290,10 @@ export function LayerlingEditor({
         (command.action === "printer_play" && params.play === undefined && params.clear !== true && params.makeFitTest !== true);
       if (historyViewStateRef.current && !HISTORY_VIEW_MCP_ACTIONS.has(command.action) && !readsOnly) {
         throw new Error("The history view is open. Close it with layerling_set_history_view (open: false) before changing the design.");
+      }
+      // A person drags a value of a vase: what they let go of would go over the change. Reading sees the vase as it was before.
+      if (vaseBeingDragged() && !HISTORY_VIEW_MCP_ACTIONS.has(command.action) && !readsOnly) {
+        throw new Error("Finish the current action before changing the design");
       }
       if (command.action === "get_scene") {
         return mcpSceneSnapshot(params.includeRawShapes === true);
@@ -27423,6 +27481,7 @@ export function LayerlingEditor({
         const typesLength = params.id !== undefined || params.length !== undefined || params.axis !== undefined;
         if (typesLength) {
           if (historyViewStateRef.current) throw new Error("The history view is open. Close it with layerling_set_history_view (open: false) before changing the design.");
+          if (vaseBeingDragged()) throw new Error("Finish the current action before changing the design");
           if (typeof params.id !== "string" || !params.id) throw new Error("id must be the id of a measurement, as layerling_measurements lists them");
           if (typeof params.length !== "number" || !Number.isFinite(params.length)) throw new Error("length must be a number of millimetres");
           if (params.axis !== undefined && params.axis !== "x" && params.axis !== "y" && params.axis !== "z") throw new Error('axis must be "x", "y" or "z"');
@@ -28282,6 +28341,8 @@ export function LayerlingEditor({
             try {
               commitRefusalRef.current = null;
               if (await waitForSketchRebuildsRef.current?.(() => stopped) === "stopped") return;
+              // An assistant reads and changes a vase as it was asked for last, not one whose body is still being built.
+              settleVasesDrawn();
               const data = await executeMcpCommandRef.current?.(command);
               // The editor refused the change on its way in (the History view was opened meanwhile, a shape lock):
               // the command did not happen, whatever its handler built (Antigravity round 31).
@@ -28350,7 +28411,7 @@ export function LayerlingEditor({
       cancelled = true;
       stopBridge?.();
     };
-  }, []);
+  }, [settleVasesDrawn]);
 
   useEffect(() => {
     if (process.env.NODE_ENV === "production" || typeof window === "undefined") {
@@ -29796,6 +29857,7 @@ export function LayerlingEditor({
     serverParts.sendOwed = () => (serverSaveFailuresRef.current === 0 ? saveToServerRef.current() : undefined);
     // What it asks for this design's state before it takes the file's: a note being typed belongs to it.
     serverParts.holds = () => {
+      settleVases();
       flushPendingNoteCommitRef.current();
       return heldDesignState();
     };
@@ -29803,7 +29865,7 @@ export function LayerlingEditor({
       serverParts.sendOwed = null;
       serverParts.holds = null;
     };
-  }, [serverParts]);
+  }, [serverParts, settleVases]);
 
   // Leaving the editor is the other moment worth saving at. The upload itself
   // lives in the page above, so it survives this component going away.
@@ -31813,6 +31875,7 @@ export function LayerlingEditor({
           projectName={projectName}
           projectId={editorOpen ? projectId ?? null : null}
           shapes={historyView.shapes ?? (presentationOn ? shapes : viewportShapes)}
+          shapeInDesign={vaseSteps.size && selectedIds.length === 1 && vaseSteps.has(selectedIds[0]) ? shapes.find((shape) => shape.id === selectedIds[0]) : undefined}
           selectedIds={historyViewState || presentationOn ? [] : selectedIds}
           pickOnly={viewPickOnly(viewMode.mode, historyView.pickOnly)}
           alignMode={alignMode}
@@ -31887,6 +31950,7 @@ export function LayerlingEditor({
           onToggleWorkplaneTool={activateWorkplaneTool}
           onInteractionActiveChange={updateProjectInteractionActive}
           onCancelInteraction={cancelInteraction}
+          onFieldLeft={settleVasesDrawn}
           onEditSketch={beginSketchEdit}
           onOpenGroup={selectedShapes.length === 1 && canEditGroup(selectedShape) ? openGroupForEditing : undefined}
           onOpenGroupPart={openGroupPartForEditing}

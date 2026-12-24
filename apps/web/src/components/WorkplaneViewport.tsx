@@ -327,6 +327,10 @@ type WorkplaneViewportProps = {
   onInteractionActiveChange?: (active: boolean) => void;
   /** Esc during a drag: the editor puts the shapes back as they were when the drag began (#440). */
   onCancelInteraction?: () => void;
+  /** The selected shape as the design has it, where `shapes` shows it at a step in between: the panel works on this one. */
+  shapeInDesign?: WorkplaneShape;
+  /** A press in the view had a field or slider beside it hand its value on: a vase built from it is finished first. */
+  onFieldLeft?: () => void;
   onEditSketch?: () => void;
   onOpenGroup?: (id: string) => void;
   /** A double click on empty space centred the view at this spot on the plate level (#2849). */
@@ -661,7 +665,7 @@ function readProportionLock() {
  * of that, the bottom of the shape staying where it is.
  */
 /** What a size typed in the properties does to a body: with the proportions kept or not, and from which side it grows. */
-function patchFromInspector(
+export function patchFromInspector(
   shape: WorkplaneShape,
   patch: Partial<WorkplaneShape>,
   options: ShapeInspectorUpdateOptions | undefined,
@@ -2553,6 +2557,8 @@ export function WorkplaneViewport({
   onToggleWorkplaneTool,
   onInteractionActiveChange,
   onCancelInteraction,
+  onFieldLeft,
+  shapeInDesign,
   onEditSketch,
   onOpenGroup,
   onViewCentredAt,
@@ -13512,7 +13518,7 @@ export function WorkplaneViewport({
       ) : null}
 
       <section className={`workplane-wrap ${noteMode ? "note-mode" : ""} ${workplaneMode ? "placing-workplane" : ""} ${splitActive ? "split-mode" : ""} ${splitHandleState ? `split-handle-${splitHandleState}` : ""} ${splitSurfacePick ? "split-picking" : ""} ${splitSurfacePick && splitPickOverFace ? "split-pick-over-face" : ""} ${cruiseAsset || carryIds?.length ? "cruising" : ""} ${tapeMode ? "tape-mode" : ""} ${tapeDeleteMode ? "tape-delete-mode" : ""} ${tapeMoveMode ? "tape-move-mode" : ""} ${cornerRulerMode ? "corner-ruler-mode" : ""} ${protractorOpen ? "protractor-mode" : ""} ${pivotPickMode || layFlatPickMode || mateFacePick || matePointPick?.picking || cadFacePick || paintPick || surfaceRegionDrawing || moldPreview?.openingPick ? "pivot-pick-mode" : ""} ${modifierActive ? "modifier-edge-pick" : ""} ${sectionMeasureMode && sectionSettings.enabled ? "section-measure-mode" : ""} ${workspace.dimensionAxisColors ? "dimension-axis-colors" : ""}`} aria-label={t("aria.workplane")}>
-        <div className="workplane-plane" onPointerDownCapture={(event) => releaseControlForView(event.currentTarget, event.target)}>
+        <div className="workplane-plane" onPointerDownCapture={(event) => { if (releaseControlForView(event.currentTarget, event.target) && event.button === 0) onFieldLeft?.(); }}>
           <div
             className="three-workplane-host"
             ref={hostRef}
@@ -13856,14 +13862,14 @@ export function WorkplaneViewport({
       {selectedShape && !splitActive && !modifierActive && !tapeMode && !tapeDeleteMode && !tapeMoveMode ? (
         <TagSideViewContext.Provider value={showTagSide}>
         <ShapeInspector
-          shape={shapeWithParametricSource(selectedShape)}
+          shape={shapeWithParametricSource(shapeInDesign ?? selectedShape)}
           snap={snap}
           snapOpen={snapOpen}
           onUnitsChange={changeUnits}
           workspace={workspace}
           onUpdate={(patch, options) => {
             clearMoveDimensions();
-            onUpdateShape(selectedShape.id, patchFromInspector(selectedShape, patch, options, proportionLockRef.current, lastResizeAnchorRef.current, placementWorkplaneRef.current, growFromCenterRef.current));
+            onUpdateShape(selectedShape.id, patchFromInspector(shapeInDesign ?? selectedShape, patch, options, proportionLockRef.current, lastResizeAnchorRef.current, placementWorkplaneRef.current, growFromCenterRef.current));
           }}
           proportionLock={proportionLock}
           onProportionLockChange={changeProportionLock}

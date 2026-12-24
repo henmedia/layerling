@@ -91,8 +91,46 @@ function startNextBuild() {
   waiting.delete(next.value[0]);
   next.value[1]();
 }
-const pending = new Map<number, { key: string; resolve: () => void; reject: (error: Error) => void }>();
+type PendingEntry = {
+  owner: string;
+  steps: boolean;
+  key: string;
+  resolve: () => void;
+  reject: (error: Error) => void;
+};
+const pending = new Map<number, PendingEntry>();
 const latestForShape = new Map<string, number>();
+/** Steps of a held value that are built and wait for their moment to be shown (showStep). */
+const waitingSteps = new Map<string, { requestId: number; timer: ReturnType<typeof setTimeout> }>();
+
+/**
+ * A newer change of this vase, or one that takes its place: what is still being built for it, or waits for that, is not
+ * handed on any more. `keepStep` leaves the coarse step of a held value that the worker is building: it is still shown,
+ * so the vase follows the hand.
+ */
+function dropRequests(owner: string, keepStep = false) {
+  const step = waitingSteps.get(owner);
+  if (step) {
+    clearTimeout(step.timer);
+    waitingSteps.delete(owner);
+  }
+  const queued = waitingRequest.get(owner);
+  for (const [id, entry] of pending) {
+    if (entry.owner !== owner || (keepStep && entry.steps && id !== queued)) continue;
+    pending.delete(id);
+    if (queued === id) {
+      waitingRequest.delete(owner);
+      waiting.delete(owner);
+    }
+  }
+}
+
+/** Lets go of what is still being built for this vase: it is not handed on any more (its worker request runs out unheard). */
+export function cancelVaseOffThread(shapeId: string | undefined) {
+  const owner = shapeId ?? "";
+  latestForShape.delete(owner);
+  dropRequests(owner);
+}
 
 /**
  * How long the worker may take for one body before it counts as lost (Discussion #2346). A fine relief vase takes a
@@ -102,6 +140,7 @@ const latestForShape = new Map<string, number>();
 export const VASE_WORKER_LIMIT_MS = 30000;
 /** The request the worker builds just now, and the clock that gives up on it. */
 let inFlight: number | null = null;
+let inFlightOwner = "";
 let inFlightLimit: ReturnType<typeof setTimeout> | null = null;
 
 function stopInFlightLimit() {
@@ -114,7 +153,7 @@ function stopInFlightLimit() {
  * Hands a request's answer on and then starts the next build, also when handing on fails: an error in the editor
  * while it takes a body in must not leave the queue standing.
  */
-function settleRequest(requestId: number, settle: (entry: { key: string; resolve: () => void; reject: (error: Error) => void }) => void) {
+function settleRequest(requestId: number, settle: (entry: PendingEntry) => void) {
   const entry = pending.get(requestId);
   // An answer nobody waits for any more (its worker was given up on) starts nothing.
   if (!entry && inFlight !== requestId) return;
@@ -129,9 +168,14 @@ function settleRequest(requestId: number, settle: (entry: { key: string; resolve
   }
 }
 
-/** Terminates the vase worker and clears cached vase bodies, fitted meshes and print reports when idle. */
+/**
+ * Terminates the vase worker and clears cached vase bodies, fitted meshes and print reports when nobody waits for a
+ * body. One it is still building for a vase that was let go of (cancelVaseOffThread) is nobody's either.
+ */
 export function releaseIdleVaseWorker() {
-  if (building || pending.size > 0 || waiting.size > 0) return false;
+  if (pending.size > 0 || waiting.size > 0 || waitingSteps.size > 0) return false;
+  stopInFlightLimit();
+  building = false;
   let released = false;
   if (worker) {
     worker.terminate();
@@ -166,6 +210,12 @@ function dropWorker(reason: string) {
     }
   }
   startNextBuild();
+}
+
+/** The worker did not come round to this vase in time: if it is still at one of its bodies, the next change gets a new worker. */
+export function giveUpVaseWorker(shapeId: string | undefined) {
+  // Or at one nobody waits for any more, which kept this vase's from its turn.
+  if (inFlight !== null && (inFlightOwner === (shapeId ?? "") || !pending.has(inFlight))) dropWorker("The vase worker did not answer");
 }
 
 function ensureWorker() {
@@ -203,7 +253,7 @@ function ensureWorker() {
 }
 
 /** Sends a request to the worker, with a clock that gives the worker up if no answer comes. */
-function postToWorker(request: VaseBodyWorkerRequest) {
+function postToWorker(owner: string, request: VaseBodyWorkerRequest) {
   if (workerDisabled) {
     dropWorker("The vase worker belongs to another build");
     return;
@@ -217,6 +267,7 @@ function postToWorker(request: VaseBodyWorkerRequest) {
   }
   stopInFlightLimit();
   inFlight = request.requestId;
+  inFlightOwner = owner;
   inFlightLimit = setTimeout(() => {
     if (inFlight === request.requestId) dropWorker("The vase worker did not answer");
   }, VASE_WORKER_LIMIT_MS);
@@ -237,29 +288,32 @@ function postToWorker(request: VaseBodyWorkerRequest) {
  * While a value of the vase is held and its body is built coarse (vaseDraftBuild), `steps` hands on every body that
  * gets done, also when a newer change is waiting: the vase then follows a dragged slider at the pace it can be built,
  * where it used to stand still until the hand did. `full` builds in the vase's own detail all the same (the end of
- * such a hold), and `beforeApply` is called right before that patch is handed on.
+ * such a hold).
+ *
+ * A newer request for the same vase, cancelVaseOffThread or the function handed back drops this one: `apply` is not
+ * called any more.
  */
 export function vaseShapePatchOffThread(
   shape: { id?: string; width: number; depth: number; height: number },
   vase: VaseSettings,
   apply: (patch: ReturnType<typeof vaseShapePatch>) => void,
-  options: { steps?: boolean; full?: boolean; beforeApply?: () => void } = {},
-) {
+  options: { steps?: boolean; full?: boolean } = {},
+): () => void {
+  const owner = shape.id ?? "";
   const size = Math.max(shape.width, shape.depth);
   const draft = !options.full && vaseDraftBuild(shape.id);
   const settings = vaseSettingsInFrame(vase, size, size, shape.height, draft);
   const key = vaseSettingsKey(settings);
-  const requestId = ++requestCounter;
-  const owner = shape.id ?? "";
-  latestForShape.set(owner, requestId);
-  const patch = () => {
-    options.beforeApply?.();
-    return vaseShapePatch(shape, vase, draft);
-  };
+  const patch = () => vaseShapePatch(shape, vase, draft);
   if (builtCache.has(key) || workerDisabled || typeof Worker === "undefined" || typeof window === "undefined") {
+    // At once, so nothing asked for before may come after it.
+    cancelVaseOffThread(shape.id);
     apply(patch());
-    return;
+    return () => {};
   }
+  dropRequests(owner, options.steps);
+  const requestId = ++requestCounter;
+  latestForShape.set(owner, requestId);
   const handOn = () => {
     const newest = latestForShape.get(owner) === requestId;
     // A step of a held value, built coarse: shown only so often that the slider stays free (showStep).
@@ -275,8 +329,13 @@ export function vaseShapePatchOffThread(
         latestForShape.delete(owner);
         showStep(() => apply(patch()));
       };
-      if (wait > 0) setTimeout(showNewest, wait);
-      else showNewest();
+      if (wait > 0) {
+        const timer = setTimeout(() => {
+          waitingSteps.delete(owner);
+          showNewest();
+        }, wait);
+        waitingSteps.set(owner, { requestId, timer });
+      } else showNewest();
       return;
     }
     if (!newest) return;
@@ -284,6 +343,8 @@ export function vaseShapePatchOffThread(
     apply(patch());
   };
   pending.set(requestId, {
+    owner,
+    steps: Boolean(options.steps),
     key,
     resolve: handOn,
     // The worker could not build it: build it here, as before there was one.
@@ -297,18 +358,18 @@ export function vaseShapePatchOffThread(
       return;
     }
     building = true;
-    postToWorker({ requestId, settings });
+    postToWorker(owner, { requestId, settings });
   };
   if (building) {
-    // The change it replaces is dropped with its waiting entry.
-    const replaced = waitingRequest.get(owner);
-    if (replaced !== undefined) pending.delete(replaced);
     waitingRequest.set(owner, requestId);
     waiting.set(owner, () => {
       waitingRequest.delete(owner);
       send();
     });
   } else send();
+  return () => {
+    if (latestForShape.get(owner) === requestId) cancelVaseOffThread(shape.id);
+  };
 }
 
 /**
@@ -474,6 +535,11 @@ export function vaseDrawingPatch(shape: { vase?: unknown }, drawing: VaseSetting
   return { vase, width: spans.x, depth: spans.y, size: Math.max(spans.x, spans.y), height };
 }
 
+/** The vase's own settings from the drawing boards' ones (height and diameter kept as stored). */
+export function vaseDrawingVase(shape: { vase?: unknown }, drawing: VaseSettings) {
+  return vaseDrawingTarget(shape, drawing).vase;
+}
+
 /** The vase's own settings from the drawing boards' ones (height and diameter kept as stored) and the frame's height. */
 function vaseDrawingTarget(shape: { vase?: unknown }, drawing: VaseSettings) {
   const stored = normalizeVaseSettings(shape.vase);
@@ -494,27 +560,50 @@ const DRAWING_BUILD_LIMIT_MS = 8000;
  * `apply` gets the patch once both are there, so taking it in builds nothing here; where no worker can run (tests),
  * and for bodies built before, it comes at once.
  *
- * `apply` is called exactly once. A newer change of the same vase from elsewhere (its panel, an assistant) drops this
- * one's wait for the worker (vaseShapePatchOffThread hands on only the newest), and a worker that does not answer
- * leaves it waiting: after DRAWING_BUILD_LIMIT_MS the patch is built here, as before there was a worker.
+ * `apply` is called once, unless a newer request for the same vase or the function handed back drops this one. A worker
+ * that does not answer is given up on after DRAWING_BUILD_LIMIT_MS and the patch is built here, as before there was one.
  */
-export function vaseDrawingPatchOffThread(shape: { id?: string; vase?: unknown }, drawing: VaseSettings, apply: (patch: ReturnType<typeof vaseDrawingPatch>) => void) {
+export function vaseDrawingPatchOffThread(
+  shape: { id?: string; vase?: unknown },
+  drawing: VaseSettings,
+  apply: (patch: ReturnType<typeof vaseDrawingPatch>) => void,
+): () => void {
   const { vase, height } = vaseDrawingTarget(shape, drawing);
   let finished = false;
   let limit: ReturnType<typeof setTimeout> | null = null;
+  let cancelBuild: () => void = () => {};
+  // The body asked for last here: a newer change of the vase puts its own in that place.
+  const owner = shape.id ?? "";
+  let mine: number | undefined;
   const finish = () => {
     if (finished) return;
     finished = true;
     if (limit !== null) clearTimeout(limit);
     apply(vaseDrawingPatch(shape, drawing));
   };
-  vaseShapePatchOffThread({ id: shape.id, width: drawing.diameter, depth: drawing.diameter, height }, vase, () => {
+  const cancelFirst = vaseShapePatchOffThread({ id: shape.id, width: drawing.diameter, depth: drawing.diameter, height }, vase, () => {
     if (finished) return;
     // The first body is known now: the frame is worked out from it without building anything.
     const frame = vaseDrawingPatch(shape, drawing);
-    vaseShapePatchOffThread({ id: shape.id, width: frame.width, depth: frame.depth, height: frame.height }, vase, finish, { full: true });
+    cancelBuild = vaseShapePatchOffThread({ id: shape.id, width: frame.width, depth: frame.depth, height: frame.height }, vase, finish, { full: true });
+    mine = latestForShape.get(owner);
   }, { full: true });
-  if (!finished) limit = setTimeout(finish, DRAWING_BUILD_LIMIT_MS);
+  if (mine === undefined) mine = latestForShape.get(owner);
+  const cancel = () => {
+    if (finished) return;
+    finished = true;
+    if (limit !== null) clearTimeout(limit);
+    cancelFirst();
+    cancelBuild();
+  };
+  if (finished) return cancel;
+  limit = setTimeout(() => {
+    if (finished || latestForShape.get(owner) !== mine) return;
+    cancel();
+    giveUpVaseWorker(shape.id);
+    apply(vaseDrawingPatch(shape, drawing));
+  }, DRAWING_BUILD_LIMIT_MS);
+  return cancel;
 }
 
 /** What printing a vase takes, and what to look out for: the core's checks and the notes it was built with (in German). */

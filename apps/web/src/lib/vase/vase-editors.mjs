@@ -910,6 +910,7 @@ function drawingBoard(api) {
             event.stopPropagation()
             drag = { kind: 'tangent', index: selected, sign, whole: shapeInView() }
             capturePointer(svg, event.pointerId)
+            svg.focus({ preventScroll: true })
           })
         }
       }
@@ -1007,6 +1008,11 @@ function drawingBoard(api) {
   }
   svg.addEventListener('pointerup', end)
   svg.addEventListener('pointercancel', end)
+  // A point or handle whose release never comes here (the capture lost, another window in front) is let go where it is.
+  const endPointDrag = (event) => { if (drag?.kind === 'point' || drag?.kind === 'tangent') end(event) }
+  // Only the board's own capture: a touch first belongs to the point pressed, which loses it to the board.
+  svg.addEventListener('lostpointercapture', (event) => { if (event.target === svg) endPointDrag(event) })
+  window.addEventListener('blur', endPointDrag)
   svg.addEventListener('wheel', (event) => {
     event.preventDefault()
     const [mx, my] = mmOf(event)
@@ -1049,6 +1055,7 @@ function drawingBoard(api) {
     calibFocusFrame = 0
     endTrace()
     resizeWatch?.disconnect()
+    window.removeEventListener('blur', endPointDrag)
     if (photo) URL.revokeObjectURL(photo.href)
     photo = null
     photoPx = null

@@ -135,7 +135,7 @@ describe("A handle dragged after a number was typed and not confirmed", () => {
 
   it("is asked by the plane the handles stand in, before they hear of the press", () => {
     const source = readFileSync(resolve("apps/web/src/components/WorkplaneViewport.tsx"), "utf8");
-    const plane = source.indexOf('<div className="workplane-plane" onPointerDownCapture={(event) => releaseControlForView(event.currentTarget, event.target)}>');
+    const plane = source.indexOf('<div className="workplane-plane" onPointerDownCapture={(event) => { if (releaseControlForView(event.currentTarget, event.target)');
     expect(plane).toBeGreaterThan(-1);
     const handles = source.indexOf("<TransformOverlay", plane);
     expect(handles).toBeGreaterThan(plane);
