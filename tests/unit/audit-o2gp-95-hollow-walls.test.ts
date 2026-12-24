@@ -47,6 +47,13 @@ describe("a large body with thin walls on the grid (o2gp-95)", { timeout: 60_000
     expect(taken).toBeGreaterThan(0.85);
   });
 
+  it.each([[7, 0.3], [30, 0.3], [30, 0.9], [45, 0.1]])("keeps its walls beside a slot that stands turned by %s degrees", async (turn, x) => {
+    const slot = cube(0.1, 40, 24, [x, 20, 0]).rotate([0, turn, 0]);
+    const { least, taken } = await thinnest(cube(40, 40, 40, [0, 0, 0]).subtract(slot), 0.4, true);
+    expect(least).toBeGreaterThan(0.9);
+    expect(taken).toBeGreaterThan(0.85);
+  });
+
   it("keeps its walls along an inward edge", async () => {
     const { least, taken } = await thinnest(cube(40, 40, 40, [0, 0, 0]).add(cube(12, 60, 20, [14, 0, 0])), 0.4, false);
     expect(least).toBeGreaterThan(0.9);
