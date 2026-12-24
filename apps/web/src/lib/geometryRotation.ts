@@ -94,6 +94,17 @@ export function directionIsOwnShapeAxis(shape: ShapeRotation, direction: { x: nu
     .some((axis) => Math.abs(axis.applyQuaternion(quaternion).dot(wanted)) > 1 - 1e-6);
 }
 
+/** Half of the hundredth of a degree an angle is kept to: a turn below it is rounding noise. */
+const LEAST_TURN_SINE = Math.sin(THREE.MathUtils.degToRad(0.005) / 2);
+
+/**
+ * Whether a turn turns anything. Asked of the axis part of the quaternion: its w stays so close to 1 near no turn that
+ * a limit on it took a tenth of a degree for none, although the fields keep hundredths (#3012).
+ */
+export function turnsAtAll(quaternion: THREE.Quaternion) {
+  return Math.hypot(quaternion.x, quaternion.y, quaternion.z) > LEAST_TURN_SINE;
+}
+
 /** The angle shown while turning: as many decimals as the finest wheel notch needs, none that say nothing (#3012). */
 export function turnReadout(degrees: number, decimals = 2) {
   const rounded = Number(degrees.toFixed(decimals));
