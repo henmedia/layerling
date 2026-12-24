@@ -1,0 +1,163 @@
+import type { OcctKernel, ShapeHandle, Vec3 } from "occt-wasm";
+import { smoothlyContinuedEdgesIndexed } from "@/lib/cadLostFaces";
+import { isKernelMemoryFault } from "@/lib/kernelFault";
+
+/*
+ * A fillet or chamfer wider than half the flat face between two of its edges leaves nothing of that face (#3017): the
+ * top of a capsule 6.2 mm wide has room for 3.1 mm. From about 1.3 times that on the kernel gives back a "valid" body all
+ * the same, with the face turned inside out: the line where the rounding of one side ends lies beyond the one of the
+ * other side, and a lid is left standing out over the body. Its mesh is closed and its volume fits, so the other checks
+ * let it pass.
+ *
+ * What tells it: each treated edge sets the flat face back by a known way. A line where one treatment ends on the face
+ * has to keep at least that way from every other treated edge as well, since nearer than that the other treatment has
+ * taken the face away. Only lines that are such an end count, so an edge nobody treated, or the cut a treatment leaves
+ * where it runs out, says nothing.
+ */
+
+export type EdgeTreatmentSize = { kind: string; amount: number; endAmount?: number; chamferAngle?: number };
+
+type FlatFace = { normal: Vec3; at: number };
+type TreatedEdge = { points: Vec3[]; closed: boolean; slack: number; setbacks: number[] };
+
+/** Segments an edge that is not straight is measured in; what they miss of the curve is taken off the comparison. */
+const CURVE_SEGMENTS = 32;
+/** Points asked on a line of the treated face, its ends left out: there two treatments meet. */
+const LINE_SAMPLES = 7;
+const SAME_DIRECTION = 1 - 1e-7;
+const SAME_PLANE_MM = 1e-3;
+/** Above this many comparisons of a point with a piece of an edge the check is left out. */
+const MAX_COMPARISONS = 20_000_000;
+
+const sub = (a: Vec3, b: Vec3): Vec3 => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
+const dot = (a: Vec3, b: Vec3) => a.x * b.x + a.y * b.y + a.z * b.z;
+const length = (a: Vec3) => Math.hypot(a.x, a.y, a.z);
+
+/** How far from `point` the edge is, and whether its nearest place lies along it and is not one of its ends. */
+export function distanceToPolyline(point: Vec3, line: readonly Vec3[], closed: boolean) {
+  let nearest = Infinity;
+  let along = false;
+  for (let index = 0; index + 1 < line.length; index += 1) {
+    const way = sub(line[index + 1], line[index]);
+    const square = dot(way, way);
+    const share = square > 0 ? Math.min(1, Math.max(0, dot(sub(point, line[index]), way) / square)) : 0;
+    const distance = length(sub(point, { x: line[index].x + way.x * share, y: line[index].y + way.y * share, z: line[index].z + way.z * share }));
+    if (distance >= nearest) continue;
+    nearest = distance;
+    along = closed || !((index === 0 && share <= 0) || (index + 2 === line.length && share >= 1));
+  }
+  return { distance: nearest, along };
+}
+
+function flatFace(cad: OcctKernel, face: ShapeHandle): FlatFace | null {
+  if (cad.surfaceType(face) !== "plane") return null;
+  const bounds = cad.uvBounds(face);
+  const [u, v] = [(bounds.uMin + bounds.uMax) / 2, (bounds.vMin + bounds.vMax) / 2];
+  const normal = cad.surfaceNormal(face, u, v);
+  return { normal, at: dot(normal, cad.pointOnSurface(face, u, v)) };
+}
+
+function edgePoints(cad: OcctKernel, edge: ShapeHandle, pieces: number, inner = false) {
+  const { first, last } = cad.curveParameters(edge);
+  const points: Vec3[] = [];
+  for (let index = inner ? 1 : 0; index <= (inner ? pieces - 1 : pieces); index += 1) points.push(cad.curvePointAtParam(edge, first + ((last - first) * index) / pieces));
+  return points;
+}
+
+/** The ways the treatment sets a flat face back from an edge whose other face stands at `turn` (the angle between the normals). */
+export function treatmentSetbacks(size: EdgeTreatmentSize, turn: number): number[] {
+  if (size.kind === "fillet") return [size.amount * Math.tan(turn / 2)];
+  const angle = size.chamferAngle ?? 45;
+  // Which of the two faces takes the length and which the angle is the kernel's choice.
+  return Math.abs(angle - 45) < 0.001 ? [size.amount] : [size.amount, size.amount * Math.tan((angle * Math.PI) / 180)];
+}
+
+/** Whether a fillet or chamfer of `before` left one of its flat faces turned inside out. A body it cannot measure is not judged. */
+export function cadTreatmentInvertsFace(cad: OcctKernel, before: ShapeHandle, edges: ShapeHandle[], body: ShapeHandle, size: EdgeTreatmentSize, isFatal: (error: unknown) => boolean = isKernelMemoryFault) {
+  if (size.endAmount !== undefined || (size.kind !== "fillet" && size.kind !== "chamfer")) return false;
+  const owned: ShapeHandle[] = [];
+  const subShapes = (shape: ShapeHandle, type: "edge" | "face") => {
+    const found = cad.getSubShapes(shape, type);
+    for (const handle of found) owned.push(handle);
+    return found;
+  };
+  try {
+    const beforeEdges = subShapes(before, "edge");
+    const beforeFaces = subShapes(before, "face");
+    // The kernel takes the edges that run on smoothly with the picked one.
+    const treated = smoothlyContinuedEdgesIndexed(cad, before, edges, beforeEdges, owned);
+    if (!treated || treated.indices.length < 2) return false;
+    const edgeFaces = cad.ancestorsIndexed(before, "edge", "face");
+    const planes = new Map<number, FlatFace | null>();
+    const planeOf = (face: number) => {
+      if (!planes.has(face)) planes.set(face, flatFace(cad, beforeFaces[face]));
+      return planes.get(face)!;
+    };
+    const treatedOnFace = new Map<number, TreatedEdge[]>();
+    for (const index of treated.indices) {
+      const faces = [...edgeFaces.values.slice(edgeFaces.offsets[index], edgeFaces.offsets[index + 1])];
+      if (faces.length !== 2 || !faces.some((face) => planeOf(face))) continue;
+      const edge = beforeEdges[index];
+      const straight = cad.curveType(edge) === "line";
+      // Twice as fine as it is used: the points between say how far the curve leaves its pieces.
+      const fine = edgePoints(cad, edge, straight ? 2 : CURVE_SEGMENTS * 2);
+      const points = straight ? [fine[0], fine[2]] : fine.filter((_, at) => at % 2 === 0);
+      const slack = straight ? 0 : Math.max(...fine.map((point, at) => (at % 2 ? distanceToPolyline(point, [fine[at - 1], fine[at + 1]], false).distance : 0)));
+      const turns = [fine[Math.floor(fine.length / 4)], fine[Math.floor(fine.length / 2)], fine[Math.floor((fine.length * 3) / 4)]].map((point) => {
+        const [one, other] = faces.map((face) => {
+          const { u, v } = cad.uvFromPoint(beforeFaces[face], point);
+          return cad.surfaceNormal(beforeFaces[face], u, v);
+        });
+        return Math.acos(Math.min(1, Math.max(-1, dot(one, other))));
+      });
+      // Where the angle changes along the edge there is no one way to compare with.
+      if (Math.max(...turns) - Math.min(...turns) > 0.01) continue;
+      const entry: TreatedEdge = { points, closed: !straight && cad.curveIsClosed(edge), slack, setbacks: treatmentSetbacks(size, turns[1]) };
+      for (const face of faces) {
+        if (!planeOf(face)) continue;
+        const list = treatedOnFace.get(face);
+        if (list) list.push(entry);
+        else treatedOnFace.set(face, [entry]);
+      }
+    }
+    const candidates = [...treatedOnFace].filter(([, list]) => list.length > 1);
+    if (candidates.length === 0) return false;
+    const resultPlanes = subShapes(body, "face").flatMap((face) => {
+      const plane = flatFace(cad, face);
+      return plane ? [{ face, plane }] : [];
+    });
+    let comparisons = 0;
+    for (const [face, list] of candidates) {
+      const plane = planeOf(face)!;
+      const pieces = list.reduce((sum, entry) => sum + entry.points.length, 0);
+      for (const left of resultPlanes) {
+        // Turned inside out it may face the other way as well.
+        const facing = dot(plane.normal, left.plane.normal);
+        if (Math.abs(facing) < SAME_DIRECTION || Math.abs(plane.at - Math.sign(facing) * left.plane.at) > SAME_PLANE_MM) continue;
+        for (const line of subShapes(left.face, "edge")) {
+          comparisons += pieces * LINE_SAMPLES;
+          if (comparisons > MAX_COMPARISONS) return false;
+          const samples = edgePoints(cad, line, LINE_SAMPLES + 1, true);
+          if (length(sub(samples[0], samples[samples.length - 1])) < 1e-6 && cad.curveLength(line) < 1e-6) continue;
+          const away = list.map((entry) => samples.map((point) => distanceToPolyline(point, entry.points, entry.closed)));
+          const endOf = list.findIndex((entry, at) => entry.setbacks.some((setback) => away[at].every((spot) => spot.along && Math.abs(spot.distance - setback) <= setback * 0.002 + entry.slack + 1e-3)));
+          if (endOf < 0) continue;
+          const tooNear = list.some((entry, at) => at !== endOf && away[at].filter((spot) => spot.along && spot.distance < Math.min(...entry.setbacks) * 0.995 - entry.slack - 2e-3).length > LINE_SAMPLES / 2);
+          if (tooNear) return true;
+        }
+      }
+    }
+    return false;
+  } catch (error) {
+    if (isFatal(error)) throw error;
+    return false;
+  } finally {
+    for (const handle of owned) {
+      try {
+        cad.release(handle);
+      } catch (error) {
+        if (isFatal(error)) throw error;
+      }
+    }
+  }
+}

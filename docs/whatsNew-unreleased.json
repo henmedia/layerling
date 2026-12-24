@@ -112,5 +112,22 @@
       "de": "Eine Drehung um weniger als ein halbes Grad sprang bisher auf 0 zurück. Jetzt bleibt sie stehen, so lässt sich ein Teil genau ausrichten.\n\nHalte den Drehpfeil fest und dreh am Mausrad: 0,1° je Raste, mit Strg 0,01°. Oder tippe den Winkel in den Einstellungen der Form ein.",
       "da": "En drejning på under en halv grad sprang før tilbage til 0. Nu bliver den stående, så en del kan rettes helt præcist ind.\n\nHold fast i drejepilen, og drej musehjulet: 0,1° pr. hak, 0,01° med Ctrl. Eller skriv vinklen i formens indstillinger."
     }
+  },
+  {
+    "topic": {
+      "en": "Edges",
+      "de": "Kanten",
+      "da": "Kanter"
+    },
+    "title": {
+      "en": "No more broken shapes from too large a fillet",
+      "de": "Keine kaputte Form mehr bei zu großer Verrundung",
+      "da": "Ingen ødelagte former ved for stor afrunding"
+    },
+    "body": {
+      "en": "A fillet or chamfer wider than the face has room for could twist the shape. It is now refused.\n\nClick \"Find the largest size that fits\", and layerling finds the size that still works.",
+      "de": "Eine Verrundung oder Fase, für die auf der Fläche kein Platz ist, konnte die Form verdrehen. Jetzt wird sie abgelehnt.\n\nKlick auf „Größte passende Größe suchen“, dann findet layerling die Größe, die noch geht.",
+      "da": "En afrunding eller fas, som der ikke er plads til på fladen, kunne vride formen. Nu bliver den afvist.\n\nKlik på „Find den største størrelse, der passer“, så finder layerling den størrelse, der stadig virker."
+    }
   }
 ]

@@ -74,7 +74,7 @@ function edgeIndicesIn(cad: OcctKernel, solid: ShapeHandle, edges: ShapeHandle[]
  * vertex, where the hashes asked the kernel for every edge's vertices of the whole body, one call each. The edges come
  * out in the same order, the picked ones as they were handed in. Null when a picked edge is not one of the solid's.
  */
-function smoothlyContinuedEdgesIndexed(cad: OcctKernel, solid: ShapeHandle, edges: ShapeHandle[], bodyEdges: ShapeHandle[], owned: ShapeHandle[]) {
+export function smoothlyContinuedEdgesIndexed(cad: OcctKernel, solid: ShapeHandle, edges: ShapeHandle[], bodyEdges: ShapeHandle[], owned: ShapeHandle[]) {
   const picked = edgeIndicesIn(cad, solid, edges);
   if (!picked) return null;
   const vertexEdges = cad.ancestorsIndexed(solid, "vertex", "edge");

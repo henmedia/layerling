@@ -5,6 +5,7 @@ import { shellFloorSolid } from "@/lib/cadShellFloor";
 import { normalizeShellFloor } from "@/lib/shellFloor";
 import { cadHasSolidBody } from "@/lib/cadSolidBody";
 import { withSolidHandles } from "@/lib/cadSolidHandles";
+import { cadTreatmentInvertsFace } from "@/lib/cadInvertedFaces";
 import { cadTreatmentLostFaces, cadTreatmentReach, TREATMENT_LOST_FACES_MESSAGE } from "@/lib/cadLostFaces";
 import { cadFaultyEdgeIds } from "@/lib/cadFaultyEdges";
 import { treatFromOtherChainEdge } from "@/lib/cadChainStart";
@@ -1630,6 +1631,13 @@ function isPlainTreatment(request: { kind: string; concave?: boolean; outward?: 
 
 type EdgePreviewRequest = Extract<CadModifierWorkerRequest, { type: "preview" }>;
 
+/** Whether the kernel's "valid" result has faces that run through each other, or a flat face turned inside out (#3017). */
+function treatmentFoldsBody(cad: OcctKernel, solid: ShapeHandle, edges: ShapeHandle[], component: ShapeHandle, request: EdgePreviewRequest) {
+  const { kind, amount, endAmount, chamferAngle } = request;
+  return cadTreatmentInvertsFace(cad, solid, edges, component, { kind, amount, endAmount, chamferAngle }, isFatalKernelFault)
+    || cadTreatmentCrossesFaces(cad, solid, component, isFatalKernelFault);
+}
+
 /*
  * Whether the picked edges take the chamfer or fillet at this size, by the same checks a preview makes, without its
  * second tries (corner edges, inner corners) and without meshing: those cost seconds on a refused size, and the search
@@ -1664,7 +1672,7 @@ function treatmentHolds(cad: OcctKernel, request: EdgePreviewRequest, nearLimit 
       components.push(component);
       if (!cadHasSolidBody(cad, component)) return false;
       const plainTreatment = isPlainTreatment(request);
-      if (plainTreatment && cadTreatmentCrossesFaces(cad, solid, component, isFatalKernelFault)) return false;
+      if (plainTreatment && treatmentFoldsBody(cad, solid, edges, component, request)) return false;
       if (plainTreatment && cadTreatmentLostFaces(cad, solid, edges, component, cadTreatmentReach(request.amount, request.endAmount, request.kind === "chamfer" ? request.chamferAngle : undefined)) > 0) return false;
     }
     result = components.length === 1 ? components[0] : cad.makeCompound(components);
@@ -2001,8 +2009,8 @@ async function bearbeiteAnfrage(request: CadModifierWorkerRequest, halter: { cad
       } else {
         try {
           component = treatEdges(activeCad, solid, componentEdges, request);
-          if (isPlainTreatment(request) && cadTreatmentCrossesFaces(activeCad, solid, component, isFatalKernelFault)) {
-            // "Valid", but with faces running through each other: the other ways below are tried as for a refusal.
+          if (isPlainTreatment(request) && treatmentFoldsBody(activeCad, solid, componentEdges, component, request)) {
+            // "Valid", but with faces running through each other or turned inside out: the other ways below are tried as for a refusal.
             releaseHandles(activeCad, [component]);
             throw new Error("The chosen size creates invalid or overlapping edge geometry");
           }
@@ -2055,7 +2063,7 @@ async function bearbeiteAnfrage(request: CadModifierWorkerRequest, halter: { cad
         throw new Error(TREATMENT_LOST_FACES_MESSAGE);
       }
       // The other ways round a refusal can cross faces as well (the inner corners look for themselves).
-      if (secondTry && plainTreatment && cadTreatmentCrossesFaces(activeCad, solid, component, isFatalKernelFault)) {
+      if (secondTry && plainTreatment && treatmentFoldsBody(activeCad, solid, treatedEdges ?? componentEdges, component, request)) {
         releaseHandles(activeCad, [component]);
         throw new Error("The chosen size creates invalid or overlapping edge geometry");
       }

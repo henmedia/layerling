@@ -48,6 +48,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Size lines stay straight close up (comment on PR #2758, Tournesol01):** Zoomed in close, the dimension line of a selected part and the two short lines at its ends stood slightly askew, as if the part were turned by a small angle, and came right again when zooming out. Close up the lines were laid out in pixels, all in one direction (since #989). They are now drawn in space at a shorter distance, so they run along the part's edges close up as well.
 
+### Edges
+
+- **Fillet and chamfer: a size wider than the face is refused instead of making a broken shape (Issue #3017, ddemtlapps):** On a capsule 6.2 mm wide the top has room for a fillet of 3.1 mm. With 5 mm the shape came out twisted all the same, with the top standing out over it as a lid, because the CAD kernel called that body valid. The same happened with chamfers and on narrow legs of other shapes. Such a size is now refused, and the button **Find the largest size that fits** finds the 3.1 mm; before, that search could end at a broken size as well.
+
 ### Files and saving
 
 - **Folders on your own server.** Removing, renaming or moving a folder while somebody saves, renames or moves a design in it no longer loses that design, and no longer answers with an error although it worked. The folder stays as it is while somebody is at work in it, with a message, and a save that comes while the folder is being changed waits for up to two seconds. A folder that was just removed or renamed no longer comes back empty, and when the picture or the description of a design cannot follow it to another folder, they stay in the old one instead of being deleted. Downloading a design while it is being saved gives one whole version of it. Copying a design under its own name says that the name is taken also where a Mac's disk takes two spellings of an umlaut for one; before, it said that somebody else was changing the design. What a server that was stopped in the middle of a save leaves behind in the folder goes with a later save of that design, once it is a day old. The Node server and the PHP one do all of this alike.
