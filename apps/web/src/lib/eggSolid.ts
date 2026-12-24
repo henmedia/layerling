@@ -57,23 +57,66 @@ function withWall(cad: OcctKernel, own: OwnShape, body: ShapeHandle, threaded: S
   return cad.getVolume(solid) > 0 ? solid : own(cad.makeSolid(own(cad.reverseShape(shell))));
 }
 
-/**
- * What lies between the zigzag moved by `above` and either the same moved by `below`, or, without that, a floor far
- * under the egg. It reaches well past the egg all round.
- */
-function zigzagSolid(cad: OcctKernel, own: OwnShape, plan: EggPlan, crack: EggCrack, above: number, below?: number) {
-  const corners = eggCrackCorners(crack);
+/** What lies between the zigzag of a groove moved by `lift` up and down. It reaches well past the egg all round. */
+function zigzagSolid(cad: OcctKernel, own: OwnShape, plan: EggPlan, crack: EggCrack, lift: number) {
+  const corners = eggCrackCorners(crack, []).map(({ angle }) => angle);
   const reach = 2.5 * plan.radius;
-  const floor = Math.min(0, crack.middle + 2.5 * plan.radius * 2 * crack.notchSlope) - plan.eggHeight;
   const positions: number[] = [];
   const point = (x: number, y: number, z: number) => positions.push(x, y, z) / 3 - 1;
-  const rim = (lift: number | undefined) => corners.map((angle) => point(reach * Math.cos(angle), reach * Math.sin(angle), lift === undefined ? floor : crack.middle + lift + reach * eggCrackSlope(crack, angle)));
-  const [top, bottom] = [rim(above), rim(below)];
-  const [peak, foot] = [point(0, 0, crack.middle + above), point(0, 0, below === undefined ? floor : crack.middle + below)];
+  const rim = (by: number) => corners.map((angle) => point(reach * Math.cos(angle), reach * Math.sin(angle), crack.middle + by + reach * eggCrackSlope(crack, angle)));
+  const [top, bottom] = [rim(lift), rim(-lift)];
+  const [peak, foot] = [point(0, 0, crack.middle + lift), point(0, 0, crack.middle - lift)];
   const indices: number[] = [];
   corners.forEach((_, index) => {
     const next = (index + 1) % corners.length;
     indices.push(peak, top[index], top[next], foot, bottom[next], bottom[index], bottom[index], bottom[next], top[next], bottom[index], top[next], top[index]);
+  });
+  return own(facetedSolid(cad, positions, indices));
+}
+
+/**
+ * What lies below the crack of two broken shells, down to a floor far under the egg: the flanks, cut off level at the
+ * tips and the notches. Two level lines bound each flank, both along the direction in which it does not rise.
+ */
+function belowCrack(cad: OcctKernel, own: OwnShape, plan: EggPlan, crack: EggCrack) {
+  const { teeth, middle, top, bottom, tipSlope, notchSlope } = crack;
+  const half = Math.PI / teeth;
+  const reach = 4 * plan.radius;
+  const floor = -plan.eggHeight;
+  const positions: number[] = [];
+  const point = (x: number, y: number, z: number) => positions.push(x, y, z) / 3 - 1;
+  const [tipAt, notchAt] = [(top - middle) / tipSlope, (bottom - middle) / notchSlope];
+  // Where the flank beside the tip at angle 0 is level.
+  const level = Math.atan2(tipSlope * Math.sin(half), tipSlope * Math.cos(half) - notchSlope);
+  const centre = point(0, 0, middle);
+  const under = point(0, 0, floor);
+  // Per half tooth its tip, its notch and the far ends of the two lines, with the same ends on the floor.
+  const sides = Array.from({ length: 2 * teeth }, (_, index) => {
+    const tooth = Math.ceil(index / 2) * 2 * half;
+    const side = index % 2 === 0 ? 1 : -1;
+    const at = (radius: number, off: number, along: number, z: number) =>
+      [radius * Math.cos(tooth + side * off) + along * Math.cos(tooth + side * level), radius * Math.sin(tooth + side * off) + along * Math.sin(tooth + side * level), z] as const;
+    const [farTip, farNotch] = [at(tipAt, 0, reach, top), at(notchAt, half, reach, bottom)];
+    return { side, farTip: point(...farTip), farNotch: point(...farNotch), tipFloor: point(farTip[0], farTip[1], floor), notchFloor: point(farNotch[0], farNotch[1], floor) };
+  });
+  const tips = Array.from({ length: teeth }, (_, tooth) => point(tipAt * Math.cos(2 * half * tooth), tipAt * Math.sin(2 * half * tooth), top));
+  const notches = Array.from({ length: teeth }, (_, tooth) => point(notchAt * Math.cos(half * (2 * tooth + 1)), notchAt * Math.sin(half * (2 * tooth + 1)), bottom));
+  const indices: number[] = [];
+  sides.forEach((from, index) => {
+    const tip = tips[Math.ceil(index / 2) % teeth];
+    const notch = notches[Math.floor(index / 2)];
+    // Going round, a half tooth runs from its tip to its notch or back.
+    const down = from.side > 0;
+    const [first, last, firstFar, lastFar] = down ? [tip, notch, from.farTip, from.farNotch] : [notch, tip, from.farNotch, from.farTip];
+    const [firstFloor, lastFloor] = down ? [from.tipFloor, from.notchFloor] : [from.notchFloor, from.tipFloor];
+    const next = sides[(index + 1) % sides.length];
+    const [nextFar, nextFloor] = down ? [next.farNotch, next.notchFloor] : [next.farTip, next.tipFloor];
+    indices.push(
+      centre, first, last, first, firstFar, lastFar, first, lastFar, last, // the flank
+      last, lastFar, nextFar, // the level flat that follows, up to the next half tooth
+      firstFloor, lastFloor, lastFar, firstFloor, lastFar, firstFar, lastFloor, nextFloor, nextFar, lastFloor, nextFar, lastFar,
+      under, lastFloor, firstFloor, under, nextFloor, lastFloor,
+    );
   });
   return own(facetedSolid(cad, positions, indices));
 }
@@ -127,7 +170,7 @@ function groovedEgg(cad: OcctKernel, own: OwnShape, plan: EggPlan, options?: Pro
     start: { x: eggRoundRadius(round, low), z: low },
     pieces: [lineTo(out, low), lineTo(out, high), lineTo(eggRoundRadius(round, high), high), ...arcsBetween(plan, depth, high, low)],
   }, crack);
-  const groove = own(cad.common(band, zigzagSolid(cad, own, plan, crack, lift, -lift)));
+  const groove = own(cad.common(band, zigzagSolid(cad, own, plan, crack, lift)));
   return oneBody(cad, own, own(cad.cut(turnedAside(cad, own, eggWholeOutline(plan), crack, options), groove)), "cracked body");
 }
 
@@ -137,10 +180,9 @@ function brokenShells(cad: OcctKernel, own: OwnShape, plan: EggPlan, options?: P
   const { wall, eggHeight, holeRadius, baseRadius, seam } = plan;
   const outside = eggRound(plan);
   const inside = eggInset(outside, wall);
-  const span = crackSpan(plan, crack, 0, 0);
   const innerTop = holeRadius > 1e-9 ? eggRoundTop(inside, holeRadius) : seam + inside.upperAxis;
-  const high = (span.top + innerTop) / 2;
-  const low = (span.bottom + wall) / 2;
+  const high = (crack.top + innerTop) / 2;
+  const low = (crack.bottom + wall) / 2;
   const floor = eggRoundRadius(inside, wall);
   const lower = turnedAside(cad, own, {
     start: { x: 0, z: 0 },
@@ -156,7 +198,7 @@ function brokenShells(cad: OcctKernel, own: OwnShape, plan: EggPlan, options?: P
       ...(holeRadius > 1e-9 ? [lineTo(holeRadius, innerTop)] : [lineTo(0, innerTop)]), ...arcsBetween(plan, wall, innerTop, low),
     ],
   }, crack, options);
-  const below = zigzagSolid(cad, own, plan, crack, 0);
+  const below = belowCrack(cad, own, plan, crack);
   return { lower: oneBody(cad, own, own(cad.common(lower, below)), "lower shell"), upper: oneBody(cad, own, own(cad.cut(upper, below)), "upper shell") };
 }
 
