@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { selectionFrameForShapes } from "@/components/workplane/viewportShapeObjects";
-import { resizeAnchorPointForFrame, resizeShapeFromFrameHandle, resizeSignsForHandle, type TransformDragState } from "@/components/workplane/viewportResize";
+import { resizeAnchorPointForFrame, resizeShapeAlongFrameNormal, resizeShapeFromFrameHandle, resizeSignsForHandle, type TransformDragState } from "@/components/workplane/viewportResize";
 import { shapeCenter } from "@/components/workplane/ViewportOverlays";
 import { quaternionForShape } from "@/lib/geometryRotation";
 import { horizontalPlacementWorkplane, placementWorkplaneFromSurface, type PlacementWorkplane } from "@/lib/placementWorkplane";
@@ -53,6 +53,34 @@ describe("the handles of a body turned a little against the workplane it stands 
       }
     });
   }
+
+  it("pull the height, or the size that points out of the side face, and leave the body a box", () => {
+    for (const plane of [raised, sideFace]) for (const turn of [0, 0.1, 0.3, 1, 2, 89.7]) {
+      const shape = box(turn);
+      const frame = selectionFrameForShapes([shape], ["body"], plane)!;
+      const next = canonicalizeShape({ ...shape, ...resizeShapeAlongFrameNormal(shape, frame, frame.height + 5, false) } as WorkplaneShape);
+      expect(next.kind, `${turn}`).toBe("box");
+      expect(next.importedMesh, `${turn}`).toBeUndefined();
+      const changed = measures(next).map((size, index) => size - measures(shape)[index]).filter((by) => Math.abs(by) > 1e-3);
+      expect(changed, `${turn}`).toHaveLength(1);
+      expect(changed[0], `${turn}`).toBeCloseTo(5, 3);
+      expect(next.rotation, `${turn}`).toBeCloseTo(shape.rotation, 6);
+    }
+  });
+
+  it("keep to a side face whatever its angle, as the turn is stored to hundredths", () => {
+    // Every plane from the box's own side, with the turn as exact as the design had it before it was rounded.
+    for (let step = 0; step < 400; step += 1) {
+      const exact = (step * 47.31717) % 360;
+      const angle = THREE.MathUtils.degToRad(exact);
+      const plane = placementWorkplaneFromSurface(new THREE.Vector3(), new THREE.Vector3(Math.sin(angle), 0, Math.cos(angle)), new THREE.Vector3(Math.cos(angle), 0, -Math.sin(angle)), false, true);
+      const frame = selectionFrameForShapes([box(exact)], ["body"], plane)!;
+      const out = frame.yAxis.x * plane.normal.x + frame.yAxis.y * plane.normal.y + frame.yAxis.z * plane.normal.z;
+      // 0.05 degrees and less count as straight, so right beside 0 the body stands further off its plane than a hundredth.
+      if (box(exact).rotation === 0 && step > 0) continue;
+      expect(out, `${exact}`).toBeCloseTo(1, 6);
+    }
+  });
 
   it("still stand along the workplane for a body that stands along it", () => {
     // Discussion #1351: the plane on a side face gives a box its axes, so the height handle pulls out of the face.
