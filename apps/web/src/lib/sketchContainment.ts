@@ -26,62 +26,6 @@ function onOutline(point: PlanePoint, polygon: readonly PlanePoint[]) {
   return false;
 }
 
-/** How far a side must run outside to count, in mm: a traced outline that crosses its hole by a hair keeps the hole. */
-const OUTSIDE_DEPTH = 0.05;
-/** And at least this share of the stretch outside: the straight steps a curve is read in cut far less deep than that. */
-const OUTSIDE_SHARE = 0.2;
-
-/**
- * Does a side of `inner`, whose corners all lie in `outer`, run clearly outside it on its way? A bar laid across the
- * opening of a U has its corners in the two arms and its middle in the open.
- */
-function sideRunsOutside(inner: readonly PlanePoint[], outer: readonly PlanePoint[]) {
-  let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
-  for (const point of inner) {
-    if (point.x < minX) minX = point.x;
-    if (point.x > maxX) maxX = point.x;
-    if (point.z < minZ) minZ = point.z;
-    if (point.z > maxZ) maxZ = point.z;
-  }
-  // Only the sides of the outer outline that reach into the inner one's box can part one of its sides.
-  const near: Array<readonly [PlanePoint, PlanePoint]> = [];
-  for (let index = 0, previous = outer.length - 1; index < outer.length; previous = index, index += 1) {
-    const from = outer[previous];
-    const to = outer[index];
-    if (Math.max(from.x, to.x) >= minX && Math.min(from.x, to.x) <= maxX && Math.max(from.z, to.z) >= minZ && Math.min(from.z, to.z) <= maxZ) near.push([from, to]);
-  }
-  if (!near.length) return false;
-  for (let index = 0, previous = inner.length - 1; index < inner.length; previous = index, index += 1) {
-    const a = inner[previous];
-    const b = inner[index];
-    const dx = b.x - a.x;
-    const dz = b.z - a.z;
-    const length = Math.hypot(dx, dz);
-    if (length < 2 * OUTSIDE_DEPTH) continue;
-    const parts = [0, 1];
-    for (const [from, to] of near) {
-      const ex = to.x - from.x;
-      const ez = to.z - from.z;
-      const cross = dx * ez - dz * ex;
-      if (cross === 0) continue;
-      const t = ((from.x - a.x) * ez - (from.z - a.z) * ex) / cross;
-      const s = ((from.x - a.x) * dz - (from.z - a.z) * dx) / cross;
-      if (t > 0 && t < 1 && s >= 0 && s <= 1) parts.push(t);
-    }
-    parts.sort((one, other) => one - other);
-    for (let part = 0; part + 1 < parts.length; part += 1) {
-      const stretch = (parts[part + 1] - parts[part]) * length;
-      if (stretch < 2 * OUTSIDE_DEPTH) continue;
-      const amount = (parts[part] + parts[part + 1]) / 2;
-      const middle = { x: a.x + dx * amount, z: a.z + dz * amount };
-      if (pointInPolygon(middle, outer)) continue;
-      const depth = Math.max(OUTSIDE_DEPTH, OUTSIDE_SHARE * stretch) ** 2;
-      if (outer.every((to, at) => distanceToEdgeSquared(middle, outer[(at + outer.length - 1) % outer.length], to) >= depth)) return true;
-    }
-  }
-  return false;
-}
-
 /**
  * Does the closed outline `inner` lie inside `outer`? One corner is not enough to say: where two
  * outlines cross, a corner of one can sit exactly on the other, and two squares pushed over each
@@ -97,15 +41,6 @@ export function polygonInside(inner: readonly PlanePoint[], outer: readonly Plan
     inside += 1;
   }
   return inside > 0;
-}
-
-/**
- * Is `inner` a hole of `outer`, or an outline in one? As {@link polygonInside}, but not where one of its sides runs
- * clearly outside between two corners: a bar across the opening of a U is a body of its own. The silhouette goes on by
- * the corners alone, as sketches saved with it were built.
- */
-export function outlineWithin(inner: readonly PlanePoint[], outer: readonly PlanePoint[]) {
-  return polygonInside(inner, outer) && !sideRunsOutside(inner, outer);
 }
 
 export type NestedRecord<T> = { item: T; polygon: readonly PlanePoint[]; area: number };
@@ -141,7 +76,7 @@ export function nestOutlines<T>(records: ReadonlyArray<NestedRecord<T>>): Array<
     const inner = boxes[innerIndex];
     const answer = inner.minX >= outer.minX - BOX_SLACK && inner.maxX <= outer.maxX + BOX_SLACK
       && inner.minZ >= outer.minZ - BOX_SLACK && inner.maxZ <= outer.maxZ + BOX_SLACK
-      && outlineWithin(sorted[innerIndex].polygon, sorted[outerIndex].polygon);
+      && polygonInside(sorted[innerIndex].polygon, sorted[outerIndex].polygon);
     known.set(key, answer);
     return answer;
   };
