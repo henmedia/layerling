@@ -1,5 +1,6 @@
 import type * as THREE from "three";
 import type { CadModifierEdge } from "@/lib/cadModifierTypes";
+import type { WorkplaneShape } from "@/types/layerling";
 
 type Point = [number, number, number];
 
@@ -116,6 +117,8 @@ export function sameNumberedEdgeIds(
   return matched.length ? matched : null;
 }
 
+/** Further off than this, both ways together (a twentieth of the body each way), an edge is gone, not moved. */
+const GONE_REACH = 0.1;
 const WALK_STEPS = 16;
 /** How far apart, both ways together, an edge and its partner may lie after a fillet or chamfer got another size. */
 const ALONG_REACH = 0.15;
@@ -161,6 +164,137 @@ function meanToLine(points: readonly Point[], line: readonly Point[]) {
   }, 0) / points.length;
 }
 
+/** What keeps its thickness at the ends of one axis when a hollow body gets another size, in mm: at its start and its end. */
+type HollowBand = { old: readonly [number, number]; fresh: readonly [number, number] };
+/** One way a hollow body's inside may have moved: a band for each axis, x, y (up) and z. */
+export type HollowBands = readonly [HollowBand, HollowBand, HollowBand];
+
+const lastShell = (shape: WorkplaneShape) => {
+  const features = shape.edgeTreatments ?? [];
+  const at = features.map((feature) => feature.kind).lastIndexOf("shell");
+  if (at < 0) return null;
+  // Edges rounded after the hollowing lie their radius further in than the wall.
+  const rounded = features.slice(at + 1).reduce((sum, feature) => sum + Math.abs(feature.amount), 0);
+  return { wall: features[at].amount, floor: features[at].shellFloor ?? features[at].amount, rounded };
+};
+const quarterTurned = (angle: number | undefined) => Math.abs((angle ?? 0) - Math.round((angle ?? 0) / 90) * 90) < 1e-3;
+const upright = (shape: WorkplaneShape) => Math.abs(shape.rotationX ?? 0) < 1e-3 && Math.abs(shape.rotationZ ?? 0) < 1e-3 && !shape.mirrorY;
+
+/**
+ * For `matchingEdgeIds`: what stays as thick as it is between a hollow body and the same body hollowed again at another
+ * size or with other walls. A floor of 1 mm lies at a sixth of a body 6 mm high and at more than a fifth of one 4.5 mm
+ * high; taken for stretched along, its edges counted as gone and the body kept its squashed walls (issue #2768).
+ * Null where one of the two is not hollowed. Empty for a hollow body whose walls do not run along the axes: nothing is
+ * known of its inside then but that it is hollow.
+ */
+export function hollowWallBands(old: WorkplaneShape, fresh: WorkplaneShape): HollowBands[] | null {
+  const was = lastShell(old);
+  const is = lastShell(fresh);
+  if (!was || !is) return null;
+  // The edges are read as the body stands, and a body turned before it was hollowed has its turn in its mesh.
+  const hollowedFrom = (fresh.edgeTreatmentHistory ?? []).filter((entry) => entry.feature.kind === "shell").at(-1)?.before;
+  const along = [old, fresh].every((shape) => upright(shape) && quarterTurned(shape.rotation))
+    && [hollowedFrom?.rotation, hollowedFrom?.rotationX, hollowedFrom?.rotationZ].every(quarterTurned);
+  if (!along) return [];
+  const bands = (deeper: number, deeperNow: number): HollowBands => {
+    const side: HollowBand = { old: [was.wall + deeper, was.wall + deeper], fresh: [is.wall + deeperNow, is.wall + deeperNow] };
+    return [side, { old: [was.floor + deeper, was.wall + deeper], fresh: [is.floor + deeperNow, is.wall + deeperNow] }, side];
+  };
+  return was.rounded || is.rounded ? [bands(0, 0), bands(was.rounded, is.rounded)] : [bands(0, 0)];
+}
+
+const edgeBounds = (edges: readonly CadModifierEdge[]) => {
+  const min: Point = [Infinity, Infinity, Infinity];
+  const max: Point = [-Infinity, -Infinity, -Infinity];
+  for (const edge of edges) for (const point of edgePoints(edge)) point.forEach((value, axis) => {
+    min[axis] = Math.min(min[axis], value);
+    max[axis] = Math.max(max[axis], value);
+  });
+  return { min, max };
+};
+
+type PlacedLine = { points: Point[]; min: Point; max: Point };
+const placedLine = (points: Point[]): PlacedLine => ({
+  points,
+  min: [0, 1, 2].map((axis) => points.reduce((least, point) => Math.min(least, point[axis]), Infinity)) as Point,
+  max: [0, 1, 2].map((axis) => points.reduce((most, point) => Math.max(most, point[axis]), -Infinity)) as Point,
+});
+/** How far apart two lines lie, both ways together, or Infinity where that is `limit` or more. */
+const linesApart = (one: PlacedLine, other: PlacedLine, limit: number) => {
+  const gap = Math.hypot(...[0, 1, 2].map((axis) => Math.max(0, one.min[axis] - other.max[axis], other.min[axis] - one.max[axis])));
+  if (gap * 2 >= limit) return Infinity;
+  const there = meanNearest(one.points, other.points);
+  return there + gap >= limit ? Infinity : there + meanNearest(other.points, one.points);
+};
+
+/**
+ * `matchingEdgeIds` for a hollow body made again at another size. Its outside is stretched along, its inside keeps its
+ * distance to the outside, and of a round wall neither says which edge is which: so each old edge is laid on the new body
+ * every way it may have gone, and the nearest counts. An edge found that another old edge lies nearer to is that one's:
+ * rather none than a rounding on the wrong side of the wall.
+ */
+function matchingHollowEdgeIds(oldEdges: readonly CadModifierEdge[], pickedIds: readonly number[], newEdges: readonly CadModifierEdge[], candidateIds: readonly number[], bands: readonly HollowBands[]): number[] | null {
+  const was = edgeBounds(oldEdges);
+  const is = edgeBounds(newEdges);
+  const oldSize = was.max.map((value, axis) => Math.max(1e-6, value - was.min[axis]));
+  const newSize = is.max.map((value, axis) => Math.max(1e-6, value - is.min[axis]));
+  const stretched = (value: number, axis: number) => (value - was.min[axis]) / oldSize[axis];
+  const kept = (value: number, axis: number, { old, fresh }: HollowBand) => {
+    const middle = oldSize[axis] - old[0] - old[1];
+    const middleNow = newSize[axis] - fresh[0] - fresh[1];
+    // Walls that meet leave no inside to speak of.
+    if (middle < 1e-6 || middleNow < 1e-6) return stretched(value, axis);
+    const from = value - was.min[axis];
+    const at = from <= old[0] ? from * fresh[0] / Math.max(1e-9, old[0])
+      : from >= oldSize[axis] - old[1] ? newSize[axis] - (oldSize[axis] - from) * fresh[1] / Math.max(1e-9, old[1])
+        : fresh[0] + (from - old[0]) * middleNow / middle;
+    return at / newSize[axis];
+  };
+  const ways: Array<(point: Point) => Point> = [
+    (point) => point.map(stretched) as Point,
+    ...bands.map((band) => (point: Point) => point.map((value, axis) => kept(value, axis, band[axis])) as Point),
+  ];
+  const oldById = new Map(oldEdges.map((edge) => [edge.id, edge]));
+  const laid = new Map<number, PlacedLine[]>();
+  const laidOld = (edge: CadModifierEdge) => {
+    const known = laid.get(edge.id);
+    if (known) return known;
+    const points = edgePoints(edge);
+    const made = ways.map((way) => placedLine(points.map(way)));
+    laid.set(edge.id, made);
+    return made;
+  };
+  const apart = (lines: readonly PlacedLine[], to: PlacedLine, limit: number) => lines.reduce((least, line) => Math.min(least, linesApart(line, to, least)), limit);
+  const candidateSet = new Set(candidateIds);
+  const candidates = newEdges.filter((edge) => candidateSet.has(edge.id)).map((edge) => ({
+    id: edge.id,
+    line: placedLine(edgePoints(edge).map((point) => point.map((value, axis) => (value - is.min[axis]) / newSize[axis]) as Point)),
+  }));
+  const taken = new Set<number>();
+  const matched: number[] = [];
+  for (const id of pickedIds) {
+    const old = oldById.get(id);
+    if (!old) return null;
+    let best: (typeof candidates)[number] | null = null;
+    let distance = Infinity;
+    for (const candidate of candidates) {
+      if (taken.has(candidate.id)) continue;
+      const here = apart(laidOld(old), candidate.line, distance);
+      if (here < distance) {
+        distance = here;
+        best = candidate;
+      }
+    }
+    if (!best || distance > GONE_REACH) return null;
+    const found = best.line;
+    const reach = distance - 1e-6;
+    if (reach > 0 && oldEdges.some((other) => other.id !== id && apart(laidOld(other), found, reach) < reach)) return null;
+    taken.add(best.id);
+    matched.push(best.id);
+  }
+  return matched;
+}
+
 /**
  * The edges of a rebuilt body that lie where the picked edges of the old one lay, each body taken in its own
  * bounds, so a body stretched in between still finds them. The kernel numbers the edges of a stretched body
@@ -173,6 +307,8 @@ function meanToLine(points: readonly Point[], line: readonly Point[]) {
  * which a shortened edge still lies on. The rounding's own edges move with its size, a corner arc of 3 mm to where one
  * of 7 mm lies, so an edge may lie a little further off than otherwise; in return the edge found must have no old edge
  * nearer to it than the one that asks, or a neighbour would stand in for an edge that is gone.
+ *
+ * `hollow`: the bands of a hollow body (`hollowWallBands`), whose walls stay as thick as they are while the rest stretches.
  */
 export function matchingEdgeIds(
   oldEdges: readonly CadModifierEdge[],
@@ -180,7 +316,9 @@ export function matchingEdgeIds(
   newEdges: readonly CadModifierEdge[],
   candidateIds: readonly number[],
   along = false,
+  hollow: readonly HollowBands[] | null = null,
 ): number[] | null {
+  if (hollow && !along) return matchingHollowEdgeIds(oldEdges, pickedIds, newEdges, candidateIds, hollow);
   const oldPlace = normalizer(oldEdges);
   const newPlace = normalizer(newEdges);
   const placed = (edge: CadModifierEdge, place: (point: Point) => Point) => {
@@ -212,8 +350,7 @@ export function matchingEdgeIds(
       const distance = apart(own, candidate) + apart(candidate, own);
       if (!best || distance < best.distance) best = { id: candidate.id, distance };
     }
-    // Further off than a twentieth of the body: that edge is gone, not moved.
-    if (!best || best.distance > (along ? ALONG_REACH : 0.1)) return null;
+    if (!best || best.distance > (along ? ALONG_REACH : GONE_REACH)) return null;
     if (along) {
       const found = candidates.find((candidate) => candidate.id === best!.id)!;
       const nearer = oldEdges.some((other) => {
