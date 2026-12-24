@@ -6955,6 +6955,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "camera.tapeLengthMoves": "Uzunluk yazın: “{name}” çizgi boyunca hareket eder; negatif uzunluk onu diğer noktanın ötesine taşır",
   "camera.tapeLengthAlong": "{axis} boyunca mesafe: gövde yalnızca {axis} boyunca hareket eder",
   "camera.tapeLengthLocked": "“{name}” kilitli olduğu için yazılan bir uzunluk onu taşıyamaz",
+  "camera.tapeLengthHidden": "“{name}” gizli olduğu için yazılan bir uzunluk onu taşımaz. Önce onu gösterin.",
   "camera.tapeLengthSameBody": "Her iki nokta da aynı gövde üzerinde olduğundan yazılan uzunluğun taşıyacağı bir şey yok",
   "camera.tapeLengthNoBody": "İki nokta da bir gövde üzerinde olmadığından yazılan uzunluğun taşıyacağı bir şey yok",
   "camera.tapeLengthEdge": "Ölçülen bir kenar yazılarak değiştirilemez: bir gövdeyi taşımak için iki nokta arasında ölçüm yapın",

@@ -5763,6 +5763,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "camera.tapeLengthMoves": "Vnesi dolžino: „{name}“ se premakne vzdolž črte; negativna dolžina ga premakne čez drugo točko",
   "camera.tapeLengthAlong": "Razdalja vzdolž {axis}: telo se premakne samo vzdolž {axis}",
   "camera.tapeLengthLocked": "Objekt „{name}“ je zaklenjen, zato ga vnesena dolžina ne more premakniti",
+  "camera.tapeLengthHidden": "Objekt „{name}“ je skrit, zato ga vnesena dolžina ne premakne. Najprej ga prikaži.",
   "camera.tapeLengthSameBody": "Obe točki ležita na istem telesu, zato vnesena dolžina nima česa premakniti",
   "camera.tapeLengthNoBody": "Nobena od točk ne leži na telesu, zato vnesena dolžina nima česa premakniti",
   "camera.tapeLengthEdge": "Izmerjenega roba ni mogoče vnesti: meri med dvema točkama, da premakneš telo",

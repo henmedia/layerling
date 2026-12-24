@@ -7054,6 +7054,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "camera.tapeLengthMoves": "Escribir una longitud: «{name}» se mueve a lo largo de la línea; una longitud negativa lo lleva más allá del otro punto",
   "camera.tapeLengthAlong": "Distancia en {axis}: el cuerpo se mueve solo en {axis}",
   "camera.tapeLengthLocked": "«{name}» está bloqueado, así que una longitud escrita no puede moverlo",
+  "camera.tapeLengthHidden": "«{name}» está oculto, así que una longitud escrita no lo mueve. Muéstralo primero.",
   "camera.tapeLengthSameBody": "Los dos puntos están en el mismo cuerpo, así que una longitud escrita no tiene nada que mover",
   "camera.tapeLengthNoBody": "Ninguno de los dos puntos está en un cuerpo, así que una longitud escrita no tiene nada que mover",
   "camera.tapeLengthEdge": "Una arista medida no se puede escribir: mide entre dos puntos para mover un cuerpo",

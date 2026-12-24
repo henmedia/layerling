@@ -6955,6 +6955,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "camera.tapeLengthMoves": "Skriv inn en lengde: «{name}» flyttes langs linjen; en negativ lengde flytter den forbi det andre punktet",
   "camera.tapeLengthAlong": "Avstand langs {axis}: legemet flyttes bare langs {axis}",
   "camera.tapeLengthLocked": "«{name}» er låst, så en inntastet lengde kan ikke flytte den",
+  "camera.tapeLengthHidden": "«{name}» er skjult, så en inntastet lengde flytter den ikke. Vis den først.",
   "camera.tapeLengthSameBody": "Begge punktene ligger på samme legeme, så en inntastet lengde har ingenting å flytte",
   "camera.tapeLengthNoBody": "Ingen av punktene ligger på et legeme, så en inntastet lengde har ingenting å flytte",
   "camera.tapeLengthEdge": "En målt kant kan ikke endres ved å taste inn lengde: mål mellom to punkter for å flytte et legeme",

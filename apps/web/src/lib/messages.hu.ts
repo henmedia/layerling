@@ -6961,6 +6961,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "camera.tapeLengthMoves": "Írj be egy hosszt: „{name}” a vonal mentén mozdul; negatív hossz átviszi a másik ponton",
   "camera.tapeLengthAlong": "Távolság a(z) {axis} mentén: a test csak a(z) {axis} mentén mozdul",
   "camera.tapeLengthLocked": "„{name}” zárolva van, így a beírt hossz nem mozdíthatja el",
+  "camera.tapeLengthHidden": "„{name}” el van rejtve, így a beírt hossz nem mozdítja el. Előbb jelenítsd meg.",
   "camera.tapeLengthSameBody": "Mindkét pont ugyanazon a testen van, így a beírt hossznak nincs mit mozgatnia",
   "camera.tapeLengthNoBody": "Egyik pont sincs testen, így a beírt hossznak nincs mit mozgatnia",
   "camera.tapeLengthEdge": "Egy lemért él nem írható be: mérj két pont között, hogy egy testet mozgass",

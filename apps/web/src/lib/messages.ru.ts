@@ -7415,6 +7415,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "camera.tapeLengthMoves": "Введите длину: «{name}» сдвинется вдоль линии; отрицательная длина переместит его за другую точку",
   "camera.tapeLengthAlong": "Расстояние по {axis}: тело сдвинется только по {axis}",
   "camera.tapeLengthLocked": "Объект «{name}» заблокирован, введённая длина его не сдвинет",
+  "camera.tapeLengthHidden": "Объект «{name}» скрыт, введённая длина его не сдвинет. Сначала покажите его.",
   "camera.tapeLengthSameBody": "Обе точки лежат на одном теле, введённой длине нечего сдвигать",
   "camera.tapeLengthNoBody": "Ни одна из точек не лежит на теле, введённой длине нечего сдвигать",
   "camera.tapeLengthEdge": "Длину измеренного ребра ввести нельзя: измерьте между двумя точками, чтобы сдвинуть тело",

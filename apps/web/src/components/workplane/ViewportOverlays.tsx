@@ -747,8 +747,8 @@ export type TapeLengthBodies = { shapes: readonly WorkplaneShape[]; selectedIds:
 
 /**
  * The body a typed length moves: the one at the second point, as in Tinkercad, unless only the
- * body at the first point is selected. A whole edge, both ends on the same body or on none, or a
- * locked body moves nothing, and the answer says which (#823, Discussion #610). Null without the measurement.
+ * body at the first point is selected. A whole edge, both ends on the same body or on none, a
+ * locked or a hidden body moves nothing, and the answer says which (#823, Discussion #610). Null without the measurement.
  */
 export function tapeLengthMoverOf(model: TapeModel, segmentId: string, bodies: TapeLengthBodies): TapeLengthMover | null {
   const segment = model.segments.find((candidate) => candidate.id === segmentId);
@@ -767,6 +767,7 @@ export function tapeLengthMoverOf(model: TapeModel, segmentId: string, bodies: T
 /** Why a typed length moves nothing, as the label says it when pointed at and the notice when a typed one is refused. */
 export function tapeLengthRefusalText(refusal: TapeLengthRefusal, name: string) {
   if (refusal === "locked") return t("camera.tapeLengthLocked", { name });
+  if (refusal === "hidden") return t("camera.tapeLengthHidden", { name });
   if (refusal === "sameBody") return t("camera.tapeLengthSameBody");
   if (refusal === "noBody") return t("camera.tapeLengthNoBody");
   return t("camera.tapeLengthEdge");

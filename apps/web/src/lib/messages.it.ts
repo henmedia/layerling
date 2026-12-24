@@ -7037,6 +7037,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "camera.tapeLengthMoves": "Digita una lunghezza: «{name}» si sposta lungo la linea; una lunghezza negativa lo porta oltre l'altro punto",
   "camera.tapeLengthAlong": "Distanza lungo {axis}: il corpo si sposta solo lungo {axis}",
   "camera.tapeLengthLocked": "«{name}» è bloccato, quindi una lunghezza digitata non può spostarlo",
+  "camera.tapeLengthHidden": "«{name}» è nascosto, quindi una lunghezza digitata non lo sposta. Prima mostralo.",
   "camera.tapeLengthSameBody": "Entrambi i punti stanno sullo stesso corpo, quindi una lunghezza digitata non ha nulla da spostare",
   "camera.tapeLengthNoBody": "Nessuno dei due punti sta su un corpo, quindi una lunghezza digitata non ha nulla da spostare",
   "camera.tapeLengthEdge": "Uno spigolo misurato non si può digitare: misura tra due punti per spostare un corpo",

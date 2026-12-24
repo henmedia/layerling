@@ -7509,6 +7509,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "camera.tapeLengthMoves": "اكتب طولًا: يتحرك «{name}» على طول الخط؛ الطول السالب ينقله إلى ما بعد النقطة الأخرى",
   "camera.tapeLengthAlong": "المسافة على المحور {axis}: يتحرك الجسم على المحور {axis} فقط",
   "camera.tapeLengthLocked": "«{name}» مقفل، لذا لا يستطيع الطول المكتوب تحريكه",
+  "camera.tapeLengthHidden": "«{name}» مخفي، لذا لا يحرّكه الطول المكتوب. أظهره أولاً.",
   "camera.tapeLengthSameBody": "النقطتان على الجسم نفسه، لذا لا يجد الطول المكتوب ما يحركه",
   "camera.tapeLengthNoBody": "لا تقع أيٌّ من النقطتين على جسم، لذا لا يجد الطول المكتوب ما يحركه",
   "camera.tapeLengthEdge": "لا يمكن كتابة طول حافة مقيسة: قِس بين نقطتين لتحريك جسم",

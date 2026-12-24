@@ -2,16 +2,16 @@
  * Typing a tape measurement's length (#823, Discussion #610): which body the typed number moves,
  * and why none does when the label stays as it is. The body at the second point moves, as with the
  * ruler in Tinkercad, unless only the body at the first point is selected; a measurement with a body
- * at one end only moves that body. A whole edge, two points on one body, two points on nothing or a
- * locked body move nothing, and the label says which of these it is instead of taking the number.
+ * at one end only moves that body. A whole edge, two points on one body, two points on nothing, a
+ * locked or a hidden body move nothing, and the label says which of these it is instead of taking the number.
  */
 
-export type TapeLengthRefusal = "edge" | "noBody" | "sameBody" | "locked";
+export type TapeLengthRefusal = "edge" | "noBody" | "sameBody" | "locked" | "hidden";
 
 /** `movesEnd`: the body at the second point moves; otherwise the one at the first. */
 export type TapeLengthMover =
   | { shapeId: string; movesEnd: boolean }
-  /** `shapeId`: the locked body, so the label can name it. */
+  /** `shapeId`: the locked or hidden body, so the label can name it. */
   | { refusal: TapeLengthRefusal; shapeId?: string };
 
 export type TapeLengthEnds = {
@@ -22,7 +22,7 @@ export type TapeLengthEnds = {
   wholeEdge: boolean;
 };
 
-export function tapeLengthMover(ends: TapeLengthEnds, shapeById: (id: string) => { locked?: boolean } | undefined, selectedIds: readonly string[]): TapeLengthMover {
+export function tapeLengthMover(ends: TapeLengthEnds, shapeById: (id: string) => { locked?: boolean; hidden?: boolean } | undefined, selectedIds: readonly string[]): TapeLengthMover {
   if (ends.wholeEdge) return { refusal: "edge" };
   // A point on a body that is gone counts as a point on nothing.
   const startShapeId = ends.startShapeId && shapeById(ends.startShapeId) ? ends.startShapeId : null;
@@ -32,6 +32,8 @@ export function tapeLengthMover(ends: TapeLengthEnds, shapeById: (id: string) =>
   const onlyStartSelected = Boolean(startShapeId && selectedIds.includes(startShapeId) && !(endShapeId && selectedIds.includes(endShapeId)));
   const shapeId = (onlyStartSelected ? startShapeId : endShapeId ?? startShapeId) as string;
   if (shapeById(shapeId)?.locked) return { refusal: "locked", shapeId };
+  // Its measurement stands in the view all the same: nobody would see what the number moved.
+  if (shapeById(shapeId)?.hidden) return { refusal: "hidden", shapeId };
   return { shapeId, movesEnd: shapeId === endShapeId };
 }
 
@@ -90,6 +92,8 @@ export function tapeLengthMcpRefusal(refusal: TapeLengthTypedRefusal, name: stri
       return "Both points of this measurement lie on the same body, so a typed length has nothing to move";
     case "locked":
       return `"${name}" is locked, so a typed length cannot move it; unlock it first`;
+    case "hidden":
+      return `"${name}" is hidden, so a typed length does not move it; show it first`;
     default:
       return axis
         ? `The two points are level along ${axis}, so there is no direction to move in along it`

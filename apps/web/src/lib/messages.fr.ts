@@ -6958,6 +6958,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "camera.tapeLengthMoves": "Saisir une longueur : « {name} » se déplace le long de la ligne ; une longueur négative le fait passer au-delà de l'autre point",
   "camera.tapeLengthAlong": "Distance selon {axis} : le corps se déplace uniquement selon {axis}",
   "camera.tapeLengthLocked": "« {name} » est verrouillé : une longueur saisie ne peut pas le déplacer",
+  "camera.tapeLengthHidden": "« {name} » est masqué : une longueur saisie ne le déplace pas. Affichez-le d'abord.",
   "camera.tapeLengthSameBody": "Les deux points sont sur le même corps : une longueur saisie n'a rien à déplacer",
   "camera.tapeLengthNoBody": "Aucun des deux points n'est sur un corps : une longueur saisie n'a rien à déplacer",
   "camera.tapeLengthEdge": "Une arête mesurée ne se saisit pas : mesurez entre deux points pour déplacer un corps",
