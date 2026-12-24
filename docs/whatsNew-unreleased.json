@@ -26,6 +26,26 @@
       "da": "Former"
     },
     "title": {
+      "en": "Hollow works on many more bodies",
+      "de": "Aushöhlen klappt bei viel mehr Körpern",
+      "da": "Udhuling virker på mange flere objekter"
+    },
+    "body": {
+      "en": "Bodies with a surface texture and an open top, free-form meshes and some tapered, sloped shapes could not be hollowed until now. Hollow now finds a way for them, usually within seconds.\n\nThese bodies become a mesh with plain walls and rounded inner edges, and the message tells you so. Everything that could be hollowed exactly stays exact.",
+      "de": "Körper mit Oberflächenstruktur und offener Oberseite, frei geformte Netze und manche verjüngten, schrägen Formen ließen sich bisher nicht aushöhlen. Aushöhlen findet jetzt auch dafür einen Weg, meist in Sekunden.\n\nDiese Körper werden dabei zu einem Netz mit einfachen Wänden und gerundeten Innenkanten, und die Meldung sagt es dir. Alles, was sich exakt aushöhlen ließ, bleibt exakt.",
+      "da": "Objekter med overfladestruktur og åben top, frit formede net og nogle tilspidsede, skrå former kunne hidtil ikke udhules. Nu finder \"Hul\" også en vej for dem, som regel på få sekunder.\n\nDe bliver til et net med enkle vægge og afrundede indvendige kanter, og meddelelsen siger det. Alt, der kunne udhules eksakt, forbliver eksakt."
+    },
+    "guide": {
+      "section": "hollowing"
+    }
+  },
+  {
+    "topic": {
+      "en": "Shapes",
+      "de": "Formen",
+      "da": "Former"
+    },
+    "title": {
       "en": "A sliding lid that clicks at every divider",
       "de": "Ein Schiebedeckel, der an jeder Trennwand einrastet",
       "da": "Et skydelåg, der klikker ved hver skillevæg"

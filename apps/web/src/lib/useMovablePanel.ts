@@ -216,10 +216,11 @@ export function useMovablePanel<T extends HTMLElement = HTMLDivElement>(storageK
   const placeAgain = useCallback(() => {
     const current = placementRef.current;
     if (!current) return;
-    const next = place(wantedRef.current ?? current.position);
-    // Out of sight there is nothing to measure (the editor behind the overview): the panel is placed again as soon as
-    // its area shows, and stays where it was put until then.
-    if (!next) return;
+    // While it is dragged it stands where the pointer takes it, not at the spot from before the drag.
+    const next = place(dragRef.current?.to ?? wantedRef.current ?? current.position);
+    // Out of sight there is nothing to measure (the editor behind the overview; an area it names itself has no size
+    // then): the panel is placed again as soon as its area shows, and stays where it was put until then.
+    if (!next || next.areaHeight <= 0) return;
     // A window dragged larger or smaller sends many of these; where nothing changed, the panel is not set again.
     if (
       next.position.left === current.position.left && next.position.top === current.position.top &&
@@ -404,6 +405,8 @@ export function useMovablePanel<T extends HTMLElement = HTMLDivElement>(storageK
     /** True while a drag has really moved the panel. */
     dragMoved,
     currentPosition,
+    /** Puts a moved panel back inside its area, from the spot it was put at: for a panel that changed its size itself. */
+    placeAgain,
     moveTo,
     release,
     keepPosition,

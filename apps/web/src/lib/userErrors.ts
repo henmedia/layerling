@@ -1,3 +1,4 @@
+import { hollowGridSettings } from "@/lib/hollowGridLimits";
 import { getLanguage, isInterfaceSentence, shownNumber, t } from "@/lib/i18n";
 import type { MessageKey } from "@/lib/messages.en";
 
@@ -254,6 +255,7 @@ export const ERROR_RULES: ErrorRule[] = [
   // The picture of a design for the server, taken in the editor and made ready in the overview (Antigravity round 37).
   { pattern: /Could not save (project )?thumbnail|Could not capture the current project preview|Could not prepare the shared project thumbnail/i, key: "error.thumbnailSave" },
   // Hollow and Offset from MCP and the editor's own paths say what the panels say (cadShell.ts, cadShellGrid.ts, cadModifierRuntime.ts).
+  { pattern: /as a mesh it only gets plain walls inward/i, key: "shell.errorHollowGrid", values: (m) => ({ settings: hollowGridSettings(m.input ?? "") }) },
   { pattern: /The walls cannot be this thick for this body|Choose a thinner wall/i, key: "shell.errorTooThick" },
   { pattern: /This body cannot be hollowed with any wall thickness/i, key: "shell.errorCannotHollow" },
   { pattern: /The wall cannot be built outward on this body/i, key: "shell.errorOutward" },

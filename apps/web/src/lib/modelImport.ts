@@ -295,6 +295,7 @@ export async function importModelFiles(
         if ("droppedVertexColors" in colored && colored.droppedVertexColors) result.notes.push(t("status.importObjVertexColors", { name: file.name }));
         // The same words fit a 3MF whose object has a colour at almost every point (#1867).
         if ("droppedColors" in colored && colored.droppedColors) result.notes.push(t("status.importObjVertexColors", { name: file.name }));
+        if ("missingParts" in colored && colored.missingParts > 0) result.notes.push(t("status.import3mfMissingParts", { name: file.name, count: colored.missingParts }));
         // Colour changes by height (Discussion #2108): asked whether to cut the bodies there into a band per colour.
         if ("heightChanges" in colored && colored.heightChanges.size && options.askHeightColours
           && await options.askHeightColours(heightColourQuestion(file.name, colored.shapes, colored.heightChanges))) {

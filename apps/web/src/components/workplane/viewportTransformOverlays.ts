@@ -29,7 +29,7 @@ import { isReferenceImage, referenceImageFacingAxis } from "@/lib/referenceImage
 import { aimPickRay, firstShapeHit, RENDER_LAYER_SHAPES, worldTrianglePositions } from "@/components/workplane/viewportPicking";
 import { type ThreeState, type RotationHandleSide, type RotationHandleSides, syncTransformGuideWorldLines, formatMeasure, findShapeObject, disposeChildren } from "@/components/workplane/ViewportOverlays";
 import { MIN_SHAPE_SIZE, RENDER_LAYER_PREVIEWS, clamp, selectionFrameForShapes, shapeResourceId } from "./viewportShapeObjects";
-import { shapeCornerReliefDiameter } from "@/lib/cornerRelief";
+import { boxTakesFirstRounding } from "@/lib/cornerRelief";
 import { keepsRoundFootprint } from "@/lib/workplaneShapes";
 import { groupHasPinnedParts, livePinnedSelections, pinShiftPx, pinnableBoreDiameter, pinnedSizesOf, selectionPinnedAxes, type PinnedSizeAxis } from "@/lib/pinnedSizes";
 import { restoreGroupedChildren } from "@/lib/editorBooleans";
@@ -613,7 +613,7 @@ export function syncTransformOverlay(
   // a Rounded box with flat top and bottom. The dot keeps clear of the other handles on the screen.
   // A box hole with corner relief (Discussion #2296) keeps it: rounding its corners would undo the relief.
   // An open frame keeps it: the Rounded box it turns into stays a frame, its corners rounded (boxFrame.ts).
-  const plainBox = frame.singleShape?.kind === "box" && !frame.singleShape.imagePlate && !((frame.singleShape.radius ?? 0) > 0) && shapeCornerReliefDiameter(frame.singleShape) === 0;
+  const plainBox = Boolean(frame.singleShape && boxTakesFirstRounding(frame.singleShape));
   const cornerShape = frame.singleShape?.kind === "roundedBox" || plainBox ? frame.singleShape : null;
   const polygonShape = frame.singleShape?.kind === "polygon" ? frame.singleShape : null;
   const cornerEntries = (() => {

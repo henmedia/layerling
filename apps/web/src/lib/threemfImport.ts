@@ -4,6 +4,7 @@ import type { WorkplaneShape } from "@/types/layerling";
 import { FALLBACK_PART_COLORS, normalizeHexColor, placeColoredParts } from "@/lib/coloredImport";
 import type { PaintStroke, PaintVec3 } from "@/lib/paint";
 import { closeSeams } from "@/lib/meshSeams";
+import { openscadCutColour, recolourOpenscadCutFaces } from "@/lib/openscadCutFaces";
 import { shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import { PAINT_MAX_FACE_COUNT, PAINT_MAX_STROKES, paintFaceRuns, SLICER_PAINT_MAX_PIECES, slicerPaintPieces } from "@/lib/slicerPaint";
 
@@ -98,6 +99,8 @@ type ModelPart = {
   fastVertices: Map<string, FastVertices>;
   fastTriangles: Map<string, FastTriangles>;
   validatedObjects: Set<Element>;
+  /** Written by OpenSCAD, whose cut faces have a colour nobody chose (openscadCutFaces.ts). */
+  openscad: boolean;
 };
 
 export type ThreeMfReadOptions = {
@@ -559,6 +562,37 @@ function parseXml(bytes: Uint8Array, what: string) {
   return parseXmlString(new TextDecoder("utf-8").decode(bytes), what);
 }
 
+/**
+ * Bambu Studio's model_settings.config. It writes some settings of an object as they are, quotes and all
+ * (`value=""Bambu Lab X1 Carbon 0.4 nozzle";"Bambu Lab X1 0.4 nozzle""`), which is no XML: with that one line the names,
+ * filaments and plates of every object were lost. Only a file that cannot be read has its values put right and is read again.
+ */
+function parseModelSettings(bytes: Uint8Array) {
+  const what = "model_settings.config";
+  try {
+    return parseXml(bytes, what);
+  } catch {
+    const xml = new TextDecoder("utf-8").decode(bytes);
+    // Forwards only, each value from its start to the next end: as one expression, values without an end cost their number times the length.
+    const starts = /<metadata\b[^<>]*?\svalue="/g;
+    // The end of the tag, its closing tag or the key, the only other attribute such a line has: a value may hold what looks like one.
+    const ends = /"(?=\s*(?:\/>|>\s*<\/metadata|\skey="))/g;
+    let mended = "";
+    let done = 0;
+    for (let start = starts.exec(xml); start; start = starts.exec(xml)) {
+      const from = starts.lastIndex;
+      ends.lastIndex = from;
+      const end = ends.exec(xml);
+      if (!end) break;
+      mended += xml.slice(done, from)
+        + xml.slice(from, end.index).replace(/&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[\da-f]+);)/gi, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+      done = end.index;
+      starts.lastIndex = done;
+    }
+    return parseXmlString(mended + xml.slice(done), what);
+  }
+}
+
 function parseModelPart(bytes: Uint8Array, options: ThreeMfReadOptions): ModelPart {
   const saved = options.saved === true;
   const rawXml = new TextDecoder("utf-8").decode(bytes);
@@ -579,7 +613,16 @@ function parseModelPart(bytes: Uint8Array, options: ThreeMfReadOptions): ModelPa
     fastVertices,
     fastTriangles,
     validatedObjects: new Set(),
+    openscad: writtenByOpenscad(doc),
   };
+}
+
+/** OpenSCAD names itself in the metadata, and where those are switched off its objects "OpenSCAD Model" or, several, "OpenSCAD Model 1". */
+function writtenByOpenscad(doc: Document) {
+  const application = [...(doc.documentElement?.children ?? [])].find((child) => localName(child) === "metadata" && child.getAttribute("name") === "Application");
+  return application
+    ? /^\s*openscad\b/i.test(application.textContent ?? "")
+    : /^OpenSCAD Model( \d+)?$/.test(doc.querySelector("object")?.getAttribute("name") ?? "");
 }
 
 /** Normalizes a ZIP entry or 3MF internal path to forward slashes without leading slashes, lowercase. */
@@ -691,12 +734,13 @@ function readSlicerFilaments(files: Record<string, Uint8Array>): SlicerFilaments
   const bambuModel = fileByName(files, "Metadata/model_settings.config");
   if (bambuModel) {
     try {
-      const doc = parseXml(bambuModel, "model_settings.config");
+      const doc = parseModelSettings(bambuModel);
       elementsByLocalName(doc, "object").forEach((object) => {
         const id = object.getAttribute("id");
         if (!id) return;
         found = true;
-        result.objectExtruder.set(id, extruderOf(object));
+        // An object without one prints in the first filament: so Bambu Studio writes it when it has turned the object itself.
+        result.objectExtruder.set(id, extruderOf(object) || 1);
         const name = metadataOf(object, "name");
         if (name) result.objectNames.set(id, name);
         [...object.children].filter((child) => localName(child) === "part").forEach((part) => {
@@ -811,7 +855,7 @@ function readHeightColourChanges(files: Record<string, Uint8Array>, objectIds: r
       const objectsOn = new Map<string, Set<string>>();
       const settings = fileByName(files, "Metadata/model_settings.config");
       if (settings) {
-        elementsByLocalName(parseXml(settings, "model_settings.config"), "plate").forEach((plate) => {
+        elementsByLocalName(parseModelSettings(settings), "plate").forEach((plate) => {
           const id = metadataOf(plate, "plater_id");
           if (!id) return;
           const ids = new Set([...plate.children].filter((child) => localName(child) === "model_instance").map((instance) => metadataOf(instance, "object_id")).filter((value): value is string => Boolean(value)));
@@ -870,6 +914,10 @@ type ColoredTriangles = {
   paintNibbles: number;
   /** An object was left out because Cura says it is no part (curaNoPart). */
   leftOutCura: boolean;
+  /** By object in the build, the key of the colour OpenSCAD gave its cut faces. */
+  cutKeys: Map<number, string>;
+  /** The parts the file refers to and does not hold, by path and id. */
+  missing: Set<string>;
 };
 
 /** Woher ein Dreieck kommt: das Objekt im Bauraum und der Teil darin - fuer die Slicer-Angaben. */
@@ -1061,6 +1109,8 @@ function extractObjectMesh(
     ? [vertices[index * 3], vertices[index * 3 + 1], vertices[index * 3 + 2]]
     : transformVertexAt(index));
   const objectOwn = colorFor(objectPid, objectPindex);
+  const cutColour = part.openscad ? openscadCutColour(objectOwn?.color) : undefined;
+  if (cutColour) out.cutKeys.set(context.item, `rgb:${cutColour}`);
   // A slicer often repeats one material on thousands of adjacent faces. Cache
   // only the explicit material. The volume's extruder can change on each face.
   let previousPid: string | null = null;
@@ -1177,7 +1227,7 @@ function extractObjectMesh(
  * may nest.
  */
 function gatherMeshes(files: Record<string, Uint8Array>, mainKey: string, main: ModelPart, slicer: SlicerFilaments | null, options: ThreeMfReadOptions, curaAsParts = options.saved === true): ColoredTriangles {
-  const out: ColoredTriangles = { positions: [], items: [], itemNames: [], itemObjectIds: [], keys: [], colors: new Map(), painted: 0, paints: options.paint ? [] : null, refined: new Set(), paintSplitWork: 0, paintDiscardedWork: 0, paintNibbles: 0, leftOutCura: false };
+  const out: ColoredTriangles = { positions: [], items: [], itemNames: [], itemObjectIds: [], keys: [], colors: new Map(), painted: 0, paints: options.paint ? [] : null, refined: new Set(), paintSplitWork: 0, paintDiscardedWork: 0, paintNibbles: 0, leftOutCura: false, cutKeys: new Map(), missing: new Set() };
   const mainPath = normalizePackagePath(mainKey);
   const parts = new Map<string, ModelPart>([[mainPath, main]]);
   const keyByLowerCase = new Map(Object.keys(files).map((key) => [normalizePackagePath(key), key]));
@@ -1199,6 +1249,9 @@ function gatherMeshes(files: Record<string, Uint8Array>, mainKey: string, main: 
     return false;
   };
 
+  /** A part the file refers to and does not hold, counted once however often it is placed. */
+  const noteMissing = (path: string, objectId: string) => out.missing.add(`${path}|${objectId}`);
+
   let visits = 0;
   const addObject = (part: ModelPart, partPath: string, objectEl: Element, transform: Matrix4x3, depth: number, context: ObjectContext) => {
     if (depth > MAX_COMPONENT_DEPTH) return;
@@ -1213,11 +1266,17 @@ function gatherMeshes(files: Record<string, Uint8Array>, mainKey: string, main: 
       if (!compId) return;
       const rawPath = rawComponentPath(comp);
       const externalPath = rawPath ? resolvePackagePath(rawPath, partPath, keyByLowerCase) : null;
-      if (rawPath && !externalPath) return;
+      if (rawPath && !externalPath) {
+        noteMissing(rawPath, compId);
+        return;
+      }
       const targetPath = externalPath ?? partPath;
       const targetPart = externalPath ? partFor(externalPath) : part;
       const compObj = targetPart?.objects.get(compId);
-      if (!targetPart || !compObj) return;
+      if (!targetPart || !compObj) {
+        noteMissing(targetPath, compId);
+        return;
+      }
       // Modifier, negative Volumen und Stuetzblocker sind keine Teile
       // (Bambu Studio und OrcaSlicer schreiben sie als type="other").
       if (!isPart(compObj)) return;
@@ -1258,11 +1317,17 @@ function gatherMeshes(files: Record<string, Uint8Array>, mainKey: string, main: 
 
     const rawPath = rawComponentPath(item);
     const externalPath = rawPath ? resolvePackagePath(rawPath, mainPath, keyByLowerCase) : null;
-    if (rawPath && !externalPath) continue;
+    if (rawPath && !externalPath) {
+      noteMissing(rawPath, objectId);
+      continue;
+    }
     const targetPath = externalPath ?? mainPath;
     const targetPart = externalPath ? partFor(externalPath) : main;
     const objectEl = targetPart?.objects.get(objectId);
-    if (!targetPart || !objectEl) continue;
+    if (!targetPart || !objectEl) {
+      noteMissing(targetPath, objectId);
+      continue;
+    }
 
     // Skip support / other structural types
     if (!isPart(objectEl)) continue;
@@ -1404,6 +1469,8 @@ export type ThreeMfImportResult = {
    * measured from that shape's own bottom, upwards. Empty when the file has none.
    */
   heightChanges: Map<number, HeightColourPlan>;
+  /** Parts the file refers to and does not hold: left out, and the import says how many. */
+  missingParts: number;
 };
 
 /** A body's colours by height: the colour at its bottom, if a change below it set one, and the changes inside it upwards. */
@@ -1557,9 +1624,21 @@ function withSlicerPaint(shape: WorkplaneShape, paints: readonly string[] | null
  */
 export function importedShapesFrom3mf(fileName: string, buffer: ArrayBuffer, placement: MeshPlacement = {}): ThreeMfImportResult {
   const triangles = readPackage(buffer, { paint: true });
+  if (triangles.cutKeys.size) {
+    const ofItem = new Map<number, number[]>();
+    triangles.items.forEach((item, index) => {
+      const list = ofItem.get(item);
+      if (list) list.push(index); else ofItem.set(item, [index]);
+    });
+    triangles.cutKeys.forEach((cutKey, item) => recolourOpenscadCutFaces(triangles.positions, ofItem.get(item) ?? [], triangles.keys, cutKey));
+  }
+  return { ...shapesOfTriangles(fileName, triangles, placement), missingParts: triangles.missing.size };
+}
+
+function shapesOfTriangles(fileName: string, triangles: ReturnType<typeof readPackage>, placement: MeshPlacement): Omit<ThreeMfImportResult, "missingParts"> {
   // The paint of each triangle, when any triangle has some.
   const paints = triangles.paints?.some(Boolean) ? triangles.paints : null;
-  const oneBody = (rawPositions: number[], rawPaints: string[] | null, item: number, key: string, leftOut: boolean, droppedColors: boolean, alreadySealed = false): ThreeMfImportResult => {
+  const oneBody = (rawPositions: number[], rawPaints: string[] | null, item: number, key: string, leftOut: boolean, droppedColors: boolean, alreadySealed = false): Omit<ThreeMfImportResult, "missingParts"> => {
     // A mesh left out as no part would come back when a design reads the kept file again: the body carries its own mesh.
     const leftAlone = leftOut || triangles.leftOutCura;
     const { positions, paints: bodyPaints } = rawPaints && !alreadySealed

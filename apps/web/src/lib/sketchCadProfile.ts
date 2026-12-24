@@ -436,7 +436,49 @@ function walkSketchPaths(profile: SketchProfile, segments: readonly SketchSegmen
   return paths;
 }
 
-function sampledPath(path: OrderedCadSketchPath) {
+/** Whether the ring of `inner` lies inside that of `outer`, asked as cadSketchRegions asks it. */
+export function stepsInside(inner: readonly OrderedCadSketchStep[], outer: readonly OrderedCadSketchStep[]) {
+  return polygonInside(sampledPath({ steps: inner }), sampledPath({ steps: outer }));
+}
+
+/** A ring of a walk that passes corners twice, and how many of its other rings it lies in: 0 the outline, 1 a hole in it, 2 an island in that. */
+export type CornerRing = { steps: OrderedCadSketchStep[]; depth: number };
+
+/**
+ * A closed walk that passes corners twice, as the rings that meet in them: the largest one first, the outline, and every
+ * other one inside it. Null for a plain ring, and where a ring lies outside the largest (a figure eight).
+ */
+export function ringsInCorners(steps: readonly OrderedCadSketchStep[]): CornerRing[] | null {
+  const rings: OrderedCadSketchStep[][] = [];
+  const open: OrderedCadSketchStep[] = [];
+  const at = new Map<string, number>();
+  for (const step of steps) {
+    at.set(step.from.id, open.length);
+    open.push(step);
+    const from = at.get(step.to.id);
+    if (from === undefined) continue;
+    const ring = open.splice(from);
+    ring.forEach((own) => at.delete(own.from.id));
+    rings.push(ring);
+  }
+  if (open.length > 0 || rings.length < 2) return null;
+  const areas = new Map(rings.map((ring) => [ring, Math.abs(signedArea(sampledPath({ steps: ring })))]));
+  rings.sort((a, b) => areas.get(b)! - areas.get(a)!);
+  if (!rings.slice(1).every((ring) => stepsInside(ring, rings[0]))) return null;
+  return rings.map((ring, index) => ({ steps: ring, depth: index === 0 ? 0 : 1 + rings.slice(1, index).filter((larger) => stepsInside(ring, larger)).length }));
+}
+
+/**
+ * The rings of an outline's walk that the kernel takes for the opposite of what they are: a hole that runs the same way
+ * round as the outline is added to the body instead of cut out of it, an island that runs the other way is left out.
+ */
+export function ringsTheWrongWay(region: CadSketchRegion): CornerRing[] {
+  const rings = ringsInCorners(region.outer.steps) ?? [];
+  const area = ({ steps }: CornerRing) => signedArea(sampledPath({ steps }));
+  return rings.filter((ring) => (area(ring) * area(rings[0]) > 0) !== (ring.depth % 2 === 0));
+}
+
+export function sampledPath(path: { steps: readonly OrderedCadSketchStep[] }) {
   const samples: Array<{ x: number; z: number }> = [];
   path.steps.forEach(({ segment, from, to }, stepIndex) => {
     if (stepIndex === 0) samples.push({ x: from.x, z: from.z });
@@ -507,6 +549,8 @@ export function silhouetteSketchProfile(profile: SketchProfile): SketchProfile {
     const held = closed.some((other, otherIndex) => other !== record && other.area > record.area
       && boxWithin(box, boxes[otherIndex]) && polygonInside(record.polygon, other.polygon));
     if (held) record.path.steps.forEach((step) => dropped.add(step.segment.id));
+    // A hole that shares a corner with its outline is walked with it, by the order of the lines.
+    else ringsInCorners(record.path.steps)?.slice(1).forEach((ring) => ring.steps.forEach((step) => dropped.add(step.segment.id)));
   });
   if (!dropped.size) return profile;
   const segments = profile.segments.filter((segment) => !dropped.has(segment.id));

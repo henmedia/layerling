@@ -51,6 +51,14 @@ export function shapeCornerReliefDiameter(shape: WorkplaneShape) {
   return Math.min(diameter, Math.min(shapeWidth(shape), shapeDepth(shape)) * CORNER_RELIEF_SIDE_SHARE * 2);
 }
 
+/**
+ * A Box the corner dot and the edge dot are drawn on (viewportTransformOverlays.ts), and whose panel has their two
+ * radii: the first one set turns it into a Rounded box. A hole with corner relief keeps its corners as they are.
+ */
+export function boxTakesFirstRounding(shape: WorkplaneShape) {
+  return shape.kind === "box" && !shape.imagePlate && !((shape.radius ?? 0) > 0) && shapeCornerReliefDiameter(shape) === 0;
+}
+
 export type CornerReliefArc = { cx: number; cz: number; r: number; start: number; end: number };
 
 /**

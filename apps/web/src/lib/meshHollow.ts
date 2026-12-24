@@ -1,0 +1,347 @@
+import type { Manifold, ManifoldToplevel } from "manifold-3d";
+import * as THREE from "three";
+import { MeshBVH } from "three-mesh-bvh";
+import { CAD_MODIFIER_PREPARE_TRIANGLE_LIMIT } from "@/lib/cadModifierRuntime";
+import { cadModifierProfileForShape } from "@/lib/cadProfileExtrusion";
+import { disposeManifold, manifoldFromMeshData, manifoldMeshToPositions } from "@/lib/editorBooleans";
+import { getManifoldRuntime, meshForShape, type MeshData, type Vec3 } from "@/lib/editorMeshCore";
+import { unionSplitManifoldComponents } from "@/lib/manifoldSplit";
+import { sectionShellPositions } from "@/lib/sectionShell";
+import { shapeDepth, shapeHasExtrudeDeform, shapeHasShapeDeform, shapeTaperDimensions, shapeWidth } from "@/lib/workplaneShapes";
+import type { ShellEdges, ShellSide, WorkplaneShape } from "@/types/layerling";
+
+/**
+ * Hollow on the mesh, for a body the CAD kernel finds no walls for: the counterpart of the mesh offset (Issue #1562). The
+ * cavity is every point of the body further than the wall from each side that stays closed. The distances are sampled on
+ * a grid, `Manifold.levelSet` makes a body of them, each of its points is moved onto the wall thickness, and that body is
+ * cut out. The outside stays as it was. A Minkowski difference, as Offset takes it, stops at 3,000 triangles; this takes
+ * about 3 s for 60,000.
+ */
+
+/** Above this many triangles the search tree alone takes too much memory for a tool you click. */
+export const MESH_HOLLOW_MAX_TRIANGLES = 500_000;
+/** Grid cells along the longest side. The points go onto the wall thickness afterwards, so finer mostly means more triangles. */
+const CELLS = 90;
+const MAX_GRID_POINTS = 3_000_000;
+/** A sloped face counts as an open side up to 60 degrees, as with the kernel (SLANTED_OPENING_MIN_COSINE in cadShell.ts). */
+const SLANTED_MIN_COSINE = 0.5;
+/** The kernel hollows no body rebuilt from a mesh with more faces than this (MESH_SHELL_MAX_FACES in cadShell.ts). */
+const KERNEL_MESH_FACES = 48;
+
+const SIDES: Record<ShellSide, readonly [0 | 1 | 2, 1 | -1]> = { top: [1, 1], bottom: [1, -1], front: [2, 1], back: [2, -1], right: [0, 1], left: [0, -1] };
+
+export type MeshHollowResult =
+  /** `onGrid`: with plain walls and rounded inner edges, whatever else was asked for (see notOnGrid). */
+  | { positions: number[]; onGrid: boolean }
+  | { noFlatSide: ShellSide }
+  | { tooThick: true }
+  | { failed: true };
+
+export type MeshHollowHow = {
+  /** Level by level first (lib/sectionShell.ts); that way takes `edges` and `floor` too. */
+  levels?: boolean;
+  edges?: ShellEdges;
+  floor?: number | null;
+};
+
+type OpenFace = { normal: THREE.Vector3; offset: number; triangles: Set<number>; area: number };
+
+/** The triangles of every flat face of the mesh: touching each other and in one plane. */
+export function flatFaces({ vertices, faces }: MeshData): OpenFace[] {
+  const box = new THREE.Box3().setFromPoints(vertices.map((v) => new THREE.Vector3(...v)));
+  const tolerance = Math.max(1e-4, box.getSize(new THREE.Vector3()).length() * 1e-5);
+  const key = (i: number) => vertices[i].map((c) => Math.round(c * 1e4)).join("|");
+  const normals: (THREE.Vector3 | null)[] = [];
+  const areas: number[] = [];
+  const byEdge = new Map<string, number[]>();
+  const names = vertices.map((_, i) => key(i));
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+  faces.forEach((face, t) => {
+    a.set(...vertices[face[0]]); b.set(...vertices[face[1]]); c.set(...vertices[face[2]]);
+    const n = b.clone().sub(a).cross(c.clone().sub(a));
+    const double = n.length();
+    areas.push(double / 2);
+    normals.push(double > 1e-10 ? n.divideScalar(double) : null);
+    for (let k = 0; k < 3; k++) {
+      const p = names[face[k]], q = names[face[(k + 1) % 3]];
+      const edge = p < q ? `${p}>${q}` : `${q}>${p}`;
+      const list = byEdge.get(edge);
+      if (list) list.push(t); else byEdge.set(edge, [t]);
+    }
+  });
+  const done = new Uint8Array(faces.length);
+  const found: OpenFace[] = [];
+  // The largest triangle first: its normal is the most accurate one for the whole face.
+  for (const seed of [...faces.keys()].sort((x, y) => areas[y] - areas[x])) {
+    const normal = normals[seed];
+    if (done[seed] || !normal) continue;
+    const offset = normal.dot(a.set(...vertices[faces[seed][0]]));
+    const triangles = new Set([seed]);
+    done[seed] = 1;
+    let area = 0;
+    const stack = [seed];
+    while (stack.length) {
+      const t = stack.pop()!;
+      area += areas[t];
+      for (let k = 0; k < 3; k++) {
+        const p = names[faces[t][k]], q = names[faces[t][(k + 1) % 3]];
+        for (const next of byEdge.get(p < q ? `${p}>${q}` : `${q}>${p}`) ?? []) {
+          if (done[next] || (normals[next] && normals[next]!.dot(normal) < 0.999)) continue;
+          if (faces[next].some((v) => Math.abs(normal.dot(a.set(...vertices[v])) - offset) > tolerance)) continue;
+          done[next] = 1;
+          triangles.add(next);
+          stack.push(next);
+        }
+      }
+    }
+    found.push({ normal, offset, triangles, area });
+  }
+  return found;
+}
+
+/** The flat faces that open a side: every face square to it at the edge of the body, or else the largest sloped one. */
+function openFacesOf(mesh: MeshData, flats: OpenFace[], side: ShellSide, box: THREE.Box3): OpenFace[] {
+  const [axis, sign] = SIDES[side];
+  const size = box.getSize(new THREE.Vector3());
+  const extreme = sign > 0 ? box.max.getComponent(axis) : -box.min.getComponent(axis);
+  const tolerance = Math.max(1e-3, size.getComponent(axis) * 1e-3);
+  // A facet of a ball or a free form is no face to leave open.
+  const least = (size.x * size.y * size.z / size.getComponent(axis)) * 0.02;
+  const facing = flats.filter(({ normal, triangles, area }) => area >= least
+    && normal.getComponent(axis) * sign >= SLANTED_MIN_COSINE
+    && [...triangles].some((t) => mesh.faces[t].some((v) => mesh.vertices[v][axis] * sign >= extreme - tolerance)));
+  const straight = facing.filter(({ normal }) => normal.getComponent(axis) * sign >= 0.999);
+  if (straight.length) return straight;
+  return facing.sort((x, y) => y.area - x.area).slice(0, 1);
+}
+
+function bvhOf(mesh: MeshData, skip?: Set<number>) {
+  const kept = skip?.size ? mesh.faces.filter((_, t) => !skip.has(t)) : mesh.faces;
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.BufferAttribute(Float32Array.from(mesh.vertices.flat()), 3));
+  geometry.setIndex(kept.flat());
+  return new MeshBVH(geometry);
+}
+
+/** The mesh of a body as `meshForShape` gives it. */
+function meshDataOf(solid: Manifold): MeshData {
+  const { vertProperties, triVerts, numProp } = solid.getMesh();
+  const vertices: Vec3[] = [];
+  for (let i = 0; i < vertProperties.length; i += numProp) vertices.push([vertProperties[i], vertProperties[i + 1], vertProperties[i + 2]]);
+  const faces: Vec3[] = [];
+  for (let i = 0; i < triVerts.length; i += 3) faces.push([triVerts[i], triVerts[i + 1], triVerts[i + 2]]);
+  return { name: "", vertices, faces };
+}
+
+/** Whether every side stands straight along one axis: the kernel draws such an outline in exactly, however many sides it has. */
+function isPrism(flats: OpenFace[]) {
+  return ([0, 1, 2] as const).some((axis) => flats.every(({ normal }) => {
+    const lean = Math.abs(normal.getComponent(axis));
+    return lean < 1e-3 || lean > 0.999;
+  }));
+}
+
+/** Whether a body may be hollowed as its mesh: not a bundle, nor a group drawn from its parts, whose meshes are no one body. */
+export function offersMeshHollow(shape: WorkplaneShape) {
+  return shape.groupOperation !== "bundle" && (Boolean(shape.importedMesh) || !shape.groupedShapes?.length);
+}
+
+/** Whether a body's last step was a hollowing on its mesh: the kernel's own result always brings an exact body along. */
+export function hollowedAsMesh(shape: WorkplaneShape) {
+  return Boolean(shape.importedMesh) && !shape.cadBrep && !shape.groupedShapes?.length && shape.edgeTreatments?.at(-1)?.kind === "shell";
+}
+
+/**
+ * Who hollows a body first: "kernel" for all it may be able to do; the mesh takes over when it gives up. "mesh" only where
+ * the kernel is sure to refuse, after up to 16 seconds: a surface texture, and a body with no exact profile.
+ */
+export function meshHollowRoute(shape: WorkplaneShape): "kernel" | "mesh" {
+  if (!offersMeshHollow(shape) || shape.cadBrep || shape.groupedShapes?.length) return "kernel";
+  if (shape.importedMesh) {
+    const mesh = meshForShape(shape);
+    if (mesh.faces.length > CAD_MODIFIER_PREPARE_TRIANGLE_LIMIT) return "mesh";
+    if (!shape.surfaceTexture) return "kernel";
+    const flats = flatFaces(mesh);
+    return flats.length <= KERNEL_MESH_FACES || isPrism(flats) ? "kernel" : "mesh";
+  }
+  // Tapered and sloped at once has no exact profile and goes to the kernel as its mesh. In a round body that narrows
+  // evenly the kernel finds the cone; narrowed unevenly it gives up after 15 s.
+  if (shape.kind === "text" || !shapeHasShapeDeform(shape) || cadModifierProfileForShape(shape)) return "kernel";
+  if (flatFaces(meshForShape(shape)).length <= KERNEL_MESH_FACES) return "kernel";
+  const top = shapeTaperDimensions(shape);
+  const same = (a: number, b: number) => Math.abs(a - b) < 1e-3;
+  return shapeHasExtrudeDeform(shape) || !same(shapeWidth(shape), shapeDepth(shape)) || !same(top.topWidth, top.topDepth) ? "mesh" : "kernel";
+}
+
+/** The kernel's refusals after which the mesh can take over. A wall too thick or a missing flat side is a real answer. */
+const KERNEL_GAVE_UP = [
+  "This body cannot be hollowed with any wall thickness",
+  "memory fault",
+  "Timed out waiting for the CAD worker",
+  "interactive edge treatment stops at",
+  "open or non-manifold",
+  "did not return a hollowed body",
+  "returned an empty body",
+];
+/** With `mesh` "too thick" counts too: on a mesh the kernel often manages a hair-thin wall and nothing more. The grid tells whether it is. */
+export function kernelGaveUpHollowing(error: unknown, mesh = false) {
+  return error instanceof Error && [...KERNEL_GAVE_UP, ...(mesh ? ["The walls cannot be this thick for this body"] : [])].some((text) => error.message.includes(text));
+}
+
+/** The triangles of the body with walls `wall` thick, grown inward, and the sides asked for open, in world coordinates. */
+export async function meshHollowPositions(shape: WorkplaneShape, wall: number, openSides: readonly ShellSide[], { levels, edges, floor }: MeshHollowHow = {}, runtime?: ManifoldToplevel): Promise<MeshHollowResult> {
+  const mesh = meshForShape(shape);
+  if (levels) {
+    const made = await sectionShellPositions(shape, wall, openSides, edges, floor, runtime);
+    if ("positions" in made) return { positions: made.positions, onGrid: false };
+  }
+  return hollowedMesh(runtime ?? await getManifoldRuntime(), mesh, wall, openSides);
+}
+
+function hollowedMesh(runtime: ManifoldToplevel, asked: MeshData, wall: number, openSides: readonly ShellSide[]): MeshHollowResult {
+  if (!Number.isFinite(wall) || wall <= 0 || asked.faces.length < 4 || asked.faces.length > MESH_HOLLOW_MAX_TRIANGLES) return { failed: true };
+  const made: Manifold[] = [];
+  const keep = (solid: Manifold) => {
+    made.push(solid);
+    return solid;
+  };
+  try {
+    const read = keep(manifoldFromMeshData(runtime, asked) as Manifold);
+    if (read.status() !== "NoError" || read.isEmpty()) return { failed: true };
+    // Bodies that lie in each other, as in many an STL, count as one: the faces inside would be walls of their own, and
+    // what two bodies share would stay solid.
+    const united = unionSplitManifoldComponents(runtime, read);
+    united.created.forEach((solid) => made.push(solid as Manifold));
+    const body = (united.solid ?? read) as Manifold;
+    const mesh = body === read ? asked : meshDataOf(body);
+    const box = new THREE.Box3().setFromPoints(mesh.vertices.map((v) => new THREE.Vector3(...v)));
+    const flats = openSides.length ? flatFaces(mesh) : [];
+    const open: OpenFace[] = [];
+    for (const side of openSides) {
+      const faces = openFacesOf(mesh, flats, side, box);
+      if (!faces.length) return { noFlatSide: side };
+      open.push(...faces);
+    }
+    const whole = bvhOf(mesh);
+    const openTriangles = new Set(open.flatMap((face) => [...face.triangles]));
+    if (openTriangles.size === mesh.faces.length) return { failed: true };
+    const walls = openTriangles.size ? bvhOf(mesh, openTriangles) : whole;
+
+    const size = box.getSize(new THREE.Vector3());
+    let cell = Math.max(size.x, size.y, size.z) / CELLS;
+    // A cell should not be larger than the wall; with a large, thin-walled body the memory decides.
+    cell = Math.min(cell, wall);
+    const count = () => size.toArray().map((s) => Math.ceil(s / cell) + 5);
+    while (count().reduce((x, y) => x * y, 1) > MAX_GRID_POINTS) cell *= 1.05;
+    const [nx, ny, nz] = count();
+    const min = box.min.clone().subScalar(2 * cell);
+    // Further in than this the distance need not be right: no surface lies there.
+    const reach = wall + 2 * cell;
+    const hit = { point: new THREE.Vector3(), distance: 0, faceIndex: 0 };
+    const point = new THREE.Vector3();
+    const ray = new THREE.Ray();
+    const crossings = (bvh: MeshBVH, x: number, z: number) => {
+      // A little off the grid, so the ray hits no edge or corner exactly.
+      ray.origin.set(x + cell * 1.37e-4, box.min.y - 1, z + cell * 2.71e-4);
+      ray.direction.set(0, 1, 0);
+      const at = bvh.raycast(ray, THREE.DoubleSide).map((h) => h.point.y).sort((p, q) => p - q);
+      return at.filter((y, n) => n === 0 || y - at[n - 1] > cell * 1e-6);
+    };
+    const insideAt = (p: THREE.Vector3) => crossings(whole, p.x, p.z).filter((y) => y < p.y).length % 2 === 1;
+    const depth = (p: THREE.Vector3) => walls.closestPointToPoint(p, hit, 0, reach)?.distance ?? reach;
+
+    const field = new Float32Array(nx * ny * nz);
+    let deepest = -Infinity;
+    for (let k = 0; k < nz; k++) {
+      for (let i = 0; i < nx; i++) {
+        const x = min.x + i * cell, z = min.z + k * cell;
+        const column = crossings(whole, x, z);
+        let c = 0;
+        for (let j = 0; j < ny; j++) {
+          const y = min.y + j * cell;
+          while (c < column.length && column[c] < y) c++;
+          point.set(x, y, z);
+          let inside = c % 2 === 1;
+          // Just outside an open face the cavity goes on, straight away from the face: a skin would stay otherwise.
+          if (!inside) {
+            for (const { normal, offset } of open) {
+              const above = normal.dot(point) - offset;
+              if (above < -1e-6 || above > 2.5 * cell) continue;
+              point.addScaledVector(normal, -above - cell * 1e-3);
+              inside = insideAt(point);
+              if (inside) break;
+              point.set(x, y, z);
+            }
+          }
+          const value = (inside ? depth(point) : -(walls.closestPointToPoint(point, hit, 0, 2 * cell)?.distance ?? 2 * cell)) - wall;
+          if (inside) deepest = Math.max(deepest, value);
+          field[i + nx * (j + ny * k)] = value;
+        }
+      }
+    }
+    if (!(deepest > 0)) return { tooThick: true };
+
+    const sample = (px: number, py: number, pz: number) => {
+      const fx = (px - min.x) / cell, fy = (py - min.y) / cell, fz = (pz - min.z) / cell;
+      if (!(fx >= 0 && fy >= 0 && fz >= 0 && fx <= nx - 1 && fy <= ny - 1 && fz <= nz - 1)) return -wall;
+      const i = Math.min(Math.floor(fx), nx - 2), j = Math.min(Math.floor(fy), ny - 2), k = Math.min(Math.floor(fz), nz - 2);
+      const u = fx - i, v = fy - j, w = fz - k;
+      const row = (dj: number, dk: number) => {
+        const at = i + nx * (j + dj + ny * (k + dk));
+        return field[at] + (field[at + 1] - field[at]) * u;
+      };
+      const near = row(0, 0) + (row(1, 0) - row(0, 0)) * v;
+      return near + (row(0, 1) + (row(1, 1) - row(0, 1)) * v - near) * w;
+    };
+    const raw = keep(runtime.Manifold.levelSet(([px, py, pz]) => sample(px, py, pz), {
+      min: [min.x, min.y, min.z],
+      max: [min.x + (nx - 1) * cell, min.y + (ny - 1) * cell, min.z + (nz - 1) * cell],
+    }, cell));
+    if (raw.isEmpty()) return { tooThick: true };
+    // Every point of the cavity onto the wall thickness; the grid laid it a fraction of a cell beside it. One percent more
+    // makes up for what simplifying and the flat triangles take off: 0.79 mm where 0.8 was asked for is a warning in the
+    // print check.
+    const aimed = wall * 1.01;
+    const onWall = (solid: Manifold) => keep(solid.warp((vertex) => {
+      point.set(vertex[0], vertex[1], vertex[2]);
+      // Outside the open face there is nothing to measure from.
+      if (open.some(({ normal, offset }) => normal.dot(point) > offset - cell * 1e-3)) return;
+      const near = walls.closestPointToPoint(point, hit, 0, reach);
+      if (!near || near.distance < 1e-6) return;
+      const move = THREE.MathUtils.clamp(aimed - near.distance, -cell / 2, cell / 2);
+      point.sub(near.point).setLength(near.distance + move).add(near.point);
+      vertex[0] = point.x; vertex[1] = point.y; vertex[2] = point.z;
+    }));
+    // Round an inward edge (a groove) the cavity bends with the wall as its radius. A flat triangle cuts that bend short and
+    // leaves the wall thinner: 0.76 mm where 0.8 was asked for. So the triangles are made small enough first; the last
+    // simplifying takes them away again where it is flat.
+    const coarse = onWall(keep(raw.simplify(Math.min(cell, wall) * 0.02)));
+    const finer = THREE.MathUtils.clamp(Math.ceil(cell / (wall * 0.2)), 1, 4);
+    const exact = keep((finer > 1 ? onWall(keep(coarse.refine(finer))) : coarse).simplify(wall * 0.005));
+    // Bubbles smaller than a wall are noise of the grid, no cavity.
+    const crumb = Math.min(wall, cell * 2) ** 3;
+    const found = exact.decompose().map(keep);
+    const rooms = found.filter((room) => room.volume() > crumb);
+    if (!rooms.length) return { tooThick: true };
+    // A side asked for open that no room reaches (a solid neck, thinner than two walls) would stay shut without a word.
+    const reached = rooms.map((room) => room.getMesh()).map(({ vertProperties, numProp }) => ({ vertProperties, numProp }));
+    const opens = ({ normal, offset }: OpenFace) => reached.some(({ vertProperties: v, numProp }) => {
+      for (let i = 0; i < v.length; i += numProp) if (normal.x * v[i] + normal.y * v[i + 1] + normal.z * v[i + 2] > offset + cell * 1e-3) return true;
+      return false;
+    });
+    if (openSides.some((side) => !openFacesOf(mesh, flats, side, box).some(opens))) return { tooThick: true };
+    // A room that goes round a cavity the body had already is empty in its middle: that is a piece of its own, with a
+    // negative volume. Without it the walls of that cavity would go, and whatever stands in it.
+    const kept = found.filter((room) => Math.abs(room.volume()) > crumb);
+    let result = keep(body.subtract(kept.length === found.length ? exact : keep(runtime.Manifold.compose(kept))));
+    // A splinter come loose at the open face. A closed cavity is a piece of its own too, with a negative volume; it stays.
+    const pieces = result.decompose().map(keep);
+    const real = pieces.filter((piece) => piece.volume() < 0 || piece.volume() > crumb);
+    if (real.length < pieces.length && real.length > 0) result = keep(runtime.Manifold.compose(real));
+    const volume = result.volume();
+    if (result.status() !== "NoError" || result.isEmpty() || !(volume > 0 && volume < body.volume())) return { failed: true };
+    return { positions: manifoldMeshToPositions(result.getMesh()), onGrid: true };
+  } finally {
+    new Set(made).forEach(disposeManifold);
+  }
+}

@@ -1199,7 +1199,20 @@ function orientation(a: THREE.Vector2, b: THREE.Vector2, c: THREE.Vector2) {
   return (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
 }
 
-function ringsIntersect(a: THREE.Vector2[], b: THREE.Vector2[], boxA: RingBox, boxB: RingBox) {
+/** The one corner two rings share, or null when they share none or several. */
+function sharedCorner(a: THREE.Vector2[], b: THREE.Vector2[], tolerance: number) {
+  const near = (one: THREE.Vector2, other: THREE.Vector2) => Math.abs(one.x - other.x) <= tolerance && Math.abs(one.y - other.y) <= tolerance;
+  let found: THREE.Vector2 | null = null;
+  for (const point of a) {
+    if (!b.some((other) => near(point, other)) || (found && near(found, point))) continue;
+    if (found) return null;
+    found = point;
+  }
+  return found;
+}
+
+/** Whether two rings cross or touch; what they do in the point `except` alone does not count as touching. */
+function ringsIntersect(a: THREE.Vector2[], b: THREE.Vector2[], boxA: RingBox, boxB: RingBox, except: THREE.Vector2 | null = null) {
   const scale = Math.max(boxA.extent, boxB.extent);
   const tolerance = scale * 1e-9;
   // Two edges can only cross or touch where their boxes, widened by the reach, meet; the other pairs need no test. That
@@ -1221,6 +1234,7 @@ function ringsIntersect(a: THREE.Vector2[], b: THREE.Vector2[], boxA: RingBox, b
     nearB.push(bi);
   }
   if (!nearB.length) return false;
+  const excepted = (point: THREE.Vector2) => except !== null && Math.abs(point.x - except.x) <= tolerance && Math.abs(point.y - except.y) <= tolerance;
   for (let ai = 0; ai < a.length; ai += 1) {
     const a0 = a[ai];
     const a1 = a[(ai + 1) % a.length];
@@ -1240,10 +1254,10 @@ function ringsIntersect(a: THREE.Vector2[], b: THREE.Vector2[], boxA: RingBox, b
       const o4 = orientation(b0, b1, a1);
       if (((o1 > tolerance && o2 < -tolerance) || (o1 < -tolerance && o2 > tolerance)) &&
           ((o3 > tolerance && o4 < -tolerance) || (o3 < -tolerance && o4 > tolerance))) return true;
-      if (Math.abs(o1) <= tolerance && pointOnSegment(b0, a0, a1, tolerance)) return true;
-      if (Math.abs(o2) <= tolerance && pointOnSegment(b1, a0, a1, tolerance)) return true;
-      if (Math.abs(o3) <= tolerance && pointOnSegment(a0, b0, b1, tolerance)) return true;
-      if (Math.abs(o4) <= tolerance && pointOnSegment(a1, b0, b1, tolerance)) return true;
+      if (Math.abs(o1) <= tolerance && pointOnSegment(b0, a0, a1, tolerance) && !excepted(b0)) return true;
+      if (Math.abs(o2) <= tolerance && pointOnSegment(b1, a0, a1, tolerance) && !excepted(b1)) return true;
+      if (Math.abs(o3) <= tolerance && pointOnSegment(a0, b0, b1, tolerance) && !excepted(a0)) return true;
+      if (Math.abs(o4) <= tolerance && pointOnSegment(a1, b0, b1, tolerance) && !excepted(a1)) return true;
     }
   }
   return false;
@@ -1322,9 +1336,10 @@ export type CrossingOutlines = { count: number; area: number };
 
 /**
  * The outlines as shapes with their holes; none when no outline encloses anything. `crossing`: also those whose halves
- * cancel out; without it they are counted in `leftOut`.
+ * cancel out; without it they are counted in `leftOut`. `corners`: a ring that shares one corner with the ring round it is
+ * a hole of it too, and counted there. Without it such a ring is a solid of its own, as saved designs read their files.
  */
-function composeNestedRings(shapes: THREE.Shape[], crossing = false, leftOut: CrossingOutlines = { count: 0, area: 0 }) {
+function composeNestedRings(shapes: THREE.Shape[], crossing = false, leftOut: CrossingOutlines = { count: 0, area: 0 }, corners: { count: number } | null = null) {
   const rings: SvgRing[] = [];
   // The size of the drawing, from a rough reading of its outlines.
   let extentOfDrawing = 0;
@@ -1368,7 +1383,11 @@ function composeNestedRings(shapes: THREE.Shape[], crossing = false, leftOut: Cr
     for (let candidate = index - 1; candidate >= 0; candidate -= 1) {
       const possibleParent = rings[candidate];
       if (possibleParent.area <= ring.area || !pointInRing(sample, possibleParent.points, boxes[candidate])) continue;
-      if (ringsIntersect(ring.points, possibleParent.points, box, boxes[candidate])) continue;
+      if (ringsIntersect(ring.points, possibleParent.points, box, boxes[candidate])) {
+        const corner = corners && sharedCorner(ring.points, possibleParent.points, Math.max(box.extent, boxes[candidate].extent) * 1e-9);
+        if (!corner || ringsIntersect(ring.points, possibleParent.points, box, boxes[candidate], corner)) continue;
+        corners.count += 1;
+      }
       ring.parent = candidate;
       break;
     }
@@ -1568,19 +1587,21 @@ export function svgProfilePaths(paths: readonly THREE.ShapePath[]) {
 }
 
 export type SvgSketchSubPath = { subPath: THREE.Path; closed: boolean };
+/** A chain of open strokes joined where their ends meet, with the strokes it is made of. */
+type JoinedStrokes = SvgSketchSubPath & { strokes: readonly THREE.Path[] };
 
 /**
  * Joins open strokes whose ends meet uniquely within tolerance into connected chains (open or closed).
  * Used by sketch SVG import so a path split into several open pieces (e.g. from Affinity or multiple
  * touching `<line>`/`<path>` elements) comes in as one connected chain.
  */
-function joinedOpenSubPaths(open: readonly THREE.Path[]): SvgSketchSubPath[] {
+function joinedOpenSubPaths(open: readonly THREE.Path[]): JoinedStrokes[] {
   const strokes = open.filter((path) => path.curves.length > 0).map((path) => ({
     path,
     ends: [path.curves[0].getPoint(0), path.curves[path.curves.length - 1].getPoint(1)] as const,
   }));
   if (strokes.length === 0) return [];
-  if (strokes.length === 1) return [{ subPath: strokes[0].path, closed: false }];
+  if (strokes.length === 1) return [{ subPath: strokes[0].path, closed: false, strokes: [strokes[0].path] }];
 
   let extent = 1;
   strokes.forEach(({ ends }) => ends.forEach((end) => { extent = Math.max(extent, Math.abs(end.x), Math.abs(end.y)); }));
@@ -1625,19 +1646,19 @@ function joinedOpenSubPaths(open: readonly THREE.Path[]): SvgSketchSubPath[] {
   };
 
   const used = new Set<number>();
-  const result: SvgSketchSubPath[] = [];
-  const buildChain = (run: Array<{ stroke: number; reversed: boolean }>, closed: boolean): SvgSketchSubPath[] => {
+  const result: JoinedStrokes[] = [];
+  const buildChain = (run: Array<{ stroke: number; reversed: boolean }>, closed: boolean): JoinedStrokes[] => {
     const curves = run.flatMap(({ stroke, reversed }) => {
       const own = strokes[stroke].path.curves as THREE.Curve<THREE.Vector2>[];
       return reversed ? [...own].reverse().map(reversedCurve) : own;
     });
     if (curves.some((curve) => !curve)) {
-      return run.map(({ stroke }) => ({ subPath: strokes[stroke].path, closed: false }));
+      return run.map(({ stroke }) => ({ subPath: strokes[stroke].path, closed: false, strokes: [strokes[stroke].path] }));
     }
     const joined = new THREE.Path();
     joined.curves.push(...(curves as THREE.Curve<THREE.Vector2>[]));
     joined.autoClose = closed;
-    return [{ subPath: joined, closed }];
+    return [{ subPath: joined, closed, strokes: run.map(({ stroke }) => strokes[stroke].path) }];
   };
 
   // First follow open chains starting from any free end (no unique partner on that end).
@@ -1680,23 +1701,55 @@ function joinedOpenSubPaths(open: readonly THREE.Path[]): SvgSketchSubPath[] {
   return result;
 }
 
+/** Whether a sub-path left open has an area to fill: a straight line has none, although it inherits the black fill too. */
+function openSubPathHasArea(path: THREE.Path) {
+  const points = path.getPoints(SVG_CURVE_SEGMENTS);
+  const [start] = points;
+  let far = start;
+  for (const point of points) if (point.distanceToSquared(start) > far.distanceToSquared(start)) far = point;
+  const length = far.distanceTo(start);
+  if (!(length > 0)) return false;
+  const across = (far.x - start.x) / length;
+  const down = (far.y - start.y) / length;
+  // A hundredth of a millimetre to the side of the line, the least the sketch import keeps at all.
+  return points.some((point) => Math.abs((point.x - start.x) * down - (point.y - start.y) * across) > 0.01);
+}
+
 /**
- * The visible sub-paths of a drawing for importing into the sketch editor (Discussion #2650):
- * includes both closed outlines and open strokes (with or without fill), unlike {@link svgProfilePaths}
- * which keeps only closed profiles for 3D extrusion.
+ * The visible sub-paths of a drawing for importing into the sketch editor (Discussion #2650): closed outlines and open
+ * strokes, unlike {@link svgProfilePaths} which keeps only closed profiles for 3D extrusion.
+ *
+ * With `closeFilled`, a sub-path without a closing command whose path is filled is closed from its end to its start, as
+ * every browser fills it; a path that says nothing of a fill is filled black. Open pieces that make one closed outline
+ * together stay that outline: each closed on its own would leave the middle out. Strokes without a fill stay open.
  */
-export function svgSketchPaths(paths: readonly THREE.ShapePath[]): SvgSketchSubPath[] {
+export function svgSketchPaths(paths: readonly THREE.ShapePath[], options: { closeFilled?: boolean } = {}): SvgSketchSubPath[] {
   const closed: SvgSketchSubPath[] = [];
   const open: THREE.Path[] = [];
+  const filled = new Set<THREE.Path>();
   for (const path of paths) {
-    if (!pathHasVisibleFill(path) && !pathHasVisibleStroke(path)) continue;
+    const hasFill = pathHasVisibleFill(path);
+    if (!hasFill && !pathHasVisibleStroke(path)) continue;
     for (const subPath of path.subPaths) {
       if (!subPath.curves.length) continue;
       if (subPathIsClosed(subPath)) closed.push({ subPath, closed: true });
-      else open.push(subPath);
+      else {
+        open.push(subPath);
+        if (options.closeFilled && hasFill && openSubPathHasArea(subPath)) filled.add(subPath);
+      }
     }
   }
-  return [...closed, ...joinedOpenSubPaths(open)];
+  const joined = joinedOpenSubPaths(open);
+  if (!filled.size) return [...closed, ...joined];
+  const strokes: THREE.Path[] = [];
+  for (const chain of joined) {
+    if (chain.closed) closed.push(chain);
+    else for (const stroke of chain.strokes) {
+      if (filled.has(stroke)) closed.push({ subPath: stroke, closed: true });
+      else strokes.push(stroke);
+    }
+  }
+  return [...closed, ...joinedOpenSubPaths(strokes)];
 }
 
 /** The checked and parsed drawing, as both the mesh and the sketch import read it. */
@@ -2023,7 +2076,23 @@ function shapeWithEvenOddHoles(shape: THREE.Shape): THREE.Shape | null {
   return resolved;
 }
 
-export function buildSvgExtrusionFromPaths(paths: readonly THREE.ShapePath[]) {
+/**
+ * `holesInCorners`: also cuts out a hole that shares a corner with its outline; a saved design reads its file without it,
+ * and keeps its body. Where no sound body comes of that (without the kernel, say), the drawing is built as before.
+ */
+export function buildSvgExtrusionFromPaths(paths: readonly THREE.ShapePath[], { holesInCorners = false }: { holesInCorners?: boolean } = {}) {
+  if (!holesInCorners) return extrudeSvgPaths(paths, null);
+  const corners = { count: 0 };
+  try {
+    const built = extrudeSvgPaths(paths, corners);
+    if (corners.count === 0 || built.skippedShapes === 0) return built;
+  } catch (error) {
+    if (corners.count === 0) throw error;
+  }
+  return extrudeSvgPaths(paths, null);
+}
+
+function extrudeSvgPaths(paths: readonly THREE.ShapePath[], corners: { count: number } | null) {
   const profilePaths = svgProfilePaths(paths);
   if (!profilePaths.length) {
     if (paths.some(pathHasVisibleStroke)) {
@@ -2047,7 +2116,7 @@ export function buildSvgExtrusionFromPaths(paths: readonly THREE.ShapePath[]) {
     }
   });
   let crossingOutlines: CrossingOutlines = { count: 0, area: 0 };
-  let shapes = composeNestedRings(sourceShapes, false, crossingOutlines);
+  let shapes = composeNestedRings(sourceShapes, false, crossingOutlines, corners);
   // Only a drawing that would be refused is read once more with the outlines whose halves cancel out (a bow tie). In
   // one that is taken they stay out as before: a saved design reads its SVG again when it opens, and must not change.
   // They are counted, so that the import can say so.
@@ -2063,7 +2132,7 @@ export function buildSvgExtrusionFromPaths(paths: readonly THREE.ShapePath[]) {
       crossingOutlines.area += area;
     }
   } else {
-    shapes = composeNestedRings([...sourceShapes, ...cancelled], true);
+    shapes = composeNestedRings([...sourceShapes, ...cancelled], true, undefined, corners);
     crossingOutlines = { count: 0, area: 0 };
   }
   if (!shapes.length) throw new Error("SVG has no readable filled paths");
@@ -2159,7 +2228,7 @@ export function buildSvgExtrusionFromPaths(paths: readonly THREE.ShapePath[]) {
   const rawNormals: number[] = [];
   for (let index = 0; index < normal.count; index += 1) rawNormals.push(normal.getX(index), normal.getY(index), normal.getZ(index));
   geometry.dispose();
-  return { rawPositions, rawNormals, analysis, skippedShapes: skippedShapes + unreadablePaths, crossingOutlines };
+  return { rawPositions, rawNormals, analysis, skippedShapes: skippedShapes + unreadablePaths, crossingOutlines, cornerHoles: corners?.count ?? 0 };
 }
 
 export function importedShapeFromSvg(fileName: string, source: string, options: SvgReadOptions = {}): WorkplaneShape {
@@ -2208,7 +2277,7 @@ export function importedShapeFromSvgWithReport(
   options: ({ keepPagePosition?: boolean } & SvgReadOptions) = {},
 ): { shape: WorkplaneShape; skippedShapes: number; crossingOutlines: CrossingOutlines; pageKept: boolean | null; middle: { x: number; y: number }; usedModernReading: boolean } {
   const { parsed, usedModernReading } = parseSvgForImportInternal(source, options);
-  const built = buildSvgExtrusionFromPaths(parsed.paths);
+  const built = buildSvgExtrusionFromPaths(parsed.paths, { holesInCorners: !options.legacyMarkup });
   const { shape, skippedShapes, middle } = svgMeshShape(fileName, built);
   let pageKept: boolean | null = null;
   if (options.keepPagePosition) {
@@ -2231,7 +2300,7 @@ export function importedShapeFromSvgWithReport(
       pageKept = false;
     }
   }
-  return { shape, skippedShapes, crossingOutlines: built.crossingOutlines, pageKept, middle, usedModernReading };
+  return { shape, skippedShapes, crossingOutlines: built.crossingOutlines, pageKept, middle, usedModernReading: usedModernReading || built.cornerHoles > 0 };
 }
 
 /** More colours than this and a drawing is not split by colour (#818): a traced or shaded picture has a colour for every shade. */
@@ -2301,7 +2370,7 @@ export function importedColourShapesFromSvg(
   for (const group of groups) {
     let built: ReturnType<typeof buildSvgExtrusionFromPaths>;
     try {
-      built = buildSvgExtrusionFromPaths(group.paths);
+      built = buildSvgExtrusionFromPaths(group.paths, { holesInCorners: true });
     } catch {
       skippedShapes += group.paths.length;
       continue;

@@ -286,6 +286,7 @@ import { searchCustomShapes } from "@/lib/customShapeSearch";
 import { addLineIntersectionPoints, onlyMovesPoints, splitSketchSegment } from "@/lib/sketchPointRefinement";
 import { addedPrimitiveSelection } from "@/lib/sketchPrimitiveSelection";
 import { sketchFinishProblems } from "@/lib/sketchCadProfile";
+import { sketchEdgesRenumbered } from "@/lib/sketchHoleFilled";
 import { joinOpenEnds, openEndPoints } from "@/lib/sketchPointJoin";
 import { mirrorSketchSelection, SKETCH_MIRROR_HORIZONTAL, SKETCH_MIRROR_VERTICAL, sketchMirrorAxisThroughSegment } from "@/lib/sketchMirror";
 import { relateSketchLine, type SketchLineRelation } from "@/lib/sketchLineRelation";
@@ -382,7 +383,7 @@ import { tightBendShown } from "@/lib/cadTightBends";
 import { angleAtVertex, angleBetweenFaces, anglesAgainstAxes, formatAxisAngles, formatFaceAngles, formatProtractorAngle } from "@/lib/protractor";
 import { joinWrapBounds, meshWrapBounds, type CylinderWrapBounds, type CylinderWrapError } from "@/lib/cylinderWrap";
 import { wrapMeshWithKernel } from "@/lib/cylinderWrapSolid";
-import { canTakeAnyRotationAsZero, canTakeGroupRotationAsZero, frameAlignedToFace, groupAlignedToFrame, groupPartsForAlignedFrame, groupPartsForRotationAsZero, groupTakenAsZero, notesOnNewFrame, rotationTakenAsZero, shapeAlignedToFrame, type AlignedFrame } from "@/lib/rotationZero";
+import { canTakeAnyRotationAsZero, canTakeGroupRotationAsZero, frameAlignedToFace, groupAlignedToFrame, groupPartsForAlignedFrame, groupPartsForRotationAsZero, groupTakenAsZero, notesOnNewFrame, notesOnRebuiltBody, rotationTakenAsZero, shapeAlignedToFrame, type AlignedFrame } from "@/lib/rotationZero";
 import { normalizeSurfaceTexture, surfaceTextureAsMade, surfaceTextureToChange, SURFACE_TEXTURE_AXES, SURFACE_TEXTURE_CAP_EDGES, SURFACE_TEXTURE_CAP_STYLES, SURFACE_TEXTURE_CARBON_WEAVES, SURFACE_TEXTURE_BARK_TYPES, SURFACE_TEXTURE_BRICK_BONDS, SURFACE_TEXTURE_SIDING_BOARDS, SURFACE_TEXTURE_ROOF_TYPES, SURFACE_TEXTURE_TIMBER_BRACINGS, SURFACE_TEXTURE_BUMP_GRIDS, SURFACE_TEXTURE_TOPO_STYLES, SURFACE_TEXTURE_CRACK_STARTS, SURFACE_TEXTURE_CRACK_STYLES, SURFACE_TEXTURE_DETAILS, SURFACE_TEXTURE_DIRECTIONS, SURFACE_TEXTURE_IMAGES, SURFACE_TEXTURE_LIMITS, SURFACE_TEXTURE_PATTERNS, SURFACE_TEXTURE_PROFILES, SURFACE_TEXTURE_PROJECTIONS, SURFACE_TEXTURE_TILINGS, SURFACE_TEXTURE_FACE_NAMES, normalizeSurfaceTextureFaces, normalizeSurfaceTextureRegion, SURFACE_TEXTURE_MAX_REGION_POINTS, surfaceTextureFacePick, surfaceTexturePickedFaceIds, surfaceTextureRegionFromLasso, toggleSurfaceTexturePickedFace, type SurfaceTextureFace, type SurfaceTextureFacePick, type SurfaceTextureRegion, SURFACE_TEXTURE_WOOD_CUTS, SURFACE_TEXTURE_WOOD_TYPES, type SurfaceTextureMask, type SurfaceTextureSettings } from "@/lib/surfaceTexture";
 import { normalizeSurfaceTextureOwnImage, SURFACE_TEXTURE_OWN_IMAGE_SIZE } from "@/lib/surfaceTextureImages";
 import { SURFACE_TEXT_FONTS, surfaceTextOutline } from "@/lib/surfaceTextOutline";
@@ -433,10 +434,12 @@ import { meshComponentShape, SEPARATE_PARTS_VERTEX_TOLERANCE, separateMeshParts 
 import { meshFaceComponents as meshFaceComponentsOnGrid, meshPartCount, meshPartCountOfPositions, withCavitiesJoined } from "@/lib/meshPartCount";
 import { weldOnGrid } from "@/lib/gridWeld";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
-import { meshOffsetPositionsOffThread, sectionShellPositionsOffThread, openWallPositionsOffThread, overhangFiguresOffThread, releaseIdleGeometryWorker, splitBoltOffThread, splitShapesByColorsOffThread } from "@/lib/geometryWorker";
+import { meshHollowPositionsOffThread, meshOffsetPositionsOffThread, sectionShellPositionsOffThread, openWallPositionsOffThread, overhangFiguresOffThread, releaseIdleGeometryWorker, splitBoltOffThread, splitShapesByColorsOffThread } from "@/lib/geometryWorker";
 import { colorSplitRefusalText, colorSplitSource, fitColorPieces } from "@/lib/colorSplitShapes";
 import { COLOR_SPLIT_DEPTH_MAX } from "@/lib/colorSplit";
 import { DEFAULT_SHELL_OPEN_WALL, SHELL_OPEN_WALL_MAX_CELLS, normalizeShellOpenWall, type ShellOpenWall } from "@/lib/shellOpenWall";
+import { HOLLOW_GRID_PLAIN_ONLY, notOnGrid } from "@/lib/hollowGridLimits";
+import { hollowedAsMesh, kernelGaveUpHollowing, meshHollowRoute, offersMeshHollow, type MeshHollowHow } from "@/lib/meshHollow";
 import { MESH_OFFSET_MAX_TRIANGLES, offersMeshFallback, offersMeshOffset } from "@/lib/meshOffset";
 import { adapterForShapesOffThread, buildGroupedShapeOffThread, exportSolidVolumeOffThread, callOffFaceRead, faceReadInWorker, createFaceReadKeeper, faceReadPositionsOffThread, simplifyTrianglePositionsOffThread, splitShapesByPlaneOffThread, previewSplitConnectorsOffThread, previewStretchOffThread, articulateShapesOffThread, lidForShapesOffThread, lidPreviewOffThread, meshExportFileOffThread, lidTopOffThread, lidRoomsOffThread, checkClearanceOffThread, checkPrintOffThread, moldForShapesOffThread, analyseMoldOffThread, forgetMoldMasterOffThread, checkLayersOffThread, subscribeGeometryBusy, warmGeometryWorker } from "@/lib/geometryWorker";
 import { buildSketchLoftFromSelection, canSketchLoft } from "@/lib/sketchLoft";
@@ -1312,6 +1315,12 @@ function bakedEdgeTreatmentPreview(shape: WorkplaneShape, base: WorkplaneShape) 
     groupedBaseDepth: undefined,
     groupedBaseHeight: undefined,
   });
+}
+
+/** A hollowed mesh as the body it was made of: it keeps how that looks, its paint and the point it turns about, as the kernel's way does. */
+function hollowMeshLaidIn(shape: WorkplaneShape, meshed: WorkplaneShape) {
+  const plain = carryPreservedShapeMetadata(shape, canonicalizeShape(carryShapePivot(shape, meshed)));
+  return bakedEdgeTreatmentPreview(shape.paint?.length && canPaintShape(plain) ? { ...plain, paint: rebasePaintStrokes(shape.paint, shape, plain) } : plain, shape);
 }
 
 type ShapeTransformSnapshot = {
@@ -7410,6 +7419,8 @@ export function LayerlingEditor({
     const liveEdgeModifier = edgeModifierRef.current;
     const openTool = liveEdgeModifier ? { kind: liveEdgeModifier.kind, amount: liveEdgeModifier.amount, chamferAngle: liveEdgeModifier.chamferAngle, endAmount: liveEdgeModifier.endAmount ?? null, concave: liveEdgeModifier.concave === true, outward: liveEdgeModifier.outward === true } : null;
     invalidateCadModifierSession();
+    // The turn the treatment had baked in comes back: notes pinned to the body stay where they stood.
+    notesRef.current = notesOnRebuiltBody(notesRef.current, currentTarget, restored.shape);
     if (!commitShapes(
       shapesRef.current.map((shape) => shape.id === selectedShape.id ? restored.shape : shape),
       restored.shape.id,
@@ -7490,6 +7501,8 @@ export function LayerlingEditor({
       return;
     }
     invalidateCadModifierSession();
+    // The turn the treatment had baked in comes back: notes pinned to the body stay where they stood.
+    notesRef.current = notesOnRebuiltBody(notesRef.current, currentTarget, restored.shape);
     if (!commitShapes(
       shapesRef.current.map((shape) => shape.id === selectedShape.id ? restored.shape : shape),
       restored.shape.id,
@@ -9117,7 +9130,8 @@ export function LayerlingEditor({
             1,
           );
           // Moving the bottom of an upright revolve sketch up or down moves its elevation by the same amount (#2344),
-          // so what the edit left alone stays where it stood.
+          // so what the edit left alone stays where it stood. A tilted one keeps its foot on the wall it stands on instead
+          // (decided 24.12.2026): the body does not wander.
           let elevationShift = 0;
           if (revolveBodyStandsUpright(existing) && !existing.mirrorY) {
             const beforeBounds = sketchOutlineBounds(beforeBuilt);
@@ -9799,6 +9813,7 @@ export function LayerlingEditor({
             return;
           }
           const dropped = Boolean(sourceTarget && sketchRebuildDropsTreatments(sourceTarget) && !rebuilt.edgeTreatments?.length);
+          if (sourceTarget) notesRef.current = notesOnRebuiltBody(notesRef.current, sourceTarget, rebuilt);
           commitShapes(shapesRef.current.map((shape) => shape.id === id ? rebuilt : shape), selectedIdsRef.current, t(dropped ? "status.sketchUpdatedEdgesLost" : "status.sketchUpdated"));
           if (dropped) setNotice(t("status.sketchUpdatedEdgesLost"), true);
         })
@@ -9905,6 +9920,8 @@ export function LayerlingEditor({
           }
           if (sketchOf() !== sourceSketch || !rebuiltBodyMayLand(id, sourceProjectId)) return;
           const dropped = Boolean(sketchRebuildDropsTreatments(source) && !updated.edgeTreatments?.length);
+          const standing = shapesRef.current.find((shape) => shape.id === id);
+          if (standing) notesRef.current = notesOnRebuiltBody(notesRef.current, standing, updated);
           commitShapes(shapesRef.current.map((shape) => shape.id === id ? updated : shape), selectedIdsRef.current, t(dropped ? "status.sketchUpdatedEdgesLost" : "status.revolveUpdated"));
           if (dropped) setNotice(t("status.sketchUpdatedEdgesLost"), true);
         })
@@ -12305,7 +12322,8 @@ export function LayerlingEditor({
   // `sameEdges`: the body was built anew from a changed sketch. Only when it has as many edges as the old one had is
   // it the same body moved and stretched; with a corner more or less, an edge found "where the old one lay" may be
   // another one, and a rim would come out rounded on some of its sides only.
-  const relaidEdgeTreatment = useCallback(async (shape: WorkplaneShape, entry: NonNullable<WorkplaneShape["edgeTreatmentHistory"]>[number], along = false, sameEdges = false, poseTarget?: WorkplaneShape) => {
+  // `renumbered`: as many edges, but not in their old order (sketchEdgesRenumbered): found by where they lie alone.
+  const relaidEdgeTreatment = useCallback(async (shape: WorkplaneShape, entry: NonNullable<WorkplaneShape["edgeTreatmentHistory"]>[number], along = false, sameEdges = false, poseTarget?: WorkplaneShape, renumbered = false) => {
     const { feature } = entry;
     // The edges are found again by where they lie, not by their numbers, which a stretched body changes.
     const sharpAngle = 25;
@@ -12323,7 +12341,7 @@ export function LayerlingEditor({
     const freshAngle = oldAngle < sharpAngle ? 1 : sharpAngle;
     const selectable = (edges: typeof fresh.edges, angle: number) => edges.filter((edge) => selectableCadModifierEdge(edge, angle)).map((edge) => edge.id);
     // Built anew from a changed sketch, the edges are taken by their numbers: a corner dragged elsewhere took its edges along.
-    const edgeIds = (sameEdges ? sameNumberedEdgeIds(oldEdges, storedIds, fresh.edges, selectable(fresh.edges, freshAngle), selectable(oldEdges, oldAngle)) : null)
+    const edgeIds = (sameEdges && !renumbered ? sameNumberedEdgeIds(oldEdges, storedIds, fresh.edges, selectable(fresh.edges, freshAngle), selectable(oldEdges, oldAngle)) : null)
       ?? matchingEdgeIds(oldEdges, storedIds, fresh.edges, selectable(fresh.edges, freshAngle), along);
     if (!edgeIds) throw new Error("The edges of the fillet were not found again on the rebuilt body");
     let laid: WorkplaneShape | null = null;
@@ -12344,6 +12362,31 @@ export function LayerlingEditor({
 
   /** Meshes the kernel gave up hollowing, which are hollowed level by level at once from then on. */
   const kernelCannotHollowRef = useRef(new WeakSet<object>());
+  /** Meshes the kernel cannot hollow at any wall. A wall too thick is not among them: a thinner one may still come out exact. */
+  const kernelNeverHollowsRef = useRef(new WeakSet<object>());
+
+  /** The body a hollowing replaces, as it stands in the design now: another answer later means it was changed meanwhile. */
+  const hollowTargetStanding = useCallback((watched: WorkplaneShape | null) => {
+    const found = watched ? shapesRef.current.find((candidate) => candidate.id === watched.id) : undefined;
+    return `${projectInfoRef.current.projectId}|${found ? projectShapesFingerprint([found]) : ""}`;
+  }, []);
+
+  /** The body hollowed on its mesh (lib/meshHollow.ts): level by level where asked, else on a grid. */
+  const hollowedOnMesh = useCallback(async (shape: WorkplaneShape, thickness: number, openings: ShellOpenings, edges: ShellEdges, watched: WorkplaneShape | null, extras: Parameters<typeof notOnGrid>[1], standing: string, how: MeshHollowHow = {}): Promise<WorkplaneShape> => {
+    const floor = normalizeShellFloor(extras.floor, thickness, openings);
+    const made = await meshHollowPositionsOffThread(shape, thickness, shellOpenSides(openings), { ...how, edges, floor });
+    // Only where plain walls can be made at all: else leaving the rest out would be no help.
+    const asked = "positions" in made && made.onGrid ? notOnGrid(edges, { ...extras, floor }) : [];
+    if (asked.length) throw new Error(`${HOLLOW_GRID_PLAIN_ONLY}: ${asked.join(", ")}`);
+    // The kernel's own words, which the panel translates (cadModifierUserErrorMessage).
+    if ("noFlatSide" in made) throw new Error(`This body has no flat ${made.noFlatSide} face to leave open`);
+    if ("tooThick" in made) throw new Error(TOO_THICK_MESSAGE);
+    const meshed = "positions" in made ? splitShapeFromWorldPositions(shape, made.positions, shape.id, shape.name) : null;
+    if (!meshed) throw new Error(CANNOT_HOLLOW_MESSAGE);
+    if (hollowTargetStanding(watched) !== standing) throw new Error("The object or project changed while it was being hollowed; try again");
+    const feature = { kind: "shell" as const, amount: thickness, edgeCount: 0, openings, ...(edges === "sharp" ? { shellEdges: edges } : {}), ...(floor !== null ? { shellFloor: floor } : {}) };
+    return shapeWithEdgeTreatmentRecord(hollowMeshLaidIn(shape, meshed), shape, feature, true, Date.now());
+  }, [hollowTargetStanding]);
 
   /*
    * Aushoehlen laeuft ueber denselben Weg wie Fase und Rundung: der Koerper
@@ -12355,7 +12398,7 @@ export function LayerlingEditor({
    */
   // `watched` is the body in the scene the result replaces; it is the shape
   // itself, except when a resized hollow body is hollowed again from its state before.
-  const shellShape = useCallback(async (shape: WorkplaneShape, thickness: number, openings: ShellOpenings, edges: ShellEdges = "round", watched: WorkplaneShape | null = shape, offset?: { shrink: boolean; sideways?: boolean }, extras: { stack?: number; stackFoot?: ShellStackFoot | null; grid?: ShellGrid | null; dividers?: ShellDividers | null; shelf?: { width: number; height: number; slope?: boolean; count?: number; spacing?: number }; floor?: number | null; outward?: boolean } = {}) => {
+  const shellShapeExact = useCallback(async (shape: WorkplaneShape, thickness: number, openings: ShellOpenings, edges: ShellEdges = "round", watched: WorkplaneShape | null = shape, offset?: { shrink: boolean; sideways?: boolean }, extras: { stack?: number; stackFoot?: ShellStackFoot | null; grid?: ShellGrid | null; dividers?: ShellDividers | null; shelf?: { width: number; height: number; slope?: boolean; count?: number; spacing?: number }; floor?: number | null; outward?: boolean } = {}) => {
     // The wall outward (Discussion #2753): nothing of a box goes with it.
     const outward = !offset && extras.outward === true;
     const stack = outward ? 0 : extras.stack ?? 0;
@@ -12392,10 +12435,7 @@ export function LayerlingEditor({
       if (projectInfoRef.current.projectId !== sourceProjectId || (watched && (!current || projectShapesFingerprint([current]) !== sourceFingerprint))) {
         throw new Error("The object or project changed while it was being hollowed; try again");
       }
-      // The mesh keeps how the body looks, its paint and the point it turns about, as the kernel's way does.
-      const plain = carryPreservedShapeMetadata(shape, canonicalizeShape(carryShapePivot(shape, meshed)));
-      const hollow = shape.paint?.length && canPaintShape(plain) ? { ...plain, paint: rebasePaintStrokes(shape.paint, shape, plain) } : plain;
-      return shapeWithEdgeTreatmentRecord(bakedEdgeTreatmentPreview(hollow, shape), shape, feature, true, Date.now());
+      return shapeWithEdgeTreatmentRecord(hollowMeshLaidIn(shape, meshed), shape, feature, true, Date.now());
     };
     // Tried once with the kernel, which takes seconds to give up; after that each wall and opening goes this way at once.
     // A mesh too dense for the kernel (a curved adapter) goes this way straight off.
@@ -12403,6 +12443,9 @@ export function LayerlingEditor({
       const hollow = await hollowByLevels();
       if (hollow) return hollow;
     }
+    // Refused by the kernel before, or sure to be, after up to 16 seconds: it is not asked at all.
+    const refused = shape.importedMesh ? kernelNeverHollowsRef.current.has(shape.importedMesh) : false;
+    if (!offset && offersMeshHollow(shape) && (refused || meshHollowRoute(shape) === "mesh")) return hollowedOnMesh(shape, thickness, openings, edges, watched, extras, hollowTargetStanding(watched), { levels: byLevels });
     const { response, sourceParts, prepareTimeoutMs } = await prepareCadModifierForMcp(shape, 25);
     const loftCavity = offset || outward ? null : loftShellCavity(shape, thickness);
     const asked = postCadModifierRequestAsync({
@@ -12479,7 +12522,31 @@ export function LayerlingEditor({
       throw new Error("The object or project changed while it was being hollowed; try again");
     }
     return modifiedShape;
-  }, [invalidateCadModifierSession, prepareCadModifierForMcp, postCadModifierRequestAsync]);
+  }, [hollowTargetStanding, hollowedOnMesh, invalidateCadModifierSession, prepareCadModifierForMcp, postCadModifierRequestAsync]);
+
+  /**
+   * Hollow as above, and on the mesh what neither the kernel nor the levels can (lib/meshHollow.ts). What the mesh cannot
+   * give a body, such as dividers, is refused by name, never left out.
+   */
+  const shellShape = useCallback(async (...args: Parameters<typeof shellShapeExact>): Promise<WorkplaneShape> => {
+    const [shape, thickness, openings, edges = "round", watched = shape, offset, extras = {}] = args;
+    if (offset || bodyLocked(shape) || isNonSolidShape(shape) || !offersMeshHollow(shape)) return shellShapeExact(...args);
+    // Taken before the kernel tries: it may be at it for a minute.
+    const standing = hollowTargetStanding(watched);
+    try {
+      return await shellShapeExact(...args);
+    } catch (error) {
+      if (!kernelGaveUpHollowing(error, Boolean(shape.importedMesh && !shape.cadBrep))) throw error;
+      // Neither way: what the kernel said says the most.
+      const hollow = await hollowedOnMesh(shape, thickness, openings, edges, watched, extras, standing).catch((reason: unknown) => {
+        if (reason instanceof Error && reason.message.startsWith(HOLLOW_GRID_PLAIN_ONLY)) throw reason;
+        return null;
+      });
+      if (!hollow) throw error;
+      if (shape.importedMesh && error instanceof Error && error.message.includes(CANNOT_HOLLOW_MESSAGE)) kernelNeverHollowsRef.current.add(shape.importedMesh);
+      return hollow;
+    }
+  }, [hollowTargetStanding, hollowedOnMesh, shellShapeExact]);
 
   /**
    * Make exact: a mesh body (an STL from a CAD program, a group's or a split's mesh) rebuilt as the exact solid it
@@ -14606,11 +14673,12 @@ export function LayerlingEditor({
         if (refusal) throw new Error(refusal);
         // The turn baked in: notes pinned to the body stay where they were on it (Antigravity round 28).
         if (!historyViewStateRef.current) notesRef.current = notesOnNewFrame(notesRef.current, target, modifiedShape);
+        // A sealed cavity looks like nothing happened (#658), so say where it went.
+        const done = t(shellOpenSides(openings).length === 0 ? "status.shelledClosed" : "status.shelled", { size: statusLength(thickness, workspaceSettingsRef.current) });
         commitShapes(
           next.shapes,
           modifiedShape.id,
-          // A sealed cavity looks like nothing happened (#658), so say where it went.
-          partsRemadeNote(t(shellOpenSides(openings).length === 0 ? "status.shelledClosed" : "status.shelled", { size: statusLength(thickness, workspaceSettingsRef.current) }), next),
+          partsRemadeNote(!shellTool.openWall && hollowedAsMesh(modifiedShape) ? `${done}. ${t("status.shelledAsMesh")}` : done, next),
         );
         setShellTool(null);
       })
@@ -14848,10 +14916,18 @@ export function LayerlingEditor({
       ];
     }
     const scene = editorHistoryEntry(current, selectedIdsRef.current, notesRef.current, placementWorkplaneRef.current);
-    const entryNow = editorHistoryEntry(next, selectedIdsRef.current, notesRef.current, placementWorkplaneRef.current);
+    // Edges laid again on a turned body bake its turn in: its notes stay where they stood.
+    const notesNow = notesOnRebuiltBody(notesRef.current, current.find((shape) => shape.id === staleId)!, next.find((shape) => shape.id === staleId) ?? rebuilt);
+    const entryNow = editorHistoryEntry(next, selectedIdsRef.current, notesNow, placementWorkplaneRef.current);
     const index = historyIndexRef.current;
     shapesRef.current = next;
     setShapes(next);
+    if (notesNow !== notesRef.current) {
+      // A note typed right now is stored from this list when the hand rests.
+      if (pendingNoteValueRef.current?.current) pendingNoteValueRef.current.current = notesNow;
+      notesRef.current = notesNow;
+      setNotes(notesNow);
+    }
     const existing = historyRef.current[index];
     if (existing?.fingerprint === scene.fingerprint) {
       const replaced = withHistoryPlateChange(
@@ -14962,7 +15038,7 @@ export function LayerlingEditor({
     remakeParts: (list, body) => withPartsRemade(list, body, { clear: true }),
     layIn: replaceRebuiltShape,
     notice: (message, lasting) => setNotice(message, lasting),
-    rebuiltNote: (body) => t("status.shellRebuilt", { size: statusLength(shellRebuildEntry(body)?.feature.amount ?? 0, workspaceSettingsRef.current) }),
+    rebuiltNote: (body) => `${t("status.shellRebuilt", { size: statusLength(shellRebuildEntry(body)?.feature.amount ?? 0, workspaceSettingsRef.current) })}${hollowedAsMesh(body) ? `. ${t("status.shelledAsMesh")}` : ""}`,
     left: rebuildLeftRef.current,
   };
   const [shellRebuildRound, setShellRebuildRound] = useState(0);
@@ -15337,6 +15413,7 @@ export function LayerlingEditor({
     if (projectInfoRef.current.projectId !== projectId || !currentTarget || projectShapesFingerprint([currentTarget]) !== fingerprint) {
       throw new Error("The target object or project changed while the edge treatment was changed; try again");
     }
+    if (!historyViewStateRef.current) notesRef.current = notesOnRebuiltBody(notesRef.current, currentTarget, changed);
     commitShapes(
       shapesRef.current.map((candidate) => candidate.id === target.id ? changed : candidate),
       changed.id,
@@ -15408,9 +15485,11 @@ export function LayerlingEditor({
     setNotice(t("status.sketchEdgesRelaying", { count: entries.length }), true);
     let rebuilt = built;
     let laid = 0;
+    // The first treatment was laid on the body as its sketch was built.
+    const renumbered = sketchEdgesRenumbered(entries[0].before, built);
     for (const entry of entries) {
       try {
-        rebuilt = await relaidEdgeTreatment(rebuilt, entry, true, true);
+        rebuilt = await relaidEdgeTreatment(rebuilt, entry, true, true, undefined, renumbered);
         laid += 1;
       } catch {
         break;
@@ -21968,7 +22047,10 @@ export function LayerlingEditor({
     return meshes.flatMap((mesh) => sliceMeshContours(sectionMeshInFrame(mesh, frame), axis, offset));
   }, [sectionMeshes]);
 
+  const sectionSvgRunningRef = useRef(false);
   const exportSectionSvg = useCallback(async (axis: SectionPlaneAxis, offset: number, frame: SectionFrame | null = null) => {
+    if (sectionSvgRunningRef.current) return;
+    sectionSvgRunningRef.current = true;
     setNotice(t("status.buildingSectionSvg"), true);
     try {
       const { result, hiddenNote, unionFailed } = await buildSectionSvg(axis, offset, frame);
@@ -21981,6 +22063,8 @@ export function LayerlingEditor({
       setNotice(parts.join(" ") + hiddenNote, result.openCount > 0 || unionFailed);
     } catch (error) {
       setNotice(error instanceof Error ? localizedError(error.message) : t("status.sectionSvgFailed"), true);
+    } finally {
+      sectionSvgRunningRef.current = false;
     }
   }, [buildSectionSvg]);
 
@@ -23553,6 +23637,8 @@ export function LayerlingEditor({
         // or failed kernel build never half-applies the update or pollutes undo history.
         let sketchProfileReplaced = false;
         let sketchProfileDroppedEdges = false;
+        // The sketch body before and after each rebuild below, for the notes pinned to it.
+        const sketchRebuilds: Array<[before: WorkplaneShape, after: WorkplaneShape]> = [];
         if (params.sketchProfile !== undefined) {
           if (!target.sketchProfile) throw new Error("sketchProfile can only be updated on a sketch body");
           const operationParam = params.sketchOperation;
@@ -23595,6 +23681,7 @@ export function LayerlingEditor({
           if (!rebuilt) throw new Error(t("status.closeProfile"));
           assertTargetAsRead();
           sketchProfileDroppedEdges = sketchRebuildDropsTreatments(updated) && !rebuilt.edgeTreatments?.length;
+          sketchRebuilds.push([updated, rebuilt]);
           updated = { ...rebuilt, ...locksOf(updated) };
           sketchProfileReplaced = true;
         }
@@ -23631,6 +23718,7 @@ export function LayerlingEditor({
           assertTargetAsRead();
           sketchEdgesLost ||= sketchRebuildDropsTreatments(updated) && !rebuilt.edgeTreatments?.length;
           sketchMessage = message;
+          sketchRebuilds.push([updated, rebuilt]);
           updated = rebuilt;
         };
         // The fill of an extruded sketch (#197): built again from its sketch, as the inspector does.
@@ -23670,6 +23758,7 @@ export function LayerlingEditor({
         const labelled = gridfinityLabelsToFollow(new Map(currentShapes().map((shape) => [shape.id, shape])), committedNextShapes);
         const historyFingerprintBefore = historyRef.current[historyIndexRef.current]?.fingerprint;
         const syncStepAdded = () => historyRef.current[historyIndexRef.current]?.fingerprint !== historyFingerprintBefore;
+        if (!historyViewStateRef.current) for (const [before, after] of sketchRebuilds) notesRef.current = notesOnRebuiltBody(notesRef.current, before, after);
         commitShapes(
           committedNextShapes,
           target.id,
@@ -26805,12 +26894,12 @@ export function LayerlingEditor({
         commitShapes(
           lids.shapes,
           modifiedShape.id,
-          partsRemadeNote(t("status.shelledMcp", { size: statusLength(thickness, workspaceSettingsRef.current) }), lids),
+          partsRemadeNote(`${t("status.shelledMcp", { size: statusLength(thickness, workspaceSettingsRef.current) })}${hollowedAsMesh(closedShape) ? `. ${t("status.shelledAsMesh")}` : ""}`, lids),
         );
         const insertMade = lids.insert === "made" || lids.insert === "remade" ? lids.shapes.find((shape) => shape.insertFor?.body === modifiedShape.id) : undefined;
         // A box a lid's parts were grouped with stands in the design as that group again: the answer names what stands there.
         const standing = lids.shapes.find((shape) => shape.id === modifiedShape.id) ?? modifiedShape;
-        return { object: committedSummary(standing), ...(lids.remade ? { lidsRemade: lids.remade } : {}), ...(lids.failed !== null ? { lidNotRemade: lids.failed } : {}), ...(insertMade ? { insertId: insertMade.id } : {}), ...(lids.insert === "removed" ? { insertRemoved: true } : {}), ...(lids.insertFailed ? { insertNotMade: lids.insertFailed } : {}), thickness, openings, edges, ...(outward ? { outward: true } : {}), ...(stack > 0 ? { stack } : {}), ...(stackFoot?.hollow ? { stackHollow: true } : {}), ...(stackFoot?.grip ? { stackGrip: stackFoot.grip, stackGripDepth: stackFoot.gripDepth, stackGripSides: stackFoot.gripSides, ...(stackFoot.gripHeight !== undefined ? { stackGripHeight: stackFoot.gripHeight } : {}), ...(stackFoot.gripAt ? { stackGripAt: stackFoot.gripAt } : {}) } : {}), ...(grid ? { gridCells: grid.cells, gridFit: grid.fit, ...(grid.magnets ? { gridMagnets: true } : {}), ...(grid.screws ? { gridScrews: true } : {}) } : {}), ...(dividers ? { dividersX: dividers.x, dividersZ: dividers.z, ...(dividers.height !== undefined ? { dividerHeight: dividers.height } : {}), ...(dividers.thickness !== undefined ? { dividerThickness: dividers.thickness } : {}), ...(dividers.insertKnob ? { insertKnob: dividers.insertKnob } : {}), ...(dividers.insertRails ? { insertRails: dividers.insertRails, insertRailSize: clampShellRailSize(dividers.insertRailSize) } : {}), ...(dividers.insertFront ? { insertFront: dividers.insertFront } : {}) } : {}), ...(shelf ? { shelf: shelf.width, shelfHeight: shelf.height, ...(shelf.slope ? { shelfSlope: true } : {}), ...((shelf.count ?? 1) > 1 ? { shelfCount: shelf.count, shelfSpacing: shelf.spacing } : {}) } : {}), ...(floor !== null ? { floor } : {}) };
+        return { object: committedSummary(standing), ...(lids.remade ? { lidsRemade: lids.remade } : {}), ...(lids.failed !== null ? { lidNotRemade: lids.failed } : {}), ...(insertMade ? { insertId: insertMade.id } : {}), ...(lids.insert === "removed" ? { insertRemoved: true } : {}), ...(lids.insertFailed ? { insertNotMade: lids.insertFailed } : {}), thickness, openings, edges, ...(hollowedAsMesh(closedShape) ? { asMesh: true } : {}), ...(outward ? { outward: true } : {}), ...(stack > 0 ? { stack } : {}), ...(stackFoot?.hollow ? { stackHollow: true } : {}), ...(stackFoot?.grip ? { stackGrip: stackFoot.grip, stackGripDepth: stackFoot.gripDepth, stackGripSides: stackFoot.gripSides, ...(stackFoot.gripHeight !== undefined ? { stackGripHeight: stackFoot.gripHeight } : {}), ...(stackFoot.gripAt ? { stackGripAt: stackFoot.gripAt } : {}) } : {}), ...(grid ? { gridCells: grid.cells, gridFit: grid.fit, ...(grid.magnets ? { gridMagnets: true } : {}), ...(grid.screws ? { gridScrews: true } : {}) } : {}), ...(dividers ? { dividersX: dividers.x, dividersZ: dividers.z, ...(dividers.height !== undefined ? { dividerHeight: dividers.height } : {}), ...(dividers.thickness !== undefined ? { dividerThickness: dividers.thickness } : {}), ...(dividers.insertKnob ? { insertKnob: dividers.insertKnob } : {}), ...(dividers.insertRails ? { insertRails: dividers.insertRails, insertRailSize: clampShellRailSize(dividers.insertRailSize) } : {}), ...(dividers.insertFront ? { insertFront: dividers.insertFront } : {}) } : {}), ...(shelf ? { shelf: shelf.width, shelfHeight: shelf.height, ...(shelf.slope ? { shelfSlope: true } : {}), ...((shelf.count ?? 1) > 1 ? { shelfCount: shelf.count, shelfSpacing: shelf.spacing } : {}) } : {}), ...(floor !== null ? { floor } : {}) };
       }
 
       if (command.action === "offset_object") {
@@ -28677,7 +28766,9 @@ export function LayerlingEditor({
   }, [embedHost]);
 
   /** The view as a picture, from the viewport's own clean capture. */
+  const imageExportRunningRef = useRef(false);
   const exportViewImage = useCallback(async (exportName: string, options: ViewImageOptions, destination: ExportDestination = "download") => {
+    if (imageExportRunningRef.current) return;
     const dataUrl = window.layerlingCaptureImage?.(options) ?? "";
     const comma = dataUrl.indexOf(",");
     if (!dataUrl.startsWith("data:image/png") || comma < 0) {
@@ -28687,9 +28778,12 @@ export function LayerlingEditor({
     const binary = atob(dataUrl.slice(comma + 1));
     const bytes = new Uint8Array(binary.length);
     for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+    imageExportRunningRef.current = true;
     const savedOn = await deliverExportFile(projectExportFileName(exportName, "png"), new Blob([bytes], { type: "image/png" }), "image/png", destination).catch((error: unknown) => {
       setNotice(error instanceof Error ? localizedError(error.message) : t("status.imageFailed"), true);
       return undefined;
+    }).finally(() => {
+      imageExportRunningRef.current = false;
     });
     if (savedOn === undefined) return;
     setTopPanel(null);
@@ -29044,9 +29138,11 @@ export function LayerlingEditor({
     return { drawing: generateDrawing(meshes, title, drawingLabelsInLanguage(), drawingInfoFor(projectInfoRef.current.projectId, info), new Date(), printPaper), hiddenNote };
   }, []);
 
+  const drawingExportRunningRef = useRef(false);
   const exportDrawingDesign = useCallback(async (exportName: string, format: "svg" | "pdf", destination: ExportDestination = "download", info: Partial<DrawingInfo> = {}, printPaper: DrawingPrintPaper = "A4") => {
-    if (drawingExporting) return;
+    if (drawingExporting || drawingExportRunningRef.current) return;
     const source = exportSource();
+    drawingExportRunningRef.current = true;
     setDrawingExporting(true);
     setNotice(t("status.buildingDrawing"), true);
     try {
@@ -29070,6 +29166,7 @@ export function LayerlingEditor({
     } catch (error) {
       setNotice(error instanceof Error ? localizedError(error.message) : t("status.drawingFailed"), true);
     } finally {
+      drawingExportRunningRef.current = false;
       setDrawingExporting(false);
     }
   }, [buildDrawing, deliverExportFile, drawingExporting, exportSource, projectName]);
@@ -29090,29 +29187,31 @@ export function LayerlingEditor({
     if (stepExporting || stepExportRunningRef.current) {
       return;
     }
-    const { visible: rawSourceShapes, hiddenNote } = visibleExportShapes(exportSource().shapes);
-    let sourceShapes = rawSourceShapes;
-    if (hasMissingGrade2BrailleCells(sourceShapes)) {
-      try {
-        await loadLiblouis();
-        sourceShapes = fillMissingGrade2BrailleCells(sourceShapes);
-      } catch {
-        setNotice(t("braille.grade2LoadError"), true);
+    // Taken before anything is waited for: with braille in the design the table was loaded first, and a second click
+    // in that time started a second export.
+    stepExportRunningRef.current = true;
+    try {
+      const { visible: rawSourceShapes, hiddenNote } = visibleExportShapes(exportSource().shapes);
+      let sourceShapes = rawSourceShapes;
+      if (hasMissingGrade2BrailleCells(sourceShapes)) {
+        try {
+          await loadLiblouis();
+          sourceShapes = fillMissingGrade2BrailleCells(sourceShapes);
+        } catch {
+          setNotice(t("braille.grade2LoadError"), true);
+          return;
+        }
+      }
+      if (sourceShapes.length === 0 && hiddenNote) {
+        setNotice(t("status.exportOnlyHidden"));
         return;
       }
-    }
-    if (sourceShapes.length === 0 && hiddenNote) {
-      setNotice(t("status.exportOnlyHidden"));
-      return;
-    }
-    if (sourceShapes.some((shape) => shape.hole) && !sourceShapes.some((shape) => !shape.hole)) {
-      setNotice(t("status.selectSolidForStep"));
-      return;
-    }
-    stepExportRunningRef.current = true;
-    setStepExporting(true);
-    setNotice(t("status.buildingBrep"), true);
-    try {
+      if (sourceShapes.some((shape) => shape.hole) && !sourceShapes.some((shape) => !shape.hole)) {
+        setNotice(t("status.selectSolidForStep"));
+        return;
+      }
+      setStepExporting(true);
+      setNotice(t("status.buildingBrep"), true);
       const { exportShapesToStepOffThread } = await import("@/lib/geometryWorker");
       const { blob, exportedCount, skipped } = await exportShapesToStepOffThread(sourceShapes, geometryAbortRef.current?.signal);
       const text = await blob.text();

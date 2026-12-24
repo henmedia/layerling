@@ -88,21 +88,26 @@ describe("splitting one compartment of a Gridfinity bin", () => {
     expect(updates).toEqual([{ gridfinityCompartmentSplits: [{ column: 0, row: 0, z: 2 }, { column: 2, row: 0, x: 2 }] }]);
   });
 
-  it("says the walls between the parts are dragged in the view only once the compartment is split, also when it can only be split across", () => {
-    const hint = "The dividers between the parts are moved by their grips in the view.";
+  it("has a row for the place of each wall between the parts, which says it can be dragged in the view, only once the compartment is split", () => {
+    const hint = "From the left or back side of the compartment to the middle of the divider. Or drag the divider by its grip in the view";
+    const rows = (panel: HTMLElement) => [...panel.querySelectorAll<HTMLElement>('[data-property^="gridfinityPartPosition"]')];
+    const after = (element: HTMLElement) => element.nextElementSibling?.textContent ?? "";
+    expect(rows(mount(bin))).toEqual([]);
     expect(mount(bin).textContent).not.toContain(hint);
-    // A row's hint is the line after it: with both rows offered, only the last one, Split deep, says so.
-    const after = (panel: HTMLElement, name: string) => row(panel, name)!.nextElementSibling?.textContent ?? "";
-    const split = mount({ ...bin, gridfinityCompartmentSplits: [{ column: 0, row: 0, z: 2 }] });
-    expect(after(split, "Split deep")).toContain(hint);
-    expect(after(split, "Split across")).not.toContain(hint);
-    const across = mount({ ...bin, gridfinityCompartmentSplits: [{ column: 0, row: 0, x: 2 }] });
-    expect(after(across, "Split deep")).toContain(hint);
-    expect(after(across, "Split across")).not.toContain(hint);
-    // 3 rows deep leave 12.4 mm, too little for 2 parts: no Split deep row, the hint goes with Split across.
+    for (const [split, ids] of [
+      [{ column: 0, row: 0, z: 2 }, ["gridfinityPartPositionZ-0"]],
+      [{ column: 0, row: 0, x: 3 }, ["gridfinityPartPositionX-0", "gridfinityPartPositionX-1"]],
+    ] as const) {
+      const panel = mount({ ...bin, gridfinityCompartmentSplits: [split] });
+      expect(rows(panel).map((element) => element.dataset.property)).toEqual(ids);
+      rows(panel).forEach((element) => expect(after(element)).toContain(hint));
+      // The counts themselves say nothing of dragging.
+      expect(after(row(panel, "Split deep")! as HTMLElement)).not.toContain("drag");
+    }
+    // 3 rows deep leave 12.4 mm, too little for 2 parts: no Split deep row, the walls across have theirs.
     const shallow = mount({ ...bin, gridfinityCompartmentsZ: 3, gridfinityCompartmentSplits: [{ column: 0, row: 0, x: 2 }] });
     expect(row(shallow, "Split deep")).toBeUndefined();
-    expect(after(shallow, "Split across")).toContain(hint);
+    expect(rows(shallow).map((element) => element.dataset.property)).toEqual(["gridfinityPartPositionX-0"]);
   });
 
   it("takes a compartment back to whole as no split at all", () => {

@@ -21,6 +21,7 @@ import { resultMeshes, type GeometryWorkerRequest, type GeometryWorkerResponse }
 import type { HeightColourPlan } from "@/lib/threemfImport";
 import { meshExportFile, type MeshExportFormat, type MeshExportOptions } from "@/lib/meshExportFile";
 import { prepareImportedMeshDisplay } from "@/lib/importedMeshDisplay";
+import { meshHollowPositions, type MeshHollowHow } from "@/lib/meshHollow";
 import { meshOffsetPositions } from "@/lib/meshOffset";
 import { sectionShellPositions } from "@/lib/sectionShell";
 import { openWallPositions, type ShellOpenWall } from "@/lib/shellOpenWall";
@@ -169,6 +170,9 @@ async function handleRequest(event: MessageEvent<GeometryWorkerRequest>) {
     } else if (request.task === "meshOffset") {
       const { shape, distance, shrink } = args as { shape: WorkplaneShape; distance: number; shrink: boolean };
       result = await meshOffsetPositions(shape, distance, shrink);
+    } else if (request.task === "meshHollow") {
+      const { shape, wall, openSides, how } = args as { shape: WorkplaneShape; wall: number; openSides: ShellSide[]; how: MeshHollowHow };
+      result = await meshHollowPositions(shape, wall, openSides, how);
     } else if (request.task === "openWall") {
       const { outer, hollowed, settings, wall, openSides } = args as { outer: WorkplaneShape; hollowed: WorkplaneShape; settings: ShellOpenWall; wall: number; openSides: ShellSide[] };
       result = await openWallPositions(outer, hollowed, settings, wall, openSides);
