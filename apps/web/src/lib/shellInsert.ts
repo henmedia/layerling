@@ -645,9 +645,9 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
           else if (hinged && min[1] < edge + HARDWARE_ASIDE && (today ? !post && max[2] > (floor + top) / 2 && alongEdge(min[0], max[0]) : min[2] > (floor + top) / 2)) inEdge.push({ min, max });
         }
         // A hinge in the front's own edge: its knuckles together run along that edge. Of one in the edge beside it only the
-        // knuckle in the corner is near. A wall filled under them may join them to one piece, right across the mouth.
+        // knuckle in the corner is near. A wall filled under them may join them to one piece, right across the mouth or, where the box is narrower at the top, across its edge.
         const reaching = (axis: 0 | 1) => Math.max(...inEdge.map(({ max }) => max[axis])) - Math.min(...inEdge.map(({ min }) => min[axis]));
-        const across = inEdge.some(({ min, max }) => min[0] <= reach.min[0] + HARDWARE_ASIDE && max[0] >= reach.max[0] - HARDWARE_ASIDE);
+        const across = inEdge.some(({ min, max }) => min[0] <= Math.max(reach.min[0], rimLeft) + HARDWARE_ASIDE && max[0] >= Math.min(reach.max[0], rimRight) - HARDWARE_ASIDE);
         if (inEdge.length > (diagonal && !across ? 1 : 0) && reaching(0) >= reaching(1)) {
           // That filling reaches far down, but stands behind the front: the knuckles hang from the lid's top. One down to the
           // floor closes the mouth.

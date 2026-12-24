@@ -25,6 +25,7 @@ describe("a drawer on rails ends its front below what the lid latches and swings
     allLean: (width: number, high: number, deep: number) => bench.lofted(bench.rectangle(width, deep), bench.rectangle(width - 10, deep - 10), high),
     wider: (width: number, high: number, deep: number) => bench.lofted(bench.rectangle(width - 16, deep - 16), bench.rectangle(width, deep), high),
     frontLeansOut: (width: number, high: number, deep: number) => bench.lofted([[-width / 2, deep / 2 - 8], [width / 2, deep / 2 - 8], [width / 2, -deep / 2], [-width / 2, -deep / 2]], bench.rectangle(width, deep), high),
+    leftInFrontOut: (width: number, high: number, deep: number) => bench.lofted([[-width / 2, deep / 2 - 8], [width / 2, deep / 2 - 8], [width / 2, -deep / 2], [-width / 2, -deep / 2]], [[-width / 2 + 8, deep / 2], [width / 2, deep / 2], [width / 2, -deep / 2], [-width / 2 + 8, -deep / 2]], high),
   };
   /** `degrees` and `at`: turned and set down so on the plate after it was hollowed. */
   type Place = { degrees?: number; at?: [number, number]; high?: number; deep?: number; rails?: "none" };
@@ -162,7 +163,7 @@ describe("a drawer on rails ends its front below what the lid latches and swings
     expect([seen, beside]).toEqual([16, 8]);
   });
   // The wall filled to the knuckles' depth joins them, two and two or all in one, and reaches far down behind the front.
-  it.each([["wider", 40, 0], ["frontLeansOut", 40, 3], ["frontLeansOut", 60, 0]] as const)("ends below the knuckles, not below the wall filled under them, turned or not: %s, %s mm wide, %s knuckles", (name, width, hingeKnuckles) => {
+  it.each([["wider", 40, 0, 10], ["frontLeansOut", 40, 3, 10], ["frontLeansOut", 60, 0, 10], ["leftInFrontOut", 40, 0, 5]] as const)("ends below the knuckles, not below the wall filled under them, turned or not: %s, %s mm wide, %s knuckles", (name, width, hingeKnuckles, besides) => {
     let over = 0;
     let beside = 0;
     const rows = [0, 45, 135, 225, 315].flatMap((degrees) => (["front", "right", "back", "left"] as const).map((hingeSide): Row => [name, width, { hinge: true, hingeSide, hingeStyle: "flush", hingeWallFill: true, hingeKnuckles }, { degrees, deep: 50 }]));
@@ -173,7 +174,7 @@ describe("a drawer on rails ends its front below what the lid latches and swings
       return Math.abs(front - (hingeAt === "over" ? 35.65 : 40)) < 0.02;
     });
     expect(wrong).toEqual([]);
-    expect([over, beside]).toEqual([5, 10]);
+    expect([over, beside]).toEqual([5, besides]);
   });
   it("makes no drawer where the wall filled under the knuckles closes the mouth down to the floor", () => {
     for (const degrees of [0, 45, 135]) for (const hingeSide of ["front", "right"] as const) {
