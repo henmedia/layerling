@@ -28,6 +28,7 @@ import { acceleratedRaycast, computeBoundsTree } from "three-mesh-bvh";
 import { findPatternPeriod, patternCopies, PATTERN_PERIOD_MIN, type StretchFill, type StretchOptions } from "@/lib/stretchPattern";
 import { groupCanKeepParts, groupedContentScale, groupedPartSizeScale, scaleGroupedVertices, type GroupPartPlacement } from "@/lib/groupScale";
 import { hasThickness } from "@/lib/manifoldSkin";
+import { drawnMeshVolume, meshWithShellsApart } from "@/lib/touchingShells";
 import { applySplitConnectors, dovetailSizeOf, dropSplitSlivers, lipOutlines, planSplitConnectors, splitByPlaneClearOfFaces, splitConnectorRoom, unionSplitManifoldComponents, type SplitConnectorRoom } from "@/lib/manifoldSplit";
 import { cutMeshAlongPaint, paintedWorldMesh } from "@/lib/paintMesh";
 import { addConnectorTallies, filamentDowelLength, filamentDowels, NO_CONNECTORS, splitFramePoint, teethRibbon, tongueOutlines, snapOutlines, type SplitConnectorKind, type SplitConnectorOptions, type SplitConnectorTally, type SplitTeethRibbon, type SplitTongueOutline } from "@/lib/splitConnectors";
@@ -1255,7 +1256,7 @@ function mergedSolidMeshData(solids: WorkplaneShape[]) {
   return mergedSolidMesh;
 }
 
-export function meshDataToManifoldMesh(runtime: ManifoldToplevel, mesh: MeshData) {
+export function meshDataToManifoldMesh(runtime: ManifoldToplevel, mesh: MeshData, merge = true) {
   const vertProperties = new Float32Array(mesh.vertices.length * 3);
   mesh.vertices.forEach(([x, y, z], index) => {
     vertProperties[index * 3] = x;
@@ -1276,7 +1277,7 @@ export function meshDataToManifoldMesh(runtime: ManifoldToplevel, mesh: MeshData
     triVerts,
     tolerance: 0.0001,
   });
-  manifoldMesh.merge();
+  if (merge) manifoldMesh.merge();
   return manifoldMesh;
 }
 
@@ -1329,6 +1330,35 @@ function manifoldOfMeshData(runtime: ManifoldToplevel, data: MeshData) {
   }
 }
 
+/** How much of its volume (part of the whole) a mesh may lose on its way into the kernel: rounding stays far below it. */
+const READ_VOLUME_LOSS = 1e-4;
+
+/** The solid of a mesh whose bodies touch along an edge, when the kernel lost volume pairing the faces there; or `solid` as it was. */
+function withTouchingShellsWhole(runtime: ManifoldToplevel, data: MeshData, solid: ManifoldSolid): ManifoldSolid {
+  const drawn = drawnMeshVolume(data);
+  const lost = Math.abs(solid.volume() - drawn);
+  if (!(lost > Math.max(0.05, Math.abs(drawn) * READ_VOLUME_LOSS))) return solid;
+  const apart = meshWithShellsApart(data);
+  if (!apart) return solid;
+  let mesh: ReturnType<typeof meshDataToManifoldMesh> | null = null;
+  let whole: ManifoldSolid | null = null;
+  try {
+    // Not merged: the points say by their number which faces hang together.
+    mesh = meshDataToManifoldMesh(runtime, apart, false);
+    whole = runtime.Manifold.ofMesh(mesh);
+    if (whole.status() === "NoError" && Math.abs(whole.volume() - drawn) < lost / 10) {
+      disposeManifold(solid);
+      return whole;
+    }
+  } catch {
+    // The kernel refuses it: the first reading stands.
+  } finally {
+    disposeManifold(mesh);
+  }
+  disposeManifold(whole);
+  return solid;
+}
+
 /**
  * The solid of a mesh. A mesh with small openings (an OBJ figure whose eyes are left open, #791)
  * is refused by the kernel as "Not manifold"; its openings are then capped and the mesh is tried
@@ -1339,7 +1369,7 @@ export function manifoldFromMeshData(runtime: ManifoldToplevel, data: MeshData):
   let refusal: unknown = null;
   try {
     solid = manifoldOfMeshData(runtime, data);
-    if (solid.status() === "NoError") return solid;
+    if (solid.status() === "NoError") return withTouchingShellsWhole(runtime, data, solid);
   } catch (error) {
     refusal = error;
   }
