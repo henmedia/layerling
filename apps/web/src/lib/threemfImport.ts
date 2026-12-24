@@ -4,6 +4,7 @@ import type { WorkplaneShape } from "@/types/layerling";
 import { FALLBACK_PART_COLORS, normalizeHexColor, placeColoredParts } from "@/lib/coloredImport";
 import type { PaintStroke, PaintVec3 } from "@/lib/paint";
 import { closeSeams } from "@/lib/meshSeams";
+import { openscadCutColour, recolourOpenscadCutFaces } from "@/lib/openscadCutFaces";
 import { shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import { PAINT_MAX_FACE_COUNT, PAINT_MAX_STROKES, paintFaceRuns, SLICER_PAINT_MAX_PIECES, slicerPaintPieces } from "@/lib/slicerPaint";
 
@@ -98,6 +99,8 @@ type ModelPart = {
   fastVertices: Map<string, FastVertices>;
   fastTriangles: Map<string, FastTriangles>;
   validatedObjects: Set<Element>;
+  /** Written by OpenSCAD, whose cut faces have a colour nobody chose (openscadCutFaces.ts). */
+  openscad: boolean;
 };
 
 export type ThreeMfReadOptions = {
@@ -579,7 +582,15 @@ function parseModelPart(bytes: Uint8Array, options: ThreeMfReadOptions): ModelPa
     fastVertices,
     fastTriangles,
     validatedObjects: new Set(),
+    openscad: writtenByOpenscad(doc),
   };
+}
+
+/** OpenSCAD names itself in the metadata, and where those are switched off its objects "OpenSCAD Model". */
+function writtenByOpenscad(doc: Document) {
+  const isIts = (text: string | null | undefined) => /^\s*openscad\b/i.test(text ?? "");
+  const application = [...(doc.documentElement?.children ?? [])].find((child) => localName(child) === "metadata" && child.getAttribute("name") === "Application");
+  return application ? isIts(application.textContent) : isIts(doc.querySelector("object")?.getAttribute("name"));
 }
 
 /** Normalizes a ZIP entry or 3MF internal path to forward slashes without leading slashes, lowercase. */
@@ -870,6 +881,8 @@ type ColoredTriangles = {
   paintNibbles: number;
   /** An object was left out because Cura says it is no part (curaNoPart). */
   leftOutCura: boolean;
+  /** By object in the build, the key of the colour OpenSCAD gave its cut faces. */
+  cutKeys: Map<number, string>;
 };
 
 /** Woher ein Dreieck kommt: das Objekt im Bauraum und der Teil darin - fuer die Slicer-Angaben. */
@@ -1061,6 +1074,8 @@ function extractObjectMesh(
     ? [vertices[index * 3], vertices[index * 3 + 1], vertices[index * 3 + 2]]
     : transformVertexAt(index));
   const objectOwn = colorFor(objectPid, objectPindex);
+  const cutColour = part.openscad ? openscadCutColour(objectOwn?.color) : undefined;
+  if (cutColour) out.cutKeys.set(context.item, `rgb:${cutColour}`);
   // A slicer often repeats one material on thousands of adjacent faces. Cache
   // only the explicit material. The volume's extruder can change on each face.
   let previousPid: string | null = null;
@@ -1177,7 +1192,7 @@ function extractObjectMesh(
  * may nest.
  */
 function gatherMeshes(files: Record<string, Uint8Array>, mainKey: string, main: ModelPart, slicer: SlicerFilaments | null, options: ThreeMfReadOptions, curaAsParts = options.saved === true): ColoredTriangles {
-  const out: ColoredTriangles = { positions: [], items: [], itemNames: [], itemObjectIds: [], keys: [], colors: new Map(), painted: 0, paints: options.paint ? [] : null, refined: new Set(), paintSplitWork: 0, paintDiscardedWork: 0, paintNibbles: 0, leftOutCura: false };
+  const out: ColoredTriangles = { positions: [], items: [], itemNames: [], itemObjectIds: [], keys: [], colors: new Map(), painted: 0, paints: options.paint ? [] : null, refined: new Set(), paintSplitWork: 0, paintDiscardedWork: 0, paintNibbles: 0, leftOutCura: false, cutKeys: new Map() };
   const mainPath = normalizePackagePath(mainKey);
   const parts = new Map<string, ModelPart>([[mainPath, main]]);
   const keyByLowerCase = new Map(Object.keys(files).map((key) => [normalizePackagePath(key), key]));
@@ -1557,6 +1572,14 @@ function withSlicerPaint(shape: WorkplaneShape, paints: readonly string[] | null
  */
 export function importedShapesFrom3mf(fileName: string, buffer: ArrayBuffer, placement: MeshPlacement = {}): ThreeMfImportResult {
   const triangles = readPackage(buffer, { paint: true });
+  if (triangles.cutKeys.size) {
+    const ofItem = new Map<number, number[]>();
+    triangles.items.forEach((item, index) => {
+      const list = ofItem.get(item);
+      if (list) list.push(index); else ofItem.set(item, [index]);
+    });
+    triangles.cutKeys.forEach((cutKey, item) => recolourOpenscadCutFaces(triangles.positions, ofItem.get(item) ?? [], triangles.keys, cutKey));
+  }
   // The paint of each triangle, when any triangle has some.
   const paints = triangles.paints?.some(Boolean) ? triangles.paints : null;
   const oneBody = (rawPositions: number[], rawPaints: string[] | null, item: number, key: string, leftOut: boolean, droppedColors: boolean, alreadySealed = false): ThreeMfImportResult => {
