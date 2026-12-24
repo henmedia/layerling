@@ -8954,10 +8954,12 @@ export function LayerlingEditor({
     // (radius and height), and turning that by the plate's angle tilts the body instead (Antigravity, 04.12.2026). The
     // revolve is built as it was drawn and shown, and takes the old body's turn about its axis.
     const intoRevolve = editingSketchShapeId !== null && sketchOperation === "revolve" && sketchOperationSwitchRef.current !== null && sketchOperationSwitchRef.current.operation !== "revolve";
-    const turn = intoRevolve ? null : sketchEditTurnRef.current;
+    const editedBody = editingSketchShapeId ? shapesRef.current.find((shape) => shape.id === editingSketchShapeId) ?? null : null;
+    // Nor is the drawing of a body that is gone by now (undone or deleted on the 3D tab, by the AI): what is drawn makes a
+    // new body, which stands on the plate as it was shown; in the old body's frame it came out elsewhere and turned back (GP34).
+    const turn = intoRevolve || (editingSketchShapeId && !editedBody) ? null : sketchEditTurnRef.current;
     // The notes are not part of the body's sketch: they become the body's own.
     const { notes: sketchNotes, ...drawnProfile } = turn ? turnedSketchProfile(sketchProfile, turn, "toBody") : sketchProfile;
-    const editedBody = editingSketchShapeId ? shapesRef.current.find((shape) => shape.id === editingSketchShapeId) ?? null : null;
     // Nothing changed: the body stays as it is, with its hollowing and the size it was pulled to, and no step is made.
     const change = sketchOperationSwitchRef.current ? "sketch" : sketchEditChange(openedSketchRef.current, editedBody, { profile: sketchProfile, operation: sketchOperation, revolve: sketchRevolveSettings });
     if (editedBody && change !== "sketch") {
