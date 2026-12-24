@@ -133,7 +133,7 @@ export function cadTreatmentInvertsFace(cad: OcctKernel, before: ShapeHandle, ed
     const beforeEdges = subShapes(before, "edge");
     const beforeFaces = subShapes(before, "face");
     // The kernel takes the edges that run on smoothly with the picked one.
-    const treated = smoothlyContinuedEdgesIndexed(cad, before, edges, beforeEdges, owned);
+    const treated = smoothlyContinuedEdgesIndexed(cad, before, edges, beforeEdges, owned, true);
     if (!treated) return false;
     const edgeFaces = cad.ancestorsIndexed(before, "edge", "face");
     const planes = new Map<number, FlatFace | null>();
