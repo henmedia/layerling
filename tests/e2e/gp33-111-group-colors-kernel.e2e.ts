@@ -546,6 +546,24 @@ describe("the next step on a body that was a Multicolor group (gp33-113)", () =>
     }
   });
 
+  it("a part inside another that only a thicker wall lays open shows its colour there, on the second step too", async () => {
+    const core = await group([box("blue", BLUE, 0, { width: 10, depth: 10, height: 6, elevation: 3 }), box("red", RED, 0), hole(0, { elevation: 18, height: 10, width: 2, depth: 2, size: 2 })]);
+    const floor = ({ normal, middle }: Face) => normal.y > 0.99 && Math.abs(middle.y - 4) < 0.01;
+    const thin = await step(core, "shell", 2, none, TOP);
+    expect(thin.paint).toBeUndefined();
+    const thick = await step(core, "shell", 4, none, TOP);
+    const changed = withPaintSince({ ...thin, color: "#ffcc00" }, thick);
+    expect(changed.color).toBe("#ffcc00");
+    expect(areaOf(facesOf(changed), BLUE, floor)).toBeCloseTo(100, 1);
+    expect(areaOf(facesOf(changed), BLUE)).toBeCloseTo(100, 1);
+    const rounded = await step(core, "fillet", 1, frontTop);
+    expect(rounded.paint).toBeUndefined();
+    expect(areaOf(facesOf(await step(rounded, "shell", 4, none, TOP)), BLUE, floor)).toBeCloseTo(100, 1);
+    // All paint taken off a body that showed both colours stays off.
+    const both = await step(await halves(), "shell", 3, none, TOP);
+    expect(withPaintSince({ ...both, paint: undefined }, await step(await halves(), "shell", 4, none, TOP)).paint).toBeUndefined();
+  });
+
   it("a single body with faces painted in a file keeps its colour on a rim grown wider, and on the lid closed again", async () => {
     const mesh = meshForShape(box("lid", RED, 0));
     const single = splitShapeFromWorldPositions(box("lid", RED, 0), mesh.faces.flatMap((face) => face.flatMap((corner) => mesh.vertices[corner])), "lid", "lid")!;

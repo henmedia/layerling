@@ -717,6 +717,9 @@ function groupBehind(shape: WorkplaneShape): WorkplaneShape | null {
   return withGroupColorBack(restoreShapeBeforeEdgeTreatment(shape, history[at]), history[at].before);
 }
 
+/** Whether a group showed one colour alone, its others inside: then a body made of it has no paint, though none was taken off. */
+const showedOneColor = (group: WorkplaneShape) => (groupLook(group)?.body.paint?.length ?? 0) <= 1;
+
 /**
  * `made`, what a step made of `source`, a body that was a group showing its parts' colours before an earlier step: its
  * paint lies on it already, and the new faces take the colours of the parts as they do on the first step.
@@ -726,7 +729,7 @@ function withPartColorsOnNewFaces(source: WorkplaneShape, made: WorkplaneShape):
   const group = groupBehind(source);
   if (!group) return made;
   // Without paint all of it was taken off since, unless the group showed one colour alone, its others inside.
-  if (!faceStrokes(source).length && (groupLook(group)?.body.paint?.length ?? 0) > 1) return made;
+  if (!faceStrokes(source).length && !showedOneColor(group)) return made;
   const laid = withRebasedPaint({ ...withEveryFaceColored(source) }, { ...made, paint: undefined });
   const known = faceColorsOf(laid);
   if (!known.includes(undefined)) return made;
@@ -831,7 +834,13 @@ export function withColorsBuiltAgain(stale: WorkplaneShape, made: WorkplaneShape
  * body it was made of; the paint of `stale` alone would leave it bare.
  */
 export function withPaintSince(stale: WorkplaneShape, made: WorkplaneShape): WorkplaneShape {
-  if (!stale.paint?.length || !canPaintShape(made)) return { ...made, paint: undefined };
+  if (!canPaintShape(made)) return { ...made, paint: undefined };
+  if (!faceStrokes(stale).length && faceStrokes(made).length) {
+    // A part inside another, which only a thicker wall lays open.
+    const group = groupBehind(stale);
+    if (group && showedOneColor(group)) return { ...made, color: stale.color, paint: [...faceStrokes(made), ...rebasePaintStrokes(stale.paint ?? [], stale, made)] };
+  }
+  if (!stale.paint?.length) return { ...made, paint: undefined };
   const again = withColorsBuiltAgain(stale, made);
   if (again) return again;
   if (!faceStrokes(stale).length || !faceStrokes(made).length) return withRebasedPaint(stale, made);
