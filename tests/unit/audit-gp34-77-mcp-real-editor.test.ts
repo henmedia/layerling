@@ -18,10 +18,13 @@ const seen = vi.hoisted(() => ({
   /** What happens while the kernel builds, and whether the sketch gives a body. */
   meanwhile: null as null | (() => void),
   fails: false,
+  /** How wide the outline and how high the body the kernel was asked for last. */
+  asked: { width: 0, height: 0 },
 }));
 const view = () => seen.view as {
   shapes: WorkplaneShape[];
   onUpdateShape: (id: string, patch: object) => void;
+  onUpdateShapeBatch: (updates: { id: string; patch: object }[]) => void;
   onInteractionActiveChange: (active: boolean) => void;
   onCancelInteraction: () => void;
 };
@@ -39,16 +42,24 @@ vi.mock("@/lib/editorSketchCad", async (original) => {
     seen.meanwhile?.();
     seen.meanwhile = null;
   };
+  /** The body the kernel gives: as large as its outline, and exact at that size. */
+  const built = (body: WorkplaneShape, sketchProfile: SketchProfile, height: number) => {
+    const xs = sketchProfile.points.map((point) => point.x);
+    const zs = sketchProfile.points.map((point) => point.z);
+    const size = { width: Math.max(...xs) - Math.min(...xs), depth: Math.max(...zs) - Math.min(...zs), height };
+    seen.asked = { width: size.width, height };
+    return { ...body, edgeTreatments: undefined, sketchProfile, ...size, ...(body.cadBrepFrame ? { cadBrepFrame: { ...body.cadBrepFrame, ...size } } : {}) };
+  };
   return {
     ...(await original<object>()),
-    sketchBodyAsOperation: async (body: WorkplaneShape, sketchProfile: SketchProfile, sketchOperation: "extrude" | "revolve" | "sweep") => {
+    sketchBodyAsOperation: async (body: WorkplaneShape, sketchProfile: SketchProfile, sketchOperation: "extrude" | "revolve" | "sweep", _settings?: object, height = 10) => {
       await kernel();
-      return seen.fails ? null : { ...body, edgeTreatments: undefined, sketchProfile, sketchOperation: sketchOperation === "extrude" ? undefined : sketchOperation, height: sketchOperation === "extrude" ? 10 : 30 };
+      return seen.fails ? null : { ...built(body, sketchProfile, sketchOperation === "extrude" ? height : 30), sketchOperation: sketchOperation === "extrude" ? undefined : sketchOperation };
     },
     cadShapeFromSketchProfile: async (sketchProfile: SketchProfile, height: number, body: WorkplaneShape) => {
       await kernel();
       if (seen.fails) throw new Error("All profile paths are open");
-      return { ...body, edgeTreatments: undefined, sketchProfile, height };
+      return built(body, sketchProfile, height);
     },
   };
 });
@@ -78,7 +89,7 @@ const sketchProfile = {
 const body = (id: string, more: object = {}) => ({ id, kind: "box", name: id, x: 0, z: 0, elevation: 0, width: 20, depth: 20, height: 20, rotation: 0, color: "#cc8844", ...more }) as unknown as WorkplaneShape;
 
 /** The editor with a sketch body and a box, and its bridge: `run` sends a command and waits for the answer. */
-async function openEditor(more: object = {}) {
+async function openEditor(more: object = {}, others: WorkplaneShape[] = []) {
   const { LayerlingEditor } = await import("@/components/LayerlingEditor");
   const { canonicalizeShape } = await import("@/lib/workplaneShapes");
   const { editorHistoryEntry } = await import("@/lib/editorHistory");
@@ -97,7 +108,7 @@ async function openEditor(more: object = {}) {
     if (asked.type === "result") answers.get(asked.result.commandId)?.(asked.result);
     return { ok: true, json: async () => (asked.type === "poll" ? { command: queue.shift() } : { ok: true }) };
   });
-  const shapes = [body("sketch", { sketchProfile, ...more }), body("box", { x: 60 })].map(canonicalizeShape);
+  const shapes = [body("sketch", { sketchProfile, ...more }), body("box", { x: 60 }), ...others].map(canonicalizeShape);
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
@@ -248,6 +259,72 @@ describe("a drag held while the AI works", () => {
     await act(async () => view().onUpdateShape("box", { x: 1 }));
     await act(async () => { view().onCancelInteraction(); view().onInteractionActiveChange(false); });
     expect(scene()).toEqual([["box", 0], ["box", 60], ["sphere", 100]]);
+    expect(await editor.states()).toBe(2);
+  });
+});
+
+describe("a U channel and its lid (cross-read, 1 and 4)", () => {
+  const channelWithLid = async (of = "ch") => {
+    const { newUChannelLid } = await import("@/lib/bentTubeLid");
+    const { canonicalizeShape } = await import("@/lib/workplaneShapes");
+    const channel = canonicalizeShape(body("ch", { kind: "bentTube", bentTubeProfile: "uChannel", x: 200, width: 40, depth: 40, height: 60 }));
+    const lid = newUChannelLid(channel, 0.2);
+    return [channel, { ...lid, id: "lid", bentTubeLid: { ...lid.bentTubeLid!, of } }] as WorkplaneShape[];
+  };
+
+  it.each([
+    ["the channel", { id: "ch", name: "New" }, 80],
+    ["the lid", { id: "lid", color: "#112233" }, 40],
+  ] as const)("Esc after a drag of the channel's size leaves the two fitting, where the AI changed %s", async (_name, change, width) => {
+    for (const live of [true, false]) {
+      const editor = await openEditor({}, await channelWithLid());
+      const lidAt = editor.find("lid").width - editor.find("ch").width;
+      await act(async () => view().onInteractionActiveChange(true));
+      // With one body dragged its lid follows as it goes, with several only at the end.
+      await act(async () => (live ? view().onUpdateShape("ch", { width: 80 }) : view().onUpdateShapeBatch([{ id: "ch", patch: { width: 80 } }])));
+      expect(editor.find("ch").width).toBe(80);
+      expect((await editor.run("update_object", change)).ok).toBe(true);
+      await act(async () => { view().onCancelInteraction(); view().onInteractionActiveChange(false); });
+      await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
+      expect(editor.find("ch").width).toBe(width);
+      expect(editor.find("lid").width - editor.find("ch").width).toBeCloseTo(lidAt * (width / 40), 1);
+      const { withUChannelLidFollowing } = await import("@/lib/bentTubeLid");
+      expect(withUChannelLidFollowing(view().shapes, "ch").find((shape) => shape.id === "lid")!.width).toBeCloseTo(editor.find("lid").width, 6);
+      expect(editor.find(change.id)).toMatchObject(change);
+      expect(await editor.states()).toBe(2);
+      await act(async () => root?.unmount());
+    }
+  });
+});
+
+describe("a vase's value held while a command lands", () => {
+  it("Esc drops what the vase was asked for and keeps the command's change", async () => {
+    const { applyVaseChange, beginVaseDraft, vaseAsAsked, vaseBeingDragged } = await import("@/lib/vaseDraft");
+    const { vaseDrawingSettings } = await import("@/lib/vaseShape");
+    const vase = body("vase", { kind: "vase", x: 300, width: 90, depth: 90, height: 180 });
+    const editor = await openEditor({}, [vase]);
+    const before = editor.find("vase");
+    const asked = { ...vaseDrawingSettings(before), corners: 7 };
+    let hold: { end: () => void } | null = null;
+    // The command waits for the kernel when the person takes hold; one that comes later is refused.
+    seen.meanwhile = () => {
+      view().onInteractionActiveChange(true);
+      hold = beginVaseDraft("vase", () => view().onInteractionActiveChange(false));
+      const shape = editor.find("vase");
+      applyVaseChange(shape, asked as never, (patch) => view().onUpdateShape("vase", patch));
+    };
+    expect(await editor.run("update_object", { id: "sketch", name: "New", sketchOperation: "revolve" })).toMatchObject({ ok: true });
+    expect(vaseBeingDragged()).toBe(true);
+    expect((await editor.run("create_shape", { kind: "sphere" })).ok).toBe(false);
+    // The view shows a step of it, the design has the vase as it was.
+    expect(editor.find("vase")).not.toEqual(before);
+    await act(async () => { view().onCancelInteraction(); });
+    await act(async () => { hold!.end(); });
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
+    expect(vaseBeingDragged()).toBe(false);
+    expect(vaseAsAsked(editor.find("vase"))).toBe(editor.find("vase"));
+    expect(editor.find("vase")).toEqual(before);
+    expect(editor.find("sketch")).toMatchObject({ name: "New", sketchOperation: "revolve" });
     expect(await editor.states()).toBe(2);
   });
 });

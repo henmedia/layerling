@@ -6875,7 +6875,8 @@ export function LayerlingEditor({
   const interactionCancelRef = useRef<{ shapes: WorkplaneShape[]; step: EditorHistoryEntry | undefined } | null>(null);
   const cancelInteraction = useCallback(() => {
     const kept = interactionCancelRef.current;
-    const start = kept?.shapes ?? interactionStartShapesRef.current;
+    // A U channel and its lid: the command changed one of them, so only the other went back to its size before the drag.
+    const start = kept ? withUChannelLidsFollowing(interactionStartShapesRef.current ?? kept.shapes, kept.shapes) : interactionStartShapesRef.current;
     if (!start || !projectInteractionActiveRef.current) return;
     interactionCancelRef.current = null;
     shapesRef.current = start;
@@ -6888,7 +6889,6 @@ export function LayerlingEditor({
       // The command's step held the body halfway through the drag: it is the same step without it.
       const newest = historyIndexRef.current === historyRef.current.length - 1 && historyRef.current.at(-1) === kept.step;
       appendHistoryEntry(editorHistoryEntry(start, selectedIdsRef.current, notesRef.current, placementWorkplaneRef.current), newest);
-      interactionStartShapesRef.current = start;
     }
     setNotice(t("status.dragCancelled"));
   }, [appendHistoryEntry, syncProjectShapes]);
