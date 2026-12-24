@@ -1,4 +1,5 @@
 import { canonicalizeShape, preservesEdgeTreatmentSize, resizedImportedMeshPositions, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
+import { withPaintOnCoarserMesh } from "@/lib/pieceOfPaintedBody";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /**
@@ -15,7 +16,8 @@ export function meshSimplifySourcePositions(shape: WorkplaneShape): number[] | u
  * The body with its mesh replaced by a simplified one (`positions`, from meshSimplifySourcePositions), or null when
  * that is no reduction. What comes out is a plain mesh: the file it was imported from, its exact B-Rep, the parts of a
  * group, the edge history, the settings of a turned parametric body or a QR code, the sketch it was built from and a surface texture all describe the mesh that was - they
- * do not come along, or the next load, export, regroup or resize would bring the old triangles back.
+ * do not come along, or the next load, export, regroup or resize would bring the old triangles back. Paint read from a
+ * file names the old triangles too: it goes over where it fits, else it stays out (withPaintOnCoarserMesh).
  */
 export function simplifiedMeshShape(shape: WorkplaneShape, positions: number[]): WorkplaneShape | null {
   const source = shape.importedMesh;
@@ -23,7 +25,7 @@ export function simplifiedMeshShape(shape: WorkplaneShape, positions: number[]):
   if (!source || triangleCount < 4 || triangleCount >= source.triangleCount) return null;
   // Simplified as it stands: the mesh is at the body's size now.
   const asStanding = preservesEdgeTreatmentSize(shape);
-  return canonicalizeShape({
+  return withPaintOnCoarserMesh(shape, canonicalizeShape({
     ...shape,
     kind: "mesh",
     importedMesh: {
@@ -69,5 +71,5 @@ export function simplifiedMeshShape(shape: WorkplaneShape, positions: number[]):
     surfaceTextureMask: undefined,
     keepShapeZone: undefined,
     surfaceTextureLayers: undefined,
-  });
+  }));
 }
