@@ -201,6 +201,11 @@ export function saveLayerViewCamera(state: ThreeState) {
   savedCameras.set(state, presentationCameraOf(state));
 }
 
+/** The camera from before the layer view while that is open: what a design left meanwhile opens with again. */
+export function cameraBeforeLayerView(state: ThreeState): PresentationCameraSnapshot | null {
+  return savedCameras.get(state) ?? null;
+}
+
 /**
  * Puts the camera back where it was when the layer view opened, as leaving the presentation does: a view still gliding
  * stops, and a projection switched or a saved view shown meanwhile is taken back too.
