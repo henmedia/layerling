@@ -45,7 +45,7 @@ function FavoriteSlots({ items, vertical }: { items: FavoriteItem[]; vertical: b
    * A touch screen sends no drag events: there a favourite is held for a moment, then moved onto another one. Held and
    * let go without moving, the press opens the favourite's menu instead (the long press of the toolbar).
    */
-  const touchRef = useRef<{ pointerId: number; id: string; x: number; y: number; timer: number; lifted: boolean; moved: boolean } | null>(null);
+  const touchRef = useRef<{ pointerId: number; heldBy: Element | null; id: string; x: number; y: number; timer: number; lifted: boolean; moved: boolean } | null>(null);
   const swallowClickRef = useRef(false);
   // The button a mouse drag began on, and whether that drag moved a favourite (#2920).
   const pressedRef = useRef<HTMLButtonElement | null>(null);
@@ -95,7 +95,7 @@ function FavoriteSlots({ items, vertical }: { items: FavoriteItem[]; vertical: b
     if (touchRef.current) endTouch();
     // A move moves the slot in the page, and then the browser often sends no click at all: a new touch starts clean.
     swallowClickRef.current = false;
-    const touch = { pointerId: event.pointerId, id, x: event.clientX, y: event.clientY, timer: 0, lifted: false, moved: false };
+    const touch = { pointerId: event.pointerId, heldBy: null as Element | null, id, x: event.clientX, y: event.clientY, timer: 0, lifted: false, moved: false };
     touch.timer = window.setTimeout(() => {
       touch.lifted = true;
       setLifted(id);
@@ -114,6 +114,7 @@ function FavoriteSlots({ items, vertical }: { items: FavoriteItem[]; vertical: b
     // Held by the slot itself: a touch on its edge, beside the button, still ends here when it is let go elsewhere.
     if (far) {
       touch.moved = true;
+      touch.heldBy = event.currentTarget;
       capturePointer(event.currentTarget, event.pointerId);
     }
     const slot = slotAt(event.clientX, event.clientY);
@@ -199,10 +200,10 @@ export function FavoritesRibbonGroup({ items, foldBox, sectionProps }: {
   foldBox: ReactNode;
   sectionProps: Record<string, unknown>;
 }) {
-  const pressRef = useRef<{ pointerId: number; x: number; y: number } | null>(null);
+  const pressRef = useRef<{ pointerId: number; heldBy: Element | null; x: number; y: number } | null>(null);
   const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.button !== 0 || dragHeldByAnotherPointer(pressRef.current, event.pointerId)) return;
-    pressRef.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
+    pressRef.current = { pointerId: event.pointerId, heldBy: event.currentTarget, x: event.clientX, y: event.clientY };
     capturePointer(event.currentTarget, event.pointerId);
   };
   const onPointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -298,7 +299,7 @@ function FloatingBar({ items, favorites }: { items: FavoriteItem[]; favorites: F
   const vertical = columns === 1 && items.length > 1;
   const name = t("favorites.title");
   const toolsRef = useRef<HTMLDivElement>(null);
-  const resizeRef = useRef<{ pointerId: number; left: number; slot: number } | null>(null);
+  const resizeRef = useRef<{ pointerId: number; heldBy: Element | null; left: number; slot: number } | null>(null);
   const [liveColumns, setLiveColumns] = useState<number | null>(null);
   const shownColumns = liveColumns ?? columns;
   // A bar that grows near an edge (wider, unfolded, larger controls) is put back inside by the panel itself (watchSize).
@@ -346,7 +347,7 @@ function FloatingBar({ items, favorites }: { items: FavoriteItem[]; favorites: F
     event.preventDefault();
     event.stopPropagation();
     capturePointer(event.currentTarget, event.pointerId);
-    resizeRef.current = { pointerId: event.pointerId, left: tools.getBoundingClientRect().left, slot: first.getBoundingClientRect().width || 40 };
+    resizeRef.current = { pointerId: event.pointerId, heldBy: event.currentTarget, left: tools.getBoundingClientRect().left, slot: first.getBoundingClientRect().width || 40 };
   };
   /**
    * The columns the pointer asks for, counted from where the bar's left edge was when the drag began. Pulled wider near

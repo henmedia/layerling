@@ -17,6 +17,7 @@ import type { ThreeState } from "@/components/workplane/ViewportOverlays";
 import { forgetFavoriteToolsCache, readFavoriteTools, setFavoriteTool, setFavoritesFloating } from "@/lib/favoriteTools";
 import { capturePointer, dragHeldByAnotherPointer } from "@/lib/pointerCapture";
 import { useMovablePanel } from "@/lib/useMovablePanel";
+import { installRangeTouch, rangeThumbX } from "@/lib/rangeTouch";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import type { SketchNote, WorkplaneShape } from "@/types/layerling";
 
@@ -59,16 +60,25 @@ function pointer(target: EventTarget, type: string, pointerId: number, clientX =
 }
 
 describe("whether another pointer holds a drag", () => {
-  it("asks the browser, so a drag that lost its pointer blocks nothing", () => {
+  it("asks the element the drag holds, so a drag that lost its pointer blocks nothing", () => {
     const grip = document.createElement("div");
     expect(dragHeldByAnotherPointer(null, 2)).toBe(false);
     capturePointer(grip, 1);
-    expect(dragHeldByAnotherPointer({ pointerId: 1 }, 2)).toBe(true);
-    expect(dragHeldByAnotherPointer({ pointerId: 1 }, 1)).toBe(false);
+    expect(dragHeldByAnotherPointer({ pointerId: 1, heldBy: grip }, 2)).toBe(true);
+    expect(dragHeldByAnotherPointer({ pointerId: 1, heldBy: grip }, 1)).toBe(false);
     held.delete(1);
-    expect(dragHeldByAnotherPointer({ pointerId: 1 }, 2)).toBe(false);
-    // Never captured (the pointer was gone before): nobody holds it.
-    expect(dragHeldByAnotherPointer({ pointerId: 7 }, 2)).toBe(false);
+    expect(dragHeldByAnotherPointer({ pointerId: 1, heldBy: grip }, 2)).toBe(false);
+    // Never captured (a favourite only touched): nobody holds it.
+    expect(dragHeldByAnotherPointer({ pointerId: 7, heldBy: null }, 2)).toBe(false);
+  });
+
+  it("does not take the same pointer dragging something else now (a mouse is always the same one) for it", () => {
+    const lost = document.createElement("div");
+    const other = document.createElement("div");
+    capturePointer(lost, 1);
+    capturePointer(other, 1);
+    expect(dragHeldByAnotherPointer({ pointerId: 1, heldBy: lost }, 2)).toBe(false);
+    expect(dragHeldByAnotherPointer({ pointerId: 1, heldBy: other }, 2)).toBe(true);
   });
 });
 
@@ -118,9 +128,91 @@ describe("a value in the properties panel", () => {
     expect(interactions).toEqual([true, false]);
   });
 
-  it("held by its slider stays held when a second finger taps the same slider", () => {
+  it("held by its slider is let go when the window loses the focus: the end of the drag never comes then", () => {
     const { interactions, slider } = mount();
-    // The browser captures a finger for what it landed on by itself.
+    pointer(slider, "pointerdown", 1);
+    expect(interactions).toEqual([true]);
+    act(() => { window.dispatchEvent(new Event("blur")); });
+    expect(interactions).toEqual([true, false]);
+    pointer(window, "pointerdown", 2);
+    pointer(window, "pointerup", 2);
+    expect(interactions).toEqual([true, false]);
+    // Nothing of it is left to end the next drag early.
+    pointer(slider, "pointerdown", 3);
+    pointer(window, "pointerup", 1);
+    expect(interactions).toEqual([true, false, true]);
+    pointer(window, "pointerup", 3);
+    expect(interactions).toEqual([true, false, true, false]);
+  });
+
+  /*
+   * What a finger really meets: the stylesheet takes the sliders from it, and lib/rangeTouch.ts hands the slider made-up
+   * events, which capture nothing. Its listener only takes trusted events, so it is called with them directly.
+   */
+  describe("with a finger on the slider's knob", () => {
+    const fingers = () => {
+      const down = vi.spyOn(window, "addEventListener");
+      installRangeTouch();
+      const own = down.mock.calls.find(([type]) => type === "pointerdown")?.[1] as ((event: unknown) => void) | undefined;
+      if (own) listener = own;
+      down.mockRestore();
+      const { interactions, slider } = mount();
+      slider.style.pointerEvents = "none";
+      vi.spyOn(slider, "getBoundingClientRect").mockReturnValue({ left: 0, top: 0, width: 217, height: 16, right: 217, bottom: 16, x: 0, y: 0, toJSON: () => ({}) } as DOMRect);
+      const knob = () => rangeThumbX({ left: 0, width: 217, min: Number(slider.min), max: Number(slider.max), value: Number(slider.value) });
+      const press = (pointerId: number, isPrimary = false) => {
+        const event = { isTrusted: true, type: "pointerdown", target: slider, clientX: knob(), clientY: 8, pointerId, pointerType: "touch", isPrimary, button: 0, buttons: 1, preventDefault: vi.fn(), stopPropagation: vi.fn() };
+        act(() => listener(event));
+        return event;
+      };
+      const presses: number[] = [];
+      slider.addEventListener("pointerdown", (event) => presses.push((event as PointerEvent).pointerId));
+      return { interactions, slider, press, presses };
+    };
+    let listener: (event: unknown) => void = () => { throw new Error("not installed"); };
+    const lift = (pointerId: number) => pointer(window, "pointerup", pointerId);
+
+    it("a second one on the same knob changes nothing, and the first one's end is the drag's end", () => {
+      const { interactions, press, presses } = fingers();
+      press(1, true);
+      const second = press(2);
+      expect(second.stopPropagation).toHaveBeenCalled();
+      expect(presses).toEqual([1]);
+      lift(2);
+      expect(interactions).toEqual([true]);
+      lift(1);
+      expect(interactions).toEqual([true, false]);
+      press(3, true);
+      lift(3);
+      expect(presses).toEqual([1, 3]);
+      expect(interactions).toEqual([true, false, true, false]);
+    });
+
+    it("one whose end never came holds the slider no longer than to the window's loss of focus or the next first finger", () => {
+      const { interactions, slider, press, presses } = fingers();
+      const ends: string[] = [];
+      slider.addEventListener("pointercancel", () => ends.push("cancel"));
+      press(1, true);
+      act(() => { window.dispatchEvent(new Event("blur")); });
+      expect(ends).toEqual(["cancel"]);
+      expect(interactions).toEqual([true, false]);
+      press(2, true);
+      // A finger is only the first one when no other is down: the one before it is gone.
+      press(3, true);
+      expect(presses).toEqual([1, 2, 3]);
+      lift(3);
+      expect(interactions.at(-1)).toBe(false);
+      // Nothing of the lost ones keeps the page from scrolling.
+      const scroll = new Event("touchmove", { bubbles: true, cancelable: true });
+      window.dispatchEvent(scroll);
+      expect(scroll.defaultPrevented).toBe(false);
+    });
+  });
+
+  it("held by its slider stays held when a second finger taps a slider the browser itself drives", () => {
+    const { interactions, slider } = mount();
+    // Only the very first finger on a page the mouse was used on: the slider is still the browser's, which captures the
+    // finger for it by itself. Every later one goes through lib/rangeTouch.ts, above.
     held.set(1, slider);
     pointer(slider, "pointerdown", 1);
     held.set(2, slider);
@@ -203,6 +295,26 @@ describe("the handle of a bar", () => {
     expect(toggled).not.toHaveBeenCalled();
     pointer(handle, "pointerdown", 1, 100, 10);
     pointer(handle, "pointerup", 1, 100, 10);
+    act(() => { handle.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1, clientX: 100, clientY: 10 })); });
+    expect(toggled).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("the handle of a bar let go without a click", () => {
+  it("folds the bar for a finger while the mouse drags something else", () => {
+    const toggled = vi.fn();
+    function Bar() {
+      const move = useMovablePanel<HTMLDivElement>("gp34-67.bar2", { area: (panel) => panel.closest<HTMLElement>(".layerling-editor"), handleIgnores: "input" });
+      return createElement("div", { ref: move.panelRef, style: move.style }, createElement(CameraBarHandle, { move, collapsed: false, onToggle: toggled, name: "Bar", showLabel: "show", hideLabel: "hide" }));
+    }
+    show(createElement(Bar));
+    const handle = host.querySelector(".camera-controls-handle")!;
+    pointer(handle, "pointerdown", 1, 10, 10);
+    pointer(handle, "pointermove", 1, 100, 10);
+    pointer(handle, "pointerup", 1, 100, 10);
+    capturePointer(document.createElement("div"), 1);
+    pointer(handle, "pointerdown", 2, 100, 10);
+    pointer(handle, "pointerup", 2, 100, 10);
     act(() => { handle.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1, clientX: 100, clientY: 10 })); });
     expect(toggled).toHaveBeenCalledTimes(1);
   });

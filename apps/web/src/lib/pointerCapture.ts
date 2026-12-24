@@ -6,22 +6,21 @@
 export function capturePointer(element: Element | null | undefined, pointerId: number) {
   try {
     element?.setPointerCapture(pointerId);
-    for (const [id, holder] of holders) if (!holder.hasPointerCapture?.(id)) holders.delete(id);
-    if (element) holders.set(pointerId, element);
   } catch {
     // Nothing to capture any more.
   }
 }
 
-/** The element each pointer was captured by last; what is let go again is dropped with the next capture. */
-const holders = new Map<number, Element>();
+/** The pointer a drag belongs to and the element that captured it; null as long as none did. */
+export type HeldDrag = { pointerId: number; heldBy: Element | null };
 
 /**
  * Whether a drag that is running belongs to another pointer that is still down: a second finger on the same grip, or on
  * another grip of the same part, must not take the drag over, or the first finger's end is never heard. Asked of the
- * browser and not of the drag alone: one whose end never came (the pointer left without a word) gives way to the next press.
+ * element the drag holds and not of the drag alone: one whose end never came (the pointer left without a word) gives way
+ * to the next press, also when the same pointer drags something else by then (a mouse always has the same number).
  */
-export function dragHeldByAnotherPointer(drag: { pointerId: number } | null | undefined, pointerId: number) {
+export function dragHeldByAnotherPointer(drag: HeldDrag | null | undefined, pointerId: number) {
   if (!drag || drag.pointerId === pointerId) return false;
-  return holders.get(drag.pointerId)?.hasPointerCapture?.(drag.pointerId) === true;
+  return drag.heldBy?.hasPointerCapture?.(drag.pointerId) === true;
 }

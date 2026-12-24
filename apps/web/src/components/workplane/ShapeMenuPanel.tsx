@@ -37,6 +37,7 @@ const RESIZE_HANDLES: { id: string; x: -1 | 0 | 1; y: 0 | 1 }[] = [
 
 type ResizeDrag = {
   pointerId: number;
+  heldBy: Element | null;
   x: -1 | 0 | 1;
   y: 0 | 1;
   startX: number;
@@ -172,6 +173,7 @@ export function ShapeMenuPanel({
     const areaHeight = area.clientHeight;
     dragRef.current = {
       pointerId: event.pointerId,
+      heldBy: event.currentTarget,
       x,
       y,
       startX: event.clientX,
@@ -225,7 +227,7 @@ export function ShapeMenuPanel({
     const dy = y === 0 ? 0 : arrow[1] * KEY_STEP * measured.scale;
     if (dx === 0 && dy === 0) return;
     const drag: ResizeDrag = {
-      pointerId: -1,
+      pointerId: -1, heldBy: null,
       x,
       y,
       startX: 0,

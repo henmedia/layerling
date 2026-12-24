@@ -115,7 +115,7 @@ export function CameraBarHandle({ move, collapsed, onToggle, name, showLabel, hi
   /** The name is shown; a bar opened by hovering has its arrow as if folded, but no name. */
   showName?: boolean;
 }) {
-  const pressRef = useRef<{ pointerId: number; x: number; y: number } | null>(null);
+  const pressRef = useRef<{ pointerId: number; heldBy: Element | null; x: number; y: number } | null>(null);
   return (
     <div
       className="camera-controls-handle"
@@ -124,7 +124,7 @@ export function CameraBarHandle({ move, collapsed, onToggle, name, showLabel, hi
       {...move.handleProps}
       onPointerDownCapture={(event) => {
         if (event.button !== 0 || dragHeldByAnotherPointer(pressRef.current, event.pointerId)) return;
-        pressRef.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
+        pressRef.current = { pointerId: event.pointerId, heldBy: event.currentTarget, x: event.clientX, y: event.clientY };
       }}
       onPointerCancelCapture={(event) => { if (pressRef.current?.pointerId === event.pointerId) pressRef.current = null; }}
       onClick={(event) => {

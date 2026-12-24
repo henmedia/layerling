@@ -146,7 +146,7 @@ export function ShellWallsPlan({
   const begin = (event: ReactPointerEvent<SVGElement>, index: number, part: "move" | "from" | "to") => {
     event.stopPropagation();
     if (wallsLocked) return;
-    if (drag.current && dragHeldByAnotherPointer({ pointerId: drag.current.pointer }, event.pointerId)) return;
+    if (drag.current && dragHeldByAnotherPointer({ pointerId: drag.current.pointer, heldBy: svgRef.current }, event.pointerId)) return;
     onPick({ type: "wall", index });
     if (event.button > 0) return;
     const at = place(event);

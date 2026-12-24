@@ -2848,7 +2848,7 @@ function CustomSnapGridList({
   const [sizeDrafts, setSizeDrafts] = useState<Record<number, string>>({});
   const [nameDrafts, setNameDrafts] = useState<Record<number, string>>({});
   // The row being dragged and where it would land; the rows show that order until the grip is let go.
-  const [drag, setDrag] = useState<{ from: number; to: number; pointerId: number } | null>(null);
+  const [drag, setDrag] = useState<{ from: number; to: number; pointerId: number; heldBy: Element | null } | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   // A measure moved with the arrow keys keeps the focus on its grip, so the next press moves it further.
   const gripToFocus = useRef<number | null>(null);
@@ -2915,7 +2915,7 @@ function CustomSnapGridList({
                 onPointerDown={(event) => {
                   if (event.button !== 0 || dragHeldByAnotherPointer(drag, event.pointerId)) return;
                   capturePointer(event.currentTarget, event.pointerId);
-                  setDrag({ from: index, to: index, pointerId: event.pointerId });
+                  setDrag({ from: index, to: index, pointerId: event.pointerId, heldBy: event.currentTarget });
                 }}
                 onPointerMove={(event) => {
                   if (drag?.from !== index || drag.pointerId !== event.pointerId) return;

@@ -27,7 +27,7 @@ const PAGE_STEP = 0.8;
 const REPEAT_DELAY_MS = 350;
 const REPEAT_EVERY_MS = 30;
 
-type Drag = { axis: Axis; pointerId: number; startPx: number; trackPx: number; metrics: ScrollAxisMetrics; window: number; moved: number; direction: THREE.Vector3 };
+type Drag = { axis: Axis; pointerId: number; heldBy: Element | null; startPx: number; trackPx: number; metrics: ScrollAxisMetrics; window: number; moved: number; direction: THREE.Vector3 };
 
 export function ViewScrollbars({ threeRef }: { threeRef: MutableRefObject<ThreeState | null> }) {
   useLanguage();
@@ -242,6 +242,7 @@ export function ViewScrollbars({ threeRef }: { threeRef: MutableRefObject<ThreeS
     drag.current = {
       axis,
       pointerId: event.pointerId,
+      heldBy: event.currentTarget,
       startPx: axis === "x" ? event.clientX : event.clientY,
       trackPx,
       metrics,

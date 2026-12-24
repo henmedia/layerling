@@ -22,7 +22,7 @@ const PAGE_STEP = 0.8;
 const REPEAT_DELAY_MS = 350;
 const REPEAT_EVERY_MS = 30;
 
-type Drag = { axis: Axis; pointerId: number; startPx: number; trackPx: number; metrics: ScrollAxisMetrics; window: number; moved: number };
+type Drag = { axis: Axis; pointerId: number; heldBy: Element | null; startPx: number; trackPx: number; metrics: ScrollAxisMetrics; window: number; moved: number };
 
 export type SketchScrollbarsProps = {
   /** The middle of the view, in the sketch's millimetres. */
@@ -112,7 +112,7 @@ export function SketchScrollbars({ pan, board, shown, viewPx, onSlide }: SketchS
     }
     // A drag holds on to the track as it was, so the thumb stays under the pointer while the view moves.
     capturePointer(event.currentTarget, event.pointerId);
-    drag.current = { axis, pointerId: event.pointerId, startPx: axis === "x" ? event.clientX : event.clientY, trackPx, metrics: now, window: axis === "x" ? shown.width : shown.depth, moved: 0 };
+    drag.current = { axis, pointerId: event.pointerId, heldBy: event.currentTarget, startPx: axis === "x" ? event.clientX : event.clientY, trackPx, metrics: now, window: axis === "x" ? shown.width : shown.depth, moved: 0 };
     track.classList.add("dragging");
   };
 

@@ -1479,7 +1479,7 @@ export function NoteOverlay({
   onRemove: (noteId: string) => void;
   onEditingIdChange: (noteId: string | null) => void;
 }) {
-  const pointCardDrag = useRef<{ pointerId: number; startX: number; startY: number; origin: PointCardOffset } | null>(null);
+  const pointCardDrag = useRef<{ pointerId: number; heldBy: Element | null; startX: number; startY: number; origin: PointCardOffset } | null>(null);
   // The card or pin touched last stands in front of the others, whatever its place in the list (#329).
   const [frontId, setFrontId] = useState<string | null>(null);
   const pressedPinRef = useRef<string | null>(null);
@@ -1547,7 +1547,7 @@ export function NoteOverlay({
                   onPointerDown={(event) => {
                     if (event.button !== 0 || dragHeldByAnotherPointer(pointCardDrag.current, event.pointerId)) return;
                     capturePointer(event.currentTarget, event.pointerId);
-                    pointCardDrag.current = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, origin: offset };
+                    pointCardDrag.current = { pointerId: event.pointerId, heldBy: event.currentTarget, startX: event.clientX, startY: event.clientY, origin: offset };
                   }}
                   onPointerMove={(event) => {
                     const drag = pointCardDrag.current;
@@ -1610,7 +1610,7 @@ export function NoteOverlay({
                   onPointerDown={(event) => {
                     if (event.button !== 0 || dragHeldByAnotherPointer(pointCardDrag.current, event.pointerId)) return;
                     capturePointer(event.currentTarget, event.pointerId);
-                    pointCardDrag.current = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, origin: offset };
+                    pointCardDrag.current = { pointerId: event.pointerId, heldBy: event.currentTarget, startX: event.clientX, startY: event.clientY, origin: offset };
                   }}
                   onPointerMove={(event) => {
                     const drag = pointCardDrag.current;

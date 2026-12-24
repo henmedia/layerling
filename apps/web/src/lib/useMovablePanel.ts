@@ -89,7 +89,7 @@ export function useMovablePanel<T extends HTMLElement = HTMLDivElement>(storageK
   const [placement, setPlacement] = useState<Placement | null>(null);
   const placementRef = useRef(placement);
   placementRef.current = placement;
-  const dragRef = useRef<{ pointerId: number; startX: number; startY: number; left: number; top: number; moved?: boolean; to?: PanelPosition } | null>(null);
+  const dragRef = useRef<{ pointerId: number; heldBy: Element | null; startX: number; startY: number; left: number; top: number; moved?: boolean; to?: PanelPosition } | null>(null);
   /** The spot the panel was dragged away from, when it was docked. */
   const dockRef = useRef<PanelPosition | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -320,7 +320,7 @@ export function useMovablePanel<T extends HTMLElement = HTMLDivElement>(storageK
       // A remembered spot that was not used (the panel opened out of sight) is none to go back to during the drag.
       wantedRef.current = null;
     }
-    dragRef.current = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, left, top };
+    dragRef.current = { pointerId: event.pointerId, heldBy: event.currentTarget, startX: event.clientX, startY: event.clientY, left, top };
     setDragging(true);
   }, [measure, handleIgnores]);
 

@@ -16413,7 +16413,7 @@ export function RangeProperty({
   };
   // Dragging the field's name to the left or right changes the value, as in Blender or Figma: a wheel notch for every few pixels,
   // with the same keys as the wheel. A drag that moved does not then put the cursor into the field, as a click on the name does.
-  const scrubRef = useRef<{ pointerId: number; x: number; start: number; moved: boolean } | null>(null);
+  const scrubRef = useRef<{ pointerId: number; heldBy: Element | null; x: number; start: number; moved: boolean } | null>(null);
   const scrubbedRef = useRef(false);
   const scrubbable = !disabled && !editing && !mixed;
   const endScrub = (event: ReactPointerEvent<HTMLSpanElement>) => {
@@ -16549,7 +16549,7 @@ export function RangeProperty({
             // The end of the last drag never came: what it held is let go before the new one begins.
             if (scrubRef.current?.moved) holdInteraction(false, "scrub");
             capturePointer(event.currentTarget, event.pointerId);
-            scrubRef.current = { pointerId: event.pointerId, x: event.clientX, start: controlValue, moved: false };
+            scrubRef.current = { pointerId: event.pointerId, heldBy: event.currentTarget, x: event.clientX, start: controlValue, moved: false };
           }}
           onPointerMove={(event) => {
             const scrub = scrubRef.current;
@@ -16654,7 +16654,8 @@ export function RangeProperty({
           onBlur={() => holdInteraction(false, "slider")}
           onPointerDown={(event) => {
             const pointerId = event.pointerId;
-            // A second finger on the slider the first one still drags: the first one's end is the drag's end.
+            // A second finger on the slider the first one still drags: the first one's end is the drag's end. That is for a
+            // slider the browser drives; the one a finger drives lib/rangeTouch.ts keeps from a second one.
             const pressed = sliderPointerRef.current;
             if (pressed !== null && pressed !== pointerId && event.currentTarget.hasPointerCapture?.(pressed)) return;
             window.clearTimeout(sliderReleaseTimerRef.current);
@@ -16667,13 +16668,17 @@ export function RangeProperty({
             const remove = () => {
               window.removeEventListener("pointerup", letGo, true);
               window.removeEventListener("pointercancel", letGo, true);
+              window.removeEventListener("blur", finish);
               if (sliderReleaseListenerRef.current !== remove) return;
               sliderReleaseListenerRef.current = null;
               sliderPointerRef.current = null;
             };
             // Another finger lifted elsewhere is none of the slider's business.
             const letGo = (released: PointerEvent) => {
-              if (released.pointerId !== pointerId) return;
+              if (released.pointerId === pointerId) finish();
+            };
+            // Once the window has lost the focus the release may never come, and the editor's keys stayed off.
+            const finish = () => {
               remove();
               endSliderDrag();
               holdInteraction(false, "slider");
@@ -16681,6 +16686,7 @@ export function RangeProperty({
             sliderReleaseListenerRef.current = remove;
             window.addEventListener("pointerup", letGo, true);
             window.addEventListener("pointercancel", letGo, true);
+            window.addEventListener("blur", finish);
           }}
           onChange={(event) => handleSliderChange(Number(event.currentTarget.value))}
           onDoubleClick={() => onDefault?.()}
