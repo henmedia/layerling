@@ -542,7 +542,7 @@ const REFUSED = new Error("the browser refused");
 function simulate(seed: number, options: Options = {}) {
   const random = rolls(seed);
   const found: string[] = [];
-  const did = { uploads: 0, copies: 0, reloads: 0, unsentAfterReload: 0, merges: 0, renames: 0, handedOnWaiting: 0, byHand: 0, crashes: 0, refusals: 0, unsure: 0, limits: 0, otherTabBusy: 0, stopLifted: 0, leftToOther: 0 };
+  const did = { uploads: 0, copies: 0, reloads: 0, unsentAfterReload: 0, merges: 0, renames: 0, handedOnWaiting: 0, byHand: 0, crashes: 0, refusals: 0, unsure: 0, limits: 0, otherTabBusy: 0, stopLifted: 0 };
   /** Which body each was made from. */
   const from = new Map<string, string | null>([["x", null]]);
   /** What a browser's storage or the server had once. The rest goes with the page, whatever the rules are. */
@@ -656,16 +656,13 @@ function simulate(seed: number, options: Options = {}) {
         return false;
       }
     };
-    const unsentHere = (): { state: HeldDesignState; unsure: boolean; leftTo?: boolean } | null => {
+    const unsentHere = (): { state: HeldDesignState; unsure: boolean } | null => {
       if (options.fault === "main") return null;
       if (open) {
         if (holder.unsure()) return { state: open.mine, unsure: true };
         const unsent = holder.unsent(designPartsOf(open.mine), open.mine.bodies);
         if (unsent && !holder.onlyShows()) return { state: open.mine, unsure: false };
-        if (!cached || (on.list.at <= cached.at && !(holder.ofAnotherTab() && on.copy.at > cached.at))) {
-          const leftTo = unsent && holder.ofAnotherTab() && otherIsBusy();
-          return unsent ? { state: open.mine, unsure: leftTo, leftTo } : null;
-        }
+        if (!cached || (on.list.at <= cached.at && !(holder.ofAnotherTab() && on.copy.at > cached.at))) return unsent ? { state: open.mine, unsure: false } : null;
         const { at, state } = on.copy;
         const look = serverDesignParts(name, storage);
         return look.recorded() && (!look.restore(at, designPartsOf(state), state.bodies) || look.unsent(designPartsOf(state), state.bodies)) ? { state, unsure: true } : null;
@@ -848,11 +845,6 @@ function simulate(seed: number, options: Options = {}) {
           return;
         }
         const sameFile = options.fault === "main" ? false : holder.standsOn(revision);
-        // Nothing to take over: the file is the one the change was made in, and the other tab sends it.
-        if (open && here?.leftTo && sameFile) {
-          did.leftToOther += 1;
-          return;
-        }
         const joined = here ? mergedDesign(holder, here.state, theirs, { sameFile, unsure: here.unsure }) : null;
         if (joined) did.merges += 1;
         const known = options.fault === "main" ? null : holder.knownSides();
@@ -1095,7 +1087,7 @@ describe("two computers and a server in any order: bodies, notes and what stands
       for (const [key, count] of Object.entries(run.did)) did[key] = (did[key] ?? 0) + count;
     }
     expect(failed.slice(0, 12), `${failed.length} of ${runs}`).toEqual([]);
-    const onlyWith: Record<string, boolean | undefined> = { crashes: options.crashes, refusals: options.refusals, unsure: options.crashes, limits: options.limits, otherTabBusy: options.tabs, stopLifted: options.tabs && options.limits, leftToOther: options.tabs, handedOnWaiting: !options.tabs };
+    const onlyWith: Record<string, boolean | undefined> = { crashes: options.crashes, refusals: options.refusals, unsure: options.crashes, limits: options.limits, otherTabBusy: options.tabs, stopLifted: options.tabs && options.limits, handedOnWaiting: !options.tabs };
     for (const [key, count] of Object.entries(did)) if (onlyWith[key] ?? !(key in onlyWith)) expect(count, key).toBeGreaterThan(runs / 40);
   };
   const faults = (fault: Fault, options: Options = {}, runs = 60) => new Set(Array.from({ length: runs }, (_, seed) => simulate(seed, { ...options, fault }).found).flat());

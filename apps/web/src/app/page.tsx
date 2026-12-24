@@ -1785,9 +1785,10 @@ export default function Home() {
    * What a working copy has that never reached its server file, as a whole state; null where there is nothing, or where
    * nothing was ever known of the file. `unsure`: it may have something (the rule in lib/serverDesignParts.ts). From the
    * editor that has the design open, otherwise from the browser's copy. `beside`: that copy, though an editor is open that
-   * does not show it and will put its own state in its place. `leftTo`: the editor only shows what another tab is sending.
+   * does not show it and will put its own state in its place. What the
+   * editor only shows of another tab is its own here all the same: whether that tab sends it nobody can say for sure.
    */
-  const unsentHere = async (project: DashboardProject): Promise<{ state: HeldDesignState; unsure: boolean; beside?: boolean; leftTo?: boolean } | null> => {
+  const unsentHere = async (project: DashboardProject): Promise<{ state: HeldDesignState; unsure: boolean; beside?: boolean } | null> => {
     const open = serverPartsOf(project.id).holds?.();
     if (open) {
       if (serverPartsOf(project.id).unsure()) return { state: open, unsure: true };
@@ -1800,11 +1801,8 @@ export default function Home() {
         && sameNotes(designPartsOf(inPage).notes, designPartsOf(open).notes));
       if (shows && (project.revision ?? 0) <= (inPage?.revision ?? 0)) {
         // That one may have gone before it wrote the list.
-        const storedSince = serverPartsOf(project.id).ofAnotherTab() && ((await loadProjectShapes(project.id).catch(() => null))?.revision ?? 0) > (inPage?.revision ?? 0);
-        if (!storedSince) {
-          const leftTo = unsent && await openInAnotherTab(project.id);
-          return unsent ? { state: open, unsure: leftTo, leftTo } : null;
-        }
+        const storedSince = serverPartsOf(project.id).ofAnotherTab() && ((await loadProjectShapeRecord(project.id).catch(() => null))?.revision ?? 0) > (inPage?.revision ?? 0);
+        if (!storedSince) return unsent ? { state: open, unsure: false } : null;
       }
     }
     // For the copy of another tab a look of its own: the editor here goes on with what it stands on.
@@ -1840,10 +1838,7 @@ export default function Home() {
     const found = existing ? await unsentHere(existing) : null;
     const here = found?.state ?? null;
     const sameFile = Boolean(parts?.standsOn(revision));
-    // The file is the one the change was made in: nothing to take over, and what is here goes up from the other tab.
-    // Not where saving has stopped: opening the file again is what lifts that.
-    const asItIs = sameFile && Boolean(found?.leftTo) && !parts?.full;
-    const unsure = Boolean(found?.unsure) && !asItIs;
+    const unsure = Boolean(found?.unsure);
     const mine = here ?? (existing && existing.id === activeProjectIdRef.current ? projectShapesByIdRef.current[existing.id] : undefined);
     const limit = parts && mine ? parts.limitWith(designPartsOf(mine), designPartsOf(theirs)) : null;
     const joined = parts && here && !limit ? (await import("@/lib/serverDesignMerge")).mergedDesign(parts, here, theirs, { sameFile, unsure }) : null;
@@ -1864,7 +1859,6 @@ export default function Home() {
     // What the editor may keep in a moment is no later state of another tab's version: not into the same copy.
     if (existing && found?.beside) ownVersionsRef.current.delete(existing.id);
     return {
-      asItIs,
       limit,
       ownVersion,
       theirs: entry,
@@ -3221,14 +3215,8 @@ export default function Home() {
         ? projectsRef.current.find((project) => project.sharedProject?.fileName === sharedProject.fileName
           && (project.sharedProject?.path ?? "") === (sharedProject.path ?? ""))
         : undefined;
-      const { asItIs, limit, ownVersion, theirs, state, merged, sides, sidesJoined, file: opened } = await joinedWithHere(existing, restored, options?.fileRevision);
+      const { limit, ownVersion, theirs, state, merged, sides, sidesJoined, file: opened } = await joinedWithHere(existing, restored, options?.fileRevision);
       putBack = () => dropOwnVersion(existing, ownVersion);
-      if (existing && asItIs) {
-        const message = t("notice.openedServerProject", { name: existing.name });
-        setDashboardNotice(message);
-        openEditor(existing.id, { allowMissingFromStorage: true });
-        return { ok: true, message };
-      }
       if (existing && limit) {
         // Nothing is taken over, the older revision included, and no automatic save goes until the design is opened again.
         serverPartsOf(existing.id).refuse();

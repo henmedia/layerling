@@ -689,12 +689,12 @@ describe("Audit gp33-53: a design no editor has open any more", () => {
     await act(async () => void window.dispatchEvent(new StorageEvent("storage", { key: "layerling.projects", newValue: list })));
     await pass(1000);
   }
-  /** Another tab answers that it has the design and will send it. */
-  function otherTabSends() {
+  /** Another tab answers that it has the design and will send it, where it believes that. */
+  function otherTabSends(busy = () => true) {
     const channel = new BroadcastChannel("layerling-server-designs");
     const answers = { asked: 0, close: () => channel.close() };
     channel.onmessage = ({ data }) => {
-      if (data.kind !== "ask") return;
+      if (data.kind !== "ask" || !busy()) return;
       answers.asked += 1;
       channel.postMessage({ kind: "open", projectId: data.projectId, tab: "other" });
     };
@@ -756,30 +756,36 @@ describe("Audit gp33-53: a design no editor has open any more", () => {
     expect([await onServer(), ...await keptVersions()].join(" ")).toContain("a40");
   });
 
-  it.each([
-    ["a box moved and a note", (held: Held) => { held.shapes[0] = { ...held.shapes[0], width: 30 }; held.notes.push(note("n1")); }, "a30 [n1] []"],
-    ["only a note", (held: Held) => { held.notes.push(note("n1")); }, "a20 [n1] []"],
-  ])("this tab only shows what another one stored and still sends, and opens the card of the unchanged file (%s): it stays as it is, and the other one sends", async (_, change, shown) => {
+  const moved = (held: Held) => { held.shapes[0] = { ...held.shapes[0], width: 30 }; };
+  type Other = ReturnType<typeof import("@/lib/serverDesignParts").serverDesignParts>;
+  const owed = { owed: true, stopped: false, opening: null, running: true, held: false, gone: true };
+  it.each<[string, (held: Held) => void, string, (other: Other, holds: NonNullable<Other["holds"]>) => void]>([
+    ["it will", (held) => { moved(held); held.notes.push(note("n1")); }, "a30 [n1] []", (other, holds) => { other.holds = holds; }],
+    ["only a note", (held) => { held.notes.push(note("n1")); }, "a20 [n1] []", (other, holds) => { other.holds = holds; }],
+    ["the server refused its save, it never will", moved, "a30 [] []", (other, holds) => { other.holds = holds; other.gaveUp(); }],
+    ["it was offline and waits minutes", moved, "a30 [] []", (other, holds) => { other.holds = holds; other.begin()(); }],
+    ["it means something else, of an editor closed there", moved, "a30 [] []", (other) => { other.mayGo({ ...owed, opening: other.start() }); }],
+  ])("this tab only shows what another one stored, that one says it will send (%s), and the card of the unchanged file is opened here: it stays, and goes up in any case", async (_, change, shown, puts) => {
     await openStartPage();
     await openCard();
-    if (shown.startsWith("a20")) await otherTabStores((held) => { held.shapes[0] = { ...held.shapes[0], width: 30 }; });
+    if (shown.startsWith("a20")) await otherTabStores(moved);
     await otherTabStores(change);
     expect(here()).toBe(shown);
     await home();
-    const answers = otherTabSends();
+    const { serverDesignParts } = await import("@/lib/serverDesignParts");
+    const other = serverDesignParts("other", null);
+    other.opened({ attachments: [], notes: [] }, { revision: "r1", bodies: "x", copyBodies: "x", storedAt: 1 });
+    puts(other, () => ({ shapes: [], history: [], historyIndex: 0, bodies: "y" }) as never);
+    expect(other.busy()).toBe(true);
+    const answers = otherTabSends(() => other.busy());
     await openCard();
     await finish();
     answers.close();
     const [design] = designs();
-    expect([answers.asked > 0, here(), await storedCopy(design.id), server.uploads, await keptVersions()]).toEqual([true, shown, shown, [], []]);
-    // The other one never did: opened once more, it goes from here.
-    await home();
-    await openCard();
-    await finish();
-    expect([here(), server.uploads, await keptVersions()]).toEqual([shown, [shown], []]);
+    expect([here(), await storedCopy(design.id), server.uploads, await onServer(), await keptVersions()]).toEqual([shown, shown, [shown], shown, []]);
   });
 
-  it("the same after a refusal at a limit: opening the card takes the file, and saving goes on", async () => {
+  it("the same after a refusal at a limit: the card is opened, and saving goes on", async () => {
     await openStartPage();
     await openCard();
     const key = `layerling.serverBase.${designs()[0].id}`;
@@ -792,7 +798,7 @@ describe("Audit gp33-53: a design no editor has open any more", () => {
     answers.close();
     await width(60);
     await finish();
-    expect([server.uploads, await keptVersions()]).toEqual([["a60 [] []"], [`${COPY}: a30 [] []`]]);
+    expect([server.uploads, await keptVersions()]).toEqual([["a30 [] []", "a60 [] []"], []]);
   });
 
   it("the same, but the file was changed on another computer: that one counts, and the change is kept beside it", async () => {
