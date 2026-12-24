@@ -399,6 +399,7 @@ const FORMER_HEADING_IDS = {
   "styrning-markera-och-flytta": ["utseende-markera-och-flytta"],
   "utseende-tema-och-vykub": ["utseende-tema-verktygsfaelt-och-vykub"],
   "wie-runde-ich-die-ecken-eines-quaders-oder-einer-platte-ab": ["wie-runde-ich-die-ecken-einer-box-oder-platte-ab"],
+  "3d-farem-alg-lanm-yor-veya-ters-yoene-doenueyor-ne-yapabilirim": ["3b-farem-alg-lanm-yor-veya-ters-yoene-doenueyor-ne-yapabilirim"],
 };
 
 export function renderBlocks(markdown, context) {
