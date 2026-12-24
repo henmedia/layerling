@@ -37,8 +37,11 @@ const TRIANGLE_TIME = 0.2;
 export const PAINT_CUT_TIME = 3000;
 /** ... and for the preview of a fillet, made again at every size: it has to follow the hand. */
 export const PAINT_CUT_PREVIEW_TIME = 300;
-/** How far beyond its limit a cut may be reckoned, or run by the clock, once it has begun. */
+/** How far beyond its limit a cut may be reckoned once it has begun, and a preview run by the clock. */
 const TIME_SLACK = 1.2;
+/** ... and a finished body by the clock: what was reckoned to fit is cut on a slow or busy PC too, so that the same body
+ * comes out the same everywhere. */
+const FINISHED_SLACK = 3;
 /** Sides looked at to say how many edges the colours have before anything is worked out. */
 const SAMPLES = 6000;
 /** Cells along each side of the grid roomBeside looks in. */
@@ -771,7 +774,7 @@ function cutInTime(
   reachOf: (face: number, old: number | null) => number,
   time: number,
 ): PaintCutMesh | null | "tooLong" {
-  const clock = new Clock(time * TIME_SLACK);
+  const clock = new Clock(time * (time < PAINT_CUT_TIME ? TIME_SLACK : FINISHED_SLACK));
   // A face of the old mesh still there as it was has one colour: only the others are looked at, and in a mesh that did
   // not change there are none.
   const changed: number[] = [];
