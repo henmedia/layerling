@@ -2497,7 +2497,7 @@ export default function Home() {
         const entry = projectShapesByIdRef.current[id];
         const [before, now] = [projectsRef.current, next].map((list) => list.find((project) => project.id === id)?.sharedProject);
         const sameFile = before && now && (before.fileName === now.fileName || serverPartsOf(id).recorded());
-        serverPartsOf(id).wroteElsewhere(sameFile ? now.revision : undefined, entry && editorHistoryLoaded ? { at: entry.revision, mine: designPartsOf(entry), bodies: bodiesFingerprint(entry.shapes) } : null);
+        serverPartsOf(id).wroteElsewhere(now ? (sameFile ? now.revision : undefined) : null, entry && editorHistoryLoaded ? { at: entry.revision, mine: designPartsOf(entry), bodies: bodiesFingerprint(entry.shapes) } : null);
       }
       setProjects(next);
       if (next.some((project) => !project.thumbnailUrl)) {

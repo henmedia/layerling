@@ -247,6 +247,76 @@ describe("the record a browser keeps of a server file", () => {
     expect([found(later, 20, stateOf("read again")), later.full]).toEqual([[true, false, false], false]);
   });
 
+  /** Another tab stores this and names it in its record; this one reads it, whatever its editor shows by then. */
+  const fromOtherTab = ({ storage, holder }: Pick<ReturnType<typeof opened>, "storage" | "holder">, at: number, state: HeldDesignState, base?: { file: OpenedServerFile; state: HeldDesignState }) => {
+    const other = serverDesignParts("p", storage);
+    if (base) other.opened(designPartsOf(base.state), base.file);
+    else other.restore(JSON.parse(storage.getItem("layerling.serverBase.p")!).copies[0][0], designPartsOf(stateOf("x")), "x");
+    if (!base) other.handedOn(at, state.bodies, designPartsOf(state));
+    storage.setItem("layerling.serverBase.p", JSON.stringify({ ...JSON.parse(storage.getItem("layerling.serverBase.p")!), tab: "other" }));
+    holder.restore(at, designPartsOf(state), state.bodies);
+  };
+
+  it("a clean tab does not count as sending what it shows, also when the other tab has stored something newer since", () => {
+    const it = opened();
+    const { holder } = it;
+    let shows = stateOf("x");
+    holder.holds = () => shows;
+    fromOtherTab(it, 20, stateOf("y"));
+    shows = stateOf("y");
+    // A note more on the same bodies, which the editor does not read anew; then other bodies while a drag is held.
+    fromOtherTab(it, 30, stateOf("y", [note("n1")]));
+    expect(holder.busy()).toBe(false);
+    fromOtherTab(it, 40, stateOf("w", [note("n1")]));
+    expect(holder.busy()).toBe(false);
+    // Changed here: its own from then on, whatever the other tab stores.
+    shows = stateOf("v");
+    expect(holder.busy()).toBe(true);
+    fromOtherTab(it, 50, stateOf("u"));
+    expect(holder.busy()).toBe(true);
+  });
+
+  it("stopped here, opened from the server in another tab: this one goes on once its editor shows that state, not before", () => {
+    const { storage, again } = opened();
+    const holder = again();
+    let shows = stateOf("y");
+    holder.start({ at: 99, mine: designPartsOf(shows), bodies: "y" });
+    holder.holds = () => shows;
+    expect(holder.full).toBe(true);
+    fromOtherTab({ storage, holder }, 40, stateOf("z"), { state: stateOf("z"), file: file({ revision: "r2", bodies: "z", storedAt: 40, copyBodies: "z" }) });
+    holder.shows();
+    expect(holder.full).toBe(true);
+    shows = stateOf("z");
+    holder.shows();
+    expect([holder.full, holder.standsOn("r2")]).toEqual([false, true]);
+    // The same after a refusal the full storage took only without the rest of the record.
+    const tight = opened();
+    const { setItem } = tight.storage;
+    tight.storage.setItem = (key, value) => {
+      if (value.length > (tight.storage.getItem(key)?.length ?? 0)) throw new Error("full");
+      setItem(key, value);
+    };
+    tight.holder.refuse();
+    tight.storage.setItem = setItem;
+    tight.holder.restore(20, designPartsOf(stateOf("y")), "y");
+    shows = stateOf("y");
+    tight.holder.holds = () => shows;
+    fromOtherTab(tight, 40, stateOf("z"), { state: stateOf("z"), file: file({ revision: "r3", bodies: "z", storedAt: 40, copyBodies: "z" }) });
+    tight.holder.shows();
+    expect(tight.holder.full).toBe(true);
+    shows = stateOf("z");
+    tight.holder.shows();
+    expect(tight.holder.full).toBe(false);
+    // Taken into the browser there: no file, nothing to stop.
+    storage.held.clear();
+    holder.stopped = true;
+    // Tied to another file nobody has a record of is something else.
+    holder.wroteElsewhere(undefined);
+    expect(holder.full).toBe(true);
+    holder.wroteElsewhere(null);
+    expect(holder.full).toBe(false);
+  });
+
   it("while a state waits for a drag to end, what stands beside the scene is compared with that one: the page has it already", () => {
     const { holder } = opened();
     holder.came(stateOf("z"), file({ revision: "r2", bodies: "z", sides: beside({ drawingInfo: { number: "N2" } }) }));
@@ -362,7 +432,7 @@ const REFUSED = new Error("the browser refused");
 function simulate(seed: number, options: Options = {}) {
   const random = rolls(seed);
   const found: string[] = [];
-  const did = { uploads: 0, copies: 0, reloads: 0, unsentAfterReload: 0, merges: 0, renames: 0, handedOnWaiting: 0, byHand: 0, crashes: 0, refusals: 0, unsure: 0, limits: 0, otherTabBusy: 0 };
+  const did = { uploads: 0, copies: 0, reloads: 0, unsentAfterReload: 0, merges: 0, renames: 0, handedOnWaiting: 0, byHand: 0, crashes: 0, refusals: 0, unsure: 0, limits: 0, otherTabBusy: 0, stopLifted: 0 };
   /** Which body each was made from. */
   const from = new Map<string, string | null>([["x", null]]);
   /** What a browser's storage or the server had once. The rest goes with the page, whatever the rules are. */
@@ -374,6 +444,7 @@ function simulate(seed: number, options: Options = {}) {
   const tapes = new Map<number, boolean>();
   const copies: string[] = [];
   let made = 0;
+  let tabsMade = 0;
   let clock = 0;
   let calm = false;
   const server = { revision: 1, held: { state: stateOf("x"), sides: beside() } as Design };
@@ -412,7 +483,18 @@ function simulate(seed: number, options: Options = {}) {
   type Browser = ReturnType<typeof browser>;
 
   function page(on: Browser) {
-    const { name, storage, fate, write } = on;
+    const { name, fate, write } = on;
+    /** This tab's id in the record. The module has one for all of them, so the storage puts each tab's own in its place. */
+    let id = `${name}${++tabsMade}`;
+    let ofModule = "";
+    const storage = {
+      ...on.storage,
+      getItem: (key: string) => on.storage.getItem(key)?.replace(`"tab":"${id}"`, `"tab":"${ofModule}"`) ?? null,
+      setItem: (key: string, value: string) => on.storage.setItem(key, value.replace(/"tab":"([^"]*)"/, (_, tab: string) => {
+        ofModule = tab;
+        return `"tab":"${id}"`;
+      })),
+    };
     let holder = serverDesignParts(name, storage);
     /** The page's own: the design as it has it, the file it is tied to, what is still to be stored. */
     let cached: Copy | null = null;
@@ -438,6 +520,12 @@ function simulate(seed: number, options: Options = {}) {
       const busy = others().some((tab) => tab.busy());
       if (busy) did.otherTabBusy += 1;
       return busy;
+    };
+    /** The editor has read what the page has. */
+    const shows = () => {
+      const was = holder.stopped;
+      holder.shows();
+      if (was && !holder.stopped) did.stopLifted += 1;
     };
     /** The list of designs is written: the other tabs hear of it. */
     const list = (change: Partial<Browser["list"]>) => {
@@ -466,8 +554,9 @@ function simulate(seed: number, options: Options = {}) {
       if (options.fault === "main") return null;
       if (open) {
         if (holder.unsure()) return { state: open.mine, unsure: true };
-        if (holder.unsent(designPartsOf(open.mine), open.mine.bodies)) return { state: open.mine, unsure: false };
-        if (!cached || on.list.at <= cached.at) return null;
+        const unsent = holder.unsent(designPartsOf(open.mine), open.mine.bodies);
+        if (unsent && !holder.onlyShows()) return { state: open.mine, unsure: false };
+        if (!cached || on.list.at <= cached.at) return unsent ? { state: open.mine, unsure: otherIsBusy() } : null;
         const { at, state } = on.copy;
         const look = serverDesignParts(name, storage);
         return look.recorded() && (!look.restore(at, designPartsOf(state), state.bodies) || look.unsent(designPartsOf(state), state.bodies)) ? { state, unsure: true } : null;
@@ -499,6 +588,7 @@ function simulate(seed: number, options: Options = {}) {
         cached = on.copy;
         if (options.fault !== "main") holder.restore(cached.at, designPartsOf(cached.state), cached.state.bodies);
         if (open) Object.assign(open, { mine: cached.state, pending: false, stopped: false });
+        shows();
       },
       mount() {
         const { at, state } = cached!;
@@ -709,6 +799,7 @@ function simulate(seed: number, options: Options = {}) {
         open.mine = stateOf(bodies, merged.notes);
         open.stopped = false;
         open.pending = unsent && (merged.known || open.pending);
+        shows();
         if (unsent) own.hand(false, true);
       },
       get owing() { return toStore !== null || gone.some((me) => me.pending || me.running); },
@@ -773,6 +864,7 @@ function simulate(seed: number, options: Options = {}) {
         behind = false;
         asTheFaultHasIt();
         if (options.fault === "refusal forgotten" || options.fault === "no reload") { /* `on.refused` stays: it was refused. */ }
+        id = `${name}${++tabsMade}`;
         holder = serverDesignParts(name, storage);
         file = on.list.file;
         const again = serverDesignParts(name, storage);
@@ -889,7 +981,7 @@ describe("two computers and a server in any order: bodies, notes and what stands
       for (const [key, count] of Object.entries(run.did)) did[key] = (did[key] ?? 0) + count;
     }
     expect(failed.slice(0, 12), `${failed.length} of ${runs}`).toEqual([]);
-    const onlyWith: Record<string, boolean | undefined> = { crashes: options.crashes, refusals: options.refusals, unsure: options.crashes, limits: options.limits, otherTabBusy: options.tabs, handedOnWaiting: !options.tabs };
+    const onlyWith: Record<string, boolean | undefined> = { crashes: options.crashes, refusals: options.refusals, unsure: options.crashes, limits: options.limits, otherTabBusy: options.tabs, stopLifted: options.tabs && options.limits, handedOnWaiting: !options.tabs };
     for (const [key, count] of Object.entries(did)) if (onlyWith[key] ?? !(key in onlyWith)) expect(count, key).toBeGreaterThan(runs / 40);
   };
   const faults = (fault: Fault, options: Options = {}, runs = 60) => new Set(Array.from({ length: runs }, (_, seed) => simulate(seed, { ...options, fault }).found).flat());

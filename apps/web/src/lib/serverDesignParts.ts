@@ -405,6 +405,8 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
   /** The file `base` is about. Without a revision nothing is kept. */
   let revision: string | null = null;
   let refused = false;
+  /** Where the storage did not take the refusal: the file the design stood on then, as far as that is known. */
+  let refusedAt: string | null | undefined;
   /** There is a record, and what is here is not known to go back to it. */
   let unsure = false;
   /** Counts the states packed and handed on, for their order within this page. */
@@ -412,8 +414,11 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
   type Copy = { turn: number; same: boolean; holds?: Contents };
   /** The browser's copies that go back to `base` (Kept), the oldest first. */
   let copies = new Map<number, Copy>();
-  /** What the open editor only shows, as another tab stored it: that one sends it. */
-  let shown: Contents | null = null;
+  /**
+   * What the open editor only shows, as another tab stored it: that one sends it. The newest first; the one before it as
+   * well, as the editor need not have read the newest yet (a drag held, or only a note more).
+   */
+  let shown: Contents[] = [];
   // A state from the server file that the editor has not taken yet.
   let arrived: ServerDesignState | null = null;
   let arrivedFile: OpenedServerFile | null = null;
@@ -456,10 +461,18 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
     revision = contents && file;
     copies = named;
     unsure = false;
-    shown = null;
+    shown = [];
   };
   const alike = (first: Contents, second: Contents) => first.bodies === second.bodies
     && (["attachments", "notes"] as const).every((part) => first[part].size === second[part].size && [...first[part]].every(([id, content]) => second[part].get(id) === content));
+  /** What the open editor holds, and whether that is a change of its own that never reached the file. */
+  const inEditor = () => {
+    const here = own.holds?.();
+    if (!here) return null;
+    const mine = designPartsOf(here);
+    const contents = contentsOf(mine, here.bodies);
+    return { contents, owes: own.unsent(mine, here.bodies) && !shown.some((one) => alike(one, contents)) };
+  };
   const onTheirWay = new Set<Promise<void>>();
   let goneOwes = false;
   const own = {
@@ -470,9 +483,11 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
     /** Both sides together went past a limit: nothing is taken, and nothing sent until a state was. */
     refuse() {
       refused = true;
+      const at = revision ?? readKept(storage, key)?.base?.revision ?? null;
       keep();
       // No room for it: the refusal alone takes the record's place. What is here then counts as unsure, no more.
       if (!readKept(storage, key)?.refused) write({ tab: THIS_TAB, refused, copies: [] });
+      refusedAt = readKept(storage, key)?.refused ? undefined : at;
     },
     /** The bodies as they were before the drag a waiting state came into (their fingerprint): with the same ones there, the drag stays. */
     heldStart: null as string | null,
@@ -510,8 +525,17 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
     /** Whether this page has something of the design on its way to the server, or will send it: another tab leaves it to this one. */
     busy() {
       if (onTheirWay.size > 0 || goneOwes) return true;
-      const here = own.full ? null : own.holds?.();
-      return Boolean(here && own.unsent(designPartsOf(here), here.bodies) && !(shown && alike(shown, contentsOf(designPartsOf(here), here.bodies))));
+      return Boolean(!own.full && inEditor()?.owes);
+    },
+    /** The editor has nothing of its own, only what another tab stored: that counts as the other tab's copy. */
+    onlyShows: () => inEditor()?.owes === false,
+    /**
+     * The editor has read what the page has. Stopped here, but another tab opened the design from the server since: with
+     * that state in the editor its saves may go again; with any other they would go over what that tab took.
+     */
+    shows() {
+      const here = own.stopped && base && shown.length > 0 ? inEditor() : null;
+      if (here && alike(shown[0]!, here.contents)) own.stopped = false;
     },
     /** The state the open editor holds right now, with everything not handed on yet; null while no editor has the design. */
     holds: null as (() => HeldDesignState) | null,
@@ -581,7 +605,10 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
     restore(at: number, mine: DesignParts, bodies: string) {
       const kept = readKept(storage, key);
       // Refused here, and the storage did not take that: so it stays, unless another tab wrote a record of another file since.
-      refused = Boolean(kept?.refused) || (refused && (revision === null || !kept?.base || kept.base.revision === revision));
+      const wasRefused = refused;
+      refused = Boolean(kept?.refused) || (refused && (!kept?.base || refusedAt === null || kept.base.revision === refusedAt));
+      const editor = own.ofAnotherTab() ? inEditor() : null;
+      if (editor && wasRefused && !refused) own.stopped = true;
       know(null, null);
       const before = kept?.base && { attachments: new Map(kept.base.files), notes: new Map(kept.base.notes), bodies: kept.base.bodies, sides: kept.base.sides && new Map(kept.base.sides) };
       // Not named, but nothing else than what the file held: that is as good.
@@ -590,7 +617,8 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
       if (!kept?.base || !before || !named) return false;
       know({ ...before, bodies: named[1] ? bodies : before.bodies }, kept.base.revision,
         new Map([...kept.copies, named].map(([copy, same]) => [copy, { turn: 0, same, holds: copy === at ? contentsOf(mine, bodies) : undefined }])));
-      if (own.holds && own.ofAnotherTab()) shown = contentsOf(mine, bodies);
+      if (editor) shown = [contentsOf(mine, bodies), ...(editor.owes ? [] : [editor.contents])];
+      own.shows();
       return true;
     },
     /** Another tab may be sending what is here: this one does not, and what it opens is not known to it. */
@@ -600,13 +628,14 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
     },
     elsewhere: false,
     /**
-     * Another tab of this browser wrote the file, `to` now. What is here stands on it where that tab only gave the file
+     * Another tab of this browser wrote the file, `to` now, null where the design has none any more. What is here stands on it where that tab only gave the file
      * another name, or where the state of here is the copy its record names (`here`, as the page has it). Otherwise it
      * goes on standing on the file before, and the server refuses a save of it.
      */
-    wroteElsewhere(to: string | undefined, here?: { at: number; mine: DesignParts; bodies: string } | null) {
+    wroteElsewhere(to: string | null | undefined, here?: { at: number; mine: DesignParts; bodies: string } | null) {
       const kept = readKept(storage, key);
-      if (to === undefined || !kept?.base) return know(null, null);
+      if (to === null) refused = own.stopped = false;
+      if (to === null || to === undefined || !kept?.base) return know(null, null);
       if (arrived || kept.base.revision !== to) return;
       if (base && base.bodies === kept.base.bodies && alike(base, { attachments: new Map(kept.base.files), notes: new Map(kept.base.notes), bodies: base.bodies })) {
         if (revision !== null) goesOnAs.set(revision, { to, turn: ++turn });
@@ -645,7 +674,7 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
       if (here && copy && !copy.holds && (!copy.same || here.bodies === base?.bodies)) copy.holds = contentsOf(here.mine, here.bodies);
       own.stopped = Boolean(here && !arrived && !base && unsure && !own.elsewhere);
       own.elsewhere = goneOwes = false;
-      shown = null;
+      shown = [];
       own.owes = Boolean(here && !arrived && !own.full && own.unsent(here.mine, here.bodies));
       if (here && !arrived && base) latest = newOpening();
       return latest;
@@ -658,7 +687,7 @@ export function serverDesignParts(projectId?: string, storage: KeptStorage | nul
      */
     handedOn(at: number, bodies: string, mine: DesignParts) {
       if (!base) return;
-      shown = null;
+      shown = [];
       if (arrivedFile && !copies.has(arrivedFile.storedAt)) copies.set(arrivedFile.storedAt, { turn: ++turn, same: arrivedFile.copyBodies === base.bodies });
       copies.set(at, { turn: ++turn, same: false, holds: contentsOf(mine, bodies) });
       // Nothing gets stored, and every change adds one: the first is the one that is there.

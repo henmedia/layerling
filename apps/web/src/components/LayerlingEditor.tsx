@@ -9356,6 +9356,7 @@ export function LayerlingEditor({
     takeIncoming(drawn);
     // What stands beside the bodies is shown with them, not before.
     if (waiting && !serverParts!.waiting()) serverParts!.tookOver();
+    serverParts?.shows();
   };
   const takeIncoming = (drawn: boolean) => {
     if (!projectId) {
