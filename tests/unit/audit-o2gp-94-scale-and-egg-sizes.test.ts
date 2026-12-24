@@ -36,6 +36,18 @@ describe("Scale by percent keeps what stands on the plate there", () => {
     });
   }
 
+  // Neck, spacing and the least and largest size do not grow with an egg: its bottom is set by hand, and must be the real one too.
+  it.each([
+    ["halves", { eggParts: "screw", rotationZ: 45 }, [40, 50, 150, 200]],
+    ["at the largest size", { eggWidth: 600, eggHeight: 800, width: 600, depth: 600, height: 800, rotationX: 45 }, [200]],
+    ["at the least size", { eggWidth: 2, eggHeight: 2, width: 2, depth: 2, height: 2, rotationX: 45 }, [20]],
+  ] as Array<[string, Partial<WorkplaneShape>, number[]]>)("a tilted egg, %s", (_name, over, percents) => {
+    for (const mode of ["each", "together"] as const) for (const percent of percents) {
+      const next = scaled([made("egg", "a", over)], percent, mode);
+      expect(Math.abs(bottomOf(next)), `${mode} ${percent}`).toBeLessThan(0.06);
+    }
+  });
+
   it("a tilted post beside an upright box, together", () => {
     const next = scaled([made("cylinder", "a", { rotationX: 45 }), made("box", "b", { x: 60 })], 200, "together");
     for (const shape of next) expect(Math.abs(bottomOf([shape])), shape.id).toBeLessThan(0.06);

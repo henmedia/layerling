@@ -253,8 +253,8 @@ export function scaleShapesByPercent(
       // it, and the bottom is set as the scale says, so a turned one neither floats nor sinks under the plate.
       const nextHeight = rebuilt?.height ?? patch.height ?? height;
       const sized = { ...shape, ...patch, ...(rebuilt ?? {}), elevation: next.y - nextHeight / 2 };
-      const bottom = worldBoxOfShapes([sized]).min.y;
-      const wanted = from.y + (worldBoxOfShapes([shape]).min.y - from.y) * factor;
+      const bottom = bottomOf([sized]);
+      const wanted = from.y + (bottomOf([shape]) - from.y) * factor;
       Object.assign(patch, rebuilt ?? {}, { elevation: cleanNearZero(sized.elevation + wanted - bottom, 0.0005) });
     }
     patches.push({ id: shape.id, patch });
