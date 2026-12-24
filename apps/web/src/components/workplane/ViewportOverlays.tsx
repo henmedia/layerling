@@ -826,12 +826,13 @@ function tapeCoordinates(world: THREE.Vector3, accuracy: MeasurementAccuracy) {
 }
 
 /**
- * The length of every measurement in millimetres, for MCP: a measured edge counts along the edge.
+ * The length of every measurement in millimetres, for MCP: a measured edge counts along the edge. A whole round edge
+ * also has its diameter and an arc its radius, which is what their labels say in the view.
  * `moves`: the body a typed length would move, when there is one (Discussion #610). `moved`: a body
  * MCP has just moved by a typed length, by `shift`; the scene shows it there only once it is drawn
  * again, so the points on it are counted where they are going.
  */
-export function tapeSegmentLengths(state: ThreeState, model: TapeModel, bodies?: TapeLengthBodies, moved?: { shapeId: string; shift: THREE.Vector3 }): Array<{ id: string; length: number; moves?: string }> {
+export function tapeSegmentLengths(state: ThreeState, model: TapeModel, bodies?: TapeLengthBodies, moved?: { shapeId: string; shift: THREE.Vector3 }): Array<{ id: string; length: number; diameter?: number; radius?: number; moves?: string }> {
   const world = (point: TapePoint) => {
     const position = tapePointWorld(state, point);
     return moved && point.attachment?.shapeId === moved.shapeId ? position.add(moved.shift) : position;
@@ -843,7 +844,10 @@ export function tapeSegmentLengths(state: ThreeState, model: TapeModel, bodies?:
     const edgePoints = segment.edge ? tapeEdgeWorldPoints(state, segment.edge) : [];
     const worldPoints = edgePoints.length >= 2 ? edgePoints : [world(start), world(end)];
     const mover = bodies ? tapeLengthMoverOf(model, segment.id, bodies) : null;
-    return [{ id: segment.id, length: Math.round(tapePolylineLength(worldPoints) * 1000) / 1000, ...(mover && !("refusal" in mover) ? { moves: mover.shapeId } : {}) }];
+    const round = edgePoints.length >= 4 ? roundEdgeMeasure(edgePoints) : null;
+    const rounded = (value: number) => Math.round(value * 1000) / 1000;
+    const across = round ? (round.full ? { diameter: rounded(round.diameter) } : { radius: rounded(round.radius) }) : {};
+    return [{ id: segment.id, length: rounded(round?.length ?? tapePolylineLength(worldPoints)), ...across, ...(mover && !("refusal" in mover) ? { moves: mover.shapeId } : {}) }];
   });
 }
 
