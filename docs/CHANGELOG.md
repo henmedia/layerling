@@ -6,6 +6,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- OBJ import: a closed body in several colours comes in as one body, the colour that covers most of it as its own and the others as paint that you can change like your own, as with 3MF. Before, each colour came in as a body of its own that was open where the colours met. Colours that are closed bodies of their own still come in as a body each. An object of more than a million triangles or more than 64 materials comes in as before. Designs you have saved stay as they are.
+
+- OBJ export: a painted body that you export as OBJ and import again into layerling is the same body with the same colours. Before, the colour of a painted side could be missing from the file. In files you exported earlier it still is.
+
 - 3MF import: the parts of one object from Bambu Studio or OrcaSlicer keep the names they have in the file. Before, parts in different filaments were called after the object with a number, "Name 1", "Name 2".
 
 - 3MF import: a body in several colours comes in as one body, the colour that covers most of it as its own and the others as paint that you can change like your own. Before, each colour came in as a body of its own that was open where the colours met, also from a 3MF that layerling had written for a painted body, and from OpenSCAD models with coloured parts joined or cut. Colours that are closed bodies of their own still come in as a body each. An object of more than a million triangles still comes in as a body per colour, and one of more than 64 colours as one body without them. Designs you have saved stay as they are.
