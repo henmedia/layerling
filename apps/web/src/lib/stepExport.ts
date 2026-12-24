@@ -38,7 +38,7 @@ import { shapeCornerReliefDiameter } from "@/lib/cornerRelief";
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { exactMeshFreeformShare, exactSolidFromMesh } from "@/lib/cadMeshExact";
 import { fromBrepSafe } from "@/lib/cadBrepSafety";
-import { repairedPoleFacesBrep } from "@/lib/stepPoleFaces";
+import { poleFaceBudget, repairedPoleFacesBrep, type PoleFaceBudget } from "@/lib/stepPoleFaces";
 import { checkedFuse, checkedHoleCut, cutHoldsWhatItShould, joinHoldsAll, quickToShare } from "@/lib/cadFuzzyCut";
 import { meshFaceComponents, withCavitiesJoined } from "@/lib/meshPartCount";
 
@@ -2465,11 +2465,11 @@ function tidyUp(letGo: () => void) {
 }
 
 /** A body whose round faces would come back from the file broken at their poles, put right for the file (lib/stepPoleFaces.ts). */
-function withPoleFacesForFile(brep: Brep, solid: BrepSolid): BrepSolid {
+function withPoleFacesForFile(brep: Brep, solid: BrepSolid, budget: PoleFaceBudget): BrepSolid {
   const body = kernelBodyOf(solid);
   if (!body) return solid;
   try {
-    const text = repairedPoleFacesBrep(body.kernel, body.id);
+    const text = repairedPoleFacesBrep(body.kernel, body.id, budget);
     if (text === null) return solid;
     const restored = brep.fromBREP(text);
     return restored.ok ? (restored.value as unknown as BrepSolid) : solid;
@@ -2518,7 +2518,8 @@ export async function exportShapesToStep(shapes: WorkplaneShape[]): Promise<Step
       throw new StepExportEmptyError();
     }
     exportedCount = parts.length;
-    for (const part of parts) part.shape = withPoleFacesForFile(activeBrep, part.shape);
+    const poleFaces = poleFaceBudget();
+    for (const part of parts) part.shape = withPoleFacesForFile(activeBrep, part.shape, poleFaces);
 
     // The kernel's own document rather than brepjs's exportAssemblySTEP, which takes colours only as whole hex steps.
     const kernel = activeBrep.getKernel();

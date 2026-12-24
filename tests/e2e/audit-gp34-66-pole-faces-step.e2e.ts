@@ -3,6 +3,7 @@ import type { ShapeHandle } from "occt-wasm";
 
 import type { WorkplaneShape } from "@/types/layerling";
 import { cad, exact, stepBody } from "./exactBodyChecks";
+import { eggHalvesSolid } from "@/lib/eggSolid";
 import { eggFootprint, eggLoop, eggPlan, eggWholeOutline, type EggParts } from "@/lib/eggPlan";
 import { profileExtrusionSolid } from "@/lib/cadProfileSolid";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
@@ -107,5 +108,75 @@ describe("round faces with poles in a STEP file (audit gp34-66)", () => {
     }
     // These come back whole and go out untouched: a round ball with the same hole, a tall ball, a box.
     for (const whole of [cutBeside(cad.makeSphere(20)), turnedBall(20, 30), cad.makeBox(10, 10, 10)]) expect(repairedPoleFacesBrep(cad, whole)).toBeNull();
+  });
+
+  /** The kernel, noting each call and what kind of body it got, or failing where `fail` says so. */
+  const watched = (fail: (call: string) => string | null = () => null) => {
+    const calls: string[] = [];
+    const kernel = new Proxy(cad, {
+      get(target, key) {
+        const value = Reflect.get(target, key, target) as unknown;
+        if (typeof value !== "function") return value;
+        return (...values: unknown[]) => {
+          const call = key === "exportStep" ? `exportStep ${target.getShapeType(values[0] as ShapeHandle)}` : String(key);
+          calls.push(call);
+          const error = fail(call);
+          if (error) throw new Error(error);
+          return (value as (...all: unknown[]) => unknown).apply(target, values);
+        };
+      },
+    });
+    return { kernel, calls };
+  };
+  const brokenBall = () => cad.cut(turnedBall(30, 10), cad.translate(cad.makeCylinder(3, 200), 10, 5, -100));
+
+  it("asks a body that comes back whole about its one face with a pole only, and a plain ellipsoid nothing at all", () => {
+    const boxes = Array.from({ length: 50 }, (_, index) => cad.translate(cad.makeBox(1, 1, 1), 100 + index * 2, 0, 0));
+    const asked = watched();
+    expect(repairedPoleFacesBrep(asked.kernel, cad.makeCompound([turnedBall(20, 30), ...boxes]))).toBeNull();
+    expect(asked.calls.filter((call) => /exportStep|tessellate|getSurfaceArea/.test(call))).toEqual(["exportStep face"]);
+    const plain = watched();
+    expect(repairedPoleFacesBrep(plain.kernel, cad.makeEllipsoid(30, 20, 10))).toBeNull();
+    expect(plain.calls.filter((call) => /exportStep|tessellate|checkpoint/.test(call))).toEqual([]);
+  });
+
+  it("repairs the broken solid alone: the one beside it keeps its planes", { timeout: 240000 }, () => {
+    const pair = cad.makeCompound([brokenBall(), cad.translate(cad.makeBox(20, 20, 20), 40, -10, -10)]);
+    const repaired = cad.getSubShapes(cad.fromBREP(repairedPoleFacesBrep(cad, pair)!), "solid");
+    expect(repaired.length).toBe(2);
+    expect(cad.getSubShapes(repaired[1], "face").map((face) => cad.surfaceType(face))).toEqual(Array(6).fill("plane"));
+    // A single solid stays a single solid.
+    expect(cad.getShapeType(cad.fromBREP(repairedPoleFacesBrep(cad, brokenBall())!))).toBe("solid");
+  });
+
+  it.each([60, 90, 120])("slipped egg halves %s x 60 as the edge tool keeps them come back whole", { timeout: 240000 }, (eggWidth) => {
+    const halves = eggHalvesSolid(cad, { eggParts: "slip", eggWidth, eggHeight: 60, eggWidest: 0.42 });
+    const back = cad.importStep(cad.exportStep(cad.fromBREP(repairedPoleFacesBrep(cad, halves)!)));
+    expect(cad.isValid(back)).toBe(true);
+    expect(cad.getSubShapes(back, "solid").length).toBe(2);
+    expect(share(back, meshVolume(halves))).toBeLessThan(0.002);
+  });
+
+  it("goes on to the next repair when one fails, hands on a broken kernel, and lets every handle go", { timeout: 240000 }, () => {
+    const ball = brokenBall();
+    // Dividing the ball itself fails; as B-splines and divided it works.
+    let splits = 0;
+    const held = cad.shapeCount;
+    const failing = watched((call) => (call === "split" && (splits += 1) === 1 ? "split: BOPAlgo failed" : null));
+    expect(repairedPoleFacesBrep(failing.kernel, ball)).not.toBeNull();
+    expect(splits).toBe(2);
+    expect(cad.shapeCount).toBe(held);
+    for (const step of ["surfaceType", "vertexPosition", "importStep", "split"]) {
+      const broken = watched((call) => (call === step ? "memory access out of bounds" : null));
+      expect(() => repairedPoleFacesBrep(broken.kernel, ball), step).toThrow("memory access out of bounds");
+      expect(cad.shapeCount, step).toBe(held);
+    }
+  });
+
+  it("leaves the body as it is once the export's time for it is used up", () => {
+    const budget = { leftMs: 0 };
+    const late = watched();
+    expect(repairedPoleFacesBrep(late.kernel, brokenBall(), budget)).toBeNull();
+    expect(late.calls).toEqual([]);
   });
 });
