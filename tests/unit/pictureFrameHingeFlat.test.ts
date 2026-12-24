@@ -93,6 +93,10 @@ describe("picture frame hinge that closes flat (Discussion #2883)", { timeout: 6
     expect(two.pictureFrame?.hingeFlat).toBe(true);
     expect(newPictureFrameSettings({ pictures: "hinge" }).hingeFlat).toBe(true);
     expect(newPictureFrameSettings(mcpPictureFrameSettings({ pictures: "hinge", hingeFlat: "yes" })!).hingeFlat).toBe(true);
+    expect(newPictureFrameSettings({ pictures: "hinge", hingeFlat: undefined }).hingeFlat).toBe(true);
+    expect(pictureFrameSettingsPatch(two, { glass: "none", hingeFlat: undefined }).pictureFrame?.hingeFlat).toBe(true);
+    // Saved and opened again, the file says so itself.
+    expect(normalizePictureFrameSettings(JSON.parse(JSON.stringify(two.pictureFrame))).hingeFlat).toBe(true);
     expect(newPictureFrameSettings({ pictures: "hinge", hingeFlat: false }).hingeFlat).toBe(false);
     // A saved one keeps its hinge through other changes, until it is switched on; its box grows by the knuckles then.
     const own = pictureFrameNaturalSize({ pictures: "hinge" });

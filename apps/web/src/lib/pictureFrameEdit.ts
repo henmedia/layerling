@@ -28,10 +28,16 @@ export function pictureFrameSwapPatch(shape: WorkplaneShape): Partial<WorkplaneS
   return fittedPatch(shape, { artWidth: artHeight, artHeight: artWidth }, true);
 }
 
+/** These settings with a change laid over them. A hingeFlat that is neither true nor false is no choice, so what was there stays. */
+function changedSettings(settings: PictureFrameSettings | undefined, change: PictureFrameSettings): NormalizedPictureFrameSettings {
+  const before = normalizePictureFrameSettings(settings);
+  return normalizePictureFrameSettings({ ...before, ...change, hingeFlat: typeof change.hingeFlat === "boolean" ? change.hingeFlat : before.hingeFlat });
+}
+
 /** The changed settings with the box fitted to them; with `swapStretch` the stretch across becomes the one along and the other way round. */
 function fittedPatch(shape: WorkplaneShape, change: PictureFrameSettings, swapStretch: boolean): Partial<WorkplaneShape> {
   const before = pictureFrameNaturalSize(shape.pictureFrame);
-  const pictureFrame = normalizePictureFrameSettings({ ...normalizePictureFrameSettings(shape.pictureFrame), ...change });
+  const pictureFrame = changedSettings(shape.pictureFrame, change);
   const after = pictureFrameNaturalSize(pictureFrame);
   const ratio = (box: number, own: number) => (Number.isFinite(box) && box > 0 && own > 0 ? box / own : 1);
   const across = ratio(shapeWidth(shape), before.width);
@@ -59,7 +65,7 @@ function fittedPatch(shape: WorkplaneShape, change: PictureFrameSettings, swapSt
  * came later, so a new hinge closes flat unless it is asked not to.
  */
 export function newPictureFrameSettings(requested: PictureFrameSettings): NormalizedPictureFrameSettings {
-  return normalizePictureFrameSettings({ ...normalizePictureFrameSettings(), ...requested });
+  return changedSettings(undefined, requested);
 }
 
 /**
@@ -77,8 +83,5 @@ export function mcpPictureFrameSettings(value: unknown): PictureFrameSettings | 
     }
   }
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
-  const settings = { ...parsed } as PictureFrameSettings;
-  // Anything but true or false is no choice: the hinge stays as it is, or closes flat on a new frame.
-  if (typeof settings.hingeFlat !== "boolean") delete settings.hingeFlat;
-  return settings;
+  return parsed as PictureFrameSettings;
 }
