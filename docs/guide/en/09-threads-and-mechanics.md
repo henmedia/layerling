@@ -121,6 +121,8 @@ Gear, Hirth joint and pulley fit a motor shaft with flats: under {{ui:prop.cente
 
 {{ui:shape.bearing}} under {{ui:library.section.mechanics}} builds a print-in-place plain bearing from two separate concentric rings — an inner ring and an outer ring — that lie flat on the build plate and print in one piece without supports. It starts at the standard 608 size (8 mm {{ui:prop.bearingBore}}, 22 mm {{ui:prop.bearingOuterDiameter}}, 7 mm {{ui:prop.bearingWidth}}), with {{ui:prop.bearingPreset}} for common sizes and every dimension freely editable. A 45° V-ridge on the inner ring engages a matching V-groove in the outer ring ({{ui:prop.bearingRidgeDepth}}) so both rings stay captive axially while turning freely; {{ui:prop.bearingClearance}} sets the perpendicular radial gap between them (starting from the printer's play when measured, or 0.4 mm otherwise). Both rings stay separate solids in the exact CAD body, in STEP exports and in the clearance check ({{ui:clearance.splitParts}}).
 
+![A bearing of two separate rings that print in one piece, with the size preset, bore, outer diameter and width in the settings.](shot:bearing)
+
 ## Springs
 
 The {{ui:shape.spring}} has {{ui:prop.turns}} and a {{ui:prop.wire}}. Together with the height they decide how soft the spring is. {{ui:prop.springHand}} sets which way the wire runs: {{ui:spring.right}} like a usual compression spring, or {{ui:spring.left}}.
@@ -346,9 +348,13 @@ It is easier with {{ui:prop.tClipSeatHole}} in the seat's properties: set {{ui:p
 
 The {{ui:shape.skadisSnapPeg}} is a single peg to hang things on that clicks into a slot, so it stays in the board when you lift something off it. Print it lying flat, as it comes in; it needs no supports. Push it into the slot with the nose down until it clicks: the thin spring at the top presses the peg down, and the nose drops behind the board. To take it off, lift it firmly against the spring and pull it out. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} and {{ui:prop.skadisTip}} set the arm. Measure your board for {{ui:prop.skadisBoard}}, and make {{ui:prop.skadisClearance}} smaller if the peg wobbles, larger if it is hard to push in.
 
+![The Nordic Hook shape with its part set to Snap peg, and its settings: arm length, arm thickness and tip height.](shot:skadis-snap-peg)
+
 ### French cleat
 
 The {{ui:shape.frenchCleat}} under {{ui:library.section.wallSystem}} hangs things on a wall so that they can be lifted off again: two rails with one sloped edge each. One is screwed to the wall with its slope up and leaning to the wall, the other sits on the back of what hangs there with its slope down. The weight pulls the slopes together and the object against the wall.
+
+![A French cleat: two rails whose slopes hook into each other, and the card with rails, length, rail height, thickness, angle and play.](shot:french-cleat)
 
 {{ui:frenchCleat.part}} makes both rails side by side, or one alone: {{ui:frenchCleat.part.wall}} or {{ui:frenchCleat.part.hanger}}. Both lie on their large face, so they print without supports. On the wall rail the large face with the screw heads looks into the room; on the other it looks to the wall. To join that one to a body, turn it over, put its small face on the body's back and group the two; for that, set {{ui:frenchCleat.screws}} to 0.
 
@@ -398,6 +404,8 @@ Under {{ui:foldingHandle.mount}}, {{ui:foldingHandle.mount.external}} puts the l
 ## Energy chain
 
 The {{ui:shape.energyChain}} in {{ui:library.section.systems}} is a cable chain printed in one piece, lying on its side in a spiral, its links turning on their pins from the first layer on. A beak on each link's lower inner plate rests on the next link's floor: it holds the chain straight, a little past straight so it never sags the other way, and lets it bend one way only, down to its smallest radius (R18 on 10 × 15, R27 on 15 × 20). The 15 × 20 is the 10 × 15 scaled: everything seen from the side 1.5 times, everything across 20/15 times.
+
+![An energy chain lying in a spiral with its two end pieces, and its card with size, length and pin play.](shot:energy-chain)
 
 On its card you pick the {{ui:energyChain.size}} and the {{ui:energyChain.length}}: the slider adds or takes away one link at a time, and the field takes a length in the chosen unit, made of whole links. Below it the card says how many links that is and how long the chain is, with {{ui:energyChain.ends}} from one end piece's outer edge to the other's, without them from end to end; 1500 mm at most. {{ui:energyChain.pinPlay}} is the gap round each pin in its hole: the hole stays, the pin gets thinner or thicker, and the straight stop follows, so the chain stays straight at every play. {{ui:energyChain.windows}} cuts windows in the channel's side walls for a lighter chain. With {{ui:energyChain.ends}} each end of the spiral gets an end piece, a U bracket with four countersunk screw holes (M3, M4 on 15 × 20), and their two sliding doors stand beside the chain. The doors go to free corners of the build plate when beside the chain would not fit; the card says when the whole chain does not fit on the plate.
 

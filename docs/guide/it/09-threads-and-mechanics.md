@@ -122,6 +122,8 @@ Ingranaggio, giunto Hirth e puleggia si adattano a un albero motore con spianatu
 
 {{ui:shape.bearing}} in {{ui:library.section.mechanics}} crea un cuscinetto a strisciamento stampabile in un unico pezzo formato da due anelli concentrici separati, appoggiati piatti sul piano senza supporti. Parte dalla misura standard 608 (8 mm {{ui:prop.bearingBore}}, 22 mm {{ui:prop.bearingOuterDiameter}}, 7 mm {{ui:prop.bearingWidth}}), offre {{ui:prop.bearingPreset}} e permette di modificare liberamente ogni misura. Una nervatura a V a 45° sull'anello interno si innesta nella gola di quello esterno ({{ui:prop.bearingRidgeDepth}}) con gioco radiale ({{ui:prop.bearingClearance}}, dal gioco della stampante o 0,4 mm). I due anelli restano solidi separati nel corpo CAD esatto, nell'esportazione STEP e nel controllo giochi ({{ui:clearance.splitParts}}).
 
+![Un cuscinetto di due anelli separati stampati in un pezzo solo, con nelle impostazioni la misura predefinita, il foro, il diametro esterno e la larghezza.](shot:bearing)
+
 ## Molle
 
 {{ui:shape.spring}} usa {{ui:prop.turns}} e {{ui:prop.wire}}; insieme all’altezza determinano la flessibilità della molla. {{ui:prop.springHand}} imposta la direzione di avvolgimento del filo: {{ui:spring.right}}, come in una normale molla di compressione, oppure {{ui:spring.left}}.
@@ -347,9 +349,13 @@ Il {{ui:shape.skadisTClip}} e la {{ui:shape.skadisTClipSeat}} tengono un pezzo s
 
 Il {{ui:shape.skadisSnapPeg}} è un singolo piolo per appendere oggetti che scatta in una fessura, così resta nel pannello quando ne stacchi qualcosa. Stampalo sdraiato, così come viene inserito; non servono supporti. Spingilo nella fessura con il nasello in basso finché scatta: la molla sottile in alto preme il piolo verso il basso e il nasello scende dietro il pannello. Per toglierlo, sollevalo con forza contro la molla e sfilalo. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} e {{ui:prop.skadisTip}} definiscono il braccio. Misura il tuo pannello per {{ui:prop.skadisBoard}}, e riduci {{ui:prop.skadisClearance}} se il piolo balla o aumentalo se entra a fatica.
 
+![La forma Nordic Hook con la parte impostata su Snap peg e le sue impostazioni: lunghezza del braccio, spessore del braccio e altezza della punta.](shot:skadis-snap-peg)
+
 ### French cleat
 
 Il {{ui:shape.frenchCleat}}, sotto {{ui:library.section.wallSystem}}, appende oggetti alla parete in modo da poterli staccare di nuovo: due listelli, ciascuno con un bordo inclinato. Uno si avvita alla parete con il bordo inclinato in alto e rivolto verso la parete; l'altro va sul retro di ciò che vi è appeso, con il bordo inclinato in basso. Il peso stringe i bordi inclinati l'uno contro l'altro e l'oggetto contro la parete.
+
+![Un French cleat (cleat francese): due guide le cui pendenze si agganciano l'una all'altra, e la scheda con guide, lunghezza, altezza, spessore, angolo e gioco.](shot:french-cleat)
 
 {{ui:frenchCleat.part}} crea entrambi i listelli affiancati, oppure uno solo: {{ui:frenchCleat.part.wall}} o {{ui:frenchCleat.part.hanger}}. Entrambi poggiano sulla faccia grande, quindi si stampano senza supporti. Nel listello da parete la faccia grande con le teste delle viti guarda verso la stanza; nell'altro guarda verso la parete. Per unire quest'ultimo a un corpo, giralo, metti la faccia piccola contro il retro del corpo e raggruppa i due; per questo imposta {{ui:frenchCleat.screws}} su 0.
 
@@ -400,6 +406,8 @@ In {{ui:foldingHandle.mount}}, {{ui:foldingHandle.mount.external}} mette i suppo
 ## Catena portacavi
 
 La {{ui:shape.energyChain}} in {{ui:library.section.systems}} è una catena portacavi stampata in un pezzo, distesa sul fianco a spirale; le sue maglie girano sui perni fin dal primo strato. Un becco sulla piastra interna inferiore di ogni maglia poggia sul fondo della successiva: tiene la catena dritta, un po' oltre il dritto perché non ceda mai dall'altra parte, e la lascia piegare in un solo verso, fino al raggio minimo (R18 sul 10 × 15, R27 sul 15 × 20). Il 15 × 20 è il 10 × 15 in scala: tutto ciò che si vede di lato 1,5 volte, tutto ciò che va in larghezza 20/15 volte.
+
+![Una catena portacavi distesa a spirale con i suoi due terminali, e la sua scheda con dimensione, lunghezza e gioco dei perni.](shot:energy-chain)
 
 Sulla sua scheda scegli {{ui:energyChain.size}} e {{ui:energyChain.length}}: il cursore aggiunge o toglie una maglia alla volta, e il campo accetta una lunghezza nell'unità scelta, fatta di maglie intere. Sotto, la scheda dice quante maglie sono e quanto è lunga la catena, con {{ui:energyChain.ends}} dal bordo esterno di un terminale all'altro, senza da un capo all'altro; al massimo 1500 mm. {{ui:energyChain.pinPlay}} è il gioco attorno a ogni perno nel suo foro: il foro resta, il perno si assottiglia o si ingrossa e il fermo diritto lo segue, così la catena resta dritta con ogni gioco. {{ui:energyChain.windows}} taglia finestre nelle pareti laterali del canale per una catena più leggera. Con {{ui:energyChain.ends}} ogni capo della spirale riceve un terminale, una staffa a U con quattro fori svasati (M3, M4 sul 15 × 20), e i loro due sportelli scorrevoli stanno accanto alla catena. Se lì non ci stanno, vanno negli angoli liberi del piatto; la scheda avvisa quando la catena intera non ci sta sul piatto.
 

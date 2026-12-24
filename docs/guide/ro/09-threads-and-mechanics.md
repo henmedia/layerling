@@ -121,6 +121,8 @@ Roata dințată, cuplajul Hirth și scripetele se potrivesc pe un arbore de moto
 
 {{ui:shape.bearing}} din {{ui:library.section.mechanics}} creează un rulment de alunecare imprimat dintr-o bucată, format din două inele concentrice separate, așezate plat pe placă fără suporturi. Pornește la dimensiunea standard 608 (8 mm {{ui:prop.bearingBore}}, 22 mm {{ui:prop.bearingOuterDiameter}}, 7 mm {{ui:prop.bearingWidth}}), oferă {{ui:prop.bearingPreset}} și permite modificarea liberă a tuturor cotelor. O nervură în V la 45° de pe inelul interior intră într-un canal al inelului exterior ({{ui:prop.bearingRidgeDepth}}) cu joc radial ({{ui:prop.bearingClearance}}, din jocul imprimantei sau 0,4 mm). Ambele inele rămân corpuri separate în solidul CAD exact, la exportul STEP și la verificarea jocurilor ({{ui:clearance.splitParts}}).
 
+![Un rulment din două inele separate tipărite dintr-o bucată, cu în setări dimensiunea presetată, alezajul, diametrul exterior și lățimea.](shot:bearing)
+
 ## Arcuri
 
 {{ui:shape.spring}} are {{ui:prop.turns}} și {{ui:prop.wire}}. Împreună cu înălțimea, ele hotărăsc cât de moale este arcul. {{ui:prop.springHand}} stabilește în ce sens merge sârma: {{ui:spring.right}} ca un arc de compresiune obișnuit, sau {{ui:spring.left}}.
@@ -346,9 +348,13 @@ Mai simplu este cu {{ui:prop.tClipSeatHole}} în proprietățile scaunului: sete
 
 {{ui:shape.skadisSnapPeg}} este un cârlig de sine stătător pentru agățat lucruri, care se fixează cu un clic într-o fantă, așa că rămâne în panou când iei ceva de pe el. Imprimă-l culcat, așa cum este inserat; nu are nevoie de suporturi. Împinge-l în fantă cu ciocul în jos până face clic: arcul subțire de sus apasă cârligul în jos, iar ciocul coboară în spatele panoului. Ca să-l scoți, ridică-l ferm împotriva arcului și trage-l afară. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} și {{ui:prop.skadisTip}} stabilesc brațul. Măsoară-ți panoul pentru {{ui:prop.skadisBoard}} și micșorează {{ui:prop.skadisClearance}} dacă se clatină sau mărește dacă intră greu.
 
+![Forma Nordic Hook cu piesa setată pe Snap peg și setările ei: lungimea brațului, grosimea brațului și înălțimea vârfului.](shot:skadis-snap-peg)
+
 ### French cleat
 
 {{ui:shape.frenchCleat}}, sub {{ui:library.section.wallSystem}}, agață lucruri pe perete astfel încât să le poți lua din nou jos: două șipci cu câte o muchie înclinată. Una se înșurubează în perete cu muchia înclinată în sus și aplecată spre perete, cealaltă stă pe spatele obiectului agățat, cu muchia înclinată în jos. Greutatea strânge muchiile înclinate una în alta și obiectul la perete.
+
+![Un French cleat: două șine ale căror pante se agață una de alta și cardul cu șine, lungime, înălțimea șinei, grosime, unghi și joc.](shot:french-cleat)
 
 {{ui:frenchCleat.part}} face ambele șipci una lângă alta sau doar una: {{ui:frenchCleat.part.wall}} sau {{ui:frenchCleat.part.hanger}}. Ambele stau pe fața mare, așa că se printează fără suporturi. La șipca de perete, fața mare cu capetele șuruburilor este spre cameră; la cealaltă, este spre perete. Ca s-o unești pe aceasta din urmă cu un corp, întoarce-o, pune fața mică pe spatele corpului și grupează-le; pentru asta, setează {{ui:frenchCleat.screws}} la 0.
 
@@ -399,6 +405,8 @@ La {{ui:foldingHandle.mount}}, {{ui:foldingHandle.mount.external}} pune urechile
 ## Lanț portcablu
 
 {{ui:shape.energyChain}} din {{ui:library.section.systems}} este un lanț portcablu tipărit dintr-o bucată, culcat pe o parte în spirală; zalele lui se rotesc pe bolțuri încă de la primul strat. Un cioc pe placa interioară de jos a fiecărei zale se sprijină pe fundul următoarei: ține lanțul drept, puțin peste drept ca să nu se lase niciodată în partea cealaltă, și îl lasă să se îndoaie doar într-o parte, până la raza cea mai mică (R18 la 10 × 15, R27 la 15 × 20). 15 × 20 este 10 × 15 scalat: tot ce se vede din lateral de 1,5 ori, tot ce e pe lățime de 20/15 ori.
+
+![Un lanț pentru cabluri așezat în spirală cu cele două piese de capăt și cardul lui cu mărime, lungime și joc al bolțurilor.](shot:energy-chain)
 
 Pe cardul lui alegi {{ui:energyChain.size}} și {{ui:energyChain.length}}: glisorul adaugă sau scoate câte o zală, iar câmpul primește o lungime în unitatea aleasă, din zale întregi. Dedesubt cardul spune câte zale sunt și cât de lung e lanțul, cu {{ui:energyChain.ends}} de la marginea exterioară a unui capăt la a celuilalt, fără ele de la un capăt la altul; cel mult 1500 mm. {{ui:energyChain.pinPlay}} este jocul din jurul fiecărui bolț în gaura lui: gaura rămâne, bolțul se subțiază sau se îngroașă, iar opritorul drept îl urmează, așa că lanțul rămâne drept la orice joc. {{ui:energyChain.windows}} taie ferestre în pereții laterali ai canalului pentru un lanț mai ușor. Cu {{ui:energyChain.ends}} fiecare capăt al spiralei primește un capăt, un suport în U cu patru găuri înecate (M3, M4 la 15 × 20), iar cele două uși glisante ale lor stau lângă lanț. Dacă nu încap acolo, ajung în colțuri libere ale plăcii; cardul spune când lanțul întreg nu încape pe placă.
 

@@ -121,6 +121,8 @@ Dişli, Hirth bağlantısı ve kasnak düzlüklü bir motor miline oturur: {{ui:
 
 {{ui:library.section.mechanics}} altındaki {{ui:shape.bearing}}, baskı tablasında düz duran ve desteksiz tek parça halinde basılabilen iki ayrı eş merkezli halkadan oluşan bir kaymalı rulman oluşturur. Standart 608 ölçüsüyle başlar (8 mm {{ui:prop.bearingBore}}, 22 mm {{ui:prop.bearingOuterDiameter}}, 7 mm {{ui:prop.bearingWidth}}), {{ui:prop.bearingPreset}} sunar ve tüm ölçüler serbestçe değiştirilebilir. İç halkadaki 45° V-çıkıntı dış halkadaki kanala oturur ({{ui:prop.bearingRidgeDepth}}) ve aradaki radyal boşluk ({{ui:prop.bearingClearance}}, yazıcı boşluğundan veya 0,4 mm) serbest dönüş sağlar. İki halka kesin CAD gövdesinde, STEP aktarımında ve boşluk kontrolünde ({{ui:clearance.splitParts}}) ayrı parçalar olarak kalır.
 
+![Tek parça basılan iki ayrı halkadan oluşan bir rulman; ayarlarda boyut ön ayarı, delik, dış çap ve genişlik.](shot:bearing)
+
 ## Yaylar
 
 {{ui:shape.spring}}, {{ui:prop.turns}} ve {{ui:prop.wire}} değerlerine sahiptir. Yükseklikle birlikte yayın ne kadar yumuşak olacağını belirlerler. {{ui:prop.springHand}}, telin hangi yönde ilerlediğini ayarlar: alışılmış bir baskı yayı gibi {{ui:spring.right}} veya {{ui:spring.left}}.
@@ -346,9 +348,13 @@ Yuvanın özelliklerindeki {{ui:prop.tClipSeatHole}} ile daha kolay: {{ui:prop.t
 
 {{ui:shape.skadisSnapPeg}}, eşya asmak için tek bir askıdır ve yuvaya tık diye oturur; böylece üzerinden bir şey aldığınızda panoda kalır. Eklendiği gibi yatık olarak basın; destek gerekmez. Çıkıntısı aşağıda olacak şekilde tık sesi gelene kadar yuvaya itin: üstteki ince yay askıyı aşağı bastırır ve çıkıntı panonun arkasına iner. Çıkarmak için yaya karşı kuvvetlice kaldırıp çekin. Kolu {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} ve {{ui:prop.skadisTip}} belirler. {{ui:prop.skadisBoard}} için panonuzu ölçün; askı sallanıyorsa {{ui:prop.skadisClearance}} değerini küçültün, zor giriyorsa büyütün.
 
+![Parçası Snap peg olarak ayarlanmış Nordic Hook biçimi ve ayarları: kol uzunluğu, kol kalınlığı ve uç yüksekliği.](shot:skadis-snap-peg)
+
 ### French cleat
 
 {{ui:library.section.wallSystem}} altındaki {{ui:shape.frenchCleat}}, eşyaları duvara yeniden kaldırıp alınabilecek şekilde asar: her birinin bir kenarı eğimli olan iki çıtadan oluşur. Biri, eğimi yukarı bakacak ve duvara doğru yatacak şekilde duvara vidalanır; diğeri, eğimi aşağı bakacak şekilde orada asılı duran şeyin arkasında yer alır. Ağırlık eğimleri birbirine, nesneyi de duvara çeker.
+
+![French cleat: eğimleri birbirine kenetlenen iki ray ve kartında raylar, uzunluk, ray yüksekliği, kalınlık, açı ve boşluk.](shot:french-cleat)
 
 {{ui:frenchCleat.part}}, iki çıtayı yan yana ya da yalnızca birini oluşturur: {{ui:frenchCleat.part.wall}} veya {{ui:frenchCleat.part.hanger}}. İkisi de büyük yüzeyinin üzerinde yatar, bu yüzden desteksiz basılır. Duvar çıtasında vida başlarının bulunduğu büyük yüzey odaya, diğerinde ise duvara bakar. Bu ikinci çıtayı bir gövdeyle birleştirmek için ters çevirin, küçük yüzeyini gövdenin arkasına yerleştirin ve ikisini gruplayın; bunun için {{ui:frenchCleat.screws}} değerini 0 yapın.
 
@@ -399,6 +405,8 @@ Bir menteşeyi {{ui:inspector.keepProportions}} ile ölçeklendirdiğinizde pim,
 ## Kablo zinciri
 
 {{ui:library.section.systems}} altındaki {{ui:shape.energyChain}}, tek parça basılan, yan yatmış halde spiral duran bir kablo zinciridir; baklaları ilk katmandan itibaren pimleri üzerinde döner. Her baklanın alt iç plakasındaki gaga bir sonrakinin tabanına oturur: zinciri düz tutar, öbür yöne hiç sarkmasın diye düzün biraz ötesinde, ve yalnızca bir yöne, en küçük yarıçapa kadar bükülmesine izin verir (10 × 15'te R18, 15 × 20'de R27). 15 × 20, ölçeklenmiş 10 × 15'tir: yandan görülen her şey 1,5 kat, genişlikteki her şey 20/15 kat.
+
+![Spiral halinde yatan bir enerji zinciri ve iki uç parçası, kartında boyut, uzunluk ve pim boşluğu.](shot:energy-chain)
 
 Kartında {{ui:energyChain.size}} ve {{ui:energyChain.length}} seçersiniz: kaydırıcı her seferinde bir bakla ekler ya da çıkarır, alan ise seçilen birimde bir uzunluk alır, tam baklalardan. Altında kart bunun kaç bakla olduğunu ve zincirin ne kadar uzun olduğunu söyler, {{ui:energyChain.ends}} ile bir uç parçanın dış kenarından diğerininkine, onlar olmadan uçtan uca; en fazla 1500 mm. {{ui:energyChain.pinPlay}}, her pimin deliğindeki boşluktur: delik aynı kalır, pim incelir ya da kalınlaşır ve düz durdurucu ona uyar, böylece zincir her boşlukta düz kalır. {{ui:energyChain.windows}} daha hafif bir zincir için kanalın yan duvarlarına pencereler keser. {{ui:energyChain.ends}} ile spiralin her ucuna bir uç parça gelir, dört havşalı vida deliği olan bir U braket (M3, 15 × 20'de M4), ve iki sürgülü kapakları zincirin yanında durur. Oraya sığmazlarsa baskı tablasının boş köşelerine giderler; zincirin tamamı tablaya sığmadığında kart bunu söyler.
 

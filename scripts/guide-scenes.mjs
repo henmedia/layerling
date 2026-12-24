@@ -1306,3 +1306,33 @@ scenes["u-channel-lid"] = async (ctx) => {
   await quiet(ctx, 2500);
   await ctx.shot("u-channel-lid");
 };
+
+// New shapes of December: some are plain kinds, three are library entries that only the tile places.
+shapeScene("bearing", { kind: "bearing", color: "#7f8f9e" });
+shapeScene("braille", { kind: "braille", brailleText: "layerling", color: BLUE });
+
+function libraryTileScene(name, key) {
+  scenes[name] = async (ctx) => {
+    await freshEditor(ctx);
+    await ctx.clickSelector(".shape-menu-trigger");
+    await ctx.wait(1200);
+    await ctx.click(ctx.t(key));
+    await ctx.wait(3500);
+    await frameSelection(ctx);
+    await quiet(ctx);
+    await ctx.shot(name);
+  };
+}
+libraryTileScene("energy-chain", "shape.energyChain");
+libraryTileScene("french-cleat", "shape.frenchCleat");
+// The snap peg is the Nordic Hook shape with its part set to Snap Peg, so it is made that way.
+scenes["skadis-snap-peg"] = async (ctx) => {
+  await freshEditor(ctx);
+  const peg = await create(ctx, { kind: "skadis", x: 0, z: 0, skadisPart: "snapPeg", color: BLUE });
+  await ctx.mcp("update_object", { id: peg, skadisPart: "snapPeg" });
+  await ctx.wait(2500);
+  await select(ctx, [peg]);
+  await frameSelection(ctx);
+  await quiet(ctx);
+  await ctx.shot("skadis-snap-peg");
+};

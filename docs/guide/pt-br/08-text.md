@@ -230,6 +230,8 @@ A linha fica no lugar quando você muda as palavras ou o tamanho das letras. Ela
 
 {{ui:shape.braille}} transforma texto em pontos elevados de braille em inglês segundo a norma ISO 17049. Escolha {{ui:braille.grade1}} (padrão, letra por letra) ou {{ui:braille.grade2}} (contrações do inglês UEB, carregado sob demanda) em {{ui:braille.grade}}. Digite uma ou mais linhas em {{ui:braille.text}}: sinais de maiúscula, número, letra após dígitos e pontuação são adicionados automaticamente. Você também pode colar caracteres braille Unicode de 6 pontos (`U+2800`–`U+283F`, sendo `U+2800` uma célula vazia) diretamente em todas as opções, sozinhos ou misturados com texto comum. Padrões de 8 pontos (`U+2840`–`U+28FF`) e outros caracteres não suportados são omitidos e listados logo abaixo do campo. Um texto que já é braille em formato ASCII (BRF), como o escreve um programa de transcrição ou uma fonte braille, é inserido com {{ui:braille.gradeAscii}}: cada caractere vira uma cela e nada é traduzido.
 
+![Uma placa braille: o texto como pontos sobre uma placa base, com texto, grau e placa base nos ajustes.](shot:braille)
+
 Os padrões seguem a ISO 17049: 1,5 mm de {{ui:braille.dotDiameter}}, 0,5 mm de {{ui:braille.dotHeight}}, 2,5 mm de {{ui:braille.dotSpacing}}, 6,0 mm de {{ui:braille.cellSpacing}} e 10,0 mm de {{ui:braille.lineSpacing}}. Valores fora da faixa ISO 17049 exibem um aviso discreto sem bloquear, e {{ui:braille.resetIso}} restaura os cinco valores.
 
 Com {{ui:braille.plate}} ligada (padrão), os pontos ficam sobre uma placa plana (2 mm de espessura e 3 mm de margem) para encaixar em um modelo como última etapa. Desligue {{ui:braille.plate}} para ter apenas os pontos sobre o plano de trabalho, prontos para unir a uma superfície.
