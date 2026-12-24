@@ -1,5 +1,6 @@
 import { BRICK_DEFAULTS, normalizeBrickNumber } from "@/lib/brick";
 import { brickSettingsPatch } from "@/lib/brickEdit";
+import { numberLocale, t } from "@/lib/i18n";
 import { withShapeDefaults } from "@/lib/shapeDefaults";
 import { holdsShapeLock } from "@/lib/shapeLock";
 import { readWorkspaceDefault, saveShapeDefaultsForNewDesigns } from "@/lib/workplaneSettings";
@@ -57,4 +58,9 @@ export function brickFitChanges(shapes: readonly WorkplaneShape[], fit: number):
     if (normalizeBrickNumber("brickPlay", brick.brickPlay) === play) return [];
     return [{ id: shape.id, patch: brickSettingsPatch(brick, { brickPlay: play }) }];
   });
+}
+
+/** What the button says when it is done, its number written as the language writes one (0,15 mm in German). */
+export function brickFitMessage(fit: number): string {
+  return t("brick.playForAllStatus", { value: (normalizeBrickNumber("brickPlay", fit) || 0).toLocaleString(numberLocale(), { maximumFractionDigits: 2 }) });
 }
