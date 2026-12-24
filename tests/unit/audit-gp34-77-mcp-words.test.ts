@@ -41,6 +41,10 @@ describe("the settings of a shape, as the MCP server hands them on", () => {
     expect(update({ id: "a", settings: { sides: 32, sidesFollowSize: "false" } })).toEqual({ id: "a", sides: 32, sidesFollowSize: false });
     // What is left out is not looked at: a side count given directly, a setting that is only read.
     expect(update({ id: "a", sides: 8, settings: { sides: "many", sidesFollowSize: "glue" } })).toEqual({ id: "a", sides: 8 });
+    // Given directly it counts before what stands in settings.
+    expect(update({ id: "a", sidesFollowSize: false, settings: { sides: 32, sidesFollowSize: "true" } })).toEqual({ id: "a", sides: 32, sidesFollowSize: false });
+    expect(update({ id: "a", sidesFollowSize: false, settings: { sides: 32, sidesFollowSize: "glue" } })).toEqual({ id: "a", sides: 32, sidesFollowSize: false });
+    expect(update({ id: "a", sidesFollowSize: "true", settings: { sides: 32 } })).toEqual({ id: "a", sidesFollowSize: true });
     expect(update({ id: "a", settings: { pictureFrameTurnButtons: "glue", vesaSpacing: "100" } })).toEqual({ id: "a", vesaSpacing: 100 });
   });
 

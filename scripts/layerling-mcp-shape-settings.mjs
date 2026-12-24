@@ -713,7 +713,10 @@ export function flattenShapeSettings(args, { schema, toolProperties, kind }) {
   const given = { ...settings };
   for (const key of readOnlySettingKeys) delete given[key];
   if (flat.sides !== undefined) delete given.sidesFollowSize;
-  // Only the yes is read here: whatever is left out or given directly is not looked at.
-  else if (given.sidesFollowSize !== undefined && withReadableValues({ sidesFollowSize: given.sidesFollowSize }, schema).sidesFollowSize === true) delete given.sides;
+  else {
+    // Only the yes is read here, and what is given directly counts before what stands in settings.
+    const follow = flat.sidesFollowSize ?? given.sidesFollowSize;
+    if (follow !== undefined && withReadableValues({ sidesFollowSize: follow }, schema).sidesFollowSize === true) delete given.sides;
+  }
   return withReadableValues({ ...given, ...flat }, schema);
 }
