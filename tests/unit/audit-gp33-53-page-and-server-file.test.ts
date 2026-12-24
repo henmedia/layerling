@@ -661,23 +661,102 @@ describe("Audit gp33-53: a design no editor has open any more", () => {
     }
   });
 
+  /** What another tab writes: the copy, the record that names it, the list. `sent`: it is on the server as well. */
+  async function otherTabStores(change: (held: Held) => void, sent = false) {
+    const [design] = designs();
+    const [bytes, revision] = [server.bytes, server.revision];
+    await elsewhere(change);
+    // Newer than what is stored, as a tab claims it, also where that is ahead of the clock.
+    const at = Math.max(Date.now(), seen.stored.get(design.id)!.revision, (design as unknown as { revision?: number }).revision ?? 0) + 1000;
+    seen.stored.set(design.id, { ...seen.stored.get(design.id)!, id: design.id, revision: at, lylPackage: server.bytes });
+    const key = `layerling.serverBase.${design.id}`;
+    let kept = JSON.parse(localStorage.getItem(key)!);
+    if (sent) {
+      const { serverDesignParts, designPartsOf } = await import("@/lib/serverDesignParts");
+      const { canonicalShapeList, projectShapesFingerprint } = await import("@/lib/editorHistory");
+      const there = await unpack(server.bytes);
+      const bodies = projectShapesFingerprint(canonicalShapeList(there.shapes));
+      serverDesignParts(design.id).opened(designPartsOf(there), { revision: etag(), bodies, copyBodies: bodies, storedAt: at });
+      kept = JSON.parse(localStorage.getItem(key)!);
+    } else Object.assign(server, { bytes, revision });
+    localStorage.setItem(key, JSON.stringify({ ...kept, tab: "other", copies: [[at, sent]] }));
+    const list = JSON.stringify(designs().map((entry) => (entry.id === design.id ? { ...entry, revision: at, updatedAt: at, sharedProject: { ...entry.sharedProject, revision: etag() } } : entry)));
+    localStorage.setItem("layerling.projects", list);
+    await act(async () => void window.dispatchEvent(new StorageEvent("storage", { key: "layerling.projects", newValue: list })));
+    await pass(1000);
+  }
+  const dragged = (active: boolean) => act(async () => (view() as unknown as { onInteractionActiveChange: (active: boolean) => void }).onInteractionActiveChange(active));
+
+  it("another tab stored a note on the same bodies, and the card is opened here: the note is kept beside the file's", async () => {
+    await openStartPage();
+    await openCard();
+    await otherTabStores((held) => { held.notes.push(note("theirs")); });
+    await home();
+    await openCard();
+    await finish();
+    const [design] = designs().filter((entry) => entry.sharedProject);
+    // In the design or beside it, but somewhere.
+    expect([here(), await storedCopy(design.id), await keptVersions()].join(" ")).toContain("theirs");
+    expect(server.uploads.every((entry) => entry.startsWith("a20"))).toBe(true);
+  });
+
+  it("this tab only shows what another one stored and still sends, and the card is opened here: it is not sent from here as well", async () => {
+    await openStartPage();
+    await openCard();
+    await otherTabStores((held) => { held.shapes[0] = { ...held.shapes[0], width: 30 }; });
+    expect(here()).toBe("a30 [] []");
+    await home();
+    const asked: string[] = [];
+    const channel = new BroadcastChannel("layerling-server-designs");
+    channel.onmessage = ({ data }) => {
+      if (data.kind !== "ask") return;
+      asked.push(data.projectId);
+      channel.postMessage({ kind: "open", projectId: data.projectId, tab: "other" });
+    };
+    try {
+      await openCard();
+      await finish();
+    } finally {
+      channel.close();
+    }
+    expect([asked.length > 0, server.uploads, await keptVersions()]).toEqual([true, [], [`${COPY}: a30 [] []`]]);
+  });
+
+  it("this tab shows what another one stored, that one stores more while a drag is held here, and the card is opened: the newer one is kept", async () => {
+    await openStartPage();
+    await openCard();
+    await otherTabStores((held) => { held.shapes[0] = { ...held.shapes[0], width: 30 }; });
+    await dragged(true);
+    await otherTabStores((held) => { held.shapes[0] = { ...held.shapes[0], width: 40 }; });
+    expect(here()).toBe("a30 [] []");
+    await home();
+    await openCard();
+    await dragged(false);
+    await finish();
+    expect([await onServer(), ...await keptVersions()].join(" ")).toContain("a40");
+  });
+
+  it.each([false, true])("opened here with the saving stopped, and in another tab from the server: this one saves again once it shows that (a drag held meanwhile: %s)", async (held) => {
+    await unsentAndReloaded();
+    const key = `layerling.serverBase.${designs()[0].id}`;
+    localStorage.setItem(key, JSON.stringify({ ...JSON.parse(localStorage.getItem(key)!), copies: [] }));
+    await reload(`/?editor=1&project=${designs()[0].id}`);
+    await pass(3000);
+    expect([here(), said().includes(t("status.serverSaveStopped"))]).toEqual(["a30 [] []", true]);
+    if (held) await dragged(true);
+    await otherTabStores((there) => { there.shapes[0] = { ...there.shapes[0], width: 50 }; }, true);
+    await width(60);
+    if (held) await dragged(false);
+    await finish();
+    // Dragged from what was here before: it does not go over the other tab's.
+    expect(server.uploads).toEqual(held ? [] : ["a60 [] []"]);
+  });
+
   it("another tab stored a change while a drag is held here, and the card is opened: that change is kept beside the file's", async () => {
     await openStartPage();
     await openCard();
     await act(async () => (view() as unknown as { onInteractionActiveChange: (active: boolean) => void }).onInteractionActiveChange(true));
-    const [design] = designs();
-    // What the other tab writes: the copy, the record that names it, the list.
-    const [bytes, revision] = [server.bytes, server.revision];
-    await elsewhere((held) => { held.shapes[0] = { ...held.shapes[0], width: 30 }; });
-    const at = Date.now() + 1000;
-    seen.stored.set(design.id, { ...seen.stored.get(design.id)!, id: design.id, revision: at, lylPackage: server.bytes });
-    Object.assign(server, { bytes, revision });
-    const key = `layerling.serverBase.${design.id}`;
-    localStorage.setItem(key, JSON.stringify({ ...JSON.parse(localStorage.getItem(key)!), tab: "other", copies: [[at, false]] }));
-    const list = JSON.stringify(designs().map((entry) => ({ ...entry, revision: at, updatedAt: at })));
-    localStorage.setItem("layerling.projects", list);
-    await act(async () => void window.dispatchEvent(new StorageEvent("storage", { key: "layerling.projects", newValue: list })));
-    await pass(1000);
+    await otherTabStores((held) => { held.shapes[0] = { ...held.shapes[0], width: 30 }; });
     expect(here()).toBe("a20 [] []");
     await home();
     await openCard();

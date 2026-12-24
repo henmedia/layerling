@@ -1784,19 +1784,21 @@ export default function Home() {
   /**
    * What a working copy has that never reached its server file, as a whole state; null where there is nothing, or where
    * nothing was ever known of the file. `unsure`: it may have something (the rule in lib/serverDesignParts.ts). From the
-   * editor that has the design open, otherwise from the browser's copy.
+   * editor that has the design open, otherwise from the browser's copy. `beside`: that copy, though an editor is open that
+   * does not show it and will put its own state in its place.
    */
-  const unsentHere = async (project: DashboardProject): Promise<{ state: HeldDesignState; unsure: boolean } | null> => {
+  const unsentHere = async (project: DashboardProject): Promise<{ state: HeldDesignState; unsure: boolean; beside?: boolean } | null> => {
     const open = serverPartsOf(project.id).holds?.();
     if (open) {
       if (serverPartsOf(project.id).unsure()) return { state: open, unsure: true };
-      if (serverPartsOf(project.id).unsent(designPartsOf(open), open.bodies)) return { state: open, unsure: false };
+      const unsent = serverPartsOf(project.id).unsent(designPartsOf(open), open.bodies);
+      if (unsent && !serverPartsOf(project.id).onlyShows()) return { state: open, unsure: false };
       // Nothing of this tab. Another one can have stored something the editor does not show yet, as a drag is held here;
       // the page may have read it already.
       const inPage = projectShapesByIdRef.current[project.id];
       const shows = !inPage || (bodiesFingerprint(inPage.shapes) === open.bodies && attachmentsFingerprint(inPage.attachments ?? []) === attachmentsFingerprint(open.attachments ?? [])
         && sameNotes(designPartsOf(inPage).notes, designPartsOf(open).notes));
-      if (shows && (project.revision ?? 0) <= (inPage?.revision ?? 0)) return null;
+      if (shows && (project.revision ?? 0) <= (inPage?.revision ?? 0)) return unsent ? { state: open, unsure: await openInAnotherTab(project.id) } : null;
     }
     // For the copy of another tab a look of its own: the editor here goes on with what it stands on.
     const parts = open ? serverDesignParts(project.id) : serverPartsOf(project.id);
@@ -1814,7 +1816,7 @@ export default function Home() {
     const sure = parts.restore(entry.revision, mine, here.bodies);
     if (sure && !parts.unsent(mine, here.bodies)) return null;
     // Another tab that will send it: the file's bodies then, and those of here stay beside them all the same.
-    return { state: here, unsure: !sure || Boolean(open) || (parts.ofAnotherTab() && await openInAnotherTab(project.id)) };
+    return { state: here, beside: Boolean(open), unsure: !sure || Boolean(open) || (parts.ofAnotherTab() && await openInAnotherTab(project.id)) };
   };
   /**
    * The state of a server file as this browser takes it over: with what its working copy never got to the server put
@@ -1846,7 +1848,10 @@ export default function Home() {
     const placed = placementWorkplaneFingerprint(sides.workplane) !== placementWorkplaneFingerprint(stateWorkplane);
     const together = placed ? { ...state, ...(await import("@/lib/serverDesignMerge")).withWorkplanePlaced(state, sides.workplane) } : state;
     // Before anything of here is written over, and after everything else that can fail.
-    const ownVersion = existing && here && joined?.bodies === "both" ? await keepOwnVersion(existing, here) : null;
+    const partsLost = found?.beside && here && !(sameNotes(designPartsOf(here).notes, designPartsOf(theirs).notes) && attachmentsFingerprint(here.attachments ?? []) === attachmentsFingerprint(theirs.attachments ?? []));
+    const ownVersion = existing && here && joined && (joined.bodies === "both" || partsLost) ? await keepOwnVersion(existing, here) : null;
+    // What the editor may keep in a moment is no later state of another tab's version: not into the same copy.
+    if (existing && found?.beside) ownVersionsRef.current.delete(existing.id);
     return {
       limit,
       ownVersion,
