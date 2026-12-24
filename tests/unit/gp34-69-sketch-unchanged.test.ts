@@ -55,6 +55,21 @@ describe("a body's sketch finished without a change (gp34-69)", () => {
     expect(sketchEditChange(null, hollowed, now(shown))).toBe("sketch");
   });
 
+  it("builds the body again when it is gone or has another sketch than the one opened", () => {
+    const { opened, shown } = open();
+    // Undone or deleted on the 3D tab: what is drawn is all there is.
+    expect(sketchEditChange(opened, null, now(shown))).toBe("sketch");
+    // Undone to an earlier outline, or changed by the AI: Finish means the drawing on the screen.
+    const earlier = { ...hollowed, sketchProfile: { ...square, points: square.points.map((point, index) => (index ? point : { ...point, x: point.x - 3 })) } };
+    expect(sketchEditChange(opened, earlier, now(shown))).toBe("sketch");
+    // Only moved, or the same sketch in another object, as undo and redo leave it.
+    expect(sketchEditChange(opened, { ...hollowed, x: 50, sketchProfile: cloneSketchProfile(square) }, now(shown))).toBe("none");
+    const revolve = { ...hollowed, sketchOperation: "revolve", sketchRevolve: { startAngle: 0, sweepAngle: 360, sides: 64, quality: 5 } } as WorkplaneShape;
+    const turned = openedSketch(revolve, "revolve", square, cloneSketchProfile(square), revolve.sketchRevolve);
+    const changed = { ...revolve, sketchRevolve: { ...revolve.sketchRevolve!, sweepAngle: 180 } } as WorkplaneShape;
+    expect(sketchEditChange(turned, changed, { profile: square, operation: "revolve", revolve: revolve.sketchRevolve! })).toBe("sketch");
+  });
+
   it("asks a revolve's own settings too, and builds a revolve that is no exact body again (guide)", () => {
     const revolve = { ...hollowed, sketchOperation: "revolve", sketchRevolve: { startAngle: 0, sweepAngle: 360, sides: 64, quality: 5 } } as WorkplaneShape;
     const opened = openedSketch(revolve, "revolve", square, cloneSketchProfile(square), revolve.sketchRevolve);
