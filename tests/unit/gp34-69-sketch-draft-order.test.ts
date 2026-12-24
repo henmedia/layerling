@@ -6,6 +6,7 @@ import type { SketchDraft } from "@/lib/sketchDraftStore";
 type Opening = () => void;
 let openings: Opening[];
 let kept: Map<string, SketchDraft>;
+let failures: Opening[];
 
 /** A database that opens when the test says so, one connection after the other or not. */
 function fakeIndexedDb() {
@@ -30,6 +31,7 @@ function fakeIndexedDb() {
         },
       };
       openings.push(() => (request.onsuccess as () => void)());
+      failures.push(() => (request.onerror as () => void)());
       return request;
     },
   };
@@ -38,6 +40,7 @@ const draft = (id: string, x: number) => ({ id, operation: "extrude", profile: {
 
 beforeEach(() => {
   openings = [];
+  failures = [];
   kept = new Map();
   vi.stubGlobal("indexedDB", fakeIndexedDb());
 });
@@ -70,6 +73,28 @@ describe("the draft of an open sketch (gp34-69)", () => {
     openings[5]();
     await Promise.all(next);
     expect(kept.get("a")?.savedAt).toBe(5);
+  });
+
+  it("is written when the page is left, though a later save was asked for and never came to it", async () => {
+    const { deleteSketchDraft, saveSketchDraft } = await import("@/lib/sketchDraftStore");
+    // The tab hidden, then the page left: two saves right after each other, the second cut off with the page.
+    const first = saveSketchDraft(draft("leave", 1));
+    void saveSketchDraft(draft("leave", 2));
+    openings[0]();
+    await first;
+    expect(kept.get("leave")?.savedAt).toBe(1);
+    // Or the second fails.
+    const writes = [saveSketchDraft(draft("fail", 3)), saveSketchDraft(draft("fail", 4))];
+    failures[3]();
+    openings[2]();
+    await Promise.all(writes);
+    expect(kept.get("fail")?.savedAt).toBe(3);
+    // A sketch opened after one was cancelled: the late deletion does not take its draft.
+    const later = [deleteSketchDraft("again"), saveSketchDraft(draft("again", 5))];
+    openings[5]();
+    openings[4]();
+    await Promise.all(later);
+    expect(kept.get("again")?.savedAt).toBe(5);
   });
 
   it("keeps a sketch of notes alone", async () => {
