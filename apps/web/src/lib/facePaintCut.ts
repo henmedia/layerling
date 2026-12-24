@@ -26,12 +26,18 @@ const ON_SIDE = 1e-5;
 /** Old faces turned away further than this from a triangle are not the surface it lies on (as colorsOfFacesBelow has it). */
 const SAME_FACING = 0.9;
 /**
- * Edges of the colours (paint as fine as a photograph: 190,000 took 10 s, 460,000 a minute), old faces looked at for all
- * the triangles together, and faces of the new mesh, at most: beyond, no cut is made.
+ * What a cut takes, in milliseconds on a normal PC: for each painted face, each edge of a colour and each triangle an edge
+ * runs through. Counted, not timed, so the same body always comes out the same.
  */
-const MAX_EDGES = 150_000;
-const MAX_LOOKED_AT = 3_000_000;
-const MAX_FACES = 1_500_000;
+const FACE_TIME = 0.0025;
+const EDGE_TIME = 0.035;
+const TRIANGLE_TIME = 0.2;
+/** The most a cut may take: beyond, whole triangles take the colour at their middle. */
+export const PAINT_CUT_TIME = 3000;
+/** ... and for the preview of a fillet, made again at every size: it has to follow the hand. */
+export const PAINT_CUT_PREVIEW_TIME = 300;
+/** Sides looked at to say how many edges the colours have before anything is worked out. */
+const SAMPLES = 6000;
 /** Cells along each side of the grid roomBeside looks in. */
 const ROOM_CELLS = 128;
 /** A facet of more corners than this is measured by its area: a wall divided along much paint, or a flat side. */
@@ -260,6 +266,21 @@ class FlatTriangle {
 
   height(point: THREE.Vector3) {
     return (point.x - this.origin.x) * this.normal.x + (point.y - this.origin.y) * this.normal.y + (point.z - this.origin.z) * this.normal.z;
+  }
+
+  /** Whether a box, one of the tree's, comes near the triangle: not beyond one of its sides, nor off its plane. */
+  near(box: THREE.Box3, reach: number) {
+    if (!box.intersectsBox(this.box)) return false;
+    const { origin: o, u, v, normal } = this;
+    const x = (box.min.x + box.max.x) / 2, y = (box.min.y + box.max.y) / 2, z = (box.min.z + box.max.z) / 2;
+    const dx = box.max.x - x, dy = box.max.y - y, dz = box.max.z - z;
+    const height = (x - o.x) * normal.x + (y - o.y) * normal.y + (z - o.z) * normal.z;
+    if (Math.abs(height) > reach + dx * Math.abs(normal.x) + dy * Math.abs(normal.y) + dz * Math.abs(normal.z)) return false;
+    for (const [a, b, offset] of this.sides) {
+      const nx = a * u.x + b * v.x, ny = a * u.y + b * v.y, nz = a * u.z + b * v.z;
+      if ((x - o.x) * nx + (y - o.y) * ny + (z - o.z) * nz + dx * Math.abs(nx) + dy * Math.abs(ny) + dz * Math.abs(nz) < offset) return false;
+    }
+    return true;
   }
 
   /** Whether a line runs through the triangle, further than a piece's width inside its sides and within `reach` of its plane. */
@@ -551,11 +572,48 @@ function withoutLines(points: readonly Point2[], triangles: readonly FlatPiece[]
   return all.filter((piece): piece is FlatPiece => piece !== null);
 }
 
+/** Whether two faces have the same three corners. */
+function sameFace(mesh: MeshData, face: readonly number[], other: MeshData, otherFace: readonly number[]) {
+  for (const corner of face) {
+    const at = mesh.vertices[corner];
+    let there = false;
+    for (const candidate of otherFace) {
+      const [x, y, z] = other.vertices[candidate];
+      if (Math.abs(at[0] - x) < SNAP && Math.abs(at[1] - y) < SNAP && Math.abs(at[2] - z) < SNAP) there = true;
+    }
+    if (!there) return false;
+  }
+  return true;
+}
+
+/** About how many edges the colours have, from some sides of the painted faces: whether the face beyond has their colour. */
+function colourEdgeGuess(painted: MeshData, colors: readonly (string | null)[], old: readonly number[], tree: MeshBVH) {
+  const [a, b, c, out] = [0, 1, 2, 3].map(() => new THREE.Vector3());
+  const hit = { point: new THREE.Vector3(), distance: 0, faceIndex: 0 };
+  const samples = Math.min(SAMPLES, old.length * 3);
+  let edges = 0;
+  for (let sample = 0; sample < samples; sample += 1) {
+    const side = Math.floor((sample * old.length * 3) / samples);
+    const face = old[Math.floor(side / 3)];
+    const corners = painted.faces[face];
+    a.fromArray(painted.vertices[corners[side % 3]]);
+    b.fromArray(painted.vertices[corners[(side + 1) % 3]]);
+    c.fromArray(painted.vertices[corners[(side + 2) % 3]]);
+    // A little beyond the middle of the side, away from the third corner.
+    out.addVectors(a, b).multiplyScalar(0.5);
+    out.addScaledVector(c.sub(out), -0.02);
+    const beyond = tree.closestPointToPoint(out, hit);
+    if (beyond && colors[beyond.faceIndex] !== colors[face]) edges += 1;
+  }
+  return samples ? (edges / samples) * old.length * 3 : 0;
+}
+
 /**
  * `mesh` with its faces divided along the edges of the paint of `painted` (both in one frame; `colors`: the colour of
  * each painted face, null for none; `tree`: the painted mesh's, its faces in their order), and the colour of each face:
- * for one left whole that of the painted face `below` its middle. `reachOf` says how far (mm) from a face of `mesh` and of `painted` the other may lie
- * and still be the same surface. Null when no edge of a colour runs through a face, or when the mesh would not stay closed.
+ * for one left whole that of the painted face `below` its middle. `reachOf` says how far (mm) from a face of `mesh` and of
+ * `painted` the other may lie and still be the same surface. Null when no edge of a colour runs through a face, or when the
+ * mesh would not stay closed; "tooLong" when it would take longer than `time` (PAINT_CUT_TIME).
  */
 export function cutAlongFacePaint(
   runtime: ManifoldToplevel,
@@ -565,10 +623,20 @@ export function cutAlongFacePaint(
   below: readonly (number | undefined)[],
   tree: MeshBVH,
   reachOf: (face: number, old: number | null) => number,
-): PaintCutMesh | null {
+  time = PAINT_CUT_TIME,
+): PaintCutMesh | null | "tooLong" {
+  // A face of the old mesh still there as it was has one colour: only the others are looked at, and in a mesh that did
+  // not change there are none.
+  const changed: number[] = [];
+  for (let face = 0; face < mesh.faces.length; face += 1) {
+    const under = below[face];
+    if (under === undefined || !sameFace(mesh, mesh.faces[face], painted, painted.faces[under])) changed.push(face);
+  }
+  if (!changed.length) return null;
   const old: number[] = [];
   colors.forEach((color, face) => { if (color) old.push(face); });
   if (!old.length) return null;
+  if (old.length * FACE_TIME > time || old.length * FACE_TIME + colourEdgeGuess(painted, colors, old, tree) * EDGE_TIME > time) return "tooLong";
   const rank = new Int32Array(colors.length);
   // The painted faces' corners, those at one place with one number.
   const loose = new Float64Array(old.length * 9);
@@ -583,20 +651,8 @@ export function cutAlongFacePaint(
   const place = (corner: number, target: THREE.Vector3) => target.fromArray(loose, welded.first[corner] * 3);
   const edges = colourEdges(old, (at) => welded.ids[at], (face) => colors[face]!);
   const edgeCount = edges.from.length;
-  if (!edgeCount || edgeCount > MAX_EDGES) return null;
+  if (!edgeCount) return null;
   const found = below.map((face) => (face === undefined ? null : colors[face]));
-  // A face of the old mesh still there as it was has one colour: no need to look, and most of a large mesh is that.
-  const asBefore = (face: number) => {
-    const under = below[face];
-    if (under === undefined) return false;
-    return mesh.faces[face].every((corner) => {
-      const [x, y, z] = mesh.vertices[corner];
-      return painted.faces[under].some((other) => {
-        const at = painted.vertices[other];
-        return Math.abs(at[0] - x) < SNAP && Math.abs(at[1] - y) < SNAP && Math.abs(at[2] - z) < SNAP;
-      });
-    });
-  };
 
   // The edges of the colours as flat triangles in a tree: a face none of them comes near is not looked at further.
   const lines = new THREE.BufferGeometry();
@@ -616,7 +672,6 @@ export function cutAlongFacePaint(
     return flat.set(one.fromArray(mesh.vertices[a]), two.fromArray(mesh.vertices[b]), three.fromArray(mesh.vertices[c]), reach);
   };
   const cut = new Map<number, Piece[]>();
-  let lookedAt = 0;
   let crowdedMesh: boolean | null = null;
   const crowded = () => {
     if (crowdedMesh === null) {
@@ -626,30 +681,32 @@ export function cutAlongFacePaint(
     return crowdedMesh;
   };
   try {
-    for (let face = 0; face < mesh.faces.length; face += 1) {
+    const crossed = changed.filter((face) => {
       const reach = reachOf(face, null);
-      if (asBefore(face) || !beside(mesh.vertices, mesh.faces[face], reach) || !setFlat(face, reach)) continue;
-      const crossed = lineTree.shapecast({
+      return beside(mesh.vertices, mesh.faces[face], reach) && setFlat(face, reach) && lineTree.shapecast({
         intersectsBounds: (box) => box.intersectsBox(flat.box),
         intersectsTriangle: (_, edge) => flat.crossedBy(place(edges.from[edge], one), place(edges.to[edge], two), reach),
       });
-      if (!crossed) continue;
+    });
+    // Up to here it was quick; what is left is the kernel's work.
+    if (old.length * FACE_TIME + edgeCount * EDGE_TIME + crossed.length * TRIANGLE_TIME > time * 1.2) return "tooLong";
+    for (const face of crossed) {
+      const reach = reachOf(face, null);
+      setFlat(face, reach);
       // The painted old faces lying on it, each colour's edges among them alone.
       const on: number[] = [];
       const points = [one, two, three];
       const across = new THREE.Vector3(), along = new THREE.Vector3();
       tree.shapecast({
-        intersectsBounds: (box) => box.intersectsBox(flat.box),
+        intersectsBounds: (box) => flat.near(box, reach),
         intersectsTriangle: (_, index) => {
-          lookedAt += 1;
           if (!colors[index]) return false;
           painted.faces[index].forEach((corner, side) => points[side].fromArray(painted.vertices[corner]));
           across.subVectors(two, one).cross(along.subVectors(three, one));
           if (across.dot(flat.normal) > SAME_FACING * across.length() && flat.carries(points, reachOf(face, index))) on.push(index);
-          return lookedAt > MAX_LOOKED_AT;
+          return false;
         },
       });
-      if (lookedAt > MAX_LOOKED_AT) return null;
       const byColour = new Map<string, number[]>();
       for (const index of on) {
         const list = byColour.get(colors[index]!);
@@ -668,10 +725,14 @@ export function cutAlongFacePaint(
   } finally {
     lines.dispose();
   }
+  const made = new Map<number, ReturnType<typeof trianglesOf>>();
+  const trianglesIn = (face: number, pieces: readonly Piece[]) => {
+    if (!made.has(face)) made.set(face, setFlat(face, 0) ? trianglesOf(runtime, flat, pieces) : null);
+    return made.get(face)!;
+  };
   // A face whose pieces do not work out, or beside which the mesh would stay open, is left whole, its colour that of its middle.
   for (let round = 0; round < MAX_ROUNDS && [...cut.values()].some((pieces) => pieces.length > 1); round += 1) {
-    const divided = dividedMesh(runtime, mesh, found, cut, (face) => (setFlat(face, 0) ? flat : null), crowded);
-    if (!divided) return null;
+    const divided = dividedMesh(mesh, found, cut, trianglesIn, (face) => (setFlat(face, 0) ? flat : null), crowded);
     if (!divided.open.length) return divided.mesh;
     let left = 0;
     for (const face of divided.open) if (cut.delete(face)) left += 1;
@@ -680,8 +741,8 @@ export function cutAlongFacePaint(
   return null;
 }
 
-/** One go at dividing `mesh` as `cut` has it, and the faces beside which it stayed open. Null when there are too many. */
-function dividedMesh(runtime: ManifoldToplevel, mesh: MeshData, found: readonly (string | null)[], cut: Map<number, Piece[]>, laidFlat: (face: number) => FlatTriangle | null, crowded: () => boolean): { mesh: PaintCutMesh; open: number[] } | null {
+/** One go at dividing `mesh` as `cut` has it, and the faces beside which it stayed open. */
+function dividedMesh(mesh: MeshData, found: readonly (string | null)[], cut: Map<number, Piece[]>, trianglesIn: (face: number, pieces: readonly Piece[]) => ReturnType<typeof trianglesOf>, laidFlat: (face: number) => FlatTriangle | null, crowded: () => boolean): { mesh: PaintCutMesh; open: number[] } {
   const positions: number[] = [];
   mesh.vertices.forEach(([x, y, z]) => positions.push(x, y, z));
   const faces: number[] = [];
@@ -690,7 +751,7 @@ function dividedMesh(runtime: ManifoldToplevel, mesh: MeshData, found: readonly 
   for (let face = 0; face < mesh.faces.length; face += 1) {
     const pieces = cut.get(face);
     const flat = pieces && pieces.length > 1 ? laidFlat(face) : null;
-    const made = flat && trianglesOf(runtime, flat, pieces!);
+    const made = flat && trianglesIn(face, pieces!);
     if (!flat || !made) {
       if (flat) cut.delete(face);
       faces.push(...mesh.faces[face]);
@@ -710,7 +771,6 @@ function dividedMesh(runtime: ManifoldToplevel, mesh: MeshData, found: readonly 
       from.push(face);
       colors.push(color);
     }
-    if (from.length > MAX_FACES) return null;
   }
   const closed = closeSeams(positions, faces);
   const open = closed.closed ? [] : openFaces(closed.faces, crowded()).map((face) => from[closed.source[face]]);

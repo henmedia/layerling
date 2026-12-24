@@ -156,7 +156,7 @@ import { cornerSpotsApart, faceSpotsInCorners, faceWithSpotFromCorner, makeThrea
 import type { MagnetPartnerState } from "./workplane/MagnetPocketPanel";
 import { MAGNET_POCKET_DEFAULTS, MAGNET_POCKET_SHAPES, magnetPocketMeasures, magnetSizeLabel, magnetSizeName, normalizeMagnetPocketSpec, type MagnetPocketSpec } from "@/lib/magnetPocket";
 import { boxNearPoint, findMagnetPartnerSpot, groupMagnetPartner, magnetInsertSpec, makeMagnetPocketHoles } from "@/lib/magnetPocketGeometry";
-import { PAINT_VIEW_SIDES, clearPaintedMeshCache, paintBrushStroke, paintedBodyMesh, paintLassoStroke, paintSideLasso, paintStrokeAt, paintSurfaceNormalAt, rebasePaintStrokes, withRebasedPaint, type PaintBrushSample, type PaintLassoView } from "@/lib/paintMesh";
+import { PAINT_VIEW_SIDES, clearPaintedMeshCache, paintBrushStroke, paintedBodyMesh, paintLassoStroke, paintSideLasso, paintStrokeAt, paintSurfaceNormalAt, rebasePaintStrokes, withPaintFinished, withRebasedPaint, type PaintBrushSample, type PaintLassoView } from "@/lib/paintMesh";
 import { canPaintShape, DEFAULT_PAINT_TOOL, designPaintColors, normalizePaintStroke, normalizePaintTool, paintColors, paintStartColor, paintStrokeCuts, PAINT_MAX_STROKES, type PaintStroke, type PaintToolSettings } from "@/lib/paint";
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { DEFAULT_FACE_TOOL, facesThickness, faceToolSettingsOn, normalizeFaceTool, sameFace, toggledFacePick, type FaceToolPick, type FaceToolSettings } from "@/lib/faceTool";
@@ -1213,7 +1213,7 @@ function cadDisplayEdgesForShape(shape: WorkplaneShape, edges: CadModifierDispla
 }
 
 /** `whole`: the preview already built for the whole body, which a body of one component is, from the same source. */
-function cadModifierComponentPreviews(sourceParts: WorkplaneShape[], components: CadModifierComponentMesh[] | undefined, deflection?: CadModifierDeflection, whole?: { source: WorkplaneShape; shape: WorkplaneShape | null }): EdgeModifierComponentPreview[] {
+function cadModifierComponentPreviews(sourceParts: WorkplaneShape[], components: CadModifierComponentMesh[] | undefined, deflection?: CadModifierDeflection, whole?: { source: WorkplaneShape; shape: WorkplaneShape | null }, preview = false): EdgeModifierComponentPreview[] {
   if (!components?.length) return [];
   const previews: EdgeModifierComponentPreview[] = [];
   components.forEach((component) => {
@@ -1223,7 +1223,7 @@ function cadModifierComponentPreviews(sourceParts: WorkplaneShape[], components:
       previews.push({ owner: component.owner, shape: canonicalizeShape(whole.shape) });
       return;
     }
-    const shape = cadModifiedShape(source, component.positions, component.normals, component.indices, component.brep, deflection);
+    const shape = cadModifiedShape(source, component.positions, component.normals, component.indices, component.brep, deflection, preview);
     if (!shape) return;
     previews.push({
       owner: component.owner,
@@ -1250,10 +1250,11 @@ function cadModifiedShape(
   indices: Uint32Array,
   brep: string,
   deflection?: CadModifierDeflection,
+  preview = false,
 ) {
   const baked = shapeFromCadMesh(source, positions, normals, indices, brep, deflection);
   if (!baked) return baked;
-  const repainted = source.paint?.length && canPaintShape(baked) ? withRebasedPaint(source, baked) : baked;
+  const repainted = source.paint?.length && canPaintShape(baked) ? withRebasedPaint(source, baked, preview) : baked;
   return carryShapePivot(source, repainted);
 }
 
@@ -1521,7 +1522,7 @@ function groupedShapeWithComponentEdgeTreatment(
     const source = sourceParts[sourceIndex];
     const ownerFeature = { ...feature, edgeCount };
     const retargeted = canonicalizeShape({
-      ...component.shape,
+      ...withPaintFinished(sourceParts[owner] ?? sourceParts[0], component.shape),
       id: source.id,
       name: source.name,
       color: source.color,
@@ -5033,13 +5034,13 @@ export function LayerlingEditor({
         }
         const base = cadModifierBaseShapeRef.current;
         const sourceParts = cadModifierSourcePartsRef.current.length ? cadModifierSourcePartsRef.current : (base ? [base] : []);
-        const rawPreview = base ? cadModifiedShape(base, message.positions, message.normals, message.indices, message.brep, message.deflection) : null;
+        const rawPreview = base ? cadModifiedShape(base, message.positions, message.normals, message.indices, message.brep, message.deflection, true) : null;
         const preview = rawPreview ? {
           ...rawPreview,
           cadDisplayEdges: cadDisplayEdgesForShape(rawPreview, message.displayEdges),
           cadDisplayEdgesVersion: 2 as const,
         } : null;
-        const componentPreviews = cadModifierComponentPreviews(sourceParts, message.components, message.deflection, base ? { source: base, shape: preview } : undefined);
+        const componentPreviews = cadModifierComponentPreviews(sourceParts, message.components, message.deflection, base ? { source: base, shape: preview } : undefined, true);
         // The short corner edges the worker took along join the picked ones, drawn and kept with them (#1178).
         const cornerEdgeIds = preview ? message.cornerEdgeIds ?? [] : [];
         const asked = cadPreviewSentRef.current;
@@ -15585,7 +15586,7 @@ export function LayerlingEditor({
     } satisfies NonNullable<WorkplaneShape["edgeTreatments"]>[number];
     const createdAt = Date.now();
     const previewShape = canonicalizeShape({
-      ...edgeModifier.preview,
+      ...withPaintFinished(base, edgeModifier.preview),
       cadDisplayEdges: edgeModifier.preview.cadDisplayEdges?.length
         ? edgeModifier.preview.cadDisplayEdges
         : cadDisplayEdgesAfterTreatment(edgeModifier.preview, edgeModifier),

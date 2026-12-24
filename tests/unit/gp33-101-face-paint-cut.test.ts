@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import Module from "manifold-3d";
+import { readFileSync } from "node:fs";
 import * as THREE from "three";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { editorHistoryEntry } from "@/lib/editorHistory";
@@ -7,7 +8,7 @@ import { exportLylProject, importLylProject } from "@/lib/lylProject";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { closeSeams } from "@/lib/meshSeams";
 import type { PaintStroke } from "@/lib/paint";
-import { clearPaintedMeshCache, paintBaseMesh, paintedBodyMesh, paintedWorldMesh, withRebasedPaint } from "@/lib/paintMesh";
+import { clearPaintedMeshCache, paintBaseMesh, paintedBodyMesh, paintedWorldMesh, rebasePaintStrokes, withPaintFinished, withRebasedPaint } from "@/lib/paintMesh";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { paintFaceRuns } from "@/lib/slicerPaint";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
@@ -31,7 +32,7 @@ beforeEach(() => clearPaintedMeshCache());
 function meshBody(triangles: Point[][], colours: (string | null)[] = [], size: Point = [20, 20, 20], over: Partial<WorkplaneShape> = {}): WorkplaneShape {
   const count = triangles.length;
   const byColour = new Map<string, number[]>();
-  colours.forEach((colour, face) => { if (colour) byColour.set(colour, [...(byColour.get(colour) ?? []), face]); });
+  colours.forEach((colour, face) => { if (colour) (byColour.get(colour) ?? byColour.set(colour, []).get(colour)!).push(face); });
   return {
     ...makeShapeFromAsset(toolbarShapeAssets.find((entry) => entry.kind === "box")!, { x: 0, z: 0 }),
     id: "body", name: "Body", kind: "mesh", hole: false, color: "#3366cc", elevation: 0, width: size[0], height: size[1], depth: size[2], size: Math.max(size[0], size[2]),
@@ -251,5 +252,42 @@ describe("paint per face on a mesh built coarser", () => {
       assets: [], workspace: DEFAULT_WORKPLANE_WORKSPACE, snapGrid: DEFAULT_SNAP_GRID, placementElevation: 0,
     }))).shapes;
     expect(look(body)).toEqual(look(made));
+  });
+
+  /** Every side in `cells` by `cells` squares of two colours by turns, on a body of twelve triangles. */
+  const chequered = (cells: number) => {
+    const lines = Array.from({ length: cells + 1 }, (_, index) => -10 + (index * 20) / cells);
+    const at = (value: number) => Math.floor(((value + 10) * cells) / 20);
+    return painted(lines, (x, z) => ((at(x) + at(z)) % 2 ? RED : GREEN));
+  };
+
+  it("leaves whole triangles, as before, where a cut would take too long", () => {
+    const body = chequered(80);
+    const target = plain();
+    const made = withRebasedPaint(body, target);
+    expect(made.importedMesh).toBe(target.importedMesh);
+    expect(made.paint).toEqual(rebasePaintStrokes(body.paint!, body, target));
+    expect(look(made).closed).toBe(true);
+  });
+
+  it("puts a longer cut off for a preview, and makes it when the preview is applied", () => {
+    const body = chequered(24);
+    const target = plain();
+    const preview = withRebasedPaint(body, target, true);
+    expect(preview.importedMesh).toBe(target.importedMesh);
+    expect(preview.paint).toEqual(rebasePaintStrokes(body.paint!, body, target));
+    const { colours, closed } = look(withPaintFinished(body, { ...preview, name: "Applied" }));
+    expect(colours[RED].area).toBeCloseTo(1200, 1);
+    expect(colours[GREEN].area).toBeCloseTo(1200, 1);
+    expect(closed).toBe(true);
+    // One that is quick is cut in the preview already, and stays as it is.
+    const quick = withRebasedPaint(painted([-10, -2, 2, 10], patch), plain(), true);
+    expect(look(quick).colours[RED].area).toBeCloseTo(16, 3);
+    expect(withPaintFinished(painted([-10, -2, 2, 10], patch), quick)).toBe(quick);
+    // The edge tool makes its previews so, and finishes the one it applies.
+    const editor = readFileSync("apps/web/src/components/LayerlingEditor.tsx", "utf8");
+    expect(editor).toContain("message.brep, message.deflection, true) : null");
+    expect(editor).toContain("...withPaintFinished(base, edgeModifier.preview),");
+    expect(editor).toContain("...withPaintFinished(sourceParts[owner] ?? sourceParts[0], component.shape),");
   });
 });

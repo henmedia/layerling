@@ -27,7 +27,7 @@ import type { CrossSection, Manifold, ManifoldToplevel } from "manifold-3d";
 import { MeshBVH } from "three-mesh-bvh";
 import { meshForShape, sameShapeApartFromPlacement, type MeshData, type Vec3 } from "@/lib/editorMeshCore";
 import { DirectedEdgeTable } from "@/lib/edgeTable";
-import { cutAlongFacePaint, facetRises, type PaintCutMesh } from "@/lib/facePaintCut";
+import { cutAlongFacePaint, facetRises, PAINT_CUT_PREVIEW_TIME, PAINT_CUT_TIME, type PaintCutMesh } from "@/lib/facePaintCut";
 import { closeSeams } from "@/lib/meshSeams";
 import { loadedManifoldRuntime, manifoldRevision, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import { canPaintShape, normalizePaintStroke, paintStrokeCuts, pressureDiameter, type PaintStroke, type PaintToolSettings, type PaintVec3 } from "@/lib/paint";
@@ -264,23 +264,34 @@ export function paintLassoStroke(shape: WorkplaneShape, view: PaintLassoView, ou
  * Faces read from a file go over whole here; withRebasedPaint cuts their edges into the new body's mesh as well.
  */
 export function rebasePaintStrokes(strokes: readonly PaintStroke[], from: WorkplaneShape, to: WorkplaneShape): PaintStroke[] {
-  return rebasedPaint(strokes, from, to, false).paint;
+  return rebasedPaint(strokes, from, to, 0).paint;
 }
 
 /**
  * `to` with the paint of `from` (rebasePaintStrokes), its mesh divided where the edge of a colour read from a file runs
  * through one of its faces: a body hollowed, rounded or resized has large triangles on its flat sides, and paint that can
- * only name whole faces lost a patch smaller than one of them, or ran over half the side (facePaintCut.ts).
+ * only name whole faces lost a patch smaller than one of them, or ran over half the side (facePaintCut.ts). For a
+ * `preview` only where that is quick; withPaintFinished does the rest when it is applied.
  */
-export function withRebasedPaint(from: WorkplaneShape, to: WorkplaneShape): WorkplaneShape {
-  const { paint, importedMesh } = rebasedPaint(from.paint ?? [], from, to, true);
+export function withRebasedPaint(from: WorkplaneShape, to: WorkplaneShape, preview = false): WorkplaneShape {
+  const { paint, importedMesh, tooLong } = rebasedPaint(from.paint ?? [], from, to, preview ? PAINT_CUT_PREVIEW_TIME : PAINT_CUT_TIME);
+  if (preview && tooLong && to.importedMesh) uncutPreviews.add(to.importedMesh);
   return { ...to, ...(importedMesh ? { importedMesh } : {}), paint };
+}
+
+/** The meshes of previews the paint of which was laid on whole faces, to save time. */
+const uncutPreviews = new WeakSet<object>();
+
+/** A preview (withRebasedPaint) of `from` as the finished body: divided along its paint now, if that was put off. */
+export function withPaintFinished(from: WorkplaneShape, preview: WorkplaneShape): WorkplaneShape {
+  return preview.importedMesh && uncutPreviews.has(preview.importedMesh) ? withRebasedPaint(from, preview) : preview;
 }
 
 type ImportedMesh = NonNullable<WorkplaneShape["importedMesh"]>;
 
-function rebasedPaint(strokes: readonly PaintStroke[], from: WorkplaneShape, to: WorkplaneShape, mayCut: boolean): { paint: PaintStroke[]; importedMesh: ImportedMesh | null } {
+function rebasedPaint(strokes: readonly PaintStroke[], from: WorkplaneShape, to: WorkplaneShape, cutTime: number): { paint: PaintStroke[]; importedMesh: ImportedMesh | null; tooLong: boolean } {
   let importedMesh: ImportedMesh | null = null;
+  let tooLong = false;
   const into = paintBodyMatrix(to).invert().multiply(paintBodyMatrix(from));
   const size = size3(from);
   // Faces read from a file name faces of the old mesh: they go over by where those faces lie, all at the place of the
@@ -289,8 +300,9 @@ function rebasedPaint(strokes: readonly PaintStroke[], from: WorkplaneShape, to:
   const paint = strokes.flatMap((stroke) => {
     if (stroke.mode === "faces") {
       if (faceStrokes) return [];
-      const moved = rebasedFaceStrokes(strokes, from, to, into, mayCut);
+      const moved = rebasedFaceStrokes(strokes, from, to, into, cutTime);
       importedMesh = moved.importedMesh;
+      tooLong = moved.tooLong;
       faceStrokes = moved.strokes;
       return faceStrokes;
     }
@@ -318,7 +330,7 @@ function rebasedPaint(strokes: readonly PaintStroke[], from: WorkplaneShape, to:
     });
     return moved ? [moved] : [];
   });
-  return { paint, importedMesh };
+  return { paint, importedMesh, tooLong };
 }
 
 /**
@@ -326,10 +338,11 @@ function rebasedPaint(strokes: readonly PaintStroke[], from: WorkplaneShape, to:
  * lies on a painted face of the old one, as `into` takes the old frame to the new, takes its colour (colorsOfFacesBelow),
  * and the faces of each colour become a stroke again, in the order the colours came. The old mesh's paint is that of
  * these strokes alone, laid in order; one made for a mesh of another number of faces is left out, as it finds nothing.
- * With `mayCut` the new body's own mesh is divided along the edges of the colours first (cutAlongFacePaint), and given
- * back; not without the kernel, for a mesh it could not close again, or for one the paint's edges do not run through.
+ * With a `cutTime` (ms) the new body's own mesh is divided along the edges of the colours first (cutAlongFacePaint), and
+ * given back; not without the kernel, for a mesh it could not close again, for one the paint's edges do not run through,
+ * or where it would take longer (`tooLong`).
  */
-function rebasedFaceStrokes(strokes: readonly PaintStroke[], from: WorkplaneShape, to: WorkplaneShape, into: THREE.Matrix4, mayCut: boolean): { strokes: PaintStroke[]; importedMesh: ImportedMesh | null } {
+function rebasedFaceStrokes(strokes: readonly PaintStroke[], from: WorkplaneShape, to: WorkplaneShape, into: THREE.Matrix4, cutTime: number): { strokes: PaintStroke[]; importedMesh: ImportedMesh | null; tooLong: boolean } {
   const old = paintBaseMesh(from);
   const colors: (string | null)[] = new Array(old.faces.length).fill(null);
   const order: string[] = [];
@@ -339,7 +352,7 @@ function rebasedFaceStrokes(strokes: readonly PaintStroke[], from: WorkplaneShap
     if (color && !order.includes(color)) order.push(color);
     for (let at = 0; at + 1 < stroke.faces.length; at += 2) colors.fill(color, stroke.faces[at], stroke.faces[at] + stroke.faces[at + 1]);
   }
-  if (!colors.some(Boolean)) return { strokes: [], importedMesh: null };
+  if (!colors.some(Boolean)) return { strokes: [], importedMesh: null, tooLong: false };
   // Mirrored on the way, the faces are turned back so they still face out.
   const flipped = into.determinant() < 0;
   const point = new THREE.Vector3();
@@ -361,14 +374,17 @@ function rebasedFaceStrokes(strokes: readonly PaintStroke[], from: WorkplaneShap
   const tree = paintedFaceTree(placed);
   let found: (string | null | undefined)[];
   let cut: PaintCutMesh | null = null;
+  let tooLong = false;
   try {
     const below = colorsOfFacesBelow(target, placed, colors.map((_, face) => face), tree.bvh, reachOf);
     found = below.map((face) => (face === undefined ? undefined : colors[face]));
-    const runtime = mayCut ? loadedManifoldRuntime() : null;
+    const runtime = cutTime > 0 ? loadedManifoldRuntime() : null;
     // Only a mesh of the body's own can be divided, its faces those of paintBaseMesh one after the other.
     if (runtime && to.kind === "mesh" && to.importedMesh && to.importedMesh.positions.length === target.faces.length * 9) {
       try {
-        cut = cutAlongFacePaint(runtime, target, placed, colors, below, tree.bvh, reachOf);
+        const made = cutAlongFacePaint(runtime, target, placed, colors, below, tree.bvh, reachOf, cutTime);
+        tooLong = made === "tooLong";
+        cut = made === "tooLong" ? null : made;
       } catch {
         // The kernel gave up: whole faces, as without it.
       }
@@ -391,7 +407,7 @@ function rebasedFaceStrokes(strokes: readonly PaintStroke[], from: WorkplaneShap
     const stroke = faces.length ? normalizePaintStroke({ mode: "faces", color, size: size3(to), faceCount, faces: paintFaceRuns(faces) }) : null;
     return stroke ? [stroke] : [];
   });
-  return { strokes: made, importedMesh };
+  return { strokes: made, importedMesh, tooLong };
 }
 
 /**
