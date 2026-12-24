@@ -8663,7 +8663,7 @@ export function WorkplaneViewport({
     const frame = group ? selectionFrameForShapes(shapesRef.current, [group.id], placementWorkplaneRef.current) : null;
     if (!group || !frame) return null;
     aimPickRay(state, clientX, clientY);
-    const at = rayLeavesFrame(frame, state.raycaster.ray);
+    const at = rayLeavesFrame(frame, state.raycaster.ray, activeClippingPlanes(state));
     return at ? { id: group.id, at } : null;
   }, []);
   // The right-click menu offers a reference point in the middle of the flat face it lands on (#881), and
