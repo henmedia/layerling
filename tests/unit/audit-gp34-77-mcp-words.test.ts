@@ -1,0 +1,67 @@
+import { describe, expect, it } from "vitest";
+// @ts-expect-error - the bridge is plain JavaScript without types.
+import { lookupSettingSchema, tools } from "../../scripts/layerling-mcp-tools.mjs";
+// @ts-expect-error - likewise.
+import { flattenShapeSettings } from "../../scripts/layerling-mcp-shape-settings.mjs";
+import { BRICK_LEGACY_TYPES } from "@/lib/brick";
+import { mcpCheckLidWords } from "@/lib/mcpLidWords";
+
+/*
+ * Audit gp34-77: a value the editor cannot read was passed over, and the answer said done: another egg, another lid,
+ * a cone as it was.
+ */
+type Property = { type?: string; enum?: (string | number)[] };
+const properties = (name: string) => (tools as { name: string; inputSchema: { properties: Record<string, Property> } }[]).find((tool) => tool.name === name)!.inputSchema.properties;
+const update = (args: object) => flattenShapeSettings(args, { schema: lookupSettingSchema, toolProperties: properties("layerling_update_object"), kind: undefined });
+
+describe("the settings of a shape, as the MCP server hands them on", () => {
+  it("refuse a word that is not in the list, given either way", () => {
+    for (const args of [{ id: "a", eggParts: "halves" }, { id: "a", settings: { eggParts: "halves" } }]) {
+      expect(() => update(args)).toThrow('eggParts must be one of whole, screw, slip, click, not "halves". Nothing was changed.');
+    }
+  });
+
+  it("take a listed word in any capitals, and a number for a number", () => {
+    expect(update({ id: "a", eggParts: " Screw " })).toEqual({ id: "a", eggParts: "screw" });
+    expect(update({ id: "a", settings: { vesaSpacing: "100" } })).toEqual({ id: "a", vesaSpacing: 100 });
+  });
+
+  it("read a number and a yes or no sent as text, and refuse other text", () => {
+    expect(update({ id: "a", topRadius: "5", settings: { arrowDouble: "true" } })).toEqual({ id: "a", topRadius: 5, arrowDouble: true });
+    expect(() => update({ id: "a", topRadius: "wide" })).toThrow('topRadius must be a number, not "wide". Nothing was changed.');
+    expect(() => update({ id: "a", arrowDouble: "yes" })).toThrow('arrowDouble must be true or false, not "yes". Nothing was changed.');
+  });
+
+  it("stay as they are where nothing is to be read", () => {
+    const args = { id: "a", eggParts: "whole", topRadius: 5, arrowDouble: false, name: "5", brickType: null, gearProfile: "", threadSize: "M6 fine" };
+    expect(update(args)).toBe(args);
+  });
+
+  it("take every listed word, and the brick types only older designs have", () => {
+    for (const [key, { enum: words }] of Object.entries(lookupSettingSchema as Record<string, Property>)) {
+      for (const word of words ?? []) expect(update({ [key]: word })).toEqual({ [key]: word });
+    }
+    for (const brickType of BRICK_LEGACY_TYPES) expect(update({ settings: { brickType } })).toEqual({ brickType });
+  });
+});
+
+describe("the words of make_lid", () => {
+  const lid = properties("layerling_make_lid");
+  const words = ["cornerScrewSize", "cornerScrewFastener", "cornerScrewHead", "hingeSide", "hingeStyle", "clickBumpsOn", "labelSide", "handle", "topEdge", "slideSide", "latchStyle", "threadStandard"];
+
+  it("are all taken as the tool lists them, and any other is refused", () => {
+    // type, split and magnetShape are checked beside them (mcpValidateMakeLidParams).
+    expect(Object.keys(lid).filter((key) => lid[key]!.enum && lid[key]!.type === "string").sort()).toEqual([...words, "type", "split", "magnetShape"].sort());
+    for (const name of words) {
+      for (const word of lid[name]!.enum!) expect(() => mcpCheckLidWords({ [name]: word })).not.toThrow();
+      expect(() => mcpCheckLidWords({ [name]: "north" })).toThrow(`${name} must be `);
+      for (const none of [undefined, null, ""]) expect(() => mcpCheckLidWords({ [name]: none })).not.toThrow();
+    }
+  });
+
+  it("keep the spellings the lid's options are read in", () => {
+    expect(() => mcpCheckLidWords({ threadStandard: "PCO-1881", slideSide: " Left ", cornerScrewSize: "m2.5" })).not.toThrow();
+    // Read as written: capitals would have made the plain clips.
+    expect(() => mcpCheckLidWords({ latchStyle: "Hook" })).toThrow("latchStyle must be one of clip,");
+  });
+});

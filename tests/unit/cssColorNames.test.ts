@@ -25,4 +25,14 @@ describe("colours given by name", () => {
     const hex = { id: "a", color: "#d41721" };
     expect(mcpShapeParams("update_object", hex)).toBe(hex);
   });
+
+  it("that are no colour are refused by the MCP bridge, short ones written out (audit gp34-77)", () => {
+    for (const color of ["glue", "rgb(1, 2, 3)", "#12", "reddish"]) {
+      expect(() => mcpShapeParams("update_object", { id: "a", color })).toThrow(`color must be a colour as #rrggbb or its English name, not "${color}"`);
+    }
+    expect(mcpShapeParams("create_shape", { color: "#ABC" })).toEqual({ color: "#aabbcc" });
+    expect(mcpShapeParams("import_file", { color: "d41721" })).toEqual({ color: "#d41721" });
+    // Each command has its own answer to an empty one; left out and null stay as they are.
+    for (const params of [{ color: "" }, { color: undefined }, { id: "a" }]) expect(mcpShapeParams("sweep_sketch", params)).toBe(params);
+  });
 });

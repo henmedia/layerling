@@ -647,6 +647,41 @@ function parsedSettings(args) {
   return settings;
 }
 
+/** Words an older design still has and an answer still names, though none is made anew (brick.ts, BRICK_LEGACY_TYPES). */
+const olderSettingWords = { brickType: ["axle", "pin", "beam", "crank"] };
+/** The editor answers a size it does not know itself, and reads some written another way. */
+const wordsTheEditorChecks = new Set(["threadSize", "washer"]);
+
+/**
+ * The settings as the editor reads them: a word from a list as the list writes it, a number or a yes or no sent as text
+ * as what it is. What is none of it is refused: the editor passed it over, so `eggParts: "halves"` made a whole egg and
+ * `topRadius: "5"` left the cone as it was, and the answer said done (audit gp34-77).
+ */
+function withReadableValues(args, schema) {
+  const read = {};
+  const refuse = (key, wanted, value) => {
+    throw new Error(`${key} must be ${wanted}, not ${JSON.stringify(value)}. Nothing was changed.`);
+  };
+  for (const [key, value] of Object.entries(args)) {
+    const setting = Object.hasOwn(schema, key) ? schema[key] : undefined;
+    if (!setting || wordsTheEditorChecks.has(key) || value === undefined || value === null || value === "") continue;
+    const text = String(value).trim();
+    if (setting.enum) {
+      const word = [...setting.enum, ...(olderSettingWords[key] ?? [])].find((entry) => String(entry).toLowerCase() === text.toLowerCase());
+      if (word === undefined) refuse(key, `one of ${setting.enum.join(", ")}`, value);
+      if (word !== value) read[key] = word;
+    } else if (typeof value === "string" && (setting.type === "number" || setting.type === "integer")) {
+      const number = text === "" ? NaN : Number(text);
+      if (!Number.isFinite(number)) refuse(key, "a number", value);
+      read[key] = number;
+    } else if (typeof value === "string" && setting.type === "boolean") {
+      if (!/^(true|false)$/i.test(text)) refuse(key, "true or false", value);
+      read[key] = text.toLowerCase() === "true";
+    }
+  }
+  return Object.keys(read).length ? { ...args, ...read } : args;
+}
+
 /**
  * Legt das `settings`-Objekt flach neben die uebrigen Angaben, so wie der Editor sie liest. Steht ein Name beides
  * Mal da, gilt die direkte Angabe. Ein unbekannter Name ist ein Fehler, der aehnliche und die Namen der Form nennt,
@@ -654,7 +689,7 @@ function parsedSettings(args) {
  * Wirkung.
  */
 export function flattenShapeSettings(args, { schema, toolProperties, kind }) {
-  if (!args || args.settings === undefined || args.settings === null) return args || {};
+  if (!args || args.settings === undefined || args.settings === null) return withReadableValues(args || {}, schema);
   const { settings: _given, ...flat } = args;
   const settings = parsedSettings(args);
   const unknown = unknownShapeSettings(args, { schema, toolProperties });
@@ -679,5 +714,5 @@ export function flattenShapeSettings(args, { schema, toolProperties, kind }) {
   for (const key of readOnlySettingKeys) delete given[key];
   if (flat.sides !== undefined) delete given.sidesFollowSize;
   else if (given.sidesFollowSize === true) delete given.sides;
-  return { ...given, ...flat };
+  return withReadableValues({ ...given, ...flat }, schema);
 }

@@ -1,4 +1,5 @@
 import { MAGNET_POCKET_SHAPES } from "@/lib/magnetPocket";
+import { normalizeHexColor } from "@/lib/coloredImport";
 import { colorWithoutName } from "@/lib/cssColorNames";
 import type { PlacementWorkplane } from "@/lib/placementWorkplane";
 import type { GridSize, GroupResizeMode, ShapeKind, TagBack, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
@@ -375,13 +376,25 @@ const MCP_NULL_FIELDS = new Set(["rotationPivot", "stroke", "letterEdge", "textP
 const MCP_NULL_LEFT_OUT = new Set(["create_shape", "update_object", "array_objects", "wrap_around_cylinder"]);
 
 /**
+ * A colour as a body keeps it: "#rrggbb". A word that is none was stored as it came: the answer said done, the view drew
+ * the body white and a file written had the default blue (audit gp34-77). An empty text stays what it is to each command.
+ */
+function mcpColor(value: string) {
+  const color = colorWithoutName(value);
+  if (!color.trim() || /^#[0-9a-f]{6}$/i.test(color)) return color;
+  const hex = normalizeHexColor(color);
+  if (!hex) throw new Error(`color must be a colour as #rrggbb or its English name, not "${color.slice(0, 40)}"`);
+  return hex;
+}
+
+/**
  * The parameters of these actions without those sent as null: some assistants send null for every field they do not
  * use, and a width of null counted as given, so the body kept its old size beside its new teeth, and a spacingX of null
  * put every copy of a row on the same spot.
  * A colour given by its name ("red") becomes its "#rrggbb" in every action.
  */
 export function mcpShapeParams(action: string, given: Record<string, unknown>): Record<string, unknown> {
-  const color = typeof given.color === "string" ? colorWithoutName(given.color) : given.color;
+  const color = typeof given.color === "string" ? mcpColor(given.color) : given.color;
   const params = color === given.color ? given : { ...given, color };
   if (!MCP_NULL_LEFT_OUT.has(action)) return params;
   const entries = Object.entries(params);
