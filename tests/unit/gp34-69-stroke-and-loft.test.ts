@@ -35,12 +35,27 @@ function resized(profile: SketchProfile, size: { width: number; depth: number })
 }
 
 describe("a sketch built as a line, resized (gp34-69)", () => {
-  it.each(["outside", "center", "inside", "grow"] as const)("takes the size that was asked for, %s", (align) => {
+  it.each(["outside", "center", "inside", "shrink"] as const)("takes the size that was asked for, %s", (align) => {
     for (const size of [{ width: 40, depth: 30 }, { width: 22, depth: 60 }, { width: 14, depth: 14 }]) {
       const got = resized({ ...path2(box, true), stroke: stroke(align, 3) }, size);
       expect(got.width).toBeCloseTo(size.width, 3);
       expect(got.depth).toBeCloseTo(size.depth, 3);
     }
+  });
+
+  it("the layers of an icon pulled together stay in register: a widened area is stretched as before", () => {
+    // Two parts of an icon; the layer below is the same area, 3 mm wider. Both pulled to twice their size.
+    const icon: SketchProfile = { points: [...path2(box, true).points, ...path2(box, true).points.map((point) => ({ ...point, id: `q${point.id}`, x: point.x + 90 }))], segments: [...path2(box, true).segments, ...path2(box, true).segments.map((segment) => ({ ...segment, id: `q${segment.id}`, startId: `q${segment.startId}`, endId: `q${segment.endId}` }))] };
+    const pulled = (profile: SketchProfile, frame: { width: number; depth: number }) => sketchBodyStretch({ id: "b", kind: "mesh", x: 0, z: 0, height: 4, width: frame.width * 2, depth: frame.depth * 2, sketchProfile: profile, sketchOperation: "extrude", cadBrep: "e", cadBrepFrame: { x: 0, z: 0, elevation: 0, height: 4, ...frame } } as unknown as WorkplaneShape)!;
+    const below = { ...icon, stroke: stroke("grow", 3) };
+    expect(pulled(icon, { width: 100, depth: 10 }).x).toBeCloseTo(2, 9);
+    expect(pulled(below, built(below)).x).toBeCloseTo(2, 9);
+    expect(pulled(below, built(below)).z).toBeCloseTo(2, 9);
+  });
+
+  it("a face tool's sketch, built set in, is measured as before, with a line too", () => {
+    const shape = (patch: Partial<SketchProfile>) => ({ id: "b", kind: "mesh", x: 0, z: 0, width: 40, depth: 40, height: 4, sketchProfile: { ...path2(box, true), inset: 1, ...patch }, sketchOperation: "extrude", cadBrep: "e", cadBrepFrame: { x: 0, z: 0, elevation: 0, width: 20, depth: 20, height: 4 } }) as unknown as WorkplaneShape;
+    expect(sketchBodyStretch(shape({ stroke: stroke("outside") }))!.x).toBeCloseTo(2, 9);
   });
 
   it("an open line too", () => {

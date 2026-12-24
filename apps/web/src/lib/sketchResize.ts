@@ -19,7 +19,7 @@ import type { SketchProfile, SketchRevolveSettings, SketchStroke, WorkplaneShape
  * reaches less far than its body, by what the line stands out: below 0. Its open lines are built too.
  */
 function sketchMargin(profile: SketchProfile, frame: { width: number; depth: number }) {
-  const stroked = Boolean(profile.stroke);
+  const stroked = Boolean(profile.stroke) && !profile.inset;
   const paths = orderedCadSketchPaths(profile);
   let minX = Infinity;
   let maxX = -Infinity;
@@ -59,7 +59,10 @@ export function sketchBodyStretch(shape: WorkplaneShape) {
   // which depends on its corners: the sketch stretches so that the body, set in again, takes the new size.
   // A sketch built as a line keeps the line's width: only what lies between stretches, or a 20 mm body with a line of
   // 5 mm all round came out 30 mm wide where 40 were asked for (GP34).
-  const margin = shape.sketchProfile.inset || shape.sketchProfile.stroke ? sketchMargin(shape.sketchProfile, frame) : { x: 0, z: 0 };
+  // Not an area widened all round ("grow"): the layers of an icon or a text are the same area, each wider by its own
+  // amount, and pulled together they lie over each other only while all stretch alike.
+  const { inset, stroke } = shape.sketchProfile;
+  const margin = inset || (stroke && stroke.align !== "grow") ? sketchMargin(shape.sketchProfile, frame) : { x: 0, z: 0 };
   // Asked for less than the line itself takes, there is nothing left to stretch: as a plain outline then.
   const share = (size: number, built: number, beyond: number) => (size + beyond > 0.001 ? (size + beyond) / Math.max(0.001, built + beyond) : size / Math.max(0.001, built));
   return {
