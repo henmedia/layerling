@@ -8,8 +8,9 @@ import { sketchProfileFromDxf } from "@/lib/dxfImport";
 import { cadSketchRegions, finelySampledPath, orderedCadSketchPaths, sampledPath, silhouetteSketchProfile } from "@/lib/sketchCadProfile";
 import { nestOutlines, polygonInside, type NestedRecord } from "@/lib/sketchContainment";
 import { closedPathRegions, orderedPaths } from "@/lib/sketchPaths";
+import { assertSketchReadAsBuilt } from "@/lib/sketchReadAsBuilt";
 import { sketchImportFromSvg, sketchProfileFromSvg } from "@/lib/svgSketch";
-import type { SketchPoint, SketchProfile, SketchSegment } from "@/types/layerling";
+import type { SketchPoint, SketchProfile, SketchSegment, WorkplaneShape } from "@/types/layerling";
 
 /*
  * A bar drawn across the opening of a U has all its corners in the arms and counted as a hole of the U. It is an outline
@@ -279,6 +280,16 @@ describe("the editor (gp33-92)", () => {
   it("asks before it builds a resized sketch body anew by itself, extruded or turned", () => {
     expect(editor).toMatch(/void assertSketchReadAsBuilt\(stale\)\s*\.then\(\(\) => cadShapeFromSketchProfile\(stretched/);
     expect(editor).toMatch(/void assertSketchReadAsBuilt\(stale\)\s*\.then\(getManifoldRuntime\)/);
+  });
+
+  it("lets open lines built as a stroke through when they are resized", async () => {
+    const points = [[0, 0], [20, 0], [20, 15]].map(([x, z], index) => ({ id: `p${index}`, x, z }));
+    const segments = [0, 1].map((index) => ({ id: `s${index}`, startId: `p${index}`, endId: `p${index + 1}` }));
+    const sketchProfile = { points, segments, stroke: { width: 2, align: "center", join: "miter", cap: "flat" } } as unknown as SketchProfile;
+    expect(() => cadSketchRegions(sketchProfile)).toThrow();
+    for (const sketchOperation of ["extrude", "revolve"] as const) {
+      await expect(assertSketchReadAsBuilt({ sketchProfile, sketchOperation } as WorkplaneShape)).resolves.toBeUndefined();
+    }
   });
 
   it("holds an SVG's sketch body to the mesh with their overlap taken off", () => {

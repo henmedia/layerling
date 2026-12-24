@@ -19,7 +19,12 @@ export async function assertSketchReadAsBuilt(shape: WorkplaneShape) {
   const profile = shape.sketchProfile;
   if (!profile) return;
   const across: Array<{ inner: number; outer: number }> = [];
-  cadSketchRegions(profile, across);
+  try {
+    cadSketchRegions(profile, across);
+  } catch {
+    // Open lines alone, built as a line: nothing lies across anything.
+    return;
+  }
   if (across.length === 0) return;
   const now = (shape.sketchOperation ?? (shape.sketchRevolve ? "revolve" : "extrude")) === "revolve"
     ? await shapeFromRevolvedSketchProfile(profile, shape.sketchRevolve ?? {})
