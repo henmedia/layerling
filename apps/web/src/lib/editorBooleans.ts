@@ -3985,9 +3985,10 @@ export type PartColorSolid = { probe: THREE.Mesh; box: THREE.Box3; color: string
  * world, ready to ask "which part is this point in" (#153), and a Gridfinity bin's letters in a
  * colour of their own, then the bin (#1308). A group cut into one mesh keeps its
  * parts in the frame of that mesh, standing on its lowest point; a group of separate parts in
- * the frame its children have before the group's own size and place are applied.
+ * the frame its children have before the group's own size and place are applied. Without `trees` they come without their
+ * bounds trees, most of the time they take on a large body, for a caller that may do with their boxes.
  */
-export function multicolorExportSolids(shape: WorkplaneShape): PartColorSolid[] | null {
+export function multicolorExportSolids(shape: WorkplaneShape, trees = true): PartColorSolid[] | null {
   // The first solid a point lies in gives its colour, so the letters come first. The box round the bin keeps the
   // nearest-box fallback from giving the faces beside the letters their colour.
   const letterColor = gridfinityLabelColor(shape);
@@ -4004,7 +4005,7 @@ export function multicolorExportSolids(shape: WorkplaneShape): PartColorSolid[] 
   collectPartColors(shape, colors, true);
   if (colors.size < 2) return null;
   const meshes = partColorMeshes(shape);
-  return meshes.length ? meshes.map(({ mesh, color, faceColors }) => partColorSolid(mesh, color, faceColors)) : null;
+  return meshes.length ? meshes.map(({ mesh, color, faceColors }) => partColorSolid(mesh, color, faceColors, trees)) : null;
 }
 
 /**
@@ -4219,7 +4220,7 @@ function paintCutGroupMesh(shape: WorkplaneShape, base?: MeshData): MeshData | n
 }
 
 /** A body in the world as a solid to ask "is this point in it"; a painted one with the colour of each of its faces. */
-function partColorSolid(world: MeshData, color: string, faceColors?: string[]): PartColorSolid {
+function partColorSolid(world: MeshData, color: string, faceColors?: string[], tree = true): PartColorSolid {
   const { faces, vertices } = world;
   const positions = new Float32Array(faces.length * 9);
   for (let faceIndex = 0; faceIndex < faces.length; faceIndex += 1) {
@@ -4241,7 +4242,7 @@ function partColorSolid(world: MeshData, color: string, faceColors?: string[]): 
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
   geometry.computeBoundingBox();
-  computeBoundsTree.call(geometry, { targetLeafSize: 12 });
+  if (tree) computeBoundsTree.call(geometry, { targetLeafSize: 12 });
   const probe = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
   probe.raycast = acceleratedRaycast;
   return { probe, box: geometry.boundingBox ?? new THREE.Box3(), color, ...(faceColors && faceColors.length === faces.length ? { faceColors } : {}) };
