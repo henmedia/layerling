@@ -6582,8 +6582,9 @@ export async function buildGroupedShapeFromSelection(selected: WorkplaneShape[],
   const finished = roomy && inheritedFinish ? { ...roomy, finish: inheritedFinish } : roomy;
   // A cut makes one mesh, which shows one colour unless told otherwise. A name tag (a bundle of plate, letters and logo)
   // with a magnet pocket or a thread insert in it came out in the colour of its letters (Discussion #2604): when the
-  // solids cut show two colours or more, the result keeps showing them.
-  const coloured = finished && finished.multicolor === undefined && hasSolid && hasHole && showsSeveralColors(selected) ? { ...finished, multicolor: true } : finished;
+  // solids cut show two colours or more, the result keeps showing them. So does a group without holes that becomes one
+  // mesh, as with imported bodies: a coloured board grouped to one object came out in one colour (Discussion #2959).
+  const coloured = finished && finished.multicolor === undefined && hasSolid && (hasHole || finished.importedMesh) && showsSeveralColors(selected) ? { ...finished, multicolor: true } : finished;
   // A see-through body stays so with a hole in it, and so does a group of see-through bodies only.
   const group = coloured && withSharedSeeThrough(coloured, selected);
   const consumed = !group && hasSolid && hasHole && cutFullyConsumesSolids(booleanSelection);

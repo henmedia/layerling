@@ -6,6 +6,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Grouping keeps the colours of imported bodies (Discussion #2959):** grouping a bundle in several colours (or a group with Multicolor on) together with imported bodies, without a hole, showed one colour. The group now starts with Multicolor on, as it already did when a hole was among them.
 - A see-through body stays see-through when a tool cuts a hole into it, and so does a group, a hull, an intersection or a loft made only of see-through bodies. Designs saved before look as they did.
 
 - Bodies that touch in one mesh, such as two boxes side by side in a turned bundle after an Intersection, no longer lose part of their volume when they are wrapped round a cylinder, or part of their outline in an SVG, a DXF or an outline from above. The next tool also keeps the volume where such bodies touch over part of a face. Very rare cases remain.

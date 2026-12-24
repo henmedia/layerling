@@ -1,0 +1,35 @@
+import manifoldModule from "manifold-3d";
+import { beforeAll, describe, expect, it } from "vitest";
+import { buildGroupedShapeFromSelection, groupedShape } from "@/lib/editorBooleans";
+import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
+import type { WorkplaneShape } from "@/types/layerling";
+
+beforeAll(async () => {
+  const runtime = await manifoldModule();
+  runtime.setup();
+  rememberManifoldRuntime(runtime);
+});
+
+function box(id: string, color: string, x: number, overrides: Partial<WorkplaneShape> = {}): WorkplaneShape {
+  return { id, name: id, kind: "box", color, x, z: 0, elevation: 0, size: 20, width: 20, depth: 20, height: 10, rotation: 0, ...overrides } as unknown as WorkplaneShape;
+}
+
+/** A body as an import brings it: the mesh of a box. */
+async function imported(id: string, color: string, x: number) {
+  const merged = await buildGroupedShapeFromSelection([box(`${id}a`, color, x), box(`${id}h`, color, x, { hole: true, width: 4, depth: 4, size: 4, height: 30 })], 250_000);
+  return { ...merged.group!, id, name: id, groupedShapes: undefined, groupOperation: undefined, multicolor: undefined } as WorkplaneShape;
+}
+
+describe("grouping imported bodies keeps their colours (Discussion #2959)", () => {
+  it("a bundle with an imported body beside it starts with Multicolor on, without a hole", async () => {
+    const bundle = { ...groupedShape([box("a", "#D41721", -30), box("b", "#16A34A", 0)])!, groupOperation: "bundle" } as WorkplaneShape;
+    const result = await buildGroupedShapeFromSelection([bundle, await imported("part", "#0098C7", 40)], 250_000);
+    expect(result.group!.importedMesh).toBeTruthy();
+    expect(result.group!.multicolor).toBe(true);
+  });
+
+  it("plain imported bodies of several colours still start in one colour", async () => {
+    const result = await buildGroupedShapeFromSelection([await imported("p", "#D41721", 0), await imported("q", "#16A34A", 40)], 250_000);
+    expect(result.group!.multicolor).toBeUndefined();
+  });
+});
