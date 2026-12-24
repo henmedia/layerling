@@ -25,7 +25,11 @@ const SNAP = MIN_PIECE / 10;
 const ON_SIDE = 1e-5;
 /** Old faces turned away further than this from a triangle are not the surface it lies on (as colorsOfFacesBelow has it). */
 const SAME_FACING = 0.9;
-/** Old faces looked at for all the triangles together, and faces of the new mesh, at most: beyond, no cut is made. */
+/**
+ * Edges of the colours (paint as fine as a photograph: 190,000 took 10 s, 460,000 a minute), old faces looked at for all
+ * the triangles together, and faces of the new mesh, at most: beyond, no cut is made.
+ */
+const MAX_EDGES = 150_000;
 const MAX_LOOKED_AT = 3_000_000;
 const MAX_FACES = 1_500_000;
 /** Cells along each side of the grid roomBeside looks in. */
@@ -276,9 +280,20 @@ class FlatTriangle {
 
   /** Whether an old face lies on the triangle: over more than a line of it, and there within `reach` of its plane. */
   carries(points: readonly THREE.Vector3[], reach: number) {
+    // Most lie wholly on it, with nothing to clip: answered without making a list for each of a large mesh's faces.
+    let low = Infinity, high = -Infinity, inside = true;
+    for (const point of points) {
+      const height = this.height(point);
+      low = Math.min(low, height);
+      high = Math.max(high, height);
+      if (!inside) continue;
+      const x = point.x - this.origin.x, y = point.y - this.origin.y, z = point.z - this.origin.z;
+      const u = x * this.u.x + y * this.u.y + z * this.u.z, v = x * this.v.x + y * this.v.y + z * this.v.z;
+      for (const side of this.sides) inside = inside && side[0] * u + side[1] * v >= side[2];
+    }
+    if (low > reach || high < -reach) return false;
+    if (inside) return low >= -reach && high <= reach;
     let polygon = points.map((point): [number, number, number] => [...this.flat(point), this.height(point)]);
-    // Most lie wholly on it, with nothing to clip.
-    if (this.sides.every(([nx, ny, offset]) => polygon.every(([x, y]) => nx * x + ny * y >= offset))) return polygon.every(([, , height]) => Math.abs(height) <= reach);
     for (const [nx, ny, offset] of this.sides) {
       const cut: [number, number, number][] = [];
       for (let index = 0; index < polygon.length; index += 1) {
@@ -566,7 +581,7 @@ export function cutAlongFacePaint(
   const place = (corner: number, target: THREE.Vector3) => target.fromArray(loose, welded.first[corner] * 3);
   const edges = colourEdges(old, (at) => welded.ids[at], (face) => colors[face]!);
   const edgeCount = edges.from.length;
-  if (!edgeCount) return null;
+  if (!edgeCount || edgeCount > MAX_EDGES) return null;
   const found = below.map((face) => (face === undefined ? null : colors[face]));
   // A face of the old mesh still there as it was has one colour: no need to look, and most of a large mesh is that.
   const asBefore = (face: number) => {
