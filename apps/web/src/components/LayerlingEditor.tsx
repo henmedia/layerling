@@ -9737,7 +9737,7 @@ export function LayerlingEditor({
    */
   const sketchFillUpdateRequestRef = useRef(new Map<string, number>());
   const sketchFillUpdateTimerRef = useRef(new Map<string, number>());
-  const rebuildSketchBodyFill = useCallback(async (id: string, profile: SketchProfile, given?: WorkplaneShape) => {
+  const rebuildSketchBodyFill = useCallback(async (id: string, profile: SketchProfile, given?: WorkplaneShape, height?: number) => {
     const current = given ?? shapesRef.current.find((shape) => shape.id === id);
     if (!current?.sketchProfile || current.sketchOperation === "revolve" || current.sketchOperation === "sweep") throw new Error(t("status.selectSketchShape"));
     const stretch = sketchBodyStretch(current);
@@ -9745,7 +9745,7 @@ export function LayerlingEditor({
     // Turned as its sketch lay and as high as it was drawn, also when an edge treatment baked that in (GP34): a treated
     // body on a side wall came out lying flat, as high as it reached up.
     const pose = sketchPoseOf(current);
-    const extrusion = await cadShapeFromSketchProfile(source, pose.height, pose);
+    const extrusion = await cadShapeFromSketchProfile(source, height ?? pose.height, pose);
     const placed = placeSketchShape(extrusion, placementWorkplaneRef.current, pose);
     // A fill that grows the outline on one side (a key ring's eye, a line round it) moves its middle: the body is moved
     // by as much, as finishing a sketch does, so the outline stays where it stood (Antigravity round 31). Only where the
@@ -23557,10 +23557,18 @@ export function LayerlingEditor({
         const withPivotRequest = (shape: WorkplaneShape) => pivotRequest === undefined
           ? shape
           : { ...shape, rotationPivot: pivotRequest ? shapePivotFromWorld(shape, pivotRequest) : undefined };
+        // A sketch body with its turn baked in by an edge treatment, built again from its sketch in this call: the height is
+        // the new body's. Stretched to it first, the old one no longer knew where its sketch lay, and the new one lay flat.
+        const builtAgain = Boolean(target.sketchPose && target.sketchProfile) && (
+          params.sketchProfile !== undefined
+          || (params.sketchOperation !== undefined && params.sketchOperation !== sketchBodyOperation(target))
+          || (sketchBodyOperation(target) === "extrude" && mcpSketchFillProfile(target.sketchProfile!, params) !== null));
+        const heightBuilt = builtAgain ? patch.height : undefined;
         const nextShapes = currentShapes().map((shape) => {
           if (shape.id !== target.id) return shape;
           const base = params.shapeLocked === false ? clearShapeLock(shape) : shape;
           const sauber = cleanShapePatch(patch);
+          if (heightBuilt !== undefined) delete sauber.height;
           const neugebaut = patchTouchesBodyParameters(sauber) ? rebuiltParametricShape(base, sauber) : null;
           if (neugebaut) return withPivotRequest(neugebaut);
           const merged = { ...base, ...textShrinkPatch(base, curvedTextPatch(base, heightPatchKeepingBase(base, sauber))) };
@@ -23629,7 +23637,7 @@ export function LayerlingEditor({
           const switchingToExtrude = targetOperation === "extrude" && sketchBodyOperation(target) !== "extrude";
           let rebuilt: WorkplaneShape | null;
           if (targetOperation === "extrude") {
-            const extrudeHeight = switchingToExtrude && params.height === undefined ? 10 : poseSource.height;
+            const extrudeHeight = heightBuilt ?? (switchingToExtrude && params.height === undefined ? 10 : poseSource.height);
             const extrusion = await cadShapeFromSketchProfile(nextProfile, extrudeHeight, poseSource);
             const placed = placedLikeExisting(extrusion, poseSource);
             rebuilt = canonicalizeShape(carryShapePivot(updated, carryPreservedShapeMetadata(updated, placed)));
@@ -23685,7 +23693,7 @@ export function LayerlingEditor({
         const fillProfile = updated.sketchProfile && !sketchProfileReplaced && updated.sketchOperation !== "revolve" && updated.sketchOperation !== "sweep"
           ? mcpSketchFillProfile(updated.sketchProfile, params)
           : null;
-        if (fillProfile) sketchRebuilt(await rebuildSketchBodyFill(target.id, fillProfile, withoutLocks(updated)), "status.sketchUpdated");
+        if (fillProfile) sketchRebuilt(await rebuildSketchBodyFill(target.id, fillProfile, withoutLocks(updated), heightBuilt), "status.sketchUpdated");
         // Another kind of body from the same sketch (#655), as the sketch's badge makes it.
         if (!sketchProfileReplaced && operationRequest !== undefined && sketchBodyOperation(updated) !== operationRequest) {
           const stretch = sketchBodyOperation(updated) === "extrude" ? sketchBodyStretch(withoutLocks(updated)) : null;
