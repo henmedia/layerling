@@ -40,6 +40,16 @@ describe("Alt with an arrow key never leaves the page", () => {
     expect(press("ArrowRight", {}, note)).toBe(false);
   });
 
+  it("is kept as well while a slider or a tick has the focus, where it stays after a drag or a click", () => {
+    for (const type of ["range", "checkbox"]) {
+      const control = document.body.appendChild(document.createElement("input"));
+      control.type = type;
+      expect(press("ArrowLeft", {}, control), type).toBe(true);
+      // Alt alone stays with the control as before.
+      expect(press("Alt", {}, control), type).toBe(false);
+    }
+  });
+
   it("stays the browser's on the start page", () => {
     document.body.innerHTML = '<div class="editor-stage"></div>';
     expect(press("ArrowLeft")).toBe(false);

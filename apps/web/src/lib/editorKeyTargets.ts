@@ -119,10 +119,13 @@ export function spaceMouseHeld() {
  * keys in the middle of the work (#2302). Typing fields keep the key as the browser has it; F10 still opens the menu.
  */
 export function keepAltFromBrowser(event: KeyboardEvent) {
-  if (isTypingTarget(event.target)) return;
   // Alt with the left or right arrow goes a page back or forward in the browser. In the editor it turns the view or
-  // moves finely, and where there is nothing to turn or move it must not leave the design either (after #2996).
-  const pageKey = event.altKey && !event.ctrlKey && !event.metaKey && (event.key === "ArrowLeft" || event.key === "ArrowRight");
-  if (event.key !== "Alt" && !(pageKey && !editorKeysHeld())) return;
+  // moves finely, and where there is nothing to turn or move it must not leave the design either (after #2996) - nor
+  // while a slider or a tick still has the focus from the last click.
+  if (event.altKey && !event.ctrlKey && !event.metaKey && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+    if (!editorKeysHeld() && (!isTypingTarget(event.target) || isNonTextControl(event.target))) event.preventDefault();
+    return;
+  }
+  if (event.key !== "Alt" || isTypingTarget(event.target)) return;
   event.preventDefault();
 }
