@@ -79,6 +79,12 @@ describe("a Bambu Studio project with raw quotes in its settings (package 89)", 
     expect(performance.now() - started).toBeLessThan(3000);
   }, 120_000);
 
+  it("does not take what looks like an attribute in a value for one", () => {
+    for (const value of ['width="10" height="20"', 'say "hi" name="bob"', '"PLA" nozzle="0.4"']) {
+      expect(read(project(`<metadata key="notes" value="${value}"/>`)).bodies).toEqual(EXPECTED.bodies);
+    }
+  });
+
   it("still brings the bodies in when the settings are beyond help", () => {
     expect(read(project("</object>")).bodies).toHaveLength(2);
   });

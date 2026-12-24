@@ -6,6 +6,12 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **3MF from OpenSCAD:** a model with a hole or a hollow, saved by a development version of OpenSCAD, comes in as one closed body again. The program gives cut faces a colour of their own, and layerling made a second, open body of them. With several coloured bodies each hollow goes to the body it is in.
+
+- **3MF from Bambu Studio:** some projects lost the names and filament colours of all their objects on import, because of quotes in a single setting. They are read now, with the colour changes by height.
+
+- **3MF from Bambu Studio:** an object that names no filament comes in in the colour of the first one, as the slicer prints it.
+
 - **DXF import: US survey feet, inches, yards and miles, decametres and hectometres (PR #3025, Hainlein4711):** A DXF drawn in US survey feet, as land surveyors in the United States use them, was read as millimetres: the part came in about 305 times too small, with the note that the file states no unit. The same went for US survey inches, yards and miles and for decametres and hectometres. All six are now converted to millimetres, and the note names the unit.
 
 - **A typed number and then another slider are two steps to undo:** typing a number and pulling the slider of another value right after it wrote one step for every move of the slider. Now the number is one step and the pull the next. A value greyed out while it is dragged also no longer keeps Undo and saving waiting.

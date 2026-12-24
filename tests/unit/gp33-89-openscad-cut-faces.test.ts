@@ -136,6 +136,28 @@ describe("OpenSCAD's cut faces: which body they belong to (package 89, cross-rea
     expect(recoloured([box([0, 0, 0], 10), cutAt("red", 1)], [box([10, 10, 0], 10), "cut"])).toEqual(["red", "cut"]);
   });
 
+  it("a face without an area, at an edge where bodies touch, hands its colour to none of them", () => {
+    // Red's, along the edge it shares with blue, whose faces there are cut ones.
+    const flat = [10, 10, 0, 10, 10, 10, 10, 10, 5];
+    expect(recoloured([[...box([0, 0, 0], 10), ...flat], "red"], [box([10, 10, 0], 10), cutAt("blue", 0, 2, 4)])).toEqual(["red", "blue"]);
+    expect(recoloured([[...box([0, 0, 0], 10), ...flat], "red"], [box([10, 10, 0], 10), cutAt("blue", 1, 3, 5)])).toEqual(["red", "blue"]);
+  });
+
+  it("a hollow is found in its body wherever it stands, also below an edge between two faces", () => {
+    // The line up from a hollow ran through the edge two faces share and counted both: the body seemed not to be round it.
+    const around = [box([0, 0, 0], 100), "blue"] as [number[], string];
+    for (let at = 0; at < 40; at += 1) {
+      const place: [number, number, number] = [27.01 + (at % 8) * 0.25, 20 + Math.floor(at / 8) * 0.25, 50];
+      expect(recoloured([box([200, 0, 0], 10), "red"], around, [box(place, 3, true), "cut"])).toEqual(["red", "blue", "blue"]);
+    }
+    // Exactly below the diagonal of the top, by a hollow whose first corners give round numbers.
+    const [x, y, z] = [50 - 0.3581 * 50, 50 - 0.4783 * 50, 50];
+    const tiny = box([0, 0, 0], 1, true);
+    const middle = [0, 1, 2].map((axis) => (tiny[axis] + tiny[axis + 3] + tiny[axis + 6]) / 3);
+    const moved = tiny.map((value, index) => value - middle[index % 3] + [x, y, z][index % 3]);
+    expect(recoloured([box([200, 0, 0], 10), "red"], around, [moved, "cut"])).toEqual(["red", "blue", "blue"]);
+  });
+
   it("a small hollow far from the origin is still a hollow", () => {
     for (let at = 1; at < 9; at += 1) {
       expect(recoloured([box([1e6, 1e6, 1e6], 10), "red"], [box([1e6 + at, 1e6 + at, 1e6 + at], 0.01, true), "cut"])).toEqual(["red", "red"]);

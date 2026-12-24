@@ -28,8 +28,14 @@ export function openscadCutColour(own: string | undefined) {
   return own ? CUT_COLOURS.get(own.toLowerCase()) : undefined;
 }
 
-/** Hollows compared with faces in all for one object, about a second; past that its hollows take its first colour. */
-const MAX_COMPARED = 100_000_000;
+/** Hollows compared with faces in all for one object, a second or two; past that its hollows take its first colour. */
+const MAX_COMPARED = 50_000_000;
+
+/** Whether an edge passes on the far side of a point, seen along x: the same answer for both faces at the edge, whichever way each runs along it. */
+function passes(ax: number, ay: number, bx: number, by: number, x: number, y: number) {
+  if (ay > y === by > y) return false;
+  return ay < by ? (bx - ax) * (y - ay) > (x - ax) * (by - ay) : (ax - bx) * (y - by) > (x - bx) * (ay - by);
+}
 
 /**
  * By side of a triangle (three per face, `own` holds the corners) the face it joins, or -1. Where bodies touch, more than
@@ -56,13 +62,21 @@ function facesAcross(own: Float64Array) {
     // A face lying on this one is that of the body on the other side: all the way round.
     return angle > 1e-6 ? angle : angle + 2 * Math.PI;
   };
+  const hasArea = (side: number) => {
+    const [a, b, c] = [side, next(side), next(next(side))].map((corner) => own.subarray(corner * 3, corner * 3 + 3));
+    const [ux, uy, uz, vx, vy, vz] = [b, c].flatMap((corner) => [corner[0] - a[0], corner[1] - a[1], corner[2] - a[2]]);
+    return Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) > 1e-9 * Math.hypot(ux, uy, uz) * Math.hypot(vx, vy, vz);
+  };
   return Int32Array.from(edges, (edge, side) => {
     let best = -1;
+    let found = 0;
     for (let other = last.get(edge)!; other >= 0; other = before[other]) {
       if (other === side || ids[other] !== ids[next(side)]) continue;
       if (best < 0 || turn(side, other) < turn(side, best)) best = other;
+      found += 1;
     }
-    return best < 0 ? -1 : Math.floor(best / 3);
+    // A face without an area has no inside to go round through: among several it joins none.
+    return best < 0 || (found > 1 && !hasArea(side)) ? -1 : Math.floor(best / 3);
   });
 }
 
@@ -127,7 +141,7 @@ export function recolourOpenscadCutFaces(positions: ArrayLike<number>, triangles
   if (hollows.length && bodies.some((shell) => shell.some((face) => keys[triangles[face]] !== first))) {
     hollows.sort((a, b) => a.x - b.x);
     let compared = 0;
-    for (const shell of bodies) {
+    search: for (const shell of bodies) {
       // Round a hollow is what the line up from it leaves once more than it enters; closest is what it leaves first.
       const met = new Map<(typeof hollows)[number], { times: number; distance: number; key: string }>();
       for (const face of shell) {
@@ -139,10 +153,11 @@ export function recolourOpenscadCutFaces(positions: ArrayLike<number>, triangles
           if (hollows[middle].x < left) low = middle + 1; else high = middle;
         }
         for (; low < hollows.length && hollows[low].x <= right; low += 1) {
-          if ((compared += 1) > MAX_COMPARED) break;
+          if ((compared += 1) > MAX_COMPARED) break search;
           const { x, y, z } = hollows[low];
+          if (passes(ax, ay, bx, by, x, y) !== (passes(bx, by, cx, cy, x, y) === passes(cx, cy, ax, ay, x, y))) continue;
           const a = (bx - x) * (cy - y) - (by - y) * (cx - x), b = (cx - x) * (ay - y) - (cy - y) * (ax - x), c = (ax - x) * (by - y) - (ay - y) * (bx - x);
-          if (!((a >= 0 && b >= 0 && c >= 0) || (a <= 0 && b <= 0 && c <= 0)) || a + b + c === 0) continue;
+          if (a + b + c === 0) continue;
           const distance = (a * az + b * bz + c * cz) / (a + b + c) - z;
           if (distance <= 0) continue;
           const so = met.get(hollows[low]) ?? { times: 0, distance: Infinity, key: first };
