@@ -264,7 +264,7 @@ import { readBrowserStorageUse, sameBrowserStorageUse, type BrowserStorageUse } 
 import { HistoryMemoryMeter } from "./workplane/HistoryMemoryMeter";
 import { deleteHistoryEntries, formatHistoryBytes, historyFreedBytes, historyIndexAfterDelete, historyTotalBytes, largeHistoryNotice, veryLargeHistoryNotice } from "@/lib/historyStepSizes";
 import { snapShapeFootprintToVisibleGrid, visibleGridStep } from "@/lib/gridSnap";
-import { composedShapeRotation, geometryRotationDegreesForShortcut, geometryRotationDelta, rotatedGeometryShapePatch, turnsAtAll } from "@/lib/geometryRotation";
+import { composedShapeRotation, geometryRotationDegreesForShortcut, geometryRotationDelta, rotatedGeometryShapePatch, rotationPatchFromQuaternion, turnsAtAll } from "@/lib/geometryRotation";
 import { carryShapePivot, heightPatchKeepingBase, pivotAfterJoin, shapeIsTurned, shapePivotFromWorld, shapePivotWorld, type PivotPoint } from "@/lib/rotationPivot";
 import { createLocalId } from "@/lib/localIds";
 import { canEditGroupAtLevel, mcpOpenGroupSummary, openGroupLevelsStillOpen, openGroupPartOrder, trackOpenGroupLevels, type OpenGroupLevel } from "@/lib/openGroupParts";
@@ -1409,7 +1409,7 @@ function applyShapeMoveDelta(source: WorkplaneShape, delta: ShapeMoveDelta): Wor
     return moved;
   }
   if (shapeTransformShouldRemainEditable(moved)) {
-    return { ...moved, ...rotationFromQuaternion(delta.rotationDelta.clone().multiply(quaternionForShape(moved))) };
+    return { ...moved, ...rotationPatchFromQuaternion(delta.rotationDelta.clone().multiply(quaternionForShape(moved))) };
   }
   return bakeShapeTransformIntoMesh({ ...moved, ...rotationFromQuaternion(delta.rotationDelta) });
 }

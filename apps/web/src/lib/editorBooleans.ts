@@ -20,7 +20,6 @@ import { currentLengthUnitLabel, formatLengthMm, formatLengthWithUnit } from "@/
 import { sphereTessellation } from "@/lib/sphereTessellation";
 import { roundSideCount } from "@/lib/roundSideCount";
 import { regularPolygonFootprintScale } from "@/lib/regularPolygonFootprint";
-import { rotationPatchFromQuaternion } from "@/lib/geometryRotation";
 import { groupDisplayMergeable, groupShowsPartColors } from "@/lib/groupColors";
 import { shapeFinish, type ShapeFinish } from "@/lib/shapeFinish";
 import { exportColorKey } from "@/lib/exportColors";
@@ -5702,8 +5701,14 @@ export function quaternionForShape(shape: { rotation: number; rotationX?: number
 }
 
 export function rotationFromQuaternion(quaternion: THREE.Quaternion) {
-  // The angles a person would write: a part turned by 120 degrees came out of its group as 180, 60, 180.
-  return rotationPatchFromQuaternion(quaternion);
+  // Not the readable set of the two (readableEulerDegrees): the parts of saved groups are built from these angles, and a
+  // standing cylinder leaves its yaw out (meshYawDegrees), so with 120 instead of 180, 60, 180 its seam would move.
+  const euler = new THREE.Euler().setFromQuaternion(quaternion, "XYZ");
+  return {
+    rotationX: cleanRotationDegrees(THREE.MathUtils.radToDeg(euler.x)),
+    rotation: cleanRotationDegrees(THREE.MathUtils.radToDeg(euler.y)),
+    rotationZ: cleanRotationDegrees(THREE.MathUtils.radToDeg(euler.z)),
+  };
 }
 
 export function cleanShapePatch(patch: ShapeUpdatePatch): Partial<WorkplaneShape> {

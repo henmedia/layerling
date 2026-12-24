@@ -1,7 +1,9 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
-import { groupedShape, rotationFromQuaternion } from "@/lib/editorBooleans";
-import { quaternionForShape } from "@/lib/geometryRotation";
+import { readFileSync } from "node:fs";
+import { groupedShape, restoreGroupedChildren } from "@/lib/editorBooleans";
+import { meshForShape } from "@/lib/editorMeshCore";
+import { quaternionForShape, withReadableAngles } from "@/lib/geometryRotation";
 import { mirroredShapePatch } from "@/lib/mirrorPivot";
 import { ungroupedParts } from "@/lib/ungroupAllLevels";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
@@ -31,9 +33,27 @@ describe("the angles of a part turned by more than a quarter", () => {
   }
 
   it("describe the same turn as before, however the body lies", () => {
-    for (const x of [0, 40, 90, 170, 300]) for (const y of [0, 0.3, 89.7, 120, 200, 270]) for (const z of [0, 45, 180, 333]) {
-      const turn = quaternionForShape({ rotationX: x, rotation: y, rotationZ: z });
-      expect(THREE.MathUtils.radToDeg(quaternionForShape(rotationFromQuaternion(turn)).angleTo(turn)), `${x}/${y}/${z}`).toBeLessThan(0.03);
+    for (const x of [0, 40, 90, 170, 180, 300]) for (const y of [0, 0.3, 60, 89.7, 120, 200, 270]) for (const z of [0, 45, 180, 333]) {
+      const stored = { rotationX: x, rotation: y, rotationZ: z };
+      expect(THREE.MathUtils.radToDeg(quaternionForShape(withReadableAngles(stored)).angleTo(quaternionForShape(stored))), `${x}/${y}/${z}`).toBeLessThan(0.03);
     }
+    // Readable already: the same object, nothing rounded anew.
+    const plain = { rotationX: 25, rotation: 120, rotationZ: 0 };
+    expect(withReadableAngles(plain)).toBe(plain);
+  });
+
+  it("are not touched where a saved group is built from its parts: a standing cylinder's seam stays where it was", () => {
+    const cylinder = canonicalizeShape({ ...box("a", 120), kind: "cylinder", width: 20, depth: 20 } as WorkplaneShape);
+    const [part] = restoreGroupedChildren(groupedShape([cylinder, box("b", 0, 40)])!);
+    expect(angles(part)).toEqual([180, 60, 180]);
+    const vertex = (shape: WorkplaneShape) => meshForShape({ ...shape, x: 0, z: 0, elevation: 0 }).vertices[0];
+    const readable = vertex(withReadableAngles(part));
+    expect(Math.max(...vertex(part).map((value, index) => Math.abs(value - readable[index])))).toBeGreaterThan(1);
+  });
+
+  it("are written by a repeated duplicate too", () => {
+    const editor = readFileSync("apps/web/src/components/LayerlingEditor.tsx", "utf8");
+    const apply = editor.indexOf("function applyShapeMoveDelta(");
+    expect(editor.slice(apply, editor.indexOf("\n}", apply))).toContain("...rotationPatchFromQuaternion(delta.rotationDelta.clone().multiply(quaternionForShape(moved)))");
   });
 });

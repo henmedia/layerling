@@ -142,6 +142,16 @@ export function rotationPatchFromQuaternion(quaternion: THREE.Quaternion) {
   };
 }
 
+/**
+ * A body with the same turn in the angles a person would write, where its own are the odd set: a part turned by 120
+ * degrees came out of its group as X 180, 60, 180. The body itself when its angles are the readable ones already.
+ */
+export function withReadableAngles<Shape extends ShapeRotation>(shape: Shape): Shape {
+  const readable = rotationPatchFromQuaternion(quaternionForShape(shape));
+  const tilt = (turn: ShapeRotation) => Math.abs(signedDegrees(turn.rotationX ?? 0)) + Math.abs(signedDegrees(turn.rotationZ ?? 0));
+  return tilt(readable) < tilt(shape) - 0.05 ? { ...shape, ...readable } : shape;
+}
+
 export function rotatedGeometryShapePatch(
   shape: WorkplaneShape,
   rotationDelta: THREE.Quaternion,
