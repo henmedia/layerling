@@ -25,6 +25,9 @@ export const MESH_HOLLOW_MAX_TRIANGLES = 500_000;
 /** Grid cells along the longest side. The points go onto the wall thickness afterwards, so finer mostly means more triangles. */
 const CELLS = 90;
 const MAX_GRID_POINTS = 3_000_000;
+/** So often, and round so many triangles at once, the walls the grid was too coarse for are put right. */
+const WALL_ROUNDS = 4;
+const MAX_WALLS_KEPT = 2_000;
 /** A sloped face counts as an open side up to 60 degrees, as with the kernel (SLANTED_OPENING_MIN_COSINE in cadShell.ts). */
 const SLANTED_MIN_COSINE = 0.5;
 /** A border that bends by more than 30 degrees all round belongs to a face of its own. */
@@ -46,6 +49,8 @@ export type MeshHollowHow = {
   levels?: boolean;
   edges?: ShellEdges;
   floor?: number | null;
+  /** The most points of the grid; fewer only in tests, for what happens to a large body on a small one. */
+  gridPoints?: number;
 };
 
 /** `border`: the triangles next to it, each with the cosine of the bend towards it. */
@@ -267,16 +272,16 @@ export function kernelGaveUpHollowing(error: unknown, mesh = false) {
 }
 
 /** The triangles of the body with walls `wall` thick, grown inward, and the sides asked for open, in world coordinates. */
-export async function meshHollowPositions(shape: WorkplaneShape, wall: number, openSides: readonly ShellSide[], { levels, edges, floor }: MeshHollowHow = {}, runtime?: ManifoldToplevel): Promise<MeshHollowResult> {
+export async function meshHollowPositions(shape: WorkplaneShape, wall: number, openSides: readonly ShellSide[], { levels, edges, floor, gridPoints }: MeshHollowHow = {}, runtime?: ManifoldToplevel): Promise<MeshHollowResult> {
   const mesh = meshForShape(shape);
   if (levels) {
     const made = await sectionShellPositions(shape, wall, openSides, edges, floor, runtime);
     if ("positions" in made) return { positions: made.positions, onGrid: false };
   }
-  return hollowedMesh(runtime ?? await getManifoldRuntime(), mesh, wall, openSides);
+  return hollowedMesh(runtime ?? await getManifoldRuntime(), mesh, wall, openSides, gridPoints);
 }
 
-function hollowedMesh(runtime: ManifoldToplevel, asked: MeshData, wall: number, openSides: readonly ShellSide[]): MeshHollowResult {
+function hollowedMesh(runtime: ManifoldToplevel, asked: MeshData, wall: number, openSides: readonly ShellSide[], gridPoints = MAX_GRID_POINTS): MeshHollowResult {
   if (!Number.isFinite(wall) || wall <= 0 || asked.faces.length < 4 || asked.faces.length > MESH_HOLLOW_MAX_TRIANGLES) return { failed: true };
   const made: Manifold[] = [];
   const keep = (solid: Manifold) => {
@@ -310,7 +315,7 @@ function hollowedMesh(runtime: ManifoldToplevel, asked: MeshData, wall: number, 
     // A cell should not be larger than the wall; with a large, thin-walled body the memory decides.
     cell = Math.min(cell, wall);
     const count = () => size.toArray().map((s) => Math.ceil(s / cell) + 5);
-    while (count().reduce((x, y) => x * y, 1) > MAX_GRID_POINTS) cell *= 1.05;
+    while (count().reduce((x, y) => x * y, 1) > gridPoints) cell *= 1.05;
     const [nx, ny, nz] = count();
     const min = box.min.clone().subScalar(2 * cell);
     // Further in than this the distance need not be right: no surface lies there.
@@ -407,12 +412,62 @@ function hollowedMesh(runtime: ManifoldToplevel, asked: MeshData, wall: number, 
       }
       vertex[0] = point.x; vertex[1] = point.y; vertex[2] = point.z;
     }));
+    const measurable = (p: THREE.Vector3) => open.every(({ normal, offset }) => normal.dot(p) < offset - cell);
+    /** The triangles of the closed sides the cavity comes too near to or runs through, and the thinnest wall as a share. */
+    const breached = (cavity: Manifold) => {
+      const room = meshDataOf(cavity);
+      const near = new Map<string, THREE.Vector3[]>();
+      let thinnest = 1;
+      const note = (corners: THREE.Vector3[]) => near.set(corners.map((p) => p.toArray().join()).join(), corners);
+      const { index, attributes } = walls.geometry;
+      const cornersOf = (face: number) => [0, 1, 2].map((k) => new THREE.Vector3().fromBufferAttribute(attributes.position, index!.getX(3 * face + k)));
+      const middle = ([a, b, c]: THREE.Vector3[]) => point.copy(a).add(b).add(c).divideScalar(3);
+      for (const face of room.faces) {
+        middle(face.map((v) => new THREE.Vector3(...room.vertices[v])));
+        const found = measurable(point) ? walls.closestPointToPoint(point, hit, 0, wall) : null;
+        if (!found || found.distance >= wall * 0.95) continue;
+        thinnest = Math.min(thinnest, found.distance / wall);
+        note(cornersOf(found.faceIndex));
+      }
+      const roomSides = bvhOf(room);
+      // Counted upward: below an open bottom the cavity begins under the rays.
+      const inRoom = (p: THREE.Vector3) => measurable(p) && crossings(roomSides, p.x, p.z).filter((y) => y > p.y).length % 2 === 1;
+      for (let face = 0; face < index!.count / 3; face++) {
+        const corners = cornersOf(face);
+        const [a, b, c] = corners;
+        if (corners.some(inRoom) || inRoom(middle(corners)) || [[a, b], [b, c], [c, a]].some(([p, q]) => inRoom(point.copy(p).add(q).divideScalar(2)))) {
+          thinnest = 0;
+          note(corners);
+        }
+      }
+      return { near: [...near.values()], thinnest };
+    };
+    /**
+     * With cells larger than the wall (a large body) a slot or a thin web can lie between the points of the grid: the cavity
+     * ran straight through it, and too near past an inward edge. There a wall's thickness round each such triangle comes off
+     * the cavity again. Where that cannot be done, walls half as thick at places are still walls; null for thinner ones.
+     */
+    const withWallsKept = (cavity: Manifold) => {
+      let { near, thinnest } = breached(cavity);
+      if (!near.length) return cavity;
+      const asLaid = thinnest >= 0.5 ? cavity : null;
+      const ball = keep(runtime.Manifold.sphere(wall * 1.04, 16));
+      for (let round = 0; near.length && round < WALL_ROUNDS; round++) {
+        if (near.length > MAX_WALLS_KEPT) return asLaid;
+        const thick = near.map((corners) => keep(runtime.Manifold.hull(corners.map((p) => keep(ball.translate(p.x, p.y, p.z))))));
+        cavity = keep(cavity.subtract(keep(runtime.Manifold.union(thick))));
+        ({ near, thinnest } = breached(cavity));
+      }
+      return near.length ? asLaid : cavity;
+    };
     // Round an inward edge (a groove) the cavity bends with the wall as its radius. A flat triangle cuts that bend short and
     // leaves the wall thinner: 0.76 mm where 0.8 was asked for. So the triangles are made small enough first; the last
     // simplifying takes them away again where it is flat.
     const coarse = onWall(keep(raw.simplify(Math.min(cell, wall) * 0.02)));
     const finer = THREE.MathUtils.clamp(Math.ceil(cell / (wall * 0.2)), 1, 4);
-    const exact = keep((finer > 1 ? onWall(keep(coarse.refine(finer))) : coarse).simplify(wall * 0.005));
+    const onGrid = keep((finer > 1 ? onWall(keep(coarse.refine(finer))) : coarse).simplify(wall * 0.005));
+    const exact = cell > wall ? withWallsKept(onGrid) : onGrid;
+    if (!exact) return { failed: true };
     // Bubbles smaller than a wall are noise of the grid, no cavity.
     const crumb = Math.min(wall, cell * 2) ** 3;
     const found = exact.decompose().map(keep);
