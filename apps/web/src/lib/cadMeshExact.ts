@@ -16,7 +16,7 @@ import {
   type V3,
 } from "@/lib/meshSurfaceFit";
 import { cylinderInstead, defaultTolerance, freeformShare, isSlightCone, meshDiagonal, type MeshSegmentation, segmentMesh, summarizeSegmentation, type SegmentationSummary, weldMesh } from "@/lib/meshSurfaceSegments";
-import { angleRound, buildTopology, type ForcedCuts, type MeshTopology, type Piece, solveOnto } from "@/lib/meshSurfaceTopology";
+import { angleRound, buildTopology, type ForcedCuts, type MeshTopology, type Piece, exactlyOnto, solveOnto, withExactEdges } from "@/lib/meshSurfaceTopology";
 import { EXACT_MESH_FREEFORM_MESSAGE, EXACT_MESH_TIME_MESSAGE } from "@/lib/cadMeshExactMessages";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
 
@@ -74,6 +74,12 @@ export type ExactMeshOptions = {
    * the numbers the same rebuild gave them.
    */
   freeNumbers?: boolean;
+  /**
+   * The edges on their surfaces to a billionth of a millimetre, so that the kernel can round them and a rim comes out as
+   * one circle instead of two arcs (withExactEdges). That gives the body other edge numbers: always with `freeNumbers`,
+   * and the edge tool asks for it only where the body it numbered refuses a treatment.
+   */
+  exactEdges?: boolean;
   /** Set by the rebuild itself where it looks for slightly tapered faces (withSlightCones). */
   slightCones?: boolean;
   /** Called when the time ran out on the way, whether there is a result or not. */
@@ -227,7 +233,15 @@ function solidFrom(cad: OcctKernel, found: { seg: MeshSegmentation }, options: E
       return outOfTime(options);
     }
     const attemptMark = cad.checkpoint();
-    const built = buildSolid(cad, seg, topology, meshVolume, meshArea, gap, overdue, options.freeNumbers === true, options.debug);
+    const build = (edges: MeshTopology) => buildSolid(cad, seg, edges, meshVolume, meshArea, gap, overdue, options.freeNumbers === true, options.debug);
+    const exactEdges = options.exactEdges === true || options.freeNumbers === true;
+    let built = build(exactEdges ? withExactEdges(topology, seg.tolerance) : topology);
+    // What does not close with them is built as it always was, before a surface is given up.
+    if (exactEdges && !(built.solid && built.meshable) && !overdue()) {
+      options.debug?.("not built with exact edges: as without them");
+      const plain = build(topology);
+      if (plain.solid || !built.solid) built = plain;
+    }
     // A valid solid can still have a face the kernel cannot mesh: a small cone rebuilt at a hole's mouth came out with
     // no triangles, and the gap was then capped flat, closing the hole (Discussion #2618). Such a solid is not used;
     // its cones are given up for facets first, then every curved face.
@@ -795,7 +809,12 @@ function chainEdges(cad: OcctKernel, topo: MeshTopology, id: number, tolerance: 
     dense.push(ring[i]);
     if (tangent) continue;
     const mid = scale(add(ring[i], ring[i + 1]), 0.5);
-    dense.push(solveOnto(mid, surfaces, tolerance * 4) ?? mid);
+    // The middle of a chord stands off a coarse rim by more than a point is moved otherwise (0.4 mm on 16 sides of a
+    // 40 mm cylinder): left there, the edge became a wave through corners and middles. At most half the chord it can be.
+    const solved = topo.exactEdges
+      ? solveOnto(mid, surfaces, tolerance * 4, Math.max(tolerance * 80, norm(sub(ring[i + 1], ring[i])) / 2))
+      : solveOnto(mid, surfaces, tolerance * 4);
+    dense.push(solved ? (topo.exactEdges ? exactlyOnto(solved, surfaces, tolerance * 4) : solved) : mid);
   }
   dense.push(ring[ring.length - 1]);
   const ellipse = a.region !== b.region ? planeCylinderEllipse(a.surface, b.surface) : null;
