@@ -115,3 +115,47 @@ describe("a frame drawn with Select or Erase and a curve", () => {
     expect(taken()).toEqual([["p2"], ["s0"]]);
   });
 });
+
+describe("a click on a line while something is being drawn", () => {
+  const drawing = {
+    points: [...straight.points, { id: "a", x: 20, z: 30, mode: "corner" }],
+    segments: straight.segments,
+  } as unknown as SketchProfile;
+  it.each(["line", "smooth", "bezier"] as const)("sets the next point there (%s)", (tool) => {
+    const { svg, line, onPlanePoint, onSelectSegment } = mount(drawing, { tool, activePointId: "a" });
+    click(line("s0"), svg, 10, 0);
+    expect(onSelectSegment).not.toHaveBeenCalled();
+    expect(onPlanePoint).toHaveBeenCalledTimes(1);
+    expect(onPlanePoint.mock.calls[0][0]).toMatchObject({ x: 10, z: 0 });
+  });
+  it("sets the arc's next point, and the second end of a measurement", () => {
+    const arc = mount(drawing, { tool: "arc" });
+    click(arc.svg, arc.svg, 5, -20);
+    click(arc.line("s0"), arc.svg, 10, 0);
+    click(arc.svg, arc.svg, 30, -12);
+    expect(arc.onSelectSegment).not.toHaveBeenCalled();
+    expect(arc.onAddArc).toHaveBeenCalledWith({ x: 5, z: -20 }, { x: 30, z: -12 }, { x: 10, z: 0 });
+    cleanup?.();
+    const measure = mount(drawing, { tool: "measure", pendingMeasurementStart: { x: 10, z: 30 } });
+    click(measure.line("s0"), measure.svg, 10, 0);
+    expect(measure.onSelectSegment).not.toHaveBeenCalled();
+    expect(measure.onPlanePoint.mock.calls).toEqual([[{ x: 10, z: 0 }]]);
+  });
+  it("sets one point when a finger lands beside the line", () => {
+    const { svg, onPlanePoint, onSelectSegment } = mount(drawing, { tool: "line", activePointId: "a" });
+    click(svg, svg, 10, 2, { pointerType: "touch" });
+    expect(onSelectSegment).not.toHaveBeenCalled();
+    expect(onPlanePoint).toHaveBeenCalledTimes(1);
+  });
+  it("still selects the line with nothing being drawn, and moves the view with the middle button", () => {
+    const { svg, line, render, onPlanePoint, onSelectSegment } = mount(drawing, { tool: "line" });
+    click(line("s0"), svg, 10, 0);
+    expect(onSelectSegment.mock.calls).toEqual([["s0"]]);
+    expect(onPlanePoint).not.toHaveBeenCalled();
+    render({ activePointId: "a" });
+    fire(line("s0"), "pointerdown", 10, 0, { button: 1, buttons: 4 });
+    expect(svg.classList.contains("panning")).toBe(true);
+    fire(svg, "pointerup", 10, 0, { button: 1 });
+    expect(onPlanePoint).not.toHaveBeenCalled();
+  });
+});

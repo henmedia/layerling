@@ -2383,13 +2383,17 @@ export function SketchWorkspace({
   // eslint-disable-next-line react-hooks/exhaustive-deps -- only a change of the view; the pointer and the keys have their own handlers
   }, [view, typingLine, panning]);
 
+  // Something is being drawn or measured from a point already set: a click on a line then sets the next point there, as
+  // beside it. It selected the line instead and ended what was being drawn (audit gp34-71).
+  const drawingOn = isChainDrawingTool(tool) ? Boolean(activePoint) : tool === "arc" ? arcPicks.length > 0 : tool === "measure" && Boolean(pendingMeasurementStart);
   const handlePlanePointerDown = (event: ReactPointerEvent<SVGSVGElement>) => {
     keyboardCursorRef.current = false;
     if (event.button === 1) {
       beginPan(event);
       return;
     }
-    if (event.button !== 0 || (event.target !== event.currentTarget && (event.target as Element).closest("[data-sketch-entity]"))) return;
+    const entity = event.target === event.currentTarget ? null : (event.target as Element).closest("[data-sketch-entity]");
+    if (event.button !== 0 || (entity && !(drawingOn && entity.getAttribute("data-sketch-entity") === "segment"))) return;
     const point = pointFromEvent(event);
     if (!point) return;
     event.preventDefault();
@@ -3672,6 +3676,8 @@ export function SketchWorkspace({
       if (tool === "refine") setRefinePreview((current) => current?.segmentId === segment.id ? null : current);
     },
     segmentPointerDown: (event, segment) => {
+      // On to the plate (handlePlanePointerDown), which sets the next point of what is being drawn.
+      if (event.button === 0 && drawingOn) return;
       const point = pointFromEvent(event);
       event.preventDefault();
       event.stopPropagation();
