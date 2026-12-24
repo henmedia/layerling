@@ -230,7 +230,11 @@ async function tab(label: "dashboard.tabServer" | "dashboard.tabBrowser") {
   await pass(500);
 }
 async function openCard() {
-  await act(async () => document.querySelector<HTMLButtonElement>(".shared-project-card .project-card-open")!.click());
+  await clickCard();
+  await opened();
+}
+const clickCard = () => act(async () => document.querySelector<HTMLButtonElement>(".shared-project-card .project-card-open")!.click());
+async function opened() {
   // The 3D view is a module of its own: on a slow machine it comes after the editor.
   await until(() => document.querySelector(".editor-stage.active") && !document.querySelector(".shared-project-card.is-opening") && seen.view, "the editor");
   await pass(1500);
@@ -813,6 +817,40 @@ describe("Audit gp33-53: a design no editor has open any more", () => {
     await openCard();
     await finish();
     expect([here(), server.uploads, await keptVersions()]).toEqual(["a50 [] []", [], [`${COPY}: a30 [] []`]]);
+  });
+
+  /** As after `unsentAndReloaded`, but the change is one of another tab, which has the design open. */
+  async function unsentInOtherTab() {
+    await unsentAndReloaded();
+    const key = `layerling.serverBase.${designs()[0].id}`;
+    localStorage.setItem(key, JSON.stringify({ ...JSON.parse(localStorage.getItem(key)!), tab: "other" }));
+  }
+
+  it("the card is opened while another tab is sending: its save is waited for, and nothing is kept twice", async () => {
+    await unsentInOtherTab();
+    let busy = true;
+    const answers = otherTabSends(() => busy);
+    await clickCard();
+    await pass(2500);
+    await otherTabStores((held) => { held.shapes[0] = { ...held.shapes[0], width: 30 }; }, true);
+    busy = false;
+    await opened();
+    await finish();
+    answers.close();
+    expect([here(), await onServer(), server.uploads, await keptVersions()]).toEqual(["a30 [] []", "a30 [] []", [], []]);
+  });
+
+  it("the same, but that tab is closed before it sends: the change stays and goes up from here", async () => {
+    await unsentInOtherTab();
+    let busy = true;
+    const answers = otherTabSends(() => busy);
+    await clickCard();
+    await pass(2500);
+    busy = false;
+    await opened();
+    await finish();
+    answers.close();
+    expect([here(), server.uploads, await keptVersions()]).toEqual(["a30 [] []", ["a30 [] []"], []]);
   });
 
   it("the same after a refusal at a limit: the card is opened, and saving goes on", async () => {

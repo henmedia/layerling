@@ -1376,6 +1376,10 @@ function projectNameFromFileName(fileName: string) {
   return fileName.replace(/\.[^.]+$/, "").trim() || "Imported design";
 }
 
+/** An editor sends five seconds after the last change, and the save itself takes a while. */
+const OTHER_TAB_SAVE_WAIT_MS = 8000;
+const OTHER_TAB_ASK_AGAIN_MS = 400;
+
 export default function Home() {
   useLanguage();
   const [mounted, setMounted] = useState(false);
@@ -1785,7 +1789,8 @@ export default function Home() {
    * goes first. `read` gets the name and revision the file has when it is its turn.
    */
   const readSharedInTurn = async (sharedProject: SharedProject, read: (live: SharedProject, workingId: string | null) => Promise<void>) => {
-    const { live, workingId } = await settledSharedCard(sharedProject, true);
+    let { live, workingId } = await settledSharedCard(sharedProject, true);
+    if (workingId && await settledInOtherTab(workingId)) ({ live, workingId } = await settledSharedCard(sharedProject, true));
     if (!workingId) return read(live, null);
     const reading: { step?: unknown } = {};
     const turn = queueSharedStep(workingId, async () => {
@@ -1800,6 +1805,26 @@ export default function Home() {
     });
     reading.step = sharedSavesRef.current[workingId];
     await turn;
+  };
+  /**
+   * The stored copy has something another tab says it is sending: that save is waited for, a while, and the file read after
+   * it holds the change. Whatever comes of it, what is unsent is looked at afterwards as without the wait (`unsentHere`).
+   * True where there was something to wait for.
+   */
+  const settledInOtherTab = async (projectId: string) => {
+    const look = serverDesignParts(projectId);
+    // Nobody can be asked where the browser has no channel: no wait for an answer that cannot come.
+    if (!look.ofAnotherTab() || typeof BroadcastChannel === "undefined" || serverPartsOf(projectId).busy()) return false;
+    const stored = await loadProjectShapes(projectId).catch(() => null);
+    if (!stored) return false;
+    const state = heldDesignState(projectShapeCacheEntry(stored.revision, stored.shapes, stored.history, stored.historyIndex, stored.assets, stored.attachments));
+    const mine = designPartsOf(state);
+    if (look.restore(stored.revision, mine, state.bodies) && !look.unsent(mine, state.bodies)) return false;
+    let waited = false;
+    for (const until = Date.now() + OTHER_TAB_SAVE_WAIT_MS; Date.now() < until && await openInAnotherTab(projectId); waited = true) {
+      await new Promise((resolve) => window.setTimeout(resolve, OTHER_TAB_ASK_AGAIN_MS));
+    }
+    return waited;
   };
   // Another tab asks before it sends what one of them has unsent.
   useEffect(() => answerForOpenDesigns((projectId) => serverPartsOf(projectId).busy()), [serverPartsOf]);
