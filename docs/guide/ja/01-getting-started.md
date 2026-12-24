@@ -54,7 +54,7 @@ layerling は、ブラウザーの上でそのまま動く 3D プリント用の
 
 ### デザインの名前を変更
 
-{{ui:editor.renameProject}}：いちばん上の名前の横にあるえんぴつのアイコンです。新しい名前を入力して [[Enter]] を押します。
+{{ui:editor.renameProject}}：いちばん上の名前の横にあるえんぴつのアイコンです。新しい名前を入力して [[Enter]] を押します。そのとなりの{{ui:dashboard.nameAndDescription}}ボタンを押すと、名前と説明の両方を書けるウィンドウが開きます。
 
 ### デザイン名
 

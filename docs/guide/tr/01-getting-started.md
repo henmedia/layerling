@@ -54,7 +54,7 @@ En üstteki {{ui:common.theme}}, layerling görünümünü seçer: sisteminizle 
 
 ### Tasarımı yeniden adlandır
 
-{{ui:editor.renameProject}}: en üstteki adın yanında bulunan kalem simgesi. Yeni adı yazın ve [[Enter]] tuşuna basın.
+{{ui:editor.renameProject}}: en üstteki adın yanında bulunan kalem simgesi. Yeni adı yazın ve [[Enter]] tuşuna basın. Yanındaki {{ui:dashboard.nameAndDescription}} düğmesi, her ikisi için, ad ve açıklama için tek bir pencere açar.
 
 ### Tasarım adı
 

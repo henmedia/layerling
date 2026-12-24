@@ -54,7 +54,7 @@ Fahre mit der Maus über einen Knopf, dann siehst du seinen Namen. Wenn du nicht
 
 ### Entwurf umbenennen
 
-{{ui:editor.renameProject}}: der Stift neben dem Namen ganz oben. Tippe den neuen Namen und drücke [[Enter]].
+{{ui:editor.renameProject}}: der Stift neben dem Namen ganz oben. Tippe den neuen Namen und drücke [[Enter]]. Der Knopf daneben, {{ui:dashboard.nameAndDescription}}, öffnet ein Fenster für beides, den Namen und die Beschreibung.
 
 ### Entwurfsname
 

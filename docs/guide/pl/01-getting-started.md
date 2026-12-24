@@ -54,7 +54,7 @@ Najedź na przycisk, aby zobaczyć jego nazwę. Jeśli nie wiesz, co robi dany p
 
 ### Zmiana nazwy projektu
 
-{{ui:editor.renameProject}}: ołówek obok nazwy na samej górze. Wpisz nową nazwę i naciśnij [[Enter]].
+{{ui:editor.renameProject}}: ołówek obok nazwy na samej górze. Wpisz nową nazwę i naciśnij [[Enter]]. Przycisk obok, {{ui:dashboard.nameAndDescription}}, otwiera jedno okno na jedno i drugie: nazwę i opis.
 
 ### Nazwa projektu
 

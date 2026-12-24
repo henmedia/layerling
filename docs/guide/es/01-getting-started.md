@@ -54,7 +54,7 @@ Pasa el ratón por encima de un botón para ver su nombre. Si no tienes claro qu
 
 ### Cambiar nombre del diseño
 
-{{ui:editor.renameProject}}: el lápiz que hay junto al nombre, arriba del todo. Escribe el nombre nuevo y pulsa [[Intro]].
+{{ui:editor.renameProject}}: el lápiz que hay junto al nombre, arriba del todo. Escribe el nombre nuevo y pulsa [[Intro]]. El botón de al lado, {{ui:dashboard.nameAndDescription}}, abre una sola ventana para ambas cosas, el nombre y la descripción.
 
 ### Nombre del diseño
 

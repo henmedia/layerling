@@ -54,7 +54,7 @@ Passa o ponteiro sobre um botão para veres o respetivo nome. Se não souberes o
 
 ### Mudar o nome do projeto
 
-{{ui:editor.renameProject}}: o lápis junto do nome, na barra superior. Introduz o novo nome e prime [[Enter]].
+{{ui:editor.renameProject}}: o lápis junto do nome, na barra superior. Introduz o novo nome e prime [[Enter]]. O botão ao lado, {{ui:dashboard.nameAndDescription}}, abre uma única janela para os dois, o nome e a descrição.
 
 ### Nome do projeto
 

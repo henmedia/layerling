@@ -54,7 +54,7 @@ Najeďte myší na tlačítko a uvidíte jeho název. Pokud si nejste jistí, co
 
 ### Přejmenovat projekt
 
-{{ui:editor.renameProject}}: tužka vedle názvu úplně nahoře. Napište nový název a stiskněte [[Enter]].
+{{ui:editor.renameProject}}: tužka vedle názvu úplně nahoře. Napište nový název a stiskněte [[Enter]]. Tlačítko vedle ní, {{ui:dashboard.nameAndDescription}}, otevře jedno okno pro obojí, název i popis.
 
 ### Název projektu
 

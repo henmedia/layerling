@@ -54,7 +54,7 @@ Houd de muis boven een knop om de naam te zien. Weet je niet zeker wat een knop 
 
 ### Ontwerp hernoemen
 
-{{ui:editor.renameProject}}: het potlood naast de naam helemaal bovenaan. Typ de nieuwe naam en druk op [[Enter]].
+{{ui:editor.renameProject}}: het potlood naast de naam helemaal bovenaan. Typ de nieuwe naam en druk op [[Enter]]. De knop ernaast, {{ui:dashboard.nameAndDescription}}, opent één venster voor beide, de naam en de beschrijving.
 
 ### Naam van het ontwerp
 
