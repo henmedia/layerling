@@ -54,7 +54,9 @@ function wireWithHoles(outer: OrderedCadSketchPath, outline: Steps, holes: reado
     const comesIn = heading(outline[(at + outline.length - 1) % outline.length], true);
     const away = (ring: Steps) => {
       const angle = (comesIn - heading(ring[0])) * Math.sign(around);
-      return angle - Math.floor(angle / (2 * Math.PI)) * 2 * Math.PI;
+      const round = angle - Math.floor(angle / (2 * Math.PI)) * 2 * Math.PI;
+      // Along the outline's own edge, but for the last digits of a handle: first, not all the way round.
+      return round > 2 * Math.PI - 1e-9 ? 0 : round;
     };
     rings.sort((a, b) => away(a) - away(b));
   });

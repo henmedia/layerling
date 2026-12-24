@@ -199,6 +199,19 @@ describe("an edge treatment on a body whose corner hole was added, sketch finish
     expect(sketchHoleFilled(shapeOf(sketch([square, [triangle[0], triangle[2], triangle[1]]], 1), true))).toBe(false);
   });
 
+  it("knows a filled hole that is but a sliver, too", () => {
+    const plate: Corners = [[0, 0], [40, 0], [40, 20], [0, 20]];
+    // No point of a coarse grid lies in these.
+    for (const sliver of [[[0, 0], [20, 10], [19.4, 10]], [[0, 0], [20, 10], [19.8, 10]], [[0, 0], [20, 10], [30, 10.2], [20, 10.2]], [[0, 0], [7, 18], [6.95, 18]]] as Corners[]) {
+      for (const outline of [sliver, [sliver[0], ...sliver.slice(1).reverse()]] as Corners[]) {
+        const profile = sketch([plate, outline], 1);
+        const [old, now] = [shapeOf(profile, true), shapeOf(profile, false)];
+        const filled = cad.getVolume(cad.fromBREP(old.cadBrep!)) > cad.getVolume(cad.fromBREP(now.cadBrep!)) + 0.1;
+        expect([sketchHoleFilled(old), sketchHoleFilled(now)], JSON.stringify(outline)).toEqual([filled, false]);
+      }
+    }
+  });
+
   it("a round outline with a hole of any size in one of its points, in both ways of drawing the hole", () => {
     const r = 20, k = r * 0.5522847498;
     const round: SketchPoint[] = [

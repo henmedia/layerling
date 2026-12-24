@@ -24,13 +24,22 @@ function pointsWithin(outline: readonly Point[], others: ReadonlyArray<readonly 
   const xs = outline.map((point) => point.x), zs = outline.map((point) => point.z);
   const minX = Math.min(...xs), maxX = Math.max(...xs), minZ = Math.min(...zs), maxZ = Math.max(...zs);
   const found: Array<Point & { room: number }> = [];
+  const look = (point: Point) => {
+    if (!pointInPolygon(point, outline) || others.some((other) => pointInPolygon(point, other))) return;
+    const room = Math.min(...[outline, ...others].map((line) => toLine(point, line)));
+    // On a line it says nothing: which side it falls on is chance.
+    if (room > 1e-5 * Math.hypot(maxX - minX, maxZ - minZ)) found.push({ ...point, room });
+  };
   for (let i = 0; i < GRID; i += 1) {
     for (let j = 0; j < GRID; j += 1) {
-      const point = { x: minX + ((i + 0.5) / GRID) * (maxX - minX), z: minZ + ((j + 0.5) / GRID) * (maxZ - minZ) };
-      if (!pointInPolygon(point, outline) || others.some((other) => pointInPolygon(point, other))) continue;
-      found.push({ ...point, room: Math.min(...[outline, ...others].map((line) => toLine(point, line))) });
+      look({ x: minX + ((i + 0.5) / GRID) * (maxX - minX), z: minZ + ((j + 0.5) / GRID) * (maxZ - minZ) });
     }
   }
+  // A sliver lies between the points of the grid: the middle of each of its corners then.
+  if (found.length === 0) outline.forEach((corner, index) => {
+    const [last, next] = [outline.at(index - 1)!, outline[(index + 1) % outline.length]];
+    look({ x: (last.x + corner.x + next.x) / 3, z: (last.z + corner.z + next.z) / 3 });
+  });
   const most = Math.max(0, ...found.map((point) => point.room));
   return found.filter((point) => point.room >= most / 2);
 }
@@ -104,6 +113,8 @@ export function sketchHoleFilled(shape: WorkplaneShape): boolean {
       const inner = all.filter((other) => other !== own && other.ring.depth > depth).map(({ line }) => line);
       const free = regions.flatMap((region, index) => (index === at ? region.holes.map((hole) => sampledPath(hole)) : [outers[index]]));
       const points = pointsWithin(own.line, [...inner, ...free.filter((line) => line.every((point) => pointInPolygon(point, own.line)))]);
+      // Nowhere to look: taken for filled, as without a mesh.
+      if (points.length === 0) return true;
       return depth % 2 === 1 ? points.some(covered) : !points.every(covered);
     });
   });

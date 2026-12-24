@@ -6,6 +6,20 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Notes stay where you pinned them:** on a turned or mirrored sketch body a note no longer jumps when you take a chamfer, a fillet or a hollowing back, edit it, or change the sketch, the fill or the revolve settings under it.
+
+- **SVG into a sketch:** a filled path without a closing command comes in closed, as a browser shows it. Strokes without a fill stay open, and so does everything you import as construction lines.
+
+- **Holes in a corner:** a hole that shares a corner with its outline is now cut out, also where several meet in one corner. Before, the sketch gave no body or the hole was filled, depending on the order the lines were drawn in. The same goes for DXF and SVG files you import. A design you saved opens as it was.
+
+- **DXF:** a bar across the opening of a U comes in as a part of its own, not as a hole in the U.
+
+- **3MF:** when a file refers to parts it does not contain, the message after the import now says how many were left out.
+
+- **Export:** a double click on an export button makes one file, not two.
+
+- **STEP export:** an icosahedron goes into the file as an exact body, also a tapered or leaning one. Before, it was left out.
+
 - **Gridfinity: numbers for the dividers in a split compartment:** the dividers between the parts of a split compartment could only be moved by their grips in the view. Now each one has its own field under the split count, in millimetres or inches, measured from the left or back side of the compartment.
 
 - **Box: corner and edge rounding as numbers:** the two dots on a box that round its corners and its top and bottom edges now have their fields in the properties too. The first value makes a rounded box of it, as pulling the dot does; at 0 it stays a box.
