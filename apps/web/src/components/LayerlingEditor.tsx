@@ -19523,7 +19523,8 @@ export function LayerlingEditor({
         : operation === "hull"
           ? await buildHullShapeFromSelection(parts, workspaceSettingsRef.current.booleanTriangleLimit, { keepHoles: Boolean(original.hullKeepHoles) })
           : operation === "loft"
-          ? await buildSketchLoftFromSelection(parts)
+          // A loft that is a hole gives its sketches back as holes, which make no loft: its Done was refused (GP34).
+          ? await buildSketchLoftFromSelection(original.hole ? parts.map((part) => withHoleMode(part, false)) : parts)
           : operation === "bundle"
           ? { group: groupedShape(parts) }
           : await buildGroupedShapeOffThread(parts, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
