@@ -1,6 +1,7 @@
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import manifoldModule from "manifold-3d";
+import { JSDOM } from "jsdom";
 import * as THREE from "three";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { withColorsBuiltAgain, withGroupColorBack, withGroupColorsAsPaint } from "@/components/workplane/groupColorsAsPaint";
@@ -14,6 +15,8 @@ import { closeSeams } from "@/lib/meshSeams";
 import type { PaintStroke } from "@/lib/paint";
 import { paintedWorldMesh, withRebasedPaint } from "@/lib/paintMesh";
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
+import { meshExportFile } from "@/lib/meshExportFile";
+import { importedShapesFrom3mf } from "@/lib/threemfImport";
 import { openWallPositions } from "@/lib/shellOpenWall";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -39,6 +42,8 @@ vi.mock("occt-wasm", async (importOriginal) => {
   original.OcctKernel.init = ((options: object) => init({ ...options, wasm: join(dir, "occt-wasm.wasm") })) as typeof original.OcctKernel.init;
   return original;
 });
+if (typeof globalThis.DOMParser === "undefined") (globalThis as unknown as { DOMParser: unknown }).DOMParser = new JSDOM("").window.DOMParser;
+
 beforeAll(async () => {
   setManifoldAssetBase(pathToFileURL(path.resolve("node_modules/manifold-3d") + path.sep).href);
   const kernel = await manifoldModule();
@@ -242,6 +247,18 @@ describe("a Multicolor cut group worked on by the kernel keeps its colours (gp33
       expect(areaOf(faces, BLUE, top(22))).toBeCloseTo(0, 3);
       expect(areaOf(faces, BLUE, top(16))).toBeCloseTo(16 * 20 - 36, 1);
     }
+  });
+
+  it("the 3MF and the OBJ have the colours the body shows", async () => {
+    const made = await worked(await halves(), "fillet", 2, edgeWhere((x, y) => x > 19.9 && y > 19.9));
+    const shownFaces = facesOf(made);
+    const written = await meshExportFile([made], "3mf", "test");
+    const back = importedShapesFrom3mf("test.3mf", written.bytes.slice().buffer as ArrayBuffer).shapes.flatMap((shape) => (shape.groupedShapes?.length ? shape.groupedShapes : [shape])).flatMap(facesOf);
+    for (const color of [RED, BLUE]) expect(areaOf(back, color), color).toBeCloseTo(areaOf(shownFaces, color), 0);
+    const obj = new TextDecoder().decode((await meshExportFile([made], "obj", "test")).bytes);
+    // Colours on the points, 0 to 1.
+    const points = new Set(obj.split("\n").filter((line) => line.startsWith("v ")).map((line) => `#${line.trim().split(/\s+/).slice(4, 7).map((value) => Math.round(Number(value) * 255).toString(16).padStart(2, "0")).join("")}`));
+    expect([...points].sort()).toEqual([BLUE, RED].sort());
   });
 
   it("a Voronoi wall cut into the hollowed body leaves the colours on what stands", async () => {
