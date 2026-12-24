@@ -1,4 +1,5 @@
 
+import { eggHasHalves } from "@/lib/eggPlan";
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { bentTubeParameterPatch, bentTubeProfileRadii, bentTubeSettings } from "@/lib/bentTubeGeometry";
 import { tubeProfileFootprint, tubeProfileInnerSize, tubeProfileScale, tubeProfilesOf, tubeUsesProfiledGeometry } from "@/lib/tubeProfile";
@@ -578,10 +579,16 @@ function cutterMeshData(runtime: ManifoldToplevel | null, padded: WorkplaneShape
  */
 function padsByMeshExtent(shape: WorkplaneShape): boolean {
   return shape.kind === "bearing"
+    || shape.kind === "egg"
     || shape.kind === "pulley"
     || shape.kind === "gridfinity"
     || shape.kind === "skadis"
     || shape.kind === "braille";
+}
+
+/** Round from above, as a cylinder is; an egg in halves is two bodies side by side. */
+function isWholeEgg(shape: WorkplaneShape) {
+  return shape.kind === "egg" && !eggHasHalves(shape);
 }
 
 function paddedCutterShapeBase(shape: WorkplaneShape): WorkplaneShape {
@@ -863,7 +870,7 @@ function pointInsideHoleShape(point: Vec3, shape: WorkplaneShape, strictInterior
       return false;
     }
 
-    const isRoundTube = (shape.kind === "tube" || shape.kind === "ring") && tubeProfilesOf(shape).profile === "round";
+    const isRoundTube = isWholeEgg(shape) || (shape.kind === "tube" || shape.kind === "ring") && tubeProfilesOf(shape).profile === "round";
     if (shape.kind === "cylinder" || shape.kind === "ellipse" || shape.kind === "sphere" || shape.kind === "halfSphere" || shape.kind === "paraboloid" || shape.kind === "curvedCone" || shape.kind === "head" || shape.kind === "cone" || shape.kind === "torus" || isRoundTube) {
       const nx = local.x / Math.max(POINT_TOLERANCE, innerHalfWidth);
       const nz = local.z / Math.max(POINT_TOLERANCE, innerHalfDepth);
@@ -880,7 +887,7 @@ function pointInsideHoleShape(point: Vec3, shape: WorkplaneShape, strictInterior
     return localY < 0 && pointInDrillPoint(shape, local.x, localY, local.z, POINT_TOLERANCE);
   }
 
-  const isRoundTube = (shape.kind === "tube" || shape.kind === "ring") && tubeProfilesOf(shape).profile === "round";
+  const isRoundTube = isWholeEgg(shape) || (shape.kind === "tube" || shape.kind === "ring") && tubeProfilesOf(shape).profile === "round";
   if (shape.kind === "cylinder" || shape.kind === "ellipse" || shape.kind === "sphere" || shape.kind === "halfSphere" || shape.kind === "paraboloid" || shape.kind === "curvedCone" || shape.kind === "head" || shape.kind === "cone" || shape.kind === "torus" || isRoundTube) {
     const nx = local.x / Math.max(POINT_TOLERANCE, halfWidth);
     const nz = local.z / Math.max(POINT_TOLERANCE, halfDepth);
@@ -5493,7 +5500,7 @@ export function restoreGroupedChildren(group: WorkplaneShape, placements?: reado
       : null;
     // A pulley takes its stretched box as teeth/groove and belt/rope width, a bearing as outer diameter and axial width,
     // a hinge stretched the same all round keeps its pin and leaf in proportion (#2845), and braille adjusts only plate width/depth/thickness.
-    const parametricSizePatch = child.kind === "pulley" || child.kind === "bearing" || child.kind === "hinge" || child.kind === "braille" ? pulleySizedPatch(child, { width, depth, height }) : null;
+    const parametricSizePatch = child.kind === "pulley" || child.kind === "bearing" || child.kind === "egg" || child.kind === "hinge" || child.kind === "braille" ? pulleySizedPatch(child, { width, depth, height }) : null;
     const finalHeight = parametricSizePatch?.height ?? height;
     const restored: WorkplaneShape = {
       ...child,
@@ -5596,7 +5603,7 @@ export function groupOpensAsDrawn(group: WorkplaneShape): boolean {
     if (!resized) return true;
     // A print-in-place bearing keeps its bore, clearance, ridge depth and circular footprint when reopened,
     // and braille keeps its ISO 17049 dot spacing, so a group that stretches it does not draw what restoreGroupedChildren produces.
-    if ((child.kind === "bearing" || child.kind === "braille") && !child.importedMesh && !child.cadBrep) return false;
+    if ((child.kind === "bearing" || child.kind === "egg" || child.kind === "braille") && !child.importedMesh && !child.cadBrep) return false;
     // Any single-level parametric leaf whose restored box diverges from the stretched box (clamped
     // Wall-System parts, snapped thread/Gridfinity/pipeClamp sizes, or round-only shapes such as
     // involute gear/star/knurl/hirth/sliced cylinder stretched unevenly) cannot open as drawn.

@@ -54,7 +54,7 @@ import { isChainDrawingTool, isSketchPanGesture, rightClickEndsChain, SKETCH_MAN
 import { pickTouchTarget, type TouchCandidate } from "@/lib/sketchTouch";
 import { isSketchPrimitive, sketchPrimitiveGeometry, sketchPrimitiveStartSize, type SketchPrimitive, type SketchPrimitiveOptions } from "@/lib/sketchPrimitives";
 import { groupedContentRanges, meshForShape } from "@/lib/editorMeshCore";
-import { mirrorSign, resizedImportedMeshPositions } from "@/lib/workplaneShapes";
+import { keepsRoundFootprint, mirrorSign, resizedImportedMeshPositions } from "@/lib/workplaneShapes";
 import { tubeProfilesOf } from "@/lib/tubeProfile";
 import { loadedManifoldRuntime, manifoldRevision, onManifoldReady, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import { meshTopSilhouette, silhouettePath, type SilhouetteLoop } from "@/lib/meshSilhouette";
@@ -545,6 +545,7 @@ function isRoundReference(shape: WorkplaneShape) {
   // A straight tube or ring with a square, hexagonal or octagonal outside (#2556) is not round: its outline comes from its mesh,
   // with its corners to snap to (Antigravity, round 34).
   if (shape.kind === "tube" || shape.kind === "ring") return tubeProfilesOf(shape).profile === "round";
+  if (shape.kind === "egg") return keepsRoundFootprint(shape);
   return ["cylinder", "sphere", "cone", "torus", "halfSphere", "head"].includes(shape.kind);
 }
 

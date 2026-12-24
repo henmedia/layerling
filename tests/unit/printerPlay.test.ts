@@ -212,6 +212,7 @@ describe("which settings follow the play, and how", () => {
       ["clearance.threshold", "perSide"],
       ["split.connectorClearance", "perSide"],
       ["bearing.clearance", "perSide"],
+      ["egg.gap", "perSide"],
     ]);
   });
 

@@ -46,6 +46,10 @@ describe("the sizes come first in the settings of the plain shapes", () => {
     expect(names(kind).slice(0, 2)).toEqual(["Diameter", "Height"]);
   });
 
+  it("an egg starts with the closed egg's width and height", () => {
+    expect(names("egg").slice(0, 3)).toEqual(["Width", "Height", "Parts"]);
+  });
+
   it("a round tube and a star start with their outer size and the height", () => {
     expect(names("tube").slice(0, 2)).toEqual(["Outer diameter", "Height"]);
     act(() => root?.unmount());

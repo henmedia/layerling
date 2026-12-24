@@ -6,6 +6,7 @@ import { cadModifierPrimitiveForBakedShape, cadTransformFromMatrix, cadTransform
 import { starSettingsForSize } from "@/lib/starGeometry";
 import { gridfinityFootprintPatch, normalizeGridfinityOutline, normalizeGridfinityType } from "@/lib/gridfinityGeometry";
 import { bearingFootprint, bearingFromSize } from "@/lib/bearingGeometry";
+import { eggSizedPatch, isParametricEgg } from "@/lib/eggPlan";
 import { pulleyFootprint, pulleyFromSize, pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { brickSizeAlong, brickSizedPatch } from "@/lib/brickResize";
 import { brailleLayout } from "@/lib/braille";
@@ -80,6 +81,7 @@ function isParametricBraille(shape: WorkplaneShape) {
 function isParametricSized(shape: WorkplaneShape) {
   return isParametricBrick(shape)
     || isParametricBraille(shape)
+    || isParametricEgg(shape)
     || ((shape.kind === "bearing" || shape.kind === "pulley") && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length);
 }
 
@@ -88,6 +90,7 @@ function hasOwnParametricSetting(shape: WorkplaneShape, patch: Partial<Workplane
   const keys = Object.keys(patch);
   if (shape.kind === "brick") return keys.some((key) => key.startsWith("brick"));
   if (shape.kind === "braille") return keys.some((key) => key.startsWith("braille"));
+  if (shape.kind === "egg") return keys.some((key) => key.startsWith("egg"));
   if (shape.kind === "bearing") return keys.some((key) => key.startsWith("bearing"));
   if (shape.kind === "pulley") return keys.some((key) => key === "teeth" || key === "centerHoleSize" || key.startsWith("pulley"));
   return false;
@@ -114,6 +117,11 @@ export function builtDraft(shape: WorkplaneShape, patch: Partial<WorkplaneShape>
   const sizedPatch = fittedParametricBoxPatch(shape, patch);
   const draft = { ...shape, ...sizedPatch } as WorkplaneShape;
   return isParametricPipeClamp(shape) || isParametricClampedSkadis(draft) ? canonicalizeShape(draft) : draft;
+}
+
+/** An egg's size along one of its own axes when it is asked to be `next` there. */
+function eggSizeAlong(shape: WorkplaneShape, own: "width" | "height" | "depth", next: number) {
+  return eggSizedPatch(shape, { [own]: next })[own] ?? next;
 }
 
 function ownMeasureAlong(shape: WorkplaneShape, axis: THREE.Vector3): "width" | "height" | "depth" | null {
@@ -777,6 +785,22 @@ function resizeShapeFromFrameHandleBox(
     nextDepth = fitted.depth ?? nextDepth;
     uniformScale = 1;
   }
+  // An egg's box follows from its own width and height (Discussion #3018), and two halves are twice as wide as deep and
+  // a bit more: both sides are set together before the middle is placed.
+  if (isParametricEgg(shape) && (signs.x || signs.z)) {
+    if (lying) {
+      const fitted = (axis: THREE.Vector3, next: number) => {
+        const own = ownMeasureAlong(shape, axis);
+        return own ? eggSizeAlong(shape, own, next) : next;
+      };
+      if (signs.x) nextWidth = fitted(frame.xAxis, nextWidth);
+      if (signs.z) nextDepth = fitted(frame.zAxis, nextDepth);
+    } else {
+      const fitted = eggSizedPatch(shape, { ...(signs.x ? { width: nextWidth } : {}), ...(signs.z ? { depth: nextDepth } : {}) });
+      nextWidth = fitted.width ?? nextWidth;
+      nextDepth = fitted.depth ?? nextDepth;
+    }
+  }
   // A pipe clamp's width and depth come from its pipe, wall, gap and screw settings (Discussion #2523): keep them
   // fixed before placing the middle so dragging a corner handle neither stretches the frame nor slides the clamp.
   if (!lying && shape.kind === "pipeClamp" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length && (signs.x || signs.z)) {
@@ -961,10 +985,12 @@ export function resizeKeepingProportionsFromHeight(
     const own = leastOwnSizes(startShape);
     if (own) return Math.max(own.height / startShape.height, own.width / shapeWidth(startShape), own.depth / shapeDepth(startShape));
     const braillePlate = startShape.kind === "braille" && startShape.braillePlate !== false && !startShape.importedMesh && !startShape.cadBrep && !startShape.groupedShapes?.length;
-    if (startShape.kind !== "pulley" && startShape.kind !== "bearing" && startShape.kind !== "gridfinity" && !braillePlate && !isParametricBrick(startShape)) return 0;
+    if (startShape.kind !== "pulley" && startShape.kind !== "bearing" && !isParametricEgg(startShape) && startShape.kind !== "gridfinity" && !braillePlate && !isParametricBrick(startShape)) return 0;
     const small = { width: MIN_SHAPE_SIZE, depth: MIN_SHAPE_SIZE, height: MIN_SHAPE_SIZE };
     const size = startShape.kind === "pulley"
       ? pulleyFootprint({ ...startShape, ...pulleyFromSize(startShape, small) })
+      : isParametricEgg(startShape)
+        ? eggSizedPatch(startShape, small)
       : startShape.kind === "bearing"
         ? bearingFootprint({ ...startShape, ...bearingFromSize(startShape, small) })
         : braillePlate
@@ -1269,6 +1295,14 @@ export function resizeShapeAlongFrameNormal(
       return pulleySizedPatch(shape, resizeShapeAlongFrameNormalBox(shape, frame, mapped, resizingFromBottom));
     }
   }
+  // An egg (Discussion #3018) keeps its own width and height within what its halves need before anchoring.
+  if (isParametricEgg(shape)) {
+    const own = ownMeasureAlong(shape, frame.yAxis);
+    if (own) {
+      const mapped = mappedParametricFrameHeight(frame, ownAxisSize(shape, own), nextFrameHeight, (asked) => eggSizeAlong(shape, own, asked));
+      return pulleySizedPatch(shape, resizeShapeAlongFrameNormalBox(shape, frame, mapped, resizingFromBottom));
+    }
+  }
   // A building brick rounds along whichever of its own axes runs along the frame normal (plates when standing or
   // upside down, studs when lying on its side), using mappedParametricFrameHeight for multi-selection scaling and
   // GP24-03 negative flip clamping.
@@ -1550,7 +1584,7 @@ export function scaleSelectionItems(
  */
 export function cornerKeepsBothSides(shape: WorkplaneShape) {
   // A pipe clamp keeps its width and depth (Discussion #2523), and a building brick snaps to whole studs.
-  if (keepsRoundFootprint(shape) || shape.kind === "thread" || isParametricPipeClamp(shape) || isParametricBrick(shape)) return false;
+  if (keepsRoundFootprint(shape) || isParametricEgg(shape) || shape.kind === "thread" || isParametricPipeClamp(shape) || isParametricBrick(shape)) return false;
   if (shape.kind === "gridfinity") {
     const type = normalizeGridfinityType(shape.gridfinityType);
     return type === "tray" || (type === "baseplate" && Boolean(normalizeGridfinityOutline(shape.gridfinityOutline)));

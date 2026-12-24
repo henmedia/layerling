@@ -15,6 +15,7 @@ import { skadisPartSolid } from "@/lib/skadisSolid";
 import { archPartSolid } from "@/lib/archPartSolid";
 import { brickSolid } from "@/lib/brickSolid";
 import { brailleSolid } from "@/lib/brailleSolid";
+import { eggHalvesSolid } from "@/lib/eggSolid";
 
 /*
  * The exact bodies of the enclosure parts (#1246), from the same plans and outlines as their display meshes
@@ -58,6 +59,7 @@ export const ENCLOSURE_PART_NAMES: Record<CadModifierEnclosurePart["kind"], stri
   archPart: "building part",
   brick: "building brick",
   braille: "braille",
+  egg: "egg",
 };
 
 /** The enclosure part's exact solid (two for a snap-fit's hook and catch, or a two-halves pipe clamp) in the shape's own frame, y up. Throws when the kernel cannot build it. */
@@ -78,6 +80,7 @@ export function enclosurePartSolid(cad: OcctKernel, part: CadModifierEnclosurePa
     case "archPart": solid = archPartSolid(cad, part.fields); break;
     case "brick": solid = brickSolid(cad, part.fields); break;
     case "braille": solid = brailleSolid(cad, part.fields); break;
+    case "egg": solid = eggHalvesSolid(cad, part.fields); break;
   }
   if (!cad.isValid(solid) || !(cad.getVolume(solid) > 0)) throw new Error(`The ${ENCLOSURE_PART_NAMES[part.kind]} is not a valid solid`);
   return solid;

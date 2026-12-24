@@ -1,6 +1,7 @@
 import { offsetCarriedSince, poseCarriedSince } from "@/lib/shellRebuildPose";
 import { bentTubeSettings, normalizeBentTubeInnerProfile } from "@/lib/bentTubeGeometry";
 import { bearingSizedPatch } from "@/lib/bearingGeometry";
+import { eggSizedPatch, isParametricEgg } from "@/lib/eggPlan";
 import { shapeBoxFrame } from "@/lib/boxFrame";
 import { shapePivotFromWorld, shapePivotWorld } from "@/lib/rotationPivot";
 import { PRESERVED_SHAPE_METADATA_KEYS } from "@/lib/shapeMetadataCarry";
@@ -305,9 +306,12 @@ export function restoreShapeBeforeEdgeTreatment(shape: WorkplaneShape, entry: Ed
     || Math.abs(depth - before.depth) > 1e-6
     || Math.abs(height - before.height) > 1e-6
   );
+  // An egg keeps its own width and height the same way.
   const sized = resized && before.kind === "bearing" && !before.importedMesh && !before.cadBrep
     ? bearingSizedPatch(before, { width, depth, height })
-    : null;
+    : resized && isParametricEgg(before)
+      ? eggSizedPatch(before, { width, depth, height })
+      : null;
   const slopeSized = resized && shapeSupportsSlope(before)
     ? scaledSlopePatch(before, stretch)
     : null;

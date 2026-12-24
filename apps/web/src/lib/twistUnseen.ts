@@ -1,3 +1,4 @@
+import { eggHasHalves, eggSegments } from "@/lib/eggPlan";
 import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { tubeProfilesOf } from "@/lib/tubeProfile";
 import { roundSideCount } from "@/lib/roundSideCount";
@@ -29,6 +30,8 @@ function cornersAround(shape: WorkplaneShape, width: number, depth: number) {
     // A slot as wide as it is long is a circle of two half ends, each cut as slotGeometry cuts them.
     case "slot":
       return Math.max(4, Math.round(roundSideCount(shape.sides, width, depth) / 2)) * 2;
+    case "egg":
+      return eggHasHalves(shape) ? 0 : eggSegments(width / 2);
     case "polygon":
       return shape.sides ?? 6;
     case "sector":

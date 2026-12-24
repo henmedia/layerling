@@ -48,6 +48,7 @@ import { shapeDrillPointAngle, shapeDrillPointLength } from "@/lib/drillPoint";
 import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { cornerReliefArcs, shapeCornerReliefDiameter } from "@/lib/cornerRelief";
 import { curvedConeSection } from "@/lib/curvedCone";
+import { eggFields, eggHasHalves, eggLoop, eggPlan, eggWholeOutline } from "@/lib/eggPlan";
 import { headLoftStations, headSection } from "@/lib/headShape";
 import { trapezohedronFaces } from "@/lib/trapezohedronShape";
 import { vaseExactSection } from "@/lib/vaseExact";
@@ -86,7 +87,7 @@ type Point = { x: number; z: number };
 type Arc = { cx: number; cz: number; rx: number; rz: number; start: number; end: number };
 type Corner = { start: Point; end: Point; arc?: Arc };
 
-export const CAD_PROFILE_SHAPE_KINDS = new Set<WorkplaneShape["kind"]>(["polygon", "star", "heart", "crescent", "sector", "slot", "honeycomb", "windowFrame", "vesaPlate", "gear", "pulley", "bearing", "knurl", "dovetail", "teardrop", "keyhole", "arrow", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "ellipse", "cylinder", "tube", "ring", "halfSphere", "paraboloid", "curvedCone", "head", "sphere", "cone", "pyramid", "trapezohedron", "wedge", "roof", "cove", "roundRoof", "roundedBox", "text", "bentTube", "loft", "spring", "vase"]);
+export const CAD_PROFILE_SHAPE_KINDS = new Set<WorkplaneShape["kind"]>(["polygon", "star", "heart", "crescent", "sector", "slot", "honeycomb", "windowFrame", "vesaPlate", "gear", "pulley", "bearing", "knurl", "dovetail", "teardrop", "keyhole", "arrow", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "ellipse", "cylinder", "tube", "ring", "halfSphere", "paraboloid", "curvedCone", "egg", "head", "sphere", "cone", "pyramid", "trapezohedron", "wedge", "roof", "cove", "roundRoof", "roundedBox", "text", "bentTube", "loft", "spring", "vase"]);
 
 function shortestAngleDelta(from: number, to: number) {
   let delta = to - from;
@@ -1485,6 +1486,12 @@ export function cadProfileForShapeKind(shape: WorkplaneShape, designedRound = fa
       segments.push({ kind: "line", x: 0, z: 0 });
       return { loops: [{ x: 0, z: 0, segments }], frame: { kind: "revolution", height: shape.height, local: upright(depth / width) } };
     }
+    case "egg": {
+      // The whole egg (eggPlan.ts): two quarter ellipses turned round the axis. Its halves are parts of their own.
+      if (eggHasHalves(shape)) return null;
+      const plan = eggPlan(shape);
+      return { loops: [eggLoop(eggWholeOutline(plan))], frame: { kind: "revolution", height: plan.eggHeight, local: upright() } };
+    }
     case "head": {
       // The blank head's half-section (headShape.ts): quadratic Bezier curves from the neck opening over the
       // cheeks and the brow to the crown, turned around the axis and stretched to the depth. Drawn with few sides it
@@ -2762,7 +2769,7 @@ export function cadModifierEnclosureForShape(shape: WorkplaneShape, { forStep = 
   if (
     shape.kind !== "screwBoss" && shape.kind !== "snapFit" && shape.kind !== "latch" && shape.kind !== "rib" &&
     shape.kind !== "pipeClamp" && shape.kind !== "gratingPlatform" && shape.kind !== "entryStairs" && shape.kind !== "cagedLadder" &&
-    shape.kind !== "pictureFrame" && shape.kind !== "patties" && shape.kind !== "skadis" && shape.kind !== "archPart" && shape.kind !== "brick" && shape.kind !== "braille"
+    shape.kind !== "pictureFrame" && shape.kind !== "patties" && shape.kind !== "skadis" && shape.kind !== "archPart" && shape.kind !== "brick" && shape.kind !== "braille" && shape.kind !== "egg"
   ) return null;
   if (shape.importedMesh || shape.groupedShapes?.length || shape.cadBrep || shape.imagePlate || shapeHasShapeDeform(shape)) return null;
   const width = shapeWidth(shape);
@@ -2775,6 +2782,10 @@ export function cadModifierEnclosureForShape(shape: WorkplaneShape, { forStep = 
     // A patterned edge changes the section along the rail. Never substitute a plain moulding.
     if (shape.pictureFrame?.edge && shape.pictureFrame.edge !== "plain") return null;
     return { kind: "pictureFrame", fields: { settings: shape.pictureFrame, width, depth, height }, transform };
+  }
+  if (shape.kind === "egg") {
+    // A whole egg is a turned profile (cadProfileForShapeKind); the halves are built at their own box, as their mesh is.
+    return eggHasHalves(shape) ? { kind: "egg", fields: eggFields(shape), transform } : null;
   }
   if (shape.kind === "patties") {
     const fields = { patties: shape.patties, width: Math.max(1,width), depth: Math.max(1,depth), height: Math.max(PATTIES_MIN_HEIGHT,height) };

@@ -4,6 +4,10 @@ import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { RibbonButtonsSetting } from "@/components/workplane/RibbonButtonsSetting";
 import { ViewBarButtonsSetting } from "@/components/workplane/ViewBarButtonsSetting";
 import type { GuideSection } from "@/lib/guideLinks";
+import {
+  DEFAULT_EGG_GAP, DEFAULT_EGG_HEIGHT, DEFAULT_EGG_HOLE, DEFAULT_EGG_NECK, DEFAULT_EGG_PARTS, DEFAULT_EGG_PITCH, DEFAULT_EGG_WALL, DEFAULT_EGG_WIDTH, EGG_PARTS, MAX_EGG_GAP, MAX_EGG_HOLE,
+  MAX_EGG_NECK, MAX_EGG_PITCH, MAX_EGG_SIZE, MAX_EGG_WALL, MIN_EGG_GAP, MIN_EGG_NECK, MIN_EGG_PITCH, MIN_EGG_SIZE, MIN_EGG_WALL,
+} from "@/lib/eggPlan";
 import { MAX_OVERHANG_ANGLE, MIN_OVERHANG_ANGLE } from "@/lib/overhangLimits";
 import { ArchiveRestore, ArrowDownWideNarrow, Box as BoxIcon, ChevronDown, ChevronUp, Download, GripVertical, Grid3X3, History, MousePointer2, Palette, PanelTop, Plus, RotateCcw, Ruler, Search, Trash2, X, type LucideIcon } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -323,11 +327,12 @@ const BENT_TUBE_OUTER_PROFILE_OPTIONS: Array<{ value: BentTubeProfile; label: Me
 type ShapeSpecialNumberKey = "steps" | "sides" | "arrowShaft" | "arrowHead" | "arrowHeadWidth" | "arrowAngle" | "keyholeShank" | "keyholeLip" | "bevel" | "segments" | "topRadius" | "baseRadius" | "teeth" | "toothSize" | "toothWidth" | "centerHoleSize" | "helixAngle" | "helixQuality" | "gearPressureAngle" | "gearBacklash" | "gearRim" | "threadDiameter" | "threadPitch" | "threadClearance" | "threadBoltClearance" | "threadAxialClearance" | "threadQuality" | "threadChamfer" | "threadHeadChamfer" | "springTurns" | "springWire" | "springInner" | "springQuality" | "topWidth" | "topDepth" | "starPoints" | "starInnerSize" | "starOuterFillet" | "starInnerFillet" | "starQuality" | "heartTipFillet" | "heartQuality" | "crescentThickness" | "crescentTipFillet" | "crescentQuality" | "honeycombCellSize" | "honeycombWallThickness" | "honeycombFrameWidth" | "dovetailNeckWidth" | "dovetailClearance" | "skadisClearance" | "skadisFillet" | "skadisRound" | "skadisArm" | "skadisArmThickness" | "skadisTip" | "skadisOpening" | "skadisForkGap" | "skadisLabelHeight" | "skadisLabelThickness" | "skadisNotchWidth" | "skadisNotchDepth" | "hingeKnuckles" | "hingePinDiameter" | "hingeLeafThickness" | "hingeClearance" | "screwHoleShaft" | "screwHoleHeadDepth" | "screwHoleAngle" | "cornerFillet" | "topBottomFillet" | "roundedBoxQuality" | "bentTubeSize" | "bentTubeProfileWidth" | "bentTubeWall" | "bentTubeQuality" | "knurlCount" | "knurlDepth" | "knurlAngle" | "knurlChamfer"
   | "loftBottomWidth" | "loftBottomDepth" | "loftTopWidth" | "loftTopDepth" | "loftWall"
   | "pulleyDiameter" | "pulleyGrooveAngle" | "pulleyGrooveDepth" | "pulleyGrooveWidth" | "pulleyRopeDiameter" | "pulleyBeltWidth" | "pulleyFlange" | "pulleyFlangeRise" | "pulleyHubHeight" | "pulleyHubDiameter"
+  | "eggWidth" | "eggHeight" | "eggHole" | "eggWall" | "eggNeck" | "eggPitch" | "eggGap"
   | "bearingBore" | "bearingOuterDiameter" | "bearingWidth" | "bearingClearance" | "bearingRidgeDepth"
   | "wormStarts" | "wormDiameterFactor" | "ratchetToothDepth";
 type ShapeSpecialField =
   | { type: "number"; key: ShapeSpecialNumberKey; label: string; defaultValue: number; min: number; max: number; step?: number; unit?: string }
-  | { type: "select"; key: "font" | "gearType" | "gearProfile" | "wormHand" | "ratchetDirection" | "pulleyGroove" | "threadRole" | "threadHead" | "threadHand" | "threadProfile" | "springHand" | "springForm" | "springPattern" | "springEnds" | "bentTubeProfile" | "bentTubeInnerProfile" | "knurlPattern" | "gridfinityType" | "loftBottomOutline" | "loftTopOutline" | "arrowStyle"; label: string; defaultValue: string; options: Array<{ value: string; label: string }> }
+  | { type: "select"; key: "font" | "gearType" | "gearProfile" | "wormHand" | "ratchetDirection" | "pulleyGroove" | "threadRole" | "threadHead" | "threadHand" | "threadProfile" | "springHand" | "springForm" | "springPattern" | "springEnds" | "bentTubeProfile" | "bentTubeInnerProfile" | "knurlPattern" | "gridfinityType" | "loftBottomOutline" | "loftTopOutline" | "arrowStyle" | "eggParts"; label: string; defaultValue: string; options: Array<{ value: string; label: string }> }
   | { type: "text"; key: "text"; label: string; defaultValue: string; maxLength: number };
 
 function clamp(value: number, min: number, max: number) {
@@ -392,6 +397,18 @@ export function specialFieldsForShape(
   if (kind === "trapezohedron") {
     return [
       { type: "number", key: "sides", label: t("prop.sides"), defaultValue: defaults.sides ?? 5, min: 3, max: 24, step: 1 },
+    ];
+  }
+  if (kind === "egg") {
+    return [
+      { type: "select", key: "eggParts", label: t("prop.eggParts"), defaultValue: defaults.eggParts ?? DEFAULT_EGG_PARTS, options: EGG_PARTS.map((parts) => ({ value: parts, label: t(`eggParts.${parts}`) })) },
+      { type: "number", key: "eggWidth", label: t("prop.width"), defaultValue: defaults.eggWidth ?? DEFAULT_EGG_WIDTH, min: MIN_EGG_SIZE, max: MAX_EGG_SIZE, unit: "mm" },
+      { type: "number", key: "eggHeight", label: t("prop.height"), defaultValue: defaults.eggHeight ?? DEFAULT_EGG_HEIGHT, min: MIN_EGG_SIZE, max: MAX_EGG_SIZE, unit: "mm" },
+      { type: "number", key: "eggHole", label: t("prop.eggHole"), defaultValue: defaults.eggHole ?? DEFAULT_EGG_HOLE, min: 0, max: MAX_EGG_HOLE, step: 0.5, unit: "mm" },
+      { type: "number", key: "eggWall", label: t("prop.bentTubeWall"), defaultValue: defaults.eggWall ?? DEFAULT_EGG_WALL, min: MIN_EGG_WALL, max: MAX_EGG_WALL, step: 0.1, unit: "mm" },
+      { type: "number", key: "eggNeck", label: t("prop.eggNeck"), defaultValue: defaults.eggNeck ?? DEFAULT_EGG_NECK, min: MIN_EGG_NECK, max: MAX_EGG_NECK, step: 0.5, unit: "mm" },
+      { type: "number", key: "eggPitch", label: t("prop.pitch"), defaultValue: defaults.eggPitch ?? DEFAULT_EGG_PITCH, min: MIN_EGG_PITCH, max: MAX_EGG_PITCH, step: 0.1, unit: "mm" },
+      { type: "number", key: "eggGap", label: t("prop.bearingClearance"), defaultValue: defaults.eggGap ?? DEFAULT_EGG_GAP, min: MIN_EGG_GAP, max: MAX_EGG_GAP, step: 0.05, unit: "mm" },
     ];
   }
   if (kind === "bearing") {
@@ -868,7 +885,7 @@ export function WorkspaceSettingsModal({
   // Ein gebogenes Rohr bekommt seinen Rahmen ganz aus Profil und Segmenten.
   // Ein Uebergang bekommt Breite und Tiefe aus seinen beiden Enden, nur die Hoehe ist frei.
   // A GT2 pulley's box follows from its teeth, belt width, flanges and hub; a bearing's from its outer diameter and width.
-  const selectedShapeDimensionKeys: Array<"width" | "depth" | "height"> = selectedShapeKind === "bentTube" || selectedShapeKind === "pulley" || selectedShapeKind === "bearing" || selectedShapeKind === "braille"
+  const selectedShapeDimensionKeys: Array<"width" | "depth" | "height"> = selectedShapeKind === "bentTube" || selectedShapeKind === "pulley" || selectedShapeKind === "bearing" || selectedShapeKind === "egg" || selectedShapeKind === "braille"
     ? []
     : selectedShapeKind === "loft"
     ? ["height"]

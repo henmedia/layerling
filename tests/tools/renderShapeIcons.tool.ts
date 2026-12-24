@@ -10,6 +10,7 @@ import { createStarGeometry } from "@/lib/starGeometry";
 import { createHeartGeometry } from "@/lib/heartGeometry";
 import { createCrescentGeometry } from "@/lib/crescentGeometry";
 import { createCurvedConeGeometry } from "@/lib/curvedCone";
+import { createEggGeometry } from "@/lib/eggGeometry";
 import { createHeadGeometry } from "@/lib/headShape";
 import { createTrapezohedronGeometry, trapezohedronDefaultDimensions } from "@/lib/trapezohedronShape";
 import { createBooleanHollowCylinderGeometry, createParaboloidGeometry } from "@/lib/roundBodyGeometry";
@@ -583,6 +584,15 @@ describe("palette icons", () => {
       azimuth: 35,
       elevation: 20,
       build: () => createHeadGeometry(15, 23, 19, 0.45, 0.72, 0.62, 0, 96),
+    });
+    render({
+      // The whole egg, upright.
+      name: "apps/web/public/assets/editor/shape-icons-gray/egg.png",
+      height: 24,
+      lay: false,
+      azimuth: 35,
+      elevation: 14,
+      build: () => createEggGeometry({ eggWidth: 18, eggHeight: 24 }),
     });
     render({
       // Five-sided trapezohedron (ten-sided die), seen slightly from above so the kites read clearly.

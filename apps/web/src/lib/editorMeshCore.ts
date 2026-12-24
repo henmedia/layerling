@@ -64,6 +64,7 @@ import { createBooleanHalfSphereGeometry, createBooleanHollowCylinderGeometry, c
 import { createCurvedConeGeometry } from "@/lib/curvedCone";
 import { createFlaredShapeGeometry } from "@/lib/flaredShapeGeometry";
 import { shapeFlare } from "@/lib/shapeFlare";
+import { createEggGeometry } from "@/lib/eggGeometry";
 import { createHeadGeometry } from "@/lib/headShape";
 import { createTrapezohedronGeometry } from "@/lib/trapezohedronShape";
 import { createScrewBossGeometry } from "@/lib/screwBoss";
@@ -591,6 +592,9 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
       break;
     case "rib":
       geometry = createRibGeometry({ ...shape, width, depth, height });
+      break;
+    case "egg":
+      geometry = createEggGeometry(shape);
       break;
     case "head":
       geometry = createHeadGeometry(width, height, depth, shape.headCrown, shape.headJaw, shape.headNeck, shape.headTop, roundSideCount(shape.sides, width, depth), shape.headNeckStraight);

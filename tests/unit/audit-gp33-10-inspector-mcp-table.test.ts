@@ -45,7 +45,7 @@ const STYLES: Array<[string, string, Partial<WorkplaneShape>]> = [
 ];
 
 /** The kinds added or given new settings since v1.205.0, and those whose fields end in Width with a limit of their own. */
-const IDS = ["arrow", "keyhole", "head", "bearing", "brick", "braille", "latch", "pulley", "dovetail"];
+const IDS = ["arrow", "keyhole", "head", "egg", "bearing", "brick", "braille", "latch", "pulley", "dovetail"];
 
 describe("audit gp33-10: every number field of the panel against what is stored and what the AI reads", () => {
   it.each(IDS)("%s", (assetId) => {
@@ -77,8 +77,8 @@ describe("audit gp33-10: every number field of the panel against what is stored 
         act(() => field.blur());
         if (onUpdate.mock.calls.length > 1) wrong.push(`${id} ${text}: ${onUpdate.mock.calls.length} writes for one Enter`);
         const patch = onUpdate.mock.calls[0]?.[0] as Record<string, unknown> | undefined;
-        // A value below the least the bore leaves room for is kept as a wish (a pulley's hub); a head's fields are shares of its size.
-        if (typeof patch?.[id] !== "number" || text === "-5000" || assetId === "head") continue;
+        // A value below the least the bore leaves room for is kept as a wish (a pulley's hub); a head's fields are shares of its size, and so are an egg's widest point and base.
+        if (typeof patch?.[id] !== "number" || text === "-5000" || assetId === "head" || id === "eggWidest" || id === "eggBase") continue;
         const next = canonicalizeShape({ ...shape, ...patch } as WorkplaneShape);
         const read = (mcpShapeSummary(next).settings as Record<string, unknown> | undefined)?.[id];
         const again = panel(next);

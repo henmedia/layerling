@@ -82,6 +82,18 @@ function randomCustomizationForKind(kind: ShapeKind, rng: () => number): Record<
   if (["cylinder", "ellipse", "slot", "cone", "curvedCone", "head", "tube", "ring", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "hinge"].includes(kind)) {
     c.sides = maybe(rng, () => randNum(rng, 3, 96, true));
   }
+  if (kind === "egg") {
+    c.eggParts = maybe(rng, () => pick(rng, ["whole", "screw", "slip", "click"]));
+    c.eggWidth = maybe(rng, () => randNum(rng, 5, 200));
+    c.eggHeight = maybe(rng, () => randNum(rng, 5, 200));
+    c.eggWidest = maybe(rng, () => randNum(rng, 0.2, 0.7));
+    c.eggBase = maybe(rng, () => randNum(rng, 0, 0.8));
+    c.eggHole = maybe(rng, () => randNum(rng, 0, 10));
+    c.eggWall = maybe(rng, () => randNum(rng, 0.5, 12));
+    c.eggGap = maybe(rng, () => randNum(rng, 0, 0.7));
+    c.eggNeck = maybe(rng, () => randNum(rng, 2, 50));
+    c.eggPitch = maybe(rng, () => randNum(rng, 1, 9));
+  }
   if (kind === "pyramid" || kind === "polygon" || kind === "trapezohedron") {
     c.sides = maybe(rng, () => randNum(rng, 3, 24, true));
     if (kind === "polygon") {

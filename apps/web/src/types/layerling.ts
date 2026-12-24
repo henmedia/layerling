@@ -17,6 +17,7 @@ export type ShapeKind =
   | "paraboloid"
   | "curvedCone"
   | "head"
+  | "egg"
   | "screwBoss"
   | "snapFit"
   | "latch"
@@ -208,6 +209,22 @@ export type ShapeCustomization = {
    * below the jaw past the opening.
    */
   headNeckStraight?: boolean;
+  /** Egg (Discussion #3018): one body, or two halves that screw, slip or click together. */
+  eggParts?: "whole" | "screw" | "slip" | "click";
+  /** Egg: the closed egg's width and height, mm; its box follows from them. */
+  eggWidth?: number;
+  eggHeight?: number;
+  /** Egg: how high the widest point lies, as a share of the height. */
+  eggWidest?: number;
+  /** Egg: a flat base's diameter as a share of the width, 0 for none. */
+  eggBase?: number;
+  /** Egg: the hole for a string through the tip, mm, 0 for none. */
+  eggHole?: number;
+  /** Egg in halves: the wall, the room per side, the neck's length and the thread's pitch, mm. */
+  eggWall?: number;
+  eggGap?: number;
+  eggNeck?: number;
+  eggPitch?: number;
   /** Screw boss: what goes into its hole - a heat-set insert, a self-tapping screw, or a hole of one's own. */
   screwBossFastener?: "insert" | "selfTapping" | "custom";
   /** Screw boss: the size from its list (M3, #4-40, ST2.9 ...); the hole follows it unless typed in. */
@@ -1748,6 +1765,22 @@ export type WorkplaneShape = {
    * below the jaw past the opening.
    */
   headNeckStraight?: boolean;
+  /** Egg (Discussion #3018): one body, or two halves that screw, slip or click together. */
+  eggParts?: "whole" | "screw" | "slip" | "click";
+  /** Egg: the closed egg's width and height, mm; its box follows from them. */
+  eggWidth?: number;
+  eggHeight?: number;
+  /** Egg: how high the widest point lies, as a share of the height. */
+  eggWidest?: number;
+  /** Egg: a flat base's diameter as a share of the width, 0 for none. */
+  eggBase?: number;
+  /** Egg: the hole for a string through the tip, mm, 0 for none. */
+  eggHole?: number;
+  /** Egg in halves: the wall, the room per side, the neck's length and the thread's pitch, mm. */
+  eggWall?: number;
+  eggGap?: number;
+  eggNeck?: number;
+  eggPitch?: number;
   /** Screw boss: what goes into its hole - a heat-set insert, a self-tapping screw, or a hole of one's own. */
   screwBossFastener?: "insert" | "selfTapping" | "custom";
   /** Screw boss: the size from its list (M3, #4-40, ST2.9 ...); the hole follows it unless typed in. */

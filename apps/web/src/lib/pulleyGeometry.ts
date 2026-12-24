@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { toCreasedNormals } from "@/lib/creasedNormals";
 import { normalizeBoreClearance, shaftBore, shaftBoreRing, type ShaftBore } from "@/lib/shaftBore";
 import { bearingSizedPatch } from "@/lib/bearingGeometry";
+import { eggSizedPatch } from "@/lib/eggPlan";
 import { hingeScaledPatch } from "@/lib/hingeGeometry";
 import { brickSizedPatch } from "@/lib/brickResize";
 import { brailleSizedPatch } from "@/lib/brailleResize";
@@ -524,6 +525,7 @@ export function pulleySizedPatch(shape: WorkplaneShape, patch: Partial<Workplane
   // A hinge scaled the same all round takes its pin and leaf along (Discussion #2845); it shares this hook with the pulley.
   if (shape.kind === "hinge") return hingeScaledPatch(shape, patch);
   if (shape.kind === "bearing") return bearingSizedPatch(shape, patch);
+  if (shape.kind === "egg") return eggSizedPatch(shape, patch);
   // A building brick takes the size as whole studs and plates, never stretched; it shares this hook too.
   if (shape.kind === "brick") return brickSizedPatch(shape, patch);
   // Braille keeps ISO 17049 dots untouched; width/depth size the plate independently and height adjusts only plate thickness.

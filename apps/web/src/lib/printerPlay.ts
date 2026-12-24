@@ -82,7 +82,8 @@ export type PrinterPlaySettingId =
   | "vase.lidClearance"
   | "split.connectorClearance"
   | "shaftBore.clearance"
-  | "bearing.clearance";
+  | "bearing.clearance"
+  | "egg.gap";
 
 /** Where a shape keeps the setting (`key`) and what the inspector calls its row (`property`). */
 type PrinterPlayShapeField = { kind: ShapeKind; key: keyof ShapeCustomization; property: string };
@@ -151,6 +152,8 @@ export const PRINTER_PLAY_SETTINGS: readonly PrinterPlaySetting[] = [
   // Print-in-place plain bearing (Discussion #2894): radial clearance between inner and outer rings starts from the
   // printer's play when measured (per side), falling back to 0.4 mm when not measured.
   { id: "bearing.clearance", takes: "perSide", shape: { kind: "bearing", key: "bearingClearance", property: "bearingClearance" } },
+  // The neck of a two-part egg in its other half (Discussion #3018), printed apart: screwed, slipped or clicked together, room per side.
+  { id: "egg.gap", takes: "perSide", shape: { kind: "egg", key: "eggGap", property: "eggGap" } },
 ];
 
 function settingOf(id: PrinterPlaySettingId) {

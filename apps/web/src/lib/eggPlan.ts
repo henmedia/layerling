@@ -1,0 +1,547 @@
+/*
+ * The egg (Discussion #3018): whole, or as two hollow halves that close again, laid out side by side ready to print.
+ *
+ * Its half-section is two quarter ellipses that meet at the widest point: a short one below, a long one above. A flat
+ * base cuts the lower one off, a string hole the upper one; the ellipse is drawn that much longer, so the egg always
+ * fills its height and both stay true arcs.
+ *
+ * The halves part at the widest point. The lower one carries a neck that goes up into the upper one:
+ *   - `screw`: a thread on the neck and in the upper half, 45 degree flanks 0.3 of the pitch deep, as a screw lid's,
+ *   - `slip`: plain, held by friction,
+ *   - `click`: a bead round the neck that springs into a groove.
+ * The socket is measured from the outside in, at its far end, where the egg has narrowed the most: a skin of plastic,
+ * the thread's or the groove's depth, the gap, and the wall of the neck. It is a little deeper than the neck is long,
+ * so the seam closes before the neck touches bottom. Neck and socket are the same outline, the gap apart all round.
+ *
+ * Both halves stand on their seam, the egg's round ends up: the shoulder between the neck and the seam is a cone, and so
+ * are the steps inside. Only the ceiling inside the round ends is flatter than 45 degrees.
+ *
+ * The closed egg's own width and height are what is stored (`eggWidth`, `eggHeight`); the frame follows from them, as a
+ * bearing's does: whole it is the egg's, in halves as wide as the two side by side and as high as the taller one.
+ *
+ * No three.js here: the start page and canonicalizeShape read it. As a type only, the shape comes in at the end.
+ */
+
+import type { CadModifierProfileLoop } from "@/lib/cadModifierTypes";
+import type { WorkplaneShape } from "@/types/layerling";
+
+export type EggParts = "whole" | "screw" | "slip" | "click";
+export const EGG_PARTS: readonly EggParts[] = ["whole", "screw", "slip", "click"];
+
+export const DEFAULT_EGG_PARTS: EggParts = "whole";
+export const DEFAULT_EGG_WIDTH = 45;
+export const DEFAULT_EGG_HEIGHT = 60;
+
+/** How high the widest point lies, as a share of the height. */
+export const DEFAULT_EGG_WIDEST = 0.42;
+export const MIN_EGG_WIDEST = 0.3;
+export const MAX_EGG_WIDEST = 0.6;
+/** The flat base's diameter as a share of the width, 0 for none. */
+export const DEFAULT_EGG_BASE = 0;
+export const MAX_EGG_BASE = 0.7;
+/** The hole for a string through the tip, in mm, 0 for none. */
+export const DEFAULT_EGG_HOLE = 0;
+export const MIN_EGG_HOLE = 0.5;
+export const MAX_EGG_HOLE = 20;
+/** The widest hole as a share of the egg's width. */
+export const EGG_HOLE_SHARE = 0.3;
+
+export const DEFAULT_EGG_WALL = 2;
+export const MIN_EGG_WALL = 0.8;
+export const MAX_EGG_WALL = 10;
+export const DEFAULT_EGG_GAP = 0.2;
+export const MIN_EGG_GAP = 0.05;
+export const MAX_EGG_GAP = 0.6;
+export const DEFAULT_EGG_NECK = 8;
+export const MIN_EGG_NECK = 4;
+export const MAX_EGG_NECK = 40;
+export const DEFAULT_EGG_PITCH = 3;
+export const MIN_EGG_PITCH = 1.5;
+export const MAX_EGG_PITCH = 8;
+
+/** The smallest egg two halves can be made of: below it neck, thread and skin have no room side by side. */
+export const MIN_EGG_HALVES_WIDTH = 20;
+export const MIN_EGG_HALVES_HEIGHT = 30;
+/** The room between the halves. */
+export const EGG_SPACING = 6;
+export const MIN_EGG_SIZE = 1;
+export const MAX_EGG_SIZE = 1000;
+
+/** The plastic left outside the socket where it is thinnest. */
+const SKIN = 1.2;
+/** The neck's own wall under its thread, and the plain neck's. */
+const SCREW_NECK_WALL = 1.2;
+const PLAIN_NECK_WALL = 1.6;
+/** The flat ring the halves meet on, seen as the seam. */
+const LAND = 0.5;
+/** How much deeper the socket is than the neck is long. */
+const SOCKET_ROOM = 0.4;
+/** The thread's depth, as a screw lid's (lidThread). */
+const THREAD_DEPTH_SHARE = 0.3;
+const MAX_THREAD_DEPTH = 1.2;
+/**
+ * How much the shoulder, and the chamfer at the neck's tip, run in for each mm up: steeper than the 45 degrees of the
+ * thread's flanks. At 45 degrees too they would lie along the flanks where they cross them, which the kernel cannot cut.
+ */
+export const EGG_CONE_SLOPE = 0.7;
+/** How far inside the thread's root the neck's tip ends: exactly on it the kernel finds no cut. */
+export const EGG_TIP_INSET = 0.1;
+/** How far the click bead springs past the socket's wall, at most, and as a share of the neck's radius. */
+const CLICK_BITE = 0.25;
+const CLICK_BITE_SHARE = 0.012;
+
+export type EggFields = {
+  width?: number;
+  depth?: number;
+  height?: number;
+  eggParts?: EggParts;
+  eggWidth?: number;
+  eggHeight?: number;
+  eggWidest?: number;
+  eggBase?: number;
+  eggHole?: number;
+  eggWall?: number;
+  eggGap?: number;
+  eggNeck?: number;
+  eggPitch?: number;
+};
+
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+const within = (value: unknown, fallback: number, min: number, max: number) =>
+  typeof value === "number" && Number.isFinite(value) ? clamp(value, min, max) : fallback;
+
+export const isEggParts = (value: unknown): value is EggParts => (EGG_PARTS as readonly unknown[]).includes(value);
+export const normalizeEggParts = (value: unknown): EggParts => (isEggParts(value) ? value : DEFAULT_EGG_PARTS);
+export const normalizeEggWidest = (value: unknown) => within(value, DEFAULT_EGG_WIDEST, MIN_EGG_WIDEST, MAX_EGG_WIDEST);
+export const normalizeEggBase = (value: unknown) => within(value, DEFAULT_EGG_BASE, 0, MAX_EGG_BASE);
+export const normalizeEggHole = (value: unknown) => {
+  const hole = within(value, DEFAULT_EGG_HOLE, 0, MAX_EGG_HOLE);
+  return hole <= 1e-6 ? 0 : Math.max(MIN_EGG_HOLE, hole);
+};
+export const normalizeEggWall = (value: unknown) => within(value, DEFAULT_EGG_WALL, MIN_EGG_WALL, MAX_EGG_WALL);
+export const normalizeEggGap = (value: unknown) => within(value, DEFAULT_EGG_GAP, MIN_EGG_GAP, MAX_EGG_GAP);
+export const normalizeEggNeck = (value: unknown) => within(value, DEFAULT_EGG_NECK, MIN_EGG_NECK, MAX_EGG_NECK);
+export const normalizeEggPitch = (value: unknown) => within(value, DEFAULT_EGG_PITCH, MIN_EGG_PITCH, MAX_EGG_PITCH);
+
+/** Every setting of the egg within its limits. */
+export function eggSettings(fields: EggFields) {
+  const { width, height } = eggSize(fields);
+  return {
+    eggParts: normalizeEggParts(fields.eggParts), eggWidth: width, eggHeight: height, eggWidest: normalizeEggWidest(fields.eggWidest),
+    eggBase: normalizeEggBase(fields.eggBase), eggHole: normalizeEggHole(fields.eggHole), eggWall: normalizeEggWall(fields.eggWall),
+    eggGap: normalizeEggGap(fields.eggGap), eggNeck: normalizeEggNeck(fields.eggNeck), eggPitch: normalizeEggPitch(fields.eggPitch),
+  };
+}
+
+/** Whether the egg is two halves rather than one body. */
+export const eggHasHalves = (fields: Pick<EggFields, "eggParts">) => normalizeEggParts(fields.eggParts) !== "whole";
+
+/** The longest neck for an egg of this height: less than half of the upper half, whose tip needs its own room. */
+export function eggNeckLimit(eggHeight: number, widest: unknown) {
+  return Math.max(MIN_EGG_NECK, (1 - normalizeEggWidest(widest)) * eggHeight * 0.42);
+}
+
+/** The neck as it is built on an egg of this height. */
+function neckLength(eggHeight: number, fields: EggFields) {
+  return Math.min(normalizeEggNeck(fields.eggNeck), eggNeckLimit(eggHeight, fields.eggWidest));
+}
+
+/** How tall the lower half stands, neck down, and the upper one. */
+function halfHeights(eggHeight: number, fields: EggFields) {
+  const widest = normalizeEggWidest(fields.eggWidest);
+  return { lower: widest * eggHeight + neckLength(eggHeight, fields), upper: (1 - widest) * eggHeight };
+}
+
+const frameHeightOf = (eggHeight: number, fields: EggFields) => {
+  const { lower, upper } = halfHeights(eggHeight, fields);
+  return Math.max(lower, upper);
+};
+
+/** The closed egg's height whose taller half stands `height` high: found by halving, as that grows with the egg. */
+function eggHeightFor(height: number, fields: EggFields) {
+  const widest = normalizeEggWidest(fields.eggWidest);
+  let low = 0;
+  let high = height / Math.min(widest, 1 - widest);
+  for (let step = 0; step < 80; step += 1) {
+    const middle = (low + high) / 2;
+    if (frameHeightOf(middle, fields) < height) low = middle;
+    else high = middle;
+  }
+  return Math.round(((low + high) / 2) * 1e6) / 1e6;
+}
+
+/** The closed egg's width and height, never below what its joint needs. Where they are not stored the frame gives them. */
+export function eggSize(fields: EggFields) {
+  const halves = eggHasHalves(fields);
+  const frameWidth = halves ? fields.depth ?? fields.width : fields.width;
+  const frameHeight = halves && fields.height !== undefined ? eggHeightFor(fields.height, fields) : fields.height;
+  return {
+    width: within(fields.eggWidth ?? frameWidth, DEFAULT_EGG_WIDTH, halves ? MIN_EGG_HALVES_WIDTH : MIN_EGG_SIZE, MAX_EGG_SIZE),
+    height: within(fields.eggHeight ?? frameHeight, DEFAULT_EGG_HEIGHT, halves ? MIN_EGG_HALVES_HEIGHT : MIN_EGG_SIZE, MAX_EGG_SIZE),
+  };
+}
+
+/** The box the egg fills. */
+export function eggFootprint(fields: EggFields) {
+  const { width, height } = eggSize(fields);
+  if (!eggHasHalves(fields)) return { width, depth: width, height };
+  return { width: 2 * width + EGG_SPACING, depth: width, height: Math.round(frameHeightOf(height, fields) * 1e6) / 1e6 };
+}
+
+/** The egg's own size for a box pulled to `next`; of width and depth the one that changed more counts. */
+export function eggFromSize(fields: EggFields, next: { width?: number; depth?: number; height?: number }) {
+  const halves = eggHasHalves(fields);
+  const now = eggFootprint(fields);
+  const change = (value: number | undefined, current: number) => (
+    typeof value === "number" && Number.isFinite(value) && value > 0 && Math.abs(value - current) > 1e-6 ? Math.abs(Math.log(value / current)) : 0
+  );
+  const byWidth = change(next.width, now.width);
+  const byDepth = change(next.depth, now.depth);
+  const size: { eggWidth: number; eggHeight: number } = { eggWidth: now.depth, eggHeight: eggSize(fields).height };
+  if (byDepth > 0 && byDepth >= byWidth - 1e-9) size.eggWidth = next.depth!;
+  else if (byWidth > 0) size.eggWidth = halves ? Math.max(MIN_EGG_HALVES_WIDTH, (next.width! - EGG_SPACING) / 2) : next.width!;
+  if (change(next.height, now.height) > 0) size.eggHeight = halves ? eggHeightFor(next.height!, fields) : next.height!;
+  const built = eggSize({ ...fields, ...size });
+  return { eggWidth: built.width, eggHeight: built.height };
+}
+
+/** A quarter ellipse of the half-section: x = rx cos(a), z = cz + rz sin(a), from angle `start` to `end`. */
+export type EggArc = { kind: "arc"; rx: number; rz: number; cz: number; start: number; end: number };
+export type EggLine = { kind: "line"; x: number; z: number };
+export type EggPiece = EggArc | EggLine;
+/** A half-section: from `start`, piece by piece; the axis closes it where both ends lie on it. */
+export type EggOutline = { start: { x: number; z: number }; pieces: EggPiece[] };
+
+export type EggJoint = {
+  kind: Exclude<EggParts, "whole">;
+  neck: number;
+  /** The socket's depth from the seam. */
+  socket: number;
+  gap: number;
+  /** The radius of the opening at the seam, inside the flat ring. */
+  mouth: number;
+  /** The socket's radius: at the bottom of the thread's grooves, or of its plain wall. */
+  outer: number;
+  /** How far the thread's ridges stand in from `outer`; 0 for a plain joint. */
+  depth: number;
+  pitch: number;
+  /** The coarsest pitch this neck takes. */
+  pitchLimit: number;
+  /** How far below the neck's tip its lead-in chamfer starts. */
+  tip: number;
+  /** The bead and its groove: how far it stands out, how high above the seam its middle lies, half its height at the foot. */
+  bead: { size: number; at: number; half: number } | null;
+  /** The radius of the opening through the neck. */
+  bore: number;
+};
+
+export type EggPlan = {
+  parts: EggParts;
+  /** The closed egg. */
+  eggWidth: number;
+  eggHeight: number;
+  radius: number;
+  /** The height of the widest point, where the halves part. */
+  seam: number;
+  /** The upright half axes of the lower and the upper ellipse. */
+  lowerAxis: number;
+  upperAxis: number;
+  baseRadius: number;
+  holeRadius: number;
+  wall: number;
+  joint: EggJoint | null;
+  /** Where the halves stand in the frame: the axis of each, and the height of its seam plane. */
+  lowerX: number;
+  upperX: number;
+  frame: { width: number; depth: number; height: number };
+};
+
+/** The thickest wall that leaves half of the egg hollow every way. */
+export function eggWallLimit(plan: Pick<EggPlan, "radius" | "seam" | "eggHeight">) {
+  return Math.min(plan.radius, plan.seam, plan.eggHeight - plan.seam) * 0.5;
+}
+
+const ellipseRadius = (rx: number, rz: number, z: number) => rx * Math.sqrt(Math.max(0, 1 - (z / rz) ** 2));
+
+/** Every measure the egg is built from; the mesh, the exact body and the inspector's limits all read it here. */
+export function eggPlan(fields: EggFields): EggPlan {
+  const parts = normalizeEggParts(fields.eggParts);
+  const frame = eggFootprint(fields);
+  const { width: eggWidth, height: eggHeight } = eggSize(fields);
+  const radius = eggWidth / 2;
+  const seam = normalizeEggWidest(fields.eggWidest) * eggHeight;
+  const base = normalizeEggBase(fields.eggBase);
+  const holeRadius = Math.min(normalizeEggHole(fields.eggHole), eggWidth * EGG_HOLE_SHARE) / 2;
+  // A whole egg is threaded right through, so without a flat base its hole opens the lower end too.
+  const lowerCut = Math.max(base, parts === "whole" ? holeRadius / radius : 0);
+  const lowerAxis = seam / Math.sqrt(1 - lowerCut ** 2);
+  const upperAxis = (eggHeight - seam) / Math.sqrt(1 - (holeRadius / radius) ** 2);
+  const plan: EggPlan = {
+    parts, eggWidth, eggHeight, radius, seam, lowerAxis, upperAxis, holeRadius, frame,
+    baseRadius: lowerCut * radius,
+    wall: 0,
+    joint: null,
+    lowerX: parts === "whole" ? 0 : radius - frame.width / 2,
+    upperX: parts === "whole" ? 0 : frame.width / 2 - radius,
+  };
+  if (parts === "whole") return plan;
+
+  // Never so thick that nothing is left inside.
+  plan.wall = Math.min(normalizeEggWall(fields.eggWall), eggWallLimit(plan));
+  const neck = neckLength(eggHeight, fields);
+  const socket = neck + SOCKET_ROOM;
+  const narrowest = ellipseRadius(radius, upperAxis, socket);
+  // The neck's straight piece above the shoulder holds a turn and a half of the thread at least.
+  const pitchLimit = clamp((neck - (Math.max(radius - LAND, narrowest - SKIN) - narrowest + SKIN) / EGG_CONE_SLOPE) / 1.5, 1, MAX_EGG_PITCH);
+  const pitch = Math.min(normalizeEggPitch(fields.eggPitch), pitchLimit);
+  const depth = parts === "screw" ? Math.min(MAX_THREAD_DEPTH, THREAD_DEPTH_SHARE * pitch) : 0;
+  // Threads must overlap by at least as much as they keep apart.
+  const gap = parts === "screw" ? Math.min(normalizeEggGap(fields.eggGap), depth / 2) : normalizeEggGap(fields.eggGap);
+  const beadSize = parts === "click" ? gap + Math.min(CLICK_BITE, narrowest * CLICK_BITE_SHARE) : 0;
+  const outer = narrowest - SKIN - beadSize;
+  const bore = outer - gap - depth - (parts === "screw" ? SCREW_NECK_WALL : PLAIN_NECK_WALL);
+  const mouth = Math.max(radius - LAND, outer + 0.2);
+  const shoulder = (mouth - outer) / EGG_CONE_SLOPE;
+  // On a very short neck the bead gets lower, so it still fits between the shoulder and the tip.
+  const tip = parts === "screw" ? (depth + EGG_TIP_INSET) / EGG_CONE_SLOPE : 0.5;
+  const straight = neck - tip - shoulder;
+  const beadHalf = Math.min(beadSize + 0.3, straight / 2 - gap - 0.05);
+  plan.joint = {
+    kind: parts, neck, socket, gap, mouth, outer, depth, pitch, pitchLimit, bore, tip,
+    bead: beadSize > 0 && beadHalf > 0.2 ? { size: Math.min(beadSize, beadHalf - 0.1), at: shoulder + straight / 2, half: beadHalf } : null,
+  };
+  return plan;
+}
+
+/** The angle on an ellipse at height `z` above its middle. */
+const angleAt = (rz: number, z: number) => Math.asin(clamp(z / rz, -1, 1));
+
+/**
+ * The outside of the egg between two heights, as arcs, going up: the lower ellipse to the widest point, the upper one
+ * from there.
+ */
+export function eggOuterArcs(plan: EggPlan, from: "bottom" | "seam", to: "seam" | "top"): EggArc[] {
+  const arcs: EggArc[] = [];
+  if (from === "bottom") arcs.push({ kind: "arc", rx: plan.radius, rz: plan.lowerAxis, cz: plan.seam, start: -angleAt(plan.lowerAxis, plan.seam), end: 0 });
+  if (to === "top") arcs.push({ kind: "arc", rx: plan.radius, rz: plan.upperAxis, cz: plan.seam, start: 0, end: angleAt(plan.upperAxis, plan.eggHeight - plan.seam) });
+  return arcs;
+}
+
+/** The whole egg's half-section, from the bottom to the top; with a string hole it stands clear of the axis. */
+export function eggWholeOutline(plan: EggPlan): EggOutline {
+  const { baseRadius, holeRadius } = plan;
+  const pieces: EggPiece[] = [];
+  if (baseRadius > holeRadius + 1e-9) pieces.push({ kind: "line", x: baseRadius, z: 0 });
+  pieces.push(...eggOuterArcs(plan, "bottom", "top"), { kind: "line", x: holeRadius, z: 0 });
+  return { start: { x: holeRadius, z: 0 }, pieces };
+}
+
+/** Where a straight line x = x0 + slope (z - z0) meets a quarter ellipse between two heights, by halving. */
+function meetEllipse(rx: number, rz: number, cz: number, x0: number, z0: number, slope: number, z1: number) {
+  const outside = (z: number) => x0 + slope * (z - z0) - ellipseRadius(rx, rz, z - cz);
+  let low = z0;
+  let high = z1;
+  const side = Math.sign(outside(low));
+  if (side === 0 || Math.sign(outside(high)) === side) return null;
+  for (let step = 0; step < 80; step += 1) {
+    const middle = (low + high) / 2;
+    if (Math.sign(outside(middle)) === side) low = middle;
+    else high = middle;
+  }
+  return (low + high) / 2;
+}
+
+/**
+ * The lower half's hollow, from the neck's opening down (closed egg, z up): the bore through the neck, the 45 degree
+ * cone out to the inner egg, and the inner egg down to its floor, a wall above the base.
+ */
+export function eggLowerHollow(plan: EggPlan): EggOutline {
+  const joint = plan.joint!;
+  const { seam, wall } = plan;
+  const rx = plan.radius - wall;
+  const rz = plan.lowerAxis - wall;
+  const bore = Math.min(joint.bore, rx);
+  const pieces: EggPiece[] = [{ kind: "line", x: bore, z: seam }];
+  // The cone starts at the seam and widens downwards; a thick wall leaves the inner egg inside the bore from the start.
+  const meets = bore < rx - 1e-6 ? meetEllipse(rx, rz, seam, bore, seam, -1, wall) : null;
+  const floorAngle = angleAt(rz, seam - wall);
+  if (meets !== null) {
+    pieces.push({ kind: "line", x: bore + (seam - meets), z: meets });
+    pieces.push({ kind: "arc", rx, rz, cz: seam, start: -angleAt(rz, seam - meets), end: -floorAngle });
+  } else {
+    pieces.push({ kind: "arc", rx, rz, cz: seam, start: 0, end: -floorAngle });
+  }
+  if (ellipseRadius(rx, rz, seam - wall) > 1e-6) pieces.push({ kind: "line", x: 0, z: wall });
+  return { start: { x: bore, z: seam + joint.neck }, pieces };
+}
+
+/**
+ * The upper half's hollow above the socket, going up: from the socket's end the 45 degree cone in (or out) to the inner
+ * egg, and the inner egg to its top, or to the string hole. `radius` is how wide the socket is where it ends.
+ */
+export function eggUpperHollow(plan: EggPlan, radius: number): EggOutline {
+  const joint = plan.joint!;
+  const { seam, wall, eggHeight, holeRadius } = plan;
+  const rx = plan.radius - wall;
+  const rz = plan.upperAxis - wall;
+  const from = seam + joint.socket;
+  const here = ellipseRadius(rx, rz, joint.socket);
+  const pieces: EggPiece[] = [];
+  // The inner egg ends a wall below the tip, or where the string hole takes over.
+  const topAngle = holeRadius > 1e-9 ? Math.acos(clamp(holeRadius / rx, 0, 1)) : Math.PI / 2;
+  const top = seam + rz * Math.sin(topAngle);
+  const meets = Math.abs(here - radius) > 1e-6 ? meetEllipse(rx, rz, seam, radius, from, here < radius ? -1 : 1, top) : from;
+  const at = meets ?? from;
+  if (at > from + 1e-9) pieces.push({ kind: "line", x: ellipseRadius(rx, rz, at - seam), z: at });
+  else if (meets === null) pieces.push({ kind: "line", x: here, z: from });
+  pieces.push({ kind: "arc", rx, rz, cz: seam, start: angleAt(rz, at - seam), end: topAngle });
+  if (holeRadius > 1e-9) pieces.push({ kind: "line", x: holeRadius, z: eggHeight });
+  return { start: { x: radius, z: from }, pieces };
+}
+
+export const eggArcPoint = (arc: EggArc, angle: number) => ({ x: Math.max(0, arc.rx * Math.cos(angle)), z: arc.cz + arc.rz * Math.sin(angle) });
+
+/** The thread over one pitch, from the crest: the trapezoid of a screw lid, `level` 1 outside and 0 inside. */
+export function eggThreadProfile(joint: Pick<EggJoint, "pitch" | "depth">) {
+  const flank = joint.depth / joint.pitch;
+  const flat = (1 - 2 * flank) / 2;
+  return [
+    { u: 0, level: 1 },
+    { u: flat / 2, level: 1 },
+    { u: flat / 2 + flank, level: 0 },
+    { u: 1 - flat / 2 - flank, level: 0 },
+    { u: 1 - flat / 2, level: 1 },
+  ];
+}
+
+/** The plain socket's (or neck's) wall from the seam to its end, `inset` towards the axis: shoulder, bead and all. */
+export function eggPlainWall(joint: EggJoint, length: number, inset: number): Array<{ x: number; z: number }> {
+  const mouth = joint.mouth - inset;
+  const wall = joint.outer - inset;
+  const shoulder = (mouth - wall) / EGG_CONE_SLOPE;
+  const points = [{ x: mouth, z: 0 }, { x: wall, z: shoulder }];
+  if (joint.bead) {
+    // The groove (inset 0) runs the same outline as the bead, the gap further out and so wide that both flanks clear.
+    const { size, at, half } = joint.bead;
+    const room = inset > 0 ? 0 : joint.gap * (Math.SQRT2 - 1);
+    points.push({ x: wall, z: at - half - room }, { x: wall + size, z: at - half + size - room }, { x: wall + size, z: at + half - size + room }, { x: wall, z: at + half + room });
+  }
+  if (inset > 0) points.push({ x: wall, z: length - joint.tip }, { x: wall - joint.tip * EGG_CONE_SLOPE, z: length });
+  else points.push({ x: wall, z: length });
+  return points;
+}
+
+/** A closed half-section: out from `start`, piece by piece, back to it. Heights are the closed egg's, from its bottom. */
+const outlineOf = (start: { x: number; z: number }, ...parts: EggPiece[][]): EggOutline => ({ start, pieces: parts.flat() });
+const line = (x: number, z: number): EggLine => ({ kind: "line", x, z });
+const reversedArcs = (arcs: EggArc[]) => arcs.map((arc) => ({ ...arc, start: arc.end, end: arc.start })).reverse();
+
+/** The outside of the lower half up to its seam, from the axis at the bottom. */
+function lowerOutside(plan: EggPlan): EggPiece[] {
+  return [...(plan.baseRadius > 1e-9 ? [line(plan.baseRadius, 0)] : []), ...eggOuterArcs(plan, "bottom", "seam")];
+}
+
+/** The lower half of a slipped or clicked egg, neck, hollow and all. */
+export function eggLowerOutline(plan: EggPlan): EggOutline {
+  const joint = plan.joint!;
+  const hollow = eggLowerHollow(plan);
+  return outlineOf({ x: 0, z: 0 }, lowerOutside(plan),
+    eggPlainWall(joint, joint.neck, joint.gap).map((point) => line(point.x, plan.seam + point.z)),
+    [line(hollow.start.x, hollow.start.z)], hollow.pieces, [line(0, 0)]);
+}
+
+/** How far the threads stop short of the socket's end, and how much wider the run-out there is than the thread. */
+export const EGG_RUNOUT = 0.1;
+export const EGG_RELIEF = 0.05;
+
+/** The upper half's inside from its seam up: the socket as `wall` draws it from the seam, and the hollow above it. */
+function upperOutline(plan: EggPlan, wall: Array<{ x: number; z: number }>): EggOutline {
+  const [mouth, ...rest] = wall;
+  const hollow = eggUpperHollow(plan, wall[wall.length - 1].x);
+  return outlineOf({ x: mouth.x, z: plan.seam + mouth.z }, rest.map((point) => line(point.x, plan.seam + point.z)), hollow.pieces,
+    plan.holeRadius > 1e-9 ? [] : [line(0, plan.eggHeight)],
+    reversedArcs(eggOuterArcs(plan, "seam", "top")), [line(mouth.x, plan.seam)]);
+}
+
+export const eggUpperOutline = (plan: EggPlan) => upperOutline(plan, eggPlainWall(plan.joint!, plan.joint!.socket, 0));
+
+/**
+ * The sections the screwed halves are made from. `lower` and `upper` are the halves with one plain cone where the
+ * threaded wall goes, from the seam to the neck's tip or the socket's end; the other sections make that wall, `core`
+ * inside the thread's root.
+ */
+export function eggScrewSections(plan: EggPlan, core: number) {
+  const joint = plan.joint!;
+  const { seam } = plan;
+  const foot = joint.mouth - joint.gap;
+  const tip = joint.outer - joint.gap - joint.depth - EGG_TIP_INSET;
+  const root = joint.outer - joint.gap - joint.depth - core;
+  const bore = joint.outer - joint.depth - core;
+  const end = seam + joint.socket;
+  const relief = joint.outer + EGG_RELIEF;
+  const hollow = eggLowerHollow(plan);
+  const shoulder = seam + (foot - root) / EGG_CONE_SLOPE;
+  return {
+    foot, tip, relief,
+    lower: outlineOf({ x: 0, z: 0 }, lowerOutside(plan), [line(foot, seam), line(tip, seam + joint.neck), line(hollow.start.x, hollow.start.z)], hollow.pieces, [line(0, 0)]),
+    upper: upperOutline(plan, [{ x: joint.mouth, z: 0 }, { x: relief, z: joint.socket }]),
+    /** The neck's shoulder, running in under the thread. */
+    shoulder: outlineOf({ x: 0, z: seam }, [line(foot, seam), line(root, shoulder), line(0, shoulder), line(0, seam)]),
+    /** What the neck's thread is trimmed to: the tip and its chamfer. */
+    trim: outlineOf({ x: 0, z: seam - 1 }, [
+      line(joint.outer + 1, seam - 1),
+      line(joint.outer + 1, seam + joint.neck - joint.tip - (1 + joint.gap) / EGG_CONE_SLOPE),
+      line(tip, seam + joint.neck), line(0, seam + joint.neck), line(0, seam - 1),
+    ]),
+    /** The socket without its thread: the mouth's cone, and the run-out at the end. */
+    socket: outlineOf({ x: 0, z: seam }, [
+      line(joint.mouth, seam), line(bore, seam + (joint.mouth - bore) / EGG_CONE_SLOPE),
+      line(bore, end - EGG_RUNOUT), line(relief, end - EGG_RUNOUT), line(relief, end), line(0, end), line(0, seam),
+    ]),
+  };
+}
+
+/** A half-section as the kernel's loop; without neighbours on the same spot, which would be an edge of no length. */
+export function eggLoop(outline: EggOutline): CadModifierProfileLoop {
+  const segments: CadModifierProfileLoop["segments"] = [];
+  let at = outline.start;
+  for (const piece of outline.pieces) {
+    if (piece.kind === "line") {
+      if (Math.hypot(piece.x - at.x, piece.z - at.z) < 1e-7) continue;
+      segments.push({ kind: "line", x: piece.x, z: piece.z });
+      at = { x: piece.x, z: piece.z };
+    } else {
+      const end = eggArcPoint(piece, piece.end);
+      segments.push({ kind: "arc", ...end, cx: 0, cz: piece.cz, rx: piece.rx, rz: piece.rz, start: piece.start, end: piece.end });
+      at = end;
+    }
+  }
+  return { x: outline.start.x, z: outline.start.z, segments };
+}
+
+/** How far a chord may stay inside the true curve, in mm. */
+const CHORD = 0.02;
+
+/** Steps round the egg: a multiple of 4, so it is as wide as asked on both axes. */
+export function eggSegments(radius: number) {
+  const step = 2 * Math.acos(1 - Math.min(0.5, CHORD / Math.max(0.01, radius)));
+  return Math.min(192, Math.max(64, Math.ceil((2 * Math.PI) / step / 4) * 4));
+}
+
+/** The egg's own settings of a shape, and nothing else of it. */
+export function eggFields(shape: EggFields): EggFields {
+  return Object.fromEntries((["eggParts", "eggWidth", "eggHeight", "eggWidest", "eggBase", "eggHole", "eggWall", "eggGap", "eggNeck", "eggPitch", "width", "depth", "height"] as const).filter((key) => shape[key] !== undefined).map((key) => [key, shape[key]]));
+}
+
+/** An egg built from its settings, not one an operation turned into a mesh or an exact body of its own. */
+export function isParametricEgg(shape: WorkplaneShape) {
+  return shape.kind === "egg" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length;
+}
+
+/** Resize hook shared with `pulleySizedPatch`: a new box as the egg's own width and height, and the box those make. */
+export function eggSizedPatch(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
+  if (!isParametricEgg(shape) || (patch.width === undefined && patch.depth === undefined && patch.height === undefined)) return patch;
+  const sized = eggFromSize(shape, patch);
+  const box = eggFootprint({ ...shape, ...sized });
+  return { ...patch, ...sized, ...box, size: Math.max(box.width, box.depth) };
+}

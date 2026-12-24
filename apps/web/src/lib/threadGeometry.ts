@@ -1949,7 +1949,7 @@ function hexRadius(angle: number, acrossFlats: number) {
   return apothem / Math.cos(wrapUnit(angle / sector) * sector - sector / 2);
 }
 
-type Builder = { positions: number[]; indices: number[] };
+export type Builder = { positions: number[]; indices: number[] };
 
 function pushVertex(builder: Builder, angle: number, radius: number, y: number) {
   const index = builder.positions.length / 3;
@@ -1974,12 +1974,12 @@ function quad(builder: Builder, a: number, b: number, c: number, d: number) {
   triangle(builder, a, c, d);
 }
 
-function ring(builder: Builder, angles: readonly number[], radiusAt: (angle: number, index: number) => number, y: number) {
+export function ring(builder: Builder, angles: readonly number[], radiusAt: (angle: number, index: number) => number, y: number) {
   return angles.map((angle, index) => pushVertex(builder, angle, radiusAt(angle, index), y));
 }
 
 /** Mantelflaeche zwischen zwei Ringen; `inward` dreht die Sichtseite nach innen. */
-function wall(builder: Builder, lower: readonly number[], upper: readonly number[], inward = false) {
+export function wall(builder: Builder, lower: readonly number[], upper: readonly number[], inward = false) {
   for (let index = 0; index < lower.length - 1; index += 1) {
     if (inward) quad(builder, lower[index], lower[index + 1], upper[index + 1], upper[index]);
     else quad(builder, lower[index], upper[index], upper[index + 1], lower[index + 1]);
@@ -1994,7 +1994,7 @@ function capFan(builder: Builder, edge: readonly number[], y: number, up: boolea
   }
 }
 
-function capRing(builder: Builder, inner: readonly number[], outer: readonly number[], up: boolean) {
+export function capRing(builder: Builder, inner: readonly number[], outer: readonly number[], up: boolean) {
   for (let index = 0; index < inner.length - 1; index += 1) {
     if (up) {
       triangle(builder, inner[index], outer[index + 1], outer[index]);
@@ -2125,7 +2125,7 @@ function tierWalls(builder: Builder, tiers: readonly ThreadOutlineTier[]): { bot
  * bei 360 Grad faellt wieder auf den Anfang. Was ueber die Enden hinausragt,
  * faellt auf den Randpunkt derselben Spalte zusammen; die Deckel bleiben eben.
  */
-function threadWall(
+export function threadWall(
   builder: Builder,
   angles: readonly number[],
   bottomY: number,
