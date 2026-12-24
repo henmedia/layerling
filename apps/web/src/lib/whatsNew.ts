@@ -16,8 +16,13 @@ export type WhatsNewText = { en: string } & Partial<Record<Language, string>>;
  * than one link; without them it reads "Read about this in the user guide".
  */
 export type WhatsNewGuideLink = { section?: string; chapter?: string; label?: WhatsNewText };
+/** A picture on a card: a .jpg, .png or .webp file in public/assets/whats-new/ by its name, with its size in pixels. */
+export type WhatsNewImage = { file: string; width: number; height: number };
 /** `topic` is the heading the card stands under, the same text on every card of that topic. */
-export type WhatsNewItem = { title: WhatsNewText; body: WhatsNewText; topic?: WhatsNewText; guide?: WhatsNewGuideLink | WhatsNewGuideLink[] };
+export type WhatsNewItem = { title: WhatsNewText; body: WhatsNewText; topic?: WhatsNewText; guide?: WhatsNewGuideLink | WhatsNewGuideLink[]; image?: WhatsNewImage };
+
+/** Where a card's picture is: always this site's own folder, so a card never makes the browser ask another server. */
+export const whatsNewImageSrc = (image: WhatsNewImage) => `/assets/whats-new/${image.file}`;
 
 /** A version's cards under their topics, in the order they are written; cards without a topic have no heading. */
 export function whatsNewTopics(items: readonly WhatsNewItem[]): Array<{ topic: WhatsNewText | null; items: WhatsNewItem[] }> {
@@ -242,6 +247,14 @@ function cleanGuide(value: unknown): WhatsNewGuideLink[] {
   });
 }
 
+/** A card's picture from a file that came from the network: a plain file name and a size, never an address. */
+function cleanImage(value: unknown): WhatsNewImage | null {
+  if (!value || typeof value !== "object") return null;
+  const { file, width, height } = value as Record<string, unknown>;
+  const pixels = (size: unknown): size is number => typeof size === "number" && Number.isInteger(size) && size > 0 && size <= 4000;
+  return typeof file === "string" && /^[\w-]{1,60}\.(jpg|png|webp)$/.test(file) && pixels(width) && pixels(height) ? { file, width, height } : null;
+}
+
 /**
  * The entries of a whatsNew.json that came from the network. Anything that is
  * not exactly the expected shape is dropped, so a broken or foreign file shows
@@ -260,11 +273,13 @@ export function parseWhatsNewEntries(value: unknown, limit = 200): WhatsNewEntry
       .filter((item): item is WhatsNewItem => Boolean(item) && typeof item === "object" && isText((item as WhatsNewItem).title) && isText((item as WhatsNewItem).body))
       .map((item) => {
         const guide = cleanGuide(item.guide);
+        const image = cleanImage(item.image);
         return {
           title: cleanText(item.title),
           body: cleanText(item.body),
           ...(isText(item.topic) ? { topic: cleanText(item.topic) } : {}),
           ...(guide.length === 1 ? { guide: guide[0] } : guide.length > 1 ? { guide } : {}),
+          ...(image ? { image } : {}),
         };
       });
     if (valid.length > 0) entries.push({ version, items: valid });

@@ -576,6 +576,14 @@ html[data-theme="dark"] .dashboard-update-preview .whats-new-topic {
   color: inherit;
 }
 
+.whats-new-picture {
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  margin: 4px 0 6px;
+  border-radius: 8px;
+}
+
 .whats-new-guide-link {
   display: inline-flex;
   align-items: center;
