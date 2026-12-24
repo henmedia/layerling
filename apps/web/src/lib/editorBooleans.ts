@@ -6483,12 +6483,12 @@ function carriesImportedMesh(shape: WorkplaneShape): boolean {
 /** Whether the solids among these show two colours or more and a bundle (or a group set to Multicolor) is among them. */
 function showsSeveralColors(shapes: WorkplaneShape[]): boolean {
   const colors = new Map<string, string>();
-  const solids = shapes.filter((shape) => !shape.hole && !shape.locked);
+  const solids = shapes.filter((shape) => !shape.hole && !shape.locked && !shape.hidden);
   // Only a bundle, or a group that was told to, keeps its colours through a cut: a plain group of several colours shows
   // one colour when cut, until Multicolor is switched on for it.
   if (!solids.some((shape) => showsOwnPartColors(shape) && (shape.groupOperation === "bundle" || shape.multicolor === true))) return false;
-  // A locked part is no part of the cut, and #d41721 is #D41721.
-  collectPartColors({ groupedShapes: solids } as WorkplaneShape, colors);
+  // A locked or hidden part is no part of it, #d41721 is #D41721, and a colour painted on is a colour too.
+  collectPartColors({ groupedShapes: solids } as WorkplaneShape, colors, true);
   return colors.size >= 2;
 }
 

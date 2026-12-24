@@ -1,5 +1,6 @@
 import manifoldModule from "manifold-3d";
 import { beforeAll, describe, expect, it } from "vitest";
+import { buildPartColoredMeshGeometry } from "@/components/workplane/viewportShapeObjects";
 import { buildGroupedShapeFromSelection, groupedShape } from "@/lib/editorBooleans";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -30,6 +31,25 @@ describe("grouping imported bodies keeps their colours (Discussion #2959)", () =
 
   it("plain imported bodies of several colours still start in one colour", async () => {
     const result = await buildGroupedShapeFromSelection([await imported("p", "#D41721", 0), await imported("q", "#16A34A", 40)], 250_000);
+    expect(result.group!.multicolor).toBeUndefined();
+  });
+
+  const painted = (color: string): Partial<WorkplaneShape> => ({ paint: [{ mode: "fill", size: [20, 10, 20], point: [0, 10, 0], normal: [0, 1, 0], angle: 30, color }] } as unknown as Partial<WorkplaneShape>);
+  const bundleOf = (...parts: WorkplaneShape[]) => ({ ...groupedShape(parts)!, groupOperation: "bundle" }) as WorkplaneShape;
+
+  it("counts a colour painted on a part of a bundle, and shows it in the view", async () => {
+    const bundle = bundleOf(box("a", "#16A34A", -30, painted("#D41721")), box("b", "#16A34A", 0));
+    const result = await buildGroupedShapeFromSelection([bundle, await imported("part", "#16A34A", 40)], 250_000);
+    expect(result.group!.multicolor).toBe(true);
+    const attribute = buildPartColoredMeshGeometry(result.group!.importedMesh!, result.group!.groupedShapes!)!.getAttribute("color");
+    let red = 0;
+    for (let index = 0; index < attribute.count; index += 1) if (attribute.getX(index) > 0.5 && attribute.getY(index) < 0.1) red += 1;
+    expect(red).toBeGreaterThan(0);
+  });
+
+  it("a hidden bundle beside plain imported bodies does not switch Multicolor on", async () => {
+    const hidden = { ...bundleOf(box("a", "#D41721", -30), box("b", "#16A34A", 0)), hidden: true };
+    const result = await buildGroupedShapeFromSelection([hidden, await imported("p", "#D41721", 30), await imported("q", "#16A34A", 70)], 250_000);
     expect(result.group!.multicolor).toBeUndefined();
   });
 });

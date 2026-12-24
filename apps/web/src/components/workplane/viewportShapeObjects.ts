@@ -5268,7 +5268,9 @@ export function buildPartColoredMeshGeometry(
           if (flatColored !== source) flatColored.dispose();
           return;
         }
-        const ranges = (part.kind === "gridfinity" || painted) && Array.isArray(node.material) && source.groups.length > 0 ? source.groups : [null];
+        // A painted body inside a bundle: its paint is on its own mesh, the bundle itself has none.
+        const nodePainted = painted || Boolean(source.userData.paintColors);
+        const ranges = (part.kind === "gridfinity" || nodePainted) && Array.isArray(node.material) && source.groups.length > 0 ? source.groups : [null];
         const flat = ranges[0] && source.index ? source.toNonIndexed() : source;
         // An import may come wound inside out: its faces then look inwards, as a mirrored part's do.
         const insideOut = Boolean(part.importedMesh && !part.groupedShapes?.length) && signedVolume(source) < 0;
@@ -5284,7 +5286,7 @@ export function buildPartColoredMeshGeometry(
           probe.raycast = acceleratedRaycast;
           const color = material instanceof THREE.MeshStandardMaterial ? material.color.clone() : new THREE.Color(part.color);
           // A paint colour's faces meet the part's own colour along an edge that changes the colour: a key of their own.
-          const partKey = painted && range ? `${part.id}#${range.materialIndex}` : part.groupedShapes?.length ? `${part.id}:${node.id}` : part.id;
+          const partKey = nodePainted && range ? `${part.id}:${part.groupedShapes?.length ? node.id : ""}#${range.materialIndex}` : part.groupedShapes?.length ? `${part.id}:${node.id}` : part.id;
           solids.push({ probe, box: geometry.boundingBox ?? new THREE.Box3(), color, partKey, order: partIndex, mirrored: (node.matrixWorld.determinant() < 0) !== insideOut });
         });
         if (flat !== source) flat.dispose();
