@@ -68,6 +68,15 @@ describe("what the kernel refused to hollow (gp33-94)", () => {
     expect(refusals.has(body, 0.5, "none")).toBe(true);
   });
 
+  it("counts for its own wall alone where the kernel has the body exactly, as time may have run out before a thin one", () => {
+    const refusals = new KernelRefusals();
+    const step = mesh();
+    step.importedMesh = { ...step.importedMesh!, brepStep: "ISO-10303-21; ..." };
+    refusals.add(step, 2, "top");
+    expect(refusals.has(step, 2, "top")).toBe(true);
+    expect(refusals.has(step, 0.5, "top")).toBe(false);
+  });
+
   it("knows where the mesh gave no walls either, for that wall alone", () => {
     const refusals = new KernelRefusals();
     const body = mesh();

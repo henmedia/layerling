@@ -265,10 +265,9 @@ export class KernelRefusals {
 
   private saidOfOneWall(shape: WorkplaneShape) {
     const mesh = shape.importedMesh;
-    // Of a parametric body the kernel tries a thin wall only while there is time for it.
-    if (!mesh) return true;
-    // To the kernel an exact body behind its drawing is no mesh, and a thin wall was tried.
-    if (!this.eachWall.has(mesh)) this.eachWall.set(mesh, !exactBehindMesh(shape) && flatFaces(meshForShape(shape)).length > KERNEL_MESH_FACES);
+    // Of a parametric body, and of an exact one behind its drawing, the kernel tries a thin wall only while there is time for it.
+    if (!mesh || exactBehindMesh(shape)) return true;
+    if (!this.eachWall.has(mesh)) this.eachWall.set(mesh, flatFaces(meshForShape(shape)).length > KERNEL_MESH_FACES);
     return this.eachWall.get(mesh)!;
   }
 
