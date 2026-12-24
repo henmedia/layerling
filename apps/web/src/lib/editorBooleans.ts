@@ -3086,7 +3086,7 @@ export async function splitShapesIntoGrid(
         for (let index = 0; index < a.cell.length; index += 1) if (a.cell[index] !== b.cell[index]) return a.cell[index] - b.cell[index];
         return 0;
       })
-      .map(({ shape, cell }) => ({ ...shape, name: splitFitPieceName(target.name, cell, axes) }));
+      .map(({ shape, cell }) => ({ ...shape, name: splitFitPieceName(displayShapeName(target), cell, axes) }));
     const looseParts = loose.get(target.id) ?? [];
     const front = Math.max(...named.map((piece) => shapeBedFootprint(piece).maxZ));
     const floor = Math.min(...named.map((piece) => piece.elevation ?? 0));
