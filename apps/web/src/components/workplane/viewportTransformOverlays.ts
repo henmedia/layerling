@@ -18,6 +18,7 @@ import { cuboidCorners, pointAlongAxes } from "@/lib/alignFrame";
 import { sizeDimensionAxis } from "@/lib/dimensionAxisColors";
 import { frameQuarterTurned, frameSizeFields } from "@/lib/frameDirections";
 import type { AlignAxis, AlignHandleStatus, AlignTarget, MeasurementAccuracy, WorkplaneShape } from "@/types/layerling";
+import { turnArrowVector } from "@/lib/geometryRotation";
 import { outwardFaceNormal } from "@/lib/layFlat";
 import { CORNER_SIGNS, DEFAULT_ROUNDED_BOX_CORNER_FILLET, DEFAULT_ROUNDED_BOX_TOP_BOTTOM_FILLET, normalizeCornerFillets, normalizeEndFillets } from "@/lib/roundedBoxGeometry";
 import { spreadRotateArrows, withRotateArrowRooms } from "@/lib/rotateArrowSpacing";
@@ -857,7 +858,8 @@ export function syncTransformOverlay(
   const rotationPlanes: Record<RotationAxis, RotationPlaneView> = {
     x: makePlaneView(xFaceCenter, turnZ, turnY, turnX),
     y: makePlaneView(yFaceCenter, turnX, turnZ, turnY),
-    z: makePlaneView(zFaceCenter, turnX, turnY, turnZ),
+    // Counted as the turn itself is, against the inside z (turnArrowVector).
+    z: makePlaneView(zFaceCenter, turnX, turnY, turnArrowVector("z", turn)),
   };
 
   // The side handles carry the colour of the direction they pull in, as the arrows beside them have it (Discussion #3013).
