@@ -131,6 +131,10 @@ describe("update_object on a shape with one diameter", () => {
     expect(await update({ depth: 18 })).toEqual([40, 18]);
     expect(await update({ arrowStyle: "curved", width: 50, depth: 30 })).toEqual([50, 50, "said"]);
     expect(await update({ arrowStyle: "straight", width: 44, depth: 15 })).toEqual([44, 15]);
+    // Bent without a size, or with one of them.
+    expect(await update({ arrowStyle: "curved" })).toEqual([44, 44]);
+    await update({ arrowStyle: "straight" });
+    expect(await update({ arrowStyle: "curved", depth: 28 })).toEqual([28, 28]);
   });
 
   it("other shapes take a depth of their own as before", async () => {
