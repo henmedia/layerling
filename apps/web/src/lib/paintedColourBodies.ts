@@ -5,9 +5,9 @@ import { closeSeams } from "@/lib/meshSeams";
 import { bodiesRound, slanted, turnThrough } from "@/lib/openscadCutFaces";
 
 /**
- * A closed body in several colours, as a painted one is written to a 3MF, came in as one open shell per colour. Here
+ * A closed body in several colours, as a painted one is written to a 3MF or an OBJ, came in as one open shell per colour. Here
  * the triangles of such a body are put under one key, that of its largest colour, and the other colours become its paint
- * (withSlicerPaint in threemfImport.ts). Colours that are closed bodies of their own stay bodies.
+ * (withSlicerPaint in importedPaint.ts). Colours that are closed bodies of their own stay bodies.
  */
 
 /** What of the triangles read from a 3MF is looked at and changed, one entry of `items`, `keys` and `paints` per triangle (threemfImport.ts). */
