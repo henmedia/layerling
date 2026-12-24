@@ -23549,6 +23549,10 @@ export function LayerlingEditor({
           const live = findShape(target.id);
           if (!live || projectShapesFingerprint([live]) !== targetRead) throw new Error("The object changed while updating; run the command again");
         };
+        // A lock given in the same call holds what the call made: the body is built again without it, as a locked one is
+        // taken as it stands and its new size was passed over (Antigravity's cross-read).
+        const withoutLocks = (shape: WorkplaneShape): WorkplaneShape => ({ ...shape, locked: false, shapeLocked: undefined });
+        const locksOf = (shape: WorkplaneShape) => ({ locked: shape.locked, shapeLocked: shape.shapeLocked });
         // Replacing a sketch body's outline (#2802): validate and rebuild before committing so a bad outline
         // or failed kernel build never half-applies the update or pollutes undo history.
         let sketchProfileReplaced = false;
@@ -23579,7 +23583,7 @@ export function LayerlingEditor({
             ...(target.sketchProfile.sweepAnchor ? { sweepAnchor: target.sketchProfile.sweepAnchor } : {}),
             ...(target.sketchProfile.sweepEndSize !== undefined ? { sweepEndSize: target.sketchProfile.sweepEndSize } : {}),
           };
-          const poseSource = sketchPoseOf(updated);
+          const poseSource = sketchPoseOf(withoutLocks(updated));
           const switchingToExtrude = targetOperation === "extrude" && sketchBodyOperation(target) !== "extrude";
           let rebuilt: WorkplaneShape | null;
           if (targetOperation === "extrude") {
@@ -23595,7 +23599,7 @@ export function LayerlingEditor({
           if (!rebuilt) throw new Error(t("status.closeProfile"));
           assertTargetAsRead();
           sketchProfileDroppedEdges = sketchRebuildDropsTreatments(updated) && !rebuilt.edgeTreatments?.length;
-          updated = rebuilt;
+          updated = { ...rebuilt, ...locksOf(updated) };
           sketchProfileReplaced = true;
         }
         const rawOperationRequest = params.sketchOperation;
@@ -23618,13 +23622,15 @@ export function LayerlingEditor({
         // A box whose drawer must fit it is hollowed again first: where that is refused, nothing is changed.
         let committedNextShapes = sketchProfileReplaced
           ? currentShapes().map((shape) => (shape.id === target.id ? updated : shape))
-          : await resizedLikeAsked(withUChannelLidsFollowing(currentShapes(), nextShapes));
+          // A sketch body is neither channel nor lid: a lid only linked again here is no other body changed.
+          : await resizedLikeAsked(updated.sketchProfile ? nextShapes : withUChannelLidsFollowing(currentShapes(), nextShapes));
         // A U channel's lid follows it, and one changed itself goes back to its channel's measure (Discussion #2929).
         updated = committedNextShapes.find((shape) => shape.id === target.id) ?? updated;
         // Whatever else is asked of a sketch body is worked out before anything is laid in: one step for the call, and
         // none where the sketch cannot give the body asked for.
         let sketchMessage: "status.sketchUpdated" | "status.revolveUpdated" | null = null;
         let sketchEdgesLost = false;
+        const sketchLocks = locksOf(updated);
         const sketchRebuilt = (rebuilt: WorkplaneShape, message: "status.sketchUpdated" | "status.revolveUpdated") => {
           assertTargetAsRead();
           sketchEdgesLost ||= sketchRebuildDropsTreatments(updated) && !rebuilt.edgeTreatments?.length;
@@ -23635,24 +23641,23 @@ export function LayerlingEditor({
         const fillProfile = updated.sketchProfile && !sketchProfileReplaced && updated.sketchOperation !== "revolve" && updated.sketchOperation !== "sweep"
           ? mcpSketchFillProfile(updated.sketchProfile, params)
           : null;
-        if (fillProfile) sketchRebuilt(await rebuildSketchBodyFill(target.id, fillProfile, updated), "status.sketchUpdated");
+        if (fillProfile) sketchRebuilt(await rebuildSketchBodyFill(target.id, fillProfile, withoutLocks(updated)), "status.sketchUpdated");
         // Another kind of body from the same sketch (#655), as the sketch's badge makes it.
         if (!sketchProfileReplaced && operationRequest !== undefined && sketchBodyOperation(updated) !== operationRequest) {
-          const stretch = sketchBodyOperation(updated) === "extrude" ? sketchBodyStretch(updated) : null;
+          const stretch = sketchBodyOperation(updated) === "extrude" ? sketchBodyStretch(withoutLocks(updated)) : null;
           const profile = stretch ? stretchedSketchProfile(updated.sketchProfile!, stretch.x, stretch.z) : updated.sketchProfile!;
           // A body baked by an edge treatment is built again where its sketch lay, as Finish sketch does (Antigravity round 28).
-          const rebuilt = await sketchBodyAsOperation(sketchPoseOf(updated), profile, operationRequest);
-          if (!rebuilt) throw new Error(t("status.closeProfile"));
           // A height given with it is the new extrusion's: the old body's went with the old body.
-          const height = operationRequest === "extrude" ? patch.height : undefined;
-          sketchRebuilt(height === undefined ? rebuilt : canonicalizeShape({ ...rebuilt, ...heightPatchKeepingBase(rebuilt, { height }) }), "status.sketchUpdated");
+          const rebuilt = await sketchBodyAsOperation(sketchPoseOf(withoutLocks(updated)), profile, operationRequest, undefined, patch.height);
+          if (!rebuilt) throw new Error(t("status.closeProfile"));
+          sketchRebuilt(rebuilt, "status.sketchUpdated");
         }
         // How finely an exact revolved body is cut into facets (Discussion #1426), as its Smoothness field sets it.
         if (smoothnessRequest !== undefined) {
           if (updated.sketchOperation !== "revolve" || !updated.cadBrep) throw new Error("revolveSmoothness is for an exact revolved sketch body; a helix or an older mesh revolve takes sides instead");
           const settings = normalizeSketchRevolveSettings({ ...updated.sketchRevolve, smoothness: smoothnessRequest === "standard" ? undefined : smoothnessRequest });
           if ((settings.smoothness ?? "standard") !== (updated.sketchRevolve?.smoothness ?? "standard")) {
-            const rebuilt = await revolvedShapeWithSettings(target.id, settings, undefined, updated);
+            const rebuilt = await revolvedShapeWithSettings(target.id, settings, undefined, withoutLocks(updated));
             if (!rebuilt) throw new Error(t("status.revolveSettingsFailed"));
             sketchRebuilt(rebuilt, "status.revolveUpdated");
           }
@@ -23662,6 +23667,7 @@ export function LayerlingEditor({
           // anew (a drawer, a lid) needs the scene it was made for.
           const onlyTarget = sketchProfileReplaced || committedNextShapes.length === sceneRead.length && committedNextShapes.every((shape, index) => shape.id === target.id || shape === sceneRead[index]);
           if (!onlyTarget && projectShapesFingerprint(currentShapes()) !== projectShapesFingerprint(sceneRead)) throw new Error("The scene changed while updating; run the command again");
+          updated = { ...updated, ...sketchLocks };
           committedNextShapes = (onlyTarget ? currentShapes() : committedNextShapes).map((shape) => (shape.id === target.id ? updated : shape));
           sketchProfileDroppedEdges ||= sketchEdgesLost;
         }

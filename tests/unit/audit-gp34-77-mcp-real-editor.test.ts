@@ -263,6 +263,30 @@ describe("a drag held while the AI works", () => {
   });
 });
 
+describe("update_object locks a sketch body in the same call it builds it again (cross-read, 2)", () => {
+  const exact = { cadBrep: "brep", cadBrepFrame: { width: 20, depth: 20, height: 20, x: 0, z: 0 } };
+  const locks = [{ locked: true }, { shapeLocked: true }, {}];
+
+  it.each(locks)("with the width it asks for: %o", async (lock) => {
+    for (const ask of [{ stroke: { width: 2 } }, { silhouette: true }, { sketchOperation: "revolve" }]) {
+      const editor = await openEditor(exact);
+      expect(await editor.run("update_object", { id: "sketch", width: 40, ...ask, ...lock })).toMatchObject({ ok: true });
+      expect(seen.asked.width).toBeCloseTo(40, 6);
+      expect(editor.find("sketch")).toMatchObject({ width: 40, ...lock });
+      expect(await editor.states()).toBe(2);
+      await act(async () => root?.unmount());
+    }
+  });
+
+  it.each(locks)("with the height it asks for, built that high: %o", async (lock) => {
+    const editor = await openEditor({ ...exact, sketchOperation: "sweep", height: 30, elevation: 4 });
+    expect(await editor.run("update_object", { id: "sketch", sketchOperation: "extrude", height: 25, ...lock })).toMatchObject({ ok: true });
+    expect(seen.asked.height).toBe(25);
+    expect(editor.find("sketch")).toMatchObject({ height: 25, ...lock });
+    expect(editor.find("sketch").cadBrepFrame!.height).toBe(25);
+  });
+});
+
 describe("a U channel and its lid (cross-read, 1 and 4)", () => {
   const channelWithLid = async (of = "ch") => {
     const { newUChannelLid } = await import("@/lib/bentTubeLid");
@@ -292,6 +316,21 @@ describe("a U channel and its lid (cross-read, 1 and 4)", () => {
       expect(withUChannelLidFollowing(view().shapes, "ch").find((shape) => shape.id === "lid")!.width).toBeCloseTo(editor.find("lid").width, 6);
       expect(editor.find(change.id)).toMatchObject(change);
       expect(await editor.states()).toBe(2);
+      await act(async () => root?.unmount());
+    }
+  });
+
+  it("whose link is found again does not stop a sketch body's change when the person moves a third body", async () => {
+    const { withUChannelLidsFollowing } = await import("@/lib/bentTubeLid");
+    const [channel, lid] = await channelWithLid("ch-ungroup-1");
+    // The editor itself has not looked at the lid yet: its link is one from before an ungroup.
+    expect(withUChannelLidsFollowing([channel!, lid!], [channel!, lid!])[1]).not.toBe(lid);
+    for (const ask of [{ stroke: { width: 2 } }, { sketchOperation: "revolve" }]) {
+      const editor = await openEditor({}, [channel!, lid!]);
+      seen.meanwhile = () => view().onUpdateShapeBatch([{ id: "box", patch: { x: 90 } }]);
+      expect(await editor.run("update_object", { id: "sketch", ...ask })).toMatchObject({ ok: true });
+      expect(editor.find("box").x).toBe(90);
+      expect(editor.find("lid").bentTubeLid!.of).toBe("ch");
       await act(async () => root?.unmount());
     }
   });

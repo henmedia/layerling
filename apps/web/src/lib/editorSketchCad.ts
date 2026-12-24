@@ -935,19 +935,20 @@ export function switchedSketchBodyPlace(existing: WorkplaneShape, _operation: Sk
  * extruded, revolved it gives a vase. The new body takes the old one's place, name and colour and stands
  * where it stood, turned as it was, the middle of its foot where it was (switchedSketchBodyPlace). A revolve
  * takes the outline left of its axis; an extrusion made from another kind is 10 mm high, as a new sketch
- * is. Edge treatments go, as when a sketch is edited.
+ * is, unless `extrudeHeight` says otherwise. Edge treatments go, as when a sketch is edited.
  */
 export async function sketchBodyAsOperation(
   existing: WorkplaneShape,
   profile: SketchProfile,
   operation: SketchOperation,
   revolveSettings: Partial<SketchRevolveSettings> = existing.sketchRevolve ?? {},
+  extrudeHeight = 10,
 ) {
   const built = operation === "revolve"
     ? await shapeFromRevolvedSketchProfile(sketchProfileLeftOfAxis(profile), revolveSettings, null)
     : operation === "sweep"
       ? await cadShapeFromSketchSweep(profile, null)
-      : await cadShapeFromSketchProfile(profile, 10, null);
+      : await cadShapeFromSketchProfile(profile, extrudeHeight, null);
   if (!built) return null;
   // Under the same id the body keeps its folder, look and links too (carryPreservedShapeMetadata): without its
   // folder the object list took the switch for taking it out of the folder (Antigravity round 35).
