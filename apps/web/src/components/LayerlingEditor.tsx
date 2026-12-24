@@ -17018,7 +17018,7 @@ export function LayerlingEditor({
     const lower = keepDefaultName(source, canonicalizeShape({ ...below.group, name: source.name, color: source.color, groupOperation: "group" }));
     const bundle = groupedShape([lower, upper]);
     if (!bundle) return { ...inner, group: null, failureNotice: t("status.intersectionEmpty") };
-    return { ...inner, ...joinedCutNews(news, below), group: canonicalizeShape({ ...bundle, name: source.name, groupOperation: "bundle" }) };
+    return { ...inner, ...joinedCutNews(news, below), group: keepDefaultName(source, canonicalizeShape({ ...bundle, name: source.name, groupOperation: "bundle" })) };
   }, []);
 
   const applyHolePattern = useCallback(async () => {
