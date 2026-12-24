@@ -1775,6 +1775,8 @@ function componentOwners(cad: OcctKernel, shape: ShapeHandle, handles: ShapeHand
 let prepareBuildMs = 0;
 /** A body that took longer than this is not built a second time for a refused treatment: the page waits 30 s for the answer. */
 const EXACT_EDGES_MAX_BUILD_MS = 5_000;
+/** The refusal, the second build and a second try as long as the first are to stay below this, well within the page's 30 s (90 s for the largest size). */
+const EXACT_EDGES_MAX_ANSWER_MS = { preview: 20_000, largest: 60_000 };
 /** How far the volume of the body with exact edges may be from the held one's: on 16 sides its rims cut 2.2 % off the round end faces. */
 const EXACT_EDGES_VOLUME_SHARE = 0.03;
 
@@ -1828,6 +1830,8 @@ function edgesInTheSamePlace(cad: OcctKernel, from: SessionEdges, ids: readonly 
 async function withExactEdgeSession<R extends Extract<CadModifierWorkerRequest, { type: "preview" | "largest" }>, T>(
   cad: OcctKernel,
   request: R,
+  /** How long the held body took to refuse. */
+  refusalMs: number,
   use: (request: R, listed: (ids: number[]) => number[]) => Promise<T | null> | T | null,
   stillHeld: () => boolean = () => true,
 ): Promise<T | null> {
@@ -1837,6 +1841,7 @@ async function withExactEdgeSession<R extends Extract<CadModifierWorkerRequest, 
   if (request.endAmount !== undefined) return null;
   const parts = lastPrepare?.parts;
   if (!parts || lastPrepare?.exact || baseShape === null || exactReports.length === 0 || prepareBuildMs > EXACT_EDGES_MAX_BUILD_MS) return null;
+  if (2 * refusalMs + prepareBuildMs > EXACT_EDGES_MAX_ANSWER_MS[request.type]) return null;
   const held = { baseShape, baseSolids, edgeHandles, edgeOwners, edgeInfos };
   const counts = { exactReports, facetedMeshSolids, meshRebuiltSolids, exactHoleMeshBuilt, exactMeshTimeUp, mendedJoins };
   const timeUp = timeUpMeshSolids.slice();
@@ -1969,10 +1974,11 @@ async function bearbeiteAnfrage(request: CadModifierWorkerRequest, halter: { cad
     return;
   }
   if (baseShape === null) throw new Error("Prepare an object before previewing the modifier");
+  const asked = performance.now();
   if (request.type === "largest") {
     if (request.edgeIds.every((id) => edgeHandles[id] === undefined)) throw new Error("Select at least one highlighted edge");
     const found = await largestWorkingAmount(request, halter)
-      ?? (halter.cad === activeCad ? await withExactEdgeSession(activeCad, request, (exact) => largestWorkingAmount(exact, halter), () => halter.cad === activeCad) : null);
+      ?? (halter.cad === activeCad ? await withExactEdgeSession(activeCad, request, performance.now() - asked, (exact) => largestWorkingAmount(exact, halter), () => halter.cad === activeCad) : null);
     post({ type: "largest", requestId: request.requestId, amount: found?.amount ?? null, ...(found?.endAmount !== undefined ? { endAmount: found.endAmount } : {}) });
     return;
   }
@@ -1980,7 +1986,7 @@ async function bearbeiteAnfrage(request: CadModifierWorkerRequest, halter: { cad
     answerPreview(activeCad, request);
   } catch (error) {
     if (isFatalKernelFault(error)) throw error;
-    const answered = await withExactEdgeSession(activeCad, request, (exact, listed) => {
+    const answered = await withExactEdgeSession(activeCad, request, performance.now() - asked, (exact, listed) => {
       try {
         answerPreview(activeCad, exact, listed);
         return true;
