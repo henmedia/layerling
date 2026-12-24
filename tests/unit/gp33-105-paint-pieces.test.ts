@@ -9,6 +9,7 @@ import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { paintedWorldMesh } from "@/lib/paintMesh";
 import { meshIsClosed } from "@/lib/punchTool";
 import { separateMeshParts } from "@/lib/separatedParts";
+import { simplifyTrianglePositions } from "@/lib/meshSimplify";
 import { simplifiedMeshShape } from "@/lib/simplifiedMeshShape";
 import { SPLIT_CONNECTOR_DEFAULTS } from "@/lib/splitConnectors";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
@@ -187,6 +188,39 @@ describe("package 105: loose parts and a coarser mesh", () => {
     // A patch in the middle of a side that is two triangles now: no paint instead of a red side.
     const patch = painted(cells(10), (tri) => middle(tri)[1] > 9.99 && Math.hypot(middle(tri)[0], middle(tri)[2]) < 5);
     expect(simplifiedMeshShape(patch, cells(1).flat(2))!.paint).toBeUndefined();
+  });
+
+  it("Simplify checks each patch by itself: a small one it would tear takes the colour round it, a large one stays", async () => {
+    const YELLOW = "#FACC15";
+    const stroke = (mode: string, point: V, normal: V, color: string) => ({ mode, size: [40, 40, 40], point, normal, angle: 30, diameter: 9, color });
+    // As it comes back from a 3MF: a box with a yellow top and red circles on a side and on the top, cut into its mesh.
+    const box = { id: "box", name: "box", kind: "box", color: GREEN, x: 0, z: 0, elevation: 0, size: 40, width: 40, depth: 40, height: 40, rotation: 0, paint: [
+      stroke("fill", [0, 40, 0], [0, 1, 0], YELLOW), stroke("circle", [3, 18, 20], [0, 0, 1], RED), stroke("circle", [5, 40, 3], [0, 1, 0], RED),
+    ] } as unknown as WorkplaneShape;
+    const world = paintedWorldMesh(box)!;
+    const positions = world.mesh.faces.flatMap((face) => face.flatMap((corner) => world.mesh.vertices[corner]));
+    const kinds = world.faceColors.map((color) => color.toUpperCase());
+    const body = withSlicerPaint({ ...box, kind: "mesh", paint: undefined, importedMesh: { positions, baseWidth: 40, baseDepth: 40, baseHeight: 40, triangleCount: kinds.length, sourceFormat: "json" } } as WorkplaneShape,
+      kinds.map((color) => (color === GREEN ? "" : color)), new Map([[YELLOW, { color: YELLOW }], [RED.toUpperCase(), { color: RED }]]));
+    expect(red(body)).toBeGreaterThan(120);
+    for (const share of [0.8, 0.5, 0.2]) {
+      const simple = await simplifyTrianglePositions(positions, kinds.length * share, { keepEdges: true });
+      const result = areas(simplifiedMeshShape(body, simple.positions)!);
+      // Each circle whole or gone, and the top all yellow or with its circle.
+      const left = result[RED.toUpperCase()] ?? 0;
+      const circle = red(body) / 2;
+      expect(Math.min(...[0, 1, 2].map((count) => Math.abs(left - count * circle)))).toBeLessThan(circle * 0.1);
+      expect(result[YELLOW]).toBeGreaterThan(1600 - circle * 1.1);
+      expect(result[GREEN]).toBeGreaterThan(8000 - circle * 1.1);
+    }
+  });
+
+  it("Simplify keeps a small patch whose edges the new mesh still has, beside one it has none for", () => {
+    const small = (tri: V[]) => { const [x, y, z] = middle(tri); return y > 9.99 && x > 0 && z > 0; };
+    const torn = (tri: V[]) => { const [x, y, z] = middle(tri); return y < 0.01 && Math.hypot(x, z) < 4; };
+    const body = painted(cells(20), (tri) => small(tri) || torn(tri));
+    expect(red(body)).toBeGreaterThan(130);
+    expect(red(simplifiedMeshShape(body, cells(2).flat(2))!)).toBeCloseTo(100, 1);
   });
 
   it("Simplify keeps strokes made in layerling and does not bring paint to light that a group did not show", () => {
