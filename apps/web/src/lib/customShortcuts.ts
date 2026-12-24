@@ -132,6 +132,8 @@ const EDITOR_KEYS: readonly string[] = [
   "J", "Shift+J", "Alt+J",
   ..."0123456789".split("").flatMap((digit) => [digit, `Shift+${digit}`, `Alt+${digit}`]),
   "Shift+F1",
+  // They turn the view or move finely (#2996). No key of your own can go on an arrow; the interactive help asks here.
+  "Alt+←", "Alt+→", "Alt+↑", "Alt+↓",
 ];
 
 /** Keys the browser or the system keeps for itself, or that a page should not take away. */
