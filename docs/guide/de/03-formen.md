@@ -513,3 +513,5 @@ Das {{ui:shape.egg}} unter {{ui:library.section.basic}} ist zuerst ein massives 
 - {{ui:eggParts.crack}}: Eine Rille läuft im Zickzack um das Ei; {{ui:prop.eggCrackWidth}} und {{ui:prop.eggCrackDepth}} bestimmen sie. {{ui:eggParts.broken}}: zwei hohle Schalen, deren gezackte Ränder ineinanderpassen, ohne eine Verbindung, die sie hält. {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}} und {{ui:prop.eggCrackAt}} formen die Bruchkante in beiden Fällen.
 
 Hälften und Schalen stehen druckfertig nebeneinander; {{ui:inspector.separateParts}} macht zwei Objekte daraus. Sie sind schon hohl, und {{ui:prop.bentTubeWall}} legt fest, wie dick sie sind. In jeder Form ist das Ei ein exakter Körper, und der STEP-Export schreibt es auch so. Ein Ei am Stück höhlst du mit {{ui:editor.tool.hollow}} aus; hat es eine Bruchkante und wachsen die Wände {{ui:shell.direction.inward}}, wird es dabei zu einem Netz aus Dreiecken.
+
+![Vorn ein Ei aus zwei Hälften, die sich zusammenschrauben lassen, dahinter eines am Stück mit gezackter Bruchkante, daneben die Einstellungen mit Breite, Höhe, Teilen und breitester Stelle.](shot:egg)

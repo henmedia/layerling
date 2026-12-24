@@ -514,3 +514,5 @@ Ramka podąża za ustawieniami. Przeciąganie ramki lub wpisanie rozmiaru wybier
 - {{ui:eggParts.crack}}: rowek biegnie zygzakiem dookoła jajka; określają go {{ui:prop.eggCrackWidth}} i {{ui:prop.eggCrackDepth}}. {{ui:eggParts.broken}}: dwie puste skorupki, których ząbkowane krawędzie pasują do siebie, bez połączenia, które by je trzymało. {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}} i {{ui:prop.eggCrackAt}} kształtują pęknięcie w obu przypadkach.
 
 Połówki i skorupki stoją obok siebie, gotowe do druku; {{ui:inspector.separateParts}} robi z nich dwa obiekty. Są już puste w środku, a {{ui:prop.bentTubeWall}} określa, jak są grube. W każdej postaci jajko jest bryłą dokładną i tak zapisuje je eksport STEP. Jajko z jednej części wydrążysz narzędziem {{ui:editor.tool.hollow}}; jeśli ma pęknięcie, a ścianki rosną {{ui:shell.direction.inward}}, staje się przy tym siatką trójkątów.
+
+![Z przodu jajko z dwóch skręcanych połówek, za nim jajko z jednej części z ząbkowanym pęknięciem, obok ustawienia z szerokością, wysokością, częściami i najszerszym miejscem.](shot:egg)

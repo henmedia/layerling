@@ -514,3 +514,5 @@ O {{ui:shape.egg}} em {{ui:library.section.basic}} é no início um ovo maciço.
 - {{ui:eggParts.crack}}: um sulco contorna o ovo em zigue-zague; {{ui:prop.eggCrackWidth}} e {{ui:prop.eggCrackDepth}} o definem. {{ui:eggParts.broken}}: duas cascas ocas cujas bordas serrilhadas se encaixam uma na outra, sem uma junção que as segure. {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}} e {{ui:prop.eggCrackAt}} dão forma à rachadura nos dois casos.
 
 Metades e cascas ficam lado a lado, prontas para imprimir; {{ui:inspector.separateParts}} faz delas dois objetos. Elas já são ocas, e {{ui:prop.bentTubeWall}} define a grossura delas. Em todas as suas formas o ovo é um sólido exato, e a exportação STEP o grava assim. Um ovo de uma peça você esvazia com {{ui:editor.tool.hollow}}; se tiver uma rachadura e as paredes crescerem {{ui:shell.direction.inward}}, ele vira então uma malha de triângulos.
+
+![Na frente, um ovo em duas metades que se rosqueiam uma na outra; atrás, um de uma peça com uma rachadura serrilhada; ao lado, os ajustes com largura, altura, partes e ponto mais largo.](shot:egg)

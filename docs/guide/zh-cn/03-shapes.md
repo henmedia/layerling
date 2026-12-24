@@ -514,3 +514,5 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 - {{ui:eggParts.crack}}：一条槽沿锯齿线绕蛋一周，由{{ui:prop.eggCrackWidth}}和{{ui:prop.eggCrackDepth}}设定。{{ui:eggParts.broken}}：两片空心的蛋壳，锯齿状边缘彼此吻合，但没有固定它们的连接。在这两种情况下，{{ui:prop.eggTeeth}}、{{ui:prop.eggToothHeight}}和{{ui:prop.eggCrackAt}}都决定裂纹的形状。
 
 两半或两片蛋壳并排放置，可直接打印；{{ui:inspector.separateParts}}会把它们变成两个对象。它们本来就是空心的，厚度由{{ui:prop.bentTubeWall}}设定。无论哪种形式，蛋都是精确实体，STEP 导出也会照此写出。整体的蛋可用{{ui:editor.tool.hollow}}做成空心；如果带有裂纹且壁{{ui:shell.direction.inward}}生长，它会随之变成三角网格。
+
+![前面是由两半旋合而成的蛋，后面是带锯齿状裂纹的整体蛋，旁边的设置中有宽度、高度、部分和最宽处。](shot:egg)

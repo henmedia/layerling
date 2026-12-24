@@ -516,3 +516,5 @@ Rammen følger indstillingerne. Trækker du i rammen eller indtaster en størrel
 - {{ui:eggParts.crack}}: en rille løber i zigzag rundt om ægget; {{ui:prop.eggCrackWidth}} og {{ui:prop.eggCrackDepth}} bestemmer den. {{ui:eggParts.broken}}: to hule skaller, hvis takkede kanter passer ind i hinanden, uden en samling, der holder dem. {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}} og {{ui:prop.eggCrackAt}} former revnen i begge tilfælde.
 
 Halvdele og skaller står side om side, klar til print; {{ui:inspector.separateParts}} gør dem til to objekter. De er allerede hule, og {{ui:prop.bentTubeWall}} bestemmer, hvor tykke de er. I alle sine former er ægget et eksakt legeme, og STEP-eksporten skriver det sådan. Et æg i ét stykke huler du ud med {{ui:editor.tool.hollow}}; har det en revne, og vokser væggene {{ui:shell.direction.inward}}, bliver det samtidig til et net af trekanter.
+
+![Forrest et æg i to halvdele, der skrues sammen, bagved et i ét stykke med en takket revne, ved siden af indstillingerne med bredde, højde, dele og bredeste punkt.](shot:egg)

@@ -513,3 +513,5 @@ Rámeček se řídí nastavením. Tažení za rámeček nebo zadaný rozměr vez
 - {{ui:eggParts.crack}}: kolem vejce běží klikatá drážka; určují ji {{ui:prop.eggCrackWidth}} a {{ui:prop.eggCrackDepth}}. {{ui:eggParts.broken}}: dvě duté skořápky, jejichž zubaté okraje do sebe zapadají, bez spoje, který by je držel. {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}} a {{ui:prop.eggCrackAt}} tvarují prasklinu v obou případech.
 
 Poloviny i skořápky stojí vedle sebe, připravené k tisku; {{ui:inspector.separateParts}} z nich udělá dva objekty. Duté už jsou a {{ui:prop.bentTubeWall}} určuje, jak jsou silné. Ve všech podobách je vejce přesné těleso a export STEP ho tak i zapíše. Vejce z jednoho kusu vydlabete nástrojem {{ui:editor.tool.hollow}}; má-li prasklinu a stěny rostou {{ui:shell.direction.inward}}, stane se přitom sítí trojúhelníků.
+
+![Vpředu vejce ze dvou polovin, které se sešroubují, za ním vejce z jednoho kusu se zubatou prasklinou, vedle nich nastavení se šířkou, výškou, díly a nejširším místem.](shot:egg)

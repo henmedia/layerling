@@ -514,3 +514,5 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 - {{ui:eggParts.crack}}: 홈이 달걀 둘레를 지그재그로 돕니다. {{ui:prop.eggCrackWidth}}와 {{ui:prop.eggCrackDepth}}로 정합니다. {{ui:eggParts.broken}}: 들쭉날쭉한 가장자리가 서로 맞물리는 속 빈 껍데기 두 개이며, 둘을 잡아 주는 이음은 없습니다. 두 경우 모두 {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}}, {{ui:prop.eggCrackAt}}로 금의 모양을 정합니다.
 
 반쪽과 껍데기는 바로 출력할 수 있게 나란히 놓이며, {{ui:inspector.separateParts}}로 두 개의 객체가 됩니다. 이미 속이 비어 있고, 두께는 {{ui:prop.bentTubeWall}}로 정합니다. 어떤 형태든 달걀은 정밀 바디이며, STEP 내보내기에서도 그대로 저장됩니다. 한 조각 달걀은 {{ui:editor.tool.hollow}}로 속을 비웁니다. 금이 있는 달걀은 벽이 {{ui:shell.direction.inward}} 두꺼워지면 삼각형 메시가 됩니다.
+
+![앞에는 나사로 결합되는 두 반쪽 달걀, 그 뒤에는 들쭉날쭉한 금이 간 한 조각 달걀이 있고, 옆의 설정에는 너비, 높이, 부분, 가장 넓은 곳이 있습니다.](shot:egg)

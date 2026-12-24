@@ -514,3 +514,5 @@ Ramen följer inställningarna. Drar du i ramen eller skriver in en storlek tar 
 - {{ui:eggParts.crack}}: ett spår löper i sicksack runt ägget; {{ui:prop.eggCrackWidth}} och {{ui:prop.eggCrackDepth}} bestämmer det. {{ui:eggParts.broken}}: två ihåliga skal vars taggiga kanter passar i varandra, utan en fog som håller dem. {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}} och {{ui:prop.eggCrackAt}} formar sprickan i båda fallen.
 
 Halvor och skal står bredvid varandra, klara att skriva ut; {{ui:inspector.separateParts}} gör två objekt av dem. De är redan ihåliga, och {{ui:prop.bentTubeWall}} bestämmer hur tjocka de är. I alla sina former är ägget en exakt kropp, och STEP-exporten skriver det så. Ett ägg i ett stycke urholkar du med {{ui:editor.tool.hollow}}; har det en spricka och väggarna växer {{ui:shell.direction.inward}} blir det då ett nät av trianglar.
+
+![Längst fram ett ägg i två halvor som skruvas ihop, bakom det ett ägg i ett stycke med en taggig spricka, bredvid dem inställningarna med bredd, höjd, delar och bredaste punkt.](shot:egg)

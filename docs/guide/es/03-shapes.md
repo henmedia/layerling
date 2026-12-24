@@ -514,3 +514,5 @@ El {{ui:shape.egg}} de {{ui:library.section.basic}} es al principio un huevo mac
 - {{ui:eggParts.crack}}: una ranura rodea el huevo en zigzag; {{ui:prop.eggCrackWidth}} y {{ui:prop.eggCrackDepth}} la definen. {{ui:eggParts.broken}}: dos cáscaras huecas cuyos bordes dentados encajan entre sí, sin una unión que las sujete. {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}} y {{ui:prop.eggCrackAt}} dan forma a la grieta en ambos casos.
 
 Las mitades y las cáscaras están una junto a otra, listas para imprimir; {{ui:inspector.separateParts}} hace de ellas dos objetos. Ya son huecas, y {{ui:prop.bentTubeWall}} fija lo gruesas que son. En todas sus formas el huevo es un cuerpo exacto, y la exportación STEP lo escribe así. Un huevo de una pieza lo vacías con {{ui:editor.tool.hollow}}; si tiene una grieta y las paredes crecen {{ui:shell.direction.inward}}, se convierte entonces en una malla de triángulos.
+
+![Delante, un huevo en dos mitades que se enroscan entre sí; detrás, uno de una pieza con una grieta dentada; al lado, los ajustes con la anchura, la altura, las partes y el punto más ancho.](shot:egg)

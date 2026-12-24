@@ -514,3 +514,5 @@ Kotak mengikut tetapan. Menyeret kotak atau menaip saiz mengambil bilangan bulat
 - {{ui:eggParts.crack}}: satu alur mengelilingi telur secara zigzag; {{ui:prop.eggCrackWidth}} dan {{ui:prop.eggCrackDepth}} menetapkannya. {{ui:eggParts.broken}}: dua cangkerang berongga yang tepi bergeriginya sepadan antara satu sama lain, tanpa sambungan yang memegangnya. {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}} dan {{ui:prop.eggCrackAt}} membentuk retakan dalam kedua-dua kes.
 
 Belahan dan cangkerang terletak bersebelahan, sedia dicetak; {{ui:inspector.separateParts}} menjadikannya dua objek. Kedua-duanya sudah berongga, dan {{ui:prop.bentTubeWall}} menetapkan setebal mana ia. Dalam semua bentuknya telur ialah jasad tepat, dan eksport STEP menulisnya begitu. Telur satu keping dironggakkan dengan {{ui:editor.tool.hollow}}; jika ada retakan padanya dan dindingnya berkembang {{ui:shell.direction.inward}}, ia menjadi mesh segi tiga.
+
+![Di hadapan, telur dalam dua belahan yang diskru bersama; di belakangnya, telur satu keping dengan retakan bergerigi; di sebelahnya, tetapan dengan lebar, tinggi, bahagian dan titik terlebar.](shot:egg)

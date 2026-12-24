@@ -514,3 +514,5 @@ A {{ui:shape.egg}} az {{ui:library.section.basic}} között eleinte tömör toj�
 - {{ui:eggParts.crack}}: egy horony fut cikcakkban a tojás körül; a {{ui:prop.eggCrackWidth}} és a {{ui:prop.eggCrackDepth}} adja meg. {{ui:eggParts.broken}}: két üreges héj, amelyek csipkés pereme egymásba illik, összetartó kötés nélkül. {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}} és {{ui:prop.eggCrackAt}}: ezek adják meg a repedés alakját mindkét esetben.
 
 A felek és a héjak egymás mellett állnak, nyomtatásra készen; a {{ui:inspector.separateParts}} két objektumot csinál belőlük. Már üregesek, és a {{ui:prop.bentTubeWall}} adja meg, milyen vastagok. A tojás minden formájában pontos test, és a STEP-export is így írja ki. Az egy darabos tojást a {{ui:editor.tool.hollow}} eszközzel üregeled ki; ha repedés van rajta, és a falak {{ui:shell.direction.inward}} nőnek, közben háromszöghálóvá válik.
+
+![Elöl egy két összecsavarható félből álló tojás, mögötte egy egy darabos, csipkés repedéssel, mellettük a beállítások a szélességgel, a magassággal, a részekkel és a legszélesebb ponttal.](shot:egg)

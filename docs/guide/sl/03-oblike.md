@@ -514,3 +514,5 @@ Okvir sledi nastavitvam. Vlečenje okvirja ali vpis velikosti vzame najbližje c
 - {{ui:eggParts.crack}}: okoli jajca v cikcaku teče žleb; določata ga {{ui:prop.eggCrackWidth}} in {{ui:prop.eggCrackDepth}}. {{ui:eggParts.broken}}: dve votli lupini, katerih nazobčana robova se prilegata drug drugemu, brez spoja, ki bi ju držal. {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}} in {{ui:prop.eggCrackAt}} oblikujejo razpoko v obeh primerih.
 
 Polovici ali lupini stojita druga ob drugi, pripravljeni za tisk; {{ui:inspector.separateParts}} naredi iz njiju dva predmeta. Votli sta že, {{ui:prop.bentTubeWall}} pa določa, kako debeli sta. V vseh svojih oblikah je jajce natančno telo in izvoz STEP ga tako tudi zapiše. Jajce iz enega kosa izdolbeš z orodjem {{ui:editor.tool.hollow}}; če ima razpoko in stene rastejo {{ui:shell.direction.inward}}, pri tem postane mreža trikotnikov.
+
+![Spredaj jajce iz dveh polovic, ki se privijeta skupaj, za njim jajce iz enega kosa z nazobčano razpoko, zraven nastavitve s širino, višino, deli in najširšim mestom.](shot:egg)

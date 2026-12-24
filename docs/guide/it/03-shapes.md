@@ -514,3 +514,5 @@ Il riquadro segue le impostazioni. Trascinando il riquadro o digitando una misur
 - {{ui:eggParts.crack}}: una scanalatura gira a zigzag attorno all'uovo; {{ui:prop.eggCrackWidth}} e {{ui:prop.eggCrackDepth}} la regolano. {{ui:eggParts.broken}}: due gusci cavi i cui bordi dentellati combaciano, senza un giunto che li tenga. {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}} e {{ui:prop.eggCrackAt}} danno forma alla crepa in entrambi i casi.
 
 Metà e gusci stanno affiancati, pronti per la stampa; {{ui:inspector.separateParts}} ne fa due oggetti. Sono già cavi, e {{ui:prop.bentTubeWall}} stabilisce quanto sono spessi. In tutte le sue forme l'uovo è un corpo esatto, e l'esportazione STEP lo scrive così. Un uovo in un pezzo lo svuoti con {{ui:editor.tool.hollow}}; se ha una crepa e le pareti si sviluppano {{ui:shell.direction.inward}}, diventa allora una mesh di triangoli.
+
+![Davanti un uovo in due metà che si avvitano l'una nell'altra, dietro uno in un pezzo con una crepa dentellata, accanto le impostazioni con larghezza, altezza, parti e punto più largo.](shot:egg)

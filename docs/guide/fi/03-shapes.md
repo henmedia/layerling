@@ -514,3 +514,5 @@ Kehys seuraa asetuksia. Kehyksen vetäminen tai koon kirjoittaminen ottaa lähim
 - {{ui:eggParts.crack}}: ura kiertää munan siksakkina; {{ui:prop.eggCrackWidth}} ja {{ui:prop.eggCrackDepth}} määräävät sen. {{ui:eggParts.broken}}: kaksi onttoa kuorta, joiden sahalaitaiset reunat sopivat toisiinsa, ilman liitosta, joka pitäisi ne yhdessä. {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}} ja {{ui:prop.eggCrackAt}} muotoilevat halkeaman molemmissa tapauksissa.
 
 Puolikkaat ja kuoret seisovat vierekkäin valmiina tulostettaviksi; {{ui:inspector.separateParts}} tekee niistä kaksi kohdetta. Ne ovat jo onttoja, ja {{ui:prop.bentTubeWall}} määrää, kuinka paksuja ne ovat. Kaikissa muodoissaan muna on tarkka kappale, ja STEP-vienti kirjoittaa sen sellaisena. Yhtenäisen munan koverrat työkalulla {{ui:editor.tool.hollow}}; jos siinä on halkeama ja seinämät kasvavat {{ui:shell.direction.inward}}, siitä tulee samalla kolmioverkko.
+
+![Edessä muna kahtena puolikkaana, jotka kierretään yhteen, sen takana yhtenäinen muna, jossa on sahalaitainen halkeama, ja vieressä asetukset, joissa ovat leveys, korkeus, osat ja levein kohta.](shot:egg)

@@ -514,3 +514,5 @@ A caixa segue as definições. Arrastar a caixa ou escrever um tamanho escolhe o
 - {{ui:eggParts.crack}}: um sulco contorna o ovo em ziguezague; {{ui:prop.eggCrackWidth}} e {{ui:prop.eggCrackDepth}} definem-no. {{ui:eggParts.broken}}: duas cascas ocas cujos bordos serrilhados encaixam um no outro, sem uma união que as segure. {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}} e {{ui:prop.eggCrackAt}} dão forma à fenda nos dois casos.
 
 Metades e cascas ficam lado a lado, prontas a imprimir; {{ui:inspector.separateParts}} faz delas dois objetos. Já são ocas, e {{ui:prop.bentTubeWall}} define a sua grossura. Em todas as suas formas o ovo é um corpo exato, e a exportação STEP guarda-o assim. Para tornar oco um ovo de uma peça, use {{ui:editor.tool.hollow}}; se tiver uma fenda e as paredes crescerem {{ui:shell.direction.inward}}, passa então a ser uma malha de triângulos.
+
+![À frente, um ovo em duas metades que se enroscam uma na outra; atrás, um de uma peça com uma fenda serrilhada; ao lado, as definições com largura, altura, partes e ponto mais largo.](shot:egg)

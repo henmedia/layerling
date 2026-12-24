@@ -514,3 +514,5 @@ Le cadre suit les réglages. Tirer sur le cadre ou saisir une taille prend les t
 - {{ui:eggParts.crack}} : une rainure fait le tour de l'œuf en zigzag ; {{ui:prop.eggCrackWidth}} et {{ui:prop.eggCrackDepth}} la règlent. {{ui:eggParts.broken}} : deux coquilles creuses dont les bords dentelés s'emboîtent, sans assemblage qui les tienne. {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}} et {{ui:prop.eggCrackAt}} façonnent la fissure dans les deux cas.
 
 Moitiés et coquilles sont posées côte à côte, prêtes à imprimer ; {{ui:inspector.separateParts}} en fait deux objets. Elles sont déjà creuses, et {{ui:prop.bentTubeWall}} fixe leur épaisseur. Sous toutes ses formes, l'œuf est un corps exact, et l'export STEP l'écrit ainsi. Vous évidez un œuf d'une pièce avec {{ui:editor.tool.hollow}} ; s'il est fissuré et que les murs grandissent {{ui:shell.direction.inward}}, il devient alors un maillage de triangles.
+
+![Devant, un œuf en deux moitiés qui se vissent l'une dans l'autre, derrière, un œuf d'une pièce avec une fissure en dents de scie, à côté, les réglages avec la largeur, la hauteur, les parties et le point le plus large.](shot:egg)

@@ -514,3 +514,5 @@ Cadrul urmează setările. Tragerea cadrului sau introducerea unei mărimi ia ce
 - {{ui:eggParts.crack}}: un canal înconjoară oul în zigzag; {{ui:prop.eggCrackWidth}} și {{ui:prop.eggCrackDepth}} îl stabilesc. {{ui:eggParts.broken}}: două coji goale ale căror margini zimțate se potrivesc una în alta, fără o îmbinare care să le țină. {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}} și {{ui:prop.eggCrackAt}} dau forma crăpăturii în ambele cazuri.
 
 Jumătățile și cojile stau una lângă alta, gata de imprimat; {{ui:inspector.separateParts}} le transformă în două obiecte. Sunt deja goale, iar {{ui:prop.bentTubeWall}} stabilește cât de groase sunt. În toate formele sale, oul este un corp exact, iar exportul STEP îl scrie ca atare. Un ou dintr-o piesă îl scobiți cu {{ui:editor.tool.hollow}}; dacă are o crăpătură și pereții cresc {{ui:shell.direction.inward}}, devine atunci o plasă de triunghiuri.
+
+![În față un ou din două jumătăți care se înșurubează una în alta, în spate unul dintr-o piesă cu o crăpătură zimțată, alături setările cu lățimea, înălțimea, părțile și punctul cel mai lat.](shot:egg)

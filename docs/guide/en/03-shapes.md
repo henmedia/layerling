@@ -513,3 +513,5 @@ The box follows the settings. Dragging the box or typing a size takes the neares
 - {{ui:eggParts.crack}}: a groove runs round the egg in a zigzag; {{ui:prop.eggCrackWidth}} and {{ui:prop.eggCrackDepth}} set it. {{ui:eggParts.broken}}: two hollow shells whose jagged edges fit into each other, without a joint that holds them. {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}} and {{ui:prop.eggCrackAt}} shape the crack in both cases.
 
 Halves and shells stand side by side, ready to print; {{ui:inspector.separateParts}} makes two objects of them. They are hollow already, and {{ui:prop.bentTubeWall}} sets how thick they are. In all its forms the egg is an exact body, and the STEP export writes it as one. An egg in one piece you hollow with {{ui:editor.tool.hollow}}; if it has a crack and the walls grow {{ui:shell.direction.inward}}, it becomes a mesh of triangles.
+
+![In front an egg in two halves that screw together, behind it one in one piece with a jagged crack, beside them the settings with width, height, parts and widest point.](shot:egg)

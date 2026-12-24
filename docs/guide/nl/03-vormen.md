@@ -513,3 +513,5 @@ Het {{ui:shape.egg}} onder {{ui:library.section.basic}} is eerst een massief ei.
 - {{ui:eggParts.crack}}: een groef loopt in zigzag om het ei; {{ui:prop.eggCrackWidth}} en {{ui:prop.eggCrackDepth}} bepalen die. {{ui:eggParts.broken}}: twee holle schalen waarvan de gekartelde randen in elkaar passen, zonder verbinding die ze bij elkaar houdt. {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}} en {{ui:prop.eggCrackAt}} geven de barst in beide gevallen vorm.
 
 Helften en schalen staan naast elkaar, klaar om te printen; {{ui:inspector.separateParts}} maakt er twee objecten van. Ze zijn al hol, en {{ui:prop.bentTubeWall}} bepaalt hoe dik ze zijn. In al zijn vormen is het ei een exact lichaam, en de STEP-export schrijft het ook zo. Een ei uit één stuk hol je uit met {{ui:editor.tool.hollow}}; heeft het een barst en groeien de wanden {{ui:shell.direction.inward}}, dan wordt het daarbij een net van driehoeken.
+
+![Vooraan een ei uit twee helften die in elkaar worden geschroefd, erachter een ei uit één stuk met een gekartelde barst, ernaast de instellingen met breedte, hoogte, delen en breedste punt.](shot:egg)

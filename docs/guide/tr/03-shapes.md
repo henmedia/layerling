@@ -514,3 +514,5 @@ Zaten sahip olduğunuz yapı taşlarının çıkıntılarına uyar.
 - {{ui:eggParts.crack}}: bir oluk yumurtanın çevresini zikzak çizerek dolaşır; onu {{ui:prop.eggCrackWidth}} ve {{ui:prop.eggCrackDepth}} belirler. {{ui:eggParts.broken}}: tırtıklı kenarları birbirine oturan, içi boş iki kabuk; onları tutan bir bağlantı yoktur. {{ui:prop.eggTeeth}}, {{ui:prop.eggToothHeight}} ve {{ui:prop.eggCrackAt}} her iki durumda da çatlağa biçim verir.
 
 Yarımlar ve kabuklar yazdırılmaya hazır yan yana durur; {{ui:inspector.separateParts}} onları iki nesne yapar. İçleri zaten boştur ve ne kadar kalın olduklarını {{ui:prop.bentTubeWall}} belirler. Yumurta her biçimiyle tam gövdedir ve STEP dışa aktarımı onu öyle yazar. Tek parça bir yumurtanın içini {{ui:editor.tool.hollow}} ile oyarsınız; çatlağı varsa ve duvarlar {{ui:shell.direction.inward}} büyüyorsa bu sırada üçgen ağına dönüşür.
+
+![Önde birbirine vidalanan iki yarımdan oluşan bir yumurta, arkasında tırtıklı çatlağı olan tek parça bir yumurta, yanlarında genişlik, yükseklik, parçalar ve en geniş yer ile ayarlar.](shot:egg)
