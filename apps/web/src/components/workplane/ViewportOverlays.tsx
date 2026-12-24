@@ -1765,7 +1765,7 @@ function TapeTip({ className, x, top, children }: { className: string; x: number
 
 /** The centre hint, the thickness and the length of the second point, stacked above the pointer. */
 function TapeHoverReadouts({ hover }: { hover: NonNullable<TapeOverlayState["hover"]> }) {
-  const readout = hover.preview ?? (hover.thickness && !hover.centre
+  const readout = hover.preview !== undefined ? shownNumber(hover.preview) : (hover.thickness && !hover.centre
     ? t("camera.tapeThickness", { thickness: `${shownNumber(hover.thickness.text)} ${currentLengthUnitLabel()}` })
     : null);
   // On a centre the hint already sits there, so the length goes beyond it, on the same side.
@@ -1889,7 +1889,7 @@ export function TapeOverlay({
         const content = (
           <>
             {segment.axes ? <span className="tape-label-axes">{segment.axes}</span> : null}
-            {segment.label}
+            {shownNumber(segment.label)}
           </>
         );
         // What pointing at the label says: the body a typed length moves, or why it cannot be typed (Discussion #610).
@@ -1940,7 +1940,7 @@ export function TapeOverlay({
           x={hoveredSegment.labelX}
           top={hoveredSegment.labelY + (hoveredSegment.labelY <= hoveredSegment.midY ? -16 : 16)}
         >
-          {hoveredSegment.deltas}
+          {shownNumber(hoveredSegment.deltas)}
         </TapeTip>
       ) : null}
       {/* The readouts that follow the pointer. A dragged point shows its own coordinates there, so they keep quiet. */}
@@ -1949,7 +1949,7 @@ export function TapeOverlay({
         const place = tapeReadoutPlacement(hoveredPoint.screenY, 1);
         return (
           <TapeTip className={`tape-tip ${place.above ? "above" : ""}`} x={hoveredPoint.screenX} top={place.above ? hoveredPoint.screenY - 10 : place.top}>
-            {hoveredPoint.coordinates}
+            {shownNumber(hoveredPoint.coordinates)}
           </TapeTip>
         );
       })() : null}

@@ -3,6 +3,7 @@ import type { Dispatch, MutableRefObject, SetStateAction } from "react";
 import { outwardFaceNormal } from "@/lib/layFlat";
 import { angleAtVertex, angleBetweenFaces, anglesAgainstAxes, facetOfCurvedSurface, formatAxisAngles, formatFaceAngles, formatProtractorAngle, pointAsSeen, straightViewAxis, type ProtractorView } from "@/lib/protractor";
 import { planarFaceTriangles } from "@/lib/rotationPivot";
+import { shownNumber } from "@/lib/i18n";
 import { findShapeObject, measuredShapeObject, opaqueShapeSurfaces, projectSegmentToScreen, projectToScreenInFront, tapePointWorld, tapeShapeDimensions, viewScreenSize, worldPointHidden, type TapePoint, type ThreeState } from "./ViewportOverlays";
 import { mmPerScreenPixel } from "@/lib/workplaneGrid";
 import { aimPickRay, firstShapeHit, RENDER_LAYER_SHAPES, worldTrianglePositions } from "./viewportPicking";
@@ -432,7 +433,7 @@ export function ProtractorOverlay({ overlay }: { overlay: ProtractorOverlayState
         ))}
         {overlay.hover ? <circle className={`protractor-hover ${overlay.hover.hidden ? "hidden" : ""}`} cx={overlay.hover.x} cy={overlay.hover.y} r="5" /> : null}
       </svg>
-      {overlay.label ? <span className="tape-label protractor-label" style={{ left: overlay.label.x, top: overlay.label.y }}>{overlay.label.text}</span> : null}
+      {overlay.label ? <span className="tape-label protractor-label" style={{ left: overlay.label.x, top: overlay.label.y }}>{shownNumber(overlay.label.text)}</span> : null}
     </div>
   );
 }
