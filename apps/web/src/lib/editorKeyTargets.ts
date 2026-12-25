@@ -21,7 +21,8 @@ export function blocksToolEnter(target: EventTarget | null) {
   const element = target instanceof HTMLElement ? target : null;
   if (!element) return false;
   if (element instanceof HTMLInputElement && element.type === "range") return false;
-  return Boolean(element.closest("input, select, textarea, button, [contenteditable='true']"));
+  // A link (the panel's question mark) and the head of a folded section are opened with Enter as well.
+  return Boolean(element.closest("input, select, textarea, button, a[href], summary, [contenteditable='true']"));
 }
 
 /**
