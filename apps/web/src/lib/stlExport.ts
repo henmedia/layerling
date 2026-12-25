@@ -24,6 +24,11 @@ function normalFor(a: MeshPoint, b: MeshPoint, c: MeshPoint): [number, number, n
   return [nx / length, ny / length, nz / length];
 }
 
+/** As the 3MF and OBJ writers refuse it: a slicer cannot read such a triangle. One number that is none makes the sum none. */
+function refuseNonFinite(sum: number) {
+  if (!Number.isFinite(sum)) throw new Error("Mesh contains a non-finite vertex");
+}
+
 function writePoint(view: DataView, offset: number, point: MeshPoint) {
   view.setFloat32(offset, point[0], true);
   view.setFloat32(offset + 4, point[1], true);
@@ -54,6 +59,7 @@ export function exportMeshesToStl(meshes: readonly StlExportMesh[]): ArrayBuffer
       const a = layerlingToZUp(mesh.vertices[ai]);
       const b = layerlingToZUp(mesh.vertices[bi]);
       const c = layerlingToZUp(mesh.vertices[ci]);
+      refuseNonFinite(a[0] + a[1] + a[2] + b[0] + b[1] + b[2] + c[0] + c[1] + c[2]);
       const n = normalFor(a, b, c);
       offset = writePoint(view, offset, n);
       offset = writePoint(view, offset, a);
@@ -102,6 +108,7 @@ export function exportTriangleSoupsToStl(soups: readonly StlExportSoup[]): Array
       const ax = positions[at], ay = -positions[at + 2], az = positions[at + 1];
       const bx = positions[second], by = -positions[second + 2], bz = positions[second + 1];
       const cx = positions[third], cy = -positions[third + 2], cz = positions[third + 1];
+      refuseNonFinite(ax + ay + az + bx + by + bz + cx + cy + cz);
       const ux = bx - ax, uy = by - ay, uz = bz - az;
       const vx = cx - ax, vy = cy - ay, vz = cz - az;
       const nx = uy * vz - uz * vy;
