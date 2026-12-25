@@ -8675,6 +8675,8 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "iconTag.part": "Obrys vytvořit z",
   "iconTag.part.dark": "Tmavé části",
   "iconTag.part.light": "Světlé části",
+  "iconTag.part.whole": "Celý obrázek",
+  "iconTag.wholeNeedsTransparent": "Celý obrázek: jen pro obrázek s průhledným pozadím.",
   "iconTag.partHint": "Obrázek se převede na obrys. Vyberte, která jeho část se má stát symbolem.",
   "export.stlNewFile": "Zeptá se, kam uložit {name}",
   "workspace.customSnapGridParts": "Také polovinu a čtvrtinu",

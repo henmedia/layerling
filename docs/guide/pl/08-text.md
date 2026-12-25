@@ -165,7 +165,7 @@ Karta {{ui:iconTag.title}} na górze ustawień zawiera:
 
 SVG potrzebuje zamkniętych konturów. Rysunek z samych otwartych linii nie może stać się plakietką. Bryła ze szkicu, której wypełnieniem jest linia, zachowuje to: ikoną jest powierzchnia tej linii.
 
-**Obraz (PNG albo JPG)** zostaje obrysowany konturem, a podgląd pokazuje kontur. W {{ui:iconTag.part}} wybierasz, czy ikoną ma być {{ui:iconTag.part.dark}}, czy {{ui:iconTag.part.light}}. Na początku jest to część, która nie jest tłem. Przezroczyste piksele nigdy nie należą do ikony. SVG, który zawiera tylko jeden obraz, tak jak Inkscape zapisuje zaimportowaną bitmapę, jest obrysowywany tak samo. Kontur podąża za pikselami, więc mały obraz daje poszarpaną krawędź. Najlepiej działają obrazy od kilkuset pikseli w górę. {{ui:iconTag.replace}} bierze tę część obrazu, która nie jest jego tłem.
+**Obraz (PNG albo JPG)** zostaje obrysowany konturem, a podgląd pokazuje kontur. W {{ui:iconTag.part}} wybierasz, czy ikoną ma być {{ui:iconTag.part.dark}}, czy {{ui:iconTag.part.light}}. Na początku jest to część, która nie jest tłem. Przy przezroczystym tle jest trzecia możliwość, {{ui:iconTag.part.whole}}: wszystko, co nie jest przezroczyste, bez względu na kolor, jako jeden pełny kształt bez linii w środku. Jeśli obraz nie ma przezroczystości, ta możliwość jest wyszarzona. Przezroczyste piksele nigdy nie należą do ikony. SVG, który zawiera tylko jeden obraz, tak jak Inkscape zapisuje zaimportowaną bitmapę, jest obrysowywany tak samo. Kontur podąża za pikselami, więc mały obraz daje poszarpaną krawędź. Najlepiej działają obrazy od kilkuset pikseli w górę. {{ui:iconTag.replace}} bierze tę część obrazu, która nie jest jego tłem.
 
 ## Kody QR
 

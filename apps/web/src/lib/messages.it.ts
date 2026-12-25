@@ -4898,6 +4898,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "iconTag.part": "Tracciato da",
   "iconTag.part.dark": "Parte scura",
   "iconTag.part.light": "Parte chiara",
+  "iconTag.part.whole": "Immagine intera",
+  "iconTag.wholeNeedsTransparent": "Immagine intera: solo per un’immagine con sfondo trasparente.",
   "iconTag.partHint": "L'immagine viene ricalcata in un contorno. Scegli quale parte deve diventare l'icona.",
   "status.iconReplaced": "Icona sostituita con «{name}»",
   "status.iconLayered": "Icona suddivisa in {count} livelli",

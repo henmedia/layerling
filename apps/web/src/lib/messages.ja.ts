@@ -4824,6 +4824,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "iconTag.part": "なぞる部分",
   "iconTag.part.dark": "暗い部分",
   "iconTag.part.light": "明るい部分",
+  "iconTag.part.whole": "画像全体",
+  "iconTag.wholeNeedsTransparent": "画像全体は、背景が透明な画像でだけ使えます。",
   "iconTag.partHint": "絵をなぞって輪郭にします。どの部分をアイコンにするか選んでください。",
   "status.iconReplaced": "アイコンを「{name}」に置き換えました",
   "status.iconLayered": "アイコンを{count}枚のレイヤーに分けました",

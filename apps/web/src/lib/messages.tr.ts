@@ -4816,6 +4816,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "iconTag.part": "Neyden çizildi",
   "iconTag.part.dark": "Koyu kısım",
   "iconTag.part.light": "Açık kısım",
+  "iconTag.part.whole": "Resmin tamamı",
+  "iconTag.wholeNeedsTransparent": "Resmin tamamı: yalnızca saydam arka planlı resimler için.",
   "iconTag.partHint": "Resim bir dış hatta çevrilir. Hangi kısmının simge olacağını seçin.",
   "status.iconReplaced": "Simge \"{name}\" ile değiştirildi",
   "status.iconLayered": "Simge {count} katmana ayrıldı",

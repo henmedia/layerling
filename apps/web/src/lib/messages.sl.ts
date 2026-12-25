@@ -8527,6 +8527,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "iconTag.part": "Izsledeno iz",
   "iconTag.part.dark": "Temen del",
   "iconTag.part.light": "Svetel del",
+  "iconTag.part.whole": "Celotna slika",
+  "iconTag.wholeNeedsTransparent": "Celotna slika: samo za sliko s prozornim ozadjem.",
   "iconTag.partHint": "Slika se izsledi v obris. Izberi, kateri njen del postane simbol.",
   "status.iconReplaced": "Simbol zamenjan z »{name}«",
   "status.iconLayered": "Simbol razdeljen na plasti ({count})",

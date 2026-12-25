@@ -4816,6 +4816,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "iconTag.part": "Jäljitettävä osa",
   "iconTag.part.dark": "Tumma osa",
   "iconTag.part.light": "Vaalea osa",
+  "iconTag.part.whole": "Koko kuva",
+  "iconTag.wholeNeedsTransparent": "Koko kuva: vain kuvalle, jossa on läpinäkyvä tausta.",
   "iconTag.partHint": "Kuva jäljitetään ääriviivaksi. Valitse, kumpi osa siitä muuttuu kuvakkeeksi.",
   "status.iconReplaced": "Kuvake korvattu tiedostolla ”{name}”",
   "status.iconLayered": "Kuvake jaettu {count} kerrokseen",

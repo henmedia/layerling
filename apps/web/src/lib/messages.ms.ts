@@ -4816,6 +4816,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "iconTag.part": "Dikesan daripada",
   "iconTag.part.dark": "Bahagian gelap",
   "iconTag.part.light": "Bahagian cerah",
+  "iconTag.part.whole": "Seluruh gambar",
+  "iconTag.wholeNeedsTransparent": "Seluruh gambar: hanya untuk gambar dengan latar belakang lut sinar.",
   "iconTag.partHint": "Gambar dikesan menjadi garisan luar. Pilih bahagian gambar yang akan menjadi ikon.",
   "status.iconReplaced": "Ikon digantikan dengan “{name}”",
   "status.iconLayered": "Ikon dipecahkan kepada {count} lapisan",

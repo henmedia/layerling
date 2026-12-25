@@ -4816,6 +4816,8 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "iconTag.part": "Parte a contornar",
   "iconTag.part.dark": "Parte escura",
   "iconTag.part.light": "Parte clara",
+  "iconTag.part.whole": "Imagem completa",
+  "iconTag.wholeNeedsTransparent": "Imagem completa: só para uma imagem com fundo transparente.",
   "iconTag.partHint": "A imagem é convertida num contorno. Escolhe a parte que dará origem ao ícone.",
   "status.iconReplaced": "Ícone substituído por \"{name}\"",
   "status.iconLayered": "Ícone dividido em {count} camadas",

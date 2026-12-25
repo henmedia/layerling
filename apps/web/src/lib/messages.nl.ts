@@ -4833,6 +4833,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "iconTag.part": "Overgetrokken van",
   "iconTag.part.dark": "Donker deel",
   "iconTag.part.light": "Licht deel",
+  "iconTag.part.whole": "Hele afbeelding",
+  "iconTag.wholeNeedsTransparent": "Hele afbeelding: alleen voor een afbeelding met een doorzichtige achtergrond.",
   "iconTag.partHint": "De afbeelding wordt overgetrokken tot een omtrek. Kies welk deel ervan het icoon wordt.",
   "status.iconReplaced": "Icoon vervangen door \"{name}\"",
   "status.iconLayered": "Icoon in {count} lagen gesplitst",

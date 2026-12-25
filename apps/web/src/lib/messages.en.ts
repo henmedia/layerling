@@ -4833,6 +4833,8 @@ export const MESSAGES_EN = {
   "iconTag.part": "Traced from",
   "iconTag.part.dark": "Dark part",
   "iconTag.part.light": "Light part",
+  "iconTag.part.whole": "Whole picture",
+  "iconTag.wholeNeedsTransparent": "Whole picture: only for a picture with a transparent background.",
   "iconTag.partHint": "The picture is traced into an outline. Choose which part of it becomes the icon.",
   "status.iconReplaced": "Icon replaced by \"{name}\"",
   "status.iconLayered": "Icon split into {count} layers",

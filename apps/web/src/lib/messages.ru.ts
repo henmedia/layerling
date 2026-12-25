@@ -5252,6 +5252,8 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "iconTag.part": "Обвести по",
   "iconTag.part.dark": "Тёмной части",
   "iconTag.part.light": "Светлой части",
+  "iconTag.part.whole": "Всё изображение",
+  "iconTag.wholeNeedsTransparent": "Всё изображение: только для изображения с прозрачным фоном.",
   "iconTag.partHint": "Изображение обводится в контур. Выберите, какая его часть станет значком.",
   "status.iconReplaced": "Значок заменён на «{name}»",
   "status.iconLayered": "Значок разбит на слои: {count}",

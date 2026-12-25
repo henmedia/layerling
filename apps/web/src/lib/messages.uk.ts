@@ -5240,6 +5240,8 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "iconTag.part": "Обведено за",
   "iconTag.part.dark": "Темна частина",
   "iconTag.part.light": "Світла частина",
+  "iconTag.part.whole": "Усе зображення",
+  "iconTag.wholeNeedsTransparent": "Усе зображення: лише для зображення з прозорим тлом.",
   "iconTag.partHint": "Зображення обводиться контуром. Виберіть, яка його частина стане іконкою.",
   "status.iconReplaced": "Іконку замінено на «{name}»",
   "status.iconLayered": "Іконку розділено на шари: {count}",

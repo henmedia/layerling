@@ -8153,6 +8153,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "iconTag.part": "Sporet fra",
   "iconTag.part.dark": "Mørk del",
   "iconTag.part.light": "Lys del",
+  "iconTag.part.whole": "Hele billedet",
+  "iconTag.wholeNeedsTransparent": "Hele billedet: kun til et billede med gennemsigtig baggrund.",
   "iconTag.partHint": "Billedet spores til et omrids. Vælg hvilken del af det der bliver ikonet.",
   "notice.backupAllThere": "Alle {count} designs fra {name} er allerede her, intet tilføjet.",
   "notice.designList": "Designlisten er gemt ({count})",

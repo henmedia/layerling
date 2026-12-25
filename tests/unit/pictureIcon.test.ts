@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { iconFileName, importedPictureTrace, isPictureFile, pictureHasTransparentEdge, pictureShapePart, svgEmbeddedPicture, tracedIconSource } from "@/lib/pictureIcon";
+import { iconFileName, importedPictureTrace, isPictureFile, pictureHasTransparency, pictureHasTransparentEdge, pictureShapePart, svgEmbeddedPicture, tracedIconSource } from "@/lib/pictureIcon";
 import { validateSvgSourcePreflight } from "@/lib/svgImport";
 import { localizedError } from "@/lib/userErrors";
 import { t } from "@/lib/i18n";
@@ -86,6 +86,34 @@ describe("a picture as an icon (#359)", () => {
     expect(traced.picture).toBe(whiteOnBlack);
     // The dark part is the black square round the disc, with the disc cut out of it.
     expect(tracedIconSource("disc", whiteOnBlack, "dark").part).toBe("dark");
+  });
+
+  it("takes the whole picture on a transparent background, dark and light parts alike (Discussion #3059)", () => {
+    // A light board with a dark mast under it: each part alone leaves the other out.
+    const surfer = picture(60, 60, (x, y) => {
+      if (y >= 20 && y < 28 && x >= 5 && x < 55) return WHITE;
+      if (y >= 28 && y < 55 && x >= 26 && x < 34) return BLACK;
+      return CLEAR;
+    });
+    const height = (part?: "dark" | "light" | "whole") => {
+      const numbers = [...(/d="([^"]*)"/.exec(tracedIconSource("surfer", surfer, part).svg)?.[1] ?? "").matchAll(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g)].map((match) => Number(match[2]));
+      return Math.max(...numbers) - Math.min(...numbers);
+    };
+    expect(height("light")).toBeCloseTo(8, 0);
+    expect(height("dark")).toBeCloseTo(27, 0);
+    expect(height("whole")).toBeCloseTo(35, 0);
+    expect(tracedIconSource("surfer", surfer, "whole").part).toBe("whole");
+    // It is never chosen by itself.
+    expect(tracedIconSource("surfer", surfer).part).toBe("light");
+  });
+
+  it("offers the whole picture only where something of it is transparent", () => {
+    expect(pictureHasTransparency(picture(60, 60, (x, y) => (inDisc(x, y) ? BLACK : CLEAR)))).toBe(true);
+    // An app icon with rounded corners: its edge is mostly opaque, its corners still say what it is.
+    expect(pictureHasTransparency(picture(60, 60, (x, y) => (Math.min(x, 59 - x) + Math.min(y, 59 - y) < 6 ? CLEAR : BLACK)))).toBe(true);
+    expect(pictureHasTransparency(picture(60, 60, (x, y) => (inDisc(x, y) ? BLACK : WHITE)))).toBe(false);
+    // A few stray pixels are no background.
+    expect(pictureHasTransparency(picture(60, 60, (x, y) => (y === 0 && x < 5 ? CLEAR : WHITE)))).toBe(false);
   });
 });
 

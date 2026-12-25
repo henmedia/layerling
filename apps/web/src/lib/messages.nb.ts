@@ -4816,6 +4816,8 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "iconTag.part": "Sporet fra",
   "iconTag.part.dark": "Mørk del",
   "iconTag.part.light": "Lys del",
+  "iconTag.part.whole": "Hele bildet",
+  "iconTag.wholeNeedsTransparent": "Hele bildet: bare for et bilde med gjennomsiktig bakgrunn.",
   "iconTag.partHint": "Bildet spores til et omriss. Velg hvilken del av det som skal bli ikonet.",
   "status.iconReplaced": "Ikon erstattet med «{name}»",
   "status.iconLayered": "Ikon delt inn i {count} lag",

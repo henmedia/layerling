@@ -4905,6 +4905,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "iconTag.part": "Spårad från",
   "iconTag.part.dark": "Mörk del",
   "iconTag.part.light": "Ljus del",
+  "iconTag.part.whole": "Hela bilden",
+  "iconTag.wholeNeedsTransparent": "Hela bilden: bara för en bild med genomskinlig bakgrund.",
   "iconTag.partHint": "Bilden spåras till en kontur. Välj vilken del av den som blir ikonen.",
   "status.iconReplaced": "Ikonen ersatt med \"{name}\"",
   "status.iconLayered": "Ikonen uppdelad i {count} lager",

@@ -4974,6 +4974,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "iconTag.part": "הומר מ-",
   "iconTag.part.dark": "החלק הכהה",
   "iconTag.part.light": "החלק הבהיר",
+  "iconTag.part.whole": "התמונה כולה",
+  "iconTag.wholeNeedsTransparent": "התמונה כולה: רק לתמונה עם רקע שקוף.",
   "iconTag.partHint": "התמונה מומרת לקו מתאר. יש לבחור איזה חלק ממנה הופך לסמל.",
   "status.iconReplaced": "הסמל הוחלף ב«{name}»",
   "status.iconLayered": "הסמל פוצל ל-{count} שכבות",

@@ -4816,6 +4816,8 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "iconTag.part": "แปลงเส้นขอบจาก",
   "iconTag.part.dark": "ส่วนสีเข้ม",
   "iconTag.part.light": "ส่วนสีอ่อน",
+  "iconTag.part.whole": "ทั้งรูป",
+  "iconTag.wholeNeedsTransparent": "ทั้งรูป: ใช้ได้เฉพาะรูปที่มีพื้นหลังโปร่งใส",
   "iconTag.partHint": "รูปจะถูกแปลงเป็นเส้นขอบ เลือกว่าส่วนใดของรูปจะกลายเป็นไอคอน",
   "status.iconReplaced": "เปลี่ยนไอคอนเป็น \"{name}\" แล้ว",
   "status.iconLayered": "แบ่งไอคอนเป็น {count} ชั้นแล้ว",
