@@ -2,7 +2,8 @@ import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { describe, expect, it } from "vitest";
 import { editorHistoryEntry } from "@/lib/editorHistory";
 import { exportLylProject, forgetProjectPackingCaches, importLylProject, inspectLylProjectPackage, LYL_FORMAT_VERSION, LYL_PAINT_FILES_FORMAT_VERSION, LYL_SETTING_PICTURES_FORMAT_VERSION, lylPackageFitsItsDirectory, withLylProjectName, type LylProjectDocumentV1 } from "@/lib/lylProject";
-import { PAINT_MAX_STROKES, type PaintStroke } from "@/lib/paint";
+import type { PaintStroke } from "@/lib/paint";
+import { PAINT_MAX_STORED_STROKES } from "@/lib/paintFiles";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -142,7 +143,7 @@ describe("the paint of a finely painted body in a .lyl package", () => {
     await expect(importLylProject(await swap({}))).rejects.toThrow("damaged paint");
     await expect(importLylProject(rewrite(bytes, (document) => {
       const paint = paintOf(document).paint as unknown[];
-      paintOf(document).paint = Array.from({ length: PAINT_MAX_STROKES }, () => circle(1)).concat(paint as never);
+      paintOf(document).paint = Array.from({ length: PAINT_MAX_STORED_STROKES }, () => circle(1)).concat(paint as never);
     }))).rejects.toThrow("paint strokes");
   }, 30_000);
 });
