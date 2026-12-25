@@ -146,6 +146,8 @@ type GroupDisplayMesh = NonNullable<WorkplaneShape["importedMesh"]>;
 type GroupDisplayEntry = { key: string; mesh: GroupDisplayMesh | null; round: number };
 const displayGroupMeshes = new Map<string, GroupDisplayEntry>();
 const DISPLAY_GROUP_MESH_LIMIT = 512;
+/** The design drawn last, its hidden bodies too: a group of it keeps its merged body whatever the limit says. */
+let drawnDesign: readonly WorkplaneShape[] = [];
 /**
  * A group is merged this long after its last change, not while it is drawn: the union took 219 ms for 40 cylinders
  * and the part colours 2.6 s more, so a group being stretched or reshaped shows its separate parts and becomes
@@ -227,12 +229,39 @@ function mergeNextGroup() {
   displayGroupMeshes.delete(id);
   displayGroupMeshes.set(id, { key, mesh, round: ++groupDisplayRound });
   groupDisplayChanges += 1;
-  while (displayGroupMeshes.size > DISPLAY_GROUP_MESH_LIMIT) {
-    const oldest = displayGroupMeshes.keys().next().value;
-    if (oldest === undefined) break;
-    displayGroupMeshes.delete(oldest);
-  }
+  trimGroupDisplayMeshes();
   return true;
+}
+
+/** The ids of the shapes and of all the parts within them. */
+function shapeIdsWithin(shapes: readonly WorkplaneShape[]) {
+  const ids = new Set<string>();
+  const walk = (list: readonly WorkplaneShape[]) => list.forEach((shape) => {
+    ids.add(shape.id);
+    if (shape.groupedShapes?.length) walk(shape.groupedShapes);
+  });
+  walk(shapes);
+  return ids;
+}
+
+/**
+ * Past the limit the merged bodies of groups no longer in the design go, the oldest first; Undo merges such a group
+ * again. One the design still has never goes: drawn without it, it asks for its merge at once, which would push out
+ * the next one, without end (a design with more groups than DISPLAY_GROUP_MESH_LIMIT did so).
+ * No limit on their triangles: merging one again takes 0.4 s for 45,000, 1.2 s with Multicolor, at an Undo.
+ */
+function trimGroupDisplayMeshes() {
+  if (displayGroupMeshes.size <= DISPLAY_GROUP_MESH_LIMIT) return;
+  const keep = shapeIdsWithin(drawnDesign);
+  for (const id of [...displayGroupMeshes.keys()].slice(0, -1)) {
+    if (displayGroupMeshes.size <= DISPLAY_GROUP_MESH_LIMIT) return;
+    if (!keep.has(id)) displayGroupMeshes.delete(id);
+  }
+}
+
+/** The groups whose merged body is kept, the oldest first: for tests. */
+export function groupDisplayMeshesKept() {
+  return [...displayGroupMeshes.keys()];
 }
 
 /**
@@ -241,12 +270,8 @@ function mergeNextGroup() {
  * display geometry) for the rest of the session.
  */
 export function forgetGroupDisplayMeshes(keepShapes: readonly WorkplaneShape[] = []) {
-  const keep = new Set<string>();
-  const walk = (list: readonly WorkplaneShape[]) => list.forEach((shape) => {
-    keep.add(shape.id);
-    if (shape.groupedShapes?.length) walk(shape.groupedShapes);
-  });
-  walk(keepShapes);
+  const keep = shapeIdsWithin(keepShapes);
+  drawnDesign = keepShapes;
   for (const id of [...pendingGroupMerges.keys()]) if (!keep.has(id)) pendingGroupMerges.delete(id);
   for (const id of [...displayGroupMeshes.keys()]) if (!keep.has(id) && displayGroupMeshes.delete(id)) groupDisplayChanges += 1;
   if (pendingGroupMerges.size === 0 && groupMergeTimer !== undefined) {
@@ -2853,6 +2878,7 @@ export function withColorPreviewSuspended<T>(state: ThreeState | null, run: () =
 
 export function rebuildShapes(...[state, shapes, ...rest]: Parameters<typeof drawShapes>) {
   if (!state) return;
+  drawnDesign = shapes;
   const drawn: DrawnColors[] = [];
   const asked = new Set<object>();
   drawnColors = drawn;
