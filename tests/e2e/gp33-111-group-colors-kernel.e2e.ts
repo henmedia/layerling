@@ -749,4 +749,18 @@ describe("the next step on a body that was a Multicolor group (gp33-113)", () =>
     expectHalves(takenOff(outward, 1));
     expectHalves(withPaintSince(outward, await step(twice, "shell", 1.5, none, TOP)));
   });
+
+  it("round 4, 2: colours passed on hold when a step is taken off that had laid open a hidden part", async () => {
+    const PURPLE = "#7c3aed";
+    const body = await group([box("red", RED, -20), box("green", GREEN, 0), box("purple", PURPLE, 20, { width: 10, depth: 10, height: 6, elevation: 1.5 }), box("blue", BLUE, 20), hole(-20)]);
+    const rounded = await step(body, "fillet", 2, frontTop);
+    const hollowed = await step(rounded, "shell", 2, none, TOP);
+    expect(areaOf(facesOf(hollowed), PURPLE)).toBeGreaterThan(50);
+    expect(rounded.color.toLowerCase()).toBe(RED);
+    for (const [to, expected] of [[{ [RED]: GREEN, [GREEN]: YELLOW }, [GREEN, YELLOW, BLUE]], [{ [RED]: BLUE, [BLUE]: RED }, [BLUE, GREEN, RED]]] as [Record<string, string>, string[]][]) {
+      expectThirds(takenOff(recolored(hollowed, to), 1), expected);
+    }
+    // Black, the first colour a label for the bare ground could be, and a thinner wall, on which the hidden part is hidden again.
+    expectThirds(withPaintSince(recolored(hollowed, { [RED]: "#000000" }), await step(rounded, "shell", 1, none, TOP)), ["#000000", GREEN, BLUE]);
+  });
 });

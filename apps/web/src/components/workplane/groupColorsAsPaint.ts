@@ -765,9 +765,9 @@ function withoutFaceStrokes(shape: WorkplaneShape): WorkplaneShape {
   return { ...shape, paint: paint.length ? paint : undefined };
 }
 
-/** A body with a colour on each of its faces, its own one too: what it leaves bare on another body is new surface there. */
-function withEveryFaceColored(shape: WorkplaneShape): WorkplaneShape {
-  const colors = faceColorsOf(shape).map((color) => color ?? shape.color);
+/** A body with a colour on each of its faces, its own one (`own`) too: what it leaves bare on another body is new surface there. */
+function withEveryFaceColored(shape: WorkplaneShape, own = shape.color): WorkplaneShape {
+  const colors = faceColorsOf(shape).map((color) => color ?? own);
   return { ...withFaceColors({ ...shape, paint: undefined, color: "" }, colors), color: shape.color };
 }
 
@@ -966,7 +966,10 @@ function coloredSince(stale: WorkplaneShape, made: WorkplaneShape): WorkplaneSha
   const again = withColorsBuiltAgain(stale, made);
   if (again) return again;
   if (!faceStrokes(stale).length || !faceStrokes(made).length) return withRebasedPaint(stale, { ...made, color: stale.color });
-  const colored = withEveryFaceColored(made);
+  // The ground no stroke has under a colour none of them has, as OWN_GROUND in colorPairs: a stroke has to name a real one.
+  const taken = new Set([stale.color, ...[...stale.paint, ...made.paint!].map((stroke) => stroke.color)].map((color) => color?.toLowerCase()));
+  const ground = Array.from({ length: taken.size + 1 }, (_, at) => `#${String(at).padStart(6, "0")}`).find((color) => !taken.has(color))!;
+  const colored = withEveryFaceColored(made, ground);
   const laid = withRebasedPaint({ ...withEveryFaceColored(stale) }, { ...made, color: stale.color, paint: undefined });
   const now = faceColorsOf(laid);
   const was = faceColorsOf({ ...laid, paint: rebasePaintStrokes(colored.paint!, colored, laid) });
@@ -978,7 +981,8 @@ function coloredSince(stale: WorkplaneShape, made: WorkplaneShape): WorkplaneSha
     return [{ was: was[face]!, now: color, area: triangle.getArea() }];
   });
   const since = colorsSince(pairs);
-  const body = withFaceColors({ ...laid, paint: undefined }, now.map((color, face) => color ?? since(was[face] ?? made.color)));
+  const own = since(ground) === ground ? since(made.color) : since(ground);
+  const body = withFaceColors({ ...laid, paint: undefined }, now.map((color, face) => color ?? (was[face] && was[face] !== ground ? since(was[face]!) : own)));
   const strokes = rebasePaintStrokes(stale.paint.filter((stroke) => stroke.mode !== "faces"), stale, made);
   return { ...body, paint: [...(body.paint ?? []), ...strokes] };
 }
