@@ -366,9 +366,9 @@ describe("the editor's steps on a Multicolor cut group (gp33-111)", () => {
   it("a Voronoi wall keeps the paint, a hollow built again its fresh colours, a group brought back its own colour", () => {
     expect(times("return withGroupColorsAsPaint(hollowed, hollowed.paint?.length && canPaintShape(opened) ? withRebasedPaint(hollowed, opened) : opened);")).toBe(1);
     // Both ways a hollow is built again: straight, and under a fillet laid on the body turned since.
-    expect(times("return withPaintSince(stale, placed);")).toBe(2);
+    expect(times("return madeToKeep(() => withPaintSince(stale, placed));")).toBe(2);
     // And a step taken off.
-    expect(times("return withPaintSince(source, target);")).toBe(1);
+    expect(times("return madeToKeep(() => withPaintSince(source, target));")).toBe(1);
     // Built again from the state before in its colour of then.
     expect(times("withPaintedColorBack(restoreShapeBeforeEdgeTreatment(shapeInHollowingPose(stale, newest.appliedFrame), newest), newest.before)")).toBe(1);
     expect(times("withPaintedColorBack(withGroupColorBack(restoreShapeBeforeEdgeTreatment(shapeInHollowingPose(stale, reference.appliedFrame), source), source.before), source.before)")).toBe(1);

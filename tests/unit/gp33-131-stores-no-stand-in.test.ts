@@ -3,15 +3,16 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { cylinderWrappedShapes, separateShapeParts, trianglesToWrap } from "@/components/LayerlingEditor";
-import { buildHullShapeFromSelection, buildIntersectionShapeFromSelection, exportBodiesWithLooseHoles } from "@/lib/editorBooleans";
+import { coloredGroupAsPaintedBody, readyForGroupColors, withGroupColorsAsPaint } from "@/components/workplane/groupColorsAsPaint";
+import { getPartColoredMeshGeometry } from "@/components/workplane/viewportShapeObjects";
+import { buildGroupedShapeFromSelection, buildHullShapeFromSelection, buildIntersectionShapeFromSelection, exportBodiesWithLooseHoles, groupedShape } from "@/lib/editorBooleans";
 import { clearUnplacedMeshCache, getManifoldRuntime, meshForShape, setManifoldAssetBase } from "@/lib/editorMeshCore";
 import { wholeOnThePage } from "@/lib/geometryWorker";
 import { setLanguage } from "@/lib/i18n";
-import { deformKeepingZones, scaleShapesByPercentKeepingZones } from "@/lib/keepShapeZone";
+import { deformKeepingZones, scaleShapesByPercentKeepingZones, stretchPlaneClearOfZones } from "@/lib/keepShapeZone";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
-import { forgetManifoldRuntime, forgetStandIns, loadedManifoldRuntime, manifoldFaults, measuredForView, standInsSince } from "@/lib/manifoldHandle";
+import { forgetManifoldRuntime, loadedManifoldRuntime, madeToKeep, manifoldFaults, measuredForView } from "@/lib/manifoldHandle";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
-import { storesStandIn } from "@/lib/standInStored";
 import { surfaceTextureInput, surfaceTextureMaskOf } from "@/lib/surfaceTextureShape";
 import { loadTextFonts } from "@/lib/textFonts";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
@@ -71,17 +72,39 @@ const WAITING: Array<[string, (shape: WorkplaneShape) => Promise<unknown>]> = [
 /** Another brick each time: one that broke two kernels is drawn without. */
 let bricks = 0;
 
-/** The page as it is after a fault: `missing`, the fresh kernel on its way; else one that breaks at its next call. */
-async function after(state: "missing" | "breaks" | "breaks after it was shown", shape: WorkplaneShape) {
+/**
+ * The page as it is after a fault: `missing`, the fresh kernel on its way; `drawn without`, a sound one there after the
+ * view broke two on this very body and draws it without for good; else one that breaks at its next call.
+ */
+const STATES = ["missing", "breaks", "breaks after it was shown", "drawn without"] as const;
+async function after(state: (typeof STATES)[number], shape: WorkplaneShape, view: () => unknown = () => meshForShape(shape)) {
+  if (state === "drawn without") {
+    // Until it breaks none any more; a state before may have been its first.
+    for (let faults = -1; faults !== manifoldFaults();) {
+      faults = manifoldFaults();
+      clearUnplacedMeshCache();
+      forgetManifoldRuntime();
+      breakManifold(await getManifoldRuntime(), 1);
+      measuredForView(() => meshForShape(shape));
+    }
+    clearUnplacedMeshCache();
+    forgetManifoldRuntime();
+    await getManifoldRuntime();
+    measuredForView(view);
+    return;
+  }
   clearUnplacedMeshCache();
   forgetManifoldRuntime();
   breakManifold(await getManifoldRuntime(), 1);
   measuredForView(() => meshForShape(body("brick", { id: "broke-it", height: 20 + (bricks += 1) })));
-  if (state === "missing") return;
+  if (state === "missing") {
+    measuredForView(view);
+    return;
+  }
   await vi.waitFor(() => expect(loadedManifoldRuntime()).not.toBeNull());
   breakManifold(loadedManifoldRuntime()!, 1);
   if (state === "breaks") return;
-  measuredForView(() => meshForShape(shape));
+  measuredForView(view);
 }
 
 describe("what is stored of a body the kernel broke on", () => {
@@ -117,12 +140,13 @@ describe("what is stored of a body the kernel broke on", () => {
       const whole = await outcome(() => run(shape));
       expect(whole, tool).not.toBe("refused");
       if (whole && !whole.startsWith("false")) taken.add(tool);
-      for (const state of ["missing", "breaks", "breaks after it was shown"] as const) {
+      for (const state of STATES) {
         const faults = manifoldFaults();
         await after(state, shape);
-        expect(manifoldFaults()).toBeGreaterThan(faults);
+        expect(manifoldFaults()).toBeGreaterThan(state === "drawn without" ? 1 : faults);
         const got = await outcome(() => run(shape));
-        if (got === "refused") refused.add(tool);
+        // With a sound kernel there it is never refused: that would be for good.
+        if (got === "refused" && state !== "drawn without") refused.add(tool);
         else expect(got, `${tool}, kernel ${state}`).toBe(whole);
       }
       // Once a kernel lives again it is made as ever.
@@ -141,7 +165,7 @@ describe("what is stored of a body the kernel broke on", () => {
     await getManifoldRuntime();
     const whole = told(separateShapeParts(part));
     expect(separateShapeParts(part).length).toBeGreaterThan(1);
-    for (const state of ["missing", "breaks", "breaks after it was shown"] as const) {
+    for (const state of STATES) {
       await after(state, part);
       const got = await outcome(() => separateShapeParts(part));
       expect(["refused", whole], state).toContain(got);
@@ -155,25 +179,140 @@ describe("what is stored of a body the kernel broke on", () => {
     expect(editor).toContain("}, [shapes, holePatternTool?.busy, faceTool?.busy, supportRibTool?.busy]);");
   });
 
-  it("a step that keeps the mesh of a stand-in is told from one that has nothing to do with it", async () => {
-    const ladder = body("cagedLadder");
-    const other = box("other", 10);
-    const mesh = (id: string) => ({ ...box(id, 10), kind: "mesh", importedMesh: { positions: [0, 0, 0], baseWidth: 1, baseDepth: 1, baseHeight: 1, triangleCount: 1, sourceFormat: "json" } }) as WorkplaneShape;
-    await after("missing", ladder);
-    forgetStandIns();
-    meshForShape(ladder);
-    const standIns = standInsSince();
-    expect([...standIns]).toEqual([ladder.id]);
-    const before = [ladder, other];
-    expect(storesStandIn(before, [mesh(ladder.id), other], standIns), "in its place").toBe(true);
-    expect(storesStandIn(before, [other, mesh("piece")], standIns), "as another").toBe(true);
-    expect(storesStandIn(before, [other, { ...box("group", 10), groupedShapes: [mesh("within")] } as WorkplaneShape], standIns), "in a group").toBe(true);
-    expect(storesStandIn(before, [{ ...ladder, x: 5 }, other], standIns), "moved").toBe(false);
-    expect(storesStandIn(before, [other], standIns), "deleted").toBe(false);
-    expect(storesStandIn(before, [ladder, mesh(other.id)], standIns), "another body's mesh").toBe(false);
-    const group = { ...box("whole", 10), groupedShapes: [ladder] } as WorkplaneShape;
-    expect(storesStandIn([group], [mesh("whole")], standIns), "a part of a group").toBe(true);
-    forgetStandIns();
-    expect(storesStandIn(before, [mesh(ladder.id), other], standInsSince())).toBe(false);
+  const editorSource = () => readFileSync(path.resolve("apps/web/src/components/LayerlingEditor.tsx"), "utf8").replace(/\r\n/g, "\n");
+
+  it("a stretch beside a zone finds its place, or says why not where the panel is let go again", async () => {
+    const plane = { normal: [1, 0, 0] as [number, number, number], position: 0 };
+    for (const [name, make] of BODIES) {
+      const scene = [make(), zone()];
+      const run = () => stretchPlaneClearOfZones(plane, [scene[0]], scene, { length: 5 });
+      clearUnplacedMeshCache();
+      forgetManifoldRuntime();
+      await getManifoldRuntime();
+      const whole = await outcome(run);
+      expect(whole, name).not.toBe("refused");
+      for (const state of STATES) {
+        await after(state, scene[0]);
+        expect(state === "drawn without" ? [whole] : ["refused", whole], `${name}, kernel ${state}`).toContain(await outcome(run));
+        // No zone in the design: nothing is measured for one, and the cut, made off the page, goes on.
+        expect(stretchPlaneClearOfZones(plane, [scene[0]], [scene[0]], { length: 5 })).toMatchObject({ moved: false, zones: 0 });
+      }
+    }
+    // A zone at the second ring alone, which the clamp drawn meanwhile does not have.
+    const clamp = BODIES[0][1]();
+    clearUnplacedMeshCache();
+    forgetManifoldRuntime();
+    await getManifoldRuntime();
+    const ends = () => [0, 1, 2].map((axis) => { const at = meshForShape(clamp).vertices.map((vertex) => vertex[axis]); return [Math.min(...at), Math.max(...at)]; });
+    const whole = ends();
+    await after("missing", clamp);
+    const meanwhile = measuredForView(ends);
+    // The axis the rings lie along, and the end that is not there meanwhile.
+    const short = whole.map(([low, high], axis) => Math.max(high - meanwhile[axis][1], meanwhile[axis][0] - low));
+    const axis = short.indexOf(Math.max(...short));
+    const lost = whole[axis][1] - meanwhile[axis][1] > 4 ? whole[axis][1] - 2 : whole[axis][0] + 2;
+    expect(lost < meanwhile[axis][0] - 1 || lost > meanwhile[axis][1] + 1, `${whole} | ${meanwhile}`).toBe(true);
+    const middle = whole.map(([low, high]) => (low + high) / 2);
+    middle[axis] = lost;
+    const there = box("there", 2, { x: middle[0], elevation: middle[1] - 1, z: middle[2], keepShapeZone: true, hole: true });
+    const across = { normal: [0, 1, 2].map((at) => (at === axis ? 1 : 0)) as [number, number, number], position: lost };
+    const beside = () => stretchPlaneClearOfZones(across, [clamp], [clamp, there], { length: 5 });
+    expect(await outcome(beside)).toBe("refused");
+    await vi.waitFor(() => expect(loadedManifoldRuntime()).not.toBeNull());
+    expect(beside()).toMatchObject({ moved: true, zones: 1 });
+    const editor = editorSource();
+    const apply = editor.slice(editor.indexOf("const applySplit = useCallback"), editor.indexOf("}, [commitShapes, splitColors, splitFit, splitPlane, splitSession, splitTargetShapes]);"));
+    expect(apply.indexOf("stretchPlaneClearOfZones(")).toBeGreaterThan(apply.indexOf("    try {\n"));
+  });
+
+  it("a bundle has the size of its parts as they are", async () => {
+    const parts = [body("pipeClamp", { pipeClampParts: "twoHalves", pipeClampDiameter2: 20 }), box("beside", 5, { x: 40 })];
+    const run = () => madeToKeep(() => groupedShape(parts.map((part) => ({ ...part }))));
+    await getManifoldRuntime();
+    const size = async () => { try { const { width, depth, height } = run()!; return [width, depth, height]; } catch (error) { expect(isKernelMemoryFault(error)).toBe(true); return "refused"; } };
+    const whole = await size();
+    for (const state of STATES) {
+      await after(state, parts[0]);
+      const got = await size();
+      if (state === "drawn without" || got !== "refused") expect(got, state).toEqual(whole);
+    }
+    const bundling = editorSource();
+    expect(bundling.slice(bundling.indexOf("const bundleSelected = useCallback"), bundling.indexOf("const choosePortPresetWithScrewHoles"))).toContain("madeToKeep(() => groupedShape(selectedShapes))");
+  });
+
+  it("a whole body made at the second try is kept: the commit asks nothing of the first", () => {
+    const editor = editorSource();
+    const allowed = editor.slice(editor.indexOf("const checkShapeCommitAllowed"), editor.indexOf("const commitShapes = useCallback"));
+    expect(allowed.length).toBeGreaterThan(200);
+    expect(allowed).not.toMatch(/standIn|kernel/i);
+  });
+
+  const RED = { color: "#d41721" };
+  const PARTS: Array<[string, () => WorkplaneShape, boolean]> = [
+    ["a double pipe clamp", () => body("pipeClamp", { id: "clamp", pipeClampParts: "twoHalves", pipeClampDiameter2: 20, ...RED }), false],
+    ["a clamp in a cut group within", () => body("pipeClamp", { id: "clamp", pipeClampParts: "twoHalves", pipeClampDiameter2: 20, ...RED }), true],
+    ["braille", () => body("braille", { id: "braille", ...RED }), false],
+  ];
+  it.each(PARTS)("a group's colours go over from its parts as they are, on the first step and on a later one: %s", async (_name, make, nested) => {
+    const clamp = make();
+    const block = box("block", 12, { x: 30, color: "#1f6fd4" });
+    await getManifoldRuntime();
+    const cutInto = async (parts: WorkplaneShape[], at: number) => canonicalizeShape({ ...(await buildGroupedShapeFromSelection([...parts, box(`drill-${at}`, 4, { x: at, hole: true, elevation: -1 })], 1e9)).group!, multicolor: true });
+    const inner = nested ? [await cutInto([clamp, block], 30), box("green", 12, { x: 50, color: "#2f9e44" })] : [clamp, block];
+    const joined = await cutInto(inner, nested ? 50 : 30);
+    expect(joined?.importedMesh).toBeTruthy();
+    const cut = canonicalizeShape({ ...joined, multicolor: true });
+    const uncut = canonicalizeShape({ ...cut, importedMesh: undefined, groupedShapes: cut.groupedShapes!.filter((part) => !part.hole) } as WorkplaneShape);
+    const bare = canonicalizeShape({ ...joined, id: "made", groupedShapes: undefined, groupOperation: undefined, multicolor: undefined } as WorkplaneShape);
+    const later = { ...bare, edgeTreatmentHistory: [{ id: "step", createdAt: 1, feature: { kind: "fillet", amount: 1, edgeCount: 1 }, before: cut, appliedFrame: undefined }] } as unknown as WorkplaneShape;
+    const STEPS: Array<[string, () => WorkplaneShape]> = [
+      ["cut", () => withGroupColorsAsPaint(cut, bare)],
+      ["not cut", () => withGroupColorsAsPaint(uncut, bare)],
+      ["a step before", () => withGroupColorsAsPaint(later, bare)],
+    ];
+    // What the view draws of them, and keeps the colours of.
+    const view = () => { [cut, uncut].forEach((group) => coloredGroupAsPaintedBody(group)); getPartColoredMeshGeometry(cut); };
+    for (const [name, run] of STEPS) {
+      clearUnplacedMeshCache();
+      forgetManifoldRuntime();
+      await getManifoldRuntime();
+      const whole = await outcome(run);
+      expect(whole, name).not.toBe("refused");
+      let refused = 0;
+      for (const state of STATES) {
+        await after(state, clamp, view);
+        const got = await outcome(run);
+        if (got === "refused" && state !== "drawn without") refused += 1;
+        else expect(got, `${name}, kernel ${state}`).toBe(whole);
+      }
+      expect(refused, name).toBeGreaterThan(0);
+      // Waited for, as each step does before: the colours are those of the parts again.
+      await readyForGroupColors([cut, uncut, later]);
+      expect(loadedManifoldRuntime()).not.toBeNull();
+      expect(await outcome(run), `${name}, afterwards`).toBe(whole);
+    }
+    // The body of a later step has its parts in its history alone.
+    await after("missing", clamp);
+    await readyForGroupColors([later]);
+    expect(loadedManifoldRuntime()).not.toBeNull();
+  });
+
+  it("a kernel that breaks on dividing the faces alone costs the exact edge of a colour, not the step", async () => {
+    // Boxes need no kernel: only the faces two of them share are divided with it.
+    clearUnplacedMeshCache();
+    forgetManifoldRuntime();
+    await getManifoldRuntime();
+    const parts = [box("left", 20, { color: "#d41721" }), box("right", 20, { x: 20, color: "#1f6fd4" }), box("drill", 4, { hole: true, elevation: -1 })];
+    const cut = canonicalizeShape({ ...(await buildGroupedShapeFromSelection(parts, 1e9)).group!, multicolor: true });
+    // As a step leaves it: larger, so that no face lies where the group had a colour.
+    const plain = { ...cut, id: "made", groupedShapes: undefined, groupOperation: undefined, multicolor: undefined } as WorkplaneShape;
+    const made = canonicalizeShape({ ...plain, height: cut.height + 0.02, width: cut.width + 0.02, depth: cut.depth + 0.02, importedMesh: { ...cut.importedMesh!, positions: Array.from(cut.importedMesh!.positions, (value) => value * 1.0005) } } as WorkplaneShape);
+    const step = () => withGroupColorsAsPaint(cut, made);
+    expect(step().paint?.length).toBeGreaterThan(0);
+    const faults = manifoldFaults();
+    breakManifold(loadedManifoldRuntime()!, 1);
+    const colored = step();
+    expect(manifoldFaults()).toBe(faults + 1);
+    expect(colored.paint?.length).toBeGreaterThan(0);
   });
 });

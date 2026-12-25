@@ -63,7 +63,7 @@ import { createProfiledTubeGeometry, tubeProfilesOf, tubeUsesProfiledGeometry } 
 import { createThreadGeometry } from "@/lib/threadGeometry";
 import { createSpringGeometry } from "@/lib/springGeometry";
 import { textDisplayGeometry } from "@/lib/textFill";
-import { drawnWithManifold, loadedManifoldRuntime, manifoldBrokeOn, manifoldFaults, manifoldGaveUpOn, manifoldRevision, measuredForView, requestManifoldRuntime } from "@/lib/manifoldHandle";
+import { drawnWithManifold, loadedManifoldRuntime, manifoldBrokeOn, madeWhole, makingPastTheView, manifoldFaults, manifoldGaveUpOn, manifoldRevision, measuredForView, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import { createArchPartGeometry } from "@/lib/archPartShape";
 import { createPictureFrameGeometry, pictureFrameKernelRevision } from "@/lib/pictureFrameShape";
 import { createWindowFrameGeometry } from "@/lib/windowFrameGeometry";
@@ -304,6 +304,7 @@ export function flushGroupDisplayMerges() {
 }
 
 function displayMeshForGroup(shape: WorkplaneShape): GroupDisplayMesh | null {
+  if (makingPastTheView()) return null;
   if (!loadedManifoldRuntime()) {
     // Asking for the kernel can throw where it cannot be fetched (no window, as in a unit test): the group stays drawn
     // as separate parts, as it is until the kernel arrives.
@@ -3560,14 +3561,17 @@ function withoutKernelNumber(key: string) {
   return key.replace(/([kK]ernel\\*":)\d+/g, (_match, field: string) => `${field}0`);
 }
 
-export function sharedShapeGeometry(key: string, create: () => THREE.BufferGeometry) {
+export function sharedShapeGeometry(asked: string, create: () => THREE.BufferGeometry) {
+  // For what is kept it is the body itself, or the kernel's error (makingPastTheView), under a key of its own.
+  const whole = makingPastTheView();
+  const key = whole ? `${asked}|whole` : asked;
   const cached = sharedShapeGeometryCache.get(key);
   if (cached) {
     sharedShapeGeometryCache.delete(key);
     sharedShapeGeometryCache.set(key, cached);
     return cached.geometry;
   }
-  const created = drawnWithManifold(withoutKernelNumber(key), create);
+  const created = whole ? madeWhole(create) : drawnWithManifold(withoutKernelNumber(key), create);
   const geometry = putGeometryOnBase(created, Boolean(created.userData.ownNormals));
   geometry.userData.cached = true;
   geometry.userData.sharedShapeGeometryKey = key;
@@ -5429,11 +5433,12 @@ function ownAttributeView(attribute: THREE.BufferAttribute | THREE.InterleavedBu
 
 /**
  * The parts' key for the part colours: with a painted part also the kernel's revision, as its paint colours whole
- * faces until the kernel is there and is cut in afterwards (paintedBodyMesh), and the group is to show that then.
+ * faces until the kernel is there and is cut in afterwards (paintedBodyMesh), and the group is to show that then. Once a
+ * kernel broke, always: a part can have been drawn as its stand-in; the colours of what is kept are apart then.
  */
 function partColorKey(parts: WorkplaneShape[]): number | string {
   const key = partsResourceKey(parts);
-  return holdsPaint(parts) ? `${key}:${manifoldRevision()}` : key;
+  return holdsPaint(parts) || manifoldFaults() > 0 ? `${key}:${manifoldRevision()}${makingPastTheView() ? ":whole" : ""}` : key;
 }
 export const PART_COLOR_TRIANGLE_LIMIT = 300_000;
 
