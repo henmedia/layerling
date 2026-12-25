@@ -19,7 +19,7 @@
           "da": "Den nye form Hustag laver et færdigt tag til et modelhus: sadeltag, valmtag, halvvalmtag, mansardtag med gavle, valmet mansardtag eller ensidigt tag. Du skriver husets længde og bredde og udhænget, og hældningen bestemmer højden.\n\nTrækker du i et håndtag i stedet, viser panelet den hældning, taget så har. Det ligger fladt på sin underside og printes uden støtter."
         },
         "guide": {
-          "chapter": "shapes"
+          "section": "houseRoof"
         },
         "image": {
           "file": "house-roof.jpg",
@@ -44,7 +44,7 @@
           "da": "Tre nye klodstyper får din egen form til at passe på klodser. Huller til knopper og Hulrum forneden skæres ud i dens flade underside, så den sidder på knopperne under den. Kun knopper sættes på en flad overside, så klodser kan klikkes på.\n\nBilledet viser den samme runde sokkel to gange: med knopper ovenpå og vendt om med hulrummet og dets rør."
         },
         "guide": {
-          "chapter": "shapes"
+          "section": "brick"
         },
         "image": {
           "file": "brick-adapters.jpg",
@@ -69,7 +69,7 @@
           "da": "Hængslet mellem to billeder sidder nu lige over forsiden, så de to rammer klapper sammen, til de ligger mod hinanden. Lukker helt under Billeder slår det fra. Rammer, du har gemt før, beholder deres hængsel, indtil du slår det til.\n\nOgså kliklåsen på Nordic Hook, Box og Cup holder bedre: Tungen er næsten fire gange så stiv og har en skråkant til fingerneglen."
         },
         "guide": {
-          "chapter": "shapes"
+          "section": "pictureFrame"
         },
         "image": {
           "file": "frame-closes-flat.jpg",
@@ -99,7 +99,7 @@
           "height": 760
         },
         "guide": {
-          "chapter": "shapes"
+          "section": "surfaceTexture"
         }
       },
       {
@@ -119,7 +119,7 @@
           "da": "Et hævet overflademønster slutter nu i en jævn skråning ved alle kanter og omkring alle huller, og det gælder næsten alle mønstre. Før endte mange af dem i flossede takker. Skråningens bredde indstilles stadig med “Ton ind over”.\n\nIndersiden af et hul forbliver glat, så en skrue eller en stift passer. Med valgte flader eller “Indre vægge” slået til får hullet mønsteret som før.\n\nMursten, der stikker ud af figuren, står nu frem, og fugerne mellem dem ligger dybt.\n\nGemte designs beholder deres mønster. De får det nye udseende, når du ændrer det."
         },
         "guide": {
-          "chapter": "shapes"
+          "section": "surfaceTexture"
         }
       },
       {
