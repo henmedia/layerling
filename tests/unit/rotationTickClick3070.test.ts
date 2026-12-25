@@ -2,6 +2,7 @@
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { rotationTicksReachable } from "@/components/workplane/transformOverlayTypes";
 import { quaternionForShape } from "@/lib/geometryRotation";
 import { horizontalPlacementWorkplane, type PlacementWorkplane } from "@/lib/placementWorkplane";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
@@ -93,7 +94,7 @@ const input = () => container!.querySelector<HTMLInputElement>(".rotation-edit i
 const openBox = async (name: Arrow) => { await act(async () => arrow(name).click()); };
 const target = (degrees: number) => container!.querySelector<SVGPathElement>(`.rotation-tick-target[data-tick="${degrees}"]`)!;
 const fire = async (node: Element, type: string, more: PointerEventInit = {}) => {
-  await act(async () => { node.dispatchEvent(new (type.startsWith("pointer") ? PointerEvent : MouseEvent)(type, { bubbles: true, cancelable: true, button: 0, ...more })); });
+  await act(async () => { node.dispatchEvent(new (type.startsWith("pointer") ? PointerEvent : MouseEvent)(type, { bubbles: true, cancelable: true, button: 0, isPrimary: true, ...more })); });
 };
 /** A press and let go on a tick, as a mouse does it; what stood beside the tick while it was pointed at. */
 const clickTick = async (degrees: number) => {
@@ -177,6 +178,62 @@ describe("a click on a tick of the turn wheel (Discussion #3070)", () => {
     await clickTick(0);
     expect(input()).toBeNull();
     expect(bodies().map(place)).toEqual(before);
+  });
+
+  const key = (type: string, shiftKey: boolean) => act(async () => { window.dispatchEvent(new KeyboardEvent(type, { key: "Shift", shiftKey })); });
+
+  it("turns to the tick that was pressed when Shift is let go before the click", async () => {
+    await openEditor([{}]);
+    await openBox("Z");
+    await key("keydown", true);
+    const pressed = target(11.25);
+    await fire(pressed, "pointerdown");
+    await fire(pressed, "mousedown");
+    await key("keyup", false);
+    expect(pressed.isConnected).toBe(true);
+    expect(pressed.dataset.tick).toBe("11.25");
+    for (const type of ["pointerup", "mouseup", "click"]) await fire(pressed, type);
+    await wait();
+    const { x, y, z, w } = quaternionForShape(bodies()[0]);
+    expect(2 * Math.acos(Math.abs(w)) * 180 / Math.PI).toBeCloseTo(11.25, 2);
+    expect(Math.hypot(x, z)).toBeCloseTo(0, 6);
+    expect(Math.abs(y)).toBeGreaterThan(0);
+  });
+
+  it("turns at a finger's tap that takes the cursor from the field first, and drops the number begun", async () => {
+    await openEditor([{}]);
+    await openBox("Z");
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input()!, "70");
+      input()!.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    const tapped = target(90);
+    await fire(tapped, "pointerdown", { pointerType: "touch" });
+    await act(async () => input()!.blur());
+    await fire(tapped, "pointerup", { pointerType: "touch" });
+    await fire(tapped, "click");
+    await wait();
+    expect(2 * Math.acos(Math.abs(quaternionForShape(bodies()[0]).w)) * 180 / Math.PI).toBeCloseTo(90, 2);
+  });
+
+  it("goes on with the field when a pressed tick is let go elsewhere", async () => {
+    await openEditor([{}]);
+    const before = bodies().map(place);
+    await openBox("Z");
+    await fire(target(90), "pointerdown");
+    await act(async () => input()!.blur());
+    await fire(target(180), "pointerup");
+    expect(bodies().map(place)).toEqual(before);
+    expect(document.activeElement).toBe(input());
+    await typeAngle(30);
+    expect(2 * Math.acos(Math.abs(quaternionForShape(bodies()[0]).w)) * 180 / Math.PI).toBeCloseTo(30, 2);
+  });
+
+  it("takes no clicks on a wheel seen from its side", () => {
+    expect(rotationTicksReachable({ a: 1.5, b: 0, c: 0, d: 0.05 })).toBe(false);
+    expect(rotationTicksReachable({ a: 1.5, b: 0, c: 0, d: 0.75 })).toBe(true);
+    expect(rotationTicksReachable({ a: 1, b: 0.5, c: 1, d: 0.52 })).toBe(false);
+    expect(rotationTicksReachable({ a: 0, b: 0, c: 0, d: 0 })).toBe(false);
   });
 
   it("offers the finer ticks while Shift is held, and none without the field", async () => {

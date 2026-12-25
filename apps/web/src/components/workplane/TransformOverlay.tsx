@@ -5,6 +5,7 @@ import * as THREE from "three";
 import {
   measureKeyForHandle,
   rotationNeedleAngle,
+  rotationTicksReachable,
   rotationTickTargetPath,
   rotationTickTurn,
   ROTATION_WHEEL_SHIFT_SNAP_DEGREES,
@@ -366,13 +367,42 @@ export function TransformOverlay({
     }
   };
   // While the angle field is open the wheel's ticks can be clicked (Discussion #3070); Shift shows the finer ones, as at a drag.
-  const ticksClickable = Boolean(editingRotation && !rotationReadout && !locked && onTurnToTick);
+  const pinnedWheel = pinnedRotationWheelView?.axis === rotationWheelAxis ? pinnedRotationWheelView : null;
+  const plane = pinnedWheel?.plane ?? box.rotationPlanes[rotationWheelAxis];
+  const ticksClickable = Boolean(editingRotation && !rotationReadout && !locked && onTurnToTick && plane && rotationTicksReachable(plane));
   const [fineTicks, setFineTicks] = useState(false);
   const [hoveredTick, setHoveredTick] = useState<number | null>(null);
+  const rotationInputRef = useRef<HTMLInputElement>(null);
+  // A tick pressed and not clicked yet: until then Shift changes no ticks under the pointer, and the field, which a finger
+  // may take the cursor from before the click, applies nothing.
+  const tickPressRef = useRef<{ target: Element; timer?: number } | null>(null);
+  const shiftHeldRef = useRef(false);
+  const showShift = (held: boolean) => {
+    shiftHeldRef.current = held;
+    if (!tickPressRef.current) setFineTicks(held);
+  };
+  const endTickPress = () => {
+    window.clearTimeout(tickPressRef.current?.timer);
+    tickPressRef.current = null;
+  };
   useEffect(() => {
     if (!ticksClickable) return;
-    const onKey = (event: KeyboardEvent) => setFineTicks(event.shiftKey);
-    const onLeave = () => setFineTicks(false);
+    const onKey = (event: KeyboardEvent) => showShift(event.shiftKey);
+    const onLeave = () => showShift(false);
+    // Let go beside the tick, or no click came of it: the field goes on as it was.
+    const giveUp = () => {
+      endTickPress();
+      setFineTicks(shiftHeldRef.current);
+      if (rotationInputRef.current && document.activeElement !== rotationInputRef.current) rotationInputRef.current.focus();
+    };
+    const onRelease = (event: PointerEvent) => {
+      const press = tickPressRef.current;
+      if (!press) return;
+      if (event.type === "pointercancel" || event.target !== press.target) giveUp();
+      else press.timer = window.setTimeout(giveUp, 500);
+    };
+    window.addEventListener("pointerup", onRelease, true);
+    window.addEventListener("pointercancel", onRelease, true);
     window.addEventListener("keydown", onKey, true);
     window.addEventListener("keyup", onKey, true);
     window.addEventListener("blur", onLeave);
@@ -380,6 +410,10 @@ export function TransformOverlay({
       window.removeEventListener("keydown", onKey, true);
       window.removeEventListener("keyup", onKey, true);
       window.removeEventListener("blur", onLeave);
+      window.removeEventListener("pointerup", onRelease, true);
+      window.removeEventListener("pointercancel", onRelease, true);
+      endTickPress();
+      shiftHeldRef.current = false;
       setFineTicks(false);
       setHoveredTick(null);
     };
@@ -395,7 +429,7 @@ export function TransformOverlay({
     const outer = 94;
     const inner = major ? 80 : fine ? 90 : 86;
     return {
-      key: `tick-${index}`,
+      key: `tick-${tickDegrees}`,
       degrees: tickDegrees,
       major,
       fine,
@@ -406,8 +440,6 @@ export function TransformOverlay({
     };
   });
   const badgePoint = angleBadgePoint(box.handles, touchModeShowsHandle(handleMode, "rotate") ? box.rotateHandles : []);
-  const pinnedWheel = pinnedRotationWheelView?.axis === rotationWheelAxis ? pinnedRotationWheelView : null;
-  const plane = pinnedWheel?.plane ?? box.rotationPlanes[rotationWheelAxis];
   const wheel = pinnedWheel?.wheel ?? box.rotationWheels[rotationWheelAxis] ?? box.rotationWheel;
   // The tick under the pointer: the needle already points there, and its turn stands beside it.
   const tickAimed = ticksClickable && plane && hoveredTick !== null && protractorTicks.some((tick) => tick.degrees === hoveredTick)
@@ -506,18 +538,20 @@ export function TransformOverlay({
                 onPointerEnter={() => setHoveredTick(tick.degrees)}
                 onPointerMove={(event) => {
                   setHoveredTick(tick.degrees);
-                  setFineTicks(event.shiftKey);
+                  showShift(event.shiftKey);
                 }}
                 onPointerLeave={() => setHoveredTick(null)}
                 onPointerDown={(event) => {
                   event.stopPropagation();
                   // The other buttons turn or slide the view: the field closes and applies as at any press beside it.
                   if (event.button !== 0) onCommitRotationEdit();
+                  else if (event.isPrimary !== false && !tickPressRef.current) tickPressRef.current = { target: event.currentTarget };
                 }}
                 // The field keeps the cursor, or leaving it would apply it before the click arrives.
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={(event) => {
                   event.stopPropagation();
+                  endTickPress();
                   onTurnToTick?.(rotationTickTurn(tick.degrees, plane.directionSign));
                 }}
               />
@@ -648,12 +682,15 @@ export function TransformOverlay({
           onMouseDown={keepTypingOnPress}
         >
           <input
+            ref={rotationInputRef}
             value={editingRotation.value}
             autoFocus
             inputMode="text"
             onFocus={(event) => selectWholeValue(event.currentTarget)}
             onChange={(event) => onEditingRotationChange(event.target.value)}
-            onBlur={onCommitRotationEdit}
+            onBlur={() => {
+              if (!tickPressRef.current) onCommitRotationEdit();
+            }}
             onKeyDown={(event) => {
               if (event.key === "Enter") {
                 onCommitRotationEdit();

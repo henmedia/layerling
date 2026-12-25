@@ -421,6 +421,12 @@ export function rotationTickTurn(tickDegrees: number, directionSign = 1) {
   return turn > 180 ? turn - 360 : turn;
 }
 
+/** Whether the wheel is seen open enough to click its ticks: nearly from the side they lie on each other across the body. */
+export function rotationTicksReachable(plane: RotationPlaneBasis) {
+  const longest = Math.max(plane.a ** 2 + plane.b ** 2, plane.c ** 2 + plane.d ** 2);
+  return longest > 0 && Math.abs(plane.a * plane.d - plane.b * plane.c) / longest >= 0.2;
+}
+
 /** The place round a tick that takes its click, in the wheel's own units: half way to its neighbours, from the inner circle out. */
 export function rotationTickTargetPath(tickDegrees: number, tickStep: number, inner = 66, outer = 106) {
   const at = (degrees: number, radius: number) => {
