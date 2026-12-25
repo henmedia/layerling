@@ -564,6 +564,14 @@ export type SurfaceTextureSettings = {
   /** Bricks: how unevenly they lie, 0 to 1 - at 1 a brick sinks by up to half the depth, each its own way. */
   brickVary: number;
   /**
+   * Bricks, with the pattern as a part of its own (`patternPart`): every brick a body of its own on the body as it was,
+   * which shows between them as the mortar (Discussion #3023, see surfaceTextureLooseBricks.ts). Only for a texture of
+   * one layer, and only on flat faces; which way the pattern goes does not count then.
+   */
+  brickLoose: boolean;
+  /** Loose bricks: how much their lengths and the courses' heights differ, 0 to 1, as rough stone blocks laid in courses. */
+  brickSizes: number;
+  /**
    * Siding (the spacing is a board's height, from one board's lower edge to the next one's; the depth how far a board
    * stands out at its thick edge): which way the boards run. Level boards begin at the body's bottom, so a whole board
    * stands on it (see SurfaceTextureLayout.sidingRows).
@@ -720,6 +728,8 @@ export const SURFACE_TEXTURE_DEFAULTS: Readonly<SurfaceTextureSettings> = Object
   brickJoint: 0.8,
   brickBond: "running",
   brickVary: 0,
+  brickLoose: false,
+  brickSizes: 0,
   sidingBoards: "level",
   sidingLap: 1,
   sidingGap: 0.4,
@@ -784,6 +794,7 @@ export const SURFACE_TEXTURE_LIMITS: Record<NumberKey, [number, number]> = {
   brickHeight: [0.5, 100],
   brickJoint: [0.1, 10],
   brickVary: [0, 1],
+  brickSizes: [0, 1],
   sidingLap: [0, 1],
   sidingGap: [0, 10],
   timberHeight: [3, 300],
@@ -1333,7 +1344,7 @@ function bumpSite(u: number, v: number, spacing: number, grid: SurfaceTextureBum
 /** Normals of the hexagon's six sides (as hexCell: a corner up). */
 const HEX_NORMALS = [1, 0, 0.5, SQRT3 / 2, -0.5, SQRT3 / 2, -1, 0, -0.5, -SQRT3 / 2, 0.5, -SQRT3 / 2];
 
-function hash3(i: number, j: number, k: number) {
+export function hash3(i: number, j: number, k: number) {
   let h = Math.imul(i, 374761393) ^ Math.imul(j, 668265263) ^ Math.imul(k, 1274126177);
   h = Math.imul(h ^ (h >>> 13), 1103515245);
   h ^= h >>> 16;
@@ -1696,7 +1707,7 @@ function carbon(u: number, v: number, Su: number, Sv: number, s: SurfaceTextureS
  * The courses of a bond, repeating from the bottom up: the lengths of their bricks in a stretcher's length (a header is
  * half one), repeating along the course, and how far along the course begins.
  */
-const BRICK_COURSES: Record<SurfaceTextureBrickBond, { lengths: number[]; offset: number }[]> = {
+export const BRICK_COURSES: Record<SurfaceTextureBrickBond, { lengths: number[]; offset: number }[]> = {
   running: [{ lengths: [1], offset: 0 }, { lengths: [1], offset: 0.5 }],
   stack: [{ lengths: [1], offset: 0 }],
   // Headers centred over the stretchers' joints and middles.
@@ -1706,11 +1717,11 @@ const BRICK_COURSES: Record<SurfaceTextureBrickBond, { lengths: number[]; offset
   flemish: [{ lengths: [1, 0.5], offset: 0 }, { lengths: [1, 0.5], offset: 0.75 }],
 };
 /** How far a bond repeats along a course, in stretcher lengths: around a cylinder a whole number of these goes round. */
-const BRICK_PERIOD: Record<SurfaceTextureBrickBond, number> = { running: 1, stack: 1, english: 1, englishCross: 1, flemish: 1.5 };
+export const BRICK_PERIOD: Record<SurfaceTextureBrickBond, number> = { running: 1, stack: 1, english: 1, englishCross: 1, flemish: 1.5 };
 /** The shortest brick of a bond, in stretcher lengths. */
-const BRICK_SHORTEST: Record<SurfaceTextureBrickBond, number> = { running: 1, stack: 1, english: 0.5, englishCross: 0.5, flemish: 0.5 };
+export const BRICK_SHORTEST: Record<SurfaceTextureBrickBond, number> = { running: 1, stack: 1, english: 0.5, englishCross: 0.5, flemish: 0.5 };
 /** Bricks lying unevenly sink by up to this share of the depth. */
-const BRICK_VARY_DEPTH = 0.5;
+export const BRICK_VARY_DEPTH = 0.5;
 
 /**
  * A brick's length and where the bricks begin along `axis` (x, y or z: what u is, flat or all round; 3 to 5 the same on a
@@ -6722,7 +6733,7 @@ export function solidInsideTest(triangles: number[]) {
  * face counts as inside it. Inside any "exclude" mask it stays smooth; with any "only" mask, it
  * stays smooth unless it lies in one of those.
  */
-function maskTest(masks: SurfaceTextureMask[]) {
+export function maskTest(masks: SurfaceTextureMask[]) {
   if (!masks.length) return null;
   // Into the screen frame: (x, y, z) -> (x, -z, y), for the normal as for a point; the offset stays.
   const screen = masks.map(({ mode, planes, triangles, box }) => {
@@ -7506,7 +7517,7 @@ const WALL_CHECK_SAMPLES = 256;
  * (see SurfaceTextureSettings.inside). The triangles go into a tree of boxes once (halved at the middle triangle along
  * the longest side), so a ray only meets the few near its way - a hollow vase has tens of thousands.
  */
-function bodyAcross(base: SurfaceBase) {
+export function bodyAcross(base: SurfaceBase) {
   const v = base.vertices, I = base.indices;
   const count = I.length / 3;
   let tree: { box: Float64Array; first: Uint32Array; size: Uint32Array; order: Uint32Array } | null = null;

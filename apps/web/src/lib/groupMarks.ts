@@ -36,7 +36,8 @@ type GroupLinkKey =
  */
 export function groupLinksOf(original: WorkplaneShape, partCount: number): Pick<WorkplaneShape, GroupLinkKey> {
   const patternBundle = Boolean(original.surfaceTexture && original.groupOperation === "bundle" && original.groupedShapes?.length)
-    && partCount === original.groupedShapes!.length;
+    // With loose bricks one may be taken away or added: changing the texture then asks before it lays them anew.
+    && (partCount === original.groupedShapes!.length || Boolean(original.edgeTreatmentHistory?.at(-1)?.feature.looseParts));
   return {
     ...(original.lidFor ? { lidFor: structuredClone(original.lidFor) } : {}),
     ...(original.insertFor ? { insertFor: structuredClone(original.insertFor) } : {}),

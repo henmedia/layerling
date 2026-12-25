@@ -1603,6 +1603,11 @@ export type EdgeTreatmentFeature = {
   faceCount?: number;
   /** Only for "surfaceTexture": the settings it was made with, masks included. */
   surfaceTexture?: import("@/lib/surfaceTexture").SurfaceTextureSettings;
+  /**
+   * Only for "surfaceTexture" with loose bricks: where each brick was laid, six numbers in mm (its middle and a corner,
+   * as seen from the body), to tell whether someone worked on them since (looseBricksChanged).
+   */
+  looseParts?: number[];
 };
 
 export type EdgeTreatmentHistoryEntry = {
