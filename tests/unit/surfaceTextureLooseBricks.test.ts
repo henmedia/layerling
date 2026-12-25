@@ -166,6 +166,26 @@ describe("where loose bricks lie", () => {
     }
   });
 
+  it("leaves an opening at the corner open where a brick runs on round it", () => {
+    // A slot of 1.2 mm in two walls, right through a course and out at the corners: one of the two runs on there.
+    const points: Vec2[] = [[-16, -0.6], [16, -0.6], [16, 0.6], [-16, 0.6]];
+    const slots = [{ normal: [0, 0, 1] as [number, number, number], points }, { normal: [1, 0, 0] as [number, number, number], points }];
+    for (const brickBond of ["running", "stack"] as const) {
+      const { bricks: laid } = lay(surfaceTextureInput(box({ width: 30, height: 30, size: 30 })), { brickHeight: 6, brickJoint: 0.8, depth: 2, brickBond, exceptRegions: slots });
+      const front = laid.filter(({ n }) => n[2] > 0.99 || n[0] > 0.99);
+      expect(front.length).toBeGreaterThan(8);
+      expect(front.filter(({ center, size }) => center[1] - size[1] / 2 < 14.9 && center[1] + size[1] / 2 > 15.1)).toEqual([]);
+      expect(overlap(laid)).toBeLessThan(1e-6);
+    }
+  });
+
+  it("keeps very small bricks apart along every edge", () => {
+    for (const brickBond of ["english", "englishCross", "flemish"] as const) {
+      const { bricks: laid } = lay(surfaceTextureInput(box({ width: 12, depth: 12, height: 12, size: 12 })), { topFree: 0, bottomFree: 0, spacing: 0.8, brickHeight: 1, brickJoint: 0.5, depth: 1, brickBond });
+      if (laid.length) expect(overlap(laid)).toBeLessThan(1e-6);
+    }
+  });
+
   it("cuts the bricks at a window and along a gable, and lays none in a narrow reveal", () => {
     const gable: Vec2[] = [[-20, 0], [20, 0], [20, 20], [0, 40], [-20, 20]];
     const window: Vec2[] = [[-5, 5], [-5, 15], [5, 15], [5, 5]];

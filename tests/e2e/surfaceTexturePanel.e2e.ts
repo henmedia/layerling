@@ -631,7 +631,8 @@ describe("the surface texture card in a shape's settings", () => {
     expect(check(panel, "Loose bricks")).toBeFalsy();
     choosePattern(panel, "Bricks");
     expect(card(panel).textContent).not.toContain("Uneven sizes");
-    const unused = ["Direction", "Laid on"];
+    act(() => button(panel, "More")!.click());
+    const unused = ["Direction", "Laid on", "Fade", "Profile", "Detail"];
     for (const field of unused) expect(card(panel).textContent).toContain(field);
     act(() => check(panel, "Loose bricks")!.click());
     // Loose bricks always lie on the flat faces, standing out.

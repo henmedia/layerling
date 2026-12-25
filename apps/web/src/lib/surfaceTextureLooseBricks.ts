@@ -219,7 +219,7 @@ export function looseBricks(runtime: ManifoldToplevel, positions: ArrayLike<numb
             if (masked?.(seen[0], -seen[2], seen[1])) continue;
             // Laid unevenly a brick lies up to half the depth deeper, as the relief's bricks do.
             const stands = s.depth * (1 - s.brickVary * BRICK_VARY_DEPTH * hash3(k + id * 7919, j, s.seed));
-            const embed = Math.min(EMBED, half);
+            const embed = Math.min(EMBED, half, joint0 / 2);
             const outline = part.area() > w * h * (1 - 1e-6) ? null : part.simplify(1e-4);
             if (outline) keep(outline);
             bricks.push({
@@ -327,14 +327,19 @@ function atCorner(runtime: ManifoldToplevel, keep: (section: CrossSection) => Cr
     const end = side > 0 ? max[0] : min[0];
     const gap = side * (at - end);
     if (gap < -1e-3 || gap > 2 * half + SLIVER) return piece;
-    // As high as the brick is at its end: under a roof with bricks it is cut along the slope, and lower there.
-    const heights = piece.toPolygons().flat().filter(([u]) => Math.abs(u - end) < 1e-5).map(([, v]) => v);
-    const [low, high] = [Math.max(Math.min(...heights), corner.from), Math.min(Math.max(...heights), corner.to)];
-    if (!(high - low > 1e-3)) return piece;
     const tip = at + side * depth;
-    // A little of it lies in the brick, so the two become one outline.
-    const on: Vec2[] = [[end, low], [tip, low], [tip, high], [end, high], [end - side * 1e-3, (low + high) / 2]];
-    return keep(piece.add(keep(new runtime.CrossSection([side > 0 ? on : on.reverse()], "NonZero"))));
+    // As high as the brick is at its end: under a roof with bricks it is cut along the slope, and lower there; an opening
+    // at the corner cuts it in two there.
+    const on = piece.toPolygons().flatMap((ring) => ring.flatMap(([u, v], k): Vec2[][] => {
+      const [u2, v2] = ring[(k + 1) % ring.length];
+      if (Math.abs(u - end) > 1e-5 || Math.abs(u2 - end) > 1e-5) return [];
+      const [low, high] = [Math.max(Math.min(v, v2), corner.from), Math.min(Math.max(v, v2), corner.to)];
+      if (!(high - low > 1e-3)) return [];
+      // A little of it lies in the brick, so the two become one outline.
+      const part: Vec2[] = [[end, low], [tip, low], [tip, high], [end, high], [end - side * 1e-3, (low + high) / 2]];
+      return [side > 0 ? part : part.reverse()];
+    }));
+    return on.length ? keep(piece.add(keep(new runtime.CrossSection(on, "NonZero")))) : piece;
   }
   const back = corner.outward ? (right ? 2 * half : backFromEdge(half, corner.bend)) : depth * corner.bend + (right ? 2 * half : half);
   const off = boxed(runtime, Math.min(at - side * back, at + side * 1e-3), min[1] - 1, Math.max(at - side * back, at + side * 1e-3), max[1] + 1);
