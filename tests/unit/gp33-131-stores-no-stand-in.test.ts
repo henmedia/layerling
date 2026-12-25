@@ -240,6 +240,22 @@ describe("what is stored of a body the kernel broke on", () => {
     expect(bundling.slice(bundling.indexOf("const bundleSelected = useCallback"), bundling.indexOf("const choosePortPresetWithScrewHoles"))).toContain("madeToKeep(() => groupedShape(selectedShapes))");
   });
 
+  it("what is turned about, marked or pinned to is measured on the whole body", () => {
+    // The box of a whole body, or an error: "a bundle has the size of its parts as they are" says so of the measuring.
+    const editor = editorSource();
+    const within = (from: string, to: string) => editor.slice(editor.indexOf(from), editor.indexOf(to, editor.indexOf(from)));
+    expect(within("const rotateSelectedBy = useCallback", "const nextShapes")).toContain("madeToKeep(() => selectionCenterOnWorkplane(rotatableShapes, placementWorkplane))");
+    for (const [action, measured] of [
+      ["add_reference_points", "madeToKeep(() => unionReferenceBoxes(targets.map(meshAabb)))"],
+      ["add_guide_lines", "madeToKeep(() => unionReferenceBoxes(targets.map(meshAabb)))"],
+      ["add_note", "madeToKeep(() => meshAabb(target))"],
+    ]) {
+      const at = `command.action === "${action}"`;
+      expect(editor.split(at).length, action).toBe(2);
+      expect(editor.slice(editor.indexOf(at)).split("command.action ===")[1], action).toContain(measured);
+    }
+  });
+
   it("a whole body made at the second try is kept: the commit asks nothing of the first", () => {
     const editor = editorSource();
     const allowed = editor.slice(editor.indexOf("const checkShapeCommitAllowed"), editor.indexOf("const commitShapes = useCallback"));

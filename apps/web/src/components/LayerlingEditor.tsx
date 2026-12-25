@@ -27594,7 +27594,7 @@ export function LayerlingEditor({
           const pickIds = requestedIds.length ? requestedIds : selectedIdsRef.current;
           const targets = currentShapes().filter((shape) => pickIds.includes(shape.id) && !shape.hole);
           if (targets.length === 0) throw new Error("Name the objects to mark with ids, or select some, or pass points");
-          const box = unionReferenceBoxes(targets.map(meshAabb));
+          const box = madeToKeep(() => unionReferenceBoxes(targets.map(meshAabb)));
           if (!box) throw new Error("The objects have no size to mark");
           positions = referencePointsForBox(box, spot);
         }
@@ -27653,7 +27653,7 @@ export function LayerlingEditor({
           const pickIds = requestedIds.length ? requestedIds : selectedIdsRef.current;
           const targets = currentShapes().filter((shape) => pickIds.includes(shape.id) && !shape.hole);
           if (targets.length === 0) throw new Error("Name the objects with ids, or select some, or pass lines");
-          const box = unionReferenceBoxes(targets.map(meshAabb));
+          const box = madeToKeep(() => unionReferenceBoxes(targets.map(meshAabb)));
           if (!box) throw new Error("The objects have no size");
           const plate = activePlateSpan(workspaceSettingsRef.current, buildPlates.active);
           segments = guideLinesForBox(box, edges, offset, plate);
@@ -27705,7 +27705,7 @@ export function LayerlingEditor({
           if (![spot.x, spot.y, spot.z].every(Number.isFinite)) throw new Error("at needs a number for x and z, and optionally for elevation");
           mcpCheckRange([["x", spot.x], ["z", spot.z], ["elevation", spot.y]], MCP_MAX_POSITION, true);
         } else if (target) {
-          const box = meshAabb(target);
+          const box = madeToKeep(() => meshAabb(target));
           spot = { x: (box.minX + box.maxX) / 2, y: box.maxY, z: (box.minZ + box.maxZ) / 2 };
         } else {
           throw new Error("Give an objectId, or at with x and z");
@@ -30924,7 +30924,7 @@ export function LayerlingEditor({
     const rotationDelta = geometryRotationDelta(placementWorkplane, angleDegrees);
     const pivot = activeRotationPivot
       ? new THREE.Vector3(activeRotationPivot.x, activeRotationPivot.y, activeRotationPivot.z)
-      : rotatableShapes.length > 1 ? selectionCenterOnWorkplane(rotatableShapes, placementWorkplane) : null;
+      : rotatableShapes.length > 1 ? madeToKeep(() => selectionCenterOnWorkplane(rotatableShapes, placementWorkplane)) : null;
 
     const nextShapes = shapes.map((shape) => {
       if (!selected.has(shape.id) || shape.locked) {

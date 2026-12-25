@@ -97,7 +97,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 - Everything that was drawn while the memory ran out is drawn properly again as soon as the kernel is back, instead of staying in a simpler form: text, Braille, painted bodies, groups, building bricks, building parts, stairs, ladders, platforms, picture frames, box frames, pipe clamps, wall-system parts and Gridfinity bins.
 
-- **Nothing half is saved when memory runs out:** Wrapping around a cylinder, separating parts, scaling or deforming around keep-shape zones, rounding and hollowing, texture masks, intersecting, building a hull, bundling, stretching beside a keep-shape zone and a hole pattern with a top layer could store the simpler form a body is drawn in meanwhile, without a word. A group could also pass on wrong colours when its edges were rounded a second time. Now you get the whole body, or a message and nothing is changed.
+- **Nothing half is saved when memory runs out:** Wrapping around a cylinder, separating parts, scaling or deforming around keep-shape zones, rounding and hollowing, texture masks, intersecting, building a hull, bundling, turning several bodies at once, stretching beside a keep-shape zone and a hole pattern with a top layer could store the simpler form a body is drawn in meanwhile, without a word. A group could also pass on wrong colours when its edges were rounded a second time. Now you get the whole body, or a message and nothing is changed.
 
 - A STEP file that breaks the CAD kernel while a saved design opens no longer leaves the broken kernel behind for the next import or export.
 
