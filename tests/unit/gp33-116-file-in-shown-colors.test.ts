@@ -8,7 +8,7 @@ import { strFromU8, unzipSync } from "fflate";
 import { beforeAll, describe, expect, it } from "vitest";
 import { meshExportFileInColors } from "@/components/workplane/groupColorsAsPaint";
 import { getPartColoredMeshGeometry } from "@/components/workplane/viewportShapeObjects";
-import { buildGroupedShapeFromSelection, exportColorOrder } from "@/lib/editorBooleans";
+import { buildGroupedShapeFromSelection, exportColorOrder, groupedShape } from "@/lib/editorBooleans";
 import { meshForShape, setManifoldAssetBase } from "@/lib/editorMeshCore";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { meshExportFile } from "@/lib/meshExportFile";
@@ -131,6 +131,23 @@ describe("a cut Multicolor group in a file has the colours the view shows (gp33-
     // An OBJ carries the colours at its corners.
     const obj = strFromU8((await meshExportFileInColors([group], "obj", "t")).bytes);
     expect(new Set([...obj.matchAll(/^v \S+ \S+ \S+ (.+)$/gm)].map((match) => match[1])).size).toBe(2);
+  });
+
+  it("in a group that is not cut itself, and in a group in that one", async () => {
+    const label = await cutGroup(inlay());
+    const shown = shownAreas(label);
+    const other = body("other", BLUE, 60);
+    const outer = groupedShape([label, other])!;
+    for (const shape of [outer, { ...outer, multicolor: true }, groupedShape([outer, body("third", RED, 120)])!]) {
+      expect(shape.importedMesh).toBeUndefined();
+      const { bytes } = await meshExportFileInColors([shape], "3mf", "t");
+      // The other body is a cube of 20 mm in the label's colour.
+      expect(Math.abs(fileAreas(bytes).areas[BLUE] - shown[BLUE] - 2400)).toBeLessThan(1);
+      expect(listedColors(bytes)).toEqual(exportColorOrder([shape]));
+    }
+    // Set to one colour, the outer group goes in that one.
+    const single = await meshExportFileInColors([{ ...outer, multicolor: false }], "3mf", "t");
+    expect(Object.keys(fileAreas(single.bytes).areas)).toHaveLength(1);
   });
 
   it("an STL and bodies in one colour are written as before", async () => {

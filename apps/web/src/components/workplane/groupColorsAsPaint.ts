@@ -894,10 +894,10 @@ export async function splitShapesByPlaneInColors(...[targets, plane, stillCurren
 /** separateMeshParts, the pieces of a cut group showing its parts' colours keeping them as paint: a piece of several has no one colour. */
 export const separateMeshPartsInColors = (shape: WorkplaneShape) => separateMeshParts(coloredGroupAsPaintedBody(shape));
 
-/** A body as it goes into a file that keeps colours: a cut group showing its parts' colours as one painted body, in a bundle too. */
+/** A body as it goes into a file that keeps colours: a cut group showing its parts' colours as one painted body, in a bundle or an uncut group too. */
 function forColorFile(shape: WorkplaneShape): WorkplaneShape {
   if (shape.hidden || shape.hole) return shape;
-  if (shape.groupOperation === "bundle" && shape.groupedShapes?.length) {
+  if (shape.groupedShapes?.length && (shape.groupOperation === "bundle" || (!shape.importedMesh && groupShowsPartColors(shape)))) {
     const parts = shape.groupedShapes.map(forColorFile);
     return parts.some((part, index) => part !== shape.groupedShapes![index]) ? { ...shape, groupedShapes: parts } : shape;
   }
