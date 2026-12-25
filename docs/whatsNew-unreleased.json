@@ -61,6 +61,26 @@
   },
   {
     "title": {
+      "en": "Shaped Cylinder: domes, dishes, lenses and beans",
+      "de": "Formbarer Zylinder: Kuppel, Schale, Linse oder Bohne",
+      "da": "Formbar cylinder: kuppel, skål, linse eller bønne"
+    },
+    "body": {
+      "en": "The new Shaped Cylinder under Basic shapes is a cylinder whose top and bottom bulge out or curve in, each by its own amount. Drag the dots over the middle or type the numbers; the height at the edge stays.\n\nThe rims can be rounded, and an opening through the middle makes a ring of it. Seen from above it can be a circle, an oval, a D or a bean: for knobs, buttons, bowls and grips.",
+      "de": "Der neue Formbare Zylinder unter Grundformen ist ein Zylinder, dessen Ober- und Unterseite sich nach außen oder innen wölben, jede für sich. Zieh die Punkte über der Mitte oder gib die Zahlen ein, die Höhe am Rand bleibt.\n\nDie Kanten lassen sich runden, und eine Öffnung durch die Mitte macht daraus einen Ring. Von oben gesehen kann er ein Kreis, ein Oval, ein D oder eine Bohne sein: für Knöpfe, Drehknäufe, Schalen und Griffe.",
+      "da": "Den nye Formbar cylinder under Basiske former er en cylinder, hvis over- og underside buer ud eller ind, hver for sig. Træk i punkterne over midten, eller skriv tallene; højden ved kanten bliver.\n\nKanterne kan afrundes, og en åbning gennem midten gør den til en ring. Set ovenfra kan den være en cirkel, en oval, et D eller en bønne: til knapper, greb og skåle."
+    },
+    "guide": {
+      "section": "shapedCylinder"
+    },
+    "image": {
+      "file": "shaped-cylinder.jpg",
+      "width": 1200,
+      "height": 747
+    }
+  },
+  {
+    "title": {
       "en": "Beams, channels and slotted profiles",
       "de": "Träger, Winkel und Nutprofile",
       "da": "Bjælker, vinkler og notprofiler"
@@ -77,6 +97,21 @@
       "file": "profile-bar.jpg",
       "width": 1200,
       "height": 435
+    }
+  },
+  {
+    "title": {
+      "en": "Icon tag: the whole picture as the icon",
+      "de": "Symbolschild: das ganze Bild als Symbol",
+      "da": "Ikon-tag: hele billedet som ikon"
+    },
+    "body": {
+      "en": "A PNG on a transparent background can now become an icon tag as a whole: choose Whole picture under Traced from. Until now either the light or the dark parts of a drawing were missing.\n\nAnother file… on a finished tag now asks which part of a PNG or JPG you want, too. The tag keeps its layers, width and place.",
+      "de": "Ein PNG mit transparentem Hintergrund kann jetzt als Ganzes zum Symbolschild werden: Wähle unter Nachgezeichnet aus die Option Ganzes Bild. Bisher fehlten entweder die hellen oder die dunklen Teile einer Zeichnung.\n\nAuch Andere Datei … an einem fertigen Schild fragt jetzt, welchen Teil eines PNG oder JPG du möchtest. Das Schild behält Schichten, Breite und Platz.",
+      "da": "En PNG med gennemsigtig baggrund kan nu blive til et ikon-tag som helhed: vælg Hele billedet under Sporet fra. Før manglede enten de lyse eller de mørke dele af en tegning.\n\nNår du vælger en anden fil til et færdigt tag, bliver du nu også spurgt, hvilken del af en PNG eller JPG du vil have. Tagget beholder lag, bredde og plads."
+    },
+    "guide": {
+      "section": "iconTag"
     }
   },
   {
