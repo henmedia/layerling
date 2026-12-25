@@ -39,6 +39,24 @@ describe("the shaped cylinder's exact body", () => {
   }
 });
 
+describe("the shaped cylinder's exact body beside a sudden bend", () => {
+  // The widest place near the front or the back: a gentle curve runs into a tight one there, and the splines swung past it.
+  it.each([
+    ["widest far back", { width: 164.38, depth: 31.59 }, 21, { shapedTop: 2.32, shapedBottomMode: "mirror", shapedBottomRim: 1.04, shapedWall: 8.12, shapedSide: 49, shapedWidest: 16 }],
+    ["widest near the front, with an opening", { width: 60.21, depth: 60.21 }, 10, { shapedTop: 11.99, shapedTopRim: 6.93, shapedWall: 13.91, shapedSide: 3, shapedWidest: 78 }],
+    ["small and full", { width: 18.74, depth: 13.44 }, 6.6, { shapedTop: 2.79, shapedBottom: 2.07, shapedTopRim: 0.48, shapedBottomRim: 1.2, shapedSide: 88, shapedWidest: 86, shapedFullness: 97 }],
+  ] as const)("is as wide as it is drawn: %s", (_, size, edge, fields) => {
+    const height = shapedHeightForEdge(size, fields, edge);
+    const solid = shapedCylinderSolid(cad, { ...fields, ...size, height });
+    expect(cad.isValid(solid)).toBe(true);
+    const { positions } = cad.tessellate(solid, { linearDeflection: 0.01, angularDeflection: 0.1 });
+    let widest = 0;
+    for (let i = 0; i < positions.length; i += 3) widest = Math.max(widest, Math.abs(positions[i]));
+    expect(Math.abs(2 * widest - size.width)).toBeLessThan(0.025);
+    cad.release(solid);
+  }, 120_000);
+});
+
 describe("the shaped cylinder moved in or out along its own normals", () => {
   for (const [name, size, edge, fields] of SHAPED_CASES) {
     it(`${name}: closed, and as far from the body as asked`, () => {

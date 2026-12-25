@@ -428,21 +428,46 @@ const chordOf = (width: number, depth: number) => clamp(Math.min(width, depth) /
 /** The exact body's splines go by points this much further off the straight line between two; the humps of a pushed in side need more of them. */
 const wovenChord = (side: number) => (side < 0 ? 4 : 10);
 
-/** Parameters round the outline, closer where it bends more, the same left and right. */
-function roundAbout(outline: ShapedOutline, girth: number, chord: number) {
+/** How much longer one step of the exact body's splines may be than the one before it, as a share of the way between. */
+const STEP_GROWTH = 0.4;
+
+/**
+ * Parameters round the outline, closer where it bends more, the same left and right. `graded`: for splines, which swing out
+ * where a long step follows a short one, the steps grow little by little; at the widest place of a body that is widest near
+ * its front they swung 0.2 mm past it.
+ */
+function roundAbout(outline: ShapedOutline, girth: number, chord: number, graded = false) {
   const marks = outline.corners.filter((t) => t <= TABLE / 2 + 1e-9);
   const result: number[] = [];
+  const slots = 48;
   const pull = (t: number) => {
     const p = outline.at(t);
     const speed = Math.hypot(p.dx, p.dz);
     const bend = Math.abs(p.dx * p.ddz - p.dz * p.ddx) / Math.max(1e-12, speed ** 3);
-    return speed * Math.sqrt(bend / (8 * chord) + 64 / girth ** 2);
+    return { speed, by: speed * Math.sqrt(bend / (8 * chord) + 64 / girth ** 2) };
   };
+  const pulls = marks.slice(1).map((to, i) => Array.from({ length: slots }, (_, s) => pull(marks[i] + ((to - marks[i]) * (s + 0.5)) / slots)));
+  if (graded) {
+    // Where the bend changes at once - at the widest place, off the middle - the spline can only cut across: over a short way.
+    for (let i = 1; i < pulls.length; i += 1) {
+      const [before, after] = [pulls[i - 1][slots - 1], pulls[i][0]];
+      if (Math.abs(Math.log((before.by * after.speed) / (after.by * before.speed))) < 0.1) continue;
+      before.by *= 2;
+      after.by *= 2;
+    }
+    const all = pulls.flatMap((part, i) => part.map((slot) => ({ slot, way: (slot.speed * (marks[i + 1] - marks[i])) / slots })));
+    for (const run of [all, [...all].reverse()]) {
+      let step = Infinity;
+      for (const { slot, way } of run) {
+        step = Math.min(slot.speed / slot.by, step + STEP_GROWTH * way);
+        slot.by = slot.speed / step;
+      }
+    }
+  }
   for (let i = 0; i + 1 < marks.length; i += 1) {
     const [from, to] = [marks[i], marks[i + 1]];
-    const slots = 48;
     const sums = [0];
-    for (let s = 0; s < slots; s += 1) sums.push(sums[s] + (pull(from + ((to - from) * (s + 0.5)) / slots) * (to - from)) / slots);
+    for (let s = 0; s < slots; s += 1) sums.push(sums[s] + (pulls[i][s].by * (to - from)) / slots);
     const steps = clamp(Math.ceil(sums[slots]), 6, 64);
     for (let step = 0; step < steps; step += 1) {
       const want = (sums[slots] * step) / steps;
@@ -503,7 +528,7 @@ function bodyOf({ width, depth, topRim, bottomRim, side, widest, fullness, ...as
     return { outer, opening };
   };
   const { outer, opening } = holds(spots);
-  const woven = holds(roundAbout(outline, width + depth, chordOf(width, depth) * wovenChord(side)).map((t) => outline.at(t)));
+  const woven = holds(roundAbout(outline, width + depth, chordOf(width, depth) * wovenChord(side), true).map((t) => outline.at(t)));
   const places = opening ? [...outer, ...opening] : outer;
   /** Whether a dished face keeps its order with a rim of `r`: seen from above none of the strips the mesh lays over it, from the touching balls to the middle or to the opening, folds over. */
   const ordered = (face: Face, r: number) => {
