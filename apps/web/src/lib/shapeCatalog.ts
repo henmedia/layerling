@@ -767,14 +767,13 @@ export const vesaPlate100Asset: ToolbarShapeAsset = {
 /** A new profile bar's settings: those asked for or saved, the rest what its type and size start with. */
 function profileBarNewFields(customization: ShapeCustomization, width: number, height: number): Partial<WorkplaneShape> {
   const start = profileBarStartFields(normalizeProfileBarType(customization.profileBarType), width, height);
-  const slotted = start.profileBarType === "slotted";
   return {
     profileBarType: start.profileBarType,
     profileBarWeb: customization.profileBarWeb ?? start.profileBarWeb,
     profileBarFlange: customization.profileBarFlange ?? start.profileBarFlange,
     profileBarRadius: customization.profileBarRadius ?? start.profileBarRadius,
-    profileBarSlot: slotted ? customization.profileBarSlot ?? start.profileBarSlot : undefined,
-    profileBarBore: slotted ? customization.profileBarBore ?? start.profileBarBore : undefined,
+    profileBarSlot: start.profileBarSlot === undefined ? undefined : customization.profileBarSlot ?? start.profileBarSlot,
+    profileBarBore: start.profileBarBore === undefined ? undefined : customization.profileBarBore ?? start.profileBarBore,
     profileBarClearance: normalizeProfileBarClearance(customization.profileBarClearance),
   };
 }

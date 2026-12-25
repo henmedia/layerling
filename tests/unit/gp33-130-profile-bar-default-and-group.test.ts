@@ -34,7 +34,7 @@ const saved = (shape: WorkplaneShape) => {
 const measures = (shape: WorkplaneShape) => FIELDS.map((key) => (typeof shape[key] === "number" ? Number((shape[key] as number).toFixed(6)) : shape[key]));
 
 describe("a profile bar saved as default starts as it was saved", () => {
-  const sizes = [[20, 20], [30, 30], [40, 40], [25, 25], [40, 20], [20, 40]] as const;
+  const sizes = [[20, 20], [30, 30], [40, 40], [25, 25], [40, 20], [20, 40], [35, 7.5], [35, 15]] as const;
   it.each(PROFILE_BAR_TYPES.flatMap((type) => sizes.map(([width, height]) => [type, width, height] as const)))("%s %d x %d", (type, width, height) => {
     const plain = bar({ profileBarType: type, width, height });
     expect(measures(saved(plain))).toEqual(measures(plain));
@@ -74,6 +74,10 @@ describe("a resized group with a profile bar opens into its parts only where the
     ["an I beam all round", {}, [2, 2, 2], true],
     ["an I beam, wider: its walls go along, its roundings stay round", {}, [2, 1, 1], true],
     ["a U channel, higher", { profileBarType: "u" }, [1, 2, 1], true],
+    ["an omega all round", { profileBarType: "omega" }, [2, 2, 2], true],
+    // One web thickness for the crown and the two sides: made wider only, they are drawn unlike.
+    ["an omega, wider", { profileBarType: "omega" }, [2, 1, 1], false],
+    ["an omega, longer", { profileBarType: "omega" }, [1, 1, 2], true],
     ["a hole all round: the drawn clearance grew too", clear, [2, 2, 2], false],
     ["a slotted hole all round", { ...clear, profileBarType: "slotted", width: 30, height: 30 }, [0.5, 0.5, 0.5], false],
     ["a hole, longer", clear, [1, 1, 2], true],

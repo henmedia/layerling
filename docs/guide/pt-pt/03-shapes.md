@@ -529,9 +529,10 @@ Metades e cascas ficam lado a lado, prontas a imprimir; {{ui:inspector.separateP
 
 ## Barra perfilada
 
-{{ui:shape.profileBar}} em {{ui:library.section.basic}} é uma barra reta com a secção de um perfil estrutural, para estruturas, calhas e reforços. {{ui:prop.profileBarType}} escolhe a secção: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}} ou {{ui:profileBar.slotted}}.
+{{ui:shape.profileBar}} em {{ui:library.section.basic}} é uma barra reta com a secção de um perfil estrutural, para estruturas, calhas e reforços. {{ui:prop.profileBarType}} escolhe a secção: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}} ou {{ui:profileBar.slotted}}.
 
 - {{ui:prop.width}} e {{ui:prop.height}} são as medidas exteriores da secção, {{ui:prop.length}} é o comprimento da barra. {{ui:prop.profileBarWeb}} é a espessura da parte vertical, {{ui:prop.profileBarFlange}} a das placas transversais, e {{ui:prop.profileBarRadius}} arredonda os cantos entre elas. Uma viga I tão larga como alta é uma viga H. No perfil U, a alma é o fundo e os banzos são os dois lados.
+- {{ui:profileBar.omega}}: {{ui:prop.profileBarSize}} oferece a calha DIN de 35 mm, com 7,5 ou 15 mm de altura. Assenta nos dois banzos, e {{ui:prop.profileBarHat}} é a medida exterior da parte elevada. Mantém {{ui:prop.profileBarFlange}} perto do original para que os clipes ainda encaixem e aumenta {{ui:prop.profileBarWeb}} se a calha tiver de suportar peso: o plástico dobra antes do aço.
 - {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}} oferece 20, 30 e 40 mm com uma ranhura em cada lado. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} e {{ui:prop.profileBarBore}} podem ser alterados. As ranhuras variam consoante o fabricante, por isso mede primeiro as tuas porcas.
 - Para uma barra deslizar noutra peça, copia-a, transforma a cópia em furo e agrupa-a com essa peça. {{ui:prop.profileBarClearance}} aumenta a secção do furo de cada lado; o comprimento mantém-se, por isso deixa o furo sair um pouco da peça nas pontas.
 

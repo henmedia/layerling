@@ -529,9 +529,10 @@ Metà e gusci stanno affiancati, pronti per la stampa; {{ui:inspector.separatePa
 
 ## Barra profilata
 
-{{ui:shape.profileBar}} in {{ui:library.section.basic}} è una barra diritta con la sezione di un profilo strutturale, per telai, guide e rinforzi. {{ui:prop.profileBarType}} sceglie la sezione: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}} o {{ui:profileBar.slotted}}.
+{{ui:shape.profileBar}} in {{ui:library.section.basic}} è una barra diritta con la sezione di un profilo strutturale, per telai, guide e rinforzi. {{ui:prop.profileBarType}} sceglie la sezione: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}} o {{ui:profileBar.slotted}}.
 
 - {{ui:prop.width}} e {{ui:prop.height}} sono le misure esterne della sezione, {{ui:prop.length}} è la lunghezza della barra. {{ui:prop.profileBarWeb}} è lo spessore della parte verticale, {{ui:prop.profileBarFlange}} quello delle piastre trasversali, e {{ui:prop.profileBarRadius}} arrotonda gli angoli tra le due. Una trave a I larga quanto alta è una trave a H. Nel profilo a U l’anima è il fondo e le ali sono i due lati.
+- {{ui:profileBar.omega}}: {{ui:prop.profileBarSize}} offre la guida DIN da 35 mm, alta 7,5 o 15 mm. Poggia sulle sue due ali, e {{ui:prop.profileBarHat}} è la misura esterna della parte rialzata. Tieni {{ui:prop.profileBarFlange}} vicino all’originale perché le clip si aggancino ancora, e aumenta {{ui:prop.profileBarWeb}} se la guida deve reggere un peso: la plastica si piega prima dell’acciaio.
 - {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}} offre 20, 30 e 40 mm con una scanalatura su ogni lato. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} e {{ui:prop.profileBarBore}} si possono cambiare. Le scanalature variano da un produttore all’altro, quindi misura prima i tuoi dadi.
 - Per far scorrere una barra in un’altra parte, copiala, trasforma la copia in un foro e raggruppala con quella parte. {{ui:prop.profileBarClearance}} ingrandisce la sezione del foro su ogni lato; la lunghezza resta, quindi lascia sporgere un po’ il foro dalla parte alle estremità.
 

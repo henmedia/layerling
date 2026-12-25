@@ -529,9 +529,10 @@ Metades e cascas ficam lado a lado, prontas para imprimir; {{ui:inspector.separa
 
 ## Barra perfilada
 
-{{ui:shape.profileBar}} em {{ui:library.section.basic}} é uma barra reta com a seção de um perfil estrutural, para quadros, trilhos e reforços. {{ui:prop.profileBarType}} escolhe a seção: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}} ou {{ui:profileBar.slotted}}.
+{{ui:shape.profileBar}} em {{ui:library.section.basic}} é uma barra reta com a seção de um perfil estrutural, para quadros, trilhos e reforços. {{ui:prop.profileBarType}} escolhe a seção: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}} ou {{ui:profileBar.slotted}}.
 
 - {{ui:prop.width}} e {{ui:prop.height}} são as medidas externas da seção, {{ui:prop.length}} é o comprimento da barra. {{ui:prop.profileBarWeb}} é a espessura da parte vertical, {{ui:prop.profileBarFlange}} a das placas transversais, e {{ui:prop.profileBarRadius}} arredonda os cantos entre elas. Uma viga I tão larga quanto alta é uma viga H. No perfil U, a alma é o fundo e as abas são os dois lados.
+- {{ui:profileBar.omega}}: {{ui:prop.profileBarSize}} oferece o trilho DIN de 35 mm, com 7,5 ou 15 mm de altura. Ele se apoia nas duas abas, e {{ui:prop.profileBarHat}} é a medida externa da parte elevada. Mantenha {{ui:prop.profileBarFlange}} perto do original para que os clipes ainda encaixem e aumente {{ui:prop.profileBarWeb}} se o trilho precisar suportar peso: o plástico dobra antes do aço.
 - {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}} oferece 20, 30 e 40 mm com uma ranhura em cada lado. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} e {{ui:prop.profileBarBore}} podem ser alterados. As ranhuras variam conforme o fabricante, então meça primeiro as suas porcas.
 - Para uma barra deslizar em outra peça, copie-a, transforme a cópia em furo e agrupe-a com essa peça. {{ui:prop.profileBarClearance}} aumenta a seção do furo em cada lado; o comprimento não muda, então deixe o furo sair um pouco da peça nas pontas.
 

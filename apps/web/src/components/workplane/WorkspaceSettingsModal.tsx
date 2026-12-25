@@ -649,8 +649,10 @@ export function specialFieldsForShape(
       { type: "number", key: "profileBarWeb", label: t("prop.profileBarWeb"), defaultValue: start.profileBarWeb, min: MIN_PROFILE_BAR_WALL, max: Math.max(MIN_PROFILE_BAR_WALL, limits.web), step: 0.1, unit: "mm" },
       { type: "number", key: "profileBarFlange", label: t(slotted ? "prop.profileBarLip" : "prop.profileBarFlange"), defaultValue: start.profileBarFlange, min: MIN_PROFILE_BAR_WALL, max: Math.max(MIN_PROFILE_BAR_WALL, limits.flange), step: 0.1, unit: "mm" },
       { type: "number", key: "profileBarRadius", label: t(slotted ? "prop.profileBarCorner" : "prop.profileBarRadius"), defaultValue: start.profileBarRadius, min: 0, max: Math.max(0.1, limits.radius), step: 0.1, unit: "mm" },
+      ...(slotted || type === "omega" ? [
+        { type: "number" as const, key: "profileBarSlot" as const, label: t(slotted ? "prop.profileBarSlot" : "prop.profileBarHat"), defaultValue: start.profileBarSlot ?? MIN_PROFILE_BAR_SLOT, min: MIN_PROFILE_BAR_SLOT, max: Math.max(MIN_PROFILE_BAR_SLOT, limits.slot), step: 0.1, unit: "mm" },
+      ] : []),
       ...(slotted ? [
-        { type: "number" as const, key: "profileBarSlot" as const, label: t("prop.profileBarSlot"), defaultValue: start.profileBarSlot ?? MIN_PROFILE_BAR_SLOT, min: MIN_PROFILE_BAR_SLOT, max: Math.max(MIN_PROFILE_BAR_SLOT, limits.slot), step: 0.1, unit: "mm" },
         { type: "number" as const, key: "profileBarBore" as const, label: t("prop.profileBarBore"), defaultValue: start.profileBarBore ?? 0, min: 0, max: Math.max(0.1, limits.bore), step: 0.1, unit: "mm" },
       ] : []),
       { type: "number", key: "profileBarClearance", label: t("prop.profileBarClearance"), defaultValue: defaults.profileBarClearance ?? 0.2, min: 0, max: MAX_PROFILE_BAR_CLEARANCE, step: 0.05, unit: "mm" },
@@ -895,7 +897,7 @@ export function WorkspaceSettingsModal({
   const selectedShapeCustomization = workspace.shapeCustomizations[selectedShapeKind] ?? {};
   // A Gridfinity tray (#837) starts at a tray's size, as a new one is made, not at the bin's.
   const selectedShapeAppDefaults = selectedShapeKind === "gridfinity" && normalizeGridfinityType(selectedShapeCustomization.gridfinityType) === "tray" ? DEFAULT_GRIDFINITY_TRAY_SIZE
-    // A slotted profile bar (Discussion #3039) is square: one side given is both.
+    // A slotted profile bar (Discussion #3039) is square: one side given is both; an omega starts as a DIN rail.
     : selectedShapeKind === "profileBar" ? profileBarStartSize(selectedShapeCustomization) : shapeAssetDefaultDimensions(selectedShapeKind);
   const selectedShapeEffectiveDimensions = {
     width: selectedShapeCustomization.width ?? selectedShapeAppDefaults.width,

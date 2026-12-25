@@ -529,9 +529,10 @@ Polovici ali lupini stojita druga ob drugi, pripravljeni za tisk; {{ui:inspector
 
 ## Profilna palica
 
-{{ui:shape.profileBar}} v razdelku {{ui:library.section.basic}} je ravna palica s prerezom gradbenega profila, za okvirje, vodila in ojačitve. {{ui:prop.profileBarType}} izbere prerez: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}} ali {{ui:profileBar.slotted}}.
+{{ui:shape.profileBar}} v razdelku {{ui:library.section.basic}} je ravna palica s prerezom gradbenega profila, za okvirje, vodila in ojačitve. {{ui:prop.profileBarType}} izbere prerez: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}} ali {{ui:profileBar.slotted}}.
 
 - {{ui:prop.width}} in {{ui:prop.height}} sta zunanji meri prereza, {{ui:prop.length}} je dolžina palice. {{ui:prop.profileBarWeb}} je debelina stoječega dela, {{ui:prop.profileBarFlange}} debelina plošč prečno nanj, {{ui:prop.profileBarRadius}} pa zaokroži kote med njimi. Nosilec I, ki je enako širok kot visok, je nosilec H. Pri U-profilu je stojina dno, pasnici pa sta obe strani.
+- {{ui:profileBar.omega}}: {{ui:prop.profileBarSize}} ponuja 35-milimetrsko letev DIN, visoko 7,5 ali 15 mm. Leži na obeh pasnicah, {{ui:prop.profileBarHat}} pa je zunanja mera dvignjenega dela. {{ui:prop.profileBarFlange}} naj ostane blizu izvirnika, da se sponke še prilegajo, {{ui:prop.profileBarWeb}} pa povečaj, če mora letev kaj nositi: plastika se upogne prej kot jeklo.
 - {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}} ponuja 20, 30 in 40 mm z utorom na vsaki strani. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} in {{ui:prop.profileBarBore}} lahko spremeniš. Utori se med proizvajalci razlikujejo, zato najprej izmeri svoje matice.
 - Če naj palica drsi v drugem delu, jo kopiraj, iz kopije naredi luknjo in jo združi s tem delom. {{ui:prop.profileBarClearance}} poveča prerez luknje na vsaki strani; dolžina ostane, zato naj luknja na koncih malo štrli iz dela.
 

@@ -529,9 +529,10 @@ A felek és a héjak egymás mellett állnak, nyomtatásra készen; a {{ui:inspe
 
 ## Profilrúd
 
-A {{ui:shape.profileBar}} a {{ui:library.section.basic}} részben egyenes rúd, amelynek keresztmetszete egy szerkezeti profilé: keretekhez, sínekhez és merevítésekhez. A {{ui:prop.profileBarType}} választja ki a keresztmetszetet: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}} vagy {{ui:profileBar.slotted}}.
+A {{ui:shape.profileBar}} a {{ui:library.section.basic}} részben egyenes rúd, amelynek keresztmetszete egy szerkezeti profilé: keretekhez, sínekhez és merevítésekhez. A {{ui:prop.profileBarType}} választja ki a keresztmetszetet: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}} vagy {{ui:profileBar.slotted}}.
 
 - A {{ui:prop.width}} és a {{ui:prop.height}} a keresztmetszet külső mérete, a {{ui:prop.length}} a rúd hossza. A {{ui:prop.profileBarWeb}} az álló rész vastagsága, az {{ui:prop.profileBarFlange}} a keresztben álló lapoké, a {{ui:prop.profileBarRadius}} pedig a köztük lévő sarkokat kerekíti le. Az az I-tartó, amely olyan széles, mint amilyen magas, H-tartó. Az U-profilnál a gerinc az alja, az övek a két oldala.
+- {{ui:profileBar.omega}}: a {{ui:prop.profileBarSize}} a 35 mm-es DIN-sínt kínálja, 7,5 vagy 15 mm magasan. A két övén fekszik, a {{ui:prop.profileBarHat}} pedig a kiemelkedő rész külső mérete. A {{ui:prop.profileBarFlange}} maradjon közel az eredetihez, hogy a kapcsok illeszkedjenek, a {{ui:prop.profileBarWeb}} pedig legyen nagyobb, ha a sínnek terhet kell bírnia: a műanyag hamarabb hajlik, mint az acél.
 - {{ui:profileBar.slotted}}: a {{ui:prop.profileBarSize}} 20, 30 és 40 mm-t kínál, minden oldalon egy horonnyal. A {{ui:prop.profileBarSlot}}, a {{ui:prop.profileBarLip}} és a {{ui:prop.profileBarBore}} módosítható. A hornyok gyártónként eltérnek, ezért előbb mérd meg az anyáidat.
 - Ha egy rúdnak egy másik alkatrészben kell csúsznia, másold le, a másolatból csinálj lyukat, és csoportosítsd az alkatrésszel. A {{ui:prop.profileBarClearance}} minden oldalon megnöveli a lyuk keresztmetszetét; a hossz marad, ezért a lyuk a végeken kissé lógjon ki az alkatrészből.
 

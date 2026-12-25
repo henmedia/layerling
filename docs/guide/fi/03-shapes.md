@@ -529,9 +529,10 @@ Puolikkaat ja kuoret seisovat vierekkäin valmiina tulostettaviksi; {{ui:inspect
 
 ## Profiilitanko
 
-{{ui:shape.profileBar}} kohdassa {{ui:library.section.basic}} on suora tanko, jolla on rakenneprofiilin poikkileikkaus, kehyksiin, kiskoihin ja jäykisteisiin. {{ui:prop.profileBarType}} valitsee poikkileikkauksen: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}} tai {{ui:profileBar.slotted}}.
+{{ui:shape.profileBar}} kohdassa {{ui:library.section.basic}} on suora tanko, jolla on rakenneprofiilin poikkileikkaus, kehyksiin, kiskoihin ja jäykisteisiin. {{ui:prop.profileBarType}} valitsee poikkileikkauksen: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}} tai {{ui:profileBar.slotted}}.
 
 - {{ui:prop.width}} ja {{ui:prop.height}} ovat poikkileikkauksen ulkomitat, {{ui:prop.length}} on tangon pituus. {{ui:prop.profileBarWeb}} on pystyosan paksuus, {{ui:prop.profileBarFlange}} sitä vastaan poikittaisten levyjen paksuus, ja {{ui:prop.profileBarRadius}} pyöristää niiden väliset kulmat. I-palkki, joka on yhtä leveä kuin korkea, on H-palkki. U-profiilissa uuma on pohja ja laipat ovat molemmat sivut.
+- {{ui:profileBar.omega}}: {{ui:prop.profileBarSize}} tarjoaa 35 mm:n DIN-kiskon, jonka korkeus on 7,5 tai 15 mm. Se lepää kahden laippansa varassa, ja {{ui:prop.profileBarHat}} on korotetun osan ulkomitta. Pidä {{ui:prop.profileBarFlange}} lähellä alkuperäistä, jotta kiinnikkeet sopivat yhä, ja suurenna arvoa {{ui:prop.profileBarWeb}}, jos kiskon pitää kantaa jotain: muovi taipuu ennen terästä.
 - {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}} tarjoaa koot 20, 30 ja 40 mm, joissa on ura joka sivulla. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} ja {{ui:prop.profileBarBore}} ovat muutettavissa. Urat vaihtelevat valmistajittain, joten mittaa ensin mutterisi.
 - Jos tangon pitää liukua toisessa osassa, kopioi se, tee kopiosta reikä ja ryhmitä se osan kanssa. {{ui:prop.profileBarClearance}} suurentaa reiän poikkileikkausta joka sivulta; pituus säilyy, joten anna reiän työntyä hieman ulos osan päistä.
 

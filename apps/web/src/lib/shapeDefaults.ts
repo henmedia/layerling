@@ -111,17 +111,18 @@ export function shapeDefaultsFromShape(shape: WorkplaneShape, existing: ShapeCus
   const skadisWithHolder = shape.kind === "skadis" && !skadisOtherPart && normalizeSkadisHookStyle(shape.skadisHookStyle) !== "standard";
   const boxFollowsSettings = shape.kind === "latch" || shape.kind === "bearing" || shape.kind === "egg" || shape.kind === "pulley" || shape.kind === "bentTube" || shape.kind === "braille" || skadisOtherPart;
   // A slotted profile bar starts square, one side alone is both (profileBarStartSize): one of unlike sides keeps both (Discussion #3039).
-  const slottedOblong = shape.kind === "profileBar" && shape.profileBarType === "slotted" && !sameValue(shapeWidth(shape), shape.height);
+  // An omega starts as a DIN rail and not at the app's own 20 x 20 mm, so it always keeps both (Discussion #1959).
+  const barKeepsSides = shape.kind === "profileBar" && (shape.profileBarType === "omega" || (shape.profileBarType === "slotted" && !sameValue(shapeWidth(shape), shape.height)));
   if (!boxFollowsSettings && shape.kind !== "vesaPlate" && shape.kind !== "thread" && shape.kind !== "loft" && !onPath) {
     // A curved arrow starts as a circle, and one measure alone is its diameter (makeShapeFromAsset): a stretched one keeps
     // both, or an oval 40 x 30 came back as a circle of 30.
     const curvedArrow = shape.kind === "arrow" && shape.arrowStyle === "curved";
     const start = curvedArrow ? makeShapeFromAsset(asset, undefined, { arrowStyle: "curved" }) : app;
     const bothSides = curvedArrow && !(sameValue(shapeWidth(shape), shapeWidth(start)) && sameValue(shapeDepth(shape), shapeDepth(start)));
-    take("width", shapeWidth(shape), bothSides || slottedOblong ? undefined : shapeWidth(start));
+    take("width", shapeWidth(shape), bothSides || barKeepsSides ? undefined : shapeWidth(start));
     if (!skadisWithHolder) take("depth", shapeDepth(shape), bothSides ? undefined : shapeDepth(start));
   }
-  if (!boxFollowsSettings) take("height", shape.height, slottedOblong ? undefined : app.height);
+  if (!boxFollowsSettings) take("height", shape.height, barKeepsSides ? undefined : app.height);
   // The pattern itself is a setting of the one card, which starts with 75 (Antigravity round 39, point 27): a plate of the
   // 100 pattern saves it, so "Save as default" is offered for it and a new plate comes with it.
   if (shape.kind === "vesaPlate") take("vesaSpacing", shape.vesaSpacing === 100 ? 100 : 75, 75);

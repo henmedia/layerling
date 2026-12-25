@@ -529,9 +529,10 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 
 ## 형강 바
 
-{{ui:library.section.basic}}에 있는 {{ui:shape.profileBar}}는 구조용 형강의 단면을 가진 곧은 막대로, 프레임, 레일, 보강재에 씁니다. {{ui:prop.profileBarType}}에서 단면을 고릅니다: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.slotted}}.
+{{ui:library.section.basic}}에 있는 {{ui:shape.profileBar}}는 구조용 형강의 단면을 가진 곧은 막대로, 프레임, 레일, 보강재에 씁니다. {{ui:prop.profileBarType}}에서 단면을 고릅니다: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}}, {{ui:profileBar.slotted}}.
 
 - {{ui:prop.width}}와 {{ui:prop.height}}는 단면의 바깥 치수이고 {{ui:prop.length}}는 막대의 길이입니다. {{ui:prop.profileBarWeb}}는 서 있는 부분의 두께, {{ui:prop.profileBarFlange}}는 그에 가로놓인 판의 두께이며, {{ui:prop.profileBarRadius}}은 그 사이의 모서리를 둥글게 합니다. 너비와 높이가 같은 I형이 H형입니다. U형에서는 웹이 바닥이고 플랜지가 양쪽 벽입니다.
+- {{ui:profileBar.omega}}: {{ui:prop.profileBarSize}}에서 높이 7.5 또는 15 mm인 35 mm DIN 레일을 고를 수 있습니다. 두 플랜지를 바닥에 대고 놓이며, {{ui:prop.profileBarHat}}은 솟은 부분의 바깥 치수입니다. 클립이 계속 맞도록 {{ui:prop.profileBarFlange}}는 원래 치수에 가깝게 두고, 레일이 무게를 받아야 하면 {{ui:prop.profileBarWeb}}를 키우세요. 플라스틱은 강철보다 먼저 휩니다.
 - {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}}에서 20, 30, 40 mm를 고를 수 있고 각 면에 홈이 하나씩 있습니다. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}}, {{ui:prop.profileBarBore}}은 바꿀 수 있습니다. 홈은 제조사마다 다르니 먼저 너트를 재어 보세요.
 - 막대가 다른 부품 안에서 미끄러지게 하려면 막대를 복사하고, 복사본을 구멍으로 바꾼 뒤 그 부품과 그룹으로 묶으세요. {{ui:prop.profileBarClearance}}는 구멍의 단면을 각 면에서 키웁니다. 길이는 그대로이니 구멍이 부품 양 끝에서 조금 튀어나오게 두세요.
 
