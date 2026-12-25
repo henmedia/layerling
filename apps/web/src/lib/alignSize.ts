@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { cuboidAlongAxes, type AlignAxes } from "@/lib/alignFrame";
 import { roundedAlignedValue } from "@/lib/alignRounding";
+import { isKernelMemoryFault } from "@/lib/kernelFault";
 import { manifoldRevision } from "@/lib/manifoldHandle";
 import { forEachImportedMeshWorldPoint, measuresStandIns, meshAabb, framingMeshForShape, shapeAabb, type Cuboid } from "@/lib/editorMeshCore";
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
@@ -42,7 +43,9 @@ const WORLD_AXES: AlignAxes = {
 function framingMesh(shape: WorkplaneShape) {
   try {
     return framingMeshForShape(shape);
-  } catch {
+  } catch (error) {
+    // Nothing is aligned by the box of a body whose mesh the kernel broke on.
+    if (isKernelMemoryFault(error)) throw error;
     return null;
   }
 }

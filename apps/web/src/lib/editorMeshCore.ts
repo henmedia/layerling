@@ -79,7 +79,7 @@ import { createThreadGeometry } from "@/lib/threadGeometry";
 import { createSpringGeometry } from "@/lib/springGeometry";
 import { textDisplayGeometry } from "@/lib/textFill";
 import { signatureFromSerialized } from "@/lib/resourceSignature";
-import { dropBrokenManifoldRuntime, drawnWithManifold, loadedManifoldRuntime, manifoldFaults, rememberManifoldRuntime, setManifoldLoader } from "@/lib/manifoldHandle";
+import { dropBrokenManifoldRuntime, drawnWithManifold, loadedManifoldRuntime, madeWhole, manifoldFaults, rememberManifoldRuntime, setManifoldLoader } from "@/lib/manifoldHandle";
 import { meshForTwist, twistBandCount } from "@/lib/heightSlices";
 import { groupedContentScale, groupedPartSizeScale, scaleGroupedVertices } from "@/lib/groupScale";
 import { quaternionForShape } from "@/lib/geometryRotation";
@@ -1215,7 +1215,7 @@ export function meshForShape(shape: WorkplaneShape): MeshData {
 
   if (shape.groupedShapes?.length) return placedGroupMesh(shape, groupedContentMesh(shape));
 
-  const raw = forView ? drawnWithManifold(() => bodyKey(shape), () => unplacedMesh(shape)) : unplacedMesh(shape);
+  const raw = forView ? drawnWithManifold(() => bodyKey(shape), () => unplacedMesh(shape)) : madeWhole(() => unplacedMesh(shape));
   return transformMesh(padCutterLocalMesh(raw, shape), shape);
 }
 
@@ -1441,6 +1441,8 @@ function unplacedFontState(shape: WorkplaneShape) {
 function cachedUnplacedMesh(shape: WorkplaneShape) {
   // A text, or a bin with letters, is only kept once the fonts are there (rememberUnplacedMesh), with the state of its letters.
   if (shape.kind === "text" && !textFontsLoaded()) return null;
+  // Plain letters kept while the kernel was away are no answer to what has to be whole: built anew, the text asks for it.
+  if (shape.kind === "text" && !forView && manifoldFaults() > 0 && !loadedManifoldRuntime()) return null;
   const fontState = unplacedFontState(shape);
   const index = unplacedMeshCache.findIndex((entry) => entry.fontState === fontState && sameShapeApartFromPlacement(entry.shape, shape));
   if (index < 0) return null;

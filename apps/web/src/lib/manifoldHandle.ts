@@ -10,6 +10,8 @@ let loaded: ManifoldToplevel | null = null;
 let loader: (() => Promise<ManifoldToplevel>) | null = null;
 let forgetLoad: (() => void) | null = null;
 let requested = false;
+/** How often the runtime was asked for while none was there: who asks draws a stand-in until it comes. */
+let asked = 0;
 let loads = 0;
 const listeners = new Set<() => void>();
 
@@ -138,7 +140,9 @@ export function freeManifold(value: unknown) {
 
 /** Starts loading the runtime once; the listeners hear when it is there. */
 export function requestManifoldRuntime() {
-  if (loaded || requested || !loader) return;
+  if (loaded) return;
+  asked += 1;
+  if (requested || !loader) return;
   requested = true;
   void loader().then(rememberManifoldRuntime).catch(() => {
     requested = false;
@@ -172,6 +176,22 @@ function withoutManifold<T>(draw: () => T): T {
 }
 
 /**
+ * Builds what is kept or measured to be kept. Many bodies are a stand-in once the kernel broke on them, and until the
+ * fresh one is there: a double pipe clamp its first ring, a text its plain letters. That is an error here, told as the
+ * memory fault it comes from. Before any kernel was loaded everything is as it always was.
+ */
+export function madeWhole<T>(make: () => T): T {
+  if (setAside) return make();
+  dropBrokenManifoldRuntime();
+  const before = faults;
+  const askedBefore = asked;
+  const made = make();
+  dropBrokenManifoldRuntime();
+  if (faults !== before || (faults > 0 && !loaded && asked !== askedBefore)) throw new WebAssembly.RuntimeError("memory access out of bounds");
+  return made;
+}
+
+/**
  * Draws `what` with the kernel, for shapes whose own code draws them plain after any error and says nothing. When the
  * kernel broke on it, a fresh one is asked for and the listeners have it drawn again; the second time it is drawn
  * without. A break also throws out of a `finally` that frees what was made: the plain drawing comes instead. `what` as a
@@ -181,7 +201,8 @@ export function drawnWithManifold<T>(what: string | (() => string), draw: () => 
   const name = () => (typeof what === "string" ? what : what());
   // One that broke before is not this drawing's fault.
   dropBrokenManifoldRuntime();
-  if (!loaded || setAside) return draw();
+  if (setAside) return draw();
+  if (!loaded) return withoutManifold(draw);
   if (faults > 0 && manifoldGaveUpOn(name())) return withoutManifold(draw);
   const before = faults;
   let drawn: { value: T } | null = null;
