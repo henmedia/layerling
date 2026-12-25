@@ -6,10 +6,11 @@ import { GRATING_PLATFORM_BARS_ALONG, GRATING_PLATFORM_GRATINGS, GRATING_PLATFOR
 import { BRICK_ALL_TYPES, BRICK_KEYS, BRICK_LIMITS, BRICK_SCALES, BRICK_STUDS, type BrickNumberKey } from "@/lib/brick";
 import { BRAILLE_KEYS, BRAILLE_LIMITS, BRAILLE_PLATE_MAX_SIZE, isValidBrailleCells, type BrailleNumberKey } from "@/lib/braille";
 import { LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE } from "@/lib/lylConstants";
+import { customFontEntry, forgetPassingFonts, registerCustomFont } from "@/lib/textFonts";
+// webpack takes a name for the file's own when its import stands below this line, and the build fails.
 export { forgetPassingFonts, LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE };
 import { checkedTypefaceData, customFontName, isCustomFontId, repairedTypefaceData, sanitizeStoredTypefaceData, textCharacters, typefaceSubset } from "@/lib/customFonts";
 import { normalizeFlushLayer } from "@/lib/flushLayers";
-import { customFontEntry, forgetPassingFonts, registerCustomFont } from "@/lib/textFonts";
 import { AsyncInflate, strFromU8, strToU8 } from "fflate";
 import { inflateBounded, MAX_DEFLATE_RATIO } from "@/lib/boundedUnzip";
 import { boundedProjectZip, forgetDeflatedProjectEntries, type LazyZipFile } from "@/lib/boundedProjectZip";

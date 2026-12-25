@@ -1,4 +1,4 @@
-import { webcrypto } from "node:crypto";
+import { createHash } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { contentHash, serviceWorkerSource } from "../../scripts/generate-service-worker.mjs";
 
@@ -42,11 +42,13 @@ async function worker() {
   };
   const handlers = new Map<string, (event: Record<string, unknown>) => void>();
   const self = { location: { origin: ORIGIN }, addEventListener: (type: string, handler: never) => handlers.set(type, handler), skipWaiting: async () => undefined, clients: { claim: async () => undefined } };
+  // Worked out at once: on a real thread a hash can outlast the simulated minute when the computer is busy.
+  const crypto = { subtle: { digest: async (_name: string, data: ArrayBuffer) => createHash("sha256").update(new Uint8Array(data)).digest() } };
   class FakeRequest { constructor(readonly url: string) {} }
   const start = () => {
     const paths = Object.keys(STORED) as Path[];
     const source = serviceWorkerSource("v1", paths, Object.fromEntries(paths.map((path) => [path, contentHash(STORED[path])])));
-    new Function("self", "caches", "fetch", "Request", "Response", "crypto", source)(self, caches, fetchFile, FakeRequest, Response, webcrypto);
+    new Function("self", "caches", "fetch", "Request", "Response", "crypto", source)(self, caches, fetchFile, FakeRequest, Response, crypto);
   };
   start();
   for (const step of ["install", "activate"]) {
@@ -64,7 +66,7 @@ async function worker() {
       let answer: Promise<Response> | undefined;
       handlers.get("fetch")!({ clientId: client, request: { method: "GET", url: ORIGIN + path, mode: "no-cors" }, respondWith: (promise: Promise<Response>) => { answer = promise; } });
       const outcome = Promise.race([answer!.then((response) => response.text()), new Promise<string>((resolve) => { setTimeout(() => resolve("waiting"), 60_000); })]);
-      // The hashes are worked out on a real thread: it gets its turn between the seconds.
+      // Reading an answer takes real turns: they come between the seconds.
       for (let second = 0; second < 60; second += 1) {
         for (let turn = 0; turn < 4; turn += 1) await new Promise((resolve) => { setImmediate(resolve); });
         await vi.advanceTimersByTimeAsync(1000);
