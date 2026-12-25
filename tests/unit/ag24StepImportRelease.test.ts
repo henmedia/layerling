@@ -25,6 +25,9 @@ const brep = vi.hoisted(() => ({
 
 vi.mock("@/lib/brepKernel", () => ({
   loadBrepWithOcct: async () => brep,
+  dropOcctKernel: () => {
+    kernel.current = false;
+  },
   occtKernel: () => (kernel.current ? kernel : null),
 }));
 
