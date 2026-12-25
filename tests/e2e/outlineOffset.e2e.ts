@@ -422,6 +422,17 @@ describe("a group of flat bodies", () => {
     expect(grown!.groupedShapes!.map((part) => part.color).sort()).toEqual(["#0000ff", "#0000ff", "#ff0000"]);
   }, 60_000);
 
+  it("keeps the paint of a painted part", async () => {
+    const plain = await cadShapeFromSketchProfile(toothed(9, 14, 3), 4);
+    const dot: NonNullable<WorkplaneShape["paint"]>[number] = { mode: "circle", color: "#00ff00", diameter: 4, size: [plain.width, plain.height, plain.depth], point: [12, 2, 0], normal: [0, 1, 0] };
+    const group = { ...(await joinParts([{ ...plain, id: "a", paint: [dot] }, { ...plain, id: "b", x: 40 }]))!, multicolor: true };
+    const paintOf = (shape: WorkplaneShape | null) => shape!.groupedShapes!.map((part) => part.paint?.length ?? 0).sort();
+    expect(paintOf(group)).toEqual([0, 1]);
+    expect(paintOf(await offsetThroughOutlines(group, D, false, "round", joinParts, { keepPaint: true }))).toEqual([0, 1]);
+    // A copy cut with is a hole, which shows no paint.
+    expect(paintOf(await offsetThroughOutlines(group, D, false, "round", joinParts))).toEqual([0, 0]);
+  }, 60_000);
+
   it("does not open a group of texts stretched unevenly, whose letters would come out narrower than drawn", async () => {
     const group = (await joinParts([text({ id: "a", text: "L", width: 20, size: 20, depth: 20, x: 0 }), text({ id: "b", text: "F", width: 20, size: 20, depth: 20, x: 25 })]))!;
     const wide = { ...group, width: shapeWidth(group) * 1.5 };

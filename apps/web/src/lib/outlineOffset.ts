@@ -9,6 +9,8 @@ import { getManifoldRuntime, meshForShape } from "@/lib/editorMeshCore";
 import { cadShapeFromSketchProfile, shapeFromCadMesh } from "@/lib/editorSketchCad";
 import { quaternionForShape } from "@/lib/geometryRotation";
 import { freeManifold, madeToKeep, noteManifoldFault } from "@/lib/manifoldHandle";
+import { canPaintShape } from "@/lib/paint";
+import { withRebasedPaint } from "@/lib/paintMesh";
 import { carryShapePivot } from "@/lib/rotationPivot";
 import { outlineSketchProfile } from "@/lib/sectionSketch";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
@@ -321,9 +323,10 @@ function solidPartsOf(group: WorkplaneShape): WorkplaneShape[] | null {
  * A body offset through its outlines: a text by its own fill where that is the same thing (textOffsetAsFill), any other
  * flat text, sketch or SVG by outlineOffsetShape, and a group of such solids part by part. The last only grown: what is
  * grown together is what each part grown gives joined, but a body with a hole in it, an intersection and a shrunk group
- * are not the same part by part. Null for everything else, which is then the CAD kernel's.
+ * are not the same part by part. Null for everything else, which is then the CAD kernel's. With `keepPaint` the painted
+ * parts of a group keep their paint, laid on the grown surface as offsetShape lays that of a single body; a hole shows none.
  */
-export async function offsetThroughOutlines(shape: WorkplaneShape, distance: number, shrink: boolean, edges: ShellEdges, join: JoinParts, { sideways = false, extrude }: { sideways?: boolean; extrude?: Extrude } = {}): Promise<WorkplaneShape | null> {
+export async function offsetThroughOutlines(shape: WorkplaneShape, distance: number, shrink: boolean, edges: ShellEdges, join: JoinParts, { sideways = false, keepPaint = false, extrude }: { sideways?: boolean; keepPaint?: boolean; extrude?: Extrude } = {}): Promise<WorkplaneShape | null> {
   if (!shape.groupedShapes?.length) {
     return textOffsetAsFill(shape, distance, shrink, edges, sideways) ?? await outlineOffsetShape(shape, distance, shrink, edges, sideways, extrude);
   }
@@ -333,7 +336,8 @@ export async function offsetThroughOutlines(shape: WorkplaneShape, distance: num
   for (const part of parts) {
     const larger = await offsetThroughOutlines(part, distance, false, edges, join, { sideways, extrude });
     if (!larger) return null;
-    grown.push(cloneWorkplaneShapeTreeWithFreshIds(larger, "offset"));
+    const painted = keepPaint && part.paint?.length && larger.importedMesh && canPaintShape(larger) ? withRebasedPaint(part, larger) : larger;
+    grown.push(cloneWorkplaneShapeTreeWithFreshIds(painted, "offset"));
   }
   const joined = grown.length === 1 ? grown[0] : await join(grown);
   if (!joined) return null;
