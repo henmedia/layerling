@@ -469,9 +469,11 @@ function bodyOf({ width, depth, topRim, bottomRim, side, widest, fullness, ...as
       return turn(from[i], from[j], to[j]) > 0.02 * turn(outer[i], outer[j], opening[j]) && turn(from[i], to[j], to[i]) > 0.02 * turn(outer[i], opening[j], opening[i]);
     });
   };
-  /** The largest rim a face takes, up to `r`. */
-  const rimFor = (face: Face, r: number) => {
-    if (face.bulge >= 0 || r <= 0 || ordered(face, r)) return r;
+  /** The largest rim a face takes, up to `r`; kept, as the search for a height asks for the same one again and again. */
+  const rimFor = (face: Face, r: number) => (face.bulge >= 0 || r <= 0 ? r : rimsFound(`${face.bulge}|${r}`, () => findRim(face, r)));
+  const rimsFound = remember<number>(16);
+  const findRim = (face: Face, r: number) => {
+    if (ordered(face, r)) return r;
     let low = 0;
     let high = r;
     for (let i = 0; i < 8; i += 1) {
@@ -520,6 +522,25 @@ function bodyOf({ width, depth, topRim, bottomRim, side, widest, fullness, ...as
     return { top, bottom, topRim: rims[0], bottomRim: rims[1], up: reach[0], down: reach[1], edge };
   };
   return { at, outline, outer, opening, woven, wall, limits: { ball, bulge: steepest, wall: wallLimit, dish: (edge: number) => Math.max(0, (edge - Math.min(MIN_THICKNESS, edge * 0.5)) / deep) } };
+}
+
+/** Where a rising `value` passes 0 between `low`, below it, and `high`: secant steps kept inside the two, a stale end counted for half. */
+function crossing(value: (at: number) => number, low: number, lowValue: number, high: number, highValue: number) {
+  let last = 0;
+  for (let i = 0; i < 40 && high - low > 1e-7; i += 1) {
+    const guess = low + ((high - low) * lowValue) / (lowValue - highValue);
+    const middle = clamp(guess, low + (high - low) * 0.01, high - (high - low) * 0.01);
+    const found = value(middle);
+    if (Math.abs(found) < 1e-6) return middle;
+    if (found < 0) {
+      if (last < 0) highValue /= 2;
+      low = middle; lowValue = found; last = -1;
+    } else {
+      if (last > 0) lowValue /= 2;
+      high = middle; highValue = found; last = 1;
+    }
+  }
+  return low;
 }
 
 const bodies = remember<ReturnType<typeof bodyOf>>(24);
@@ -574,12 +595,9 @@ function buildPlan(asked: Asked, height: number): ShapedCylinderPlan {
       }
       flatter = least;
     } else {
-      for (let i = 0; i < 30 && high - low > 1e-8; i += 1) {
-        const middle = (low + high) / 2;
-        if (total(middle) > height) high = middle;
-        else low = middle;
-      }
-      edge = low;
+      const over = (at: number) => total(at) - height;
+      const [lowOver, highOver] = [over(low), high > low ? over(high) : 0];
+      edge = highOver > 0 ? crossing(over, low, lowOver, high, highOver) : low;
     }
   }
   const made = body.at(edge, flatter);
@@ -625,18 +643,19 @@ export function shapedHeightForEdge(size: { width: number; depth: number }, fiel
     made = body.at(sharp);
   }
   // Beside a deep dish the rim gives way as the wall rises, and the steps above come nearer too slowly: halve instead.
-  const above = (edge: number) => { made = body.at(edge); return edge + Math.min(0, made.up) + Math.min(0, made.down) - wanted; };
-  if (Math.abs(above(sharp)) > 1e-6) {
-    let low = MIN_EDGE;
-    let high = Math.max(sharp, wanted);
-    for (let i = 0; i < 24 && above(high) < 0; i += 1) { low = high; high *= 1.5; }
-    for (let i = 0; i < 40 && high - low > 1e-8; i += 1) {
-      const middle = (low + high) / 2;
-      if (above(middle) < 0) low = middle;
-      else high = middle;
+  const reached = () => sharp + Math.min(0, made.up) + Math.min(0, made.down) - wanted;
+  if (Math.abs(reached()) > 1e-6) {
+    const above = (edge: number) => { sharp = edge; made = body.at(edge); return reached(); };
+    let low = sharp;
+    let lowValue = reached();
+    if (lowValue > 0) { low = MIN_EDGE; lowValue = above(low); }
+    let high = Math.max(low, wanted);
+    let highValue = above(high);
+    for (let i = 0; i < 24 && highValue < 0; i += 1) { low = high; lowValue = highValue; high *= 1.3; highValue = above(high); }
+    if (highValue > 0 && lowValue < 0) {
+      const found = crossing(above, low, lowValue, high, highValue);
+      if (found !== sharp) above(found);
     }
-    sharp = high;
-    made = body.at(sharp);
   }
   return Math.round((sharp + made.up + made.down) * 1e6) / 1e6;
 }
