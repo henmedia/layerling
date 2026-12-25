@@ -9,6 +9,9 @@ import { pictureFrameAcrossSamples, pictureFrameCrossSection } from "@/lib/pictu
 import { normalizePictureFrameSettings, pictureFrameDims } from "@/lib/pictureFrame/frameSettings";
 import { pattiesCanHollow } from "@/lib/pattiesSolid";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
+import { cadTreatmentCrossesFaces } from "@/lib/cadCrossedFaces";
+import { openMeshEdges } from "@/lib/cadInnerCorners";
+import { cadTreatmentFoldsSkin } from "@/lib/cadFoldedSkin";
 import { cleanSection, mirroredSection, roundBody, sectionEdges } from "@/lib/cadRoundProfile";
 
 // Hollowing ("shell") for the CAD modifier worker. It lives outside the worker
@@ -512,7 +515,11 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
       const turned = shellByRevolution(cad, apart, thickness, joinTypes, openSides, true);
       if (turned) return turned;
     }
-    if (insideOut !== null) return cad.copy(insideOut);
+    if (insideOut !== null) {
+      const smoothed = shellWithoutRounds(cad, solid, thickness, openings, edges);
+      if (smoothed) return smoothed;
+      if (skinOf(cad, target, insideOut) !== "broken") return cad.copy(insideOut);
+    }
     if (slopedTop) {
       const belowBspline = shellBelowSlopedTop(cad, solid, thickness, open, edges, true);
       if (belowBspline) return belowBspline;
@@ -541,6 +548,58 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
     releaseAll(cad, owned);
   }
 }
+
+/**
+ * The skin of a body the kernel hollowed and calls valid: "broken" where it lies over itself, is turned inside out or
+ * runs through itself, "torn" where only its drawing has gaps the body did not have before.
+ */
+function skinOf(cad: OcctKernel, before: ShapeHandle, hollowed: ShapeHandle): "sound" | "torn" | "broken" {
+  // All look at the same coarse mesh, on a copy: the body keeps the triangulation it carries.
+  const copies = [cad.copy(hollowed)];
+  try {
+    if (cadTreatmentCrossesFaces(cad, before, hollowed, mustSurface, copies[0]) || cadTreatmentFoldsSkin(cad, before, hollowed, mustSurface, copies[0])) return "broken";
+    if (cad.subShapeCount(hollowed, "face") > MAX_DRAWN_FACES || !onlyPlainFaces(cad, before)) return "sound";
+    const gaps = openMeshEdges(cad, copies[0]);
+    if (gaps <= MAX_LOOSE_EDGES) return "sound";
+    copies.push(cad.copy(before));
+    return gaps > openMeshEdges(cad, copies[1]) + MAX_LOOSE_EDGES ? "torn" : "sound";
+  } finally {
+    releaseAll(cad, copies);
+  }
+}
+
+/**
+ * Hollows a body whose roundings the wall swallows, and which no way takes with them on: hollowed without them, by
+ * whichever way does it, and the cavity of that body cut from the one with its roundings. Null where that gives nothing.
+ */
+function shellWithoutRounds(cad: OcctKernel, solid: ShapeHandle, thickness: number, openings: ShellOpenings, edges: ShellEdges): ShapeHandle | null {
+  const owned: ShapeHandle[] = [];
+  const own = (handle: ShapeHandle) => {
+    owned.push(handle);
+    return handle;
+  };
+  try {
+    const sharp = withoutSmallOutsideRounds(cad, solid, thickness, true);
+    if (sharp === null) return null;
+    // The kernel now and then leaves every rounding on and says nothing.
+    if (cad.getVolume(own(sharp)) <= cad.getVolume(solid) * (1 + 1e-9)) return null;
+    const cavity = own(cad.cut(sharp, own(shellSolid(cad, sharp, thickness, openings, edges))));
+    const cut = own(cad.cut(solid, cavity));
+    const solids = cad.isSolid(cut) ? [cut] : cad.getSubShapes(cut, "solid").map(own);
+    const good = solids.length === 1 && shapeIsValid(cad, solids[0]) && !hasOffsetFace(cad, solids[0]) && !openingShut(cad, solid, solids[0], shellOpenSides(openings))
+      && Math.abs(cad.getVolume(solid) - cad.getVolume(cavity) - cad.getVolume(solids[0])) <= cad.getVolume(solid) * 1e-4;
+    return good ? cad.copy(solids[0]) : null;
+  } catch (error) {
+    if (mustSurface(error)) throw error;
+    return null;
+  } finally {
+    releaseAll(cad, owned);
+  }
+}
+
+/** So many open edges of a coarse mesh say nothing about a body, and above so many faces drawing it takes too long to ask (lib/cadCrossedFaces.ts). */
+const MAX_LOOSE_EDGES = 4;
+const MAX_DRAWN_FACES = 400;
 
 const PLAIN_SURFACES = new Set(["plane", "cylinder", "cone", "sphere", "torus"]);
 
@@ -1656,8 +1715,9 @@ const ROUND_SURFACES = new Set(["cylinder", "sphere", "torus"]);
  * `distance` - fillets and rounded corners, back to the sharp edge they replaced - or null when
  * it has none or they cannot be taken off. A face bends outward when the middle of a chord across
  * it lies inside the body; a hole or an inside rounding bends the other way and stays.
+ * With `rims` the rounded rim of a hole counts as well: it bows more on its way round the hole than across the rounding.
  */
-function withoutSmallOutsideRounds(cad: OcctKernel, solid: ShapeHandle, distance: number): ShapeHandle | null {
+function withoutSmallOutsideRounds(cad: OcctKernel, solid: ShapeHandle, distance: number, rims = false): ShapeHandle | null {
   const faces = cad.getSubShapes(solid, "face");
   try {
     const rounds = faces.filter((face) => {
@@ -1678,8 +1738,10 @@ function withoutSmallOutsideRounds(cad: OcctKernel, solid: ShapeHandle, distance
         [cad.pointOnSurface(face, u, at(vMin, vMax, 0.25)), cad.pointOnSurface(face, u, at(vMin, vMax, 0.75))],
       ]
         .map(([a, b]) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, z: (a.z + b.z) / 2 }))
-        .map((point) => ({ point, bow: Math.hypot(point.x - middle.x, point.y - middle.y, point.z - middle.z) }))
-        .sort((a, b) => b.bow - a.bow);
+        .map((point) => ({ point, bow: Math.hypot(point.x - middle.x, point.y - middle.y, point.z - middle.z) }));
+      // A torus has its rounding along v, and its way round along u.
+      if (rims && cad.surfaceType(face) === "torus") chords.shift();
+      else chords.sort((a, b) => b.bow - a.bow);
       if (!(chords[0].bow > 1e-6)) return false;
       return cad.containsPoint(solid, chords[0].point, 1e-7);
     });
