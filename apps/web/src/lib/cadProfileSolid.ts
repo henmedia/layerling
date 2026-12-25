@@ -387,21 +387,17 @@ function ellipseArcEdge(cad: OcctKernel, from: Point, arc: ProfileArc, tolerance
   const placement = majorAlongZ
     ? [1, 0, 0, arc.cx, 0, 1, 0, 0, 0, 0, 1, arc.cz]
     : [0, 0, 1, arc.cx, 0, 1, 0, 0, -1, 0, 0, arc.cz];
-  const edge = cad.transform(raw, placement);
-  cad.release(raw);
-  const vertices = cad.getSubShapes(edge, "vertex");
-  try {
-    const ends = vertices.map((vertex) => cad.vertexPosition(vertex));
+  return withSolidHandles(cad, (own) => {
+    const edge = own(cad.transform(own(raw), placement));
+    const ends = cad.getSubShapes(edge, "vertex").map(own).map((vertex) => cad.vertexPosition(vertex));
     const touches = (point: Point) => ends.some((end) => Math.abs(end.y) <= tolerance && samePoint({ x: end.x, z: end.z }, point, tolerance));
     const parameters = cad.curveParameters(edge) as { first: number; last: number };
     const middle = cad.curvePointAtParam(edge, (parameters.first + parameters.last) / 2);
     if (!touches(from) || !touches(arc) || !samePoint({ x: middle.x, z: middle.z }, profileArcPoint(arc, (arc.start + arc.end) / 2), tolerance)) {
       throw new Error("The kernel laid out an elliptical arc differently than expected");
     }
-  } finally {
-    vertices.forEach((vertex) => cad.release(vertex));
-  }
-  return edge;
+    return edge;
+  });
 }
 
 /** A whole ellipse round (cx, 0, cz), semi-axes rx along X and rz along Z, as one closed edge. */
@@ -638,12 +634,7 @@ function twistedLoftSolid(cad: OcctKernel, profile: CadModifierProfilePart, tole
   const pieceSections = sections > 2 ? Math.max(sections, PIECEWISE_TWIST_SECTIONS) : sections;
   const piecewiseSolid = (lower: CadModifierProfileLoop, upper: CadModifierProfileLoop) => {
     const count = lower.segments.length;
-    const made: ShapeHandle[] = [];
-    const keep = <T extends ShapeHandle>(handle: T) => {
-      made.push(handle);
-      return handle;
-    };
-    try {
+    return withSolidHandles(cad, (keep) => {
       const pieceWires: ShapeHandle[][] = Array.from({ length: count }, () => []);
       const rims: ShapeHandle[][] = [[], []];
       for (let step = 0; step < pieceSections; step += 1) {
@@ -670,14 +661,11 @@ function twistedLoftSolid(cad: OcctKernel, profile: CadModifierProfilePart, tole
       if (shells.length !== 1) throw new Error(`A twisted loft did not close into one shell (${shells.length})`);
       // Sewn, the shell may face inwards; made a solid the other way, it faces out.
       for (const shell of [shells[0], keep(cad.reverseShape(shells[0]))]) {
-        const solid = cad.makeSolid(shell);
+        const solid = keep(cad.makeSolid(shell));
         if (cad.isValid(solid) && cad.getVolume(solid) > 0) return solid;
-        made.push(solid);
       }
       throw new Error("A twisted loft did not make a valid solid");
-    } finally {
-      made.forEach((handle) => cad.release(handle));
-    }
+    });
   };
   const solidOf = (index: number) => {
     if (Math.abs(twist) > 1e-9) {
@@ -692,26 +680,30 @@ function twistedLoftSolid(cad: OcctKernel, profile: CadModifierProfilePart, tole
         }
       }
     }
-    const wires: ShapeHandle[] = [];
-    for (let step = 0; step < sections; step += 1) {
-      const t = step / (sections - 1);
-      // A smooth transition (#271) mixes the two ends along an S-curve; the turn and the height stay even.
-      const share = loftEaseShare(t, profile.smooth ?? 0);
-      const loop = mixLoops(profile.loops[index], top[index], share);
-      wires.push(cad.transform(loopWire(cad, loop, tolerance), sectionMatrix(t, share)));
-    }
-    const lofted = cad.loft(wires, true, false);
-    const solids = cad.isSolid(lofted) ? [lofted] : cad.getSubShapes(lofted, "solid");
-    if (solids.length !== 1) throw new Error("A twisted loft did not become one solid");
-    return cad.getVolume(solids[0]) < 0 ? cad.reverseShape(solids[0]) : solids[0];
+    return withSolidHandles(cad, (keep) => {
+      const wires: ShapeHandle[] = [];
+      for (let step = 0; step < sections; step += 1) {
+        const t = step / (sections - 1);
+        // A smooth transition (#271) mixes the two ends along an S-curve; the turn and the height stay even.
+        const share = loftEaseShare(t, profile.smooth ?? 0);
+        const loop = mixLoops(profile.loops[index], top[index], share);
+        wires.push(keep(cad.transform(keep(loopWire(cad, loop, tolerance)), sectionMatrix(t, share))));
+      }
+      const lofted = keep(cad.loft(wires, true, false));
+      const solids = cad.isSolid(lofted) ? [lofted] : cad.getSubShapes(lofted, "solid").map(keep);
+      if (solids.length !== 1) throw new Error("A twisted loft did not become one solid");
+      return cad.getVolume(solids[0]) < 0 ? keep(cad.reverseShape(solids[0])) : solids[0];
+    });
   };
-  let solid = solidOf(0);
-  for (let index = 1; index < profile.loops.length; index += 1) {
-    solid = cad.cut(solid, solidOf(index));
-  }
-  const solids = cad.isSolid(solid) ? [solid] : cad.getSubShapes(solid, "solid");
-  if (solids.length !== 1) throw new Error("The twisted loft with its openings did not become one solid");
-  return solids[0];
+  return withSolidHandles(cad, (own) => {
+    let solid = own(solidOf(0));
+    for (let index = 1; index < profile.loops.length; index += 1) {
+      solid = own(cad.cut(solid, own(solidOf(index))));
+    }
+    const solids = cad.isSolid(solid) ? [solid] : cad.getSubShapes(solid, "solid").map(own);
+    if (solids.length !== 1) throw new Error("The twisted loft with its openings did not become one solid");
+    return solids[0];
+  });
 }
 
 /** Whether four corners a, b, c, d (in this order round a side) lie in one plane. */
@@ -904,96 +896,46 @@ function loftSolidWithLips(cad: OcctKernel, profile: CadModifierProfilePart, tol
   };
   const topMatrix = topLip > 1e-6 ? topLipMatrix() : null;
   const solidForLoop = (index: number, isHole: boolean) => {
-    const made: ShapeHandle[] = [];
-    try {
+    return withSolidHandles(cad, (own) => {
       const singleTrans: CadModifierProfilePart = {
         ...transProfile,
         loops: [transProfile.loops[index]],
         topLoops: transProfile.topLoops ? [transProfile.topLoops[index]] : undefined,
         through: transProfile.through ? transProfile.through.map((s) => ({ y: s.y, loops: [s.loops[index]] })) : undefined,
       };
-      let trans = loftSolid(cad, singleTrans, tolerance);
-      made.push(trans);
+      let trans = own(loftSolid(cad, singleTrans, tolerance));
       if (bottomLip > 1e-6) {
-        trans = cad.transform(trans, [1, 0, 0, 0, 0, 1, 0, bottomLip, 0, 0, 1, 0]);
-        made.push(trans);
+        trans = own(cad.transform(trans, [1, 0, 0, 0, 0, 1, 0, bottomLip, 0, 0, 1, 0]));
       }
       const parts: ShapeHandle[] = [];
       if (bottomLip > 1e-6) {
-        const wire = loopWire(cad, profile.loops[index], tolerance);
-        made.push(wire);
-        const face = cad.makeFace(wire);
-        made.push(face);
+        const face = own(cad.makeFace(own(loopWire(cad, profile.loops[index], tolerance))));
         const overshoot = isHole ? 0.1 : 0;
-        let lip = cad.extrude(face, 0, bottomLip + overshoot, 0);
-        made.push(lip);
-        if (overshoot > 0) {
-          lip = cad.transform(lip, [1, 0, 0, 0, 0, 1, 0, -overshoot, 0, 0, 1, 0]);
-          made.push(lip);
-        }
+        let lip = own(cad.extrude(face, 0, bottomLip + overshoot, 0));
+        if (overshoot > 0) lip = own(cad.transform(lip, [1, 0, 0, 0, 0, 1, 0, -overshoot, 0, 0, 1, 0]));
         parts.push(lip);
       }
       parts.push(trans);
       if (topLip > 1e-6 && topMatrix) {
         const topLoop = (profile.topLoops ?? profile.loops)[index];
-        const wire = loopWire(cad, topLoop, tolerance);
-        made.push(wire);
-        const face = cad.makeFace(wire);
-        made.push(face);
+        const face = own(cad.makeFace(own(loopWire(cad, topLoop, tolerance))));
         const overshoot = isHole ? 0.1 : 0;
-        const rawLip = cad.extrude(face, 0, topLip + overshoot, 0);
-        made.push(rawLip);
-        const placedLip = cad.transform(rawLip, topMatrix);
-        made.push(placedLip);
-        parts.push(placedLip);
+        parts.push(own(cad.transform(own(cad.extrude(face, 0, topLip + overshoot, 0)), topMatrix)));
       }
       let fused = parts[0];
-      for (let k = 1; k < parts.length; k += 1) {
-        fused = cad.fuse(fused, parts[k]);
-        made.push(fused);
-      }
-      made.splice(made.lastIndexOf(fused), 1);
-      const solids = cad.isSolid(fused) ? [fused] : cad.getSubShapes(fused, "solid");
-      if (solids[0] !== fused) made.push(fused, ...solids.slice(1));
-      if (solids.length !== 1) {
-        if (solids[0]) made.push(solids[0]);
-        throw new Error("A loft with straight lips did not become one solid");
-      }
-      if (cad.getVolume(solids[0]) < 0) {
-        made.push(solids[0]);
-        return cad.reverseShape(solids[0]);
-      }
-      return solids[0];
-    } finally {
-      made.forEach((handle) => cad.release(handle));
-    }
+      for (let k = 1; k < parts.length; k += 1) fused = own(cad.fuse(fused, parts[k]));
+      const solids = cad.isSolid(fused) ? [fused] : cad.getSubShapes(fused, "solid").map(own);
+      if (solids.length !== 1) throw new Error("A loft with straight lips did not become one solid");
+      return cad.getVolume(solids[0]) < 0 ? own(cad.reverseShape(solids[0])) : solids[0];
+    });
   };
-  // The body so far is let go when the kernel refuses half-way; only the finished solid goes to the caller.
-  let solid: ShapeHandle | null = solidForLoop(0, false);
-  try {
-    for (let index = 1; index < profile.loops.length; index += 1) {
-      const hole = solidForLoop(index, true);
-      try {
-        const cut: ShapeHandle = cad.cut(solid, hole);
-        cad.release(solid);
-        solid = cut;
-      } finally {
-        cad.release(hole);
-      }
-    }
-    const whole: ShapeHandle = solid;
-    const solids = cad.isSolid(whole) ? [whole] : cad.getSubShapes(whole, "solid");
-    if (solids.length !== 1) {
-      solids.forEach((handle) => cad.release(handle));
-      throw new Error("The loft with straight lips and opening did not become one solid");
-    }
-    // The compound round the one solid is let go, as the single loops above do.
-    if (solids[0] !== whole) cad.release(whole);
-    solid = null;
+  return withSolidHandles(cad, (own) => {
+    let solid = own(solidForLoop(0, false));
+    for (let index = 1; index < profile.loops.length; index += 1) solid = own(cad.cut(solid, own(solidForLoop(index, true))));
+    const solids = cad.isSolid(solid) ? [solid] : cad.getSubShapes(solid, "solid").map(own);
+    if (solids.length !== 1) throw new Error("The loft with straight lips and opening did not become one solid");
     return solids[0];
-  } finally {
-    if (solid !== null) cad.release(solid);
-  }
+  });
 }
 
 function loftSolid(cad: OcctKernel, profile: CadModifierProfilePart, tolerance: number) {
@@ -1645,59 +1587,26 @@ function layeredExtrusionSolid(
   layers: NonNullable<CadModifierProfilePart["layers"]>,
 ): ShapeHandle {
   const tolerance = profileExtent(profile) * 1e-6;
-  const made: ShapeHandle[] = [];
-  try {
+  return withSolidHandles(cad, (own) => {
     const parts: ShapeHandle[] = [];
     for (const layer of layers) {
       const [outer, ...holes] = layer.loops;
-      const outerWire = loopWire(cad, outer, tolerance);
-      made.push(outerWire);
-      let face = cad.makeFace(outerWire);
-      made.push(face);
-      if (holes.length > 0) {
-        const holeWires = holes.map((hole) => {
-          const w = loopWire(cad, hole, tolerance);
-          made.push(w);
-          return w;
-        });
-        face = cad.addHolesInFace(face, holeWires);
-        made.push(face);
-      }
-      let layerSolid = cad.extrude(face, 0, layer.top - layer.bottom, 0);
-      made.push(layerSolid);
-      if (Math.abs(layer.bottom) > 1e-12) {
-        layerSolid = cad.translate(layerSolid, 0, layer.bottom, 0);
-        made.push(layerSolid);
-      }
-      const layerSolids = cad.isSolid(layerSolid) ? [layerSolid] : cad.getSubShapes(layerSolid, "solid");
-      if (layerSolids[0] !== layerSolid) made.push(...layerSolids);
+      let face = own(cad.makeFace(own(loopWire(cad, outer, tolerance))));
+      if (holes.length > 0) face = own(cad.addHolesInFace(face, holes.map((hole) => own(loopWire(cad, hole, tolerance)))));
+      let layerSolid = own(cad.extrude(face, 0, layer.top - layer.bottom, 0));
+      if (Math.abs(layer.bottom) > 1e-12) layerSolid = own(cad.translate(layerSolid, 0, layer.bottom, 0));
+      const layerSolids = cad.isSolid(layerSolid) ? [layerSolid] : cad.getSubShapes(layerSolid, "solid").map(own);
       if (layerSolids.length !== 1) throw new Error("A profile layer did not become one solid");
       parts.push(layerSolids[0]);
     }
     let solid = parts[0];
-    for (let i = 1; i < parts.length; i += 1) {
-      solid = cad.fuse(solid, parts[i]);
-      made.push(solid);
-    }
-    if (parts.length > 1) {
-      const unified = cad.unifySameDomain(solid);
-      made.push(unified);
-      solid = unified;
-    }
-    const solids = cad.isSolid(solid) ? [solid] : cad.getSubShapes(solid, "solid");
-    if (solids[0] !== solid) made.push(...solids);
+    for (let i = 1; i < parts.length; i += 1) solid = own(cad.fuse(solid, parts[i]));
+    if (parts.length > 1) solid = own(cad.unifySameDomain(solid));
+    const solids = cad.isSolid(solid) ? [solid] : cad.getSubShapes(solid, "solid").map(own);
     if (solids.length !== 1) throw new Error("The layered profile did not become one solid");
-    const result = solids[0];
-    const keepIndex = made.lastIndexOf(result);
-    if (keepIndex >= 0) made.splice(keepIndex, 1);
-    if (!cad.isValid(result) || !(cad.getVolume(result) > 0)) {
-      cad.release(result);
-      throw new Error("The layered profile solid is not valid");
-    }
-    return result;
-  } finally {
-    made.forEach((handle) => cad.release(handle));
-  }
+    if (!cad.isValid(solids[0]) || !(cad.getVolume(solids[0]) > 0)) throw new Error("The layered profile solid is not valid");
+    return solids[0];
+  });
 }
 
 /**
