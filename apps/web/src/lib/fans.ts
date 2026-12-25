@@ -219,6 +219,26 @@ export const FAN_LABEL_KEYS = {
   axial12025: "fan.type.axial12025",
 } as const satisfies Record<FanType, string>;
 
+/** The name a fan is stored under, in English as every name the editor gives; shown in the person's language (displayShapeName). */
+export const FAN_NAMES = {
+  blower5015: "5015 blower",
+  blower5015wide: "5015 blower, wide outlet",
+  blower5020: "5020 blower",
+  blower4020: "4020 blower",
+  blower4010: "4010 blower, square",
+  axial2510: "25 x 10 axial fan",
+  axial3010: "30 x 10 axial fan",
+  axial4010: "40 x 10 axial fan",
+  axial4020: "40 x 20 axial fan",
+  axial5015: "50 x 15 axial fan",
+  axial5020: "50 x 20 axial fan",
+  axial6015: "60 x 15 axial fan",
+  axial6025: "60 x 25 axial fan",
+  axial8025: "80 x 25 axial fan",
+  axial9225: "92 x 25 axial fan",
+  axial12025: "120 x 25 axial fan",
+} as const satisfies Record<FanType, string>;
+
 export const MAX_FAN_CLEARANCE = 2;
 export const MAX_FAN_REACH = 50;
 

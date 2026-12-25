@@ -1723,19 +1723,29 @@ function folder_name_on_disk(string $name): string
     return DIRECTORY_SEPARATOR === '/' ? $name : rtrim($name, '. ');
 }
 
-/** Whether $folder already holds something called $name, upper and lower case aside, other than what is called $except. */
-function name_taken_in(string $folder, string $name, ?string $except = null): bool
+/** What $folder holds under $name, as it is written there: that very name first, else one that differs in case only; null when there is none. */
+function name_in_folder(string $folder, string $name, ?string $except = null): ?string
 {
     // A PHP without mbstring still knows the letters beyond A to Z here.
     $same = static fn(string $entry): bool => function_exists('mb_strtolower')
         ? mb_strtolower($entry, 'UTF-8') === mb_strtolower($name, 'UTF-8')
         : preg_match('/^' . preg_quote($name, '/') . '$/iuD', $entry) === 1;
-    foreach (@scandir($folder) ?: [] as $entry) {
-        if ($entry !== '.' && $entry !== '..' && $entry !== $except && $same($entry)) {
-            return true;
+    $entries = array_filter(@scandir($folder) ?: [], static fn(string $entry): bool => $entry !== '.' && $entry !== '..' && $entry !== $except);
+    if (in_array($name, $entries, true)) {
+        return $name;
+    }
+    foreach ($entries as $entry) {
+        if ($same($entry)) {
+            return $entry;
         }
     }
-    return false;
+    return null;
+}
+
+/** Whether $folder already holds something called $name, upper and lower case aside, other than what is called $except. */
+function name_taken_in(string $folder, string $name, ?string $except = null): bool
+{
+    return name_in_folder($folder, $name, $except) !== null;
 }
 
 /** Creating a folder is the one write that touches no project at all. */
@@ -1750,14 +1760,21 @@ function handle_create_folder(string $root, string $folder, string $name): void
     }
     $target = $folder . DIRECTORY_SEPARATOR . $name;
     // A file or symbolic link of that name is in the way as much as a folder (and is a 409 in the Node route too).
-    if (path_exists($target)) {
-        fail('A folder of that name is already there', 409);
+    // So is one that differs in case only: it would be one with this on Windows and in a backup. The custom shapes are found
+    // by their folder's exact name, so that one is made all the same. The answer names what is there, and the page goes on in it.
+    $custom = $folder === $root && $name === 'Custom shapes';
+    $there = path_exists($target) ? $name : null;
+    if (!$custom || $there !== null) {
+        $there = name_in_folder($folder, $name) ?? $there;
+    }
+    if ($there !== null) {
+        fail('A folder of that name is already there', 409, ['path' => folder_key($root, $folder . DIRECTORY_SEPARATOR . $there)]);
     }
     acquire_lock_in($root, folder_place($target));
     if (!@mkdir($target, 0775)) {
         clearstatcache(true, $target);
         if (path_exists($target)) {
-            fail('A folder of that name is already there', 409);
+            fail('A folder of that name is already there', 409, ['path' => folder_key($root, $target)]);
         }
         fail('The folder could not be created', 500);
     }

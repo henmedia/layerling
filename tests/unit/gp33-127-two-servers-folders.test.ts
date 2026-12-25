@@ -129,6 +129,20 @@ for (const server of ["the Node route", "store.php"] as const) {
       expect(await onDisk()).toEqual(["Kiste", "Other"]);
     });
 
+    it("makes no folder beside one that differs in upper and lower case only, and names the one that is there", async () => {
+      await fs.mkdir(path.join(store, "outer", "Kiste"), { recursive: true });
+      // The Kelvin sign is a k in lower case, and yet another file name on Windows too.
+      for (const folder of ["\u212Aiste", "KISTE", "Kiste"]) expect(await ask("POST", { path: "outer", folder })).toMatchObject({ status: 409, path: "outer/Kiste" });
+      expect(await onDisk("outer")).toEqual(["Kiste"]);
+      expect(await ask("POST", { path: "outer", folder: "Kisten" })).toMatchObject({ status: 201, path: "outer/Kisten" });
+      // The custom shapes are found by their folder's exact name.
+      if (windows) return;
+      await fs.mkdir(path.join(store, "custom shapes"));
+      expect(await ask("POST", { folder: "Custom shapes" })).toMatchObject({ status: 201, path: "Custom shapes" });
+      // Where both are there, each answers for itself.
+      expect(await ask("POST", { folder: "Custom shapes" })).toMatchObject({ status: 409, path: "Custom shapes" });
+    });
+
     it("still changes the spelling of a folder's own name", async () => {
       await fs.mkdir(path.join(store, "box"));
       expect(await ask("POST", { path: "box", renameTo: "Box" })).toMatchObject({ status: 200, path: "Box" });

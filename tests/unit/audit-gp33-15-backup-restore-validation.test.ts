@@ -283,7 +283,7 @@ describe("Audit gp33-15: custom shapes backup manifest and .lyl restore validati
     expect(await restoreCustomShapesFromBackup(item(new Uint8Array([1, 2, 3])))).toEqual({ added: 0, skipped: 1, unlisted: [], unreadable: [] });
     // The same shape for another folder is not here yet, so that one is read.
     const elsewhere = packBackup(packCustomShapesBackup([{ bytes: new Uint8Array([1, 2, 3]), name: "Box", createdAt: 1_700_000_000_000, thumbnail: "", bodyCount: 1, fingerprint: "f", folder: "A/C" }], ["A"]));
-    expect(await restoreCustomShapesFromBackup(elsewhere)).toEqual({ added: 0, skipped: 0, unlisted: [], unreadable: ["Box"] });
+    expect(await restoreCustomShapesFromBackup(elsewhere)).toMatchObject({ added: 0, skipped: 0, unlisted: [], unreadable: ["Box"] });
     expect((await listMyShapeFolders()).map((folder) => folder.name).sort()).toEqual(["A", "B"]);
   });
 
@@ -321,7 +321,7 @@ describe("Audit gp33-15: custom shapes backup manifest and .lyl restore validati
     expect((await importLylProject(json([box]))).shapes).toHaveLength(1);
     const items = [["By hand", json([box])], ["Broken", new TextEncoder().encode("{ not json")]] as const;
     const zip = packBackup(packCustomShapesBackup(items.map(([name, bytes], index) => ({ bytes, name, createdAt: 1_700_000_000_000 + index, thumbnail: "", bodyCount: 1 })), []));
-    expect(await restoreCustomShapesFromBackup(zip)).toEqual({ added: 1, skipped: 0, unlisted: [], unreadable: ["Broken"] });
+    expect(await restoreCustomShapesFromBackup(zip)).toMatchObject({ added: 1, skipped: 0, unlisted: [], unreadable: ["Broken"] });
   });
 
   it("tells the other tabs what is in when the storage is full half-way", async () => {

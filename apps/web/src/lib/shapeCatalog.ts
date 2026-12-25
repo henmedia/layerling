@@ -1,3 +1,4 @@
+import { FAN_LABEL_KEYS, FAN_NAMES, FAN_ORDER } from "@/lib/fans";
 import { shaftBoreCustomization } from "@/lib/shaftBore";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 import { curvedTextPatch } from "@/lib/textGeometry";
@@ -2997,6 +2998,8 @@ const GENERATED_NAME_KEYS: Record<string, MessageKey> = {
   "Magnet pocket": "magnetPocket.title",
   "Pin end piece": "energyChain.startPiece",
   "Hole end piece": "energyChain.endPiece",
+  // A fan is called after its kind ("5015 blower").
+  ...Object.fromEntries(FAN_ORDER.map((fan) => [FAN_NAMES[fan], FAN_LABEL_KEYS[fan]])),
 };
 
 /**

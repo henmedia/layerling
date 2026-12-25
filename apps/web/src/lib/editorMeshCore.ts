@@ -1406,6 +1406,8 @@ function cachedUnplacedMesh(shape: WorkplaneShape) {
 }
 
 function rememberUnplacedMesh(shape: WorkplaneShape, mesh: MeshData) {
+  // A kernel that broke while the body was made left a plain stand-in: seen here, it counts as made without one.
+  dropBrokenManifoldRuntime();
   // A building part built before the kernel arrived is its pieces as they are, not yet one body: built again then.
   if (shape.kind === "archPart" && !loadedManifoldRuntime()) return;
   // So are entry stairs (Discussion #2602): their steps, planks, posts and rails overlap until the kernel joins them.

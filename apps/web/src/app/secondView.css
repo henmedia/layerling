@@ -50,17 +50,22 @@ html[data-view-cube-position="bottom-right"] .second-view-stage .view-cube {
   transform-origin: bottom right;
 }
 
+.second-view-help {
+  justify-self: center;
+  align-self: center;
+}
+
 /* A container of its own name: the 3D view's two-column rule (globals.css,
    "@container workplane") is measured for its longer bar and does not apply here. */
 .second-view-stage {
   container: second-view / size;
 }
 
-/* The bar here has seven buttons. Below 780 px of window it is scaled to 88%
-   and starts 96 px down (globals.css), so one column needs about 380 px at
-   Medium, 450 at Large and 320 at Small. Only lower than that does it take
+/* The bar here has seven buttons and the question mark. Below 780 px of window it is scaled to 88%
+   and starts 96 px down (globals.css), so one column needs about 410 px at
+   Medium, 480 at Large and 350 at Small. Only lower than that does it take
    two columns, the zoom pair side by side as in the 3D view. */
-@container second-view (max-height: 400px) {
+@container second-view (max-height: 430px) {
   html:not([data-toolbar-size="small"]) .second-view-stage .camera-controls {
     display: grid;
     grid-template-columns: repeat(2, auto);
@@ -74,9 +79,13 @@ html[data-view-cube-position="bottom-right"] .second-view-stage .view-cube {
   html:not([data-toolbar-size="small"]) .second-view-stage .camera-controls > .workplane-display-control-group {
     order: 2;
   }
+
+  html:not([data-toolbar-size="small"]) .second-view-stage .camera-controls > .second-view-help {
+    order: 3;
+  }
 }
 
-@container second-view (max-height: 470px) {
+@container second-view (max-height: 500px) {
   html[data-toolbar-size="large"] .second-view-stage .camera-controls {
     display: grid;
     grid-template-columns: repeat(2, auto);
@@ -90,9 +99,13 @@ html[data-view-cube-position="bottom-right"] .second-view-stage .view-cube {
   html[data-toolbar-size="large"] .second-view-stage .camera-controls > .workplane-display-control-group {
     order: 2;
   }
+
+  html[data-toolbar-size="large"] .second-view-stage .camera-controls > .second-view-help {
+    order: 3;
+  }
 }
 
-@container second-view (max-height: 340px) {
+@container second-view (max-height: 370px) {
   html[data-toolbar-size="small"] .second-view-stage .camera-controls {
     display: grid;
     grid-template-columns: repeat(2, auto);
@@ -105,6 +118,10 @@ html[data-view-cube-position="bottom-right"] .second-view-stage .view-cube {
 
   html[data-toolbar-size="small"] .second-view-stage .camera-controls > .workplane-display-control-group {
     order: 2;
+  }
+
+  html[data-toolbar-size="small"] .second-view-stage .camera-controls > .second-view-help {
+    order: 3;
   }
 }
 

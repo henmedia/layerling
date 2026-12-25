@@ -1,3 +1,4 @@
+import { unreadableShapeFilesText } from "@/lib/unreadableShapeFiles";
 import { getLanguage, t, tPlural } from "@/lib/i18n";
 
 /** What ends a sentence where it is not a full stop; Thai has nothing, its sentences stand apart by the space. */
@@ -31,7 +32,7 @@ export function emptyBackupNotice(unreadable: readonly string[], truncated = fal
 }
 
 /** What became of the custom shapes of a backup brought back, "" when it held none. One sentence: both count the added ones. */
-export function restoredShapesNotice(shapes: { added: number; skipped: number; unreadable: readonly string[] }) {
-  if (shapes.unreadable.length > 0) return `${tPlural(shapes.added, "status.myShapesLoadFailed", "status.myShapesLoadFailed", { names: shapes.unreadable.join(", ") })}.`;
+export function restoredShapesNotice(shapes: { added: number; skipped: number; unreadable: readonly string[]; unreadableErrors?: readonly unknown[] }) {
+  if (shapes.unreadable.length > 0) return `${tPlural(shapes.added, "status.myShapesLoadFailed", "status.myShapesLoadFailed", { names: unreadableShapeFilesText(shapes.unreadable.map((name, index) => ({ name, error: shapes.unreadableErrors?.[index] }))) })}.`;
   return shapes.added > 0 || shapes.skipped > 0 ? t("notice.backupShapesRestored", { count: shapes.added, skipped: shapes.skipped }) : "";
 }

@@ -62,7 +62,7 @@ import { createProfiledTubeGeometry, tubeProfilesOf, tubeUsesProfiledGeometry } 
 import { createThreadGeometry } from "@/lib/threadGeometry";
 import { createSpringGeometry } from "@/lib/springGeometry";
 import { textDisplayGeometry } from "@/lib/textFill";
-import { loadedManifoldRuntime, manifoldRevision, requestManifoldRuntime } from "@/lib/manifoldHandle";
+import { drawnWithManifold, loadedManifoldRuntime, manifoldBrokeOn, manifoldFaults, manifoldGaveUpOn, manifoldRevision, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import { createArchPartGeometry } from "@/lib/archPartShape";
 import { createPictureFrameGeometry, pictureFrameKernelRevision } from "@/lib/pictureFrameShape";
 import { createWindowFrameGeometry } from "@/lib/windowFrameGeometry";
@@ -224,7 +224,14 @@ function mergeNextGroup() {
   const [id, { key, shape }] = next.value;
   pendingGroupMerges.delete(id);
   const known = displayGroupMeshes.get(id);
-  const mesh = known?.key === key ? known.mesh : buildGroupDisplayMesh(shape);
+  const faults = manifoldFaults();
+  const name = `group:${withoutKernelNumber(key)}`;
+  const mesh = known?.key === key ? known.mesh : manifoldGaveUpOn(name) ? null : buildGroupDisplayMesh(shape);
+  if (!mesh && known?.key !== key) {
+    if (manifoldFaults() !== faults) manifoldBrokeOn(name);
+    // The kernel broke on this group or on one before it: nothing is kept, the group asks again once a fresh one is there.
+    if (!loadedManifoldRuntime()) return true;
+  }
   // The part colours are the slow half: worked out here as well, not while the group is drawn.
   if (mesh && groupShowsPartColors(shape)) partColoredMeshGeometryOrLater({ ...shape, importedMesh: mesh });
   displayGroupMeshes.delete(id);
@@ -3522,6 +3529,11 @@ export function createSelectedGroundFootprint(shape: WorkplaneShape, workplane: 
   return group;
 }
 
+/** A drawing's key without the number of the kernel it was made with (manifoldRevision): the same for a fresh one. */
+function withoutKernelNumber(key: string) {
+  return key.replace(/([kK]ernel\\*":)\d+/g, (_match, field: string) => `${field}0`);
+}
+
 export function sharedShapeGeometry(key: string, create: () => THREE.BufferGeometry) {
   const cached = sharedShapeGeometryCache.get(key);
   if (cached) {
@@ -3529,7 +3541,7 @@ export function sharedShapeGeometry(key: string, create: () => THREE.BufferGeome
     sharedShapeGeometryCache.set(key, cached);
     return cached.geometry;
   }
-  const created = create();
+  const created = drawnWithManifold(withoutKernelNumber(key), create);
   const geometry = putGeometryOnBase(created, Boolean(created.userData.ownNormals));
   geometry.userData.cached = true;
   geometry.userData.sharedShapeGeometryKey = key;

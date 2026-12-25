@@ -4275,7 +4275,9 @@ export default function Home() {
       if (path) query.set("path", path);
       const response = await fetch(`${SHARED_PROJECTS_ENDPOINT}?${query.toString()}`, { method: "POST" }).catch(() => null);
       if (!response || (!response.ok && response.status !== 409)) return path;
-      path = path ? `${path}/${name}` : name;
+      // The server names the folder it made or has: "Box" may be there as "box". An older one names only what it made.
+      const answer = await response.json().catch(() => null) as { path?: unknown } | null;
+      path = typeof answer?.path === "string" && answer.path ? answer.path : path ? `${path}/${name}` : name;
     }
     return path;
   }, []);

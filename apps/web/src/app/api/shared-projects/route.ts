@@ -1128,16 +1128,21 @@ async function createFolder(root: string, folder: string, name: string) {
   const asked = name.trim();
   if (storeFolderNameProblem(asked, []) !== null) throw new RequestFailure("That folder name is not allowed", 400);
   const target = path.join(folder, storeFolderNameOnDisk(asked, process.platform === "win32"));
+  /** Answers with the path of what is there already: its name may be written another way ("box" for "Box"), and the page goes on in it. */
+  const alreadyThere = (name: string) => new RequestFailure("A folder of that name is already there", 409, { path: folderKey(root, path.join(folder, name)) });
+  const entries = await fs.readdir(folder).catch(diskFailure(new RequestFailure("The folder could not be created", 500)));
+  const wanted = path.basename(target);
   // "Parts." itself may be there on Windows from a version that still made it.
-  if (await pathExists(target) || await pathExists(path.join(folder, asked))) {
-    throw new RequestFailure("A folder of that name is already there", 409);
-  }
+  const same = [asked, wanted].find((name) => entries.includes(name))
+    // A second one that differs in case only would be one with it on Windows and in a backup. The custom shapes are found
+    // by their folder's exact name, so that one is made all the same.
+    ?? (isCustomShapesFolder(root, target) ? undefined : entries.find((entry) => nameTakenIn([entry], wanted)));
+  if (same !== undefined) throw alreadyThere(same);
+  if (await pathExists(target) || await pathExists(path.join(folder, asked))) throw alreadyThere(wanted);
   const lock = await acquireLock(root, folderPlace(target));
   try {
     await fs.mkdir(target).catch((error: unknown) => {
-      if ((error as NodeJS.ErrnoException).code === "EEXIST") {
-        throw new RequestFailure("A folder of that name is already there", 409);
-      }
+      if ((error as NodeJS.ErrnoException).code === "EEXIST") throw alreadyThere(wanted);
       diskFailure(new RequestFailure("The folder could not be created", 500))(error);
     });
     return NextResponse.json({ created: true, path: folderKey(root, target) }, { status: 201, headers: { "Cache-Control": "no-store" } });

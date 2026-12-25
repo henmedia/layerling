@@ -31,8 +31,11 @@ export function manifoldLoaderKnown() {
   return loader !== null;
 }
 
+/** Set while something is drawn without the kernel though it is there (withoutManifold). */
+let setAside = false;
+
 export function loadedManifoldRuntime(): ManifoldToplevel | null {
-  return loaded;
+  return setAside ? null : loaded;
 }
 
 /** Its memory is not to be trusted any more (kernelFault.ts): nobody gets it again, the next one loaded takes its place. */
@@ -154,5 +157,38 @@ export function onManifoldReady(listener: () => void) {
  * one has a number of its own, so what was drawn without a kernel in between is drawn again too.
  */
 export function manifoldRevision() {
-  return loaded ? loads : 0;
+  return loaded && !setAside ? loads : 0;
+}
+
+/** Draws as before the kernel was loaded; on the spot, nothing in it may wait. */
+function withoutManifold<T>(draw: () => T): T {
+  const before = setAside;
+  setAside = true;
+  try {
+    return draw();
+  } finally {
+    setAside = before;
+  }
+}
+
+/**
+ * Draws `what` with the kernel, for shapes whose own code draws them plain after any error and says nothing. When the
+ * kernel broke on it, a fresh one is asked for and the listeners have it drawn again; the second time it is drawn
+ * without. A break also throws out of a `finally` that frees what was made: the plain drawing comes instead.
+ */
+export function drawnWithManifold<T>(what: string, draw: () => T): T {
+  // One that broke before is not this drawing's fault.
+  dropBrokenManifoldRuntime();
+  if (!loaded || setAside) return draw();
+  if (manifoldGaveUpOn(what)) return withoutManifold(draw);
+  const before = faults;
+  let drawn: { value: T } | null = null;
+  try {
+    drawn = { value: draw() };
+  } catch (error) {
+    if (!noteManifoldFault(error) && faults === before) throw error;
+  }
+  dropBrokenManifoldRuntime();
+  if (faults !== before) manifoldBrokeOn(what);
+  return drawn ? drawn.value : withoutManifold(draw);
 }

@@ -17,6 +17,7 @@ code still carries it - so a lower number further down is older, not newer.
 - **House roof, very steep or very flat:** A gambrel or mansard roof squeezed until its slopes stood almost upright, or pressed almost flat, changed its shape a little every time it was moved or loaded. It stays as it is now.
 
 - **Energy chain, folding handle and French cleat switch with the language:** Their names were stored in the language they were made in, so they stayed German after switching to English, and an AI assistant read "Klappgriff" instead of "Folding handle". New ones follow the language like every other shape, the links, doors and end pieces of a chain too. Names in designs you already saved stay as they are; the one of a chain, handle or cleat follows once you change its settings in the language it was made in.
+- **A fan switches with the language too:** A new one is called "5015 blower" in English and "5015-Radiallüfter" in German, whichever language it was made in.
 
 ### View and handling
 
@@ -48,6 +49,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Files and saving
 
+- **Custom shapes that cannot be read are named with the reason**, for example that a newer layerling saved the file. Before, only the file names were listed.
+- **Folders on the server:** "Box" is no longer made beside "box", which would be one folder on Windows and in a backup. A backup brought back, or a folder put on the server, goes on in the folder that is there.
 - Section view: with "Move with the camera" on, the cut follows zooming and panning much faster on large bodies. A step on 200,000 triangles takes 2 ms instead of 90 ms.
 
 - Bodies with rounded or chamfered edges answer the pointer, the tape measure and the protractor faster: from about 500 triangles up, the search for what lies under the pointer takes a hundredth of a millisecond instead of up to one millisecond.
@@ -66,7 +69,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 - Print check, layer check and clearance check no longer pass over parts when the memory runs out in the middle. Before, the clearance check could report no collision although it had not looked at all parts.
 
-- Text, Braille, painted bodies and groups with a surface texture that were drawn while the memory ran out are drawn properly again as soon as the kernel is back, instead of staying in the simpler form.
+- Everything that was drawn while the memory ran out is drawn properly again as soon as the kernel is back, instead of staying in a simpler form: text, Braille, painted bodies, groups, building bricks, building parts, stairs, ladders, platforms, picture frames, box frames, pipe clamps, wall-system parts and Gridfinity bins.
 
 - A STEP file that breaks the CAD kernel while a saved design opens no longer leaves the broken kernel behind for the next import or export.
 
@@ -87,6 +90,7 @@ code still carries it - so a lower number further down is older, not newer.
 - **AI bridge: "counterclockwise" for the ratchet wheel (Discussion #3055):** The direction of a ratchet wheel can now be given as the interface words it; it is the same as "anticlockwise".
 
 - **The settings' question marks** for the shape defaults and the saved history open their own part of the guide, and five What's new cards of 1.214.0 lead straight to the shape they are about.
+- **The window of the second view has a question mark** that opens its part of the guide.
 
 - **Guide:** "Everything at a glance" names 3DxWare for the 3D mouse, all roof coverings, building bricks, keyhole hanger, energy chain, QR codes and Braille (28 languages). The French, Italian and Swedish guide call the Shift, Delete and Home keys as the program does (Maj, Maiusc, Skift). Malay names the cookie cutter, the flexi joints and the sprue in Malay.
 

@@ -119,7 +119,7 @@ describe("Audit gp33-22: bringing back a backup with many large shapes", () => {
     const cases = [large.subarray(0, large.byteLength - 5_000), large.subarray(5_000), without, shorter, broken];
     for (const bytes of cases) expect(bytes.byteLength).toBeGreaterThan(100 * 1024);
     installMyShapesDb();
-    expect(await restoreCustomShapesFromBackup(backupOf(cases))).toEqual({ added: 0, skipped: 0, unlisted: [], unreadable: cases.map((_, index) => `Shape ${index}`) });
+    expect(await restoreCustomShapesFromBackup(backupOf(cases))).toMatchObject({ added: 0, skipped: 0, unlisted: [], unreadable: cases.map((_, index) => `Shape ${index}`) });
     expect(await listMyShapes()).toEqual([]);
   });
 
@@ -144,7 +144,7 @@ describe("Audit gp33-22: bringing back a backup with many large shapes", () => {
     ];
     for (const bytes of cases) expect(bytes.byteLength).toBeGreaterThan(100 * 1024);
     installMyShapesDb();
-    expect(await restoreCustomShapesFromBackup(backupOf(cases))).toEqual({ added: 0, skipped: 0, unlisted: [], unreadable: cases.map((_, index) => `Shape ${index}`) });
+    expect(await restoreCustomShapesFromBackup(backupOf(cases))).toMatchObject({ added: 0, skipped: 0, unlisted: [], unreadable: cases.map((_, index) => `Shape ${index}`) });
     // Kept as it is and the right one: in, and nothing of it unpacked.
     const right = packed(() => undefined, { [mesh]: [files[mesh], { level: 0 }] });
     const zip = backupOf([right]);
