@@ -139,6 +139,33 @@ describe("gp33-119: a rounding the wall swallows is not turned inside out", () =
     }
   });
 
+  it("one drawn with gaps is still taken when the kernel gave one turned inside out before it and nothing else works", () => {
+    const solid = rounded(bored(), [20], 1.5);
+    const right = shellSolid(cad, solid, 2, "bottom");
+    // The kernel turns the rounding inside out first, as it does. Then it gives the right body, coarsely drawn with gaps, and the rounding does not come off.
+    let turnedInside = false;
+    let gaps = false;
+    const kernel = new Proxy(cad, {
+      get(real, name) {
+        const own = Reflect.get(real, name);
+        if (typeof own !== "function") return own;
+        return (...given: unknown[]) => {
+          if (name === "defeature") throw new Error("not taken off");
+          if (name === "shell" && turnedInside) {
+            gaps = true;
+            return cad.copy(right);
+          }
+          const got = own.apply(real, given);
+          if (name === "shell") turnedInside = true;
+          if (name !== "tessellate" || (given[1] as { linearDeflection: number }).linearDeflection < 0.1 || Math.abs(cad.getVolume(given[0] as ShapeHandle) - cad.getVolume(right)) > 1e-6) return got;
+          return { ...got, indices: got.indices.slice(0, -60) };
+        };
+      },
+    });
+    expect(cad.getVolume(shellSolid(kernel, solid, 2, "bottom"))).toBeCloseTo(cad.getVolume(right), 6);
+    expect(gaps).toBe(true);
+  });
+
   it("a plate with a boss from a file, open at the bottom", async () => {
     await prepare(meshPart(cad.fuse(cad.translate(cad.makeBox(40, 6, 40), -20, 0, -20), coarseRod(9, 5, 20, 48))));
     const plain = [await hollowed(1.5, "bottom"), await hollowed(2, "bottom")].map((body) => cad.getVolume(body));
@@ -156,6 +183,30 @@ describe("gp33-119: a rounding the wall swallows is not turned inside out", () =
       expectSound(body);
       expect(cad.getVolume(body)).toBeLessThan(plain[index]);
     }
+  });
+});
+
+describe("gp33-119: a rounding wider than the wall stays", () => {
+  // Its way round a narrow bore bends more than the wall is thick, the rounding itself does not: taken off, the wall was 2.09 mm.
+  it.each([2.5, 2.9])("the wide rounded rim of a narrow bore, walls of %s mm", (wall) => {
+    const plain = single(cad.cut(rod(12, 0, 20), rod(0.5, -1, 21, 6)));
+    const rim = (radius: number, size: number, body: ShapeHandle) => single(cad.fillet(body, cad.getSubShapes(body, "edge").filter((edge) => {
+      const box = cad.getBoundingBox(edge, false);
+      return box.ymin > 20 - 1e-3 && Math.abs(box.xmax - box.xmin - 2 * radius) < 0.1;
+    }), size));
+    const solid = rim(0.5, 3.5, rim(12, 1.5, plain));
+    expect(cad.getVolume(solid)).toBeLessThan(cad.getVolume(rim(12, 1.5, plain)) - 10);
+    let body: ShapeHandle;
+    try {
+      body = shellSolid(cad, solid, wall, "bottom");
+    } catch (error) {
+      expect((error as Error).message).toBe(TOO_THICK_MESSAGE);
+      return;
+    }
+    const cavity = cad.cut(solid, body);
+    const tori = cad.getSubShapes(solid, "face").filter((face) => cad.surfaceType(face) === "torus");
+    expect(tori).toHaveLength(2);
+    for (const torus of tori) expect(cad.distanceBetween(cavity, torus)).toBeGreaterThan(wall - 1e-3);
   });
 });
 
@@ -182,6 +233,38 @@ describe("gp33-119: no splinters where the walls leave no room", () => {
       expect(() => shellSolid(cad, pipe, 2.5, open), open).toThrow(TOO_THICK_MESSAGE);
       expectSound(shellSolid(cad, pipe, 2.49, open));
     }
+  });
+
+  /** A strip between two arcs round one middle, `turns` times half a circle long, each half bent the other way and of `pieces` arcs. */
+  const strip = (inner: number, outer: number, turns: number, pieces: number) => {
+    const middle = (k: number) => k * (inner + outer);
+    const at = (k: number, r: number, angle: number) => ({ x: middle(k) + r * Math.cos(angle), y: 0, z: (k % 2 ? -1 : 1) * r * Math.sin(angle) });
+    const side = (first: number, second: number) => Array.from({ length: turns * pieces }, (_, i) => {
+      const k = Math.floor(i / pieces);
+      const [from, middle, to] = [0, 0.5, 1].map((share) => at(k, k % 2 ? second : first, Math.PI * (1 - ((i % pieces) + share) / pieces)));
+      return cad.makeArcEdge(from, middle, to);
+    });
+    const last = turns - 1;
+    const wire = cad.makeWire([...side(inner, outer), cad.makeLineEdge(at(last, inner, 0), at(last, outer, 0)), ...side(outer, inner).reverse(), cad.makeLineEdge(at(0, outer, Math.PI), at(0, inner, Math.PI))]);
+    return cad.extrude(cad.makeFace(wire), 0, 20, 0);
+  };
+
+  // The straight pieces the kernel is given lie up to 0.01 mm beside the arcs, and so does the cavity.
+  it.each([
+    [50, 1, 12, [0.001, 0.004, 0.009, 0.02]],
+    [50, 2, 12, [0.002, 0.006]],
+    [10, 1, 12, [0.004, 0.009, 0.02]],
+    [50, 1, 1, [0.0001, 0.004, 0.02]],
+  ])("a narrow cavity in a bent strip stays (radius %s, %s halves of %s arcs)", (radius, turns, pieces, gaps) => {
+    for (const gap of gaps) {
+      const solid = strip(radius, radius + 5 + gap, turns, pieces);
+      expect(cad.isValid(solid)).toBe(true);
+      const body = shellSolid(cad, solid, 2.5, "top");
+      expect(cad.isValid(body)).toBe(true);
+      expect(cad.getVolume(body)).toBeLessThan(cad.getVolume(solid));
+    }
+    expect(() => shellSolid(cad, strip(radius, radius + 5, turns, pieces), 2.5, "top")).toThrow(TOO_THICK_MESSAGE);
+    expect(() => shellSolid(cad, strip(radius, radius + 4.99, turns, pieces), 2.5, "top")).toThrow(TOO_THICK_MESSAGE);
   });
 
   it("the thin pin left in a cylinder stays", () => {

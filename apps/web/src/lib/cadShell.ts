@@ -375,9 +375,10 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
     // than it had: it does that to an open face with a rounding all round it, and now and then calls the result valid
     // (#2172). It has no opening then, and whatever needs one - dividers, a stacking foot - said the top was not open.
     const solidShells = cad.subShapeCount(target, "shell");
-    // A rounding narrower than the wall turned inside out in the cavity, or a body drawn with gaps: taken only when nothing else works.
+    // A rounding narrower than the wall turned inside out in the cavity, and a body drawn with gaps: taken only when nothing else works.
     const turnsRoundings = () => onlyPlainFaces(cad, target);
     let insideOut: ShapeHandle | null = null;
+    let torn: ShapeHandle | null = null;
     let lastError: unknown = null;
     const attempt = (wall: number, deadline: number, triedRef: { count: number }): ShapeHandle | null => {
       // The body without the rounded edges the wall swallows, and the body grown over its open faces,
@@ -452,9 +453,9 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
               result = build();
               const volume = shapeIsValid(cad, result) ? cad.getVolume(result) : 0;
               const skin = volume > 0 && volume < solidVolume * (1 - 1e-6) ? (open.length > 0 && wall === thickness ? skinOf(cad, target, result) : "sound") : "broken";
-              if (skin === "torn" && insideOut === null) {
+              if (skin === "torn" && torn === null) {
                 handedOn = true;
-                owned.push((insideOut = result));
+                owned.push((torn = result));
               } else if (skin === "sound") {
                 handedOn = true;
                 return result;
@@ -519,10 +520,11 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
       const turned = shellByRevolution(cad, apart, thickness, joinTypes, openSides, true);
       if (turned) return turned;
     }
-    if (insideOut !== null) {
+    if (torn !== null || insideOut !== null) {
       const smoothed = shellWithoutRounds(cad, solid, thickness, openings, edges);
       if (smoothed) return smoothed;
-      if (skinOf(cad, target, insideOut) !== "broken") return cad.copy(insideOut);
+      if (torn !== null) return cad.copy(torn);
+      if (insideOut !== null && skinOf(cad, target, insideOut) !== "broken") return cad.copy(insideOut);
     }
     if (slopedTop) {
       const belowBspline = shellBelowSlopedTop(cad, solid, thickness, open, edges, true);
@@ -1015,6 +1017,37 @@ function shellBelowSlopedTop(cad: OcctKernel, solid: ShapeHandle, thickness: num
 }
 
 /**
+ * Whether the few hundredths left inside an outline moved inward by the wall are room, not splinters: whether a point
+ * near their corners lies further than the wall from the outline itself. The corners alone do not tell: straight pieces
+ * lie beside their curve, and the room between them as well.
+ */
+function narrowRoom(cad: OcctKernel, outline: ShapeHandle, inside: readonly ShapeHandle[], thickness: number, keep: (handle: ShapeHandle) => ShapeHandle) {
+  const away = (x: number, y: number, z: number) => {
+    const point = cad.makeVertex(x, y, z);
+    try {
+      return cad.distanceBetween(point, outline);
+    } finally {
+      cad.release(point);
+    }
+  };
+  const corners = inside.flatMap((face) => cad.getSubShapes(face, "vertex").map((vertex) => cad.vertexPosition(keep(vertex))))
+    .map(({ x, y, z }) => ({ x, y, z, far: away(x, y, z) }))
+    .sort((a, b) => b.far - a.far);
+  return corners.slice(0, 8).some(({ x, y, z, far }) => {
+    for (let step = OUTLINE_DEFLECTION, rounds = 0; far <= thickness + 1e-5; rounds += 1) {
+      if (step < 1e-6 || rounds === 60) return false;
+      const next = Array.from({ length: 8 }, (_, k) => {
+        const at = { x: x + step * Math.cos((k * Math.PI) / 4), z: z + step * Math.sin((k * Math.PI) / 4) };
+        return { ...at, far: away(at.x, y, at.z) };
+      }).reduce((best, point) => (point.far > best.far ? point : best));
+      if (next.far > far + 1e-7) ({ x, z, far } = next);
+      else step /= 2;
+    }
+    return true;
+  });
+}
+
+/**
  * The cavity of shellByOutline: `bottom`'s outline moved inward by the wall (its holes outward), pushed up from the
  * floor (or from below a bottom left open) to under the top (or above a top left open), cut from the body. With
  * `rebuildPrism` the bottom pushed up stands in for a body the cut does not take. The result is taken out of `made`.
@@ -1081,8 +1114,8 @@ function hollowedThroughOutline(
     const upright = cavities.reduce((sum, cavity) => sum + cad.getSurfaceArea(cavity), 0) - (2 * cavityVolume) / (high - low);
     if (!(2 * cavityVolume > upright * OUTLINE_DEFLECTION)) {
       if (outlines.length > 1 && (bent || !(2 * cavityVolume > upright * 1e-6))) return null;
-      // Without a hole a cavity as narrow as that may be a right one, the pin left in a cylinder; a splinter lies nearer to the outline than the wall.
-      if (inside.some((face) => cad.distanceBetween(face, outlines[0].wire) < thickness - (bent ? 1e-3 : 1e-5))) return null;
+      // Without a hole a cavity as narrow as that may be a right one, the pin left in a cylinder.
+      if (outlines.length === 1 && !narrowRoom(cad, outlines[0].wire, inside, thickness, keep)) return null;
     }
     // What a cavity standing upright in the body takes away.
     const taken = (cavityVolume * (Math.min(high, bounds.ymax) - Math.max(low, bounds.ymin))) / (high - low);
@@ -1752,7 +1785,8 @@ const ROUND_SURFACES = new Set(["cylinder", "sphere", "torus"]);
  * `distance` - fillets and rounded corners, back to the sharp edge they replaced - or null when
  * it has none or they cannot be taken off. A face bends outward when the middle of a chord across
  * it lies inside the body; a hole or an inside rounding bends the other way and stays.
- * With `rims` the rounded rim of a hole counts as well: it bows more on its way round the hole than across the rounding.
+ * With `rims` the rounded rim of a hole counts as well: it bows more on its way round the hole than across the rounding,
+ * and round a narrow hole it bends more than the rounding does.
  */
 function withoutSmallOutsideRounds(cad: OcctKernel, solid: ShapeHandle, distance: number, rims = false): ShapeHandle | null {
   const faces = cad.getSubShapes(solid, "face");
@@ -1765,6 +1799,8 @@ function withoutSmallOutsideRounds(cad: OcctKernel, solid: ShapeHandle, distance
       const curvature = cad.surfaceCurvature(face, u, v);
       const bend = Math.max(Math.abs(curvature.min), Math.abs(curvature.max));
       if (!(bend > 0) || 1 / bend > distance * (1 + 1e-6)) return false;
+      const surface = rims ? cad.surfaceData(face) : null;
+      if (surface?.kind === "torus" && surface.minorRadius > distance * (1 + 1e-6)) return false;
       const middle = cad.pointOnSurface(face, u, v);
       // The chord across the bend: along u on a cylinder, along whichever direction bows more elsewhere.
       // It runs from a quarter to three quarters of the face, so on a face that goes all the way round,
@@ -1777,7 +1813,7 @@ function withoutSmallOutsideRounds(cad: OcctKernel, solid: ShapeHandle, distance
         .map(([a, b]) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, z: (a.z + b.z) / 2 }))
         .map((point) => ({ point, bow: Math.hypot(point.x - middle.x, point.y - middle.y, point.z - middle.z) }));
       // A torus has its rounding along v, and its way round along u.
-      if (rims && cad.surfaceType(face) === "torus") chords.shift();
+      if (surface?.kind === "torus") chords.shift();
       else chords.sort((a, b) => b.bow - a.bow);
       if (!(chords[0].bow > 1e-6)) return false;
       return cad.containsPoint(solid, chords[0].point, 1e-7);
