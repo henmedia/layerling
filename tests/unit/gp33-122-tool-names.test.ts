@@ -9,6 +9,9 @@ import { FRENCH_CLEAT_DEFAULTS } from "@/lib/frenchCleat";
 import { getLanguage, setLanguage } from "@/lib/i18n";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { displayShapeName, displayShapeNameIn, hasOwnShapeName, typedNamePatch } from "@/lib/shapeCatalog";
+import { editorHistoryEntry } from "@/lib/editorHistory";
+import { describeHistoryStep } from "@/lib/historyStepDescription";
+import { historyStepText, historyStepTextIn } from "@/lib/historyStepText";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /*
@@ -65,6 +68,14 @@ describe("the names of an energy chain, a French cleat and a folding handle", ()
     const typed = { ...pieces[0], ...typedNamePatch(pieces[0], "Door 7") };
     expect(displayShapeName(typed)).toBe("Door 7");
     expect(hasOwnShapeName(typed)).toBe(true);
+  });
+
+  it("say in the history what was done to a piece in the language as well", async () => {
+    await setLanguage("de", false);
+    const [link] = (await energyChainShape(chain)).groupedShapes!;
+    const step = describeHistoryStep(editorHistoryEntry([link], [], []), editorHistoryEntry([{ ...link, x: link.x + 12 }], [], []));
+    expect(historyStepText(step, 2)).toContain("Glied 1");
+    expect(historyStepTextIn("en", step)).toContain("Link 1");
   });
 
   it("follow a new size, also a name an earlier version stored in the language, and leave a typed one", async () => {
