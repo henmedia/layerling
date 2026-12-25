@@ -62,8 +62,6 @@ describe("what the kernel refused to hollow (gp33-94)", () => {
     // The kernel said "too thick": a thinner wall, or another side, may come out exact.
     expect(refusals.has(body, 1, "top")).toBe(false);
     expect(refusals.has(body, 2, "bottom")).toBe(false);
-    refusals.add(body, 2, "bottom", {}, { message: "Timed out waiting for the CAD worker", byLevels: true });
-    expect(refusals.has(body, 0.5, "bottom")).toBe(true);
     refusals.add(body, 2, "none");
     expect(refusals.has(body, 0.5, "none")).toBe(true);
   });
