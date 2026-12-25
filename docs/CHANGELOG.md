@@ -6,77 +6,41 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
-- **Counterclockwise instead of anticlockwise (Discussion #3055, The-Rocky):** The English texts say "Counterclockwise" everywhere now, which is understood in the USA as well: the curved arrow, the ratchet wheel, the hints of the vase, the guide and the texts of the AI bridge. Designs and the values of the AI bridge stay as they were. The ratchet wheel's **Direction** stands above its field now, so long words such as this one or the German one are no longer cut off.
-
-- **Hollow follows the sides of a slightly tipped shape (Issue #3043, vicman52; PR #3051 by @ildirimzadeh):** A box or cylinder tipped by a few degrees, up to about 20°, got a cavity straight down, with walls of uneven thickness, and torn open on one side when tipped further. The cavity now follows the sides, as it always did for shapes tipped more.
-
-- **User guide (Issue #3043, vicman52; PR #3051 by @ildirimzadeh):** Explanations taken over from the panels, as in the section on Hollow, stood there bold, in quotation marks and running past the right edge. They are normal text now, and long names of controls wrap.
-
-- Hollow: a cylinder with a bore off its middle and a rounded rim, open at one end with a wall thicker than the rounding, comes out with clean walls now. Before, the rounding stood turned inside out inside the wall. The same happened to a plate with a rounded boss from a file; there Hollow now says that the wall is too thick.
-
-- Hollow: a tube from a coarse file (about 16 sides), open at one end, with walls that nearly fill it, is no longer torn open or drawn with its cavity half filled.
-
-- Hollow: half a pipe whose two walls fill it exactly is refused as too thick now. Before, tiny splinters were left inside.
-
-- Hollow: a cavity no longer runs through the wall of a bore that ends inside the body, as with the screw boss closed all round or open at the bottom. Walls that do not fit are refused as too thick. Some stepped shafts with a rounding exactly as wide as the wall no longer come out with gaps in their mesh.
-
-- A large body cut or merged with Multicolor on, with a painted part in it, no longer makes the editor stand still while its colours are worked out (about 5 seconds at 200,000 triangles): that now happens in the background, and the colours appear when they are ready.
-
-- **Coloured groups in files:** a 3MF or OBJ of a group cut into one body with Multicolor switched on now has the colours the view shows, also when a label is let in flush with the surface, and when the group is a part of another group.
-
-- **Separate parts:** the pieces of such a group keep their colours, those you painted too. Before, every piece came out in one colour.
-
-- **Split:** a group whose parts are not cut into one body keeps their colours when you split it with dowels or other connectors, or while it is mirrored. So does a bundle, and a wall whose bricks or roof tiles have a colour of their own. Before, both halves came out in one colour.
-
-- Hollow: a cylinder or another round body with a rounded rim, hollowed with top and bottom open and a wall thicker than the rounding, is open at both ends now. Before, one end could come back closed by a skin of no thickness, or the wall was refused as too thick although it fits.
-
-- Hollow: a tube or a stepped shaft with a rounded rim no longer gets faces that run through its own wall when the wall is thicker than the rounding.
-
-- Hollow: a tube whose own wall is too thin for two walls and a cavity between them is refused as too thick now. Before, Hollow said it was done and the tube stayed solid, or got tiny splinters inside.
-
-- **Coloured groups:** a group cut into one body that shows its parts' colours (Multicolor) keeps them when you round or chamfer its edges, hollow it (walls inward), delete faces, simplify it or split it as one body. Split by colours now works on such a group too, so you no longer have to ungroup it and lose the cut. New faces change colour where the parts meet, also when you go on working on the body.
-
-- **Painted bodies:** a body with paint per face keeps the paint on its whole rim when its hollow gets another wall, and on its whole lid when the hollow is taken off. Before, a band could show the body's own colour.
-
-- Opening a design: a damaged program file on your computer is now also replaced by itself when it is needed to read a design, a backup, an imported model or the earlier versions. Until now the design went back to the start page (Issue #3036).
-
-- Offline: if a damaged program file cannot be replaced because there is no connection, it is now replaced as soon as there is one, and layerling can start offline again afterwards (Issue #3036).
-
-- Presentation: saving the turn as a video or GIF no longer slows down nearly to a standstill while another tab or window is in front (Discussion #3031).
-
-- Presentation: if the part that writes videos could not be loaded, layerling no longer says that the browser cannot write videos, and the next try loads it again (Discussion #3031).
+### Shapes
 
 - **House roof (Discussion #2924; PR #3044 by @marcus040473):** A new shape for model houses: gable, hip, half-hip, gambrel, mansard or shed roof. You type the length and width of the house, the overhang and the pitch, and the roof fits on its walls. Pull a handle instead, and the panel shows the pitch the roof then has.
 
-- **Nordic Box, Cup and Hook: a stronger snap lock (Discussion #2921; PR #3045 by @marcus040473):** The springy tongue is thicker towards its root and almost four times as stiff, the catch has steeper faces, and a bevel at the top gives the fingernail a hold. Saved designs with the lock get the new tongue when they are opened.
+- **Bricks for your own shapes (Discussion #1865; PR #3047 by @marcus040473):** Three new types: **Stud holes** and an **Underside hollow** to cut into the flat underside of a shape, so it sits on bricks, and **Studs only** to set on its top, so bricks click on there.
 
 - **Picture frame: the hinge between two pictures closes flat (Discussion #2883; PR #3046 by @marcus040473):** The two frames now fold until they lie face to face, like a book. **Closes flat** under **Pictures** switches it off. Frames saved before keep their hinge until you turn it on.
 
-- **Bricks for your own shapes (Discussion #1865; PR #3047 by @marcus040473):** Three new types: **Stud holes** and an **Underside hollow** to cut into the flat underside of a shape, so it sits on bricks, and **Studs only** to set on its top, so bricks click on there.
+- **Nordic Box, Cup and Hook: a stronger snap lock (Discussion #2921; PR #3045 by @marcus040473):** The springy tongue is thicker towards its root and almost four times as stiff, the catch has steeper faces, and a bevel at the top gives the fingernail a hold. Saved designs with the lock get the new tongue when they are opened.
 
-- Edge tool, Make exact and STEP export: an imported plate with some letters or digits cut in (an "8", an "s", a "w") no longer runs into the time limit.
+- **Screw holes, sectors and curved arrows stay round**: pulled at one side or typed at a size mark they became an oval, while the panel showed one diameter. Width and depth now change together, as on a cylinder; a slotted screw hole still takes a length of its own. A design that already holds an oval one opens as it was, and only the next size given to it makes it round. Several bodies or a group stretched together change as before. The AI bridge follows the same rule and says when a depth was not taken.
 
-- **A damaged program file no longer keeps every design shut (Issue #3036, dizzystreak):** The copy for working offline took every file as it arrived, and a new version took it over from the one before. A file damaged on the way therefore stopped every design from opening, with "Loading chunk ... failed", also after a restart and after an update. Each file is now checked against its checksum, and a damaged one is fetched again. If one turns out damaged while you work, layerling replaces it by itself. The designs were never affected. The FAQ has an answer on the message.
+- **Screw boss with ribs**: hold or point at the width handle and the panel frames Width with gussets, the number it changes.
 
-- Hollow: an imported round body with a rounded rim is hollowed in about a second instead of up to two minutes, and its walls come out as thick as set. Hollow: an imported cone that is open at the bottom gets walls of the thickness set; they came out too thick before.
-
-- Edge tool: the round rims of a cone from a STEP file, or of a hole countersunk in one, take a chamfer; before, every size was refused.
-
-- Edge tool: an imported mesh with raised letters or a thread opens faster. STEP export: a plate with raised letters from an STL goes into the file, and when nothing can be written, the message names the bodies and why.
-
-- Fillet and chamfer: the round rims of an imported 3MF or STL body, such as a cylinder, a tube, a boss or a hole, can be rounded and beveled reliably. Before, the tool often refused them at every size.
-
-- **Painted bodies:** a coloured 3MF or OBJ, or a body you painted yourself, keeps its colours when you cut a hole into it, group it with another body, split it, stretch it with the split tool, simplify its mesh or take its parts apart. In a group, Multicolor is switched on for it, also when you paint a part in the opened group, and you can switch it off as before. In a STEP file, touching parts of one colour in such a group are still one body.
-
-- A body with colours from a 3MF or OBJ file keeps them as they were when you round or chamfer its edges, hollow it or make it exact, and when you resize a hollowed body. Before, a small patch on a flat side could disappear or spread over half the side. The same goes for groups that are built again. Designs you have saved stay as they are; paint already lost does not come back. Colours that change nearly everywhere on a very large body are still taken over triangle by triangle.
-
-- Guide: the shape Egg has a section of its own in the chapter on shapes, in every language. It explains the size, the three ways the halves hold together, neck and clearance, the crack and the broken shells, and hollowing. The question mark in the egg's settings and the What's new card on the egg lead there.
-
-- **Settings of a tilted body:** the line with its overall size in space writes its numbers with a comma where your language does, as the other notes do.
+### Surface textures
 
 - **Surface texture: S-shaped roof tiles (Discussion #3022; PR #3030, yoerin):** A seventh roof covering for model houses: a wide hollow and a narrow roll that lies over the next tile, with the rolls of all courses in one line up the roof, as marcus040473 suggested. The tiles are cut along their edges, so they come out clean at Coarse and Medium too and take fewer triangles than the other rounded tiles, and the ridge is a straight line. Tiles too small to be cut, or too many for the triangles allowed, are refined like the other coverings. Through the AI bridge it is `roofType: "sTile"`.
 
-- Fillet and Chamfer: a size at which the surface folds over itself or comes out inside out in one place (it happened at single sizes, for instance on a cross, on a tapered box, or around an end face beside an inner corner) is now refused as too large, with "Find the largest size that fits" beside it, like a size too large for its face. Designs saved with such a body open unchanged.
+- **Every raised surface texture ends cleanly at an edge**: grooves, knurling and honeycomb already stop under an even slope at an edge or a hole; now cells, bricks, tiles, half-timbering, stones, roofs, siding, knitting, rope, basket weave, carbon, bark, wood, images and the others do too, also all round a body that is not round. Before, they ended in frayed spikes there. How wide the slope is, the fade sets as before.
+
+- **A raised surface texture leaves the inside of a hole smooth**: in a thick wall the pattern ran on into the inside faces of a round hole, a slot or a countersink and looked crumpled there. It now ends at the hole's edge. A wall you pick yourself keeps its pattern: with picked faces, with the inner walls switched on, or with "All round" chosen.
+
+- **Bricks out of the body stand out**: with the direction out of the body, or both ways, the joints were raised and the bricks lay low. Now the bricks stand and the joints are low, as they are when the pattern goes into the body. With the pattern as a part of its own, the bricks take the second colour and the joints that of the body.
+
+- A design saved before keeps the texture it has. It takes the new look when you change its texture.
+
+### View
+
+- **Presentation: one turn of the turntable as a video or a GIF (Discussion #3031, HWKPARISTX):** **Save** beside **Turntable** makes a file of one whole turn, to send to a customer for example: a 12 second video (MP4, or WebM where the browser cannot write MP4) or an animated GIF of 8 seconds that plays without end. It starts from the angle and zoom of the view, shows nothing but the model and is named after the design. The pictures are drawn one by one (`turnPictures.ts`, `turnRecording.ts`), so the film runs evenly on a slow computer too, also while another tab or window is in front, and the last picture leads into the first. The video is written in the browser by `mediabunny` (MPL-2.0, loaded with the presentation); it needs WebCodecs, so an https address or localhost, and without that the GIF is offered. The GIF writer is our own (`gifWriter.ts`). `layerling_view_mode` takes `save`.
+
+- **The numbers in the 3D view follow the language everywhere**: since the last version the tape measure writes a comma where the language does; the corner ruler, the sizes on a selected body, the angle while turning, the height while lifting, the way a body was moved, the distances from the middle of the plate, pinned sizes and the sizes at a ruler still had a point beside it. They now all read alike. A number typed is read with a comma or a point, as before.
+
+### Files
+
+- 3MF import: a body in several colours comes in as one body, the colour that covers most of it as its own and the others as paint that you can change like your own. Before, each colour came in as a body of its own that was open where the colours met, also from a 3MF that layerling had written for a painted body, and from OpenSCAD models with coloured parts joined or cut. Colours that are closed bodies of their own still come in as a body each. An object of more than a million triangles still comes in as a body per colour, and one of more than 64 colours as one body without them. Designs you have saved stay as they are.
 
 - OBJ import: a closed body in several colours comes in as one body, the colour that covers most of it as its own and the others as paint that you can change like your own, as with 3MF. Before, each colour came in as a body of its own that was open where the colours met. Colours that are closed bodies of their own still come in as a body each. An object of more than a million triangles or more than 64 materials comes in as before. Designs you have saved stay as they are.
 
@@ -84,15 +48,41 @@ code still carries it - so a lower number further down is older, not newer.
 
 - 3MF import: the parts of one object from Bambu Studio or OrcaSlicer keep the names they have in the file. Before, parts in different filaments were called after the object with a number, "Name 1", "Name 2".
 
-- 3MF import: a body in several colours comes in as one body, the colour that covers most of it as its own and the others as paint that you can change like your own. Before, each colour came in as a body of its own that was open where the colours met, also from a 3MF that layerling had written for a painted body, and from OpenSCAD models with coloured parts joined or cut. Colours that are closed bodies of their own still come in as a body each. An object of more than a million triangles still comes in as a body per colour, and one of more than 64 colours as one body without them. Designs you have saved stay as they are.
+### Colours and groups
 
-- **A raised surface texture leaves the inside of a hole smooth**: in a thick wall the pattern ran on into the inside faces of a round hole, a slot or a countersink and looked crumpled there. It now ends at the hole's edge. A wall you pick yourself keeps its pattern: with picked faces, with the inner walls switched on, or with "All round" chosen.
+- **Coloured groups:** a group cut into one body that shows its parts' colours (Multicolor) keeps them when you round or chamfer its edges, hollow it (walls inward), delete faces, simplify it or split it as one body. Split by colours now works on such a group too, so you no longer have to ungroup it and lose the cut. New faces change colour where the parts meet, also when you go on working on the body.
 
-- **Every raised surface texture ends cleanly at an edge**: grooves, knurling and honeycomb already stop under an even slope at an edge or a hole; now cells, bricks, tiles, half-timbering, stones, roofs, siding, knitting, rope, basket weave, carbon, bark, wood, images and the others do too, also all round a body that is not round. Before, they ended in frayed spikes there. How wide the slope is, the fade sets as before.
+- **Painted bodies:** a coloured 3MF or OBJ, or a body you painted yourself, keeps its colours when you cut a hole into it, group it with another body, split it, stretch it with the split tool, simplify its mesh or take its parts apart. In a group, Multicolor is switched on for it, also when you paint a part in the opened group, and you can switch it off as before. In a STEP file, touching parts of one colour in such a group are still one body.
 
-- **Bricks out of the body stand out**: with the direction out of the body, or both ways, the joints were raised and the bricks lay low. Now the bricks stand and the joints are low, as they are when the pattern goes into the body. With the pattern as a part of its own, the bricks take the second colour and the joints that of the body.
+- A body with colours from a 3MF or OBJ file keeps them as they were when you round or chamfer its edges, hollow it or make it exact, and when you resize a hollowed body. Before, a small patch on a flat side could disappear or spread over half the side. The same goes for groups that are built again. Designs you have saved stay as they are; paint already lost does not come back. Colours that change nearly everywhere on a very large body are still taken over triangle by triangle.
 
-- A design saved before keeps the texture it has. It takes the new look when you change its texture.
+- **Painted bodies:** a body with paint per face keeps the paint on its whole rim when its hollow gets another wall, and on its whole lid when the hollow is taken off. Before, a band could show the body's own colour.
+
+- **Coloured groups in files:** a 3MF or OBJ of a group cut into one body with Multicolor switched on now has the colours the view shows, also when a label is let in flush with the surface, and when the group is a part of another group.
+
+- **Separate parts:** the pieces of such a group keep their colours, those you painted too. Before, every piece came out in one colour.
+
+- **Split:** a group whose parts are not cut into one body keeps their colours when you split it with dowels or other connectors, or while it is mirrored. So does a bundle, and a wall whose bricks or roof tiles have a colour of their own. Before, both halves came out in one colour.
+
+- A large body cut or merged with Multicolor on, with a painted part in it, no longer makes the editor stand still while its colours are worked out (about 5 seconds at 200,000 triangles): that now happens in the background, and the colours appear when they are ready.
+
+### Fillet and chamfer
+
+- Fillet and chamfer: the round rims of an imported 3MF or STL body, such as a cylinder, a tube, a boss or a hole, can be rounded and beveled reliably. Before, the tool often refused them at every size.
+
+- Edge tool: the round rims of a cone from a STEP file, or of a hole countersunk in one, take a chamfer; before, every size was refused.
+
+- Edge tool, Make exact and STEP export: an imported plate with some letters or digits cut in (an "8", an "s", a "w") no longer runs into the time limit.
+
+- Edge tool: an imported mesh with raised letters or a thread opens faster. STEP export: a plate with raised letters from an STL goes into the file, and when nothing can be written, the message names the bodies and why.
+
+- Fillet and Chamfer: a size at which the surface folds over itself or comes out inside out in one place (it happened at single sizes, for instance on a cross, on a tapered box, or around an end face beside an inner corner) is now refused as too large, with "Find the largest size that fits" beside it, like a size too large for its face. Designs saved with such a body open unchanged.
+
+### Hollowing
+
+- **Hollow follows the sides of a slightly tipped shape (Issue #3043, vicman52; PR #3051 by @ildirimzadeh):** A box or cylinder tipped by a few degrees, up to about 20°, got a cavity straight down, with walls of uneven thickness, and torn open on one side when tipped further. The cavity now follows the sides, as it always did for shapes tipped more.
+
+- **A hollowed body with rounded edges keeps its walls when you resize it (found in a design of nwicklein, issue #2768):** Made much lower, narrower or larger, a body hollowed first and rounded or chamfered after said "The hollowing could not be recalculated at this size", and its walls and floor were squashed or stretched along. The editor looked for the rounded edges where a stretched body would have them, but walls stay as thick as they are. It now finds them, and no longer takes an outer edge for the inner one next to it when only the inner edges are rounded.
 
 - **Hollow on an egg in halves answers at once**: the halves have a wall of their own already, and where a second one finds no room in it, the panel now says so within about a second and tells where their wall thickness is set. Before, it tried for half a minute, on some eggs for up to four minutes, and then only said that the walls were too thick. A transition with a wall of its own gets its answer at once too where no second wall fits, and an egg with a crack round it is hollowed in seconds instead of after half a minute or more. What the exact way refused once for a body is remembered for every shape, not only for imported meshes, so asking for the same walls again answers right away.
 
@@ -100,29 +90,21 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Hollow on an imported mesh tries the exact way again for other walls and sides**: once a mesh had been refused with one wall and one side open, every other wall and side was hollowed as a mesh as well. Now a refusal counts only for the walls and the open sides it was given for, so a thinner wall or another open side can still come out exact; where it cannot, that takes a few seconds longer than before.
 
-- **The green turn arrow counts like the panel**: a number typed at the green arrow (Y) stood in the panel with the opposite sign, 0.37 as -0.37. The number at the arrow, the angle shown while you drag and the mouse wheel now count the way About Y in the panel does, also for mirrored bodies, several bodies, groups and on a turned workplane, and the field opens with the panel's number (-45, not 315). So a number typed at the green arrow turns the other way than before, and so does a notch of the wheel there. Dragging turns a body as ever, and the red and blue arrows turn the same way as before.
+- Hollow: an imported round body with a rounded rim is hollowed in about a second instead of up to two minutes, and its walls come out as thick as set. Hollow: an imported cone that is open at the bottom gets walls of the thickness set; they came out too thick before.
 
-- **The bar in the sketch no longer covers "Extrude sketch"**: with a line, a point or a picture selected, the bar with its actions lay on the green field that picks what the sketch becomes. It now stands just below it.
+- Hollow: a cylinder with a bore off its middle and a rounded rim, open at one end with a wall thicker than the rounding, comes out with clean walls now. Before, the rounding stood turned inside out inside the wall. The same happened to a plate with a rounded boss from a file; there Hollow now says that the wall is too thick.
 
-- **Screw boss with ribs**: hold or point at the width handle and the panel frames Width with gussets, the number it changes.
+- Hollow: a cylinder or another round body with a rounded rim, hollowed with top and bottom open and a wall thicker than the rounding, is open at both ends now. Before, one end could come back closed by a skin of no thickness, or the wall was refused as too thick although it fits.
 
-- **Aligning by size keeps round shapes round**: with Alt held while aligning, a screw hole, a sector or a curved arrow was stretched to an oval along one axis. It now keeps one diameter, as with the handles. One that a design already holds as an oval stays as it is until it is given a size. A curved arrow now also reaches the chosen size exactly, it stopped a little beside it.
+- Hollow: a tube or a stepped shaft with a rounded rim no longer gets faces that run through its own wall when the wall is thicker than the rounding.
 
-- **Numbers in the sketch follow the language**: lengths, corner angles, the size of a selection or a picture, the tape measure and the line you are drawing are written with a comma where the language does so. A number typed is read with a comma or a point, as before.
+- Hollow: a cavity no longer runs through the wall of a bore that ends inside the body, as with the screw boss closed all round or open at the bottom. Walls that do not fit are refused as too thick. Some stepped shafts with a rounding exactly as wide as the wall no longer come out with gaps in their mesh.
 
-- Sketch: a bar drawn across a U no longer counts as a hole. Its corners lie in the two arms, but its middle reaches out of the U, so it is a body of its own, as any outline pushed over another. Before, only the bar was left when the sketch was finished, or the sketch could not be built. True holes stay holes, also where they touch the outline. A body made earlier keeps its shape when a design is opened, resized or its sketch is closed without a change; once its sketch is changed, both parts are built.
+- Hollow: a tube from a coarse file (about 16 sides), open at one end, with walls that nearly fill it, is no longer torn open or drawn with its cavity half filled.
 
-- SVG import: a drawing with such a bar comes in as a sketch body with fill settings and Make layers, not as a mesh, and imported into the sketch the bar is no hole either.
+- Hollow: a tube whose own wall is too thin for two walls and a cavity between them is refused as too thick now. Before, Hollow said it was done and the tube stayed solid, or got tiny splinters inside.
 
-- **The numbers in the 3D view follow the language everywhere**: since the last version the tape measure writes a comma where the language does; the corner ruler, the sizes on a selected body, the angle while turning, the height while lifting, the way a body was moved, the distances from the middle of the plate, pinned sizes and the sizes at a ruler still had a point beside it. They now all read alike. A number typed is read with a comma or a point, as before.
-
-- **The pivot of several bodies as numbers**: with several bodies selected and a pivot set for them, the panel on the right shows its X, Y and Z, as it does for one body, so the point can be typed or nudged and not only dragged in the view.
-
-- **Screw holes, sectors and curved arrows stay round**: pulled at one side or typed at a size mark they became an oval, while the panel showed one diameter. Width and depth now change together, as on a cylinder; a slotted screw hole still takes a length of its own. A design that already holds an oval one opens as it was, and only the next size given to it makes it round. Several bodies or a group stretched together change as before. The AI bridge follows the same rule and says when a depth was not taken.
-
-### Start page
-
-- **Several tabs (Issue #3049, carmoddity):** With layerling open in several tabs, a design just made or opened in one of them could disappear from the list, and its tab fell back to the start page. Each tab writes the whole list, and one that was busy, with a large calculation for instance, did not know the new design yet and left it out. Now a tab keeps the designs of the others, deleted designs have a mark of their own so that they stay deleted, and a tab whose design is missing from the list puts it back and leaves the editor open. A new name or folder set in one tab is no longer undone by another either. The same goes for the folders themselves: one just made, renamed, moved or deleted in one tab stays so in all. Designs lost this way come back once after the update, if their shapes are still in the browser; an old copy may turn up with them and can be deleted.
+- Hollow: half a pipe whose two walls fill it exactly is refused as too thick now. Before, tiny splinters were left inside.
 
 ### Moving and turning
 
@@ -130,15 +112,39 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **A pasted copy keeps to the snap grid (Discussion #3034, uninteressant2026):** Ctrl+V set the copy half the part's larger side away from the original, between 1 and 12 mm, whatever the snap grid was. The copy of a 20 mm cube came out on a 1 mm grid, that of a 15 mm cube 7.5 mm away between its lines, and on a 5 mm grid even large parts missed it with their 12 mm. The distance is now a whole number of grid steps, at least one, so the copy of a part that lies on the grid lies on it too. **Paste here** and Ctrl+Shift+V bring the parts to the pointer by whole steps as well; on a workplane set on a face the spot itself snaps, as for a new shape. In a sketch, a pasted or duplicated copy keeps to brick, inch and custom grids too, which its fixed 10 mm did not fit. With the grid off, all are as before. (`pasteNudgeFor` and `pasteAtShift` in `lib/pasteCentering.ts`, `pasteWorkplaneAt`; guide chapter 1 in every language.)
 
-### Hollowing
+- **The green turn arrow counts like the panel**: a number typed at the green arrow (Y) stood in the panel with the opposite sign, 0.37 as -0.37. The number at the arrow, the angle shown while you drag and the mouse wheel now count the way About Y in the panel does, also for mirrored bodies, several bodies, groups and on a turned workplane, and the field opens with the panel's number (-45, not 315). So a number typed at the green arrow turns the other way than before, and so does a notch of the wheel there. Dragging turns a body as ever, and the red and blue arrows turn the same way as before.
 
-- **A hollowed body with rounded edges keeps its walls when you resize it (found in a design of nwicklein, issue #2768):** Made much lower, narrower or larger, a body hollowed first and rounded or chamfered after said "The hollowing could not be recalculated at this size", and its walls and floor were squashed or stretched along. The editor looked for the rounded edges where a stretched body would have them, but walls stay as thick as they are. It now finds them, and no longer takes an outer edge for the inner one next to it when only the inner edges are rounded.
+- **The pivot of several bodies as numbers**: with several bodies selected and a pivot set for them, the panel on the right shows its X, Y and Z, as it does for one body, so the point can be typed or nudged and not only dragged in the view.
 
-### View
+- **Aligning by size keeps round shapes round**: with Alt held while aligning, a screw hole, a sector or a curved arrow was stretched to an oval along one axis. It now keeps one diameter, as with the handles. One that a design already holds as an oval stays as it is until it is given a size. A curved arrow now also reaches the chosen size exactly, it stopped a little beside it.
 
-- **Presentation: one turn of the turntable as a video or a GIF (Discussion #3031, HWKPARISTX):** **Save** beside **Turntable** makes a file of one whole turn, to send to a customer for example: a 12 second video (MP4, or WebM where the browser cannot write MP4) or an animated GIF of 8 seconds that plays without end. It starts from the angle and zoom of the view, shows nothing but the model and is named after the design. The pictures are drawn one by one (`turnPictures.ts`, `turnRecording.ts`), so the film runs evenly on a slow computer too, and the last picture leads into the first. The video is written in the browser by `mediabunny` (MPL-2.0, loaded with the presentation); it needs WebCodecs, so an https address or localhost, and without that the GIF is offered. The GIF writer is our own (`gifWriter.ts`). `layerling_view_mode` takes `save`.
+- **Settings of a tilted body:** the line with its overall size in space writes its numbers with a comma where your language does, as the other notes do.
 
-### Guide
+### Sketch
+
+- Sketch: a bar drawn across a U no longer counts as a hole. Its corners lie in the two arms, but its middle reaches out of the U, so it is a body of its own, as any outline pushed over another. Before, only the bar was left when the sketch was finished, or the sketch could not be built. True holes stay holes, also where they touch the outline. A body made earlier keeps its shape when a design is opened, resized or its sketch is closed without a change; once its sketch is changed, both parts are built.
+
+- SVG import: a drawing with such a bar comes in as a sketch body with fill settings and Make layers, not as a mesh, and imported into the sketch the bar is no hole either.
+
+- **Numbers in the sketch follow the language**: lengths, corner angles, the size of a selection or a picture, the tape measure and the line you are drawing are written with a comma where the language does so. A number typed is read with a comma or a point, as before.
+
+- **The bar in the sketch no longer covers "Extrude sketch"**: with a line, a point or a picture selected, the bar with its actions lay on the green field that picks what the sketch becomes. It now stands just below it.
+
+### Start page and working offline
+
+- **Several tabs (Issue #3049, carmoddity):** With layerling open in several tabs, a design just made or opened in one of them could disappear from the list, and its tab fell back to the start page. Each tab writes the whole list, and one that was busy, with a large calculation for instance, did not know the new design yet and left it out. Now a tab keeps the designs of the others, deleted designs have a mark of their own so that they stay deleted, and a tab whose design is missing from the list puts it back and leaves the editor open. A new name or folder set in one tab is no longer undone by another either. The same goes for the folders themselves: one just made, renamed, moved or deleted in one tab stays so in all. Designs lost this way come back once after the update, if their shapes are still in the browser; an old copy may turn up with them and can be deleted.
+
+- **A damaged program file no longer keeps every design shut (Issue #3036, dizzystreak):** The copy for working offline took every file as it arrived, and a new version took it over from the one before. A file damaged on the way therefore stopped every design from opening, with "Loading chunk ... failed", also after a restart and after an update. Each file is now checked against its checksum, and a damaged one is fetched again. If one turns out damaged while you work, layerling replaces it by itself, or as soon as there is a connection again. The designs were never affected. The FAQ has an answer on the message.
+
+- Opening a design: a damaged program file on your computer is now also replaced by itself when it is needed to read a design, a backup, an imported model or the earlier versions. Until now the design went back to the start page (Issue #3036).
+
+### Guide and texts
+
+- **Counterclockwise instead of anticlockwise (Discussion #3055, The-Rocky):** The English texts say "Counterclockwise" everywhere now, which is understood in the USA as well: the curved arrow, the ratchet wheel, the hints of the vase, the guide and the texts of the AI bridge. Designs and the values of the AI bridge stay as they were. The ratchet wheel's **Direction** stands above its field now, so long words such as this one or the German one are no longer cut off.
+
+- **User guide (Issue #3043, vicman52; PR #3051 by @ildirimzadeh):** Explanations taken over from the panels, as in the section on Hollow, stood there bold, in quotation marks and running past the right edge. They are normal text now, and long names of controls wrap.
+
+- Guide: the shape Egg has a section of its own in the chapter on shapes, in every language. It explains the size, the three ways the halves hold together, neck and clearance, the crack and the broken shells, and hollowing. The question mark in the egg's settings and the What's new card on the egg lead there.
 
 - **FAQ: checking moving parts before printing (Discussion #3040, drakinfire):** A new question under Printing and export, in all guide languages: layerling has no simulation of motion or flow, but Check clearance and the rotation pivot check the parts one position at a time.
 
