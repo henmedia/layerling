@@ -6,10 +6,93 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Shapes
+
 - **Profile bar (Discussion #3039, drakinfire):** A new shape under Basic shapes: a straight bar with the section of an I or H beam, a T bar, a U channel, a Z purlin, an L angle or a slotted extrusion of 20, 30 or 40 mm. Width, height, length, the thicknesses and the inner radius are set in the panel, on the slotted one also the slot opening, the lips and the centre bore. As a hole the section grows by a clearance on every side, so a copy of the bar cuts the slot it slides in. The body is exact, for fillets and the STEP export, and the AI bridge can create it too.
+
+- **House roof: "Save as default" keeps the whole roof (Discussion #2924):** Saved as default, a house roof lost its type, pitches, overhang, edge, break and half-hip: a shed roof only left its height behind, so the next roof was a hip roof of 59 degrees, and for a gable roof the button did nothing at all. New roofs now start exactly as the one you saved. A default saved with 1.214.0 holds only the height; save it once more.
+
+- **House roof in a resized group (Discussion #2924):** Opened, ungrouped, rounded or hollowed after the group had been made larger or smaller, the roof kept its upright edge and its overhang in millimetres, so its pitch no longer was the one you saw (with an edge of 10 mm, at half the size 28 instead of 40 degrees). Both now go along with the size. A hip, half-hip or mansard roof stretched more one way than the other is taken as it is drawn for STEP and for rounding edges.
+
+- **House roof, very steep or very flat:** A gambrel or mansard roof squeezed until its slopes stood almost upright, or pressed almost flat, changed its shape a little every time it was moved or loaded. It stays as it is now.
+
+- **Energy chain, folding handle and French cleat switch with the language:** Their names were stored in the language they were made in, so they stayed German after switching to English, and an AI assistant read "Klappgriff" instead of "Folding handle". New ones follow the language like every other shape, the links, doors and end pieces of a chain too. Names in designs you already saved stay as they are; the one of a chain, handle or cleat follows once you change its settings in the language it was made in.
+
+### View and handling
+
 - **Position boxes look different from size boxes (Discussion #3042, jwv2d7r4kn-star):** The numbers that say where a selection stands now have a dashed edge and the axis in front, **X** 58.55 for example: the distances to the origin, the height above the workplane and the way moved. The sizes keep their solid edge and the bare number. With **Dimension boxes in axis colours** on, both kinds looked the same before.
 
+- **Painted round bodies look round:** A cylinder, a ball or a body with rounded edges showed its single faces as soon as it had any paint on it. It is now drawn as smooth as it is without paint. Only the view changes, not the sizes or the exported files.
+
+- **The last change is kept when you open another design.** If another design was opened while one was still open, that one could lose its very last change, a sketch that was only half drawn, or a value that was still being typed. All three are now kept with the design they belong to.
+
+- **Two tabs no longer undo each other's work on the start page.** A tab that had been open for a while could put back an older name, an older state or the wrong server file of a design that had been changed in another tab. Now the newer one always wins. A folder deleted in one tab also no longer takes along designs that were moved into it in another tab a moment before; they go up into the folder above.
+
+- **Restoring a backup looks at your designs as they are now.** If you changed or deleted a design while layerling was asking whether to replace it, the restore worked with the old state. It now keeps your latest version first, and a design you deleted meanwhile stays deleted.
+
+- **Painted models save and open much faster.** With a lot of paint, every undo step carried all of it again. In a test with 300,000 painted faces, preparing the next save after a change took 3 milliseconds instead of almost a second, and the file shrank from 4.2 MB to 0.3 MB. Designs with a lot of paint are saved in a new file format: an older layerling cannot open them and says that a newer version is needed. All other designs are saved as before.
+
+- **The size of the undo history is right for paint and height pictures.** A picture or paint shared by all steps was counted once for every step, so "Delete the largest steps" could remove all of them.
+
+- **Backups need less memory.** Each design was held in memory twice while a backup was made.
+
+- **Fonts from a backup no longer turn up in other designs.** After restoring a backup, the font list offered the fonts of all restored designs in every other design, with letters missing. The texts in the restored designs keep their fonts.
+
+- **The start page repairs more of its own parts.** If a file of layerling is damaged in the browser's storage, every part the start page loads later is now fetched again.
+
+- **Enter no longer applies a tool by accident:** With the keyboard on a tool's question mark or on a folded section, Enter applied the split or the rounding. It now opens the guide or the section. An Enter still held down from the command search no longer applies the tool it has just opened.
+
+- **The vase's drawing window keeps its keys to itself:** Ctrl+A, Ctrl+X, Ctrl+V, Ctrl+D, Ctrl+G and the like reached the design behind the window and changed it. Now only saving, undo, redo and the command search go through; copying and pasting in the window's own fields works as before.
+
+- **J and V stay quiet behind an open dialog and on the start page.**
+
+### Files and saving
+
+- Section view: with "Move with the camera" on, the cut follows zooming and panning much faster on large bodies. A step on 200,000 triangles takes 2 ms instead of 90 ms.
+
+- Bodies with rounded or chamfered edges answer the pointer, the tape measure and the protractor faster: from about 500 triangles up, the search for what lies under the pointer takes a hundredth of a millisecond instead of up to one millisecond.
+
+- Designs with more than 512 groups come to rest: the 3D view kept joining the same groups again and again for as long as the design was open.
+
+- Interactive Help: Alt and the mouse wheel no longer move the cut of the section view while the help is on, as [ and ] did not before.
+
+- Painting a large body: the view is built a little faster after each stroke.
+
+- **Shared folder on the server:** A folder whose name ends with a dot could not be created on a Windows server with PHP, and one made with Node could neither be opened nor deleted in the Explorer; it now gets the name without the dot, and the designs sent to it arrive. Renaming a folder to the name of its neighbour in other upper and lower case is refused, as moving already was. "Back up all" remembers folders that hold only a slicer file. Files with a very long name no longer get a blank before their ending.
+
+### Kernel, groups and export
+
+- When the browser runs out of memory for the solid kernel, layerling now says so and recovers by itself: the next group, split, lid or mold works again without reloading the page. Before, the message was a raw "table index is out of bounds" or blamed the mesh ("could not group", "the mesh has gaps").
+
+- Print check, layer check and clearance check no longer pass over parts when the memory runs out in the middle. Before, the clearance check could report no collision although it had not looked at all parts.
+
+- Text, Braille, painted bodies and groups with a surface texture that were drawn while the memory ran out are drawn properly again as soon as the kernel is back, instead of staying in the simpler form.
+
+- A STEP file that breaks the CAD kernel while a saved design opens no longer leaves the broken kernel behind for the next import or export.
+
+- **Painted groups of more than 300,000 triangles hold the editor up less:** Exporting several such groups in colour as 3MF or OBJ, or splitting them, found their colours a second time, and the editor stood still meanwhile, about two seconds for each. They are now found once, beside the editor. The export also no longer looks for the colours of hidden groups, which do not go into the file. Leaving "Simplify" while the colours of such a group are still being found ends that work.
+
+- **Hollow out: running out of time at one wall no longer counts for all others:** If the exact hollowing of an imported or cut body ran out of time at one wall thickness, every other wall of it was then made in small steps by height instead, also a thinner one that might have come out exactly, and a stacking rim, a grid base, compartments or a shelf were turned down unasked. A thinner wall now gets a try of its own (after a second one that takes too long, no more), and those extras are always asked for.
+
+- **Twisted, tilted and smooth transitions use less memory:** Each build of such a body for rounding, hollowing or a STEP file left up to 71 intermediate shapes in memory until the tool was closed. Now only the finished body stays.
+
+- **OBJ and STL files never hold a corner without a position:** If a damaged body has one, the export now says that its mesh is broken, as it already did for 3MF, instead of writing an unusable file.
+
+- **Boolean cuts on a poor connection:** When the network hangs without breaking off, the first group, hole or split could wait for minutes although everything needed is stored in the browser. After 12 seconds the stored copy steps in.
+
+### Guide, languages and AI bridge
+
 - **FAQ: printing two materials so they hold together (Discussion #3050, lshantz):** A new question under Printing and export, in all guide languages: beam interlocking in the slicer does it, with two touching bodies from Split, and a dovetail without clearance adds a hold in the model itself.
+
+- **AI bridge: "counterclockwise" for the ratchet wheel (Discussion #3055):** The direction of a ratchet wheel can now be given as the interface words it; it is the same as "anticlockwise".
+
+- **The settings' question marks** for the shape defaults and the saved history open their own part of the guide, and five What's new cards of 1.214.0 lead straight to the shape they are about.
+
+- **Guide:** "Everything at a glance" names 3DxWare for the 3D mouse, all roof coverings, building bricks, keyhole hanger, energy chain, QR codes and Braille (28 languages). The French, Italian and Swedish guide call the Shift, Delete and Home keys as the program does (Maj, Maiusc, Skift). Malay names the cookie cutter, the flexi joints and the sprue in Malay.
+
+- **Arabic:** Numbers in messages and in the guide use the same digits as the number fields in every browser.
+
+- **Setup on the Mac:** A first installation that was broken off in the middle is completed at the next start instead of failing every time.
 
 ## 1.214.0
 
