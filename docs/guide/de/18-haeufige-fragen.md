@@ -314,7 +314,7 @@ Mehr dazu: [Flächen löschen](chapter:kanten-und-aushoehlen#flaechen-loeschen) 
 
 ### Wie runde ich die Ecken eines Quaders oder einer Platte ab?
 
-Für ein neues Teil nimm {{ui:shape.roundedBox}} aus {{ui:library.section.basic}} statt {{ui:shape.box}}. {{ui:prop.cornerFillet}} in den Eigenschaften oder der Punkt am Modell stellt den Radius der vier senkrechten Ecken ein, und sie bleiben rund, wenn du die Größe änderst. {{ui:prop.topBottomFillet}} rundet auch die Kanten oben und unten; für eine flache Platte lass es auf 0. Bei einem Körper, den es schon gibt: wähle ihn, klicke {{ui:editor.tool.fillet}}, dann {{ui:edge.verticalEdges}}, stelle die Größe ein und klicke {{ui:edge.apply}}.
+Für ein neues Teil nimm {{ui:shape.roundedBox}} aus {{ui:library.section.basic}} oder einen {{ui:shape.box}}, der dazu wird, sobald du ihn rundest. {{ui:prop.cornerFillet}} in den Eigenschaften oder der Punkt am Modell stellt den Radius der vier senkrechten Ecken ein, und sie bleiben rund, wenn du die Größe änderst. {{ui:prop.topBottomFillet}} rundet auch die Kanten oben und unten; für eine flache Platte lass es auf 0. Bei einem Körper, den es schon gibt: wähle ihn, klicke {{ui:editor.tool.fillet}}, dann {{ui:edge.verticalEdges}}, stelle die Größe ein und klicke {{ui:edge.apply}}.
 
 Mehr dazu: [Kanten fasen und verrunden](chapter:kanten-und-aushoehlen#kanten-fasen-und-verrunden)
 
