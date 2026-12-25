@@ -229,6 +229,44 @@ describe("a click on a tick of the turn wheel (Discussion #3070)", () => {
     expect(2 * Math.acos(Math.abs(quaternionForShape(bodies()[0]).w)) * 180 / Math.PI).toBeCloseTo(30, 2);
   });
 
+  it("holds no press once the window was left, and hears no other finger", async () => {
+    await openEditor([{}]);
+    const count = () => container!.querySelectorAll(".rotation-tick-target").length;
+    await openBox("Z");
+    await fire(target(90), "pointerdown", { pointerId: 1 });
+    await act(async () => { window.dispatchEvent(new Event("blur")); });
+    await key("keydown", true);
+    expect(count()).toBe(32);
+    const pressed = target(11.25);
+    await fire(pressed, "pointerdown", { pointerId: 1 });
+    await fire(target(90), "pointerup", { pointerId: 2, isPrimary: false });
+    await key("keyup", false);
+    expect(pressed.isConnected).toBe(true);
+    await fire(pressed, "pointerup", { pointerId: 1 });
+    await wait(600);
+    // No click came: the finer ticks go, and the field is still there.
+    expect(count()).toBe(16);
+    expect(input()).not.toBeNull();
+  });
+
+  it("applies the number when the cursor went to another field after a press without a click", async () => {
+    await openEditor([{}]);
+    await openBox("Z");
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input()!, "30");
+      input()!.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    const other = document.body.appendChild(document.createElement("input"));
+    await fire(target(90), "pointerdown", { pointerId: 1 });
+    await act(async () => other.focus());
+    await fire(target(90), "pointerup", { pointerId: 1 });
+    await wait(600);
+    expect(document.activeElement).toBe(other);
+    other.remove();
+    expect(input()).toBeNull();
+    expect(2 * Math.acos(Math.abs(quaternionForShape(bodies()[0]).w)) * 180 / Math.PI).toBeCloseTo(30, 2);
+  });
+
   it("takes no clicks on a wheel seen from its side", () => {
     expect(rotationTicksReachable({ a: 1.5, b: 0, c: 0, d: 0.05 })).toBe(false);
     expect(rotationTicksReachable({ a: 1.5, b: 0, c: 0, d: 0.75 })).toBe(true);

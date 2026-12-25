@@ -375,8 +375,10 @@ export function TransformOverlay({
   const rotationInputRef = useRef<HTMLInputElement>(null);
   // A tick pressed and not clicked yet: until then Shift changes no ticks under the pointer, and the field, which a finger
   // may take the cursor from before the click, applies nothing.
-  const tickPressRef = useRef<{ target: Element; timer?: number } | null>(null);
+  const tickPressRef = useRef<{ target: Element; pointerId: number; timer?: number } | null>(null);
   const shiftHeldRef = useRef(false);
+  const commitRotationRef = useRef(onCommitRotationEdit);
+  useEffect(() => { commitRotationRef.current = onCommitRotationEdit; });
   const showShift = (held: boolean) => {
     shiftHeldRef.current = held;
     if (!tickPressRef.current) setFineTicks(held);
@@ -388,16 +390,23 @@ export function TransformOverlay({
   useEffect(() => {
     if (!ticksClickable) return;
     const onKey = (event: KeyboardEvent) => showShift(event.shiftKey);
-    const onLeave = () => showShift(false);
-    // Let go beside the tick, or no click came of it: the field goes on as it was.
+    // The window left mid-press may never hear of the pointer let go.
+    const onLeave = () => {
+      endTickPress();
+      showShift(false);
+    };
+    // Let go beside the tick, or no click came of it: the field goes on as it was, unless the cursor stands elsewhere by now.
     const giveUp = () => {
       endTickPress();
       setFineTicks(shiftHeldRef.current);
-      if (rotationInputRef.current && document.activeElement !== rotationInputRef.current) rotationInputRef.current.focus();
+      const active = document.activeElement;
+      if (!active || active === document.body) rotationInputRef.current?.focus();
+      else if (active !== rotationInputRef.current) commitRotationRef.current();
     };
     const onRelease = (event: PointerEvent) => {
       const press = tickPressRef.current;
-      if (!press) return;
+      if (!press || event.pointerId !== press.pointerId) return;
+      window.clearTimeout(press.timer);
       if (event.type === "pointercancel" || event.target !== press.target) giveUp();
       else press.timer = window.setTimeout(giveUp, 500);
     };
@@ -545,7 +554,7 @@ export function TransformOverlay({
                   event.stopPropagation();
                   // The other buttons turn or slide the view: the field closes and applies as at any press beside it.
                   if (event.button !== 0) onCommitRotationEdit();
-                  else if (event.isPrimary !== false && !tickPressRef.current) tickPressRef.current = { target: event.currentTarget };
+                  else if (event.isPrimary !== false && !tickPressRef.current) tickPressRef.current = { target: event.currentTarget, pointerId: event.pointerId };
                 }}
                 // The field keeps the cursor, or leaving it would apply it before the click arrives.
                 onMouseDown={(event) => event.preventDefault()}
