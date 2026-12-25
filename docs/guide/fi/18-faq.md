@@ -304,6 +304,12 @@ Malli, joka on viety seinämän ja tyhjän sisätilan kanssa, koostuu kahdesta p
 
 Lisätietoja: [Ryhmittely](chapter:solids-and-holes#ryhmittely)
 
+### Voinko tasoittaa verkkoa tai siirtää yksittäisiä pisteitä?
+
+Et. layerling on tehty tarkoille kappaleille, joten siinä ei ole työkalua pinnan tasoittamiseen tai muovailuun eikä yksittäisten pisteiden vetämiseen. Tasoita skannaus tai hahmo MeshLabissa tai Blenderissä ennen tuontia. Yksittäisen kohdan voi silti korjata täällä: {{ui:editor.tool.deleteFace}} poistaa kohouman tai pyöristyksen kappaleesta, jolla on tarkat pinnat, {{ui:faceTool.title}} työntää tasaisen pinnan ulos tai sisään, ja {{ui:editor.tool.hull}} kahden pienen laatikon yli, yksi askelman kummallakin puolella, täyttää askelman. Ulos jäävän osan leikkaat pois muodolla, jonka asetus on {{ui:inspector.hole}}.
+
+Lisätietoja: [Pintojen poistaminen](chapter:edges-and-hollowing#deleting-faces) ja [Pinnan työntäminen ulos tai sisään](chapter:select-and-arrange#pushing-a-face-out-or-in)
+
 ## Pyöristykset ja viisteet
 
 ### Miten pyöristän laatikon tai levyn kulmat?

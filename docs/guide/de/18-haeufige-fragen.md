@@ -304,6 +304,12 @@ Ein Modell, das mit Wand und leerem Innenraum exportiert wurde, besteht aus zwei
 
 Mehr dazu: [Gruppieren](chapter:koerper-und-aussparungen#gruppieren)
 
+### Kann ich ein Netz glätten oder einzelne Punkte verschieben?
+
+Nein. layerling ist für exakte Körper gemacht, deshalb gibt es kein Werkzeug, mit dem man eine Oberfläche glättet, modelliert oder einzelne Punkte zieht. Glätte einen Scan oder eine Figur vor dem Import in MeshLab oder Blender. Eine Stelle an einem Teil lässt sich trotzdem hier ausbessern: {{ui:editor.tool.deleteFace}} nimmt eine Beule oder Rundung von einem Körper mit exakten Flächen ab, {{ui:faceTool.title}} zieht eine ebene Fläche heraus oder hinein, und {{ui:editor.tool.hull}} über zwei kleine Quader, einen auf jeder Seite einer Stufe, füllt die Stufe. Was heraussteht, schneidest du mit einer Form weg, die auf {{ui:inspector.hole}} gestellt ist.
+
+Mehr dazu: [Flächen löschen](chapter:kanten-und-aushoehlen#flaechen-loeschen) und [Eine Fläche heraus- oder hineinziehen](chapter:auswaehlen-und-anordnen#eine-flaeche-heraus-oder-hineinziehen)
+
 ## Verrunden und Fasen
 
 ### Wie runde ich die Ecken eines Quaders oder einer Platte ab?

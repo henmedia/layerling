@@ -304,6 +304,12 @@ Un modelo exportado con pared e interior vacío consta de dos superficies: la c�
 
 Más información: [Agrupar](chapter:solids-and-holes#agrupar)
 
+### ¿Puedo suavizar una malla o mover puntos sueltos?
+
+No. layerling está hecho para cuerpos exactos, por eso no hay ninguna herramienta para suavizar o esculpir una superficie ni para arrastrar puntos sueltos. Suaviza un escaneo o una figura en MeshLab o Blender antes de importarlo. Aun así, aquí puedes reparar una zona de una pieza: {{ui:editor.tool.deleteFace}} quita un bulto o un redondeo de un cuerpo con caras exactas, {{ui:faceTool.title}} empuja una cara plana hacia fuera o hacia dentro, y {{ui:editor.tool.hull}} sobre dos cajas pequeñas, una a cada lado de un escalón, rellena el escalón. Lo que sobresale se corta con una forma puesta en {{ui:inspector.hole}}.
+
+Más información: [Eliminar caras](chapter:edges-and-hollowing#eliminar-caras) y [Empujar una cara hacia fuera o hacia dentro](chapter:select-and-arrange#empujar-una-cara-hacia-fuera-o-hacia-dentro)
+
 ## Redondeos y chaflanes
 
 ### ¿Cómo redondeo las esquinas de una caja o una placa?

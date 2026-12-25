@@ -304,6 +304,12 @@ SVG 匯入後是一個高 4 mm 的草圖實體，它的點可以在草圖模式�
 
 更多：[群組](chapter:solids-and-holes#grouping)
 
+### 可以平滑網格或移動單一個點嗎？
+
+不可以。layerling 是為精確實體設計的，所以沒有用來平滑或雕刻表面、拖曳單一個點的工具。掃描檔或公仔請先在 MeshLab 或 Blender 中平滑，再匯入。零件上的某個局部仍然可以在這裡修補：「{{ui:editor.tool.deleteFace}}」可以從帶有精確面的實體上去掉凸起或圓角；「{{ui:faceTool.title}}」可以把平面推出或推入；在台階兩側各放一個小盒子並使用「{{ui:editor.tool.hull}}」，可以把台階填平。突出來的部分，用設為「{{ui:inspector.hole}}」的形狀切掉。
+
+更多：[刪除面](chapter:edges-and-hollowing#deleting-faces)和[將面推出或推入](chapter:select-and-arrange#pushing-a-face-out-or-in)
+
 ## 圓角與倒角
 
 ### 如何把盒子或平板的角做成圓角？
