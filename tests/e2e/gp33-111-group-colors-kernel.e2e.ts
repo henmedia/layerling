@@ -8,9 +8,10 @@ import { withColorsBuiltAgain, withGroupColorBack, withGroupColorsAsPaint, withP
 import type { CadModifierEdge, CadModifierWorkerRequest, CadModifierWorkerResponse } from "@/lib/cadModifierTypes";
 import { cloneWorkplaneShapeSnapshot, compactEdgeTreatmentHistory, restoreShapeBeforeEdgeTreatment, edgeTreatmentAppliedFrame } from "@/lib/edgeTreatmentHistory";
 import { buildGroupedShapeFromSelection, groupedShape } from "@/lib/editorBooleans";
-import { meshForShape, setManifoldAssetBase } from "@/lib/editorMeshCore";
+import { getManifoldRuntime, meshForShape, setManifoldAssetBase } from "@/lib/editorMeshCore";
 import { shapeFromCadMesh } from "@/lib/editorSketchCad";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
+import { cutAlongSolids } from "@/lib/facePaintCut";
 import { closeSeams } from "@/lib/meshSeams";
 import type { PaintStroke } from "@/lib/paint";
 import { paintFaceRuns } from "@/lib/slicerPaint";
@@ -423,9 +424,9 @@ describe("the next step on a body that was a Multicolor group (gp33-113)", () =>
     const made = await ask({ type: "preview", kind, edgeIds, amount, quality: "draft", chamferAngle: 45, ...over, faces: undefined, faceIds });
     if (made.type !== "preview") throw new Error(JSON.stringify(made));
     const baked = shapeFromCadMesh(shape, made.positions, made.normals, made.indices, made.brep, made.deflection)!;
-    const laid = withGroupColorsAsPaint(shape, shape.paint?.length && !shape.groupedShapes?.length ? withRebasedPaint(shape, baked) : baked, { newSurface: kind !== "offset" });
+    const laid = withGroupColorsAsPaint(shape, shape.paint?.length && !shape.groupedShapes?.length ? withRebasedPaint(shape, baked) : baked, { newSurface: kind !== "offset" && !(over as { shellOutward?: boolean }).shellOutward });
     entries += 1;
-    const feature = { kind: kind as "fillet", amount, edgeCount: edgeIds.length, edgeIds };
+    const feature = { kind: kind as "fillet", amount, edgeCount: edgeIds.length, edgeIds, ...((over as { shellOutward?: boolean }).shellOutward ? { shellOutward: true as const } : {}) };
     return {
       ...laid,
       edgeTreatments: [...(shape.edgeTreatments ?? []), feature],
@@ -592,5 +593,55 @@ describe("the next step on a body that was a Multicolor group (gp33-113)", () =>
       expect(areaOf(facesOf(wider), BLUE, ({ middle }) => middle.y < 19.9)).toBe(0);
     }
     expect(areaOf(facesOf(takenOff(stale, 0)), BLUE)).toBeCloseTo(400, 1);
+  });
+
+  /** What the kernel makes of a body's mesh, laid into the body. */
+  async function reshaped(shape: WorkplaneShape, work: (solid: InstanceType<Awaited<ReturnType<typeof getManifoldRuntime>>["Manifold"]>) => typeof solid) {
+    const runtime = await getManifoldRuntime();
+    const { vertices, faces } = meshForShape(shape);
+    const mesh = new runtime.Mesh({ numProp: 3, vertProperties: new Float32Array(vertices.flat()), triVerts: new Uint32Array(faces.flat()) });
+    mesh.merge();
+    const made = work(new runtime.Manifold(mesh)).getMesh();
+    return splitShapeFromWorldPositions(shape, [...made.triVerts].flatMap((corner) => [...made.vertProperties.slice(corner * made.numProp, corner * made.numProp + 3)]), shape.id, shape.name)!;
+  }
+
+  it("round 3, 1: a part whose outlines all lie beside a face leaves the others' border in it", async () => {
+    const runtime = await getManifoldRuntime();
+    const flat = { name: "flat", vertices: [[0, 0, 0], [10, 0, 0], [0, 10, 0]], faces: [[0, 1, 2]] } as unknown as Parameters<typeof cutAlongSolids>[1];
+    const square = (x: number, y: number, size: number) => [[x, y], [x + size, y], [x + size, y + size], [x, y + size]].map(([a, b]) => new THREE.Vector3(a, b, 0));
+    const cut = cutAlongSolids(runtime, flat, new Map([[0, [{ color: GREEN, loops: [square(50, 50, 4)] }, { color: RED, loops: [square(-5, -5, 20)] }]]]));
+    expect(cut !== "tooLong" && cut.whole.get(0)).toBe(RED);
+  });
+
+  it("round 3, 1: a ball and a cylinder with a hole, pressed flat, keep their colours", async () => {
+    const body = await group([box("red", RED, -6, { kind: "sphere" }), box("blue", BLUE, 6, { kind: "cylinder", width: 16, depth: 16, size: 16 }), hole(6)]);
+    for (const height of [18, 16, 13]) {
+      const made = withGroupColorsAsPaint(body, await reshaped(body, (solid) => solid.trimByPlane([0, -1, 0], -height)));
+      expectSingleBody(made);
+      expect(new Set(facesOf(made).map(({ color }) => color))).toEqual(new Set([RED, BLUE]));
+    }
+  });
+
+  it("round 3, 1: whatever fails while colouring, the step's body stays", async () => {
+    const body = await halves();
+    const rounded = await step(body, "fillet", 2, frontTop);
+    const runtime = await getManifoldRuntime();
+    // The kernel gives up on a cut: every face whole, in one of the colours.
+    rememberManifoldRuntime({ ...runtime, CrossSection: class { constructor() { throw new Error("no cut"); } } } as unknown as typeof runtime);
+    try {
+      const uncut = withGroupColorsAsPaint(body, rounded);
+      expectSingleBody(uncut);
+      expect(new Set(facesOf(uncut).map(({ color }) => color))).toEqual(new Set([RED, BLUE]));
+    } finally {
+      rememberManifoldRuntime(runtime);
+    }
+    // The colours cannot be read at all: the body is there, in one colour or with the paint it had.
+    const broken = { ...body, groupedShapes: body.groupedShapes!.map((part) => ({ ...part, kind: "mesh" as const, importedMesh: { triangleCount: 1 } as WorkplaneShape["importedMesh"] })) };
+    const plain = withGroupColorsAsPaint(broken, { ...rounded, paint: undefined });
+    expectSingleBody(plain);
+    expect(plain.importedMesh!.triangleCount).toBe(rounded.importedMesh!.triangleCount);
+    const hollowed = await step(rounded, "shell", 3, none, TOP);
+    const history = rounded.edgeTreatmentHistory!.map((entry) => ({ ...entry, before: broken }));
+    expect(withGroupColorsAsPaint({ ...rounded, edgeTreatmentHistory: history }, hollowed)).toBe(hollowed);
   });
 });

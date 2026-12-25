@@ -958,7 +958,7 @@ export function cutAlongSolids(runtime: ManifoldToplevel, mesh: MeshData, on: Re
     on.forEach((solids, face) => {
       clock.look();
       if (!setFlat(face, 0)) return;
-      const pieces = piecesOf(runtime, flat, solids.map(({ color, loops }) => [color, loops.map((loop) => besideTriangle(loop.map((point) => flat.flat(point)), flat.corners)).filter((loop) => loop.length > 2)] as const), clock, true);
+      const pieces = piecesOf(runtime, flat, solids.map(({ color, loops }) => [color, loops.map((loop) => besideTriangle(loop.map((point) => flat.flat(point)), flat.corners)).filter((loop) => loop.length > 2)] as const).filter(([, loops]) => loops.length), clock, true);
       if (pieces.length > 1) cut.set(face, pieces);
       else if (pieces[0].color) whole.set(face, pieces[0].color);
     });

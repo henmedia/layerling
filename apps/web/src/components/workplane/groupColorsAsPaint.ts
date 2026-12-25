@@ -424,6 +424,16 @@ function surfaceCrosses(tree: MeshBVH, triangle: THREE.Triangle, normal: THREE.V
   });
 }
 
+/** The colours of a finished body must not cost it: where laying them fails it comes as it does `without` them. */
+function orWithout<T>(colored: () => T, without: () => T): T {
+  try {
+    return colored();
+  } catch (error) {
+    console.warn("layerling: the colours of a group could not be laid", error);
+    return without();
+  }
+}
+
 /** The faces across the three sides of a face. */
 function facesBeside(mesh: MeshData): (face: number) => number[] {
   const { ids } = weldFlatOnGrid(Float64Array.from(mesh.faces.flatMap((face) => face.flatMap((corner) => mesh.vertices[corner]))), 1e-4);
@@ -566,7 +576,7 @@ function colorNewFaces(body: WorkplaneShape, colors: (string | undefined)[], sol
       ring = next.filter((face) => row < 3 || on.has(face));
     }
   }
-  const cut = runtime && on.size && time <= PAINT_CUT_TIME ? cutAlongSolids(runtime, mesh, on) : null;
+  const cut = runtime && on.size && time <= PAINT_CUT_TIME ? orWithout(() => cutAlongSolids(runtime, mesh, on), () => null) : null;
   if (cut && cut !== "tooLong") {
     cut.whole.forEach((color, face) => { colors[face] ??= color; });
     const divided = cut.mesh;
@@ -676,6 +686,10 @@ function colorTornFaces(mesh: MeshData, colors: (string | undefined)[], partAt: 
  * group fields. A body that was such a group before an earlier step has the parts in its history (withPartColorsOnNewFaces).
  */
 export function withGroupColorsAsPaint(group: WorkplaneShape, made: WorkplaneShape, { newSurface = true }: { newSurface?: boolean } = {}): WorkplaneShape {
+  return orWithout(() => coloredByGroup(group, made, newSurface), () => (group.groupedShapes?.length ? canonicalizeShape(withoutParts(made)) : made));
+}
+
+function coloredByGroup(group: WorkplaneShape, made: WorkplaneShape, newSurface: boolean): WorkplaneShape {
   if (!group.groupedShapes?.length) return newSurface ? withPartColorsOnNewFaces(group, made) : made;
   // A group in one colour, whose paint the step has laid already, and a bundle go as they are, without their parts.
   if (group.hole || group.groupOperation === "bundle" || !groupShowsPartColors(group)) {
@@ -834,6 +848,10 @@ export function withColorsBuiltAgain(stale: WorkplaneShape, made: WorkplaneShape
  * body it was made of; the paint of `stale` alone would leave it bare.
  */
 export function withPaintSince(stale: WorkplaneShape, made: WorkplaneShape): WorkplaneShape {
+  return orWithout(() => coloredSince(stale, made), () => withRebasedPaint(stale, made));
+}
+
+function coloredSince(stale: WorkplaneShape, made: WorkplaneShape): WorkplaneShape {
   if (!canPaintShape(made)) return { ...made, paint: undefined };
   if (!faceStrokes(stale).length && faceStrokes(made).length) {
     // A part inside another, which only a thicker wall lays open.
