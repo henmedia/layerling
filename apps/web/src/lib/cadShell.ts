@@ -372,6 +372,9 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
     // than it had: it does that to an open face with a rounding all round it, and now and then calls the result valid
     // (#2172). It has no opening then, and whatever needs one - dividers, a stacking foot - said the top was not open.
     const solidShells = cad.subShapeCount(target, "shell");
+    // A rounding narrower than the wall turned inside out in the cavity: taken only when nothing else works.
+    const turnsRoundings = () => faces.every((face) => PLAIN_SURFACES.has(cad.surfaceType(face)));
+    let insideOut: ShapeHandle | null = null;
     let lastError: unknown = null;
     const attempt = (wall: number, deadline: number, triedRef: { count: number }): ShapeHandle | null => {
       // The body without the rounded edges the wall swallows, and the body grown over its open faces,
@@ -408,6 +411,13 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
                 let handedOn = false;
                 try {
                   if (cad.subShapeCount(thick, "shell") <= solidShells && !openingShut(cad, target, thick, shellOpenSides(openings))) {
+                    if (hasOffsetFace(cad, thick) && turnsRoundings()) {
+                      if (wall === thickness && insideOut === null && shapeIsValid(cad, thick) && cad.getVolume(thick) < solidVolume * (1 - 1e-6)) {
+                        handedOn = true;
+                        owned.push((insideOut = thick));
+                      }
+                      throw new Error("invalid shell");
+                    }
                     handedOn = true;
                     return thick;
                   }
@@ -493,10 +503,11 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
     // keep their exact topology and edge order.
     const outlinedBspline = shellByOutline(cad, solid, thickness, openings, edges, true);
     if (outlinedBspline) return outlinedBspline;
-    if (openSides.length > 0 && openSides.every((side) => side === "top" || side === "bottom")) {
+    if (openSides.every((side) => side === "top" || side === "bottom")) {
       const turned = shellByRevolution(cad, solid, thickness, joinTypes, openSides, true);
       if (turned) return turned;
     }
+    if (insideOut !== null) return cad.copy(insideOut);
     if (slopedTop) {
       const belowBspline = shellBelowSlopedTop(cad, solid, thickness, open, edges, true);
       if (belowBspline) return belowBspline;
@@ -523,6 +534,18 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
     throw new Error(CANNOT_HOLLOW_MESSAGE);
   } finally {
     releaseAll(cad, owned);
+  }
+}
+
+const PLAIN_SURFACES = new Set(["plane", "cylinder", "cone", "sphere", "torus"]);
+
+/** Whether the kernel left a face as "that other one, moved": of a plain body only a rounding its wall turned inside out is one. */
+function hasOffsetFace(cad: OcctKernel, solid: ShapeHandle) {
+  const faces = cad.getSubShapes(solid, "face");
+  try {
+    return faces.some((face) => cad.surfaceType(face) === "offset");
+  } finally {
+    releaseAll(cad, faces);
   }
 }
 
@@ -563,8 +586,8 @@ function openingShut(cad: OcctKernel, solid: ShapeHandle, result: ShapeHandle, o
  * revolution (its section turned again must give back its volume), or the cavity cannot be made; throws "too thick"
  * when the section has no room left for a cavity.
  *
- * `mirrored` is the last way for an open top or bottom, once every other gave up: the section itself mirrored instead of
- * the body fused with its mirror image, which the kernel can lose a part of.
+ * `mirrored` is the last way, once every other gave up: for an open top or bottom the section itself mirrored instead of
+ * the body fused with its mirror image, which the kernel can lose a part of, and a tube through one half of its section.
  */
 function shellByRevolution(cad: OcctKernel, solid: ShapeHandle, thickness: number, joinTypes: Array<JoinType.Arc | JoinType.Intersection>, openSides: ShellSide[] = [], mirrored = false): ShapeHandle | null {
   const box = cad.getBoundingBox(solid, false);
@@ -585,8 +608,15 @@ function shellByRevolution(cad: OcctKernel, solid: ShapeHandle, thickness: numbe
     const section = keep(cad.sectionPlane(solid, { x: cx, y: 0, z: cz }, { x: 0, y: 0, z: 1 }));
     const cutEdges = cad.getSubShapes(section, "edge").map(keep);
     if (cutEdges.length === 0) return null;
-    const clean = round ? orNull(() => cleanSection(cad, round, cutEdges, mirrored)) : null;
-    if (mirrored && !clean) return null;
+    let clean = round ? orNull(() => cleanSection(cad, round, cutEdges, mirrored)) : null;
+    if (mirrored) {
+      // A tube is cut in two outlines, one the mirror image of the other: the one beside the axis is all it takes.
+      const beside = clean?.filter(({ from, middle: { x }, to }) => Math.min(from.x, x, to.x) > 1e-6);
+      if (clean && beside && beside.length * 2 === clean.length) clean = beside;
+      // One piece after the other: laid in any order, the kernel's wire now and then leaves some out.
+      clean = clean && mirroredSection(clean, []);
+      if (!clean) return null;
+    }
     const outline = keep(cad.makeWire(round && clean ? sectionEdges(cad, round.axis, clean, keep) : cutEdges));
     const whole = keep(cad.makeFace(outline));
     const slab = Math.max(width, height) * 4;
@@ -622,7 +652,7 @@ function shellByRevolution(cad: OcctKernel, solid: ShapeHandle, thickness: numbe
     // The section's own curves first; where the kernel's 2D offset gives up on them (an ellipse bending tighter than
     // the wall is thick), the section as a fine run of straight pieces.
     let inner = mirrored ? null : movedOutlineFaces(cad, offsetWire, -thickness, joinTypes, keep);
-    if (!inner && (mirrored || round?.splined) && round && clean && openSides.length > 0) {
+    if (!inner && round && clean && (mirrored || (round.splined && openSides.length > 0))) {
       // With a spline rounding the kernel can lose a part of the body fused with its mirror image. The clean section is
       // mirrored without it. Other bodies go on to the ways they always took from here.
       const heights = clean.flatMap(({ from, to }) => [from.y, to.y]);

@@ -18,6 +18,8 @@ function occtDirectory() {
 
 type Profile = [number, number][];
 const CYLINDER: Profile = [[0, 0], [20, 0], [20, 24], [0, 24]];
+const TUBE: Profile = [[6, 0], [10, 0], [10, 24], [6, 24]];
+const SHAFT: Profile = [[0, 0], [20, 0], [20, 10], [12, 10], [12, 24], [0, 24]];
 const UP = { point: { x: 0, y: 0, z: 0 }, direction: { x: 0, y: 1, z: 0 } };
 
 /** A profile (radius, height) turned round an upright axis in `sides` steps, as a file with 32-bit numbers has it. */
@@ -66,6 +68,18 @@ function solidOnTheWayThrough(body: ShapeHandle, x: number) {
   return cad.getVolume(cad.common(body, cad.translate(cad.makeBox(0.1, 40, 0.1), x, -5, -10.05))) / 0.01;
 }
 
+/** The area of all triangles the body is drawn with: skin folded over itself is in it more than once. */
+function drawnArea(body: ShapeHandle) {
+  const { positions: p, indices } = cad.meshShape(cad.copy(body), { linearDeflection: 0.01, angularDeflection: 0.1 });
+  let area = 0;
+  for (let i = 0; i < indices.length; i += 3) {
+    const [a, b, c] = [0, 1, 2].map((k) => [0, 1, 2].map((axis) => p[indices[i + k] * 3 + axis]));
+    const [u, v] = [b, c].map((point) => point.map((value, axis) => value - a[axis]));
+    area += Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]) / 2;
+  }
+  return area;
+}
+
 describe("gp33-115: a cylinder with a rounded rim open at both ends", () => {
   it.each([
     ["the kernel's own body", () => native(CYLINDER), [24]],
@@ -89,6 +103,19 @@ describe("gp33-115: a cylinder with a rounded rim open at both ends", () => {
   it("open at the top only, with both rims rounded, comes out as open at the bottom does", () => {
     const solid = rounded(imported(CYLINDER, 64, 0), [0, 24], 1);
     for (const wall of [1.5, 2.5]) expect(Math.abs(cad.getVolume(shellSolid(cad, solid, wall, "top")) - cad.getVolume(shellSolid(cad, solid, wall, "bottom")))).toBeLessThan(1e-2);
+  });
+
+  // The thick solid turned the roundings inside out there and called that valid: the drawn body had half as much skin again.
+  it.each([
+    ["a tube", () => native(TUBE), 24],
+    ["a stepped shaft from a file", () => imported(SHAFT, 64, 0), 24],
+  ] as const)("%s with its top rim rounded, open at the bottom: the walls run through nothing", (_, make, top) => {
+    const solid = rounded(make(), [top], 1);
+    const body = shellSolid(cad, solid, 1.5, "bottom");
+    expect(cad.isValid(body)).toBe(true);
+    expect(cad.subShapeCount(body, "shell")).toBe(1);
+    expect(drawnArea(body) / cad.getSurfaceArea(body)).toBeCloseTo(1, 2);
+    expect(cad.getVolume(body)).toBeLessThan(cad.getVolume(shellSolid(cad, solid, 1.5, "none")));
   });
 
   it("a wall as thick as the body is still refused", () => {
