@@ -2961,6 +2961,8 @@ const GENERATED_NAME_KEYS: Record<string, MessageKey> = {
   "SBC board": "sbcBoard.title",
   "Thread insert": "threadInsert.title",
   "Magnet pocket": "magnetPocket.title",
+  "Pin end piece": "energyChain.startPiece",
+  "Hole end piece": "energyChain.endPiece",
 };
 
 /**
@@ -2994,6 +2996,19 @@ const NUMBERED_NAME_KEYS: readonly (readonly [RegExp, MessageKey])[] = [
   [/^Screw hole (\d+) below$/, "fan.part.screwHoleBelow"],
 ];
 
+/** The name an energy chain is stored under ("Energy chain 10 × 15"), its size at the end. */
+const ENERGY_CHAIN_NAME = /^Energy chain (\d+ × \d+)$/;
+
+/**
+ * The interface wording of a numbered piece of an energy chain ("Link 3", "Door 1"), only while the body is that piece:
+ * anyone may have called a part of a cupboard "Door 1".
+ */
+function chainPieceLabel(shape: NamedShape, name: string, language: Language = getLanguage()): string | undefined {
+  const match = shape.energyChainPart ? /^(Link|Door) (\d+)$/.exec(name) : null;
+  if (!match) return undefined;
+  return match[1] === "Link" ? translate(language, "energyChain.link", { number: match[2] }) : `${translate(language, "energyChain.door")} ${match[2]}`;
+}
+
 /** The interface wording of a name the editor handed out itself, or undefined for any other name. */
 function generatedNameLabel(name: string, partsToo = true, language: Language = getLanguage()): string | undefined {
   const key = Object.prototype.hasOwnProperty.call(GENERATED_NAME_KEYS, name) ? GENERATED_NAME_KEYS[name] : undefined;
@@ -3003,7 +3018,8 @@ function generatedNameLabel(name: string, partsToo = true, language: Language = 
     const match = pattern.exec(name);
     if (match) return translate(language, numbered, { number: match[1] });
   }
-  return undefined;
+  const chain = ENERGY_CHAIN_NAME.exec(name);
+  return chain ? translate(language, "energyChain.name", { size: chain[1] }) : undefined;
 }
 
 let shapeAssetIndexCache: {
@@ -3033,7 +3049,7 @@ function shapeAssetIndex() {
 }
 
 /** What the name of a shape is worked out from. */
-export type NamedShape = Pick<WorkplaneShape, "name" | "kind" | "polygonRoof" | "archPartModel" | "washer" | "defaultNameOf" | "nameTyped">;
+export type NamedShape = Pick<WorkplaneShape, "name" | "kind" | "polygonRoof" | "archPartModel" | "washer" | "defaultNameOf" | "nameTyped" | "energyChainPart">;
 
 /** The shape as it was when the editor named it, for one a tool has made something else of since (`defaultNameOf`). */
 function asFirstNamed(shape: NamedShape): NamedShape {
@@ -3053,7 +3069,7 @@ export function displayShapeNameIn(language: Language, named: NamedShape): strin
   const name = named.name?.trim() ?? "";
   if (name && named.nameTyped === true) return name;
   const shape = asFirstNamed(named);
-  const generated = generatedNameLabel(name, true, language);
+  const generated = generatedNameLabel(name, true, language) ?? chainPieceLabel(shape, name, language);
   if (generated) return generated;
   const index = shapeAssetIndex();
   // A building part is called after its part of the catalogue, in German or English (archPartModelText).
@@ -3084,10 +3100,19 @@ export function hasOwnShapeName(named: NamedShape): boolean {
   if (named.nameTyped === true) return true;
   if (generatedNameLabel(name, false) !== undefined) return false;
   const shape = asFirstNamed(named);
+  if (chainPieceLabel(shape, name) !== undefined) return false;
   const index = shapeAssetIndex();
   if (index.byKindAndName.has(`${shape.kind}\0${name}`)) return false;
   const ofKind = index.byKind.get(shape.kind);
   return !ofKind || !ofKind.some((entry) => shapeAssetLabel(entry) === name);
+}
+
+/**
+ * Whether a body a tool made (a folding handle, an energy chain) still has the name the tool gave it: the English one it
+ * is stored under, or `shown`, its wording in the interface, which 1.214.0 and earlier stored instead.
+ */
+export function hasToolName(shape: WorkplaneShape, stored: string, shown: string): boolean {
+  return !shape.nameTyped && (shape.name === stored || shape.name === shown);
 }
 
 /**
