@@ -12693,7 +12693,7 @@ export function LayerlingEditor({
       // body has to come down to, or simplifying to the kernel's limit led into a second refusal.
       // Sides only is the kernel's alone, and a body simplified is a plain mesh, which the kernel cannot offset at all:
       // neither a smaller distance nor Simplify mesh would help.
-      if (sideways && offersMeshOffset(source) && !source.cadBrep && (tooDense || !source.groupedShapes?.length)) throw new Error(t("offset.errorSidewaysMesh"));
+      if (sideways && offersMeshOffset(source) && !source.cadBrep && !exactBehindMesh(source) && (tooDense || !source.groupedShapes?.length)) throw new Error(t("offset.errorSidewaysMesh"));
       if (sideways || !(offersMeshOffset(source) || offersMeshFallback(source))) throw error;
       const meshed = await meshOffset();
       if (!meshed) throw error;
