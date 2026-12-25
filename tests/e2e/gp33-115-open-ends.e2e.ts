@@ -1,9 +1,9 @@
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import { beforeAll, describe, expect, it } from "vitest";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { OcctKernel, type ShapeHandle } from "occt-wasm";
 import { exactSolidFromMesh } from "@/lib/cadMeshExact";
-import type { CadModifierMeshPart } from "@/lib/cadModifierTypes";
+import type { CadModifierMeshPart, CadModifierWorkerRequest, CadModifierWorkerResponse } from "@/lib/cadModifierTypes";
 import { shellSolid, TOO_THICK_MESSAGE } from "@/lib/cadShell";
 
 /*
@@ -16,9 +16,21 @@ function occtDirectory() {
   return dirname(fileURLToPath(import.meta.resolve("occt-wasm")));
 }
 
+vi.mock("@/lib/cadModifierRuntime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/cadModifierRuntime")>()),
+  CAD_MODIFIER_RUNTIME_BASE: pathToFileURL(occtDirectory()).href,
+}));
+vi.mock("occt-wasm", async (importOriginal) => {
+  const original = await importOriginal<typeof import("occt-wasm")>();
+  const init = original.OcctKernel.init.bind(original.OcctKernel);
+  original.OcctKernel.init = ((options: object) => init({ ...options, wasm: join(occtDirectory(), "occt-wasm.wasm") })) as typeof original.OcctKernel.init;
+  return original;
+});
+
 type Profile = [number, number][];
 const CYLINDER: Profile = [[0, 0], [20, 0], [20, 24], [0, 24]];
 const TUBE: Profile = [[6, 0], [10, 0], [10, 24], [6, 24]];
+const WIDE: Profile = [[12, 0], [20, 0], [20, 24], [12, 24]];
 const SHAFT: Profile = [[0, 0], [20, 0], [20, 10], [12, 10], [12, 24], [0, 24]];
 const UP = { point: { x: 0, y: 0, z: 0 }, direction: { x: 0, y: 1, z: 0 } };
 
@@ -56,12 +68,13 @@ const native = (profile: Profile) => {
   const wire = cad.makeWire(profile.map((p, i) => cad.makeLineEdge(at(p), at(profile[(i + 1) % profile.length]))));
   return cad.translate(cad.revolve(cad.makeFace(wire), UP, 2 * Math.PI), 10, 0, -10);
 };
-const rounded = (solid: ShapeHandle, levels: number[], size: number) => single(cad.fillet(solid, cad.getSubShapes(solid, "edge").filter((edge) => {
+const rims = (solid: ShapeHandle, levels: number[]) => cad.getSubShapes(solid, "edge").filter((edge) => {
   if (cad.curveType(edge) !== "circle") return false;
   const { first, last } = cad.curveParameters(edge);
   const heights = [0, 0.5, 1].map((share) => cad.curvePointAtParam(edge, first + (last - first) * share).y);
   return levels.some((level) => heights.every((y) => Math.abs(y - level) < 1e-3));
-}), size));
+});
+const rounded = (solid: ShapeHandle, levels: number[], size: number) => single(cad.fillet(solid, rims(solid, levels), size));
 
 /** How much of the vertical through the body's middle, and of one halfway to the wall, is solid. */
 function solidOnTheWayThrough(body: ShapeHandle, x: number) {
@@ -118,11 +131,38 @@ describe("gp33-115: a cylinder with a rounded rim open at both ends", () => {
     expect(cad.getVolume(body)).toBeLessThan(cad.getVolume(shellSolid(cad, solid, 1.5, "none")));
   });
 
+  it("a chamfered tube from a file with a wall it has no room for is called too thick, not impossible to hollow", async () => {
+    type Self = { postMessage: (message: unknown) => void; onmessage: ((event: { data: CadModifierWorkerRequest }) => Promise<void>) | null };
+    const replies: CadModifierWorkerResponse[] = [];
+    const self: Self = { postMessage: (message) => replies.push(message as CadModifierWorkerResponse), onmessage: null };
+    vi.stubGlobal("self", self);
+    await import("@/workers/cadModifier.worker");
+    let requestId = 0;
+    const ask = async (request: object) => {
+      requestId += 1;
+      replies.length = 0;
+      await self.onmessage!({ data: { ...request, requestId } as CadModifierWorkerRequest });
+      const reply = replies.find((entry) => (entry as { requestId?: number }).requestId === requestId);
+      if (!reply || reply.type === "error") throw new Error(reply?.type === "error" ? reply.message : "no reply");
+      return reply;
+    };
+    const ready = await ask({ type: "prepare", parts: [meshOf([...WIDE, WIDE[0]], 64, 0, 0, 0)], sharpAngle: 25 });
+    if (ready.type !== "ready") throw new Error("not ready");
+    const top = ready.edges.filter((edge) => edge.points.every((value, i) => i % 3 !== 1 || Math.abs(value - 24) < 1e-3)).map((edge) => edge.id);
+    const chamfer = await ask({ type: "preview", kind: "chamfer", edgeIds: top, amount: 0.5, quality: "standard", chamferAngle: 45 });
+    if (chamfer.type !== "preview") throw new Error("no chamfer");
+    await ask({ type: "prepare", parts: [{ brep: chamfer.brep, hole: false }], sharpAngle: 25 });
+    for (const shellOpenings of ["bottom", "top-bottom"]) {
+      await expect(ask({ type: "preview", kind: "shell", edgeIds: [], amount: 4, quality: "standard", chamferAngle: 45, shellOpenings })).rejects.toThrow(TOO_THICK_MESSAGE);
+    }
+  });
+
   it("a wall wider than the neck of a body leaves no pit at its end, but is refused", () => {
     const solid = native([[0, 0], [3.3, 0], [1.7, 1.6], [1.7, 4.4], [3.3, 6], [0, 6]]);
     expect(() => shellSolid(cad, solid, 2, "bottom")).toThrow(TOO_THICK_MESSAGE);
     expect(cad.isValid(shellSolid(cad, solid, 1, "bottom"))).toBe(true);
   });
+
   it("a wall as thick as the body is still refused", () => {
     expect(() => shellSolid(cad, rounded(imported(CYLINDER, 64, 0), [24], 1), 20.5, "top-bottom")).toThrow(TOO_THICK_MESSAGE);
   });

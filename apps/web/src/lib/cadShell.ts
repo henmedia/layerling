@@ -410,9 +410,11 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
                 const thick = cad.shell(target, open, wall, tolerance, joinType);
                 let handedOn = false;
                 try {
-                  if (cad.subShapeCount(thick, "shell") <= solidShells && !openingShut(cad, target, thick, shellOpenSides(openings))) {
-                    if (hasOffsetFace(cad, thick) && turnsRoundings()) {
-                      if (wall === thickness && insideOut === null && shapeIsValid(cad, thick) && cad.getVolume(thick) < solidVolume * (1 - 1e-6)) {
+                  // For the thin wall tried after a refusal, any body will do.
+                  const wanted = wall === thickness;
+                  if (cad.subShapeCount(thick, "shell") <= solidShells && !(wanted && openingShut(cad, target, thick, shellOpenSides(openings)))) {
+                    if (wanted && hasOffsetFace(cad, thick) && turnsRoundings()) {
+                      if (insideOut === null && shapeIsValid(cad, thick) && cad.getVolume(thick) < solidVolume * (1 - 1e-6)) {
                         handedOn = true;
                         owned.push((insideOut = thick));
                       }
@@ -504,7 +506,10 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
     const outlinedBspline = shellByOutline(cad, solid, thickness, openings, edges, true);
     if (outlinedBspline) return outlinedBspline;
     if (openSides.every((side) => side === "top" || side === "bottom")) {
-      const turned = shellByRevolution(cad, solid, thickness, joinTypes, openSides, true);
+      // On a copy: a cut that fails leaves its marks on the body, and the thin wall tried below failed after it.
+      const apart = cad.copy(solid);
+      owned.push(apart);
+      const turned = shellByRevolution(cad, apart, thickness, joinTypes, openSides, true);
       if (turned) return turned;
     }
     if (insideOut !== null) return cad.copy(insideOut);
