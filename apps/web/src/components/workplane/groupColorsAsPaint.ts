@@ -887,6 +887,23 @@ export async function readyForGroupColors(shapes: readonly WorkplaneShape[]): Pr
 }
 
 /**
+ * Colours half of a texture with its pattern as a part of its own: each face as the part it lies on. A pattern has
+ * tens of thousands of small faces, for which withGroupColorsAsPaint takes many seconds. The faces of the cut are not
+ * divided where body and pattern meet: each has one colour.
+ */
+function patternColors(group: WorkplaneShape) {
+  return (part: WorkplaneShape) => orWithout(() => {
+    const solids = multicolorExportSolids(group);
+    if (!solids) return part;
+    try {
+      return canonicalizeShape(withFaceColors({ ...part, paint: undefined }, exportFaceColors(meshForShape(part), solids, part.color)));
+    } finally {
+      freeSolids(solids);
+    }
+  }, () => part);
+}
+
+/**
  * splitShapesByPlaneOffThread, a cut group showing its parts' colours that is cut as one body keeping them as paint. A
  * group that is not cut goes part by part where it can, and a bundle; with connectors, mirrored, or with a texture, it is
  * joined and cut as one body too, and its two halves take the colours of its parts, on the cut faces as well.
@@ -903,8 +920,9 @@ export async function splitShapesByPlaneInColors(...[targets, plane, stillCurren
     // A bundle, a texture with its pattern as a part of its own among them, as a group showing its parts' paint too; one with a hole in it stays as it was.
     if (target.groupOperation === "bundle" && target.groupedShapes.some((part) => part.hole)) continue;
     const group: WorkplaneShape = target.groupOperation === "bundle" ? { ...target, groupOperation: undefined, multicolor: true } : target;
+    const inColors = isSurfacePatternBundle(target) ? patternColors(group) : (part: WorkplaneShape) => withGroupColorsAsPaint(group, part);
     // The dowels come after the two halves.
-    replacements.set(target.id, parts.map((part, index) => (index < 2 && !part.groupedShapes?.length ? withGroupColorsAsPaint(group, part) : part)));
+    replacements.set(target.id, parts.map((part, index) => (index < 2 && !part.groupedShapes?.length ? inColors(part) : part)));
   }
   return { ...outcome, replacements };
 }
