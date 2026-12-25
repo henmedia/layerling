@@ -22,7 +22,7 @@ On a computer, an installed layerling in Chrome or Edge also registers as a prog
 
 ## Updates
 
-When a newer version exists, layerling shows it on the start page. Through {{ui:dashboard.updateBannerLink}} you read what has changed. The version number is at the bottom right. After reloading the page you have the new version.
+When a newer version exists, layerling shows it on the start page. Through {{ui:dashboard.updateBannerLink}} you read what has changed. The version number is at the bottom right. On layerling.com you have the new version after reloading the page. A copy that runs on your own computer shows {{ui:dashboard.updateBannerLocalLink}} instead: close the "layerling server" window and start layerling again with "Start layerling", and it fetches the update by itself.
 
 On layerling.com and on other web servers an open page notices an update by itself. It asks the server for its version now and then, when you come back to the tab, and at once if a program file it needs has disappeared. When something new was installed in the meantime, a card at the bottom right says so and lists what is new. {{ui:newVersion.reload}} writes the design you have open into the browser first and then loads the page again; the design comes back as you left it. {{ui:newVersion.later}} holds the card back for 15 minutes. Reload soon: a page that stays on the old version may load parts of the new one that do not fit. The same card appears when that has already happened: the CAD workers, which load only when you first need them, say which build they are from, and if it is not the page's own - after an update, or with a stored copy of an older version - the card asks for a reload before the two misunderstand each other.
 
