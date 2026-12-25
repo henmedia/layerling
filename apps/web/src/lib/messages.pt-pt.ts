@@ -4567,6 +4567,8 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "prop.eggNeck": "Comprimento do gargalo",
   "prop.eggNeckHint": "Quanto o gargalo da metade de baixo entra na de cima. Um gargalo mais comprido segura melhor.",
   "prop.eggGapHint": "O espaço entre o gargalo e o encaixe de cada lado: mais se as metades estiverem demasiado apertadas, menos se estiverem soltas.",
+  "prop.eggBead": "Saliência do ressalto",
+  "prop.eggBeadHint": "Quanto o ressalto passa da parede do encaixe de cada lado: menos se as metades não encaixarem com o clique, mais se se soltarem com demasiada facilidade.",
   "prop.outerDiameter": "Diâmetro exterior",
   "prop.innerDiameter": "Diâmetro interior",
   "prop.tubeBoreHole": "O interior do tubo atua como forma de corte ao agrupar",

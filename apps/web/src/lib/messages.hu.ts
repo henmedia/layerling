@@ -4573,6 +4573,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "prop.eggNeck": "Nyak hossza",
   "prop.eggNeckHint": "Milyen mélyen ér az alsó fél nyaka a felsőbe. A hosszabb nyak jobban tart.",
   "prop.eggGapHint": "A nyak és a foglalat közötti hely minden oldalon: több, ha a felek túl szorosak, kevesebb, ha túl lazák.",
+  "prop.eggBead": "Perem túlnyúlása",
+  "prop.eggBeadHint": "Mennyire nyúlik túl a perem a foglalat falán minden oldalon: kevesebb, ha a felek nem pattannak össze, több, ha túl könnyen szétjönnek.",
   "prop.outerDiameter": "Külső átmérő",
   "prop.innerDiameter": "Belső átmérő",
   "prop.tubeBoreHole": "A furat csoportosításkor lyukként vág",

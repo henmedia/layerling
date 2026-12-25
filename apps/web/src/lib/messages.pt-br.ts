@@ -4573,6 +4573,8 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "prop.eggNeck": "Comprimento do pescoço",
   "prop.eggNeckHint": "Quanto o pescoço da metade de baixo entra na de cima. Um pescoço mais longo segura melhor.",
   "prop.eggGapHint": "O espaço entre o pescoço e o encaixe de cada lado: mais se as metades estiverem apertadas demais, menos se estiverem soltas.",
+  "prop.eggBead": "Saliência do ressalto",
+  "prop.eggBeadHint": "Quanto o ressalto passa da parede do encaixe de cada lado: menos se as metades não encaixarem com o clique, mais se soltarem fácil demais.",
   "prop.outerDiameter": "Diâmetro externo",
   "prop.innerDiameter": "Diâmetro interno",
   "prop.tubeBoreHole": "O furo corta como vazio ao agrupar",

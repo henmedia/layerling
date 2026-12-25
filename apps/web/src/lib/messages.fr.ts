@@ -4570,6 +4570,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "prop.eggNeck": "Longueur du col",
   "prop.eggNeckHint": "Jusqu'où le col de la moitié basse entre dans la moitié haute. Un col plus long tient mieux.",
   "prop.eggGapHint": "L'espace entre le col et son logement de chaque côté : plus si les moitiés serrent trop, moins si elles ont trop de jeu.",
+  "prop.eggBead": "Saillie du bourrelet",
+  "prop.eggBeadHint": "De combien le bourrelet dépasse la paroi du logement de chaque côté : moins si les moitiés ne s'enclenchent pas, plus si elles s'ouvrent trop facilement.",
   "prop.outerDiameter": "Diam. extérieur",
   "prop.innerDiameter": "Diam. intérieur",
   "prop.tubeBoreHole": "L'alésage coupe comme un trou lors du groupement",

@@ -3865,6 +3865,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.eggNeck": "Dolžina vratu",
   "prop.eggNeckHint": "Kako daleč vrat spodnje polovice sega v zgornjo. Daljši vrat drži bolje.",
   "prop.eggGapHint": "Prostor med vratom in ležiščem na vsaki strani: več, če sta polovici pretesni, manj, če sta preohlapni.",
+  "prop.eggBead": "Previs izbokline",
+  "prop.eggBeadHint": "Kako daleč izboklina na vsaki strani sega čez steno ležišča: manj, če se polovici ne zaskočita, več, če se prelahko ločita.",
   "prop.outerDiameter": "Zunanji premer",
   "prop.innerDiameter": "Notranji premer",
   "prop.tubeBoreHole": "Izvrtina pri združevanju reže kot luknja",

@@ -8,6 +8,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Shapes
 
+- **Blend: shapes flow smoothly into each other (PR #3029 by @yoerin, Discussion #2166):** A new tool in the Combine group, next to Hull. Select two solids or more that touch or lie close together, and a rounded transition grows between them: a nose on a head, a knob on a lid, a branch on a trunk. How wide it is and how finely it is worked out are set in the panel afterwards. Shapes join as long as the gap between them is at most half that width. Everything outside the transition keeps its flat faces and sharp edges, and a side the shapes stand on together stays flat. The parts stay in it: open it like a group, move one, and closing it builds the blend anew. Holes in the selection are cut out afterwards. The result is a mesh, without exact faces for a fillet or a STEP export. An AI assistant has it as `layerling_blend_objects`.
+
 - **Profile bar (Discussion #3039, drakinfire):** A new shape under Basic shapes: a straight bar with the section of an I or H beam, a T bar, a U channel, a Z purlin, an L angle or a slotted extrusion of 20, 30 or 40 mm. Width, height, length, the thicknesses and the inner radius are set in the panel, on the slotted one also the slot opening, the lips and the centre bore. As a hole the section grows by a clearance on every side, so a copy of the bar cuts the slot it slides in. The body is exact, for fillets and the STEP export, and the AI bridge can create it too.
 
 - **House roof: "Save as default" keeps the whole roof (Discussion #2924):** Saved as default, a house roof lost its type, pitches, overhang, edge, break and half-hip: a shed roof only left its height behind, so the next roof was a hip roof of 59 degrees, and for a gable roof the button did nothing at all. New roofs now start exactly as the one you saved. A default saved with 1.214.0 holds only the height; save it once more.
@@ -20,6 +22,8 @@ code still carries it - so a lower number further down is older, not newer.
 - **A fan switches with the language too:** A new one is called "5015 blower" in English and "5015-Radiallüfter" in German, whichever language it was made in.
 
 - **Numbers in Hebrew and Arabic text (By @Hainlein4711 in #3061):** In the text shape, a percent, currency or degree sign came out on the wrong side of its number (%50 instead of 50%), and several numbers in one right-to-left line changed places. A line that begins with a number before Hebrew or Arabic text also read left to right. Lines are now ordered as a browser shows them. Saved texts show the new order once they are built again.
+
+- **Egg: halves that slip or click together fit better (Discussion #3018, 3d-Zbaric):** A test print showed that with the starting values the clicked halves did not close and the slipped ones did not hold; the screwed ones were right. Halves that click get a setting of their own, **Ridge overlap**: how far the ridge stands past the socket's wall. It was fixed at 0.25 mm per side, whatever the clearance; now it starts at 0.15 mm and can be set from 0.05 to 0.25 mm, less on small eggs. Halves that slip together start with a clearance of 0.1 instead of 0.2 mm, or half of your printer's play once it is measured, also when an egg is switched to them later; a clearance you set yourself stays. Eggs in your saved designs keep their sizes. Also in the MCP server (`eggBead`).
 
 ### View and handling
 

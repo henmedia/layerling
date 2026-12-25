@@ -4584,6 +4584,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "prop.eggNeck": "Halslengte",
   "prop.eggNeckHint": "Hoe ver de hals van de onderste helft in de bovenste steekt. Een langere hals houdt beter.",
   "prop.eggGapHint": "De ruimte tussen hals en opening aan elke kant: meer als de helften te strak zitten, minder als ze te los zitten.",
+  "prop.eggBead": "Uitsteek van de ribbel",
+  "prop.eggBeadHint": "Hoe ver de ribbel aan elke kant voorbij de wand van de opening steekt: minder als de helften niet vastklikken, meer als ze te makkelijk losgaan.",
   "prop.outerDiameter": "Buitendiameter",
   "prop.innerDiameter": "Binnendiameter",
   "prop.tubeBoreHole": "Boring snijdt als gat bij groeperen",

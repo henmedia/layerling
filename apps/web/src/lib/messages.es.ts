@@ -4664,6 +4664,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "prop.eggNeck": "Longitud del cuello",
   "prop.eggNeckHint": "Cuánto entra el cuello de la mitad inferior en la superior. Un cuello más largo sujeta mejor.",
   "prop.eggGapHint": "El espacio entre el cuello y su alojamiento a cada lado: más si las mitades van muy justas, menos si quedan flojas.",
+  "prop.eggBead": "Saliente del reborde",
+  "prop.eggBeadHint": "Cuánto sobresale el reborde de la pared del alojamiento a cada lado: menos si las mitades no llegan a encajar, más si se separan con demasiada facilidad.",
   "prop.outerDiameter": "Diámetro exterior",
   "prop.innerDiameter": "Diámetro interior",
   "prop.tubeBoreHole": "El taladro corta como orificio al agrupar",

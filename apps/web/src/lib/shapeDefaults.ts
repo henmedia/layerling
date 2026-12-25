@@ -1,5 +1,6 @@
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { houseRoofStartSize } from "@/lib/houseRoof";
+import { eggGapStart, normalizeEggBead } from "@/lib/eggPlan";
 import { printerPlayShapeStart } from "@/lib/printerPlay";
 import { normalizeProfileBarType, profileBarStartFields } from "@/lib/profileBar";
 import { makeShapeFromAsset, toolbarShapeAssets, vesaPlate100Asset } from "@/lib/shapeCatalog";
@@ -42,7 +43,7 @@ const SHAPE_DEFAULT_FIELDS = [
   // A flare at the foot or top (#2486).
   "flareBottom", "flareTop", "flareChamfer",
   // Print-in-place plain bearing (Discussion #2894).
-  "bearingBore", "bearingOuterDiameter", "bearingWidth", "bearingClearance", "bearingRidgeDepth", "eggParts", "eggWidth", "eggHeight", "eggWidest", "eggBase", "eggHole", "eggWall", "eggGap", "eggNeck", "eggPitch", "eggTeeth", "eggToothHeight", "eggCrackAt", "eggCrackWidth", "eggCrackDepth",
+  "bearingBore", "bearingOuterDiameter", "bearingWidth", "bearingClearance", "bearingRidgeDepth", "eggParts", "eggWidth", "eggHeight", "eggWidest", "eggBase", "eggHole", "eggWall", "eggGap", "eggNeck", "eggPitch", "eggBead", "eggTeeth", "eggToothHeight", "eggCrackAt", "eggCrackWidth", "eggCrackDepth",
   // Grade 1 & Grade 2 English Braille (Discussions #2908 & #2947).
   "brailleGrade", "brailleDotDiameter", "brailleDotHeight", "brailleDotSpacing", "brailleCellSpacing", "brailleLineSpacing", "braillePlate", "braillePlateThickness", "brailleMargin",
   // The house roof (Discussion #2924); dropped until 25.12.2026, so a shed roof came back as a steep hip roof.
@@ -129,7 +130,9 @@ export function shapeDefaultsFromShape(shape: WorkplaneShape, existing: ShapeCus
   // whose 3 mm is a measure of its own on a slotted profile.
   const start = shape.kind === "profileBar"
     ? { ...app, ...profileBarStartFields(normalizeProfileBarType(shape.profileBarType), shapeWidth(shape), shape.height), profileBarType: app.profileBarType }
-    : app;
+    // An egg's gap starts by its parts (Discussion #3018), and one made before its bead could be set keeps that bead.
+    : shape.kind === "egg" ? { ...app, eggGap: eggGapStart(shape.eggParts, printerPlay) } : app;
+  if (shape.kind === "egg" && shape.eggParts === "click") shape = { ...shape, eggBead: normalizeEggBead(shape.eggBead) };
   SHAPE_DEFAULT_FIELDS.forEach((key) => take(key, (shape as Record<string, unknown>)[key], (start as Record<string, unknown>)[key]));
   const keptLimit = existing[shape.kind]?.maxDimension;
   if (keptLimit !== undefined) picked.maxDimension = keptLimit;

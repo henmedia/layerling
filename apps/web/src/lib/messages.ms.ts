@@ -4567,6 +4567,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "prop.eggNeck": "Panjang leher",
   "prop.eggNeckHint": "Sejauh mana leher belahan bawah masuk ke belahan atas. Leher yang lebih panjang memegang lebih baik.",
   "prop.eggGapHint": "Ruang antara leher dan soket pada setiap sisi: lebih jika belahan terlalu ketat, kurang jika terlalu longgar.",
+  "prop.eggBead": "Unjuran rabung",
+  "prop.eggBeadHint": "Sejauh mana rabung menonjol melepasi dinding soket pada setiap sisi: kurangkan jika belahan tidak dapat diklik, tambah jika terlalu mudah terbuka.",
   "prop.outerDiameter": "Diameter luar",
   "prop.innerDiameter": "Diameter dalam",
   "prop.tubeBoreHole": "Lubang gerudi menjadi lubang apabila digabungkan",

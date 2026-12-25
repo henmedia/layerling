@@ -4830,6 +4830,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.eggNeck": "Długość szyjki",
   "prop.eggNeckHint": "Jak głęboko szyjka dolnej połówki wchodzi w górną. Dłuższa szyjka trzyma lepiej.",
   "prop.eggGapHint": "Miejsce między szyjką a gniazdem z każdej strony: więcej, gdy połówki są za ciasne, mniej, gdy są za luźne.",
+  "prop.eggBead": "Wystawanie wypustki",
+  "prop.eggBeadHint": "Jak daleko wypustka wystaje poza ściankę gniazda z każdej strony: mniej, gdy połówki się nie zatrzaskują, więcej, gdy zbyt łatwo się rozłączają.",
   "prop.outerDiameter": "Śr. zewnętrzna",
   "prop.innerDiameter": "Śr. wewnętrzna",
   "prop.tubeBoreHole": "Otwór przy grupowaniu tnie jak dziura",

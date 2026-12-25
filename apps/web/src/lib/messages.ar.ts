@@ -5092,6 +5092,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.eggNeck": "طول العنق",
   "prop.eggNeckHint": "مدى دخول عنق النصف السفلي في العلوي. العنق الأطول يثبت أفضل.",
   "prop.eggGapHint": "المسافة بين العنق ومقبسه على كل جانب: زدها إذا كان النصفان ضيقين جدًا، وقلّلها إذا كانا رخوين جدًا.",
+  "prop.eggBead": "بروز النتوء",
+  "prop.eggBeadHint": "مدى بروز النتوء عن جدار المقبس على كل جانب: قلّله إذا لم يُغلق النصفان بنقرة، وزده إذا انفصلا بسهولة زائدة.",
   "prop.outerDiameter": "القطر الخارجي",
   "prop.innerDiameter": "القطر الداخلي",
   "prop.tubeBoreHole": "الثقب النافذ يقطع كثقب عند التجميع",

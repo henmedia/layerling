@@ -4649,6 +4649,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "prop.eggNeck": "Lunghezza del collo",
   "prop.eggNeckHint": "Quanto il collo della metà inferiore entra in quella superiore. Un collo più lungo tiene meglio.",
   "prop.eggGapHint": "Lo spazio tra collo e sede su ogni lato: di più se le metà sono troppo strette, di meno se sono troppo lente.",
+  "prop.eggBead": "Sporgenza del bordino",
+  "prop.eggBeadHint": "Quanto il bordino sporge oltre la parete della sede su ogni lato: di meno se le metà non scattano, di più se si aprono troppo facilmente.",
   "prop.outerDiameter": "Diametro esterno",
   "prop.innerDiameter": "Diametro interno",
   "prop.tubeBoreHole": "Il foro taglia come un vuoto quando si raggruppa",

@@ -1206,6 +1206,22 @@ scenes["intersect"] = async (ctx) => {
   await quiet(ctx, 1500);
   await ctx.shot("intersect");
 };
+// Blend: a ball on a post on a plate flow into each other, with the width and the detail in the settings.
+scenes["blend"] = async (ctx) => {
+  await freshEditor(ctx);
+  const ids = [
+    await create(ctx, { kind: "box", x: 0, z: 0, width: 56, depth: 44, height: 8, color: BLUE }),
+    await create(ctx, { kind: "cylinder", x: 0, z: 0, elevation: 0, width: 14, depth: 14, height: 34, color: BLUE }),
+    await create(ctx, { kind: "sphere", x: 0, z: 0, elevation: 28, width: 24, depth: 24, height: 24, color: BLUE }),
+  ];
+  const made = await ctx.mcp("blend_objects", { ids, radius: 10 });
+  await select(ctx, [made.object.id]);
+  await ctx.wait(1500);
+  await frameSelection(ctx);
+  await ctx.reveal(ctx.t("inspector.blendRadius"));
+  await quiet(ctx);
+  await ctx.shot("blend");
+};
 // The side count of a round shape: eight sides beside a smooth cylinder, with the Sides slider in the settings.
 scenes["side-count"] = async (ctx) => {
   await freshEditor(ctx);

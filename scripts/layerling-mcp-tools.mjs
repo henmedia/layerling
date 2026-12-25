@@ -119,9 +119,10 @@ export const shapeSettingSchema = {
   eggBase: { type: "number", description: "Egg only: the diameter of a flat base to stand on as a share of the width, 0 to 0.7; 0 for none (default)." },
   eggHole: { type: "number", description: "Egg only: a hole for a string through the tip in mm, right through a whole egg; 0 for none (default)." },
   eggWall: { type: "number", description: "Egg broken or in halves only: wall in mm, 0.8 to 10. Default 2." },
-  eggGap: { type: "number", description: "Egg in halves only: room between neck and socket per side in mm, 0.05 to 0.6. Default 0.2, or the printer's play." },
+  eggGap: { type: "number", description: "Egg in halves only: room between neck and socket per side in mm, 0.05 to 0.6. Default 0.2 or the printer's play, half of that for slip." },
   eggNeck: { type: "number", description: "Egg in halves only: how far the neck reaches into the other half in mm, 4 to 40. Default 8." },
   eggPitch: { type: "number", description: "Egg that screws together only: the thread's pitch in mm, 1.5 to 8. Default 3." },
+  eggBead: { type: "number", description: "Egg that clicks together only: how far the ridge stands past the socket's wall per side in mm, 0.05 to 0.25, less on small eggs. It sets how hard the halves close, eggGap does not. Default 0.15." },
   eggTeeth: { type: "number", description: "Egg with a crack or broken only: how many jagged teeth go round it, 3 to 24. Default 9." },
   eggToothHeight: { type: "number", description: "Egg with a crack or broken only: how high the teeth are as a share of the egg's height, 0.02 to 0.6, less where there is no room. Default 0.18." },
   eggCrackAt: { type: "number", description: "Egg with a crack or broken only: how high the middle of the crack lies as a share of the egg's height, 0.1 to 0.9. Default 0.52." },
@@ -1555,7 +1556,7 @@ export const tools = [
   },
   {
     name: "layerling_blend_objects",
-    description: "Let the given objects flow smoothly into each other, like the editor's Blend button (a smooth union): a head with a nose, a knob on a lid, a branch on a trunk. Pass two solids or more; objects that touch or lie up to half the radius apart are joined by a rounded fill, and everything else keeps its flat faces and sharp edges. Objects further apart stay apart (up to the radius they only bulge a little towards each other). With solids among them, the holes among them are cut out afterwards; holes only make a hole. The result replaces them and opens like a group, so the parts stay editable; the blend itself is a mesh, without exact faces for a fillet or STEP. Pass the id of one blend with radius or detail to build that blend again; the summary of a blend says blendRadius and blendDetail. Takes one to five seconds.",
+    description: "Let the given objects flow smoothly into each other, like the editor's Blend button (a smooth union): a head with a nose, a knob on a lid, a branch on a trunk. Pass two solids or more; objects that touch or lie up to half the radius apart are joined by a rounded fill, and everything else keeps its flat faces and sharp edges. Objects further apart stay apart (up to the radius they only bulge a little towards each other). With solids among them, the holes among them are cut out afterwards; holes only make a hole. The result replaces them and opens like a group, so the parts stay editable; the blend itself is a mesh, without exact faces for a fillet or STEP. Pass the id of one blend with radius or detail to build that blend again; the summary of a blend says blendRadius and blendDetail. Takes a few seconds, with dozens of objects up to a minute.",
     inputSchema: {
       ...editorTargetSchema,
       required: ["ids"],

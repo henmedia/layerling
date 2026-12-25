@@ -227,6 +227,7 @@ export type ShapeCustomization = {
   eggGap?: number;
   eggNeck?: number;
   eggPitch?: number;
+  eggBead?: number;
   /** Egg with a crack: how many teeth it has round the egg, how high they are and how high its middle lies, both as shares of the height. */
   eggTeeth?: number;
   eggToothHeight?: number;
@@ -1827,6 +1828,7 @@ export type WorkplaneShape = {
   eggGap?: number;
   eggNeck?: number;
   eggPitch?: number;
+  eggBead?: number;
   /** Egg with a crack: how many teeth it has round the egg, how high they are and how high its middle lies, both as shares of the height. */
   eggTeeth?: number;
   eggToothHeight?: number;
