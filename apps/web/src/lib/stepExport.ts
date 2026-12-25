@@ -39,6 +39,8 @@ import { shapeFlare } from "@/lib/shapeFlare";
 import { shapeCornerReliefDiameter } from "@/lib/cornerRelief";
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { exactMeshFreeformShare, exactSolidFromMesh } from "@/lib/cadMeshExact";
+import { weldFlatOnGrid } from "@/lib/gridWeld";
+import { LOOSE_PLASTER_NAME } from "@/lib/surfaceTextureLooseBricks";
 import { flatMeshSolid, hasFlatSolid } from "@/lib/cadPlanarMesh";
 import { fromBrepSafe } from "@/lib/cadBrepSafety";
 import { poleFaceBudget, repairedPoleFacesBrep, type PoleFaceBudget } from "@/lib/stepPoleFaces";
@@ -581,6 +583,23 @@ function exactOrFlatSolid(kernel: OcctKernel, positions: Float64Array, corners: 
 }
 
 /**
+ * One piece of the plaster over loose bricks: ragged outlines pulled straight out of flat walls, so nothing in it is
+ * round to be looked for, which took longer than an export has on a wall of 120 mm. Null where it does not close or
+ * has not the volume of its mesh; it then goes the way of any other mesh.
+ */
+function plasterPieceSolid(kernel: OcctKernel, positions: Float64Array, corners: Uint32Array): ShapeHandle | null {
+  // facetedSolid finds the next triangle by the number of a corner, so each spot has to have one number only.
+  const { ids, first } = weldFlatOnGrid(positions, MESH_PIECE_TOLERANCE);
+  const spots = Array.from(first).flatMap((corner) => [positions[corner * 3], positions[corner * 3 + 1], positions[corner * 3 + 2]]);
+  try {
+    return facetedSolid(kernel, spots, Array.from(corners, (corner) => ids[corner]), true);
+  } catch (error) {
+    throwIfKernelBroken(error);
+    return null;
+  }
+}
+
+/**
  * An imported mesh (STL, OBJ, 3MF, the mesh of a cut) made exact for the file, as Make exact does in the editor: its
  * planes, cylinders, cones, spheres and tori become real faces (lib/cadMeshExact.ts), or a solid of its flat faces where
  * that fails. A mesh that is mostly free-form stays out, as does one that closes neither way or takes too long.
@@ -639,7 +658,8 @@ function buildMeshMadeExact(brep: Brep, shape: WorkplaneShape, budget: ExactExpo
           remap[vi] = -1;
         }
       }
-      const solid = exactOrFlatSolid(kernel, piecePositions, corners, budgetMs, budget.until);
+      const solid = (shape.name === LOOSE_PLASTER_NAME ? plasterPieceSolid(kernel, piecePositions, corners) : null)
+        ?? exactOrFlatSolid(kernel, piecePositions, corners, budgetMs, budget.until);
       if (solid === null) return { skip: `${MESH_NOT_EXACT_REASON}: its faces did not close into a solid` };
       handles.push(solid);
     }

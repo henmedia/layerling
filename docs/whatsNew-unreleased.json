@@ -41,6 +41,21 @@
   },
   {
     "title": {
+      "en": "Old plaster over loose bricks",
+      "de": "Alter Putz über losen Ziegeln",
+      "da": "Gammel puds over løse mursten"
+    },
+    "body": {
+      "en": "Loose bricks can now carry a layer of old plaster, crumbled away in ragged patches where the bricks show. Set Plaster over the bricks to the share of the walls it still covers, then the size of the bare patches and how far the plaster stands out.\n\nThe plaster is a part of its own: give it a colour and print house walls in two or three colours. Another Arrangement moves the patches.",
+      "de": "Über losen Ziegeln kann jetzt alter Putz liegen, der in unregelmäßigen Stellen abgebröckelt ist, sodass dort die Ziegel zu sehen sind. Stelle bei Putz über den Ziegeln ein, wie viel der Wände er noch bedeckt, dazu die Größe der kahlen Stellen und wie weit er vorsteht.\n\nDer Putz ist ein eigenes Teil: Gib ihm eine Farbe und drucke Hauswände in zwei oder drei Farben. Eine andere Anordnung verschiebt die kahlen Stellen.",
+      "da": "Løse mursten kan nu have et lag gammel puds, der er skallet af i ujævne pletter, hvor stenene ses. Indstil med Puds over stenene, hvor meget af væggene den stadig dækker, og derefter pletternes størrelse, og hvor langt pudsen står frem.\n\nPudsen er en selvstændig del: Giv den en farve, og print husvægge i to eller tre farver. En anden Anordning flytter pletterne."
+    },
+    "guide": {
+      "section": "surfaceTexture"
+    }
+  },
+  {
+    "title": {
       "en": "Beams, channels and slotted profiles",
       "de": "Träger, Winkel und Nutprofile",
       "da": "Bjælker, vinkler og notprofiler"
