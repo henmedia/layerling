@@ -6,9 +6,10 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import { separablePartCount } from "@/components/LayerlingEditor";
 import { shapeMeshFootprint } from "@/components/SketchWorkspace";
 import { createShapeObject, flushGroupDisplayMerges, forgetGroupDisplayMeshes, rebuildShapes } from "@/components/workplane/viewportShapeObjects";
-import { measuredShapeExtent, type ThreeState } from "@/components/workplane/ViewportOverlays";
+import { measuredShapeExtent, measuredShapesExtent, type ThreeState } from "@/components/workplane/ViewportOverlays";
 import { DEFAULT_PAINT_TOOL } from "@/lib/paint";
 import { alignBounds } from "@/lib/alignSize";
+import { shapesOntoOwnPlates } from "@/lib/buildPlates";
 import { clearPaintedMeshCache, paintColoursWholeFaces, paintStrokeAt } from "@/lib/paintMesh";
 import { groupedShape } from "@/lib/editorBooleans";
 import { boundsForShapes, clearUnplacedMeshCache, getManifoldRuntime, measuredForView, meshForShape, setManifoldAssetBase } from "@/lib/editorMeshCore";
@@ -232,6 +233,7 @@ describe("what is drawn with the kernel when it breaks", () => {
       ["hidden part", (text) => wide(viewState(), { ...groups.get(text.id)!, id: `hidden-${text.id}` })],
     ];
     for (const [index, [view, measure]] of views.entries()) {
+      await getManifoldRuntime();
       const text = letters(`${name}-${view}`, { ...more, textStroke: { ...more.textStroke!, width: 3.8 + index / 100 } });
       // Put together with plain letters: worked out once, the back text asks the kernel no more.
       const group = groupedShape([{ ...letters(text.id, {}), hidden: true }, box])!;
@@ -309,6 +311,60 @@ describe("what is drawn with the kernel when it breaks", () => {
     }
     expect(manifoldFaults()).toBeLessThanOrEqual(faults + 2);
     expect(manifoldFaults()).toBeGreaterThan(faults);
+  });
+
+  /* Antigravity's fifth round: what is stored went by a stand-in, or took it where the kernel broke. */
+  const clamp = (id: string) => canonicalizeShape({ ...shapes.find((entry) => entry.kind === "pipeClamp")!, id, x: 0, z: 0, pipeClampDiameter2: 20 } as WorkplaneShape);
+  const AXES = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1)] as const;
+
+  it("what is measured to be stored fails with the kernel, for a clamp for two pipes as for a text on a tilted workplane", async () => {
+    const tilted = { x: { x: 1, y: 0, z: 0 }, y: { x: 0, y: Math.SQRT1_2, z: Math.SQRT1_2 }, z: { x: 0, y: -Math.SQRT1_2, z: Math.SQRT1_2 } };
+    const line = letters("stored", { ...TEXTS[0][1], extrudeTwist: 30, rotationX: 45 });
+    const ways: Array<[string, () => unknown]> = [
+      ["clamp", () => boundsForShapes([clamp("stored-clamp")])],
+      ["aligned on the plate", () => alignBounds({ ...line })],
+      ["aligned on a tilted workplane", () => alignBounds({ ...line }, tilted)],
+      ["reach", () => measuredShapesExtent([{ ...line }], ...AXES, new THREE.Vector3(), true)],
+    ];
+    for (const [name, measure] of ways) {
+      clearUnplacedMeshCache();
+      breakManifold(await getManifoldRuntime(), 1);
+      expect(measure, name).toThrow();
+      // Nor by the plain letters while the fresh one is on its way.
+      expect(loadedManifoldRuntime(), name).toBeNull();
+      expect(measure, name).toThrow();
+      await freshKernel();
+      expect(measure, name).not.toThrow();
+    }
+  });
+
+  it("the reach shown for a text that broke two kernels is not the one stored", async () => {
+    const text = letters("reach-stored", { ...TEXTS[0][1], textStroke: { ...TEXTS[0][1].textStroke!, width: 4.51 }, extrudeTwist: 30, rotationX: 45 });
+    const wideOf = (toKeep: boolean) => { const { min, max } = measuredShapeExtent(text, ...AXES, new THREE.Vector3(), toKeep); return max.x - min.x; };
+    const real = await getManifoldRuntime().then(() => wideOf(true));
+    for (let round = 0; round < 2; round += 1) {
+      clearUnplacedMeshCache();
+      breakManifold(await getManifoldRuntime(), 1);
+      wideOf(false);
+      await freshKernel();
+    }
+    clearUnplacedMeshCache();
+    expect(Math.abs(wideOf(false) - real)).toBeGreaterThan(0.5);
+    expect(wideOf(true)).toBeCloseTo(real, 6);
+  });
+
+  it("a body too large for the bed is not given a plate by its stand-in", async () => {
+    await getManifoldRuntime();
+    const plate = { width: 400, depth: 400, plates: [] } as unknown as Parameters<typeof shapesOntoOwnPlates>[0];
+    for (const body of [clamp("on-a-plate"), letters("on-a-plate-too", { ...TEXTS[0][1], textStroke: { ...TEXTS[0][1].textStroke!, width: 8 } })]) {
+      const reach = (shape: WorkplaneShape) => { const box = boundsForShapes([shape]); return Math.hypot(box.maxX - box.minX, box.maxZ - box.minZ); };
+      const bed = { width: reach(body) * 0.8, depth: reach(body) * 0.8, round: true };
+      expect(shapesOntoOwnPlates(plate, [body], [body.id], bed), body.kind).toBeNull();
+      clearUnplacedMeshCache();
+      breakManifold(await getManifoldRuntime(), 1);
+      expect(shapesOntoOwnPlates(plate, [{ ...body }], [body.id], bed), body.kind).toBeNull();
+      await freshKernel();
+    }
   });
 
   it("a painted text of spaces only is drawn and chosen as without paint", async () => {

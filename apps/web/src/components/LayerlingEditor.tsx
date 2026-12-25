@@ -189,7 +189,7 @@ import { printCheckOverhangs, type PrintCheckOverhangs } from "@/lib/printCheckO
 import type { PrintCheckLine, PrintCheckSettings, PrintCheckToolState } from "./workplane/PrintCheckPanel";
 import { normalizePrintCheckOptions, printCheckFloating, printCheckSmallContacts, printCheckTopLevelId, printCheckWarnings, PRINT_CHECK_NOZZLE_LIMITS, readPrintCheckSettings, writePrintCheckSettings } from "@/lib/printCheck";
 import { deformKeepingZones, hasZoneDeform, keepShapeZonesForDeform, keepShapeZonesReaching, offersKeepShapeZone, scaleShapesByPercentKeepingZones, stretchPlaneClearOfZones } from "@/lib/keepShapeZone";
-import { MODEL_SCALE_RATIO_MAX, MODEL_SCALE_RATIO_MIN, modelScalePercent, type ModelScaleAxis } from "@/lib/modelScale";
+import { MODEL_SCALE_RATIO_MAX, MODEL_SCALE_RATIO_MIN, modelScalePercent, modelScaleReference, type ModelScaleAxis } from "@/lib/modelScale";
 import { chainOfDraggedCopies, chainOfDuplicates, type DuplicateChain, nextDuplicateDeltas, type ShapeMoveDelta, ZERO_MOVE_DELTA } from "@/lib/duplicateMove";
 import { resizedCopy } from "@/lib/duplicateResize";
 import { canToggleGroupColors, colorForParts, groupShowsPartColors, multicolorByHand, multicolorChoiceOf } from "@/lib/groupColors";
@@ -2659,14 +2659,14 @@ function spreadStatus(selection: WorkplaneShape[], anchorId: string | null, axis
 }
 
 /** How large bodies are together in the world, as the frame round them says: what a model scale starts from. */
-function worldSizeOfShapes(shapes: readonly WorkplaneShape[]) {
-  const { min, max } = measuredShapesExtent(shapes, new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3());
+function worldSizeOfShapes(shapes: readonly WorkplaneShape[], toKeep = false) {
+  const { min, max } = measuredShapesExtent(shapes, new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(), toKeep);
   return max.sub(min);
 }
 
 /** Where bodies really end below, in the world: Scale by percent grows them from there. */
 function bottomOfShapes(shapes: readonly WorkplaneShape[]) {
-  return measuredShapesExtent(shapes, new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3()).min.y;
+  return measuredShapesExtent(shapes, new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(), true).min.y;
 }
 
 function alignmentStatuses(selection: WorkplaneShape[], anchorId: string | null, axes: AlignAxes | null = null, scene: readonly WorkplaneShape[] = selection): AlignHandleStatus[] {
@@ -5303,9 +5303,10 @@ export function LayerlingEditor({
     if (!scalePercentOpen || selectedShapes.length === 0) return { width: 0, depth: 0, height: 0 };
     const size = worldSizeOfShapes(selectedShapes);
     return { width: size.x, depth: size.z, height: size.y };
-  }, [scalePercentOpen, selectedShapes]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- measured again with each kernel that arrives
+  }, [scalePercentOpen, selectedShapes, manifoldRevision()]);
   // The keep-shape zones that reach into the selection, for the window to say they take part (keepShapeZone.ts).
-  const scalePercentZones = useMemo(() => scalePercentOpen ? keepShapeZonesReaching(selectedShapes, shapes).length : 0, [scalePercentOpen, selectedShapes, shapes]);
+  const scalePercentZones = useMemo(() => scalePercentOpen ? measuredForView(() => keepShapeZonesReaching(selectedShapes, shapes).length) : 0, [scalePercentOpen, selectedShapes, shapes]);
   const selectedShape = selectedShapes.at(-1) ?? null;
   // Offset takes one body or several, each on its own (Discussion #2379); none may be locked, a bundle or not a solid.
   const canOffsetSelection = useMemo(() => selectedShapes.length >= 1 && selectedShapes.every((shape) => !bodyLocked(shape) && !shape.hidden && !isNonSolidShape(shape) && shape.groupOperation !== "bundle"), [selectedShapes]);
@@ -7168,7 +7169,7 @@ export function LayerlingEditor({
     const frame = selectedShapes.length === 1 && !historyViewState && selectedShape?.kind === "pictureFrame" && !bodyLocked(selectedShape) && canSplitSelection ? selectedShape : null;
     if (!frame) return null;
     const bed = splitFitBedOf(bedPrinter, workspaceSettings);
-    return { pieces: splitFitPieceCount(meshForShape(frame).vertices, bed, SPLIT_FIT_MARGIN_DEFAULT, splitFitConnectorOverhang(splitConnectorStart(splitConnectorDefaults(getPrinterPlay())))) };
+    return { pieces: splitFitPieceCount(measuredForView(() => meshForShape(frame)).vertices, bed, SPLIT_FIT_MARGIN_DEFAULT, splitFitConnectorOverhang(splitConnectorStart(splitConnectorDefaults(getPrinterPlay())))) };
   }, [bedPrinter, canSplitSelection, historyViewState, selectedShape, selectedShapes.length, workspaceSettings]);
   // Im Verlaufsblick wird der gezeigte Stand exportiert, ganz und ohne Auswahl.
   const exportSelectionScoped = hasSelection && !historyViewState;
@@ -10236,7 +10237,13 @@ export function LayerlingEditor({
 
   const applyScalePercentTool = useCallback((percent?: number) => {
     if (!scalePercentTool) return;
-    const result = scaleSelectionByPercent(selectedIdsRef.current, percent ?? scalePercentTool.percent, scalePercentTool.mode);
+    let wanted = percent ?? scalePercentTool.percent;
+    if (scalePercentTool.by === "scale" && scalePercentTool.useRealSize && manifoldFaults() > 0) {
+      // Worked out from the size the window shows, which may be that of letters standing in for a text (measuredForView).
+      const size = worldSizeOfShapes(selectedShapes, true);
+      wanted *= modelScaleReference(scalePercentSelectionSize, scalePercentTool.axis) / modelScaleReference({ width: size.x, depth: size.z, height: size.y }, scalePercentTool.axis);
+    }
+    const result = scaleSelectionByPercent(selectedIdsRef.current, wanted, scalePercentTool.mode);
     if (!result.ok) {
       setScalePercentError(result.message);
       return;
@@ -10245,7 +10252,7 @@ export function LayerlingEditor({
     lastModelScaleRef.current = { by, ratio, useRealSize, realSize, axis };
     setScalePercentTool(null);
     setScalePercentError(null);
-  }, [scalePercentTool, scaleSelectionByPercent]);
+  }, [scalePercentSelectionSize, scalePercentTool, scaleSelectionByPercent, selectedShapes]);
 
   const applyArrayTool = useCallback(async () => {
     if (!arrayTool || selectedShapes.length === 0) return;
@@ -20271,7 +20278,7 @@ export function LayerlingEditor({
   }, []);
 
   // The keep-shape zones a taper, twist or lean of the one selected body could be applied around (keepShapeZone.ts).
-  const deformZoneCount = useMemo(() => (selectedShapes.length === 1 && selectedShape ? keepShapeZonesForDeform(selectedShape, shapes).length : 0), [selectedShapes.length, selectedShape, shapes]);
+  const deformZoneCount = useMemo(() => (selectedShapes.length === 1 && selectedShape ? measuredForView(() => keepShapeZonesForDeform(selectedShape, shapes).length) : 0), [selectedShapes.length, selectedShape, shapes]);
 
   /** Applies the selected body's taper, twist and lean around the keep-shape zones in it: the body becomes a mesh. */
   const deformSelectionKeepingZones = useCallback(() => {
@@ -24155,7 +24162,7 @@ export function LayerlingEditor({
         if (ratio !== null) {
           const realSize = typeof params.realSize === "number" ? params.realSize : null;
           const axis: ModelScaleAxis = params.realSizeAxis === "length" ? "length" : "height";
-          const size = worldSizeOfShapes(currentShapes().filter((shape) => ids.includes(shape.id)));
+          const size = worldSizeOfShapes(currentShapes().filter((shape) => ids.includes(shape.id)), true);
           percent = modelScalePercent(ratio, realSize, { width: size.x, depth: size.z, height: size.y }, axis);
           if (!Number.isFinite(percent)) throw new Error(`scale must be between ${MODEL_SCALE_RATIO_MIN} and ${MODEL_SCALE_RATIO_MAX}, realSize a size in mm above 0`);
         }
@@ -33009,7 +33016,7 @@ export function LayerlingEditor({
       ) : null}
       {flexiTool ? (() => {
         const targets = shapesRef.current.filter((shape) => flexiTool.targetIds.includes(shape.id));
-        const extent = flexiExtent(targets.length ? targets : selectedShapes);
+        const extent = measuredForView(() => flexiExtent(targets.length ? targets : selectedShapes));
         const length = flexiTool.axis === "x" ? extent.x : flexiTool.axis === "z" ? extent.z : Math.max(extent.x, extent.z);
         return (
           <FlexiPanel

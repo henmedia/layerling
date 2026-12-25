@@ -133,6 +133,6 @@ describe("the distance to a turned round body", () => {
     const source = readFileSync("apps/web/src/components/WorkplaneViewport.tsx", "utf8");
     const start = source.indexOf("const commitRulerCoordinateEdit = useCallback");
     expect(start).toBeGreaterThan(-1);
-    expect(source.slice(start, start + 1600)).toContain("const bounds = measuredShapesExtent(moved, xAxis, yAxis, zAxis, corner);");
+    expect(source.slice(start, start + 1600)).toContain("const bounds = measuredShapesExtent(moved, xAxis, yAxis, zAxis, corner, true);");
   });
 });

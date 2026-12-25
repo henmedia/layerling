@@ -36,7 +36,8 @@ import { setPickRayFromCamera } from "@/lib/cameraRay";
 import { unselectedShapePivots } from "@/lib/rotationPivot";
 import { framingMeshForShape, measuredForView } from "@/lib/editorMeshCore";
 import { shapeHasAlongDeform } from "@/lib/slopeAlong";
-import { manifoldRevision } from "@/lib/manifoldHandle";
+import { isKernelMemoryFault } from "@/lib/kernelFault";
+import { manifoldFaults, manifoldRevision } from "@/lib/manifoldHandle";
 import { isLiblouisLoaded } from "@/lib/brailleLiblouis";
 import { shapeCornerReliefDiameter } from "@/lib/cornerRelief";
 import { shapeDrillPointLength } from "@/lib/drillPoint";
@@ -3252,10 +3253,11 @@ function measuresByBox(shape: WorkplaneShape) {
 }
 
 /** The mesh a body is measured by, or null where it cannot be built yet (a text before its font is there): a drag asks for every body near it. */
-function measuringMesh(shape: WorkplaneShape) {
+function measuringMesh(shape: WorkplaneShape, toKeep: boolean) {
   try {
-    return measuredForView(() => framingMeshForShape(shape));
-  } catch {
+    return toKeep ? framingMeshForShape(shape) : measuredForView(() => framingMeshForShape(shape));
+  } catch (error) {
+    if (toKeep && isKernelMemoryFault(error)) throw error;
     return null;
   }
 }
@@ -3270,19 +3272,20 @@ const FILLS_HEIGHT_MM = 0.001;
  * Turned off the axes measured along, a body is measured by its mesh, as Align and a group do. At quarter turns its size
  * is its reach unless its shape says otherwise, and an import (or a body round a cylinder) is measured by projectShapeExtent already.
  * A body whose mesh does not fill its box goes by the box turned as well, so that nothing jumps at the first tenth of a degree.
+ * `toKeep`: for what is stored by it, which fails where the kernel breaks instead of going by a stand-in (measuredForView).
  */
-export function measuredShapeExtent(shape: WorkplaneShape, xAxis: THREE.Vector3, yAxis: THREE.Vector3, zAxis: THREE.Vector3, origin: THREE.Vector3): { min: THREE.Vector3; max: THREE.Vector3 } {
+export function measuredShapeExtent(shape: WorkplaneShape, xAxis: THREE.Vector3, yAxis: THREE.Vector3, zAxis: THREE.Vector3, origin: THREE.Vector3, toKeep = false): { min: THREE.Vector3; max: THREE.Vector3 } {
   if (shape.importedMesh?.positions.length || shape.cylinderWrap || isNonSolidShape(shape) || measuresByBox(shape)) return projectShapeExtent(shape, xAxis, yAxis, zAxis, origin);
   // Leaning, twisted or sloped, and as a slice, a sector or a star, a body does not reach its box even standing straight.
   const fillsBox = !shapeHasExtrudeDeform(shape) && !shapeHasAlongDeform(shape) && !deformsAboutOrigin(shape);
   if (fillsBox && standsAlongAxes(shape, [xAxis, yAxis, zAxis])) return projectShapeExtent(shape, xAxis, yAxis, zAxis, origin);
   // A text's mesh changes when its font arrives, contracted Braille when its tables do, others when the kernel does, with no new shape.
-  const key = [...xAxis.toArray(), ...yAxis.toArray(), ...zAxis.toArray(), manifoldRevision(), fontChangeCount(), isLiblouisLoaded()].join(":");
+  const key = [...xAxis.toArray(), ...yAxis.toArray(), ...zAxis.toArray(), manifoldRevision(), fontChangeCount(), isLiblouisLoaded(), toKeep || manifoldFaults() === 0].join(":");
   const center = shapeCenter(shape);
   let own = measuredReachOf.get(shape);
   let known = own?.get(key) ?? measuredReaches.find((entry) => entry.key === key && sameShapeApartFromPosition(entry.shape, shape));
   if (!known) {
-    const mesh = measuringMesh(shape);
+    const mesh = measuringMesh(shape, toKeep);
     if (!mesh) return projectShapeExtent(shape, xAxis, yAxis, zAxis, origin);
     const min = new THREE.Vector3(Infinity, Infinity, Infinity);
     const max = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
@@ -3331,11 +3334,11 @@ export function measuredShapeExtent(shape: WorkplaneShape, xAxis: THREE.Vector3,
 }
 
 /** measuredShapeExtent of several bodies, which measure as one. */
-export function measuredShapesExtent(shapes: readonly WorkplaneShape[], xAxis: THREE.Vector3, yAxis: THREE.Vector3, zAxis: THREE.Vector3, origin: THREE.Vector3): { min: THREE.Vector3; max: THREE.Vector3 } {
+export function measuredShapesExtent(shapes: readonly WorkplaneShape[], xAxis: THREE.Vector3, yAxis: THREE.Vector3, zAxis: THREE.Vector3, origin: THREE.Vector3, toKeep = false): { min: THREE.Vector3; max: THREE.Vector3 } {
   const min = new THREE.Vector3(Infinity, Infinity, Infinity);
   const max = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
   shapes.forEach((shape) => {
-    const extent = measuredShapeExtent(shape, xAxis, yAxis, zAxis, origin);
+    const extent = measuredShapeExtent(shape, xAxis, yAxis, zAxis, origin, toKeep);
     min.min(extent.min);
     max.max(extent.max);
   });
