@@ -125,6 +125,7 @@ AI 使用与你相同的功能，走的是与你在编辑器中的操作相同�
 | `layerling_boolean_cut` | 用孔切割实体 |
 | `layerling_intersect_objects` | 只保留对象共有的部分（交集） |
 | `layerling_hull_objects` | 把对象包成一个凸体，就像用收缩膜包住一样（凸包） |
+| `layerling_blend_objects` | 让对象之间以圆润的填充平滑地融为一体（融合） |
 | `layerling_make_adapter` | 在两个实体之间创建转接件：从一个端面到另一个端面的新实体，实心或带通道（转接件） |
 | `layerling_cookie_cutter` | 用对象制作饼干模具：沿镜像轮廓生成带刃口的壁和平边（饼干模具） |
 | `layerling_flexi_joints` | 把扁平实体切成带原位打印关节的节段，可左右摆动或上下折叠（柔性关节） |

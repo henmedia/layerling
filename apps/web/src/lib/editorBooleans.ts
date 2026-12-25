@@ -7,6 +7,8 @@ import { tubeProfileFootprint, tubeProfileInnerSize, tubeProfileScale, tubeProfi
 import { BUNDLE_SCOPE_BASE, isBundleScopeKey } from "@/lib/cadModifierGroups";
 import { removeLooseSplinters, type DrawnMesh } from "@/lib/meshSplinters";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
+import { clampBlendRadius, defaultBlendRadius, widestBlendRadius } from "@/lib/blendLimits";
+import { blendSolids } from "@/lib/blendShapes";
 import { closeSmallMeshHoles } from "@/lib/meshHoleFill";
 import { meshConvexContainsBoxCenter } from "@/lib/meshConvexity";
 import type { ManifoldToplevel } from "manifold-3d";
@@ -50,7 +52,7 @@ import { closedMeshVolume } from "@/lib/cadProfileExtrusion";
 import { meshSurfaceAreas } from "@/lib/printEstimate";
 import { createLocalId, derivedLocalId } from "@/lib/localIds";
 import { boundsOverlap, exportColorGroups, meshBounds, overlappingExportClusters } from "@/lib/exportUnion";
-import type { WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
+import type { BlendDetail, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 import type { HeightColourPlan } from "@/lib/threemfImport";
 import { cylinderToEllipsePatch } from "@/lib/cylinderToEllipse";
 import { pointInDrillPoint, shapeDrillPointAngle } from "@/lib/drillPoint";
@@ -5537,6 +5539,67 @@ export async function buildHullShapeFromSelection(groupable: WorkplaneShape[], t
   }
 }
 
+export type BlendBuildOptions = { radius?: number; detail?: BlendDetail };
+
+/** Whether a selection can be blended: two visible unlocked solids or more, or two holes or more and nothing else. */
+export function canBlendShapes(shapes: WorkplaneShape[]) {
+  const shown = shapes.filter((shape) => !shape.locked && !shape.hidden && !isNonSolidShape(shape));
+  const solids = shown.filter((shape) => !shape.hole).length;
+  return solids >= 2 || (solids === 0 && shown.length >= 2);
+}
+
+/**
+ * The selected solids flowing smoothly into each other (Discussion #2166, lib/blendShapes.ts). As with a hull the parts stay
+ * in the group, which Edit group opens again and builds anew, holes among them are cut out afterwards, holes only make a
+ * hole, and the result is a mesh.
+ */
+export async function buildBlendShapeFromSelection(groupable: WorkplaneShape[], triangleLimit: number, options: BlendBuildOptions = {}): Promise<HullBuildResult> {
+  const children = groupable.filter((shape) => !shape.locked && !isNonSolidShape(shape));
+  const shapes = children.filter(shownInCut);
+  if (!canBlendShapes(shapes)) return { group: null, failureNotice: t("status.blendNeedsShapes") };
+  const holesOnly = shapes.every((shape) => shape.hole);
+  const solids = holesOnly ? shapes : shapes.filter((shape) => !shape.hole);
+  const holes = holesOnly ? [] : shapes.filter((shape) => shape.hole);
+  const sourceTriangleCount = shapes.reduce((total, shape) => total + meshForShape(shape).faces.length, 0);
+  if (sourceTriangleCount > triangleLimit) {
+    return { group: null, failureNotice: t("status.blendTooBig", { count: formatTriangleCount(sourceTriangleCount), limit: formatTriangleCount(triangleLimit) }) };
+  }
+  const radius = Math.min(clampBlendRadius(options.radius ?? defaultBlendRadius(solids)), widestBlendRadius(solids));
+  const detail = options.detail ?? "medium";
+  const failed = { group: null, failureNotice: t("status.blendFailed") };
+  const created: ManifoldSolid[] = [];
+  try {
+    const runtime = await getManifoldRuntime();
+    const parts: ManifoldSolid[] = [];
+    for (const solid of solids) {
+      const part = shapeToManifoldSolid(runtime, solid, created);
+      if (!part || part.status() !== "NoError" || part.numTri() < 1) return failed;
+      created.push(part);
+      parts.push(part);
+    }
+    let result = blendSolids(runtime, parts, radius, detail) as ManifoldSolid;
+    created.push(result);
+    if (holes.length) {
+      const cutter = shapesToManifoldUnion(runtime, holes.map(paddedCutterShape), created, true);
+      if (!cutter) return failed;
+      result = result.subtract(cutter);
+      created.push(result);
+      result = foldCutterPaddingSteps(result, created);
+    }
+    if (result.status() !== "NoError" || result.numTri() < 1) return failed;
+    const group = meshPositionsToGroupShape(shapes, solids, manifoldMeshToPositions(result.getMesh()), "grouped-blend", children);
+    return group
+      ? { group: withSharedSeeThrough({ ...group, name: "Blend", groupOperation: "blend", hole: holesOnly, blendRadius: radius, ...(detail === "medium" ? {} : { blendDetail: detail }) }, children), failureNotice: "" }
+      : failed;
+  } catch (error) {
+    // Out of memory: the worker has to know, so that it starts anew and the next cut works again.
+    if (isKernelMemoryFault(error)) throw error;
+    return failed;
+  } finally {
+    Array.from(new Set(created)).forEach(disposeManifold);
+  }
+}
+
 function cutterInteriorTriangleCount(mesh: MeshData, cutters: WorkplaneShape[]) {
   return mesh.faces.reduce((total, [ai, bi, ci]) => {
     const centroid = triangleCentroid([mesh.vertices[ai], mesh.vertices[bi], mesh.vertices[ci]]);
@@ -5854,7 +5917,7 @@ function sharedSolidFinish(shapes: readonly WorkplaneShape[]): ShapeFinish | und
 export function rebuiltGroupFinish(
   original: WorkplaneShape,
   rebuilt: WorkplaneShape,
-  operation: "group" | "intersection" | "hull" | "bundle" | "loft",
+  operation: "group" | "intersection" | "hull" | "blend" | "bundle" | "loft",
 ): ShapeFinish | undefined {
   if (operation === "bundle" || operation === "loft") return original.finish ?? rebuilt.finish;
   const originalShared = original.groupedShapes?.length ? sharedSolidFinish(original.groupedShapes) : undefined;
@@ -6226,7 +6289,7 @@ export function restoreGroupedChildrenForEdges(group: WorkplaneShape, scope: num
   // A hull or an intersection is its own body, not the sum of its parts: opened, Hollow hollowed the two rounds of a
   // hull one by one and the hull was gone, and an intersection could not be hollowed at all (#908). Its mesh goes.
   // A loft between two sketches is the same: its parts are only its two outlines.
-  if (group.groupOperation === "hull" || group.groupOperation === "intersection" || group.groupOperation === "loft") return [{ shape: group, scope }];
+  if (group.groupOperation === "hull" || group.groupOperation === "blend" || group.groupOperation === "intersection" || group.groupOperation === "loft") return [{ shape: group, scope }];
   // A hidden group's own flag is not handed down: restoreGroupedChildren stamps it on every part, and all would drop out.
   return restoreGroupedChildren(group.hidden ? { ...group, hidden: false } : group).filter(shownInCut).flatMap((child) => {
     // A part hidden in the group is no part of its body (#1323): handed on, the edge tool built it into the result.
@@ -6429,6 +6492,7 @@ function expandGroupsForBoxBoolean(selection: WorkplaneShape[]): WorkplaneShape[
       || (shape.groupOperation !== "bundle" && !groupOpensAsDrawn(shape))
       || shape.groupOperation === "intersection"
       || shape.groupOperation === "hull"
+      || shape.groupOperation === "blend"
       || shape.groupOperation === "loft"
       || ((shape.hole || shape.groupOperation === "bundle") && shape.groupedShapes.some((child) => !child.hidden && child.hole))
     ) {
