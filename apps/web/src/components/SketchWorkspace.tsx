@@ -54,7 +54,7 @@ import { closestPointOnSketchSegment, type SketchSegmentPlacement } from "@/lib/
 import { isChainDrawingTool, isSketchPanGesture, rightClickEndsChain, SKETCH_MANUAL_MAX_ZOOM, SKETCH_MAX_ZOOM, SKETCH_WHEEL_ZOOM_BOOST, SKETCH_MIN_ZOOM, sketchPinchZoomFactor, sketchWheelZoomFactor, zoomSketchViewAt, type SketchView } from "@/lib/sketchPointerControls";
 import { pickTouchTarget, type TouchCandidate } from "@/lib/sketchTouch";
 import { isSketchPrimitive, sketchPrimitiveGeometry, sketchPrimitiveStartSize, type SketchPrimitive, type SketchPrimitiveOptions } from "@/lib/sketchPrimitives";
-import { groupedContentRanges, meshForShape } from "@/lib/editorMeshCore";
+import { groupedContentRanges, measuredForView, meshForShape } from "@/lib/editorMeshCore";
 import { keepsRoundFootprint, mirrorSign, resizedImportedMeshPositions } from "@/lib/workplaneShapes";
 import { tubeProfilesOf } from "@/lib/tubeProfile";
 import { loadedManifoldRuntime, manifoldRevision, onManifoldReady, requestManifoldRuntime } from "@/lib/manifoldHandle";
@@ -741,7 +741,7 @@ export function shapeMeshFootprint(shape: WorkplaneShape): SketchReferenceFootpr
   if (shape.importedMesh || shape.kind === "box" || (isRoundReference(shape) && !shape.groupedShapes?.length)) return null;
   let mesh: ReturnType<typeof meshForShape>;
   try {
-    mesh = meshForShape(shape);
+    mesh = measuredForView([shape], () => meshForShape(shape));
   } catch {
     return null;
   }

@@ -43,7 +43,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Backups need less memory.** Each design was held in memory twice while a backup was made.
 
-- **Text on the back of a name tag when memory runs out:** The exported file could have a tiny speck where those letters belong, without a word. The export now says that it did not work. Selecting a text with an outline could also fail with an error then.
+- **Text on the back of a name tag when memory runs out:** The exported file could have a tiny speck where those letters belong, without a word. The export now says that it did not work. Selecting, aligning or splitting a text with an outline could also fail with an error then, and the geometry kernel was loaded again and again.
 
 - **Fonts from a backup no longer turn up in other designs.** After restoring a backup, the font list offered the fonts of all restored designs in every other design, with letters missing. The texts in the restored designs keep their fonts.
 

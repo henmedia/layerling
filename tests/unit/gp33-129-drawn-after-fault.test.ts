@@ -4,8 +4,11 @@ import type { ManifoldToplevel } from "manifold-3d";
 import * as THREE from "three";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { separablePartCount } from "@/components/LayerlingEditor";
-import { flushGroupDisplayMerges, forgetGroupDisplayMeshes, rebuildShapes } from "@/components/workplane/viewportShapeObjects";
-import type { ThreeState } from "@/components/workplane/ViewportOverlays";
+import { shapeMeshFootprint } from "@/components/SketchWorkspace";
+import { createShapeObject, flushGroupDisplayMerges, forgetGroupDisplayMeshes, rebuildShapes } from "@/components/workplane/viewportShapeObjects";
+import { measuredShapeExtent, type ThreeState } from "@/components/workplane/ViewportOverlays";
+import { DEFAULT_PAINT_TOOL } from "@/lib/paint";
+import { paintStrokeAt } from "@/lib/paintMesh";
 import { groupedShape } from "@/lib/editorBooleans";
 import { clearUnplacedMeshCache, getManifoldRuntime, meshForShape, setManifoldAssetBase } from "@/lib/editorMeshCore";
 import { setLanguage } from "@/lib/i18n";
@@ -25,6 +28,7 @@ import { breakManifold } from "./breakManifold";
 setManifoldAssetBase(pathToFileURL(path.resolve("node_modules/manifold-3d") + path.sep).href);
 vi.setConfig({ testTimeout: 60_000 });
 
+const box10 = () => canonicalizeShape({ id: "ten", name: "ten", kind: "box", color: "#d41721", x: 0, z: 0, elevation: 0, size: 10, width: 10, depth: 10, height: 10, rotation: 0 } as WorkplaneShape);
 const viewState = () => ({ scene: new THREE.Scene(), shapeLayer: new THREE.Group(), helperLayer: new THREE.Group(), shapeRecords: new Map(), sectionPlane: null, officialShapeLayerActive: false, needsRender: false }) as unknown as ThreeState;
 /** What stands in the view for the shape: how many corners, and where they lie. */
 function drawn(state: ThreeState, shape: WorkplaneShape) {
@@ -213,6 +217,54 @@ describe("what is drawn with the kernel when it breaks", () => {
       await freshKernel();
     }
     expect(manifoldFaults()).toBe(faults + 2);
+  });
+
+  /* Antigravity's third round: what the page measures while it draws threw out of the drawing, or lost one kernel after the other. */
+  it.each([["line", TEXTS[0][1]], ["fill of a back text", TEXTS[4][1]]] as Array<[string, Partial<WorkplaneShape>]>)("is measured for the view without an error, and breaks no more than two kernels: a text with its %s", async (name, more) => {
+    const axes = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1)] as const;
+    const box = canonicalizeShape({ id: "beside", name: "beside", kind: "box", color: "#d41721", x: 60, z: 0, elevation: 0, size: 10, width: 10, depth: 10, height: 10, rotation: 0 } as WorkplaneShape);
+    const groups = new Map<string, WorkplaneShape>();
+    const views: Array<[string, (text: WorkplaneShape) => number]> = [
+      ["reach", (text) => { const { min, max } = measuredShapeExtent({ ...text, rotation: 30 }, ...axes, new THREE.Vector3()); return max.x - min.x; }],
+      ["footprint", (text) => shapeMeshFootprint({ ...text })?.outlineD.length ?? 0],
+      ["hidden part", (text) => wide(viewState(), { ...groups.get(text.id)!, id: `hidden-${text.id}` })],
+    ];
+    for (const [index, [view, measure]] of views.entries()) {
+      const text = letters(`${name}-${view}`, { ...more, textStroke: { ...more.textStroke!, width: 3.8 + index / 100 } });
+      // Put together with plain letters: worked out once, the back text asks the kernel no more.
+      const group = groupedShape([{ ...letters(text.id, {}), hidden: true }, box])!;
+      groups.set(text.id, { ...group, groupedShapes: group.groupedShapes!.map((part) => (part.kind === "text" ? { ...part, ...more, textStroke: text.textStroke } : part)) });
+      forgetManifoldRuntime();
+      const faults = manifoldFaults();
+      const broken = new Set<unknown>();
+      for (let round = 0; round < 5; round += 1) {
+        const runtime = await getManifoldRuntime();
+        if (!broken.has(runtime)) breakManifold(runtime, 1);
+        broken.add(runtime);
+        expect(measure(text), `${view}, round ${round}`).toBeGreaterThan(3);
+        await freshKernel();
+      }
+      expect(manifoldFaults(), view).toBe(faults + 2);
+      // What is made of it still fails instead of taking the stand-in.
+      forgetManifoldRuntime();
+      breakManifold(await getManifoldRuntime(), 1);
+      expect(() => meshForShape(letters("made", { ...more, textStroke: { ...more.textStroke!, width: 3.9 + index / 100 } })), view).toThrow();
+      await freshKernel();
+    }
+  });
+
+  it("a painted text of spaces only is drawn and chosen as without paint", async () => {
+    await getManifoldRuntime();
+    const blank = { ...letters("blank", {}), text: "   " } as WorkplaneShape;
+    const stroke = paintStrokeAt(box10(), new THREE.Vector3(0, 10, 0), new THREE.Vector3(0, 1, 0), DEFAULT_PAINT_TOOL)!;
+    const painted = { ...blank, paint: [stroke] } as WorkplaneShape;
+    for (const chosen of [false, true]) {
+      let corners = 0;
+      createShapeObject(painted, chosen).traverse((node) => { corners += (node as THREE.Mesh).isMesh ? (node as THREE.Mesh).geometry.getAttribute("position")?.count ?? 0 : 0; });
+      let plain = 0;
+      createShapeObject(blank, chosen).traverse((node) => { plain += (node as THREE.Mesh).isMesh ? (node as THREE.Mesh).geometry.getAttribute("position")?.count ?? 0 : 0; });
+      expect(corners).toBe(plain);
+    }
   });
 
   it("a back text that breaks each kernel is not fitted for ever: its layer is read from the tag anew each time", async () => {

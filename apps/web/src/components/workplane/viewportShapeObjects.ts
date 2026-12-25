@@ -77,7 +77,7 @@ import { createBrickGeometry } from "@/lib/brickGeometry";
 import { createBrailleGeometry } from "@/lib/brailleGeometry";
 import { pictureFrameSettingsKey } from "@/lib/pictureFrame/frameSettings";
 import { buildGroupDisplayMesh, groupOpensAsDrawn, restoreGroupedChildren } from "@/lib/editorBooleans";
-import { boundsForShapesOfVertices } from "@/lib/editorMeshCore";
+import { boundsForShapesOfVertices, measuredForView } from "@/lib/editorMeshCore";
 import { customFontRevision, fontChangeCount } from "@/lib/textFonts";
 import { rulerTicks } from "@/lib/rulerDimensions";
 import { horizontalPlacementWorkplane, placementWorkplaneFingerprint, placementWorkplaneIsBase, placementWorkplaneQuaternion, type PlacementWorkplane } from "@/lib/placementWorkplane";
@@ -4076,7 +4076,7 @@ export function createShapeObject(
     // to fill the group's box (#1323).
     const hiddenParts = shape.groupedShapes.filter((child) => child.hidden);
     if (hiddenParts.length) {
-      const hidden = boundsForShapesOfVertices(hiddenParts);
+      const hidden = measuredForView(hiddenParts, () => boundsForShapesOfVertices(hiddenParts));
       contentBox.union(new THREE.Box3(new THREE.Vector3(hidden.minX, hidden.minY, hidden.minZ), new THREE.Vector3(hidden.maxX, hidden.maxY, hidden.maxZ)));
     }
     const contentSize = contentBox.getSize(new THREE.Vector3());
@@ -4104,7 +4104,7 @@ export function createShapeObject(
   const depth = shapeDepth(shape);
   const size = Math.min(width, depth);
   const height = shape.height;
-  const geometryCacheKey = shapeGeometrySignature(shape);
+  let geometryCacheKey = shapeGeometrySignature(shape);
   // Before the material: a round body with paint is drawn once without it (unpaintedSurface), which clears the full
   // material cache of what no mesh has yet.
   const painted = shapeShowsPaint(shape) ? sharedShapeGeometry(geometryCacheKey, () => paintedBodyGeometry(shape) ?? new THREE.BufferGeometry()) : null;
@@ -4122,11 +4122,14 @@ export function createShapeObject(
       freezeStaticObjectMatrices(group);
       return group;
     }
+    // No mesh to paint, as a text of spaces only: drawn as without paint, not from the empty geometry kept for it.
+    geometryCacheKey = shapeGeometrySignature({ ...shape, paint: undefined });
   }
 
   // A flared shape (shapeFlare.ts) is built at its size: the flare reaches outside the frame by millimetres, so a
   // body stretched into the frame would stretch the flare with it.
   const flared = shapeFlare(shape) ? sharedShapeGeometry(geometryCacheKey, () => createFlaredShapeGeometry(shape) ?? new THREE.BufferGeometry()) : null;
+  if (flared && !flared.getAttribute("position")) geometryCacheKey = `unflared ${geometryCacheKey}`;
   if (flared?.getAttribute("position")) {
     addMesh(group, flared, material, shape);
   } else switch (shape.kind) {

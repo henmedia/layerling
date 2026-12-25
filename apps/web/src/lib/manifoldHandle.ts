@@ -174,13 +174,15 @@ function withoutManifold<T>(draw: () => T): T {
 /**
  * Draws `what` with the kernel, for shapes whose own code draws them plain after any error and says nothing. When the
  * kernel broke on it, a fresh one is asked for and the listeners have it drawn again; the second time it is drawn
- * without. A break also throws out of a `finally` that frees what was made: the plain drawing comes instead.
+ * without. A break also throws out of a `finally` that frees what was made: the plain drawing comes instead. `what` as a
+ * function is only asked once a kernel broke.
  */
-export function drawnWithManifold<T>(what: string, draw: () => T): T {
+export function drawnWithManifold<T>(what: string | (() => string), draw: () => T): T {
+  const name = () => (typeof what === "string" ? what : what());
   // One that broke before is not this drawing's fault.
   dropBrokenManifoldRuntime();
   if (!loaded || setAside) return draw();
-  if (manifoldGaveUpOn(what)) return withoutManifold(draw);
+  if (faults > 0 && manifoldGaveUpOn(name())) return withoutManifold(draw);
   const before = faults;
   let drawn: { value: T } | null = null;
   try {
@@ -189,7 +191,7 @@ export function drawnWithManifold<T>(what: string, draw: () => T): T {
     if (!noteManifoldFault(error) && faults === before) throw error;
   }
   dropBrokenManifoldRuntime();
-  if (faults !== before) manifoldBrokeOn(what);
+  if (faults !== before) manifoldBrokeOn(name());
   // What was drawn with a broken kernel may be what stands for nothing: a text whose fill failed is a dot.
   return drawn && faults === before ? drawn.value : withoutManifold(draw);
 }
