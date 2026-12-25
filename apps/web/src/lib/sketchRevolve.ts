@@ -1,5 +1,6 @@
 import type { ManifoldToplevel } from "manifold-3d";
 import type { SketchPoint, SketchProfile, SketchRevolveSettings } from "@/types/layerling";
+import { freeManifold } from "@/lib/manifoldHandle";
 import { MAX_HIGH_RESOLUTION_SIDES } from "@/lib/workplaneSettings";
 import { orderedCadSketchPaths, type OrderedCadSketchPath } from "@/lib/sketchCadProfile";
 
@@ -162,7 +163,7 @@ function manifoldMeshPositions(mesh: InstanceType<ManifoldToplevel["Mesh"]>) {
 }
 
 function dispose(value: unknown) {
-  (value as { delete?: () => void } | null)?.delete?.();
+  freeManifold(value);
 }
 
 /**
