@@ -9,16 +9,21 @@ export const FIRST_FAULT = "memory access out of bounds";
 export const LATER_FAULT = "table index is out of bounds";
 
 export function breakManifold(runtime: ManifoldToplevel, atCall: number) {
-  const state = { calls: 0, broken: false };
+  /** `after`: calls made on it once it was broken, other than those that free or look. */
+  const state = { calls: 0, broken: false, after: 0 };
   const wrap = (holder: Record<string, unknown>, name: string) => {
     const real = holder[name] as (...args: unknown[]) => unknown;
     Object.defineProperty(holder, name, {
       configurable: true,
       writable: true,
       value(this: unknown, ...args: unknown[]) {
-        if (state.broken) throw new WebAssembly.RuntimeError(LATER_FAULT);
         // `square` is the editor's own look whether the kernel lives (dropBrokenManifoldRuntime).
-        if (name !== "delete" && name !== "square" && (state.calls += 1) >= atCall) {
+        const work = name !== "delete" && name !== "square";
+        if (state.broken) {
+          if (work) state.after += 1;
+          throw new WebAssembly.RuntimeError(LATER_FAULT);
+        }
+        if (work && (state.calls += 1) >= atCall) {
           state.broken = true;
           throw new WebAssembly.RuntimeError(FIRST_FAULT);
         }

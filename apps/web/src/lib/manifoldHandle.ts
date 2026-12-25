@@ -121,13 +121,15 @@ export function dropBrokenManifoldRuntime() {
 
 /**
  * Frees something the kernel made. On a broken kernel that throws too, and from a `finally` it hid the first error, the
- * one that says what happened, or threw away a result that was whole: it is noted, and nothing else.
+ * one that says what happened, or threw away a result that was whole. What it was made by may be long gone, so the
+ * loaded kernel is looked at rather than let go of.
  */
 export function freeManifold(value: unknown) {
   try {
     (value as { delete?: () => void } | null | undefined)?.delete?.();
   } catch (error) {
-    if (!noteManifoldFault(error)) throw error;
+    if (!isManifoldFault(error)) throw error;
+    dropBrokenManifoldRuntime();
   }
 }
 

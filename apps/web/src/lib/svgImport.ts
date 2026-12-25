@@ -1303,10 +1303,11 @@ function selfCrossingArea(points: readonly THREE.Vector2[]): number {
   try {
     section = new runtime.CrossSection([points.map((point): [number, number] => [point.x, point.y])], "EvenOdd");
     return section.isEmpty() ? 0 : section.area();
-  } catch {
+  } catch (error) {
+    noteManifoldFault(error);
     return 0;
   } finally {
-    section?.delete();
+    freeManifold(section);
   }
 }
 

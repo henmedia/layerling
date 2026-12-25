@@ -60,10 +60,10 @@ describe("what the page draws with the kernel", () => {
       breakManifold(await getManifoldRuntime(), at);
       const height = 20 + at;
       draw(height);
-      expect(manifoldFaults()).toBe(before + 1);
       // Loaded again by itself.
       await vi.waitFor(() => expect(loadedManifoldRuntime()).not.toBeNull());
       expect(draw(height), `broken at call ${at}`).toEqual(whole);
+      expect(manifoldFaults()).toBe(before + 1);
     }
   });
 

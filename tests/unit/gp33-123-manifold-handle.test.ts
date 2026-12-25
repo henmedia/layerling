@@ -69,12 +69,25 @@ describe("a kernel whose memory gave out", () => {
     freeManifold(null);
   });
 
+  it("is not taken for the one loaded since, when something it made is freed late", async () => {
+    const old = await getManifoldRuntime();
+    const kept = old.Manifold.cube(1);
+    breakManifold(old, 1);
+    expect(() => old.Manifold.cube(1)).toThrow(FIRST_FAULT);
+    noteManifoldFault(fault());
+    const fresh = await getManifoldRuntime();
+    const before = manifoldFaults();
+    freeManifold(kept);
+    expect(loadedManifoldRuntime()).toBe(fresh);
+    expect(manifoldFaults()).toBe(before);
+  });
+
   it("is not asked to cap the openings of a mesh it broke on", async () => {
     const runtime = await getManifoldRuntime();
     const state = breakManifold(runtime, 1);
     // An open mesh, whose openings the second try would cap.
     const open = meshForShape(part("a"));
     expect(() => manifoldFromMeshData(runtime, { ...open, faces: open.faces.slice(1) })).toThrow(FIRST_FAULT);
-    expect(state.calls).toBe(1);
+    expect(state).toMatchObject({ calls: 1, after: 0 });
   });
 });
