@@ -9,8 +9,7 @@ describe("the keys in the guide", () => {
       const names = LANGUAGE_INFO[language].keyNames;
       const folder = `docs/guide/${language}`;
       const other: string[] = [];
-      // The chapter on measuring and notes follows with the next change to it.
-      for (const file of readdirSync(folder).filter((name) => name.endsWith(".md") && !name.startsWith("10-"))) {
+      for (const file of readdirSync(folder).filter((name) => name.endsWith(".md"))) {
         readFileSync(`${folder}/${file}`, "utf8").split("\n").forEach((line, index) => {
           for (const mark of line.matchAll(/\[\[([^\]]+)\]\]/g)) {
             for (const key of mark[1].split("+").map((part) => part.trim())) {
