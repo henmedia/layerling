@@ -140,6 +140,19 @@ describe("Blend (#2166)", () => {
     expect(one.volume()).toBeCloseTo(other.volume(), 6);
   }, 60_000);
 
+  it("comes out the same far from the middle of the plate", () => {
+    const volumeAt = (x: number) => {
+      const cubes = [0, 2.2, 22].map((dx) => runtime.Manifold.cube([2, 2, 2]).translate([x + dx, 0, x]));
+      const solid = blendSolids(runtime, cubes, 0.5, "medium");
+      expect(solid.status()).toBe("NoError");
+      return [solid.decompose().length, solid.volume()];
+    };
+    const [[pieces, volume], [farPieces, farVolume]] = [volumeAt(0), volumeAt(262_144)];
+    expect([pieces, farPieces]).toEqual([2, 2]);
+    // Out there the coordinates themselves are exact to 0.03 mm only.
+    expect(Math.abs(farVolume - volume)).toBeLessThan(0.5);
+  }, 60_000);
+
   it("joins rods of three metres over half a millimetre", () => {
     const rod = () => runtime.Manifold.cube([3000, 1, 1]);
     const solid = blendSolids(runtime, [rod(), rod().translate([0, 1, 1])], 0.5, "fine");

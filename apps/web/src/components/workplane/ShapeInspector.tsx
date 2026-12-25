@@ -16523,7 +16523,10 @@ export function BlendCard({ shape, workspace, disabled, onChange, onInteractionA
   };
   const longest = Math.max(shape.width ?? shape.size, shape.depth ?? shape.size, shape.height);
   // More than the parts have use for is brought down to that anyway: offered, it sprang back after a build for nothing.
-  const widest = useMemo(() => widestRadiusOfBlend(shape), [shape]);
+  // Only its parts and its size count: with every step of a drag the parts would be measured again.
+  const { groupedShapes, width, depth, height, size, groupedBaseWidth, groupedBaseDepth, groupedBaseHeight } = shape;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const widest = useMemo(() => widestRadiusOfBlend(shape), [groupedShapes, width, depth, height, size, groupedBaseWidth, groupedBaseDepth, groupedBaseHeight]);
   return (
     <div className="property-card" data-help-section-all="intersection">
       <div className="property-list cylinder-wrap-body">

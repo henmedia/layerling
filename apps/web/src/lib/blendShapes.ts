@@ -137,13 +137,15 @@ function fillOf(parts: Part[], radius: number, cell: number, room: number) {
   // divided into boxes, and each keeps the parts that count anywhere in it, the nearest first.
   const boxSide = Math.max(radius, 8 * cell);
   const boxes = new Map<number, Part[]>();
+  // Counted from the first part: far from the middle of the plate the numbers of the boxes would no longer be exact.
+  const start = parts[0].box.min;
   const middle = new THREE.Vector3();
   const partsNear = (x: number, y: number, z: number) => {
-    const [i, j, k] = [Math.floor(x / boxSide), Math.floor(y / boxSide), Math.floor(z / boxSide)];
+    const [i, j, k] = [Math.floor((x - start.x) / boxSide), Math.floor((y - start.y) / boxSide), Math.floor((z - start.z) / boxSide)];
     const key = i + BOX_ROW / 2 + BOX_ROW * (j + BOX_ROW / 2 + BOX_ROW * (k + BOX_ROW / 2));
     let near = boxes.get(key);
     if (!near) {
-      middle.set(i + 0.5, j + 0.5, k + 0.5).multiplyScalar(boxSide);
+      middle.set(i + 0.5, j + 0.5, k + 0.5).multiplyScalar(boxSide).add(start);
       const sorted = parts.map((part) => ({ part, away: part.box.distanceToPoint(middle) })).sort((a, b) => a.away - b.away);
       let least = Infinity;
       for (const { part, away } of sorted) if (away < least) least = Math.min(least, signedDistance(part, middle));
