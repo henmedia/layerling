@@ -117,4 +117,9 @@ describe("numbers in right-to-left text", () => {
   it("keeps a keycap together in right-to-left text", () => {
     expect(shapeText("שלום 1\ufe0f\u20e3 2\ufe0f\u20e3")).toBe("2\ufe0f\u20e3 1\ufe0f\u20e3 םולש");
   });
+
+  it("does not draw direction marks in text without right-to-left letters either", () => {
+    expect(shapeText("C++\u200e")).toBe("C++");
+    expect(shapeText("שלום\nC++\u200e")).toBe("םולש\nC++");
+  });
 });

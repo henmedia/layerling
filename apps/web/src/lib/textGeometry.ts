@@ -42,7 +42,8 @@ function textOf(shape: Pick<WorkplaneShape, "text">) {
  */
 export function displayTextOf(shape: Pick<WorkplaneShape, "text" | "font">) {
   const text = textOf(shape);
-  if (!textNeedsShaping(text)) return text;
+  // Also without shaping: the invisible direction marks a copied text can bring would be drawn as "?".
+  if (!textNeedsShaping(text)) return shapeText(text) || " ";
   const glyphs = (textFont(shape.font ?? "Multilanguage").data as { glyphs?: Record<string, unknown> }).glyphs ?? {};
   return shapeText(text, (char) => Boolean(glyphs[char]));
 }

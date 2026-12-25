@@ -206,7 +206,7 @@ function joinsPrevious(char: string) {
  * characters comes back unchanged.
  */
 export function shapeText(text: string, hasGlyph: (char: string) => boolean = () => true): string {
-  if (!textNeedsShaping(text)) return text;
+  if (!textNeedsShaping(text)) return text.replace(DIRECTION_MARK, "");
   if (text.includes("\n")) {
     return text.split(/(\r?\n)/).map((part, index) => (index % 2 === 1 ? part : shapeText(part, hasGlyph))).join("");
   }
