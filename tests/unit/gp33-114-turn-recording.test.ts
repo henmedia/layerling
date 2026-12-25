@@ -11,11 +11,11 @@ import type { TurnSaving } from "@/lib/useTurnRecording";
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const code = vi.hoisted(() => ({ loads: true, encodes: true }));
+vi.mock("@/lib/programFileRepair", () => ({
+  loadRepairing: (load: () => Promise<unknown>) => (code.loads ? load() : Promise.reject(new Error("Loading chunk 77 failed.\n(error: http://localhost:3000/_next/static/chunks/77.a.js)"))),
+}));
 vi.mock("mediabunny", () => ({
-  get canEncodeVideo() {
-    if (!code.loads) throw new Error("Loading chunk 77 failed.\n(error: http://localhost:3000/_next/static/chunks/77.a.js)");
-    return async () => code.encodes;
-  },
+  canEncodeVideo: async () => code.encodes,
   BufferTarget: class { buffer = new ArrayBuffer(8); },
   CanvasSource: class { add = async () => undefined; },
   Mp4OutputFormat: class {},
@@ -75,9 +75,14 @@ describe("saving the turn (Discussion #3031)", () => {
 
   it("does not say the browser cannot write videos when only the code for it did not load", async () => {
     code.loads = false;
+    const missing = vi.fn();
+    window.addEventListener("layerling:program-file-missing", missing);
     const hold = await saving();
     expect(hold.now.videoKind).toBeUndefined();
+    expect(missing).not.toHaveBeenCalled();
     await act(async () => { await expect(hold.now.save("video")).rejects.toThrow(t("viewMode.saveFailed")); });
+    expect(missing).toHaveBeenCalledTimes(1);
+    window.removeEventListener("layerling:program-file-missing", missing);
     code.loads = true;
     await act(async () => { await expect(hold.now.save("video")).resolves.toMatchObject({ fileName: "Cup.mp4", format: "mp4" }); });
   });

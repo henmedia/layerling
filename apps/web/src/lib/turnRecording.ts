@@ -1,5 +1,6 @@
 import { GifWriter, gifPaletteOf } from "@/lib/gifWriter";
 import { loadProgramPart } from "@/lib/lazyPanel";
+import { loadRepairing } from "@/lib/programFileRepair";
 
 /**
  * One turn round the model as a file to send (Discussion #3031): a video or an animated GIF. The pictures are drawn one
@@ -71,7 +72,8 @@ let videoKind: Promise<TurnVideoKind | null | undefined> | null = null;
 export function turnVideoKind(): Promise<TurnVideoKind | null | undefined> {
   videoKind ??= (async () => {
     if (typeof VideoEncoder === "undefined") return null;
-    const { canEncodeVideo } = await loadVideoWriter();
+    // Asked when the presentation opens: a file that is missing then is no news to offer a new version for, only at the save.
+    const { canEncodeVideo } = await loadRepairing(() => import("mediabunny"));
     // The same order as for the film itself.
     for (const codec of VIDEO_CODECS) {
       for (const side of VIDEO_SIDES) {
