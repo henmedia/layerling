@@ -400,13 +400,18 @@ function contoursBounds(contours: Contour[]) {
 /** Explains why a file could not be read, in words the editor can show. */
 export class CustomFontError extends Error {}
 
-function coverageGlyphs(coverage: GsubSubtable["coverage"]): number[] {
+function coverageGlyphs(coverage: GsubSubtable["coverage"], maxGlyphs = 0x10000): number[] {
   if (!coverage) return [];
-  if (coverage.format === 1) return coverage.glyphs ?? [];
+  const limit = Math.max(0, Math.min(0x10000, Math.floor(maxGlyphs)));
+  if (coverage.format === 1) return (coverage.glyphs ?? []).slice(0, limit);
   const glyphs: number[] = [];
-  (coverage.ranges ?? []).forEach((range) => {
-    for (let glyph = range.start; glyph <= range.end; glyph += 1) glyphs.push(glyph);
-  });
+  for (const range of coverage.ranges ?? []) {
+    const start = Math.max(0, Math.floor(range.start));
+    const end = Math.min(limit - 1, Math.floor(range.end));
+    if (!Number.isFinite(start) || !Number.isFinite(end) || start > end) continue;
+    for (let glyph = start; glyph <= end && glyphs.length < limit; glyph += 1) glyphs.push(glyph);
+    if (glyphs.length >= limit) break;
+  }
   return glyphs;
 }
 
@@ -430,12 +435,12 @@ function arabicSubtables(gsub: GsubTable, tag: string): Array<{ type: number; ta
 }
 
 /** One glyph for another under a feature: single substitutions, and the one-glyph sequences some fonts write them as. */
-function singleSubstitutions(gsub: GsubTable, tag: string): Map<number, number> {
+export function singleSubstitutions(gsub: GsubTable, tag: string, maxGlyphs = 0x10000): Map<number, number> {
   const map = new Map<number, number>();
   for (const { type, table } of arabicSubtables(gsub, tag)) {
-    coverageGlyphs(table.coverage).forEach((glyph, index) => {
+    coverageGlyphs(table.coverage, maxGlyphs).forEach((glyph, index) => {
       if (map.has(glyph)) return;
-      if (type === 1) map.set(glyph, table.substFormat === 1 ? glyph + (table.deltaGlyphId ?? 0) : table.substitute?.[index] ?? glyph);
+      if (type === 1) map.set(glyph, table.substFormat === 1 ? (glyph + (table.deltaGlyphId ?? 0)) & 0xffff : table.substitute?.[index] ?? glyph);
       else if (type === 2 && table.sequences?.[index]?.length === 1) map.set(glyph, table.sequences[index][0]);
     });
   }
@@ -443,12 +448,12 @@ function singleSubstitutions(gsub: GsubTable, tag: string): Map<number, number> 
 }
 
 /** Two glyphs as one under the given features, keyed "first,second". */
-function pairLigatures(gsub: GsubTable, tags: string[]): Map<string, number> {
+function pairLigatures(gsub: GsubTable, tags: string[], maxGlyphs = 0x10000): Map<string, number> {
   const map = new Map<string, number>();
   for (const tag of tags) {
     for (const { type, table } of arabicSubtables(gsub, tag)) {
       if (type !== 4) continue;
-      coverageGlyphs(table.coverage).forEach((first, index) => {
+      coverageGlyphs(table.coverage, maxGlyphs).forEach((first, index) => {
         table.ligatureSets?.[index]?.forEach((ligature) => {
           const key = `${first},${ligature.components[0]}`;
           if (ligature.components.length === 1 && !map.has(key)) map.set(key, ligature.ligGlyph);
@@ -469,7 +474,8 @@ function pairLigatures(gsub: GsubTable, tags: string[]): Map<string, number> {
 function addArabicForms(font: OpentypeFont, byCharacter: Map<number, OpentypeGlyph>) {
   const gsub = font.tables.gsub;
   if (!gsub) return;
-  const byForm = [null, singleSubstitutions(gsub, "fina"), singleSubstitutions(gsub, "init"), singleSubstitutions(gsub, "medi")];
+  const maxGlyphs = Math.min(0x10000, Math.max(1, font.glyphs.length));
+  const byForm = [null, singleSubstitutions(gsub, "fina", maxGlyphs), singleSubstitutions(gsub, "init", maxGlyphs), singleSubstitutions(gsub, "medi", maxGlyphs)];
   if (byForm.every((map) => !map?.size)) return;
   const glyphIndex = (char: string) => font.charToGlyphIndex(char) || 0;
   for (const { letter, forms } of arabicLetterForms()) {
@@ -483,7 +489,7 @@ function addArabicForms(font: OpentypeFont, byCharacter: Map<number, OpentypeGly
       }
     });
   }
-  const ligatures = pairLigatures(gsub, ["rlig", "liga", "calt"]);
+  const ligatures = pairLigatures(gsub, ["rlig", "liga", "calt"], maxGlyphs);
   const lam = glyphIndex("ل");
   if (!lam || !ligatures.size) return;
   const [fina, init, medi] = [byForm[1]!, byForm[2]!, byForm[3]!];
