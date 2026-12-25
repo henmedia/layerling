@@ -260,6 +260,12 @@ Prima aspetta. Tagli, gruppi e lavorazioni sugli spigoli vengono calcolati in ba
 
 Per saperne di più: [Quando layerling è lento](chapter:view-and-workplane#quando-layerling-e-lento)
 
+### layerling dice che una sua parte non è stata caricata. E adesso?
+
+Un file del programma non è arrivato, oppure la sua copia sul tuo computer è danneggiata. I progetti salvati non sono coinvolti. Con la connessione a internet attiva, torna alla pagina iniziale e apri di nuovo il progetto: layerling scarica allora da solo il file danneggiato dal server. Se il messaggio resta, chiudi del tutto layerling e riavvialo qualche minuto dopo. Non cancellare per questo i dati del browser: verrebbero eliminati anche i tuoi progetti.
+
+Per saperne di più: [Aggiornamenti](chapter:offline-and-install#aggiornamenti)
+
 ### La vista 3D resta vuota, o un messaggio dice che non è stato possibile avviarla. E adesso?
 
 Il browser non è riuscito ad avviare WebGL, che disegna la vista 3D. La causa sta nel browser o nel driver grafico, non nel tuo progetto, e i progetti salvati non vengono eliminati. Chiudi le altre schede con contenuti 3D e riavvia il browser, attiva l’accelerazione hardware, consenti WebGL se un’impostazione sulla privacy o un’estensione lo blocca, e aggiorna il browser e il driver grafico. Provare con un altro browser è un test rapido.
@@ -503,6 +509,12 @@ Per saperne di più: [Dipingere in più colori](chapter:shapes#dipingere-in-piu-
 Di solito da 0,2 a 0,4 mm, a seconda della stampante. La prova di accoppiamento lo misura: stampa la piccola piastra con sette fori, trova il foro più stretto in cui il perno gira ancora e inserisci quel valore come gioco della tua stampante. I nuovi coperchi, le code di rondine e le filettature partono poi da quel valore.
 
 Per saperne di più: [Il gioco della tua stampante: la prova di accoppiamento](chapter:printing#il-gioco-della-tua-stampante-la-prova-di-accoppiamento)
+
+### Posso controllare le parti mobili prima di stamparle?
+
+layerling non simula movimenti, snodi o flussi, ma puoi controllare le parti una posizione alla volta. {{ui:editor.tool.clearance}} mostra per ogni coppia se le parti si sovrappongono, si toccano o sono troppo strette. Per una parte che ruota, metti il punto di rotazione sull'asse con {{ui:editor.tool.rotationPivot}}, scrivi un angolo in {{ui:inspector.rotation}} e controlla di nuovo. Così trovi le collisioni solo nelle posizioni che provi.
+
+Per saperne di più: [Controllare il gioco](chapter:measuring-and-notes#controllare-il-gioco), [Ruotare e impostare il punto di rotazione](chapter:select-and-arrange#ruotare-e-impostare-il-punto-di-rotazione)
 
 ### Perché layerling dice che un pezzo non entra nella stampante?
 

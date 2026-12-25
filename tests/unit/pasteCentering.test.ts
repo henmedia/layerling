@@ -85,7 +85,7 @@ describe("a plain paste moves by whole steps of the snap grid (Discussion #3034)
   it("brings the parts to the pointer by whole steps too, so their sides stay on the lines", () => {
     // The sides at 0 and 15 lie on the lines, the middle at 7.5 between them.
     const part = box("a", 7.5, 7.5, 4, 15, 15, 15);
-    const at = { ...horizontalPlacementWorkplane(0), origin: { x: 41.3, y: 0, z: -20.2 } };
+    const at = { ...horizontalPlacementWorkplane(0), origin: { x: 41.3, y: 0, z: -20.2 }, onPlate: true };
     const shift = pasteAtShift([part], at, 1)!;
     expect([shift.x, shift.z]).toEqual([34, -28]);
     expect(shift.y).toBeCloseTo(-4, 6);
@@ -93,9 +93,18 @@ describe("a plain paste moves by whole steps of the snap grid (Discussion #3034)
     expect(pasteAtShift([], at, 1)).toBeNull();
   });
 
-  it("leaves a workplane above the plate or on a slope to the spot chosen there", () => {
+  it("counts the steps from the middle of the plate pasted on", () => {
+    // The second plate's middle at 276 mm is no whole number of 5 mm steps from the first one's.
+    const at = { ...horizontalPlacementWorkplane(0), origin: { x: 291.3, y: 0, z: 0.4 }, onPlate: true };
+    const shift = pasteAtShift([box("a", 0, 0, 0)], at, 5, { x: 276, z: 0 })!;
+    expect([shift.x, shift.z]).toEqual([291, 0]);
+  });
+
+  it("leaves a workplane of its own to the spot chosen there, at the plate's height too", () => {
     const part = box("a", 7.5, 7.5, 0, 15, 15, 15);
     const raised = { ...horizontalPlacementWorkplane(0), origin: { x: 41, y: 10, z: -20 } };
     expect(pasteAtShift([part], raised, 1)).toEqual(pasteCenteringShift([part], raised));
+    const beside = { ...horizontalPlacementWorkplane(0), origin: { x: 31, y: 0, z: 11 }, onPlate: false };
+    expect(pasteAtShift([part], beside, 5)).toEqual(pasteCenteringShift([part], beside));
   });
 });

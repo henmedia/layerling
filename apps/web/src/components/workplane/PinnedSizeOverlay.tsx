@@ -4,7 +4,7 @@ import type { CSSProperties } from "react";
 import type { PinnedSizeMark, PinnedSizeOverlayState } from "@/components/workplane/viewportTransformOverlays";
 import { sizeDimensionAxis } from "@/lib/dimensionAxisColors";
 import { pinShiftPx } from "@/lib/pinnedSizes";
-import { t } from "@/lib/i18n";
+import { shownNumber, t } from "@/lib/i18n";
 
 /**
  * The sizes pinned on bodies that are not selected (Discussion #2458). The number selects its body, where it can be
@@ -46,7 +46,7 @@ export function PinnedSizeOverlay({
             onPointerDown={(event) => event.stopPropagation()}
             onClick={() => onSelect(mark)}
           >
-            {mark.label}
+            {shownNumber(mark.label)}
           </button>
           <button
             className="dimension-pin pinned"

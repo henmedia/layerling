@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { projectExportFileName } from "@/lib/exportNames";
 import { t } from "@/lib/i18n";
-import { recordTurn, TurnCancelledError, turnVideoKind, type TurnFormat, type TurnVideoKind } from "@/lib/turnRecording";
+import { recordTurn, TurnCancelledError, TurnNoVideoError, turnVideoKind, type TurnFormat, type TurnVideoKind } from "@/lib/turnRecording";
 
 export type TurnSaveState =
   | { phase: "idle" }
@@ -51,7 +51,7 @@ export function useTurnRecording({ allowed, projectName, plateIds, download }: {
 }) {
   const [state, setState] = useState<TurnSaveState>({ phase: "idle" });
   const [menuOpen, setMenuOpen] = useState(false);
-  /** The video this browser can write; undefined until it was asked. */
+  /** The video this browser can write; undefined until it was asked, or while that cannot be told. */
   const [videoKind, setVideoKind] = useState<TurnVideoKind | null | undefined>(undefined);
   const runningRef = useRef<AbortController | null>(null);
   const menuOpenRef = useRef(menuOpen);
@@ -91,7 +91,14 @@ export function useTurnRecording({ allowed, projectName, plateIds, download }: {
     setPercent(0);
     setState({ phase: "running" });
     try {
-      if (format === "video" && !(await turnVideoKind())) throw new Error(t("viewMode.saveNoVideo"));
+      if (format === "video") {
+        const kind = await turnVideoKind();
+        // Asked again where the code had not loaded before: the menu then says what this browser writes.
+        setVideoKind(kind);
+        if (kind === null) throw new TurnNoVideoError();
+      }
+      await window.layerlingColorsDrawn?.();
+      if (abort.signal.aborted) throw new TurnCancelledError();
       const made = await recordTurn(format, {
         signal: abort.signal,
         onProgress: (share) => setPercent(Math.min(99, Math.floor(share * 100))),
@@ -102,16 +109,20 @@ export function useTurnRecording({ allowed, projectName, plateIds, download }: {
         },
       });
       const fileName = projectExportFileName(latest.current.projectName(), made.extension);
+      if (abort.signal.aborted) throw new TurnCancelledError();
       await latest.current.download(fileName, made.blob);
-      setState({ phase: "done", text: t("viewMode.saved", { name: fileName }) });
+      // Left while the file was handed over: it is there, but nobody is in the presentation to be told.
+      if (abort.signal.aborted) setState({ phase: "idle" });
+      else setState({ phase: "done", text: t("viewMode.saved", { name: fileName }) });
       return { fileName, format: made.extension, bytes: made.blob.size, width: made.width, height: made.height, seconds: made.seconds };
     } catch (error) {
       if (error instanceof TurnCancelledError || abort.signal.aborted) {
         setState({ phase: "idle" });
         throw new Error(t("viewMode.saveCancelled"));
       }
-      const known = error instanceof Error && [t("viewMode.saveNoVideo"), t("viewMode.saveNothing")].includes(error.message);
-      const text = known ? error.message : t("viewMode.saveFailed");
+      const nothing = error instanceof Error && error.message === t("viewMode.saveNothing");
+      const known = nothing || error instanceof TurnNoVideoError;
+      const text = nothing ? error.message : t(known ? "viewMode.saveNoVideo" : "viewMode.saveFailed");
       if (!known) console.error("Saving the turn failed", error);
       setState({ phase: "failed", text });
       throw new Error(text);

@@ -230,7 +230,7 @@ Linjen ligger kvar när du ändrar orden eller bokstavsstorleken. Den visas bara
 
 {{ui:shape.braille}} omvandlar text till upphöjda kupoler i engelsk punktskrift enligt ISO 17049. Välj {{ui:braille.grade1}} (standard, bokstav för bokstav) eller {{ui:braille.grade2}} (engelsk UEB-kortskrift, laddas vid behov) under {{ui:braille.grade}}. Skriv en eller flera rader i {{ui:braille.text}}: versaltecken, siffertecken, bokstavstecken efter siffror och skiljetecken läggs till automatiskt. Du kan också klistra in 6-punkts Unicode-punktskriftstecken (`U+2800`–`U+283F`, där `U+2800` är en tom cell) direkt i alla val, ensamma eller blandade med vanlig text. 8-punktsmönster (`U+2840`–`U+28FF`) och andra tecken som inte stöds utelämnas och visas direkt under fältet. Text som redan är punktskrift i ASCII-form (BRF), som ett översättningsprogram eller ett punktskriftsteckensnitt skriver den, matar du in med {{ui:braille.gradeAscii}}: Varje tecken blir en cell och inget översätts.
 
-![En punktskriftsplatta: texten som punkter på en bottenplatta, med text, nivå och bottenplatta i inställningarna.](shot:braille)
+![En punktskriftsplatta: texten som punkter på en basplatta, med text, grad och basplatta i inställningarna.](shot:braille)
 
 Standardmåtten följer ISO 17049: 1,5 mm {{ui:braille.dotDiameter}}, 0,5 mm {{ui:braille.dotHeight}}, 2,5 mm {{ui:braille.dotSpacing}}, 6,0 mm {{ui:braille.cellSpacing}} och 10,0 mm {{ui:braille.lineSpacing}}. Ett värde utanför ISO 17049-intervallet visar en diskret påminnelse utan att blockera, och {{ui:braille.resetIso}} återställer alla fem till standarden.
 

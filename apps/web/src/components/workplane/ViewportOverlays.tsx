@@ -2110,11 +2110,11 @@ export function RulerDimensionOverlay({
               onPointerDown={(event) => event.stopPropagation()}
               onClick={() => onLabelClick(item)}
             >
-              {item.label}
+              {shownNumber(item.label)}
             </button>
           ) : (
             <span className="ruler-dimension-label" style={{ left: item.labelX, top: item.labelY }}>
-              {item.label}
+              {shownNumber(item.label)}
             </span>
           )}
           {item.hasHandle ? (
@@ -2765,12 +2765,12 @@ export function CornerRulerToolOverlay({
         <span key={`${item.id}-labels`}>
           {item.labels.map((label, index) => (
             <span key={index} className={`corner-ruler-tick-label${label.hidden ? " hidden" : ""}`} style={{ left: label.x, top: label.y }}>
-              {label.text}
+              {shownNumber(label.text)}
             </span>
           ))}
           {item.neighborLabels.map((label) => (
             <span key={label.key} className={`ruler-dimension-label${label.hidden ? " hidden" : ""}`} style={{ left: label.x, top: label.y }}>
-              {label.text}
+              {shownNumber(label.text)}
             </span>
           ))}
           {item.selectedCoordinate ? (
@@ -2804,7 +2804,7 @@ export function CornerRulerToolOverlay({
                       onClick={() => onCoordinateClick(item.id, selected.shapeIds, axis, value, label.x, label.y)}
                     >
                       <span className="ruler-coordinate-axis" aria-hidden="true">{axisName.toLowerCase()}</span>
-                      {label.text}
+                      {shownNumber(label.text)}
                     </button>
                   </span>
                 );
@@ -3029,7 +3029,7 @@ const MAX_PROJECTION_BOUNDS_PER_MESH = 16;
  * (Antigravity round 31).
  */
 const PROJECTION_BOUNDS_SKIP = new Set(["x", "z", "elevation", "id", "name", "nameTyped", "defaultNameOf", "color", "gridfinityLabelColor", "paint", "locked", "shapeLocked",
-  "hidden", "transparent", "multicolor", "finish", "listFolder", "formulas", "pinnedSizes", "pinnedSelections"]);
+  "hidden", "transparent", "multicolor", "multicolorFromPaint", "finish", "listFolder", "formulas", "pinnedSizes", "pinnedSelections"]);
 
 function sameShapeApartFromPosition(a: WorkplaneShape, b: WorkplaneShape) {
   if (a === b) return true;

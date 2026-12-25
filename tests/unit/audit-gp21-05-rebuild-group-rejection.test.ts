@@ -6,7 +6,7 @@ describe("Audit gp21-05: rebuildGroupFromParts catches boolean rejections and lo
   it("wraps boolean rebuild calls in try/catch and localizes failureNotice", async () => {
     const source = await fs.readFile(path.join(process.cwd(), "apps/web/src/components/LayerlingEditor.tsx"), "utf8");
     const start = source.indexOf("const rebuildGroupFromParts = useCallback(");
-    const end = source.indexOf("return { group: filed, mergeWarning };", start);
+    const end = start + source.slice(start).search(/return \{ group: \w+, mergeWarning \};/);
     expect(start).toBeGreaterThan(-1);
     expect(end).toBeGreaterThan(start);
     const body = source.slice(start, end);

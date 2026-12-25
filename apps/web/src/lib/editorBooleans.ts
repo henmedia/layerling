@@ -21,10 +21,12 @@ import { currentLengthUnitLabel, formatLengthMm, formatLengthWithUnit } from "@/
 import { sphereTessellation } from "@/lib/sphereTessellation";
 import { roundSideCount } from "@/lib/roundSideCount";
 import { regularPolygonFootprintScale } from "@/lib/regularPolygonFootprint";
-import { groupDisplayMergeable, groupShowsPartColors } from "@/lib/groupColors";
+import { groupDisplayMergeable, groupShowsPartColors, multicolorIsFromPaint } from "@/lib/groupColors";
 import { withSharedSeeThrough } from "@/lib/selectionTransparency";
 import { shapeFinish, type ShapeFinish } from "@/lib/shapeFinish";
 import { exportColorKey } from "@/lib/exportColors";
+import { groupShowsPartPaint, showsForeignPaint } from "@/lib/groupPaint";
+import { paintedSourceSolid, pieceFaceColors, recoloredSolid, withFaceColors } from "@/lib/pieceOfPaintedBody";
 import { gridfinityBuiltLabelColor, gridfinityLabelColor, gridfinityLetterMeshes } from "@/lib/gridfinityLetterColor";
 import { acceleratedRaycast, computeBoundsTree } from "three-mesh-bvh";
 import { findPatternPeriod, patternCopies, PATTERN_PERIOD_MIN, type StretchFill, type StretchOptions } from "@/lib/stretchPattern";
@@ -2153,7 +2155,7 @@ export function splitNotClosedMessage(status?: string): string {
  * The two halves of a shape's solid, cut by the plane with the skins of no thickness dropped, and the solid they were cut
  * from; or why there are none. What it makes goes into `created`, for the caller to free.
  */
-async function splitShapeHalves(shape: WorkplaneShape, plane: SplitPlaneArgs, created: ManifoldSolid[], tally: HoleFillTallyMap = new Map()) {
+async function splitShapeHalves(shape: WorkplaneShape, plane: SplitPlaneArgs, created: ManifoldSolid[], tally: HoleFillTallyMap = new Map(), keepPaint = true) {
   const runtime = await getManifoldRuntime();
   let solid = runWithHoleFillTally(tally, () => shapeToManifoldSolid(runtime, shape, created));
   if (!solid || solid.status() !== "NoError" || solid.numTri() < 1) {
@@ -2167,6 +2169,9 @@ async function splitShapeHalves(shape: WorkplaneShape, plane: SplitPlaneArgs, cr
     return { error: t("split.error.overlapping") };
   }
   solid = normalized.solid;
+  // A painted body goes with its colours, so its pieces keep them; null for any other.
+  const painted = keepPaint ? paintedSourceSolid(runtime, shape, solid, created) : null;
+  if (painted) solid = painted.solid;
   const [rawPositive, rawNegative] = splitByPlaneClearOfFaces(solid, plane.normal, plane.position);
   created.push(rawPositive, rawNegative);
   const trimmedPositive = dropSplitSlivers(runtime, rawPositive);
@@ -2183,7 +2188,7 @@ async function splitShapeHalves(shape: WorkplaneShape, plane: SplitPlaneArgs, cr
   ) {
     return { error: t("split.error.emptyHalf") };
   }
-  return { runtime, solid, positive, negative, closedHoles };
+  return { runtime, solid, positive, negative, closedHoles, paint: painted?.source ?? null };
 }
 
 /**
@@ -2199,7 +2204,7 @@ export async function splitShapeByPlane(shape: WorkplaneShape, plane: SplitPlane
     if ("error" in halves) {
       return { parts: null, error: halves.error };
     }
-    const { runtime, closedHoles } = halves;
+    const { runtime, closedHoles, paint } = halves;
     let { positive, negative } = halves;
     let pins: ManifoldSolid | null = null;
     let tally: SplitConnectorTally | null = null;
@@ -2219,18 +2224,19 @@ export async function splitShapeByPlane(shape: WorkplaneShape, plane: SplitPlane
     const pinsMesh = pins?.getMesh() ?? null;
     try {
       const label = splitAxisLabel(plane.axis);
-      const positiveShape = splitShapeFromWorldPositions(
+      const colored = (half: WorkplaneShape | null, mesh: typeof positiveMesh) => half && withFaceColors(half, pieceFaceColors(mesh, shape, paint));
+      const positiveShape = colored(splitShapeFromWorldPositions(
         shape,
         manifoldMeshToPositions(positiveMesh),
         createLocalId(`${shape.id}-split-positive`),
         `${displayShapeName(shape)} (${label}+)`,
-      );
-      const negativeShape = splitShapeFromWorldPositions(
+      ), positiveMesh);
+      const negativeShape = colored(splitShapeFromWorldPositions(
         shape,
         manifoldMeshToPositions(negativeMesh),
         createLocalId(`${shape.id}-split-negative`),
         `${displayShapeName(shape)} (${label}-)`,
-      );
+      ), negativeMesh);
       const pinsShape = pinsMesh
         ? splitShapeFromWorldPositions(shape, manifoldMeshToPositions(pinsMesh), createLocalId(`${shape.id}-split-dowels`), t("split.dowelsName", { name: displayShapeName(shape) }))
         : null;
@@ -2307,6 +2313,18 @@ function rotationOntoZ(unit: Vec3) {
 }
 
 /**
+ * A face drawn out along `unit`, put back onto the plane it was drawn from: moved so its middle lies there, and drawn
+ * together to a hair, so it lies on the surface it goes on from.
+ */
+function ontoPlane(corners: [Vec3, Vec3, Vec3], unit: Vec3, position: number): [Vec3, Vec3, Vec3] {
+  const middle = [0, 1, 2].map((k) => (corners[0][k] + corners[1][k] + corners[2][k]) / 3);
+  const off = position - (middle[0] * unit[0] + middle[1] * unit[1] + middle[2] * unit[2]);
+  const longest = Math.max(1e-9, ...corners.map((corner) => Math.hypot(corner[0] - middle[0], corner[1] - middle[1], corner[2] - middle[2])));
+  const scale = Math.min(1, 1e-3 / longest);
+  return corners.map((corner) => [0, 1, 2].map((k) => middle[k] + (corner[k] - middle[k]) * scale + unit[k] * off) as Vec3) as [Vec3, Vec3, Vec3];
+}
+
+/**
  * Makes a shape longer at the plane (Discussions #506, #1569): the part on the side the plane's normal points to moves
  * `length` mm along it, and the cut through the body at the plane, drawn out over that length, fills the gap - so a case
  * gets longer through its straight walls while the compartments and rounded corners on either side keep their size. A
@@ -2330,7 +2348,7 @@ export async function stretchShapeByPlane(
     }
     const halves = await splitShapeHalves(shape, plane, created, holeTally);
     if ("error" in halves) return { parts: null, error: halves.error ?? t("split.error.failedDefault") };
-    const { runtime, solid, negative, positive, closedHoles } = halves;
+    const { runtime, solid, negative, positive, closedHoles, paint } = halves;
     const normalLength = Math.hypot(...plane.normal);
     const unit: Vec3 = [plane.normal[0] / normalLength, plane.normal[1] / normalLength, plane.normal[2] / normalLength];
     const keep = (made: ManifoldSolid) => {
@@ -2422,8 +2440,30 @@ export async function stretchShapeByPlane(
       joined = keep(runtime.Manifold.union(joint ? [negative, joint, moved] : [negative, moved]));
     }
     if (joined.status() !== "NoError" || joined.numTri() < 1) return { parts: null, error: t("split.error.emptyHalf") };
-    // The slivers at the seams come from different pieces, and the kernel folds only within one mesh: taken as one first.
-    joined = foldedThinWalls(keep(joined.asOriginal()), joined, STRETCH_SEAM_TOLERANCE, created);
+    // Where a face of the stretched body lay on the body: one drawn out past the plane goes on from the surface at the
+    // plane, so a stripe across it goes on, and what lies beyond comes back by the length it moved.
+    const moved = fill === "replace" ? 0 : length;
+    const lay = (corners: [Vec3, Vec3, Vec3]) => {
+      const along = corners.reduce((sum, corner) => sum + corner[0] * unit[0] + corner[1] * unit[1] + corner[2] * unit[2], 0) / 3 - plane.position;
+      if (along < -STRETCH_OVERLAP) return corners;
+      if (along <= (fill === "replace" ? length : Math.max(0, length)) + STRETCH_OVERLAP) return ontoPlane(corners, unit, plane.position);
+      return corners.map((corner) => [0, 1, 2].map((k) => corner[k] - unit[k] * moved) as Vec3) as [Vec3, Vec3, Vec3];
+    };
+    let colors = paint;
+    let recolored: ReturnType<typeof recoloredSolid> = null;
+    if (paint) {
+      const joinedMesh = joined.getMesh();
+      try {
+        const faceColors = pieceFaceColors(joinedMesh, shape, paint, lay);
+        recolored = faceColors && recoloredSolid(runtime, joinedMesh, shape, faceColors, created);
+      } finally {
+        disposeManifold(joinedMesh);
+      }
+    }
+    // The slivers at the seams come from different pieces, and the kernel folds only within one mesh: taken as one first,
+    // a painted body as one per colour.
+    if (recolored) colors = recolored.source;
+    joined = foldedThinWalls(recolored?.solid ?? keep(joined.asOriginal()), joined, STRETCH_SEAM_TOLERANCE, created);
     const mesh = joined.getMesh();
     try {
       // The body stays the body it was, only longer: under its own id, with its folder, look, pins and links, so a lid
@@ -2431,7 +2471,7 @@ export async function stretchShapeByPlane(
       // id it lost them all, and a stretched group keeps its own id already.
       const stretched = splitShapeFromWorldPositions(shape, manifoldMeshToPositions(mesh), shape.id, shape.name);
       if (!stretched) return { parts: null, error: t("split.error.store") };
-      return { parts: [canonicalizeShape(carryShapePivot(shape, carryPreservedShapeMetadata(shape, stretched)))], closedHoles, ...(pattern ? { pattern } : {}) };
+      return { parts: [canonicalizeShape(carryShapePivot(shape, carryPreservedShapeMetadata(shape, withFaceColors(stretched, pieceFaceColors(mesh, shape, colors, lay)))))], closedHoles, ...(pattern ? { pattern } : {}) };
     } finally {
       disposeManifold(mesh);
     }
@@ -2487,7 +2527,7 @@ export async function previewSplitConnectors(targets: readonly WorkplaneShape[],
     }
     const created: ManifoldSolid[] = [];
     try {
-      const halves = await splitShapeHalves(shape, plane, created);
+      const halves = await splitShapeHalves(shape, plane, created, undefined, false);
       if ("error" in halves) continue;
       const plan = planSplitConnectors(halves.runtime, halves.positive, halves.negative, plane.normal, plane.position, connectors, created, plane.connectorRoom, plane.connectorDividers);
       tally = addConnectorTallies(tally, plan.tally);
@@ -2821,7 +2861,7 @@ async function stretchGroupByParts(
     const finish = !groupShowsPartColors(group) ? group.finish : part.finish ?? group.finish;
     const appearance = !groupShowsPartColors(group)
       ? { color: group.color, multicolor: false, gridfinityLabelColor: undefined, paint: undefined }
-      : group.groupOperation === "bundle" ? {} : { paint: undefined };
+      : groupShowsPartPaint(group) ? {} : { paint: undefined };
     const unwrapped = carryShapePivot(group, carryPreservedShapeMetadata(group, {
       ...part,
       id: group.id,
@@ -2847,10 +2887,10 @@ async function splitGroupHalf(group: WorkplaneShape, parts: WorkplaneShape[], re
     const [part] = parts;
     const finish = !groupShowsPartColors(group) ? group.finish : part.finish ?? group.finish;
     // As the view draws it (groupChildAppearance): a group in one colour gives the part that colour, letters and paint
-    // included; a part's own paint shows only where it stood in a bundle.
+    // included; a part's own paint shows only where the group showed it (groupShowsPartPaint).
     const appearance = !groupShowsPartColors(group)
       ? { color: group.color, multicolor: false, gridfinityLabelColor: undefined, paint: undefined }
-      : group.groupOperation === "bundle" ? {} : { paint: undefined };
+      : groupShowsPartPaint(group) ? {} : { paint: undefined };
     const only = {
       ...withNewName(part, name),
       id,
@@ -3945,9 +3985,10 @@ export type PartColorSolid = { probe: THREE.Mesh; box: THREE.Box3; color: string
  * world, ready to ask "which part is this point in" (#153), and a Gridfinity bin's letters in a
  * colour of their own, then the bin (#1308). A group cut into one mesh keeps its
  * parts in the frame of that mesh, standing on its lowest point; a group of separate parts in
- * the frame its children have before the group's own size and place are applied.
+ * the frame its children have before the group's own size and place are applied. Without `trees` they come without their
+ * bounds trees, most of the time they take on a large body, for a caller that may do with their boxes.
  */
-export function multicolorExportSolids(shape: WorkplaneShape): PartColorSolid[] | null {
+export function multicolorExportSolids(shape: WorkplaneShape, trees = true): PartColorSolid[] | null {
   // The first solid a point lies in gives its colour, so the letters come first. The box round the bin keeps the
   // nearest-box fallback from giving the faces beside the letters their colour.
   const letterColor = gridfinityLabelColor(shape);
@@ -3964,7 +4005,7 @@ export function multicolorExportSolids(shape: WorkplaneShape): PartColorSolid[] 
   collectPartColors(shape, colors, true);
   if (colors.size < 2) return null;
   const meshes = partColorMeshes(shape);
-  return meshes.length ? meshes.map(({ mesh, color, faceColors }) => partColorSolid(mesh, color, faceColors)) : null;
+  return meshes.length ? meshes.map(({ mesh, color, faceColors }) => partColorSolid(mesh, color, faceColors, trees)) : null;
 }
 
 /**
@@ -4179,7 +4220,7 @@ function paintCutGroupMesh(shape: WorkplaneShape, base?: MeshData): MeshData | n
 }
 
 /** A body in the world as a solid to ask "is this point in it"; a painted one with the colour of each of its faces. */
-function partColorSolid(world: MeshData, color: string, faceColors?: string[]): PartColorSolid {
+function partColorSolid(world: MeshData, color: string, faceColors?: string[], tree = true): PartColorSolid {
   const { faces, vertices } = world;
   const positions = new Float32Array(faces.length * 9);
   for (let faceIndex = 0; faceIndex < faces.length; faceIndex += 1) {
@@ -4201,7 +4242,7 @@ function partColorSolid(world: MeshData, color: string, faceColors?: string[]): 
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
   geometry.computeBoundingBox();
-  computeBoundsTree.call(geometry, { targetLeafSize: 12 });
+  if (tree) computeBoundsTree.call(geometry, { targetLeafSize: 12 });
   const probe = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
   probe.raycast = acceleratedRaycast;
   return { probe, box: geometry.boundingBox ?? new THREE.Box3(), color, ...(faceColors && faceColors.length === faces.length ? { faceColors } : {}) };
@@ -4819,6 +4860,7 @@ const MERGED_GROUP_KEY_SKIP = new Set([
   "defaultNameOf",
   "color",
   "multicolor",
+  "multicolorFromPaint",
   "locked",
   "shapeLocked",
   "transparent",
@@ -5783,13 +5825,16 @@ export function rebuiltGroupFinish(
 /**
  * A group the person makes of plain solids is drawn as one body, so it starts in one colour; Multicolor brings
  * the parts' colours back. Groups saved before keep showing their parts' colours (#1029), and so do the groups
- * the editor makes itself (a name tag's plate and letters).
+ * the editor makes itself (a name tag's plate and letters). A painted body among them brings its colours along, so the
+ * group starts with Multicolor on, as one with a hole cut into it does.
  */
 function newPlainGroup(selection: WorkplaneShape[]): WorkplaneShape | null {
   const group = groupedShape(selection);
-  if (!group || !groupDisplayMergeable({ ...group, multicolor: false })) return group;
+  if (!group) return null;
+  const painted = !group.hole && selection.some((shape) => !shape.locked && showsForeignPaint(shape));
+  if (!groupDisplayMergeable({ ...group, multicolor: false })) return painted ? { ...group, multicolor: true } : group;
   const finish = sharedSolidFinish(selection);
-  return { ...group, multicolor: false, ...(finish ? { finish } : {}) };
+  return { ...group, multicolor: painted, ...(finish ? { finish } : {}) };
 }
 
 export function groupedShape(selection: WorkplaneShape[]): WorkplaneShape | null {
@@ -6480,15 +6525,20 @@ function carriesImportedMesh(shape: WorkplaneShape): boolean {
  * come out in one colour, as the outer group only knew the inner group as one body. A group of one colour, a hole,
  * a bundle and a group that does not show its parts in their colours stay as they are.
  */
-/** Whether the solids among these show two colours or more and a bundle (or a group set to Multicolor) is among them. */
-function showsSeveralColors(shapes: WorkplaneShape[]): boolean {
+/**
+ * Whether the solids among these show two colours or more and a bundle, a group set to Multicolor or a painted body is
+ * among them; with `paint` false, whether they would without their paint.
+ */
+function showsSeveralColors(shapes: WorkplaneShape[], paint = true): boolean {
   const colors = new Map<string, string>();
   const solids = shapes.filter((shape) => !shape.hole && !shape.locked && !shape.hidden);
   // Only a bundle, or a group that was told to, keeps its colours through a cut: a plain group of several colours shows
-  // one colour when cut, until Multicolor is switched on for it.
-  if (!solids.some((shape) => showsOwnPartColors(shape) && (shape.groupOperation === "bundle" || shape.multicolor === true))) return false;
+  // one colour when cut, until Multicolor is switched on for it. A body with another colour painted on keeps it too: a coloured
+  // 3MF or OBJ comes in as one, and came out in one colour once a hole was cut into it.
+  if (!solids.some((shape) => (paint && showsForeignPaint(shape))
+    || (showsOwnPartColors(shape) && (shape.groupOperation === "bundle" || (shape.multicolor === true && (paint || !multicolorIsFromPaint(shape))))))) return false;
   // A locked or hidden part is no part of it, #d41721 is #D41721, and a colour painted on is a colour too.
-  collectPartColors({ groupedShapes: solids } as WorkplaneShape, colors, true);
+  collectPartColors({ groupedShapes: solids } as WorkplaneShape, colors, paint);
   return colors.size >= 2;
 }
 
@@ -6574,7 +6624,7 @@ export async function buildGroupedShapeFromSelection(selected: WorkplaneShape[],
       exactImportedGroup ??
       (hasImportedMesh ? null : manifoldCutGroup ?? fallbackCutGroup)
     : hasImportedMesh
-      ? bakedImportedMerge ?? groupedShape(groupable)
+      ? bakedImportedMerge ?? (groupable.some(showsForeignPaint) ? newPlainGroup(groupable) : groupedShape(groupable))
       : newPlainGroup(groupable);
   const roomy = built ? withRoomForHiddenParts(built, selected) : null;
   const inheritedFinish = roomy && !roomy.finish && (hasHole || built === bakedImportedMerge || built?.multicolor === false)
@@ -6586,8 +6636,15 @@ export async function buildGroupedShapeFromSelection(selected: WorkplaneShape[],
   // solids cut show two colours or more, the result keeps showing them. So does a group without holes that becomes one
   // mesh, as with imported bodies: a coloured board grouped to one object came out in one colour (Discussion #2959).
   const coloured = finished && finished.multicolor === undefined && hasSolid && (hasHole || finished.importedMesh) && showsSeveralColors(selected) ? { ...finished, multicolor: true } : finished;
+  // Paint alone switched it on where the group would be in one colour without it: as one mesh of parts that show no
+  // second colour, or drawn as one body. A group set to Multicolor by hand keeps that choice in the group it goes into.
+  const byHand = (shape: WorkplaneShape) => showsOwnPartColors(shape) && shape.groupOperation !== "bundle" && shape.multicolor === true && !multicolorIsFromPaint(shape);
+  const marked = coloured?.multicolor && selected.some(showsForeignPaint) && !selected.some(byHand)
+    && (coloured.importedMesh ? !showsSeveralColors(selected, false) : groupDisplayMergeable({ ...coloured, multicolor: false }))
+    ? { ...coloured, multicolorFromPaint: true }
+    : coloured;
   // A see-through body stays so with a hole in it, and so does a group of see-through bodies only.
-  const group = coloured && withSharedSeeThrough(coloured, selected);
+  const group = marked && withSharedSeeThrough(marked, selected);
   const consumed = !group && hasSolid && hasHole && cutFullyConsumesSolids(booleanSelection);
   // The cut was made, but the fallback left its face open: say so when the cause is gaps in the surface (#346).
   const openGapEdges = group && hasImportedMesh && hasSolid && hasHole && OPEN_CUT_ID.test(group.id)

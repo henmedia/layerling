@@ -230,7 +230,7 @@ De lijn blijft op zijn plaats als je de woorden of de lettergrootte verandert. H
 
 {{ui:shape.braille}} zet tekst om in verhoogde Engelse braillepunten volgens ISO 17049. Kies bij {{ui:braille.grade}} voor {{ui:braille.grade1}} (standaard, letter voor letter) of {{ui:braille.grade2}} (Engelse UEB-verkortingen, op aanvraag geladen). Typ een of meer regels in {{ui:braille.text}}; hoofdlettertekens, cijfertekens, lettertekens na cijfers en leestekens worden automatisch toegevoegd. Je kunt bij elke keuze ook rechtstreeks 6-punts Unicode-brailletekens (`U+2800`–`U+283F`, met `U+2800` als lege cel) plakken, los of gemengd met gewone tekst. 8-punts patronen (`U+2840`–`U+28FF`) en andere niet-ondersteunde tekens worden weggelaten en direct onder het veld vermeld. Tekst die al braille in ASCII-vorm (BRF) is, zoals een brailleomzetprogramma of een braillelettertype die schrijft, voer je in met {{ui:braille.gradeAscii}}: elk teken wordt één cel en er wordt niets vertaald.
 
-![Een braillebord: de tekst als punten op een basisplaat, met tekst, graad en basisplaat in de instellingen.](shot:braille)
+![Een braillebord: de tekst als punten op een grondplaat, met tekst, graad en grondplaat in de instellingen.](shot:braille)
 
 De puntmaten starten op de standaardwaarden van ISO 17049: 1,5 mm {{ui:braille.dotDiameter}}, 0,5 mm {{ui:braille.dotHeight}}, 2,5 mm {{ui:braille.dotSpacing}}, 6,0 mm {{ui:braille.cellSpacing}} en 10,0 mm {{ui:braille.lineSpacing}}. Buiten het ISO 17049-bereik verschijnt een rustige melding zonder te blokkeren, en {{ui:braille.resetIso}} zet alle vijf terug op de norm.
 

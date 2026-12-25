@@ -65,6 +65,7 @@ export type ShapeKind =
   | "pipeClamp"
   | "cagedLadder"
   | "entryStairs"
+  | "houseRoof"
   | "gratingPlatform"
   | "brick"
   | "braille"
@@ -485,6 +486,14 @@ export type ShapeCustomization = {
   ladderHoopThickness?: number;
   ladderCageBars?: number;
   ladderBarThickness?: number;
+  /** House roof (lib/houseRoof.ts, Discussion #2924): its type, the pitch and a broken roof's lower pitch in degrees, how far the lower part reaches in and how much of the gable a half-hip takes in percent, the overhang and the upright edge at the eaves in mm. */
+  houseRoofType?: "gable" | "hip" | "halfHip" | "gambrel" | "mansard" | "shed";
+  houseRoofPitch?: number;
+  houseRoofLowerPitch?: number;
+  houseRoofBreak?: number;
+  houseRoofHip?: number;
+  houseRoofOverhang?: number;
+  houseRoofEdge?: number;
   /** Entry stairs (lib/entryStairs.ts, Discussion #2602): the rise to the threshold, the risers, the clear width, the tread and landing depths, the style, the wood's planks and stringers and the handrails, in mm. */
   stairsRise?: number;
   stairsRisers?: number;
@@ -527,7 +536,7 @@ export type ShapeCustomization = {
    * Building brick (lib/brick.ts): its type, its length and width in studs, its height in plates, the studs on top,
    * whether it is hollow underneath with tubes, its scale (normal 8 mm, large 16 mm, mini 4 mm) and the play in mm.
    */
-  brickType?: "block" | "slope" | "invertedSlope" | "ridge" | "round" | "cone" | "corner" | "pinHole" | "arch" | "window" | "door" | "fence" | "axle" | "pin" | "gear" | "wheel" | "hinge" | "axleHole" | "beam" | "crank" | "gutter" | "steps";
+  brickType?: "block" | "slope" | "invertedSlope" | "ridge" | "round" | "cone" | "corner" | "pinHole" | "arch" | "window" | "door" | "fence" | "axle" | "pin" | "gear" | "wheel" | "hinge" | "axleHole" | "beam" | "crank" | "gutter" | "steps" | "studHoles" | "undersideHole" | "looseStuds";
   brickLength?: number;
   brickWidth?: number;
   brickPlates?: number;
@@ -2113,6 +2122,14 @@ export type WorkplaneShape = {
   ladderHoopThickness?: number;
   ladderCageBars?: number;
   ladderBarThickness?: number;
+  /** House roof (lib/houseRoof.ts, Discussion #2924): its type, the pitch and a broken roof's lower pitch in degrees, how far the lower part reaches in and how much of the gable a half-hip takes in percent, the overhang and the upright edge at the eaves in mm. */
+  houseRoofType?: "gable" | "hip" | "halfHip" | "gambrel" | "mansard" | "shed";
+  houseRoofPitch?: number;
+  houseRoofLowerPitch?: number;
+  houseRoofBreak?: number;
+  houseRoofHip?: number;
+  houseRoofOverhang?: number;
+  houseRoofEdge?: number;
   /** Entry stairs (lib/entryStairs.ts, Discussion #2602): the rise to the threshold, the risers, the clear width, the tread and landing depths, the style, the wood's planks and stringers and the handrails, in mm. */
   stairsRise?: number;
   stairsRisers?: number;
@@ -2157,7 +2174,7 @@ export type WorkplaneShape = {
    * Building brick (lib/brick.ts): its type, its length and width in studs, its height in plates, the studs on top,
    * whether it is hollow underneath with tubes, its scale (normal 8 mm, large 16 mm, mini 4 mm) and the play in mm.
    */
-  brickType?: "block" | "slope" | "invertedSlope" | "ridge" | "round" | "cone" | "corner" | "pinHole" | "arch" | "window" | "door" | "fence" | "axle" | "pin" | "gear" | "wheel" | "hinge" | "axleHole" | "beam" | "crank" | "gutter" | "steps";
+  brickType?: "block" | "slope" | "invertedSlope" | "ridge" | "round" | "cone" | "corner" | "pinHole" | "arch" | "window" | "door" | "fence" | "axle" | "pin" | "gear" | "wheel" | "hinge" | "axleHole" | "beam" | "crank" | "gutter" | "steps" | "studHoles" | "undersideHole" | "looseStuds";
   brickLength?: number;
   brickWidth?: number;
   brickPlates?: number;
@@ -3078,6 +3095,11 @@ export type WorkplaneShape = {
    * Left out, see groupShowsPartColors() for what a group shows.
    */
   multicolor?: boolean;
+  /**
+   * Multicolor was switched on by paint on a part, not by hand: the group is still the one body it was, so a STEP file
+   * joins its touching parts of one colour. Read with multicolorIsFromPaint().
+   */
+  multicolorFromPaint?: boolean;
   /**
    * What a group does with its parts when it is resized (Discussion #526). Left out, it stretches
    * them all with it, as groups always have. "keepParts" stretches only the parts that reach across

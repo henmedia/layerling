@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { GifWriter, gifPaletteOf } from "@/lib/gifWriter";
-import { recordTurn, TURN_GIF, TURN_VIDEO, TurnCancelledError, turnAngles, turnPictureSize, type TurnPictures } from "@/lib/turnRecording";
+import { recordTurn, TURN_GIF, TURN_VIDEO, TurnCancelledError, TurnNoVideoError, turnAngles, turnPictureSize, type TurnPictures } from "@/lib/turnRecording";
 
 /* Discussion #3031: one turn of the presentation's turntable as a video or an animated GIF. */
 
@@ -104,6 +104,13 @@ describe("the turn's angles and size (Discussion #3031)", () => {
     }
   });
 
+  it("has no more pixels than Full HD in a square or a 4:3 window", () => {
+    expect(turnPictureSize(1000, 1000, 1920)).toEqual({ width: 1440, height: 1440 });
+    const size = turnPictureSize(1024, 768, 1920);
+    expect(size.width * size.height).toBeLessThanOrEqual(1920 * 1080 * 1.002);
+    expect(size.width / size.height).toBeCloseTo(4 / 3, 2);
+  });
+
   it("gives the GIF a whole number of pictures", () => {
     expect((TURN_GIF.seconds * 100) % TURN_GIF.delay).toBe(0);
     expect(Number.isInteger(TURN_VIDEO.seconds * TURN_VIDEO.rate)).toBe(true);
@@ -177,6 +184,14 @@ describe("recording the GIF (Discussion #3031)", () => {
     expect([log.closed, share, made.extension, made.blob.type]).toEqual([1, 1, "gif", "image/gif"]);
   });
 
+  it("gives no file when it is cancelled after the last picture", async () => {
+    const log = { drawn: [] as number[], closed: 0 };
+    const abort = new AbortController();
+    const running = recordTurn("gif", { open: () => source(log), signal: abort.signal, onProgress: (value) => { if (value === 1) abort.abort(); } });
+    await expect(running).rejects.toBeInstanceOf(TurnCancelledError);
+    expect(log.closed).toBe(1);
+  });
+
   it("ends at once when it is cancelled, and still closes the pictures", async () => {
     const log = { drawn: [] as number[], closed: 0 };
     const abort = new AbortController();
@@ -184,5 +199,38 @@ describe("recording the GIF (Discussion #3031)", () => {
     await expect(running).rejects.toBeInstanceOf(TurnCancelledError);
     expect(log.closed).toBe(1);
     expect(log.drawn.length).toBeLessThan(40);
+  });
+});
+
+const encoder = vi.hoisted(() => ({ takes: (_codec: string, _width: number): boolean => false, opened: [] as string[] }));
+vi.mock("mediabunny", () => ({
+  canEncodeVideo: async (codec: string, size: { width: number }) => encoder.takes(codec, size.width),
+  BufferTarget: class { buffer = new ArrayBuffer(8); },
+  CanvasSource: class { constructor(_canvas: unknown, options: { codec: string }) { encoder.opened.push(options.codec); } add = async () => undefined; },
+  Mp4OutputFormat: class {},
+  WebMOutputFormat: class {},
+  Output: class { addVideoTrack() {} start = async () => undefined; finalize = async () => undefined; cancel = async () => undefined; },
+}));
+
+describe("the size and kind of the video (Discussion #3031)", () => {
+  const film = async (takes: (codec: string, width: number) => boolean) => {
+    encoder.takes = takes;
+    const log = { opened: [] as number[], closed: 0 };
+    const open = (side: number): TurnPictures => {
+      log.opened.push(side);
+      return { width: side, height: side / 2, canvas: null as unknown as HTMLCanvasElement, draw: () => null as unknown as ImageData, close: () => { log.closed += 1; } };
+    };
+    const made = await recordTurn("video", { open, signal: new AbortController().signal, onProgress: () => undefined }).catch((error: unknown) => error);
+    expect(log.closed).toBe(log.opened.length);
+    return made;
+  };
+
+  it("takes a smaller MP4 before a WebM, and closes the pictures it does not use", async () => {
+    expect(await film((codec, width) => codec !== "avc" || width <= 1280)).toMatchObject({ extension: "mp4", width: 1280 });
+    expect(await film((codec) => codec === "vp9")).toMatchObject({ extension: "webm", width: 1920 });
+  });
+
+  it("says so when no encoder takes any size", async () => {
+    expect(await film(() => false)).toBeInstanceOf(TurnNoVideoError);
   });
 });

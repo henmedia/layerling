@@ -260,6 +260,12 @@ Wacht eerst. Sneden, groepen en randbewerkingen worden op de achtergrond bereken
 
 Meer: [Als layerling traag aanvoelt](chapter:weergave-en-werkvlak#als-layerling-traag-aanvoelt)
 
+### layerling zegt dat een deel niet kon worden geladen. Wat nu?
+
+Een bestand van het programma is niet aangekomen, of de kopie op je computer is beschadigd. Je opgeslagen ontwerpen blijven ongemoeid. Ga met een internetverbinding terug naar de startpagina en open het ontwerp opnieuw: layerling haalt een beschadigd bestand dan zelf opnieuw van de server. Blijft de melding, sluit layerling dan helemaal en start het een paar minuten later opnieuw. Wis hiervoor niet de browsergegevens: daarmee verdwijnen ook je ontwerpen.
+
+Meer: [Updates](chapter:offline-en-installeren#updates)
+
 ### De 3D-weergave blijft leeg, of een melding zegt dat ze niet kon starten. Wat nu?
 
 De browser kon WebGL niet starten, dat de 3D-weergave tekent. De oorzaak ligt bij de browser of het grafische stuurprogramma, niet bij je ontwerp, en je opgeslagen ontwerpen worden niet verwijderd. Sluit andere tabbladen met 3D-inhoud en start de browser opnieuw, zet hardwareversnelling aan, sta WebGL toe als een privacy-instelling of een extensie het blokkeert, en werk de browser en het grafische stuurprogramma bij. Een andere browser is een snelle test.
@@ -503,6 +509,12 @@ Meer: [In meerdere kleuren beschilderen](chapter:vormen#in-meerdere-kleuren-besc
 Meestal 0,2 tot 0,4 mm, afhankelijk van de printer. De pastest meet het: print de kleine plaat met zeven gaten, zoek het krapste gat waarin de pen nog draait, en vul die waarde in als de speling van je printer. Nieuwe deksels, zwaluwstaarten en schroefdraden gaan daar dan van uit.
 
 Meer: [De speling van je printer: de pastest](chapter:printen#de-speling-van-je-printer-de-pastest)
+
+### Kan ik bewegende onderdelen controleren voordat ik ze print?
+
+layerling simuleert geen beweging, scharnieren of stroming, maar je kunt de onderdelen stand voor stand controleren. {{ui:editor.tool.clearance}} toont voor elk paar of de onderdelen elkaar overlappen, raken of te krap staan. Zet bij een onderdeel dat draait het draaipunt op de as met {{ui:editor.tool.rotationPivot}}, typ een hoek onder {{ui:inspector.rotation}} en controleer opnieuw. Zo vind je alleen botsingen in de standen die je probeert.
+
+Meer: [Speling controleren](chapter:meten-en-notities#speling-controleren), [Draaien en het draaipunt instellen](chapter:selecteren-en-schikken#draaien-en-het-draaipunt-instellen)
 
 ### Waarom zegt layerling dat een onderdeel niet in de printer past?
 

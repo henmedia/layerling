@@ -260,6 +260,12 @@ Attendez d'abord. Les découpes, les groupes et le travail sur les arêtes sont 
 
 Pour en savoir plus : [Quand layerling semble lent](chapter:view-and-workplane#quand-layerling-semble-lent)
 
+### layerling dit qu'une partie n'a pas pu être chargée. Que faire ?
+
+Un fichier du programme n'est pas arrivé, ou sa copie sur votre ordinateur est endommagée. Vos designs enregistrés ne sont pas touchés. Avec une connexion internet, revenez à la page d'accueil et ouvrez de nouveau le design : layerling récupère alors lui-même le fichier endommagé sur le serveur. Si le message reste, fermez complètement layerling et relancez-le quelques minutes plus tard. N'effacez pas les données du navigateur pour cela : vos designs seraient supprimés aussi.
+
+Pour en savoir plus : [Mises à jour](chapter:offline-and-install#mises-a-jour)
+
 ### La vue 3D reste vide, ou un message dit qu'elle n'a pas pu démarrer. Que faire ?
 
 Le navigateur n'a pas pu démarrer WebGL, qui dessine la vue 3D. La cause se trouve dans le navigateur ou dans le pilote graphique, pas dans votre design, et vos designs enregistrés ne sont pas supprimés. Fermez les autres onglets avec du contenu 3D et redémarrez le navigateur, activez l'accélération matérielle, autorisez WebGL si un réglage de confidentialité ou une extension le bloque, et mettez à jour le navigateur et le pilote graphique. Essayer un autre navigateur est un test rapide.
@@ -503,6 +509,12 @@ Pour en savoir plus : [Peindre en plusieurs couleurs](chapter:shapes#peindre-en-
 En général de 0,2 à 0,4 mm, selon l'imprimante. Le test d'ajustement le mesure : imprimez la petite plaque à sept trous, trouvez le trou le plus serré dans lequel la tige tourne encore, et saisissez cette valeur comme jeu de votre imprimante. Les nouveaux couvercles, queues d'aronde et filetages partent ensuite de cette valeur.
 
 Pour en savoir plus : [Le jeu de votre imprimante : le test d'ajustement](chapter:printing#le-jeu-de-votre-imprimante-le-test-d-ajustement)
+
+### Puis-je vérifier des pièces mobiles avant de les imprimer ?
+
+layerling ne simule ni les mouvements, ni les articulations, ni les écoulements, mais vous pouvez vérifier les pièces position par position. {{ui:editor.tool.clearance}} indique pour chaque paire si les pièces se chevauchent, se touchent ou sont trop serrées. Pour une pièce qui tourne, placez son pivot sur l'axe avec {{ui:editor.tool.rotationPivot}}, saisissez un angle sous {{ui:inspector.rotation}} et vérifiez à nouveau. Vous ne trouvez ainsi que les collisions des positions que vous essayez.
+
+Pour en savoir plus : [Vérifier le jeu](chapter:measuring-and-notes#verifier-le-jeu), [Rotation et réglage du pivot](chapter:select-and-arrange#rotation-et-reglage-du-pivot)
 
 ### Pourquoi layerling dit-il qu'une pièce ne tient pas dans l'imprimante ?
 

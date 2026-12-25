@@ -93,8 +93,8 @@ export function MeshSimplifyPanel({
 }: {
   shape: WorkplaneShape;
   mouseScheme?: MouseScheme;
-  /** Takes the simplified triangle soup, in the frame of meshSimplifySourcePositions, and whether its edges were kept. */
-  onApply: (positions: number[], keepEdges: boolean) => void;
+  /** Takes the simplified triangle soup, in the frame of meshSimplifySourcePositions, and whether its edges were kept. Called off (`signal`), it changes nothing. */
+  onApply: (positions: number[], keepEdges: boolean, signal: AbortSignal) => Promise<void> | void;
   onCancel: () => void;
 }) {
   useLanguage();
@@ -130,6 +130,28 @@ export function MeshSimplifyPanel({
   const [failed, setFailed] = useState(false);
   // The lines of a large mesh take a list of six numbers per triangle from the view (48 MB and as much graphics memory
   // for two million triangles) and blur into grey anyway: they start switched off there.
+  // Apply at work: carrying the paint over can take seconds. Cancel, a body changed meanwhile and leaving call it off.
+  const [applying, setApplying] = useState(false);
+  const applyRef = useRef<AbortController | null>(null);
+  useEffect(() => () => {
+    applyRef.current?.abort();
+    applyRef.current = null;
+    setApplying(false);
+  }, [shape]);
+  const apply = async (simplified: number[]) => {
+    if (applyRef.current) return;
+    const controller = new AbortController();
+    applyRef.current = controller;
+    setApplying(true);
+    try {
+      await onApply(simplified, keepEdges, controller.signal);
+    } finally {
+      if (applyRef.current === controller) {
+        applyRef.current = null;
+        setApplying(false);
+      }
+    }
+  };
   const [showTriangles, setShowTriangles] = useState(() => sourceTriangles <= WIRE_FROM_START_TRIANGLES);
   // The worker keeps the mesh between two counts; it lets it go with the panel.
   useEffect(() => forgetSimplifySourceOffThread, []);
@@ -509,6 +531,7 @@ export function MeshSimplifyPanel({
           <input
             type="checkbox"
             checked={keepEdges}
+            disabled={applying}
             onChange={(event) => {
               const next = event.currentTarget.checked;
               setKeepEdges(next);
@@ -529,6 +552,7 @@ export function MeshSimplifyPanel({
             max={MAX_KEEP_PERCENT}
             step={1}
             value={Math.round(percent)}
+            disabled={applying}
             aria-valuetext={`${Math.round(percent)} %`}
             onChange={(event) => setTarget(clampTarget(sourceTriangles * Number(event.currentTarget.value) / 100))}
           />
@@ -538,6 +562,7 @@ export function MeshSimplifyPanel({
             type="text"
             inputMode="decimal"
             aria-label={t("simplify.keepPercent")}
+            disabled={applying}
             value={percentDraft ?? String(Math.round(percent * 10) / 10)}
             onChange={(event) => setPercentDraft(event.currentTarget.value)}
             onBlur={commitPercentDraft}
@@ -551,6 +576,7 @@ export function MeshSimplifyPanel({
             inputMode="numeric"
             data-wheel-step="100"
             aria-label={t("simplify.targetTriangles")}
+            disabled={applying}
             value={targetDraft ?? String(target)}
             onChange={(event) => setTargetDraft(event.currentTarget.value)}
             onBlur={commitTargetDraft}
@@ -560,8 +586,8 @@ export function MeshSimplifyPanel({
         </label>
         <div className="mesh-compare-actions">
           <button type="button" className="secondary" onClick={onCancel}>{t("common.cancel")}</button>
-          <button type="button" className="primary" disabled={busy || !result || !reduces || bodyLocked(shape)} onClick={() => result && onApply(result.positions, keepEdges)}>
-            {busy ? <LoaderCircle className="edge-modifier-spinner" size={17} /> : <Check size={17} />}
+          <button type="button" className="primary" disabled={busy || applying || !result || !reduces || bodyLocked(shape)} onClick={() => result && void apply(result.positions)}>
+            {busy || applying ? <LoaderCircle className="edge-modifier-spinner" size={17} /> : <Check size={17} />}
             {t("simplify.apply")}
           </button>
         </div>

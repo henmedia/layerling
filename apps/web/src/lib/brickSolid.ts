@@ -1,6 +1,7 @@
 import { BooleanGlue, BooleanOp, type OcctKernel, type ShapeHandle } from "occt-wasm";
 import { withSolidHandles, type OwnShape } from "@/lib/cadSolidHandles";
 import {
+  brickAdapterSpots,
   brickArchOpening,
   brickAxleHoleSpots,
   brickBarPlan,
@@ -13,6 +14,7 @@ import {
   brickGearOutline,
   brickHingePlan,
   brickHollowGroups,
+  brickIsAdapter,
   brickIsMotionPart,
   brickWheelGroove,
   brickBodyHeight,
@@ -55,12 +57,14 @@ const Z_TO_Y_UP = [1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0];
  */
 export const BRICK_EXACT_MAX_PIECES = 1200;
 
-/** How many round pieces the exact body joins: studs, tubes, pins, pin holes and axle holes. */
+/** How many round pieces the exact body joins: studs, tubes, pins, pin holes and axle holes, and an adapter's holes or studs. */
 export function brickPieceCount(fields: BrickFields): number {
   const settings = brickSettings(fields);
   const m = brickMeasures(settings);
   const cells = brickCells(settings);
-  const grips = settings.brickHollow && !brickIsMotionPart(settings.brickType) ? brickTubeSpots(settings, cells).length + brickPinSpots(cells).length : 0;
+  const spots = brickAdapterSpots(settings, m);
+  if (spots) return spots.centres.length;
+  const grips = (settings.brickHollow || settings.brickType === "undersideHole") && !brickIsMotionPart(settings.brickType) ? brickTubeSpots(settings, cells).length + brickPinSpots(cells).length : 0;
   const beamHoles = settings.brickType === "beam" ? 3 * settings.brickLength : 0;
   return brickStudCentres(settings).length + grips + brickPinHoles(settings, m).xs.length + brickAxleHoleSpots(settings).length + beamHoles;
 }
@@ -157,16 +161,16 @@ function cellOutline(settings: BrickSettings, m: BrickMeasures, cells: [number, 
   return [[x0, -z0], [x1, -z0], [x1, -armZ], [armX, -armZ], [armX, -z1], [x0, -z1]];
 }
 
-/** What grips the studs of the part below, for a set of cells: tubes and pins from the bottom up to `top`. */
-function grips(cad: OcctKernel, own: OwnShape, settings: BrickSettings, m: BrickMeasures, cells: [number, number][], top: number): ShapeHandle[] {
+/** What grips the studs of the part below, for a set of cells: tubes and pins from `from` (the bottom) up to `top`. */
+function grips(cad: OcctKernel, own: OwnShape, settings: BrickSettings, m: BrickMeasures, cells: [number, number][], top: number, from = 0): ShapeHandle[] {
   const out: ShapeHandle[] = [];
   for (const [gx, gz] of brickTubeSpots(settings, cells)) {
     const x = brickGridX(settings, m, gx);
     const y = -brickGridZ(settings, m, gz);
     // A brick with axle holes has solid tubes: the cross hole goes through them (cellBody).
-    out.push(settings.brickType === "axleHole" ? upright(cad, own, x, y, m.tubeOuter / 2, 0, top) : ring(cad, own, x, y, m.tubeOuter / 2, m.tubeInner / 2, 0, top));
+    out.push(settings.brickType === "axleHole" ? upright(cad, own, x, y, m.tubeOuter / 2, from, top) : ring(cad, own, x, y, m.tubeOuter / 2, m.tubeInner / 2, from, top));
   }
-  for (const [gx, gz] of brickPinSpots(cells)) out.push(upright(cad, own, brickGridX(settings, m, gx), -brickGridZ(settings, m, gz), m.pin / 2, 0, top));
+  for (const [gx, gz] of brickPinSpots(cells)) out.push(upright(cad, own, brickGridX(settings, m, gx), -brickGridZ(settings, m, gz), m.pin / 2, from, top));
   return out;
 }
 
@@ -397,6 +401,20 @@ function motionBody(cad: OcctKernel, own: OwnShape, settings: BrickSettings, m: 
   return wheel;
 }
 
+/** Holes for studs, loose studs, or the hollow under a part, as its mesh: several solids that do not touch. */
+function adapterBody(cad: OcctKernel, own: OwnShape, settings: BrickSettings, m: BrickMeasures): ShapeHandle {
+  const height = brickBodyHeight(settings);
+  const spots = brickAdapterSpots(settings, m);
+  if (spots) {
+    const pieces = spots.centres.map(({ x, z }) => upright(cad, own, x, -z, spots.diameter / 2, 0, height));
+    return pieces.length === 1 ? pieces[0] : own(cad.makeCompound(pieces));
+  }
+  const cells = brickCells(settings);
+  const inner = prism(cad, own, cellOutline(settings, m, cells, m.gap + m.wall), 0, height);
+  if (!inner) throw new Error("The brick has no outline");
+  return cut(cad, own, inner, grips(cad, own, settings, m, cells, height + 1, -1));
+}
+
 /** The arch's opening: straight sides `rise` high under half an ellipse, drawn in x and up and pushed through the width. */
 function archCutter(cad: OcctKernel, own: OwnShape, { a, b, rise }: { a: number; b: number; rise: number }, half: number): ShapeHandle {
   const y = -half - 1;
@@ -519,6 +537,8 @@ function buildBrickSolid(cad: OcctKernel, own: OwnShape, fields: BrickFields): S
   const type = settings.brickType;
   let body = brickIsMotionPart(type)
     ? motionBody(cad, own, settings, m)
+    : brickIsAdapter(type)
+      ? adapterBody(cad, own, settings, m)
     : type === "fence"
       ? fenceBody(cad, own, settings, m)
       : type === "slope" || type === "invertedSlope" || type === "ridge"

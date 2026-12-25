@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { multicolorChoiceOf } from "@/lib/groupColors";
 import { restoreGroupedChildren } from "@/lib/editorBooleans";
 import { localGroupBounds } from "@/lib/editorMeshCore";
 import { quaternionForShape } from "@/lib/geometryRotation";
@@ -6,7 +7,7 @@ import { groupLinksOf, groupMarksOf } from "@/lib/groupMarks";
 import { groupedContentScale, groupKeepsPartsOnResize } from "@/lib/groupScale";
 import { withListFolder } from "@/lib/listFolders";
 import { canPaintShape } from "@/lib/paint";
-import { rebasePaintStrokes } from "@/lib/paintMesh";
+import { withRebasedPaint } from "@/lib/paintMesh";
 import { carryShapePivot } from "@/lib/rotationPivot";
 import { withNameOf } from "@/lib/shapeCatalog";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
@@ -112,7 +113,7 @@ export function placeRecutGroup(recut: WorkplaneShape, original: WorkplaneShape)
     transparent: original.transparent,
     hidden: original.hidden,
     groupOperation: original.groupOperation,
-    multicolor: original.multicolor,
+    ...multicolorChoiceOf(original),
     groupResize: original.groupResize,
     // Pinned sizes stay on the group cut again (Discussions #2458, #2464).
     pinnedSizes: original.pinnedSizes,
@@ -138,7 +139,7 @@ export function placeRecutGroup(recut: WorkplaneShape, original: WorkplaneShape)
     elevation: middle.y + offset.y - recut.height / 2,
   };
   // Paint lay on the old body, where it stays in the world (as Done after opening a group carries it).
-  if (original.paint?.length && canPaintShape(placed)) placed.paint = rebasePaintStrokes(original.paint, original, placed);
+  const painted = original.paint?.length && canPaintShape(placed) ? withRebasedPaint(original, placed) : placed;
   // It stays in its folder of the object list and keeps shapeLock / texture mask / keep-shape zone flags.
-  return carryShapePivot(original, withListFolder(carryPreservedShapeMetadata(original, placed), original.listFolder));
+  return carryShapePivot(original, withListFolder(carryPreservedShapeMetadata(original, painted), original.listFolder));
 }

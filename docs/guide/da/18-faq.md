@@ -260,6 +260,12 @@ Vent først. Udskæringer, grupper og kantbehandlinger beregnes i baggrunden, og
 
 Mere: [Når layerling føles langsom](chapter:view-and-workplane#nar-layerling-f-les-langsom)
 
+### layerling siger, at en del ikke kunne indlæses. Hvad nu?
+
+En af programmets filer nåede ikke frem, eller kopien på din computer er beskadiget. Dine gemte designs er ikke berørt. Gå tilbage til startsiden, mens du har internet, og åbn designet igen: så henter layerling selv en beskadiget fil fra serveren. Bliver beskeden ved, så luk layerling helt, og start det igen et par minutter senere. Slet ikke browserens data af den grund: så forsvinder dine designs også.
+
+Mere: [Opdateringer](chapter:offline-and-install#opdateringer)
+
 ### 3D-visningen forbliver tom, eller en besked siger, at den ikke kunne starte. Hvad nu?
 
 Browseren kunne ikke starte WebGL, som tegner 3D-visningen. Årsagen ligger i browseren eller grafikdriveren, ikke i dit design, og dine gemte designs slettes ikke. Luk andre faner med 3D-indhold, og genstart browseren, slå hardwareacceleration til, tillad WebGL, hvis en indstilling for privatliv eller en udvidelse blokerer det, og opdatér browseren og grafikdriveren. En anden browser er en hurtig test.
@@ -503,6 +509,12 @@ Mere: [Mal i flere farver](chapter:shapes#mal-i-flere-farver)
 Som regel 0,2 til 0,4 mm, afhængigt af printeren. Pasprøven måler det: print den lille plade med syv huller, find det strammeste hul, som stiften stadig kan drejes i, og indtast den værdi som din printers spillerum. Nye låg, svalehaler og gevind tager så udgangspunkt i den.
 
 Mere: [Din printers spillerum: pasprøven](chapter:printing#din-printers-spillerum-paspr-ven)
+
+### Kan jeg kontrollere bevægelige dele, før jeg printer dem?
+
+layerling simulerer ikke bevægelse, led eller strømning, men du kan kontrollere delene én stilling ad gangen. {{ui:editor.tool.clearance}} viser for hvert par, om delene overlapper, rører hinanden eller sidder for tæt. Sæt rotationspunktet på aksen med {{ui:editor.tool.rotationPivot}} for en del, der drejer, skriv en vinkel under {{ui:inspector.rotation}}, og kontrollér igen. Det finder kun kollisioner i de stillinger, du prøver.
+
+Mere: [Tjek spillerum](chapter:measuring-and-notes#tjek-spillerum), [Rotation og indstilling af rotationspunkt](chapter:select-and-arrange#rotation-og-indstilling-af-rotationspunkt)
 
 ### Hvorfor siger layerling, at en del ikke passer i printeren?
 

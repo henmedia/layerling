@@ -1,5 +1,5 @@
 import { transformMesh } from "@/lib/editorMeshCore";
-import { BRICK_CHANGE_KEYS, brickNaturalSize, brickSettings, type BrickFields } from "@/lib/brick";
+import { BRICK_CHANGE_KEYS, brickIsCutter, brickNaturalSize, brickSettings, type BrickFields } from "@/lib/brick";
 import { brickFromSize } from "@/lib/brickResize";
 import { resizedShapeSize, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -29,6 +29,8 @@ function brickPatch(shape: WorkplaneShape, change: BrickFields, unstretch: boole
     ...settings,
     // Named even when there is none, so that turning the cross hole back, or a type without one, clears it.
     boreRotation: settings.boreRotation,
+    // A type that is taken out of a shape becomes a hole, and one that is not becomes solid again (Discussion #1865).
+    ...(brickIsCutter(settings.brickType) !== brickIsCutter(prev.brickType) ? { hole: brickIsCutter(settings.brickType) } : {}),
     width,
     depth,
     height,
@@ -55,7 +57,7 @@ export function brickSettingsPatch(shape: WorkplaneShape, change: BrickFields): 
  * within their limits and the box follows them, the middle of the underside staying in place. A size asked for as well
  * (width, depth, height, or size for the footprint) is taken as the whole studs and plates nearest to it, as a dragged
  * handle takes it: the part is never stretched. Unrelated setting edits keep a legacy stretched brick's size. A place
- * asked for is kept as asked.
+ * asked for is kept as asked, and so is whether it is a hole.
  */
 export function brickUpdatePatch(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
   if (shape.kind !== "brick" || shape.importedMesh || shape.cadBrep || shape.groupedShapes?.length) return patch;
@@ -75,7 +77,7 @@ export function brickUpdatePatch(shape: WorkplaneShape, patch: Partial<Workplane
   const fromSize = hasBoxSize ? brickFromSize({ ...shape, ...change }, wanted) : {};
   const fitted = brickPatch(shape, { ...change, ...fromSize }, hasBoxSize);
   const out: Partial<WorkplaneShape> = { ...patch, ...fitted };
-  for (const key of ["x", "z", "elevation"] as const) if (key in patch) Object.assign(out, { [key]: patch[key] });
+  for (const key of ["x", "z", "elevation", "hole"] as const) if (key in patch) Object.assign(out, { [key]: patch[key] });
   return out;
 }
 

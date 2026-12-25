@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Download, Film, ImagePlay, Minimize2, RefreshCw, X } from "lucide-react";
 import { t } from "@/lib/i18n";
 import { comboLabel } from "@/lib/keyNames";
+import { moveMenuFocus } from "@/lib/menuKeys";
 import { PRESENTATION_SHORTCUT, PREVIEW_SHORTCUT, TURNTABLE_SHORTCUT, type ViewMode } from "@/lib/viewMode";
 import type { TurnFormat } from "@/lib/turnRecording";
 import { useTurnPercent, type TurnSaving } from "@/lib/useTurnRecording";
@@ -54,7 +55,11 @@ export function ViewModeExit({ mode, onLeave, turntable, onTurntable, saving }: 
       if (!(event.target instanceof Node && menuRef.current?.contains(event.target))) setMenuOpen(false);
     };
     window.addEventListener("pointerdown", onPointerDown, true);
-    return () => window.removeEventListener("pointerdown", onPointerDown, true);
+    return () => {
+      window.removeEventListener("pointerdown", onPointerDown, true);
+      // The entry that had the focus is gone: back to the button, so the keys go on from there.
+      if (document.activeElement === document.body) menuRef.current?.querySelector<HTMLButtonElement>("button")?.focus({ preventScroll: true });
+    };
   }, [menuOpen, setMenuOpen]);
 
   const canSave = mode === "presentation" && onTurntable && saving;
@@ -93,7 +98,15 @@ export function ViewModeExit({ mode, onLeave, turntable, onTurntable, saving }: 
             </button>
           )}
           {menuOpen && !running ? (
-            <div className="view-mode-save-menu" role="menu" aria-label={t("viewMode.saveHint")}>
+            <div
+              className="view-mode-save-menu"
+              role="menu"
+              aria-label={t("viewMode.saveHint")}
+              onKeyDown={(event) => {
+                if (moveMenuFocus(event.currentTarget, event)) event.stopPropagation();
+                else if (event.key === "Tab") saving.setMenuOpen(false);
+              }}
+            >
               <button type="button" role="menuitem" disabled={saving.videoKind === null} onClick={() => save("video")}>
                 <Film size={18} strokeWidth={2} aria-hidden="true" />
                 <span>

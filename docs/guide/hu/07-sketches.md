@@ -177,7 +177,7 @@ Tegyél egy sablonképet a vázlat alá, hogy átrajzold, lásd [Kép mint minta
 
 ::: Másolás, beillesztés, duplikálás, törlés
 A {{ui:editor.tool.copy}}, a {{ui:editor.tool.paste}}, a {{ui:editor.tool.duplicate}} és a {{ui:editor.tool.delete}} a kijelölt pontokon, vonalakon és képeken működik, mint a 3D szerkesztőben; a [[Ctrl]]+[[X]] kivág.
-=> A beillesztett és a duplikált geometria 10 mm-es hézaggal az eredeti mellé kerül, egy szabad helyre, ahol nem ér hozzá meglévő vonalhoz, így sosem kapcsolódik ahhoz, ami már ott van.
+=> A beillesztett és a duplikált geometria legalább 10 mm-es hézaggal, az illesztőrács egész lépéseiben az eredeti mellé kerül, egy szabad helyre, ahol nem ér hozzá meglévő vonalhoz, így sosem kapcsolódik ahhoz, ami már ott van.
 => Kijelölve marad, így azonnal a helyére húzhatod.
 => Ha a másolatot a kívánt helyre akarod tenni, jelölj ki több részt, tartsd lenyomva az [[Alt]] billentyűt (Macen [[Option]]), és húzd valamelyik vonalukat vagy a keretük belsejét. Az egyedül kijelölt vonal ettől a húzástól inkább meggörbül.
 A {{ui:sketch.undo}} és a {{ui:sketch.redo}} egy lépést visszalép, illetve újra előrelép.

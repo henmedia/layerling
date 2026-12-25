@@ -1,4 +1,6 @@
 import { GifWriter, gifPaletteOf } from "@/lib/gifWriter";
+import { loadProgramPart } from "@/lib/lazyPanel";
+import { loadRepairing } from "@/lib/programFileRepair";
 
 /**
  * One turn round the model as a file to send (Discussion #3031): a video or an animated GIF. The pictures are drawn one
@@ -21,6 +23,11 @@ export type TurnPictures = {
 
 /** How long the film takes for the turn, how many pictures a second it shows, and how long its longer side is. */
 export const TURN_VIDEO = { seconds: 12, rate: 30, side: 1920, bitrate: 4_000_000 } as const;
+/** No picture has more than Full HD has: many encoders and players take no larger one, whatever its proportions. */
+const MAX_PIXELS = 1920 * 1080;
+/** The longer sides tried for the video, for an encoder that does not take the first. */
+const VIDEO_SIDES = [TURN_VIDEO.side, 1280, 960] as const;
+const VIDEO_CODECS = ["avc", "vp9", "vp8"] as const;
 /** A GIF counts time in hundredths of a second: 8 is 12.5 pictures a second. */
 export const TURN_GIF = { seconds: 8, delay: 8, side: 640 } as const;
 
@@ -29,11 +36,11 @@ export function turnAngles(count: number) {
   return Array.from({ length: count }, (_, index) => (index === 0 ? 0 : (-360 * index) / count));
 }
 
-/** The view's proportions with the longer side at most `side`; even numbers, as video encoders need. */
+/** The view's proportions with the longer side at most `side` and no more pixels than Full HD; even numbers, as video encoders need. */
 export function turnPictureSize(viewWidth: number, viewHeight: number, side: number) {
   const width = Math.max(1, viewWidth);
   const height = Math.max(1, viewHeight);
-  const factor = side / Math.max(width, height);
+  const factor = Math.min(side / Math.max(width, height), Math.sqrt(MAX_PIXELS / (width * height)));
   const even = (value: number) => Math.max(2, 2 * Math.round((value * factor) / 2));
   return { width: even(width), height: even(height) };
 }
@@ -45,20 +52,39 @@ export class TurnCancelledError extends Error {
   }
 }
 
-let videoKind: Promise<TurnVideoKind | null> | null = null;
+/** Nothing in this browser writes a video of the view. */
+export class TurnNoVideoError extends Error {
+  constructor() {
+    super("This browser cannot write a video");
+    this.name = "TurnNoVideoError";
+  }
+}
 
-/** The kind of video this browser can write: MP4, else WebM, else none (an old browser, or a page without https). */
-export function turnVideoKind(): Promise<TurnVideoKind | null> {
+/** The code that writes the video. A copy damaged on this computer is replaced, and a missing one offers the new version. */
+const loadVideoWriter = () => loadProgramPart(() => import("mediabunny"));
+
+let videoKind: Promise<TurnVideoKind | null | undefined> | null = null;
+
+/**
+ * The kind of video this browser can write: MP4, else WebM, else null (an old browser, or a page without https).
+ * Undefined while that cannot be told, as the code for it did not load: that says nothing about the browser.
+ */
+export function turnVideoKind(): Promise<TurnVideoKind | null | undefined> {
   videoKind ??= (async () => {
     if (typeof VideoEncoder === "undefined") return null;
-    const { canEncodeVideo } = await import("mediabunny");
-    const size = { width: TURN_VIDEO.side, height: 1080, bitrate: TURN_VIDEO.bitrate };
-    if (await canEncodeVideo("avc", size)) return "mp4";
-    return (await canEncodeVideo("vp9", size)) || (await canEncodeVideo("vp8", size)) ? "webm" : null;
+    // Asked when the presentation opens: a file that is missing then is no news to offer a new version for, only at the save.
+    const { canEncodeVideo } = await loadRepairing(() => import("mediabunny"));
+    // The same order as for the film itself.
+    for (const codec of VIDEO_CODECS) {
+      for (const side of VIDEO_SIDES) {
+        if (await canEncodeVideo(codec, { ...turnPictureSize(16, 9, side), bitrate: TURN_VIDEO.bitrate })) return codec === "avc" ? "mp4" : "webm";
+      }
+    }
+    return null;
   })().catch(() => {
     // Not loaded (offline): asked again next time.
     videoKind = null;
-    return null;
+    return undefined;
   });
   return videoKind;
 }
@@ -71,8 +97,23 @@ export type TurnRecordingOptions = {
 };
 export type TurnRecording = { blob: Blob; extension: TurnVideoKind | "gif"; width: number; height: number; seconds: number };
 
-/** Lets the page answer (Cancel, the progress) between two pictures; not tied to the screen's own drawing. */
-const breathe = () => new Promise<void>((resolve) => { setTimeout(resolve, 0); });
+/**
+ * Lets the page answer (Cancel, the progress) between two pictures; not tied to the screen's own drawing. By a message
+ * and not a timer: in a window that is covered or a tab left for another, browsers let a timer run once a second and
+ * later once a minute, and a film of some 20 seconds took over six minutes.
+ */
+const breathe = () => new Promise<void>((resolve) => {
+  if (typeof MessageChannel === "undefined") {
+    setTimeout(resolve, 0);
+    return;
+  }
+  const { port1, port2 } = new MessageChannel();
+  port1.onmessage = () => {
+    port1.close();
+    resolve();
+  };
+  port2.postMessage(null);
+});
 
 async function recordGif({ open, signal, onProgress }: TurnRecordingOptions): Promise<TurnRecording> {
   const count = Math.round((TURN_GIF.seconds * 100) / TURN_GIF.delay);
@@ -93,6 +134,7 @@ async function recordGif({ open, signal, onProgress }: TurnRecordingOptions): Pr
       onProgress((index + 1) / count);
       await breathe();
     }
+    if (signal.aborted) throw new TurnCancelledError();
     return { blob: new Blob([writer.finish()], { type: "image/gif" }), extension: "gif", width: pictures.width, height: pictures.height, seconds: TURN_GIF.seconds };
   } finally {
     pictures.close();
@@ -100,15 +142,29 @@ async function recordGif({ open, signal, onProgress }: TurnRecordingOptions): Pr
 }
 
 async function recordVideo({ open, signal, onProgress }: TurnRecordingOptions): Promise<TurnRecording> {
-  const { BufferTarget, CanvasSource, Mp4OutputFormat, Output, WebMOutputFormat, canEncodeVideo } = await import("mediabunny");
+  const { BufferTarget, CanvasSource, Mp4OutputFormat, Output, WebMOutputFormat, canEncodeVideo } = await loadVideoWriter();
   const count = TURN_VIDEO.seconds * TURN_VIDEO.rate;
   const angles = turnAngles(count);
-  const pictures = open(TURN_VIDEO.side);
+  // Asked for the very size: a tall window gives another one than the usual 16:9. A smaller MP4, as the menu says,
+  // comes before a WebM, which fewer programs open.
+  const chosen = async () => {
+    for (const codec of VIDEO_CODECS) {
+      for (const side of VIDEO_SIDES) {
+        const pictures = open(side);
+        let taken = false;
+        try {
+          if (signal.aborted) throw new TurnCancelledError();
+          taken = await canEncodeVideo(codec, { width: pictures.width, height: pictures.height, bitrate: TURN_VIDEO.bitrate });
+          if (taken) return { codec, pictures };
+        } finally {
+          if (!taken) pictures.close();
+        }
+      }
+    }
+    throw new TurnNoVideoError();
+  };
+  const { codec, pictures } = await chosen();
   try {
-    // Asked for this very size: a tall window gives another one than the usual 16:9.
-    const size = { width: pictures.width, height: pictures.height, bitrate: TURN_VIDEO.bitrate };
-    const codec = (await canEncodeVideo("avc", size)) ? "avc" : (await canEncodeVideo("vp9", size)) ? "vp9" : (await canEncodeVideo("vp8", size)) ? "vp8" : null;
-    if (!codec) throw new Error("This browser cannot write a video");
     const kind: TurnVideoKind = codec === "avc" ? "mp4" : "webm";
     const target = new BufferTarget();
     // The index of an MP4 goes to the front, so it starts at once where it is shown from the web.

@@ -98,7 +98,7 @@ KI-en arbeider med de samme funksjonene som deg, gjennom den samme veien som nå
 | `layerling_move_object` | flytter et objekt til en annen plass i objektlisten |
 | `layerling_shape_settings` | gir innstillingene for én eller flere typer former, med enheter og grenser; KI-en slår dem opp før den setter dem |
 | `layerling_create_shape` | oppretter en form: boks, sylinder, tekst (også buet), gjenge, tannhjul, skisselegeme og alle de andre |
-| `layerling_import_file` | importerer en fil slik importvinduet gjør, en farget OBJ eller 3MF som ett legeme per farge, og en 3MF med flere objekter som ett legeme per objekt |
+| `layerling_import_file` | importerer en fil slik importvinduet gjør, en farget OBJ eller 3MF som ett legeme per farge, og en 3MF med flere objekter som ett legeme per objekt, et legeme som først er lukket med alle fargene sine samlet, som ett malt legeme |
 | `layerling_add_font` | legger til en egen skrifttype for tekst fra en TrueType-, OpenType- eller WOFF-fil; den blir i nettleseren, og et design beholder bare bokstavene det bruker |
 | `layerling_list_fonts` | lister opp de innebygde skrifttypene og dine egne, med id og navn |
 | `layerling_import_mesh` | legger et trekantnett inn i designet |

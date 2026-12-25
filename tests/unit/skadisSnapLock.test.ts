@@ -22,6 +22,7 @@ import {
   skadisNeedsKernel,
   skadisPlateThickness,
   skadisSnapLockPlan,
+  type SkadisSnapLockPlan,
   type SkadisGeometryOptions,
 } from "@/lib/skadisGeometry";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
@@ -81,6 +82,25 @@ function board(columns: number[]) {
 function withoutCatches({ lock, bottom, body }: ReturnType<typeof hung>) {
   const boxes = lock.tongues.map(({ x }) => runtime.Manifold.cube([6, lock.height - lock.split, 10]).translate([x - 3, lock.split - bottom, -10]));
   return body.subtract(runtime.Manifold.union(boxes));
+}
+
+/**
+ * The tongue as a beam held at its root and pushed at the catch by `bend` mm: the force per mm for legs 6.4 mm wide in all
+ * at 2000 N/mm², and the greatest strain along it.
+ */
+function tongueBeam(lock: SkadisSnapLockPlan, bend: number) {
+  const length = lock.catchBottom + 0.8 - lock.root;
+  const steps = 1000;
+  const thickness = (up: number) => lock.tongueFront - lock.plateBack + (lock.rootFront - lock.tongueFront) * Math.max(0, 1 - up / (lock.catchBottom - lock.root));
+  let give = 0;
+  let strain = 0;
+  for (let step = 0; step < steps; step += 1) {
+    const arm = ((step + 0.5) / steps) * length;
+    const thick = thickness(length - arm);
+    give += ((12 * arm * arm) / (6.4 * thick ** 3)) * (length / steps);
+    strain = Math.max(strain, (6 * arm) / (6.4 * thick ** 2));
+  }
+  return { stiffness: 2000 / give, strain: (strain * bend) / give };
 }
 
 const settings: Options[] = [
@@ -156,7 +176,7 @@ describe("the Nordic Hook's snap lock (Discussion #2921)", () => {
       for (let off = 2 * gap - HAIR; off <= 12; off += 2) expect(free.translate([0, raised, off]).intersect(wall).volume(), `${label} in ${off}`).toBeLessThan(allowed);
       for (let lift = raised; lift >= 0; lift -= 1) expect(free.translate([0, Math.max(lift, 0.001), 2 * gap - HAIR]).intersect(wall).volume(), `${label} down ${lift}`).toBeLessThan(allowed);
       // With the plate as far off as the lip needs, the catch bends the tongue by its grip; the room takes more than that.
-      const { plateBack, tongueFront, roomFront, catchReach } = at.lock;
+      const { tongueFront, roomFront, catchReach } = at.lock;
       const bend = catchReach - 2 * gap;
       expect(bend, label).toBeGreaterThanOrEqual(1);
       expect(roomFront - tongueFront, label).toBeGreaterThan(bend + 0.3);
@@ -164,11 +184,52 @@ describe("the Nordic Hook's snap lock (Discussion #2921)", () => {
       const tops = [0.05, 0.6, 1.15].map((depth) => at.body.slice(-(2 * gap + depth)).bounds().max[1]);
       expect(tops[0], label).toBeLessThan(SKADIS_SLOT_HEIGHT);
       expect(tops[0], label).toBeGreaterThan(SKADIS_SLOT_HEIGHT - 0.6);
-      expect(tops[0] - tops[1], label).toBeGreaterThan(0.3);
-      expect(tops[1] - tops[2], label).toBeGreaterThan(0.3);
+      expect(tops[0] - tops[1], label).toBeGreaterThan(0.2);
+      expect(tops[1] - tops[2], label).toBeGreaterThan(0.2);
       // Bent as far as the room lets it, the strain at the root stays below 1.5 percent.
-      const length = at.lock.catchBottom + 0.8 - at.lock.root;
-      expect((1.5 * (tongueFront - plateBack) * (roomFront - tongueFront)) / length ** 2, label).toBeLessThan(0.015);
+      expect(tongueBeam(at.lock, roomFront - tongueFront).strain, label).toBeLessThan(0.015);
+    }
+  });
+
+  it("has a tongue stiff enough to hold, in a plate no thicker than before", () => {
+    // 1.2 mm thick from top to root it was too soft in PLA and in PETG: about 1.3 N per mm.
+    expect(MIN_SKADIS_SNAP_PLATE).toBeCloseTo(4, 9);
+    for (const options of settings) {
+      const { lock, bottom, body } = hung(hook(options));
+      const label = JSON.stringify(options);
+      const { stiffness } = tongueBeam(lock, 1);
+      expect(stiffness, label).toBeGreaterThan(4);
+      expect(stiffness, label).toBeLessThan(7);
+      // The body has the legs the plan speaks of: thick at the root, thin at the catch, with room in front all the way.
+      for (const { x, inner } of lock.tongues) {
+        const leg = (y: number) => {
+          const pieces = body.intersect(runtime.Manifold.cube([1, 0.02, 20]).translate([x + inner + 0.6, y - bottom, -1])).decompose();
+          return pieces.map((piece) => piece.boundingBox()).sort((a, b) => a.min[2] - b.min[2])[0].max[2];
+        };
+        const middle = (lock.root + lock.catchBottom) / 2;
+        expect(leg(lock.root + 0.3), label).toBeGreaterThan(2.1);
+        expect(leg(middle), label).toBeCloseTo(1.7, 1);
+        expect(leg(lock.catchBottom + 0.1), label).toBeCloseTo(1.2, 2);
+        expect(lock.roomFront - lock.rootFront, label).toBeGreaterThan(0.6);
+      }
+    }
+  });
+
+  it("bevels the back of the tongue's top edge for a fingernail, and only the tongue's", () => {
+    for (const options of settings) {
+      const { lock, bottom, body } = hung(hook(options));
+      const label = JSON.stringify(options);
+      const top = lock.height - bottom;
+      for (const { x, left } of lock.tongues) {
+        const behind = (down: number) => body.intersect(runtime.Manifold.cube([1, 0.02, 1.2]).translate([x - 0.5, top - down, 0])).boundingBox().min[2];
+        expect(behind(0.03), label).toBeCloseTo(0.7, 1);
+        expect(behind(0.9), label).toBeCloseTo(0.35, 1);
+        expect(behind(1.9), label).toBeCloseTo(0, 3);
+        // The plate beside the cuts keeps its edge.
+        if (left.cut - left.leg > 0.9 || x - left.cut - 1 < -hook(options).width / 2) continue;
+        const beside = runtime.Manifold.cube([0.5, 1, 0.5]).translate([x - left.cut - 0.6, top - 1.5, 0.01]);
+        expect(body.intersect(beside).volume(), label).toBeCloseTo(beside.volume(), 3);
+      }
     }
   });
 
@@ -179,7 +240,7 @@ describe("the Nordic Hook's snap lock (Discussion #2921)", () => {
       const label = JSON.stringify(options);
       const above = body.splitByPlane([0, 1, 0], lock.root - bottom + 1)[0].decompose();
       // Each tongue is a piece of its own: two legs joined by the catch's bridge.
-      const tongues = above.filter((piece) => piece.boundingBox().max[2] < lock.tongueFront - lock.plateBack + 0.01);
+      const tongues = above.filter((piece) => piece.boundingBox().max[2] < lock.rootFront - lock.plateBack + 0.01);
       expect(tongues.length, label).toBe(lock.tongues.length);
       for (const tongue of tongues) {
         const box = tongue.boundingBox();

@@ -58,7 +58,8 @@ describe("shape catalog", () => {
     expect(kinds.indexOf("gratingPlatform")).toBe(pattiesIndex + 6);
     expect(kinds.indexOf("vesaPlate")).toBe(pattiesIndex + 7);
     expect(kinds.indexOf("brick")).toBe(pattiesIndex + 8);
-    expect(rulerIndex).toBe(pattiesIndex + 9);
+    expect(kinds.indexOf("houseRoof")).toBe(pattiesIndex + 9);
+    expect(rulerIndex).toBe(pattiesIndex + 10);
     expect(rulerIndex).toBe(kinds.length - 1);
   });
 

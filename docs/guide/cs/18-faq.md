@@ -260,6 +260,12 @@ Nejdřív počkejte. Řezy, sloučení a práce s hranami se počítají na poza
 
 Více: [Když je Layerling pomalý](chapter:view-and-workplane#kdyz-je-layerling-pomaly)
 
+### Layerling hlásí, že se nepodařilo načíst jeho část. Co teď?
+
+Některý soubor programu nedorazil, nebo je jeho kopie ve vašem počítači poškozená. Vašich uložených návrhů se to netýká. S připojením k internetu se vraťte na úvodní stránku a otevřete návrh znovu: poškozený soubor si pak Layerling sám stáhne ze serveru. Pokud hlášení zůstane, Layerling úplně zavřete a za několik minut ho spusťte znovu. Nemažte kvůli tomu data prohlížeče: smazaly by se i vaše návrhy.
+
+Více: [Aktualizace](chapter:offline-and-install#aktualizace)
+
 ### 3D zobrazení zůstává prázdné, nebo hlášení říká, že se nepodařilo spustit. Co teď?
 
 Prohlížeč nedokázal spustit WebGL, které vykresluje 3D zobrazení. Příčina je v prohlížeči nebo ovladači grafické karty, ne ve vašem návrhu, a vaše uložené návrhy se nesmažou. Zavřete ostatní karty s 3D obsahem a restartujte prohlížeč, zapněte hardwarovou akceleraci, povolte WebGL, pokud ho blokuje nastavení soukromí nebo rozšíření, a aktualizujte prohlížeč i ovladač grafické karty. Rychlou zkouškou je jiný prohlížeč.
@@ -503,6 +509,12 @@ Více: [Malování více barvami](chapter:shapes#malovani-vice-barvami)
 Obvykle 0,2 až 0,4 mm, podle tiskárny. Změří ji test vůle: vytiskněte malou destičku se sedmi otvory, najděte nejtěsnější otvor, ve kterém se kolík ještě otáčí, a tuto hodnotu zadejte jako vůli své tiskárny. Nová víčka, rybinové spoje a závity z ní pak vycházejí.
 
 Více: [Vůle vaší tiskárny: test vůle](chapter:printing#vule-vasi-tiskarny-test-vule)
+
+### Mohu zkontrolovat pohyblivé díly ještě před tiskem?
+
+layerling nesimuluje pohyb, klouby ani proudění, ale díly můžete kontrolovat polohu po poloze. {{ui:editor.tool.clearance}} u každé dvojice ukáže, zda se díly překrývají, dotýkají nebo jsou příliš těsně u sebe. U dílu, který se otáčí, umístěte pomocí {{ui:editor.tool.rotationPivot}} střed otáčení na osu, zadejte úhel v části {{ui:inspector.rotation}} a zkontrolujte znovu. Kolize tak najdete jen v polohách, které vyzkoušíte.
+
+Více: [Kontrola vůle](chapter:measuring-and-notes#kontrola-vule), [Otáčení a střed otáčení](chapter:select-and-arrange#otaceni-a-stred-otaceni)
 
 ### Proč layerling hlásí, že se díl nevejde do tiskárny?
 

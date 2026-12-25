@@ -4,7 +4,7 @@ import manifoldModule from "manifold-3d";
 import { strToU8, zipSync } from "fflate";
 import { colorSeparatedExportMeshes, exportBodiesWithLooseHoles } from "@/lib/editorBooleans";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
-import { clearPaintedMeshCache, meshIsClosed, paintedExportFaceColors } from "@/lib/paintMesh";
+import { clearPaintedMeshCache, meshIsClosed, paintedExportFaceColors, paintedWorldMesh } from "@/lib/paintMesh";
 import { exportMeshesTo3mf } from "@/lib/threemfExport";
 import { importedShapesFrom3mf } from "@/lib/threemfImport";
 
@@ -78,18 +78,13 @@ describe("a 3MF painted in a slicer", () => {
     expect(area(mesh, colors, RED)).toBeCloseTo(300, 4);
     expect(area(mesh, colors, CREAM)).toBeCloseTo(2100, 4);
 
-    // Opened again, the export is a cream body and a red one, as layerling's own 3MF of a painted body is.
+    // Opened again, it is the same painted body.
     const bytes = exportMeshesTo3mf([{ ...mesh, color: CREAM, faceColors: colors }]);
     const again = importedShapesFrom3mf("box.3mf", bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer);
     expect(again.painted).toBe(0);
-    const red = again.shapes.find((part) => part.color === RED)!;
-    const positions = red.importedMesh!.positions;
-    let redArea = 0;
-    for (let at = 0; at < positions.length; at += 9) {
-      const u = [positions[at + 3] - positions[at], positions[at + 4] - positions[at + 1], positions[at + 5] - positions[at + 2]];
-      const w = [positions[at + 6] - positions[at], positions[at + 7] - positions[at + 1], positions[at + 8] - positions[at + 2]];
-      redArea += Math.hypot(u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]) / 2;
-    }
-    expect(redArea).toBeCloseTo(300, 3);
+    expect(again.shapes.map((part) => [part.color, part.paint?.map((stroke) => stroke.color)])).toEqual([[CREAM, [RED]]]);
+    const world = paintedWorldMesh(again.shapes[0])!;
+    expect(area(world.mesh, world.faceColors, RED)).toBeCloseTo(300, 3);
+    expect(area(world.mesh, world.faceColors, CREAM)).toBeCloseTo(2100, 3);
   });
 });

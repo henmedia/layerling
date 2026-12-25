@@ -474,6 +474,30 @@ html[data-view-mode="presentation"] .sketch-plate.panning * {
   display: none;
 }
 
+/* On a phone the menu and the note hang from the whole row, so their left side stays on the screen. */
+@media (max-width: 600px) {
+  .view-mode-save {
+    position: static;
+  }
+
+  /* Three buttons in a language with long words take two rows. */
+  .view-mode-exit {
+    left: 10px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    pointer-events: none;
+  }
+
+  .view-mode-exit > * {
+    pointer-events: auto;
+  }
+
+  .view-mode-exit > button,
+  .view-mode-save > button {
+    white-space: nowrap;
+  }
+}
+
 .view-mode-save-note.failed {
   font-weight: 600;
 }

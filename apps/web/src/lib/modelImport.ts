@@ -308,11 +308,11 @@ export async function importModelFiles(
             const cut = plan ? await splitShapeIntoHeightBandsOffThread(part, plan) : null;
             if (plan && !cut) uncut += 1;
             // Faces painted in the slicer go with the bands, each band taking the paint on its own faces.
-            const rebasePaintStrokes = cut && part.paint?.length ? (await import("@/lib/paintMesh")).rebasePaintStrokes : null;
-            const bands = cut && rebasePaintStrokes
+            const withRebasedPaint = cut && part.paint?.length ? (await import("@/lib/paintMesh")).withRebasedPaint : null;
+            const bands = cut && withRebasedPaint
               ? cut.map((band) => {
-                const paint = rebasePaintStrokes(part.paint!, part, band);
-                return paint.length ? { ...band, paint } : { ...band, paint: undefined };
+                const painted = withRebasedPaint(part, band);
+                return painted.paint?.length ? painted : { ...band, paint: undefined };
               })
               : cut;
             shapes.push(...(bands ?? [part]));
@@ -332,7 +332,8 @@ export async function importModelFiles(
           result.shapes.push(...colored.shapes);
           result.importedFileNames.push(file.name);
           const objects = "objects" in colored ? colored.objects : 1;
-          result.notes.push(t(objects > 1 ? "status.importObjectParts" : "status.importColoredParts", { name: file.name, count: colored.shapes.length, objects }));
+          // Bodies and colours are counted as one: not where a body has several colours.
+          if (objects > 1 || !("joinedColors" in colored && colored.joinedColors)) result.notes.push(t(objects > 1 ? "status.importObjectParts" : "status.importColoredParts", { name: file.name, count: colored.shapes.length, objects }));
           continue;
         }
         shape = colored.shapes[0];

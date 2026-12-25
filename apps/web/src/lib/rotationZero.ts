@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { multicolorChoiceOf } from "@/lib/groupColors";
 import { meshForShape } from "@/lib/editorMeshCore";
 import { quaternionForShape, readableEulerDegrees, rotationPatchFromQuaternion } from "@/lib/geometryRotation";
 import { noteAnchorFromWorld, noteAnchorWorld } from "@/lib/noteAnchoring";
@@ -157,7 +158,7 @@ export function groupAlignedToFrame(before: WorkplaneShape, rebuilt: WorkplaneSh
     stencilBridge: before.stencilBridge,
     groupOperation: "group",
     // Built again, the group is not a new one: it keeps the colours it showed (#1029).
-    multicolor: before.multicolor,
+    ...multicolorChoiceOf(before),
     // Its pinned sizes stay too (Discussions #2458, #2464).
     pinnedSizes: before.pinnedSizes,
     pinnedSelections: before.pinnedSelections,

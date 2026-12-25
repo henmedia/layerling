@@ -260,6 +260,12 @@ Vänta först. Skärningar, grupper och kantbearbetningar beräknas i bakgrunden
 
 Mer: [När layerling känns långsamt](chapter:view-and-workplane#naer-layerling-kaenns-langsamt)
 
+### layerling säger att en del inte kunde laddas. Vad gör jag nu?
+
+En av programmets filer kom inte fram, eller så är kopian på din dator skadad. Dina sparade designer påverkas inte. Gå tillbaka till startsidan med internetanslutning och öppna designen igen: då hämtar layerling själv en skadad fil från servern. Om meddelandet är kvar stänger du layerling helt och startar det igen några minuter senare. Rensa inte webbläsarens data för detta: då försvinner även dina designer.
+
+Mer: [Uppdateringar](chapter:offline-and-install#uppdateringar)
+
 ### 3D-vyn förblir tom, eller ett meddelande säger att den inte kunde starta. Vad gör jag nu?
 
 Webbläsaren kunde inte starta WebGL, som ritar 3D-vyn. Orsaken ligger i webbläsaren eller grafikdrivrutinen, inte i din design, och dina sparade designer tas inte bort. Stäng andra flikar med 3D-innehåll och starta om webbläsaren, slå på maskinvaruacceleration, tillåt WebGL om en sekretessinställning eller ett tillägg blockerar det, och uppdatera webbläsaren och grafikdrivrutinen. En annan webbläsare är ett snabbt test.
@@ -503,6 +509,12 @@ Mer: [Måla i flera färger](chapter:shapes#mala-i-flera-faerger)
 Oftast 0,2 till 0,4 mm, beroende på skrivaren. Passningstestet mäter det: skriv ut den lilla plattan med sju hål, hitta det trängsta hålet där stiftet fortfarande går att vrida, och ange det värdet som din skrivares spel. Nya lock, laxstjärtar och gängor utgår sedan från det.
 
 Mer: [Skrivarens spel: passningstestet](chapter:printing#skrivarens-spel-passningstestet)
+
+### Kan jag kontrollera rörliga delar innan jag skriver ut dem?
+
+layerling simulerar inte rörelser, leder eller flöden, men du kan kontrollera delarna ett läge i taget. {{ui:editor.tool.clearance}} visar för varje par om delarna överlappar, rör vid varandra eller sitter för tätt. För en del som vrider sig sätter du rotationspunkten på axeln med {{ui:editor.tool.rotationPivot}}, skriver en vinkel under {{ui:inspector.rotation}} och kontrollerar igen. Så hittar du bara kollisioner i de lägen du provar.
+
+Mer: [Kontrollera spelrum](chapter:measuring-and-notes#kontrollera-spelrum), [Vrida och ställa in rotationspunkten](chapter:select-and-arrange#vrida-och-staella-in-rotationspunkten)
 
 ### Varför säger layerling att en del inte får plats i skrivaren?
 

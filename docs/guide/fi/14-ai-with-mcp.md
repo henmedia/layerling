@@ -98,7 +98,7 @@ Tekoäly toimii samoilla toiminnoilla kuin sinä ja kulkee samaa reittiä kuin o
 | `layerling_move_object` | siirtää kohteen toiseen paikkaan kohdeluettelossa |
 | `layerling_shape_settings` | antaa yhden tai useamman muototyypin asetukset yksiköineen ja rajoineen; tekoäly tarkistaa ne ennen arvojen asettamista |
 | `layerling_create_shape` | luo muodon: laatikon, sylinterin, tekstin (myös kaarevan), kierteen, hammaspyörän, luonnoskappaleen ja kaikki muut muodot |
-| `layerling_import_file` | tuo tiedoston samalla tavalla kuin tuonti-ikkuna: värillisen OBJ- tai 3MF-tiedoston yksi kappale väriä kohden ja useita kohteita sisältävän 3MF-tiedoston yksi kappale kohdetta kohden |
+| `layerling_import_file` | tuo tiedoston samalla tavalla kuin tuonti-ikkuna: värillisen OBJ- tai 3MF-tiedoston yksi kappale väriä kohden ja useita kohteita sisältävän 3MF-tiedoston yksi kappale kohdetta kohden; kappale, joka on suljettu vasta kaikkien väriensä kanssa yhdessä, tulee yhtenä maalattuna kappaleena |
 | `layerling_add_font` | lisää oman fontin tekstiä varten TrueType-, OpenType- tai WOFF-tiedostosta; fontti säilyy selaimessa, ja suunnitelma säilyttää vain käyttämänsä kirjaimet |
 | `layerling_list_fonts` | luettelee sisäänrakennetut ja omat fontit tunnisteineen ja nimineen |
 | `layerling_import_mesh` | tuo kolmioverkon suunnitelmaan |

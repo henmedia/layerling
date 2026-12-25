@@ -21,7 +21,7 @@ describe("audit gp-01: start page storage, cross-tab sync, and races", () => {
   it("initializes projectsJsonRef on mount and re-hydrates thumbnails on cross-tab storage events", async () => {
     const source = await fs.readFile(path.join(process.cwd(), "apps/web/src/app/page.tsx"), "utf8");
     expect(source).toContain('projectsJsonRef.current = window.localStorage.getItem(PROJECTS_STORAGE_KEY) ?? "[]"');
-    expect(source).toContain("withStoredThumbnails(readProjects(), knownDesignThumbnails)");
+    expect(source).toContain("withStoredThumbnails(joinDesignLists(listed, mine, deleted), knownDesignThumbnails)");
 
     // Functional check on withStoredThumbnails: thumbnails survive a cross-tab list reload with thumbnailUrl: null.
     const stored = [{ id: "d1", thumbnailUrl: null }, { id: "d2", thumbnailUrl: "https://example/t.png" }];
@@ -42,6 +42,6 @@ describe("audit gp-01: start page storage, cross-tab sync, and races", () => {
     expect(claimCalls.length).toBe(2);
     expect(source).toContain("await settledProjectSaves(projectShapeSaveQueuesRef.current, project.id);");
     expect(source).toContain("await settledProjectSaves(projectShapeSaveQueuesRef.current, designs[index].id);");
-    expect(source).toContain("Promise.all(removals).then(() => deleteHiddenCopies(deleted, remainingIds))");
+    expect(source).toMatch(/Promise\.all\(removals\)\s*\.then\(\(\) => deleteHiddenCopies\(deleted, /);
   });
 });

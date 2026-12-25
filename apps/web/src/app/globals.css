@@ -7841,8 +7841,10 @@ html[data-theme="dark"] .visibility-hidden-badge {
 .sketch-axis-lock-line.axis-y { --axis-lock-color: #3fae5a; }
 .axis-lock-badge.axis-z { --axis-lock-color: #3b82f6; }
 
+/* The bar over a selection stands there too; the badge shows while a point is held, so it lies on top. */
 .sketch-workspace-stage .axis-lock-badge {
   top: 86px;
+  z-index: 11;
 }
 
 html[data-theme="dark"] .axis-lock-badge {
@@ -8528,9 +8530,10 @@ html[data-theme="dark"] .sketch-shape-options .unit {
   fill: #897560;
 }
 
+/* Below the badge that picks what the sketch becomes (56 px and its own height), which it used to cover. */
 .sketch-point-actions {
   position: absolute;
-  top: 44px;
+  top: 86px;
   left: 50%;
   z-index: 10;
   display: flex;
@@ -8612,6 +8615,12 @@ html[data-theme="dark"] .sketch-shape-options .unit {
 
   .sketch-point-actions button {
     min-width: 35px;
+  }
+
+  /* Along a path the badge has three fields and goes on in a second row here. */
+  .sketch-mode-badge:has(.sketch-sweep-end-size) ~ .sketch-point-actions,
+  .sketch-workspace-stage .sketch-mode-badge:has(.sketch-sweep-end-size) ~ .axis-lock-badge {
+    top: 112px;
   }
 }
 
@@ -13033,6 +13042,12 @@ html[data-theme="dark"] .property-defaults-actions button {
   color: #867563;
   font-size: 15px;
   font-weight: 650;
+}
+
+/* Choices too long for a field beside its label ("Counterclockwise" with the reset arrow, Discussion #3055): the field takes the row below. */
+.select-property.select-property-wide {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
 }
 
 /* Short labels still start their fields at the same place. */

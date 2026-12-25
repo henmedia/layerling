@@ -121,7 +121,7 @@ Tandhjul, Hirth-kobling og remskive passer på en motoraksel med flade: under {{
 
 {{ui:shape.bearing}} under {{ui:library.section.mechanics}} bygger et print-in-place glideleje af to adskilte koncentriske ringe, der ligger fladt på byggepladen uden støtte. Det starter i standardstørrelsen 608 (8 mm {{ui:prop.bearingBore}}, 22 mm {{ui:prop.bearingOuterDiameter}}, 7 mm {{ui:prop.bearingWidth}}) med {{ui:prop.bearingPreset}} og frit redigerbare mål. En 45° V-vulst på inderringen griber ind i en rille i yderringen ({{ui:prop.bearingRidgeDepth}}) med det valgte radiale spillerum ({{ui:prop.bearingClearance}}, fra printerens spillerum eller 0,4 mm). Begge ringe forbliver adskilte dele i den eksakte CAD-krop, i STEP-eksport og i afstandstesten ({{ui:clearance.splitParts}}).
 
-![Et leje af to adskilte ringe, der printes i ét stykke, med størrelsesforvalg, boring, udvendig diameter og bredde i indstillingerne.](shot:bearing)
+![Et leje af to adskilte ringe, der printes i ét stykke, med standardstørrelse, boring, ydre diameter og bredde i indstillingerne.](shot:bearing)
 
 ## Fjedre
 
@@ -286,7 +286,7 @@ Passer til IKEA Skådis-hulplader: slidser på 5 × 15 mm i et 40 mm gitter, pla
 
 {{ui:prop.skadisHookStyle}} giver pladen en egen holder foran på de samme kroge: {{ui:skadis.styleStandard}} er den rene plade som før, {{ui:skadis.styleJ}} en arm der bøjer opad (med {{ui:prop.skadisOpening}} til hovedtelefoner eller kabler), {{ui:skadis.styleDouble}} to lige arme med opbøjet ende, {{ui:skadis.styleFork}} to grene med {{ui:prop.skadisForkGap}} til tænger eller skruetrækkere, {{ui:skadis.styleShelf}} en lille hylde med hævet forkant og {{ui:skadis.stylePins}} en række pinde med knopper til nøgler; {{ui:prop.skadisArm}} (en del af dybden, pladen beholder sin tykkelse), {{ui:prop.skadisArmThickness}} og {{ui:prop.skadisTip}} tilpasser dem til større ting, inden for pladens bredde og højde.
 
-{{ui:prop.skadisSnapLock}} holder krogen i hulpladen, når du tager noget af den, slået fra indtil du slår det til. Over hver krog i den øverste række er en fjedrende tunge skåret fri på bagsiden af krogpladen, og når krogen falder på plads, klikker tungens hage ind i slidsens øverste ende. Tag krogen af ved at trække den mod dig og løfte den fast. Krogpladen dækker da hele slidsen, derfor sidder krogene 9 mm lavere på den, og den er mindst 11 mm bred, 26 mm høj og 4 mm tyk. Print sådan en krog stående, som den hænger, med support kun under krogene: liggende på forsiden ville tungen blive printet i luften. Til en enkelt pind, der klikker fast, er der {{ui:shape.skadisSnapPeg}}.
+{{ui:prop.skadisSnapLock}} holder krogen i hulpladen, når du tager noget af den, slået fra indtil du slår det til. Over hver krog i den øverste række er en fjedrende tunge skåret fri på bagsiden af krogpladen, og når krogen falder på plads, klikker tungens hage ind i slidsens øverste ende. Tag krogen af ved at trække den mod dig og løfte den fast. Det er lettest med en fingernegl bag tungens skrå overkant: træk tungen mod dig og løft. Krogpladen dækker da hele slidsen, derfor sidder krogene 9 mm lavere på den, og den er mindst 11 mm bred, 26 mm høj og 4 mm tyk. Print sådan en krog stående, som den hænger, med support kun under krogene: liggende på forsiden ville tungen blive printet i luften. Til en enkelt pind, der klikker fast, er der {{ui:shape.skadisSnapPeg}}.
 
 Sæt det, den skal holde – et krus, en hylde, en kasse – mod pladens forside, og gruppér de to til én del. Hæng den op ved at skubbe krogene lige ind i slidserne og lade delen glide ned; løft den for at tage den af. Print den liggende på forsiden med krogene opad og med support under læberne, der rækker ned bag tavlen.
 
@@ -302,7 +302,7 @@ Kasse og krus får flere kroge, når de bliver større: trukket bredere får de 
 
 {{ui:prop.skadisHookEveryRow}}: Hver række på bagsiden får en krog med læbe i stedet for en enkel tap, så en stor, men let kasse eller kop holder i hver række og ikke løfter sig forneden. Alle læber glider bag pladen samtidig, når du hænger den op.
 
-{{ui:prop.skadisSnapLock}}: En fjedrende tunge i bagvæggen klikker ind i slidsen over hver øverste krog, så kassen eller koppen bliver siddende i hulpladen, når du tager noget op af den. Tag den af ved at trække den mod dig og løfte den fast. Bagvæggen er da mindst 4 mm tyk, hvilket tager lidt plads indvendigt; delen er mindst 11 mm bred og 26 mm høj, og krogene sidder 9 mm lavere på den. Print den stående, med support kun under krogene, ikke i de tynde spalter.
+{{ui:prop.skadisSnapLock}}: En fjedrende tunge i bagvæggen klikker ind i slidsen over hver øverste krog, så kassen eller koppen bliver siddende i hulpladen, når du tager noget op af den. Tag den af ved at trække den mod dig og løfte den fast. Det er lettest med en fingernegl bag tungens skrå overkant: træk tungen mod dig og løft. Bagvæggen er da mindst 4 mm tyk, hvilket tager lidt plads indvendigt; delen er mindst 11 mm bred og 26 mm høj, og krogene sidder 9 mm lavere på den. Print den stående, med support kun under krogene, ikke i de tynde spalter.
 
 {{ui:prop.skadisHookMarks}} lader dig vælge, hvilken slids på bagsiden der får en krog, en tap eller ingenting, på krogpladen som på kassen og bægeret. Slået til viser et gitter hver plads set forfra, den øverste række øverst, udfyldt som delen havde den; et klik gør en krog til en tap, en tap til ingenting og ingenting igen til en krog. En krog har sin læbe bag pladen og bærer delen, en tap hviler kun i sin slids og holder delen lige. Linjen under bredden tæller så kroge, tapper og tomme pladser, og uden en eneste krog advarer panelet. Trækkes delen større, får de nye pladser det, delen selv ville sætte; slået fra sætter den igen dem alle selv.
 
@@ -348,13 +348,13 @@ Det er nemmere med {{ui:prop.tClipSeatHole}} i sædets egenskaber: sæt {{ui:pro
 
 {{ui:shape.skadisSnapPeg}} er en enkelt pind til at hænge ting på, som klikker fast i en slids. Så bliver den siddende i pladen, når du tager noget af den. Print den liggende, som den sættes ind; den behøver ingen support. Tryk den ind i slidsen med næsen nedad, til den klikker: den tynde fjeder øverst presser pinden nedad, og næsen falder ned bag pladen. Tag den af ved at løfte den fast mod fjederen og trække den ud. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} og {{ui:prop.skadisTip}} bestemmer armen. Mål din plade til {{ui:prop.skadisBoard}}, og gør {{ui:prop.skadisClearance}} mindre hvis pinden vakler, større hvis den er svær at trykke ind.
 
-![Formen Nordic Hook med delen sat til Snap peg og dens indstillinger: armlængde, armtykkelse og spidshøjde.](shot:skadis-snap-peg)
+![Formen Nordic Hook med delen sat til Klikpind og dens indstillinger: armlængde, armtykkelse og spidsens højde.](shot:skadis-snap-peg)
 
 ### French cleat
 
 {{ui:shape.frenchCleat}} under {{ui:library.section.wallSystem}} hænger ting på væggen, så de kan løftes af igen: to lister med hver sin skrå kant. Den ene skrues på væggen med den skrå kant opad og hældende ind mod væggen, den anden sidder med den skrå kant nedad på bagsiden af det, der hænger der. Vægten trækker de skrå kanter sammen og genstanden ind mod væggen.
 
-![En fransk liste (French cleat): to skinner, hvis skråninger hager sig i hinanden, og kortet med skinner, længde, skinnehøjde, tykkelse, vinkel og spillerum.](shot:french-cleat)
+![En French cleat: to lister, hvis skrå kanter hager sig i hinanden, og kortet med lister, længde, listehøjde, tykkelse, vinkel og spil.](shot:french-cleat)
 
 {{ui:frenchCleat.part}} laver begge lister ved siden af hinanden eller kun en: {{ui:frenchCleat.part.wall}} eller {{ui:frenchCleat.part.hanger}}. Begge ligger på deres store flade og kan derfor printes uden støtte. På væglisten vender den store flade med skruehovederne ud i rummet, på den anden vender den mod væggen. Vil du forbinde den anden med et legeme, så vend den om, sæt den lille flade på legemets bagside, og gruppér de to; sæt {{ui:frenchCleat.screws}} til 0 til det.
 

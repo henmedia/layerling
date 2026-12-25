@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { multicolorChoiceOf } from "@/lib/groupColors";
 import { buildGroupedShapeFromSelection, groupedShape } from "@/lib/editorBooleans";
 import { t } from "@/lib/i18n";
 import { createLocalId } from "@/lib/localIds";
@@ -195,7 +196,7 @@ export async function regeneratedSbcBoardShape(old: WorkplaneShape, settings: Sb
     id: old.id,
     name: ownName ? old.name : built.name,
     ...(old.multicolor === false ? { color: old.color } : {}),
-    ...(old.multicolor !== undefined ? { multicolor: old.multicolor } : {}),
+    ...(old.multicolor !== undefined ? multicolorChoiceOf(old) : {}),
     ...place,
     rotation: old.rotation,
     rotationX: old.rotationX,

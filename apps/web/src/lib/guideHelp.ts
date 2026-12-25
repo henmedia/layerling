@@ -230,7 +230,8 @@ export function lookupHelp(prepared: GuidePrepared[], name: string, language: La
   const [open, close] = info.quotes;
   const hits: GuideHit[] = guideSearch(prepared, name, 60, info.asciiUmlauts);
   const foldedName = guideFold(name);
-  const quoted = guideFold(`${open}${name}${close}`);
+  // The index is one line with plain spaces, also where a page keeps a French quotation mark at its word.
+  const quoted = guideFold(`${open}${name}${close}`.replace(/\s+/g, " "));
   const ranked = hits
     .map((hit) => {
       let score = hit.score;

@@ -1325,6 +1325,19 @@ function libraryTileScene(name, key) {
 }
 libraryTileScene("energy-chain", "shape.energyChain");
 libraryTileScene("french-cleat", "shape.frenchCleat");
+// The egg in one piece with its crack behind, the two halves that screw together before it, whose settings show.
+scenes["egg"] = async (ctx) => {
+  await freshEditor(ctx);
+  const cracked = await create(ctx, { kind: "egg", x: 0, z: -44, eggParts: "crack", color: "#4f9fd0" });
+  const halves = await create(ctx, { kind: "egg", x: 0, z: 14, eggParts: "screw", color: "#e8b84a" });
+  await ctx.wait(3000);
+  await select(ctx, [cracked, halves]);
+  await frameSelection(ctx);
+  await select(ctx, [halves]);
+  await ctx.reveal(ctx.t("prop.eggParts"));
+  await quiet(ctx);
+  await ctx.shot("egg");
+};
 // The snap peg is the Nordic Hook shape with its part set to Snap Peg, so it is made that way.
 scenes["skadis-snap-peg"] = async (ctx) => {
   await freshEditor(ctx);

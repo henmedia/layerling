@@ -1,5 +1,5 @@
 import { transformMesh } from "@/lib/editorMeshCore";
-import { normalizePictureFrameSettings, type PictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
+import { normalizePictureFrameSettings, type NormalizedPictureFrameSettings, type PictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
 import { pictureFrameNaturalSize } from "@/lib/pictureFrameShape";
 import { resizedShapeSize, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -28,10 +28,16 @@ export function pictureFrameSwapPatch(shape: WorkplaneShape): Partial<WorkplaneS
   return fittedPatch(shape, { artWidth: artHeight, artHeight: artWidth }, true);
 }
 
+/** These settings with a change laid over them. A hingeFlat that is neither true nor false is no choice, so what was there stays. */
+function changedSettings(settings: PictureFrameSettings | undefined, change: PictureFrameSettings): NormalizedPictureFrameSettings {
+  const before = normalizePictureFrameSettings(settings);
+  return normalizePictureFrameSettings({ ...before, ...change, hingeFlat: typeof change.hingeFlat === "boolean" ? change.hingeFlat : before.hingeFlat });
+}
+
 /** The changed settings with the box fitted to them; with `swapStretch` the stretch across becomes the one along and the other way round. */
 function fittedPatch(shape: WorkplaneShape, change: PictureFrameSettings, swapStretch: boolean): Partial<WorkplaneShape> {
   const before = pictureFrameNaturalSize(shape.pictureFrame);
-  const pictureFrame = normalizePictureFrameSettings({ ...normalizePictureFrameSettings(shape.pictureFrame), ...change });
+  const pictureFrame = changedSettings(shape.pictureFrame, change);
   const after = pictureFrameNaturalSize(pictureFrame);
   const ratio = (box: number, own: number) => (Number.isFinite(box) && box > 0 && own > 0 ? box / own : 1);
   const across = ratio(shapeWidth(shape), before.width);
@@ -52,6 +58,14 @@ function fittedPatch(shape: WorkplaneShape, change: PictureFrameSettings, swapSt
     z: shape.z + was[2] - now[2],
     elevation: (shape.elevation ?? 0) + was[1] - now[1],
   };
+}
+
+/**
+ * The settings of a new frame: what is asked for, laid over the defaults. Only a frame from a file can lack a setting that
+ * came later, so a new hinge closes flat unless it is asked not to.
+ */
+export function newPictureFrameSettings(requested: PictureFrameSettings): NormalizedPictureFrameSettings {
+  return changedSettings(undefined, requested);
 }
 
 /**
