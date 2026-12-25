@@ -1713,6 +1713,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "offset.cancel": "オフセットをキャンセル",
   "offset.errorFailed": "この距離ではボディを拡大・縮小できませんでした。より小さい距離を選んでください。",
   "offset.errorMeshTooDense": "ボディを拡大・縮小できませんでした：{count} 個の三角形からなるメッシュで、メッシュとしてオフセットできるのは {limit} 個までです。右クリックメニューの「メッシュを簡略化」で減らしてから、もう一度お試しください。",
+  "offset.errorSidewaysMesh": "このボディでは「側面のみ」を使えません：単純な三角形でできているためです。「側面のみ」をオフにして、もう一度お試しください。",
   "offset.errorBody": "{name}: {message}",
   "status.offsetGrown": "{size} 拡大しました",
   "status.offsetShrunk": "{size} 縮小しました",

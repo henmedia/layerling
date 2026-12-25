@@ -1705,6 +1705,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "offset.cancel": "ยกเลิกออฟเซ็ต",
   "offset.errorFailed": "ขยายหรือหดชิ้นงานตามระยะนี้ไม่ได้ กรุณาเลือกระยะที่น้อยลง",
   "offset.errorMeshTooDense": "ขยายหรือหดชิ้นงานไม่ได้: เป็นเมชที่มีสามเหลี่ยม {count} รูป และออฟเซ็ตเป็นเมชได้ไม่เกิน {limit} ลดจำนวนด้วย ทำเมชให้เรียบง่าย ในเมนูคลิกขวา แล้วลองอีกครั้ง",
+  "offset.errorSidewaysMesh": "“เฉพาะด้านข้าง” ใช้กับวัตถุนี้ไม่ได้ เพราะประกอบด้วยสามเหลี่ยมธรรมดา ปิด “เฉพาะด้านข้าง” แล้วลองอีกครั้ง",
   "offset.errorBody": "{name}: {message}",
   "status.offsetGrown": "ขยายแล้ว {size}",
   "status.offsetShrunk": "หดแล้ว {size}",

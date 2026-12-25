@@ -1743,6 +1743,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "offset.cancel": "ביטול ההיסט",
   "offset.errorFailed": "לא ניתן היה להגדיל או להקטין את הגוף במרחק הזה. כדאי לבחור מרחק קטן יותר.",
   "offset.errorMeshTooDense": "לא ניתן היה להגדיל או להקטין את הגוף: זו רשת של {count} משולשים, וכרשת אפשר להסיט עד {limit}. כדאי להקטין אותה עם פישוט רשת בתפריט הלחיצה הימנית ולנסות שוב.",
+  "offset.errorSidewaysMesh": "\"צדדים בלבד\" לא פועל על הגוף הזה: הוא מורכב ממשולשים פשוטים. כבו את \"צדדים בלבד\" ונסו שוב.",
   "offset.errorBody": "{name}: {message}",
   "status.offsetGrown": "הוגדל ב-{size}",
   "status.offsetShrunk": "הוקטן ב-{size}",

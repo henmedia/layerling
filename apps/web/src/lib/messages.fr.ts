@@ -1707,6 +1707,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "offset.cancel": "Annuler le décalage",
   "offset.errorFailed": "Le corps n'a pas pu être agrandi ou réduit de cette distance. Choisissez une distance plus petite.",
   "offset.errorMeshTooDense": "Le corps n'a pas pu être agrandi ou réduit : c'est un maillage de {count} triangles, et l'on peut décaler jusqu'à {limit} triangles en maillage. Réduisez-le avec Simplifier le maillage dans le menu du clic droit, puis réessayez.",
+  "offset.errorSidewaysMesh": "« Côtés seulement » ne fonctionne pas sur ce corps : il est fait de simples triangles. Désactivez « Côtés seulement » et réessayez.",
   "offset.errorBody": "{name}: {message}",
   "status.offsetGrown": "Agrandi de {size}",
   "status.offsetShrunk": "Réduit de {size}",

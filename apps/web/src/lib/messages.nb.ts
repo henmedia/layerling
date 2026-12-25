@@ -1705,6 +1705,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "offset.cancel": "Avbryt forskyvning",
   "offset.errorFailed": "Legemet kunne ikke utvides eller krympes med denne avstanden. Velg en mindre avstand.",
   "offset.errorMeshTooDense": "Legemet kunne ikke utvides eller krympes: det er et nett med {count} trekanter, og opptil {limit} stk. kan forskyves som et nett. Reduser antallet med «Forenkle nett» i høyreklikkmenyen og prøv igjen.",
+  "offset.errorSidewaysMesh": "«Bare sider» virker ikke på dette legemet: det består av vanlige trekanter. Slå av «Bare sider» og prøv igjen.",
   "offset.errorBody": "{name}: {message}",
   "status.offsetGrown": "Utvidet med {size}",
   "status.offsetShrunk": "Krympet med {size}",

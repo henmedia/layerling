@@ -1705,6 +1705,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "offset.cancel": "오프셋 취소",
   "offset.errorFailed": "이 거리만큼 바디를 키우거나 줄일 수 없습니다. 더 작은 거리를 선택하세요.",
   "offset.errorMeshTooDense": "바디를 키우거나 줄일 수 없습니다. 이 바디는 삼각형 {count}개의 메시이며, 메시 오프셋은 최대 {limit}개까지만 가능합니다. 마우스 오른쪽 버튼 메뉴의 '메시 단순화'로 삼각형 수를 줄인 뒤 다시 시도하세요.",
+  "offset.errorSidewaysMesh": "이 바디에는 ‘측면만’을 쓸 수 없습니다. 단순한 삼각형으로 이루어져 있기 때문입니다. ‘측면만’을 끄고 다시 시도하세요.",
   "offset.errorBody": "{name}: {message}",
   "status.offsetGrown": "{size}만큼 키웠습니다",
   "status.offsetShrunk": "{size}만큼 줄였습니다",

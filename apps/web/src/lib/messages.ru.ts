@@ -1780,6 +1780,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "offset.cancel": "Отменить смещение",
   "offset.errorFailed": "Тело не удалось увеличить или уменьшить на это расстояние. Выберите меньшее расстояние.",
   "offset.errorMeshTooDense": "Тело не удалось увеличить или уменьшить: это сетка из {count} треугольников, а как сетку можно сместить не более {limit}. Уменьшите её через «Упростить сетку» в контекстном меню и попробуйте снова.",
+  "offset.errorSidewaysMesh": "«Только вбок» не работает для этого тела: оно состоит из простых треугольников. Отключите «Только вбок» и попробуйте ещё раз.",
   "offset.errorBody": "{name}: {message}",
   "status.offsetGrown": "Увеличено на {size}",
   "status.offsetShrunk": "Уменьшено на {size}",

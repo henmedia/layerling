@@ -1717,6 +1717,7 @@ export const MESSAGES_EN = {
   "offset.cancel": "Cancel offset",
   "offset.errorFailed": "The body could not be grown or shrunk by this distance. Please choose a smaller distance.",
   "offset.errorMeshTooDense": "The body could not be grown or shrunk: it is a mesh of {count} triangles, and up to {limit} can be offset as a mesh. Reduce it with Simplify mesh in the right-click menu and try again.",
+  "offset.errorSidewaysMesh": "Sides only does not work on this body: it is made of plain triangles. Switch “Sides only” off and try again.",
   "offset.errorBody": "{name}: {message}",
   "status.offsetGrown": "Grown by {size}",
   "status.offsetShrunk": "Shrunk by {size}",
