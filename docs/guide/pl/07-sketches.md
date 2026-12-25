@@ -177,7 +177,7 @@ Podłóż pod szkic obraz wzorcowy, aby go obrysować, zobacz [Obraz jako wzorze
 
 ::: Kopiowanie, wklejanie, duplikowanie, usuwanie
 {{ui:editor.tool.copy}}, {{ui:editor.tool.paste}}, {{ui:editor.tool.duplicate}} i {{ui:editor.tool.delete}} działają na zaznaczone punkty, linie i obrazy, jak w edytorze 3D. [[Ctrl]]+[[X]] wycina.
-=> Wklejona i zduplikowana geometria ląduje obok oryginału z odstępem 10 mm, w wolnym miejscu, w którym nie dotyka żadnej istniejącej linii, więc nigdy nie łączy się z tym, co już jest.
+=> Wklejona i zduplikowana geometria ląduje obok oryginału z odstępem co najmniej 10 mm, o pełne kroki siatki przyciągania, w wolnym miejscu, w którym nie dotyka żadnej istniejącej linii, więc nigdy nie łączy się z tym, co już jest.
 => Zostaje zaznaczona, więc możesz od razu przeciągnąć ją na miejsce.
 => Aby położyć kopię dokładnie tam, gdzie chcesz, zaznacz kilka elementów, przytrzymaj [[Alt]] (na Macu [[Option]]) i przeciągnij jedną z ich linii lub wnętrze ich ramki. Pojedyncza zaznaczona linia zostaje tym przeciągnięciem wygięta.
 {{ui:sketch.undo}} i {{ui:sketch.redo}} cofają krok i przywracają go.

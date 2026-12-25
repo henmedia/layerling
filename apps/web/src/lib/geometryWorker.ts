@@ -14,6 +14,8 @@ import { analyseMoldForShapes, moldForShapes, type MoldAnalysisResult, type Mold
 import { checkPrint, type PrintCheckOptions, type PrintCheckResult } from "@/lib/printCheck";
 import { overhangFigures, type OverhangFigures } from "@/lib/overhangFigures";
 import { checkLayers, type LayerCheckOptions, type LayerCheckResult } from "@/lib/layerCheck";
+import { partColorFaces, type PartColorFaces, type PartColorInput } from "@/lib/partColorFaces";
+import { simplifiedMeshShape } from "@/lib/simplifiedMeshShape";
 import { resultMeshes, type GeometryTask, type GeometryWorkerRequest, type GeometryWorkerResponse } from "@/lib/geometryWorkerTypes";
 import { gridfinityHasLabelText } from "@/lib/gridfinityGeometry";
 import { rememberPreparedDisplay } from "@/lib/importedMeshDisplay";
@@ -384,9 +386,15 @@ function splitShapeOffThread(shape: WorkplaneShape, plane: SplitPlane, connector
 /**
  * splitShapesByPlane (lib/editorBooleans.ts) with each cut made off the page, with connectors when they are asked for - or,
  * with `stretch`, each body made that much longer at the plane (Discussions #506, #1569); a group with `rebuildGroup` part by part, so it stays a group (Discussion #1707).
+ * `asOneBody` is what a shape that is cut whole goes in as, `asHalf` what each of its two halves comes out as
+ * (groupColorsAsPaint.ts): only the cut itself knows whether a group, or one inside it, went whole or part by part.
  */
-export function splitShapesByPlaneOffThread(targets: readonly WorkplaneShape[], plane: SplitPlane, stillCurrent: () => boolean, signal?: AbortSignal, connectors?: SplitConnectorOptions, stretch?: number, rebuildGroup?: RebuildStretchedGroup, stretchOptions?: StretchOptions): Promise<SplitShapesOutcome> {
-  return splitShapesByPlane(targets, plane, stillCurrent, (shape, shapePlane, asked, length, options) => splitShapeOffThread(shape, shapePlane, asked, length, signal, false, options), connectors, stretch, rebuildGroup, stretchOptions);
+export function splitShapesByPlaneOffThread(targets: readonly WorkplaneShape[], plane: SplitPlane, stillCurrent: () => boolean, signal?: AbortSignal, connectors?: SplitConnectorOptions, stretch?: number, rebuildGroup?: RebuildStretchedGroup, stretchOptions?: StretchOptions, asOneBody: (shape: WorkplaneShape) => WorkplaneShape = (shape) => shape, asHalf?: (shape: WorkplaneShape, half: WorkplaneShape) => WorkplaneShape): Promise<SplitShapesOutcome> {
+  return splitShapesByPlane(targets, plane, stillCurrent, async (shape, shapePlane, asked, length, options) => {
+    const cut = await splitShapeOffThread(asOneBody(shape), shapePlane, asked, length, signal, false, options);
+    // The dowels come after the two halves.
+    return asHalf && !("missed" in cut) && cut.parts ? { ...cut, parts: cut.parts.map((part, index) => (index < 2 ? asHalf(shape, part) : part)) } : cut;
+  }, connectors, stretch, rebuildGroup, stretchOptions);
 }
 
 /**
@@ -755,6 +763,28 @@ export async function simplifyKeptSourceOffThread(positions: ArrayLike<number>, 
   return "missing" in second ? runFallback(onPage, signal) : second;
 }
 
+/**
+ * simplifiedMeshShape off the page for a body with paint read from a file: finding the simplified faces' colours took the
+ * page up to 7 s. Called off, it is stopped at once and never answers.
+ */
+export function simplifiedMeshShapeOffThread(shape: WorkplaneShape, positions: number[], signal?: AbortSignal): Promise<WorkplaneShape | null> {
+  const onPage = async () => simplifiedMeshShape(shape, positions);
+  if (!shape.paint?.some((stroke) => stroke.mode === "faces")) return runFallback(onPage, signal);
+  return runGeometryTask<WorkplaneShape | null>("simplifyPainted", { shape, positions }, onPage, () => {
+    throw new Error(t("status.computeTimedOut"));
+  }, signal, false, undefined, false, true);
+}
+
+/** Whether work can go to the worker now: without one it runs on the page. */
+export function geometryWorkerUsable() {
+  return !disabled && typeof Worker !== "undefined" && typeof window !== "undefined";
+}
+
+/** partColorFaces off the page, quietly: seconds for a large cut group with a painted part. Null when it takes too long. */
+export function partColorFacesOffThread(input: PartColorInput, signal: AbortSignal): Promise<PartColorFaces | null> {
+  return runGeometryTask<PartColorFaces | null>("partColors", input, async () => partColorFaces(input), () => null, signal, true, undefined, false, true);
+}
+
 /** The mesh kept for the simplify panel is let go, here and in the worker. */
 export function forgetSimplifySourceOffThread() {
   if (!simplifySourceInWorker) return;
@@ -797,7 +827,7 @@ export function callOffGeometryTask(abort: AbortController | null | undefined, c
 export const callOffFaceRead = callOffGeometryTask;
 
 /** Shows "Calculating" while a click waits for `read`, a read begun quietly; `read` must settle. */
-function showBusyWhile<T>(read: Promise<T>): Promise<T> {
+export function showBusyWhile<T>(read: Promise<T>): Promise<T> {
   busyWaits += 1;
   notifyBusy();
   return read.finally(() => {

@@ -177,7 +177,7 @@ Vložte pod náčrt předlohový obrázek k obkreslení, viz [Obrázek jako pře
 
 ::: Kopírování, vložení, duplikování, smazání
 {{ui:editor.tool.copy}}, {{ui:editor.tool.paste}}, {{ui:editor.tool.duplicate}} a {{ui:editor.tool.delete}} pracují s vybranými body, čarami a obrázky jako ve 3D editoru; [[Ctrl]]+[[X]] vyjme.
-=> Vložená a duplikovaná geometrie se umístí vedle originálu s mezerou 10 mm, na volné místo, kde se nedotýká žádné existující čáry, takže se nikdy nespojí s tím, co už v náčrtu je.
+=> Vložená a duplikovaná geometrie se umístí vedle originálu s mezerou alespoň 10 mm, v celých krocích rastru, na volné místo, kde se nedotýká žádné existující čáry, takže se nikdy nespojí s tím, co už v náčrtu je.
 => Zůstává vybraná, takže ji můžete hned přetáhnout na místo.
 => Kopii umístíte přesně tam, kam chcete, když vyberete více částí, podržíte [[Alt]] (na Macu [[Option]]) a táhnete za některou z jejich čar nebo uvnitř jejich rámečku. Jediná vybraná čára se tímto tahem místo toho ohne.
 {{ui:sketch.undo}} a {{ui:sketch.redo}} vrátí krok zpět a znovu vpřed.

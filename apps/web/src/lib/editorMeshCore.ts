@@ -28,6 +28,7 @@ import { createVesaPlateGeometry } from "@/lib/vesaPlate";
 import { createPipeClampGeometry, pipeClampNeedsKernel } from "@/lib/pipeClamp";
 import { createCagedLadderGeometry } from "@/lib/cagedLadderGeometry";
 import { createEntryStairsGeometry } from "@/lib/entryStairsGeometry";
+import { createHouseRoofGeometry } from "@/lib/houseRoofGeometry";
 import { createGratingPlatformGeometry } from "@/lib/gratingPlatformGeometry";
 import { createBrickGeometry } from "@/lib/brickGeometry";
 import { createBrailleGeometry } from "@/lib/brailleGeometry";
@@ -1042,6 +1043,9 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
     case "cagedLadder":
       geometry = createCagedLadderGeometry({ ...shape, width, depth, height });
       break;
+    case "houseRoof":
+      geometry = createHouseRoofGeometry({ ...shape, width, depth, height });
+      break;
     case "entryStairs":
       geometry = createEntryStairsGeometry({ ...shape, width, depth, height });
       break;
@@ -1725,6 +1729,21 @@ function importedMeshForShape(shape: WorkplaneShape, frame?: DeformFrame): MeshD
   }
 
   return transformMesh({ name: sanitizeName(shape.name), vertices, faces }, shape, frame);
+}
+
+/**
+ * A twisted body of one mesh is cut into bands before it is turned (transformMesh): the triangle of its mesh each face of
+ * meshForShape comes from, in their order. Null for a body that is not twisted, whose faces are its triangles.
+ */
+export function twistedFaceSources(shape: WorkplaneShape): number[] | null {
+  if (!shape.importedMesh || !shapeHasExtrudeDeform(shape) || twistBandCount(shape.extrudeTwist ?? 0) <= 1) return null;
+  const positions = resizedImportedMeshPositions(shape);
+  const vertices: Vec3[] = [];
+  const faces: [number, number, number][] = [];
+  for (let i = 0; i + 2 < positions.length; i += 3) vertices.push([positions[i], positions[i + 1], positions[i + 2]]);
+  for (let i = 0; i + 2 < vertices.length; i += 3) faces.push([i, i + 1, i + 2]);
+  const extent = deformFrameOf(vertices);
+  return extent ? meshForTwist(vertices, faces, extent.minY, extent.maxY, shape.extrudeTwist ?? 0).sources : null;
 }
 
 /** An imported mesh that is one piece of a whole, deformed in the frame of that whole (see importedMeshDeformFrame). */

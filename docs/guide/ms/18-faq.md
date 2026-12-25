@@ -260,6 +260,12 @@ Tunggu dahulu. Potongan, kumpulan dan kerja tepi dikira di latar belakang, dan {
 
 Lagi: [Apabila layerling terasa perlahan](chapter:view-and-workplane#when-layerling-feels-slow)
 
+### layerling menyatakan sebahagian daripadanya tidak dapat dimuatkan. Apa sekarang?
+
+Satu fail program tidak sampai, atau salinannya pada komputer anda rosak. Reka bentuk yang anda simpan tidak terjejas. Dengan sambungan internet, kembali ke halaman mula dan buka reka bentuk itu sekali lagi: layerling akan mengambil sendiri fail yang rosak daripada pelayan. Jika mesej itu masih ada, tutup layerling sepenuhnya dan mulakan semula beberapa minit kemudian. Jangan kosongkan data pelayar untuk ini: reka bentuk anda akan turut dipadamkan.
+
+Lagi: [Kemas kini](chapter:offline-and-install#updates)
+
 ### Paparan 3D kekal kosong, atau mesej menyatakan ia tidak dapat dimulakan. Apa sekarang?
 
 Pelayar tidak dapat memulakan WebGL, yang melukis paparan 3D. Puncanya terletak pada pelayar atau pemacu grafik, bukan pada reka bentuk anda, dan reka bentuk yang anda simpan tidak dipadamkan. Tutup tab lain dengan kandungan 3D dan mulakan semula pelayar, hidupkan pecutan perkakasan, benarkan WebGL jika tetapan privasi atau sambungan menyekatnya, serta kemas kini pelayar dan pemacu grafik. Pelayar lain ialah ujian yang pantas.

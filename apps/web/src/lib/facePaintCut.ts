@@ -33,6 +33,8 @@ const SAME_FACING = 0.9;
 const FACE_TIME = 0.0025;
 const EDGE_TIME = 0.035;
 const TRIANGLE_TIME = 0.2;
+/** ... and for each side of the outlines of solids laid on a triangle (cutAlongSolids). */
+const SOLID_SIDE_TIME = 0.001;
 /** The most a cut may take: beyond, whole triangles take the colour at their middle. */
 export const PAINT_CUT_TIME = 3000;
 /** ... and for the preview of a fillet, made again at every size: it has to follow the hand. */
@@ -264,8 +266,8 @@ class FlatTriangle {
   /** Its box, `reach` wider. */
   readonly box = new THREE.Box3();
 
-  /** False for a triangle narrower than two pieces. */
-  set(a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, reach: number) {
+  /** False for a triangle narrower than two pieces, of `piece` (mm) at the least. */
+  set(a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, reach: number, piece = MIN_PIECE) {
     this.box.makeEmpty().expandByPoint(a).expandByPoint(b).expandByPoint(c).expandByScalar(reach);
     this.origin.copy(a);
     this.u.subVectors(b, a);
@@ -273,7 +275,7 @@ class FlatTriangle {
     this.normal.crossVectors(this.u, this.v);
     const twice = this.normal.length();
     const longest = Math.max(this.u.length(), this.v.length(), b.distanceTo(c));
-    if (!(twice > 0) || twice / longest < MIN_PIECE * 2) return false;
+    if (!(twice > 0) || twice / longest < piece * 2) return false;
     this.normal.divideScalar(twice);
     this.u.normalize();
     this.v.crossVectors(this.normal, this.u);
@@ -433,8 +435,12 @@ class FlatSides {
   }
 }
 
-/** The pieces of a triangle by colour (null: none), as outlines turned the way it faces; or the one colour all of it has. */
-function piecesOf(runtime: ManifoldToplevel, flat: FlatTriangle, painted: ReadonlyMap<string, Point2[][]>, clock: Clock): Piece[] {
+/**
+ * The pieces of a triangle by colour (null: none), as outlines turned the way it faces; or the one colour all of it has.
+ * With `solid` the outlines are those of solids cut through, whichever way they run, and what none of them covers goes to
+ * the piece beside it.
+ */
+function piecesOf(runtime: ManifoldToplevel, flat: FlatTriangle, painted: Iterable<readonly [string, Point2[][]]>, clock: Clock, solid = false): Piece[] {
   const made: Array<{ delete(): void }> = [];
   const keep = <T extends { delete(): void }>(entry: T) => {
     made.push(entry);
@@ -444,15 +450,17 @@ function piecesOf(runtime: ManifoldToplevel, flat: FlatTriangle, painted: Readon
     const whole = keep(new runtime.CrossSection([flat.corners], "NonZero"));
     let rest = whole;
     const regions: { color: string | null; region: CrossSection }[] = [];
-    painted.forEach((loops, color) => {
+    for (const [color, loops] of painted) {
       clock.look();
       // Corners in a straight line, left of the old mesh's triangles, go first.
-      const outline = keep(keep(new runtime.CrossSection(loops, "Positive")).simplify(1e-5));
+      const outline = keep(keep(new runtime.CrossSection(loops, solid ? "NonZero" : "Positive")).simplify(1e-5));
       const region = keep(outline.intersect(rest));
-      if (region.isEmpty()) return;
-      regions.push({ color, region });
+      if (region.isEmpty()) continue;
+      const same = regions.find((entry) => entry.color === color);
+      if (same) same.region = keep(same.region.add(region));
+      else regions.push({ color, region });
       rest = keep(rest.subtract(region));
-    });
+    }
     if (!rest.isEmpty()) regions.push({ color: null, region: rest });
     // Pieces too narrow go to the one they lie longest against.
     const wide: { color: string | null; parts: CrossSection[]; outlines: Point2[][] }[] = [];
@@ -471,7 +479,8 @@ function piecesOf(runtime: ManifoldToplevel, flat: FlatTriangle, painted: Readon
         const own = part.toPolygons() as Point2[][];
         const size = measure(own);
         if (size.area > largest.area) largest = { color, area: size.area };
-        if ((2 * size.area) / size.length < MIN_PIECE) {
+        // The border between two solids is where it is: a thin triangle's end beyond it is kept.
+        if ((2 * size.area) / size.length < (solid ? SNAP : MIN_PIECE)) {
           narrow.push({ part, outlines: own });
         } else {
           parts.push(part);
@@ -480,6 +489,8 @@ function piecesOf(runtime: ManifoldToplevel, flat: FlatTriangle, painted: Readon
       }
       if (parts.length) wide.push({ color, parts, outlines });
     }
+    const bare = solid && wide.length > 1 ? wide.findIndex(({ color }) => color === null) : -1;
+    if (bare >= 0) wide.splice(bare, 1)[0].parts.forEach((part) => narrow.push({ part, outlines: part.toPolygons() as Point2[][] }));
     if (wide.length === 0) return [{ color: largest.color, polygons: [] }];
     if (wide.length === 1) return [{ color: wide[0].color, polygons: [] }];
     if (narrow.length) {
@@ -825,14 +836,6 @@ function cutInTime(
     return flat.set(one.fromArray(mesh.vertices[a]), two.fromArray(mesh.vertices[b]), three.fromArray(mesh.vertices[c]), reach);
   };
   const cut = new Map<number, Piece[]>();
-  let crowdedMesh: boolean | null = null;
-  const crowded = () => {
-    if (crowdedMesh === null) {
-      const asItCame = closeSeams(mesh.vertices.flat(), mesh.faces.flat(), 1e-6);
-      crowdedMesh = !asItCame.closed && openFaces(asItCame.faces, true).length === 0;
-    }
-    return crowdedMesh;
-  };
   try {
     const crossed = changed.filter((face) => {
       clock.tick();
@@ -884,6 +887,19 @@ function cutInTime(
   } finally {
     lines.dispose();
   }
+  return dividedClosed(runtime, mesh, found, cut, flat, setFlat, clock);
+}
+
+/** `mesh` divided as `cut` has it and closed, `found` the colours of the faces left whole; null where that does not work out. */
+function dividedClosed(runtime: ManifoldToplevel, mesh: MeshData, found: readonly (string | null)[], cut: Map<number, Piece[]>, flat: FlatTriangle, setFlat: (face: number, reach: number) => boolean, clock: Clock): PaintCutMesh | null {
+  let crowdedMesh: boolean | null = null;
+  const crowded = () => {
+    if (crowdedMesh === null) {
+      const asItCame = closeSeams(mesh.vertices.flat(), mesh.faces.flat(), 1e-6);
+      crowdedMesh = !asItCame.closed && openFaces(asItCame.faces, true).length === 0;
+    }
+    return crowdedMesh;
+  };
   const made = new Map<number, ReturnType<typeof trianglesOf>>();
   const trianglesIn = (face: number, pieces: readonly Piece[]) => {
     if (!made.has(face)) made.set(face, setFlat(face, 0) ? trianglesOf(runtime, flat, pieces, clock) : null);
@@ -898,6 +914,59 @@ function cutInTime(
     if (!left) return null;
   }
   return null;
+}
+
+/** An outline without what lies further than a millimetre outside the box of a triangle: that takes the kernel longest. */
+function besideTriangle(outline: Point2[], corners: readonly Point2[]): Point2[] {
+  for (const axis of [0, 1]) {
+    for (const sign of [1, -1]) {
+      const most = Math.max(...corners.map((corner) => sign * corner[axis])) + 1;
+      if (outline.every((point) => sign * point[axis] <= most)) continue;
+      outline = outline.flatMap((from, index) => {
+        const to = outline[(index + 1) % outline.length];
+        const [one, two] = [most - sign * from[axis], most - sign * to[axis]];
+        const part = one / (one - two);
+        return [...(one >= 0 ? [from] : []), ...((one > 0 && two < 0) || (one < 0 && two > 0) ? [[from[0] + (to[0] - from[0]) * part, from[1] + (to[1] - from[1]) * part] as Point2] : [])];
+      });
+    }
+  }
+  return outline;
+}
+
+/** The solids a face runs through, the first that covers a place has it: the colour of each, and its outlines beside the face, seen along the face's normal. */
+export type SolidsOnFace = readonly { color: string; loops: readonly (readonly THREE.Vector3[])[] }[];
+
+/**
+ * `mesh` with the faces named in `on` divided where one solid ends and the next begins: `mesh` with the colour of each
+ * piece (null for a face that is not divided), itself null where nothing is or it would not stay closed, and `whole`, the
+ * colours of the faces named that lie in one colour alone. "tooLong" when it would take longer than `time`, or does.
+ */
+export function cutAlongSolids(runtime: ManifoldToplevel, mesh: MeshData, on: ReadonlyMap<number, SolidsOnFace>, time = PAINT_CUT_TIME): { mesh: PaintCutMesh | null; whole: Map<number, string> } | "tooLong" {
+  let sides = 0;
+  on.forEach((solids) => solids.forEach(({ loops }) => loops.forEach((loop) => { sides += loop.length; })));
+  if (on.size * TRIANGLE_TIME + sides * SOLID_SIDE_TIME > time) return "tooLong";
+  const clock = new Clock(time * FINISHED_SLACK);
+  const flat = new FlatTriangle();
+  const [a, b, c] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  const setFlat = (face: number, reach: number) => {
+    const corners = mesh.faces[face];
+    return flat.set(a.fromArray(mesh.vertices[corners[0]]), b.fromArray(mesh.vertices[corners[1]]), c.fromArray(mesh.vertices[corners[2]]), reach, SNAP);
+  };
+  try {
+    const cut = new Map<number, Piece[]>();
+    const whole = new Map<number, string>();
+    on.forEach((solids, face) => {
+      clock.look();
+      if (!setFlat(face, 0)) return;
+      const pieces = piecesOf(runtime, flat, solids.map(({ color, loops }) => [color, loops.map((loop) => besideTriangle(loop.map((point) => flat.flat(point)), flat.corners)).filter((loop) => loop.length > 2)] as const).filter(([, loops]) => loops.length), clock, true);
+      if (pieces.length > 1) cut.set(face, pieces);
+      else if (pieces[0].color) whole.set(face, pieces[0].color);
+    });
+    return { mesh: dividedClosed(runtime, mesh, new Array<null>(mesh.faces.length).fill(null), cut, flat, setFlat, clock), whole };
+  } catch (error) {
+    if (error instanceof OutOfTime) return "tooLong";
+    throw error;
+  }
 }
 
 /** One go at dividing `mesh` as `cut` has it, and the faces beside which it stayed open. */

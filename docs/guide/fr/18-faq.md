@@ -260,6 +260,12 @@ Attendez d'abord. Les découpes, les groupes et le travail sur les arêtes sont 
 
 Pour en savoir plus : [Quand layerling semble lent](chapter:view-and-workplane#quand-layerling-semble-lent)
 
+### layerling dit qu'une partie n'a pas pu être chargée. Que faire ?
+
+Un fichier du programme n'est pas arrivé, ou sa copie sur votre ordinateur est endommagée. Vos designs enregistrés ne sont pas touchés. Avec une connexion internet, revenez à la page d'accueil et ouvrez de nouveau le design : layerling récupère alors lui-même le fichier endommagé sur le serveur. Si le message reste, fermez complètement layerling et relancez-le quelques minutes plus tard. N'effacez pas les données du navigateur pour cela : vos designs seraient supprimés aussi.
+
+Pour en savoir plus : [Mises à jour](chapter:offline-and-install#mises-a-jour)
+
 ### La vue 3D reste vide, ou un message dit qu'elle n'a pas pu démarrer. Que faire ?
 
 Le navigateur n'a pas pu démarrer WebGL, qui dessine la vue 3D. La cause se trouve dans le navigateur ou dans le pilote graphique, pas dans votre design, et vos designs enregistrés ne sont pas supprimés. Fermez les autres onglets avec du contenu 3D et redémarrez le navigateur, activez l'accélération matérielle, autorisez WebGL si un réglage de confidentialité ou une extension le bloque, et mettez à jour le navigateur et le pilote graphique. Essayer un autre navigateur est un test rapide.

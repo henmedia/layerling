@@ -260,6 +260,12 @@ Wait first. Cuts, groups and edge work are computed in the background, and {{ui:
 
 More: [When layerling feels slow](chapter:view-and-workplane#when-layerling-feels-slow)
 
+### layerling says a part of it could not be loaded. What now?
+
+A file of the program did not arrive, or its copy on your computer is damaged. Your stored designs are not affected. With an internet connection, go back to the start page and open the design again: layerling then gets a damaged file from the server by itself. If the message stays, close layerling completely and start it again a few minutes later. Do not clear the browser's data for this: that would delete your designs too.
+
+More: [Updates](chapter:offline-and-install#updates)
+
 ### The 3D view stays empty, or a message says it could not start. What now?
 
 The browser could not start WebGL, which draws the 3D view. The cause lies in the browser or the graphics driver, not in your design, and your stored designs are not deleted. Close other tabs with 3D content and restart the browser, switch on hardware acceleration, allow WebGL if a privacy setting or an extension blocks it, and update the browser and the graphics driver. Another browser is a quick test.

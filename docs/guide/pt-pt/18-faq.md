@@ -260,6 +260,12 @@ Primeiro espera. Os cortes, os grupos e o trabalho nas arestas são calculados e
 
 Mais informações: [Quando o layerling parece lento](chapter:view-and-workplane#quando-o-layerling-parece-lento)
 
+### O layerling diz que não foi possível carregar uma parte. E agora?
+
+Um ficheiro do programa não chegou, ou a cópia dele no teu computador está danificada. Os teus projetos guardados não são afetados. Com ligação à internet, volta à página inicial e abre o projeto outra vez: o layerling vai então buscar sozinho o ficheiro danificado ao servidor. Se a mensagem continuar, fecha o layerling por completo e abre-o de novo alguns minutos depois. Não limpes os dados do navegador por causa disto: os teus projetos também seriam eliminados.
+
+Mais informações: [Atualizações](chapter:offline-and-install#updates)
+
 ### A vista 3D fica vazia, ou uma mensagem diz que não foi possível iniciá-la. E agora?
 
 O navegador não conseguiu iniciar o WebGL, que desenha a vista 3D. A causa está no navegador ou no controlador gráfico, não no teu projeto, e os teus projetos guardados não são eliminados. Fecha outros separadores com conteúdo 3D e reinicia o navegador, ativa a aceleração por hardware, permite o WebGL se uma definição de privacidade ou uma extensão o bloquear, e atualiza o navegador e o controlador gráfico. Experimentar outro navegador é um teste rápido.

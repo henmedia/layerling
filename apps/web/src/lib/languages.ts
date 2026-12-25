@@ -207,7 +207,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     name: "Français",
     htmlLang: "fr",
     numberLocale: "fr-FR",
-    quotes: ["« ", " »"],
+    quotes: ["«\u00a0", "\u00a0»"],
     guideDir: "guide-fr",
     communityUrl: GITHUB_DISCUSSIONS,
     readme: "README.md",

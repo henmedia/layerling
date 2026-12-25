@@ -25,6 +25,7 @@ export type ShapeLibrarySectionId =
   | "bricksBuild"
   | "bricksMotion"
   | "bricksHinge"
+  | "bricksAdapter"
   | "other";
 
 /** Extra top-of-library sections that can be hidden or folded alongside the library sections (Discussion #2809). */
@@ -56,7 +57,7 @@ export const SHAPE_LIBRARY_SECTIONS: readonly { id: Exclude<ShapeLibrarySectionI
   { id: "lettering", shapes: ["text", "braille", "nameTag", "iconTag", "qrCode"] },
   { id: "decorative", shapes: ["star", "heart", "crescent", "knurl", "patties", "pictureFrame"] },
   { id: "helpers", shapes: ["ruler"] },
-  { id: "architecture", shapes: ["archPart-cottage", "archPart-brick", "archPart-victorian", "archPart-industrial", "archPart-western", "archPart-gothic", "archPart-signs", "archPart", "archPart-roof", "windowFrame", "cagedLadder", "entryStairs", "gratingPlatform"] },
+  { id: "architecture", shapes: ["archPart-cottage", "archPart-brick", "archPart-victorian", "archPart-industrial", "archPart-western", "archPart-gothic", "archPart-signs", "archPart", "archPart-roof", "houseRoof", "windowFrame", "cagedLadder", "entryStairs", "gratingPlatform"] },
   // Building bricks (brick.ts): one kind, an entry per type in a common size; flat ones first, then bricks, slopes, round ones and the rest.
   { id: "bricks", shapes: ["brick-plate", "brick-tile", "brick-jumper", "brick-corner", "brick-baseplate", "brick", "brick-slope", "brick-slopeFlat", "brick-slopeSteep", "brick-slopeInverted", "brick-ridge", "brick-round", "brick-roundPlate", "brick-cone", "brick-arch", "brick-steps", "brick-gutter", "brick-pinHole", "brick-large", "brick-mini"] },
   // The parts that go with them: windows, doors and fences, and gears and wheels that turn on an axle of one's own, with
@@ -64,6 +65,8 @@ export const SHAPE_LIBRARY_SECTIONS: readonly { id: Exclude<ShapeLibrarySectionI
   { id: "bricksBuild", shapes: ["brick-window", "brick-windowWide", "brick-door", "brick-fence"] },
   { id: "bricksMotion", shapes: ["brick-gear", "brick-gearMedium", "brick-gearLarge", "brick-wheel", "brick-axleHole"] },
   { id: "bricksHinge", shapes: ["brick-hinge", "brick-hingeWide"] },
+  // What makes a shape of one's own fit on bricks, or take bricks on top (Discussion #1865).
+  { id: "bricksAdapter", shapes: ["brick-studHoles", "brick-undersideHole", "brick-looseStuds"] },
 ];
 
 export const SHAPE_LIBRARY_SECTION_LABELS: Record<ShapeLibrarySectionId, MessageKey> = {
@@ -83,6 +86,7 @@ export const SHAPE_LIBRARY_SECTION_LABELS: Record<ShapeLibrarySectionId, Message
   bricksBuild: "library.section.bricksBuild",
   bricksMotion: "library.section.bricksMotion",
   bricksHinge: "library.section.bricksHinge",
+  bricksAdapter: "library.section.bricksAdapter",
   other: "library.section.other",
 };
 

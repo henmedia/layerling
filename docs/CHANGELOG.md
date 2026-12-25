@@ -6,6 +6,58 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Counterclockwise instead of anticlockwise (Discussion #3055, The-Rocky):** The English texts say "Counterclockwise" everywhere now, which is understood in the USA as well: the curved arrow, the ratchet wheel, the hints of the vase, the guide and the texts of the AI bridge. Designs and the values of the AI bridge stay as they were. The ratchet wheel's **Direction** stands above its field now, so long words such as this one or the German one are no longer cut off.
+
+- **Hollow follows the sides of a slightly tipped shape (Issue #3043, vicman52; PR #3051 by @ildirimzadeh):** A box or cylinder tipped by a few degrees, up to about 20°, got a cavity straight down, with walls of uneven thickness, and torn open on one side when tipped further. The cavity now follows the sides, as it always did for shapes tipped more.
+
+- **User guide (Issue #3043, vicman52; PR #3051 by @ildirimzadeh):** Explanations taken over from the panels, as in the section on Hollow, stood there bold, in quotation marks and running past the right edge. They are normal text now, and long names of controls wrap.
+
+- Hollow: a cylinder with a bore off its middle and a rounded rim, open at one end with a wall thicker than the rounding, comes out with clean walls now. Before, the rounding stood turned inside out inside the wall. The same happened to a plate with a rounded boss from a file; there Hollow now says that the wall is too thick.
+
+- Hollow: a tube from a coarse file (about 16 sides), open at one end, with walls that nearly fill it, is no longer torn open or drawn with its cavity half filled.
+
+- Hollow: half a pipe whose two walls fill it exactly is refused as too thick now. Before, tiny splinters were left inside.
+
+- Hollow: a cavity no longer runs through the wall of a bore that ends inside the body, as with the screw boss closed all round or open at the bottom. Walls that do not fit are refused as too thick. Some stepped shafts with a rounding exactly as wide as the wall no longer come out with gaps in their mesh.
+
+- A large body cut or merged with Multicolor on, with a painted part in it, no longer makes the editor stand still while its colours are worked out (about 5 seconds at 200,000 triangles): that now happens in the background, and the colours appear when they are ready.
+
+- **Coloured groups in files:** a 3MF or OBJ of a group cut into one body with Multicolor switched on now has the colours the view shows, also when a label is let in flush with the surface, and when the group is a part of another group.
+
+- **Separate parts:** the pieces of such a group keep their colours, those you painted too. Before, every piece came out in one colour.
+
+- **Split:** a group whose parts are not cut into one body keeps their colours when you split it with dowels or other connectors, or while it is mirrored. So does a bundle, and a wall whose bricks or roof tiles have a colour of their own. Before, both halves came out in one colour.
+
+- Hollow: a cylinder or another round body with a rounded rim, hollowed with top and bottom open and a wall thicker than the rounding, is open at both ends now. Before, one end could come back closed by a skin of no thickness, or the wall was refused as too thick although it fits.
+
+- Hollow: a tube or a stepped shaft with a rounded rim no longer gets faces that run through its own wall when the wall is thicker than the rounding.
+
+- Hollow: a tube whose own wall is too thin for two walls and a cavity between them is refused as too thick now. Before, Hollow said it was done and the tube stayed solid, or got tiny splinters inside.
+
+- **Coloured groups:** a group cut into one body that shows its parts' colours (Multicolor) keeps them when you round or chamfer its edges, hollow it (walls inward), delete faces, simplify it or split it as one body. Split by colours now works on such a group too, so you no longer have to ungroup it and lose the cut. New faces change colour where the parts meet, also when you go on working on the body.
+
+- **Painted bodies:** a body with paint per face keeps the paint on its whole rim when its hollow gets another wall, and on its whole lid when the hollow is taken off. Before, a band could show the body's own colour.
+
+- Opening a design: a damaged program file on your computer is now also replaced by itself when it is needed to read a design, a backup, an imported model or the earlier versions. Until now the design went back to the start page (Issue #3036).
+
+- Offline: if a damaged program file cannot be replaced because there is no connection, it is now replaced as soon as there is one, and layerling can start offline again afterwards (Issue #3036).
+
+- Presentation: saving the turn as a video or GIF no longer slows down nearly to a standstill while another tab or window is in front (Discussion #3031).
+
+- Presentation: if the part that writes videos could not be loaded, layerling no longer says that the browser cannot write videos, and the next try loads it again (Discussion #3031).
+
+- **House roof (Discussion #2924; PR #3044 by @marcus040473):** A new shape for model houses: gable, hip, half-hip, gambrel, mansard or shed roof. You type the length and width of the house, the overhang and the pitch, and the roof fits on its walls. Pull a handle instead, and the panel shows the pitch the roof then has.
+
+- **Nordic Box, Cup and Hook: a stronger snap lock (Discussion #2921; PR #3045 by @marcus040473):** The springy tongue is thicker towards its root and almost four times as stiff, the catch has steeper faces, and a bevel at the top gives the fingernail a hold. Saved designs with the lock get the new tongue when they are opened.
+
+- **Picture frame: the hinge between two pictures closes flat (Discussion #2883; PR #3046 by @marcus040473):** The two frames now fold until they lie face to face, like a book. **Closes flat** under **Pictures** switches it off. Frames saved before keep their hinge until you turn it on.
+
+- **Bricks for your own shapes (Discussion #1865; PR #3047 by @marcus040473):** Three new types: **Stud holes** and an **Underside hollow** to cut into the flat underside of a shape, so it sits on bricks, and **Studs only** to set on its top, so bricks click on there.
+
+- Edge tool, Make exact and STEP export: an imported plate with some letters or digits cut in (an "8", an "s", a "w") no longer runs into the time limit.
+
+- **A damaged program file no longer keeps every design shut (Issue #3036, dizzystreak):** The copy for working offline took every file as it arrived, and a new version took it over from the one before. A file damaged on the way therefore stopped every design from opening, with "Loading chunk ... failed", also after a restart and after an update. Each file is now checked against its checksum, and a damaged one is fetched again. If one turns out damaged while you work, layerling replaces it by itself. The designs were never affected. The FAQ has an answer on the message.
+
 - Hollow: an imported round body with a rounded rim is hollowed in about a second instead of up to two minutes, and its walls come out as thick as set. Hollow: an imported cone that is open at the bottom gets walls of the thickness set; they came out too thick before.
 
 - Edge tool: the round rims of a cone from a STEP file, or of a hole countersunk in one, take a chamfer; before, every size was refused.
@@ -48,11 +100,11 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Hollow on an imported mesh tries the exact way again for other walls and sides**: once a mesh had been refused with one wall and one side open, every other wall and side was hollowed as a mesh as well. Now a refusal counts only for the walls and the open sides it was given for, so a thinner wall or another open side can still come out exact; where it cannot, that takes a few seconds longer than before.
 
-- **The green turn arrow counts like the panel**: a number typed at the green arrow (Y) stood in the panel with the opposite sign, 0.37 as -0.37. The number at the arrow, the angle shown while you drag and the mouse wheel now count the way Rotate Y in the panel does, also for mirrored bodies, several bodies, groups and on a turned workplane, and the field opens with the panel's number (-45, not 315). So a number typed at the green arrow turns the other way than before, and so does a notch of the wheel there. Dragging turns a body as ever, and the red and blue arrows turn the same way as before.
+- **The green turn arrow counts like the panel**: a number typed at the green arrow (Y) stood in the panel with the opposite sign, 0.37 as -0.37. The number at the arrow, the angle shown while you drag and the mouse wheel now count the way About Y in the panel does, also for mirrored bodies, several bodies, groups and on a turned workplane, and the field opens with the panel's number (-45, not 315). So a number typed at the green arrow turns the other way than before, and so does a notch of the wheel there. Dragging turns a body as ever, and the red and blue arrows turn the same way as before.
 
-- **The bar in the sketch no longer covers "Extrusion sketch"**: with a line, a point or a picture selected, the bar with its actions lay on the green field that picks what the sketch becomes. It now stands just below it.
+- **The bar in the sketch no longer covers "Extrude sketch"**: with a line, a point or a picture selected, the bar with its actions lay on the green field that picks what the sketch becomes. It now stands just below it.
 
-- **Screw boss with ribs**: hold or point at the width handle and the panel frames Reach, the number it changes.
+- **Screw boss with ribs**: hold or point at the width handle and the panel frames Width with gussets, the number it changes.
 
 - **Aligning by size keeps round shapes round**: with Alt held while aligning, a screw hole, a sector or a curved arrow was stretched to an oval along one axis. It now keeps one diameter, as with the handles. One that a design already holds as an oval stays as it is until it is given a size. A curved arrow now also reaches the chosen size exactly, it stopped a little beside it.
 
@@ -67,6 +119,10 @@ code still carries it - so a lower number further down is older, not newer.
 - **The pivot of several bodies as numbers**: with several bodies selected and a pivot set for them, the panel on the right shows its X, Y and Z, as it does for one body, so the point can be typed or nudged and not only dragged in the view.
 
 - **Screw holes, sectors and curved arrows stay round**: pulled at one side or typed at a size mark they became an oval, while the panel showed one diameter. Width and depth now change together, as on a cylinder; a slotted screw hole still takes a length of its own. A design that already holds an oval one opens as it was, and only the next size given to it makes it round. Several bodies or a group stretched together change as before. The AI bridge follows the same rule and says when a depth was not taken.
+
+### Start page
+
+- **Several tabs (Issue #3049, carmoddity):** With layerling open in several tabs, a design just made or opened in one of them could disappear from the list, and its tab fell back to the start page. Each tab writes the whole list, and one that was busy, with a large calculation for instance, did not know the new design yet and left it out. Now a tab keeps the designs of the others, deleted designs have a mark of their own so that they stay deleted, and a tab whose design is missing from the list puts it back and leaves the editor open. A new name or folder set in one tab is no longer undone by another either. The same goes for the folders themselves: one just made, renamed, moved or deleted in one tab stays so in all. Designs lost this way come back once after the update, if their shapes are still in the browser; an old copy may turn up with them and can be deleted.
 
 ### Moving and turning
 
@@ -1678,7 +1734,6 @@ When an Intersection, a thread insert or a magnet pocket failed, the reason coul
 - **Danish (PR #2654, #2655 and #2665, @Henrikth12):** The release-note cards of 1.200.0 and those waiting for this release in Danish.
 - **Arabic (PR #2657, @sevagjb):** The guide, the README, the interface texts and the release-note cards of 1.194.0 to 1.200.0 in Arabic.
 
-
 ## 1.200.0
 
 ### Import
@@ -1805,7 +1860,6 @@ When an Intersection, a thread insert or a magnet pocket failed, the reason coul
 ## 1.197.0
 
 ### Shapes and tools
-
 
 - **Split: "Swap sides" button to choose which half gets the pegs or holes (Discussion #2560, suggested by @aphill52e):** The **Split** window now has a **Swap sides** button below **Pieces** (above **Connectors**) that turns the cut plane's normal by 180° in place without moving the cut: with **Plugs**, **Lip** or **Dovetail**, the two halves swap which one carries the pegs, lip or tongue and which gets the holes, recess or groove; without connectors, the arrow flips and the halves swap their `+` and `-` names. Works across axis planes, picked faces (keeping the **From face** distance consistent), tilted and custom-rotated planes, and multi-piece cuts; pressing it twice returns the original plane, and the connector pin ghosts and plane arrow follow immediately. MCP: `layerling_split_objects` accepts `swapSides: true`. Texts, guide chapter 5 and FAQ updated in all 27 languages. Tests in `modelSplit.test.ts`, `splitPanelConnectors.e2e.ts` and `splitConnectors.e2e.ts`.
 - **Offset body: keep the original as the hole and add the offset copy as a solid (Discussion #2559, suggested by @bunglesmate):** When **Keep the original and add the offset body as a hole** is ticked in the **Offset body** window, a two-option choice now appears underneath: **Added body is a hole** (the existing default) and **Added body is solid, the original becomes the hole**. In the solid mode, each original body keeps its place, name and properties while switching to a hole (using the same Solid/Hole rule; an existing hole stays one), and the grown or shrunk copy is added as a separate solid in the original's colour and selected afterwards — handy when designing the hole first (such as a calculator or tool body) and creating the outer shell around it in one step. Works for single and multiple selected bodies, grow and shrink, and records one undo step with a dedicated status message. MCP: `layerling_offset_object` accepts `copyAs: "hole" | "solid"` (returning the updated `original` alongside the new solid `object` for `"solid"`). Texts and guide chapter 6 updated in all 27 languages. Tests in `offsetCopy.test.ts` and `offsetCopySolid.e2e.ts`.
@@ -2103,7 +2157,6 @@ When an Intersection, a thread insert or a magnet pocket failed, the reason coul
 - **Arabic for 1.182.0 to 1.193.0 (PR #2456, by @sevagjb):** The release notes of 1.182.0 to 1.193.0 in Arabic with their topic names, corrections to the interface texts that follow the glossary (pin, bolt, solid, workplane, outline, grip recess; "round" no longer written as the word for rotate; new terms for open wall, grip notch and mat), the new chapter 19 in the guide, glossary terms in chapters 2, 3, 4, 5, 6, 9, 12, 14 and the FAQ, and the README's server section.
 
 ## 1.193.0
-
 
 ### Shapes
 

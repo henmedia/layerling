@@ -11,7 +11,7 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 
 ![도형 라이브러리. 모든 미리보기 그림은 도형의 실제 형상을 기반으로 렌더링됩니다.](shot:shape-menu)
 
-라이브러리는 {{ui:library.section.basic}} 섹션부터 {{ui:library.section.bricksHinge}} 섹션까지 나뉘어 있으며, 각 섹션에 포함된 도형 수가 표시됩니다. 섹션 이름을 클릭하면 해당 섹션이 접히며 브라우저는 접은 상태를 기억합니다. 처음 열 때는 모든 섹션이 펼쳐져 있습니다. 맨 위 {{ui:library.recent}} 섹션에는 최근에 추가한 도형 4개가 표시됩니다. 검색창에서는 도형 이름뿐만 아니라 관련 단어로도 검색할 수 있으며 영어와 독일어도 지원합니다(예: "USB"를 입력하면 {{ui:shape.port}} 도형이 검색됩니다). 검색어를 입력하는 동안에는 일치하는 항목이 있는 섹션만 표시되며, 검색창을 비우면 이전에 접어 둔 섹션 상태가 그대로 복원됩니다. 맨 위의 {{ui:myShapes.title}} 섹션은 저장한 도형이 생기기 전까지는 한 줄로만 표시됩니다. 검색창 아래의 {{ui:library.foldAll}}은 모든 섹션을 한 번에 접으며 {{ui:library.openAll}}로 바뀝니다. {{ui:library.chooseSections}}에서는 라이브러리에 표시할 섹션을 체크해 고를 수 있어, 쓰지 않는 섹션은 숨겨 둘 수 있습니다. 숨긴 섹션도 검색에는 그대로 포함되므로 그 안의 도형을 여전히 쉽게 찾을 수 있으며, 맨 아래 줄에는 숨긴 섹션이 몇 개인지 표시되고 이 줄에서 선택 화면을 다시 불러올 수 있습니다. 즐겨찾기로 표시한 도형은 {{ui:library.recent}} 바로 뒤의 {{ui:library.favorites}}에도 나타납니다. {{ui:myShapes.title}}, {{ui:library.recent}}, {{ui:library.favorites}}도 접거나 {{ui:library.chooseSections}}에서 숨길 수 있으며, {{ui:myShapes.title}}을 직접 접으면 버튼 줄도 함께 숨겨집니다.
+라이브러리는 {{ui:library.section.basic}} 섹션부터 {{ui:library.section.bricksAdapter}} 섹션까지 나뉘어 있으며, 각 섹션에 포함된 도형 수가 표시됩니다. 섹션 이름을 클릭하면 해당 섹션이 접히며 브라우저는 접은 상태를 기억합니다. 처음 열 때는 모든 섹션이 펼쳐져 있습니다. 맨 위 {{ui:library.recent}} 섹션에는 최근에 추가한 도형 4개가 표시됩니다. 검색창에서는 도형 이름뿐만 아니라 관련 단어로도 검색할 수 있으며 영어와 독일어도 지원합니다(예: "USB"를 입력하면 {{ui:shape.port}} 도형이 검색됩니다). 검색어를 입력하는 동안에는 일치하는 항목이 있는 섹션만 표시되며, 검색창을 비우면 이전에 접어 둔 섹션 상태가 그대로 복원됩니다. 맨 위의 {{ui:myShapes.title}} 섹션은 저장한 도형이 생기기 전까지는 한 줄로만 표시됩니다. 검색창 아래의 {{ui:library.foldAll}}은 모든 섹션을 한 번에 접으며 {{ui:library.openAll}}로 바뀝니다. {{ui:library.chooseSections}}에서는 라이브러리에 표시할 섹션을 체크해 고를 수 있어, 쓰지 않는 섹션은 숨겨 둘 수 있습니다. 숨긴 섹션도 검색에는 그대로 포함되므로 그 안의 도형을 여전히 쉽게 찾을 수 있으며, 맨 아래 줄에는 숨긴 섹션이 몇 개인지 표시되고 이 줄에서 선택 화면을 다시 불러올 수 있습니다. 즐겨찾기로 표시한 도형은 {{ui:library.recent}} 바로 뒤의 {{ui:library.favorites}}에도 나타납니다. {{ui:myShapes.title}}, {{ui:library.recent}}, {{ui:library.favorites}}도 접거나 {{ui:library.chooseSections}}에서 숨길 수 있으며, {{ui:myShapes.title}}을 직접 접으면 버튼 줄도 함께 숨겨집니다.
 
 도형을 하나 선택하면 라이브러리는 자동으로 닫힙니다. 제목 표시줄을 드래그하여 속성 패널 위 등 작업하려는 위치를 가리지 않는 곳으로 이동할 수 있으며, 제목 표시줄을 두 번 클릭하면 원래 버튼 아래 위치로 돌아갑니다. 이동한 위치는 브라우저에 저장됩니다. 제목 표시줄의 핀 아이콘을 누르면 여러 도형을 연속으로 배치하는 동안 라이브러리가 닫히지 않고 유지됩니다. 라이브러리의 모서리나 꼭짓점을 끌어 화면이 허용하는 범위 내에서 가로세로 크기를 조절할 수 있으며, 이 크기 역시 브라우저에 저장됩니다. 가장자리를 두 번 클릭하면 기본 크기로 돌아갑니다. 너비를 좁게 줄이면 도형 이름이 숨겨지고 아이콘 그림만 표시되며, 마우스 포인터를 올리면 이름이 나타납니다.
 
@@ -32,7 +32,7 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 - **{{ui:library.section.lettering}}:** 원형 호나 직접 그린 곡선을 따라 배치할 수도 있는 {{ui:shape.text}}, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} 및 {{ui:shape.qrCode}}. 자세한 내용은 [텍스트](chapter:text)를 참고하세요.
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, 손잡이 미끄럼 방지용 {{ui:shape.knurl}}, 스텐실과 스탬프용 패턴 판인 {{ui:shape.patties}}, {{ui:shape.pictureFrame}}.
 - **{{ui:library.section.helpers}}:** 내보내기 파일에는 포함되지 않는 순수 측정 도구인 {{ui:shape.ruler}}.
-- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}}(창문, 문, 지붕, 간판용 9가지 양식), {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} 및 {{ui:shape.gratingPlatform}}.
+- **{{ui:library.section.architecture}}:** {{ui:shape.archPart}}(창문, 문, 지붕, 간판용 9가지 양식), {{ui:shape.houseRoof}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.entryStairs}} 및 {{ui:shape.gratingPlatform}}.
 - **{{ui:library.section.bricks}}:** 일반적인 돌기 간격의 끼움 블록을 모든 크기로: {{ui:brick.entry.plate}}, {{ui:brick.entry.tile}}, {{ui:brick.entry.jumper}}, {{ui:brick.entry.corner}}, {{ui:brick.entry.baseplate}}, {{ui:shape.brick}}, 경사 블록, {{ui:brick.entry.ridge}}, {{ui:brick.entry.round}}, {{ui:brick.entry.cone}}, {{ui:brick.entry.arch}}, {{ui:brick.entry.pinHole}} 그리고 대형 블록과 미니 블록.
 
 삼각형 기둥을 만드는 방법은 두 가지입니다. 3각형으로 설정한 {{ui:shape.polygon}} 도형은 이등변삼각형(Tinkercad의 "Roof"에 해당)이고, {{ui:shape.wedge}} 도형은 직각삼각형입니다. 두 도형 모두 정밀한 삼각기둥 바디입니다. 삼각형 구멍을 만들려면 도형을 복사해 크기를 줄인 뒤 구멍으로 전환하고 {{ui:editor.tool.centerOnWorkplane}} 또는 {{ui:editor.tool.align}} 도구로 정렬하세요. {{ui:editor.tool.align}} 도구는 3각형 {{ui:shape.polygon}}을 바운딩 박스가 아니라 자체 기하학적 중심에 맞추며, {{ui:editor.tool.centerOnWorkplane}} 도구와 {{ui:shape.wedge}}는 도형을 감싸는 가장 작은 상자인 바운딩 박스를 기준으로 작동하므로 반으로 잘린 정사각형도 기준상 전체 정사각형 크기로 계산됩니다. 명령 검색([[Ctrl]]+[[K]])에서 "triangle"을 검색하면 두 도형을 모두 찾을 수 있고, "roof"를 검색하면 다각형을 찾을 수 있습니다. 쐐기 도형의 속성에는 빌드 플레이트에 대한 경사각인 {{ui:prop.wedgeAngle}} 항목도 표시됩니다. 각도를 입력하면 동일한 너비를 유지한 채 높이가 자동으로 바뀌므로, 특정 각도의 면 작업 평면을 세울 때 유용합니다.
@@ -298,7 +298,7 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 
 원형 도구나 올가미의 경계선은 바디의 메시에 직접 분할되어 새겨지므로, 상자 면 위의 원도 몇 개의 투박한 삼각형이 아니라 매끄러운 원으로 유지되며 바디 역시 닫힌 상태(watertight)를 유지합니다. 칠해진 색상은 바디에 귀속되므로 바디를 이동하거나 회전하고 크기를 조절할 때도 함께 움직이고 늘어나며, 형태 변경으로 인해 더 이상 닿지 않는 획은 자동으로 제외됩니다. 3MF로 내보내면 칠해진 면 데이터가 그대로 저장되어 OrcaSlicer, Bambu Studio, PrusaSlicer에서 바로 다색 필라멘트로 출력할 수 있습니다(자세한 내용은 [파일 및 저장](chapter:files-and-saving) 참고). OBJ 형식도 색상을 유지하며, STL 형식은 단일 색상으로 저장됩니다. 반대로 이 슬라이서들에서 칠한 3MF는 칠한 면을 바디의 칠로 가져오며, 직접 칠한 것처럼 바꿀 수 있습니다.
 
-상자에 구멍을 뚫어 하나로 합친 그룹처럼 단일 바디로 결합된 그룹은 하나의 바디처럼 색칠합니다. 구멍을 깎아낸 뒤에 색칠하면 나중에 그룹 편집 모드에서 그룹을 수정해도 색칠이 그대로 유지됩니다. 묶음(Bundle)에 속한 파트들은 하나씩 개별적으로 색칠합니다. 색칠된 바디는 다른 도형과 그룹화하거나 구멍을 깎아내도 색칠이 유지됩니다. 그룹은 {{ui:inspector.multicolor}} 스위치가 켜진 상태로 시작합니다. {{ui:inspector.multicolor}} 스위치를 끄면 그룹이 한 가지 색으로 표시됩니다. 닫히지 않은(open) 가져온 메시 파일의 경우에는 기존 메시의 삼각형 면 단위로 색칠됩니다.
+상자에 구멍을 뚫어 하나로 합친 그룹처럼 단일 바디로 결합된 그룹은 하나의 바디처럼 색칠합니다. 구멍을 깎아낸 뒤에 색칠하면 나중에 그룹 편집 모드에서 그룹을 수정해도 색칠이 그대로 유지됩니다. 묶음(Bundle)에 속한 파트들은 하나씩 개별적으로 색칠합니다. 색칠된 바디는 다른 도형과 그룹화하거나 구멍을 깎아내도 색칠이 유지됩니다. 그룹은 {{ui:inspector.multicolor}} 스위치가 켜진 상태로 시작합니다. {{ui:inspector.multicolor}} 스위치를 끄면 그룹이 한 가지 색으로 표시됩니다. {{ui:inspector.multicolor}} 스위치가 켜진 그룹은 모서리를 둥글게 하거나 모따기하고, 벽을 안쪽으로 하여 속을 비우고, 면을 삭제하고, 단순화하거나 분할해도 색이 유지됩니다. {{ui:editor.tool.offset}}이나 {{ui:inspector.surfaceTexture}}를 적용하거나 벽을 바깥쪽으로 하여 속을 비운 뒤에는 색이 사라질 수 있으며, 그때는 상태 표시줄이 알려 줍니다. 닫히지 않은(open) 가져온 메시 파일의 경우에는 기존 메시의 삼각형 면 단위로 색칠됩니다.
 
 ## 화병
 
@@ -360,7 +360,7 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 
 ![출력되는 방향 그대로 앞면이 위를 향하도록 뒤로 누워 있는 사진 액자.](shot:picture-frame)
 
-- {{ui:pictureFrame.pictures}}: {{ui:pictureFrame.pictures.single}}, {{ui:pictureFrame.pictures.joined}}, {{ui:pictureFrame.pictures.hinge}} 중에서 고릅니다. 두 사진의 크기는 같습니다. 나란히 두면 가운데 틀 하나를 함께 쓰고, 액자 전체를 하나로 벽에 겁니다. 경첩으로 연결하면 펼친 책처럼 선반에 서는 액자 두 개가 됩니다. {{ui:inspector.separateParts}}(으)로 분리하면 각각 뒷면을 아래로 따로 출력할 수 있습니다. 그런 다음 각 경첩에 1.75 mm 필라멘트 조각을 끼워 핀으로 쓰세요. 길이는 설정 아래 줄에 나옵니다. 경첩에는 곧은 변이 필요하므로 타원형은 가운데 틀을 함께 씁니다. 회전 고리가 있으면 분리한 뒤 각 액자를 그 고리와 함께 선택하고 {{ui:editor.tool.bundle}} ([[Ctrl]]+[[B]])를 사용하세요. 그러면 함께 움직입니다.
+- {{ui:pictureFrame.pictures}}: {{ui:pictureFrame.pictures.single}}, {{ui:pictureFrame.pictures.joined}}, {{ui:pictureFrame.pictures.hinge}} 중에서 고릅니다. 두 사진의 크기는 같습니다. 나란히 두면 가운데 틀 하나를 함께 쓰고, 액자 전체를 하나로 벽에 겁니다. 경첩으로 연결하면 펼친 책처럼 선반에 서는 액자 두 개가 됩니다. {{ui:inspector.separateParts}}(으)로 분리하면 각각 뒷면을 아래로 따로 출력할 수 있습니다. 그런 다음 각 경첩에 1.75 mm 필라멘트 조각을 끼워 핀으로 쓰세요. 길이는 설정 아래 줄에 나옵니다. 경첩에는 곧은 변이 필요하므로 타원형은 가운데 틀을 함께 씁니다. 회전 고리가 있으면 분리한 뒤 각 액자를 그 고리와 함께 선택하고 {{ui:editor.tool.bundle}} ([[Ctrl]]+[[B]])를 사용하세요. 그러면 함께 움직입니다. {{ui:pictureFrame.hingeFlat}} 설정을 켜면 두 액자가 책처럼 앞면끼리 맞닿아 평평하게 닫히고 경첩에 힘이 실리지 않습니다. 그래서 경첩이 앞쪽으로 조금 튀어나옵니다. 끄면 튀어나오는 부분이 없지만 액자가 절반 정도만 접힙니다.
 - {{ui:pictureFrame.format}}: 13 × 18 cm나 A4 같은 일반적인 크기, 또는 {{ui:pictureFrame.artWidth}}와 {{ui:pictureFrame.artHeight}}를 입력하는 {{ui:pictureFrame.formatOwn}}. {{ui:pictureFrame.overlap}}은 앞면에서 액자가 사진 가장자리를 덮는 폭입니다. {{ui:pictureFrame.swap}}: 세로 사진을 가로로, 가로 사진을 세로로 바꿉니다. 걸이는 위쪽에 그대로 있으므로 가로 사진에서는 긴 변에 놓입니다. 맨 위의 {{ui:prop.length}}, {{ui:prop.width}}, {{ui:prop.height}}: 액자 전체의 바깥 크기입니다. 바꾸면 완성된 액자가 테두리와 걸이 구멍까지 함께 늘어나기만 합니다. 액자를 새로 만드는 항목은 {{ui:pictureFrame.artWidth}}, {{ui:pictureFrame.artHeight}}입니다.
 - {{ui:pictureFrame.glass}}, {{ui:pictureFrame.artThickness}}, {{ui:pictureFrame.backerThickness}}로 턱의 깊이가 정해집니다. {{ui:pictureFrame.mat}}을 켜면 사진 앞에 매트가 들어가며, {{ui:pictureFrame.matBorder}}는 사진 둘레에 보이는 매트의 폭이고 액자도 그만큼 커집니다.
 - {{ui:pictureFrame.outline}}: {{ui:pictureFrame.outline.rect}}, {{ui:pictureFrame.outline.rounded}}({{ui:pictureFrame.cornerRadius}} 포함), {{ui:pictureFrame.outline.arch}}, {{ui:pictureFrame.outline.oval}}.
@@ -411,6 +411,14 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 4. 집 안에 조명을 넣으려면 {{ui:archPart.wall}}을 벽 두께(여기서는 4 mm)로 설정하고 {{ui:archPart.addCutout}}를 클릭합니다. 벽과 절개부를 선택하고 {{ui:editor.tool.group}}([[Ctrl]]+[[G]])를 클릭하면 벽에 유리창 뒤의 개구부가 생깁니다.
 5. 벽을 선택하고 {{ui:inspector.surfaceTexture}}를 열어 {{ui:surfaceTexture.bricks}}을 고릅니다. 벽돌은 창문 둘레에서 멈추고, 창문을 붙일 매끄러운 바닥이 남습니다.
 6. 창문은 새 부품이 놓인 그대로 등을 대고 눕혀 출력한 뒤 그 바닥에 붙입니다. 또는 벽을 등을 대고 눕힌 채 창문을 벽과 함께 출력할 수도 있습니다. 경사진 창턱에는 서포트가 필요 없습니다.
+
+### 집 지붕
+
+{{ui:shape.houseRoof}}은 모형 집에 바로 쓰는 지붕입니다. {{ui:library.section.architecture}}에 있습니다. 평평한 밑면으로 놓여 있어 서포트 없이 출력되며, 벽 위에 올리면 됩니다. {{ui:houseRoof.type}}에서 {{ui:houseRoof.type.gable}}, {{ui:houseRoof.type.hip}}(정사각형 집 위에서는 피라미드), {{ui:houseRoof.type.halfHip}}, 아래쪽이 가파른 {{ui:houseRoof.type.gambrel}}과 {{ui:houseRoof.type.mansard}}, {{ui:houseRoof.type.shed}}을 고를 수 있습니다.
+
+벽 바깥쪽에서 잰 집 크기를 {{ui:houseRoof.length}}와 {{ui:houseRoof.width}}에 입력하세요. {{ui:houseRoof.overhang}}가 사방에 더해지고 {{ui:houseRoof.pitch}}가 높이를 정합니다. 핸들로도 크기를 바꿀 수 있으며, 그때는 기울기가 따라 바뀝니다.
+
+지붕은 속이 차 있습니다. 안에 조명을 넣으려면 밑면을 열고 {{ui:editor.tool.hollow}}를 사용하세요. {{ui:inspector.surfaceTexture}}의 {{ui:surfaceTexture.roof}}로 널이나 기와를 덮을 수 있고, 도머와 굴뚝은 경사면에 놓입니다.
 
 ### 창틀
 
@@ -483,6 +491,8 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 
 
 {{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} 기어와 바퀴는 십자 구멍에 끼운 가지고 있는 십자 축에서 돕니다. 기어는 크기 1스터드당 이가 8개라서, 두 기어는 축 간격이 두 크기를 더한 값의 절반일 때 맞물립니다. 3스터드 기어 두 개라면 3스터드 간격입니다. 기어와 바퀴는 눕혀서 출력하세요. 기어에서는 {{ui:prop.boreRotation}}으로 이의 위치를 바꾸지 않고 십자 구멍을 각도만큼 회전할 수 있고, 옆 버튼으로 반 치 오프셋을 한 번에 설정할 수 있습니다.
+
+{{ui:library.section.bricksAdapter}}: 나만의 도형을 블록에 맞추는 세 가지 부품입니다. {{ui:brick.type.studHoles}}, {{ui:brick.type.undersideHole}}: 잘라 내는 부품입니다. 도형의 평평한 밑면과 같은 높이에 놓고 함께 그룹으로 묶으세요. {{ui:brick.type.studHoles}}: 돌기마다 구멍을 하나씩 내며, 비스듬한 벽 사이를 포함해 평평한 밑면이면 어디에나 맞습니다. {{ui:brick.type.undersideHole}}: 플레이트의 빈 공간 전체를 한 번에 잘라 내고 튜브는 남깁니다. 깊이는 {{ui:brick.plates}} 설정으로 정합니다. {{ui:brick.type.looseStuds}}: 평평한 윗면에 씁니다. 위에 놓고 함께 그룹으로 묶으면 그곳에 블록을 끼울 수 있습니다. {{ui:brick.play}} 설정은 세 가지 모두에 적용됩니다.
 
 {{ui:brick.type.axleHole}}: 돌기 네 개가 만나는 곳에서 축이 플레이트를 수직으로 통과합니다. {{ui:brick.type.gutter}}은 돌기 대신 길게 홈이 있고, {{ui:brick.type.steps}}은 뒤로 갈수록 한 줄씩 높아집니다.
 이미 가지고 있는 블록의 스터드에 맞습니다.

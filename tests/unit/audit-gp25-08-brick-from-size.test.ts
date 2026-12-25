@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BRICK_LIMITS, BRICK_TYPES, brickNaturalSize, brickSettings, type BrickFields } from "@/lib/brick";
+import { BRICK_LIMITS, BRICK_TYPES, brickHasFixedHeight, brickNaturalSize, brickSettings, type BrickFields } from "@/lib/brick";
 import { brickFromSize, brickSizedPatch } from "@/lib/brickResize";
 import { libraryShapeAssets, makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { canonicalizeShape, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
@@ -72,7 +72,9 @@ describe("Audit gp25-08: brickFromSize axis priority and non-parametric guard", 
       expect(taller.width, `${brickType} width`).toBeCloseTo(nextOwn.width, 6);
       expect(taller.depth, `${brickType} depth`).toBeCloseTo(nextOwn.depth, 6);
       expect(taller.height, `${brickType} height`).toBeCloseTo(nextOwn.height, 6);
-      expect(nextS.brickPlates, `${brickType} plates grow toward 30 mm`).toBeGreaterThan(s.brickPlates);
+      // Stud holes and loose studs have a height of their own (Discussion #1865).
+      if (brickHasFixedHeight(brickType)) expect(taller.height, `${brickType} keeps its height`).toBeCloseTo(own.height, 6);
+      else expect(nextS.brickPlates, `${brickType} plates grow toward 30 mm`).toBeGreaterThan(s.brickPlates);
       expect(nextS.brickLength, `${brickType} length unchanged on height resize`).toBe(s.brickLength);
       expect(nextS.brickWidth, `${brickType} width unchanged on height resize`).toBe(s.brickWidth);
 

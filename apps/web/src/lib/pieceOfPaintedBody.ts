@@ -8,7 +8,7 @@
 import type { ManifoldToplevel } from "manifold-3d";
 import * as THREE from "three";
 import { MeshBVH } from "three-mesh-bvh";
-import { meshForShape, type MeshData, type Vec3 } from "@/lib/editorMeshCore";
+import { meshForShape, twistedFaceSources, type MeshData, type Vec3 } from "@/lib/editorMeshCore";
 import { exportColorKey } from "@/lib/exportColors";
 import { canPaintShape, type PaintStroke, type PaintVec3 } from "@/lib/paint";
 import { paintedExportFaceColors, paintedWorldMesh, withRebasedPaint } from "@/lib/paintMesh";
@@ -128,9 +128,18 @@ export function recoloredSolid(runtime: ManifoldToplevel, mesh: KernelMesh, shap
   }
 }
 
-/** A piece (its mesh as `colors` names its faces) with the colours that are not its own as paint, one stroke per colour. */
+/**
+ * A piece (its mesh as `colors` names its faces) with the colours that are not its own as paint, one stroke per colour. A
+ * twisted body's paint names the faces of its bands (paintBaseMesh): `colors` are those of its mesh's triangles or of the bands.
+ */
 export function withFaceColors(piece: WorkplaneShape, colors: readonly string[] | null): WorkplaneShape {
-  if (!colors || colors.length !== piece.importedMesh?.triangleCount || colors.length > PAINT_MAX_FACE_COUNT) return piece;
+  if (!colors || !piece.importedMesh) return piece;
+  const bands = twistedFaceSources(piece);
+  if (bands && colors.length !== bands.length && colors.length === piece.importedMesh.triangleCount) {
+    const ofMesh = colors;
+    colors = bands.map((face) => ofMesh[face]);
+  }
+  if (colors.length !== (bands?.length ?? piece.importedMesh.triangleCount) || colors.length > PAINT_MAX_FACE_COUNT) return piece;
   const own = exportColorKey(piece.color);
   const facesOf = new Map<string, number[]>();
   colors.forEach((entry, face) => {

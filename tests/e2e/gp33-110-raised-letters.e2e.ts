@@ -184,7 +184,13 @@ describe("STEP export of a mesh that does not come out exact", () => {
 
   it("says of the bolt that it is mostly free-form, not only that there is nothing to write", async () => {
     const body = bolt();
-    const error = await exportShapesToStep([body]).then(() => null, (thrown: unknown) => thrown);
+    // A slow PC runs out of the export's time before it knows (CI, 25.12.2026): here the clock runs at a quarter.
+    for (const clock of [Date, performance]) {
+      const now = clock.now.bind(clock);
+      const from = now();
+      vi.spyOn(clock, "now").mockImplementation(() => from + (now() - from) / 4);
+    }
+    const error = await exportShapesToStep([body]).then(() => null, (thrown: unknown) => thrown).finally(() => vi.restoreAllMocks());
     expect(error).toBeInstanceOf(StepExportEmptyError);
     expect((error as StepExportEmptyError).skipped.map(({ name, code }) => ({ name, code }))).toEqual([{ name: "Bolt", code: "freeform" }]);
     const message = stepNothingMessage(error, [body])!;

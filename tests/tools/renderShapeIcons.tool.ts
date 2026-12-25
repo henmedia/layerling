@@ -45,10 +45,11 @@ import { createWindowFrameGeometry } from "@/lib/windowFrameGeometry";
 import { createVesaPlateGeometry } from "@/lib/vesaPlate";
 import { createPipeClampGeometry } from "@/lib/pipeClamp";
 import { createCagedLadderGeometry } from "@/lib/cagedLadderGeometry";
+import { createHouseRoofGeometry } from "@/lib/houseRoofGeometry";
 import { createEntryStairsGeometry } from "@/lib/entryStairsGeometry";
 import { createGratingPlatformGeometry } from "@/lib/gratingPlatformGeometry";
-import { BRICK_LIBRARY_ENTRIES, brickEntrySettings } from "@/lib/brick";
-import { createBrickGeometry } from "@/lib/brickGeometry";
+import { BRICK_LIBRARY_ENTRIES, brickEntrySettings, brickIsCutter, type BrickSettings } from "@/lib/brick";
+import { brickManifold, createBrickGeometry } from "@/lib/brickGeometry";
 import { createBrailleGeometry } from "@/lib/brailleGeometry";
 import manifoldModule from "manifold-3d";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -1442,6 +1443,20 @@ describe("palette icon of the caged ladder", () => {
   });
 });
 
+describe("palette icon of the house roof", () => {
+  it("renders a hip roof with a thick edge at its eaves, its long side and one hipped end towards the viewer", () => {
+    const roof = { width: 30, depth: 21, height: 13, houseRoofType: "hip" as const, houseRoofEdge: 2 };
+    render({
+      name: "apps/web/public/assets/editor/shape-icons-gray/houseRoof.png",
+      height: roof.height,
+      lay: false,
+      azimuth: 35,
+      elevation: 24,
+      build: () => createHouseRoofGeometry(roof),
+    });
+  });
+});
+
 describe("palette icon of the entry stairs", () => {
   it("renders concrete stairs with a landing and handrails on both sides, the steps towards the viewer", async () => {
     // Joined by the kernel into one body, as the editor shows it; four steps and thicker rails so they read at icon size.
@@ -1493,9 +1508,22 @@ describe("palette icons of the building bricks", () => {
     const runtime = await manifoldModule();
     runtime.setup();
     rememberManifoldRuntime(runtime);
+    const { BufferGeometry, Float32BufferAttribute } = await import("three");
+    const cutPlateTurnedOver = (cutter: BrickSettings) => {
+      const plate = brickManifold(runtime, { ...cutter, brickType: "block", brickPlates: 1, brickStuds: "none", brickHollow: false });
+      // The kernel's z up to the editor's y up, the underside on top.
+      const mesh = plate.subtract(brickManifold(runtime, cutter)).rotate([90, 0, 0]).getMesh();
+      const geometry = new BufferGeometry();
+      geometry.setAttribute("position", new Float32BufferAttribute(Array.from(mesh.triVerts).flatMap((at) => Array.from(mesh.vertProperties.slice(at * mesh.numProp, at * mesh.numProp + 3))), 3));
+      geometry.computeBoundingBox();
+      geometry.translate(0, -geometry.boundingBox!.min.y, 0);
+      geometry.computeVertexNormals();
+      return geometry;
+    };
     for (const entry of BRICK_LIBRARY_ENTRIES) {
       const settings = brickEntrySettings(entry.id);
-      const geometry = createBrickGeometry(settings);
+      // A part that is taken out of a shape shows what it leaves: a plate turned over, with the holes or the hollow in it.
+      const geometry = brickIsCutter(settings.brickType) ? cutPlateTurnedOver(settings) : createBrickGeometry(settings);
       geometry.computeBoundingBox();
       const box = geometry.boundingBox!;
       const flat = geometry.index ? geometry.toNonIndexed() : geometry;

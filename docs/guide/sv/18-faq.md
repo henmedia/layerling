@@ -260,6 +260,12 @@ Vänta först. Skärningar, grupper och kantbearbetningar beräknas i bakgrunden
 
 Mer: [När layerling känns långsamt](chapter:view-and-workplane#naer-layerling-kaenns-langsamt)
 
+### layerling säger att en del inte kunde laddas. Vad gör jag nu?
+
+En av programmets filer kom inte fram, eller så är kopian på din dator skadad. Dina sparade designer påverkas inte. Gå tillbaka till startsidan med internetanslutning och öppna designen igen: då hämtar layerling själv en skadad fil från servern. Om meddelandet är kvar stänger du layerling helt och startar det igen några minuter senare. Rensa inte webbläsarens data för detta: då försvinner även dina designer.
+
+Mer: [Uppdateringar](chapter:offline-and-install#uppdateringar)
+
 ### 3D-vyn förblir tom, eller ett meddelande säger att den inte kunde starta. Vad gör jag nu?
 
 Webbläsaren kunde inte starta WebGL, som ritar 3D-vyn. Orsaken ligger i webbläsaren eller grafikdrivrutinen, inte i din design, och dina sparade designer tas inte bort. Stäng andra flikar med 3D-innehåll och starta om webbläsaren, slå på maskinvaruacceleration, tillåt WebGL om en sekretessinställning eller ett tillägg blockerar det, och uppdatera webbläsaren och grafikdrivrutinen. En annan webbläsare är ett snabbt test.

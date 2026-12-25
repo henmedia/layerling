@@ -260,6 +260,12 @@ Najprej počakaj. Rezi, skupine in delo z robovi se računajo v ozadju, med tem 
 
 Več: [Kadar se layerling zdi počasen](chapter:pogled-in-delovna-ravnina#kadar-se-layerling-zdi-pocasen)
 
+### layerling pravi, da se njegov del ni mogel naložiti. Kaj zdaj?
+
+Datoteka programa ni prispela ali pa je njena kopija na tvojem računalniku poškodovana. Tvojih shranjenih načrtov to ne zadeva. Z internetno povezavo se vrni na začetno stran in znova odpri načrt: poškodovano datoteko layerling takrat sam znova prenese s strežnika. Če sporočilo ostane, layerling povsem zapri in ga čez nekaj minut znova zaženi. Zaradi tega ne briši podatkov brskalnika: izbrisali bi se tudi tvoji načrti.
+
+Več: [Posodobitve](chapter:offline-in-namestitev#posodobitve)
+
 ### 3D-pogled ostane prazen ali sporočilo pravi, da se ni mogel zagnati. Kaj zdaj?
 
 Brskalnik ni mogel zagnati WebGL, ki riše 3D-pogled. Vzrok je v brskalniku ali gonilniku grafične kartice, ne v tvojem načrtu, in tvoji shranjeni načrti se ne izbrišejo. Zapri druge zavihke s 3D-vsebino in znova zaženi brskalnik, vklopi strojno pospeševanje, dovoli WebGL, če ga blokira nastavitev zasebnosti ali razširitev, ter posodobi brskalnik in gonilnik grafične kartice. Hiter preizkus je drug brskalnik.

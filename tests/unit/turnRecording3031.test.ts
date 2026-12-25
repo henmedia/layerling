@@ -220,10 +220,7 @@ describe("the size and kind of the video (Discussion #3031)", () => {
       log.opened.push(side);
       return { width: side, height: side / 2, canvas: null as unknown as HTMLCanvasElement, draw: () => null as unknown as ImageData, close: () => { log.closed += 1; } };
     };
-    // 360 rests of a timer's 15 ms would be all this test does.
-    const timer = vi.spyOn(globalThis, "setTimeout").mockImplementation(((done: () => void) => { queueMicrotask(done); return 0; }) as unknown as typeof setTimeout);
     const made = await recordTurn("video", { open, signal: new AbortController().signal, onProgress: () => undefined }).catch((error: unknown) => error);
-    timer.mockRestore();
     expect(log.closed).toBe(log.opened.length);
     return made;
   };

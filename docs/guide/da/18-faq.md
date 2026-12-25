@@ -260,6 +260,12 @@ Vent først. Udskæringer, grupper og kantbehandlinger beregnes i baggrunden, og
 
 Mere: [Når layerling føles langsom](chapter:view-and-workplane#nar-layerling-f-les-langsom)
 
+### layerling siger, at en del ikke kunne indlæses. Hvad nu?
+
+En af programmets filer nåede ikke frem, eller kopien på din computer er beskadiget. Dine gemte designs er ikke berørt. Gå tilbage til startsiden, mens du har internet, og åbn designet igen: så henter layerling selv en beskadiget fil fra serveren. Bliver beskeden ved, så luk layerling helt, og start det igen et par minutter senere. Slet ikke browserens data af den grund: så forsvinder dine designs også.
+
+Mere: [Opdateringer](chapter:offline-and-install#opdateringer)
+
 ### 3D-visningen forbliver tom, eller en besked siger, at den ikke kunne starte. Hvad nu?
 
 Browseren kunne ikke starte WebGL, som tegner 3D-visningen. Årsagen ligger i browseren eller grafikdriveren, ikke i dit design, og dine gemte designs slettes ikke. Luk andre faner med 3D-indhold, og genstart browseren, slå hardwareacceleration til, tillad WebGL, hvis en indstilling for privatliv eller en udvidelse blokerer det, og opdatér browseren og grafikdriveren. En anden browser er en hurtig test.

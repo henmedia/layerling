@@ -260,6 +260,12 @@ Ayrıntılar: [layerling yavaş hissettirdiğinde](chapter:view-and-workplane#wh
 
 Ayrıntılar: [layerling yavaş hissettirdiğinde](chapter:view-and-workplane#when-layerling-feels-slow)
 
+### layerling bir parçasının yüklenemediğini söylüyor. Ne yapmalıyım?
+
+Programın bir dosyası ulaşmadı veya bilgisayarınızdaki kopyası bozuk. Saklanan tasarımlarınız bundan etkilenmez. İnternet bağlantısı varken başlangıç sayfasına dönün ve tasarımı yeniden açın: layerling bozuk dosyayı sunucudan kendisi yeniden alır. İleti kalırsa layerling'i tamamen kapatın ve birkaç dakika sonra yeniden başlatın. Bunun için tarayıcı verilerini temizlemeyin: tasarımlarınız da silinir.
+
+Ayrıntılar: [Güncellemeler](chapter:offline-and-install#updates)
+
 ### 3B görünüm boş kalıyor veya başlatılamadığını söyleyen bir ileti çıkıyor. Ne yapmalıyım?
 
 Tarayıcı, 3B görünümü çizen WebGL'i başlatamadı. Sorun tasarımınızda değil, tarayıcıda veya grafik sürücüsündedir ve saklanan tasarımlarınız silinmez. 3B içerikli diğer sekmeleri kapatıp tarayıcıyı yeniden başlatın, donanım hızlandırmayı açın, bir gizlilik ayarı veya uzantı engelliyorsa WebGL'e izin verin ve tarayıcı ile grafik sürücüsünü güncelleyin. Başka bir tarayıcı hızlı bir testtir.

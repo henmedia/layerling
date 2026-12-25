@@ -205,10 +205,10 @@ function touchingBoth(circle: Extract<Curve, { kind: "circle" }>, a: Curve, b: C
 /**
  * The section of such a body, cut by the plane through its axis facing z, laid exactly along the outlines of its
  * faces, in the same order and direction. On a body rebuilt from a mesh the pieces the kernel cuts miss each other by a
- * millionth, and its 2D offset gives up on them after seconds. Null when they lie clean as they are, or do not follow
- * the faces.
+ * millionth, and its 2D offset gives up on them after seconds. Null when they lie clean as they are (unless `always`),
+ * or do not follow the faces.
  */
-export function cleanSection(cad: OcctKernel, body: RoundBody, edges: readonly ShapeHandle[]): SectionPiece[] | null {
+export function cleanSection(cad: OcctKernel, body: RoundBody, edges: readonly ShapeHandle[], always = false): SectionPiece[] | null {
   const flat = (p: Vec3): Point => ({ x: p.x - body.axis.x, y: p.y });
   const pieces: { curve: Curve; ends: [Point, Point]; middle: Point }[] = [];
   for (const edge of edges) {
@@ -245,7 +245,7 @@ export function cleanSection(cad: OcctKernel, body: RoundBody, edges: readonly S
     placed.set(end.point, at);
     placed.set(other.point, at);
   }
-  if (moved <= CLEAN) return null;
+  if (moved <= CLEAN && !always) return null;
   return pieces.map(({ curve, ends: [start, end], middle }) => ({
     kind: curve.kind,
     from: placed.get(start)!,

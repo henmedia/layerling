@@ -260,6 +260,12 @@ Wacht eerst. Sneden, groepen en randbewerkingen worden op de achtergrond bereken
 
 Meer: [Als layerling traag aanvoelt](chapter:weergave-en-werkvlak#als-layerling-traag-aanvoelt)
 
+### layerling zegt dat een deel niet kon worden geladen. Wat nu?
+
+Een bestand van het programma is niet aangekomen, of de kopie op je computer is beschadigd. Je opgeslagen ontwerpen blijven ongemoeid. Ga met een internetverbinding terug naar de startpagina en open het ontwerp opnieuw: layerling haalt een beschadigd bestand dan zelf opnieuw van de server. Blijft de melding, sluit layerling dan helemaal en start het een paar minuten later opnieuw. Wis hiervoor niet de browsergegevens: daarmee verdwijnen ook je ontwerpen.
+
+Meer: [Updates](chapter:offline-en-installeren#updates)
+
 ### De 3D-weergave blijft leeg, of een melding zegt dat ze niet kon starten. Wat nu?
 
 De browser kon WebGL niet starten, dat de 3D-weergave tekent. De oorzaak ligt bij de browser of het grafische stuurprogramma, niet bij je ontwerp, en je opgeslagen ontwerpen worden niet verwijderd. Sluit andere tabbladen met 3D-inhoud en start de browser opnieuw, zet hardwareversnelling aan, sta WebGL toe als een privacy-instelling of een extensie het blokkeert, en werk de browser en het grafische stuurprogramma bij. Een andere browser is een snelle test.

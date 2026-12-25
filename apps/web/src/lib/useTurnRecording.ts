@@ -51,7 +51,7 @@ export function useTurnRecording({ allowed, projectName, plateIds, download }: {
 }) {
   const [state, setState] = useState<TurnSaveState>({ phase: "idle" });
   const [menuOpen, setMenuOpen] = useState(false);
-  /** The video this browser can write; undefined until it was asked. */
+  /** The video this browser can write; undefined until it was asked, or while that cannot be told. */
   const [videoKind, setVideoKind] = useState<TurnVideoKind | null | undefined>(undefined);
   const runningRef = useRef<AbortController | null>(null);
   const menuOpenRef = useRef(menuOpen);
@@ -91,7 +91,14 @@ export function useTurnRecording({ allowed, projectName, plateIds, download }: {
     setPercent(0);
     setState({ phase: "running" });
     try {
-      if (format === "video" && !(await turnVideoKind())) throw new TurnNoVideoError();
+      if (format === "video") {
+        const kind = await turnVideoKind();
+        // Asked again where the code had not loaded before: the menu then says what this browser writes.
+        setVideoKind(kind);
+        if (kind === null) throw new TurnNoVideoError();
+      }
+      await window.layerlingColorsDrawn?.();
+      if (abort.signal.aborted) throw new TurnCancelledError();
       const made = await recordTurn(format, {
         signal: abort.signal,
         onProgress: (share) => setPercent(Math.min(99, Math.floor(share * 100))),

@@ -13044,6 +13044,12 @@ html[data-theme="dark"] .property-defaults-actions button {
   font-weight: 650;
 }
 
+/* Choices too long for a field beside its label ("Counterclockwise" with the reset arrow, Discussion #3055): the field takes the row below. */
+.select-property.select-property-wide {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+
 /* Short labels still start their fields at the same place. */
 .select-property > span:first-child {
   min-width: 92px;

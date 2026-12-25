@@ -11,7 +11,7 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 
 ![シェイプライブラリ。それぞれの小さな画像は、シェイプの本物の形から描かれています。](shot:shape-menu)
 
-ライブラリは、{{ui:library.section.basic}}から{{ui:library.section.bricksHinge}}までいくつかのグループに分かれた 1 つの一覧で、それぞれにシェイプの数が書かれています。グループの名前をクリックするとたたむことができ、どこをたたんだかはブラウザーが覚えておきます。最初はすべて開いた状態です。いちばん上の{{ui:library.recent}}には、最近置いた 4 つのシェイプが入っています。検索らんでは、シェイプの名前だけでなく別の呼び方でも探せます（英語やドイツ語でも探せます）。たとえば「USB」と打つと{{ui:shape.port}}が見つかります。入力しているあいだは、見つかったグループだけが表示されます。検索らんを空にもどすと、たたんであったグループももとの状態にもどります。いちばん上の{{ui:myShapes.title}}は、そこにシェイプを保存するまでは 1 行だけの表示です。検索らんの下にある{{ui:library.foldAll}}を押すとすべてのグループが一度にたたまれ、ボタンは{{ui:library.openAll}}に変わります。{{ui:library.chooseSections}}では、ライブラリに表示するグループにチェックを入れて選べるので、使わないグループは表示しないでおけます。表示しないグループも検索の対象には残るため、そのシェイプはこれまでどおり見つけやすく、いちばん下の行には非表示のグループがいくつあるかが書かれていて、そこから選択をもとにもどせます。 お気に入りに登録した形状は {{ui:library.recent}} のすぐ後ろの {{ui:library.favorites}} にも表示されます。{{ui:myShapes.title}}、{{ui:library.recent}}、{{ui:library.favorites}} も折りたたんだり {{ui:library.chooseSections}} で非表示にしたりでき、{{ui:myShapes.title}} を手動で折りたたむとボタン行も隠れます。
+ライブラリは、{{ui:library.section.basic}}から{{ui:library.section.bricksAdapter}}までいくつかのグループに分かれた 1 つの一覧で、それぞれにシェイプの数が書かれています。グループの名前をクリックするとたたむことができ、どこをたたんだかはブラウザーが覚えておきます。最初はすべて開いた状態です。いちばん上の{{ui:library.recent}}には、最近置いた 4 つのシェイプが入っています。検索らんでは、シェイプの名前だけでなく別の呼び方でも探せます（英語やドイツ語でも探せます）。たとえば「USB」と打つと{{ui:shape.port}}が見つかります。入力しているあいだは、見つかったグループだけが表示されます。検索らんを空にもどすと、たたんであったグループももとの状態にもどります。いちばん上の{{ui:myShapes.title}}は、そこにシェイプを保存するまでは 1 行だけの表示です。検索らんの下にある{{ui:library.foldAll}}を押すとすべてのグループが一度にたたまれ、ボタンは{{ui:library.openAll}}に変わります。{{ui:library.chooseSections}}では、ライブラリに表示するグループにチェックを入れて選べるので、使わないグループは表示しないでおけます。表示しないグループも検索の対象には残るため、そのシェイプはこれまでどおり見つけやすく、いちばん下の行には非表示のグループがいくつあるかが書かれていて、そこから選択をもとにもどせます。 お気に入りに登録した形状は {{ui:library.recent}} のすぐ後ろの {{ui:library.favorites}} にも表示されます。{{ui:myShapes.title}}、{{ui:library.recent}}、{{ui:library.favorites}} も折りたたんだり {{ui:library.chooseSections}} で非表示にしたりでき、{{ui:myShapes.title}} を手動で折りたたむとボタン行も隠れます。
 
 ライブラリはシェイプを 1 つ選ぶたびに閉じます。タイトルバーをドラッグすると動かせるので、たとえばプロパティパネルの上など、置きたい場所のじゃまにならないところへよけられます。タイトルバーをダブルクリックするとボタンの下にもどり、最後に置いた場所はブラウザーが覚えておきます。タイトルバーのピンを押しておくと、いくつものシェイプを続けて置くあいだもライブラリが開いたままになります。端や角をドラッグすると、画面におさまる範囲で好きな幅と高さに大きさを変えられます。大きさもブラウザーに保存され、端をダブルクリックするともとにもどります。幅をせまくすると、名前がかくれて絵だけになり、シェイプにポインターを合わせたときだけ名前が出ます。
 
@@ -32,7 +32,7 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 - **{{ui:library.section.lettering}}：** 円弧や自分の曲線にそわせることもできる{{ui:shape.text}}、{{ui:shape.braille}}、{{ui:shape.nameTag}}、{{ui:shape.iconTag}}、{{ui:shape.qrCode}}。くわしくは[テキスト](chapter:text)を見てください。
 - **{{ui:library.section.decorative}}：** {{ui:shape.star}}、{{ui:shape.heart}}、{{ui:shape.crescent}}、持ち手用の{{ui:shape.knurl}}、ステンシルやスタンプ用の模様入りプレート{{ui:shape.patties}}、{{ui:shape.pictureFrame}}。
 - **{{ui:library.section.helpers}}：** {{ui:shape.ruler}}。測るためだけの道具で、エクスポートしたファイルには入りません。
-- **{{ui:library.section.architecture}}：** {{ui:shape.archPart}}（窓、ドア、屋根、看板用の 9 つのスタイル）、{{ui:shape.windowFrame}}、{{ui:shape.cagedLadder}}、{{ui:shape.entryStairs}}、{{ui:shape.gratingPlatform}}。
+- **{{ui:library.section.architecture}}：** {{ui:shape.archPart}}（窓、ドア、屋根、看板用の 9 つのスタイル）、{{ui:shape.houseRoof}}、{{ui:shape.windowFrame}}、{{ui:shape.cagedLadder}}、{{ui:shape.entryStairs}}、{{ui:shape.gratingPlatform}}。
 - **{{ui:library.section.bricks}}：** 一般的なポッチ間隔のはめ込みブロックを、あらゆるサイズで： {{ui:brick.entry.plate}}、{{ui:brick.entry.tile}}、{{ui:brick.entry.jumper}}、{{ui:brick.entry.corner}}、{{ui:brick.entry.baseplate}}、{{ui:shape.brick}}、スロープ、{{ui:brick.entry.ridge}}、{{ui:brick.entry.round}}、{{ui:brick.entry.cone}}、{{ui:brick.entry.arch}}、{{ui:brick.entry.pinHole}}、大型ブロックとミニブロック。
 
 三角形を作るには 2 つの方法があります。辺が 3 つの{{ui:shape.polygon}}は二等辺三角形（Tinkercad の「屋根」にあたります）で、{{ui:shape.wedge}}は直角三角形です。どちらも本物の三角柱です。三角形の穴をあけたいときは、シェイプをコピーして少し小さくし、「穴」にしてから{{ui:editor.tool.centerOnWorkplane}}か{{ui:editor.tool.align}}で位置を合わせます。{{ui:editor.tool.align}}は辺が 3 つの{{ui:shape.polygon}}をバウンディングボックスではなく幾何学的な中心にそろえますが、{{ui:editor.tool.centerOnWorkplane}}と{{ui:shape.wedge}}はバウンディングボックス（シェイプをぴったり囲むいちばん小さい四角い箱）を基準にするので、正方形を半分に切った形でも 1 つの正方形として計算されます。コマンド検索（[[Ctrl]]+[[K]]）では、「triangle」と打つと両方見つかり、「roof」と打つと多角形が見つかります。くさびのプロパティには、プレートに対する坂の角度を示す{{ui:prop.wedgeAngle}}もあります。角度を入力すると幅はそのままで高さが変わるので、面の作業平面を決まった角度にかたむけて置きたいときに便利です。
@@ -298,7 +298,7 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 
 円やなげなわの境目はボディのメッシュにきちんと切りこまれるので、直方体の面にぬった円もいくつかの三角形でガタガタにならずきれいな丸になり、ボディも閉じたまま保たれます。ぬった色はそのボディに付いているので、ボディといっしょに移動・回転し、大きさを変えるといっしょに伸び縮みします（変更したあと行き場がなくなった筆あとだけは省かれます）。3MF でエクスポートするとぬった面として書き出されるので、OrcaSlicer、Bambu Studio、PrusaSlicer でそれぞれのフィラメントを使って印刷できます（[ファイルと保存](chapter:files-and-saving)を見てください）。OBJ も色を保ちますが、STL は 1 色になります。逆に、これらのスライサーで塗った 3MF は、塗った面をボディのぬり色として持ちこみ、自分でぬった色と同じように変えられます。
 
-穴をあけた直方体のように 1 つのボディにまとめられたグループは、1 つのボディとしてぬれます。穴を切り抜いたあとで色をぬっておけば、「グループを編集」で中身を直しても色は残ります。バンドルの中のパーツは 1 つずつぬります。色をぬったボディは、ほかのパーツとグループ化しても、穴を切り抜いても、色が残ります。グループは「{{ui:inspector.multicolor}}」がオンの状態で始まります。「{{ui:inspector.multicolor}}」をオフにすると、グループは 1 色で表示されます。閉じていない読みこみメッシュは、そのメッシュの三角形ごとに色がぬられます。
+穴をあけた直方体のように 1 つのボディにまとめられたグループは、1 つのボディとしてぬれます。穴を切り抜いたあとで色をぬっておけば、「グループを編集」で中身を直しても色は残ります。バンドルの中のパーツは 1 つずつぬります。色をぬったボディは、ほかのパーツとグループ化しても、穴を切り抜いても、色が残ります。グループは「{{ui:inspector.multicolor}}」がオンの状態で始まります。「{{ui:inspector.multicolor}}」をオフにすると、グループは 1 色で表示されます。「{{ui:inspector.multicolor}}」がオンのグループは、角を丸めたり面取りしたり、壁を内側へ付けて中空にしたり、面を削除したり、簡略化したり、分割したりしても色が残ります。「{{ui:editor.tool.offset}}」や「{{ui:inspector.surfaceTexture}}」のあと、または壁を外側へ付けて中空にしたあとは色が消えることがあり、そのときはステータスバーに表示されます。閉じていない読みこみメッシュは、そのメッシュの三角形ごとに色がぬられます。
 
 ## 花びん
 
@@ -360,7 +360,7 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 
 ![前面を上にしてあおむけに置かれたフォトフレーム。印刷するときの向きそのままです。](shot:picture-frame)
 
-- {{ui:pictureFrame.pictures}}：{{ui:pictureFrame.pictures.single}}、{{ui:pictureFrame.pictures.joined}}、{{ui:pictureFrame.pictures.hinge}} から選びます。2 枚は同じサイズです。横に並べると中央の枠を共有し、全体を 1 つのフレームとして壁に掛けられます。蝶番でつなぐと、開いた本のように棚に立つ 2 つのフレームになります。{{ui:inspector.separateParts}} で分離すれば、それぞれを背面を下にして別々に印刷できます。その後、各蝶番に 1.75 mm のフィラメントを差し込んで軸にします。必要な長さは設定の下の行に表示されます。蝶番にはまっすぐな辺が必要なので、楕円では中央の枠を共有する形になります。回転つめがある場合は、分けた後に各フレームをそのつめと一緒に選択して{{ui:editor.tool.bundle}}([[Ctrl]]+[[B]])を使うと、まとめて動かせます。
+- {{ui:pictureFrame.pictures}}：{{ui:pictureFrame.pictures.single}}、{{ui:pictureFrame.pictures.joined}}、{{ui:pictureFrame.pictures.hinge}} から選びます。2 枚は同じサイズです。横に並べると中央の枠を共有し、全体を 1 つのフレームとして壁に掛けられます。蝶番でつなぐと、開いた本のように棚に立つ 2 つのフレームになります。{{ui:inspector.separateParts}} で分離すれば、それぞれを背面を下にして別々に印刷できます。その後、各蝶番に 1.75 mm のフィラメントを差し込んで軸にします。必要な長さは設定の下の行に表示されます。蝶番にはまっすぐな辺が必要なので、楕円では中央の枠を共有する形になります。回転つめがある場合は、分けた後に各フレームをそのつめと一緒に選択して{{ui:editor.tool.bundle}}([[Ctrl]]+[[B]])を使うと、まとめて動かせます。{{ui:pictureFrame.hingeFlat}} をオンにすると、2 つのフレームが本のように表面どうしを合わせて平らに閉じ、蝶番に力がかかりません。そのため蝶番が前面に少し出ます。オフにすると何も出ませんが、フレームは半分ほどしか折りたためません。
 - {{ui:pictureFrame.format}}：13 × 18 cm や A4 などのよく使うサイズ、または{{ui:pictureFrame.artWidth}}と{{ui:pictureFrame.artHeight}}を入れる{{ui:pictureFrame.formatOwn}}。{{ui:pictureFrame.overlap}}は、フレームが前面で写真のふちにかぶさる幅です。{{ui:pictureFrame.swap}}で、縦向きの写真を横向きに、またはその逆にできます。壁掛けは上側のままなので、横向きの写真では長辺に付きます。いちばん上の{{ui:prop.length}}、{{ui:prop.width}}、{{ui:prop.height}}はフレーム全体の外寸です。変えると、できあがったフレームが枠や鍵穴ごと引き伸ばされるだけです。{{ui:pictureFrame.artWidth}}と{{ui:pictureFrame.artHeight}}を変えると、フレームが作り直されます。
 - {{ui:pictureFrame.glass}}、{{ui:pictureFrame.artThickness}}、{{ui:pictureFrame.backerThickness}}で欠き込みの深さが決まります。{{ui:pictureFrame.mat}}をオンにすると写真の前にマットが入ります。{{ui:pictureFrame.matBorder}}は写真のまわりに見えるマットの幅で、フレームもその分大きくなります。
 - {{ui:pictureFrame.outline}}：{{ui:pictureFrame.outline.rect}}、{{ui:pictureFrame.outline.rounded}}（{{ui:pictureFrame.cornerRadius}}つき）、{{ui:pictureFrame.outline.arch}}、{{ui:pictureFrame.outline.oval}}。
@@ -411,6 +411,14 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 4. 家の中に明かりを入れるなら、{{ui:archPart.wall}}を壁の厚さ（ここでは 4 mm）にして、{{ui:archPart.addCutout}}をクリックします。壁と切り抜きを選んで{{ui:editor.tool.group}}（[[Ctrl]]+[[G]]）をクリックすると、壁の窓ガラスのうしろに開口ができます。
 5. 壁を選び、{{ui:inspector.surfaceTexture}}を開いて{{ui:surfaceTexture.bricks}}を選びます。レンガは窓のまわりで止まり、窓をはりつけるためのなめらかな台が残ります。
 6. 窓は新しいパーツと同じようにあおむけで印刷し、台の上に接着します。または、壁をあおむけに寝かせて、窓を壁といっしょに印刷します。ななめの窓台にサポートはいりません。
+
+### 家の屋根
+
+{{ui:shape.houseRoof}}は、模型の家にそのまま使える屋根です。{{ui:library.section.architecture}}にあります。平らな底面で寝ているのでサポートなしで印刷でき、壁の上に載せます。{{ui:houseRoof.type}}では、{{ui:houseRoof.type.gable}}、{{ui:houseRoof.type.hip}}（正方形の家ではピラミッド形）、{{ui:houseRoof.type.halfHip}}、下部が急な{{ui:houseRoof.type.gambrel}}と{{ui:houseRoof.type.mansard}}、{{ui:houseRoof.type.shed}}を選べます。
+
+壁の外側で測った家の大きさを{{ui:houseRoof.length}}と{{ui:houseRoof.width}}に入力します。{{ui:houseRoof.overhang}}が四方に加わり、{{ui:houseRoof.pitch}}で高さが決まります。ハンドルでも大きさを変えられ、そのときは勾配が合わせて変わります。
+
+屋根は中まで詰まっています。中に明かりを入れるには、底面を開けて{{ui:editor.tool.hollow}}を使います。{{ui:inspector.surfaceTexture}}の{{ui:surfaceTexture.roof}}でこけら板や瓦を葺くことができ、ドーマーや煙突は斜面に載ります。
 
 ### 窓枠
 
@@ -483,6 +491,8 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 
 
 {{ui:library.section.bricksBuild}}: {{ui:brick.type.window}}, {{ui:brick.type.door}}, {{ui:brick.type.fence}}. {{ui:library.section.bricksMotion}}: {{ui:brick.type.gear}}, {{ui:brick.type.wheel}}. {{ui:library.section.bricksHinge}}: {{ui:brick.hingeNote}} 歯車と車輪は、十字穴に通した手持ちの十字軸で回ります。歯車は大きさ1ポッチあたり8歯なので、2つの歯車は、軸の間隔が両方の大きさの合計の半分のときにかみ合います。3ポッチの歯車どうしなら3ポッチです。歯車と車輪は寝かせて印刷します。歯車では、{{ui:prop.boreRotation}} で歯の位置を変えずに十字穴を度単位で回転でき、横のボタンをクリックするだけで半歯分のオフセットを設定できます。
+
+{{ui:library.section.bricksAdapter}}: 自分の形状をブロックに合わせるための3つのパーツです。{{ui:brick.type.studHoles}}と{{ui:brick.type.undersideHole}}は切り抜き用です。形状の平らな底面と同じ高さに置き、一緒にグループ化します。{{ui:brick.type.studHoles}}はポッチごとに1つの穴を開け、斜めの壁の間も含めて、平らな底面ならどこにでも使えます。{{ui:brick.type.undersideHole}}はプレートの空洞全体を一度にくり抜き、チューブを残します。深さは{{ui:brick.plates}}で決めます。{{ui:brick.type.looseStuds}}は平らな上面用です。上に置いて一緒にグループ化すると、そこにブロックをはめられます。{{ui:brick.play}}は3つすべてに効きます。
 
 {{ui:brick.type.axleHole}}: 4つのポッチが集まる所で、軸がプレートを垂直に貫きます。{{ui:brick.type.gutter}}はポッチの代わりに縦の溝があり、{{ui:brick.type.steps}}は後ろへ1列ずつ高くなります。
 お持ちのブロックのスタッドに合います。
