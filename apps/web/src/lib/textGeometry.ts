@@ -775,13 +775,21 @@ function curvedColumnLayout(shape: WorkplaneShape, text: string, radius: number,
 
 export function buildCurvedText(shape: WorkplaneShape): THREE.BufferGeometry | null {
   const { options, glyphs } = curvedTextLayout(shape);
-  const placed = glyphs.map(({ char, matrix }) => new TextGeometry(char, options).applyMatrix4(matrix));
+  const placed: THREE.BufferGeometry[] = [];
+  for (const { char, matrix } of glyphs) {
+    const piece = new TextGeometry(char, options);
+    if (!piece.getAttribute("position")?.count) {
+      piece.dispose();
+      continue;
+    }
+    placed.push(piece.applyMatrix4(matrix));
+  }
   if (!placed.length) return null;
   const merged = mergeGeometries(placed, false);
   placed.forEach((glyph) => glyph.dispose());
   merged.computeBoundingBox();
   const box = merged.boundingBox;
-  if (box) merged.translate(0, -box.min.y, 0);
+  if (box && !box.isEmpty()) merged.translate(0, -box.min.y, 0);
   return merged;
 }
 
@@ -802,7 +810,7 @@ export function curvedTextTight(shape: Pick<WorkplaneShape, "textArcTight" | "te
 function curvedExtent(geometry: THREE.BufferGeometry, tight: boolean) {
   geometry.computeBoundingBox();
   const box = geometry.boundingBox;
-  if (!box) return null;
+  if (!box || box.isEmpty()) return null;
   if (tight) {
     return {
       width: Math.max(0.1, box.max.x - box.min.x),
