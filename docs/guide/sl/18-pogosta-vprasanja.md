@@ -510,6 +510,12 @@ Običajno od 0,2 do 0,4 mm, odvisno od tiskalnika. Izmeri jo preizkus ujemanja: 
 
 Več: [Zračnost tvojega tiskalnika: preizkus ujemanja](chapter:tiskanje#zracnost-tvojega-tiskalnika-preizkus-ujemanja)
 
+### Ali lahko gibljive dele preverim pred tiskanjem?
+
+layerling ne simulira gibanja, zgibov ali pretoka, lahko pa dele preverjaš položaj za položajem. {{ui:editor.tool.clearance}} za vsak par pokaže, ali se dela prekrivata, dotikata ali sta preblizu skupaj. Pri delu, ki se vrti, z orodjem {{ui:editor.tool.rotationPivot}} postavi vrtišče na os, pod {{ui:inspector.rotation}} vpiši kot in preveri znova. Tako najdeš trke samo v položajih, ki jih preizkusiš.
+
+Več: [Preverjanje zračnosti](chapter:merjenje-in-opombe#preverjanje-zracnosti), [Vrtenje in postavitev vrtišča](chapter:izbiranje-in-razporejanje#vrtenje-in-postavitev-vrtisca)
+
 ### Zakaj layerling pravi, da del ne gre v tiskalnik?
 
 Del sega čez rob plošče ali je višji, kot lahko natisne izbrani tiskalnik. To je samo namig in ga lahko zapreš. V nastavitvah izberi svoj tiskalnik ali prevelik del razreži z orodjem {{ui:editor.tool.split}}.

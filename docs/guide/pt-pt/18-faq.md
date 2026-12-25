@@ -510,6 +510,12 @@ Normalmente 0,2 a 0,4 mm, conforme a impressora. O teste de encaixe mede-a: impr
 
 Mais informações: [A folga da tua impressora: o teste de encaixe](chapter:printing#your-printer-s-play-the-fit-test)
 
+### Posso verificar peças móveis antes de as imprimir?
+
+O layerling não simula movimentos, articulações nem escoamento, mas podes verificar as peças uma posição de cada vez. {{ui:editor.tool.clearance}} mostra, para cada par, se as peças se sobrepõem, se tocam ou estão demasiado justas. Numa peça que roda, coloca o pivô no eixo com {{ui:editor.tool.rotationPivot}}, escreve um ângulo em {{ui:inspector.rotation}} e verifica de novo. Assim só encontras colisões nas posições que experimentares.
+
+Mais informações: [Verificar folgas](chapter:measuring-and-notes#verificar-folgas), [Rodar e definir o pivô](chapter:select-and-arrange#rodar-e-definir-o-pivo)
+
 ### Porque é que o layerling diz que uma peça não cabe na impressora?
 
 A peça ultrapassa a borda da base de impressão ou é mais alta do que a impressora escolhida consegue construir. É apenas um aviso e pode ser fechado. Escolhe a tua impressora nas definições, ou corta uma peça demasiado grande com {{ui:editor.tool.split}}.

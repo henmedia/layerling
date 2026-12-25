@@ -510,6 +510,12 @@ Obvykle 0,2 až 0,4 mm, podle tiskárny. Změří ji test vůle: vytiskněte mal
 
 Více: [Vůle vaší tiskárny: test vůle](chapter:printing#vule-vasi-tiskarny-test-vule)
 
+### Mohu zkontrolovat pohyblivé díly ještě před tiskem?
+
+layerling nesimuluje pohyb, klouby ani proudění, ale díly můžete kontrolovat polohu po poloze. {{ui:editor.tool.clearance}} u každé dvojice ukáže, zda se díly překrývají, dotýkají nebo jsou příliš těsně u sebe. U dílu, který se otáčí, umístěte pomocí {{ui:editor.tool.rotationPivot}} střed otáčení na osu, zadejte úhel v části {{ui:inspector.rotation}} a zkontrolujte znovu. Kolize tak najdete jen v polohách, které vyzkoušíte.
+
+Více: [Kontrola vůle](chapter:measuring-and-notes#kontrola-vule), [Otáčení a střed otáčení](chapter:select-and-arrange#otaceni-a-stred-otaceni)
+
 ### Proč layerling hlásí, že se díl nevejde do tiskárny?
 
 Díl přesahuje okraj podložky nebo je vyšší, než dokáže zvolená tiskárna vytisknout. Je to jen upozornění a lze ho zavřít. Vyberte v nastavení svou tiskárnu, nebo příliš velký díl rozřízněte pomocí {{ui:editor.tool.split}}.

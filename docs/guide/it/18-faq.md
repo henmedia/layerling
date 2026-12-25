@@ -510,6 +510,12 @@ Di solito da 0,2 a 0,4 mm, a seconda della stampante. La prova di accoppiamento 
 
 Per saperne di più: [Il gioco della tua stampante: la prova di accoppiamento](chapter:printing#il-gioco-della-tua-stampante-la-prova-di-accoppiamento)
 
+### Posso controllare le parti mobili prima di stamparle?
+
+layerling non simula movimenti, snodi o flussi, ma puoi controllare le parti una posizione alla volta. {{ui:editor.tool.clearance}} mostra per ogni coppia se le parti si sovrappongono, si toccano o sono troppo strette. Per una parte che ruota, metti il punto di rotazione sull'asse con {{ui:editor.tool.rotationPivot}}, scrivi un angolo in {{ui:inspector.rotation}} e controlla di nuovo. Così trovi le collisioni solo nelle posizioni che provi.
+
+Per saperne di più: [Controllare il gioco](chapter:measuring-and-notes#controllare-il-gioco), [Ruotare e impostare il punto di rotazione](chapter:select-and-arrange#ruotare-e-impostare-il-punto-di-rotazione)
+
 ### Perché layerling dice che un pezzo non entra nella stampante?
 
 Il pezzo sporge dal bordo del piatto o è più alto di quanto possa costruire la stampante che hai scelto. È solo un suggerimento e si può chiudere. Scegli la tua stampante nelle impostazioni, oppure taglia un pezzo troppo grande con {{ui:editor.tool.split}}.

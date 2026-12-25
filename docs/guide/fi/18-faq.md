@@ -510,6 +510,12 @@ Yleensä 0,2–0,4 mm tulostimesta riippuen. Sovitustesti mittaa sen: tulosta pi
 
 Lisätietoja: [Tulostimesi välys: sovitustesti](chapter:printing#your-printer-s-play-the-fit-test)
 
+### Voinko tarkistaa liikkuvat osat ennen tulostamista?
+
+layerling ei simuloi liikettä, niveliä eikä virtausta, mutta voit tarkistaa osat asento kerrallaan. {{ui:editor.tool.clearance}} näyttää jokaisesta parista, menevätkö osat päällekkäin, koskettavatko ne toisiaan vai ovatko ne liian lähekkäin. Aseta pyörivän osan kiertopiste akselille työkalulla {{ui:editor.tool.rotationPivot}}, kirjoita kulma kohtaan {{ui:inspector.rotation}} ja tarkista uudelleen. Näin löydät törmäykset vain niistä asennoista, joita kokeilet.
+
+Lisätietoja: [Väljyyden tarkistaminen](chapter:measuring-and-notes#vaeljyyden-tarkistaminen), [Kiertäminen ja kiertopisteen asettaminen](chapter:select-and-arrange#kiertaeminen-ja-kiertopisteen-asettaminen)
+
 ### Miksi layerling sanoo, että osa ei mahdu tulostimeen?
 
 Osa ulottuu tulostusalustan reunan yli tai on korkeampi kuin valitsemasi tulostin pystyy tulostamaan. Kyseessä on vain huomautus, jonka voi sulkea. Valitse oma tulostimesi asetuksista tai katkaise liian suuri osa työkalulla {{ui:editor.tool.split}}.

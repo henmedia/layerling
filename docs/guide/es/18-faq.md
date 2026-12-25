@@ -510,6 +510,12 @@ Normalmente de 0,2 a 0,4 mm, según la impresora. La prueba de ajuste la mide: i
 
 Más información: [La holgura de tu impresora: la prueba de ajuste](chapter:printing#la-holgura-de-tu-impresora-la-prueba-de-ajuste)
 
+### ¿Puedo comprobar las piezas móviles antes de imprimirlas?
+
+layerling no simula movimientos, articulaciones ni flujos, pero puedes comprobar las piezas posición por posición. {{ui:editor.tool.clearance}} muestra para cada par si las piezas se solapan, se tocan o están demasiado juntas. En una pieza que gira, coloca el punto de giro sobre el eje con {{ui:editor.tool.rotationPivot}}, escribe un ángulo en {{ui:inspector.rotation}} y vuelve a comprobar. Así solo encuentras colisiones en las posiciones que pruebas.
+
+Más información: [Comprobar la holgura](chapter:measuring-and-notes#comprobar-la-holgura), [Girar y fijar el punto de giro](chapter:select-and-arrange#girar-y-fijar-el-punto-de-giro)
+
 ### ¿Por qué dice layerling que una pieza no cabe en la impresora?
 
 La pieza sobresale del borde de la placa o es más alta de lo que puede construir la impresora que has elegido. Es solo un aviso y se puede cerrar. Elige tu impresora en los ajustes, o corta una pieza demasiado grande con {{ui:editor.tool.split}}.

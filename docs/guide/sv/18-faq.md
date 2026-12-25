@@ -510,6 +510,12 @@ Oftast 0,2 till 0,4 mm, beroende på skrivaren. Passningstestet mäter det: skri
 
 Mer: [Skrivarens spel: passningstestet](chapter:printing#skrivarens-spel-passningstestet)
 
+### Kan jag kontrollera rörliga delar innan jag skriver ut dem?
+
+layerling simulerar inte rörelser, leder eller flöden, men du kan kontrollera delarna ett läge i taget. {{ui:editor.tool.clearance}} visar för varje par om delarna överlappar, rör vid varandra eller sitter för tätt. För en del som vrider sig sätter du rotationspunkten på axeln med {{ui:editor.tool.rotationPivot}}, skriver en vinkel under {{ui:inspector.rotation}} och kontrollerar igen. Så hittar du bara kollisioner i de lägen du provar.
+
+Mer: [Kontrollera spelrum](chapter:measuring-and-notes#kontrollera-spelrum), [Vrida och ställa in rotationspunkten](chapter:select-and-arrange#vrida-och-staella-in-rotationspunkten)
+
 ### Varför säger layerling att en del inte får plats i skrivaren?
 
 Delen sticker ut över plattans kant eller är högre än vad skrivaren du har valt kan bygga. Det är bara ett tips och kan stängas. Välj din skrivare i inställningarna, eller dela en för stor del med {{ui:editor.tool.split}}.

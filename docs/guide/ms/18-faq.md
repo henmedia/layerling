@@ -510,6 +510,12 @@ Biasanya 0.2 hingga 0.4 mm, bergantung pada pencetak. Ujian padanan mengukurnya:
 
 Lagi: [Kelonggaran pencetak anda: ujian padanan](chapter:printing#your-printer-s-play-the-fit-test)
 
+### Bolehkah saya memeriksa bahagian yang bergerak sebelum mencetaknya?
+
+layerling tidak mensimulasikan pergerakan, sendi atau aliran, tetapi anda boleh memeriksa bahagian satu kedudukan demi satu kedudukan. {{ui:editor.tool.clearance}} menunjukkan bagi setiap pasangan sama ada bahagian bertindih, bersentuhan atau terlalu rapat. Bagi bahagian yang berputar, letakkan pangsinya pada paksi dengan {{ui:editor.tool.rotationPivot}}, taip sudut di bawah {{ui:inspector.rotation}} dan periksa semula. Cara ini hanya menemui perlanggaran pada kedudukan yang anda cuba.
+
+Lagi: [Memeriksa kelegaan](chapter:measuring-and-notes#memeriksa-kelegaan), [Memutar dan menetapkan pangsi](chapter:select-and-arrange#memutar-dan-menetapkan-pangsi)
+
 ### Mengapa layerling menyatakan sesuatu bahagian tidak muat pada pencetak?
 
 Bahagian itu terkeluar melepasi tepi Platform atau lebih tinggi daripada kemampuan binaan pencetak yang anda pilih. Ini hanyalah petunjuk dan boleh ditutup. Pilih pencetak anda dalam tetapan, atau potong bahagian yang terlalu besar dengan {{ui:editor.tool.split}}.

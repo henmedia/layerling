@@ -510,6 +510,12 @@ layerlingの3MFには専用のプレートは入っていません。Bambu Studi
 
 くわしくは：[プリンターの誤差：はめあいテスト](chapter:printing#your-printer-s-play-the-fit-test)
 
+### 動くパーツを印刷前にチェックできますか？
+
+layerling には動きや関節、流れのシミュレーションはありませんが、パーツを一つの位置ごとにチェックできます。{{ui:editor.tool.clearance}} は、パーツの組ごとに、重なっているか、接しているか、すき間が狭すぎるかを表示します。回転するパーツは、{{ui:editor.tool.rotationPivot}} で回転の中心を軸の上に置き、{{ui:inspector.rotation}} に角度を入力して、もう一度チェックします。見つかるのは、試した位置での衝突だけです。
+
+くわしくは：[すき間をチェックする](chapter:measuring-and-notes#checking-clearance), [回転と回転の中心の設定](chapter:select-and-arrange#rotating-and-setting-the-pivot)
+
 ### パーツがプリンターにおさまらないと layerling が知らせるのはなぜですか？
 
 パーツがプレートのはしからはみ出しているか、選んだプリンターでプリントできる高さより高くなっています。これはただのヒントなので閉じられます。設定で使っているプリンターを選ぶか、大きすぎるパーツを{{ui:editor.tool.split}}で切り分けてください。

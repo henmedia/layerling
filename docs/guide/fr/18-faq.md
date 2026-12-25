@@ -510,6 +510,12 @@ En général de 0,2 à 0,4 mm, selon l'imprimante. Le test d'ajustement le mesur
 
 Pour en savoir plus : [Le jeu de votre imprimante : le test d'ajustement](chapter:printing#le-jeu-de-votre-imprimante-le-test-d-ajustement)
 
+### Puis-je vérifier des pièces mobiles avant de les imprimer ?
+
+layerling ne simule ni les mouvements, ni les articulations, ni les écoulements, mais vous pouvez vérifier les pièces position par position. {{ui:editor.tool.clearance}} indique pour chaque paire si les pièces se chevauchent, se touchent ou sont trop serrées. Pour une pièce qui tourne, placez son pivot sur l'axe avec {{ui:editor.tool.rotationPivot}}, saisissez un angle sous {{ui:inspector.rotation}} et vérifiez à nouveau. Vous ne trouvez ainsi que les collisions des positions que vous essayez.
+
+Pour en savoir plus : [Vérifier le jeu](chapter:measuring-and-notes#verifier-le-jeu), [Rotation et réglage du pivot](chapter:select-and-arrange#rotation-et-reglage-du-pivot)
+
 ### Pourquoi layerling dit-il qu'une pièce ne tient pas dans l'imprimante ?
 
 La pièce dépasse du bord du plateau ou est plus haute que ce que peut construire l'imprimante choisie. Ce n'est qu'une indication, que l'on peut fermer. Choisissez votre imprimante dans les paramètres, ou découpez une pièce trop grande avec {{ui:editor.tool.split}}.

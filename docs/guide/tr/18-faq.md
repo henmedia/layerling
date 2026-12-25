@@ -510,6 +510,12 @@ Yazıcıya bağlı olarak genellikle 0,2 ila 0,4 mm. Uyum testi bunu ölçer: ye
 
 Daha fazla bilgi: [Yazıcınızın boşluk payı: uyum testi](chapter:printing#your-printer-s-play-the-fit-test)
 
+### Hareketli parçaları yazdırmadan önce kontrol edebilir miyim?
+
+layerling hareket, mafsal veya akış simülasyonu yapmaz, ama parçaları konum konum kontrol edebilirsiniz. {{ui:editor.tool.clearance}}, her çift için parçaların çakışıp çakışmadığını, birbirine değip değmediğini veya fazla sıkı olup olmadığını gösterir. Dönen bir parçada {{ui:editor.tool.rotationPivot}} ile pivotu eksenin üzerine koyun, {{ui:inspector.rotation}} altına bir açı yazın ve yeniden kontrol edin. Bu yolla yalnızca denediğiniz konumlardaki çarpışmaları bulursunuz.
+
+Daha fazla bilgi: [Boşluk kontrolü](chapter:measuring-and-notes#bosluk-kontrolue), [Döndürme ve pivotu ayarlama](chapter:select-and-arrange#doenduerme-ve-pivotu-ayarlama)
+
 ### layerling neden bir parçanın yazıcıya sığmadığını söylüyor?
 
 Parça, baskı tablasının kenarından dışarı taşıyor veya seçtiğiniz yazıcının basabileceğinden daha yüksektir. Bu yalnızca bir uyarıdır ve kapatılabilir. Ayarlardan yazıcınızı seçin veya çok büyük bir parçayı {{ui:editor.tool.split}} ile bölün.

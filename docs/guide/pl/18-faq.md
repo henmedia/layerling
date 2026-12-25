@@ -510,6 +510,12 @@ Zwykle od 0,2 do 0,4 mm, zależnie od drukarki. Mierzy to test pasowania: wydruk
 
 Więcej: [Luz twojej drukarki: test pasowania](chapter:printing#luz-twojej-drukarki-test-pasowania)
 
+### Czy mogę sprawdzić ruchome części przed drukiem?
+
+layerling nie symuluje ruchu, przegubów ani przepływu, ale możesz sprawdzać części położenie po położeniu. {{ui:editor.tool.clearance}} pokazuje dla każdej pary, czy części nachodzą na siebie, stykają się lub są zbyt ciasno. W przypadku części, która się obraca, ustaw punkt obrotu na osi za pomocą {{ui:editor.tool.rotationPivot}}, wpisz kąt w sekcji {{ui:inspector.rotation}} i sprawdź ponownie. W ten sposób znajdziesz kolizje tylko w położeniach, które wypróbujesz.
+
+Więcej: [Sprawdzanie luzu](chapter:measuring-and-notes#sprawdzanie-luzu), [Obracanie i ustawianie punktu obrotu](chapter:select-and-arrange#obracanie-i-ustawianie-punktu-obrotu)
+
 ### Dlaczego layerling mówi, że część nie mieści się w drukarce?
 
 Część wystaje poza krawędź płyty albo jest wyższa, niż potrafi wydrukować wybrana drukarka. To tylko wskazówka i można ją zamknąć. Wybierz swoją drukarkę w ustawieniach albo przetnij zbyt dużą część za pomocą {{ui:editor.tool.split}}.

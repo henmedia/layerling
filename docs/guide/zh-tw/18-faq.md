@@ -510,6 +510,12 @@ layerling 的 3MF 不帶自己的板：Bambu Studio 和 OrcaSlicer 只會連同�
 
 更多：[印表機間隙：配合測試](chapter:printing#your-printer-s-play-the-fit-test)
 
+### 列印前可以檢查活動零件嗎？
+
+layerling 不模擬運動、關節或流動，但您可以逐一位置檢查零件。{{ui:editor.tool.clearance}} 會顯示每一對零件是否重疊、接觸或過緊。對於會轉動的零件，請用 {{ui:editor.tool.rotationPivot}} 把旋轉中心放到軸線上，在 {{ui:inspector.rotation}} 中輸入角度，然後再次檢查。這樣只能發現您試過的位置上的碰撞。
+
+更多：[檢查間隙](chapter:measuring-and-notes#checking-clearance), [旋轉與設定旋轉中心](chapter:select-and-arrange#rotating-and-setting-the-pivot)
+
 ### 為什麼 layerling 說某個零件放不進印表機？
 
 該零件超出列印板邊緣，或高度超過你所選印表機能列印的高度。這只是提示，可以關閉。請在設定中選擇你的印表機，或用 {{ui:editor.tool.split}} 切開過大的零件。

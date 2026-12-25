@@ -510,6 +510,12 @@ Usually 0.2 to 0.4 mm, depending on the printer. The fit test measures it: print
 
 More: [Your printer's play: the fit test](chapter:printing#your-printer-s-play-the-fit-test)
 
+### Can I check moving parts before I print them?
+
+layerling does not simulate motion, joints or flow, but you can check the parts one position at a time. {{ui:editor.tool.clearance}} shows for each pair whether the parts overlap, touch or are too tight. For a part that turns, put its pivot on the axis with {{ui:editor.tool.rotationPivot}}, type an angle under {{ui:inspector.rotation}} and check again. This finds collisions only in the positions you try.
+
+More: [Checking clearance](chapter:measuring-and-notes#checking-clearance), [Rotating and setting the pivot](chapter:select-and-arrange#rotating-and-setting-the-pivot)
+
 ### Why does layerling say a part does not fit the printer?
 
 The part sticks out over the edge of the plate or is taller than the printer you chose can build. It is a hint only and can be closed. Pick your printer in the settings, or cut a part that is too large with {{ui:editor.tool.split}}.

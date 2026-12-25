@@ -510,6 +510,12 @@ Bővebben: [Festés több színben](chapter:shapes#festes-toebb-szinben)
 
 Bővebben: [A nyomtatód hézaga: az illesztési próba](chapter:printing#a-nyomtatod-hezaga-az-illesztesi-proba)
 
+### Ellenőrizhetem a mozgó alkatrészeket nyomtatás előtt?
+
+A layerling nem szimulál mozgást, csuklókat vagy áramlást, de az alkatrészeket állásonként ellenőrizheted. A(z) {{ui:editor.tool.clearance}} minden párnál megmutatja, hogy az alkatrészek átfedik vagy érintik-e egymást, vagy túl szorosan állnak-e. Forgó alkatrésznél tedd a forgatási pontot a tengelyre ezzel: {{ui:editor.tool.rotationPivot}}, írj be egy szöget itt: {{ui:inspector.rotation}}, majd ellenőrizd újra. Így csak azokban az állásokban találod meg az ütközéseket, amelyeket kipróbálsz.
+
+Bővebben: [Hézag ellenőrzése](chapter:measuring-and-notes#hezag-ellenorzese), [Forgatás és a forgatási pont megadása](chapter:select-and-arrange#forgatas-es-a-forgatasi-pont-megadasa)
+
 ### Miért mondja a layerling, hogy egy alkatrész nem fér el a nyomtatóban?
 
 Az alkatrész túlnyúlik a tárgyasztal szélén, vagy magasabb, mint amit a kiválasztott nyomtató nyomtatni tud. Ez csak egy figyelmeztetés, és bezárható. Válaszd ki a nyomtatódat a beállításokban, vagy vágd szét a túl nagy alkatrészt ezzel: {{ui:editor.tool.split}}.

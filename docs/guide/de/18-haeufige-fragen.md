@@ -510,6 +510,12 @@ Meist 0,2 bis 0,4 mm, je nach Drucker. Die Passprobe misst es: Drucke die kleine
 
 Mehr dazu: [Spiel deines Druckers: die Passprobe](chapter:drucken#spiel-deines-druckers-die-passprobe)
 
+### Kann ich bewegliche Teile vor dem Drucken prüfen?
+
+layerling simuliert keine Bewegungen, Gelenke oder Strömungen, aber du kannst die Teile Stellung für Stellung prüfen. {{ui:editor.tool.clearance}} zeigt für jedes Paar, ob sich die Teile überlappen, berühren oder zu eng stehen. Setze bei einem Teil, das sich dreht, mit {{ui:editor.tool.rotationPivot}} den Drehpunkt auf die Achse, gib unter {{ui:inspector.rotation}} einen Winkel ein und prüfe erneut. So findest du Kollisionen nur in den Stellungen, die du ausprobierst.
+
+Mehr dazu: [Spiel prüfen](chapter:messen-und-notizen#spiel-pruefen), [Drehen und den Drehpunkt setzen](chapter:auswaehlen-und-anordnen#drehen-und-den-drehpunkt-setzen)
+
 ### Warum sagt layerling, ein Teil passe nicht in den Drucker?
 
 Das Teil ragt über den Rand der Platte oder ist höher, als der gewählte Drucker bauen kann. Es ist nur ein Hinweis und lässt sich schließen. Wähle deinen Drucker in den Einstellungen, oder zerlege ein zu großes Teil mit {{ui:editor.tool.split}}.

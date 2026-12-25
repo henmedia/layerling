@@ -510,6 +510,12 @@ Meestal 0,2 tot 0,4 mm, afhankelijk van de printer. De pastest meet het: print d
 
 Meer: [De speling van je printer: de pastest](chapter:printen#de-speling-van-je-printer-de-pastest)
 
+### Kan ik bewegende onderdelen controleren voordat ik ze print?
+
+layerling simuleert geen beweging, scharnieren of stroming, maar je kunt de onderdelen stand voor stand controleren. {{ui:editor.tool.clearance}} toont voor elk paar of de onderdelen elkaar overlappen, raken of te krap staan. Zet bij een onderdeel dat draait het draaipunt op de as met {{ui:editor.tool.rotationPivot}}, typ een hoek onder {{ui:inspector.rotation}} en controleer opnieuw. Zo vind je alleen botsingen in de standen die je probeert.
+
+Meer: [Speling controleren](chapter:meten-en-notities#speling-controleren), [Draaien en het draaipunt instellen](chapter:selecteren-en-schikken#draaien-en-het-draaipunt-instellen)
+
 ### Waarom zegt layerling dat een onderdeel niet in de printer past?
 
 Het onderdeel steekt over de rand van de plaat uit of is hoger dan de gekozen printer kan bouwen. Het is alleen een hint en je kunt hem sluiten. Kies je printer in de instellingen, of verdeel een te groot onderdeel met {{ui:editor.tool.split}}.

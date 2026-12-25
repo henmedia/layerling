@@ -510,6 +510,12 @@ Creality Print처럼 분리된 바디의 색상을 가져오지 못하는 슬라
 
 자세히 보기: [프린터 유격 측정: 맞춤 테스트](chapter:printing#your-printer-s-play-the-fit-test)
 
+### 움직이는 부품을 출력하기 전에 확인할 수 있나요?
+
+layerling에는 움직임, 관절, 유동 시뮬레이션이 없지만, 부품을 한 위치씩 확인할 수 있습니다. {{ui:editor.tool.clearance}} 기능은 각 쌍마다 부품이 겹치는지, 닿는지, 간격이 너무 좁은지 보여 줍니다. 회전하는 부품은 {{ui:editor.tool.rotationPivot}} 기능으로 회전 중심점을 축에 놓고, {{ui:inspector.rotation}} 항목에 각도를 입력한 뒤 다시 확인하세요. 이 방법으로는 시험해 본 위치에서의 충돌만 찾을 수 있습니다.
+
+자세히 보기: [유격 확인](chapter:measuring-and-notes#checking-clearance), [회전 및 회전 중심점 설정하기](chapter:select-and-arrange#rotating-and-setting-the-pivot)
+
 ### layerling이 부품이 프린터에 맞지 않는다고 하는 이유는 무엇인가요?
 
 부품이 빌드 플레이트 가장자리 밖으로 튀어나왔거나, 선택한 프린터가 출력할 수 있는 높이보다 크기 때문입니다. 이는 안내용 알림일 뿐이므로 닫고 계속 작업할 수 있습니다. 설정에서 사용 중인 프린터를 선택하거나, 너무 큰 부품은 {{ui:editor.tool.split}} 도구로 나누세요.
