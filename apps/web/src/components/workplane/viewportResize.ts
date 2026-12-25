@@ -7,6 +7,7 @@ import { starSettingsForSize } from "@/lib/starGeometry";
 import { gridfinityFootprintPatch, normalizeGridfinityOutline, normalizeGridfinityType } from "@/lib/gridfinityGeometry";
 import { bearingFootprint, bearingFromSize } from "@/lib/bearingGeometry";
 import { eggSizedPatch, isParametricEgg } from "@/lib/eggPlan";
+import { isParametricShapedCylinder } from "@/lib/shapedCylinder";
 import { pulleyFootprint, pulleyFromSize, pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { brickSizeAlong, brickSizedPatch } from "@/lib/brickResize";
 import { brailleLayout } from "@/lib/braille";
@@ -82,6 +83,7 @@ function isParametricSized(shape: WorkplaneShape) {
   return isParametricBrick(shape)
     || isParametricBraille(shape)
     || isParametricEgg(shape)
+    || isParametricShapedCylinder(shape)
     || ((shape.kind === "bearing" || shape.kind === "pulley") && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length);
 }
 
@@ -91,6 +93,7 @@ function hasOwnParametricSetting(shape: WorkplaneShape, patch: Partial<Workplane
   if (shape.kind === "brick") return keys.some((key) => key.startsWith("brick"));
   if (shape.kind === "braille") return keys.some((key) => key.startsWith("braille"));
   if (shape.kind === "egg") return keys.some((key) => key.startsWith("egg"));
+  if (shape.kind === "shapedCylinder") return keys.some((key) => key.startsWith("shaped"));
   if (shape.kind === "bearing") return keys.some((key) => key.startsWith("bearing"));
   if (shape.kind === "pulley") return keys.some((key) => key === "teeth" || key === "centerHoleSize" || key.startsWith("pulley"));
   return false;

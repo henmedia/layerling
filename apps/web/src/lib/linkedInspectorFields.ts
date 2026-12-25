@@ -13,7 +13,7 @@ import { PLAIN_SIZE_FIELDS, type FrameSizeFields } from "@/lib/frameDirections";
 export type LinkedFieldId = "length" | "width" | "height" | "positionX" | "positionY" | "positionZ" | "rotateX" | "rotateY" | "rotateZ" | DotFieldId;
 
 /** The fields of the dots on a body: its slope, its narrowing, its corner radii and the rounding of its top edges. */
-type DotFieldId = "slopeEnd" | "narrowEnd" | "cornerFillet" | "cornerFillet-backLeft" | "cornerFillet-backRight" | "cornerFillet-frontRight" | "cornerFillet-frontLeft" | "topBottomFillet" | "topFillet";
+type DotFieldId = "slopeEnd" | "narrowEnd" | "cornerFillet" | "cornerFillet-backLeft" | "cornerFillet-backRight" | "cornerFillet-frontRight" | "cornerFillet-frontLeft" | "topBottomFillet" | "topFillet" | "shapedTop" | "shapedBottom";
 
 /** By the dot's key. The top's rounding is a row of its own once the bottom has another: only one of the two is there. */
 const DOT_FIELDS: Readonly<Record<string, readonly DotFieldId[]>> = {
@@ -25,6 +25,8 @@ const DOT_FIELDS: Readonly<Record<string, readonly DotFieldId[]>> = {
   "corner-radius-2": ["cornerFillet-frontRight"],
   "corner-radius-3": ["cornerFillet-frontLeft"],
   "end-radius": ["topBottomFillet", "topFillet"],
+  "bulge-top": ["shapedTop"],
+  "bulge-bottom": ["shapedBottom"],
 };
 
 /** The user's axis in a handle's class (axis-x, axis-y, axis-z), if it has one. */

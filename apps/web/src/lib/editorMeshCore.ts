@@ -64,6 +64,7 @@ import { createRoundedPolygonGeometry } from "@/lib/roundedPolygonGeometry";
 import { shapeHasAlongDeform, slopeMesh } from "@/lib/slopeAlong";
 import { createBooleanHalfSphereGeometry, createBooleanHollowCylinderGeometry, createBooleanRoundRoofGeometry, createParaboloidGeometry } from "@/lib/roundBodyGeometry";
 import { createCurvedConeGeometry } from "@/lib/curvedCone";
+import { createShapedCylinderGeometry } from "@/lib/shapedCylinder";
 import { createFlaredShapeGeometry } from "@/lib/flaredShapeGeometry";
 import { shapeFlare } from "@/lib/shapeFlare";
 import { createEggGeometry } from "@/lib/eggGeometry";
@@ -586,6 +587,9 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
       break;
     case "curvedCone":
       geometry = createCurvedConeGeometry(width, height, depth, shape.curvedConeTop, shape.curvedConeBend, roundSideCount(shape.sides, width, depth));
+      break;
+    case "shapedCylinder":
+      geometry = createShapedCylinderGeometry(width, height, depth, shape);
       break;
     case "screwBoss":
       geometry = createScrewBossGeometry({ ...shape, width, depth, height });

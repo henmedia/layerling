@@ -47,6 +47,7 @@ import { helicalGearPartSolid } from "@/lib/gearSolid";
 import { hirthPartSolid } from "@/lib/hirthSolid";
 import { energyChainPartSolid } from "@/lib/energyChainSolid";
 import { ENCLOSURE_PART_NAMES, enclosurePartSolid } from "@/lib/enclosureSolid";
+import { hollowShapedCylinderPart, loneShapedCylinderOf, movedShapedCylinderPart } from "@/lib/shapedCylinderSolid";
 import { meshTreatedBody } from "@/lib/cadMeshAccuracy";
 import { tessellateCappingFlatGaps } from "@/lib/cadRuledStrips";
 import { planarMeshFaces } from "@/lib/cadPlanarMesh";
@@ -79,6 +80,8 @@ let threadShellCore: ThreadShellCore | null = null;
 let pulleyShellPlan: PulleyShellPlan | null = null;
 /** The one plain torus the session holds, placed without stretching: its offset is a torus too (#2187). */
 let offsetTorus: { primitive: Extract<CadModifierPrimitivePart, { kind: "torus" }>; scale: number } | null = null;
+/** The one shaped cylinder the session holds: its walls and its offset are its own surfaces moved. */
+let shapedPart: ReturnType<typeof loneShapedCylinderOf> = null;
 // The last body prepared, so a crash of the kernel in the middle of a search can bring it back (Discussion #1970).
 let lastPrepare: Extract<CadModifierWorkerRequest, { type: "prepare" }> | null = null;
 
@@ -124,6 +127,7 @@ function releaseSession(cad: OcctKernel) {
   threadShellCore = null;
   pulleyShellPlan = null;
   offsetTorus = null;
+  shapedPart = null;
   baseShape = null;
   baseSolids = [];
   edgeHandles = [];
@@ -1499,6 +1503,7 @@ function verwirfKernel(cad: OcctKernel | null) {
   threadShellCore = null;
   pulleyShellPlan = null;
   offsetTorus = null;
+  shapedPart = null;
   // The body's meshes go with the kernel: only a size search that restarts it keeps them, and puts them back.
   lastPrepare = null;
 }
@@ -2048,6 +2053,7 @@ function prepareSession(activeCad: OcctKernel, request: Extract<CadModifierWorke
   threadShellCore = threadShellCoreOf(request.parts);
   pulleyShellPlan = pulleyShellPlanOf(request.parts);
   offsetTorus = plainTorusOf(request.parts);
+  shapedPart = loneShapedCylinderOf(request.parts);
   const collected = collectEdges(activeCad, baseShape, request.sharpAngle, Boolean(request.suppressTreatmentDetailEdges), true);
   edgeHandles = collected.handles;
   baseSolids = activeCad.isSolid(baseShape) ? [baseShape] : activeCad.getSubShapes(baseShape, "solid");
@@ -2088,6 +2094,7 @@ async function bearbeiteAnfrage(request: CadModifierWorkerRequest, halter: { cad
     lastPrepare = null;
     threadShellCore = null;
     offsetTorus = null;
+  shapedPart = null;
     baseShape = null;
     baseSolids = [];
     edgeHandles = [];
@@ -2193,6 +2200,7 @@ function answerPreview(activeCad: OcctKernel, request: EdgePreviewRequest, liste
         const core = threadShellCore;
         const pulleyPlan = pulleyShellPlan;
         const loftCavity = request.shellLoftCavity;
+        const shaped = shapedPart && shellOpenSides(request.shellOpenings).length === 0 ? shapedPart : null;
         if (pulleyPlan?.kind === "refuse") {
           throw new Error(CANNOT_HOLLOW_MESSAGE);
         }
@@ -2204,7 +2212,8 @@ function answerPreview(activeCad: OcctKernel, request: EdgePreviewRequest, liste
               ? (thickness) => shellThreadByCore(activeCad, solid, pulleyPlan.core, thickness, request.shellOpenings ?? "none", request.shellEdges)
               : pulleyPlan?.kind === "frame"
                 ? (thickness) => shellFrame(activeCad, solid, pulleyPlan.frame, thickness, request.shellOpenings ?? "none")
-                : loftCavity ? (thickness) => shellLoftByCavity(activeCad, solid, loftCavity, thickness, request.shellOpenings ?? "none") : undefined;
+                : loftCavity ? (thickness) => shellLoftByCavity(activeCad, solid, loftCavity, thickness, request.shellOpenings ?? "none")
+                  : shaped ? (thickness) => hollowShapedCylinderPart(activeCad, solid, shaped, thickness) : undefined;
         component = ownHollow?.(request.amount) ?? shellSolid(activeCad, solid, request.amount, request.shellOpenings ?? "none", request.shellEdges, meshRebuiltSolids > 0 ? { meshRebuilt: true } : undefined);
         // A floor of its own (#2466) goes in before everything that stands on the floor. A stacking foot or a Gridfinity
         // floor sets the floor itself.
@@ -2287,7 +2296,9 @@ function answerPreview(activeCad: OcctKernel, request: EdgePreviewRequest, liste
         component = reconstructPrimitiveSolid(activeCad, { ...primitive, ...radii });
       } else if (request.kind === "offset") {
         try {
-          component = (request.offsetSideways ? offsetSolidSideways : offsetSolid)(activeCad, solid, request.amount, request.offsetShrink === true, request.shellEdges);
+          // Grown with sharp edges a body without rims stays sharp: that is left to the kernel.
+          const own = shapedPart && baseSolids.length === 1 && !request.offsetSideways && (request.offsetShrink || request.shellEdges !== "sharp") ? shapedPart : null;
+          component = (own && movedShapedCylinderPart(activeCad, own, request.offsetShrink ? -request.amount : request.amount)) ?? (request.offsetSideways ? offsetSolidSideways : offsetSolid)(activeCad, solid, request.amount, request.offsetShrink === true, request.shellEdges);
         } catch (error) {
           if (isFatalKernelFault(error)) throw error;
           const joined = offsetGroupByParts(activeCad, request);

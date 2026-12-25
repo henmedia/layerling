@@ -10,6 +10,7 @@ import { createStarGeometry } from "@/lib/starGeometry";
 import { createHeartGeometry } from "@/lib/heartGeometry";
 import { createCrescentGeometry } from "@/lib/crescentGeometry";
 import { createCurvedConeGeometry } from "@/lib/curvedCone";
+import { createShapedCylinderGeometry } from "@/lib/shapedCylinder";
 import { createEggGeometry } from "@/lib/eggGeometry";
 import { createHeadGeometry } from "@/lib/headShape";
 import { createTrapezohedronGeometry, trapezohedronDefaultDimensions } from "@/lib/trapezohedronShape";
@@ -577,6 +578,15 @@ describe("palette icons", () => {
       azimuth: 35,
       elevation: 24,
       build: () => createCurvedConeGeometry(26, 26, 26, 0.25, -0.8, 96),
+    });
+    render({
+      // A bulging top and an opening, so it does not read as the plain cylinder.
+      name: "apps/web/public/assets/editor/shape-icons-gray/shapedCylinder.png",
+      height: 16,
+      lay: false,
+      azimuth: 35,
+      elevation: 40,
+      build: () => createShapedCylinderGeometry(40, 16, 34, { shapedTop: 6, shapedTopRim: 1.5, shapedBottomRim: 1, shapedWall: 9 }),
     });
     render({
       // The blank head as it starts, seen a little from the side and above.

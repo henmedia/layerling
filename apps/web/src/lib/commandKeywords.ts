@@ -278,6 +278,7 @@ const OWN_SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   slot: ["capsule", "kapsel", "langloch", "oblong"],
   "half-sphere": ["dome", "halbkugel", "kuppel"],
   paraboloid: ["parabola", "parabel", "bullet", "kuppe"],
+  shapedCylinder: ["dome", "domed", "lens", "dished", "crowned", "knob", "button", "ergonomic", "grip", "bean", "kidney", "d shape", "gewölbt", "linse", "knopf", "griff", "domború", "homorú", "gomb", "markolat", "lencse"],
   curvedCone: ["pseudosphere", "hyperbolic", "trumpet", "horn", "flared cone", "funnel", "gebogener kegel", "trompete", "trichter", "horn"],
   screwBoss: ["boss", "screw boss", "standoff", "screw post", "heat-set insert", "heat set insert", "threaded insert", "insert", "self-tapping", "schraubdom", "dom", "einschmelzmutter", "einpressmutter", "abstandshalter", "schraubsäule", "schraubsaeule"],
   snapFit: ["snap", "snap fit", "snap-fit", "clip", "hook", "cantilever", "catch", "schnapphaken", "rasthaken", "schnappverbindung", "raste", "klipp", "klick", "einrasten"],

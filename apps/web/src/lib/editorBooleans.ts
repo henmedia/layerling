@@ -45,6 +45,7 @@ import { MAX_SPLIT_PIECES, splitAxisLabel, splitPlaneIntersectsPoints, splitShap
 import { profileBarIsStretched, profileBarScaledPatch } from "@/lib/profileBar";
 import { arrowScaledPatch } from "@/lib/arrowShape";
 import { houseRoofIsStretched, houseRoofScaledPatch } from "@/lib/houseRoof";
+import { shapedIsStretched, shapedScaledPatch } from "@/lib/shapedCylinder";
 import { starSettingsForSize } from "@/lib/starGeometry";
 import { normalizeTClipSeatWall } from "@/lib/skadisGeometry";
 import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds, cutsAsHoleInGroup, hasFixedSize, cleanRotationDegrees, isNonSolidShape, meshYawDegrees, mirrorSign, normalizeDegrees, preservesEdgeTreatmentSize, resizedImportedCoordinates, resizedShapeSize, shapeDepth, shapeHasShapeDeform, shapeHasTaper, shapeTaperDimensions, shapeWidth, withHoleMode } from "@/lib/workplaneShapes";
@@ -6153,6 +6154,8 @@ export function restoreGroupedChildren(group: WorkplaneShape, placements?: reado
       ...(resized && child.kind === "arrow" ? arrowScaledPatch(child, partScale.width, partScale.depth) : {}),
       // A house roof (#2924) has its overhang and its upright edge in millimetres: they stretch with it, so it keeps its pitch.
       ...(resized && child.kind === "houseRoof" ? houseRoofScaledPatch(child, partScale.width, partScale.depth, partScale.height) : {}),
+      // A shaped cylinder's bulges, rims and wall are in millimetres and stretch with it (Discussion #3065).
+      ...(resized && child.kind === "shapedCylinder" ? shapedScaledPatch(child, partScale.width, partScale.depth, partScale.height) : {}),
       // A profile bar's walls stretch with the side they lie across (Discussion #3039).
       ...(resized && child.kind === "profileBar" ? profileBarScaledPatch(child, partScale.width, partScale.height) : {}),
       // A taper and a lean are kept in millimetres: they stretch with the part, or a tapered top fell back to its
@@ -6263,6 +6266,10 @@ export function groupOpensAsDrawn(group: WorkplaneShape): boolean {
       // A house roof always fills its box, whatever stands in it: stretched more along than across, the slopes at its ends
       // would have a pitch of their own, which the opened roof cannot have.
       if (child.kind === "houseRoof" && !houseRoofIsStretched(
+        child, { width: shapeWidth(child), depth: shapeDepth(child), height: child.height },
+        restored, { width: shapeWidth(restored), depth: shapeDepth(restored), height: restored.height },
+      )) return false;
+      if (child.kind === "shapedCylinder" && !shapedIsStretched(
         child, { width: shapeWidth(child), depth: shapeDepth(child), height: child.height },
         restored, { width: shapeWidth(restored), depth: shapeDepth(restored), height: restored.height },
       )) return false;

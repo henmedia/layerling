@@ -208,6 +208,7 @@ const booleanAutomationShapeConfigs: Record<
   paraboloid: { name: "Paraboloid", kind: "paraboloid", color: "#8fdc5a", props: { steps: 32 } },
   curvedCone: { name: "Curved Cone", kind: "curvedCone", color: "#9b59b6", width: 30, depth: 30, height: 30, props: { curvedConeTop: 0.25, curvedConeBend: -0.8 } },
   head: { name: "Head", kind: "head", color: "#d9a066", width: 150, depth: 190, height: 230, props: { headCrown: 0.45, headJaw: 0.72, headNeck: 0.62, headTop: 0, headNeckStraight: true } },
+  shapedCylinder: { name: "Shaped Cylinder", kind: "shapedCylinder", color: "#1f9d8f", width: 40, depth: 40, height: 14, props: { shapedTop: 4, shapedTopRim: 1.5, shapedBottomRim: 1 } },
   egg: { name: "Egg", kind: "egg", color: "#f2b84b", width: 45, depth: 45, height: 60, props: { eggParts: "whole", eggWidth: 45, eggHeight: 60, eggWidest: 0.42, eggBase: 0, eggHole: 0, eggWall: 2, eggGap: 0.2, eggNeck: 8, eggPitch: 3, eggBead: 0.15, eggTeeth: 9, eggToothHeight: 0.18, eggCrackAt: 0.52, eggCrackWidth: 1.2, eggCrackDepth: 0.8 } },
   torus: { name: "Torus", kind: "torus", color: "#0098c7", width: 34, depth: 34, height: 8, props: { sides: 96 } },
   tube: { name: "Tube", kind: "tube", color: "#ce7013", width: 34, depth: 34, height: 28, props: { bevel: 6, sides: 96 } },

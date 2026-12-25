@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { CAGED_LADDER_KEYS, CAGED_LADDER_LIMITS, cagedLadderNaturalSize, cagedLadderSettings } from "@/lib/cagedLadder";
 import { scaledSlopePatch } from "@/lib/edgeTreatmentHistory";
 import { houseRoofScaledPatch } from "@/lib/houseRoof";
+import { shapedScaledPatch } from "@/lib/shapedCylinder";
 import { quaternionForShape } from "@/lib/geometryRotation";
 import { normalizePipeClampDiameter, normalizePipeClampDiameter2, normalizePipeClampParts, normalizePipeClampSlotDepth, normalizePipeClampSlotPitch, normalizePipeClampSlots, normalizePipeClampSlotWidth, normalizePipeClampSpacer, normalizePipeClampSpacerThickness, normalizePipeClampWall, pipeClampPlan } from "@/lib/pipeClampPlan";
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
@@ -240,6 +241,8 @@ export function scaleShapesByPercent(
       ...(scaledSlopePatch(shape, { x: factor, z: factor, height: factor }) ?? {}),
       // A house roof's overhang and edge grow with it, so it keeps its pitch (Discussion #2924).
       ...(shape.kind === "houseRoof" ? houseRoofScaledPatch(shape, factor) : {}),
+      // A shaped cylinder's bulges, rims and wall grow with it (Discussion #3065).
+      ...(shape.kind === "shapedCylinder" ? shapedScaledPatch(shape, factor) : {}),
       ...(shape.kind === "arrow" ? arrowScaledPatch(shape, factor, factor) : {}),
       ...(shape.kind === "profileBar" ? profileBarScaledPatch(shape, factor, factor) : {}),
       height,
