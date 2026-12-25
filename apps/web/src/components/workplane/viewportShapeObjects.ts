@@ -3586,18 +3586,36 @@ function paintedBodyGeometry(shape: WorkplaneShape): THREE.BufferGeometry | null
     if (color && !colors.includes(color)) colors.push(color);
   });
   const positions = new Float32Array(painted.vertices.length * 3);
-  painted.vertices.forEach(([x, y, z], index) => positions.set([x, y, z], index * 3));
-  const index: number[] = [];
+  let at = 0;
+  for (const vertex of painted.vertices) {
+    positions[at++] = vertex[0];
+    positions[at++] = vertex[1];
+    positions[at++] = vertex[2];
+  }
+  // The faces sorted by colour in two walks over them, not one walk per colour: each colour's count, then its place.
+  const groupOf = new Map<string | null, number>([null, ...colors].map((color, materialIndex) => [color, materialIndex]));
+  const starts = new Uint32Array(groupOf.size + 1);
+  painted.faces.forEach((_, faceIndex) => {
+    const group = groupOf.get(painted.colors[faceIndex] ?? null);
+    if (group !== undefined) starts[group + 1] += 3;
+  });
   const indexed = new THREE.BufferGeometry();
   indexed.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-  [null, ...colors].forEach((color, materialIndex) => {
-    const start = index.length;
-    painted.faces.forEach((face, faceIndex) => {
-      if ((painted.colors[faceIndex] ?? null) === color) index.push(face[0], face[1], face[2]);
-    });
-    if (index.length > start) indexed.addGroup(start, index.length - start, materialIndex);
+  for (let group = 0; group < groupOf.size; group += 1) {
+    if (starts[group + 1] > 0) indexed.addGroup(starts[group], starts[group + 1], group);
+    starts[group + 1] += starts[group];
+  }
+  const index = new Uint32Array(starts[groupOf.size]);
+  painted.faces.forEach((face, faceIndex) => {
+    const group = groupOf.get(painted.colors[faceIndex] ?? null);
+    if (group === undefined) return;
+    let to = starts[group];
+    index[to++] = face[0];
+    index[to++] = face[1];
+    index[to++] = face[2];
+    starts[group] = to;
   });
-  indexed.setIndex(index);
+  indexed.setIndex(new THREE.BufferAttribute(index, 1));
   const geometry = toCreasedNormals(indexed, Math.PI / 6);
   if (geometry !== indexed) indexed.dispose();
   geometry.computeBoundingBox();
