@@ -63,7 +63,7 @@ import { createProfiledTubeGeometry, tubeProfilesOf, tubeUsesProfiledGeometry } 
 import { createThreadGeometry } from "@/lib/threadGeometry";
 import { createSpringGeometry } from "@/lib/springGeometry";
 import { textDisplayGeometry } from "@/lib/textFill";
-import { drawnWithManifold, loadedManifoldRuntime, manifoldBrokeOn, madeWhole, makingPastTheView, manifoldFaults, manifoldGaveUpOn, manifoldRevision, measuredForView, requestManifoldRuntime } from "@/lib/manifoldHandle";
+import { drawnWithManifold, loadedManifoldRuntime, manifoldBrokeOn, madeWhole, makingPastTheView, makingToKeep, manifoldFaults, manifoldGaveUpOn, manifoldRevision, measuredForView, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import { createArchPartGeometry } from "@/lib/archPartShape";
 import { createPictureFrameGeometry, pictureFrameKernelRevision } from "@/lib/pictureFrameShape";
 import { createWindowFrameGeometry } from "@/lib/windowFrameGeometry";
@@ -3571,7 +3571,8 @@ export function sharedShapeGeometry(asked: string, create: () => THREE.BufferGeo
     sharedShapeGeometryCache.set(key, cached);
     return cached.geometry;
   }
-  const created = whole ? madeWhole(create) : drawnWithManifold(withoutKernelNumber(key), create);
+  // A kernel that breaks right here is told as well: the first fault of all finds nothing in the view to look past.
+  const created = makingToKeep() ? madeWhole(create) : drawnWithManifold(withoutKernelNumber(key), create);
   const geometry = putGeometryOnBase(created, Boolean(created.userData.ownNormals));
   geometry.userData.cached = true;
   geometry.userData.sharedShapeGeometryKey = key;

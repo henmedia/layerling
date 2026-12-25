@@ -1059,7 +1059,8 @@ function forColorFile(shape: WorkplaneShape): WorkplaneShape {
 export async function meshExportFileInColors(...[shapes, format, title, thumbnail, options]: Parameters<typeof meshExportFileOffThread>) {
   if (format === "stl") return meshExportFileOffThread(shapes, format, title, thumbnail, options);
   await readyForGroupColors(shapes, { forFile: true });
-  const bodies = shapes.map(forColorFile);
+  // Written to a file, the colours are those of the parts as they are, or the kernel's error (madeToKeep).
+  const bodies = madeToKeep(() => shapes.map(forColorFile));
   // Only another shape can cut one, and with it the parts inside are asked for.
   const groups = shapes.length > 1 ? shapes.map((shape, index) => (bodies[index] === shape ? null : shape)) : undefined;
   return meshExportFileOffThread(bodies, format, title, thumbnail, { ...options, colorOrder: exportColorOrder(shapes), groups });
