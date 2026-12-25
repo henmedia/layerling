@@ -962,7 +962,8 @@ async function loadProjectPackage(projectId: string): Promise<Uint8Array | null>
   }));
   database.close();
   const stored = record?.lylPackage ?? record?.skfPackage ?? null;
-  return stored ? new Uint8Array(stored) : null;
+  // The database hands over bytes of the page's own: a copy of them only took their size once more.
+  return stored && !(stored instanceof Uint8Array) ? new Uint8Array(stored) : stored;
 }
 
 /** What a save did besides saving: the stored copy keeps a part of the history only, because the whole one was too big (#475). */
@@ -3190,6 +3191,11 @@ export default function Home() {
     lylProjectModuleLoaded?.forgetProjectPackingCaches();
   }, [activeProjectId, releaseIdleProjectShapes]);
 
+  /** With no design open and none being saved, what packing kept ready for the next save has nobody to serve. */
+  const forgetIdlePackingCaches = useCallback(() => {
+    if (activeProjectIdRef.current === null && Object.keys(projectShapeSaveQueuesRef.current).length === 0) lylProjectModuleLoaded?.forgetProjectPackingCaches();
+  }, []);
+
   const updateProjectShapes = useCallback((snapshot: {
     projectId: string;
     shapes: WorkplaneShape[];
@@ -3343,11 +3349,9 @@ export default function Home() {
           delete projectShapeSaveQueuesRef.current[snapshot.projectId];
         }
         releaseIdleProjectShapesRef.current();
-        if (activeProjectIdRef.current === null && Object.keys(projectShapeSaveQueuesRef.current).length === 0) {
-          lylProjectModuleLoaded?.forgetProjectPackingCaches();
-        }
+        forgetIdlePackingCaches();
       });
-  }, [clearUnsavedProject, diagnoseSaveFailure]);
+  }, [clearUnsavedProject, diagnoseSaveFailure, forgetIdlePackingCaches]);
 
   const updateProjectShapesRef = useRef(updateProjectShapes);
   updateProjectShapesRef.current = updateProjectShapes;
@@ -4617,6 +4621,8 @@ export default function Home() {
       const thumbnail = await projectThumbnailPngBytes(designs[index].thumbnailUrl).catch(() => null);
       if (thumbnail) writer.add(backupThumbnailPath(names[index]), thumbnail);
     }
+    // Designs packed anew, for another name or from an old record, left up to some 150 MB of that.
+    forgetIdlePackingCaches();
     shapeEntries.forEach((entry) => writer.add(entry.name, entry.bytes));
     // A backup of everything takes this browser's settings along (Discussion #1678); a restore asks whether to take
     // them over. Settings that cannot be read do not cost the backup.
@@ -4633,7 +4639,7 @@ export default function Home() {
     const emptyFolders = foldersAlong.filter((folder) => !holding.has(folder.id) && !designFolders.some((other) => other.parentId === folder.id));
     backupFolderPaths(emptyFolders.map((folder) => folderPathNames(designFolders, folder.id))).forEach((name) => writer.add(name, new Uint8Array()));
     return { zip: writer.finish(), skipped, empty, lost };
-  }, [designFolders]);
+  }, [designFolders, forgetIdlePackingCaches]);
 
   // Designs of this browser, each as its own .lyl, together in one ZIP. "Back up all" takes every design
   // and the custom shapes of this browser in a folder beside them; the chosen designs or one folder (#991)

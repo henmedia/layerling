@@ -29,6 +29,8 @@ const seen = vi.hoisted(() => ({
   sketches: [] as { id: string; profile: { points: unknown[] } }[],
   /** The versions put under "Earlier versions". */
   kept: [] as { projectId: string; bytes: Uint8Array }[],
+  /** How often what packing keeps ready was let go. */
+  forgotten: 0,
 }));
 const view = () => seen.view as ViewProps;
 
@@ -52,6 +54,10 @@ vi.mock("@/lib/sketchDraftStore", async (original) => ({
   saveSketchDraft: async (draft: { id: string; profile: { points: unknown[] } }) => void seen.sketches.push(draft),
   deleteSketchDraft: async () => undefined,
 }));
+vi.mock("@/lib/lylProject", async (original) => {
+  const real = await original<typeof import("@/lib/lylProject")>();
+  return { ...real, forgetProjectPackingCaches: () => { seen.forgotten += 1; real.forgetProjectPackingCaches(); } };
+});
 vi.mock("@/lib/fileBackups", async (original) => ({
   ...(await original<object>()),
   addFileBackup: async (version: { projectId: string; bytes: Uint8Array }) => void seen.kept.push(version),
@@ -1609,6 +1615,43 @@ describe("Audit gp33-126: another design takes the open one's place", () => {
     go();
     await finish();
     expect([seen.stored.has(second), designs().some((design) => design.id === second)]).toEqual([false, false]);
+  });
+
+  it("the version kept is the stored one, not a copy of it", async () => {
+    const id = await openLocal();
+    await leave();
+    await askAboutBackup();
+    const stored = seen.stored.get(id)!.lylPackage;
+    await replaceIt();
+    await finish();
+    expect(seen.kept[0].bytes).toBe(stored);
+  });
+
+  it("a backup made on the start page lets go of what packing it kept ready; with a design open that stays", async () => {
+    // jsdom's own Blob takes no bytes here.
+    const jsdomBlob = Blob;
+    const nodeBlob = (await import("node:buffer")).Blob;
+    URL.createObjectURL ??= () => "blob:backup";
+    URL.revokeObjectURL ??= () => {};
+    const id = await openLocal();
+    await leave();
+    const backUp = async () => {
+      seen.forgotten = 0;
+      vi.stubGlobal("Blob", nodeBlob);
+      const button = [...host!.querySelectorAll<HTMLButtonElement>(".dashboard-backup-button")].find((entry) => entry.textContent === t("dashboard.backupAll"))!;
+      await act(async () => button.click());
+      await until(() => said().includes(".zip"), "the backup").finally(() => vi.stubGlobal("Blob", jsdomBlob));
+      await finish();
+    };
+    // The editor behind the start page still has the design.
+    await backUp();
+    expect(seen.forgotten).toBe(0);
+    await reload("/");
+    await until(() => host!.querySelector(".dashboard-backup-button"), "the start page");
+    // Its card has another name than the package: it is packed anew.
+    await otherTab((list) => list.map((entry) => (entry.id === id ? { ...entry, name: "Renamed", cardAt: Date.now() } : entry)));
+    await backUp();
+    expect(seen.forgotten).toBeGreaterThan(0);
   });
 
   it("a backup with a design of a newer layerling says that this is why it cannot be read", async () => {
