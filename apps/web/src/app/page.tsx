@@ -152,7 +152,7 @@ import { customShapesBackupEntries, restoreCustomShapesFromBackup } from "@/lib/
 import { SHARED_PROJECTS_ENDPOINT } from "@/lib/sharedProjectsEndpoint";
 import { createEmbedHostLink, fetchEmbedHostOrigins, type EmbedHost, type EmbedHostLink, type EmbedHostOpenRequest } from "@/lib/embedHost";
 import { sendSavedWorkspaceDefaultsToServer, syncWorkspaceDefaultWithServer } from "@/lib/serverWorkspaceDefault";
-import { designsToRecover, hiddenCopiesOf, isDesignMarkedDeleted, isInlineThumbnail, joinDesignLists, LOST_DESIGNS_RECOVERED_KEY, markDesignsDeleted, orphanedProjectIds, projectListForLocalStorage, projectListsDiffer, pruneDeletedDesignMarks, sameListBesidesTimes, stampChangedCards, validStoredProjectEntries, withDesignsOfOtherTabs, withNewerCard, withStoredThumbnails, writeProjectList } from "@/lib/designListStorage";
+import { designsToRecover, hiddenCopiesOf, isDesignMarkedDeleted, isInlineThumbnail, joinDesignLists, LOST_DESIGNS_RECOVERED_KEY, markDesignsDeleted, mergedForStorage, orphanedProjectIds, projectListForLocalStorage, projectListsDiffer, pruneDeletedDesignMarks, sameListBesidesTimes, stampChangedCards, stampChangedFiles, validStoredProjectEntries, withDesignsOfOtherTabs, withStoredThumbnails, writeProjectList } from "@/lib/designListStorage";
 import { designStorageValues, removeDesignStorage, writeDesignStorageValues } from "@/lib/designStorageCleanup";
 import { deleteDesignThumbnail, loadDesignThumbnails, saveDesignThumbnail } from "@/lib/designThumbnailStore";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE, normalizeSnapGrid, normalizeWorkspaceSettings, readWorkspaceDefault, workplaneSettingsFingerprint } from "@/lib/workplaneSettings";
@@ -186,6 +186,8 @@ type DashboardProject = {
   folderId?: string | null;
   /** When its name or folder was last changed: of two tabs, the one that did it last is right (#3049). */
   cardAt?: number;
+  /** When it was last tied to a server file, to another state of it or to none (lib/designListStorage.ts). */
+  sharedAt?: number;
 };
 
 type SharedProject = {
@@ -1300,6 +1302,7 @@ function readStoredProjects(listed?: string | null) {
             : undefined,
           folderId: typeof project.folderId === "string" && project.folderId ? project.folderId : null,
           ...(typeof project.cardAt === "number" ? { cardAt: project.cardAt } : {}),
+          ...(typeof project.sharedAt === "number" ? { sharedAt: project.sharedAt } : {}),
         };
       });
     return { projects, legacyShapes };
@@ -1310,31 +1313,6 @@ function readStoredProjects(listed?: string | null) {
 
 function readProjects() {
   return readStoredProjects().projects;
-}
-
-function mergeProjectForStorage(project: DashboardProject, storedProject?: DashboardProject) {
-  if (!storedProject) {
-    return project;
-  }
-  const projectRevision = project.revision ?? 0;
-  const storedRevision = storedProject.revision ?? 0;
-  if (storedRevision <= projectRevision) {
-    return project;
-  }
-  return {
-    ...project,
-    revision: storedProject.revision,
-    shapes: storedProject.shapes ?? project.shapes,
-    thumbnailUrl: project.thumbnailUrl ?? storedProject.thumbnailUrl,
-    thumbnailVersion: project.thumbnailVersion ?? storedProject.thumbnailVersion,
-    updatedAt: Math.max(project.updatedAt, storedProject.updatedAt),
-    workspace: storedProject.workspace ?? project.workspace,
-    snapGrid: storedProject.snapGrid ?? project.snapGrid,
-    placementElevation: storedProject.placementElevation ?? project.placementElevation,
-    placementWorkplane: storedProject.placementWorkplane ?? project.placementWorkplane,
-    sketchPlacementWorkplane: storedProject.sketchPlacementWorkplane ?? project.sketchPlacementWorkplane,
-    sharedProject: project.sharedProject ?? storedProject.sharedProject,
-  };
 }
 
 function projectForStorage(project: DashboardProject): DashboardProject {
@@ -1356,6 +1334,7 @@ function projectForStorage(project: DashboardProject): DashboardProject {
     sharedProject: project.sharedProject,
     ...(project.folderId ? { folderId: project.folderId } : {}),
     ...(project.cardAt ? { cardAt: project.cardAt } : {}),
+    sharedAt: project.sharedAt ?? 0,
   };
 }
 
@@ -1364,10 +1343,7 @@ function mergeProjectsForStorage(projects: DashboardProject[], deletedHere: Read
   const deleted = isDesignDeleted(deletedHere);
   const storedProjects = readProjects();
   const storedById = new Map(storedProjects.map((project) => [project.id, project]));
-  const mine = projects.filter((project) => !deleted(project.id)).map((project) => {
-    const stored = storedById.get(project.id);
-    return withNewerCard(mergeProjectForStorage(project, stored), stored);
-  });
+  const mine = projects.filter((project) => !deleted(project.id)).map((project) => mergedForStorage(project, storedById.get(project.id)));
   return withDesignsOfOtherTabs(mine, storedProjects.filter((project) => !deletedHere.has(project.id))).map(projectForStorage);
 }
 
@@ -2187,7 +2163,8 @@ export default function Home() {
    * A change to the list that a queued step after it must read before the next render (Antigravity round 35).
    * `sameDesign`: another revision of a server file has the same design in it, not one that was read or sent.
    */
-  const updateProjectsNow = (update: (list: DashboardProject[]) => DashboardProject[], sameDesign = true) => {
+  const updateProjectsNow = (change: (list: DashboardProject[]) => DashboardProject[], sameDesign = true) => {
+    const update = (list: DashboardProject[]) => stampChangedFiles(list, change(list));
     const files = new Map(projectsRef.current.map((project) => [project.id, project.sharedProject?.revision]));
     projectsRef.current = update(projectsRef.current);
     for (const { id, sharedProject } of projectsRef.current) {
@@ -4303,9 +4280,9 @@ export default function Home() {
     try {
       const target = writableStorePath(sharedPathRef.current);
       const saved = await putProjectOnServer(project, target);
-      setProjects((current) => current.map((candidate) => candidate.id === projectId
+      setProjects((current) => stampChangedFiles(current, current.map((candidate) => candidate.id === projectId
         ? { ...candidate, sharedProject: { fileName: saved.fileName, revision: saved.revision, path: saved.path ?? target } }
-        : candidate));
+        : candidate)));
       updateDesignFavorites((current) => migrateBrowserFavoriteToServer(current, projectId, toServerFavorite({ ...saved, path: saved.path ?? target })));
       await refreshSharedProjects();
       setDashboardNotice(t("notice.savedToServer", { name: saved.name }));
@@ -4357,9 +4334,9 @@ export default function Home() {
       try {
         const path = await serverFolder(folderPathFrom(folders, folderOfDesign(folders, project.folderId), rootFolderId));
         const saved = await putProjectOnServer(project, path);
-        setProjects((current) => current.map((candidate) => candidate.id === project.id
+        setProjects((current) => stampChangedFiles(current, current.map((candidate) => candidate.id === project.id
           ? { ...candidate, folderId: null, sharedProject: { fileName: saved.fileName, revision: saved.revision, path: saved.path ?? path } }
-          : candidate));
+          : candidate)));
         updateDesignFavorites((current) => migrateBrowserFavoriteToServer(current, project.id, toServerFavorite({ ...saved, path: saved.path ?? path })));
         moved.add(project.id);
         done += 1;

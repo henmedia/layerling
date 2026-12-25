@@ -159,7 +159,75 @@ export function pruneDeletedDesignMarks(now = Date.now()) {
 }
 
 /** `cardAt`: when the name or the folder was last changed. `updatedAt` does not say so, opening a design sets it too. */
-type DesignCard = { id: string; name: string; folderId?: string | null; cardAt?: number; sharedProject?: unknown };
+type DesignCard = {
+  id: string; name: string; folderId?: string | null; cardAt?: number; revision?: number; updatedAt?: number;
+  thumbnailUrl?: string | null; thumbnailVersion?: number;
+  sharedProject?: { fileName: string; revision: string; path?: string };
+  /**
+   * When the design was last tied to a server file, to another state of it, or to none; its revision does not say so.
+   * A list always names it (0: never), so one without it comes from a tab that still runs an older layerling.
+   */
+  sharedAt?: number;
+};
+
+/** What of a card belongs to the state of its bodies, and goes with the revision of that state. */
+const CONTENT_FIELDS = ["revision", "shapes", "workspace", "snapGrid", "placementElevation", "placementWorkplane", "sketchPlacementWorkplane"] as const;
+
+/** The design with the state of its bodies as the `other` tab has it, where that is a newer one. */
+function withNewerContent<T extends DesignCard>(design: T, other: T): T {
+  if ((other.revision ?? 0) <= (design.revision ?? 0)) return design;
+  const content = Object.fromEntries(CONTENT_FIELDS.flatMap((field) => {
+    const value = (other as Record<string, unknown>)[field];
+    return value === undefined || value === null ? [] : [[field, value]];
+  }));
+  const pictured = Boolean(other.thumbnailUrl) && (!design.thumbnailUrl || (other.thumbnailVersion ?? 0) > (design.thumbnailVersion ?? 0));
+  return {
+    ...design,
+    ...content,
+    ...(pictured ? { thumbnailUrl: other.thumbnailUrl, thumbnailVersion: other.thumbnailVersion } : {}),
+    updatedAt: Math.max(design.updatedAt ?? 0, other.updatedAt ?? 0),
+  };
+}
+
+const fileOf = ({ sharedProject: tied }: Pick<DesignCard, "sharedProject">) => (tied ? JSON.stringify([tied.path ?? "", tied.fileName, tied.revision]) : "");
+
+/** The design with the server file as the `other` tab has it, where it was tied later there. The name and the folder go with the file. */
+function withNewerFile<T extends DesignCard>(design: T, other: T, now = Date.now()): T {
+  if (!other.sharedAt) return design;
+  // From a tab with an older layerling: taken as it is, and as changed now where it is another file or state.
+  if (design.sharedAt === undefined) return { ...design, sharedAt: fileOf(design) === fileOf(other) ? other.sharedAt : Math.max(now, other.sharedAt + 1) };
+  if (other.sharedAt <= design.sharedAt) return design;
+  return { ...design, sharedProject: other.sharedProject, sharedAt: other.sharedAt, name: other.name, folderId: other.folderId, cardAt: other.cardAt };
+}
+
+/**
+ * A design as two tabs know it: `design`, with what the `other` has newer. The bodies' state, the server file, and the
+ * name with the folder each have their own time, as each is changed without the others.
+ */
+export function withNewerState<T extends DesignCard>(design: T, other: T | undefined): T {
+  return other ? withNewerCard(withNewerFile(withNewerContent(design, other), other), other) : design;
+}
+
+/** Notes the time on every design tied to another server file, to another state of it or to none than `before`. */
+export function stampChangedFiles<T extends DesignCard>(before: readonly T[], after: readonly T[], now = Date.now()): T[] {
+  const known = new Map(before.map((design) => [design.id, design]));
+  return after.map((design) => {
+    const old = known.get(design.id);
+    if (!old || old === design || fileOf(old) === fileOf(design)) return design;
+    return { ...design, sharedAt: Math.max(now, (old.sharedAt ?? 0) + 1) };
+  });
+}
+
+/** A design of this tab as it goes into the list, with what the `stored` one has newer. */
+export function mergedForStorage<T extends DesignCard>(design: T, stored: T | undefined): T {
+  if (!stored) return design;
+  const merged = withNewerState({ ...design, sharedAt: design.sharedAt ?? 0 }, stored);
+  // Which of the two was tied last is not known: one that is tied stays so.
+  const untold = stored.sharedAt === undefined || stored.sharedAt === (design.sharedAt ?? 0);
+  return untold && !merged.sharedProject && stored.sharedProject && (stored.revision ?? 0) > (design.revision ?? 0)
+    ? { ...merged, sharedProject: stored.sharedProject }
+    : merged;
+}
 
 /**
  * The design with the name and the folder that were set last, here or in the `other` tab. Not for one with a file on
@@ -187,7 +255,7 @@ export function stampChangedCards<T extends DesignCard>(before: readonly T[], af
 export function sameListBesidesTimes(stored: string | null, serialized: string): boolean {
   if (stored === null || stored === serialized) return stored === serialized;
   // Inside a name every quotation mark is escaped, so only the fields themselves match.
-  const plain = (list: string) => list.replace(/,"(?:cardAt|changedAt)":[\d.e+]+/g, "");
+  const plain = (list: string) => list.replace(/,"(?:cardAt|changedAt|sharedAt)":[\d.e+]+/g, "");
   return plain(stored) === plain(serialized);
 }
 
@@ -200,7 +268,7 @@ export function joinDesignLists<T extends DesignCard>(listed: readonly T[], know
   const listedIds = new Set(listed.map((design) => design.id));
   return [
     ...known.filter((design) => !listedIds.has(design.id) && !isDeleted(design.id)),
-    ...listed.filter((design) => !isDeleted(design.id)).map((design) => withNewerCard(design, knownById.get(design.id))),
+    ...listed.filter((design) => !isDeleted(design.id)).map((design) => withNewerState(design, knownById.get(design.id))),
   ];
 }
 
