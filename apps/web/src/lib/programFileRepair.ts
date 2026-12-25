@@ -30,13 +30,23 @@ const underWay = new Map<string, Promise<boolean>>();
 export function repairProgramFile(error: unknown): Promise<boolean> {
   const path = typeof window === "undefined" ? null : damagedProgramFile(String(error), window.location.origin);
   if (!path) return Promise.resolve(false);
-  let repair = underWay.get(path);
-  if (!repair) {
-    const replace = () => replaceFile(path);
-    repair = (navigator.locks ? navigator.locks.request(`layerling-repair:${path}`, replace).catch(() => false) : replace()).finally(() => underWay.delete(path));
-    underWay.set(path, repair);
-  }
+  const running = underWay.get(path);
+  if (running) return running;
+  const repair = replaceFileAlone(path).finally(() => underWay.delete(path));
+  underWay.set(path, repair);
   return repair;
+}
+
+async function replaceFileAlone(path: string): Promise<boolean> {
+  if (!navigator.locks) return replaceFile(path);
+  let done = false;
+  try {
+    // The answer is taken here: the browser's types give the lock's own one now as a boolean, now as a promise of one.
+    await navigator.locks.request(`layerling-repair:${path}`, async () => { done = await replaceFile(path); });
+  } catch {
+    return false;
+  }
+  return done;
 }
 
 /**
