@@ -72,7 +72,7 @@ describe("audit gp2-01: lylProject rewrite limits, start page restore cache, loc
 
   it("clears in-memory projectShapesById when restoreBackup refills an emptied card, and documents all theme options in docker/compose.yml", () => {
     const pageSource = readFileSync(path.join(process.cwd(), "apps/web/src/app/page.tsx"), "utf8");
-    expect(pageSource).toMatch(/await saveProjectShapes\(refilled\.id, entry, projectShapeSaveContext\(refilled\)(?:, restoreSaveOptions\(\))?\);\s*if \(activeProjectId === refilled\.id\) setActiveProjectId\(null\);\s*setProjectShapesById\(\(current\) => \{\s*const next = \{ \.\.\.current \};\s*delete next\[refilled\.id\];\s*return next;\s*\}\);/);
+    expect(pageSource).toMatch(/await saveProjectShapes\(refilled\.id, entry, projectShapeSaveContext\(refilled\)(?:, restoreSaveOptions\(\))?\);\s*if \(await deletedMeanwhile\(refilled\.id\)\) \{[^}]*\}\s*setProjectShapesById\(\(current\) => \{\s*const next = \{ \.\.\.current \};\s*delete next\[refilled\.id\];\s*return next;\s*\}\);/);
 
     const compose = readFileSync(path.join(process.cwd(), "docker/compose.yml"), "utf8");
     const themeComment = compose.split("\n").find((line) => line.includes("colour theme people get on their first visit")) ?? "";
