@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Download, Film, ImagePlay, Minimize2, RefreshCw, X } from "lucide-react";
+import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { t } from "@/lib/i18n";
 import { comboLabel } from "@/lib/keyNames";
 import { moveMenuFocus } from "@/lib/menuKeys";
@@ -104,7 +105,8 @@ export function ViewModeExit({ mode, onLeave, turntable, onTurntable, saving }: 
               aria-label={t("viewMode.saveHint")}
               onKeyDown={(event) => {
                 if (moveMenuFocus(event.currentTarget, event)) event.stopPropagation();
-                else if (event.key === "Tab") saving.setMenuOpen(false);
+                // Tab goes on to the question mark, and closes the menu where it leads out of it.
+                else if (event.key === "Tab" && (event.shiftKey || !event.currentTarget.querySelector("a") || (event.target as Element).closest("a"))) saving.setMenuOpen(false);
               }}
             >
               <button type="button" role="menuitem" disabled={saving.videoKind === null} onClick={() => save("video")}>
@@ -121,6 +123,7 @@ export function ViewModeExit({ mode, onLeave, turntable, onTurntable, saving }: 
                   <small>{t("viewMode.saveGifHint")}</small>
                 </span>
               </button>
+              <GuideHelpLink section="viewMode" iconSize={16} />
             </div>
           ) : null}
           <p className={`view-mode-save-note${state.phase === "failed" ? " failed" : ""}`} role="status" hidden={state.phase !== "done" && state.phase !== "failed"}>

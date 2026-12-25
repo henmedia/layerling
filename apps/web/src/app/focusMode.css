@@ -535,6 +535,10 @@ html[data-view-mode="presentation"] .sketch-plate.panning * {
   background: color-mix(in srgb, currentColor 10%, transparent);
 }
 
+.view-mode-save-menu > .guide-help-link {
+  justify-self: end;
+}
+
 .view-mode-save-menu > button:disabled {
   cursor: default;
   opacity: 0.6;
