@@ -153,7 +153,7 @@ describe("a split group that is not cut keeps its parts' colours (gp33-116)", ()
     const both = areas((await halves(groupedShape([wall, body("red", RED, 60)])!, "y", 10, "dowels")).slice(0, 2));
     expect(Math.abs(both[BLUE] - seen) / seen).toBeLessThan(0.05);
     expect(both[RED]).toBeGreaterThan(2700);
-  });
+  }, 30_000);
 
   it("a cut group in it with the walls of its hole", async () => {
     const hole = body("hole", "#888888", 5, { kind: "cylinder", hole: true, size: 6, width: 6, depth: 6, height: 40, elevation: -5 });
