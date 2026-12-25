@@ -4734,6 +4734,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.eggNeck": "Lungimea gâtului",
   "prop.eggNeckHint": "Cât de mult intră gâtul jumătății de jos în cea de sus. Un gât mai lung ține mai bine.",
   "prop.eggGapHint": "Spațiul dintre gât și locaș pe fiecare parte: mai mult dacă jumătățile sunt prea strânse, mai puțin dacă sunt prea largi.",
+  "prop.eggBead": "Depășirea nervurii",
+  "prop.eggBeadHint": "Cât de mult depășește nervura peretele locașului pe fiecare parte: mai puțin dacă jumătățile nu se prind cu clic, mai mult dacă se desfac prea ușor.",
   "prop.outerDiameter": "Diametru exterior",
   "prop.innerDiameter": "Diametru interior",
   "prop.tubeBoreHole": "Alezajul taie ca gaură când este grupat",

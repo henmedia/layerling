@@ -4843,6 +4843,8 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "prop.eggNeck": "Délka hrdla",
   "prop.eggNeckHint": "Jak daleko hrdlo spodní poloviny sahá do horní. Delší hrdlo drží lépe.",
   "prop.eggGapHint": "Místo mezi hrdlem a protikusem na každé straně: víc, když jdou poloviny ztuha, míň, když jsou volné.",
+  "prop.eggBead": "Přesah výstupku",
+  "prop.eggBeadHint": "Jak daleko výstupek na každé straně přečnívá přes stěnu protikusu: míň, když poloviny nezacvaknou, víc, když se příliš snadno rozpojí.",
   "prop.outerDiameter": "Vnější průměr",
   "prop.innerDiameter": "Vnitřní průměr",
   "prop.tubeBoreHole": "Otvor při seskupení řeže jako díra",

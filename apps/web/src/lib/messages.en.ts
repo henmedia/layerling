@@ -4584,6 +4584,8 @@ export const MESSAGES_EN = {
   "prop.eggNeck": "Neck length",
   "prop.eggNeckHint": "How far the neck of the lower half reaches into the upper one. A longer neck holds better.",
   "prop.eggGapHint": "The room between neck and socket on each side: more if the halves are too tight, less if they are too loose.",
+  "prop.eggBead": "Ridge overlap",
+  "prop.eggBeadHint": "How far the ridge stands past the socket's wall on each side: less if the halves will not click together, more if they come apart too easily.",
   "prop.outerDiameter": "Outer diameter",
   "prop.innerDiameter": "Inner diameter",
   "prop.tubeBoreHole": "Bore cuts as a hole when grouped",

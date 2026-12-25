@@ -93,7 +93,7 @@ The paint on a body is a list of strokes (`paint` in a node's `definition`, at m
 
 ## What is preserved
 
-- All current native shape kinds and their editable parameters (including `bearing` with `bearingBore`, `bearingOuterDiameter`, `bearingWidth`, `bearingClearance`, and `bearingRidgeDepth`, and `egg` with `eggParts`, `eggWidth`, `eggHeight`, `eggWidest`, `eggBase`, `eggHole`, `eggWall`, `eggGap`, `eggNeck`, `eggPitch`, `eggTeeth`, `eggToothHeight`, `eggCrackAt`, `eggCrackWidth`, and `eggCrackDepth`)
+- All current native shape kinds and their editable parameters (including `bearing` with `bearingBore`, `bearingOuterDiameter`, `bearingWidth`, `bearingClearance`, and `bearingRidgeDepth`, and `egg` with `eggParts`, `eggWidth`, `eggHeight`, `eggWidest`, `eggBase`, `eggHole`, `eggWall`, `eggGap`, `eggNeck`, `eggPitch`, `eggBead` (absent in eggs made before it existed, which keep their 0.25 mm), `eggTeeth`, `eggToothHeight`, `eggCrackAt`, `eggCrackWidth`, and `eggCrackDepth`)
 - Position, rotation, dimensions, mirrors, colour, solid/hole role, visibility, and lock state
 - A body's own pivot point for turning (Discussion #140), `rotationPivot` in its definition: three numbers, the point as fractions of the body's own size from its middle, along its own width, height and depth, so it moves, turns and scales with the body. It is left out when the body has none, is part of the undo history, and a value that is not three numbers is passed over: the body then has no pivot
 - Nested groups, boolean operands, subtraction results, and intersection metadata

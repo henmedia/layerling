@@ -4567,6 +4567,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "prop.eggNeck": "Kaulan pituus",
   "prop.eggNeckHint": "Kuinka pitkälle alemman puolikkaan kaula ulottuu ylempään. Pidempi kaula pitää paremmin.",
   "prop.eggGapHint": "Kaulan ja vastakappaleen väli kummallakin puolella: enemmän, jos puolikkaat ovat liian tiukat, vähemmän, jos ne ovat liian löysät.",
+  "prop.eggBead": "Harjanteen ylitys",
+  "prop.eggBeadHint": "Kuinka paljon harjanne ulottuu vastakappaleen seinämän yli kummallakin puolella: vähemmän, jos puolikkaat eivät napsahda yhteen, enemmän, jos ne irtoavat liian helposti.",
   "prop.outerDiameter": "Ulkohalkaisija",
   "prop.innerDiameter": "Sisähalkaisija",
   "prop.tubeBoreHole": "Keskireikä leikkaa reikänä ryhmitettäessä",

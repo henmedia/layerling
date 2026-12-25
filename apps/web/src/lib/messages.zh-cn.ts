@@ -4535,6 +4535,8 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "prop.eggNeck": "颈部长度",
   "prop.eggNeckHint": "下半部的颈部伸入上半部多深。颈部越长，固定越好。",
   "prop.eggGapHint": "颈部与接口之间每侧的间隙：太紧就加大，太松就减小。",
+  "prop.eggBead": "凸棱超出量",
+  "prop.eggBeadHint": "凸棱在每侧超出接口内壁的距离：扣不上就减小，太容易松开就加大。",
   "prop.outerDiameter": "外径",
   "prop.innerDiameter": "内径",
   "prop.tubeBoreHole": "编组时孔作为空洞切除",

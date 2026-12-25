@@ -4583,6 +4583,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "prop.eggNeck": "Halslänge",
   "prop.eggNeckHint": "Wie weit der Hals der unteren Hälfte in die obere reicht. Ein längerer Hals hält besser.",
   "prop.eggGapHint": "Der Platz zwischen Hals und Gegenstück auf jeder Seite: mehr, wenn die Hälften zu stramm sitzen, weniger, wenn sie zu locker sind.",
+  "prop.eggBead": "Wulstüberstand",
+  "prop.eggBeadHint": "Wie weit der Wulst auf jeder Seite über die Wand des Gegenstücks hinausragt: weniger, wenn die Hälften nicht einrasten, mehr, wenn sie zu leicht aufgehen.",
   "prop.outerDiameter": "Außen-Ø",
   "prop.innerDiameter": "Innen-Ø",
   "prop.tubeBoreHole": "Bohrung schneidet beim Gruppieren wie ein Loch",

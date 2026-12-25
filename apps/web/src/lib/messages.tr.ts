@@ -4567,6 +4567,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "prop.eggNeck": "Boyun uzunluğu",
   "prop.eggNeckHint": "Alt yarımın boynunun üst yarıma ne kadar girdiği. Daha uzun boyun daha iyi tutar.",
   "prop.eggGapHint": "Her yanda boyun ile yuva arasındaki boşluk: yarımlar çok sıkıysa artırın, çok gevşekse azaltın.",
+  "prop.eggBead": "Çıkıntı taşması",
+  "prop.eggBeadHint": "Çıkıntının her yanda yuva duvarını ne kadar aştığı: yarımlar tık diye oturmuyorsa azaltın, çok kolay ayrılıyorsa artırın.",
   "prop.outerDiameter": "Dış çap",
   "prop.innerDiameter": "İç çap",
   "prop.tubeBoreHole": "Delik gruplanınca boşluk gibi keser",

@@ -4567,6 +4567,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "prop.eggNeck": "목 길이",
   "prop.eggNeckHint": "아래 반쪽의 목이 위 반쪽에 들어가는 깊이입니다. 목이 길수록 더 잘 잡아 줍니다.",
   "prop.eggGapHint": "목과 소켓 사이의 한쪽 간격입니다. 너무 빡빡하면 늘리고 너무 헐거우면 줄이세요.",
+  "prop.eggBead": "돌기 돌출량",
+  "prop.eggBeadHint": "돌기가 소켓 벽보다 한쪽으로 얼마나 튀어나오는지 정합니다. 두 반쪽이 끼워지지 않으면 줄이고 너무 쉽게 빠지면 늘리세요.",
   "prop.outerDiameter": "바깥 지름",
   "prop.innerDiameter": "안 지름",
   "prop.tubeBoreHole": "그룹화 시 내경이 구멍으로 작용",

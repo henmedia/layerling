@@ -7,7 +7,8 @@ import { normalizeHexColor } from "@/lib/coloredImport";
 import { holdsShapeLock } from "@/lib/shapeLock";
 import { GRIDFINITY_LABEL_OUTSIDE_KEYS, GRIDFINITY_OPEN_WALL_KEYS, GRIDFINITY_OVERHANG_KEYS, GRIDFINITY_PADDING_KEYS, normalizeGridfinityLabelOutside, gridfinityLabelTextPatch, gridfinityLabelWedgePatch, normalizeGridfinityLabelWedgeAngle, gridfinityListPatch, normalizeGridfinityStrip, normalizeGridfinityPuzzleSides, gridfinityOverhangPatch, gridfinityOutlineFit, gridfinityOutlineLimit, gridfinityOutlineNeedsLargePlate, gridfinityOutlineRemovalPatch, gridfinityPaddingPatch, gridfinityPlateSplit, gridfinityPlateToWorld, gridfinityShapePatch, normalizeGridfinityOutline, normalizeGridfinityType, type GridfinityWall } from "@/lib/gridfinityGeometry";
 import { loftFrameSize, loftMeasuresPatch, loftShapePatch, loftStoredMeasures, type LoftMeasures } from "@/lib/loftGeometry";
-import { eggFootprint, eggFromSize, isParametricEgg } from "@/lib/eggPlan";
+import { eggFootprint, eggFromSize, eggPartsPatch, isParametricEgg, normalizeEggParts } from "@/lib/eggPlan";
+import { getPrinterPlay } from "@/lib/printerPlay";
 import { normalizePulleyGroove, pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { footprintFollowerPatch, worldBoxOfShapes } from "@/lib/scaleByPercent";
 import { heightPatchKeepingBase, shapeIsTurned } from "@/lib/rotationPivot";
@@ -53,7 +54,7 @@ import { DEFAULT_SKADIS_PATTERN_RIB, normalizeSkadisPatternRib } from "@/lib/ska
  */
 export const MCP_SHAPE_SETTING_KEYS = [
   "steps", "sides", "bevel", "segments",
-  "topRadius", "baseRadius", "curvedConeTop", "curvedConeBend", "keyholeShank", "keyholeLip", "arrowStyle", "arrowShaft", "arrowHead", "arrowHeadWidth", "arrowAngle", "arrowDouble", "arrowReverse", "headCrown", "headJaw", "headNeck", "headTop", "headNeckStraight", "eggParts", "eggWidth", "eggHeight", "eggWidest", "eggBase", "eggHole", "eggWall", "eggGap", "eggNeck", "eggPitch", "eggTeeth", "eggToothHeight", "eggCrackAt", "eggCrackWidth", "eggCrackDepth", "topWidth", "topDepth",
+  "topRadius", "baseRadius", "curvedConeTop", "curvedConeBend", "keyholeShank", "keyholeLip", "arrowStyle", "arrowShaft", "arrowHead", "arrowHeadWidth", "arrowAngle", "arrowDouble", "arrowReverse", "headCrown", "headJaw", "headNeck", "headTop", "headNeckStraight", "eggParts", "eggWidth", "eggHeight", "eggWidest", "eggBase", "eggHole", "eggWall", "eggGap", "eggNeck", "eggPitch", "eggBead", "eggTeeth", "eggToothHeight", "eggCrackAt", "eggCrackWidth", "eggCrackDepth", "topWidth", "topDepth",
   "screwBossFastener", "screwBossSize", "screwBossHole", "screwBossHoleDepth", "screwBossDiameter", "screwBossGussets", "screwBossGussetHeight", "screwBossGussetThickness", "snapFitPart", "latchPart", "latchWidth", "latchGrip", "latchSpacing", "snapFitThickness", "snapFitUndercut", "snapFitClearance", "snapFitLeadAngle", "snapFitRetainAngle", "snapFitFoot", "ribStyle", "ribTop", "ribFoot", "ribThickness", "ribFootThickness", "ribFootShape",
   "taperTopWidth", "taperTopDepth", "taperBottomWidth", "taperBottomDepth",
   "extrudeTwist", "extrudeTopOffsetX", "extrudeTopOffsetZ", "slopeEnd", "slopeSide", "slopeCurve", "slopeFrom", "sideDrop", "sideCurve", "narrowEnd", "narrowSide", "narrowCurve", "narrowStart", "narrowBoth",
@@ -415,7 +416,9 @@ export function mcpPulleySizePatch(target: WorkplaneShape, patch: Partial<Workpl
     // The egg's own width and height win over a box asked for in the same call; its box follows from both.
     const { width, depth, height, size: _size, ...rest } = patch;
     if (width === undefined && depth === undefined && height === undefined && !Object.keys(rest).some((key) => key.startsWith("egg"))) return {};
-    const settings = Object.fromEntries(Object.entries(rest).filter(([key]) => key.startsWith("egg")));
+    // Other parts take their own starting gap along, as in the inspector; a gap or a bead asked for in the same call wins.
+    const { eggParts: _parts, ...started } = rest.eggParts === undefined ? {} as ReturnType<typeof eggPartsPatch> : eggPartsPatch(target, normalizeEggParts(rest.eggParts), getPrinterPlay());
+    const settings = { ...started, ...Object.fromEntries(Object.entries(rest).filter(([key]) => key.startsWith("egg"))) };
     const asked = { ...target, ...settings } as WorkplaneShape;
     const sized = eggFromSize(asked, {
       width: rest.eggWidth === undefined ? width : undefined,
@@ -423,7 +426,8 @@ export function mcpPulleySizePatch(target: WorkplaneShape, patch: Partial<Workpl
       height: rest.eggHeight === undefined ? height : undefined,
     });
     const box = eggFootprint({ ...asked, ...sized });
-    return { ...sized, ...box, size: Math.max(box.width, box.depth) };
+    const { eggGap = started.eggGap, eggBead = started.eggBead } = rest;
+    return { ...(eggGap === undefined ? {} : { eggGap }), ...(eggBead === undefined ? {} : { eggBead }), ...sized, ...box, size: Math.max(box.width, box.depth) };
   }
   if (target.kind === "bearing") {
     const { width, depth, height, size: _size, ...rest } = patch;

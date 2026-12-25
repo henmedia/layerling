@@ -4656,6 +4656,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "prop.eggNeck": "Halslängd",
   "prop.eggNeckHint": "Hur långt halsen på den nedre halvan når in i den övre. En längre hals håller bättre.",
   "prop.eggGapHint": "Utrymmet mellan hals och fäste på varje sida: mer om halvorna sitter för hårt, mindre om de sitter för löst.",
+  "prop.eggBead": "Vulstens överlapp",
+  "prop.eggBeadHint": "Hur långt vulsten sticker ut förbi fästets vägg på varje sida: mindre om halvorna inte snäpper ihop, mer om de går isär för lätt.",
   "prop.outerDiameter": "Ytterdiameter",
   "prop.innerDiameter": "Innerdiameter",
   "prop.tubeBoreHole": "Inre hålet skär som ett hål vid gruppering",

@@ -4575,6 +4575,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "prop.eggNeck": "首の長さ",
   "prop.eggNeckHint": "下半分の首が上半分に入る深さ。長いほどしっかり留まります。",
   "prop.eggGapHint": "首と受け口の片側のすき間。きつければ大きく、ゆるければ小さくします。",
+  "prop.eggBead": "突起の出っ張り",
+  "prop.eggBeadHint": "突起が受け口の壁から片側でどれだけ張り出すか。はまらなければ小さく、外れやすければ大きくします。",
   "prop.outerDiameter": "外径",
   "prop.innerDiameter": "内径",
   "prop.tubeBoreHole": "グループ化するとき穴として切り抜く",

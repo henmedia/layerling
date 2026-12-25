@@ -93,6 +93,7 @@ function randomCustomizationForKind(kind: ShapeKind, rng: () => number): Record<
     c.eggGap = maybe(rng, () => randNum(rng, 0, 0.7));
     c.eggNeck = maybe(rng, () => randNum(rng, 2, 50));
     c.eggPitch = maybe(rng, () => randNum(rng, 1, 9));
+    c.eggBead = maybe(rng, () => randNum(rng, 0.01, 0.4));
     c.eggTeeth = maybe(rng, () => randNum(rng, 1, 30));
     c.eggToothHeight = maybe(rng, () => randNum(rng, 0, 0.8));
     c.eggCrackAt = maybe(rng, () => randNum(rng, 0, 1));

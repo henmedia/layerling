@@ -5082,6 +5082,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "prop.eggNeck": "Halslængde",
   "prop.eggNeckHint": "Hvor langt halsen på den nederste halvdel går op i den øverste. En længere hals holder bedre.",
   "prop.eggGapHint": "Pladsen mellem hals og hul på hver side: mere, hvis halvdelene sidder for stramt, mindre, hvis de sidder for løst.",
+  "prop.eggBead": "Vulstens overlap",
+  "prop.eggBeadHint": "Hvor langt vulsten rager ud over hullets væg på hver side: mindre, hvis halvdelene ikke klikker sammen, mere, hvis de går for let fra hinanden.",
   "prop.toothSize": "Tandstørrelse",
   "prop.toothWidth": "Tandbredde",
   "prop.gearProfile": "Tandform",
