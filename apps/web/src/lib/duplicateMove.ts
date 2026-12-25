@@ -12,20 +12,18 @@ export type ShapeTransformSnapshot = {
 };
 
 /**
- * Die Drehung backt bei fast jeder Form sofort ins Netz - danach steht
- * `shape.rotation` wieder auf 0, obwohl sich der Koerper sichtbar gedreht
- * hat. Die tatsaechlich seit der Entstehung aufgelaufene Drehung steckt dann
- * in `parametricSource` (`quaternionForShape`/`rotationFromQuaternion`, siehe
- * [[layerling-drehen-backt]]) - nur Text und Gruppen fuehren sie weiter im
- * eigenen Feld. Diese Quelle liefert in beiden Faellen dieselbe, vergleichbare
- * Drehung.
+ * Where a shape stands, how it is turned and how large it is. A turn is kept in the shape's own angles. A body from a
+ * design saved before 1.16.3 may have an earlier turn baked into its mesh, which stands in `parametricSource`; its own
+ * angles come on top of that one.
  */
 export function shapeTransformSnapshot(shape: WorkplaneShape): ShapeTransformSnapshot {
   return {
     x: shape.x,
     z: shape.z,
     elevation: shape.elevation ?? 0,
-    rotationQuaternion: quaternionForShape(shape.parametricSource ?? shape),
+    rotationQuaternion: shape.parametricSource
+      ? quaternionForShape(shape).multiply(quaternionForShape(shape.parametricSource))
+      : quaternionForShape(shape),
     size: shapeSize(shape),
   };
 }

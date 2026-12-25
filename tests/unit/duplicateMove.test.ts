@@ -46,6 +46,18 @@ describe("Duplicate after a drag with Alt (Discussion #3038)", () => {
     expect(circle[1].z).toBeCloseTo(10, 6);
   });
 
+  it("sees the turn of a body from an old design, whose earlier turn is baked into its mesh", () => {
+    const parametricSource = { kind: "box", width: 20, depth: 10, height: 5, size: 20, rotation: 30, rotationX: 20, rotationZ: 0 } as WorkplaneShape["parametricSource"];
+    const original = box("a", { x: 10, parametricSource });
+    const copy = box("b", { x: 0, z: -10, rotation: 90, parametricSource });
+    const [dragged] = nextDuplicateDeltas(chainOfDraggedCopies([copy], [original]), [copy]);
+    expect(turnAboutVertical(dragged)).toBeCloseTo(90, 6);
+    expect(way(dragged)).toEqual([-10, 10, 0]);
+    // The same after a plain Duplicate and a turn.
+    const [turned] = nextDuplicateDeltas(chainOfDuplicates([original], []), [{ ...original, rotation: 45 }]);
+    expect(turnAboutVertical(turned)).toBeCloseTo(45, 6);
+  });
+
   it("carries a selection of several parts on, each by its own way", () => {
     const copies = [box("c", { x: 10 }), box("d", { x: 40, elevation: 6 })];
     const chain = chainOfDraggedCopies(copies, [box("a"), box("b", { x: 30 })]);
