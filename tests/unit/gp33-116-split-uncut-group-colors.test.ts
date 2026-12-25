@@ -4,11 +4,15 @@ import { JSDOM } from "jsdom";
 import manifoldModule from "manifold-3d";
 import * as THREE from "three";
 import { beforeAll, describe, expect, it } from "vitest";
-import { meshExportFileInColors, splitShapesByPlaneInColors } from "@/components/workplane/groupColorsAsPaint";
-import { buildGroupedShapeFromSelection, groupedShape } from "@/lib/editorBooleans";
+import { coloredGroupAsPaintedBody, meshExportFileInColors, splitShapesByPlaneInColors } from "@/components/workplane/groupColorsAsPaint";
+import { groupChildAppearance } from "@/components/workplane/viewportShapeObjects";
+import { buildGroupedShapeFromSelection, groupedShape, restoreGroupedChildren, splitShapesIntoPieces, type RebuildStretchedGroup } from "@/lib/editorBooleans";
 import { meshForShape, setManifoldAssetBase } from "@/lib/editorMeshCore";
+import { groupShowsPartColors } from "@/lib/groupColors";
+import { multicolorOfRebuiltGroup } from "@/lib/groupPaint";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { modelSplitPlane } from "@/lib/modelSplit";
+import type { PaintStroke } from "@/lib/paint";
 import { paintedExportFaceColors } from "@/lib/paintMesh";
 import { SPLIT_CONNECTOR_DEFAULTS, type SplitConnectorKind } from "@/lib/splitConnectors";
 import { SURFACE_TEXTURE_DEFAULTS, type SurfaceTextureSettings } from "@/lib/surfaceTexture";
@@ -28,9 +32,14 @@ const body = (id: string, color: string, x: number, over: Partial<WorkplaneShape
   id, name: id, kind: "box", color, x, z: 0, elevation: 0, size: 20, width: 20, depth: 20, height: 20, rotation: 0, ...over,
 });
 
-function areas(shapes: WorkplaneShape[]) {
-  const sums: Record<string, number> = {};
-  for (const shape of shapes) {
+/** The area of each colour the view shows, a group that is not cut part by part. */
+function areas(shapes: WorkplaneShape[], sums: Record<string, number> = {}) {
+  for (const drawn of shapes) {
+    const shape = coloredGroupAsPaintedBody(drawn);
+    if (shape.groupedShapes?.length && !shape.importedMesh && groupShowsPartColors(shape)) {
+      areas(restoreGroupedChildren(shape).map((part) => groupChildAppearance(shape, part)), sums);
+      continue;
+    }
     const mesh = meshForShape(shape);
     const colors = paintedExportFaceColors(mesh, shape);
     mesh.faces.forEach((face, index) => {
@@ -42,9 +51,15 @@ function areas(shapes: WorkplaneShape[]) {
   return sums;
 }
 
+/** As the editor builds a half again from its parts (rebuildGroupFromParts): a group goes part by part where it can. */
+const rebuild: RebuildStretchedGroup = async (original, parts) => {
+  const group = original.groupOperation === "bundle" ? groupedShape(parts) : (await buildGroupedShapeFromSelection(parts, 250_000)).group;
+  return group ? canonicalizeShape({ ...group, id: original.id, name: original.name, groupOperation: original.groupOperation, multicolor: multicolorOfRebuiltGroup(original, parts, []) }) : { error: "not built" };
+};
+
 async function halves(group: WorkplaneShape, axis: "x" | "y", at: number, kind: SplitConnectorKind) {
   const plane = modelSplitPlane(meshForShape(group).vertices, axis, at)!;
-  const outcome = await splitShapesByPlaneInColors([group], plane, () => true, undefined, { ...SPLIT_CONNECTOR_DEFAULTS, kind });
+  const outcome = await splitShapesByPlaneInColors([group], plane, () => true, undefined, kind === "none" ? undefined : { ...SPLIT_CONNECTOR_DEFAULTS, kind }, undefined, rebuild);
   if (outcome.status !== "done") throw new Error(outcome.status);
   return outcome.replacements.get(group.id)!;
 }
@@ -78,6 +93,51 @@ describe("a split group that is not cut keeps its parts' colours (gp33-116)", ()
     expect(areas(bundle)[BLUE]).toBeCloseTo(2800, 0);
   });
 
+  describe("part by part, a side with a single part", () => {
+    const circle = (color: string): PaintStroke => ({ mode: "circle", color, size: [20, 20, 20], point: [0, 20, 0], normal: [0, 1, 0], diameter: 6 });
+
+    it("has that part's colour, in a group and a bundle", async () => {
+      for (const group of [pair(), { ...pair(), multicolor: true }, { ...pair(), groupOperation: "bundle" as const }]) {
+        const [right, left] = await halves(group, "x", 0, "none");
+        expect([right.kind, right.color, left.kind, left.color]).toEqual(["box", BLUE, "box", RED]);
+      }
+      const [right, left] = await halves(groupedShape([body("red", RED, -10), body("green", GREEN, 10), body("blue", BLUE, 40)])!, "x", 25, "none");
+      expect(right.color).toBe(BLUE);
+      expect(areas([left])).toEqual({ [RED]: 2400, [GREEN]: 2400 });
+    });
+
+    it("keeps its paint, or a cut group's colours", async () => {
+      const painted = { ...groupedShape([body("red", RED, -10), { ...body("blue", BLUE, 10), paint: [circle(GREEN)] }])!, multicolor: true };
+      const [half] = await halves(painted, "x", 0, "none");
+      expect([half.color, half.paint?.map((stroke) => stroke.color)]).toEqual([BLUE, [GREEN]]);
+      const hole = body("hole", "#888888", 10, { kind: "cylinder", hole: true, size: 6, width: 6, depth: 6, height: 40, elevation: -5 });
+      const cut = canonicalizeShape({ ...(await buildGroupedShapeFromSelection([body("green", GREEN, 10), body("blue", BLUE, 30), hole], 250_000)).group!, multicolor: true });
+      const [side] = await halves(groupedShape([body("red", RED, -10), cut])!, "x", 0, "none");
+      expect(side.multicolor).toBe(true);
+      expect(side.groupedShapes?.filter((part) => !part.hole).map((part) => part.color)).toEqual([GREEN, BLUE]);
+    });
+
+    it("in several pieces, and a mirrored group inside that is cut whole", async () => {
+      const three = groupedShape([body("red", RED, 0), body("green", GREEN, 20), body("blue", BLUE, 40)])!;
+      const planes = [10, 30].map((at) => modelSplitPlane(meshForShape(three).vertices, "x", at)!);
+      const outcome = await splitShapesIntoPieces([three], planes, (targets, plane) => splitShapesByPlaneInColors(targets, plane, () => true, undefined, undefined, undefined, rebuild));
+      expect(outcome.status === "done" && outcome.replacements.get(three.id)!.map((piece) => piece.color)).toEqual([RED, GREEN, BLUE]);
+      // The green cube stays, of the mirrored pair (blue left, red right) the right cube is cut in the middle.
+      const inner = canonicalizeShape({ ...pair(), mirrorX: true });
+      const sums = areas(await halves({ ...groupedShape([body("green", GREEN, 40), inner])!, multicolor: true }, "x", 10, "none"));
+      expect(sums[GREEN]).toBeCloseTo(2400, 0);
+      expect(sums[BLUE]).toBeCloseTo(2000, 0);
+      expect(sums[RED]).toBeCloseTo(2800, 0);
+    });
+  });
+
+  it("paint the group does not show stays hidden", async () => {
+    const paint: PaintStroke[] = [{ mode: "circle", color: GREEN, size: [20, 20, 20], point: [0, 20, 0], normal: [0, 1, 0], diameter: 6 }];
+    const hidden = { ...groupedShape([body("red", RED, -10), { ...body("blue", BLUE, 10), paint }])!, multicolor: undefined };
+    expect(areas(await halves(hidden, "y", 10, "dowels"))[GREEN]).toBeUndefined();
+    expect(areas(await halves({ ...hidden, multicolor: true }, "y", 10, "dowels"))[GREEN]).toBeGreaterThan(20);
+  });
+
   it("a texture with its pattern in a colour of its own", async () => {
     const settings: SurfaceTextureSettings = { ...SURFACE_TEXTURE_DEFAULTS, pattern: "voronoi", patternPart: true, patternColor: BLUE, depth: 0.6 };
     const source = body("wall", GREEN, 0);
@@ -100,7 +160,7 @@ describe("a split group that is not cut keeps its parts' colours (gp33-116)", ()
     const cut = canonicalizeShape({ ...(await buildGroupedShapeFromSelection([body("green", GREEN, 0), hole], 250_000)).group!, multicolor: true });
     const shown = areas([cut])[GREEN];
     expect(shown).toBeGreaterThan(2700);
-    const parts = await halves(groupedShape([body("red", RED, 60), cut])!, "y", 10, "none");
+    const parts = await halves(canonicalizeShape({ ...groupedShape([body("red", RED, 60), cut])!, mirrorZ: true }), "y", 10, "none");
     // Two cut faces with the hole in them (its circle a polygon).
     expect(Math.abs(areas(parts)[GREEN] - shown - 2 * (400 - Math.PI * 9))).toBeLessThan(2);
   });

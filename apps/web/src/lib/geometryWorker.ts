@@ -384,10 +384,15 @@ function splitShapeOffThread(shape: WorkplaneShape, plane: SplitPlane, connector
 /**
  * splitShapesByPlane (lib/editorBooleans.ts) with each cut made off the page, with connectors when they are asked for - or,
  * with `stretch`, each body made that much longer at the plane (Discussions #506, #1569); a group with `rebuildGroup` part by part, so it stays a group (Discussion #1707).
- * `asOneBody` is what a shape that is cut whole goes in as (groupColorsAsPaint.ts).
+ * `asOneBody` is what a shape that is cut whole goes in as, `asHalf` what each of its two halves comes out as
+ * (groupColorsAsPaint.ts): only the cut itself knows whether a group, or one inside it, went whole or part by part.
  */
-export function splitShapesByPlaneOffThread(targets: readonly WorkplaneShape[], plane: SplitPlane, stillCurrent: () => boolean, signal?: AbortSignal, connectors?: SplitConnectorOptions, stretch?: number, rebuildGroup?: RebuildStretchedGroup, stretchOptions?: StretchOptions, asOneBody: (shape: WorkplaneShape) => WorkplaneShape = (shape) => shape): Promise<SplitShapesOutcome> {
-  return splitShapesByPlane(targets, plane, stillCurrent, (shape, shapePlane, asked, length, options) => splitShapeOffThread(asOneBody(shape), shapePlane, asked, length, signal, false, options), connectors, stretch, rebuildGroup, stretchOptions);
+export function splitShapesByPlaneOffThread(targets: readonly WorkplaneShape[], plane: SplitPlane, stillCurrent: () => boolean, signal?: AbortSignal, connectors?: SplitConnectorOptions, stretch?: number, rebuildGroup?: RebuildStretchedGroup, stretchOptions?: StretchOptions, asOneBody: (shape: WorkplaneShape) => WorkplaneShape = (shape) => shape, asHalf?: (shape: WorkplaneShape, half: WorkplaneShape) => WorkplaneShape): Promise<SplitShapesOutcome> {
+  return splitShapesByPlane(targets, plane, stillCurrent, async (shape, shapePlane, asked, length, options) => {
+    const cut = await splitShapeOffThread(asOneBody(shape), shapePlane, asked, length, signal, false, options);
+    // The dowels come after the two halves.
+    return asHalf && !("missed" in cut) && cut.parts ? { ...cut, parts: cut.parts.map((part, index) => (index < 2 ? asHalf(shape, part) : part)) } : cut;
+  }, connectors, stretch, rebuildGroup, stretchOptions);
 }
 
 /**

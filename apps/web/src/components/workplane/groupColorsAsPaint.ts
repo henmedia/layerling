@@ -17,6 +17,7 @@ import { twistBandCount } from "@/lib/heightSlices";
 import { cutAlongSolids, PAINT_CUT_TIME, type SolidsOnFace } from "@/lib/facePaintCut";
 import { meshExportFileOffThread, splitShapesByPlaneOffThread } from "@/lib/geometryWorker";
 import { groupShowsPartColors } from "@/lib/groupColors";
+import { groupShowsPartPaint } from "@/lib/groupPaint";
 import { weldFlatOnGrid } from "@/lib/gridWeld";
 import { gridfinityLabelColor } from "@/lib/gridfinityLetterColor";
 import { loadedManifoldRuntime } from "@/lib/manifoldHandle";
@@ -728,7 +729,14 @@ function colorTornFaces(mesh: MeshData, colors: (string | undefined)[], partAt: 
  * group fields. A body that was such a group before an earlier step has the parts in its history (withPartColorsOnNewFaces).
  */
 export function withGroupColorsAsPaint(group: WorkplaneShape, made: WorkplaneShape, { newSurface = true, outward = false }: { newSurface?: boolean; outward?: boolean } = {}): WorkplaneShape {
-  return orWithout(() => coloredByGroup(group, made, newSurface, outward), () => (group.groupedShapes?.length ? canonicalizeShape(withoutParts(made)) : made));
+  return orWithout(() => coloredByGroup(withoutHiddenPaint(group), made, newSurface, outward), () => (group.groupedShapes?.length ? canonicalizeShape(withoutParts(made)) : made));
+}
+
+/** A group that is not cut as it shows: without Multicolor chosen for it, its parts' paint stays hidden (groupShowsPartPaint). */
+function withoutHiddenPaint(group: WorkplaneShape): WorkplaneShape {
+  if (!group.groupedShapes?.length || group.importedMesh || !groupShowsPartColors(group)) return group;
+  const shows = groupShowsPartPaint(group);
+  return { ...group, groupedShapes: group.groupedShapes.map((part) => withoutHiddenPaint(shows || !part.paint?.length ? part : { ...part, paint: undefined })) };
 }
 
 function coloredByGroup(group: WorkplaneShape, made: WorkplaneShape, newSurface: boolean, outward: boolean): WorkplaneShape {
@@ -901,7 +909,7 @@ const holdsPattern = (shape: WorkplaneShape): boolean => isSurfacePatternBundle(
 function patternColors(group: WorkplaneShape) {
   return (part: WorkplaneShape) => orWithout(() => {
     // A cut group in it as it is seen, the walls of its holes too.
-    const solids = multicolorExportSolids(forColorFile(group));
+    const solids = multicolorExportSolids(forColorFile(withoutHiddenPaint(group)));
     if (!solids) return part;
     try {
       return canonicalizeShape(withFaceColors({ ...part, paint: undefined }, exportFaceColors(meshForShape(part), solids, part.color)));
@@ -918,21 +926,18 @@ function patternColors(group: WorkplaneShape) {
  */
 export async function splitShapesByPlaneInColors(...[targets, plane, stillCurrent, signal, connectors, stretch, rebuildGroup, stretchOptions]: Parameters<typeof splitShapesByPlaneOffThread>) {
   await readyForGroupColors(targets);
-  const outcome = await splitShapesByPlaneOffThread(targets, plane, stillCurrent, signal, connectors, stretch, rebuildGroup, stretchOptions, coloredGroupAsPaintedBody);
   // A stretch moves what lies beyond its plane away from its parts.
-  if (outcome.status !== "done" || stretch !== undefined) return outcome;
-  const replacements = new Map(outcome.replacements);
-  for (const target of targets) {
-    const parts = replacements.get(target.id);
-    if (!parts || !target.groupedShapes?.length || target.importedMesh || target.hole || !groupShowsPartColors(target)) continue;
-    // A bundle, a texture with its pattern as a part of its own among them, as a group showing its parts' paint too; one with a hole in it stays as it was.
-    if (target.groupOperation === "bundle" && target.groupedShapes.some((part) => part.hole)) continue;
-    const group: WorkplaneShape = target.groupOperation === "bundle" ? { ...target, groupOperation: undefined, multicolor: true } : target;
-    const inColors = holdsPattern(target) ? patternColors(group) : (part: WorkplaneShape) => withGroupColorsAsPaint(group, part);
-    // The dowels come after the two halves.
-    replacements.set(target.id, parts.map((part, index) => (index < 2 && !part.groupedShapes?.length ? inColors(part) : part)));
-  }
-  return { ...outcome, replacements };
+  return splitShapesByPlaneOffThread(targets, plane, stillCurrent, signal, connectors, stretch, rebuildGroup, stretchOptions, coloredGroupAsPaintedBody, stretch === undefined ? halfInColors : undefined);
+}
+
+/** Half of a group that is not cut, in the colours of its parts. */
+function halfInColors(target: WorkplaneShape, half: WorkplaneShape): WorkplaneShape {
+  if (!target.groupedShapes?.length || target.importedMesh || target.hole || !groupShowsPartColors(target)) return half;
+  // A bundle, a texture with its pattern as a part of its own among them, as a group showing its parts' paint too; one with a hole in it stays as it was.
+  const bundle = target.groupOperation === "bundle";
+  if (bundle && target.groupedShapes.some((part) => part.hole)) return half;
+  const group: WorkplaneShape = bundle ? { ...target, groupOperation: undefined, multicolor: true } : target;
+  return holdsPattern(target) ? patternColors(group)(half) : withGroupColorsAsPaint(group, half);
 }
 
 /** separateMeshParts, the pieces of a cut group showing its parts' colours keeping them as paint: a piece of several has no one colour. */
