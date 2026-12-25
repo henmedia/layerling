@@ -22085,7 +22085,12 @@ export function LayerlingEditor({
     setNotice(t("makeExact.working", { count: formatTriangleCount(target.importedMesh?.triangleCount ?? 0) }), "stay");
     try {
       const { shape: exact, report } = await makeExactShape(target);
-      if (projectInfoRef.current.projectId !== sourceProjectId || historyViewStateRef.current) return;
+      if (projectInfoRef.current.projectId !== sourceProjectId) return;
+      // Nothing is laid in under the history: said, or the work of minutes was gone without a word.
+      if (historyViewStateRef.current) {
+        setNotice(t("status.historyViewBlocksEdits"), true);
+        return;
+      }
       const liveTarget = shapesRef.current.find((shape) => shape.id === target.id);
       if (!liveTarget || bodyLocked(liveTarget) || projectShapesFingerprint([liveTarget]) !== sourceFingerprint) {
         if (liveTarget && bodyLocked(liveTarget)) setNotice(bodyLockRefusalMessage([liveTarget]));
@@ -22121,7 +22126,12 @@ export function LayerlingEditor({
     setNotice(t("makeExact.working", { count: formatTriangleCount(before) }), "stay");
     try {
       const { shape: exact, report } = await makeExactShape(target);
-      if (projectInfoRef.current.projectId !== sourceProjectId || historyViewStateRef.current) return;
+      if (projectInfoRef.current.projectId !== sourceProjectId) return;
+      // Nothing is laid in under the history: said, or the work of minutes was gone without a word.
+      if (historyViewStateRef.current) {
+        setNotice(t("status.historyViewBlocksEdits"), true);
+        return;
+      }
       const liveTarget = shapesRef.current.find((shape) => shape.id === id);
       if (!liveTarget || bodyLocked(liveTarget) || projectShapesFingerprint([liveTarget]) !== sourceFingerprint) {
         if (liveTarget && bodyLocked(liveTarget)) setNotice(bodyLockRefusalMessage([liveTarget]));
