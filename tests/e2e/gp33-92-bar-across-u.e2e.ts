@@ -5,6 +5,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
 import { cadShapeFromSketchLoft, cadShapeFromSketchProfile, cadShapeFromSketchSweep, shapeFromCadMesh, shapeFromRevolvedSketchProfile } from "@/lib/editorSketchCad";
+import { cloneWorkplaneShapeSnapshot } from "@/lib/edgeTreatmentHistory";
+import { exportLylProject, importLylProject } from "@/lib/lylProject";
 import { getManifoldRuntime, setManifoldAssetBase } from "@/lib/editorMeshCore";
 import { shapeToManifoldSolid } from "@/lib/editorBooleans";
 import { cadSketchRegions } from "@/lib/sketchCadProfile";
@@ -206,14 +208,26 @@ describe("a body 1.213.0 built with the bar as a hole (gp33-92)", () => {
     const settings = { sketchOperation: "revolve" as const, sketchRevolve: { sweepAngle: 270 } };
     const chamfered = (before: WorkplaneShape): WorkplaneShape => {
       const cut = cad.getSubShapes(cad.fromBREP(before.cadBrep!), "solid").map((solid) => cad.chamfer(solid, cad.getSubShapes(solid, "edge").filter((edge) => cad.curveType(edge) === "circle"), 2));
-      const treated = stored(cad.makeCompound(cut), before.sketchProfile!, settings);
+      const treated = stored(cad.makeCompound(cut), before.sketchProfile!, { sketchOperation: "revolve", sketchRevolve: before.sketchRevolve });
       const feature = { id: "c", kind: "chamfer" as const, amount: 2, segments: 1, edgeCount: 1 };
-      return { ...treated, edgeTreatments: [feature], edgeTreatmentHistory: [{ id: "c", createdAt: 0, feature, before }] } as WorkplaneShape;
+      return { ...treated, edgeTreatments: [feature], edgeTreatmentHistory: [{ id: "c", createdAt: 0, feature, before: cloneWorkplaneShapeSnapshot(before) }] } as WorkplaneShape;
     };
     const now = await shapeFromRevolvedSketchProfile(sketch([u, bar], -60), settings.sketchRevolve);
     const treated = chamfered(now);
     expect(exact(treated)).toBeLessThan(0.985 * exact(now));
     await expect(assertSketchReadAsBuilt(treated)).resolves.toBeUndefined();
+    // Saved in the design and opened again too.
+    const bytes = await exportLylProject({ projectId: "p", projectName: "P", createdAt: 0, modifiedAt: 0, shapes: [treated], history: [], historyIndex: 0, assets: [], compressionLevel: 1 });
+    const [opened] = (await importLylProject(bytes)).shapes;
+    expect(opened.edgeTreatmentHistory).toHaveLength(1);
+    await expect(assertSketchReadAsBuilt(opened)).resolves.toBeUndefined();
+    // Hollowed: the same record, far more gone.
+    const solids = cad.getSubShapes(cad.fromBREP(now.cadBrep!), "solid");
+    const hollowed = { ...treated, importedMesh: stored(solids[1], now.sketchProfile!).importedMesh };
+    await expect(assertSketchReadAsBuilt(hollowed)).resolves.toBeUndefined();
+    // A history without its mesh: the body itself is compared, as one without a history.
+    const { importedMesh: _gone, ...bare } = now;
+    await expect(assertSketchReadAsBuilt({ ...now, edgeTreatmentHistory: [{ ...treated.edgeTreatmentHistory![0], before: bare as WorkplaneShape }] })).resolves.toBeUndefined();
     const holed = await shapeFromRevolvedSketchProfile(sketch([u], -60), settings.sketchRevolve);
     await expect(assertSketchReadAsBuilt(chamfered({ ...holed, sketchProfile: sketch([u, bar], -60) }))).rejects.toThrow();
   });
