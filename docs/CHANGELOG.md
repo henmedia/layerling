@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- Hollow: a cylinder or another round body with a rounded rim, hollowed with top and bottom open and a wall thicker than the rounding, is open at both ends now. Before, one end could come back closed by a skin of no thickness, or the wall was refused as too thick although it fits. Hollow: a tube or a stepped shaft with a rounded rim no longer gets faces that run through its own wall when the wall is thicker than the rounding. Hollow: a tube whose own wall is too thin for two walls and a cavity between them is refused as too thick now. Before, Hollow said it was done and the tube stayed solid, or got tiny splinters inside.
+
 - **Coloured groups:** a group cut into one body that shows its parts' colours (Multicolor) keeps them when you round or chamfer its edges, hollow it (walls inward), delete faces, simplify it or split it as one body. Split by colours now works on such a group too, so you no longer have to ungroup it and lose the cut. New faces change colour where the parts meet, also when you go on working on the body.
 
 - **Painted bodies:** a body with paint per face keeps the paint on its whole rim when its hollow gets another wall, and on its whole lid when the hollow is taken off. Before, a band could show the body's own colour.
