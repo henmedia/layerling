@@ -52,6 +52,11 @@
     },
     "guide": {
       "section": "surfaceTexture"
+    },
+    "image": {
+      "file": "brick-plaster.jpg",
+      "width": 1200,
+      "height": 774
     }
   },
   {
