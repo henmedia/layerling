@@ -27,8 +27,14 @@ export function startPartColorJob(mesh: object, key: number | string, input: Par
   const found = partColorFacesOffThread(input, abort.signal).catch(() => null).then((faces) => {
     if (abort.signal.aborted) return;
     jobs.delete(job);
-    if (!faces) failed.set(mesh, (failed.get(mesh) ?? new Set()).add(key));
-    keep(faces);
+    try {
+      if (faces) keep(faces);
+    } catch {
+      faces = null;
+    }
+    if (faces) return;
+    failed.set(mesh, (failed.get(mesh) ?? new Set()).add(key));
+    keep(null);
   });
   const job: PartColorJob = { mesh, key, waiting: 0, done: Promise.race([found, calledOff]) };
   jobs.set(job, () => abort.abort());
@@ -48,14 +54,14 @@ export function callOffPartColorJob(mesh: object, key: number | string): boolean
   return true;
 }
 
-/** Calls off all but those `wanted` and those a step waits for; gives those called off. */
-export function callOffPartColorJobs(wanted: (job: PartColorJob) => boolean): PartColorJob[] {
-  const calledOff: PartColorJob[] = [];
+/** Calls off all but those `wanted` and those a step waits for; whether there were any. */
+export function callOffPartColorJobs(wanted: (job: PartColorJob) => boolean): boolean {
+  let any = false;
   for (const [job, callOff] of [...jobs]) {
     if (job.waiting > 0 || wanted(job)) continue;
     jobs.delete(job);
     callOff();
-    calledOff.push(job);
+    any = true;
   }
-  return calledOff;
+  return any;
 }
