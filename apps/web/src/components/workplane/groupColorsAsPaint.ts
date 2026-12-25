@@ -888,20 +888,23 @@ export async function readyForGroupColors(shapes: readonly WorkplaneShape[]): Pr
 
 /**
  * splitShapesByPlaneOffThread, a cut group showing its parts' colours that is cut as one body keeping them as paint. A
- * group that is not cut goes part by part where it can; with connectors, or mirrored, it is joined and cut as one body
- * too, and its two halves take the colours its parts showed there.
+ * group that is not cut goes part by part where it can, and a bundle; with connectors, mirrored, or with a texture, it is
+ * joined and cut as one body too, and its two halves take the colours of its parts, on the cut faces as well.
  */
 export async function splitShapesByPlaneInColors(...[targets, plane, stillCurrent, signal, connectors, stretch, rebuildGroup, stretchOptions]: Parameters<typeof splitShapesByPlaneOffThread>) {
   await readyForGroupColors(targets);
   const outcome = await splitShapesByPlaneOffThread(targets, plane, stillCurrent, signal, connectors, stretch, rebuildGroup, stretchOptions, coloredGroupAsPaintedBody);
-  // A stretch moves what lies beyond its plane away from where the parts showed their colours.
+  // A stretch moves what lies beyond its plane away from its parts.
   if (outcome.status !== "done" || stretch !== undefined) return outcome;
   const replacements = new Map(outcome.replacements);
-  for (const group of targets) {
-    const parts = replacements.get(group.id);
-    if (!parts || !group.groupedShapes?.length || group.importedMesh || group.hole || group.groupOperation === "bundle" || !groupShowsPartColors(group)) continue;
+  for (const target of targets) {
+    const parts = replacements.get(target.id);
+    if (!parts || !target.groupedShapes?.length || target.importedMesh || target.hole || !groupShowsPartColors(target)) continue;
+    // A bundle, a texture with its pattern as a part of its own among them, as a group showing its parts' paint too; one with a hole in it stays as it was.
+    if (target.groupOperation === "bundle" && target.groupedShapes.some((part) => part.hole)) continue;
+    const group: WorkplaneShape = target.groupOperation === "bundle" ? { ...target, groupOperation: undefined, multicolor: true } : target;
     // The dowels come after the two halves.
-    replacements.set(group.id, parts.map((part, index) => (index < 2 && !part.groupedShapes?.length ? withGroupColorsAsPaint(group, part, { newSurface: false }) : part)));
+    replacements.set(target.id, parts.map((part, index) => (index < 2 && !part.groupedShapes?.length ? withGroupColorsAsPaint(group, part) : part)));
   }
   return { ...outcome, replacements };
 }
