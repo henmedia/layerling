@@ -45,7 +45,7 @@ describe("audit gp5-16: editor tool handlers", () => {
     const start = editorSource.indexOf("const makeSurfaceTexture = useCallback(");
     expect(start).toBeGreaterThan(-1);
     const block = editorSource.slice(start, editorSource.indexOf("const textureSelectedSurface = useCallback(", start));
-    const afterAwait = block.slice(block.indexOf("if (projectInfoRef.current.projectId !== sourceProjectId) return null;"));
+    const afterAwait = block.slice(block.indexOf("if (projectInfoRef.current.projectId !== sourceProjectId) return dropped();"));
     expect(afterAwait).toContain("shape.surfaceFillOf === current.id && bodyLocked(shape)");
   });
 

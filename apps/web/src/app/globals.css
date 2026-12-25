@@ -7518,6 +7518,12 @@ html[data-theme="dark"] .import-option {
   min-width: 0;
 }
 
+/* Work goes on: a turning circle before the message (its turning is .edge-modifier-spinner's). */
+.editor-status-spinner {
+  flex: none;
+  margin-top: 1px;
+}
+
 /* The button a message may carry (#489): what can be done about it right away. */
 .editor-status-action {
   flex: none;

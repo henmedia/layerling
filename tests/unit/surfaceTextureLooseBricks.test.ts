@@ -334,6 +334,24 @@ describe("plaster over loose bricks", () => {
     }
   }, 60_000);
 
+  it("crumbles away round a corner, not up to it", () => {
+    // Two strips close to the edge of two walls that meet, just above the bricks: the plaster is gone at the same heights.
+    // Not to the millimetre, as a patch's edge runs aslant; patches that end at the corner differ by a quarter.
+    const input = surfaceTextureInput(box({ width: 60, depth: 60, size: 60, height: 60 }));
+    const full = 0.2 * 60 * 0.2;
+    let bare = 0, differs = 0;
+    for (let seed = 1; seed <= 6; seed += 1) {
+      const layer = solid(lay(input, { brickPlaster: 0.5, brickPlasterHole: 16, seed }).plaster!);
+      const front = layer.intersect(runtime.Manifold.cube([0.2, 60, 0.2]).translate([29.7, 0, 31.1]));
+      // The side's, laid over the front's by swapping x and z.
+      const side = layer.intersect(runtime.Manifold.cube([0.2, 60, 0.2]).translate([31.1, 0, 29.7])).transform([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1]);
+      bare += 1 - front.volume() / full;
+      differs += (front.volume() + side.volume() - 2 * front.intersect(side).volume()) / full;
+    }
+    expect(bare / 6).toBeGreaterThan(0.2);
+    expect(differs / 6).toBeLessThan(0.1);
+  }, 60_000);
+
   it("covers about the share asked for", () => {
     const input = surfaceTextureInput(box({ width: 120, depth: 80, size: 120, height: 60 }));
     const covered = (brickPlaster: number, brickPlasterHole = 12) => {

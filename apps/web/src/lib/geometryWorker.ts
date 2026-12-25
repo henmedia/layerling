@@ -34,6 +34,9 @@ import { importedShapesFromObj, type ObjImportResult } from "@/lib/objImport";
 import { importedShapeFromStl, type MeshPlacement, type StlReadOptions } from "@/lib/stlImport";
 import { importedShapesFromStepFile, type StepFileImport } from "@/lib/stepFileImport";
 import type { StepExportResult } from "@/lib/stepExport";
+import { getManifoldRuntime } from "@/lib/editorMeshCore";
+import type { SurfaceTextureSettings } from "@/lib/surfaceTexture";
+import { looseBricks, type LooseBricks } from "@/lib/surfaceTextureLooseBricks";
 import type { ShellEdges, ShellSide, WorkplaneShape } from "@/types/layerling";
 
 /**
@@ -436,6 +439,17 @@ export function articulateShapesOffThread(targets: readonly WorkplaneShape[], op
   const onPage = () => articulateShapes([...targets], options, workspace);
   if (containsText([...targets])) return runFallback(onPage, signal);
   return runGeometryTask<FlexiShapesResult>("flexi", { targets: [...targets], options, workspace }, onPage, () => ({ links: null, error: t("status.computeTimedOut") }), signal);
+}
+
+/**
+ * looseBricks (lib/surfaceTextureLooseBricks.ts) off the page: with plaster it takes seconds. Without the message about
+ * calculating, as whoever lays them says so itself.
+ */
+export function looseBricksOffThread(positions: Float64Array, settings: SurfaceTextureSettings): Promise<LooseBricks> {
+  const onPage = async () => looseBricks(await getManifoldRuntime(), positions, settings);
+  return runGeometryTask<LooseBricks>("looseBricks", { positions, settings }, onPage, () => {
+    throw new Error(t("status.computeTimedOut"));
+  }, undefined, true);
 }
 
 /**

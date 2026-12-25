@@ -1,9 +1,8 @@
 import { withArchPartRegions } from "@/lib/archPartWall";
-import { getManifoldRuntime } from "@/lib/editorMeshCore";
 import { cadShapeFromSketchProfile } from "@/lib/editorSketchCad";
+import { looseBricksOffThread } from "@/lib/geometryWorker";
 import { t } from "@/lib/i18n";
 import type { SurfaceTextureSettings } from "@/lib/surfaceTexture";
-import { looseBricks } from "@/lib/surfaceTextureLooseBricks";
 import { looseBrickColors, looseBricksBundle, surfacePatternColor, surfaceTextureInputAsync } from "@/lib/surfaceTextureShape";
 import type { SketchProfile, WorkplaneShape } from "@/types/layerling";
 
@@ -25,7 +24,7 @@ async function extrudedBrick(outline: [number, number][][], height: number) {
  */
 export async function bodyWithLooseBricks(source: WorkplaneShape, previous: WorkplaneShape, settings: SurfaceTextureSettings, shapes: readonly WorkplaneShape[]) {
   const positions = await surfaceTextureInputAsync(source);
-  const { bricks, curved, tooMany, plaster } = looseBricks(await getManifoldRuntime(), positions, withArchPartRegions(settings, previous, shapes, positions));
+  const { bricks, curved, tooMany, plaster } = await looseBricksOffThread(positions, withArchPartRegions(settings, previous, shapes, positions));
   const before = looseBrickColors(previous);
   const color = settings.patternColor || before.brick || surfacePatternColor(settings, source.color);
   // The plaster starts in the wall's own colour, as the mortar.

@@ -460,6 +460,30 @@ function patchOutline(cx: number, cy: number, radius: number, key: number, seed:
 }
 
 /**
+ * A patch on its wall and, where it falls over an upright edge, on the walls beyond: unfolded round the corner, so it goes
+ * on there at the same height as if the walls were one.
+ */
+function roundCorners(patch: Patch, walls: ReadonlyMap<number, Wall>): Patch[] {
+  const pieces = [patch];
+  const seen = new Set([patch.id]);
+  for (const { id, outline } of pieces) {
+    const ups = outline.map(([, y]) => y);
+    const [low, high] = [Math.min(...ups), Math.max(...ups)];
+    for (const { other, at, side, from, to } of walls.get(id)!.corners) {
+      if (seen.has(other) || from >= high || to <= low || !outline.some(([x]) => side * (x - at) > 0)) continue;
+      const beyond = walls.get(other)?.corners.find((corner) => corner.other === id && corner.from < to && corner.to > from);
+      if (!beyond) continue;
+      seen.add(other);
+      const way = -beyond.side * side;
+      const unfolded = outline.map(([x, y]): Vec2 => [beyond.at + way * (x - at), y]);
+      // The same way round on every wall, or two patches over each other would cancel out.
+      pieces.push({ id: other, outline: way < 0 ? unfolded.reverse() : unfolded });
+    }
+  }
+  return pieces;
+}
+
+/**
  * The patches where the plaster is gone, and what of every wall is bare for it: scattered over all the walls by their
  * area, as many as it takes for `1 - brickPlaster` of it to be bare, always at least one.
  */
@@ -469,15 +493,16 @@ function crumbled(runtime: ManifoldToplevel, keep: (section: CrossSection) => Cr
   // On a large wall small patches would run out before enough of it is bare: they are as large as PATCHES_MAX of them need,
   // each about 3.7 radius² after what falls over an edge, laid at random over each other.
   const radius = Math.max(s.brickPlasterHole / 2, Math.sqrt((-Math.log(s.brickPlaster) * total) / (3.7 * PATCHES_MAX)));
-  const all = Array.from({ length: PATCHES_MAX }, (_, k): Patch => {
+  const walls = new Map(flats.map(({ id, wall }) => [id, wall]));
+  const all = Array.from({ length: PATCHES_MAX }, (_, k): Patch[] => {
     const h = (salt: number) => hash3(k, salt, s.seed + 601);
     let rest = h(0) * total, at = 0;
     while (at < flats.length - 1 && rest > areas[at]) rest -= areas[at++];
     const { min, max } = flats[at].free.isEmpty() ? { min: [0, 0], max: [0, 0] } : flats[at].free.bounds();
-    return { id: flats[at].id, outline: patchOutline(min[0] + h(1) * (max[0] - min[0]), min[1] + h(2) * (max[1] - min[1]), radius * (0.5 + h(3)), k, s.seed) };
+    return roundCorners({ id: flats[at].id, outline: patchOutline(min[0] + h(1) * (max[0] - min[0]), min[1] + h(2) * (max[1] - min[1]), radius * (0.5 + h(3)), k, s.seed) }, walls);
   });
   const bareWith = (count: number) => new Map<number, CrossSection | null>(flats.map(({ id, free }) => {
-    const outlines = all.slice(0, count).filter((patch) => patch.id === id).map(({ outline }) => outline);
+    const outlines = all.slice(0, count).flat().filter((patch) => patch.id === id).map(({ outline }) => outline);
     return [id, outlines.length ? keep(keep(new runtime.CrossSection(outlines, "NonZero")).intersect(free)) : null];
   }));
   const share = (bare: ReadonlyMap<number, CrossSection | null>) => [...bare.values()].reduce((sum, section) => sum + (section?.area() ?? 0), 0) / Math.max(total, 1e-9);
@@ -487,7 +512,7 @@ function crumbled(runtime: ManifoldToplevel, keep: (section: CrossSection) => Cr
     if (share(bareWith(middle)) < 1 - s.brickPlaster) lo = middle + 1;
     else hi = middle;
   }
-  return { list: all.slice(0, lo), bare: bareWith(lo) };
+  return { list: all.slice(0, lo).flat(), bare: bareWith(lo) };
 }
 
 /** The layer of plaster, without its patches and without the bricks, as triangles in the inside frame; null when nothing is left. */
