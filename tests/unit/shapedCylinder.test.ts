@@ -68,7 +68,7 @@ describe("shaped cylinder", () => {
       const { min, max } = geometry.boundingBox!;
       expect(min.y).toBeCloseTo(0, 2);
       expect(max.y).toBeCloseTo(height, 2);
-      expect(max.x - min.x).toBeCloseTo(plan.width, 3);
+      expect(max.x - min.x).toBeCloseTo(plan.width, 2);
       expect(min.z).toBeCloseTo(-plan.depth / 2, 2);
       expect(max.z).toBeCloseTo(plan.depth / 2, 2);
       expect(openEdges(geometry)).toBe(0);

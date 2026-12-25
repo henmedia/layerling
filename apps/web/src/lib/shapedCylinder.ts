@@ -456,6 +456,31 @@ function bodyOf({ width, depth, topRim, bottomRim, side, widest, fullness, ...as
   const { outer, opening } = holds(spots);
   const woven = holds(roundAbout(outline, width + depth, chordOf(width, depth) * wovenChord(side)).map((t) => outline.at(t)));
   const places = opening ? [...outer, ...opening] : outer;
+  /** Whether a dished face keeps its order with a rim of `r`: seen from above none of the strips the mesh lays over it, from the touching balls to the middle or to the opening, folds over. */
+  const ordered = (face: Face, r: number) => {
+    const from = outer.map((p) => rimArc(face, p, p.into, r));
+    const to = opening?.map((p) => rimArc(face, p, p.into, r));
+    const turn = (a: Point, b: Point, c: Point) => (b.x - a.x) * (c.z - a.z) - (b.z - a.z) * (c.x - a.x);
+    const { centre } = outline;
+    return outer.every((_, i) => {
+      const j = (i + 1) % outer.length;
+      // The same strip without a rim says which way it goes, and how wide it is.
+      if (!to || !opening) return turn(centre, from[i], from[j]) > 0.02 * turn(centre, outer[i], outer[j]);
+      return turn(from[i], from[j], to[j]) > 0.02 * turn(outer[i], outer[j], opening[j]) && turn(from[i], to[j], to[i]) > 0.02 * turn(outer[i], opening[j], opening[i]);
+    });
+  };
+  /** The largest rim a face takes, up to `r`. */
+  const rimFor = (face: Face, r: number) => {
+    if (face.bulge >= 0 || r <= 0 || ordered(face, r)) return r;
+    let low = 0;
+    let high = r;
+    for (let i = 0; i < 8; i += 1) {
+      const middle = (low + high) / 2;
+      if (ordered(face, middle)) low = middle;
+      else high = middle;
+    }
+    return low;
+  };
   /** Steeper than this the faces would stand on end where the outline comes near to the middle. */
   const steepest = shortest * 1.5;
 
@@ -469,7 +494,7 @@ function bodyOf({ width, depth, topRim, bottomRim, side, widest, fullness, ...as
     const top = wantTop < 0 ? wantTop * share : wantTop;
     const bottom = wantBottom < 0 ? wantBottom * share : wantBottom;
     const faces = [{ bulge: top, outline }, { bulge: bottom, outline }];
-    const full = [Math.min(topRim, ball, under(top)), Math.min(bottomRim, ball, under(bottom))];
+    const full = [rimFor(faces[0], Math.min(topRim, ball, under(top))), rimFor(faces[1], Math.min(bottomRim, ball, under(bottom)))];
     const arcs = (rims: number[]) => places.map((p) => faces.map((face, i) => rimArc(face, p, p.into, rims[i])));
     const straight = (all: RimArc[][]) => all.reduce((least, [upper, lower]) => Math.min(least, edge + upper.middle + lower.middle), Infinity);
     let rims = full;
@@ -597,6 +622,20 @@ export function shapedHeightForEdge(size: { width: number; depth: number }, fiel
     const off = wanted - (sharp + Math.min(0, made.up) + Math.min(0, made.down));
     if (Math.abs(off) < 1e-7) break;
     sharp = Math.max(MIN_EDGE, sharp + off);
+    made = body.at(sharp);
+  }
+  // Beside a deep dish the rim gives way as the wall rises, and the steps above come nearer too slowly: halve instead.
+  const above = (edge: number) => { made = body.at(edge); return edge + Math.min(0, made.up) + Math.min(0, made.down) - wanted; };
+  if (Math.abs(above(sharp)) > 1e-6) {
+    let low = MIN_EDGE;
+    let high = Math.max(sharp, wanted);
+    for (let i = 0; i < 24 && above(high) < 0; i += 1) { low = high; high *= 1.5; }
+    for (let i = 0; i < 40 && high - low > 1e-8; i += 1) {
+      const middle = (low + high) / 2;
+      if (above(middle) < 0) low = middle;
+      else high = middle;
+    }
+    sharp = high;
     made = body.at(sharp);
   }
   return Math.round((sharp + made.up + made.down) * 1e6) / 1e6;
