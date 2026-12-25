@@ -518,7 +518,7 @@ Více: [Vůle vaší tiskárny: test vůle](chapter:printing#vule-vasi-tiskarny-
 
 ### Šroub sedí do vytištěné matice, ale ne do závitové díry. Proč?
 
-{{ui:thread.bore}} se řeže stejně jako {{ui:thread.nut}}, ale má vlastní nastavení a nepřebírá nastavení vaší matice. Nejjednodušší cesta: zduplikujte matici, která sedí, přepněte {{ui:inspector.threadRole}} na {{ui:thread.bore}}, přičemž {{ui:prop.clearance}} a axiální vůle zůstanou, a nastavte délku. Potom u dílu {{ui:editor.tool.ungroup}}, vyměňte starý závit za tento a znovu {{ui:editor.tool.group}}. Závit skrz tlustý díl je delší než v matici a točí se ztuha; pokud se stále zastavuje, přidejte 0,1 mm {{ui:prop.clearance}}.
+{{ui:thread.bore}} se řeže stejně jako {{ui:thread.nut}}, ale má vlastní nastavení a nepřebírá nastavení vaší matice. Nejjednodušší cesta: zduplikujte matici, která sedí, přepněte {{ui:inspector.threadRole}} na {{ui:thread.bore}}, přičemž {{ui:prop.clearance}} a axiální vůle zůstanou, a nastavte délku. Potom u dílu použijte {{ui:editor.tool.ungroup}}, vyměňte starý závit za tento a znovu použijte {{ui:editor.tool.group}}. Závit skrz tlustý díl je delší než v matici a točí se ztuha; pokud se stále zastavuje, přidejte 0,1 mm {{ui:prop.clearance}}.
 
 Více: [Závity pro 3D tisk](chapter:threads-and-mechanics#zavity-pro-3d-tisk)
 

@@ -518,7 +518,7 @@ Creality Print처럼 분리된 바디의 색상을 가져오지 못하는 슬라
 
 ### 볼트가 출력한 너트에는 맞는데 탭 구멍에는 안 맞습니다. 왜 그런가요?
 
-{{ui:thread.bore}}은 {{ui:thread.nut}}와 같은 방식으로 깎이지만 설정이 따로 있어 너트의 설정을 가져오지 않습니다. 가장 쉬운 방법은 잘 맞는 너트를 복제한 뒤 {{ui:inspector.threadRole}}을 {{ui:thread.bore}}(으)로 바꾸는 것입니다. {{ui:prop.clearance}}와 축 방향 유격은 그대로 남으므로 길이만 정하세요. 그런 다음 부품을 {{ui:editor.tool.ungroup}}하고 기존 나사산을 이것으로 바꾼 뒤 다시 {{ui:editor.tool.group}}하세요. 두꺼운 부품을 지나는 나사산은 너트보다 길어서 더 뻑뻑합니다. 여전히 걸리면 {{ui:prop.clearance}}를 0.1 mm 늘리세요.
+{{ui:thread.bore}}은 {{ui:thread.nut}}와 같은 방식으로 깎이지만 설정이 따로 있어 너트의 설정을 가져오지 않습니다. 가장 쉬운 방법은 잘 맞는 너트를 복제한 뒤 {{ui:inspector.threadRole}}를 {{ui:thread.bore}}(으)로 바꾸는 것입니다. {{ui:prop.clearance}}와 축 방향 유격은 그대로 남으므로 길이만 정하세요. 그런 다음 부품을 {{ui:editor.tool.ungroup}}하고 기존 나사산을 이것으로 바꾼 뒤 다시 {{ui:editor.tool.group}}하세요. 두꺼운 부품을 지나는 나사산은 너트보다 길어서 더 뻑뻑합니다. 여전히 걸리면 {{ui:prop.clearance}}를 0.1 mm 늘리세요.
 
 자세히 보기: [3D 프린팅용 나사산](chapter:threads-and-mechanics#threads-for-3d-printing)
 
