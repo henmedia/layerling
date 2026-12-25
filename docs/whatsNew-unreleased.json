@@ -201,9 +201,9 @@
       "da": "Farvede grupper beholder deres farver"
     },
     "body": {
-      "en": "A group with a hole cut into it can show the colours of its parts (Multicolor). It now keeps them when you round or bevel its edges, hollow it, delete faces, simplify it or split it. New faces change colour where the parts meet.\n\nThe picture shows a red and a blue box as one group: rounded first, then hollowed.",
-      "de": "Eine Gruppe mit ausgeschnittener Bohrung kann die Farben ihrer Teile zeigen (Mehrfarbig). Jetzt behält sie diese auch, wenn du Kanten verrundest oder fast, die Gruppe aushöhlst, Flächen löschst, sie vereinfachst oder teilst. Neue Flächen wechseln die Farbe dort, wo die Teile aneinanderstoßen.\n\nDas Bild zeigt einen roten und einen blauen Quader als eine Gruppe: erst verrundet, dann ausgehöhlt.",
-      "da": "En gruppe med et udskåret hul kan vise farverne på sine dele (Multifarve). Nu beholder den dem også, når du afrunder eller affaser kanter, udhuler gruppen, sletter flader, forenkler den eller deler den. Nye flader skifter farve dér, hvor delene mødes.\n\nBilledet viser en rød og en blå kasse som én gruppe: først afrundet, så udhulet."
+      "en": "A group with a hole cut into it can show the colours of its parts (Multicolor). It now keeps them when you round or bevel its edges, hollow it (walls inward), delete faces, simplify it or split it. New faces change colour where the parts meet.\n\nThe picture shows a red and a blue box as one group: rounded first, then hollowed.",
+      "de": "Eine Gruppe mit ausgeschnittener Bohrung kann die Farben ihrer Teile zeigen (Mehrfarbig). Jetzt behält sie diese auch, wenn du Kanten verrundest oder fast, die Gruppe aushöhlst (Wände nach innen), Flächen löschst, sie vereinfachst oder teilst. Neue Flächen wechseln die Farbe dort, wo die Teile aneinanderstoßen.\n\nDas Bild zeigt einen roten und einen blauen Quader als eine Gruppe: erst verrundet, dann ausgehöhlt.",
+      "da": "En gruppe med et udskåret hul kan vise farverne på sine dele (Multifarve). Nu beholder den dem også, når du afrunder eller affaser kanter, udhuler gruppen (vægge indad), sletter flader, forenkler den eller deler den. Nye flader skifter farve dér, hvor delene mødes.\n\nBilledet viser en rød og en blå kasse som én gruppe: først afrundet, så udhulet."
     },
     "guide": {
       "chapter": "solids"
@@ -231,7 +231,7 @@
       "da": "Når du lukker vinduet “Hul form”, vælger en anden væg eller fortryder, stopper en lang udhuling af et net nu med det samme. Før kunne den køre videre i op til tre minutter og holde andre trin tilbage.\n\nEt æg i to halvdele har allerede en væg: Er der ikke plads til en til, siger vinduet det efter cirka et sekund og ikke først efter et halvt minut eller mere.\n\nEt importeret net får et nyt forsøg på et eksakt resultat for hver anden væg og åben side.\n\nEn udhulet figur med runde kanter beholder sine vægge, når du gør den meget mindre eller større."
     },
     "guide": {
-      "chapter": "solids"
+      "chapter": "edges"
     }
   },
   {
