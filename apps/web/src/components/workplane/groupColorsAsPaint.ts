@@ -736,7 +736,8 @@ export function withGroupColorsAsPaint(group: WorkplaneShape, made: WorkplaneSha
 function withoutHiddenPaint(group: WorkplaneShape): WorkplaneShape {
   if (!group.groupedShapes?.length || group.importedMesh || !groupShowsPartColors(group)) return group;
   const shows = groupShowsPartPaint(group);
-  return { ...group, groupedShapes: group.groupedShapes.map((part) => withoutHiddenPaint(shows || !part.paint?.length ? part : { ...part, paint: undefined })) };
+  const parts = group.groupedShapes.map((part) => withoutHiddenPaint(shows || !part.paint?.length ? part : { ...part, paint: undefined }));
+  return parts.some((part, index) => part !== group.groupedShapes![index]) ? { ...group, groupedShapes: parts } : group;
 }
 
 function coloredByGroup(group: WorkplaneShape, made: WorkplaneShape, newSurface: boolean, outward: boolean): WorkplaneShape {
