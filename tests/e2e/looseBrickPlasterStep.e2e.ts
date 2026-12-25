@@ -68,6 +68,10 @@ it.each([0, 30])("goes into a STEP file whole, turned by %i degrees", async (tur
   exact.calls = 0;
   const { blob, exportedCount, skipped } = await exportShapesToStep([{ ...bundle, rotation: turn, rotationX: turn / 2 }]);
   expect({ exportedCount, skipped, exact: exact.calls }).toEqual({ exportedCount: bricks.length + 2, skipped: [], exact: 0 });
+  // A mesh read from a file that happens to have this name goes the way of any other mesh.
+  const mesh = bundle.groupedShapes![1];
+  await exportShapesToStep([{ ...mesh, importedMesh: { ...mesh.importedMesh!, sourceFormat: "stl" } }]);
+  expect(exact.calls).toBeGreaterThan(0);
   const expected = soupVolume(surfaceTextureInput(wall)) + soupVolume(plaster!) + bricks.reduce((sum, { size: [x, y, z] }) => sum + x * y * z, 0);
   const read = cad.importStep(await blob.text());
   expect(cad.isValid(read)).toBe(true);

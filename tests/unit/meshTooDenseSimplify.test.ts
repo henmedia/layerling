@@ -123,6 +123,12 @@ describe("the editor's side", () => {
     expect(offset).toContain("if (sideways || !(offersMeshOffset(source) || offersMeshFallback(source))) throw error;");
     for (const tool of ["cutOutTool", "shellTool"]) expect(editor).toContain(`openSimplifyFor(${tool}.simplifyId!, MESH_OFFSET_MAX_TRIANGLES)`);
     expect(between("const openSimplifyFor = useCallback(", "}, [closeConflictingTools]);")).toContain("setSimplifyFit(fitTriangles)");
+    // Sides only never works on plain triangles, so nobody is sent to Simplify mesh for it.
+    // An imported STEP body has its exact body behind the mesh: there a smaller distance does help (Antigravity round 2).
+    expect(offset).toContain('if (sideways && offersMeshOffset(source) && !source.cadBrep && !exactBehindMesh(source) && (tooDense || !source.groupedShapes?.length)) throw new Error(t("offset.errorSidewaysMesh"));');
+    expect(offset.indexOf('throw new Error(t("offset.errorSidewaysMesh"))')).toBeGreaterThan(-1);
+    expect(offset.indexOf('throw new Error(t("offset.errorSidewaysMesh"))')).toBeLessThan(offset.indexOf("if (sideways || !("));
+    expect(editor).toContain("error instanceof MeshTooDenseError && shellTool.sideways !== true && offersMeshSimplify(one)");
     // Opened by itself, it starts at half as ever.
     expect(between("const startSimplifyTool = useCallback(", "}, [")).toContain("setSimplifyFit(undefined)");
     expect(editor).toContain("fitTriangles={simplifyFit}");

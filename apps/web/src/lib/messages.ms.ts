@@ -1705,6 +1705,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "offset.cancel": "Batalkan ofset",
   "offset.errorFailed": "Badan tidak dapat dibesarkan atau dikecilkan sebanyak jarak ini. Sila pilih jarak yang lebih kecil.",
   "offset.errorMeshTooDense": "Badan tidak dapat dibesarkan atau dikecilkan: ia jejaring dengan {count} segi tiga, dan sehingga {limit} sahaja boleh dibuat ofset sebagai jejaring. Kurangkannya dengan Ringkaskan jejaring dalam menu klik kanan, kemudian cuba lagi.",
+  "offset.errorSidewaysMesh": "\"Sisi sahaja\" tidak berfungsi pada jasad ini: ia terdiri daripada segi tiga biasa. Matikan \"Sisi sahaja\" dan cuba lagi.",
   "offset.errorBody": "{name}: {message}",
   "status.offsetGrown": "Dibesarkan sebanyak {size}",
   "status.offsetShrunk": "Dikecilkan sebanyak {size}",

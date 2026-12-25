@@ -518,7 +518,7 @@ Več: [Zračnost tvojega tiskalnika: preizkus ujemanja](chapter:tiskanje#zracnos
 
 ### Vijak se prilega natisnjeni matici, ne pa navojni luknji. Zakaj?
 
-{{ui:thread.bore}} se izreže enako kot {{ui:thread.nut}}, vendar ima svoje nastavitve in ne prevzame nastaviv matice. Najlažje: podvoji matico, ki se prilega, nastavi {{ui:inspector.threadRole}} na {{ui:thread.bore}}, pri čemer se {{ui:prop.clearance}} in osna zračnost ohranita, ter nastavi dolžino. Nato pri delu {{ui:editor.tool.ungroup}}, zamenjaj stari navoj s tem in znova {{ui:editor.tool.group}}. Navoj skozi debel del je daljši kot v matici in se vrti težje; če se še vedno zatika, dodaj 0,1 mm pri {{ui:prop.clearance}}.
+{{ui:thread.bore}} se izreže enako kot {{ui:thread.nut}}, vendar ima svoje nastavitve in ne prevzame nastavitev matice. Najlažje: podvoji matico, ki se prilega, nastavi {{ui:inspector.threadRole}} na {{ui:thread.bore}}, pri čemer se {{ui:prop.clearance}} in osna zračnost ohranita, ter nastavi dolžino. Nato pri delu {{ui:editor.tool.ungroup}}, zamenjaj stari navoj s tem in znova {{ui:editor.tool.group}}. Navoj skozi debel del je daljši kot v matici in se vrti težje; če se še vedno zatika, dodaj 0,1 mm pri {{ui:prop.clearance}}.
 
 Več: [Navoji za 3D-tisk](chapter:navoji-in-mehanika#navoji-za-3d-tisk)
 

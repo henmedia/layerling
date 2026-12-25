@@ -8,7 +8,7 @@ import { exportLylProject, importLylProject } from "@/lib/lylProject";
 import { displayShapeNameIn, hasOwnShapeName, makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { normalizeSurfaceTexture, type SurfaceTextureSettings } from "@/lib/surfaceTexture";
 import { LOOSE_BRICK_NAME, LOOSE_PLASTER_NAME, LOOSE_BRICKS_MAX, looseBricks, type LooseBrick } from "@/lib/surfaceTextureLooseBricks";
-import { laysLooseBricks, looseBrickColors, looseBricksBundle, looseBricksChanged, reopenedLooseBricks, shapeUnderSurfaceTexture, surfaceTextureInput } from "@/lib/surfaceTextureShape";
+import { laysLooseBricks, looseBrickColors, looseBricksBundle, looseBricksChanged, reopenedLooseBricks, shapeUnderSurfaceTexture, surfaceTextureInput, surfaceTextureResultShape, textureSurfacePositions } from "@/lib/surfaceTextureShape";
 import { analyzeTriangleSoup } from "@/lib/svgImport";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
@@ -446,6 +446,13 @@ describe("plaster over loose bricks", () => {
     }
     expect(looseBricksChanged({ ...bundle, groupedShapes: parts.filter((_, index) => index !== 1) })).toBe(true);
     expect(shapeUnderSurfaceTexture(bundle)).toMatchObject({ kind: "box", name: "Wall" });
+  }, 60_000);
+
+  it("gives the bricks' colour, not the plaster's, to a relief made in their place", async () => {
+    const bundle = await bundleOf(box(), { brickPlaster: 0.6 });
+    const relief = normalizeSurfaceTexture({ pattern: "bricks", patternPart: true, direction: "outward", spacing: 10, brickHeight: 5, depth: 1 });
+    const made = surfaceTextureResultShape(box(), bundle, textureSurfacePositions(surfaceTextureInput(box()), relief), relief, [], "Wall – Pattern")!;
+    expect(made.groupedShapes!.map((part) => part.color)).toEqual([box().color, "#aa5533"]);
   }, 60_000);
 
   it("takes no brick for the plaster where the patches leave none of it", async () => {

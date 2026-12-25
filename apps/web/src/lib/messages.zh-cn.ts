@@ -1673,6 +1673,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "offset.cancel": "取消偏移",
   "offset.errorFailed": "无法按此距离放大或缩小实体。请选择更小的距离。",
   "offset.errorMeshTooDense": "无法放大或缩小该实体：它是由 {count} 个三角形组成的网格，作为网格最多可偏移 {limit} 个。请用右键菜单中的“简化网格”减少三角形后重试。",
+  "offset.errorSidewaysMesh": "“仅侧面”不适用于此实体：它由普通三角形组成。请关闭“仅侧面”后重试。",
   "offset.errorBody": "{name}: {message}",
   "status.offsetGrown": "已放大 {size}",
   "status.offsetShrunk": "已缩小 {size}",

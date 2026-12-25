@@ -30,5 +30,5 @@ export async function bodyWithLooseBricks(source: WorkplaneShape, previous: Work
   // The plaster starts in the wall's own colour, as the mortar.
   const coat = plaster && { positions: plaster, color: before.plaster ?? source.color, name: LOOSE_PLASTER_NAME };
   const made = await looseBricksBundle(source, bricks, settings, { color, name: LOOSE_BRICK_NAME }, coat, extrudedBrick);
-  return { made, count: bricks.length, curved, tooMany };
+  return { made, count: bricks.length, plaster: Boolean(plaster), curved, tooMany };
 }

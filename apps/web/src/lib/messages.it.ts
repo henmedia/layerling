@@ -1787,6 +1787,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "offset.cancel": "Annulla offset",
   "offset.errorFailed": "Non è stato possibile ingrandire o ridurre il corpo di questa distanza. Scegli una distanza minore.",
   "offset.errorMeshTooDense": "Non è stato possibile ingrandire o ridurre il corpo: è una mesh di {count} triangoli e come mesh se ne possono elaborare fino a {limit}. Riducila con Semplifica mesh nel menu del tasto destro e riprova.",
+  "offset.errorSidewaysMesh": "«Solo lati» non funziona con questo corpo: è fatto di semplici triangoli. Disattiva «Solo lati» e riprova.",
   "offset.errorBody": "{name}: {message}",
   "status.offsetGrown": "Ingrandito di {size}",
   "status.offsetShrunk": "Ridotto di {size}",

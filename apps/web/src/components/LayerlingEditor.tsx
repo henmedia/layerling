@@ -12691,6 +12691,9 @@ export function LayerlingEditor({
       }
       // Too dense for the kernel is too dense for the mesh way too, which takes fewer still: it is what names the count the
       // body has to come down to, or simplifying to the kernel's limit led into a second refusal.
+      // Sides only is the kernel's alone, and a body simplified is a plain mesh, which the kernel cannot offset at all:
+      // neither a smaller distance nor Simplify mesh would help.
+      if (sideways && offersMeshOffset(source) && !source.cadBrep && !exactBehindMesh(source) && (tooDense || !source.groupedShapes?.length)) throw new Error(t("offset.errorSidewaysMesh"));
       if (sideways || !(offersMeshOffset(source) || offersMeshFallback(source))) throw error;
       const meshed = await meshOffset();
       if (!meshed) throw error;
@@ -14644,7 +14647,7 @@ export function LayerlingEditor({
             const raw = error instanceof Error ? error.message : String(error);
             const message = cadModifierUserErrorMessage(raw) ?? localizedError(raw);
             const shown = targets.length > 1 ? t("offset.errorBody", { name: displayShapeName(one), message }) : message;
-            throw error instanceof MeshTooDenseError && offersMeshSimplify(one) ? new MeshTooDenseError(shown, one.id) : new Error(shown);
+            throw error instanceof MeshTooDenseError && shellTool.sideways !== true && offersMeshSimplify(one) ? new MeshTooDenseError(shown, one.id) : new Error(shown);
           }
         }
         return made;
@@ -20518,8 +20521,10 @@ export function LayerlingEditor({
   /**
    * Makes a surface texture on `current`, a body of the design, without committing it: the textured body, the gold of
    * its cracks and the message for the status line - or, when nothing came of it, the notice that says why. The texture
-   * is computed on its worker; when the body changed meanwhile, the result is for something else and is dropped.
+   * is computed on its worker; when the body changed meanwhile, the result is for something else and is dropped. So is
+   * the one asked for before on the same body: only what was asked for last counts.
    */
+  const surfaceTextureRunsRef = useRef(new Map<string, symbol>());
   const makeSurfaceTexture = useCallback(async (current: WorkplaneShape, settings: SurfaceTextureSettings, layers: readonly SurfaceTextureSettings[] = []): Promise<SurfaceTextureMade | string | null> => {
     // A texture makes the body again: not one that is locked or keeps its shape, nor a group holding such a part.
     if (bodyLocked(current)) return bodyLockRefusalMessage([current]);
@@ -20534,9 +20539,13 @@ export function LayerlingEditor({
     const source = under ?? current;
     const working = t("status.surfaceTexturing");
     setNotice(working, "working");
-    // For another design nobody asked for it any more: its message goes, a newer one stays.
+    const run = Symbol(current.id);
+    surfaceTextureRunsRef.current.set(current.id, run);
+    const overtaken = () => surfaceTextureRunsRef.current.get(current.id) !== run;
+    // For another design nobody asked for it any more: its message goes, a newer one stays - also the same one of the
+    // texture that overtook it.
     const dropped = () => {
-      if (noticeRef.current === working) dismissNotice();
+      if (!overtaken() && noticeRef.current === working) dismissNotice();
       return null;
     };
     // The masks in the design that reach into the body go with the settings, and are kept with the texture. The kernel
@@ -20549,8 +20558,10 @@ export function LayerlingEditor({
       try {
         laid = await bodyWithLooseBricks(source, current, { ...settings, masks }, shapesRef.current);
       } catch (error) {
+        if (overtaken()) return dropped();
         return t("status.surfaceFailed", { error: localizedErrorDetail(error instanceof Error ? error.message : String(error)) });
       }
+      if (overtaken()) return dropped();
       if (projectInfoRef.current.projectId !== sourceProjectId) return dropped();
       if (shapesRef.current.find((shape) => shape.id === current.id) !== current) return t("status.surfaceOutdated");
       if (laid.tooMany) return t("status.looseBricksTooMany", { max: LOOSE_BRICKS_MAX });
@@ -20572,6 +20583,7 @@ export function LayerlingEditor({
       const first = await withOutline(settings);
       const more = await Promise.all(layers.map(withOutline));
       if (!first || more.some((layer) => !layer)) {
+        if (overtaken() || projectInfoRef.current.projectId !== sourceProjectId) return dropped();
         return t("status.surfaceNoText");
       }
       used = first;
@@ -20586,8 +20598,10 @@ export function LayerlingEditor({
       }
       outcome = mergedSurfaceTextureOutcome(outcomes);
     } catch (error) {
+      if (overtaken()) return dropped();
       return t("status.surfaceFailed", { error: localizedErrorDetail(error instanceof Error ? error.message : String(error)) });
     }
+    if (overtaken()) return dropped();
     if (projectInfoRef.current.projectId !== sourceProjectId) return dropped();
     if (shapesRef.current.find((shape) => shape.id === current.id) !== current) {
       return t("status.surfaceOutdated");
@@ -20699,9 +20713,10 @@ export function LayerlingEditor({
       const layers = surfaceTexturePasteLayers(target, copied);
       const made = await makeSurfaceTexture(target, layers[0], layers.slice(1));
       if (projectInfoRef.current.projectId !== sourceProjectId) return;
+      // Overtaken by a newer texture on this body, which has a message of its own.
+      if (!made) return;
       // Changed meanwhile: the bodies still to come are not worked out for a design that is no longer there.
       if (shapesRef.current !== before) break;
-      if (!made) return;
       if (typeof made === "string") {
         failed = made;
         continue;
@@ -26442,14 +26457,14 @@ export function LayerlingEditor({
           if (!settings.patternPart) throw new Error("brickLoose needs patternPart true");
           if (!laysLooseBricks(settings, layerSettings)) throw new Error("brickLoose needs the bricks to be the only layer");
           if (source.hole) throw new Error("A hole cannot get loose bricks");
-          const { made, count, curved, tooMany } = await bodyWithLooseBricks(source, target, settings, currentShapes());
+          const { made, count, plaster, curved, tooMany } = await bodyWithLooseBricks(source, target, settings, currentShapes());
           if (findShape(target.id) !== target) throw new Error("The object changed while the bricks were computed; texture it again");
           if (tooMany) throw new Error(`These would be more than ${LOOSE_BRICKS_MAX} loose bricks: make spacing and brickHeight larger, or pick fewer faces`);
           if (!made) throw new Error(curved ? "Loose bricks lie on flat faces only, and every face that would get them is round" : "No part of this body gets the pattern: check faces, outside and inside, bottomFree and topFree, and zoneFrom and zoneTo");
           if (settings.patternColor) rememberPatternColor(settings.patternColor);
           commitShapes(sceneWithSurfaceBody(currentShapes(), target.id, made, null), [made.id], t("status.looseBricksLaid", { count }));
           const { masks: _planes, textOutline: _outline, imageOwn: _image, ...shown } = settings;
-          return { object: committedSummary(made), changed: Boolean(under), settings: shown, layers: [], masks: masks.length, looseBricks: { count, roundFacesLeftPlain: curved } };
+          return { object: committedSummary(made), changed: Boolean(under), settings: shown, layers: [], masks: masks.length, looseBricks: { count, plaster, roundFacesLeftPlain: curved } };
         }
         // The pattern as a part of its own: raised or cut in, the same on every layer - else there would be no body under it.
         if (settings.patternPart && !surfacePatternPartWay(settings, layerSettings)) throw new Error("patternPart needs the pattern raised (direction outward) or cut in (inward), the same on every layer");

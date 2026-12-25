@@ -128,9 +128,11 @@ describe("a box with loose bricks (Discussion #3023), exported", () => {
       const { bricks, plaster } = looseBricks((await kernel.runtime) as never, surfaceTextureInput(wall), settings);
       const bundle = (await looseBricksBundle(wall, bricks, settings, { color: "#ffffff", name: "Brick" }, { positions: plaster!, color: "#33983d", name: "Plaster" }, () => { throw new Error("no brick of a box is cut"); }))!;
       const { solids, meshes, cut } = await exportBodiesWithLooseHoles(visibleExportShapes([bundle]).visible);
-      const { meshes: [joined] } = await unionOverlappingExportMeshes(solids, meshes, cut);
-      const soup = analyzeTriangleSoup(joined.faces.flatMap((face) => face.flatMap((index) => joined.vertices[index])));
-      expect({ open: soup.boundaryEdges, nonManifold: soup.nonManifoldEdges }).toEqual({ open: 0, nonManifold: 0 });
+      // One body, or where the join would leave a broken edge, closed shells: every one of them is looked at.
+      for (const mesh of (await unionOverlappingExportMeshes(solids, meshes, cut)).meshes) {
+        const soup = analyzeTriangleSoup(mesh.faces.flatMap((face) => face.flatMap((index) => mesh.vertices[index])));
+        expect({ open: soup.boundaryEdges, nonManifold: soup.nonManifoldEdges }).toEqual({ open: 0, nonManifold: 0 });
+      }
     }
   }, 60_000);
 });

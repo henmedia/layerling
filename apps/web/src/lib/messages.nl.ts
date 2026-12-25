@@ -1716,6 +1716,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "offset.cancel": "Offset annuleren",
   "offset.errorFailed": "Het lichaam kon niet over deze afstand worden vergroot of verkleind. Kies een kleinere afstand.",
   "offset.errorMeshTooDense": "Het lichaam kon niet worden vergroot of verkleind: het is een mesh van {count} driehoeken, en als mesh kunnen er tot {limit} worden verschoven. Verklein het aantal met Mesh vereenvoudigen in het rechtsklikmenu en probeer het opnieuw.",
+  "offset.errorSidewaysMesh": "‘Alleen zijwaarts’ werkt niet bij dit lichaam: het bestaat uit gewone driehoeken. Zet ‘Alleen zijwaarts’ uit en probeer het opnieuw.",
   "offset.errorBody": "{name}: {message}",
   "status.offsetGrown": "{size} vergroot",
   "status.offsetShrunk": "{size} verkleind",

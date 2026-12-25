@@ -1797,6 +1797,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "offset.cancel": "Cancelar el desfase",
   "offset.errorFailed": "No se pudo agrandar ni reducir el cuerpo con esta distancia. Elige una distancia menor.",
   "offset.errorMeshTooDense": "No se pudo agrandar ni reducir el cuerpo: es una malla de {count} triángulos y como malla se pueden desfasar hasta {limit}. Redúcela con Simplificar malla en el menú contextual e inténtalo de nuevo.",
+  "offset.errorSidewaysMesh": "«Solo los lados» no funciona con este cuerpo: está hecho de simples triángulos. Desactiva «Solo los lados» e inténtalo de nuevo.",
   "offset.errorBody": "{name}: {message}",
   "status.offsetGrown": "Agrandado {size}",
   "status.offsetShrunk": "Reducido {size}",

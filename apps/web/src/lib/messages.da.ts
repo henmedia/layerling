@@ -2635,6 +2635,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "offset.cancel": "Annuller forskydning",
   "offset.errorFailed": "Legemet kunne ikke gøres større eller mindre med denne afstand. Vælg en mindre afstand.",
   "offset.errorMeshTooDense": "Legemet kunne ikke gøres større eller mindre: det er et mesh med {count} trekanter, og op til {limit} kan forskydes som mesh. Reducér det med Forenkl mesh i højreklikmenuen, og prøv igen.",
+  "offset.errorSidewaysMesh": "\"Kun til siderne\" virker ikke på dette legeme: det består af almindelige trekanter. Slå \"Kun til siderne\" fra, og prøv igen.",
   "offset.errorBody": "{name}: {message}",
   "status.offsetGrown": "Forstørret med {size}",
   "status.offsetShrunk": "Formindsket med {size}",

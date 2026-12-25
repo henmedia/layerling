@@ -1980,6 +1980,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "offset.cancel": "Zrušit odsazení",
   "offset.errorFailed": "Těleso nešlo o tuto vzdálenost zvětšit ani zmenšit. Zvolte prosím menší vzdálenost.",
   "offset.errorMeshTooDense": "Těleso nešlo zvětšit ani zmenšit: je to síť z {count} trojúhelníků a jako síť lze odsadit nejvýše {limit}. Zmenšete ji pomocí Zjednodušit polygonovou síť v nabídce pravého tlačítka a zkuste to znovu.",
+  "offset.errorSidewaysMesh": "„Jen do stran“ u tohoto tělesa nefunguje: skládá se z obyčejných trojúhelníků. Vypněte „Jen do stran“ a zkuste to znovu.",
   "offset.errorBody": "{name}: {message}",
   "status.offsetGrown": "Zvětšeno o {size}",
   "status.offsetShrunk": "Zmenšeno o {size}",

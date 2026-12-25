@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { groupShowsPartColors } from "@/lib/groupColors";
 import type { CrossSection, ManifoldToplevel } from "manifold-3d";
 import { toCreasedNormals } from "@/lib/creasedNormals";
 import { groupOpensAsDrawn, restoreGroupedChildren } from "@/lib/editorBooleans";
@@ -246,8 +247,8 @@ function solidPartsOf(group: WorkplaneShape): WorkplaneShape[] | null {
   if (shapeHasShapeDeform(group) || group.edgeTreatments?.length || group.cadBrep || group.surfaceTexture || group.cylinderWrap || group.vase || !groupOpensAsDrawn(group)) return null;
   const parts: WorkplaneShape[] = [];
   for (const part of restoreGroupedChildren(group)) {
-    if (part.hidden) continue;
-    if (part.hole) return null;
+    // A hidden part would be gone from the group that is built anew.
+    if (part.hidden || part.hole) return null;
     if (!part.groupedShapes?.length) {
       if (!mayHaveFlatOutline(part)) return null;
       parts.push(part);
@@ -255,7 +256,8 @@ function solidPartsOf(group: WorkplaneShape): WorkplaneShape[] | null {
     }
     const inner = solidPartsOf(part);
     if (!inner) return null;
-    parts.push(...inner);
+    // A group shown in one colour keeps it, whatever its parts were before.
+    parts.push(...(groupShowsPartColors(part) ? inner : inner.map((piece) => ({ ...piece, color: part.color }))));
   }
   return parts.length ? parts : null;
 }
@@ -281,6 +283,6 @@ export async function offsetThroughOutlines(shape: WorkplaneShape, distance: num
   const joined = grown.length === 1 ? grown[0] : await join(grown);
   if (!joined) return null;
   const { id, name, nameTyped, color, multicolor, multicolorFromPaint } = shape;
-  const look = grown.length === 1 ? { id, name, nameTyped } : { id, name, nameTyped, color, multicolor, multicolorFromPaint };
+  const look = grown.length === 1 ? { id, name, nameTyped, ...(groupShowsPartColors(shape) ? {} : { color }) } : { id, name, nameTyped, color, multicolor, multicolorFromPaint };
   return carryPreservedShapeMetadata(shape, canonicalizeShape(carryShapePivot(shape, { ...joined, ...look })));
 }

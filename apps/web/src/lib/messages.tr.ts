@@ -1705,6 +1705,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "offset.cancel": "Ötelemeyi iptal et",
   "offset.errorFailed": "Gövde bu mesafe kadar büyütülemedi veya küçültülemedi. Daha küçük bir mesafe seçin.",
   "offset.errorMeshTooDense": "Gövde büyütülemedi veya küçültülemedi: {count} üçgenden oluşan bir ağ ve ağ olarak en fazla {limit} üçgen ötelenebilir. Sağ tık menüsündeki Ağı sadeleştir ile azaltıp yeniden deneyin.",
+  "offset.errorSidewaysMesh": "“Yalnızca yanlar” bu gövdede çalışmaz: gövde düz üçgenlerden oluşuyor. “Yalnızca yanlar” seçeneğini kapatıp yeniden deneyin.",
   "offset.errorBody": "{name}: {message}",
   "status.offsetGrown": "{size} büyütüldü",
   "status.offsetShrunk": "{size} küçültüldü",

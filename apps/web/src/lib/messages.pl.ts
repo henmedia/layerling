@@ -1725,6 +1725,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "offset.cancel": "Anuluj odsunięcie",
   "offset.errorFailed": "Nie udało się powiększyć ani zmniejszyć bryły o tę odległość. Wybierz mniejszą odległość.",
   "offset.errorMeshTooDense": "Nie udało się powiększyć ani zmniejszyć bryły: to siatka z {count} trójkątów, a jako siatkę można odsunąć do {limit}. Zmniejsz ją poleceniem Uprość siatkę w menu prawego przycisku i spróbuj ponownie.",
+  "offset.errorSidewaysMesh": "„Tylko na boki” nie działa dla tej bryły: składa się ze zwykłych trójkątów. Wyłącz „Tylko na boki” i spróbuj ponownie.",
   "offset.errorBody": "{name}: {message}",
   "status.offsetGrown": "Powiększono o {size}",
   "status.offsetShrunk": "Zmniejszono o {size}",
