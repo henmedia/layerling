@@ -1,9 +1,9 @@
 import { flaredHalfExtents } from "@/lib/flaredShapeGeometry";
 import { shapeFlare } from "@/lib/shapeFlare";
 import * as THREE from "three";
-import { boundsForShapesOfVertices, forEachImportedMeshWorldPoint, measuresStandIns, meshAabb, meshForShape } from "@/lib/editorMeshCore";
+import { boundsForShapesOfVertices, forEachImportedMeshWorldPoint, meshAabb, meshForShape } from "@/lib/editorMeshCore";
 import { quaternionForShape } from "@/lib/geometryRotation";
-import { manifoldRevision } from "@/lib/manifoldHandle";
+import { madeToKeep, manifoldRevision, measuresStandIns } from "@/lib/manifoldHandle";
 import { PRINTER_PRESETS, type PrinterPreset } from "@/lib/printerPresets.generated";
 import { shapeHasAlongDeform } from "@/lib/slopeAlong";
 import { extrudeTwistPivot, isNonSolidShape, mirrorSign, preservesEdgeTreatmentSize, shapeDepth, shapeExtrudeDeformAt, shapeHasExtrudeDeform, shapeHasTaper, shapeTaperScaleAt, shapeWidth } from "@/lib/workplaneShapes";
@@ -149,7 +149,7 @@ function measuredMeshExtent(shape: WorkplaneShape, originX = 0, originZ = 0): Me
   };
   try {
     if (!forEachImportedMeshWorldPoint(shape, visit)) {
-      const { vertices } = meshForShape(shape);
+      const { vertices } = madeToKeep(() => meshForShape(shape));
       for (const [x, y, z] of vertices) visit(x, y, z);
     }
   } catch {

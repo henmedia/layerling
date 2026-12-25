@@ -682,8 +682,8 @@ import { FOCUS_BAR_ROOM, focusBarOverPanels } from "@/lib/focusMode";
 import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel";
 import { INSPECTOR_POSITION_KEY } from "@/components/workplane/viewCentre";
 import { useModalDialog } from "@/lib/useModalDialog";
-import { boundsForShapes, measuredForView, meshAabb } from "@/lib/editorMeshCore";
-import { manifoldFaults, manifoldRevision } from "@/lib/manifoldHandle";
+import { boundsForShapes, meshAabb } from "@/lib/editorMeshCore";
+import { madeToKeep, manifoldFaults, manifoldRevision, measuredForView } from "@/lib/manifoldHandle";
 import { undersideOffsetFromBox } from "@/lib/positionUnderside";
 import { MAX_BUILD_PLATES, plateMiddleOfShapes, plateOffsetOfShape, plateOffsetZOfShape } from "@/lib/buildPlates";
 import { isNonSolidShape, normalizeGroupResize, resizedShapeSize, shapeDepth, shapeHasTaper, shapeLocalOffset, shapeOverallFootprintDimensions, shapeSupportsTaper, shapeTaperDimensions, shapeWidth, shapeWithParametricSource } from "@/lib/workplaneShapes";
@@ -10526,7 +10526,7 @@ export function ShapeInspector({
   );
   // What a number typed in moves the body by: once a kernel broke, the box shown may be that of letters standing in for a
   // text (measuredForView), so it is measured anew, and where that fails nothing is moved.
-  const positionBoxToMove = () => (manifoldFaults() > 0 ? meshAabb(shape) : positionBox!);
+  const positionBoxToMove = () => (manifoldFaults() > 0 ? madeToKeep(() => meshAabb(shape)) : positionBox!);
   const undersideBelow = positionBox && tiltedForUnderside ? undersideOffsetFromBox(shape, positionBox) : 0;
   // Which slots the bin's labels go into (Discussion #2509), slots in its shelves or its walls' pockets or wedges, for the
   // hints and Add labels: worked out once per change of the shape.

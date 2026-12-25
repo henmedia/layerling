@@ -33,6 +33,14 @@ const buildCache = new Map<string, { triangles: Float32Array; size: { width: num
  */
 function naturalBuild(settings?: PictureFrameSettings | null) {
   const key = `${pictureFrameSettingsKey(settings)}|kernel:${pictureFrameKernelRevision(settings)}`;
+  // Also when it is kept as it is drawn before the kernel is there: who asks for it whole is told by that (madeWhole).
+  if (pictureFrameNeedsKernel(settings) && !loadedManifoldRuntime()) {
+    try {
+      requestManifoldRuntime();
+    } catch {
+      // Where the kernel cannot be fetched (a unit test), the frame stays as it is.
+    }
+  }
   const cached = buildCache.get(key);
   if (cached) return cached;
   const { positions, indices } = withHangers(settings);
@@ -69,7 +77,11 @@ function naturalBuild(settings?: PictureFrameSettings | null) {
  * to cut, turn buttons or two pictures, else 0. For cache keys, so a frame drawn without them is drawn again with them.
  */
 export function pictureFrameKernelRevision(settings?: PictureFrameSettings | null) {
-  return pictureFramePair(settings).kind !== "one" || pictureFrameHangerLayout(settings).keyholes.length > 0 || pictureFrameTurnLayout(settings).buttons.length > 0 ? manifoldRevision() : 0;
+  return pictureFrameNeedsKernel(settings) ? manifoldRevision() : 0;
+}
+
+function pictureFrameNeedsKernel(settings?: PictureFrameSettings | null) {
+  return pictureFramePair(settings).kind !== "one" || pictureFrameHangerLayout(settings).keyholes.length > 0 || pictureFrameTurnLayout(settings).buttons.length > 0;
 }
 
 /** A closed outline of a slot `width` wide whose two round ends lie `length` apart straight up from (x, y). */

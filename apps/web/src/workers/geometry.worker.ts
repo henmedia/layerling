@@ -16,7 +16,7 @@ import { checkLayers, type LayerCheckOptions } from "@/lib/layerCheck";
 import { splitShapesByColors } from "@/lib/colorSplitShapes";
 import { buildBlendShapeFromSelection, buildGroupedShapeFromSelection, type BlendBuildOptions, exportSolidVolume, faceReadPositions, previewSplitConnectors, splitShapeIfCrossed, splitShapeIntoHeightBands } from "@/lib/editorBooleans";
 import { getManifoldRuntime, setManifoldAssetBase } from "@/lib/editorMeshCore";
-import { dropBrokenManifoldRuntime, manifoldFaults, noteManifoldFault } from "@/lib/manifoldHandle";
+import { dropBrokenManifoldRuntime, makeOnlyToKeep, manifoldFaults, noteManifoldFault } from "@/lib/manifoldHandle";
 import { packValue, packedTransfer, unpackValue, viewTransfer } from "@/lib/geometryTransfer";
 import { resultMeshes, type GeometryWorkerRequest, type GeometryWorkerResponse } from "@/lib/geometryWorkerTypes";
 import type { HeightColourPlan } from "@/lib/threemfImport";
@@ -58,6 +58,7 @@ let queue: Promise<void> = Promise.resolve();
 
 /** Tasks that read files or forget kept work: they build no body's display mesh, so they need not wait for Manifold. */
 const MANIFOLD_FREE_TASKS = new Set<GeometryWorkerRequest["task"]>(["stl", "obj", "step", "simplifyForget", "moldCheckForget", "partColors"]);
+makeOnlyToKeep();
 self.onmessage = (event: MessageEvent<GeometryWorkerRequest>) => {
   // A request that fails past its own catch (an answer that cannot be sent) must not stop the ones after it.
   queue = queue.then(() => handleRequest(event)).catch(() => undefined);

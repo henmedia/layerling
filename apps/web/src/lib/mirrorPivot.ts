@@ -1,3 +1,4 @@
+import { madeToKeep } from "@/lib/manifoldHandle";
 import * as THREE from "three";
 import { alignNaturalCenter } from "@/lib/alignCenter";
 import { ALIGN_EPSILON } from "@/lib/alignMiddleOnSide";
@@ -42,7 +43,7 @@ export function mirrorPivotCoordinate(
         ? (bounds.minZ + bounds.maxZ) / 2
         : (bounds.minY + bounds.maxY) / 2;
   }
-  const selectionBounds = boundsForShapes(selectedShapes);
+  const selectionBounds = madeToKeep(() => boundsForShapes(selectedShapes));
   return axis === "x"
     ? (selectionBounds.minX + selectionBounds.maxX) / 2
     : axis === "z"

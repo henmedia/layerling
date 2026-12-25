@@ -79,7 +79,7 @@ import { createThreadGeometry } from "@/lib/threadGeometry";
 import { createSpringGeometry } from "@/lib/springGeometry";
 import { textDisplayGeometry } from "@/lib/textFill";
 import { signatureFromSerialized } from "@/lib/resourceSignature";
-import { dropBrokenManifoldRuntime, drawnWithManifold, loadedManifoldRuntime, madeWhole, manifoldFaults, rememberManifoldRuntime, setManifoldLoader } from "@/lib/manifoldHandle";
+import { dropBrokenManifoldRuntime, drawnWithManifold, loadedManifoldRuntime, madeWhole, manifoldFaults, manifoldGiveUps, measuresStandIns, measuringForView, rememberManifoldRuntime, setManifoldLoader } from "@/lib/manifoldHandle";
 import { meshForTwist, twistBandCount } from "@/lib/heightSlices";
 import { groupedContentScale, groupedPartSizeScale, scaleGroupedVertices } from "@/lib/groupScale";
 import { quaternionForShape } from "@/lib/geometryRotation";
@@ -1215,7 +1215,7 @@ export function meshForShape(shape: WorkplaneShape): MeshData {
 
   if (shape.groupedShapes?.length) return placedGroupMesh(shape, groupedContentMesh(shape));
 
-  const raw = forView ? drawnWithManifold(() => bodyKey(shape), () => unplacedMesh(shape)) : madeWhole(() => unplacedMesh(shape));
+  const raw = measuringForView() ? drawnWithManifold(() => bodyKey(shape), () => unplacedMesh(shape)) : madeWhole(() => unplacedMesh(shape));
   return transformMesh(padCutterLocalMesh(raw, shape), shape);
 }
 
@@ -1223,6 +1223,7 @@ export function meshForShape(shape: WorkplaneShape): MeshData {
 function unplacedMesh(shape: WorkplaneShape): MeshData {
   const cached = cachedUnplacedMesh(shape);
   if (cached) return { name: sanitizeName(shape.name), vertices: cached.vertices, faces: cached.faces.map(([a, b, c]) => [a, b, c]) };
+  const giveUps = manifoldGiveUps();
   const raw =
     geometryMeshForShape(shape) ??
     (shape.kind === "cylinder" || shape.kind === "ellipse" || shape.kind === "tube" || shape.kind === "ring" || shape.kind === "torus"
@@ -1234,7 +1235,7 @@ function unplacedMesh(shape: WorkplaneShape): MeshData {
           : shape.kind === "pyramid"
             ? cylinderMesh(shape, shape.sides ?? 4, 0)
             : boxMesh(shape));
-  rememberUnplacedMesh(shape, raw);
+  rememberUnplacedMesh(shape, raw, measuresStandIns() || manifoldGiveUps() !== giveUps);
   return raw;
 }
 
@@ -1278,30 +1279,6 @@ function bundleLeavesOutHoles(shape: WorkplaneShape): boolean {
 export function framingMeshForShape(shape: WorkplaneShape): MeshData {
   if (!(shape.kind === "mesh" && shape.importedMesh) && shape.groupedShapes?.length) return transformMesh(groupedContentMesh(shape, true), shape);
   return meshForShape(shape);
-}
-
-/** Set while the page measures for what it shows (measuredForView). */
-let forView = false;
-
-/**
- * What the page measures while it draws: handles, a panel, a sketch's references. A body the kernel breaks on would take
- * the page down there, or break each new kernel for ever where it is measured again as soon as one is loaded: that body
- * is measured as it is drawn then (drawnWithManifold), a filled text by its plain letters, the others as they are. Not
- * for what is made or stored, which has to fail instead; a cache both read asks measuresStandIns.
- */
-export function measuredForView<T>(measure: () => T): T {
-  const before = forView;
-  forView = true;
-  try {
-    return measure();
-  } finally {
-    forView = before;
-  }
-}
-
-/** Whether a body measured now may be its stand-in: only for the view, and once a kernel broke. */
-export function measuresStandIns() {
-  return forView && manifoldFaults() > 0;
 }
 
 /** What a body's mesh is made of, by content, for manifoldGaveUpOn; kept per object, as it is asked for at every measure. */
@@ -1389,7 +1366,7 @@ const PLACEMENT_FIELDS = new Set(["id", "name", "nameTyped", "defaultNameOf", "c
   "breakawayBase", "stencilBridge", "supportRibFor", "moldOf", "locked", "shapeLocked", "hidden", "transparent", "finish", "multicolor", "multicolorFromPaint", "listFolder"]);
 const MAX_UNPLACED_MESHES = 24;
 const MAX_UNPLACED_MESH_VERTICES = 1_500_000;
-const unplacedMeshCache: Array<{ shape: WorkplaneShape; mesh: MeshData; fontState: string }> = [];
+const unplacedMeshCache: Array<{ shape: WorkplaneShape; mesh: MeshData; fontState: string; forView: boolean }> = [];
 
 /** Putting a group in a folder of the object list writes the name into its parts too, which leaves the body as it is. */
 function sameApartFromListFolder(a: readonly WorkplaneShape[] | undefined, b: readonly WorkplaneShape[] | undefined): boolean {
@@ -1441,17 +1418,19 @@ function unplacedFontState(shape: WorkplaneShape) {
 function cachedUnplacedMesh(shape: WorkplaneShape) {
   // A text, or a bin with letters, is only kept once the fonts are there (rememberUnplacedMesh), with the state of its letters.
   if (shape.kind === "text" && !textFontsLoaded()) return null;
-  // Plain letters kept while the kernel was away are no answer to what has to be whole: built anew, the text asks for it.
-  if (shape.kind === "text" && !forView && manifoldFaults() > 0 && !loadedManifoldRuntime()) return null;
+  // What was kept while the kernel was away or for the view may be a stand-in, no answer to who asks for the body itself:
+  // built anew it says so (madeWhole).
+  const forView = measuringForView();
+  if (!forView && manifoldFaults() > 0 && !loadedManifoldRuntime()) return null;
   const fontState = unplacedFontState(shape);
-  const index = unplacedMeshCache.findIndex((entry) => entry.fontState === fontState && sameShapeApartFromPlacement(entry.shape, shape));
+  const index = unplacedMeshCache.findIndex((entry) => (forView || !entry.forView) && entry.fontState === fontState && sameShapeApartFromPlacement(entry.shape, shape));
   if (index < 0) return null;
   const [entry] = unplacedMeshCache.splice(index, 1);
   unplacedMeshCache.push(entry);
   return entry.mesh;
 }
 
-function rememberUnplacedMesh(shape: WorkplaneShape, mesh: MeshData) {
+function rememberUnplacedMesh(shape: WorkplaneShape, mesh: MeshData, forView: boolean) {
   // A kernel that broke while the body was made left a plain stand-in: seen here, it counts as made without one.
   dropBrokenManifoldRuntime();
   // A building part built before the kernel arrived is its pieces as they are, not yet one body: built again then.
@@ -1472,7 +1451,7 @@ function rememberUnplacedMesh(shape: WorkplaneShape, mesh: MeshData) {
   // shelves, dividers or round ends), which every later reader of the mesh would have kept (Antigravity round 33).
   if ((shape.kind === "skadis" || shape.kind === "gridfinity" || shape.kind === "box" || shape.kind === "roundedBox") && !loadedManifoldRuntime()) return;
   if (((shape.kind === "text" || lettered(shape)) && !textFontsLoaded()) || mesh.vertices.length > MAX_UNPLACED_MESH_VERTICES) return;
-  unplacedMeshCache.push({ shape: { ...shape }, mesh: { name: mesh.name, vertices: mesh.vertices, faces: mesh.faces.map(([a, b, c]) => [a, b, c]) }, fontState: unplacedFontState(shape) });
+  unplacedMeshCache.push({ shape: { ...shape }, mesh: { name: mesh.name, vertices: mesh.vertices, faces: mesh.faces.map(([a, b, c]) => [a, b, c]) }, fontState: unplacedFontState(shape), forView });
   let vertexCount = unplacedMeshCache.reduce((sum, entry) => sum + entry.mesh.vertices.length, 0);
   while (unplacedMeshCache.length > MAX_UNPLACED_MESHES || vertexCount > MAX_UNPLACED_MESH_VERTICES) {
     vertexCount -= unplacedMeshCache.shift()!.mesh.vertices.length;

@@ -1,3 +1,4 @@
+import { madeToKeep } from "@/lib/manifoldHandle";
 import { frameAabb } from "@/lib/alignSize";
 import { boundsForCuboids } from "@/lib/editorMeshCore";
 import type { PlacementWorkplane } from "@/lib/placementWorkplane";
@@ -58,7 +59,7 @@ export function faceWorkplaneCenteringShift(bounds: WorkplanePlanarBounds, xAxis
  */
 export function workplaneFootprintBounds(shapes: readonly WorkplaneShape[], workplane: PlacementWorkplane): WorkplanePlanarBounds {
   const { xAxis, normal, zAxis, origin } = workplane;
-  const { minX, maxX, minZ, maxZ } = boundsForCuboids(shapes.map((shape) => frameAabb(shape, { x: xAxis, y: normal, z: zAxis })));
+  const { minX, maxX, minZ, maxZ } = boundsForCuboids(madeToKeep(() => shapes.map((shape) => frameAabb(shape, { x: xAxis, y: normal, z: zAxis }))));
   const from = (axis: Direction) => origin.x * axis.x + origin.y * axis.y + origin.z * axis.z;
   return { minX: minX - from(xAxis), maxX: maxX - from(xAxis), minZ: minZ - from(zAxis), maxZ: maxZ - from(zAxis) };
 }

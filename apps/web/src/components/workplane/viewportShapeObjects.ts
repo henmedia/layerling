@@ -62,7 +62,7 @@ import { createProfiledTubeGeometry, tubeProfilesOf, tubeUsesProfiledGeometry } 
 import { createThreadGeometry } from "@/lib/threadGeometry";
 import { createSpringGeometry } from "@/lib/springGeometry";
 import { textDisplayGeometry } from "@/lib/textFill";
-import { drawnWithManifold, loadedManifoldRuntime, manifoldBrokeOn, manifoldFaults, manifoldGaveUpOn, manifoldRevision, requestManifoldRuntime } from "@/lib/manifoldHandle";
+import { drawnWithManifold, loadedManifoldRuntime, manifoldBrokeOn, manifoldFaults, manifoldGaveUpOn, manifoldRevision, measuredForView, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import { createArchPartGeometry } from "@/lib/archPartShape";
 import { createPictureFrameGeometry, pictureFrameKernelRevision } from "@/lib/pictureFrameShape";
 import { createWindowFrameGeometry } from "@/lib/windowFrameGeometry";
@@ -77,7 +77,7 @@ import { createBrickGeometry } from "@/lib/brickGeometry";
 import { createBrailleGeometry } from "@/lib/brailleGeometry";
 import { pictureFrameSettingsKey } from "@/lib/pictureFrame/frameSettings";
 import { buildGroupDisplayMesh, groupOpensAsDrawn, restoreGroupedChildren } from "@/lib/editorBooleans";
-import { boundsForShapesOfVertices, measuredForView } from "@/lib/editorMeshCore";
+import { boundsForShapesOfVertices } from "@/lib/editorMeshCore";
 import { customFontRevision, fontChangeCount } from "@/lib/textFonts";
 import { rulerTicks } from "@/lib/rulerDimensions";
 import { horizontalPlacementWorkplane, placementWorkplaneFingerprint, placementWorkplaneIsBase, placementWorkplaneQuaternion, type PlacementWorkplane } from "@/lib/placementWorkplane";
@@ -220,6 +220,10 @@ function runGroupMerges() {
 }
 
 function mergeNextGroup() {
+  return measuredForView(mergeGroup);
+}
+
+function mergeGroup() {
   const next = pendingGroupMerges.entries().next();
   if (next.done) return false;
   const [id, { key, shape }] = next.value;
@@ -2909,7 +2913,7 @@ export function rebuildShapes(...[state, shapes, ...rest]: Parameters<typeof dra
   drawnColors = drawn;
   askedColorMeshes = asked;
   try {
-    drawShapes(state, shapes, ...rest);
+    measuredForView(() => drawShapes(state, shapes, ...rest));
   } finally {
     drawnColors = null;
     askedColorMeshes = null;

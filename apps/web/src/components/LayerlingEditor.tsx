@@ -127,7 +127,7 @@ import { isUChannel, newUChannelLid, uChannelLidOf, uChannelLidPlay, withTheirLi
 import { DEFAULT_SBC_BOARD, MAX_SBC_BUTTON_REACH, MAX_SBC_CLEARANCE, MAX_SBC_REACH, MAX_SBC_UP_REACH, MIN_SBC_UP_REACH, SBC_BOARD_ORDER, type SbcBoardSettings, type SbcBoardType } from "@/lib/sbcBoards";
 import { DEFAULT_QR_WIDTH, MAX_QR_HEIGHT, MAX_QR_WIDTH, MIN_QR_ENGRAVED_PLATE_THICKNESS, MIN_QR_HEIGHT, MIN_QR_WIDTH, QR_BYTE_CAPACITY, QR_ERROR_CORRECTIONS, QR_STYLES, normalizeQrSettings, qrByteLength, qrMatrix, qrModuleSize, qrModuleTooSmall, qrTextFits, type QrCodeSettings, type QrErrorCorrection, type QrStyle } from "@/lib/qrCode";
 import { iconSourceFromFile, PICTURE_FILE_ACCEPT, picturePixels, type IconSource } from "@/lib/pictureIcon";
-import { forgetManifoldRuntime, loadedManifoldRuntime, manifoldFaults, manifoldRevision, onManifoldReady } from "@/lib/manifoldHandle";
+import { forgetManifoldRuntime, loadedManifoldRuntime, madeToKeep, madeToKeepOrNull, manifoldFaults, manifoldRevision, measuredForView, onManifoldReady } from "@/lib/manifoldHandle";
 import { canApplySketchCornerTreatment } from "@/lib/sketchFilletChamfer";
 import { SKETCH_POLYGON_DEFAULT_SIDES, SKETCH_STAR_DEFAULT_INNER_PERCENT, sketchPrimitiveGeometry, sketchPrimitiveStartSize } from "@/lib/sketchPrimitives";
 import { cloneSketchProfile, orderedSketchPaths, sketchWithPointMode, sketchWithSplitPoints, withSmoothHandlesAfterRemoval, withSmoothSketchHandles } from "@/lib/sketchSmoothHandles";
@@ -438,7 +438,7 @@ import { FACE_SKETCH_DEPTH, MAX_SECTION_SKETCH_SEGMENTS, outlineSketchProfile, s
 import { workplaneOutlineLoops } from "@/lib/outlineSketch";
 import { FOOTPRINT_CUT_HEIGHT, footprintCutOffset, projectSectionPoint, SECTION_VIEW_FACE, sectionSvgDocument, sliceMeshContours } from "@/lib/sectionSvg";
 import type { AlignAxis, AlignHandleStatus, AlignSpread, AlignTarget, EdgeTreatmentFeature, EdgeTreatmentHistoryEntry, GridSize, MeasurementAccuracy, ParametricSource, ProjectAsset, ProjectAttachment, ShapeAsset, ShapeCustomization, ShapeKind, SketchImage, SketchOperation, SketchPoint, SketchProfile, SketchRevolveSettings, SketchSegment, ShellEdges, ShellOpenings, ShellSide, SweepAnchor, WorkplaneNote, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
-import { type MeshData, type ShapeUpdatePatch, type ManifoldSolid, MIN_SHAPE_DIMENSION, resetManifoldRuntime, cleanModelDimension, getManifoldRuntime, meshForShape, measuredForView, clearUnplacedMeshCache, importedMeshDeformFrame, importedPieceMesh, forEachShapeWorldPoint, importedMeshWorldPositions, meshReachAlong, formatTriangleCount, boundsForShapes, boundsForCuboids, meshAabb, sameShapeApartFromPlacement } from "@/lib/editorMeshCore";
+import { type MeshData, type ShapeUpdatePatch, type ManifoldSolid, MIN_SHAPE_DIMENSION, resetManifoldRuntime, cleanModelDimension, getManifoldRuntime, meshForShape, clearUnplacedMeshCache, importedMeshDeformFrame, importedPieceMesh, forEachShapeWorldPoint, importedMeshWorldPositions, meshReachAlong, formatTriangleCount, boundsForShapes, boundsForCuboids, meshAabb, sameShapeApartFromPlacement } from "@/lib/editorMeshCore";
 import { withIdleSettingNote } from "@/lib/mcpIdleSettings";
 import { cutResultAnswer, cutResultNotice, cutResultWarning, joinedCutNews, type CutResultNews } from "@/lib/cutResultNotice";
 import { meshComponentShape, SEPARATE_PARTS_VERTEX_TOLERANCE } from "@/lib/separatedParts";
@@ -2498,7 +2498,7 @@ function laidFlatShapes(shapes: WorkplaneShape[], movable: WorkplaneShape[], nor
 function faceMiddleOf(shapes: WorkplaneShape[], pick: FacePick) {
   const shape = shapes.find((candidate) => candidate.id === pick.shapeId);
   if (!shape) return null;
-  const mesh = meshForShape(shape);
+  const mesh = madeToKeep(() => meshForShape(shape));
   return faceCentre(mesh.vertices, mesh.faces, pick.point, pick.normal);
 }
 
@@ -2572,7 +2572,7 @@ function selectionCenterOnWorkplane(shapes: WorkplaneShape[], workplane: Placeme
   const max = new THREE.Vector3(Number.NEGATIVE_INFINITY, Number.NEGATIVE_INFINITY, Number.NEGATIVE_INFINITY);
 
   shapes.forEach((shape) => {
-    meshForShape(shape).vertices.forEach(([x, y, z]) => {
+    madeToKeep(() => meshForShape(shape)).vertices.forEach(([x, y, z]) => {
       const point = new THREE.Vector3(x, y, z);
       min.x = Math.min(min.x, point.dot(xAxis));
       min.y = Math.min(min.y, point.dot(yAxis));
@@ -5861,7 +5861,9 @@ export function LayerlingEditor({
   // The body Hollow works on: the selected one, or the hollowed box inside it where a lid's parts were grouped with it
   // and its lids sit on the end that is up, so they can be made again with it.
   const selectedHasLid = useMemo(() => Boolean(selectedShape?.groupedShapes?.length && lidsAllOnTop(shapes, selectedShape)), [selectedShape, shapes]);
-  const shellBody = useMemo(() => (selectedShape ? (selectedHasLid ? lidGroupBody(selectedShape) : null) ?? selectedShape : null), [selectedShape, selectedHasLid]);
+  const shellBody = useMemo(() => (selectedShape ? (selectedHasLid ? madeToKeepOrNull(selectedShape, () => lidGroupBody(selectedShape)) : null) ?? selectedShape : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- measured again with each kernel that arrives
+    [selectedShape, selectedHasLid, manifoldRevision()]);
   // Its size for the limits and the inside: hollowed outward before, it is hollowed anew from its cavity (Discussion #2753).
   const shellSizeBody = useMemo(() => (shellBody ? shellSizingBody(shellBody) : null), [shellBody]);
   const shellPreviewTarget = shellTool && shellTool.mode !== "offset" && selectedShapes.length === 1 ? shellBody : null;
@@ -10258,8 +10260,8 @@ export function LayerlingEditor({
     if (!arrayTool || selectedShapes.length === 0) return;
     // A body locked (Ctrl+L) while the window was open: the pattern neither moves nor groups it (Antigravity round 36).
     if (refuseLockedSelection()) return;
-    const resolved = arraySettingsResolved(arrayTool, selectedShapes, shapes);
-    const copies = arrayCopies(selectedShapes, resolved);
+    const resolved = madeToKeep(() => arraySettingsResolved(arrayTool, selectedShapes, shapes));
+    const copies = madeToKeep(() => arrayCopies(selectedShapes, resolved));
     // A grid of one column and one row is the original alone.
     if (copies.length === 0) {
       setNotice(t("status.arrayNothing"));
@@ -10325,7 +10327,7 @@ export function LayerlingEditor({
   const setArrayFitGap = useCallback((gap: number) => {
     if (!arrayFitAxis || refuseLockedSelection()) return;
     // Measured here and not for the view: no letters that stand in for a text the kernel broke on.
-    const spans = measureArrayFitSpans();
+    const spans = madeToKeep(measureArrayFitSpans);
     if (!spans) return;
     const shift = arrayFitShift(spans.piece, spans.body, gap);
     if (Math.abs(shift) < 1e-9) return;
@@ -10456,7 +10458,7 @@ export function LayerlingEditor({
     const plate = at ? plateIndexAt(plates, at.origin.x, at.origin.z) : 0;
     const centering = at
       ? pasteAtShift(copies, at, snapGridStep(snapGridRef.current), { x: plateCenterX(plates, plate), z: plateCenterZ(plates, plate) })
-      : workspaceSettings.pasteCentered ? pasteCenteringShift(copies, placementWorkplaneRef.current) : null;
+      : workspaceSettings.pasteCentered ? madeToKeep(() => pasteCenteringShift(copies, placementWorkplaneRef.current)) : null;
     const placed = centering
       ? copies.map((shape) => ({
         ...shape,
@@ -15206,9 +15208,8 @@ export function LayerlingEditor({
    */
   useEffect(() => {
     if (historyViewState || projectInteractionActive || edgeModifier || shellTool || deleteFaceTool || lidTool || openGroups.length || shellRebuildBusyRef.current || textureRebuildBusyRef.current) return;
-    const stale = shapes.find((shape) => !bodyLocked(shape) && Boolean(shape.groupedShapes?.length) && lidGroupStretched(shape)
-      && lidsAllOnTop(shapes, shape)
-      && lidGroupBody(shape) !== null && !bodyIsLeft(rebuildLeftRef.current, shape, shapes));
+    const stale = shapes.find((shape) => !bodyLocked(shape) && Boolean(shape.groupedShapes?.length) && lidsAllOnTop(shapes, shape)
+      && madeToKeepOrNull(shape, () => lidGroupStretched(shape) && lidGroupBody(shape) !== null) && !bodyIsLeft(rebuildLeftRef.current, shape, shapes));
     if (!stale) return;
     const timer = window.setTimeout(() => rebuildResized(stale), 450);
     return () => window.clearTimeout(timer);
@@ -15256,7 +15257,9 @@ export function LayerlingEditor({
   const lidRoomsAsked = Boolean(lidTool && ((lidTool.labelSide !== "none" && lidLabelsFit(lidTool)) || (lidTool.split !== "none" && lidSplitFits(lidTool)) || (lidTool.clickBumps && (lidClickBumpsOnFits(lidTool) || lidSlideStopsFit(lidTool)))));
   // A body that a lid's parts were grouped with is measured as the box inside it, which the Lid tool makes the lid for:
   // its knuckles stand over the rim.
-  const lidRoomTargets = useMemo(() => lidNeckTargets.map((shape) => (shape.groupedShapes?.length && lidsAllOnTop(shapes, shape) ? lidGroupBody(shape, isLidBox) : null) ?? shape), [lidNeckTargets, shapes]);
+  const lidRoomTargets = useMemo(() => lidNeckTargets.map((shape) => (shape.groupedShapes?.length && lidsAllOnTop(shapes, shape) ? madeToKeepOrNull(shape, () => lidGroupBody(shape, isLidBox)) : null) ?? shape),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- measured again with each kernel that arrives
+    [lidNeckTargets, shapes, manifoldRevision()]);
   const lidRoomsKey = useMemo(() => lidRoomsAsked && lidRoomTargets.length ? projectShapesFingerprint(lidRoomTargets) : null, [lidRoomsAsked, lidRoomTargets]);
   useEffect(() => {
     if (!lidRoomsKey) {
@@ -15807,7 +15810,7 @@ export function LayerlingEditor({
     commitShapes(
       shapes.map((shape) =>
         selected.has(shape.id) && !shape.locked
-          ? snapShapeFootprintToVisibleGrid(shape, meshAabb(shape), workspaceSettings)
+          ? snapShapeFootprintToVisibleGrid(shape, madeToKeep(() => meshAabb(shape)), workspaceSettings)
           : shape,
       ),
       selectedIds,
@@ -30588,7 +30591,7 @@ export function LayerlingEditor({
     if (!body || body.hole || body.locked) return null;
     const hasLid = shapes.some((shape) => shape.lidFor?.body === body.id && shape.id !== body.id);
     // Grouped with its lid's parts, it is the box inside the group that Hollow works on.
-    const box = body.groupedShapes?.length ? (lidsAllOnTop(shapes, body) ? lidGroupBody(body) : null) : body;
+    const box = body.groupedShapes?.length ? (lidsAllOnTop(shapes, body) ? madeToKeepOrNull(body, () => lidGroupBody(body)) : null) : body;
     const hollowed = box ? shellRebuildEntry(box) : null;
     const openTop = hollowed ? shellOpenSides(hollowed.feature.openings ?? "top").includes("top") : false;
     if (!hollowed && !hasLid) return null;
@@ -30609,11 +30612,11 @@ export function LayerlingEditor({
       const centre = curvedTextCircleCentre(text);
       const holding = shapes.filter((shape) => {
         if (shape.id === text.id || shape.hidden || shape.hole) return false;
-        const box = meshAabb(shape);
+        const box = madeToKeep(() => meshAabb(shape));
         return text.x >= box.minX && text.x <= box.maxX && text.z >= box.minZ && text.z <= box.maxZ;
       });
       const middle = (shape: WorkplaneShape) => {
-        const box = meshAabb(shape);
+        const box = madeToKeep(() => meshAabb(shape));
         return { x: (box.minX + box.maxX) / 2, z: (box.minZ + box.maxZ) / 2 };
       };
       const target = holding
