@@ -304,6 +304,12 @@ Un model exportat cu perete și interior gol are două suprafețe: învelișul e
 
 Mai mult: [Gruparea](chapter:solids-and-holes#gruparea)
 
+### Pot să netezesc o plasă sau să mut puncte separate?
+
+Nu. layerling este făcut pentru corpuri exacte, așa că nu are un instrument pentru netezirea sau sculptarea unei suprafețe ori pentru tragerea unor puncte separate. Netezește o scanare sau o figurină în MeshLab sau Blender înainte de import. Un loc de pe o piesă se poate totuși repara aici: {{ui:editor.tool.deleteFace}} scoate o umflătură sau o rotunjire de pe un corp cu fețe exacte, {{ui:faceTool.title}} împinge o față plană în afară sau înăuntru, iar {{ui:editor.tool.hull}} peste două cutii mici, câte una de fiecare parte a unei trepte, umple treapta. Ce iese în afară tai cu o formă setată ca {{ui:inspector.hole}}.
+
+Mai mult: [Ștergerea fețelor](chapter:edges-and-hollowing#deleting-faces) și [Împingerea unei fețe în afară sau înăuntru](chapter:select-and-arrange#pushing-a-face-out-or-in)
+
 ## Rotunjiri și teșituri
 
 ### Cum rotunjesc colțurile unei cutii sau ale unei plăci?

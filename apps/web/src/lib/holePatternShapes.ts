@@ -12,6 +12,7 @@ import {
   holeHeadDepth,
   holeHeadSize,
   holePatternCenters,
+  holePatternEdgeBorder,
   holePatternTopLayer,
   holeCrossSection,
   insetFaceLoops,
@@ -779,6 +780,11 @@ export function holePatternShapes(
   const slab = layer ? faceSlab(face, layer.thickness, null, namePrefix, previewIdPrefix ? `${previewIdPrefix}-top` : undefined) : null;
   const topLayer = layer && slab ? { slab: { ...slab, color: layer.color }, ...layer } : null;
   return { holes, tooMany: false, ...(ring ? { ring } : {}), ...(roundFace ? { roundFace } : {}), ...(boltCircle !== undefined ? { boltCircle } : {}), ...(rack ? { rack } : {}), ...(edgeCut ? { edgeCut } : {}), ...(centerHole ? { centerHole } : {}), ...(countShort ? { countShort } : {}), ...(frame ? { frame } : {}), ...(topLayer ? { topLayer } : {}) };
+}
+
+/** Whether these settings ask the kernel on this face: without it the ring, the frame or the top layer is left out (holePatternShapes). */
+export function holePatternAsksKernel(face: HolePatternFace, settings: HolePatternSettings) {
+  return !isRoundWallFace(face) && (settings.arrangement === "perimeter" || holePatternEdgeBorder(settings) > 0 || holePatternTopLayer(settings, face.thickness) !== null);
 }
 
 /**

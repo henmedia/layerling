@@ -304,6 +304,12 @@ Een model dat met een wand en een lege binnenkant is geëxporteerd, bestaat uit 
 
 Meer: [Groeperen](chapter:lichamen-en-gaten#groeperen)
 
+### Kan ik een mesh gladmaken of losse punten verplaatsen?
+
+Nee. layerling is gemaakt voor exacte vormen, dus er is geen gereedschap om een oppervlak glad te maken of te boetseren, of om losse punten te verslepen. Maak een scan of een figuur glad in MeshLab of Blender voordat je die importeert. Een plek op een onderdeel kun je hier wel herstellen: {{ui:editor.tool.deleteFace}} haalt een bobbel of een afronding van een vorm met exacte vlakken af, {{ui:faceTool.title}} trekt een plat vlak naar buiten of naar binnen, en {{ui:editor.tool.hull}} over twee kleine blokken, één aan elke kant van een trede, vult de trede op. Wat uitsteekt, snijd je weg met een vorm die op {{ui:inspector.hole}} staat.
+
+Meer: [Vlakken verwijderen](chapter:randen-en-uithollen#vlakken-verwijderen) en [Een vlak naar buiten of naar binnen trekken](chapter:selecteren-en-schikken#een-vlak-naar-buiten-of-naar-binnen-trekken)
+
 ## Afrondingen en afschuiningen
 
 ### Hoe rond ik de hoeken van een blok of plaat af?

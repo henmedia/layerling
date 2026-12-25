@@ -304,6 +304,12 @@ En modell som exporterats med vägg och tomt inre består av två ytor: det yttr
 
 Mer: [Gruppera](chapter:solids-and-holes#gruppera)
 
+### Kan jag jämna ut ett nät eller flytta enskilda punkter?
+
+Nej. layerling är gjort för exakta kroppar, så det finns inget verktyg för att jämna ut eller skulptera en yta eller dra i enskilda punkter. Jämna ut en skanning eller en figur i MeshLab eller Blender innan du importerar den. Ett ställe på en del går ändå att laga här: {{ui:editor.tool.deleteFace}} tar bort en bula eller en avrundning från en kropp med exakta ytor, {{ui:faceTool.title}} drar ut eller trycker in en plan yta, och {{ui:editor.tool.hull}} över två små lådor, en på var sida om ett steg, fyller steget. Det som sticker ut skär du bort med en form som är inställd på {{ui:inspector.hole}}.
+
+Mer: [Ta bort ytor](chapter:edges-and-hollowing#ta-bort-ytor) och [Dra ut eller trycka in en yta](chapter:select-and-arrange#dra-ut-eller-trycka-in-en-yta)
+
 ## Avrundningar och fasningar
 
 ### Hur rundar jag av hörnen på en låda eller platta?

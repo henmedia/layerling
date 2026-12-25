@@ -1,4 +1,4 @@
-import { asPageTask, kernelBroke, manifoldFaults, standInsMade } from "@/lib/manifoldHandle";
+import { asPageTask, kernelBroke, manifoldFaults, measuredForView, standInsMade } from "@/lib/manifoldHandle";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
 import type { StretchOptions } from "@/lib/stretchPattern";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
@@ -148,9 +148,11 @@ async function onThePage<T>(fallback: () => Promise<T>, signal?: AbortSignal): P
   return alone(async () => {
     for (; tries > 0 && !calledOff(); tries -= 1) {
       await getManifoldRuntime().catch(() => undefined);
+      if (calledOff()) break;
       const whole = await withoutStandIns(fallback);
       if (whole) return whole.value;
     }
+    if (calledOff()) return undefined as T;
     // Told, as the worker tells it, instead of handed on.
     throw kernelBroke();
   });
@@ -856,7 +858,8 @@ export function forgetSimplifySourceOffThread() {
 
 /** Whether a face read of `shape` runs in the worker: its parts are joined, and none of them is text. */
 export function faceReadInWorker(shape: WorkplaneShape) {
-  return !containsText([shape]) && faceReadJoins(shape);
+  // Only which way it goes: a stand-in tells that as well.
+  return !containsText([shape]) && measuredForView(() => faceReadJoins(shape));
 }
 
 /**

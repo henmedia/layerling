@@ -304,6 +304,12 @@ A fallal és üres belsővel exportált modell két felületből áll: a külső
 
 Bővebben: [Csoportosítás](chapter:solids-and-holes#csoportositas)
 
+### Simíthatok hálót, vagy mozgathatok egyes pontokat?
+
+Nem. A layerling pontos testekhez készült, ezért nincs benne eszköz felület simítására vagy formázására, sem egyes pontok húzására. A szkennelt modellt vagy figurát importálás előtt simítsd el a MeshLabban vagy a Blenderben. Egy alkatrész egy-egy helye itt is javítható: a(z) {{ui:editor.tool.deleteFace}} levesz egy dudort vagy lekerekítést a pontos lapokkal rendelkező testről, a(z) {{ui:faceTool.title}} egy sík lapot kitol vagy benyom, a(z) {{ui:editor.tool.hull}} pedig két kis dobozra alkalmazva, egy-egy a lépcső két oldalán, kitölti a lépcsőt. Ami kiáll, azt egy {{ui:inspector.hole}} beállítású alakzattal vágod le.
+
+Bővebben: [Lapok törlése](chapter:edges-and-hollowing#lapok-toerlese) és [Lap kitolása vagy benyomása](chapter:select-and-arrange#lap-kitolasa-vagy-benyomasa)
+
 ## Lekerekítések és letörések
 
 ### Hogyan kerekítem le egy doboz vagy lap sarkait?

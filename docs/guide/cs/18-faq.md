@@ -304,6 +304,12 @@ Model exportovaný se stěnou a prázdným vnitřkem se skládá ze dvou povrch�
 
 Více: [Sloučení](chapter:solids-and-holes#slouceni)
 
+### Mohu vyhladit síť nebo posouvat jednotlivé body?
+
+Ne. layerling je určen pro přesná tělesa, a proto nemá nástroj, kterým by se povrch vyhlazoval, modeloval nebo by se táhly jednotlivé body. Sken nebo figurku vyhlaďte před importem v MeshLabu nebo Blenderu. Místo na dílu se tu přesto dá opravit: {{ui:editor.tool.deleteFace}} odebere hrbolek nebo zaoblení z tělesa s přesnými plochami, {{ui:faceTool.title}} vysune rovnou plochu ven nebo dovnitř a {{ui:editor.tool.hull}} přes dva malé kvádry, jeden na každé straně schodu, schod vyplní. Co vyčnívá, odříznete tvarem nastaveným na {{ui:inspector.hole}}.
+
+Více: [Mazání ploch](chapter:edges-and-hollowing#mazani-ploch) a [Vysunutí plochy ven nebo dovnitř](chapter:select-and-arrange#vysunuti-plochy-ven-nebo-dovnitr)
+
 ## Zaoblení a zkosení
 
 ### Jak zaoblím rohy kvádru nebo desky?

@@ -304,6 +304,12 @@ Model yang dieksport dengan dinding dan bahagian dalam yang kosong terdiri darip
 
 Lagi: [Pengumpulan](chapter:solids-and-holes#grouping)
 
+### Bolehkah saya melicinkan jejaring atau menggerakkan titik satu demi satu?
+
+Tidak. layerling dibuat untuk jasad tepat, jadi tiada alat untuk melicinkan atau mengukir permukaan, atau menyeret titik satu demi satu. Licinkan imbasan atau patung dalam MeshLab atau Blender sebelum mengimportnya. Satu bahagian pada komponen masih boleh dibaiki di sini: {{ui:editor.tool.deleteFace}} membuang bonjol atau lengkungan daripada jasad yang mempunyai muka tepat, {{ui:faceTool.title}} menolak muka rata ke luar atau ke dalam, dan {{ui:editor.tool.hull}} pada dua kotak kecil, satu di setiap sisi anak tangga, mengisi anak tangga itu. Bahagian yang terkeluar dipotong dengan bentuk yang ditetapkan kepada {{ui:inspector.hole}}.
+
+Lagi: [Memadam muka](chapter:edges-and-hollowing#deleting-faces) dan [Menolak muka keluar atau ke dalam](chapter:select-and-arrange#pushing-a-face-out-or-in)
+
 ## Fillet dan chamfer
 
 ### Bagaimanakah cara membulatkan bucu kotak atau plat?

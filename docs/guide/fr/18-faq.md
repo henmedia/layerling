@@ -304,6 +304,12 @@ Un modèle exporté avec une paroi et un intérieur vide se compose de deux surf
 
 Pour en savoir plus : [Regroupement](chapter:solids-and-holes#regroupement)
 
+### Puis-je lisser un maillage ou déplacer des points isolés ?
+
+Non. layerling est fait pour des corps exacts : il n'y a donc pas d'outil pour lisser ou sculpter une surface, ni pour tirer des points isolés. Lissez un scan ou une figurine dans MeshLab ou Blender avant de l'importer. Vous pouvez tout de même réparer un endroit d'une pièce ici : {{ui:editor.tool.deleteFace}} enlève une bosse ou un arrondi d'un corps aux faces exactes, {{ui:faceTool.title}} tire une face plane vers l'extérieur ou l'intérieur, et {{ui:editor.tool.hull}} sur deux petites boîtes, une de chaque côté d'une marche, comble la marche. Ce qui dépasse se coupe avec une forme réglée sur {{ui:inspector.hole}}.
+
+Pour en savoir plus : [Supprimer des faces](chapter:edges-and-hollowing#supprimer-des-faces) et [Tirer une face vers l'extérieur ou l'intérieur](chapter:select-and-arrange#tirer-une-face-vers-l-exterieur-ou-l-interieur)
+
 ## Congés et chanfreins
 
 ### Comment arrondir les coins d'une boîte ou d'une plaque ?

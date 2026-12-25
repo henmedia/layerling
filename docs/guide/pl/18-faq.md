@@ -304,6 +304,12 @@ Model wyeksportowany ze ścianką i pustym wnętrzem składa się z dwóch powie
 
 Więcej: [Grupowanie](chapter:solids-and-holes#grupowanie)
 
+### Czy mogę wygładzić siatkę albo przesuwać pojedyncze punkty?
+
+Nie. layerling służy do pracy z dokładnymi bryłami, dlatego nie ma narzędzia do wygładzania ani rzeźbienia powierzchni, ani do przeciągania pojedynczych punktów. Skan lub figurkę wygładź przed importem w MeshLabie albo Blenderze. Miejsce na części można jednak naprawić tutaj: {{ui:editor.tool.deleteFace}} usuwa wybrzuszenie lub zaokrąglenie z bryły o dokładnych ścianach, {{ui:faceTool.title}} wypycha płaską ścianę na zewnątrz lub do środka, a {{ui:editor.tool.hull}} na dwóch małych pudełkach, po jednym z każdej strony stopnia, wypełnia stopień. To, co wystaje, odetniesz kształtem ustawionym na {{ui:inspector.hole}}.
+
+Więcej: [Usuwanie ścian](chapter:edges-and-hollowing#usuwanie-scian) i [Wypychanie ściany na zewnątrz lub do środka](chapter:select-and-arrange#wypychanie-sciany-na-zewnatrz-lub-do-srodka)
+
 ## Zaokrąglenia i fazki
 
 ### Jak zaokrąglić narożniki pudełka albo płytki?

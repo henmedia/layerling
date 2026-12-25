@@ -28,6 +28,11 @@ import { groupRoundHoles } from "@/lib/groupHoles";
 import { widestRadiusOfBlend } from "@/lib/editorBooleans";
 import { textLayerStack } from "@/lib/editorTextTags";
 import { pictureFrameNaturalSize } from "@/lib/pictureFrameShape";
+import { DEFAULT_HOLE_PATTERN, normalizeHolePattern, rectangleOutline, type HolePatternSettings } from "@/lib/holePattern";
+import { holePatternAsksKernel, holePatternShapes, type PerforableFace } from "@/lib/holePatternShapes";
+import { sketchReferenceShapeOnWorkplane } from "@/lib/editorSketchCad";
+import type { ShellDividerWall } from "@/lib/shellGridLimits";
+import { shellWallRoom } from "@/lib/shellWalls";
 import { breakManifold } from "./breakManifold";
 
 /*
@@ -526,6 +531,65 @@ describe("what is drawn with the kernel when it breaks", () => {
         forgetManifoldRuntime();
       }
     }
+  });
+
+  /* Antigravity's eighth round, and what a look through every measuring hook found beside it. */
+  it("a task called off while the fresh kernel is on its way is not made", async () => {
+    forgetManifoldRuntime();
+    breakManifold(await getManifoldRuntime(), 1);
+    measuredForView(() => meshForShape(clamp("called-off")));
+    forgetManifoldRuntime();
+    let made = 0;
+    // Its size is read by whoever builds it.
+    const watched = new Proxy(clamp("watched"), { get: (target, key) => { if (key === "pipeClampWall") made += 1; return Reflect.get(target, key); } });
+    const controller = new AbortController();
+    void overhangFiguresOffThread([watched, letters("beside-it", {})], 45, controller.signal);
+    await Promise.resolve();
+    await Promise.resolve();
+    controller.abort();
+    await getManifoldRuntime();
+    expect((await overhangFiguresOffThread([box10(), letters("after-it", {})], 45))).toBeTruthy();
+    expect(made).toBe(0);
+    void overhangFiguresOffThread([watched, letters("beside-it", {})], 45);
+    await overhangFiguresOffThread([box10(), letters("after-that", {})], 45);
+    expect(made).toBeGreaterThan(0);
+  });
+
+  it("a hole pattern that asks the kernel says so, so Create waits for it instead of leaving the top layer out", async () => {
+    const face = { workplane: { origin: { x: 0, y: 6, z: 0 }, normal: { x: 0, y: 1, z: 0 }, xAxis: { x: 1, y: 0, z: 0 }, zAxis: { x: 0, y: 0, z: 1 } }, outline: rectangleOutline(-30, -30, 30, 30), thickness: 6 } as PerforableFace;
+    for (const patch of [{ topLayer: true }, { arrangement: "perimeter" }, { margin: 0, depth: null, edgeBorder: 3 }] as Array<Partial<HolePatternSettings>>) {
+      const settings = normalizeHolePattern({ ...DEFAULT_HOLE_PATTERN, ...patch });
+      forgetManifoldRuntime();
+      const without = holePatternShapes(face, settings, "hole");
+      await getManifoldRuntime();
+      const whole = holePatternShapes(face, settings, "hole");
+      const differs = without.holes.length !== whole.holes.length || Boolean(without.topLayer) !== Boolean(whole.topLayer) || Boolean(without.frame) !== Boolean(whole.frame);
+      expect(holePatternAsksKernel(face, settings), JSON.stringify(patch)).toBe(differs);
+      expect(whole.holes.length).toBeGreaterThan(0);
+    }
+    expect(holePatternAsksKernel(face, normalizeHolePattern(DEFAULT_HOLE_PATTERN))).toBe(false);
+  });
+
+  it("slanted dividers and a sketch's references are shown while the kernel breaks", async () => {
+    const walls = [{ dir: "z", at: 20, from: 0, to: 40, slant: 5 }] as ShellDividerWall[];
+    forgetManifoldRuntime();
+    await getManifoldRuntime();
+    expect(shellWallRoom(40, 40, walls, 2)!.compartments).toHaveLength(2);
+    for (const at of [1, 2, 3, 4]) {
+      forgetManifoldRuntime();
+      breakManifold(await getManifoldRuntime(), at);
+      expect(shellWallRoom(40, 40, walls, 2 + at / 100)!.compartments, `call ${at}`).toHaveLength(1);
+      await freshKernel();
+      expect(shellWallRoom(40, 40, walls, 2 + at / 100)!.compartments, `after call ${at}`).toHaveLength(2);
+    }
+    const plane = { origin: { x: 0, y: 0, z: 0 }, normal: { x: 0, y: 0, z: 1 }, xAxis: { x: 1, y: 0, z: 0 }, zAxis: { x: 0, y: -1, z: 0 } } as Parameters<typeof sketchReferenceShapeOnWorkplane>[1];
+    for (const [name, fields] of TEXTS) for (const at of [1, 2]) {
+      clearUnplacedMeshCache();
+      forgetManifoldRuntime();
+      breakManifold(await getManifoldRuntime(), at);
+      expect(() => measuredForView(() => sketchReferenceShapeOnWorkplane(letters(`reference-${name}`, fields), plane, true)), `${name} ${at}`).not.toThrow();
+    }
+    forgetManifoldRuntime();
   });
 
   it("a painted text of spaces only is drawn and chosen as without paint", async () => {
