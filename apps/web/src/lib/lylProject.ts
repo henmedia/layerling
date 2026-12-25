@@ -58,6 +58,7 @@ import { isReferenceImageOpacity } from "@/lib/referenceImage";
 import { isThreadProfile } from "@/lib/threadProfiles";
 import { PORT_PROFILES } from "@/lib/portGeometry";
 import { normalizePaintStroke, PAINT_MAX_STROKES, type PaintStroke } from "@/lib/paint";
+import { paintFileParts, paintStrokeLength } from "@/lib/paintFiles";
 import { MAX_GEAR_TEETH, MIN_GEAR_TEETH } from "@/lib/gearGeometry";
 import { GRIDFINITY_LABEL_FONTS, GRIDFINITY_LABEL_OUTSIDE_KEYS, GRIDFINITY_LABEL_TEXT_KEYS, MAX_GRIDFINITY_LABEL_TEXT_LENGTH, MAX_GRIDFINITY_OUTLINE_POINTS, normalizeGridfinityLabelOutside, withoutStaleBaseplateMagnets } from "@/lib/gridfinityGeometry";
 import type { PortProfile } from "@/types/layerling";
@@ -635,19 +636,8 @@ const PAINT_MEDIA_TYPE = "application/vnd.layerling.paint-strokes";
  * every layerling with paint can read.
  */
 const PAINT_FILES_FROM_CHARS = 2 * 1024 * 1024;
-/** Strokes that follow each other share a file until it has this many characters. The rest at the end stays inline. */
-const PAINT_FILE_CHARS = 32 * 1024;
 /** A package has 4,096 files at most, and the bodies need theirs. Paint past this many files stays inline. */
 const PAINT_FILES_MAX = 1000;
-
-/** How long each stroke is as text. The undo states share the strokes, which never change once they are painted. */
-const paintStrokeChars = new WeakMap<object, number>();
-
-function paintStrokeLength(stroke: PaintStroke) {
-  let chars = paintStrokeChars.get(stroke);
-  if (chars === undefined) paintStrokeChars.set(stroke, chars = JSON.stringify(stroke).length);
-  return chars;
-}
 
 /** How long the paint of a state is; the states of a history stay the same lists from save to save. */
 const paintCharsOfState = new WeakMap<readonly WorkplaneShape[], number>();
@@ -665,35 +655,16 @@ function paintLengthOf(shapes: readonly WorkplaneShape[]): number {
   return chars;
 }
 
-/** The strokes of one file, known by the first: the same list for every state, so that it is encoded and hashed once. */
-const paintFileStrokes = new WeakMap<object, readonly PaintStroke[]>();
-
-function sharedPaintStrokes(strokes: readonly PaintStroke[]) {
-  const known = paintFileStrokes.get(strokes[0]);
-  if (known && known.length === strokes.length && known.every((stroke, index) => stroke === strokes[index])) return known;
-  paintFileStrokes.set(strokes[0], strokes);
-  return strokes;
-}
-
-/**
- * A body's paint with the strokes in files of the package, as far as they fill one; `strokesAssetId` stands for the
- * strokes in it. They are divided from the first on, so a stroke painted on top leaves every full file as it is.
- */
+/** A body's paint with the strokes in files of the package, as far as they fill one; `strokesAssetId` stands for the strokes in it. */
 async function withPaintStored(paint: readonly PaintStroke[], builder: LylArchiveBuilder): Promise<Array<PaintStroke | { strokesAssetId: string }>> {
+  const { files, rest } = paintFileParts(paint);
   const stored: Array<PaintStroke | { strokesAssetId: string }> = [];
-  let strokes: PaintStroke[] = [];
-  let chars = 0;
-  for (const stroke of paint) {
-    strokes.push(stroke);
-    chars += paintStrokeLength(stroke);
-    if (chars < PAINT_FILE_CHARS) continue;
-    const file = await builder.addPaintStrokes(sharedPaintStrokes(strokes));
+  for (const { strokes } of files) {
+    const file = await builder.addPaintStrokes(strokes);
     if (file) stored.push({ strokesAssetId: file.id });
     else stored.push(...strokes);
-    strokes = [];
-    chars = 0;
   }
-  return [...stored, ...strokes];
+  return [...stored, ...rest];
 }
 
 function extensionForAsset(kind: LylAssetKind, mediaType: string, sourceFormat?: ProjectAssetSourceFormat) {
