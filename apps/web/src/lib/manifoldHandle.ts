@@ -263,18 +263,28 @@ export async function asPageTask<T>(run: () => Promise<T>): Promise<T> {
 }
 
 let standIns = 0;
+const standInIds = new Set<string>();
 
 /** How many bodies were made as a stand-in where nobody said what for: a task on the page compares it before and after. */
 export function standInsMade() {
   return standIns;
 }
 
+/** The bodies made as a stand-in since the page's last click, key or command began (forgetStandIns), by id: storesStandIn. */
+export function standInsSince(): ReadonlySet<string> {
+  return standInIds;
+}
+
+export function forgetStandIns() {
+  standInIds.clear();
+}
+
 /**
  * Builds one body's mesh. Many are a stand-in once the kernel broke on them, and until the fresh one is there: a double
  * pipe clamp its first ring, a text its plain letters. In madeToKeep that is an error, elsewhere it is counted. Before
- * any kernel broke everything is as it always was.
+ * any kernel broke everything is as it always was. `id`: the body's, for standInsSince.
  */
-export function madeWhole<T>(make: () => T): T {
+export function madeWhole<T>(make: () => T, id?: string): T {
   if (setAside) return make();
   dropBrokenManifoldRuntime();
   const before = [faults, asked, gaveUps];
@@ -283,6 +293,7 @@ export function madeWhole<T>(make: () => T): T {
   if (faults === before[0] && gaveUps === before[2] && !(faults > 0 && !loaded && asked !== before[1])) return made;
   if (use === "keep") throw kernelBroke();
   standIns += 1;
+  if (id !== undefined) standInIds.add(id);
   return made;
 }
 

@@ -21,6 +21,7 @@ import { isUChannel, selectionHoldsFollowingLid } from "@/lib/bentTubeLid";
 import { canonicalizeShape, cleanNearZero, hasFixedSize, isNonSolidShape, shapeHasExtrudeDeform, shapeHasTaper } from "@/lib/workplaneShapes";
 import type { Cuboid, Vec3 } from "@/lib/editorMeshCore";
 import type { ShapeKind, WorkplaneShape } from "@/types/layerling";
+import { madeToKeep } from "@/lib/manifoldHandle";
 
 /** Kinds of body that can be a keep-shape zone: the simple solids, as for a texture mask. */
 export const KEEP_SHAPE_ZONE_KINDS: readonly ShapeKind[] = ["box", "roundedBox", "cylinder", "ellipse", "sphere", "halfSphere", "cone", "pyramid"];
@@ -267,7 +268,11 @@ const AXES = ["X", "Y", "Z"] as const;
  * there when it stands upright. A zone in the selection is moved with them, never scaled, unless only zones are picked.
  * Bodies no zone reaches into are scaled as `scaleShapesByPercent` scales them.
  */
-export function scaleShapesByPercentKeepingZones(
+export function scaleShapesByPercentKeepingZones(...how: Parameters<typeof scaledKeepingZones>): KeepZonesScaleResult {
+  return madeToKeep(() => scaledKeepingZones(...how));
+}
+
+function scaledKeepingZones(
   shapes: readonly WorkplaneShape[],
   percent: number,
   mode: ScaleByPercentMode,
@@ -530,6 +535,10 @@ const DEFORM_SLICES = 48;
  * own id and name.
  */
 export function deformKeepingZones(shape: WorkplaneShape, scene: readonly WorkplaneShape[]): KeepZonesDeformResult {
+  return madeToKeep(() => deformedKeepingZones(shape, scene));
+}
+
+function deformedKeepingZones(shape: WorkplaneShape, scene: readonly WorkplaneShape[]): KeepZonesDeformResult {
   if (isLooseGroup(shape)) return { ok: false, reason: "zoneGroup" };
   if (shapeHasAlongDeform(shape)) return { ok: false, reason: "slope" };
   const zones = keepShapeZonesForDeform(shape, scene);
@@ -635,7 +644,7 @@ export function stretchPlaneClearOfZones<T extends { normal: [number, number, nu
   const span = (shape: WorkplaneShape): Interval => {
     let low = Infinity;
     let high = -Infinity;
-    for (const vertex of meshForShape(shape).vertices) {
+    for (const vertex of madeToKeep(() => meshForShape(shape)).vertices) {
       const value = along(vertex);
       if (value < low) low = value;
       if (value > high) high = value;

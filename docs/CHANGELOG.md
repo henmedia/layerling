@@ -95,6 +95,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - Everything that was drawn while the memory ran out is drawn properly again as soon as the kernel is back, instead of staying in a simpler form: text, Braille, painted bodies, groups, building bricks, building parts, stairs, ladders, platforms, picture frames, box frames, pipe clamps, wall-system parts and Gridfinity bins.
 
+- **Nothing half is saved when memory runs out:** Wrapping around a cylinder, separating parts, scaling or deforming around keep-shape zones, rounding and hollowing, texture masks, intersecting, building a hull and a hole pattern with a top layer could store the simpler form a body is drawn in meanwhile, without a word. Now you get the whole body, or a message and nothing is changed.
+
 - A STEP file that breaks the CAD kernel while a saved design opens no longer leaves the broken kernel behind for the next import or export.
 
 - **Painted groups of more than 300,000 triangles hold the editor up less:** Exporting several such groups in colour as 3MF or OBJ, or splitting them, found their colours a second time, and the editor stood still meanwhile, about two seconds for each. They are now found once, beside the editor. The export also no longer looks for the colours of hidden groups, which do not go into the file. Leaving "Simplify" while the colours of such a group are still being found ends that work.

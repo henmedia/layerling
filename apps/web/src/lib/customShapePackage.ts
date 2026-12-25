@@ -8,6 +8,7 @@ import { notesAttachedToShapes, notesForInsertedShapes, shapeIdMapping, translat
 import { canonicalizeShape, cloneWorkplaneShapesWithFreshIds } from "@/lib/workplaneShapes";
 import type { ProjectAsset, WorkplaneNote, WorkplaneShape } from "@/types/layerling";
 import { withListFolder } from "@/lib/listFolders";
+import { measuredForView } from "@/lib/manifoldHandle";
 import { withoutLinksOutside } from "@/lib/newDesignFromSelection";
 
 /*
@@ -45,7 +46,8 @@ export async function packCustomShape(parts: WorkplaneShape[], name: string, ass
     placementElevation: 0,
   });
   const thumbnail = renderMyShapeThumbnail(kept.map((shape) => {
-    const mesh = meshForShape(shape);
+    // Only the picture: shown as the page draws it.
+    const mesh = measuredForView(() => meshForShape(shape));
     return { vertices: mesh.vertices, faces: mesh.faces, color: shape.color, hole: shape.hole };
   }), 256);
   return { bytes, thumbnail, bodyCount: kept.length, fingerprint: projectShapesFingerprint(kept), createdAt: now };

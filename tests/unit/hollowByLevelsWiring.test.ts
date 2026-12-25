@@ -14,7 +14,7 @@ describe("Hollow: meshes the CAD kernel cannot hollow", () => {
 
   it("go that way before the kernel is asked when they are too dense for it, and after it has given up otherwise (gp33-94)", () => {
     const first = body.slice(0, body.indexOf("prepareCadModifierForMcp("));
-    expect(first).toContain("meshForShape(shape).faces.length > CAD_MODIFIER_PREPARE_TRIANGLE_LIMIT");
+    expect(first).toContain("madeToKeep(() => meshForShape(shape)).faces.length > CAD_MODIFIER_PREPARE_TRIANGLE_LIMIT");
     // Refused before for these walls and sides: by levels again, not for whatever else is asked of the same mesh.
     expect(first).toContain("{ levels: byLevels }");
     expect(source).not.toContain("kernelCannotHollowRef");

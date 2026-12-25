@@ -21,7 +21,7 @@ import { groupShowsPartColors } from "@/lib/groupColors";
 import { groupShowsPartPaint } from "@/lib/groupPaint";
 import { weldFlatOnGrid } from "@/lib/gridWeld";
 import { gridfinityLabelColor } from "@/lib/gridfinityLetterColor";
-import { loadedManifoldRuntime, manifoldRevision } from "@/lib/manifoldHandle";
+import { loadedManifoldRuntime, madeToKeep, manifoldRevision } from "@/lib/manifoldHandle";
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
 import { canPaintShape, type PaintStroke, type PaintVec3 } from "@/lib/paint";
 import { dividedImportedMesh, facesBelow, paintBaseMesh, paintBodyMatrix, rebasePaintStrokes, withRebasedPaint } from "@/lib/paintMesh";
@@ -994,7 +994,7 @@ export async function splitShapesByPlaneInColors(...[targets, plane, stillCurren
   try {
     await readyForGroupColors(targets);
     // A stretch moves what lies beyond its plane away from its parts.
-    return await splitShapesByPlaneOffThread(targets, plane, stillCurrent, signal, connectors, stretch, rebuildGroup, stretchOptions, coloredGroupAsPaintedBody, stretch === undefined ? halfInColors : undefined);
+    return await splitShapesByPlaneOffThread(targets, plane, stillCurrent, signal, connectors, stretch, rebuildGroup, stretchOptions, (shape) => madeToKeep(() => coloredGroupAsPaintedBody(shape)), stretch === undefined ? halfInColors : undefined);
   } finally {
     signal?.removeEventListener("abort", letLargeGo);
     letLargeGo();
@@ -1012,7 +1012,7 @@ function halfInColors(target: WorkplaneShape, half: WorkplaneShape): WorkplaneSh
 }
 
 /** separateMeshParts, the pieces of a cut group showing its parts' colours keeping them as paint: a piece of several has no one colour. */
-export const separateMeshPartsInColors = (shape: WorkplaneShape) => separateMeshParts(coloredGroupAsPaintedBody(shape));
+export const separateMeshPartsInColors = (shape: WorkplaneShape) => separateMeshParts(madeToKeep(() => coloredGroupAsPaintedBody(shape)));
 
 /** Whether a group goes into a file that keeps colours part by part. */
 const goesByParts = (shape: WorkplaneShape) => Boolean(shape.groupedShapes?.length) && (shape.groupOperation === "bundle" || (!shape.importedMesh && groupShowsPartColors(shape)));

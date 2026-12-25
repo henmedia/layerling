@@ -1219,7 +1219,7 @@ export function meshForShape(shape: WorkplaneShape): MeshData {
 
   if (shape.groupedShapes?.length) return placedGroupMesh(shape, groupedContentMesh(shape));
 
-  const raw = measuringForView() ? drawnWithManifold(() => bodyKey(shape), () => unplacedMesh(shape)) : madeWhole(() => unplacedMesh(shape));
+  const raw = measuringForView() ? drawnWithManifold(() => bodyKey(shape), () => unplacedMesh(shape)) : madeWhole(() => unplacedMesh(shape), shape.id);
   return transformMesh(padCutterLocalMesh(raw, shape), shape);
 }
 

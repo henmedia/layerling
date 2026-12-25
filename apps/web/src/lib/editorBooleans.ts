@@ -12,7 +12,7 @@ import { blendSolids } from "@/lib/blendShapes";
 import { closeSmallMeshHoles } from "@/lib/meshHoleFill";
 import { meshConvexContainsBoxCenter } from "@/lib/meshConvexity";
 import type { ManifoldToplevel } from "manifold-3d";
-import { freeManifold, loadedManifoldRuntime, manifoldGaveUpOn, noteManifoldFault } from "@/lib/manifoldHandle";
+import { freeManifold, loadedManifoldRuntime, madeToKeep, manifoldGaveUpOn, noteManifoldFault } from "@/lib/manifoldHandle";
 import { ADDITION, Brush, Evaluator, HOLLOW_INTERSECTION, HOLLOW_SUBTRACTION, INTERSECTION, SUBTRACTION, type CSGOperation } from "three-bvh-csg";
 import * as THREE from "three";
 import { ownerCoveringTriangle } from "@/lib/partColorCover";
@@ -2751,7 +2751,7 @@ export type SplitShapesOutcome =
  * not go through it, with `beyond` when it lies wholly on the side the plane's normal points to (a stretch moves it).
  */
 export async function splitShapeIfCrossed(shape: WorkplaneShape, plane: SplitPlaneArgs, connectors?: SplitConnectorOptions, stretch?: number, stretchOptions?: StretchOptions) {
-  const vertices = meshForShape(shape).vertices;
+  const vertices = madeToKeep(() => meshForShape(shape)).vertices;
   if (!splitPlaneIntersectsPoints(vertices, plane.normal, plane.position)) {
     const [nx, ny, nz] = plane.normal;
     return { missed: true as const, beyond: vertices.some(([x, y, z]) => x * nx + y * ny + z * nz > plane.position + 1e-5) };
@@ -2788,7 +2788,7 @@ export function shorterStretchPart(shape: WorkplaneShape, plane: SplitPlaneArgs,
   const [nx, ny, nz] = plane.normal.map((value) => value / length);
   let min = Number.POSITIVE_INFINITY;
   let max = Number.NEGATIVE_INFINITY;
-  for (const [x, y, z] of meshForShape(shape).vertices) {
+  for (const [x, y, z] of madeToKeep(() => meshForShape(shape)).vertices) {
     const along = x * nx + y * ny + z * nz;
     if (along < min) min = along;
     if (along > max) max = along;
@@ -2974,7 +2974,7 @@ async function splitGroupByParts(
   const [nx, ny, nz] = plane.normal;
   for (const child of children) {
     if (holesCut && child.hole) {
-      const vertices = meshForShape(child).vertices;
+      const vertices = madeToKeep(() => meshForShape(child)).vertices;
       const beyond = vertices.some(([x, y, z]) => x * nx + y * ny + z * nz > plane.position + 1e-5);
       if (splitPlaneIntersectsPoints(vertices, plane.normal, plane.position)) {
         positive.push(child);
