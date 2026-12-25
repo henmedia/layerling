@@ -1,7 +1,13 @@
 // @vitest-environment jsdom
 import { readFileSync } from "node:fs";
-import { afterEach, describe, expect, it } from "vitest";
+import { act, createElement } from "react";
+import { createRoot } from "react-dom/client";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { VaseDrawingWindow } from "@/components/workplane/VaseDrawingWindow";
 import { blocksToolEnter } from "@/lib/editorKeyTargets";
+import { escapeWasHandled } from "@/lib/escapeHandled";
+import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import type { WorkplaneShape } from "@/types/layerling";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 (globalThis as { ResizeObserver?: unknown }).ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} };
@@ -26,5 +32,46 @@ describe("Enter while a tool is open", () => {
     const enters = [...editor.matchAll(/event\.key === "Enter" && (!event\.repeat)?/g)].map((match) => match[1]);
     expect(enters.length).toBeGreaterThanOrEqual(2);
     expect(enters.every(Boolean)).toBe(true);
+  });
+});
+
+describe("the vase's drawing window", () => {
+  it("keeps the keys that would change the design behind it, and leaves them to its own fields", () => {
+    const shape = makeShapeFromAsset(toolbarShapeAssets.find((entry) => entry.kind === "vase")!, { x: 0, z: 0 }) as WorkplaneShape;
+    const onClose = vi.fn();
+    const heard: string[] = [];
+    const onWindow = (event: KeyboardEvent) => heard.push(`${event.shiftKey ? "Shift+" : ""}${event.key}`);
+    const root = createRoot(document.body.appendChild(document.createElement("div")));
+    act(() => root.render(createElement(VaseDrawingWindow, { shape: { ...shape, id: "vase-1" }, disabled: false, onUpdate: () => {}, onClose })));
+    window.addEventListener("keydown", onWindow);
+    try {
+      const panel = document.querySelector<HTMLElement>(".vase-drawing-window")!;
+      const press = (key: string, more: KeyboardEventInit = {}) => {
+        const event = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...more });
+        act(() => { panel.dispatchEvent(event); });
+        return event;
+      };
+      for (const key of ["a", "c", "d", "g", "v", "x", "Delete"]) {
+        // Kept, but not taken from the browser: copying and pasting in a field goes on.
+        expect(press(key, { ctrlKey: true }).defaultPrevented).toBe(false);
+        press(key, { metaKey: true });
+      }
+      expect(heard).toEqual([]);
+      press("s", { ctrlKey: true });
+      press("z", { ctrlKey: true });
+      press("Z", { ctrlKey: true, shiftKey: true });
+      press("y", { metaKey: true });
+      press("k", { ctrlKey: true });
+      expect(heard).toEqual(["s", "z", "Shift+Z", "y", "k"]);
+      // The Escape that ends an input method's word is not this window's.
+      press("Escape", { isComposing: true });
+      expect(onClose).not.toHaveBeenCalled();
+      expect(escapeWasHandled(press("Escape"))).toBe(true);
+      expect(onClose).toHaveBeenCalledTimes(1);
+      expect(heard).toHaveLength(5);
+    } finally {
+      window.removeEventListener("keydown", onWindow);
+      act(() => root.unmount());
+    }
   });
 });

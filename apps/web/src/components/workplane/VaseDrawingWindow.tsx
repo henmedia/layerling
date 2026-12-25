@@ -6,6 +6,8 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { numberLocale, t, type MessageKey } from "@/lib/i18n";
+import { markEscapeHandled } from "@/lib/escapeHandled";
+import { isSaveShortcut, isUndoShortcut, pressedKey } from "@/lib/keyPressed";
 import { edgePath, snapToEdge } from "@/lib/pictureEdgePath";
 import { preparePicture, type PreparedPicture } from "@/lib/pictureTrace";
 import { displayShapeName } from "@/lib/shapeCatalog";
@@ -66,8 +68,9 @@ const WINDOW: MovablePanelOptions = {
  * cross-section from above and its twist up the height, in real millimetres, as large as the window. It moves by its
  * title bar and grows from its corner; the vase in the view follows every change. A drag is one step of undo; while
  * it lasts the vase is shown roughly (draft quality), at its end in full, built off the main thread. Keys pressed in
- * the window stay in it - an arrow moves a point, Delete removes one, not the vase - except shortcuts with Ctrl or Cmd
- * (undo).
+ * the window stay in it - an arrow moves a point, Delete removes one, not the vase, and Ctrl+A or Ctrl+X does not reach
+ * the design behind it - except saving, undo, redo and the
+ * command search.
  */
 export function VaseDrawingWindow({
   shape,
@@ -96,9 +99,14 @@ export function VaseDrawingWindow({
     panel.focus({ preventScroll: true });
     // Stopped on the window itself, before the editor's own shortcuts on the page hear them.
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.ctrlKey || event.metaKey) return;
+      const search = (event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey && pressedKey(event) === "k";
+      if (isSaveShortcut(event) || isUndoShortcut(event) || search) return;
       event.stopPropagation();
-      if (event.key === "Escape") closeRef.current();
+      // The Escape that ends an input method's word is not this window's.
+      if (event.key !== "Escape" || event.isComposing) return;
+      event.preventDefault();
+      markEscapeHandled(event);
+      closeRef.current();
     };
     panel.addEventListener("keydown", onKeyDown);
     return () => {
