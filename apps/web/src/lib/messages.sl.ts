@@ -1428,7 +1428,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "offset.cancel": "Prekliči odmik",
   "offset.errorFailed": "Telesa ni bilo mogoče povečati ali zmanjšati za to razdaljo. Izberi manjšo razdaljo.",
   "offset.errorMeshTooDense": "Telesa ni bilo mogoče povečati ali zmanjšati: je mreža iz {count} trikotnikov, kot mrežo pa jih je mogoče odmakniti največ {limit}. Zmanjšaj jo s Poenostavi mrežo v meniju desnega klika in poskusi znova.",
-  "offset.errorSidewaysMesh": "»Samo ob straneh« pri tem telesu ne deluje: sestavljeno je iz navadnih trikotnikov. Izklopite »Samo ob straneh« in poskusite znova.",
+  "offset.errorSidewaysMesh": "»Samo ob straneh« pri tem telesu ne deluje: sestavljeno je iz navadnih trikotnikov. Izklopi »Samo ob straneh« in poskusi znova.",
   "offset.errorBody": "{name}: {message}",
   "status.offsetGrown": "Povečano za {size}",
   "status.offsetShrunk": "Zmanjšano za {size}",

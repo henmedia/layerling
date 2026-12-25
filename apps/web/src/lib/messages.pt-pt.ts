@@ -1705,7 +1705,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "offset.cancel": "Cancelar desfasamento",
   "offset.errorFailed": "Não foi possível expandir ou contrair o sólido por esta distância. Escolhe uma distância mais pequena.",
   "offset.errorMeshTooDense": "Não foi possível expandir ou contrair o sólido: é uma malha de {count} triângulos, e como malha só se pode aplicar desfasamento até {limit}. Reduz a malha com Simplificar malha no menu do botão direito e tenta de novo.",
-  "offset.errorSidewaysMesh": "“Apenas os lados” não funciona neste corpo: é feito de triângulos simples. Desative “Apenas os lados” e tente novamente.",
+  "offset.errorSidewaysMesh": "“Apenas os lados” não funciona neste sólido: é feito de triângulos simples. Desativa “Apenas os lados” e tenta de novo.",
   "offset.errorBody": "{name}: {message}",
   "status.offsetGrown": "Expandido em {size}",
   "status.offsetShrunk": "Contraído em {size}",
