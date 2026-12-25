@@ -183,7 +183,8 @@ function groupLook(group: WorkplaneShape): GroupLook | null {
 /** A group that is not cut, one of solids alone, has no mesh: its parts side by side, each in its colours. */
 function uncutGroupLook(group: WorkplaneShape): GroupLook | null {
   const only = resolvedExportColor(group);
-  const solids = multicolorExportSolids(group, false);
+  // A cut group among them as it is seen, the walls of its holes too, not as the parts it was cut from.
+  const solids = multicolorExportSolids(forColorFile(group), false);
   if (!solids) return only ? { body: { ...withoutParts(group), color: only }, cut: false, color: only } : null;
   const positions: number[] = [];
   const colors: string[] = [];
@@ -885,10 +886,24 @@ export async function readyForGroupColors(shapes: readonly WorkplaneShape[]): Pr
   if (!loadedManifoldRuntime() && shapes.some(needed)) await getManifoldRuntime().catch(() => null);
 }
 
-/** splitShapesByPlaneOffThread, a cut group showing its parts' colours that is cut as one body keeping them as paint. */
+/**
+ * splitShapesByPlaneOffThread, a cut group showing its parts' colours that is cut as one body keeping them as paint. A
+ * group that is not cut goes part by part where it can; with connectors, or mirrored, it is joined and cut as one body
+ * too, and its two halves take the colours its parts showed there.
+ */
 export async function splitShapesByPlaneInColors(...[targets, plane, stillCurrent, signal, connectors, stretch, rebuildGroup, stretchOptions]: Parameters<typeof splitShapesByPlaneOffThread>) {
   await readyForGroupColors(targets);
-  return splitShapesByPlaneOffThread(targets, plane, stillCurrent, signal, connectors, stretch, rebuildGroup, stretchOptions, coloredGroupAsPaintedBody);
+  const outcome = await splitShapesByPlaneOffThread(targets, plane, stillCurrent, signal, connectors, stretch, rebuildGroup, stretchOptions, coloredGroupAsPaintedBody);
+  // A stretch moves what lies beyond its plane away from where the parts showed their colours.
+  if (outcome.status !== "done" || stretch !== undefined) return outcome;
+  const replacements = new Map(outcome.replacements);
+  for (const group of targets) {
+    const parts = replacements.get(group.id);
+    if (!parts || !group.groupedShapes?.length || group.importedMesh || group.hole || group.groupOperation === "bundle" || !groupShowsPartColors(group)) continue;
+    // The dowels come after the two halves.
+    replacements.set(group.id, parts.map((part, index) => (index < 2 && !part.groupedShapes?.length ? withGroupColorsAsPaint(group, part, { newSurface: false }) : part)));
+  }
+  return { ...outcome, replacements };
 }
 
 /** separateMeshParts, the pieces of a cut group showing its parts' colours keeping them as paint: a piece of several has no one colour. */
