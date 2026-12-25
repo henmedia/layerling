@@ -373,7 +373,7 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
     // (#2172). It has no opening then, and whatever needs one - dividers, a stacking foot - said the top was not open.
     const solidShells = cad.subShapeCount(target, "shell");
     // A rounding narrower than the wall turned inside out in the cavity: taken only when nothing else works.
-    const turnsRoundings = () => faces.every((face) => PLAIN_SURFACES.has(cad.surfaceType(face)));
+    const turnsRoundings = () => onlyPlainFaces(cad, target);
     let insideOut: ShapeHandle | null = null;
     let lastError: unknown = null;
     const attempt = (wall: number, deadline: number, triedRef: { count: number }): ShapeHandle | null => {
@@ -539,6 +539,16 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
 
 const PLAIN_SURFACES = new Set(["plane", "cylinder", "cone", "sphere", "torus"]);
 
+/** Whether a body has flat faces, cylinders, cones, spheres and tori only. */
+function onlyPlainFaces(cad: OcctKernel, solid: ShapeHandle) {
+  const faces = cad.getSubShapes(solid, "face");
+  try {
+    return faces.every((face) => PLAIN_SURFACES.has(cad.surfaceType(face)));
+  } finally {
+    releaseAll(cad, faces);
+  }
+}
+
 /** Whether the kernel left a face as "that other one, moved": of a plain body only a rounding its wall turned inside out is one. */
 function hasOffsetFace(cad: OcctKernel, solid: ShapeHandle) {
   const faces = cad.getSubShapes(solid, "face");
@@ -688,6 +698,9 @@ function shellByRevolution(cad: OcctKernel, solid: ShapeHandle, thickness: numbe
     const result = cad.cut(solid, cavities);
     let handedOn = false;
     try {
+      // A wall wider than a narrow place of the body leaves a pit whose rounding runs through the axis: no plain face any more,
+      // and no mesh that closes. The wall is too thick then.
+      if (mirrored && onlyPlainFaces(cad, solid) && !onlyPlainFaces(cad, result)) return null;
       const openOk = openSides.length === 0 || (cad.subShapeCount(result, "shell") <= solidShells && !openingShut(cad, solid, result, openSides));
       const volumeAfter = shapeIsValid(cad, result) && isClosedSolid(cad, result) && openOk ? cad.getVolume(result) : 0;
       if (volumeAfter > 0 && volumeAfter < volume * (1 - 1e-6)) {

@@ -118,6 +118,11 @@ describe("gp33-115: a cylinder with a rounded rim open at both ends", () => {
     expect(cad.getVolume(body)).toBeLessThan(cad.getVolume(shellSolid(cad, solid, 1.5, "none")));
   });
 
+  it("a wall wider than the neck of a body leaves no pit at its end, but is refused", () => {
+    const solid = native([[0, 0], [3.3, 0], [1.7, 1.6], [1.7, 4.4], [3.3, 6], [0, 6]]);
+    expect(() => shellSolid(cad, solid, 2, "bottom")).toThrow(TOO_THICK_MESSAGE);
+    expect(cad.isValid(shellSolid(cad, solid, 1, "bottom"))).toBe(true);
+  });
   it("a wall as thick as the body is still refused", () => {
     expect(() => shellSolid(cad, rounded(imported(CYLINDER, 64, 0), [24], 1), 20.5, "top-bottom")).toThrow(TOO_THICK_MESSAGE);
   });
