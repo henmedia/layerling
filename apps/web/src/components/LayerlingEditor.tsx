@@ -150,7 +150,7 @@ import { MAX_PUNCH_CLEARANCE, MAX_PUNCH_SEGMENTS, punchAxisBetween, punchHoleSha
 import type { CookieCutterSettings } from "./workplane/CookieCutterPanel";
 import { COOKIE_CUTTER_SETTINGS_DEFAULTS, DEFAULT_SCALE_PERCENT_SETTINGS, LAYER_VIEW_DEFAULTS, normalizeCookieCutterSettings } from "./workplane/panelDefaults";
 import type { FlexiToolSettings } from "./workplane/FlexiPanel";
-import { ALL_MATE_AXES, concentricMotion, faceCentre, mateMotion, mateTurnsOver, pointMotion, pointTurnAboutAxis, pointTurnAboutPivot, turnedAbout, type FacePick, type MateAxes, type MateMode, type PointPick } from "@/lib/mateFaces";
+import { ALL_MATE_AXES, concentricMotion, faceCentre, mateMotion, matePicksMoved, mateTurnsOver, pointMotion, pointTurnAboutAxis, pointTurnAboutPivot, turnedAbout, type FacePick, type MateAxes, type MateMode, type PointPick } from "@/lib/mateFaces";
 import { roundFaceNear } from "@/lib/roundFaceAxis";
 import { carriedOntoFace } from "@/lib/carryOntoFace";
 import { CUSTOM_THREAD_INSERT, THREAD_INSERT_DEFAULT, THREAD_INSERT_SIZES, threadInsertSpec, type ThreadInsertSpec } from "@/lib/threadInsert";
@@ -4102,6 +4102,8 @@ export function LayerlingEditor({
     pair: 1 | 2 | 3;
     pivot: PointPick["point"] | null;
     axisPoint: PointPick["point"] | null;
+    /** The bodies a spot was picked on, as they were then (`matePicksMoved`). */
+    prints?: Record<string, string>;
   } | null>(null);
   // "Hole pattern": a flat face or a round wall (#1393) of the selected body, then the holes that fit it (#223).
   const [holePatternTool, setHolePatternTool] = useState<{
@@ -4223,6 +4225,14 @@ export function LayerlingEditor({
         setSupportRibTool((current) => (current && current.sourceId === source.id && !current.busy ? { ...current, step: "pick", face: null, fingerprint: undefined } : current));
         setNotice(t("status.supportRibStart"));
       }
+    }
+    // Align faces: nudged or dragged after a pick, the body stopped short by as much (Audit gp35-27).
+    if (mateTool && matePicksMoved(mateTool, (id) => {
+      const shape = live(id);
+      return shape ? projectShapesFingerprint([shape]) : null;
+    })) {
+      setMateTool((current) => (current ? { ...current, step: "source", source: null, target: null, sourcePoint: null, targetPoint: null, pair: 1, pivot: null, axisPoint: null, prints: undefined } : current));
+      setNotice(t("status.mateStart"));
     }
     // Only a change of the scene asks again, one made while a tool was busy as soon as it is not (one that was applied is
     // closed); the tools' own changes (settings, the pick itself) bring their fingerprint along.
@@ -16402,6 +16412,12 @@ export function LayerlingEditor({
     setNotice(t("status.mateStart"));
   }, [cableTool?.busy, cookieCutterTool?.busy, adapterTool?.busy, cutOutTool?.busy, deleteFaceTool?.busy, flexiTool?.busy, lidTool?.busy, moldTool?.busy, punchTool?.busy, refuseLockedSelection, closeSplit, edgeModifier, invalidateCadModifierSession, mateTool, selectedShapes, shellTool?.busy, stopCruise]);
 
+  /** `prints` with the body `id` as it stands now; a reference point lies on none. */
+  const matePrints = useCallback((prints: Record<string, string> | undefined, id: string | null) => {
+    const shape = id ? shapesRef.current.find((candidate) => candidate.id === id) : undefined;
+    return shape ? { ...prints, [shape.id]: projectShapesFingerprint([shape]) } : prints;
+  }, []);
+
   const pickMateFace = useCallback((pick: LayFlatPick | null) => {
     if (!mateTool || mateTool.step === "ready") return;
     if (mateTool.step === "source") {
@@ -16413,7 +16429,7 @@ export function LayerlingEditor({
         setNotice(t("status.mateNotRound"));
         return;
       }
-      setMateTool({ ...mateTool, step: "target", source: pick });
+      setMateTool({ ...mateTool, step: "target", source: pick, prints: matePrints(mateTool.prints, pick.shapeId) });
       setNotice(t("status.mateTarget"));
       return;
     }
@@ -16425,9 +16441,9 @@ export function LayerlingEditor({
       setNotice(t("status.mateNotRound"));
       return;
     }
-    setMateTool({ ...mateTool, step: "ready", target: pick });
+    setMateTool({ ...mateTool, step: "ready", target: pick, prints: matePrints(mateTool.prints, pick.shapeId) });
     setNotice(t("status.mateReady"));
-  }, [mateTool]);
+  }, [matePrints, mateTool]);
 
   const pickMatePoint = useCallback((pick: PointPick | null) => {
     if (!mateTool || mateTool.mode !== "point" || mateTool.step === "ready") return;
@@ -16436,7 +16452,7 @@ export function LayerlingEditor({
         setNotice(t("status.matePointMissedSource"));
         return;
       }
-      setMateTool({ ...mateTool, step: "target", sourcePoint: pick });
+      setMateTool({ ...mateTool, step: "target", sourcePoint: pick, prints: matePrints(mateTool.prints, pick.shapeId) });
       setNotice(t(mateTool.pair > 1 ? "status.matePointTurnTarget" : "status.matePointTarget"));
       return;
     }
@@ -16444,9 +16460,9 @@ export function LayerlingEditor({
       setNotice(t("status.matePointMissedTarget"));
       return;
     }
-    setMateTool({ ...mateTool, step: "ready", targetPoint: pick });
+    setMateTool({ ...mateTool, step: "ready", targetPoint: pick, prints: matePrints(mateTool.prints, pick.shapeId) });
     setNotice(t("status.matePointReady"));
-  }, [mateTool]);
+  }, [matePrints, mateTool]);
 
   const applyMateFaces = useCallback(() => {
     // Locked (Ctrl+L keeps the selection) or hidden after the tool opened: the body is not moved (Antigravity round 37).
@@ -16465,7 +16481,7 @@ export function LayerlingEditor({
         // The tool stays open: a second pair may turn the body about the point that just landed.
         const landed = new THREE.Vector3(sourcePoint.point.x, sourcePoint.point.y, sourcePoint.point.z).add(pointMotion(sourcePoint.point, targetPoint.point, axes));
         commitShapes(pointMatedShapes(shapes, sourceId, sourcePoint.point, targetPoint.point, axes), [sourceId], t("status.matedPoint"));
-        setMateTool({ ...mateTool, ...nextPair, pair: 2, pivot: { x: landed.x, y: landed.y, z: landed.z } });
+        setMateTool({ ...mateTool, ...nextPair, prints: matePrints({}, sourceId), pair: 2, pivot: { x: landed.x, y: landed.y, z: landed.z } });
         return;
       }
       if (!pivot) return;
@@ -16480,7 +16496,7 @@ export function LayerlingEditor({
       commitShapes(pointTurnedShapes(shapes, sourceId, rotation, pivot), [sourceId], t("status.matePointTurned"));
       if (pair === 2) {
         // The third pair turns about the line the first two fixed: from the pivot through the second target.
-        setMateTool({ ...mateTool, ...nextPair, pair: 3, axisPoint: targetPoint.point });
+        setMateTool({ ...mateTool, ...nextPair, prints: matePrints({}, sourceId), pair: 3, axisPoint: targetPoint.point });
         return;
       }
       setMateTool(null);
@@ -16495,7 +16511,7 @@ export function LayerlingEditor({
     }
     setMateTool(null);
     commitShapes(matedShapes(shapes, source, target, mode, gap, centres), [source.shapeId], t("status.mated"));
-  }, [commitShapes, mateTool, shapes]);
+  }, [commitShapes, matePrints, mateTool, shapes]);
 
   // The tool belongs to the body it was started for.
   useEffect(() => {
