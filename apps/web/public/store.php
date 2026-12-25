@@ -459,10 +459,21 @@ function first_characters(string $text, int $count): string
     return substr($text, 0, $count);
 }
 
+/**
+ * A name without the ending of a web page or a script in its middle: "Lid.html.lyl" is written as "Lid_html.lyl". Apache
+ * goes by every ending of a file, and where it knows the last one not (.lyl), it hands the file out as what the one
+ * before it says, or runs it. The guard of the folder stops that, but many servers never read it: see
+ * export_bytes_acceptable. A file that is there under such a name keeps it, opens, and is saved back without.
+ */
+function without_page_ending(string $stem): string
+{
+    return (string) preg_replace('/\.(?=(?:s?html?|ph(?:p[0-9]*|ps|tml?|t|ar))(?:\.|$))/iD', '_', $stem);
+}
+
 /** Saving always writes .lyl. */
 function safe_project_file_name(string $requested): string
 {
-    return project_stem($requested) . '.lyl';
+    return without_page_ending(project_stem($requested)) . '.lyl';
 }
 
 /**
@@ -2232,7 +2243,7 @@ function export_file_name(string $requested): ?string
     $stem = ltrim(js_trim($stem), '. ');
     // As in project_stem: the cut can fall right behind a blank.
     $stem = js_trim(first_characters($stem, 115));
-    return ($stem === '' ? 'Untitled export' : $stem) . '.' . $extension;
+    return ($stem === '' ? 'Untitled export' : without_page_ending($stem)) . '.' . $extension;
 }
 
 /**

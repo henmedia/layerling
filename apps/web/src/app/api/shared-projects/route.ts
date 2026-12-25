@@ -262,9 +262,17 @@ function sharedProjectOrder(a: SharedProjectFile, b: SharedProjectFile) {
   return b.updatedAt - a.updatedAt || sharedNameOrder(a.fileName, b.fileName);
 }
 
+/**
+ * A name without the ending of a web page or a script in its middle: "Lid.html.lyl" is written as "Lid_html.lyl", as in
+ * store.php (without_page_ending), which says why. A file that is there under such a name keeps it.
+ */
+function withoutPageEnding(stem: string) {
+  return stem.replace(/\.(?=(?:s?html?|ph(?:p[0-9]*|ps|tml?|t|ar))(?:\.|$))/gi, "_");
+}
+
 /** The name a new shared project is written under. Saving always writes .lyl. */
 function safeProjectFileName(requestedName: string) {
-  return `${sharedProjectStem(requestedName)}.lyl`;
+  return `${withoutPageEnding(sharedProjectStem(requestedName))}.lyl`;
 }
 
 /**
@@ -1445,7 +1453,7 @@ function exportFileName(requestedName: string) {
     .replace(/^[.\s]+/, "")
     .trim();
   // As in sharedProjectStem: the cut can fall right behind a blank.
-  return `${firstCharacters(stem, 115).trimEnd() || "Untitled export"}.${extension}`;
+  return `${withoutPageEnding(firstCharacters(stem, 115).trimEnd()) || "Untitled export"}.${extension}`;
 }
 
 /**

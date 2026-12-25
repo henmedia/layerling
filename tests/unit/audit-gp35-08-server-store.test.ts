@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { DELETE, GET, POST } from "@/app/api/shared-projects/route";
+import { exportLylProject } from "@/lib/lylProject";
 
 /*
  * What the two servers of the shared designs let into the store and out of it: the Node route here, and store.php in a
@@ -28,10 +29,12 @@ let base = "";
 let previous: string | undefined;
 let php: ChildProcess | null = null;
 let phpAddress = "";
+let design: Uint8Array<ArrayBuffer>;
 
 beforeAll(async () => {
   previous = process.env[SHARED_PROJECTS_ENV];
   base = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "layerling-gp35-08-")));
+  design = new Uint8Array(await exportLylProject({ projectId: "p1", projectName: "Inside", createdAt: 1, modifiedAt: 1, shapes: [], history: [], historyIndex: 0, assets: [], compressionLevel: 1 }));
   if (!hasPhp) return;
   await fs.mkdir(path.join(base, "php"));
   copyFileSync(path.join(process.cwd(), "apps/web/public/store.php"), path.join(base, "php", "store.php"));
@@ -57,17 +60,18 @@ afterAll(async () => {
   await fs.rm(base, { recursive: true, force: true }).catch(() => undefined);
 });
 
-type Answer = { status: number; error?: string; path?: string; projects?: unknown[] };
+type Answer = { status: number; error?: string; path?: string; projects?: Array<{ fileName: string; revision: string }>; project?: { fileName: string; revision: string }; file?: { fileName: string } };
 
 for (const server of ["the Node route", "store.php"] as const) {
   describe.skipIf(server === "store.php" && !hasPhp)(server, () => {
     let store = "";
-    const ask = async (method: "GET" | "POST" | "DELETE", query: Record<string, string>, body?: Uint8Array<ArrayBuffer>): Promise<Answer> => {
+    const ask = async (method: "GET" | "POST" | "DELETE", query: Record<string, string>, body?: Uint8Array<ArrayBuffer>, revision?: string): Promise<Answer> => {
       const address = server === "store.php" ? phpAddress : "http://localhost/api/shared-projects";
-      const headers = new Headers({ Origin: new URL(address).origin });
+      const headers = new Headers({ Origin: new URL(address).origin, ...(revision ? { "If-Match": `"${revision}"` } : {}) });
       const url = `${address}?${new URLSearchParams(query)}`;
       const response = server === "store.php" ? await fetch(url, { method, headers, body }) : await { GET, POST, DELETE }[method](new Request(url, { method, headers, body }));
-      return { status: response.status, ...await response.json() as object };
+      const json = response.headers.get("content-type")?.includes("json") ? await response.json() as object : (await response.arrayBuffer(), {});
+      return { status: response.status, ...json };
     };
     const saveExport = (exportFile: string, text: string) => ask("POST", { exportFile }, new TextEncoder().encode(text));
 
@@ -112,6 +116,34 @@ for (const server of ["the Node route", "store.php"] as const) {
         expect([name, (await saveExport(name, "\f\n<html><body>x</body></html>")).status]).toEqual([name, 400]);
       }
       expect((await saveExport("part.obj", "\f# part\nv 0 0 0\n")).status).toBe(201);
+    });
+
+    // Apache goes by every ending of a file: with an unknown one at the end it hands out "x.html.lyl" as a page.
+    it("writes no name with the ending of a page or a script in its middle", async () => {
+      const names: Array<[asked: string, written: string]> = [
+        ["Lid.html", "Lid_html"], ["Lid.HTM.v2", "Lid_HTM.v2"], ["a.php", "a_php"], ["a.php8.phtml", "a_php8_phtml"], ["a.phar", "a_phar"], ["a.shtml", "a_shtml"],
+        // What only looks like one stays.
+        ["Bracket v1.2", "Bracket v1.2"], ["a.htmlx", "a.htmlx"], ["html", "html"], ["photo.phone", "photo.phone"], ["a.svg", "a.svg"],
+      ];
+      for (const [asked, written] of names) {
+        expect((await ask("POST", { fileName: asked }, design)).project?.fileName).toBe(`${written}.lyl`);
+        expect((await saveExport(`${asked}.stl`, "solid x")).file?.fileName).toBe(`${written}.stl`);
+      }
+      const { project } = await ask("POST", { fileName: "First" }, design);
+      expect((await ask("POST", { fileName: "First.lyl", copyTo: "Copy.html" }, undefined, project!.revision)).project?.fileName).toBe("Copy_html.lyl");
+      expect((await ask("POST", { fileName: "First.lyl", renameFileTo: "Other.php" }, undefined, project!.revision)).project?.fileName).toBe("Other_php.lyl");
+    });
+
+    it("opens a design that has such a name already, and saves it back without", async () => {
+      await fs.writeFile(path.join(store, "Old.html.lyl"), design);
+      const [listed] = (await ask("GET", {})).projects!;
+      expect(listed.fileName).toBe("Old.html.lyl");
+      expect((await ask("GET", { fileName: "Old.html.lyl" })).status).toBe(200);
+      expect((await ask("POST", { fileName: "Old.html.lyl" }, design, "1-1")).status).toBe(409);
+      const saved = await ask("POST", { fileName: "Old.html.lyl" }, design, listed.revision);
+      expect([saved.status, saved.project?.fileName]).toEqual([200, "Old_html.lyl"]);
+      expect((await ask("GET", {})).projects?.map((entry) => entry.fileName)).toEqual(["Old_html.lyl"]);
+      expect((await ask("DELETE", { fileName: "Old_html.lyl" }, undefined, saved.project!.revision)).status).toBe(200);
     });
   });
 }
