@@ -24,7 +24,7 @@ function body(name: string) {
 // strokes laid since; a fillet taken back, alone or in a group, brought back the paint of its own time.
 describe("paint through a hollowing built again and an edge step taken back", () => {
   it("gives the rebuilt hollow body the paint the body has now, where it lies", () => {
-    expect(body("const rehollowedShape = useCallback")).toContain("return withPaintSince(stale, placed);");
+    expect(body("const rehollowedShape = useCallback")).toContain("return madeToKeep(() => withPaintSince(stale, placed));");
   });
 
   it("takes the strokes of now, and none of the picture's own that went since", () => {
@@ -38,7 +38,7 @@ describe("paint through a hollowing built again and an edge step taken back", ()
 
   it("carries the paint when an edge step is taken back, on a body and on a group built again", () => {
     expect(body("function restoreOwnLastEdgeTreatment")).toContain("return withPaintCarried(shape, restoreShapeBeforeEdgeTreatment(shape, entry));");
-    expect(body("function withPaintCarried")).toContain("return withPaintSince(source, target);");
+    expect(body("function withPaintCarried")).toContain("return madeToKeep(() => withPaintSince(source, target));");
     expect(body("async function restoreEdgeTreatmentInShape")).toContain("shape: withPaintCarried(shape, carryPreservedShapeMetadata(shape, canonicalizeShape({");
   });
 });

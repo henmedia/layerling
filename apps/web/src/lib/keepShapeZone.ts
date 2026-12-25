@@ -636,7 +636,8 @@ export function stretchPlaneClearOfZones<T extends { normal: [number, number, nu
   scene: readonly WorkplaneShape[],
   stretch?: { length: number; fill?: string; period?: number },
 ): { plane: T; moved: boolean; zones: number } | null {
-  const zones = keepShapeZonesReaching(targets, scene);
+  // A zone missed because a body only stood in for itself would be drawn out with it.
+  const zones = scene.some(isKeepShapeZone) ? madeToKeep(() => keepShapeZonesReaching(targets, scene)) : [];
   if (!zones.length) return { plane, moved: false, zones: 0 };
   const length = Math.hypot(...plane.normal) || 1;
   const along = ([x, y, z]: readonly number[]) => (x * plane.normal[0] + y * plane.normal[1] + z * plane.normal[2]) / length;

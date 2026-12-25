@@ -21,7 +21,8 @@ import { groupShowsPartColors } from "@/lib/groupColors";
 import { groupShowsPartPaint } from "@/lib/groupPaint";
 import { weldFlatOnGrid } from "@/lib/gridWeld";
 import { gridfinityLabelColor } from "@/lib/gridfinityLetterColor";
-import { loadedManifoldRuntime, madeToKeep, manifoldRevision } from "@/lib/manifoldHandle";
+import { isKernelMemoryFault } from "@/lib/kernelFault";
+import { loadedManifoldRuntime, madeToKeep, makingPastTheView, makingToKeep, manifoldFaults, manifoldRevision, noteManifoldFault } from "@/lib/manifoldHandle";
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
 import { canPaintShape, type PaintStroke, type PaintVec3 } from "@/lib/paint";
 import { dividedImportedMesh, facesBelow, paintBaseMesh, paintBodyMatrix, rebasePaintStrokes, withRebasedPaint } from "@/lib/paintMesh";
@@ -106,7 +107,10 @@ export function largeFaceColors(group: WorkplaneShape): string[] | null {
   }
 }
 
-type LargeColors = { mesh: object; geometry: THREE.BufferGeometry | null };
+/** `of`: the kernel its parts were drawn with, and whether for what is kept (makingPastTheView). */
+type LargeColors = { mesh: object; geometry: THREE.BufferGeometry | null; of?: string };
+
+const partsDrawnWith = () => (manifoldFaults() > 0 ? `${manifoldRevision()}:${makingPastTheView()}` : "");
 
 /** The coloured mesh of the last large group, by its parts: let go with the group, or for the next large one. */
 let lastLarge = new WeakMap<object, LargeColors>();
@@ -129,10 +133,11 @@ function keepLargeAtWork(): () => void {
 }
 
 function largeColorsOf(mesh: object, parts: WorkplaneShape[]): LargeColors | undefined {
-  return [largeAtWork?.get(parts), lastLarge.get(parts)].find((colors) => colors?.mesh === mesh);
+  return [largeAtWork?.get(parts), lastLarge.get(parts)].find((colors) => colors?.mesh === mesh && colors.of === partsDrawnWith());
 }
 
-function keepLargeColors(parts: WorkplaneShape[], colors: LargeColors): LargeColors {
+function keepLargeColors(parts: WorkplaneShape[], found: LargeColors): LargeColors {
+  const colors = { ...found, of: found.of ?? partsDrawnWith() };
   // It is never drawn: nothing to free on the graphics card.
   lastLarge = new WeakMap([[parts, colors]]);
   largeAtWork?.set(parts, colors);
@@ -164,7 +169,7 @@ function groupLook(group: WorkplaneShape): GroupLook | null {
   if (large) {
     const quick = largeLooks.get(mesh)?.parts === group.groupedShapes ? largeLooks.get(mesh)!.colors : largeFaceColors(group);
     if (quick) {
-      largeLooks.set(mesh, { parts: group.groupedShapes, colors: quick });
+      if (ofWholeParts()) largeLooks.set(mesh, { parts: group.groupedShapes, colors: quick });
       const color = quick.some((entry) => exportColorKey(entry) === exportColorKey(group.color)) ? group.color : mostOf(quick);
       return { body: { ...withFaceColors({ ...withoutParts(group), kind: "mesh", color: "" }, quick), color }, cut: false, color };
     }
@@ -458,11 +463,16 @@ function surfaceCrosses(tree: MeshBVH, triangle: THREE.Triangle, normal: THREE.V
   });
 }
 
-/** The colours of a finished body must not cost it: where laying them fails it comes as it does `without` them. */
-function orWithout<T>(colored: () => T, without: () => T): T {
+/**
+ * The colours of a finished body must not cost it: where laying them fails it comes as it does `without` them. Not with
+ * `whole`, where the kernel's memory gave out under a body that is kept: the parts' colours would be lost without a word.
+ */
+function orWithout<T>(colored: () => T, without: () => T, whole = false): T {
   try {
     return colored();
   } catch (error) {
+    noteManifoldFault(error);
+    if (whole && makingToKeep() && isKernelMemoryFault(error)) throw error;
     console.warn("layerling: the colours of a group could not be laid", error);
     return without();
   }
@@ -610,6 +620,7 @@ function colorNewFaces(body: WorkplaneShape, colors: (string | undefined)[], sol
       ring = next.filter((face) => row < 3 || on.has(face));
     }
   }
+  // Too much for the kernel, the faces stay whole: a large group would else never take a step.
   const cut = runtime && on.size && time <= PAINT_CUT_TIME ? orWithout(() => cutAlongSolids(runtime, mesh, on), () => null) : null;
   if (cut && cut !== "tooLong") {
     cut.whole.forEach((color, face) => { colors[face] ??= color; });
@@ -760,7 +771,7 @@ function colorTornFaces(mesh: MeshData, colors: (string | undefined)[], partAt: 
  * group fields. A body that was such a group before an earlier step has the parts in its history (withPartColorsOnNewFaces).
  */
 export function withGroupColorsAsPaint(group: WorkplaneShape, made: WorkplaneShape, { newSurface = true, outward = false }: { newSurface?: boolean; outward?: boolean } = {}): WorkplaneShape {
-  return orWithout(() => coloredByGroup(withoutHiddenPaint(group), made, newSurface, outward), () => (group.groupedShapes?.length ? canonicalizeShape(withoutParts(made)) : made));
+  return madeToKeep(() => orWithout(() => coloredByGroup(withoutHiddenPaint(group), made, newSurface, outward), () => (group.groupedShapes?.length ? canonicalizeShape(withoutParts(made)) : made), true));
 }
 
 /** A group that is not cut as it shows: without Multicolor chosen for it, its parts' paint stays hidden (groupShowsPartPaint). */
@@ -893,6 +904,9 @@ function freeSolids(solids: PartColorSolid[]) {
   });
 }
 
+/** Whether colours found now are those of the parts as they are, so that a later step can have them: not a view's once a kernel broke. */
+const ofWholeParts = () => makingToKeep() || manifoldFaults() === 0;
+
 const paintedBodies = new WeakMap<WorkplaneShape, WorkplaneShape>();
 
 /**
@@ -907,7 +921,7 @@ export function coloredGroupAsPaintedBody(shape: WorkplaneShape): WorkplaneShape
     const straight = coloredGroupAsPaintedBody({ ...shape, extrudeTwist: undefined });
     if (straight.groupedShapes?.length) return shape;
     const twisted = withFaceColors({ ...straight, extrudeTwist: shape.extrudeTwist, paint: undefined }, faceColorsOf(straight).map((color) => color ?? straight.color));
-    if (loadedManifoldRuntime()) paintedBodies.set(shape, twisted);
+    if (loadedManifoldRuntime() && ofWholeParts()) paintedBodies.set(shape, twisted);
     return twisted;
   }
   const look = groupLook(shape);
@@ -916,7 +930,7 @@ export function coloredGroupAsPaintedBody(shape: WorkplaneShape): WorkplaneShape
   // Divided for the view alone, the faces beside do not have the new corners: the group's own mesh is divided instead.
   const laid = look.cut ? withRebasedPaint(look.body, plain) : look.body;
   const body = withFaceColors({ ...plain, importedMesh: laid.importedMesh }, faceColorsOf(laid).map((color) => color ?? look.color));
-  if (loadedManifoldRuntime()) paintedBodies.set(shape, body);
+  if (loadedManifoldRuntime() && ofWholeParts()) paintedBodies.set(shape, body);
   return body;
 }
 
@@ -928,7 +942,9 @@ export function coloredGroupAsPaintedBody(shape: WorkplaneShape): WorkplaneShape
  */
 export async function readyForGroupColors(shapes: readonly WorkplaneShape[], { signal, forFile = false }: { signal?: AbortSignal; forFile?: boolean } = {}): Promise<void> {
   const needed = (shape: WorkplaneShape): boolean => isColoredCutGroup(shape)
-    || Boolean(shape.groupedShapes?.length && !shape.importedMesh && !shape.hole && groupShowsPartColors(shape)) || Boolean(shape.groupedShapes?.some(needed));
+    || Boolean(shape.groupedShapes?.length && !shape.importedMesh && !shape.hole && groupShowsPartColors(shape)) || Boolean(shape.groupedShapes?.some(needed))
+    // A body that was such a group before a step takes the colours of its new faces from the parts of then (groupBehind).
+    || Boolean(shape.edgeTreatmentHistory?.some(({ before }) => needed(before)));
   if (!loadedManifoldRuntime() && shapes.some(needed)) await getManifoldRuntime().catch(() => null);
   // Colours that would hold the page are found off it first (partColorsOffThread); without a worker groupLook finds them.
   if (signal?.aborted) return;
@@ -969,7 +985,7 @@ const holdsPattern = (shape: WorkplaneShape): boolean => isSurfacePatternBundle(
  * the cut are not divided where parts meet: each has one colour.
  */
 function patternColors(group: WorkplaneShape) {
-  return (part: WorkplaneShape) => orWithout(() => {
+  return (part: WorkplaneShape) => madeToKeep(() => orWithout(() => {
     // A cut group in it as it is seen, the walls of its holes too.
     const solids = multicolorExportSolids(forColorFile(withoutHiddenPaint(group)));
     if (!solids) return part;
@@ -978,7 +994,7 @@ function patternColors(group: WorkplaneShape) {
     } finally {
       freeSolids(solids);
     }
-  }, () => part);
+  }, () => part, true));
 }
 
 /**
@@ -1030,7 +1046,7 @@ function forColorFile(shape: WorkplaneShape): WorkplaneShape {
     const parts = shape.groupedShapes!.map(forColorFile);
     return parts.some((part, index) => part !== shape.groupedShapes![index]) ? { ...shape, groupedShapes: parts } : shape;
   }
-  const body = orWithout(() => coloredGroupAsPaintedBody(shape), () => shape);
+  const body = orWithout(() => coloredGroupAsPaintedBody(shape), () => shape, true);
   // One that shows a single colour stays as it is: as a plain body it would be joined with its neighbours.
   return body.paint?.length ? body : shape;
 }
@@ -1098,7 +1114,7 @@ export function withColorsBuiltAgain(stale: WorkplaneShape, made: WorkplaneShape
  * body it was made of; the paint of `stale` alone would leave it bare.
  */
 export function withPaintSince(stale: WorkplaneShape, made: WorkplaneShape): WorkplaneShape {
-  return orWithout(() => coloredSince(stale, made), () => withRebasedPaint(stale, made));
+  return orWithout(() => coloredSince(stale, made), () => withRebasedPaint(stale, made), true);
 }
 
 /**
