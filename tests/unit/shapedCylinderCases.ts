@@ -10,6 +10,8 @@ export const SHAPED_CASES: Array<[string, { width: number; depth: number }, numb
   ["lens with rims", size, 6, { shapedTop: 5, shapedBottomMode: "mirror", shapedTopRim: 1.5, shapedBottomRim: 1 }],
   ["dished on both sides", size, 12, { shapedTop: -4, shapedBottomMode: "mirror", shapedTopRim: 3, shapedBottomRim: 3 }],
   ["dished too deep", size, 5, { shapedTop: -40, shapedBottom: -9, shapedTopRim: 1 }],
+  ["dished deep, rims too large", size, 30, { shapedTop: -25, shapedTopRim: 17 }],
+  ["dished bean", { width: 44, depth: 30 }, 13, { shapedSide: -80, shapedTop: -4, shapedBottom: 3, shapedTopRim: 2 }],
   ["ring", size, 12, { shapedTop: 4, shapedBottomMode: "follow", shapedTopRim: 2, shapedBottomRim: 2, shapedWall: 6 }],
   ["thin ring, rims too large", size, 12, { shapedTop: 4, shapedTopRim: 20, shapedBottomRim: 20, shapedWall: 2 }],
   ["ring with a small opening", size, 12, { shapedTop: -4, shapedTopRim: 2, shapedBottomRim: 1, shapedWall: 19 }],

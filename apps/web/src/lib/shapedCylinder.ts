@@ -440,7 +440,14 @@ function bodyOf({ width, depth, topRim, bottomRim, side, widest, fullness, ...as
   // Over the whole outline: the mesh's corners lie far apart on a flat side and miss its nearest place.
   const shortest = dense.reduce((least, p) => Math.min(least, Math.hypot(p.x - outline.centre.x, p.z - outline.centre.z)), Infinity);
   // A ball in a dome fits under it only while it is rounder than the dome.
-  const under = (bulge: number) => (bulge > 0 ? (0.7 * shortest * shortest) / (2 * bulge) : Infinity);
+  // On a dished face it touches further in, by the face's slope: that place, too, stays short of the middle. Round an
+  // opening the ball on the other side touches as much nearer to its own wall.
+  const under = (bulge: number) => {
+    if (bulge > 0) return (0.7 * shortest * shortest) / (2 * bulge);
+    if (bulge === 0 || wall !== null) return Infinity;
+    const slope = (-2 * bulge) / shortest;
+    return ball / (1 + slope / Math.hypot(1, slope));
+  };
   const holds = (points: Array<{ x: number; z: number; dx: number; dz: number }>) => {
     const outer: Foothold[] = points.map((p) => ({ x: p.x, z: p.z, into: inward(p) }));
     const opening: Foothold[] | null = wall === null ? null : outer.map((p) => ({ x: p.x + p.into.x * inset, z: p.z + p.into.z * inset, into: { x: -p.into.x, z: -p.into.z } }));

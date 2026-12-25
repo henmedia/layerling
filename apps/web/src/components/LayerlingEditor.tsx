@@ -21346,11 +21346,12 @@ export function LayerlingEditor({
     const source = await iconSourceFromFile(file);
     const liveTarget = shapesRef.current.find((shape) => shape.id === current.id);
     if (projectInfoRef.current.projectId !== sourceProjectId || !liveTarget || bodyLocked(liveTarget) || projectShapesFingerprint([liveTarget]) !== sourceFingerprint) return;
+    const stillWanted = () => iconTagReadRunRef.current === run && !historyViewStateRef.current && !sketchActiveRef.current;
+    if (!stillWanted()) return;
     if (!source.picture) {
-      await putIconOnTag(current.id, source);
+      await putIconOnTag(current.id, source, stillWanted);
       return;
     }
-    if (iconTagReadRunRef.current !== run || historyViewStateRef.current || sketchActiveRef.current) return;
     setQrCodePanelOpen(false);
     setToolInsertPanelOpen(false);
     // Counted, so that a second file for the same tag starts the window anew.
