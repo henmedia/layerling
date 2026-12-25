@@ -248,6 +248,12 @@ export function hollowAskOf(wall: number, openings: ShellOpenings, edges: ShellE
   return { edges, beyond: { ...extras, floor: extras.stack || extras.grid ? null : normalizeShellFloor(extras.floor, wall, openings) } };
 }
 
+/** The kernel did not answer in time: no refusal, a thinner wall may still come out. */
+const timedOut = ({ message }: { message: string }) => message.includes("Timed out waiting for the CAD worker");
+
+/** Whether only the kernel can build what is asked for besides the walls; a floor of its own the mesh gets level by level too. */
+const needsKernel = (beyond: HollowAsk["beyond"]) => Boolean(beyond?.stack || beyond?.grid || beyond?.dividers || beyond?.shelf);
+
 /** `from`, `to`: the walls it was said of. `meshToo`: the mesh was tried as well and gave no walls either. */
 export type KernelRefusal = { from: number; to: number; message: string; meshToo: boolean };
 
@@ -286,15 +292,20 @@ export class KernelRefusals {
     return JSON.stringify([body, shellOpenSides(openings), edges, floor ?? null, stack || null, stackFoot ?? null, grid ?? null, dividers ?? null, shelf ?? null]);
   }
 
-  /** `byLevels`: hollowed level by level instead (lib/sectionShell.ts), which goes on for walls the kernel would find thicker still, and for all of a body it did not finish. */
+  /**
+   * `byLevels`: hollowed level by level instead (lib/sectionShell.ts), which goes on for walls the kernel would find
+   * thicker still. So too where it did not finish in time; after a second such wall for all of them, as each step of
+   * the slider would wait a minute or more.
+   */
   add(shape: WorkplaneShape, wall: number, openings: ShellOpenings, { edges = "round", beyond }: HollowAsk = {}, { message = CANNOT_HOLLOW_MESSAGE, meshToo = false, byLevels = false }: { message?: string; meshToo?: boolean; byLevels?: boolean } = {}) {
     const holder = shape.importedMesh ?? this;
     const kept = this.known.get(holder) ?? new Map<string, KernelRefusal[]>();
     if (kept.size >= MAX_REFUSALS_KEPT) kept.clear();
     const cannot = message.includes(CANNOT_HOLLOW_MESSAGE), tooThick = message.includes(TOO_THICK_MESSAGE);
-    const anyWall = !meshToo && (cannot ? !this.saidOfOneWall(shape) : byLevels && !tooThick);
-    const refusal = { from: anyWall ? 0 : wall, to: anyWall || (byLevels && tooThick) ? Infinity : wall, message, meshToo };
     const key = this.keyOf(this.bodyKey(shape), openings, edges, beyond);
+    const late = byLevels && timedOut({ message });
+    const anyWall = !meshToo && (cannot ? !this.saidOfOneWall(shape) : late && (kept.get(key) ?? []).some((other) => timedOut(other) && other.from !== wall));
+    const refusal = { from: anyWall ? 0 : wall, to: anyWall || (byLevels && (tooThick || late)) ? Infinity : wall, message, meshToo };
     kept.set(key, [refusal, ...(kept.get(key) ?? []).filter(({ from, to }) => from !== refusal.from || to !== refusal.to)].slice(0, MAX_REFUSALS_KEPT));
     this.known.set(holder, kept);
   }
@@ -302,13 +313,14 @@ export class KernelRefusals {
   /**
    * The refusal that answers this. The kernel makes the plain walls before a floor of its own and all else, so where it
    * refused them it refuses these too. Not so the mesh: level by level a thinner floor may fit where the wall's does not.
+   * Nor where time ran out: what the mesh cannot make either is asked of the kernel again rather than turned down.
    */
   find(shape: WorkplaneShape, wall: number, openings: ShellOpenings, { edges = "round", beyond }: HollowAsk = {}): KernelRefusal | null {
     const kept = this.known.get(shape.importedMesh ?? this);
     if (!kept) return null;
     const body = this.bodyKey(shape);
     const at = (what: HollowAsk["beyond"]) => (kept.get(this.keyOf(body, openings, edges, what)) ?? []).filter(({ from, to }) => wall >= from && wall <= to);
-    const asked = at(beyond), plain = at(undefined);
+    const asked = at(beyond), plain = at(undefined).filter((refusal) => !needsKernel(beyond) || !timedOut(refusal));
     return asked.find(({ meshToo }) => meshToo) ?? asked[0] ?? (plain[0] ? { ...plain[0], meshToo: false } : null);
   }
 

@@ -134,6 +134,8 @@ function weldCorners(flat: ArrayLike<number>, corners: number) {
     const vx = flat[index * 3];
     const vy = flat[index * 3 + 1];
     const vz = flat[index * 3 + 2];
+    // No cell and no neighbour: each would be compared with all before it, and the file would say NaN.
+    if (!Number.isFinite(vx) || !Number.isFinite(vy) || !Number.isFinite(vz)) throw new Error("Mesh contains a non-finite vertex");
     const cellX = Math.floor(vx / OBJ_WELD_CELL);
     const cellY = Math.floor(vy / OBJ_WELD_CELL);
     const cellZ = Math.floor(vz / OBJ_WELD_CELL);

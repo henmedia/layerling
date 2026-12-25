@@ -335,6 +335,22 @@ describe("gp33-107: the round rims of an imported body", () => {
     }
   });
 
+  it("lets go of the points it looks the picked edges up with at once (gp33-124)", async () => {
+    const ready = await prepare([imported(moved(turned(CYLINDER, 64), [0, 0, 0], 64), "3mf")]);
+    const made = vi.spyOn(OcctKernel.prototype, "makeVertex");
+    const release = vi.spyOn(OcctKernel.prototype, "release");
+    try {
+      await treated("fillet", rim(ready.edges, 20).slice(0, 2), 3);
+      const points = made.mock.results.map((result) => result.value);
+      expect(points.length).toBeGreaterThan(0);
+      const letGo = new Set(release.mock.calls.map(([handle]) => handle));
+      expect(points.filter((point) => !letGo.has(point))).toEqual([]);
+    } finally {
+      made.mockRestore();
+      release.mockRestore();
+    }
+  });
+
   it("counts the time of the try that is taken, not of both, where a group is built twice", async () => {
     const part = imported(turned([[0, 0], [20, 0], [20, 26], [0, 26]], 48), "3mf");
     const bore = { ...imported(moved(turned([[0, 0], [5, 0], [5, 40], [0, 40]], 48), [0, 0, 0], 0), "3mf"), hole: true };

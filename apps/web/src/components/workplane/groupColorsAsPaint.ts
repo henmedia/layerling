@@ -7,7 +7,8 @@
  */
 import * as THREE from "three";
 import { acceleratedRaycast, computeBoundsTree, disposeBoundsTree, type MeshBVH } from "three-mesh-bvh";
-import { buildPartColoredMeshGeometry, getPartColoredMeshGeometry, lowestY, partColorsOffThread, PART_COLOR_TRIANGLE_LIMIT } from "@/components/workplane/viewportShapeObjects";
+import { callOffPartColorJob, partColorJobOf } from "@/components/workplane/partColorJobs";
+import { buildPartColoredMeshGeometry, getPartColoredMeshGeometry, lowestY, partColorsOffThread, partsResourceKey, PART_COLOR_TRIANGLE_LIMIT } from "@/components/workplane/viewportShapeObjects";
 import { DirectedEdgeTable } from "@/lib/edgeTable";
 import { exportColorOrder, exportFaceColors, multicolorExportSolids, resolvedExportColor, type PartColorSolid } from "@/lib/editorBooleans";
 import { restoreShapeBeforeEdgeTreatment } from "@/lib/edgeTreatmentHistory";
@@ -20,7 +21,7 @@ import { groupShowsPartColors } from "@/lib/groupColors";
 import { groupShowsPartPaint } from "@/lib/groupPaint";
 import { weldFlatOnGrid } from "@/lib/gridWeld";
 import { gridfinityLabelColor } from "@/lib/gridfinityLetterColor";
-import { loadedManifoldRuntime } from "@/lib/manifoldHandle";
+import { loadedManifoldRuntime, manifoldRevision } from "@/lib/manifoldHandle";
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
 import { canPaintShape, type PaintStroke, type PaintVec3 } from "@/lib/paint";
 import { dividedImportedMesh, facesBelow, paintBaseMesh, paintBodyMatrix, rebasePaintStrokes, withRebasedPaint } from "@/lib/paintMesh";
@@ -105,8 +106,38 @@ export function largeFaceColors(group: WorkplaneShape): string[] | null {
   }
 }
 
-/** The coloured mesh of the last large group, by its mesh: let go with the group, or for the next large one. */
-let lastLarge = new WeakMap<object, { parts: WorkplaneShape[]; geometry: THREE.BufferGeometry | null }>();
+type LargeColors = { mesh: object; geometry: THREE.BufferGeometry | null };
+
+/** The coloured mesh of the last large group, by its parts: let go with the group, or for the next large one. */
+let lastLarge = new WeakMap<object, LargeColors>();
+
+/** Those of all large groups an operation needs, for as long as one is at work: it reads the first after the last is found. */
+let largeAtWork: WeakMap<object, LargeColors> | null = null;
+let atWork = 0;
+
+/** Begins an operation; what is given back ends it, however often it is called. */
+function keepLargeAtWork(): () => void {
+  atWork += 1;
+  largeAtWork ??= new WeakMap();
+  let ended = false;
+  return () => {
+    if (ended) return;
+    ended = true;
+    atWork -= 1;
+    if (!atWork) largeAtWork = null;
+  };
+}
+
+function largeColorsOf(mesh: object, parts: WorkplaneShape[]): LargeColors | undefined {
+  return [largeAtWork?.get(parts), lastLarge.get(parts)].find((colors) => colors?.mesh === mesh);
+}
+
+function keepLargeColors(parts: WorkplaneShape[], colors: LargeColors): LargeColors {
+  // It is never drawn: nothing to free on the graphics card.
+  lastLarge = new WeakMap([[parts, colors]]);
+  largeAtWork?.set(parts, colors);
+  return colors;
+}
 
 /** Whether a group's mesh is cut into bands for its twist: its colours are found on the mesh itself, and go over to the bands. */
 const isTwisted = (group: WorkplaneShape) => Boolean(group.importedMesh) && shapeHasExtrudeDeform(group) && twistBandCount(group.extrudeTwist ?? 0) > 1;
@@ -138,12 +169,9 @@ function groupLook(group: WorkplaneShape): GroupLook | null {
       return { body: { ...withFaceColors({ ...withoutParts(group), kind: "mesh", color: "" }, quick), color }, cut: false, color };
     }
   }
-  if (large && lastLarge.get(mesh)?.parts !== group.groupedShapes) {
-    // It is never drawn: nothing to free on the graphics card.
-    lastLarge = new WeakMap();
-    lastLarge.set(mesh, { parts: group.groupedShapes, geometry: buildPartColoredMeshGeometry(mesh, group.groupedShapes) });
-  }
-  const geometry = large ? lastLarge.get(mesh)!.geometry : getPartColoredMeshGeometry({ ...group, importedMesh: mesh });
+  const geometry = large
+    ? (largeColorsOf(mesh, group.groupedShapes) ?? keepLargeColors(group.groupedShapes, { mesh, geometry: buildPartColoredMeshGeometry(mesh, group.groupedShapes) })).geometry
+    : getPartColoredMeshGeometry({ ...group, importedMesh: mesh });
   if (!geometry) return null;
   const position = geometry.getAttribute("position");
   const color = geometry.getAttribute("color");
@@ -895,21 +923,41 @@ export function coloredGroupAsPaintedBody(shape: WorkplaneShape): WorkplaneShape
 /**
  * Loads the kernel that divides a face two parts share, where one of the shapes needs it, a group that is not cut and a
  * bundle among them, for what is made of them: it may still be on its way after a design was opened. Then waits for the
- * colours of cut groups the worker is still finding, or is to find.
+ * colours of cut groups the worker is still finding, or is to find: all there are in the shapes, or with `forFile` only
+ * those forColorFile reads. A `signal` calls off what no one else waits for.
  */
-export async function readyForGroupColors(shapes: readonly WorkplaneShape[]): Promise<void> {
+export async function readyForGroupColors(shapes: readonly WorkplaneShape[], { signal, forFile = false }: { signal?: AbortSignal; forFile?: boolean } = {}): Promise<void> {
   const needed = (shape: WorkplaneShape): boolean => isColoredCutGroup(shape)
     || Boolean(shape.groupedShapes?.length && !shape.importedMesh && !shape.hole && groupShowsPartColors(shape)) || Boolean(shape.groupedShapes?.some(needed));
   if (!loadedManifoldRuntime() && shapes.some(needed)) await getManifoldRuntime().catch(() => null);
   // Colours that would hold the page are found off it first (partColorsOffThread); without a worker groupLook finds them.
-  const groups = (shape: WorkplaneShape): WorkplaneShape[] => [...(isColoredCutGroup(shape) ? [shape] : []), ...(shape.groupedShapes ?? []).flatMap(groups)];
-  await Promise.all(shapes.flatMap(groups).map(({ importedMesh, groupedShapes }) => {
-    const [mesh, parts] = [importedMesh!, groupedShapes ?? []];
-    return partColorsOffThread(mesh, parts, lastLarge.get(mesh)?.parts === parts ? undefined : (geometry) => {
-      lastLarge = new WeakMap();
-      lastLarge.set(mesh, { parts, geometry });
-    });
-  }));
+  if (signal?.aborted) return;
+  const all = (shape: WorkplaneShape): WorkplaneShape[] => [...(isColoredCutGroup(shape) ? [shape] : []), ...(shape.groupedShapes ?? []).flatMap(all)];
+  const letLargeGo = keepLargeAtWork();
+  try {
+    await Promise.all(shapes.flatMap(forFile ? coloredForFile : all).map(({ importedMesh, groupedShapes }) => {
+      const [mesh, parts] = [importedMesh!, groupedShapes ?? []];
+      const known = largeColorsOf(mesh, parts);
+      if (known) keepLargeColors(parts, known);
+      const found = partColorsOffThread(mesh, parts, known ? undefined : (geometry) => { keepLargeColors(parts, { mesh, geometry }); });
+      if (signal && !known && mesh.triangleCount > PART_COLOR_TRIANGLE_LIMIT) callOffWith(signal, mesh, parts, found);
+      return found;
+    }));
+  } finally {
+    // What was waited for is read at once, before this.
+    setTimeout(letLargeGo, 0);
+  }
+}
+
+/** Calls the search for a large group's colours off with `signal`, unless another step waits for it. Those of a smaller one the view may want. */
+function callOffWith(signal: AbortSignal, mesh: object, parts: WorkplaneShape[], found: Promise<void>) {
+  // The key partColorsOffThread asks under: a large group is only looked at there with a painted part.
+  const job = partColorJobOf(mesh, `${partsResourceKey(parts)}:${manifoldRevision()}`);
+  if (!job) return;
+  const callOff = () => { if (job.waiting < 2) callOffPartColorJob(mesh, job.key); };
+  signal.addEventListener("abort", callOff, { once: true });
+  const done = () => signal.removeEventListener("abort", callOff);
+  void found.then(done, done);
 }
 
 /** Whether a texture with its pattern as a part of its own is the shape or lies in it. */
@@ -939,9 +987,18 @@ function patternColors(group: WorkplaneShape) {
  * joined and cut as one body too, and its two halves take the colours of its parts, on the cut faces as well.
  */
 export async function splitShapesByPlaneInColors(...[targets, plane, stillCurrent, signal, connectors, stretch, rebuildGroup, stretchOptions]: Parameters<typeof splitShapesByPlaneOffThread>) {
-  await readyForGroupColors(targets);
-  // A stretch moves what lies beyond its plane away from its parts.
-  return splitShapesByPlaneOffThread(targets, plane, stillCurrent, signal, connectors, stretch, rebuildGroup, stretchOptions, coloredGroupAsPaintedBody, stretch === undefined ? halfInColors : undefined);
+  const letLargeGo = keepLargeAtWork();
+  // Called off, a cut may never answer.
+  signal?.addEventListener("abort", letLargeGo, { once: true });
+  if (signal?.aborted) letLargeGo();
+  try {
+    await readyForGroupColors(targets);
+    // A stretch moves what lies beyond its plane away from its parts.
+    return await splitShapesByPlaneOffThread(targets, plane, stillCurrent, signal, connectors, stretch, rebuildGroup, stretchOptions, coloredGroupAsPaintedBody, stretch === undefined ? halfInColors : undefined);
+  } finally {
+    signal?.removeEventListener("abort", letLargeGo);
+    letLargeGo();
+  }
 }
 
 /** Half of a group that is not cut, in the colours of its parts. */
@@ -957,11 +1014,20 @@ function halfInColors(target: WorkplaneShape, half: WorkplaneShape): WorkplaneSh
 /** separateMeshParts, the pieces of a cut group showing its parts' colours keeping them as paint: a piece of several has no one colour. */
 export const separateMeshPartsInColors = (shape: WorkplaneShape) => separateMeshParts(coloredGroupAsPaintedBody(shape));
 
+/** Whether a group goes into a file that keeps colours part by part. */
+const goesByParts = (shape: WorkplaneShape) => Boolean(shape.groupedShapes?.length) && (shape.groupOperation === "bundle" || (!shape.importedMesh && groupShowsPartColors(shape)));
+
+/** The cut groups forColorFile asks the colours of. */
+function coloredForFile(shape: WorkplaneShape): WorkplaneShape[] {
+  if (shape.hidden || shape.hole) return [];
+  return goesByParts(shape) ? shape.groupedShapes!.flatMap(coloredForFile) : isColoredCutGroup(shape) ? [shape] : [];
+}
+
 /** A body as it goes into a file that keeps colours: a cut group showing its parts' colours as one painted body, in a bundle or an uncut group too. */
 function forColorFile(shape: WorkplaneShape): WorkplaneShape {
   if (shape.hidden || shape.hole) return shape;
-  if (shape.groupedShapes?.length && (shape.groupOperation === "bundle" || (!shape.importedMesh && groupShowsPartColors(shape)))) {
-    const parts = shape.groupedShapes.map(forColorFile);
+  if (goesByParts(shape)) {
+    const parts = shape.groupedShapes!.map(forColorFile);
     return parts.some((part, index) => part !== shape.groupedShapes![index]) ? { ...shape, groupedShapes: parts } : shape;
   }
   const body = orWithout(() => coloredGroupAsPaintedBody(shape), () => shape);
@@ -976,7 +1042,7 @@ function forColorFile(shape: WorkplaneShape): WorkplaneShape {
  */
 export async function meshExportFileInColors(...[shapes, format, title, thumbnail, options]: Parameters<typeof meshExportFileOffThread>) {
   if (format === "stl") return meshExportFileOffThread(shapes, format, title, thumbnail, options);
-  await readyForGroupColors(shapes);
+  await readyForGroupColors(shapes, { forFile: true });
   const bodies = shapes.map(forColorFile);
   // Only another shape can cut one, and with it the parts inside are asked for.
   const groups = shapes.length > 1 ? shapes.map((shape, index) => (bodies[index] === shape ? null : shape)) : undefined;

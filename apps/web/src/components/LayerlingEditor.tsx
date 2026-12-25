@@ -21882,7 +21882,7 @@ export function LayerlingEditor({
     const target = simplifyToolShape;
     if (!target?.importedMesh || bodyLocked(target)) return;
     const sourceProjectId = projectInfoRef.current.projectId;
-    await readyForGroupColors([target]);
+    await readyForGroupColors([target], { signal });
     if (signal.aborted) return;
     const painted = coloredGroupAsPaintedBody(target);
     // Its own triangles count: as a painted body it can have more, where the colours divide them.
