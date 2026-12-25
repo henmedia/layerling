@@ -171,3 +171,21 @@ describe("gp33-119: the cavity takes away what it should", () => {
     expect(floor - slices[0]).toBeGreaterThan(10);
   });
 });
+
+describe("gp33-119: no splinters where the walls leave no room", () => {
+  const halfPipe = () => single(cad.cut(turned([[10, 0], [15, 0], [15, 20], [10, 20]]), cad.translate(cad.makeBox(40, 30, 20), -20, -5, -20)));
+
+  it("half a pipe whose two walls fill it is refused, and hollowed just before", () => {
+    const pipe = halfPipe();
+    for (const open of ["none", "top", "bottom", "top-bottom"] as const) {
+      expect(() => shellSolid(cad, pipe, 2.5, open), open).toThrow(TOO_THICK_MESSAGE);
+      expectSound(shellSolid(cad, pipe, 2.49, open));
+    }
+  });
+
+  it("the thin pin left in a cylinder stays", () => {
+    const pin = shellSolid(cad, rod(10, 0, 20), 9.99, "none");
+    expect(cad.isValid(pin)).toBe(true);
+    expect(cad.subShapeCount(pin, "shell")).toBe(2);
+  });
+});

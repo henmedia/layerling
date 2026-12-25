@@ -1074,7 +1074,11 @@ function hollowedThroughOutline(
     const cavityVolume = cavities.reduce((sum, cavity) => sum + cad.getVolume(cavity), 0);
     const bent = asPolygon && Math.abs(cad.getVolume(prisms[0]) - cad.getVolume(solid)) > cad.getVolume(solid) * 1e-6;
     const upright = cavities.reduce((sum, cavity) => sum + cad.getSurfaceArea(cavity), 0) - (2 * cavityVolume) / (high - low);
-    if (outlines.length > 1 && !(2 * cavityVolume > upright * (bent ? OUTLINE_DEFLECTION : 1e-6))) return null;
+    if (!(2 * cavityVolume > upright * OUTLINE_DEFLECTION)) {
+      if (outlines.length > 1 && (bent || !(2 * cavityVolume > upright * 1e-6))) return null;
+      // Without a hole a cavity as narrow as that may be a right one, the pin left in a cylinder; a splinter lies nearer to the outline than the wall.
+      if (inside.some((face) => cad.distanceBetween(face, outlines[0].wire) < thickness - (bent ? 1e-3 : 1e-5))) return null;
+    }
     // What a cavity standing upright in the body takes away.
     const taken = (cavityVolume * (Math.min(high, bounds.ymax) - Math.max(low, bounds.ymin))) / (high - low);
     for (const prism of prisms) {
