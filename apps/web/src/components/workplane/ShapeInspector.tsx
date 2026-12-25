@@ -15293,7 +15293,7 @@ export function SurfaceTextureCard({
                   {looseBricks ? (
                     <>
                       {percent("surfaceBrickSizes", t("inspector.surfaceBrickSizes"), settings.brickSizes, (brickSizes) => set({ brickSizes }))}
-                      {percent("surfaceBrickPlaster", t("inspector.surfaceBrickPlaster"), settings.brickPlaster, (brickPlaster) => set({ brickPlaster }))}
+                      {range("surfaceBrickPlaster", t("inspector.surfaceBrickPlaster"), Math.round(settings.brickPlaster * 100), [0, Math.round(SURFACE_TEXTURE_LIMITS.brickPlaster[1] * 100)], 1, (share) => set({ brickPlaster: share / 100 }))}
                       {settings.brickPlaster > 0 ? (
                         <>
                           {range("surfaceBrickPlasterHole", t("inspector.surfaceBrickPlasterHole"), settings.brickPlasterHole, SURFACE_TEXTURE_LIMITS.brickPlasterHole, 0.5, (brickPlasterHole) => set({ brickPlasterHole }))}

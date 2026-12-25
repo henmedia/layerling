@@ -658,7 +658,7 @@ function buildMeshMadeExact(brep: Brep, shape: WorkplaneShape, budget: ExactExpo
           remap[vi] = -1;
         }
       }
-      const solid = (shape.name === LOOSE_PLASTER_NAME ? plasterPieceSolid(kernel, piecePositions, corners) : null)
+      const solid = (shape.name === LOOSE_PLASTER_NAME && shape.importedMesh?.sourceFormat === "json" ? plasterPieceSolid(kernel, piecePositions, corners) : null)
         ?? exactOrFlatSolid(kernel, piecePositions, corners, budgetMs, budget.until);
       if (solid === null) return { skip: `${MESH_NOT_EXACT_REASON}: its faces did not close into a solid` };
       handles.push(solid);

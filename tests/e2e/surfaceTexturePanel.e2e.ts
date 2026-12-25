@@ -642,6 +642,8 @@ describe("the surface texture card in a shape's settings", () => {
     await act(async () => button(panel, "Apply texture")!.click());
     expect(calls.applied[0]).toMatchObject({ pattern: "bricks", patternPart: true, brickLoose: true, brickSizes: 0, brickPlaster: 0 });
     expect(card(panel).textContent).toContain("Plaster over the bricks (%)");
+    // As far as the setting goes (95 %): the end of the slider would do nothing.
+    expect([...card(panel).querySelectorAll<HTMLInputElement>("input[type=range]")].map((input) => input.max)).toContain("95");
     // The rest of the plaster's settings come with the plaster.
     expect(card(panel).textContent).not.toContain("Size of the bare patches");
   });

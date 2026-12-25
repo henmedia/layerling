@@ -909,7 +909,7 @@ export function surfaceTextureResultShape(
 ): WorkplaneShape | null {
   if (outcome.stats.nothing) return null;
   if (outcome.part && surfacePatternPartWay(settings, layers)) {
-    const color = settings.patternColor || surfacePatternPartOf(previous)?.color || surfacePatternColor(settings, source.color);
+    const color = settings.patternColor || looseBrickColors(previous).brick || surfacePatternColor(settings, source.color);
     const bundle = surfacePatternBundle(source, outcome.positions, outcome.part, settings, { color, patternName }, createdAt, layers);
     if (bundle) return bundle;
   }
