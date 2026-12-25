@@ -1401,6 +1401,24 @@ scenes["profile-bar"] = async (ctx) => {
   await quiet(ctx);
   await ctx.shot("profile-bar");
 };
+// A dome, a dish, a ring and a bean out of the one shape (Discussion #3065).
+scenes["shaped-cylinder"] = async (ctx) => {
+  await freshEditor(ctx);
+  const base = { kind: "shapedCylinder", width: 40, depth: 40 };
+  const ids = [
+    await create(ctx, { ...base, x: 32, z: 32, height: 20, shapedTop: 9, color: "#4f9fd0" }),
+    await create(ctx, { ...base, x: 28, z: -26, height: 10, shapedTop: -6, shapedBottomMode: "follow", color: "#e8b84a" }),
+    await create(ctx, { ...base, x: -28, z: 26, height: 14, shapedTop: 3, shapedWall: 6, color: "#6fb36f" }),
+    await create(ctx, { ...base, x: -26, z: -26, width: 46, depth: 34, height: 14, shapedTop: 4, shapedSide: -45, shapedWidest: 45, shapedFullness: 20, color: "#d98cae" }),
+  ];
+  await ctx.wait(2500);
+  await select(ctx, ids);
+  await frameSelection(ctx);
+  await select(ctx, [ids[0]]);
+  await ctx.reveal(ctx.t("prop.shapedTop"));
+  await quiet(ctx);
+  await ctx.shot("shaped-cylinder");
+};
 // The snap peg is the Nordic Hook shape with its part set to Snap Peg, so it is made that way.
 scenes["skadis-snap-peg"] = async (ctx) => {
   await freshEditor(ctx);
