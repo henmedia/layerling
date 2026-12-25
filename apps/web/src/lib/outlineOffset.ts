@@ -13,8 +13,9 @@ import { carryShapePivot } from "@/lib/rotationPivot";
 import { outlineSketchProfile } from "@/lib/sectionSketch";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import { sketchPoseOf } from "@/lib/sketchPlacement";
-import { MIN_SKETCH_STROKE_WIDTH, strokeEdgeChamfer } from "@/lib/sketchStroke";
+import { MIN_SKETCH_STROKE_WIDTH, normalizeSketchStroke, strokeEdgeChamfer } from "@/lib/sketchStroke";
 import { textOffsetAsFill } from "@/lib/textFillChoice";
+import { textKeyringsOf } from "@/lib/textGeometry";
 import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds, shapeDepth, shapeHasShapeDeform, shapeWidth, withHoleMode } from "@/lib/workplaneShapes";
 import type { ShellEdges, SketchProfile, WorkplaneShape } from "@/types/layerling";
 
@@ -275,13 +276,32 @@ export async function outlineOffsetShape(shape: WorkplaneShape, distance: number
 /** Joins the grown parts of a group into one body again; null when that fails. */
 export type JoinParts = (parts: WorkplaneShape[]) => Promise<WorkplaneShape | null>;
 
+/**
+ * A straight text out of a resized group with the line round its letters as wide as the group draws it: opened, its box
+ * has the group's stretch and its line its old width, so its letters are not those of the group. Null for a text with
+ * other sizes in mm (a key ring, a letter edge, the layers of a name tag). Curved text brings its line along.
+ */
+function withLineOfGroup(opened: WorkplaneShape, before: WorkplaneShape): WorkplaneShape | null {
+  if (opened.kind !== "text" || opened.textCurved) return opened;
+  const wider = shapeWidth(opened) / shapeWidth(before);
+  const sameLetters = Math.abs(wider - 1) <= 1e-6;
+  if (sameLetters && Math.abs(opened.height / before.height - 1) <= 1e-6) return opened;
+  if (opened.textEdge || opened.textFlush || opened.textBack || opened.textBackFill || opened.textCable || opened.textPlate) return null;
+  if (sameLetters) return opened;
+  if (textKeyringsOf(opened).length) return null;
+  const stroke = normalizeSketchStroke(opened.textStroke);
+  return stroke ? { ...opened, textStroke: { ...stroke, width: stroke.width * wider } } : opened;
+}
+
 /** The parts of a group of solids only, groups inside it opened too; null when anything else is among them. */
 function solidPartsOf(group: WorkplaneShape): WorkplaneShape[] | null {
   // A plain group often says nothing of how it is put together. One with a body of its own is no longer its parts joined.
   if (group.hole || (group.groupOperation ?? "group") !== "group") return null;
   if (shapeHasShapeDeform(group) || group.edgeTreatments?.length || group.cadBrep || group.surfaceTexture || group.cylinderWrap || group.vase || !groupOpensAsDrawn(group)) return null;
   const parts: WorkplaneShape[] = [];
-  for (const part of restoreGroupedChildren(group)) {
+  for (const [index, opened] of restoreGroupedChildren(group).entries()) {
+    const part = withLineOfGroup(opened, group.groupedShapes![index]);
+    if (!part) return null;
     // A hidden part would be gone from the group that is built anew.
     if (part.hidden || part.hole) return null;
     if (!part.groupedShapes?.length) {

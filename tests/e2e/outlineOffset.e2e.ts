@@ -431,4 +431,16 @@ describe("a group of flat bodies", () => {
     expect(groupOpensAsDrawn(even)).toBe(true);
     expectGrownBy(even, await offsetThroughOutlines(even, D, false, "round", joinParts));
   }, 60_000);
+
+  it.each([["Outline", "center"], ["Wider", "grow"], ["Inner line", "inside"]] as const)("keeps the line round the letters as wide as a resized group draws it (%s)", async (_name, align) => {
+    const lined = (id: string, x: number, extra: Partial<WorkplaneShape> = {}) => text({ id, text: "Lf", width: 30, size: 30, depth: 20, x, textStroke: stroke(align, 1), ...extra });
+    const group = (await joinParts([lined("a", 0), lined("b", 32, { rotation: 20 })]))!;
+    for (const by of [2, 0.6]) {
+      const resized = { ...group, width: shapeWidth(group) * by, size: shapeWidth(group) * by, depth: shapeDepth(group) * by, height: group.height * by };
+      expectGrownBy(resized, await offsetThroughOutlines(resized, D, false, "round", joinParts));
+    }
+    // Other sizes in mm the group stretches go the kernel's way.
+    const ringed = (await joinParts([lined("a", 0, { textKeyring: { side: "left", diameter: 4, offset: 3, ear: true } as WorkplaneShape["textKeyring"] }), lined("b", 60)]))!;
+    expect(await offsetThroughOutlines({ ...ringed, width: shapeWidth(ringed) * 2, size: shapeWidth(ringed) * 2, depth: shapeDepth(ringed) * 2 }, D, false, "round", joinParts)).toBeNull();
+  }, 60_000);
 });
