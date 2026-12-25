@@ -373,7 +373,7 @@ import { tangentCadEdgeChain } from "@/lib/cadEdgeChain";
 import { pickFaceEdgesSelection } from "@/lib/cadFaceEdges";
 import { revolveEditVerticalTurn, sketchEditTurn, sketchEditTurnOnPlate, turnedSketchProfile, type SketchEditTurn } from "@/lib/sketchEditTurn";
 import { movedWithEditedOutline, placedLikeExisting, placeKeepingBase, placeSketchShape, sketchBodyAnchor, sketchPoseOf, type SketchAnchor } from "@/lib/sketchPlacement";
-import { openedSketch, sketchEditChange, type OpenedSketch } from "@/lib/sketchEditChange";
+import { openedSketch, sameSketchInput, sketchEditChange, type OpenedSketch, type SketchInput } from "@/lib/sketchEditChange";
 import { sketchNumbersUsable } from "@/lib/sketchNumbers";
 import { notesWithSketchNotes, resolvedInitialSketchNotes, sketchNoteFrame } from "@/lib/sketchNotes";
 import { useSketchNotes } from "@/lib/useSketchNotes";
@@ -8982,6 +8982,9 @@ export function LayerlingEditor({
   }, [sketchActive, sketchOperation, sketchProfile]);
 
   const sketchFinishBusyRef = useRef(false);
+  // What the open sketch would be built from right now.
+  const sketchInputRef = useRef<SketchInput>({ profile: sketchProfile, operation: sketchOperation, revolve: sketchRevolveSettings });
+  sketchInputRef.current = { profile: sketchProfile, operation: sketchOperation, revolve: sketchRevolveSettings };
 
   const finishSketch = useCallback(async () => {
     if (sketchFinishBusyRef.current) return;
@@ -9109,6 +9112,7 @@ export function LayerlingEditor({
     };
     let resolved: WorkplaneShape | null;
     const session = sketchSessionRef.current;
+    const builtFrom: SketchInput = { profile: sketchProfile, operation: sketchOperation, revolve: sketchRevolveSettings };
     sketchFinishBusyRef.current = true;
     try {
       if (switchedBody) {
@@ -9187,6 +9191,13 @@ export function LayerlingEditor({
     }
     if (!sketchActiveRef.current || projectInfoRef.current.projectId !== sourceProjectId) return;
     if (sketchSessionRef.current !== session) return;
+    // Drawn on or set otherwise while the body was built: closing the sketch lost that. It stays open with it, to be
+    // finished again (Audit gp35-27).
+    if (!sameSketchInput(builtFrom, sketchInputRef.current)) {
+      const { operation } = sketchInputRef.current;
+      setNotice(t("status.sketchOperationChanged", { operation: t(operation === "revolve" ? "sketch.modeBadgeRevolve" : operation === "sweep" ? "sketch.modeBadgeSweep" : "sketch.modeBadgeExtrude") }), true);
+      return;
+    }
     if (edited) {
       // Gone or locked meanwhile (an AI did it): the sketch stays open, and a locked body says so.
       const currentEdited = shapesRef.current.find((shape) => shape.id === edited.id);
