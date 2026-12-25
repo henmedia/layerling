@@ -1,9 +1,15 @@
 import { setFlagsFromString } from "node:v8";
 import { runInNewContext } from "node:vm";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { coloredGroupAsPaintedBody } from "@/components/workplane/groupColorsAsPaint";
-import { PART_COLOR_TRIANGLE_LIMIT } from "@/components/workplane/viewportShapeObjects";
+import { buildPartColoredMeshGeometry, PART_COLOR_TRIANGLE_LIMIT } from "@/components/workplane/viewportShapeObjects";
 import type { WorkplaneShape } from "@/types/layerling";
+
+vi.mock("@/components/workplane/viewportShapeObjects", async (original) => {
+  const module = await original<typeof import("@/components/workplane/viewportShapeObjects")>();
+  // A group is large from fewer triangles on here, to be quick.
+  return { ...module, PART_COLOR_TRIANGLE_LIMIT: 3000, buildPartColoredMeshGeometry: vi.fn(module.buildPartColoredMeshGeometry) };
+});
 
 const CELLS = Math.ceil(Math.sqrt(PART_COLOR_TRIANGLE_LIMIT / 2)) + 1;
 const SIZE = 40;
@@ -35,6 +41,12 @@ function lookOnce(): WeakRef<object> {
   const body = coloredGroupAsPaintedBody(group);
   expect(body.groupedShapes).toBeUndefined();
   expect(body.paint?.length).toBeGreaterThan(0);
+  // Another step on the same group finds them again, other parts are looked at anew.
+  coloredGroupAsPaintedBody({ ...group, name: "again" });
+  expect(vi.mocked(buildPartColoredMeshGeometry)).toHaveBeenCalledTimes(1);
+  coloredGroupAsPaintedBody({ ...group, groupedShapes: [...group.groupedShapes!] });
+  expect(vi.mocked(buildPartColoredMeshGeometry)).toHaveBeenCalledTimes(2);
+  vi.mocked(buildPartColoredMeshGeometry).mockClear();
   return new WeakRef(group.importedMesh!);
 }
 
