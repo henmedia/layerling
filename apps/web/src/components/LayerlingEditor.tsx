@@ -7509,6 +7509,12 @@ export function LayerlingEditor({
         setNotice(t("status.edgeRemoveChanged"));
         return;
       }
+      // Opened while the edges were sought: the body stays as it is behind it (Audit gp35-27).
+      if (historyViewStateRef.current) {
+        setNotice(t("status.historyViewBlocksEdits"));
+        return;
+      }
+      if (sketchActiveRef.current) return;
     }
     if (busyBodyPanelRef.current) {
       setNotice(t("status.faceToolOtherTool"));
