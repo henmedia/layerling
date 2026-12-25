@@ -119,4 +119,18 @@ describe("a box with loose bricks (Discussion #3023), exported", () => {
     const soup = analyzeTriangleSoup(faces.flatMap((face) => face.flatMap((index) => vertices[index])));
     expect({ open: soup.boundaryEdges, nonManifold: soup.nonManifoldEdges }).toEqual({ open: 0, nonManifold: 0 });
   }, 60_000);
+
+  it("leaves no broken edge in an STL where bricks and plaster meet, laid in several ways", async () => {
+    // Only touching, plaster and bricks shared up to 25 edges of four faces on a wall as large as this one.
+    const wall = canonicalizeShape({ ...box, width: 80, depth: 60, size: 80, height: 40 });
+    for (const [seed, more] of [[1, {}], [3, {}], [1, { brickVary: 0.5, brickSizes: 0.5 }], [3, { brickVary: 0.5, brickSizes: 0.5 }]] as const) {
+      const settings = normalizeSurfaceTexture({ pattern: "bricks", patternPart: true, brickLoose: true, brickPlaster: 0.6, spacing: 10, brickHeight: 5, brickJoint: 1, depth: 1, seed, ...more });
+      const { bricks, plaster } = looseBricks((await kernel.runtime) as never, surfaceTextureInput(wall), settings);
+      const bundle = (await looseBricksBundle(wall, bricks, settings, { color: "#ffffff", name: "Brick" }, { positions: plaster!, color: "#33983d", name: "Plaster" }, () => { throw new Error("no brick of a box is cut"); }))!;
+      const { solids, meshes, cut } = await exportBodiesWithLooseHoles(visibleExportShapes([bundle]).visible);
+      const { meshes: [joined] } = await unionOverlappingExportMeshes(solids, meshes, cut);
+      const soup = analyzeTriangleSoup(joined.faces.flatMap((face) => face.flatMap((index) => joined.vertices[index])));
+      expect({ open: soup.boundaryEdges, nonManifold: soup.nonManifoldEdges }).toEqual({ open: 0, nonManifold: 0 });
+    }
+  }, 60_000);
 });

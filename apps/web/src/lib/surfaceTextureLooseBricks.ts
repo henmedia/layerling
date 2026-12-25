@@ -27,8 +27,8 @@ import { prepareSurfaceBase } from "@/lib/surfaceTextureMesh";
  * faces with bricks both keep clear of the other's, so no two bricks lie in each other.
  *
  * Plaster over the bricks is one layer over all these faces, higher than the bricks, with ragged patches crumbled away
- * straight down to the wall. Bricks that lie under it whole are left out, the others are taken out of the plaster, so the
- * parts touch and do not lie in each other.
+ * straight down to the wall. Bricks that lie under it whole are left out, the others are taken out of the plaster but for
+ * a hair (PLASTER_LAP), so the parts hold together and hardly lie in each other.
  *
  * Everything is worked out in the inside frame (x right, y up, z to the viewer), in which the triangles come in.
  */
@@ -53,7 +53,7 @@ export type LooseBricks = {
   curved: boolean;
   /** More bricks than LOOSE_BRICKS_MAX: none are given. */
   tooMany: boolean;
-  /** The plaster over the bricks, its triangles in the inside frame, the bricks taken out of it; null without. */
+  /** The plaster over the bricks, its triangles in the inside frame, the bricks taken out of it; null without, or when nothing of it is left. */
   plaster: Float64Array | null;
 };
 
@@ -422,6 +422,11 @@ const PLASTER_EMBED = 0.1;
 
 /** How far a wall's layer stops before the outside of the next wall's, mm: flush, a hair's difference left slivers in the corner. */
 const PLASTER_SHORT = 0.02;
+/**
+ * How far a brick reaches into the plaster round it, mm: only touching, the two shared single edges where they met corner
+ * to corner, edges of four faces in the STL that a slicer reports as broken. A file with colours takes it out again.
+ */
+const PLASTER_LAP = 0.02;
 
 /** Turns a wall's (u, v, out) into the inside frame. */
 const wallMatrix = ({ u, v, n, d }: Wall): Mat4 => [...u, 0, ...v, 0, ...n, 0, n[0] * d, n[1] * d, n[2] * d, 1];
@@ -558,9 +563,11 @@ function plasterOver(runtime: ManifoldToplevel, flats: readonly Flat[], laid: Re
     const wallOf = new Map(flats.map(({ id, wall }) => [id, wall]));
     const off = patches.list.map(({ id, outline }) => pulled(keep(new runtime.CrossSection([outline], "NonZero")), wallOf.get(id)!, -2 * PLASTER_EMBED, high + 1));
     for (const { center, u, v, n, size: [w, h, d], outline } of bricks) {
+      // Smaller all round but at its back, which lies in the wall.
+      const lap = Math.min(PLASTER_LAP, d / 4);
       const block = outline
-        ? keep(keep(keep(new runtime.CrossSection(outline, "EvenOdd")).extrude(d)).translate([0, 0, -d / 2]))
-        : keep(runtime.Manifold.cube([w, h, d], true));
+        ? keep(keep(keep(keep(new runtime.CrossSection(outline, "EvenOdd")).offset(-lap, "Miter")).extrude(d - lap)).translate([0, 0, -d / 2]))
+        : keep(keep(runtime.Manifold.cube([w - 2 * lap, h - 2 * lap, d - lap], true)).translate([0, 0, -lap / 2]));
       off.push(keep(block.transform([...u, 0, ...v, 0, ...n, 0, ...center, 1])));
     }
     // Cutting leaves points closer than a file can tell apart, which would come back as open edges.

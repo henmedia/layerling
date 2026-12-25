@@ -365,7 +365,7 @@ describe("plaster over loose bricks", () => {
     expect(laid.length).toBeGreaterThan(70);
   }, 60_000);
 
-  it("is one closed layer over the bricks, touching them without lying in them, over ten seeds", () => {
+  it("is one closed layer over the bricks, lying in them by no more than a hair, over ten seeds", () => {
     const input = surfaceTextureInput(box());
     const all = lay(input).bricks.length;
     for (let seed = 1; seed <= 10; seed += 1) {
@@ -374,7 +374,12 @@ describe("plaster over loose bricks", () => {
       expect({ open: soup.boundaryEdges, nonManifold: soup.nonManifoldEdges }).toEqual({ open: 0, nonManifold: 0 });
       const layer = solid(plaster!);
       expect(layer.volume()).toBeGreaterThan(100);
-      expect(layer.intersect(runtime.Manifold.union(laid.map((brick) => solidOf(brick)))).volume()).toBeLessThan(layer.volume() * 1e-3);
+      const shared = layer.intersect(runtime.Manifold.union(laid.map((brick) => solidOf(brick))));
+      expect(shared.volume()).toBeGreaterThan(0);
+      expect(shared.volume()).toBeLessThan(layer.volume() * 0.02);
+      // Nothing of a brick deeper than 0.02 mm under its faces is plaster.
+      const inner = laid.map((brick) => solidOf({ ...brick, size: brick.size.map((value) => value - 0.05) as LooseBrick["size"] }));
+      expect(layer.intersect(runtime.Manifold.union(inner)).volume()).toBeLessThan(layer.volume() * 1e-5);
       // Bricks under it whole are left out, and it stands 0.4 mm out over the 1 mm of the others.
       expect(laid.length).toBeLessThan(all);
       expect(laid.length).toBeGreaterThan(5);
@@ -425,15 +430,31 @@ describe("plaster over loose bricks", () => {
     expect(solid(lay(surfaceTextureInput(box()), { brickPlaster: 0.9, masks: [mask] }).plaster!).boundingBox().max[0]).toBeLessThan(0.01);
   }, 60_000);
 
-  it("is the bundle's last part in a colour of its own, which may change without a question", async () => {
+  it("comes right after the body in a colour of its own, which may change without a question", async () => {
     const bundle = await bundleOf(box(), { brickPlaster: 0.6 });
     const parts = bundle.groupedShapes!;
-    expect(parts.at(-1)).toMatchObject({ name: "Plaster", kind: "mesh", color: "#eeeeee" });
+    // Before the bricks: a 3MF then cuts it once by all of them, not every brick by it (minutes for a house).
+    expect(parts[1]).toMatchObject({ name: "Plaster", kind: "mesh", color: "#eeeeee" });
+    expect(parts.slice(2).every((part) => part.name === "Brick")).toBe(true);
     expect(looseBricksChanged(bundle)).toBe(false);
-    const coloured = { ...bundle, groupedShapes: parts.map((part, index) => (index === parts.length - 1 ? { ...part, color: "#ffcc00" } : part)) };
+    const coloured = { ...bundle, groupedShapes: parts.map((part, index) => (index === 1 ? { ...part, color: "#ffcc00" } : part)) };
     expect(looseBricksChanged(coloured)).toBe(false);
     expect(looseBrickColors(coloured)).toEqual({ brick: "#aa5533", plaster: "#ffcc00" });
-    expect(looseBricksChanged({ ...bundle, groupedShapes: parts.slice(0, -1) })).toBe(true);
+    // One brick in another colour is work of its own, wherever it stands.
+    for (const at of [2, parts.length - 1]) {
+      expect(looseBricksChanged({ ...bundle, groupedShapes: parts.map((part, index) => (index === at ? { ...part, color: "#ffcc00" } : part)) })).toBe(true);
+    }
+    expect(looseBricksChanged({ ...bundle, groupedShapes: parts.filter((_, index) => index !== 1) })).toBe(true);
     expect(shapeUnderSurfaceTexture(bundle)).toMatchObject({ kind: "box", name: "Wall" });
+  }, 60_000);
+
+  it("takes no brick for the plaster where the patches leave none of it", async () => {
+    const settings = { brickPlaster: 0.01, brickPlasterHole: 100 };
+    expect(lay(surfaceTextureInput(box()), settings).plaster).toBeNull();
+    const bundle = await bundleOf(box(), settings);
+    expect(looseBrickColors(bundle)).toEqual({ brick: "#aa5533", plaster: undefined });
+    expect(looseBricksChanged(bundle)).toBe(false);
+    const parts = bundle.groupedShapes!;
+    expect(looseBricksChanged({ ...bundle, groupedShapes: parts.map((part, index) => (index === parts.length - 1 ? { ...part, color: "#ffcc00" } : part)) })).toBe(true);
   }, 60_000);
 });
