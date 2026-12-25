@@ -5372,6 +5372,7 @@ export function SweepEndSizeField({ size, onChange }: { size: number; onChange: 
     }
     if (!isSweepEndSize(value)) setDraft(String(size));
     else if (value !== size) onChange(value);
+    else setDraft(String(size));
   };
   return (
     <label className="sketch-sweep-end-size" title={t("sketch.sweepEndSizeHint", { min: MIN_SWEEP_END_SIZE, max: MAX_SWEEP_END_SIZE })}>
