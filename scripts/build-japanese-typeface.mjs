@@ -25,8 +25,9 @@ import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { register } from "node:module";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { isMainScript } from "./is-main-script.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const chineseSource = join(root, "fonts", "resource-han-rounded", "ResourceHanRoundedCN-Regular.ttf");
@@ -192,4 +193,4 @@ async function main() {
   }
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) await main();
+if (isMainScript(import.meta.url)) await main();

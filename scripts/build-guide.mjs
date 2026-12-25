@@ -2,6 +2,7 @@ import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { isMainScript } from "./is-main-script.mjs";
 
 // Builds the user guide: plain static pages from docs/guide/<language>/*.md,
 // written into apps/web/public so the export carries them next to the program.
@@ -1374,6 +1375,6 @@ export async function buildGuide({ log = console.log } = {}) {
   return result;
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+if (isMainScript(import.meta.url)) {
   await buildGuide();
 }

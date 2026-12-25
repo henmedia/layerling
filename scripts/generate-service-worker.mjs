@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, relative, sep } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
+import { isMainScript } from "./is-main-script.mjs";
 
 // Writes sw.js into the static export: the service worker that keeps the whole
 // program on the visitor's computer after the first visit, so layerling starts
@@ -409,6 +410,6 @@ async function main() {
   console.log(`Service worker: ${paths.length} files for offline use, version ${version}`);
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+if (isMainScript(import.meta.url)) {
   await main();
 }
