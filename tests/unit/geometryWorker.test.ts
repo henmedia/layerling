@@ -129,6 +129,21 @@ describe("geometry worker on the page's side", () => {
     expect(result.exportedCount).toBe(1);
   });
 
+  it("lays loose bricks in the worker, without the message about calculating", async () => {
+    const { looseBricksOffThread } = await load();
+    const result = looseBricksOffThread(new Float64Array(9), { pattern: "bricks" } as never);
+    const worker = FakeWorker.instances[0];
+    worker.hello();
+    await flush();
+    const posted = worker.posted[0] as unknown as { requestId: number; task: string; payload: { positions: Float64Array } };
+    expect(posted.task).toBe("looseBricks");
+    expect(posted.payload.positions).toHaveLength(9);
+    expect(dispatched).toEqual([]);
+    const plaster = new Float64Array([1, 2, 3]);
+    worker.answer(posted.requestId, { bricks: [], curved: false, tooMany: false, plaster });
+    expect((await result).plaster).toEqual(plaster);
+  });
+
   it("checks a print in the worker with the nozzle asked for, and one with text in it on the page", async () => {
     const { checkPrintOffThread } = await load();
     const result = checkPrintOffThread([{ id: "box", kind: "box" }] as unknown as WorkplaneShape[], { nozzle: 0.6, overhangAngle: 50 });

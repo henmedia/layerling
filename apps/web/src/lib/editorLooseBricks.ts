@@ -1,9 +1,9 @@
 import { withArchPartRegions } from "@/lib/archPartWall";
-import { getManifoldRuntime } from "@/lib/editorMeshCore";
 import { cadShapeFromSketchProfile } from "@/lib/editorSketchCad";
+import { looseBricksOffThread } from "@/lib/geometryWorker";
 import type { SurfaceTextureSettings } from "@/lib/surfaceTexture";
-import { LOOSE_BRICK_NAME, looseBricks } from "@/lib/surfaceTextureLooseBricks";
-import { looseBricksBundle, surfacePatternColor, surfacePatternPartOf, surfaceTextureInputAsync } from "@/lib/surfaceTextureShape";
+import { LOOSE_BRICK_NAME, LOOSE_PLASTER_NAME } from "@/lib/surfaceTextureLooseBricks";
+import { looseBrickColors, looseBricksBundle, surfacePatternColor, surfaceTextureInputAsync } from "@/lib/surfaceTextureShape";
 import type { SketchProfile, WorkplaneShape } from "@/types/layerling";
 
 /** A brick cut along a gable or a window's round top, as the exact body a sketch of its outline makes. */
@@ -24,8 +24,11 @@ async function extrudedBrick(outline: [number, number][][], height: number) {
  */
 export async function bodyWithLooseBricks(source: WorkplaneShape, previous: WorkplaneShape, settings: SurfaceTextureSettings, shapes: readonly WorkplaneShape[]) {
   const positions = await surfaceTextureInputAsync(source);
-  const { bricks, curved, tooMany } = looseBricks(await getManifoldRuntime(), positions, withArchPartRegions(settings, previous, shapes, positions));
-  const color = settings.patternColor || surfacePatternPartOf(previous)?.color || surfacePatternColor(settings, source.color);
-  const made = await looseBricksBundle(source, bricks, settings, { color, name: LOOSE_BRICK_NAME }, extrudedBrick);
+  const { bricks, curved, tooMany, plaster } = await looseBricksOffThread(positions, withArchPartRegions(settings, previous, shapes, positions));
+  const before = looseBrickColors(previous);
+  const color = settings.patternColor || before.brick || surfacePatternColor(settings, source.color);
+  // The plaster starts in the wall's own colour, as the mortar.
+  const coat = plaster && { positions: plaster, color: before.plaster ?? source.color, name: LOOSE_PLASTER_NAME };
+  const made = await looseBricksBundle(source, bricks, settings, { color, name: LOOSE_BRICK_NAME }, coat, extrudedBrick);
   return { made, count: bricks.length, curved, tooMany };
 }

@@ -572,6 +572,14 @@ export type SurfaceTextureSettings = {
   /** Loose bricks: how much their lengths and the courses' heights differ, 0 to 1, as rough stone blocks laid in courses. */
   brickSizes: number;
   /**
+   * Loose bricks: the share of the walls a layer of plaster still covers, 0 to 1 (0: none); the bricks show where it has
+   * crumbled away, in patches about `brickPlasterHole` mm across. It stands `brickPlasterDepth` mm out over the bricks
+   * and is a part of its own.
+   */
+  brickPlaster: number;
+  brickPlasterHole: number;
+  brickPlasterDepth: number;
+  /**
    * Siding (the spacing is a board's height, from one board's lower edge to the next one's; the depth how far a board
    * stands out at its thick edge): which way the boards run. Level boards begin at the body's bottom, so a whole board
    * stands on it (see SurfaceTextureLayout.sidingRows).
@@ -730,6 +738,9 @@ export const SURFACE_TEXTURE_DEFAULTS: Readonly<SurfaceTextureSettings> = Object
   brickVary: 0,
   brickLoose: false,
   brickSizes: 0,
+  brickPlaster: 0,
+  brickPlasterHole: 12,
+  brickPlasterDepth: 0.4,
   sidingBoards: "level",
   sidingLap: 1,
   sidingGap: 0.4,
@@ -795,6 +806,9 @@ export const SURFACE_TEXTURE_LIMITS: Record<NumberKey, [number, number]> = {
   brickJoint: [0.1, 10],
   brickVary: [0, 1],
   brickSizes: [0, 1],
+  brickPlaster: [0, 0.95],
+  brickPlasterHole: [1, 100],
+  brickPlasterDepth: [0.1, 5],
   sidingLap: [0, 1],
   sidingGap: [0, 10],
   timberHeight: [3, 300],
