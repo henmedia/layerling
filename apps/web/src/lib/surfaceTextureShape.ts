@@ -335,6 +335,24 @@ export function shapeUnderSurfaceTexture(shape: WorkplaneShape): WorkplaneShape 
   })));
 }
 
+/** The colours the bricks and the plaster of a body with loose bricks have now; with any other pattern part its colour. */
+export function looseBrickColors(bundle: WorkplaneShape | null | undefined): { brick?: string; plaster?: string } {
+  const entry = surfaceTextureEntry(bundle);
+  if (!bundle || !entry?.feature.looseParts) return { brick: surfacePatternPartOf(bundle)?.color };
+  const at = looseBricksBody(bundle, entry);
+  const parts = (bundle.groupedShapes ?? []).filter((_, index) => index !== at);
+  const plaster = isPlaster(bundle, parts[0]) ? parts.shift() : undefined;
+  return { brick: parts[0]?.color, plaster: plaster?.color };
+}
+
+/**
+ * Whether the first part beside the body is the plaster over the bricks (see looseBricksBundle): a mesh, where a brick is
+ * a box or drawn from its outline. Patches larger than the wall leave no plaster at all, whatever share was asked for.
+ */
+function isPlaster(bundle: WorkplaneShape, first: WorkplaneShape | undefined) {
+  return Boolean(bundle.surfaceTexture?.brickPlaster && first?.kind === "mesh" && !first.sketchProfile);
+}
+
 /** Which part of a bundle with loose bricks is the body they lie on; -1 when it was taken out or made another. */
 function looseBricksBody(bundle: WorkplaneShape, entry: EdgeTreatmentHistoryEntry) {
   // A cylinder out of a bundle stretched one way is an ellipse.
@@ -354,7 +372,7 @@ function brickPlace(body: WorkplaneShape, brick: WorkplaneShape) {
 /**
  * Whether someone worked on the loose bricks since they were laid: moved, resized, coloured, filleted, hid, added or took
  * away one. Changing the texture lays them all anew, so the editor asks first (Discussion #3023). One colour given to all
- * of them is no such work: the new bricks take it over.
+ * of them, or another one to the plaster over them, is no such work: the new parts take it over (looseBrickColors).
  */
 export function looseBricksChanged(bundle: WorkplaneShape | null | undefined) {
   const entry = surfaceTextureEntry(bundle);
@@ -364,8 +382,9 @@ export function looseBricksChanged(bundle: WorkplaneShape | null | undefined) {
   const parts = bundle.groupedShapes ?? [];
   const bricks = parts.filter((_, index) => index !== at);
   if (at < 0 || bricks.length * 6 !== made.length) return true;
+  const first = isPlaster(bundle, bricks[0]) ? 1 : 0;
   return bricks.some((brick, index) => (
-    brick.color !== bricks[0].color
+    (index >= first && brick.color !== bricks[first].color)
     || Boolean(brick.hidden || brick.hole || brick.paint?.length || brick.edgeTreatments?.length || brick.edgeTreatmentHistory?.length || brick.surfaceTexture || brick.groupedShapes?.length)
     || brickPlace(parts[at], brick).some((value, k) => Math.abs(value - made[index * 6 + k]) > 0.02)
   ));
@@ -834,18 +853,23 @@ function texturedBundle(shape: WorkplaneShape, parts: WorkplaneShape[], normaliz
 /**
  * A body with every brick a body of its own (Discussion #3023): a bundle of the body as it was and one exact block per
  * brick, carrying the texture as surfacePatternBundle's does. A brick cut to another shape than a rectangle is built by
- * `extrude`: outlines [x, z] pulled up along y. `look` is every brick's. Null without bricks, or for a hole.
+ * `extrude`: outlines [x, z] pulled up along y. `look` is every brick's. The `plaster` over them is a mesh and comes right
+ * after the body: in a 3MF a later part is cut out of the earlier ones it reaches into, so the plaster is cut once by all
+ * the bricks; after them it was cut out of each brick on its own, minutes for a house. Null without bricks or plaster, or
+ * for a hole.
  */
 export async function looseBricksBundle(
   shape: WorkplaneShape,
   bricks: readonly LooseBrick[],
   settings: SurfaceTextureSettings,
   look: { color: string; name: string },
+  plaster: { positions: ArrayLike<number>; color: string; name: string } | null,
   extrude: (outline: [number, number][][], height: number) => Promise<WorkplaneShape>,
   createdAt = Date.now(),
 ): Promise<WorkplaneShape | null> {
-  if (!bricks.length || shape.hole) return null;
+  if ((!bricks.length && !plaster) || shape.hole) return null;
   const parts = [bodyAsPart(shape)];
+  if (plaster) parts.push(canonicalizeShape({ id: createLocalId("mesh"), name: plaster.name, kind: "mesh", color: plaster.color, rotation: 0, rotationX: 0, rotationZ: 0, ...placedMesh(plaster.positions), locked: false, hidden: false }));
   const turned = (x: readonly number[], y: readonly number[], z: readonly number[]) => rotationPatchFromQuaternion(new THREE.Quaternion().setFromRotationMatrix(
     new THREE.Matrix4().makeBasis(new THREE.Vector3(...x), new THREE.Vector3(...y), new THREE.Vector3(...z)),
   ));

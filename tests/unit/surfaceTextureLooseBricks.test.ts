@@ -7,8 +7,9 @@ import { groupLinksOf } from "@/lib/groupMarks";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
 import { displayShapeNameIn, hasOwnShapeName, makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { normalizeSurfaceTexture, type SurfaceTextureSettings } from "@/lib/surfaceTexture";
-import { LOOSE_BRICK_NAME, LOOSE_BRICKS_MAX, looseBricks, type LooseBrick } from "@/lib/surfaceTextureLooseBricks";
-import { laysLooseBricks, looseBricksBundle, looseBricksChanged, reopenedLooseBricks, shapeUnderSurfaceTexture, surfaceTextureInput } from "@/lib/surfaceTextureShape";
+import { LOOSE_BRICK_NAME, LOOSE_PLASTER_NAME, LOOSE_BRICKS_MAX, looseBricks, type LooseBrick } from "@/lib/surfaceTextureLooseBricks";
+import { laysLooseBricks, looseBrickColors, looseBricksBundle, looseBricksChanged, reopenedLooseBricks, shapeUnderSurfaceTexture, surfaceTextureInput } from "@/lib/surfaceTextureShape";
+import { analyzeTriangleSoup } from "@/lib/svgImport";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -61,8 +62,8 @@ const extrude = async (rings: Vec2[][], height: number) => {
   return box({ id: "cut", width: Math.max(...xs) - Math.min(...xs), depth: Math.max(...zs) - Math.min(...zs), height });
 };
 const bundleOf = async (shape: WorkplaneShape, settings: Partial<SurfaceTextureSettings> = {}) => {
-  const { bricks: laid } = lay(surfaceTextureInput(shape), settings);
-  return (await looseBricksBundle(shape, laid, bricks(settings), { color: "#aa5533", name: "Brick" }, extrude))!;
+  const { bricks: laid, plaster } = lay(surfaceTextureInput(shape), settings);
+  return (await looseBricksBundle(shape, laid, bricks(settings), { color: "#aa5533", name: "Brick" }, plaster && { positions: plaster, color: "#eeeeee", name: "Plaster" }, extrude))!;
 };
 
 describe("where loose bricks lie", () => {
@@ -335,9 +336,11 @@ describe("a body with loose bricks", () => {
     expect(reopenedLooseBricks(box())).toEqual({});
   });
 
-  it("calls a brick by its name in the language of the interface", () => {
+  it("calls a brick and the plaster by their names in the language of the interface", () => {
     const brick = box({ name: LOOSE_BRICK_NAME });
     expect([displayShapeNameIn("en", brick), displayShapeNameIn("de", brick), hasOwnShapeName(brick)]).toEqual(["Brick", "Ziegel", false]);
+    const plaster = box({ name: LOOSE_PLASTER_NAME });
+    expect([displayShapeNameIn("en", plaster), displayShapeNameIn("de", plaster), hasOwnShapeName(plaster)]).toEqual(["Plaster", "Putz", false]);
   });
 
   it("gives the plain body back", async () => {
@@ -347,4 +350,111 @@ describe("a body with loose bricks", () => {
     expect(under.x).toBeCloseTo(7, 3);
     expect(under.edgeTreatmentHistory ?? []).toHaveLength(0);
   });
+});
+
+describe("plaster over loose bricks", () => {
+  const solid = (positions: ArrayLike<number>) => {
+    const mesh = new runtime.Mesh({ numProp: 3, vertProperties: Float32Array.from(positions), triVerts: Uint32Array.from({ length: positions.length / 3 }, (_, i) => i) });
+    mesh.merge();
+    return new runtime.Manifold(mesh);
+  };
+
+  it("is not there unless asked for, and leaves the bricks as they were then", () => {
+    const { plaster, bricks: laid } = lay(surfaceTextureInput(box()));
+    expect(plaster).toBeNull();
+    expect(laid.length).toBeGreaterThan(70);
+  }, 60_000);
+
+  it("is one closed layer over the bricks, lying in them by no more than a hair, over ten seeds", () => {
+    const input = surfaceTextureInput(box());
+    const all = lay(input).bricks.length;
+    for (let seed = 1; seed <= 10; seed += 1) {
+      const { plaster, bricks: laid } = lay(input, { brickPlaster: 0.6, brickPlasterHole: 10, seed, brickVary: 0.5 });
+      const soup = analyzeTriangleSoup(plaster!);
+      expect({ open: soup.boundaryEdges, nonManifold: soup.nonManifoldEdges }).toEqual({ open: 0, nonManifold: 0 });
+      const layer = solid(plaster!);
+      expect(layer.volume()).toBeGreaterThan(100);
+      const shared = layer.intersect(runtime.Manifold.union(laid.map((brick) => solidOf(brick))));
+      expect(shared.volume()).toBeGreaterThan(0);
+      expect(shared.volume()).toBeLessThan(layer.volume() * 0.02);
+      // Nothing of a brick deeper than 0.02 mm under its faces is plaster.
+      const inner = laid.map((brick) => solidOf({ ...brick, size: brick.size.map((value) => value - 0.05) as LooseBrick["size"] }));
+      expect(layer.intersect(runtime.Manifold.union(inner)).volume()).toBeLessThan(layer.volume() * 1e-5);
+      // Bricks under it whole are left out, and it stands 0.4 mm out over the 1 mm of the others.
+      expect(laid.length).toBeLessThan(all);
+      expect(laid.length).toBeGreaterThan(5);
+      const bounds = layer.boundingBox();
+      expect(bounds.max[0]).toBeCloseTo(21.4, 2);
+      expect(bounds.min[1]).toBeCloseTo(0, 2);
+      expect(bounds.max[1]).toBeCloseTo(25, 2);
+    }
+  }, 60_000);
+
+  it("crumbles away round a corner, not up to it", () => {
+    // Two strips close to the edge of two walls that meet, just above the bricks: the plaster is gone at the same heights.
+    // Not to the millimetre, as a patch's edge runs aslant; patches that end at the corner differ by a quarter.
+    const input = surfaceTextureInput(box({ width: 60, depth: 60, size: 60, height: 60 }));
+    const full = 0.2 * 60 * 0.2;
+    let bare = 0, differs = 0;
+    for (let seed = 1; seed <= 6; seed += 1) {
+      const layer = solid(lay(input, { brickPlaster: 0.5, brickPlasterHole: 16, seed }).plaster!);
+      const front = layer.intersect(runtime.Manifold.cube([0.2, 60, 0.2]).translate([29.7, 0, 31.1]));
+      // The side's, laid over the front's by swapping x and z.
+      const side = layer.intersect(runtime.Manifold.cube([0.2, 60, 0.2]).translate([31.1, 0, 29.7])).transform([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1]);
+      bare += 1 - front.volume() / full;
+      differs += (front.volume() + side.volume() - 2 * front.intersect(side).volume()) / full;
+    }
+    expect(bare / 6).toBeGreaterThan(0.2);
+    expect(differs / 6).toBeLessThan(0.1);
+  }, 60_000);
+
+  it("covers about the share asked for", () => {
+    const input = surfaceTextureInput(box({ width: 120, depth: 80, size: 120, height: 60 }));
+    const covered = (brickPlaster: number, brickPlasterHole = 12) => {
+      // The front's layer from just above the bricks, which take nothing out of it there.
+      return solid(lay(input, { brickPlaster, brickPlasterHole }).plaster!).trimByPlane([0, 0, 1], 41.05).volume() / (0.35 * 120 * 60);
+    };
+    expect(covered(0.3)).toBeGreaterThan(0.1);
+    expect(covered(0.8)).toBeGreaterThan(0.6);
+    expect(covered(0.8)).toBeLessThan(0.98);
+    // Patches too small for that many are made larger.
+    expect(covered(0.3, 1)).toBeLessThan(0.45);
+  }, 60_000);
+
+  it("keeps clear of a window, and of what the masks keep plain", () => {
+    const wall: Vec2[] = [[-20, 0], [20, 0], [20, 30], [-20, 30]];
+    const window: Vec2[] = [[-5, 10], [-5, 20], [5, 20], [5, 10]];
+    const inWindow = runtime.Manifold.cube([9.9, 9.9, 40], true).translate([0, 15, 0]);
+    expect(solid(lay(prism([wall, window], 4), { brickPlaster: 0.9 }).plaster!).intersect(inWindow).volume()).toBeLessThan(1e-3);
+    const mask = { mode: "exclude" as const, planes: [-1, 0, 0, 0], box: [0, -100, -100, 100, 100, 100] };
+    expect(solid(lay(surfaceTextureInput(box()), { brickPlaster: 0.9, masks: [mask] }).plaster!).boundingBox().max[0]).toBeLessThan(0.01);
+  }, 60_000);
+
+  it("comes right after the body in a colour of its own, which may change without a question", async () => {
+    const bundle = await bundleOf(box(), { brickPlaster: 0.6 });
+    const parts = bundle.groupedShapes!;
+    // Before the bricks: a 3MF then cuts it once by all of them, not every brick by it (minutes for a house).
+    expect(parts[1]).toMatchObject({ name: "Plaster", kind: "mesh", color: "#eeeeee" });
+    expect(parts.slice(2).every((part) => part.name === "Brick")).toBe(true);
+    expect(looseBricksChanged(bundle)).toBe(false);
+    const coloured = { ...bundle, groupedShapes: parts.map((part, index) => (index === 1 ? { ...part, color: "#ffcc00" } : part)) };
+    expect(looseBricksChanged(coloured)).toBe(false);
+    expect(looseBrickColors(coloured)).toEqual({ brick: "#aa5533", plaster: "#ffcc00" });
+    // One brick in another colour is work of its own, wherever it stands.
+    for (const at of [2, parts.length - 1]) {
+      expect(looseBricksChanged({ ...bundle, groupedShapes: parts.map((part, index) => (index === at ? { ...part, color: "#ffcc00" } : part)) })).toBe(true);
+    }
+    expect(looseBricksChanged({ ...bundle, groupedShapes: parts.filter((_, index) => index !== 1) })).toBe(true);
+    expect(shapeUnderSurfaceTexture(bundle)).toMatchObject({ kind: "box", name: "Wall" });
+  }, 60_000);
+
+  it("takes no brick for the plaster where the patches leave none of it", async () => {
+    const settings = { brickPlaster: 0.01, brickPlasterHole: 100 };
+    expect(lay(surfaceTextureInput(box()), settings).plaster).toBeNull();
+    const bundle = await bundleOf(box(), settings);
+    expect(looseBrickColors(bundle)).toEqual({ brick: "#aa5533", plaster: undefined });
+    expect(looseBricksChanged(bundle)).toBe(false);
+    const parts = bundle.groupedShapes!;
+    expect(looseBricksChanged({ ...bundle, groupedShapes: parts.map((part, index) => (index === parts.length - 1 ? { ...part, color: "#ffcc00" } : part)) })).toBe(true);
+  }, 60_000);
 });

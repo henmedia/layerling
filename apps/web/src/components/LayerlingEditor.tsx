@@ -10,7 +10,7 @@ import { type GroupHoleChange, withHoleDiameters } from "@/lib/groupHoles";
 import { watchAutoTitles } from "@/lib/autoButtonTitles";
 import { deleteSketchDraft, loadSketchDraft, saveSketchDraft, sketchHasWork, type SketchDraft } from "@/lib/sketchDraftStore";
 import { normalizeNarrowStart, normalizeSlopeCurve, normalizeSlopeFrom, normalizeSlopeSide, shapeSupportsNarrow, shapeSupportsSlope } from "@/lib/slopeAlong";
-import { AlertTriangle, X } from "lucide-react";
+import { AlertTriangle, LoaderCircle, X } from "lucide-react";
 import { bodyLocked, clearShapeLock, firstInnerShapeLocked, groupHeld, holdsShapeLock, patchFitsShapeLock, shapeLockBroken, shouldLockSelectionShape } from "@/lib/shapeLock";
 import { SHAPE_FINISHES, isShapeFinish } from "@/lib/shapeFinish";
 import { useSelectionSets } from "@/components/workplane/useSelectionSets";
@@ -4266,7 +4266,7 @@ export function LayerlingEditor({
   // The model scale chosen last stays for the next time the window opens: a model railway builder keeps to one gauge.
   const lastModelScaleRef = useRef<Pick<ScalePercentSettings, "by" | "ratio" | "useRealSize" | "realSize" | "axis"> | null>(null);
   const editorLanguage = useLanguage();
-  const { notice, noticeAction, noticeAt, noticeOrdinary, setNotice, holdNotice, releaseNotice, dismissNotice, reportNoticesRef } = useEditorNotice();
+  const { notice, noticeAction, noticeAt, noticeOrdinary, noticeWorking, setNotice, holdNotice, releaseNotice, dismissNotice, reportNoticesRef } = useEditorNotice();
   // Cuts and splits run in a worker (lib/geometryWorker.ts): one that takes a moment says so, and
   // the editor stays usable meanwhile. Leaving the editor calls off what it still had running.
   const geometryAbortRef = useRef<AbortController | null>(null);
@@ -20507,7 +20507,13 @@ export function LayerlingEditor({
     }
     const sourceProjectId = projectInfoRef.current.projectId;
     const source = under ?? current;
-    setNotice(t("status.surfaceTexturing"));
+    const working = t("status.surfaceTexturing");
+    setNotice(working, "working");
+    // For another design nobody asked for it any more: its message goes, a newer one stays.
+    const dropped = () => {
+      if (noticeRef.current === working) dismissNotice();
+      return null;
+    };
     // The masks in the design that reach into the body go with the settings, and are kept with the texture. The kernel
     // is loaded first, so a group as a mask is its parts joined into one body, its holes cut out.
     await getManifoldRuntime().catch(() => null);
@@ -20520,7 +20526,7 @@ export function LayerlingEditor({
       } catch (error) {
         return t("status.surfaceFailed", { error: localizedErrorDetail(error instanceof Error ? error.message : String(error)) });
       }
-      if (projectInfoRef.current.projectId !== sourceProjectId) return null;
+      if (projectInfoRef.current.projectId !== sourceProjectId) return dropped();
       if (shapesRef.current.find((shape) => shape.id === current.id) !== current) return t("status.surfaceOutdated");
       if (laid.tooMany) return t("status.looseBricksTooMany", { max: LOOSE_BRICKS_MAX });
       if (!laid.made) return t(laid.curved ? "status.looseBricksCurved" : "status.surfaceNothing");
@@ -20557,7 +20563,7 @@ export function LayerlingEditor({
     } catch (error) {
       return t("status.surfaceFailed", { error: localizedErrorDetail(error instanceof Error ? error.message : String(error)) });
     }
-    if (projectInfoRef.current.projectId !== sourceProjectId) return null;
+    if (projectInfoRef.current.projectId !== sourceProjectId) return dropped();
     if (shapesRef.current.find((shape) => shape.id === current.id) !== current) {
       return t("status.surfaceOutdated");
     }
@@ -20607,7 +20613,7 @@ export function LayerlingEditor({
     const patternPart = surfacePatternPartOf(textured);
     if (patternPart && used.patternColor) rememberPatternColor(patternPart.color);
     return { textured, gold, message };
-  }, []);
+  }, [dismissNotice, setNotice]);
 
   /** Lays a surface texture onto the selected body, as the texture card's Apply does. */
   const textureSelectedSurface = useCallback(async (settings: SurfaceTextureSettings, layers: readonly SurfaceTextureSettings[] = []) => {
@@ -33654,6 +33660,7 @@ export function LayerlingEditor({
       ) : null}
       {notice && showsNotice(workspaceSettings.showStepNotices, noticeOrdinary, noticeReportsLastChange(noticeAt, lastHistoryChangeRef.current, historyIndex)) ? (
         <p className="editor-status" role="status" aria-live="polite" onMouseEnter={holdNotice} onMouseLeave={releaseNotice}>
+          {noticeWorking ? <LoaderCircle className="edge-modifier-spinner editor-status-spinner" size={15} aria-hidden="true" /> : null}
           <span className="editor-status-text">{notice}</span>
           {/* A message the guide's FAQ answers leads there, unless it carries a button of its own. */}
           {noticeAction ? null : <NoticeHelpLink message={notice} className="editor-status-help" />}

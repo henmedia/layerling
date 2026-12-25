@@ -22,6 +22,8 @@ export function useEditorNotice() {
   const [noticeAt, setNoticeAt] = useState(0);
   // An ordinary message goes after a few seconds and carries no button of its own: a confirmation, which can be switched off (#1708).
   const [noticeOrdinary, setNoticeOrdinary] = useState(true);
+  // Work is going on: the message carries a turning circle, so nobody thinks the program hangs (Discussion #3033).
+  const [noticeWorking, setNoticeWorking] = useState(false);
   const noticeTimerRef = useRef<number | null>(null);
   const stayRef = useRef(false);
   // Fuer den Fehlerbericht: die letzten Meldungen dieser Sitzung.
@@ -36,14 +38,17 @@ export function useEditorNotice() {
     }, ms);
   }, []);
   // "stay": the message stays until the next one or the close button - for work that runs long and for what went wrong (#286).
-  const setNotice = useCallback((message: string, patient: boolean | "stay" = false, action: NoticeAction | null = null) => {
+  // "working": the same for work that goes on right now; whoever starts it replaces or dismisses the message when it ends.
+  const setNotice = useCallback((message: string, patient: boolean | "stay" | "working" = false, action: NoticeAction | null = null) => {
     reportNoticesRef.current = rememberBugReportEvent(reportNoticesRef.current, message);
     setNoticeText(message);
     setNoticeAction(action);
     setNoticeAt(performance.now());
     setNoticeOrdinary(patient === false && action === null);
-    stayRef.current = patient === "stay";
-    if (patient === "stay") {
+    setNoticeWorking(patient === "working");
+    const stays = patient === "stay" || patient === "working";
+    stayRef.current = stays;
+    if (stays) {
       if (noticeTimerRef.current !== null) window.clearTimeout(noticeTimerRef.current);
       noticeTimerRef.current = null;
       return;
@@ -70,5 +75,5 @@ export function useEditorNotice() {
     if (noticeTimerRef.current !== null) window.clearTimeout(noticeTimerRef.current);
   }, []);
 
-  return { notice, noticeAction, noticeAt, noticeOrdinary, setNotice, holdNotice, releaseNotice, dismissNotice, reportNoticesRef };
+  return { notice, noticeAction, noticeAt, noticeOrdinary, noticeWorking, setNotice, holdNotice, releaseNotice, dismissNotice, reportNoticesRef };
 }

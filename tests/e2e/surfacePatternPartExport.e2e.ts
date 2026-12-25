@@ -80,7 +80,7 @@ describe("a box with loose bricks (Discussion #3023), exported", () => {
   const lay = async () => {
     const settings = normalizeSurfaceTexture({ pattern: "bricks", patternPart: true, brickLoose: true });
     const { bricks } = looseBricks((await kernel.runtime) as never, surfaceTextureInput(box), settings);
-    return { bricks, bundle: (await looseBricksBundle(box, bricks, settings, { color: "#ffffff", name: "Brick" }, () => { throw new Error("no brick of a box is cut"); }))! };
+    return { bricks, bundle: (await looseBricksBundle(box, bricks, settings, { color: "#ffffff", name: "Brick" }, null, () => { throw new Error("no brick of a box is cut"); }))! };
   };
 
   it("goes into an STL as one closed body, the bricks joined to the wall", async () => {
@@ -104,5 +104,33 @@ describe("a box with loose bricks (Discussion #3023), exported", () => {
     const { solids, meshes, cut } = await exportBodiesWithLooseHoles(visible);
     const separated = await colorSeparatedExportMeshes(solids, meshes, cut);
     expect(new Set(separated.quellen.map((index) => solids[index].color))).toEqual(new Set(["#d41721", "#ffffff"]));
+  }, 60_000);
+
+  it("goes out with plaster over the bricks as one closed STL, and as three colours that do not lie in each other", async () => {
+    const settings = normalizeSurfaceTexture({ pattern: "bricks", patternPart: true, brickLoose: true, brickPlaster: 0.6 });
+    const { bricks, plaster } = looseBricks((await kernel.runtime) as never, surfaceTextureInput(box), settings);
+    const bundle = (await looseBricksBundle(box, bricks, settings, { color: "#ffffff", name: "Brick" }, { positions: plaster!, color: "#33983d", name: "Plaster" }, () => { throw new Error("no brick of a box is cut"); }))!;
+    const { solids, meshes, cut } = await exportBodiesWithLooseHoles(visibleExportShapes([bundle]).visible);
+    const separated = await colorSeparatedExportMeshes(solids, meshes, cut);
+    expect(new Set(separated.quellen.map((index) => solids[index].color))).toEqual(new Set(["#d41721", "#ffffff", "#33983d"]));
+    const joined = await unionOverlappingExportMeshes(solids, meshes, cut);
+    expect(joined.meshes).toHaveLength(1);
+    const { vertices, faces } = joined.meshes[0];
+    const soup = analyzeTriangleSoup(faces.flatMap((face) => face.flatMap((index) => vertices[index])));
+    expect({ open: soup.boundaryEdges, nonManifold: soup.nonManifoldEdges }).toEqual({ open: 0, nonManifold: 0 });
+  }, 60_000);
+
+  it("leaves no broken edge in an STL where bricks and plaster meet, laid in several ways", async () => {
+    // Only touching, plaster and bricks shared up to 25 edges of four faces on a wall as large as this one.
+    const wall = canonicalizeShape({ ...box, width: 80, depth: 60, size: 80, height: 40 });
+    for (const [seed, more] of [[1, {}], [3, {}], [1, { brickVary: 0.5, brickSizes: 0.5 }], [3, { brickVary: 0.5, brickSizes: 0.5 }]] as const) {
+      const settings = normalizeSurfaceTexture({ pattern: "bricks", patternPart: true, brickLoose: true, brickPlaster: 0.6, spacing: 10, brickHeight: 5, brickJoint: 1, depth: 1, seed, ...more });
+      const { bricks, plaster } = looseBricks((await kernel.runtime) as never, surfaceTextureInput(wall), settings);
+      const bundle = (await looseBricksBundle(wall, bricks, settings, { color: "#ffffff", name: "Brick" }, { positions: plaster!, color: "#33983d", name: "Plaster" }, () => { throw new Error("no brick of a box is cut"); }))!;
+      const { solids, meshes, cut } = await exportBodiesWithLooseHoles(visibleExportShapes([bundle]).visible);
+      const { meshes: [joined] } = await unionOverlappingExportMeshes(solids, meshes, cut);
+      const soup = analyzeTriangleSoup(joined.faces.flatMap((face) => face.flatMap((index) => joined.vertices[index])));
+      expect({ open: soup.boundaryEdges, nonManifold: soup.nonManifoldEdges }).toEqual({ open: 0, nonManifold: 0 });
+    }
   }, 60_000);
 });
