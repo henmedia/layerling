@@ -533,9 +533,10 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 
 ## 型材條
 
-{{ui:library.section.basic}}中的{{ui:shape.profileBar}}是一根直條，截面為結構型材，適合做框架、導軌和加強件。{{ui:prop.profileBarType}}用來選擇截面：{{ui:profileBar.i}}、{{ui:profileBar.t}}、{{ui:profileBar.u}}、{{ui:profileBar.z}}、{{ui:profileBar.l}}或{{ui:profileBar.slotted}}。
+{{ui:library.section.basic}}中的{{ui:shape.profileBar}}是一根直條，截面為結構型材，適合做框架、導軌和加強件。{{ui:prop.profileBarType}}用來選擇截面：{{ui:profileBar.i}}、{{ui:profileBar.t}}、{{ui:profileBar.u}}、{{ui:profileBar.z}}、{{ui:profileBar.l}}、{{ui:profileBar.omega}}或{{ui:profileBar.slotted}}。
 
 - {{ui:prop.width}}和{{ui:prop.height}}是截面的外部尺寸，{{ui:prop.length}}是條的長度。{{ui:prop.profileBarWeb}}是豎立部分的厚度，{{ui:prop.profileBarFlange}}是與它相交的橫板的厚度，{{ui:prop.profileBarRadius}}把兩者之間的角變圓。寬度與高度相等的工字型材就是 H 型。在 U 型中，腹板是底，翼緣是兩側。
+- {{ui:profileBar.omega}}：{{ui:prop.profileBarSize}}提供 35 mm 的 DIN 導軌，高 7.5 或 15 mm。它以兩側翼緣著地，{{ui:prop.profileBarHat}}是凸起部分的外側尺寸。{{ui:prop.profileBarFlange}}請保持接近原尺寸，卡扣才能裝上；如果導軌需要承重，請加大{{ui:prop.profileBarWeb}}：塑膠比鋼更容易彎曲。
 - {{ui:profileBar.slotted}}：{{ui:prop.profileBarSize}}提供 20、30 和 40 mm，每一面都有一條槽。{{ui:prop.profileBarSlot}}、{{ui:prop.profileBarLip}}和{{ui:prop.profileBarBore}}都可以修改。各廠家的槽並不相同，請先量好你的螺母。
 - 要讓條在另一個零件中滑動，請複製它，把副本變成孔，再與那個零件組成群組。{{ui:prop.profileBarClearance}}讓孔的截面在每一側變大；長度不變，所以請讓孔在零件兩端稍微伸出一點。
 

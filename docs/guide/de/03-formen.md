@@ -532,9 +532,10 @@ Hälften und Schalen stehen druckfertig nebeneinander; {{ui:inspector.separatePa
 
 ## Profilstab
 
-{{ui:shape.profileBar}} unter {{ui:library.section.basic}} ist ein gerader Stab mit dem Querschnitt eines Bauprofils, für Rahmen, Schienen und Versteifungen. Unter {{ui:prop.profileBarType}} wählst du den Querschnitt: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}} oder {{ui:profileBar.slotted}}.
+{{ui:shape.profileBar}} unter {{ui:library.section.basic}} ist ein gerader Stab mit dem Querschnitt eines Bauprofils, für Rahmen, Schienen und Versteifungen. Unter {{ui:prop.profileBarType}} wählst du den Querschnitt: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}} oder {{ui:profileBar.slotted}}.
 
 - {{ui:prop.width}} und {{ui:prop.height}} sind die Außenmaße des Querschnitts, {{ui:prop.length}} ist die Länge des Stabs. {{ui:prop.profileBarWeb}} ist die Dicke des stehenden Teils, {{ui:prop.profileBarFlange}} die der Platten quer dazu, und {{ui:prop.profileBarRadius}} rundet die Ecken dazwischen. Ein I-Träger, der so breit wie hoch ist, ist ein H-Träger. Beim U-Profil ist der Steg der Boden, und die Flansche sind die beiden Seiten.
+- {{ui:profileBar.omega}}: {{ui:prop.profileBarSize}} bietet die 35-mm-Hutschiene, 7,5 oder 15 mm hoch. Sie liegt auf ihren beiden Flanschen, und {{ui:prop.profileBarHat}} ist das Außenmaß des erhöhten Teils. Lass {{ui:prop.profileBarFlange}} nahe am Original, damit Clips noch passen, und mache {{ui:prop.profileBarWeb}} größer, wenn die Schiene etwas tragen soll: Kunststoff biegt sich eher als Stahl.
 - {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}} bietet 20, 30 und 40 mm mit einer Nut an jeder Seite. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} und {{ui:prop.profileBarBore}} lassen sich ändern. Die Nuten sind je nach Hersteller verschieden, miss also zuerst deine Muttern.
 - Soll ein Stab in einem anderen Teil gleiten, kopiere ihn, mache die Kopie zur Aussparung und gruppiere sie mit dem Teil. {{ui:prop.profileBarClearance}} vergrößert den Querschnitt der Aussparung an jeder Seite; die Länge bleibt, lass die Aussparung also an den Enden etwas aus dem Teil herausragen.
 

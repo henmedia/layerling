@@ -1,4 +1,4 @@
-import { normalizeProfileBarType, profileBarStartFields, profileBarTypePatch } from "@/lib/profileBar";
+import { normalizeProfileBarType, profileBarStartFields, profileBarStartSize, profileBarTypePatch } from "@/lib/profileBar";
 import { arrowStylePatch } from "@/lib/arrowShape";
 import type { ThreadProfile, WorkplaneShape } from "@/types/layerling";
 import { boxFrameHeightFollowerPatch } from "@/lib/boxFrame";
@@ -1124,7 +1124,7 @@ export function mcpKeyholeSettingsPatch(target: WorkplaneShape, patch: Partial<W
 
 /**
  * Another type of profile bar through update_object: the measures follow as in the properties, a slotted profile is
- * square (one side asked for is both), and what the request itself names wins.
+ * square (one side asked for is both), an omega starts as the DIN rail, and what the request itself names wins.
  */
 export function mcpProfileBarTypeChange(target: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
   if (patch.profileBarType === undefined) return {};
@@ -1134,6 +1134,11 @@ export function mcpProfileBarTypeChange(target: WorkplaneShape, patch: Partial<W
   const height = patch.height ?? side ?? target.height;
   const change = profileBarTypePatch({ ...target, width: width ?? target.size, height }, type);
   if (change.profileBarType === undefined) return {};
+  if (type === "omega") {
+    const start = profileBarStartSize({ profileBarType: type });
+    const size = { width: patch.width ?? start.width, height: patch.height ?? start.height };
+    return { ...profileBarStartFields(type, size.width, size.height), ...size, ...patch };
+  }
   if (side === undefined) return { ...change, ...patch };
   return { ...change, ...profileBarStartFields(type, width ?? side, height), width, height, ...patch };
 }

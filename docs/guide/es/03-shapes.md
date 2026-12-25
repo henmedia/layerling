@@ -533,9 +533,10 @@ Las mitades y las cáscaras están una junto a otra, listas para imprimir; {{ui:
 
 ## Barra perfilada
 
-{{ui:shape.profileBar}}, en {{ui:library.section.basic}}, es una barra recta con la sección de un perfil estructural, para bastidores, guías y refuerzos. {{ui:prop.profileBarType}} elige la sección: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}} o {{ui:profileBar.slotted}}.
+{{ui:shape.profileBar}}, en {{ui:library.section.basic}}, es una barra recta con la sección de un perfil estructural, para bastidores, guías y refuerzos. {{ui:prop.profileBarType}} elige la sección: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}} o {{ui:profileBar.slotted}}.
 
 - {{ui:prop.width}} y {{ui:prop.height}} son las medidas exteriores de la sección y {{ui:prop.length}} es la longitud de la barra. {{ui:prop.profileBarWeb}} es el grosor de la parte vertical, {{ui:prop.profileBarFlange}} el de las placas transversales, y {{ui:prop.profileBarRadius}} redondea las esquinas entre ambas. Una viga en I tan ancha como alta es una viga en H. En el perfil en U el alma es el fondo y las alas son los dos lados.
+- {{ui:profileBar.omega}}: {{ui:prop.profileBarSize}} ofrece el carril DIN de 35 mm, de 7,5 o 15 mm de alto. Se apoya en sus dos alas, y {{ui:prop.profileBarHat}} es la medida exterior de la parte elevada. Mantén {{ui:prop.profileBarFlange}} cerca del original para que los clips sigan encajando y aumenta {{ui:prop.profileBarWeb}} si el carril debe soportar peso: el plástico se dobla antes que el acero.
 - {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}} ofrece 20, 30 y 40 mm con una ranura en cada lado. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} y {{ui:prop.profileBarBore}} se pueden cambiar. Las ranuras varían según el fabricante, así que mide antes tus tuercas.
 - Para que una barra se deslice en otra pieza, cópiala, convierte la copia en hueco y agrúpala con esa pieza. {{ui:prop.profileBarClearance}} agranda la sección del hueco por cada lado; la longitud no cambia, así que deja que el hueco sobresalga un poco de la pieza en los extremos.
 

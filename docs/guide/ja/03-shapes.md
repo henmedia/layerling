@@ -533,9 +533,10 @@ Z方向に層として積み重ねたコピー（格子やリングの積み重�
 
 ## 形材バー
 
-{{ui:library.section.basic}}にある{{ui:shape.profileBar}}は、構造用形材の断面を持つまっすぐなバーで、フレーム、レール、補強に使えます。{{ui:prop.profileBarType}}で断面を選びます：{{ui:profileBar.i}}、{{ui:profileBar.t}}、{{ui:profileBar.u}}、{{ui:profileBar.z}}、{{ui:profileBar.l}}、{{ui:profileBar.slotted}}。
+{{ui:library.section.basic}}にある{{ui:shape.profileBar}}は、構造用形材の断面を持つまっすぐなバーで、フレーム、レール、補強に使えます。{{ui:prop.profileBarType}}で断面を選びます：{{ui:profileBar.i}}、{{ui:profileBar.t}}、{{ui:profileBar.u}}、{{ui:profileBar.z}}、{{ui:profileBar.l}}、{{ui:profileBar.omega}}、{{ui:profileBar.slotted}}。
 
 - {{ui:prop.width}}と{{ui:prop.height}}は断面の外側の寸法、{{ui:prop.length}}はバーの長さです。{{ui:prop.profileBarWeb}}は立っている部分の厚さ、{{ui:prop.profileBarFlange}}はそれに直交する板の厚さで、{{ui:prop.profileBarRadius}}はその間の角を丸めます。幅と高さが同じI形がH形です。U形ではウェブが底、フランジが両側の壁になります。
+- {{ui:profileBar.omega}}：{{ui:prop.profileBarSize}}で35 mmのDINレールを高さ7.5 mmまたは15 mmから選べます。2つのフランジを下にして置かれ、{{ui:prop.profileBarHat}}は盛り上がった部分の外側の幅です。クリップがはまるように{{ui:prop.profileBarFlange}}は元の寸法に近いままにし、荷重がかかる場合は{{ui:prop.profileBarWeb}}を大きくしてください。樹脂は鋼より曲がりやすいためです。
 - {{ui:profileBar.slotted}}：{{ui:prop.profileBarSize}}で20、30、40 mmを選べ、各面に溝が付きます。{{ui:prop.profileBarSlot}}、{{ui:prop.profileBarLip}}、{{ui:prop.profileBarBore}}は変更できます。溝の寸法はメーカーごとに違うので、先に使うナットを測ってください。
 - バーを別のパーツの中で滑らせるには、バーをコピーし、コピーを穴に変えて、そのパーツとグループ化します。{{ui:prop.profileBarClearance}}は穴の断面を各側に広げます。長さは変わらないので、穴の両端をパーツから少しはみ出させてください。
 

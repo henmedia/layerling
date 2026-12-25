@@ -533,9 +533,10 @@ Belahan dan cangkerang terletak bersebelahan, sedia dicetak; {{ui:inspector.sepa
 
 ## Bar profil
 
-{{ui:shape.profileBar}} di bawah {{ui:library.section.basic}} ialah bar lurus dengan keratan rentas profil struktur, untuk rangka, rel dan pengukuh. {{ui:prop.profileBarType}} memilih keratan: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}} atau {{ui:profileBar.slotted}}.
+{{ui:shape.profileBar}} di bawah {{ui:library.section.basic}} ialah bar lurus dengan keratan rentas profil struktur, untuk rangka, rel dan pengukuh. {{ui:prop.profileBarType}} memilih keratan: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}} atau {{ui:profileBar.slotted}}.
 
 - {{ui:prop.width}} dan {{ui:prop.height}} ialah ukuran luar keratan, {{ui:prop.length}} ialah panjang bar. {{ui:prop.profileBarWeb}} ialah tebal bahagian yang tegak, {{ui:prop.profileBarFlange}} tebal plat yang melintanginya, dan {{ui:prop.profileBarRadius}} membulatkan bucu di antaranya. Rasuk I yang selebar tingginya ialah rasuk H. Pada saluran U, web ialah lantai dan bebibir ialah dua sisinya.
+- {{ui:profileBar.omega}}: {{ui:prop.profileBarSize}} menawarkan rel DIN 35 mm, setinggi 7.5 atau 15 mm. Rel ini terletak pada dua bebibirnya, dan {{ui:prop.profileBarHat}} ialah ukuran luar bahagian yang timbul. Kekalkan {{ui:prop.profileBarFlange}} hampir dengan yang asal supaya klip masih padan, dan besarkan {{ui:prop.profileBarWeb}} jika rel perlu menanggung beban: plastik lebih cepat bengkok daripada keluli.
 - {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}} menawarkan 20, 30 dan 40 mm dengan satu alur pada setiap sisi. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} dan {{ui:prop.profileBarBore}} boleh diubah. Alur berbeza antara pengeluar, jadi ukur nat anda dahulu.
 - Supaya bar menggelongsor dalam bahagian lain, salin bar itu, jadikan salinannya lubang dan kumpulkan dengan bahagian tersebut. {{ui:prop.profileBarClearance}} membesarkan keratan lubang pada setiap sisi; panjangnya kekal, jadi biarkan lubang terkeluar sedikit di hujung bahagian.
 

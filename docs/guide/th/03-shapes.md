@@ -533,9 +533,10 @@ summary: คลังรูปทรง การกำหนดขนาดด�
 
 ## แท่งโปรไฟล์
 
-{{ui:shape.profileBar}} ใน {{ui:library.section.basic}} เป็นแท่งตรงที่มีหน้าตัดแบบโปรไฟล์โครงสร้าง ใช้ทำเฟรม ราง และตัวเสริมความแข็งแรง เลือกหน้าตัดที่ {{ui:prop.profileBarType}}: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}} หรือ {{ui:profileBar.slotted}}
+{{ui:shape.profileBar}} ใน {{ui:library.section.basic}} เป็นแท่งตรงที่มีหน้าตัดแบบโปรไฟล์โครงสร้าง ใช้ทำเฟรม ราง และตัวเสริมความแข็งแรง เลือกหน้าตัดที่ {{ui:prop.profileBarType}}: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}} หรือ {{ui:profileBar.slotted}}
 
 - {{ui:prop.width}} และ {{ui:prop.height}} คือขนาดด้านนอกของหน้าตัด ส่วน {{ui:prop.length}} คือความยาวของแท่ง {{ui:prop.profileBarWeb}} คือความหนาของส่วนที่ตั้งขึ้น {{ui:prop.profileBarFlange}} คือความหนาของแผ่นที่ขวางอยู่ และ {{ui:prop.profileBarRadius}} ทำให้มุมระหว่างกันโค้งมน คาน I ที่กว้างเท่ากับสูงคือคาน H ในราง U แกนคือพื้น และปีกคือผนังสองข้าง
+- {{ui:profileBar.omega}}: {{ui:prop.profileBarSize}} มีราง DIN ขนาด 35 มม. สูง 7.5 หรือ 15 มม. รางวางอยู่บนปีกทั้งสองข้าง และ {{ui:prop.profileBarHat}} คือขนาดด้านนอกของส่วนที่นูนขึ้น ให้ {{ui:prop.profileBarFlange}} ใกล้เคียงของเดิมเพื่อให้คลิปยังใส่ได้ และเพิ่ม {{ui:prop.profileBarWeb}} หากรางต้องรับน้ำหนัก เพราะพลาสติกงอง่ายกว่าเหล็ก
 - {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}} มีให้เลือก 20, 30 และ 40 มม. โดยมีร่องอยู่ทุกด้าน เปลี่ยน {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} และ {{ui:prop.profileBarBore}} ได้ ร่องของผู้ผลิตแต่ละรายไม่เหมือนกัน จึงควรวัดน็อตของคุณก่อน
 - ถ้าต้องการให้แท่งเลื่อนอยู่ในชิ้นส่วนอื่น ให้คัดลอกแท่ง เปลี่ยนสำเนาเป็นรู แล้วจัดกลุ่มกับชิ้นส่วนนั้น {{ui:prop.profileBarClearance}} ขยายหน้าตัดของรูทุกด้าน ความยาวคงเดิม จึงควรให้รูยื่นออกจากปลายชิ้นส่วนเล็กน้อย
 

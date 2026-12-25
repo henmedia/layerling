@@ -675,7 +675,7 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
     }
     if (kind === "profileBar") {
       // In mm; the bar is built with what its section takes (lib/profileBar, which pulls in three.js and so is not imported here).
-      const type = [source.profileBarType, fallbackEntry?.profileBarType].find((value) => value === "i" || value === "t" || value === "u" || value === "z" || value === "l" || value === "slotted");
+      const type = [source.profileBarType, fallbackEntry?.profileBarType].find((value) => value === "i" || value === "t" || value === "u" || value === "z" || value === "l" || value === "omega" || value === "slotted");
       entry.profileBarType = type as ShapeCustomization["profileBarType"];
       entry.profileBarWeb = optionalShapeNumber(source.profileBarWeb, fallbackEntry?.profileBarWeb, 0.1, MAX_CUSTOM_SHAPE_DIMENSION);
       entry.profileBarFlange = optionalShapeNumber(source.profileBarFlange, fallbackEntry?.profileBarFlange, 0.1, MAX_CUSTOM_SHAPE_DIMENSION);

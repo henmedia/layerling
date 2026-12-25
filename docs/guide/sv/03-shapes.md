@@ -533,9 +533,10 @@ Halvor och skal står bredvid varandra, klara att skriva ut; {{ui:inspector.sepa
 
 ## Profilstång
 
-{{ui:shape.profileBar}} under {{ui:library.section.basic}} är en rak stång med tvärsnittet av en konstruktionsprofil, för ramar, skenor och förstyvningar. {{ui:prop.profileBarType}} väljer tvärsnittet: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}} eller {{ui:profileBar.slotted}}.
+{{ui:shape.profileBar}} under {{ui:library.section.basic}} är en rak stång med tvärsnittet av en konstruktionsprofil, för ramar, skenor och förstyvningar. {{ui:prop.profileBarType}} väljer tvärsnittet: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}} eller {{ui:profileBar.slotted}}.
 
 - {{ui:prop.width}} och {{ui:prop.height}} är tvärsnittets yttermått, {{ui:prop.length}} är stångens längd. {{ui:prop.profileBarWeb}} är tjockleken på den stående delen, {{ui:prop.profileBarFlange}} tjockleken på plattorna tvärs över, och {{ui:prop.profileBarRadius}} rundar hörnen mellan dem. En I-balk som är lika bred som hög är en H-balk. I U-profilen är livet botten och flänsarna de två sidorna.
+- {{ui:profileBar.omega}}: {{ui:prop.profileBarSize}} har DIN-skenan på 35 mm, 7,5 eller 15 mm hög. Den ligger på sina två flänsar, och {{ui:prop.profileBarHat}} är yttermåttet på den upphöjda delen. Håll {{ui:prop.profileBarFlange}} nära originalet så att clips fortfarande passar, och gör {{ui:prop.profileBarWeb}} större om skenan ska bära något: plast böjs före stål.
 - {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}} har 20, 30 och 40 mm med ett spår på varje sida. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} och {{ui:prop.profileBarBore}} går att ändra. Spåren skiljer sig mellan tillverkare, så mät dina muttrar först.
 - Ska en stång glida i en annan del kopierar du den, gör kopian till ett hål och grupperar den med delen. {{ui:prop.profileBarClearance}} gör hålets tvärsnitt större på varje sida; längden är oförändrad, så låt hålet sticka ut lite ur delen i ändarna.
 

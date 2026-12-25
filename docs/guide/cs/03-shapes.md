@@ -532,9 +532,10 @@ Poloviny i skořápky stojí vedle sebe, připravené k tisku; {{ui:inspector.se
 
 ## Profilová tyč
 
-{{ui:shape.profileBar}} v části {{ui:library.section.basic}} je rovná tyč s průřezem stavebního profilu, pro rámy, kolejnice a výztuhy. {{ui:prop.profileBarType}} určuje průřez: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}} nebo {{ui:profileBar.slotted}}.
+{{ui:shape.profileBar}} v části {{ui:library.section.basic}} je rovná tyč s průřezem stavebního profilu, pro rámy, kolejnice a výztuhy. {{ui:prop.profileBarType}} určuje průřez: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}} nebo {{ui:profileBar.slotted}}.
 
 - {{ui:prop.width}} a {{ui:prop.height}} jsou vnější rozměry průřezu, {{ui:prop.length}} je délka tyče. {{ui:prop.profileBarWeb}} je tloušťka svislé části, {{ui:prop.profileBarFlange}} tloušťka desek napříč a {{ui:prop.profileBarRadius}} zaoblí rohy mezi nimi. Nosník I, který je stejně široký jako vysoký, je nosník H. U profilu U je stojina dno a příruby jsou obě strany.
+- {{ui:profileBar.omega}}: {{ui:prop.profileBarSize}} nabízí 35mm DIN lištu vysokou 7,5 nebo 15 mm. Leží na obou přírubách a {{ui:prop.profileBarHat}} je vnější rozměr zvýšené části. {{ui:prop.profileBarFlange}} nechte blízko originálu, aby klipy stále pasovaly, a {{ui:prop.profileBarWeb}} zvětšete, pokud má lišta něco nést: plast se ohne dřív než ocel.
 - {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}} nabízí 20, 30 a 40 mm s drážkou na každé straně. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} a {{ui:prop.profileBarBore}} lze změnit. Drážky se u výrobců liší, proto si nejdřív změřte matice.
 - Má-li tyč klouzat v jiném dílu, zkopírujte ji, z kopie udělejte otvor a seskupte ji s dílem. {{ui:prop.profileBarClearance}} zvětší průřez otvoru na každé straně; délka zůstává, nechte tedy otvor na koncích z dílu trochu vyčnívat.
 

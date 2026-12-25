@@ -532,9 +532,10 @@ Helften en schalen staan naast elkaar, klaar om te printen; {{ui:inspector.separ
 
 ## Profielstaaf
 
-{{ui:shape.profileBar}} onder {{ui:library.section.basic}} is een rechte staaf met de doorsnede van een constructieprofiel, voor frames, rails en verstevigingen. {{ui:prop.profileBarType}} kiest de doorsnede: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}} of {{ui:profileBar.slotted}}.
+{{ui:shape.profileBar}} onder {{ui:library.section.basic}} is een rechte staaf met de doorsnede van een constructieprofiel, voor frames, rails en verstevigingen. {{ui:prop.profileBarType}} kiest de doorsnede: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}} of {{ui:profileBar.slotted}}.
 
 - {{ui:prop.width}} en {{ui:prop.height}} zijn de buitenmaten van de doorsnede, {{ui:prop.length}} is de lengte van de staaf. {{ui:prop.profileBarWeb}} is de dikte van het staande deel, {{ui:prop.profileBarFlange}} die van de platen dwars erop, en {{ui:prop.profileBarRadius}} rondt de hoeken ertussen af. Een I-balk die even breed als hoog is, is een H-balk. Bij het U-profiel is het lijf de bodem en zijn de flenzen de twee zijkanten.
+- {{ui:profileBar.omega}}: {{ui:prop.profileBarSize}} biedt de DIN-rail van 35 mm, 7,5 of 15 mm hoog. Hij ligt op zijn twee flenzen, en {{ui:prop.profileBarHat}} is de buitenmaat van het verhoogde deel. Houd {{ui:prop.profileBarFlange}} dicht bij het origineel, zodat clips nog passen, en maak {{ui:prop.profileBarWeb}} groter als de rail iets moet dragen: kunststof buigt eerder dan staal.
 - {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}} biedt 20, 30 en 40 mm met een sleuf aan elke kant. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} en {{ui:prop.profileBarBore}} kun je aanpassen. Sleuven verschillen per fabrikant, dus meet eerst je moeren.
 - Moet een staaf in een ander onderdeel schuiven, kopieer hem dan, maak van de kopie een gat en groepeer die met dat onderdeel. {{ui:prop.profileBarClearance}} maakt de doorsnede van het gat aan elke kant groter; de lengte blijft, dus laat het gat aan de uiteinden iets uit het onderdeel steken.
 

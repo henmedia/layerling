@@ -4,11 +4,13 @@ import type { WorkplaneShape } from "@/types/layerling";
 
 /**
  * The profile bar (Discussion #3039): a straight bar with the section of a rolled or extruded profile - an I or H beam,
- * a T bar, a U channel, a Z purlin, an angle, or a slotted extrusion with a T-slot on each side.
+ * a T bar, a U channel, a Z purlin, an angle, an omega (the DIN rail, Discussion #1959), or a slotted extrusion with a
+ * T-slot on each side.
  *
  * The section stands in the front view (x across, z up from 0) and is pushed along the depth, like the wedge and the
  * cove: width and height are the section, the depth is the bar's length. The T has its flange below and the U opens
- * upwards, so both print without supports, and a T made a hole leaves a slot that is open at the top.
+ * upwards, so both print without supports, and a T made a hole leaves a slot that is open at the top. The omega stands on
+ * its two flanges, so only its crown is bridged; crown down, both flanges would hang in the air.
  *
  * One outline, straight lines and true arcs, gives both the display mesh here and the exact CAD body
  * (cadProfileExtrusion.ts).
@@ -16,7 +18,7 @@ import type { WorkplaneShape } from "@/types/layerling";
  * As a hole the section grows by the clearance all round, its length stays: a copy of the bar set to "hole" in another
  * part is the slot the bar slides in. The bore of a slotted profile is closed in a hole, or it would leave a pin.
  */
-export const PROFILE_BAR_TYPES = ["i", "t", "u", "z", "l", "slotted"] as const;
+export const PROFILE_BAR_TYPES = ["i", "t", "u", "z", "l", "omega", "slotted"] as const;
 export type ProfileBarType = (typeof PROFILE_BAR_TYPES)[number];
 
 export const DEFAULT_PROFILE_BAR_TYPE: ProfileBarType = "i";
@@ -38,6 +40,18 @@ const SLOTTED_MEASURES: Record<ProfileBarSlottedSize, SlottedMeasures> = {
   30: { slot: 8.2, lip: 2, web: 2, bore: 6.8, radius: 1.5 },
   40: { slot: 10, lip: 4, web: 2.4, bore: 10, radius: 1.5 },
 };
+
+/**
+ * The 35 mm DIN rail (EN 60715) by its height: 35 mm over the flanges, 27 mm over the raised part, rolled from sheet of
+ * 1 mm, the high one of 1.5 mm. Clips grip the flanges, so these measures decide whether they fit.
+ */
+export const PROFILE_BAR_OMEGA_HEIGHTS = [7.5, 15] as const;
+export type ProfileBarOmegaHeight = (typeof PROFILE_BAR_OMEGA_HEIGHTS)[number];
+export const PROFILE_BAR_OMEGA_WIDTH = 35;
+const OMEGA_HAT = 27;
+const OMEGA_SHEET: Record<ProfileBarOmegaHeight, number> = { 7.5: 1, 15: 1.5 };
+/** Small enough to stay clear of the hooks that reach behind the flanges. */
+const OMEGA_RADIUS = 0.5;
 
 /** What a gap in the section must keep to stay a gap; below it a hole's section is closed there. */
 const MIN_GAP = 0.1;
@@ -96,6 +110,12 @@ export function profileBarSlottedSize(width: number, height: number): ProfileBar
   return PROFILE_BAR_SLOTTED_SIZES.find((size) => Math.abs(width - size) < 1e-6 && Math.abs(height - size) < 1e-6) ?? null;
 }
 
+/** The height of the DIN rail a section has the size of, or null for a size of its own. */
+export function profileBarOmegaHeight(width: number, height: number): ProfileBarOmegaHeight | null {
+  if (Math.abs(width - PROFILE_BAR_OMEGA_WIDTH) >= 1e-6) return null;
+  return PROFILE_BAR_OMEGA_HEIGHTS.find((entry) => Math.abs(height - entry) < 1e-6) ?? null;
+}
+
 function nearestSlottedSize(size: number): ProfileBarSlottedSize {
   return PROFILE_BAR_SLOTTED_SIZES.reduce((best, entry) => (Math.abs(entry - size) < Math.abs(best - size) ? entry : best));
 }
@@ -108,6 +128,10 @@ export function profileBarStartFields(type: ProfileBarType, width: number, heigh
   if (type === "slotted") {
     const factor = side / nearest;
     return { profileBarType: type, profileBarWeb: slotted.web * factor, profileBarFlange: slotted.lip * factor, profileBarRadius: slotted.radius * factor, profileBarSlot: slotted.slot * factor, profileBarBore: slotted.bore * factor };
+  }
+  if (type === "omega") {
+    const sheet = OMEGA_SHEET[profileBarOmegaHeight(width, height) ?? 7.5];
+    return { profileBarType: type, profileBarWeb: sheet, profileBarFlange: sheet, profileBarRadius: OMEGA_RADIUS, profileBarSlot: (width * OMEGA_HAT) / PROFILE_BAR_OMEGA_WIDTH, profileBarBore: undefined };
   }
   return { profileBarType: type, profileBarWeb: DEFAULT_PROFILE_BAR_WALL, profileBarFlange: DEFAULT_PROFILE_BAR_WALL, profileBarRadius: DEFAULT_PROFILE_BAR_RADIUS, profileBarSlot: undefined, profileBarBore: undefined };
 }
@@ -159,6 +183,20 @@ export function profileBarLayout(shape: ProfileBarSection): ProfileBarLayout {
     const maxRadius = ONE_WALL_SHARE * Math.min(width / 2 - cx, height / 2 - cz);
     const radius = clamp(finiteOr(shape.profileBarRadius, start.profileBarRadius), 0, maxRadius);
     return { type, width, height, web, flange, radius, slot, bore: bore < 0.1 ? 0 : bore, clearance, limits: { web: maxWeb, flange: maxFlange, radius: maxRadius, slot: maxSlot, bore: maxBore } };
+  }
+
+  if (type === "omega") {
+    // The slot is the raised part's width outside; the web is its crown and its two sides.
+    const maxSlot = width * ONE_WALL_SHARE;
+    const slot = clamp(finiteOr(shape.profileBarSlot, start.profileBarSlot ?? maxSlot), Math.min(MIN_PROFILE_BAR_SLOT, maxSlot), maxSlot);
+    const maxWeb = Math.min(slot * TWO_WALL_SHARE, height * ONE_WALL_SHARE);
+    const web = wall(shape.profileBarWeb, start.profileBarWeb, maxWeb);
+    const maxFlange = height * ONE_WALL_SHARE;
+    const flange = wall(shape.profileBarFlange, start.profileBarFlange, maxFlange);
+    // Two roundings below the crown, two between the sides and the flanges.
+    const maxRadius = Math.max(0, Math.min(slot / 2 - web, height - web, (width - slot) / 2, height - flange) - EDGE_REST);
+    const radius = clamp(finiteOr(shape.profileBarRadius, start.profileBarRadius), 0, maxRadius);
+    return { type, width, height, web, flange, radius, slot, bore: 0, clearance, limits: { web: maxWeb, flange: maxFlange, radius: maxRadius, slot: maxSlot, bore: 0 } };
   }
 
   // The web stands upright, except on the U, whose web is its floor and whose flanges are its two sides.
@@ -272,6 +310,14 @@ export function profileBarOutline(shape: ProfileBarSection): { outline: ProfileB
       // The lower flange reaches to the left, the upper one to the right, the web stands in the middle.
       corners = [{ x: left, z: bottom }, { x: s, z: bottom }, { x: s, z: high, r }, { x: right, z: high }, { x: right, z: top }, { x: -s, z: top }, { x: -s, z: low, r }, { x: left, z: low }];
       break;
+    case "omega": {
+      const outer = layout.slot / 2 + c;
+      const inner = outer - web;
+      const hat: Corner[] = [{ x: right, z: bottom }, { x: right, z: low }, { x: outer, z: low, r }, { x: outer, z: top }, { x: -outer, z: top }, { x: -outer, z: low, r }, { x: left, z: low }, { x: left, z: bottom }];
+      // Below the crown a hole keeps the room for the bar's inside, unless the clearance takes all of it.
+      corners = inner * 2 < MIN_GAP ? hat : [...hat, { x: -inner, z: bottom }, { x: -inner, z: top - web, r }, { x: inner, z: top - web, r }, { x: inner, z: bottom }];
+      break;
+    }
     case "l":
       corners = [{ x: left, z: bottom }, { x: right, z: bottom }, { x: right, z: low }, { x: left + web, z: low, r }, { x: left + web, z: top }, { x: left, z: top }];
       break;
@@ -327,9 +373,11 @@ export function createProfileBarGeometry(shape: ProfileBarSection & { depth: num
   return geometry;
 }
 
-/** The box a new bar of this type starts in: a slotted profile is square, so one side asked for is both. */
+/** The box a new bar of this type starts in: a slotted profile is square, so one side asked for is both; an omega is the usual DIN rail. */
 export function profileBarStartSize(asked: { profileBarType?: string; width?: number; height?: number }) {
-  const side = normalizeProfileBarType(asked.profileBarType) === "slotted" ? asked.width ?? asked.height ?? DEFAULT_PROFILE_BAR_SIZE : DEFAULT_PROFILE_BAR_SIZE;
+  const type = normalizeProfileBarType(asked.profileBarType);
+  if (type === "omega") return { width: PROFILE_BAR_OMEGA_WIDTH, depth: DEFAULT_PROFILE_BAR_LENGTH, height: PROFILE_BAR_OMEGA_HEIGHTS[0] };
+  const side = type === "slotted" ? asked.width ?? asked.height ?? DEFAULT_PROFILE_BAR_SIZE : DEFAULT_PROFILE_BAR_SIZE;
   return { width: side, depth: DEFAULT_PROFILE_BAR_LENGTH, height: side };
 }
 
@@ -338,15 +386,22 @@ export function profileBarSlottedPatch(size: ProfileBarSlottedSize): Partial<Wor
   return { width: size, height: size, ...profileBarStartFields("slotted", size, size) };
 }
 
+/** The patch that makes an omega the DIN rail of this height. */
+export function profileBarOmegaPatch(height: ProfileBarOmegaHeight): Partial<WorkplaneShape> {
+  return { width: PROFILE_BAR_OMEGA_WIDTH, height, ...profileBarStartFields("omega", PROFILE_BAR_OMEGA_WIDTH, height) };
+}
+
 /**
- * What changing the type does: to and from the slotted profile its measures mean something else, so they start anew,
- * and the slotted one takes the usual size nearest to the bar. The other types share theirs.
+ * What changing the type does: to and from the slotted profile and the omega the measures mean something else, so they
+ * start anew; the slotted one takes the usual size nearest to the bar, the omega the usual DIN rail. The other types
+ * share theirs.
  */
 export function profileBarTypePatch(shape: ProfileBarSection, type: ProfileBarType): Partial<WorkplaneShape> {
   const current = normalizeProfileBarType(shape.profileBarType);
   if (current === type) return {};
   if (type === "slotted") return profileBarSlottedPatch(nearestSlottedSize(Math.min(shape.width, shape.height)));
-  if (current === "slotted") return profileBarStartFields(type, shape.width, shape.height);
+  if (type === "omega") return profileBarOmegaPatch(PROFILE_BAR_OMEGA_HEIGHTS[0]);
+  if (current === "slotted" || current === "omega") return profileBarStartFields(type, shape.width, shape.height);
   return { profileBarType: type };
 }
 
@@ -376,6 +431,9 @@ export function profileBarScaledPatch(shape: ProfileBarSection, scaleX: number, 
   const even = Math.sqrt(Math.max(1e-6, scaleX * scaleY));
   if (layout.type === "slotted") {
     return { profileBarWeb: layout.web * even, profileBarFlange: layout.flange * even, profileBarRadius: layout.radius * even, profileBarSlot: layout.slot * even, profileBarBore: layout.bore * even };
+  }
+  if (layout.type === "omega") {
+    return { profileBarWeb: layout.web * even, profileBarFlange: layout.flange * scaleY, profileBarRadius: layout.radius * even, profileBarSlot: layout.slot * scaleX };
   }
   const flat = layout.type === "u";
   return { profileBarWeb: layout.web * (flat ? scaleY : scaleX), profileBarFlange: layout.flange * (flat ? scaleX : scaleY), profileBarRadius: layout.radius * even };

@@ -533,9 +533,10 @@ Yarımlar ve kabuklar yazdırılmaya hazır yan yana durur; {{ui:inspector.separ
 
 ## Profil çubuk
 
-{{ui:library.section.basic}} altındaki {{ui:shape.profileBar}}, yapı profili kesitine sahip düz bir çubuktur; çerçeveler, raylar ve takviyeler içindir. Kesiti {{ui:prop.profileBarType}} belirler: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}} veya {{ui:profileBar.slotted}}.
+{{ui:library.section.basic}} altındaki {{ui:shape.profileBar}}, yapı profili kesitine sahip düz bir çubuktur; çerçeveler, raylar ve takviyeler içindir. Kesiti {{ui:prop.profileBarType}} belirler: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}} veya {{ui:profileBar.slotted}}.
 
 - {{ui:prop.width}} ve {{ui:prop.height}} kesitin dış ölçüleridir, {{ui:prop.length}} çubuğun uzunluğudur. {{ui:prop.profileBarWeb}} dik duran bölümün, {{ui:prop.profileBarFlange}} ona dik gelen plakaların kalınlığıdır; {{ui:prop.profileBarRadius}} aralarındaki köşeleri yuvarlatır. Genişliği yüksekliğine eşit olan I kiriş, H kiriştir. U profilde gövde taban, flanşlar ise iki yan duvardır.
+- {{ui:profileBar.omega}}: {{ui:prop.profileBarSize}} 7,5 veya 15 mm yüksekliğinde 35 mm DIN rayını sunar. Ray iki flanşının üzerinde durur; {{ui:prop.profileBarHat}} yükseltilmiş kısmın dış ölçüsüdür. Klipslerin uyması için {{ui:prop.profileBarFlange}} değerini aslına yakın tutun, ray yük taşıyacaksa {{ui:prop.profileBarWeb}} değerini artırın: plastik çelikten önce eğilir.
 - {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}} her yanında bir kanal bulunan 20, 30 ve 40 mm sunar. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} ve {{ui:prop.profileBarBore}} değiştirilebilir. Kanallar üreticiden üreticiye değişir, bu yüzden önce somunlarınızı ölçün.
 - Bir çubuğun başka bir parçanın içinde kayması için onu kopyalayın, kopyayı deliğe çevirin ve o parçayla gruplayın. {{ui:prop.profileBarClearance}} deliğin kesitini her yandan büyütür; uzunluk değişmez, bu yüzden deliğin uçlarda parçadan biraz taşmasını sağlayın.
 

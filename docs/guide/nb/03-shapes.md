@@ -533,9 +533,10 @@ Halvdeler og skall står side ved side, klare for utskrift; {{ui:inspector.separ
 
 ## Profilstang
 
-{{ui:shape.profileBar}} under {{ui:library.section.basic}} er en rett stang med tverrsnittet til en konstruksjonsprofil, til rammer, skinner og avstivninger. {{ui:prop.profileBarType}} velger tverrsnittet: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}} eller {{ui:profileBar.slotted}}.
+{{ui:shape.profileBar}} under {{ui:library.section.basic}} er en rett stang med tverrsnittet til en konstruksjonsprofil, til rammer, skinner og avstivninger. {{ui:prop.profileBarType}} velger tverrsnittet: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}} eller {{ui:profileBar.slotted}}.
 
 - {{ui:prop.width}} og {{ui:prop.height}} er de ytre målene på tverrsnittet, {{ui:prop.length}} er lengden på stangen. {{ui:prop.profileBarWeb}} er tykkelsen på den stående delen, {{ui:prop.profileBarFlange}} tykkelsen på platene på tvers, og {{ui:prop.profileBarRadius}} runder av hjørnene mellom dem. En I-bjelke som er like bred som høy, er en H-bjelke. I U-profilen er steget bunnen og flensene de to sidene.
+- {{ui:profileBar.omega}}: {{ui:prop.profileBarSize}} har DIN-skinnen på 35 mm, 7,5 eller 15 mm høy. Den ligger på de to flensene, og {{ui:prop.profileBarHat}} er det utvendige målet på den hevede delen. Hold {{ui:prop.profileBarFlange}} nær originalen, så klips fortsatt passer, og gjør {{ui:prop.profileBarWeb}} større hvis skinnen skal bære noe: plast bøyer seg før stål.
 - {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}} har 20, 30 og 40 mm med et spor på hver side. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} og {{ui:prop.profileBarBore}} kan endres. Sporene varierer mellom produsenter, så mål mutrene dine først.
 - Skal en stang gli i en annen del, kopierer du den, gjør kopien til et hull og grupperer den med delen. {{ui:prop.profileBarClearance}} gjør tverrsnittet til hullet større på hver side; lengden blir den samme, så la hullet stikke litt ut av delen i endene.
 

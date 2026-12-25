@@ -533,9 +533,10 @@ Jumătățile și cojile stau una lângă alta, gata de imprimat; {{ui:inspector
 
 ## Bară profilată
 
-{{ui:shape.profileBar}} din {{ui:library.section.basic}} este o bară dreaptă cu secțiunea unui profil de construcție, pentru cadre, șine și rigidizări. {{ui:prop.profileBarType}} alege secțiunea: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}} sau {{ui:profileBar.slotted}}.
+{{ui:shape.profileBar}} din {{ui:library.section.basic}} este o bară dreaptă cu secțiunea unui profil de construcție, pentru cadre, șine și rigidizări. {{ui:prop.profileBarType}} alege secțiunea: {{ui:profileBar.i}}, {{ui:profileBar.t}}, {{ui:profileBar.u}}, {{ui:profileBar.z}}, {{ui:profileBar.l}}, {{ui:profileBar.omega}} sau {{ui:profileBar.slotted}}.
 
 - {{ui:prop.width}} și {{ui:prop.height}} sunt măsurile exterioare ale secțiunii, {{ui:prop.length}} este lungimea barei. {{ui:prop.profileBarWeb}} este grosimea părții verticale, {{ui:prop.profileBarFlange}} cea a plăcilor transversale, iar {{ui:prop.profileBarRadius}} rotunjește colțurile dintre ele. O grindă I la fel de lată cât de înaltă este o grindă H. La profilul U inima este fundul, iar tălpile sunt cele două laturi.
+- {{ui:profileBar.omega}}: {{ui:prop.profileBarSize}} oferă șina DIN de 35 mm, înaltă de 7,5 sau 15 mm. Se sprijină pe cele două tălpi, iar {{ui:prop.profileBarHat}} este măsura exterioară a părții ridicate. Păstrează {{ui:prop.profileBarFlange}} aproape de original, ca să se potrivească în continuare clemele, și mărește {{ui:prop.profileBarWeb}} dacă șina trebuie să țină o greutate: plasticul se îndoaie înaintea oțelului.
 - {{ui:profileBar.slotted}}: {{ui:prop.profileBarSize}} oferă 20, 30 și 40 mm cu un canal pe fiecare latură. {{ui:prop.profileBarSlot}}, {{ui:prop.profileBarLip}} și {{ui:prop.profileBarBore}} se pot modifica. Canalele diferă de la un producător la altul, așa că măsoară mai întâi piulițele.
 - Ca o bară să alunece în altă piesă, copiaz-o, fă din copie o gaură și grupeaz-o cu piesa. {{ui:prop.profileBarClearance}} mărește secțiunea găurii pe fiecare parte; lungimea rămâne, așa că lasă gaura să iasă puțin din piesă la capete.
 
