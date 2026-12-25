@@ -516,6 +516,12 @@ Yazıcıya bağlı olarak genellikle 0,2 ila 0,4 mm. Uyum testi bunu ölçer: ye
 
 Daha fazla bilgi: [Yazıcınızın boşluk payı: uyum testi](chapter:printing#your-printer-s-play-the-fit-test)
 
+### Cıvatam basılan somuna uyuyor ama diş açılmış deliğe uymuyor. Neden?
+
+{{ui:thread.bore}}, {{ui:thread.nut}} ile aynı şekilde kesilir ama kendi ayarları vardır ve somununkileri almaz. En kolayı: uyan somunu çoğaltın, {{ui:inspector.threadRole}} alanını {{ui:thread.bore}} yapın; {{ui:prop.clearance}} ve eksenel boşluk korunur, ardından uzunluğu ayarlayın. Sonra parçada {{ui:editor.tool.ungroup}} seçin, eski dişi bununla değiştirin ve yeniden {{ui:editor.tool.group}} yapın. Kalın bir parçadan geçen diş, somundakinden uzundur ve daha zor döner; hâlâ takılıyorsa {{ui:prop.clearance}} değerine 0,1 mm ekleyin.
+
+Daha fazla bilgi: [3B baskı için vida dişleri](chapter:threads-and-mechanics#threads-for-3d-printing)
+
 ### Hareketli parçaları yazdırmadan önce kontrol edebilir miyim?
 
 layerling hareket, mafsal veya akış simülasyonu yapmaz, ama parçaları konum konum kontrol edebilirsiniz. {{ui:editor.tool.clearance}}, her çift için parçaların çakışıp çakışmadığını, birbirine değip değmediğini veya fazla sıkı olup olmadığını gösterir. Dönen bir parçada {{ui:editor.tool.rotationPivot}} ile pivotu eksenin üzerine koyun, {{ui:inspector.rotation}} altına bir açı yazın ve yeniden kontrol edin. Bu yolla yalnızca denediğiniz konumlardaki çarpışmaları bulursunuz.

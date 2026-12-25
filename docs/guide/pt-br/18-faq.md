@@ -516,6 +516,12 @@ Normalmente de 0,2 a 0,4 mm, dependendo da impressora. O teste de encaixe mede i
 
 Saiba mais: [A folga da sua impressora: o teste de encaixe](chapter:printing#a-folga-da-sua-impressora-o-teste-de-encaixe)
 
+### Meu parafuso encaixa na porca impressa, mas não no furo roscado. Por quê?
+
+Um {{ui:thread.bore}} é cortado do mesmo jeito que uma {{ui:thread.nut}}, mas tem suas próprias configurações e não assume as da porca. O mais fácil: duplique a porca que encaixa, mude {{ui:inspector.threadRole}} para {{ui:thread.bore}}, o que mantém {{ui:prop.clearance}} e a folga axial, e ajuste o comprimento. Depois use {{ui:editor.tool.ungroup}} na peça, troque a rosca antiga por esta e use {{ui:editor.tool.group}} de novo. Uma rosca através de uma peça grossa é mais longa que numa porca e gira mais dura; se ainda travar, some 0,1 mm em {{ui:prop.clearance}}.
+
+Saiba mais: [Roscas para impressão 3D](chapter:threads-and-mechanics#roscas-para-impressao-3d)
+
 ### Posso verificar peças móveis antes de imprimir?
 
 O layerling não simula movimentos, articulações nem escoamento, mas você pode verificar as peças uma posição por vez. {{ui:editor.tool.clearance}} mostra, para cada par, se as peças se sobrepõem, se tocam ou estão apertadas demais. Em uma peça que gira, coloque o ponto de rotação no eixo com {{ui:editor.tool.rotationPivot}}, digite um ângulo em {{ui:inspector.rotation}} e verifique de novo. Assim você só encontra colisões nas posições que testar.

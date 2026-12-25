@@ -516,6 +516,12 @@ layerling 的 3MF 不带自己的盘：Bambu Studio 和 OrcaSlicer 只会连同�
 
 更多：[打印机间隙：配合测试](chapter:printing#your-printer-s-play-the-fit-test)
 
+### 螺栓能拧进打印的螺母，却拧不进螺纹孔，为什么？
+
+{{ui:thread.bore}}和{{ui:thread.nut}}的切削方式相同，但它有自己的设置，不会沿用螺母的设置。最简单的办法：复制能配合的螺母，把{{ui:inspector.threadRole}}改为{{ui:thread.bore}}，这样会保留{{ui:prop.clearance}}和轴向间隙，然后设置长度。接着对零件执行{{ui:editor.tool.ungroup}}，用这个螺纹换掉旧的，再重新{{ui:editor.tool.group}}。穿过厚零件的螺纹比螺母里的长，转起来更紧；如果仍然卡住，把{{ui:prop.clearance}}再增加 0.1 mm。
+
+更多：[3D 打印用的螺纹](chapter:threads-and-mechanics#threads-for-3d-printing)
+
 ### 打印前可以检查活动零件吗？
 
 layerling 不模拟运动、关节或流动，但您可以逐个位置检查零件。{{ui:editor.tool.clearance}} 会显示每一对零件是否重叠、接触或过紧。对于会转动的零件，请用 {{ui:editor.tool.rotationPivot}} 把旋转中心放到轴线上，在 {{ui:inspector.rotation}} 中输入角度，然后再次检查。这样只能发现您试过的位置上的碰撞。

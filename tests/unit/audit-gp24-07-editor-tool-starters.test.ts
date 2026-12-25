@@ -174,11 +174,13 @@ describe("Audit gp24-07: remaining tool starters and body/panel close guards in 
     expect(shellBranch).toContain('closeConflictingTools("shell")');
     expect(offsetBranch).toContain('closeConflictingTools("shell")');
 
-    // "Simplify now" action in the large-mesh notice must check busyBodyPanelRef and close conflicting tools first.
-    const simplifyNow = sliceBetween(src, 'label: t("status.largeMeshesSimplify")', "also: guide,");
+    // "Simplify now" in the large-mesh notice goes through openSimplifyFor, which checks busyBodyPanelRef and closes
+    // conflicting tools first.
+    expect(sliceBetween(src, 'label: t("status.largeMeshesSimplify")', "also: guide,")).toContain("run: () => openSimplifyFor(heaviest.id)");
+    const simplifyNow = sliceBetween(src, "const openSimplifyFor = useCallback(", "}, [closeConflictingTools]);");
     expect(simplifyNow).toContain("if (busyBodyPanelRef.current)");
     expect(simplifyNow).toContain('closeConflictingTools("simplify")');
-    expect(simplifyNow.indexOf('closeConflictingTools("simplify")')).toBeLessThan(simplifyNow.indexOf("setSimplifyToolId(heaviest.id)"));
+    expect(simplifyNow.indexOf('closeConflictingTools("simplify")')).toBeLessThan(simplifyNow.indexOf("setSimplifyToolId(id)"));
   });
 
   it("scopes busyBodyPanel to the 9 GP23-04 busy-preserving panels and guards all 9 newly excluded panels", () => {

@@ -516,6 +516,12 @@ Bővebben: [Kettévágás](chapter:solids-and-holes#kettevagas)
 
 Bővebben: [A nyomtatód hézaga: az illesztési próba](chapter:printing#a-nyomtatod-hezaga-az-illesztesi-proba)
 
+### A csavarom a nyomtatott anyába illik, de a menetes furatba nem. Miért?
+
+A {{ui:thread.bore}} ugyanúgy van kivágva, mint a {{ui:thread.nut}}, de saját beállításai vannak, és nem veszi át az anyáét. A legegyszerűbb: kettőzd meg a jó anyát, állítsd a {{ui:inspector.threadRole}} mezőt erre: {{ui:thread.bore}}, így a {{ui:prop.clearance}} és a tengelyirányú hézag megmarad, majd add meg a hosszt. Ezután {{ui:editor.tool.ungroup}} az alkatrészen, cseréld a régi menetet erre, és {{ui:editor.tool.group}} újra. A vastag alkatrészen átmenő menet hosszabb, mint az anyában, és nehezebben forog; ha még mindig elakad, adj 0,1 mm-t a {{ui:prop.clearance}} értékhez.
+
+Bővebben: [Menetek 3D nyomtatáshoz](chapter:threads-and-mechanics#menetek-3d-nyomtatashoz)
+
 ### Ellenőrizhetem a mozgó alkatrészeket nyomtatás előtt?
 
 A layerling nem szimulál mozgást, csuklókat vagy áramlást, de az alkatrészeket állásonként ellenőrizheted. A(z) {{ui:editor.tool.clearance}} minden párnál megmutatja, hogy az alkatrészek átfedik vagy érintik-e egymást, vagy túl szorosan állnak-e. Forgó alkatrésznél tedd a forgatási pontot a tengelyre ezzel: {{ui:editor.tool.rotationPivot}}, írj be egy szöget itt: {{ui:inspector.rotation}}, majd ellenőrizd újra. Így csak azokban az állásokban találod meg az ütközéseket, amelyeket kipróbálsz.

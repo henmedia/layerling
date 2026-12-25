@@ -3430,6 +3430,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "status.noPrintableSurface": "Det valgte objekt har ingen printbar overflade",
   "status.onlyOnePart": "Det valgte objekt har kun én sammenhængende del",
   "status.meshTooDense": "Dette mesh har {triangles} trekanter. Dette værktøj håndterer {limit}; ud over det tager kernen længere end noget ventetid er værd. For en form fra formlisten, brug dens egne indstillinger indtil videre. Ethvert andet mesh, fx en importeret del, gør du mindre ved at højreklikke på det og vælge Forenkl mesh; en importeret del kan også importeres som STEP.",
+  "status.textTooDense": "Denne tekst har {triangles} trekanter; dette værktøj håndterer {limit}. Nulstil det, teksten har under “Fas”, “Bogstavkant”, “Spids” og “Snoing & hældning”, eller del den op i kortere tekster.",
+  "status.shapeTooDense": "Denne form har {triangles} trekanter; dette værktøj håndterer {limit}. Den har ikke sit eget mesh, der kan forenkles: vælg færre detaljer i dens indstillinger. I en gruppe forenkler du den tætte del for sig.",
   "status.threadTooDense": "Et gevind er bygget af {triangles} trekanter – for mange til kantbehandling, som stopper ved {limit}. Så tilføj gevindet efter kantbehandlingen: fas eller rund formen først, så gevindet. Hovedfasen i egenskaberne bryder skruehovedets kant uden denne omvej.",
   "status.vaseTooDense": "Denne vase har {triangles} trekanter, flere end de {limit}, som udhuling og kantbehandling kan klare. Vasen kan selv blive hul og har sit eget låg: vælg “Hul med væg” under Opbygning, og vælg et låg på kortet Tilbehør.",
   "status.unlockImageDelete": "Lås skitsebilledet op med Ctrl+L før du sletter det",

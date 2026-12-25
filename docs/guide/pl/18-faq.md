@@ -516,6 +516,12 @@ Zwykle od 0,2 do 0,4 mm, zależnie od drukarki. Mierzy to test pasowania: wydruk
 
 Więcej: [Luz twojej drukarki: test pasowania](chapter:printing#luz-twojej-drukarki-test-pasowania)
 
+### Śruba pasuje do wydrukowanej nakrętki, ale nie do otworu gwintowanego. Dlaczego?
+
+{{ui:thread.bore}} jest nacinany tak samo jak {{ui:thread.nut}}, ale ma własne ustawienia i nie przejmuje ustawień nakrętki. Najprościej: zduplikuj pasującą nakrętkę, ustaw {{ui:inspector.threadRole}} na {{ui:thread.bore}}, dzięki czemu {{ui:prop.clearance}} i luz osiowy zostają, i ustaw długość. Następnie użyj {{ui:editor.tool.ungroup}} na części, wymień stary gwint na ten i ponownie {{ui:editor.tool.group}}. Gwint przez grubą część jest dłuższy niż w nakrętce i obraca się ciężej; jeśli nadal się zacina, dodaj 0,1 mm do {{ui:prop.clearance}}.
+
+Więcej: [Gwinty do druku 3D](chapter:threads-and-mechanics#gwinty-do-druku-3d)
+
 ### Czy mogę sprawdzić ruchome części przed drukiem?
 
 layerling nie symuluje ruchu, przegubów ani przepływu, ale możesz sprawdzać części położenie po położeniu. {{ui:editor.tool.clearance}} pokazuje dla każdej pary, czy części nachodzą na siebie, stykają się lub są zbyt ciasno. W przypadku części, która się obraca, ustaw punkt obrotu na osi za pomocą {{ui:editor.tool.rotationPivot}}, wpisz kąt w sekcji {{ui:inspector.rotation}} i sprawdź ponownie. W ten sposób znajdziesz kolizje tylko w położeniach, które wypróbujesz.

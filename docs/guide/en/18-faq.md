@@ -516,6 +516,12 @@ Usually 0.2 to 0.4 mm, depending on the printer. The fit test measures it: print
 
 More: [Your printer's play: the fit test](chapter:printing#your-printer-s-play-the-fit-test)
 
+### My bolt fits the printed nut but not the tapped hole. Why?
+
+A {{ui:thread.bore}} is cut the same way as a {{ui:thread.nut}}, but it has its own settings and does not take over those of your nut. The easiest way: duplicate the nut that fits, set {{ui:inspector.threadRole}} to {{ui:thread.bore}}, which keeps its {{ui:prop.clearance}} and play, and set the length. Then {{ui:editor.tool.ungroup}} the part, swap the old thread for this one and {{ui:editor.tool.group}} again. A thread through a thick part is longer than in a nut and turns harder; if it still stops, add 0.1 mm of {{ui:prop.clearance}}.
+
+More: [Threads for 3D printing](chapter:threads-and-mechanics#threads-for-3d-printing)
+
 ### Can I check moving parts before I print them?
 
 layerling does not simulate motion, joints or flow, but you can check the parts one position at a time. {{ui:editor.tool.clearance}} shows for each pair whether the parts overlap, touch or are too tight. For a part that turns, put its pivot on the axis with {{ui:editor.tool.rotationPivot}}, type an angle under {{ui:inspector.rotation}} and check again. This finds collisions only in the positions you try.

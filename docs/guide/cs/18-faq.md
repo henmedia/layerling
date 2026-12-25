@@ -516,6 +516,12 @@ Obvykle 0,2 až 0,4 mm, podle tiskárny. Změří ji test vůle: vytiskněte mal
 
 Více: [Vůle vaší tiskárny: test vůle](chapter:printing#vule-vasi-tiskarny-test-vule)
 
+### Šroub sedí do vytištěné matice, ale ne do závitové díry. Proč?
+
+{{ui:thread.bore}} se řeže stejně jako {{ui:thread.nut}}, ale má vlastní nastavení a nepřebírá nastavení vaší matice. Nejjednodušší cesta: zduplikujte matici, která sedí, přepněte {{ui:inspector.threadRole}} na {{ui:thread.bore}}, přičemž {{ui:prop.clearance}} a axiální vůle zůstanou, a nastavte délku. Potom u dílu {{ui:editor.tool.ungroup}}, vyměňte starý závit za tento a znovu {{ui:editor.tool.group}}. Závit skrz tlustý díl je delší než v matici a točí se ztuha; pokud se stále zastavuje, přidejte 0,1 mm {{ui:prop.clearance}}.
+
+Více: [Závity pro 3D tisk](chapter:threads-and-mechanics#zavity-pro-3d-tisk)
+
 ### Mohu zkontrolovat pohyblivé díly ještě před tiskem?
 
 layerling nesimuluje pohyb, klouby ani proudění, ale díly můžete kontrolovat polohu po poloze. {{ui:editor.tool.clearance}} u každé dvojice ukáže, zda se díly překrývají, dotýkají nebo jsou příliš těsně u sebe. U dílu, který se otáčí, umístěte pomocí {{ui:editor.tool.rotationPivot}} střed otáčení na osu, zadejte úhel v části {{ui:inspector.rotation}} a zkontrolujte znovu. Kolize tak najdete jen v polohách, které vyzkoušíte.

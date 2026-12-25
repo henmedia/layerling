@@ -516,6 +516,12 @@ layerlingの3MFには専用のプレートは入っていません。Bambu Studi
 
 くわしくは：[プリンターの誤差：はめあいテスト](chapter:printing#your-printer-s-play-the-fit-test)
 
+### ボルトは印刷したナットには合うのに、ねじ穴には合いません。なぜですか？
+
+{{ui:thread.bore}}は{{ui:thread.nut}}と同じ方法で切られますが、設定は別々で、ナットの設定は引き継がれません。いちばん簡単なのは、合ったナットを複製し、{{ui:inspector.threadRole}}を{{ui:thread.bore}}にする方法です。{{ui:prop.clearance}}と軸方向の遊びはそのまま残るので、長さを設定します。次に部品を{{ui:editor.tool.ungroup}}し、古いねじをこれに置き換えて、もう一度{{ui:editor.tool.group}}します。厚い部品を貫くねじはナットより長く、回すのが固くなります。まだ途中で止まる場合は、{{ui:prop.clearance}}を 0.1 mm 増やしてください。
+
+くわしくは：[3D プリント用のねじ](chapter:threads-and-mechanics#threads-for-3d-printing)
+
 ### 動くパーツを印刷前にチェックできますか？
 
 layerling には動きや関節、流れのシミュレーションはありませんが、パーツを一つの位置ごとにチェックできます。{{ui:editor.tool.clearance}} は、パーツの組ごとに、重なっているか、接しているか、すき間が狭すぎるかを表示します。回転するパーツは、{{ui:editor.tool.rotationPivot}} で回転の中心を軸の上に置き、{{ui:inspector.rotation}} に角度を入力して、もう一度チェックします。見つかるのは、試した位置での衝突だけです。

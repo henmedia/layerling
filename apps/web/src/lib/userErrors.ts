@@ -176,6 +176,9 @@ export const ERROR_RULES: ErrorRule[] = [
   // Too many triangles for hollowing or edge treatment (LayerlingEditor prepareCadModifierForMcp); a vase is told its own way (#1153).
   { pattern: /This vase has (\d+) triangles; .*? stop at (\d+)/, key: "status.vaseTooDense", values: (m) => denseTriangleCounts(m) },
   { pattern: /This mesh has (\d+) triangles; interactive edge treatment stops at (\d+)/, key: "status.meshTooDense", values: (m) => denseTriangleCounts(m) },
+  // The same for a body that has no mesh of its own to simplify (meshTooDense.ts).
+  { pattern: /This text has (\d+) triangles; interactive edge treatment stops at (\d+)/, key: "status.textTooDense", values: (m) => denseTriangleCounts(m) },
+  { pattern: /This shape has (\d+) triangles; interactive edge treatment stops at (\d+)/, key: "status.shapeTooDense", values: (m) => denseTriangleCounts(m) },
   { pattern: /contains \d+ zero-area triangle/i, key: "error.meshDegenerate" },
   { pattern: /is not a watertight manifold/i, key: "error.meshNotWatertight" },
   { pattern: /does not enclose a non-zero volume/i, key: "error.meshNoVolume" },

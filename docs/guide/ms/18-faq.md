@@ -516,6 +516,12 @@ Biasanya 0.2 hingga 0.4 mm, bergantung pada pencetak. Ujian padanan mengukurnya:
 
 Lagi: [Kelonggaran pencetak anda: ujian padanan](chapter:printing#your-printer-s-play-the-fit-test)
 
+### Bolt saya muat pada nat yang dicetak tetapi tidak pada lubang berulir. Mengapa?
+
+{{ui:thread.bore}} dipotong dengan cara yang sama seperti {{ui:thread.nut}}, tetapi mempunyai tetapan sendiri dan tidak mengambil tetapan nat anda. Cara paling mudah: gandakan nat yang muat, tukar {{ui:inspector.threadRole}} kepada {{ui:thread.bore}}, yang mengekalkan {{ui:prop.clearance}} dan kelonggaran paksi, lalu tetapkan panjangnya. Kemudian {{ui:editor.tool.ungroup}} bahagian itu, gantikan ulir lama dengan yang ini dan {{ui:editor.tool.group}} semula. Ulir melalui bahagian tebal lebih panjang daripada dalam nat dan lebih ketat dipusing; jika masih tersekat, tambah 0.1 mm pada {{ui:prop.clearance}}.
+
+Lagi: [Benang untuk percetakan 3D](chapter:threads-and-mechanics#threads-for-3d-printing)
+
 ### Bolehkah saya memeriksa bahagian yang bergerak sebelum mencetaknya?
 
 layerling tidak mensimulasikan pergerakan, sendi atau aliran, tetapi anda boleh memeriksa bahagian satu kedudukan demi satu kedudukan. {{ui:editor.tool.clearance}} menunjukkan bagi setiap pasangan sama ada bahagian bertindih, bersentuhan atau terlalu rapat. Bagi bahagian yang berputar, letakkan pangsinya pada paksi dengan {{ui:editor.tool.rotationPivot}}, taip sudut di bawah {{ui:inspector.rotation}} dan periksa semula. Cara ini hanya menemui perlanggaran pada kedudukan yang anda cuba.
