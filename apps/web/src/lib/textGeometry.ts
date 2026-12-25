@@ -1222,7 +1222,7 @@ export function textGlyphShapes(shape: WorkplaneShape): { glyphs: TextGlyphShape
 export function textGlyphCharacters(shape: WorkplaneShape): { char: string; index: number }[] | null {
   if (textTakesPlate(shape) || shape.textLogo?.draw === "only" || textNeedsShaping(shape.text ?? "")) return null;
   const font = textFont(shape.font ?? "Multilanguage");
-  const drawn = shape.textCurved ? curvedTextLayout(shape).glyphs : [...(textTwoLinesOf(shape)?.join("") ?? displayTextOf(shape))].map((char, index) => ({ char, index }));
+  const drawn = shape.textCurved ? curvedTextLayout(shape).glyphs : [...(textTwoLinesOf(shape)?.map((line) => displayTextOf({ text: line, font: shape.font })).join("") ?? displayTextOf(shape))].map((char, index) => ({ char, index }));
   // A straight line draws a tab, or half of a line break, as the "?" of a character the font does not have; a column does not.
   return drawn.flatMap(({ char, index }) => (char.trim() || !shape.textVertical ? font.generateShapes(char, LAYOUT_SIZE).map(() => ({ char: char.trim() || "?", index })) : []));
 }
