@@ -21,7 +21,7 @@ describe("audit gp5-16b: LayerlingEditor guards and state consistency", () => {
     expect(block).toContain("rebuiltBodyMayLand(id, sourceProjectId, sourceFingerprint)");
     // A fill is not dropped when the body moved meanwhile or a sketch is open: it is built again.
     expect(block.match(/updateIn\(250\);/g)?.length).toBe(3);
-    expect(block).toContain("if (sketchOf() !== sourceSketch || !rebuiltBodyMayLand(id, sourceProjectId)) return;");
+    expect(block).toContain("if (sketchOf() !== sourceSketch || !rebuiltBodyMayLand(id, sourceProjectId)) return settled();");
   });
 
   it("removeEdgeTreatment and editEdgeTreatment check sketchActiveRef after await and removeEdgeTreatment reads edgeModifierRef.current", () => {

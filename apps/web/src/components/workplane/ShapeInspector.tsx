@@ -690,6 +690,7 @@ import { isNonSolidShape, normalizeGroupResize, resizedShapeSize, shapeDepth, sh
 import { shapeBeforeEdgeTreatments, tubeBeforeEdgeTreatments } from "@/lib/edgeTreatmentHistory";
 import { edgeHistoryLabel } from "@/lib/edgeHistoryLabel";
 import { MAX_SKETCH_REVOLVE_TURNS, normalizeSketchRevolveSettings } from "@/lib/sketchRevolve";
+import { withAskedFields } from "@/lib/waitingSettings";
 import { roundSideCount } from "@/lib/roundSideCount";
 import { normalizeCurvedConeBend, normalizeCurvedConeTop } from "@/lib/curvedCone";
 import {
@@ -3100,7 +3101,7 @@ function getShapePropertiesWithAppLimits(
 
   if (shape.sketchOperation === "revolve" || shape.sketchRevolve) {
     const settings = normalizeSketchRevolveSettings(shape.sketchRevolve);
-    const updateRevolve = (patch: Partial<typeof settings>) => onUpdate({ sketchRevolve: normalizeSketchRevolveSettings({ ...settings, ...patch }) });
+    const updateRevolve = (patch: Partial<typeof settings>) => onUpdate({ sketchRevolve: withAskedFields(normalizeSketchRevolveSettings({ ...settings, ...patch }), patch) });
     return [
       { id: "startAngle", label: t("prop.startAngle"), value: settings.startAngle, min: 0, max: 359, step: 1, onChange: (startAngle) => updateRevolve({ startAngle }) },
       // With a pitch the profile winds up as one strand; the sweep is then counted in turns
@@ -3108,7 +3109,7 @@ function getShapePropertiesWithAppLimits(
       ...(settings.pitch
         ? [{ id: "turns", label: t("prop.turns"), value: settings.sweepAngle / 360, min: -MAX_SKETCH_REVOLVE_TURNS, max: MAX_SKETCH_REVOLVE_TURNS, step: 0.25, onChange: (turns: number) => updateRevolve({ sweepAngle: turns * 360 }) }]
         : [{ id: "sweep", label: t("prop.sweep"), value: settings.sweepAngle, min: -360, max: 360, step: 1, onChange: (sweepAngle: number) => updateRevolve({ sweepAngle }) }]),
-      { id: "pitch", label: t("prop.pitch"), value: settings.pitch ?? 0, min: 0, max: 100, step: 0.05, onChange: (pitch: number) => updateRevolve({ pitch, sweepAngle: pitch > 0 ? settings.sweepAngle : Math.max(-360, Math.min(360, settings.sweepAngle)) }) },
+      { id: "pitch", label: t("prop.pitch"), value: settings.pitch ?? 0, min: 0, max: 100, step: 0.05, onChange: (pitch: number) => updateRevolve({ pitch }) },
       // An exact revolved body is round at any size; the side count only shapes the mesh of an older one. The exact
       // one is cut into facets as finely as its smoothness asks (Discussion #1426).
       ...(shape.cadBrep
@@ -9613,11 +9614,12 @@ function textFillProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdat
  */
 function sketchFillProperties(profile: SketchProfile, onUpdate: ShapeInspectorUpdate): ShapePropertyConfig[] {
   const stroke = normalizeSketchStroke(profile.stroke);
-  const update = (patch: Partial<SketchProfile>) => {
+  // `fields`: what was changed in it, so a change that still waits is not taken back (overWaiting).
+  const update = (patch: Partial<SketchProfile>, fields: { stroke?: Partial<SketchStroke>; silhouette?: boolean }) => {
     const next: SketchProfile = { ...profile, ...patch };
     if (!next.stroke) delete next.stroke;
     if (!next.silhouette) delete next.silhouette;
-    onUpdate({ sketchProfile: next });
+    onUpdate({ sketchProfile: withAskedFields(next, fields) });
   };
   const fill: ShapePropertyConfig = {
     type: "select",
@@ -9635,14 +9637,14 @@ function sketchFillProperties(profile: SketchProfile, onUpdate: ShapeInspectorUp
     hint: stroke?.align === "grow" ? t("prop.sketchFill.growHint") : stroke?.align === "shrink" ? t("prop.sketchFill.shrinkHint") : undefined,
     onChange: (value) => update({
       stroke: value === "area" ? undefined : { ...(stroke ?? DEFAULT_SKETCH_STROKE), align: value as SketchStrokeAlign },
-    }),
+    }, { stroke: value === "area" ? undefined : { align: value as SketchStrokeAlign } }),
   };
   const silhouette: ShapePropertyConfig = {
     type: "toggle",
     id: "sketchSilhouette",
     label: t("prop.sketchSilhouette"),
     value: Boolean(profile.silhouette),
-    onChange: (value) => update({ silhouette: value || undefined }),
+    onChange: (value) => update({ silhouette: value || undefined }, { silhouette: value || undefined }),
   };
   if (!stroke) return [fill, silhouette];
   return [
@@ -9654,7 +9656,10 @@ function sketchFillProperties(profile: SketchProfile, onUpdate: ShapeInspectorUp
       min: MIN_SKETCH_STROKE_WIDTH,
       max: 50,
       step: 0.1,
-      onChange: (width) => update({ stroke: { ...stroke, width: Math.min(MAX_SKETCH_STROKE_WIDTH, Math.max(MIN_SKETCH_STROKE_WIDTH, width)) } }),
+      onChange: (asked) => {
+        const width = Math.min(MAX_SKETCH_STROKE_WIDTH, Math.max(MIN_SKETCH_STROKE_WIDTH, asked));
+        update({ stroke: { ...stroke, width } }, { stroke: { width } });
+      },
     },
     // A wall's top run in to a cutting edge (#982); a wider or narrower area has no wall to sharpen.
     ...(stroke.align === "grow" || stroke.align === "shrink" ? [] : [{
@@ -9667,7 +9672,8 @@ function sketchFillProperties(profile: SketchProfile, onUpdate: ShapeInspectorUp
       hint: t("prop.sketchCuttingEdgeHint"),
       onChange: (edge: number) => {
         const { edge: _edge, ...rest } = stroke;
-        update({ stroke: edge >= MIN_SKETCH_STROKE_EDGE && edge < stroke.width ? { ...rest, edge } : rest });
+        const sharp = edge >= MIN_SKETCH_STROKE_EDGE && edge < stroke.width;
+        update({ stroke: sharp ? { ...rest, edge } : rest }, { stroke: { edge: sharp ? edge : undefined } });
       },
     } satisfies ShapePropertyConfig]),
     {
@@ -9676,7 +9682,7 @@ function sketchFillProperties(profile: SketchProfile, onUpdate: ShapeInspectorUp
       label: t("sketch.strokeJoin"),
       value: stroke.join,
       options: SKETCH_STROKE_JOINS.map((join) => ({ value: join, label: t(`sketch.strokeJoin.${join}`) })),
-      onChange: (join) => update({ stroke: { ...stroke, join: join as SketchStrokeJoin } }),
+      onChange: (join) => update({ stroke: { ...stroke, join: join as SketchStrokeJoin } }, { stroke: { join: join as SketchStrokeJoin } }),
     },
     silhouette,
   ];

@@ -373,6 +373,7 @@ import { tangentCadEdgeChain } from "@/lib/cadEdgeChain";
 import { pickFaceEdgesSelection } from "@/lib/cadFaceEdges";
 import { revolveEditVerticalTurn, sketchEditTurn, sketchEditTurnOnPlate, turnedSketchProfile, type SketchEditTurn } from "@/lib/sketchEditTurn";
 import { movedWithEditedOutline, placedLikeExisting, placeKeepingBase, placeSketchShape, sketchBodyAnchor, sketchPoseOf, type SketchAnchor } from "@/lib/sketchPlacement";
+import { overWaiting, type WaitingSettings } from "@/lib/waitingSettings";
 import { openedSketch, sameSketchInput, sketchEditChange, type OpenedSketch, type SketchInput } from "@/lib/sketchEditChange";
 import { sketchNumbersUsable } from "@/lib/sketchNumbers";
 import { notesWithSketchNotes, resolvedInitialSketchNotes, sketchNoteFrame } from "@/lib/sketchNotes";
@@ -9775,6 +9776,9 @@ export function LayerlingEditor({
    * size it has. Edge treatments go, as when the sketch is edited.
    */
   const sketchFillUpdateRequestRef = useRef(new Map<string, number>());
+  // What a body waits to be built with, for the next change to be laid over (`overWaiting`).
+  const waitingFillRef = useRef(new Map<string, WaitingSettings<SketchProfile>>());
+  const waitingRevolveRef = useRef(new Map<string, WaitingSettings<SketchRevolveSettings>>());
   const sketchFillUpdateTimerRef = useRef(new Map<string, number>());
   const rebuildSketchBodyFill = useCallback(async (id: string, profile: SketchProfile, given?: WorkplaneShape, height?: number) => {
     const current = given ?? shapesRef.current.find((shape) => shape.id === id);
@@ -9814,6 +9818,11 @@ export function LayerlingEditor({
     if (previousTimer !== undefined) window.clearTimeout(previousTimer);
     const requestId = (sketchFillUpdateRequestRef.current.get(id) ?? 0) + 1;
     sketchFillUpdateRequestRef.current.set(id, requestId);
+    waitingFillRef.current.set(id, { base: JSON.stringify(shapesRef.current.find((shape) => shape.id === id)?.sketchProfile ?? null), settings: profile });
+    // Built, failed or given up: nothing waits for this body any more, unless a newer change does.
+    const settled = () => {
+      if (sketchFillUpdateRequestRef.current.get(id) === requestId) waitingFillRef.current.delete(id);
+    };
     const sourceProjectId = projectInfoRef.current.projectId;
     // The fill was chosen for this sketch: once the sketch itself is another one, it is left as it is.
     const sketchOf = () => JSON.stringify(shapesRef.current.find((shape) => shape.id === id)?.sketchProfile ?? null);
@@ -9825,7 +9834,7 @@ export function LayerlingEditor({
         updateIn(250);
         return;
       }
-      if (sketchOf() !== sourceSketch || !rebuiltBodyMayLand(id, sourceProjectId)) return;
+      if (sketchOf() !== sourceSketch || !rebuiltBodyMayLand(id, sourceProjectId)) return settled();
       const sourceTarget = shapesRef.current.find((shape) => shape.id === id);
       const sourceFingerprint = sourceTarget ? projectShapesFingerprint([sourceTarget]) : "";
       setNotice(t("status.buildingSketch"), true);
@@ -9841,10 +9850,12 @@ export function LayerlingEditor({
           const dropped = Boolean(sourceTarget && sketchRebuildDropsTreatments(sourceTarget) && !rebuilt.edgeTreatments?.length);
           if (sourceTarget) notesRef.current = notesOnRebuiltBody(notesRef.current, sourceTarget, rebuilt);
           commitShapes(shapesRef.current.map((shape) => shape.id === id ? rebuilt : shape), selectedIdsRef.current, t(dropped ? "status.sketchUpdatedEdgesLost" : "status.sketchUpdated"));
+          settled();
           if (dropped) setNotice(t("status.sketchUpdatedEdgesLost"), true);
         })
         .catch((error) => {
           if (sketchFillUpdateRequestRef.current.get(id) === requestId) {
+            settled();
             setNotice(error instanceof Error ? localizedError(error.message) : t("status.sketchCannotExtrude"), true);
           }
         });
@@ -9922,6 +9933,11 @@ export function LayerlingEditor({
     if (previousTimer !== undefined) window.clearTimeout(previousTimer);
     const requestId = (sketchRevolveUpdateRequestRef.current.get(id) ?? 0) + 1;
     sketchRevolveUpdateRequestRef.current.set(id, requestId);
+    waitingRevolveRef.current.set(id, { base: JSON.stringify(shapesRef.current.find((shape) => shape.id === id)?.sketchRevolve ?? null), settings });
+    // Built, failed or given up: nothing waits for this body any more, unless a newer change does.
+    const settled = () => {
+      if (sketchRevolveUpdateRequestRef.current.get(id) === requestId) waitingRevolveRef.current.delete(id);
+    };
     const sourceProjectId = projectInfoRef.current.projectId;
     const sketchOf = () => {
       const shape = shapesRef.current.find((candidate) => candidate.id === id);
@@ -9936,25 +9952,27 @@ export function LayerlingEditor({
         return;
       }
       const source = shapesRef.current.find((shape) => shape.id === id);
-      if (!source?.sketchProfile || source.sketchOperation !== "revolve" || sketchOf() !== sourceSketch) return;
-      if (!rebuiltBodyMayLand(id, sourceProjectId)) return;
+      if (!source?.sketchProfile || source.sketchOperation !== "revolve" || sketchOf() !== sourceSketch) return settled();
+      if (!rebuiltBodyMayLand(id, sourceProjectId)) return settled();
       setNotice(t("status.updatingRevolve"), true);
       void revolvedShapeWithSettings(id, settings, () => sketchRevolveUpdateRequestRef.current.get(id) === requestId)
         .then((updated) => {
-          if (!updated) return;
+          if (!updated) return settled();
           if (sketchActiveRef.current || historyViewStateRef.current) {
             updateIn(250);
             return;
           }
-          if (sketchOf() !== sourceSketch || !rebuiltBodyMayLand(id, sourceProjectId)) return;
+          if (sketchOf() !== sourceSketch || !rebuiltBodyMayLand(id, sourceProjectId)) return settled();
           const dropped = Boolean(sketchRebuildDropsTreatments(source) && !updated.edgeTreatments?.length);
           const standing = shapesRef.current.find((shape) => shape.id === id);
           if (standing) notesRef.current = notesOnRebuiltBody(notesRef.current, standing, updated);
           commitShapes(shapesRef.current.map((shape) => shape.id === id ? updated : shape), selectedIdsRef.current, t(dropped ? "status.sketchUpdatedEdgesLost" : "status.revolveUpdated"));
+          settled();
           if (dropped) setNotice(t("status.sketchUpdatedEdgesLost"), true);
         })
         .catch((error) => {
           if (sketchRevolveUpdateRequestRef.current.get(id) === requestId) {
+            settled();
             setNotice(error instanceof Error ? localizedError(error.message) : t("status.revolveSettingsFailed"));
           }
         });
@@ -9985,7 +10003,8 @@ export function LayerlingEditor({
       if (cleanedPatch.sketchRevolve) {
         const source = shapesRef.current.find((shape) => shape.id === id);
         if (source?.sketchOperation === "revolve" && source.sketchProfile) {
-          scheduleRevolveShapeUpdate(id, normalizeSketchRevolveSettings(cleanedPatch.sketchRevolve));
+          // Over one that still waits: made from the body as it stands, it would take that one back (Audit gp35-27).
+          scheduleRevolveShapeUpdate(id, normalizeSketchRevolveSettings(overWaiting(waitingRevolveRef.current.get(id), source.sketchRevolve, cleanedPatch.sketchRevolve)));
           return;
         }
       }
@@ -9993,7 +10012,7 @@ export function LayerlingEditor({
         // Only the fill comes in this way (#197); the body is built again from its sketch.
         const source = shapesRef.current.find((shape) => shape.id === id);
         if (source?.sketchProfile && source.sketchOperation !== "revolve" && source.sketchOperation !== "sweep") {
-          scheduleSketchFillUpdate(id, cleanedPatch.sketchProfile);
+          scheduleSketchFillUpdate(id, overWaiting(waitingFillRef.current.get(id), source.sketchProfile, cleanedPatch.sketchProfile));
           return;
         }
       }
