@@ -3096,6 +3096,11 @@ export type WorkplaneShape = {
    */
   multicolor?: boolean;
   /**
+   * Multicolor was switched on by paint on a part, not by hand: the group is still the one body it was, so a STEP file
+   * joins its touching parts of one colour. Read with multicolorIsFromPaint().
+   */
+  multicolorFromPaint?: boolean;
+  /**
    * What a group does with its parts when it is resized (Discussion #526). Left out, it stretches
    * them all with it, as groups always have. "keepParts" stretches only the parts that reach across
    * (nearly) the whole group along the axis that changed; every other part keeps its own size there

@@ -21,7 +21,7 @@ import { currentLengthUnitLabel, formatLengthMm, formatLengthWithUnit } from "@/
 import { sphereTessellation } from "@/lib/sphereTessellation";
 import { roundSideCount } from "@/lib/roundSideCount";
 import { regularPolygonFootprintScale } from "@/lib/regularPolygonFootprint";
-import { groupDisplayMergeable, groupShowsPartColors } from "@/lib/groupColors";
+import { groupDisplayMergeable, groupShowsPartColors, multicolorIsFromPaint } from "@/lib/groupColors";
 import { withSharedSeeThrough } from "@/lib/selectionTransparency";
 import { shapeFinish, type ShapeFinish } from "@/lib/shapeFinish";
 import { exportColorKey } from "@/lib/exportColors";
@@ -4860,6 +4860,7 @@ const MERGED_GROUP_KEY_SKIP = new Set([
   "defaultNameOf",
   "color",
   "multicolor",
+  "multicolorFromPaint",
   "locked",
   "shapeLocked",
   "transparent",
@@ -6524,16 +6525,20 @@ function carriesImportedMesh(shape: WorkplaneShape): boolean {
  * come out in one colour, as the outer group only knew the inner group as one body. A group of one colour, a hole,
  * a bundle and a group that does not show its parts in their colours stay as they are.
  */
-/** Whether the solids among these show two colours or more and a bundle, a group set to Multicolor or a painted body is among them. */
-function showsSeveralColors(shapes: WorkplaneShape[]): boolean {
+/**
+ * Whether the solids among these show two colours or more and a bundle, a group set to Multicolor or a painted body is
+ * among them; with `paint` false, whether they would without their paint.
+ */
+function showsSeveralColors(shapes: WorkplaneShape[], paint = true): boolean {
   const colors = new Map<string, string>();
   const solids = shapes.filter((shape) => !shape.hole && !shape.locked && !shape.hidden);
   // Only a bundle, or a group that was told to, keeps its colours through a cut: a plain group of several colours shows
   // one colour when cut, until Multicolor is switched on for it. A body with another colour painted on keeps it too: a coloured
   // 3MF or OBJ comes in as one, and came out in one colour once a hole was cut into it.
-  if (!solids.some((shape) => showsForeignPaint(shape) || (showsOwnPartColors(shape) && (shape.groupOperation === "bundle" || shape.multicolor === true)))) return false;
+  if (!solids.some((shape) => (paint && showsForeignPaint(shape))
+    || (showsOwnPartColors(shape) && (shape.groupOperation === "bundle" || (shape.multicolor === true && (paint || !multicolorIsFromPaint(shape))))))) return false;
   // A locked or hidden part is no part of it, #d41721 is #D41721, and a colour painted on is a colour too.
-  collectPartColors({ groupedShapes: solids } as WorkplaneShape, colors, true);
+  collectPartColors({ groupedShapes: solids } as WorkplaneShape, colors, paint);
   return colors.size >= 2;
 }
 
@@ -6631,8 +6636,15 @@ export async function buildGroupedShapeFromSelection(selected: WorkplaneShape[],
   // solids cut show two colours or more, the result keeps showing them. So does a group without holes that becomes one
   // mesh, as with imported bodies: a coloured board grouped to one object came out in one colour (Discussion #2959).
   const coloured = finished && finished.multicolor === undefined && hasSolid && (hasHole || finished.importedMesh) && showsSeveralColors(selected) ? { ...finished, multicolor: true } : finished;
+  // Paint alone switched it on where the group would be in one colour without it: as one mesh of parts that show no
+  // second colour, or drawn as one body. A group set to Multicolor by hand keeps that choice in the group it goes into.
+  const byHand = (shape: WorkplaneShape) => showsOwnPartColors(shape) && shape.groupOperation !== "bundle" && shape.multicolor === true && !multicolorIsFromPaint(shape);
+  const marked = coloured?.multicolor && selected.some(showsForeignPaint) && !selected.some(byHand)
+    && (coloured.importedMesh ? !showsSeveralColors(selected, false) : groupDisplayMergeable({ ...coloured, multicolor: false }))
+    ? { ...coloured, multicolorFromPaint: true }
+    : coloured;
   // A see-through body stays so with a hole in it, and so does a group of see-through bodies only.
-  const group = coloured && withSharedSeeThrough(coloured, selected);
+  const group = marked && withSharedSeeThrough(marked, selected);
   const consumed = !group && hasSolid && hasHole && cutFullyConsumesSolids(booleanSelection);
   // The cut was made, but the fallback left its face open: say so when the cause is gaps in the surface (#346).
   const openGapEdges = group && hasImportedMesh && hasSolid && hasHole && OPEN_CUT_ID.test(group.id)

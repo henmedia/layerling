@@ -1,5 +1,5 @@
 import type { WorkplaneShape } from "@/types/layerling";
-import { canToggleGroupColors } from "@/lib/groupColors";
+import { canToggleGroupColors, multicolorByHand } from "@/lib/groupColors";
 
 /*
  * The last choice made with the "Multicolor" switch or Shift+M on a group: while it is on, groups made
@@ -38,5 +38,5 @@ export function rememberGroupMulticolor(shapes: readonly WorkplaneShape[], multi
 
 /** A group just made with Group, in its parts' colours where that is the remembered choice. */
 export function withRememberedMulticolor(group: WorkplaneShape): WorkplaneShape {
-  return isPlainGroup(group) && readNewGroupsMulticolor() ? { ...group, multicolor: true } : group;
+  return isPlainGroup(group) && readNewGroupsMulticolor() ? { ...group, ...multicolorByHand(true) } : group;
 }

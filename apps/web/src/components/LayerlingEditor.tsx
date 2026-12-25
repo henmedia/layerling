@@ -192,9 +192,9 @@ import { deformKeepingZones, hasZoneDeform, keepShapeZonesForDeform, keepShapeZo
 import { MODEL_SCALE_RATIO_MAX, MODEL_SCALE_RATIO_MIN, modelScalePercent, type ModelScaleAxis } from "@/lib/modelScale";
 import { chainOfDraggedCopies, chainOfDuplicates, type DuplicateChain, nextDuplicateDeltas, type ShapeMoveDelta, ZERO_MOVE_DELTA } from "@/lib/duplicateMove";
 import { resizedCopy } from "@/lib/duplicateResize";
-import { canToggleGroupColors, colorForParts, groupShowsPartColors } from "@/lib/groupColors";
+import { canToggleGroupColors, colorForParts, groupShowsPartColors, multicolorByHand, multicolorChoiceOf } from "@/lib/groupColors";
 import { rememberGroupMulticolor, withRememberedMulticolor } from "@/lib/groupColorsMemory";
-import { levelsWithNewPaint, multicolorOfRebuiltGroup, withPaintOfClosedGroup, type NewPartPaint } from "@/lib/groupPaint";
+import { levelsWithNewPaint, multicolorOfRebuiltGroup, rebuiltMulticolorIsFromPaint, withPaintOfClosedGroup, type NewPartPaint } from "@/lib/groupPaint";
 import { clampShellStackHeight, normalizeShellStackFoot, shellStackFloor, type ShellStackFoot } from "@/lib/shellStackLimits";
 import { normalizeShellFloor, shellFloorApplies, shellMaxFloor } from "@/lib/shellFloor";
 import { GRIDFINITY_GRID } from "@/lib/gridfinityGeometry";
@@ -1577,7 +1577,7 @@ async function restoreEdgeTreatmentInShape(shape: WorkplaneShape, path: number[]
       edgeResizeMode: shape.edgeResizeMode,
       groupOperation: shape.groupOperation,
       // Built again, the group is not a new one: it keeps the colours it showed (#1029).
-      multicolor: shape.multicolor,
+      ...multicolorChoiceOf(shape),
       edgeTreatments: shape.edgeTreatments,
       edgeTreatmentHistory: shape.edgeTreatmentHistory?.length ? compactEdgeTreatmentHistory(shape.edgeTreatmentHistory) : undefined,
     }))),
@@ -16065,7 +16065,7 @@ export function LayerlingEditor({
     const multicolor = !groups.every((shape) => groupShowsPartColors(shape));
     rememberGroupMulticolor(groups, multicolor);
     commitShapes(
-      shapes.map((shape) => (eligible(shape) ? { ...shape, multicolor } : shape)),
+      shapes.map((shape) => (eligible(shape) ? { ...shape, ...multicolorByHand(multicolor) } : shape)),
       selectedIds,
       multicolor ? t("status.selectionMulticolor") : t("status.selectionOneColor"),
     );
@@ -17916,7 +17916,7 @@ export function LayerlingEditor({
       pinnedSizes: previous.pinnedSizes,
       pinnedSelections: previous.pinnedSelections,
       ...(previous.formulas ? { formulas: previous.formulas } : {}),
-      ...(typeof previous.multicolor === "boolean" ? { multicolor: previous.multicolor } : {}),
+      ...(typeof previous.multicolor === "boolean" ? multicolorChoiceOf(previous) : {}),
       ...groupLinksOf(previous, (made.groupedShapes ?? []).length),
     })) : made;
     return { ok: true as const, group, plan, bridges, replaced };
@@ -19697,6 +19697,7 @@ export function LayerlingEditor({
       // One that never had the choice stays so: the cut now sets it on its own for a body of several colours (Discussion #2604).
       // A part painted since switches it on, or its colours were gone after Done.
       multicolor: multicolorOfRebuiltGroup(original, parts, paintedInside),
+      multicolorFromPaint: rebuiltMulticolorIsFromPaint(original, multicolorOfRebuiltGroup(original, parts, paintedInside)) || undefined,
       // A name tag, icon tag, QR code, SBC board or fan stays one, with its card (Discussion #1692).
       ...groupMarksOf(original),
       // A lid with its labels, an insert, a mold part, a rib keep their link, the finish its look (Antigravity round 29).
@@ -23161,7 +23162,7 @@ export function LayerlingEditor({
           if (params.finish !== "standard" && (patch.hole ?? target.hole)) throw new Error("A hole has no material look");
           patch.finish = params.finish === "standard" ? undefined : params.finish;
         }
-        if (typeof params.multicolor === "boolean") patch.multicolor = params.multicolor;
+        if (typeof params.multicolor === "boolean") Object.assign(patch, multicolorByHand(params.multicolor));
         // What the group does with its parts when it is resized (Discussion #526).
         if (params.groupResize !== undefined) {
           if (params.groupResize !== "stretch" && params.groupResize !== "keepParts") throw new Error("groupResize must be stretch or keepParts");

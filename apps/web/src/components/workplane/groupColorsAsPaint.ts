@@ -47,6 +47,7 @@ function withoutParts(shape: WorkplaneShape): WorkplaneShape {
     groupedBaseHeight: undefined,
     groupResize: undefined,
     multicolor: undefined,
+    multicolorFromPaint: undefined,
     // A group showing its parts' colours can carry paint of its own that it does not show.
     paint: undefined,
   };

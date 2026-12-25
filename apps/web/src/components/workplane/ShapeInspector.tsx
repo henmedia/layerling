@@ -751,7 +751,7 @@ import { formulaMatchesValue, formulaToRemember, withFieldFormula, type FieldFor
 import { useKeptColors, useRecentColors } from "@/lib/recentColors";
 import { ColorKeepRows } from "@/components/workplane/ColorKeepRows";
 import { FinishRows } from "@/components/workplane/FinishRows";
-import { canToggleGroupColors, groupShowsPartColors } from "@/lib/groupColors";
+import { canToggleGroupColors, groupShowsPartColors, multicolorByHand } from "@/lib/groupColors";
 import { rememberGroupMulticolor } from "@/lib/groupColorsMemory";
 import { groupCanKeepParts, offersGroupResize } from "@/lib/groupScale";
 import { carryShapePivot, shapePivotFromWorld, shapePivotOrCentre, shapePivotWorld, type PivotPoint } from "@/lib/rotationPivot";
@@ -10753,7 +10753,7 @@ export function ShapeInspector({
             disabled={frozen}
             onChange={(multicolor) => {
               rememberGroupMulticolor([shape], multicolor);
-              onUpdate({ multicolor });
+              onUpdate(multicolorByHand(multicolor));
             }}
           />
         ) : null}

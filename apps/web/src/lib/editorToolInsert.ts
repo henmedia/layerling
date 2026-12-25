@@ -1,3 +1,4 @@
+import { multicolorChoiceOf } from "@/lib/groupColors";
 import { clearanceMeshShape } from "@/lib/clearanceCheck";
 import { getManifoldRuntime, meshAabb } from "@/lib/editorMeshCore";
 import { buildGroupedShapeOffThread } from "@/lib/geometryWorker";
@@ -185,7 +186,7 @@ export async function regeneratedToolInsertShape(old: WorkplaneShape, outline: P
     hole: old.hole,
     locked: old.locked,
     hidden: old.hidden,
-    ...(old.multicolor !== undefined ? { multicolor: old.multicolor } : {}),
+    ...(old.multicolor !== undefined ? multicolorChoiceOf(old) : {}),
     ...(old.formulas ? { formulas: old.formulas } : {}),
   }));
   if (old.rotationX || old.rotationZ) {

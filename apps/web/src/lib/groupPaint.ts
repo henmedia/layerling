@@ -1,5 +1,5 @@
 import { exportColorKey } from "@/lib/exportColors";
-import { groupShowsPartColors } from "@/lib/groupColors";
+import { groupShowsPartColors, multicolorIsFromPaint } from "@/lib/groupColors";
 import { canPaintShape } from "@/lib/paint";
 import { paintedBodyMesh } from "@/lib/paintMesh";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -168,4 +168,13 @@ export function multicolorOfRebuiltGroup(original: WorkplaneShape, parts: readon
     return known < 0;
   });
   return added ? true : before;
+}
+
+/**
+ * Whether paint alone has the group built again in Multicolor, `multicolor` being what multicolorOfRebuiltGroup said:
+ * a group that showed its parts' colours, also one saved without the choice, does so for the reason it had, and one in
+ * one colour was switched on by the paint.
+ */
+export function rebuiltMulticolorIsFromPaint(original: WorkplaneShape, multicolor: boolean | undefined): boolean {
+  return multicolor === true && (!groupShowsPartColors(original) || multicolorIsFromPaint(original));
 }

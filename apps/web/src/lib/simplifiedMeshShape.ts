@@ -49,6 +49,7 @@ export function simplifiedMeshShape(shape: WorkplaneShape, positions: number[]):
     groupedBaseHeight: undefined,
     groupResize: undefined,
     multicolor: undefined,
+    multicolorFromPaint: undefined,
     // A turned thread, vase or gear (and a QR code) would show its settings card, and changing a value would build the
     // whole mesh again in place of the simplified one (Antigravity round 29).
     parametricSource: undefined,

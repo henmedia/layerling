@@ -1750,6 +1750,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.groupedBaseHeight === b.groupedBaseHeight &&
     a.groupOperation === b.groupOperation &&
     a.multicolor === b.multicolor &&
+    Boolean(a.multicolorFromPaint) === Boolean(b.multicolorFromPaint) &&
     a.groupResize === b.groupResize &&
     Boolean(a.hullKeepHoles) === Boolean(b.hullKeepHoles) &&
     // A rib's body, a stencil bridge and a breakaway base are marked for the print check (#1633): a change there is a change.

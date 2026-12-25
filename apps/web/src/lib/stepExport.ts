@@ -29,7 +29,8 @@ import { profileExtrusionSolid } from "@/lib/cadProfileSolid";
 import { applyCadTransform, isCadModifierWasmMemoryFault } from "@/lib/cadModifierRuntime";
 import { hingeWorldParts } from "@/lib/hingeParts";
 import { expandBundles, exportBundleScopeOf, groupOpensAsDrawn, restoreGroupedChildren, splitBoreTube } from "@/lib/editorBooleans";
-import { groupShowsPartColors } from "@/lib/groupColors";
+import { exportColorKey } from "@/lib/exportColors";
+import { groupShowsPartColors, multicolorIsFromPaint } from "@/lib/groupColors";
 import { groupIsResized, localGroupBounds, meshForShape, type MeshData } from "@/lib/editorMeshCore";
 import { groupedContentScale } from "@/lib/groupScale";
 import { shapeDrillPointAngle, shapeDrillPointLength } from "@/lib/drillPoint";
@@ -1315,7 +1316,9 @@ function rebuildPrimitive(brep: Brep, shape: WorkplaneShape, fallback: BrepSolid
   }
 }
 
-type ScopePart = { solid: BrepSolid; box: Aabb; name: string; kind: WorkplaneShape["kind"]; color: string; bundle?: number; boreOwner?: number; fromBundle?: boolean; knownNonSpeckSolid?: true; rebuildShape?: WorkplaneShape };
+type ScopePart = { solid: BrepSolid; box: Aabb; name: string; kind: WorkplaneShape["kind"]; color: string; bundle?: number; boreOwner?: number; fromBundle?: boolean; ownBody?: true; knownNonSpeckSolid?: true; rebuildShape?: WorkplaneShape };
+/** How the touching solids of a group are joined: all into one body, or only those of one colour (`byColor`), which leaves an `ownBody` alone. */
+type GroupJoin = { name: string; byColor?: boolean };
 /** `bundle`: the hole of a bundle, passing its own solids by (#646); `boreOwner`: a tube's bore, passing its tube by (#892); `madeFrom`: the mesh it was made exact from, as it is named when left out. */
 type ScopeHole = { box: Aabb; solid: BrepSolid; bundle?: number; boreOwner?: number; madeFrom?: SkippedShape; rebuildShape?: WorkplaneShape };
 type ScopeEntry = { shape: WorkplaneShape; bundle?: number; boreOwner?: number; fromBundle?: boolean };
@@ -1661,14 +1664,14 @@ async function buildOpenableGroupScope(
   shape: WorkplaneShape,
   skipped: SkippedShape[],
   budget: ExactExportBudget,
-  sharedName?: string,
+  join?: GroupJoin,
 ): Promise<ScopePart[]> {
-  if (budget.stretching || !shape.importedMesh) return buildGroupScopeOnce(brep, shape, skipped, budget, sharedName);
+  if (budget.stretching || !shape.importedMesh) return buildGroupScopeOnce(brep, shape, skipped, budget, join);
   const build = async (whole: boolean) => {
     const left: SkippedShape[] = [];
     budget.stretching = { whole, parts: 0 };
     try {
-      const parts = await buildGroupScopeOnce(brep, shape, left, budget, sharedName);
+      const parts = await buildGroupScopeOnce(brep, shape, left, budget, join);
       return { parts, left, stretched: budget.stretching.parts > 0 };
     } finally {
       budget.stretching = undefined;
@@ -1711,7 +1714,7 @@ async function buildGroupScopeOnce(
   shape: WorkplaneShape,
   skipped: SkippedShape[],
   budget: ExactExportBudget,
-  sharedName?: string,
+  join?: GroupJoin,
 ): Promise<ScopePart[]> {
   const rawChildren = shape.groupedShapes ?? [];
   const visibleChildren = rawChildren.filter((child) => !child.hidden);
@@ -1719,7 +1722,7 @@ async function buildGroupScopeOnce(
     const stretch = groupedContentScale(shape, localGroupBounds(rawChildren));
     const localSkipped: SkippedShape[] = [];
     markOpenedByTheCut(shape, rawChildren);
-    const localParts = await buildScope(brep, visibleChildren, localSkipped, budget, true, sharedName);
+    const localParts = await buildScope(brep, visibleChildren, localSkipped, budget, true, join);
     const transformed: ScopePart[] = [];
     let allOk = localParts.length > 0 || visibleChildren.every((child) => child.hole);
     for (const part of localParts) {
@@ -1740,7 +1743,7 @@ async function buildGroupScopeOnce(
       for (const part of localParts) if (!cached?.has(part.solid)) deleteSolid(part.solid);
     }
   }
-  return buildScope(brep, openedGroupParts(shape), skipped, budget, true, sharedName);
+  return buildScope(brep, openedGroupParts(shape), skipped, budget, true, join);
 }
 
 /** A hole as the body it takes away. A group of nothing but holes is their body, also one inside it; one with solids keeps the holes that cut them. */
@@ -1800,9 +1803,9 @@ async function collectHoles(brep: Brep, shapes: WorkplaneShape[], skipped: Skipp
 /**
  * The solids of these shapes with the holes among them cut out; a group is a scope of its own. In a group (`inGroup`)
  * a tube's bore that cuts as a hole cuts the other parts too (#892); on the plate it does not, as in the STL. With
- * `joinAs`, the group's name, the solids that touch are joined into one body, as the editor shows the group (#2372).
+ * `join` the solids that touch are joined into one body with the group's name, as the editor shows the group (#2372).
  */
-async function buildScope(brep: Brep, shapes: WorkplaneShape[], skipped: SkippedShape[], budget: ExactExportBudget, inGroup = false, joinAs?: string): Promise<ScopePart[]> {
+async function buildScope(brep: Brep, shapes: WorkplaneShape[], skipped: SkippedShape[], budget: ExactExportBudget, inGroup = false, join?: GroupJoin): Promise<ScopePart[]> {
   const opened = withBundlesOpened(shapes);
   const entries: ScopeEntry[] = inGroup ? withGroupBoresSplit(opened) : opened;
   const isBore = (entry: ScopeEntry) => entry.shape.hole === true && entry.boreOwner !== undefined;
@@ -1827,10 +1830,13 @@ async function buildScope(brep: Brep, shapes: WorkplaneShape[], skipped: Skipped
     const source = stepSourceForShape(shape);
     if (source === "unsupported" && isOpenableGroup(shape)) {
       // Its holes were cut inside; the holes around it still reach its bodies below.
-      // Shown in one colour, its touching solids are one body; with Multicolor each part keeps its own (#2372).
-      const inner = await buildOpenableGroupScope(brep, shape, skipped, budget, groupShowsPartColors(shape) ? undefined : shape.name);
+      // Shown in one colour, its touching solids are one body; with Multicolor each part keeps its own (#2372). Where only
+      // paint switched that on, the group is still one body, and its solids of one colour are joined.
+      const showsParts = groupShowsPartColors(shape);
+      const byColor = multicolorIsFromPaint(shape);
+      const inner = await buildOpenableGroupScope(brep, shape, skipped, budget, showsParts && !byColor ? undefined : { name: shape.name, byColor });
       // A group shown in one colour gives it to all its parts, as the editor draws it; with Multicolor they keep their own (#1305).
-      parts.push(...inner.map((part) => ({ ...part, ...(groupShowsPartColors(shape) ? {} : { color: shape.color }), bundle, fromBundle: part.fromBundle || fromBundle })));
+      parts.push(...inner.map((part) => ({ ...part, ...(!showsParts ? { color: shape.color, ownBody: undefined } : shape.multicolor && !byColor ? { ownBody: true as const } : {}), bundle, fromBundle: part.fromBundle || fromBundle })));
       continue;
     }
     const { sourced, stretched } = await buildBodyAsDrawn(brep, shape, source, budget);
@@ -1948,7 +1954,7 @@ async function buildScope(brep: Brep, shapes: WorkplaneShape[], skipped: Skipped
       }
     }
   }
-  const joined = joinAs === undefined ? cutParts : joinTouchingParts(brep, cutParts, joinAs);
+  const joined = !join ? cutParts : join.byColor ? joinTouchingPartsByColor(brep, cutParts, join.name) : joinTouchingParts(brep, cutParts, join.name);
   // A bundle's parts keep their mark, so a group further out leaves them apart as well.
   return joined.map(({ bundle: _bundle, boreOwner: _boreOwner, ...part }) => part);
 }
@@ -2435,6 +2441,20 @@ function joinTouchingParts(brep: Brep, parts: ScopePart[], name: string): ScopeP
     return apart;
   }).flat();
   return [...joined, ...parts.filter((part) => part.fromBundle)];
+}
+
+/**
+ * The same for a group that paint switched to Multicolor: only solids of one colour are joined, each keeps its colour. A
+ * painted body with a face pushed out went out as two touching bodies. The parts of a group inside it that was set to
+ * Multicolor by hand stay apart (`ownBody`), as that group keeps them.
+ */
+function joinTouchingPartsByColor(brep: Brep, parts: ScopePart[], name: string): ScopePart[] {
+  const byColor = new Map<string, ScopePart[]>();
+  for (const part of parts.filter((part) => !part.fromBundle && !part.ownBody)) {
+    const key = exportColorKey(part.color) ?? part.color;
+    byColor.set(key, [...(byColor.get(key) ?? []), part]);
+  }
+  return [...[...byColor.values()].flatMap((same) => joinTouchingParts(brep, same, name)), ...parts.filter((part) => part.fromBundle || part.ownBody)];
 }
 
 /**

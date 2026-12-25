@@ -2145,7 +2145,7 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     }
   }
   // Marks and switches the editor writes as true or false, and the id of the body a rib was made for (lib/supportRib).
-  for (const field of ["breakawayBase", "stencilBridge", "hullKeepHoles", "multicolor", "shapeLocked"] as const) {
+  for (const field of ["breakawayBase", "stencilBridge", "hullKeepHoles", "multicolor", "multicolorFromPaint", "shapeLocked"] as const) {
     if (definition[field] !== undefined && typeof definition[field] !== "boolean") throw new Error(`${label}.${field} must be true or false`);
   }
   // The folder of the object list it lies in (lib/listFolders).

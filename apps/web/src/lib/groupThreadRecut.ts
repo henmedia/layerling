@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { multicolorChoiceOf } from "@/lib/groupColors";
 import { restoreGroupedChildren } from "@/lib/editorBooleans";
 import { localGroupBounds } from "@/lib/editorMeshCore";
 import { quaternionForShape } from "@/lib/geometryRotation";
@@ -112,7 +113,7 @@ export function placeRecutGroup(recut: WorkplaneShape, original: WorkplaneShape)
     transparent: original.transparent,
     hidden: original.hidden,
     groupOperation: original.groupOperation,
-    multicolor: original.multicolor,
+    ...multicolorChoiceOf(original),
     groupResize: original.groupResize,
     // Pinned sizes stay on the group cut again (Discussions #2458, #2464).
     pinnedSizes: original.pinnedSizes,
