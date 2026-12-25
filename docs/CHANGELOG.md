@@ -6,6 +6,14 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- Hollow: a cylinder with a bore off its middle and a rounded rim, open at one end with a wall thicker than the rounding, comes out with clean walls now. Before, the rounding stood turned inside out inside the wall. The same happened to a plate with a rounded boss from a file; there Hollow now says that the wall is too thick.
+
+- Hollow: a tube from a coarse file (about 16 sides), open at one end, with walls that nearly fill it, is no longer torn open or drawn with its cavity half filled.
+
+- Hollow: half a pipe whose two walls fill it exactly is refused as too thick now. Before, tiny splinters were left inside.
+
+- Hollow: a cavity no longer runs through the wall of a bore that ends inside the body, as with the screw boss closed all round or open at the bottom. Walls that do not fit are refused as too thick. Some stepped shafts with a rounding exactly as wide as the wall no longer come out with gaps in their mesh.
+
 - A large body cut or merged with Multicolor on, with a painted part in it, no longer makes the editor stand still while its colours are worked out (about 5 seconds at 200,000 triangles): that now happens in the background, and the colours appear when they are ready.
 
 - **Coloured groups in files:** a 3MF or OBJ of a group cut into one body with Multicolor switched on now has the colours the view shows, also when a label is let in flush with the surface, and when the group is a part of another group.
