@@ -6,6 +6,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Coloured groups:** a group cut into one body that shows its parts' colours (Multicolor) keeps them when you round or chamfer its edges, hollow it (walls inward), delete faces, simplify it or split it as one body. Split by colours now works on such a group too, so you no longer have to ungroup it and lose the cut. New faces change colour where the parts meet, also when you go on working on the body.
+
+- **Painted bodies:** a body with paint per face keeps the paint on its whole rim when its hollow gets another wall, and on its whole lid when the hollow is taken off. Before, a band could show the body's own colour.
+
 - Opening a design: a damaged program file on your computer is now also replaced by itself when it is needed to read a design, a backup, an imported model or the earlier versions. Until now the design went back to the start page (Issue #3036).
 
 - Offline: if a damaged program file cannot be replaced because there is no connection, it is now replaced as soon as there is one, and layerling can start offline again afterwards (Issue #3036).
