@@ -87,11 +87,14 @@ function setSideGeometry(side: THREE.Group, positions: ArrayLike<number> | null)
  */
 export function MeshSimplifyPanel({
   shape,
+  fitTriangles,
   mouseScheme,
   onApply,
   onCancel,
 }: {
   shape: WorkplaneShape;
+  /** The count another tool takes at most: the panel starts there instead of at half, when half is still too many. */
+  fitTriangles?: number;
   mouseScheme?: MouseScheme;
   /** Takes the simplified triangle soup, in the frame of meshSimplifySourcePositions, and whether its edges were kept. Called off (`signal`), it changes nothing. */
   onApply: (positions: number[], keepEdges: boolean, signal: AbortSignal) => Promise<void> | void;
@@ -114,6 +117,8 @@ export function MeshSimplifyPanel({
   const maxTarget = Math.max(minTarget, Math.floor(sourceTriangles * MAX_KEEP_PERCENT / 100));
   const clampTarget = (value: number) => Math.min(maxTarget, Math.max(minTarget, Math.round(value)));
 
+  const startTarget = () => clampTarget(Math.min(sourceTriangles / 2, fitTriangles ?? Infinity));
+
   const mouseSchemeRef = useRef(mouseScheme);
   mouseSchemeRef.current = mouseScheme;
   const stageRef = useRef<HTMLDivElement | null>(null);
@@ -121,7 +126,7 @@ export function MeshSimplifyPanel({
   const movable = useMovablePanel<HTMLDivElement>("layerling.editor.meshComparePosition", COMPARE_PANEL);
   // The size the stylesheet gives the docked panel; a floating panel keeps it.
   const [dockedSize, setDockedSize] = useState<{ width: number; height: number } | null>(null);
-  const [target, setTarget] = useState(() => clampTarget(sourceTriangles / 2));
+  const [target, setTarget] = useState(startTarget);
   const [targetDraft, setTargetDraft] = useState<string | null>(null);
   const [percentDraft, setPercentDraft] = useState<string | null>(null);
   const [result, setResult] = useState<SimplifiedMesh | null>(null);
@@ -162,11 +167,11 @@ export function MeshSimplifyPanel({
 
   // A mesh that changed under the panel (applied, undone) starts over at half of what it has now.
   useEffect(() => {
-    setTarget(clampTarget(sourceTriangles / 2));
+    setTarget(startTarget());
     setTargetDraft(null);
     setPercentDraft(null);
     setResult(null);
-    // clampTarget only depends on sourceTriangles.
+    // startTarget only depends on sourceTriangles and on the count it was opened with.
   }, [positions, sourceTriangles]);
 
   useEffect(() => {

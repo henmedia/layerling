@@ -6,6 +6,8 @@ import { OcctKernel } from "occt-wasm";
 import type { CrossSection } from "manifold-3d";
 import { buildGroupedShapeFromSelection, buildIntersectionShapeFromSelection, restoreGroupedChildren, shapeToManifoldSolid } from "@/lib/editorBooleans";
 import { getManifoldRuntime, meshForShape, setManifoldAssetBase } from "@/lib/editorMeshCore";
+import * as THREE from "three";
+import { cadBrepTransformForShape, cadTransformToMatrix } from "@/lib/cadBakeMetadata";
 import { cadShapeFromSketchProfile } from "@/lib/editorSketchCad";
 import { offsetThroughOutlines, outlineOffsetPlan, type JoinParts } from "@/lib/outlineOffset";
 import { cadSketchRegions } from "@/lib/sketchCadProfile";
@@ -137,6 +139,24 @@ function expectGrownBy(part: WorkplaneShape, grown: WorkplaneShape | null, by = 
   expect(roomInCavity(part, grown!)).toBeLessThan(by + 0.01);
 }
 
+/** The exact body behind the drawn mesh stands where the mesh does, seen from many sides (it is what STEP and fillets take). */
+function expectExactBodyInPlace(shape: WorkplaneShape) {
+  expect(shape.cadBrep).toBeTruthy();
+  const transform = cadBrepTransformForShape(shape);
+  const matrix = transform ? cadTransformToMatrix(transform) : new THREE.Matrix4();
+  const { positions } = kernel.tessellate(kernel.fromBREP(shape.cadBrep!), { linearDeflection: 0.01, angularDeflection: 0.1 });
+  const exact = Array.from({ length: positions.length / 3 }, (_, index) => new THREE.Vector3(positions[index * 3], positions[index * 3 + 1], positions[index * 3 + 2]).applyMatrix4(matrix));
+  const drawn = meshForShape(shape).vertices.map((vertex) => new THREE.Vector3(...(vertex as unknown as [number, number, number])));
+  const reach = (points: THREE.Vector3[], way: THREE.Vector3) => points.reduce((most, point) => Math.max(most, point.dot(way)), -Infinity);
+  for (let step = 0; step < 40; step += 1) {
+    const y = 1 - (2 * step + 1) / 40;
+    const angle = step * 2.4;
+    const way = new THREE.Vector3(Math.sqrt(1 - y * y) * Math.cos(angle), y, Math.sqrt(1 - y * y) * Math.sin(angle));
+    expect(Math.abs(reach(exact, way) - reach(drawn, way))).toBeLessThan(0.03);
+  }
+  kernel.releaseAll();
+}
+
 function expectLevels(part: WorkplaneShape, moved: WorkplaneShape, by: number) {
   expect(moved.height).toBeCloseTo(part.height + 2 * by, 3);
   expect(moved.elevation ?? 0).toBeCloseTo((part.elevation ?? 0) - by, 3);
@@ -230,8 +250,38 @@ describe("an extruded sketch or SVG", () => {
       const part = { ...plain, x: 7, z: -11, elevation: 3, ...extra };
       const grown = await offsetThroughOutlines(part, D, false, "round", joinParts);
       expectGrownBy(part, grown);
+      expectExactBodyInPlace(grown!);
     }
   }, 60_000);
+
+  it("has its exact body in the same place, turned, mirrored and stretched", async () => {
+    // No symmetry, so a turn or a mirror gone wrong shows.
+    const corners: [number, number][] = [[0, 0], [30, 0], [30, 6], [9, 8], [7, 21], [0, 17]];
+    const profile: SketchProfile = {
+      points: corners.map(([x, z], index) => ({ id: `p${index}`, x, z, mode: "corner" as const })),
+      segments: corners.map((_, index) => ({ id: `s${index}`, kind: "line" as const, startId: `p${index}`, endId: `p${(index + 1) % corners.length}` })),
+    };
+    const plain = await cadShapeFromSketchProfile(profile, 4);
+    for (const extra of [
+      {},
+      { rotation: 25, rotationX: 90 },
+      { rotation: 200, rotationX: 40, rotationZ: -15 },
+      { mirrorX: true, rotation: 30 },
+      { mirrorY: true, mirrorZ: true, rotationX: 20 },
+      { width: plain.width * 2, depth: plain.depth * 0.7, rotation: 40 },
+    ] as Partial<WorkplaneShape>[]) {
+      const grown = await offsetThroughOutlines({ ...plain, x: 7, z: -11, elevation: 3, ...extra }, D, false, "round", joinParts);
+      expectExactBodyInPlace(grown!);
+    }
+  }, 60_000);
+
+  it("takes a very large outline without the CAD kernel", async () => {
+    const part = await cadShapeFromSketchProfile(toothed(1100, 100), 4);
+    const grown = await offsetThroughOutlines(part, D, false, "round", joinParts);
+    // More pieces than a sketch takes: the 2D kernel's body alone, without a try at the exact one.
+    expect(grown).not.toBeNull();
+    expect(grown!.cadBrep).toBeUndefined();
+  }, 90_000);
 
   it("keeps the height when it goes sideways only", async () => {
     const part = await cadShapeFromSketchProfile(toothed(9, 14, 3), 4);

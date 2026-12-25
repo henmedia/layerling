@@ -4724,6 +4724,8 @@ export function LayerlingEditor({
   const [cookieCutterTool, setCookieCutterTool] = useState<(CookieCutterSettings & { targetIds: string[]; busy: boolean; error: string | null }) | null>(null);
   const [adapterTool, setAdapterTool] = useState<{ settings: AdapterOptions; targetIds: string[]; busy: boolean; error: string | null } | null>(null);
   const [simplifyToolId, setSimplifyToolId] = useState<string | null>(null);
+  // The count the body has to come down to, when a tool that refused it for its triangles opened Simplify mesh.
+  const [simplifyFit, setSimplifyFit] = useState<number | undefined>(undefined);
   // "Keep overlapping bodies as they are" in the export window (#2489): off for every design that is opened, as a
   // file made so is not one to print.
   const [exportKeepOverlaps, setExportKeepOverlaps] = useState(false);
@@ -12687,7 +12689,9 @@ export function LayerlingEditor({
         }
         return finished(asOutline.importedMesh && source.paint?.length && canPaintShape(asOutline) ? withRebasedPaint(source, asOutline) : asOutline, false);
       }
-      if (tooDense || sideways || !(offersMeshOffset(source) || offersMeshFallback(source))) throw error;
+      // Too dense for the kernel is too dense for the mesh way too, which takes fewer still: it is what names the count the
+      // body has to come down to, or simplifying to the kernel's limit led into a second refusal.
+      if (sideways || !(offersMeshOffset(source) || offersMeshFallback(source))) throw error;
       const meshed = await meshOffset();
       if (!meshed) throw error;
       return finished(meshed, true);
@@ -21896,6 +21900,7 @@ export function LayerlingEditor({
       return;
     }
     closeConflictingTools("simplify");
+    setSimplifyFit(undefined);
     setSimplifyToolId(selectedShape.id);
   }, [busyBodyPanel, closeConflictingTools, refuseBodyLockedSelection, selectedShape, selectedShapes.length, simplifyToolShape]);
 
@@ -21903,7 +21908,7 @@ export function LayerlingEditor({
    * Simplify mesh on one body whatever is selected: it is selected alone and the tool that stood open closes. For the
    * offer after an import, the way out of Cut out and Offset, and a right-click on one body of several (Facebook group, 25.12.2026).
    */
-  const openSimplifyFor = useCallback((id: string) => {
+  const openSimplifyFor = useCallback((id: string, fitTriangles?: number) => {
     // The body as it is by now: gone, locked or too small since, or the History view is open, and nothing opens.
     const current = shapesRef.current.find((shape) => shape.id === id);
     if (!current || !offersMeshSimplify(current) || bodyLocked(current) || historyViewStateRef.current) return;
@@ -21914,6 +21919,7 @@ export function LayerlingEditor({
     closeConflictingTools("simplify");
     selectedIdsRef.current = [id];
     setSelectedIds([id]);
+    setSimplifyFit(fitTriangles);
     setSimplifyToolId(id);
   }, [closeConflictingTools]);
 
@@ -32809,6 +32815,7 @@ export function LayerlingEditor({
         <MeshSimplifyPanel
           key={simplifyToolShape.id}
           shape={simplifyToolShape}
+          fitTriangles={simplifyFit}
           mouseScheme={workspaceSettings.mouseScheme}
           onApply={applySimplifyTool}
           onCancel={() => setSimplifyToolId(null)}
@@ -33149,7 +33156,7 @@ export function LayerlingEditor({
           onClearanceChange={(value) => setCutOutTool((current) => current ? { ...current, clearance: value, error: null } : current)}
           onKeepBothChange={(keepBoth) => setCutOutTool((current) => current ? { ...current, keepBoth, error: null } : current)}
           onSwap={() => setCutOutTool((current) => current ? { ...current, partId: current.hostId, hostId: current.partId, error: null } : current)}
-          onSimplify={cutOutTool.simplifyId ? () => openSimplifyFor(cutOutTool.simplifyId!) : undefined}
+          onSimplify={cutOutTool.simplifyId ? () => openSimplifyFor(cutOutTool.simplifyId!, MESH_OFFSET_MAX_TRIANGLES) : undefined}
           onApply={applyCutOutTool}
           onCancel={() => { cutOutRunRef.current += 1; setCutOutTool(null); }}
         />
@@ -33184,7 +33191,7 @@ export function LayerlingEditor({
           workspace={workspaceSettings}
           busy={shellTool.busy}
           error={shellTool.error}
-          onSimplify={shellTool.simplifyId ? () => openSimplifyFor(shellTool.simplifyId!) : undefined}
+          onSimplify={shellTool.simplifyId ? () => openSimplifyFor(shellTool.simplifyId!, MESH_OFFSET_MAX_TRIANGLES) : undefined}
           appliedFeatureCount={selectedShapes.length > 1 ? 0 : selectedEdgeFeatureCount}
           reversibleFeatureCount={selectedShapes.length > 1 ? 0 : selectedReversibleEdgeFeatureCount}
           historyOptions={selectedShapes.length > 1 ? [] : selectedEdgeHistoryOptions}

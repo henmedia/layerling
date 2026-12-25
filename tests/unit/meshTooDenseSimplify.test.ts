@@ -118,6 +118,17 @@ describe("the editor's side", () => {
     expect(menu).toContain("onSelect: () => openSimplifyFor(clicked.id)");
   });
 
+  it("names the count the mesh way takes and opens the tool on it, so the second try is not refused again", () => {
+    const offset = between("const offsetShape = useCallback(", "/*\n   * Delete face");
+    expect(offset).toContain("if (sideways || !(offersMeshOffset(source) || offersMeshFallback(source))) throw error;");
+    for (const tool of ["cutOutTool", "shellTool"]) expect(editor).toContain(`openSimplifyFor(${tool}.simplifyId!, MESH_OFFSET_MAX_TRIANGLES)`);
+    expect(between("const openSimplifyFor = useCallback(", "}, [closeConflictingTools]);")).toContain("setSimplifyFit(fitTriangles)");
+    // Opened by itself, it starts at half as ever.
+    expect(between("const startSimplifyTool = useCallback(", "}, [")).toContain("setSimplifyFit(undefined)");
+    expect(editor).toContain("fitTriangles={simplifyFit}");
+    expect(readFileSync("apps/web/src/components/workplane/MeshSimplifyPanel.tsx", "utf8")).toContain("clampTarget(Math.min(sourceTriangles / 2, fitTriangles ?? Infinity))");
+  });
+
   it("marks only a dense part that Simplify mesh takes", () => {
     expect(between("const applyCutOutTool = useCallback(", "}, [")).toContain("error instanceof MeshTooDenseError && offersMeshSimplify(part) ? part.id : undefined");
     expect(between("const offsetShape = useCallback(", "/*\n   * Delete face")).toContain("if (!offersMeshSimplify(source)) throw new MeshTooDenseError(localizedError(denseBodyMessage(source.kind, false,");
