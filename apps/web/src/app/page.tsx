@@ -1011,6 +1011,9 @@ async function newerProjectShapesStored(projectId: string, revision: number): Pr
   }
 }
 
+/** Designs whose shapes this tab has seen in the browser: when they are gone from there, the design was deleted. */
+const seenStoredDesigns = new Set<string>();
+
 async function writeProjectPackage(projectId: string, revision: number, lylPackage: Awaited<ReturnType<typeof import("@/lib/lylProject").exportLylProject>>): Promise<void> {
   const database = await openProjectShapesDb();
   // A transaction the browser refuses outright throws: the database is closed then as well (Antigravity, 04.12.2026).
@@ -1029,6 +1032,7 @@ async function writeProjectPackage(projectId: string, revision: number, lylPacka
       transaction.abort();
     });
     transaction.oncomplete = () => {
+      seenStoredDesigns.add(projectId);
       database.close();
       resolve();
     };
@@ -1401,7 +1405,6 @@ const OTHER_TAB_SAVE_WAIT_MS = 8000;
 const OTHER_TAB_ASK_AGAIN_MS = 400;
 /** Time for a deletion in another tab to reach the stored shapes. */
 const KEPT_DESIGN_CHECK_MS = 3000;
-const JUST_CREATED_MS = 5 * 60 * 1000;
 
 export default function Home() {
   useLanguage();
@@ -2672,20 +2675,28 @@ export default function Home() {
     /** Designs kept although the stored list does not have them. */
     const kept = new Set<string>();
     /**
-     * A tab still running an older layerling deletes without a mark. Its designs have no shapes in the browser any more,
-     * which tells them from those that were only left out. One made a moment ago may not be stored yet.
+     * A tab still running an older layerling deletes without a mark. The shapes of its designs were in the browser and
+     * are not any more, which tells them from those that were only left out. One whose shapes were never seen there may
+     * be on its way, or unsaved in another tab, and stays.
      */
     const checkKeptDesigns = async () => {
       const ids = [...kept];
       kept.clear();
       const stored = new Set(await storedProjectShapeIds());
-      const gone = projectsRef.current.filter((project) => ids.includes(project.id) && !stored.has(project.id)
-        && !projectShapeSaveQueuesRef.current[project.id] && !unsavedProjectsRef.current.has(project.id)
-        && Date.now() - project.createdAt > JUST_CREATED_MS).map((project) => project.id);
+      const gone = projectsRef.current.filter((project) => ids.includes(project.id) && seenStoredDesigns.has(project.id)
+        && !stored.has(project.id) && !projectShapeSaveQueuesRef.current[project.id]
+        && !unsavedProjectsRef.current.has(project.id) && !legacyShapesPendingRef.current[project.id]).map((project) => project.id);
+      stored.forEach((projectId) => seenStoredDesigns.add(projectId));
       if (!gone.length) return;
       forgetUnsavedDesigns(gone);
       updateProjectsNow((list) => list.filter((project) => !gone.includes(project.id)));
     };
+    /** Shapes of a very old design that another tab has moved out of the list: putting them back would go on forever. */
+    const dropMovedShapes = async (projectIds: string[]) => {
+      const stored = new Set(await storedProjectShapeIds());
+      for (const projectId of projectIds) if (stored.has(projectId)) delete legacyShapesPendingRef.current[projectId];
+    };
+    void checkKeptDesigns().catch(() => undefined);
     const onStorage = (event: StorageEvent) => {
       if (event.key !== PROJECTS_STORAGE_KEY) return;
       try {
@@ -2694,7 +2705,9 @@ export default function Home() {
         projectsJsonRef.current = event.newValue ?? "[]";
       }
       const deleted = isDesignDeleted(deletedProjectIdsRef.current);
-      const stored = readProjects();
+      const { projects: stored, legacyShapes } = readStoredProjects();
+      const moved = stored.filter(({ id }) => legacyShapesPendingRef.current[id] && !legacyShapes[id]).map(({ id }) => id);
+      if (moved.length) void dropMovedShapes(moved).catch(() => undefined);
       // Written over by this tab before it heard of it, the other tab's list is only in the event (#3049).
       const listed = joinDesignLists(stored, readStoredProjects(event.newValue).projects, deleted);
       // The effect that saves the list puts back what the stored one lacks.
@@ -2702,7 +2715,7 @@ export default function Home() {
       const next = joined(projectsRef.current);
       const storedIds = new Set(stored.map((project) => project.id));
       for (const { id } of next) if (!storedIds.has(id)) kept.add(id);
-      if (kept.size) {
+      if (kept.size || next.some(({ id }) => !seenStoredDesigns.has(id))) {
         window.clearTimeout(checkTimer);
         checkTimer = window.setTimeout(() => void checkKeptDesigns().catch(() => undefined), KEPT_DESIGN_CHECK_MS);
       }
@@ -3385,6 +3398,7 @@ export default function Home() {
     )));
         window.localStorage.setItem(PROJECTS_STORAGE_KEY, serialized);
         projectsJsonRef.current = serialized;
+        markDeletionsLeft();
         return withDesignsOfOtherTabs(next, storageProjects);
       } catch {
         return next;

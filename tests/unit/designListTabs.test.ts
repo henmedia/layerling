@@ -32,6 +32,9 @@ describe("the list of designs with several tabs open (#3049)", () => {
     expect(withNewerCard(renamed, card("a")).name).toBe("New");
     const [moved] = stampChangedCards([renamed], [{ ...renamed, folderId: "f" }], 50);
     expect([moved.cardAt, joinDesignLists([renamed], [moved], never)[0].folderId]).toEqual([101, "f"]);
+    // The name of a server design goes with its file, never alone.
+    const onServer = { ...card("a"), sharedProject: { fileName: "a.lyl", revision: "r1" } };
+    expect(withNewerCard(onServer, { ...renamed, sharedProject: { fileName: "New.lyl", revision: "r2" } })).toBe(onServer);
     const same = card("a", { folderId: null });
     expect(stampChangedCards([card("a")], [same], 100)[0]).toBe(same);
   });

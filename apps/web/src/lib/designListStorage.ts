@@ -159,11 +159,14 @@ export function pruneDeletedDesignMarks(now = Date.now()) {
 }
 
 /** `cardAt`: when the name or the folder was last changed. `updatedAt` does not say so, opening a design sets it too. */
-type DesignCard = { id: string; name: string; folderId?: string | null; cardAt?: number };
+type DesignCard = { id: string; name: string; folderId?: string | null; cardAt?: number; sharedProject?: unknown };
 
-/** The design with the name and the folder that were set last, here or in the `other` tab. */
+/**
+ * The design with the name and the folder that were set last, here or in the `other` tab. Not for one with a file on
+ * the server: its name goes with the file's name and revision, and never alone.
+ */
 export function withNewerCard<T extends DesignCard>(design: T, other: T | undefined): T {
-  if (!other || (other.cardAt ?? 0) <= (design.cardAt ?? 0)) return design;
+  if (!other || design.sharedProject || other.sharedProject || (other.cardAt ?? 0) <= (design.cardAt ?? 0)) return design;
   return { ...design, name: other.name, folderId: other.folderId, cardAt: other.cardAt };
 }
 
