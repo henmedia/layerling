@@ -2995,11 +2995,19 @@ export default function Home() {
     changeFolders((current) => renameDesignFolder(current, folderId, name));
   };
   const deleteFolder = (folderId: string) => {
-    const folder = designFolders.find((entry) => entry.id === folderId);
+    // With what another tab has stored and this one has not heard of yet: a design moved into the folder there goes up
+    // with the others, and into the folder it lies in by now. Read before the mark, which takes it out of every list.
+    const deleted = isDesignDeleted(deletedProjectIdsRef.current);
+    const folders = joinDesignFolders(designFolders, readDesignFolders(), deleted);
+    const folder = folders.find((entry) => entry.id === folderId);
     if (!folder) return;
+    const stored = readProjects();
     markFoldersDeleted([folderId]);
-    changeFolders((current) => deleteDesignFolder(current, [], folderId).folders);
-    setProjects((current) => stampChangedCards(current, deleteDesignFolder(designFolders, current, folderId).designs));
+    changeFolders((current) => deleteDesignFolder(joinDesignFolders(current, folders, (id) => id !== folderId && deleted(id)), [], folderId).folders);
+    setProjects((current) => {
+      const known = withStoredThumbnails(joinDesignLists(stored, current, deleted), knownDesignThumbnails);
+      return stampChangedCards(known, deleteDesignFolder(folders, known, folderId).designs);
+    });
     if (openFolderId === folderId) setOpenFolderId(folder.parentId);
     setDashboardNotice(t("notice.folderDeleted", { name: folder.name }));
   };

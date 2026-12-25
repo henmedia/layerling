@@ -220,6 +220,25 @@ describe("the start page with a second tab (#3049)", () => {
     expect(one().sharedProject).toBeUndefined();
   });
 
+  it("a folder deleted here: a design another tab has just moved into it goes up into the folder it lay in, not to the top level", async () => {
+    await otherTab(FOLDERS, JSON.stringify([folder("f"), folder("g"), folder("in", { parentId: "f" })]));
+    await act(async () => {
+      // Written by the other tab a moment ago: the design moved into "in", which lies in "g" by now. This tab has not heard of it.
+      localStorage.setItem(KEY, JSON.stringify([design("a", { folderId: "in", cardAt: 9 }), design("b")]));
+      localStorage.setItem(FOLDERS, JSON.stringify([folder("f"), folder("g"), folder("in", { parentId: "g", changedAt: 9 })]));
+    });
+    const card = (name: string) => [...host.querySelectorAll<HTMLElement>(".local-folder-card")].find((entry) => entry.getAttribute("title")?.split("\n")[0] === name)!;
+    await act(async () => card("f").querySelector<HTMLButtonElement>("button")!.click());
+    await act(async () => card("in").querySelector<HTMLButtonElement>(".project-menu-trigger")!.click());
+    await act(async () => card("in").querySelector<HTMLButtonElement>("button.delete")!.click());
+    await act(async () => {
+      document.querySelector<HTMLButtonElement>("[aria-labelledby=delete-local-folder-title] .dashboard-confirm-delete")!.click();
+      await new Promise((done) => setTimeout(done, 30));
+    });
+    expect(folders().map((entry) => entry.id).sort()).toEqual(["f", "g"]);
+    expect(stored().find((entry) => entry.id === "a")?.folderId).toBe("g");
+  });
+
   it("a tab with an older layerling says nothing of the time: the file it names is taken, as before, and nobody writes forever", async () => {
     await otherTab(KEY, JSON.stringify([design("a", { sharedAt: 50, sharedProject: tied("r2") }), design("b", { sharedAt: 0 })]));
     writes = 0;
