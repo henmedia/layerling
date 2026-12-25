@@ -1,0 +1,98 @@
+import { execFileSync, spawn, type ChildProcess } from "node:child_process";
+import { copyFileSync, promises as fs } from "node:fs";
+import net from "node:net";
+import os from "node:os";
+import path from "node:path";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { DELETE, GET, POST } from "@/app/api/shared-projects/route";
+import { exportLylProject } from "@/lib/lylProject";
+import type { WorkplaneShape } from "@/types/layerling";
+
+/* The two servers of the shared designs asked the same: the Node route here, store.php in a PHP of its own where one is installed. */
+
+vi.setConfig({ testTimeout: 60_000, hookTimeout: 30_000 });
+
+const SHARED_PROJECTS_ENV = "LAYERLING_SHARED_PROJECTS_DIR";
+const box = { id: "box-1", name: "Box", kind: "box", x: 0, y: 0, z: 0, size: 20, width: 20, depth: 10, height: 5, rotation: 0, color: "#d84a3a" } as WorkplaneShape;
+const windows = process.platform === "win32";
+
+const hasPhp = (() => {
+  try {
+    execFileSync("php", ["-v"], { stdio: "ignore" });
+    return true;
+  } catch {
+    return false;
+  }
+})();
+
+let base = "";
+let previous: string | undefined;
+let php: ChildProcess | null = null;
+let phpAddress = "";
+let design: Uint8Array<ArrayBuffer>;
+
+beforeAll(async () => {
+  previous = process.env[SHARED_PROJECTS_ENV];
+  base = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "layerling-gp33-127-")));
+  design = new Uint8Array(await exportLylProject({ projectId: "p1", projectName: "Inside", createdAt: 1, modifiedAt: 1, shapes: [box], history: [], historyIndex: 0, assets: [], compressionLevel: 1 }));
+  if (!hasPhp) return;
+  await fs.mkdir(path.join(base, "php"));
+  copyFileSync(path.join(process.cwd(), "apps/web/public/store.php"), path.join(base, "php", "store.php"));
+  const port = await new Promise<number>((resolve) => {
+    const probe = net.createServer().listen(0, "127.0.0.1", () => {
+      const { port: free } = probe.address() as net.AddressInfo;
+      probe.close(() => resolve(free));
+    });
+  });
+  const env = { ...process.env };
+  delete env[SHARED_PROJECTS_ENV];
+  // The program itself: what `php` names can be a starter whose child would outlive it.
+  const program = execFileSync("php", ["-r", "echo PHP_BINARY;"], { encoding: "utf8" });
+  php = spawn(program, ["-S", `127.0.0.1:${port}`, "-t", path.join(base, "php")], { env, stdio: "ignore" });
+  phpAddress = `http://127.0.0.1:${port}/store.php`;
+  for (let attempt = 0; attempt < 100 && !(await fetch(phpAddress).catch(() => null)); attempt += 1) await new Promise((resolve) => setTimeout(resolve, 50));
+});
+
+afterAll(async () => {
+  php?.kill();
+  if (previous === undefined) delete process.env[SHARED_PROJECTS_ENV];
+  else process.env[SHARED_PROJECTS_ENV] = previous;
+  await fs.rm(base, { recursive: true, force: true }).catch(() => undefined);
+});
+
+type Answer = { status: number; error?: string; path?: string; file?: { fileName: string }; project?: { fileName: string; path?: string }; emptyFolders?: string[]; folders?: Array<{ name: string }>; allFolders?: string[] };
+
+for (const server of ["the Node route", "store.php"] as const) {
+  describe.skipIf(server === "store.php" && !hasPhp)(server, () => {
+    let store = "";
+    const send = async (method: "GET" | "HEAD" | "POST" | "DELETE", query: Record<string, string>, body?: BodyInit) => {
+      const address = server === "store.php" ? phpAddress : "http://localhost/api/shared-projects";
+      const headers = new Headers({ Origin: new URL(address).origin });
+      const url = `${address}?${new URLSearchParams(query)}`;
+      if (server === "store.php") return fetch(url, { method, headers, body });
+      // Next.js answers HEAD with what GET gives.
+      return await { GET, HEAD: GET, POST, DELETE }[method](new Request(url, { method, headers, body }));
+    };
+    const ask = async (method: "GET" | "POST" | "DELETE", query: Record<string, string>, body?: BodyInit): Promise<Answer> => {
+      const response = await send(method, query, body);
+      return { status: response.status, ...await response.json() as object };
+    };
+    const onDisk = async (folder = "") => (await fs.readdir(path.join(store, folder))).filter((name) => !name.startsWith(".")).sort();
+
+    beforeEach(async () => {
+      store = server === "store.php" ? path.join(base, "php", "store") : path.join(base, "node");
+      await fs.rm(store, { recursive: true, force: true });
+      await fs.mkdir(store);
+      process.env[SHARED_PROJECTS_ENV] = store;
+    });
+
+    it("leaves no blank between the name of an export and its ending", async () => {
+      const saved = await ask("POST", { exportFile: `${"a".repeat(114)} tail.stl` }, "solid x\nendsolid x\n");
+      expect(saved.status).toBe(201);
+      expect(saved.file?.fileName).toBe(`${"a".repeat(114)}.stl`);
+      const wide = await ask("POST", { exportFile: `${"b".repeat(113)}\u3000\u3000 tail.stl` }, "solid x\nendsolid x\n");
+      expect(wide.file?.fileName).toBe(`${"b".repeat(113)} t.stl`);
+      expect((await ask("POST", { exportFile: "plain name.stl" }, "solid x\nendsolid x\n")).file?.fileName).toBe("plain name.stl");
+    });
+  });
+}

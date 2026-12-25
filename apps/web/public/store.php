@@ -2187,7 +2187,8 @@ function export_file_name(string $requested): ?string
     $stem = preg_replace('/[<>:"\/\\\\|?*\x00-\x1f]/', '_', $stem);
     $stem = js_collapse_whitespace($stem);
     $stem = ltrim(js_trim($stem), '. ');
-    $stem = first_characters($stem, 115);
+    // As in project_stem: the cut can fall right behind a blank.
+    $stem = js_trim(first_characters($stem, 115));
     return ($stem === '' ? 'Untitled export' : $stem) . '.' . $extension;
 }
 

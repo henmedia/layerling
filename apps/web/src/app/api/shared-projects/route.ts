@@ -1424,7 +1424,8 @@ function exportFileName(requestedName: string) {
     .replace(/\s+/g, " ")
     .replace(/^[.\s]+/, "")
     .trim();
-  return `${firstCharacters(stem, 115) || "Untitled export"}.${extension}`;
+  // As in sharedProjectStem: the cut can fall right behind a blank.
+  return `${firstCharacters(stem, 115).trimEnd() || "Untitled export"}.${extension}`;
 }
 
 /**
