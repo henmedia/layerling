@@ -1,1 +1,17 @@
-[]
+[
+  {
+    "title": {
+      "en": "Position or size? Now you see it at once",
+      "de": "Position oder Größe? Jetzt siehst du es sofort",
+      "da": "Position eller størrelse? Nu ser du det med det samme"
+    },
+    "body": {
+      "en": "In the 3D view, numbers that say where a body stands now have a dashed edge and the axis in front, for example X 58.55. That goes for the distances to the origin, the height above the workplane and the way you moved.\n\nSizes keep their solid edge and the bare number. So you no longer reach for the wrong box, even with the boxes in axis colours.",
+      "de": "In der 3D-Ansicht haben Zahlen, die sagen, wo ein Körper steht, jetzt einen gestrichelten Rand und die Achse davor, zum Beispiel X 58,55. Das gilt für die Abstände zum Nullpunkt, die Höhe über der Arbeitsebene und den Weg beim Verschieben.\n\nGrößen behalten ihren durchgezogenen Rand und die bloße Zahl. So greifst du nicht mehr zum falschen Kästchen, auch wenn die Kästchen Achsenfarben haben.",
+      "da": "I 3D-visningen har tal, der siger, hvor et legeme står, nu en stiplet kant og aksen foran, for eksempel X 58,55. Det gælder afstandene til nulpunktet, højden over arbejdsplanet og hvor langt du har flyttet.\n\nStørrelser beholder deres ubrudte kant og det rene tal. Så tager du ikke længere fat i det forkerte felt, heller ikke når felterne har aksefarver."
+    },
+    "guide": {
+      "chapter": "measuring"
+    }
+  }
+]

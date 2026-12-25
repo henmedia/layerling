@@ -79,6 +79,7 @@ V nastavení {{ui:workspace.appearance}} jsou dva přepínače průběžného k�
 Vedle každého rozměru vybraného tělesa je malá připínačka. Klikněte na ni a rozměr zůstane na obrazovce, i když těleso není vybrané, sleduje těleso při každé změně a ukládá se s návrhem. Kliknutí na číslo připnutého rozměru vybere jeho těleso, kliknutí na oranžovou připínačku rozměr uvolní. [[Q]] skryje i připnuté rozměry.
 Kulatá trubka nebo kroužek ukazuje také svůj vnitřní průměr přes otvor, s vlastním špendlíkem. Když je vybráno více těles, špendlíky u rozměrů rámečku kolem nich připnou jeho celkovou velikost: zůstane na obrazovce, dokud v návrhu stojí dvě nebo více z nich. Rozměr připnutý na díl uvnitř skupiny, například průměr díry, zůstane na obrazovce i po zavření skupiny; kliknutím na jeho číslo otevřete skupinu s tímto dílem vybraným.
 S volbou {{ui:workspace.dimensionAxisColors}} dostane každé políčko barvu své osy jako úchyty: červenou pro X, zelenou pro Y a modrou pro Z. I u malého dílu tak hned vidíte, které číslo je které.
+Čárkovaný okraj a písmeno před číslem, například **X** 58,55, označují polohu: vzdálenost od počátku, výšku nad pracovní rovinou nebo dráhu posunu. Políčko s plným okrajem a pouze číslem je rozměr.
 
 Když na chvíli překážejí, stiskněte [[Q]]: rozměry a vzdálenosti kolem výběru zmizí a díl, který posouváte, je dobře vidět. Další [[Q]] je vrátí. Úchyt, na který ukážete, svůj rozměr ukáže i tak.
 

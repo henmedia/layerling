@@ -79,6 +79,7 @@ Z {{ui:workspace.dimensionsAlwaysVisible}} wymiary są widoczne cały czas. Bry�
 Obok każdego wymiaru zaznaczonej bryły jest mała pinezka. Kliknij ją, a wymiar pozostanie na ekranie także wtedy, gdy bryła nie jest zaznaczona, będzie podążał za bryłą przy każdej zmianie i zapisze się razem z projektem. Kliknięcie liczby przypiętego wymiaru zaznacza jego bryłę, a kliknięcie pomarańczowej pinezki odpina wymiar. [[Q]] ukrywa także przypięte wymiary.
 Okrągła rura lub pierścień pokazuje też swoją średnicę wewnętrzną w poprzek otworu, z własną pinezką. Przy kilku zaznaczonych bryłach pinezki obok wymiarów otaczającego je pudełka przypinają jego całkowity rozmiar: zostaje na ekranie, dopóki dwie lub więcej z nich są w projekcie. Wymiar przypięty do części wewnątrz grupy, na przykład średnica otworu, zostaje na ekranie po zamknięciu grupy; kliknij jego liczbę, aby otworzyć grupę z zaznaczoną tą częścią.
 Z opcją {{ui:workspace.dimensionAxisColors}} każde pole ma kolor swojej osi, jak uchwyty: czerwony dla X, zielony dla Y i niebieski dla Z. Dzięki temu nawet przy małej części od razu widzisz, która liczba jest która.
+Przerywana ramka i litera przed liczbą, na przykład **X** 58,55, oznaczają położenie: odległość od początku układu, wysokość nad płaszczyzną roboczą lub drogę przesunięcia. Pole z ciągłą ramką i samą liczbą to wymiar.
 
 Jeśli na chwilę przeszkadzają, naciśnij [[Q]]: wymiary i odległości wokół zaznaczenia znikają, a przesuwana część jest dobrze widoczna. Ponowne [[Q]] przywraca je. Uchwyt, na który wskazujesz, nadal pokazuje swój wymiar.
 

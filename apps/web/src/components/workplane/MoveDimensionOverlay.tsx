@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
+import { PositionAxisLetter } from "@/components/workplane/PositionAxisLetter";
 import { moveDimensionAxisName, type MoveDimensionAxis, type MoveDimensionOverlayData } from "@/lib/moveDimensionLines";
 import { sceneDimensionAxis } from "@/lib/dimensionAxisColors";
 import { selectWholeValue } from "@/lib/numberField";
@@ -105,16 +106,17 @@ export function MoveDimensionOverlay({
         return active ? (
           <span
             key={line.axis}
-            className="dimension-label move-dimension-value"
+            className="dimension-label position-dimension move-dimension-value"
             data-axis={sceneDimensionAxis(line.axis)}
             style={styleForLine(line)}
           >
+            <PositionAxisLetter axis={sceneDimensionAxis(line.axis)} />
             {shownNumber(line.label)}
           </span>
         ) : (
           <button
             key={line.axis}
-            className={armed === line.axis ? "dimension-label move-dimension-value armed" : "dimension-label move-dimension-value"}
+            className={armed === line.axis ? "dimension-label position-dimension move-dimension-value armed" : "dimension-label position-dimension move-dimension-value"}
             data-axis={sceneDimensionAxis(line.axis)}
             type="button"
             aria-label={t("aria.axisMovement", { axis: moveDimensionAxisName(line.axis) })}
@@ -126,6 +128,7 @@ export function MoveDimensionOverlay({
               event.stopPropagation();
             }}
           >
+            <PositionAxisLetter axis={sceneDimensionAxis(line.axis)} />
             {shownNumber(line.label)}
           </button>
         );

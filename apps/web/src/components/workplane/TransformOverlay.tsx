@@ -45,6 +45,7 @@ export {
   type TransformOverlayState,
 } from "@/components/workplane/transformOverlayTypes";
 import { sizeDimensionAxis } from "@/lib/dimensionAxisColors";
+import { PositionAxisLetter } from "@/components/workplane/PositionAxisLetter";
 import { pinShiftPx, type PinnedSizeAxis } from "@/lib/pinnedSizes";
 import { selectWholeValue } from "@/lib/numberField";
 import { keepTypingOnPress } from "@/lib/blurActiveTextField";
@@ -478,7 +479,7 @@ export function TransformOverlay({
       {visibleMarks.map((mark) => (
         <button
           key={`${mark.key}-label`}
-          className={`${armed === mark.key ? "dimension-label armed" : "dimension-label"}${mark.handleKey === "inner-bore" ? " bore" : ""}`}
+          className={`${armed === mark.key ? "dimension-label armed" : "dimension-label"}${mark.handleKey === "inner-bore" ? " bore" : ""}${mark.axis === "elevation" ? " position-dimension" : ""}`}
           data-axis={sizeDimensionAxis(mark.axis, box.quarterTurned)}
           type="button"
           style={overlayPoint(keepVisible, mark.labelX, mark.labelY, mark.label, movedArrows)}
@@ -488,6 +489,7 @@ export function TransformOverlay({
           onPointerLeave={() => setLinkedFields("hover", [])}
           onClick={() => { if (mark.handleKey !== "inner-bore" && accept(mark.key)) onBeginDimensionEdit(mark); }}
         >
+          {mark.axis === "elevation" ? <PositionAxisLetter axis="z" /> : null}
           {shownNumber(mark.label)}
         </button>
       ))}
