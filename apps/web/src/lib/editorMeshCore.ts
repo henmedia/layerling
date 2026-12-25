@@ -77,7 +77,7 @@ import { roundSideCount } from "@/lib/roundSideCount";
 import { createThreadGeometry } from "@/lib/threadGeometry";
 import { createSpringGeometry } from "@/lib/springGeometry";
 import { textDisplayGeometry } from "@/lib/textFill";
-import { loadedManifoldRuntime, rememberManifoldRuntime, setManifoldLoader } from "@/lib/manifoldHandle";
+import { dropBrokenManifoldRuntime, loadedManifoldRuntime, rememberManifoldRuntime, setManifoldLoader } from "@/lib/manifoldHandle";
 import { meshForTwist, twistBandCount } from "@/lib/heightSlices";
 import { groupedContentScale, groupedPartSizeScale, scaleGroupedVertices } from "@/lib/groupScale";
 import { quaternionForShape } from "@/lib/geometryRotation";
@@ -135,6 +135,8 @@ export function setManifoldAssetBase(base: string) {
 }
 
 export function getManifoldRuntime() {
+  // One that broke without a word is not given out again.
+  dropBrokenManifoldRuntime();
   // Loaded or loading already: no new import of manifold.js on every boolean (Antigravity, round 20).
   if (manifoldRuntimePromise) return manifoldRuntimePromise;
   const assetBase = manifoldAssetBaseOverride ?? (typeof window === "undefined" ? "/" : new URL(".", window.location.href).href);
@@ -162,7 +164,7 @@ export function getManifoldRuntime() {
     });
   return manifoldRuntimePromise;
 }
-setManifoldLoader(getManifoldRuntime);
+setManifoldLoader(getManifoldRuntime, resetManifoldRuntime);
 
 function sanitizeName(name: string) {
   return name.replace(/[^a-z0-9_-]+/gi, "_") || "shape";

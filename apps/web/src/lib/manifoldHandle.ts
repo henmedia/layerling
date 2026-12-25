@@ -1,4 +1,5 @@
 import type { ManifoldToplevel } from "manifold-3d";
+import { isKernelMemoryFault } from "@/lib/kernelFault";
 
 /**
  * The Manifold runtime once the editor has loaded it, for code that has to run without
@@ -7,6 +8,7 @@ import type { ManifoldToplevel } from "manifold-3d";
  */
 let loaded: ManifoldToplevel | null = null;
 let loader: (() => Promise<ManifoldToplevel>) | null = null;
+let forgetLoad: (() => void) | null = null;
 let requested = false;
 let loads = 0;
 const listeners = new Set<() => void>();
@@ -18,9 +20,10 @@ export function rememberManifoldRuntime(runtime: ManifoldToplevel) {
   listeners.forEach((listener) => listener());
 }
 
-/** The editor says how the runtime is loaded; the request below goes through it. */
-export function setManifoldLoader(load: () => Promise<ManifoldToplevel>) {
+/** The editor says how the runtime is loaded; the request below goes through it. `forget` lets go of the load it keeps, or a lost runtime came back with the next request. */
+export function setManifoldLoader(load: () => Promise<ManifoldToplevel>, forget: (() => void) | null = null) {
   loader = load;
+  forgetLoad = forget;
 }
 
 /** Whether the editor has said how the runtime is loaded; without it nothing can be asked for. */
@@ -36,6 +39,96 @@ export function loadedManifoldRuntime(): ManifoldToplevel | null {
 export function forgetManifoldRuntime() {
   loaded = null;
   requested = false;
+  forgetLoad?.();
+}
+
+/**
+ * Manifold's memory gave out or a call trapped. Its errors keep their name, so it is asked for: a load that was "aborted"
+ * leaves the kernel sound. A stack that ran out comes as a RangeError (Firefox: InternalError).
+ */
+function isManifoldFault(error: unknown) {
+  if (!(error instanceof Error) || !isKernelMemoryFault(error)) return false;
+  return /^(?:WebAssembly\.)?RuntimeError$|^RangeError$|^InternalError$/.test(error.name);
+}
+
+let faults = 0;
+/** What the kernel broke on, how often, and at which loss last: a cache's key, or the object that is drawn. */
+type BrokenBy = { times: number; at: number };
+const brokenByKey = new Map<string, BrokenBy>();
+const brokenByObject = new WeakMap<object, BrokenBy>();
+const MAX_BROKEN_KEYS = 64;
+
+function loseManifoldRuntime() {
+  if (!loaded) return;
+  faults += 1;
+  forgetManifoldRuntime();
+  // The page draws with it: a fresh one takes its place, and what listens is drawn again. The geometry worker is
+  // replaced as a whole instead (geometry.worker.ts).
+  if (typeof window !== "undefined") requestManifoldRuntime();
+}
+
+/**
+ * For every `catch` round Manifold calls: after such a fault each further call on the instance throws as well, also
+ * `delete()`, so it is let go of and the next one asked for is fresh. True when the error was such a fault. `what` names
+ * the drawing it happened in, for manifoldGaveUpOn.
+ */
+export function noteManifoldFault(error: unknown, what?: string | object): boolean {
+  if (!isManifoldFault(error)) return false;
+  loseManifoldRuntime();
+  if (what !== undefined) manifoldBrokeOn(what);
+  return true;
+}
+
+/** Drawing `what` broke the kernel, for manifoldGaveUpOn; more errors of the same broken kernel count once. */
+export function manifoldBrokeOn(what: string | object) {
+  const before = typeof what === "string" ? brokenByKey.get(what) : brokenByObject.get(what);
+  if (before?.at === faults) return;
+  const now = { times: (before?.times ?? 0) + 1, at: faults };
+  if (typeof what !== "string") {
+    brokenByObject.set(what, now);
+    return;
+  }
+  brokenByKey.delete(what);
+  brokenByKey.set(what, now);
+  if (brokenByKey.size > MAX_BROKEN_KEYS) brokenByKey.delete(brokenByKey.keys().next().value!);
+}
+
+/**
+ * Whether drawing `what` broke the kernel twice, the second time a fresh one: it is then drawn without. Else a body too
+ * large for the kernel would break each new one, which draws it again as soon as it is there, for ever.
+ */
+export function manifoldGaveUpOn(what: string | object) {
+  return ((typeof what === "string" ? brokenByKey.get(what) : brokenByObject.get(what))?.times ?? 0) >= 2;
+}
+
+/** How many runtimes were lost so far: the geometry worker compares it before and after a task. */
+export function manifoldFaults() {
+  return faults;
+}
+
+/**
+ * Lets go of the loaded runtime when it is broken though nobody said so: many shapes are drawn without the kernel after
+ * any error of it. The smallest thing it can make throws at once then (0.005 ms, and it takes no mesh number).
+ */
+export function dropBrokenManifoldRuntime() {
+  if (!loaded) return;
+  try {
+    loaded.CrossSection.square(1).delete();
+  } catch (error) {
+    noteManifoldFault(error);
+  }
+}
+
+/**
+ * Frees something the kernel made. On a broken kernel that throws too, and from a `finally` it hid the first error, the
+ * one that says what happened, or threw away a result that was whole: it is noted, and nothing else.
+ */
+export function freeManifold(value: unknown) {
+  try {
+    (value as { delete?: () => void } | null | undefined)?.delete?.();
+  } catch (error) {
+    if (!noteManifoldFault(error)) throw error;
+  }
 }
 
 /** Starts loading the runtime once; the listeners hear when it is there. */

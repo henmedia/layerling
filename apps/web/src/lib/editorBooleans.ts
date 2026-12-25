@@ -10,7 +10,7 @@ import { isKernelMemoryFault } from "@/lib/kernelFault";
 import { closeSmallMeshHoles } from "@/lib/meshHoleFill";
 import { meshConvexContainsBoxCenter } from "@/lib/meshConvexity";
 import type { ManifoldToplevel } from "manifold-3d";
-import { loadedManifoldRuntime } from "@/lib/manifoldHandle";
+import { freeManifold, loadedManifoldRuntime, noteManifoldFault } from "@/lib/manifoldHandle";
 import { ADDITION, Brush, Evaluator, HOLLOW_INTERSECTION, HOLLOW_SUBTRACTION, INTERSECTION, SUBTRACTION, type CSGOperation } from "three-bvh-csg";
 import * as THREE from "three";
 import { ownerCoveringTriangle } from "@/lib/partColorCover";
@@ -1493,6 +1493,11 @@ export function manifoldFromMeshData(runtime: ManifoldToplevel, data: MeshData):
     refusal = error;
   }
   const repair = closeSmallMeshHoles(data);
+    // Not a refusal: nothing more can be asked of this kernel, least of all the same mesh with its openings capped.
+    if (noteManifoldFault(error)) {
+      disposeManifold(solid);
+      throw error;
+    }
   if (repair.closed > 0) {
     try {
       const repaired = manifoldOfMeshData(runtime, repair.mesh);
@@ -1502,7 +1507,11 @@ export function manifoldFromMeshData(runtime: ManifoldToplevel, data: MeshData):
         return repaired;
       }
       disposeManifold(repaired);
-    } catch {
+    } catch (error) {
+      if (noteManifoldFault(error)) {
+        disposeManifold(solid);
+        throw error;
+      }
       // The capped mesh is refused too; the first answer stands.
     }
   }
@@ -4615,7 +4624,7 @@ export async function colorSeparatedExportMeshes(shapes: WorkplaneShape[], meshe
 }
 
 export function disposeManifold(value: unknown) {
-  (value as { delete?: () => void } | null)?.delete?.();
+  freeManifold(value);
 }
 
 async function manifoldBooleanMeshShape(selection: WorkplaneShape[], triangleLimit: number, options: { requireImported?: boolean; idPrefix?: string } = {}, groupChildren?: WorkplaneShape[], holeTally: HoleFillTallyMap = new Map()): Promise<WorkplaneShape | null> {
