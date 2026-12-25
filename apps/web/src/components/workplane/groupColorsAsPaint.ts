@@ -880,9 +880,13 @@ export function coloredGroupAsPaintedBody(shape: WorkplaneShape): WorkplaneShape
   return body;
 }
 
-/** Loads the kernel that divides a face two parts share, where one of the shapes needs it: it may still be on its way after a design was opened. */
+/**
+ * Loads the kernel that divides a face two parts share, where one of the shapes needs it, a group that is not cut and a
+ * bundle among them, for what is made of them: it may still be on its way after a design was opened.
+ */
 export async function readyForGroupColors(shapes: readonly WorkplaneShape[]): Promise<void> {
-  const needed = (shape: WorkplaneShape): boolean => isColoredCutGroup(shape) || Boolean(shape.groupedShapes?.some(needed));
+  const needed = (shape: WorkplaneShape): boolean => isColoredCutGroup(shape)
+    || Boolean(shape.groupedShapes?.length && !shape.importedMesh && !shape.hole && groupShowsPartColors(shape)) || Boolean(shape.groupedShapes?.some(needed));
   if (!loadedManifoldRuntime() && shapes.some(needed)) await getManifoldRuntime().catch(() => null);
 }
 
