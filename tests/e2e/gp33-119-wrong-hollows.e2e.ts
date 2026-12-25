@@ -111,10 +111,10 @@ function drawn(body: ShapeHandle, fineness = { linearDeflection: 0.01, angularDe
 }
 
 /** Whether the drawn body is the one the kernel's own numbers speak of, and in one piece. */
-function expectSound(body: ShapeHandle) {
+function expectSound(body: ShapeHandle, loose = 0) {
   expect(cad.isValid(body)).toBe(true);
   const { volume, area, open } = drawn(body);
-  expect(open).toBe(0);
+  expect(open).toBeLessThanOrEqual(loose);
   expect(volume / cad.getVolume(body)).toBeCloseTo(1, 2);
   expect(area / cad.getSurfaceArea(body)).toBeCloseTo(1, 2);
 }
@@ -123,7 +123,7 @@ describe("gp33-119: a rounding the wall swallows is not turned inside out", () =
   const bored = () => single(cad.cut(rod(12, 0, 20), rod(3, -1, 21, 4)));
 
   it.each([
-    ["a cylinder with a bore off its middle, open at the bottom", bored, 20, 1.5, "bottom", [2, 2.6, 2.9, 3.1]],
+    ["a cylinder with a bore off its middle, open at the bottom", bored, 20, 1.5, "bottom", [2, 2.5, 2.9, 3.1]],
     ["the same, rounded at the bottom and open at the top", bored, 0, 1.5, "top", [2, 3.1]],
   ] as const)("%s", (_, make, level, size, open, walls) => {
     const plain = make();
@@ -132,7 +132,8 @@ describe("gp33-119: a rounding the wall swallows is not turned inside out", () =
     expect(off).toBeGreaterThan(10);
     for (const wall of walls) {
       const body = shellSolid(cad, solid, wall, open);
-      expectSound(body);
+      // At 2.5 mm the wall of the bore touches the outer one along a line; the drawing may have a few open edges there, as without the rounding.
+      expectSound(body, wall === 2.5 ? 12 : 0);
       // The same cavity as without the rounding.
       expect(Math.abs(cad.getVolume(shellSolid(cad, plain, wall, open)) - off - cad.getVolume(body)), `${wall}`).toBeLessThan(0.1);
     }
@@ -187,5 +188,64 @@ describe("gp33-119: no splinters where the walls leave no room", () => {
     const pin = shellSolid(cad, rod(10, 0, 20), 9.99, "none");
     expect(cad.isValid(pin)).toBe(true);
     expect(cad.subShapeCount(pin, "shell")).toBe(2);
+  });
+});
+
+describe("gp33-119: a bore keeps its wall", () => {
+  const screwBoss = () => turned([[0, 0], [4, 0], [4, 10], [2.5, 10], [2, 9.5], [2, 3.3], [0, 3.3]]);
+
+  it.each([1.4, 1.9])("a screw boss with walls of %s mm, thicker than what stands round its bore", (wall) => {
+    const solid = screwBoss();
+    for (const open of ["none", "bottom"] as const) {
+      let body: ShapeHandle;
+      try {
+        body = shellSolid(cad, solid, wall, open);
+      } catch (error) {
+        expect((error as Error).message).toBe(TOO_THICK_MESSAGE);
+        continue;
+      }
+      expectSound(body);
+      // The room beside the bore is all wall there.
+      const beside = cad.common(solid, cad.cut(rod(5, 4, 9), rod(1.9, 3, 11)));
+      expect(cad.getVolume(cad.cut(beside, body)), open).toBeLessThan(1e-3);
+    }
+    expectSound(shellSolid(cad, solid, 0.7, "bottom"));
+  });
+
+  it("a small pocket in the open top goes with the lid, as before", () => {
+    const block = single(cad.cut(cad.makeBox(20, 20, 20), cad.translate(cad.makeBox(2, 2, 2), 9, 18, 9)));
+    expect(cad.getVolume(shellSolid(cad, block, 4, "top"))).toBeCloseTo(8000 - 12 * 12 * 16, 3);
+  });
+});
+
+describe("gp33-119: a hollowed body is drawn without gaps", () => {
+  /** A stepped shaft as a file has it, moved in the design; the numbers matter to the last digit. */
+  const shaft = (put: (x: number, y: number, z: number) => number[]): CadModifierMeshPart => {
+    const points: number[][] = [];
+    const indices: number[] = [];
+    const rows = ([[0, 0], [20, 0], [20, 10], [12, 10], [12, 24], [0, 24]] as const).map(([r, y]) => Array.from({ length: 48 }, (_, i) => {
+      if (r > 0 || i === 0) points.push([Math.fround(r * Math.cos((2 * Math.PI * i) / 48)), y, Math.fround(r * Math.sin((2 * Math.PI * i) / 48))]);
+      return points.length - 1;
+    }));
+    for (let k = 0; k + 1 < rows.length; k += 1) for (let i = 0; i < 48; i += 1) {
+      const j = (i + 1) % 48;
+      const [a, b] = [rows[k], rows[k + 1]];
+      for (const face of [[a[i], b[i], b[j]], [a[i], b[j], a[j]]]) if (new Set(face).size === 3) indices.push(...face);
+    }
+    return { positions: Float32Array.from(points.flatMap(([x, y, z]) => put(x, y, z))), indices: Uint32Array.from(indices), hole: false };
+  };
+  const [c, n] = [Math.cos((17 * Math.PI) / 180), Math.sin((17 * Math.PI) / 180)];
+
+  // Its rounding is just as wide as the wall: a face of no width was left where the two meet.
+  it.each([
+    ["turned and moved", (x: number, y: number, z: number) => [x * c + z * n + 10.37, y, -x * n + z * c - 3.3]],
+    ["upside down", (x: number, y: number, z: number) => [-x, 24 - y, z]],
+  ] as const)("a stepped shaft from a file, %s", async (_, put) => {
+    const rim = (await prepare(shaft(put))).filter((edge) => edge.points.every((value, i) => i % 3 !== 1 || Math.abs(value - 24) < 1e-3));
+    const round = await preview({ kind: "fillet", edgeIds: rim.map((edge) => edge.id), amount: 1 });
+    await prepare({ brep: round.brep, hole: false } as CadModifierMeshPart);
+    const body = await hollowed(1, "top");
+    expectSound(body);
+    for (const fineness of [{ linearDeflection: 0.1, angularDeflection: 0.5 }, { linearDeflection: 0.05, angularDeflection: 0.2 }]) expect(drawn(body, fineness).open).toBe(0);
   });
 });

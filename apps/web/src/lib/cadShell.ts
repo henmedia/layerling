@@ -184,7 +184,7 @@ function shellByExtension(cad: OcctKernel, solid: ShapeHandle, open: ShapeHandle
   try {
     const grown = preExtended ? preExtended() : (ownGrown = extendOverOpenings(cad, solid, open, wall));
     if (grown === null) throw new Error("invalid shell");
-    cavity = hollowCavity(cad, grown, wall, tolerance, joinType);
+    cavity = hollowCavity(cad, grown, wall, tolerance, joinType, undefined, open);
     return cad.cut(cutFrom, cavity);
   } finally {
     if (cavity !== null) releaseAll(cad, [cavity]);
@@ -203,7 +203,7 @@ function shellByExtension(cad: OcctKernel, solid: ShapeHandle, open: ShapeHandle
 function shellByOpenedCavity(cad: OcctKernel, solid: ShapeHandle, open: ShapeHandle[], wall: number, tolerance: number, joinType: JoinType.Arc | JoinType.Intersection, sharpened: () => ShapeHandle | null) {
   const handles: ShapeHandle[] = [];
   try {
-    const cavity = hollowCavity(cad, solid, wall, tolerance, joinType, sharpened);
+    const cavity = hollowCavity(cad, solid, wall, tolerance, joinType, sharpened, open);
     handles.push(cavity);
     const lids = cad.getSubShapes(cavity, "face");
     for (const lid of lids) handles.push(lid);
@@ -375,7 +375,7 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
     // than it had: it does that to an open face with a rounding all round it, and now and then calls the result valid
     // (#2172). It has no opening then, and whatever needs one - dividers, a stacking foot - said the top was not open.
     const solidShells = cad.subShapeCount(target, "shell");
-    // A rounding narrower than the wall turned inside out in the cavity: taken only when nothing else works.
+    // A rounding narrower than the wall turned inside out in the cavity, or a body drawn with gaps: taken only when nothing else works.
     const turnsRoundings = () => onlyPlainFaces(cad, target);
     let insideOut: ShapeHandle | null = null;
     let lastError: unknown = null;
@@ -451,7 +451,11 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
             try {
               result = build();
               const volume = shapeIsValid(cad, result) ? cad.getVolume(result) : 0;
-              if (volume > 0 && volume < solidVolume * (1 - 1e-6)) {
+              const skin = volume > 0 && volume < solidVolume * (1 - 1e-6) ? (open.length > 0 && wall === thickness ? skinOf(cad, target, result) : "sound") : "broken";
+              if (skin === "torn" && insideOut === null) {
+                handedOn = true;
+                owned.push((insideOut = result));
+              } else if (skin === "sound") {
                 handedOn = true;
                 return result;
               }
@@ -551,14 +555,15 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
 
 /**
  * The skin of a body the kernel hollowed and calls valid: "broken" where it lies over itself, is turned inside out or
- * runs through itself, "torn" where only its drawing has gaps the body did not have before.
+ * runs through itself, "torn" where only its drawing has gaps the body did not have before. A body with free surfaces
+ * is not judged: a small fold there (the bowl of #1183) has always been taken.
  */
 function skinOf(cad: OcctKernel, before: ShapeHandle, hollowed: ShapeHandle): "sound" | "torn" | "broken" {
+  if (cad.subShapeCount(hollowed, "face") > MAX_DRAWN_FACES || !onlyPlainFaces(cad, before)) return "sound";
   // All look at the same coarse mesh, on a copy: the body keeps the triangulation it carries.
   const copies = [cad.copy(hollowed)];
   try {
     if (cadTreatmentCrossesFaces(cad, before, hollowed, mustSurface, copies[0]) || cadTreatmentFoldsSkin(cad, before, hollowed, mustSurface, copies[0])) return "broken";
-    if (cad.subShapeCount(hollowed, "face") > MAX_DRAWN_FACES || !onlyPlainFaces(cad, before)) return "sound";
     const gaps = openMeshEdges(cad, copies[0]);
     if (gaps <= MAX_LOOSE_EDGES) return "sound";
     copies.push(cad.copy(before));
@@ -1638,10 +1643,36 @@ function checkedOffset(cad: OcctKernel, solid: ShapeHandle, distance: number, sh
 }
 
 /** The cavity of a hollowing: the body shrunk by the wall, checked like any offset (#1521). */
-function hollowCavity(cad: OcctKernel, body: ShapeHandle, wall: number, tolerance: number, joinType: JoinType.Arc | JoinType.Intersection, sharpened?: () => ShapeHandle | null) {
+function hollowCavity(cad: OcctKernel, body: ShapeHandle, wall: number, tolerance: number, joinType: JoinType.Arc | JoinType.Intersection, sharpened?: () => ShapeHandle | null, open: readonly ShapeHandle[] = []) {
   const cavity = checkedOffset(cad, body, wall, true, [joinType], [tolerance], sharpened);
   if (!cavity) throw new Error("invalid shell");
+  // A pocket in an open face may well go with the lid it is in.
+  if (!open.some((face) => cad.subShapeCount(face, "wire") > 1) && cavityTooNear(cad, body, cavity, wall)) {
+    cad.release(cavity);
+    throw new Error("invalid shell");
+  }
   return cavity;
+}
+
+/**
+ * Whether the offset lost the wall round a bore and runs through it: the kernel calls that valid too. Asked at the
+ * cavity's corners: a lost wall shows there, and the faces themselves take the kernel up to two seconds. A body with
+ * free surfaces is not judged: their offset is only near the wall asked for (1.5 mm for 2 in a bowl, #1183).
+ */
+function cavityTooNear(cad: OcctKernel, body: ShapeHandle, cavity: ShapeHandle, wall: number) {
+  const owned = cad.getSubShapes(cavity, "vertex");
+  try {
+    if (owned.length === 0 || !onlyPlainFaces(cad, body)) return false;
+    const corners = cad.makeCompound(owned);
+    const skins = cad.getSubShapes(body, "shell");
+    owned.push(corners, ...skins);
+    return skins.some((skin) => cad.distanceBetween(skin, corners) < wall * 0.9);
+  } catch (error) {
+    if (mustSurface(error)) throw error;
+    return false;
+  } finally {
+    releaseAll(cad, owned);
+  }
 }
 
 /**
