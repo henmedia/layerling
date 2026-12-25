@@ -271,7 +271,7 @@ export function ThreadInsertPanel({
       ) : null}
 
       <div className="edge-modifier-footer">
-        <button type="button" className="secondary" onClick={ready ? onRepick : onCancel}>
+        <button type="button" className="secondary" disabled={ready && busy} onClick={ready ? onRepick : onCancel}>
           {ready ? t("threadInsert.repick") : made > 0 ? t("threadInsert.done") : t("common.cancel")}
         </button>
         <button type="button" className="primary" disabled={!allowed || busy} onClick={onApply}>

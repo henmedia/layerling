@@ -16899,8 +16899,10 @@ export function LayerlingEditor({
   }, [threadInsertTool, threadInsertSizeSpec, threadInsertCornerSpots, threadInsertCornersProblem, nextThreadInsertSpot, commitShapes, applyMagnetPocket]);
 
   // The body was changed while the tool stood open (resized, say): read its new mesh and put the spot back on it; if the
-  // old spot cannot be found on the new body the tool waits for a new pick.
+  // old spot cannot be found on the new body the tool waits for a new pick. While the hole is made it waits: Apply sees the
+  // change itself and says so. Taken away from under it, its answer was dropped and the tool stayed at work for good.
   useEffect(() => {
+    if (threadInsertTool?.busy) return;
     if (!threadInsertTool?.face || !threadInsertCurrentSource || !threadInsertCurrentFingerprint || threadInsertTool.geometryFingerprint === threadInsertCurrentFingerprint) return;
     const source = threadInsertCurrentSource;
     const fingerprint = threadInsertCurrentFingerprint;
@@ -16927,7 +16929,7 @@ export function LayerlingEditor({
       }
     })();
     return () => controller.abort();
-  }, [threadInsertCurrentFingerprint, threadInsertTool?.sourceId]);
+  }, [threadInsertCurrentFingerprint, threadInsertTool?.sourceId, threadInsertTool?.busy]);
 
   // Another build plate or project: the tool is put down, so one still waiting for its part does not take the first
   // part clicked there.
@@ -32961,6 +32963,7 @@ export function LayerlingEditor({
           onCoordinates={moveThreadInsertByCoordinates}
           onCenter={centerThreadInsertFace}
           onRepick={() => {
+            if (threadInsertTool.busy) return;
             threadInsertRunRef.current += 1;
             setThreadInsertTool((tool) => (tool ? { ...tool, face: null } : tool));
           }}
@@ -32992,6 +32995,7 @@ export function LayerlingEditor({
           onCoordinates={moveThreadInsertByCoordinates}
           onCenter={centerThreadInsertFace}
           onRepick={() => {
+            if (threadInsertTool.busy) return;
             threadInsertRunRef.current += 1;
             setThreadInsertTool((tool) => (tool ? { ...tool, face: null } : tool));
           }}
