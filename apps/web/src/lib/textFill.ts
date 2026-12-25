@@ -311,7 +311,8 @@ export function textFillClosedGeometry(runtime: ManifoldToplevel, shape: Workpla
     }
     return extrudedRegionGeometry(keep, region, shape.height);
   } catch (error) {
-    noteManifoldFault(error);
+    // The fill of a back text has no plain form (textDisplayGeometry): with a kernel that broke it stood as a dot in the file.
+    if (noteManifoldFault(error) && shape.textBackFill) throw error;
     return null;
   } finally {
     new Set(made).forEach(freeManifold);
@@ -367,7 +368,9 @@ function textBackInside(runtime: ManifoldToplevel, keep: Keep, shape: WorkplaneS
  * some of it is cut off at the outline all the same. Nothing of either without the 2D kernel.
  */
 export function textBackFit(runtime: ManifoldToplevel, shape: WorkplaneShape): { clipped: boolean; size?: number; empty?: boolean } {
-  if (!shape.textBack || manifoldGaveUpOn(shape)) return { clipped: false };
+  // By what it is made of: a tag's layers are read from its group anew each time.
+  const what = () => `back fit ${textBackSolidKey(shape)}`;
+  if (!shape.textBack || (manifoldFaults() > 0 && manifoldGaveUpOn(what()))) return { clipped: false };
   const made: { delete: () => void }[] = [];
   const keep = <T extends { delete: () => void }>(item: T): T => {
     made.push(item);
@@ -377,7 +380,7 @@ export function textBackFit(runtime: ManifoldToplevel, shape: WorkplaneShape): {
     const { region, clipped, size } = textBackInside(runtime, keep as Keep, shape);
     return { clipped, ...(size !== undefined ? { size } : {}), ...(!region ? { empty: true } : {}) };
   } catch (error) {
-    noteManifoldFault(error, shape);
+    noteManifoldFault(error, what());
     return { clipped: false };
   } finally {
     new Set(made).forEach(freeManifold);

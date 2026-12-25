@@ -29,6 +29,8 @@ const seen = vi.hoisted(() => ({
   sketches: [] as { id: string; profile: { points: unknown[] } }[],
   /** The versions put under "Earlier versions". */
   kept: [] as { projectId: string; bytes: Uint8Array }[],
+  /** Reading this design waits for it. */
+  holdRead: null as null | { id: string; go: Promise<void>; asked: number },
   /** How often what packing keeps ready was let go. */
   forgotten: 0,
 }));
@@ -89,7 +91,19 @@ vi.mock("@/lib/projectShapesDb", async (original) => {
         transaction.abort = () => (transaction.onabort as (() => void) | undefined)?.();
         transaction.objectStore = (name: string) => ({
           indexNames: { contains: () => false },
-          get: (id: string) => run(() => (name === "projectShapes" ? seen.stored.get(id) : undefined)),
+          get: (id: string) => {
+            const held = seen.holdRead;
+            if (name !== "projectShapes" || held?.id !== id) return run(() => (name === "projectShapes" ? seen.stored.get(id) : undefined));
+            held.asked += 1;
+            open += 1;
+            const request: { result?: unknown; onsuccess?: () => void } = {};
+            void held.go.then(() => {
+              request.result = seen.stored.get(id);
+              request.onsuccess?.();
+              void Promise.resolve().then(() => { open -= 1; if (open === 0) (transaction.oncomplete as (() => void) | undefined)?.(); });
+            });
+            return request;
+          },
           getAllKeys: () => run(() => (name === "projectShapes" ? [...seen.stored.keys()] : [])),
           getAll: () => run(() => []),
           delete: (id: string) => run(() => void seen.stored.delete(id)),
@@ -1668,17 +1682,37 @@ describe("Audit gp33-126: another design takes the open one's place", () => {
     await finish();
     expect([seen.stored.get(id)!.lylPackage === before, seen.forgotten]).toEqual([false, 0]);
     await leave();
-    const backUp = async () => {
+    const backUp = async (meanwhile = async () => {}) => {
       seen.forgotten = 0;
       vi.stubGlobal("Blob", nodeBlob);
       const button = [...host!.querySelectorAll<HTMLButtonElement>(".dashboard-backup-button")].find((entry) => entry.textContent === t("dashboard.backupAll"))!;
       await act(async () => button.click());
+      await meanwhile();
       await until(() => said().includes(".zip"), "the backup").finally(() => vi.stubGlobal("Blob", jsdomBlob));
       await finish();
     };
     // Also with the editor behind the start page, which keeps the design (Antigravity's second round, gap 3).
     await backUp();
     expect(seen.forgotten).toBe(1);
+    // And with the open design being saved just then: that save lets go of nothing while a design is open.
+    seen.stored.set("other", { ...seen.stored.get(id)!, id: "other" });
+    await otherTab((list) => [...list, { ...list[0], id: "other", name: "Other" }]);
+    let read = () => {};
+    let write = () => {};
+    seen.holdRead = { id: "other", go: new Promise((resolve) => { read = resolve; }), asked: 0 };
+    await backUp(async () => {
+      await until(() => seen.holdRead!.asked > 0, "the second design of the backup");
+      seen.holdWrites = new Promise((resolve) => { write = resolve; });
+      seen.waiting = 0;
+      await width(52);
+      await until(() => seen.waiting > 0, "the save of the open design");
+      seen.holdRead = null;
+      read();
+    });
+    expect(seen.forgotten).toBe(1);
+    seen.holdWrites = null;
+    write();
+    await finish();
     await reload("/");
     await until(() => host!.querySelector(".dashboard-backup-button"), "the start page");
     // Its card has another name than the package: it is packed anew.

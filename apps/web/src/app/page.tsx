@@ -4628,8 +4628,8 @@ export default function Home() {
       if (thumbnail) writer.add(backupThumbnailPath(names[index]), thumbnail);
     }
     // Designs packed anew, for another name or from an old record, left up to some 150 MB of that. Also with a design open,
-    // which stays so behind the start page: its next save packs it whole once.
-    if (Object.keys(projectShapeSaveQueuesRef.current).length === 0) lylProjectModuleLoaded?.forgetProjectPackingCaches();
+    // which stays so behind the start page: its next save packs it whole once. And with one being saved: it only looks up there.
+    lylProjectModuleLoaded?.forgetProjectPackingCaches();
     shapeEntries.forEach((entry) => writer.add(entry.name, entry.bytes));
     // A backup of everything takes this browser's settings along (Discussion #1678); a restore asks whether to take
     // them over. Settings that cannot be read do not cost the backup.

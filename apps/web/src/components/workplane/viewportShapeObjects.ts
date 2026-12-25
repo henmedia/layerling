@@ -4098,18 +4098,19 @@ export function createShapeObject(
   const keepsOwnMaterial = keepsMaterialAcrossSelection(shape);
   const effectiveSelected = showEdges && !keepsOwnMaterial;
   const effectiveRank = keepsOwnMaterial ? 0 : depthRank;
-  const material = sharedShapeMaterial(shape, false, effectiveSelected, effectiveRank);
-
   const width = shapeWidth(shape);
   const depth = shapeDepth(shape);
   const size = Math.min(width, depth);
   const height = shape.height;
   const geometryCacheKey = shapeGeometrySignature(shape);
+  // Before the material: a round body with paint is drawn once without it (unpaintedSurface), which clears the full
+  // material cache of what no mesh has yet.
+  const painted = shapeShowsPaint(shape) ? sharedShapeGeometry(geometryCacheKey, () => paintedBodyGeometry(shape) ?? new THREE.BufferGeometry()) : null;
+  const material = sharedShapeMaterial(shape, false, effectiveSelected, effectiveRank);
 
   // A painted body (paint.ts) is drawn from its mesh with the paint cut in, already tapered and twisted and in
   // millimetres: it is not stretched by the object, nor tapered once more by addMesh.
-  if (shapeShowsPaint(shape)) {
-    const painted = sharedShapeGeometry(geometryCacheKey, () => paintedBodyGeometry(shape) ?? new THREE.BufferGeometry());
+  if (painted) {
     if (painted.getAttribute("position")) {
       addMesh(group, painted, paintMaterials(shape, material, painted, effectiveSelected, effectiveRank), shapeWithoutDeform(shape));
       group.traverse((child) => {

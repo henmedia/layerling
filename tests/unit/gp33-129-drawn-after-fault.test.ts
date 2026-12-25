@@ -3,6 +3,7 @@ import { pathToFileURL } from "node:url";
 import type { ManifoldToplevel } from "manifold-3d";
 import * as THREE from "three";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { separablePartCount } from "@/components/LayerlingEditor";
 import { flushGroupDisplayMerges, forgetGroupDisplayMeshes, rebuildShapes } from "@/components/workplane/viewportShapeObjects";
 import type { ThreeState } from "@/components/workplane/ViewportOverlays";
 import { groupedShape } from "@/lib/editorBooleans";
@@ -178,10 +179,55 @@ describe("what is drawn with the kernel when it breaks", () => {
       let mesh: ReturnType<typeof meshForShape> | null = null;
       const before = manifoldFaults();
       try { mesh = meshForShape(shape); } catch { /* told as a memory fault */ }
-      // The fill of a back text has no plain form: there the count of faults tells, which the geometry worker reads.
-      if (mesh && shape.textBackFill) expect(Math.max(...mesh.vertices.map(([x]) => x)) > 1 || manifoldFaults() > before, `for the export, broken at call ${at}`).toBe(true);
-      else if (mesh) expect(Math.max(...mesh.vertices.map(([x]) => x)) - Math.min(...mesh.vertices.map(([x]) => x)), `for the export, broken at call ${at}`).toBeGreaterThan(5);
+      // The fill of a back text has no plain form: it says so, a worker's answer with a dot in it went into the file.
+      if (shape.textBackFill) expect(mesh === null || manifoldFaults() === before, `for the export, broken at call ${at}`).toBe(true);
+      if (mesh) expect(Math.max(...mesh.vertices.map(([x]) => x)) - Math.min(...mesh.vertices.map(([x]) => x)), `for the export, broken at call ${at}`).toBeGreaterThan(shape.textBackFill ? 1 : 5);
     }
+  });
+
+  it("the fill of a back text that broke the kernel is told, not measured as a dot", async () => {
+    const fill = { ...TEXTS[4][1], textStroke: { width: 3.4, align: "outside", join: "round", cap: "round" } } as Partial<WorkplaneShape>;
+    breakManifold(await getManifoldRuntime(), 1);
+    expect(() => meshForShape(letters("told", fill))).toThrow("memory access out of bounds");
+    await freshKernel();
+    const across = (mesh: ReturnType<typeof meshForShape>) => Math.max(...mesh.vertices.map(([x]) => x)) - Math.min(...mesh.vertices.map(([x]) => x));
+    expect(across(meshForShape(letters("told", fill)))).toBeGreaterThan(1);
+  });
+
+  it.each([["line", TEXTS[0][1], 3], ["fill of a back text", TEXTS[4][1], 3]] as Array<[string, Partial<WorkplaneShape>, number]>)("its loose parts are counted without an error, anew with a fresh kernel, and break no more than two: a text with its %s", async (name, more, parts) => {
+    const of = (width: number) => letters(`parts-${name}`, { ...more, textStroke: { ...more.textStroke!, width } });
+    const once = of(3.61);
+    breakManifold(await getManifoldRuntime(), 1);
+    expect(separablePartCount(once)).toBe(2);
+    await freshKernel();
+    expect(separablePartCount(once)).toBe(parts);
+    // The editor counts again whenever a kernel arrives: one that breaks each time must not go on for ever.
+    const ever = of(3.62);
+    const faults = manifoldFaults();
+    const broken = new Set<unknown>();
+    for (let round = 0; round < 5; round += 1) {
+      const runtime = await getManifoldRuntime();
+      if (!broken.has(runtime)) breakManifold(runtime, 1);
+      broken.add(runtime);
+      expect(separablePartCount({ ...ever })).toBe(2);
+      await freshKernel();
+    }
+    expect(manifoldFaults()).toBe(faults + 2);
+  });
+
+  it("a back text that breaks each kernel is not fitted for ever: its layer is read from the tag anew each time", async () => {
+    const tag = letters("fitted", { ...TEXTS[3][1], textStroke: { width: 3.71, align: "outside", join: "round", cap: "round" } });
+    forgetManifoldRuntime();
+    const faults = manifoldFaults();
+    const broken = new Set<unknown>();
+    for (let round = 0; round < 5; round += 1) {
+      const runtime = await getManifoldRuntime();
+      if (!broken.has(runtime)) breakManifold(runtime, 1);
+      broken.add(runtime);
+      expect(textBackFit(runtime, { ...tag, x: round, color: `#00000${round}` })).toEqual({ clipped: false });
+      await freshKernel();
+    }
+    expect(manifoldFaults()).toBe(faults + 2);
   });
 
   it.each(TEXTS)("a text with its %s whose very first call breaks the kernel is no dot", async (name, more) => {

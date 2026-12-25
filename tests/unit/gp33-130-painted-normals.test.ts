@@ -2,6 +2,7 @@ import manifoldModule from "manifold-3d";
 import * as THREE from "three";
 import { beforeAll, describe, expect, it } from "vitest";
 import { createShapeObject } from "@/components/workplane/viewportShapeObjects";
+import { sharedShapeMaterialCache } from "@/components/workplane/ViewportOverlays";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { DEFAULT_PAINT_TOOL } from "@/lib/paint";
 import { paintStrokeAt } from "@/lib/paintMesh";
@@ -156,5 +157,31 @@ describe("a painted body is lit exactly as without its paint", () => {
     const shape = meshBody("obj10-faces", new THREE.CylinderGeometry(10, 10, 20, 10));
     const filled = spotted(shape, new THREE.Vector3(60, 14, 12), { mode: "fill", angle: 5 });
     expect(furthestOff(filled)).toEqual({ furthest: expect.closeTo(0, 1), missed: 0 });
+  });
+
+  it("keeps its material when the material cache is full: the body drawn once without paint cleared it out", () => {
+    const lens = spotted(body("sphere", 81, 81, 10), new THREE.Vector3(60, 20, 12));
+    lens.color = "#123456";
+    // As many bodies in the view as the cache holds, each with a colour of its own.
+    const others = [...sharedShapeMaterialCache.values()];
+    others.forEach((entry) => { entry.users += 1; });
+    const filled: string[] = [];
+    while (sharedShapeMaterialCache.size < 128) {
+      filled.push(`filled ${sharedShapeMaterialCache.size}`);
+      sharedShapeMaterialCache.set(filled.at(-1)!, { material: new THREE.MeshStandardMaterial(), users: 1 });
+    }
+    try {
+      const used: THREE.Material[] = [];
+      createShapeObject(lens, false).traverse((node) => {
+        const mesh = node as THREE.Mesh;
+        if (mesh.isMesh && mesh.userData.shapeSurface) used.push(...[mesh.material].flat());
+      });
+      const kept = new Map([...sharedShapeMaterialCache.values()].map((entry) => [entry.material as THREE.Material, entry.users]));
+      expect(used.length).toBeGreaterThan(1);
+      expect(used.filter((material) => material.userData.cached).map((material) => (kept.get(material) ?? 0) > 0)).not.toContain(false);
+    } finally {
+      filled.forEach((key) => sharedShapeMaterialCache.delete(key));
+      others.forEach((entry) => { entry.users -= 1; });
+    }
   });
 });

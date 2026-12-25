@@ -127,7 +127,7 @@ import { isUChannel, newUChannelLid, uChannelLidOf, uChannelLidPlay, withTheirLi
 import { DEFAULT_SBC_BOARD, MAX_SBC_BUTTON_REACH, MAX_SBC_CLEARANCE, MAX_SBC_REACH, MAX_SBC_UP_REACH, MIN_SBC_UP_REACH, SBC_BOARD_ORDER, type SbcBoardSettings, type SbcBoardType } from "@/lib/sbcBoards";
 import { DEFAULT_QR_WIDTH, MAX_QR_HEIGHT, MAX_QR_WIDTH, MIN_QR_ENGRAVED_PLATE_THICKNESS, MIN_QR_HEIGHT, MIN_QR_WIDTH, QR_BYTE_CAPACITY, QR_ERROR_CORRECTIONS, QR_STYLES, normalizeQrSettings, qrByteLength, qrMatrix, qrModuleSize, qrModuleTooSmall, qrTextFits, type QrCodeSettings, type QrErrorCorrection, type QrStyle } from "@/lib/qrCode";
 import { iconSourceFromFile, PICTURE_FILE_ACCEPT, picturePixels, type IconSource } from "@/lib/pictureIcon";
-import { forgetManifoldRuntime, loadedManifoldRuntime, manifoldRevision, onManifoldReady } from "@/lib/manifoldHandle";
+import { drawnWithManifold, forgetManifoldRuntime, loadedManifoldRuntime, manifoldFaults, manifoldRevision, onManifoldReady } from "@/lib/manifoldHandle";
 import { canApplySketchCornerTreatment } from "@/lib/sketchFilletChamfer";
 import { SKETCH_POLYGON_DEFAULT_SIDES, SKETCH_STAR_DEFAULT_INNER_PERCENT, sketchPrimitiveGeometry, sketchPrimitiveStartSize } from "@/lib/sketchPrimitives";
 import { cloneSketchProfile, orderedSketchPaths, sketchWithPointMode, sketchWithSplitPoints, withSmoothHandlesAfterRemoval, withSmoothSketchHandles } from "@/lib/sketchSmoothHandles";
@@ -3006,7 +3006,7 @@ function partsApartFromCavities(mesh: MeshData) {
   return withCavitiesJoined(mesh, components, SEPARATE_PARTS_VERTEX_TOLERANCE, weld).length;
 }
 
-function separablePartCount(shape: WorkplaneShape) {
+export function separablePartCount(shape: WorkplaneShape) {
   // A hole with loose pieces (the dimples of a lid, one hole of six small ones) comes apart like a body (Discussion #2568).
   if (bodyLocked(shape)) return 0;
   // A vase is one body (moulded legs belong to it): counting the parts of its hundreds of thousands of triangles after
@@ -3022,8 +3022,12 @@ function separablePartCount(shape: WorkplaneShape) {
     const fontState = builtPartFontState(shape);
     const known = keep ? builtPartCounts.find((entry) => entry.fontState === fontState && sameShapeApartFromPlacement(entry.shape, shape)) : undefined;
     if (known) return known.count;
-    const count = partsApartFromCavities(meshForShape(shape));
-    if (keep) builtPartCounts.push({ shape: { ...shape }, count, fontState });
+    // Counted while the page is drawn, and again with each kernel that arrives: one that breaks on the body is no reason
+    // to take the page down, nor to break the next one for ever. A count made without it is not kept as one made with it.
+    const { id: _id, name: _name, color: _color, x: _x, z: _z, elevation: _elevation, rotation: _rotation, rotationX: _rx, rotationZ: _rz, paint: _paint, ...made } = shape;
+    const faults = manifoldFaults();
+    const count = drawnWithManifold(`parts ${JSON.stringify(made)}`, () => partsApartFromCavities(meshForShape(shape)));
+    if (keep && manifoldFaults() === faults) builtPartCounts.push({ shape: { ...shape }, count, fontState });
     if (builtPartCounts.length > 24) builtPartCounts.shift();
     return count;
   }

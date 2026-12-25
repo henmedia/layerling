@@ -1,4 +1,5 @@
 import type { CrossSection, ManifoldToplevel } from "manifold-3d";
+import { freeManifold } from "@/lib/manifoldHandle";
 import { flushLayerSolid } from "@/lib/flushLayers";
 import { cachedBackInside, fittedBackInside, tagLayerSolid } from "@/lib/tagBack";
 import { orderedCadSketchPaths, silhouetteSketchProfile } from "@/lib/sketchCadProfile";
@@ -84,7 +85,7 @@ export function sketchBackInfo(runtime: ManifoldToplevel, profile: SketchProfile
     const middle = area ? { x: (area.minX + area.maxX) / 2, z: (area.minZ + area.maxZ) / 2 } : back.middle;
     return { offset: { x: (min[0] + max[0]) / 2 - middle.x, z: (min[1] + max[1]) / 2 - middle.z }, clipped: back.clipped, ...fitted };
   } finally {
-    new Set(made).forEach((section) => section.delete());
+    new Set(made).forEach(freeManifold);
   }
 }
 
@@ -119,6 +120,6 @@ export function flushSketchSolid(runtime: ManifoldToplevel, profile: SketchProfi
     if (profile.backFill) return tagLayerSolid(null, null, 0, 0, back, height);
     return tagLayerSolid(region, pocket, height, pocket && flush ? flush.depth : 0, back, profile.back.depth);
   } finally {
-    new Set(made).forEach((section) => section.delete());
+    new Set(made).forEach(freeManifold);
   }
 }
