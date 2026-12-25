@@ -22,14 +22,14 @@ afterEach(() => {
   host = null;
 });
 
-function render(fields: ShapeCustomization, patch: Partial<WorkplaneShape> = {}) {
+function render(fields: ShapeCustomization, patch: Partial<WorkplaneShape> = {}, saved?: ShapeCustomization) {
   const shape = { ...makeShapeFromAsset(shapeDefaultsAsset("egg")!, undefined, fields), id: "egg", ...patch } as WorkplaneShape;
   const onUpdate = vi.fn();
   host = document.createElement("div");
   document.body.appendChild(host);
   root = createRoot(host);
   act(() => root!.render(createElement(ShapeInspector, {
-    shape, snap: 1, snapOpen: false, workspace: DEFAULT_WORKPLANE_WORKSPACE, onUpdate, onSnapChange: vi.fn(), onSnapOpenChange: vi.fn(),
+    shape, snap: 1, snapOpen: false, workspace: saved ? { ...DEFAULT_WORKPLANE_WORKSPACE, shapeCustomizations: { egg: saved } } : DEFAULT_WORKPLANE_WORKSPACE, onUpdate, onSnapChange: vi.fn(), onSnapOpenChange: vi.fn(),
   })));
   const label = (text: string) => [...host!.querySelectorAll("span")].find((entry) => entry.textContent?.startsWith(text)) ?? null;
   const arrow = (text: string) => [...host!.querySelectorAll("span")].find((entry) => entry.textContent?.startsWith(text) && entry.querySelector(":scope > .property-reset"))?.querySelector<HTMLElement>(".property-reset") ?? null;
@@ -59,6 +59,17 @@ describe("the joint of an egg in the panel", () => {
     const slip = render({ eggParts: "slip" }, { eggGap: 0.3 });
     act(() => slip.arrow("Clearance")!.click());
     expect(slip.onUpdate.mock.calls[0][0]).toMatchObject({ eggGap: 0.1 });
+  });
+
+  it("holds a saved gap or ridge to the egg shown, not to a new egg's own size", () => {
+    // A new egg's pitch of 3 mm cuts the gap at 0.45 mm, this one's lets it have the 0.6 mm saved.
+    const wide = { eggGap: 0.6 };
+    expect(render({ ...wide, eggNeck: 12, eggPitch: 4 }, {}, wide).arrow("Clearance")).toBeNull();
+    act(() => root!.unmount());
+    host!.remove();
+    // Saved on a small egg, whose size cuts the ridge short.
+    const small = { eggParts: "click", eggWidth: 20, eggHeight: 30, eggNeck: 4, eggBead: 0.2 } as const;
+    expect(render({ ...small, eggWidth: 45, eggHeight: 60 }, {}, small).arrow("Ridge overlap")).toBeNull();
   });
 
   it("gives other parts their own start", () => {

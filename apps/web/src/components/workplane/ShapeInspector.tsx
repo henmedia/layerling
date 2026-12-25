@@ -16008,6 +16008,9 @@ function shapePropertyDefaults(kind: WorkplaneShape["kind"], workspace: Workplan
     });
     // An egg is held to one of its own parts, whose joint has rows and a gap of its own (Discussion #3018).
     if (eggParts) main.set("eggParts", normalizeEggParts(saved?.eggParts));
+    // Its gap and its bead as they are set, not as the new egg's own size cuts them short: propertyFallback holds them to this one's.
+    if (main.has("eggGap") && fresh.eggGap !== undefined) main.set("eggGap", fresh.eggGap);
+    if (main.has("eggBead") && fresh.eggBead !== undefined) main.set("eggBead", fresh.eggBead);
     if (fresh.kind === "pipeClamp") {
       // A clamp made new is in one piece, without plate or slots: the rows only another kind of clamp shows (the wall strap's
       // ear and plate, the slots' measures) take their defaults from such a clamp (Discussion #2730, Antigravity round 1), its
