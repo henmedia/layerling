@@ -7,7 +7,7 @@ import { tubeProfileFootprint, tubeProfileInnerSize, tubeProfileScale, tubeProfi
 import { BUNDLE_SCOPE_BASE, isBundleScopeKey } from "@/lib/cadModifierGroups";
 import { removeLooseSplinters, type DrawnMesh } from "@/lib/meshSplinters";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
-import { clampBlendRadius, defaultBlendRadius, widestBlendRadius } from "@/lib/blendLimits";
+import { BLEND_RADIUS, clampBlendRadius, defaultBlendRadius, widestBlendRadius } from "@/lib/blendLimits";
 import { blendSolids } from "@/lib/blendShapes";
 import { closeSmallMeshHoles } from "@/lib/meshHoleFill";
 import { meshConvexContainsBoxCenter } from "@/lib/meshConvexity";
@@ -5548,6 +5548,17 @@ export function canBlendShapes(shapes: WorkplaneShape[]) {
   return solids >= 2 || (solids === 0 && shown.length >= 2);
 }
 
+/** The solids a blend is made of, or its holes when it has nothing else. */
+function blendedParts(shapes: WorkplaneShape[]) {
+  return shapes.every((shape) => shape.hole) ? shapes : shapes.filter((shape) => !shape.hole);
+}
+
+/** The widest a finished blend can be set to: what its parts have use for at the size they have in it. */
+export function widestRadiusOfBlend(blend: WorkplaneShape) {
+  const shapes = restoreGroupedChildren(blend.hidden ? { ...blend, hidden: false } : blend).filter((shape) => !isNonSolidShape(shape) && shownInCut(shape));
+  return shapes.length ? widestBlendRadius(blendedParts(shapes)) : BLEND_RADIUS.max;
+}
+
 /**
  * The selected solids flowing smoothly into each other (Discussion #2166, lib/blendShapes.ts). As with a hull the parts stay
  * in the group, which Edit group opens again and builds anew, holes among them are cut out afterwards, holes only make a
@@ -5558,7 +5569,7 @@ export async function buildBlendShapeFromSelection(groupable: WorkplaneShape[], 
   const shapes = children.filter(shownInCut);
   if (!canBlendShapes(shapes)) return { group: null, failureNotice: t("status.blendNeedsShapes") };
   const holesOnly = shapes.every((shape) => shape.hole);
-  const solids = holesOnly ? shapes : shapes.filter((shape) => !shape.hole);
+  const solids = blendedParts(shapes);
   const holes = holesOnly ? [] : shapes.filter((shape) => shape.hole);
   const sourceTriangleCount = shapes.reduce((total, shape) => total + meshForShape(shape).faces.length, 0);
   if (sourceTriangleCount > triangleLimit) {

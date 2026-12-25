@@ -1,6 +1,26 @@
 [
   {
     "title": {
+      "en": "Blend: shapes flow into each other",
+      "de": "Verschmelzen: Formen gehen weich ineinander über",
+      "da": "Sammensmelt: former går blødt over i hinanden"
+    },
+    "body": {
+      "en": "Select two shapes or more that touch or lie close together and click Blend in the Combine group. A rounded transition grows between them, as if they were made of clay: a nose on a head, a knob on a lid.\n\nYou set how wide it is in the panel. The rest keeps its flat faces and sharp edges, and the parts stay editable: open the blend like a group and move one.",
+      "de": "Wähle zwei oder mehr Formen aus, die sich berühren oder nah beieinander liegen, und klicke unter Verbinden auf Verschmelzen. Zwischen ihnen entsteht ein runder Übergang, als wären sie aus Ton: eine Nase an einem Kopf, ein Knauf auf einem Deckel.\n\nWie breit er ist, stellst du unter Eigenschaften ein. Der Rest behält ebene Flächen und scharfe Kanten, und die Teile bleiben bearbeitbar: Öffne das Ergebnis wie eine Gruppe und verschiebe eines.",
+      "da": "Vælg to eller flere former, der rører hinanden eller ligger tæt på hinanden, og klik på Sammensmelt under Kombinér. Mellem dem opstår en rund overgang, som om de var lavet af ler: en næse på et hoved, en knop på et låg.\n\nHvor bred den er, indstiller du i panelet. Resten beholder plane flader og skarpe kanter, og delene kan stadig redigeres: Åbn resultatet som en gruppe, og flyt en af dem."
+    },
+    "guide": {
+      "section": "intersection"
+    },
+    "image": {
+      "file": "blend.jpg",
+      "width": 1200,
+      "height": 534
+    }
+  },
+  {
+    "title": {
       "en": "Beams, channels and slotted profiles",
       "de": "Träger, Winkel und Nutprofile",
       "da": "Bjælker, vinkler og notprofiler"
