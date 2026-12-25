@@ -116,7 +116,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Start page
 
-- **Several tabs (Issue #3049, carmoddity):** With layerling open in several tabs, a design just made or opened in one of them could disappear from the list, and its tab fell back to the start page. Each tab writes the whole list, and one that was busy, with a large calculation for instance, did not know the new design yet and left it out. Now a tab keeps the designs of the others, deleted designs have a mark of their own so that they stay deleted, and a tab whose design is missing from the list puts it back and leaves the editor open. A new name or folder set in one tab is no longer undone by another either. Designs lost this way come back once after the update, if their shapes are still in the browser; an old copy may turn up with them and can be deleted.
+- **Several tabs (Issue #3049, carmoddity):** With layerling open in several tabs, a design just made or opened in one of them could disappear from the list, and its tab fell back to the start page. Each tab writes the whole list, and one that was busy, with a large calculation for instance, did not know the new design yet and left it out. Now a tab keeps the designs of the others, deleted designs have a mark of their own so that they stay deleted, and a tab whose design is missing from the list puts it back and leaves the editor open. A new name or folder set in one tab is no longer undone by another either. The same goes for the folders themselves: one just made, renamed, moved or deleted in one tab stays so in all. Designs lost this way come back once after the update, if their shapes are still in the browser; an old copy may turn up with them and can be deleted.
 
 ### Moving and turning
 

@@ -118,7 +118,7 @@ export function validStoredProjectEntries<T extends { id?: unknown; name?: unkno
  * With several tabs open, each writes the whole list, and a tab that was busy still knows the list from before: what
  * it reads from localStorage is old as well until it has caught up. So a card that is missing from a list was not
  * deleted; a design that was deleted has a mark of its own (#3049). One key per design: a shared list of marks would
- * be overwritten in the same way.
+ * be overwritten in the same way. Folders are marked with the same keys, their ids are of another kind.
  */
 export const DELETED_DESIGN_PREFIX = "layerling.deletedDesign.";
 /** A tab that has not heard of a deletion for this long is not open any more. */
@@ -178,6 +178,17 @@ export function stampChangedCards<T extends DesignCard>(before: readonly T[], af
     if (!old || (old.name === design.name && (old.folderId ?? null) === (design.folderId ?? null))) return design;
     return { ...design, cardAt: Math.max(now, (old.cardAt ?? 0) + 1) };
   });
+}
+
+/**
+ * Whether a list says the same as the stored one, the times of the last changes aside. A tab still running an older
+ * layerling writes the list back without them, and putting them in again would have the two write forever.
+ */
+export function sameListBesidesTimes(stored: string | null, serialized: string): boolean {
+  if (stored === null || stored === serialized) return stored === serialized;
+  // Inside a name every quotation mark is escaped, so only the fields themselves match.
+  const plain = (list: string) => list.replace(/,"(?:cardAt|changedAt)":[\d.e+]+/g, "");
+  return plain(stored) === plain(serialized);
 }
 
 /**
