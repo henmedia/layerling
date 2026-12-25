@@ -254,13 +254,15 @@ export function folderPathFrom(folders: readonly DesignFolder[], folderId: strin
 /**
  * The folders of `scope` that are left empty once their designs went onto the server (Discussion #1572): those with no
  * design of `staying` anywhere inside them. A folder with a design that could not go stays, and the folders on the way
- * to it; one outside `scope` is never counted.
+ * to it; one outside `scope` is never counted. So does a folder with one inside it that is not of `scope`: that one was
+ * made or moved there meanwhile (#3049).
  */
 export function foldersEmptiedByMove(folders: readonly DesignFolder[], staying: readonly InFolder[], scope: ReadonlySet<string>): Set<string> {
   const byId = new Map(folders.map((folder) => [folder.id, folder]));
   const holding = new Set<string>();
-  for (const design of staying) {
-    let current = design.folderId ? byId.get(design.folderId) : undefined;
+  const places = [...staying.map((design) => design.folderId), ...folders.filter((folder) => !scope.has(folder.id)).map((folder) => folder.parentId)];
+  for (const place of places) {
+    let current = place ? byId.get(place) : undefined;
     let steps = 0;
     while (current && !holding.has(current.id) && steps <= folders.length) {
       holding.add(current.id);

@@ -1797,6 +1797,12 @@ export default function Home() {
   /** The newest list, for work that resumes after waiting on a save. */
   const projectsRef = useRef(projects);
   projectsRef.current = projects;
+  const designFoldersRef = useRef(designFolders);
+  designFoldersRef.current = designFolders;
+  /** The folders as they are now in every tab, for work that has waited meanwhile (#3049). */
+  const foldersNow = useCallback((folders: readonly DesignFolder[] = designFoldersRef.current) => (
+    joinDesignFolders(folders, readDesignFolders(), isDesignDeleted(deletedProjectIdsRef.current))
+  ), []);
   const viewRef = useRef(view);
   viewRef.current = view;
   /**
@@ -4355,8 +4361,11 @@ export default function Home() {
         if (!firstFailure) firstFailure = error instanceof Error ? localizedError(error.message) : t("notice.saveSharedFailed");
       }
     }
-    const staying = projects.filter((project) => !project.sharedProject && !moved.has(project.id));
-    const emptied = foldersEmptiedByMove(folders, staying, scope);
+    // As they are after the uploads: here or in another tab, a design or a folder may have come into one of them (#3049).
+    const nowFolders = foldersNow();
+    const staying = joinDesignLists(readProjects(), projectsRef.current, isDesignDeleted(deletedProjectIdsRef.current))
+      .filter((project) => !project.sharedProject && !moved.has(project.id));
+    const emptied = foldersEmptiedByMove(nowFolders, staying, scope);
     if (emptied.size > 0) {
       markFoldersDeleted(emptied);
       setDesignFolders((current) => current.filter((folder) => !emptied.has(folder.id)));
@@ -5050,7 +5059,7 @@ export default function Home() {
           ...current.filter((existing) => !mine.has(existing.id)),
         ]);
         const folders = keptFolders();
-        if (folders.length !== designFolders.length) setDesignFolders((current) => joinDesignFolders(current, folders, isDesignDeleted(deletedProjectIdsRef.current)));
+        if (folders.some((folder) => !designFolders.some((existing) => existing.id === folder.id))) setDesignFolders((current) => joinDesignFolders(current, folders, isDesignDeleted(deletedProjectIdsRef.current)));
       }
       if (thumbnail) await updateProjectSnapshot({ projectId: project.id, image: pngDataUrl(thumbnail), shapes }).catch(() => undefined);
     };
@@ -5145,7 +5154,7 @@ export default function Home() {
           continue;
         }
         const now = Date.now() + index;
-        const placed = toServer ? { folders: restoredFolders, folderId: null } : ensureFolderPath(restoredFolders, entries[index].folder, () => createLocalId("folder"), now);
+        const placed = toServer ? { folders: restoredFolders, folderId: null } : ensureFolderPath(foldersNow(restoredFolders), entries[index].folder, () => createLocalId("folder"), now);
         restoredFolders = placed.folders;
         const local: DashboardProject = {
           ...newProject(restored.projectName || projectNameFromFileName(entries[index].name), projects.length + index, restored.shapes.length, placed.folderId),
@@ -5266,13 +5275,13 @@ export default function Home() {
         await storeFolderPath(serverBase, path);
         continue;
       }
-      const placed = ensureFolderPath(restoredFolders, path, () => createLocalId("folder"), Date.now());
+      const placed = ensureFolderPath(foldersNow(restoredFolders), path, () => createLocalId("folder"), Date.now());
       restoredFolders = placed.folders;
       if (placed.folderId) usedFolders.add(placed.folderId);
     }
     if (toServer) void refreshSharedProjects();
     const folders = keptFolders();
-    if (folders.length !== designFolders.length) setDesignFolders((current) => joinDesignFolders(current, folders, isDesignDeleted(deletedProjectIdsRef.current)));
+    if (folders.some((folder) => !designFolders.some((existing) => existing.id === folder.id))) setDesignFolders((current) => joinDesignFolders(current, folders, isDesignDeleted(deletedProjectIdsRef.current)));
     const onServerNote = onServer > 0 ? ` ${t("notice.backupOnServerToo", { count: onServer })}` : "";
     const restoredCount = restoredProjects.length + refilledProjects.length;
     const versionsNote = [
