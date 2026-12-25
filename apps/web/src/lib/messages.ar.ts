@@ -3786,7 +3786,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "inspector.hullKeepHolesOnHint": "تبقى ثقوب كل جزء وتجاويفه مفتوحة، وكذلك أي تجويف في جانبه. يملأ الغلاف المسافة بين الأجزاء فقط.",
   "inspector.hullKeepHolesOffHint": "يملأ الغلاف ثقوب أجزائه وتجاويفها. فعّل هذا الخيار لإبقائها مفتوحة.",
   "inspector.blendRadius": "الانتقال",
-  "inspector.blendHint": "الأوجه الأقرب بعضها إلى بعض من هذه المسافة تنساب معًا؛ ويحتفظ الباقي بأوجهه المستوية وحوافه الحادة. النتيجة شبكة.",
+  "inspector.blendHint": "الأوجه التي لا يزيد تباعدها على نصف هذه المسافة تنساب معًا؛ ويحتفظ الباقي بأوجهه المستوية وحوافه الحادة. النتيجة شبكة.",
   "status.hullKeepsHoles": "يحتفظ الغلاف بثقوب أجزائه",
   "status.hullFillsHoles": "يملأ الغلاف ثقوب أجزائه",
   "status.hulling": "جارٍ إنشاء الغلاف ...",

@@ -3471,7 +3471,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "inspector.hullKeepHolesOnHint": "החורים והשקעים של כל חלק נשארים פתוחים, גם שקע בצד שלו. המעטפת רק ממלאת את החלל בין החלקים.",
   "inspector.hullKeepHolesOffHint": "המעטפת ממלאת את החורים והשקעים של החלקים שלה. הפעלה של זה שומרת אותם פתוחים.",
   "inspector.blendRadius": "מעבר",
-  "inspector.blendHint": "פאות שקרובות זו לזו יותר מהמרחק הזה זורמות זו לתוך זו; השאר שומר על פאות שטוחות וקצוות חדים. התוצאה היא רשת.",
+  "inspector.blendHint": "פאות שהמרווח ביניהן הוא עד חצי מהמרחק הזה זורמות זו לתוך זו; השאר שומר על פאות שטוחות וקצוות חדים. התוצאה היא רשת.",
   "status.hullKeepsHoles": "המעטפת שומרת על החורים של החלקים שלה",
   "status.hullFillsHoles": "המעטפת ממלאת את החורים של החלקים שלה",
   "status.hulling": "יוצר את המעטפת...",

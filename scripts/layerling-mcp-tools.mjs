@@ -1555,14 +1555,14 @@ export const tools = [
   },
   {
     name: "layerling_blend_objects",
-    description: "Let the given objects flow smoothly into each other, like the editor's Blend button (a smooth union): a head with a nose, a knob on a lid, a branch on a trunk. Pass two solids or more; faces closer together than radius are joined by a rounded fill, and everything else keeps its flat faces and sharp edges. Objects further apart than that stay apart. With solids among them, the holes among them are cut out afterwards; holes only make a hole. The result replaces them and opens like a group, so the parts stay editable; the blend itself is a mesh, without exact faces for a fillet or STEP. Pass the id of one blend with radius or detail to build that blend again; the summary of a blend says blendRadius and blendDetail. Takes one to five seconds.",
+    description: "Let the given objects flow smoothly into each other, like the editor's Blend button (a smooth union): a head with a nose, a knob on a lid, a branch on a trunk. Pass two solids or more; objects that touch or lie up to half the radius apart are joined by a rounded fill, and everything else keeps its flat faces and sharp edges. Objects further apart stay apart (up to the radius they only bulge a little towards each other). With solids among them, the holes among them are cut out afterwards; holes only make a hole. The result replaces them and opens like a group, so the parts stay editable; the blend itself is a mesh, without exact faces for a fillet or STEP. Pass the id of one blend with radius or detail to build that blend again; the summary of a blend says blendRadius and blendDetail. Takes one to five seconds.",
     inputSchema: {
       ...editorTargetSchema,
       required: ["ids"],
       properties: {
         ...editorTargetSchema.properties,
         ids: { type: "array", items: { type: "string" } },
-        radius: { type: "number", description: "How close faces have to be, in mm, to flow into each other: 0.5 to 100. Default a quarter of the smallest object." },
+        radius: { type: "number", description: "The width of the transition in mm, 0.5 to 100: faces up to half of it apart flow into each other. At most the longest side of the smallest object; more is brought down to that. Default a quarter of the smallest object." },
         detail: { type: "string", enum: ["coarse", "medium", "fine"], description: "How finely the fill is worked out; fine takes the longest. Default medium." },
       },
     },

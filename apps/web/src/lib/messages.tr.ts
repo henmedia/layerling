@@ -3340,7 +3340,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "inspector.hullKeepHolesOnHint": "Her parçanın delikleri ve boşlukları açık kalır, yanındaki bir girinti de. Dışbükey zarf yalnızca parçalar arasındaki boşluğu doldurur.",
   "inspector.hullKeepHolesOffHint": "Dışbükey zarf, parçalarının deliklerini ve boşluklarını doldurur. Açık kalmaları için bunu açın.",
   "inspector.blendRadius": "Geçiş",
-  "inspector.blendHint": "Birbirine bundan daha yakın yüzeyler yumuşakça birleşir; geri kalanı düz yüzeylerini ve keskin kenarlarını korur. Sonuç bir ağdır.",
+  "inspector.blendHint": "Arasındaki boşluk bunun en fazla yarısı kadar olan yüzeyler yumuşakça birleşir; geri kalanı düz yüzeylerini ve keskin kenarlarını korur. Sonuç bir ağdır.",
   "status.hullKeepsHoles": "Dışbükey zarf parçalarının deliklerini koruyor",
   "status.hullFillsHoles": "Dışbükey zarf parçalarının deliklerini dolduruyor",
   "status.hulling": "Dışbükey zarf hesaplanıyor ...",

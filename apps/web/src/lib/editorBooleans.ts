@@ -7,7 +7,7 @@ import { tubeProfileFootprint, tubeProfileInnerSize, tubeProfileScale, tubeProfi
 import { BUNDLE_SCOPE_BASE, isBundleScopeKey } from "@/lib/cadModifierGroups";
 import { removeLooseSplinters, type DrawnMesh } from "@/lib/meshSplinters";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
-import { clampBlendRadius, defaultBlendRadius } from "@/lib/blendLimits";
+import { clampBlendRadius, defaultBlendRadius, widestBlendRadius } from "@/lib/blendLimits";
 import { blendSolids } from "@/lib/blendShapes";
 import { closeSmallMeshHoles } from "@/lib/meshHoleFill";
 import { meshConvexContainsBoxCenter } from "@/lib/meshConvexity";
@@ -5519,7 +5519,7 @@ export async function buildBlendShapeFromSelection(groupable: WorkplaneShape[], 
   if (sourceTriangleCount > triangleLimit) {
     return { group: null, failureNotice: t("status.blendTooBig", { count: formatTriangleCount(sourceTriangleCount), limit: formatTriangleCount(triangleLimit) }) };
   }
-  const radius = clampBlendRadius(options.radius ?? defaultBlendRadius(solids));
+  const radius = Math.min(clampBlendRadius(options.radius ?? defaultBlendRadius(solids)), widestBlendRadius(solids));
   const detail = options.detail ?? "medium";
   const failed = { group: null, failureNotice: t("status.blendFailed") };
   const created: ManifoldSolid[] = [];
@@ -5546,7 +5546,9 @@ export async function buildBlendShapeFromSelection(groupable: WorkplaneShape[], 
     return group
       ? { group: withSharedSeeThrough({ ...group, name: "Blend", groupOperation: "blend", hole: holesOnly, blendRadius: radius, ...(detail === "medium" ? {} : { blendDetail: detail }) }, children), failureNotice: "" }
       : failed;
-  } catch {
+  } catch (error) {
+    // Out of memory: the worker has to know, so that it starts anew and the next cut works again.
+    if (isKernelMemoryFault(error)) throw error;
     return failed;
   } finally {
     Array.from(new Set(created)).forEach(disposeManifold);

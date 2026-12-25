@@ -3550,7 +3550,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "inspector.hullKeepHolesOnHint": "Otwory i wnęki każdej części pozostają otwarte, także wgłębienie z boku. Otoczka wypełnia tylko przestrzeń między częściami.",
   "inspector.hullKeepHolesOffHint": "Otoczka wypełnia otwory i wnęki swoich części. Włącz, aby pozostały otwarte.",
   "inspector.blendRadius": "Przejście",
-  "inspector.blendHint": "Ściany leżące bliżej siebie niż ta odległość płynnie przechodzą jedna w drugą; reszta zachowuje płaskie ściany i ostre krawędzie. Wynikiem jest siatka.",
+  "inspector.blendHint": "Ściany oddalone od siebie najwyżej o połowę tej odległości płynnie przechodzą jedna w drugą; reszta zachowuje płaskie ściany i ostre krawędzie. Wynikiem jest siatka.",
   "status.hullKeepsHoles": "Otoczka zachowuje otwory swoich części",
   "status.hullFillsHoles": "Otoczka wypełnia otwory swoich części",
   "status.hulling": "Obliczanie otoczki ...",

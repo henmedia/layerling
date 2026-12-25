@@ -3340,7 +3340,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "inspector.hullKeepHolesOnHint": "Lubang dan rongga setiap bahagian kekal terbuka, termasuk lekuk di sisinya. Hull hanya mengisi ruang antara bahagian.",
   "inspector.hullKeepHolesOffHint": "Hull mengisi lubang dan rongga bahagian. Aktifkan pilihan ini untuk mengekalkannya terbuka.",
   "inspector.blendRadius": "Peralihan",
-  "inspector.blendHint": "Muka yang lebih rapat daripada jarak ini bersambung dengan licin; selebihnya mengekalkan muka rata dan tepi tajam. Hasilnya ialah jejaring.",
+  "inspector.blendHint": "Muka yang jaraknya paling banyak separuh daripada nilai ini bersambung dengan licin; selebihnya mengekalkan muka rata dan tepi tajam. Hasilnya ialah jejaring.",
   "status.hullKeepsHoles": "Hull mengekalkan lubang pada bahagiannya",
   "status.hullFillsHoles": "Hull mengisi lubang pada bahagiannya",
   "status.hulling": "Sedang membina hull…",

@@ -3346,7 +3346,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "inspector.hullKeepHolesOnHint": "Az egyes részek lyukai és üregei nyitva maradnak, az oldalukon lévő bemélyedés is. A burok csak a részek közötti teret tölti ki.",
   "inspector.hullKeepHolesOffHint": "A burok kitölti részei lyukait és üregeit. Kapcsold be, hogy nyitva maradjanak.",
   "inspector.blendRadius": "Átmenet",
-  "inspector.blendHint": "Az ennél közelebb lévő felületek egymásba folynak; a többi megtartja sík felületeit és éles éleit. Az eredmény háló.",
+  "inspector.blendHint": "Az egymástól legfeljebb feleennyire lévő felületek egymásba folynak; a többi megtartja sík felületeit és éles éleit. Az eredmény háló.",
   "status.hullKeepsHoles": "A burok megtartja részei lyukait",
   "status.hullFillsHoles": "A burok kitölti részei lyukait",
   "status.hulling": "A burok számítása ...",

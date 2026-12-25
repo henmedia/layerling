@@ -3340,7 +3340,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "inspector.hullKeepHolesOnHint": "Hullene og hulrommene i hver del forblir åpne, også fordypninger på siden. Den konvekse hyllen fyller bare rommet mellom delene.",
   "inspector.hullKeepHolesOffHint": "Den konvekse hyllen fyller hullene og hulrommene i delene. Slå dette på for å holde dem åpne.",
   "inspector.blendRadius": "Overgang",
-  "inspector.blendHint": "Flater som ligger nærmere hverandre enn dette, går over i hverandre; resten beholder plane flater og skarpe kanter. Resultatet er et nett.",
+  "inspector.blendHint": "Flater som ligger høyst halvparten så langt fra hverandre, går over i hverandre; resten beholder plane flater og skarpe kanter. Resultatet er et nett.",
   "status.hullKeepsHoles": "Den konvekse hyllen beholder hullene i delene",
   "status.hullFillsHoles": "Den konvekse hyllen fyller hullene i delene",
   "status.hulling": "Lager konveks innhylling …",

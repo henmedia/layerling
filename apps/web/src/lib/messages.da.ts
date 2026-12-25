@@ -4065,7 +4065,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "inspector.hullKeepHolesOnHint": "Hver dels huller og hulrum forbliver åbne, også en fordybning i siden. Hylsteret udfylder kun rummet mellem delene.",
   "inspector.hullKeepHolesOffHint": "Hylsteret udfylder delenes huller og hulrum. Slå dette til for at holde dem åbne.",
   "inspector.blendRadius": "Overgang",
-  "inspector.blendHint": "Flader, der ligger tættere på hinanden end dette, glider over i hinanden; resten beholder plane flader og skarpe kanter. Resultatet er et trekantsnet.",
+  "inspector.blendHint": "Flader, der højst ligger halvt så langt fra hinanden, glider over i hinanden; resten beholder plane flader og skarpe kanter. Resultatet er et trekantsnet.",
   "status.hullKeepsHoles": "Hylsteret bevarer delenes huller",
   "status.hullFillsHoles": "Hylsteret udfylder delenes huller",
   "status.hulling": "Laver hylsteret ...",

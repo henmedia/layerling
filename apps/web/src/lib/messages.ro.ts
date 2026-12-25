@@ -3472,7 +3472,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "inspector.hullKeepHolesOnHint": "Găurile și scobiturile fiecărei piese rămân deschise, la fel și o adâncitură din lateral. Învelișul umple doar spațiul dintre piese.",
   "inspector.hullKeepHolesOffHint": "Învelișul umple găurile și scobiturile pieselor sale. Activează această opțiune pentru a le păstra deschise.",
   "inspector.blendRadius": "Tranziție",
-  "inspector.blendHint": "Fețele mai apropiate decât atât trec una în alta; restul își păstrează fețele plane și muchiile ascuțite. Rezultatul este o plasă.",
+  "inspector.blendHint": "Fețele aflate la cel mult jumătate din această distanță trec una în alta; restul își păstrează fețele plane și muchiile ascuțite. Rezultatul este o plasă.",
   "status.hullKeepsHoles": "Învelișul păstrează găurile pieselor sale",
   "status.hullFillsHoles": "Învelișul umple găurile pieselor sale",
   "status.hulling": "Se face învelișul convex ...",

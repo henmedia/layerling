@@ -4,162 +4,284 @@ import { MeshBVH } from "three-mesh-bvh";
 import type { BlendDetail } from "@/types/layerling";
 
 /**
- * Blend (Discussion #2166): shapes that flow smoothly into each other, the smooth union of signed distances. The distance
- * to every part is sampled on a grid from the part's own mesh, the fields are joined with a polynomial smooth minimum and
- * `Manifold.levelSet` makes a body of them. A grid files every sharp edge down, so only its fill between the parts is used:
- * the result is the exact union of the parts plus that fill.
+ * Blend (Discussion #2166): shapes that flow smoothly into each other, the smooth union of signed distances. The distances
+ * come from the parts' own meshes. A grid files every sharp edge down, so it makes only the fill between the parts: the
+ * result is the exact union of the parts plus that fill.
+ *
+ * The grid is laid only where parts are near each other: from one cube round everything only those are divided further that
+ * the fill's surface goes through. So its cells can follow the width of the blend, however large the parts are.
  */
 
-/** Grid cells along the longest side. */
-const CELLS: Record<BlendDetail, number> = { coarse: 50, medium: 75, fine: 110 };
-/** With more points than this the cells get larger: memory and time. */
-const MAX_GRID_POINTS = 4_000_000;
-
-/** Polynomial smooth minimum (Inigo Quilez): the same as min(a, b) once they differ by more than k. */
-export function smoothMin(a: number, b: number, k: number) {
-  const h = Math.max(k - Math.abs(a - b), 0) / k;
-  return Math.min(a, b) - (h * h * k) / 4;
-}
-
-type Grid = { min: [number, number, number]; cell: number; size: [number, number, number] };
-
-/** How far outside a part its distance has to be right: the smooth minimum reaches 1.25 times the blend. */
-const bandOf = (radius: number, cell: number) => 1.25 * radius + 3 * cell;
-
-function gridRound(box: THREE.Box3, radius: number, detail: BlendDetail): Grid {
-  const size = box.getSize(new THREE.Vector3()).toArray();
-  let cell = Math.max(...size) / CELLS[detail];
-  const pad = () => radius / 4 + 3 * cell;
-  const count = () => size.map((length) => Math.ceil((length + 2 * pad()) / cell) + 1) as Grid["size"];
-  while (count().reduce((a, b) => a * b, 1) > MAX_GRID_POINTS) cell *= 1.05;
-  return { min: box.min.toArray().map((v) => v - pad()) as Grid["min"], cell, size: count() };
-}
+/** Grid cells across the width of the blend, and along the longest side at least. */
+const CELLS: Record<BlendDetail, { width: number; side: number }> = { coarse: { width: 5, side: 50 }, medium: { width: 8, side: 75 }, fine: { width: 12, side: 110 } };
+/** With more cells than this round the fill's surface they get larger: time and memory. */
+const MAX_CELLS = 100_000;
 
 /**
- * The blended distances on the grid, negative inside. They are exact in a band round every surface only; further away they
- * are cut off at the band, which comes to the same for the smooth minimum. `zone` marks the points where a blend adds to it.
+ * The smooth minimum of any number of distances, over k: the same as the smallest once the others are further off by more
+ * than k. For two it is Inigo Quilez' polynomial one, min(a, b) - (k - |a - b|)² / 4k; for more it does not depend on their
+ * order. It is the smallest of all weighted means of them, with k / 2 times (the squared weights' sum - 1) added.
  */
-function blendField(bvhs: MeshBVH[], radius: number, grid: Grid, zone: Uint8Array) {
-  const [nx, ny, nz] = grid.size;
-  const { cell } = grid;
-  const band = bandOf(radius, cell);
-  // Deeper than this it is inside whatever the other parts add.
-  const deep = 3 * cell;
-  const field = new Float32Array(nx * ny * nz).fill(Infinity);
-  const at = (i: number, axis: number) => grid.min[axis] + i * cell;
-  const point = new THREE.Vector3();
-  const target = { point: new THREE.Vector3(), distance: 0, faceIndex: 0 };
-  const ray = new THREE.Ray(new THREE.Vector3(), new THREE.Vector3(0, 0, 1));
-  const inside = new Uint8Array(nz);
-  for (const bvh of bvhs) {
-    const box = bvh.getBoundingBox(new THREE.Box3());
-    const lo = box.min.toArray().map((v, axis) => Math.max(0, Math.floor((v - band - grid.min[axis]) / cell)));
-    const hi = box.max.toArray().map((v, axis) => Math.min(grid.size[axis] - 1, Math.ceil((v + band - grid.min[axis]) / cell)));
-    for (let j = lo[1]; j <= hi[1]; j += 1) {
-      for (let i = lo[0]; i <= hi[0]; i += 1) {
-        // Inside or out: one ray per column, an odd number of walls behind. A little off the grid, so it hits no edge.
-        ray.origin.set(at(i, 0) + cell * 1.37e-4, at(j, 1) + cell * 2.71e-4, box.min.z - 1);
-        const hits = bvh.raycast(ray, THREE.DoubleSide).map((hit) => hit.point.z).sort((a, b) => a - b);
-        const walls = hits.filter((z, n) => n === 0 || z - hits[n - 1] > cell * 1e-6);
-        let passed = 0;
-        for (let k = 0; k < nz; k += 1) {
-          while (passed < walls.length && walls[passed] < at(k, 2)) passed += 1;
-          inside[k] = passed % 2;
-        }
-        for (let k = lo[2]; k <= hi[2]; k += 1) {
-          const index = i + nx * (j + ny * k);
-          const before = field[index];
-          if (before <= -deep) continue;
-          const limit = inside[k] ? deep : band;
-          const distance = bvh.closestPointToPoint(point.set(at(i, 0), at(j, 1), at(k, 2)), target, 0, limit)?.distance ?? limit;
-          const signed = inside[k] ? -distance : distance;
-          field[index] = before === Infinity ? signed : smoothMin(before, signed, radius);
-          if (before !== Infinity && Math.abs(before - signed) < radius) zone[index] = 1;
-        }
+export function smoothMin(distances: readonly number[], k: number) {
+  const sorted = [...distances].sort((a, b) => a - b);
+  let sum = 0, count = 0;
+  // Those that weigh in: each nearer than the level at which the weights of the ones before it add up to one.
+  while (count < sorted.length && (count === 0 || sorted[count] < (k + sum) / count)) {
+    sum += sorted[count];
+    count += 1;
+  }
+  const level = (k + sum) / count;
+  let value = -k / 2;
+  for (let i = 0; i < count; i += 1) {
+    const weight = (level - sorted[i]) / k;
+    value += weight * sorted[i] + (k / 2) * weight * weight;
+  }
+  return value;
+}
+
+/** A part's mesh to measure distances from, with the directions that tell inside from out at its faces, edges and corners. */
+type Part = { bvh: MeshBVH; box: THREE.Box3; faces: Float64Array; edges: Float64Array; corners: Float64Array };
+
+function measuredPart(solid: Manifold): Part {
+  const { vertProperties, numProp, triVerts, mergeFromVert, mergeToVert } = solid.getMesh();
+  const position = numProp === 3 ? vertProperties : vertProperties.filter((_, i) => i % numProp < 3);
+  const one = Uint32Array.from({ length: position.length / 3 }, (_, i) => i);
+  mergeFromVert?.forEach((from, i) => { one[from] = mergeToVert![i]; });
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.BufferAttribute(position, 3));
+  geometry.setIndex(new THREE.BufferAttribute(Uint32Array.from(triVerts, (v) => one[v]), 1));
+  // The tree puts the triangles in an order of its own, so their directions are worked out after it.
+  const bvh = new MeshBVH(geometry);
+  const index = geometry.index!.array;
+  const faces = new Float64Array(index.length), edges = new Float64Array(index.length * 3), corners = new Float64Array(position.length);
+  const at = (i: number) => new THREE.Vector3().fromArray(position, index[i] * 3);
+  const beside = new Map<number, number>();
+  const count = position.length / 3;
+  for (let t = 0; t < index.length; t += 3) {
+    const points = [at(t), at(t + 1), at(t + 2)];
+    const normal = points[1].clone().sub(points[0]).cross(points[2].clone().sub(points[0])).normalize();
+    normal.toArray(faces, t);
+    for (let k = 0; k < 3; k += 1) {
+      const angle = points[(k + 1) % 3].clone().sub(points[k]).angleTo(points[(k + 2) % 3].clone().sub(points[k])) || 0;
+      [normal.x, normal.y, normal.z].forEach((value, axis) => { corners[index[t + k] * 3 + axis] += angle * value; });
+      const a = index[t + k], b = index[t + ((k + 1) % 3)];
+      const key = Math.min(a, b) * count + Math.max(a, b);
+      const other = beside.get(key);
+      for (const [mine, theirs] of other === undefined ? [[t + k, t]] : [[t + k, t], [t + k, other], [other, t]]) {
+        // `other` is an edge's number: its triangle begins at the multiple of three below it.
+        const from = theirs - (theirs % 3);
+        for (let axis = 0; axis < 3; axis += 1) edges[mine * 3 + axis] += faces[from + axis];
       }
+      beside.set(key, t + k);
     }
   }
-  for (let i = 0; i < field.length; i += 1) if (field[i] === Infinity) field[i] = band;
-  return field;
+  return { bvh, box: bvh.getBoundingBox(new THREE.Box3()), faces, edges, corners };
 }
 
-/** The field between its points, and `outside` beyond the grid. */
-function fieldAt(field: Float32Array, grid: Grid, outside: number) {
-  const [nx, ny, nz] = grid.size;
-  return (x: number, y: number, z: number) => {
-    const fx = (x - grid.min[0]) / grid.cell, fy = (y - grid.min[1]) / grid.cell, fz = (z - grid.min[2]) / grid.cell;
-    if (!(fx >= 0 && fy >= 0 && fz >= 0 && fx <= nx - 1 && fy <= ny - 1 && fz <= nz - 1)) return outside;
-    const i = Math.min(Math.floor(fx), nx - 2), j = Math.min(Math.floor(fy), ny - 2), k = Math.min(Math.floor(fz), nz - 2);
-    const u = fx - i, v = fy - j, w = fz - k;
-    const row = (dj: number, dk: number) => {
-      const index = i + nx * (j + dj + ny * (k + dk));
-      return field[index] + (field[index + 1] - field[index]) * u;
-    };
-    const near = row(0, 0) + (row(1, 0) - row(0, 0)) * v;
-    return near + (row(0, 1) + (row(1, 1) - row(0, 1)) * v - near) * w;
-  };
+const nearest = { point: new THREE.Vector3(), distance: 0, faceIndex: 0 };
+const cornersOf = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+const share = new THREE.Vector3();
+
+/** The distance to a part, negative inside. Nearest to an edge or a corner, the faces round it say together which it is. */
+function signedDistance({ bvh, faces, edges, corners }: Part, p: THREE.Vector3) {
+  const near = bvh.closestPointToPoint(p, nearest)!;
+  const index = bvh.geometry.index!.array, position = bvh.geometry.attributes.position.array;
+  const t = near.faceIndex * 3;
+  cornersOf.forEach((corner, k) => corner.fromArray(position, index[t + k] * 3));
+  let from: Float64Array = faces, start = t;
+  if (THREE.Triangle.getBarycoord(near.point, cornersOf[0], cornersOf[1], cornersOf[2], share)) {
+    const weights = [share.x, share.y, share.z];
+    const on = [0, 1, 2].filter((k) => weights[k] > 1e-3);
+    if (on.length === 1) [from, start] = [corners, index[t + on[0]] * 3];
+    else if (on.length === 2) [from, start] = [edges, (t + (on[0] === 0 && on[1] === 2 ? 2 : on[0])) * 3];
+  }
+  const { x, y, z } = near.point;
+  const out = from[start] * (p.x - x) + from[start + 1] * (p.y - y) + from[start + 2] * (p.z - z);
+  return out < 0 ? -near.distance : near.distance;
 }
 
-/**
- * How far inside the blended surface the grid's body is laid, in cells. In the blend just enough for its fill to meet the
- * walls at an angle that joins cleanly; elsewhere a quarter of a cell, so that it does not run along a curved wall and
- * leave splinters there.
- */
+/** How far the fill's surface is laid inside the blended one: in the blend just enough to meet the walls at an angle that joins cleanly, and where the blend ends more, so that it does not run along a curved wall and leave splinters there. */
 const INSET = 0.05;
 const FAR_INSET = 0.25;
+/** How deep the fill reaches into the parts, in cells: enough for the grid not to miss it. */
+const DEPTH = 2;
+/** No value of the fill changes by more than this per mm. */
+const STEEPEST = 1.4;
 
 /**
- * Every point of the grid's body moved onto the blended surface: in the blend with the distances from the meshes
- * themselves, elsewhere from the grid, where the union swallows it anyway. Two Newton steps do, as a point starts within
- * a cell of its place.
+ * The fill as one function, negative inside: what lies under the blended surface where two parts are both near, down to a
+ * little below the surface of the parts. Where it ends beside the blend and below, it ends inside a part. With `blended`
+ * it is the blended surface alone.
  */
-function ontoSurface(vertices: Float32Array, stride: number, bvhs: MeshBVH[], radius: number, grid: Grid, sample: (x: number, y: number, z: number) => number, zone: Uint8Array) {
-  const { cell } = grid;
-  const band = bandOf(radius, cell);
-  const [nx, ny] = grid.size;
-  const p = new THREE.Vector3(), normal = new THREE.Vector3();
-  const target = { point: new THREE.Vector3(), distance: 0, faceIndex: 0 };
-  const triangle = new THREE.Triangle();
-  const signedDistance = (bvh: MeshBVH) => {
-    const near = bvh.closestPointToPoint(p, target, 0, band);
-    if (!near) return band;
-    const index = bvh.geometry.index!;
-    const corner = near.faceIndex * 3;
-    triangle.setFromAttributeAndIndices(bvh.geometry.attributes.position, index.getX(corner), index.getX(corner + 1), index.getX(corner + 2)).getNormal(normal);
-    return normal.dot(p) < normal.dot(near.point) ? -near.distance : near.distance;
+function fillOf(parts: Part[], radius: number, cell: number) {
+  const unit = Math.min(cell, radius / 10);
+  const p = new THREE.Vector3();
+  const distances: number[] = [];
+  const at = (x: number, y: number, z: number, blended = false) => {
+    p.set(x, y, z);
+    distances.length = 0;
+    let least = Infinity, second = Infinity;
+    for (const part of parts) {
+      // Too far off to count: how far its box is away will do.
+      const away = part.box.distanceToPoint(p);
+      const distance = away > Math.max(least, 0) + radius ? away : signedDistance(part, p);
+      distances.push(distance);
+      if (distance < least) [least, second] = [distance, least];
+      else if (distance < second) second = distance;
+    }
+    const joined = second < least + radius ? smoothMin(distances, radius) : least;
+    if (blended) return joined;
+    const added = Math.min(1, (least - joined) / unit);
+    return Math.max(
+      joined + (FAR_INSET + (INSET - FAR_INSET) * added) * unit,
+      (second - radius + 2 * Math.min(least, 0)) / 3,
+      -least - DEPTH * cell,
+    );
   };
-  const inZone = () => {
-    const [i, j, k] = p.toArray().map((v, axis) => Math.floor((v - grid.min[axis]) / cell));
-    for (let c = 0; c < 8; c += 1) if (zone[i + (c & 1) + nx * (j + ((c >> 1) & 1) + ny * (k + (c >> 2)))]) return true;
+  return at;
+}
+
+type Fill = ReturnType<typeof fillOf>;
+type Grid = { min: THREE.Vector3; cell: number; /** Cells along a side of the whole cube, a power of two. */ side: number };
+
+/** The grid's cubes round the fill's surface; null when they are too many. */
+function cubesOnSurface(fill: Fill, { min, cell, side }: Grid) {
+  let cubes = [[0, 0, 0]];
+  for (let size = side; size > 1; size /= 2) {
+    const half = (size * cell) / 2;
+    const reach = STEEPEST * Math.sqrt(3) * half;
+    cubes = cubes.filter(([i, j, k]) => Math.abs(fill(min.x + i * cell + half, min.y + j * cell + half, min.z + k * cell + half)) <= reach);
+    if (cubes.length * 8 > MAX_CELLS) return null;
+    const next = size / 2;
+    cubes = cubes.flatMap(([i, j, k]) => [0, 1, 2, 3, 4, 5, 6, 7].map((c) => [i + (c & 1) * next, j + ((c >> 1) & 1) * next, k + (c >> 2) * next]));
+  }
+  return cubes;
+}
+
+/** A cube as six tetrahedra round its diagonal, by the bits of their corners (x 1, y 2, z 4), all the same way round. */
+const TETRAHEDRA = [[0, 1, 3, 7], [0, 2, 6, 7], [0, 4, 5, 7], [0, 5, 1, 7], [0, 3, 2, 7], [0, 6, 4, 7]];
+
+/**
+ * The fill's surface as a closed mesh: every cube it goes through in tetrahedra, with a point where an edge between a
+ * corner inside and one outside leaves the fill.
+ */
+function fillMesh(fill: Fill, grid: Grid, cubes: number[][]) {
+  const { min, cell } = grid;
+  const row = grid.side + 3;
+  const numberOf = (i: number, j: number, k: number) => i + 1 + row * (j + 1 + row * (k + 1));
+  const placeOf = (point: number): [number, number, number] => [min.x + ((point % row) - 1) * cell, min.y + ((Math.floor(point / row) % row) - 1) * cell, min.z + (Math.floor(point / (row * row)) - 1) * cell];
+  const steps = [0, 1, 2, 3, 4, 5, 6, 7].map((c) => (c & 1) + row * (((c >> 1) & 1) + row * (c >> 2)));
+  const values = new Map<number, number>();
+  const valueAt = (point: number) => {
+    let value = values.get(point);
+    if (value === undefined) values.set(point, value = fill(...placeOf(point)));
+    return value;
+  };
+  /** How far along the edge from a point in the fill it first comes out, 0 to 1; null when the whole edge lies in it. */
+  const wayOut = (from: number, to: number) => {
+    const a = placeOf(from), b = placeOf(to);
+    const long = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+    const along = (t: number) => fill(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t);
+    let inside = 0, value = valueAt(from);
+    // Straight out through one wall.
+    if (valueAt(to) - value > long / 2) return refined(along, 0, value, 1, valueAt(to));
+    for (;;) {
+      const t = inside + Math.max(-value / STEEPEST / long, 1 / 32);
+      if (t >= 1) {
+        if (valueAt(to) < 0) return null;
+        return refined(along, inside, value, 1, valueAt(to));
+      }
+      const next = along(t);
+      if (next >= 0) return refined(along, inside, value, t, next);
+      [inside, value] = [t, next];
+    }
+  };
+
+  /** Whether an edge between two points in the fill comes out of the blended body on its way. */
+  const leaves = (from: number, to: number) => {
+    const a = placeOf(from), b = placeOf(to);
+    const long = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+    for (let t = 0; t < 1;) {
+      const value = fill(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, true);
+      if (value > 0) return true;
+      t += Math.max(-value / long, 1 / 32);
+    }
     return false;
   };
-  const h = cell / 2;
-  for (let i = 0; i < vertices.length; i += stride) {
-    p.set(vertices[i], vertices[i + 1], vertices[i + 2]);
-    const blended = inZone();
-    for (let step = 0; step < (blended ? 2 : 1); step += 1) {
-      let value = sample(p.x, p.y, p.z) + FAR_INSET * cell;
-      if (blended) {
-        const distances = bvhs.map(signedDistance);
-        const joined = distances.reduce((a, b) => smoothMin(a, b, radius));
-        // Where the blend adds nothing the union has the surface already; from there the fill comes up out of it gradually.
-        const added = Math.min(1, (Math.min(...distances) - joined) / cell);
-        value = joined + (FAR_INSET + (INSET - FAR_INSET) * added) * cell;
-      }
-      normal.set(
-        sample(p.x + h, p.y, p.z) - sample(p.x - h, p.y, p.z),
-        sample(p.x, p.y + h, p.z) - sample(p.x, p.y - h, p.z),
-        sample(p.x, p.y, p.z + h) - sample(p.x, p.y, p.z - h),
-      ).divideScalar(2 * h);
-      const steep = normal.length();
-      if (!(steep > 1e-3)) break;
-      // At most half a cell at a time, so that a point beside a sharp edge does not shoot off.
-      p.addScaledVector(normal, -THREE.MathUtils.clamp(value / steep, -h, h) / steep);
-    }
-    vertices[i] = p.x;
-    vertices[i + 1] = p.y;
-    vertices[i + 2] = p.z;
+
+  const active = new Set(cubes.map(([i, j, k]) => numberOf(i, j, k)));
+  // An edge from one inside point to another that comes out in between crosses a gap the grid cannot show: both points are
+  // left out of the fill, or it would close the gap here and there. That only takes from the fill, the parts stay whole.
+  const left = new Set<number>();
+  const depths = new Map<number, number>();
+  const depthAt = (point: number) => {
+    let depth = depths.get(point);
+    if (depth === undefined) depths.set(point, depth = -fill(...placeOf(point), true));
+    return depth;
+  };
+  const lengths = [0, 1, 1, Math.SQRT2, 1, Math.SQRT2, Math.SQRT2, Math.sqrt(3)].map((long) => long * cell);
+  for (const low of active) for (let bits = 1; bits < 8 && valueAt(low) < 0; bits += 1) {
+    const high = low + steps[bits];
+    // As deep together as the edge is long, it cannot come out.
+    if (valueAt(high) < 0 && depthAt(low) + depthAt(high) < lengths[bits] && leaves(low, high)) left.add(low).add(high);
   }
+  left.forEach((point) => steps.forEach((step) => active.add(point - step)));
+
+  const vertices: number[] = [], triangles: number[] = [];
+  const pointOn = new Map<number, number>();
+  const isIn = (point: number) => valueAt(point) < 0 && !left.has(point);
+  const crossing = (from: number, to: number) => {
+    const key = Math.min(from, to) * 8 + steps.indexOf(Math.abs(to - from));
+    let vertex = pointOn.get(key);
+    if (vertex === undefined) {
+      const t = left.has(to) ? 0.5 : wayOut(from, to) ?? 0.5;
+      const a = placeOf(from), b = placeOf(to);
+      pointOn.set(key, vertex = vertices.length / 3);
+      vertices.push(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t);
+    }
+    return vertex;
+  };
+  const sides = [[1, 0b10101010], [2, 0b11001100], [4, 0b11110000]];
+  for (const cube of active) {
+    const corners = steps.reduce((bits, step, c) => bits | (Number(isIn(cube + step)) << c), 0);
+    if (corners === 0 || corners === 255) continue;
+    // Where the surface goes on into the next cube, that one takes part too, so the mesh always closes.
+    for (const [bit, high] of sides) {
+      const [above, below] = [corners & high, corners & ~high & 255];
+      if (above && above !== high) active.add(cube + steps[bit]);
+      if (below && below !== (~high & 255)) active.add(cube - steps[bit]);
+    }
+    for (const tetrahedron of TETRAHEDRA) {
+      const p = tetrahedron.map((bits) => cube + steps[bits]);
+      const inside = tetrahedron.map((bits) => Boolean((corners >> bits) & 1));
+      const count = inside.filter(Boolean).length;
+      if (count === 0 || count === 4) continue;
+      if (count === 2) {
+        const [a, b, c, d] = [[0, 1, 2, 3], [0, 2, 3, 1], [0, 3, 1, 2], [1, 2, 0, 3], [1, 3, 2, 0], [2, 3, 0, 1]].find(([m, n]) => inside[m] && inside[n])!.map((m) => p[m]);
+        const [ac, ad, bd, bc] = [crossing(a, c), crossing(a, d), crossing(b, d), crossing(b, c)];
+        triangles.push(ac, ad, bd, ac, bd, bc);
+      } else {
+        const lone = inside.indexOf(count === 1);
+        const [a, b, c, d] = [[0, 1, 2, 3], [1, 0, 3, 2], [2, 3, 0, 1], [3, 2, 1, 0]][lone].map((m) => p[m]);
+        if (count === 1) triangles.push(crossing(a, b), crossing(a, c), crossing(a, d));
+        else triangles.push(crossing(b, a), crossing(d, a), crossing(c, a));
+      }
+    }
+  }
+  return { vertices, triangles };
+}
+
+/** Where a value goes through zero between one below it and one above it, a few steps of the false position. */
+function refined(along: (t: number) => number, low: number, below: number, high: number, above: number) {
+  let t = high;
+  for (let step = 0; step < 4; step += 1) {
+    t = low + ((high - low) * -below) / (above - below || 1);
+    const value = along(t);
+    if (Math.abs(value) < 1e-4) break;
+    if (value < 0) [low, below, above] = [t, value, above / 2];
+    else [high, above, below] = [t, value, below / 2];
+  }
+  return t;
 }
 
 /** A part has a side of the box when it lies flat in it with at least this share of its own extent there. */
@@ -169,14 +291,14 @@ const FLAT_SHARE = 0.25;
  * The sides of the box round all parts that two of them or more lie flat in, such as the plate they stand on, as planes
  * facing in. A smooth union bulges out of such a side where the parts meet; it has to stay flat, for the print.
  */
-function sharedSides(bvhs: MeshBVH[], box: THREE.Box3) {
+function sharedSides(parts: Part[], box: THREE.Box3) {
   const planes: { normal: [number, number, number]; offset: number }[] = [];
   const corners = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
   for (const axis of [0, 1, 2]) for (const sign of [1, -1]) {
     const at = (sign > 0 ? box.max : box.min).getComponent(axis);
-    const flat = bvhs.filter((bvh) => {
-      const position = bvh.geometry.attributes.position, index = bvh.geometry.index!;
-      const size = bvh.getBoundingBox(new THREE.Box3()).getSize(new THREE.Vector3());
+    const flat = parts.filter((part) => {
+      const position = part.bvh.geometry.attributes.position, index = part.bvh.geometry.index!;
+      const size = part.box.getSize(new THREE.Vector3());
       let area = 0;
       for (let i = 0; i < index.count; i += 3) {
         corners.forEach((corner, k) => corner.fromBufferAttribute(position, index.getX(i + k)));
@@ -193,37 +315,43 @@ function sharedSides(bvhs: MeshBVH[], box: THREE.Box3) {
 }
 
 /** The parts blended over `radius` mm into one body, which the caller deletes. A blend of parts out of reach is their union. */
-export function blendSolids(runtime: ManifoldToplevel, parts: readonly Manifold[], radius: number, detail: BlendDetail): Manifold {
+export function blendSolids(runtime: ManifoldToplevel, solids: readonly Manifold[], radius: number, detail: BlendDetail): Manifold {
   const made: Manifold[] = [];
   const keep = (solid: Manifold) => {
     made.push(solid);
     return solid;
   };
   try {
-    const bvhs = parts.map((part) => {
-      const { vertProperties, numProp, triVerts } = part.getMesh();
-      const geometry = new THREE.BufferGeometry();
-      geometry.setAttribute("position", new THREE.BufferAttribute(numProp === 3 ? vertProperties : vertProperties.filter((_, i) => i % numProp < 3), 3));
-      geometry.setIndex(new THREE.BufferAttribute(Uint32Array.from(triVerts), 1));
-      return new MeshBVH(geometry);
-    });
-    const box = bvhs.reduce((all, bvh) => all.union(bvh.getBoundingBox(new THREE.Box3())), new THREE.Box3());
-    const grid = gridRound(box, radius, detail);
-    const zone = new Uint8Array(grid.size[0] * grid.size[1] * grid.size[2]);
-    const sample = fieldAt(blendField(bvhs, radius, grid, zone), grid, bandOf(radius, grid.cell));
-    const union = runtime.Manifold.union([...parts]);
-    if (!zone.includes(1)) return union;
-    keep(union);
-    const max = grid.min.map((v, axis) => v + (grid.size[axis] - 1) * grid.cell) as Grid["min"];
-    // Manifold counts inside as positive.
-    const raw = keep(runtime.Manifold.levelSet(([x, y, z]) => -sample(x, y, z) - INSET * grid.cell, { min: grid.min, max }, grid.cell));
-    // The grid lays the fill down in steps: every triangle in four and every point on the surface itself makes it smooth.
-    const mesh = keep(keep(raw.simplify(grid.cell * 0.02)).refine(2)).getMesh();
-    ontoSurface(mesh.vertProperties, mesh.numProp, bvhs, radius, grid, sample, zone);
-    let fill = keep(new runtime.Manifold(mesh));
-    for (const { normal, offset } of sharedSides(bvhs, box)) fill = keep(fill.trimByPlane(normal, offset));
-    return union.add(fill);
+    const parts = solids.map(measuredPart);
+    const box = parts.reduce((all, part) => all.union(part.box), new THREE.Box3());
+    const longest = Math.max(...box.getSize(new THREE.Vector3()).toArray());
+    const around = longest + 2 * radius;
+    let cell = Math.min(radius / CELLS[detail].width, longest / CELLS[detail].side);
+    for (;;) {
+      const side = 2 ** Math.ceil(Math.log2(around / cell));
+      // A little off the middle, so that the grid's points lie on no face or edge of a part.
+      const min = box.getCenter(new THREE.Vector3()).subScalar((side * cell) / 2).add(new THREE.Vector3(0.0137, 0.0271, 0.0193).multiplyScalar(cell));
+      const fill = fillOf(parts, radius, cell);
+      const grid = { min, cell, side };
+      const cubes = cubesOnSurface(fill, grid);
+      if (!cubes) {
+        cell *= 1.5;
+        continue;
+      }
+      const { vertices, triangles } = fillMesh(fill, grid, cubes);
+      if (!triangles.length) return runtime.Manifold.union([...solids]);
+      const union = keep(runtime.Manifold.union([...solids]));
+      const raw = keep(new runtime.Manifold(new runtime.Mesh({ numProp: 3, vertProperties: Float32Array.from(vertices), triVerts: Uint32Array.from(triangles) })));
+      let filling = keep(raw.simplify(cell * 0.02));
+      for (const { normal, offset } of sharedSides(parts, box)) if (!filling.isEmpty()) filling = keep(filling.trimByPlane(normal, offset));
+      return union.add(filling);
+    }
   } finally {
-    made.forEach((solid) => solid.delete());
+    // Out of memory the kernel cannot delete either, and its own error is the one to hear about.
+    made.forEach((solid) => {
+      try {
+        solid.delete();
+      } catch { /* its worker starts anew */ }
+    });
   }
 }

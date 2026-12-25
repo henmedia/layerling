@@ -2623,7 +2623,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "inspector.hullKeepHolesOnHint": "Luknje in votline vsakega dela ostanejo odprte, prav tako vdolbina ob strani. Ovojnica zapolni le prostor med deli.",
   "inspector.hullKeepHolesOffHint": "Ovojnica zapolni luknje in votline svojih delov. Vklopi, da ostanejo odprte.",
   "inspector.blendRadius": "Prehod",
-  "inspector.blendHint": "Ploskve, ki so si bližje od te razdalje, gladko prehajajo druga v drugo; ostalo ohrani ravne ploskve in ostre robove. Rezultat je mreža.",
+  "inspector.blendHint": "Ploskve, ki so narazen največ za polovico te razdalje, gladko prehajajo druga v drugo; ostalo ohrani ravne ploskve in ostre robove. Rezultat je mreža.",
   "status.hullKeepsHoles": "Ovojnica ohrani luknje svojih delov",
   "status.hullFillsHoles": "Ovojnica zapolni luknje svojih delov",
   "status.hulling": "Računam ovojnico ...",

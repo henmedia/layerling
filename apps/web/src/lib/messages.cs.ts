@@ -3595,7 +3595,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "inspector.hullKeepHolesOnHint": "Otvory a dutiny jednotlivých dílů zůstanou otevřené, stejně jako vybrání na jejich boku. Obal vyplní jen prostor mezi díly.",
   "inspector.hullKeepHolesOffHint": "Obal vyplní otvory a dutiny svých dílů. Zapněte, aby zůstaly otevřené.",
   "inspector.blendRadius": "Přechod",
-  "inspector.blendHint": "Plochy, které jsou k sobě blíž než tato vzdálenost, do sebe plynule přecházejí; ostatní si zachovají rovné plochy a ostré hrany. Výsledkem je síť.",
+  "inspector.blendHint": "Plochy, které jsou od sebe nejvýš polovinu této vzdálenosti, do sebe plynule přecházejí; ostatní si zachovají rovné plochy a ostré hrany. Výsledkem je síť.",
   "status.hullKeepsHoles": "Obal zachovává otvory svých dílů",
   "status.hullFillsHoles": "Obal vyplňuje otvory svých dílů",
   "status.hulling": "Počítám obal ...",

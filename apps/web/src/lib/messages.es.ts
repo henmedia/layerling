@@ -3436,7 +3436,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "inspector.hullKeepHolesOnHint": "Los orificios y huecos de cada pieza quedan abiertos, también un entrante en su lateral. La envolvente solo rellena el espacio entre las piezas.",
   "inspector.hullKeepHolesOffHint": "La envolvente rellena los orificios y huecos de sus piezas. Actívalo para mantenerlos abiertos.",
   "inspector.blendRadius": "Transición",
-  "inspector.blendHint": "Las caras más cercanas que esta distancia se funden entre sí; el resto conserva sus caras planas y aristas vivas. El resultado es una malla.",
+  "inspector.blendHint": "Las caras separadas como máximo la mitad de esta distancia se funden entre sí; el resto conserva sus caras planas y aristas vivas. El resultado es una malla.",
   "status.hullKeepsHoles": "La envolvente mantiene los orificios de sus piezas",
   "status.hullFillsHoles": "La envolvente rellena los orificios de sus piezas",
   "status.hulling": "Calculando la envolvente ...",

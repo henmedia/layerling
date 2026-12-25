@@ -1,7 +1,8 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import manifoldModule, { type ManifoldToplevel } from "manifold-3d";
 import { buildBlendShapeFromSelection, canBlendShapes, restoreGroupedChildren, restoreGroupedChildrenForEdges } from "@/lib/editorBooleans";
-import { defaultBlendRadius } from "@/lib/blendLimits";
+import { defaultBlendRadius, widestBlendRadius } from "@/lib/blendLimits";
+import { smoothMin } from "@/lib/blendShapes";
 import { editorHistoryEntry } from "@/lib/editorHistory";
 import { groupShowsPartColors } from "@/lib/groupColors";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
@@ -73,6 +74,62 @@ describe("Blend (#2166)", () => {
     const solid = solidOf(made);
     expect(solid.decompose()).toHaveLength(2);
     expect(solid.volume()).toBeCloseTo(9000, 1);
+  });
+
+  it("fills between flat and between long parts, which are thinner than a cell of the whole", async () => {
+    const plates = solidOf(await blend([body("a", "box", 200, { height: 1 }), body("b", "box", 200, { height: 1, x: 201 })], { radius: 5, detail: "coarse" }));
+    expect(plates.decompose()).toHaveLength(1);
+    expect(plates.genus()).toBe(0);
+    expect(plates.volume()).toBeCloseTo(80_200, 0);
+    const strips = solidOf(await blend([body("a", "box", 400, { depth: 4, height: 2 }), body("b", "box", 400, { depth: 4, height: 2, z: 5 })], { radius: 3 }));
+    expect(strips.decompose()).toHaveLength(1);
+    expect(strips.volume()).toBeCloseTo(7200, 0);
+  }, 60_000);
+
+  it("closes a gap up to half the width, at every detail, and leaves a wider one open", async () => {
+    const bars = (gap: number) => [body("a", "box", 100, { depth: 10, height: 10 }), body("b", "box", 100, { depth: 10, height: 10, z: 10 + gap })];
+    for (const detail of ["coarse", "medium", "fine"] as const) {
+      const closed = solidOf(await blend(bars(2), { radius: 5, detail }));
+      expect([closed.decompose().length, closed.genus()]).toEqual([1, 0]);
+      expect(closed.volume()).toBeCloseTo(22_000, 0);
+    }
+    expect(solidOf(await blend(bars(2.4), { radius: 5 })).decompose()).toHaveLength(1);
+    expect(solidOf(await blend(bars(2.7), { radius: 5 })).decompose()).toHaveLength(2);
+  }, 60_000);
+
+  it("makes no sponge of a wide gap, narrower than its cells can be", async () => {
+    const blocks = (gap: number) => [body("a", "box", 200), body("b", "box", 200, { x: 200 + gap })];
+    const closed = solidOf(await blend(blocks(0.2), { radius: 0.5, detail: "coarse" }));
+    expect([closed.decompose().length, closed.genus()]).toEqual([1, 0]);
+    expect(closed.volume()).toBeGreaterThan(16_007_800);
+    const open = solidOf(await blend(blocks(0.4), { radius: 0.5, detail: "coarse" }));
+    expect(open.decompose()).toHaveLength(2);
+    open.decompose().forEach((part) => expect(part.genus()).toBe(0));
+  }, 60_000);
+
+  it("holds the width to the size of the parts", async () => {
+    const balls = [[0, 0], [9, 0], [0, 9], [9, 9]].map(([x, z], index) => body(`ball${index}`, "sphere", 10, { x, z }));
+    const made = await blend(balls, { radius: 40 });
+    expect(made.blendRadius).toBe(10);
+    expect([solidOf(made).decompose().length, solidOf(made).genus()]).toEqual([1, 0]);
+    expect(widestBlendRadius([body("plate", "box", 200, { height: 1 }), body("post", "cylinder", 10, { height: 40 })])).toBe(40);
+  }, 60_000);
+
+  it("comes out the same in any order", async () => {
+    const parts = [ball(), body("second", "sphere", 16, { x: 20, elevation: 12 }), cube()];
+    const [one, other] = [solidOf(await blend(parts, { radius: 6 })), solidOf(await blend([...parts].reverse(), { radius: 6 }))];
+    expect(one.volume()).toBeCloseTo(other.volume(), 1);
+    expect(smoothMin([1, 2, 1.5], 3)).toBeCloseTo(smoothMin([2, 1.5, 1], 3), 12);
+    // For two it is the polynomial smooth minimum, and with the others out of reach just the smallest.
+    expect(smoothMin([1, 2], 3)).toBeCloseTo(1 - (3 - 1) ** 2 / 12, 12);
+    expect(smoothMin([9, 1, 4.5], 3)).toBe(1);
+  }, 60_000);
+
+  it("lets the worker know when the kernel ran out of memory", async () => {
+    const union = vi.spyOn(runtime.Manifold, "union").mockImplementation(() => { throw new WebAssembly.RuntimeError("memory access out of bounds"); });
+    await expect(buildBlendShapeFromSelection([cube(), ball()], LIMIT)).rejects.toThrow("memory access out of bounds");
+    union.mockRestore();
+    await expect(blend([cube(), ball()], { detail: "coarse" })).resolves.toMatchObject({ groupOperation: "blend" });
   });
 
   it("cuts the holes among them afterwards, and makes a hole of holes only", async () => {

@@ -3340,7 +3340,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "inspector.hullKeepHolesOnHint": "각 파트의 구멍과 빈 공간, 측면의 오목한 홈까지 그대로 열려 있습니다. 볼록 껍질은 파트 사이의 공간만 채웁니다.",
   "inspector.hullKeepHolesOffHint": "볼록 껍질이 각 파트의 구멍과 빈 공간을 모두 메웁니다. 구멍을 유지하려면 이 옵션을 켜세요.",
   "inspector.blendRadius": "전환 폭",
-  "inspector.blendHint": "이 거리보다 가까운 면은 서로 부드럽게 이어지고, 나머지는 평평한 면과 날카로운 모서리를 유지합니다. 결과는 메시입니다.",
+  "inspector.blendHint": "간격이 이 거리의 절반 이하인 면은 서로 부드럽게 이어지고, 나머지는 평평한 면과 날카로운 모서리를 유지합니다. 결과는 메시입니다.",
   "status.hullKeepsHoles": "볼록 껍질이 파트의 구멍을 유지합니다",
   "status.hullFillsHoles": "볼록 껍질이 파트의 구멍을 메웁니다",
   "status.hulling": "볼록 껍질을 생성하는 중입니다...",

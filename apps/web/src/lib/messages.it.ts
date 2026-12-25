@@ -3422,7 +3422,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "inspector.hullKeepHolesOnHint": "I fori e le cavità di ogni parte restano aperti, anche una rientranza sul suo lato. L'involucro riempie solo lo spazio tra le parti.",
   "inspector.hullKeepHolesOffHint": "L'involucro riempie i fori e le cavità delle sue parti. Attivalo per tenerli aperti.",
   "inspector.blendRadius": "Transizione",
-  "inspector.blendHint": "Le facce più vicine di questa distanza si fondono tra loro; il resto mantiene facce piane e spigoli vivi. Il risultato è una mesh.",
+  "inspector.blendHint": "Le facce distanti al massimo la metà di questa misura si fondono tra loro; il resto mantiene facce piane e spigoli vivi. Il risultato è una mesh.",
   "status.hullKeepsHoles": "L'involucro mantiene i fori delle sue parti",
   "status.hullFillsHoles": "L'involucro riempie i fori delle sue parti",
   "status.hulling": "Calcolo dell'involucro ...",

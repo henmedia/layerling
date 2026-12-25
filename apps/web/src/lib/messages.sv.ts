@@ -3428,7 +3428,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "inspector.hullKeepHolesOnHint": "Varje dels hål och urgröpningar förblir öppna, även en försänkning på sidan. Höljet fyller bara utrymmet mellan delarna.",
   "inspector.hullKeepHolesOffHint": "Höljet fyller igen delarnas hål och urgröpningar. Slå på detta för att hålla dem öppna.",
   "inspector.blendRadius": "Övergång",
-  "inspector.blendHint": "Ytor som ligger närmare varandra än så här går över i varandra; resten behåller plana ytor och skarpa kanter. Resultatet är ett nät.",
+  "inspector.blendHint": "Ytor som ligger högst hälften så långt från varandra går över i varandra; resten behåller plana ytor och skarpa kanter. Resultatet är ett nät.",
   "status.hullKeepsHoles": "Höljet behåller delarnas hål",
   "status.hullFillsHoles": "Höljet fyller igen delarnas hål",
   "status.hulling": "Skapar höljet ...",

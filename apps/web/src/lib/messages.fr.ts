@@ -3342,7 +3342,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "inspector.hullKeepHolesOnHint": "Les trous et les creux de chaque pièce restent ouverts, de même qu'un renfoncement sur son côté. L'enveloppe ne remplit que l'espace entre les pièces.",
   "inspector.hullKeepHolesOffHint": "L'enveloppe remplit les trous et les creux de ses pièces. Activez cette option pour les garder ouverts.",
   "inspector.blendRadius": "Transition",
-  "inspector.blendHint": "Les faces plus proches que cette distance se fondent l’une dans l’autre ; le reste garde ses faces planes et ses arêtes vives. Le résultat est un maillage.",
+  "inspector.blendHint": "Les faces écartées d’au plus la moitié de cette distance se fondent l’une dans l’autre ; le reste garde ses faces planes et ses arêtes vives. Le résultat est un maillage.",
   "status.hullKeepsHoles": "L'enveloppe garde les trous de ses pièces",
   "status.hullFillsHoles": "L'enveloppe remplit les trous de ses pièces",
   "status.hulling": "Calcul de l'enveloppe ...",

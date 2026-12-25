@@ -3356,7 +3356,7 @@ export const MESSAGES_EN = {
   "inspector.hullKeepHolesOnHint": "The holes and hollows of each part stay open, a recess at its side too. The hull only fills the space between the parts.",
   "inspector.hullKeepHolesOffHint": "The hull fills the holes and hollows of its parts. Switch this on to keep them open.",
   "inspector.blendRadius": "Blend over",
-  "inspector.blendHint": "Faces closer together than this flow into each other; the rest keeps its flat faces and sharp edges. The result is a mesh.",
+  "inspector.blendHint": "Faces up to half this width apart flow into each other; the rest keeps its flat faces and sharp edges. The result is a mesh.",
   "status.hullKeepsHoles": "The hull keeps its parts' holes",
   "status.hullFillsHoles": "The hull fills its parts' holes",
   "status.hulling": "Making the hull ...",

@@ -3340,7 +3340,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "inspector.hullKeepHolesOnHint": "Jokaisen osan reiät ja ontelot pysyvät avoimina, samoin sivussa oleva syvennys. Kupera verho täyttää vain osien välisen tilan.",
   "inspector.hullKeepHolesOffHint": "Kupera verho täyttää osien reiät ja ontelot. Ota tämä käyttöön, jos haluat pitää ne avoimina.",
   "inspector.blendRadius": "Siirtymä",
-  "inspector.blendHint": "Tätä lähempänä toisiaan olevat pinnat sulautuvat toisiinsa; muualla tasaiset pinnat ja terävät reunat säilyvät. Tuloksena on verkko.",
+  "inspector.blendHint": "Enintään puolet tästä toisistaan olevat pinnat sulautuvat toisiinsa; muualla tasaiset pinnat ja terävät reunat säilyvät. Tuloksena on verkko.",
   "status.hullKeepsHoles": "Kupera verho säilyttää osien reiät",
   "status.hullFillsHoles": "Kupera verho täyttää osien reiät",
   "status.hulling": "Luodaan kuperaa verhoa…",

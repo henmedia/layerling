@@ -3355,7 +3355,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "inspector.hullKeepHolesOnHint": "Löcher und Hohlräume der einzelnen Teile bleiben offen, eine Einbuchtung an der Seite auch. Die Hülle füllt nur den Raum zwischen den Teilen.",
   "inspector.hullKeepHolesOffHint": "Die Hülle füllt die Löcher und Hohlräume ihrer Teile. Einschalten, damit sie offen bleiben.",
   "inspector.blendRadius": "Übergang",
-  "inspector.blendHint": "Flächen, die näher beieinander liegen, gehen ineinander über; der Rest behält ebene Flächen und scharfe Kanten. Das Ergebnis ist ein Netz.",
+  "inspector.blendHint": "Flächen, die höchstens halb so weit auseinander liegen, gehen ineinander über; der Rest behält ebene Flächen und scharfe Kanten. Das Ergebnis ist ein Netz.",
   "status.hullKeepsHoles": "Die Hülle behält die Löcher ihrer Teile",
   "status.hullFillsHoles": "Die Hülle füllt die Löcher ihrer Teile",
   "status.hulling": "Hülle wird berechnet ...",

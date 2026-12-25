@@ -3355,7 +3355,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "inspector.hullKeepHolesOnHint": "De gaten en holtes van elk onderdeel blijven open, ook een uitsparing aan de zijkant. Het omhulsel vult alleen de ruimte tussen de onderdelen.",
   "inspector.hullKeepHolesOffHint": "Het omhulsel vult de gaten en holtes van zijn onderdelen. Zet dit aan om ze open te houden.",
   "inspector.blendRadius": "Overgang",
-  "inspector.blendHint": "Vlakken die dichter bij elkaar liggen dan dit, lopen in elkaar over; de rest houdt zijn platte vlakken en scherpe randen. Het resultaat is een mesh.",
+  "inspector.blendHint": "Vlakken die hooguit de helft hiervan uit elkaar liggen, lopen in elkaar over; de rest houdt zijn platte vlakken en scherpe randen. Het resultaat is een mesh.",
   "status.hullKeepsHoles": "Het omhulsel behoudt de gaten van zijn onderdelen",
   "status.hullFillsHoles": "Het omhulsel vult de gaten van zijn onderdelen",
   "status.hulling": "Omhulsel wordt berekend ...",

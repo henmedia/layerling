@@ -3346,7 +3346,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "inspector.hullKeepHolesOnHint": "Os furos e vãos de cada peça ficam abertos, assim como um rebaixo na lateral. A envoltória só preenche o espaço entre as peças.",
   "inspector.hullKeepHolesOffHint": "A envoltória preenche os furos e vãos das suas peças. Ative para mantê-los abertos.",
   "inspector.blendRadius": "Transição",
-  "inspector.blendHint": "Faces mais próximas do que isso se fundem uma na outra; o resto mantém faces planas e arestas vivas. O resultado é uma malha.",
+  "inspector.blendHint": "Faces afastadas no máximo metade disso se fundem uma na outra; o resto mantém faces planas e arestas vivas. O resultado é uma malha.",
   "status.hullKeepsHoles": "A envoltória mantém os furos das suas peças",
   "status.hullFillsHoles": "A envoltória preenche os furos das suas peças",
   "status.hulling": "Calculando a envoltória ...",

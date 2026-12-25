@@ -3308,7 +3308,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "inspector.hullKeepHolesOnHint": "每個零件的孔與空腔保持開放，側面的凹陷也會保留。凸包只填滿零件之間的空間。",
   "inspector.hullKeepHolesOffHint": "凸包會填滿其零件的孔與空腔。開啟此項可讓它們保持開放。",
   "inspector.blendRadius": "過渡寬度",
-  "inspector.blendHint": "距離小於此值的面會平滑地融為一體；其餘部分保持平面和銳利的邊緣。結果是網格。",
+  "inspector.blendHint": "間距不超過此值一半的面會平滑地融為一體；其餘部分保持平面和銳利的邊緣。結果是網格。",
   "status.hullKeepsHoles": "凸包保留了零件的孔",
   "status.hullFillsHoles": "凸包填滿了零件的孔",
   "status.hulling": "正在計算凸包 ...",

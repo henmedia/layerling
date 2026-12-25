@@ -3340,7 +3340,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "inspector.hullKeepHolesOnHint": "Os furos e as cavidades de cada peça mantêm-se abertos, incluindo as reentrâncias laterais. A envolvente convexa preenche apenas o espaço entre as peças.",
   "inspector.hullKeepHolesOffHint": "A envolvente convexa preenche os furos e as cavidades das peças. Ativa esta opção para os manter abertos.",
   "inspector.blendRadius": "Transição",
-  "inspector.blendHint": "As faces mais próximas do que isto fundem-se uma na outra; o resto mantém faces planas e arestas vivas. O resultado é uma malha.",
+  "inspector.blendHint": "As faces afastadas no máximo metade disto fundem-se uma na outra; o resto mantém faces planas e arestas vivas. O resultado é uma malha.",
   "status.hullKeepsHoles": "A envolvente convexa mantém os furos das peças",
   "status.hullFillsHoles": "A envolvente convexa preenche os furos das peças",
   "status.hulling": "A criar a envolvente convexa ...",

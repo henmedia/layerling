@@ -3348,7 +3348,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "inspector.hullKeepHolesOnHint": "各パーツの穴や空洞は開いたままになり、側面のくぼみも残ります。凸包はパーツ間の空間だけを埋めます。",
   "inspector.hullKeepHolesOffHint": "凸包はパーツの穴や空洞を埋めます。開いたままにするにはオンにしてください。",
   "inspector.blendRadius": "つなぎの幅",
-  "inspector.blendHint": "この距離より近い面どうしがなめらかにつながり、それ以外は平らな面と鋭いエッジのままです。結果はメッシュです。",
+  "inspector.blendHint": "すき間がこの距離の半分以下の面どうしがなめらかにつながり、それ以外は平らな面と鋭いエッジのままです。結果はメッシュです。",
   "status.hullKeepsHoles": "凸包はパーツの穴を残します",
   "status.hullFillsHoles": "凸包はパーツの穴を埋めます",
   "status.hulling": "凸包を計算しています ...",

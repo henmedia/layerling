@@ -19194,7 +19194,12 @@ export function LayerlingEditor({
     const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
     const sourceProjectId = projectInfoRef.current.projectId;
     setNotice(t("status.blending"), true);
-    const result = await buildBlendShapeOffThread(groupable, workspaceSettingsRef.current.booleanTriangleLimit, options);
+    let result: Awaited<ReturnType<typeof buildBlendShapeOffThread>>;
+    try {
+      result = await buildBlendShapeOffThread(groupable, workspaceSettingsRef.current.booleanTriangleLimit, options, geometryAbortRef.current?.signal);
+    } catch (error) {
+      return { ok: false, message: localizedThrownError(error, t("status.blendFailed")) };
+    }
     if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) {
       return { ok: false, message: t("status.blendChanged") };
     }
@@ -19689,7 +19694,7 @@ export function LayerlingEditor({
         : operation === "hull"
           ? await buildHullShapeFromSelection(parts, workspaceSettingsRef.current.booleanTriangleLimit, { keepHoles: Boolean(original.hullKeepHoles) })
           : operation === "blend"
-          ? await buildBlendShapeOffThread(parts, workspaceSettingsRef.current.booleanTriangleLimit, { radius: original.blendRadius, detail: original.blendDetail })
+          ? await buildBlendShapeOffThread(parts, workspaceSettingsRef.current.booleanTriangleLimit, { radius: original.blendRadius, detail: original.blendDetail }, geometryAbortRef.current?.signal)
           : operation === "loft"
           // A loft that is a hole gives its sketches back as holes, which make no loft: its Done was refused (GP34).
           ? await buildSketchLoftFromSelection(original.hole ? parts.map((part) => withHoleMode(part, false)) : parts)
