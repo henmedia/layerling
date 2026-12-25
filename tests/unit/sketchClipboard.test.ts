@@ -130,3 +130,23 @@ describe("sketch clipboard", () => {
     });
   });
 });
+
+describe("a copy in the sketch keeps to the snap grid (Discussion #3034)", () => {
+  const all = { kind: "multiple" as const, pointIds: ["a", "b", "c", "d"], segmentIds: ["ab", "bc", "cd", "da"] };
+  const offsetFor = (x: number, step: number) => {
+    const profile = square("", x, 0, 20);
+    return freeSketchPasteOffset(profile, copySketchSelection(profile, all)!, { minX: -100, maxX: 100, minZ: -100, maxZ: 100 }, step);
+  };
+
+  it("moves by tens of millimetres where the grid fits into them, as with the grid off", () => {
+    for (const step of [0, 0.1, 0.25, 1, 2, 5, 10]) expect(offsetFor(0, step)).toEqual({ x: 30, z: 0 });
+  });
+
+  it("moves by the least whole number of steps that leaves 10 mm on bricks, inches and custom grids", () => {
+    expect(offsetFor(0, 8)).toEqual({ x: 32, z: 0 });
+    expect(offsetFor(0, 42)).toEqual({ x: 42, z: 0 });
+    expect(offsetFor(0, 25.4 / 4).x).toBeCloseTo(5 * 25.4 / 4, 5);
+    // The place one step on is on the plate, two steps on is not.
+    expect(offsetFor(-95, 100)).toEqual({ x: 100, z: 0 });
+  });
+});

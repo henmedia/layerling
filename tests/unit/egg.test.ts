@@ -6,6 +6,7 @@ import { cadModifierEnclosureForShape, cadModifierProfileForShape } from "@/lib/
 import { createEggGeometry } from "@/lib/eggGeometry";
 import { eggInset, eggRoundRadius } from "@/lib/eggCrack";
 import { EGG_PARTS, EGG_SPACING, eggFootprint, eggPlainWall, eggPlan, type EggFields, type EggParts } from "@/lib/eggPlan";
+import { guideHref, guideSectionForShape } from "@/lib/guideLinks";
 import { setLanguage } from "@/lib/i18n";
 import { mcpPulleySizePatch } from "@/lib/mcpShapeSettings";
 import { MESSAGES_DE } from "@/lib/messages.de";
@@ -27,6 +28,14 @@ function egg(patch: Partial<WorkplaneShape> = {}): WorkplaneShape {
 }
 const halves = (parts: EggParts, patch: Partial<WorkplaneShape> = {}) => egg({ eggParts: parts, ...patch });
 const box = (shape: WorkplaneShape) => [shape.width, shape.depth, shape.height];
+
+describe("the egg's question mark", () => {
+  it("leads to the egg's own section of the guide in every form", () => {
+    for (const parts of EGG_PARTS) expect(guideSectionForShape(egg({ eggParts: parts })), parts).toBe("egg");
+    expect(guideHref("en", undefined, "egg")).toBe("/guide/shapes.html#egg");
+    expect(guideHref("de", undefined, "egg")).toBe("/anleitung/formen.html#ei");
+  });
+});
 
 describe("the egg's box", () => {
   it("is the egg itself in one piece, and both halves side by side otherwise", () => {

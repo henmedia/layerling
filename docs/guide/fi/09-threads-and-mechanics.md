@@ -121,6 +121,8 @@ Hammaspyörä, Hirth-liitos ja hihnapyörä sopivat tasopinnalliselle moottorin 
 
 {{ui:shape.bearing}} osiossa {{ui:library.section.mechanics}} luo yhdellä kertaa tulostettavan liukulaakerin kahdesta erillisestä samankeskisestä renkaasta, jotka tulostuvat lappeellaan ilman tukia. Se alkaa vakiokoosta 608 (8 mm {{ui:prop.bearingBore}}, 22 mm {{ui:prop.bearingOuterDiameter}}, 7 mm {{ui:prop.bearingWidth}}), tarjoaa {{ui:prop.bearingPreset}}-valinnan ja kaikki mitat ovat vapaasti muokattavissa. Sisärenkaan 45° V-harjanne lukittuu ulkorenkaan uraan ({{ui:prop.bearingRidgeDepth}}) asetetulla säteittäisellä välyksellä ({{ui:prop.bearingClearance}}, tulostimen välys tai 0,4 mm). Molemmat renkaat pysyvät erillisinä osina tarkassa CAD-kappaleessa, STEP-viennissä ja välystarkistuksessa ({{ui:clearance.splitParts}}).
 
+![Laakeri kahdesta erillisestä renkaasta, jotka tulostuvat yhtenä kappaleena, asetuksissa vakiokoko, sisähalkaisija, ulkohalkaisija ja leveys.](shot:bearing)
+
 ## Jouset
 
 Muodolla {{ui:shape.spring}} on asetukset {{ui:prop.turns}} ja {{ui:prop.wire}}. Yhdessä korkeuden kanssa ne määräävät, kuinka pehmeä jousi on. {{ui:prop.springHand}} määrää langan kiertosuunnan: {{ui:spring.right}} kuten tavallisessa puristusjousessa, tai {{ui:spring.left}}.
@@ -284,7 +286,7 @@ Sopii IKEA Skådis -reikälevyille: 5 × 15 mm:n raot 40 mm:n ruudukossa, levyn 
 
 {{ui:prop.skadisHookStyle}} antaa levylle oman pidikkeen eteen samoihin koukkuihin: {{ui:skadis.styleStandard}} on pelkkä levy kuten ennenkin, {{ui:skadis.styleJ}} ylös kaartuva varsi ({{ui:prop.skadisOpening}} kuulokkeille tai kaapeleille), {{ui:skadis.styleDouble}} kaksi suoraa vartta nostetulla päällä, {{ui:skadis.styleFork}} kaksi piikkiä, joiden välissä on {{ui:prop.skadisForkGap}} pihdeille tai ruuvitaltoille, {{ui:skadis.styleShelf}} pieni hylly korotetulla etureunalla ja {{ui:skadis.stylePins}} rivi nupillisia tappeja avaimille; {{ui:prop.skadisArm}} (kuuluu syvyyteen, levy säilyttää paksuutensa), {{ui:prop.skadisArmThickness}} ja {{ui:prop.skadisTip}} mitoittavat ne isommille esineille levyn leveyden ja korkeuden rajoissa.
 
-{{ui:prop.skadisSnapLock}} pitää koukun reikälevyssä, kun otat siitä jotain pois; se on pois päältä, kunnes kytket sen päälle. Koukkulevyn takapuolelle on leikattu joustava kieleke jokaisen ylimmän rivin koukun yläpuolelle, ja kun koukku laskeutuu paikalleen, kielekkeen nokka napsahtaa raon yläpäähän. Irrota koukku vetämällä sitä itseäsi kohti ja nostamalla napakasti. Koukkulevy peittää silloin koko raon, joten koukut ovat siinä 9 mm alempana, ja se on vähintään 11 mm leveä, 26 mm korkea ja 4 mm paksu. Tulosta tällainen koukku pystyssä, niin kuin se roikkuu, tuet vain koukkujen alla: etupuolellaan maatessa kieleke tulostuisi ilmaan. Yksittäistä napsahtavaa tappia varten on {{ui:shape.skadisSnapPeg}}.
+{{ui:prop.skadisSnapLock}} pitää koukun reikälevyssä, kun otat siitä jotain pois; se on pois päältä, kunnes kytket sen päälle. Koukkulevyn takapuolelle on leikattu joustava kieleke jokaisen ylimmän rivin koukun yläpuolelle, ja kun koukku laskeutuu paikalleen, kielekkeen nokka napsahtaa raon yläpäähän. Irrota koukku vetämällä sitä itseäsi kohti ja nostamalla napakasti. Helpoiten se käy kynnellä kielekkeen viistetyn yläreunan takaa: vedä kielekettä itseäsi kohti ja nosta. Koukkulevy peittää silloin koko raon, joten koukut ovat siinä 9 mm alempana, ja se on vähintään 11 mm leveä, 26 mm korkea ja 4 mm paksu. Tulosta tällainen koukku pystyssä, niin kuin se roikkuu, tuet vain koukkujen alla: etupuolellaan maatessa kieleke tulostuisi ilmaan. Yksittäistä napsahtavaa tappia varten on {{ui:shape.skadisSnapPeg}}.
 
 Aseta kannateltava osa – kuppi, hylly, laatikko – levyn etupuolta vasten ja ryhmitä ne yhdeksi kappaleeksi. Ripusta se työntämällä koukut suoraan aukkoihin ja päästämällä osa laskeutumaan alas; nosta ylöspäin irrottaaksesi sen. Tulosta se etupuoli alustaa vasten koukut ylöspäin osoittaen ja lisää tuet kielekkeille, jotka laskeutuvat taulun taakse.
 
@@ -300,7 +302,7 @@ Laatikko ja kuppi saavat lisää koukkuja kasvaessaan: leveämmiksi vedettyinä 
 
 {{ui:prop.skadisHookEveryRow}}: Jokainen takapuolen rivi saa huulellisen koukun tavallisen tapin sijaan, joten iso mutta kevyt laatikko tai kuppi pysyy kiinni joka riviltä eikä nouse alhaalta irti. Kaikki huulet liukuvat levyn taakse yhtä aikaa, kun ripustat sen.
 
-{{ui:prop.skadisSnapLock}}: Takaseinässä oleva joustava kieleke napsahtaa rakoon jokaisen ylärivin koukun yläpuolella, joten laatikko tai kuppi pysyy reikälevyssä, kun otat siitä jotain. Irrota vetämällä itseäsi kohti ja nostamalla napakasti. Takaseinä on silloin vähintään 4 mm paksu, mikä vie hieman tilaa sisältä; osa on vähintään 11 mm leveä ja 26 mm korkea, ja koukut ovat siinä 9 mm alempana. Tulosta se pystyssä, tuet vain koukkujen alla, ei ohuissa raoissa.
+{{ui:prop.skadisSnapLock}}: Takaseinässä oleva joustava kieleke napsahtaa rakoon jokaisen ylärivin koukun yläpuolella, joten laatikko tai kuppi pysyy reikälevyssä, kun otat siitä jotain. Irrota vetämällä itseäsi kohti ja nostamalla napakasti. Helpoiten se käy kynnellä kielekkeen viistetyn yläreunan takaa: vedä kielekettä itseäsi kohti ja nosta. Takaseinä on silloin vähintään 4 mm paksu, mikä vie hieman tilaa sisältä; osa on vähintään 11 mm leveä ja 26 mm korkea, ja koukut ovat siinä 9 mm alempana. Tulosta se pystyssä, tuet vain koukkujen alla, ei ohuissa raoissa.
 
 {{ui:prop.skadisHookMarks}} antaa sinun valita, mikä takapuolen ura saa koukun, tapin tai ei mitään, koukkulevyssä samoin kuin laatikossa ja kupissa. Päälle kytkettynä ruudukko näyttää jokaisen paikan edestä katsottuna, ylimmän rivin ylhäällä, täytettynä niin kuin osalla oli; napsautus muuttaa koukun tapiksi, tapin tyhjäksi ja tyhjän taas koukuksi. Koukulla on huuli levyn takana ja se kantaa osan, tappi vain lepää urassaan ja pitää osan suorassa. Leveyden alla oleva rivi laskee silloin koukut, tapit ja tyhjät paikat, ja ilman yhtään koukkua paneeli varoittaa. Kun osaa suurennetaan, uudet paikat saavat sen, mitä osa asettaisi itse; pois kytkettynä se asettaa taas kaikki itse.
 
@@ -345,6 +347,18 @@ Helpommin onnistuu istukan ominaisuuksien kohdalla {{ui:prop.tClipSeatHole}}: as
 ### Snap Peg
 
 {{ui:shape.skadisSnapPeg}} on yksittäinen ripustustappi, joka napsahtaa rakoon. Siksi se pysyy levyssä, kun otat siitä jotain pois. Tulosta se makaavana, niin kuin se lisätään; se ei tarvitse tukia. Työnnä se rakoon nokka alaspäin, kunnes se napsahtaa: ylhäällä oleva ohut jousi painaa tappia alas, ja nokka putoaa levyn taakse. Irrota se nostamalla napakasti jousta vasten ja vetämällä ulos. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} ja {{ui:prop.skadisTip}} määräävät varren. Mittaa levysi kohtaan {{ui:prop.skadisBoard}} ja pienennä arvoa {{ui:prop.skadisClearance}}, jos tappi heiluu, tai suurenna, jos se menee vaikeasti sisään.
+
+![Nordic Hook -muoto, jonka osaksi on valittu Napsautustappi, ja sen asetukset: varren pituus ja paksuus sekä kärjen korkeus.](shot:skadis-snap-peg)
+
+### French cleat
+
+{{ui:shape.frenchCleat}} kohdassa {{ui:library.section.wallSystem}} ripustaa esineet seinälle niin, että ne voi nostaa taas pois: kaksi listaa, joissa kummassakin on yksi vino reuna. Toinen ruuvataan seinään vino reuna ylöspäin ja seinään päin kallistuen, toinen on ripustettavan esineen takana vino reuna alaspäin. Paino vetää vinot reunat yhteen ja esineen seinää vasten.
+
+![French cleat: kaksi listaa, joiden vinot reunat tarttuvat toisiinsa, ja kortti: listat, pituus, listan korkeus, paksuus, kulma ja välys.](shot:french-cleat)
+
+{{ui:frenchCleat.part}} luo molemmat listat vierekkäin tai vain toisen: {{ui:frenchCleat.part.wall}} tai {{ui:frenchCleat.part.hanger}}. Molemmat lepäävät suurella pinnallaan, joten ne tulostuvat ilman tukia. Seinälistassa suuri pinta, jossa ruuvinkannat ovat, osoittaa huoneeseen, toisessa se osoittaa seinään. Jos haluat liittää jälkimmäisen kappaleeseen, käännä se ympäri, aseta pieni pinta kappaleen takapintaa vasten ja ryhmitä ne; aseta silloin {{ui:frenchCleat.screws}} arvoon 0.
+
+{{ui:frenchCleat.angle}} on vinon reunan ja suuren pinnan välinen kulma: pienempi tarttuu syvemmälle. Kaikissa listoissa, joiden on sovittava yhteen, on oltava sama kulma ja sama paksuus. {{ui:frenchCleat.play}} tekee esineeseen tulevasta listasta hieman paksumman, jotta esine ei hankaa seinälistaa. {{ui:frenchCleat.railHeight}} ei voi olla pienempi kuin vino reuna vaatii, ja ruuveja lisätään vain niin monta kuin mahtuu. Se, kuinka paljon painoa listat kantavat, riippuu materiaalista, tulostusasetuksista, ruuveista ja seinästä, joten kokeile ennen kuin ripustat mitään painavaa.
 
 ## VESA-levy
 
@@ -391,6 +405,8 @@ Kohdassa {{ui:foldingHandle.mount}} valinta {{ui:foldingHandle.mount.external}} 
 ## Kaapeliketju
 
 {{ui:shape.energyChain}} kohdassa {{ui:library.section.systems}} on yhtenä kappaleena tulostettu kaapeliketju, kyljellään spiraalissa; sen lenkit kääntyvät tapeillaan ensimmäisestä kerroksesta alkaen. Jokaisen lenkin alemman sisälevyn nokka lepää seuraavan lenkin pohjalla: se pitää ketjun suorana, hieman suoran yli, jottei se koskaan notkahda toiseen suuntaan, ja antaa sen taipua vain yhteen suuntaan, pienimpään säteeseen asti (R18 koossa 10 × 15, R27 koossa 15 × 20). 15 × 20 on skaalattu 10 × 15: kaikki sivulta nähtävä 1,5-kertaisena, kaikki leveyssuunnassa 20/15-kertaisena.
+
+![Spiraalina makaava kaapeliketju kahdella päätekappaleellaan ja sen kortti: koko, pituus ja tapin välys.](shot:energy-chain)
 
 Kortilla valitset {{ui:energyChain.size}} ja {{ui:energyChain.length}}: liukusäädin lisää tai poistaa lenkin kerrallaan, ja kenttään voi kirjoittaa pituuden valitussa yksikössä, kokonaisista lenkeistä. Sen alla kortti kertoo, montako lenkkiä se on ja kuinka pitkä ketju on, valinnalla {{ui:energyChain.ends}} päätekappaleen ulkoreunasta toisen ulkoreunaan, ilman niitä päästä päähän; enintään 1500 mm. {{ui:energyChain.pinPlay}} on rako tapin ympärillä reiässään: reikä pysyy, tappi ohenee tai paksunee, ja suora vaste seuraa, joten ketju pysyy suorana millä tahansa välyksellä. {{ui:energyChain.windows}} leikkaa ikkunat kanavan sivuseiniin kevyempää ketjua varten. Valinnalla {{ui:energyChain.ends}} spiraalin kumpikin pää saa päätekappaleen, U-kiinnikkeen neljällä upotetulla ruuvinreiällä (M3, koossa 15 × 20 M4), ja niiden kaksi liukuluukkua seisoo ketjun vieressä. Jos ne eivät mahdu sinne, ne menevät tulostusalustan vapaisiin kulmiin; kortti kertoo, kun koko ketju ei mahdu alustalle.
 

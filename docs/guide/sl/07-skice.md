@@ -177,7 +177,7 @@ Položi sliko predloge pod skico, da jo prerišeš, glej [Slika kot predloga](#s
 
 ::: Kopiraj, prilepi, podvoji, izbriši
 {{ui:editor.tool.copy}}, {{ui:editor.tool.paste}}, {{ui:editor.tool.duplicate}} in {{ui:editor.tool.delete}} delujejo na izbrane točke, črte in slike, kot v 3D-urejevalniku; [[Ctrl]]+[[X]] izreže.
-=> Prilepljena in podvojena geometrija pristane z 10 mm razmika ob izvirniku, na prostem mestu, kjer se ne dotika nobene obstoječe črte, tako da se nikoli ne poveže z obstoječim.
+=> Prilepljena in podvojena geometrija pristane z vsaj 10 mm razmika ob izvirniku, v celih korakih mreže pripenjanja, na prostem mestu, kjer se ne dotika nobene obstoječe črte, tako da se nikoli ne poveže z obstoječim.
 => Ostane izbrana, tako da jo lahko takoj povlečeš na mesto.
 => Da kopijo postaviš, kamor želiš, izberi več delov, drži [[Alt]] (na Macu [[Option]]) in povleci eno od njihovih črt ali znotraj njihovega okvira. Posamezna izbrana črta se s tem potegom namesto tega ukrivi.
 {{ui:sketch.undo}} in {{ui:sketch.redo}} gresta korak nazaj in spet naprej.

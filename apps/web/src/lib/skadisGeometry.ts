@@ -48,9 +48,10 @@ export { MIN_SKADIS_ARM, MAX_SKADIS_ARM, MIN_SKADIS_ARM_THICKNESS, MAX_SKADIS_AR
  * row then sits lower on the plate, so that the plate covers the whole slot, and a tongue is cut free in the plate's
  * back over every top hook: two legs beside the tab, joined above it, with a catch that stands behind the plate. While
  * the hook goes in, 6 mm raised, the catch lies on the board above the slot and bends the tongue into the room in front
- * of it; when the hook drops, the catch springs into the slot's upper end, which the tab leaves empty. Held off the
- * board as far as the lip lets it and lifted firmly, the hook presses the catch out by its sloped faces. The load stays
- * on tab and lip; the tongue only keeps the hook down.
+ * of it; when the hook drops, the catch springs into the slot's upper end, which the tab leaves empty. The tongue's top
+ * edge is bevelled at the back, so a fingernail gets behind it and pulls the catch out of the slot. Without that, held off
+ * the board as far as the lip lets it and lifted firmly, the hook presses the catch out by its sloped faces. The load
+ * stays on tab and lip; the tongue only keeps the hook down.
  *
  * The bin and the cup take the same snap lock: their back carries the tongues as the hook's plate does. It is then at
  * least as thick as the hook's plate must be, whatever the other walls are, so the room inside gets a little shorter
@@ -60,16 +61,23 @@ export { MIN_SKADIS_ARM, MAX_SKADIS_ARM, MIN_SKADIS_ARM_THICKNESS, MAX_SKADIS_AR
 /*
  * The snap lock's measures, in mm. The catch reaches SNAP_CATCH further back than the plate can stand off the board,
  * and the tongue has SNAP_ROOM to bend into, a little more than that, so it meets the plate's front before it bends too
- * far. With 16 mm from its root to the catch that is a strain of about 1 percent, little enough for PLA and for a part
- * printed standing.
+ * far. The legs are SNAP_TONGUE_ROOT thick where they leave the plate and thin out to SNAP_TONGUE below the catch: near
+ * the root the tongue hardly moves, so it needs little room there, and the plate need not get thicker for it. As thick as
+ * at the catch all the way down, the tongue was too soft to hold in the first prints; this one is almost four times as
+ * stiff, and with 16 mm from its root to the catch the strain is still about 1 percent, little enough for PLA and for a
+ * part printed standing.
  */
 const SNAP_TONGUE = 1.2;
+const SNAP_TONGUE_ROOT = 2.2;
 const SNAP_ROOM = 1.7;
 const SNAP_SKIN = 1.1;
 const SNAP_CATCH = 1.2;
 /** How much shorter than the slot's upper end the catch is, so that it springs in, and how far its faces slope. */
 const SNAP_PLAY = 0.4;
-const SNAP_SLOPE = 0.8;
+const SNAP_SLOPE = 0.6;
+/** The bevel at the back of the tongue's top edge, for a fingernail: how deep it goes in and how far down it starts. */
+const SNAP_BEVEL = 0.7;
+const SNAP_BEVEL_HEIGHT = 1.8;
 /** The legs beside the tab: the part of the plate that carries the tab, the cut beside it, the leg, and the cut outside. */
 const SNAP_CARRIER = 2.5;
 const SNAP_CUT = 0.6;
@@ -365,6 +373,8 @@ export function skadisSnapLockBox(shape: SkadisBodyOptions & Partial<Pick<Workpl
  * `legs` are the two legs' sides, `cut` how far the cut-out reaches to both sides (over the plate's edge where no rim
  * would stay), `split` the height of the cut over the tab, `root` where the tongue leaves the plate; the catch is round
  * at its top like the slot's end, round `catchMiddle`, goes down to `catchBottom` and stands `catchReach` behind the plate.
+ * The tongue's front runs from `rootFront` at its root to `tongueFront` at `catchBottom` and is upright from there on. The
+ * bevel at its back begins at `bevelBottom` and is `bevel` deep at the top.
  */
 export function skadisSnapLockPlan(shape: SkadisBodyOptions & Partial<Pick<WorkplaneShape, "skadisRound" | "skadisWall">>) {
   if (!skadisHasSnapLock(shape)) return null;
@@ -399,6 +409,9 @@ export function skadisSnapLockPlan(shape: SkadisBodyOptions & Partial<Pick<Workp
     height,
     plateBack,
     tongueFront: plateBack + SNAP_TONGUE,
+    rootFront: plateBack + SNAP_TONGUE_ROOT,
+    bevelBottom: height - SNAP_BEVEL_HEIGHT,
+    bevel: SNAP_BEVEL,
     // A thicker plate keeps all it has over in front of the room.
     roomFront: Math.min(front - SNAP_SKIN, plateBack + SNAP_TONGUE + SNAP_ROOM),
     // The slot's end is a half circle; the catch is one too, smaller by its play all round.
@@ -411,6 +424,22 @@ export function skadisSnapLockPlan(shape: SkadisBodyOptions & Partial<Pick<Workp
 }
 
 export type SkadisSnapLockPlan = NonNullable<ReturnType<typeof skadisSnapLockPlan>>;
+
+/**
+ * Two triangles seen from the side, as [0, y, z]: the wedge in front of the tongue that thickens its legs towards the root,
+ * which stays out of the room, and the bevel at the back of its top edge, which is cut away. Both reach a little past the
+ * faces they start from. The mesh and the exact body cut with the same two.
+ */
+export function skadisSnapLockSides(lock: SkadisSnapLockPlan): { wedge: Vec3[]; bevel: Vec3[] } {
+  const { root, height, plateBack, tongueFront, rootFront, catchBottom, bevelBottom, bevel } = lock;
+  const lean = (rootFront - tongueFront) / (catchBottom - root);
+  const steep = bevel / (height - bevelBottom);
+  const past = 1;
+  return {
+    wedge: [[0, root - past, tongueFront - past], [0, catchBottom + past / lean, tongueFront - past], [0, root - past, rootFront + past * lean]],
+    bevel: [[0, bevelBottom - past / steep, plateBack - past], [0, height + past, plateBack - past], [0, height + past, plateBack + bevel + past * steep]],
+  };
+}
 
 /**
  * The holder's measures, held to the plate: the arm's thickness below the plate's height and the reach, the tip above
@@ -2246,12 +2275,15 @@ function skadisHookSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptio
 
 /**
  * The snap lock cut into the plate: over every top hook the cuts round the tongue and the room in front of it are taken
- * out of the plate, open at its top, and the catch is set on the tongue's back.
+ * out of the plate, open at its top, the tongue's top edge is bevelled, and the catch is set on its back. The wedge that
+ * makes the legs thicker towards their root is left out of the room.
  */
 function snapLockSolid(runtime: ManifoldToplevel, body: Solid, lock: SkadisSnapLockPlan, keep: Keep): Solid {
   const { Manifold, CrossSection } = runtime;
   const { root, split, height, plateBack, tongueFront, roomFront, catchRadius, catchMiddle, catchBottom, catchReach } = lock;
   const top = height + 1;
+  const { wedge, bevel } = skadisSnapLockSides(lock);
+  const across = (points: Vec3[], x0: number, x1: number) => keep(Manifold.hull([x0, x1].flatMap((x) => points.map(([, y, z]): Vec3 => [x, y, z]))));
   const outline = (rings: Ring[]) => keep(CrossSection.union(rings.map((ring) => keep(new CrossSection([counterClockwise(ring)], "Positive")))));
   const rectangle = (x0: number, x1: number, y0: number, y1: number): Ring => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
   const between = (section: Section, z0: number, z1: number) => keep(keep(Manifold.extrude(section, z1 - z0)).translate([0, 0, z0]));
@@ -2264,7 +2296,9 @@ function snapLockSolid(runtime: ManifoldToplevel, body: Solid, lock: SkadisSnapL
     // The cuts end round, so that the legs do not break off at a notch.
     const cuts = keep(opening.subtract(tongue));
     cutters.push(between(keep(keep(cuts.offset(-0.25, "Round", 2, 24)).offset(0.25, "Round", 2, 24)), plateBack - 0.02, roomFront));
-    cutters.push(between(opening, tongueFront, roomFront));
+    cutters.push(keep(between(opening, tongueFront, roomFront).subtract(across(wedge, x - left.cut - 1, x + right.cut + 1))));
+    // Only as far as the cuts beside the legs, so that the plate next to them keeps its edge.
+    cutters.push(across(bevel, x - left.leg - SNAP_CUT / 2, x + right.leg + SNAP_CUT / 2));
     // The catch: as wide as the slot less its play, round at the top and straight below, its faces sloping in to its end.
     const points: Vec3[] = [];
     const ring = (z: number, inset: number) => {

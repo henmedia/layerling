@@ -275,7 +275,7 @@ describe("the surface texture card in a shape's settings", () => {
     choosePattern(panel, "Roof");
     const covering = selectWith(panel, "beaver")!;
     expect(covering.value).toBe("shingles");
-    expect([...covering.options].map((option) => option.textContent)).toEqual(["Shingles", "Wooden shakes", "Slate", "Pantiles", "Beaver tails", "Metal (standing seam)"]);
+    expect([...covering.options].map((option) => option.textContent)).toEqual(["Shingles", "Wooden shakes", "Slate", "Pantiles", "S-tiles", "Beaver tails", "Metal (standing seam)"]);
     // The spacing is a course's height; the pieces stand out, a gentle roof gets them and a flat top stays smooth.
     expect(rangeNamed(panel, "Course height")?.value).toBe("2.50");
     expect(rangeNamed(panel, "Spacing")).toBeUndefined();
@@ -287,8 +287,10 @@ describe("the surface texture card in a shape's settings", () => {
     expect(rangeNamed(panel, "Arrangement")).toBeUndefined();
     choose(covering, "shakes");
     expect(rangeNamed(panel, "Arrangement")).toBeDefined();
-    choose(covering, "tiles");
-    expect(rangeNamed(panel, "Joint width")).toBeUndefined();
+    for (const jointless of ["tiles", "sTile"]) {
+      choose(covering, jointless);
+      expect(rangeNamed(panel, "Joint width")).toBeUndefined();
+    }
     choose(covering, "slate");
     type(rangeNamed(panel, "Piece width (0: automatic)")!, "3");
     type(rangeNamed(panel, "Joint width")!, "0.5");

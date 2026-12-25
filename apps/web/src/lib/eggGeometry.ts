@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { toCreasedNormals } from "@/lib/creasedNormals";
 import { eggCrackCorners, eggCrackOn, eggCrackSlope, eggInset, eggRoundRadius, eggRoundTop, type EggRound } from "@/lib/eggCrack";
 import {
-  EGG_CONE_SLOPE, EGG_RUNOUT, EGG_TIP_INSET, eggArcPoint, eggHasHalves, eggLowerHollow, eggLowerOutline, eggPlan, eggRound, eggScrewSections, eggSegments, eggThreadProfile, eggUpperOutline, eggWholeOutline,
+  EGG_CONE_SLOPE, EGG_RUNOUT, EGG_TIP_INSET, eggArcPoint, eggHasHalves, eggLowerOutline, eggPlan, eggRound, eggScrewSections, eggSegments, eggThreadProfile, eggUpperOutline, eggWholeOutline,
   type EggFields, type EggOutline, type EggPlan,
 } from "@/lib/eggPlan";
 import { capRing, ring, threadWall, wall, type Builder } from "@/lib/threadGeometry";

@@ -5,6 +5,7 @@ import { shellFloorSolid } from "@/lib/cadShellFloor";
 import { normalizeShellFloor } from "@/lib/shellFloor";
 import { cadHasSolidBody } from "@/lib/cadSolidBody";
 import { withSolidHandles } from "@/lib/cadSolidHandles";
+import { cadTreatmentFoldsSkin } from "@/lib/cadFoldedSkin";
 import { cadTreatmentInvertsFace } from "@/lib/cadInvertedFaces";
 import { cadTreatmentLostFaces, cadTreatmentReach, TREATMENT_LOST_FACES_MESSAGE } from "@/lib/cadLostFaces";
 import { cadFaultyEdgeIds } from "@/lib/cadFaultyEdges";
@@ -27,6 +28,7 @@ import { offsetTorusRadii, torusSolid } from "@/lib/cadTorus";
 import { boxFrameSolid } from "@/lib/cadBoxFrame";
 import { CANNOT_HOLLOW_MESSAGE, CANNOT_OFFSET_MESSAGE, offsetPartsJoined, offsetSolid, offsetSolidSideways, orientedFaceNormal, pulleyShellPlanOf, shellFrame, shellLoftByCavity, shellSolid, shellSolidOutward, shellThreadByCore, threadShellCoreOf, type PulleyShellPlan, type ThreadShellCore } from "@/lib/cadShell";
 import { chamfilletSolid } from "@/lib/cadChamfillet";
+import { hasRimAgainstCone, withConeRimsTurned } from "@/lib/cadConeRims";
 import { chamferDistAngleFromSharedFaces } from "@/lib/cadChamferReference";
 import { outwardEdgeSolid } from "@/lib/cadOutwardEdge";
 import { isBundleScopeKey } from "@/lib/cadModifierGroups";
@@ -48,6 +50,7 @@ import { ENCLOSURE_PART_NAMES, enclosurePartSolid } from "@/lib/enclosureSolid";
 import { meshTreatedBody } from "@/lib/cadMeshAccuracy";
 import { tessellateCappingFlatGaps } from "@/lib/cadRuledStrips";
 import { planarMeshFaces } from "@/lib/cadPlanarMesh";
+import { isSoundMesh } from "@/lib/soundMesh";
 import { EXACT_MESH_FAILED_MESSAGE, EXACT_MESH_TIME_MESSAGE, exactMeshFreeformShare, exactSolidFromMesh, type ExactMeshReport } from "@/lib/cadMeshExact";
 import { fromBrepSafe } from "@/lib/cadBrepSafety";
 import { cadFlatFaceMeshStraysFromOutline } from "@/lib/cadFaceOutline";
@@ -126,6 +129,7 @@ function releaseSession(cad: OcctKernel) {
   edgeHandles = [];
   edgeOwners = [];
   edgeInfos = [];
+  turnedRims = undefined;
   faceHandles = [];
   faceOwners = [];
 }
@@ -586,12 +590,13 @@ function reconstructMeshSolid(cad: OcctKernel, part: CadModifierMeshPart) {
   // Each keeps its own: the edge tool finds a saved fillet's edges by the numbers its own rebuild gives them, and Make
   // exact finds rings and cones the edge tool leaves as they were (ExactMeshOptions.freeNumbers).
   const meshKey = facetedHolesTry && part.hole ? null : meshSolidKey(part);
-  const key = meshKey === null ? null : `${exactRequested ? "exact" : "edges"}:${meshKey}`;
+  const key = meshKey === null ? null : `${exactRequested ? "exact" : exactEdgesTry ? "exactEdges" : "edges"}:${meshKey}`;
   const kept = key === null ? undefined : meshSolids.get(key);
   if (key !== null && kept !== undefined && (!exactRequested || !kept.timeUp)) {
     try {
       const restored = cad.fromBREP(kept.brep);
       if (cad.isSolid(restored) && cadShapeIsValid(cad, restored)) {
+        keptBuildMs += kept.buildMs;
         if (kept.report) exactReports.push(kept.report);
         if (kept.timeUp) timeUpMeshSolids.push(key);
         if (kept.report && part.hole && part.positions) exactHoleMeshBuilt = true;
@@ -605,7 +610,9 @@ function reconstructMeshSolid(cad: OcctKernel, part: CadModifierMeshPart) {
     meshSolids.delete(key);
   }
   exactMeshTimeUp = false;
+  const started = performance.now();
   const rebuilt = rebuiltMeshSolid(cad, part);
+  const buildMs = performance.now() - started;
   const timeUp = exactMeshTimeUp;
   if (timeUp) timeUpMeshSolids.push(key ?? "");
   const solid = rebuilt.solid;
@@ -615,7 +622,7 @@ function reconstructMeshSolid(cad: OcctKernel, part: CadModifierMeshPart) {
   if (!rebuilt.report || rebuilt.report.facets > 0 || rebuilt.report.faces > 48) meshRebuiltSolids += 1;
   if (key !== null) {
     try {
-      meshSolids.set(key, { brep: storedBrep(cad, solid), report: rebuilt.report, ...(timeUp ? { timeUp } : {}) });
+      meshSolids.set(key, { brep: storedBrep(cad, solid), report: rebuilt.report, buildMs, ...(timeUp ? { timeUp } : {}) });
       while (meshSolids.size > MESH_SOLID_KEPT || (meshSolids.size > 1 && meshSolidChars() > MESH_SOLID_KEPT_CHARS)) meshSolids.delete(meshSolids.keys().next().value as string);
     } catch (error) {
       if (isFatalKernelFault(error)) throw error;
@@ -630,7 +637,11 @@ function reconstructMeshSolid(cad: OcctKernel, part: CadModifierMeshPart) {
  * its BREP for the next time (forum: a pocket in a filleted body took 21 seconds each time).
  */
 const MESH_SOLID_KEPT = 4;
-const meshSolids = new Map<string, { brep: string; report?: CadModifierExactReport; timeUp?: boolean }>();
+const meshSolids = new Map<string, { brep: string; report?: CadModifierExactReport; timeUp?: boolean; buildMs: number }>();
+/** How long the solids taken from there took when they were built, added up over one try at the body. */
+let keptBuildMs = 0;
+/** How long the try at the body that was taken took (reconstructPartsOnce), its kept mesh solids with what they took when they were built. */
+let passBuildMs = 0;
 /** All kept BREP text together, in characters (two bytes each): four sewn meshes of a large import held hundreds of MB. */
 const MESH_SOLID_KEPT_CHARS = 32_000_000;
 
@@ -678,6 +689,8 @@ let timeUpMeshSolids: string[] = [];
  * rebuilds existed (#2646: the cones of ten countersinks came out of the cut with ellipse rims and a handful of triangles).
  */
 let facetedHolesTry = false;
+/** The body is built once more with the edges of its mesh parts exactly on their surfaces (withExactEdgeSession): a body of its own, with other edge numbers. */
+let exactEdgesTry = false;
 /** Whether the last reconstruction cut with a hole it rebuilt exactly from a mesh: only then facets are another way. */
 let exactHoleMeshBuilt = false;
 /** Facets are a face each: a body cut that way is taken up to this many faces (ten countersinks came to 896). */
@@ -752,7 +765,7 @@ function exactMeshSolid(cad: OcctKernel, part: CadModifierMeshPart): { solid: Sh
   try {
     // Make exact says so when a mesh is mostly free-form, rather than build its triangles over again as faces.
     // Its own limit goes along: exactSolidFromMesh's default is lower, and gave up on a fine sphere this let through.
-    const exact = exactSolidFromMesh(cad, part.positions, part.indices, { budgetMs: exactRequested ? EXACT_REQUEST_BUDGET_MS : EXACT_MESH_BUDGET_MS, refuseFreeform: exactRequested, requireCurved: !exactRequested, freeNumbers: exactRequested, maxTriangles: limit, onTimeUp: () => { exactMeshTimeUp = true; } });
+    const exact = exactSolidFromMesh(cad, part.positions, part.indices, { budgetMs: exactRequested ? EXACT_REQUEST_BUDGET_MS : EXACT_MESH_BUDGET_MS, refuseFreeform: exactRequested, requireCurved: !exactRequested, freeNumbers: exactRequested, exactEdges: exactEdgesTry, maxTriangles: limit, onTimeUp: () => { exactMeshTimeUp = true; } });
     if (!exact) return null;
     const round = exact.report.cylinder + exact.report.cone + exact.report.sphere + exact.report.torus;
     // Without anything round, the edge tool keeps its own way below; Make exact takes the flat result too.
@@ -846,7 +859,21 @@ function plainMeshSolid(cad: OcctKernel, part: CadModifierMeshPart) {
   };
   let result: ShapeHandle | null = null;
   try {
-    const imported = kept(cad.importStl(meshPartToAsciiStl(part)));
+    const stl = meshPartToAsciiStl(part);
+    if (part.positions && part.indices && isSoundMesh(part.positions, part.indices)) {
+      // Nothing to mend: sewn and fixed once, the body comes out the same, to the last bit, as after the repairs below,
+      // which go over all its faces four times more (8 of 13 seconds for a bolt of 10,000 triangles).
+      try {
+        const faces = cad.getSubShapes(kept(cad.importStl(stl)), "face");
+        for (const face of faces) made.push(face);
+        const sewn = kept(cad.fixShape(kept(cad.sewAndSolidify(faces, 1e-5))));
+        const whole = cad.isSolid(sewn) ? kept(cad.unifySameDomain(sewn)) : sewn;
+        if (cad.isSolid(whole) && cadShapeIsValid(cad, whole)) return (result = whole);
+      } catch (error) {
+        if (isFatalKernelFault(error)) throw error;
+      }
+    }
+    const imported = kept(cad.importStl(stl));
     let shape = kept(cad.fixShape(imported));
     if (cad.isSolid(shape)) {
       try {
@@ -1125,7 +1152,7 @@ function reconstructParts(cad: OcctKernel, parts: CadModifierMeshPart[]): ShapeH
   const volume = Math.abs(cad.getVolume(body));
   // Nothing that was brought back may be missing, however small it is beside the whole group.
   const slack = Math.min(mended.least / 10, 1e-6 * volume + mended.skin);
-  const kept = { exactReports, facetedMeshSolids, meshRebuiltSolids, exactHoleMeshBuilt };
+  const kept = { exactReports, facetedMeshSolids, meshRebuiltSolids, exactHoleMeshBuilt, passBuildMs };
   const mark = cad.checkpoint();
   plainJoins = true;
   try {
@@ -1140,12 +1167,14 @@ function reconstructParts(cad: OcctKernel, parts: CadModifierMeshPart[]): ShapeH
     plainJoins = false;
   }
   releaseSince(cad, mark);
-  ({ exactReports, facetedMeshSolids, meshRebuiltSolids, exactHoleMeshBuilt } = kept);
+  ({ exactReports, facetedMeshSolids, meshRebuiltSolids, exactHoleMeshBuilt, passBuildMs } = kept);
   return body;
 }
 
 function reconstructPartsOnce(cad: OcctKernel, parts: CadModifierMeshPart[], guardedFuse = false): ShapeHandle {
   const mark = cad.checkpoint();
+  const started = performance.now();
+  keptBuildMs = 0;
   // Each try counts its own parts: a retry after releaseSession rebuilds them all again (Antigravity round 33).
   exactReports = [];
   facetedMeshSolids = 0;
@@ -1200,6 +1229,7 @@ function reconstructPartsOnce(cad: OcctKernel, parts: CadModifierMeshPart[], gua
     }
     throw new Error("The grouped solid could not be repaired into valid topology");
   }
+  passBuildMs = performance.now() - started + keptBuildMs;
   return result;
 }
 
@@ -1234,6 +1264,7 @@ function reconstructPartsWithFallback(cad: OcctKernel, parts: CadModifierMeshPar
   const keptReports = exactReports;
   const keptFaceted = facetedMeshSolids;
   const keptMeshRebuilt = meshRebuiltSolids;
+  const keptPassMs = passBuildMs;
   // The second try may clear the whole session (a group that needs its second way), so neither body is kept alive across
   // it: the first as its BREP, the one taken as its BREP again, and the session is cleared before the result is put back.
   // The first pass's handles go before the second try, so the kernel never holds both passes at once (Antigravity round 38).
@@ -1252,6 +1283,7 @@ function reconstructPartsWithFallback(cad: OcctKernel, parts: CadModifierMeshPar
     exactReports = keptReports;
     facetedMeshSolids = keptFaceted;
     meshRebuiltSolids = keptMeshRebuilt;
+    passBuildMs = keptPassMs;
   }
   releaseSession(cad);
   return cad.fromBREP(taken ?? firstBrep);
@@ -1631,11 +1663,18 @@ function isPlainTreatment(request: { kind: string; concave?: boolean; outward?: 
 
 type EdgePreviewRequest = Extract<CadModifierWorkerRequest, { type: "preview" }>;
 
-/** Whether the kernel's "valid" result has faces that run through each other, or a flat face turned inside out (#3017). */
+/** Whether the kernel's "valid" result has faces that run through each other, a flat face turned inside out (#3017), or skin folded over itself. */
 function treatmentFoldsBody(cad: OcctKernel, solid: ShapeHandle, edges: ShapeHandle[], component: ShapeHandle, request: EdgePreviewRequest) {
   const { kind, amount, endAmount, chamferAngle } = request;
-  return cadTreatmentInvertsFace(cad, solid, edges, component, { kind, amount, endAmount, chamferAngle }, isFatalKernelFault)
-    || cadTreatmentCrossesFaces(cad, solid, component, isFatalKernelFault);
+  if (cadTreatmentInvertsFace(cad, solid, edges, component, { kind, amount, endAmount, chamferAngle }, isFatalKernelFault)) return true;
+  // One coarse mesh for both, on a copy: the body keeps the triangulation it carries.
+  const copy = cad.copy(component);
+  try {
+    return cadTreatmentCrossesFaces(cad, solid, component, isFatalKernelFault, copy)
+      || cadTreatmentFoldsSkin(cad, solid, component, isFatalKernelFault, copy);
+  } finally {
+    releaseHandles(cad, [copy]);
+  }
 }
 
 /*
@@ -1699,7 +1738,12 @@ const LARGEST_SEARCH_BUDGET_MS = 15_000;
  * did, so the search finds a size that fits, the largest as far as halving can tell. Null when not even a sliver goes
  * through: then the size is not what stands in the way.
  */
-async function largestWorkingAmount(request: Extract<CadModifierWorkerRequest, { type: "largest" }>, halter: { cad: OcctKernel | null }) {
+async function largestWorkingAmount(
+  request: Extract<CadModifierWorkerRequest, { type: "largest" }>,
+  halter: { cad: OcctKernel | null },
+  /** Puts the body asked about in the place of the one just prepared again on a fresh kernel, where it is another one (withExactEdgeSession). */
+  putBack?: (fresh: OcctKernel) => void,
+) {
   const unit = request.amount >= 0.2 ? 0.01 : 0.001;
   const ratio = request.kind === "fillet" && request.endAmount !== undefined && request.amount > 0 ? request.endAmount / request.amount : null;
   const sized = (steps: number): EdgePreviewRequest => {
@@ -1734,6 +1778,7 @@ async function largestWorkingAmount(request: Extract<CadModifierWorkerRequest, {
       halter.cad = fresh;
       try {
         prepareSession(fresh, prepared);
+        putBack?.(fresh);
         if (edgeHandles.length !== edgeCount) throw new Error("The body came back with other edges");
         lastPrepare = prepared;
       } catch (error) {
@@ -1761,6 +1806,218 @@ function componentOwners(cad: OcctKernel, shape: ShapeHandle, handles: ShapeHand
   });
 }
 
+/** How long the held body took to build, in ms (passBuildMs): with exact edges a kept mesh solid is built anew. */
+let prepareBuildMs = 0;
+/** A body that took longer than this is not built a second time for a refused treatment: the page waits 30 s for the answer. */
+const EXACT_EDGES_MAX_BUILD_MS = 5_000;
+/** The refusal, the second build and a second try as long as the first are to stay below this, well within the page's 30 s (90 s for the largest size). */
+const SECOND_TRY_MAX_ANSWER_MS = { preview: 20_000, largest: 60_000 };
+/** How far the volume of the body with exact edges may be from the held one's: on 16 sides its rims cut 2.2 % off the round end faces. */
+const EXACT_EDGES_VOLUME_SHARE = 0.03;
+
+type SessionEdges = { handles: ShapeHandle[]; infos: CadModifierEdge[] };
+
+/**
+ * The edges of `to` that the edges `ids` of `from` lie on, two bodies built from the same mesh; null when one lies on none,
+ * or on one of another solid. Told by the ends, which lie on the mesh's corners in both, and by points between them, where
+ * the rim of a coarse mesh may be a wave a little off the circle.
+ */
+function edgesInTheSamePlace(cad: OcctKernel, from: SessionEdges, ids: readonly number[], to: SessionEdges): number[] | null {
+  const boxes = to.infos.map((info) => {
+    const box = { info, low: [Infinity, Infinity, Infinity], high: [-Infinity, -Infinity, -Infinity] };
+    info.points.forEach((value, index) => {
+      box.low[index % 3] = Math.min(box.low[index % 3], value);
+      box.high[index % 3] = Math.max(box.high[index % 3], value);
+    });
+    return box;
+  });
+  const infoById = new Map(from.infos.map((info) => [info.id, info]));
+  const found = new Set<number>();
+  for (const id of ids) {
+    const info = infoById.get(id);
+    if (!info || from.handles[id] === undefined) return null;
+    const { first, last } = cad.curveParameters(from.handles[id]);
+    const points = [0, 0.23, 0.5, 0.77, 1].map((share) => cad.curvePointAtParam(from.handles[id], first + (last - first) * share));
+    const vertices = points.map((point) => cad.makeVertex(point.x, point.y, point.z));
+    const reach = Math.max(1e-3, polylineLength(info.points) * 0.01);
+    let best: { id: number; off: number } | null = null;
+    for (const { info: candidate, low, high } of boxes) {
+      if (points.some((point) => [point.x, point.y, point.z].some((value, axis) => value < low[axis] - reach - 0.1 || value > high[axis] + reach + 0.1))) continue;
+      const off = vertices.map((vertex) => cad.distanceBetween(vertex, to.handles[candidate.id]));
+      if (Math.max(off[0], off[4]) > 1e-3 || Math.max(...off) > reach) continue;
+      const total = off.reduce((sum, value) => sum + value, 0);
+      if (!best || total < best.off) best = { id: candidate.id, off: total };
+    }
+    if (!best || (to.infos.find((candidate) => candidate.id === best!.id)?.owner ?? 0) !== (info.owner ?? 0)) return null;
+    found.add(best.id);
+  }
+  return [...found];
+}
+
+/**
+ * What the held body refuses, asked of the same body built with its edges exactly on their surfaces (ExactMeshOptions.
+ * exactEdges): the rim of an imported cylinder, two arcs a hair off their side, that the kernel's fillet does not get round.
+ * Only then, and never listed: that body has other edge numbers, and those of saved fillets and chamfers count the edges of
+ * the one built as always. `use` is given the request with the numbers of the picked edges there, while that body is the
+ * held one, and says null for nothing. Null as well where there is no such body: no mesh with round faces in it, too long
+ * to build, or not the same solids.
+ */
+async function withExactEdgeSession<R extends Extract<CadModifierWorkerRequest, { type: "preview" | "largest" }>, T>(
+  halter: { cad: OcctKernel | null },
+  request: R,
+  /** How long the held body took to refuse. */
+  refusalMs: number,
+  use: (request: R, listed: (ids: number[]) => number[], putBack: (fresh: OcctKernel) => void) => Promise<T | null> | T | null,
+): Promise<T | null> {
+  const { kind } = request;
+  if (kind !== "fillet" && kind !== "chamfer" && kind !== "chamfillet") return null;
+  // A radius that runs from one end of an edge to the other has another edge to run along there.
+  if (request.endAmount !== undefined) return null;
+  const prepared = lastPrepare;
+  if (!halter.cad || !prepared || prepared.exact || baseShape === null || exactReports.length === 0 || prepareBuildMs > EXACT_EDGES_MAX_BUILD_MS) return null;
+  if (2 * refusalMs + prepareBuildMs > SECOND_TRY_MAX_ANSWER_MS[request.type]) return null;
+  return withListedBodyAfter(halter, prepared, async () => {
+    let there: ExactEdgesBody | null = null;
+    try {
+      there = enterExactEdges(halter.cad!, prepared.parts, request.edgeIds);
+      if (!there) return null;
+      const { edgeIds, listed } = there;
+      return await use({ ...request, edgeIds }, listed, (fresh) => {
+        // The kernel crashed over a size and the listed body stands on a fresh one: the exact edges go on there.
+        there = enterExactEdges(fresh, prepared.parts, request.edgeIds);
+        if (there?.edgeIds.join() !== edgeIds.join()) throw new Error("The body came back with other edges");
+      });
+    } finally {
+      if (there && halter.cad === there.cad) there.leave();
+    }
+  });
+}
+
+/** A second try at a refused treatment on another body. Should the kernel crash over it, the listed body is prepared again on a fresh one, and its refusal stands: null. */
+async function withListedBodyAfter<T>(halter: { cad: OcctKernel | null }, prepared: Extract<CadModifierWorkerRequest, { type: "prepare" }>, attempt: () => Promise<T | null>): Promise<T | null> {
+  try {
+    return await attempt();
+  } catch (error) {
+    if (!isFatalKernelFault(error)) throw error;
+    verwirfKernel(halter.cad);
+    halter.cad = null;
+    try {
+      const fresh = await kernel();
+      halter.cad = fresh;
+      prepareSession(fresh, prepared);
+      lastPrepare = prepared;
+      return null;
+    } catch {
+      throw error;
+    }
+  }
+}
+
+/** The held body with its rims turned to run round their cones' way (lib/cadConeRims.ts), kept with it once it was asked for; null where there is none. */
+let turnedRims: { baseShape: ShapeHandle; baseSolids: ShapeHandle[]; edgeHandles: ShapeHandle[] } | null | undefined;
+
+/** Holds that body in the place of the listed one, if one of the picked edges is such a rim. Its edges have the same numbers. */
+function enterTurnedRims(cad: OcctKernel, picked: readonly number[]): { cad: OcctKernel; leave: () => void } | null {
+  if (baseShape === null || turnedRims === null) return null;
+  try {
+    if (!hasRimAgainstCone(cad, baseShape, edgeHandles, picked)) return null;
+    if (turnedRims === undefined) {
+      const turned = withConeRimsTurned(cad, baseShape);
+      turnedRims = turned === null ? null : { baseShape: turned, baseSolids: cad.isSolid(turned) ? [turned] : cad.getSubShapes(turned, "solid"), edgeHandles: cad.getSubShapes(turned, "edge") };
+    }
+  } catch (error) {
+    if (isFatalKernelFault(error)) throw error;
+    turnedRims = null;
+  }
+  if (turnedRims === null) return null;
+  const listed = { baseShape, baseSolids, edgeHandles };
+  ({ baseShape, baseSolids, edgeHandles } = turnedRims);
+  return { cad, leave: () => { ({ baseShape, baseSolids, edgeHandles } = listed); } };
+}
+
+/** What the held body refuses, asked of the same body with its rims turned: the kernel chamfers no round rim that runs against its cone. */
+async function withTurnedRimsSession<T>(
+  halter: { cad: OcctKernel | null },
+  request: Extract<CadModifierWorkerRequest, { type: "preview" | "largest" }>,
+  /** How long the held body took to refuse. */
+  refusalMs: number,
+  use: (putBack: (fresh: OcctKernel) => void) => Promise<T | null> | T | null,
+): Promise<T | null> {
+  const prepared = lastPrepare;
+  if ((request.kind !== "chamfer" && request.kind !== "chamfillet") || !halter.cad || !prepared || 2 * refusalMs > SECOND_TRY_MAX_ANSWER_MS[request.type]) return null;
+  return withListedBodyAfter(halter, prepared, async () => {
+    let there = enterTurnedRims(halter.cad!, request.edgeIds);
+    if (!there) return null;
+    try {
+      return await use((fresh) => {
+        there = enterTurnedRims(fresh, request.edgeIds);
+        if (!there) throw new Error("The body came back with other edges");
+      });
+    } finally {
+      if (there && halter.cad === there.cad) there.leave();
+    }
+  });
+}
+
+type ExactEdgesBody = {
+  cad: OcctKernel;
+  /** The picked edges of the listed body, by their numbers here. */
+  edgeIds: number[];
+  /** Edges from here by their numbers on the listed body, a circle as all the arcs it is there. */
+  listed: (ids: number[]) => number[];
+  /** Makes the listed body the held one again. */
+  leave: () => void;
+};
+
+/** Holds the body of `parts` built with exact edges in the place of the listed one; null, and the listed one stays, where it is no such body. */
+function enterExactEdges(cad: OcctKernel, parts: CadModifierMeshPart[], picked: readonly number[]): ExactEdgesBody | null {
+  const held = { baseShape, baseSolids, edgeHandles, edgeOwners, edgeInfos };
+  const counts = { exactReports, facetedMeshSolids, meshRebuiltSolids, exactHoleMeshBuilt, exactMeshTimeUp, mendedJoins };
+  const timeUp = timeUpMeshSolids.slice();
+  const mark = cad.checkpoint();
+  const leave = () => {
+    ({ baseShape, baseSolids, edgeHandles, edgeOwners, edgeInfos } = held);
+    ({ exactReports, facetedMeshSolids, meshRebuiltSolids, exactHoleMeshBuilt, exactMeshTimeUp, mendedJoins } = counts);
+    timeUpMeshSolids = timeUp;
+    releaseSince(cad, mark);
+  };
+  let entered = false;
+  exactEdgesTry = true;
+  try {
+    const shape = reconstructParts(cad, parts);
+    const solids = cad.isSolid(shape) ? [shape] : cad.getSubShapes(shape, "solid");
+    const same = solids.length === held.baseSolids.length && solids.every((solid, index) => {
+      const volume = cad.getVolume(held.baseSolids[index]);
+      return Math.abs(cad.getVolume(solid) - volume) <= Math.abs(volume) * EXACT_EDGES_VOLUME_SHARE;
+    });
+    if (!same) return null;
+    const collected = collectEdges(cad, shape, 0, false, true);
+    baseSolids = solids;
+    const owners = componentOwners(cad, shape, collected.handles, "edge", "A CAD edge could not be mapped to its solid component; restart the edge tool");
+    baseShape = shape;
+    edgeHandles = collected.handles;
+    edgeOwners = owners;
+    edgeInfos = collected.edges.map((edge) => ({ ...edge, owner: owners[edge.id] ?? 0 }));
+    const listed: SessionEdges = { handles: held.edgeHandles, infos: held.edgeInfos };
+    const here: SessionEdges = { handles: edgeHandles, infos: edgeInfos };
+    const edgeIds = edgesInTheSamePlace(cad, listed, picked, here);
+    if (!edgeIds?.length) return null;
+    entered = true;
+    return {
+      cad,
+      edgeIds,
+      listed: (ids) => listed.infos.filter(({ id }) => edgesInTheSamePlace(cad, listed, [id], here)?.some((found) => ids.includes(found))).map(({ id }) => id),
+      leave,
+    };
+  } catch (error) {
+    if (isFatalKernelFault(error)) throw error;
+    return null;
+  } finally {
+    exactEdgesTry = false;
+    if (!entered) leave();
+  }
+}
+
 function prepareSession(activeCad: OcctKernel, request: Extract<CadModifierWorkerRequest, { type: "prepare" }>) {
   releaseSession(activeCad);
   exactRequested = request.exact === true;
@@ -1773,6 +2030,7 @@ function prepareSession(activeCad: OcctKernel, request: Extract<CadModifierWorke
   } finally {
     exactRequested = false;
   }
+  prepareBuildMs = passBuildMs;
   const exactReport = sumExactReports(exactReports);
   threadShellCore = threadShellCoreOf(request.parts);
   pulleyShellPlan = pulleyShellPlanOf(request.parts);
@@ -1849,13 +2107,38 @@ async function bearbeiteAnfrage(request: CadModifierWorkerRequest, halter: { cad
     return;
   }
   if (baseShape === null) throw new Error("Prepare an object before previewing the modifier");
+  const asked = performance.now();
   if (request.type === "largest") {
     if (request.edgeIds.every((id) => edgeHandles[id] === undefined)) throw new Error("Select at least one highlighted edge");
-    const found = await largestWorkingAmount(request, halter);
+    const found = await largestWorkingAmount(request, halter)
+      ?? await withTurnedRimsSession(halter, request, performance.now() - asked, (putBack) => largestWorkingAmount(request, halter, putBack))
+      ?? await withExactEdgeSession(halter, request, performance.now() - asked, (exact, _listed, putBack) => largestWorkingAmount(exact, halter, putBack));
     post({ type: "largest", requestId: request.requestId, amount: found?.amount ?? null, ...(found?.endAmount !== undefined ? { endAmount: found.endAmount } : {}) });
     return;
   }
-  const selected =request.edgeIds.map((id) => ({ id, edge: edgeHandles[id], owner: edgeOwners[id] })).filter((entry): entry is { id: number; edge: ShapeHandle; owner: number } => entry.edge !== undefined);
+  try {
+    answerPreview(activeCad, request);
+  } catch (error) {
+    if (isFatalKernelFault(error)) throw error;
+    const tried = (exact: EdgePreviewRequest, listed?: (ids: number[]) => number[]) => {
+      try {
+        answerPreview(halter.cad!, exact, listed);
+        return true;
+      } catch (again) {
+        if (isFatalKernelFault(again)) throw again;
+        return null;
+      }
+    };
+    const answered = await withTurnedRimsSession(halter, request, performance.now() - asked, () => tried(request))
+      ?? await withExactEdgeSession(halter, request, performance.now() - asked, tried);
+    if (!answered) throw error;
+  }
+}
+
+/** A preview is worked out and posted, or refused by an error. `listed`: the numbers the page knows the held body's edges by, where they are others. */
+function answerPreview(activeCad: OcctKernel, request: EdgePreviewRequest, listed: (ids: number[]) => number[] = (ids) => ids) {
+  if (baseShape === null) throw new Error("Prepare an object before previewing the modifier");
+  const selected = request.edgeIds.map((id) => ({ id, edge: edgeHandles[id], owner: edgeOwners[id] })).filter((entry): entry is { id: number; edge: ShapeHandle; owner: number } => entry.edge !== undefined);
   const selectedFaces = request.kind === "deleteFace"
     ? (request.faceIds ?? []).map((id) => ({ id, face: faceHandles[id], owner: faceOwners[id] })).filter((entry): entry is { id: number; face: ShapeHandle; owner: number } => entry.face !== undefined)
     : [];
@@ -2115,7 +2398,7 @@ async function bearbeiteAnfrage(request: CadModifierWorkerRequest, halter: { cad
       };
     });
     post(
-      { type: "preview", requestId: request.requestId, positions: mesh.positions, normals: mesh.normals, indices: mesh.indices, triangleCount: mesh.triangleCount, brep, displayEdges, components, deflection, ...(cornerEdgeIds.length ? { cornerEdgeIds } : {}), ...(innerCorners.count ? { innerCorners: { count: innerCorners.count, amount: innerCorners.amount } } : {}) },
+      { type: "preview", requestId: request.requestId, positions: mesh.positions, normals: mesh.normals, indices: mesh.indices, triangleCount: mesh.triangleCount, brep, displayEdges, components, deflection, ...(cornerEdgeIds.length ? { cornerEdgeIds: listed(cornerEdgeIds) } : {}), ...(innerCorners.count ? { innerCorners: { count: innerCorners.count, amount: innerCorners.amount } } : {}) },
       // Each buffer once: a buffer listed twice cannot be handed over.
       [...new Set([
         mesh.positions.buffer,

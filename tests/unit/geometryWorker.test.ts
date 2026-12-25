@@ -306,6 +306,76 @@ describe("geometry worker on the page's side", () => {
     expect(busy).toEqual([true, false]);
   });
 
+  describe("a hollowing on the grid nobody waits for any more (gp33-94)", () => {
+    const box = { id: "box", kind: "box" } as unknown as WorkplaneShape;
+    const third = [...solidAndHole, { id: "third", kind: "box" }] as unknown as WorkplaneShape[];
+
+    it("is stopped at once, and what waited behind it goes to a new worker in its order", async () => {
+      const { buildGroupedShapeOffThread, callOffGeometryTask, meshHollowPositionsOffThread } = await load();
+      const controller = new AbortController();
+      let hollowed = false;
+      void meshHollowPositionsOffThread(box, 2, [], {}, controller.signal).then(() => { hollowed = true; });
+      const first = buildGroupedShapeOffThread(solidAndHole, 1000);
+      const second = buildGroupedShapeOffThread(third, 1000);
+      const worker = FakeWorker.instances[0];
+      worker.hello();
+      await flush();
+      expect(worker.posted.map(({ task }) => task)).toEqual(["meshHollow", "group", "group"]);
+      callOffGeometryTask(controller);
+      expect(worker.terminated).toBe(true);
+      const next = FakeWorker.instances[1];
+      next.hello();
+      await flush();
+      expect(next.posted.map(({ requestId }) => requestId)).toEqual(worker.posted.slice(1).map(({ requestId }) => requestId));
+      next.answer(next.posted[0].requestId, { group: { id: "first" } });
+      next.answer(next.posted[1].requestId, { group: { id: "second" } });
+      expect((await first).group?.id).toBe("first");
+      expect((await second).group?.id).toBe("second");
+      expect(hollowed).toBe(false);
+      expect(page.calls).toBe(0);
+    });
+
+    it("lets the work before it end first when it only waits, and is passed over then", async () => {
+      const { buildGroupedShapeOffThread, callOffGeometryTask, sectionShellPositionsOffThread } = await load();
+      const controller = new AbortController();
+      const first = buildGroupedShapeOffThread(solidAndHole, 1000);
+      void sectionShellPositionsOffThread(box, 2, [], "round", null, controller.signal);
+      const last = buildGroupedShapeOffThread(third, 1000);
+      const worker = FakeWorker.instances[0];
+      worker.hello();
+      await flush();
+      callOffGeometryTask(controller);
+      expect(worker.terminated).toBe(false);
+      worker.answer(worker.posted[0].requestId, { group: { id: "first" } });
+      expect((await first).group?.id).toBe("first");
+      expect(worker.terminated).toBe(true);
+      const next = FakeWorker.instances[1];
+      next.hello();
+      await flush();
+      expect(next.posted.map(({ requestId }) => requestId)).toEqual([worker.posted[2].requestId]);
+      next.answer(next.posted[0].requestId, { group: { id: "last" } });
+      expect((await last).group?.id).toBe("last");
+    });
+
+    it("leaves a worker standing by, and no other task called off stops the work of the rest", async () => {
+      const { buildGroupedShapeOffThread, callOffGeometryTask, meshHollowPositionsOffThread } = await load();
+      const alone = new AbortController();
+      void meshHollowPositionsOffThread(box, 2, [], {}, alone.signal);
+      FakeWorker.instances[0].hello();
+      await flush();
+      callOffGeometryTask(alone);
+      expect(FakeWorker.instances[0].terminated).toBe(true);
+      expect(FakeWorker.instances).toHaveLength(2);
+      const other = new AbortController();
+      void buildGroupedShapeOffThread(solidAndHole, 1000, other.signal);
+      void buildGroupedShapeOffThread(third, 1000);
+      FakeWorker.instances[1].hello();
+      await flush();
+      callOffGeometryTask(other);
+      expect(FakeWorker.instances[1].terminated).toBe(false);
+    });
+  });
+
   it("warms up without saying it is calculating", async () => {
     const { warmGeometryWorker, subscribeGeometryBusy } = await load();
     const busy: boolean[] = [];

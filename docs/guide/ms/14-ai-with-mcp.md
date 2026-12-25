@@ -98,7 +98,7 @@ AI berfungsi menggunakan fungsi yang sama seperti anda, melalui laluan yang sama
 | `layerling_move_object` | mengalihkan objek ke tempat lain dalam senarai objek |
 | `layerling_shape_settings` | memberikan tetapan bagi satu atau lebih jenis bentuk, bersama unit dan hadnya; AI menyemaknya sebelum menetapkannya |
 | `layerling_create_shape` | mencipta bentuk: kotak, silinder, teks (termasuk melengkung), bebenang, gear, jasad lakaran dan semua yang lain |
-| `layerling_import_file` | mengimport fail sebagaimana tetingkap import melakukannya, OBJ atau 3MF berwarna sebagai satu jasad bagi setiap warna, 3MF dengan beberapa objek sebagai satu jasad bagi setiap objek |
+| `layerling_import_file` | mengimport fail sebagaimana tetingkap import melakukannya, OBJ atau 3MF berwarna sebagai satu jasad bagi setiap warna, 3MF dengan beberapa objek sebagai satu jasad bagi setiap objek, jasad yang hanya tertutup dengan semua warnanya bersama sebagai satu jasad bercat |
 | `layerling_add_font` | menambah fon tersendiri untuk teks daripada fail TrueType, OpenType atau WOFF; ia kekal dalam pelayar, reka bentuk hanya menyimpan A hingga Z, a hingga z dan aksara lain yang digunakannya |
 | `layerling_list_fonts` | menyenaraikan fon terbina dalam dan fon tersendiri, bersama id dan nama |
 | `layerling_import_mesh` | membawa jejaring segi tiga ke dalam reka bentuk |
@@ -153,6 +153,7 @@ AI berfungsi menggunakan fungsi yang sama seperti anda, melalui laluan yang sama
 | `layerling_create_sbc_board` | meletakkan papan SBC mengikut saiz sebenar, seperti {{ui:shape.sbcBoard}} dalam pustaka bentuk - 27 papan termasuk Raspberry Pi, Pico, Arduino, ESP32 dan BIGTREETECH Pi, bersama lubang dan penyambungnya, kelegaan di sekeliling penyambung tepi, kedudukannya serta sebagai lubang untuk memotong bekas |
 | `layerling_create_fan` | meletakkan kipas mengikut saiz sebenar, seperti {{ui:shape.fan}} dalam pustaka bentuk - 16 penghembus jejarian dan kipas paksi (seperti penghembus 5015 atau kipas paksi 30 x 10); salur masuk, salur keluar dan lubang skrunya boleh memanjang keluar untuk menembusi dinding |
 | `layerling_create_folding_handle` | meletakkan pemegang bawa lipat, seperti {{ui:shape.foldingHandle}} dalam pustaka bentuk: dicetak terus di tempat bersama cuping dan pinnya, di atas permukaan atau terbenam dalam dulangnya sendiri |
+| `layerling_create_french_cleat` | meletakkan penyangkut French cleat, seperti {{ui:shape.frenchCleat}} dalam pustaka bentuk: satu bilah untuk dinding, satu untuk barang, atau kedua-duanya, dengan cerun dan lubang skru benam |
 | `layerling_create_energy_chain` | meletakkan rantai kabel, seperti {{ui:shape.energyChain}} dalam pustaka bentuk: mata rantainya dalam pilin dicetak sekeping, 10 × 15 atau 15 × 20, dengan kepingan hujung dan pintu jika mahu |
 | `layerling_reference_image` | menambah imej rujukan daripada gambar, seperti yang dilakukan oleh {{ui:import.referenceImage}}, atau mengalih, memutar, menentukur (dua titik pada gambar dan jarak sebenarnya), memudarkan atau menguncinya - panduan yang tidak pernah dieksport atau dicetak; `trace` menukar bahagian gelap atau cerahnya menjadi jasad lakaran yang berdiri di atasnya |
 | `layerling_measure_section` | mengukur pada satah pemotongan antara dua titik yang melekap pada garis luar - ketebalan dinding, jurang, padanan |
@@ -187,7 +188,7 @@ AI berfungsi menggunakan fungsi yang sama seperti anda, melalui laluan yang sama
 | `layerling_delete_custom_shape` | membuang bentuk tersuai; jasad yang telah dimasukkan kekal |
 | `layerling_show_workplane` | menyembunyikan dan memaparkan plat bersama gridnya, contohnya untuk gambar bahagian bawah (paparan sahaja) |
 | `layerling_focus_mode` | menghidupkan dan mematikan mod fokus: menyembunyikan baris tajuk dan pengaki untuk ruang yang lebih luas (bingkai editor sahaja) |
-| `layerling_view_mode` | menghidupkan dan mematikan pratonton (bar dan panel hilang, satah kerja kekal) atau persembahan (model sahaja, skrin penuh) |
+| `layerling_view_mode` | menghidupkan dan mematikan pratonton (bar dan panel hilang, satah kerja kekal) atau persembahan (model sahaja, skrin penuh); menyimpan satu pusingan sebagai video atau GIF bergerak |
 | `layerling_detail_level` | membaca atau menetapkan tahap perincian editor atau lakaran: berapa banyak panduan dilukis di sekeliling model (paparan sahaja) |
 | `layerling_set_section_view` | memotong paparan secara terbuka sepanjang satah untuk melihat bahagian dalam (paparan sahaja, tiada apa yang dipotong sebenar) |
 | `layerling_measurements` | memaparkan atau menyembunyikan ukuran pita ukur dan menyenaraikannya bersama panjangnya, menyembunyikan atau memaparkan saiz di sekeliling pilihan seperti [[Q]], dan menaip panjang untuk salah satunya, yang mengalihkan jasad di hujungnya seperti klik pada nombornya |

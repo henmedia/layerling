@@ -177,7 +177,10 @@ describe("Audit gp16-03: seeded paint laws across rebase, split, group, and expo
         "s.3mf",
         exp3mf.bytes.buffer.slice(exp3mf.bytes.byteOffset, exp3mf.bytes.byteOffset + exp3mf.bytes.byteLength),
       );
-      expect(imp.shapes.length).toBeGreaterThanOrEqual(2);
+      // One painted body again, in the same colours.
+      expect(imp.shapes).toHaveLength(1);
+      const again = paintedWorldMesh(imp.shapes[0])!;
+      for (const color of [BLUE, RED, WHITE]) expect(colorArea(again.mesh, again.faceColors, color)).toBeCloseTo(colorArea(pm!.mesh, pm!.faceColors, color), 1);
       const expObj = await meshExportFile(visible, "obj", `S-${i}`);
       expect(expObj.failed).toBe(0);
 

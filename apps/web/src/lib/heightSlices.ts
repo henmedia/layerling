@@ -31,10 +31,10 @@ export function bandLevels(minY: number, maxY: number, bands: number) {
 /**
  * The mesh cut at the given heights. Every triangle that crosses a height is split there; a point
  * where an edge meets a height is computed the same way from both triangles that share the edge,
- * and shared, so a closed mesh stays closed. Winding is kept.
+ * and shared, so a closed mesh stays closed. Winding is kept. `sources` names the triangle each one comes from.
  */
 export function sliceMeshAtHeights(vertices: readonly Vec3[], faces: readonly Face[], levels: readonly number[]) {
-  if (levels.length === 0) return { vertices: vertices.slice(), faces: faces.slice() };
+  if (levels.length === 0) return { vertices: vertices.slice(), faces: faces.slice(), sources: faces.map((_, index) => index) };
   const sorted = [...levels].sort((a, b) => a - b);
   const out: Vec3[] = vertices.slice();
   const keyIndex = new Map<string, number>();
@@ -67,13 +67,16 @@ export function sliceMeshAtHeights(vertices: readonly Vec3[], faces: readonly Fa
     return index;
   };
   const result: Face[] = [];
-  const emit = (polygon: number[]) => {
+  const sources: number[] = [];
+  const emit = (polygon: number[], source: number) => {
     for (let index = 1; index + 1 < polygon.length; index += 1) {
       const face: Face = [polygon[0], polygon[index], polygon[index + 1]];
-      if (face[0] !== face[1] && face[1] !== face[2] && face[0] !== face[2]) result.push(face);
+      if (face[0] === face[1] || face[1] === face[2] || face[0] === face[2]) continue;
+      result.push(face);
+      sources.push(source);
     }
   };
-  for (const face of faces) {
+  for (const [source, face] of faces.entries()) {
     const ys = face.map((index) => out[index][1]);
     const low = Math.min(...ys);
     const high = Math.max(...ys);
@@ -95,13 +98,13 @@ export function sliceMeshAtHeights(vertices: readonly Vec3[], faces: readonly Fa
           above.push(point);
         }
       });
-      if (below.length >= 3) emit(below);
+      if (below.length >= 3) emit(below, source);
       polygon = above;
       if (polygon.length < 3) break;
     }
-    if (polygon.length >= 3) emit(polygon);
+    if (polygon.length >= 3) emit(polygon, source);
   }
-  return { vertices: out, faces: result };
+  return { vertices: out, faces: result, sources };
 }
 
 /** The same for a flat list of triangle corners (x, y, z, x, y, z, ...), as a non-indexed geometry holds them. */
@@ -141,7 +144,7 @@ export function twistEdgeLength(twistDegrees: number, height: number) {
  * Splits every edge that runs further across than `maxLength` (measured in x and z, after
  * `scale`) at its middle, again and again, until none does or `maxFaces` would be passed. A
  * split edge is split for both faces that share it, so a closed mesh stays closed; winding is
- * kept.
+ * kept. `sources` names the face each one comes from.
  */
 export function subdivideLongEdges(
   vertices: readonly Vec3[],
@@ -164,7 +167,14 @@ export function subdivideLongEdges(
     }
     return index;
   });
-  let current: Face[] = faces.map(([a, b, c]) => [weld[a], weld[b], weld[c]] as Face).filter(([a, b, c]) => a !== b && b !== c && a !== c);
+  let current: Face[] = [];
+  let sources: number[] = [];
+  faces.forEach(([p, q, r], source) => {
+    const [a, b, c] = [weld[p], weld[q], weld[r]];
+    if (a === b || b === c || a === c) return;
+    current.push([a, b, c]);
+    sources.push(source);
+  });
   const across = (a: number, b: number) => Math.hypot((out[a][0] - out[b][0]) * scale[0], (out[a][2] - out[b][2]) * scale[2]);
   for (let pass = 0; pass < 12; pass += 1) {
     const middles = new Map<string, number>();
@@ -181,7 +191,8 @@ export function subdivideLongEdges(
       out.push([(out[a][0] + out[b][0]) / 2, (out[a][1] + out[b][1]) / 2, (out[a][2] + out[b][2]) / 2]);
     });
     const next: Face[] = [];
-    for (const [a, b, c] of current) {
+    const nextSources: number[] = [];
+    for (const [index, [a, b, c]] of current.entries()) {
       const ab = middles.get(edgeId(a, b));
       const bc = middles.get(edgeId(b, c));
       const ca = middles.get(edgeId(c, a));
@@ -193,21 +204,24 @@ export function subdivideLongEdges(
       else if (bc !== undefined) next.push([a, b, bc], [a, bc, c]);
       else if (ca !== undefined) next.push([a, b, ca], [ca, b, c]);
       else next.push([a, b, c]);
+      while (nextSources.length < next.length) nextSources.push(sources[index]);
     }
     current = next;
+    sources = nextSources;
   }
-  return { vertices: out, faces: current };
+  return { vertices: out, faces: current, sources };
 }
 
 /** Bands and short edges together: a mesh ready to be twisted by `twistDegrees` over its height. */
 export function meshForTwist(vertices: readonly Vec3[], faces: readonly Face[], minY: number, maxY: number, twistDegrees: number, scale: Vec3 = [1, 1, 1]) {
   const sliced = sliceMeshAtHeights(vertices, faces, bandLevels(minY, maxY, twistBandCount(twistDegrees)));
   const height = (maxY - minY) * scale[1];
-  return subdivideLongEdges(sliced.vertices, sliced.faces, twistEdgeLength(twistDegrees, height), scale);
+  const divided = subdivideLongEdges(sliced.vertices, sliced.faces, twistEdgeLength(twistDegrees, height), scale);
+  return { ...divided, sources: divided.sources.map((face) => sliced.sources[face]) };
 }
 
-/** The same for a flat list of triangle corners; returns a flat list again. */
-export function positionsForTwist(positions: ArrayLike<number>, minY: number, maxY: number, twistDegrees: number, scale: Vec3 = [1, 1, 1]) {
+/** The same for a flat list of triangle corners; returns a flat list again, and the triangle each of its own comes from. */
+export function trianglesForTwist(positions: ArrayLike<number>, minY: number, maxY: number, twistDegrees: number, scale: Vec3 = [1, 1, 1]) {
   const vertices: Vec3[] = [];
   const faces: Face[] = [];
   for (let index = 0; index + 8 < positions.length; index += 9) {
@@ -220,5 +234,10 @@ export function positionsForTwist(positions: ArrayLike<number>, minY: number, ma
   const mesh = meshForTwist(vertices, faces, minY, maxY, twistDegrees, scale);
   const flat = new Float32Array(mesh.faces.length * 9);
   mesh.faces.forEach((face, faceIndex) => face.forEach((vertex, corner) => flat.set(mesh.vertices[vertex], faceIndex * 9 + corner * 3)));
-  return flat;
+  return { positions: flat, sources: mesh.sources };
+}
+
+/** trianglesForTwist, the positions alone. */
+export function positionsForTwist(...input: Parameters<typeof trianglesForTwist>) {
+  return trianglesForTwist(...input).positions;
 }

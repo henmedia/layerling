@@ -260,6 +260,12 @@ Așteaptă mai întâi. Tăierile, grupurile și lucrul cu muchiile se calculeaz
 
 Mai mult: [Când layerling pare lent](chapter:view-and-workplane#when-layerling-feels-slow)
 
+### layerling spune că o parte din el nu a putut fi încărcată. Ce fac?
+
+Un fișier al programului nu a ajuns sau copia lui de pe calculatorul tău este deteriorată. Proiectele tale stocate nu sunt afectate. Cu o conexiune la internet, întoarce-te la pagina de start și deschide din nou proiectul: layerling aduce atunci singur fișierul deteriorat de pe server. Dacă mesajul rămâne, închide complet layerling și pornește-l din nou după câteva minute. Nu șterge datele browserului pentru asta: s-ar șterge și proiectele tale.
+
+Mai mult: [Actualizări](chapter:offline-and-install#updates)
+
 ### Vederea 3D rămâne goală sau un mesaj spune că nu a putut porni. Ce fac?
 
 Browserul nu a putut porni WebGL, care desenează vederea 3D. Cauza se află în browser sau în driverul plăcii video, nu în proiectul tău, iar proiectele tale stocate nu sunt șterse. Închide alte file cu conținut 3D și repornește browserul, activează accelerarea hardware, permite WebGL dacă o setare de confidențialitate sau o extensie îl blochează și actualizează browserul și driverul plăcii video. Alt browser este un test rapid.
@@ -498,11 +504,23 @@ Dacă slicerul tău, de exemplu Creality Print, nu preia culorile corpurilor sep
 
 Mai mult: [Pictarea în mai multe culori](chapter:shapes#painting-in-several-colours)
 
+### Cum imprim două materiale, de exemplu TPU și PETG, ca să țină împreună?
+
+Activează în slicer **beam interlocking** (îmbinare cu grinzi): acolo unde se ating cele două filamente, imprimă grinzi din fiecare în celălalt și le schimbă direcția la fiecare câteva straturi. Îl au OrcaSlicer, Bambu Studio și PrusaSlicer 2.9; implicit este dezactivat. Din layerling are nevoie de două corpuri care se ating fără spațiu: taie piesa cu {{ui:editor.tool.split}}, cu {{ui:split.connectors}} pe {{ui:split.connectors.none}}, dă fiecărei jumătăți o culoare proprie și exportă 3MF. În slicer, păstrează-le pe amândouă ca părți ale unui singur obiect. Dacă vrei să le țină și modelul însuși, alege în schimb {{ui:split.connectors.dovetail}}, pune {{ui:split.connectorClearance}} pe 0 și dezactivează {{ui:split.dovetailChamfers}}. Imprimă mai întâi o mică piesă de probă, fiindcă nu toate perechile de materiale țin la fel de bine.
+
+Mai mult: [Divizare](chapter:solids-and-holes#divizare)
+
 ### Piesele mele nu se potrivesc una în alta. Cât joc au nevoie?
 
 De obicei 0,2 până la 0,4 mm, în funcție de imprimantă. Testul de potrivire îl măsoară: printează placa mică cu șapte găuri, găsește cea mai strâmtă gaură în care știftul încă se rotește și introdu această valoare ca joc al imprimantei tale. Capacele, cozile de rândunică și filetele noi pornesc apoi de la ea.
 
 Mai mult: [Jocul imprimantei tale: testul de potrivire](chapter:printing#your-printer-s-play-the-fit-test)
+
+### Pot verifica piesele mobile înainte de a le printa?
+
+layerling nu simulează mișcări, articulații sau curgeri, dar poți verifica piesele poziție cu poziție. {{ui:editor.tool.clearance}} arată pentru fiecare pereche dacă piesele se suprapun, se ating sau sunt prea strânse. La o piesă care se rotește, pune pivotul pe axă cu {{ui:editor.tool.rotationPivot}}, scrie un unghi la {{ui:inspector.rotation}} și verifică din nou. Așa găsești coliziuni doar în pozițiile pe care le încerci.
+
+Mai mult: [Verificarea jocului](chapter:measuring-and-notes#verificarea-jocului), [Rotirea și setarea pivotului](chapter:select-and-arrange#rotirea-si-setarea-pivotului)
 
 ### De ce spune layerling că o piesă nu încape în imprimantă?
 

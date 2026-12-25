@@ -70,6 +70,6 @@ describe("offsetting a mesh body by a Minkowski sum", () => {
   it("carries the paint over to the offset mesh in the editor (#2761)", () => {
     const editor = readFileSync("apps/web/src/components/LayerlingEditor.tsx", "utf8");
     const way = editor.slice(editor.indexOf("const meshOffset = async"), editor.indexOf("offersMeshOffset(source) && source.surfaceTexture"));
-    expect(way).toContain("rebasePaintStrokes(source.paint, source, offset)");
+    expect(way).toContain("withRebasedPaint(source, offset)");
   });
 });

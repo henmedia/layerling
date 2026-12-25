@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import manifoldModule from "manifold-3d";
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
 import type { ShapeKind, WorkplaneShape } from "@/types/layerling";
-import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
+import { loadedManifoldRuntime, rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { makeShapeFromAsset, sceneShape, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { meshForShape } from "@/lib/editorMeshCore";
 import type { MeshData } from "@/lib/meshGeometry";
@@ -13,7 +13,8 @@ import { enclosurePartSolid } from "@/lib/enclosureSolid";
 import { applyCadTransform } from "@/lib/cadModifierRuntime";
 import { shellSolid } from "@/lib/cadShell";
 import { cadHasSolidBody } from "@/lib/cadSolidBody";
-import { BRICK_LIBRARY_ENTRIES, BRICK_TYPES, brickNaturalSize, type BrickFields } from "@/lib/brick";
+import { BRICK_LIBRARY_ENTRIES, BRICK_TYPES, brickIsAdapter, brickNaturalSize, brickSettings, type BrickFields } from "@/lib/brick";
+import { brickManifold } from "@/lib/brickGeometry";
 import { brickPieceCount, BRICK_EXACT_MAX_PIECES } from "@/lib/brickSolid";
 
 /*
@@ -124,7 +125,7 @@ describe("exact bodies of building bricks", () => {
     }
   });
 
-  it.each(VARIANTS)("builds $name as the mesh the editor draws: one solid, same volume and size", ({ name, shape: make }) => {
+  it.each(VARIANTS)("builds $name as the mesh the editor draws: one solid (an adapter as many as its mesh), same volume and size", ({ name, shape: make }) => {
     const shape = make();
     const mark = cad.checkpoint();
     try {
@@ -135,11 +136,12 @@ describe("exact bodies of building bricks", () => {
       const solid = applyCadTransform(cad, enclosurePartSolid(cad, part!), part!.transform);
       const ms = Math.round(performance.now() - t0);
       const solids = cad.isSolid(solid) ? [solid] : cad.getSubShapes(solid, "solid");
+      const pieces = brickIsAdapter(brickSettings(shape).brickType) ? brickManifold(loadedManifoldRuntime()!, shape).decompose().length : 1;
       const disp = meshMetrics(meshForShape(shape));
       const vol = cad.getVolume(solid);
       const box = cad.getBoundingBox(solid, { precise: true });
       const off = [
-        solids.length !== 1 ? `${solids.length} solids` : "",
+        solids.length !== pieces ? `${solids.length} solids` : "",
         Math.abs(vol - disp.vol) / disp.vol >= 0.01 ? `volume ${vol.toFixed(1)} vs mesh ${disp.vol.toFixed(1)}` : "",
         Math.abs(box.xmax - box.xmin - disp.dx) >= 0.05 || Math.abs(box.ymax - box.ymin - disp.dy) >= 0.05 || Math.abs(box.zmax - box.zmin - disp.dz) >= 0.05 ? "size" : "",
         Math.abs(box.xmin - disp.xmin) >= 0.05 || Math.abs(box.ymin - disp.ymin) >= 0.05 || Math.abs(box.zmin - disp.zmin) >= 0.05 ? "place" : "",
@@ -183,6 +185,9 @@ describe("exact bodies of building bricks", () => {
     ["default block", {}],
     ["slope 2 × 2", { brickType: "slope", brickLength: 2, brickWidth: 2 }],
     ["pin-hole 4 × 1", { brickType: "pinHole", brickLength: 4, brickWidth: 1 }],
+    ["stud holes 2 × 2", { brickType: "studHoles", brickLength: 2, brickWidth: 2 }],
+    ["underside hollow 3 × 2", { brickType: "undersideHole", brickLength: 3, brickWidth: 2, brickPlates: 1 }],
+    ["loose studs 2 × 2", { brickType: "looseStuds", brickLength: 2, brickWidth: 2 }],
   ];
 
   it.each(STEP_CASES)("goes into a STEP file, as a part and as a hole (%s)", async (_name, fields) => {

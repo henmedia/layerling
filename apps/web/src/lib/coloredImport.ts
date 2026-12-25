@@ -7,12 +7,12 @@ import type { WorkplaneShape } from "@/types/layerling";
  */
 
 /** Ein Teil der Datei: die Dreiecke einer Farbe. */
-export type ColoredPart = {
+export type ColoredPart<Positions extends ArrayLike<number> = number[]> = {
   /** "#rrggbb", oder offen, wenn die Datei sie nicht verraet. */
   color?: string;
   /** Wie die Datei den Teil nennt (Material, Objekt) - fuer den Namen. */
   label?: string;
-  positions: number[];
+  positions: Positions;
   normals?: number[];
 };
 
@@ -29,7 +29,7 @@ export function normalizeHexColor(value: string | null | undefined) {
 }
 
 /** The bounds of one list of positions or of several lists together, read in place: no list of all of them is made. */
-function bounds(...lists: ReadonlyArray<readonly number[]>) {
+function bounds(...lists: ReadonlyArray<ArrayLike<number>>) {
   let minX = Infinity;
   let minY = Infinity;
   let minZ = Infinity;
@@ -55,10 +55,10 @@ function bounds(...lists: ReadonlyArray<readonly number[]>) {
  * Teils gegen die ganze Datei verschoben. Die Teile tragen ihr Netz selbst
  * ("json"): eine .lyl baut sie nicht aus der ganzen Datei nach.
  */
-export function placeColoredParts(
+export function placeColoredParts<Positions extends ArrayLike<number>>(
   baseName: string,
-  parts: readonly ColoredPart[],
-  build: (positions: number[], normals: number[] | undefined) => WorkplaneShape,
+  parts: readonly ColoredPart<Positions>[],
+  build: (positions: Positions, normals: number[] | undefined) => WorkplaneShape,
   placement: { keepPosition?: boolean } = {},
 ): WorkplaneShape[] {
   const file = bounds(...parts.map((part) => part.positions));

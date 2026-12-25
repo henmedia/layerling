@@ -139,7 +139,7 @@ describe("the snap lock on the Nordic Box and Cup (Discussion #2921)", () => {
       const { lock, bottom, body } = hung(shape);
       const label = `${kind} ${JSON.stringify(options)}`;
       const above = body.splitByPlane([0, 1, 0], lock.root - bottom + 1)[0].decompose();
-      const tongues = above.filter((piece) => piece.boundingBox().max[2] < lock.tongueFront - lock.plateBack + 0.01);
+      const tongues = above.filter((piece) => piece.boundingBox().max[2] < lock.rootFront - lock.plateBack + 0.01);
       expect(tongues.length, label).toBe(lock.tongues.length);
       for (const tongue of tongues) expect(tongue.boundingBox().min[2], label).toBeCloseTo(-lock.catchReach, 3);
       for (const { x } of lock.tongues) {
@@ -185,7 +185,7 @@ describe("the snap lock on the Nordic Box and Cup (Discussion #2921)", () => {
     };
     return {
       skin: Math.max(...lock.tongues.map(({ x, left, right }) => gone(Math.max(x - left.cut, -half), Math.min(x + right.cut, half), 0.01, options.height - 0.01, MIN_SKADIS_SNAP_PLATE - 1.095, MIN_SKADIS_SNAP_PLATE - 0.005))),
-      tongue: Math.max(...lock.tongues.map(({ x }) => gone(x - 4, x + 4, lock.split + 0.65, options.height - 1, 0.01, 1.19))),
+      tongue: Math.max(...lock.tongues.map(({ x }) => gone(x - 4, x + 4, lock.split + 0.65, options.height - 1.85, 0.01, 1.19))),
       parts: body.decompose().length,
     };
   }

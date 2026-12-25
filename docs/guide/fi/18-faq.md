@@ -260,6 +260,12 @@ Odota ensin. Leikkaukset, ryhmät ja särmäkäsittelyt lasketaan taustalla, ja 
 
 Lisätietoja: [Kun layerling tuntuu hitaalta](chapter:view-and-workplane#when-layerling-feels-slow)
 
+### layerling sanoo, ettei osaa siitä voitu ladata. Mitä nyt?
+
+Jokin ohjelman tiedosto ei tullut perille, tai sen kopio tietokoneellasi on vioittunut. Tallennetut suunnitelmasi ovat kunnossa. Palaa aloitussivulle internetyhteyden ollessa päällä ja avaa suunnitelma uudelleen: layerling hakee silloin vioittuneen tiedoston itse palvelimelta. Jos ilmoitus ei katoa, sulje layerling kokonaan ja käynnistä se uudelleen muutaman minuutin kuluttua. Älä tyhjennä selaimen tietoja tämän takia: se poistaisi myös suunnitelmasi.
+
+Lisätietoja: [Päivitykset](chapter:offline-and-install#updates)
+
 ### 3D-näkymä jää tyhjäksi tai ilmoitus sanoo, ettei se käynnistynyt. Mitä nyt?
 
 Selain ei pystynyt käynnistämään WebGL:ää, joka piirtää 3D-näkymän. Syy on selaimessa tai näytönohjaimen ajurissa, ei suunnitelmassasi, eivätkä tallennetut suunnitelmasi poistu. Sulje muut 3D-sisältöä sisältävät välilehdet ja käynnistä selain uudelleen, ota laitteistokiihdytys käyttöön, salli WebGL jos tietosuoja-asetus tai laajennus estää sen, ja päivitä selain sekä näytönohjainajuri. Toisen selaimen kokeileminen on nopea testi.
@@ -498,11 +504,23 @@ Jos viipalointiohjelmasi, kuten Creality Print, ei ota erillisten kappaleiden v�
 
 Lisätietoja: [Maalaaminen usealla värillä](chapter:shapes#painting-in-several-colours)
 
+### Miten tulostan kaksi materiaalia, esimerkiksi TPU:n ja PETG:n, niin että ne pysyvät yhdessä?
+
+Ota viipalointiohjelmassa käyttöön **beam interlocking** (palkkilukitus): siinä, missä kaksi filamenttia koskettavat, se tulostaa palkkeja kummastakin toisen sisään ja vaihtaa niiden suuntaa muutaman kerroksen välein. Se on OrcaSlicerissa, Bambu Studiossa ja PrusaSlicer 2.9:ssä; oletuksena se on pois päältä. layerlingistä siihen tarvitaan kaksi kappaletta, jotka koskettavat toisiaan ilman rakoa: jaa osa työkalulla {{ui:editor.tool.split}}, kun {{ui:split.connectors}} on {{ui:split.connectors.none}}, anna kummallekin puolikkaalle oma väri ja vie 3MF. Pidä molemmat viipalointiohjelmassa saman objektin osina. Jos haluat, että myös itse malli pitää ne yhdessä, valitse sen sijaan {{ui:split.connectors.dovetail}}, aseta {{ui:split.connectorClearance}} arvoon 0 ja poista {{ui:split.dovetailChamfers}} käytöstä. Tulosta ensin pieni koekappale, sillä kaikki materiaaliparit eivät pidä yhtä hyvin.
+
+Lisätietoja: [Jakaminen](chapter:solids-and-holes#jakaminen)
+
 ### Osani eivät mahdu toisiinsa. Paljonko välystä ne tarvitsevat?
 
 Yleensä 0,2–0,4 mm tulostimesta riippuen. Sovitustesti mittaa sen: tulosta pieni seitsemän reiän levy, etsi tiukin reikä, jossa tappi vielä pyörii, ja syötä kyseinen arvo tulostimesi välykseksi. Uudet kannet, lastanpäät ja kierteet alkavat sen jälkeen tästä arvosta.
 
 Lisätietoja: [Tulostimesi välys: sovitustesti](chapter:printing#your-printer-s-play-the-fit-test)
+
+### Voinko tarkistaa liikkuvat osat ennen tulostamista?
+
+layerling ei simuloi liikettä, niveliä eikä virtausta, mutta voit tarkistaa osat asento kerrallaan. {{ui:editor.tool.clearance}} näyttää jokaisesta parista, menevätkö osat päällekkäin, koskettavatko ne toisiaan vai ovatko ne liian lähekkäin. Aseta pyörivän osan kiertopiste akselille työkalulla {{ui:editor.tool.rotationPivot}}, kirjoita kulma kohtaan {{ui:inspector.rotation}} ja tarkista uudelleen. Näin löydät törmäykset vain niistä asennoista, joita kokeilet.
+
+Lisätietoja: [Väljyyden tarkistaminen](chapter:measuring-and-notes#vaeljyyden-tarkistaminen), [Kiertäminen ja kiertopisteen asettaminen](chapter:select-and-arrange#kiertaeminen-ja-kiertopisteen-asettaminen)
 
 ### Miksi layerling sanoo, että osa ei mahdu tulostimeen?
 

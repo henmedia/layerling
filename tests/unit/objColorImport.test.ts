@@ -254,7 +254,7 @@ describe("layerling OBJ keeps o bodies apart (#2489)", () => {
     expect(foreign.shapes[1].importedMesh?.triangleCount).toBe(12);
   });
 
-  it("disambiguates repeated o names and still splits a multi-colour o body by colour", () => {
+  it("disambiguates repeated o names and brings a closed o body of several colours in as one", () => {
     const painted = box("Painted", "#ff0000", [0, 0, 0], [10, 10, 10]);
     // Bottom quad (faces 0..1) uses the four bottom vertices; top quad (faces 2..3) uses the four top vertices.
     painted.faceColors = painted.faces.map((_, index) => (index < 2 ? "#ff0000" : "#0000ff"));
@@ -264,9 +264,11 @@ describe("layerling OBJ keeps o bodies apart (#2489)", () => {
       box("Box", "#ff0000", [40, 0, 0], [10, 10, 10]),
     ]);
     const result = importedShapesFromObj("mix.obj", text);
-    expect(result.shapes).toHaveLength(4);
-    expect(result.shapes.map((shape) => shape.color)).toEqual(["#ff0000", "#0000ff", "#ff0000", "#ff0000"]);
-    expect(result.shapes.map((shape) => shape.name)).toEqual(["mix Painted 1", "mix Painted 2", "mix Box 1", "mix Box 2"]);
+    expect(result.shapes).toHaveLength(3);
+    // Ten of its twelve faces are blue; the two red ones are its paint.
+    expect(result.shapes.map((shape) => shape.color)).toEqual(["#0000ff", "#ff0000", "#ff0000"]);
+    expect(result.shapes[0].paint).toMatchObject([{ mode: "faces", color: "#ff0000", faces: [0, 2] }]);
+    expect(result.shapes.map((shape) => shape.name)).toEqual(["mix Painted", "mix Box 1", "mix Box 2"]);
   });
 
   it("keeps faces before the first o in object 0, separate from the first o", () => {

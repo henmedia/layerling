@@ -84,7 +84,7 @@ describe("layerling .lyl project packages", () => {
   it("round-trips every supported native shape kind and editable properties", async () => {
     const nativeKinds: ShapeKind[] = [
       "box", "cylinder", "ellipse", "sphere", "sketch", "scribble", "cone", "pyramid", "roof", "text", "roundRoof",
-      "halfSphere", "torus", "tube", "gear", "thread", "spring", "ring", "wedge", "cove", "polygon", "icosahedron", "ruler",
+      "halfSphere", "torus", "tube", "gear", "thread", "spring", "ring", "wedge", "cove", "profileBar", "polygon", "icosahedron", "ruler",
     ];
     const shapes = nativeKinds.map((kind, index) => shape(kind, `${kind}-${index}`, {
       hole: index === 2,
@@ -211,9 +211,10 @@ describe("layerling .lyl project packages", () => {
 
   it("keeps a group's Multicolor choice through saving and opening", async () => {
     const group = shape("box", "group-1", { multicolor: false });
-    const other = shape("box", "group-2", { multicolor: true });
+    const other = shape("box", "group-2", { multicolor: true, multicolorFromPaint: true });
     const restored = await importLylProject(await exportLylProject(input([group, other])));
     expect(restored.shapes.map((entry) => entry.multicolor)).toEqual([false, true]);
+    expect(restored.shapes.map((entry) => entry.multicolorFromPaint)).toEqual([undefined, true]);
   });
 
   it("keeps a body's own pivot through saving and opening, on the same spot, and opens a design whose pivot is damaged (Discussion #140)", async () => {

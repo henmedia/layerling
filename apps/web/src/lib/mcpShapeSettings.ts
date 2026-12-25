@@ -1,3 +1,4 @@
+import { normalizeProfileBarType, profileBarStartFields, profileBarTypePatch } from "@/lib/profileBar";
 import { arrowStylePatch } from "@/lib/arrowShape";
 import type { ThreadProfile, WorkplaneShape } from "@/types/layerling";
 import { boxFrameHeightFollowerPatch } from "@/lib/boxFrame";
@@ -10,7 +11,7 @@ import { eggFootprint, eggFromSize, isParametricEgg } from "@/lib/eggPlan";
 import { normalizePulleyGroove, pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { footprintFollowerPatch, worldBoxOfShapes } from "@/lib/scaleByPercent";
 import { heightPatchKeepingBase, shapeIsTurned } from "@/lib/rotationPivot";
-import { cleanNearZero, keepsRoundFootprint, resizedShapeSize, shapeDepth, shapeHasTaper, shapeLocalOffset, shapeTaperDimensions, shapeWidth } from "@/lib/workplaneShapes";
+import { cleanNearZero, keepsRoundFootprint, resizedShapeSize, shapeDepth, shapeHasTaper, shapeLocalOffset, shapeTaperDimensions, shapeWidth, staysRoundWhenSized } from "@/lib/workplaneShapes";
 import { polygonFlatAngle, regularPolygonAspect } from "@/lib/regularPolygonFootprint";
 import { normalizePolygonCornerRadius } from "@/lib/roundedPolygonGeometry";
 import { normalizeTrapezohedronSides, trapezohedronSizeForSides } from "@/lib/trapezohedronShape";
@@ -80,12 +81,14 @@ export const MCP_SHAPE_SETTING_KEYS = [
   "vase",
   "pictureFrame",
   "ladderWidth", "ladderRail", "ladderRung", "ladderRungSpacing", "ladderFirstRung", "ladderBrackets", "ladderBracketSetback", "ladderBracketThickness", "ladderBracketBottom", "ladderBracketTop", "ladderCage", "ladderCageStart", "ladderCageEnd", "ladderCageWidth", "ladderCageDepth", "ladderHoopSpacing", "ladderHoopThickness", "ladderCageBars", "ladderBarThickness",
+  "houseRoofType", "houseRoofPitch", "houseRoofLowerPitch", "houseRoofBreak", "houseRoofHip", "houseRoofOverhang", "houseRoofEdge",
   "stairsRise", "stairsRisers", "stairsWidth", "stairsTread", "stairsLanding", "stairsStyle", "stairsPlank", "stairsStringer", "stairsRailing", "stairsRailHeight", "stairsRailThickness",
   "platformLength", "platformWidth", "platformThickness", "platformFrame", "platformGrating", "platformBarsAlong", "platformBar", "platformGap", "platformCrossBar", "platformCrossSpacing", "platformReliefDepth", "platformMinimum", "platformRailFront", "platformRailBack", "platformRailLeft", "platformRailRight", "platformRailHeight", "platformRailThickness", "platformPostSpacing", "platformMidrail", "platformToePlate", "platformToeHeight", "platformOpening", "platformOpeningWidth", "platformOpeningOffset",
   "brickType", "brickLength", "brickWidth", "brickPlates", "brickStuds", "brickHollow", "brickScale", "brickPlay", "brickArm",
   "brailleText", "brailleGrade", "brailleDotDiameter", "brailleDotHeight", "brailleDotSpacing", "brailleCellSpacing", "brailleLineSpacing", "braillePlate", "braillePlateThickness", "brailleMargin", "braillePlateWidth", "braillePlateDepth",
   "windowFrameColumns", "windowFrameRows", "windowFrameBorder", "windowFrameDivider",
   "vesaSpacing", "vesaHole", "vesaCorner",
+  "profileBarType", "profileBarWeb", "profileBarFlange", "profileBarRadius", "profileBarSlot", "profileBarBore", "profileBarClearance",
   "pipeClampDiameter", "pipeClampPlay", "pipeClampWall", "pipeClampGap", "pipeClampScrewSize", "pipeClampSinkHead", "pipeClampNutPocket", "pipeClampParts", "pipeClampSingleEar", "pipeClampSpacer", "pipeClampSpacerThickness", "pipeClampSlots", "pipeClampSlotWidth", "pipeClampSlotPitch", "pipeClampSlotDepth", "pipeClampDiameter2", "pipeClampScrewRows",
   "archPartModel", "archPartWidth", "archPartHeight", "archPartRelief", "archPartScale", "archPartPanes", "archPartArch", "archPartOpenPanes", "archPartLightHole", "archPartHollow", "archPartSmokeDia", "archPartBarWidth", "archPartText", "archPartTextBothSides", "archPartRoofAngle", "archPartWall", "archPartClearance", "archPartBevel", "archPartPose", "archPartCutout", "archPartSmoothTexture",
   "text", "font",
@@ -477,6 +480,26 @@ export function mcpPulleySizePatch(target: WorkplaneShape, patch: Partial<Workpl
     out.pulleyBearingCount = undefined;
   }
   return out;
+}
+
+/** What create_shape and update_object answer when a round shape was asked for with two different sizes. */
+export const MCP_ROUND_DEPTH_NOT_TAKEN = "depth was not taken: this shape is round, width is its diameter and depth always equals it";
+
+/**
+ * The size asked for on a screw hole without its slot, a sector or a curved arrow, as the handles and the panel set it:
+ * one diameter. A width or a depth alone sets both, two different ones give the width. The kind counts as the call leaves
+ * it (`next`: the slot switched off, the arrow bent). What the body measures already changes nothing, so one stored as an
+ * oval stays it when its own sizes are sent back. `target` is null for a new shape.
+ */
+export function mcpRoundSizePatch(target: WorkplaneShape | null, next: WorkplaneShape, asked: { width?: number; depth?: number }): { patch: Partial<WorkplaneShape>; depthNotTaken: boolean } {
+  const none = { patch: {}, depthNotTaken: false };
+  const before = target ?? next;
+  const { width, depth } = asked;
+  const diameter = width ?? depth;
+  if (diameter === undefined || keepsRoundFootprint(next) || !staysRoundWhenSized({ ...next, width: before.width, depth: before.depth, size: before.size })) return none;
+  const kept = (value: number | undefined, own: number) => value === undefined || Math.abs(value - own) < 1e-6;
+  if (target && staysRoundWhenSized(target) && kept(width, shapeWidth(target)) && kept(depth, shapeDepth(target))) return none;
+  return { patch: { width: diameter, depth: diameter, size: diameter }, depthNotTaken: depth !== undefined && Math.abs(depth - diameter) > 1e-6 };
 }
 
 /**
@@ -1093,6 +1116,22 @@ export function mcpKeyholeSettingsPatch(target: WorkplaneShape, patch: Partial<W
     fitted.keyholeLip = lip;
   }
   return fitted;
+}
+
+/**
+ * Another type of profile bar through update_object: the measures follow as in the properties, a slotted profile is
+ * square (one side asked for is both), and what the request itself names wins.
+ */
+export function mcpProfileBarTypeChange(target: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
+  if (patch.profileBarType === undefined) return {};
+  const type = normalizeProfileBarType(patch.profileBarType);
+  const side = type === "slotted" ? patch.width ?? patch.height : undefined;
+  const width = patch.width ?? side ?? target.width;
+  const height = patch.height ?? side ?? target.height;
+  const change = profileBarTypePatch({ ...target, width: width ?? target.size, height }, type);
+  if (change.profileBarType === undefined) return {};
+  if (side === undefined) return { ...change, ...patch };
+  return { ...change, ...profileBarStartFields(type, width ?? side, height), width, height, ...patch };
 }
 
 /**

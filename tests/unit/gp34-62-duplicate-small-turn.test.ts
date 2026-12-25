@@ -29,8 +29,10 @@ describe("the turn a repeated duplicate takes over", () => {
 
   it("is what the editor asks, both for whether the copy was moved and for the copy it lays down", () => {
     const editor = readFileSync("apps/web/src/components/LayerlingEditor.tsx", "utf8");
-    const zero = editor.indexOf("function isZeroMoveDelta(");
-    expect(editor.slice(zero, editor.indexOf("\n}", zero))).toContain("!turnsAtAll(delta.rotationDelta)");
+    const move = readFileSync("apps/web/src/lib/duplicateMove.ts", "utf8");
+    const zero = move.indexOf("function isZeroMoveDelta(");
+    expect(zero).toBeGreaterThan(-1);
+    expect(move.slice(zero, move.indexOf("\n}", zero))).toContain("!turnsAtAll(delta.rotationDelta)");
     const apply = editor.indexOf("function applyShapeMoveDelta(");
     expect(editor.slice(apply, editor.indexOf("\n}", apply))).toContain("if (!turnsAtAll(delta.rotationDelta))");
   });

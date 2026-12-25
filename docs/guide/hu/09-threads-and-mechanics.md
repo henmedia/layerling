@@ -121,6 +121,8 @@ A fogaskerék, a Hirth-fogazás és a szíjtárcsa lapolt motortengelyre is ille
 
 A {{ui:library.section.mechanics}} részben található {{ui:shape.bearing}} egyetlen darabban, támaszok nélkül nyomtatható siklócsapágyat készít két különálló, koncentrikus gyűrűből, amelyek laposan fekszenek a tárgyasztalon. Alapértelmezése a 608-as méret (8 mm {{ui:prop.bearingBore}}, 22 mm {{ui:prop.bearingOuterDiameter}}, 7 mm {{ui:prop.bearingWidth}}), elérhető {{ui:prop.bearingPreset}} és minden méret szabadon állítható. A belső gyűrű 45°-os V-pereme a külső gyűrű hornyába illeszkedik ({{ui:prop.bearingRidgeDepth}}) a megadott radiális hézaggal ({{ui:prop.bearingClearance}}, a nyomtató hézagából vagy 0,4 mm). A két gyűrű külön test marad a pontos CAD-modellben, a STEP-exportban és a hézagellenőrzésben ({{ui:clearance.splitParts}}).
 
+![Két különálló gyűrűből álló, egy darabban nyomtatott csapágy, a beállításokban a szabványos méret, a furat, a külső átmérő és a szélesség.](shot:bearing)
+
 ## Rugók
 
 A {{ui:shape.spring}} alakzatnak {{ui:prop.turns}} és {{ui:prop.wire}} értéke van. A magassággal együtt ezek döntik el, milyen puha a rugó. A {{ui:prop.springHand}} adja meg, merre fut a huzal: {{ui:spring.right}}, mint egy szokásos nyomórugó, vagy {{ui:spring.left}}.
@@ -284,7 +286,7 @@ A {{ui:shape.skadis}} (alakzatkönyvtár, {{ui:library.section.wallSystem}} alat
 
 A {{ui:prop.skadisHookStyle}} saját tartót ad a lap elejére, ugyanazokon a kampókon: a {{ui:skadis.styleStandard}} a puszta lap, mint eddig, a {{ui:skadis.styleJ}} egy felfelé ívelő kar ({{ui:prop.skadisOpening}} fejhallgatóhoz vagy kábelekhez), a {{ui:skadis.styleDouble}} két egyenes kar felhajló véggel, a {{ui:skadis.styleFork}} két ág, köztük {{ui:prop.skadisForkGap}} fogókhoz vagy csavarhúzókhoz, a {{ui:skadis.styleShelf}} egy kis polc megemelt elülső peremmel, a {{ui:skadis.stylePins}} pedig gombos csapok sora kulcsokhoz; a {{ui:prop.skadisArm}} (a mélység része, a lap megtartja a vastagságát), a {{ui:prop.skadisArmThickness}} és a {{ui:prop.skadisTip}} nagyobb tárgyakhoz méretezi őket, a lap szélességén és magasságán belül.
 
-A {{ui:prop.skadisSnapLock}} a táblában tartja a kampót, amikor leveszel róla valamit; ki van kapcsolva, amíg be nem kapcsolod. A lap hátuljában a felső sor minden kampója fölött egy rugózó nyelv van kivágva, és amikor a kampó a helyére csúszik, a nyelv pecke bepattan a rés felső végébe. A kampó levételéhez húzd magad felé, és emeld meg erősen. A lap ilyenkor az egész rést takarja, ezért a kampók 9 mm-rel lejjebb ülnek rajta, és legalább 11 mm széles, 26 mm magas és 4 mm vastag. Az ilyen kampót állva nyomtasd, ahogy lóg, támasszal csak a kampók alatt: az elejére fektetve a nyelv a levegőbe nyomtatódna. Egyetlen bepattanó akasztóhoz ott van ez: {{ui:shape.skadisSnapPeg}}.
+A {{ui:prop.skadisSnapLock}} a táblában tartja a kampót, amikor leveszel róla valamit; ki van kapcsolva, amíg be nem kapcsolod. A lap hátuljában a felső sor minden kampója fölött egy rugózó nyelv van kivágva, és amikor a kampó a helyére csúszik, a nyelv pecke bepattan a rés felső végébe. A kampó levételéhez húzd magad felé, és emeld meg erősen. A legkönnyebb egy körmöt a nyelv lesarkított felső pereme mögé dugni: húzd magad felé a nyelvet, és emeld meg. A lap ilyenkor az egész rést takarja, ezért a kampók 9 mm-rel lejjebb ülnek rajta, és legalább 11 mm széles, 26 mm magas és 4 mm vastag. Az ilyen kampót állva nyomtasd, ahogy lóg, támasszal csak a kampók alatt: az elejére fektetve a nyelv a levegőbe nyomtatódna. Egyetlen bepattanó akasztóhoz ott van ez: {{ui:shape.skadisSnapPeg}}.
 
 Tedd a lap elejéhez, amit tartania kell – poharat, polcot, dobozt –, és csoportosítsd a kettőt egy alkatrésszé. Felakasztáshoz told a kampókat egyenesen a résekbe, és hagyd lecsúszni az alkatrészt; levételhez emeld meg. Az elejére fektetve nyomtasd, kampókkal felfelé, támasszal a tábla mögött lefelé nyúló peremek alatt.
 
@@ -300,7 +302,7 @@ A doboz és a pohár a méretükkel együtt több kampót kap: szélesebbre húz
 
 {{ui:prop.skadisHookEveryRow}}: A hátoldal minden sora egyszerű csap helyett ajakkal ellátott kampót kap, így egy nagy, de könnyű doboz vagy pohár minden sornál tart, és alul nem emelkedik el. Felakasztáskor az összes ajak egyszerre csúszik a tábla mögé.
 
-{{ui:prop.skadisSnapLock}}: A hátfalban lévő rugózó nyelv minden felső kampó fölött bepattan a résbe, így a doboz vagy pohár a táblában marad, amikor kiveszel belőle valamit. Levételhez húzd magad felé, és emeld meg erősen. A hátfal ilyenkor legalább 4 mm vastag, ami belül egy kis helyet elvesz; a darab legalább 11 mm széles és 26 mm magas, és a kampók 9 mm-rel lejjebb ülnek rajta. Állva nyomtasd, támasszal csak a kampók alatt, a vékony résekben ne.
+{{ui:prop.skadisSnapLock}}: A hátfalban lévő rugózó nyelv minden felső kampó fölött bepattan a résbe, így a doboz vagy pohár a táblában marad, amikor kiveszel belőle valamit. Levételhez húzd magad felé, és emeld meg erősen. A legkönnyebb egy körmöt a nyelv lesarkított felső pereme mögé dugni: húzd magad felé a nyelvet, és emeld meg. A hátfal ilyenkor legalább 4 mm vastag, ami belül egy kis helyet elvesz; a darab legalább 11 mm széles és 26 mm magas, és a kampók 9 mm-rel lejjebb ülnek rajta. Állva nyomtasd, támasszal csak a kampók alatt, a vékony résekben ne.
 
 A {{ui:prop.skadisHookMarks}} segítségével kiválaszthatod, hogy a hátoldal melyik rése kap kampót, csapot vagy semmit, a kampós lapon éppúgy, mint a dobozon és a poháron. Bekapcsolva egy rács elölről nézve mutat minden helyet, a felső sort felül, úgy kitöltve, ahogy az alkatrésznek volt; egy kattintás a kampót csappá, a csapot semmivé, a semmit újra kampóvá teszi. A kampó ajka a lap mögött van, és tartja az alkatrészt, a csap csak a résben fekszik, és egyenesen tartja az alkatrészt. A szélesség alatti sor ekkor megszámolja a kampókat, a csapokat és az üres helyeket, és egyetlen kampó nélkül a panel figyelmeztet. Nagyobbra húzva az új helyek azt kapják, amit az alkatrész magától tenne; kikapcsolva ismét mindet maga helyezi el.
 
@@ -345,6 +347,18 @@ Egyszerűbb az ülék tulajdonságaiban a(z) {{ui:prop.tClipSeatHole}} kapcsoló
 ### Snap Peg
 
 A {{ui:shape.skadisSnapPeg}} egyetlen akasztó, amely bepattan egy résbe, így a táblában marad, amikor leveszel róla valamit. Fektetve nyomtasd, ahogy bekerül a tervbe; nem kell hozzá támasz. Az orrával lefelé nyomd a résbe, amíg kattan: a felső vékony rugó lefelé nyomja az akasztót, és az orr a tábla mögé csúszik. Levételhez emeld meg erősen a rugó ellenében, és húzd ki. A kart a következők adják meg: {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} és {{ui:prop.skadisTip}}. Mérd meg a tábládat ehhez: {{ui:prop.skadisBoard}}. Ha az akasztó lötyög, legyen kisebb a {{ui:prop.skadisClearance}}, ha nehezen megy be, nagyobb.
+
+![A Nordic Hook forma „Bepattanó akasztó” alkatrésszel és a beállításai: karhossz, karvastagság és a csúcs magassága.](shot:skadis-snap-peg)
+
+### French cleat
+
+A {{ui:library.section.wallSystem}} alatti {{ui:shape.frenchCleat}} úgy akaszt dolgokat a falra, hogy újra le tudd emelni őket: két léc, mindkettőn egy ferde éllel. Az egyiket ferde élével felfelé, a fal felé dőlve csavarozod fel, a másik ferde élével lefelé annak a hátoldalán ül, ami ott lóg. A súly összehúzza a ferde éleket, a tárgyat pedig a falhoz húzza.
+
+![French cleat: két léc, amelyek ferde élei egymásba kapaszkodnak, és a kártyája: lécek, hossz, a léc magassága, vastagság, szög és hézag.](shot:french-cleat)
+
+A {{ui:frenchCleat.part}} alatt elkészítheted mindkét lécet egymás mellett, vagy csak az egyiket: {{ui:frenchCleat.part.wall}} vagy {{ui:frenchCleat.part.hanger}}. Mindkettő a nagy felületén fekszik, így támasz nélkül nyomtatható. A fali lécnél a nagy felület a csavarfejekkel a szoba felé néz, a másiknál a fal felé. Ha ezt a másikat egy testtel szeretnéd összekötni, fordítsd meg, a kis felületét tedd a test hátoldalára, és csoportosítsd a kettőt; ehhez állítsd 0-ra ezt: {{ui:frenchCleat.screws}}.
+
+A {{ui:frenchCleat.angle}} a ferde él és a nagy felület közötti szög: a kisebb mélyebben akad be. Minden lécnek, amelynek össze kell illenie, ugyanaz a szög és ugyanaz a vastagság kell. A {{ui:frenchCleat.play}} kicsit vastagabbá teszi a tárgyra való lécet, hogy a tárgy ne súrlódjon a fali lécen. A {{ui:frenchCleat.railHeight}} nem lehet kisebb annál, amennyi a ferde élhez kell, és csak annyi csavar kerül bele, amennyi elfér. Hogy a lécek mekkora súlyt bírnak el, az anyagtól, a nyomtatási beállításoktól, a csavaroktól és a faltól függ, ezért próbáld ki őket, mielőtt valami nehezet akasztasz fel.
 
 ## VESA-lap
 
@@ -391,6 +405,8 @@ A {{ui:foldingHandle.mount}} alatt a {{ui:foldingHandle.mount.external}} a füle
 ## Energialánc
 
 A {{ui:library.section.systems}} alatti {{ui:shape.energyChain}} egyben nyomtatott kábellánc, az oldalán fekve, spirálban; a szemek az első rétegtől a csapjukon fordulnak. Minden szem alsó belső lapján egy csőr fekszik a következő szem alján: egyenesben megtartja a láncot, kicsit az egyenesen túl, hogy soha ne nyekljen át a másik irányba, és csak egy irányba engedi hajlani, a legkisebb sugárig (10 × 15-nél R18, 15 × 20-nál R27). A 15 × 20 a 10 × 15 nagyítása: oldalnézetben minden 1,5-szeres, keresztben 20/15-szörös.
+
+![Spirálban fekvő energialánc két végelemével és a kártyája mérettel, hosszal és csapjátékkal.](shot:energy-chain)
 
 A kártyáján választod ki a {{ui:energyChain.size}} és a {{ui:energyChain.length}} értékét: a csúszka szemenként lép, a mezőbe a választott egységben írhatsz hosszt, amit egész szemekre kerekít. Alatta a kártya kiírja, hány szem ez, és milyen hosszú a lánc: {{ui:energyChain.ends}} esetén a két végelem külső szélétől, nélkülük a lánc két végétől; legfeljebb 1500 mm. A {{ui:energyChain.pinPlay}} a csap körüli rés a furatban: a furat marad, a csap vékonyabb vagy vastagabb lesz, és az egyenes ütköző ehhez igazodik, így a lánc minden értéknél egyenes marad. Az {{ui:energyChain.windows}} ablakot vág a csatorna oldalfalaiba, könnyebb láncért. A {{ui:energyChain.ends}} bekapcsolva a spirál két végére egy-egy végelem kerül, U tartó négy süllyesztett csavarfurattal (M3, 15 × 20-nál M4), a két tolóajtójuk pedig a lánc mellett áll. Ha a lánc mellett nincs hely, az ajtók a tálca szabad sarkaiba kerülnek; ha az egész lánc nem fér a tálcára, a kártya szól.
 

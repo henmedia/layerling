@@ -44,6 +44,10 @@ function naturalBuild(settings?: PictureFrameSettings | null) {
     maxY = Math.max(maxY, positions[i + 1]);
     maxH = Math.max(maxH, positions[i + 2]);
   }
+  // The knuckles of a hinge that closes flat stand out above the face. Drawn without them, before the kernel has loaded,
+  // the frame has the finished one's box already.
+  const { hinge } = pictureFramePair(settings);
+  if (hinge) maxH = Math.max(maxH, hinge.axis + hinge.radius);
   const cx = (minX + maxX) / 2;
   const cy = (minY + maxY) / 2;
   const triangles = new Float32Array(indices.length * 3);

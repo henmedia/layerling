@@ -121,6 +121,8 @@ Kugghjul, Hirth-koppling och remskiva passar på en motoraxel med flat sida: und
 
 {{ui:shape.bearing}} under {{ui:library.section.mechanics}} skapar ett glidlager som skrivs ut i ett stycke av två separata koncentriska ringar, liggande plant på byggplattan utan stöd. Det börjar i standardstorlek 608 (8 mm {{ui:prop.bearingBore}}, 22 mm {{ui:prop.bearingOuterDiameter}}, 7 mm {{ui:prop.bearingWidth}}), har {{ui:prop.bearingPreset}} och låter alla mått ändras fritt. En 45° V-vulst på innerringen griper in i ett spår i ytterringen ({{ui:prop.bearingRidgeDepth}}) med radiellt spel ({{ui:prop.bearingClearance}}, från skrivarens spel eller 0,4 mm). Båda ringarna förblir separata delar i den exakta CAD-kroppen, vid STEP-export och i spelkontrollen ({{ui:clearance.splitParts}}).
 
+![Ett lager av två separata ringar som skrivs ut i ett stycke, med standardstorlek, håldiameter, ytterdiameter och bredd i inställningarna.](shot:bearing)
+
 ## Fjädrar
 
 {{ui:shape.spring}} har {{ui:prop.turns}} och {{ui:prop.wire}}. Tillsammans med höjden avgör de hur mjuk fjädern blir. {{ui:prop.springHand}} ställer in vilket håll tråden löper åt: {{ui:spring.right}} som en vanlig tryckfjäder, eller {{ui:spring.left}}.
@@ -284,7 +286,7 @@ Passar IKEA Skådis hålplattor: spår på 5 × 15 mm i ett 40 mm-rutnät, skivo
 
 {{ui:prop.skadisHookStyle}} ger plattan en egen hållare framtill, på samma krokar: {{ui:skadis.styleStandard}} är bara plattan som förut, {{ui:skadis.styleJ}} en arm som böjer sig uppåt (med {{ui:prop.skadisOpening}} för hörlurar eller kablar), {{ui:skadis.styleDouble}} två raka armar med uppvikt ände, {{ui:skadis.styleFork}} två grenar med {{ui:prop.skadisForkGap}} för tänger eller skruvmejslar, {{ui:skadis.styleShelf}} en liten hylla med upphöjd framkant och {{ui:skadis.stylePins}} en rad piggar med knoppar för nycklar; {{ui:prop.skadisArm}} (ingår i djupet, plattan behåller sin tjocklek), {{ui:prop.skadisArmThickness}} och {{ui:prop.skadisTip}} anpassar dem till större saker, inom plattans bredd och höjd.
 
-{{ui:prop.skadisSnapLock}} håller kroken kvar i tavlan när du tar något från den, avstängt tills du slår på det. Ovanför varje krok i den översta raden är en fjädrande tunga friskuren på plattans baksida, och när kroken faller på plats klickar dess klack in i slitsens övre ände. För att ta loss kroken drar du den mot dig och lyfter den bestämt. Plattan täcker då hela slitsen, därför sitter krokarna 9 mm längre ned på den, och den är minst 11 mm bred, 26 mm hög och 4 mm tjock. Skriv ut en sådan krok stående, som den hänger, med stöd bara under krokarna: liggande på framsidan skulle tungan skrivas ut i luften. För en enskild pinne som klickar fast finns {{ui:shape.skadisSnapPeg}}.
+{{ui:prop.skadisSnapLock}} håller kroken kvar i tavlan när du tar något från den, avstängt tills du slår på det. Ovanför varje krok i den översta raden är en fjädrande tunga friskuren på plattans baksida, och när kroken faller på plats klickar dess klack in i slitsens övre ände. För att ta loss kroken drar du den mot dig och lyfter den bestämt. Det är lättast med en nagel bakom tungans fasade överkant: dra tungan mot dig och lyft. Plattan täcker då hela slitsen, därför sitter krokarna 9 mm längre ned på den, och den är minst 11 mm bred, 26 mm hög och 4 mm tjock. Skriv ut en sådan krok stående, som den hänger, med stöd bara under krokarna: liggande på framsidan skulle tungan skrivas ut i luften. För en enskild pinne som klickar fast finns {{ui:shape.skadisSnapPeg}}.
 
 Ställ det den ska hålla – en mugg, en hylla, en låda – mot plattans framsida och gruppera dem till en del. Häng upp den genom att skjuta krokarna rakt in i slitsarna och låta delen glida ner; lyft den för att ta bort den. Skriv ut den liggande på framsidan med krokarna uppåt och med stöd under läpparna som når ner bakom tavlan.
 
@@ -300,7 +302,7 @@ Låda och mugg får fler krokar när de blir större: dras de bredare får de en
 
 {{ui:prop.skadisHookEveryRow}}: Varje rad på baksidan får en krok med läpp i stället för en enkel tapp, så att en stor men lätt låda eller kopp håller i varje rad och inte lyfter nedtill. Alla läppar glider bakom skivan samtidigt när du hänger upp den.
 
-{{ui:prop.skadisSnapLock}}: En fjädrande tunga i bakväggen klickar in i slitsen ovanför varje övre krok, så att lådan eller koppen sitter kvar i tavlan när du tar något ur den. För att ta loss den drar du den mot dig och lyfter den bestämt. Bakväggen är då minst 4 mm tjock, vilket tar lite plats invändigt; delen är minst 11 mm bred och 26 mm hög, och krokarna sitter 9 mm längre ned på den. Skriv ut den stående, med stöd bara under krokarna, inte i de tunna springorna.
+{{ui:prop.skadisSnapLock}}: En fjädrande tunga i bakväggen klickar in i slitsen ovanför varje övre krok, så att lådan eller koppen sitter kvar i tavlan när du tar något ur den. För att ta loss den drar du den mot dig och lyfter den bestämt. Det är lättast med en nagel bakom tungans fasade överkant: dra tungan mot dig och lyft. Bakväggen är då minst 4 mm tjock, vilket tar lite plats invändigt; delen är minst 11 mm bred och 26 mm hög, och krokarna sitter 9 mm längre ned på den. Skriv ut den stående, med stöd bara under krokarna, inte i de tunna springorna.
 
 {{ui:prop.skadisHookMarks}} låter dig välja vilken slits på baksidan som får en krok, en tapp eller ingenting, på krokplattan som på lådan och koppen. Påslaget visar ett rutnät varje plats sett framifrån, den översta raden överst, ifylld som delen hade den; ett klick gör en krok till en tapp, en tapp till ingenting och ingenting till en krok igen. En krok har sin läpp bakom skivan och bär delen, en tapp vilar bara i sin slits och håller delen rak. Raden under bredden räknar då krokar, tappar och tomma platser, och utan en enda krok varnar panelen. Dras delen större får de nya platserna det delen själv skulle sätta; avslaget sätter den åter alla själv.
 
@@ -345,6 +347,18 @@ Enklare är det med {{ui:prop.tClipSeatHole}} i sätets egenskaper: ställ in {{
 ### Snap Peg
 
 {{ui:shape.skadisSnapPeg}} är en enskild pinne att hänga saker på som klickar fast i en slits. Därför sitter den kvar i tavlan när du tar något från den. Skriv ut den liggande, som den infogas; den behöver inget stöd. Tryck in den i slitsen med näsan nedåt tills den klickar: den tunna fjädern upptill pressar pinnen nedåt, och näsan faller ner bakom tavlan. Ta loss den genom att lyfta den bestämt mot fjädern och dra ut den. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} och {{ui:prop.skadisTip}} bestämmer armen. Mät din tavla för {{ui:prop.skadisBoard}}, och gör {{ui:prop.skadisClearance}} mindre om pinnen vickar, större om den är svår att trycka in.
+
+![Formen Nordic Hook med delen inställd på Klickpinne och dess inställningar: armlängd, armtjocklek och spetsens höjd.](shot:skadis-snap-peg)
+
+### French cleat
+
+{{ui:shape.frenchCleat}} under {{ui:library.section.wallSystem}} hänger saker på väggen så att de går att lyfta av igen: två lister med varsin sned kant. Den ena skruvas fast på väggen med den sneda kanten uppåt och lutande in mot väggen, den andra sitter med den sneda kanten nedåt på baksidan av det som hänger där. Tyngden drar ihop de sneda kanterna och drar föremålet mot väggen.
+
+![En French cleat: två lister vars sneda kanter hakar i varandra, och kortet med lister, längd, listhöjd, tjocklek, vinkel och spel.](shot:french-cleat)
+
+{{ui:frenchCleat.part}} skapar båda listerna sida vid sida, eller bara en: {{ui:frenchCleat.part.wall}} eller {{ui:frenchCleat.part.hanger}}. Båda ligger på sin stora yta och skrivs därför ut utan stöd. På vägglisten är den stora ytan med skruvskallarna vänd ut i rummet, på den andra är den vänd mot väggen. Om du vill foga ihop den andra med en kropp vänder du på den, sätter den lilla ytan på kroppens baksida och grupperar de två; ställ då {{ui:frenchCleat.screws}} på 0.
+
+{{ui:frenchCleat.angle}} är vinkeln mellan den sneda kanten och den stora ytan: en mindre hakar i djupare. Alla lister som ska passa ihop behöver samma vinkel och samma tjocklek. {{ui:frenchCleat.play}} gör listen för föremålet lite tjockare, så att föremålet inte skaver mot vägglisten. {{ui:frenchCleat.railHeight}} kan inte bli lägre än vad den sneda kanten kräver, och det sätts bara in så många skruvar som får plats. Hur mycket listerna bär beror på material, utskriftsinställningar, skruvar och vägg, så prova innan du hänger upp något tungt.
 
 ## VESA-platta
 
@@ -391,6 +405,8 @@ Under {{ui:foldingHandle.mount}} ställer {{ui:foldingHandle.mount.external}} f�
 ## Kabelkedja
 
 {{ui:shape.energyChain}} under {{ui:library.section.systems}} är en kabelkedja utskriven i ett stycke, liggande på sidan i en spiral; länkarna vrider sig på sina tappar redan från första lagret. En näbb på varje länks nedre innerplatta vilar på nästa länks botten: den håller kedjan rak, lite förbi rak så att den aldrig hänger åt andra hållet, och låter den bara böja åt ett håll, ner till minsta radien (R18 på 10 × 15, R27 på 15 × 20). 15 × 20 är 10 × 15 uppskalad: allt sett från sidan 1,5 gånger, allt på bredden 20/15 gånger.
+
+![En kabelkedja liggande i spiral med sina två ändstycken och dess kort med storlek, längd och tappspel.](shot:energy-chain)
 
 På kortet väljer du {{ui:energyChain.size}} och {{ui:energyChain.length}}: reglaget lägger till eller tar bort en länk i taget, och fältet tar en längd i den valda enheten, av hela länkar. Under står hur många länkar det blir och hur lång kedjan är, med {{ui:energyChain.ends}} från ena ändstyckets ytterkant till det andras, utan dem från ände till ände; högst 1500 mm. {{ui:energyChain.pinPlay}} är spelet runt varje tapp i sitt hål: hålet är kvar, tappen blir tunnare eller tjockare och det raka stoppet följer med, så kedjan blir rak vid varje spel. {{ui:energyChain.windows}} skär fönster i kanalens sidoväggar för en lättare kedja. Med {{ui:energyChain.ends}} får varje ände av spiralen ett ändstycke, ett U-fäste med fyra försänkta skruvhål (M3, M4 på 15 × 20), och deras två skjutluckor står bredvid kedjan. Får de inte plats där hamnar de i lediga hörn av byggplattan; kortet säger till när hela kedjan inte får plats på plattan.
 

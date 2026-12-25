@@ -19,6 +19,16 @@ export type SketchClipboardSelection =
 /** Space left between a pasted copy and its source; also the step offsets are rounded to, so a copy stays on the grid. */
 export const SKETCH_PASTE_GAP = 10;
 
+/**
+ * What the offsets of a pasted copy are whole multiples of: the 10 mm where the snap grid (`gridStep`, 0 for off) fits
+ * into them, else the grid's own step, as with bricks, inches and custom grids (Discussion #3034).
+ */
+function pasteOffsetStep(gridStep: number): number {
+  if (!(gridStep > 0)) return SKETCH_PASTE_GAP;
+  const steps = SKETCH_PASTE_GAP / gridStep;
+  return Math.abs(steps - Math.round(steps)) < 1e-6 ? SKETCH_PASTE_GAP : gridStep;
+}
+
 /** How close a pasted outline may come to an existing one before it counts as touching. */
 const PASTE_CLEARANCE = 1;
 /** How many steps out the search for a free spot goes before giving up. */
@@ -342,16 +352,18 @@ function edgeBounds(edges: Edge[]): Bounds | null {
  * it stays on the sketch plate. Images are only kept clear of the source, as
  * they never join anything. With no free spot, the copy goes right of its source.
  */
-export function freeSketchPasteOffset(profile: SketchProfile, clipboard: SketchClipboard, plate?: Bounds, gap = SKETCH_PASTE_GAP): Vec {
+export function freeSketchPasteOffset(profile: SketchProfile, clipboard: SketchClipboard, plate?: Bounds, gridStep = 0): Vec {
+  const offsetStep = pasteOffsetStep(gridStep);
+  const roundUp = (value: number) => Number((Math.ceil((value - 1e-6) / offsetStep) * offsetStep).toFixed(6));
+  const gap = roundUp(SKETCH_PASTE_GAP);
   const pastedEdges = outlineEdges(clipboard.points, clipboard.segments);
   const imageEdges = clipboard.images.flatMap((image) => [
     edge({ x: image.x - image.width / 2, z: image.z - image.depth / 2 }, { x: image.x + image.width / 2, z: image.z + image.depth / 2 }),
   ]);
   const extent = edgeBounds([...pastedEdges, ...imageEdges]);
   if (!extent) return { x: gap, z: gap };
-  const roundUp = (value: number) => Math.max(gap, Math.ceil((value - 1e-9) / gap) * gap);
-  const stepX = roundUp(extent.maxX - extent.minX + gap);
-  const stepZ = roundUp(extent.maxZ - extent.minZ + gap);
+  const stepX = roundUp(extent.maxX - extent.minX + SKETCH_PASTE_GAP);
+  const stepZ = roundUp(extent.maxZ - extent.minZ + SKETCH_PASTE_GAP);
   // Sort both edge lists once by minX so each candidate checks touching pairs in a sweep instead of O(n * m).
   const sortedPasted = [...pastedEdges].sort((a, b) => a.minX - b.minX);
   const existingEdges = outlineEdges(profile.points, profile.segments).sort((a, b) => a.minX - b.minX);

@@ -1,10 +1,14 @@
 import { exportFaceColors, multicolorExportSolids, resolvedExportColor, type PartColorSolid } from "@/lib/editorBooleans";
 import { boundsForPositions, cleanModelDimension, meshForShape, MIN_SHAPE_DIMENSION, type MeshData } from "@/lib/editorMeshCore";
+import { exportColorKey } from "@/lib/exportColors";
 import { t } from "@/lib/i18n";
 import { createLocalId } from "@/lib/localIds";
 import { meshFaceComponents, withCavitiesJoined } from "@/lib/meshPartCount";
 import { displayShapeName, keepDefaultName } from "@/lib/shapeCatalog";
 import { canonicalizeShape, cleanNearZero } from "@/lib/workplaneShapes";
+import { canPaintShape } from "@/lib/paint";
+import { paintedWorldMesh } from "@/lib/paintMesh";
+import { withFaceColors } from "@/lib/pieceOfPaintedBody";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /** Points this close (mm) are one when a mesh is taken apart into its loose pieces. */
@@ -84,13 +88,23 @@ function pieceColor(mesh: MeshData, faceIndices: readonly number[], solids: Part
 
 /** The loose pieces of a body as bodies of their own, or none when it hangs together. */
 export function separateMeshParts(shape: WorkplaneShape) {
-  const mesh = meshForShape(shape);
+  // A painted body goes with its paint cut in, and each piece takes its own faces' colours along.
+  const painted = shape.paint?.length && canPaintShape(shape) ? paintedWorldMesh(shape) : null;
+  const mesh = painted?.mesh ?? meshForShape(shape);
   // A closed cavity stays with the shell around it: torn out it became a body turned inside out (Antigravity round 31).
   const components = withCavitiesJoined(mesh, meshFaceComponents(mesh, SEPARATE_PARTS_VERTEX_TOLERANCE).filter((component) => component.length > 0), SEPARATE_PARTS_VERTEX_TOLERANCE);
   if (components.length <= 1) return [];
   const solids = shape.hole ? null : multicolorExportSolids(shape);
   const own = resolvedExportColor(shape);
   return components
-    .map((component, index) => meshComponentShape(shape, mesh, component, index, components.length, pieceColor(mesh, component, solids) ?? own))
+    .map((component, index) => {
+      if (painted) {
+        const colors = component.map((face) => painted.faceColors[face]);
+        const one = colors.every((color) => exportColorKey(color) === exportColorKey(colors[0]));
+        const part = meshComponentShape(shape, mesh, component, index, components.length, one ? colors[0] : own);
+        return part && withFaceColors(part, colors);
+      }
+      return meshComponentShape(shape, mesh, component, index, components.length, pieceColor(mesh, component, solids) ?? own);
+    })
     .filter((part): part is WorkplaneShape => Boolean(part));
 }

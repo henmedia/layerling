@@ -397,12 +397,12 @@ describe("round tops in rings, and the direction on top and bottom", () => {
 
   it("run a pattern standing out right up to the edge, over a finely refined run-out", () => {
     // Rope 3 mm high came down over a few long triangles at the edge, frayed; it runs out over the fade (1 mm) up to the
-    // edge, which stays where it was.
-    for (const [name, input, onTop] of [
+    // edge, which stays where it was: under a slope, flat as it is, in a saved design as made up to 1.213.0 over a fine grid.
+    for (const asIn1213 of [false, true]) for (const [name, input, onTop] of [
       ["box", box(40, 30, 40), (x: number, z: number) => 20 - Math.max(Math.abs(x), Math.abs(z))],
       ["cylinder", cylinder(20, 30, 96, true), (x: number, z: number) => 20 - Math.hypot(x, z)],
     ] as const) {
-      const result = applySurfaceTexture(input, { pattern: "rope", faces: ["top"] });
+      const result = applySurfaceTexture(input, { pattern: "rope", faces: ["top"], asIn1213 });
       expect(closed(result)).toMatchObject({ openEdges: 0, nonManifoldEdges: 0, shells: 1 });
       const v = result.vertices, I = result.indices;
       let nearEdge = 0;
@@ -410,10 +410,13 @@ describe("round tops in rings, and the direction on top and bottom", () => {
         if (y < 29.9) continue;
         const edge = onTop(x, z);
         if (edge < 0.02) expect(y - 30, `${name} on the edge`).toBeLessThan(0.05);
+        // No point over the slope (its height over the fade, a cylinder's edge taken in chords).
+        if (!asIn1213 && edge > 0 && edge < 1) expect(y - 30, name).toBeLessThan(3 * edge + 0.1);
         // Just past the run-out the rope stands high (round a cylinder its rings lie as they fall at the rim).
         if (edge > 1 && edge < 2) nearEdge = Math.max(nearEdge, y - 30);
       }
       expect(nearEdge, name).toBeGreaterThan(2);
+      if (!asIn1213) continue;
       // In the run-out the triangles are about a quarter of the fade across (the grid elsewhere: 0.8 mm).
       let inRunOut = 0;
       for (let t = 0; t < I.length; t += 3) {

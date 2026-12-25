@@ -60,7 +60,7 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /The (grating platform|entry stairs|caged ladder|picture frame|pattern plate|wall hook|snap peg|building part) (has no pieces|came out as no solid|is not a valid solid)/i, key: "error.solidNotValid" },
   // Building bricks (brickSolid.ts) and the Wall-System slot back and slot peg (skadisSolid.ts)
   { pattern: /The braille (text has no dots and no plate|(dots|plate) came out as no solid)/i, key: "error.solidNotValid" },
-  { pattern: /The (brick|gear) (has no outline|came out as no solid)|The slot back's slot is not a valid solid|The slot (back(?:'s slot)?|peg) came out as \d+ solids/i, key: "error.solidNotValid" },
+  { pattern: /The (brick|gear) (has no outline|came out as no solid)|The slot back's slot is not a valid solid|The slot (back(?:'s slot)?|peg) came out as \d+ solids|The [\w' -]{1,40} came out as \d+ solids or is not valid/i, key: "error.solidNotValid" },
   { pattern: /The (screw boss|snap-fit|latch|rib|pipe clamp|wall hook, slot back, slot peg or snap peg|building brick|egg|braille) is not a valid solid|The (screw boss|rib|gusset|pipe clamp|latch)[\w' -]{0,40} came out as \d+ solids|The snap-fit has neither hook nor catch/i, key: "error.solidNotValid" },
   // Energy chain exact pieces (energyChainSolid.ts)
   { pattern: /An energy chain layer has no height/i, key: "error.primitiveDimensions" },
@@ -258,6 +258,8 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /as a mesh it only gets plain walls inward/i, key: "shell.errorHollowGrid", values: (m) => ({ settings: hollowGridSettings(m.input ?? "") }) },
   { pattern: /The walls cannot be this thick for this body|Choose a thinner wall/i, key: "shell.errorTooThick" },
   { pattern: /This body cannot be hollowed with any wall thickness/i, key: "shell.errorCannotHollow" },
+  { pattern: /The halves of this egg are hollow already/i, key: "shell.errorHalvesHollow", values: () => ({ field: t("prop.bentTubeWall") }) },
+  { pattern: /The sketch is read otherwise than when this body was built/i, key: "status.revolveSettingsFailed" },
   { pattern: /The wall cannot be built outward on this body/i, key: "shell.errorOutward" },
   { pattern: /The finger scoops could not be built on this body/i, key: "shell.errorScoopsFailed" },
   { pattern: /Drawer rails need a body hollowed with one side open/i, key: "shell.errorRailsNeedSide" },

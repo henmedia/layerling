@@ -98,7 +98,7 @@ A IA trabalha com as mesmas funções que tu, pelo mesmo caminho que a tua opera
 | `layerling_move_object` | move um objeto para outro lugar na lista de objetos |
 | `layerling_shape_settings` | indica as definições de um ou mais tipos de forma, com unidades e limites; a IA consulta-as antes de as definir |
 | `layerling_create_shape` | cria uma forma: caixa, cilindro, texto (também curvo), rosca, engrenagem, corpo de esboço e todas as outras |
-| `layerling_import_file` | importa um ficheiro tal como a janela de importação faz: um OBJ ou 3MF colorido como um corpo por cor, um 3MF com vários objetos como um corpo por objeto |
+| `layerling_import_file` | importa um ficheiro tal como a janela de importação faz: um OBJ ou 3MF colorido como um corpo por cor, um 3MF com vários objetos como um corpo por objeto, um corpo que só fica fechado com todas as suas cores juntas como um único corpo pintado |
 | `layerling_add_font` | adiciona um tipo de letra próprio para texto a partir de um ficheiro TrueType, OpenType ou WOFF; fica no navegador e um desenho guarda apenas de A a Z, de a a z e as restantes letras que utiliza |
 | `layerling_list_fonts` | lista os tipos de letra integrados e os tipos de letra próprios, com id e nome |
 | `layerling_import_mesh` | traz uma malha de triângulos para o desenho |
@@ -153,6 +153,7 @@ A IA trabalha com as mesmas funções que tu, pelo mesmo caminho que a tua opera
 | `layerling_create_sbc_board` | coloca uma placa SBC nas dimensões reais, como {{ui:shape.sbcBoard}} na biblioteca de formas — 27 placas incluindo Raspberry Pi, Pico, Arduino, ESP32 e BIGTREETECH Pi, com os respetivos furos e conectores, a folga à volta dos conectores da extremidade, a posição e como furo para cortar uma caixa |
 | `layerling_create_fan` | coloca uma ventoinha nas dimensões reais, como {{ui:shape.fan}} na biblioteca de formas — 16 sopradores radiais e ventoinhas axiais (como a turbina 5015 ou a ventoinha axial 30 × 10); a entrada, a saída e os furos dos parafusos podem prolongar-se para cortar através de uma parede |
 | `layerling_create_folding_handle` | coloca uma pega dobrável de transporte, como {{ui:shape.foldingHandle}} na biblioteca de formas: impressa no local com as suas patilhas e pinos, numa face ou embutida num tabuleiro próprio |
+| `layerling_create_french_cleat` | coloca um French cleat, como {{ui:shape.frenchCleat}} na biblioteca de formas: uma ripa para a parede, uma para o objeto ou ambas, com bisel e furos de parafuso escareados |
 | `layerling_create_energy_chain` | coloca uma calha porta-cabos, como {{ui:shape.energyChain}} na biblioteca de formas: os elos em espiral impressos numa só peça, 10 × 15 ou 15 × 20, com terminais e portas se pretendido |
 | `layerling_reference_image` | adiciona uma imagem de referência a partir de uma imagem, tal como {{ui:import.referenceImage}} faz, ou move, roda, calibra (dois pontos da imagem e a sua distância real), atenua ou bloqueia uma — um guia que nunca é exportado nem impresso; `trace` transforma a sua parte escura ou clara num corpo de esboço assente nela |
 | `layerling_measure_section` | mede num plano de corte entre dois pontos que se encaixam ao contorno — espessura de parede, folgas, encaixes |
@@ -187,7 +188,7 @@ A IA trabalha com as mesmas funções que tu, pelo mesmo caminho que a tua opera
 | `layerling_delete_custom_shape` | remove uma forma personalizada; os corpos já inseridos mantêm-se |
 | `layerling_show_workplane` | oculta e mostra a base com a sua grelha, para uma imagem da parte inferior por exemplo (apenas a vista) |
 | `layerling_focus_mode` | ativa e desativa o modo de foco: oculta a barra de título e o rodapé para dar mais espaço (apenas a moldura do editor) |
-| `layerling_view_mode` | liga e desliga a pré-visualização (barras e painéis desaparecem, o plano de trabalho fica) ou a apresentação (só o modelo, ecrã inteiro) |
+| `layerling_view_mode` | liga e desliga a pré-visualização (barras e painéis desaparecem, o plano de trabalho fica) ou a apresentação (só o modelo, ecrã inteiro); guarda uma volta como vídeo ou GIF animado |
 | `layerling_detail_level` | lê ou define o nível de detalhe do editor ou do esboço: quantos auxiliares são desenhados à volta do modelo (apenas a vista) |
 | `layerling_set_section_view` | corta a vista ao longo de um plano para espreitar lá para dentro (apenas a vista, nada é cortado na realidade) |
 | `layerling_measurements` | mostra ou oculta as medidas da fita métrica e lista-as com os respetivos comprimentos, oculta ou mostra as medidas à volta da seleção como [[Q]] e escreve um comprimento para uma delas, o que move o corpo na sua extremidade tal como clicar no respetivo número |

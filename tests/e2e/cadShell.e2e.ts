@@ -667,4 +667,68 @@ describe("hollowing a solid with the real OCCT kernel", () => {
     }
     kernel.release(body);
   });
+
+  it("hollows a slightly tipped box or cylinder along its own sides (#3043)", () => {
+    const tilt = (shape: ShapeHandle, degX: number, degZ: number) => {
+      let cur = shape;
+      if (degX) {
+        const next = kernel.rotate(cur, { point: { x: 0, y: 0, z: 0 }, direction: { x: 1, y: 0, z: 0 } }, (degX * Math.PI) / 180);
+        kernel.release(cur);
+        cur = next;
+      }
+      if (degZ) {
+        const next = kernel.rotate(cur, { point: { x: 0, y: 0, z: 0 }, direction: { x: 0, y: 0, z: 1 } }, (degZ * Math.PI) / 180);
+        kernel.release(cur);
+        cur = next;
+      }
+      return cur;
+    };
+
+    const expectedBox = 20 * 20 * 20 - 16 * 16 * 18;
+    const expectedCylinder = Math.PI * 10 * 10 * 20 - Math.PI * 8 * 8 * 18;
+    for (const degrees of [5, 10, 15, 18]) {
+      const tippedBox = tilt(yUp(kernel.makeBox(20, 20, 20)), 0, degrees);
+      const hollowedBox = shellSolid(kernel, tippedBox, 2, "top");
+      expect(kernel.isValid(hollowedBox), `box ${degrees}°`).toBe(true);
+      expect(kernel.subShapeCount(hollowedBox, "solid"), `box ${degrees}°`).toBe(1);
+      expect(kernel.getVolume(hollowedBox), `box ${degrees}°`).toBeCloseTo(expectedBox, 1);
+
+      const tippedCylinder = tilt(yUp(kernel.makeCylinder(10, 20)), 0, degrees);
+      const hollowedCylinder = shellSolid(kernel, tippedCylinder, 2, "top");
+      expect(kernel.isValid(hollowedCylinder), `cylinder ${degrees}°`).toBe(true);
+      expect(kernel.subShapeCount(hollowedCylinder, "solid"), `cylinder ${degrees}°`).toBe(1);
+      expect(kernel.getVolume(hollowedCylinder), `cylinder ${degrees}°`).toBeCloseTo(expectedCylinder, 1);
+
+      [tippedBox, hollowedBox, tippedCylinder, hollowedCylinder].forEach((handle) => kernel.release(handle));
+    }
+
+    // A taller body tilted on two axes stayed inside shellBelowSlopedTop's slice range past 20° too.
+    const tall = tilt(yUp(kernel.makeBox(20, 20, 60)), 12, 8);
+    const hollowedTall = shellSolid(kernel, tall, 2, "top");
+    expect(kernel.isValid(hollowedTall)).toBe(true);
+    expect(kernel.subShapeCount(hollowedTall, "solid")).toBe(1);
+    expect(kernel.getVolume(hollowedTall)).toBeCloseTo(20 * 20 * 60 - 16 * 16 * 58, 1);
+    [tall, hollowedTall].forEach((handle) => kernel.release(handle));
+  });
+
+  it("hollows a leaning prism with a flat bottom and sloped top along its leaning walls (#3043)", () => {
+    // A tilted 20 x 20 x 40 box trimmed flat at y = 0 and sloped at the top: flat bottom, sloped top, leaning walls.
+    // Its horizontal slices have identical area at every height, so area alone would mistake it for an upright prism.
+    const raw = kernel.rotate(
+      yUp(kernel.makeBox(20, 20, 40)),
+      { point: { x: 0, y: 0, z: 0 }, direction: { x: 0, y: 0, z: 1 } },
+      (12 * Math.PI) / 180,
+    );
+    const cutBottom = kernel.translate(kernel.makeBox(120, 40, 120), -60, -34, -60);
+    const body = kernel.cut(raw, cutBottom);
+    const hollowed = shellSolid(kernel, body, 2, "top");
+    const closed = shellSolid(kernel, body, 2, "none");
+    expect(kernel.isValid(hollowed)).toBe(true);
+    expect(kernel.subShapeCount(hollowed, "solid")).toBe(1);
+    // Opening the tilted top removes only its ~20 x 20 x 2 mm lid (not a vertical punch out the side wall).
+    const lid = kernel.getVolume(closed) - kernel.getVolume(hollowed);
+    expect(lid).toBeGreaterThan(15 * 15 * 2);
+    expect(lid).toBeLessThan(21 * 21 * 2.2);
+    [raw, cutBottom, body, hollowed, closed].forEach((handle) => kernel.release(handle));
+  });
 });

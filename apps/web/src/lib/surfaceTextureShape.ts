@@ -250,8 +250,8 @@ export const SURFACE_TEXTURE_LABELS: {
     flemish: "surfaceTexture.bondFlemishHint",
   },
   sidingBoards: { level: "surfaceTexture.sidingLevel", upright: "surfaceTexture.sidingUpright" },
-  roofType: { shingles: "surfaceTexture.roofShingles", shakes: "surfaceTexture.roofShakes", slate: "surfaceTexture.roofSlate", tiles: "surfaceTexture.roofTiles", beaver: "surfaceTexture.roofBeaver", metal: "surfaceTexture.roofMetal" },
-  roofTypeHint: { shingles: "surfaceTexture.roofShinglesHint", shakes: "surfaceTexture.roofShakesHint", slate: "surfaceTexture.roofSlateHint", tiles: "surfaceTexture.roofTilesHint", beaver: "surfaceTexture.roofBeaverHint", metal: "surfaceTexture.roofMetalHint" },
+  roofType: { shingles: "surfaceTexture.roofShingles", shakes: "surfaceTexture.roofShakes", slate: "surfaceTexture.roofSlate", tiles: "surfaceTexture.roofTiles", sTile: "surfaceTexture.roofSTile", beaver: "surfaceTexture.roofBeaver", metal: "surfaceTexture.roofMetal" },
+  roofTypeHint: { shingles: "surfaceTexture.roofShinglesHint", shakes: "surfaceTexture.roofShakesHint", slate: "surfaceTexture.roofSlateHint", tiles: "surfaceTexture.roofTilesHint", sTile: "surfaceTexture.roofSTileHint", beaver: "surfaceTexture.roofBeaverHint", metal: "surfaceTexture.roofMetalHint" },
   timberBracing: { none: "surfaceTexture.timberNone", braces: "surfaceTexture.timberBraces", cross: "surfaceTexture.timberCross", knee: "surfaceTexture.timberKnee", mixed: "surfaceTexture.timberMixed" },
   timberBracingHint: {
     none: "surfaceTexture.timberNoneHint",
@@ -347,7 +347,9 @@ export function looseBrickColors(bundle: WorkplaneShape): { brick?: string; plas
 
 /** Which part of a bundle with loose bricks is the body they lie on; -1 when it was taken out or made another. */
 function looseBricksBody(bundle: WorkplaneShape, entry: EdgeTreatmentHistoryEntry) {
-  return (bundle.groupedShapes ?? []).findIndex((part) => part.kind === entry.before.kind && part.name === entry.before.name);
+  // A cylinder out of a bundle stretched one way is an ellipse.
+  const kinds: ShapeKind[] = entry.before.kind === "cylinder" ? ["cylinder", "ellipse"] : [entry.before.kind];
+  return (bundle.groupedShapes ?? []).findIndex((part) => kinds.includes(part.kind) && part.name === entry.before.name);
 }
 
 /** Where a brick lies on its body, mm: its middle and one corner as seen from the body, so a brick moved, turned or resized shows. */
@@ -378,6 +380,20 @@ export function looseBricksChanged(bundle: WorkplaneShape | null | undefined) {
     || Boolean(brick.hidden || brick.hole || brick.paint?.length || brick.edgeTreatments?.length || brick.edgeTreatmentHistory?.length || brick.surfaceTexture || brick.groupedShapes?.length)
     || brickPlace(parts[at], brick).some((value, k) => Math.abs(value - made[index * 6 + k]) > 0.02)
   ));
+}
+
+/**
+ * The history for a bundle with loose bricks that is built again from its opened parts. Those take over the size and the
+ * mirroring the bundle had, so the places of the bricks nobody worked on are noted anew: `original` is the bundle before
+ * it was opened. Empty for any other shape, and when someone did work on the bricks.
+ */
+export function reopenedLooseBricks(original: WorkplaneShape): Pick<WorkplaneShape, "edgeTreatmentHistory"> {
+  const entry = surfaceTextureEntry(original);
+  if (!entry?.feature.looseParts || looseBricksChanged(original)) return {};
+  const at = looseBricksBody(original, entry);
+  const parts = restoreGroupedChildren(original);
+  const looseParts = parts.filter((_, index) => index !== at).flatMap((brick) => brickPlace(parts[at], brick));
+  return { edgeTreatmentHistory: [...original.edgeTreatmentHistory!.slice(0, -1), { ...entry, feature: { ...entry.feature, looseParts } }] };
 }
 
 /**

@@ -28,6 +28,7 @@ import { createTeardropGeometry, teardropHeightForTipAngle } from "@/lib/teardro
 import { createPortGeometry } from "@/lib/portGeometry";
 import { createLoftGeometry } from "@/lib/loftGeometry";
 import { createArrowGeometry } from "@/lib/arrowShape";
+import { createProfileBarGeometry } from "@/lib/profileBar";
 import { createScrewHoleGeometry } from "@/lib/screwHoleGeometry";
 import { createHoneycombGeometry } from "@/lib/honeycombGeometry";
 import { createRoundedBoxGeometry } from "@/lib/roundedBoxGeometry";
@@ -45,10 +46,11 @@ import { createWindowFrameGeometry } from "@/lib/windowFrameGeometry";
 import { createVesaPlateGeometry } from "@/lib/vesaPlate";
 import { createPipeClampGeometry } from "@/lib/pipeClamp";
 import { createCagedLadderGeometry } from "@/lib/cagedLadderGeometry";
+import { createHouseRoofGeometry } from "@/lib/houseRoofGeometry";
 import { createEntryStairsGeometry } from "@/lib/entryStairsGeometry";
 import { createGratingPlatformGeometry } from "@/lib/gratingPlatformGeometry";
-import { BRICK_LIBRARY_ENTRIES, brickEntrySettings } from "@/lib/brick";
-import { createBrickGeometry } from "@/lib/brickGeometry";
+import { BRICK_LIBRARY_ENTRIES, brickEntrySettings, brickIsCutter, type BrickSettings } from "@/lib/brick";
+import { brickManifold, createBrickGeometry } from "@/lib/brickGeometry";
 import { createBrailleGeometry } from "@/lib/brailleGeometry";
 import manifoldModule from "manifold-3d";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -619,6 +621,15 @@ describe("palette icons", () => {
         height: 8,
         dovetailNeckWidth: 16,
       }),
+    });
+    render({
+      // An I beam seen from its end, a little turned, so the section reads at once (Discussion #3039).
+      name: "apps/web/public/assets/editor/shape-icons-gray/profileBar.png",
+      height: 20,
+      lay: false,
+      azimuth: 32,
+      elevation: 22,
+      build: () => createProfileBarGeometry({ width: 20, height: 20, depth: 34, profileBarType: "i", profileBarWeb: 4, profileBarFlange: 4, profileBarRadius: 1.5 }),
     });
     render({
       // A post with its hole and four gussets, from above so the hole shows.
@@ -1333,6 +1344,35 @@ describe("palette icons of the Nordic Hook and the tools beside the shapes", () 
   });
 });
 
+describe("palette icon of the French cleat", () => {
+  it("renders the two rails from the end at a slant, the hanger hooked over the wall rail", async () => {
+    const runtime = await manifoldModule();
+    runtime.setup();
+    const { Manifold, CrossSection } = runtime;
+    const { FRENCH_CLEAT_DEFAULTS, frenchCleatSection } = await import("@/lib/frenchCleat");
+    const { angle, thickness, play } = FRENCH_CLEAT_DEFAULTS;
+    // Lower than the default, so that the slopes are large enough to be read in an icon.
+    const railHeight = 24;
+    const length = 40;
+    const cot = 1 / Math.tan((angle * Math.PI) / 180);
+    // As they hang on the wall, seen from the room at a slant: [off the wall, up], the slopes a little apart.
+    const wall = frenchCleatSection({ angle, railHeight }, thickness).map(([z, y]): [number, number] => [thickness - y, z]);
+    const seat = 2 * railHeight - (thickness - 2) * cot + 7;
+    const hanger = frenchCleatSection({ angle, railHeight }, thickness + play).map(([z, y]): [number, number] => [y, seat - z]);
+    const solids = [wall, hanger].map((corners) => Manifold.extrude(new CrossSection([corners], "NonZero"), length).rotate([90, 0, 90]));
+    const geometry = await kernelGeometry(Manifold.union(solids));
+    geometry.computeBoundingBox();
+    render({
+      name: "apps/web/public/assets/editor/shape-icons-gray/frenchCleat.png",
+      height: geometry.boundingBox!.max.y,
+      lay: false,
+      azimuth: 55,
+      elevation: 24,
+      build: () => geometry,
+    });
+  });
+});
+
 describe("palette icon of the picture frame", () => {
   it("renders the frame upright, its face towards the viewer", () => {
     const natural = pictureFrameNaturalSize({});
@@ -1413,6 +1453,20 @@ describe("palette icon of the caged ladder", () => {
   });
 });
 
+describe("palette icon of the house roof", () => {
+  it("renders a hip roof with a thick edge at its eaves, its long side and one hipped end towards the viewer", () => {
+    const roof = { width: 30, depth: 21, height: 13, houseRoofType: "hip" as const, houseRoofEdge: 2 };
+    render({
+      name: "apps/web/public/assets/editor/shape-icons-gray/houseRoof.png",
+      height: roof.height,
+      lay: false,
+      azimuth: 35,
+      elevation: 24,
+      build: () => createHouseRoofGeometry(roof),
+    });
+  });
+});
+
 describe("palette icon of the entry stairs", () => {
   it("renders concrete stairs with a landing and handrails on both sides, the steps towards the viewer", async () => {
     // Joined by the kernel into one body, as the editor shows it; four steps and thicker rails so they read at icon size.
@@ -1464,9 +1518,22 @@ describe("palette icons of the building bricks", () => {
     const runtime = await manifoldModule();
     runtime.setup();
     rememberManifoldRuntime(runtime);
+    const { BufferGeometry, Float32BufferAttribute } = await import("three");
+    const cutPlateTurnedOver = (cutter: BrickSettings) => {
+      const plate = brickManifold(runtime, { ...cutter, brickType: "block", brickPlates: 1, brickStuds: "none", brickHollow: false });
+      // The kernel's z up to the editor's y up, the underside on top.
+      const mesh = plate.subtract(brickManifold(runtime, cutter)).rotate([90, 0, 0]).getMesh();
+      const geometry = new BufferGeometry();
+      geometry.setAttribute("position", new Float32BufferAttribute(Array.from(mesh.triVerts).flatMap((at) => Array.from(mesh.vertProperties.slice(at * mesh.numProp, at * mesh.numProp + 3))), 3));
+      geometry.computeBoundingBox();
+      geometry.translate(0, -geometry.boundingBox!.min.y, 0);
+      geometry.computeVertexNormals();
+      return geometry;
+    };
     for (const entry of BRICK_LIBRARY_ENTRIES) {
       const settings = brickEntrySettings(entry.id);
-      const geometry = createBrickGeometry(settings);
+      // A part that is taken out of a shape shows what it leaves: a plate turned over, with the holes or the hollow in it.
+      const geometry = brickIsCutter(settings.brickType) ? cutPlateTurnedOver(settings) : createBrickGeometry(settings);
       geometry.computeBoundingBox();
       const box = geometry.boundingBox!;
       const flat = geometry.index ? geometry.toNonIndexed() : geometry;

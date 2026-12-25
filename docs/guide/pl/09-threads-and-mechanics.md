@@ -121,6 +121,8 @@ Koło zębate, sprzęgło Hirtha i koło pasowe pasują na wałek silnika ze śc
 
 {{ui:shape.bearing}} w sekcji {{ui:library.section.mechanics}} tworzy łożysko ślizgowe do druku w jednym kawałku z dwóch oddzielnych koncentrycznych pierścieni leżących płasko na stole bez podpór. Domyślnie ma rozmiar 608 (8 mm {{ui:prop.bearingBore}}, 22 mm {{ui:prop.bearingOuterDiameter}}, 7 mm {{ui:prop.bearingWidth}}), oferuje {{ui:prop.bearingPreset}} i pozwala dowolnie zmieniać wszystkie wymiary. Występ V 45° na pierścieniu wewnętrznym wchodzi w rowek zewnętrznego ({{ui:prop.bearingRidgeDepth}}) z luzem promieniowym ({{ui:prop.bearingClearance}}, z luzu drukarki lub 0,4 mm). Oba pierścienie pozostają osobnymi bryłami w dokładnym modelu CAD, w eksporcie STEP i w kontroli luzu ({{ui:clearance.splitParts}}).
 
+![Łożysko z dwóch oddzielnych pierścieni drukowanych w jednym kawałku, w ustawieniach rozmiar standardowy, otwór, średnica zewnętrzna i szerokość.](shot:bearing)
+
 ## Sprężyny
 
 {{ui:shape.spring}} ma {{ui:prop.turns}} i {{ui:prop.wire}}. Razem z wysokością decydują, jak miękka jest sprężyna. {{ui:prop.springHand}} ustawia, w którą stronę biegnie drut: {{ui:spring.right}}, jak zwykła sprężyna naciskowa, albo {{ui:spring.left}}.
@@ -284,7 +286,7 @@ Pasuje do tablic perforowanych IKEA Skådis: szczeliny 5 × 15 mm w siatce 40 mm
 
 {{ui:prop.skadisHookStyle}} daje płytce własny uchwyt z przodu, na tych samych hakach: {{ui:skadis.styleStandard}} to sama płytka jak dotąd, {{ui:skadis.styleJ}} ramię wygięte w górę (z {{ui:prop.skadisOpening}} na słuchawki lub kable), {{ui:skadis.styleDouble}} dwa proste ramiona z podniesionym końcem, {{ui:skadis.styleFork}} dwa zęby z {{ui:prop.skadisForkGap}} na szczypce lub śrubokręty, {{ui:skadis.styleShelf}} mała półka z podniesioną przednią krawędzią, a {{ui:skadis.stylePins}} rząd kołków z gałkami na klucze; {{ui:prop.skadisArm}} (wlicza się do głębokości, płytka zachowuje grubość), {{ui:prop.skadisArmThickness}} i {{ui:prop.skadisTip}} dopasowują je do większych rzeczy, w granicach szerokości i wysokości płytki.
 
-{{ui:prop.skadisSnapLock}} trzyma haczyk w tablicy, gdy coś z niego zdejmujesz; jest wyłączony, dopóki go nie włączysz. Z tyłu płytki, nad każdym haczykiem górnego rzędu, wycięty jest sprężysty języczek, a gdy haczyk opadnie na miejsce, jego występ zatrzaskuje się w górnym końcu szczeliny. Aby zdjąć haczyk, pociągnij go do siebie i mocno unieś. Płytka zakrywa wtedy całą szczelinę, dlatego haczyki są na niej 9 mm niżej, a ona ma co najmniej 11 mm szerokości, 26 mm wysokości i 4 mm grubości. Drukuj taki haczyk na stojąco, tak jak wisi, z podporami tylko pod haczykami: na leżąco, przodem do dołu, języczek drukowałby się w powietrzu. Do pojedynczego kołka, który się zatrzaskuje, służy {{ui:shape.skadisSnapPeg}}.
+{{ui:prop.skadisSnapLock}} trzyma haczyk w tablicy, gdy coś z niego zdejmujesz; jest wyłączony, dopóki go nie włączysz. Z tyłu płytki, nad każdym haczykiem górnego rzędu, wycięty jest sprężysty języczek, a gdy haczyk opadnie na miejsce, jego występ zatrzaskuje się w górnym końcu szczeliny. Aby zdjąć haczyk, pociągnij go do siebie i mocno unieś. Najłatwiej jest wsunąć paznokieć za ścięty górny brzeg języczka: pociągnij języczek do siebie i unieś. Płytka zakrywa wtedy całą szczelinę, dlatego haczyki są na niej 9 mm niżej, a ona ma co najmniej 11 mm szerokości, 26 mm wysokości i 4 mm grubości. Drukuj taki haczyk na stojąco, tak jak wisi, z podporami tylko pod haczykami: na leżąco, przodem do dołu, języczek drukowałby się w powietrzu. Do pojedynczego kołka, który się zatrzaskuje, służy {{ui:shape.skadisSnapPeg}}.
 
 Przyłóż to, co ma trzymać – kubek, półkę, pudełko – do przodu płytki i zgrupuj oba w jedną część. Aby powiesić, wsuń haczyki prosto w szczeliny i pozwól części opaść; unieś ją, aby zdjąć. Drukuj ją leżącą na przodzie, haczykami do góry, z podporami pod wargami, które sięgają w dół za tablicą.
 
@@ -300,7 +302,7 @@ Pojemnik i kubek dostają więcej haczyków, gdy rosną: rozciągnięte wszerz d
 
 {{ui:prop.skadisHookEveryRow}}: Każdy rząd z tyłu dostaje haczyk z wargą zamiast zwykłego kołka, więc duże, ale lekkie pudełko lub kubek trzyma się w każdym rzędzie i nie odstaje u dołu. Wszystkie wargi wsuwają się za płytę jednocześnie, gdy go zawieszasz.
 
-{{ui:prop.skadisSnapLock}}: Sprężysty języczek w tylnej ściance zatrzaskuje się w szczelinie nad każdym górnym haczykiem, więc pudełko lub kubek zostaje w tablicy, gdy coś z niego wyjmujesz. Aby je zdjąć, pociągnij je do siebie i mocno unieś. Tylna ścianka ma wtedy co najmniej 4 mm grubości, co zabiera trochę miejsca w środku; część ma co najmniej 11 mm szerokości i 26 mm wysokości, a haczyki są na niej 9 mm niżej. Drukuj ją na stojąco, z podporami tylko pod haczykami, nie w cienkich szczelinach.
+{{ui:prop.skadisSnapLock}}: Sprężysty języczek w tylnej ściance zatrzaskuje się w szczelinie nad każdym górnym haczykiem, więc pudełko lub kubek zostaje w tablicy, gdy coś z niego wyjmujesz. Aby je zdjąć, pociągnij je do siebie i mocno unieś. Najłatwiej jest wsunąć paznokieć za ścięty górny brzeg języczka: pociągnij języczek do siebie i unieś. Tylna ścianka ma wtedy co najmniej 4 mm grubości, co zabiera trochę miejsca w środku; część ma co najmniej 11 mm szerokości i 26 mm wysokości, a haczyki są na niej 9 mm niżej. Drukuj ją na stojąco, z podporami tylko pod haczykami, nie w cienkich szczelinach.
 
 {{ui:prop.skadisHookMarks}} pozwala wybrać, która szczelina z tyłu dostaje haczyk, kołek albo nic, na płytce z haczykami tak samo jak na pudełku i kubku. Po włączeniu siatka pokazuje każde miejsce widziane od przodu, górny rząd na górze, wypełnione tak, jak miała je część; kliknięcie zmienia haczyk w kołek, kołek w nic, a nic znów w haczyk. Haczyk ma wargę za płytą i niesie część, kołek tylko leży w szczelinie i trzyma część prosto. Wiersz pod szerokością liczy wtedy haczyki, kołki i puste miejsca, a bez żadnego haczyka panel ostrzega. Po powiększeniu części nowe miejsca dostają to, co część postawiłaby sama; po wyłączeniu znów rozmieszcza wszystkie sama.
 
@@ -345,6 +347,18 @@ Prościej z {{ui:prop.tClipSeatHole}} we właściwościach gniazda: ustaw {{ui:p
 ### Snap Peg
 
 {{ui:shape.skadisSnapPeg}} to pojedynczy kołek do wieszania rzeczy, który zatrzaskuje się w szczelinie. Dzięki temu zostaje w tablicy, gdy coś z niego zdejmujesz. Drukuj go na leżąco, tak jak jest wstawiany; nie potrzebuje podpór. Wciśnij go w szczelinę noskiem w dół, aż kliknie: cienka sprężyna u góry dociska kołek w dół, a nosek opada za tablicę. Aby go zdjąć, mocno go unieś, pokonując sprężynę, i wyciągnij. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} i {{ui:prop.skadisTip}} określają ramię. Zmierz tablicę dla pola {{ui:prop.skadisBoard}}, a {{ui:prop.skadisClearance}} zmniejsz, gdy kołek się chwieje, lub zwiększ, gdy trudno go wcisnąć.
+
+![Kształt Nordic Hook z częścią ustawioną na „Kołek zatrzaskowy” i jego ustawienia: długość ramienia, grubość ramienia i wysokość końcówki.](shot:skadis-snap-peg)
+
+### French cleat
+
+{{ui:shape.frenchCleat}} w {{ui:library.section.wallSystem}} wiesza rzeczy na ścianie tak, że można je znowu zdjąć: to dwie listwy, każda z jedną skośną krawędzią. Jedną przykręca się do ściany skosem do góry, pochylonym ku ścianie, druga jest skosem w dół z tyłu tego, co tam wisi. Ciężar dociska skosy do siebie, a przedmiot do ściany.
+
+![French cleat: dwie listwy, których skosy zaczepiają się o siebie, i karta z listwami, długością, wysokością listwy, grubością, kątem i luzem.](shot:french-cleat)
+
+{{ui:frenchCleat.part}} tworzy obie listwy obok siebie albo tylko jedną: {{ui:frenchCleat.part.wall}} lub {{ui:frenchCleat.part.hanger}}. Obie leżą na swojej dużej powierzchni, więc drukują się bez podpór. W listwie ściennej duża powierzchnia z łbami śrub jest zwrócona do pokoju, w drugiej do ściany. Aby połączyć tę drugą z bryłą, odwróć ją, przyłóż małą powierzchnią do tyłu bryły i zgrupuj obie; ustaw do tego {{ui:frenchCleat.screws}} na 0.
+
+{{ui:frenchCleat.angle}} to kąt między skosem a dużą powierzchnią: przy mniejszym listwy zaczepiają się głębiej. Wszystkie listwy, które mają do siebie pasować, potrzebują tego samego kąta i tej samej grubości. {{ui:frenchCleat.play}} sprawia, że listwa do przedmiotu jest trochę grubsza, żeby przedmiot nie ocierał się o listwę ścienną. {{ui:frenchCleat.railHeight}} nie może być mniejsza, niż wymaga skos, a śrub jest tylko tyle, ile się zmieści. To, ile listwy utrzymają, zależy od materiału, ustawień druku, śrub i ściany, więc wypróbuj je, zanim powiesisz coś ciężkiego.
 
 ## Płytka VESA
 
@@ -391,6 +405,8 @@ W {{ui:foldingHandle.mount}} opcja {{ui:foldingHandle.mount.external}} stawia uc
 ## Prowadnik kabli
 
 {{ui:shape.energyChain}} w {{ui:library.section.systems}} to prowadnik kabli drukowany w jednym kawałku, leżący na boku w spirali; jego ogniwa obracają się na sworzniach od pierwszej warstwy. Dziób na dolnej płytce wewnętrznej każdego ogniwa opiera się o dno następnego: trzyma prowadnik prosto, trochę poza prostą, żeby nigdy nie opadał w drugą stronę, i pozwala zginać go tylko w jedną stronę, do najmniejszego promienia (R18 w 10 × 15, R27 w 15 × 20). 15 × 20 to przeskalowany 10 × 15: wszystko widziane z boku 1,5 raza, wszystko w szerokości 20/15 raza.
+
+![Prowadnik kabli leżący spiralnie z dwiema końcówkami i jego karta z rozmiarem, długością i luzem sworznia.](shot:energy-chain)
 
 Na jego karcie wybierasz {{ui:energyChain.size}} i {{ui:energyChain.length}}: suwak dodaje lub zabiera po jednym ogniwie, a pole przyjmuje długość w wybranej jednostce, z całych ogniw. Pod spodem karta podaje, ile to ogniw i jak długi jest prowadnik, z {{ui:energyChain.ends}} od zewnętrznej krawędzi jednej końcówki do drugiej, bez nich od końca do końca; najwyżej 1500 mm. {{ui:energyChain.pinPlay}} to szczelina wokół sworznia w otworze: otwór zostaje, sworzeń cienieje lub grubieje, a prosty ogranicznik się dopasowuje, więc prowadnik zostaje prosty przy każdym luzie. {{ui:energyChain.windows}} wycina okna w ściankach bocznych kanału dla lżejszego prowadnika. Z {{ui:energyChain.ends}} każdy koniec spirali dostaje końcówkę, uchwyt U z czterema otworami pod łby stożkowe (M3, w 15 × 20 M4), a ich dwoje przesuwnych drzwiczek stoi obok prowadnika. Gdy się tam nie mieszczą, trafiają do wolnych narożników stołu; karta mówi, gdy cały prowadnik nie mieści się na stole.
 

@@ -313,6 +313,8 @@ async function callTool(name, args) {
       return bridgeCommand("create_fan", args, 60000);
     case "layerling_create_folding_handle":
       return bridgeCommand("create_folding_handle", args, 60000);
+    case "layerling_create_french_cleat":
+      return bridgeCommand("create_french_cleat", args, 60000);
     case "layerling_create_energy_chain":
       return bridgeCommand("create_energy_chain", args, 120000);
     case "layerling_measure_section":
@@ -372,7 +374,8 @@ async function callTool(name, args) {
     case "layerling_focus_mode":
       return bridgeCommand("focus_mode", args);
     case "layerling_view_mode":
-      return bridgeCommand("view_mode", args);
+      // A film of the turn (Discussion #3031) is drawn picture by picture: minutes with a large design on a slow computer.
+      return args?.save ? bridgeCommand("view_mode", args, 600000) : bridgeCommand("view_mode", args);
     case "layerling_detail_level":
       return bridgeCommand("detail_level", args);
     case "layerling_measurements":

@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { displayYTurn } from "@/lib/displayAxes";
 import { pressedKey } from "@/lib/keyPressed";
 import type { PlacementWorkplane } from "@/lib/placementWorkplane";
 import { cleanNearZero, cleanRotationDegrees, meshYawDegrees } from "@/lib/workplaneShapes";
@@ -48,20 +49,32 @@ export function composedShapeRotation(outer: ShapeRotation, inner: ShapeRotation
   return rotationPatchFromQuaternion(quaternionForShape(outer).multiply(quaternionForShape(inner)));
 }
 
+/** A body's own angle about X, Y or Z as the panel shows it. `axis` is the inside one: z is the panel's Y, which counts the other way (#182). */
+export function shownTurn(shape: ShapeRotation, axis: "x" | "y" | "z") {
+  return signedDegrees(axis === "x" ? shape.rotationX ?? 0 : axis === "z" ? displayYTurn(shape.rotationZ ?? 0) : shape.rotation);
+}
+
 /**
- * The angle a typed turn at a rotation arrow starts from (#2579). A typed value is the body's angle about that axis only
- * while the other two angles are 0, because then the arrow's axis is the field's own; a body already turned about another
- * axis is turned by what is typed, so the field starts at 0.
+ * The axis a rotation arrow turns about, pointing so that a turn counts as the panel's angles do: inside, z runs towards
+ * the viewer and the user's Y towards the back (#182). What is typed at the arrow, the angle shown while it is dragged and a
+ * notch of the mouse wheel all count about it.
+ */
+export function turnArrowVector(axis: "x" | "y" | "z", frame: { xAxis: THREE.Vector3; yAxis: THREE.Vector3; zAxis: THREE.Vector3 }) {
+  if (axis === "x") return frame.xAxis.clone().normalize();
+  if (axis === "z") return frame.zAxis.clone().normalize().negate();
+  return frame.yAxis.clone().normalize();
+}
+
+/**
+ * The angle a typed turn at a rotation arrow starts from (#2579), as the panel shows it. A typed value is the body's
+ * angle about that axis only while the other two angles are 0, because then the arrow's axis is the field's own; a body
+ * already turned about another axis is turned by what is typed, so the field starts at 0.
  */
 export function typedTurnBase(shape: ShapeRotation, axis: "x" | "y" | "z", onBasePlane = true) {
   // On a raised or side-face workplane the arrows follow its axes, not the field's own.
   if (!onBasePlane) return 0;
-  const x = shape.rotationX ?? 0;
-  const y = shape.rotation;
-  const z = shape.rotationZ ?? 0;
-  if (axis === "x") return y === 0 && z === 0 ? x : 0;
-  if (axis === "z") return x === 0 && y === 0 ? z : 0;
-  return x === 0 && z === 0 ? y : 0;
+  const others = (["x", "y", "z"] as const).filter((other) => other !== axis);
+  return others.every((other) => shownTurn(shape, other) === 0) ? shownTurn(shape, axis) : 0;
 }
 
 /** The turn in degrees a typed value makes from that base: an unedited field (shown to two decimals, as an angle is kept) turns nothing. */

@@ -16,7 +16,7 @@ import {
   type V3,
 } from "@/lib/meshSurfaceFit";
 import { cylinderInstead, defaultTolerance, freeformShare, isSlightCone, meshDiagonal, type MeshSegmentation, segmentMesh, summarizeSegmentation, type SegmentationSummary, weldMesh } from "@/lib/meshSurfaceSegments";
-import { angleRound, buildTopology, type ForcedCuts, type MeshTopology, type Piece, solveOnto } from "@/lib/meshSurfaceTopology";
+import { angleRound, buildTopology, type ForcedCuts, type MeshTopology, type Piece, exactlyOnto, solveOnto, withExactEdges } from "@/lib/meshSurfaceTopology";
 import { EXACT_MESH_FREEFORM_MESSAGE, EXACT_MESH_TIME_MESSAGE } from "@/lib/cadMeshExactMessages";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
 
@@ -68,12 +68,23 @@ export type ExactMeshOptions = {
    */
   requireCurved?: boolean;
   /**
+   * Return null once every round face found had to be given up, without building the mesh from its triangles: the
+   * caller has a quicker way to a body of flat faces (flatMeshSolid). requireCurved ends there as well.
+   */
+  flatElsewhere?: boolean;
+  /**
    * No saved edge or face number refers to the solid: set by Make exact and the STEP export, whose body is a new one.
    * Rings, and cones that come to a point, are then rebuilt that otherwise come out as strips, as facets or not at
    * all. The edge tool leaves it out: it rebuilds a mesh again to change a fillet saved on it, and finds the edges by
    * the numbers the same rebuild gave them.
    */
   freeNumbers?: boolean;
+  /**
+   * The edges on their surfaces to a billionth of a millimetre, so that the kernel can round them and a rim comes out as
+   * one circle instead of two arcs (withExactEdges). That gives the body other edge numbers: always with `freeNumbers`,
+   * and the edge tool asks for it only where the body it numbered refuses a treatment.
+   */
+  exactEdges?: boolean;
   /** Set by the rebuild itself where it looks for slightly tapered faces (withSlightCones). */
   slightCones?: boolean;
   /** Called when the time ran out on the way, whether there is a result or not. */
@@ -151,7 +162,7 @@ function rebuild(cad: OcctKernel, positions: ArrayLike<number>, indices: ArrayLi
   // Mostly freeform (a figure, a sculpted shape): no surfaces to find, and thousands of facets are what the mesh is
   // already. One try for what there is; no second.
   const doubtful = found.doubtful;
-  const freeform = doubtful > 0.5;
+  const freeform = doubtful > FREEFORM_SHARE;
   // The search had all its time (three quarters of the whole): what it had not reached yet is facets, and so is in
   // doubt. That says nothing about the mesh, only that the time was short.
   const searchCut = found.seg.timedOut === true || found.cut === true || (options.budgetMs !== undefined && Date.now() - startedAt >= options.budgetMs * 0.75);
@@ -171,7 +182,7 @@ function rebuild(cad: OcctKernel, positions: ArrayLike<number>, indices: ArrayLi
     if (searchCut) throw new Error(EXACT_MESH_TIME_MESSAGE);
     throw new Error(`${EXACT_MESH_FREEFORM_MESSAGE} (${Math.floor(100 * (1 - doubtful))} %)`);
   }
-  if (options.requireCurved && (freeform || seg.regions.every((region) => region.facet || region.surface.kind === "plane"))) {
+  if (options.requireCurved && (freeform || !hasCurvedRegion(seg))) {
     return null;
   }
   const gap = chordGap(seg);
@@ -227,7 +238,15 @@ function solidFrom(cad: OcctKernel, found: { seg: MeshSegmentation }, options: E
       return outOfTime(options);
     }
     const attemptMark = cad.checkpoint();
-    const built = buildSolid(cad, seg, topology, meshVolume, meshArea, gap, overdue, options.freeNumbers === true, options.debug);
+    const build = (edges: MeshTopology) => buildSolid(cad, seg, edges, meshVolume, meshArea, gap, overdue, options.freeNumbers === true, options.debug);
+    const exactEdges = options.exactEdges === true || options.freeNumbers === true;
+    let built = build(exactEdges ? withExactEdges(topology, seg.tolerance) : topology);
+    // What does not close with them is built as it always was, before a surface is given up.
+    if (exactEdges && !(built.solid && built.meshable) && !overdue()) {
+      options.debug?.("not built with exact edges: as without them");
+      const plain = build(topology);
+      if (plain.solid || !built.solid) built = plain;
+    }
     // A valid solid can still have a face the kernel cannot mesh: a small cone rebuilt at a hole's mouth came out with
     // no triangles, and the gap was then capped flat, closing the hole (Discussion #2618). Such a solid is not used;
     // its cones are given up for facets first, then every curved face.
@@ -261,6 +280,9 @@ function solidFrom(cad: OcctKernel, found: { seg: MeshSegmentation }, options: E
     if (failed.size === 0) return null;
     options.debug?.(`demoting regions ${[...failed].join(",")}`);
     seg = demote(seg, failed);
+    // Nothing round is left, and the caller does without such a result or has a quicker way to it: none is built. The facets
+    // of raised letters took longer to sew than all that went before, for a body the edge tool then made another way.
+    if ((options.requireCurved || options.flatElsewhere) && !hasCurvedRegion(seg)) return null;
     gap = chordGap(seg);
     // With its surfaces given up the solid would be the mesh over again, a face for every triangle or two: many
     // times the mesh's size and minutes to sew, and nothing in it for a fillet to follow. The mesh is the better one.
@@ -356,6 +378,9 @@ function isSmallPolyhedron(seg: MeshSegmentation, triangles: number) {
  */
 const FACETED_MESH_TRIANGLES = 4000;
 
+/** With more of its surface in doubt than this, a mesh is free-form. */
+const FREEFORM_SHARE = 0.5;
+
 /** The looser tolerances tried when the first leaves faces in doubt, as multiples of it. */
 const LOOSER_TOLERANCES = [4, 16];
 
@@ -400,6 +425,8 @@ function bestSegmentation(welded: ReturnType<typeof weldMesh>, options: ExactMes
   const near = tryAt(base * LOOSER_TOLERANCES[0], 0.5 / LOOSER_TOLERANCES.length);
   if (!near) return first;
   if (near.seg.timedOut || left() <= 0) return { ...first, cut: true };
+  // The answer is one of these two, and both are mostly free-form: refused below whatever the third would find.
+  if (options.requireCurved && first.doubtful > FREEFORM_SHARE && near.doubtful > FREEFORM_SHARE) return first;
   const far = tryAt(base * LOOSER_TOLERANCES[1], 0.5);
   if (!far) return first;
   // Stable: as many faces, give or take a tenth (a cylinder may come out as a cone of a fraction of a degree), and as
@@ -537,6 +564,11 @@ function signedVolume(seg: MeshSegmentation) {
   return v;
 }
 
+/** Whether any region is a cylinder, cone, sphere or torus. */
+function hasCurvedRegion(seg: MeshSegmentation) {
+  return seg.regions.some((region) => !region.facet && region.surface.kind !== "plane");
+}
+
 /** These regions' triangles become facets, one flat piece each. */
 function demote(seg: MeshSegmentation, regions: Set<number>): MeshSegmentation {
   const P = seg.mesh.points;
@@ -562,12 +594,19 @@ function buildSolid(cad: OcctKernel, seg: MeshSegmentation, topo: MeshTopology, 
   snapEmptyChains(topo, tolerance);
   const edgesOf = new Map<number, ShapeHandle[]>();
   const edgeFailed = new Set<number>();
+  // Rings with a face that cannot be right: never handed to the kernel's sewing, which may not come back from them. Rings
+  // only: nothing else was found to do this (letters and digits in two fonts, raised and cut in).
+  const unsound = new Set<number>();
+  const markUnsound = (...pieces: number[]) => {
+    for (const id of pieces) if (!topo.pieces[id].facet && topo.pieces[id].surface.kind === "torus") unsound.add(topo.pieces[id].region);
+  };
   for (const chain of topo.chains) {
     if (overdue()) return { solid: null, failedRegions: new Set() };
     try {
+      if (chainWithoutLength(topo, chain.id, tolerance)) markUnsound(chain.left, chain.right);
       const made = chainEdges(cad, topo, chain.id, tolerance);
       edgesOf.set(chain.id, made);
-      debug?.(`chain ${chain.id} ${topo.pieces[chain.left].surface.kind}${chain.left}/${topo.pieces[chain.right].surface.kind}${chain.right}${chain.closed ? " closed" : ""}${chain.cut ? " cut" : ""}: ${made.map((e) => cad.curveType(e)).join(",")} pts ${topo.chainPoints.get(chain.id)!.length}`);
+      debug?.(`chain ${chain.id} ${topo.pieces[chain.left].surface.kind}${chain.left}/${topo.pieces[chain.right].surface.kind}${chain.right}${chain.closed ? " closed" : ""}${chain.cut ? " cut" : ""}: ${made.map((e) => curveTypeOf(cad, e)).join(",")} pts ${topo.chainPoints.get(chain.id)!.length}`);
     } catch (error) {
       if (isKernelMemoryFault(error)) throw error;
       debug?.(`chain ${chain.id} (${topo.pieces[chain.left].surface.kind}/${topo.pieces[chain.right].surface.kind}): ${String(error)}`);
@@ -625,6 +664,7 @@ function buildSolid(cad: OcctKernel, seg: MeshSegmentation, topo: MeshTopology, 
           debug?.(`piece ${piece.id} ${piece.surface.kind}: area ${area.toFixed(2)}, flipped ${other.toFixed(2)}, mesh ${meshAreaOfPiece.toFixed(2)}`);
           // A face the kernel could not measure is no better than the other way round: the flipped one is taken then.
           if (Number.isFinite(other) && (!Number.isFinite(area) || Math.abs(other - meshAreaOfPiece) < Math.abs(area - meshAreaOfPiece))) face = flipped;
+          if (holes.length === 0 && partsTheRingWrongly(piece.surface, area, other, meshAreaOfPiece)) markUnsound(piece.id);
         }
       }
       if (holes.length > 0) {
@@ -646,6 +686,12 @@ function buildSolid(cad: OcctKernel, seg: MeshSegmentation, topo: MeshTopology, 
     }
   }
   if (failedRegions.size > 0) return { solid: null, failedRegions };
+  // With such a face no body was seen to close, so nothing is lost by not trying. A body whose edges have saved numbers
+  // ends as it did after the sewing had failed: with every round face given up. One without only gives up these.
+  if (unsound.size > 0) {
+    debug?.(`regions ${[...unsound].join(",")} have faces that cannot be right: not sewn`);
+    return { solid: null, failedRegions: freeNumbers ? unsound : new Set() };
+  }
   if (debug) {
     try {
       const shell = cad.sew(faces, 1e-4);
@@ -741,6 +787,47 @@ function emptyChain(topo: MeshTopology, id: number, tolerance: number) {
   return norm(sub(pts[pts.length - 1], pts[0])) <= tolerance * 0.01;
 }
 
+/** For the debug lines: an edge the kernel has no curve for makes curveType throw, and must not change what is built. */
+function curveTypeOf(cad: OcctKernel, edge: ShapeHandle) {
+  try {
+    return cad.curveType(edge);
+  } catch (error) {
+    if (isKernelMemoryFault(error)) throw error;
+    return "none";
+  }
+}
+
+/** A face this many times larger than its triangles is not theirs. No body that came out had one over twice. */
+const FAR_TOO_LARGE = 10;
+
+/**
+ * Whether an outline parts a ring in two faces that are both far larger than its triangles: a quarter of a narrow ring
+ * and the rest, for a strip of it. With two such faces, on an engraved "j", the kernel did not come back from joining the
+ * sewn ones (unifySameDomain). Together they are the whole ring; where it says "the whole ring" both ways round it has only
+ * not measured a sliver, and such a ring closes.
+ */
+function partsTheRingWrongly(surface: AnalyticSurface, area: number, flipped: number, meshed: number) {
+  if (surface.kind !== "torus") return false;
+  const whole = 4 * Math.PI ** 2 * surface.major * surface.minor;
+  return Math.abs(area + flipped - whole) < whole * 0.02 && Math.min(area, flipped) > meshed * FAR_TOO_LARGE;
+}
+
+/** The kernel's own measure (Precision::Confusion): points closer than this are one to it. */
+const KERNEL_SAME_POINT = 1e-7;
+
+/**
+ * Between two surfaces an edge whose points all came onto one: a ring too narrow for its bend, fitted to the small
+ * rounding of a letter, runs together in a point on its rim. No face can be laid along such an edge. The kernel makes
+ * something of it all the same, a third of a millimetre wide, and its sewing takes about five times as long with each such
+ * face: a second for seven of them, and for the seventeen of an "8" it had not come back after four minutes.
+ */
+function chainWithoutLength(topo: MeshTopology, id: number, tolerance: number) {
+  const chain = topo.chains[id];
+  if (chain.closed || topo.pieces[chain.left].facet || topo.pieces[chain.right].facet || emptyChain(topo, id, tolerance)) return false;
+  const pts = topo.chainPoints.get(id)!;
+  return pts.every((p) => norm(sub(p, pts[0])) <= KERNEL_SAME_POINT);
+}
+
 /**
  * The two ends of each chain of no length made the very same point, in every chain that ends there: a hair apart
  * (each was solved on its own), the edges either side would not join into a wire, and the face would lose one.
@@ -795,7 +882,12 @@ function chainEdges(cad: OcctKernel, topo: MeshTopology, id: number, tolerance: 
     dense.push(ring[i]);
     if (tangent) continue;
     const mid = scale(add(ring[i], ring[i + 1]), 0.5);
-    dense.push(solveOnto(mid, surfaces, tolerance * 4) ?? mid);
+    // The middle of a chord stands off a coarse rim by more than a point is moved otherwise (0.4 mm on 16 sides of a
+    // 40 mm cylinder): left there, the edge became a wave through corners and middles. At most half the chord it can be.
+    const solved = topo.exactEdges
+      ? solveOnto(mid, surfaces, tolerance * 4, Math.max(tolerance * 80, norm(sub(ring[i + 1], ring[i])) / 2))
+      : solveOnto(mid, surfaces, tolerance * 4);
+    dense.push(solved ? (topo.exactEdges ? exactlyOnto(solved, surfaces, tolerance * 4) : solved) : mid);
   }
   dense.push(ring[ring.length - 1]);
   const ellipse = a.region !== b.region ? planeCylinderEllipse(a.surface, b.surface) : null;

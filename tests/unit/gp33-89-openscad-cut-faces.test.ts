@@ -9,7 +9,7 @@ import type { WorkplaneShape } from "@/types/layerling";
 
 /*
  * The files were written by OpenSCAD 2026.03.28 itself. It colours the faces a difference() cuts in a colour of its own,
- * and each colour of a 3MF becomes a body: a box with a hole came in as a box without the wall of its hole and that wall
+ * and each colour of a 3MF became a body: a box with a hole came in as a box without the wall of its hole and that wall
  * turned inside out.
  */
 const file = (name: string) => new Uint8Array(readFileSync(join(__dirname, "../fixtures/real-programs", name)));
@@ -60,9 +60,12 @@ describe("3MF files of OpenSCAD: the colour of cut faces (package 89)", () => {
     expect(mesh(shapes[1]).volume).toBeCloseTo(6000 - 64, 1);
   });
 
-  it("a body its author gave that very colour stays a body in it, and a cutter's own colour stays a colour", () => {
+  it("a body its author gave that very colour stays a body in it, and a cutter's own colour is paint on the hole's wall", () => {
     expect(read(file("openscad-userback.3mf")).map((shape) => shape.color)).toEqual(["#ff0000", "#9dcb51"]);
-    expect(read(file("openscad-cutblue.3mf")).map((shape) => shape.color)).toEqual(["#f9d72c", "#0000ff"]);
+    const [cut, ...more] = read(file("openscad-cutblue.3mf"));
+    expect(more).toEqual([]);
+    expect([cut.color, cut.paint?.map((stroke) => stroke.color)]).toEqual(["#f9d72c", ["#0000ff"]]);
+    expect(mesh(cut).open).toBe(0);
   });
 
   it("a design, which reads the kept file again when it opens, gets the very same mesh", () => {
@@ -71,10 +74,10 @@ describe("3MF files of OpenSCAD: the colour of cut faces (package 89)", () => {
     expect(again.importedMesh).toEqual(read(bytes)[0].importedMesh);
   });
 
-  it("the same colours in a file of another program are read as before", () => {
+  it("the same colours in a file of another program are colours", () => {
     const parts = unzipSync(file("openscad-cutred.3mf"));
     parts["3D/3dmodel.model"] = strToU8(strFromU8(parts["3D/3dmodel.model"]).replace(/OpenSCAD \(https[^<]*/, "Another program"));
-    expect(read(zipSync(parts)).map((shape) => shape.color)).toEqual(["#ff0000", "#9dcb51"]);
+    expect(read(zipSync(parts)).map((shape) => [shape.color, shape.paint?.map((stroke) => stroke.color)])).toEqual([["#ff0000", ["#9dcb51"]]]);
   });
 
   it("without its metadata a file counts as OpenSCAD's by the exact name of its object only", () => {
@@ -83,7 +86,7 @@ describe("3MF files of OpenSCAD: the colour of cut faces (package 89)", () => {
       const model = strFromU8(parts["3D/3dmodel.model"]).replace(/<metadata name="Application">[^<]*<\/metadata>/, "").replace(/(<object\b[^>]*\bname=")[^"]*/g, `$1${name}`);
       expect(model).toContain(`name="${name}"`);
       expect(model).not.toContain("Application");
-      return read(zipSync({ ...parts, "3D/3dmodel.model": strToU8(model) })).map((shape) => shape.color);
+      return read(zipSync({ ...parts, "3D/3dmodel.model": strToU8(model) })).flatMap((shape) => [shape.color, ...(shape.paint ?? []).map((stroke) => stroke.color)]);
     };
     expect(named("OpenSCAD Model")).toEqual(["#ff0000"]);
     expect(named("OpenSCAD Model 1")).toEqual(["#ff0000"]);

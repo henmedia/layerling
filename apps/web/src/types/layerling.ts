@@ -55,6 +55,7 @@ export type ShapeKind =
   | "ring"
   | "wedge"
   | "cove"
+  | "profileBar"
   | "polygon"
   | "icosahedron"
   | "ruler"
@@ -65,6 +66,7 @@ export type ShapeKind =
   | "pipeClamp"
   | "cagedLadder"
   | "entryStairs"
+  | "houseRoof"
   | "gratingPlatform"
   | "brick"
   | "braille"
@@ -442,6 +444,20 @@ export type ShapeCustomization = {
   vesaSpacing?: number;
   vesaHole?: number;
   vesaCorner?: number;
+  /** Profile bar: its section - i, t, u, z, l or slotted (lib/profileBar). */
+  profileBarType?: "i" | "t" | "u" | "z" | "l" | "slotted";
+  /** Profile bar: web thickness in mm; on a U the floor, on a slotted profile the diagonal webs. */
+  profileBarWeb?: number;
+  /** Profile bar: flange thickness in mm; on a slotted profile the lips beside the slots. */
+  profileBarFlange?: number;
+  /** Profile bar: radius of the inner corners in mm; on a slotted profile of the four outer ones. */
+  profileBarRadius?: number;
+  /** Slotted profile bar: the slots' opening in mm. */
+  profileBarSlot?: number;
+  /** Slotted profile bar: diameter of the bore through the middle in mm, 0 for none. */
+  profileBarBore?: number;
+  /** Profile bar as a hole: how much its section grows on every side, in mm. */
+  profileBarClearance?: number;
   /** Pipe clamp (lib/pipeClamp.ts, Discussion #2523): pipe outer diameter (4 to 200 mm), radial play (0 to 3 mm), wall (1.2 to 20 mm), clamping gap (0.5 to 20 mm), screw size (M3–M8), counterbore / hex nut pocket toggles, and one piece, two halves, wall strap or P-clip. */
   pipeClampDiameter?: number;
   pipeClampPlay?: number;
@@ -485,6 +501,14 @@ export type ShapeCustomization = {
   ladderHoopThickness?: number;
   ladderCageBars?: number;
   ladderBarThickness?: number;
+  /** House roof (lib/houseRoof.ts, Discussion #2924): its type, the pitch and a broken roof's lower pitch in degrees, how far the lower part reaches in and how much of the gable a half-hip takes in percent, the overhang and the upright edge at the eaves in mm. */
+  houseRoofType?: "gable" | "hip" | "halfHip" | "gambrel" | "mansard" | "shed";
+  houseRoofPitch?: number;
+  houseRoofLowerPitch?: number;
+  houseRoofBreak?: number;
+  houseRoofHip?: number;
+  houseRoofOverhang?: number;
+  houseRoofEdge?: number;
   /** Entry stairs (lib/entryStairs.ts, Discussion #2602): the rise to the threshold, the risers, the clear width, the tread and landing depths, the style, the wood's planks and stringers and the handrails, in mm. */
   stairsRise?: number;
   stairsRisers?: number;
@@ -527,7 +551,7 @@ export type ShapeCustomization = {
    * Building brick (lib/brick.ts): its type, its length and width in studs, its height in plates, the studs on top,
    * whether it is hollow underneath with tubes, its scale (normal 8 mm, large 16 mm, mini 4 mm) and the play in mm.
    */
-  brickType?: "block" | "slope" | "invertedSlope" | "ridge" | "round" | "cone" | "corner" | "pinHole" | "arch" | "window" | "door" | "fence" | "axle" | "pin" | "gear" | "wheel" | "hinge" | "axleHole" | "beam" | "crank" | "gutter" | "steps";
+  brickType?: "block" | "slope" | "invertedSlope" | "ridge" | "round" | "cone" | "corner" | "pinHole" | "arch" | "window" | "door" | "fence" | "axle" | "pin" | "gear" | "wheel" | "hinge" | "axleHole" | "beam" | "crank" | "gutter" | "steps" | "studHoles" | "undersideHole" | "looseStuds";
   brickLength?: number;
   brickWidth?: number;
   brickPlates?: number;
@@ -2075,6 +2099,20 @@ export type WorkplaneShape = {
   vesaSpacing?: number;
   vesaHole?: number;
   vesaCorner?: number;
+  /** Profile bar: its section - i, t, u, z, l or slotted (lib/profileBar). */
+  profileBarType?: "i" | "t" | "u" | "z" | "l" | "slotted";
+  /** Profile bar: web thickness in mm; on a U the floor, on a slotted profile the diagonal webs. */
+  profileBarWeb?: number;
+  /** Profile bar: flange thickness in mm; on a slotted profile the lips beside the slots. */
+  profileBarFlange?: number;
+  /** Profile bar: radius of the inner corners in mm; on a slotted profile of the four outer ones. */
+  profileBarRadius?: number;
+  /** Slotted profile bar: the slots' opening in mm. */
+  profileBarSlot?: number;
+  /** Slotted profile bar: diameter of the bore through the middle in mm, 0 for none. */
+  profileBarBore?: number;
+  /** Profile bar as a hole: how much its section grows on every side, in mm. */
+  profileBarClearance?: number;
   /** Pipe clamp (lib/pipeClamp.ts, Discussion #2523): pipe outer diameter (4 to 200 mm), radial play (0 to 3 mm), wall (1.2 to 20 mm), clamping gap (0.5 to 20 mm), screw size (M3–M8), counterbore / hex nut pocket toggles, and one piece, two halves, wall strap or P-clip. */
   pipeClampDiameter?: number;
   pipeClampPlay?: number;
@@ -2118,6 +2156,14 @@ export type WorkplaneShape = {
   ladderHoopThickness?: number;
   ladderCageBars?: number;
   ladderBarThickness?: number;
+  /** House roof (lib/houseRoof.ts, Discussion #2924): its type, the pitch and a broken roof's lower pitch in degrees, how far the lower part reaches in and how much of the gable a half-hip takes in percent, the overhang and the upright edge at the eaves in mm. */
+  houseRoofType?: "gable" | "hip" | "halfHip" | "gambrel" | "mansard" | "shed";
+  houseRoofPitch?: number;
+  houseRoofLowerPitch?: number;
+  houseRoofBreak?: number;
+  houseRoofHip?: number;
+  houseRoofOverhang?: number;
+  houseRoofEdge?: number;
   /** Entry stairs (lib/entryStairs.ts, Discussion #2602): the rise to the threshold, the risers, the clear width, the tread and landing depths, the style, the wood's planks and stringers and the handrails, in mm. */
   stairsRise?: number;
   stairsRisers?: number;
@@ -2162,7 +2208,7 @@ export type WorkplaneShape = {
    * Building brick (lib/brick.ts): its type, its length and width in studs, its height in plates, the studs on top,
    * whether it is hollow underneath with tubes, its scale (normal 8 mm, large 16 mm, mini 4 mm) and the play in mm.
    */
-  brickType?: "block" | "slope" | "invertedSlope" | "ridge" | "round" | "cone" | "corner" | "pinHole" | "arch" | "window" | "door" | "fence" | "axle" | "pin" | "gear" | "wheel" | "hinge" | "axleHole" | "beam" | "crank" | "gutter" | "steps";
+  brickType?: "block" | "slope" | "invertedSlope" | "ridge" | "round" | "cone" | "corner" | "pinHole" | "arch" | "window" | "door" | "fence" | "axle" | "pin" | "gear" | "wheel" | "hinge" | "axleHole" | "beam" | "crank" | "gutter" | "steps" | "studHoles" | "undersideHole" | "looseStuds";
   brickLength?: number;
   brickWidth?: number;
   brickPlates?: number;
@@ -2904,6 +2950,11 @@ export type WorkplaneShape = {
    */
   foldingHandle?: FoldingHandleSettings;
   /**
+   * A French cleat (Discussion #1625): its rails, measures and screws, so the properties panel can make it again.
+   * On the group that holds the rails and their screw holes.
+   */
+  frenchCleat?: FrenchCleatSettings;
+  /**
    * An energy chain (cable chain): its size, links, windows and end pieces, so the properties panel can make it again.
    * On the group that holds its links laid out in a spiral for printing (lib/energyChain.ts).
    */
@@ -3078,6 +3129,11 @@ export type WorkplaneShape = {
    * Left out, see groupShowsPartColors() for what a group shows.
    */
   multicolor?: boolean;
+  /**
+   * Multicolor was switched on by paint on a part, not by hand: the group is still the one body it was, so a STEP file
+   * joins its touching parts of one colour. Read with multicolorIsFromPaint().
+   */
+  multicolorFromPaint?: boolean;
   /**
    * What a group does with its parts when it is resized (Discussion #526). Left out, it stretches
    * them all with it, as groups always have. "keepParts" stretches only the parts that reach across
@@ -3336,6 +3392,29 @@ export type FoldingHandleSettings = {
   pin: number;
   /** The gap round each pin, beside each eye and under the folded handle. */
   play: number;
+};
+
+/** Which rails a French cleat has (Discussion #1625): the one on the wall, the one on what hangs there, or both side by side. */
+export type FrenchCleatPart = "pair" | "wall" | "hanger";
+
+/** A French cleat's measures in mm, its angle in degrees (frenchCleat.ts). */
+export type FrenchCleatSettings = {
+  part: FrenchCleatPart;
+  /** Along the rail. */
+  length: number;
+  /** From the rail's square edge to the tip of its slope. */
+  railHeight: number;
+  /** The wall rail, from its back to its front. */
+  thickness: number;
+  /** Between the slope and the rail's large face. */
+  angle: number;
+  /** How much thicker the hanger is, so what hangs on it clears the wall rail. */
+  play: number;
+  /** Countersunk screw holes in each rail. */
+  screws: number;
+  /** The holes' diameter, and that of the countersunk head. */
+  screwShaft: number;
+  screwHead: number;
 };
 
 export type FanSettings = {

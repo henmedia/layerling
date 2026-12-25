@@ -1,3 +1,4 @@
+import { multicolorChoiceOf } from "@/lib/groupColors";
 import { t } from "@/lib/i18n";
 import { groupedShape } from "@/lib/editorBooleans";
 import { buildGroupedShapeOffThread } from "@/lib/geometryWorker";
@@ -125,7 +126,7 @@ export async function regeneratedQrCodeShape(old: WorkplaneShape, settings: QrCo
     hidden: old.hidden,
     pinnedSizes: old.pinnedSizes,
     pinnedSelections: old.pinnedSelections,
-    ...(old.multicolor !== undefined ? { multicolor: old.multicolor } : {}),
+    ...(old.multicolor !== undefined ? multicolorChoiceOf(old) : {}),
     ...(old.formulas ? { formulas: old.formulas } : {}),
     // A code alone, an engraved plate, or a single-colour plate keeps the colour it was given.
     color: keepColor ? old.color : built.color,

@@ -260,6 +260,12 @@ Erst warten. Schnitte, Gruppen und Kantenarbeit werden im Hintergrund gerechnet,
 
 Mehr dazu: [Wenn sich layerling langsam anfühlt](chapter:ansicht-und-arbeitsebene#wenn-sich-layerling-langsam-anfuehlt)
 
+### layerling sagt, ein Teil ließ sich nicht laden. Was nun?
+
+Eine Datei des Programms ist nicht angekommen, oder ihre Kopie auf deinem Computer ist beschädigt. Deine gespeicherten Entwürfe sind nicht betroffen. Geh mit bestehender Internetverbindung zurück zur Startseite und öffne den Entwurf noch einmal: Eine beschädigte Datei holt layerling dann selbst neu vom Server. Bleibt die Meldung, schließe layerling ganz und starte es ein paar Minuten später neu. Lösche dafür nicht die Browserdaten: Damit wären auch deine Entwürfe weg.
+
+Mehr dazu: [Aktualisierungen](chapter:offline-und-installieren#aktualisierungen)
+
 ### Die 3D-Ansicht bleibt leer, oder eine Meldung sagt, sie konnte nicht starten. Was nun?
 
 Der Browser konnte WebGL nicht starten, das die 3D-Ansicht zeichnet. Die Ursache liegt im Browser oder im Grafiktreiber, nicht in deinem Entwurf, und deine gespeicherten Entwürfe werden nicht gelöscht. Schließe andere Tabs mit 3D-Inhalten und starte den Browser neu, schalte die Hardwarebeschleunigung ein, erlaube WebGL, falls eine Datenschutz-Einstellung oder eine Erweiterung es sperrt, und aktualisiere Browser und Grafiktreiber. Ein anderer Browser ist ein schneller Test.
@@ -498,11 +504,23 @@ Importierst du die 3MF in ein Bambu-Studio-Projekt, das schon offen ist? Dann be
 
 Mehr dazu: [In mehreren Farben bemalen](chapter:formen#in-mehreren-farben-bemalen)
 
+### Wie drucke ich zwei Materialien, etwa TPU und PETG, so dass sie zusammenhalten?
+
+Schalte im Slicer **Beam Interlocking** (Strahlverzahnung) ein: Wo sich die beiden Filamente berühren, druckt er Stege des einen in das andere und wechselt alle paar Schichten ihre Richtung. OrcaSlicer, Bambu Studio und PrusaSlicer 2.9 können das; ab Werk ist es aus. Aus layerling brauchst du dafür zwei Körper, die sich ohne Spalt berühren: Zerlege das Teil mit {{ui:editor.tool.split}}, {{ui:split.connectors}} auf {{ui:split.connectors.none}}, gib jeder Hälfte eine eigene Farbe und exportiere 3MF. Lass im Slicer beide als Teile eines Objekts zusammen. Soll es auch im Modell selbst halten, wähle stattdessen {{ui:split.connectors.dovetail}}, stelle {{ui:split.connectorClearance}} auf 0 und schalte {{ui:split.dovetailChamfers}} aus. Drucke zuerst ein kleines Probestück, denn nicht jedes Materialpaar hält gleich gut.
+
+Mehr dazu: [Teilen](chapter:koerper-und-aussparungen#teilen)
+
 ### Meine Teile passen nicht ineinander. Wie viel Spiel brauchen sie?
 
 Meist 0,2 bis 0,4 mm, je nach Drucker. Die Passprobe misst es: Drucke die kleine Platte mit sieben Löchern, suche das engste Loch, in dem sich der Stift noch dreht, und trage diesen Wert als Spiel deines Druckers ein. Neue Deckel, Schwalbenschwänze und Gewinde gehen dann von ihm aus.
 
 Mehr dazu: [Spiel deines Druckers: die Passprobe](chapter:drucken#spiel-deines-druckers-die-passprobe)
+
+### Kann ich bewegliche Teile vor dem Drucken prüfen?
+
+layerling simuliert keine Bewegungen, Gelenke oder Strömungen, aber du kannst die Teile Stellung für Stellung prüfen. {{ui:editor.tool.clearance}} zeigt für jedes Paar, ob sich die Teile überlappen, berühren oder zu eng stehen. Setze bei einem Teil, das sich dreht, mit {{ui:editor.tool.rotationPivot}} den Drehpunkt auf die Achse, gib unter {{ui:inspector.rotation}} einen Winkel ein und prüfe erneut. So findest du Kollisionen nur in den Stellungen, die du ausprobierst.
+
+Mehr dazu: [Spiel prüfen](chapter:messen-und-notizen#spiel-pruefen), [Drehen und den Drehpunkt setzen](chapter:auswaehlen-und-anordnen#drehen-und-den-drehpunkt-setzen)
 
 ### Warum sagt layerling, ein Teil passe nicht in den Drucker?
 
