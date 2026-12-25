@@ -204,7 +204,7 @@ export function renderInline(text, context) {
   work = work.replace(/\{\{value:([A-Za-z0-9_]+)\}\}/g, (_, name) => {
     const value = context.values?.[name];
     if (typeof value !== "number") throw new Error(`Unknown value {{value:${name}}}`);
-    return new Intl.NumberFormat(GUIDE_LANGUAGES[context.language].htmlLang, { maximumFractionDigits: 6, useGrouping: false }).format(value);
+    return new Intl.NumberFormat(LANGUAGE_INFO[context.language].numberLocale, { maximumFractionDigits: 6, useGrouping: false }).format(value);
   });
   // "+" joins keys, so [[Ctrl+K]] is two; on its own, [[+]] is the plus key.
   // A combination such as [[Ctrl]]+[[S]] keeps its left-to-right order on a right-to-left page too.
