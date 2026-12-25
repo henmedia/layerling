@@ -12,6 +12,11 @@
     },
     "guide": {
       "section": "profileBar"
+    },
+    "image": {
+      "file": "profile-bar.jpg",
+      "width": 1200,
+      "height": 435
     }
   },
   {
