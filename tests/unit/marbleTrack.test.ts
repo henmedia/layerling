@@ -7,6 +7,8 @@ import { exportLylProject, importLylProject } from "@/lib/lylProject";
 import { MARBLE_TRACK_KEYS, marbleTrackLayout, marbleTrackNaturalSize, marbleTrackSettings, type MarbleTrackFields } from "@/lib/marbleTrack";
 import { marbleTrackSettingsPatch, marbleTrackUpdatePatch } from "@/lib/marbleTrackEdit";
 import { createMarbleTrackGeometry, marbleTrackTriangles } from "@/lib/marbleTrackGeometry";
+import { localizedError } from "@/lib/userErrors";
+import { MESSAGES_EN } from "@/lib/messages.en";
 import { MCP_SHAPE_SETTING_KEYS } from "@/lib/mcpShapeSettings";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { SHAPE_LIBRARY_SECTIONS } from "@/lib/shapeLibrarySections";
@@ -173,5 +175,9 @@ describe("the marble track as a shape", () => {
     await expect(pack([{ ...track(), marbleTrackSlope: -1 }]).then(importLylProject)).rejects.toThrow(/marbleTrackSlope/);
     await expect(pack([{ ...track(), marbleTrackFloor: "wavy" as never }]).then(importLylProject)).rejects.toThrow(/marbleTrackFloor/);
     await expect(pack([{ ...track(), marbleTrackSolid: 1 as never }]).then(importLylProject)).rejects.toThrow(/marbleTrackSolid/);
+  });
+
+  it("says in plain words when its exact body cannot be built", () => {
+    for (const raw of ["The marble track sewed into 2 shells", "The marble track came out as 0 solids", "The marble track is not a valid solid"]) expect(localizedError(raw), raw).toBe(MESSAGES_EN["error.solidNotValid"]);
   });
 });
