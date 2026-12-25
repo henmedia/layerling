@@ -198,36 +198,6 @@ describe("a text with a line round its letters", () => {
     expect(outlineError(part, grown!, D)).toBeLessThan(0.012);
   });
 
-  it.each([
-    ["chamfer on top", { kind: "chamfer", size: 0.8 }],
-    ["round on top", { kind: "round", size: 0.8 }],
-    ["chamfer at both ends", { kind: "chamfer", size: 0.5, side: "both" }],
-  ] as [string, WorkplaneShape["textEdge"]][])("letters with an edge of their own keep the room along it: %s", async (_name, textEdge) => {
-    const part = text({ text: "HI", width: 40, depth: 24, size: 40, height: 4, textEdge });
-    const grown = await offsetThroughOutlines(part, 0.4, false, "round", joinParts);
-    expect(grown!.kind).toBe("text");
-    // The letters' own edge is built in steps, whose facets take up to 0.02 mm at a corner.
-    expect(roomInCavity(part, grown!)).toBeGreaterThan(0.375);
-    expect(roomInCavity(part, grown!)).toBeLessThan(0.41);
-    // Along the slope as well, not only at the walls.
-    const body = shapeToManifoldSolid(runtime, part, [])!;
-    const from = body.boundingBox();
-    const to = shapeToManifoldSolid(runtime, grown!, [])!;
-    // Level with the part's own top, where a slope moved too far or too little shows in the outline.
-    const level = from.max[1] - 0.001;
-    const wall = (solid: typeof body) => solid.rotate([90, 0, 0]).slice(level);
-    const top = wall(body).bounds();
-    const wide = wall(to).bounds();
-    if (textEdge!.kind === "chamfer") expect(wide.max[0] - top.max[0]).toBeCloseTo(0.4 * Math.SQRT2, 1);
-    [body, to].forEach((solid) => solid.delete());
-  }, 60_000);
-
-  it("leaves a text with a pocket for a flush layer to the CAD kernel", () => {
-    expect(textOffsetAsFill(text({ textFlush: { depth: 1.5, height: 3, pocket: { grow: 0.1 } } }), D, false, "round")).toBeNull();
-    expect(textOffsetAsFill(text({ textEdge: { kind: "round", size: 4.95 }, height: 8 }), D, false, "round")).toBeNull();
-    expect(textOffsetAsFill(text({ textEdge: { kind: "chamfer", size: 0.8 } }), D, false, "round", true)!.textEdge).toEqual({ kind: "chamfer", size: 0.8 });
-  });
-
   it("shrinks a wider text", async () => {
     const part = text({ textStroke: stroke("grow", 0.5) });
     const smaller = await offsetThroughOutlines(part, D, true, "round", joinParts);

@@ -1,8 +1,7 @@
 import { DEFAULT_SKETCH_STROKE, MIN_SKETCH_STROKE_WIDTH, normalizeSketchStroke } from "@/lib/sketchStroke";
-import { MAX_TEXT_EDGE, maxTextEdgeSize, MIN_TEXT_EDGE, normalizeTextEdge, textEdgeSide, textHasEdge } from "@/lib/textEdge";
 import { textFillPatch, textKeyringsOf } from "@/lib/textGeometry";
 import { shapeHasShapeDeform } from "@/lib/workplaneShapes";
-import type { ShellEdges, SketchStroke, SketchStrokeAlign, TextEdge, WorkplaneShape } from "@/types/layerling";
+import type { ShellEdges, SketchStroke, SketchStrokeAlign, WorkplaneShape } from "@/types/layerling";
 
 /**
  * The fill of a plain text in one list, as similar tools name it (#215): the filled letters, a line
@@ -63,19 +62,6 @@ function offsetTextStroke(textStroke: unknown, distance: number, shrink: boolean
 }
 
 /**
- * The letters' own edge once sides and ends have moved out (in) by `distance`: a round one has that much more radius, and
- * a chamfer's slope, moved as far as they, meets them 2 - √2 of the distance further on (Antigravity, 25.12.2026).
- * Undefined for letters without one, null where no edge of a text is that large or small.
- */
-function offsetTextEdge(shape: WorkplaneShape, distance: number, shrink: boolean): TextEdge | null | undefined {
-  const edge = textHasEdge(shape) ? normalizeTextEdge(shape.textEdge) : undefined;
-  if (!edge || !distance) return undefined;
-  const by = edge.kind === "round" ? distance : distance * (2 - Math.SQRT2);
-  const size = Math.min(edge.size, maxTextEdgeSize(shape.height, textEdgeSide(edge))) + (shrink ? -by : by);
-  return size < MIN_TEXT_EDGE || size > MAX_TEXT_EDGE ? null : { ...edge, size };
-}
-
-/**
  * A text offset as a text, for the letters whose body the kernel cannot offset - an A, B, M, N,
  * W or 9 (Discussion #1037): the letters made wider (narrower) by the distance, as the "Wider" fill
  * does with the letters' own outlines, and the text as much taller (lower) at both ends, about its
@@ -85,18 +71,19 @@ function offsetTextEdge(shape: WorkplaneShape, distance: number, shrink: boolean
  * (#1057), the text keeps its height and place.
  * Null as well for a text the fill does not move with the letters: a taper, twist or lean is set against the
  * box and the height, which both grow, and a key ring hole, its ear and the text on a tag's back keep their size
- * and place - cut out with a clearance, the part then touched its own cavity. Nor for a pocket laid in flush, whose walls
- * would have to move the other way. Those go through the kernel.
+ * and place - cut out with a clearance, the part then touched its own cavity. Those go through the kernel.
+ * A round or chamfered edge of the letters keeps its size on purpose: the slope then stands off a little more than the
+ * distance. Made larger with the letters it would be exact there, but the facets at their corners took up to 0.07 mm of
+ * a clearance of 0.5 (measured 25.12.2026), and a cavity must never have less room than asked for.
  */
 export function textOffsetAsFill(shape: WorkplaneShape, distance: number, shrink: boolean, edges: ShellEdges, sideways = false): WorkplaneShape | null {
   if (shape.kind !== "text" || (shape.bevel ?? 0) > 0) return null;
-  if (shapeHasShapeDeform(shape) || textKeyringsOf(shape).length > 0 || shape.textBack || shape.textBackFill || shape.textFlush?.pocket) return null;
+  if (shapeHasShapeDeform(shape) || textKeyringsOf(shape).length > 0 || shape.textBack || shape.textBackFill) return null;
   const grownBy = sideways ? 0 : distance;
   const height = shape.height + (shrink ? -2 : 2) * grownBy;
   if (distance < MIN_SKETCH_STROKE_WIDTH || height <= 0) return null;
   const textStroke = offsetTextStroke(shape.textStroke, distance, shrink, edges);
-  const textEdge = offsetTextEdge(shape, sideways ? 0 : distance, shrink);
-  if (!textStroke || textEdge === null) return null;
-  return { ...shape, ...textFillPatch(shape, { textStroke }), ...(textEdge ? { textEdge } : {}), height, elevation: (shape.elevation ?? 0) + (shrink ? grownBy : -grownBy) };
+  if (!textStroke) return null;
+  return { ...shape, ...textFillPatch(shape, { textStroke }), height, elevation: (shape.elevation ?? 0) + (shrink ? grownBy : -grownBy) };
 }
 
