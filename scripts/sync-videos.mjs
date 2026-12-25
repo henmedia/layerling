@@ -1,7 +1,8 @@
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
+import { isMainScript } from "./is-main-script.mjs";
 
 // The list of videos by other people lives in one place, apps/web/src/lib/layerlingVideos.ts, and the video
 // chapter of the guide (docs/guide/<language>/16-*.md) carries it with a description per language.
@@ -122,7 +123,7 @@ function syncDiscussion(apply) {
   return false;
 }
 
-const isMain = process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url;
+const isMain = isMainScript(import.meta.url);
 if (isMain) {
   const args = new Set(process.argv.slice(2));
   const check = args.has("--check");

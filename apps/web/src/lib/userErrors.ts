@@ -1,5 +1,5 @@
 import { hollowGridSettings } from "@/lib/hollowGridLimits";
-import { getLanguage, isInterfaceSentence, shownNumber, t } from "@/lib/i18n";
+import { getLanguage, isInterfaceSentence, numberLocale, shownNumber, t } from "@/lib/i18n";
 import type { MessageKey } from "@/lib/messages.en";
 
 /*
@@ -11,7 +11,7 @@ import type { MessageKey } from "@/lib/messages.en";
  */
 
 function denseTriangleCounts(match: RegExpMatchArray) {
-  const format = new Intl.NumberFormat(getLanguage());
+  const format = new Intl.NumberFormat(numberLocale());
   return { triangles: format.format(Number(match[1])), limit: format.format(Number(match[2])) };
 }
 
@@ -36,7 +36,7 @@ export const ERROR_RULES: ErrorRule[] = [
     pattern: /Drawing views support up to ([\d,]+) triangles; these views have ([\d,]+)/i,
     key: "error.drawingTooManyTriangles",
     values: (m) => {
-      const format = new Intl.NumberFormat(getLanguage());
+      const format = new Intl.NumberFormat(numberLocale());
       return { limit: format.format(Number(m[1].replace(/,/g, ""))), count: format.format(Number(m[2].replace(/,/g, ""))) };
     },
   },

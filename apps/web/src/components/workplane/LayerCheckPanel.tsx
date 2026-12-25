@@ -8,6 +8,7 @@ import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { findingKindName, findingLine, findingRemedy } from "@/components/workplane/findingText";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { formatPrintCheckArea } from "@/components/workplane/checkResultPlaces";
+import { comboLabel } from "@/lib/keyNames";
 import { pressedKey } from "@/lib/keyPressed";
 import { formatEstimateNumber } from "@/lib/editorBooleans";
 import { countFindings, filterFindings, type Finding, type FindingKind } from "@/lib/findings";
@@ -412,7 +413,7 @@ export function LayerCheckPanel({
               {view.open ? t("layerCheck.view.close") : t("layerCheck.view.open")}
             </button>
             <div className="layer-view-steps">
-              <button type="button" aria-label={t("layerCheck.view.previous")} title={`${t("layerCheck.view.previous")} (⇧N)`} disabled={!all.length} onClick={() => onStep(-1)}><ChevronDown size={16} /></button>
+              <button type="button" aria-label={t("layerCheck.view.previous")} title={`${t("layerCheck.view.previous")} (${comboLabel("Shift+N")})`} disabled={!all.length} onClick={() => onStep(-1)}><ChevronDown size={16} /></button>
               <button type="button" aria-label={t("layerCheck.view.next")} title={`${t("layerCheck.view.next")} (N)`} disabled={!all.length} onClick={() => onStep(1)}><ChevronUp size={16} /></button>
             </div>
           </div>

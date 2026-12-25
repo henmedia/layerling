@@ -144,7 +144,7 @@ Pour en savoir plus : [Apparence : flèches d'axes et lignes de bord](chapter:vi
 
 ### Les cotes ou les poignées cachent ma petite pièce. Comment les masquer ?
 
-[[Q]] masque les cotes et [[Shift+Q]] les poignées autour de la sélection ; la même touche les fait revenir. Les flèches du clavier et le glisser fonctionnent toujours, et maintenir [[V]] montre tout un instant. Pour en masquer davantage, comme la grille ou les lignes guides, utilisez {{ui:detail.title}} dans la barre de vue.
+[[Q]] masque les cotes et [[Maj+Q]] les poignées autour de la sélection ; la même touche les fait revenir. Les flèches du clavier et le glisser fonctionnent toujours, et maintenir [[V]] montre tout un instant. Pour en masquer davantage, comme la grille ou les lignes guides, utilisez {{ui:detail.title}} dans la barre de vue.
 
 Pour en savoir plus : [Niveau de détail](chapter:view-and-workplane#niveau-de-detail)
 
@@ -360,15 +360,15 @@ Pour en savoir plus : [Regroupement](chapter:solids-and-holes#grouping)
 
 ### Pourquoi une pièce a-t-elle disparu quand j’ai groupé ?
 
-Dans un groupe, les trous découpent tous les solides du groupe qu’ils touchent. Une pièce qui doit se loger dans un trou, par exemple une bague dans un perçage, est elle aussi découpée si vous groupez tout en une seule fois. Dissociez le groupe avec [[Ctrl]]+[[Shift]]+[[G]], groupez d’abord le corps avec ses trous, puis sélectionnez ce groupe avec la pièce et groupez à nouveau. Les trous du premier groupe ne découpent alors que ce qu’il contient.
+Dans un groupe, les trous découpent tous les solides du groupe qu’ils touchent. Une pièce qui doit se loger dans un trou, par exemple une bague dans un perçage, est elle aussi découpée si vous groupez tout en une seule fois. Dissociez le groupe avec [[Ctrl]]+[[Maj]]+[[G]], groupez d’abord le corps avec ses trous, puis sélectionnez ce groupe avec la pièce et groupez à nouveau. Les trous du premier groupe ne découpent alors que ce qu’il contient.
 
 Pour en savoir plus : [Regroupement](chapter:solids-and-holes#grouping)
 
 ### Pourquoi ne puis-je pas dégrouper un groupe ?
 
-Le groupe ou le lot est verrouillé, ou sa forme est verrouillée (le cadenas ou le bouclier en haut de ses réglages est allumé, et un cadenas apparaît près des poignées). Déverrouillez-le avec [[Ctrl]]+[[L]] (ou [[Ctrl]]+[[Shift]]+[[L]] pour le verrouillage de la forme), ou cliquez sur le cadenas ou le bouclier dans les réglages ou dans la liste d'objets ; {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) et {{ui:inspector.separateParts}} refonctionnent alors.
+Le groupe ou le lot est verrouillé, ou sa forme est verrouillée (le cadenas ou le bouclier en haut de ses réglages est allumé, et un cadenas apparaît près des poignées). Déverrouillez-le avec [[Ctrl]]+[[L]] (ou [[Ctrl]]+[[Maj]]+[[L]] pour le verrouillage de la forme), ou cliquez sur le cadenas ou le bouclier dans les réglages ou dans la liste d'objets ; {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Maj]]+[[G]]) et {{ui:inspector.separateParts}} refonctionnent alors.
 
-Si la découpe, le redimensionnement ou la modification d'un groupe est refusé avec un message citant une pièce à l'intérieur, c'est que la forme de cette pièce est verrouillée (son bouclier apparaît en dépliant le groupe dans la liste d'objets). Sélectionnez le groupe et appuyez sur [[Ctrl]]+[[Shift]]+[[L]] ou cliquez sur son bouclier pour déverrouiller d'un coup le groupe et toutes les pièces verrouillées qu'il contient.
+Si la découpe, le redimensionnement ou la modification d'un groupe est refusé avec un message citant une pièce à l'intérieur, c'est que la forme de cette pièce est verrouillée (son bouclier apparaît en dépliant le groupe dans la liste d'objets). Sélectionnez le groupe et appuyez sur [[Ctrl]]+[[Maj]]+[[L]] ou cliquez sur son bouclier pour déverrouiller d'un coup le groupe et toutes les pièces verrouillées qu'il contient.
 
 Pour en savoir plus : [Regroupement](chapter:solids-and-holes#grouping)
 
@@ -458,7 +458,7 @@ Pour en savoir plus : [Enrouler autour d'un cylindre](chapter:shapes#enrouler-au
 
 ### Je ne trouve plus une pièce. Où est-elle ?
 
-Elle se trouve sans doute loin à côté du plateau. Ouvrez la liste des objets ({{ui:editor.tool.showOutliner}} ou [[Ctrl]]+[[Shift]]+[[O]]), cliquez sur la pièce et appuyez sur [[F]] : la vue va jusqu’à elle, aussi loin soit-elle. Pour la ramener sur le plateau, saisissez 0 pour {{ui:prop.positionX}} et {{ui:prop.positionY}} sous {{ui:inspector.position}} dans ses réglages. Si l’œil à côté de son nom est barré, la pièce est seulement masquée ; un clic sur l’œil l’affiche de nouveau.
+Elle se trouve sans doute loin à côté du plateau. Ouvrez la liste des objets ({{ui:editor.tool.showOutliner}} ou [[Ctrl]]+[[Maj]]+[[O]]), cliquez sur la pièce et appuyez sur [[F]] : la vue va jusqu’à elle, aussi loin soit-elle. Pour la ramener sur le plateau, saisissez 0 pour {{ui:prop.positionX}} et {{ui:prop.positionY}} sous {{ui:inspector.position}} dans ses réglages. Si l’œil à côté de son nom est barré, la pièce est seulement masquée ; un clic sur l’œil l’affiche de nouveau.
 
 Pour en savoir plus : [La liste des objets](chapter:select-and-arrange#the-object-list)
 
@@ -500,7 +500,7 @@ Exportez en 3MF. Chaque corps garde sa couleur, et un corps peint en plusieurs c
 Deux autres couleurs quelconques se réunissent sous {{ui:export.colors.combine}} : choisissez la couleur qui disparaît et celle qu'elle devient. Ainsi disparaît aussi une couleur repeinte presque partout dont les derniers restes faisaient encore un filament à part.
 Vous importez le 3MF dans un projet Bambu Studio déjà ouvert ? Bambu Studio garde alors les filaments du projet et peint les faces peintes avec les numéros du fichier : un rose qui est le filament 2 dans le fichier arrive sur le filament 2 du projet. Dans la fenêtre d'export, choisissez donc pour chaque couleur le numéro du filament sur lequel elle se trouve dans votre imprimante. Le design garde ces numéros ; un numéro qu'aucune couleur ne prend devient un filament inutilisé dans le fichier, et {{ui:export.colors.renumber}} remet les couleurs dans leur ordre.
 
-Si votre trancheur, par exemple Creality Print, ne reprend pas les couleurs de corps séparés, sélectionnez toutes les pièces, cliquez sur {{ui:editor.tool.group}}, activez {{ui:inspector.multicolor}} ([[Shift+M]]) et exportez de nouveau en 3MF. Si des couches de couleur plates sont superposées, gardez-les plutôt en corps séparés ou en lot : dans un groupe, la couleur peut traverser vers les couches du dessous dans le trancheur.
+Si votre trancheur, par exemple Creality Print, ne reprend pas les couleurs de corps séparés, sélectionnez toutes les pièces, cliquez sur {{ui:editor.tool.group}}, activez {{ui:inspector.multicolor}} ([[Maj+M]]) et exportez de nouveau en 3MF. Si des couches de couleur plates sont superposées, gardez-les plutôt en corps séparés ou en lot : dans un groupe, la couleur peut traverser vers les couches du dessous dans le trancheur.
 
 Pour en savoir plus : [Peindre en plusieurs couleurs](chapter:shapes#peindre-en-plusieurs-couleurs)
 

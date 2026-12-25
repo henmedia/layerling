@@ -44,6 +44,13 @@ export function isSaveShortcut(event: Press & { ctrlKey?: boolean; metaKey?: boo
   return Boolean(event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey && pressedKey(event) === "s";
 }
 
+/** Undo and redo - Ctrl+Z, Ctrl+Shift+Z, Ctrl+Y, with Cmd on a Mac - as the editor takes them, on any keyboard. */
+export function isUndoShortcut(event: Press & { ctrlKey?: boolean; metaKey?: boolean; shiftKey?: boolean; altKey?: boolean }) {
+  if (!(event.ctrlKey || event.metaKey) || event.altKey) return false;
+  const key = pressedKey(event);
+  return key === "z" || (key === "y" && !event.shiftKey);
+}
+
 /** Signs the editor has a use for (zoom, the snap step, the typed angle); on a digit's key they stay what they are. */
 const SIGNS_IN_USE = new Set(["+", "=", "-", "_", ",", ".", "<"]);
 

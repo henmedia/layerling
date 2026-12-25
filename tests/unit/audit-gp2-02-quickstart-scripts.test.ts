@@ -60,6 +60,8 @@ describe("audit gp2-02: quickstart and start-layerling launcher scripts", () => 
       mkdirSync(path.join(fakeHome, "Desktop"), { recursive: true });
       mkdirSync(path.join(fakeHome, "sub/layerling/.git"), { recursive: true });
       mkdirSync(path.join(fakeHome, "sub/layerling/node_modules"), { recursive: true });
+      // As npm leaves it once everything is installed (gp33-127).
+      writeFileSync(path.join(fakeHome, "sub/layerling/node_modules/.package-lock.json"), "{}");
       const res = spawnSync(sh, [path.join(root, "scripts/mac-quickstart.sh")], {
         cwd: fakeHome,
         encoding: "utf8",

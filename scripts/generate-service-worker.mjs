@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, relative, sep } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
+import { isMainScript } from "./is-main-script.mjs";
 
 // Writes sw.js into the static export: the service worker that keeps the whole
 // program on the visitor's computer after the first visit, so layerling starts
@@ -115,6 +116,7 @@ const GUIDE_FILES = new Set(GUIDE);
 // Each file's content hash (SHA-256, 16 hex digits), to take a copy already stored instead of fetching it.
 const HASHES = ${JSON.stringify(hashOf)};
 const NAVIGATION_TIMEOUT_MS = 4000;
+const ENGINE_TIMEOUT_MS = 12000;
 const KEEP_VERSIONS = 3;
 const META_CACHE = "layerling-meta";
 const FONT_CACHE = "layerling-fonts";
@@ -304,16 +306,16 @@ async function storedFirst(request, path) {
 
 // Everything else keeps its name across versions; while online it comes fresh
 // from the server, offline or after NAVIGATION_TIMEOUT_MS from the stored copy.
-// manifold.js/manifold.wasm and liblouis/ belong together: they always wait for the
-// server while online, so a slow one is never paired with a stored one of
+// liblouis/ belongs together, as manifold.js/manifold.wasm do (engineFile): it always waits for
+// the server while online (timeoutMs 0), so a slow file is never paired with a stored one of
 // another version. A request that timed out is not sent a second time.
-async function networkFirst(request, path) {
+async function networkFirst(request, path, timeoutMs = path.startsWith("/liblouis/") ? 0 : NAVIGATION_TIMEOUT_MS) {
   const fresh = fetch(request).catch(() => null);
   let timer;
-  const timeout = path.startsWith("/manifold.") || path.startsWith("/liblouis/")
+  const timeout = !timeoutMs
     ? fresh
     : new Promise((resolve) => {
-        timer = setTimeout(() => resolve(null), NAVIGATION_TIMEOUT_MS);
+        timer = setTimeout(() => resolve(null), timeoutMs);
       });
   try {
     const response = await Promise.race([fresh, timeout]);
@@ -323,6 +325,29 @@ async function networkFirst(request, path) {
   }
   const stored = GUIDE_FILES.has(path) ? await caches.match(guideKey(path), { cacheName: GUIDE_CACHE }) : await caches.match(path, { cacheName: CACHE });
   return stored || (await fresh) || fetch(request);
+}
+
+// Whether the manifold.js a page or worker runs, by its client id, is the file this version has stored. Gone when the
+// browser stops this service worker; what is not known waits for the server.
+const ownEngineScripts = new Map();
+
+async function isOwnFile(path, response) {
+  return Boolean(HASHES[path]) && (await hashOf(response)) === HASHES[path];
+}
+
+// The boolean engine: once a page runs this version's own manifold.js, the stored manifold.wasm is the one it was built
+// with. So on a connection that hangs both can come from the store, and a newer script still gets the server's .wasm.
+async function engineFile(request, path, clientId) {
+  const stored = clientId ? await caches.match(path, { cacheName: CACHE }) : null;
+  const own = Boolean(stored) && (await isOwnFile(path, stored));
+  if (path === "/manifold.js" && clientId) {
+    const response = await networkFirst(request, path, own ? ENGINE_TIMEOUT_MS : 0);
+    ownEngineScripts.delete(clientId);
+    ownEngineScripts.set(clientId, isOwnFile(path, response.clone()).catch(() => false));
+    if (ownEngineScripts.size > 50) ownEngineScripts.delete(ownEngineScripts.keys().next().value);
+    return response;
+  }
+  return own && (await ownEngineScripts.get(clientId)) ? stored : networkFirst(request, path, 0);
 }
 
 // The Japanese typeface: stored by the first fetch, and from then on served from here. The files
@@ -371,6 +396,8 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(fontFirst(request, url.pathname));
   } else if (isImmutable(url.pathname)) {
     event.respondWith(storedFirst(request, url.pathname));
+  } else if (PRECACHED.has(url.pathname) && url.pathname.startsWith("/manifold.")) {
+    event.respondWith(engineFile(request, url.pathname, event.clientId));
   } else if (PRECACHED.has(url.pathname) || GUIDE_FILES.has(url.pathname)) {
     event.respondWith(networkFirst(request, url.pathname));
   }
@@ -409,6 +436,6 @@ async function main() {
   console.log(`Service worker: ${paths.length} files for offline use, version ${version}`);
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+if (isMainScript(import.meta.url)) {
   await main();
 }

@@ -369,6 +369,18 @@ describe("guide content", () => {
   it("lands every question mark of every language on its page and heading", () => {
     const headings = (markdown: string) => markdown.split(/\r?\n/).filter((line) => /^#{1,3} /.test(line)).map((line) => slugify(line.replace(/^#{1,3} /, "").trim()));
     const english = join(root, "docs", "guide", "en");
+    // Many sections share a chapter: each file is read and taken apart once, not once per section.
+    const once = <T>(make: (key: string) => T) => {
+      const made = new Map<string, T>();
+      return (key: string) => made.get(key) ?? made.set(key, make(key)).get(key)!;
+    };
+    const markdownOf = once((file) => readFileSync(file, "utf8"));
+    const headingsOf = once((file) => headings(markdownOf(file)));
+    const pairsOf = once((files) => {
+      const [body, englishBody] = files.split("|").map(markdownOf);
+      return englishHeadingPairs(body, englishBody).flat();
+    });
+    const englishFiles = readdirSync(english);
     const broken: string[] = [];
     for (const language of Object.keys(LANGUAGE_INFO) as Array<keyof typeof LANGUAGE_INFO>) {
       const directory = join(root, "docs", "guide", language);
@@ -376,17 +388,17 @@ describe("guide content", () => {
       for (const [name, section] of Object.entries(GUIDE_SECTIONS)) {
         const [path, anchor] = guideHref(language, undefined, name as keyof typeof GUIDE_SECTIONS).split("#");
         const slug = path.split("/").pop()!.replace(/\.html$/, "");
-        const englishFile = readdirSync(english).find((entry) => entry.endsWith(`-${GUIDE_CHAPTERS[section.chapter].en}.md`))!;
+        const englishFile = englishFiles.find((entry) => entry.endsWith(`-${GUIDE_CHAPTERS[section.chapter].en}.md`))!;
         const number = englishFile.slice(0, 3);
         const translated = own.find((entry) => entry.startsWith(number));
-        const englishBody = readFileSync(join(english, englishFile), "utf8");
+        const englishPath = join(english, englishFile);
         if (!translated) {
           // An untranslated chapter shows the English text under the English name.
-          if (slug !== GUIDE_CHAPTERS[section.chapter].en || !headings(englishBody).includes(anchor)) broken.push(`${language} ${name}: ${path}#${anchor}`);
+          if (slug !== GUIDE_CHAPTERS[section.chapter].en || !headingsOf(englishPath).includes(anchor)) broken.push(`${language} ${name}: ${path}#${anchor}`);
           continue;
         }
-        const body = readFileSync(join(directory, translated), "utf8");
-        const ids = [...headings(body), ...englishHeadingPairs(body, englishBody).flat()];
+        const ownPath = join(directory, translated);
+        const ids = [...headingsOf(ownPath), ...pairsOf(`${ownPath}|${englishPath}`)];
         if (translated !== `${number}${slug}.md` || !ids.includes(anchor)) broken.push(`${language} ${name}: ${path}#${anchor} (${translated})`);
       }
     }

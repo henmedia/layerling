@@ -1,6 +1,7 @@
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { isMainScript } from "./is-main-script.mjs";
 
 // Writes "What's new" once per language into apps/web/public/whats-new/<language>.json: each card's texts in English
 // and in that language only. apps/web/src/lib/whatsNew.json stays the one file kept in Git - the release adds its
@@ -43,4 +44,4 @@ async function main() {
   console.log(`What's new: ${LANGUAGES.length} languages, at most ${Math.round(largest / 1024)} KB each`);
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) await main();
+if (isMainScript(import.meta.url)) await main();

@@ -2,7 +2,7 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import { pressedKey } from "@/lib/keyPressed";
-import { isNonTextControl, isTypingTarget } from "@/lib/editorKeyTargets";
+import { editorKeysHeld, isNonTextControl, isTypingTarget } from "@/lib/editorKeyTargets";
 
 /**
  * J held: the selection moves along the shape's own axes instead of along the grid, or along the grid when the setting
@@ -69,7 +69,8 @@ export function useShapeAxisKey() {
       if (heldCode !== null && event.repeat && event.code === heldCode) event.preventDefault();
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (!startsShapeAxisHold(event)) return;
+      // Only the start asks: letting go counts always, or the key would stay down behind a dialog that opened meanwhile.
+      if (!startsShapeAxisHold(event) || editorKeysHeld()) return;
       if (event.defaultPrevented || (isTypingTarget(event.target) && !isNonTextControl(event.target)) || fieldHasKeys()) return;
       heldCode = event.code || "KeyJ";
       setShapeAxisKeyHeld(true);

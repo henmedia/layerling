@@ -2,6 +2,7 @@ import { readdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { isMainScript } from "./is-main-script.mjs";
 
 // Where each language stands: how many of the interface's sentences it has, which are missing,
 // which of its sentences have no English original any more, whose {placeholders} do not match,
@@ -95,7 +96,7 @@ export async function statusOfAll(onlyLanguage) {
   return { english, rows, knownLanguages: nonEnglish };
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+if (isMainScript(import.meta.url)) {
   const wanted = process.argv[2];
   const { english, rows, knownLanguages } = await statusOfAll(wanted);
   if (wanted) {

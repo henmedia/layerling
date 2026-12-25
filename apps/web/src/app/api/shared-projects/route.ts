@@ -7,7 +7,7 @@ import { designMatchesQuery, designQuery, nameMatchesQuery } from "@/lib/designS
 import { inspectLylProjectPackage, LYL_LIMITS, LYL_MEDIA_TYPE } from "@/lib/lylProject";
 import { originMatchesRequest } from "@/lib/sameOrigin";
 import { CUSTOM_SHAPES_FOLDER } from "@/lib/customShapesServer";
-import { storeFolderNameProblem } from "@/lib/storeFolderName";
+import { storeFolderNameOnDisk, storeFolderNameProblem } from "@/lib/storeFolderName";
 import { normalizeDesignDescription } from "@/lib/designDescription";
 import { acquireStoreLock, folderIsHeld, folderPlace, freshLocksIn, insist, isStoreLockName, releaseStoreLocks, STALE_LOCK_MS, type HeldStoreLock } from "@/lib/storeLock";
 import { temporaryName, temporaryStarts } from "@/lib/storeTemporary";
@@ -293,7 +293,7 @@ function existingProjectFileName(requestedName: string) {
  * rules the dialog uses (`storeFolderNameProblem`, shared with store.php), and
  * the resolved result must still sit inside the store.
  */
-async function resolveFolder(root: string, requested: string | null, mustExist = true) {
+async function resolveFolder(root: string, requested: string | null, mustExist = true, adding = false) {
   // Only plain spaces go here: a wide space at either end may belong to a folder made before those counted as spaces.
   const trimmed = trimAsciiWhitespace((requested ?? "").replace(/\\/g, "/")).replace(/^\/+|\/+$/g, "");
   if (!trimmed) return root;
@@ -314,6 +314,11 @@ async function resolveFolder(root: string, requested: string | null, mustExist =
     resolved = await fs.realpath(path.join(root, ...asWritten)).catch(() => null);
   }
   if (!resolved) resolved = await fs.realpath(candidate).catch(() => null);
+  if (!resolved && adding && process.platform === "win32") {
+    // createFolder has made "Parts." as "Parts" here, and a restored backup goes on with the name it asked for. Only
+    // what adds something finds it so: a delete or a rename must never reach a neighbour of another name.
+    resolved = await fs.realpath(path.join(root, ...segments.map((segment) => storeFolderNameOnDisk(segment, true)))).catch(() => null);
+  }
   // Windows names a folder that is just being removed outside the store until the last one looking at it is through.
   if (resolved?.includes("\\$Extend\\$Deleted\\")) resolved = null;
   const rootReal = await fs.realpath(root);
@@ -1079,7 +1084,8 @@ async function storeDesigns(root: string) {
     if (depth > 0) {
       const key = folderKey(root, folder);
       allFolders.push(key);
-      if (entries.length === 0) emptyFolders.push(key);
+      // A backup takes along nothing else that may lie there: a file for a slicer, a lock.
+      if (!entries.some((entry) => entry.isDirectory() || (entry.isFile() && /\.(lyl|skf)$/i.test(entry.name)))) emptyFolders.push(key);
     }
     const subfolders = entries
       .filter((entry) => entry.isDirectory() && !(depth === 0 && entry.name === CUSTOM_SHAPES_FOLDER))
@@ -1096,7 +1102,7 @@ async function storeDesigns(root: string) {
   return { designs, emptyFolders, allFolders, truncated };
 }
 
-/** Every design with the folder it is in, and the folders with nothing in them, for "Download all". */
+/** Every design with the folder it is in, and the folders with neither a design nor a folder in them, for "Download all". */
 async function allDesigns(root: string) {
   const { designs, emptyFolders, truncated } = await storeDesigns(root);
   const thumbnailNames: SharedThumbnailNames = new Map();
@@ -1112,12 +1118,18 @@ async function allDesigns(root: string) {
   );
 }
 
+/** Whether a folder's `entries` already have something called `name`, upper and lower case aside, other than `except`. */
+function nameTakenIn(entries: readonly string[], name: string, except?: string) {
+  return entries.some((entry) => entry !== except && entry.toLowerCase() === name.toLowerCase());
+}
+
 /** Creating a folder is the one write that touches no project at all. */
 async function createFolder(root: string, folder: string, name: string) {
-  const wanted = name.trim();
-  if (storeFolderNameProblem(wanted, []) !== null) throw new RequestFailure("That folder name is not allowed", 400);
-  const target = path.join(folder, wanted);
-  if (await pathExists(target)) {
+  const asked = name.trim();
+  if (storeFolderNameProblem(asked, []) !== null) throw new RequestFailure("That folder name is not allowed", 400);
+  const target = path.join(folder, storeFolderNameOnDisk(asked, process.platform === "win32"));
+  // "Parts." itself may be there on Windows from a version that still made it.
+  if (await pathExists(target) || await pathExists(path.join(folder, asked))) {
     throw new RequestFailure("A folder of that name is already there", 409);
   }
   const lock = await acquireLock(root, folderPlace(target));
@@ -1146,7 +1158,7 @@ function isCustomShapesFolder(root: string, folder: string) {
 async function renameFolder(root: string, folder: string, name: string) {
   if (folder === root) throw new RequestFailure("The store folder itself cannot be renamed", 400);
   if (isCustomShapesFolder(root, folder)) throw new RequestFailure("The custom shapes folder cannot be renamed", 400);
-  const wanted = name.trim();
+  const wanted = storeFolderNameOnDisk(name.trim(), process.platform === "win32");
   if (storeFolderNameProblem(wanted, []) !== null) throw new RequestFailure("That folder name is not allowed", 400);
   const current = path.basename(folder);
   if (wanted === current) throw new RequestFailure("That folder is already called that", 409);
@@ -1154,7 +1166,9 @@ async function renameFolder(root: string, folder: string, name: string) {
   return holdFolder(root, folder, target, async (sameFolder) => {
     // A disk that ignores case finds the folder itself under the new name when only the spelling changes: there its
     // parent's listing says whether it is called that already.
-    if (sameFolder ? (await fs.readdir(path.dirname(folder))).includes(wanted) : await pathExists(target)) {
+    // On one that does not, a second folder that differs in case only would be one with this on Windows and in a backup.
+    const beside = await fs.readdir(path.dirname(folder)).catch(diskFailure(new RequestFailure("The folder could not be renamed", 500)));
+    if (sameFolder ? beside.includes(wanted) : await pathExists(target) || nameTakenIn(beside, wanted, current)) {
       throw new RequestFailure("A folder of that name is already there", 409);
     }
     await relocateFolder(folder, target, "The folder could not be renamed");
@@ -1183,10 +1197,7 @@ async function moveFolder(root: string, folder: string, requestedTarget: string)
   const destination = path.join(target, name);
   return holdFolder(root, folder, destination, async () => {
     const existing = await fs.readdir(target).catch(diskFailure(new RequestFailure("The folder could not be moved", 500)));
-    if (
-      existing.some((entry) => entry.toLowerCase() === name.toLowerCase())
-      || await pathExists(destination)
-    ) {
+    if (nameTakenIn(existing, name) || await pathExists(destination)) {
       throw new RequestFailure("A folder of that name is already there", 409);
     }
     await relocateFolder(folder, destination, "The folder could not be moved");
@@ -1424,7 +1435,8 @@ function exportFileName(requestedName: string) {
     .replace(/\s+/g, " ")
     .replace(/^[.\s]+/, "")
     .trim();
-  return `${firstCharacters(stem, 115) || "Untitled export"}.${extension}`;
+  // As in sharedProjectStem: the cut can fall right behind a blank.
+  return `${firstCharacters(stem, 115).trimEnd() || "Untitled export"}.${extension}`;
 }
 
 /**
@@ -1652,7 +1664,8 @@ export async function POST(request: Request) {
     await ensureSharedRoot(root);
     const requestUrl = new URL(request.url);
     refuseWritesToStudents(request, requestUrl);
-    const folder = await resolveFolder(root, requestUrl.searchParams.get("path"));
+    const adding = !["renameTo", "moveFolderTo", "moveTo", "copyTo", "renameFileTo", "exportFile", "settings"].some((key) => requestUrl.searchParams.has(key));
+    const folder = await resolveFolder(root, requestUrl.searchParams.get("path"), true, adding);
     const folderPath = folderKey(root, folder);
 
     // The four writes that are not a project upload, in the order store.php

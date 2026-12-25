@@ -198,8 +198,8 @@ const SETTINGS_HELP_SECTION: Record<WorkspaceSettingsSection, GuideSection> = {
   ribbon: "ribbonButtons",
   measurement: "settingsMeasurement",
   workplane: "settingsWorkplane",
-  shapes: "shapeSettings",
-  history: "backingUp",
+  shapes: "settingsShapes",
+  history: "settingsHistory",
   backups: "fileBackups",
 };
 
