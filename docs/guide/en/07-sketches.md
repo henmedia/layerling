@@ -177,7 +177,7 @@ Put a template picture under the sketch to trace it, see [A picture as template]
 
 ::: Copy, paste, duplicate, delete
 {{ui:editor.tool.copy}}, {{ui:editor.tool.paste}}, {{ui:editor.tool.duplicate}} and {{ui:editor.tool.delete}} work on the selected points, lines and images, as in the 3D editor; [[Ctrl]]+[[X]] cuts.
-=> Pasted and duplicated geometry lands next to the original with a 10 mm gap, on a free spot where it touches no existing line, so it never gets joined to what is already there.
+=> Pasted and duplicated geometry lands next to the original with a gap of at least 10 mm, in whole steps of the snap grid, on a free spot where it touches no existing line, so it never gets joined to what is already there.
 => It stays selected, so you can drag it straight into place.
 => To put a copy where you want it, select several parts, hold [[Alt]] ([[Option]] on a Mac) and drag one of their lines or the space inside their frame. A single selected line is bent by that drag instead.
 {{ui:sketch.undo}} and {{ui:sketch.redo}} take a step back and forward again.
