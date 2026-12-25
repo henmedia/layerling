@@ -246,58 +246,58 @@ const ROTATE_Z_TO_Y: number[] = [
 ];
 
 function reconstructPrimitiveSolid(cad: OcctKernel, primitive: CadModifierPrimitivePart) {
-  let solid: ShapeHandle;
-  if (primitive.kind === "box") {
-    const width = primitive.width;
-    const depth = primitive.depth;
-    const height = primitive.height;
-    if (![width, depth, height].every((value) => Number.isFinite(value) && value > 0)) {
-      throw new Error("The selected primitive has invalid dimensions");
+  return withSolidHandles(cad, (own) => {
+    let solid: ShapeHandle;
+    if (primitive.kind === "box") {
+      const width = primitive.width;
+      const depth = primitive.depth;
+      const height = primitive.height;
+      if (![width, depth, height].every((value) => Number.isFinite(value) && value > 0)) {
+        throw new Error("The selected primitive has invalid dimensions");
+      }
+      solid = own(primitive.frame
+        ? boxFrameSolid(cad, width, depth, height, primitive.frame)
+        : cad.makeBoxFromCorners(
+          { x: -width / 2, y: 0, z: -depth / 2 },
+          { x: width / 2, y: height, z: depth / 2 },
+        ));
+    } else if (primitive.kind === "cylinder") {
+      const radius = primitive.radius;
+      const height = primitive.height;
+      if (![radius, height].every((value) => Number.isFinite(value) && value > 0)) {
+        throw new Error("The selected primitive has invalid dimensions");
+      }
+      const raw = own(cad.makeCylinder(radius, height));
+      solid = own(cad.transform(raw, ROTATE_Z_TO_Y));
+    } else if (primitive.kind === "cone") {
+      const baseRadius = primitive.baseRadius;
+      const topRadius = primitive.topRadius;
+      const height = primitive.height;
+      // Either end may be a point (a cone on its tip has a base radius of 0), not both.
+      if (![baseRadius, topRadius, height].every(Number.isFinite) || baseRadius < 0 || topRadius < 0 || !(baseRadius > 0 || topRadius > 0) || height <= 0) {
+        throw new Error("The selected primitive has invalid dimensions");
+      }
+      // The kernel refuses a cone of two equal radii: that one is a cylinder, standing the same way on the same base.
+      const raw = own(Math.abs(baseRadius - topRadius) <= 1e-5 ? cad.makeCylinder(baseRadius, height) : cad.makeCone(baseRadius, topRadius, height));
+      solid = own(cad.transform(raw, ROTATE_Z_TO_Y));
+    } else if (primitive.kind === "sphere") {
+      const radius = primitive.radius;
+      if (!Number.isFinite(radius) || radius <= 0) {
+        throw new Error("The selected primitive has invalid dimensions");
+      }
+      solid = own(cad.makeSphere(radius));
+    } else if (primitive.kind === "torus") {
+      solid = own(torusSolid(cad, primitive.majorRadius, primitive.minorRadius, primitive.sectionAngle, primitive.cavityRadius, primitive.ringAngle));
+    } else {
+      throw new Error(`Unsupported CAD primitive: ${(primitive as { kind: string }).kind}`);
     }
-    solid = primitive.frame
-      ? boxFrameSolid(cad, width, depth, height, primitive.frame)
-      : cad.makeBoxFromCorners(
-        { x: -width / 2, y: 0, z: -depth / 2 },
-        { x: width / 2, y: height, z: depth / 2 },
-      );
-  } else if (primitive.kind === "cylinder") {
-    const radius = primitive.radius;
-    const height = primitive.height;
-    if (![radius, height].every((value) => Number.isFinite(value) && value > 0)) {
-      throw new Error("The selected primitive has invalid dimensions");
-    }
-    const raw = cad.makeCylinder(radius, height);
-    solid = cad.transform(raw, ROTATE_Z_TO_Y);
-    cad.release(raw);
-  } else if (primitive.kind === "cone") {
-    const baseRadius = primitive.baseRadius;
-    const topRadius = primitive.topRadius;
-    const height = primitive.height;
-    // Either end may be a point (a cone on its tip has a base radius of 0), not both.
-    if (![baseRadius, topRadius, height].every(Number.isFinite) || baseRadius < 0 || topRadius < 0 || !(baseRadius > 0 || topRadius > 0) || height <= 0) {
-      throw new Error("The selected primitive has invalid dimensions");
-    }
-    // The kernel refuses a cone of two equal radii: that one is a cylinder, standing the same way on the same base.
-    const raw = Math.abs(baseRadius - topRadius) <= 1e-5 ? cad.makeCylinder(baseRadius, height) : cad.makeCone(baseRadius, topRadius, height);
-    solid = cad.transform(raw, ROTATE_Z_TO_Y);
-    cad.release(raw);
-  } else if (primitive.kind === "sphere") {
-    const radius = primitive.radius;
-    if (!Number.isFinite(radius) || radius <= 0) {
-      throw new Error("The selected primitive has invalid dimensions");
-    }
-    solid = cad.makeSphere(radius);
-  } else if (primitive.kind === "torus") {
-    solid = torusSolid(cad, primitive.majorRadius, primitive.minorRadius, primitive.sectionAngle, primitive.cavityRadius, primitive.ringAngle);
-  } else {
-    throw new Error(`Unsupported CAD primitive: ${(primitive as { kind: string }).kind}`);
-  }
 
-  const transformed = applyCadTransform(cad, solid, primitive.transform);
-  if (!cad.isSolid(transformed) || !cadShapeIsValid(cad, transformed)) {
-    throw new Error("The selected primitive could not be prepared as a valid CAD solid");
-  }
-  return transformed;
+    const transformed = own(applyCadTransform(cad, solid, primitive.transform));
+    if (!cad.isSolid(transformed) || !cadShapeIsValid(cad, transformed)) {
+      throw new Error("The selected primitive could not be prepared as a valid CAD solid");
+    }
+    return transformed;
+  });
 }
 
 /**
