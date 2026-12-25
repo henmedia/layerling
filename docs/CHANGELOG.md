@@ -19,6 +19,8 @@ code still carries it - so a lower number further down is older, not newer.
 - **Energy chain, folding handle and French cleat switch with the language:** Their names were stored in the language they were made in, so they stayed German after switching to English, and an AI assistant read "Klappgriff" instead of "Folding handle". New ones follow the language like every other shape, the links, doors and end pieces of a chain too. Names in designs you already saved stay as they are; the one of a chain, handle or cleat follows once you change its settings in the language it was made in.
 - **A fan switches with the language too:** A new one is called "5015 blower" in English and "5015-Radiallüfter" in German, whichever language it was made in.
 
+- **Numbers in Hebrew and Arabic text (By @Hainlein4711 in #3061):** In the text shape, a percent, currency or degree sign came out on the wrong side of its number (%50 instead of 50%), and several numbers in one right-to-left line changed places. A line that begins with a number before Hebrew or Arabic text also read left to right. Lines are now ordered as a browser shows them. Saved texts show the new order once they are built again.
+
 ### View and handling
 
 - **Position boxes look different from size boxes (Discussion #3042, jwv2d7r4kn-star):** The numbers that say where a selection stands now have a dashed edge and the axis in front, **X** 58.55 for example: the distances to the origin, the height above the workplane and the way moved. The sizes keep their solid edge and the bare number. With **Dimension boxes in axis colours** on, both kinds looked the same before.
