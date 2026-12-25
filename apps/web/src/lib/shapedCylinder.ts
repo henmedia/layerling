@@ -417,11 +417,13 @@ function bodyOf({ width, depth, topRim, bottomRim, side, widest, fullness, ...as
 
   // The opening: the outline moved in by the wall, the same all round. It stops where a corner of it would get sharp.
   // Moved in by more than the middle lies from any of its tangents, it would no longer run round the middle either.
-  const about = spots.reduce((least, p) => Math.min(least, ((p.x - outline.centre.x) * p.dz - (p.z - outline.centre.z) * p.dx) / Math.hypot(p.dx, p.dz)), Infinity);
-  const room = Math.min(outline.reach, about);
+  const dense = [...spots, ...Array.from({ length: TABLE }, (_, i) => outline.at(i))];
+  const about = dense.reduce((least, p) => Math.min(least, ((p.x - outline.centre.x) * p.dz - (p.z - outline.centre.z) * p.dx) / Math.hypot(p.dx, p.dz)), Infinity);
+  // On a very narrow body the middle can even lie beyond a tangent: no room for rims or an opening then.
+  const room = Math.max(0, Math.min(outline.reach, about));
   const disc = side === 100 && widest === 50 && fullness === 0 && Math.abs(width - depth) < 1e-9;
   const wallLimit = disc ? room - Math.min(0.5, room * 0.1) : room * 0.8;
-  const wall = asked.wall > 0 ? clamp(asked.wall, Math.min(MIN_SHAPED_WALL, wallLimit), wallLimit) : null;
+  const wall = asked.wall > 0 && wallLimit > 0.01 ? clamp(asked.wall, Math.min(MIN_SHAPED_WALL, wallLimit), wallLimit) : null;
   const inset = wall ?? 0;
 
   // The rims: no larger than the ball that fits into the outline, half of the wall, and the dent seen from the opening.
@@ -434,8 +436,9 @@ function bodyOf({ width, depth, topRim, bottomRim, side, widest, fullness, ...as
     inner = hole.reduce((least, h) => Math.min(least, shareAt(outline, h)), 1);
   }
   /** What a dished face goes down by at the most, for each mm of its bulge. */
-  const deep = 1 - inner * inner;
-  const shortest = spots.reduce((least, p) => Math.min(least, Math.hypot(p.x - outline.centre.x, p.z - outline.centre.z)), Infinity);
+  const deep = Math.max(1e-3, 1 - inner * inner);
+  // Over the whole outline: the mesh's corners lie far apart on a flat side and miss its nearest place.
+  const shortest = dense.reduce((least, p) => Math.min(least, Math.hypot(p.x - outline.centre.x, p.z - outline.centre.z)), Infinity);
   // A ball in a dome fits under it only while it is rounder than the dome.
   const under = (bulge: number) => (bulge > 0 ? (0.7 * shortest * shortest) / (2 * bulge) : Infinity);
   const holds = (points: Array<{ x: number; z: number; dx: number; dz: number }>) => {
@@ -522,6 +525,8 @@ function buildPlan(asked: Asked, height: number): ShapedCylinderPlan {
   if (Math.abs(off) > 1e-7) {
     // Large rims change it: the highest wall that fits, looked for from above.
     let high = height + asked.topRim + asked.bottomRim;
+    // Dished on both sides the wall can stand higher still: the box ends at the rims.
+    for (let i = 0; i < 24 && total(high) < height; i += 1) high *= 1.5;
     let low = high;
     const step = (high - lowest) / 16;
     while (low > lowest && total(low) > height) { high = low; low = Math.max(lowest, low - step); }

@@ -684,6 +684,7 @@ const WALL_WIDENED_PARAMETRIC_KINDS: ReadonlySet<WorkplaneShape["kind"]> = new S
   "snapFit",
   "latch",
   "curvedCone",
+  "shapedCylinder",
   "thread",
   "pipeClamp",
 ]);

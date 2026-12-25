@@ -77,6 +77,31 @@ describe("shaped cylinder", () => {
     });
   }
 
+  it.each([
+    ["no room round the middle", { width: 100, depth: 4, height: 14 }, { shapedSide: 0, shapedWidest: 90, shapedWall: 2, shapedTopRim: 2 }],
+    ["no room round the middle, full", { width: 100, depth: 2, height: 25 }, { shapedSide: 0, shapedWidest: 90, shapedFullness: 100, shapedWall: 2, shapedTopRim: 20 }],
+    ["dished deep on both sides", { width: 40, depth: 40, height: 14 }, { shapedTop: -30, shapedBottom: -30, shapedTopRim: 4, shapedBottomRim: 4 }],
+  ] as const)("fills its box and stays closed: %s", (_, box, fields) => {
+    const { limits, topRim, bottomRim, wall } = shapedCylinderPlan(box, fields);
+    for (const value of [...Object.values(limits), topRim, bottomRim, wall ?? 0]) {
+      expect(Number.isFinite(value)).toBe(true);
+      expect(value).toBeGreaterThanOrEqual(0);
+    }
+    const geometry = createShapedCylinderGeometry(box.width, box.height, box.depth, fields);
+    geometry.computeBoundingBox();
+    const { min, max } = geometry.boundingBox!;
+    expect(min.y).toBeCloseTo(0, 2);
+    expect(max.y).toBeCloseTo(box.height, 2);
+    expect(Math.abs(max.x - min.x - box.width)).toBeLessThan(0.15);
+    expect(openEdges(geometry)).toBe(0);
+    expect(volume(geometry)).toBeGreaterThan(0);
+  });
+
+  it("measures the steepest bulge at the outline's nearest place, on a long flat side too", () => {
+    const { limits } = shapedCylinderPlan({ width: 0.5, depth: 100, height: 10 }, { shapedTop: -30, shapedWidest: 10, shapedFullness: 100 });
+    expect(limits.bulge).toBeLessThanOrEqual(0.376);
+  });
+
   it("has the volume a dome on a cylinder has", () => {
     const geometry = createShapedCylinderGeometry(40, 7, 40, { shapedTop: 3 });
     const area = Math.PI * 400;

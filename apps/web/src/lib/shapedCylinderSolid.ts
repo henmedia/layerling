@@ -357,9 +357,14 @@ export function movedShapedCylinderPart(cad: OcctKernel, part: NonNullable<Retur
   const scale = transform ? Math.hypot(transform[0], transform[4], transform[8]) : 1;
   const local = scale > 1e-9 ? movedShapedCylinderSolid(cad, part.fields, grow / scale) : null;
   if (local === null) return null;
-  const placed = applyCadTransform(cad, local, transform);
-  if (placed !== local) cad.release(local);
-  return placed;
+  try {
+    const placed = applyCadTransform(cad, local, transform);
+    if (placed !== local) cad.release(local);
+    return placed;
+  } catch (error) {
+    cad.release(local);
+    throw error;
+  }
 }
 
 /** Hollowed all round; null where its own inside does not go, for the kernel to try. */
@@ -370,9 +375,13 @@ export function hollowShapedCylinderPart(cad: OcctKernel, solid: ShapeHandle, pa
     const whole = cad.getVolume(solid);
     const inside = cad.getVolume(cavity);
     const result = cad.cut(solid, cavity);
-    if (cad.isValid(result) && cad.subShapeCount(result, "solid") === 1 && inside > 0 && Math.abs(whole - inside - cad.getVolume(result)) < whole * 1e-5) return result;
-    cad.release(result);
-    return null;
+    let good = false;
+    try {
+      good = cad.isValid(result) && cad.subShapeCount(result, "solid") === 1 && inside > 0 && Math.abs(whole - inside - cad.getVolume(result)) < whole * 1e-5;
+    } finally {
+      if (!good) cad.release(result);
+    }
+    return good ? result : null;
   } finally {
     cad.release(cavity);
   }

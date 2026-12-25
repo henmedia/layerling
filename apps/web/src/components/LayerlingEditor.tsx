@@ -3959,6 +3959,8 @@ export function LayerlingEditor({
   const [iconTagPanelOpen, setIconTagPanelOpen] = useState(false);
   /** Set while the icon tag window chooses the part of a picture for a tag that stands already ("Another file"). */
   const [iconTagReplace, setIconTagReplace] = useState<{ id: string; opened: number; source: IconSource; fileName: string } | null>(null);
+  /** Counts the files read for "Another file": a later one, or the window opened for a new tag, passes an earlier one. */
+  const iconTagReadRunRef = useRef(0);
   const [qrCodePanelOpen, setQrCodePanelOpen] = useState(false);
   const [toolInsertPanelOpen, setToolInsertPanelOpen] = useState(false);
   // The tool insert the window was opened again for from its properties panel (Discussion #2427); null makes a new one.
@@ -5455,6 +5457,7 @@ export function LayerlingEditor({
     if (asset.id === iconTagAsset.id) {
       setQrCodePanelOpen(false);
       setToolInsertPanelOpen(false);
+      iconTagReadRunRef.current += 1;
       setIconTagReplace(null);
       setIconTagPanelOpen(true);
       return;
@@ -9576,6 +9579,7 @@ export function LayerlingEditor({
       if (asset.id === iconTagAsset.id) {
         setQrCodePanelOpen(false);
         setToolInsertPanelOpen(false);
+        iconTagReadRunRef.current += 1;
         setIconTagReplace(null);
         setIconTagPanelOpen(true);
         return;
@@ -21317,18 +21321,19 @@ export function LayerlingEditor({
   }, [commitShapes, refuseLockedSelection, selectedShape, selectedShapes.length]);
 
   const iconTagCreateRunRef = useRef(0);
-  /** Another icon on an icon tag: its layers, width and place stay, the icon and the name change. */
+  /** Another icon on an icon tag: its layers, width and place stay, the icon and the name change. False when the tag did not take it. */
   const putIconOnTag = useCallback(async (id: string, source: IconSource, stillWanted: () => boolean = () => true) => {
     const current = shapesRef.current.find((shape) => shape.id === id);
     const stack = current?.layeredIcon ? iconLayerStack(current) : null;
-    if (!current || !stack) return;
+    if (!current || !stack) return false;
     const sourceProjectId = projectInfoRef.current.projectId;
     const sourceFingerprint = projectShapesFingerprint([current]);
     const { area, name } = await svgIconArea(source.name, source.svg, stack.width, Boolean(source.picture));
     const next = await layeredIconShape(area, stack.layers, stack.place, stack.ids, current.id, withNewName(current, name), stack.keyring, stack.flush, stack.back);
     const liveTarget = shapesRef.current.find((shape) => shape.id === current.id);
-    if (!stillWanted() || projectInfoRef.current.projectId !== sourceProjectId || !liveTarget || bodyLocked(liveTarget) || projectShapesFingerprint([liveTarget]) !== sourceFingerprint) return;
+    if (!stillWanted() || projectInfoRef.current.projectId !== sourceProjectId || !liveTarget || bodyLocked(liveTarget) || projectShapesFingerprint([liveTarget]) !== sourceFingerprint) return false;
     commitShapes(shapesRef.current.map((shape) => (shape.id === current.id ? next : shape)), [next.id], t("status.iconReplaced", { name }));
+    return true;
   }, [commitShapes]);
 
   /** "Another file" on the icon tag card: a drawing goes straight onto the tag, for a picture the window asks which part of it (Discussion #3059). */
@@ -21337,10 +21342,15 @@ export function LayerlingEditor({
     if (!current) return;
     const sourceProjectId = projectInfoRef.current.projectId;
     const sourceFingerprint = projectShapesFingerprint([current]);
+    const run = ++iconTagReadRunRef.current;
     const source = await iconSourceFromFile(file);
     const liveTarget = shapesRef.current.find((shape) => shape.id === current.id);
     if (projectInfoRef.current.projectId !== sourceProjectId || !liveTarget || bodyLocked(liveTarget) || projectShapesFingerprint([liveTarget]) !== sourceFingerprint) return;
-    if (!source.picture) return putIconOnTag(current.id, source);
+    if (!source.picture) {
+      await putIconOnTag(current.id, source);
+      return;
+    }
+    if (iconTagReadRunRef.current !== run || historyViewStateRef.current || sketchActiveRef.current) return;
     setQrCodePanelOpen(false);
     setToolInsertPanelOpen(false);
     // Counted, so that a second file for the same tag starts the window anew.
@@ -21373,9 +21383,9 @@ export function LayerlingEditor({
     iconTagCreateRunRef.current += 1;
     setIconTagReplace(null);
   }, [iconTagPanelOpen]);
-  // The tag the window is for was deleted, undone or left with its design: nothing to put the picture on.
+  // The tag the window is for was deleted, undone, locked, made into something else or left with its design: nothing to put the picture on.
   useEffect(() => {
-    if (iconTagReplace && !shapes.some((shape) => shape.id === iconTagReplace.id)) setIconTagPanelOpen(false);
+    if (iconTagReplace && !shapes.some((shape) => shape.id === iconTagReplace.id && shape.layeredIcon && !bodyLocked(shape))) setIconTagPanelOpen(false);
   }, [iconTagReplace, shapes]);
   useEffect(() => {
     if (!qrCodePanelOpen) qrCodeCreateRunRef.current += 1;
@@ -21410,8 +21420,8 @@ export function LayerlingEditor({
     if (!iconTagReplace) return;
     const run = ++iconTagCreateRunRef.current;
     const stillWanted = () => iconTagCreateRunRef.current === run && !historyViewStateRef.current;
-    await putIconOnTag(iconTagReplace.id, source, stillWanted);
-    if (stillWanted()) setIconTagPanelOpen(false);
+    // A tag changed while its icon was made keeps the window open: OK puts it on the tag as it is now.
+    if (await putIconOnTag(iconTagReplace.id, source, stillWanted) && stillWanted()) setIconTagPanelOpen(false);
   }, [iconTagReplace, putIconOnTag]);
 
   /** The QR code window's OK (#553): the code as a new body on the plate's middle, selected. */
