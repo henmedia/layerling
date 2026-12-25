@@ -44,6 +44,7 @@ import { gridfinityLabelLayout, gridfinityLabelSlot, gridfinityLabelWithText, gr
 import { shellWallsSource } from "@/components/workplane/ShellWallsOverlay";
 import { clearPendingHistoryMeshRelief } from "@/lib/historyMeshRelief";
 import { forgetGroupDisplayMeshes } from "@/components/workplane/viewportShapeObjects";
+import { coloredGroupAsPaintedBody, lostItsColors, movesEveryFace, readyForGroupColors, splitShapesByPlaneInColors as splitShapesByPlaneOffThread, withGroupColorBack, withGroupColorsAsPaint, withPaintedColorBack, withPaintSince } from "@/components/workplane/groupColorsAsPaint";
 import { DEFAULT_THREAD_PROFILE, defaultThreadHeadHeight, normalizeThreadHeadHeight, threadHeadHeightAfter, type ThreadSettings, threadCollarFields, threadCollarSettings, threadGripFields, threadGripSettings, threadDriveFields, threadDriveSettings, threadDriveSizeAfter, threadNaturalFootprint, threadNaturalHeight, threadSettings, threadStandardSize } from "@/lib/threadGeometry";
 import { textOffsetAsFill } from "@/lib/textFillChoice";
 import { curvedTextCentredOn, curvedTextCircleCentre, curvedTextPatch, MAX_TEXT_LETTER_WIDTH, MAX_TEXT_SPACING, MIN_TEXT_LETTER_WIDTH, MIN_TEXT_SPACING, textPathAsDrawn, textPathMiddle } from "@/lib/textGeometry";
@@ -448,7 +449,7 @@ import { DEFAULT_SHELL_OPEN_WALL, SHELL_OPEN_WALL_MAX_CELLS, normalizeShellOpenW
 import { HOLLOW_GRID_PLAIN_ONLY, HollowGridRefusal, notOnGrid } from "@/lib/hollowGridLimits";
 import { exactBehindMesh, hollowAskOf, hollowedAsMesh, KernelRefusals, kernelGaveUpHollowing, meshHollowRoute, offersMeshHollow, type MeshHollowHow } from "@/lib/meshHollow";
 import { MESH_OFFSET_MAX_TRIANGLES, offersMeshFallback, offersMeshOffset } from "@/lib/meshOffset";
-import { adapterForShapesOffThread, buildGroupedShapeOffThread, exportSolidVolumeOffThread, callOffFaceRead, faceReadInWorker, createFaceReadKeeper, faceReadPositionsOffThread, simplifyTrianglePositionsOffThread, splitShapesByPlaneOffThread, previewSplitConnectorsOffThread, previewStretchOffThread, articulateShapesOffThread, lidForShapesOffThread, lidPreviewOffThread, meshExportFileOffThread, lidTopOffThread, lidRoomsOffThread, checkClearanceOffThread, checkPrintOffThread, moldForShapesOffThread, analyseMoldOffThread, forgetMoldMasterOffThread, checkLayersOffThread, subscribeGeometryBusy, warmGeometryWorker } from "@/lib/geometryWorker";
+import { adapterForShapesOffThread, buildGroupedShapeOffThread, exportSolidVolumeOffThread, callOffFaceRead, faceReadInWorker, createFaceReadKeeper, faceReadPositionsOffThread, simplifyTrianglePositionsOffThread, previewSplitConnectorsOffThread, previewStretchOffThread, articulateShapesOffThread, lidForShapesOffThread, lidPreviewOffThread, meshExportFileOffThread, lidTopOffThread, lidRoomsOffThread, checkClearanceOffThread, checkPrintOffThread, moldForShapesOffThread, analyseMoldOffThread, forgetMoldMasterOffThread, checkLayersOffThread, subscribeGeometryBusy, warmGeometryWorker } from "@/lib/geometryWorker";
 import { buildSketchLoftFromSelection, canSketchLoft } from "@/lib/sketchLoft";
 import { alignBounds, sizeAlignmentState, sizedShapesForSelection } from "@/lib/alignSize";
 import { ALIGN_PLATE_ID, alignPlateShape, distributedShapesForSelection, distributionState, type DistributeProblem, type DistributeResult } from "@/lib/alignDistribute";
@@ -1315,15 +1316,14 @@ function shapeWithEdgeTreatmentRecord(
   });
 }
 
-function bakedEdgeTreatmentPreview(shape: WorkplaneShape, base: WorkplaneShape) {
-  if (!base.groupedShapes?.length) return shape;
-  return canonicalizeShape({
-    ...shape,
-    groupedShapes: undefined,
-    groupedBaseWidth: undefined,
-    groupedBaseDepth: undefined,
-    groupedBaseHeight: undefined,
-  });
+/** The body a step made of `base`, no group any more: what a group showed in its parts' colours stays on it as paint. */
+function bakedEdgeTreatmentPreview(shape: WorkplaneShape, base: WorkplaneShape, feature?: Parameters<typeof movesEveryFace>[0]) {
+  return withGroupColorsAsPaint(base, shape, { newSurface: !feature || !movesEveryFace(feature), outward: feature?.shellOutward });
+}
+
+/** What a hollow with its walls laid outside says of the colours it took: every face of it is new. */
+function outwardHollowNote(before: WorkplaneShape, after: WorkplaneShape) {
+  return shellRebuildEntry(after)?.feature.shellOutward && lostItsColors(before, after) ? `. ${t("status.paintCleared")}` : "";
 }
 
 /** A hollowed mesh as the body it was made of: it keeps how that looks, its paint and the point it turns about, as the kernel's way does. */
@@ -1604,13 +1604,13 @@ function restoreOwnLastEdgeTreatment(shape: WorkplaneShape, entry: NonNullable<W
  */
 function withPaintCarried(source: WorkplaneShape, target: WorkplaneShape): WorkplaneShape {
   if (!source.paint?.length && !target.paint?.length) return target;
-  return source.paint?.length && canPaintShape(target) ? withRebasedPaint(source, target) : { ...target, paint: undefined };
+  return withPaintSince(source, target);
 }
 
 async function restoreEdgeTreatmentInShape(shape: WorkplaneShape, path: number[], entryId: string, triangleLimit: number): Promise<{ shape: WorkplaneShape; label: string } | null> {
   if (path.length === 0) {
     const entry = (shape.edgeTreatmentHistory ?? []).find((candidate) => candidate.id === entryId);
-    return entry ? { shape: restoreOwnLastEdgeTreatment(shape, entry), label: edgeTreatmentLabel(entry.feature) } : null;
+    return entry ? { shape: withGroupColorBack(restoreOwnLastEdgeTreatment(shape, entry), entry.before), label: edgeTreatmentLabel(entry.feature) } : null;
   }
 
   if (!shape.groupedShapes?.length) {
@@ -3738,7 +3738,9 @@ async function withOpenWall(outer: WorkplaneShape, hollowed: WorkplaneShape, ope
   const meshed = "positions" in cut ? splitShapeFromWorldPositions(hollowed, cut.positions, hollowed.id, hollowed.name) : null;
   if (!meshed) throw new Error(t("shell.openWallFailed"));
   // Its look, folder, links and pivot go with it, as with the offset made as a mesh (Antigravity round 33).
-  return carryPreservedShapeMetadata(hollowed, canonicalizeShape(carryShapePivot(hollowed, meshed)));
+  const opened = carryPreservedShapeMetadata(hollowed, canonicalizeShape(carryShapePivot(hollowed, meshed)));
+  // And its paint, the cells' own walls in the colours of the parts a group had.
+  return withGroupColorsAsPaint(hollowed, hollowed.paint?.length && canPaintShape(opened) ? withRebasedPaint(hollowed, opened) : opened);
 }
 
 /** A name tag's cable channel as layer_text takes it (Discussion #2887): diameter and grip in mm, with the printer's play. */
@@ -5475,7 +5477,7 @@ export function LayerlingEditor({
   // By colour (colorSplit.ts): the colours the selection's faces carry, the most area first, or why it has fewer than two.
   const splitColors = useMemo(() => {
     if (splitSession?.mode !== "colors") return null;
-    const source = colorSplitSource(splitTargetShapes);
+    const source = colorSplitSource(splitTargetShapes.map(coloredGroupAsPaintedBody));
     return "refusal" in source ? { colors: null, refusal: colorSplitRefusalText(source.refusal) } : { colors: source.colors.map((entry) => entry.color), refusal: null };
   }, [splitSession?.mode, splitTargetShapes]);
   // The split window counts the plane's position from the middle of the plate the parts stand on, as the inspector
@@ -11579,7 +11581,8 @@ export function LayerlingEditor({
     try {
       // By colour: a piece per colour, then each piece too large for the plate cut to fit it, all in one undo step.
       if (session.mode === "colors") {
-        const made = await splitShapesByColorsOffThread(splitTargetShapes, session.colorDepth, splitAbort.signal);
+        await readyForGroupColors(splitTargetShapes);
+        const made = await splitShapesByColorsOffThread(splitTargetShapes.map(coloredGroupAsPaintedBody), session.colorDepth, splitAbort.signal);
         if (splitRunRef.current !== runId) return;
         if (!sourceContextIsCurrent()) return cancelledMeanwhile();
         if (made.parts === null) {
@@ -12567,7 +12570,7 @@ export function LayerlingEditor({
     };
     const createdAt = Date.now();
     const modifiedShape = groupedShapeWithComponentEdgeTreatment(shape, preview, sourceParts, session, feature, createdAt)
-      ?? shapeWithEdgeTreatmentRecord(bakedEdgeTreatmentPreview(preview, shape), shape, feature, true, createdAt);
+      ?? shapeWithEdgeTreatmentRecord(bakedEdgeTreatmentPreview(preview, shape, feature), shape, feature, true, createdAt);
     const currentTarget = watched ? shapesRef.current.find((candidate) => candidate.id === watched.id) : undefined;
     if (
       projectInfoRef.current.projectId !== sourceProjectId ||
@@ -12695,6 +12698,7 @@ export function LayerlingEditor({
       if (!meshed) return null;
       const offset = carryPreservedShapeMetadata(source, canonicalizeShape(carryShapePivot(source, meshed)));
       // Its paint as well, laid on the grown surface as the kernel's way lays it.
+      if (source.groupedShapes?.length && groupShowsPartColors(source)) return withGroupColorsAsPaint(source, offset, { newSurface: false });
       return source.paint?.length && canPaintShape(offset) ? withRebasedPaint(source, offset) : offset;
     };
     // A surface texture is a relief of triangles with no exact body behind it: the kernel spent 3 to 8 s on one of a few
@@ -14700,7 +14704,7 @@ export function LayerlingEditor({
           commitShapes(
             next,
             results.map((entry) => entry.offset.id),
-            results.some((entry) => entry.asMesh) ? `${done}. ${t("status.offsetAsMesh")}` : done,
+            [done, results.some((entry) => entry.asMesh) ? t("status.offsetAsMesh") : "", !copyRole && results.some((entry) => lostItsColors(entry.target, entry.offset)) ? t("status.paintCleared") : ""].filter(Boolean).join(". "),
           );
           setShellTool(null);
         })
@@ -14753,7 +14757,7 @@ export function LayerlingEditor({
         commitShapes(
           next.shapes,
           modifiedShape.id,
-          partsRemadeNote(!shellTool.openWall && hollowedAsMesh(modifiedShape) ? `${done}. ${t("status.shelledAsMesh")}` : done, next),
+          partsRemadeNote(`${!shellTool.openWall && hollowedAsMesh(modifiedShape) ? `${done}. ${t("status.shelledAsMesh")}` : done}${outwardHollowNote(target, modifiedShape)}`, next),
         );
         setShellTool(null);
       })
@@ -14871,7 +14875,7 @@ export function LayerlingEditor({
       commitShapes(
         next.shapes,
         selectedIdsRef.current,
-        partsRemadeNote(!tool.openWall && hollowedAsMesh(modifiedShape) ? `${done}. ${t("status.shelledAsMesh")}` : done, next),
+        partsRemadeNote(`${!tool.openWall && hollowedAsMesh(modifiedShape) ? `${done}. ${t("status.shelledAsMesh")}` : done}${outwardHollowNote(target, modifiedShape)}`, next),
       );
       return true;
     } catch (error) {
@@ -15068,10 +15072,10 @@ export function LayerlingEditor({
     // that fillet comes off first, the body is hollowed again as it stood under it, and the fillet goes on again.
     const newest = edgeTreatmentsAfterShell(stale)?.at(-1);
     if (newest && edgeTreatmentsAfterShell(stale)?.some(laidTurned)) {
-      const under = await rehollowedShapeRef.current?.(restoreShapeBeforeEdgeTreatment(shapeInHollowingPose(stale, newest.appliedFrame), newest), watched, replace);
+      const under = await rehollowedShapeRef.current?.(withPaintedColorBack(restoreShapeBeforeEdgeTreatment(shapeInHollowingPose(stale, newest.appliedFrame), newest), newest.before), watched, replace);
       if (!under) return null;
       const placed = canonicalizeShape(rebuiltInPoseOf(await relaidAfterShell(under, newest, replace !== undefined), stale, newest.appliedFrame));
-      return stale.paint?.length && canPaintShape(placed) ? withRebasedPaint(stale, placed) : { ...placed, paint: undefined };
+      return withPaintSince(stale, placed);
     }
     const { amount, openings, shellEdges } = replace ? { amount: replace.amount, openings: replace.openings, shellEdges: replace.edges } : entry.feature;
     // Measured from where the last fillet after the hollowing left the body, if there is one (forum, 621472).
@@ -15084,7 +15088,7 @@ export function LayerlingEditor({
       ? { ...reference, before: { ...entry.before, kind: "ellipse" as const } }
       : reference;
     // In the pose of its hollowing: the open sides belong to the body, however it was turned since (#2024).
-    const before = restoreShapeBeforeEdgeTreatment(shapeInHollowingPose(stale, reference.appliedFrame), source);
+    const before = withPaintedColorBack(withGroupColorBack(restoreShapeBeforeEdgeTreatment(shapeInHollowingPose(stale, reference.appliedFrame), source), source.before), source.before);
     if (Math.abs(shapeWidth(before) - width) > 0.05 || Math.abs(shapeDepth(before) - depth) > 0.05) return null;
     // Fillets and chamfers laid after the hollowing go on again, on the same edges of the fresh walls.
     const after = edgeTreatmentsAfterShell(stale) ?? [];
@@ -15093,7 +15097,8 @@ export function LayerlingEditor({
     const placed = canonicalizeShape(rebuiltInPoseOf(rebuilt, stale, reference.appliedFrame));
     // The paint the body has now, where it lies on it: the picture before the hollowing has only the paint of that time,
     // so a painted box that was resized lost every stroke when its walls were built again (Antigravity round 39).
-    return stale.paint?.length && canPaintShape(placed) ? withRebasedPaint(stale, placed) : { ...placed, paint: undefined };
+    // The new walls and a wider rim keep what they have fresh from that picture and from a group's parts.
+    return withPaintSince(stale, placed);
   }, [relaidAfterShell, shellShape]);
 
   rehollowedShapeRef.current = rehollowedShape;
@@ -15455,7 +15460,7 @@ export function LayerlingEditor({
     const newer = history.length > index + 1 ? newerEdgeTreatmentsToRelay(target, entry.id) : [];
     if (!newer) throw new Error("A hollowing, an offset, deleted faces or a texture was laid after this treatment and cannot be laid again by itself: take it back first");
     if (params.amount === undefined && params.chamferAngle === undefined && params.endAmount === undefined) throw new Error("Give the new amount (or chamferAngle, or endAmount)");
-    const restored = restoreShapeBeforeEdgeTreatment(target, entry);
+    const restored = withGroupColorBack(restoreShapeBeforeEdgeTreatment(target, entry), entry.before);
     const resizedSinceEntry = Math.abs(shapeWidth(restored) - shapeWidth(entry.before)) > 1e-4
       || Math.abs(shapeDepth(restored) - shapeDepth(entry.before)) > 1e-4
       || Math.abs(restored.height - entry.before.height) > 1e-4;
@@ -20565,6 +20570,7 @@ export function LayerlingEditor({
       stats.image?.torn ? t("status.surfaceImageTorn") : "",
       stats.limited ? t("status.surfaceCoarser") : "",
       stats.tooDeep ? t("status.surfaceTooDeep") : "",
+      lostItsColors(current, textured) ? t("status.paintCleared") : "",
     ].filter(Boolean);
     // The first sentence ends without a full stop when it stands alone.
     const message = notes.length ? `${done}. ${notes.join(" ")}` : done;
@@ -21944,13 +21950,15 @@ export function LayerlingEditor({
   const applySimplifyTool = useCallback((positions: number[], keepEdges: boolean) => {
     const target = simplifyToolShape;
     if (!target?.importedMesh || bodyLocked(target)) return;
-    const simplified = simplifiedMeshShape(target, positions);
+    const painted = coloredGroupAsPaintedBody(target);
+    // Its own triangles count: as a painted body it can have more, where the colours divide them.
+    const simplified = positions.length / 9 < target.importedMesh.triangleCount ? simplifiedMeshShape(painted, positions) : null;
     if (!simplified?.importedMesh) return;
     const done = t(keepEdges ? "status.meshSimplifiedEdgesKept" : "status.meshSimplified", { before: formatTriangleCount(target.importedMesh.triangleCount), after: formatTriangleCount(simplified.importedMesh.triangleCount) });
     commitShapes(
       shapes.map((shape) => (shape.id === target.id ? simplified : shape)),
       [simplified.id],
-      simplifiedWithoutItsPaint(target, simplified) ? `${done}. ${t("status.paintCleared")}` : done,
+      simplifiedWithoutItsPaint(painted, simplified) ? `${done}. ${t("status.paintCleared")}` : done,
     );
     setSimplifyToolId(null);
   }, [commitShapes, shapes, simplifyToolShape]);
@@ -26347,6 +26355,7 @@ export function LayerlingEditor({
           settings: shown,
           layers: layerSettings.map((layer) => ({ pattern: layer.pattern, faces: layer.faces.length, ...(layer.region ? { region: layer.region } : {}) })),
           masks: masks.length,
+          ...(lostItsColors(target, textured) ? { paintRemoved: true } : {}),
           texture: { triangles, projection, around, spacing, limited, tooDeep, bedClamped, ...(cracks ? { cracks } : {}), ...(text ? { text } : {}), ...(bricks ? { bricks } : {}), ...(tiles ? { tiles } : {}), ...(timber ? { timber } : {}) },
         };
       }
@@ -26369,17 +26378,19 @@ export function LayerlingEditor({
         const keepEdges = params.keepEdges !== false;
         const sourceProjectId = projectInfoRef.current.projectId;
         const result = await simplifyTrianglePositionsOffThread(meshSimplifySourcePositions(target) ?? source.positions, requested, undefined, { keepEdges });
+        await readyForGroupColors([target]);
         if (projectInfoRef.current.projectId !== sourceProjectId || findShape(target.id) !== target) {
           throw new Error("The object changed while simplifying; run the command again");
         }
-        const simplified = simplifiedMeshShape(target, result.positions);
+        const painted = coloredGroupAsPaintedBody(target);
+        const simplified = result.positions.length / 9 < source.triangleCount ? simplifiedMeshShape(painted, result.positions) : null;
         if (!simplified) throw new Error("The mesh cannot be simplified any further without changing its form");
         commitShapes(
           currentShapes().map((shape) => (shape.id === target.id ? simplified : shape)),
           [simplified.id],
           t("status.mcpSimplified"),
         );
-        return { object: committedSummary(simplified), trianglesBefore: source.triangleCount, trianglesAfter: simplified.importedMesh?.triangleCount ?? result.triangleCount, keepEdges, ...(simplifiedWithoutItsPaint(target, simplified) ? { paintRemoved: true } : {}) };
+        return { object: committedSummary(simplified), trianglesBefore: source.triangleCount, trianglesAfter: simplified.importedMesh?.triangleCount ?? result.triangleCount, keepEdges, ...(simplifiedWithoutItsPaint(painted, simplified) ? { paintRemoved: true } : {}) };
       }
 
       if (command.action === "make_exact") {
@@ -26676,13 +26687,15 @@ export function LayerlingEditor({
           }
           const fitAfter = params.fitPrinter !== false;
           if (!fitAfter && connectorKind !== "none") throw new Error("The colour pieces take no connectors - they go with fitPrinter, for the cuts that make a piece fit the plate");
-          const source = colorSplitSource(targets);
+          await readyForGroupColors(targets);
+          const colored = targets.map(coloredGroupAsPaintedBody);
+          const source = colorSplitSource(colored);
           if ("refusal" in source) throw new Error(colorSplitRefusalText(source.refusal));
           const plate = fitAfter ? mcpFitBed() : null;
           const sourceFingerprint = projectShapesFingerprint(currentShapes());
           const sourceProjectId = projectInfoRef.current.projectId;
           const stillCurrent = () => projectInfoRef.current.projectId === sourceProjectId && projectShapesFingerprint(currentShapes()) === sourceFingerprint;
-          const made = await splitShapesByColorsOffThread(targets, params.colorDepth === undefined ? 0 : params.colorDepth as number, geometryAbortRef.current?.signal);
+          const made = await splitShapesByColorsOffThread(colored, params.colorDepth === undefined ? 0 : params.colorDepth as number, geometryAbortRef.current?.signal);
           if (made.parts === null) throw new Error(made.error);
           if (!stillCurrent()) throw new Error("The scene changed while splitting; run the command again");
           const fitted = plate
@@ -27014,12 +27027,12 @@ export function LayerlingEditor({
         commitShapes(
           lids.shapes,
           modifiedShape.id,
-          partsRemadeNote(`${t("status.shelledMcp", { size: statusLength(thickness, workspaceSettingsRef.current) })}${hollowedAsMesh(closedShape) ? `. ${t("status.shelledAsMesh")}` : ""}`, lids),
+          partsRemadeNote(`${t("status.shelledMcp", { size: statusLength(thickness, workspaceSettingsRef.current) })}${hollowedAsMesh(closedShape) ? `. ${t("status.shelledAsMesh")}` : ""}${outwardHollowNote(body, modifiedShape)}`, lids),
         );
         const insertMade = lids.insert === "made" || lids.insert === "remade" ? lids.shapes.find((shape) => shape.insertFor?.body === modifiedShape.id) : undefined;
         // A box a lid's parts were grouped with stands in the design as that group again: the answer names what stands there.
         const standing = lids.shapes.find((shape) => shape.id === modifiedShape.id) ?? modifiedShape;
-        return { object: committedSummary(standing), ...(lids.remade ? { lidsRemade: lids.remade } : {}), ...(lids.failed !== null ? { lidNotRemade: lids.failed } : {}), ...(insertMade ? { insertId: insertMade.id } : {}), ...(lids.insert === "removed" ? { insertRemoved: true } : {}), ...(lids.insertFailed ? { insertNotMade: lids.insertFailed } : {}), thickness, openings, edges, ...(hollowedAsMesh(closedShape) ? { asMesh: true } : {}), ...(outward ? { outward: true } : {}), ...(stack > 0 ? { stack } : {}), ...(stackFoot?.hollow ? { stackHollow: true } : {}), ...(stackFoot?.grip ? { stackGrip: stackFoot.grip, stackGripDepth: stackFoot.gripDepth, stackGripSides: stackFoot.gripSides, ...(stackFoot.gripHeight !== undefined ? { stackGripHeight: stackFoot.gripHeight } : {}), ...(stackFoot.gripAt ? { stackGripAt: stackFoot.gripAt } : {}) } : {}), ...(grid ? { gridCells: grid.cells, gridFit: grid.fit, ...(grid.magnets ? { gridMagnets: true } : {}), ...(grid.screws ? { gridScrews: true } : {}) } : {}), ...(dividers ? { dividersX: dividers.x, dividersZ: dividers.z, ...(dividers.height !== undefined ? { dividerHeight: dividers.height } : {}), ...(dividers.thickness !== undefined ? { dividerThickness: dividers.thickness } : {}), ...(dividers.insertKnob ? { insertKnob: dividers.insertKnob } : {}), ...(dividers.insertRails ? { insertRails: dividers.insertRails, insertRailSize: clampShellRailSize(dividers.insertRailSize) } : {}), ...(dividers.insertFront ? { insertFront: dividers.insertFront } : {}) } : {}), ...(shelf ? { shelf: shelf.width, shelfHeight: shelf.height, ...(shelf.slope ? { shelfSlope: true } : {}), ...((shelf.count ?? 1) > 1 ? { shelfCount: shelf.count, shelfSpacing: shelf.spacing } : {}) } : {}), ...(floor !== null ? { floor } : {}) };
+        return { object: committedSummary(standing), ...(lids.remade ? { lidsRemade: lids.remade } : {}), ...(lids.failed !== null ? { lidNotRemade: lids.failed } : {}), ...(insertMade ? { insertId: insertMade.id } : {}), ...(lids.insert === "removed" ? { insertRemoved: true } : {}), ...(lids.insertFailed ? { insertNotMade: lids.insertFailed } : {}), thickness, openings, edges, ...(hollowedAsMesh(closedShape) ? { asMesh: true } : {}), ...(outward ? { outward: true } : {}), ...(outwardHollowNote(body, modifiedShape) ? { paintRemoved: true } : {}), ...(stack > 0 ? { stack } : {}), ...(stackFoot?.hollow ? { stackHollow: true } : {}), ...(stackFoot?.grip ? { stackGrip: stackFoot.grip, stackGripDepth: stackFoot.gripDepth, stackGripSides: stackFoot.gripSides, ...(stackFoot.gripHeight !== undefined ? { stackGripHeight: stackFoot.gripHeight } : {}), ...(stackFoot.gripAt ? { stackGripAt: stackFoot.gripAt } : {}) } : {}), ...(grid ? { gridCells: grid.cells, gridFit: grid.fit, ...(grid.magnets ? { gridMagnets: true } : {}), ...(grid.screws ? { gridScrews: true } : {}) } : {}), ...(dividers ? { dividersX: dividers.x, dividersZ: dividers.z, ...(dividers.height !== undefined ? { dividerHeight: dividers.height } : {}), ...(dividers.thickness !== undefined ? { dividerThickness: dividers.thickness } : {}), ...(dividers.insertKnob ? { insertKnob: dividers.insertKnob } : {}), ...(dividers.insertRails ? { insertRails: dividers.insertRails, insertRailSize: clampShellRailSize(dividers.insertRailSize) } : {}), ...(dividers.insertFront ? { insertFront: dividers.insertFront } : {}) } : {}), ...(shelf ? { shelf: shelf.width, shelfHeight: shelf.height, ...(shelf.slope ? { shelfSlope: true } : {}), ...((shelf.count ?? 1) > 1 ? { shelfCount: shelf.count, shelfSpacing: shelf.spacing } : {}) } : {}), ...(floor !== null ? { floor } : {}) };
       }
 
       if (command.action === "offset_object") {
@@ -27052,7 +27065,7 @@ export function LayerlingEditor({
         );
         const updatedOriginal = copyRole === "solid" ? nextShapes.find((candidate) => candidate.id === target.id) : undefined;
         // A mesh the kernel could not offset was offset as a mesh, with round edges (Issue #1562).
-        return { object: committedSummary(offset), ...(updatedOriginal ? { original: committedSummary(updatedOriginal) } : {}), distance, shrink, sideways, edges: asMesh ? "round" : edges, asHole, ...(copyRole ? { copyAs: copyRole } : {}), ...(asMesh ? { asMesh: true } : {}) };
+        return { object: committedSummary(offset), ...(updatedOriginal ? { original: committedSummary(updatedOriginal) } : {}), distance, shrink, sideways, edges: asMesh ? "round" : edges, asHole, ...(copyRole ? { copyAs: copyRole } : {}), ...(asMesh ? { asMesh: true } : {}), ...(!copyRole && lostItsColors(target, offset) ? { paintRemoved: true } : {}) };
       }
 
       if (command.action === "cut_out") {

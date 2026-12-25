@@ -84,7 +84,7 @@ import { createRoundedPolygonGeometry } from "@/lib/roundedPolygonGeometry";
 import { roundSideCount } from "@/lib/roundSideCount";
 import { createPyramidGeometry } from "@/lib/pyramidGeometry";
 import { createTrapezohedronGeometry } from "@/lib/trapezohedronShape";
-import { bandLevels, positionsForTwist, twistBandCount, twistEdgeLength } from "@/lib/heightSlices";
+import { bandLevels, positionsForTwist, trianglesForTwist, twistBandCount, twistEdgeLength } from "@/lib/heightSlices";
 import { toCreasedNormals } from "@/lib/creasedNormals";
 import { canPaintShape } from "@/lib/paint";
 import { finishLook, shapeFinish, type ShapeFinishPattern } from "@/lib/shapeFinish";
@@ -4700,7 +4700,15 @@ export function taperGeometryForShape(geometry: THREE.BufferGeometry, shape: Wor
     const sliced = new THREE.BufferGeometry();
     // Lengths across are judged in millimetres, also for a unit body stretched afterwards.
     const mm: [number, number, number] = meshScale ? [Math.max(1e-6, meshScale.x), Math.max(1e-6, meshScale.y), Math.max(1e-6, meshScale.z)] : [1, 1, 1];
-    sliced.setAttribute("position", new THREE.BufferAttribute(positionsForTwist(flat.getAttribute("position").array, box.min.y, box.max.y, shape.extrudeTwist ?? 0, mm), 3));
+    const { positions, sources } = trianglesForTwist(flat.getAttribute("position").array, box.min.y, box.max.y, shape.extrudeTwist ?? 0, mm);
+    sliced.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    // A cut group in its parts' colours (getPartColoredMeshGeometry) has one per triangle: each band keeps its triangle's.
+    const colors = flat.getAttribute("color");
+    if (colors) {
+      const banded = new Float32Array(positions.length);
+      for (let index = 0; index < banded.length; index += 1) banded[index] = colors.array[sources[Math.floor(index / 9)] * 9 + (index % 3)];
+      sliced.setAttribute("color", new THREE.BufferAttribute(banded, 3));
+    }
     if (flat !== tapered) flat.dispose();
     if (!tapered.userData.cached) tapered.dispose();
     tapered = sliced;

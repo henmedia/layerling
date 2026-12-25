@@ -191,6 +191,31 @@
   },
   {
     "topic": {
+      "en": "Groups",
+      "de": "Gruppen",
+      "da": "Grupper"
+    },
+    "title": {
+      "en": "Coloured groups keep their colours",
+      "de": "Bunte Gruppen behalten ihre Farben",
+      "da": "Farvede grupper beholder deres farver"
+    },
+    "body": {
+      "en": "A group with a hole cut into it can show the colours of its parts (Multicolor). It now keeps them when you round or bevel its edges, hollow it, delete faces, simplify it or split it. New faces change colour where the parts meet.\n\nThe picture shows a red and a blue box as one group: rounded first, then hollowed.",
+      "de": "Eine Gruppe mit ausgeschnittener Bohrung kann die Farben ihrer Teile zeigen (Mehrfarbig). Jetzt behält sie diese auch, wenn du Kanten verrundest oder fast, die Gruppe aushöhlst, Flächen löschst, sie vereinfachst oder teilst. Neue Flächen wechseln die Farbe dort, wo die Teile aneinanderstoßen.\n\nDas Bild zeigt einen roten und einen blauen Quader als eine Gruppe: erst verrundet, dann ausgehöhlt.",
+      "da": "En gruppe med et udskåret hul kan vise farverne på sine dele (Multifarve). Nu beholder den dem også, når du afrunder eller affaser kanter, udhuler gruppen, sletter flader, forenkler den eller deler den. Nye flader skifter farve dér, hvor delene mødes.\n\nBilledet viser en rød og en blå kasse som én gruppe: først afrundet, så udhulet."
+    },
+    "guide": {
+      "chapter": "solids"
+    },
+    "image": {
+      "file": "group-colours.jpg",
+      "width": 1200,
+      "height": 700
+    }
+  },
+  {
+    "topic": {
       "en": "Hollowing",
       "de": "Aushöhlen",
       "da": "Udhuling"
