@@ -7,7 +7,7 @@ import type { MeshData } from "@/lib/editorMeshCore";
 import { getManifoldRuntime, meshForShape } from "@/lib/editorMeshCore";
 import { cadShapeFromSketchProfile, shapeFromCadMesh } from "@/lib/editorSketchCad";
 import { quaternionForShape } from "@/lib/geometryRotation";
-import { freeManifold, noteManifoldFault } from "@/lib/manifoldHandle";
+import { freeManifold, madeToKeep, noteManifoldFault } from "@/lib/manifoldHandle";
 import { carryShapePivot } from "@/lib/rotationPivot";
 import { outlineSketchProfile } from "@/lib/sectionSketch";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
@@ -109,7 +109,7 @@ export function outlineOffsetPlan(runtime: ManifoldToplevel, shape: WorkplaneSha
   const { rotation, rotationX = 0, rotationZ = 0 } = sketchPoseOf(shape);
   const turn = { rotation, rotationX, rotationZ };
   const back = quaternionForShape({ ...shape, ...turn }).invert();
-  const world = meshForShape(shape);
+  const world = madeToKeep(() => meshForShape(shape));
   const point = new THREE.Vector3();
   const top = straightTop({
     ...world,

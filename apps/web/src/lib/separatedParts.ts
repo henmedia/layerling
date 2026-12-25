@@ -7,6 +7,7 @@ import { meshFaceComponents, withCavitiesJoined } from "@/lib/meshPartCount";
 import { displayShapeName, keepDefaultName } from "@/lib/shapeCatalog";
 import { canonicalizeShape, cleanNearZero } from "@/lib/workplaneShapes";
 import { canPaintShape } from "@/lib/paint";
+import { madeToKeep } from "@/lib/manifoldHandle";
 import { paintedWorldMesh } from "@/lib/paintMesh";
 import { withFaceColors } from "@/lib/pieceOfPaintedBody";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -89,8 +90,8 @@ function pieceColor(mesh: MeshData, faceIndices: readonly number[], solids: Part
 /** The loose pieces of a body as bodies of their own, or none when it hangs together. */
 export function separateMeshParts(shape: WorkplaneShape) {
   // A painted body goes with its paint cut in, and each piece takes its own faces' colours along.
-  const painted = shape.paint?.length && canPaintShape(shape) ? paintedWorldMesh(shape) : null;
-  const mesh = painted?.mesh ?? meshForShape(shape);
+  const painted = shape.paint?.length && canPaintShape(shape) ? madeToKeep(() => paintedWorldMesh(shape)) : null;
+  const mesh = painted?.mesh ?? madeToKeep(() => meshForShape(shape));
   // A closed cavity stays with the shell around it: torn out it became a body turned inside out (Antigravity round 31).
   const components = withCavitiesJoined(mesh, meshFaceComponents(mesh, SEPARATE_PARTS_VERTEX_TOLERANCE).filter((component) => component.length > 0), SEPARATE_PARTS_VERTEX_TOLERANCE);
   if (components.length <= 1) return [];

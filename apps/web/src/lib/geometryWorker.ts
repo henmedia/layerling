@@ -169,6 +169,14 @@ function runFallback<T>(fallback: () => Promise<T>, signal?: AbortSignal): Promi
   });
 }
 
+/**
+ * For a tool that builds on the page, waiting in between, what it stores or writes: whole, or the kernel's error. Nothing
+ * in `make` may call this or a task of the worker: once a kernel broke, those wait until this one is done.
+ */
+export function wholeOnThePage<T>(make: () => Promise<T>): Promise<T> {
+  return runFallback(make);
+}
+
 /** Stops the worker, and forgets what it kept. */
 function stopWorker() {
   worker?.terminate();

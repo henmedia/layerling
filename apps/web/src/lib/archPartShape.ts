@@ -1112,7 +1112,16 @@ export function archPartPieceCount(fields: ArchPartFields) {
  * bodies yet).
  */
 export function archPartPieces(shape: ArchPartFields & Sized): ArchPartPiece[] {
-  if (shape.archPartCutout || !loadedManifoldRuntime()) return [];
+  if (shape.archPartCutout) return [];
+  if (!loadedManifoldRuntime()) {
+    try {
+      // Asked for, so that whoever keeps the pieces hears that it is only missing (madeWhole).
+      requestManifoldRuntime();
+    } catch {
+      // Where the kernel cannot be fetched (a unit test), there are no pieces.
+    }
+    return [];
+  }
   const build = archPartBuild(shape);
   const groups = trianglesByColor(build);
   if (groups.size < 2) return [];

@@ -13,7 +13,7 @@ import { shapeFlare } from "@/lib/shapeFlare";
 import { isBuildMessage, reportWorkerBuild } from "@/lib/buildStamp";
 import { cloneWorkplaneShapeSnapshot, compactEdgeTreatmentHistory, edgeTreatmentAppliedFrame, restoreShapeBeforeEdgeTreatment } from "@/lib/edgeTreatmentHistory";
 import { MIN_SHAPE_DIMENSION, cleanModelDimension, getManifoldRuntime, meshAabb, meshForShape } from "@/lib/editorMeshCore";
-import { loadedManifoldRuntime } from "@/lib/manifoldHandle";
+import { loadedManifoldRuntime, madeToKeep } from "@/lib/manifoldHandle";
 import { t, type MessageKey } from "@/lib/i18n";
 import { createLocalId } from "@/lib/localIds";
 import {
@@ -452,7 +452,7 @@ function isConvexMask(shape: WorkplaneShape) {
 export function surfaceTextureMaskOf(shape: WorkplaneShape, mode: SurfaceTextureMaskMode): SurfaceTextureMask | null {
   // A group's parts joined into one body, as for its own texture, where the kernel is loaded; else its parts as they
   // are, which the test of a mask of any shape takes as well (an overlap counts as inside).
-  const mesh = (shape.groupedShapes?.length ? mergedPlainGroupMesh(shape) : null) ?? meshForShape(shape);
+  const mesh = madeToKeep(() => (shape.groupedShapes?.length ? mergedPlainGroupMesh(shape) : null) ?? meshForShape(shape));
   if (!mesh.vertices.length) return null;
   if (!isConvexMask(shape)) {
     if (!mesh.faces.length || mesh.faces.length > SURFACE_TEXTURE_MAX_MASK_TRIANGLES) return null;
@@ -514,7 +514,7 @@ export function surfaceTextureMasksFor(target: WorkplaneShape, shapes: readonly 
 
 /** The body's triangles as the texture takes them: nine numbers each, where they stand in the design (inside frame). */
 export function surfaceTextureInput(shape: WorkplaneShape) {
-  const mesh = mergedPlainGroupMesh(shape) ?? meshForShape(shape);
+  const mesh = madeToKeep(() => mergedPlainGroupMesh(shape) ?? meshForShape(shape));
   const out = new Float64Array(mesh.faces.length * 9);
   mesh.faces.forEach((face, index) => {
     for (let k = 0; k < 3; k += 1) {
