@@ -116,6 +116,21 @@
   },
   {
     "title": {
+      "en": "Turn to an angle with a click on its mark",
+      "de": "Mit einem Klick auf den Strich drehen",
+      "da": "Drej med et klik på hakket"
+    },
+    "body": {
+      "en": "Click a curved arrow and the rotation circle stays open beside the number field. Now you can also click one of its marks, and the shape turns there. The mark under the pointer lights up and shows its angle; with Shift there are marks every 11.25°.",
+      "de": "Klickst du einen gebogenen Pfeil an, bleibt der Drehkreis mit dem Zahlenfeld stehen. Jetzt kannst du auch einen seiner Striche anklicken, und die Form dreht sich dorthin. Der Strich unter dem Zeiger leuchtet auf und zeigt seinen Winkel, mit der Umschalttaste gibt es Striche alle 11,25°.",
+      "da": "Klik på en buet pil, så bliver rotationscirklen stående sammen med talfeltet. Nu kan du også klikke på et af dens hak, og formen drejer derhen. Hakket under markøren lyser op og viser sin vinkel, og med Shift er der hak for hver 11,25°."
+    },
+    "guide": {
+      "section": "rotating"
+    }
+  },
+  {
+    "title": {
       "en": "Position or size? Now you see it at once",
       "de": "Position oder Größe? Jetzt siehst du es sofort",
       "da": "Position eller størrelse? Nu ser du det med det samme"

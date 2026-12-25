@@ -207,6 +207,6 @@ describe("A handle dragged after a number was typed and not confirmed", () => {
 
   it("is how the view applies the size, the corner's pair and the angle", () => {
     const source = readFileSync(resolve("apps/web/src/components/WorkplaneViewport.tsx"), "utf8");
-    for (const wired of ['applyOnPressOutside(".dimension-input", () => commitDimensionEdit())', 'applyOnPressOutside("[data-corner-input]", () => commitCornerEdit())', 'applyOnPressOutside(".rotation-edit", () => commitRotationEdit())']) expect(source).toContain(wired);
+    for (const wired of ['applyOnPressOutside(".dimension-input", () => commitDimensionEdit())', 'applyOnPressOutside("[data-corner-input]", () => commitCornerEdit())', 'applyOnPressOutside(".rotation-edit, .rotation-tick-target", () => commitRotationEdit())']) expect(source).toContain(wired);
   });
 });
