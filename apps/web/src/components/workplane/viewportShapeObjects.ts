@@ -4710,6 +4710,11 @@ function rememberDecodedImagePlate(dataUrl: string, image: HTMLImageElement) {
   }
 }
 
+/** Lets go of the decoded pictures: when the editor closes. */
+export function clearDecodedImagePlates() {
+  decodedImagePlates.clear();
+}
+
 export function createImagePlateMaterials(shape: WorkplaneShape, sideMaterial: THREE.MeshStandardMaterial, onTextureReady?: () => void) {
   const sideMaterials = Array.from({ length: 5 }, (_, index) => (index === 0 ? sideMaterial : cloneOwnMaterial(sideMaterial)));
   // A reference image (#680) is drawn as see-through as it is set; its thin sides go with it.
