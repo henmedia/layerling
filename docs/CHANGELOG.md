@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- A large body cut or merged with Multicolor on, with a painted part in it, no longer makes the editor stand still while its colours are worked out (about 5 seconds at 200,000 triangles): that now happens in the background, and the colours appear when they are ready.
+
 - **Coloured groups in files:** a 3MF or OBJ of a group cut into one body with Multicolor switched on now has the colours the view shows, also when a label is let in flush with the surface, and when the group is a part of another group.
 
 - **Separate parts:** the pieces of such a group keep their colours, those you painted too. Before, every piece came out in one colour.
