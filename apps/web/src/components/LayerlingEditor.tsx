@@ -157,7 +157,7 @@ import { cornerSpotsApart, faceSpotsInCorners, faceWithSpotFromCorner, makeThrea
 import type { MagnetPartnerState } from "./workplane/MagnetPocketPanel";
 import { MAGNET_POCKET_DEFAULTS, MAGNET_POCKET_SHAPES, magnetPocketMeasures, magnetSizeLabel, magnetSizeName, normalizeMagnetPocketSpec, type MagnetPocketSpec } from "@/lib/magnetPocket";
 import { boxNearPoint, findMagnetPartnerSpot, groupMagnetPartner, magnetInsertSpec, makeMagnetPocketHoles } from "@/lib/magnetPocketGeometry";
-import { PAINT_VIEW_SIDES, clearPaintedMeshCache, paintBrushStroke, paintedBodyMesh, paintLassoStroke, paintSideLasso, paintStrokeAt, paintSurfaceNormalAt, rebasePaintStrokes, withPaintFinished, withRebasedPaint, type PaintBrushSample, type PaintLassoView } from "@/lib/paintMesh";
+import { PAINT_VIEW_SIDES, clearPaintedMeshCache, paintBrushStroke, paintColoursWholeFaces, paintedBodyMesh, paintLassoStroke, paintSideLasso, paintStrokeAt, paintSurfaceNormalAt, rebasePaintStrokes, withPaintFinished, withRebasedPaint, type PaintBrushSample, type PaintLassoView } from "@/lib/paintMesh";
 import { canPaintShape, DEFAULT_PAINT_TOOL, designPaintColors, normalizePaintStroke, normalizePaintTool, paintColors, paintStartColor, paintStrokeCuts, PAINT_MAX_STROKES, type PaintStroke, type PaintToolSettings } from "@/lib/paint";
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { DEFAULT_FACE_TOOL, facesThickness, faceToolSettingsOn, normalizeFaceTool, sameFace, toggledFacePick, type FaceToolPick, type FaceToolSettings } from "@/lib/faceTool";
@@ -3030,7 +3030,7 @@ export function separablePartCount(shape: WorkplaneShape) {
     // Counted while the page is drawn, and again with each kernel that arrives: one that breaks on the body is no reason
     // to take the page down, nor to break the next one for ever. A count made without it is not kept as one made with it.
     const faults = manifoldFaults();
-    const count = measuredForView([shape], () => partsApartFromCavities(meshForShape(shape)));
+    const count = measuredForView(() => partsApartFromCavities(meshForShape(shape)));
     if (keep && manifoldFaults() === faults) builtPartCounts.push({ shape: { ...shape }, count, fontState });
     if (builtPartCounts.length > 24) builtPartCounts.shift();
     return count;
@@ -3932,7 +3932,7 @@ export function LayerlingEditor({
   const bedPrinter = printerPresetById(workspaceSettings.printer);
   const overhangs = useMemo(
     // Each body against the build plate it stands on (Discussion #456); with one plate, as before.
-    () => bedPrinter ? plateOverhangs(shapes, workspaceSettings, bedPrinter) : [],
+    () => bedPrinter ? measuredForView(() => plateOverhangs(shapes, workspaceSettings, bedPrinter)) : [],
     [bedPrinter, shapes, workspaceSettings],
   );
   // Bodies whose warning was clicked away (#640), for this session only. A body drops out of the
@@ -5380,12 +5380,16 @@ export function LayerlingEditor({
     return next;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the session is read through its targets' key
   }, [shapes, splitTargetKey]);
-  const splitTargetPoints = useMemo(() => measuredForView(splitTargetShapes, () => splitTargetShapes.flatMap((shape) => meshForShape(shape).vertices)), [splitTargetShapes]);
+  // Measured again with each kernel that arrives: letters may have stood in for a text it broke on (measuredForView).
+  const splitKernel = manifoldRevision();
+  const splitTargetPoints = useMemo(() => measuredForView(() => splitTargetShapes.flatMap((shape) => meshForShape(shape).vertices)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [splitTargetShapes, splitKernel]);
   // Fitting to the printer plans for what is printed: loose holes among the targets are cut along but do not widen the
   // planned size, unless only holes are chosen (Antigravity round 32).
   const splitFitPoints = useMemo(() => {
     const printed = splitTargetShapes.filter((shape) => !shape.hole);
-    return printed.length && printed.length < splitTargetShapes.length ? measuredForView(printed, () => printed.flatMap((shape) => meshForShape(shape).vertices)) : splitTargetPoints;
+    return printed.length && printed.length < splitTargetShapes.length ? measuredForView(() => printed.flatMap((shape) => meshForShape(shape).vertices)) : splitTargetPoints;
   }, [splitTargetPoints, splitTargetShapes]);
   // Split to fit (splitFit.ts): where the plate puts the planes, with the room the connectors chosen take off it.
   const splitFitConnectorKey = splitSession?.mode === "fit" ? JSON.stringify(splitSession.connectors) : "";
@@ -5808,18 +5812,18 @@ export function LayerlingEditor({
     },
     [effectiveAlignAnchorId, selectedShapes, workspaceSettings],
   );
-  const alignHandleStatuses = useMemo(() => (alignMode ? measuredForView(alignSelection, () => alignmentStatuses(alignSelection, effectiveAlignAnchorId, alignAxes, shapes)) : []), [alignAxes, alignMode, alignSelection, effectiveAlignAnchorId, shapes]);
+  const alignHandleStatuses = useMemo(() => (alignMode ? measuredForView(() => alignmentStatuses(alignSelection, effectiveAlignAnchorId, alignAxes, shapes)) : []), [alignAxes, alignMode, alignSelection, effectiveAlignAnchorId, shapes]);
   // Align by size (#998) stretches no part past the largest size the settings allow, as scaling by percent.
   const alignSizeLimit = useCallback((shape: WorkplaneShape) => shapeDimensionLimit(workspaceSettingsRef.current, shape.kind, 1000), []);
   // The box the handles stand on along those axes, of the anchor or of the whole selection, from the shapes as they are (no preview).
   const alignFrameBounds = useMemo(() => {
     if (!alignMode || !alignAxes || selectedShapes.length < 2) return null;
     const anchor = effectiveAlignAnchorId ? alignSelection.find((shape) => shape.id === effectiveAlignAnchorId) : null;
-    return measuredForView(alignSelection, () => boundsForCuboids((anchor ? [anchor] : selectedShapes).map((shape) => alignBounds(shape, alignAxes))));
+    return measuredForView(() => boundsForCuboids((anchor ? [anchor] : selectedShapes).map((shape) => alignBounds(shape, alignAxes))));
   }, [alignAxes, alignMode, alignSelection, effectiveAlignAnchorId, selectedShapes]);
   // The copies a pattern would add, shown on the workplane until "Create".
   const arrayPreview = useMemo(
-    () => (arrayTool && selectedShapes.length > 0 ? measuredForView(selectedShapes, () => arrayCopies(selectedShapes, arraySettingsResolved(arrayTool, selectedShapes, shapes))) : null),
+    () => (arrayTool && selectedShapes.length > 0 ? measuredForView(() => arrayCopies(selectedShapes, arraySettingsResolved(arrayTool, selectedShapes, shapes))) : null),
     [arrayTool, selectedShapes, shapes],
   );
   // An own shape (#1235): the shape from the scene a hole pattern repeats, as it stands now.
@@ -5921,13 +5925,13 @@ export function LayerlingEditor({
         : shellPreviewShape
         ? shapes.map((shape) => shape.id === shellPreviewTarget?.id ? shellPreviewShape : shape)
         : alignMode && alignPreview?.spread
-        ? distributedShapesForSelection(shapes, alignSelection, effectiveAlignAnchorId, alignPreview.axis, alignAxes, alignPreview.spread.gap).nextShapes
+        ? measuredForView(() => distributedShapesForSelection(shapes, alignSelection, effectiveAlignAnchorId, alignPreview.axis, alignAxes, alignPreview.spread!.gap).nextShapes)
         : alignMode && alignPreview?.size
-        ? sizedShapesForSelection(shapes, selectedIds, alignSelection, effectiveAlignAnchorId, alignPreview.axis, alignPreview.target, alignAxes, alignSizeLimit).nextShapes
+        ? measuredForView(() => sizedShapesForSelection(shapes, selectedIds, alignSelection, effectiveAlignAnchorId, alignPreview.axis, alignPreview.target, alignAxes, alignSizeLimit).nextShapes)
         : alignMode && alignPreview
-        ? alignedShapesForSelection(shapes, selectedIds, alignSelection, effectiveAlignAnchorId, alignPreview.axis, alignPreview.target, alignAxes, Boolean(alignPreview.middleOnSide)).nextShapes
+        ? measuredForView(() => alignedShapesForSelection(shapes, selectedIds, alignSelection, effectiveAlignAnchorId, alignPreview.axis, alignPreview.target, alignAxes, Boolean(alignPreview.middleOnSide)).nextShapes)
         : mirrorMode && mirrorPreviewAxis
-          ? mirroredShapesForSelection(shapes, selectedIds, selectedShapes, mirrorPreviewAxis, effectiveMirrorAnchorIdValue).nextShapes
+          ? measuredForView(() => mirroredShapesForSelection(shapes, selectedIds, selectedShapes, mirrorPreviewAxis, effectiveMirrorAnchorIdValue).nextShapes)
           : shapes,
     [alignAxes, alignMode, alignPreview, alignSelection, arrayPreview, edgeModifier?.preview, effectiveAlignAnchorId, effectiveMirrorAnchorIdValue, faceToolPreviewParts, supportRibPreview, stencilBridgePreview, holePatternPreview, holePatternPreviewFrame, holePatternPreviewLayer, mirrorMode, mirrorPreviewAxis, selectedIds, selectedShapes, shapes, shellPreviewShape, shellPreviewTarget?.id],
   );
@@ -6102,7 +6106,7 @@ export function LayerlingEditor({
     shapes.forEach((shape) => {
       // A plane set on a picture may run inside its thin plate: the picture is shown, not the cut (Discussion #2993).
       if (shape.hidden || shape.id === editingSketchShapeId || sketchReferencePictures[shape.id]) return;
-      const mesh = measuredForView([shape], () => meshForShape(shape));
+      const mesh = measuredForView(() => meshForShape(shape));
       if (!planeCutsPoints(mesh.vertices, (x, y, z) => placementWorkplaneHeight(activeSketchWorkplane, x, y, z))) return;
       const vertices = mesh.vertices.map(([x, y, z]) => {
         const local = placementWorkplaneCoordinates(activeSketchWorkplane, { x, y, z });
@@ -6124,7 +6128,7 @@ export function LayerlingEditor({
     return shapes
       .filter((shape) => !shape.hidden && !shape.hole && shape.id !== editingSketchShapeId && !isNonSolidShape(shape))
       .map((shape) => {
-        const mesh = measuredForView([shape], () => meshForShape(shape));
+        const mesh = measuredForView(() => meshForShape(shape));
         const vertices = mesh.vertices.map(([x, y, z]) => {
           const local = placementWorkplaneCoordinates(revolveSketchFront ? revolveReferenceWorkplane : activeSketchWorkplane, { x, y, z });
           return {
@@ -6404,17 +6408,18 @@ export function LayerlingEditor({
   const arrayFitBodyId = arrayTool?.fit?.bodyId;
   const arrayFitAxis = arrayTool?.fit?.axis;
   const arrayFitBody = useMemo(
-    () => (!arrayIsRow ? null : arrayFitBodyId ? shapes.find((shape) => shape.id === arrayFitBodyId) ?? null : arrayFitBodyFor(selectedShapes, shapes)),
+    () => (!arrayIsRow ? null : arrayFitBodyId ? shapes.find((shape) => shape.id === arrayFitBodyId) ?? null : measuredForView(() => arrayFitBodyFor(selectedShapes, shapes))),
     [arrayFitBodyId, arrayIsRow, selectedShapes, shapes],
   );
-  const arrayFitSpans = useMemo(() => {
+  const measureArrayFitSpans = useCallback(() => {
     if (!arrayFitBody || !arrayFitAxis || selectedShapes.length === 0) return null;
-    const pieces = measuredForView(selectedShapes, () => boundsForShapes(selectedShapes));
-    const body = measuredForView([arrayFitBody], () => boundsForShapes([arrayFitBody]));
+    const pieces = boundsForShapes(selectedShapes);
+    const body = boundsForShapes([arrayFitBody]);
     return arrayFitAxis === "x"
       ? { piece: { min: pieces.minX, max: pieces.maxX }, body: { min: body.minX, max: body.maxX } }
       : { piece: { min: pieces.minZ, max: pieces.maxZ }, body: { min: body.minZ, max: body.maxZ } };
   }, [arrayFitAxis, arrayFitBody, selectedShapes]);
+  const arrayFitSpans = useMemo(() => measuredForView(measureArrayFitSpans), [measureArrayFitSpans]);
 
 
   const pickRotationPivot = useCallback(async (target: PivotPoint | null, face?: LayFlatPick | null) => {
@@ -10311,14 +10316,16 @@ export function LayerlingEditor({
 
   // A new gap moves the originals; a run of changes is one step of the history, like a run of arrow keys.
   const setArrayFitGap = useCallback((gap: number) => {
-    if (!arrayFitSpans || !arrayFitAxis) return;
-    if (refuseLockedSelection()) return;
-    const shift = arrayFitShift(arrayFitSpans.piece, arrayFitSpans.body, gap);
+    if (!arrayFitAxis || refuseLockedSelection()) return;
+    // Measured here and not for the view: no letters that stand in for a text the kernel broke on.
+    const spans = measureArrayFitSpans();
+    if (!spans) return;
+    const shift = arrayFitShift(spans.piece, spans.body, gap);
     if (Math.abs(shift) < 1e-9) return;
     const selected = new Set(selectedIds);
     const moved = shapes.map((shape) => (!selected.has(shape.id) ? shape : arrayFitAxis === "x" ? { ...shape, x: shape.x + shift } : { ...shape, z: shape.z + shift }));
     commitShapes(moved, selectedIds, undefined, "array-fit-gap");
-  }, [arrayFitAxis, arrayFitSpans, commitShapes, refuseLockedSelection, selectedIds, shapes]);
+  }, [arrayFitAxis, commitShapes, measureArrayFitSpans, refuseLockedSelection, selectedIds, shapes]);
 
   const duplicateShapeAt = useCallback((id: string, position: { x: number; z: number }) => {
     const shape = shapesRef.current.find((entry) => entry.id === id);
@@ -32635,7 +32642,7 @@ export function LayerlingEditor({
       {arrayTool && selectedShapes.length > 0 ? (
         <ArrayPanel
           targetName={selectedShapes.length === 1 ? displayShapeName(selectedShapes[0]) : tPlural(selectedShapes.length, "array.targetMany", "array.targetMany")}
-          settings={arraySettingsResolved(arrayTool, selectedShapes, shapes)}
+          settings={measuredForView(() => arraySettingsResolved(arrayTool, selectedShapes, shapes))}
           workspace={workspaceSettings}
           plateCenter={{ x: plateCenterX(workspaceSettings, plateOfShapes(workspaceSettings, selectedShapes)), y: -plateCenterZ(workspaceSettings, plateOfShapes(workspaceSettings, selectedShapes)) }}
           pivotSet={Boolean(activeRotationPivot)}
@@ -32870,7 +32877,7 @@ export function LayerlingEditor({
           settings={paintTool.settings}
           colors={paintPalette}
           strokes={selectedShape.paint?.length ?? 0}
-          wholeFaces={Boolean(loadedManifoldRuntime() && selectedShape.paint?.some(paintStrokeCuts) && paintedBodyMesh(selectedShape)?.cut === false)}
+          wholeFaces={paintColoursWholeFaces(selectedShape)}
           workspace={workspaceSettings}
           onChange={changePaintSettings}
           onClear={clearPaint}

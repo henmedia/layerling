@@ -738,10 +738,14 @@ const REFERENCE_OUTLINE_TRIANGLE_LIMIT = 20000;
  * a heart or a wedge was drawn as the rectangle of its width and depth, the same square for all of them.
  */
 export function shapeMeshFootprint(shape: WorkplaneShape): SketchReferenceFootprint | null {
+  return measuredForView(() => meshFootprint(shape));
+}
+
+function meshFootprint(shape: WorkplaneShape): SketchReferenceFootprint | null {
   if (shape.importedMesh || shape.kind === "box" || (isRoundReference(shape) && !shape.groupedShapes?.length)) return null;
   let mesh: ReturnType<typeof meshForShape>;
   try {
-    mesh = measuredForView([shape], () => meshForShape(shape));
+    mesh = meshForShape(shape);
   } catch {
     return null;
   }

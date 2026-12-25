@@ -1,7 +1,8 @@
 import * as THREE from "three";
 import { cuboidAlongAxes, type AlignAxes } from "@/lib/alignFrame";
 import { roundedAlignedValue } from "@/lib/alignRounding";
-import { forEachImportedMeshWorldPoint, meshAabb, framingMeshForShape, shapeAabb, type Cuboid } from "@/lib/editorMeshCore";
+import { manifoldRevision } from "@/lib/manifoldHandle";
+import { forEachImportedMeshWorldPoint, measuresStandIns, meshAabb, framingMeshForShape, shapeAabb, type Cuboid } from "@/lib/editorMeshCore";
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { quaternionForShape } from "@/lib/geometryRotation";
 import { scaledHorizontalShapePatch } from "@/lib/scaleByPercent";
@@ -86,7 +87,8 @@ export function frameAabb(shape: WorkplaneShape, axes: AlignAxes): Cuboid {
  * The boxes already measured, per part and per set of axes. A twisted part is cut into thousands of
  * bands each time its mesh is built, and the align tool asks for every part's box once for each of its
  * nine dots: with two twisted boxes that took seconds before the tool came up (Discussion #1266). A part
- * in the editor's state is replaced, never changed, when it moves or changes, so its object is the key.
+ * in the editor's state is replaced, never changed, when it moves or changes, so its object is the key. A box of letters
+ * that stand in for a text, before the kernel is there or for the view alone, is not one to align by later.
  */
 const measuredBounds = new WeakMap<WorkplaneShape, Map<string, Cuboid>>();
 
@@ -151,7 +153,7 @@ export function alignBounds(shape: WorkplaneShape, axes: AlignAxes | null = null
     byAxes = new Map();
     measuredBounds.set(shape, byAxes);
   }
-  const key = axesKey(axes);
+  const key = `${axesKey(axes)} ${manifoldRevision()}${measuresStandIns() ? " view" : ""}`;
   const known = byAxes.get(key);
   if (known) return { ...known };
   const measure = (part: WorkplaneShape) => (axes ? frameAabb(part, axes) : meshAabb(part));

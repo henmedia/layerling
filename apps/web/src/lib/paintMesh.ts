@@ -1694,7 +1694,14 @@ export function paintedBodyMesh(shape: WorkplaneShape): PaintedMesh | null {
       cut: cutOk && strokes.some(paintStrokeCuts),
     };
   } else {
-    painted = paintMeshWithStrokes(runtime, paintBaseMesh(shape), strokes, size3(shape));
+    let base: MeshData;
+    try {
+      base = paintBaseMesh(shape);
+    } catch (error) {
+      noteManifoldFault(error, strokes);
+      throw error;
+    }
+    painted = paintMeshWithStrokes(runtime, base, strokes, size3(shape));
   }
   // Kept under the lost kernel's revision: with the fresh one the strokes are laid again.
   if (runtime && loadedManifoldRuntime() !== runtime) manifoldBrokeOn(strokes);
@@ -1705,6 +1712,19 @@ export function paintedBodyMesh(shape: WorkplaneShape): PaintedMesh | null {
   let kept = paintedMeshCache.reduce((sum, entry) => sum + entry.painted.faces.length, 0);
   while (paintedMeshCache.length > 2 && kept > MAX_PAINTED_MESH_FACES) kept -= paintedMeshCache.shift()!.painted.faces.length;
   return painted;
+}
+
+/**
+ * Whether the strokes that cut colour whole faces instead, for the paint panel. Asked at every drawing of the page: a body
+ * the kernel breaks on takes neither the page down nor one kernel after the other.
+ */
+export function paintColoursWholeFaces(shape: WorkplaneShape) {
+  if (!loadedManifoldRuntime() || !shape.paint?.some(paintStrokeCuts) || manifoldGaveUpOn(shape.paint)) return false;
+  try {
+    return paintedBodyMesh(shape)?.cut === false;
+  } catch {
+    return false;
+  }
 }
 
 /** Forget the painted meshes kept: in tests, and when the editor closes (Antigravity round 40, point 9). */

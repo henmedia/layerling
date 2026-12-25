@@ -78,7 +78,8 @@ import { roundSideCount } from "@/lib/roundSideCount";
 import { createThreadGeometry } from "@/lib/threadGeometry";
 import { createSpringGeometry } from "@/lib/springGeometry";
 import { textDisplayGeometry } from "@/lib/textFill";
-import { dropBrokenManifoldRuntime, drawnWithManifold, loadedManifoldRuntime, rememberManifoldRuntime, setManifoldLoader } from "@/lib/manifoldHandle";
+import { signatureFromSerialized } from "@/lib/resourceSignature";
+import { dropBrokenManifoldRuntime, drawnWithManifold, loadedManifoldRuntime, manifoldFaults, rememberManifoldRuntime, setManifoldLoader } from "@/lib/manifoldHandle";
 import { meshForTwist, twistBandCount } from "@/lib/heightSlices";
 import { groupedContentScale, groupedPartSizeScale, scaleGroupedVertices } from "@/lib/groupScale";
 import { quaternionForShape } from "@/lib/geometryRotation";
@@ -1214,10 +1215,14 @@ export function meshForShape(shape: WorkplaneShape): MeshData {
 
   if (shape.groupedShapes?.length) return placedGroupMesh(shape, groupedContentMesh(shape));
 
+  const raw = forView ? drawnWithManifold(() => bodyKey(shape), () => unplacedMesh(shape)) : unplacedMesh(shape);
+  return transformMesh(padCutterLocalMesh(raw, shape), shape);
+}
+
+/** A body's mesh before it is put in its place, kept (rememberUnplacedMesh) or built. */
+function unplacedMesh(shape: WorkplaneShape): MeshData {
   const cached = cachedUnplacedMesh(shape);
-  if (cached) {
-    return transformMesh(padCutterLocalMesh({ name: sanitizeName(shape.name), vertices: cached.vertices, faces: cached.faces.map(([a, b, c]) => [a, b, c]) }, shape), shape);
-  }
+  if (cached) return { name: sanitizeName(shape.name), vertices: cached.vertices, faces: cached.faces.map(([a, b, c]) => [a, b, c]) };
   const raw =
     geometryMeshForShape(shape) ??
     (shape.kind === "cylinder" || shape.kind === "ellipse" || shape.kind === "tube" || shape.kind === "ring" || shape.kind === "torus"
@@ -1230,7 +1235,7 @@ export function meshForShape(shape: WorkplaneShape): MeshData {
             ? cylinderMesh(shape, shape.sides ?? 4, 0)
             : boxMesh(shape));
   rememberUnplacedMesh(shape, raw);
-  return transformMesh(padCutterLocalMesh(raw, shape), shape);
+  return raw;
 }
 
 /**
@@ -1275,16 +1280,43 @@ export function framingMeshForShape(shape: WorkplaneShape): MeshData {
   return meshForShape(shape);
 }
 
+/** Set while the page measures for what it shows (measuredForView). */
+let forView = false;
+
 /**
- * What the page measures on these bodies while it draws: handles, a panel, a sketch's references. A kernel that breaks on
- * one of them would take the page down there, or break each new one for ever where it is measured again as soon as it is
- * loaded: they are measured as they are drawn then (drawnWithManifold), a filled text by its plain letters. Not for what
- * is made or stored, which has to fail instead.
+ * What the page measures while it draws: handles, a panel, a sketch's references. A body the kernel breaks on would take
+ * the page down there, or break each new kernel for ever where it is measured again as soon as one is loaded: that body
+ * is measured as it is drawn then (drawnWithManifold), a filled text by its plain letters, the others as they are. Not
+ * for what is made or stored, which has to fail instead; a cache both read asks measuresStandIns.
  */
-export function measuredForView<T>(shapes: readonly WorkplaneShape[], measure: () => T): T {
-  return drawnWithManifold(() => `measured ${JSON.stringify(shapes.map(({ id: _id, name: _name, color: _color, x: _x, z: _z, elevation: _elevation, rotation: _rotation, rotationX: _rx, rotationZ: _rz, paint: _paint, ...made }) => made),
-    // The numbers of a mesh are only counted: written out, a million triangles were a hundred megabytes of text.
-    (_, value) => (Array.isArray(value) && value.length > 1000 ? value.length : ArrayBuffer.isView(value) ? value.byteLength : typeof value === "string" && value.length > 1000 ? `${value.length}:${value.slice(0, 200)}` : value))}`, measure);
+export function measuredForView<T>(measure: () => T): T {
+  const before = forView;
+  forView = true;
+  try {
+    return measure();
+  } finally {
+    forView = before;
+  }
+}
+
+/** Whether a body measured now may be its stand-in: only for the view, and once a kernel broke. */
+export function measuresStandIns() {
+  return forView && manifoldFaults() > 0;
+}
+
+/** What a body's mesh is made of, by content, for manifoldGaveUpOn; kept per object, as it is asked for at every measure. */
+const bodyKeys = new WeakMap<WorkplaneShape, string>();
+/** Large, and not read while the mesh of a body without one of its own is built. */
+const NOT_BUILT_FROM = new Set(["cadBrep", "cadBrepFrame", "cadDisplayEdges", "edgeTreatments", "edgeTreatmentHistory", "importedMesh", "formulas", "paint"]);
+
+function bodyKey(shape: WorkplaneShape) {
+  let key = bodyKeys.get(shape);
+  if (key === undefined) {
+    const made = Object.entries(shape).filter(([field, value]) => value !== undefined && !PLACEMENT_FIELDS.has(field) && !NOT_BUILT_FROM.has(field)).sort(([a], [b]) => (a < b ? -1 : 1));
+    key = signatureFromSerialized(JSON.stringify(made)).fingerprint;
+    bodyKeys.set(shape, key);
+  }
+  return `measured ${key} ${fontChangeCount()}`;
 }
 
 /** The parts groupedContentMesh takes: the visible ones, a solid bundle's holes left out unless `withHoles`. */

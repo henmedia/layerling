@@ -683,6 +683,7 @@ import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel
 import { INSPECTOR_POSITION_KEY } from "@/components/workplane/viewCentre";
 import { useModalDialog } from "@/lib/useModalDialog";
 import { boundsForShapes, measuredForView, meshAabb } from "@/lib/editorMeshCore";
+import { manifoldFaults, manifoldRevision } from "@/lib/manifoldHandle";
 import { undersideOffsetFromBox } from "@/lib/positionUnderside";
 import { MAX_BUILD_PLATES, plateMiddleOfShapes, plateOffsetOfShape, plateOffsetZOfShape } from "@/lib/buildPlates";
 import { isNonSolidShape, normalizeGroupResize, resizedShapeSize, shapeDepth, shapeHasTaper, shapeLocalOffset, shapeOverallFootprintDimensions, shapeSupportsTaper, shapeTaperDimensions, shapeWidth, shapeWithParametricSource } from "@/lib/workplaneShapes";
@@ -10518,9 +10519,13 @@ export function ShapeInspector({
   const tiltedForUnderside = Boolean(shape.rotationX ?? 0) || Boolean(shape.rotationZ ?? 0);
   const positionBox = useMemo(
     // From the pivot, neither the edges nor the underside are read (Antigravity round 1 of #2698).
-    () => (positionOpen && positionFrom !== "pivot" && (positionFrom === "edge" || tiltedForUnderside) ? measuredForView([shape], () => meshAabb(shape)) : null),
-    [positionFrom, positionOpen, shape, tiltedForUnderside],
+    () => (positionOpen && positionFrom !== "pivot" && (positionFrom === "edge" || tiltedForUnderside) ? measuredForView(() => meshAabb(shape)) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- measured again with each kernel that arrives
+    [positionFrom, positionOpen, shape, tiltedForUnderside, manifoldRevision()],
   );
+  // What a number typed in moves the body by: once a kernel broke, the box shown may be that of letters standing in for a
+  // text (measuredForView), so it is measured anew, and where that fails nothing is moved.
+  const positionBoxToMove = () => (manifoldFaults() > 0 ? meshAabb(shape) : positionBox!);
   const undersideBelow = positionBox && tiltedForUnderside ? undersideOffsetFromBox(shape, positionBox) : 0;
   // Which slots the bin's labels go into (Discussion #2509), slots in its shelves or its walls' pockets or wedges, for the
   // hints and Add labels: worked out once per change of the shape.
@@ -10541,7 +10546,7 @@ export function ShapeInspector({
     // Y counts towards the back, right-handed (#182); inside, z runs towards the viewer.
     { id: "positionY", label: t("prop.positionY"), value: displayY(shape.z - plateOffsetZ), min: -reachY, max: reachY, step: 0.5, onChange: (y) => onUpdate({ z: insideZ(y) + plateOffsetZ }) },
     // Z is the height of the underside as the body stands, also tilted (Discussion #1303).
-    { id: "positionZ", label: t("prop.positionZ"), value: (shape.elevation ?? 0) + undersideBelow, min: -Math.max(180, reachZ), max: reachZ, step: 0.5, onChange: (z) => onUpdate({ elevation: z - undersideBelow }) },
+    { id: "positionZ", label: t("prop.positionZ"), value: (shape.elevation ?? 0) + undersideBelow, min: -Math.max(180, reachZ), max: reachZ, step: 0.5, onChange: (z) => onUpdate({ elevation: z - (undersideBelow && undersideOffsetFromBox(shape, positionBoxToMove())) }) },
   ];
   // The body's turn about X, Y and Z, as it is drawn. A new angle turns it
   // about its centre, or about its own pivot if it has one.
@@ -10605,14 +10610,12 @@ export function ShapeInspector({
     : edges
     ? positionProperties.map((property): RangePropertyConfig => {
         if (property.id === "positionX") {
-          const offset = shape.x - edges.minX;
-          return { ...property, label: t("prop.positionXEdge"), value: edges.minX - plateOffsetX, onChange: (x) => onUpdate({ x: x + plateOffsetX + offset }) };
+          return { ...property, label: t("prop.positionXEdge"), value: edges.minX - plateOffsetX, onChange: (x) => onUpdate({ x: x + plateOffsetX + shape.x - positionBoxToMove().minX }) };
         }
         if (property.id === "positionY") {
           // Y runs towards the back, so the front edge is the smaller Y.
-          const front = Math.min(displayY(edges.minZ - plateOffsetZ), displayY(edges.maxZ - plateOffsetZ));
-          const offset = displayY(shape.z - plateOffsetZ) - front;
-          return { ...property, label: t("prop.positionYEdge"), value: front, onChange: (y) => onUpdate({ z: insideZ(y + offset) + plateOffsetZ }) };
+          const frontOf = (box: typeof edges) => Math.min(displayY(box.minZ - plateOffsetZ), displayY(box.maxZ - plateOffsetZ));
+          return { ...property, label: t("prop.positionYEdge"), value: frontOf(edges), onChange: (y) => onUpdate({ z: insideZ(y + displayY(shape.z - plateOffsetZ) - frontOf(positionBoxToMove())) + plateOffsetZ }) };
         }
         return property;
       })
@@ -11266,7 +11269,7 @@ export function ShapeInspector({
                 <p className="cylinder-wrap-hint">{t("prop.tiltedMeasures")}</p>
                 {(() => {
                   // What the tilted body measures in space, read only: its own measures cannot say how high it stands (#1730).
-                  const box = measuredForView([shape], () => alignBounds(shape));
+                  const box = measuredForView(() => alignBounds(shape));
                   const size = (value: number) => shownNumber(formatPropertyNumber(millimetersToDisplay(value, workspace), workspace.accuracy, 0.1));
                   return (
                     <p className="cylinder-wrap-hint">
@@ -14132,7 +14135,7 @@ function CylinderWrapCard({
   // the plate, tapered or leaning goes by its box, as the wrapping itself does (Antigravity on #2383).
   const fullCircleLength = useMemo(() => {
     if (!open || !fullCircle) return 0;
-    const bounds = measuredForView(bodies, () => boundsForShapes([...bodies]));
+    const bounds = measuredForView(() => boundsForShapes([...bodies]));
     return Number.isFinite(bounds.maxX - bounds.minX) ? bounds.maxX - bounds.minX : shapeWidth(bodies[0]);
   }, [open, fullCircle, bodies]);
   // A diameter the body just goes once around reads as the natural start; most
@@ -14145,7 +14148,7 @@ function CylinderWrapCard({
   const toggleOpen = () => {
     if (!measured.current) {
       measured.current = true;
-      const together = measuredForView(bodies, () => boundsForShapes([...bodies]));
+      const together = measuredForView(() => boundsForShapes([...bodies]));
       if (Number.isFinite(together.maxX - together.minX)) setDiameter(startDiameter(together.maxX - together.minX));
     }
     setOpen((current) => !current);
@@ -14158,7 +14161,7 @@ function CylinderWrapCard({
   // height the body's depth (see cylinderWrappedShape).
   const preview = useMemo<CylinderWrapPreview | null>(() => {
     if (!open || !onPreview || bodies.every((body) => body.hidden)) return null;
-    const bounds = measuredForView(bodies, () => boundsForShapes([...bodies]));
+    const bounds = measuredForView(() => boundsForShapes([...bodies]));
     const used = fullCircle ? fullCircleWrapDiameter(bounds.maxX - bounds.minX) : diameter;
     // Standing, the depth is the thickness and the height stays the height.
     const thickness = standing ? bounds.maxZ - bounds.minZ : bounds.maxY - bounds.minY;

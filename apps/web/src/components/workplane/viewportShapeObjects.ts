@@ -4076,7 +4076,7 @@ export function createShapeObject(
     // to fill the group's box (#1323).
     const hiddenParts = shape.groupedShapes.filter((child) => child.hidden);
     if (hiddenParts.length) {
-      const hidden = measuredForView(hiddenParts, () => boundsForShapesOfVertices(hiddenParts));
+      const hidden = measuredForView(() => boundsForShapesOfVertices(hiddenParts));
       contentBox.union(new THREE.Box3(new THREE.Vector3(hidden.minX, hidden.minY, hidden.minZ), new THREE.Vector3(hidden.maxX, hidden.maxY, hidden.maxZ)));
     }
     const contentSize = contentBox.getSize(new THREE.Vector3());

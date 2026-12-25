@@ -8,9 +8,10 @@ import { shapeMeshFootprint } from "@/components/SketchWorkspace";
 import { createShapeObject, flushGroupDisplayMerges, forgetGroupDisplayMeshes, rebuildShapes } from "@/components/workplane/viewportShapeObjects";
 import { measuredShapeExtent, type ThreeState } from "@/components/workplane/ViewportOverlays";
 import { DEFAULT_PAINT_TOOL } from "@/lib/paint";
-import { paintStrokeAt } from "@/lib/paintMesh";
+import { alignBounds } from "@/lib/alignSize";
+import { clearPaintedMeshCache, paintColoursWholeFaces, paintStrokeAt } from "@/lib/paintMesh";
 import { groupedShape } from "@/lib/editorBooleans";
-import { clearUnplacedMeshCache, getManifoldRuntime, meshForShape, setManifoldAssetBase } from "@/lib/editorMeshCore";
+import { boundsForShapes, clearUnplacedMeshCache, getManifoldRuntime, measuredForView, meshForShape, setManifoldAssetBase } from "@/lib/editorMeshCore";
 import { setLanguage } from "@/lib/i18n";
 import { drawnWithManifold, forgetManifoldRuntime, loadedManifoldRuntime, manifoldBrokeOn, manifoldFaults } from "@/lib/manifoldHandle";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
@@ -227,6 +228,7 @@ describe("what is drawn with the kernel when it breaks", () => {
     const views: Array<[string, (text: WorkplaneShape) => number]> = [
       ["reach", (text) => { const { min, max } = measuredShapeExtent({ ...text, rotation: 30 }, ...axes, new THREE.Vector3()); return max.x - min.x; }],
       ["footprint", (text) => shapeMeshFootprint({ ...text })?.outlineD.length ?? 0],
+      ["footprint in a bundle", (text) => shapeMeshFootprint({ ...groups.get(text.id)!, id: `shown-${text.id}`, groupedShapes: groups.get(text.id)!.groupedShapes!.map((part) => ({ ...part, hidden: false })) })?.outlineD.length ?? 0],
       ["hidden part", (text) => wide(viewState(), { ...groups.get(text.id)!, id: `hidden-${text.id}` })],
     ];
     for (const [index, [view, measure]] of views.entries()) {
@@ -251,6 +253,62 @@ describe("what is drawn with the kernel when it breaks", () => {
       expect(() => meshForShape(letters("made", { ...more, textStroke: { ...more.textStroke!, width: 3.9 + index / 100 } })), view).toThrow();
       await freshKernel();
     }
+  });
+
+  /* Antigravity's fourth round. */
+  it.each([["line", TEXTS[0][1]], ["fill of a back text", TEXTS[4][1]]] as Array<[string, Partial<WorkplaneShape>]>)("a stand-in measured for the view is not what is aligned or placed: a text with its %s", async (name, more) => {
+    const text = letters(`aligned-${name}`, { ...more, textStroke: { ...more.textStroke!, width: 4.21 } });
+    const wideOf = (box: { minX: number; maxX: number }) => box.maxX - box.minX;
+    // Twice: a third kernel is not asked any more, and a break laid for it would wait for the next one who does.
+    for (let round = 0; round < 2; round += 1) {
+      breakManifold(await getManifoldRuntime(), 1);
+      expect(wideOf(measuredForView(() => alignBounds(text)))).toBeGreaterThan(3);
+      await freshKernel();
+    }
+    const shown = wideOf(measuredForView(() => alignBounds(text)));
+    clearUnplacedMeshCache();
+    const made = wideOf(alignBounds(text));
+    expect(made).toBeCloseTo(wideOf(boundsForShapes([{ ...text }])), 6);
+    expect(Math.abs(made - shown)).toBeGreaterThan(0.5);
+  });
+
+  it("a body the kernel breaks on leaves the others measured whole", async () => {
+    const more = TEXTS[0][1];
+    const bad = letters("bad", { ...more, textStroke: { ...more.textStroke!, width: 4.31 } });
+    const good = letters("good", { ...more, textStroke: { ...more.textStroke!, width: 4.32 } });
+    await getManifoldRuntime();
+    const whole = boundsForShapes([{ ...good }]);
+    // Twice: a third kernel is not asked any more, and a break laid for it would wait for the next one who does.
+    for (let round = 0; round < 2; round += 1) {
+      clearUnplacedMeshCache();
+      breakManifold(await getManifoldRuntime(), 1);
+      measuredForView(() => boundsForShapes([bad]));
+      await freshKernel();
+    }
+    const faults = manifoldFaults();
+    clearUnplacedMeshCache();
+    const both = measuredForView(() => [boundsForShapes([bad]), boundsForShapes([good])]);
+    expect(both[1]).toEqual(whole);
+    expect(manifoldFaults()).toBe(faults);
+  });
+
+  it("the paint panel asks about a painted text without an error, and breaks no more than two kernels", async () => {
+    const more = TEXTS[0][1];
+    const stroke = paintStrokeAt(box10(), new THREE.Vector3(0, 10, 0), new THREE.Vector3(0, 1, 0), { ...DEFAULT_PAINT_TOOL, mode: "circle" })!;
+    const text = { ...letters("panel", { ...more, textStroke: { ...more.textStroke!, width: 4.41 } }), paint: [stroke] } as WorkplaneShape;
+    const faults = manifoldFaults();
+    const broken = new Set<unknown>();
+    for (let round = 0; round < 5; round += 1) {
+      clearUnplacedMeshCache();
+      clearPaintedMeshCache();
+      const runtime = await getManifoldRuntime();
+      if (!broken.has(runtime)) breakManifold(runtime, 1);
+      broken.add(runtime);
+      expect(() => paintColoursWholeFaces(text)).not.toThrow();
+      await freshKernel();
+    }
+    expect(manifoldFaults()).toBeLessThanOrEqual(faults + 2);
+    expect(manifoldFaults()).toBeGreaterThan(faults);
   });
 
   it("a painted text of spaces only is drawn and chosen as without paint", async () => {

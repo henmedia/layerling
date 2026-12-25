@@ -3254,7 +3254,7 @@ function measuresByBox(shape: WorkplaneShape) {
 /** The mesh a body is measured by, or null where it cannot be built yet (a text before its font is there): a drag asks for every body near it. */
 function measuringMesh(shape: WorkplaneShape) {
   try {
-    return measuredForView([shape], () => framingMeshForShape(shape));
+    return measuredForView(() => framingMeshForShape(shape));
   } catch {
     return null;
   }
