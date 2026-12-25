@@ -518,7 +518,7 @@ Mehr dazu: [Spiel deines Druckers: die Passprobe](chapter:drucken#spiel-deines-d
 
 ### Meine Schraube passt in die gedruckte Mutter, aber nicht ins Gewindeloch. Warum?
 
-Ein {{ui:thread.bore}} wird genauso geschnitten wie eine {{ui:thread.nut}}, hat aber eigene Einstellungen und übernimmt die deiner Mutter nicht. Am einfachsten: die passende Mutter duplizieren, {{ui:inspector.threadRole}} auf {{ui:thread.bore}} stellen, dabei bleiben {{ui:prop.clearance}} und Spiel erhalten, und die Länge einstellen. Dann beim Teil {{ui:editor.tool.ungroup}}, das alte Gewinde gegen dieses tauschen und erneut {{ui:editor.tool.group}}. Ein Gewinde durch ein dickes Teil ist länger als in einer Mutter und dreht schwerer; bleibt es stecken, gib 0,1 mm mehr {{ui:prop.clearance}}.
+Ein {{ui:thread.bore}} wird genauso geschnitten wie eine {{ui:thread.nut}}, hat aber eigene Einstellungen und übernimmt die deiner Mutter nicht. Am einfachsten: die passende Mutter duplizieren, {{ui:inspector.threadRole}} auf {{ui:thread.bore}} stellen, dabei bleiben {{ui:prop.clearance}} und {{ui:prop.axialClearance}} erhalten, und die Länge einstellen. Dann beim Teil {{ui:editor.tool.ungroup}} wählen, das alte Gewinde gegen dieses tauschen und wieder {{ui:editor.tool.group}} wählen. Ein Gewinde durch ein dickes Teil ist länger als in einer Mutter und dreht schwerer; bleibt es stecken, gib 0,1 mm mehr {{ui:prop.clearance}}.
 
 Mehr dazu: [Gewinde für den 3D-Druck](chapter:gewinde-und-mechanik#gewinde-fuer-den-3d-druck)
 

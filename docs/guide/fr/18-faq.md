@@ -518,7 +518,7 @@ Pour en savoir plus : [Le jeu de votre imprimante : le test d'ajustement](chapte
 
 ### Ma vis entre dans l'écrou imprimé, mais pas dans le trou taraudé. Pourquoi ?
 
-Un {{ui:thread.bore}} est taillé comme un {{ui:thread.nut}}, mais il a ses propres réglages et ne reprend pas ceux de votre écrou. Le plus simple : dupliquez l'écrou qui convient, mettez {{ui:inspector.threadRole}} sur {{ui:thread.bore}}, ce qui conserve {{ui:prop.clearance}} et le jeu axial, puis réglez la longueur. Ensuite, {{ui:editor.tool.ungroup}} sur la pièce, remplacez l'ancien filetage par celui-ci et {{ui:editor.tool.group}} de nouveau. Un filetage à travers une pièce épaisse est plus long que dans un écrou et tourne plus dur ; s'il bloque encore, ajoutez 0,1 mm à {{ui:prop.clearance}}.
+Un {{ui:thread.bore}} est taillé comme un {{ui:thread.nut}}, mais il a ses propres réglages et ne reprend pas ceux de votre écrou. Le plus simple : dupliquez l'écrou qui convient, mettez {{ui:inspector.threadRole}} sur {{ui:thread.bore}}, ce qui conserve {{ui:prop.clearance}} et le jeu axial, puis réglez la longueur. Ensuite, utilisez {{ui:editor.tool.ungroup}} sur la pièce, remplacez l'ancien filetage par celui-ci et utilisez de nouveau {{ui:editor.tool.group}}. Un filetage à travers une pièce épaisse est plus long que dans un écrou et tourne plus dur ; s'il bloque encore, ajoutez 0,1 mm à {{ui:prop.clearance}}.
 
 Pour en savoir plus : [Filetages pour l'impression 3D](chapter:threads-and-mechanics#filetages-pour-l-impression-3d)
 

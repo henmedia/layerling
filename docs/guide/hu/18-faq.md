@@ -518,7 +518,7 @@ Bővebben: [A nyomtatód hézaga: az illesztési próba](chapter:printing#a-nyom
 
 ### A csavarom a nyomtatott anyába illik, de a menetes furatba nem. Miért?
 
-A {{ui:thread.bore}} ugyanúgy van kivágva, mint a {{ui:thread.nut}}, de saját beállításai vannak, és nem veszi át az anyáét. A legegyszerűbb: kettőzd meg a jó anyát, állítsd a {{ui:inspector.threadRole}} mezőt erre: {{ui:thread.bore}}, így a {{ui:prop.clearance}} és a tengelyirányú hézag megmarad, majd add meg a hosszt. Ezután {{ui:editor.tool.ungroup}} az alkatrészen, cseréld a régi menetet erre, és {{ui:editor.tool.group}} újra. A vastag alkatrészen átmenő menet hosszabb, mint az anyában, és nehezebben forog; ha még mindig elakad, adj 0,1 mm-t a {{ui:prop.clearance}} értékhez.
+A {{ui:thread.bore}} ugyanúgy van kivágva, mint az {{ui:thread.nut}}, de saját beállításai vannak, és nem veszi át az anyáét. A legegyszerűbb: kettőzd meg a jó anyát, állítsd a {{ui:inspector.threadRole}} mezőt erre: {{ui:thread.bore}}, így a {{ui:prop.clearance}} és a tengelyirányú hézag megmarad, majd add meg a hosszt. Ezután használd az alkatrészen a {{ui:editor.tool.ungroup}} gombot, cseréld a régi menetet erre, majd újra a {{ui:editor.tool.group}} gombot. A vastag alkatrészen átmenő menet hosszabb, mint az anyában, és nehezebben forog; ha még mindig elakad, adj 0,1 mm-t a {{ui:prop.clearance}} értékhez.
 
 Bővebben: [Menetek 3D nyomtatáshoz](chapter:threads-and-mechanics#menetek-3d-nyomtatashoz)
 
