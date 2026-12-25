@@ -123,3 +123,28 @@ describe.each([["threaded insert", "onThreadInsert"], ["magnet pocket", "onMagne
     await until(() => expect(button("primary")?.disabled).toBe(false));
   });
 });
+
+describe("audit gp35-28: pushing a face and the support rib at work", () => {
+  it("the face tool cannot go back to picking while the pocket it then lays in is made", async () => {
+    const { t } = await import("@/lib/i18n");
+    await createAtWork("onFaceTool", front);
+    expect(button("secondary")!.textContent).toBe(t("faceTool.repick"));
+    expect(button("secondary")!.disabled).toBe(true);
+    await act(async () => seen.cuts[0]());
+    await until(() => expect(view().shapes.map((shape) => shape.id)).toEqual(["made"]));
+  });
+
+  it("nor can the support rib, and both can before and after", async () => {
+    const { SupportRibPanel } = await import("@/components/workplane/SupportRibPanel");
+    const { readSupportRibSettings } = await import("@/lib/supportRib");
+    const { DEFAULT_WORKPLANE_WORKSPACE } = await import("@/lib/workplaneSettings");
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+    for (const [step, busy, disabled] of [["ready", false, false], ["ready", true, true], ["pick", true, false]] as const) {
+      const props = { targetName: "Box", step, settings: readSupportRibSettings(0.4), workspace: DEFAULT_WORKPLANE_WORKSPACE, face: null, plan: null, problem: null, busy, onChange: () => {}, onRepick: () => {}, onApply: () => {}, onCancel: () => {} };
+      await act(async () => root!.render(createElement(SupportRibPanel as never, props)));
+      expect(button("secondary")!.disabled, `${step}, busy ${busy}`).toBe(disabled);
+    }
+  });
+});

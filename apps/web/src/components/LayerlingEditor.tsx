@@ -33067,6 +33067,7 @@ export function LayerlingEditor({
           busy={supportRibTool.busy}
           onChange={changeSupportRibSettings}
           onRepick={() => {
+            if (supportRibTool.busy) return;
             supportRibPickRunRef.current += 1;
             setSupportRibTool({ ...supportRibTool, step: "pick", face: null });
             setNotice(t("status.supportRibStart"));
@@ -33107,6 +33108,7 @@ export function LayerlingEditor({
           busy={faceTool.busy}
           onChange={changeFaceToolSettings}
           onRepick={() => {
+            if (faceTool.busy) return;
             faceToolPickRunRef.current += 1;
             setFaceTool({ ...faceTool, faces: [] });
             setNotice(t("status.faceToolStart"));
