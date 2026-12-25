@@ -41,6 +41,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### View and handling
 
+- **Turn to an angle with a click on its mark (Discussion #3070, dlguess):** A click on a curved turn arrow opens the number field with the rotation circle beside it. The circle's marks can now be clicked: the selection turns to the mark, by the same way as a number typed, as one step to undo. The mark under the pointer lights up, the needle swings to it and its angle stands beside it. Marks every 22.5°, with Shift every 11.25°; works with a finger too. It counts from where the body stands, as a drag on the circle does. Guide in 28 languages.
+
 - **Position boxes look different from size boxes (Discussion #3042, jwv2d7r4kn-star):** The numbers that say where a selection stands now have a dashed edge and the axis in front, **X** 58.55 for example: the distances to the origin, the height above the workplane and the way moved. The sizes keep their solid edge and the bare number. With **Dimension boxes in axis colours** on, both kinds looked the same before.
 
 - **Painted round bodies look round:** A cylinder, a ball or a body with rounded edges showed its single faces as soon as it had any paint on it. It is now drawn exactly as it is without paint: a flat lens stays smooth, a slight edge stays an edge. Only the view changes, not the sizes or the exported files.
