@@ -3,7 +3,7 @@ import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  DELETED_DESIGN_PREFIX, isDesignMarkedDeleted, joinDesignLists, markDesignsDeleted, mergedForStorage, pruneDeletedDesignMarks, sameListBesidesTimes, stampChangedCards, stampChangedFiles, withDesignsOfOtherTabs, withNewerCard,
+  DELETED_DESIGN_PREFIX, isDesignMarkedDeleted, joinDesignLists, markDesignsDeleted, mergedForStorage, pruneDeletedDesignMarks, sameListBesidesTimes, stampChangedCards, stampChangedFiles, withDesignsOfOtherTabs, withNewerCard, withNewerState,
 } from "@/lib/designListStorage";
 import { joinDesignFolders, moveDesignFolder, normalizeDesignFolders, renameDesignFolder, stampChangedFolders, type DesignFolder } from "@/lib/designFolders";
 
@@ -38,6 +38,24 @@ describe("the list of designs with several tabs open (#3049)", () => {
     expect(withNewerCard(onServer, { ...renamed, sharedProject: { fileName: "New.lyl", revision: "r2" } })).toBe(onServer);
     const same = card("a", { folderId: null });
     expect(stampChangedCards([card("a")], [same], 100)[0]).toBe(same);
+  });
+
+  /* Antigravity's second round, gap 5a: taken off the server at 30, a rename from before it was tied took the name back. */
+  it("a name from before a design was taken off the server is an older one, one from after it wins, whichever tab joins", () => {
+    const off = { ...card("a", { name: "From the server", folderId: null }), sharedAt: 30 };
+    const both = (other: Card & { sharedAt?: number }) => [withNewerState(off, other), withNewerState(other, off)].map(({ name, folderId }) => [name, folderId ?? null]);
+    const earlier = { ...card("a", { name: "Earlier", folderId: "f", cardAt: 10 }), sharedAt: 0 };
+    expect(both(earlier)).toEqual([["From the server", null], ["From the server", null]]);
+    const [later] = stampChangedCards([earlier], [{ ...earlier, name: "Later" }], 40);
+    expect(both(later)).toEqual([["Later", "f"], ["Later", "f"]]);
+    // Named again in the tab that took it off, by a clock that runs behind.
+    const [again] = stampChangedCards([off], [{ ...off, name: "Again" }], 5);
+    expect(again.cardAt).toBe(31);
+    expect([withNewerState(again, earlier), withNewerState(earlier, again), withNewerState(off, again)].map(({ name }) => name)).toEqual(["Again", "Again", "Again"]);
+    // A tab that still has it on the server hears that it no longer is, with its name.
+    const tied = { ...card("a", { name: "Tied", cardAt: 35 }), sharedAt: 20, sharedProject: { fileName: "Tied.lyl", revision: "r1" } };
+    expect(withNewerState(tied, off)).toMatchObject({ name: "From the server", sharedAt: 30 });
+    expect(withNewerState(tied, off).sharedProject).toBeUndefined();
   });
 
   it("a mark per deleted design; one that does not fit is reported, an old one goes", () => {
@@ -191,6 +209,24 @@ describe("the start page with a second tab (#3049)", () => {
     localStorage.setItem(`${DELETED_DESIGN_PREFIX}f`, String(Date.now()));
     await otherTab(FOLDERS, JSON.stringify([folder("f"), folder("g", { parentId: "f" })]));
     expect(folders()).toEqual([folder("g")]);
+  });
+
+  /* Antigravity's second round, gap 5b: a folder the other tab put into the deleted one went to the top level with that tab's next write. */
+  it("deleting a folder moves out what another tab put in there meanwhile, and that tab's next list leaves it there", async () => {
+    await otherTab(FOLDERS, JSON.stringify([folder("top"), folder("f", { parentId: "top", changedAt: 5 }), folder("g")]));
+    // Written by the other tab, and this one has not heard of it yet.
+    const theirs = [folder("top"), folder("f", { parentId: "top", changedAt: 5 }), folder("g", { parentId: "f", changedAt: 7 }), folder("new", { parentId: "f" })];
+    localStorage.setItem(FOLDERS, JSON.stringify(theirs));
+    const click = (find: () => HTMLElement | null | undefined) => act(async () => { find()!.click(); await new Promise((done) => setTimeout(done, 30)); });
+    const cardOf = (name: string) => [...host.querySelectorAll(".local-folder-card")].find((entry) => entry.querySelector(".project-card-title")?.textContent === name);
+    await click(() => cardOf("top")?.querySelector<HTMLElement>(".project-card-open"));
+    await click(() => cardOf("f")?.querySelector<HTMLElement>(".project-menu-trigger"));
+    await click(() => [...cardOf("f")!.querySelectorAll<HTMLElement>("[role=menuitem]")].at(-1));
+    await click(() => document.querySelector<HTMLElement>(".dashboard-confirm-delete"));
+    const parents = () => Object.fromEntries(folders().map((entry) => [entry.id, entry.parentId]));
+    expect(parents()).toEqual({ top: null, g: "top", new: "top" });
+    await otherTab(FOLDERS, JSON.stringify(theirs));
+    expect(parents()).toEqual({ top: null, g: "top", new: "top" });
   });
 
   /* gp33-126 (Antigravity D2): what this tab has newer of a design is not taken back by another tab's older list. */

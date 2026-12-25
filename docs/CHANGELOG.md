@@ -23,11 +23,11 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Position boxes look different from size boxes (Discussion #3042, jwv2d7r4kn-star):** The numbers that say where a selection stands now have a dashed edge and the axis in front, **X** 58.55 for example: the distances to the origin, the height above the workplane and the way moved. The sizes keep their solid edge and the bare number. With **Dimension boxes in axis colours** on, both kinds looked the same before.
 
-- **Painted round bodies look round:** A cylinder, a ball or a body with rounded edges showed its single faces as soon as it had any paint on it. It is now drawn as smooth as it is without paint. Only the view changes, not the sizes or the exported files.
+- **Painted round bodies look round:** A cylinder, a ball or a body with rounded edges showed its single faces as soon as it had any paint on it. It is now drawn exactly as it is without paint: a flat lens stays smooth, a slight edge stays an edge. Only the view changes, not the sizes or the exported files.
 
 - **The last change is kept when you open another design.** If another design was opened while one was still open, that one could lose its very last change, a sketch that was only half drawn, or a value that was still being typed. All three are now kept with the design they belong to.
 
-- **Two tabs no longer undo each other's work on the start page.** A tab that had been open for a while could put back an older name, an older state or the wrong server file of a design that had been changed in another tab. Now the newer one always wins. A folder deleted in one tab also no longer takes along designs that were moved into it in another tab a moment before; they go up into the folder above.
+- **Two tabs no longer undo each other's work on the start page.** A tab that had been open for a while could put back an older name, an older state or the wrong server file of a design that had been changed in another tab. Now the newer one always wins. A folder deleted in one tab also no longer takes along designs and folders that were moved into it in another tab a moment before; they go up into the folder above.
 
 - **Restoring a backup looks at your designs as they are now.** If you changed or deleted a design while layerling was asking whether to replace it, the restore worked with the old state. It now keeps your latest version first, and a design you deleted meanwhile stays deleted.
 

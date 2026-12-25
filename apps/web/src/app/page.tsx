@@ -3004,7 +3004,11 @@ export default function Home() {
     if (!folder) return;
     const stored = readProjects();
     markFoldersDeleted([folderId]);
-    changeFolders((current) => deleteDesignFolder(joinDesignFolders(current, folders, (id) => id !== folderId && deleted(id)), [], folderId).folders);
+    setDesignFolders((current) => {
+      // A folder another tab put in there and this one hears of only now is moved out as well, and says when.
+      const joined = joinDesignFolders(current, folders, (id) => id !== folderId && deleted(id));
+      return stampChangedFolders(joined, deleteDesignFolder(joined, [], folderId).folders);
+    });
     setProjects((current) => {
       const known = withStoredThumbnails(joinDesignLists(stored, current, deleted), knownDesignThumbnails);
       return stampChangedCards(known, deleteDesignFolder(folders, known, folderId).designs);
@@ -4623,8 +4627,9 @@ export default function Home() {
       const thumbnail = await projectThumbnailPngBytes(designs[index].thumbnailUrl).catch(() => null);
       if (thumbnail) writer.add(backupThumbnailPath(names[index]), thumbnail);
     }
-    // Designs packed anew, for another name or from an old record, left up to some 150 MB of that.
-    forgetIdlePackingCaches();
+    // Designs packed anew, for another name or from an old record, left up to some 150 MB of that. Also with a design open,
+    // which stays so behind the start page: its next save packs it whole once.
+    if (Object.keys(projectShapeSaveQueuesRef.current).length === 0) lylProjectModuleLoaded?.forgetProjectPackingCaches();
     shapeEntries.forEach((entry) => writer.add(entry.name, entry.bytes));
     // A backup of everything takes this browser's settings along (Discussion #1678); a restore asks whether to take
     // them over. Settings that cannot be read do not cost the backup.
@@ -4641,7 +4646,7 @@ export default function Home() {
     const emptyFolders = foldersAlong.filter((folder) => !holding.has(folder.id) && !designFolders.some((other) => other.parentId === folder.id));
     backupFolderPaths(emptyFolders.map((folder) => folderPathNames(designFolders, folder.id))).forEach((name) => writer.add(name, new Uint8Array()));
     return { zip: writer.finish(), skipped, empty, lost };
-  }, [designFolders, forgetIdlePackingCaches]);
+  }, [designFolders]);
 
   // Designs of this browser, each as its own .lyl, together in one ZIP. "Back up all" takes every design
   // and the custom shapes of this browser in a folder beside them; the chosen designs or one folder (#991)

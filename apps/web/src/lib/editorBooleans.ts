@@ -40,7 +40,7 @@ import { plateCount, plateOfShape, type PlateWorkspace } from "@/lib/buildPlates
 import { shapeBedFootprint, shapeVerticalExtent } from "@/lib/printBed";
 import { MAX_SPLIT_FIT_PIECES, SPLIT_FIT_AXES, splitFitCell, splitFitConnectorNeedsOneDirection, splitFitDirections, splitFitDividers, splitFitPieceAcross, splitFitPieceFits, splitFitPieceName, splitFitPieceSize, type SplitFitAxisPlan, type SplitFitBed, type SplitFitDivider, type SplitFitPlan } from "@/lib/splitFit";
 import { MAX_SPLIT_PIECES, splitAxisLabel, splitPlaneIntersectsPoints, splitShapeFromWorldPositions, type ModelSplitPlane } from "@/lib/modelSplit";
-import { profileBarScaledPatch } from "@/lib/profileBar";
+import { profileBarIsStretched, profileBarScaledPatch } from "@/lib/profileBar";
 import { arrowScaledPatch } from "@/lib/arrowShape";
 import { houseRoofIsStretched, houseRoofScaledPatch } from "@/lib/houseRoof";
 import { starSettingsForSize } from "@/lib/starGeometry";
@@ -6189,6 +6189,7 @@ export function groupOpensAsDrawn(group: WorkplaneShape): boolean {
         child, { width: shapeWidth(child), depth: shapeDepth(child), height: child.height },
         restored, { width: shapeWidth(restored), depth: shapeDepth(restored), height: restored.height },
       )) return false;
+      if (child.kind === "profileBar" && !profileBarIsStretched({ ...child, width: shapeWidth(child) }, { ...restored, width: shapeWidth(restored) })) return false;
       const origFrame = shapeBoxFrame(child);
       const restoredFrame = shapeBoxFrame(restored);
       // Only a frame that vanishes counts against it: an opening held back by a kept corner rounding is still the drawn body

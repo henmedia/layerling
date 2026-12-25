@@ -89,6 +89,7 @@ import { createPyramidGeometry } from "@/lib/pyramidGeometry";
 import { createTrapezohedronGeometry } from "@/lib/trapezohedronShape";
 import { bandLevels, positionsForTwist, trianglesForTwist, twistBandCount, twistEdgeLength } from "@/lib/heightSlices";
 import { toCreasedNormals } from "@/lib/creasedNormals";
+import { drawnSurface, normalsFromSurface, type DrawnSurface } from "@/lib/drawnNormals";
 import { canPaintShape } from "@/lib/paint";
 import { finishLook, shapeFinish, type ShapeFinishPattern } from "@/lib/shapeFinish";
 import {
@@ -3653,17 +3654,63 @@ function hasRoundedNormals(mesh: NonNullable<WorkplaneShape["importedMesh"]>) {
  */
 export function shownRoundWithoutPaint(shape: WorkplaneShape): boolean {
   if (Math.abs(shape.extrudeTwist ?? 0) > 1e-6 || shapeHasAlongDeform(shape)) return true;
-  // A taper works the normals of a mesh out anew, face by face.
-  if (shape.importedMesh) return !shapeHasTaper(shape) && hasRoundedNormals(shape.importedMesh);
+  // A taper or a lean works the normals of a mesh out anew, face by face.
+  if (shape.importedMesh) return !shapeHasShapeDeform(shape) && hasRoundedNormals(shape.importedMesh);
   if (shapeFlare(shape)) return false;
   if (shape.kind === "cylinder" || shape.kind === "ellipse") return shapeCylinderSlice(shape) === undefined;
-  return shape.kind === "sphere" || shape.kind === "cone";
+  return shape.kind === "sphere" || shape.kind === "cone" || shape.kind === "scribble";
+}
+
+/** The drawn surface of bodies without their paint, by the geometry they share: a stroke added to a large body finds its tree. */
+const unpaintedSurfaces = new WeakMap<THREE.BufferGeometry, { frame: string; surface: DrawnSurface | null }>();
+
+/** A painted body as it is drawn without its paint, in the frame of paintedBodyGeometry. */
+function unpaintedSurface(shape: WorkplaneShape): DrawnSurface | null {
+  const object = createShapeObject({ ...shape, paint: undefined }, false, undefined, false);
+  try {
+    const meshes: THREE.Mesh[] = [];
+    object.traverse((node) => {
+      if (node.userData.shapeSurface) meshes.push(node as THREE.Mesh);
+    });
+    if (meshes.length !== 1) return null;
+    const [mesh] = meshes;
+    mesh.updateMatrix();
+    // addMesh sets every body down by half its height.
+    const matrix = new THREE.Matrix4().makeTranslation(0, shape.height / 2, 0).multiply(mesh.matrix);
+    const frame = matrix.elements.join();
+    const known = unpaintedSurfaces.get(mesh.geometry);
+    if (known?.frame === frame) return known.surface;
+    const surface = drawnSurface(mesh.geometry, matrix);
+    if (mesh.geometry.userData.cached) unpaintedSurfaces.set(mesh.geometry, { frame, surface });
+    return surface;
+  } finally {
+    disposeObject(object);
+  }
+}
+
+/**
+ * A round body's normals with its paint: those it has without (drawnNormals.ts). A twist or a slope is smoothed over its
+ * bands from the angles between them, with paint as without (taperGeometryForShape).
+ */
+function paintedRoundGeometry(shape: WorkplaneShape, indexed: THREE.BufferGeometry): THREE.BufferGeometry {
+  if (Math.abs(shape.extrudeTwist ?? 0) > 1e-6 || shapeHasAlongDeform(shape)) return toCreasedNormals(indexed, Math.PI / 6);
+  const surface = unpaintedSurface(shape);
+  if (!surface) return toCreasedNormals(indexed, Math.PI / 6);
+  const geometry = indexed.toNonIndexed();
+  const lost = normalsFromSurface(geometry, surface);
+  if (lost.length === 0) return geometry;
+  // A face that is nowhere on the drawn body: as smooth as its neighbours.
+  const creased = toCreasedNormals(indexed, Math.PI / 6);
+  const normals = geometry.getAttribute("normal").array as Float32Array;
+  for (const face of lost) normals.set(creased.getAttribute("normal").array.subarray(face * 9, face * 9 + 9), face * 9);
+  creased.dispose();
+  return geometry;
 }
 
 /**
  * A painted body's geometry, in the frame of its object as addMesh sets it: the faces of its painted mesh
- * (paintMesh.ts) in one group per colour, the body's own colour first. Round where the body without paint is, with
- * normals creased at 30°, smooth round a cylinder and sharp at its rim. Null when there is nothing to draw.
+ * (paintMesh.ts) in one group per colour, the body's own colour first. Round where the body without paint is and as it is.
+ * Null when there is nothing to draw.
  */
 function paintedBodyGeometry(shape: WorkplaneShape): THREE.BufferGeometry | null {
   const painted = paintedBodyMesh(shape);
@@ -3704,7 +3751,7 @@ function paintedBodyGeometry(shape: WorkplaneShape): THREE.BufferGeometry | null
   });
   indexed.setIndex(new THREE.BufferAttribute(index, 1));
   const round = shownRoundWithoutPaint(shape);
-  const geometry = round ? toCreasedNormals(indexed, Math.PI / 6) : indexed.toNonIndexed();
+  const geometry = round ? paintedRoundGeometry(shape, indexed) : indexed.toNonIndexed();
   if (geometry !== indexed) indexed.dispose();
   geometry.userData.ownNormals = round;
   geometry.computeBoundingBox();

@@ -190,5 +190,6 @@ export function drawnWithManifold<T>(what: string, draw: () => T): T {
   }
   dropBrokenManifoldRuntime();
   if (faults !== before) manifoldBrokeOn(what);
-  return drawn ? drawn.value : withoutManifold(draw);
+  // What was drawn with a broken kernel may be what stands for nothing: a text whose fill failed is a dot.
+  return drawn && faults === before ? drawn.value : withoutManifold(draw);
 }

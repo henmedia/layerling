@@ -1,6 +1,7 @@
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { houseRoofStartSize } from "@/lib/houseRoof";
 import { printerPlayShapeStart } from "@/lib/printerPlay";
+import { normalizeProfileBarType, profileBarStartFields } from "@/lib/profileBar";
 import { makeShapeFromAsset, toolbarShapeAssets, vesaPlate100Asset } from "@/lib/shapeCatalog";
 import { normalizeSkadisHookStyle, normalizeSkadisPart } from "@/lib/skadisGeometry";
 import { normalizeShapeCustomizations } from "@/lib/workplaneSettings";
@@ -124,7 +125,12 @@ export function shapeDefaultsFromShape(shape: WorkplaneShape, existing: ShapeCus
   // The pattern itself is a setting of the one card, which starts with 75 (Antigravity round 39, point 27): a plate of the
   // 100 pattern saves it, so "Save as default" is offered for it and a new plate comes with it.
   if (shape.kind === "vesaPlate") take("vesaSpacing", shape.vesaSpacing === 100 ? 100 : 75, 75);
-  SHAPE_DEFAULT_FIELDS.forEach((key) => take(key, (shape as Record<string, unknown>)[key], (app as Record<string, unknown>)[key]));
+  // A profile bar's walls start with what its type and size give them (Discussion #3039): the app's own bar is an I beam,
+  // whose 3 mm is a measure of its own on a slotted profile.
+  const start = shape.kind === "profileBar"
+    ? { ...app, ...profileBarStartFields(normalizeProfileBarType(shape.profileBarType), shapeWidth(shape), shape.height), profileBarType: app.profileBarType }
+    : app;
+  SHAPE_DEFAULT_FIELDS.forEach((key) => take(key, (shape as Record<string, unknown>)[key], (start as Record<string, unknown>)[key]));
   const keptLimit = existing[shape.kind]?.maxDimension;
   if (keptLimit !== undefined) picked.maxDimension = keptLimit;
   const normalized = normalizeShapeCustomizations({ [shape.kind]: picked })[shape.kind];

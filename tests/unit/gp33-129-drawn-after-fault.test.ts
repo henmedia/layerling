@@ -1,5 +1,6 @@
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import type { ManifoldToplevel } from "manifold-3d";
 import * as THREE from "three";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { flushGroupDisplayMerges, forgetGroupDisplayMeshes, rebuildShapes } from "@/components/workplane/viewportShapeObjects";
@@ -9,6 +10,7 @@ import { clearUnplacedMeshCache, getManifoldRuntime, meshForShape, setManifoldAs
 import { setLanguage } from "@/lib/i18n";
 import { drawnWithManifold, forgetManifoldRuntime, loadedManifoldRuntime, manifoldBrokeOn, manifoldFaults } from "@/lib/manifoldHandle";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { textBackFit, textEdgeFootFloats, textEdgePieceLetters } from "@/lib/textFill";
 import { loadTextFonts } from "@/lib/textFonts";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -138,6 +140,94 @@ describe("what is drawn with the kernel when it breaks", () => {
     try { meshForShape(shape); } catch { /* told as a memory fault */ }
     await getManifoldRuntime();
     expect(meshForShape(shape)!.faces.length).toBe(whole);
+  });
+
+  /* Antigravity's second round, gap 4: the fill of a back text was drawn as a dot of 0.001 mm where its first call failed, and its properties threw. */
+  const letters = (id: string, more: Partial<WorkplaneShape>) => canonicalizeShape({ ...shapes.find((entry) => entry.kind === "text")!, id, text: "Ab", ...more } as WorkplaneShape);
+  const TEXTS: Array<[string, Partial<WorkplaneShape>]> = [
+    ["line", { textStroke: { width: 1, align: "outside", join: "round", cap: "round" } }],
+    ["plate", { textSilhouette: true }],
+    ["edge", { textEdge: { kind: "chamfer", size: 0.4, side: "both" } }],
+    ["back", { textStroke: { width: 3, align: "outside", join: "round", cap: "round" }, textBack: { text: "x", size: 5, depth: 0.4 } }],
+    ["back fill", { textStroke: { width: 3, align: "outside", join: "round", cap: "round" }, textBack: { text: "xyz", size: 5, depth: 0.4 }, textBackFill: true }],
+    ["tag with a channel", { textStroke: { width: 3, align: "outside", join: "round", cap: "round" }, textCable: { diameter: 3, grip: 0.5, play: 0.1 } }],
+  ];
+  const wide = (state: ThreeState, shape: WorkplaneShape) => {
+    rebuildShapes(state, [shape], []);
+    return new THREE.Box3().setFromObject(state.shapeRecords.get(shape.id)!.object).getSize(new THREE.Vector3()).x;
+  };
+
+  it.each(TEXTS)("a text with its %s is never a dot, and whole again with a fresh kernel", async (name, more) => {
+    const calls = breakManifold(await getManifoldRuntime(), Infinity);
+    const probe = letters(`${name}-probe`, more);
+    const whole = drawn(viewState(), probe);
+    expect(calls.calls, "it asks the kernel").toBeGreaterThan(0);
+    for (const at of [1, 2, 3, Math.ceil(calls.calls / 2), calls.calls]) {
+      forgetManifoldRuntime();
+      for (let other = 0; other < 64; other += 1) manifoldBrokeOn(`another ${other}`);
+      breakManifold(await getManifoldRuntime(), at);
+      // Not seen before: the back text inside an outline is kept once it is worked out.
+      const shape = letters(`${name}-${at}`, { ...more, height: probe.height + at / 100 });
+      const state = viewState();
+      expect(wide(state, shape), `broken at call ${at}`).toBeGreaterThan(3);
+      await freshKernel();
+      expect(drawn(state, shape).split(":")[0], `broken at call ${at}`).toBe(whole.split(":")[0]);
+      clearUnplacedMeshCache();
+      forgetManifoldRuntime();
+      breakManifold(await getManifoldRuntime(), at);
+      let mesh: ReturnType<typeof meshForShape> | null = null;
+      try { mesh = meshForShape(shape); } catch { /* told as a memory fault */ }
+      // The fill of a back text has no plain form: there the fault is what the export hears of.
+      if (mesh && !shape.textBackFill) expect(Math.max(...mesh.vertices.map(([x]) => x)) - Math.min(...mesh.vertices.map(([x]) => x)), `for the export, broken at call ${at}`).toBeGreaterThan(5);
+    }
+  });
+
+  it.each(TEXTS)("a text with its %s whose very first call breaks the kernel is no dot", async (name, more) => {
+    // Another line each: a back text once worked out for an outline asks the kernel no more.
+    const shape = letters(`${name}-first`, { ...more, ...(more.textStroke ? { textStroke: { ...more.textStroke, width: 3.21 } } : {}) });
+    breakManifold(await getManifoldRuntime(), 1);
+    const faults = manifoldFaults();
+    expect(wide(viewState(), shape)).toBeGreaterThan(3);
+    expect(manifoldFaults()).toBe(faults + 1);
+    await freshKernel();
+  });
+
+  it("a text whose fill broke two kernels stands there in its plain letters", async () => {
+    const shape = letters("twice", TEXTS[0][1]);
+    const state = viewState();
+    for (let round = 0; round < 3; round += 1) {
+      forgetManifoldRuntime();
+      if (round < 2) breakManifold(await getManifoldRuntime(), 1);
+      else await getManifoldRuntime();
+      expect(wide(state, shape)).toBeGreaterThan(5);
+      await freshKernel();
+    }
+  });
+
+  it("the properties of a text ask a kernel that breaks and get no error", async () => {
+    const back = { ...TEXTS[3][1], height: 4 };
+    const edge = { textEdge: { kind: "chamfer", size: 0.4, side: "bottom" } } as Partial<WorkplaneShape>;
+    const asks: Array<[string, Partial<WorkplaneShape>, (runtime: ManifoldToplevel, shape: WorkplaneShape) => unknown, unknown]> = [
+      ["textBackFit", back, textBackFit, { clipped: false }],
+      ["textEdgePieceLetters", edge, (runtime, shape) => textEdgePieceLetters(runtime, shape, [0]), ""],
+      ["textEdgeFootFloats", edge, (_, shape) => textEdgeFootFloats(shape), null],
+    ];
+    for (const [name, more, ask, nothing] of asks) {
+      forgetManifoldRuntime();
+      const calls = breakManifold(await getManifoldRuntime(), Infinity);
+      const wanted = ask(loadedManifoldRuntime()!, letters(`${name}-whole`, { ...more, text: "Cd" }));
+      expect(calls.calls, name).toBeGreaterThan(1);
+      for (let at = 1; at <= Math.min(calls.calls, 12); at += 1) {
+        const faults = manifoldFaults();
+        forgetManifoldRuntime();
+        breakManifold(await getManifoldRuntime(), at);
+        const shape = letters(`${name}-${at}`, { ...more, text: `C${"defghijklmnop"[at]}` });
+        expect(ask(loadedManifoldRuntime()!, shape), `${name}, broken at call ${at}`).toEqual(nothing);
+        expect(manifoldFaults(), name).toBe(faults + 1);
+        await freshKernel();
+        expect(typeof ask(loadedManifoldRuntime()!, shape), name).toBe(typeof wanted);
+      }
+    }
   });
 
   it("lets every other error through", async () => {

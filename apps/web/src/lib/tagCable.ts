@@ -2,6 +2,7 @@ import * as THREE from "three";
 import type { ManifoldToplevel } from "manifold-3d";
 import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { toCreasedNormals } from "@/lib/creasedNormals";
+import { freeManifold, noteManifoldFault } from "@/lib/manifoldHandle";
 import { textLetterOffset } from "@/lib/textGeometry";
 import type { TagCable, WorkplaneShape } from "@/types/layerling";
 
@@ -167,9 +168,10 @@ export function withTagCableChannel(runtime: ManifoldToplevel | null, shape: Wor
     result.computeBoundingBox();
     geometry.dispose();
     return result;
-  } catch {
+  } catch (error) {
+    noteManifoldFault(error);
     return geometry;
   } finally {
-    made.forEach((item) => item.delete());
+    made.forEach(freeManifold);
   }
 }

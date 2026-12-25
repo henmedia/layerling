@@ -191,12 +191,20 @@ function withNewerContent<T extends DesignCard>(design: T, other: T): T {
 
 const fileOf = ({ sharedProject: tied }: Pick<DesignCard, "sharedProject">) => (tied ? JSON.stringify([tied.path ?? "", tied.fileName, tied.revision]) : "");
 
+/**
+ * When the name and the folder were set last. They go with the server file, so tying a design to one or taking it off the
+ * server sets them as well: a name from before that is an older one.
+ */
+const cardTime = (design: Pick<DesignCard, "cardAt" | "sharedAt">) => Math.max(design.cardAt ?? 0, design.sharedAt ?? 0);
+
 /** The design with the server file as the `other` tab has it, where it was tied later there. The name and the folder go with the file. */
 function withNewerFile<T extends DesignCard>(design: T, other: T, now = Date.now()): T {
   if (!other.sharedAt) return design;
   // From a tab with an older layerling: taken as it is, and as changed now where it is another file or state.
   if (design.sharedAt === undefined) return { ...design, sharedAt: fileOf(design) === fileOf(other) ? other.sharedAt : Math.max(now, other.sharedAt + 1) };
   if (other.sharedAt <= design.sharedAt) return design;
+  // Taken off the server there, and named or moved here since: only the file goes.
+  if (!other.sharedProject && !design.sharedProject && cardTime(design) > cardTime(other)) return { ...design, sharedAt: other.sharedAt };
   return { ...design, sharedProject: other.sharedProject, sharedAt: other.sharedAt, name: other.name, folderId: other.folderId, cardAt: other.cardAt };
 }
 
@@ -234,7 +242,7 @@ export function mergedForStorage<T extends DesignCard>(design: T, stored: T | un
  * the server: its name goes with the file's name and revision, and never alone.
  */
 export function withNewerCard<T extends DesignCard>(design: T, other: T | undefined): T {
-  if (!other || design.sharedProject || other.sharedProject || (other.cardAt ?? 0) <= (design.cardAt ?? 0)) return design;
+  if (!other || design.sharedProject || other.sharedProject || cardTime(other) <= cardTime(design)) return design;
   return { ...design, name: other.name, folderId: other.folderId, cardAt: other.cardAt };
 }
 
@@ -244,7 +252,7 @@ export function stampChangedCards<T extends DesignCard>(before: readonly T[], af
   return after.map((design) => {
     const old = known.get(design.id);
     if (!old || (old.name === design.name && (old.folderId ?? null) === (design.folderId ?? null))) return design;
-    return { ...design, cardAt: Math.max(now, (old.cardAt ?? 0) + 1) };
+    return { ...design, cardAt: Math.max(now, cardTime(old) + 1) };
   });
 }
 

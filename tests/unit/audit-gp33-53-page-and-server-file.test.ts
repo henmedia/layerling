@@ -1670,9 +1670,9 @@ describe("Audit gp33-126: another design takes the open one's place", () => {
       await until(() => said().includes(".zip"), "the backup").finally(() => vi.stubGlobal("Blob", jsdomBlob));
       await finish();
     };
-    // The editor behind the start page still has the design.
+    // Also with the editor behind the start page, which keeps the design (Antigravity's second round, gap 3).
     await backUp();
-    expect(seen.forgotten).toBe(0);
+    expect(seen.forgotten).toBe(1);
     await reload("/");
     await until(() => host!.querySelector(".dashboard-backup-button"), "the start page");
     // Its card has another name than the package: it is packed anew.
