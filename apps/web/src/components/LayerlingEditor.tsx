@@ -57,7 +57,7 @@ import { limitedText } from "@/lib/textLength";
 import { NAME_TAG_LAYERS, NAME_TAG_LETTER_SIZE, textKerningPatch, textLetterSize, textLetterSizePatch, textShrinkPatch, textSpacingPatch } from "@/lib/nameTag";
 import { DEFAULT_ICON_TAG_WIDTH, ICON_TAG_LAYERS, iconLayersReach, iconTagFinishedWidth, iconWidthInFinished, MAX_ICON_TAG_WIDTH, MIN_ICON_TAG_WIDTH, isIconLayerBody, layersOnlyRecolored, normalizeIconTagCount } from "@/lib/iconTag";
 import { automaticFlexiJoints, automaticFoldJoints, DEFAULT_FLEXI_FOLD, FLEXI_DEFAULTS, normalizeFlexiOptions, type FlexiOptions } from "@/lib/flexiJoints";
-import { bodyIsLeft, changedMeanwhile, drawerRefusal, forgetLeft, leaveBody, partsRemadeNote, rebuildResizedBox, settleRefusedDrawer, withResizedDrawersRebuilt, workerStopped, type DrawerRebuildEditor } from "@/lib/drawerRebuild";
+import { bodyIsLeft, changedMeanwhile, drawerRefusal, forgetLeft, leaveBody, partsLaidOver, partsRemadeNote, rebuildResizedBox, settleRefusedDrawer, withResizedDrawersRebuilt, workerStopped, type DrawerRebuildEditor } from "@/lib/drawerRebuild";
 import { drawerLidFacts, isLidBox, lidBodyUp, lidGroupBody, lidGroupWithBoxMetadata, lidLatchOnBox, lidGroupStretched, lidOnOtherEndOnly, lidOnTop, lidPartsOnBox, lidPartsTurned, lidPlaceAgain, lidSetMoved, lidSetToPlateMiddle, lidsAllOnTop, lidBodyUnderTexture, lidToChange, lidTurnedWithHinge, lidTurnsWithHinge } from "@/lib/lidGroup";
 import { shellInsertForShapes, shellInsertLaid, shellInsertRule } from "@/lib/shellInsertShapes";
 import { SHELL_INSERT_FRONT_KINDS, SHELL_INSERT_KNOB_KINDS, SHELL_INSERT_LID_ROOM, SHELL_INSERT_ROOF_ROOM } from "@/lib/shellInsert";
@@ -14762,7 +14762,8 @@ export function LayerlingEditor({
         };
         if (!targetStillAsAsked()) throw changedMeanwhile();
         // A lid made for this body follows it: made again for the box as it is now, in the same step.
-        const next = await withPartsRemade(shapesRef.current.map((candidate) => candidate.id === target.id ? modifiedShape : candidate), modifiedShape);
+        const before = shapesRef.current;
+        const next = await withPartsRemade(before.map((candidate) => candidate.id === target.id ? modifiedShape : candidate), modifiedShape);
         if (shellRunRef.current !== run) return;
         if (!targetStillAsAsked()) throw changedMeanwhile();
         // A box with rails and no drawer, or with the old one, is not what was asked for: nothing is changed then.
@@ -14773,7 +14774,7 @@ export function LayerlingEditor({
         // A sealed cavity looks like nothing happened (#658), so say where it went.
         const done = t(shellOpenSides(openings).length === 0 ? "status.shelledClosed" : "status.shelled", { size: statusLength(thickness, workspaceSettingsRef.current) });
         commitShapes(
-          next.shapes,
+          partsLaidOver(shapesRef.current, before, next.shapes),
           modifiedShape.id,
           partsRemadeNote(`${!shellTool.openWall && hollowedAsMesh(modifiedShape) ? `${done}. ${t("status.shelledAsMesh")}` : done}${outwardHollowNote(target, modifiedShape)}`, next),
         );
@@ -14883,7 +14884,8 @@ export function LayerlingEditor({
       // Changed or deleted in the meantime: nothing is laid over it.
       if (!modifiedShape || !unchanged()) return false;
       // A lid made for this body follows it: made again for the box as it is now, in the same step.
-      const next = await withPartsRemade(shapesRef.current.map((candidate) => candidate.id === target.id ? modifiedShape : candidate), modifiedShape);
+      const before = shapesRef.current;
+      const next = await withPartsRemade(before.map((candidate) => candidate.id === target.id ? modifiedShape : candidate), modifiedShape);
       if (!unchanged()) return false;
       const refusal = drawerRefusal(modifiedShape, next);
       if (refusal) throw new Error(refusal);
@@ -14891,7 +14893,7 @@ export function LayerlingEditor({
       if (!historyViewStateRef.current) notesRef.current = notesOnNewFrame(notesRef.current, target, modifiedShape);
       const done = t(shellOpenSides(tool.openings).length === 0 ? "status.shelledClosed" : "status.shelled", { size: statusLength(tool.thickness, workspaceSettingsRef.current) });
       commitShapes(
-        next.shapes,
+        partsLaidOver(shapesRef.current, before, next.shapes),
         selectedIdsRef.current,
         partsRemadeNote(`${!tool.openWall && hollowedAsMesh(modifiedShape) ? `${done}. ${t("status.shelledAsMesh")}` : done}${outwardHollowNote(target, modifiedShape)}`, next),
       );
@@ -15006,17 +15008,7 @@ export function LayerlingEditor({
     let next = current.map((shape) => shape.id === staleId ? canonicalizeShape(keepDefaultName(shape, rebuilt)) : shape);
     // The body's lids made again for its new size (withLidsRemade): what that changed between `before` and `after` is
     // laid over the design as it is now, so nothing else that changed meanwhile is lost.
-    if (lids) {
-      const was = new Map(lids.before.map((shape) => [shape.id, shape]));
-      const now = new Map(lids.after.map((shape) => [shape.id, shape]));
-      next = [
-        ...next.filter((shape) => !was.has(shape.id) || now.has(shape.id)).map((shape) => {
-          const made = now.get(shape.id);
-          return made && made !== was.get(shape.id) ? made : shape;
-        }),
-        ...lids.after.filter((shape) => !was.has(shape.id)),
-      ];
-    }
+    if (lids) next = partsLaidOver(next, lids.before, lids.after);
     const scene = editorHistoryEntry(current, selectedIdsRef.current, notesRef.current, placementWorkplaneRef.current);
     // Edges laid again on a turned body bake its turn in: its notes stay where they stood.
     const notesNow = notesOnRebuiltBody(notesRef.current, current.find((shape) => shape.id === staleId)!, next.find((shape) => shape.id === staleId) ?? rebuilt);
@@ -27260,14 +27252,15 @@ export function LayerlingEditor({
         };
         if (!hollowTargetUnchanged()) throw new Error("The object changed while hollowing; run the command again");
         // A lid made for this body follows it, as with the Hollow tool.
-        const lids = await withPartsRemade(shapesRef.current.map((candidate) => candidate.id === target.id ? modifiedShape : candidate), modifiedShape);
+        const before = shapesRef.current;
+        const lids = await withPartsRemade(before.map((candidate) => candidate.id === target.id ? modifiedShape : candidate), modifiedShape);
         if (!hollowTargetUnchanged()) throw new Error("The object changed while hollowing; run the command again");
         const refusal = drawerRefusal(modifiedShape, lids);
         if (refusal) throw new Error(`${refusal} Nothing was changed.`);
         // The turn baked in: notes pinned to the body stay where they were on it (Antigravity round 28).
         if (body === target && !historyViewStateRef.current) notesRef.current = notesOnNewFrame(notesRef.current, target, modifiedShape);
         commitShapes(
-          lids.shapes,
+          partsLaidOver(shapesRef.current, before, lids.shapes),
           modifiedShape.id,
           partsRemadeNote(`${t("status.shelledMcp", { size: statusLength(thickness, workspaceSettingsRef.current) })}${hollowedAsMesh(closedShape) ? `. ${t("status.shelledAsMesh")}` : ""}${outwardHollowNote(body, modifiedShape)}`, lids),
         );
