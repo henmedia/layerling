@@ -415,6 +415,23 @@ export function rotationNeedleAngle(delta: number, directionSign = 1) {
   return angle;
 }
 
+/** The turn, between -180 and 180, that brings the wheel's zero line to the tick so many degrees clockwise from it. */
+export function rotationTickTurn(tickDegrees: number, directionSign = 1) {
+  const turn = (((tickDegrees * (directionSign < 0 ? -1 : 1)) % 360) + 360) % 360;
+  return turn > 180 ? turn - 360 : turn;
+}
+
+/** The place round a tick that takes its click, in the wheel's own units: half way to its neighbours, from the inner circle out. */
+export function rotationTickTargetPath(tickDegrees: number, tickStep: number, inner = 66, outer = 106) {
+  const at = (degrees: number, radius: number) => {
+    const radians = ((degrees - 90) * Math.PI) / 180;
+    return `${(Math.cos(radians) * radius).toFixed(2)} ${(Math.sin(radians) * radius).toFixed(2)}`;
+  };
+  const from = tickDegrees - tickStep / 2;
+  const to = tickDegrees + tickStep / 2;
+  return `M${at(from, inner)} L${at(from, outer)} A${outer} ${outer} 0 0 1 ${at(to, outer)} L${at(to, inner)} A${inner} ${inner} 0 0 0 ${at(from, inner)} Z`;
+}
+
 export function continuousSnappedWheelRotation(
   rotation: { delta: number; pointerAngle: number },
   snapDegrees: number,
@@ -616,6 +633,8 @@ export type TransformOverlayProps = {
   onEditingRotationChange: (value: string) => void;
   onCommitRotationEdit: () => void;
   onCancelRotationEdit: () => void;
+  /** A tick of the wheel was clicked while the angle field is open: turn by so many degrees from where the body stands (Discussion #3070). */
+  onTurnToTick?: (degrees: number) => void;
 };
 
 export function getElevationMeasureKey(overlay: TransformOverlayState | null) {

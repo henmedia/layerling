@@ -1,9 +1,12 @@
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Lock } from "lucide-react";
 import { shownNumber, t } from "@/lib/i18n";
 import * as THREE from "three";
 import {
   measureKeyForHandle,
+  rotationNeedleAngle,
+  rotationTickTargetPath,
+  rotationTickTurn,
   ROTATION_WHEEL_SHIFT_SNAP_DEGREES,
   ROTATION_WHEEL_SNAP_DEGREES,
   sizeNumberClearOfArrows,
@@ -53,6 +56,7 @@ import { markEscapeHandled } from "@/lib/escapeHandled";
 import { dragButtonBit, dragButtonReleased } from "@/lib/cameraMouseButtons";
 import { editorKeysHeld, isTypingTarget } from "@/lib/editorKeyTargets";
 import { focusLinkedField, isHandleClick, linkedFieldsForHandle, linkedFieldsForMeasure, linkedFieldsForRotateHandle, setLinkedFields, type LinkedFieldId } from "@/lib/linkedInspectorFields";
+import { turnReadout } from "@/lib/geometryRotation";
 import { angleBadgePoint } from "@/lib/rotateArrowSpacing";
 import { touchModeShowsHandle } from "@/lib/touchHandleMode";
 import { useTouchSecondTap } from "@/lib/touchSecondTap";
@@ -226,6 +230,7 @@ export function TransformOverlay({
   onEditingRotationChange,
   onCommitRotationEdit,
   onCancelRotationEdit,
+  onTurnToTick,
 }: TransformOverlayProps) {
   // With no handle hovered or pinned, the selection shows the marks listed
   // in alwaysVisibleDimensionKeys. That list is filled when "Dimensions always
@@ -360,8 +365,27 @@ export function TransformOverlay({
       window.setTimeout(() => focusLinkedField(press.fields), 0);
     }
   };
+  // While the angle field is open the wheel's ticks can be clicked (Discussion #3070); Shift shows the finer ones, as at a drag.
+  const ticksClickable = Boolean(editingRotation && !rotationReadout && !locked && onTurnToTick);
+  const [fineTicks, setFineTicks] = useState(false);
+  const [hoveredTick, setHoveredTick] = useState<number | null>(null);
+  useEffect(() => {
+    if (!ticksClickable) return;
+    const onKey = (event: KeyboardEvent) => setFineTicks(event.shiftKey);
+    const onLeave = () => setFineTicks(false);
+    window.addEventListener("keydown", onKey, true);
+    window.addEventListener("keyup", onKey, true);
+    window.addEventListener("blur", onLeave);
+    return () => {
+      window.removeEventListener("keydown", onKey, true);
+      window.removeEventListener("keyup", onKey, true);
+      window.removeEventListener("blur", onLeave);
+      setFineTicks(false);
+      setHoveredTick(null);
+    };
+  }, [ticksClickable]);
   // A tick for every step the turn snaps to: 22.5°, and 11.25° while Shift is held inside the wheel.
-  const tickStep = rotationReadout?.fine ? ROTATION_WHEEL_SHIFT_SNAP_DEGREES : ROTATION_WHEEL_SNAP_DEGREES;
+  const tickStep = rotationReadout?.fine || (ticksClickable && fineTicks) ? ROTATION_WHEEL_SHIFT_SNAP_DEGREES : ROTATION_WHEEL_SNAP_DEGREES;
   const protractorTicks = Array.from({ length: Math.round(360 / tickStep) }, (_, index) => {
     const tickDegrees = index * tickStep;
     const degrees = tickDegrees - 90;
@@ -372,6 +396,7 @@ export function TransformOverlay({
     const inner = major ? 80 : fine ? 90 : 86;
     return {
       key: `tick-${index}`,
+      degrees: tickDegrees,
       major,
       fine,
       x1: Math.cos(radians) * inner,
@@ -381,17 +406,28 @@ export function TransformOverlay({
     };
   });
   const badgePoint = angleBadgePoint(box.handles, touchModeShowsHandle(handleMode, "rotate") ? box.rotateHandles : []);
+  const pinnedWheel = pinnedRotationWheelView?.axis === rotationWheelAxis ? pinnedRotationWheelView : null;
+  const plane = pinnedWheel?.plane ?? box.rotationPlanes[rotationWheelAxis];
+  const wheel = pinnedWheel?.wheel ?? box.rotationWheels[rotationWheelAxis] ?? box.rotationWheel;
+  // The tick under the pointer: the needle already points there, and its turn stands beside it.
+  const tickAimed = ticksClickable && plane && hoveredTick !== null && protractorTicks.some((tick) => tick.degrees === hoveredTick)
+    ? { degrees: hoveredTick, turn: rotationTickTurn(hoveredTick, plane.directionSign) }
+    : null;
   const activeAngle = rotationReadout?.angle ?? 0;
-  const activeRadians = rotationReadout?.pointerAngle === undefined
-    ? THREE.MathUtils.degToRad(activeAngle - 90)
-    : THREE.MathUtils.degToRad(rotationReadout.pointerAngle);
+  const activeRadians = THREE.MathUtils.degToRad(
+    tickAimed ? rotationNeedleAngle(tickAimed.turn, plane?.directionSign) : rotationReadout?.pointerAngle ?? activeAngle - 90,
+  );
   const activeLine = {
     x: Math.cos(activeRadians) * 92,
     y: Math.sin(activeRadians) * 92,
   };
-  const pinnedWheel = pinnedRotationWheelView?.axis === rotationWheelAxis ? pinnedRotationWheelView : null;
-  const plane = pinnedWheel?.plane ?? box.rotationPlanes[rotationWheelAxis];
-  const wheel = pinnedWheel?.wheel ?? box.rotationWheels[rotationWheelAxis] ?? box.rotationWheel;
+  const tickLabel = tickAimed && plane
+    ? {
+        x: plane.x + (plane.a * activeLine.x + plane.c * activeLine.y) * 1.36,
+        y: plane.y + (plane.b * activeLine.x + plane.d * activeLine.y) * 1.36,
+        text: turnReadout(tickAimed.turn),
+      }
+    : null;
   // A locked selection wears a lock beside the arrow that lifts it.
   const liftHandle = locked ? box.handles.find((handle) => handle.kind === "lift") : undefined;
   // A body that is small on the screen: the wide catch zone the handles have for a finger would cover all of it (#574).
@@ -449,7 +485,7 @@ export function TransformOverlay({
             {protractorTicks.map((tick) => (
               <line
                 key={tick.key}
-                className={tick.major ? "rotation-tick major" : tick.fine ? "rotation-tick fine" : "rotation-tick"}
+                className={`${tick.major ? "rotation-tick major" : tick.fine ? "rotation-tick fine" : "rotation-tick"}${tickAimed?.degrees === tick.degrees ? " aimed" : ""}`}
                 x1={tick.x1}
                 y1={tick.y1}
                 x2={tick.x2}
@@ -461,6 +497,31 @@ export function TransformOverlay({
             <text className="rotation-zero-label" x="0" y="-75">
               0&deg;
             </text>
+            {ticksClickable ? protractorTicks.map((tick) => (
+              <path
+                key={`target-${tick.key}`}
+                className="rotation-tick-target"
+                data-tick={tick.degrees}
+                d={rotationTickTargetPath(tick.degrees, tickStep)}
+                onPointerEnter={() => setHoveredTick(tick.degrees)}
+                onPointerMove={(event) => {
+                  setHoveredTick(tick.degrees);
+                  setFineTicks(event.shiftKey);
+                }}
+                onPointerLeave={() => setHoveredTick(null)}
+                onPointerDown={(event) => {
+                  event.stopPropagation();
+                  // The other buttons turn or slide the view: the field closes and applies as at any press beside it.
+                  if (event.button !== 0) onCommitRotationEdit();
+                }}
+                // The field keeps the cursor, or leaving it would apply it before the click arrives.
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onTurnToTick?.(rotationTickTurn(tick.degrees, plane.directionSign));
+                }}
+              />
+            )) : null}
           </g>
         </svg>
       ) : null}
@@ -763,6 +824,11 @@ export function TransformOverlay({
           style={{ "--overlay-x": `${badgePoint.x}px`, "--overlay-y": `${badgePoint.y}px` } as CSSProperties}
         >
           {shownNumber(angleBadge)}
+        </div>
+      ) : null}
+      {tickLabel ? (
+        <div className="rotation-readout tick" style={{ "--overlay-x": `${tickLabel.x}px`, "--overlay-y": `${tickLabel.y}px` } as CSSProperties}>
+          {shownNumber(tickLabel.text)}
         </div>
       ) : null}
       {!hideDimensionMarks && rotationReadout ? (

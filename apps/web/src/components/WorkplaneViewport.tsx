@@ -8553,19 +8553,24 @@ export function WorkplaneViewport({
     setRulerDuplicateEditing(null);
   }, []);
 
-  const beginRotationEdit = useCallback((handleKey: string, x: number, y: number) => {
-    if (suppressNextRotationEditRef.current) {
-      suppressNextRotationEditRef.current = false;
-      return;
-    }
-    const axis = rotationAxisForHandle(handleKey);
+  // The angle the field at a rotation arrow opens with; a tick of the wheel counts on from it.
+  const rotationEditBase = useCallback((axis: RotationAxis) => {
     // Hidden bodies are not turned (see commitRotationEdit), so they do not count here either.
     const visible = selectedIdsRef.current
       .map((id) => shapesRef.current.find((entry) => entry.id === id))
       .filter((entry): entry is WorkplaneShape => Boolean(entry && !entry.hidden));
     const shape = visible.length === 1 ? visible[0] : null;
     // About an axis of the plate a body has no angle of its own: the field starts at 0 and turns it by what is typed.
-    const currentValue = shape && !workspaceRef.current.rotationArrowsOnPlate ? typedTurnBase(shape, axis, placementWorkplaneIsBase(placementWorkplaneRef.current)) : 0;
+    return shape && !workspaceRef.current.rotationArrowsOnPlate ? typedTurnBase(shape, axis, placementWorkplaneIsBase(placementWorkplaneRef.current)) : 0;
+  }, []);
+
+  const beginRotationEdit = useCallback((handleKey: string, x: number, y: number) => {
+    if (suppressNextRotationEditRef.current) {
+      suppressNextRotationEditRef.current = false;
+      return;
+    }
+    const axis = rotationAxisForHandle(handleKey);
+    const currentValue = rotationEditBase(axis);
     setPinnedMeasureKey(handleKey);
     setActiveRotationWheel(true);
     setRotationWheelAxis(axis);
@@ -8577,14 +8582,15 @@ export function WorkplaneViewport({
       y: clamp(y, 38, Math.max(38, (transformOverlayRef.current?.height ?? 600) - 38)),
       value: String(Number(currentValue.toFixed(2))),
     });
-  }, []);
+  }, [rotationEditBase]);
 
-  const commitRotationEdit = useCallback(() => {
+  // Applies what stands in the field, or the turn of a clicked tick (Discussion #3070) on from the angle the field opened with.
+  const commitRotationEdit = useCallback((tickTurn?: number) => {
     const edit = editingRotation;
     if (!edit) {
       return;
     }
-    const value = parseMeasurementInput(edit.value);
+    const value = tickTurn === undefined ? parseMeasurementInput(edit.value) : rotationEditBase(edit.axis) + tickTurn;
     if (Number.isFinite(value)) {
       const pivot = pivotVector(rotationPivotRef.current);
       // One change for all bodies, as for a typed size (#259), or each update would start from the shapes as they were.
@@ -8643,12 +8649,12 @@ export function WorkplaneViewport({
     setEditingCorner(null);
     setPinnedMeasureKey(null);
     setActiveRotationWheel(false);
-  }, [editingRotation, onInteractionActiveChange, onUpdateShape]);
+  }, [editingRotation, onInteractionActiveChange, onUpdateShape, rotationEditBase]);
 
   // The angle box too (#486): a press outside applies the typed value before the selection can go.
   useEffect(() => {
     if (!editingRotation) return;
-    return applyOnPressOutside(".rotation-edit", () => commitRotationEdit());
+    return applyOnPressOutside(".rotation-edit, .rotation-tick-target", () => commitRotationEdit());
   }, [commitRotationEdit, editingRotation]);
 
   const cancelRotationEdit = useCallback(() => {
@@ -13737,7 +13743,8 @@ export function WorkplaneViewport({
               onCancelDimensionEdit={cancelDimensionEdit}
               onBeginRotationEdit={beginRotationEdit}
               onEditingRotationChange={(value) => setEditingRotation((current) => (current ? { ...current, value } : current))}
-              onCommitRotationEdit={commitRotationEdit}
+              onCommitRotationEdit={() => commitRotationEdit()}
+              onTurnToTick={commitRotationEdit}
               onCancelRotationEdit={cancelRotationEdit}
             />
           ) : null}

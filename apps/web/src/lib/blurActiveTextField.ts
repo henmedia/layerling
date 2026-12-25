@@ -66,6 +66,8 @@ export function releaseControlForView(view: Element, pressed: EventTarget | null
   if (!(pressed instanceof Element) || !view.contains(pressed)) return false;
   // Another field pressed (the corner's second number) takes the focus over, and the first one hears which it is.
   if (view.contains(active) && (isTypingTarget(pressed) || active.contains(pressed) || FIELD_SURROUNDINGS.some((around) => active.closest(around)?.contains(pressed)))) return false;
+  // A tick of the turn wheel is clicked for the angle field it stands open with (Discussion #3070).
+  if (active.closest(".rotation-edit") && pressed.closest(".rotation-tick-target")) return false;
   flushSync(() => active.blur());
   return true;
 }

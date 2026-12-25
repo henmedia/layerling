@@ -11078,6 +11078,19 @@ html[data-theme="dark"] .mirror-handle.axis-z, html[data-theme="dark"] .mirror-g
   stroke-width: 0.8;
 }
 
+/* The tick the pointer is on while the angle field is open: a click turns the body there (Discussion #3070). */
+.rotation-tick.aimed {
+  stroke: #f05a22;
+  stroke-width: 3;
+}
+
+.rotation-tick-target {
+  fill: transparent;
+  stroke: none;
+  pointer-events: all;
+  cursor: pointer;
+}
+
 .rotation-zero-line {
   stroke: rgba(70, 59, 47, 0.38);
   stroke-width: 1.1;
