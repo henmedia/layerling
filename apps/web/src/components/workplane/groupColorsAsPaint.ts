@@ -770,8 +770,34 @@ function groupBehind(shape: WorkplaneShape): WorkplaneShape | null {
   return withGroupColorBack(restoreShapeBeforeEdgeTreatment(shape, history[at]), history[at].before);
 }
 
-/** Whether a group showed one colour alone, its others inside: then a body made of it has no paint, though none was taken off. */
-const showedOneColor = (group: WorkplaneShape) => (groupLook(group)?.body.paint?.length ?? 0) <= 1;
+/**
+ * Whether a body without paint of faces never had any: the group behind it showed one colour alone, and no step so far
+ * laid open a part of another colour inside. Else its paint was taken off by hand.
+ */
+function neverShowedOthers(shape: WorkplaneShape, group: WorkplaneShape): boolean {
+  const look = groupLook(group);
+  if (!look || (look.body.paint?.length ?? 0) > 1) return false;
+  const solids = partsByMatrix(group) ?? multicolorExportSolids(group, false);
+  if (!solids) return true;
+  try {
+    const own = exportColorKey(look.body.paint?.[0].color ?? look.color);
+    const others = solids.filter((solid) => exportColorKey(solid.color) !== own).map((solid) => solid.box.clone().expandByScalar(BELOW_FACE));
+    const bare = { ...shape, paint: undefined };
+    const mesh = paintBaseMesh(bare);
+    const inWorld = paintBodyMatrix(bare);
+    const vertices = mesh.vertices.map((vertex) => new THREE.Vector3(...vertex).applyMatrix4(inWorld));
+    const box = new THREE.Box3();
+    // As its colours were found when the steps were made, only where one of the others can be.
+    const colors = mesh.faces.map((face) => {
+      box.setFromPoints(face.map((corner) => vertices[corner]));
+      return others.some((other) => other.intersectsBox(box)) ? undefined : look.color;
+    });
+    if (!colors.includes(undefined)) return true;
+    return colorNewFaces(bare, colors, solids, group.groupedShapes!.some(hasPaintedPart))!.colors.every((color) => exportColorKey(color) === own || exportColorKey(color) === exportColorKey(look.color));
+  } finally {
+    freeSolids(solids);
+  }
+}
 
 /**
  * `made`, what a step made of `source`, a body that was a group showing its parts' colours before an earlier step: its
@@ -781,8 +807,7 @@ function withPartColorsOnNewFaces(source: WorkplaneShape, made: WorkplaneShape):
   if (source.hole || !made.importedMesh) return made;
   const group = groupBehind(source);
   if (!group) return made;
-  // Without paint all of it was taken off since, unless the group showed one colour alone, its others inside.
-  if (!faceStrokes(source).length && !showedOneColor(group)) return made;
+  if (!faceStrokes(source).length && !neverShowedOthers(source, group)) return made;
   const laid = withRebasedPaint({ ...withEveryFaceColored(source) }, { ...made, paint: undefined });
   const known = faceColorsOf(laid);
   if (!known.includes(undefined)) return made;
@@ -905,7 +930,7 @@ function coloredSince(stale: WorkplaneShape, made: WorkplaneShape): WorkplaneSha
   if (!faceStrokes(stale).length && faceStrokes(made).length) {
     // A part inside another, which only a thicker wall lays open.
     const group = groupBehind(stale);
-    if (group && showedOneColor(group)) return { ...made, color: stale.color, paint: [...faceStrokes(made), ...rebasePaintStrokes(stale.paint ?? [], stale, made)] };
+    if (group && neverShowedOthers(stale, group)) return { ...made, color: stale.color, paint: [...faceStrokes(made), ...rebasePaintStrokes(stale.paint ?? [], stale, made)] };
   }
   if (!stale.paint?.length) return { ...made, color: stale.color, paint: undefined };
   const again = withColorsBuiltAgain(stale, made);

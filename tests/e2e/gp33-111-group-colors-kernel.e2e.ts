@@ -695,4 +695,16 @@ describe("the next step on a body that was a Multicolor group (gp33-113)", () =>
     expect(areaOf(facesOf(second), YELLOW, floor)).toBe(0);
     expect(areaOf(facesOf(second), BLUE, floor)).toBeGreaterThan(150);
   });
+
+  it("round 3, 3: paint taken off by hand stays off with another wall and on new faces, on a group with a part inside another too", async () => {
+    const core = await group([box("blue", BLUE, 0, { width: 10, depth: 10, height: 6, elevation: 3 }), box("red", RED, 0), hole(0, { elevation: 18, height: 10, width: 2, depth: 2, size: 2 })]);
+    const shown = await step(core, "shell", 4, none, TOP);
+    expect(areaOf(facesOf(shown), BLUE)).toBeCloseTo(100, 1);
+    const cleared = { ...shown, paint: undefined };
+    expect(withPaintSince(cleared, await step(core, "shell", 5, none, TOP)).paint).toBeUndefined();
+    // A corner filled up over the floor, where the blue part shows.
+    const corner = edgeWhere((x, y, z) => Math.abs(y - 4) < 0.01 && Math.abs(z - 6) < 0.01 && Math.abs(x) < 6.01);
+    expect(areaOf(facesOf(await step(shown, "fillet", 2, corner)), BLUE, ({ normal }) => normal.y > 0.1 && normal.y < 0.95)).toBeGreaterThan(1);
+    expect((await step(cleared, "fillet", 2, corner)).paint).toBeUndefined();
+  });
 });
