@@ -202,7 +202,7 @@ describe("a damaged program file is replaced when it is needed (#3036)", () => {
     await expect(loadProgramPart(load)).resolves.toBe("editor");
   });
 
-  it("two repairs of one file at once leave the server's file, also when the server fails for one of them", async () => {
+  it("two tabs that repair one file at once leave the server's file, also when the server fails for one of them", async () => {
     const storage = cacheStorage({ "layerling-v1": { [CHUNK]: CUT } });
     vi.stubGlobal("caches", storage.caches);
     // The browser's locks: one after the other, over all tabs.
@@ -214,7 +214,10 @@ describe("a damaged program file is replaced when it is needed (#3036)", () => {
       if (++asked === 1) setTimeout(() => reject(new TypeError("Failed to fetch")), 30);
       else setTimeout(() => resolve(script(WHOLE)), 5);
     }));
-    expect(await Promise.all([repairProgramFile(chunkError("missing")), repairProgramFile(chunkError("missing"))])).toEqual([false, true]);
+    // Another tab has the code a second time.
+    vi.resetModules();
+    const otherTab = await import("@/lib/programFileRepair");
+    expect(await Promise.all([repairProgramFile(chunkError("missing")), otherTab.repairProgramFile(chunkError("missing"))])).toEqual([false, true]);
     expect(storage.text("layerling-v1")).toBe(WHOLE);
   });
 

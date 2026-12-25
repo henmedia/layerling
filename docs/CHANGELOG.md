@@ -6,6 +6,14 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- Opening a design: a damaged program file on your computer is now also replaced by itself when it is needed to read a design, a backup, an imported model or the earlier versions. Until now the design went back to the start page (Issue #3036).
+
+- Offline: if a damaged program file cannot be replaced because there is no connection, it is now replaced as soon as there is one, and layerling can start offline again afterwards (Issue #3036).
+
+- Presentation: saving the turn as a video or GIF no longer slows down nearly to a standstill while another tab or window is in front (Discussion #3031).
+
+- Presentation: if the part that writes videos could not be loaded, layerling no longer says that the browser cannot write videos, and the next try loads it again (Discussion #3031).
+
 - Edge tool, Make exact and STEP export: an imported plate with some letters or digits cut in (an "8", an "s", a "w") no longer runs into the time limit.
 
 - **A damaged program file no longer keeps every design shut (Issue #3036, dizzystreak):** The copy for working offline took every file as it arrived, and a new version took it over from the one before. A file damaged on the way therefore stopped every design from opening, with "Loading chunk ... failed", also after a restart and after an update. Each file is now checked against its checksum, and a damaged one is fetched again. If one turns out damaged while you work, layerling replaces it by itself. The designs were never affected. The FAQ has an answer on the message.
