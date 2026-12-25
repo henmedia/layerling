@@ -5,7 +5,7 @@ import { canPreviewColorOnShapes, shapeWithPreviewColor, type ColorPreview } fro
 import { callOffPartColorJob, callOffPartColorJobs, partColorJobOf, partColorJobsDone, partColorsCanWait, startPartColorJob, type PartColorJob } from "@/components/workplane/partColorJobs";
 import { showBusyWhile } from "@/lib/geometryWorker";
 import { partColorFaces, type PartColorFaces, type PartColorInput, type PartColorSource } from "@/lib/partColorFaces";
-import { acceleratedRaycast } from "three-mesh-bvh";
+import { acceleratedRaycast, computeBoundsTree } from "three-mesh-bvh";
 import { groupDisplayMergeable, groupShowsPartColors } from "@/lib/groupColors";
 import { groupShowsPartPaint } from "@/lib/groupPaint";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
@@ -128,7 +128,7 @@ import {
 import { fastCalmEdgesGeometry, fastEdgesGeometry } from "@/lib/fastEdgesGeometry";
 import { createFlaredShapeGeometry } from "@/lib/flaredShapeGeometry";
 import { shapeFlare } from "@/lib/shapeFlare";
-import { buildImportedMeshGeometry, computeImportedBoundsTree, putGeometryOnBase, takePreparedImportedMeshGeometry } from "@/lib/importedMeshDisplay";
+import { buildImportedMeshGeometry, computeImportedBoundsTree, IMPORTED_MESH_BVH_OPTIONS, putGeometryOnBase, takePreparedImportedMeshGeometry } from "@/lib/importedMeshDisplay";
 import { RENDER_LAYER_HELPERS, sharedOverlayLineMaterial, sharedShapeGeometryCache, sharedEdgesGeometryCache, sharedShapeMaterialCache, type ShapeRenderRecord, type ThreeState, quaternionForShape, shapeCenter, measuredShapeExtent, measuredShapesExtent, projectShapeExtent, setObjectRenderLayer, freezeStaticObjectMatrices, trimSharedShapeGeometryCache, releaseSharedShapeGeometry, trimSharedShapeMaterialCache, releaseSharedShapeMaterials, disposeMaterialResource, disposeChildren, disposeObject } from "@/components/workplane/ViewportOverlays";
 
 export const MIN_SHAPE_SIZE = 0.01;
@@ -146,6 +146,8 @@ type GroupDisplayMesh = NonNullable<WorkplaneShape["importedMesh"]>;
 type GroupDisplayEntry = { key: string; mesh: GroupDisplayMesh | null; round: number };
 const displayGroupMeshes = new Map<string, GroupDisplayEntry>();
 const DISPLAY_GROUP_MESH_LIMIT = 512;
+/** The design drawn last, its hidden bodies too: a group of it keeps its merged body whatever the limit says. */
+let drawnDesign: readonly WorkplaneShape[] = [];
 /**
  * A group is merged this long after its last change, not while it is drawn: the union took 219 ms for 40 cylinders
  * and the part colours 2.6 s more, so a group being stretched or reshaped shows its separate parts and becomes
@@ -227,12 +229,39 @@ function mergeNextGroup() {
   displayGroupMeshes.delete(id);
   displayGroupMeshes.set(id, { key, mesh, round: ++groupDisplayRound });
   groupDisplayChanges += 1;
-  while (displayGroupMeshes.size > DISPLAY_GROUP_MESH_LIMIT) {
-    const oldest = displayGroupMeshes.keys().next().value;
-    if (oldest === undefined) break;
-    displayGroupMeshes.delete(oldest);
-  }
+  trimGroupDisplayMeshes();
   return true;
+}
+
+/** The ids of the shapes and of all the parts within them. */
+function shapeIdsWithin(shapes: readonly WorkplaneShape[]) {
+  const ids = new Set<string>();
+  const walk = (list: readonly WorkplaneShape[]) => list.forEach((shape) => {
+    ids.add(shape.id);
+    if (shape.groupedShapes?.length) walk(shape.groupedShapes);
+  });
+  walk(shapes);
+  return ids;
+}
+
+/**
+ * Past the limit the merged bodies of groups no longer in the design go, the oldest first; Undo merges such a group
+ * again. One the design still has never goes: drawn without it, it asks for its merge at once, which would push out
+ * the next one, without end (a design with more groups than DISPLAY_GROUP_MESH_LIMIT did so).
+ * No limit on their triangles: merging one again takes 0.4 s for 45,000, 1.2 s with Multicolor, at an Undo.
+ */
+function trimGroupDisplayMeshes() {
+  if (displayGroupMeshes.size <= DISPLAY_GROUP_MESH_LIMIT) return;
+  const keep = shapeIdsWithin(drawnDesign);
+  for (const id of [...displayGroupMeshes.keys()].slice(0, -1)) {
+    if (displayGroupMeshes.size <= DISPLAY_GROUP_MESH_LIMIT) return;
+    if (!keep.has(id)) displayGroupMeshes.delete(id);
+  }
+}
+
+/** The groups whose merged body is kept, the oldest first: for tests. */
+export function groupDisplayMeshesKept() {
+  return [...displayGroupMeshes.keys()];
 }
 
 /**
@@ -241,12 +270,8 @@ function mergeNextGroup() {
  * display geometry) for the rest of the session.
  */
 export function forgetGroupDisplayMeshes(keepShapes: readonly WorkplaneShape[] = []) {
-  const keep = new Set<string>();
-  const walk = (list: readonly WorkplaneShape[]) => list.forEach((shape) => {
-    keep.add(shape.id);
-    if (shape.groupedShapes?.length) walk(shape.groupedShapes);
-  });
-  walk(keepShapes);
+  const keep = shapeIdsWithin(keepShapes);
+  drawnDesign = keepShapes;
   for (const id of [...pendingGroupMerges.keys()]) if (!keep.has(id)) pendingGroupMerges.delete(id);
   for (const id of [...displayGroupMeshes.keys()]) if (!keep.has(id) && displayGroupMeshes.delete(id)) groupDisplayChanges += 1;
   if (pendingGroupMerges.size === 0 && groupMergeTimer !== undefined) {
@@ -2853,6 +2878,7 @@ export function withColorPreviewSuspended<T>(state: ThreeState | null, run: () =
 
 export function rebuildShapes(...[state, shapes, ...rest]: Parameters<typeof drawShapes>) {
   if (!state) return;
+  drawnDesign = shapes;
   const drawn: DrawnColors[] = [];
   const asked = new Set<object>();
   drawnColors = drawn;
@@ -3586,18 +3612,36 @@ function paintedBodyGeometry(shape: WorkplaneShape): THREE.BufferGeometry | null
     if (color && !colors.includes(color)) colors.push(color);
   });
   const positions = new Float32Array(painted.vertices.length * 3);
-  painted.vertices.forEach(([x, y, z], index) => positions.set([x, y, z], index * 3));
-  const index: number[] = [];
+  let at = 0;
+  for (const vertex of painted.vertices) {
+    positions[at++] = vertex[0];
+    positions[at++] = vertex[1];
+    positions[at++] = vertex[2];
+  }
+  // The faces sorted by colour in two walks over them, not one walk per colour: each colour's count, then its place.
+  const groupOf = new Map<string | null, number>([null, ...colors].map((color, materialIndex) => [color, materialIndex]));
+  const starts = new Uint32Array(groupOf.size + 1);
+  painted.faces.forEach((_, faceIndex) => {
+    const group = groupOf.get(painted.colors[faceIndex] ?? null);
+    if (group !== undefined) starts[group + 1] += 3;
+  });
   const indexed = new THREE.BufferGeometry();
   indexed.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-  [null, ...colors].forEach((color, materialIndex) => {
-    const start = index.length;
-    painted.faces.forEach((face, faceIndex) => {
-      if ((painted.colors[faceIndex] ?? null) === color) index.push(face[0], face[1], face[2]);
-    });
-    if (index.length > start) indexed.addGroup(start, index.length - start, materialIndex);
+  for (let group = 0; group < groupOf.size; group += 1) {
+    if (starts[group + 1] > 0) indexed.addGroup(starts[group], starts[group + 1], group);
+    starts[group + 1] += starts[group];
+  }
+  const index = new Uint32Array(starts[groupOf.size]);
+  painted.faces.forEach((face, faceIndex) => {
+    const group = groupOf.get(painted.colors[faceIndex] ?? null);
+    if (group === undefined) return;
+    let to = starts[group];
+    index[to++] = face[0];
+    index[to++] = face[1];
+    index[to++] = face[2];
+    starts[group] = to;
   });
-  indexed.setIndex(index);
+  indexed.setIndex(new THREE.BufferAttribute(index, 1));
   const geometry = toCreasedNormals(indexed, Math.PI / 6);
   if (geometry !== indexed) indexed.dispose();
   geometry.computeBoundingBox();
@@ -3809,17 +3853,40 @@ function geometryTriangleCount(geometry: THREE.BufferGeometry) {
     : Math.floor((position?.count ?? 0) / 3);
 }
 
-/** From this size a treated body's mesh gets a picking tree: a ray then costs 0.01 ms instead of 1 ms and up (14 ms at 400,000). */
+/** From this size a treated body's mesh gets a picking tree at the first ray: a ray then costs 0.01 ms instead of 1 ms and up (14 ms at 400,000). */
 export const TREATED_BVH_TRIANGLE_THRESHOLD = 20_000;
+
+/** So many rays go through a smaller treated body's triangles one by one before it gets a tree: building one takes as long as about five. */
+export const TREATED_PLAIN_RAYS = 5;
+
+const treatedRaySphere = new THREE.Sphere();
 
 /**
  * A body with edge treatments is rebuilt for every preview and every change, so it gets no tree up front.
- * A large one builds it the first time a ray is cast against it (the tape measure, placing a shape on it).
+ * A large one builds it the first time a ray is cast against it (the tape measure, placing a shape on it); one from
+ * BVH_PICKING_TRIANGLE_THRESHOLD up once more than TREATED_PLAIN_RAYS rays have met it, so a preview that is
+ * asked a few times pays nothing. That tree is indirect: the triangles keep the order faces are counted by.
  */
 export function enableLazyMeshPicking(mesh: THREE.Mesh, geometry: THREE.BufferGeometry) {
-  if (geometryTriangleCount(geometry) < TREATED_BVH_TRIANGLE_THRESHOLD) return;
+  const triangles = geometryTriangleCount(geometry);
+  if (triangles < BVH_PICKING_TRIANGLE_THRESHOLD) return;
+  const treeGeometry = geometry as THREE.BufferGeometry & { boundsTree?: unknown };
+  let plainRays = 0;
   mesh.raycast = function lazyAcceleratedRaycast(this: THREE.Mesh, raycaster, intersects) {
-    if (!(geometry as THREE.BufferGeometry & { boundsTree?: unknown }).boundsTree) computeImportedBoundsTree(geometry);
+    if (!treeGeometry.boundsTree) {
+      if (triangles >= TREATED_BVH_TRIANGLE_THRESHOLD) computeImportedBoundsTree(geometry);
+      else {
+        // A ray that passes the body by is no reason for a tree (three.js leaves such a body out the same way).
+        if (!geometry.boundingSphere) geometry.computeBoundingSphere();
+        if (!raycaster.ray.intersectsSphere(treatedRaySphere.copy(geometry.boundingSphere!).applyMatrix4(this.matrixWorld))) return;
+        if (plainRays < TREATED_PLAIN_RAYS) {
+          plainRays += 1;
+          THREE.Mesh.prototype.raycast.call(this, raycaster, intersects);
+          return;
+        }
+        computeBoundsTree.call(geometry, { ...IMPORTED_MESH_BVH_OPTIONS, indirect: true });
+      }
+    }
     acceleratedRaycast.call(this, raycaster, intersects);
   };
 }
@@ -4641,6 +4708,11 @@ function rememberDecodedImagePlate(dataUrl: string, image: HTMLImageElement) {
     if (oldest === undefined) break;
     decodedImagePlates.delete(oldest);
   }
+}
+
+/** Lets go of the decoded pictures: when the editor closes. */
+export function clearDecodedImagePlates() {
+  decodedImagePlates.clear();
 }
 
 export function createImagePlateMaterials(shape: WorkplaneShape, sideMaterial: THREE.MeshStandardMaterial, onTextureReady?: () => void) {

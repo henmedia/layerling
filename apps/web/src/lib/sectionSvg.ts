@@ -1,6 +1,6 @@
 import { colorWithoutName } from "@/lib/cssColorNames";
 import { weldOnGrid } from "@/lib/gridWeld";
-import { sectionAxisLetter, type SectionPlaneAxis } from "@/lib/sectionView";
+import { sectionAxisLetter, sectionMeshMovedOn, type SectionPlaneAxis } from "@/lib/sectionView";
 
 /**
  * Der Schnitt als SVG: die Umrisse, die eine Ebene quer zu X, Y oder Z aus den
@@ -249,7 +249,15 @@ export function loopArea(points: readonly SectionPoint[]) {
  * genau zwei Kanten oder gar nicht, und kein Umriss reisst an ihr ab.
  */
 export function sliceMeshContours(mesh: SectionMesh, axis: SectionPlaneAxis, offset: number): SectionLoop[] {
-  const welded = weldMesh(mesh);
+  // A cut that moves with the camera slices the mesh kept from an earlier step, `by` further along (sectionMeshInFrame).
+  const movedOn = sectionMeshMovedOn(mesh);
+  return movedOn
+    ? sliceWelded(weldMesh(movedOn.moved as SectionMesh), axis, offset + movedOn.by[AXIS_INDEX[axis]], movedOn.by)
+    : sliceWelded(weldMesh(mesh), axis, offset, null);
+}
+
+/** `by`: what is taken off the outlines' points, for a mesh that lies that far ahead of the frame they are wanted in. */
+function sliceWelded(welded: WeldedSectionMesh, axis: SectionPlaneAxis, offset: number, by: readonly [number, number, number] | null): SectionLoop[] {
   const { coords, vertexCount, indices } = welded;
   const component = AXIS_INDEX[axis];
   const slabs = axisSlabsFor(welded, component);
@@ -349,7 +357,10 @@ export function sliceMeshContours(mesh: SectionMesh, axis: SectionPlaneAxis, off
       if (to === null) break;
       keys.push(to);
     }
-    const points = keys.map((key) => projectSectionPoint(crossing.get(key)!, axis));
+    const points = keys.map((key) => {
+      const point = crossing.get(key)!;
+      return projectSectionPoint(by ? [point[0] - by[0], point[1] - by[1], point[2] - by[2]] : point, axis);
+    });
     const tidy = tidyLoop(points, closed);
     if (closed ? tidy.length >= 3 && Math.abs(loopArea(tidy)) > 1e-6 : tidy.length >= 2) {
       loops.push({ points: tidy, closed });
