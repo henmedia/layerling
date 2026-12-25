@@ -546,6 +546,20 @@ describe("the next step on a body that was a Multicolor group (gp33-113)", () =>
     }
   });
 
+  it.each([["hollowed at once", false], ["filleted first", true]] as const)("a Voronoi wall in a group %s: the cells' own walls have the colours of the parts", async (_name, first) => {
+    const outer = first ? await step(await halves(), "fillet", 2, frontTop) : await halves();
+    const hollowed = await step(outer, "shell", 2, none, TOP);
+    const cut = await openWallPositions(outer, hollowed, { cell: 10, web: 2.5, seed: 1 }, 2, ["top"]);
+    if (!("positions" in cut)) throw new Error(JSON.stringify(cut));
+    // As withOpenWall in the editor lays it in: the hollow is in the body's history by then.
+    const opened = withGroupColorsAsPaint(hollowed, withRebasedPaint(hollowed, splitShapeFromWorldPositions(hollowed, cut.positions, hollowed.id, hollowed.name)!));
+    expect(isClosed(opened)).toBe(true);
+    const faces = facesOf(opened);
+    expect(areaOf(faces, BLUE)).toBeGreaterThan(300);
+    expect(areaOf(faces, BLUE, ({ middle }) => middle.x < -0.01)).toBeLessThan(0.05);
+    expect(areaOf(faces, RED, ({ middle }) => middle.x > 0.01)).toBeLessThan(0.05);
+  });
+
   it("a part inside another that only a thicker wall lays open shows its colour there, on the second step too", async () => {
     const core = await group([box("blue", BLUE, 0, { width: 10, depth: 10, height: 6, elevation: 3 }), box("red", RED, 0), hole(0, { elevation: 18, height: 10, width: 2, depth: 2, size: 2 })]);
     const floor = ({ normal, middle }: Face) => normal.y > 0.99 && Math.abs(middle.y - 4) < 0.01;
