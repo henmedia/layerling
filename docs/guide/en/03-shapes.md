@@ -541,4 +541,4 @@ Halves and shells stand side by side, ready to print; {{ui:inspector.separatePar
 
 Every profile is an exact body: you can fillet and chamfer its edges, and the STEP export writes it as one.
 
-![The six profiles side by side: I, T, U, Z and L and the slotted extrusion.](shot:profile-bar)
+![The seven profiles side by side: I, T, U, Z and L, the DIN rail and the slotted extrusion.](shot:profile-bar)

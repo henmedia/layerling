@@ -542,4 +542,4 @@ Puolikkaat ja kuoret seisovat vierekkäin valmiina tulostettaviksi; {{ui:inspect
 
 Jokainen profiili on tarkka kappale: voit pyöristää ja viistää sen reunat, ja STEP-vienti kirjoittaa sen sellaisena.
 
-![Kuusi profiilia vierekkäin: I, T, U, Z ja L sekä uraprofiili.](shot:profile-bar)
+![Seitsemän profiilia vierekkäin: I, T, U, Z ja L, DIN-kisko sekä uraprofiili.](shot:profile-bar)

@@ -542,4 +542,4 @@ Las mitades y las cáscaras están una junto a otra, listas para imprimir; {{ui:
 
 Cada perfil es un cuerpo exacto: puedes redondear y achaflanar sus aristas, y la exportación STEP lo escribe así.
 
-![Los seis perfiles uno junto a otro: I, T, U, Z y L y el perfil ranurado.](shot:profile-bar)
+![Los siete perfiles uno junto a otro: I, T, U, Z y L, el carril DIN y el perfil ranurado.](shot:profile-bar)

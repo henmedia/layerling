@@ -542,4 +542,4 @@ Belahan dan cangkerang terletak bersebelahan, sedia dicetak; {{ui:inspector.sepa
 
 Setiap profil ialah jasad tepat: anda boleh membulatkan dan menyerongkan tepinya, dan eksport STEP menulisnya begitu.
 
-![Enam profil sebelah-menyebelah: I, T, U, Z dan L serta profil beralur.](shot:profile-bar)
+![Tujuh profil sebelah-menyebelah: I, T, U, Z dan L, rel DIN serta profil beralur.](shot:profile-bar)

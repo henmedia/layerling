@@ -542,4 +542,4 @@ Moitiés et coquilles sont posées côte à côte, prêtes à imprimer ; {{ui:in
 
 Chaque profilé est un corps exact : vous pouvez arrondir et chanfreiner ses arêtes, et l’export STEP l’écrit comme tel.
 
-![Les six profilés côte à côte : I, T, U, Z et L et le profilé rainuré.](shot:profile-bar)
+![Les sept profilés côte à côte : I, T, U, Z et L, le rail DIN et le profilé rainuré.](shot:profile-bar)

@@ -542,4 +542,4 @@ A {{ui:shape.profileBar}} a {{ui:library.section.basic}} részben egyenes rúd, 
 
 Minden profil pontos test: az éleit lekerekítheted és letörheted, és a STEP-export is így írja ki.
 
-![A hat profil egymás mellett: I, T, U, Z és L, valamint a hornyolt profil.](shot:profile-bar)
+![A hét profil egymás mellett: I, T, U, Z és L, a DIN-sín, valamint a hornyolt profil.](shot:profile-bar)

@@ -542,4 +542,4 @@ Yarımlar ve kabuklar yazdırılmaya hazır yan yana durur; {{ui:inspector.separ
 
 Her profil kesin bir gövdedir: kenarlarını yuvarlatabilir ve pah kırabilirsiniz, STEP dışa aktarımı da onu böyle yazar.
 
-![Yan yana altı profil: I, T, U, Z ve L ile kanallı profil.](shot:profile-bar)
+![Yan yana yedi profil: I, T, U, Z ve L, DIN rayı ile kanallı profil.](shot:profile-bar)

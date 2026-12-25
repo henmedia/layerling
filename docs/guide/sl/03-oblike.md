@@ -542,4 +542,4 @@ Polovici ali lupini stojita druga ob drugi, pripravljeni za tisk; {{ui:inspector
 
 Vsak profil je natančno telo: njegove robove lahko zaokrožiš in posnameš, izvoz STEP pa ga tako tudi zapiše.
 
-![Šest profilov drug ob drugem: I, T, U, Z in L ter utorni profil.](shot:profile-bar)
+![Sedem profilov drug ob drugem: I, T, U, Z in L, letev DIN ter utorni profil.](shot:profile-bar)

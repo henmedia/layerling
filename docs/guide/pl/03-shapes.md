@@ -542,4 +542,4 @@ Połówki i skorupki stoją obok siebie, gotowe do druku; {{ui:inspector.separat
 
 Każdy profil jest dokładną bryłą: możesz zaokrąglać i fazować jego krawędzie, a eksport STEP tak go zapisuje.
 
-![Sześć profili obok siebie: I, T, U, Z i L oraz profil rowkowy.](shot:profile-bar)
+![Siedem profili obok siebie: I, T, U, Z i L, szyna DIN oraz profil rowkowy.](shot:profile-bar)
