@@ -55,7 +55,7 @@ describe("Package 91: every figure in the view in the language's number format",
     await setLanguage("de", false);
     const onBeginDimensionEdit = vi.fn();
     draw(TransformOverlay, transform({ angleBadge: "X 12.5° · Y -0.3° · Z 0°", onBeginDimensionEdit }));
-    expect(texts(".dimension-label")).toEqual(["12,50", "Z-0,25"]);
+    expect(texts(".dimension-label")).toEqual(["12,50", "Z -0,25"]);
     expect(texts(".rotation-angle-badge")).toEqual(["X 12,5° · Y -0,3° · Z 0°"]);
     // What the view reads from the mark, and puts into the field that opens, is the plain number as before.
     act(() => (host.querySelector(".dimension-label") as HTMLElement).click());
@@ -75,9 +75,9 @@ describe("Package 91: every figure in the view in the language's number format",
     const overlay = { width: 800, height: 600, guides: [], lines: [{ axis: "x", label: "17.25", labelX: 5, labelY: 5 }, { axis: "z", label: "-0.50", labelX: 9, labelY: 9 }] };
     const onCommit = vi.fn();
     draw(MoveDimensionOverlay, { overlay, active: true, onCommit });
-    expect(texts(".move-dimension-value")).toEqual(["X17,25", "Y-0,50"]);
+    expect(texts(".move-dimension-value")).toEqual(["X 17,25", "Y -0,50"]);
     draw(MoveDimensionOverlay, { overlay, active: false, onCommit });
-    expect(texts(".move-dimension-value")).toEqual(["X17,25", "Y-0,50"]);
+    expect(texts(".move-dimension-value")).toEqual(["X 17,25", "Y -0,50"]);
     act(() => (host.querySelector(".move-dimension-value") as HTMLElement).click());
     const field = host.querySelector("input")!;
     expect(field.value).toBe("17.25");
@@ -89,7 +89,7 @@ describe("Package 91: every figure in the view in the language's number format",
   it("the distances from the middle of the plate and the pinned sizes", async () => {
     await setLanguage("de", false);
     draw(OriginDimensionOverlay, { overlay: { width: 1, height: 1, lines: [{ axis: "x", label: "40.05", labelX: 1, labelY: 1 }] } });
-    expect(texts(".origin-dimension-value")).toEqual(["X40,05"]);
+    expect(texts(".origin-dimension-value")).toEqual(["X 40,05"]);
     const onSelect = vi.fn();
     const pinned = { ...mark("p", "width", "33.30"), shapeId: "a", pinAxis: "width" };
     draw(PinnedSizeOverlay, { overlay: { width: 1, height: 1, marks: [pinned] }, onSelect, onUnpin: noop });

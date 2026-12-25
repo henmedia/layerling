@@ -6,5 +6,5 @@ import type { DimensionUserAxis } from "@/lib/dimensionAxisColors";
  * "Dimension boxes in axis colours" on. Only drawn: the label itself stays the plain number the field opens with.
  */
 export function PositionAxisLetter({ axis }: { axis: DimensionUserAxis }) {
-  return <span className="position-dimension-axis" aria-hidden="true">{axis.toUpperCase()}</span>;
+  return <><span className="position-dimension-axis">{axis.toUpperCase()}</span>{" "}</>;
 }

@@ -19,12 +19,12 @@ const boxes = (component: unknown, props: object) =>
     .map((match) => [match[2].split(" ").includes("position-dimension"), match[3].replace(/<[^>]*>/g, "")]);
 
 describe("position boxes differ from size boxes (Discussion #3042)", () => {
-  const positions = [[true, "X3.25"], [true, "Y3.25"], [true, "Z3.25"]];
+  const positions = [[true, "X 3.25"], [true, "Y 3.25"], [true, "Z 3.25"]];
 
   it("names the axis on the origin distances and on the way moved", () => {
     const origin = renderToStaticMarkup(createElement(OriginDimensionOverlay, { overlay: { width: 1, height: 1, lines } as never }));
-    expect(origin.match(/position-dimension-axis" aria-hidden="true">[XYZ]</g)).toHaveLength(3);
-    for (const axis of ["X", "Y", "Z"]) expect(origin).toContain(`>${axis}</span>3.25</span>`);
+    expect(origin.match(/position-dimension-axis">[XYZ]</g)).toHaveLength(3);
+    for (const axis of ["X", "Y", "Z"]) expect(origin).toContain(`>${axis}</span> 3.25</span>`);
     expect(origin.match(/dimension-label position-dimension /g)).toHaveLength(3);
     // Settled, the way moved is a button one clicks to type.
     expect(boxes(MoveDimensionOverlay, { overlay: { width: 1, height: 1, lines, guides: [] }, active: false, onCommit: noop })).toEqual(positions);
@@ -40,7 +40,7 @@ describe("position boxes differ from size boxes (Discussion #3042)", () => {
       rotationWheel: null, rotationWheels: {}, rotationPlaneCenters: {}, rotationPlanes: {}, pivotMarker: null,
     };
     expect(boxes(TransformOverlay, { box, measureKey: null, editingDimension: null, editingCorner: null, editingRotation: null, rotationReadout: null }))
-      .toEqual([[false, "3.25"], [false, "3.25"], [false, "3.25"], [true, "Z3.25"], [false, "3.25"]]);
+      .toEqual([[false, "3.25"], [false, "3.25"], [false, "3.25"], [true, "Z 3.25"], [false, "3.25"]]);
     expect(boxes(PinnedSizeOverlay, { overlay: { width: 1, height: 1, marks: [{ ...mark("height"), shapeId: "a", pinAxis: "height" }] }, onSelect: noop, onUnpin: noop })).toEqual([[false, "3.25"]]);
   });
 
