@@ -1,6 +1,21 @@
 [
   {
     "title": {
+      "en": "Beams, channels and slotted profiles",
+      "de": "Träger, Winkel und Nutprofile",
+      "da": "Bjælker, vinkler og notprofiler"
+    },
+    "body": {
+      "en": "The new Profile bar under Basic shapes gives you an I or H beam, a T bar, a U channel, a Z purlin, an L angle or a slotted extrusion of 20, 30 or 40 mm. You set the size, the thicknesses and the radius.\n\nMake a copy of the bar a hole and group it with another part: it cuts the slot the bar slides in, with the clearance you choose.",
+      "de": "Der neue Profilstab unter Grundformen liefert dir einen I- oder H-Träger, ein T-, U- oder Z-Profil, einen L-Winkel oder ein Nutprofil mit 20, 30 oder 40 mm. Größe, Dicken und Radius stellst du ein.\n\nMache eine Kopie des Stabs zur Aussparung und gruppiere sie mit einem anderen Teil: Sie schneidet die Nut, in der der Stab gleitet, mit dem Spiel, das du wählst.",
+      "da": "Den nye Profilstang under Basiske former giver dig en I- eller H-bjælke, en T-, U- eller Z-profil, en L-vinkel eller en notprofil på 20, 30 eller 40 mm. Du indstiller størrelse, tykkelser og radius.\n\nGør en kopi af stangen til et hul, og gruppér den med en anden del: Den skærer den not, stangen glider i, med det spillerum du vælger."
+    },
+    "guide": {
+      "section": "profileBar"
+    }
+  },
+  {
+    "title": {
       "en": "Position or size? Now you see it at once",
       "de": "Position oder Größe? Jetzt siehst du es sofort",
       "da": "Position eller størrelse? Nu ser du det med det samme"

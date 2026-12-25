@@ -117,6 +117,8 @@ export const GUIDE_SECTIONS = {
   arrow: { chapter: "shapes", en: "arrow", de: "pfeil", fr: "fleche", nl: "pijl", ru: "strelka", cs: "sipka", sl: "puscica", da: "pil", es: "flecha", it: "freccia", pl: "strzalka", fi: "nuoli", hu: "nyil", ms: "anak-panah", nb: "pil", "pt-br": "seta", "pt-pt": "seta", ro: "sageata", sv: "pil", tr: "ok", uk: "strilka" },
   // The egg (Discussion #3018) has its section at the end of the shapes chapter, after the arrow.
   egg: { chapter: "shapes", en: "egg", de: "ei", fr: "uf", nl: "ei", ru: "yaytso", cs: "vejce", sl: "jajce", da: "g", es: "huevo", it: "uovo", pl: "jajko", fi: "muna", hu: "tojas", ms: "telur", nb: "egg", "pt-br": "ovo", "pt-pt": "ovo", ro: "ou", sv: "aegg", tr: "yumurta", uk: "yaytse" },
+  // The profile bar (Discussion #3039) closes the shapes chapter.
+  profileBar: { chapter: "shapes", en: "profile-bar", de: "profilstab", fr: "barre-profilee", nl: "profielstaaf", ru: "profilnyy-brus", cs: "profilova-tyc", sl: "profilna-palica", da: "profilstang", es: "barra-perfilada", it: "barra-profilata", pl: "pret-profilowy", fi: "profiilitanko", hu: "profilrud", ms: "bar-profil", nb: "profilstang", "pt-br": "barra-perfilada", "pt-pt": "barra-perfilada", ro: "bara-profilata", sv: "profilstang", tr: "profil-cubuk", uk: "profilniy-brus" },
   // The keyhole hanger (Discussion #2788) has its section at the end of the shapes chapter, after the pipe clamp.
   keyhole: { chapter: "shapes", en: "keyhole-hanger", de: "schluesselloch-aufhaenger", fr: "accroche-en-trou-de-serrure", nl: "sleutelgat-ophanging", ru: "podves-zamochnaya-skvazhina", cs: "zavesny-otvor-klicova-dirka", sl: "obesalo-s-kljucavnicno-odprtino", da: "n-glehulsoph-ng", es: "colgador-de-ojo-de-cerradura", it: "asola-a-buco-di-serratura", pl: "otwor-na-zawieszenie-dziurka-od-klucza", fi: "avaimenreikaeripustin", hu: "kulcslyuk-akaszto", ms: "penyangkut-lubang-kunci", nb: "n-kkelhullsoppheng", "pt-br": "furo-de-pendurar-tipo-fechadura", "pt-pt": "furo-de-pendurar-tipo-fechadura", ro: "agatatoare-tip-gaura-de-cheie", sv: "nyckelhalsupphaengning", tr: "anahtar-deligi-ask", uk: "pidvis-zamkova-shchilina" },
   skadis: { chapter: "threads", "pt-br": "wall-system", de: "wall-system", en: "wall-system", nl: "wall-system", ru: "wall-system", cs: "wall-system", sl: "wall-system", hu: "wall-system", es: "wall-system", sv: "wall-system", uk: "wall-system" },
@@ -291,6 +293,8 @@ export function guideSectionForShape(shape: GuideShape): GuideSection {
       return "pictureFrame";
     case "windowFrame":
       return "windowFrame";
+    case "profileBar":
+      return "profileBar";
     case "vesaPlate":
       return "vesaPlate";
     case "pipeClamp":

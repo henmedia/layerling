@@ -268,6 +268,7 @@ const OWN_SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   loft: ["loft", "transition", "adapter", "reducer", "funnel", "duct", "uebergang", "übergang", "trichter", "reduzierstueck", "reduzierstück", "eckig auf rund", "square to round"],
   torus: ["ring", "donut", "o-ring", "oring"],
   cove: ["hohlkehle", "kehle", "kehlleiste", "cove moulding", "cove molding", "scotia", "concave", "konkav", "inside corner", "innenecke", "fillet strip", "quarter hollow", "cavet", "congé", "gorge"],
+  profileBar: ["beam", "i beam", "i-beam", "h beam", "h-beam", "t bar", "t-bar", "u channel", "c channel", "channel", "z purlin", "purlin", "angle iron", "l angle", "angle", "extrusion", "aluminium extrusion", "aluminum extrusion", "t slot", "t-slot", "2020", "3030", "4040", "framing", "girder", "strut", "profil", "träger", "traeger", "doppel-t", "t-profil", "u-profil", "c-profil", "z-profil", "winkel", "winkelprofil", "l-profil", "nutprofil", "nutenprofil", "aluprofil", "t-nut", "schiene", "stab", "pfette", "poutre", "cornière", "viga", "perfil", "trave", "profilo", "profiel", "ligger", "belka", "kątownik", "балка", "профиль", "уголок"],
   wedge: ["ramp", "keil", "rampe", "schraege", "schräge", "triangle", "right triangle", "dreieck", "rechtwinklig"],
   polygon: ["triangle", "roof", "hexagon", "dreieck", "dach", "sechskant", "vieleck", "mehrkant"],
   roof: ["roof", "dach", "triangle", "dreieck", "gable", "giebel", "satteldach", "prism", "prisma", "toit", "tejado"],

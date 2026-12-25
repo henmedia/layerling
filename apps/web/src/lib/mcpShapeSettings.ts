@@ -1,3 +1,4 @@
+import { normalizeProfileBarType, profileBarStartFields, profileBarTypePatch } from "@/lib/profileBar";
 import { arrowStylePatch } from "@/lib/arrowShape";
 import type { ThreadProfile, WorkplaneShape } from "@/types/layerling";
 import { boxFrameHeightFollowerPatch } from "@/lib/boxFrame";
@@ -87,6 +88,7 @@ export const MCP_SHAPE_SETTING_KEYS = [
   "brailleText", "brailleGrade", "brailleDotDiameter", "brailleDotHeight", "brailleDotSpacing", "brailleCellSpacing", "brailleLineSpacing", "braillePlate", "braillePlateThickness", "brailleMargin", "braillePlateWidth", "braillePlateDepth",
   "windowFrameColumns", "windowFrameRows", "windowFrameBorder", "windowFrameDivider",
   "vesaSpacing", "vesaHole", "vesaCorner",
+  "profileBarType", "profileBarWeb", "profileBarFlange", "profileBarRadius", "profileBarSlot", "profileBarBore", "profileBarClearance",
   "pipeClampDiameter", "pipeClampPlay", "pipeClampWall", "pipeClampGap", "pipeClampScrewSize", "pipeClampSinkHead", "pipeClampNutPocket", "pipeClampParts", "pipeClampSingleEar", "pipeClampSpacer", "pipeClampSpacerThickness", "pipeClampSlots", "pipeClampSlotWidth", "pipeClampSlotPitch", "pipeClampSlotDepth", "pipeClampDiameter2", "pipeClampScrewRows",
   "archPartModel", "archPartWidth", "archPartHeight", "archPartRelief", "archPartScale", "archPartPanes", "archPartArch", "archPartOpenPanes", "archPartLightHole", "archPartHollow", "archPartSmokeDia", "archPartBarWidth", "archPartText", "archPartTextBothSides", "archPartRoofAngle", "archPartWall", "archPartClearance", "archPartBevel", "archPartPose", "archPartCutout", "archPartSmoothTexture",
   "text", "font",
@@ -1114,6 +1116,22 @@ export function mcpKeyholeSettingsPatch(target: WorkplaneShape, patch: Partial<W
     fitted.keyholeLip = lip;
   }
   return fitted;
+}
+
+/**
+ * Another type of profile bar through update_object: the measures follow as in the properties, a slotted profile is
+ * square (one side asked for is both), and what the request itself names wins.
+ */
+export function mcpProfileBarTypeChange(target: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
+  if (patch.profileBarType === undefined) return {};
+  const type = normalizeProfileBarType(patch.profileBarType);
+  const side = type === "slotted" ? patch.width ?? patch.height : undefined;
+  const width = patch.width ?? side ?? target.width;
+  const height = patch.height ?? side ?? target.height;
+  const change = profileBarTypePatch({ ...target, width: width ?? target.size, height }, type);
+  if (change.profileBarType === undefined) return {};
+  if (side === undefined) return { ...change, ...patch };
+  return { ...change, ...profileBarStartFields(type, width ?? side, height), width, height, ...patch };
 }
 
 /**

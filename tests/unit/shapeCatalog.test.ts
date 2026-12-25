@@ -59,7 +59,8 @@ describe("shape catalog", () => {
     expect(kinds.indexOf("vesaPlate")).toBe(pattiesIndex + 7);
     expect(kinds.indexOf("brick")).toBe(pattiesIndex + 8);
     expect(kinds.indexOf("houseRoof")).toBe(pattiesIndex + 9);
-    expect(rulerIndex).toBe(pattiesIndex + 10);
+    expect(kinds.indexOf("profileBar")).toBe(pattiesIndex + 10);
+    expect(rulerIndex).toBe(pattiesIndex + 11);
     expect(rulerIndex).toBe(kinds.length - 1);
   });
 

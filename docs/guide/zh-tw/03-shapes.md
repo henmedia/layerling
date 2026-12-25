@@ -21,7 +21,7 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 
 形狀庫提供：
 
-- **{{ui:library.section.basic}}：** {{ui:shape.box}}、{{ui:shape.roundedBox}}、{{ui:shape.cylinder}}、{{ui:shape.slot}}、{{ui:shape.ellipse}}、{{ui:shape.polygon}}（三到二十四邊）、{{ui:shape.wedge}}、{{ui:shape.cove}}、{{ui:shape.roof}}、{{ui:shape.sphere}}、{{ui:shape.cone}}、{{ui:shape.curvedCone}}（側面向內彎成像偽球面那樣的喇叭形，或向外鼓成圓頂；由 {{ui:prop.curvedConeTop}} 與 {{ui:prop.curvedConeBend}} 設定，並且像所有精確實體一樣可以薄殼與導圓角）、{{ui:shape.pyramid}}（三到二十四邊，因此也有三角錐）、{{ui:shape.trapezohedron}}（3 至 24 邊，擁有兩倍數量的平面鳶形面；預設 5 邊為十面骰子，設為 3 邊且高度約為寬度的 1.0607 倍時即為頂點直立的立方體）、{{ui:shape.roundRoof}}、{{ui:shape.halfSphere}}、{{ui:shape.paraboloid}}（收窄成圓頭的穹頂，高度隨離軸距離的平方下降）、{{ui:shape.head}}（沒有臉、面罩與眼洞的光滑頭部或頭盔毛坯，可用來做角色扮演頭盔或人台；{{ui:prop.headCrown}}、{{ui:prop.headJaw}}、{{ui:prop.headNeck}} 與 {{ui:prop.headTop}} 能把它從蛋形經鐘形調成筆直的管，長度隨你定，也能像任何精確實體一樣被挖空、偏移與用來切割）、{{ui:shape.egg}}（實心的蛋，或用 {{ui:prop.eggParts}} 做成可裝糖果的兩個空心半邊，可旋緊、插接或卡合，並排放置，可直接列印；{{ui:prop.eggWidest}}、{{ui:prop.eggBase}} 與 {{ui:prop.eggHole}} 可進一步調整形狀；{{ui:eggParts.crack}} 與 {{ui:eggParts.broken}} 為它加上鋸齒狀裂紋，可以是環繞一周的槽，也可以是兩片蛋殼）、{{ui:shape.torus}}、{{ui:shape.sector}} 和 {{ui:shape.arrow}}。
+- **{{ui:library.section.basic}}：** {{ui:shape.box}}、{{ui:shape.roundedBox}}、{{ui:shape.cylinder}}、{{ui:shape.slot}}、{{ui:shape.ellipse}}、{{ui:shape.polygon}}（三到二十四邊）、{{ui:shape.wedge}}、{{ui:shape.cove}}、{{ui:shape.profileBar}}、{{ui:shape.roof}}、{{ui:shape.sphere}}、{{ui:shape.cone}}、{{ui:shape.curvedCone}}（側面向內彎成像偽球面那樣的喇叭形，或向外鼓成圓頂；由 {{ui:prop.curvedConeTop}} 與 {{ui:prop.curvedConeBend}} 設定，並且像所有精確實體一樣可以薄殼與導圓角）、{{ui:shape.pyramid}}（三到二十四邊，因此也有三角錐）、{{ui:shape.trapezohedron}}（3 至 24 邊，擁有兩倍數量的平面鳶形面；預設 5 邊為十面骰子，設為 3 邊且高度約為寬度的 1.0607 倍時即為頂點直立的立方體）、{{ui:shape.roundRoof}}、{{ui:shape.halfSphere}}、{{ui:shape.paraboloid}}（收窄成圓頭的穹頂，高度隨離軸距離的平方下降）、{{ui:shape.head}}（沒有臉、面罩與眼洞的光滑頭部或頭盔毛坯，可用來做角色扮演頭盔或人台；{{ui:prop.headCrown}}、{{ui:prop.headJaw}}、{{ui:prop.headNeck}} 與 {{ui:prop.headTop}} 能把它從蛋形經鐘形調成筆直的管，長度隨你定，也能像任何精確實體一樣被挖空、偏移與用來切割）、{{ui:shape.egg}}（實心的蛋，或用 {{ui:prop.eggParts}} 做成可裝糖果的兩個空心半邊，可旋緊、插接或卡合，並排放置，可直接列印；{{ui:prop.eggWidest}}、{{ui:prop.eggBase}} 與 {{ui:prop.eggHole}} 可進一步調整形狀；{{ui:eggParts.crack}} 與 {{ui:eggParts.broken}} 為它加上鋸齒狀裂紋，可以是環繞一周的槽，也可以是兩片蛋殼）、{{ui:shape.torus}}、{{ui:shape.sector}} 和 {{ui:shape.arrow}}。
 - **{{ui:library.section.vessels}}：** 從一個輪廓過渡到另一個輪廓的 {{ui:shape.loft}}，例如從方形到圓形，{{ui:shape.tube}}，由最多十二段直管與其間的彎角組成的 {{ui:shape.bentTube}}，以及 {{ui:shape.vase}}、{{ui:vase.purposePot}} 和 {{ui:prop.vaseLamp}}。
 - **{{ui:library.section.holes}}：** 用於螺絲頭的 {{ui:shape.counterbore}} 與 {{ui:shape.countersink}}、用於水平孔的 {{ui:shape.teardrop}}，以及用於 USB、HDMI、DisplayPort 與 RJ45 插座的 {{ui:shape.port}}。{{ui:threadInsert.title}} 和 {{ui:magnetPocket.title}} 直接在你選取的實體上開出孔；它們不能拖入設計。用{{ui:shape.keyhole}}可以把零件掛在牆上的釘子或螺絲上。
 - **{{ui:library.section.connections}}：** {{ui:shape.thread}}（螺桿、螺絲、螺帽與螺紋孔）、沉頭螺絲下的 {{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}}、可一體列印的 {{ui:shape.hinge}}、{{ui:shape.foldingHandle}}（可摺平的提把，一體列印）、{{ui:shape.dovetail}} 與 {{ui:shape.pipeClamp}}。更多內容見[螺紋與機械件](chapter:threads-and-mechanics)。
@@ -526,3 +526,15 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 兩半或兩片蛋殼並排放置，可直接列印；{{ui:inspector.separateParts}}會把它們變成兩個物件。它們本來就是空心的，厚度由{{ui:prop.bentTubeWall}}設定。無論哪種形式，蛋都是精確實體，STEP 匯出也會照此寫出。整體的蛋可用{{ui:editor.tool.hollow}}做成空心；如果帶有裂紋且壁{{ui:shell.direction.inward}}生長，它會隨之變成三角網格。
 
 ![前面是由兩半旋合而成的蛋，後面是帶鋸齒狀裂紋的整體蛋，旁邊的設定中有寬度、高度、部分與最寬處。](shot:egg)
+
+## 型材條
+
+{{ui:library.section.basic}}中的{{ui:shape.profileBar}}是一根直條，截面為結構型材，適合做框架、導軌和加強件。{{ui:prop.profileBarType}}用來選擇截面：{{ui:profileBar.i}}、{{ui:profileBar.t}}、{{ui:profileBar.u}}、{{ui:profileBar.z}}、{{ui:profileBar.l}}或{{ui:profileBar.slotted}}。
+
+- {{ui:prop.width}}和{{ui:prop.height}}是截面的外部尺寸，{{ui:prop.length}}是條的長度。{{ui:prop.profileBarWeb}}是豎立部分的厚度，{{ui:prop.profileBarFlange}}是與它相交的橫板的厚度，{{ui:prop.profileBarRadius}}把兩者之間的角變圓。寬度與高度相等的工字型材就是 H 型。在 U 型中，腹板是底，翼緣是兩側。
+- {{ui:profileBar.slotted}}：{{ui:prop.profileBarSize}}提供 20、30 和 40 mm，每一面都有一條槽。{{ui:prop.profileBarSlot}}、{{ui:prop.profileBarLip}}和{{ui:prop.profileBarBore}}都可以修改。各廠家的槽並不相同，請先量好你的螺母。
+- 要讓條在另一個零件中滑動，請複製它，把副本變成孔，再與那個零件組成群組。{{ui:prop.profileBarClearance}}讓孔的截面在每一側變大；長度不變，所以請讓孔在零件兩端稍微伸出一點。
+
+每種型材都是精確實體：可以為它的邊倒圓和倒角，STEP 匯出也會照樣寫出。
+
+![並排的六種型材：I、T、U、Z、L 和帶槽型材。](shot:profile-bar)

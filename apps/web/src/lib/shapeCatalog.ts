@@ -249,6 +249,7 @@ import { DEFAULT_WASHER_SIZE, washerTubeFields } from "@/lib/washerSizes";
 import { getLanguage, t, translate, type MessageKey } from "@/lib/i18n";
 import type { Language } from "@/lib/languages";
 import { pictureFrameNaturalSize } from "@/lib/pictureFrameShape";
+import { DEFAULT_PROFILE_BAR_CLEARANCE, normalizeProfileBarClearance, normalizeProfileBarType, profileBarStartFields, profileBarStartSize } from "@/lib/profileBar";
 import { DEFAULT_VESA_CORNER, DEFAULT_VESA_HOLE, DEFAULT_VESA_THICKNESS, normalizeVesaHole, normalizeVesaSpacing, vesaDefaultSize, normalizeVesaCorner } from "@/lib/vesaPlate";
 import { cagedLadderNaturalSize, cagedLadderSettings, DEFAULT_CAGED_LADDER_HEIGHT } from "@/lib/cagedLadder";
 import { entryStairsNaturalSize, entryStairsSettings } from "@/lib/entryStairs";
@@ -332,6 +333,7 @@ const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   trapezohedron: "shape.trapezohedron",
   wedge: "shape.wedge",
   cove: "shape.cove",
+  profileBar: "shape.profileBar",
   pictureFrame: "shape.pictureFrame",
   windowFrame: "shape.windowFrame",
   vesaPlate: "shape.vesaPlate",
@@ -515,6 +517,7 @@ export const toolbarShapeAssets: ToolbarShapeAsset[] = [
   { id: "vesaPlate75", name: "VESA plate", src: "assets/editor/shape-icons-gray/vesaPlate.png", menuIcon: "assets/editor/shape-icons-gray/vesaPlate.png", kind: "vesaPlate", color: "#7d8a96" },
   { id: "brick", name: "Building brick", src: "assets/editor/shape-icons-gray/brick.png", menuIcon: "assets/editor/shape-icons-gray/brick.png", kind: "brick", color: "#c9302c" },
   { id: "houseRoof", name: "House roof", src: "assets/editor/shape-icons-gray/houseRoof.png", menuIcon: "assets/editor/shape-icons-gray/houseRoof.png", kind: "houseRoof", color: "#a65a42" },
+  { id: "profileBar", name: "Profile bar", src: "assets/editor/shape-icons-gray/profileBar.png", menuIcon: "assets/editor/shape-icons-gray/profileBar.png", kind: "profileBar", color: "#8794a0" },
   { id: "ruler", name: "Ruler", src: "assets/editor/shape-icons-gray/ruler.png", menuIcon: "assets/editor/shape-icons-gray/ruler.png", kind: "ruler", color: "#f2e4b8" },
 ];
 /**
@@ -760,6 +763,20 @@ export const vesaPlate100Asset: ToolbarShapeAsset = {
   kind: "vesaPlate",
   color: "#7d8a96",
 };
+/** A new profile bar's settings: those asked for or saved, the rest what its type and size start with. */
+function profileBarNewFields(customization: ShapeCustomization, width: number, height: number): Partial<WorkplaneShape> {
+  const start = profileBarStartFields(normalizeProfileBarType(customization.profileBarType), width, height);
+  const slotted = start.profileBarType === "slotted";
+  return {
+    profileBarType: start.profileBarType,
+    profileBarWeb: customization.profileBarWeb ?? start.profileBarWeb,
+    profileBarFlange: customization.profileBarFlange ?? start.profileBarFlange,
+    profileBarRadius: customization.profileBarRadius ?? start.profileBarRadius,
+    profileBarSlot: slotted ? customization.profileBarSlot ?? start.profileBarSlot : undefined,
+    profileBarBore: slotted ? customization.profileBarBore ?? start.profileBarBore : undefined,
+    profileBarClearance: normalizeProfileBarClearance(customization.profileBarClearance),
+  };
+}
 /** The pattern a VESA plate of this library entry starts with: an asked-for one wins (an MCP request names it). */
 function vesaAssetSpacing(asset: Pick<ShapeAsset, "id">, customization: ShapeCustomization) {
   return customization.vesaSpacing !== undefined ? normalizeVesaSpacing(customization.vesaSpacing) : asset.id === "vesaPlate100" ? 100 : 75;
@@ -1070,6 +1087,10 @@ export function shapeAssetDefaultDimensions(kind: ShapeKind) {
     // A strip for an inside corner: both sides 10 mm, so the hollow is a quarter circle, and 40 mm long.
     return { width: 10, depth: 40, height: 10 };
   }
+  if (kind === "profileBar") {
+    // An I beam of 20 x 20 mm, 60 mm long (Discussion #3039).
+    return profileBarStartSize({});
+  }
   if (kind === "polygon") {
     // Breite und Tiefe im Verhaeltnis des Vielecks, damit der Sechskant beim
     // Einfuegen wirklich gleichseitig ist und nicht gestaucht.
@@ -1306,6 +1327,9 @@ export function shapeAssetSpecialDefaults(kind: ShapeKind, dimensions = shapeAss
       honeycombWallThickness: DEFAULT_HONEYCOMB_WALL_THICKNESS,
       honeycombFrameWidth: DEFAULT_HONEYCOMB_FRAME_WIDTH,
     };
+  }
+  if (kind === "profileBar") {
+    return { ...profileBarStartFields("i", dimensions.width, dimensions.height), profileBarClearance: DEFAULT_PROFILE_BAR_CLEARANCE };
   }
   if (kind === "vesaPlate") {
     return { vesaHole: DEFAULT_VESA_HOLE, vesaCorner: DEFAULT_VESA_CORNER };
@@ -1643,6 +1667,13 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     vesaSpacing: shape.vesaSpacing,
     vesaHole: shape.vesaHole,
     vesaCorner: shape.vesaCorner,
+    profileBarType: shape.profileBarType,
+    profileBarWeb: shape.profileBarWeb,
+    profileBarFlange: shape.profileBarFlange,
+    profileBarRadius: shape.profileBarRadius,
+    profileBarSlot: shape.profileBarSlot,
+    profileBarBore: shape.profileBarBore,
+    profileBarClearance: shape.profileBarClearance,
     pipeClampDiameter: shape.pipeClampDiameter,
     pipeClampPlay: shape.pipeClampPlay,
     pipeClampWall: shape.pipeClampWall,
@@ -2063,7 +2094,7 @@ const KNOWN_SHAPE_KINDS: Record<ShapeKind, true> = {
   star: true, heart: true, crescent: true, sector: true, gear: true, hirth: true, pulley: true, bearing: true, patties: true, honeycomb: true, hinge: true,
   knurl: true, dovetail: true, skadis: true, screwBoss: true, snapFit: true, latch: true, rib: true, counterbore: true, countersink: true,
   doubleCountersink: true, finishingWasher: true, teardrop: true, keyhole: true, arrow: true, port: true, loft: true, vase: true, thread: true, spring: true,
-  gridfinity: true, ring: true, wedge: true, cove: true, archPart: true, pictureFrame: true, windowFrame: true, vesaPlate: true, pipeClamp: true, cagedLadder: true, entryStairs: true, houseRoof: true, gratingPlatform: true, brick: true, braille: true,
+  gridfinity: true, ring: true, wedge: true, cove: true, profileBar: true, archPart: true, pictureFrame: true, windowFrame: true, vesaPlate: true, pipeClamp: true, cagedLadder: true, entryStairs: true, houseRoof: true, gratingPlatform: true, brick: true, braille: true,
   polygon: true, icosahedron: true, ruler: true, mesh: true,
 };
 
@@ -2126,6 +2157,8 @@ export function makeShapeFromAsset(
           : asset.kind === "pictureFrame" ? pictureFrameNaturalSize(undefined)
           // A VESA plate starts as large as its pattern asks, 5 mm thick.
           : asset.kind === "vesaPlate" ? { ...vesaDefaultSize(vesaAssetSpacing(asset, customization)), height: DEFAULT_VESA_THICKNESS }
+          // A profile bar starts at its type's size; a slotted one is square (Discussion #3039).
+          : asset.kind === "profileBar" ? profileBarStartSize(customization)
           // A caged ladder starts as wide and deep as its settings make it.
           : asset.kind === "cagedLadder" ? { ...cagedLadderNaturalSize(customization), height: DEFAULT_CAGED_LADDER_HEIGHT }
           // A house roof starts as high as its pitch makes it over the ground plan asked for.
@@ -2637,6 +2670,7 @@ export function makeShapeFromAsset(
     windowFrameRows: asset.kind === "windowFrame" ? normalizeWindowFrameCount(customization.windowFrameRows, DEFAULT_WINDOW_FRAME_ROWS) : undefined,
     windowFrameBorder: asset.kind === "windowFrame" ? normalizeWindowFrameBar(customization.windowFrameBorder, DEFAULT_WINDOW_FRAME_BORDER) : undefined,
     windowFrameDivider: asset.kind === "windowFrame" ? normalizeWindowFrameBar(customization.windowFrameDivider, DEFAULT_WINDOW_FRAME_DIVIDER) : undefined,
+    ...(asset.kind === "profileBar" ? profileBarNewFields(customization, width, height) : {}),
     vesaSpacing: asset.kind === "vesaPlate" ? vesaAssetSpacing(asset, customization) : undefined,
     vesaHole: asset.kind === "vesaPlate" ? normalizeVesaHole(customization.vesaHole) : undefined,
     vesaCorner: asset.kind === "vesaPlate" ? normalizeVesaCorner(customization.vesaCorner, width, depth, vesaAssetSpacing(asset, customization), normalizeVesaHole(customization.vesaHole)) : undefined,

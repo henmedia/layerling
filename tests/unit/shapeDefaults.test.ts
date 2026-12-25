@@ -111,6 +111,8 @@ describe("what is saved as default comes back in a new shape", () => {
     ["slot", { slotEndRatio: 0.5 }],
     ["cove", { coveLand: 2 }],
     ["cove", { coveRadius: 14 }],
+    ["profileBar", { profileBarType: "z", profileBarWeb: 4, profileBarFlange: 2.5, profileBarRadius: 1, profileBarClearance: 0.3 }],
+    ["profileBar", { profileBarType: "slotted", profileBarSlot: 7, profileBarBore: 4 }],
     ["tube", { tubeBoreHole: true }],
     ["spring", { springForm: "flat", springPattern: "spiral", springEnds: "tab" }],
     ["torus", { torusTubeRatio: 0.35 }],
