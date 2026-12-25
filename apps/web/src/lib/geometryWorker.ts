@@ -14,6 +14,7 @@ import { analyseMoldForShapes, moldForShapes, type MoldAnalysisResult, type Mold
 import { checkPrint, type PrintCheckOptions, type PrintCheckResult } from "@/lib/printCheck";
 import { overhangFigures, type OverhangFigures } from "@/lib/overhangFigures";
 import { checkLayers, type LayerCheckOptions, type LayerCheckResult } from "@/lib/layerCheck";
+import { partColorFaces, type PartColorFaces, type PartColorInput } from "@/lib/partColorFaces";
 import { resultMeshes, type GeometryTask, type GeometryWorkerRequest, type GeometryWorkerResponse } from "@/lib/geometryWorkerTypes";
 import { gridfinityHasLabelText } from "@/lib/gridfinityGeometry";
 import { rememberPreparedDisplay } from "@/lib/importedMeshDisplay";
@@ -761,6 +762,16 @@ export async function simplifyKeptSourceOffThread(positions: ArrayLike<number>, 
   return "missing" in second ? runFallback(onPage, signal) : second;
 }
 
+/** Whether work can go to the worker now: without one it runs on the page. */
+export function geometryWorkerUsable() {
+  return !disabled && typeof Worker !== "undefined" && typeof window !== "undefined";
+}
+
+/** partColorFaces off the page, quietly: seconds for a large cut group with a painted part. Null when it takes too long. */
+export function partColorFacesOffThread(input: PartColorInput, signal: AbortSignal): Promise<PartColorFaces | null> {
+  return runGeometryTask<PartColorFaces | null>("partColors", input, async () => partColorFaces(input), () => null, signal, true, undefined, false, true);
+}
+
 /** The mesh kept for the simplify panel is let go, here and in the worker. */
 export function forgetSimplifySourceOffThread() {
   if (!simplifySourceInWorker) return;
@@ -803,7 +814,7 @@ export function callOffGeometryTask(abort: AbortController | null | undefined, c
 export const callOffFaceRead = callOffGeometryTask;
 
 /** Shows "Calculating" while a click waits for `read`, a read begun quietly; `read` must settle. */
-function showBusyWhile<T>(read: Promise<T>): Promise<T> {
+export function showBusyWhile<T>(read: Promise<T>): Promise<T> {
   busyWaits += 1;
   notifyBusy();
   return read.finally(() => {

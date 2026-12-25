@@ -7,7 +7,7 @@
  */
 import * as THREE from "three";
 import { acceleratedRaycast, computeBoundsTree, disposeBoundsTree, type MeshBVH } from "three-mesh-bvh";
-import { buildPartColoredMeshGeometry, getPartColoredMeshGeometry, lowestY, PART_COLOR_TRIANGLE_LIMIT } from "@/components/workplane/viewportShapeObjects";
+import { buildPartColoredMeshGeometry, getPartColoredMeshGeometry, lowestY, partColorsOffThread, PART_COLOR_TRIANGLE_LIMIT } from "@/components/workplane/viewportShapeObjects";
 import { DirectedEdgeTable } from "@/lib/edgeTable";
 import { exportColorOrder, exportFaceColors, multicolorExportSolids, resolvedExportColor, type PartColorSolid } from "@/lib/editorBooleans";
 import { restoreShapeBeforeEdgeTreatment } from "@/lib/edgeTreatmentHistory";
@@ -893,12 +893,22 @@ export function coloredGroupAsPaintedBody(shape: WorkplaneShape): WorkplaneShape
 
 /**
  * Loads the kernel that divides a face two parts share, where one of the shapes needs it, a group that is not cut and a
- * bundle among them, for what is made of them: it may still be on its way after a design was opened.
+ * bundle among them, for what is made of them: it may still be on its way after a design was opened. Then waits for the
+ * colours of cut groups the worker is still finding, or is to find.
  */
 export async function readyForGroupColors(shapes: readonly WorkplaneShape[]): Promise<void> {
   const needed = (shape: WorkplaneShape): boolean => isColoredCutGroup(shape)
     || Boolean(shape.groupedShapes?.length && !shape.importedMesh && !shape.hole && groupShowsPartColors(shape)) || Boolean(shape.groupedShapes?.some(needed));
   if (!loadedManifoldRuntime() && shapes.some(needed)) await getManifoldRuntime().catch(() => null);
+  // Colours that would hold the page are found off it first (partColorsOffThread); without a worker groupLook finds them.
+  const groups = (shape: WorkplaneShape): WorkplaneShape[] => [...(isColoredCutGroup(shape) ? [shape] : []), ...(shape.groupedShapes ?? []).flatMap(groups)];
+  await Promise.all(shapes.flatMap(groups).map(({ importedMesh, groupedShapes }) => {
+    const [mesh, parts] = [importedMesh!, groupedShapes ?? []];
+    return partColorsOffThread(mesh, parts, lastLarge.get(mesh)?.parts === parts ? undefined : (geometry) => {
+      lastLarge = new WeakMap();
+      lastLarge.set(mesh, { parts, geometry });
+    });
+  }));
 }
 
 /** Whether a texture with its pattern as a part of its own is the shape or lies in it. */

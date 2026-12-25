@@ -42,6 +42,8 @@ export async function exportThumbnail(format: string, shapes: readonly { id: str
   // Nothing left shows nothing (an empty list would show all).
   const shown = shapes.filter((shape) => !shape.hidden && !shape.imagePlate && shape.kind !== "ruler" && !shape.hole);
   if (shown.length === 0) return undefined;
+  // Colours still being found (large painted groups) come in their own time, not the picture's.
+  await window.layerlingColorsDrawn?.();
   // The whole picture (capture, decoding, drawing, PNG) waits at most this long: any of its steps can stand still in a hidden tab.
   return withinDeadline(squareThumbnail(shown.map((shape) => shape.id)), EXPORT_PICTURE_DEADLINE_MS);
 }

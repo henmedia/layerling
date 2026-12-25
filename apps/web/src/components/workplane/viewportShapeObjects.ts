@@ -2,6 +2,8 @@
 
 import * as THREE from "three";
 import { canPreviewColorOnShapes, shapeWithPreviewColor, type ColorPreview } from "@/lib/colorPreviewEvents";
+import { callOffPartColorJob, callOffPartColorJobs, partColorJobOf, partColorJobsDone, partColorsCanWait, startPartColorJob, type PartColorJob } from "@/components/workplane/partColorJobs";
+import { showBusyWhile } from "@/lib/geometryWorker";
 import { partColorFaces, type PartColorFaces, type PartColorInput, type PartColorSource } from "@/lib/partColorFaces";
 import { acceleratedRaycast } from "three-mesh-bvh";
 import { groupDisplayMergeable, groupShowsPartColors } from "@/lib/groupColors";
@@ -167,7 +169,9 @@ export function onGroupDisplayReady(listener: () => void) {
 
 /** For a group's signature: changes when its merged body (or its colours) is ready, so only that group is built again. */
 function groupDisplayRoundOf(shape: WorkplaneShape) {
-  return displayGroupMeshes.get(shape.id)?.round ?? 0;
+  const shown = displayGroupMeshes.get(shape.id);
+  const colorRound = shown?.mesh ? partColorRounds.get(shown.mesh) : undefined;
+  return colorRound ? `${shown!.round}:${colorRound}` : shown?.round ?? 0;
 }
 
 /** What the merged body depends on. The Multicolor switch is left out: it changes the colouring, not the union. */
@@ -221,7 +225,7 @@ function mergeNextGroup() {
   const known = displayGroupMeshes.get(id);
   const mesh = known?.key === key ? known.mesh : buildGroupDisplayMesh(shape);
   // The part colours are the slow half: worked out here as well, not while the group is drawn.
-  if (mesh && groupShowsPartColors(shape)) getPartColoredMeshGeometry({ ...shape, importedMesh: mesh });
+  if (mesh && groupShowsPartColors(shape)) partColoredMeshGeometryOrLater({ ...shape, importedMesh: mesh });
   displayGroupMeshes.delete(id);
   displayGroupMeshes.set(id, { key, mesh, round: ++groupDisplayRound });
   groupDisplayChanges += 1;
@@ -251,6 +255,7 @@ export function forgetGroupDisplayMeshes(keepShapes: readonly WorkplaneShape[] =
     clearTimeout(groupMergeTimer);
     groupMergeTimer = undefined;
   }
+  callOffColorsBut(() => false);
 }
 
 /** Merges every group that waits, at once: for tests, which draw without waiting. */
@@ -277,7 +282,8 @@ function displayMeshForGroup(shape: WorkplaneShape): GroupDisplayMesh | null {
   if (!known.mesh) return null;
   // Multicolor switched on after the merge: the separate parts show the colours until they are worked out.
   if (groupShowsPartColors(shape) && !partColorsReady(known.mesh, shape.groupedShapes)) {
-    scheduleGroupMerge(shape, key);
+    if (partColorsMayTakeLong(known.mesh, shape.groupedShapes!)) partColoredMeshGeometryOrLater({ ...shape, importedMesh: known.mesh });
+    else scheduleGroupMerge(shape, key);
     return null;
   }
   return known.mesh;
@@ -1199,6 +1205,7 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
       mesh: shapeResourceId(shape.importedMesh),
       // A cut group in its parts' colours carries them in the geometry.
       partColors: !shape.hole && groupShowsPartColors(shape) ? partsResourceKey(shape.groupedShapes) : 0,
+      partColorRound: partColorRounds.get(shape.importedMesh),
       taper,
       deform,
       preserve: preservesEdgeTreatmentSize(shape)
@@ -2842,7 +2849,18 @@ export function withColorPreviewSuspended<T>(state: ThreeState | null, run: () =
   }
 }
 
-export function rebuildShapes(
+export function rebuildShapes(...[state, shapes, ...rest]: Parameters<typeof drawShapes>) {
+  if (!state) return;
+  viewIsDrawn = true;
+  try {
+    drawShapes(state, shapes, ...rest);
+  } finally {
+    viewIsDrawn = false;
+  }
+  callOffColorsNotDrawn(shapes.filter((shape) => !shape.hidden));
+}
+
+function drawShapes(
   state: ThreeState | null,
   shapes: WorkplaneShape[],
   selectedIds: string[],
@@ -4470,7 +4488,7 @@ export function createShapeObject(
     case "mesh":
       if (shape.importedMesh) {
         const preserveEdgeSize = preservesEdgeTreatmentSize(shape);
-        const partColored = !preserveEdgeSize && !shape.hole && groupShowsPartColors(shape) ? getPartColoredMeshGeometry(shape) : null;
+        const partColored = !preserveEdgeSize && !shape.hole && groupShowsPartColors(shape) ? (viewIsDrawn ? partColoredMeshGeometryOrLater(shape) : getPartColoredMeshGeometry(shape)) : null;
         addMesh(
           group,
           partColored ?? (preserveEdgeSize ? getPreservedImportedMeshGeometry(shape) : getImportedMeshGeometry(shape.importedMesh)),
@@ -5187,8 +5205,7 @@ function ownAttributeView(attribute: THREE.BufferAttribute | THREE.InterleavedBu
  */
 function partColorKey(parts: WorkplaneShape[]): number | string {
   const key = partsResourceKey(parts);
-  const painted = (list: readonly WorkplaneShape[]): boolean => list.some((part) => !part.hole && !part.hidden && (shapeShowsPaint(part) || painted(part.groupedShapes ?? [])));
-  return painted(parts) ? `${key}:${manifoldRevision()}` : key;
+  return holdsPaint(parts) ? `${key}:${manifoldRevision()}` : key;
 }
 export const PART_COLOR_TRIANGLE_LIMIT = 300_000;
 
@@ -5214,14 +5231,123 @@ export function getPartColoredMeshGeometry(shape: WorkplaneShape): THREE.BufferG
     return kept;
   }
   const geometry = buildPartColoredMeshGeometry(mesh, parts);
+  keepPartColoring(mesh, key, geometry);
+  // Found here before the worker had them: it need not go on, and the view can show them.
+  if (callOffPartColorJob(mesh, key)) queueMicrotask(() => tellPartColorsFound(mesh));
+  return geometry;
+}
+
+function keepPartColoring(mesh: GroupDisplayMesh, key: number | string, geometry: THREE.BufferGeometry | null) {
+  const byParts = partColoredGeometryCache.get(mesh) ?? new Map<number | string, THREE.BufferGeometry | null>();
+  partColoredGeometryCache.set(mesh, byParts);
   byParts.set(key, geometry);
   while (byParts.size > MAX_PART_COLORINGS_PER_MESH) {
     const oldest = byParts.keys().next().value;
     if (oldest === undefined) break;
     byParts.delete(oldest);
   }
-  return geometry;
 }
+
+/** How often colours found in the worker came for a mesh: its group is drawn anew then (shapeGeometrySignature). */
+const partColorRounds = new WeakMap<object, number>();
+
+/**
+ * Above this many triangles the colours of a cut group with a painted part take the page about 100 ms or more
+ * (2,400 triangles 0.1 to 0.2 s, 20,000 0.6 s, 200,000 5 s): the worker finds them then.
+ */
+const PART_COLORS_ON_PAGE_TRIANGLES = 2000;
+
+const holdsPaint = (parts: readonly WorkplaneShape[]): boolean => parts.some((part) => !part.hole && !part.hidden && (shapeShowsPaint(part) || holdsPaint(part.groupedShapes ?? [])));
+
+/** Whether a group's colours are not known yet, would hold the page, and can be found in the worker. */
+function partColorsMayTakeLong(mesh: GroupDisplayMesh, parts: WorkplaneShape[]) {
+  return mesh.triangleCount > PART_COLORS_ON_PAGE_TRIANGLES && mesh.triangleCount <= PART_COLOR_TRIANGLE_LIMIT && holdsPaint(parts)
+    && !partColorsReady(mesh, parts) && partColorsCanWait(mesh, partColorKey(parts));
+}
+
+function partColorJobFor(mesh: GroupDisplayMesh, parts: WorkplaneShape[], keepLarge?: (geometry: THREE.BufferGeometry) => void): PartColorJob | null {
+  const key = partColorKey(parts);
+  const running = partColorJobOf(mesh, key);
+  if (running) return running;
+  const input = partColorInput(mesh, parts);
+  if (!input) return null;
+  return startPartColorJob(mesh, key, input, (faces) => {
+    const geometry = faces && partColoredGeometry(mesh, faces);
+    if (keepLarge) {
+      if (geometry) keepLarge(geometry);
+      return;
+    }
+    if (geometry) keepPartColoring(mesh, key, geometry);
+    // Where the worker failed the view finds them itself, drawn again.
+    tellPartColorsFound(mesh);
+  });
+}
+
+/** Has the view draw the groups with this mesh again. */
+function tellPartColorsFound(mesh: GroupDisplayMesh) {
+  partColorRounds.set(mesh, (partColorRounds.get(mesh) ?? 0) + 1);
+  groupDisplayChanges += 1;
+  groupDisplayListeners.forEach((listener) => listener());
+}
+
+/**
+ * getPartColoredMeshGeometry for the view alone: colours that would hold the page come later (onGroupDisplayReady).
+ * Until then the group has the colours it had last, where only those changed, or none (null).
+ */
+function partColoredMeshGeometryOrLater(shape: WorkplaneShape): THREE.BufferGeometry | null {
+  const mesh = shape.importedMesh;
+  if (!mesh || !shape.groupedShapes?.length || !partColorsMayTakeLong(mesh, shape.groupedShapes) || !partColorJobFor(mesh, shape.groupedShapes)) return getPartColoredMeshGeometry(shape);
+  return [...partColoredGeometryCache.get(mesh)?.values() ?? []].reverse().find(Boolean) ?? null;
+}
+
+/**
+ * Waits for the colours of a cut group that would hold the page, for a step that needs them: getPartColoredMeshGeometry
+ * has them then. Above the view's limit it keeps none, and `keepLarge` gets them.
+ */
+export async function partColorsOffThread(mesh: GroupDisplayMesh, parts: WorkplaneShape[], keepLarge?: (geometry: THREE.BufferGeometry) => void) {
+  const large = mesh.triangleCount > PART_COLOR_TRIANGLE_LIMIT;
+  const wanted = large ? Boolean(keepLarge) && holdsPaint(parts) && partColorsCanWait(mesh, partColorKey(parts)) : partColorsMayTakeLong(mesh, parts);
+  const job = wanted ? partColorJobFor(mesh, parts, large ? keepLarge : undefined) : null;
+  if (!job) return;
+  job.waiting += 1;
+  try {
+    await showBusyWhile(job.done);
+  } finally {
+    job.waiting -= 1;
+  }
+}
+
+/**
+ * For a picture of the view: done when the groups whose colours are still being found are drawn in them, or will not be
+ * any more; null when there are none.
+ */
+export function partColorsDrawn(state: Pick<ThreeState, "shapeRecords">): Promise<void> | null {
+  const found = partColorJobsDone();
+  return found && found.then(async () => {
+    // React draws the view again a moment later.
+    const waits = () => [...state.shapeRecords.values()].some(({ shape, geometrySignature }) => shape.groupedShapes?.length && shapeGeometrySignature(shape) !== geometrySignature);
+    for (let round = 0; round < 40 && (round === 0 || waits()); round += 1) await new Promise((resolve) => setTimeout(resolve, 25));
+  });
+}
+
+/** Calls off the colours of groups that are not among the bodies drawn any more, or have others now. */
+function callOffColorsNotDrawn(shapes: readonly WorkplaneShape[]) {
+  const draws = (shape: WorkplaneShape, job: PartColorJob, within: boolean): boolean =>
+    ((shape.importedMesh ?? displayGroupMeshes.get(shape.id)?.mesh) === job.mesh && (within || partColorKey(shape.groupedShapes ?? []) === job.key))
+    || Boolean(shape.groupedShapes?.some((part) => draws(part, job, true)));
+  callOffColorsBut((job) => shapes.some((shape) => draws(shape, job, false)));
+}
+
+/** callOffPartColorJobs; a group whose colours were given up is drawn anew when it is there again. */
+function callOffColorsBut(wanted: (job: PartColorJob) => boolean) {
+  for (const mesh of callOffPartColorJobs(wanted)) {
+    partColorRounds.set(mesh, (partColorRounds.get(mesh) ?? 0) + 1);
+    groupDisplayChanges += 1;
+  }
+}
+
+/** Set while the view draws the bodies on the plate: they alone are drawn again when colours come later. */
+let viewIsDrawn = false;
 
 /** Whether a group or bundle holds, at any depth, a cut group that shows its parts' colours (a name tag cut by a pocket). */
 function holdsColoredCutGroup(group: WorkplaneShape): boolean {
@@ -5255,6 +5381,17 @@ export function buildPartColoredMeshGeometry(
 
 /** A group's mesh and the surfaces of its parts, each in its colour, for partColorFaces; null with no part that shows. */
 export function partColorInput(mesh: NonNullable<WorkplaneShape["importedMesh"]>, parts: WorkplaneShape[]): PartColorInput | null {
+  // A part that is such a group itself is needed in its colours at once.
+  const drawn = viewIsDrawn;
+  viewIsDrawn = false;
+  try {
+    return partColorInputOf(mesh, parts);
+  } finally {
+    viewIsDrawn = drawn;
+  }
+}
+
+function partColorInputOf(mesh: NonNullable<WorkplaneShape["importedMesh"]>, parts: WorkplaneShape[]): PartColorInput | null {
   // The parts in the frame of the mesh: both are stored around the group's
   // centre, standing on its lowest point.
   const sources: PartColorSource[] = [];

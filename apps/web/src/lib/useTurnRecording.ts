@@ -97,6 +97,8 @@ export function useTurnRecording({ allowed, projectName, plateIds, download }: {
         setVideoKind(kind);
         if (kind === null) throw new TurnNoVideoError();
       }
+      await window.layerlingColorsDrawn?.();
+      if (abort.signal.aborted) throw new TurnCancelledError();
       const made = await recordTurn(format, {
         signal: abort.signal,
         onProgress: (share) => setPercent(Math.min(99, Math.floor(share * 100))),

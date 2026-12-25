@@ -376,6 +376,7 @@ describe("the editor's steps on a Multicolor cut group (gp33-111)", () => {
   });
 
   it("waits for the kernel that divides shared faces before it asks for the colours", () => {
-    expect(times("await readyForGroupColors(")).toBe(4);
+    // And for the colours the worker finds: fillet, hollow in its three ways, Voronoi wall, offset, delete faces too.
+    expect(times("await readyForGroupColors(")).toBe(11);
   });
 });
