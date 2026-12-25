@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Counterclockwise instead of anticlockwise (Discussion #3055, The-Rocky):** The English texts say "Counterclockwise" everywhere now, which is understood in the USA as well: the curved arrow, the ratchet wheel, the hints of the vase, the guide and the texts of the AI bridge. Designs and the values of the AI bridge stay as they were.
+
 - **Hollow follows the sides of a slightly tipped shape (Issue #3043, vicman52; PR #3051 by @ildirimzadeh):** A box or cylinder tipped by a few degrees, up to about 20°, got a cavity straight down, with walls of uneven thickness, and torn open on one side when tipped further. The cavity now follows the sides, as it always did for shapes tipped more.
 
 - **User guide (Issue #3043, vicman52; PR #3051 by @ildirimzadeh):** Explanations taken over from the panels, as in the section on Hollow, stood there bold, in quotation marks and running past the right edge. They are normal text now, and long names of controls wrap.
