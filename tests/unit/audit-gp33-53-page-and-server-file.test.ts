@@ -27,6 +27,8 @@ const seen = vi.hoisted(() => ({
   /** The half drawn sketches of the browser: what is there, and every write of one. */
   sketch: null as unknown,
   sketches: [] as { id: string; profile: { points: unknown[] } }[],
+  /** The versions put under "Earlier versions". */
+  kept: [] as { projectId: string; bytes: Uint8Array }[],
 }));
 const view = () => seen.view as ViewProps;
 
@@ -49,6 +51,10 @@ vi.mock("@/lib/sketchDraftStore", async (original) => ({
   loadSketchDraft: async (id: string) => (seen.sketch ? { ...seen.sketch, id } : null),
   saveSketchDraft: async (draft: { id: string; profile: { points: unknown[] } }) => void seen.sketches.push(draft),
   deleteSketchDraft: async () => undefined,
+}));
+vi.mock("@/lib/fileBackups", async (original) => ({
+  ...(await original<object>()),
+  addFileBackup: async (version: { projectId: string; bytes: Uint8Array }) => void seen.kept.push(version),
 }));
 vi.mock("@/lib/projectShapesDb", async (original) => {
   const answer = (value: () => unknown, done: () => void) => {
@@ -302,7 +308,7 @@ beforeEach(async () => {
   window.history.replaceState(null, "", "/");
   (window as unknown as { layerlingCaptureCanvasAsync: () => Promise<string> }).layerlingCaptureCanvasAsync = async () => PICTURE;
   Object.assign(server, { bytes: new Uint8Array(), revision: 1, fileName: "Part.lyl", uploads: [], tried: 0, refuse: null, etag: true });
-  Object.assign(seen, { view: null, panel: null, refuses: false, refusesAfter: Infinity, holdWrites: null, waiting: 0, sketch: null, sketches: [] });
+  Object.assign(seen, { view: null, panel: null, refuses: false, refusesAfter: Infinity, holdWrites: null, waiting: 0, sketch: null, sketches: [], kept: [] });
   seen.stored.clear();
   await elsewhere(() => {});
 });
@@ -1528,6 +1534,81 @@ describe("Audit gp33-126: another design takes the open one's place", () => {
     });
     await finish();
     expect([seen.stored.has(id), designs().some((design) => design.id === id)]).toEqual([false, false]);
+  });
+
+  /** A backup with a newer version of the design is put in, and the question about it stands open. */
+  async function askAboutBackup() {
+    const { zipSync } = await import("fflate");
+    const mine = [server.bytes, server.revision] as const;
+    await elsewhere((held) => { held.shapes = [box("a", 90)]; }, { modifiedAt: Date.now() + 86_400_000 });
+    const zip = zipSync({ "Part.lyl": server.bytes }, { level: 0 });
+    [server.bytes, server.revision] = mine;
+    const input = host!.querySelector<HTMLInputElement>("input.hidden-file-input[multiple]")!;
+    Object.defineProperty(input, "files", { value: [new File([zip as Uint8Array<ArrayBuffer>], "layerling-backup.zip")], configurable: true });
+    await act(async () => void input.dispatchEvent(new Event("change", { bubbles: true })));
+    await until(() => document.querySelector(".backup-differs-dialog"), "the question");
+  }
+  const replaceIt = () => act(async () => document.querySelector<HTMLButtonElement>(".backup-differs-dialog .dashboard-confirm-save")!.click());
+  const leave = async () => {
+    await home2();
+    await until(() => !document.querySelector(".editor-stage.active"), "the start page");
+    await pass(3000);
+  };
+  const otherTab = (change: (list: Record<string, unknown>[]) => Record<string, unknown>[]) => act(async () => {
+    const value = JSON.stringify(change(designs() as never));
+    localStorage.setItem("layerling.projects", value);
+    window.dispatchEvent(new StorageEvent("storage", { key: "layerling.projects", newValue: value }));
+  });
+
+  it("replaced from a backup: what the editor behind the start page still held is in the version kept, and does not go over the backup's", async () => {
+    const id = await openLocal();
+    await leave();
+    await askAboutBackup();
+    // Renamed in another tab while the question stands open.
+    await otherTab((list) => list.map((entry) => (entry.id === id ? { ...entry, name: "Renamed", cardAt: Date.now() } : entry)));
+    await width(44);
+    await replaceIt();
+    await finish();
+    expect(seen.kept.map((version) => version.projectId)).toEqual([id]);
+    expect(look(await unpack(seen.kept[0].bytes))).toBe("a44 [] []");
+    expect([await storedCopy(id), designs().map((design) => design.name)]).toEqual(["a90 [] []", ["Renamed"]]);
+    expect(said()).toContain(t("notice.backupReplaced", { count: 1 }));
+  });
+
+  it("deleted in another tab while the question stands open, or while its version is stored: it stays deleted", async () => {
+    const id = await openLocal();
+    await leave();
+    const gone = async () => {
+      localStorage.setItem(`layerling.deletedDesign.${id}`, String(Date.now()));
+      seen.stored.delete(id);
+      await otherTab((list) => list.filter((entry) => entry.id !== id));
+    };
+    const before = seen.stored.get(id)!;
+    await askAboutBackup();
+    await gone();
+    await replaceIt();
+    await finish();
+    expect([seen.stored.has(id), designs().length]).toEqual([false, 0]);
+    // The same again, with the deletion while the backup's version is on its way into the browser.
+    localStorage.clear();
+    window.localStorage.setItem(LEGACY_PROJECT_SHAPES_MIGRATED_KEY, "1");
+    await reload("/").catch(() => undefined);
+    const second = await openLocal();
+    expect(before.id).toBe(id);
+    await leave();
+    await askAboutBackup();
+    let go = () => {};
+    seen.holdWrites = new Promise((resolve) => { go = resolve; });
+    seen.waiting = 0;
+    await replaceIt();
+    await until(() => seen.waiting > 0, "the backup's version on its way");
+    localStorage.setItem(`layerling.deletedDesign.${second}`, String(Date.now()));
+    seen.stored.delete(second);
+    await otherTab((list) => list.filter((entry) => entry.id !== second));
+    seen.holdWrites = null;
+    go();
+    await finish();
+    expect([seen.stored.has(second), designs().some((design) => design.id === second)]).toEqual([false, false]);
   });
 
   it("a server design: the last change is stored and goes to the server once", async () => {

@@ -5040,7 +5040,10 @@ export default function Home() {
       }
       if (refilled) {
         refilledProjects.push(project);
-        setProjects((current) => current.map((existing) => existing.id === project.id ? project : existing));
+        // Its name, its folder and the file it saves into are as they are by now, another tab may have changed them.
+        setProjects((current) => current.map((existing) => (existing.id === project.id
+          ? { ...project, name: existing.name, folderId: existing.folderId, cardAt: existing.cardAt, sharedProject: existing.sharedProject, sharedAt: existing.sharedAt }
+          : existing)));
       } else {
         restoredProjects.push(project);
         if (project.folderId) usedFolders.add(project.folderId);
@@ -5054,6 +5057,30 @@ export default function Home() {
         if (folders.some((folder) => !designFolders.some((existing) => existing.id === folder.id))) setDesignFolders((current) => joinDesignFolders(current, folders, isDesignDeleted(deletedProjectIdsRef.current)));
       }
       if (thumbnail) await updateProjectSnapshot({ projectId: project.id, image: pngDataUrl(thumbnail), shapes }).catch(() => undefined);
+    };
+    /** The designs that were here when the restore began, as they are by now: renamed, moved or deleted meanwhile, in another tab too. */
+    const cardsNow = () => {
+      const [live, deleted] = [new Map(projectsRef.current.map((project) => [project.id, project])), isDesignDeleted(deletedProjectIdsRef.current)];
+      return projects.flatMap((project) => (deleted(project.id) ? [] : live.get(project.id) ?? []));
+    };
+    /**
+     * The editor stays mounted behind the start page: it must not keep the version that is replaced and save it back. What
+     * it still holds back is stored first, so that the version kept is the last one. The design can also be open in it by now.
+     */
+    const takeOutOfEditor = (projectId: string) => {
+      if (activeProjectIdRef.current !== projectId) return;
+      window.dispatchEvent(new Event(SAVE_NOW_EVENT));
+      setActiveProjectId(null);
+      if (viewRef.current !== "editor") return;
+      setView("dashboard");
+      window.history.replaceState(null, "", "/");
+    };
+    /** Deleted while its version from the backup was being stored: it stays deleted, and nothing of it is left. */
+    const deletedMeanwhile = async (projectId: string) => {
+      if (!isDesignDeleted(deletedProjectIdsRef.current)(projectId)) return false;
+      await deleteProjectShapes(projectId).catch(() => undefined);
+      removeDesignStorage([projectId]);
+      return true;
     };
     // Retry a transient QuotaExceededError once in a batch restore; once a retry still fails, stop waiting 350 ms on
     // every further design that hits full or refused storage.
@@ -5074,17 +5101,19 @@ export default function Home() {
         const restoredName = restored.projectName || projectNameFromFileName(entries[index].name);
         // Here only as working copies of server files that are gone from the server (deleted from another computer):
         // nothing of it is kept anywhere, so the backup brings it back (Antigravity round 35).
-        const namesakes = projects.filter((project) => project.createdAt === restored.createdAt && project.name === restoredName);
+        const cards = cardsNow();
+        const namesakes = cards.filter((project) => project.createdAt === restored.createdAt && project.name === restoredName);
         const goneFromServer = namesakes.length > 0 && namesakes.every((project) => project.sharedProject)
           && !(await serverStillHasAny(namesakes));
-        if (!goneFromServer && backupDesignAlreadyThere(projects, { name: restoredName, createdAt: restored.createdAt })) {
+        if (!goneFromServer && backupDesignAlreadyThere(cards, { name: restoredName, createdAt: restored.createdAt })) {
           // A card of this browser whose content is gone (a crash can leave the list with names and counts but empty
           // designs, forum RalphD05) is filled from the backup in place instead of blocking it.
-          const emptyCard = projects.find((project) => !project.sharedProject && project.createdAt === restored.createdAt && project.name === restoredName);
+          const emptyCard = cards.find((project) => !project.sharedProject && project.createdAt === restored.createdAt && project.name === restoredName);
           const storedHere = emptyCard && restored.shapes.length > 0
             ? await loadProjectShapes(emptyCard.id).then((record) => record ? { shapes: record.shapes } : null, () => "unreadable" as const)
             : undefined;
           if (emptyCard && storedHere !== undefined && backupRefillsDesign(storedHere, restored.shapes.length)) {
+            takeOutOfEditor(emptyCard.id);
             const now = await claimStoredWriteRevision(emptyCard.id, Date.now() + index);
             const refilled: DashboardProject = {
               ...emptyCard,
@@ -5105,7 +5134,10 @@ export default function Home() {
             writeReplacedSidecars(refilled.id, restored);
             serverPartsOf(refilled.id).replaced();
             await saveProjectShapes(refilled.id, entry, projectShapeSaveContext(refilled), restoreSaveOptions());
-            if (activeProjectId === refilled.id) setActiveProjectId(null);
+            if (await deletedMeanwhile(refilled.id)) {
+              notKept += 1;
+              continue;
+            }
             setProjectShapesById((current) => {
               const next = { ...current };
               delete next[refilled.id];
@@ -5116,14 +5148,14 @@ export default function Home() {
             await showRestored(refilled, true, design.thumbnail, restored.shapes.length);
             continue;
           }
-          const mine = projects.filter((project) => !project.sharedProject && project.createdAt === restored.createdAt && project.name === restoredName);
+          const mine = cards.filter((project) => !project.sharedProject && project.createdAt === restored.createdAt && project.name === restoredName);
           if (!mine.length) {
             onServer += 1;
             continue;
           }
           // A copy added by an earlier restore counts too: the same backup again then asks nothing.
           const copyName = t("backupDiffers.copyName", { name: restoredName });
-          const versions = [...mine, ...projects.filter((project) => !project.sharedProject && project.createdAt === restored.createdAt && project.name === copyName)];
+          const versions = [...mine, ...cards.filter((project) => !project.sharedProject && project.createdAt === restored.createdAt && project.name === copyName)];
           await loadEditorHistory();
           const fromBackup = { content: designContentFingerprint(restored), modifiedAt: restored.modifiedAt };
           let difference: ReturnType<typeof backupDifference> = "same";
@@ -5195,12 +5227,20 @@ export default function Home() {
     if (differing.length) {
       const choice = await new Promise<BackupDiffersChoice>((resolve) => setBackupDiffersAsk({ names: differing.map((one) => one.name), resolve }));
       if (choice === "skip") alreadyThere += differing.length;
-      for (const { index, card, name } of choice === "skip" ? [] : differing) {
+      for (const { index, card: asked, name } of choice === "skip" ? [] : differing) {
         try {
+          // As it is after the question, which can stand open for long. One deleted meanwhile is not brought back.
+          const found = cardsNow().find((project) => project.id === asked.id);
+          if (!found && choice === "replace") {
+            notKept += 1;
+            continue;
+          }
+          const card = found ?? asked;
           const design = readBackupDesign(bytes, entries[index]);
           const { importLylProject } = await loadLylProject();
           const restored = await importLylProject(design.bytes);
           if (choice === "replace") {
+            takeOutOfEditor(card.id);
             await settledProjectSaves(projectShapeSaveQueuesRef.current, card.id);
             if (!(await keepBeforeReplacing(card))) {
               notKept += 1;
@@ -5233,13 +5273,15 @@ export default function Home() {
           writeReplacedSidecars(taken.id, restored);
           serverPartsOf(taken.id).replaced();
           await saveProjectShapes(taken.id, entry, projectShapeSaveContext(taken), restoreSaveOptions());
+          if (choice === "replace" && await deletedMeanwhile(taken.id)) {
+            notKept += 1;
+            continue;
+          }
           if (choice === "replace" && restored.shapes.length === 0) {
             knownDesignThumbnails.delete(taken.id);
             void deleteDesignThumbnail(taken.id);
           }
           if (choice === "replace") {
-            // The editor stays mounted behind the start page: it must not keep the old version and save it back.
-            if (activeProjectId === taken.id) setActiveProjectId(null);
             setProjectShapesById((current) => {
               const next = { ...current };
               delete next[taken.id];
@@ -5303,7 +5345,7 @@ export default function Home() {
     } finally {
       restoreBusyRef.current = false;
     }
-  }, [activeProjectId, claimStoredWriteRevision, clearUnsavedProject, dashboardSection, designFolders, newDesignsGoToServer, placeNewDesign, projects, refreshSharedProjects, serverAnswer, storeFolderPath, updateProjectSnapshot]);
+  }, [claimStoredWriteRevision, clearUnsavedProject, dashboardSection, designFolders, newDesignsGoToServer, placeNewDesign, projects, refreshSharedProjects, serverAnswer, storeFolderPath, updateProjectSnapshot]);
 
   // A 3MF with colour changes by height asks whether to cut it into a body per colour (Discussion #2108), as in the editor.
   const { ask: askHeightColours, dialog: heightColoursDialog } = useHeightColoursQuestion();
