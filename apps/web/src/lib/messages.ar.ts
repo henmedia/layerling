@@ -1868,6 +1868,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "offset.cancel": "إلغاء الإزاحة",
   "offset.errorFailed": "تعذّر تكبير الجسم أو تصغيره بهذه المسافة. اختر مسافة أصغر.",
   "offset.errorMeshTooDense": "تعذّر تكبير الجسم أو تصغيره: إنه شبكة من {count} مثلثًا، ويمكن إزاحة ما يصل إلى {limit} كشبكة. قلّلها باستخدام «تبسيط الشبكة» في قائمة النقر بزر الفأرة الأيمن ثم حاول مرة أخرى.",
+  "offset.errorSidewaysMesh": "لا يعمل خيار «الجوانب فقط» مع هذا الجسم: فهو مكوّن من مثلثات بسيطة. أوقف «الجوانب فقط» ثم حاول مرة أخرى.",
   "offset.errorBody": "{name}: {message}",
   "status.offsetGrown": "تم التكبير بمقدار {size}",
   "status.offsetShrunk": "تم التصغير بمقدار {size}",

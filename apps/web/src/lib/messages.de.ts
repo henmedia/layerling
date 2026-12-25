@@ -1716,6 +1716,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "offset.cancel": "Versatz abbrechen",
   "offset.errorFailed": "Der Körper ließ sich um diesen Abstand nicht vergrößern oder verkleinern. Bitte wähle einen kleineren Abstand.",
   "offset.errorMeshTooDense": "Der Körper ließ sich nicht vergrößern oder verkleinern: Er ist ein Netz aus {count} Dreiecken, als Netz versetzen lassen sich bis zu {limit}. Verringere sie mit „Netz vereinfachen“ im Rechtsklickmenü und versuche es noch einmal.",
+  "offset.errorSidewaysMesh": "„Nur seitlich“ geht bei diesem Körper nicht: Er besteht aus einfachen Dreiecken. Schalte „Nur seitlich“ aus und versuche es noch einmal.",
   "offset.errorBody": "{name}: {message}",
   "status.offsetGrown": "Um {size} vergrößert",
   "status.offsetShrunk": "Um {size} verkleinert",

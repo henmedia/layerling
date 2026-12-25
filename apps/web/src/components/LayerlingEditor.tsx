@@ -12691,6 +12691,9 @@ export function LayerlingEditor({
       }
       // Too dense for the kernel is too dense for the mesh way too, which takes fewer still: it is what names the count the
       // body has to come down to, or simplifying to the kernel's limit led into a second refusal.
+      // Sides only is the kernel's alone, and a body simplified is a plain mesh, which the kernel cannot offset at all:
+      // neither a smaller distance nor Simplify mesh would help.
+      if (sideways && offersMeshOffset(source) && !source.cadBrep && (tooDense || !source.groupedShapes?.length)) throw new Error(t("offset.errorSidewaysMesh"));
       if (sideways || !(offersMeshOffset(source) || offersMeshFallback(source))) throw error;
       const meshed = await meshOffset();
       if (!meshed) throw error;
@@ -14644,7 +14647,7 @@ export function LayerlingEditor({
             const raw = error instanceof Error ? error.message : String(error);
             const message = cadModifierUserErrorMessage(raw) ?? localizedError(raw);
             const shown = targets.length > 1 ? t("offset.errorBody", { name: displayShapeName(one), message }) : message;
-            throw error instanceof MeshTooDenseError && offersMeshSimplify(one) ? new MeshTooDenseError(shown, one.id) : new Error(shown);
+            throw error instanceof MeshTooDenseError && shellTool.sideways !== true && offersMeshSimplify(one) ? new MeshTooDenseError(shown, one.id) : new Error(shown);
           }
         }
         return made;

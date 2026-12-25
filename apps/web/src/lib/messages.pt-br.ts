@@ -1711,6 +1711,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "offset.cancel": "Cancelar deslocamento",
   "offset.errorFailed": "Não foi possível aumentar ou diminuir o sólido com esse valor. Escolha uma distância menor.",
   "offset.errorMeshTooDense": "Não foi possível aumentar ou diminuir o sólido: ele é uma malha de {count} triângulos, e como malha só é possível deslocar até {limit}. Reduza-a com Simplificar malha no menu do botão direito e tente de novo.",
+  "offset.errorSidewaysMesh": "“Só os lados” não funciona neste corpo: ele é feito de triângulos simples. Desative “Só os lados” e tente de novo.",
   "offset.errorBody": "{name}: {message}",
   "status.offsetGrown": "Aumentado em {size}",
   "status.offsetShrunk": "Diminuído em {size}",

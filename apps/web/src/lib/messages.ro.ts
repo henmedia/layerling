@@ -1734,6 +1734,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "offset.cancel": "Anulează decalarea",
   "offset.errorFailed": "Corpul nu a putut fi mărit sau micșorat cu această distanță. Alege o distanță mai mică.",
   "offset.errorMeshTooDense": "Corpul nu a putut fi mărit sau micșorat: este o plasă (mesh) de {count} de triunghiuri, iar cel mult {limit} pot fi decalate ca plasă. Redu-l cu Simplifică plasa din meniul clic dreapta și încearcă din nou.",
+  "offset.errorSidewaysMesh": "„Doar laturile” nu funcționează la acest corp: este format din triunghiuri simple. Dezactivează „Doar laturile” și încearcă din nou.",
   "offset.errorBody": "{name}: {message}",
   "status.offsetGrown": "Mărit cu {size}",
   "status.offsetShrunk": "Micșorat cu {size}",

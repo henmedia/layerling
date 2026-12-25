@@ -1769,6 +1769,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "offset.cancel": "Скасувати зміщення",
   "offset.errorFailed": "Не вдалося збільшити або зменшити тіло на цю відстань. Виберіть меншу відстань.",
   "offset.errorMeshTooDense": "Не вдалося збільшити або зменшити тіло: це меш, трикутників у ньому {count}, а зміщувати як меш можна щонайбільше {limit}. Зменште їх кількість командою «Спростити меш» у меню правої кнопки миші й спробуйте ще раз.",
+  "offset.errorSidewaysMesh": "«Лише боки» не працює для цього тіла: воно складається з простих трикутників. Вимкніть «Лише боки» і спробуйте ще раз.",
   "offset.errorBody": "{name}: {message}",
   "status.offsetGrown": "Збільшено на {size}",
   "status.offsetShrunk": "Зменшено на {size}",

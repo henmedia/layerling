@@ -1705,6 +1705,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "offset.cancel": "Peruuta siirtymä",
   "offset.errorFailed": "Kappaletta ei voitu kasvattaa tai kutistaa tällä etäisyydellä. Valitse pienempi etäisyys.",
   "offset.errorMeshTooDense": "Kappaletta ei voitu kasvattaa tai kutistaa: sen verkossa on {count} kolmiota, ja verkkona voi käsitellä enintään {limit} kolmiota. Vähennä niitä pikavalikon ”Yksinkertaista verkko” -komennolla ja yritä uudelleen.",
+  "offset.errorSidewaysMesh": "”Vain sivut” ei toimi tälle kappaleelle: se koostuu pelkistä kolmioista. Poista ”Vain sivut” käytöstä ja yritä uudelleen.",
   "offset.errorBody": "{name}: {message}",
   "status.offsetGrown": "Kasvatettu {size}",
   "status.offsetShrunk": "Kutistettu {size}",

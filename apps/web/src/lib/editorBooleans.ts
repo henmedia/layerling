@@ -6240,6 +6240,9 @@ export function groupOpensAsDrawn(group: WorkplaneShape): boolean {
     // A print-in-place bearing keeps its bore, clearance, ridge depth and circular footprint when reopened,
     // and braille keeps its ISO 17049 dot spacing, so a group that stretches it does not draw what restoreGroupedChildren produces.
     if ((child.kind === "bearing" || child.kind === "egg" || child.kind === "braille") && !child.importedMesh && !child.cadBrep) return false;
+    // Letters fill their box by its smaller side and keep their proportions: opened, a lettering stretched unevenly is
+    // not as wide or as deep as the group draws it.
+    if (child.kind === "text" && !child.importedMesh && !child.cadBrep && !even(partScale.width, partScale.depth)) return false;
     // Any single-level parametric leaf whose restored box diverges from the stretched box (clamped
     // Wall-System parts, snapped thread/Gridfinity/pipeClamp sizes, or round-only shapes such as
     // involute gear/star/knurl/hirth/sliced cylinder stretched unevenly) cannot open as drawn.

@@ -1789,6 +1789,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "offset.cancel": "Avbryt förskjutning",
   "offset.errorFailed": "Kroppen kunde inte förstoras eller krympas med detta avstånd. Välj ett mindre avstånd.",
   "offset.errorMeshTooDense": "Kroppen kunde inte förstoras eller krympas: den är ett nät med {count} trianglar, och upp till {limit} kan förskjutas som nät. Minska det med Förenkla nät i högerklicksmenyn och försök igen.",
+  "offset.errorSidewaysMesh": "”Bara sidorna” fungerar inte för den här kroppen: den består av vanliga trianglar. Stäng av ”Bara sidorna” och försök igen.",
   "offset.errorBody": "{name}: {message}",
   "status.offsetGrown": "Förstorad med {size}",
   "status.offsetShrunk": "Krympt med {size}",

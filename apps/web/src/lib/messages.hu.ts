@@ -1711,6 +1711,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "offset.cancel": "Eltolás megszakítása",
   "offset.errorFailed": "A testet nem lehetett ennyivel nagyítani vagy kicsinyíteni. Válassz kisebb távolságot.",
   "offset.errorMeshTooDense": "A testet nem lehetett nagyítani vagy kicsinyíteni: {count} háromszögből álló háló, és hálóként legfeljebb {limit} tolható el. Csökkentsd a jobb gombos menü Háló egyszerűsítése pontjával, és próbáld újra.",
+  "offset.errorSidewaysMesh": "A „Csak oldalra” ennél a testnél nem működik: egyszerű háromszögekből áll. Kapcsold ki a „Csak oldalra” beállítást, és próbáld újra.",
   "offset.errorBody": "{name}: {message}",
   "status.offsetGrown": "{size} értékkel nagyítva",
   "status.offsetShrunk": "{size} értékkel kicsinyítve",

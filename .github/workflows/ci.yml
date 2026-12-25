@@ -7,10 +7,13 @@ on:
     branches: [main]
   pull_request:
 
-# A newer push to the same branch or pull request makes the older run worthless: it stops, the newer one tests.
+# A newer push to the same pull request makes the older run worthless: it stops, the newer one tests. On main a run goes
+# to its end, and behind it waits one run with the newest state (GitHub replaces an older waiting one, which then reads
+# "cancelled"). Several sessions push to main; until 25.12.2026 each push stopped the run before it, 73 of 334 in four
+# days, and a commit could wait 26 minutes for a result.
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # The checks run side by side instead of one after the other (16 to 20 minutes in one job, 06.11.2026): the unit tests
 # in three parts, the end-to-end tests in six, the build and the static export each in a job of their own. Vitest

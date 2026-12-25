@@ -63,7 +63,10 @@ describe("the message of a tool panel stays in view with its buttons (#1869)", (
       // The last message of the panel is the one of its Apply button.
       const index = lines.findLastIndex((line) => /^ {6}\{.*className="edge-modifier-error"/.test(line));
       if (index < 0 || elsewhere.has(file)) continue;
-      const next = lines.slice(index + 1).find((line) => line.trim() !== "");
+      // A message with a button in it (Simplify mesh) runs over several lines, up to its own closing one.
+      const end = /<\/(div|p|span)>/.test(lines[index]) ? index : lines.findIndex((line, at) => at > index && line.trimEnd() === "      </div> : null}");
+      expect(end, file).toBeGreaterThanOrEqual(index);
+      const next = lines.slice(end + 1).find((line) => line.trim() !== "");
       expect(next, file).toContain('className="edge-modifier-footer"');
       checked.push(file);
     }

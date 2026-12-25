@@ -72,6 +72,9 @@ function offsetTextStroke(textStroke: unknown, distance: number, shrink: boolean
  * Null as well for a text the fill does not move with the letters: a taper, twist or lean is set against the
  * box and the height, which both grow, and a key ring hole, its ear and the text on a tag's back keep their size
  * and place - cut out with a clearance, the part then touched its own cavity. Those go through the kernel.
+ * A round or chamfered edge of the letters keeps its size on purpose: the slope then stands off a little more than the
+ * distance. Made larger with the letters it would be exact there, but the facets at their corners took up to 0.07 mm of
+ * a clearance of 0.5 (measured 25.12.2026), and a cavity must never have less room than asked for.
  */
 export function textOffsetAsFill(shape: WorkplaneShape, distance: number, shrink: boolean, edges: ShellEdges, sideways = false): WorkplaneShape | null {
   if (shape.kind !== "text" || (shape.bevel ?? 0) > 0) return null;
