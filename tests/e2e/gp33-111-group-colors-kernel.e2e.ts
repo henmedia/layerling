@@ -723,4 +723,30 @@ describe("the next step on a body that was a Multicolor group (gp33-113)", () =>
     expectHalves(takenOff(outward, 1));
     expectHalves(withPaintSince(outward, await step(rounded, "shell", 2, none, TOP)));
   });
+
+  it("round 4, 1: paint taken off by hand stays off when a step is taken off that is under or is an offset or an outward hollow", async () => {
+    const OUT = { shellOpenings: "top", shellOutward: true };
+    const clear = (shape: WorkplaneShape) => ({ ...shape, paint: undefined });
+    const rounded = await step(await halves(), "fillet", 2, frontTop);
+    const twice = await step(rounded, "fillet", 1, backTop);
+    // Cleared before the step that moves every face, then that step or the one under it taken off.
+    for (const [kind, amount, over] of [["offset", 0.5, { shellEdges: "sharp" }], ["shell", 2, OUT]] as const) {
+      const last = await step(clear(twice), kind, amount, none, over);
+      expect(takenOff(last, 1).paint).toBeUndefined();
+      expect(takenOff(last, 2).paint).toBeUndefined();
+    }
+    // Cleared after an offset that left the top its colour, and after an outward hollow of a body painted in a file.
+    const mesh = meshForShape(box("lid", RED, 0));
+    const single = splitShapeFromWorldPositions(box("lid", RED, 0), mesh.faces.flatMap((face) => face.flatMap((corner) => mesh.vertices[corner])), "lid", "lid")!;
+    const up = facesOf(single).flatMap(({ normal }, face) => (normal.y > 0.99 ? [face] : []));
+    const painted = { ...single, paint: [{ mode: "faces", color: BLUE, size: [20, 20, 20], faceCount: 12, faces: paintFaceRuns(up) }] } as WorkplaneShape;
+    const sideways = await step(painted, "offset", 0.5, none, { shellEdges: "sharp", offsetSideways: true });
+    expect(areaOf(facesOf(sideways), BLUE)).toBeCloseTo(400, 0);
+    for (const last of [sideways, await step(painted, "shell", 2, none, OUT)]) expect(takenOff(clear(last), 0).paint).toBeUndefined();
+    // Not cleared, the outward hollow alone took the colours: they are back, taken off by itself or with the step under it.
+    const outward = await step(twice, "shell", 2, none, OUT);
+    expectHalves(takenOff(outward, 2));
+    expectHalves(takenOff(outward, 1));
+    expectHalves(withPaintSince(outward, await step(twice, "shell", 1.5, none, TOP)));
+  });
 });

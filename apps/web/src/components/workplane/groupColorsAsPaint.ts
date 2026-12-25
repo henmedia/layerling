@@ -942,12 +942,25 @@ export function withPaintSince(stale: WorkplaneShape, made: WorkplaneShape): Wor
   return orWithout(() => coloredSince(stale, made), () => withRebasedPaint(stale, made));
 }
 
+/**
+ * Whether a hollow with its walls laid outside that `made` has no more took the parts' colours (coloredByGroup). Not asked
+ * of an offset or a texture: they can leave some faces theirs, so a body without any can have had them taken off by hand.
+ */
+function outwardTookColors(stale: WorkplaneShape, made: WorkplaneShape): boolean {
+  const kept = new Set(made.edgeTreatmentHistory?.map(({ id }) => id));
+  return (stale.edgeTreatmentHistory ?? []).some(({ id, feature, before }, at, history) => {
+    if (!feature.shellOutward || kept.has(id)) return false;
+    // The body kept from before a step is kept without the steps before that.
+    return isColoredCutGroup(before) || (faceStrokes(before).length > 0 && groupBehind({ ...before, edgeTreatmentHistory: history.slice(0, at) }) !== null);
+  });
+}
+
 function coloredSince(stale: WorkplaneShape, made: WorkplaneShape): WorkplaneShape {
   if (!canPaintShape(made)) return { ...made, paint: undefined };
   if (!faceStrokes(stale).length && faceStrokes(made).length) {
-    // It was a step that took them, or they are of a part inside another, which only a thicker wall lays open.
+    // It was a hollow outward that took them, or they are of a part inside another, which only a thicker wall lays open.
     const group = groupBehind(stale);
-    if (stale.edgeTreatmentHistory?.some(({ feature }) => movesEveryFace(feature)) || (group && neverShowedOthers(stale, group))) return { ...made, color: stale.color, paint: [...faceStrokes(made), ...rebasePaintStrokes(stale.paint ?? [], stale, made)] };
+    if (outwardTookColors(stale, made) || (group && neverShowedOthers(stale, group))) return { ...made, color: stale.color, paint: [...faceStrokes(made), ...rebasePaintStrokes(stale.paint ?? [], stale, made)] };
   }
   if (!stale.paint?.length) return { ...made, color: stale.color, paint: undefined };
   const again = withColorsBuiltAgain(stale, made);
