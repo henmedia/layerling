@@ -421,7 +421,8 @@ export function profileBarDefaultsForType(saved: ShapeCustomization | undefined,
 /**
  * Whether the bar `next` is the body `shape` is drawn as once it is stretched to the size of `next`. A slotted profile's
  * slots and bore have one size for both ways, its chambers a share of their own for each size, and a hole's clearance stays
- * in mm. An inner corner's rounding that stays round does not count, as on the other shapes (groupOpensAsDrawn).
+ * in mm. An inner corner's rounding that stays round does not count, as on the other shapes (groupOpensAsDrawn), but one
+ * the bar has no room for does: cut short, up to a quarter of the drawn bar was missing.
  */
 export function profileBarIsStretched(shape: ProfileBarSection, next: ProfileBarSection): boolean {
   const scaleX = next.width / shape.width;
@@ -431,6 +432,8 @@ export function profileBarIsStretched(shape: ProfileBarSection, next: ProfileBar
   const drawn = profileBarOutline({ ...shape, profileBarRadius: 0 });
   const built = profileBarOutline({ ...next, profileBarRadius: 0 });
   if (Boolean(drawn.bore) !== Boolean(built.bore) || drawn.outline.length !== built.outline.length) return false;
+  // The straight piece beside a rounding is as long on a bar of any size.
+  if (profileBarLayout(next).radius < profileBarLayout(shape).radius * Math.sqrt(scaleX * scaleY) - EDGE_REST - near) return false;
   if (drawn.bore && built.bore && !(same(drawn.bore.r * scaleX, built.bore.r) && same(drawn.bore.r * scaleY, built.bore.r))) return false;
   return drawn.outline.every((piece, index) => {
     const other = built.outline[index];
