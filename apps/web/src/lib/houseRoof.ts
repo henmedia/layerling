@@ -168,6 +168,29 @@ export function houseRoofHouse(fields: HouseRoofFields, box: Pick<HouseRoofBox, 
   return { length: Math.max(HOUSE_ROOF_MIN_HOUSE, box.width - 2 * overhang), width: Math.max(HOUSE_ROOF_MIN_HOUSE, box.depth - 2 * overhang) };
 }
 
+/**
+ * The measures the roof keeps in millimetres beside its box, stretched with it: its overhang along the ground (as far as
+ * the lesser of the two sides when they differ, since it is one number for both) and the upright edge at its eaves up
+ * the height. Left as they were, a roof at half its size had twice the edge and a flatter pitch.
+ */
+export function houseRoofScaledPatch(fields: HouseRoofFields, scaleX: number, scaleZ = scaleX, scaleHeight = scaleX): Pick<HouseRoofSettings, "houseRoofOverhang" | "houseRoofEdge"> {
+  const settings = houseRoofSettings(fields);
+  return {
+    houseRoofOverhang: Math.min(HOUSE_ROOF_LIMITS.houseRoofOverhang.max, settings.houseRoofOverhang * Math.min(scaleX, scaleZ)),
+    houseRoofEdge: Math.min(HOUSE_ROOF_LIMITS.houseRoofEdge.max, settings.houseRoofEdge * scaleHeight),
+  };
+}
+
+/** Whether `next` in its box is the body of `fields` in its own box stretched to that one, corner by corner. */
+export function houseRoofIsStretched(fields: HouseRoofFields, box: HouseRoofBox, next: HouseRoofFields, nextBox: HouseRoofBox): boolean {
+  const corners = (of: HouseRoofFields, size: HouseRoofBox) => [...new Set(houseRoofFaces(of, size).flat())];
+  const drawn = corners(fields, box).map((p) => ({ x: (p.x * nextBox.width) / box.width, y: (p.y * nextBox.height) / box.height, z: (p.z * nextBox.depth) / box.depth }));
+  const built = corners(next, nextBox);
+  const near = 1e-3 * Math.max(1, nextBox.width, nextBox.depth, nextBox.height);
+  const covers = (some: Point[], others: Point[]) => some.every((p) => others.some((q) => Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z) <= near));
+  return covers(drawn, built) && covers(built, drawn);
+}
+
 /** What lies inside a plane: nx * x + ny * y + nz * z <= d, the normal facing out. */
 type Plane = { nx: number; ny: number; nz: number; d: number };
 
