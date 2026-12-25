@@ -1,7 +1,7 @@
 import type { CrossSection, ManifoldToplevel, Mat4, Rect } from "manifold-3d";
 import type { ClearanceBox, ClearanceVec3 } from "@/lib/clearanceCheck";
-import { clearanceCheckShapes } from "@/lib/clearanceCheck";
-import { disposeManifold, shapeToManifoldSolid } from "@/lib/editorBooleans";
+import { clearanceCheckShapes, rightWayRound } from "@/lib/clearanceCheck";
+import { disposeManifold, exportBundleScopeOf, shapeToManifoldSolid } from "@/lib/editorBooleans";
 import { getManifoldRuntime } from "@/lib/editorMeshCore";
 import { overlappingExportClusters } from "@/lib/exportUnion";
 import { sortFindings, type Finding, type FindingKind, type FindingLevel, type FindingRegion, type FindingUnit } from "@/lib/findings";
@@ -523,7 +523,8 @@ export function checkLayersOfSolid(
   };
   const add = (finding: Omit<Finding, "id" | "partIds" | "partName"> & { partIds?: string[]; partName?: string }, among?: readonly LayerCheckOwner[]) => {
     const owner = finding.partIds ? null : ownerOf(finding.point, among);
-    findings.push({ ...finding, id: `finding-${++findingNumber}`, partIds: finding.partIds ?? (owner ? [owner.id] : []), partName: finding.partName ?? owner?.name ?? "" });
+    const partIds = [...new Set(finding.partIds ?? (owner ? [owner.id] : []))];
+    findings.push({ ...finding, id: `finding-${++findingNumber}`, partIds, partName: finding.partName ?? owner?.name ?? "" });
   };
   try {
     const up = keep(body.transform(SCENE_TO_UP));
@@ -1130,7 +1131,8 @@ export async function checkLayers(source: readonly WorkplaneShape[], given: Part
     layerHeight: options.layerHeight, coarsened: false, layers: [], outlines: [], findings: [], box: null, minimumWallMm: layerCheckMinimumWall(options), unchecked: [], millis: 0, triangles: 0,
   };
   // Open meshes: a finding each, and the check goes on with what the kernel can close.
-  const extra: Finding[] = printCheckOpenMeshes(shapes).map((mesh, index) => ({
+  const openShapes = new Set<WorkplaneShape>();
+  const extra: Finding[] = printCheckOpenMeshes(shapes, openShapes).map((mesh, index) => ({
     id: `open-${index + 1}`, kind: "openMesh", level: "problem", areaMm2: 0, value: mesh.openEdges + mesh.nonManifoldEdges, point: [
       (mesh.box.min[0] + mesh.box.max[0]) / 2, (mesh.box.min[1] + mesh.box.max[1]) / 2, (mesh.box.min[2] + mesh.box.max[2]) / 2,
     ], box: mesh.box, partIds: [mesh.id], partName: mesh.name,
@@ -1140,6 +1142,7 @@ export async function checkLayers(source: readonly WorkplaneShape[], given: Part
   const created: ManifoldSolid[] = [];
   try {
     const solids: ManifoldSolid[] = [];
+    const checked: WorkplaneShape[] = [];
     const owners: LayerCheckOwner[] = [];
     const unchecked: Array<{ id: string; name: string }> = [];
     const stopIfAsked = () => {
@@ -1155,18 +1158,20 @@ export async function checkLayers(source: readonly WorkplaneShape[], given: Part
         if (noteManifoldFault(error)) throw error;
         solid = null;
       }
+      const ownerId = exportBundleScopeOf(shape) ?? shape.id;
       if (solid) created.push(solid);
       if (!solid || solid.status() !== "NoError" || solid.numTri() === 0) {
-        unchecked.push({ id: shape.id, name: displayShapeName(shape) });
+        unchecked.push({ id: ownerId, name: displayShapeName(shape) });
+        if (!openShapes.has(shape)) {
+          extra.push({ id: `unchecked-${unchecked.length}`, kind: "openMesh", level: "problem", areaMm2: 0, point: [0, 0, 0], box: { min: [0, 0, 0], max: [0, 0, 0] }, partIds: [ownerId], partName: displayShapeName(shape) });
+        }
         continue;
       }
+      solid = rightWayRound(runtime, solid, created);
       const box = solid.boundingBox();
-      owners.push({ id: shape.id, name: displayShapeName(shape), box: { min: [box.min[0], box.min[1], box.min[2]], max: [box.max[0], box.max[1], box.max[2]] }, volume: solid.volume() });
+      owners.push({ id: ownerId, name: displayShapeName(shape), box: { min: [box.min[0], box.min[1], box.min[2]], max: [box.max[0], box.max[1], box.max[2]] }, volume: solid.volume() });
       solids.push(solid);
-    }
-    for (const missing of unchecked) {
-      if (extra.some((finding) => finding.partIds.includes(missing.id))) continue;
-      extra.push({ id: `unchecked-${missing.id}`, kind: "openMesh", level: "problem", areaMm2: 0, point: [0, 0, 0], box: { min: [0, 0, 0], max: [0, 0, 0] }, partIds: [missing.id], partName: missing.name });
+      checked.push(shape);
     }
     if (!solids.length) return { ...empty, findings: extra, unchecked };
     stopIfAsked();
@@ -1190,7 +1195,6 @@ export async function checkLayers(source: readonly WorkplaneShape[], given: Part
       if (groups.some((group) => group.status() !== "NoError")) groups = [];
     }
     // A support rib stands a gap off the part it holds and carries it all the same.
-    const checked = shapes.filter((shape) => !unchecked.some(({ id }) => id === shape.id));
     const ribs = checked.flatMap((rib, at) => (rib.supportRibFor
       ? checked.flatMap((part, index) => (index !== at && supportRibHolds(rib, part) ? [[solids[at], solids[index]] as const] : [])) : []));
     const result = checkLayersOfSolid(runtime, whole, options, owners, hooks, extra, groups, ribs);

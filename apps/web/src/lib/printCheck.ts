@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { MeshBVH } from "three-mesh-bvh";
 import { BREAKAWAY_FOOT_MM, standsOnBreakawayBase } from "@/lib/breakawayBase";
 import { clearanceBoxesNear, clearanceCheckShapes, clearancePartName, closestPointGeometry, closestPointsBetweenGeometries, rightWayRound, separateParts, type ClearanceBox, type ClearanceVec3 } from "@/lib/clearanceCheck";
-import { disposeManifold, shapeToManifoldSolid } from "@/lib/editorBooleans";
+import { disposeManifold, exportBundleScopeOf, shapeToManifoldSolid } from "@/lib/editorBooleans";
 import { getManifoldRuntime, importedMeshWorldPositions, meshForShape } from "@/lib/editorMeshCore";
 import { weldFlatOnGrid, weldOnGrid } from "@/lib/gridWeld";
 import { t } from "@/lib/i18n";
@@ -440,7 +440,7 @@ export type PrintCheckResult = {
  * surface texture counts them (surfaceMeshReport), on corners joined where they lie within a ten-thousandth of a
  * millimetre, by number (weldOnGrid): text keys took close to a second for 200,000 triangles.
  */
-export function printCheckOpenMeshes(shapes: readonly WorkplaneShape[]): PrintCheckOpenMesh[] {
+export function printCheckOpenMeshes(shapes: readonly WorkplaneShape[], reported?: Set<WorkplaneShape>): PrintCheckOpenMesh[] {
   const found: PrintCheckOpenMesh[] = [];
   for (const shape of shapes) {
     if (!shape.importedMesh) continue;
@@ -491,7 +491,8 @@ export function printCheckOpenMeshes(shapes: readonly WorkplaneShape[]): PrintCh
         if (flat[index] > box.max[axis]) box.max[axis] = flat[index];
       }
     }
-    found.push({ id: shape.id, name: displayShapeName(shape), openEdges: report.openEdges, nonManifoldEdges: report.nonManifoldEdges, box });
+    reported?.add(shape);
+    found.push({ id: exportBundleScopeOf(shape) ?? shape.id, name: displayShapeName(shape), openEdges: report.openEdges, nonManifoldEdges: report.nonManifoldEdges, box });
   }
   return found;
 }
@@ -572,7 +573,7 @@ export async function checkPrint(source: readonly WorkplaneShape[], given: Parti
       }
       if (solid) created.push(solid);
       if (!solid || solid.status() !== "NoError" || solid.numTri() === 0) {
-        result.unchecked.push({ id: shape.id, name: displayShapeName(shape) });
+        result.unchecked.push({ id: exportBundleScopeOf(shape) ?? shape.id, name: displayShapeName(shape) });
         continue;
       }
       // A mesh that is inside out as a whole counted its cavities as the pieces that print.
@@ -632,7 +633,7 @@ export async function checkPrint(source: readonly WorkplaneShape[], given: Parti
         result.thinWalls = {
           places: measured.places.map((place) => {
             const shape = owners[place.owner];
-            return { id: shape?.id ?? "", name: shape ? displayShapeName(shape) : "", areaMm2: place.areaMm2, thinnestMm: place.thinnestMm, point: place.point, box: place.box };
+            return { id: shape ? (exportBundleScopeOf(shape) ?? shape.id) : "", name: shape ? displayShapeName(shape) : "", areaMm2: place.areaMm2, thinnestMm: place.thinnestMm, point: place.point, box: place.box };
           }),
           positions: measured.positions,
           rays: measured.rays,
@@ -693,7 +694,7 @@ export async function checkPrint(source: readonly WorkplaneShape[], given: Parti
       const footprintMm2 = onPlate ? sectionArea(piece, footprintAt, created) : null;
       return {
         key: `piece-${index + 1}`,
-        ids: list.map((owner) => owners[owner].id),
+        ids: [...new Set(list.map((owner) => exportBundleScopeOf(owners[owner]) ?? owners[owner].id))],
         name,
         box,
         triangles: piece.numTri(),
