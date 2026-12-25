@@ -176,9 +176,11 @@ describe("what is drawn with the kernel when it breaks", () => {
       forgetManifoldRuntime();
       breakManifold(await getManifoldRuntime(), at);
       let mesh: ReturnType<typeof meshForShape> | null = null;
+      const before = manifoldFaults();
       try { mesh = meshForShape(shape); } catch { /* told as a memory fault */ }
-      // The fill of a back text has no plain form: there the fault is what the export hears of.
-      if (mesh && !shape.textBackFill) expect(Math.max(...mesh.vertices.map(([x]) => x)) - Math.min(...mesh.vertices.map(([x]) => x)), `for the export, broken at call ${at}`).toBeGreaterThan(5);
+      // The fill of a back text has no plain form: there the count of faults tells, which the geometry worker reads.
+      if (mesh && shape.textBackFill) expect(Math.max(...mesh.vertices.map(([x]) => x)) > 1 || manifoldFaults() > before, `for the export, broken at call ${at}`).toBe(true);
+      else if (mesh) expect(Math.max(...mesh.vertices.map(([x]) => x)) - Math.min(...mesh.vertices.map(([x]) => x)), `for the export, broken at call ${at}`).toBeGreaterThan(5);
     }
   });
 

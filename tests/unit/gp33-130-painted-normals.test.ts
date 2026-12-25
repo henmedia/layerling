@@ -136,6 +136,9 @@ const CASES: Array<[string, () => WorkplaneShape, THREE.Vector3]> = [
   ["a body of the CAD kernel with a slight edge", gable, new THREE.Vector3(1, 60, 2)],
   ["an OBJ of ten sides with its own smooth normals", () => meshBody("obj10", new THREE.CylinderGeometry(10, 10, 20, 10)), new THREE.Vector3(60, 14, 12)],
   ["an imported ball that leans", () => ({ ...meshBody("leaning", new THREE.SphereGeometry(10, 24, 16)), extrudeTopOffsetX: 5 }), new THREE.Vector3(60, 14, 12)],
+  ["a mirrored lens", () => body("sphere", 80, 80, 10, { mirrorX: true }), new THREE.Vector3(60, 20, 12)],
+  ["a mirrored cylinder of ten sides", () => body("cylinder", 20, 20, 20, { sides: 10, mirrorY: true }), new THREE.Vector3(60, 14, 12)],
+  ["an imported ball that leans, mirrored", () => ({ ...meshBody("leaning-m", new THREE.SphereGeometry(10, 24, 16)), extrudeTopOffsetX: 5, mirrorX: true }), new THREE.Vector3(60, 14, 12)],
   ["a knot", () => body("scribble", 30, 30, 30), new THREE.Vector3(60, 14, 12)],
 ];
 

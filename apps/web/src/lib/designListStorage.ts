@@ -201,7 +201,8 @@ const cardTime = (design: Pick<DesignCard, "cardAt" | "sharedAt">) => Math.max(d
 function withNewerFile<T extends DesignCard>(design: T, other: T, now = Date.now()): T {
   if (!other.sharedAt) return design;
   // From a tab with an older layerling: taken as it is, and as changed now where it is another file or state.
-  if (design.sharedAt === undefined) return { ...design, sharedAt: fileOf(design) === fileOf(other) ? other.sharedAt : Math.max(now, other.sharedAt + 1) };
+  // Its name is compared here, by its own time: with the time it gets, an old name would count as set just as late.
+  if (design.sharedAt === undefined) return { ...withNewerCard(design, other), sharedAt: fileOf(design) === fileOf(other) ? other.sharedAt : Math.max(now, other.sharedAt + 1) };
   if (other.sharedAt <= design.sharedAt) return design;
   // Taken off the server there, and named or moved here since: only the file goes.
   if (!other.sharedProject && !design.sharedProject && cardTime(design) > cardTime(other)) return { ...design, sharedAt: other.sharedAt };

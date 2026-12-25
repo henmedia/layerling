@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { groupedShape, groupOpensAsDrawn, restoreGroupedChildren } from "@/lib/editorBooleans";
+import { meshForShape } from "@/lib/editorMeshCore";
 import { PROFILE_BAR_TYPES, profileBarStartFields, profileBarStartSize } from "@/lib/profileBar";
 import { makeShapeFromAsset } from "@/lib/shapeCatalog";
 import { shapeDefaultsAsset, shapeDefaultsFromShape } from "@/lib/shapeDefaults";
@@ -8,6 +9,15 @@ import { shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /* The profile bar (Discussion #3039) saved as default and in a resized group: Antigravity's second round, gap 2. */
+
+/** What its mesh encloses. */
+const volume = (shape: WorkplaneShape) => {
+  const { vertices, faces } = meshForShape(shape);
+  return Math.abs(faces.reduce((sum, [a, b, c]) => {
+    const [p, q, r] = [vertices[a], vertices[b], vertices[c]];
+    return sum + (p[0] * (q[1] * r[2] - q[2] * r[1]) + p[1] * (q[2] * r[0] - q[0] * r[2]) + p[2] * (q[0] * r[1] - q[1] * r[0])) / 6;
+  }, 0));
+};
 
 const FIELDS = ["profileBarType", "width", "height", "profileBarWeb", "profileBarFlange", "profileBarRadius", "profileBarSlot", "profileBarBore"] as const;
 const asset = shapeDefaultsAsset("profileBar")!;
@@ -48,7 +58,9 @@ describe("a resized group with a profile bar opens into its parts only where the
     const whole = groupedShape([child, box], [child.id, box.id])!;
     const group = { ...whole, width: shapeWidth(whole) * scale[0], height: whole.height * scale[1], depth: shapeDepth(whole) * scale[2] } as WorkplaneShape;
     expect(restoreGroupedChildren(group)[0].width).toBeCloseTo(child.width * scale[0], 3);
-    return groupOpensAsDrawn(group);
+    // The edge tool, Hollow and grouping again build on the opened parts: how much of the bar they have against what is drawn.
+    const share = volume(restoreGroupedChildren(group)[0]) / (volume(child) * scale[0] * scale[1] * scale[2]);
+    return { opens: groupOpensAsDrawn(group), sameBody: Math.abs(share - 1) < 0.004 };
   };
   const clear = { hole: true, profileBarClearance: 1 };
 
@@ -67,6 +79,6 @@ describe("a resized group with a profile bar opens into its parts only where the
     ["a hole, longer", clear, [1, 1, 2], true],
     ["a hole without clearance all round", { hole: true, profileBarClearance: 0 }, [2, 2, 2], true],
   ])("%s", (_, part, scale, expected) => {
-    expect(opens(part, scale)).toBe(expected);
+    expect(opens(part, scale)).toEqual({ opens: expected, sameBody: expected });
   });
 });

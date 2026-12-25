@@ -5,7 +5,7 @@ import manifoldModule from "manifold-3d";
 import type { WorkplaneShape } from "@/types/layerling";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { buildGroupedShapeFromSelection, shapeToManifoldSolid } from "@/lib/editorBooleans";
-import { libraryShapeAssets, makeShapeFromAsset } from "@/lib/shapeCatalog";
+import { libraryShapeAssets, makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 
 /*
@@ -93,6 +93,16 @@ describe("a resized group in the STEP file is the group as drawn", () => {
       }
     }, 60000);
   }
+
+  // Antigravity's second round on Discussion #3039: opened, a slotted bar made wider got round bores, a hole kept its clearance in mm.
+  it("a profile bar, slotted and as a hole with a clearance", async () => {
+    const bar = (more: Partial<WorkplaneShape>) => canonicalizeShape({ ...makeShapeFromAsset(toolbarShapeAssets.find((each) => each.kind === "profileBar")!, { x: 0, z: 0, elevation: 0 }, { profileBarType: more.profileBarType, depth: 60 }), id: "bar", ...more } as WorkplaneShape);
+    const slotted = await group([bar({ profileBarType: "slotted" }), body("box", { x: 30, width: 20, depth: 60, height: 20 })]);
+    const full = 2 * 20 * 60 * 20;
+    for (const [x, y, z] of [[1, 1, 1], [2, 1, 1], [2, 2, 2]]) await expectAsDrawn(stretched(slotted, x, y, z), full * x * y * z);
+    const cut = await group([body("box", { width: 30, depth: 60, height: 30 }), bar({ profileBarType: "i", hole: true, profileBarClearance: 1, elevation: 5 })]);
+    for (const by of [1, 2]) await expectAsDrawn(stretched(cut, by, by, by), 30 * 60 * 30 * by ** 3);
+  }, 60000);
 
   it("holds for a turned and mirrored group, a group in a group, and a group of holes", async () => {
     const plate = body("box", { width: 90, depth: 70, height: 24, size: 90 });

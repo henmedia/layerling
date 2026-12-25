@@ -1654,13 +1654,19 @@ describe("Audit gp33-126: another design takes the open one's place", () => {
     expect(seen.kept[0].bytes).toBe(stored);
   });
 
-  it("a backup made on the start page lets go of what packing it kept ready; with a design open that stays", async () => {
+  it("a backup made on the start page lets go of what packing it kept ready, with a design open as well", async () => {
     // jsdom's own Blob takes no bytes here.
     const jsdomBlob = Blob;
     const nodeBlob = (await import("node:buffer")).Blob;
     URL.createObjectURL ??= () => "blob:backup";
     URL.revokeObjectURL ??= () => {};
     const id = await openLocal();
+    // A save of the open design keeps it for the next one.
+    const before = seen.stored.get(id)!.lylPackage;
+    seen.forgotten = 0;
+    await width(31);
+    await finish();
+    expect([seen.stored.get(id)!.lylPackage === before, seen.forgotten]).toEqual([false, 0]);
     await leave();
     const backUp = async () => {
       seen.forgotten = 0;

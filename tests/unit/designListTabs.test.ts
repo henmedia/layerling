@@ -52,6 +52,9 @@ describe("the list of designs with several tabs open (#3049)", () => {
     const [again] = stampChangedCards([off], [{ ...off, name: "Again" }], 5);
     expect(again.cardAt).toBe(31);
     expect([withNewerState(again, earlier), withNewerState(earlier, again), withNewerState(off, again)].map(({ name }) => name)).toEqual(["Again", "Again", "Again"]);
+    // A tab that runs an older layerling names no time at all.
+    const untold = card("a", { name: "Earlier" });
+    for (const known of [off, { ...off, cardAt: 10 }]) expect([withNewerState(untold, known), withNewerState(known, untold)].map(({ name }) => name)).toEqual(["From the server", "From the server"]);
     // A tab that still has it on the server hears that it no longer is, with its name.
     const tied = { ...card("a", { name: "Tied", cardAt: 35 }), sharedAt: 20, sharedProject: { fileName: "Tied.lyl", revision: "r1" } };
     expect(withNewerState(tied, off)).toMatchObject({ name: "From the server", sharedAt: 30 });
