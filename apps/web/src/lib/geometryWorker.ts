@@ -1,4 +1,4 @@
-import { kernelBroke, standInsMade } from "@/lib/manifoldHandle";
+import { asPageTask, kernelBroke, manifoldFaults, standInsMade } from "@/lib/manifoldHandle";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
 import type { StretchOptions } from "@/lib/stretchPattern";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
@@ -117,18 +117,51 @@ function settle(requestId: number) {
   return entry;
 }
 
+/** Once a kernel broke, the page's tasks run one after the other: a stand-in counted while one runs is its own. */
+let pageQueue: Promise<unknown> = Promise.resolve();
+
+function alone<T>(run: () => Promise<T>): Promise<T> {
+  const turn = pageQueue.then(run);
+  pageQueue = turn.catch(() => undefined);
+  return turn;
+}
+
+/** The task's answer, or null when the kernel broke and a body went in as its stand-in meanwhile. */
+async function withoutStandIns<T>(fallback: () => Promise<T>): Promise<{ value: T } | null> {
+  const before = standInsMade();
+  const value = await fallback();
+  return standInsMade() === before ? { value } : null;
+}
+
+async function onThePage<T>(fallback: () => Promise<T>, signal?: AbortSignal): Promise<T> {
+  await Promise.resolve();
+  // Called off while it waited its turn: runFallback never answers then, whatever comes.
+  const calledOff = () => Boolean(signal?.aborted);
+  if (calledOff()) return undefined as T;
+  let tries = 2;
+  if (manifoldFaults() === 0) {
+    tries -= 1;
+    const first = await withoutStandIns(fallback);
+    if (first) return first.value;
+  }
+  // The stand-in may be another task's, or this one's that a fresh kernel makes whole: once more, alone and with the kernel.
+  return alone(async () => {
+    for (; tries > 0 && !calledOff(); tries -= 1) {
+      await getManifoldRuntime().catch(() => undefined);
+      const whole = await withoutStandIns(fallback);
+      if (whole) return whole.value;
+    }
+    // Told, as the worker tells it, instead of handed on.
+    throw kernelBroke();
+  });
+}
+
 /** Runs a page fallback while honouring `signal`: a request called off before or during fallback never settles. */
 function runFallback<T>(fallback: () => Promise<T>, signal?: AbortSignal): Promise<T> {
   if (signal?.aborted) return new Promise<T>(() => {});
-  const before = standInsMade();
   return new Promise<T>((resolve, reject) => {
-    Promise.resolve().then(() => (signal?.aborted ? undefined : fallback())).then(
-      (value) => {
-        if (signal?.aborted) return;
-        // The kernel broke and a body went in as its stand-in: told, as the worker tells it, instead of handed on.
-        if (standInsMade() !== before) reject(kernelBroke());
-        else resolve(value as T);
-      },
+    asPageTask(() => onThePage(fallback, signal)).then(
+      (value) => { if (!signal?.aborted) resolve(value); },
       (error) => { if (!signal?.aborted) reject(error); },
     );
   });
@@ -680,7 +713,7 @@ export async function meshExportFileOffThread(shapes: readonly WorkplaneShape[],
     ranOnPage = true;
     return (await import("@/lib/meshExportFile")).meshExportFile([...shapes], format, title, thumbnail, options);
   };
-  if (containsText(shapes)) return onPage();
+  if (containsText(shapes)) return runFallback(onPage);
   const timedOut = new Error(t("status.computeTimedOut"));
   try {
     return await runGeometryTask<MeshExportFile>("meshExport", { shapes: [...shapes], format, title, thumbnail, options }, onPage, () => {
@@ -688,7 +721,7 @@ export async function meshExportFileOffThread(shapes: readonly WorkplaneShape[],
     });
   } catch (error) {
     if (error === timedOut || ranOnPage) throw error;
-    return onPage();
+    return runFallback(onPage);
   }
 }
 
@@ -706,7 +739,7 @@ export function importedShapesFromObjOffThread(fileName: string, text: string, m
  */
 export function exportSolidVolumeOffThread(source: readonly WorkplaneShape[]): Promise<ExportSolidVolume> {
   const onPage = () => exportSolidVolume(source);
-  if (containsText(source)) return onPage();
+  if (containsText(source)) return runFallback(onPage);
   return runGeometryTask("estimate", { source: [...source] }, onPage, () => {
     throw new Error(t("status.computeTimedOut"));
   }, undefined, true);

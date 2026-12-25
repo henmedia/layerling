@@ -7057,7 +7057,7 @@ function getShapePropertiesWithAppLimits(
   if (shape.kind === "pictureFrame") {
     // The box stretches the frame; its own settings build it anew. The three sizes say so behind their i, and the first
     // one that is stretched says it openly (Discussion #2980).
-    const own = pictureFrameNaturalSize(shape.pictureFrame);
+    const own = measuredForView(() => pictureFrameNaturalSize(shape.pictureFrame));
     const stretched = Math.abs(depth - own.depth) > PICTURE_FRAME_STRETCH_TOLERANCE
       ? "length"
       : Math.abs(width - own.width) > PICTURE_FRAME_STRETCH_TOLERANCE
@@ -16587,7 +16587,7 @@ export function BlendCard({ shape, workspace, disabled, onChange, onInteractionA
   // Only its parts and its size count: with every step of a drag the parts would be measured again.
   const { groupedShapes, width, depth, height, size, groupedBaseWidth, groupedBaseDepth, groupedBaseHeight } = shape;
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const widest = useMemo(() => widestRadiusOfBlend(shape), [groupedShapes, width, depth, height, size, groupedBaseWidth, groupedBaseDepth, groupedBaseHeight]);
+  const widest = useMemo(() => measuredForView(() => widestRadiusOfBlend(shape)), [groupedShapes, width, depth, height, size, groupedBaseWidth, groupedBaseDepth, groupedBaseHeight, manifoldRevision()]);
   return (
     <div className="property-card" data-help-section-all="intersection">
       <div className="property-list cylinder-wrap-body">
@@ -16643,7 +16643,8 @@ export function GroupHolesCard({
   onInteractionActiveChange?: (active: boolean) => void;
 }) {
   useLanguage();
-  const holes = useMemo(() => groupRoundHoles(shape), [shape]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- measured again with each kernel that arrives
+  const holes = useMemo(() => measuredForView(() => groupRoundHoles(shape)), [shape, manifoldRevision()]);
   const [oneByOne, setOneByOne] = useState(false);
   const [draftAll, setDraftAll] = useState<number | null>(null);
   const [draftOne, setDraftOne] = useState<{ key: string; diameter: number } | null>(null);

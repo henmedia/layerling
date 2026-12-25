@@ -16,7 +16,7 @@ import {
   type Loop,
 } from "@/lib/archParts/engine";
 import { toCreasedNormals } from "@/lib/creasedNormals";
-import { loadedManifoldRuntime, manifoldRevision, requestManifoldRuntime } from "@/lib/manifoldHandle";
+import { freeManifold, loadedManifoldRuntime, manifoldRevision, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /**
@@ -910,7 +910,7 @@ function joinShells(runtime: ManifoldToplevel, positions: ArrayLike<number>, pie
   } catch {
     return null;
   } finally {
-    made.forEach((value) => value.delete());
+    made.forEach((value) => freeManifold(value));
   }
 }
 

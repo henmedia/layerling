@@ -106,7 +106,7 @@ export function manifoldBrokeOn(what: string | object) {
  */
 export function manifoldGaveUpOn(what: string | object) {
   // What is kept is not made without: a fresh kernel is asked each time, and where it breaks that is an error.
-  if (use === "keep") return false;
+  if (use === "keep" || (use === null && pageTasks > 0)) return false;
   const gaveUp = ((typeof what === "string" ? brokenByKey.get(what) : brokenByObject.get(what))?.times ?? 0) >= 2;
   if (gaveUp) gaveUps += 1;
   return gaveUp;
@@ -248,6 +248,18 @@ export function madeToKeepOrNull<T>(of: object, make: () => T): T | null {
 /** Counts what was told to do without the kernel: a mesh made in between may be a stand-in. */
 export function manifoldGiveUps() {
   return gaveUps;
+}
+
+/** Tasks of the geometry worker that run on the page now (runFallback): what they make is kept, though they wait in between. */
+let pageTasks = 0;
+
+export async function asPageTask<T>(run: () => Promise<T>): Promise<T> {
+  pageTasks += 1;
+  try {
+    return await run();
+  } finally {
+    pageTasks -= 1;
+  }
 }
 
 let standIns = 0;

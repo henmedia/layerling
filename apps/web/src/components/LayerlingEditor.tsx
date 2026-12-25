@@ -127,7 +127,7 @@ import { isUChannel, newUChannelLid, uChannelLidOf, uChannelLidPlay, withTheirLi
 import { DEFAULT_SBC_BOARD, MAX_SBC_BUTTON_REACH, MAX_SBC_CLEARANCE, MAX_SBC_REACH, MAX_SBC_UP_REACH, MIN_SBC_UP_REACH, SBC_BOARD_ORDER, type SbcBoardSettings, type SbcBoardType } from "@/lib/sbcBoards";
 import { DEFAULT_QR_WIDTH, MAX_QR_HEIGHT, MAX_QR_WIDTH, MIN_QR_ENGRAVED_PLATE_THICKNESS, MIN_QR_HEIGHT, MIN_QR_WIDTH, QR_BYTE_CAPACITY, QR_ERROR_CORRECTIONS, QR_STYLES, normalizeQrSettings, qrByteLength, qrMatrix, qrModuleSize, qrModuleTooSmall, qrTextFits, type QrCodeSettings, type QrErrorCorrection, type QrStyle } from "@/lib/qrCode";
 import { iconSourceFromFile, PICTURE_FILE_ACCEPT, picturePixels, type IconSource } from "@/lib/pictureIcon";
-import { forgetManifoldRuntime, loadedManifoldRuntime, madeToKeep, madeToKeepOrNull, manifoldFaults, manifoldRevision, measuredForView, onManifoldReady } from "@/lib/manifoldHandle";
+import { drawnWithManifold, forgetManifoldRuntime, loadedManifoldRuntime, madeToKeep, madeToKeepOrNull, manifoldFaults, manifoldRevision, measuredForView, onManifoldReady } from "@/lib/manifoldHandle";
 import { canApplySketchCornerTreatment } from "@/lib/sketchFilletChamfer";
 import { SKETCH_POLYGON_DEFAULT_SIDES, SKETCH_STAR_DEFAULT_INNER_PERCENT, sketchPrimitiveGeometry, sketchPrimitiveStartSize } from "@/lib/sketchPrimitives";
 import { cloneSketchProfile, orderedSketchPaths, sketchWithPointMode, sketchWithSplitPoints, withSmoothHandlesAfterRemoval, withSmoothSketchHandles } from "@/lib/sketchSmoothHandles";
@@ -5396,10 +5396,10 @@ export function LayerlingEditor({
   const splitFitConnectorKey = splitSession?.mode === "fit" ? JSON.stringify(splitSession.connectors) : "";
   const splitFit = useMemo<SplitFitPlan | null>(
     () => splitSession?.mode === "fit"
-      ? splitFitPlan(splitFitPoints, splitSession.fitBed, splitSession.fitMargin, splitFitConnectorOverhang(splitSession.connectors), pictureFrameSplitKeepClear(splitTargetShapes, splitFitConnectorReach(splitSession.connectors)))
+      ? splitFitPlan(splitFitPoints, splitSession.fitBed, splitSession.fitMargin, splitFitConnectorOverhang(splitSession.connectors), measuredForView(() => pictureFrameSplitKeepClear(splitTargetShapes, splitFitConnectorReach(splitSession.connectors))))
       : null,
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the connectors are read through their key
-    [splitSession?.mode, splitSession?.fitBed.width, splitSession?.fitBed.depth, splitSession?.fitBed.height, splitSession?.fitBed.round, splitSession?.fitMargin, splitFitConnectorKey, splitFitPoints, splitTargetShapes],
+    [splitSession?.mode, splitSession?.fitBed.width, splitSession?.fitBed.depth, splitSession?.fitBed.height, splitSession?.fitBed.round, splitSession?.fitMargin, splitFitConnectorKey, splitFitPoints, splitTargetShapes, manifoldRevision()],
   );
   const splitPlane = useMemo(
     // More than two pieces spread their planes evenly over the selection (Discussion #2244); the position is not used then.
@@ -5419,9 +5419,10 @@ export function LayerlingEditor({
   // By colour (colorSplit.ts): the colours the selection's faces carry, the most area first, or why it has fewer than two.
   const splitColors = useMemo(() => {
     if (splitSession?.mode !== "colors") return null;
-    const source = colorSplitSource(splitTargetShapes.map(coloredGroupAsPaintedBody));
+    const source = measuredForView(() => colorSplitSource(splitTargetShapes.map(coloredGroupAsPaintedBody)));
     return "refusal" in source ? { colors: null, refusal: colorSplitRefusalText(source.refusal) } : { colors: source.colors.map((entry) => entry.color), refusal: null };
-  }, [splitSession?.mode, splitTargetShapes]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- measured again with each kernel that arrives
+  }, [splitSession?.mode, splitTargetShapes, manifoldRevision()]);
   // The split window counts the plane's position from the middle of the plate the parts stand on, as the inspector
   // counts X and Z (Antigravity round 27): on plate 2 and on the plane's own position less that middle along its normal.
   const splitPlateIndex = useMemo(() => (splitTargetShapes.length ? plateOfShapes(workspaceSettings, splitTargetShapes) : 0), [splitTargetShapes, workspaceSettings]);
@@ -5833,18 +5834,17 @@ export function LayerlingEditor({
     [holePatternTool?.settings.form, holePatternTool?.settings.customId, holePatternTool?.sourceId, shapes],
   );
   // The holes a hole pattern would cut, shown on the face until "Create".
-  const holePatternPreview = useMemo(
-    () => (holePatternTool?.face
-      ? holePatternShapes(
-        holePatternTool.face,
-        holePatternCustom ? { ...holePatternTool.settings, ...holePatternCustomFootprint(holePatternCustom) } : holePatternTool.settings,
-        t("holePattern.holeName"),
-        "hole-pattern-preview",
-        holePatternCustom,
-      )
-      : null),
-    [holePatternTool?.face, holePatternTool?.settings, holePatternCustom],
-  );
+  const holePatternPreview = useMemo(() => {
+    const face = holePatternTool?.face;
+    if (!face) return null;
+    const settings = holePatternCustom ? { ...holePatternTool.settings, ...holePatternCustomFootprint(holePatternCustom) } : holePatternTool.settings;
+    // A frame, a ring along the edge or a top layer comes from the kernel: where it breaks on them, the preview is without holes.
+    return measuredForView(() => drawnWithManifold(
+      () => `hole-pattern:${JSON.stringify([isRoundWallFace(face) ? face.round : face.outline, face.workplane, settings])}`,
+      () => holePatternShapes(face, settings, t("holePattern.holeName"), "hole-pattern-preview", holePatternCustom),
+    ));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- made again with each kernel that arrives
+  }, [holePatternTool?.face, holePatternTool?.settings, holePatternCustom, manifoldRevision()]);
   // The frame along the edge (Discussion #1771) shows in the body's own colour while the numbers change.
   const holePatternPreviewFrame = useMemo(() => {
     const frame = holePatternPreview?.frame;
@@ -17083,13 +17083,19 @@ export function LayerlingEditor({
       return;
     }
     const custom = tool.settings.form === "custom" ? holePatternCustomShape(shapesRef.current, tool.sourceId, tool.settings.customId) : null;
-    const plan = holePatternShapes(
-      tool.face,
-      custom ? { ...tool.settings, ...holePatternCustomFootprint(custom) } : tool.settings,
-      t("holePattern.holeName"),
-      undefined,
-      custom,
-    );
+    let plan: ReturnType<typeof holePatternShapes>;
+    try {
+      plan = holePatternShapes(
+        tool.face,
+        custom ? { ...tool.settings, ...holePatternCustomFootprint(custom) } : tool.settings,
+        t("holePattern.holeName"),
+        undefined,
+        custom,
+      );
+    } catch (error) {
+      setNotice(localizedThrownError(error), true);
+      return;
+    }
     if (plan.tooMany || plan.holes.length === 0) {
       setNotice(t(plan.tooMany ? "status.holePatternTooMany" : "status.holePatternNone"));
       return;
@@ -21072,8 +21078,9 @@ export function LayerlingEditor({
 
   /** The selected name tag as its panel shows it: words, font and layers read from its layers as they stand (#215). */
   const selectedNameTag = useMemo(
-    () => (selectedShapes.length === 1 && selectedShape && selectedShape.kind !== "text" && offersTextLayers(selectedShape) ? textLayerStack(selectedShape) : null),
-    [selectedShape, selectedShapes.length],
+    () => (selectedShapes.length === 1 && selectedShape && selectedShape.kind !== "text" && offersTextLayers(selectedShape) ? measuredForView(() => textLayerStack(selectedShape)) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- measured again with each kernel that arrives
+    [selectedShape, selectedShapes.length, manifoldRevision()],
   );
 
   /** Splits the selected text into layers, or builds the selected stack again with new words, font or layers (#215). */
@@ -21160,8 +21167,9 @@ export function LayerlingEditor({
 
   /** The selected icon tag, or a sketch body that can become one, as its card shows it. */
   const selectedIconStack = useMemo(
-    () => (selectedShapes.length === 1 && selectedShape && offersIconLayers(selectedShape) ? iconLayerStack(selectedShape) : null),
-    [selectedShape, selectedShapes.length],
+    () => (selectedShapes.length === 1 && selectedShape && offersIconLayers(selectedShape) ? measuredForView(() => iconLayerStack(selectedShape)) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- measured again with each kernel that arrives
+    [selectedShape, selectedShapes.length, manifoldRevision()],
   );
 
   /**

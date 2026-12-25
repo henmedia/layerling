@@ -14,14 +14,20 @@ import { clearPaintedMeshCache, paintColoursWholeFaces, paintStrokeAt } from "@/
 import { groupedShape } from "@/lib/editorBooleans";
 import { boundsForShapes, clearUnplacedMeshCache, getManifoldRuntime, meshForShape, setManifoldAssetBase } from "@/lib/editorMeshCore";
 import { setLanguage } from "@/lib/i18n";
-import { faceReadPositionsOffThread } from "@/lib/geometryWorker";
+import { buildGroupedShapeOffThread, exportSolidVolumeOffThread, faceReadPositionsOffThread, meshExportFileOffThread, overhangFiguresOffThread } from "@/lib/geometryWorker";
 import { lidGroupStretched } from "@/lib/lidGroup";
-import { drawnWithManifold, dropBrokenManifoldRuntime, forgetManifoldRuntime, loadedManifoldRuntime, madeToKeep, madeToKeepOrNull, manifoldBrokeOn, manifoldFaults, measuredForView, standInsMade } from "@/lib/manifoldHandle";
+import { drawnWithManifold, dropBrokenManifoldRuntime, forgetManifoldRuntime, loadedManifoldRuntime, madeToKeep, madeToKeepOrNull, manifoldBrokeOn, manifoldFaults, measuredForView, onManifoldReady, standInsMade } from "@/lib/manifoldHandle";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { textBackFit, textEdgeFootFloats, textEdgePieceLetters } from "@/lib/textFill";
 import { loadTextFonts } from "@/lib/textFonts";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
+import { colorSplitSource } from "@/lib/colorSplitShapes";
+import { coloredGroupAsPaintedBody } from "@/components/workplane/groupColorsAsPaint";
+import { groupRoundHoles } from "@/lib/groupHoles";
+import { widestRadiusOfBlend } from "@/lib/editorBooleans";
+import { textLayerStack } from "@/lib/editorTextTags";
+import { pictureFrameNaturalSize } from "@/lib/pictureFrameShape";
 import { breakManifold } from "./breakManifold";
 
 /*
@@ -422,13 +428,104 @@ describe("what is drawn with the kernel when it breaks", () => {
     expect(standInsMade()).toBe(before + 1);
     await freshKernel();
     clearUnplacedMeshCache();
+    // Each new kernel breaks as well: nothing whole to hand on.
+    const stop = onManifoldReady(() => { breakManifold(loadedManifoldRuntime()!, 1); });
     breakManifold(await getManifoldRuntime(), 1);
     await expect(faceReadPositionsOffThread({ ...body })).rejects.toThrow("memory access out of bounds");
-    await freshKernel();
+    stop();
+    forgetManifoldRuntime();
+    await getManifoldRuntime();
     expect((await faceReadPositionsOffThread({ ...body })).length).toBeGreaterThan(0);
     const after = standInsMade();
     meshForShape({ ...body });
     expect(standInsMade()).toBe(after);
+  });
+
+  /* Antigravity's seventh round. */
+  it("a task on the page uses the fresh kernel for a body the view gave up on, and makes whole what broke it once", async () => {
+    const dots = canonicalizeShape({ ...shapes.find((entry) => entry.kind === "braille")!, id: "task-dots", text: "seven", brailleText: "seven" } as WorkplaneShape);
+    for (const body of [dots, letters("task-line", TEXTS[0][1])]) {
+      await getManifoldRuntime();
+      const whole = (await faceReadPositionsOffThread(body)).length;
+      for (let round = 0; round < 2; round += 1) {
+        clearUnplacedMeshCache();
+        // Dots are kept with the kernel that made them.
+        forgetManifoldRuntime();
+        breakManifold(await getManifoldRuntime(), 1);
+        measuredForView(() => meshForShape(body));
+      }
+      // Whole, also where the view gave up on it before and left this one alone.
+      forgetManifoldRuntime();
+      await getManifoldRuntime();
+      clearUnplacedMeshCache();
+      expect((await faceReadPositionsOffThread({ ...body })).length, body.id).toBe(whole);
+      // A filled text says itself that the kernel broke on it.
+      if (body.kind === "text") continue;
+      clearUnplacedMeshCache();
+      forgetManifoldRuntime();
+      breakManifold(await getManifoldRuntime(), 1);
+      expect((await faceReadPositionsOffThread({ ...body })).length, body.id).toBe(whole);
+    }
+  });
+
+  it("a task on the page is not told of another one's stand-in", async () => {
+    const body = clamp("beside");
+    const stop = onManifoldReady(() => { breakManifold(loadedManifoldRuntime()!, 1); });
+    try {
+      for (let round = 0; round < 2; round += 1) {
+        clearUnplacedMeshCache();
+        forgetManifoldRuntime();
+        await getManifoldRuntime();
+        const [bad, good, figures] = await Promise.allSettled([faceReadPositionsOffThread({ ...body }), buildGroupedShapeOffThread([box10(), { ...box10(), id: "eleven", x: 4 }], 100_000), overhangFiguresOffThread([box10()], 45)]);
+        expect([bad.status, good.status, figures.status]).toEqual(["rejected", "fulfilled", "fulfilled"]);
+      }
+    } finally {
+      stop();
+      forgetManifoldRuntime();
+    }
+  });
+
+  it("a mesh file and the estimate are written with whole bodies, or not at all", async () => {
+    // Apart from each other: bodies in each other are joined, which makes them anew.
+    const design = [clamp("exported"), { ...letters("exported-letters", {}), x: 200 }];
+    await getManifoldRuntime();
+    const size = (await meshExportFileOffThread(design, "stl", "x")).bytes.length;
+    const volume = await exportSolidVolumeOffThread(design);
+    clearUnplacedMeshCache();
+    forgetManifoldRuntime();
+    breakManifold(await getManifoldRuntime(), 1);
+    expect((await meshExportFileOffThread(design.map((shape) => ({ ...shape })), "stl", "x")).bytes.length).toBe(size);
+    clearUnplacedMeshCache();
+    forgetManifoldRuntime();
+    breakManifold(await getManifoldRuntime(), 1);
+    expect(await exportSolidVolumeOffThread(design.map((shape) => ({ ...shape })))).toEqual(volume);
+    const stop = onManifoldReady(() => { breakManifold(loadedManifoldRuntime()!, 1); });
+    try {
+      clearUnplacedMeshCache();
+      forgetManifoldRuntime();
+      await getManifoldRuntime();
+      await expect(meshExportFileOffThread(design.map((shape) => ({ ...shape })), "stl", "x")).rejects.toThrow("out of bounds");
+      await expect(exportSolidVolumeOffThread(design.map((shape) => ({ ...shape })))).rejects.toThrow("out of bounds");
+    } finally {
+      stop();
+      forgetManifoldRuntime();
+    }
+  });
+
+  it("the panels' measuring of a selected body throws at no call of the kernel", async () => {
+    const parts = ["pictureFrame", "brick", "cagedLadder", "gratingPlatform", "entryStairs", "archPart"].map((kind) => shapes.find((entry) => entry.kind === kind)!);
+    const bodies = [...parts, letters("panel-line", TEXTS[0][1]), letters("panel-fill", TEXTS[4][1])];
+    for (const body of bodies) {
+      const group = inGroup(`panel-${body.id}`, body);
+      const asks: Array<[string, () => unknown]> = [["colours", () => colorSplitSource([group].map(coloredGroupAsPaintedBody))], ["holes", () => groupRoundHoles(group)], ["blend", () => widestRadiusOfBlend(group)], ["layers", () => textLayerStack(group)]];
+      if (body.kind === "pictureFrame") asks.push(["size", () => pictureFrameNaturalSize({ ...body.pictureFrame!, margin: undefined } as typeof body.pictureFrame)]);
+      for (const [name, ask] of asks) for (const at of [1, 2, 3]) {
+        clearUnplacedMeshCache();
+        breakManifold(await getManifoldRuntime(), at);
+        expect(() => measuredForView(ask), `${body.id} ${name} ${at}`).not.toThrow();
+        forgetManifoldRuntime();
+      }
+    }
   });
 
   it("a painted text of spaces only is drawn and chosen as without paint", async () => {

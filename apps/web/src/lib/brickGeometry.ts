@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import type { CrossSection, Manifold, ManifoldToplevel } from "manifold-3d";
 import { toCreasedNormals } from "@/lib/creasedNormals";
-import { loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
+import { freeManifold, loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import { brickAdapterSpots, brickAxleHoleSpots, brickBarPlan, brickGutterGroove, brickStepHeights, brickHingePlan, brickHollowGroups, brickWheelGroove, brickArchOpening, brickCrossHoleOutline, brickCrossOutline, brickFencePlan, brickFrameOpening, brickGearOutline, brickIsAdapter, brickIsMotionPart, brickBodyHeight, brickCells, brickGridX as gridX, brickGridZ as gridZ, brickMeasures, brickNaturalSize, brickPinHoles, brickPinSpots, brickRoundPlan, brickSettings, brickSlopeProfile, brickStudCentres, brickTubeSpots as tubeSpots, type BrickFields, type BrickMeasures, type BrickSettings } from "@/lib/brick";
 
 /**
@@ -384,7 +384,7 @@ function triangles(rt: Runtime, fields: BrickFields): Float32Array | null {
   } catch {
     return null;
   } finally {
-    made.forEach((value) => value.delete());
+    made.forEach((value) => freeManifold(value));
   }
 }
 

@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import type { CrossSection, Manifold, ManifoldToplevel } from "manifold-3d";
 import { toCreasedNormals } from "@/lib/creasedNormals";
-import { loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
+import { freeManifold, loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import { gratingPlatformLayout, type GratingPlatformBox, type GratingPlatformFields, type GratingPlatformLayout } from "@/lib/gratingPlatform";
 
 /**
@@ -92,7 +92,7 @@ function joined(runtime: ManifoldToplevel, pieces: Piece[]): Float32Array | null
   } catch {
     return null;
   } finally {
-    made.forEach((value) => value.delete());
+    made.forEach((value) => freeManifold(value));
   }
 }
 
@@ -356,7 +356,7 @@ function joinedCrossSection(runtime: ManifoldToplevel, layout: GratingPlatformLa
   } catch {
     return null;
   } finally {
-    made.forEach((value) => value.delete());
+    made.forEach((value) => freeManifold(value));
   }
 }
 

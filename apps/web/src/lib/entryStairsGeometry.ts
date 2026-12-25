@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import type { ManifoldToplevel } from "manifold-3d";
 import { toCreasedNormals } from "@/lib/creasedNormals";
-import { loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
+import { freeManifold, loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import { entryStairsLayout, type EntryStairsFields, type EntryStairsLayout } from "@/lib/entryStairs";
 
 /**
@@ -175,7 +175,7 @@ function joined(runtime: ManifoldToplevel, pieces: Piece[]): Float32Array | null
   } catch {
     return null;
   } finally {
-    made.forEach((value) => value.delete());
+    made.forEach((value) => freeManifold(value));
   }
 }
 

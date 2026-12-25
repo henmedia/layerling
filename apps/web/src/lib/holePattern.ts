@@ -4,7 +4,7 @@
  * axis - so the editor and the tests share one calculation.
  */
 import type { ManifoldToplevel } from "manifold-3d";
-import { loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
+import { freeManifold, loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import { seededRandom } from "@/lib/surfaceTextureCracks";
 import { DEFAULT_TEARDROP_TIP_ANGLE, teardropContourPoints, teardropHeightForTipAngle } from "@/lib/teardropGeometry";
 
@@ -1119,7 +1119,7 @@ export function insetFaceLoops(runtime: ManifoldToplevel, loops: readonly Point2
     made.push(simple);
     return simple.toPolygons().map((polygon) => polygon.map((point) => ({ u: point[0], v: point[1] }))).filter((loop) => loop.length >= 3);
   } finally {
-    made.forEach((section) => section.delete());
+    made.forEach((section) => freeManifold(section));
   }
 }
 
@@ -1723,7 +1723,7 @@ function perimeterRing(
     made.push(simple);
     polygons = simple.toPolygons().map((polygon) => polygon.map((point) => ({ u: point[0], v: point[1] })));
   } finally {
-    made.forEach((section) => section.delete());
+    made.forEach((section) => freeManifold(section));
   }
   if (!polygons.length) return none;
   let line = polygons.reduce((best, polygon) => (Math.abs(loopArea(polygon)) > Math.abs(loopArea(best)) ? polygon : best));

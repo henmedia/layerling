@@ -35,7 +35,7 @@ import { isCountersinkOf, screwHoleFields, screwHoleSizesFor, type ScrewHoleSize
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { createLocalId } from "@/lib/localIds";
 import { tubeProfilesOf } from "@/lib/tubeProfile";
-import { loadedManifoldRuntime } from "@/lib/manifoldHandle";
+import { freeManifold, loadedManifoldRuntime } from "@/lib/manifoldHandle";
 import { canonicalizeShape, shapeDepth, shapeWidth, withHoleMode } from "@/lib/workplaneShapes";
 import type { ShapeKind, WorkplaneShape } from "@/types/layerling";
 
@@ -834,7 +834,7 @@ function faceSlab(face: PerforableFace, height: number, border: number | null, n
       }
     }
   } finally {
-    made.forEach((item) => item.delete());
+    made.forEach((item) => freeManifold(item));
   }
   if (positions.length < 9) return null;
   // A mesh object standing on its lowest point, as the scene keeps them.

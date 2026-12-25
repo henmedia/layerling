@@ -1,3 +1,4 @@
+import { freeManifold } from "@/lib/manifoldHandle";
 import * as THREE from "three";
 import type { Manifold as ManifoldSolid, ManifoldToplevel } from "manifold-3d";
 import { toCreasedNormals } from "@/lib/creasedNormals";
@@ -76,6 +77,6 @@ export function pipeClampDoubleGeometry(runtime: ManifoldToplevel, plan: PipeCla
   } catch {
     return null;
   } finally {
-    new Set(made).forEach((value) => value.delete());
+    new Set(made).forEach((value) => freeManifold(value));
   }
 }

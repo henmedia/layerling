@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { toCreasedNormals } from "@/lib/creasedNormals";
 import type { ManifoldToplevel } from "manifold-3d";
-import { loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
+import { freeManifold, loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import { weldFlatScaled } from "@/lib/gridWeld";
 import { segmentSegmentDistance } from "@/lib/holePattern";
 import { findSketchOutlineIntersection } from "@/lib/sketchProfileValidation";
@@ -1241,7 +1241,7 @@ export function gridfinityOutlineFromLoops(runtime: ManifoldToplevel, loops: Rea
     if (outer.length > 1) return { error: "several" };
     return { points: outer[0] };
   } finally {
-    new Set(made).forEach((value) => value.delete());
+    new Set(made).forEach((value) => freeManifold(value));
   }
 }
 
@@ -5702,7 +5702,7 @@ function gridfinityOverhangTriangles(runtime: ManifoldToplevel, plan: Gridfinity
     // The bin is drawn without its overhang's ring or chamfer rather than not at all.
     return inner;
   } finally {
-    new Set(made).forEach((value) => value.delete());
+    new Set(made).forEach((value) => freeManifold(value));
   }
 }
 
@@ -5915,7 +5915,7 @@ function gridfinityInnerLabelledTriangles(runtime: ManifoldToplevel, shape: Grid
     // The bin is drawn without its shelves, scoops, notches, pockets and stoppers, a rim tray closed, rather than not at all.
     return base;
   } finally {
-    new Set(made).forEach((value) => value.delete());
+    new Set(made).forEach((value) => freeManifold(value));
   }
 }
 
@@ -5993,7 +5993,7 @@ export function gridfinityCutSockets(runtime: ManifoldToplevel, bodyTriangles: V
   } catch {
     return bodyTriangles;
   } finally {
-    new Set(made).forEach((value) => value.delete());
+    new Set(made).forEach((value) => freeManifold(value));
   }
 }
 
@@ -6074,7 +6074,7 @@ function gridfinitySwallowtailTriangles(runtime: ManifoldToplevel, plan: Gridfin
     // The plate is drawn on its floor without its pockets rather than not at all.
     return plateTriangles;
   } finally {
-    new Set(made).forEach((value) => value.delete());
+    new Set(made).forEach((value) => freeManifold(value));
   }
 }
 
