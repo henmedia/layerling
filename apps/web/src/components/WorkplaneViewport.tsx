@@ -5300,9 +5300,15 @@ export function WorkplaneViewport({
           if (face && stray) face.visible = true;
         }
       };
-      const cutFace = syncViewSectionNowRef.current();
+      const faceToCome = syncViewSectionNowRef.current();
       const colorsToCome = partColorsDrawn(state);
-      const faceToCome = colorsToCome ? colorsToCome.then(() => syncViewSectionNowRef.current()) : cutFace;
+      if (colorsToCome) {
+        return colorsToCome.then(async () => {
+          // The cut face of the bodies as they are drawn now.
+          if (threeRef.current === state) await syncViewSectionNowRef.current();
+          return threeRef.current === state ? draw() : "";
+        });
+      }
       // The view may have been closed while the picture waited: there is nothing to draw then.
       return faceToCome ? faceToCome.then(() => (threeRef.current === state ? draw() : "")) : draw();
     };
