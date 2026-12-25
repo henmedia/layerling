@@ -248,6 +248,77 @@ export function normalizeGlyphContours(contours: Contour[], runtime?: ManifoldTo
 }
 
 type SampledContour = { contour: Contour; points: Point[]; area: number };
+type YBandIndex = { minY: number; scale: number; bands: number; buckets: number[][] };
+type BoxedContour = SampledContour & { minX: number; maxX: number; minY: number; maxY: number; absArea: number; yIndex?: YBandIndex | null };
+
+function buildYBandIndex(polygon: Point[], minY: number, maxY: number): YBandIndex | null {
+  const span = maxY - minY;
+  if (!(span > 0)) return null;
+  const bands = Math.min(128, Math.max(16, Math.floor(polygon.length / 8)));
+  const scale = bands / span;
+  if (!(scale > 0 && Number.isFinite(scale))) return null;
+  const buckets: number[][] = Array.from({ length: bands }, () => []);
+  const len = polygon.length;
+  for (let i = 0, j = len - 1; i < len; j = i, i += 1) {
+    const ay = polygon[i].y;
+    const by = polygon[j].y;
+    if (ay === by) continue;
+    const lo = ay < by ? ay : by;
+    const hi = ay < by ? by : ay;
+    const raw0 = Math.floor((lo - minY) * scale);
+    const raw1 = Math.floor((hi - minY) * scale);
+    const b0 = raw0 < 0 ? 0 : raw0 >= bands ? bands - 1 : raw0;
+    const b1 = raw1 < 0 ? 0 : raw1 >= bands ? bands - 1 : raw1;
+    for (let b = b0; b <= b1; b += 1) buckets[b].push(i);
+  }
+  return { minY, scale, bands, buckets };
+}
+
+function pointInIndexedPolygon(point: Point, polygon: Point[], index: YBandIndex): boolean {
+  const py = point.y;
+  const raw = Math.floor((py - index.minY) * index.scale);
+  const bucket = index.buckets[raw < 0 ? 0 : raw >= index.bands ? index.bands - 1 : raw];
+  const px = point.x;
+  const len = polygon.length;
+  let inside = false;
+  for (let k = 0; k < bucket.length; k += 1) {
+    const i = bucket[k];
+    const a = polygon[i];
+    const b = polygon[i === 0 ? len - 1 : i - 1];
+    if ((a.y > py) !== (b.y > py) && px < ((b.x - a.x) * (py - a.y)) / (b.y - a.y) + a.x) inside = !inside;
+  }
+  return inside;
+}
+
+function mostlyInside(points: Point[], other: BoxedContour): boolean {
+  const total = points.length;
+  const needed = Math.floor(total / 2) + 1;
+  let inside = 0;
+  if (other.points.length >= 64) {
+    if (other.yIndex === undefined) other.yIndex = buildYBandIndex(other.points, other.minY, other.maxY);
+    const yIndex = other.yIndex;
+    if (yIndex) {
+      for (let p = 0; p < total; p += 1) {
+        if (pointInIndexedPolygon(points[p], other.points, yIndex)) {
+          inside += 1;
+          if (inside >= needed) return true;
+        } else if (inside + (total - 1 - p) < needed) {
+          return false;
+        }
+      }
+      return false;
+    }
+  }
+  for (let p = 0; p < total; p += 1) {
+    if (pointInPolygon(points[p], other.points)) {
+      inside += 1;
+      if (inside >= needed) return true;
+    } else if (inside + (total - 1 - p) < needed) {
+      return false;
+    }
+  }
+  return false;
+}
 
 /**
  * Each contour turned the way its place asks for: outer or hole by how many other contours hold it, an outer
@@ -256,16 +327,27 @@ type SampledContour = { contour: Contour; points: Point[]; area: number };
  * its letter starts on the letter's edge, and judged by that point alone it was taken for a hole.
  */
 function orientedByNesting(sampled: SampledContour[]) {
-  const boxed = sampled.filter((entry) => Math.abs(entry.area) > 1e-6).map((entry) => ({ ...entry, ...pointsBox(entry.points) }));
-  return boxed.map((entry, index, kept) => {
-    const holders = kept.filter((other, otherIndex) =>
-      otherIndex !== index
-      && Math.abs(other.area) > Math.abs(entry.area)
-      && other.minX <= entry.minX && other.maxX >= entry.maxX && other.minY <= entry.minY && other.maxY >= entry.maxY
-      && entry.points.filter((point) => pointInPolygon(point, other.points)).length * 2 > entry.points.length);
+  const boxed: BoxedContour[] = [];
+  for (const entry of sampled) {
+    const absArea = Math.abs(entry.area);
+    if (absArea > 1e-6) boxed.push({ ...entry, ...pointsBox(entry.points), absArea });
+  }
+  return boxed.map((entry, index) => {
+    const holders: number[] = [];
+    for (let otherIndex = 0; otherIndex < boxed.length; otherIndex += 1) {
+      if (otherIndex === index) continue;
+      const other = boxed[otherIndex];
+      if (
+        other.absArea > entry.absArea
+        && other.minX <= entry.minX && other.maxX >= entry.maxX && other.minY <= entry.minY && other.maxY >= entry.maxY
+        && mostlyInside(entry.points, other)
+      ) {
+        holders.push(otherIndex);
+      }
+    }
     const wantsClockwise = holders.length % 2 === 0;
     const turned = wantsClockwise !== entry.area < 0;
-    return { contour: turned ? reverseContour(entry.contour) : entry.contour, turned, hole: !wantsClockwise, holders: holders.map((holder) => kept.indexOf(holder)), size: Math.abs(entry.area) };
+    return { contour: turned ? reverseContour(entry.contour) : entry.contour, turned, hole: !wantsClockwise, holders, size: entry.absArea };
   });
 }
 
