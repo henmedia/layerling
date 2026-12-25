@@ -1,0 +1,72 @@
+// @vitest-environment jsdom
+import { act, createElement } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { ShapeInspector } from "@/components/workplane/ShapeInspector";
+import { makeShapeFromAsset } from "@/lib/shapeCatalog";
+import { shapeDefaultsAsset } from "@/lib/shapeDefaults";
+import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
+import type { ShapeCustomization, WorkplaneShape } from "@/types/layerling";
+
+/* The rows of an egg's joint in the panel (Discussion #3018): their reset arrows, and what other parts take along. */
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+if (!HTMLElement.prototype.scrollTo) HTMLElement.prototype.scrollTo = () => {};
+
+let root: Root | null = null;
+let host: HTMLElement | null = null;
+afterEach(() => {
+  act(() => root?.unmount());
+  host?.remove();
+  root = null;
+  host = null;
+});
+
+function render(fields: ShapeCustomization, patch: Partial<WorkplaneShape> = {}) {
+  const shape = { ...makeShapeFromAsset(shapeDefaultsAsset("egg")!, undefined, fields), id: "egg", ...patch } as WorkplaneShape;
+  const onUpdate = vi.fn();
+  host = document.createElement("div");
+  document.body.appendChild(host);
+  root = createRoot(host);
+  act(() => root!.render(createElement(ShapeInspector, {
+    shape, snap: 1, snapOpen: false, workspace: DEFAULT_WORKPLANE_WORKSPACE, onUpdate, onSnapChange: vi.fn(), onSnapOpenChange: vi.fn(),
+  })));
+  const label = (text: string) => [...host!.querySelectorAll("span")].find((entry) => entry.textContent?.startsWith(text)) ?? null;
+  const arrow = (text: string) => [...host!.querySelectorAll("span")].find((entry) => entry.textContent?.startsWith(text) && entry.querySelector(":scope > .property-reset"))?.querySelector<HTMLElement>(".property-reset") ?? null;
+  const parts = [...host.querySelectorAll("select")].find((entry) => [...entry.options].some((option) => option.value === "slip"))!;
+  return { label, arrow, parts, onUpdate };
+}
+
+describe("the joint of an egg in the panel", () => {
+  it("has a row for the ridge only where halves click, without an arrow on a new egg, a small one too", () => {
+    for (const size of [{}, { eggWidth: 20, eggHeight: 30, eggNeck: 4 }]) {
+      const { label, arrow } = render({ eggParts: "click", ...size });
+      expect(label("Ridge overlap")).not.toBeNull();
+      expect(arrow("Ridge overlap")).toBeNull();
+      expect(arrow("Clearance")).toBeNull();
+      act(() => root!.unmount());
+      host!.remove();
+    }
+    expect(render({ eggParts: "slip" }).label("Ridge overlap")).toBeNull();
+  });
+
+  it("takes the ridge of an older egg back to a new one's, and a slipped egg's clearance to its own start", () => {
+    const old = render({ eggParts: "click" }, { eggBead: undefined });
+    act(() => old.arrow("Ridge overlap")!.click());
+    expect(old.onUpdate.mock.calls[0][0]).toMatchObject({ eggBead: 0.15 });
+    act(() => root!.unmount());
+    host!.remove();
+    const slip = render({ eggParts: "slip" }, { eggGap: 0.3 });
+    act(() => slip.arrow("Clearance")!.click());
+    expect(slip.onUpdate.mock.calls[0][0]).toMatchObject({ eggGap: 0.1 });
+  });
+
+  it("gives other parts their own start", () => {
+    const { parts, onUpdate } = render({});
+    act(() => {
+      parts.value = "slip";
+      parts.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    expect(onUpdate.mock.calls[0][0]).toMatchObject({ eggParts: "slip", eggGap: 0.1 });
+  });
+});

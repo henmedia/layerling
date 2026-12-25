@@ -11,7 +11,7 @@ import { setLanguage } from "@/lib/i18n";
 import { mcpPulleySizePatch } from "@/lib/mcpShapeSettings";
 import { MESSAGES_DE } from "@/lib/messages.de";
 import { horizontalPlacementWorkplane, type PlacementWorkplane } from "@/lib/placementWorkplane";
-import { withPrinterPlay } from "@/lib/printerPlay";
+import { fromPrinterPlay, withPrinterPlay } from "@/lib/printerPlay";
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { makeShapeFromAsset } from "@/lib/shapeCatalog";
 import { shapeDefaultsAsset, shapeDefaultsFromShape } from "@/lib/shapeDefaults";
@@ -373,6 +373,10 @@ describe("the egg as an exact body", () => {
     expect(made({ eggParts: "slip" }, 0.3).eggGap).toBe(0.15);
     expect(made({ eggParts: "screw" }, 0.3).eggGap).toBe(0.3);
     expect(made({ eggParts: "slip", eggGap: 0.2 }, 0.3).eggGap).toBe(0.2);
+    // Also from a play beyond the gap's range the new egg says where its gap comes from.
+    for (const play of [0, 0.05, 0.3, 1]) for (const eggParts of ["screw", "slip", "click"] as const) {
+      expect(fromPrinterPlay("egg.gap", made({ eggParts }, play).eggGap!, play, { eggParts }), `${eggParts} ${play}`).toBe(true);
+    }
 
     expect(eggPartsPatch({ eggGap: 0.2, eggBead: 0.15 }, "slip")).toEqual({ eggParts: "slip", eggGap: 0.1 });
     expect(eggPartsPatch({ eggParts: "slip", eggGap: 0.1 }, "screw")).toEqual({ eggParts: "screw", eggGap: 0.2 });

@@ -828,9 +828,9 @@ import {
   bearingMeasures,
 } from "@/lib/bearingGeometry";
 import {
-  EGG_HOLE_SHARE, EGG_PARTS, MAX_EGG_BASE, MAX_EGG_HOLE, MAX_EGG_NECK, MAX_EGG_WALL, MAX_EGG_WIDEST, MIN_EGG_BEAD, MIN_EGG_GAP, MIN_EGG_HALVES_HEIGHT,
+  DEFAULT_EGG_BEAD, EGG_HOLE_SHARE, EGG_PARTS, MAX_EGG_BASE, MAX_EGG_HOLE, MAX_EGG_NECK, MAX_EGG_WALL, MAX_EGG_WIDEST, MIN_EGG_BEAD, MIN_EGG_GAP, MIN_EGG_HALVES_HEIGHT,
   MIN_EGG_HALVES_WIDTH, MIN_EGG_NECK, MIN_EGG_PITCH, MIN_EGG_SIZE, MIN_EGG_WALL, MIN_EGG_WIDEST, eggFootprint, eggHasHalves, eggNeckLimit, eggPlan, eggSize, eggWallLimit,
-  eggPartsPatch, normalizeEggBase, normalizeEggBead, normalizeEggGap, normalizeEggHole, normalizeEggNeck, normalizeEggParts, normalizeEggPitch, normalizeEggWall, normalizeEggWidest, type EggParts,
+  eggGapStart, eggPartsPatch, normalizeEggBase, normalizeEggBead, normalizeEggGap, normalizeEggHole, normalizeEggNeck, normalizeEggParts, normalizeEggPitch, normalizeEggWall, normalizeEggWidest, type EggParts,
 } from "@/lib/eggPlan";
 import {
   MAX_EGG_TEETH, MIN_EGG_CRACK_DEPTH, MIN_EGG_CRACK_WIDTH, MIN_EGG_TEETH, MIN_EGG_TOOTH_HEIGHT,
@@ -6750,8 +6750,8 @@ function getShapePropertiesWithAppLimits(
       ...(joint ? [
         { id: "eggNeck", label: t("prop.eggNeck"), value: joint.neck, min: MIN_EGG_NECK, max: Math.min(MAX_EGG_NECK, eggNeckLimit(plan.eggHeight, shape.eggWidest)), step: 0.5, hint: t("prop.eggNeckHint"), onChange: (value: number) => applyEgg({ eggNeck: normalizeEggNeck(value) }) },
         ...(joint.kind === "screw" ? [{ id: "eggPitch", label: t("prop.pitch"), value: joint.pitch, min: Math.min(MIN_EGG_PITCH, joint.pitchLimit), max: Math.max(MIN_EGG_PITCH, joint.pitchLimit), step: 0.1, onChange: (value: number) => applyEgg({ eggPitch: normalizeEggPitch(value) }) }] : []),
-        { id: "eggGap", label: t("prop.bearingClearance"), value: joint.gap, min: MIN_EGG_GAP, max: joint.gapLimit, step: 0.05, hint: t("prop.eggGapHint"), onChange: (value: number) => applyEgg({ eggGap: normalizeEggGap(value) }) },
-        ...(joint.kind === "click" ? [{ id: "eggBead", label: t("prop.eggBead"), value: joint.bite, min: Math.min(MIN_EGG_BEAD, joint.biteLimit), max: joint.biteLimit, step: 0.01, hint: t("prop.eggBeadHint"), onChange: (value: number) => applyEgg({ eggBead: normalizeEggBead(value) }) }] : []),
+        { id: "eggGap", label: t("prop.bearingClearance"), value: joint.gap, min: MIN_EGG_GAP, max: joint.gapLimit, startsWith: eggGapStart(joint.kind), step: 0.05, hint: t("prop.eggGapHint"), onChange: (value: number) => applyEgg({ eggGap: normalizeEggGap(value) }) },
+        ...(joint.kind === "click" ? [{ id: "eggBead", label: t("prop.eggBead"), value: joint.bite, min: Math.min(MIN_EGG_BEAD, joint.biteLimit), max: joint.biteLimit, startsWith: DEFAULT_EGG_BEAD, step: 0.01, hint: t("prop.eggBeadHint"), onChange: (value: number) => applyEgg({ eggBead: normalizeEggBead(value) }) }] : []),
       ] : []),
     ];
   }

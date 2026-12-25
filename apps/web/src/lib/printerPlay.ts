@@ -175,10 +175,10 @@ export function printerPlayStart(id: PrinterPlaySettingId, play: number | null):
   return roundPlay(setting.takes === "total" ? 2 * play : play);
 }
 
-/** What a setting of a shape with these fields starts from: printerPlayStart, but for an egg whose halves slip together. */
+/** What a setting of a shape with these fields starts from: printerPlayStart, but an egg's gap goes by its parts and stays in its range. */
 function shapeSettingStart(id: PrinterPlaySettingId, play: number | null, fields?: Pick<ShapeCustomization, "eggParts">): number | null {
   const start = printerPlayStart(id, play);
-  return id === "egg.gap" && start !== null && fields?.eggParts === "slip" ? eggGapStart("slip", play) : start;
+  return id === "egg.gap" && start !== null ? eggGapStart(fields?.eggParts, play) : start;
 }
 
 /**
