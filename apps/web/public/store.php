@@ -2693,15 +2693,20 @@ foreach ($_GET as $value) {
     }
 }
 
+// HEAD is answered as GET, as the Node route does; PHP sends the headers alone.
+$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+if ($method === 'HEAD') {
+    $method = 'GET';
+}
+
 // The origins allowed to use the embedding messages `open` and `saved` (docs/EMBEDDING.md, Discussion #2536). Asked
 // by a framed editor only; answered before the folder is looked at, as the Node route does. An empty list keeps both
 // messages off.
-if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && ($_GET['embedHost'] ?? '') === '1') {
+if ($method === 'GET' && ($_GET['embedHost'] ?? '') === '1') {
     send_json(['embedHostOrigins' => embed_host_origins()]);
 }
 
 $root = store_root();
-$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
 if ($root === null && is_dir(store_base_path())) {
     // The folder is there, but a signed-in user's own folder in it could not be made (LAYERLING_USER_HEADER):

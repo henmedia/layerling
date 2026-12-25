@@ -94,5 +94,18 @@ for (const server of ["the Node route", "store.php"] as const) {
       expect(wide.file?.fileName).toBe(`${"b".repeat(113)} t.stl`);
       expect((await ask("POST", { exportFile: "plain name.stl" }, "solid x\nendsolid x\n")).file?.fileName).toBe("plain name.stl");
     });
+
+    it("answers a HEAD request as it does a GET, without a body", async () => {
+      await fs.writeFile(path.join(store, "Box.lyl"), design);
+      for (const query of [{}, { fileName: "Box.lyl" }, { all: "1" }, { embedHost: "1" }, { path: "not there" }] as Array<Record<string, string>>) {
+        const asked = await send("GET", query);
+        await asked.arrayBuffer();
+        const head = await send("HEAD", query);
+        expect(head.status, JSON.stringify(query)).toBe(asked.status);
+        expect(head.headers.get("etag")).toBe(asked.headers.get("etag"));
+        if (server === "store.php") expect((await head.arrayBuffer()).byteLength).toBe(0);
+      }
+      expect(await onDisk()).toEqual(["Box.lyl"]);
+    });
   });
 }
