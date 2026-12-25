@@ -31,6 +31,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Icon tag: the whole picture as the icon (Discussion #3059):** Under **Traced from** there is a third choice for a PNG on a transparent background, **Whole picture**: everything that is not transparent becomes the icon, dark and light parts alike, as the import has done it since #1199. A grey drawing keeps all its parts; before, either its dark or its light ones were missing. The icon is one solid shape without the lines inside the drawing. For a picture without transparency the choice is greyed out and a line says why. What is chosen at first stays as it was.
 
+- **Icon tag: "Another file…" asks for the part of a picture too (Discussion #3059):** With a PNG or JPG the button on an icon tag's card took the dark or the light part by itself, so a grey drawing lost its other parts there. The icon tag window now opens with the picture, shows the outline and lets you choose **Dark part**, **Light part** or **Whole picture**; OK puts it on the tag, which keeps its layers, width and place. A drawn SVG still goes onto the tag at once.
+
 ### View and handling
 
 - **Position boxes look different from size boxes (Discussion #3042, jwv2d7r4kn-star):** The numbers that say where a selection stands now have a dashed edge and the axis in front, **X** 58.55 for example: the distances to the origin, the height above the workplane and the way moved. The sizes keep their solid edge and the bare number. With **Dimension boxes in axis colours** on, both kinds looked the same before.

@@ -3956,6 +3956,8 @@ export function LayerlingEditor({
   const [topPanel, setTopPanel] = useState<TopPanel>(null);
   /** The icon tag window: an SVG file, its width and OK (the library's Icon tag). */
   const [iconTagPanelOpen, setIconTagPanelOpen] = useState(false);
+  /** Set while the icon tag window chooses the part of a picture for a tag that stands already ("Another file"). */
+  const [iconTagReplace, setIconTagReplace] = useState<{ id: string; opened: number; source: IconSource; fileName: string } | null>(null);
   const [qrCodePanelOpen, setQrCodePanelOpen] = useState(false);
   const [toolInsertPanelOpen, setToolInsertPanelOpen] = useState(false);
   // The tool insert the window was opened again for from its properties panel (Discussion #2427); null makes a new one.
@@ -5449,6 +5451,7 @@ export function LayerlingEditor({
     if (asset.id === iconTagAsset.id) {
       setQrCodePanelOpen(false);
       setToolInsertPanelOpen(false);
+      setIconTagReplace(null);
       setIconTagPanelOpen(true);
       return;
     }
@@ -9568,6 +9571,7 @@ export function LayerlingEditor({
       if (asset.id === iconTagAsset.id) {
         setQrCodePanelOpen(false);
         setToolInsertPanelOpen(false);
+        setIconTagReplace(null);
         setIconTagPanelOpen(true);
         return;
       }
@@ -21261,20 +21265,37 @@ export function LayerlingEditor({
     );
   }, [commitShapes, refuseLockedSelection, selectedShape, selectedShapes.length]);
 
-  /** Another SVG on the selected icon tag: its layers, width and place stay, the icon and the name change. */
-  const replaceIconSvg = useCallback(async (file: File) => {
-    const current = selectedShapes.length === 1 && selectedShape?.layeredIcon ? selectedShape : null;
-    const stack = current ? iconLayerStack(current) : null;
+  const iconTagCreateRunRef = useRef(0);
+  /** Another icon on an icon tag: its layers, width and place stay, the icon and the name change. */
+  const putIconOnTag = useCallback(async (id: string, source: IconSource, stillWanted: () => boolean = () => true) => {
+    const current = shapesRef.current.find((shape) => shape.id === id);
+    const stack = current?.layeredIcon ? iconLayerStack(current) : null;
     if (!current || !stack) return;
     const sourceProjectId = projectInfoRef.current.projectId;
     const sourceFingerprint = projectShapesFingerprint([current]);
-    const source = await iconSourceFromFile(file);
     const { area, name } = await svgIconArea(source.name, source.svg, stack.width, Boolean(source.picture));
     const next = await layeredIconShape(area, stack.layers, stack.place, stack.ids, current.id, withNewName(current, name), stack.keyring, stack.flush, stack.back);
     const liveTarget = shapesRef.current.find((shape) => shape.id === current.id);
-    if (projectInfoRef.current.projectId !== sourceProjectId || !liveTarget || bodyLocked(liveTarget) || projectShapesFingerprint([liveTarget]) !== sourceFingerprint) return;
+    if (!stillWanted() || projectInfoRef.current.projectId !== sourceProjectId || !liveTarget || bodyLocked(liveTarget) || projectShapesFingerprint([liveTarget]) !== sourceFingerprint) return;
     commitShapes(shapesRef.current.map((shape) => (shape.id === current.id ? next : shape)), [next.id], t("status.iconReplaced", { name }));
-  }, [commitShapes, selectedShape, selectedShapes.length]);
+  }, [commitShapes]);
+
+  /** "Another file" on the icon tag card: a drawing goes straight onto the tag, for a picture the window asks which part of it (Discussion #3059). */
+  const replaceIconSvg = useCallback(async (file: File) => {
+    const current = selectedShapes.length === 1 && selectedShape?.layeredIcon ? selectedShape : null;
+    if (!current) return;
+    const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceFingerprint = projectShapesFingerprint([current]);
+    const source = await iconSourceFromFile(file);
+    const liveTarget = shapesRef.current.find((shape) => shape.id === current.id);
+    if (projectInfoRef.current.projectId !== sourceProjectId || !liveTarget || bodyLocked(liveTarget) || projectShapesFingerprint([liveTarget]) !== sourceFingerprint) return;
+    if (!source.picture) return putIconOnTag(current.id, source);
+    setQrCodePanelOpen(false);
+    setToolInsertPanelOpen(false);
+    // Counted, so that a second file for the same tag starts the window anew.
+    setIconTagReplace({ id: current.id, opened: ++iconTagCreateRunRef.current, source, fileName: file.name });
+    setIconTagPanelOpen(true);
+  }, [putIconOnTag, selectedShape, selectedShapes.length]);
 
   /** The icon tag card's wiring for the selected sketch body or icon tag; null for anything else. */
   const iconTagControls = useMemo<IconTagControls | null>(() => {
@@ -21293,13 +21314,18 @@ export function LayerlingEditor({
     };
   }, [layerSelectedIcon, makeIconTags, replaceIconSvg, selectedIconStack, selectedShape, workspaceSettings.depth, workspaceSettings.width]);
 
-  const iconTagCreateRunRef = useRef(0);
   const qrCodeCreateRunRef = useRef(0);
   const toolInsertCreateRunRef = useRef(0);
   const toolInsertAbortRef = useRef<AbortController | null>(null);
   useEffect(() => {
-    if (!iconTagPanelOpen) iconTagCreateRunRef.current += 1;
+    if (iconTagPanelOpen) return;
+    iconTagCreateRunRef.current += 1;
+    setIconTagReplace(null);
   }, [iconTagPanelOpen]);
+  // The tag the window is for was deleted, undone or left with its design: nothing to put the picture on.
+  useEffect(() => {
+    if (iconTagReplace && !shapes.some((shape) => shape.id === iconTagReplace.id)) setIconTagPanelOpen(false);
+  }, [iconTagReplace, shapes]);
   useEffect(() => {
     if (!qrCodePanelOpen) qrCodeCreateRunRef.current += 1;
   }, [qrCodePanelOpen]);
@@ -21327,6 +21353,15 @@ export function LayerlingEditor({
     commitShapes([...shapesRef.current, tag], [tag.id], t("status.iconTagAdded", { name: displayShapeName(tag) }));
     setIconTagPanelOpen(false);
   }, [commitShapes, ontoActivePlate]);
+
+  /** The icon tag window's OK when it was opened by "Another file": the icon goes onto the tag that stands. */
+  const replaceIconFromWindow = useCallback(async (source: IconSource) => {
+    if (!iconTagReplace) return;
+    const run = ++iconTagCreateRunRef.current;
+    const stillWanted = () => iconTagCreateRunRef.current === run && !historyViewStateRef.current;
+    await putIconOnTag(iconTagReplace.id, source, stillWanted);
+    if (stillWanted()) setIconTagPanelOpen(false);
+  }, [iconTagReplace, putIconOnTag]);
 
   /** The QR code window's OK (#553): the code as a new body on the plate's middle, selected. */
   const createQrCode = useCallback(async (settings: QrCodeSettings, width: number) => {
@@ -33461,7 +33496,12 @@ export function LayerlingEditor({
         />
       ) : null}
       {iconTagPanelOpen && !historyViewState ? (
-        <IconTagPanel onClose={() => setIconTagPanelOpen(false)} onCreate={createIconTag} />
+        <IconTagPanel
+          key={iconTagReplace?.opened ?? "new"}
+          replacing={iconTagReplace ?? undefined}
+          onClose={() => setIconTagPanelOpen(false)}
+          onCreate={iconTagReplace ? replaceIconFromWindow : createIconTag}
+        />
       ) : null}
       {qrCodePanelOpen && !historyViewState ? (
         <QrCodePanel onClose={() => setQrCodePanelOpen(false)} onCreate={createQrCode} />

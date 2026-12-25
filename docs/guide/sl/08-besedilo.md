@@ -165,7 +165,7 @@ Kartica {{ui:iconTag.title}} na vrhu nastavitev vsebuje:
 
 SVG potrebuje sklenjene obrise; risba samo iz odprtih črt ne more postati oznaka. Telo skice, katerega polnilo je črta, jo obdrži: ploščina te črte je simbol.
 
-**Slika (PNG ali JPG)** se izsledi v obris in predogled pokaže obris. Pod {{ui:iconTag.part}} izbereš, ali simbol postane {{ui:iconTag.part.dark}} ali {{ui:iconTag.part.light}}; na začetku je to del, ki ni ozadje. Pri prozornem ozadju je na voljo tretja izbira, {{ui:iconTag.part.whole}}: vse, kar ni prozorno, ne glede na barvo, kot ena polna oblika brez črt v njej. Če slika nima prozornih delov, je izbira siva. Prozorne točke nikoli ne spadajo k simbolu. SVG, ki vsebuje samo eno sliko, kot ga shrani Inkscape po uvozu bitne slike, se izsledi enako. Obris sledi točkam, zato majhna slika da hrapav rob: najbolje delujejo slike z nekaj sto točkami ali več. {{ui:iconTag.replace}} vzame del slike, ki ni njeno ozadje.
+**Slika (PNG ali JPG)** se izsledi v obris in predogled pokaže obris. Pod {{ui:iconTag.part}} izbereš, ali simbol postane {{ui:iconTag.part.dark}} ali {{ui:iconTag.part.light}}; na začetku je to del, ki ni ozadje. Pri prozornem ozadju je na voljo tretja izbira, {{ui:iconTag.part.whole}}: vse, kar ni prozorno, ne glede na barvo, kot ena polna oblika brez črt v njej. Če slika nima prozornih delov, je izbira siva. Prozorne točke nikoli ne spadajo k simbolu. SVG, ki vsebuje samo eno sliko, kot ga shrani Inkscape po uvozu bitne slike, se izsledi enako. Obris sledi točkam, zato majhna slika da hrapav rob: najbolje delujejo slike z nekaj sto točkami ali več. {{ui:iconTag.replace}} odpre isto okno s sliko, zato del izbereš tudi tam; narisan SVG gre na oznako takoj.
 
 ## Kode QR
 
