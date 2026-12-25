@@ -46,7 +46,7 @@ describe("gp34-80: Cut out with a part beside the body", () => {
     const source = readFileSync(path.join(process.cwd(), "apps/web/src/components/LayerlingEditor.tsx"), "utf8");
     const start = source.indexOf("const cutOutShape = useCallback(async (");
     const body = source.slice(start, source.indexOf("const cutOutRunRef = useRef(0);", start));
-    const asks = body.indexOf('if (!cutterReachesBody(host, hole)) throw new Error(t("status.intersectPreviewEmpty"));');
+    const asks = body.indexOf('if (!madeToKeep(() => cutterReachesBody(host, hole))) throw new Error(t("status.intersectPreviewEmpty"));');
     expect(asks).toBeGreaterThan(body.indexOf("const hole = textHole"));
     expect(asks).toBeLessThan(body.indexOf("await buildGroupedShapeOffThread([host, hole]"));
   });
