@@ -3001,6 +3001,7 @@ const GENERATED_NAME_KEYS: Record<string, MessageKey> = {
   "Magnet pocket": "magnetPocket.title",
   "Pin end piece": "energyChain.startPiece",
   "Hole end piece": "energyChain.endPiece",
+  "Loose brick": "surfaceTexture.brickPart",
   // A fan is called after its kind ("5015 blower").
   ...Object.fromEntries(FAN_ORDER.map((fan) => [FAN_NAMES[fan], FAN_LABEL_KEYS[fan]])),
 };

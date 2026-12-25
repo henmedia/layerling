@@ -15204,14 +15204,17 @@ export function SurfaceTextureCard({
                 </>
               ) : null}
               {range("surfaceDepth", t(timber ? "inspector.surfaceDepthTimber" : "inspector.surfaceDepth"), settings.depth, SURFACE_TEXTURE_LIMITS.depth, 0.05, (depth) => set({ depth }))}
-              <SelectProperty
-                type="select"
-                label={t("inspector.surfaceDirection")}
-                value={settings.direction}
-                options={options(SURFACE_TEXTURE_DIRECTIONS, (value) => t(SURFACE_TEXTURE_LABELS.direction[value]))}
-                disabled={disabled || busy}
-                onChange={(value) => set({ direction: value as SurfaceTextureSettings["direction"] })}
-              />
+              {/* Loose bricks always lie on the flat faces, standing out: direction, projection and axis do nothing to them. */}
+              {looseBricks ? null : (
+                <SelectProperty
+                  type="select"
+                  label={t("inspector.surfaceDirection")}
+                  value={settings.direction}
+                  options={options(SURFACE_TEXTURE_DIRECTIONS, (value) => t(SURFACE_TEXTURE_LABELS.direction[value]))}
+                  disabled={disabled || busy}
+                  onChange={(value) => set({ direction: value as SurfaceTextureSettings["direction"] })}
+                />
+              )}
               {cracks ? (
                 <>
                   {/* The gold: a part of its own in the notch, for a second filament. */}
@@ -15225,7 +15228,7 @@ export function SurfaceTextureCard({
                   {settings.crackGold ? range("surfaceCrackRecess", t("inspector.surfaceCrackRecess"), settings.crackRecess, SURFACE_TEXTURE_LIMITS.crackRecess, 0.05, (crackRecess) => set({ crackRecess })) : null}
                   {settings.crackGold ? <p className="cylinder-wrap-hint">{t("inspector.surfaceCrackGoldHint")}</p> : null}
                 </>
-              ) : placedHere ? null : inSpace ? (
+              ) : placedHere || looseBricks ? null : inSpace ? (
                 <p className="cylinder-wrap-hint">{t(wrinkle ? "inspector.surfaceWrinkleSpaceHint" : "inspector.surfaceGrainHint")}</p>
               ) : wood ? (
                 <p className="cylinder-wrap-hint">{t("inspector.surfaceWoodHint")}</p>
@@ -15242,7 +15245,7 @@ export function SurfaceTextureCard({
                 />
               )}
               {/* A board's pith runs along its longest side: only a log asks for its axis. */}
-              {!inSpace && !(wood && settings.woodCut !== "log") && (cracks || placedHere || wood || (settings.projection !== "allRound" && settings.projection !== "even")) ? (
+              {!looseBricks && !inSpace && !(wood && settings.woodCut !== "log") && (cracks || placedHere || wood || (settings.projection !== "allRound" && settings.projection !== "even")) ? (
                 <SelectProperty
                   type="select"
                   label={t("inspector.surfaceAxis")}

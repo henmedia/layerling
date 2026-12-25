@@ -5,9 +5,9 @@ import { groupedShape, restoreGroupedChildren } from "@/lib/editorBooleans";
 import { editorHistoryEntry } from "@/lib/editorHistory";
 import { groupLinksOf } from "@/lib/groupMarks";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
-import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { displayShapeNameIn, hasOwnShapeName, makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { normalizeSurfaceTexture, type SurfaceTextureSettings } from "@/lib/surfaceTexture";
-import { LOOSE_BRICKS_MAX, looseBricks, type LooseBrick } from "@/lib/surfaceTextureLooseBricks";
+import { LOOSE_BRICK_NAME, LOOSE_BRICKS_MAX, looseBricks, type LooseBrick } from "@/lib/surfaceTextureLooseBricks";
 import { laysLooseBricks, looseBricksBundle, looseBricksChanged, reopenedLooseBricks, shapeUnderSurfaceTexture, surfaceTextureInput } from "@/lib/surfaceTextureShape";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
@@ -140,6 +140,30 @@ describe("where loose bricks lie", () => {
     const { bricks: laid } = lay(positions, all);
     expect(laid.length).toBeGreaterThan(200);
     expect(overlap(laid)).toBeLessThan(1e-6);
+  });
+
+  it("leaves a joint's width free in an inner edge, however wide a joint is asked for", () => {
+    // Courses of 4 mm take a joint of 3.6 mm at most: that much lies free on the step, not the 8 mm asked for.
+    const step: Vec2[] = [[-20, 0], [20, 0], [20, 15], [0, 15], [0, 35], [-20, 35]];
+    const { bricks: laid } = lay(prism([step], 30), { topFree: 0, brickHeight: 4, brickJoint: 8, depth: 2 });
+    const shelf = laid.filter(({ n, center }) => n[1] > 0.99 && center[1] < 20);
+    const first = Math.min(...shelf.map(({ center, u, size }) => center[0] - Math.abs(u[0]) * size[0] / 2));
+    expect(first).toBeCloseTo(2 + 3.6, 3);
+    expect(overlap(laid)).toBeLessThan(1e-6);
+  });
+
+  it("ends a brick that runs on round a gable's corner without a step, under a roof with bricks", () => {
+    for (let eaves = 14.5; eaves < 24; eaves += 0.7) {
+      const gable: Vec2[] = [[-20, 0], [20, 0], [20, eaves], [0, 33], [-20, eaves]];
+      const { bricks: laid } = lay(prism([gable], 30), { topFree: 0, depth: 2 });
+      const cut = laid.filter(({ n, outline }) => outline && Math.abs(n[2]) > 0.99);
+      expect(cut.length).toBeGreaterThan(4);
+      for (const { outline } of cut) for (const ring of outline!) ring.forEach(([x, y], k) => {
+        const [nx, ny] = ring[(k + 1) % ring.length];
+        if (Math.abs(nx - x) < 1e-4) expect(Math.abs(ny - y)).toBeGreaterThan(0.3);
+      });
+      expect(overlap(laid)).toBeLessThan(1e-6);
+    }
   });
 
   it("cuts the bricks at a window and along a gable, and lays none in a narrow reveal", () => {
@@ -289,6 +313,11 @@ describe("a body with loose bricks", () => {
     const worked = { ...plain, groupedShapes: plain.groupedShapes!.map((part, index) => (index === 3 ? { ...part, x: part.x + 1 } : part)), width: plain.width! * 2 };
     expect(looseBricksChanged(close(worked, restoreGroupedChildren(worked)))).toBe(true);
     expect(reopenedLooseBricks(box())).toEqual({});
+  });
+
+  it("calls a brick by its name in the language of the interface", () => {
+    const brick = box({ name: LOOSE_BRICK_NAME });
+    expect([displayShapeNameIn("en", brick), displayShapeNameIn("de", brick), hasOwnShapeName(brick)]).toEqual(["Brick", "Ziegel", false]);
   });
 
   it("gives the plain body back", async () => {
