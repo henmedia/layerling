@@ -84,13 +84,18 @@ const LAM = "ل";
 const ZERO_WIDTH_JOINER = "‍";
 const ZERO_WIDTH_NON_JOINER = "‌";
 
-/** Scripts written right to left: Hebrew, Arabic and its extensions, Syriac, Thaana, and the presentation forms. */
-const RTL = /[֐-׿؀-ۿ܀-ݏݐ-ݿހ-޿ࢠ-ࣿיִ-﷿ﹰ-\ufefc\u200f]/u;
+/** Scripts written right to left: Hebrew, Arabic and its extensions, Syriac, Thaana, the presentation forms, and explicit bidi controls. */
+const RTL = /[\u0590-\u05ff\u0600-\u06ff\u0700-\u074f\u0750-\u077f\u0780-\u07bf\u08a0-\u08ff\ufb1d-\ufdff\ufe70-\ufefc\u200f\u202a-\u202e\u2066-\u2069]/u;
 const MARK = /^[\p{Mn}\p{Me}]$/u;
-/** Invisible marks that only steer the order of a line: they are not drawn. */
-const DIRECTION_MARK = /[\u061c\u200e\u200f]/g;
-const LETTER_OR_DIGIT = /^[\p{L}\p{N}]$/u;
+/** Invisible marks that only steer joining or the order of a line: they are not drawn. */
+const DIRECTION_MARK = /[\u061c\u200c-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g;
+const FORMAT_NO_MARK_ATTACH = /[\u200c\u200d\u202a-\u202e\u2066-\u2069\ufeff]/;
+const LETTER_OR_DIGIT = /^[\p{L}\p{Nd}\p{Nl}]$/u;
+const REGIONAL_INDICATOR = /^[\u{1f1e6}-\u{1f1ff}]$/u;
 const MIRRORED: Record<string, string> = { "(": ")", ")": "(", "[": "]", "]": "[", "{": "}", "}": "{", "<": ">", ">": "<", "«": "»", "»": "«" };
+/** Paired brackets of UAX #9 rule N0 (BD16): opening -> closing partner. */
+const BRACKET_OPEN: Record<string, string> = { "(": ")", "[": "]", "{": "}" };
+const BRACKET_CLOSE = new Set([")", "]", "}"]);
 
 /** The presentation forms a letter can take, for the font conversion: [isolated, final, initial, medial] codes, 0 for none. */
 export function arabicLetterForms(): ReadonlyArray<{ letter: string; forms: readonly number[] }> {
@@ -110,79 +115,354 @@ export function textNeedsShaping(text: string) {
 }
 
 /**
- * What a character is to the order of a line, by the classes of the Unicode Bidirectional Algorithm (UAX #9): letters
- * read left to right (L), right to left (R) and of Arabic (AL), digits (EN; the Arabic ones AN), signs that go with a
- * number (ES + -, ET like % and the currencies, CS . , : /), and everything else (N).
+ * What a character is to the order of a line, by the classes of the Unicode Bidirectional Algorithm (UAX #9).
  */
-type Bidi = "L" | "R" | "AL" | "EN" | "AN" | "ES" | "ET" | "CS" | "N";
+type Bidi =
+  | "L" | "R" | "AL" | "EN" | "AN" | "ES" | "ET" | "CS" | "NSM" | "BN" | "S" | "WS" | "ON"
+  | "LRE" | "RLE" | "PDF" | "LRO" | "RLO" | "LRI" | "RLI" | "FSI" | "PDI";
 
-const ARABIC_LETTER = /[\u0600-\u07bf\u08a0-\u08ff\ufb50-\ufdff\ufe70-\ufefc]/;
-const NUMBER_TERMINATOR = /[#$%\u00a2-\u00a5\u00b0\u00b1\u066a\u2030-\u2034\u20a0-\u20cf]/;
+const ARABIC_NUMBER = /[\u0600-\u0605\u0660-\u0669\u066b\u066c\u06dd\u0890\u0891\u08e2]/;
+const EUROPEAN_NUMBER = /[0-9\u06f0-\u06f9\u00b2\u00b3\u00b9\u2070\u2074-\u2079\u2080-\u2089\u2488-\u249b\uff10-\uff19]/;
+const EUROPEAN_SEPARATOR = /[+\-\u2212\u207a\u207b\u208a\u208b\ufe62\ufe63\uff0b\uff0d]/;
+const NUMBER_TERMINATOR = /[#$%\u00a2-\u00a5\u00b0\u00b1\u058f\u0609\u060a\u066a\u09f2\u09f3\u0af1\u0bf9\u0e3f\u17db\u2030-\u2034\u20a0-\u20cf\u212e\u2213\ufe5f\ufe69\ufe6a\uff03-\uff05\uffe0\uffe1\uffe5\uffe6]/;
+const COMMON_SEPARATOR = /[.,:/\u00a0\u060c\u202f\u2044\ufe50\ufe52\ufe55\uff0c\uff0e\uff0f\uff1a]/;
+const ARABIC_NEUTRAL = /[\u0606\u0607\u060e\u060f\u06de\u06e9\ufd3e\ufd3f]/;
+const ARABIC_LETTER = /[\u0600-\u07bf\u0860-\u08ff\ufb50-\ufdff\ufe70-\ufefc]/;
+const WHITESPACE = /^[ \u1680\u2000-\u200a\u205f\u3000]$/;
 
 function bidiClass(char: string): Bidi {
   if (char === "\u200e") return "L";
   if (char === "\u200f") return "R";
-  // A mark with no letter before it takes the direction around it.
-  if (MARK.test(char)) return "N";
-  if (/[\u0660-\u0669\u066b\u066c]/.test(char)) return "AN";
-  // The Persian digits count as European ones, as do superscripts and fractions, so they stay with their number.
-  if (/[0-9\u06f0-\u06f9]|\p{No}/u.test(char)) return "EN";
-  if (/[+\-\u2212]/.test(char)) return "ES";
+  if (char === "\u061c") return "AL";
+  if (char === "\u202a") return "LRE";
+  if (char === "\u202b") return "RLE";
+  if (char === "\u202c") return "PDF";
+  if (char === "\u202d") return "LRO";
+  if (char === "\u202e") return "RLO";
+  if (char === "\u2066") return "LRI";
+  if (char === "\u2067") return "RLI";
+  if (char === "\u2068") return "FSI";
+  if (char === "\u2069") return "PDI";
+  if (char === "\ufeff" || char === "\u200c" || char === "\u200d") return "BN";
+  if (char === "\t") return "S";
+  if (MARK.test(char)) return "NSM";
+  if (ARABIC_NUMBER.test(char)) return "AN";
+  if (EUROPEAN_NUMBER.test(char)) return "EN";
+  if (EUROPEAN_SEPARATOR.test(char)) return "ES";
   if (NUMBER_TERMINATOR.test(char)) return "ET";
-  if (/[.,:/\u00a0\u060c\u202f\u2044]/.test(char)) return "CS";
+  if (COMMON_SEPARATOR.test(char)) return "CS";
+  if (ARABIC_NEUTRAL.test(char)) return "ON";
   if (ARABIC_LETTER.test(char)) return "AL";
   if (RTL.test(char)) return "R";
-  return LETTER_OR_DIGIT.test(char) ? "L" : "N";
+  if (WHITESPACE.test(char)) return "WS";
+  return LETTER_OR_DIGIT.test(char) || REGIONAL_INDICATOR.test(char) ? "L" : "ON";
+}
+
+const X9_REMOVED = new Set<Bidi>(["LRE", "RLE", "LRO", "RLO", "PDF", "BN"]);
+const ISOLATE_INIT = new Set<Bidi>(["LRI", "RLI", "FSI"]);
+const NEUTRAL_OR_ISOLATE = new Set<Bidi>(["S", "WS", "ON", "LRI", "RLI", "FSI", "PDI"]);
+const L1_RESET = new Set<Bidi>(["WS", "LRI", "RLI", "FSI", "PDI", "LRE", "RLE", "LRO", "RLO", "PDF", "BN"]);
+const MAX_BIDI_DEPTH = 125;
+
+/** First strong direction (P2/P3) in `classes[start..end)`, skipping isolate spans. */
+function paragraphLevel(classes: readonly Bidi[], start: number, end: number): number {
+  let depth = 0;
+  for (let index = start; index < end; index += 1) {
+    const type = classes[index];
+    if (ISOLATE_INIT.has(type)) depth += 1;
+    else if (type === "PDI") {
+      if (depth > 0) depth -= 1;
+    } else if (depth === 0) {
+      if (type === "L") return 0;
+      if (type === "R" || type === "AL") return 1;
+    }
+  }
+  return 0;
 }
 
 /**
- * The level of each character of one line (UAX #9 without its embedding marks and bracket pairs): 0 and 2 read left to
- * right, 1 right to left. The line reads the way of its first letter. A number keeps its sign, separators, percent or
- * currency sign ("50%", "3.5", "10:30"), and numbers one after another in right-to-left text follow it from the right.
+ * The resolved level of each character of one line, by the Unicode Bidirectional Algorithm (UAX #9: P2–P3, X1–X10,
+ * W1–W7, N0–N2, I1–I2, L1). Even levels read left to right, odd levels right to left.
  */
-function bidiLevels(classes: readonly Bidi[]): number[] {
+function bidiLevels(classes: readonly Bidi[], chars: readonly string[]): number[] {
   const count = classes.length;
-  const first = classes.find((entry) => entry === "L" || entry === "R" || entry === "AL");
-  const base = first === undefined || first === "L" ? 0 : 1;
-  const types = [...classes];
-  // W2: a digit after an Arabic letter counts as an Arabic one.
-  let strong: Bidi = base ? "R" : "L";
+  const base = paragraphLevel(classes, 0, count);
+  const levels = new Array<number>(count).fill(base);
+  const types: Bidi[] = [...classes];
+
+  // X1–X8: explicit embeddings, overrides and isolates.
+  const stack: Array<{ level: number; override: "N" | "L" | "R"; isolate: boolean }> = [{ level: base, override: "N", isolate: false }];
+  let overflowIsolate = 0;
+  let overflowEmbedding = 0;
+  let validIsolate = 0;
   for (let index = 0; index < count; index += 1) {
-    if (types[index] === "L" || types[index] === "R" || types[index] === "AL") strong = types[index];
-    else if (types[index] === "EN" && strong === "AL") types[index] = "AN";
+    const type = classes[index];
+    const top = stack[stack.length - 1];
+    if (type === "LRE" || type === "RLE" || type === "LRO" || type === "RLO" || ISOLATE_INIT.has(type)) {
+      const isIsolate = ISOLATE_INIT.has(type);
+      if (isIsolate) {
+        levels[index] = top.level;
+        if (top.override !== "N") types[index] = top.override;
+      }
+      let isRtl: boolean;
+      if (type === "FSI") {
+        let depth = 0;
+        let pdi = count;
+        for (let scan = index + 1; scan < count; scan += 1) {
+          if (ISOLATE_INIT.has(classes[scan])) depth += 1;
+          else if (classes[scan] === "PDI") {
+            if (depth === 0) {
+              pdi = scan;
+              break;
+            }
+            depth -= 1;
+          }
+        }
+        isRtl = paragraphLevel(classes, index + 1, pdi) === 1;
+      } else {
+        isRtl = type === "RLE" || type === "RLO" || type === "RLI";
+      }
+      const nextLevel = isRtl ? (top.level + 1) | 1 : (top.level + 2) & ~1;
+      if (nextLevel <= MAX_BIDI_DEPTH && overflowIsolate === 0 && overflowEmbedding === 0) {
+        if (isIsolate) validIsolate += 1;
+        stack.push({ level: nextLevel, override: type === "LRO" ? "L" : type === "RLO" ? "R" : "N", isolate: isIsolate });
+        if (!isIsolate) levels[index] = nextLevel;
+      } else {
+        if (isIsolate) overflowIsolate += 1;
+        else if (overflowIsolate === 0) overflowEmbedding += 1;
+        if (!isIsolate) levels[index] = top.level;
+      }
+    } else if (type === "PDI") {
+      if (overflowIsolate > 0) overflowIsolate -= 1;
+      else if (validIsolate > 0) {
+        overflowEmbedding = 0;
+        while (!stack[stack.length - 1].isolate) stack.pop();
+        stack.pop();
+        validIsolate -= 1;
+      }
+      const current = stack[stack.length - 1];
+      levels[index] = current.level;
+      if (current.override !== "N") types[index] = current.override;
+    } else if (type === "PDF") {
+      levels[index] = top.level;
+      if (overflowIsolate === 0) {
+        if (overflowEmbedding > 0) overflowEmbedding -= 1;
+        else if (!top.isolate && stack.length >= 2) stack.pop();
+      }
+    } else {
+      levels[index] = top.level;
+      if (top.override !== "N" && type !== "BN") types[index] = top.override;
+    }
   }
-  // W4: one separator between two numbers of a kind belongs to them.
-  for (let index = 1; index + 1 < count; index += 1) {
-    const [before, type, after] = [types[index - 1], types[index], types[index + 1]];
-    if (before !== after) continue;
-    if ((before === "EN" && (type === "ES" || type === "CS")) || (before === "AN" && type === "CS")) types[index] = before;
-  }
-  // W5: so do percent and currency signs beside a number.
+
+  // X9–X10: level runs and isolating run sequences.
+  const runs: number[][] = [];
+  let currentRun: number[] = [];
   for (let index = 0; index < count; index += 1) {
-    if (types[index] !== "ET") continue;
-    let end = index;
-    while (end < count && types[end] === "ET") end += 1;
-    if ((index > 0 && types[index - 1] === "EN") || (end < count && types[end] === "EN")) types.fill("EN", index, end);
-    index = end - 1;
+    if (X9_REMOVED.has(classes[index])) continue;
+    if (!currentRun.length || levels[index] === levels[currentRun[currentRun.length - 1]]) {
+      currentRun.push(index);
+    } else {
+      runs.push(currentRun);
+      currentRun = [index];
+    }
   }
-  // W7: a number after a left-to-right letter is part of that text.
-  strong = base ? "R" : "L";
-  for (let index = 0; index < count; index += 1) {
-    if (types[index] === "L" || types[index] === "R" || types[index] === "AL") strong = types[index];
-    else if (types[index] === "EN" && strong === "L") types[index] = "L";
+  if (currentRun.length) runs.push(currentRun);
+
+  const runOf = new Map<number, number>();
+  runs.forEach((run, runIndex) => run.forEach((index) => runOf.set(index, runIndex)));
+  const nextRun = new Map<number, number>();
+  const prevRun = new Set<number>();
+  runs.forEach((run, runIndex) => {
+    const last = run[run.length - 1];
+    if (!ISOLATE_INIT.has(classes[last])) return;
+    const level = levels[last];
+    let depth = 1;
+    for (let scan = last + 1; scan < count; scan += 1) {
+      if (ISOLATE_INIT.has(classes[scan])) depth += 1;
+      else if (classes[scan] === "PDI") {
+        depth -= 1;
+        if (depth === 0) {
+          const target = runOf.get(scan);
+          if (target !== undefined && levels[scan] === level) {
+            nextRun.set(runIndex, target);
+            prevRun.add(target);
+          }
+          break;
+        }
+      }
+    }
+  });
+
+  const strongForNeutral = (type: Bidi): "L" | "R" | null => (type === "L" ? "L" : type === "R" || type === "EN" || type === "AN" ? "R" : null);
+
+  for (let runIndex = 0; runIndex < runs.length; runIndex += 1) {
+    if (prevRun.has(runIndex)) continue;
+    const seq: number[] = [];
+    for (let cursor: number | undefined = runIndex; cursor !== undefined; cursor = nextRun.get(cursor)) {
+      seq.push(...runs[cursor]);
+    }
+    const len = seq.length;
+    const level = levels[seq[0]];
+    const embed: "L" | "R" = level % 2 === 1 ? "R" : "L";
+    const opposite: "L" | "R" = embed === "R" ? "L" : "R";
+
+    let prevLevel = base;
+    for (let scan = seq[0] - 1; scan >= 0; scan -= 1) {
+      if (!X9_REMOVED.has(classes[scan])) {
+        prevLevel = levels[scan];
+        break;
+      }
+    }
+    const sos: "L" | "R" = Math.max(level, prevLevel) % 2 === 1 ? "R" : "L";
+
+    const lastIdx = seq[len - 1];
+    let nextLevel = base;
+    if (!(ISOLATE_INIT.has(classes[lastIdx]) && !nextRun.has(runOf.get(lastIdx)!))) {
+      for (let scan = lastIdx + 1; scan < count; scan += 1) {
+        if (!X9_REMOVED.has(classes[scan])) {
+          nextLevel = levels[scan];
+          break;
+        }
+      }
+    }
+    const eos: "L" | "R" = Math.max(level, nextLevel) % 2 === 1 ? "R" : "L";
+
+    // W1: non-spacing marks take the type of the preceding character (or ON after an isolate control).
+    for (let k = 0; k < len; k += 1) {
+      const idx = seq[k];
+      if (types[idx] !== "NSM") continue;
+      if (k === 0) types[idx] = sos;
+      else {
+        const prev = types[seq[k - 1]];
+        types[idx] = ISOLATE_INIT.has(prev) || prev === "PDI" ? "ON" : prev;
+      }
+    }
+    // W2: a digit after an Arabic letter counts as an Arabic one.
+    let strong: Bidi = sos;
+    for (let k = 0; k < len; k += 1) {
+      const idx = seq[k];
+      if (types[idx] === "L" || types[idx] === "R" || types[idx] === "AL") strong = types[idx];
+      else if (types[idx] === "EN" && strong === "AL") types[idx] = "AN";
+    }
+    // W3: AL becomes R.
+    for (let k = 0; k < len; k += 1) {
+      if (types[seq[k]] === "AL") types[seq[k]] = "R";
+    }
+    // W4: one separator between two numbers of a kind belongs to them.
+    for (let k = 1; k + 1 < len; k += 1) {
+      const before = types[seq[k - 1]];
+      const type = types[seq[k]];
+      const after = types[seq[k + 1]];
+      if (before !== after) continue;
+      if ((before === "EN" && (type === "ES" || type === "CS")) || (before === "AN" && type === "CS")) types[seq[k]] = before;
+    }
+    // W5: percent and currency signs beside a European number belong to it.
+    for (let k = 0; k < len; k += 1) {
+      if (types[seq[k]] !== "ET") continue;
+      let end = k;
+      while (end < len && types[seq[end]] === "ET") end += 1;
+      if ((k > 0 && types[seq[k - 1]] === "EN") || (end < len && types[seq[end]] === "EN")) {
+        for (let j = k; j < end; j += 1) types[seq[j]] = "EN";
+      }
+      k = end - 1;
+    }
+    // W6: remaining separators and terminators become neutral.
+    for (let k = 0; k < len; k += 1) {
+      const t = types[seq[k]];
+      if (t === "ES" || t === "ET" || t === "CS") types[seq[k]] = "ON";
+    }
+    // W7: a European number after a left-to-right letter is part of that text.
+    strong = sos;
+    for (let k = 0; k < len; k += 1) {
+      const idx = seq[k];
+      if (types[idx] === "L" || types[idx] === "R") strong = types[idx];
+      else if (types[idx] === "EN" && strong === "L") types[idx] = "L";
+    }
+    // N0 (BD16): matched bracket pairs take the direction of what they hold (or their context).
+    const openStack: Array<{ pos: number; close: string }> = [];
+    const pairs: Array<[number, number]> = [];
+    for (let k = 0; k < len; k += 1) {
+      const idx = seq[k];
+      if (types[idx] !== "ON") continue;
+      const ch = chars[idx];
+      const partner = BRACKET_OPEN[ch];
+      if (partner) {
+        if (openStack.length >= 63) break;
+        openStack.push({ pos: k, close: partner });
+      } else if (BRACKET_CLOSE.has(ch)) {
+        for (let s = openStack.length - 1; s >= 0; s -= 1) {
+          if (openStack[s].close === ch) {
+            pairs.push([openStack[s].pos, k]);
+            openStack.length = s;
+            break;
+          }
+        }
+      }
+    }
+    pairs.sort((a, b) => a[0] - b[0]);
+    for (const [openPos, closePos] of pairs) {
+      let hasEmbed = false;
+      let hasOpposite = false;
+      for (let k = openPos + 1; k < closePos; k += 1) {
+        const s = strongForNeutral(types[seq[k]]);
+        if (s === embed) {
+          hasEmbed = true;
+          break;
+        }
+        if (s === opposite) hasOpposite = true;
+      }
+      let resolved: "L" | "R" | null = null;
+      if (hasEmbed) {
+        resolved = embed;
+      } else if (hasOpposite) {
+        let context: "L" | "R" = sos;
+        for (let k = openPos - 1; k >= 0; k -= 1) {
+          const s = strongForNeutral(types[seq[k]]);
+          if (s) {
+            context = s;
+            break;
+          }
+        }
+        resolved = context;
+      }
+      if (resolved) {
+        types[seq[openPos]] = resolved;
+        types[seq[closePos]] = resolved;
+        for (const pos of [openPos, closePos]) {
+          for (let k = pos + 1; k < len && classes[seq[k]] === "NSM"; k += 1) types[seq[k]] = resolved;
+        }
+      }
+    }
+    // N1, N2: neutrals and isolates between two stretches of one direction take it, else the embedding direction.
+    for (let k = 0; k < len; k += 1) {
+      if (!NEUTRAL_OR_ISOLATE.has(types[seq[k]])) continue;
+      let end = k;
+      while (end < len && NEUTRAL_OR_ISOLATE.has(types[seq[end]])) end += 1;
+      const before = k > 0 ? strongForNeutral(types[seq[k - 1]]) : sos;
+      const after = end < len ? strongForNeutral(types[seq[end]]) : eos;
+      const resolved = before === after && before ? before : embed;
+      for (let j = k; j < end; j += 1) types[seq[j]] = resolved;
+      k = end - 1;
+    }
+    // I1, I2: implicit levels.
+    for (let k = 0; k < len; k += 1) {
+      const idx = seq[k];
+      const t = types[idx];
+      if (level % 2 === 0) {
+        levels[idx] = t === "R" ? level + 1 : t === "EN" || t === "AN" ? level + 2 : level;
+      } else {
+        levels[idx] = t === "L" || t === "EN" || t === "AN" ? level + 1 : level;
+      }
+    }
   }
-  // N1, N2: what is left between two stretches of one direction belongs to it, else it reads the line's way. A number
-  // in right-to-left text counts as right to left here.
-  const neutral = (index: number) => ["ES", "ET", "CS", "N"].includes(types[index]);
-  const side = (index: number) => (index < 0 || index >= count ? base : types[index] === "L" ? 0 : 1);
-  const levels = types.map((type) => (type === "L" ? base * 2 : type === "R" || type === "AL" ? 1 : 2));
+
+  // L1: trailing whitespace and segment separators reset to the line's base level.
+  for (let index = count - 1; index >= 0 && L1_RESET.has(classes[index]); index -= 1) levels[index] = base;
   for (let index = 0; index < count; index += 1) {
-    if (!neutral(index)) continue;
-    let end = index;
-    while (end < count && neutral(end)) end += 1;
-    const direction = side(index - 1) === side(end) ? side(end) : base;
-    levels.fill(direction ? 1 : base * 2, index, end);
-    index = end - 1;
+    if (classes[index] !== "S") continue;
+    levels[index] = base;
+    for (let back = index - 1; back >= 0 && L1_RESET.has(classes[back]); back -= 1) levels[back] = base;
   }
   return levels;
 }
@@ -203,7 +483,7 @@ function joinsPrevious(char: string) {
  * right-to-left text turned round so the first letter stands on the right. `hasGlyph` says
  * which characters the typeface draws; a form it lacks stays the plain letter, so a font
  * without Arabic shapes still shows the letters in the right order. Text without right-to-left
- * characters comes back unchanged.
+ * characters comes back unchanged (apart from invisible direction/joining controls).
  */
 export function shapeText(text: string, hasGlyph: (char: string) => boolean = () => true): string {
   if (!textNeedsShaping(text)) return text.replace(DIRECTION_MARK, "");
@@ -211,14 +491,20 @@ export function shapeText(text: string, hasGlyph: (char: string) => boolean = ()
     return text.split(/(\r?\n)/).map((part, index) => (index % 2 === 1 ? part : shapeText(part, hasGlyph))).join("");
   }
   // Letters with their marks: a mark follows its letter and is skipped when looking for neighbours.
+  // Marks never attach to invisible joining or explicit bidi format controls, which are dropped later.
   const letters: string[] = [];
   const marksAfter: string[][] = [];
   Array.from(text).forEach((char) => {
-    if (MARK.test(char) && letters.length) marksAfter[letters.length - 1].push(char);
-    else {
-      letters.push(char);
-      marksAfter.push([]);
+    if (MARK.test(char) && letters.length) {
+      let target = letters.length - 1;
+      while (target > 0 && (letters[target] === ZERO_WIDTH_JOINER || letters[target] === ZERO_WIDTH_NON_JOINER)) target -= 1;
+      if (!FORMAT_NO_MARK_ATTACH.test(letters[target])) {
+        marksAfter[target].push(char);
+        return;
+      }
     }
+    letters.push(char);
+    marksAfter.push([]);
   });
 
   // Contextual forms, in logical order.
@@ -249,10 +535,18 @@ export function shapeText(text: string, hasGlyph: (char: string) => boolean = ()
     shaped.push({ char: hasGlyph(form) ? form : char, marks: marksAfter[index], bidi });
   }
 
-  // From the highest level down, every stretch at that level or above is turned round.
-  const levels = bidiLevels(shaped.map((entry) => entry.bidi));
-  const order = shaped.map((_, index) => index);
-  for (let level = 2; level > 0; level -= 1) {
+  // L2: from the highest level down to the lowest odd level, every stretch at that level or above is turned round.
+  const classes = shaped.map((entry) => entry.bidi);
+  const levels = bidiLevels(classes, shaped.map((entry) => entry.char));
+  const order = shaped.map((_, index) => index).filter((index) => !X9_REMOVED.has(classes[index]));
+  let maxLevel = 0;
+  let minOdd = Infinity;
+  for (const index of order) {
+    const level = levels[index];
+    if (level > maxLevel) maxLevel = level;
+    if (level % 2 === 1 && level < minOdd) minOdd = level;
+  }
+  for (let level = maxLevel; level >= minOdd; level -= 1) {
     for (let from = 0; from < order.length; from += 1) {
       if (levels[order[from]] < level) continue;
       let to = from;
@@ -263,6 +557,6 @@ export function shapeText(text: string, hasGlyph: (char: string) => boolean = ()
   }
   return order.map((index) => {
     const { char, marks } = shaped[index];
-    return (levels[index] === 1 ? MIRRORED[char] ?? char : char) + marks.join("");
+    return (levels[index] % 2 === 1 ? MIRRORED[char] ?? char : char) + marks.join("");
   }).join("").replace(DIRECTION_MARK, "");
 }

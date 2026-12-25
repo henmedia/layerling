@@ -45,7 +45,7 @@ export function displayTextOf(shape: Pick<WorkplaneShape, "text" | "font">) {
   // Also without shaping: the invisible direction marks a copied text can bring would be drawn as "?".
   if (!textNeedsShaping(text)) return shapeText(text) || " ";
   const glyphs = (textFont(shape.font ?? "Multilanguage").data as { glyphs?: Record<string, unknown> }).glyphs ?? {};
-  return shapeText(text, (char) => Boolean(glyphs[char]));
+  return shapeText(text, (char) => Boolean(glyphs[char])) || " ";
 }
 
 /** The space between letters (#594), in per cent of the letter size, either way. */
