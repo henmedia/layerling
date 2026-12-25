@@ -4781,6 +4781,8 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "iconTag.part": "描摹來源",
   "iconTag.part.dark": "深色部分",
   "iconTag.part.light": "淺色部分",
+  "iconTag.part.whole": "整張圖片",
+  "iconTag.wholeNeedsTransparent": "整張圖片：僅適用於背景透明的圖片。",
   "iconTag.partHint": "圖片會被描摹成輪廓。選擇其中哪一部分作為圖示。",
   "status.iconReplaced": "圖示已替換為「{name}」",
   "status.iconLayered": "圖示已分成 {count} 層",

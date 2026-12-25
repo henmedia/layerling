@@ -1,7 +1,7 @@
 "use client";
 
 import { FolderOpen, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { DEFAULT_ICON_TAG_FINISHED_WIDTH, iconWidthForFinishedWidth, MAX_ICON_TAG_FINISHED_WIDTH, MIN_ICON_TAG_FINISHED_WIDTH } from "@/lib/iconTag";
@@ -9,11 +9,10 @@ import { markEscapeHandled } from "@/lib/escapeHandled";
 import { t } from "@/lib/i18n";
 import { localizedError } from "@/lib/userErrors";
 import { parseLengthInput } from "@/lib/measurementUnits";
-import { iconSourceFromFile, PICTURE_FILE_ACCEPT, tracedIconSource, type IconSource } from "@/lib/pictureIcon";
-import type { RasterPart } from "@/lib/rasterTrace";
+import { iconSourceFromFile, PICTURE_FILE_ACCEPT, pictureHasTransparency, tracedIconSource, type IconPart, type IconSource } from "@/lib/pictureIcon";
 import { useLanguage } from "@/lib/useLanguage";
 
-const PARTS: readonly RasterPart[] = ["dark", "light"];
+const PARTS: readonly IconPart[] = ["dark", "light", "whole"];
 
 const errorText = (reason: unknown) => (reason instanceof Error ? localizedError(reason.message) : String(reason));
 
@@ -22,7 +21,8 @@ const errorText = (reason: unknown) => (reason instanceof Error ? localizedError
  * see it, set how wide the finished tag is (Discussion #2059: at its widest point, without the key
  * ring tab; the icon is worked out from it), and OK makes the tag in the name tag's layers on the plate. A
  * picture is traced into an outline first (#359); the preview then shows the outline, and a switch
- * chooses whether its dark or its light part becomes the icon.
+ * chooses whether its dark part, its light part or, on a transparent background, the whole of it
+ * (Discussion #3059) becomes the icon.
  */
 export function IconTagPanel({ onClose, onCreate }: {
   onClose: () => void;
@@ -48,6 +48,9 @@ export function IconTagPanel({ onClose, onCreate }: {
     setPreview(url);
     return () => URL.revokeObjectURL(url);
   }, [source]);
+  const picture = source?.picture;
+  // Without transparency the whole picture is only its rectangle.
+  const wholeOffered = useMemo(() => Boolean(picture && pictureHasTransparency(picture)), [picture]);
   const parsed = parseLengthInput(width);
   const widthOk = Number.isFinite(parsed) && parsed >= MIN_ICON_TAG_FINISHED_WIDTH && parsed <= MAX_ICON_TAG_FINISHED_WIDTH;
   const choose = async (file: File) => {
@@ -68,9 +71,8 @@ export function IconTagPanel({ onClose, onCreate }: {
       if (mountedRef.current && chooseRunRef.current === run) setBusy(false);
     }
   };
-  const tracePart = (part: RasterPart) => {
-    if (!source?.picture || source.part === part) return;
-    const picture = source.picture;
+  const tracePart = (part: IconPart) => {
+    if (!source || !picture || source.part === part) return;
     setError("");
     try {
       setSource(tracedIconSource(source.name, picture, part));
@@ -133,7 +135,7 @@ export function IconTagPanel({ onClose, onCreate }: {
         <div className="icon-tag-preview" aria-label={t("iconTag.preview")}>
           {preview && source?.svg ? <img src={preview} alt={fileName} /> : <span className="icon-tag-preview-empty" aria-hidden="true">SVG</span>}
         </div>
-        {source?.picture ? (
+        {source && picture ? (
           <div className="edge-modifier-field shell-openings icon-tag-part" role="radiogroup" aria-label={t("iconTag.part")}>
             <span title={t("iconTag.partHint")}>{t("iconTag.part")}</span>
             <div className="shell-opening-options">
@@ -144,13 +146,14 @@ export function IconTagPanel({ onClose, onCreate }: {
                   role="radio"
                   aria-checked={source.part === part}
                   className={source.part === part ? "active" : ""}
-                  disabled={busy}
+                  disabled={busy || (part === "whole" && !wholeOffered)}
                   onClick={() => tracePart(part)}
                 >
                   {t(`iconTag.part.${part}`)}
                 </button>
               ))}
             </div>
+            {wholeOffered ? null : <small>{t("iconTag.wholeNeedsTransparent")}</small>}
           </div>
         ) : null}
         <label className="icon-tag-width">

@@ -118,6 +118,13 @@ export function pictureHasTransparentEdge(pixels: RasterPixels) {
   return transparent * 2 > edgePixels;
 }
 
+/** At least one pixel in 200 is transparent: only then does the opacity say what the picture is. Less are stray pixels. */
+export function pictureHasTransparency({ data }: RasterPixels) {
+  let transparent = 0;
+  for (let index = 3; index < data.length; index += 4) if (data[index] < 128) transparent += 1;
+  return transparent * 200 >= data.length / 4;
+}
+
 export function pictureShapePart(pixels: RasterPixels): RasterPart {
   const { width, height, data } = pixels;
   let dark = 0;
@@ -153,6 +160,9 @@ export function pictureShapePart(pixels: RasterPixels): RasterPart {
   return dark > light ? "light" : "dark";
 }
 
+/** What of a picture becomes the icon: its dark or its light part, or everything that is not transparent (Discussion #3059). */
+export type IconPart = RasterPart | "whole";
+
 export type IconSource = {
   /** The name the icon tag gets: the file's, without its ending. */
   name: string;
@@ -161,13 +171,13 @@ export type IconSource = {
   /** Set for a traced picture: its pixels, so another part can be traced without reading the file again. */
   picture?: RasterPixels;
   /** The part of the picture the outline was traced from. */
-  part?: RasterPart;
+  part?: IconPart;
 };
 
 /** A traced picture: the given part, or else the part that is not its background. */
-export function tracedIconSource(name: string, picture: RasterPixels, part?: RasterPart): IconSource {
+export function tracedIconSource(name: string, picture: RasterPixels, part?: IconPart): IconSource {
   const chosen = part ?? pictureShapePart(picture);
-  return { name, svg: traceRaster(picture, { part: chosen }).svg, picture, part: chosen };
+  return { name, svg: traceRaster(picture, chosen === "whole" ? { byOpacity: true } : { part: chosen }).svg, picture, part: chosen };
 }
 
 /** A file as the icon tag reads it: an SVG as it is, a picture (or an SVG holding only a picture) traced. */

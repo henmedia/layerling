@@ -4910,6 +4910,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "iconTag.part": "Calcado de",
   "iconTag.part.dark": "Parte oscura",
   "iconTag.part.light": "Parte clara",
+  "iconTag.part.whole": "Imagen completa",
+  "iconTag.wholeNeedsTransparent": "Imagen completa: solo para una imagen con fondo transparente.",
   "iconTag.partHint": "La imagen se calca como un contorno. Elige qué parte de ella se convierte en el icono.",
   "status.iconReplaced": "Icono sustituido por «{name}»",
   "status.iconLayered": "Icono dividido en {count} capas",

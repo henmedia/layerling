@@ -165,7 +165,7 @@ Kortet {{ui:iconTag.title}} øverst i innstillingene inneholder:
 
 SVG-filen må ha lukkede omriss; en tegning med bare åpne streker kan ikke bli et skilt. Et skisselegeme som har en linje som fyll, beholder den: arealet til den linjen blir ikonet.
 
-**Et bilde (PNG eller JPG)** spores opp til et omriss, og forhåndsvisningen viser omrisset. Under {{ui:iconTag.part}} velger du om {{ui:iconTag.part.dark}} eller {{ui:iconTag.part.light}} blir ikonet; i starten er det den delen som ikke er bakgrunnen. Gjennomsiktige piksler tilhører aldri ikonet. En SVG som ikke inneholder annet enn ett enkelt bilde, slik Inkscape lagrer et importert rasterbilde, spores på samme måte. Omrisset følger pikslene, så et lite bilde gir en ujevn kant: bilder på noen hundre piksler eller mer fungerer best. Knappen {{ui:iconTag.replace}} tar den delen av et bilde som ikke er bakgrunnen.
+**Et bilde (PNG eller JPG)** spores opp til et omriss, og forhåndsvisningen viser omrisset. Under {{ui:iconTag.part}} velger du om {{ui:iconTag.part.dark}} eller {{ui:iconTag.part.light}} blir ikonet; i starten er det den delen som ikke er bakgrunnen. Med gjennomsiktig bakgrunn finnes et tredje valg, {{ui:iconTag.part.whole}}: alt som ikke er gjennomsiktig, uansett farge, som én massiv form uten linjene inni. Er ingenting i bildet gjennomsiktig, er valget grått. Gjennomsiktige piksler tilhører aldri ikonet. En SVG som ikke inneholder annet enn ett enkelt bilde, slik Inkscape lagrer et importert rasterbilde, spores på samme måte. Omrisset følger pikslene, så et lite bilde gir en ujevn kant: bilder på noen hundre piksler eller mer fungerer best. Knappen {{ui:iconTag.replace}} tar den delen av et bilde som ikke er bakgrunnen.
 
 ## QR-koder
 

@@ -165,7 +165,7 @@ Kortet {{ui:iconTag.title}} överst i egenskaperna innehåller:
 
 SVG-filen måste ha slutna konturer; en ritning med enbart öppna streck kan inte bli en skylt. En skisskropp vars fyllning är en linje behåller den: den linjens yta blir ikonen.
 
-**En bild (PNG eller JPG)** spåras till en kontur, och förhandsvisningen visar konturen. Under {{ui:iconTag.part}} väljer du om {{ui:iconTag.part.dark}} eller {{ui:iconTag.part.light}} ska bli ikonen; från start tas det som inte är bakgrunden. Genomskinliga pixlar hör aldrig till ikonen. En SVG som bara innehåller en inbäddad rasterbild (som när Inkscape sparar en importerad bild) spåras på samma sätt. Konturen följer pixlarna, så en liten bild ger taggig kant: bilder på några hundra pixlar eller mer fungerar bäst. {{ui:iconTag.replace}} tar också den del av bilden som inte är bakgrunden.
+**En bild (PNG eller JPG)** spåras till en kontur, och förhandsvisningen visar konturen. Under {{ui:iconTag.part}} väljer du om {{ui:iconTag.part.dark}} eller {{ui:iconTag.part.light}} ska bli ikonen; från start tas det som inte är bakgrunden. Med genomskinlig bakgrund finns ett tredje val, {{ui:iconTag.part.whole}}: allt som inte är genomskinligt, oavsett färg, som en enda solid form utan linjerna inuti. Om inget i bilden är genomskinligt är valet grått. Genomskinliga pixlar hör aldrig till ikonen. En SVG som bara innehåller en inbäddad rasterbild (som när Inkscape sparar en importerad bild) spåras på samma sätt. Konturen följer pixlarna, så en liten bild ger taggig kant: bilder på några hundra pixlar eller mer fungerar bäst. {{ui:iconTag.replace}} tar också den del av bilden som inte är bakgrunden.
 
 ## QR-koder
 

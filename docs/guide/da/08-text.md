@@ -165,7 +165,7 @@ Kortet {{ui:iconTag.title}} øverst i indstillingerne rummer:
 
 SVG'en skal have lukkede omrids; en tegning med kun åbne linjer kan ikke blive et tag. En skitseform hvis fyld er en linje beholder den: arealet af den linje er ikonet.
 
-**Et billede (PNG eller JPG)** spores ind i et omrids, og forhåndsvisningen viser omridset. Under {{ui:iconTag.part}} vælger du, om {{ui:iconTag.part.dark}} eller {{ui:iconTag.part.light}} bliver ikonet; først er det den del, der ikke er baggrunden. Gennemsigtige pixels hører aldrig til ikonet. En SVG der kun rummer ét billede, som Inkscape gemmer en importeret bitmap i, spores på samme måde. Omridset følger pixels, så et lille billede giver en ru kant: billeder på et par hundrede pixels eller flere virker bedst. {{ui:iconTag.replace}} tager den del af et billede, der ikke er dets baggrund.
+**Et billede (PNG eller JPG)** spores ind i et omrids, og forhåndsvisningen viser omridset. Under {{ui:iconTag.part}} vælger du, om {{ui:iconTag.part.dark}} eller {{ui:iconTag.part.light}} bliver ikonet; først er det den del, der ikke er baggrunden. Med gennemsigtig baggrund er der et tredje valg, {{ui:iconTag.part.whole}}: alt, hvad der ikke er gennemsigtigt, uanset farve, som én massiv form uden linjerne indeni. Er intet i billedet gennemsigtigt, er valget gråt. Gennemsigtige pixels hører aldrig til ikonet. En SVG der kun rummer ét billede, som Inkscape gemmer en importeret bitmap i, spores på samme måde. Omridset følger pixels, så et lille billede giver en ru kant: billeder på et par hundrede pixels eller flere virker bedst. {{ui:iconTag.replace}} tager den del af et billede, der ikke er dets baggrund.
 
 ## QR-koder
 

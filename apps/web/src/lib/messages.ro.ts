@@ -4981,6 +4981,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "iconTag.part": "Trasată din",
   "iconTag.part.dark": "Partea întunecată",
   "iconTag.part.light": "Partea deschisă",
+  "iconTag.part.whole": "Imaginea întreagă",
+  "iconTag.wholeNeedsTransparent": "Imaginea întreagă: doar pentru o imagine cu fundal transparent.",
   "iconTag.partHint": "Imaginea este trasată într-un contur. Alege care parte a ei devine pictograma.",
   "status.iconReplaced": "Pictograma a fost înlocuită cu „{name}”",
   "status.iconLayered": "Pictograma a fost împărțită în straturi ({count})",

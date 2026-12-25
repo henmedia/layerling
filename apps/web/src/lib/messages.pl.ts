@@ -5078,6 +5078,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "iconTag.part": "Obrys z",
   "iconTag.part.dark": "Ciemnej części",
   "iconTag.part.light": "Jasnej części",
+  "iconTag.part.whole": "Cały obraz",
+  "iconTag.wholeNeedsTransparent": "Cały obraz: tylko dla obrazu z przezroczystym tłem.",
   "iconTag.partHint": "Obraz zostaje obrysowany konturem. Wybierz, która jego część stanie się ikoną.",
   "status.iconReplaced": "Ikona zastąpiona przez „{name}”",
   "status.iconLayered": "Ikona podzielona na warstwy: {count}",

@@ -165,7 +165,7 @@ Cardul {{ui:iconTag.title}} din partea de sus a setărilor conține:
 
 SVG-ul are nevoie de contururi închise; un desen doar din linii deschise nu poate deveni etichetă. Un corp de schiță a cărui umplere este o linie o păstrează: suprafața acelei linii este pictograma.
 
-**O imagine (PNG sau JPG)** este urmărită într-un contur, iar previzualizarea arată conturul. Sub {{ui:iconTag.part}} alegi dacă {{ui:iconTag.part.dark}} sau {{ui:iconTag.part.light}} devine pictograma; la început este partea care nu este fundalul. Pixelii transparenți nu aparțin niciodată pictogramei. Un SVG care nu conține decât o imagine, cum salvează Inkscape o imagine bitmap importată, este urmărit la fel. Conturul urmează pixelii, deci o imagine mică dă o margine aspră: imaginile de câteva sute de pixeli sau mai mult merg cel mai bine. {{ui:iconTag.replace}} ia partea unei imagini care nu este fundalul ei.
+**O imagine (PNG sau JPG)** este urmărită într-un contur, iar previzualizarea arată conturul. Sub {{ui:iconTag.part}} alegi dacă {{ui:iconTag.part.dark}} sau {{ui:iconTag.part.light}} devine pictograma; la început este partea care nu este fundalul. Pe un fundal transparent există o a treia opțiune, {{ui:iconTag.part.whole}}: tot ce nu este transparent, indiferent de culoare, ca o singură formă plină, fără liniile din interior. Dacă imaginea nu are transparență, opțiunea este gri. Pixelii transparenți nu aparțin niciodată pictogramei. Un SVG care nu conține decât o imagine, cum salvează Inkscape o imagine bitmap importată, este urmărit la fel. Conturul urmează pixelii, deci o imagine mică dă o margine aspră: imaginile de câteva sute de pixeli sau mai mult merg cel mai bine. {{ui:iconTag.replace}} ia partea unei imagini care nu este fundalul ei.
 
 ## Coduri QR
 

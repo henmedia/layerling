@@ -4816,6 +4816,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "iconTag.part": "Tracé à partir de",
   "iconTag.part.dark": "Partie sombre",
   "iconTag.part.light": "Partie claire",
+  "iconTag.part.whole": "Image entière",
+  "iconTag.wholeNeedsTransparent": "Image entière : seulement pour une image à fond transparent.",
   "iconTag.partHint": "L'image est tracée en un contour. Choisissez quelle partie devient le symbole.",
   "status.iconReplaced": "Icône remplacée par \"{name}\"",
   "status.iconLayered": "Icône transformée en {count} couches",

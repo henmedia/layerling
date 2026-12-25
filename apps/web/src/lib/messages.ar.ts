@@ -5341,6 +5341,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "iconTag.part": "التتبع من",
   "iconTag.part.dark": "الجزء الداكن",
   "iconTag.part.light": "الجزء الفاتح",
+  "iconTag.part.whole": "الصورة كاملة",
+  "iconTag.wholeNeedsTransparent": "الصورة كاملة: فقط لصورة ذات خلفية شفافة.",
   "iconTag.partHint": "تُتتبَّع الصورة إلى حد خارجي. اختر أي جزء منها يصبح الأيقونة.",
   "status.iconReplaced": "تم استبدال الأيقونة بـ \"{name}\"",
   "status.iconLayered": "تم تقسيم الأيقونة إلى طبقات: {count}",

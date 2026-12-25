@@ -4813,6 +4813,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "iconTag.part": "추적 대상",
   "iconTag.part.dark": "어두운 부분",
   "iconTag.part.light": "밝은 부분",
+  "iconTag.part.whole": "그림 전체",
+  "iconTag.wholeNeedsTransparent": "그림 전체: 배경이 투명한 그림에서만 쓸 수 있습니다.",
   "iconTag.partHint": "이미지를 윤곽선으로 추적합니다. 어느 부분을 아이콘으로 만들지 선택하세요.",
   "status.iconReplaced": "아이콘을 “{name}” 파일로 교체했습니다.",
   "status.iconLayered": "아이콘을 {count}개 레이어로 분할했습니다.",

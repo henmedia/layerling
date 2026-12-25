@@ -4829,6 +4829,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "iconTag.part": "Nachgezeichnet aus",
   "iconTag.part.dark": "Dunkler Teil",
   "iconTag.part.light": "Heller Teil",
+  "iconTag.part.whole": "Ganzes Bild",
+  "iconTag.wholeNeedsTransparent": "Ganzes Bild: nur für ein Bild mit durchsichtigem Hintergrund.",
   "iconTag.partHint": "Das Bild wird zu einem Umriss nachgezeichnet. Wähle, welcher Teil davon das Symbol wird.",
   "status.iconReplaced": "Symbol durch „{name}“ ersetzt",
   "status.iconLayered": "Symbol in {count} Schichten geteilt",

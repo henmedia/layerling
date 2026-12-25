@@ -4819,6 +4819,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "iconTag.part": "Körvonalazás alapja",
   "iconTag.part.dark": "Sötét rész",
   "iconTag.part.light": "Világos rész",
+  "iconTag.part.whole": "Teljes kép",
+  "iconTag.wholeNeedsTransparent": "Teljes kép: csak átlátszó hátterű képhez.",
   "iconTag.partHint": "A kép körvonallá alakul. Válaszd ki, melyik része legyen az ikon.",
   "status.iconReplaced": "Ikon lecserélve erre: „{name}”",
   "status.iconLayered": "Ikon szétosztva rétegekre: {count}",
