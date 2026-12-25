@@ -15,7 +15,7 @@ import { getManifoldRuntime, meshForShape, shapePlacementOf, twistedFaceSources,
 import { exportColorKey } from "@/lib/exportColors";
 import { twistBandCount } from "@/lib/heightSlices";
 import { cutAlongSolids, PAINT_CUT_TIME, type SolidsOnFace } from "@/lib/facePaintCut";
-import { splitShapesByPlaneOffThread } from "@/lib/geometryWorker";
+import { meshExportFileOffThread, splitShapesByPlaneOffThread } from "@/lib/geometryWorker";
 import { groupShowsPartColors } from "@/lib/groupColors";
 import { weldFlatOnGrid } from "@/lib/gridWeld";
 import { gridfinityLabelColor } from "@/lib/gridfinityLetterColor";
@@ -888,6 +888,27 @@ export async function readyForGroupColors(shapes: readonly WorkplaneShape[]): Pr
 export async function splitShapesByPlaneInColors(...[targets, plane, stillCurrent, signal, connectors, stretch, rebuildGroup, stretchOptions]: Parameters<typeof splitShapesByPlaneOffThread>) {
   await readyForGroupColors(targets);
   return splitShapesByPlaneOffThread(targets, plane, stillCurrent, signal, connectors, stretch, rebuildGroup, stretchOptions, coloredGroupAsPaintedBody);
+}
+
+/** A body as it goes into a file that keeps colours: a cut group showing its parts' colours as one painted body, in a bundle too. */
+function forColorFile(shape: WorkplaneShape): WorkplaneShape {
+  if (shape.hidden || shape.hole) return shape;
+  if (shape.groupOperation === "bundle" && shape.groupedShapes?.length) {
+    const parts = shape.groupedShapes.map(forColorFile);
+    return parts.some((part, index) => part !== shape.groupedShapes![index]) ? { ...shape, groupedShapes: parts } : shape;
+  }
+  return orWithout(() => coloredGroupAsPaintedBody(shape), () => shape);
+}
+
+/**
+ * meshExportFileOffThread, a cut group showing its parts' colours written in the colours the view shows. The writer gives
+ * each triangle one colour: where two parts share a face, or paint ends within one, a long triangle ran over into the
+ * other's ground. The colours keep the order of the design, which is that of the slicer's filaments.
+ */
+export async function meshExportFileInColors(...[shapes, format, title, thumbnail, options]: Parameters<typeof meshExportFileOffThread>) {
+  if (format === "stl") return meshExportFileOffThread(shapes, format, title, thumbnail, options);
+  await readyForGroupColors(shapes);
+  return meshExportFileOffThread(shapes.map(forColorFile), format, title, thumbnail, { ...options, colorOrder: exportColorOrder(shapes) });
 }
 
 /** The body of a texture whose pattern is a part of its own, any other shape itself: the pattern's colour is no paint. */

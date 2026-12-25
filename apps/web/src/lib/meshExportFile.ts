@@ -51,6 +51,8 @@ export type MeshExportOptions = {
   keepOverlaps?: boolean;
   /** For a 3MF: the filament number a colour goes in as, the design's own (#2636, filamentNumbers.ts). */
   filaments?: FilamentNumbers;
+  /** For a 3MF: its colours in the order of the design, where the shapes given are not the design's own any more. */
+  colorOrder?: string[];
 };
 
 /** As meshBounds reads them off a mesh's corners: a corner that is not a number is left out, none at all gives null. */
@@ -139,7 +141,7 @@ export async function importedMeshesExportFile(shapes: readonly WorkplaneShape[]
   }));
   let filamentColors: (string | null)[] | undefined;
   const bytes = format === "3mf"
-    ? await exportMeshesTo3mfAsync(bodies, { title, colorOrder: exportColorOrder(shapes), filaments: options.filaments, onFilaments: (written) => { filamentColors = written; }, thumbnail })
+    ? await exportMeshesTo3mfAsync(bodies, { title, colorOrder: options.colorOrder ?? exportColorOrder(shapes), filaments: options.filaments, onFilaments: (written) => { filamentColors = written; }, thumbnail })
     : exportMeshesToObjBytes(bodies);
   return {
     bytes,
@@ -189,7 +191,7 @@ export async function joinedMeshExportFile(shapes: readonly WorkplaneShape[], fo
         return { ...mesh, name: source?.name || mesh.name, color: resolvedExportColor(source), faceColors: partFaceColors(mesh, joined.quellen[index]) };
       });
       // The colours in the order the export window lists them: the slicer's filaments 1, 2, 3 ...
-      bytes = await exportMeshesTo3mfAsync(bodies, { title, colorOrder: exportColorOrder(shapes), filaments: options.filaments, onFilaments: (written) => { filamentColors = written; }, thumbnail });
+      bytes = await exportMeshesTo3mfAsync(bodies, { title, colorOrder: options.colorOrder ?? exportColorOrder(shapes), filaments: options.filaments, onFilaments: (written) => { filamentColors = written; }, thumbnail });
     } else {
       const bodies = joined.meshes.map((mesh, index) => ({ ...mesh, color: resolvedExportColor(cutSolids[joined.quellen[index]]), faceColors: partFaceColors(mesh, joined.quellen[index]) }));
       bytes = exportMeshesToObjBytes(bodies);
