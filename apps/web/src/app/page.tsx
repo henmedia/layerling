@@ -5058,6 +5058,11 @@ export default function Home() {
       }
       if (thumbnail) await updateProjectSnapshot({ projectId: project.id, image: pngDataUrl(thumbnail), shapes }).catch(() => undefined);
     };
+    // Of the designs that cannot be read, why the first one saved by a newer layerling cannot: there is a way out of that.
+    let newerNote = "";
+    const noteNewer = (error: unknown) => {
+      if (!newerNote && error instanceof Error && /newer than this layerling|requires a newer layerling/.test(error.message)) newerNote = ` ${localizedError(error.message)}`;
+    };
     /** The designs that were here when the restore began, as they are by now: renamed, moved or deleted meanwhile, in another tab too. */
     const cardsNow = () => {
       const [live, deleted] = [new Map(projectsRef.current.map((project) => [project.id, project])), isDesignDeleted(deletedProjectIdsRef.current)];
@@ -5222,6 +5227,7 @@ export default function Home() {
           return;
         }
         failed += 1;
+        noteNewer(error);
       }
     }
     if (differing.length) {
@@ -5301,6 +5307,7 @@ export default function Home() {
             return;
           }
           failed += 1;
+          noteNewer(error);
         }
       }
     }
@@ -5340,7 +5347,7 @@ export default function Home() {
     const emptyNote = emptyInBackup.length
       ? ` ${t("notice.backupEmptyInBackup", { count: emptyInBackup.length, names: emptyInBackup.join("; ") })}${shapesNote || serverProblem ? "." : ""}`
       : "";
-    const restoredWithVersions = withVersions(restoredText);
+    const restoredWithVersions = withVersions(restoredText + (newerNote && !/[.!?。]$/.test(restoredText) ? "." : "") + newerNote);
     setDashboardNotice(restoredWithVersions + ((emptyNote || shapesNote || serverProblem) && !/[.!?。]$/.test(restoredWithVersions) ? "." : "") + emptyNote + shapesNote + (serverProblem ? ` ${serverProblem}` : ""));
     } finally {
       restoreBusyRef.current = false;

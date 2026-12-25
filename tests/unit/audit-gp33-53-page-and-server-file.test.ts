@@ -1611,6 +1611,21 @@ describe("Audit gp33-126: another design takes the open one's place", () => {
     expect([seen.stored.has(second), designs().some((design) => design.id === second)]).toEqual([false, false]);
   });
 
+  it("a backup with a design of a newer layerling says that this is why it cannot be read", async () => {
+    await openLocal();
+    await leave();
+    const { strFromU8, strToU8, unzipSync, zipSync } = await import("fflate");
+    const files = unzipSync(server.bytes);
+    const document = JSON.parse(strFromU8(files["project.json"]));
+    files["project.json"] = strToU8(JSON.stringify({ ...document, formatVersion: 99, minimumReaderVersion: 99, createdWithVersion: "99.0.0" }));
+    const input = host!.querySelector<HTMLInputElement>("input.hidden-file-input[multiple]")!;
+    Object.defineProperty(input, "files", { value: [new File([zipSync({ "Later.lyl": zipSync(files) }, { level: 0 }) as Uint8Array<ArrayBuffer>], "layerling-backup.zip")], configurable: true });
+    await act(async () => void input.dispatchEvent(new Event("change", { bubbles: true })));
+    const { LYL_CREATED_WITH_VERSION: current } = await import("@/lib/lylConstants");
+    await until(() => said().includes(t("error.newerDesign", { saved: "99.0.0", current })), "the reason");
+    expect(designs()).toHaveLength(1);
+  });
+
   it("a server design: the last change is stored and goes to the server once", async () => {
     await openStartPage();
     await openCard();
