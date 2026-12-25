@@ -5346,7 +5346,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "prop.skadisWall": "Wand",
   "prop.skadisFloor": "Boden",
   "prop.skadisCornerRadius": "Eckenrundung",
-  "prop.skadisBoard": "Plattendicke",
+  "prop.skadisBoard": "Dicke der Lochwand",
   "prop.skadisScrewHoles": "Schraublöcher",
   "prop.skadisSpacer": "Abstand zur Wand",
   "skadis.binDepthHint": "Von vorne bis hinten an die Lochwand; die Haken dahinter kommen dazu.",
