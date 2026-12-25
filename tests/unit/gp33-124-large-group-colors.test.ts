@@ -128,9 +128,10 @@ describe("the colours of large cut groups (gp33-124)", () => {
     expect(onPage()).toBe(0);
   });
 
-  it("are looked for in a hidden group a step takes, too", async () => {
+  it("are looked for in all a step takes, hidden and in a hidden bundle too", async () => {
     const shape = group("h", { hidden: true });
-    await readyForGroupColors([shape]);
+    await readyForGroupColors([shape, bundle("away", [group("in")], { hidden: true })]);
+    expect(asked()).toEqual(["h", "in"]);
     expect(coloredGroupAsPaintedBody(shape).paint?.length).toBeGreaterThan(0);
     expect(onPage()).toBe(0);
   });

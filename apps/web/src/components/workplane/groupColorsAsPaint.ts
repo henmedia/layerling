@@ -923,22 +923,19 @@ export function coloredGroupAsPaintedBody(shape: WorkplaneShape): WorkplaneShape
 /**
  * Loads the kernel that divides a face two parts share, where one of the shapes needs it, a group that is not cut and a
  * bundle among them, for what is made of them: it may still be on its way after a design was opened. Then waits for the
- * colours of cut groups the worker is still finding, or is to find: those that coloredGroupAsPaintedBody,
- * withGroupColorsAsPaint and forColorFile read, or, with `everyPart`, all there are in the shapes. A `signal` calls off
- * what no one else waits for.
+ * colours of cut groups the worker is still finding, or is to find: all there are in the shapes, or with `forFile` only
+ * those forColorFile reads. A `signal` calls off what no one else waits for.
  */
-export async function readyForGroupColors(shapes: readonly WorkplaneShape[], { signal, everyPart = false }: { signal?: AbortSignal; everyPart?: boolean } = {}): Promise<void> {
+export async function readyForGroupColors(shapes: readonly WorkplaneShape[], { signal, forFile = false }: { signal?: AbortSignal; forFile?: boolean } = {}): Promise<void> {
   const needed = (shape: WorkplaneShape): boolean => isColoredCutGroup(shape)
     || Boolean(shape.groupedShapes?.length && !shape.importedMesh && !shape.hole && groupShowsPartColors(shape)) || Boolean(shape.groupedShapes?.some(needed));
   if (!loadedManifoldRuntime() && shapes.some(needed)) await getManifoldRuntime().catch(() => null);
   // Colours that would hold the page are found off it first (partColorsOffThread); without a worker groupLook finds them.
   if (signal?.aborted) return;
   const all = (shape: WorkplaneShape): WorkplaneShape[] => [...(isColoredCutGroup(shape) ? [shape] : []), ...(shape.groupedShapes ?? []).flatMap(all)];
-  // A step takes a hidden group it is asked for as well.
-  const read = (shape: WorkplaneShape) => (isColoredCutGroup(shape) ? [shape] : coloredForFile(shape));
   const letLargeGo = keepLargeAtWork();
   try {
-    await Promise.all(shapes.flatMap(everyPart ? all : read).map(({ importedMesh, groupedShapes }) => {
+    await Promise.all(shapes.flatMap(forFile ? coloredForFile : all).map(({ importedMesh, groupedShapes }) => {
       const [mesh, parts] = [importedMesh!, groupedShapes ?? []];
       const known = largeColorsOf(mesh, parts);
       if (known) keepLargeColors(parts, known);
@@ -995,8 +992,7 @@ export async function splitShapesByPlaneInColors(...[targets, plane, stillCurren
   signal?.addEventListener("abort", letLargeGo, { once: true });
   if (signal?.aborted) letLargeGo();
   try {
-    // A group that can goes part by part, a cut one too, and with it the parts it hides.
-    await readyForGroupColors(targets, { everyPart: true });
+    await readyForGroupColors(targets);
     // A stretch moves what lies beyond its plane away from its parts.
     return await splitShapesByPlaneOffThread(targets, plane, stillCurrent, signal, connectors, stretch, rebuildGroup, stretchOptions, coloredGroupAsPaintedBody, stretch === undefined ? halfInColors : undefined);
   } finally {
@@ -1046,7 +1042,7 @@ function forColorFile(shape: WorkplaneShape): WorkplaneShape {
  */
 export async function meshExportFileInColors(...[shapes, format, title, thumbnail, options]: Parameters<typeof meshExportFileOffThread>) {
   if (format === "stl") return meshExportFileOffThread(shapes, format, title, thumbnail, options);
-  await readyForGroupColors(shapes.filter((shape) => !shape.hidden));
+  await readyForGroupColors(shapes, { forFile: true });
   const bodies = shapes.map(forColorFile);
   // Only another shape can cut one, and with it the parts inside are asked for.
   const groups = shapes.length > 1 ? shapes.map((shape, index) => (bodies[index] === shape ? null : shape)) : undefined;
