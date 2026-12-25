@@ -142,15 +142,23 @@ function fittedSlopes(s: HouseRoofSettings, box: HouseRoofBox) {
   return { upper: tan(s.houseRoofPitch) * factor, lower: tan(s.houseRoofLowerPitch) * factor, factor };
 }
 
-/** The pitches the roof really has in its box; the very same numbers when the box is the one they made. */
+/**
+ * The pitches the roof really has in its box; the very same numbers when the box is the one they made. In a box so narrow
+ * or so flat that a slope is steeper or flatter than can be worked with, they stop there together, both changed by the
+ * same factor: it is their proportion that shapes a broken roof in its box, and stopped one by one they came out
+ * different each time the roof was read.
+ */
 export function houseRoofFittedPitches(fields: HouseRoofFields, box: HouseRoofBox): Pick<HouseRoofSettings, "houseRoofPitch" | "houseRoofLowerPitch"> {
   const s = houseRoofSettings(fields);
-  const { upper, lower, factor } = fittedSlopes(s, box);
-  if (!Number.isFinite(factor) || factor <= 0 || Math.abs(factor - 1) < 1e-9) return { houseRoofPitch: s.houseRoofPitch, houseRoofLowerPitch: s.houseRoofLowerPitch };
+  const broken = houseRoofIsBroken(s.houseRoofType);
+  const asked = fittedSlopes(s, box).factor;
+  const factor = Math.min(tan(STEEPEST) / tan(broken ? s.houseRoofLowerPitch : s.houseRoofPitch), Math.max(tan(FLATTEST) / tan(s.houseRoofPitch), asked));
+  if (!Number.isFinite(asked) || asked <= 0 || Math.abs(factor - 1) < 1e-9) return { houseRoofPitch: s.houseRoofPitch, houseRoofLowerPitch: s.houseRoofLowerPitch };
+  const pitch = (own: number) => Math.min(STEEPEST, Math.max(FLATTEST, degrees(tan(own) * factor)));
   return {
-    houseRoofPitch: degrees(upper),
+    houseRoofPitch: pitch(s.houseRoofPitch),
     // A roof without a break has no lower part to follow the box: its number waits for the next broken type.
-    houseRoofLowerPitch: houseRoofIsBroken(s.houseRoofType) ? degrees(lower) : s.houseRoofLowerPitch,
+    houseRoofLowerPitch: broken ? pitch(s.houseRoofLowerPitch) : s.houseRoofLowerPitch,
   };
 }
 
