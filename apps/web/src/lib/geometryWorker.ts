@@ -770,8 +770,7 @@ export async function simplifyKeptSourceOffThread(positions: ArrayLike<number>, 
 export function simplifiedMeshShapeOffThread(shape: WorkplaneShape, positions: number[], signal?: AbortSignal): Promise<WorkplaneShape | null> {
   const onPage = async () => simplifiedMeshShape(shape, positions);
   if (!shape.paint?.some((stroke) => stroke.mode === "faces")) return runFallback(onPage, signal);
-  // The steps before keep whole meshes of their own, and the simplified body has none of them.
-  return runGeometryTask<WorkplaneShape | null>("simplifyPainted", { shape: { ...shape, edgeTreatmentHistory: undefined }, positions }, onPage, () => {
+  return runGeometryTask<WorkplaneShape | null>("simplifyPainted", { shape, positions }, onPage, () => {
     throw new Error(t("status.computeTimedOut"));
   }, signal, false, undefined, false, true);
 }

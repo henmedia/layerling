@@ -45,6 +45,16 @@ function body(): WorkplaneShape {
   } as unknown as WorkplaneShape;
 }
 
+/** The same hollowed once and wider since: its history says that it stretches as a whole, without keeping its edges' size. */
+function hollowedAndWider(): WorkplaneShape {
+  const shape = body();
+  const feature = { kind: "shell", amount: 1, edgeCount: 0, openings: "top" };
+  return {
+    ...shape, width: 30, size: 30, edgeResizeMode: "preserve", edgeTreatments: [feature],
+    edgeTreatmentHistory: [{ id: "h", createdAt: 1, feature, before: { ...shape, kind: "box", importedMesh: undefined, paint: undefined }, appliedFrame: { x: 0, z: 0, elevation: 0, width: 20, depth: 20, height: 4, size: 20, rotation: 0, rotationX: 0, rotationZ: 0 } }],
+  } as unknown as WorkplaneShape;
+}
+
 let root: Root | null = null;
 beforeAll(async () => {
   const runtime = await manifoldModule();
@@ -59,8 +69,9 @@ afterEach(() => {
 });
 
 describe("a mesh painted by faces, simplified in the worker", () => {
-  it("is the same body as on the page, and never answers once called off", async () => {
-    const shape = body();
+  it.each([["a plain one", body], ["one hollowed and made wider", hollowedAndWider]])("is the same body as on the page, and never answers once called off: %s", async (_name, make) => {
+    const shape = make();
+    vi.resetModules();
     const { positions } = await simplifyTrianglePositions(shape.importedMesh!.positions, 200);
     const onPage = simplifiedMeshShape(shape, positions)!;
     expect(onPage.paint?.length).toBeGreaterThan(0);
