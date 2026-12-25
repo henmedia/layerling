@@ -1257,6 +1257,8 @@ type SelectPropertyConfig = {
   label: string;
   value: string;
   options: SelectPropertyOption[];
+  /** The field below the label, over the whole width: for choices too long to stand beside it (Discussion #3055). */
+  wide?: boolean;
   /** Eine Zeile unter dem Feld, die die getroffene Wahl erklaert. */
   hint?: string;
   /** The hint says something is wrong or left out, so it is shown without the i being pressed (Discussion #2509). */
@@ -9080,6 +9082,7 @@ function getShapePropertiesWithAppLimits(
           type: "select",
           id: "ratchetDirection",
           label: t("prop.ratchetDirection"),
+          wide: true,
           value: ratchetMeasures.direction,
           options: [
             { value: "clockwise", label: t("gear.ratchetClockwise") },
@@ -17091,7 +17094,7 @@ function TextProperty({ label, value, hint, showHint, warning, multiline, rows =
   ) : row;
 }
 
-function SelectProperty({ label, value, options, hint, showHint, warning, fontSample, previewFont, disabled, onChange, onReset }: Omit<SelectPropertyConfig, "id"> & { id?: string } & { disabled?: boolean; onReset?: () => void }) {
+function SelectProperty({ label, value, options, wide, hint, showHint, warning, fontSample, previewFont, disabled, onChange, onReset }: Omit<SelectPropertyConfig, "id"> & { id?: string } & { disabled?: boolean; onReset?: () => void }) {
   // As for a number: a click on the label goes to the list and does not press the reset arrow.
   const selectId = useId();
   const [infoOpen, setInfoOpen] = useState(false);
@@ -17105,7 +17108,7 @@ function SelectProperty({ label, value, options, hint, showHint, warning, fontSa
     else blocks.push({ group: option.group, items: [option] });
   });
   const row = (
-    <label className="select-property" htmlFor={selectId}>
+    <label className={wide ? "select-property select-property-wide" : "select-property"} htmlFor={selectId}>
       <span>{label}{onReset ? <PropertyResetButton onClick={onReset} /> : null}{hint && !showHint ? <PropertyInfoButton open={infoOpen} onToggle={() => setInfoOpen((current) => !current)} /> : null}</span>
       <select id={selectId} value={value} disabled={disabled} onChange={(event) => onChange(event.currentTarget.value)}>
         {blocks.map((block) => (
