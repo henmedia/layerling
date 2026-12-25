@@ -113,6 +113,7 @@ import {
   placementWorkplaneFingerprint,
   type PlacementWorkplane,
 } from "@/lib/placementWorkplaneFrame";
+import { loadRepairing } from "@/lib/programFileRepair";
 import { dedupeProjectAssets, dedupeProjectAssetsKeepingBytes } from "@/lib/projectAssets";
 import { formatFileSize } from "@/lib/formatFileSize";
 import { hydrateProjectShapeState, idleStoredProjectIds, nextProjectRevision, reconcileLoadedProjectShapeCacheEntry, settledProjectSaves, type ImportedMeshResource } from "@/lib/projectShapePersistence";
@@ -512,7 +513,7 @@ function formatBackupTime(timestamp: number, language: Language) {
 }
 
 /** A backup's ZIP code (projectBackup.ts with fflate): loaded when a backup is made or opened, not with the start page. */
-const loadBackupZip = () => import("@/lib/projectBackup");
+const loadBackupZip = () => loadRepairing(() => import("@/lib/projectBackup"));
 
 let editorHistoryLoading: Promise<typeof import("@/lib/editorHistory")> | null = null;
 let editorHistoryLoaded: typeof import("@/lib/editorHistory") | null = null;
@@ -520,10 +521,11 @@ let editorHistoryLoaded: typeof import("@/lib/editorHistory") | null = null;
 /**
  * The history's rules bring every shape's along (its form as stored, the limits of its settings): some 2 MB of code
  * the start page does not need to show its cards. They load behind it and are awaited where a design is read,
- * restored or compared.
+ * restored or compared. A copy damaged on this computer is replaced (Issue #3036): it stopped the opening before the editor,
+ * whose own loading replaces its files, was there to do so.
  */
 function loadEditorHistory() {
-  editorHistoryLoading ??= import("@/lib/editorHistory").then(
+  editorHistoryLoading ??= loadRepairing(() => import("@/lib/editorHistory")).then(
     (mod) => {
       editorHistoryLoaded = mod;
       return mod;
@@ -606,7 +608,7 @@ let lylProjectModulePromise: Promise<typeof import("@/lib/lylProject")> | null =
 let lylProjectModuleLoaded: typeof import("@/lib/lylProject") | null = null;
 
 function loadLylProject() {
-  lylProjectModulePromise ??= Promise.all([import("@/lib/lylProject"), loadEditorHistory()]).then(
+  lylProjectModulePromise ??= Promise.all([loadRepairing(() => import("@/lib/lylProject")), loadEditorHistory()]).then(
     ([mod]) => {
       lylProjectModuleLoaded = mod;
       return mod;
@@ -2268,7 +2270,7 @@ export default function Home() {
   useEffect(() => {
     // Not when the visitor asked the browser to save data: then the editor loads when a design is opened.
     if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
-    const warm = () => void loadEditorModule().catch(() => undefined);
+    const warm = () => void loadRepairing(loadEditorModule).catch(() => undefined);
     if ("requestIdleCallback" in window) {
       const handle = window.requestIdleCallback(warm, { timeout: 4000 });
       return () => window.cancelIdleCallback(handle);
@@ -5315,7 +5317,7 @@ export default function Home() {
       }
       let modelImport: typeof import("@/lib/modelImport");
       try {
-        modelImport = await import("@/lib/modelImport");
+        modelImport = await loadRepairing(() => import("@/lib/modelImport"));
       } catch {
         // The import code did not load (offline, a newer release on the server): a word instead of nothing at all.
         setDashboardNotice(t("notice.importProjectFailed"));

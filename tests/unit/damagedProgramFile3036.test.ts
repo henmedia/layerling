@@ -177,9 +177,48 @@ describe("a damaged program file is replaced when it is needed (#3036)", () => {
     vi.stubGlobal("caches", storage.caches);
     vi.stubGlobal("fetch", async () => new Response("<html>", { headers: { "content-type": "text/html" } }));
     expect(await repairProgramFile(chunkError("missing"))).toBe(false);
-    expect(storage.text("layerling-v1")).toBeUndefined();
+    // The damaged copy stays: only that error names the file, so the next start with a connection replaces it.
+    expect(storage.text("layerling-v1")).toBe(CUT);
     vi.stubGlobal("fetch", async () => Promise.reject(new TypeError("Failed to fetch")));
     await expect(loadProgramPart(async () => Promise.reject(chunkError("missing")))).rejects.toThrow(/4184/);
+  });
+
+  it("replaces a file offline had to leave damaged as soon as the server answers, for the next offline start too", async () => {
+    const storage = cacheStorage({ "layerling-v1": { [CHUNK]: CUT } });
+    vi.stubGlobal("caches", storage.caches);
+    let online = false;
+    vi.stubGlobal("fetch", async () => (online ? script(WHOLE) : Promise.reject(new TypeError("Failed to fetch"))));
+    // As the service worker answers: the stored copy, else the server.
+    const load = async () => {
+      const text = storage.text("layerling-v1") ?? (online ? WHOLE : null);
+      if (text === null) throw chunkError("error");
+      if (text !== WHOLE) throw chunkError("missing");
+      return "editor";
+    };
+    await expect(loadProgramPart(load)).rejects.toThrow(/4184/);
+    online = true;
+    await expect(loadProgramPart(load)).resolves.toBe("editor");
+    online = false;
+    await expect(loadProgramPart(load)).resolves.toBe("editor");
+  });
+
+  it("two tabs that repair one file at once leave the server's file, also when the server fails for one of them", async () => {
+    const storage = cacheStorage({ "layerling-v1": { [CHUNK]: CUT } });
+    vi.stubGlobal("caches", storage.caches);
+    // The browser's locks: one after the other, over all tabs.
+    let last: Promise<unknown> = Promise.resolve();
+    vi.stubGlobal("navigator", { locks: { request: (_name: string, work: () => Promise<unknown>) => (last = last.then(work)) } });
+    let asked = 0;
+    // The first answer fails, and later than the second one arrives.
+    vi.stubGlobal("fetch", () => new Promise((resolve, reject) => {
+      if (++asked === 1) setTimeout(() => reject(new TypeError("Failed to fetch")), 30);
+      else setTimeout(() => resolve(script(WHOLE)), 5);
+    }));
+    // Another tab has the code a second time.
+    vi.resetModules();
+    const otherTab = await import("@/lib/programFileRepair");
+    expect(await Promise.all([repairProgramFile(chunkError("missing")), otherTab.repairProgramFile(chunkError("missing"))])).toEqual([false, true]);
+    expect(storage.text("layerling-v1")).toBe(WHOLE);
   });
 
   it("asks for nothing when a file merely did not arrive", async () => {

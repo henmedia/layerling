@@ -23,26 +23,36 @@ export function damagedProgramFile(message: string, origin: string): string | nu
 /** Repairs under way, by path: two at once would each take the file out of the store the other one is filling. */
 const underWay = new Map<string, Promise<boolean>>();
 
-/** Replaces the damaged file an error names by the server's; true when the server had one. Never throws. */
+/**
+ * Replaces the damaged file an error names by the server's; true when the server had one. Never throws. One repair of a
+ * file at a time over all tabs as well: another one could put the damaged copy back over the good one of the first.
+ */
 export function repairProgramFile(error: unknown): Promise<boolean> {
   const path = typeof window === "undefined" ? null : damagedProgramFile(String(error), window.location.origin);
   if (!path) return Promise.resolve(false);
   let repair = underWay.get(path);
   if (!repair) {
-    repair = replaceFile(path).finally(() => underWay.delete(path));
+    const replace = () => replaceFile(path);
+    repair = (navigator.locks ? navigator.locks.request(`layerling-repair:${path}`, replace).catch(() => false) : replace()).finally(() => underWay.delete(path));
     underWay.set(path, repair);
   }
   return repair;
 }
 
+/**
+ * The damaged copy goes first, as the service worker would answer with it, and comes back when the server could not be
+ * asked: without it the next start fetches the file from the server and nothing stores it, so layerling no longer
+ * started offline.
+ */
 async function replaceFile(path: string): Promise<boolean> {
-  const stores: Cache[] = [];
+  const taken: Array<{ store: Cache; copy: Response }> = [];
   try {
     if ("caches" in window) {
       for (const name of await caches.keys()) {
         if (!name.startsWith("layerling-")) continue;
         const store = await caches.open(name);
-        if (await store.delete(path)) stores.push(store);
+        const copy = await store.match(path);
+        if (copy && await store.delete(path)) taken.push({ store, copy });
       }
     }
   } catch {
@@ -50,6 +60,7 @@ async function replaceFile(path: string): Promise<boolean> {
   }
   const stop = new AbortController();
   const timer = setTimeout(() => stop.abort(), REPAIR_TIMEOUT_MS);
+  let replaced = false;
   try {
     const response = await fetch(path, { cache: "reload", signal: stop.signal });
     // A login page of a public network answers with 200 too, but not with a script.
@@ -57,12 +68,14 @@ async function replaceFile(path: string): Promise<boolean> {
     // Read to its end before it is stored: a transfer that breaks off throws here.
     const body = await response.arrayBuffer();
     const headers = { "content-type": response.headers.get("content-type")! };
-    for (const store of stores) await store.put(path, new Response(body, { headers })).catch(() => {});
+    replaced = true;
+    for (const { store } of taken) await store.put(path, new Response(body, { headers })).catch(() => {});
     return true;
   } catch {
     return false;
   } finally {
     clearTimeout(timer);
+    if (!replaced) for (const { store, copy } of taken) await store.put(path, copy).catch(() => {});
   }
 }
 

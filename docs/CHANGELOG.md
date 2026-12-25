@@ -6,6 +6,14 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- Opening a design: a damaged program file on your computer is now also replaced by itself when it is needed to read a design, a backup, an imported model or the earlier versions. Until now the design went back to the start page (Issue #3036).
+
+- Offline: if a damaged program file cannot be replaced because there is no connection, it is now replaced as soon as there is one, and layerling can start offline again afterwards (Issue #3036).
+
+- Presentation: saving the turn as a video or GIF no longer slows down nearly to a standstill while another tab or window is in front (Discussion #3031).
+
+- Presentation: if the part that writes videos could not be loaded, layerling no longer says that the browser cannot write videos, and the next try loads it again (Discussion #3031).
+
 - **House roof (Discussion #2924; PR #3044 by @marcus040473):** A new shape for model houses: gable, hip, half-hip, gambrel, mansard or shed roof. You type the length and width of the house, the overhang and the pitch, and the roof fits on its walls. Pull a handle instead, and the panel shows the pitch the roof then has.
 
 - **Nordic Box, Cup and Hook: a stronger snap lock (Discussion #2921; PR #3045 by @marcus040473):** The springy tongue is thicker towards its root and almost four times as stiff, the catch has steeper faces, and a bevel at the top gives the fingernail a hold. Saved designs with the lock get the new tongue when they are opened.
