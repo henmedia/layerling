@@ -21,6 +21,26 @@
   },
   {
     "title": {
+      "en": "Loose bricks: take a wall apart brick by brick",
+      "de": "Lose Ziegel: eine Wand Stein für Stein verändern",
+      "da": "Løse mursten: lav en væg om sten for sten"
+    },
+    "body": {
+      "en": "The Bricks surface texture can now lay every brick as a body of its own. Switch on Pattern as its own part and then Loose bricks. The bricks interlock at the corners and are cut neatly at windows and gables.\n\nOpen the bundle to take bricks out, push one forward or give a few another colour: a ruin, an old house, a garden wall. Uneven sizes makes rough stone blocks of them.",
+      "de": "Das Muster Ziegel unter Oberfläche kann jetzt jeden Ziegel als eigenen Körper auflegen. Schalte dafür Muster als eigenes Teil und dann Lose Ziegel ein. Die Ziegel verzahnen sich an den Ecken und werden an Fenstern und Giebeln sauber geschnitten.\n\nÖffne das Bündel, um Ziegel herauszunehmen, einen vorzuziehen oder einigen eine andere Farbe zu geben: eine Ruine, ein altes Haus, eine Gartenmauer. Mit Ungleiche Größen werden daraus grobe Steinblöcke.",
+      "da": "Overfladestrukturen Mursten kan nu lægge hver sten som et selvstændigt legeme. Slå Mønster som en selvstændig del til og derefter Løse mursten. Stenene griber ind i hinanden ved hjørnerne og skæres pænt til ved vinduer og gavle.\n\nÅbn bundtet for at tage sten ud, skubbe en frem eller give nogle en anden farve: en ruin, et gammelt hus, en havemur. Med Ujævne størrelser bliver de til rå stenblokke."
+    },
+    "guide": {
+      "section": "surfaceTexture"
+    },
+    "image": {
+      "file": "loose-bricks.jpg",
+      "width": 1200,
+      "height": 534
+    }
+  },
+  {
+    "title": {
       "en": "Beams, channels and slotted profiles",
       "de": "Träger, Winkel und Nutprofile",
       "da": "Bjælker, vinkler og notprofiler"

@@ -1,9 +1,8 @@
 import { withArchPartRegions } from "@/lib/archPartWall";
 import { getManifoldRuntime } from "@/lib/editorMeshCore";
 import { cadShapeFromSketchProfile } from "@/lib/editorSketchCad";
-import { t } from "@/lib/i18n";
 import type { SurfaceTextureSettings } from "@/lib/surfaceTexture";
-import { looseBricks } from "@/lib/surfaceTextureLooseBricks";
+import { LOOSE_BRICK_NAME, looseBricks } from "@/lib/surfaceTextureLooseBricks";
 import { looseBricksBundle, surfacePatternColor, surfacePatternPartOf, surfaceTextureInputAsync } from "@/lib/surfaceTextureShape";
 import type { SketchProfile, WorkplaneShape } from "@/types/layerling";
 
@@ -27,6 +26,6 @@ export async function bodyWithLooseBricks(source: WorkplaneShape, previous: Work
   const positions = await surfaceTextureInputAsync(source);
   const { bricks, curved, tooMany } = looseBricks(await getManifoldRuntime(), positions, withArchPartRegions(settings, previous, shapes, positions));
   const color = settings.patternColor || surfacePatternPartOf(previous)?.color || surfacePatternColor(settings, source.color);
-  const made = await looseBricksBundle(source, bricks, settings, { color, name: t("surfaceTexture.brickPart") }, extrudedBrick);
+  const made = await looseBricksBundle(source, bricks, settings, { color, name: LOOSE_BRICK_NAME }, extrudedBrick);
   return { made, count: bricks.length, curved, tooMany };
 }
