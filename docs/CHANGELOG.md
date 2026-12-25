@@ -6,6 +6,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Hollow follows the sides of a slightly tipped shape (Issue #3043, vicman52; PR #3051 by @ildirimzadeh):** A box or cylinder tipped by a few degrees, up to about 20°, got a cavity straight down, with walls of uneven thickness, and torn open on one side when tipped further. The cavity now follows the sides, as it always did for shapes tipped more.
+
+- **User guide (Issue #3043, vicman52; PR #3051 by @ildirimzadeh):** Explanations taken over from the panels, as in the section on Hollow, stood there bold, in quotation marks and running past the right edge. They are normal text now, and long names of controls wrap.
+
 - Hollow: a cylinder with a bore off its middle and a rounded rim, open at one end with a wall thicker than the rounding, comes out with clean walls now. Before, the rounding stood turned inside out inside the wall. The same happened to a plate with a rounded boss from a file; there Hollow now says that the wall is too thick.
 
 - Hollow: a tube from a coarse file (about 16 sides), open at one end, with walls that nearly fill it, is no longer torn open or drawn with its cavity half filled.
