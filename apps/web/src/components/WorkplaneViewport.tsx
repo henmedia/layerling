@@ -97,7 +97,7 @@ import { disposeCutPreviewResources, renderFrame } from "@/components/workplane/
 import { DIMENSION_FORMULA_FIELDS, formulaMatchesMillimeters, formulaToRemember, withFieldFormula } from "@/lib/fieldFormulas";
 import { currentZeroThresholdMm, displayToMillimeters, formatLengthMm, lengthDisplayUnit, measurementOptionLabel, millimetersToDisplay, parseLengthMm, parseMeasurementInput, resolveLengthMm, setLengthUnit, parseLengthInput } from "@/lib/measurementUnits";
 import { computeCornerRulerRelativeCoordinates, cornerRulerArmLength, cornerRulerElevationArmLength, toggledCornerRulerArms, cornerRulerAxisModes, cornerRulerPlateArms, cornerRulerFrameForWorkplane, cornerRulerShiftVector, pointAlongRuler, rotateCornerRulerFrame, rulerDimensionMatch, toggledCornerRulerAxis, toggledCornerRulerMode, type CornerRulerAxis, type RulerDimensionField } from "@/lib/rulerDimensions";
-import { createMoveDimensionOverlay, type MoveDimensionAxis, type MoveDimensionOverlayData, typedMoveDelta } from "@/lib/moveDimensionLines";
+import { createMoveDimensionOverlay, type MoveDimensionAxis, type MoveDimensionOverlayData, moveDimensionHolds, typedMoveDelta } from "@/lib/moveDimensionLines";
 import { computeOriginAxisDistance, createOriginDimensionOverlay, type OriginDimensionOverlayData } from "@/lib/originDimensionLines";
 import type { PasteSpot } from "@/lib/pasteCentering";
 import { EDGE_ON_WORKPLANE_SINE, edgeOnWorkplanePoint, horizontalPlacementWorkplane, placementPatchForNewShape, placementWorkplaneCoordinates, placementWorkplaneFromSurface, placementWorkplaneIsBase, placementWorkplanePoint, snapPlacementWorkplaneOrigin, type PlacementPoint, type PlacementWorkplane } from "@/lib/placementWorkplane";
@@ -4183,6 +4183,13 @@ export function WorkplaneViewport({
       delete window.layerlingKeyboardMove;
     };
   }, [clearMoveDimensions]);
+
+  // The way shown is true only while the bodies stand where it ends: once it is undone, or they were moved otherwise,
+  // it goes. Before the page is drawn and before the next key, so a running arrow key never meets an older state.
+  useLayoutEffect(() => {
+    const session = moveDimensionSessionRef.current;
+    if (session && !session.active && !moveDimensionHolds(session, shapes)) clearMoveDimensions();
+  }, [clearMoveDimensions, shapes]);
 
   const rememberResizeAnchor = useCallback((shapeId: string, kind: TransformHandleKind, handleKey: string) => {
     if (kind === "scale") {
