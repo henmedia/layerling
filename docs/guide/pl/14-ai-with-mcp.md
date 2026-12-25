@@ -189,7 +189,7 @@ AI pracuje tymi samymi funkcjami co Ty, tą samą drogą co Twoja praca w edytor
 | `layerling_delete_custom_shape` | usuwa własny kształt. Wstawione bryły zostają |
 | `layerling_show_workplane` | ukrywa i pokazuje płytę z siatką, na przykład do zdjęcia spodu (tylko widok) |
 | `layerling_focus_mode` | włącza i wyłącza tryb skupienia: ukrywa wiersz tytułu i stopkę, by zyskać miejsce (tylko ramka edytora) |
-| `layerling_view_mode` | włącza i wyłącza podgląd (paski i panele znikają, płaszczyzna robocza zostaje) lub prezentację (sam model, pełny ekran) |
+| `layerling_view_mode` | włącza i wyłącza podgląd (paski i panele znikają, płaszczyzna robocza zostaje) lub prezentację (sam model, pełny ekran); zapisuje jeden obrót jako wideo lub animowany GIF |
 | `layerling_detail_level` | odczytuje lub ustawia poziom szczegółów edytora albo szkicu: ile pomocy jest rysowanych wokół modelu (tylko widok) |
 | `layerling_set_section_view` | rozcina widok wzdłuż płaszczyzny, żeby zajrzeć do środka (tylko widok, nic nie jest cięte) |
 | `layerling_measurements` | pokazuje lub ukrywa pomiary narzędzia Zmierz i wypisuje je z ich długościami, oraz ukrywa lub pokazuje wymiary wokół zaznaczenia jak [[Q]], a także wpisuje długość dla jednego z nich, co przesuwa bryłę na jego końcu jak kliknięcie liczby |

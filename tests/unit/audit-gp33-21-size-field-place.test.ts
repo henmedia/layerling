@@ -44,6 +44,20 @@ describe("The field of a size number", () => {
     expect(placeOf(render(null, { entries: [{ ...open, label: mark.label }] }), "dimension-input")).toEqual(number);
   });
 
+  it("keeps the wider box of the height above the plate, with its Z, as far from the arrow, and opens its field there (Discussion #3042)", () => {
+    // Held at the lower edge just right of the arrow, a number slides right until its box is clear of it.
+    const held = (axis: string) => ({
+      ...box, handles: [{ key: "lift-shape", kind: "lift", x: 680, y: 880 }],
+      dimensions: { front: [{ ...mark, axis, labelX: 700, labelY: 1200 }] },
+    }) as unknown as TransformOverlayState;
+    const size = placeOf(render(null, null, held("width")), "dimension-label");
+    const height = placeOf(render(null, null, held("elevation")), "dimension-label position-dimension");
+    expect(size).toEqual([727, 884]);
+    // The Z and its space are two more characters, half of them on the side of the arrow.
+    expect(height).toEqual([734, 884]);
+    expect(placeOf(render({ ...open, axis: "elevation", x: 700, y: 1200, label: mark.label }, null, held("elevation")), "dimension-input")).toEqual(height);
+  });
+
   it("opens in its own place where no arrow is, and at the lift arrow for the height typed there", () => {
     const still = { ...box, arrowPlace: undefined } as unknown as TransformOverlayState;
     expect(placeOf(render({ ...open, label: mark.label }, null, still), "dimension-input")).toEqual([1560, 500]);

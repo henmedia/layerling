@@ -1,0 +1,362 @@
+import * as THREE from "three";
+import { extrudeOutlineGeometry, type OutlinePoint } from "@/lib/outlineExtrusion";
+import type { WorkplaneShape } from "@/types/layerling";
+
+/**
+ * The profile bar (Discussion #3039): a straight bar with the section of a rolled or extruded profile - an I or H beam,
+ * a T bar, a U channel, a Z purlin, an angle, or a slotted extrusion with a T-slot on each side.
+ *
+ * The section stands in the front view (x across, z up from 0) and is pushed along the depth, like the wedge and the
+ * cove: width and height are the section, the depth is the bar's length. The T has its flange below and the U opens
+ * upwards, so both print without supports, and a T made a hole leaves a slot that is open at the top.
+ *
+ * One outline, straight lines and true arcs, gives both the display mesh here and the exact CAD body
+ * (cadProfileExtrusion.ts).
+ *
+ * As a hole the section grows by the clearance all round, its length stays: a copy of the bar set to "hole" in another
+ * part is the slot the bar slides in. The bore of a slotted profile is closed in a hole, or it would leave a pin.
+ */
+export const PROFILE_BAR_TYPES = ["i", "t", "u", "z", "l", "slotted"] as const;
+export type ProfileBarType = (typeof PROFILE_BAR_TYPES)[number];
+
+export const DEFAULT_PROFILE_BAR_TYPE: ProfileBarType = "i";
+export const DEFAULT_PROFILE_BAR_SIZE = 20;
+export const DEFAULT_PROFILE_BAR_LENGTH = 60;
+export const DEFAULT_PROFILE_BAR_WALL = 3;
+export const DEFAULT_PROFILE_BAR_RADIUS = 2;
+export const DEFAULT_PROFILE_BAR_CLEARANCE = 0.2;
+export const MAX_PROFILE_BAR_CLEARANCE = 2;
+export const MIN_PROFILE_BAR_WALL = 0.4;
+export const MIN_PROFILE_BAR_SLOT = 0.5;
+
+/** The usual slotted profiles: slot opening, lip beside the opening, diagonal web, bore and outer corner radius in mm. */
+export const PROFILE_BAR_SLOTTED_SIZES = [20, 30, 40] as const;
+export type ProfileBarSlottedSize = (typeof PROFILE_BAR_SLOTTED_SIZES)[number];
+type SlottedMeasures = { slot: number; lip: number; web: number; bore: number; radius: number };
+const SLOTTED_MEASURES: Record<ProfileBarSlottedSize, SlottedMeasures> = {
+  20: { slot: 6.2, lip: 1.8, web: 1.5, bore: 5, radius: 1.5 },
+  30: { slot: 8.2, lip: 2, web: 2, bore: 6.8, radius: 1.5 },
+  40: { slot: 10, lip: 4, web: 2.4, bore: 10, radius: 1.5 },
+};
+
+/** What a gap in the section must keep to stay a gap; below it a hole's section is closed there. */
+const MIN_GAP = 0.1;
+/** A straight piece left beside a rounding, so no two arcs run into each other. */
+const EDGE_REST = 0.05;
+/** The largest share of a side one wall may take, and each of two walls facing each other. */
+const ONE_WALL_SHARE = 0.9;
+const TWO_WALL_SHARE = 0.45;
+/** Half the core of a slotted profile, as a share of its side: the slots are 0.3 of the side deep. */
+const CORE_SHARE = 0.2;
+/** How much of the solid beside the slot's chamber the lip may take, so the diagonal web still meets it. */
+const LIP_SHARE = 0.6;
+const MIN_BORE_WALL = 0.8;
+
+export type ProfileBarFields = Pick<WorkplaneShape, "profileBarType" | "profileBarWeb" | "profileBarFlange" | "profileBarRadius" | "profileBarSlot" | "profileBarBore" | "profileBarClearance">;
+export type ProfileBarSection = ProfileBarFields & { width: number; height: number; hole?: boolean };
+
+/** A piece of the outline in the front view: a corner, or an arc of a circle. */
+export type ProfileBarPiece =
+  | { kind: "point"; x: number; z: number }
+  | { kind: "arc"; cx: number; cz: number; r: number; start: number; end: number };
+
+export type ProfileBarLayout = {
+  type: ProfileBarType;
+  width: number;
+  height: number;
+  /** The measures the body is built with: those stored, within what the section takes. */
+  web: number;
+  flange: number;
+  radius: number;
+  slot: number;
+  bore: number;
+  /** The clearance the section has grown by: 0 for a solid. */
+  clearance: number;
+  limits: { web: number; flange: number; radius: number; slot: number; bore: number };
+};
+
+function clamp(value: number, min: number, max: number) {
+  return Math.min(max, Math.max(min, value));
+}
+
+function finiteOr(value: unknown, fallback: number) {
+  return typeof value === "number" && Number.isFinite(value) ? value : fallback;
+}
+
+export function normalizeProfileBarType(value: unknown): ProfileBarType {
+  return (PROFILE_BAR_TYPES as readonly unknown[]).includes(value) ? (value as ProfileBarType) : DEFAULT_PROFILE_BAR_TYPE;
+}
+
+export function normalizeProfileBarClearance(value: unknown) {
+  return clamp(finiteOr(value, DEFAULT_PROFILE_BAR_CLEARANCE), 0, MAX_PROFILE_BAR_CLEARANCE);
+}
+
+/** The slotted profile of this list a section has the size of, or null for a size of its own. */
+export function profileBarSlottedSize(width: number, height: number): ProfileBarSlottedSize | null {
+  return PROFILE_BAR_SLOTTED_SIZES.find((size) => Math.abs(width - size) < 1e-6 && Math.abs(height - size) < 1e-6) ?? null;
+}
+
+function nearestSlottedSize(size: number): ProfileBarSlottedSize {
+  return PROFILE_BAR_SLOTTED_SIZES.reduce((best, entry) => (Math.abs(entry - size) < Math.abs(best - size) ? entry : best));
+}
+
+/** The measures a profile of this type and size starts with. A slotted size not on the list takes the nearest one's, in proportion. */
+export function profileBarStartFields(type: ProfileBarType, width: number, height: number) {
+  const side = Math.max(0.01, Math.min(width, height));
+  const nearest = nearestSlottedSize(side);
+  const slotted = SLOTTED_MEASURES[nearest];
+  if (type === "slotted") {
+    const factor = side / nearest;
+    return { profileBarType: type, profileBarWeb: slotted.web * factor, profileBarFlange: slotted.lip * factor, profileBarRadius: slotted.radius * factor, profileBarSlot: slotted.slot * factor, profileBarBore: slotted.bore * factor };
+  }
+  return { profileBarType: type, profileBarWeb: DEFAULT_PROFILE_BAR_WALL, profileBarFlange: DEFAULT_PROFILE_BAR_WALL, profileBarRadius: DEFAULT_PROFILE_BAR_RADIUS, profileBarSlot: undefined, profileBarBore: undefined };
+}
+
+/** Half the width of a slot's chamber behind the lips: 11, 16.5 and 20 mm wide on the 20, 30 and 40 mm profiles. */
+function chamberHalf(side: number) {
+  const width = side <= 30 ? side * 0.55 : side >= 40 ? side * 0.5 : 16.5 + (side - 30) * 0.35;
+  return width / 2;
+}
+
+/** The parts of a slotted section that follow from its two sides. */
+function slottedFrame(width: number, height: number) {
+  const cx = chamberHalf(width);
+  const cz = chamberHalf(height);
+  const kx = width * CORE_SHARE;
+  const kz = height * CORE_SHARE;
+  const e = cx - kx;
+  const g = cz - kz;
+  return { cx, cz, kx, kz, e, g, length: Math.hypot(e, g) };
+}
+
+/** The section's measures within what its two sides take, and the largest of each. The stored values are left as they are. */
+export function profileBarLayout(shape: ProfileBarSection): ProfileBarLayout {
+  const type = normalizeProfileBarType(shape.profileBarType);
+  const width = Math.max(0.01, finiteOr(shape.width, DEFAULT_PROFILE_BAR_SIZE));
+  const height = Math.max(0.01, finiteOr(shape.height, DEFAULT_PROFILE_BAR_SIZE));
+  const start = profileBarStartFields(type, width, height);
+  const wall = (value: unknown, fallback: number, max: number) => clamp(finiteOr(value, fallback), Math.min(MIN_PROFILE_BAR_WALL, max), max);
+  const clearance = shape.hole ? normalizeProfileBarClearance(shape.profileBarClearance) : 0;
+
+  if (type === "slotted") {
+    const { cx, cz, kx, kz, e, g, length } = slottedFrame(width, height);
+    const maxFlange = LIP_SHARE * Math.min(width / 2 - cx, height / 2 - cz);
+    const flange = wall(shape.profileBarFlange, start.profileBarFlange, maxFlange);
+    // The diagonal web meets the lips' solid above the chamber and leaves the chamber a bottom.
+    const maxWeb = 2 * ONE_WALL_SHARE * Math.min(
+      ((height / 2 - flange - cz) * e) / length,
+      ((width / 2 - flange - cx) * g) / length,
+      (kx * g) / length,
+      (kz * e) / length,
+    );
+    const web = wall(shape.profileBarWeb, start.profileBarWeb, maxWeb);
+    const maxSlot = 2 * ONE_WALL_SHARE * Math.min(cx, cz);
+    const slot = clamp(finiteOr(shape.profileBarSlot, start.profileBarSlot ?? MIN_PROFILE_BAR_SLOT), Math.min(MIN_PROFILE_BAR_SLOT, maxSlot), maxSlot);
+    const core = 2 * Math.min(kx, kz);
+    const maxBore = Math.max(core * 0.5, core - 2 * MIN_BORE_WALL);
+    const bore = clamp(finiteOr(shape.profileBarBore, start.profileBarBore ?? 0), 0, maxBore);
+    // The outer corners' rounding stays within the solid square beside the chambers.
+    const maxRadius = ONE_WALL_SHARE * Math.min(width / 2 - cx, height / 2 - cz);
+    const radius = clamp(finiteOr(shape.profileBarRadius, start.profileBarRadius), 0, maxRadius);
+    return { type, width, height, web, flange, radius, slot, bore: bore < 0.1 ? 0 : bore, clearance, limits: { web: maxWeb, flange: maxFlange, radius: maxRadius, slot: maxSlot, bore: maxBore } };
+  }
+
+  // The web stands upright, except on the U, whose web is its floor and whose flanges are its two sides.
+  const maxWeb = (type === "u" ? height : width) * ONE_WALL_SHARE;
+  const maxFlange = type === "u" ? width * TWO_WALL_SHARE : height * (type === "i" || type === "z" ? TWO_WALL_SHARE : ONE_WALL_SHARE);
+  const web = wall(shape.profileBarWeb, start.profileBarWeb, maxWeb);
+  const flange = wall(shape.profileBarFlange, start.profileBarFlange, maxFlange);
+  const room = type === "i" ? Math.min((width - web) / 2, (height - 2 * flange) / 2)
+    : type === "t" ? Math.min((width - web) / 2, height - flange)
+      : type === "u" ? Math.min((width - 2 * flange) / 2, height - web)
+        : type === "z" ? Math.min((width - web) / 2, height - flange)
+          : Math.min(width - web, height - flange);
+  const maxRadius = Math.max(0, room - EDGE_REST);
+  const radius = clamp(finiteOr(shape.profileBarRadius, start.profileBarRadius), 0, maxRadius);
+  return { type, width, height, web, flange, radius, slot: 0, bore: 0, clearance, limits: { web: maxWeb, flange: maxFlange, radius: maxRadius, slot: 0, bore: 0 } };
+}
+
+type Corner = { x: number; z: number; r?: number };
+
+/** The corners once round, a right angle with a radius as the quarter circle that touches both its sides. */
+function piecesFromCorners(corners: Corner[]): ProfileBarPiece[] {
+  return corners.map((corner, index): ProfileBarPiece => {
+    const r = corner.r ?? 0;
+    if (r <= 1e-4) return { kind: "point", x: corner.x, z: corner.z };
+    const before = corners[(index - 1 + corners.length) % corners.length];
+    const after = corners[(index + 1) % corners.length];
+    const unit = (to: Corner) => {
+      const length = Math.hypot(to.x - corner.x, to.z - corner.z) || 1;
+      return { x: (to.x - corner.x) / length, z: (to.z - corner.z) / length };
+    };
+    const u = unit(before);
+    const v = unit(after);
+    // From the middle of the circle the arc starts opposite the next side and ends opposite the one before.
+    const start = Math.atan2(-v.z, -v.x);
+    let sweep = Math.atan2(-u.z, -u.x) - start;
+    if (sweep > Math.PI) sweep -= Math.PI * 2;
+    if (sweep < -Math.PI) sweep += Math.PI * 2;
+    return { kind: "arc", cx: corner.x + r * (u.x + v.x), cz: corner.z + r * (u.z + v.z), r, start, end: start + sweep };
+  });
+}
+
+function rectangle(left: number, right: number, bottom: number, top: number, r = 0): Corner[] {
+  return [{ x: left, z: bottom, r }, { x: right, z: bottom, r }, { x: right, z: top, r }, { x: left, z: top, r }];
+}
+
+/** The slotted section's corners about its middle, or null where the clearance leaves its slots no room. */
+function slottedCorners(layout: ProfileBarLayout): Corner[] | null {
+  const c = layout.clearance;
+  const { cx, cz, kx, kz, e, g, length } = slottedFrame(layout.width, layout.height);
+  const halfX = layout.width / 2;
+  const halfZ = layout.height / 2;
+  const a = layout.slot / 2 - c;
+  // Every side of the section moves out by the clearance, the diagonal web's too, square to it.
+  const h = layout.web / 2 + c;
+  const top = { wall: cx - c, lip: halfZ - layout.flange - c, turn: cz + (h * length) / e - (c * g) / e, floor: kz + c, foot: kx - (h * length) / g + (c * e) / g };
+  const side = { wall: cz - c, lip: halfX - layout.flange - c, turn: cx + (h * length) / g - (c * e) / g, floor: kx + c, foot: kz - (h * length) / e + (c * g) / e };
+  if (a < MIN_GAP / 2) return null;
+  for (const chamber of [top, side]) {
+    if (chamber.wall - a < 1e-3 || chamber.lip - chamber.turn < 1e-3 || chamber.turn - chamber.floor < 1e-3 || chamber.foot < 1e-3 || chamber.wall - chamber.foot < 1e-3) return null;
+  }
+  const x = halfX + c;
+  const z = halfZ + c;
+  const r = layout.radius > 0 ? layout.radius + c : 0;
+  // A quarter from the middle of the right side to the middle of the top, counter-clockwise; the others are its mirror images.
+  const quarter: Corner[] = [
+    { x: side.floor, z: side.foot }, { x: side.turn, z: side.wall }, { x: side.lip, z: side.wall }, { x: side.lip, z: a }, { x, z: a },
+    { x, z, r },
+    { x: a, z }, { x: a, z: top.lip }, { x: top.wall, z: top.lip }, { x: top.wall, z: top.turn }, { x: top.foot, z: top.floor },
+  ];
+  const mirrored = (sx: number, sz: number) => quarter.map((corner) => ({ ...corner, x: corner.x * sx, z: corner.z * sz }));
+  return [...quarter, ...mirrored(-1, 1).reverse(), ...mirrored(-1, -1), ...mirrored(1, -1).reverse()];
+}
+
+/** The outline once round, counter-clockwise in the front view, and the bore through a slotted profile. */
+export function profileBarOutline(shape: ProfileBarSection): { outline: ProfileBarPiece[]; bore: { x: number; z: number; r: number } | null } {
+  const layout = profileBarLayout(shape);
+  const c = layout.clearance;
+  const left = -layout.width / 2 - c;
+  const right = layout.width / 2 + c;
+  const bottom = -c;
+  const top = layout.height + c;
+  if (layout.type === "slotted") {
+    const corners = slottedCorners(layout);
+    const middle = layout.height / 2;
+    const outline = corners
+      ? corners.map((corner) => ({ ...corner, z: corner.z + middle }))
+      : rectangle(left, right, bottom, top, layout.radius > 0 ? layout.radius + c : 0);
+    return { outline: piecesFromCorners(outline), bore: layout.bore > 0 && !shape.hole ? { x: 0, z: middle, r: layout.bore / 2 } : null };
+  }
+  const web = layout.web + 2 * c;
+  const flange = layout.flange + 2 * c;
+  // The inner corners are hollow: a section that grows takes from their radius.
+  const r = Math.max(0, layout.radius - c);
+  const s = web / 2;
+  const low = bottom + flange;
+  const high = top - flange;
+  let corners: Corner[];
+  switch (layout.type) {
+    case "t":
+      corners = [{ x: left, z: bottom }, { x: right, z: bottom }, { x: right, z: low }, { x: s, z: low, r }, { x: s, z: top }, { x: -s, z: top }, { x: -s, z: low, r }, { x: left, z: low }];
+      break;
+    case "u": {
+      const inner = right - flange;
+      const floor = bottom + web;
+      corners = inner * 2 < MIN_GAP
+        ? rectangle(left, right, bottom, top)
+        : [{ x: left, z: bottom }, { x: right, z: bottom }, { x: right, z: top }, { x: inner, z: top }, { x: inner, z: floor, r }, { x: -inner, z: floor, r }, { x: -inner, z: top }, { x: left, z: top }];
+      break;
+    }
+    case "z":
+      // The lower flange reaches to the left, the upper one to the right, the web stands in the middle.
+      corners = [{ x: left, z: bottom }, { x: s, z: bottom }, { x: s, z: high, r }, { x: right, z: high }, { x: right, z: top }, { x: -s, z: top }, { x: -s, z: low, r }, { x: left, z: low }];
+      break;
+    case "l":
+      corners = [{ x: left, z: bottom }, { x: right, z: bottom }, { x: right, z: low }, { x: left + web, z: low, r }, { x: left + web, z: top }, { x: left, z: top }];
+      break;
+    default:
+      corners = high - low < MIN_GAP
+        ? rectangle(left, right, bottom, top)
+        : [
+            { x: left, z: bottom }, { x: right, z: bottom }, { x: right, z: low }, { x: s, z: low, r }, { x: s, z: high, r }, { x: right, z: high },
+            { x: right, z: top }, { x: left, z: top }, { x: left, z: high }, { x: -s, z: high, r }, { x: -s, z: low, r }, { x: left, z: low },
+          ];
+  }
+  return { outline: piecesFromCorners(corners), bore: null };
+}
+
+/** How many straight pieces draw an arc: the gap to the true circle stays below 0.005 mm. */
+function arcSteps(radius: number, sweep: number) {
+  const step = 2 * Math.acos(clamp(1 - 0.005 / Math.max(radius, 0.01), -1, 1));
+  return clamp(Math.ceil(Math.abs(sweep) / Math.max(step, 1e-4)), 4, 128);
+}
+
+/** The section's loops as points (x across, y up), arcs walked in small steps; the bore, if any, second. */
+export function profileBarLoops(shape: ProfileBarSection): OutlinePoint[][] {
+  const { outline, bore } = profileBarOutline(shape);
+  const points: OutlinePoint[] = [];
+  for (const piece of outline) {
+    if (piece.kind === "point") {
+      points.push({ x: piece.x, y: piece.z });
+      continue;
+    }
+    const steps = arcSteps(piece.r, piece.end - piece.start);
+    for (let i = 0; i <= steps; i += 1) {
+      const angle = piece.start + ((piece.end - piece.start) * i) / steps;
+      points.push({ x: piece.cx + piece.r * Math.cos(angle), y: piece.cz + piece.r * Math.sin(angle) });
+    }
+  }
+  if (!bore) return [points];
+  const steps = Math.max(24, arcSteps(bore.r, Math.PI * 2));
+  return [points, Array.from({ length: steps }, (_, i) => {
+    const angle = (i / steps) * Math.PI * 2;
+    return { x: bore.x + bore.r * Math.cos(angle), y: bore.z + bore.r * Math.sin(angle) };
+  })];
+}
+
+/** The bar as a closed mesh: the section x across and y up from 0, its length along z about the middle. */
+export function createProfileBarGeometry(shape: ProfileBarSection & { depth: number }): THREE.BufferGeometry {
+  const depth = Math.max(0.01, finiteOr(shape.depth, DEFAULT_PROFILE_BAR_LENGTH));
+  const geometry = extrudeOutlineGeometry(profileBarLoops(shape), depth);
+  // (x, e, section y) -> (x, section y, depth / 2 - e), the frame the exact body is laid in too.
+  geometry.applyMatrix4(new THREE.Matrix4().set(1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, depth / 2, 0, 0, 0, 1));
+  geometry.computeBoundingBox();
+  // A hole reaches below 0 by its clearance and stays there: set down on the plate, it had no room below and twice as much above.
+  if (shape.hole) geometry.userData.keepsItsHeight = true;
+  return geometry;
+}
+
+/** The box a new bar of this type starts in: a slotted profile is square, so one side asked for is both. */
+export function profileBarStartSize(asked: { profileBarType?: string; width?: number; height?: number }) {
+  const side = normalizeProfileBarType(asked.profileBarType) === "slotted" ? asked.width ?? asked.height ?? DEFAULT_PROFILE_BAR_SIZE : DEFAULT_PROFILE_BAR_SIZE;
+  return { width: side, depth: DEFAULT_PROFILE_BAR_LENGTH, height: side };
+}
+
+/** The patch that makes a slotted profile one of the usual sizes. */
+export function profileBarSlottedPatch(size: ProfileBarSlottedSize): Partial<WorkplaneShape> {
+  return { width: size, height: size, ...profileBarStartFields("slotted", size, size) };
+}
+
+/**
+ * What changing the type does: to and from the slotted profile its measures mean something else, so they start anew,
+ * and the slotted one takes the usual size nearest to the bar. The other types share theirs.
+ */
+export function profileBarTypePatch(shape: ProfileBarSection, type: ProfileBarType): Partial<WorkplaneShape> {
+  const current = normalizeProfileBarType(shape.profileBarType);
+  if (current === type) return {};
+  if (type === "slotted") return profileBarSlottedPatch(nearestSlottedSize(Math.min(shape.width, shape.height)));
+  if (current === "slotted") return profileBarStartFields(type, shape.width, shape.height);
+  return { profileBarType: type };
+}
+
+/** The measures of a bar that is stretched: its walls grow with the side they lie across, so it stays the section it is drawn as. */
+export function profileBarScaledPatch(shape: ProfileBarSection, scaleX: number, scaleY: number): Partial<WorkplaneShape> {
+  const layout = profileBarLayout(shape);
+  const even = Math.sqrt(Math.max(1e-6, scaleX * scaleY));
+  if (layout.type === "slotted") {
+    return { profileBarWeb: layout.web * even, profileBarFlange: layout.flange * even, profileBarRadius: layout.radius * even, profileBarSlot: layout.slot * even, profileBarBore: layout.bore * even };
+  }
+  const flat = layout.type === "u";
+  return { profileBarWeb: layout.web * (flat ? scaleY : scaleX), profileBarFlange: layout.flange * (flat ? scaleX : scaleY), profileBarRadius: layout.radius * even };
+}

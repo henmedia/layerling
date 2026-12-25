@@ -1,5 +1,385 @@
 [
   {
+    "version": "1.214.0",
+    "items": [
+      {
+        "topic": {
+          "en": "New shapes",
+          "de": "Neue Formen",
+          "da": "Nye former"
+        },
+        "title": {
+          "en": "House roof in six types",
+          "de": "Hausdach in sechs Arten",
+          "da": "Hustag i seks typer"
+        },
+        "body": {
+          "en": "The new shape House roof makes a finished roof for a model house: gable, hip, half-hip, gambrel, mansard or shed. You type the length and width of the house and the overhang, and the pitch sets the height.\n\nPull a handle instead, and the panel shows the pitch the roof then has. It lies flat on its underside, so it prints without supports.",
+          "de": "Die neue Form Hausdach macht ein fertiges Dach für ein Modellhaus: Satteldach, Walmdach, Krüppelwalmdach, Mansarddach mit Giebeln, Mansardwalmdach oder Pultdach. Du gibst Länge und Breite des Hauses und den Überstand ein, die Neigung bestimmt die Höhe.\n\nZiehst du stattdessen an einem Griff, zeigt das Feld die Neigung, die das Dach dann hat. Es liegt flach auf seiner Unterseite und druckt ohne Stützen.",
+          "da": "Den nye form Hustag laver et færdigt tag til et modelhus: sadeltag, valmtag, halvvalmtag, mansardtag med gavle, valmet mansardtag eller ensidigt tag. Du skriver husets længde og bredde og udhænget, og hældningen bestemmer højden.\n\nTrækker du i et håndtag i stedet, viser panelet den hældning, taget så har. Det ligger fladt på sin underside og printes uden støtter."
+        },
+        "guide": {
+          "chapter": "shapes"
+        },
+        "image": {
+          "file": "house-roof.jpg",
+          "width": 1200,
+          "height": 700
+        }
+      },
+      {
+        "topic": {
+          "en": "New shapes",
+          "de": "Neue Formen",
+          "da": "Nye former"
+        },
+        "title": {
+          "en": "Your own shapes on building bricks",
+          "de": "Eigene Formen auf Bausteine setzen",
+          "da": "Dine egne former på byggeklodser"
+        },
+        "body": {
+          "en": "Three new brick types make your own shape fit on bricks. Stud holes and Underside hollow are cut into its flat underside, so it sits on the studs below. Studs only go on a flat top, so bricks click on there.\n\nThe picture shows the same round base twice: with studs on top, and turned over with the hollow and its tubes.",
+          "de": "Mit drei neuen Bausteinarten passt eine eigene Form auf Bausteine. Noppenlöcher und Hohlraum unten schneidest du in ihre flache Unterseite, dann sitzt sie auf den Noppen darunter. Nur Noppen setzt du auf eine flache Oberseite, dann lassen sich dort Steine aufstecken.\n\nDas Bild zeigt denselben runden Sockel zweimal: mit Noppen oben und umgedreht mit dem Hohlraum und seinen Röhren.",
+          "da": "Tre nye klodstyper får din egen form til at passe på klodser. Huller til knopper og Hulrum forneden skæres ud i dens flade underside, så den sidder på knopperne under den. Kun knopper sættes på en flad overside, så klodser kan klikkes på.\n\nBilledet viser den samme runde sokkel to gange: med knopper ovenpå og vendt om med hulrummet og dets rør."
+        },
+        "guide": {
+          "chapter": "shapes"
+        },
+        "image": {
+          "file": "brick-adapters.jpg",
+          "width": 1200,
+          "height": 700
+        }
+      },
+      {
+        "topic": {
+          "en": "Shapes",
+          "de": "Formen",
+          "da": "Former"
+        },
+        "title": {
+          "en": "Picture frame that closes like a book",
+          "de": "Bilderrahmen, der sich schließt wie ein Buch",
+          "da": "Billedramme, der lukker som en bog"
+        },
+        "body": {
+          "en": "The hinge between two pictures now sits just above the face, so the two frames fold until they lie face to face. Closes flat under Pictures switches it off. Frames you saved before keep their hinge until you turn it on.\n\nThe snap lock of the Nordic Hook, Box and Cup is stronger too: its tongue is almost four times as stiff, with a bevel for the fingernail.",
+          "de": "Das Scharnier zwischen zwei Bildern sitzt jetzt knapp über der Vorderseite, so klappen beide Rahmen zu, bis sie aufeinanderliegen. Mit „Geht ganz zu“ unter „Bilder“ schaltest du das ab. Früher gespeicherte Rahmen behalten ihr Scharnier, bis du es einschaltest.\n\nAuch das Einrasten von Nordic Hook, Box und Cup hält besser: Die Zunge ist fast viermal so steif und hat eine Schräge für den Fingernagel.",
+          "da": "Hængslet mellem to billeder sidder nu lige over forsiden, så de to rammer klapper sammen, til de ligger mod hinanden. Lukker helt under Billeder slår det fra. Rammer, du har gemt før, beholder deres hængsel, indtil du slår det til.\n\nOgså kliklåsen på Nordic Hook, Box og Cup holder bedre: Tungen er næsten fire gange så stiv og har en skråkant til fingerneglen."
+        },
+        "guide": {
+          "chapter": "shapes"
+        },
+        "image": {
+          "file": "frame-closes-flat.jpg",
+          "width": 1200,
+          "height": 700
+        }
+      },
+      {
+        "topic": {
+          "en": "Surface textures",
+          "de": "Oberflächenmuster",
+          "da": "Overflademønstre"
+        },
+        "title": {
+          "en": "A new roof for model houses: S-tiles",
+          "de": "Ein neues Dach für Modellhäuser: Hohlpfannen",
+          "da": "Et nyt tag til modelhuse: S-tagsten"
+        },
+        "body": {
+          "en": "The surface texture Roof has a seventh covering, S-tiles: a wide hollow and a narrow roll that lies over the next tile. The rolls of all rows run in one line up the roof, and the ridge is straight.\n\nThe edges come out clean at the coarse and medium detail too, and the file stays smaller than with beaver tails.",
+          "de": "Das Oberflächenmuster Dach hat eine siebte Deckung, Hohlpfannen: eine breite Mulde und ein schmaler Wulst, der über der nächsten Pfanne liegt. Die Wülste aller Reihen laufen in einer Linie das Dach hinauf, und der First ist gerade.\n\nDie Kanten werden auch bei grober und mittlerer Feinheit sauber, und die Datei bleibt kleiner als mit Biberschwänzen.",
+          "da": "Overflademønsteret Tag har fået en syvende belægning, S-tagsten: en bred fordybning og en smal vulst, der ligger over den næste tagsten. Vulsterne i alle rækker løber i én linje op ad taget, og rygningen er lige.\n\nKanterne bliver også rene ved grov og mellem detaljegrad, og filen bliver mindre end med bæverhaler."
+        },
+        "image": {
+          "file": "s-tiles.jpg",
+          "width": 1200,
+          "height": 760
+        },
+        "guide": {
+          "chapter": "shapes"
+        }
+      },
+      {
+        "topic": {
+          "en": "Surface textures",
+          "de": "Oberflächenmuster",
+          "da": "Overflademønstre"
+        },
+        "title": {
+          "en": "Clean edges and smooth holes for raised textures",
+          "de": "Saubere Kanten und glatte Löcher bei erhabenen Mustern",
+          "da": "Rene kanter og glatte huller ved hævede mønstre"
+        },
+        "body": {
+          "en": "A raised surface texture now ends under an even slope at every edge and around every hole, with nearly all patterns. Before, many of them ended in frayed spikes there. \"Fade in over\" still sets how wide the slope is.\n\nThe inside of a hole stays smooth, so a screw or a pin fits. With picked faces or \"Inner walls\" switched on, a hole gets the pattern as before.\n\nBricks out of the body now stand out, and the joints between them lie low.\n\nDesigns you have saved keep their texture. They take the new look when you change it.",
+          "de": "Ein erhabenes Oberflächenmuster läuft jetzt an jeder Kante und an jedem Loch in einer gleichmäßigen Schräge aus, und zwar bei fast allen Mustern. Bisher endeten viele dort in ausgefransten Zacken. Wie breit die Schräge wird, stellst du weiter mit „Einblenden über“ ein.\n\nDas Innere eines Lochs bleibt glatt, damit eine Schraube oder ein Stift hineinpasst. Mit ausgewählten Flächen oder eingeschalteten „Innenwänden“ bekommt es das Muster wie bisher.\n\nZiegel, die aus dem Körper herausstehen, stehen jetzt wirklich vor, und die Fugen dazwischen liegen tief.\n\nGespeicherte Entwürfe behalten ihr Muster. Sie bekommen das neue Aussehen, sobald du es änderst.",
+          "da": "Et hævet overflademønster slutter nu i en jævn skråning ved alle kanter og omkring alle huller, og det gælder næsten alle mønstre. Før endte mange af dem i flossede takker. Skråningens bredde indstilles stadig med “Ton ind over”.\n\nIndersiden af et hul forbliver glat, så en skrue eller en stift passer. Med valgte flader eller “Indre vægge” slået til får hullet mønsteret som før.\n\nMursten, der stikker ud af figuren, står nu frem, og fugerne mellem dem ligger dybt.\n\nGemte designs beholder deres mønster. De får det nye udseende, når du ændrer det."
+        },
+        "guide": {
+          "chapter": "shapes"
+        }
+      },
+      {
+        "title": {
+          "en": "Your model turning, as a video or a GIF",
+          "de": "Dein Modell dreht sich, als Video oder GIF",
+          "da": "Din model drejer rundt, som video eller GIF"
+        },
+        "body": {
+          "en": "The presentation has a new button beside the turntable: Save makes a file of one whole turn round your model, to send to a customer or show in a forum.\n\nPick a video of 12 seconds, or an animated GIF that plays by itself in many emails and forums. It starts from the angle and zoom you see and shows nothing but the model. Everything is made in your browser, nothing is uploaded.",
+          "de": "In der Präsentation gibt es neben dem Drehteller einen neuen Knopf: Speichern macht aus einer ganzen Umdrehung um dein Modell eine Datei, zum Verschicken an einen Kunden oder Zeigen in einem Forum.\n\nZur Wahl stehen ein Video von 12 Sekunden und ein bewegtes GIF, das in vielen Mails und Foren von selbst läuft. Es beginnt mit dem Blickwinkel und Zoom, den du siehst, und zeigt nur das Modell. Alles entsteht in deinem Browser, nichts wird hochgeladen.",
+          "da": "Præsentationen har fået en ny knap ved siden af drejeskiven: Gem laver en fil af én hel omdrejning om din model, til at sende til en kunde eller vise i et forum.\n\nVælg en video på 12 sekunder eller en animeret GIF, der afspilles af sig selv i mange mails og fora. Den begynder med den vinkel og zoom, du ser, og viser kun modellen. Alt bliver lavet i din browser, intet bliver uploadet."
+        },
+        "topic": {
+          "en": "View",
+          "de": "Ansicht",
+          "da": "Visning"
+        },
+        "guide": {
+          "chapter": "start"
+        }
+      },
+      {
+        "topic": {
+          "en": "Files",
+          "de": "Dateien",
+          "da": "Filer"
+        },
+        "title": {
+          "en": "Colourful 3MF and OBJ files come in as one body",
+          "de": "Bunte 3MF- und OBJ-Dateien kommen als ein Körper herein",
+          "da": "Farvede 3MF- og OBJ-filer kommer ind som én figur"
+        },
+        "body": {
+          "en": "A closed body in several colours is now one body after the import: its main colour is its own, the others are paint that you can change like your own. Before, each colour came in as a body of its own that was open where the colours met.\n\nThe parts of one object from Bambu Studio or OrcaSlicer keep their names. And a painted body that you export as OBJ comes back with all its colours.\n\nThe colours also stay in place when you go on working: rounding, chamfering or hollowing the body no longer makes a small dot spread or vanish. The picture shows a rounded cylinder, before on the left and now on the right.",
+          "de": "Ein geschlossener Körper in mehreren Farben ist nach dem Import jetzt ein einziger Körper: Seine Hauptfarbe ist die eigene, die übrigen sind Bemalung, die du ändern kannst wie deine eigene. Bisher kam jede Farbe als eigener Körper herein, der dort offen war, wo die Farben aneinanderstoßen.\n\nDie Teile eines Objekts aus Bambu Studio oder OrcaSlicer behalten ihre Namen. Und ein bemalter Körper, den du als OBJ ausgibst, kommt mit allen Farben zurück.\n\nDie Farben bleiben auch beim Weiterarbeiten an ihrem Platz: Wenn du den Körper verrundest, fast oder aushöhlst, läuft ein kleiner Punkt nicht mehr auseinander und verschwindet nicht. Das Bild zeigt einen verrundeten Zylinder, links bisher und rechts jetzt.",
+          "da": "En lukket figur i flere farver er nu én figur efter importen: hovedfarven er dens egen, og de andre er maling, som du kan ændre ligesom din egen. Før kom hver farve ind som en figur for sig, der var åben, hvor farverne mødtes.\n\nDelene i et objekt fra Bambu Studio eller OrcaSlicer beholder deres navne. Og en malet figur, som du eksporterer som OBJ, kommer tilbage med alle farver.\n\nFarverne bliver også på plads, når du arbejder videre: Når du afrunder, affaser eller udhuler figuren, flyder en lille prik ikke længere ud, og den forsvinder ikke. Billedet viser en afrundet cylinder, før til venstre og nu til højre."
+        },
+        "guide": {
+          "chapter": "files"
+        },
+        "image": {
+          "file": "paint-kept.jpg",
+          "width": 1200,
+          "height": 560
+        }
+      },
+      {
+        "topic": {
+          "en": "Files",
+          "de": "Dateien",
+          "da": "Filer"
+        },
+        "title": {
+          "en": "Round edges of imported bodies can be rounded",
+          "de": "Runde Kanten eingelesener Körper lassen sich verrunden",
+          "da": "Runde kanter på importerede figurer kan afrundes"
+        },
+        "body": {
+          "en": "The rims of a cylinder, a tube, a boss or a hole from an STL or 3MF file can now be rounded and beveled reliably. Before, the edge tool often refused them at every size, depending only on how finely the file divided the round side. Cones and countersinks from a STEP file take a bevel now too. Hollowing a rounded cylinder or cone from such a file takes about a second; before, it could hold up the editor for 14 to 95 seconds.\n\nThe picture shows an imported plate whose boss and hole were rounded in layerling.",
+          "de": "Die Ränder von Zylinder, Rohr, Zapfen oder Loch aus einer STL- oder 3MF-Datei lassen sich jetzt zuverlässig verrunden und fasen. Bisher lehnte das Kantenwerkzeug sie oft in jeder Größe ab, je nachdem, wie fein die Datei die runde Seite unterteilt. Auch Kegel und Senkungen aus einer STEP-Datei lassen sich jetzt fasen. Einen verrundeten Zylinder oder Kegel aus so einer Datei auszuhöhlen dauert etwa eine Sekunde; bisher konnte es den Editor 14 bis 95 Sekunden aufhalten.\n\nDas Bild zeigt eine eingelesene Platte, deren Zapfen und Loch in layerling verrundet wurden.",
+          "da": "Kanterne på en cylinder, et rør, en tap eller et hul fra en STL- eller 3MF-fil kan nu afrundes og affases pålideligt. Før afviste kantværktøjet dem ofte i alle størrelser, alt efter hvor fint filen inddelte den runde side. Også kegler og undersænkninger fra en STEP-fil kan nu affases. Det tager cirka et sekund at udhule en afrundet cylinder eller kegle fra sådan en fil; før kunne det holde editoren op i 14 til 95 sekunder.\n\nBilledet viser en importeret plade, hvor tappen og hullet er afrundet i layerling."
+        },
+        "guide": {
+          "chapter": "edges"
+        },
+        "image": {
+          "file": "imported-rims.jpg",
+          "width": 1200,
+          "height": 700
+        }
+      },
+      {
+        "title": {
+          "en": "Several tabs open: no design disappears from the list any more",
+          "de": "Mehrere Tabs offen: Kein Entwurf verschwindet mehr aus der Liste",
+          "da": "Flere faner åbne: intet design forsvinder længere fra listen"
+        },
+        "body": {
+          "en": "With layerling open in several tabs, a busy tab could write the list of designs without the one you had just made or opened in another tab. That tab then fell back to the start page. Now every tab keeps the designs and folders of the others, and a new name stays as well.\n\nDesigns that were lost this way come back once after the update, on their own, if their shapes are still in the browser. An old copy you no longer need may turn up with them; you can delete it.",
+          "de": "War layerling in mehreren Tabs offen, konnte ein gerade beschäftigter Tab die Liste der Entwürfe ohne den schreiben, den du eben in einem anderen Tab angelegt oder geöffnet hattest. Dieser Tab sprang dann zur Startseite. Jetzt behält jeder Tab die Entwürfe und Ordner der anderen, und auch ein neuer Name bleibt.\n\nSo verlorene Entwürfe kommen nach dem Update einmal von selbst zurück, wenn ihre Formen noch im Browser liegen. Dabei kann eine alte Kopie auftauchen, die du nicht mehr brauchst; du kannst sie löschen.",
+          "da": "Med layerling åben i flere faner kunne en optaget fane skrive listen over designs uden det, du lige havde lavet eller åbnet i en anden fane. Den fane sprang så til startsiden. Nu beholder hver fane de andres designs og mapper, og et nyt navn bliver også.\n\nDesigns, der gik tabt på den måde, kommer tilbage én gang af sig selv efter opdateringen, hvis deres former stadig ligger i browseren. En gammel kopi, du ikke længere har brug for, kan dukke op sammen med dem; den kan du slette."
+        },
+        "topic": {
+          "en": "Files",
+          "de": "Dateien",
+          "da": "Filer"
+        },
+        "guide": {
+          "chapter": "files"
+        }
+      },
+      {
+        "topic": {
+          "en": "Groups",
+          "de": "Gruppen",
+          "da": "Grupper"
+        },
+        "title": {
+          "en": "Coloured groups keep their colours",
+          "de": "Bunte Gruppen behalten ihre Farben",
+          "da": "Farvede grupper beholder deres farver"
+        },
+        "body": {
+          "en": "A group with a hole cut into it can show the colours of its parts (Multicolor). It now keeps them when you round or bevel its edges, hollow it (walls inward), delete faces, simplify it or split it. New faces change colour where the parts meet.\n\nA painted body keeps its colours too when you cut a hole into it, group it, split it or simplify it. A 3MF or OBJ file of a coloured group shows the same colours as the view. With very large painted bodies, the editor no longer stands still for several seconds.\n\nThe picture shows a red and a blue box as one group: rounded first, then hollowed.",
+          "de": "Eine Gruppe mit ausgeschnittener Bohrung kann die Farben ihrer Teile zeigen (Mehrfarbig). Jetzt behält sie diese auch, wenn du Kanten verrundest oder fast, die Gruppe aushöhlst (Wände nach innen), Flächen löschst, sie vereinfachst oder teilst. Neue Flächen wechseln die Farbe dort, wo die Teile aneinanderstoßen.\n\nAuch ein bemalter Körper behält seine Farben, wenn du ein Loch hineinschneidest, ihn gruppierst, teilst oder vereinfachst. 3MF- und OBJ-Dateien einer bunten Gruppe zeigen dieselben Farben wie die Ansicht. Bei sehr großen bemalten Körpern bleibt der Editor dabei nicht mehr mehrere Sekunden stehen.\n\nDas Bild zeigt einen roten und einen blauen Quader als eine Gruppe: erst verrundet, dann ausgehöhlt.",
+          "da": "En gruppe med et udskåret hul kan vise farverne på sine dele (Multifarve). Nu beholder den dem også, når du afrunder eller affaser kanter, udhuler gruppen (vægge indad), sletter flader, forenkler den eller deler den. Nye flader skifter farve dér, hvor delene mødes.\n\nOgså en malet figur beholder sine farver, når du skærer et hul i den, grupperer, deler eller forenkler den. En 3MF- eller OBJ-fil af en farvet gruppe viser de samme farver som visningen. Ved meget store malede figurer står editoren ikke længere stille i flere sekunder.\n\nBilledet viser en rød og en blå kasse som én gruppe: først afrundet, så udhulet."
+        },
+        "guide": {
+          "chapter": "solids"
+        },
+        "image": {
+          "file": "group-colours.jpg",
+          "width": 1200,
+          "height": 700
+        }
+      },
+      {
+        "topic": {
+          "en": "Hollowing",
+          "de": "Aushöhlen",
+          "da": "Udhuling"
+        },
+        "title": {
+          "en": "Hollow follows slightly tipped shapes too",
+          "de": "Aushöhlen folgt auch leicht gekippten Formen",
+          "da": "Udhuling følger også let vippede figurer"
+        },
+        "body": {
+          "en": "When a box or cylinder is tipped by only a few degrees, the cavity now follows its sides, and the walls are equally thick everywhere. Before, up to about 20°, the cavity went straight down and could tear one side open.\n\nRound bodies with a rounded rim, tubes, and bores that end inside the body now come out with clean walls too. Where the wall thickness does not fit, the panel says so instead of building a faulty body.",
+          "de": "Ist ein Quader oder Zylinder nur um ein paar Grad gekippt, folgt der Hohlraum jetzt seinen Seiten, und die Wände sind überall gleich dick. Bisher ging der Hohlraum bis etwa 20° senkrecht nach unten und konnte eine Seite aufreißen.\n\nAuch runde Körper mit verrundetem Rand, Rohre und Bohrungen, die im Körper enden, kommen jetzt mit sauberen Wänden heraus. Passt die Wandstärke nicht hinein, sagt das Fenster das, statt einen fehlerhaften Körper zu bauen.",
+          "da": "Er en kasse eller cylinder kun vippet nogle få grader, følger hulrummet nu dens sider, og væggene er lige tykke overalt. Før gik hulrummet op til cirka 20° lodret ned og kunne rive en side op.\n\nOgså runde figurer med afrundet kant, rør og boringer, der ender inde i figuren, får nu pæne vægge. Er der ikke plads til vægtykkelsen, siger vinduet det i stedet for at lave en figur med fejl."
+        },
+        "guide": {
+          "chapter": "edges"
+        }
+      },
+      {
+        "topic": {
+          "en": "Hollowing",
+          "de": "Aushöhlen",
+          "da": "Udhuling"
+        },
+        "title": {
+          "en": "Hollowing: quicker answers, and it stops when you want",
+          "de": "Aushöhlen: schnellere Antworten, und es hört auf Wunsch auf",
+          "da": "Udhuling: hurtigere svar, og den stopper, når du vil"
+        },
+        "body": {
+          "en": "Closing the hollowing panel, choosing another wall or undoing now ends a long hollowing on a mesh at once. Before, it could run on for up to three minutes and hold up other steps.\n\nAn egg in two halves has a wall already: if a second one finds no room, the panel says so within about a second, not after half a minute or more.\n\nAn imported mesh gets another try at an exact result for every other wall and open side.\n\nA hollowed body with rounded edges keeps its walls when you make it much smaller or larger.",
+          "de": "Wenn du das Fenster „Körper aushöhlen“ schließt, eine andere Wand wählst oder rückgängig machst, endet ein langes Aushöhlen am Netz jetzt sofort. Bisher konnte es bis zu drei Minuten weiterlaufen und andere Schritte aufhalten.\n\nEin Ei in zwei Hälften hat schon eine Wand: Findet eine zweite keinen Platz, sagt das Fenster das nach etwa einer Sekunde und nicht erst nach einer halben Minute oder mehr.\n\nEin importiertes Netz bekommt für jede andere Wand und jede andere offene Seite einen neuen Versuch für ein exaktes Ergebnis.\n\nEin ausgehöhlter Körper mit runden Kanten behält seine Wände, wenn du ihn viel kleiner oder größer machst.",
+          "da": "Når du lukker vinduet “Hul form”, vælger en anden væg eller fortryder, stopper en lang udhuling af et net nu med det samme. Før kunne den køre videre i op til tre minutter og holde andre trin tilbage.\n\nEt æg i to halvdele har allerede en væg: Er der ikke plads til en til, siger vinduet det efter cirka et sekund og ikke først efter et halvt minut eller mere.\n\nEt importeret net får et nyt forsøg på et eksakt resultat for hver anden væg og åben side.\n\nEn udhulet figur med runde kanter beholder sine vægge, når du gør den meget mindre eller større."
+        },
+        "guide": {
+          "chapter": "edges"
+        }
+      },
+      {
+        "topic": {
+          "en": "Moving and turning",
+          "de": "Bewegen und Drehen",
+          "da": "Flytte og dreje"
+        },
+        "title": {
+          "en": "The green turn arrow counts like the panel",
+          "de": "Der grüne Drehpfeil zählt wie das Bedienfeld",
+          "da": "Den grønne drejepil tæller som panelet"
+        },
+        "body": {
+          "en": "A number typed at the green arrow now means the same as About Y in the panel. Before, its sign was the other way round. The mouse wheel there follows too; dragging feels as before.\n\nWith several bodies selected, their pivot can now be typed as X, Y and Z.\n\nScrew holes, sectors and curved arrows stay round when you pull them at one side.\n\nAll sizes drawn in the 3D view and in the sketch are now written in your language's number format.",
+          "de": "Eine Zahl, die du am grünen Pfeil eintippst, bedeutet jetzt dasselbe wie „Um Y“ im Bedienfeld. Bisher war das Vorzeichen umgekehrt. Das Mausrad dreht dort nun ebenfalls so herum; beim Ziehen bleibt alles wie gewohnt.\n\nSind mehrere Körper ausgewählt, lässt sich ihr Drehpunkt jetzt als X, Y und Z eintippen.\n\nSchraubenlöcher, Kreisausschnitte und gebogene Pfeile bleiben rund, wenn du an einer Seite ziehst.\n\nAlle Maße, die in der 3D-Ansicht und in der Skizze gezeichnet sind, haben jetzt ein Komma.",
+          "da": "Et tal, du skriver ved den grønne pil, betyder nu det samme som Omkring Y i panelet. Før var fortegnet omvendt. Musehjulet følger også med; at trække føles som før.\n\nMed flere figurer valgt kan deres rotationspunkt nu skrives som X, Y og Z.\n\nSkruehuller, cirkeludsnit og buede pile forbliver runde, når du trækker i en side.\n\nAlle mål i 3D-visningen og i skitsen skrives nu med komma."
+        },
+        "guide": {
+          "chapter": "select"
+        }
+      },
+      {
+        "topic": {
+          "en": "Moving and turning",
+          "de": "Bewegen und Drehen",
+          "da": "Flytte og dreje"
+        },
+        "title": {
+          "en": "Drag a copy once, then repeat it",
+          "de": "Kopie einmal ziehen, dann wiederholen",
+          "da": "Træk en kopi én gang, og gentag så"
+        },
+        "body": {
+          "en": "Hold Alt and drag a shape, and you get a copy. Press Ctrl+D right after it, and the next copy goes the same way again. The same works for a turn at the turn arrows and for several parts at once.\n\nIf you want a copy in the same spot instead, click away, select the copy again and press Ctrl+D.",
+          "de": "Ziehst du eine Form mit gedrückter Alt-Taste, bekommst du eine Kopie. Drückst du gleich danach Strg+D, geht die nächste Kopie denselben Weg noch einmal. Das klappt auch beim Drehen an den Drehpfeilen und mit mehreren Teilen auf einmal.\n\nMöchtest du die Kopie lieber an derselben Stelle, klicke ins Leere, wähle die Kopie neu aus und drücke Strg+D.",
+          "da": "Hold Alt nede, og træk i en form, så får du en kopi. Tryk på Ctrl+D lige efter, så går den næste kopi samme vej igen. Det virker også, når du drejer med drejepilene, og med flere dele på én gang.\n\nVil du hellere have kopien samme sted, så klik ved siden af, vælg kopien igen, og tryk på Ctrl+D."
+        },
+        "guide": {
+          "chapter": "shapes"
+        }
+      },
+      {
+        "topic": {
+          "en": "Moving and turning",
+          "de": "Bewegen und Drehen",
+          "da": "Flytte og dreje"
+        },
+        "title": {
+          "en": "Pasted copies stay on the snap grid",
+          "de": "Eingefügte Kopien bleiben auf dem Raster",
+          "da": "Indsatte kopier bliver på gitteret"
+        },
+        "body": {
+          "en": "Ctrl+V and \"Paste here\" now move the copy by whole steps of the snap grid you have set. If the original lies on the grid, so does the copy, whatever its size. Until now it could land between the lines, for example with a 15 mm cube.\n\nWith the grid off, nothing changes.",
+          "de": "Strg+V und „Hier einfügen“ versetzen die Kopie jetzt um ganze Schritte des eingestellten Rasters. Liegt das Original auf dem Raster, liegt auch die Kopie darauf, egal wie groß sie ist. Bisher konnte sie zwischen den Linien landen, zum Beispiel bei einem 15-mm-Würfel.\n\nBei ausgeschaltetem Raster bleibt alles wie gehabt.",
+          "da": "Ctrl+V og “Indsæt her” flytter nu kopien i hele trin af det snapgitter, du har valgt. Ligger originalen på gitteret, gør kopien det også, uanset størrelse. Før kunne den lande mellem linjerne, for eksempel med en terning på 15 mm.\n\nNår gitteret er slået fra, er alt som før."
+        },
+        "guide": {
+          "chapter": "start"
+        }
+      },
+      {
+        "topic": {
+          "en": "Sketch",
+          "de": "Skizze",
+          "da": "Skitse"
+        },
+        "title": {
+          "en": "Sketch: a bar across a U is no longer a hole",
+          "de": "Skizze: Ein Balken quer über einem U ist kein Loch mehr",
+          "da": "Skitse: en bjælke hen over et U er ikke længere et hul"
+        },
+        "body": {
+          "en": "A bar drawn across the two arms of a U is now a body of its own, joined with the U. Before, only the bar was left, or the sketch could not be built. Imported SVG drawings with such a bar come in as a sketch you can edit. True holes stay holes.",
+          "de": "Ein Balken, der quer über die beiden Arme eines U gezeichnet ist, ist jetzt ein eigener Körper und mit dem U verbunden. Bisher blieb nur der Balken übrig, oder die Skizze ließ sich nicht bauen. Importierte SVG-Zeichnungen mit so einem Balken kommen als bearbeitbare Skizze herein. Echte Löcher bleiben Löcher.",
+          "da": "En bjælke, der er tegnet hen over de to arme på et U, er nu en figur for sig, der hænger sammen med U'et. Før var kun bjælken tilbage, eller skitsen kunne ikke bygges. Importerede SVG-tegninger med sådan en bjælke kommer ind som en skitse, du kan redigere. Rigtige huller forbliver huller."
+        },
+        "guide": {
+          "chapter": "sketches"
+        }
+      },
+      {
+        "title": {
+          "en": "A damaged program file repairs itself",
+          "de": "Eine beschädigte Programmdatei repariert sich selbst",
+          "da": "En beskadiget programfil reparerer sig selv"
+        },
+        "body": {
+          "en": "If a file of the program was damaged on its way to your computer, no design opened any more, even after a restart. layerling now checks every file it keeps for working offline and gets a damaged one again from the server. Your designs were not affected.",
+          "de": "War eine Datei des Programms auf dem Weg zu deinem Computer beschädigt worden, ließ sich kein Entwurf mehr öffnen, auch nicht nach einem Neustart. layerling prüft jetzt jede Datei, die es für die Arbeit ohne Internet ablegt, und holt eine beschädigte neu vom Server. Deine Entwürfe waren davon nicht betroffen.",
+          "da": "Hvis en af programmets filer blev beskadiget på vej til din computer, kunne intet design åbnes mere, heller ikke efter en genstart. layerling kontrollerer nu hver fil, det gemmer til arbejde uden internet, og henter en beskadiget igen fra serveren. Dine designs var ikke berørt."
+        },
+        "topic": {
+          "en": "Start page",
+          "de": "Startseite",
+          "da": "Startside"
+        },
+        "guide": {
+          "chapter": "faq"
+        }
+      }
+    ]
+  },
+  {
     "version": "1.213.0",
     "items": [
       {
@@ -49,7 +429,7 @@
           "height": 729
         },
         "guide": {
-          "section": "addShape"
+          "section": "egg"
         }
       },
       {

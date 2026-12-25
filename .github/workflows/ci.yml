@@ -16,10 +16,14 @@ concurrency:
 # in three parts, the end-to-end tests in six, the build and the static export each in a job of their own. Vitest
 # splits by a hash of the file name, not by time, so the parts are uneven; with three and six the longest holds about
 # half of the unit time and a quarter of the end-to-end time. The typecheck goes with the lightest unit part.
+#
+# A job takes 4 to 6 minutes. Now and then one hangs at GitHub, already while checking out the code (25.12.2026, 18
+# minutes); without a limit it could hold the run for 6 hours. After 15 minutes it stops and can be started again alone.
 jobs:
   unit:
     name: Unit tests (${{ matrix.shard }}/6)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -48,6 +52,7 @@ jobs:
   e2e:
     name: End-to-end tests (${{ matrix.shard }}/9)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -72,6 +77,7 @@ jobs:
   build:
     name: Build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Checkout
@@ -98,6 +104,7 @@ jobs:
   export:
     name: Static export
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Checkout

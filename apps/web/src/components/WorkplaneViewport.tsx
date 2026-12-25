@@ -90,6 +90,8 @@ import { rememberCameraView, useDesignViews } from "@/components/workplane/camer
 import { timedCameraDamping } from "@/lib/cameraInertia";
 import { applyCameraReach, boxInSceneReach, CAMERA_FOV, cameraMaxDistanceOf, cameraSceneSpanOf, fitCameraDepthRange, frameBounds, frameBoundsToView, frameObjects, keepCameraSound, panCameraTo, pictureBounds, presentationCameraOf, resetCamera, restorePresentationCamera, SCENE_REACH_LIMIT, sceneReachSpan, selectionBounds, startViewOf, setCameraOntoPlane, setCameraToViewDirection, setCameraToViewFace, setViewCubeKeepsTurn, stepCameraTurn, stopCameraTurn, syncViewCube, toggleCameraProjection, viewDistanceOf, withinSceneReach, zoomCameraBy, type PresentationCameraSnapshot } from "@/components/workplane/cameraRig";
 import { goBackFromHeldView, holdView, letGoOfView, type HeldView } from "@/components/workplane/viewLock";
+import { hideViewAids, openTurnPictures, readTargetUpright } from "@/components/workplane/turnPictures";
+import type { TurnPictures } from "@/lib/turnRecording";
 import { applyViewCentre, glideInset, lensMayGlide, MAX_COVERED_SHARE, watchViewCover, withLensCentred, cameraRightInset } from "@/components/workplane/viewCentre";
 import { disposeCutPreviewResources, renderFrame } from "@/components/workplane/renderFrame";
 import { DIMENSION_FORMULA_FIELDS, formulaMatchesMillimeters, formulaToRemember, withFieldFormula } from "@/lib/fieldFormulas";
@@ -171,7 +173,7 @@ import { useViewportKeyboardHooks } from "@/components/workplane/viewportKeyboar
 import { pasteWorkplaneAt, useViewportDoubleClick, viewCentreAt } from "@/components/workplane/useViewportDoubleClick";
 import { aimPickRay, firstShapeHit, intersectShapeLayer, moveSnapWalls, paintLassoInView, pickImagePoint, pickLayFlatFace, pickMateFace, pickPaintFace, pickFaceCentre, pickRotationPivot, pickShapeAt, pointerRayFor, shapesUnderPointer, rayPointOnRotationPlane, RENDER_LAYER_SHAPES, splitAxisParameter, splitPlanePointUnder, usePickOnlyPointer, WALL_RAYS_ACROSS, WALL_RAYS_UP, wallRaySkip, wallSnapForSelection, worldTrianglePositions, type LayFlatPick, type PickOnlySelection } from "@/components/workplane/viewportPicking";
 import { RENDER_LAYER_HELPERS, setObjectRenderLayer, activeClippingPlanes, hasActiveClipping, pointCutAway, type PointCardOffset, type ThreeState, type MoveDimensionSession, type NoteOverlayState, type TapePoint, type TapeAttachment, type TapeEdgeAttachment, type TapeModel, type TapeOverlayState, type TapeCandidate, type DragItem, quaternionForShape, projectPolylineToScreenRuns, projectSegmentToScreen, projectToScreen, projectToScreenInFront, viewScreenSize, syncMoveDimensionWorldLines, tapeShapeDimensions, tapePointWorld, tapeEdgeWorldPoints, tapeSegmentWorldPoints, tapeLengthMoverOf, tapeLengthRefusalText, syncTapeOverlay, tapeSegmentLengths, syncNoteOverlay, NoteOverlay, syncUnselectedPivotsOverlay, UnselectedPivotsOverlay, type UnselectedPivotsOverlayState, TapeOverlay, type RulerDimensionOverlayItem, type RulerDimensionOverlayState, syncRulerDimensionOverlay, RulerDimensionOverlay, type CornerRulerInstance, type CornerRulerOverlayState, syncCornerRulerToolOverlay, CornerRulerToolOverlay, syncOriginDimensionWorldLines, shapeCenter, shapeLocalExtents, projectShapeExtent, measuredRulerMatch, measuredShapesExtent, type OriginDimensionFrame, formatMeasure, findShapeObject, releaseSharedShapeMaterials, trimSharedShapeMaterialCache, disposeChildren, disposeObject } from "@/components/workplane/ViewportOverlays";
-import { MIN_SHAPE_SIZE, RENDER_LAYER_PREVIEWS, overhangUniforms, setEdgeLineStyle, setStrongHoles, setFlushFaces, syncFlushHatchOverlay, setTextureLookShape, setRulerInchScale, MODIFIER_EDGE_DEPTH_PULL, clamp, selectionFrameForShapes, refreshFrozenObjectMatrix, updateShapeObjectTransform, applySectionClipping, rebuildShapes, setShapeColorPreview, syncSectionCapColorPreview, withColorPreviewSuspended, rebuildModifierEdges, setModifierEdgeHover, rebuildSelectionHelpers, cadFacePickLayerMesh, syncCadFaceLayer, syncBentTubeSegment, TRANSPARENT_SOLID_OPACITY, createShapeObject, onGroupDisplayReady, tagsShownTurnedNow, suspendTagTurn, turnTagsShown, shownShapes, rulerMarkSizePatch, firstShapeById } from "./workplane/viewportShapeObjects";
+import { MIN_SHAPE_SIZE, partColorsDrawn, RENDER_LAYER_PREVIEWS, overhangUniforms, setEdgeLineStyle, setStrongHoles, setFlushFaces, syncFlushHatchOverlay, setTextureLookShape, setRulerInchScale, MODIFIER_EDGE_DEPTH_PULL, clamp, selectionFrameForShapes, refreshFrozenObjectMatrix, updateShapeObjectTransform, applySectionClipping, rebuildShapes, setShapeColorPreview, syncSectionCapColorPreview, withColorPreviewSuspended, rebuildModifierEdges, setModifierEdgeHover, rebuildSelectionHelpers, cadFacePickLayerMesh, syncCadFaceLayer, syncBentTubeSegment, TRANSPARENT_SOLID_OPACITY, createShapeObject, onGroupDisplayReady, tagsShownTurnedNow, suspendTagTurn, turnTagsShown, shownShapes, rulerMarkSizePatch, firstShapeById } from "./workplane/viewportShapeObjects";
 import { movePivotToDepthUnder, WorkspaceSettings, createThreeScene, rebuildWorkplane, showWorkplanePlates, syncWorkplaneHoverPreview, syncShapeWorkplanePreview, updateSectionPlaneHelper, syncSplitPlane, updateSplitPlaneArrowScale, type SplitConnectorMarks, disposeOrbitControls, disposeViewportScene } from "./workplane/viewportScene";
 import { pointInsideOutline } from "@/lib/screenHull";
 import { editorEditKeysHeld, editorKeysHeld, isNonTextControl, isTypingTarget, spaceMouseHeld } from "@/lib/editorKeyTargets";
@@ -765,6 +767,8 @@ declare global {
     layerlingCaptureCanvas?: () => string;
     layerlingCaptureCanvasAsync?: (onlyIds?: readonly string[]) => Promise<string>;
     layerlingCaptureView?: (face?: LayerlingMcpViewFace) => Promise<string> | string;
+    /** Waits until every group is drawn in its parts' colours, some of which come later: for layerlingCaptureImage and layerlingTurnPictures. */
+    layerlingColorsDrawn?: () => Promise<void>;
     layerlingCaptureImage?: (options?: { plate?: boolean; transparent?: boolean; scale?: number }) => string;
     /** The section view for MCP: applies what is given, returns the settings it ends on and the plane's range. */
     layerlingSectionView?: (patch: Partial<SectionPlaneSettings> & { center?: boolean; cutFace?: SectionCutFace }) => { settings: SectionPlaneSettings; bounds: { min: number; max: number; center: number }; cutFace: SectionCutFace };
@@ -772,6 +776,8 @@ declare global {
     layerlingWorkplaneDisplay?: (visible?: boolean) => { visible: boolean };
     /** The turntable of the presentation (Discussion #2858): the view turns slowly round the middle of the model. Returns whether it turns. */
     layerlingTurntable?: (on?: boolean, onlyIds?: readonly string[]) => { on: boolean };
+    /** The pictures of one turn round the model for a video or a GIF (Discussion #3031), the longer side `side` pixels; null while there is nothing to show. */
+    layerlingTurnPictures?: (side: number, onlyIds?: readonly string[]) => TurnPictures | null;
     /** The measurements of the tape measure for MCP: shows or hides them when asked, returns what is there (#881). */
     layerlingMeasurements?: (request?: TapeMeasurementsRequest) => TapeMeasurementsAnswer;
     /** The protractor for MCP (#1228): shows an angle from three world points (the corner first) or two faces, or puts the protractor away. */
@@ -5231,12 +5237,19 @@ export function WorkplaneViewport({
       }));
     };
     // A picture that came out black or failed is taken once more a moment later; without one the card keeps what it had.
+    window.layerlingColorsDrawn = async () => { await partColorsDrawn(state); };
     window.layerlingCaptureCanvasAsync = async (onlyIds) => {
+      // With none to come the picture is taken at once: leaving the editor, the view is gone a moment later.
+      const colorsToCome = partColorsDrawn(state);
+      if (colorsToCome) await colorsToCome;
+      if (threeRef.current !== state) return "";
       const first = await takeDesignPicture(onlyIds).catch(() => "");
       if (first || first === null) return first ?? "";
       await new Promise((resolve) => window.setTimeout(resolve, 80));
       return (await takeDesignPicture(onlyIds).catch(() => "")) ?? "";
     };
+    /** How many films of the turn are being drawn right now. */
+    let turnPicturesOpen = 0;
     // A hand on the view holds the turntable; it goes on from where the hand left the view.
     const holdTurntable = () => { if (turntableRef.current) turntableRef.current.held = true; };
     const releaseTurntable = () => { if (turntableRef.current) turntableRef.current.held = false; };
@@ -5291,6 +5304,14 @@ export function WorkplaneViewport({
         }
       };
       const faceToCome = syncViewSectionNowRef.current();
+      const colorsToCome = partColorsDrawn(state);
+      if (colorsToCome) {
+        return colorsToCome.then(async () => {
+          // The cut face of the bodies as they are drawn now.
+          if (threeRef.current === state) await syncViewSectionNowRef.current();
+          return threeRef.current === state ? draw() : "";
+        });
+      }
       // The view may have been closed while the picture waited: there is nothing to draw then.
       return faceToCome ? faceToCome.then(() => (threeRef.current === state ? draw() : "")) : draw();
     };
@@ -5309,26 +5330,7 @@ export function WorkplaneViewport({
       const height = Math.round(cssHeight * factor);
       const target = new THREE.WebGLRenderTarget(width, height, { samples: 4, stencilBuffer: true });
       target.texture.colorSpace = THREE.SRGBColorSpace;
-      const helpers: Array<THREE.Object3D | null> = [
-        state.workplanePreviewLayer,
-        state.layFlatHoverLayer ?? null,
-        state.bentTubeSegmentLayer ?? null,
-        state.cadFaceLayer ?? null,
-        state.flushHatchLayer,
-        state.helperLayer,
-        state.transformGuideLayer,
-        state.moveDimensionLayer,
-        state.originDimensionLayer,
-        state.cornerRulerLayer,
-        state.modifierLayer,
-        state.sectionPlaneHelper,
-        plate ? null : state.workplaneLayer,
-      ];
-      const hidden = helpers.filter((object): object is THREE.Object3D => Boolean(object?.visible));
-      hidden.forEach((object) => { object.visible = false; });
-      // Helpers drawn straight into the scene (the wrap card's cylinder, the previews) are on the helper layer.
-      const helpersWereOn = state.camera.layers.isEnabled(RENDER_LAYER_HELPERS);
-      state.camera.layers.disable(RENDER_LAYER_HELPERS);
+      const showAids = hideViewAids(state, state.camera, plate);
       const background = state.scene.background;
       const clearColor = state.renderer.getClearColor(new THREE.Color());
       const clearAlpha = state.renderer.getClearAlpha();
@@ -5343,18 +5345,13 @@ export function WorkplaneViewport({
           state.renderer.setRenderTarget(target);
           renderFrame(state);
           const pixels = new Uint8Array(width * height * 4);
-          state.renderer.readRenderTargetPixels(target, 0, 0, width, height, pixels);
           const out = document.createElement("canvas");
           out.width = width;
           out.height = height;
           const context = out.getContext("2d");
           if (!context) return "";
           const image = context.createImageData(width, height);
-          // WebGL counts rows from the bottom.
-          const row = width * 4;
-          for (let y = 0; y < height; y += 1) {
-            image.data.set(pixels.subarray((height - 1 - y) * row, (height - y) * row), y * row);
-          }
+          readTargetUpright(state.renderer, target, pixels, image.data);
           // Blended over nothing, a see-through pixel (the plate, a smoothed
           // edge) comes back with its colour already multiplied by its alpha -
           // darker. A PNG wants the colour itself.
@@ -5375,11 +5372,30 @@ export function WorkplaneViewport({
           target.dispose();
           state.scene.background = background;
           state.renderer.setClearColor(clearColor, clearAlpha);
-          hidden.forEach((object) => { object.visible = true; });
-          if (helpersWereOn) state.camera.layers.enable(RENDER_LAYER_HELPERS);
+          showAids();
           state.needsRender = true;
         }
       }));
+    };
+    // The turntable's turn as pictures for a video or a GIF (Discussion #3031). The one on the screen waits meanwhile.
+    window.layerlingTurnPictures = (side, onlyIds) => {
+      const pictures = openTurnPictures(state, side, onlyIds);
+      if (!pictures) return null;
+      turnPicturesOpen += 1;
+      let open = true;
+      return {
+        ...pictures,
+        draw: (degrees) => {
+          if (threeRef.current !== state) throw new Error("The view was closed");
+          return pictures.draw(degrees);
+        },
+        close: () => {
+          if (!open) return;
+          open = false;
+          turnPicturesOpen -= 1;
+          pictures.close();
+        },
+      };
     };
     perfRef.current.lastSample = performance.now();
     resetCamera(state);
@@ -5535,7 +5551,7 @@ export function WorkplaneViewport({
       if (turntable) {
         const elapsed = Math.min(now - turntable.at, 100);
         turntable.at = now;
-        if (!turning && !state.cameraTurn && !turntable.held) {
+        if (!turning && !state.cameraTurn && !turntable.held && !turnPicturesOpen) {
           orbitViewBy(state, -TURNTABLE_DEGREES_PER_SECOND * elapsed / 1000, 0);
           state.needsRender = true;
         }
@@ -5713,6 +5729,8 @@ export function WorkplaneViewport({
       }
       delete window.layerlingOrbitView;
       delete window.layerlingTurntable;
+      delete window.layerlingTurnPictures;
+      delete window.layerlingColorsDrawn;
       state.controls.removeEventListener("start", holdTurntable);
       state.controls.removeEventListener("end", releaseTurntable);
       turntableRef.current = null;

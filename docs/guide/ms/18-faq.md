@@ -260,6 +260,12 @@ Tunggu dahulu. Potongan, kumpulan dan kerja tepi dikira di latar belakang, dan {
 
 Lagi: [Apabila layerling terasa perlahan](chapter:view-and-workplane#when-layerling-feels-slow)
 
+### layerling menyatakan sebahagian daripadanya tidak dapat dimuatkan. Apa sekarang?
+
+Satu fail program tidak sampai, atau salinannya pada komputer anda rosak. Reka bentuk yang anda simpan tidak terjejas. Dengan sambungan internet, kembali ke halaman mula dan buka reka bentuk itu sekali lagi: layerling akan mengambil sendiri fail yang rosak daripada pelayan. Jika mesej itu masih ada, tutup layerling sepenuhnya dan mulakan semula beberapa minit kemudian. Jangan kosongkan data pelayar untuk ini: reka bentuk anda akan turut dipadamkan.
+
+Lagi: [Kemas kini](chapter:offline-and-install#updates)
+
 ### Paparan 3D kekal kosong, atau mesej menyatakan ia tidak dapat dimulakan. Apa sekarang?
 
 Pelayar tidak dapat memulakan WebGL, yang melukis paparan 3D. Puncanya terletak pada pelayar atau pemacu grafik, bukan pada reka bentuk anda, dan reka bentuk yang anda simpan tidak dipadamkan. Tutup tab lain dengan kandungan 3D dan mulakan semula pelayar, hidupkan pecutan perkakasan, benarkan WebGL jika tetapan privasi atau sambungan menyekatnya, serta kemas kini pelayar dan pemacu grafik. Pelayar lain ialah ujian yang pantas.
@@ -498,11 +504,23 @@ Jika slicer anda, seperti Creality Print, tidak mengambil alih warna badan beras
 
 Lagi: [Mengecat dalam beberapa warna](chapter:shapes#painting-in-several-colours)
 
+### Bagaimanakah saya mencetak dua bahan, seperti TPU dan PETG, supaya melekat bersama?
+
+Hidupkan **beam interlocking** (saling kunci rasuk) dalam slicer: di tempat dua filamen bersentuhan, ia mencetak rasuk setiap satu ke dalam yang lain dan menukar arahnya setiap beberapa lapisan. OrcaSlicer, Bambu Studio dan PrusaSlicer 2.9 memilikinya; secara lalai ia dimatikan. Daripada layerling, ia memerlukan dua jasad yang bersentuhan tanpa celah: potong bahagian itu dengan {{ui:editor.tool.split}}, dengan {{ui:split.connectors}} ditetapkan kepada {{ui:split.connectors.none}}, beri setiap separuh warna sendiri dan eksport 3MF. Dalam slicer, kekalkan kedua-duanya sebagai bahagian satu objek. Supaya model itu sendiri turut memegangnya, pilih {{ui:split.connectors.dovetail}} sebagai ganti, tetapkan {{ui:split.connectorClearance}} kepada 0 dan matikan {{ui:split.dovetailChamfers}}. Cetak kepingan ujian kecil dahulu, kerana tidak semua pasangan bahan melekat sama baik.
+
+Lagi: [Pembelahan](chapter:solids-and-holes#pembelahan)
+
 ### Bahagian saya tidak muat antara satu sama lain. Berapakah kelegaan yang diperlukan?
 
 Biasanya 0.2 hingga 0.4 mm, bergantung pada pencetak. Ujian padanan mengukurnya: cetak plat kecil dengan tujuh lubang, cari lubang paling ketat yang masih membolehkan pin berpusing di dalamnya, dan masukkan nilai itu sebagai kelonggaran pencetak anda. Penutup, sambungan dovetail dan ulir baharu kemudian akan bermula daripadanya.
 
 Lagi: [Kelonggaran pencetak anda: ujian padanan](chapter:printing#your-printer-s-play-the-fit-test)
+
+### Bolehkah saya memeriksa bahagian yang bergerak sebelum mencetaknya?
+
+layerling tidak mensimulasikan pergerakan, sendi atau aliran, tetapi anda boleh memeriksa bahagian satu kedudukan demi satu kedudukan. {{ui:editor.tool.clearance}} menunjukkan bagi setiap pasangan sama ada bahagian bertindih, bersentuhan atau terlalu rapat. Bagi bahagian yang berputar, letakkan pangsinya pada paksi dengan {{ui:editor.tool.rotationPivot}}, taip sudut di bawah {{ui:inspector.rotation}} dan periksa semula. Cara ini hanya menemui perlanggaran pada kedudukan yang anda cuba.
+
+Lagi: [Memeriksa kelegaan](chapter:measuring-and-notes#memeriksa-kelegaan), [Memutar dan menetapkan pangsi](chapter:select-and-arrange#memutar-dan-menetapkan-pangsi)
 
 ### Mengapa layerling menyatakan sesuatu bahagian tidak muat pada pencetak?
 

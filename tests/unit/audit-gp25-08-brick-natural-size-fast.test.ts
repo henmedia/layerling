@@ -9,6 +9,7 @@ import {
   brickHingePlan,
   brickMeasures,
   brickNaturalSize,
+  brickIsAdapter,
   brickSettings,
   brickStudCentres,
   type BrickFields,
@@ -42,7 +43,8 @@ describe("Audit gp25-08: bit-identical brickNaturalSize and narrowed brickFromSi
     let compared = 0;
     let diffs = 0;
 
-    for (const brickType of BRICK_TYPES) {
+    // The adapters came later and have sizes of their own (brickAdapters.test.ts).
+    for (const brickType of BRICK_TYPES.filter((type) => !brickIsAdapter(type))) {
       for (const brickScale of BRICK_SCALES) {
         for (const brickStuds of BRICK_STUDS) {
           for (const brickPlay of plays) {

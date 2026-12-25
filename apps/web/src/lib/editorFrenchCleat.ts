@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { multicolorChoiceOf } from "@/lib/groupColors";
 import { buildGroupedShapeFromSelection } from "@/lib/editorBooleans";
 import { FRENCH_CLEAT_DEFAULTS, frenchCleatPlan, normalizeFrenchCleatSettings, type FrenchCleatPiece, type FrenchCleatSettings } from "@/lib/frenchCleat";
 import { t } from "@/lib/i18n";
@@ -96,7 +97,7 @@ export async function regeneratedFrenchCleatShape(old: WorkplaneShape, settings:
     id: old.id,
     name: ownName ? old.name : built.name,
     color: old.color,
-    ...(old.multicolor !== undefined ? { multicolor: old.multicolor } : {}),
+    ...(old.multicolor !== undefined ? multicolorChoiceOf(old) : {}),
     ...place,
     rotation: old.rotation,
     rotationX: old.rotationX,

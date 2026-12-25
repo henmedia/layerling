@@ -169,7 +169,7 @@ function buildPictureFrameSolid(cad: OcctKernel, own: OwnShape, fields: FrameSol
   }
   const turn = pictureFrameTurnLayout(s);
   if (turn.buttons.length) body = turnButtons(cad, own, body, turn.buttons, turn.heights);
-  const top = Math.max(...runs.flat().map((p) => p[1]));
+  const top = Math.max(...runs.flat().map((p) => p[1]), pair.hinge ? pair.hinge.axis + pair.hinge.radius : 0);
   const sx = fields.width / pair.outerWidth,
     sy = fields.height / top,
     sz = fields.depth / d.outerHeight;

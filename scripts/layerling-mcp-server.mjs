@@ -376,7 +376,8 @@ async function callTool(name, args) {
     case "layerling_focus_mode":
       return bridgeCommand("focus_mode", args);
     case "layerling_view_mode":
-      return bridgeCommand("view_mode", args);
+      // A film of the turn (Discussion #3031) is drawn picture by picture: minutes with a large design on a slow computer.
+      return args?.save ? bridgeCommand("view_mode", args, 600000) : bridgeCommand("view_mode", args);
     case "layerling_detail_level":
       return bridgeCommand("detail_level", args);
     case "layerling_measurements":

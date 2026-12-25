@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import type { CrossSection } from "manifold-3d";
+import { multicolorChoiceOf } from "@/lib/groupColors";
 import { groupedShape } from "@/lib/editorBooleans";
 import { getManifoldRuntime } from "@/lib/editorMeshCore";
 import { cadShapeFromSketchProfile } from "@/lib/editorSketchCad";
@@ -198,7 +199,7 @@ export async function regeneratedFanShape(old: WorkplaneShape, settings: FanSett
     id: old.id,
     name: ownName ? old.name : built.name,
     ...(old.multicolor === false ? { color: old.color } : {}),
-    ...(old.multicolor !== undefined ? { multicolor: old.multicolor } : {}),
+    ...(old.multicolor !== undefined ? multicolorChoiceOf(old) : {}),
     ...place,
     rotation: old.rotation,
     rotationX: old.rotationX,

@@ -260,6 +260,12 @@ Attendez d'abord. Les découpes, les groupes et le travail sur les arêtes sont 
 
 Pour en savoir plus : [Quand layerling semble lent](chapter:view-and-workplane#quand-layerling-semble-lent)
 
+### layerling dit qu'une partie n'a pas pu être chargée. Que faire ?
+
+Un fichier du programme n'est pas arrivé, ou sa copie sur votre ordinateur est endommagée. Vos designs enregistrés ne sont pas touchés. Avec une connexion internet, revenez à la page d'accueil et ouvrez de nouveau le design : layerling récupère alors lui-même le fichier endommagé sur le serveur. Si le message reste, fermez complètement layerling et relancez-le quelques minutes plus tard. N'effacez pas les données du navigateur pour cela : vos designs seraient supprimés aussi.
+
+Pour en savoir plus : [Mises à jour](chapter:offline-and-install#mises-a-jour)
+
 ### La vue 3D reste vide, ou un message dit qu'elle n'a pas pu démarrer. Que faire ?
 
 Le navigateur n'a pas pu démarrer WebGL, qui dessine la vue 3D. La cause se trouve dans le navigateur ou dans le pilote graphique, pas dans votre design, et vos designs enregistrés ne sont pas supprimés. Fermez les autres onglets avec du contenu 3D et redémarrez le navigateur, activez l'accélération matérielle, autorisez WebGL si un réglage de confidentialité ou une extension le bloque, et mettez à jour le navigateur et le pilote graphique. Essayer un autre navigateur est un test rapide.
@@ -498,11 +504,23 @@ Si votre trancheur, par exemple Creality Print, ne reprend pas les couleurs de c
 
 Pour en savoir plus : [Peindre en plusieurs couleurs](chapter:shapes#peindre-en-plusieurs-couleurs)
 
+### Comment imprimer deux matériaux, par exemple TPU et PETG, pour qu'ils tiennent ensemble ?
+
+Activez le **beam interlocking** (imbrication par poutres) dans le slicer : là où les deux filaments se touchent, il imprime des poutres de chacun dans l'autre et change leur direction toutes les quelques couches. OrcaSlicer, Bambu Studio et PrusaSlicer 2.9 le proposent ; il est désactivé par défaut. Il lui faut deux corps qui se touchent sans espace : coupez la pièce avec {{ui:editor.tool.split}}, {{ui:split.connectors}} réglé sur {{ui:split.connectors.none}}, donnez à chaque moitié sa propre couleur et exportez en 3MF. Dans le slicer, gardez les deux comme parties d'un même objet. Pour que le modèle lui-même les retienne aussi, choisissez plutôt {{ui:split.connectors.dovetail}}, mettez {{ui:split.connectorClearance}} à 0 et désactivez {{ui:split.dovetailChamfers}}. Imprimez d'abord une petite pièce d'essai, car toutes les paires de matériaux ne tiennent pas aussi bien.
+
+Pour en savoir plus : [Fractionnement](chapter:solids-and-holes#fractionnement)
+
 ### Mes pièces ne s'emboîtent pas. De quel jeu ont-elles besoin ?
 
 En général de 0,2 à 0,4 mm, selon l'imprimante. Le test d'ajustement le mesure : imprimez la petite plaque à sept trous, trouvez le trou le plus serré dans lequel la tige tourne encore, et saisissez cette valeur comme jeu de votre imprimante. Les nouveaux couvercles, queues d'aronde et filetages partent ensuite de cette valeur.
 
 Pour en savoir plus : [Le jeu de votre imprimante : le test d'ajustement](chapter:printing#le-jeu-de-votre-imprimante-le-test-d-ajustement)
+
+### Puis-je vérifier des pièces mobiles avant de les imprimer ?
+
+layerling ne simule ni les mouvements, ni les articulations, ni les écoulements, mais vous pouvez vérifier les pièces position par position. {{ui:editor.tool.clearance}} indique pour chaque paire si les pièces se chevauchent, se touchent ou sont trop serrées. Pour une pièce qui tourne, placez son pivot sur l'axe avec {{ui:editor.tool.rotationPivot}}, saisissez un angle sous {{ui:inspector.rotation}} et vérifiez à nouveau. Vous ne trouvez ainsi que les collisions des positions que vous essayez.
+
+Pour en savoir plus : [Vérifier le jeu](chapter:measuring-and-notes#verifier-le-jeu), [Rotation et réglage du pivot](chapter:select-and-arrange#rotation-et-reglage-du-pivot)
 
 ### Pourquoi layerling dit-il qu'une pièce ne tient pas dans l'imprimante ?
 

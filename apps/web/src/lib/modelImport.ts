@@ -308,11 +308,11 @@ export async function importModelFiles(
             const cut = plan ? await splitShapeIntoHeightBandsOffThread(part, plan) : null;
             if (plan && !cut) uncut += 1;
             // Faces painted in the slicer go with the bands, each band taking the paint on its own faces.
-            const rebasePaintStrokes = cut && part.paint?.length ? (await import("@/lib/paintMesh")).rebasePaintStrokes : null;
-            const bands = cut && rebasePaintStrokes
+            const withRebasedPaint = cut && part.paint?.length ? (await import("@/lib/paintMesh")).withRebasedPaint : null;
+            const bands = cut && withRebasedPaint
               ? cut.map((band) => {
-                const paint = rebasePaintStrokes(part.paint!, part, band);
-                return paint.length ? { ...band, paint } : { ...band, paint: undefined };
+                const painted = withRebasedPaint(part, band);
+                return painted.paint?.length ? painted : { ...band, paint: undefined };
               })
               : cut;
             shapes.push(...(bands ?? [part]));

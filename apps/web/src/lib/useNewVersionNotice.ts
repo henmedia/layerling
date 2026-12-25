@@ -13,6 +13,7 @@ import {
   VERSION_LATER_MS,
   type VersionInfo,
 } from "@/lib/newVersionWatch";
+import { repairProgramFile } from "@/lib/programFileRepair";
 
 const RUNNING_VERSION = process.env.NEXT_PUBLIC_APP_VERSION ?? "";
 
@@ -86,30 +87,34 @@ export function useNewVersionNotice() {
       if (document.visibilityState === "visible") void check();
     };
     // A missing chunk or worker after "Later" cannot wait out the snooze: bring the reload offer back at once.
-    const onMissing = () => {
+    // A file damaged on this computer is replaced as well, so the next try finds it whole (Issue #3036).
+    const onMissing = (message: string) => {
+      void repairProgramFile(message);
       if (announced.current) setHiddenUntil(0);
       else void check();
     };
     const onError = (event: ErrorEvent) => {
-      if (looksLikeMissingProgramFile(`${event.message} ${event.error?.name ?? ""}`)) onMissing();
+      const text = `${event.message} ${event.error?.name ?? ""}`;
+      if (looksLikeMissingProgramFile(text)) onMissing(text);
     };
     const onRejection = (event: PromiseRejectionEvent) => {
       const reason = event.reason as { name?: string; message?: string } | string | undefined;
       const text = typeof reason === "string" ? reason : `${reason?.name ?? ""} ${reason?.message ?? ""}`;
-      if (looksLikeMissingProgramFile(text)) onMissing();
+      if (looksLikeMissingProgramFile(text)) onMissing(text);
     };
+    const onTold = (event: Event) => onMissing(String((event as CustomEvent<unknown>).detail ?? ""));
     document.addEventListener("visibilitychange", whenBack);
     window.addEventListener("online", whenBack);
     window.addEventListener("error", onError);
     window.addEventListener("unhandledrejection", onRejection);
-    window.addEventListener(PROGRAM_FILE_MISSING_EVENT, onMissing);
+    window.addEventListener(PROGRAM_FILE_MISSING_EVENT, onTold);
     return () => {
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", whenBack);
       window.removeEventListener("online", whenBack);
       window.removeEventListener("error", onError);
       window.removeEventListener("unhandledrejection", onRejection);
-      window.removeEventListener(PROGRAM_FILE_MISSING_EVENT, onMissing);
+      window.removeEventListener(PROGRAM_FILE_MISSING_EVENT, onTold);
     };
   }, [check]);
 

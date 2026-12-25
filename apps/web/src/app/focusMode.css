@@ -397,7 +397,8 @@ html[data-view-mode="presentation"] .sketch-plate.panning * {
   transition: opacity 0.4s ease;
 }
 
-.view-mode-exit > button {
+.view-mode-exit > button,
+.view-mode-save > button {
   display: inline-flex;
   height: 32px;
   padding: 0 12px 0 10px;
@@ -414,7 +415,9 @@ html[data-view-mode="presentation"] .sketch-plate.panning * {
 }
 
 .view-mode-exit > button:hover,
+.view-mode-save > button:hover,
 .view-mode-exit > button:focus-visible,
+.view-mode-save > button:focus-visible,
 .view-mode-exit > button.active {
   color: var(--group-help);
 }
@@ -435,6 +438,112 @@ html[data-view-mode="presentation"] .sketch-plate.panning * {
   }
 }
 
+/* "Save" beside the turntable (Discussion #3031): its menu and what became of the file hang below the button. */
+.view-mode-save {
+  position: relative;
+}
+
+.view-mode-save-menu,
+.view-mode-save-note {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(300px, calc(100vw - 20px));
+  margin: 0;
+  color: #634729;
+  font-size: 13px;
+  background: var(--toolbar-bg);
+  border: 1px solid var(--toolbar-edge);
+  border-radius: 9px;
+  box-shadow: 0 6px 18px rgba(72, 53, 32, 0.16);
+}
+
+.view-mode-save-menu {
+  display: grid;
+  padding: 4px;
+}
+
+.view-mode-save-note {
+  padding: 8px 12px;
+  overflow-wrap: anywhere;
+}
+
+.view-mode-save-note[hidden] {
+  display: none;
+}
+
+/* On a phone the menu and the note hang from the whole row, so their left side stays on the screen. */
+@media (max-width: 600px) {
+  .view-mode-save {
+    position: static;
+  }
+
+  /* Three buttons in a language with long words take two rows. */
+  .view-mode-exit {
+    left: 10px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    pointer-events: none;
+  }
+
+  .view-mode-exit > * {
+    pointer-events: auto;
+  }
+
+  .view-mode-exit > button,
+  .view-mode-save > button {
+    white-space: nowrap;
+  }
+}
+
+.view-mode-save-note.failed {
+  font-weight: 600;
+}
+
+.view-mode-save-menu > button {
+  display: flex;
+  padding: 8px 10px;
+  align-items: flex-start;
+  gap: 10px;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.view-mode-save-menu > button svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+.view-mode-save-menu > button span {
+  display: grid;
+  gap: 2px;
+}
+
+.view-mode-save-menu > button small {
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+.view-mode-save-menu > button:not(:disabled):is(:hover, :focus-visible) {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.view-mode-save-menu > .guide-help-link {
+  justify-self: end;
+}
+
+.view-mode-save-menu > button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
 .view-mode-exit.resting {
   opacity: 0;
 }
@@ -449,11 +558,12 @@ html[data-view-mode="presentation"] .sketch-plate.panning * {
   opacity: 1;
 }
 
-html[data-theme="dark"] .view-mode-exit > button {
+html[data-theme="dark"] :is(.view-mode-exit, .view-mode-save, .view-mode-save-menu) > button,
+html[data-theme="dark"] .view-mode-save-note {
   color: #e3d3c0;
 }
 
-html[data-theme="dark"] .view-mode-exit > button:hover,
+html[data-theme="dark"] :is(.view-mode-exit, .view-mode-save, .view-mode-save-menu) > button:hover,
 html[data-theme="dark"] .view-mode-exit > button.active {
   color: #f7f2ea;
 }

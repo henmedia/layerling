@@ -260,6 +260,12 @@ Ayrıntılar: [layerling yavaş hissettirdiğinde](chapter:view-and-workplane#wh
 
 Ayrıntılar: [layerling yavaş hissettirdiğinde](chapter:view-and-workplane#when-layerling-feels-slow)
 
+### layerling bir parçasının yüklenemediğini söylüyor. Ne yapmalıyım?
+
+Programın bir dosyası ulaşmadı veya bilgisayarınızdaki kopyası bozuk. Saklanan tasarımlarınız bundan etkilenmez. İnternet bağlantısı varken başlangıç sayfasına dönün ve tasarımı yeniden açın: layerling bozuk dosyayı sunucudan kendisi yeniden alır. İleti kalırsa layerling'i tamamen kapatın ve birkaç dakika sonra yeniden başlatın. Bunun için tarayıcı verilerini temizlemeyin: tasarımlarınız da silinir.
+
+Ayrıntılar: [Güncellemeler](chapter:offline-and-install#updates)
+
 ### 3B görünüm boş kalıyor veya başlatılamadığını söyleyen bir ileti çıkıyor. Ne yapmalıyım?
 
 Tarayıcı, 3B görünümü çizen WebGL'i başlatamadı. Sorun tasarımınızda değil, tarayıcıda veya grafik sürücüsündedir ve saklanan tasarımlarınız silinmez. 3B içerikli diğer sekmeleri kapatıp tarayıcıyı yeniden başlatın, donanım hızlandırmayı açın, bir gizlilik ayarı veya uzantı engelliyorsa WebGL'e izin verin ve tarayıcı ile grafik sürücüsünü güncelleyin. Başka bir tarayıcı hızlı bir testtir.
@@ -498,11 +504,23 @@ Creality Print gibi dilimleyiciniz ayrı gövdelerin renklerini devralmıyorsa t
 
 Daha fazla bilgi: [Birden fazla renkte boyama](chapter:shapes#painting-in-several-colours)
 
+### TPU ve PETG gibi iki malzemeyi birbirini tutacak şekilde nasıl yazdırırım?
+
+Dilimleyicide **beam interlocking** (kirişli kenetleme) seçeneğini açın: iki filamentin birbirine değdiği yerde birinin kirişlerini diğerinin içine yazdırır ve yönlerini birkaç katmanda bir değiştirir. OrcaSlicer, Bambu Studio ve PrusaSlicer 2.9'da vardır; varsayılan olarak kapalıdır. layerling'den bunun için boşluksuz değen iki gövde gerekir: parçayı {{ui:editor.tool.split}} ile bölün ({{ui:split.connectors}}: {{ui:split.connectors.none}}), her yarıya kendi rengini verin ve 3MF olarak dışa aktarın. Dilimleyicide ikisini tek bir nesnenin parçaları olarak tutun. Modelin kendisi de tutsun istiyorsanız bunun yerine {{ui:split.connectors.dovetail}} seçin, {{ui:split.connectorClearance}} değerini 0 yapın ve {{ui:split.dovetailChamfers}} seçeneğini kapatın. Önce küçük bir deneme parçası yazdırın, çünkü her malzeme çifti aynı ölçüde iyi tutmaz.
+
+Daha fazla bilgi: [Bölme](chapter:solids-and-holes#boelme)
+
 ### Parçalarım birbirine geçmiyor. Ne kadar boşluk payına ihtiyaçları var?
 
 Yazıcıya bağlı olarak genellikle 0,2 ila 0,4 mm. Uyum testi bunu ölçer: yedi delikli küçük plakayı yazdırın, pimin hâlâ içinde dönebildiği en sıkı deliği bulun ve bu değeri yazıcınızın boşluk payı olarak girin. Yeni kapaklar, kırlangıç kuyruğu geçmeler ve vidalı dişler bu değerden başlar.
 
 Daha fazla bilgi: [Yazıcınızın boşluk payı: uyum testi](chapter:printing#your-printer-s-play-the-fit-test)
+
+### Hareketli parçaları yazdırmadan önce kontrol edebilir miyim?
+
+layerling hareket, mafsal veya akış simülasyonu yapmaz, ama parçaları konum konum kontrol edebilirsiniz. {{ui:editor.tool.clearance}}, her çift için parçaların çakışıp çakışmadığını, birbirine değip değmediğini veya fazla sıkı olup olmadığını gösterir. Dönen bir parçada {{ui:editor.tool.rotationPivot}} ile pivotu eksenin üzerine koyun, {{ui:inspector.rotation}} altına bir açı yazın ve yeniden kontrol edin. Bu yolla yalnızca denediğiniz konumlardaki çarpışmaları bulursunuz.
+
+Daha fazla bilgi: [Boşluk kontrolü](chapter:measuring-and-notes#bosluk-kontrolue), [Döndürme ve pivotu ayarlama](chapter:select-and-arrange#doenduerme-ve-pivotu-ayarlama)
 
 ### layerling neden bir parçanın yazıcıya sığmadığını söylüyor?
 

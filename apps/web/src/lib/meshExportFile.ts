@@ -1,10 +1,10 @@
 import * as THREE from "three";
 import { disposeBoundsTree } from "three-mesh-bvh";
 import { colorSeparatedExportMeshes, exportBodiesWithLooseHoles, exportColorOrder, exportFaceColors, keptExportMeshes, multicolorExportSolids, resolvedExportColor, unionOverlappingExportMeshes } from "@/lib/editorBooleans";
-import { importedMeshWorldPositions, type MeshData } from "@/lib/editorMeshCore";
+import { importedMeshWorldPositions, meshForShape, type MeshData } from "@/lib/editorMeshCore";
 import { exportColorGroups, overlappingExportClusters, type ExportBounds } from "@/lib/exportUnion";
 import { exportMeshesToObjBytes, type ExportSoup } from "@/lib/objExport";
-import { paintedExportFaceColors } from "@/lib/paintMesh";
+import { facesBelow, paintedExportFaceColors, paintedWorldMesh } from "@/lib/paintMesh";
 import { exportMeshesToStl, exportTriangleSoupsToStl } from "@/lib/stlExport";
 import { exportMeshesTo3mfAsync } from "@/lib/threemfExport";
 import type { FilamentNumbers } from "@/lib/filamentNumbers";
@@ -51,6 +51,13 @@ export type MeshExportOptions = {
   keepOverlaps?: boolean;
   /** For a 3MF: the filament number a colour goes in as, the design's own (#2636, filamentNumbers.ts). */
   filaments?: FilamentNumbers;
+  /** For a 3MF: its colours in the order of the design, where the shapes given are not the design's own any more. */
+  colorOrder?: string[];
+  /**
+   * For each of the shapes, the coloured group it stands for where it goes in as a painted body, else null: the faces a
+   * loose hole or a body of another colour cuts into it take the colour of the part they run through, not the body's.
+   */
+  groups?: readonly (WorkplaneShape | null)[];
 };
 
 /** As meshBounds reads them off a mesh's corners: a corner that is not a number is left out, none at all gives null. */
@@ -139,7 +146,7 @@ export async function importedMeshesExportFile(shapes: readonly WorkplaneShape[]
   }));
   let filamentColors: (string | null)[] | undefined;
   const bytes = format === "3mf"
-    ? await exportMeshesTo3mfAsync(bodies, { title, colorOrder: exportColorOrder(shapes), filaments: options.filaments, onFilaments: (written) => { filamentColors = written; }, thumbnail })
+    ? await exportMeshesTo3mfAsync(bodies, { title, colorOrder: options.colorOrder ?? exportColorOrder(shapes), filaments: options.filaments, onFilaments: (written) => { filamentColors = written; }, thumbnail })
     : exportMeshesToObjBytes(bodies);
   return {
     bytes,
@@ -150,6 +157,14 @@ export async function importedMeshesExportFile(shapes: readonly WorkplaneShape[]
     splinters: 0,
     ...(filamentColors ? { filamentColors } : {}),
   };
+}
+
+function freeProbes(solids: ReturnType<typeof multicolorExportSolids>) {
+  solids?.forEach(({ probe }) => {
+    disposeBoundsTree.call(probe.geometry);
+    probe.geometry.dispose();
+    (probe.material as THREE.Material).dispose();
+  });
 }
 
 /** The long way, for every format and every body: see meshExportFile. */
@@ -177,6 +192,22 @@ export async function joinedMeshExportFile(shapes: readonly WorkplaneShape[], fo
     if (!source || !solids) return undefined;
     return exportFaceColors(mesh, solids, source.color);
   };
+  const groupOf = new Map(shapes.map((shape, index) => [shape, options.groups?.[index]]));
+  const faceColorsOf = (mesh: MeshData, index: number) => {
+    const source = cutSolids[joined.quellen[index]];
+    const colors = partFaceColors(mesh, joined.quellen[index]);
+    const group = joined.gestutzt[index] ? groupOf.get(source) : null;
+    if (!group) return colors;
+    const under = facesBelow(mesh, paintedWorldMesh(source)?.mesh ?? meshForShape(source));
+    const solids = under.includes(undefined) ? multicolorExportSolids(group) : null;
+    if (!solids) return colors;
+    try {
+      const ofParts = exportFaceColors(mesh, solids, source.color);
+      return ofParts.map((color, face) => (under[face] === undefined ? color : colors?.[face] ?? source.color));
+    } finally {
+      freeProbes(solids);
+    }
+  };
   let bytes: Uint8Array;
   let filamentColors: (string | null)[] | undefined;
   try {
@@ -186,22 +217,16 @@ export async function joinedMeshExportFile(shapes: readonly WorkplaneShape[], fo
       const bodies = joined.meshes.map((mesh, index) => {
         const source = cutSolids[joined.quellen[index]];
         // A Multicolor group of parts in one colour goes in that colour, as it is shown, not in its own hidden one.
-        return { ...mesh, name: source?.name || mesh.name, color: resolvedExportColor(source), faceColors: partFaceColors(mesh, joined.quellen[index]) };
+        return { ...mesh, name: source?.name || mesh.name, color: resolvedExportColor(source), faceColors: faceColorsOf(mesh, index) };
       });
       // The colours in the order the export window lists them: the slicer's filaments 1, 2, 3 ...
-      bytes = await exportMeshesTo3mfAsync(bodies, { title, colorOrder: exportColorOrder(shapes), filaments: options.filaments, onFilaments: (written) => { filamentColors = written; }, thumbnail });
+      bytes = await exportMeshesTo3mfAsync(bodies, { title, colorOrder: options.colorOrder ?? exportColorOrder(shapes), filaments: options.filaments, onFilaments: (written) => { filamentColors = written; }, thumbnail });
     } else {
-      const bodies = joined.meshes.map((mesh, index) => ({ ...mesh, color: resolvedExportColor(cutSolids[joined.quellen[index]]), faceColors: partFaceColors(mesh, joined.quellen[index]) }));
+      const bodies = joined.meshes.map((mesh, index) => ({ ...mesh, color: resolvedExportColor(cutSolids[joined.quellen[index]]), faceColors: faceColorsOf(mesh, index) }));
       bytes = exportMeshesToObjBytes(bodies);
     }
   } finally {
-    for (const solids of probesBySource.values()) {
-      solids?.forEach(({ probe }) => {
-        disposeBoundsTree.call(probe.geometry);
-        probe.geometry.dispose();
-        (probe.material as THREE.Material).dispose();
-      });
-    }
+    for (const solids of probesBySource.values()) freeProbes(solids);
   }
   return {
     bytes,

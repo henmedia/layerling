@@ -260,6 +260,12 @@ Najpierw poczekaj. Cięcia, grupowanie i obróbka krawędzi są liczone w tle, a
 
 Więcej: [Gdy layerling działa wolno](chapter:view-and-workplane#gdy-layerling-dziala-wolno)
 
+### layerling mówi, że nie udało się wczytać jego części. Co teraz?
+
+Plik programu nie dotarł albo jego kopia na Twoim komputerze jest uszkodzona. Twoich zapisanych projektów to nie dotyczy. Mając połączenie z internetem, wróć na stronę startową i otwórz projekt ponownie: layerling sam pobierze wtedy uszkodzony plik z serwera. Jeśli komunikat się powtarza, zamknij layerling całkowicie i uruchom go ponownie po kilku minutach. Nie czyść z tego powodu danych przeglądarki: usunęłoby to też Twoje projekty.
+
+Więcej: [Aktualizacje](chapter:offline-and-install#aktualizacje)
+
 ### Widok 3D pozostaje pusty albo komunikat mówi, że nie udało się go uruchomić. Co teraz?
 
 Przeglądarka nie mogła uruchomić WebGL, które rysuje widok 3D. Przyczyna leży w przeglądarce albo w sterowniku karty graficznej, a nie w Twoim projekcie, i Twoje zapisane projekty nie są usuwane. Zamknij inne karty z treścią 3D i uruchom przeglądarkę ponownie, włącz przyspieszenie sprzętowe, zezwól na WebGL, jeśli blokuje je ustawienie prywatności lub rozszerzenie, oraz zaktualizuj przeglądarkę i sterownik karty graficznej. Szybkim testem jest inna przeglądarka.
@@ -498,11 +504,23 @@ Jeśli twój slicer, na przykład Creality Print, nie przejmuje kolorów osobnyc
 
 Więcej: [Malowanie w wielu kolorach](chapter:shapes#malowanie-w-wielu-kolorach)
 
+### Jak wydrukować dwa materiały, na przykład TPU i PETG, żeby trzymały się razem?
+
+Włącz w slicerze **beam interlocking** (zazębianie belkami): tam, gdzie stykają się oba filamenty, drukuje belki jednego w drugim i co kilka warstw zmienia ich kierunek. Mają to OrcaSlicer, Bambu Studio i PrusaSlicer 2.9; domyślnie jest wyłączone. Z layerlinga potrzebne są dwie bryły stykające się bez szczeliny: podziel część narzędziem {{ui:editor.tool.split}}, z ustawieniem {{ui:split.connectors}} na {{ui:split.connectors.none}}, nadaj każdej połowie własny kolor i wyeksportuj 3MF. W slicerze zostaw obie jako części jednego obiektu. Jeśli ma je trzymać także sam model, wybierz zamiast tego {{ui:split.connectors.dovetail}}, ustaw {{ui:split.connectorClearance}} na 0 i wyłącz {{ui:split.dovetailChamfers}}. Najpierw wydrukuj małą próbkę, bo nie każda para materiałów trzyma się równie dobrze.
+
+Więcej: [Dzielenie](chapter:solids-and-holes#dzielenie)
+
 ### Moje części nie pasują do siebie. Ile luzu potrzebują?
 
 Zwykle od 0,2 do 0,4 mm, zależnie od drukarki. Mierzy to test pasowania: wydrukuj małą płytkę z siedmioma otworami, znajdź najciaśniejszy otwór, w którym trzpień jeszcze się obraca, i wpisz tę wartość jako luz swojej drukarki. Nowe pokrywki, jaskółcze ogony i gwinty zaczynają wtedy od niej.
 
 Więcej: [Luz twojej drukarki: test pasowania](chapter:printing#luz-twojej-drukarki-test-pasowania)
+
+### Czy mogę sprawdzić ruchome części przed drukiem?
+
+layerling nie symuluje ruchu, przegubów ani przepływu, ale możesz sprawdzać części położenie po położeniu. {{ui:editor.tool.clearance}} pokazuje dla każdej pary, czy części nachodzą na siebie, stykają się lub są zbyt ciasno. W przypadku części, która się obraca, ustaw punkt obrotu na osi za pomocą {{ui:editor.tool.rotationPivot}}, wpisz kąt w sekcji {{ui:inspector.rotation}} i sprawdź ponownie. W ten sposób znajdziesz kolizje tylko w położeniach, które wypróbujesz.
+
+Więcej: [Sprawdzanie luzu](chapter:measuring-and-notes#sprawdzanie-luzu), [Obracanie i ustawianie punktu obrotu](chapter:select-and-arrange#obracanie-i-ustawianie-punktu-obrotu)
 
 ### Dlaczego layerling mówi, że część nie mieści się w drukarce?
 

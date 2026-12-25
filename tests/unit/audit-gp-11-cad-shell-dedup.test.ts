@@ -22,6 +22,7 @@ describe("Audit gp-11: shellSolid does not run shellByOutline twice when no sliv
         return [];
       }),
       surfaceType: vi.fn(() => "sphere"),
+      surfaceData: vi.fn(() => ({ kind: "sphere", location: { x: 10, y: 10, z: 10 }, radius: 10 })),
       surfaceCurvature: vi.fn(() => ({ min: 0, max: 0 })),
       getSurfaceCenterOfMass: vi.fn(() => ({ x: 10, y: 10, z: 10 })),
       uvBounds,

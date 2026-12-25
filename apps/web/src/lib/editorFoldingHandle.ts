@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { multicolorChoiceOf } from "@/lib/groupColors";
 import { groupedShape } from "@/lib/editorBooleans";
 import { FOLDING_HANDLE_DEFAULTS, foldingHandlePlan, normalizeFoldingHandleSettings, type FoldingHandlePart, type FoldingHandleSettings } from "@/lib/foldingHandle";
 import { t } from "@/lib/i18n";
@@ -105,7 +106,7 @@ export function regeneratedFoldingHandleShape(old: WorkplaneShape, settings: Fol
     id: old.id,
     name: ownName ? old.name : built.name,
     color: old.color,
-    ...(old.multicolor !== undefined ? { multicolor: old.multicolor } : {}),
+    ...(old.multicolor !== undefined ? multicolorChoiceOf(old) : {}),
     ...place,
     rotation: old.rotation,
     rotationX: old.rotationX,

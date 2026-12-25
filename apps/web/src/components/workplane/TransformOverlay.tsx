@@ -45,6 +45,7 @@ export {
   type TransformOverlayState,
 } from "@/components/workplane/transformOverlayTypes";
 import { sizeDimensionAxis } from "@/lib/dimensionAxisColors";
+import { PositionAxisLetter } from "@/components/workplane/PositionAxisLetter";
 import { pinShiftPx, type PinnedSizeAxis } from "@/lib/pinnedSizes";
 import { selectWholeValue } from "@/lib/numberField";
 import { keepTypingOnPress } from "@/lib/blurActiveTextField";
@@ -167,6 +168,11 @@ function overlayPoint(area: VisibleWorkArea, x: number, y: number, label = "", a
   return { "--overlay-x": `${at.x}px`, "--overlay-y": `${at.y}px` } as CSSProperties;
 }
 
+/** What the box of a size mark reads, for its width: the height above the plate carries its axis in front (Discussion #3042). */
+function drawnLabel(axis: string | undefined, label: string) {
+  return axis === "elevation" ? `Z ${label}` : label;
+}
+
 /** The arrow of the X, Y and lift handles, drawn pointing right; the handle turns it. */
 function MoveArrowIcon() {
   return (
@@ -231,7 +237,7 @@ export function TransformOverlay({
   const shift = box.arrowPlace?.shift;
   const movedArrows = shift && Math.hypot(shift.x, shift.y, shift.z) > 1e-6 ? [...box.handles.filter((handle) => handle.kind === "lift"), ...box.slideHandles] : [];
   // The field a size number opens stands where the number did; the one the lift arrow opens stays at the arrow.
-  const fieldPoint = (field: { x: number; y: number; label?: string }) => overlayPoint(keepVisible, field.x, field.y, field.label, field.label === undefined ? [] : movedArrows);
+  const fieldPoint = (field: { axis: string; x: number; y: number; label?: string }) => overlayPoint(keepVisible, field.x, field.y, field.label === undefined ? undefined : drawnLabel(field.axis, field.label), field.label === undefined ? [] : movedArrows);
   const marks = measureKey
     ? (box.dimensions[measureKey] ?? [])
     : [...new Set([...box.alwaysVisibleDimensionKeys, ...box.pinnedDimensionKeys])].flatMap((key) => (box.dimensions[key] ?? []).filter((mark) => !mark.labelOnly));
@@ -478,16 +484,17 @@ export function TransformOverlay({
       {visibleMarks.map((mark) => (
         <button
           key={`${mark.key}-label`}
-          className={`${armed === mark.key ? "dimension-label armed" : "dimension-label"}${mark.handleKey === "inner-bore" ? " bore" : ""}`}
+          className={`${armed === mark.key ? "dimension-label armed" : "dimension-label"}${mark.handleKey === "inner-bore" ? " bore" : ""}${mark.axis === "elevation" ? " position-dimension" : ""}`}
           data-axis={sizeDimensionAxis(mark.axis, box.quarterTurned)}
           type="button"
-          style={overlayPoint(keepVisible, mark.labelX, mark.labelY, mark.label, movedArrows)}
+          style={overlayPoint(keepVisible, mark.labelX, mark.labelY, drawnLabel(mark.axis, mark.label), movedArrows)}
           disabled={(locked || sizeLocked) && mark.handleKey !== "inner-bore"}
           onPointerDown={(event) => event.stopPropagation()}
           onPointerEnter={() => setLinkedFields("hover", mark.handleKey === "inner-bore" ? [] : linkedFieldsForMeasure(mark.axis, box.sizeFields))}
           onPointerLeave={() => setLinkedFields("hover", [])}
           onClick={() => { if (mark.handleKey !== "inner-bore" && accept(mark.key)) onBeginDimensionEdit(mark); }}
         >
+          {mark.axis === "elevation" ? <PositionAxisLetter axis="z" /> : null}
           {shownNumber(mark.label)}
         </button>
       ))}

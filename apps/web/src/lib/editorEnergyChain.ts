@@ -1,3 +1,4 @@
+import { multicolorChoiceOf } from "@/lib/groupColors";
 import { clearanceMeshShape } from "@/lib/clearanceCheck";
 import { groupedShape } from "@/lib/editorBooleans";
 import { getManifoldRuntime, meshAabb } from "@/lib/editorMeshCore";
@@ -107,7 +108,7 @@ export async function regeneratedEnergyChainShape(old: WorkplaneShape, settings:
     id: old.id,
     name: ownName ? old.name : built.name,
     color: old.color,
-    ...(old.multicolor !== undefined ? { multicolor: old.multicolor } : {}),
+    ...(old.multicolor !== undefined ? multicolorChoiceOf(old) : {}),
     x: old.x,
     z: old.z,
     elevation: old.elevation ?? 0,

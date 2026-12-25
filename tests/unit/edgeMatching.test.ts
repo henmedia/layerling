@@ -85,6 +85,116 @@ describe("finding the edges again after an older fillet got another size (Discus
   });
 });
 
+describe("a round rim cut into other pieces on the other body (gp33-107)", () => {
+  type Numbers = [number, number, number];
+  const edge = (id: number, points: number[]): CadModifierEdge => ({ id, points, display: true, selectable: true, angle: 90, boundary: false, manifold: true });
+  const line = (id: number, a: Numbers, b: Numbers) => edge(id, [...a, ...b]);
+  /** Part of a circle round an upright axis, from one angle to another in degrees; `wave`: as far as the rim of a mesh of 16 sides swings, a share of the radius. */
+  const round = (id: number, radius: number, y: number, from = 0, to = 360, x = 0, wave = 0) => edge(id, Array.from({ length: 33 }, (_, i) => {
+    const degrees = from + ((to - from) * i) / 32;
+    const angle = (degrees * Math.PI) / 180;
+    const r = radius * (1 - wave * (1 - Math.cos((degrees * 16 * Math.PI) / 180)) / 2);
+    return [x + r * Math.cos(angle), y, r * Math.sin(angle)];
+  }).flat());
+  const plate = [line(0, [-50, 0, -40], [50, 0, -40]), line(1, [-50, 0, 40], [50, 0, 40]), line(2, [-50, 20, -40], [50, 20, -40]), line(3, [-50, 20, 40], [50, 20, 40])];
+  /** A rim in two halves, numbered `id` and `id + 1`, the second drawn backwards. */
+  const halves = (id: number, radius: number, y: number, x = 0, wave = 0, from = 0) => [round(id, radius, y, from, from + 180, x, wave), round(id + 1, radius, y, from + 360, from + 180, x, wave)];
+  const ids = (edges: CadModifierEdge[]) => edges.map((item) => item.id);
+  const both = [true, false];
+  const find = (before: CadModifierEdge[], picked: number[], after: CadModifierEdge[], along: boolean, among = ids(after)) => matchingEdgeIds(before, picked, after, among, along)?.sort((a, b) => a - b) ?? null;
+
+  const circles = [...plate, round(4, 10, 20), round(5, 10, 0), round(6, 14, 20)];
+  const arcs = [...plate, ...halves(10, 10, 20), ...halves(12, 10, 0), ...halves(14, 14, 20)];
+
+  it.each(both)("finds all pieces for all pieces (along: %s)", (along) => {
+    expect(find(circles, [4], arcs, along)).toEqual([10, 11]);
+    expect(find(circles, [6, 5], arcs, along)).toEqual([12, 13, 14, 15]);
+    expect(find(arcs, [11, 10], circles, along)).toEqual([4]);
+    expect(find(arcs, [14, 12, 15, 13, 0], circles, along)).toEqual([0, 5, 6]);
+    // Cut alike on both bodies, each piece is found as ever.
+    expect(find(arcs, [10, 13], arcs, along)).toEqual([10, 13]);
+  });
+
+  it.each(both)("finds nothing rather than a half (along: %s)", (along) => {
+    expect(find(arcs, [10], circles, along)).toBeNull();
+    expect(find(circles, [4], arcs, along, ids(arcs).filter((id) => id !== 11))).toBeNull();
+  });
+
+  it.each(both)("half a rim, the bow of a D-shaped hole or a quarter never stands for a whole circle, nor the other way round (along: %s)", (along) => {
+    for (const [radius, to] of [[10, 180], [10, 240], [5, 90], [2, 180]]) {
+      const [from, part] = [[...plate, round(4, radius, 20)], [...plate, round(20, radius, 20, 0, to)]];
+      expect(find(from, [4], part, along), `${radius} mm, ${to} degrees`).toBeNull();
+      expect(find(part, [20], from, along), `${to} degrees of ${radius} mm`).toBeNull();
+    }
+  });
+
+  it.each(both)("a rim cut by a notch: all that is left of it, or nothing (along: %s)", (along) => {
+    const notched = [...plate, round(20, 10, 20, 5, 180), round(21, 10, 20, 180, 355), line(22, [9.96, 20, 0.87], [9.96, 20, -0.87]), round(23, 10, 0)];
+    expect(find(circles, [4], notched, along)).toEqual([20, 21]);
+    expect(find(notched, [20, 21], circles, along)).toEqual([4]);
+    expect(find(notched, [20], circles, along)).toBeNull();
+    // Two notches part it into two pieces that do not touch: nothing tells that they are one rim.
+    const parted = [...plate, round(20, 10, 20, 10, 170), round(21, 10, 20, 190, 260), round(22, 10, 20, 260, 350), round(23, 10, 0)];
+    expect(find(circles, [4], parted, along)).toBeNull();
+    expect(find(parted, [20, 21, 22], circles, along)).toBeNull();
+    expect(find(parted, [21, 22], parted, along)).toEqual([21, 22]);
+  });
+
+  it.each(both)("does not take the rim next to one that is gone (along: %s)", (along) => {
+    for (const other of [10.5, 9.6]) {
+      const before = [...plate, ...halves(10, 10, 20), ...halves(12, other, 20)];
+      const after = [...plate, round(22, other, 20)];
+      expect(find(before, [10, 11], after, along)).toBeNull();
+      expect(find(before, [12, 13], after, along)).toEqual([22]);
+      expect(find([...plate, round(4, 10, 20), round(5, other, 20)], [4], [...plate, ...halves(22, other, 20)], along)).toBeNull();
+    }
+  });
+
+  it.each(both)("does not run over a low step from one rim to the next (along: %s)", (along) => {
+    // Two rims 0.05 mm apart in height, their seams between them, on 16 sides.
+    const seams = [line(24, [10, 20, 0], [10, 19.95, 0]), line(25, [-10, 20, 0], [-10, 19.95, 0])];
+    const after = [...plate, ...seams, ...halves(20, 10, 20, 0, 0.0112), ...halves(22, 10, 19.95, 0, 0.0112)];
+    const before = [...plate, round(4, 10, 20), round(5, 10, 19.95)];
+    expect(find(before, [4], after, along)).toEqual([20, 21]);
+    expect(find(before, [5], after, along)).toEqual([22, 23]);
+    expect(find(after, [20, 21], before, along)).toEqual([4]);
+  });
+
+  it.each(both)("arcs for arcs go edge by edge as ever: D-shaped hole, slot, rims cut into two and three (along: %s)", (along) => {
+    const bow = [...plate, round(10, 10, 20, 60, 180), round(11, 10, 20, 300, 180), line(12, [5, 20, 8.66], [5, 20, -8.66])];
+    expect(find(bow, [10, 12], bow, along)).toEqual([10, 12]);
+    // Both halves of the bow, one piece now: each edge needs one of its own.
+    expect(find(bow, [10, 11], [...plate, round(4, 10, 20, 60, 300), line(5, [5, 20, 8.66], [5, 20, -8.66])], along)).toBeNull();
+    const slot = [...plate, round(10, 10, 20, -90, 0, 15), round(11, 10, 20, 0, 90, 15), round(12, 10, 20, 90, 270, -15), line(13, [-15, 20, 10], [15, 20, 10])];
+    expect(find(slot, [10, 11, 12], slot, along)).toEqual([10, 11, 12]);
+    // A thin wall that grows a little, a circle elsewhere on both bodies.
+    const thin = (inner: number) => [...plate, round(8, 6, 0, 0, 360, 30), ...halves(10, 10, 20), ...halves(12, inner, 20)];
+    expect(find(thin(9.6), [0, 10, 13], thin(9.5), along)).toEqual([0, 10, 13]);
+  });
+
+  it.each(both)("a wide thin tube: both rims lie close by, each finds its own (along: %s)", (along) => {
+    const before = [...plate, ...halves(10, 35, 20), ...halves(12, 34.2, 20)];
+    const after = [...plate, round(4, 35, 20), round(5, 34.2, 20)];
+    expect(find(before, [10, 11], after, along)).toEqual([4]);
+    expect(find(before, [12, 13], after, along)).toEqual([5]);
+    expect(find(after, [5], before, along)).toEqual([12, 13]);
+  });
+
+  it.each(both)("two holes that touch, cut where they touch (along: %s)", (along) => {
+    const before = [...plate, round(4, 10, 20, 0, 360, -10), round(5, 10, 20, 180, 540, 10)];
+    const after = [...plate, ...halves(10, 10, 20, -10), ...halves(12, 10, 20, 10)];
+    expect(find(before, [4], after, along)).toEqual([10, 11]);
+    expect(find(before, [5], after, along)).toEqual([12, 13]);
+    expect(find(after, [12, 13], before, along)).toEqual([5]);
+  });
+
+  it.each(both)("two rims lying on each other tell nothing (along: %s)", (along) => {
+    const after = [...plate, ...halves(10, 10, 20), ...halves(12, 10, 20)];
+    expect(find([...plate, round(4, 10, 20)], [4], after, along)).toBeNull();
+    expect(find(after, [10, 11], [...plate, round(4, 10, 20)], along)).toBeNull();
+  });
+});
+
 describe("the edges of a body built anew from its changed sketch, by their numbers (#1804)", () => {
   const edge = (id: number, points: number[], selectable = true): CadModifierEdge => ({ id, points, display: true, selectable, angle: 90, boundary: false, manifold: true });
   const arc = (id: number) => edge(id, [0, 0, 0, 1, 0, 1, 2, 0, 1.5, 3, 0, 1]);

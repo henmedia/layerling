@@ -4,18 +4,17 @@ import { useEffect, useState, type ComponentType } from "react";
 import { RefreshCw, X } from "lucide-react";
 import { t } from "@/lib/i18n";
 import { PROGRAM_FILE_MISSING_EVENT } from "@/lib/newVersionWatch";
+import { loadRepairing } from "@/lib/programFileRepair";
 
 /**
  * Code that loads when it is used (writing SVG, reading model files): asked for once more when the first request
- * fails, and when that fails too the page hears of it (so it can offer a newer version) and the caller gets the error.
+ * fails (a copy damaged on this computer is replaced first), and when that fails too the page hears of it (so it can offer a newer version) and the caller gets the error.
  */
 export function loadProgramPart<T>(load: () => Promise<T>): Promise<T> {
-  return load()
-    .catch(() => load())
-    .catch((error: unknown) => {
-      window.dispatchEvent(new CustomEvent(PROGRAM_FILE_MISSING_EVENT, { detail: String(error) }));
-      throw error;
-    });
+  return loadRepairing(load).catch((error: unknown) => {
+    window.dispatchEvent(new CustomEvent(PROGRAM_FILE_MISSING_EVENT, { detail: String(error) }));
+    throw error;
+  });
 }
 
 /**
@@ -57,8 +56,7 @@ export function lazyPanel<P extends object>(
   let loaded: ComponentType<P> | null = null;
   let pending: Promise<ComponentType<P>> | null = null;
   const fetchOnce = () => {
-    pending ??= load()
-      .catch(() => load())
+    pending ??= loadRepairing(load)
       .then(
         (component) => {
           loaded = component;

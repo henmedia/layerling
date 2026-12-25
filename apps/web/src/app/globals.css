@@ -10907,6 +10907,11 @@ html[data-theme="dark"] .mirror-handle.axis-z, html[data-theme="dark"] .mirror-g
   box-shadow: 0 1px 4px rgba(58, 40, 20, 0.09);
 }
 
+/* A lift or a move, white like the sizes: its dashed edge (below) needs a colour that shows. Origin distances have their own blue. */
+.dimension-label.position-dimension:where(:not(.origin-dimension-value)) {
+  border-color: rgba(110, 80, 45, 0.7);
+}
+
 /* With a finger the first tap on a value box only marks it; the second tap opens the number field (#855). */
 .dimension-label.armed {
   border-color: rgba(166, 86, 0, 0.85);
@@ -10929,6 +10934,19 @@ html[data-theme="dark"] .mirror-handle.axis-z, html[data-theme="dark"] .mirror-g
 
 .workplane-wrap.dimension-axis-colors .dimension-label[data-axis].armed {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--dimension-axis-edge) 30%, transparent), 0 1px 4px rgba(58, 40, 20, 0.09);
+}
+
+/* Where the selection stands or how far it moved, not its size (#3042): a dashed edge and the axis in front of the number.
+   The doubled class and the place after the axis colours win over the solid edge those and the dark origin box set. */
+.workplane-wrap .dimension-label.dimension-label.position-dimension {
+  padding: 4px 6px;
+  border-width: 2px;
+  border-style: dashed;
+  white-space: nowrap;
+}
+
+.position-dimension-axis {
+  font-weight: 700;
 }
 
 .dimension-input {
@@ -13042,6 +13060,12 @@ html[data-theme="dark"] .property-defaults-actions button {
   color: #867563;
   font-size: 15px;
   font-weight: 650;
+}
+
+/* Choices too long for a field beside its label ("Counterclockwise" with the reset arrow, Discussion #3055): the field takes the row below. */
+.select-property.select-property-wide {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
 }
 
 /* Short labels still start their fields at the same place. */

@@ -138,6 +138,14 @@ describe("what the guide says about a name", () => {
     expect(result.best?.entry.u).toBe("/guide/solids.html#grouping");
   });
 
+  it("knows a French button by its quotation marks, which keep to the word on the page and not in the index", () => {
+    const french = guidePrepare([
+      { c: "Formes", h: "Grouper des formes", u: "/guide-fr/a.html#mot", t: "Grouper, puis grouper encore : grouper réunit les formes." },
+      { c: "Formes", h: "Solides", u: "/guide-fr/a.html#bouton", t: "Cliquez sur « Grouper »." },
+    ]);
+    expect(lookupHelp(french, "Grouper", "fr").best?.entry.u).toBe("/guide-fr/a.html#bouton");
+  });
+
   it("answers with nothing when the guide has nothing", () => {
     const result = lookupHelp(index, "Teleport", "en");
     expect(result.best).toBeNull();

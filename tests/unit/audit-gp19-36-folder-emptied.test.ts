@@ -32,6 +32,9 @@ describe("foldersEmptiedByMove O(N+F) equivalence", () => {
         [...referenceFoldersEmptiedByMove(folders, staying, scope)].sort(),
       );
     }
+    // One made in "b" while the designs went to the server is not of the scope: it holds the folders on its way (#3049).
+    const made = [...folders, { id: "new", name: "New", parentId: "b", createdAt: 7 }];
+    expect([...foldersEmptiedByMove(made, [], scope)].sort()).toEqual(["c", "cyc1", "cyc2", "d"]);
     const subScope = folderAndDescendants(folders, "b");
     expect([...foldersEmptiedByMove(folders, [{ id: "d1", folderId: "d" }], subScope)].sort()).toEqual(
       [...referenceFoldersEmptiedByMove(folders, [{ id: "d1", folderId: "d" }], subScope)].sort(),

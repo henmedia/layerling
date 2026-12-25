@@ -121,7 +121,7 @@ Ozubené kolo, Hirthova spojka a řemenice pasují na hřídel motoru s plochou:
 
 {{ui:shape.bearing}} v sekci {{ui:library.section.mechanics}} vytváří kluzné ložisko tištěné v jednom kuse ze dvou oddělených soustředných kroužků, které leží naplocho na podložce bez podpor. Začíná v běžné velikosti 608 (8 mm {{ui:prop.bearingBore}}, 22 mm {{ui:prop.bearingOuterDiameter}}, 7 mm {{ui:prop.bearingWidth}}), nabízí {{ui:prop.bearingPreset}} a všechny rozměry lze libovolně měnit. Obvodové 45° V-žebro vnitřního kroužku zapadá do drážky vnějšího ({{ui:prop.bearingRidgeDepth}}) se zadanou radiální vůlí ({{ui:prop.bearingClearance}}, podle vůle tiskárny nebo 0,4 mm). Oba kroužky zůstávají oddělenými díly v přesném CAD tělese, při exportu STEP i při kontrole mezer ({{ui:clearance.splitParts}}).
 
-![Ložisko ze dvou oddělených kroužků, které se tisknou v jednom kuse, a v nastavení předvolba velikosti, otvor, vnější průměr a šířka.](shot:bearing)
+![Ložisko ze dvou oddělených kroužků, které se tisknou v jednom kuse, a v nastavení standardní velikost, otvor, vnější průměr a šířka.](shot:bearing)
 
 ## Pružiny
 
@@ -286,7 +286,7 @@ Pasuje na děrované desky IKEA Skådis: otvory 5 × 15 mm v rastru 40 mm, deska
 
 {{ui:prop.skadisHookStyle}} dá destičce vpředu vlastní držák na týchž háčcích: {{ui:skadis.styleStandard}} je samotná destička jako dosud, {{ui:skadis.styleJ}} rameno zahnuté nahoru (s {{ui:prop.skadisOpening}} pro sluchátka nebo kabely), {{ui:skadis.styleDouble}} dvě rovná ramena se zvednutým koncem, {{ui:skadis.styleFork}} dva hroty s {{ui:prop.skadisForkGap}} pro kleště nebo šroubováky, {{ui:skadis.styleShelf}} malá polička se zvýšenou přední hranou a {{ui:skadis.stylePins}} řada kolíků s knoflíky na klíče; {{ui:prop.skadisArm}} (patří do hloubky, destička si ponechá tloušťku), {{ui:prop.skadisArmThickness}} a {{ui:prop.skadisTip}} je přizpůsobí objemnějším věcem, v rámci šířky a výšky destičky.
 
-{{ui:prop.skadisSnapLock}} udrží háček v děrované desce, i když z něj něco sundáte; je vypnuté, dokud ho nezapnete. Vzadu v destičce je nad každým háčkem horní řady vyříznutý pružný jazýček, a když háček dosedne na místo, jeho zoubek zacvakne do horního konce štěrbiny. Háček sundáte tak, že ho přitáhnete k sobě a pevně nadzvednete. Destička pak zakrývá celou štěrbinu, proto na ní háčky sedí o 9 mm níž, a je nejméně 11 mm široká, 26 mm vysoká a 4 mm silná. Takový háček tiskněte nastojato, jak visí, s podpěrami jen pod háčky: naležato na přední straně by se jazýček tiskl do vzduchu. Pro samostatný kolík, který zacvakne, je tu {{ui:shape.skadisSnapPeg}}.
+{{ui:prop.skadisSnapLock}} udrží háček v děrované desce, i když z něj něco sundáte; je vypnuté, dokud ho nezapnete. Vzadu v destičce je nad každým háčkem horní řady vyříznutý pružný jazýček, a když háček dosedne na místo, jeho zoubek zacvakne do horního konce štěrbiny. Háček sundáte tak, že ho přitáhnete k sobě a pevně nadzvednete. Nejsnáze to jde s nehtem za zkoseným horním okrajem jazýčku: přitáhněte jazýček k sobě a nadzvedněte. Destička pak zakrývá celou štěrbinu, proto na ní háčky sedí o 9 mm níž, a je nejméně 11 mm široká, 26 mm vysoká a 4 mm silná. Takový háček tiskněte nastojato, jak visí, s podpěrami jen pod háčky: naležato na přední straně by se jazýček tiskl do vzduchu. Pro samostatný kolík, který zacvakne, je tu {{ui:shape.skadisSnapPeg}}.
 
 Přiložte k přední straně destičky to, co má držet – hrnek, poličku, krabičku – a seskupte obojí do jednoho dílu. Pověsíte ho tak, že háčky zasunete rovně do štěrbin a díl necháte sjet dolů; sejmete ho nadzvednutím. Tiskněte ho položený na přední straně, háčky nahoru, s podpěrami pod výstupky, které sahají dolů za desku.
 
@@ -302,7 +302,7 @@ Krabice a kelímek s velikostí přibírají háčky: když je roztáhnete do š
 
 {{ui:prop.skadisHookEveryRow}}: Každá řada na zadní straně dostane háček s pyskem místo obyčejného kolíku, takže velká, ale lehká krabička nebo kelímek drží v každé řadě a dole neodstává. Všechny pysky zajedou za desku najednou, když ji zavěsíte.
 
-{{ui:prop.skadisSnapLock}}: Pružný jazýček v zadní stěně zacvakne do štěrbiny nad každým horním háčkem, takže krabička nebo kelímek zůstane v děrované desce, i když z něj něco vyndáte. Sundáte ho tak, že ho přitáhnete k sobě a pevně nadzvednete. Zadní stěna je pak silná nejméně 4 mm, což ubere trochu místa uvnitř; díl je nejméně 11 mm široký a 26 mm vysoký a háčky na něm sedí o 9 mm níž. Tiskněte ho nastojato, s podpěrami jen pod háčky, ne v tenkých mezerách.
+{{ui:prop.skadisSnapLock}}: Pružný jazýček v zadní stěně zacvakne do štěrbiny nad každým horním háčkem, takže krabička nebo kelímek zůstane v děrované desce, i když z něj něco vyndáte. Sundáte ho tak, že ho přitáhnete k sobě a pevně nadzvednete. Nejsnáze to jde s nehtem za zkoseným horním okrajem jazýčku: přitáhněte jazýček k sobě a nadzvedněte. Zadní stěna je pak silná nejméně 4 mm, což ubere trochu místa uvnitř; díl je nejméně 11 mm široký a 26 mm vysoký a háčky na něm sedí o 9 mm níž. Tiskněte ho nastojato, s podpěrami jen pod háčky, ne v tenkých mezerách.
 
 {{ui:prop.skadisHookMarks}} vám dovolí zvolit, která štěrbina na zadní straně dostane háček, kolík nebo nic, u desky s háčky stejně jako u krabičky a kelímku. Po zapnutí ukáže mřížka každé místo při pohledu zepředu, horní řadu nahoře, vyplněné tak, jak ho díl měl; kliknutí změní háček na kolík, kolík na nic a nic zase na háček. Háček má výstupek za deskou a nese díl, kolík jen leží ve štěrbině a drží díl rovně. Řádek pod šířkou pak počítá háčky, kolíky a volná místa a bez jediného háčku panel varuje. Když díl zvětšíte, nová místa dostanou to, co by díl dal sám; po vypnutí je zase rozmístí všechna sám.
 
@@ -348,13 +348,13 @@ Snazší je {{ui:prop.tClipSeatHole}} ve vlastnostech sedla: nastavte {{ui:prop.
 
 {{ui:shape.skadisSnapPeg}} je samostatný kolík na zavěšení věcí, který zacvakne do štěrbiny. Zůstane tak v desce, i když z něj něco sundáte. Tiskněte ho naležato, tak jak se vloží; podpěry nepotřebuje. Zatlačte ho nosem dolů do štěrbiny, až cvakne: tenká pružina nahoře tlačí kolík dolů a nos zapadne za desku. Sundáte ho tak, že ho pevně nadzvednete proti pružině a vytáhnete. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} a {{ui:prop.skadisTip}} určují rameno. Pro {{ui:prop.skadisBoard}} změřte svou desku a {{ui:prop.skadisClearance}} zmenšete, pokud se kolík viklá, nebo zvětšete, pokud jde ztěžka dovnitř.
 
-![Tvar Nordic Hook s dílem nastaveným na Snap peg a jeho nastavení: délka ramene, tloušťka ramene a výška špičky.](shot:skadis-snap-peg)
+![Tvar Nordic Hook s dílem nastaveným na „Zacvakávací kolík“ a jeho nastavení: délka ramene, tloušťka ramene a výška špičky.](shot:skadis-snap-peg)
 
 ### French cleat
 
 {{ui:shape.frenchCleat}} v sekci {{ui:library.section.wallSystem}} zavěsí věci na zeď tak, že je můžete zase sundat: dvě lišty, každá s jednou šikmou hranou. Jedna se přišroubuje na zeď šikminou nahoru a skloněnou ke zdi, druhá sedí šikminou dolů na zadní straně toho, co tam visí. Hmotnost stahuje šikminy k sobě a přitahuje předmět ke zdi.
 
-![Francouzská lišta (French cleat): dvě lišty, jejichž sklony do sebe zapadají, a karta s lištami, délkou, výškou lišty, tloušťkou, úhlem a vůlí.](shot:french-cleat)
+![French cleat: dvě lišty, jejichž šikminy do sebe zapadají, a karta s lištami, délkou, výškou lišty, tloušťkou, úhlem a vůlí.](shot:french-cleat)
 
 {{ui:frenchCleat.part}} vytvoří obě lišty vedle sebe, nebo jen jednu: {{ui:frenchCleat.part.wall}} nebo {{ui:frenchCleat.part.hanger}}. Obě leží na své velké ploše, takže se tisknou bez podpěr. U lišty na zeď míří velká plocha s hlavami šroubů do místnosti, u druhé ke zdi. Chcete-li tu druhou spojit s tělesem, otočte ji, přiložte malou plochou na jeho zadní stranu a obě seskupte; {{ui:frenchCleat.screws}} k tomu nastavte na 0.
 
@@ -405,7 +405,7 @@ V {{ui:foldingHandle.mount}} postaví {{ui:foldingHandle.mount.external}} držá
 
 {{ui:shape.energyChain}} v {{ui:library.section.systems}} je kabelový řetěz tištěný v jednom kuse, ležící na boku ve spirále; jeho články se otáčejí na čepech od první vrstvy. Zobák na spodní vnitřní destičce každého článku leží na dně dalšího: drží řetěz rovně, trochu za rovnou polohu, aby se nikdy neprohnul na druhou stranu, a nechá ho ohnout jen jedním směrem, až do nejmenšího poloměru (R18 u 10 × 15, R27 u 15 × 20). 15 × 20 je zvětšený 10 × 15: vše při pohledu z boku 1,5krát, vše do šířky 20/15krát.
 
-![Energetický řetěz ležící ve spirále se dvěma koncovými díly a jeho karta s velikostí, délkou a vůlí čepů.](shot:energy-chain)
+![Energetický řetěz ležící ve spirále se dvěma koncovými díly a jeho karta s velikostí, délkou a vůlí čepu.](shot:energy-chain)
 
 Na jeho kartě zvolíte {{ui:energyChain.size}} a {{ui:energyChain.length}}: posuvník přidá nebo ubere vždy jeden článek a pole přijme délku ve zvolené jednotce, z celých článků. Pod ním karta uvádí, kolik je to článků a jak dlouhý je řetěz, s {{ui:energyChain.ends}} od vnějšího okraje jednoho koncového dílu ke druhému, bez nich od konce ke konci; nejvýš 1500 mm. {{ui:energyChain.pinPlay}} je mezera kolem čepu v otvoru: otvor zůstává, čep se ztenčí nebo zesílí a rovný doraz se přizpůsobí, takže řetěz zůstane rovný při každé vůli. {{ui:energyChain.windows}} vyřízne okna do bočních stěn kanálu pro lehčí řetěz. S {{ui:energyChain.ends}} dostane každý konec spirály koncový díl, držák U se čtyřmi zahloubenými otvory (M3, u 15 × 20 M4), a jejich dvoje posuvná dvířka stojí vedle řetězu. Když se tam nevejdou, jdou do volných rohů podložky; karta řekne, když se celý řetěz na podložku nevejde.
 

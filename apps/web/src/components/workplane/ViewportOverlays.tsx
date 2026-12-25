@@ -3029,7 +3029,7 @@ const MAX_PROJECTION_BOUNDS_PER_MESH = 16;
  * (Antigravity round 31).
  */
 const PROJECTION_BOUNDS_SKIP = new Set(["x", "z", "elevation", "id", "name", "nameTyped", "defaultNameOf", "color", "gridfinityLabelColor", "paint", "locked", "shapeLocked",
-  "hidden", "transparent", "multicolor", "finish", "listFolder", "formulas", "pinnedSizes", "pinnedSelections"]);
+  "hidden", "transparent", "multicolor", "multicolorFromPaint", "finish", "listFolder", "formulas", "pinnedSizes", "pinnedSelections"]);
 
 function sameShapeApartFromPosition(a: WorkplaneShape, b: WorkplaneShape) {
   if (a === b) return true;

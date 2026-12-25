@@ -68,6 +68,8 @@ export type MeshTopology = {
   tangentChains: Set<number>;
   /** A ring's point was set onto the cut on the far side of its axis: `ownSide` sets it onto its own side's. */
   farSide: boolean;
+  /** Corners and edges lie on their surfaces to a billionth of a millimetre (withExactEdges). */
+  exactEdges?: boolean;
 };
 
 const SPAN_LIMIT = (200 * Math.PI) / 180;
@@ -507,6 +509,63 @@ export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Ma
     chainPoints.set(chain.id, pts);
   }
   return { pieces, pieceOfTriangle, chains, loops, corners, chainPoints, tangentChains, farSide };
+}
+
+/** Surfaces crossing at less than this (the sine of the angle between two, the volume three normals span) have no sharp meeting point to go to. */
+const MIN_CROSSING = 0.15;
+
+/**
+ * The point near p that lies on all the surfaces to a billionth of a millimetre, or p itself where they do not cross
+ * clearly there or the point is further off than `maxMove`.
+ */
+export function exactlyOnto(p: V3, surfaces: AnalyticSurface[], maxMove: number): V3 {
+  if (surfaces.length < 2 || surfaces.length > 3) return p;
+  const n = surfaces.map((s) => surfaceNormal(s, p));
+  const crossing = n.length === 2 ? norm(cross(n[0], n[1])) : Math.abs(dot(n[0], cross(n[1], n[2])));
+  if (!(crossing > MIN_CROSSING)) return p;
+  const x = gaussNewtonOnto(p, surfaces);
+  return x && norm(sub(x, p)) <= maxMove && surfaces.every((s) => Math.abs(surfaceDistance(s, x)) < 1e-9) ? x : p;
+}
+
+/**
+ * The same topology with its corners and edges on their surfaces to a billionth of a millimetre. buildTopology leaves a
+ * mesh point where it is once it is a hundredth of the tolerance off, up to 0.00002 mm. The two arcs of a cylinder's rim,
+ * each laid through three such points, then had centres and radii of their own, a ten-millionth of a millimetre off the
+ * side they bound: valid, but the kernel's fillet did not get round the rim, and the arcs were not joined into one circle.
+ */
+export function withExactEdges(topo: MeshTopology, tolerance: number): MeshTopology {
+  const surfacesOf = (chain: Chain): AnalyticSurface[] | null => {
+    const a = topo.pieces[chain.left], b = topo.pieces[chain.right];
+    if (a.facet || b.facet) return null;
+    return a.region === b.region ? (chain.cut ? [a.surface, chain.cut] : [a.surface]) : [a.surface, b.surface];
+  };
+  // A corner lies on the surfaces of every chain that ends there; one with a facet beside it stays the mesh's own.
+  const around = new Map<number, Set<AnalyticSurface> | null>();
+  for (const chain of topo.chains) {
+    if (chain.closed) continue;
+    const surfaces = surfacesOf(chain);
+    for (const v of [chain.vertices[0], chain.vertices[chain.vertices.length - 1]]) {
+      const known = around.get(v);
+      if (known === null) continue;
+      if (!surfaces) around.set(v, null);
+      else around.set(v, new Set([...(known ?? []), ...surfaces]));
+    }
+  }
+  const corners = new Map(topo.corners);
+  for (const [v, surfaces] of around) {
+    const p = corners.get(v);
+    if (p && surfaces) corners.set(v, exactlyOnto(p, [...surfaces], tolerance));
+  }
+  const chainPoints = new Map<number, V3[]>();
+  for (const chain of topo.chains) {
+    const surfaces = surfacesOf(chain);
+    const points = topo.chainPoints.get(chain.id)!;
+    chainPoints.set(chain.id, points.map((p, i) => {
+      if (!chain.closed && (i === 0 || i === points.length - 1)) return corners.get(chain.vertices[i]) ?? p;
+      return surfaces && !topo.tangentChains.has(chain.id) ? exactlyOnto(p, surfaces, tolerance) : p;
+    }));
+  }
+  return { ...topo, corners, chainPoints, exactEdges: true };
 }
 
 /** The chain's points in the order that is the same from either side: starting at the lower end, or for a closed one at its lowest point going towards the lower neighbour. */

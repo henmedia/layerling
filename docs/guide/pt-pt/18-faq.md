@@ -260,6 +260,12 @@ Primeiro espera. Os cortes, os grupos e o trabalho nas arestas são calculados e
 
 Mais informações: [Quando o layerling parece lento](chapter:view-and-workplane#quando-o-layerling-parece-lento)
 
+### O layerling diz que não foi possível carregar uma parte. E agora?
+
+Um ficheiro do programa não chegou, ou a cópia dele no teu computador está danificada. Os teus projetos guardados não são afetados. Com ligação à internet, volta à página inicial e abre o projeto outra vez: o layerling vai então buscar sozinho o ficheiro danificado ao servidor. Se a mensagem continuar, fecha o layerling por completo e abre-o de novo alguns minutos depois. Não limpes os dados do navegador por causa disto: os teus projetos também seriam eliminados.
+
+Mais informações: [Atualizações](chapter:offline-and-install#updates)
+
 ### A vista 3D fica vazia, ou uma mensagem diz que não foi possível iniciá-la. E agora?
 
 O navegador não conseguiu iniciar o WebGL, que desenha a vista 3D. A causa está no navegador ou no controlador gráfico, não no teu projeto, e os teus projetos guardados não são eliminados. Fecha outros separadores com conteúdo 3D e reinicia o navegador, ativa a aceleração por hardware, permite o WebGL se uma definição de privacidade ou uma extensão o bloquear, e atualiza o navegador e o controlador gráfico. Experimentar outro navegador é um teste rápido.
@@ -498,11 +504,23 @@ Se o seu fatiador, por exemplo o Creality Print, não aproveitar as cores de cor
 
 Mais informações: [Pintar com várias cores](chapter:shapes#painting-in-several-colours)
 
+### Como imprimo dois materiais, como TPU e PETG, para que fiquem bem presos?
+
+Ative o **beam interlocking** (encaixe por vigas) no fatiador: onde os dois filamentos se tocam, imprime vigas de um dentro do outro e muda a direção delas a cada poucas camadas. O OrcaSlicer, o Bambu Studio e o PrusaSlicer 2.9 têm esta função; por predefinição está desativada. Do layerling precisa de dois corpos que se toquem sem folga: corte a peça com {{ui:editor.tool.split}}, com {{ui:split.connectors}} em {{ui:split.connectors.none}}, dê a cada metade uma cor própria e exporte em 3MF. No fatiador, mantenha ambos como partes de um só objeto. Para que o próprio modelo também os segure, escolha antes {{ui:split.connectors.dovetail}}, ponha {{ui:split.connectorClearance}} a 0 e desative {{ui:split.dovetailChamfers}}. Imprima primeiro uma pequena peça de teste, pois nem todos os pares de materiais prendem igualmente bem.
+
+Mais informações: [Dividir](chapter:solids-and-holes#dividir)
+
 ### As minhas peças não encaixam umas nas outras. De quanta folga precisam?
 
 Normalmente 0,2 a 0,4 mm, conforme a impressora. O teste de encaixe mede-a: imprime a pequena placa com sete furos, encontra o furo mais apertado em que o pino ainda roda e introduz esse valor como folga da tua impressora. As novas tampas, os encaixes em cauda de andorinha e as roscas passam então a partir dele.
 
 Mais informações: [A folga da tua impressora: o teste de encaixe](chapter:printing#your-printer-s-play-the-fit-test)
+
+### Posso verificar peças móveis antes de as imprimir?
+
+O layerling não simula movimentos, articulações nem escoamento, mas podes verificar as peças uma posição de cada vez. {{ui:editor.tool.clearance}} mostra, para cada par, se as peças se sobrepõem, se tocam ou estão demasiado justas. Numa peça que roda, coloca o pivô no eixo com {{ui:editor.tool.rotationPivot}}, escreve um ângulo em {{ui:inspector.rotation}} e verifica de novo. Assim só encontras colisões nas posições que experimentares.
+
+Mais informações: [Verificar folgas](chapter:measuring-and-notes#verificar-folgas), [Rodar e definir o pivô](chapter:select-and-arrange#rodar-e-definir-o-pivo)
 
 ### Porque é que o layerling diz que uma peça não cabe na impressora?
 

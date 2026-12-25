@@ -20,12 +20,12 @@
 
 import { normalizeBoreRotation } from "@/lib/shaftBore";
 
-export type BrickType = "block" | "slope" | "invertedSlope" | "ridge" | "round" | "cone" | "corner" | "pinHole" | "arch" | "window" | "door" | "fence" | "axle" | "pin" | "gear" | "wheel" | "hinge" | "axleHole" | "beam" | "crank" | "gutter" | "steps";
+export type BrickType = "block" | "slope" | "invertedSlope" | "ridge" | "round" | "cone" | "corner" | "pinHole" | "arch" | "window" | "door" | "fence" | "axle" | "pin" | "gear" | "wheel" | "hinge" | "axleHole" | "beam" | "crank" | "gutter" | "steps" | "studHoles" | "undersideHole" | "looseStuds";
 export type BrickStuds = "all" | "none" | "center";
 export type BrickScale = "normal" | "large" | "mini";
 
 /** Brick types offered for creating and switching shapes in the UI and MCP. */
-export const BRICK_TYPES: readonly BrickType[] = ["block", "slope", "invertedSlope", "ridge", "round", "cone", "corner", "pinHole", "arch", "window", "door", "fence", "gear", "wheel", "hinge", "axleHole", "gutter", "steps"];
+export const BRICK_TYPES: readonly BrickType[] = ["block", "slope", "invertedSlope", "ridge", "round", "cone", "corner", "pinHole", "arch", "window", "door", "fence", "gear", "wheel", "hinge", "axleHole", "gutter", "steps", "studHoles", "undersideHole", "looseStuds"];
 
 /**
  * Legacy types taken out of the library and create lists (Discussion #1865), kept readable and buildable so designs
@@ -34,7 +34,7 @@ export const BRICK_TYPES: readonly BrickType[] = ["block", "slope", "invertedSlo
 export const BRICK_LEGACY_TYPES: readonly BrickType[] = ["axle", "pin", "beam", "crank"];
 
 /** All brick types accepted when reading saved designs (offered types plus legacy types). */
-export const BRICK_ALL_TYPES: readonly BrickType[] = ["block", "slope", "invertedSlope", "ridge", "round", "cone", "corner", "pinHole", "arch", "window", "door", "fence", "axle", "pin", "gear", "wheel", "hinge", "axleHole", "beam", "crank", "gutter", "steps"];
+export const BRICK_ALL_TYPES: readonly BrickType[] = ["block", "slope", "invertedSlope", "ridge", "round", "cone", "corner", "pinHole", "arch", "window", "door", "fence", "axle", "pin", "gear", "wheel", "hinge", "axleHole", "beam", "crank", "gutter", "steps", "studHoles", "undersideHole", "looseStuds"];
 
 /**
  * The parts that turn and join, for the pin-hole bricks: a gear and a wheel (offered), plus the legacy cross axle, pin,
@@ -46,9 +46,25 @@ export function brickIsMotionPart(type: BrickType): type is BrickMotionType {
   return type === "axle" || type === "pin" || type === "gear" || type === "wheel" || type === "beam" || type === "crank";
 }
 
-/** The parts that never carry studs: those that turn and join, a fence (its rail is too thin), a gutter and steps. */
+/**
+ * The adapters that make any shape of one's own fit on bricks (Discussion #1865): "studHoles" is a hole for each stud of
+ * the brick below, "undersideHole" the whole hollow under a plate or brick at once (the tubes and pins stay standing),
+ * and "looseStuds" are studs without a brick, to set on a flat top. They are no bricks of their own: the first two are
+ * holes to group with the shape, the third is joined to it.
+ */
+export type BrickAdapterType = "studHoles" | "undersideHole" | "looseStuds";
+export function brickIsAdapter(type: BrickType): type is BrickAdapterType {
+  return type === "studHoles" || type === "undersideHole" || type === "looseStuds";
+}
+
+/** The adapters that are taken out of a shape, so they start as holes. */
+export function brickIsCutter(type: BrickType): boolean {
+  return type === "studHoles" || type === "undersideHole";
+}
+
+/** The parts that never carry studs on top: those that turn and join, a fence (its rail is too thin), a gutter, steps and the adapters. */
 export function brickHasNoStuds(type: BrickType): boolean {
-  return brickIsMotionPart(type) || type === "fence" || type === "gutter" || type === "steps";
+  return brickIsMotionPart(type) || type === "fence" || type === "gutter" || type === "steps" || brickIsAdapter(type);
 }
 
 /** The parts one stud wide whatever the width says: an axle, a pin, a beam and a crank. */
@@ -56,9 +72,9 @@ export function brickIsOneWide(type: BrickType): boolean {
   return type === "axle" || type === "pin" || type === "beam" || type === "crank";
 }
 
-/** The parts whose height is not set in plates: an axle (as high as wide), a pin (as long as its studs) and a beam. */
+/** The parts whose height is not set in plates: an axle (as high as wide), a pin (as long as its studs), a beam, and holes for studs and loose studs. */
 export function brickHasFixedHeight(type: BrickType): boolean {
-  return type === "axle" || type === "pin" || type === "beam";
+  return type === "axle" || type === "pin" || type === "beam" || type === "studHoles" || type === "looseStuds";
 }
 export const BRICK_STUDS: readonly BrickStuds[] = ["all", "none", "center"];
 export const BRICK_SCALES: readonly BrickScale[] = ["normal", "large", "mini"];
@@ -114,6 +130,8 @@ export const BRICK_TOP = 1;
 export const BRICK_TUBE_OUTER = 6.51;
 export const BRICK_TUBE_INNER = 4.8;
 export const BRICK_PIN_DIAMETER = 3;
+/** How deep a hole for a stud is: the stud and a little room over it, so the shape comes to rest on the brick below. */
+export const BRICK_STUD_HOLE_DEPTH = 2;
 /** A pin hole through a pin-hole brick: 4.8 mm and a little room, 5.8 mm above the bottom, a 6.2 mm seat 0.8 mm deep at each end. */
 export const BRICK_HOLE_DIAMETER = 4.9;
 export const BRICK_HOLE_HEIGHT = 5.8;
@@ -218,6 +236,7 @@ export function brickMeasures(settings: Pick<BrickSettings, "brickScale" | "bric
     gap: BRICK_GAP * s,
     stud: Math.max(0.2, BRICK_STUD_DIAMETER * s - play),
     studHeight: BRICK_STUD_HEIGHT * s,
+    studHoleDepth: BRICK_STUD_HOLE_DEPTH * s,
     wall: BRICK_WALL * s,
     top: BRICK_TOP * s,
     tubeOuter: Math.max(BRICK_TUBE_INNER * s + 0.4 * s, BRICK_TUBE_OUTER * s - play),
@@ -565,7 +584,21 @@ export function brickBodyHeight(settings: BrickSettings) {
   if (settings.brickType === "pin") return settings.brickLength * m.pitch - 2 * m.gap;
   // A beam is as high as it is wide, so a pin two studs long holds two beams.
   if (settings.brickType === "beam") return m.pitch - 2 * m.gap;
+  if (settings.brickType === "studHoles") return m.studHoleDepth;
+  if (settings.brickType === "looseStuds") return m.studHeight;
+  // The hollow under a part this many plates high ends under its top.
+  if (settings.brickType === "undersideHole") return settings.brickPlates * m.plate - m.top;
   return settings.brickPlates * m.plate;
+}
+
+/** Where the holes or the studs of an adapter stand, in the part's plan, and how wide each is. Null for any other part. */
+export function brickAdapterSpots(settings: BrickSettings, m: BrickMeasures): { diameter: number; centres: { x: number; z: number }[] } | null {
+  if (settings.brickType !== "studHoles" && settings.brickType !== "looseStuds") return null;
+  return {
+    // A hole for a stud is as wide as a pin hole: the stud and a little room, more with a larger play.
+    diameter: settings.brickType === "studHoles" ? m.hole : m.stud,
+    centres: brickCells(settings).map(([i, j]) => ({ x: brickGridX(settings, m, i + 0.5), z: brickGridZ(settings, m, j + 0.5) })),
+  };
 }
 
 /**
@@ -673,6 +706,12 @@ export function brickNaturalSize(fields: BrickFields) {
     const outline = brickGearOutline(s, m);
     return { width: 2 * Math.max(...outline.map(([x]) => Math.abs(x))), depth: 2 * Math.max(...outline.map(([, y]) => Math.abs(y))), height: brickBodyHeight(s) };
   }
+  const spots = brickAdapterSpots(s, m);
+  if (spots) return { width: (s.brickLength - 1) * m.pitch + spots.diameter, depth: (s.brickWidth - 1) * m.pitch + spots.diameter, height: brickBodyHeight(s) };
+  if (s.brickType === "undersideHole") {
+    const rim = 2 * (m.gap + m.wall);
+    return { width: s.brickLength * m.pitch - rim, depth: s.brickWidth * m.pitch - rim, height: brickBodyHeight(s) };
+  }
   return {
     width: s.brickLength * m.pitch - 2 * m.gap,
     depth: s.brickWidth * m.pitch - 2 * m.gap,
@@ -695,7 +734,8 @@ export function brickWarnings(fields: BrickFields): BrickWarning[] {
   if (s.brickType === "fence" && !brickFencePlan(s, brickMeasures(s))) warnings.push("openingTooSmall");
   if (s.brickType === "gutter" && !brickGutterGroove(s, brickMeasures(s))) warnings.push("openingTooSmall");
   if (s.brickType === "axleHole" && !brickAxleHoleSpots(s).length) warnings.push("axleHoleTooSmall");
-  if (s.brickScale === "mini") warnings.push("miniThin");
+  // Holes for studs and loose studs have no walls of their own.
+  if (s.brickScale === "mini" && s.brickType !== "studHoles" && s.brickType !== "looseStuds") warnings.push("miniThin");
   const size = brickNaturalSize(s);
   if (Math.max(size.width, size.depth) > 250) warnings.push("large");
   return warnings;
@@ -740,6 +780,10 @@ export const BRICK_LIBRARY_ENTRIES: readonly { id: string; preset: BrickFields; 
   // Hinges: two of the same plate, one turned round, on a piece of filament.
   { id: "brick-hinge", preset: { brickType: "hinge", brickLength: 2, brickWidth: 1, brickPlates: 1 }, color: "#7a7f85" },
   { id: "brick-hingeWide", preset: { brickType: "hinge", brickLength: 4, brickWidth: 2, brickPlates: 1 }, color: "#7a7f85" },
+  // For shapes of one's own on bricks: holes for the studs below, the whole hollow under a plate, studs for a flat top.
+  { id: "brick-studHoles", preset: { brickType: "studHoles", brickLength: 4, brickWidth: 2, brickPlates: 1 }, color: "#7a7f85" },
+  { id: "brick-undersideHole", preset: { brickType: "undersideHole", brickLength: 4, brickWidth: 2, brickPlates: 1 }, color: "#7a7f85" },
+  { id: "brick-looseStuds", preset: { brickType: "looseStuds", brickLength: 4, brickWidth: 2, brickPlates: 1 }, color: "#c9302c" },
 ];
 
 /** The settings a part from this library entry starts with; what the caller asks for (MCP) goes over the entry's own. */

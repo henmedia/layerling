@@ -121,7 +121,7 @@ Zobnik, Hirthova sklopka in jermenica se prilegajo na gred motorja s ploskvijo: 
 
 {{ui:shape.bearing}} v razdelku {{ui:library.section.mechanics}} ustvari drsni ležaj za tisk v enem kosu iz dveh ločenih koncentričnih obročev, ki ležita plosko na plošči brez podpor. Začne pri standardni velikosti 608 (8 mm {{ui:prop.bearingBore}}, 22 mm {{ui:prop.bearingOuterDiameter}}, 7 mm {{ui:prop.bearingWidth}}), ponuja {{ui:prop.bearingPreset}} in omogoča poljubno spreminjanje mer. 45° V-greben notranjega obroča se prilega utoru zunanjega ({{ui:prop.bearingRidgeDepth}}) z nastavljeno radialno zračnostjo ({{ui:prop.bearingClearance}}, iz zračnosti tiskalnika ali 0,4 mm). Oba obroča ostaneta ločena dela v natančnem CAD-telesu, izvozu STEP in preverjanju zračnosti ({{ui:clearance.splitParts}}).
 
-![Ležaj iz dveh ločenih obročev, natisnjenih v enem kosu, v nastavitvah prednastavitev velikosti, izvrtina, zunanji premer in širina.](shot:bearing)
+![Ležaj iz dveh ločenih obročev, natisnjenih v enem kosu, v nastavitvah standardna velikost, izvrtina, zunanji premer in širina.](shot:bearing)
 
 ## Vzmeti
 
@@ -286,7 +286,7 @@ Ustreza perforiranim ploščam IKEA Skådis: reže 5 × 15 mm v mreži 40 mm, pl
 
 {{ui:prop.skadisHookStyle}} ploščici spredaj doda lasten nosilec na istih kavljih: {{ui:skadis.styleStandard}} je sama ploščica kot doslej, {{ui:skadis.styleJ}} roka, ki se zavije navzgor (z {{ui:prop.skadisOpening}} za slušalke ali kable), {{ui:skadis.styleDouble}} dve ravni roki z dvignjenim koncem, {{ui:skadis.styleFork}} dva zoba z {{ui:prop.skadisForkGap}} za klešče ali izvijače, {{ui:skadis.styleShelf}} majhna polička z dvignjenim sprednjim robom in {{ui:skadis.stylePins}} vrsta zatičev z gumbi za ključe; {{ui:prop.skadisArm}} (je del globine, ploščica obdrži debelino), {{ui:prop.skadisArmThickness}} in {{ui:prop.skadisTip}} jih prilagodijo večjim predmetom, znotraj širine in višine ploščice.
 
-{{ui:prop.skadisSnapLock}} drži kavelj v luknjasti plošči, ko z njega kaj snameš; izklopljeno je, dokler tega ne vklopiš. Zadaj v ploščici je nad vsakim kavljem zgornje vrste izrezan prožen jeziček, in ko se kavelj spusti na mesto, se njegov zobec zaskoči v zgornji konec reže. Kavelj snameš tako, da ga povlečeš k sebi in močno dvigneš. Ploščica tedaj prekrije vso režo, zato so kavlji na njej 9 mm nižje, široka pa je vsaj 11 mm, visoka 26 mm in debela 4 mm. Tak kavelj natisni stoje, kot visi, s podporami samo pod kavlji: leže na sprednji strani bi se jeziček tiskal v zrak. Za posamezen zatič, ki se zaskoči, je tu {{ui:shape.skadisSnapPeg}}.
+{{ui:prop.skadisSnapLock}} drži kavelj v luknjasti plošči, ko z njega kaj snameš; izklopljeno je, dokler tega ne vklopiš. Zadaj v ploščici je nad vsakim kavljem zgornje vrste izrezan prožen jeziček, in ko se kavelj spusti na mesto, se njegov zobec zaskoči v zgornji konec reže. Kavelj snameš tako, da ga povlečeš k sebi in močno dvigneš. Najlažje gre z nohtom za poševnim zgornjim robom jezička: povleci jeziček k sebi in dvigni. Ploščica tedaj prekrije vso režo, zato so kavlji na njej 9 mm nižje, široka pa je vsaj 11 mm, visoka 26 mm in debela 4 mm. Tak kavelj natisni stoje, kot visi, s podporami samo pod kavlji: leže na sprednji strani bi se jeziček tiskal v zrak. Za posamezen zatič, ki se zaskoči, je tu {{ui:shape.skadisSnapPeg}}.
 
 Postavi, kar naj drži – lonček, polico, škatlo – ob sprednjo stran ploščice in oboje združi v en del. Za obešanje potisni kavlje naravnost v reže in pusti, da del zdrsne navzdol; snameš ga tako, da ga dvigneš. Natisni ga ležečega na sprednji strani, s kavlji navzgor in s podporami pod ustnicami, ki segajo navzdol za ploščo.
 
@@ -302,7 +302,7 @@ Takoj za njim so v knjižnici še trije vnosi. {{ui:shape.skadisBin}} je zgoraj 
 
 {{ui:prop.skadisHookEveryRow}}: Vsaka vrsta na hrbtni strani dobi kavelj z ustnico namesto navadnega čepa, zato velika, a lahka škatla ali lonček drži v vsaki vrsti in se spodaj ne dvigne. Vse ustnice zdrsnejo za ploščo hkrati, ko jo obesiš.
 
-{{ui:prop.skadisSnapLock}}: Prožen jeziček v zadnji steni se nad vsakim zgornjim kavljem zaskoči v režo, zato škatla ali lonček ostane v luknjasti plošči, ko iz njega kaj vzameš. Del snameš tako, da ga povlečeš k sebi in močno dvigneš. Zadnja stena je tedaj debela vsaj 4 mm, kar vzame malo prostora v notranjosti; del je širok vsaj 11 mm in visok 26 mm, kavlji pa so na njem 9 mm nižje. Natisni ga stoje, s podporami samo pod kavlji, ne v tankih režah.
+{{ui:prop.skadisSnapLock}}: Prožen jeziček v zadnji steni se nad vsakim zgornjim kavljem zaskoči v režo, zato škatla ali lonček ostane v luknjasti plošči, ko iz njega kaj vzameš. Del snameš tako, da ga povlečeš k sebi in močno dvigneš. Najlažje gre z nohtom za poševnim zgornjim robom jezička: povleci jeziček k sebi in dvigni. Zadnja stena je tedaj debela vsaj 4 mm, kar vzame malo prostora v notranjosti; del je širok vsaj 11 mm in visok 26 mm, kavlji pa so na njem 9 mm nižje. Natisni ga stoje, s podporami samo pod kavlji, ne v tankih režah.
 
 {{ui:prop.skadisHookMarks}} ti pusti izbrati, katera reža na hrbtni strani dobi kavelj, zatič ali nič, pri plošči s kavlji enako kot pri škatli in lončku. Ko je vklopljeno, mreža pokaže vsako mesto, gledano od spredaj, zgornjo vrsto zgoraj, izpolnjeno tako, kot ga je imel del; klik spremeni kavelj v zatič, zatič v nič in nič spet v kavelj. Kavelj ima ustnico za ploščo in nosi del, zatič le leži v reži in drži del naravnost. Vrstica pod širino nato šteje kavlje, zatiče in prazna mesta, brez enega samega kavlja pa okno opozori. Ko del povečaš, nova mesta dobijo to, kar bi del postavil sam; izklopljeno jih spet vse postavi sam.
 
@@ -348,13 +348,13 @@ Preprosteje je z {{ui:prop.tClipSeatHole}} v lastnostih sedeža: nastavi {{ui:pr
 
 {{ui:shape.skadisSnapPeg}} je posamezen zatič za obešanje stvari, ki se zaskoči v režo. Tako ostane v plošči, ko z njega kaj snameš. Natisni ga leže, tako kot se vstavi; podpor ne potrebuje. Potisni ga v režo z noskom navzdol, da klikne: tanka vzmet zgoraj potisne zatič navzdol in nosek zdrsne za ploščo. Snameš ga tako, da ga močno dvigneš proti vzmeti in izvlečeš. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} in {{ui:prop.skadisTip}} določajo roko. Za {{ui:prop.skadisBoard}} izmeri svojo ploščo, {{ui:prop.skadisClearance}} pa zmanjšaj, če se zatič maje, in povečaj, če gre težko noter.
 
-![Oblika Nordic Hook z delom, nastavljenim na Snap peg, in njene nastavitve: dolžina kraka, debelina kraka in višina konice.](shot:skadis-snap-peg)
+![Oblika Nordic Hook z delom, nastavljenim na Zaskočni zatič, in njene nastavitve: dolžina roke, debelina roke in višina konice.](shot:skadis-snap-peg)
 
 ### French cleat
 
 {{ui:shape.frenchCleat}} pod {{ui:library.section.wallSystem}} obesi stvari na steno tako, da jih lahko spet snameš: to sta letvi, vsaka z enim poševnim robom. Eno privijačiš na steno s poševnino navzgor in nagnjeno proti steni, druga je s poševnino navzdol na hrbtni strani tistega, kar tam visi. Teža potegne poševnini skupaj in predmet k steni.
 
-![Francoski nosilec (French cleat): dve tirnici, katerih poševnini se zatakneta, in kartica s tirnicami, dolžino, višino tirnice, debelino, kotom in zračnostjo.](shot:french-cleat)
+![French cleat: dve letvi, katerih poševnini se zatakneta druga v drugo, in kartica z letvama, dolžino, višino letve, debelino, kotom in zračnostjo.](shot:french-cleat)
 
 {{ui:frenchCleat.part}} naredi obe letvi drugo ob drugi ali samo eno: {{ui:frenchCleat.part.wall}} ali {{ui:frenchCleat.part.hanger}}. Obe ležita na svoji veliki ploskvi, zato se natisneta brez podpor. Pri stenski letvi velika ploskev z glavami vijakov gleda v prostor, pri drugi proti steni. Da to drugo združiš s telesom, jo obrni, z malo ploskvijo položi na hrbtno stran telesa in oboje združi v skupino; za to nastavi {{ui:frenchCleat.screws}} na 0.
 
@@ -405,7 +405,7 @@ Pod {{ui:foldingHandle.mount}} postavi {{ui:foldingHandle.mount.external}} nosil
 
 {{ui:shape.energyChain}} v {{ui:library.section.systems}} je kabelska veriga, natisnjena v enem kosu, ležeča na boku v spirali; njeni členi se na zatičih vrtijo že od prve plasti. Kljun na spodnji notranji ploščici vsakega člena leži na dnu naslednjega: verigo drži ravno, malo čez ravno, da se nikoli ne povesi na drugo stran, in jo pusti upogniti le v eno smer, do najmanjšega polmera (R18 pri 10 × 15, R27 pri 15 × 20). 15 × 20 je povečana 10 × 15: vse, kar se vidi s strani, 1,5-krat, vse po širini 20/15-krat.
 
-![Verižni vodnik za kable v spirali z dvema končnima kosoma in njegova kartica z velikostjo, dolžino in zračnostjo čepov.](shot:energy-chain)
+![Energijska veriga v spirali z dvema končnikoma in njena kartica z velikostjo, dolžino in zračnostjo zatiča.](shot:energy-chain)
 
 Na kartici izbereš {{ui:energyChain.size}} in {{ui:energyChain.length}}: drsnik doda ali odvzame po en člen, polje pa sprejme dolžino v izbrani enoti, iz celih členov. Pod njim kartica pove, koliko členov je to in kako dolga je veriga, z {{ui:energyChain.ends}} od zunanjega roba enega končnika do drugega, brez njih od konca do konca; največ 1500 mm. {{ui:energyChain.pinPlay}} je reža okoli zatiča v luknji: luknja ostane, zatič se stanjša ali odebeli in ravni omejevalnik mu sledi, zato veriga ostane ravna pri vsaki zračnosti. {{ui:energyChain.windows}} izreže okna v stranske stene kanala za lažjo verigo. Z {{ui:energyChain.ends}} vsak konec spirale dobi končnik, nosilec U s štirimi poglobljenimi luknjami (M3, pri 15 × 20 M4), njuna dvoje drsnih vratc pa stojita ob verigi. Če tam ni prostora, gresta v proste kote plošče; kartica pove, ko cela veriga ne gre na ploščo.
 
