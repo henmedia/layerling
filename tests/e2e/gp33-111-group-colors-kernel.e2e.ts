@@ -426,9 +426,10 @@ describe("the next step on a body that was a Multicolor group (gp33-113)", () =>
     const made = await ask({ type: "preview", kind, edgeIds, amount, quality: "draft", chamferAngle: 45, ...over, faces: undefined, faceIds });
     if (made.type !== "preview") throw new Error(JSON.stringify(made));
     const baked = shapeFromCadMesh(shape, made.positions, made.normals, made.indices, made.brep, made.deflection)!;
-    const laid = withGroupColorsAsPaint(shape, shape.paint?.length && !shape.groupedShapes?.length ? withRebasedPaint(shape, baked) : baked, { newSurface: kind !== "offset" && !(over as { shellOutward?: boolean }).shellOutward });
+    const outward = (over as { shellOutward?: boolean }).shellOutward === true;
+    const laid = withGroupColorsAsPaint(shape, shape.paint?.length && !shape.groupedShapes?.length ? withRebasedPaint(shape, baked) : baked, { newSurface: kind !== "offset" && !outward, outward });
     entries += 1;
-    const feature = { kind: kind as "fillet", amount, edgeCount: edgeIds.length, edgeIds, ...((over as { shellOutward?: boolean }).shellOutward ? { shellOutward: true as const } : {}) };
+    const feature = { kind: kind as "fillet", amount, edgeCount: edgeIds.length, edgeIds, ...(outward ? { shellOutward: true as const } : {}) };
     return {
       ...laid,
       edgeTreatments: [...(shape.edgeTreatments ?? []), feature],
@@ -706,5 +707,20 @@ describe("the next step on a body that was a Multicolor group (gp33-113)", () =>
     const corner = edgeWhere((x, y, z) => Math.abs(y - 4) < 0.01 && Math.abs(z - 6) < 0.01 && Math.abs(x) < 6.01);
     expect(areaOf(facesOf(await step(shown, "fillet", 2, corner)), BLUE, ({ normal }) => normal.y > 0.1 && normal.y < 0.95)).toBeGreaterThan(1);
     expect((await step(cleared, "fillet", 2, corner)).paint).toBeUndefined();
+  });
+
+  it("round 3, 4: hollowed outward every face is new: the body's own colour, the same on each run, and the colours are back with the step taken off or a wall inward", async () => {
+    const OUT = { shellOpenings: "top", shellOutward: true };
+    const body = await halves();
+    const rounded = await step(body, "fillet", 2, frontTop);
+    for (const source of [body, rounded]) for (const _run of [1, 2, 3]) {
+      const outward = await step(source, "shell", 2, none, OUT);
+      expectSingleBody(outward);
+      expect(new Set(facesOf(outward).map(({ color }) => color))).toEqual(new Set([RED]));
+      expect(facesOf(await step(outward, "fillet", 0.5, edgeWhere((x, y) => x > 21.9 && y > 19.9))).some(({ color }) => color !== RED)).toBe(false);
+    }
+    const outward = await step(rounded, "shell", 2, none, OUT);
+    expectHalves(takenOff(outward, 1));
+    expectHalves(withPaintSince(outward, await step(rounded, "shell", 2, none, TOP)));
   });
 });

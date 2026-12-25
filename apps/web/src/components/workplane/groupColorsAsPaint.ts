@@ -720,15 +720,17 @@ function colorTornFaces(mesh: MeshData, colors: (string | undefined)[], partAt: 
 
 /**
  * `made`, the one body a step made of `group`, with the colours the group showed as paint, and without what is left of
- * the group. `newSurface: false` for a step that moves every face (Offset): what does not lie where the group had a
- * colour stays plain, as on a painted body. A group that shows one colour, or none of its parts', is only freed of its
+ * the group. `newSurface: false` for a step that moves every face (movesEveryFace): what does not lie where the group had a
+ * colour stays plain, as on a painted body. `outward`, a hollow with its walls laid outside, takes the parts' colours
+ * altogether: a strip that lies on an old edge by chance would keep one. A group that shows one colour, or none of its parts', is only freed of its
  * group fields. A body that was such a group before an earlier step has the parts in its history (withPartColorsOnNewFaces).
  */
-export function withGroupColorsAsPaint(group: WorkplaneShape, made: WorkplaneShape, { newSurface = true }: { newSurface?: boolean } = {}): WorkplaneShape {
-  return orWithout(() => coloredByGroup(group, made, newSurface), () => (group.groupedShapes?.length ? canonicalizeShape(withoutParts(made)) : made));
+export function withGroupColorsAsPaint(group: WorkplaneShape, made: WorkplaneShape, { newSurface = true, outward = false }: { newSurface?: boolean; outward?: boolean } = {}): WorkplaneShape {
+  return orWithout(() => coloredByGroup(group, made, newSurface, outward), () => (group.groupedShapes?.length ? canonicalizeShape(withoutParts(made)) : made));
 }
 
-function coloredByGroup(group: WorkplaneShape, made: WorkplaneShape, newSurface: boolean): WorkplaneShape {
+function coloredByGroup(group: WorkplaneShape, made: WorkplaneShape, newSurface: boolean, outward: boolean): WorkplaneShape {
+  if (outward && !group.groupedShapes?.length && groupBehind(group)) return withoutFaceStrokes(made);
   if (!group.groupedShapes?.length) return newSurface ? withPartColorsOnNewFaces(group, made) : made;
   // A group in one colour, whose paint the step has laid already, and a bundle go as they are, without their parts.
   if (group.hole || group.groupOperation === "bundle" || !groupShowsPartColors(group)) {
@@ -738,6 +740,7 @@ function coloredByGroup(group: WorkplaneShape, made: WorkplaneShape, newSurface:
   const look = groupLook(group);
   if (!look) return canonicalizeShape(plain);
   plain.color = look.color;
+  if (outward) return canonicalizeShape(plain);
   let laid = withRebasedPaint(look.body, plain);
   let colors = faceColorsOf(laid);
   if (newSurface && colors.includes(undefined)) {
@@ -756,17 +759,31 @@ function coloredByGroup(group: WorkplaneShape, made: WorkplaneShape, newSurface:
 /** The strokes that name faces: colours from parts or from a file, not laid by hand. */
 const faceStrokes = (shape: WorkplaneShape) => (shape.paint ?? []).filter((stroke) => stroke.mode === "faces");
 
+/** A body with the paint laid by hand alone. */
+function withoutFaceStrokes(shape: WorkplaneShape): WorkplaneShape {
+  const paint = (shape.paint ?? []).filter((stroke) => stroke.mode !== "faces");
+  return { ...shape, paint: paint.length ? paint : undefined };
+}
+
 /** A body with a colour on each of its faces, its own one too: what it leaves bare on another body is new surface there. */
 function withEveryFaceColored(shape: WorkplaneShape): WorkplaneShape {
   const colors = faceColorsOf(shape).map((color) => color ?? shape.color);
   return { ...withFaceColors({ ...shape, paint: undefined, color: "" }, colors), color: shape.color };
 }
 
-/** The group a body was before its first step, where the body stands now; null where its parts say nothing of the body any more: after an offset or a texture. */
+/**
+ * Whether a step leaves no face where a part of a group was: an offset, a texture, a hollow with its walls laid outside.
+ * Outside all parts nothing says where one ends and the next begins, so the body comes in its own colour.
+ */
+export function movesEveryFace({ kind, shellOutward }: Pick<NonNullable<WorkplaneShape["edgeTreatments"]>[number], "kind" | "shellOutward">): boolean {
+  return kind === "offset" || kind === "surfaceTexture" || Boolean(shellOutward);
+}
+
+/** The group a body was before its first step, where the body stands now; null where its parts say nothing of the body any more (movesEveryFace). */
 function groupBehind(shape: WorkplaneShape): WorkplaneShape | null {
   const history = shape.edgeTreatmentHistory ?? [];
   const at = history.findLastIndex(({ before }) => Boolean(before.groupedShapes?.length) && !before.hole && before.groupOperation !== "bundle" && groupShowsPartColors(before));
-  if (at < 0 || history.slice(at).some(({ feature }) => feature.kind === "offset" || feature.kind === "surfaceTexture") || shapeHasShapeDeform(shape)) return null;
+  if (at < 0 || history.slice(at).some(({ feature }) => movesEveryFace(feature)) || shapeHasShapeDeform(shape)) return null;
   return withGroupColorBack(restoreShapeBeforeEdgeTreatment(shape, history[at]), history[at].before);
 }
 
@@ -928,9 +945,9 @@ export function withPaintSince(stale: WorkplaneShape, made: WorkplaneShape): Wor
 function coloredSince(stale: WorkplaneShape, made: WorkplaneShape): WorkplaneShape {
   if (!canPaintShape(made)) return { ...made, paint: undefined };
   if (!faceStrokes(stale).length && faceStrokes(made).length) {
-    // A part inside another, which only a thicker wall lays open.
+    // It was a step that took them, or they are of a part inside another, which only a thicker wall lays open.
     const group = groupBehind(stale);
-    if (group && neverShowedOthers(stale, group)) return { ...made, color: stale.color, paint: [...faceStrokes(made), ...rebasePaintStrokes(stale.paint ?? [], stale, made)] };
+    if (stale.edgeTreatmentHistory?.some(({ feature }) => movesEveryFace(feature)) || (group && neverShowedOthers(stale, group))) return { ...made, color: stale.color, paint: [...faceStrokes(made), ...rebasePaintStrokes(stale.paint ?? [], stale, made)] };
   }
   if (!stale.paint?.length) return { ...made, color: stale.color, paint: undefined };
   const again = withColorsBuiltAgain(stale, made);

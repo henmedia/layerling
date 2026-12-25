@@ -341,9 +341,11 @@ describe("the editor's steps on a Multicolor cut group (gp33-111)", () => {
   const times = (text: string) => editor.split(text).length - 1;
 
   it("fillet, chamfer, hollow, offset and deleted faces lay the colours on as paint", () => {
-    expect(editor).toContain("return withGroupColorsAsPaint(base, shape, { newSurface: !offset });");
+    expect(editor).toContain("return withGroupColorsAsPaint(base, shape, { newSurface: !feature || !movesEveryFace(feature), outward: feature?.shellOutward });");
     expect(times("bakedEdgeTreatmentPreview(")).toBe(6);
-    expect(editor).toContain("bakedEdgeTreatmentPreview(preview, shape, Boolean(offset))");
+    expect(times("bakedEdgeTreatmentPreview(preview, shape, feature)")).toBe(1);
+    // The hollow tool in its two ways and the MCP say when walls laid outside took the colours.
+    expect(times("${outwardHollowNote(")).toBe(3);
     expect(editor).toContain("return withGroupColorsAsPaint(source, offset, { newSurface: false });");
   });
 
@@ -355,7 +357,7 @@ describe("the editor's steps on a Multicolor cut group (gp33-111)", () => {
   });
 
   it("offset and surface texture say when they took the colours off", () => {
-    expect(times("lostItsColors(")).toBe(4);
+    expect(times("lostItsColors(")).toBe(5);
     // Laid again on a textured body, against the body as it stands, not against the one under the texture.
     expect(times('lostItsColors(current, textured) ? t("status.paintCleared")')).toBe(1);
     expect(times("lostItsColors(target, textured) ? { paintRemoved: true }")).toBe(1);
