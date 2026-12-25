@@ -170,6 +170,26 @@
     }
   },
   {
+    "title": {
+      "en": "Several tabs open: no design disappears from the list any more",
+      "de": "Mehrere Tabs offen: Kein Entwurf verschwindet mehr aus der Liste",
+      "da": "Flere faner åbne: intet design forsvinder længere fra listen"
+    },
+    "body": {
+      "en": "With layerling open in several tabs, a busy tab could write the list of designs without the one you had just made or opened in another tab. That tab then fell back to the start page. Now every tab keeps the designs of the others, and a new name or folder stays as well.\n\nDesigns that were lost this way come back once after the update, on their own, if their shapes are still in the browser. An old copy you no longer need may turn up with them; you can delete it.",
+      "de": "War layerling in mehreren Tabs offen, konnte ein gerade beschäftigter Tab die Liste der Entwürfe ohne den schreiben, den du eben in einem anderen Tab angelegt oder geöffnet hattest. Dieser Tab sprang dann zur Startseite. Jetzt behält jeder Tab die Entwürfe der anderen, und auch ein neuer Name oder Ordner bleibt.\n\nSo verlorene Entwürfe kommen nach dem Update einmal von selbst zurück, wenn ihre Formen noch im Browser liegen. Dabei kann eine alte Kopie auftauchen, die du nicht mehr brauchst; du kannst sie löschen.",
+      "da": "Med layerling åben i flere faner kunne en optaget fane skrive listen over designs uden det, du lige havde lavet eller åbnet i en anden fane. Den fane sprang så til startsiden. Nu beholder hver fane de andres designs, og et nyt navn eller en ny mappe bliver også.\n\nDesigns, der gik tabt på den måde, kommer tilbage én gang af sig selv efter opdateringen, hvis deres former stadig ligger i browseren. En gammel kopi, du ikke længere har brug for, kan dukke op sammen med dem; den kan du slette."
+    },
+    "topic": {
+      "en": "Files",
+      "de": "Dateien",
+      "da": "Filer"
+    },
+    "guide": {
+      "chapter": "files"
+    }
+  },
+  {
     "topic": {
       "en": "Hollowing",
       "de": "Aushöhlen",
@@ -267,6 +287,26 @@
     },
     "guide": {
       "chapter": "start"
+    }
+  },
+  {
+    "title": {
+      "en": "A damaged program file repairs itself",
+      "de": "Eine beschädigte Programmdatei repariert sich selbst",
+      "da": "En beskadiget programfil reparerer sig selv"
+    },
+    "body": {
+      "en": "If a file of the program was damaged on its way to your computer, no design opened any more, even after a restart. layerling now checks every file it keeps for working offline and gets a damaged one again from the server. Your designs were not affected.",
+      "de": "War eine Datei des Programms auf dem Weg zu deinem Computer beschädigt worden, ließ sich kein Entwurf mehr öffnen, auch nicht nach einem Neustart. layerling prüft jetzt jede Datei, die es für die Arbeit ohne Internet ablegt, und holt eine beschädigte neu vom Server. Deine Entwürfe waren davon nicht betroffen.",
+      "da": "Hvis en af programmets filer blev beskadiget på vej til din computer, kunne intet design åbnes mere, heller ikke efter en genstart. layerling kontrollerer nu hver fil, det gemmer til arbejde uden internet, og henter en beskadiget igen fra serveren. Dine designs var ikke berørt."
+    },
+    "topic": {
+      "en": "Start page",
+      "de": "Startseite",
+      "da": "Startside"
+    },
+    "guide": {
+      "chapter": "faq"
     }
   }
 ]

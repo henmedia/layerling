@@ -260,6 +260,12 @@ Prima aspetta. Tagli, gruppi e lavorazioni sugli spigoli vengono calcolati in ba
 
 Per saperne di più: [Quando layerling è lento](chapter:view-and-workplane#quando-layerling-e-lento)
 
+### layerling dice che una sua parte non è stata caricata. E adesso?
+
+Un file del programma non è arrivato, oppure la sua copia sul tuo computer è danneggiata. I progetti salvati non sono coinvolti. Con la connessione a internet attiva, torna alla pagina iniziale e apri di nuovo il progetto: layerling scarica allora da solo il file danneggiato dal server. Se il messaggio resta, chiudi del tutto layerling e riavvialo qualche minuto dopo. Non cancellare per questo i dati del browser: verrebbero eliminati anche i tuoi progetti.
+
+Per saperne di più: [Aggiornamenti](chapter:offline-and-install#aggiornamenti)
+
 ### La vista 3D resta vuota, o un messaggio dice che non è stato possibile avviarla. E adesso?
 
 Il browser non è riuscito ad avviare WebGL, che disegna la vista 3D. La causa sta nel browser o nel driver grafico, non nel tuo progetto, e i progetti salvati non vengono eliminati. Chiudi le altre schede con contenuti 3D e riavvia il browser, attiva l’accelerazione hardware, consenti WebGL se un’impostazione sulla privacy o un’estensione lo blocca, e aggiorna il browser e il driver grafico. Provare con un altro browser è un test rapido.

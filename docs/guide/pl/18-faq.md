@@ -260,6 +260,12 @@ Najpierw poczekaj. Cięcia, grupowanie i obróbka krawędzi są liczone w tle, a
 
 Więcej: [Gdy layerling działa wolno](chapter:view-and-workplane#gdy-layerling-dziala-wolno)
 
+### layerling mówi, że nie udało się wczytać jego części. Co teraz?
+
+Plik programu nie dotarł albo jego kopia na Twoim komputerze jest uszkodzona. Twoich zapisanych projektów to nie dotyczy. Mając połączenie z internetem, wróć na stronę startową i otwórz projekt ponownie: layerling sam pobierze wtedy uszkodzony plik z serwera. Jeśli komunikat się powtarza, zamknij layerling całkowicie i uruchom go ponownie po kilku minutach. Nie czyść z tego powodu danych przeglądarki: usunęłoby to też Twoje projekty.
+
+Więcej: [Aktualizacje](chapter:offline-and-install#aktualizacje)
+
 ### Widok 3D pozostaje pusty albo komunikat mówi, że nie udało się go uruchomić. Co teraz?
 
 Przeglądarka nie mogła uruchomić WebGL, które rysuje widok 3D. Przyczyna leży w przeglądarce albo w sterowniku karty graficznej, a nie w Twoim projekcie, i Twoje zapisane projekty nie są usuwane. Zamknij inne karty z treścią 3D i uruchom przeglądarkę ponownie, włącz przyspieszenie sprzętowe, zezwól na WebGL, jeśli blokuje je ustawienie prywatności lub rozszerzenie, oraz zaktualizuj przeglądarkę i sterownik karty graficznej. Szybkim testem jest inna przeglądarka.

@@ -14,6 +14,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Bricks for your own shapes (Discussion #1865; PR #3047 by @marcus040473):** Three new types: **Stud holes** and an **Underside hollow** to cut into the flat underside of a shape, so it sits on bricks, and **Studs only** to set on its top, so bricks click on there.
 
+- Edge tool, Make exact and STEP export: an imported plate with some letters or digits cut in (an "8", an "s", a "w") no longer runs into the time limit.
+
+- **A damaged program file no longer keeps every design shut (Issue #3036, dizzystreak):** The copy for working offline took every file as it arrived, and a new version took it over from the one before. A file damaged on the way therefore stopped every design from opening, with "Loading chunk ... failed", also after a restart and after an update. Each file is now checked against its checksum, and a damaged one is fetched again. If one turns out damaged while you work, layerling replaces it by itself. The designs were never affected. The FAQ has an answer on the message.
+
 - Hollow: an imported round body with a rounded rim is hollowed in about a second instead of up to two minutes, and its walls come out as thick as set. Hollow: an imported cone that is open at the bottom gets walls of the thickness set; they came out too thick before.
 
 - Edge tool: the round rims of a cone from a STEP file, or of a hole countersunk in one, take a chamfer; before, every size was refused.
@@ -75,6 +79,10 @@ code still carries it - so a lower number further down is older, not newer.
 - **The pivot of several bodies as numbers**: with several bodies selected and a pivot set for them, the panel on the right shows its X, Y and Z, as it does for one body, so the point can be typed or nudged and not only dragged in the view.
 
 - **Screw holes, sectors and curved arrows stay round**: pulled at one side or typed at a size mark they became an oval, while the panel showed one diameter. Width and depth now change together, as on a cylinder; a slotted screw hole still takes a length of its own. A design that already holds an oval one opens as it was, and only the next size given to it makes it round. Several bodies or a group stretched together change as before. The AI bridge follows the same rule and says when a depth was not taken.
+
+### Start page
+
+- **Several tabs (Issue #3049, carmoddity):** With layerling open in several tabs, a design just made or opened in one of them could disappear from the list, and its tab fell back to the start page. Each tab writes the whole list, and one that was busy, with a large calculation for instance, did not know the new design yet and left it out. Now a tab keeps the designs of the others, deleted designs have a mark of their own so that they stay deleted, and a tab whose design is missing from the list puts it back and leaves the editor open. A new name or folder set in one tab is no longer undone by another either. Designs lost this way come back once after the update, if their shapes are still in the browser; an old copy may turn up with them and can be deleted.
 
 ### Moving and turning
 
@@ -1686,7 +1694,6 @@ When an Intersection, a thread insert or a magnet pocket failed, the reason coul
 - **Danish (PR #2654, #2655 and #2665, @Henrikth12):** The release-note cards of 1.200.0 and those waiting for this release in Danish.
 - **Arabic (PR #2657, @sevagjb):** The guide, the README, the interface texts and the release-note cards of 1.194.0 to 1.200.0 in Arabic.
 
-
 ## 1.200.0
 
 ### Import
@@ -1813,7 +1820,6 @@ When an Intersection, a thread insert or a magnet pocket failed, the reason coul
 ## 1.197.0
 
 ### Shapes and tools
-
 
 - **Split: "Swap sides" button to choose which half gets the pegs or holes (Discussion #2560, suggested by @aphill52e):** The **Split** window now has a **Swap sides** button below **Pieces** (above **Connectors**) that turns the cut plane's normal by 180° in place without moving the cut: with **Plugs**, **Lip** or **Dovetail**, the two halves swap which one carries the pegs, lip or tongue and which gets the holes, recess or groove; without connectors, the arrow flips and the halves swap their `+` and `-` names. Works across axis planes, picked faces (keeping the **From face** distance consistent), tilted and custom-rotated planes, and multi-piece cuts; pressing it twice returns the original plane, and the connector pin ghosts and plane arrow follow immediately. MCP: `layerling_split_objects` accepts `swapSides: true`. Texts, guide chapter 5 and FAQ updated in all 27 languages. Tests in `modelSplit.test.ts`, `splitPanelConnectors.e2e.ts` and `splitConnectors.e2e.ts`.
 - **Offset body: keep the original as the hole and add the offset copy as a solid (Discussion #2559, suggested by @bunglesmate):** When **Keep the original and add the offset body as a hole** is ticked in the **Offset body** window, a two-option choice now appears underneath: **Added body is a hole** (the existing default) and **Added body is solid, the original becomes the hole**. In the solid mode, each original body keeps its place, name and properties while switching to a hole (using the same Solid/Hole rule; an existing hole stays one), and the grown or shrunk copy is added as a separate solid in the original's colour and selected afterwards — handy when designing the hole first (such as a calculator or tool body) and creating the outer shell around it in one step. Works for single and multiple selected bodies, grow and shrink, and records one undo step with a dedicated status message. MCP: `layerling_offset_object` accepts `copyAs: "hole" | "solid"` (returning the updated `original` alongside the new solid `object` for `"solid"`). Texts and guide chapter 6 updated in all 27 languages. Tests in `offsetCopy.test.ts` and `offsetCopySolid.e2e.ts`.
@@ -2111,7 +2117,6 @@ When an Intersection, a thread insert or a magnet pocket failed, the reason coul
 - **Arabic for 1.182.0 to 1.193.0 (PR #2456, by @sevagjb):** The release notes of 1.182.0 to 1.193.0 in Arabic with their topic names, corrections to the interface texts that follow the glossary (pin, bolt, solid, workplane, outline, grip recess; "round" no longer written as the word for rotate; new terms for open wall, grip notch and mat), the new chapter 19 in the guide, glossary terms in chapters 2, 3, 4, 5, 6, 9, 12, 14 and the FAQ, and the README's server section.
 
 ## 1.193.0
-
 
 ### Shapes
 

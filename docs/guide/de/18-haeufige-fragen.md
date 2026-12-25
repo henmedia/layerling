@@ -260,6 +260,12 @@ Erst warten. Schnitte, Gruppen und Kantenarbeit werden im Hintergrund gerechnet,
 
 Mehr dazu: [Wenn sich layerling langsam anfühlt](chapter:ansicht-und-arbeitsebene#wenn-sich-layerling-langsam-anfuehlt)
 
+### layerling sagt, ein Teil ließ sich nicht laden. Was nun?
+
+Eine Datei des Programms ist nicht angekommen, oder ihre Kopie auf deinem Computer ist beschädigt. Deine gespeicherten Entwürfe sind nicht betroffen. Geh mit bestehender Internetverbindung zurück zur Startseite und öffne den Entwurf noch einmal: Eine beschädigte Datei holt layerling dann selbst neu vom Server. Bleibt die Meldung, schließe layerling ganz und starte es ein paar Minuten später neu. Lösche dafür nicht die Browserdaten: Damit wären auch deine Entwürfe weg.
+
+Mehr dazu: [Aktualisierungen](chapter:offline-und-installieren#aktualisierungen)
+
 ### Die 3D-Ansicht bleibt leer, oder eine Meldung sagt, sie konnte nicht starten. Was nun?
 
 Der Browser konnte WebGL nicht starten, das die 3D-Ansicht zeichnet. Die Ursache liegt im Browser oder im Grafiktreiber, nicht in deinem Entwurf, und deine gespeicherten Entwürfe werden nicht gelöscht. Schließe andere Tabs mit 3D-Inhalten und starte den Browser neu, schalte die Hardwarebeschleunigung ein, erlaube WebGL, falls eine Datenschutz-Einstellung oder eine Erweiterung es sperrt, und aktualisiere Browser und Grafiktreiber. Ein anderer Browser ist ein schneller Test.

@@ -594,12 +594,19 @@ function buildSolid(cad: OcctKernel, seg: MeshSegmentation, topo: MeshTopology, 
   snapEmptyChains(topo, tolerance);
   const edgesOf = new Map<number, ShapeHandle[]>();
   const edgeFailed = new Set<number>();
+  // Rings with a face that cannot be right: never handed to the kernel's sewing, which may not come back from them. Rings
+  // only: nothing else was found to do this (letters and digits in two fonts, raised and cut in).
+  const unsound = new Set<number>();
+  const markUnsound = (...pieces: number[]) => {
+    for (const id of pieces) if (!topo.pieces[id].facet && topo.pieces[id].surface.kind === "torus") unsound.add(topo.pieces[id].region);
+  };
   for (const chain of topo.chains) {
     if (overdue()) return { solid: null, failedRegions: new Set() };
     try {
+      if (chainWithoutLength(topo, chain.id, tolerance)) markUnsound(chain.left, chain.right);
       const made = chainEdges(cad, topo, chain.id, tolerance);
       edgesOf.set(chain.id, made);
-      debug?.(`chain ${chain.id} ${topo.pieces[chain.left].surface.kind}${chain.left}/${topo.pieces[chain.right].surface.kind}${chain.right}${chain.closed ? " closed" : ""}${chain.cut ? " cut" : ""}: ${made.map((e) => cad.curveType(e)).join(",")} pts ${topo.chainPoints.get(chain.id)!.length}`);
+      debug?.(`chain ${chain.id} ${topo.pieces[chain.left].surface.kind}${chain.left}/${topo.pieces[chain.right].surface.kind}${chain.right}${chain.closed ? " closed" : ""}${chain.cut ? " cut" : ""}: ${made.map((e) => curveTypeOf(cad, e)).join(",")} pts ${topo.chainPoints.get(chain.id)!.length}`);
     } catch (error) {
       if (isKernelMemoryFault(error)) throw error;
       debug?.(`chain ${chain.id} (${topo.pieces[chain.left].surface.kind}/${topo.pieces[chain.right].surface.kind}): ${String(error)}`);
@@ -657,6 +664,7 @@ function buildSolid(cad: OcctKernel, seg: MeshSegmentation, topo: MeshTopology, 
           debug?.(`piece ${piece.id} ${piece.surface.kind}: area ${area.toFixed(2)}, flipped ${other.toFixed(2)}, mesh ${meshAreaOfPiece.toFixed(2)}`);
           // A face the kernel could not measure is no better than the other way round: the flipped one is taken then.
           if (Number.isFinite(other) && (!Number.isFinite(area) || Math.abs(other - meshAreaOfPiece) < Math.abs(area - meshAreaOfPiece))) face = flipped;
+          if (holes.length === 0 && partsTheRingWrongly(piece.surface, area, other, meshAreaOfPiece)) markUnsound(piece.id);
         }
       }
       if (holes.length > 0) {
@@ -678,6 +686,12 @@ function buildSolid(cad: OcctKernel, seg: MeshSegmentation, topo: MeshTopology, 
     }
   }
   if (failedRegions.size > 0) return { solid: null, failedRegions };
+  // With such a face no body was seen to close, so nothing is lost by not trying. A body whose edges have saved numbers
+  // ends as it did after the sewing had failed: with every round face given up. One without only gives up these.
+  if (unsound.size > 0) {
+    debug?.(`regions ${[...unsound].join(",")} have faces that cannot be right: not sewn`);
+    return { solid: null, failedRegions: freeNumbers ? unsound : new Set() };
+  }
   if (debug) {
     try {
       const shell = cad.sew(faces, 1e-4);
@@ -771,6 +785,47 @@ function emptyChain(topo: MeshTopology, id: number, tolerance: number) {
   if (chain.closed || topo.pieces[chain.left].region !== topo.pieces[chain.right].region) return false;
   const pts = topo.chainPoints.get(id)!;
   return norm(sub(pts[pts.length - 1], pts[0])) <= tolerance * 0.01;
+}
+
+/** For the debug lines: an edge the kernel has no curve for makes curveType throw, and must not change what is built. */
+function curveTypeOf(cad: OcctKernel, edge: ShapeHandle) {
+  try {
+    return cad.curveType(edge);
+  } catch (error) {
+    if (isKernelMemoryFault(error)) throw error;
+    return "none";
+  }
+}
+
+/** A face this many times larger than its triangles is not theirs. No body that came out had one over twice. */
+const FAR_TOO_LARGE = 10;
+
+/**
+ * Whether an outline parts a ring in two faces that are both far larger than its triangles: a quarter of a narrow ring
+ * and the rest, for a strip of it. With two such faces, on an engraved "j", the kernel did not come back from joining the
+ * sewn ones (unifySameDomain). Together they are the whole ring; where it says "the whole ring" both ways round it has only
+ * not measured a sliver, and such a ring closes.
+ */
+function partsTheRingWrongly(surface: AnalyticSurface, area: number, flipped: number, meshed: number) {
+  if (surface.kind !== "torus") return false;
+  const whole = 4 * Math.PI ** 2 * surface.major * surface.minor;
+  return Math.abs(area + flipped - whole) < whole * 0.02 && Math.min(area, flipped) > meshed * FAR_TOO_LARGE;
+}
+
+/** The kernel's own measure (Precision::Confusion): points closer than this are one to it. */
+const KERNEL_SAME_POINT = 1e-7;
+
+/**
+ * Between two surfaces an edge whose points all came onto one: a ring too narrow for its bend, fitted to the small
+ * rounding of a letter, runs together in a point on its rim. No face can be laid along such an edge. The kernel makes
+ * something of it all the same, a third of a millimetre wide, and its sewing takes about five times as long with each such
+ * face: a second for seven of them, and for the seventeen of an "8" it had not come back after four minutes.
+ */
+function chainWithoutLength(topo: MeshTopology, id: number, tolerance: number) {
+  const chain = topo.chains[id];
+  if (chain.closed || topo.pieces[chain.left].facet || topo.pieces[chain.right].facet || emptyChain(topo, id, tolerance)) return false;
+  const pts = topo.chainPoints.get(id)!;
+  return pts.every((p) => norm(sub(p, pts[0])) <= KERNEL_SAME_POINT);
 }
 
 /**
