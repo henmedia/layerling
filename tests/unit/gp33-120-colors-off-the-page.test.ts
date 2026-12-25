@@ -5,6 +5,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import { coloredGroupAsPaintedBody, readyForGroupColors } from "@/components/workplane/groupColorsAsPaint";
 import type { ThreeState } from "@/components/workplane/ViewportOverlays";
 import { buildPartColoredMeshGeometry, flushGroupDisplayMerges, forgetGroupDisplayMeshes, getPartColoredMeshGeometry, MAX_PART_COLORINGS_PER_MESH, onGroupDisplayReady, partColoredGeometryCache, partColorsDrawn, rebuildShapes } from "@/components/workplane/viewportShapeObjects";
+import { EXPORT_PICTURE_DEADLINE_MS, exportThumbnail } from "@/lib/backupDownload";
 import { forgetManifoldRuntime, loadedManifoldRuntime, rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -361,6 +362,42 @@ describe("the colours of a large cut group with a painted part", () => {
     expect(drawn(state, "q")).toEqual(truth(shape));
   });
 
+  it("come while the edge tools draw every body anew as well", async () => {
+    const [state, shape] = [view(), group("edges")];
+    const shown = () => {
+      let colors: string | null = null;
+      state.shapeLayer.traverse((object) => {
+        const mesh = object as THREE.Mesh;
+        if (mesh.isMesh && mesh.geometry.getAttribute("color")) colors = colorsOf(mesh.geometry);
+      });
+      return colors;
+    };
+    rebuildShapes(state, [shape], [], true);
+    rebuildShapes(state, [shape], [], true);
+    await settled();
+    expect(worker().asked).toHaveLength(1);
+    const told = redraws;
+    worker().work();
+    await settled();
+    expect(redraws).toBeGreaterThan(told);
+    rebuildShapes(state, [shape], [], true);
+    expect(shown()).toBe(truth(shape));
+  });
+
+  it("do not hold an export up for longer than its picture may take", async () => {
+    const never = () => new Promise<never>(() => undefined);
+    vi.stubGlobal("window", { layerlingColorsDrawn: never, layerlingCaptureCanvasAsync: never });
+    vi.useFakeTimers();
+    try {
+      let done = false;
+      void exportThumbnail("3mf", [{ id: "a" }]).then(() => { done = true; });
+      await vi.advanceTimersByTimeAsync(EXPORT_PICTURE_DEADLINE_MS);
+      expect(done).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   // Run once with a hundred seeds; these are enough to go red without the rule (colorsNoLongerSought).
   const SEEDS = 6;
   it("come to every group drawn, whatever happens meanwhile", async () => {
@@ -423,9 +460,20 @@ describe("the colours of a large cut group with a painted part", () => {
         if (redraws !== told) draw();
       }
       for (const shape of shapes.filter((entry) => !entry.hidden)) {
-        // One not cut has the mesh of its parts merged for the view.
+        // One not cut has the mesh of its parts merged for the view: as a view shows it that has only just come to it.
         if (shape.id === uncut.id) {
-          expect(drawn(state, shape.id), `seed ${seed}: ${log.join(" ")}`).not.toBeNull();
+          const [other, same] = [view(), { ...shape, id: `${shape.id}-again` }];
+          rebuildShapes(other, [same], []);
+          flushGroupDisplayMerges();
+          for (let more = 0; more < 3; more += 1) {
+            rebuildShapes(other, [same], []);
+            await settled();
+            if (!worker().terminated && worker().asked.length) worker().work();
+            await settled();
+          }
+          rebuildShapes(other, [same], []);
+          expect(drawn(other, same.id)).not.toBeNull();
+          expect(drawn(state, shape.id), `seed ${seed}: ${log.join(" ")}`).toBe(drawn(other, same.id));
           continue;
         }
         const colored = shape.importedMesh ? shape : shape.groupedShapes![0];
