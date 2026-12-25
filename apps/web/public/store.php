@@ -570,7 +570,7 @@ function folder_name_ok(string $segment): bool
  * must still sit inside the store. Anything else is answered with 400 rather
  * than repaired, because a path that needs repairing is not one we wrote.
  */
-function resolve_folder(string $root, string $requested, bool $mustExist = true): string
+function resolve_folder(string $root, string $requested, bool $mustExist = true, bool $adding = false): string
 {
     // Only plain spaces go here: a wide space at either end may belong to a folder made before those counted as
     // spaces, and each segment is trimmed below.
@@ -605,8 +605,9 @@ function resolve_folder(string $root, string $requested, bool $mustExist = true)
     if ($resolved === false) {
         $resolved = realpath($candidate);
     }
-    if ($resolved === false && DIRECTORY_SEPARATOR !== '/') {
-        // handle_create_folder has made "Parts." as "Parts" here, and a restored backup goes on with the name it asked for.
+    if ($resolved === false && $adding && DIRECTORY_SEPARATOR !== '/') {
+        // handle_create_folder has made "Parts." as "Parts" here, and a restored backup goes on with the name it asked
+        // for. Only what adds something finds it so: a delete or a rename must never reach a neighbour of another name.
         $resolved = realpath($root . DIRECTORY_SEPARATOR . implode(DIRECTORY_SEPARATOR, array_map('folder_name_on_disk', $segments)));
     }
     if ($resolved === false || !is_dir($resolved)) {
@@ -2818,9 +2819,11 @@ if (is_teacher()) {
 // Everything below works inside one folder of the store. Which one comes from
 // the request and is resolved once, here, so no handler ever builds a path of
 // its own from something the browser sent.
+$adding = $method === 'POST'
+    && array_intersect_key($_GET, array_flip(['renameTo', 'moveFolderTo', 'moveTo', 'copyTo', 'renameFileTo', 'exportFile', 'settings'])) === [];
 $folder = $studentsRoot !== null && $studentsRest !== null
     ? resolve_folder($studentsRoot, $studentsRest)
-    : resolve_folder($root, (string) ($_GET['path'] ?? ''));
+    : resolve_folder($root, (string) ($_GET['path'] ?? ''), true, $adding);
 
 switch ($method) {
     case 'GET':

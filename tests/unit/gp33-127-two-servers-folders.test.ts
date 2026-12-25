@@ -60,7 +60,7 @@ afterAll(async () => {
   await fs.rm(base, { recursive: true, force: true }).catch(() => undefined);
 });
 
-type Answer = { status: number; error?: string; path?: string; file?: { fileName: string }; project?: { fileName: string; path?: string }; emptyFolders?: string[]; folders?: Array<{ name: string }>; allFolders?: string[] };
+type Answer = { status: number; error?: string; path?: string; file?: { fileName: string }; project?: { fileName: string; path?: string }; emptyFolders?: string[]; folders?: Array<{ name: string }>; projects?: Array<{ fileName: string }>; allFolders?: string[] };
 
 for (const server of ["the Node route", "store.php"] as const) {
   describe.skipIf(server === "store.php" && !hasPhp)(server, () => {
@@ -151,8 +151,41 @@ for (const server of ["the Node route", "store.php"] as const) {
       expect(await ask("POST", { path: "Other", renameTo: "Rest. ." })).toMatchObject({ status: 200, path: windows ? "Rest" : "Rest. ." });
       expect((await ask("GET", {})).folders?.map((folder) => folder.name)).toEqual([name, windows ? "Rest" : "Rest. ."]);
       expect((await ask("GET", { path: name })).projects?.map((project) => project.fileName)).toEqual(["Box.lyl"]);
-      expect((await ask("DELETE", { path: "Parts.", deleteFolder: "1", recursive: "1" })).status).toBe(200);
+      expect((await ask("DELETE", { path: name, deleteFolder: "1", recursive: "1" })).status).toBe(200);
       expect(await onDisk()).toEqual([windows ? "Rest" : "Rest. ."]);
+    });
+
+    it("never deletes, renames, moves or lists the neighbour of a folder with a dot at the end that is gone", async () => {
+      await fs.mkdir(path.join(store, "Parts"));
+      await fs.writeFile(path.join(store, "Parts", "Box.lyl"), design);
+      await fs.mkdir(path.join(store, "Other"));
+      expect((await ask("DELETE", { path: "Parts.", deleteFolder: "1", recursive: "1" })).status).toBe(404);
+      expect((await ask("DELETE", { path: "Parts.", fileName: "Box.lyl" })).status).toBe(404);
+      expect((await ask("POST", { path: "Parts.", renameTo: "Else" })).status).toBe(404);
+      expect((await ask("POST", { path: "Parts.", moveFolderTo: "Other" })).status).toBe(404);
+      expect((await ask("POST", { path: "Parts.", fileName: "Box.lyl", moveTo: "Other" })).status).toBe(404);
+      expect((await ask("GET", { path: "Parts." })).status).toBe(404);
+      expect(await onDisk()).toEqual(["Other", "Parts"]);
+      expect(await onDisk("Parts")).toEqual(["Box.lyl"]);
+    });
+
+    it("still opens, renames and deletes a folder that was made with the dot, and leaves its neighbour alone", async () => {
+      // PHP on Windows cannot open such a folder, before as now.
+      if (windows && server === "store.php") return;
+      for (const name of ["Parts", "Parts."]) {
+        await fs.mkdir(path.join(store, name));
+        await fs.writeFile(path.join(store, name, `${name.length}.lyl`), design);
+      }
+      expect((await ask("GET", { path: "Parts." })).projects?.map((project) => project.fileName)).toEqual(["6.lyl"]);
+      expect((await ask("POST", { folder: "Parts." })).status).toBe(409);
+      expect((await ask("POST", { path: "Parts.", fileName: "Box.lyl" }, design.slice().buffer)).status).toBe(201);
+      expect(await onDisk("Parts.")).toEqual(["6.lyl", "Box.lyl"]);
+      expect((await ask("POST", { path: "Parts.", renameTo: "Else" })).status).toBe(200);
+      expect(await onDisk()).toEqual(["Else", "Parts"]);
+      await fs.rename(path.join(store, "Else"), path.join(store, "Parts."));
+      expect((await ask("DELETE", { path: "Parts.", deleteFolder: "1", recursive: "1" })).status).toBe(200);
+      expect(await onDisk()).toEqual(["Parts"]);
+      expect(await onDisk("Parts")).toEqual(["5.lyl"]);
     });
 
     it("takes a new folder for the same place as one that is being changed, dot at the end or not", async () => {

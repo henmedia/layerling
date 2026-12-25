@@ -293,7 +293,7 @@ function existingProjectFileName(requestedName: string) {
  * rules the dialog uses (`storeFolderNameProblem`, shared with store.php), and
  * the resolved result must still sit inside the store.
  */
-async function resolveFolder(root: string, requested: string | null, mustExist = true) {
+async function resolveFolder(root: string, requested: string | null, mustExist = true, adding = false) {
   // Only plain spaces go here: a wide space at either end may belong to a folder made before those counted as spaces.
   const trimmed = trimAsciiWhitespace((requested ?? "").replace(/\\/g, "/")).replace(/^\/+|\/+$/g, "");
   if (!trimmed) return root;
@@ -314,8 +314,9 @@ async function resolveFolder(root: string, requested: string | null, mustExist =
     resolved = await fs.realpath(path.join(root, ...asWritten)).catch(() => null);
   }
   if (!resolved) resolved = await fs.realpath(candidate).catch(() => null);
-  if (!resolved && process.platform === "win32") {
-    // createFolder has made "Parts." as "Parts" here, and a restored backup goes on with the name it asked for.
+  if (!resolved && adding && process.platform === "win32") {
+    // createFolder has made "Parts." as "Parts" here, and a restored backup goes on with the name it asked for. Only
+    // what adds something finds it so: a delete or a rename must never reach a neighbour of another name.
     resolved = await fs.realpath(path.join(root, ...segments.map((segment) => storeFolderNameOnDisk(segment, true)))).catch(() => null);
   }
   // Windows names a folder that is just being removed outside the store until the last one looking at it is through.
@@ -1663,7 +1664,8 @@ export async function POST(request: Request) {
     await ensureSharedRoot(root);
     const requestUrl = new URL(request.url);
     refuseWritesToStudents(request, requestUrl);
-    const folder = await resolveFolder(root, requestUrl.searchParams.get("path"));
+    const adding = !["renameTo", "moveFolderTo", "moveTo", "copyTo", "renameFileTo", "exportFile", "settings"].some((key) => requestUrl.searchParams.has(key));
+    const folder = await resolveFolder(root, requestUrl.searchParams.get("path"), true, adding);
     const folderPath = folderKey(root, folder);
 
     // The four writes that are not a project upload, in the order store.php
