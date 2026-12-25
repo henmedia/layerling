@@ -92,7 +92,7 @@ Ein Teil, das zu etwas passen muss - einem Lüfter, einer Platine, einem Lochbil
 3. Drucke mit 100 % oder „tatsächlicher Größe“, nie mit „an Seite anpassen“.
 4. Miss ein Gesamtmaß auf dem Blatt mit dem Lineal nach. Stimmt es mit der Zahl daneben überein, ist der Ausdruck maßstabsgetreu: Lege das echte Teil darauf.
 
-Was das Papier nicht zeigt, sind die Abweichungen deines 3D-Druckers: Der Kunststoff schrumpft ein wenig, und Löcher werden enger. Das zeigt der Passungstest weiter oben. Mehr zur Zeichnung steht unter [Dateien, Speichern und Weitergeben](chapter:dateien-und-speichern).
+Was das Papier nicht zeigt, sind die Abweichungen deines 3D-Druckers: Der Kunststoff schrumpft ein wenig, und Löcher werden enger. Das zeigt die Passprobe weiter oben. Mehr zur Zeichnung steht unter [Dateien, Speichern und Weitergeben](chapter:dateien-und-speichern).
 
 ## Druck prüfen
 
