@@ -65,6 +65,7 @@ export type PrinterPlaySettingId =
   | "lid.magnetGap"
   | "lid.bayonetAxialGap"
   | "dovetail.clearance"
+  | "profileBar.clearance"
   | "snapFit.clearance"
   | "thread.clearance"
   | "thread.boltClearance"
@@ -112,6 +113,8 @@ export const PRINTER_PLAY_SETTINGS: readonly PrinterPlaySetting[] = [
   { id: "lid.bayonetAxialGap", takes: null },
   // The tail's copy made a hole grows by the clearance on every side: a printed tail that slides into a printed socket.
   { id: "dovetail.clearance", takes: "perSide", shape: { kind: "dovetail", key: "dovetailClearance", property: "dovetailClearance" } },
+  // A profile bar's copy made a hole grows by the clearance on every side of its section: a printed bar that slides in it (Discussion #3039).
+  { id: "profileBar.clearance", takes: "perSide", shape: { kind: "profileBar", key: "profileBarClearance", property: "profileBarClearance" } },
   // The gap above the barb and beside the arm, between the hook on a lid and the catch on a box, printed apart.
   { id: "snapFit.clearance", takes: "perSide", shape: { kind: "snapFit", key: "snapFitClearance", property: "snapFitClearance" } },
   // A nut's or tapped hole's room across the whole diameter, both sides together: twice the play (0.2 gives the 0.4 a

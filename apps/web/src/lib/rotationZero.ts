@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { multicolorChoiceOf } from "@/lib/groupColors";
 import { meshForShape } from "@/lib/editorMeshCore";
 import { quaternionForShape, readableEulerDegrees, rotationPatchFromQuaternion } from "@/lib/geometryRotation";
 import { noteAnchorFromWorld, noteAnchorWorld } from "@/lib/noteAnchoring";
@@ -62,7 +63,7 @@ export function canTakeGroupRotationAsZero(shape: WorkplaneShape) {
     // A part of locked shape inside: the group's box changes with its new frame, which the lock refuses on commit.
     && !holdsShapeLock(shape)
     // A QR code, SBC board, fan, folding handle or tool insert is made again from its card in its own frame: with the turn in its parts it would lose it.
-    && !shape.layeredText && !shape.layeredIcon && !shape.qrCode && !shape.sbcBoard && !shape.fan && !shape.foldingHandle && !shape.energyChain && !shape.toolInsert
+    && !shape.layeredText && !shape.layeredIcon && !shape.qrCode && !shape.sbcBoard && !shape.fan && !shape.foldingHandle && !shape.frenchCleat && !shape.energyChain && !shape.toolInsert
     && !shape.edgeTreatments?.length && !shape.edgeTreatmentHistory?.length
     && !shape.paint?.length && !shape.surfaceTexture && !shape.cylinderWrap && !shape.moldOf
     && !shape.previewOnly
@@ -157,7 +158,7 @@ export function groupAlignedToFrame(before: WorkplaneShape, rebuilt: WorkplaneSh
     stencilBridge: before.stencilBridge,
     groupOperation: "group",
     // Built again, the group is not a new one: it keeps the colours it showed (#1029).
-    multicolor: before.multicolor,
+    ...multicolorChoiceOf(before),
     // Its pinned sizes stay too (Discussions #2458, #2464).
     pinnedSizes: before.pinnedSizes,
     pinnedSelections: before.pinnedSelections,

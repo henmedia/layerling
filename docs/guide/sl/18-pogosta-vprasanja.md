@@ -260,6 +260,12 @@ Najprej počakaj. Rezi, skupine in delo z robovi se računajo v ozadju, med tem 
 
 Več: [Kadar se layerling zdi počasen](chapter:pogled-in-delovna-ravnina#kadar-se-layerling-zdi-pocasen)
 
+### layerling pravi, da se njegov del ni mogel naložiti. Kaj zdaj?
+
+Datoteka programa ni prispela ali pa je njena kopija na tvojem računalniku poškodovana. Tvojih shranjenih načrtov to ne zadeva. Z internetno povezavo se vrni na začetno stran in znova odpri načrt: poškodovano datoteko layerling takrat sam znova prenese s strežnika. Če sporočilo ostane, layerling povsem zapri in ga čez nekaj minut znova zaženi. Zaradi tega ne briši podatkov brskalnika: izbrisali bi se tudi tvoji načrti.
+
+Več: [Posodobitve](chapter:offline-in-namestitev#posodobitve)
+
 ### 3D-pogled ostane prazen ali sporočilo pravi, da se ni mogel zagnati. Kaj zdaj?
 
 Brskalnik ni mogel zagnati WebGL, ki riše 3D-pogled. Vzrok je v brskalniku ali gonilniku grafične kartice, ne v tvojem načrtu, in tvoji shranjeni načrti se ne izbrišejo. Zapri druge zavihke s 3D-vsebino in znova zaženi brskalnik, vklopi strojno pospeševanje, dovoli WebGL, če ga blokira nastavitev zasebnosti ali razširitev, ter posodobi brskalnik in gonilnik grafične kartice. Hiter preizkus je drug brskalnik.
@@ -498,11 +504,23 @@ Uvažaš 3MF v projekt Bambu Studia, ki je že odprt? Potem Bambu Studio obdrži
 
 Več: [Barvanje v več barvah](chapter:oblike#barvanje-v-vec-barvah)
 
+### Kako natisnem dva materiala, na primer TPU in PETG, da držita skupaj?
+
+V rezalniku vklopi **beam interlocking** (prepletanje z gredami): kjer se filamenta stikata, natisne grede enega v drugega in vsakih nekaj plasti zamenja njihovo smer. Imajo ga OrcaSlicer, Bambu Studio in PrusaSlicer 2.9; privzeto je izklopljen. Iz layerlinga za to potrebuješ dve telesi, ki se stikata brez reže: razdeli del z orodjem {{ui:editor.tool.split}}, pri čemer je {{ui:split.connectors}} nastavljeno na {{ui:split.connectors.none}}, daj vsaki polovici svojo barvo in izvozi 3MF. V rezalniku naj obe ostaneta dela enega predmeta. Če naj ju drži tudi sam model, raje izberi {{ui:split.connectors.dovetail}}, nastavi {{ui:split.connectorClearance}} na 0 in izklopi {{ui:split.dovetailChamfers}}. Najprej natisni majhen preizkusni kos, saj vsi pari materialov ne držijo enako dobro.
+
+Več: [Rezanje](chapter:telesa-in-luknje#rezanje)
+
 ### Moji deli se ne prilegajo drug v drugega. Koliko zračnosti potrebujejo?
 
 Običajno od 0,2 do 0,4 mm, odvisno od tiskalnika. Izmeri jo preizkus ujemanja: natisni majhno ploščo s sedmimi luknjami, poišči najtesnejšo luknjo, v kateri se zatič še vrti, in to vrednost vpiši kot zračnost svojega tiskalnika. Novi pokrovi, lastovičji repi in navoji potem izhajajo iz nje.
 
 Več: [Zračnost tvojega tiskalnika: preizkus ujemanja](chapter:tiskanje#zracnost-tvojega-tiskalnika-preizkus-ujemanja)
+
+### Ali lahko gibljive dele preverim pred tiskanjem?
+
+layerling ne simulira gibanja, zgibov ali pretoka, lahko pa dele preverjaš položaj za položajem. {{ui:editor.tool.clearance}} za vsak par pokaže, ali se dela prekrivata, dotikata ali sta preblizu skupaj. Pri delu, ki se vrti, z orodjem {{ui:editor.tool.rotationPivot}} postavi vrtišče na os, pod {{ui:inspector.rotation}} vpiši kot in preveri znova. Tako najdeš trke samo v položajih, ki jih preizkusiš.
+
+Več: [Preverjanje zračnosti](chapter:merjenje-in-opombe#preverjanje-zracnosti), [Vrtenje in postavitev vrtišča](chapter:izbiranje-in-razporejanje#vrtenje-in-postavitev-vrtisca)
 
 ### Zakaj layerling pravi, da del ne gre v tiskalnik?
 

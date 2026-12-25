@@ -79,6 +79,7 @@ With {{ui:workspace.dimensionsAlwaysVisible}} the dimensions stay visible perman
 Beside each size of a selected body sits a small pin. Click it and the size stays on screen when the body is not selected, follows the body when you change it, and is saved with the design. Click the number of a pinned size to select its body, or the orange pin to let the size go. [[Q]] hides pinned sizes as well. A round tube or ring also shows its inner diameter across the opening, with a pin of its own.
 With several bodies selected, the pins beside the sizes of the box round them pin its overall size: it stays on screen as long as two or more of them stand in the design. A size pinned on a part inside a group, the diameter of a hole for example, stays on screen when you close the group; click its number to open the group with that part selected.
 With {{ui:workspace.dimensionAxisColors}} each box takes the colour of its axis, as the handles do: red for X, green for Y and blue for Z. So on a small part you see at a glance which number is which.
+A dashed edge and a letter in front of the number, **X** 58.55 for example, mark a position: the distance to the origin, the height above the workplane or the way you moved. A box with a solid edge and only a number is a size.
 
 For a moment without them, press [[Q]]: the sizes and distances around the selection disappear, so a part you move is easy to see. [[Q]] again brings them back. A handle you point at still shows its size.
 

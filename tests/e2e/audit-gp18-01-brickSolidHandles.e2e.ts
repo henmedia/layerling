@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { cad } from "./exactBodyChecks";
-import { BRICK_LIBRARY_ENTRIES, BRICK_SCALES, BRICK_STUDS, BRICK_TYPES, brickSettings, type BrickFields } from "@/lib/brick";
+import { BRICK_LIBRARY_ENTRIES, BRICK_SCALES, BRICK_STUDS, BRICK_TYPES, brickAdapterSpots, brickMeasures, brickSettings, type BrickFields } from "@/lib/brick";
 import { brickSolid, brickPieceCount, BRICK_EXACT_MAX_PIECES } from "@/lib/brickSolid";
 import type { ShapeHandle } from "occt-wasm";
 
@@ -85,7 +85,10 @@ describe("Audit gp18-01: brickSolid handle cleanup and seeded property checks", 
           const solid = brickSolid(cad, fields);
           expect(cad.shapeCount - before, `${brickType}#${i} handles`).toBe(1);
           const solids = cad.isSolid(solid) ? [solid] : cad.getSubShapes(solid, "solid");
-          expect(solids.length, `${brickType}#${i} solids`).toBe(1);
+          // Stud holes and loose studs are a solid each; the hollow under a part is one, and one more for each tube's bore (Discussion #1865).
+          const pieces = brickAdapterSpots(fields, brickMeasures(fields))?.centres.length
+            ?? (brickType === "undersideHole" ? 1 + (fields.brickLength - 1) * (fields.brickWidth - 1) : 1);
+          expect(solids.length, `${brickType}#${i} solids`).toBe(pieces);
           expect(cad.getVolume(solid), `${brickType}#${i} volume`).toBeGreaterThan(0);
         } finally {
           cad.releaseSince(mark);

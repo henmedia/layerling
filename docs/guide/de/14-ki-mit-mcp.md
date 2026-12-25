@@ -98,7 +98,7 @@ Die KI arbeitet mit denselben Funktionen wie du, sie läuft über denselben Weg 
 | `layerling_move_object` | verschiebt ein Objekt an eine andere Stelle der Objektliste |
 | `layerling_shape_settings` | nennt die Einstellungen einer oder mehrerer Formarten mit Einheiten und Grenzen; die KI schlägt sie nach, bevor sie sie setzt |
 | `layerling_create_shape` | legt eine Form an: Quader, Zylinder, Text (auch gebogen), Gewinde, Zahnrad, Skizzenkörper und alle anderen |
-| `layerling_import_file` | importiert eine Datei wie das Importfenster, eine farbige OBJ oder 3MF als ein Körper je Farbe, eine 3MF mit mehreren Objekten als ein Körper je Objekt |
+| `layerling_import_file` | importiert eine Datei wie das Importfenster, eine farbige OBJ oder 3MF als ein Körper je Farbe, eine 3MF mit mehreren Objekten als ein Körper je Objekt, ein Körper, der erst mit allen Farben zusammen geschlossen ist, als ein bemalter Körper |
 | `layerling_add_font` | fügt eine eigene Schrift für Text hinzu, aus einer TrueType-, OpenType- oder WOFF-Datei; sie bleibt im Browser, ein Entwurf behält nur A bis Z, a bis z und die übrigen benutzten Buchstaben |
 | `layerling_list_fonts` | listet die mitgelieferten und die eigenen Schriften, mit Id und Name |
 | `layerling_import_mesh` | bringt ein Dreiecksnetz in den Entwurf |
@@ -153,6 +153,7 @@ Die KI arbeitet mit denselben Funktionen wie du, sie läuft über denselben Weg 
 | `layerling_create_sbc_board` | setzt eine SBC-Platine in echter Größe, wie {{ui:shape.sbcBoard}} in der Formenbibliothek - 27 Platinen wie Raspberry Pi, Pico, Arduino, ESP32 und BIGTREETECH Pi, mit Löchern und Anschlüssen, dem Spiel um die Randanschlüsse, der Position und als Aussparung für ein Gehäuse |
 | `layerling_create_fan` | setzt einen Lüfter in echter Größe, wie {{ui:shape.fan}} in der Formenbibliothek - 16 Radial- und Axiallüfter (etwa 5015-Radiallüfter oder 30 x 10 Axiallüfter); Einlass, Auslass und Schraubenlöcher können hinausreichen, um eine Wand zu durchschneiden |
 | `layerling_create_folding_handle` | setzt einen Klappgriff, wie {{ui:shape.foldingHandle}} in der Formenbibliothek: mit Lagern und Stiften fertig gedruckt, auf einer Fläche oder versenkt in einer eigenen Mulde |
+| `layerling_create_french_cleat` | setzt einen French Cleat, wie {{ui:shape.frenchCleat}} in der Formenbibliothek: eine Leiste für die Wand, eine für den Gegenstand oder beide, mit Schräge und gesenkten Schraubenlöchern |
 | `layerling_create_energy_chain` | setzt eine Energiekette, wie {{ui:shape.energyChain}} in der Formenbibliothek: ihre Glieder in einer Spirale in einem Stück gedruckt, 10 × 15 oder 15 × 20, auf Wunsch mit Endstücken und Türen |
 | `layerling_reference_image` | legt ein Referenzbild aus einem Bild an wie {{ui:import.referenceImage}} oder verschiebt, dreht, kalibriert (zwei Punkte des Bildes und ihr wirklicher Abstand), blendet oder sperrt eines - eine Hilfe, die nie exportiert oder gedruckt wird; `trace` macht aus dem dunklen oder hellen Teil einen Skizzenkörper, der darauf steht |
 | `layerling_measure_section` | misst auf einer Schnittebene zwischen zwei Punkten, die am Umriss einrasten – Wandstärken, Spalte, Passungen |
@@ -187,7 +188,7 @@ Die KI arbeitet mit denselben Funktionen wie du, sie läuft über denselben Weg 
 | `layerling_delete_custom_shape` | entfernt eine eigene Form; eingesetzte Körper bleiben |
 | `layerling_show_workplane` | blendet die Platte mit ihrem Gitter aus und wieder ein, etwa für ein Bild der Unterseite (nur die Ansicht) |
 | `layerling_focus_mode` | schaltet den Fokusmodus ein und aus: blendet Titel- und Fußzeile für mehr Platz aus (nur der Rahmen des Editors) |
-| `layerling_view_mode` | schaltet die Vorschau (Leisten und Fenster weg, Arbeitsebene bleibt) oder die Präsentation (nur das Modell, Vollbild) ein und aus |
+| `layerling_view_mode` | schaltet die Vorschau (Leisten und Fenster weg, Arbeitsebene bleibt) oder die Präsentation (nur das Modell, Vollbild) ein und aus; speichert eine Umdrehung als Video oder bewegtes GIF |
 | `layerling_detail_level` | liest oder setzt den Detailgrad von Editor oder Skizze: wie viele Hilfsanzeigen rund um das Modell gezeichnet werden (nur die Ansicht) |
 | `layerling_set_section_view` | schneidet die Ansicht entlang einer Ebene auf, um ins Innere zu sehen (nur die Ansicht, nichts wird zerteilt) |
 | `layerling_measurements` | blendet die Messungen des Maßbands ein oder aus und listet sie mit ihren Längen auf; dazu die Maße um die Auswahl, wie [[Q]]; tippt auch eine Länge für eine Messung ein, die den Körper an ihrem Ende verschiebt wie ein Klick auf ihre Zahl |

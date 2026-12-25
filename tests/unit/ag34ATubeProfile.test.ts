@@ -115,7 +115,10 @@ describe("round 34, 18: a chamfered knurl twisted about a pivot of its own keeps
 describe("round 34, 19: the geometry worker waits for Manifold before building display meshes", () => {
   it("awaits the runtime for every task but file reads and forgets", () => {
     const source = readFileSync("apps/web/src/workers/geometry.worker.ts", "utf8");
-    expect(source).toContain('const MANIFOLD_FREE_TASKS = new Set<GeometryWorkerRequest["task"]>(["stl", "obj", "step", "simplifyForget", "moldCheckForget"]);');
+    expect(source).toContain('const MANIFOLD_FREE_TASKS = new Set<GeometryWorkerRequest["task"]>(["stl", "obj", "step", "simplifyForget", "moldCheckForget", "partColors"]);');
     expect(source).toContain("if (!MANIFOLD_FREE_TASKS.has(request.task)) await getManifoldRuntime().catch(() => null);");
+    // The colours of a cut group's faces are found from surfaces the page has built: no body is built for them there.
+    const partColors = readFileSync("apps/web/src/lib/partColorFaces.ts", "utf8") + readFileSync("apps/web/src/lib/partColorCover.ts", "utf8");
+    expect([...new Set([...partColors.matchAll(/from "([^"]+)"/g)].map((match) => match[1]))].sort()).toEqual(["@/lib/partColorCover", "three", "three-mesh-bvh"]);
   });
 });

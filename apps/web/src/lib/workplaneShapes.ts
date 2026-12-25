@@ -2,6 +2,7 @@ import { MIN_SKADIS_JOINER, MIN_SKADIS_JOINER_PLATE, normalizeSkadisBoard, norma
 import { brailleNaturalSize } from "@/lib/braille";
 import { brickSettings } from "@/lib/brick";
 import { pipeClampPlan } from "@/lib/pipeClampPlan";
+import { houseRoofFittedPitches } from "@/lib/houseRoof";
 import { createLocalId, localIdBase } from "@/lib/localIds";
 import { repairClampedMeshBase } from "@/lib/importedMeshBase";
 import { fieldFormulasEqual } from "@/lib/fieldFormulas";
@@ -288,7 +289,7 @@ export function shapeTaperDimensions(shape: WorkplaneShape) {
  * in festen Massen. Die Liste steht hier, damit das Merkmalsfeld, die
  * Vorschau und die MCP-Bruecke nicht je ihre eigene fuehren.
  */
-const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["egg", "gear", "hirth", "pulley", "bearing", "thread", "spring", "pyramid", "trapezohedron", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "arrow", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "pipeClamp", "patties", "skadis", "vesaPlate", "cagedLadder", "entryStairs", "gratingPlatform", "brick", "braille"]);
+const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["egg", "gear", "hirth", "pulley", "bearing", "thread", "spring", "pyramid", "trapezohedron", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "arrow", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "pipeClamp", "patties", "skadis", "vesaPlate", "cagedLadder", "entryStairs", "houseRoof", "gratingPlatform", "brick", "braille", "profileBar"]);
 
 export function shapeSupportsTaper(kind: WorkplaneShape["kind"]) {
   return !SHAPES_WITHOUT_TAPER.has(kind);
@@ -828,6 +829,25 @@ export function keepsRoundFootprint(shape: Pick<WorkplaneShape, "kind" | "gearTy
   return shape.kind === "cylinder" || shape.kind === "star" || shape.kind === "knurl" || shape.kind === "hirth" || shape.kind === "pulley" || shape.kind === "bearing" || shape.kind === "finishingWasher";
 }
 
+/**
+ * Bodies a size typed or pulled keeps round: those above, and the ones that are a circle with one diameter in their panel
+ * but may be stored as an oval - a screw hole without its slot, a sector and a curved arrow. A stored oval opens as it is
+ * and only the next size given to it alone makes it round, so this is asked where one body is sized and never in
+ * canonicalizeShape. A mesh or exact body made of such a kind keeps the box it was given, unless it is round.
+ */
+export function staysRoundWhenSized(shape: WorkplaneShape): boolean {
+  if (keepsRoundFootprint(shape)) return true;
+  if (shape.groupedShapes?.length) return false;
+  const screwHole = shape.kind === "counterbore" || shape.kind === "countersink" || shape.kind === "doubleCountersink";
+  const circle = (screwHole && !shape.screwHoleSlot) || shape.kind === "sector" || (shape.kind === "arrow" && shape.arrowStyle === "curved");
+  return circle && ((!shape.importedMesh && !shape.cadBrep) || !isOvalFootprint(shape));
+}
+
+/** Whether a body's width and depth differ, though it may be of a kind that is round. */
+export function isOvalFootprint(shape: Pick<WorkplaneShape, "width" | "depth" | "size">) {
+  return Math.abs((shape.width ?? shape.size) - (shape.depth ?? shape.size)) > 1e-6;
+}
+
 /** A part whose size its geometry sets alone: no size handles, and another size does not stick. */
 export function hasFixedSize(shape: Pick<WorkplaneShape, "kind" | "skadisPart" | "braillePlate" | "importedMesh" | "cadBrep" | "groupedShapes"> | null | undefined) {
   if (shape?.kind === "braille" && shape.braillePlate === false && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length) return true;
@@ -941,6 +961,10 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
     const box = eggFootprint(next);
     const size = eggSize(next);
     Object.assign(next, box, { size: Math.max(box.width, box.depth), eggWidth: size.width, eggHeight: size.height });
+  }
+  // A house roof (Discussion #2924) fills its box: after a handle or a typed size its pitches are what the box gives.
+  if (shape.kind === "houseRoof" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length) {
+    Object.assign(next, houseRoofFittedPitches(next, { width: shapeWidth(next), depth: shapeDepth(next), height: next.height }));
   }
   // A pipe clamp (Discussion #2523): its box is always the clamp's own width, depth and minimum-clamped height.
   if (shape.kind === "pipeClamp" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length) {
@@ -1491,6 +1515,13 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.vesaSpacing === b.vesaSpacing &&
     a.vesaHole === b.vesaHole &&
     a.vesaCorner === b.vesaCorner &&
+    a.profileBarType === b.profileBarType &&
+    a.profileBarWeb === b.profileBarWeb &&
+    a.profileBarFlange === b.profileBarFlange &&
+    a.profileBarRadius === b.profileBarRadius &&
+    a.profileBarSlot === b.profileBarSlot &&
+    a.profileBarBore === b.profileBarBore &&
+    a.profileBarClearance === b.profileBarClearance &&
     a.pipeClampDiameter === b.pipeClampDiameter &&
     a.pipeClampPlay === b.pipeClampPlay &&
     a.pipeClampWall === b.pipeClampWall &&
@@ -1527,6 +1558,13 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.ladderHoopThickness === b.ladderHoopThickness &&
     a.ladderCageBars === b.ladderCageBars &&
     a.ladderBarThickness === b.ladderBarThickness &&
+    a.houseRoofType === b.houseRoofType &&
+    a.houseRoofPitch === b.houseRoofPitch &&
+    a.houseRoofLowerPitch === b.houseRoofLowerPitch &&
+    a.houseRoofBreak === b.houseRoofBreak &&
+    a.houseRoofHip === b.houseRoofHip &&
+    a.houseRoofOverhang === b.houseRoofOverhang &&
+    a.houseRoofEdge === b.houseRoofEdge &&
     a.stairsRise === b.stairsRise &&
     a.stairsRisers === b.stairsRisers &&
     a.stairsWidth === b.stairsWidth &&
@@ -1695,6 +1733,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     (a.sbcBoard?.buttonReach ?? 0) === (b.sbcBoard?.buttonReach ?? 0) &&
     JSON.stringify(a.fan ?? null) === JSON.stringify(b.fan ?? null) &&
     JSON.stringify(a.foldingHandle ?? null) === JSON.stringify(b.foldingHandle ?? null) &&
+    JSON.stringify(a.frenchCleat ?? null) === JSON.stringify(b.frenchCleat ?? null) &&
     JSON.stringify(a.energyChain ?? null) === JSON.stringify(b.energyChain ?? null) &&
     JSON.stringify(a.energyChainPart ?? null) === JSON.stringify(b.energyChainPart ?? null) &&
     JSON.stringify(a.toolInsert ?? null) === JSON.stringify(b.toolInsert ?? null) &&
@@ -1718,6 +1757,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.groupedBaseHeight === b.groupedBaseHeight &&
     a.groupOperation === b.groupOperation &&
     a.multicolor === b.multicolor &&
+    Boolean(a.multicolorFromPaint) === Boolean(b.multicolorFromPaint) &&
     a.groupResize === b.groupResize &&
     Boolean(a.hullKeepHoles) === Boolean(b.hullKeepHoles) &&
     // A rib's body, a stencil bridge and a breakaway base are marked for the print check (#1633): a change there is a change.

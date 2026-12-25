@@ -1,4 +1,4 @@
-export type ProjectExportFormat = "stl" | "3mf" | "obj" | "step" | "svg" | "dxf" | "pdf" | "png" | "lyl" | "zip";
+export type ProjectExportFormat = "stl" | "3mf" | "obj" | "step" | "svg" | "dxf" | "pdf" | "png" | "lyl" | "zip" | "mp4" | "webm" | "gif";
 
 /** Maximum base-name length suggested to the browser's save picker (#2345): leaves room for deep Windows folder paths. */
 export const MAX_PICKER_BASE_LENGTH = 64;

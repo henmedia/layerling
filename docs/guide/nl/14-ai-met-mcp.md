@@ -98,7 +98,7 @@ De AI werkt met dezelfde functies als jij, via dezelfde weg als jouw bediening i
 | `layerling_move_object` | verplaatst een object naar een andere plek in de objectenlijst |
 | `layerling_shape_settings` | geeft de instellingen van een of meer soorten vormen, met eenheden en grenzen; de AI zoekt ze op voordat hij ze instelt |
 | `layerling_create_shape` | maakt een vorm: blok, cilinder, tekst (ook gebogen), schroefdraad, tandwiel, schetslichaam en alle andere |
-| `layerling_import_file` | importeert een bestand zoals het importvenster dat doet, een gekleurde OBJ of 3MF als één lichaam per kleur, een 3MF met meerdere objecten als één lichaam per object |
+| `layerling_import_file` | importeert een bestand zoals het importvenster dat doet, een gekleurde OBJ of 3MF als één lichaam per kleur, een 3MF met meerdere objecten als één lichaam per object, een lichaam dat pas met al zijn kleuren samen gesloten is als één beschilderd lichaam |
 | `layerling_add_font` | voegt een eigen lettertype voor tekst toe uit een TrueType-, OpenType- of WOFF-bestand; het blijft in de browser, een ontwerp bewaart alleen A tot Z, a tot z en de andere letters die het gebruikt |
 | `layerling_list_fonts` | somt de ingebouwde en de eigen lettertypen op, met id en naam |
 | `layerling_import_mesh` | brengt een driehoeksmesh in het ontwerp |
@@ -153,6 +153,7 @@ De AI werkt met dezelfde functies als jij, via dezelfde weg als jouw bediening i
 | `layerling_create_sbc_board` | plaatst een SBC-bord op ware grootte, zoals {{ui:shape.sbcBoard}} in de vormenbibliotheek - 27 borden waaronder Raspberry Pi, Pico, Arduino, ESP32 en BIGTREETECH Pi, met gaten en aansluitingen, de speling rond de randaansluitingen, de positie en als gat voor een behuizing |
 | `layerling_create_fan` | plaatst een ventilator op ware grootte, zoals {{ui:shape.fan}} in de vormenbibliotheek - 16 radiaal- en axiaalventilatoren (zoals de 5015-radiaalventilator of de 30 x 10 axiaalventilator); inlaat, uitlaat en schroefgaten kunnen naar buiten reiken om door een wand te snijden |
 | `layerling_create_folding_handle` | plaatst een klapgreep, zoals {{ui:shape.foldingHandle}} in de vormenbibliotheek: kant-en-klaar geprint met lagers en pennen, op een vlak of verzonken in een eigen bak |
+| `layerling_create_french_cleat` | plaatst een French cleat, zoals {{ui:shape.frenchCleat}} in de vormenbibliotheek: een lat voor de muur, een voor het voorwerp of allebei, met een schuine kant en verzonken schroefgaten |
 | `layerling_create_energy_chain` | plaatst een kabelrups, zoals {{ui:shape.energyChain}} in de vormenbibliotheek: de schakels in een spiraal uit één stuk geprint, 10 × 15 of 15 × 20, desgewenst met eindstukken en deurtjes |
 | `layerling_reference_image` | voegt een referentieafbeelding toe uit een afbeelding, zoals {{ui:import.referenceImage}}, of verplaatst, draait, kalibreert (twee punten van de afbeelding en hun werkelijke afstand), vervaagt of vergrendelt er een - een hulpmiddel dat nooit wordt geëxporteerd of geprint; `trace` maakt van het donkere of lichte deel een schetslichaam dat erop staat |
 | `layerling_measure_section` | meet op een doorsnedevlak tussen twee punten die op de contour snappen - wanddikte, spleten, passingen |
@@ -187,7 +188,7 @@ De AI werkt met dezelfde functies als jij, via dezelfde weg als jouw bediening i
 | `layerling_delete_custom_shape` | verwijdert een eigen vorm; ingevoegde lichamen blijven staan |
 | `layerling_show_workplane` | verbergt en toont de plaat met zijn raster, bijvoorbeeld voor een afbeelding van de onderkant (alleen de weergave) |
 | `layerling_focus_mode` | zet de focusmodus aan en uit: verbergt de titelregel en de voettekst voor meer ruimte (alleen het kader van de editor) |
-| `layerling_view_mode` | zet het voorbeeld (balken en panelen weg, werkvlak blijft) of de presentatie (alleen het model, volledig scherm) aan en uit |
+| `layerling_view_mode` | zet het voorbeeld (balken en panelen weg, werkvlak blijft) of de presentatie (alleen het model, volledig scherm) aan en uit; slaat één omwenteling op als video of bewegende GIF |
 | `layerling_detail_level` | leest of zet het detailniveau van de editor of de schets: hoeveel hulpmiddelen rond het model worden getekend (alleen de weergave) |
 | `layerling_set_section_view` | snijdt de weergave open langs een vlak om naar binnen te kijken (alleen de weergave, er wordt niets doorgesneden) |
 | `layerling_measurements` | toont of verbergt de metingen van het meetlint en somt ze op met hun lengtes, en verbergt of toont de maten rond de selectie zoals [[Q]], en typt een lengte voor een ervan, die het lichaam aan het uiteinde verschuift zoals een klik op het getal |

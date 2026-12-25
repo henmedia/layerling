@@ -249,11 +249,13 @@ import { DEFAULT_WASHER_SIZE, washerTubeFields } from "@/lib/washerSizes";
 import { getLanguage, t, translate, type MessageKey } from "@/lib/i18n";
 import type { Language } from "@/lib/languages";
 import { pictureFrameNaturalSize } from "@/lib/pictureFrameShape";
+import { DEFAULT_PROFILE_BAR_CLEARANCE, normalizeProfileBarClearance, normalizeProfileBarType, profileBarStartFields, profileBarStartSize } from "@/lib/profileBar";
 import { DEFAULT_VESA_CORNER, DEFAULT_VESA_HOLE, DEFAULT_VESA_THICKNESS, normalizeVesaHole, normalizeVesaSpacing, vesaDefaultSize, normalizeVesaCorner } from "@/lib/vesaPlate";
 import { cagedLadderNaturalSize, cagedLadderSettings, DEFAULT_CAGED_LADDER_HEIGHT } from "@/lib/cagedLadder";
 import { entryStairsNaturalSize, entryStairsSettings } from "@/lib/entryStairs";
+import { houseRoofSettings, houseRoofStartSize } from "@/lib/houseRoof";
 import { gratingPlatformNaturalSize, gratingPlatformSettings } from "@/lib/gratingPlatform";
-import { BRICK_LIBRARY_ENTRIES, brickEntrySettings, brickNaturalSize } from "@/lib/brick";
+import { BRICK_LIBRARY_ENTRIES, brickEntrySettings, brickIsCutter, brickNaturalSize } from "@/lib/brick";
 import { brailleNaturalSize, brailleSettings, translateGrade2SyncIfLoaded } from "@/lib/braille";
 
 function brailleInitialSettings(customization?: ShapeCustomization) {
@@ -331,6 +333,7 @@ const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   trapezohedron: "shape.trapezohedron",
   wedge: "shape.wedge",
   cove: "shape.cove",
+  profileBar: "shape.profileBar",
   pictureFrame: "shape.pictureFrame",
   windowFrame: "shape.windowFrame",
   vesaPlate: "shape.vesaPlate",
@@ -339,6 +342,7 @@ const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   pipeClamp: "shape.pipeClamp",
   cagedLadder: "shape.cagedLadder",
   entryStairs: "shape.entryStairs",
+  houseRoof: "shape.houseRoof",
   gratingPlatform: "shape.gratingPlatform",
   // Building bricks (brick.ts): the kind's own entry is the 2 x 4 brick, every other entry is named after its type.
   brick: "shape.brick",
@@ -373,6 +377,9 @@ const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   "brick-axleHole": "brick.entry.axleHole",
   "brick-gutter": "brick.entry.gutter",
   "brick-steps": "brick.entry.steps",
+  "brick-studHoles": "brick.type.studHoles",
+  "brick-undersideHole": "brick.type.undersideHole",
+  "brick-looseStuds": "brick.type.looseStuds",
   // Building parts (archPartShape.ts): one entry per style of the catalogue, named after the style.
   archPart: "archPart.cat.klassisch",
   "archPart-cottage": "archPart.cat.cottage",
@@ -391,6 +398,7 @@ const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   sbcBoard: "shape.sbcBoard",
   fan: "shape.fan",
   foldingHandle: "shape.foldingHandle",
+  frenchCleat: "shape.frenchCleat",
   energyChain: "shape.energyChain",
   roof: "shape.roof",
   "round-roof": "shape.roundRoof",
@@ -508,6 +516,8 @@ export const toolbarShapeAssets: ToolbarShapeAsset[] = [
   { id: "gratingPlatform", name: "Grating platform", src: "assets/editor/shape-icons-gray/gratingPlatform.png", menuIcon: "assets/editor/shape-icons-gray/gratingPlatform.png", kind: "gratingPlatform", color: "#8f969c" },
   { id: "vesaPlate75", name: "VESA plate", src: "assets/editor/shape-icons-gray/vesaPlate.png", menuIcon: "assets/editor/shape-icons-gray/vesaPlate.png", kind: "vesaPlate", color: "#7d8a96" },
   { id: "brick", name: "Building brick", src: "assets/editor/shape-icons-gray/brick.png", menuIcon: "assets/editor/shape-icons-gray/brick.png", kind: "brick", color: "#c9302c" },
+  { id: "houseRoof", name: "House roof", src: "assets/editor/shape-icons-gray/houseRoof.png", menuIcon: "assets/editor/shape-icons-gray/houseRoof.png", kind: "houseRoof", color: "#a65a42" },
+  { id: "profileBar", name: "Profile bar", src: "assets/editor/shape-icons-gray/profileBar.png", menuIcon: "assets/editor/shape-icons-gray/profileBar.png", kind: "profileBar", color: "#8794a0" },
   { id: "ruler", name: "Ruler", src: "assets/editor/shape-icons-gray/ruler.png", menuIcon: "assets/editor/shape-icons-gray/ruler.png", kind: "ruler", color: "#f2e4b8" },
 ];
 /**
@@ -601,6 +611,19 @@ export const foldingHandleAsset: ToolbarShapeAsset = {
   menuIcon: "assets/editor/shape-icons-gray/foldingHandle.png",
   kind: "box",
   color: "#3d7fbf",
+};
+
+/**
+ * The French cleat (Discussion #1625): a rail for the wall and one for what hangs on it, hooked together by their
+ * bevels. The library entry places the default pair; the kind only names its picture.
+ */
+export const frenchCleatAsset: ToolbarShapeAsset = {
+  id: "frenchCleat",
+  name: "French cleat",
+  src: "assets/editor/shape-icons-gray/frenchCleat.png",
+  menuIcon: "assets/editor/shape-icons-gray/frenchCleat.png",
+  kind: "box",
+  color: "#b07a45",
 };
 
 /**
@@ -740,6 +763,20 @@ export const vesaPlate100Asset: ToolbarShapeAsset = {
   kind: "vesaPlate",
   color: "#7d8a96",
 };
+/** A new profile bar's settings: those asked for or saved, the rest what its type and size start with. */
+function profileBarNewFields(customization: ShapeCustomization, width: number, height: number): Partial<WorkplaneShape> {
+  const start = profileBarStartFields(normalizeProfileBarType(customization.profileBarType), width, height);
+  const slotted = start.profileBarType === "slotted";
+  return {
+    profileBarType: start.profileBarType,
+    profileBarWeb: customization.profileBarWeb ?? start.profileBarWeb,
+    profileBarFlange: customization.profileBarFlange ?? start.profileBarFlange,
+    profileBarRadius: customization.profileBarRadius ?? start.profileBarRadius,
+    profileBarSlot: slotted ? customization.profileBarSlot ?? start.profileBarSlot : undefined,
+    profileBarBore: slotted ? customization.profileBarBore ?? start.profileBarBore : undefined,
+    profileBarClearance: normalizeProfileBarClearance(customization.profileBarClearance),
+  };
+}
 /** The pattern a VESA plate of this library entry starts with: an asked-for one wins (an MCP request names it). */
 function vesaAssetSpacing(asset: Pick<ShapeAsset, "id">, customization: ShapeCustomization) {
   return customization.vesaSpacing !== undefined ? normalizeVesaSpacing(customization.vesaSpacing) : asset.id === "vesaPlate100" ? 100 : 75;
@@ -914,6 +951,7 @@ const BRICK_ENTRY_NAMES: Record<string, string> = {
   "brick-hinge": "Hinge plate", "brick-hingeWide": "Wide hinge plate",
   "brick-axleHole": "Plate with axle hole",
   "brick-gutter": "Gutter", "brick-steps": "Steps",
+  "brick-studHoles": "Stud holes", "brick-undersideHole": "Underside hollow", "brick-looseStuds": "Studs only",
 };
 
 /** The building bricks (brick.ts) in the library: an entry per type in a common size; the panel makes any size of it. */
@@ -924,9 +962,11 @@ export const brickLibraryAssets: ToolbarShapeAsset[] = BRICK_LIBRARY_ENTRIES.fil
   menuIcon: `assets/editor/shape-icons-gray/${entry.id}.png`,
   kind: "brick",
   color: entry.color,
+  // The adapters that are taken out of a shape start as holes.
+  ...(brickIsCutter(brickEntrySettings(entry.id).brickType) ? { hole: true } : {}),
 }));
 
-export const libraryShapeAssets: ToolbarShapeAsset[] = [threadInsertLibraryAsset, magnetPocketLibraryAsset, ...toolbarShapeAssets.flatMap((asset) => (asset.id === "text" ? [asset, nameTagAsset, iconTagAsset, qrCodeAsset] : asset.id === "gridfinity" ? [asset, toolInsertAsset] : asset.id === "port" ? [asset, sbcBoardAsset, fanAsset, energyChainAsset] : asset.id === "hinge" ? [asset, foldingHandleAsset] : asset.id === "finishingWasher" ? [washerAsset, asset] : asset.id === "gear" ? [asset, wormGearSetAsset] : asset.id === "pulley" ? [asset, ropePulleyAsset] : asset.id === "vase" ? [asset, planterAsset, lampshadeAsset] : asset.id === "skadis" ? [asset, skadisBinAsset, skadisCupAsset, skadisBoardAsset, skadisRailAsset, skadisRailPegAsset, skadisOpenGridAsset, skadisOpenGridSnapAsset, skadisOpenGridConnectorAsset, skadisTClipAsset, skadisTClipSeatAsset, skadisJoinerAsset, skadisEdgeJoinerAsset, skadisSnapPegAsset] : asset.id === "round-roof" ? [roofAsset, asset] : asset.id === "archPart" ? [asset, ...archPartLibraryAssets] : asset.id === "brick" ? [asset, ...brickLibraryAssets] : asset.id === "doubleCountersink" ? [] : [asset]))];
+export const libraryShapeAssets: ToolbarShapeAsset[] = [threadInsertLibraryAsset, magnetPocketLibraryAsset, ...toolbarShapeAssets.flatMap((asset) => (asset.id === "text" ? [asset, nameTagAsset, iconTagAsset, qrCodeAsset] : asset.id === "gridfinity" ? [asset, toolInsertAsset] : asset.id === "port" ? [asset, sbcBoardAsset, fanAsset, energyChainAsset] : asset.id === "hinge" ? [asset, foldingHandleAsset] : asset.id === "finishingWasher" ? [washerAsset, asset] : asset.id === "gear" ? [asset, wormGearSetAsset] : asset.id === "pulley" ? [asset, ropePulleyAsset] : asset.id === "vase" ? [asset, planterAsset, lampshadeAsset] : asset.id === "skadis" ? [asset, skadisBinAsset, skadisCupAsset, skadisBoardAsset, skadisRailAsset, skadisRailPegAsset, skadisOpenGridAsset, skadisOpenGridSnapAsset, skadisOpenGridConnectorAsset, skadisTClipAsset, skadisTClipSeatAsset, skadisJoinerAsset, skadisEdgeJoinerAsset, skadisSnapPegAsset, frenchCleatAsset] : asset.id === "round-roof" ? [roofAsset, asset] : asset.id === "archPart" ? [asset, ...archPartLibraryAssets] : asset.id === "brick" ? [asset, ...brickLibraryAssets] : asset.id === "doubleCountersink" ? [] : [asset]))];
 
 /**
  * The colour a new shape of this asset starts with: the asset's own, unless the shape
@@ -1020,6 +1060,10 @@ export function shapeAssetDefaultDimensions(kind: ShapeKind) {
     // The N-scale silo ladder of Discussion #2571: 45 mm high, its width and depth those its settings give.
     return { ...cagedLadderNaturalSize({}), height: DEFAULT_CAGED_LADDER_HEIGHT };
   }
+  if (kind === "houseRoof") {
+    // Discussion #2924: over a house of 80 x 56 mm, as high as its pitch makes it.
+    return houseRoofStartSize({});
+  }
   if (kind === "entryStairs") {
     // The N-scale stairs of Discussion #2602: the box is what the settings give, handrails included.
     return entryStairsNaturalSize({});
@@ -1042,6 +1086,10 @@ export function shapeAssetDefaultDimensions(kind: ShapeKind) {
   if (kind === "cove") {
     // A strip for an inside corner: both sides 10 mm, so the hollow is a quarter circle, and 40 mm long.
     return { width: 10, depth: 40, height: 10 };
+  }
+  if (kind === "profileBar") {
+    // An I beam of 20 x 20 mm, 60 mm long (Discussion #3039).
+    return profileBarStartSize({});
   }
   if (kind === "polygon") {
     // Breite und Tiefe im Verhaeltnis des Vielecks, damit der Sechskant beim
@@ -1279,6 +1327,9 @@ export function shapeAssetSpecialDefaults(kind: ShapeKind, dimensions = shapeAss
       honeycombWallThickness: DEFAULT_HONEYCOMB_WALL_THICKNESS,
       honeycombFrameWidth: DEFAULT_HONEYCOMB_FRAME_WIDTH,
     };
+  }
+  if (kind === "profileBar") {
+    return { ...profileBarStartFields("i", dimensions.width, dimensions.height), profileBarClearance: DEFAULT_PROFILE_BAR_CLEARANCE };
   }
   if (kind === "vesaPlate") {
     return { vesaHole: DEFAULT_VESA_HOLE, vesaCorner: DEFAULT_VESA_CORNER };
@@ -1616,6 +1667,13 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     vesaSpacing: shape.vesaSpacing,
     vesaHole: shape.vesaHole,
     vesaCorner: shape.vesaCorner,
+    profileBarType: shape.profileBarType,
+    profileBarWeb: shape.profileBarWeb,
+    profileBarFlange: shape.profileBarFlange,
+    profileBarRadius: shape.profileBarRadius,
+    profileBarSlot: shape.profileBarSlot,
+    profileBarBore: shape.profileBarBore,
+    profileBarClearance: shape.profileBarClearance,
     pipeClampDiameter: shape.pipeClampDiameter,
     pipeClampPlay: shape.pipeClampPlay,
     pipeClampWall: shape.pipeClampWall,
@@ -1652,6 +1710,13 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     ladderHoopThickness: shape.ladderHoopThickness,
     ladderCageBars: shape.ladderCageBars,
     ladderBarThickness: shape.ladderBarThickness,
+    houseRoofType: shape.houseRoofType,
+    houseRoofPitch: shape.houseRoofPitch,
+    houseRoofLowerPitch: shape.houseRoofLowerPitch,
+    houseRoofBreak: shape.houseRoofBreak,
+    houseRoofHip: shape.houseRoofHip,
+    houseRoofOverhang: shape.houseRoofOverhang,
+    houseRoofEdge: shape.houseRoofEdge,
     stairsRise: shape.stairsRise,
     stairsRisers: shape.stairsRisers,
     stairsWidth: shape.stairsWidth,
@@ -2029,7 +2094,7 @@ const KNOWN_SHAPE_KINDS: Record<ShapeKind, true> = {
   star: true, heart: true, crescent: true, sector: true, gear: true, hirth: true, pulley: true, bearing: true, patties: true, honeycomb: true, hinge: true,
   knurl: true, dovetail: true, skadis: true, screwBoss: true, snapFit: true, latch: true, rib: true, counterbore: true, countersink: true,
   doubleCountersink: true, finishingWasher: true, teardrop: true, keyhole: true, arrow: true, port: true, loft: true, vase: true, thread: true, spring: true,
-  gridfinity: true, ring: true, wedge: true, cove: true, archPart: true, pictureFrame: true, windowFrame: true, vesaPlate: true, pipeClamp: true, cagedLadder: true, entryStairs: true, gratingPlatform: true, brick: true, braille: true,
+  gridfinity: true, ring: true, wedge: true, cove: true, profileBar: true, archPart: true, pictureFrame: true, windowFrame: true, vesaPlate: true, pipeClamp: true, cagedLadder: true, entryStairs: true, houseRoof: true, gratingPlatform: true, brick: true, braille: true,
   polygon: true, icosahedron: true, ruler: true, mesh: true,
 };
 
@@ -2092,8 +2157,12 @@ export function makeShapeFromAsset(
           : asset.kind === "pictureFrame" ? pictureFrameNaturalSize(undefined)
           // A VESA plate starts as large as its pattern asks, 5 mm thick.
           : asset.kind === "vesaPlate" ? { ...vesaDefaultSize(vesaAssetSpacing(asset, customization)), height: DEFAULT_VESA_THICKNESS }
+          // A profile bar starts at its type's size; a slotted one is square (Discussion #3039).
+          : asset.kind === "profileBar" ? profileBarStartSize(customization)
           // A caged ladder starts as wide and deep as its settings make it.
           : asset.kind === "cagedLadder" ? { ...cagedLadderNaturalSize(customization), height: DEFAULT_CAGED_LADDER_HEIGHT }
+          // A house roof starts as high as its pitch makes it over the ground plan asked for.
+          : asset.kind === "houseRoof" ? houseRoofStartSize(customization)
           // Entry stairs start as large as their settings make them.
           : asset.kind === "entryStairs" ? entryStairsNaturalSize(customization)
           // So does a grating platform.
@@ -2373,7 +2442,8 @@ export function makeShapeFromAsset(
     name: asset.name,
     kind: asset.kind,
     color: shapeAssetColor(asset, customization),
-    hole: asset.hole,
+    // A saved default can make another type of a brick than the entry's: a hole goes by the type that comes out.
+    hole: asset.kind === "brick" ? brickIsCutter(brickEntrySettings(asset.id, customization).brickType) || undefined : asset.hole,
     x: point?.x ?? 0,
     z: point?.z ?? 0,
     elevation: point?.elevation ?? 0,
@@ -2600,6 +2670,7 @@ export function makeShapeFromAsset(
     windowFrameRows: asset.kind === "windowFrame" ? normalizeWindowFrameCount(customization.windowFrameRows, DEFAULT_WINDOW_FRAME_ROWS) : undefined,
     windowFrameBorder: asset.kind === "windowFrame" ? normalizeWindowFrameBar(customization.windowFrameBorder, DEFAULT_WINDOW_FRAME_BORDER) : undefined,
     windowFrameDivider: asset.kind === "windowFrame" ? normalizeWindowFrameBar(customization.windowFrameDivider, DEFAULT_WINDOW_FRAME_DIVIDER) : undefined,
+    ...(asset.kind === "profileBar" ? profileBarNewFields(customization, width, height) : {}),
     vesaSpacing: asset.kind === "vesaPlate" ? vesaAssetSpacing(asset, customization) : undefined,
     vesaHole: asset.kind === "vesaPlate" ? normalizeVesaHole(customization.vesaHole) : undefined,
     vesaCorner: asset.kind === "vesaPlate" ? normalizeVesaCorner(customization.vesaCorner, width, depth, vesaAssetSpacing(asset, customization), normalizeVesaHole(customization.vesaHole)) : undefined,
@@ -2622,6 +2693,8 @@ export function makeShapeFromAsset(
     pipeClampScrewRows: asset.kind === "pipeClamp" ? normalizePipeClampScrewRows(customization.pipeClampScrewRows) : undefined,
     // A caged ladder starts with every setting written down, so the panel, the file and MCP all see them.
     ...(asset.kind === "cagedLadder" ? cagedLadderSettings(customization) : {}),
+    // So does a house roof.
+    ...(asset.kind === "houseRoof" ? houseRoofSettings(customization) : {}),
     // So do entry stairs.
     ...(asset.kind === "entryStairs" ? entryStairsSettings(customization) : {}),
     // And a grating platform.
@@ -2918,13 +2991,14 @@ const GENERATED_NAME_KEYS: Record<string, MessageKey> = {
   "Name tag": "shape.nameTag",
   Fan: "shape.fan",
   "Folding handle": "shape.foldingHandle",
+  "French cleat": "shape.frenchCleat",
   "SBC board": "sbcBoard.title",
   "Thread insert": "threadInsert.title",
   "Magnet pocket": "magnetPocket.title",
 };
 
 /**
- * The parts inside a fan, a folding handle, an SBC board and a name tag, seen once such a group is opened. Everyday
+ * The parts inside a fan, a folding handle, a French cleat, an SBC board and a name tag, seen once such a group is opened. Everyday
  * words, so they are only shown in the language: a part someone called "Plate" or "Body" still counts as named by
  * hand, and a group goes on being called after it.
  */
@@ -2939,6 +3013,9 @@ const PART_NAME_KEYS: Record<string, MessageKey> = {
   Pin: "foldingHandle.part.pin",
   Bar: "foldingHandle.part.bar",
   Tray: "foldingHandle.part.tray",
+  Rail: "frenchCleat.part.rail",
+  Bevel: "frenchCleat.part.bevel",
+  "Screw hole": "frenchCleat.part.screwHole",
   Plate: "cookieCutter.part.plate",
   Corner: "sketch.corner",
   Hole: "outliner.hole",

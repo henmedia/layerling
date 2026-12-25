@@ -133,14 +133,18 @@ async function hashOf(response) {
   return Array.from(new Uint8Array(digest).slice(0, 8), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-// A copy of this very file in a version kept from before: a file whose name carries its content as it is,
-// any other only if its content hash is the one this version has.
+// Whether a file is what this version was built with. A transfer cut short can arrive as a complete answer, and a
+// file under /_next/static/ is never asked for again once it is stored (Issue #3036).
+async function isIntact(path, response) {
+  return !HASHES[path] || (await hashOf(response)) === HASHES[path];
+}
+
+// A copy of this very file in a version kept from before, only if its content hash is the one this version has.
 async function storedCopy(path, olderCaches) {
   for (const older of olderCaches) {
     const stored = await older.match(path);
     if (!stored || !stored.ok) continue;
-    if (isImmutable(path)) return stored;
-    if (HASHES[path] && (await hashOf(stored)) === HASHES[path]) return stored;
+    if (HASHES[path] ? await isIntact(path, stored) : isImmutable(path)) return stored;
   }
   return null;
 }
@@ -171,7 +175,8 @@ self.addEventListener("install", (event) => {
     const olderCaches = await Promise.all(olderNames.reverse().map((name) => caches.open(name)));
     const addedGuideKeys = [];
     const store = async (path, target, key, trackGuide = false) => {
-      if (await target.match(key)) return;
+      const present = await target.match(key);
+      if (present && (await isIntact(path, present))) return;
       const stored = await storedCopy(path, olderCaches);
       if (stored) {
         await target.put(key, stored);
@@ -180,9 +185,18 @@ self.addEventListener("install", (event) => {
       }
       // "no-cache" asks the server, so the offline copy never mixes in an older
       // file the browser still had in its normal cache.
-      const response = await fetch(new Request(path, { cache: "no-cache" }));
+      let response = await fetch(new Request(path, { cache: "no-cache" }));
+      // Not the file this version was built with: asked for once more, past the browser's own cache.
+      let intact = response.ok && (await isIntact(path, response));
+      if (response.ok && !intact) {
+        response = await fetch(new Request(path, { cache: "reload" }));
+        intact = response.ok && (await isIntact(path, response));
+      }
       // As cache.addAll did: one file missing and the new version does not take over.
       if (!response.ok) throw new Error("Could not store " + path + " for offline use: " + response.status);
+      // Nor with a damaged file that would be served from here for good. The others come fresh from the server while
+      // online, and a server in between may add to a page: those are kept as they come.
+      if (isImmutable(path) && !intact) throw new Error("Could not store " + path + " for offline use: damaged");
       await target.put(key, response);
       if (trackGuide) addedGuideKeys.push(key);
     };

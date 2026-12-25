@@ -98,7 +98,7 @@ KI-en arbeider med de samme funksjonene som deg, gjennom den samme veien som nå
 | `layerling_move_object` | flytter et objekt til en annen plass i objektlisten |
 | `layerling_shape_settings` | gir innstillingene for én eller flere typer former, med enheter og grenser; KI-en slår dem opp før den setter dem |
 | `layerling_create_shape` | oppretter en form: boks, sylinder, tekst (også buet), gjenge, tannhjul, skisselegeme og alle de andre |
-| `layerling_import_file` | importerer en fil slik importvinduet gjør, en farget OBJ eller 3MF som ett legeme per farge, og en 3MF med flere objekter som ett legeme per objekt |
+| `layerling_import_file` | importerer en fil slik importvinduet gjør, en farget OBJ eller 3MF som ett legeme per farge, og en 3MF med flere objekter som ett legeme per objekt, et legeme som først er lukket med alle fargene sine samlet, som ett malt legeme |
 | `layerling_add_font` | legger til en egen skrifttype for tekst fra en TrueType-, OpenType- eller WOFF-fil; den blir i nettleseren, og et design beholder bare bokstavene det bruker |
 | `layerling_list_fonts` | lister opp de innebygde skrifttypene og dine egne, med id og navn |
 | `layerling_import_mesh` | legger et trekantnett inn i designet |
@@ -153,6 +153,7 @@ KI-en arbeider med de samme funksjonene som deg, gjennom den samme veien som nå
 | `layerling_create_sbc_board` | plasserer et SBC-kort i virkelig størrelse, som {{ui:shape.sbcBoard}} i formbiblioteket – 27 kort inkludert Raspberry Pi, Pico, Arduino, ESP32 og BIGTREETECH Pi, med hullene og kontaktene sine, klaringen rundt kantkontaktene, plasseringen og som et hull for å skjære ut et kabinett |
 | `layerling_create_fan` | plasserer en vifte i virkelig størrelse, som {{ui:shape.fan}} i formbiblioteket – 16 radialvifter og aksialvifter (for eksempel 5015-radialviften eller 30 x 10-aksialviften); innløpet, utløpet og skruehullene kan rekke utover for å skjære gjennom en vegg |
 | `layerling_create_folding_handle` | plasserer et sammenleggbart bærehåndtak, som {{ui:shape.foldingHandle}} i formbiblioteket: skrives ut ferdig på plass med fester og pinner, på en flate eller nedsenket i en egen fordypning |
+| `layerling_create_french_cleat` | plasserer en French cleat, som {{ui:shape.frenchCleat}} i formbiblioteket: en list til veggen, en til gjenstanden eller begge, med skrå kant og konisk senkede skruehull |
 | `layerling_create_energy_chain` | plasserer en kabelkjede, som {{ui:shape.energyChain}} i formbiblioteket: leddene i en spiral skrevet ut i ett stykke, 10 × 15 eller 15 × 20, med endestykker og luker om ønsket |
 | `layerling_reference_image` | legger til et referansebilde fra en bildefil, slik {{ui:import.referenceImage}} gjør, eller flytter, dreier, kalibrerer (to punkter på bildet og den virkelige avstanden mellom dem), demper eller låser et – et hjelpemiddel som aldri eksporteres eller skrives ut; `trace` gjør den mørke eller lyse delen om til et skisselegeme som står oppå det |
 | `layerling_measure_section` | måler på et snittplan mellom to punkter som fester seg til omrisset – veggtykkelser, spalter, pasninger |
@@ -187,7 +188,7 @@ KI-en arbeider med de samme funksjonene som deg, gjennom den samme veien som nå
 | `layerling_delete_custom_shape` | fjerner en egen form; legemer som allerede er satt inn, blir værende |
 | `layerling_show_workplane` | skjuler og viser platen med rutenettet sitt, for eksempel for et bilde av undersiden (bare visningen) |
 | `layerling_focus_mode` | slår fokusmodus av og på: skjuler tittelraden og bunnteksten for å gi mer plass (bare rammen rundt editoren) |
-| `layerling_view_mode` | slår forhåndsvisningen (linjer og paneler borte, arbeidsplanet blir) eller presentasjonen (bare modellen, fullskjerm) av og på |
+| `layerling_view_mode` | slår forhåndsvisningen (linjer og paneler borte, arbeidsplanet blir) eller presentasjonen (bare modellen, fullskjerm) av og på; lagrer én omdreining som video eller animert GIF |
 | `layerling_detail_level` | leser av eller stiller inn detaljnivået i editoren eller skissen: hvor mange hjelpevisninger som tegnes rundt modellen (bare visningen) |
 | `layerling_set_section_view` | skjærer visningen åpen langs et plan for å se innvendig (bare visningen, ingenting blir delt opp) |
 | `layerling_measurements` | viser eller skjuler målingene til målebåndet og lister dem opp med lengdene sine, skjuler eller viser målene rundt utvalget som [[Q]], og skriver inn en lengde for én av dem, noe som flytter legemet i enden akkurat som et klikk på tallet |

@@ -260,6 +260,12 @@ STL 是由三角形組成的網格，非常大的網格會讓編輯器變慢、�
 
 更多：[layerling 感覺很慢的時候](chapter:view-and-workplane#when-layerling-feels-slow)
 
+### layerling 提示它的一部分無法載入。怎麼辦？
+
+程式的某個檔案沒有送達，或者它在你電腦上的副本已損壞。你儲存的設計不受影響。在連上網路的情況下回到起始頁，再次開啟設計：layerling 會自己從伺服器重新取得損壞的檔案。如果訊息仍然出現，請完全關閉 layerling，幾分鐘後再啟動。不要為此清除瀏覽器資料：你的設計也會一併被刪除。
+
+更多：[更新](chapter:offline-and-install#updates)
+
 ### 3D 檢視一直空白，或訊息說它無法啟動。怎麼辦？
 
 瀏覽器無法啟動負責繪製 3D 檢視的 WebGL。原因出在瀏覽器或顯示卡驅動程式，不在你的設計，你儲存的設計也不會被刪除。關閉其他含有 3D 內容的分頁並重新啟動瀏覽器、開啟硬體加速；如果某項隱私設定或擴充功能擋住了 WebGL，請允許它；並更新瀏覽器和顯示卡驅動程式。換一個瀏覽器是快速的測試方法。
@@ -498,11 +504,23 @@ layerling 的 3MF 不帶自己的板：Bambu Studio 和 OrcaSlicer 只會連同�
 
 更多：[多色上色](chapter:shapes#painting-in-several-colours)
 
+### 怎樣列印 TPU 和 PETG 這樣的兩種材料，讓它們牢固地連在一起？
+
+在切片軟體中開啟 **beam interlocking**（樑互鎖）：在兩種線材接觸的地方，它會把各自的樑列印進對方，並每隔幾層改變方向。OrcaSlicer、Bambu Studio 和 PrusaSlicer 2.9 都有這個功能，預設關閉。layerling 這邊需要兩個無間隙接觸的實體：用{{ui:editor.tool.split}}切開零件，把{{ui:split.connectors}}設為{{ui:split.connectors.none}}，給每一半設定各自的顏色，然後匯出 3MF。在切片軟體中，讓兩者保持為同一個物件的零件。如果希望模型本身也能把它們扣住，請改選{{ui:split.connectors.dovetail}}，把{{ui:split.connectorClearance}}設為 0，並關閉{{ui:split.dovetailChamfers}}。請先列印一個小測試件，因為並非每對材料都結合得一樣好。
+
+更多：[分割](chapter:solids-and-holes#splitting)
+
 ### 我的零件裝不進彼此。需要多少間隙？
 
 通常是 0.2 到 0.4 mm，視印表機而定。配合測試可以量出它：列印有七個孔的小板，找出插銷在裡面還轉得動的最緊的孔，把這個值填為你的印表機間隙。之後新建的蓋子、鳩尾榫和螺紋都會以它為起點。
 
 更多：[印表機間隙：配合測試](chapter:printing#your-printer-s-play-the-fit-test)
+
+### 列印前可以檢查活動零件嗎？
+
+layerling 不模擬運動、關節或流動，但您可以逐一位置檢查零件。{{ui:editor.tool.clearance}} 會顯示每一對零件是否重疊、接觸或過緊。對於會轉動的零件，請用 {{ui:editor.tool.rotationPivot}} 把旋轉中心放到軸線上，在 {{ui:inspector.rotation}} 中輸入角度，然後再次檢查。這樣只能發現您試過的位置上的碰撞。
+
+更多：[檢查間隙](chapter:measuring-and-notes#checking-clearance), [旋轉與設定旋轉中心](chapter:select-and-arrange#rotating-and-setting-the-pivot)
 
 ### 為什麼 layerling 說某個零件放不進印表機？
 

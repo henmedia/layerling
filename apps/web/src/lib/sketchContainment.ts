@@ -48,50 +48,152 @@ export function polygonInside(inner: readonly PlanePoint[], outer: readonly Plan
   return inside > 0;
 }
 
-export type NestedRecord<T> = { item: T; polygon: readonly PlanePoint[]; area: number };
+/** How far the finer steps may lie off a curve, in mm, that tell whether an outline reaches out of another. */
+export const NESTING_SAGITTA = 0.01;
+/** Rows the look at what reaches out is taken in. */
+export const REACH_ROWS = 128;
+/** From this share of its area outside the other on, an outline is no hole of it but lies across it. */
+const REACH_SHARE = 0.02;
+/** How many sides over all rows that look may cost in a drawing; past it every pair keeps the answer of its corners. */
+export const REACH_BUDGET = 8_000_000;
+
+/**
+ * Whether a good part of `inner` lies outside `outer`, though all its corners lie in it: a bar laid across the opening of a
+ * U. Asked by the area, row by row: a sound hole whose curve runs close over a corner of its outline crosses it in
+ * straight steps too, but only by a hair. Both read finely, within NESTING_SAGITTA of their curves.
+ */
+export function reachesOut(inner: readonly PlanePoint[], outer: readonly PlanePoint[]) {
+  let minZ = Infinity, maxZ = -Infinity, round = 0;
+  inner.forEach((point, index) => {
+    const next = inner[(index + 1) % inner.length];
+    minZ = Math.min(minZ, point.z);
+    maxZ = Math.max(maxZ, point.z);
+    round += Math.hypot(next.x - point.x, next.z - point.z);
+  });
+  const row = (maxZ - minZ) / REACH_ROWS;
+  const crossings = (polygon: readonly PlanePoint[], z: number) => {
+    const at: number[] = [];
+    for (let index = 0, last = polygon.length - 1; index < polygon.length; last = index, index += 1) {
+      const [a, b] = [polygon[last], polygon[index]];
+      if ((a.z > z) !== (b.z > z)) at.push(a.x + ((z - a.z) / (b.z - a.z)) * (b.x - a.x));
+    }
+    return at.sort((one, other) => one - other);
+  };
+  let whole = 0;
+  let within = 0;
+  for (let index = 0; index < REACH_ROWS; index += 1) {
+    const z = minZ + (index + 0.5) * row;
+    const mine = crossings(inner, z);
+    const theirs = crossings(outer, z);
+    for (let at = 0; at + 1 < mine.length; at += 2) {
+      whole += mine[at + 1] - mine[at];
+      for (let other = 0; other + 1 < theirs.length; other += 2) within += Math.max(0, Math.min(mine[at + 1], theirs[other + 1]) - Math.max(mine[at], theirs[other]));
+    }
+  }
+  const outside = (whole - within) * row;
+  return outside > REACH_SHARE * whole * row && outside > 2 * NESTING_SAGITTA * round;
+}
+
+/**
+ * Whether a side of `outer` touches a side of `inner` or crosses it. Where none does, an outline with a corner in the other
+ * lies in it whole, and the look at its area can be saved: that is every ordinary hole. The sides of `inner` are listed by
+ * rows, so that two detailed outlines close to each other are not asked side by side.
+ */
+function sidesTouch(inner: readonly PlanePoint[], outer: readonly PlanePoint[], box: { minX: number; maxX: number; minZ: number; maxZ: number }) {
+  const turn = (a: PlanePoint, b: PlanePoint, point: PlanePoint) => (b.x - a.x) * (point.z - a.z) - (b.z - a.z) * (point.x - a.x);
+  const rowCount = Math.min(1024, inner.length);
+  const row = (z: number) => Math.min(rowCount - 1, Math.max(0, Math.floor(((z - box.minZ) / (box.maxZ - box.minZ)) * rowCount) || 0));
+  let rows: number[][] | null = null;
+  for (let index = 0, last = outer.length - 1; index < outer.length; last = index, index += 1) {
+    const [a, b] = [outer[last], outer[index]];
+    const [minX, maxX, minZ, maxZ] = [Math.min(a.x, b.x), Math.max(a.x, b.x), Math.min(a.z, b.z), Math.max(a.z, b.z)];
+    if (maxX < box.minX || minX > box.maxX || maxZ < box.minZ || minZ > box.maxZ) continue;
+    if (!rows) {
+      rows = Array.from({ length: rowCount }, () => []);
+      for (let at = 0, before = inner.length - 1; at < inner.length; before = at, at += 1) {
+        const to = row(Math.max(inner[before].z, inner[at].z));
+        for (let r = row(Math.min(inner[before].z, inner[at].z)); r <= to; r += 1) rows[r].push(at);
+      }
+    }
+    const to = row(maxZ);
+    for (let r = row(minZ); r <= to; r += 1) {
+      for (const at of rows[r]) {
+        const [c, d] = [inner[at === 0 ? inner.length - 1 : at - 1], inner[at]];
+        if (Math.max(c.x, d.x) < minX || Math.min(c.x, d.x) > maxX || Math.max(c.z, d.z) < minZ || Math.min(c.z, d.z) > maxZ) continue;
+        if (turn(a, b, c) * turn(a, b, d) <= 0 && turn(c, d, a) * turn(c, d, b) <= 0) return true;
+      }
+    }
+  }
+  return false;
+}
+
+function outlineBox(polygon: readonly PlanePoint[]) {
+  let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  for (const point of polygon) {
+    if (point.x < minX) minX = point.x;
+    if (point.x > maxX) maxX = point.x;
+    if (point.z < minZ) minZ = point.z;
+    if (point.z > maxZ) maxZ = point.z;
+  }
+  return { minX, maxX, minZ, maxZ };
+}
+
+/** `fine`: the outline read within NESTING_SAGITTA of its curves; without it the polygon is taken as it is. */
+export type NestedRecord<T> = { item: T; polygon: readonly PlanePoint[]; area: number; fine?: () => readonly PlanePoint[] };
+
+/**
+ * For every outline the larger ones it lies in, as indices into `records`. An outline whose corners lie in another but that
+ * reaches out of it between them - a bar across a U - does not lie in it, no more than one pushed over its rim.
+ * `across` gets such pairs.
+ */
+export function outlineContainers(records: ReadonlyArray<Omit<NestedRecord<unknown>, "item">>, across?: Array<{ inner: number; outer: number }>): number[][] {
+  // An outline reaching past another's box by more than the touching tolerance has a corner that is neither on it nor
+  // in it, which polygonInside would find point by point: the boxes tell it at once (Antigravity, 04.12.2026).
+  const boxes = records.map(({ polygon }) => outlineBox(polygon));
+  const BOX_SLACK = 1e-4;
+  const read = new Map<number, readonly PlanePoint[]>();
+  const fine = (index: number) => {
+    let polygon = read.get(index);
+    if (!polygon) read.set(index, polygon = records[index].fine?.() ?? records[index].polygon);
+    return polygon;
+  };
+  const containers: number[][] = records.map(() => []);
+  const near: Array<{ inner: number; outer: number }> = [];
+  let cost = 0;
+  for (let inner = 0; inner < records.length; inner += 1) {
+    for (let outer = 0; outer < records.length; outer += 1) {
+      if (!(records[outer].area > records[inner].area)) continue;
+      const [a, b] = [boxes[inner], boxes[outer]];
+      if (!(a.minX >= b.minX - BOX_SLACK && a.maxX <= b.maxX + BOX_SLACK && a.minZ >= b.minZ - BOX_SLACK && a.maxZ <= b.maxZ + BOX_SLACK
+        && polygonInside(records[inner].polygon, records[outer].polygon))) continue;
+      containers[inner].push(outer);
+      if (cost <= REACH_BUDGET && sidesTouch(fine(inner), fine(outer), outlineBox(fine(inner)))) {
+        cost += (fine(inner).length + fine(outer).length) * REACH_ROWS;
+        near.push({ inner, outer });
+      }
+    }
+  }
+  // All of them or none, so that the answer does not hang on the order the outlines are drawn in.
+  if (cost <= REACH_BUDGET) {
+    for (const { inner, outer } of near) {
+      if (!reachesOut(fine(inner), fine(outer))) continue;
+      containers[inner] = containers[inner].filter((other) => other !== outer);
+      across?.push({ inner, outer });
+    }
+  }
+  return containers;
+}
 
 /**
  * Closed outlines as bodies and holes, the way the sketch becomes a 3D body: an outline that lies
  * inside an odd number of larger ones is a hole of the nearest solid around it, every other
- * outline is a solid. Outlines that only overlap are all solids - the body is their union.
+ * outline is a solid. Outlines that only overlap are all solids - the body is their union. `across` gets those
+ * told by more than their corners (outlineContainers).
  */
-export function nestOutlines<T>(records: ReadonlyArray<NestedRecord<T>>): Array<{ outer: T; holes: T[] }> {
+export function nestOutlines<T>(records: ReadonlyArray<NestedRecord<T>>, across: Array<{ inner: number; outer: number }> = []): Array<{ outer: T; holes: T[] }> {
   const sorted = [...records].sort((a, b) => b.area - a.area);
-  // An outline reaching past another's box by more than the touching tolerance has a corner that is neither on it nor
-  // in it, which polygonInside would find point by point: the boxes tell it at once. Each pair is asked twice (depth,
-  // then the nearest solid around a hole), so the answer is kept (Antigravity, 04.12.2026).
-  const boxes = sorted.map(({ polygon }) => {
-    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
-    for (const point of polygon) {
-      if (point.x < minX) minX = point.x;
-      if (point.x > maxX) maxX = point.x;
-      if (point.z < minZ) minZ = point.z;
-      if (point.z > maxZ) maxZ = point.z;
-    }
-    return { minX, maxX, minZ, maxZ };
-  });
-  const BOX_SLACK = 1e-4;
-  const known = new Map<number, boolean>();
-  const contains = (outerIndex: number, innerIndex: number) => {
-    if (!(sorted[outerIndex].area > sorted[innerIndex].area)) return false;
-    const key = outerIndex * sorted.length + innerIndex;
-    const kept = known.get(key);
-    if (kept !== undefined) return kept;
-    const outer = boxes[outerIndex];
-    const inner = boxes[innerIndex];
-    const answer = inner.minX >= outer.minX - BOX_SLACK && inner.maxX <= outer.maxX + BOX_SLACK
-      && inner.minZ >= outer.minZ - BOX_SLACK && inner.maxZ <= outer.maxZ + BOX_SLACK
-      && polygonInside(sorted[innerIndex].polygon, sorted[outerIndex].polygon);
-    known.set(key, answer);
-    return answer;
-  };
-  const depths = sorted.map((_record, index) => {
-    let depth = 0;
-    for (let other = 0; other < sorted.length; other += 1) {
-      if (other !== index && contains(other, index)) depth += 1;
-    }
-    return depth;
-  });
+  const containers = outlineContainers(sorted, across);
+  const depths = containers.map((list) => list.length);
 
   const regions: Array<{ outer: T; holes: T[] }> = [];
   sorted.forEach((record, index) => {
@@ -100,11 +202,13 @@ export function nestOutlines<T>(records: ReadonlyArray<NestedRecord<T>>): Array<
       return;
     }
     let parent: number | null = null;
-    for (let other = 0; other < sorted.length; other += 1) {
-      if (other === index || depths[other] % 2 !== 0 || depths[other] >= depths[index] || !contains(other, index)) continue;
+    for (const other of containers[index]) {
+      if (depths[other] % 2 !== 0 || depths[other] >= depths[index]) continue;
       if (parent === null || sorted[other].area < sorted[parent].area) parent = other;
     }
     if (parent !== null) regions.find((region) => region.outer === sorted[parent!].item)?.holes.push(record.item);
+    // No solid left round it once it was told to lie across one: a body of its own, never left out.
+    else if (across.some(({ inner }) => inner === index)) regions.push({ outer: record.item, holes: [] });
   });
   return regions;
 }

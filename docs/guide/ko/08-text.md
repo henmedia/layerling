@@ -230,6 +230,8 @@ QR 코드는 다른 바디와 마찬가지로 이동, 회전, 크기 조정(코�
 
 {{ui:shape.braille}}은(는) 텍스트를 ISO 17049 기준의 볼록한 영어 점자 돔으로 변환합니다. {{ui:braille.grade}}에서 {{ui:braille.grade1}}(기본값, 한 글자씩) 또는 {{ui:braille.grade2}}(영어 UEB 약자, 필요 시 로드)를 선택하세요. {{ui:braille.text}}에 한 줄 이상 입력하면 대문자 기호, 수표, 숫자 뒤 글자 기호 및 문장 부호가 자동으로 추가됩니다. 모든 설정에서 6점 유니코드 점자(`U+2800`–`U+283F`, `U+2800`은 빈 칸)를 단독으로 또는 일반 텍스트와 섞어 직접 붙여 넣을 수 있습니다. 8점 패턴(`U+2840`–`U+28FF`)과 기타 지원되지 않는 문자는 제외되며 입력란 아래에 표시됩니다. 점역 프로그램이나 점자 글꼴이 쓰는 것처럼 이미 ASCII 형식의 점자(BRF)인 글은 {{ui:braille.gradeAscii}}(으)로 입력합니다. 문자 하나가 한 칸이 되며 번역하지 않습니다.
 
+![점자 판: 텍스트가 받침판 위의 점이 되며, 설정에는 텍스트, 등급, 받침판이 있습니다.](shot:braille)
+
 기본값은 ISO 17049 표준입니다: {{ui:braille.dotDiameter}} 1.5 mm, {{ui:braille.dotHeight}} 0.5 mm, {{ui:braille.dotSpacing}} 2.5 mm, {{ui:braille.cellSpacing}} 6.0 mm, {{ui:braille.lineSpacing}} 10.0 mm. 범위를 벗어나면 입력을 막지 않고 조용한 안내를 표시하며, {{ui:braille.resetIso}} 버튼으로 다섯 값을 모두 표준으로 되돌립니다.
 
 {{ui:braille.plate}}를 켜면(기본값) 두께 2 mm, 여백 3 mm의 평평한 판 위에 점이 놓여 마지막 단계에서 모델에 올릴 수 있습니다. 끄면 작업 평면 위에 점만 생성되어 닿는 면과 바로 그룹화할 수 있습니다.

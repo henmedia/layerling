@@ -121,6 +121,8 @@ Tannhjul, Hirth-kobling og reimskive passer på en motoraksel med flate: under {
 
 {{ui:shape.bearing}} under {{ui:library.section.mechanics}} lager et glidelager som skrives ut i ett stykke av to adskilte konsentriske ringer, liggende flatt på byggeplaten uten støtter. Det starter i standardstørrelse 608 (8 mm {{ui:prop.bearingBore}}, 22 mm {{ui:prop.bearingOuterDiameter}}, 7 mm {{ui:prop.bearingWidth}}), har {{ui:prop.bearingPreset}} og lar alle mål endres fritt. En 45° V-vulst på innerringen griper inn i et spor i ytterringen ({{ui:prop.bearingRidgeDepth}}) med radiell klaring ({{ui:prop.bearingClearance}}, fra skriverens klaring eller 0,4 mm). Begge ringene forblir adskilte deler i den eksakte CAD-kroppen, i STEP-eksport og i klaringskontrollen ({{ui:clearance.splitParts}}).
 
+![Et lager av to adskilte ringer som skrives ut i ett stykke, med standardstørrelse, boring, ytre diameter og bredde i innstillingene.](shot:bearing)
+
 ## Fjærer
 
 Formen {{ui:shape.spring}} har {{ui:prop.turns}} og en {{ui:prop.wire}}. Sammen med høyden bestemmer de hvor myk fjæren er. {{ui:prop.springHand}} angir hvilken vei tråden løper: {{ui:spring.right}} som en vanlig trykkfjær, eller {{ui:spring.left}}.
@@ -284,7 +286,7 @@ Formen {{ui:shape.skadis}} (i formbiblioteket under {{ui:library.section.wallSys
 
 {{ui:prop.skadisHookStyle}} gir platen en egen holder foran, på de samme krokene: {{ui:skadis.styleStandard}} er bare platen som før, {{ui:skadis.styleJ}} en arm som bøyer seg opp (med {{ui:prop.skadisOpening}} for hodetelefoner eller kabler), {{ui:skadis.styleDouble}} to rette armer med oppbøyd ende, {{ui:skadis.styleFork}} to grener med {{ui:prop.skadisForkGap}} for tenger eller skrutrekkere, {{ui:skadis.styleShelf}} en liten hylle med hevet forkant og {{ui:skadis.stylePins}} en rad pinner med knotter for nøkler; {{ui:prop.skadisArm}} (en del av dybden, platen beholder tykkelsen), {{ui:prop.skadisArmThickness}} og {{ui:prop.skadisTip}} tilpasser dem større ting, innenfor platens bredde og høyde.
 
-{{ui:prop.skadisSnapLock}} holder kroken på veggplaten når du tar noe av den, av til du slår det på. Over hver krok i den øverste raden er en fjærende tunge skåret fri på baksiden av krokplaten, og når kroken faller på plass, klikker haken på tungen inn i den øvre enden av spalten. For å ta kroken av trekker du den mot deg og løfter den bestemt. Krokplaten dekker da hele spalten, derfor sitter krokene 9 mm lavere på den, og den er minst 11 mm bred, 26 mm høy og 4 mm tykk. Skriv ut en slik krok stående, slik den henger, med støtte bare under krokene: liggende på forsiden ville tungen blitt skrevet ut i løse luften. For en enkelt pinne som klikker fast, finnes {{ui:shape.skadisSnapPeg}}.
+{{ui:prop.skadisSnapLock}} holder kroken på veggplaten når du tar noe av den, av til du slår det på. Over hver krok i den øverste raden er en fjærende tunge skåret fri på baksiden av krokplaten, og når kroken faller på plass, klikker haken på tungen inn i den øvre enden av spalten. For å ta kroken av trekker du den mot deg og løfter den bestemt. Det er lettest med en fingernegl bak den skrå overkanten på tungen: trekk tungen mot deg og løft. Krokplaten dekker da hele spalten, derfor sitter krokene 9 mm lavere på den, og den er minst 11 mm bred, 26 mm høy og 4 mm tykk. Skriv ut en slik krok stående, slik den henger, med støtte bare under krokene: liggende på forsiden ville tungen blitt skrevet ut i løse luften. For en enkelt pinne som klikker fast, finnes {{ui:shape.skadisSnapPeg}}.
 
 Sett det den skal holde – en kopp, en hylle, en boks – mot forsiden av platen og grupper de to sammen til én del. For å henge den opp skyver du krokene rett inn i sporene og lar delen sige ned; løft den opp for å ta den av. Skriv den ut liggende på forsiden, med krokene pekende oppover, med støtte under leppene som griper ned bak tavlen.
 
@@ -300,7 +302,7 @@ Kasse og kopp får flere kroker når de blir større: trukket bredere får de en
 
 {{ui:prop.skadisHookEveryRow}}: Hver rad på baksiden får en krok med leppe i stedet for en enkel pinne, så en stor, men lett boks eller kopp holder i hver rad og ikke løfter seg nederst. Alle leppene glir bak platen samtidig når du henger den opp.
 
-{{ui:prop.skadisSnapLock}}: En fjærende tunge i bakveggen klikker inn i spalten over hver øverste krok, så boksen eller koppen blir sittende i platen på veggen når du tar noe ut av den. For å ta den av trekker du den mot deg og løfter den bestemt. Bakveggen er da minst 4 mm tykk, noe som tar litt plass innvendig; delen er minst 11 mm bred og 26 mm høy, og krokene sitter 9 mm lavere på den. Skriv den ut stående, med støtte bare under krokene, ikke i de tynne spaltene.
+{{ui:prop.skadisSnapLock}}: En fjærende tunge i bakveggen klikker inn i spalten over hver øverste krok, så boksen eller koppen blir sittende i platen på veggen når du tar noe ut av den. For å ta den av trekker du den mot deg og løfter den bestemt. Det er lettest med en fingernegl bak den skrå overkanten på tungen: trekk tungen mot deg og løft. Bakveggen er da minst 4 mm tykk, noe som tar litt plass innvendig; delen er minst 11 mm bred og 26 mm høy, og krokene sitter 9 mm lavere på den. Skriv den ut stående, med støtte bare under krokene, ikke i de tynne spaltene.
 
 {{ui:prop.skadisHookMarks}} lar deg velge hvilket spor på baksiden som får en krok, en pinne eller ingenting, på krokplaten som på kassen og koppen. Slått på viser et rutenett hver plass sett forfra, den øverste raden øverst, fylt ut slik delen hadde den; et klikk gjør en krok til en pinne, en pinne til ingenting og ingenting tilbake til en krok. En krok har leppen bak platen og bærer delen, en pinne hviler bare i sporet og holder delen rett. Linjen under bredden teller da kroker, pinner og tomme plasser, og uten en eneste krok advarer panelet. Dras delen større, får de nye plassene det delen selv ville satt; slått av setter den igjen alle selv.
 
@@ -345,6 +347,18 @@ Det er enklere med {{ui:prop.tClipSeatHole}} i setets egenskaper: sett {{ui:prop
 ### Snap Peg
 
 {{ui:shape.skadisSnapPeg}} er en enkelt pinne til å henge ting på, som klikker fast i en spalte. Da blir den sittende i platen når du tar noe av den. Skriv den ut liggende, slik den settes inn; den trenger ingen støtte. Trykk den inn i spalten med nesen ned til den klikker: den tynne fjæren øverst presser pinnen ned, og nesen faller ned bak platen. Ta den av ved å løfte den bestemt mot fjæren og trekke den ut. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} og {{ui:prop.skadisTip}} bestemmer armen. Mål platen din for {{ui:prop.skadisBoard}}, og gjør {{ui:prop.skadisClearance}} mindre hvis pinnen vakler, større hvis den er tung å trykke inn.
+
+![Formen Nordic Hook med delen satt til Klikkpinne og innstillingene: armlengde, armtykkelse og tuppens høyde.](shot:skadis-snap-peg)
+
+### French cleat
+
+{{ui:shape.frenchCleat}} under {{ui:library.section.wallSystem}} henger ting på veggen slik at de kan løftes av igjen: to lister med hver sin skrå kant. Den ene skrus fast på veggen med den skrå kanten opp og hellende inn mot veggen, den andre sitter med den skrå kanten ned på baksiden av det som henger der. Vekten trekker de skrå kantene sammen og gjenstanden inn mot veggen.
+
+![En French cleat: to lister med skrå kanter som hekter seg i hverandre, og kortet med lister, lengde, listehøyde, tykkelse, vinkel og spillerom.](shot:french-cleat)
+
+{{ui:frenchCleat.part}} lager begge listene side om side, eller bare én: {{ui:frenchCleat.part.wall}} eller {{ui:frenchCleat.part.hanger}}. Begge ligger på den store flaten sin og skrives derfor ut uten støtte. På vegglisten vender den store flaten med skruehodene ut i rommet, på den andre vender den mot veggen. Vil du føye den andre sammen med et legeme, snur du den, setter den lille flaten på baksiden av legemet og grupperer de to; sett da {{ui:frenchCleat.screws}} til 0.
+
+{{ui:frenchCleat.angle}} er vinkelen mellom den skrå kanten og den store flaten: en mindre griper dypere inn. Alle lister som skal passe sammen, må ha samme vinkel og samme tykkelse. {{ui:frenchCleat.play}} gjør listen til gjenstanden litt tykkere, slik at gjenstanden ikke skraper mot vegglisten. {{ui:frenchCleat.railHeight}} kan ikke bli lavere enn det den skrå kanten trenger, og det settes bare inn så mange skruer som det er plass til. Hvor mye vekt listene tåler, avhenger av materiale, utskriftsinnstillinger, skruer og vegg, så prøv det ut før du henger opp noe tungt.
 
 ## VESA-plate
 
@@ -391,6 +405,8 @@ Under {{ui:foldingHandle.mount}} setter {{ui:foldingHandle.mount.external}} fest
 ## Kabelkjede
 
 {{ui:shape.energyChain}} under {{ui:library.section.systems}} er en kabelkjede skrevet ut i ett stykke, liggende på siden i en spiral; leddene dreier på tappene sine fra første lag. Et nebb på hvert ledds nederste innerplate hviler på bunnen av det neste: det holder kjeden rett, litt forbi rett så den aldri henger den andre veien, og lar den bare bøye én vei, ned til minste radius (R18 på 10 × 15, R27 på 15 × 20). 15 × 20 er 10 × 15 skalert: alt sett fra siden 1,5 ganger, alt i bredden 20/15 ganger.
+
+![En kabelkjede liggende i en spiral med sine to endestykker, og kortet med størrelse, lengde og tappklaring.](shot:energy-chain)
 
 På kortet velger du {{ui:energyChain.size}} og {{ui:energyChain.length}}: glidebryteren legger til eller tar bort ett ledd om gangen, og feltet tar en lengde i den valgte enheten, av hele ledd. Under står det hvor mange ledd det blir og hvor lang kjeden er, med {{ui:energyChain.ends}} fra det ene endestykkets ytterkant til det andres, uten dem fra ende til ende; høyst 1500 mm. {{ui:energyChain.pinPlay}} er klaringen rundt hver tapp i hullet: hullet blir, tappen blir tynnere eller tykkere, og det rette stoppet følger med, så kjeden er rett ved enhver klaring. {{ui:energyChain.windows}} skjærer vinduer i kanalens sidevegger for en lettere kjede. Med {{ui:energyChain.ends}} får hver ende av spiralen et endestykke, en U-brakett med fire forsenkede skruehull (M3, M4 på 15 × 20), og de to skyvelukene deres står ved siden av kjeden. Er det ikke plass der, havner de i ledige hjørner av byggeplaten; kortet sier fra når hele kjeden ikke får plass på platen.
 

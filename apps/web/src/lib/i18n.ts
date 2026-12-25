@@ -1,5 +1,6 @@
 import { MESSAGES_EN, type MessageKey } from "@/lib/messages.en";
 import { PROGRAM_FILE_MISSING_EVENT } from "@/lib/newVersionWatch";
+import { loadRepairing, repairProgramFile } from "@/lib/programFileRepair";
 import {
   DEFAULT_LANGUAGE,
   LANGUAGE_INFO,
@@ -81,6 +82,11 @@ export function createCatalogueStore(
       let pending = loading.get(language);
       if (!pending) {
         pending = loader()
+          // Damaged on this computer it is replaced; one that merely did not arrive is the caller's to ask for again.
+          .catch(async (error: unknown) => {
+            if (await repairProgramFile(error)) return loadRepairing(loader);
+            throw error;
+          })
           .then((catalogue) => {
             loaded[language] = catalogue;
           })

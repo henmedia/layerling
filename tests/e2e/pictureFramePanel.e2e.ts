@@ -68,6 +68,19 @@ describe("The picture frame in the settings panel", () => {
     expect(selectWith(panel, "A4")!.value).toBe("13x18");
   });
 
+  it("offers a hinge that closes flat only where there is a hinge, and says how far it stands out (Discussion #2883)", () => {
+    expect(text(mount(frame()))).not.toContain("Closes flat");
+    expect(text(mount(frame({ pictures: "hinge", outline: "oval" })))).not.toContain("Closes flat");
+    const patches: Partial<WorkplaneShape>[] = [];
+    const panel = mount(frame({ pictures: "hinge" }), (patch) => patches.push(patch));
+    expect(text(panel)).toContain("stands out 3.7 mm at the front");
+    const row = [...panel.querySelectorAll<HTMLElement>("label, .property-toggle, .toggle-property")].find((entry) => entry.textContent?.includes("Closes flat"))!;
+    const control = row.querySelector<HTMLElement>("input, button") ?? row;
+    act(() => control.click());
+    expect(patches[0].pictureFrame?.hingeFlat).toBe(false);
+    expect(patches[0].height).toBeLessThan(pictureFrameNaturalSize({ pictures: "hinge", hingeFlat: true }).height - 3);
+  });
+
   it("says what glass, mat and backing are cut to and how deep the rabbet is", () => {
     const panel = mount(frame());
     expect(text(panel)).toContain("Glass, mat and backing at most 131 × 181 mm. Visible: 122 × 172 mm. Rabbet depth: 6.2 mm.");

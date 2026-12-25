@@ -98,7 +98,7 @@ L'IA fonctionne avec les mêmes fonctions que vous, via le même chemin que votr
 | `layerling_move_object` | déplace un objet à un autre endroit de la liste des objets |
 | `layerling_shape_settings` | donne les réglages d'un ou plusieurs types de formes, avec unités et limites ; l'IA les consulte avant de les régler |
 | `layerling_create_shape` | crée une forme : boîte, cylindre, texte (également courbé), fil, engrenage, corps d'esquisse et tous les autres |
-| `layerling_import_file` | importe un fichier comme le fait la fenêtre d'import, un OBJ ou 3MF coloré comme un corps par couleur, un 3MF avec plusieurs objets comme un corps par objet |
+| `layerling_import_file` | importe un fichier comme le fait la fenêtre d'import, un OBJ ou 3MF coloré comme un corps par couleur, un 3MF avec plusieurs objets comme un corps par objet, un corps fermé seulement avec toutes ses couleurs réunies comme un seul corps peint |
 | `layerling_add_font` | ajoute sa propre police pour le texte d'un fichier TrueType, OpenType ou WOFF ; il reste dans le navigateur, un design ne conserve que les lettres de A à Z, de a à z et les autres qu'il utilise |
 | `layerling_list_fonts` | répertorie les polices intégrées et les polices personnelles, avec leur identifiant et leur nom |
 | `layerling_import_mesh` | apporte un maillage triangulaire dans la conception |
@@ -153,6 +153,7 @@ L'IA fonctionne avec les mêmes fonctions que vous, via le même chemin que votr
 | `layerling_create_sbc_board` | place une carte SBC en taille réelle, comme {{ui:shape.sbcBoard}} dans la bibliothèque de formes - 27 cartes dont Raspberry Pi, Pico, Arduino, ESP32 et BIGTREETECH Pi, avec trous et connecteurs, le jeu autour des connecteurs du bord, la position et en trou pour découper un boîtier |
 | `layerling_create_fan` | place un ventilateur en taille réelle, comme {{ui:shape.fan}} dans la bibliothèque de formes - 16 ventilateurs radiaux et axiaux (tels que le radial 5015 ou l'axial 30 x 10) ; l'entrée, la sortie et les trous de vis peuvent dépasser pour traverser une paroi |
 | `layerling_create_folding_handle` | place une poignée rabattable, comme {{ui:shape.foldingHandle}} dans la bibliothèque de formes : imprimée en place avec ses chapes et ses axes, sur une face ou encastrée dans un bac à elle |
+| `layerling_create_french_cleat` | place un French cleat, comme {{ui:shape.frenchCleat}} dans la bibliothèque de formes : un tasseau pour le mur, un pour l'objet, ou les deux, avec un biseau et des trous de vis fraisés |
 | `layerling_create_energy_chain` | place une chaîne porte-câbles, comme {{ui:shape.energyChain}} dans la bibliothèque de formes : ses maillons en spirale imprimés d'une seule pièce, 10 × 15 ou 15 × 20, avec embouts et portes si on le souhaite |
 | `layerling_reference_image` | ajoute une image de référence à partir d'une image, comme {{ui:import.referenceImage}}, ou en déplace, tourne, calibre (deux points de l'image et leur distance réelle), estompe ou verrouille une - un repère jamais exporté ni imprimé; `trace` transforme sa partie sombre ou claire en un corps d'esquisse posé dessus |
 | `layerling_measure_section` | mesure sur un plan de coupe entre deux points qui s'accrochent au contour - épaisseur de paroi, espaces, ajustements |
@@ -187,7 +188,7 @@ L'IA fonctionne avec les mêmes fonctions que vous, via le même chemin que votr
 | `layerling_delete_custom_shape` | supprime une forme personnalisée ; les corps insérés restent |
 | `layerling_show_workplane` | cache et affiche la plaque avec sa grille, pour une photo du dessous par exemple (uniquement la vue) |
 | `layerling_focus_mode` | active et désactive le mode concentration : masque la ligne de titre et le pied de page pour plus de place (seulement le cadre de l’éditeur) |
-| `layerling_view_mode` | active et désactive l'aperçu (barres et panneaux masqués, le plan de travail reste) ou la présentation (le modèle seul, plein écran) |
+| `layerling_view_mode` | active et désactive l'aperçu (barres et panneaux masqués, le plan de travail reste) ou la présentation (le modèle seul, plein écran); enregistre un tour en vidéo ou en GIF animé |
 | `layerling_detail_level` | lit ou règle le niveau de détail de l'éditeur ou de l'esquisse : combien d'aides sont dessinées autour du modèle (uniquement la vue) |
 | `layerling_set_section_view` | coupe la vue ouverte le long d'un plan pour regarder à l'intérieur (seulement la vue, rien n'est coupé) |
 | `layerling_measurements` | affiche ou masque les mesures du ruban à mesurer et les liste avec leurs longueurs, et masque ou affiche les cotes autour de la sélection comme [[Q]], et saisit une longueur pour l'une d'elles, ce qui déplace le corps à son extrémité comme un clic sur son nombre |

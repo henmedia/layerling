@@ -98,7 +98,7 @@ Az MI ugyanazokkal a funkciókkal dolgozik, mint te, ugyanazon az úton, mint a 
 | `layerling_move_object` | áthelyez egy objektumot az objektumlista egy másik helyére |
 | `layerling_shape_settings` | megadja egy vagy több alakzatfajta beállításait mértékegységekkel és határokkal; az MI előbb lekérdezi őket, aztán állítja be |
 | `layerling_create_shape` | alakzatot hoz létre: dobozt, hengert, szöveget (íveset is), menetet, fogaskereket, vázlattestet és az összes többit |
-| `layerling_import_file` | fájlt importál, ahogy az importálási ablak: egy színes OBJ-t vagy 3MF-et színenként egy testként, egy több objektumot tartalmazó 3MF-et objektumonként egy testként |
+| `layerling_import_file` | fájlt importál, ahogy az importálási ablak: egy színes OBJ-t vagy 3MF-et színenként egy testként, egy több objektumot tartalmazó 3MF-et objektumonként egy testként, a csak az összes színével együtt zárt testet egyetlen festett testként |
 | `layerling_add_font` | saját betűtípust ad hozzá szöveghez egy TrueType, OpenType vagy WOFF fájlból; a böngészőben marad, egy terv csak A-tól Z-ig, a-tól z-ig és az általa használt többi betűt tartja meg |
 | `layerling_list_fonts` | felsorolja a beépített és a saját betűtípusokat azonosítóval és névvel |
 | `layerling_import_mesh` | háromszöghálót hoz be a tervbe |
@@ -153,6 +153,7 @@ Az MI ugyanazokkal a funkciókkal dolgozik, mint te, ugyanazon az úton, mint a 
 | `layerling_create_sbc_board` | valódi méretű SBC lapot tesz le, mint az alakzatkönyvtár {{ui:shape.sbcBoard}} eleme – 27 lap, köztük Raspberry Pi, Pico, Arduino, ESP32 és BIGTREETECH Pi, furatokkal és csatlakozókkal, a szélső csatlakozók holtjátékával, helyzettel, és kivágásként doboz vágásához |
 | `layerling_create_fan` | valódi méretű ventilátort tesz le, mint az alakzatkönyvtár {{ui:shape.fan}} eleme – 16 radiális és axiális ventilátor (például az 5015 radiális vagy a 30 x 10 axiális ventilátor); a beszívó, a kifúvó és a csavarfuratok kinyúlhatnak, hogy átvágják a falat |
 | `layerling_create_folding_handle` | lehajtható hordfogantyút tesz le, mint az alakzatkönyvtár {{ui:shape.foldingHandle}} eleme: fülekkel és csapokkal egyben nyomtatva, egy felületen vagy saját tálcába süllyesztve |
+| `layerling_create_french_cleat` | French cleatet tesz le, mint az alakzatkönyvtár {{ui:shape.frenchCleat}} eleme: egy lécet a falra, egyet a tárgyra vagy mindkettőt, ferde éllel és süllyesztett csavarlyukakkal |
 | `layerling_create_energy_chain` | energialáncot tesz le, mint az alakzatkönyvtár {{ui:shape.energyChain}} eleme: a szemek spirálban, egyben nyomtatva, 10 × 15 vagy 15 × 20, kérésre végelemekkel és ajtókkal |
 | `layerling_reference_image` | képből mintaképet ad hozzá, mint a {{ui:import.referenceImage}}, vagy egyet mozgat, forgat, kalibrál (a kép két pontja és valódi távolságuk), halványít vagy zárol - segédlet, amely sosem exportálódik és sosem nyomtatódik; a `trace` a sötét vagy világos részéből rajta álló vázlattestet készít |
 | `layerling_measure_section` | egy vágósíkon két, a körvonalhoz illeszkedő pont között mér – falvastagság, rések, illesztések |
@@ -187,7 +188,7 @@ Az MI ugyanazokkal a funkciókkal dolgozik, mint te, ugyanazon az úton, mint a 
 | `layerling_delete_custom_shape` | eltávolít egy saját alakzatot; a beillesztett testek megmaradnak |
 | `layerling_show_workplane` | elrejti és megmutatja a tárgyasztalt a rácsával, például az alsó oldalról készülő képhez (csak a nézet) |
 | `layerling_focus_mode` | be- és kikapcsolja a fókusz módot: elrejti a címsort és a láblécet, hogy több hely legyen (csak a szerkesztő kerete) |
-| `layerling_view_mode` | be- és kikapcsolja az előnézetet (sávok és panelek el, a munkasík marad) vagy a bemutatót (csak a modell, teljes képernyő) |
+| `layerling_view_mode` | be- és kikapcsolja az előnézetet (sávok és panelek el, a munkasík marad) vagy a bemutatót (csak a modell, teljes képernyő); egy fordulatot videóként vagy mozgó GIF-ként ment |
 | `layerling_detail_level` | kiolvassa vagy beállítja a szerkesztő vagy a vázlat részletességét: mennyi segédjelzés látszik a modell körül (csak a nézet) |
 | `layerling_set_section_view` | egy sík mentén felnyitja a nézetet, hogy belenézz (csak a nézet, semmi sem vágódik szét) |
 | `layerling_measurements` | megjeleníti vagy elrejti a mérőszalag méréseit, és felsorolja őket a hosszukkal, és elrejti vagy megjeleníti a kijelölés körüli méreteket, mint a [[Q]], és hosszt ír be az egyikhez, ami a végén lévő testet úgy mozdítja el, mint a számra kattintás |

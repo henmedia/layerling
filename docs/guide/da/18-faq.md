@@ -260,6 +260,12 @@ Vent først. Udskæringer, grupper og kantbehandlinger beregnes i baggrunden, og
 
 Mere: [Når layerling føles langsom](chapter:view-and-workplane#nar-layerling-f-les-langsom)
 
+### layerling siger, at en del ikke kunne indlæses. Hvad nu?
+
+En af programmets filer nåede ikke frem, eller kopien på din computer er beskadiget. Dine gemte designs er ikke berørt. Gå tilbage til startsiden, mens du har internet, og åbn designet igen: så henter layerling selv en beskadiget fil fra serveren. Bliver beskeden ved, så luk layerling helt, og start det igen et par minutter senere. Slet ikke browserens data af den grund: så forsvinder dine designs også.
+
+Mere: [Opdateringer](chapter:offline-and-install#opdateringer)
+
 ### 3D-visningen forbliver tom, eller en besked siger, at den ikke kunne starte. Hvad nu?
 
 Browseren kunne ikke starte WebGL, som tegner 3D-visningen. Årsagen ligger i browseren eller grafikdriveren, ikke i dit design, og dine gemte designs slettes ikke. Luk andre faner med 3D-indhold, og genstart browseren, slå hardwareacceleration til, tillad WebGL, hvis en indstilling for privatliv eller en udvidelse blokerer det, og opdatér browseren og grafikdriveren. En anden browser er en hurtig test.
@@ -498,11 +504,23 @@ Hvis din slicer, f.eks. Creality Print, ikke overtager farverne fra separate emn
 
 Mere: [Mal i flere farver](chapter:shapes#mal-i-flere-farver)
 
+### Hvordan printer jeg to materialer, f.eks. TPU og PETG, så de holder sammen?
+
+Slå **beam interlocking** (sammenlåsning med bjælker) til i sliceren: Hvor de to filamenter rører hinanden, printer den bjælker af det ene ind i det andet og skifter deres retning med få lags mellemrum. OrcaSlicer, Bambu Studio og PrusaSlicer 2.9 har det; som standard er det slået fra. Fra layerling kræver det to legemer, der rører hinanden uden mellemrum: Del emnet med {{ui:editor.tool.split}}, med {{ui:split.connectors}} sat til {{ui:split.connectors.none}}, giv hver halvdel sin egen farve, og eksportér 3MF. Behold begge som dele af ét objekt i sliceren. Skal selve modellen også holde dem fast, så vælg {{ui:split.connectors.dovetail}} i stedet, sæt {{ui:split.connectorClearance}} til 0, og slå {{ui:split.dovetailChamfers}} fra. Print først et lille prøvestykke, for ikke alle materialepar holder lige godt.
+
+Mere: [Deling](chapter:solids-and-holes#deling)
+
 ### Mine dele passer ikke ind i hinanden. Hvor meget spillerum har de brug for?
 
 Som regel 0,2 til 0,4 mm, afhængigt af printeren. Pasprøven måler det: print den lille plade med syv huller, find det strammeste hul, som stiften stadig kan drejes i, og indtast den værdi som din printers spillerum. Nye låg, svalehaler og gevind tager så udgangspunkt i den.
 
 Mere: [Din printers spillerum: pasprøven](chapter:printing#din-printers-spillerum-paspr-ven)
+
+### Kan jeg kontrollere bevægelige dele, før jeg printer dem?
+
+layerling simulerer ikke bevægelse, led eller strømning, men du kan kontrollere delene én stilling ad gangen. {{ui:editor.tool.clearance}} viser for hvert par, om delene overlapper, rører hinanden eller sidder for tæt. Sæt rotationspunktet på aksen med {{ui:editor.tool.rotationPivot}} for en del, der drejer, skriv en vinkel under {{ui:inspector.rotation}}, og kontrollér igen. Det finder kun kollisioner i de stillinger, du prøver.
+
+Mere: [Tjek spillerum](chapter:measuring-and-notes#tjek-spillerum), [Rotation og indstilling af rotationspunkt](chapter:select-and-arrange#rotation-og-indstilling-af-rotationspunkt)
 
 ### Hvorfor siger layerling, at en del ikke passer i printeren?
 

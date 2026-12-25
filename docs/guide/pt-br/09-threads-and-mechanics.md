@@ -121,6 +121,8 @@ A engrenagem, o acoplamento Hirth e a polia encaixam num eixo de motor com plano
 
 {{ui:shape.bearing}} em {{ui:library.section.mechanics}} cria um rolamento deslizante impresso em uma peça só com dois anéis concêntricos separados, apoiados planos na mesa sem suportes. Começa no padrão 608 (8 mm {{ui:prop.bearingBore}}, 22 mm {{ui:prop.bearingOuterDiameter}}, 7 mm {{ui:prop.bearingWidth}}), traz {{ui:prop.bearingPreset}} e permite alterar livremente todas as medidas. Um ressalto em V de 45° no anel interno encaixa no canal do anel externo ({{ui:prop.bearingRidgeDepth}}) com folga radial ({{ui:prop.bearingClearance}}, da folga da impressora ou 0,4 mm). Os dois anéis permanecem corpos separados no sólido CAD exato, na exportação STEP e na verificação de folga ({{ui:clearance.splitParts}}).
 
+![Um rolamento de dois anéis separados impressos numa só peça, com o tamanho padrão, furo interno, diâmetro externo e largura nos ajustes.](shot:bearing)
+
 ## Molas
 
 A {{ui:shape.spring}} tem {{ui:prop.turns}} e um {{ui:prop.wire}}. Junto com a altura, eles decidem quão macia a mola fica. {{ui:prop.springHand}} define para que lado o arame gira: {{ui:spring.right}} como uma mola de compressão comum, ou {{ui:spring.left}}.
@@ -284,7 +286,7 @@ O {{ui:shape.skadis}} (biblioteca de formas, em {{ui:library.section.wallSystem}
 
 {{ui:prop.skadisHookStyle}} dá à placa um suporte próprio na frente, nos mesmos ganchos: {{ui:skadis.styleStandard}} é só a placa, como antes, {{ui:skadis.styleJ}} um braço que se curva para cima (com sua {{ui:prop.skadisOpening}} para fones ou cabos), {{ui:skadis.styleDouble}} dois braços retos com a ponta levantada, {{ui:skadis.styleFork}} duas hastes com um {{ui:prop.skadisForkGap}} para alicates ou chaves de fenda, {{ui:skadis.styleShelf}} uma pequena prateleira com a borda da frente levantada e {{ui:skadis.stylePins}} uma fileira de pinos com pomo para chaves; {{ui:prop.skadisArm}} (faz parte da profundidade, a placa mantém a espessura), {{ui:prop.skadisArmThickness}} e {{ui:prop.skadisTip}} os ajustam para objetos maiores, dentro da largura e da altura da placa.
 
-{{ui:prop.skadisSnapLock}} mantém o gancho no painel quando você tira algo dele; fica desligado até você ligar. Atrás da placa, acima de cada gancho da fileira de cima, fica recortada uma lingueta flexível, e quando o gancho desce para o lugar, o ressalto dela encaixa com um clique na ponta de cima da fenda. Para tirar o gancho, puxe-o para você e levante-o com firmeza. A placa cobre então a fenda inteira, por isso os ganchos ficam 9 mm mais baixos nela, e ela tem pelo menos 11 mm de largura, 26 mm de altura e 4 mm de espessura. Imprima um gancho assim em pé, como ele fica pendurado, com suportes só embaixo dos ganchos: deitado sobre a face da frente, a lingueta seria impressa no ar. Para um pino avulso que se encaixa com um clique, há o {{ui:shape.skadisSnapPeg}}.
+{{ui:prop.skadisSnapLock}} mantém o gancho no painel quando você tira algo dele; fica desligado até você ligar. Atrás da placa, acima de cada gancho da fileira de cima, fica recortada uma lingueta flexível, e quando o gancho desce para o lugar, o ressalto dela encaixa com um clique na ponta de cima da fenda. Para tirar o gancho, puxe-o para você e levante-o com firmeza. O mais fácil é pôr uma unha atrás da borda superior chanfrada da lingueta: puxe a lingueta para você e levante. A placa cobre então a fenda inteira, por isso os ganchos ficam 9 mm mais baixos nela, e ela tem pelo menos 11 mm de largura, 26 mm de altura e 4 mm de espessura. Imprima um gancho assim em pé, como ele fica pendurado, com suportes só embaixo dos ganchos: deitado sobre a face da frente, a lingueta seria impressa no ar. Para um pino avulso que se encaixa com um clique, há o {{ui:shape.skadisSnapPeg}}.
 
 Coloque o que ele deve segurar — um copo, uma prateleira, uma caixa — contra a frente da placa e agrupe os dois em uma só peça. Para pendurar, empurre os ganchos reto para dentro das fendas e deixe a peça descer; levante para tirar. Imprima-a deitada de frente, com os ganchos apontando para cima, com suportes para as pontas que descem atrás do painel.
 
@@ -300,7 +302,7 @@ Caixa e copo ganham ganchos conforme crescem: quando você os aumenta na largura
 
 {{ui:prop.skadisHookEveryRow}}: Cada fileira na parte de trás recebe um gancho com lábio em vez de um pino simples, para que uma caixa ou copo grande mas leve segure em todas as fileiras e não se solte embaixo. Todos os lábios descem atrás do painel juntos quando você o pendura.
 
-{{ui:prop.skadisSnapLock}}: Uma lingueta flexível na parede de trás encaixa com um clique na fenda acima de cada gancho de cima, então a caixa ou o copo fica no painel quando você tira algo de dentro. Para tirá-lo, puxe-o para você e levante-o com firmeza. A parede de trás tem então pelo menos 4 mm de espessura, o que ocupa um pouco do espaço interno; a peça tem pelo menos 11 mm de largura e 26 mm de altura, e os ganchos ficam 9 mm mais baixos nela. Imprima-a em pé, com suportes só embaixo dos ganchos, não nas frestas finas.
+{{ui:prop.skadisSnapLock}}: Uma lingueta flexível na parede de trás encaixa com um clique na fenda acima de cada gancho de cima, então a caixa ou o copo fica no painel quando você tira algo de dentro. Para tirá-lo, puxe-o para você e levante-o com firmeza. O mais fácil é pôr uma unha atrás da borda superior chanfrada da lingueta: puxe a lingueta para você e levante. A parede de trás tem então pelo menos 4 mm de espessura, o que ocupa um pouco do espaço interno; a peça tem pelo menos 11 mm de largura e 26 mm de altura, e os ganchos ficam 9 mm mais baixos nela. Imprima-a em pé, com suportes só embaixo dos ganchos, não nas frestas finas.
 
 {{ui:prop.skadisHookMarks}} permite escolher qual fenda na parte de trás recebe um gancho, um pino ou nada, na placa de ganchos assim como na caixa e no copo. Ativado, uma grade mostra cada posição vista de frente, a fileira de cima em cima, preenchida como a peça tinha; um clique transforma um gancho em pino, um pino em nada e nada de novo em gancho. Um gancho tem o lábio atrás do painel e sustenta a peça; um pino só se apoia na fenda e impede a peça de inclinar. A linha abaixo da largura conta então ganchos, pinos e posições vazias, e sem nenhum gancho o painel avisa. Aumentando a peça, as posições novas recebem o que a peça colocaria sozinha; desativado, ela volta a colocar todas sozinha.
 
@@ -345,6 +347,18 @@ O {{ui:shape.skadisTClip}} e o {{ui:shape.skadisTClipSeat}} prendem uma peça no
 ### Snap Peg
 
 O {{ui:shape.skadisSnapPeg}} é um pino avulso para pendurar coisas que se encaixa com um clique em uma fenda, então ele fica no painel quando você tira algo dele. Imprima-o deitado, como ele é inserido; não precisa de suportes. Empurre-o na fenda com o ressalto para baixo até ouvir o clique: a mola fina em cima pressiona o pino para baixo, e o ressalto desce atrás do painel. Para tirar, levante-o com firmeza contra a mola e puxe. {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} e {{ui:prop.skadisTip}} definem o braço. Meça o seu painel para {{ui:prop.skadisBoard}}, e diminua {{ui:prop.skadisClearance}} se o pino balançar ou aumente se for difícil encaixar.
+
+![A forma Nordic Hook com a peça em Pino de encaixe e seus ajustes: comprimento do braço, espessura do braço e altura da ponta.](shot:skadis-snap-peg)
+
+### French cleat
+
+O {{ui:shape.frenchCleat}}, em {{ui:library.section.wallSystem}}, pendura coisas na parede de um jeito que dá para tirá-las de novo: duas ripas, cada uma com uma borda em bisel. Uma é parafusada na parede com o bisel para cima e inclinado para a parede; a outra fica na traseira do que está pendurado, com o bisel para baixo. O peso aperta os biséis um contra o outro e o objeto contra a parede.
+
+![Um French cleat: duas ripas cujos biséis se encaixam, e o cartão com ripas, comprimento, altura da ripa, espessura, ângulo e folga.](shot:french-cleat)
+
+{{ui:frenchCleat.part}} cria as duas ripas lado a lado, ou só uma: {{ui:frenchCleat.part.wall}} ou {{ui:frenchCleat.part.hanger}}. As duas ficam apoiadas na face grande, então são impressas sem suportes. Na ripa da parede, a face grande com as cabeças dos parafusos fica voltada para o ambiente; na outra, fica voltada para a parede. Para unir esta última a um sólido, vire-a, encoste a face pequena na traseira dele e agrupe os dois; para isso, ajuste {{ui:frenchCleat.screws}} para 0.
+
+{{ui:frenchCleat.angle}} é o ângulo entre o bisel e a face grande: quanto menor, mais fundo é o encaixe. Todas as ripas que devem se encaixar precisam do mesmo ângulo e da mesma espessura. {{ui:frenchCleat.play}} deixa a ripa do objeto um pouco mais espessa, para que o objeto não raspe na ripa da parede. {{ui:frenchCleat.railHeight}} não fica abaixo do que o bisel precisa, e só são colocados os parafusos que cabem. Quanto peso as ripas aguentam depende do material, das configurações de impressão, dos parafusos e da parede, então faça um teste antes de pendurar algo pesado.
 
 ## Placa VESA
 
@@ -391,6 +405,8 @@ Em {{ui:foldingHandle.mount}}, {{ui:foldingHandle.mount.external}} coloca as ore
 ## Esteira porta-cabos
 
 A {{ui:shape.energyChain}} em {{ui:library.section.systems}} é uma esteira porta-cabos impressa numa peça só, deitada de lado em espiral; seus elos giram nos pinos desde a primeira camada. Um bico na placa interna inferior de cada elo apoia no fundo do seguinte: mantém a esteira reta, um pouco além de reta para que nunca ceda para o outro lado, e só a deixa dobrar para um lado, até o menor raio (R18 no 10 × 15, R27 no 15 × 20). A 15 × 20 é a 10 × 15 em escala: tudo o que se vê de lado 1,5 vez, tudo na largura 20/15 vezes.
+
+![Uma esteira porta-cabos em espiral com seus dois terminais, e seu cartão com tamanho, comprimento e folga do pino.](shot:energy-chain)
 
 No cartão você escolhe {{ui:energyChain.size}} e {{ui:energyChain.length}}: o controle deslizante põe ou tira um elo de cada vez, e o campo aceita um comprimento na unidade escolhida, feito de elos inteiros. Abaixo, o cartão diz quantos elos são e o comprimento da esteira, com {{ui:energyChain.ends}} da borda externa de um terminal à do outro, sem eles de ponta a ponta; no máximo 1500 mm. {{ui:energyChain.pinPlay}} é a folga de cada pino no furo: o furo fica, o pino afina ou engrossa, e o batente reto acompanha, então a esteira fica reta com qualquer folga. {{ui:energyChain.windows}} abre janelas nas paredes laterais do canal para uma esteira mais leve. Com {{ui:energyChain.ends}} cada ponta da espiral ganha um terminal, um suporte em U com quatro furos escareados (M3, M4 no 15 × 20), e suas duas portas deslizantes ficam ao lado da esteira. Se ali não couberem, vão para cantos livres da mesa; o cartão avisa quando a esteira inteira não cabe na mesa.
 

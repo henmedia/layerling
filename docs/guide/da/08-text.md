@@ -230,6 +230,8 @@ Linjen bliver, hvor den er, når du ændrer teksten eller bogstavstørrelsen. De
 
 {{ui:shape.braille}} omdanner tekst til forhøjede kupler i engelsk punktskrift efter ISO 17049. Vælg {{ui:braille.grade1}} (standard, bogstav for bogstav) eller {{ui:braille.grade2}} (engelsk UEB-kortskrift, indlæses efter behov) under {{ui:braille.grade}}. Skriv en eller flere linjer i {{ui:braille.text}}: stort-bogstav-tegn, taltegn, bogstavtegn efter cifre og tegnsætning tilføjes automatisk. Du kan også indsætte 6-punkts Unicode-punktskriftstegn (`U+2800`–`U+283F`, hvor `U+2800` er en tom celle) direkte i alle valg, alene eller blandet med almindelig tekst. 8-punkts mønstre (`U+2840`–`U+28FF`) og andre ikke-understøttede tegn udelades og nævnes lige under feltet. Tekst, der allerede er punktskrift i ASCII-form (BRF), som et oversættelsesprogram eller en punktskrifttype skriver den, indtaster du med {{ui:braille.gradeAscii}}: Hvert tegn bliver til én celle, og intet oversættes.
 
+![En braille-plade: teksten som punkter på en bagplade, med tekst, grad og bagplade i indstillingerne.](shot:braille)
+
 Standardmålene følger ISO 17049: 1,5 mm {{ui:braille.dotDiameter}}, 0,5 mm {{ui:braille.dotHeight}}, 2,5 mm {{ui:braille.dotSpacing}}, 6,0 mm {{ui:braille.cellSpacing}} og 10,0 mm {{ui:braille.lineSpacing}}. En værdi uden for ISO 17049-området viser et stille tip uden at blokere, og {{ui:braille.resetIso}} nulstiller alle fem til standarden.
 
 Med {{ui:braille.plate}} slået til (standard) sidder punkterne på en flad plade (2 mm tyk, 3 mm margen), som du kan lægge på en model til sidst. Slå {{ui:braille.plate}} fra for kun at få punkterne stående på arbejdsplanet, klar til at blive grupperet med en flade.

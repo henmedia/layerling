@@ -1,6 +1,6 @@
 /**
  * Roof coverings for model buildings (see surfaceTexture.ts, Discussion #2333): asphalt shingles, wooden shakes,
- * slate, clay pantiles, beaver-tail tiles and a standing-seam metal roof.
+ * slate, clay pantiles, S-shaped tiles, beaver-tail tiles and a standing-seam metal roof.
  *
  * A roof is laid in courses from the eave up the slope: `v` is the distance up the slope from the eave (mm), `u` the
  * distance along the eave. Every course is `P` mm high (the exposure, what a piece shows of itself) and made of pieces
@@ -12,8 +12,34 @@
  * Every value is 0 to 1, 1 the full depth (standing out the most), as the other patterns are.
  */
 
-export const ROOF_KINDS = ["shingles", "shakes", "slate", "tiles", "beaver", "metal"] as const;
+export const ROOF_KINDS = ["shingles", "shakes", "slate", "tiles", "sTile", "beaver", "metal"] as const;
 export type RoofKind = (typeof ROOF_KINDS)[number];
+
+/** An S-shaped tile's profile across, from its left side: down to the hollow's lowest place, up to the roll's top, and part of the way down again to its edge over the next tile. */
+const S_TILE_START = 0.3;
+const S_TILE_LOW = 0.3;
+const S_TILE_TOP = 0.8;
+const S_TILE_EDGE = 0.65;
+/** The profile's share of the depth; the rest is how far a course stands out over the one below. */
+const S_TILE_WAVE = 0.6;
+const S_TILE_LEAN = 0.85;
+
+/** The profile of an S-shaped tile at `t` across it, 0 to 1. */
+function sTileWave(t: number) {
+  const between = (from: number, to: number, share: number) => from + (to - from) * (0.5 - 0.5 * Math.cos(Math.PI * share));
+  if (t < S_TILE_LOW) return between(S_TILE_START, 0, t / S_TILE_LOW);
+  if (t < S_TILE_TOP) return between(0, 1, (t - S_TILE_LOW) / (S_TILE_TOP - S_TILE_LOW));
+  return between(1, S_TILE_EDGE, (t - S_TILE_TOP) / (1 - S_TILE_TOP));
+}
+
+/** Where across an S-shaped tile its profile is cut (see roofTileCuts in surfaceTexture.ts): `steps` places up its roll, the rest as closely. */
+export function sTilePlaces(steps: number) {
+  const part = (from: number, to: number) => {
+    const count = Math.max(2, Math.round((steps * (to - from)) / (S_TILE_TOP - S_TILE_LOW)));
+    return Array.from({ length: count }, (_, i) => from + ((to - from) * i) / count);
+  };
+  return [...part(0, S_TILE_LOW), ...part(S_TILE_LOW, S_TILE_TOP), ...part(S_TILE_TOP, 1)].slice(1);
+}
 
 /** How a covering is laid: a piece's width in course heights, how far it leans, how much its butts and widths vary, half a piece along every other course. */
 type RoofLay = { width: number; lean: number; widthVary: number; buttVary: number; half: boolean };
@@ -26,6 +52,8 @@ const ROOF_LAYS: Record<Exclude<RoofKind, "metal">, RoofLay> = {
   slate: { width: 1.1, lean: 0.3, widthVary: 0, buttVary: 0, half: true },
   // Clay pantiles: one wave across each, the waves of all courses in line.
   tiles: { width: 1.1, lean: 0.3, widthVary: 0, buttVary: 0, half: false },
+  // S-shaped tiles (Discussion #3022): a wide hollow and a narrow roll over the next tile, the rolls in line up the slope.
+  sTile: { width: 1, lean: S_TILE_LEAN, widthVary: 0, buttVary: 0, half: false },
   // Beaver-tail tiles: flat, with a round lower end, every other course half a tile along.
   beaver: { width: 0.9, lean: 0.35, widthVary: 0, buttVary: 0, half: true },
 };
@@ -147,6 +175,8 @@ export function roofValue(kind: RoofKind, u: number, v: number, P: number, W: nu
     // A pantile's wave: low at its sides, where it laps over the next tile, high in its middle.
     const wave = 0.5 - 0.5 * Math.cos(2 * Math.PI * t);
     h = 0.35 * h + 0.65 * wave;
+  } else if (kind === "sTile") {
+    h = (1 - S_TILE_WAVE) * h + S_TILE_WAVE * sTileWave(t);
   } else if (kind === "shakes") {
     // Each shake its own thickness, with the split grain running up it.
     h *= 0.82 + 0.18 * hash(key, j, seed + 3);
@@ -158,6 +188,6 @@ export function roofValue(kind: RoofKind, u: number, v: number, P: number, W: nu
     h += 0.08 * (hash(key, j, seed + 5) - 0.5) * (2 * t - 1);
   }
   // In a joint the course below shows, near its top end.
-  if (kind !== "tiles" && gap > 0 && Math.min(u - piece.left, piece.right - u) < gap / 2) h = 1 - lay.lean * ((y + P) / P) - 0.15;
+  if (kind !== "tiles" && kind !== "sTile" && gap > 0 && Math.min(u - piece.left, piece.right - u) < gap / 2) h = 1 - lay.lean * ((y + P) / P) - 0.15;
   return Math.min(1, Math.max(0, h));
 }

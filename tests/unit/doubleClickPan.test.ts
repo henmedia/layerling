@@ -147,4 +147,20 @@ describe("Centre the view here, from the right-click menu (Discussion #2198)", (
     expect(workplane.origin.x).toBeCloseTo(-45, 6);
     expect(workplane.origin.z).toBeCloseTo(40, 6);
   });
+
+  it("pastes at the nearest spot of the snap grid, counted from the workplane's own origin (Discussion #3034)", () => {
+    const state = scene();
+    const at = screenOf(state, 31.7, 12.2);
+    // On the plate the spot stays under the pointer: there the parts move by whole steps (pasteAtShift).
+    const onPlate = pasteWorkplaneAt(state, at.x, at.y, flat, 5)!;
+    expect(onPlate.origin.x).toBeCloseTo(31.7, 6);
+    expect(onPlate.origin.z).toBeCloseTo(12.2, 6);
+    expect(onPlate.onPlate).toBe(true);
+    const moved = pasteWorkplaneAt(state, at.x, at.y, { ...flat, origin: { x: 1, y: 0, z: 1 } }, 5)!;
+    expect(moved.origin.x).toBeCloseTo(31, 6);
+    expect(moved.origin.z).toBeCloseTo(11, 6);
+    expect(moved.onPlate).toBeFalsy();
+    const free = pasteWorkplaneAt(state, at.x, at.y, flat)!;
+    expect(free.origin.x).toBeCloseTo(31.7, 6);
+  });
 });

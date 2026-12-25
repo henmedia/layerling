@@ -374,7 +374,7 @@ describe("Audit gp27-07: legacy stretched bricks keep stretched size on unrelate
     expect(large.height).toBeCloseTo(22.8, 6);
   });
 
-  it("opens saved legacy stretched bricks identically and leaves all unstretched bricks across all 22 types bit-identical", async () => {
+  it("opens saved legacy stretched bricks identically and leaves all unstretched bricks across all types bit-identical", async () => {
     const stretched = legacyStretchedBrick({ x: 12, z: -8, elevation: 3.2 });
     const bytes = await exportLylProject({
       projectId: "gp27-07",
@@ -395,7 +395,7 @@ describe("Audit gp27-07: legacy stretched bricks keep stretched size on unrelate
     expect(shapeDepth(reopened)).toBeCloseTo(25, 6);
     expect(reopened.height).toBeCloseTo(18, 6);
 
-    // Unstretched bricks across all 22 types keep exact natural dimensions on every setting change.
+    // Unstretched bricks across all types keep exact natural dimensions on every setting change.
     const edits: BrickFields[] = [
       { brickHollow: false },
       { brickStuds: "none" },

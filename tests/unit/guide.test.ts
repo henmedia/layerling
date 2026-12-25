@@ -14,6 +14,7 @@ import {
   readGuideIcons,
   renderBlocks,
   renderInline,
+  STYLE,
   slugify,
   webpSize,
   englishHeadingPairs,
@@ -47,6 +48,21 @@ describe("guide markdown", () => {
     expect(html).toContain("„Gruppieren“");
     const english = renderInline("Click {{ui:editor.tool.group}}.", await contextFor("en"));
     expect(english).toContain("“Group”");
+  });
+
+  it("renders hint and note interface texts as plain prose without nowrap overflow (#3043)", async () => {
+    const context = await contextFor("en");
+    const html = renderInline("**{{ui:shell.direction.outward}}:** {{ui:shell.outwardHint}}", context);
+    expect(html).toContain('<strong class="ui">“Outward”</strong>');
+    expect(html).toContain("The body keeps its place and becomes the cavity");
+    expect(html).not.toContain('<strong class="ui">“The body keeps its place');
+    expect(context.references.uiKeys.has("shell.outwardHint")).toBe(true);
+
+    const noteHtml = renderInline("{{ui:brick.hingeNote}}", context);
+    expect(noteHtml).not.toContain("<strong");
+    expect(noteHtml).not.toContain("“");
+    expect(STYLE).toContain("strong.ui { font-weight: 700; }");
+    expect(STYLE).not.toMatch(/strong\.ui\s*\{[^}]*white-space:\s*nowrap/);
   });
 
   it("fills the {count} of a counting sentence from the number after the bar", async () => {
@@ -307,7 +323,7 @@ describe("guide content", () => {
 
   it("has a scene for every picture", async () => {
     const scenes = readFileSync(join(root, "scripts", "guide-scenes.mjs"), "utf8");
-    const taken = new Set([...scenes.matchAll(/(?:ctx\.shot|shapeScene)\("([\w-]+)"/g)].map((match) => match[1]));
+    const taken = new Set([...scenes.matchAll(/(?:ctx\.shot|shapeScene|libraryTileScene)\("([\w-]+)"/g)].map((match) => match[1]));
     for (const chapter of await readChapters("de")) {
       for (const match of chapter.body.matchAll(/\(shot:([\w-]+)\)/g)) {
         expect(taken.has(match[1]), `no scene takes the picture ${match[1]}`).toBe(true);

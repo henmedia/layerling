@@ -23,7 +23,9 @@ import { meshExportFile, type MeshExportFormat, type MeshExportOptions } from "@
 import { prepareImportedMeshDisplay } from "@/lib/importedMeshDisplay";
 import { meshHollowPositions, type MeshHollowHow } from "@/lib/meshHollow";
 import { meshOffsetPositions } from "@/lib/meshOffset";
+import { partColorFaces, type PartColorInput } from "@/lib/partColorFaces";
 import { sectionShellPositions } from "@/lib/sectionShell";
+import { simplifiedMeshShape } from "@/lib/simplifiedMeshShape";
 import { openWallPositions, type ShellOpenWall } from "@/lib/shellOpenWall";
 import { forgetSimplifySources, simplifyKeptSource, simplifyTrianglePositions, type SimplifyOptions } from "@/lib/meshSimplify";
 import { importedShapesFromObj } from "@/lib/objImport";
@@ -54,7 +56,7 @@ self.postMessage(buildMessage());
 let queue: Promise<void> = Promise.resolve();
 
 /** Tasks that read files or forget kept work: they build no body's display mesh, so they need not wait for Manifold. */
-const MANIFOLD_FREE_TASKS = new Set<GeometryWorkerRequest["task"]>(["stl", "obj", "step", "simplifyForget", "moldCheckForget"]);
+const MANIFOLD_FREE_TASKS = new Set<GeometryWorkerRequest["task"]>(["stl", "obj", "step", "simplifyForget", "moldCheckForget", "partColors"]);
 self.onmessage = (event: MessageEvent<GeometryWorkerRequest>) => {
   // A request that fails past its own catch (an answer that cannot be sent) must not stop the ones after it.
   queue = queue.then(() => handleRequest(event)).catch(() => undefined);
@@ -154,9 +156,16 @@ async function handleRequest(event: MessageEvent<GeometryWorkerRequest>) {
     } else if (request.task === "stepExport") {
       // The text, not the Blob: the page hands it on as text anyway.
       const { shapes } = args as { shapes: WorkplaneShape[] };
-      const { exportShapesToStep } = await import("@/lib/stepExport");
-      const { blob, exportedCount, skipped } = await exportShapesToStep(shapes);
-      result = { text: await blob.text(), exportedCount, skipped };
+      const { exportShapesToStep, StepExportEmptyError } = await import("@/lib/stepExport");
+      try {
+        const { blob, exportedCount, skipped } = await exportShapesToStep(shapes);
+        result = { text: await blob.text(), exportedCount, skipped };
+      } catch (error) {
+        // An error reaches the page as its name and its words alone: with nothing written, what was left out goes
+        // over as an answer, and the page makes the error of it (exportShapesToStepOffThread).
+        if (!(error instanceof StepExportEmptyError)) throw error;
+        result = { text: "", exportedCount: 0, skipped: error.skipped };
+      }
     } else if (request.task === "meshExport") {
       const { shapes, format, title, thumbnail, options } = args as { shapes: WorkplaneShape[]; format: MeshExportFormat; title: string; thumbnail?: Uint8Array; options?: MeshExportOptions };
       result = await meshExportFile(shapes, format, title, thumbnail, options);
@@ -176,6 +185,11 @@ async function handleRequest(event: MessageEvent<GeometryWorkerRequest>) {
     } else if (request.task === "openWall") {
       const { outer, hollowed, settings, wall, openSides } = args as { outer: WorkplaneShape; hollowed: WorkplaneShape; settings: ShellOpenWall; wall: number; openSides: ShellSide[] };
       result = await openWallPositions(outer, hollowed, settings, wall, openSides);
+    } else if (request.task === "simplifyPainted") {
+      const { shape, positions } = args as { shape: WorkplaneShape; positions: number[] };
+      result = simplifiedMeshShape(shape, positions);
+    } else if (request.task === "partColors") {
+      result = partColorFaces(args as PartColorInput);
     } else if (request.task === "simplifyForget") {
       forgetSimplifySources();
       result = null;
@@ -200,7 +214,7 @@ async function handleRequest(event: MessageEvent<GeometryWorkerRequest>) {
     });
     // A file's bytes or a face read's positions are handed over, not copied: made for this answer and kept nowhere here,
     // unlike what other tasks give back (a simplified mesh stays kept under its key for the next count).
-    if (request.task === "meshExport" || request.task === "face") transfer.push(...viewTransfer(result, transfer));
+    if (request.task === "meshExport" || request.task === "face" || request.task === "partColors") transfer.push(...viewTransfer(result, transfer));
     post({ requestId: request.requestId, ok: true, payload: packed.value, buffers: packed.buffers, displays }, transfer);
   } catch (error) {
     post({

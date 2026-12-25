@@ -1,9 +1,10 @@
 "use client";
 
 import type { CSSProperties } from "react";
+import { PositionAxisLetter } from "@/components/workplane/PositionAxisLetter";
 import type { OriginDimensionOverlayData } from "@/lib/originDimensionLines";
 import { sceneDimensionAxis } from "@/lib/dimensionAxisColors";
-import { t } from "@/lib/i18n";
+import { shownNumber, t } from "@/lib/i18n";
 
 /** Rein ablesbare Anzeige - das Eintippen ist bewusst ein spaeterer Schritt, siehe layerling-lineal.md. */
 export function OriginDimensionOverlay({ overlay }: { overlay: OriginDimensionOverlayData }) {
@@ -17,11 +18,12 @@ export function OriginDimensionOverlay({ overlay }: { overlay: OriginDimensionOv
       {overlay.lines.map((line) => (
         <span
           key={line.axis}
-          className="dimension-label origin-dimension-value"
+          className="dimension-label position-dimension origin-dimension-value"
           data-axis={sceneDimensionAxis(line.axis)}
           style={styleForLine(line)}
         >
-          {line.label}
+          <PositionAxisLetter axis={sceneDimensionAxis(line.axis)} />
+          {shownNumber(line.label)}
         </span>
       ))}
     </div>

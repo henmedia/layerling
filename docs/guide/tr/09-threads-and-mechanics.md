@@ -121,6 +121,8 @@ Dişli, Hirth bağlantısı ve kasnak düzlüklü bir motor miline oturur: {{ui:
 
 {{ui:library.section.mechanics}} altındaki {{ui:shape.bearing}}, baskı tablasında düz duran ve desteksiz tek parça halinde basılabilen iki ayrı eş merkezli halkadan oluşan bir kaymalı rulman oluşturur. Standart 608 ölçüsüyle başlar (8 mm {{ui:prop.bearingBore}}, 22 mm {{ui:prop.bearingOuterDiameter}}, 7 mm {{ui:prop.bearingWidth}}), {{ui:prop.bearingPreset}} sunar ve tüm ölçüler serbestçe değiştirilebilir. İç halkadaki 45° V-çıkıntı dış halkadaki kanala oturur ({{ui:prop.bearingRidgeDepth}}) ve aradaki radyal boşluk ({{ui:prop.bearingClearance}}, yazıcı boşluğundan veya 0,4 mm) serbest dönüş sağlar. İki halka kesin CAD gövdesinde, STEP aktarımında ve boşluk kontrolünde ({{ui:clearance.splitParts}}) ayrı parçalar olarak kalır.
 
+![Tek parça basılan iki ayrı halkadan oluşan bir rulman; ayarlarda standart boyut, iç çap, dış çap ve genişlik.](shot:bearing)
+
 ## Yaylar
 
 {{ui:shape.spring}}, {{ui:prop.turns}} ve {{ui:prop.wire}} değerlerine sahiptir. Yükseklikle birlikte yayın ne kadar yumuşak olacağını belirlerler. {{ui:prop.springHand}}, telin hangi yönde ilerlediğini ayarlar: alışılmış bir baskı yayı gibi {{ui:spring.right}} veya {{ui:spring.left}}.
@@ -284,7 +286,7 @@ IKEA Skådis delikli panolara uyar: 40 mm ızgarada 5 × 15 mm yuvalar, yaklaş�
 
 {{ui:prop.skadisHookStyle}}, aynı kancalar üzerinde plakanın önüne kendi tutucusunu ekler: {{ui:skadis.styleStandard}} eskisi gibi yalnızca plakadır, {{ui:skadis.styleJ}} yukarı kıvrılan bir koldur (kulaklık ya da kablolar için {{ui:prop.skadisOpening}} ile), {{ui:skadis.styleDouble}} ucu kalkık iki düz kol, {{ui:skadis.styleFork}} pense ya da tornavidalar için aralarında {{ui:prop.skadisForkGap}} olan iki diş, {{ui:skadis.styleShelf}} ön kenarı yükseltilmiş küçük bir raf, {{ui:skadis.stylePins}} ise anahtarlar için topuzlu pimlerden bir sıradır; {{ui:prop.skadisArm}} (derinliğe dahildir, plaka kalınlığını korur), {{ui:prop.skadisArmThickness}} ve {{ui:prop.skadisTip}} onları plakanın genişliği ve yüksekliği içinde daha hacimli şeylere göre boyutlandırır.
 
-{{ui:prop.skadisSnapLock}}, üzerinden bir şey aldığınızda kancayı panoda tutar; siz açana kadar kapalıdır. Plakanın arkasında, üst sıradaki her kancanın üzerinde esnek bir dil serbest kesilir ve kanca yerine indiğinde dilin tırnağı yuvanın üst ucuna tık diye oturur. Kancayı çıkarmak için kendinize doğru çekip kuvvetlice kaldırın. Plaka o zaman yuvanın tamamını örter, bu yüzden kancalar plakada 9 mm daha aşağıda durur; plaka en az 11 mm geniş, 26 mm yüksek ve 4 mm kalındır. Böyle bir kancayı asılı durduğu gibi ayakta, yalnızca kancaların altında destekle basın: ön yüzü üzerine yatık basılırsa dil havada basılır. Tık diye oturan tek bir askı için {{ui:shape.skadisSnapPeg}} vardır.
+{{ui:prop.skadisSnapLock}}, üzerinden bir şey aldığınızda kancayı panoda tutar; siz açana kadar kapalıdır. Plakanın arkasında, üst sıradaki her kancanın üzerinde esnek bir dil serbest kesilir ve kanca yerine indiğinde dilin tırnağı yuvanın üst ucuna tık diye oturur. Kancayı çıkarmak için kendinize doğru çekip kuvvetlice kaldırın. En kolayı, tırnağınızı dilin eğimli üst kenarının arkasına sokmaktır: dili kendinize doğru çekip kaldırın. Plaka o zaman yuvanın tamamını örter, bu yüzden kancalar plakada 9 mm daha aşağıda durur; plaka en az 11 mm geniş, 26 mm yüksek ve 4 mm kalındır. Böyle bir kancayı asılı durduğu gibi ayakta, yalnızca kancaların altında destekle basın: ön yüzü üzerine yatık basılırsa dil havada basılır. Tık diye oturan tek bir askı için {{ui:shape.skadisSnapPeg}} vardır.
 
 Tutacağı şeyi — bir bardak, bir raf, bir kutu — plakanın ön yüzüne yerleştirin ve ikisini tek bir parça hâlinde gruplayın. Asmak için kancaları doğrudan yuvalara itin ve parçayı aşağı bırakın; çıkarmak için yukarı kaldırın. Ön yüzü üzerine yatırılmış, kancaları yukarı bakacak şekilde, panonun arkasından aşağı inen çıkıntılar için destekle basın.
 
@@ -300,7 +302,7 @@ Kutu ve bardak büyüdükçe kancaları da çoğalır: genişletildiklerinde her
 
 {{ui:prop.skadisHookEveryRow}}: Arka yüzdeki her sıra düz bir pim yerine dudaklı bir kanca alır; böylece büyük ama hafif bir kutu veya bardak her sırada tutar ve alttan kalkmaz. Asarken tüm dudaklar birlikte panonun arkasına iner.
 
-{{ui:prop.skadisSnapLock}}: Arka duvardaki esnek bir dil, her üst kancanın üzerinde yuvaya tık diye oturur; böylece içinden bir şey aldığınızda kutu veya bardak panoda kalır. Çıkarmak için kendinize doğru çekip kuvvetlice kaldırın. Arka duvar o zaman en az 4 mm kalındır, bu içeride biraz yer kaplar; parça en az 11 mm geniş ve 26 mm yüksektir, kancalar da 9 mm daha aşağıda durur. Ayakta basın; destek yalnızca kancaların altında olsun, ince aralıklarda olmasın.
+{{ui:prop.skadisSnapLock}}: Arka duvardaki esnek bir dil, her üst kancanın üzerinde yuvaya tık diye oturur; böylece içinden bir şey aldığınızda kutu veya bardak panoda kalır. Çıkarmak için kendinize doğru çekip kuvvetlice kaldırın. En kolayı, tırnağınızı dilin eğimli üst kenarının arkasına sokmaktır: dili kendinize doğru çekip kaldırın. Arka duvar o zaman en az 4 mm kalındır, bu içeride biraz yer kaplar; parça en az 11 mm geniş ve 26 mm yüksektir, kancalar da 9 mm daha aşağıda durur. Ayakta basın; destek yalnızca kancaların altında olsun, ince aralıklarda olmasın.
 
 {{ui:prop.skadisHookMarks}} arkadaki hangi yuvanın kanca, pim ya da hiçbir şey alacağını seçmenizi sağlar; kanca plakasında da kutu ve bardakta da. Açıldığında bir ızgara her yeri önden bakıldığı gibi gösterir, üst sıra üstte, parçanın sahip olduğu gibi doldurulmuş; bir tıklama kancayı pime, pimi boşa, boşu yeniden kancaya çevirir. Kancanın dudağı panonun arkasındadır ve parçayı taşır, pim yalnızca yuvasında durur ve parçanın eğilmesini önler. Genişliğin altındaki satır o zaman kancaları, pimleri ve boş yerleri sayar, hiç kanca yoksa panel uyarır. Parça büyütülünce yeni yerler parçanın kendi koyacağını alır; kapatılınca parça yine hepsini kendisi yerleştirir.
 
@@ -345,6 +347,18 @@ Yuvanın özelliklerindeki {{ui:prop.tClipSeatHole}} ile daha kolay: {{ui:prop.t
 ### Snap Peg
 
 {{ui:shape.skadisSnapPeg}}, eşya asmak için tek bir askıdır ve yuvaya tık diye oturur; böylece üzerinden bir şey aldığınızda panoda kalır. Eklendiği gibi yatık olarak basın; destek gerekmez. Çıkıntısı aşağıda olacak şekilde tık sesi gelene kadar yuvaya itin: üstteki ince yay askıyı aşağı bastırır ve çıkıntı panonun arkasına iner. Çıkarmak için yaya karşı kuvvetlice kaldırıp çekin. Kolu {{ui:prop.skadisArm}}, {{ui:prop.skadisArmThickness}} ve {{ui:prop.skadisTip}} belirler. {{ui:prop.skadisBoard}} için panonuzu ölçün; askı sallanıyorsa {{ui:prop.skadisClearance}} değerini küçültün, zor giriyorsa büyütün.
+
+![Parçası Geçmeli askı olarak ayarlanmış Nordic Hook biçimi ve ayarları: kol uzunluğu, kol kalınlığı ve uç yüksekliği.](shot:skadis-snap-peg)
+
+### French cleat
+
+{{ui:library.section.wallSystem}} altındaki {{ui:shape.frenchCleat}}, eşyaları duvara yeniden kaldırıp alınabilecek şekilde asar: her birinin bir kenarı eğimli olan iki çıtadan oluşur. Biri, eğimi yukarı bakacak ve duvara doğru yatacak şekilde duvara vidalanır; diğeri, eğimi aşağı bakacak şekilde orada asılı duran şeyin arkasında yer alır. Ağırlık eğimleri birbirine, nesneyi de duvara çeker.
+
+![French cleat: eğimleri birbirine kenetlenen iki çıta ve kartında çıtalar, uzunluk, çıta yüksekliği, kalınlık, açı ve oynama payı.](shot:french-cleat)
+
+{{ui:frenchCleat.part}}, iki çıtayı yan yana ya da yalnızca birini oluşturur: {{ui:frenchCleat.part.wall}} veya {{ui:frenchCleat.part.hanger}}. İkisi de büyük yüzeyinin üzerinde yatar, bu yüzden desteksiz basılır. Duvar çıtasında vida başlarının bulunduğu büyük yüzey odaya, diğerinde ise duvara bakar. Bu ikinci çıtayı bir gövdeyle birleştirmek için ters çevirin, küçük yüzeyini gövdenin arkasına yerleştirin ve ikisini gruplayın; bunun için {{ui:frenchCleat.screws}} değerini 0 yapın.
+
+{{ui:frenchCleat.angle}}, eğim ile büyük yüzey arasındaki açıdır: daha küçük bir açı daha derin kavrar. Birbirine uyması gereken tüm çıtalar aynı açıya ve aynı kalınlığa ihtiyaç duyar. {{ui:frenchCleat.play}}, nesne duvar çıtasına sürtmesin diye nesne için olan çıtayı biraz daha kalın yapar. {{ui:frenchCleat.railHeight}}, eğimin gerektirdiğinden küçük olamaz ve yalnızca sığdığı kadar vida deliği yerleştirilir. Çıtaların ne kadar ağırlık taşıyacağı malzemeye, baskı ayarlarına, vidalara ve duvara bağlıdır; bu yüzden ağır bir şey asmadan önce deneyin.
 
 ## VESA plakası
 
@@ -391,6 +405,8 @@ Bir menteşeyi {{ui:inspector.keepProportions}} ile ölçeklendirdiğinizde pim,
 ## Kablo zinciri
 
 {{ui:library.section.systems}} altındaki {{ui:shape.energyChain}}, tek parça basılan, yan yatmış halde spiral duran bir kablo zinciridir; baklaları ilk katmandan itibaren pimleri üzerinde döner. Her baklanın alt iç plakasındaki gaga bir sonrakinin tabanına oturur: zinciri düz tutar, öbür yöne hiç sarkmasın diye düzün biraz ötesinde, ve yalnızca bir yöne, en küçük yarıçapa kadar bükülmesine izin verir (10 × 15'te R18, 15 × 20'de R27). 15 × 20, ölçeklenmiş 10 × 15'tir: yandan görülen her şey 1,5 kat, genişlikteki her şey 20/15 kat.
+
+![Spiral halinde yatan bir kablo zinciri ve iki uç parçası, kartında boyut, uzunluk ve pim boşluğu.](shot:energy-chain)
 
 Kartında {{ui:energyChain.size}} ve {{ui:energyChain.length}} seçersiniz: kaydırıcı her seferinde bir bakla ekler ya da çıkarır, alan ise seçilen birimde bir uzunluk alır, tam baklalardan. Altında kart bunun kaç bakla olduğunu ve zincirin ne kadar uzun olduğunu söyler, {{ui:energyChain.ends}} ile bir uç parçanın dış kenarından diğerininkine, onlar olmadan uçtan uca; en fazla 1500 mm. {{ui:energyChain.pinPlay}}, her pimin deliğindeki boşluktur: delik aynı kalır, pim incelir ya da kalınlaşır ve düz durdurucu ona uyar, böylece zincir her boşlukta düz kalır. {{ui:energyChain.windows}} daha hafif bir zincir için kanalın yan duvarlarına pencereler keser. {{ui:energyChain.ends}} ile spiralin her ucuna bir uç parça gelir, dört havşalı vida deliği olan bir U braket (M3, 15 × 20'de M4), ve iki sürgülü kapakları zincirin yanında durur. Oraya sığmazlarsa baskı tablasının boş köşelerine giderler; zincirin tamamı tablaya sığmadığında kart bunu söyler.
 

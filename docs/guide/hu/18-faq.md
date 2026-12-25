@@ -260,6 +260,12 @@ Először várj. A vágásokat, csoportokat és élmunkákat a háttérben szám
 
 Bővebben: [Ha a layerling lassúnak tűnik](chapter:view-and-workplane#ha-a-layerling-lassunak-tunik)
 
+### A layerling szerint egy részét nem sikerült betölteni. Mit tegyek?
+
+A program egyik fájlja nem érkezett meg, vagy a számítógépeden lévő másolata sérült. A tárolt terveidet ez nem érinti. Internetkapcsolat mellett menj vissza a kezdőlapra, és nyisd meg újra a tervet: a sérült fájlt a layerling ilyenkor magától letölti a szerverről. Ha az üzenet megmarad, zárd be teljesen a layerlinget, és indítsd el újra néhány perc múlva. Ne töröld emiatt a böngésző adatait: azzal a terveid is törlődnének.
+
+Bővebben: [Frissítések](chapter:offline-and-install#frissitesek)
+
 ### A 3D nézet üres marad, vagy egy üzenet szerint nem tudott elindulni. Mit tegyek?
 
 A böngésző nem tudta elindítani a WebGL-t, amely a 3D nézetet rajzolja. Az ok a böngészőben vagy a videokártya illesztőprogramjában van, nem a tervedben, és a tárolt terveid nem törlődnek. Zárd be a többi 3D tartalmú lapot, és indítsd újra a böngészőt, kapcsold be a hardveres gyorsítást, engedélyezd a WebGL-t, ha egy adatvédelmi beállítás vagy bővítmény blokkolja, és frissítsd a böngészőt és a videokártya illesztőprogramját. Gyors próba egy másik böngésző.
@@ -498,11 +504,23 @@ Ha a szeletelője, például a Creality Print, nem veszi át a különálló tes
 
 Bővebben: [Festés több színben](chapter:shapes#festes-toebb-szinben)
 
+### Hogyan nyomtatok két anyagot, például TPU-t és PETG-t úgy, hogy összetartsanak?
+
+Kapcsold be a szeletelőben a **beam interlocking** (gerendás összekapcsolás) beállítást: ahol a két filament összeér, mindkettőből gerendákat nyomtat a másikba, és néhány rétegenként megváltoztatja az irányukat. Az OrcaSlicer, a Bambu Studio és a PrusaSlicer 2.9 tudja; alapból ki van kapcsolva. A layerlingből ehhez két, hézag nélkül érintkező test kell: vágd ketté az alkatrészt a {{ui:editor.tool.split}} eszközzel, a {{ui:split.connectors}} beállítása {{ui:split.connectors.none}} legyen, adj mindkét félnek saját színt, és exportálj 3MF-et. A szeletelőben hagyd meg mindkettőt egyetlen objektum részeként. Ha maga a modell is tartsa őket, válaszd inkább ezt: {{ui:split.connectors.dovetail}}, állítsd a {{ui:split.connectorClearance}} értékét 0-ra, és kapcsold ki ezt: {{ui:split.dovetailChamfers}}. Előbb nyomtass egy kis próbadarabot, mert nem minden anyagpár tart egyformán jól.
+
+Bővebben: [Kettévágás](chapter:solids-and-holes#kettevagas)
+
 ### Nem illenek egymásba az alkatrészeim. Mekkora hézag kell nekik?
 
 Általában 0,2–0,4 mm, a nyomtatótól függően. Az illesztési próba megméri: nyomtasd ki a hét lyukas kis lapot, keresd meg a legszűkebb lyukat, amelyben a csap még forog, és ezt az értéket add meg a nyomtatód hézagaként. Az új fedelek, fecskefarkak és menetek ezután ebből indulnak ki.
 
 Bővebben: [A nyomtatód hézaga: az illesztési próba](chapter:printing#a-nyomtatod-hezaga-az-illesztesi-proba)
+
+### Ellenőrizhetem a mozgó alkatrészeket nyomtatás előtt?
+
+A layerling nem szimulál mozgást, csuklókat vagy áramlást, de az alkatrészeket állásonként ellenőrizheted. A(z) {{ui:editor.tool.clearance}} minden párnál megmutatja, hogy az alkatrészek átfedik vagy érintik-e egymást, vagy túl szorosan állnak-e. Forgó alkatrésznél tedd a forgatási pontot a tengelyre ezzel: {{ui:editor.tool.rotationPivot}}, írj be egy szöget itt: {{ui:inspector.rotation}}, majd ellenőrizd újra. Így csak azokban az állásokban találod meg az ütközéseket, amelyeket kipróbálsz.
+
+Bővebben: [Hézag ellenőrzése](chapter:measuring-and-notes#hezag-ellenorzese), [Forgatás és a forgatási pont megadása](chapter:select-and-arrange#forgatas-es-a-forgatasi-pont-megadasa)
 
 ### Miért mondja a layerling, hogy egy alkatrész nem fér el a nyomtatóban?
 

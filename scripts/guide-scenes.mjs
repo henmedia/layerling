@@ -1306,3 +1306,62 @@ scenes["u-channel-lid"] = async (ctx) => {
   await quiet(ctx, 2500);
   await ctx.shot("u-channel-lid");
 };
+
+// New shapes of December: some are plain kinds, three are library entries that only the tile places.
+shapeScene("bearing", { kind: "bearing", color: "#7f8f9e" });
+shapeScene("braille", { kind: "braille", brailleText: "layerling", color: BLUE });
+
+function libraryTileScene(name, key) {
+  scenes[name] = async (ctx) => {
+    await freshEditor(ctx);
+    await ctx.clickSelector(".shape-menu-trigger");
+    await ctx.wait(1200);
+    await ctx.click(ctx.t(key));
+    await ctx.wait(3500);
+    await frameSelection(ctx);
+    await quiet(ctx);
+    await ctx.shot(name);
+  };
+}
+libraryTileScene("energy-chain", "shape.energyChain");
+libraryTileScene("french-cleat", "shape.frenchCleat");
+// The egg in one piece with its crack behind, the two halves that screw together before it, whose settings show.
+scenes["egg"] = async (ctx) => {
+  await freshEditor(ctx);
+  const cracked = await create(ctx, { kind: "egg", x: 0, z: -44, eggParts: "crack", color: "#4f9fd0" });
+  const halves = await create(ctx, { kind: "egg", x: 0, z: 14, eggParts: "screw", color: "#e8b84a" });
+  await ctx.wait(3000);
+  await select(ctx, [cracked, halves]);
+  await frameSelection(ctx);
+  await select(ctx, [halves]);
+  await ctx.reveal(ctx.t("prop.eggParts"));
+  await quiet(ctx);
+  await ctx.shot("egg");
+};
+// The six sections of the profile bar in two rows, their front ends to the viewer; the slotted one shows its settings.
+scenes["profile-bar"] = async (ctx) => {
+  await freshEditor(ctx);
+  const colors = { i: "#4f9fd0", t: "#e8b84a", u: "#6fb36f", z: "#c97b63", l: "#8d7fc7", slotted: "#9aa3ab" };
+  const ids = [];
+  for (const [index, type] of ["i", "t", "u", "z", "l", "slotted"].entries()) {
+    ids.push(await create(ctx, { kind: "profileBar", profileBarType: type, x: (index % 3 - 1) * 34, z: index < 3 ? -44 : 32, color: colors[type] }));
+  }
+  await ctx.wait(3000);
+  await select(ctx, ids);
+  await frameSelection(ctx);
+  await select(ctx, [ids[5]]);
+  await ctx.reveal(ctx.t("prop.profileBarType"));
+  await quiet(ctx);
+  await ctx.shot("profile-bar");
+};
+// The snap peg is the Nordic Hook shape with its part set to Snap Peg, so it is made that way.
+scenes["skadis-snap-peg"] = async (ctx) => {
+  await freshEditor(ctx);
+  const peg = await create(ctx, { kind: "skadis", x: 0, z: 0, skadisPart: "snapPeg", color: BLUE });
+  await ctx.mcp("update_object", { id: peg, skadisPart: "snapPeg" });
+  await ctx.wait(2500);
+  await select(ctx, [peg]);
+  await frameSelection(ctx);
+  await quiet(ctx);
+  await ctx.shot("skadis-snap-peg");
+};

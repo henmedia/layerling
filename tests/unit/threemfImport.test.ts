@@ -183,7 +183,8 @@ describe("importedShapesFrom3mf", () => {
     const exported = exportMeshesTo3mf([{ name: "Bin", color: "#4f7fa8", vertices, faces, faceColors: ["#f2c200", "#4f7fa8", "#4f7fa8", "#4f7fa8"] }]);
     const own = importedShapesFrom3mf("bin.3mf", exported.buffer.slice(exported.byteOffset, exported.byteOffset + exported.byteLength) as ArrayBuffer);
     expect(own.painted).toBe(0);
-    expect(own.shapes.map((shape) => shape.color).sort()).toEqual(["#4f7fa8", "#f2c200"]);
+    // Closed as a whole, it is one body again, its second colour as paint.
+    expect(own.shapes.map((shape) => [shape.color, shape.paint?.map((stroke) => stroke.color)])).toEqual([["#4f7fa8", ["#f2c200"]]]);
     const painted = (attributes: string) => importedShapesFrom3mf("painted.3mf", package3mf({
       "3D/3dmodel.model": model(`<resources>
         <basematerials id="9"><base name="Red" displaycolor="#FF0000"/></basematerials>

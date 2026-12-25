@@ -111,6 +111,8 @@ describe("what is saved as default comes back in a new shape", () => {
     ["slot", { slotEndRatio: 0.5 }],
     ["cove", { coveLand: 2 }],
     ["cove", { coveRadius: 14 }],
+    ["profileBar", { profileBarType: "z", profileBarWeb: 4, profileBarFlange: 2.5, profileBarRadius: 1, profileBarClearance: 0.3 }],
+    ["profileBar", { profileBarType: "slotted", profileBarSlot: 7, profileBarBore: 4 }],
     ["tube", { tubeBoreHole: true }],
     ["spring", { springForm: "flat", springPattern: "spiral", springEnds: "tab" }],
     ["torus", { torusTubeRatio: 0.35 }],
@@ -130,6 +132,12 @@ describe("what is saved as default comes back in a new shape", () => {
   ])("%s keeps %o", (kind, patch) => {
     const made = roundTrip(kind, patch);
     for (const [key, value] of Object.entries(patch)) expect(made[key], `${kind}.${key}`).toEqual(value);
+  });
+
+  it("keeps both sides of a slotted profile bar that is not square, also where one is the start size", () => {
+    for (const [width, height] of [[30, 20], [20, 30], [30, 30]]) {
+      expect(roundTrip("profileBar", { profileBarType: "slotted", width, height })).toMatchObject({ width, height });
+    }
   });
 
   it("starts a latch saved wider in the box that width gives", () => {

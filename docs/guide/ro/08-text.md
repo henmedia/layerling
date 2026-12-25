@@ -230,6 +230,8 @@ Linia rămâne pe loc când schimbi cuvintele sau mărimea literelor. Se vede do
 
 {{ui:shape.braille}} transformă textul în puncte în relief de braille englezesc conform ISO 17049. Alege {{ui:braille.grade1}} (implicit, literă cu literă) sau {{ui:braille.grade2}} (prescurtări englezești UEB, încărcat la nevoie) în {{ui:braille.grade}}. Scrie unul sau mai multe rânduri în {{ui:braille.text}}: semnele de majusculă, cifră, literă după cifre și punctuația sunt adăugate automat. Poți lipi direct și caractere braille Unicode cu 6 puncte (`U+2800`–`U+283F`, unde `U+2800` este o celulă goală) la orice alegere, singure sau combinate cu text obișnuit. Modelele cu 8 puncte (`U+2840`–`U+28FF`) și alte caractere neacceptate sunt omise și afișate chiar sub câmp. Un text care este deja braille în formă ASCII (BRF), așa cum îl scrie un program de transcriere sau un font braille, se introduce cu {{ui:braille.gradeAscii}}: fiecare caracter devine o celulă și nu se traduce nimic.
 
+![O placă braille: textul ca puncte pe o placă de bază, cu textul, gradul și placa de bază în setări.](shot:braille)
+
 Valorile implicite respectă ISO 17049: 1,5 mm {{ui:braille.dotDiameter}}, 0,5 mm {{ui:braille.dotHeight}}, 2,5 mm {{ui:braille.dotSpacing}}, 6,0 mm {{ui:braille.cellSpacing}} și 10,0 mm {{ui:braille.lineSpacing}}. O valoare în afara intervalului ISO 17049 afișează un indiciu discret fără a bloca, iar {{ui:braille.resetIso}} readuce toate cele cinci valori la standard.
 
 Cu {{ui:braille.plate}} activată (implicit), punctele stau pe o placă plană (grosime 2 mm, margine 3 mm) pe care o poți așeza pe un model ca ultim pas. Dezactivează {{ui:braille.plate}} pentru a obține doar punctele pe planul de lucru, gata de grupat cu o suprafață.

@@ -1,6 +1,6 @@
 import { withSolidHandles, type OwnShape } from "@/lib/cadSolidHandles";
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
-import { railSlotHalfProfile, type SkadisBox, type SkadisCadHolder, type SkadisCadHook, type SkadisCadPart, type SkadisCadRail, type SkadisCadRailPeg, type SkadisCadRoom, type SkadisCadSnapPeg, type SkadisFillet } from "@/lib/skadisGeometry";
+import { railSlotHalfProfile, skadisSnapLockSides, type SkadisBox, type SkadisCadHolder, type SkadisCadHook, type SkadisCadPart, type SkadisCadRail, type SkadisCadRailPeg, type SkadisCadRoom, type SkadisCadSnapPeg, type SkadisFillet } from "@/lib/skadisGeometry";
 
 /** The exact body of a Wall-System part: the slot back, the slot peg, the snap peg, the box, the cup or the hook, by its fields. */
 export function skadisPartSolid(cad: OcctKernel, fields: SkadisCadPart): ShapeHandle {
@@ -138,12 +138,14 @@ function roundedSteps(corners: { at: [number, number]; r: number }[]) {
 
 /**
  * The snap lock cut into the hook's plate, as snapLockSolid cuts the mesh: round every tongue the cuts with rounded ends,
- * the room in front of it, and the catch on its back with a true cylinder, cone and flat slopes. With `keepFaces` the
- * body's own faces stay as they are: only the cutters' and the catches' are merged.
+ * the room in front of it less the wedge that thickens the legs, the bevel at its top, and the catch on its back with a
+ * true cylinder, cone and flat slopes. With `keepFaces` the body's own faces stay as they are: only the cutters' and the catches' are merged.
  */
 function withSnapLock(cad: OcctKernel, own: OwnShape, body: ShapeHandle, lock: NonNullable<SkadisCadHook["lock"]>, keepFaces = false): ShapeHandle {
   const { root, split, height, plateBack, tongueFront, roomFront, catchRadius, catchMiddle, catchBottom, catchReach, carrier, cut, slope, catchLength } = lock;
   const top = height + 1;
+  const { wedge, bevel } = skadisSnapLockSides(lock);
+  const across = (points: [number, number, number][], x0: number, x1: number) => own(cad.extrude(polygonFace(cad, own, points.map(([, y, z]) => ({ x: x0, y, z }))), x1 - x0, 0, 0));
   const prism = (face: ShapeHandle, from: number, to: number) => own(cad.translate(own(cad.extrude(face, 0, 0, to - from)), 0, 0, from));
   const flat = (u: number, v: number): Vec3 => ({ x: u, y: v, z: 0 });
   const rounded = (corners: { at: [number, number]; r: number }[]) => {
@@ -169,9 +171,11 @@ function withSnapLock(cad: OcctKernel, own: OwnShape, body: ShapeHandle, lock: N
       cutters.push(prism(rounded([corner(a, root, round), corner(b, root, round), corner(b, top, round), corner(a, top, round)]), plateBack - 0.02, roomFront));
     }
     // The room in front of the tongue, open at the top.
-    cutters.push(prism(polygonFace(cad, own, [
+    const room = prism(polygonFace(cad, own, [
       [x - left.cut, root], [x - carrier, root], [x - carrier, split], [x + carrier, split], [x + carrier, root], [x + right.cut, root], [x + right.cut, top], [x - left.cut, top],
-    ].map(([u, v]) => flat(u, v))), tongueFront, roomFront));
+    ].map(([u, v]) => flat(u, v))), tongueFront, roomFront);
+    cutters.push(own(cad.cut(room, across(wedge, x - left.cut - 1, x + right.cut + 1))));
+    cutters.push(across(bevel, x - left.leg - cut / 2, x + right.leg + cut / 2));
 
     // The catch: straight from inside the tongue to where its slopes begin, then sloping in to its end.
     const end = plateBack - catchReach;
