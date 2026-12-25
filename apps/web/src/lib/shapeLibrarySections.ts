@@ -50,7 +50,7 @@ export const SHAPE_LIBRARY_SECTIONS: readonly { id: Exclude<ShapeLibrarySectionI
   { id: "connections", shapes: ["thread", "washer", "finishingWasher", "hinge", "foldingHandle", "dovetail", "pipeClamp"] },
   { id: "enclosure", shapes: ["screwBoss", "snapFit", "latch", "rib"] },
   { id: "mechanics", shapes: ["spring", "gear", "wormGearSet", "hirth", "pulley", "ropePulley", "bearing"] },
-  { id: "systems", shapes: ["gridfinity", "toolInsert", "sbcBoard", "fan", "vesaPlate75", "energyChain"] },
+  { id: "systems", shapes: ["gridfinity", "toolInsert", "sbcBoard", "fan", "vesaPlate75", "energyChain", "marbleTrack"] },
   // The hook, the box, the cup and the board for pegboards with 5 × 15 mm slots, the slot back with its peg for walls
   // on a 25 mm grid, openGrid's board, snap and connector, and the T-Clip with its seat: one kind (`skadis`), one section.
   { id: "wallSystem", shapes: ["skadis", "skadisBin", "skadisCup", "skadisBoard", "skadisRail", "skadisRailPeg", "skadisOpenGrid", "skadisOpenGridSnap", "skadisOpenGridConnector", "skadisTClip", "skadisTClipSeat", "skadisJoiner", "skadisEdgeJoiner", "skadisSnapPeg", "frenchCleat"] },

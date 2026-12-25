@@ -8,6 +8,7 @@ import { latchPlan } from "@/lib/latchShape";
 import { GRATING_PLATFORM_KEYS } from "@/lib/gratingPlatform";
 import { CAGED_LADDER_EXACT_MAX_PIECES, GRATING_EXACT_MAX_CELLS, cagedLadderPieceCount, gratingPlatformCellCount, type CagedLadderSolidFields, type GratingPlatformSolidFields } from "@/lib/modelPartSolid";
 import { ENTRY_STAIRS_KEYS } from "@/lib/entryStairs";
+import { marbleTrackNaturalSize, marbleTrackSettings } from "@/lib/marbleTrack";
 import { houseRoofFaces } from "@/lib/houseRoof";
 import { CAGED_LADDER_KEYS } from "@/lib/cagedLadder";
 import { brickNaturalSize, brickSettings } from "@/lib/brick";
@@ -2796,7 +2797,7 @@ export function cadModifierEnclosureForShape(shape: WorkplaneShape, { forStep = 
   if (
     shape.kind !== "screwBoss" && shape.kind !== "snapFit" && shape.kind !== "latch" && shape.kind !== "rib" &&
     shape.kind !== "pipeClamp" && shape.kind !== "gratingPlatform" && shape.kind !== "entryStairs" && shape.kind !== "cagedLadder" &&
-    shape.kind !== "pictureFrame" && shape.kind !== "patties" && shape.kind !== "skadis" && shape.kind !== "archPart" && shape.kind !== "brick" && shape.kind !== "braille" && shape.kind !== "egg" && shape.kind !== "shapedCylinder"
+    shape.kind !== "pictureFrame" && shape.kind !== "patties" && shape.kind !== "skadis" && shape.kind !== "archPart" && shape.kind !== "brick" && shape.kind !== "braille" && shape.kind !== "egg" && shape.kind !== "shapedCylinder" && shape.kind !== "marbleTrack"
   ) return null;
   if (shape.importedMesh || shape.groupedShapes?.length || shape.cadBrep || shape.imagePlate || shapeHasShapeDeform(shape)) return null;
   const width = shapeWidth(shape);
@@ -2813,6 +2814,14 @@ export function cadModifierEnclosureForShape(shape: WorkplaneShape, { forStep = 
   if (shape.kind === "shapedCylinder") {
     const fields = Object.fromEntries(SHAPED_CYLINDER_KEYS.map((key) => [key, shape[key]])) as ShapedCylinderFields;
     return { kind: "shapedCylinder", fields: { ...fields, width: shape.width ?? shape.size, depth: shape.depth ?? shape.size, height: shape.height }, transform };
+  }
+  if (shape.kind === "marbleTrack") {
+    // Built at the size its settings give, as its mesh; a box drawn larger or smaller stretches it.
+    const fields = marbleTrackSettings(shape);
+    const natural = marbleTrackNaturalSize(fields);
+    const [sx, sy, sz] = [width / natural.width, height / natural.height, depth / natural.depth];
+    const stretched = [sx, sy, sz].some((factor) => Math.abs(factor - 1) > 1e-6);
+    return { kind: "marbleTrack", fields, transform: profileTransformForShape(shape, stretched ? new THREE.Matrix4().makeScale(sx, sy, sz) : undefined) };
   }
   if (shape.kind === "egg") {
     // A whole egg is a turned profile (cadProfileForShapeKind); a cracked one and the halves are built at their own box, as their mesh is.

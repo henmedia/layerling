@@ -1419,6 +1419,23 @@ scenes["shaped-cylinder"] = async (ctx) => {
   await quiet(ctx);
   await ctx.shot("shaped-cylinder");
 };
+// A straight track, one with a flat floor, a curve and a spiral (Discussion #2919); the curve shows its settings.
+scenes["marble-track"] = async (ctx) => {
+  await freshEditor(ctx);
+  const ids = [
+    await create(ctx, { kind: "marbleTrack", x: -62, z: 62, color: "#4f9fd0" }),
+    await create(ctx, { kind: "marbleTrack", x: -62, z: 24, marbleTrackFloor: "flat", color: "#e8b84a" }),
+    await create(ctx, { kind: "marbleTrack", x: 45, z: 50, marbleTrackType: "curve", marbleTrackAngle: 135, marbleTrackSlope: 10, marbleTrackTurn: "right", color: "#6fb36f" }),
+    await create(ctx, { kind: "marbleTrack", x: 5, z: -58, marbleTrackType: "curve", marbleTrackAngle: 990, marbleTrackRadius: 38, marbleTrackSlope: 11, color: "#d98cae" }),
+  ];
+  await ctx.wait(2500);
+  await select(ctx, ids);
+  await frameSelection(ctx);
+  await select(ctx, [ids[2]]);
+  await ctx.reveal(ctx.t("marbleTrack.type"));
+  await quiet(ctx);
+  await ctx.shot("marble-track");
+};
 // The snap peg is the Nordic Hook shape with its part set to Snap Peg, so it is made that way.
 scenes["skadis-snap-peg"] = async (ctx) => {
   await freshEditor(ctx);

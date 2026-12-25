@@ -27,7 +27,7 @@ What the library offers:
 - **{{ui:library.section.connections}}:** {{ui:shape.thread}} (threaded rod, screw, nut and tapped hole), the {{ui:shape.washer}} (ISO 7089), the {{ui:shape.finishingWasher}} under a countersunk screw, the print-in-place {{ui:shape.hinge}}, the {{ui:shape.foldingHandle}} (a carry handle that folds flat, printed in place), the {{ui:shape.dovetail}} and the {{ui:shape.pipeClamp}}. More in [Threads and mechanics](chapter:threads-and-mechanics).
 - **{{ui:library.section.enclosure}}:** the {{ui:shape.screwBoss}} for heat-set inserts and self-tapping screws, the {{ui:shape.snapFit}} with its catch, the {{ui:shape.latch}} and the {{ui:shape.rib}} or gusset. More in [Threads and mechanics](chapter:threads-and-mechanics).
 - **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, the {{ui:shape.hirth}}, the {{ui:shape.pulley}}, the {{ui:shape.ropePulley}} and the {{ui:shape.bearing}}.
-- **{{ui:library.section.systems}}:** {{ui:shape.gridfinity}} bins and baseplates, the {{ui:shape.toolInsert}}, the {{ui:shape.sbcBoard}}, a single-board computer true to size to build a case around, the {{ui:shape.fan}}, radial blowers and axial fans whose screw holes and air openings can reach through a wall, the {{ui:shape.vesaPlate75}} and the {{ui:shape.energyChain}}.
+- **{{ui:library.section.systems}}:** {{ui:shape.gridfinity}} bins and baseplates, the {{ui:shape.toolInsert}}, the {{ui:shape.sbcBoard}}, a single-board computer true to size to build a case around, the {{ui:shape.fan}}, radial blowers and axial fans whose screw holes and air openings can reach through a wall, the {{ui:shape.vesaPlate75}}, the {{ui:shape.energyChain}} and the {{ui:shape.marbleTrack}} for marble runs.
 - **{{ui:library.section.wallSystem}}:** the {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}} and {{ui:shape.skadisBoard}} for pegboards with 5 × 15 mm slots on a 40 mm grid, plus {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} and {{ui:shape.skadisSnapPeg}}, and the {{ui:shape.frenchCleat}} for any wall. More in [Threads and mechanics](chapter:threads-and-mechanics).
 - **{{ui:library.section.lettering}}:** {{ui:shape.text}}, also along a circular arc or a curve of your own, {{ui:shape.braille}}, the {{ui:shape.nameTag}}, the {{ui:shape.iconTag}} and the {{ui:shape.qrCode}}. More in [Text](chapter:text).
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, the {{ui:shape.knurl}} for grips, {{ui:shape.patties}}, a plate with a pattern for stencils and stamps, and the {{ui:shape.pictureFrame}}.
@@ -557,3 +557,19 @@ Every profile is an exact body: you can fillet and chamfer its edges, and the ST
 It is an exact body: you can hollow it, use it as a hole and fillet its edges, and the STEP export writes it as one.
 
 ![Four shaped cylinders: a dome, a dish, a ring and a bean-shaped one.](shot:shaped-cylinder)
+
+## Marble track
+
+{{ui:shape.marbleTrack}} under {{ui:library.section.systems}} is a piece of track for a marble run. {{ui:marbleTrack.type}} is {{ui:marbleTrack.straight}} or {{ui:marbleTrack.curve}}; a curve of more than 360° is a spiral. Print a few pieces and put them together.
+
+- {{ui:marbleTrack.slope}} is how far the track falls, even all the way: 6 % is 6 mm on 100 mm. The line under it gives the fall from one end to the other. A spiral is built steep enough for the marble to pass under the turn above.
+- {{ui:marbleTrack.floor}}: {{ui:marbleTrack.round}} for marbles, {{ui:marbleTrack.flat}} for small cars. For a car, type its width into {{ui:marbleTrack.marble}}.
+- {{ui:marbleTrack.marble}}, {{ui:marbleTrack.play}} and {{ui:marbleTrack.wall}} make the cross-section. It stands upright at both ends whatever the slope, so all pieces with the same three values fit each other, straight or curved, round or flat.
+- {{ui:marbleTrack.pinHole}} are two holes in each end. Push short pieces of 1.75 mm filament into them to join two tracks; the line under the setting says how deep the holes are. If your printer makes small holes tight, make them a little larger.
+- {{ui:marbleTrack.solid}} fills the space under the track, so it prints without supports. Up to 350° it can be switched on; a spiral needs supports.
+
+When you change a setting, the upper end stays where it is. Change the size with the settings: pulling at the handles stretches the track, and then its ends no longer fit the others.
+
+To build a run in the editor, move the next piece's upper end against the lower end of the one before, at the same height. It is an exact body: you can fillet its edges, and the STEP export writes it as one.
+
+![Marble tracks: a straight one with a round groove, one with a flat floor, a curve and a spiral.](shot:marble-track)

@@ -48,6 +48,8 @@ import { createVesaPlateGeometry } from "@/lib/vesaPlate";
 import { createPipeClampGeometry } from "@/lib/pipeClamp";
 import { createCagedLadderGeometry } from "@/lib/cagedLadderGeometry";
 import { createHouseRoofGeometry } from "@/lib/houseRoofGeometry";
+import { createMarbleTrackGeometry } from "@/lib/marbleTrackGeometry";
+import { marbleTrackNaturalSize } from "@/lib/marbleTrack";
 import { createEntryStairsGeometry } from "@/lib/entryStairsGeometry";
 import { createGratingPlatformGeometry } from "@/lib/gratingPlatformGeometry";
 import { BRICK_LIBRARY_ENTRIES, brickEntrySettings, brickIsCutter, type BrickSettings } from "@/lib/brick";
@@ -1473,6 +1475,20 @@ describe("palette icon of the house roof", () => {
       azimuth: 35,
       elevation: 24,
       build: () => createHouseRoofGeometry(roof),
+    });
+  });
+});
+
+describe("palette icon of the marble track", () => {
+  it("renders a curve with a round groove standing on the plate, its lower end towards the viewer", () => {
+    const track = { marbleTrackType: "curve" as const, marbleTrackTurn: "right" as const, marbleTrackRadius: 32, marbleTrackAngle: 110, marbleTrackSlope: 22, marbleTrackWall: 5, marbleTrackPinHole: 0 };
+    render({
+      name: "apps/web/public/assets/editor/shape-icons-gray/marbleTrack.png",
+      height: marbleTrackNaturalSize(track).height,
+      lay: false,
+      azimuth: 35,
+      elevation: 34,
+      build: () => createMarbleTrackGeometry(track),
     });
   });
 });

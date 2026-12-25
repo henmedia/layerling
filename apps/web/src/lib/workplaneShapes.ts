@@ -289,7 +289,7 @@ export function shapeTaperDimensions(shape: WorkplaneShape) {
  * in festen Massen. Die Liste steht hier, damit das Merkmalsfeld, die
  * Vorschau und die MCP-Bruecke nicht je ihre eigene fuehren.
  */
-const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["shapedCylinder", "egg", "gear", "hirth", "pulley", "bearing", "thread", "spring", "pyramid", "trapezohedron", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "arrow", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "pipeClamp", "patties", "skadis", "vesaPlate", "cagedLadder", "entryStairs", "houseRoof", "gratingPlatform", "brick", "braille", "profileBar"]);
+const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["shapedCylinder", "egg", "gear", "hirth", "pulley", "bearing", "thread", "spring", "pyramid", "trapezohedron", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "arrow", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "pipeClamp", "patties", "skadis", "vesaPlate", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "brick", "braille", "profileBar"]);
 
 export function shapeSupportsTaper(kind: WorkplaneShape["kind"]) {
   return !SHAPES_WITHOUT_TAPER.has(kind);
@@ -1590,6 +1590,18 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.stairsRailing === b.stairsRailing &&
     a.stairsRailHeight === b.stairsRailHeight &&
     a.stairsRailThickness === b.stairsRailThickness &&
+    a.marbleTrackType === b.marbleTrackType &&
+    a.marbleTrackFloor === b.marbleTrackFloor &&
+    a.marbleTrackMarble === b.marbleTrackMarble &&
+    a.marbleTrackPlay === b.marbleTrackPlay &&
+    a.marbleTrackWall === b.marbleTrackWall &&
+    a.marbleTrackLength === b.marbleTrackLength &&
+    a.marbleTrackRadius === b.marbleTrackRadius &&
+    a.marbleTrackAngle === b.marbleTrackAngle &&
+    a.marbleTrackTurn === b.marbleTrackTurn &&
+    a.marbleTrackSlope === b.marbleTrackSlope &&
+    a.marbleTrackSolid === b.marbleTrackSolid &&
+    a.marbleTrackPinHole === b.marbleTrackPinHole &&
     a.platformLength === b.platformLength &&
     a.platformWidth === b.platformWidth &&
     a.platformThickness === b.platformThickness &&

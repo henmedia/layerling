@@ -679,6 +679,7 @@ const WALL_WIDENED_PARAMETRIC_KINDS: ReadonlySet<WorkplaneShape["kind"]> = new S
   "patties",
   "cagedLadder",
   "entryStairs",
+  "marbleTrack",
   "vase",
   "spring",
   "snapFit",
