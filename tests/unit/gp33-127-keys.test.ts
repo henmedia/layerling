@@ -130,3 +130,11 @@ describe("J and V held", () => {
     }
   });
 });
+
+describe("the layer view's buttons", () => {
+  it("name their keys as the keyboard of the language does", () => {
+    const panel = readFileSync("apps/web/src/components/workplane/LayerCheckPanel.tsx", "utf8");
+    expect(panel).toContain('comboLabel("Shift+N")');
+    expect(panel).not.toContain("⇧");
+  });
+});
